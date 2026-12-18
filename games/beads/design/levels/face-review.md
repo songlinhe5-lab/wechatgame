@@ -12,7 +12,7 @@ node tools/scripts/level-face-review.mjs
 
 - 每关卡片：目标豆面画布 + 展开「开局错位盘」+ T1–T7 指标徽标（仅提示，不阻断确认）。
 - 逐关点「待确认 / 通过 / 有问题（+备注）」；草稿即时存浏览器 localStorage，刷新不丢。
-- 「导出反馈 JSON」得到 `face-review.json` → 覆盖仓库 `games/beads/design/levels/face-review.json`。
+- 「导出反馈 JSON」得到 `face-review.json` → 覆盖仓库 `games/beads/design/levels/review/face-review.json`。
 - 重新生成审阅页时台账自动嵌入；页面也可「导入已有反馈」。
 
 ## 2. 状态机

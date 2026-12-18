@@ -35,7 +35,7 @@ export interface DifficultyLevel {
     /**
      * 关卡身份（manifest uid）。两口径分流：
      * - 命中 `DIFFICULTY_TIERS.LEGACY_UIDS` 的存量关 ⇒ 旧档口径（N 150/300/700 + C≥6 + G 修正）；
-     * - 其余（A01 起与缺省 uid 的合成盘）⇒ 色数硬定档（4–5/6–8/9–12/13–16）。
+     * - 其余（A01 起与缺省 uid 的合成盘）⇒ 色数硬定档（4–5/6–8/9–11/12–16）。
      * `[WXG-T-1136]` 旧 `D = C + N/250` 公式已退役（A02–A05 并入色数档）。
      */
     readonly uid?: string;
@@ -293,8 +293,9 @@ const gAt = (sizes: readonly number[], t: number): number =>
  * 两口径四档（WXG-T-1060 / 用户 2026-11-29 色数下限裁定；WXG-T-1136 全库统一）：
  *
  * - **色数硬定档（A02 起与缺省 uid）**：档位只由 C 落在哪个区间决定 ——
- *   简 4–5 / 中 6–8 / 难 9–12 / 超 13–16；N 不参与定档（只决定时长与同档内排序）。
- *   旧 `D = C + N ÷ 250` 已退役：它让 7 色 + 大珠数判「难」，与色带 9–12 冲突，
+ *   简 4–5 / 中 6–8 / 难 9–11 / 超 12–16（超难常规制作 12–14，15–16 为合法预留色）；
+ *   N 不参与定档（只决定时长与同档内排序）。
+ *   旧 `D = C + N ÷ 250` 已退役：它让 7 色 + 大珠数判「难」，与色带 9–11 冲突，
  *   补到 9 色又必越档界 ⇒ 「色数区间 + 档位」无法同时成立（WXG-T-1136 审计）。
  * - **旧口径（存量冻结）**：仅 `DIFFICULTY_TIERS.LEGACY_UIDS`（现 = A00 曼陀罗九关 L00001–L00009）命中时生效 =
  *   N 档 150/300/700 + C≥6 升一档 + G(12) 一次性升降档。A01 已于 2026-11-29 移出，改走色数硬定档。
@@ -327,23 +328,10 @@ export function difficultyOf(level: DifficultyLevel): DifficultyResult {
     const t = DIFFICULTY_TIERS.T_REFS;
     const g: [number, number, number] = [gAt(sizes, t[0]), gAt(sizes, t[1]), gAt(sizes, t[2])];
 
-    const legacy = level.uid !== undefined && DIFFICULTY_TIERS.LEGACY_UIDS.includes(level.uid);
+    // ── 色数硬定档（全库统一，用户 2026-11-29；2026-12-17 取消 A00 legacy 豁免）──
+    // 简 4–5 / 中 6–8 / 难 9–11 / 超 12–16（超难常规 12–14，15–16 合法预留）；N 不参与定档。
     let tier: number;
-    if (legacy) {
-        // ── 旧口径（仅 LEGACY_UIDS 冻结档）：N 档 150/300/700 + C≥6 升档 + G(12) 修正 ──
-        tier = n < DIFFICULTY_TIERS.N_SIMPLE ? 0
-            : n < DIFFICULTY_TIERS.N_HARD ? 1
-                : n < DIFFICULTY_TIERS.N_EXTREME ? 2 : 3;
-        if (c >= DIFFICULTY_TIERS.C_PROMOTE) tier += 1;
-
-        const gMin = Math.ceil(n / DIFFICULTY_TIERS.T_PRIMARY);
-        if (sizes.length > 0 && gMin > 0) {
-            const ratio = g[0] / gMin;
-            if (ratio > DIFFICULTY_TIERS.G_PROMOTE_RATIO) tier += 1;
-            else if (ratio < DIFFICULTY_TIERS.G_DEMOTE_RATIO) tier -= 1;
-        }
-    } else {
-        // ── 色数硬定档（A02 起与缺省 uid，用户 2026-11-29）：简 4–5 / 中 6–8 / 难 9–12 / 超 13–16 ──
+    {
         const [m1, m2, m3] = DIFFICULTY_TIERS.COLOR_TIER_MAX_C;
         tier = c <= m1 ? 0 : c <= m2 ? 1 : c <= m3 ? 2 : 3;
     }

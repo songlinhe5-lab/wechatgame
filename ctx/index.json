@@ -438,9 +438,9 @@
     },
     {
       "path": "ctx/BUDGET.md",
-      "tokens": 4594,
+      "tokens": 4595,
       "lines": 149,
-      "sha256": "f30f8a2873bf88c45c6771544282821dfbe30aa2a7cb223d672e21390943bb9a",
+      "sha256": "1f63df6e6b4e0ae27a1b54879920aa8e37130b26d152fec0e914e4923d2bce0f",
       "tier": "normal",
       "sections": [
         {
@@ -448,7 +448,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 150,
-          "tokens": 4581,
+          "tokens": 4582,
           "summary": "生成：2026-12-18 · 由 tools/scripts/build-context-index.mjs 自动生成",
           "keywords": [
             "ctx",
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 619483 17206 normal",
+          "summary": "1 production/TASKS-DETAIL.md 626839 17271 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -493,7 +493,7 @@
           "level": 2,
           "startLine": 46,
           "endLine": 124,
-          "tokens": 3088,
+          "tokens": 3089,
           "summary": "上限按文档类别分档（WXG-T-377）：spec 8000（判据/规格/提案/ADR/GDD/UX/skill，未放松",
           "keywords": [
             "WXG",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "444854ba14e4cdd430e18c1ea859823134375eeba1dbf72cafd5eaef18f32763",
+      "sha256": "8b39f8d19bc71337efbb31e25da43bbe326a81516eb2fc7339c26df2b9da8176",
       "tier": "normal",
       "sections": [
         {
@@ -801,7 +801,7 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/gdd/systems-index.md` — 422 行 / 60447 tok / 实测读 170 次",
+          "anchor": "§`games/beads/design/gdd/systems-index.md` — 422 行 / 60752 tok / 实测读 170 次",
           "level": 2,
           "startLine": 20,
           "endLine": 23,
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`memory/MEMORY.md` — 85 行 / 5932 tok / 实测读 16 次",
+          "anchor": "§`memory/MEMORY.md` — 86 行 / 6194 tok / 实测读 16 次",
           "level": 2,
           "startLine": 24,
           "endLine": 27,
           "tokens": 64,
-          "summary": "§wechatgame 项目长期笔记=1+86 · §日志蒸馏规程（R2 · WXG-T-0…=7+6 · §项目约定=",
+          "summary": "§wechatgame 项目长期笔记=1+87 · §日志蒸馏规程（R2 · WXG-T-0…=7+6 · §项目约定=",
           "keywords": [
             "memory/MEMORY.md",
             "memory",
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 596 行 / 190593 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 600 行 / 193150 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+597 · §待排（backlog，无号，立项时领取…=567+31",
+          "summary": "§WXG 任务台账（SSOT）=1+601 · §待排（backlog，无号，立项时领取…=571+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17206 行 / 619483 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17271 行 / 626839 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
-          "tokens": 129,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17207 · §WXG-T-1313=17059+8 · §WXG-T",
+          "tokens": 130,
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17272 · §WXG-T-1317=17111+24 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -15258,17 +15258,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 102161,
-      "lines": 596,
-      "sha256": "793d7c89d04ebce084f221ed34e90da39e68e542365c33d03e0ad49442af1f38",
+      "tokens": 106202,
+      "lines": 616,
+      "sha256": "f2c4916c292a7634058196bd0d51d518f5dffbdd0edde0d398f74868f6981b43",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 597,
-          "tokens": 102142,
+          "endLine": 617,
+          "tokens": 106183,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15438,8 +15438,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 593,
-          "tokens": 96369,
+          "endLine": 613,
+          "tokens": 100411,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15450,8 +15450,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 594,
-          "endLine": 597,
+          "startLine": 614,
+          "endLine": 617,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -20152,6 +20152,1678 @@
             "P01",
             "P09",
             "response"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/README.md",
+      "tokens": 2772,
+      "lines": 81,
+      "sha256": "38f5dbdb64a6ac1530b470268cbcf8d7ae0f50f28f1365db1640017134dc6419",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§WXG-T-1326 · 25 关纯色大面积重抽预审（Stage A · 实测汇总）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 82,
+          "tokens": 2748,
+          "summary": "Figma 画板：PBIK3RbfGlfzFsAnd97ZsP（AI拼豆图库）已完成 25 关 × 3 变体（75 张 ",
+          "keywords": [
+            "WXG",
+            "Stage",
+            "Figma",
+            "PBIK3RbfGlfzFsAnd97ZsP",
+            "关纯色大面积",
+            "重抽预审"
+          ]
+        },
+        {
+          "anchor": "§待用户拍板（Stage A 预审阻塞项）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 15,
+          "tokens": 268,
+          "summary": "1. 9 关已全量达标（L00002/00067/00069/00076/00094/00121/00132/00156",
+          "keywords": [
+            "Stage",
+            "L00002",
+            "待用户拍板",
+            "预审阻塞项"
+          ]
+        },
+        {
+          "anchor": "§25 关实测明细（自动汇总自 `candidates/*.stats.json`）",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 45,
+          "tokens": 929,
+          "summary": "L00001 爱心(mandala P1) T0 v2 19(19) 191(233,-42) 4(artkal-s) ",
+          "keywords": [
+            "candidates/*.stats.json",
+            "candidates",
+            "stats",
+            "json",
+            "L00001",
+            "mandala"
+          ]
+        },
+        {
+          "anchor": "§用户拍板（2026-12-18 · `derange-review.json`）",
+          "level": 2,
+          "startLine": 46,
+          "endLine": 52,
+          "tokens": 138,
+          "summary": "拍板页：/temp/level-face-review/index.html（导出留档 temp/beads-full-",
+          "keywords": [
+            "derange-review.json",
+            "derange",
+            "review",
+            "json",
+            "temp",
+            "level"
+          ]
+        },
+        {
+          "anchor": "§Stage B 写盘记录（15 关采用项 · 2026-12-18）",
+          "level": 2,
+          "startLine": 53,
+          "endLine": 74,
+          "tokens": 636,
+          "summary": "范围仅上述 15 关。7 关带 T1–T4 的新候选按用户令先做结构精修（吞孤点/并细丝 + 同色碎块与块数合并，清空 ",
+          "keywords": [
+            "Stage",
+            "写盘记录",
+            "关采用项"
+          ]
+        },
+        {
+          "anchor": "§Stage C 错豆独豆全库程序化修复（2026-12-18，用户令：正位独豆暂不处理）",
+          "level": 2,
+          "startLine": 75,
+          "endLine": 82,
+          "tokens": 406,
+          "summary": "范围：全库 207 关 misplaced 错位盘；目标 pattern 零改动（正位独豆保持原状，全库 soloPat",
+          "keywords": [
+            "Stage",
+            "misplaced",
+            "pattern",
+            "soloPat",
+            "错豆独豆全库",
+            "程序化修复"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00001.md",
+      "tokens": 623,
+      "lines": 22,
+      "sha256": "ce7e830f40a85cdb0b5e78a9435530a6cbbafb6641009859fbb5e0866099c0bb",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00001 · 爱心（B1 · mandala P1 · T0）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 23,
+          "tokens": 610,
+          "summary": "目标参数：spec base=19 → 实测 base=19 · C=4 · spec 目标 N=233 → 实测 N=",
+          "keywords": [
+            "L00001",
+            "mandala",
+            "spec",
+            "base",
+            "爱心"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 16,
+          "tokens": 305,
+          "summary": "平涂矢量插画风格，正面居中的双色拼块卡通爱心，中间系着厚实大蝴蝶结并托着底部对称彩带，所有部件边缘直接相接成一个单连通整",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00002.md",
+      "tokens": 608,
+      "lines": 22,
+      "sha256": "bc39db1fa929792b176f1b0dc87ecb701fb890dd5b825c71ae1586f375737a22",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00002 · 小花（B1 · mandala P2 · T0）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 23,
+          "tokens": 595,
+          "summary": "目标参数：spec base=27 → 实测 base=27 · C=4 · spec 目标 N=264 → 实测 N=",
+          "keywords": [
+            "L00002",
+            "mandala",
+            "spec",
+            "base",
+            "小花"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 16,
+          "tokens": 290,
+          "summary": "平涂矢量插画风格，正面居中的正面盛开的六瓣卡通小花，圆润大花心下接粗短花茎与左右对称厚叶片，所有部件边缘直接相接成一个单",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00004.md",
+      "tokens": 604,
+      "lines": 22,
+      "sha256": "851965237f546e56a17cd6704da6ff331f9ed7ec1a8fe17239c57e386bbaedd3",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00004 · 太阳帽（B1 · mandala P4 · T0）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 23,
+          "tokens": 590,
+          "summary": "目标参数：spec base=30 → 实测 base=26 · C=4 · spec 目标 N=295 → 实测 N=",
+          "keywords": [
+            "L00004",
+            "mandala",
+            "spec",
+            "base",
+            "太阳帽"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 16,
+          "tokens": 286,
+          "summary": "平涂矢量插画风格，正面居中的正面略斜的宽檐度假草帽，帽冠高挺并绕着撞色大丝带与帽檐双翼蝴蝶结，所有部件边缘直接相接成一个",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00022.md",
+      "tokens": 592,
+      "lines": 22,
+      "sha256": "0e7d9a9466bbc0877787f00c40d319c26dfd257c5c0f225bab0df05214ec8559",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00022 · 棕熊（B1 · A02 P2 · T0）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 23,
+          "tokens": 580,
+          "summary": "目标参数：spec base=22 → 实测 base=22 · C=4 · spec 目标 N=276 → 实测 N=",
+          "keywords": [
+            "L00022",
+            "A02",
+            "spec",
+            "base",
+            "棕熊"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 16,
+          "tokens": 276,
+          "summary": "平涂矢量插画风格，正面居中的正面坐姿卡通小熊，圆脸大双耳、大块面背带裤与胸前厚实领结/围兜，所有部件边缘直接相接成一个单",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00024.md",
+      "tokens": 594,
+      "lines": 22,
+      "sha256": "6922761db1f4807fb2e25c209f9f7047bc2ba08f8667888702284dc46c9172eb",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00024 · 兔子（B1 · A02 P4 · T0）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 23,
+          "tokens": 582,
+          "summary": "目标参数：spec base=24 → 实测 base=24 · C=4 · spec 目标 N=274 → 实测 N=",
+          "keywords": [
+            "L00024",
+            "A02",
+            "spec",
+            "base",
+            "兔子"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 16,
+          "tokens": 277,
+          "summary": "平涂矢量插画风格，正面居中的正面站姿卡通长耳兔，长竖双耳、大胡萝卜抱枕与拼色小马甲，所有部件边缘直接相接成一个单连通整体",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00035.md",
+      "tokens": 732,
+      "lines": 27,
+      "sha256": "129cfc6f3df60b6e10f958ca72c3439c0e9972f6ccaf04bd0ff6f4d02a640b96",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00035 · 海龟（B2 · A03 P6 · T2）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 28,
+          "tokens": 720,
+          "summary": "目标参数：spec base=40 → 实测 base=35 · C=9 · spec 目标 N=555 → 实测 N=",
+          "keywords": [
+            "L00035",
+            "A03",
+            "spec",
+            "base",
+            "海龟"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 21,
+          "tokens": 318,
+          "summary": "平涂矢量插画风格，正面居中的俯视卡通大海龟，龟壳采用九宫格/六边形多色拼接甲块，搭配粗壮四肢与圆润头部，所有部件边缘直接",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 22,
+          "endLine": 28,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00042.md",
+      "tokens": 605,
+      "lines": 22,
+      "sha256": "c819ebd45a9658823a9a1b10a69fb654c0dbd0454d2f969beca0a708e48517e4",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00042 · 孔雀（B2 · A04 P4 · T0）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 23,
+          "tokens": 593,
+          "summary": "目标参数：spec base=25 → 实测 base=22 · C=4 · spec 目标 N=286 → 实测 N=",
+          "keywords": [
+            "L00042",
+            "A04",
+            "spec",
+            "base",
+            "孔雀"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 16,
+          "tokens": 288,
+          "summary": "平涂矢量插画风格，正面居中的正面开屏卡通小孔雀，饱满扇形尾羽分成厚实撞色羽瓣，搭配圆润身躯与皇冠头羽，所有部件边缘直接相",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00051.md",
+      "tokens": 597,
+      "lines": 22,
+      "sha256": "09fe9252eff080ec57ffcf749ea8d3d80c4b926c0607f56cd66ed6103cdb228a",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00051 · 蜻蜓（B2 · A05 P4 · T0）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 23,
+          "tokens": 586,
+          "summary": "目标参数：spec base=27 → 实测 base=27 · C=4 · spec 目标 N=275 → 实测 N=",
+          "keywords": [
+            "L00051",
+            "A05",
+            "spec",
+            "base",
+            "蜻蜓"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 16,
+          "tokens": 281,
+          "summary": "平涂矢量插画风格，正面居中的俯视卡通大蜻蜓，粗壮分节身体连接四片厚实饱满的撞色大翅膀与大圆眼，所有部件边缘直接相接成一个",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00058.md",
+      "tokens": 623,
+      "lines": 23,
+      "sha256": "7473145fd6a648d516a9d125dda426c5fb48cb08382ab29e7e3672203ae40447",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00058 · 甜甜圈（B2 · A06 P2 · T0）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 24,
+          "tokens": 610,
+          "summary": "目标参数：spec base=25 → 实测 base=22 · C=5 · spec 目标 N=267 → 实测 N=",
+          "keywords": [
+            "L00058",
+            "A06",
+            "spec",
+            "base",
+            "甜甜圈"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 17,
+          "tokens": 289,
+          "summary": "平涂矢量插画风格，正面居中的正面饱满圆环甜甜圈，表面厚实糖霜分块浇淋并嵌着粗大彩色糖针与饼底，所有部件边缘直接相接成一个",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 24,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00064.md",
+      "tokens": 722,
+      "lines": 27,
+      "sha256": "0817e44d3e00008fa1221508050d55b0f37f01d676c2eaf095b62cb34e019b50",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00064 · 曲奇（B2 · A06 P8 · T2）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 28,
+          "tokens": 711,
+          "summary": "目标参数：spec base=34 → 实测 base=29 · C=9 · spec 目标 N=499 → 实测 N=",
+          "keywords": [
+            "L00064",
+            "A06",
+            "spec",
+            "base",
+            "曲奇"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 21,
+          "tokens": 309,
+          "summary": "平涂矢量插画风格，正面居中的正面大块手工拼色曲奇饼干，嵌着粗大巧克力豆、果酱块与拼色酥皮纹理，所有部件边缘直接相接成一个",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 22,
+          "endLine": 28,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00067.md",
+      "tokens": 596,
+      "lines": 22,
+      "sha256": "4eff5c2dbb8c6fcd31fd2a6cdab8abc554fb6123f7de317546aa21be9ad82b8f",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00067 · 香蕉（B3 · A07 P2 · T0）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 23,
+          "tokens": 585,
+          "summary": "目标参数：spec base=28 → 实测 base=21 · C=4 · spec 目标 N=236 → 实测 N=",
+          "keywords": [
+            "L00067",
+            "A07",
+            "spec",
+            "base",
+            "香蕉"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 16,
+          "tokens": 280,
+          "summary": "平涂矢量插画风格，正面居中的并排捆扎的双根卡通大香蕉，配有果蒂、半剥开果皮卷边与腰部装饰标签块，所有部件边缘直接相接成一",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00069.md",
+      "tokens": 597,
+      "lines": 22,
+      "sha256": "54428a0e517f55122b814712f4be83d16bed7ac96b734997a4867ce94b1ee2a6",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00069 · 草莓（B3 · A07 P4 · T0）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 23,
+          "tokens": 585,
+          "summary": "目标参数：spec base=27 → 实测 base=22 · C=4 · spec 目标 N=266 → 实测 N=",
+          "keywords": [
+            "L00069",
+            "A07",
+            "spec",
+            "base",
+            "草莓"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 16,
+          "tokens": 281,
+          "summary": "平涂矢量插画风格，正面居中的正面饱满卡通大草莓，顶部厚实锯齿大绿叶萼片与果身双色大块面果肉/果籽块，所有部件边缘直接相接",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00075.md",
+      "tokens": 622,
+      "lines": 23,
+      "sha256": "4b7ef1750688defe781fe2157f0e47a63940ed3a35b92f5d3e87ead9eb4cc5c7",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00075 · 蜡笔盒（B3 · A08 P1 · T0）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 24,
+          "tokens": 609,
+          "summary": "目标参数：spec base=26 → 实测 base=24 · C=5 · spec 目标 N=248 → 实测 N=",
+          "keywords": [
+            "L00075",
+            "A08",
+            "spec",
+            "base",
+            "蜡笔盒"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 17,
+          "tokens": 287,
+          "summary": "平涂矢量插画风格，正面居中的正面敞口直立的彩色蜡笔盒，盒身有撞色标签带，盒口并排露出数支粗大撞色蜡笔头，所有部件边缘直接",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 24,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00076.md",
+      "tokens": 593,
+      "lines": 22,
+      "sha256": "bff84027ef87597c9c10514c5f070730dd04e4f38be6c94785d706cd1809eea2",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00076 · 橡皮（B3 · A08 P2 · T0）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 23,
+          "tokens": 582,
+          "summary": "目标参数：spec base=30 → 实测 base=25 · C=4 · spec 目标 N=217 → 实测 N=",
+          "keywords": [
+            "L00076",
+            "A08",
+            "spec",
+            "base",
+            "橡皮"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 16,
+          "tokens": 277,
+          "summary": "平涂矢量插画风格，正面居中的斜向立体块状的双色橡皮擦，外包撞色纸套并带有粗大几何标签条，所有部件边缘直接相接成一个单连通",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00094.md",
+      "tokens": 624,
+      "lines": 23,
+      "sha256": "f5465bcf7ca13d25d7a80de5d9523183ae1ae630e1f5234df09e55cf9ece0360",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00094 · 圣诞树（B3 · A10 P2 · T0）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 24,
+          "tokens": 611,
+          "summary": "目标参数：spec base=35 → 实测 base=29 · C=5 · spec 目标 N=278 → 实测 N=",
+          "keywords": [
+            "L00094",
+            "A10",
+            "spec",
+            "base",
+            "圣诞树"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 17,
+          "tokens": 290,
+          "summary": "平涂矢量插画风格，正面居中的正面层叠三层三角冠的卡通圣诞树，挂着粗大彩球、斜绕粗缎带、顶星与厚实树干花盆，所有部件边缘直",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 24,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00096.md",
+      "tokens": 601,
+      "lines": 22,
+      "sha256": "5868394fc23eef5544f840e326f9fa8cc8ad01c3c2359c79c6a612942feb6ff0",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00096 · 中国结（B4 · A10 P4 · T0）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 23,
+          "tokens": 588,
+          "summary": "目标参数：spec base=31 → 实测 base=31 · C=4 · spec 目标 N=219 → 实测 N=",
+          "keywords": [
+            "L00096",
+            "A10",
+            "spec",
+            "base",
+            "中国结"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 16,
+          "tokens": 284,
+          "summary": "平涂矢量插画风格，正面居中的正面对称吉祥中国结，粗壮盘结绳带、四角耳翼、撞色中心玉佩与下方厚实流苏块，所有部件边缘直接相",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00121.md",
+      "tokens": 602,
+      "lines": 22,
+      "sha256": "5d38d8af177cd3568410884bb04d8c2376161d0c71befdf83ce63b5712926f8e",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00121 · 月亮（B4 · A13 P2 · T0）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 23,
+          "tokens": 590,
+          "summary": "目标参数：spec base=29 → 实测 base=25 · C=4 · spec 目标 N=257 → 实测 N=",
+          "keywords": [
+            "L00121",
+            "A13",
+            "spec",
+            "base",
+            "月亮"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 16,
+          "tokens": 282,
+          "summary": "平涂矢量插画风格，正面居中的卡通弯弯月亮戴着厚实睡帽并坐在蓬松大云朵底座上，部件紧贴成单连通整体，所有部件边缘直接相接成",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00132.md",
+      "tokens": 622,
+      "lines": 23,
+      "sha256": "0c3146d3f26aba957b413f788f8efcbc1dc199da08ef5b01585b3dc71d86fd97",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00132 · 三角龙（B4 · A14 P4 · T0）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 24,
+          "tokens": 609,
+          "summary": "目标参数：spec base=25 → 实测 base=24 · C=5 · spec 目标 N=269 → 实测 N=",
+          "keywords": [
+            "L00132",
+            "A14",
+            "spec",
+            "base",
+            "三角龙"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 17,
+          "tokens": 288,
+          "summary": "平涂矢量插画风格，正面居中的侧面站立的圆润卡通三角龙，头盾带有撞色斑块、粗壮双角、背脊斑块与厚实四肢，所有部件边缘直接相",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 24,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00134.md",
+      "tokens": 732,
+      "lines": 27,
+      "sha256": "745450019bb8f4338fbc7e85ecd33d413af452d46bc0389fb07d75935cf679fb",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00134 · 霸王龙（B4 · A14 P6 · T2）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 28,
+          "tokens": 720,
+          "summary": "目标参数：spec base=42 → 实测 base=36 · C=9 · spec 目标 N=520 → 实测 N=",
+          "keywords": [
+            "L00134",
+            "A14",
+            "spec",
+            "base",
+            "霸王龙"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 21,
+          "tokens": 317,
+          "summary": "平涂矢量插画风格，正面居中的侧面站立的卡通霸王龙，身体分布着大块多色迷彩拼块、粗壮背棘、大肚皮与厚实尾腿，所有部件边缘直",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 22,
+          "endLine": 28,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00147.md",
+      "tokens": 601,
+      "lines": 22,
+      "sha256": "23305f8f3f59c76f5535261e2bce5377cd23cf1e83e50f5c035136ff9af6821c",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00147 · 玉米（B4 · A16 P1 · T0）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 23,
+          "tokens": 589,
+          "summary": "目标参数：spec base=28 → 实测 base=22 · C=4 · spec 目标 N=246 → 实测 N=",
+          "keywords": [
+            "L00147",
+            "A16",
+            "spec",
+            "base",
+            "玉米"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 16,
+          "tokens": 284,
+          "summary": "平涂矢量插画风格，正面居中的正面半剥开外叶的饱满大玉米，玉米粒分成双色拼块，外包两片厚实对称苞叶与粗茎底，所有部件边缘直",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00150.md",
+      "tokens": 624,
+      "lines": 23,
+      "sha256": "948d9aa38bf91b1d85da7be832b44708673f58d4f4f94c71ff28ed3e61455534",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00150 · 麦穗（B5 · A16 P4 · T0）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 24,
+          "tokens": 612,
+          "summary": "目标参数：spec base=34 → 实测 base=25 · C=5 · spec 目标 N=269 → 实测 N=",
+          "keywords": [
+            "L00150",
+            "A16",
+            "spec",
+            "base",
+            "麦穗"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 17,
+          "tokens": 290,
+          "summary": "平涂矢量插画风格，正面居中的正面捆扎在一起的饱满三叉麦穗束，底部用大号撞色蝴蝶结丝带扎紧成单连通整体，所有部件边缘直接相",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 24,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00156.md",
+      "tokens": 601,
+      "lines": 22,
+      "sha256": "0fe543ab098b1ff8557b97da624f9297c2260cdb3a8be0df7cdebf07ae794ade",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00156 · 棉花糖（B5 · A17 P1 · T0）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 23,
+          "tokens": 589,
+          "summary": "目标参数：spec base=26 → 实测 base=26 · C=4 · spec 目标 N=264 → 实测 N=",
+          "keywords": [
+            "L00156",
+            "A17",
+            "spec",
+            "base",
+            "棉花糖"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 16,
+          "tokens": 285,
+          "summary": "平涂矢量插画风格，正面居中的正面插在粗木棒上的双层旋转螺旋大棉花糖，搭配顶部撞色糖冠与厚实蝴蝶结棒托，所有部件边缘直接相",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00166.md",
+      "tokens": 601,
+      "lines": 22,
+      "sha256": "3e80995b2ec889e09a8da6f7faa1b870c8c461ad4ae3f7cbc9332d827cbde8a1",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00166 · 沙发（B5 · A18 P2 · T0）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 23,
+          "tokens": 589,
+          "summary": "目标参数：spec base=25 → 实测 base=23 · C=4 · spec 目标 N=255 → 实测 N=",
+          "keywords": [
+            "L00166",
+            "A18",
+            "spec",
+            "base",
+            "沙发"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 16,
+          "tokens": 284,
+          "summary": "平涂矢量插画风格，正面居中的正面厚实可爱的双人布艺小沙发，高靠背、宽扶手、撞色大坐垫与两个几何大抱枕，所有部件边缘直接相",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00176.md",
+      "tokens": 642,
+      "lines": 24,
+      "sha256": "9d1b00fe056cb07928681a92f4909cb099326975052b2b3577f4131ab2119b6b",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00176 · 茶壶（B5 · A19 P3 · T1）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 25,
+          "tokens": 630,
+          "summary": "目标参数：spec base=33 → 实测 base=29 · C=6 · spec 目标 N=399 → 实测 N=",
+          "keywords": [
+            "L00176",
+            "A19",
+            "spec",
+            "base",
+            "茶壶"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 12,
+          "endLine": 18,
+          "tokens": 292,
+          "summary": "平涂矢量插画风格，正面居中的侧面圆润卡通大茶壶，壶身绘有对称几何大拼块、厚实壶盖纽、粗壶嘴与圆环壶把，所有部件边缘直接相",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 25,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00202.md",
+      "tokens": 609,
+      "lines": 22,
+      "sha256": "fd3764b201251981f3585c9a5678db6c945071c084b8ba08cb6d5cf606cc2b2c",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00202 · 披萨（B5 · A22 P2 · T0）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 23,
+          "tokens": 598,
+          "summary": "目标参数：spec base=24 → 实测 base=24 · C=4 · spec 目标 N=278 → 实测 N=",
+          "keywords": [
+            "L00202",
+            "A22",
+            "spec",
+            "base",
+            "披萨"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 16,
+          "tokens": 293,
+          "summary": "平涂矢量插画风格，正面居中的正面厚实三角形大披萨切片，底部粗壮饼边，芝士底上均匀分布着大块火腿、青椒与蘑菇配料块，所有部",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-struct-regen-20261218/GACHA-RECOMMEND.md",
+      "tokens": 1312,
+      "lines": 58,
+      "sha256": "a99d8bfb2ee8fd231c741bda242df888d569dd4c254278ccb01af734256cb9e3",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Stage D 三槽抽卡 · 推荐意见",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 58,
+          "tokens": 1300,
+          "summary": "",
+          "keywords": [
+            "Stage",
+            "三槽抽卡",
+            "推荐意见"
+          ]
+        },
+        {
+          "anchor": "§已裁定（2026-12-18）",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 8,
+          "tokens": 76,
+          "summary": "正本：memory/MEMORY.md →「拼豆 Stage D Figma 三槽抽卡模型锁定」",
+          "keywords": [
+            "memory",
+            "MEMORY",
+            "Stage",
+            "Figma",
+            "已裁定"
+          ]
+        },
+        {
+          "anchor": "§模型说明（网页 vs MCP vs PAT，2026-12-18 实测）",
+          "level": 2,
+          "startLine": 9,
+          "endLine": 22,
+          "tokens": 533,
+          "summary": "GPT Image 2.6 Flare ① weave_run_model id 96f53e1c-465d-44d6-",
+          "keywords": [
+            "MCP",
+            "PAT",
+            "GPT",
+            "Image",
+            "Flare",
+            "weave_run_model"
+          ]
+        },
+        {
+          "anchor": "§抽卡规则（按你的指令落地）",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 32,
+          "tokens": 156,
+          "summary": "已生成 10 关（D1+D2 定稿） 10 A = 现有 candidates/*-v*.png（矢量管线）<br>B/",
+          "keywords": [
+            "candidates",
+            "png",
+            "抽卡规则",
+            "按你的指令落"
+          ]
+        },
+        {
+          "anchor": "§对已完成的 10 关 — 我的推荐（默认真源）",
+          "level": 2,
+          "startLine": 33,
+          "endLine": 51,
+          "tokens": 365,
+          "summary": "这 10 关矢量候选 已全部 A1–A4 PASS + legibility OK（见 D1-lock.json / D",
+          "keywords": [
+            "PASS",
+            "legibility",
+            "lock",
+            "json",
+            "对已完成的",
+            "我的推荐"
+          ]
+        },
+        {
+          "anchor": "§费用粗算（2.5-flare / 按历史 ~1 次 1 图 1 调用）",
+          "level": 2,
+          "startLine": 52,
+          "endLine": 55,
+          "tokens": 42,
+          "summary": "65 次 generate_image ≈ 65 Figma AI 积分档（以你账号当月套餐为准；矢量 generate",
+          "keywords": [
+            "flare",
+            "generate_image",
+            "Figma",
+            "generate",
+            "费用粗算",
+            "按历史"
+          ]
+        },
+        {
+          "anchor": "§请你确认后我才批量调用",
+          "level": 2,
+          "startLine": 56,
+          "endLine": 58,
+          "tokens": 37,
+          "summary": "见对话内表单：模型回退、是否按 65 张一次跑完、10 关默认槽是否采纳上表。",
+          "keywords": [
+            "请你确认后我",
+            "才批量调用"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-struct-regen-20261218/GACHA-WORKFLOW.md",
+      "tokens": 438,
+      "lines": 23,
+      "sha256": "308abd2cf3e34ccea7eed5e653a730242fa238ffccd4ea6c0d7c352184603402",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Stage D Flare 三槽抽卡 · 工作流（Figma 先行）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 23,
+          "tokens": 420,
+          "summary": "",
+          "keywords": [
+            "Stage",
+            "Flare",
+            "Figma",
+            "三槽抽卡",
+            "工作流",
+            "先行"
+          ]
+        },
+        {
+          "anchor": "§原则",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 9,
+          "tokens": 255,
+          "summary": "1. 生图 → Figma 文件 PBIK3RbfGlfzFsAnd97ZsP，页面 821:71 AI拼豆图库（MCP",
+          "keywords": [
+            "Figma",
+            "PBIK3RbfGlfzFsAnd97ZsP",
+            "MCP",
+            "原则"
+          ]
+        },
+        {
+          "anchor": "§布局参数（Stage D 区）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 18,
+          "tokens": 99,
+          "summary": "机械参数见 gacha-layout.json（标题 891:72 @ y=126040；首行 frame y=1260",
+          "keywords": [
+            "Stage",
+            "gacha",
+            "layout",
+            "json",
+            "frame",
+            "布局参数"
+          ]
+        },
+        {
+          "anchor": "§进度台账",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 23,
+          "tokens": 49,
+          "summary": "gacha-prompts.json — 75 jobs",
+          "keywords": [
+            "gacha",
+            "prompts",
+            "json",
+            "jobs",
+            "进度台账"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-struct-regen-20261218/README.md",
+      "tokens": 538,
+      "lines": 22,
+      "sha256": "63d6e07a165f251aa29ab533f85c8170d4231224272861c2eb8c9cc132455b22",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§WXG-T-1327 · Stage D 25 关重绘生珠面（Figma AI 管线 · Flare 光栅抽卡 + 重量化）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 22,
+          "tokens": 509,
+          "summary": "交接包：production/specs/beads-stage-d-regen/",
+          "keywords": [
+            "WXG",
+            "Stage",
+            "Figma",
+            "Flare",
+            "production",
+            "specs"
+          ]
+        },
+        {
+          "anchor": "§批次进度",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 22,
+          "tokens": 231,
+          "summary": "T0 ✅ 完成 HEAD 5ddcdbc8、工作树净、level-face-review 基线 207/33 warn",
+          "keywords": [
+            "HEAD",
+            "ddcdbc8",
+            "level",
+            "face",
+            "review",
+            "warn"
           ]
         }
       ]
@@ -33337,17 +35009,17 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index-changelog.md",
-      "tokens": 67405,
-      "lines": 137,
-      "sha256": "c4ccaf0ca5e39d2efe9d9b4f5f680a6e421d9a857af54b42c5cdf5085135f1d1",
+      "tokens": 67566,
+      "lines": 138,
+      "sha256": "29c677ec91e2a25ff3c0df7cb18dafa522a6bfa6620c468bb431e04aefd09423",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§GDD · systems-index §6 变更记录（拆分件）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 138,
-          "tokens": 67387,
+          "endLine": 139,
+          "tokens": 67548,
           "summary": "项目：games/beads · 归属：systems-index.md 的 §6 变更记录",
           "keywords": [
             "§6",
@@ -33362,8 +35034,8 @@
           "anchor": "§6 变更记录",
           "level": 2,
           "startLine": 7,
-          "endLine": 138,
-          "tokens": 67229,
+          "endLine": 139,
+          "tokens": 67390,
           "summary": "v1.0 2026-09-11 初版：9 系统清单 + 拓扑 + §3 冻结令（含 8 项 [待确认] 提案值） WXG",
           "keywords": [
             "§3",
@@ -33375,9 +35047,9 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index.md",
-      "tokens": 60447,
+      "tokens": 60752,
       "lines": 422,
-      "sha256": "8bd63212108d9cd7f06950b0ffadaaa7517ffa8f85af186c48c7bbda6e5dff71",
+      "sha256": "23844aa83b68c387c7b2edcc862ce98a4cc94e3fd70b205357decccb267e939a",
       "tier": "hot",
       "sections": [
         {
@@ -33385,8 +35057,8 @@
           "level": 1,
           "startLine": 1,
           "endLine": 423,
-          "tokens": 60430,
-          "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.28 · 任务号 WXG-T-1317（v2.28 = §3",
+          "tokens": 60735,
+          "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.30 · 任务号 WXG-T-1322（v2.30 = §3",
           "keywords": [
             "§3",
             "Systems",
@@ -33428,7 +35100,7 @@
           "level": 2,
           "startLine": 56,
           "endLine": 369,
-          "tokens": 39701,
+          "tokens": 39714,
           "summary": "本项目唯一真源（Single Source of Truth）——适用范围：游戏数值与常量（分辨率 / 安全区 / 网格",
           "keywords": [
             "Global",
@@ -33459,7 +35131,7 @@
           "level": 3,
           "startLine": 86,
           "endLine": 95,
-          "tokens": 1627,
+          "tokens": 1673,
           "summary": "BEAD_PALETTE 10 色 v1.40 起全局常量删除，改「关卡品牌引用制」：关卡存 palette(slug)",
           "keywords": [
             "BEAD_PALETTE",
@@ -33503,7 +35175,7 @@
           "level": 3,
           "startLine": 134,
           "endLine": 149,
-          "tokens": 3517,
+          "tokens": 3483,
           "summary": "v1.86 现行定价（本表头牌） need = ceil(taps × SEC_PER_TAP_BY_TIER[tier",
           "keywords": [
             "need",
@@ -33652,7 +35324,7 @@
           "level": 3,
           "startLine": 322,
           "endLine": 351,
-          "tokens": 1132,
+          "tokens": 1133,
           "summary": "来源文档：gdd/bot-replay.md v1.0（系统契约）、ux/bot-replay-spec.md v1.0",
           "keywords": [
             "Bot",
@@ -34152,9 +35824,9 @@
     },
     {
       "path": "games/beads/design/levels/face-review.md",
-      "tokens": 1096,
+      "tokens": 1098,
       "lines": 56,
-      "sha256": "e5c07c1de0d0e157723b5219bb07e18673c8963060585c2c0b98205b2308127f",
+      "sha256": "882930969b6d3e15dfd2848494084cfaaab1db60582150fdb0eaece9bef13b4b",
       "tier": "normal",
       "sections": [
         {
@@ -34162,7 +35834,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 57,
-          "tokens": 1077,
+          "tokens": 1078,
           "summary": "背景裁定（2026-12-16，用户）：单豆（孤点）不再全库一刀切清除，改为逐关体验后单关反馈调整。",
           "keywords": [
             "SOP",
@@ -34176,7 +35848,7 @@
           "level": 2,
           "startLine": 6,
           "endLine": 17,
-          "tokens": 182,
+          "tokens": 183,
           "summary": "",
           "keywords": [
             "生成审阅页与",
@@ -34241,9 +35913,9 @@
     },
     {
       "path": "games/beads/design/levels/levels-spec.md",
-      "tokens": 46028,
+      "tokens": 46256,
       "lines": 1010,
-      "sha256": "5997a1adf5fcb63b4fd8cab355daf3c91cdec8323f13ad53b896180f7ffedaec",
+      "sha256": "e225a6bb96f22ec4dfec37feb512d7422ff628f8ef4a39cb5140ec436338acc1",
       "tier": "normal",
       "sections": [
         {
@@ -34251,8 +35923,8 @@
           "level": 1,
           "startLine": 1,
           "endLine": 1011,
-          "tokens": 46014,
-          "summary": "项目：games/beads（拼豆错位归位）· 版本 v1.24 · 任务号 WXG-T-975（v1.24 = B 全",
+          "tokens": 46243,
+          "summary": "项目：games/beads（拼豆错位归位）· 版本 v1.25 · 任务号 WXG-T-1322（v1.25 = 色数",
           "keywords": [
             "Levels",
             "Spec",
@@ -34267,7 +35939,7 @@
           "level": 2,
           "startLine": 13,
           "endLine": 38,
-          "tokens": 1340,
+          "tokens": 1344,
           "summary": "",
           "keywords": [
             "文件结构总览"
@@ -34278,7 +35950,7 @@
           "level": 2,
           "startLine": 39,
           "endLine": 87,
-          "tokens": 3842,
+          "tokens": 3895,
           "summary": "尺寸 GRID_MIN_COLS(6) ≤ cols ≤ GRID_MAX_COLS(64)；GRID_MIN_ROWS",
           "keywords": [
             "§6",
@@ -34614,7 +36286,7 @@
           "level": 2,
           "startLine": 762,
           "endLine": 795,
-          "tokens": 1284,
+          "tokens": 1344,
           "summary": "1. 字符集限定 BEAD_CHARSET=\".x1-9A-Z\"（§3.2 v1.55 生效，旧值 .x1-9A），其余",
           "keywords": [
             "§3.2",
@@ -34629,7 +36301,7 @@
           "level": 3,
           "startLine": 773,
           "endLine": 795,
-          "tokens": 727,
+          "tokens": 755,
           "summary": "背景：WXG-T-1136 起档位只由色数 C 决定（game/difficulty.ts），旧「按总珠数 N 反选基数",
           "keywords": [
             "base",
@@ -34970,9 +36642,9 @@
     },
     {
       "path": "games/beads/design/levels/prompt-tier-spec.md",
-      "tokens": 4331,
+      "tokens": 4370,
       "lines": 125,
-      "sha256": "987d172e932c61674c8564bb59ce09e826991cd569bd169277e54cdbb88274cd",
+      "sha256": "b230020c91f826e3138f959b8f7ad86ba95670b1d1147cde1f96ad3aa06f06c0",
       "tier": "normal",
       "sections": [
         {
@@ -34980,7 +36652,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 126,
-          "tokens": 4305,
+          "tokens": 4344,
           "summary": "版本与适用阶段：v2（以 A07 果篮子为标杆，废除强制圆形徽章底牌，适用 A10+ 及后续重绘关，同时覆盖 Token",
           "keywords": [
             "A07",
@@ -34996,7 +36668,7 @@
           "level": 2,
           "startLine": 7,
           "endLine": 31,
-          "tokens": 777,
+          "tokens": 798,
           "summary": "豆面质量 70% 决定于选什么题和怎么写提示词；先选对题材，再按档位拆 9 个小关，Token Plan 与 Figma",
           "keywords": [
             "Token",
@@ -35012,7 +36684,7 @@
           "level": 3,
           "startLine": 11,
           "endLine": 17,
-          "tokens": 329,
+          "tokens": 340,
           "summary": "高色块友好题材（优先）：主体具备清晰大剪影 + 自然分区色块 + 高饱和对比色，无需写实纹理或渐变即可辨识（例：鲜果、甜",
           "keywords": [
             "大关主题选材",
@@ -35024,7 +36696,7 @@
           "level": 3,
           "startLine": 18,
           "endLine": 31,
-          "tokens": 359,
+          "tokens": 368,
           "summary": "按目标难度档挑选结构复杂度匹配的子图案，严禁「极简物硬拉成 Boss」或「多部件群像硬塞进 T0」：",
           "keywords": [
             "Boss",
@@ -35037,7 +36709,7 @@
           "level": 2,
           "startLine": 32,
           "endLine": 44,
-          "tokens": 397,
+          "tokens": 403,
           "summary": "为什么不再强求高 fill 与低 base：A07 全章九关实测平均 boardFill = 0.41、bboxFill",
           "keywords": [
             "A07",
@@ -35144,7 +36816,7 @@
           "level": 2,
           "startLine": 97,
           "endLine": 126,
-          "tokens": 1212,
+          "tokens": 1225,
           "summary": "",
           "keywords": [
             "Prompt",
@@ -35188,11 +36860,293 @@
           "level": 3,
           "startLine": 112,
           "endLine": 126,
-          "tokens": 635,
+          "tokens": 648,
           "summary": "T0 简单（4–5 色 · base 20–26 · N 140–240）：",
           "keywords": [
             "base",
             "分档构图模版"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/levels/review/issue-triage.md",
+      "tokens": 2182,
+      "lines": 143,
+      "sha256": "7f99b20c5b9b1bb7afd86762b97118d1febfc00b7c19c9b523a8fc920054370d",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§115 issue 关分诊清单（2026-12-16）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 144,
+          "tokens": 2169,
+          "summary": "",
+          "keywords": [
+            "issue",
+            "关分诊清单"
+          ]
+        },
+        {
+          "anchor": "§C1 局部几何可修（对称/直线/圆弧/局部元素——可手工改 pattern，不生图） — 25 关",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 30,
+          "tokens": 403,
+          "summary": "L00003 星星｜应该是5个角图像对称，才表达一个五角星",
+          "keywords": [
+            "pattern",
+            "L00003",
+            "局部几何可修",
+            "对称",
+            "直线",
+            "圆弧"
+          ]
+        },
+        {
+          "anchor": "§B 盘太小需放大（换大盘重画 ⇒ 需重生成） — 13 关",
+          "level": 2,
+          "startLine": 31,
+          "endLine": 46,
+          "tokens": 216,
+          "summary": "L00002 小花｜盘面珠子数量够，base宽高小，显示效果不清晰",
+          "keywords": [
+            "L00002",
+            "base",
+            "盘太小需放大",
+            "换大盘重画",
+            "需重生成"
+          ]
+        },
+        {
+          "anchor": "§C2 整体不像/不清晰（重画 ⇒ 需重生成或换盘） — 62 关",
+          "level": 2,
+          "startLine": 47,
+          "endLine": 111,
+          "tokens": 900,
+          "summary": "L00004 太阳帽｜看不出来太阳帽的感觉",
+          "keywords": [
+            "L00004",
+            "整体不像",
+            "不清晰",
+            "重画",
+            "需重生成或换"
+          ]
+        },
+        {
+          "anchor": "§D 用户明言重做（⇒ 需重生成） — 4 关",
+          "level": 2,
+          "startLine": 112,
+          "endLine": 118,
+          "tokens": 65,
+          "summary": "L00093 灯笼｜灯笼样子对，需要重做",
+          "keywords": [
+            "L00093",
+            "用户明言重做",
+            "需重生成"
+          ]
+        },
+        {
+          "anchor": "§E 用户明言换物品（⇒ 需重新选材生图） — 11 关",
+          "level": 2,
+          "startLine": 119,
+          "endLine": 134,
+          "tokens": 234,
+          "summary": "L00031 海马｜看不太清楚形状，考虑重新生成，或者替换不同物种",
+          "keywords": [
+            "L00031",
+            "用户明言换物",
+            "需重新选材生"
+          ]
+        },
+        {
+          "anchor": "§各桶完成状态（2026-12-17 · WXG-T-1324 + WXG-T-1325 收尾）",
+          "level": 2,
+          "startLine": 135,
+          "endLine": 144,
+          "tokens": 213,
+          "summary": "C1 桶（25 关，WXG-T-1324）：✅ 25/25 refined（批1–批5 本地几何重画精修完成）",
+          "keywords": [
+            "WXG",
+            "refined",
+            "各桶完成状态",
+            "收尾"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/levels/review/r3-regen-brief.md",
+      "tokens": 854,
+      "lines": 28,
+      "sha256": "9db4415a54aee0671944ffd35265a5506a211da864276cf982e1791e1bdbd430",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§R3 生图交接单（4 关 · 用户 2026-12-17 拍板 · WXG-T-1325）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 29,
+          "tokens": 833,
+          "summary": "执行端：用户在别的 IDE（Cursor 等）按 production/specs/beads-level-face-r",
+          "keywords": [
+            "WXG",
+            "IDE",
+            "Cursor",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§生图提示词要点（供 Figma `AI拼豆图库` 3 变体）",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 22,
+          "tokens": 207,
+          "summary": "L00066 桃子：正面一颗大桃，心形轮廓 + 顶部凹陷 + 中线沟纹，粉红渐变果身 + 深红阴影 + 一片绿叶短果柄；",
+          "keywords": [
+            "AI拼豆图库",
+            "Figma",
+            "L00066",
+            "生图提示词要",
+            "拼豆图库",
+            "变体"
+          ]
+        },
+        {
+          "anchor": "§联动提醒（执行端写回后）",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 29,
+          "tokens": 160,
+          "summary": "1. L00066/L00107/L00111/L00120 均非 A00 金样关 ⇒ 不触发 difficulty/p",
+          "keywords": [
+            "L00066",
+            "L00107",
+            "L00111",
+            "L00120",
+            "A00",
+            "difficulty"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/levels/review/r4-regen-brief.md",
+      "tokens": 1233,
+      "lines": 31,
+      "sha256": "49c69c22c35dad3a206e33730e1781c9767f517d3e4f663a578a2b0e36a7e985",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§R4 生图交接单（13 关 · 用户 2026-12-17 拍板 · WXG-T-1325）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 32,
+          "tokens": 1211,
+          "summary": "执行端：用户在别的 IDE（Cursor 等）按 production/specs/beads-level-face-r",
+          "keywords": [
+            "WXG",
+            "IDE",
+            "Cursor",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§联动提醒（执行端写回后）",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 32,
+          "tokens": 178,
+          "summary": "1. 十三关均非 A00 金样关、且均在 ui-golden 官采视口外（>L00018）⇒ 不触发四件套夹具重录；若定",
+          "keywords": [
+            "A00",
+            "golden",
+            "L00018",
+            "联动提醒",
+            "执行端写回后"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/levels/review/r4-regen-brief2.md",
+      "tokens": 768,
+      "lines": 27,
+      "sha256": "479a86702b6117af666be82404728909292b0bb69b3abae92d8a4a292eca7bd1",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§R4 生图补充交接单（余 4 关 · 用户 2026-12-17 拍板 · WXG-T-1325）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 28,
+          "tokens": 743,
+          "summary": "承接 r4-regen-brief.md（13 关批已完成 9 关，盲审第十二轮 CONCERNS 收口 53320ff",
+          "keywords": [
+            "WXG",
+            "regen",
+            "brief",
+            "CONCERNS",
+            "生图补充交接",
+            "用户"
+          ]
+        },
+        {
+          "anchor": "§联动提醒（执行端写回后）",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 28,
+          "tokens": 228,
+          "summary": "1. 四关均非 A00 金样关、均在 ui-golden 官采视口外（>L00018）⇒ 不触发四件套夹具重录；",
+          "keywords": [
+            "A00",
+            "golden",
+            "L00018",
+            "联动提醒",
+            "执行端写回后"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/levels/review/r5-regen-brief.md",
+      "tokens": 458,
+      "lines": 17,
+      "sha256": "7912c84d6e4412b3dcfbf9054d24f51746baae4cbfc3245a375ecb37ed3ed2e6",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§R5 生图交接单（1 关 · 用户 2026-12-17 拍板 · WXG-T-1325）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 18,
+          "tokens": 436,
+          "summary": "管线与单关硬约束完全沿用 production/specs/beads-level-face-regen/spec.md",
+          "keywords": [
+            "WXG",
+            "production",
+            "specs",
+            "beads",
+            "level",
+            "face"
+          ]
+        },
+        {
+          "anchor": "§联动提醒",
+          "level": 2,
+          "startLine": 13,
+          "endLine": 18,
+          "tokens": 99,
+          "summary": "1. 本关非金样、在官采视口外（>L00018）⇒ 不触发夹具链；⛔ 触碰 L00001–9。",
+          "keywords": [
+            "L00018",
+            "L00001",
+            "联动提醒"
           ]
         }
       ]
@@ -50468,17 +52422,17 @@
     },
     {
       "path": "knowledge/CHANGELOG.md",
-      "tokens": 15557,
-      "lines": 491,
-      "sha256": "05955fdf4abd01c38bafa9f5d143911388328b2a2c188a5860b211c0d48cd672",
+      "tokens": 15393,
+      "lines": 484,
+      "sha256": "77b12c6a3f09d8a9940c28eb34f8a1a5eb76a1be6019375e2249af5de71fa76b",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§knowledge/CHANGELOG.md — 知识库变更日志",
           "level": 1,
           "startLine": 1,
-          "endLine": 492,
-          "tokens": 15543,
+          "endLine": 485,
+          "tokens": 15379,
           "summary": "本文件由 pnpm run kb:sync 生成，请勿手改（手改会被下次 sync 覆盖）。",
           "keywords": [
             "knowledge",
@@ -51857,30 +53811,6 @@
           "keywords": [
             "WXG",
             "added"
-          ]
-        },
-        {
-          "anchor": "§2026-10-17",
-          "level": 2,
-          "startLine": 486,
-          "endLine": 492,
-          "tokens": 161,
-          "summary": "",
-          "keywords": []
-        },
-        {
-          "anchor": "§WXG-T-289",
-          "level": 3,
-          "startLine": 488,
-          "endLine": 492,
-          "tokens": 157,
-          "summary": "新增（added）：K-136「文档批「本地门全绿」可以是假绿：ctx:check 默认校验 HEAD，暂存态超限只有 ",
-          "keywords": [
-            "WXG",
-            "added",
-            "ctx",
-            "check",
-            "HEAD"
           ]
         }
       ]
@@ -57725,18 +59655,52 @@
       ]
     },
     {
+      "path": "memory/2026-12-18.md",
+      "tokens": 321,
+      "lines": 9,
+      "sha256": "f0e2e76cea46ffb935c0b421f0f1f8404842cd6440629cd45c70b0fad5b2dc18",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§2026-12-18",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 9,
+          "tokens": 318,
+          "summary": "",
+          "keywords": []
+        },
+        {
+          "anchor": "§WXG-T-1327：Stage D Flare 三槽抽卡模型裁定 + 续跑开工",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 9,
+          "tokens": 297,
+          "summary": "用户裁定：Figma 抽卡 model 固定 gpt-image-2.5-flare（便宜档）；写入 memory/ME",
+          "keywords": [
+            "WXG",
+            "Stage",
+            "Flare",
+            "Figma",
+            "model",
+            "gpt"
+          ]
+        }
+      ]
+    },
+    {
       "path": "memory/INDEX.md",
-      "tokens": 15596,
-      "lines": 368,
-      "sha256": "bd336cdd2cdc98cbb97b33f5915b8186604ecc43671906ce9253409b5032057b",
+      "tokens": 15712,
+      "lines": 374,
+      "sha256": "df91d3ce763b873d11543a22ba92ddf96f507c7b26687abfee976e662c575060",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§memory/ — 日志分级索引（WXG-T-068；二级详情层 WXG-T-106）",
           "level": 1,
           "startLine": 1,
-          "endLine": 369,
-          "tokens": 15573,
+          "endLine": 375,
+          "tokens": 15690,
           "summary": "memory/ 是跨会话的运行时记忆，分四层：MEMORY.md（蒸馏后的常驻摘要）→",
           "keywords": [
             "memory",
@@ -57806,8 +59770,8 @@
           "anchor": "§4 摘要表（自动生成）",
           "level": 2,
           "startLine": 67,
-          "endLine": 369,
-          "tokens": 13934,
+          "endLine": 375,
+          "tokens": 14050,
           "summary": "<!-- memory:index:start（由 pnpm run ctx:build 生成，勿手改）-->",
           "keywords": [
             "memory",
@@ -57819,10 +59783,26 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-12-13.md` — 2,022 tok｜5 节｜**蒸馏到期 2027-01-12**（剩 25 天）",
+          "anchor": "§`memory/2026-12-18.md` — 321 tok｜1 节｜**蒸馏到期 2027-01-17**（剩 30 天）",
           "level": 3,
           "startLine": 73,
-          "endLine": 82,
+          "endLine": 78,
+          "tokens": 91,
+          "summary": "§WXG-T-1327：Stage D Flare 三槽抽卡模型裁定 + 续跑开工 3–9 297 — 用户裁定：Fig",
+          "keywords": [
+            "memory/2026-12-18.md",
+            "memory",
+            "tok",
+            "WXG",
+            "Stage",
+            "Flare"
+          ]
+        },
+        {
+          "anchor": "§`memory/2026-12-13.md` — 2,022 tok｜5 节｜**蒸馏到期 2027-01-12**（剩 25 天）",
+          "level": 3,
+          "startLine": 79,
+          "endLine": 88,
           "tokens": 374,
           "summary": "§WXG-T-1260 完成：beads 道具双通道弹窗「看视频/豆子购买」双腿 + 右上叉落码批（CodeBuddy）",
           "keywords": [
@@ -57837,8 +59817,8 @@
         {
           "anchor": "§`memory/2026-10-22.md` — 398 tok｜0 节｜**蒸馏已到期（2026-11-21，已过期 27 天）**",
           "level": 3,
-          "startLine": 83,
-          "endLine": 87,
+          "startLine": 89,
+          "endLine": 93,
           "tokens": 36,
           "summary": "",
           "keywords": [
@@ -57852,8 +59832,8 @@
         {
           "anchor": "§`memory/2026-10-21.md` — 5,478 tok｜10 节｜**蒸馏已到期（2026-11-20，已过期 28 天）**",
           "level": 3,
-          "startLine": 88,
-          "endLine": 102,
+          "startLine": 94,
+          "endLine": 108,
           "tokens": 781,
           "summary": "§WXG-T-341 完成：beads-studio 大关/小关管理 + 分大关导入 + 替换图案（Qoder） 3–1",
           "keywords": [
@@ -57868,8 +59848,8 @@
         {
           "anchor": "§`memory/2026-10-20.md` — 1,785 tok｜4 节｜**蒸馏已到期（2026-11-19，已过期 29 天）**",
           "level": 3,
-          "startLine": 103,
-          "endLine": 111,
+          "startLine": 109,
+          "endLine": 117,
           "tokens": 306,
           "summary": "§WXG-T-328 收尾批：verify + 提交推送 + CI 取证（Qoder） 3–8 397 — 承他会话（同",
           "keywords": [
@@ -57884,8 +59864,8 @@
         {
           "anchor": "§`memory/2026-10-14.md` — 142 tok｜2 节｜2 节已外移｜**蒸馏已到期（2026-11-13，已过期 35 天）**",
           "level": 3,
-          "startLine": 112,
-          "endLine": 118,
+          "startLine": 118,
+          "endLine": 124,
           "tokens": 217,
           "summary": "§续：定稿底图换代（第十二批 · 走③把橱窗画矮 47 px） 3–5 42 → memory/details/2026",
           "keywords": [
@@ -57900,8 +59880,8 @@
         {
           "anchor": "§`memory/2026-10-13.md` — 4,542 tok｜8 节｜5 节已外移｜**蒸馏已到期（2026-11-12，已过期 36 天）**",
           "level": 3,
-          "startLine": 119,
-          "endLine": 131,
+          "startLine": 125,
+          "endLine": 137,
           "tokens": 665,
           "summary": "§续：顶栏圆钮撞胶囊 → 用户裁定解（§5.1b） 25–31 365 — 11. 裁定：「设置按钮放左上角，右上角只放",
           "keywords": [
@@ -57916,8 +59896,8 @@
         {
           "anchor": "§`memory/2026-10-12.md` — 6,315 tok｜7 节｜**蒸馏已到期（2026-11-11，已过期 37 天）**",
           "level": 3,
-          "startLine": 132,
-          "endLine": 143,
+          "startLine": 138,
+          "endLine": 149,
           "tokens": 502,
           "summary": "§目录别名正名 + 编码器 A/B 收尾（同日第 3 批，含两处自纠） 31–38 512 — 用户问「DiT 放 di",
           "keywords": [
@@ -57932,8 +59912,8 @@
         {
           "anchor": "§`memory/2026-10-10.md` — 2,825 tok｜2 节｜**蒸馏已到期（2026-11-09，已过期 39 天）**",
           "level": 3,
-          "startLine": 144,
-          "endLine": 150,
+          "startLine": 150,
+          "endLine": 156,
           "tokens": 190,
           "summary": "§关卡生成期难度门禁⑦（工作量闸）落地 24–32 475 — 触发：用户「关卡生成时算难度需门禁——普通关落区间、bo",
           "keywords": [
@@ -57947,8 +59927,8 @@
         {
           "anchor": "§`memory/2026-10-09.md` — 358 tok｜0 节｜**蒸馏已到期（2026-11-08，已过期 40 天）**",
           "level": 3,
-          "startLine": 151,
-          "endLine": 155,
+          "startLine": 157,
+          "endLine": 161,
           "tokens": 36,
           "summary": "",
           "keywords": [
@@ -57962,8 +59942,8 @@
         {
           "anchor": "§`memory/2026-10-07.md` — 5,905 tok｜4 节｜**蒸馏已到期（2026-11-06，已过期 42 天）**",
           "level": 3,
-          "startLine": 156,
-          "endLine": 164,
+          "startLine": 162,
+          "endLine": 170,
           "tokens": 290,
           "summary": "§WXG-T-268 批 3 · EP12-S2/S3 落码 + P-3=24 裁定 + 第十八次复评（暖纸换肤续） 8",
           "keywords": [
@@ -57978,8 +59958,8 @@
         {
           "anchor": "§`memory/2026-10-06.md` — 2,680 tok｜2 节｜**蒸馏已到期（2026-11-05，已过期 43 天）**",
           "level": 3,
-          "startLine": 165,
-          "endLine": 171,
+          "startLine": 171,
+          "endLine": 177,
           "tokens": 149,
           "summary": "§合成式三端统一 + 旧 effect 死件清（WXG-T-259 · 第廿刀） 3–26 878 — 用户裁定（原话）",
           "keywords": [
@@ -57994,8 +59974,8 @@
         {
           "anchor": "§`memory/2026-10-05.md` — 4,344 tok｜0 节｜**蒸馏已到期（2026-11-04，已过期 44 天）**",
           "level": 3,
-          "startLine": 172,
-          "endLine": 176,
+          "startLine": 178,
+          "endLine": 182,
           "tokens": 36,
           "summary": "",
           "keywords": [
@@ -58009,8 +59989,8 @@
         {
           "anchor": "§`memory/2026-10-04.md` — 28,255 tok｜14 节｜14 节已外移｜**蒸馏已到期（2026-11-03，已过期 45 天）**",
           "level": 3,
-          "startLine": 177,
-          "endLine": 195,
+          "startLine": 183,
+          "endLine": 201,
           "tokens": 1454,
           "summary": "§【WXG-T-244 二十三批 · 收口】裁 [GLD+…] 日志 + 修盘内直填回滚 + 开单 WXG-T-246 ",
           "keywords": [
@@ -58025,8 +60005,8 @@
         {
           "anchor": "§`memory/2026-10-03.md` — 79 tok｜1 节｜1 节已外移｜**蒸馏已到期（2026-11-02，已过期 46 天）**",
           "level": 3,
-          "startLine": 196,
-          "endLine": 201,
+          "startLine": 202,
+          "endLine": 207,
           "tokens": 92,
           "summary": "§WXG-T-226 · B3/B4：tint 消费通道 + LOD 回退阀（CodeBuddy 会话，用户逐轮看图拍板",
           "keywords": [
@@ -58041,8 +60021,8 @@
         {
           "anchor": "§`memory/2026-09-29.md` — 7,239 tok｜0 节｜**蒸馏已到期（2026-10-29，已过期 50 天）**",
           "level": 3,
-          "startLine": 202,
-          "endLine": 206,
+          "startLine": 208,
+          "endLine": 212,
           "tokens": 36,
           "summary": "",
           "keywords": [
@@ -58056,8 +60036,8 @@
         {
           "anchor": "§`memory/2026-09-28.md` — 1,352 tok｜10 节｜9 节已外移｜**蒸馏已到期（2026-10-28，已过期 51 天）**",
           "level": 3,
-          "startLine": 207,
-          "endLine": 221,
+          "startLine": 213,
+          "endLine": 227,
           "tokens": 1047,
           "summary": "§WXG-T-221：beads-studio 当前关纹理预烘导出（S3-lite）（Qoder 主理人会话 · 用户三",
           "keywords": [
@@ -58072,8 +60052,8 @@
         {
           "anchor": "§`memory/2026-09-27.md` — 6,212 tok｜3 节｜**蒸馏已到期（2026-10-27，已过期 52 天）**",
           "level": 3,
-          "startLine": 222,
-          "endLine": 229,
+          "startLine": 228,
+          "endLine": 235,
           "tokens": 333,
           "summary": "§WXG-T-217：beads 缩放上下限绝对倍率化 + 低倍点击档（Qoder 主理人会话 · 用户逐项拍板） 3–",
           "keywords": [
@@ -58088,8 +60068,8 @@
         {
           "anchor": "§`memory/2026-09-22.md` — 1,263 tok｜1 节｜**蒸馏已到期（2026-10-22，已过期 57 天）**",
           "level": 3,
-          "startLine": 230,
-          "endLine": 235,
+          "startLine": 236,
+          "endLine": 241,
           "tokens": 118,
           "summary": "§WXG-T-186：beads 组珠消费序改「沿组连通的剥皮序」（Qoder 主理人会话 · 用户四项裁定） 3–15",
           "keywords": [
@@ -58104,8 +60084,8 @@
         {
           "anchor": "§`memory/2026-09-17.md` — 6,817 tok｜12 节｜**蒸馏已到期（2026-10-17，已过期 62 天）**",
           "level": 3,
-          "startLine": 236,
-          "endLine": 252,
+          "startLine": 242,
+          "endLine": 258,
           "tokens": 814,
           "summary": "§WXG-T-138：beads v1.23「大胆重制」提案落盘（WorkBuddy 主理人会话） 3–11 501 —",
           "keywords": [
@@ -58120,8 +60100,8 @@
         {
           "anchor": "§`memory/2026-09-16.md` — 4,236 tok｜7 节｜1 节已外移｜**蒸馏已到期（2026-10-16，已过期 63 天）**",
           "level": 3,
-          "startLine": 253,
-          "endLine": 264,
+          "startLine": 259,
+          "endLine": 270,
           "tokens": 552,
           "summary": "§WXG-T-121：装置自测分档挂门禁（BD-39 · BD-40，Qoder 主理人会话） 3–5 43 → mem",
           "keywords": [
@@ -58136,8 +60116,8 @@
         {
           "anchor": "§`memory/2026-09-15.md` — 3,449 tok｜12 节｜6 节已外移｜**蒸馏已到期（2026-10-15，已过期 64 天）**",
           "level": 3,
-          "startLine": 265,
-          "endLine": 281,
+          "startLine": 271,
+          "endLine": 287,
           "tokens": 968,
           "summary": "§波次3：G4 复验 + 文档漂移回写（WXG-T-092 / T-093，Qoder 主理人会话） 3–9 391 —",
           "keywords": [
@@ -58152,8 +60132,8 @@
         {
           "anchor": "§`memory/2026-09-14.md` — 6,911 tok｜23 节｜7 节已外移｜**蒸馏已到期（2026-10-14，已过期 65 天）**",
           "level": 3,
-          "startLine": 282,
-          "endLine": 309,
+          "startLine": 288,
+          "endLine": 315,
           "tokens": 1651,
           "summary": "§Cocos 预览全链路验收通过（08:31，主理会话，WXG-T-042 收口） 3–5 43 → memory/de",
           "keywords": [
@@ -58168,8 +60148,8 @@
         {
           "anchor": "§`memory/2026-09-13.md` — 6,645 tok｜16 节｜**蒸馏已到期（2026-10-13，已过期 66 天）**",
           "level": 3,
-          "startLine": 310,
-          "endLine": 330,
+          "startLine": 316,
+          "endLine": 336,
           "tokens": 945,
           "summary": "§my-skills 补缺调研（WXG-T-032 候选项盘点） 3–34 828 — 结论：有 4 个本地已装但未纳入",
           "keywords": [
@@ -58184,8 +60164,8 @@
         {
           "anchor": "§`memory/2026-09-12.md` — 3,132 tok｜13 节｜4 节已外移｜**蒸馏已到期（2026-10-12，已过期 67 天）**",
           "level": 3,
-          "startLine": 331,
-          "endLine": 348,
+          "startLine": 337,
+          "endLine": 354,
           "tokens": 764,
           "summary": "§专家团 vs my-agents 跨平台复用评估（调研结论） 3–8 335 — 三 IDE 均原生支持项目级 sub",
           "keywords": [
@@ -58200,8 +60180,8 @@
         {
           "anchor": "§`memory/2026-09-11.md` — 5,617 tok｜11 节｜**蒸馏已到期（2026-10-11，已过期 68 天）**",
           "level": 3,
-          "startLine": 349,
-          "endLine": 369,
+          "startLine": 355,
+          "endLine": 375,
           "tokens": 672,
           "summary": "§完成的工作 3–19 510 — 修复 Canvas2DLike.fillStyle / strokeStyle 类型",
           "keywords": [
@@ -58217,17 +60197,17 @@
     },
     {
       "path": "memory/MEMORY.md",
-      "tokens": 5932,
-      "lines": 85,
-      "sha256": "bfb0dfe1c07670b738c8735fdb78b4ab7432ff8517ddf820227f57c82a7907aa",
+      "tokens": 6194,
+      "lines": 86,
+      "sha256": "528b1edb17ca84a11e0230146cdb345dbab1fb8c53838f346af8cd8383655aab",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§wechatgame 项目长期笔记",
           "level": 1,
           "startLine": 1,
-          "endLine": 86,
-          "tokens": 5923,
+          "endLine": 87,
+          "tokens": 6185,
           "summary": "正本路径：仓库根 memory/MEMORY.md。",
           "keywords": [
             "wechatgame",
@@ -58256,8 +60236,8 @@
           "anchor": "§项目约定",
           "level": 2,
           "startLine": 13,
-          "endLine": 36,
-          "tokens": 1802,
+          "endLine": 37,
+          "tokens": 2065,
           "summary": "仓库是 pnpm monorepo：packages/framework（共用框架）+ games/breakout（首",
           "keywords": [
             "pnpm",
@@ -58271,8 +60251,8 @@
         {
           "anchor": "§常用脚本",
           "level": 2,
-          "startLine": 37,
-          "endLine": 47,
+          "startLine": 38,
+          "endLine": 48,
           "tokens": 298,
           "summary": "pnpm run harness — 启动浏览器验证器。",
           "keywords": [
@@ -58285,8 +60265,8 @@
         {
           "anchor": "§SubAgent",
           "level": 2,
-          "startLine": 48,
-          "endLine": 51,
+          "startLine": 49,
+          "endLine": 52,
           "tokens": 65,
           "summary": "正本 my-agents/；Cursor 已实测跟随 agents symlink。勿在共享 frontmatter 加",
           "keywords": [
@@ -58300,8 +60280,8 @@
         {
           "anchor": "§Rules",
           "level": 2,
-          "startLine": 52,
-          "endLine": 55,
+          "startLine": 53,
+          "endLine": 56,
           "tokens": 211,
           "summary": "常驻规则正本：my-rules/agents-md.md；四 IDE rules/ 为相对符号链接（见 my-rules",
           "keywords": [
@@ -58314,8 +60294,8 @@
         {
           "anchor": "§Hooks",
           "level": 2,
-          "startLine": 56,
-          "endLine": 62,
+          "startLine": 57,
+          "endLine": 63,
           "tokens": 632,
           "summary": "实践正本：docs/agent/hooks-best-practices.md",
           "keywords": [
@@ -58330,8 +60310,8 @@
         {
           "anchor": "§Headless / CI",
           "level": 2,
-          "startLine": 63,
-          "endLine": 70,
+          "startLine": 64,
+          "endLine": 71,
           "tokens": 143,
           "summary": "正本：docs/agent/headless-ci-pr-review.md",
           "keywords": [
@@ -58345,8 +60325,8 @@
         {
           "anchor": "§已知限制",
           "level": 2,
-          "startLine": 71,
-          "endLine": 86,
+          "startLine": 72,
+          "endLine": 87,
           "tokens": 2139,
           "summary": "需要安装 @resvg/resvg-js 到 WorkBuddy 托管 Node workspace：cd ~/.wor",
           "keywords": [
@@ -81983,17 +83963,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 619483,
-      "lines": 17206,
-      "sha256": "b825a30cee564884a55656b53cec826fd9e7a93aa948d8670b5df3500a651666",
+      "tokens": 626839,
+      "lines": 17271,
+      "sha256": "088a1707bf1d56ac23859a40ca891ed6f4f86ed70f308f8ac0fd9809c36b166f",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17207,
-          "tokens": 619466,
+          "endLine": 17272,
+          "tokens": 626822,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -103112,8 +105092,8 @@
           "anchor": "§WXG-T-1322",
           "level": 2,
           "startLine": 17180,
-          "endLine": 17196,
-          "tokens": 1040,
+          "endLine": 17204,
+          "tokens": 1642,
           "summary": "名称：关卡豆面确认审阅页与单关反馈精修流水线（规划轨，wxgame-handoff-plan）· 状态：🔄 规划就绪（",
           "keywords": [
             "WXG",
@@ -103123,10 +105103,61 @@
           ]
         },
         {
+          "anchor": "§WXG-T-1324",
+          "level": 2,
+          "startLine": 17205,
+          "endLine": 17214,
+          "tokens": 736,
+          "summary": "名称：115 issue 关单关精修批次（C1 桶 25 关本地修）· 状态：✅ 完成（2026-12-16）",
+          "keywords": [
+            "WXG",
+            "issue"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1325",
+          "level": 2,
+          "startLine": 17215,
+          "endLine": 17232,
+          "tokens": 3312,
+          "summary": "名称：90 关豆面重新生图批次（B13/C2 62/D4/E11）· 状态：🔄 待收尾（2026-12-17）——R0",
+          "keywords": [
+            "WXG",
+            "B13",
+            "E11"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1326",
+          "level": 2,
+          "startLine": 17233,
+          "endLine": 17246,
+          "tokens": 1902,
+          "summary": "名称：25 关非全错豆重新生图配色预审（Figma AI · Stage A）· 状态：🔄 Stage C 错豆独豆全",
+          "keywords": [
+            "WXG",
+            "Figma",
+            "Stage"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1327",
+          "level": 2,
+          "startLine": 17247,
+          "endLine": 17261,
+          "tokens": 791,
+          "summary": "Stage D 25 关重绘生珠面（Figma 矢量管线）",
+          "keywords": [
+            "WXG",
+            "Stage",
+            "Figma"
+          ]
+        },
+        {
           "anchor": "§WXG-T-1328",
           "level": 2,
-          "startLine": 17197,
-          "endLine": 17207,
+          "startLine": 17262,
+          "endLine": 17272,
           "tokens": 1137,
           "summary": "背景：用户令「集成 figma mcp，我需要修改 figma 资源」。读侧已有 wxgame-figma（PAT + ",
           "keywords": [
@@ -103141,17 +105172,17 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 190593,
-      "lines": 596,
-      "sha256": "392332a4161e189b94a868271b665c4d86e7d7b6bc0eea9f2fe848d9792bdedf",
+      "tokens": 193150,
+      "lines": 600,
+      "sha256": "9cdfa28fbef901f685b0976bf28b2e51d6283056b9ca6d8f1653e41a8f594029",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 597,
-          "tokens": 190585,
+          "endLine": 601,
+          "tokens": 193141,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -103164,8 +105195,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 567,
-          "endLine": 597,
+          "startLine": 571,
+          "endLine": 601,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -112251,9 +114282,9 @@
     },
     {
       "path": "production/qa/beads/phase1-p0-bot-sim-20261210.md",
-      "tokens": 2982,
+      "tokens": 2997,
       "lines": 109,
-      "sha256": "5454dd4ecc52ddb92418fa972ab9fdfafc58e800cff1bc17b0d16e03779d6e67",
+      "sha256": "a522cbc8cdee91ab6d557fca8de96cb13a8d174da27c198549d3cee0fa1b09ba",
       "tier": "normal",
       "sections": [
         {
@@ -112261,7 +114292,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 110,
-          "tokens": 2953,
+          "tokens": 2967,
           "summary": "任务号：WXG-T-1242（TODO-P1-V1，前置支撑 WXG-T-1228 / WXG-T-1229 / WXG",
           "keywords": [
             "Bot",
@@ -112367,7 +114398,7 @@
           "level": 2,
           "startLine": 84,
           "endLine": 106,
-          "tokens": 565,
+          "tokens": 580,
           "summary": "规则：同一关连续失败 2 次后，下一次进场提供可选「从容一局」开关；开启后本局倒计时 T_calm = round(T₁",
           "keywords": [
             "WXG-T-1232",
@@ -112399,8 +114430,8 @@
           "level": 3,
           "startLine": 100,
           "endLine": 106,
-          "tokens": 171,
-          "summary": "结构硬顶 LEVEL_TIME_MAX = 1200 s：全池 0 关越界（BOSS 最高 864 × 1.20 = 1",
+          "tokens": 185,
+          "summary": "结构硬顶 LEVEL_TIME_MAX = 900 s（v2.29 由 1200 收敛）：全池 0 关越界（BOSS 最",
           "keywords": [
             "WXG-T-1232",
             "WXG",
@@ -120288,127 +122319,11 @@
     },
     {
       "path": "production/qa/token-plan-usage-ledger.md",
-      "tokens": 33767,
-      "lines": 300,
-      "sha256": "2d2fcf275354dd92f79f9947fc6a932b2de83f4f023317ab710c5f5f35e0a193",
+      "tokens": 4043,
+      "lines": 32,
+      "sha256": "e76bf42381b12641ad9485a49daff5e286ff1934c25de1fef86a66abcf79ad41",
       "tier": "normal",
-      "sections": [
-        {
-          "anchor": "§Token Plan 生图用量台账（建账 2026-11-01）",
-          "level": 1,
-          "startLine": 1,
-          "endLine": 301,
-          "tokens": 33751,
-          "summary": "本件只管「花了多少次、出了几张图、留在哪」，是追加型台账（按时间序加行，⛔ 不回改历史行）。",
-          "keywords": [
-            "Token",
-            "Plan",
-            "生图用量台账",
-            "建账"
-          ]
-        },
-        {
-          "anchor": "§1 三条口径（先统一，否则数字对不上）",
-          "level": 2,
-          "startLine": 9,
-          "endLine": 19,
-          "tokens": 232,
-          "summary": "调用次数 一次 HTTP 请求 = 一次 Credits 扣费（本仓一律 n=1，一次一张） 唯一能对账 Credits",
-          "keywords": [
-            "HTTP",
-            "Credits",
-            "三条口径",
-            "先统一",
-            "否则数字对不"
-          ]
-        },
-        {
-          "anchor": "§2 账目",
-          "level": 2,
-          "startLine": 20,
-          "endLine": 71,
-          "tokens": 4418,
-          "summary": "2026-11-07 关卡详情弹窗 V1 暖纸平台（风格作废） qwen-image-3.0-pro 1K 2 2 2 ",
-          "keywords": [
-            "qwen",
-            "image",
-            "pro",
-            "账目"
-          ]
-        },
-        {
-          "anchor": "§累计（截至 2026-11-01）",
-          "level": 3,
-          "startLine": 60,
-          "endLine": 71,
-          "tokens": 218,
-          "summary": "qwen-image-3.0-pro 11 11 7 11 × 0.25 = ≈2.75 元量级（1K 档价；2K 档另",
-          "keywords": [
-            "qwen",
-            "image",
-            "pro",
-            "累计",
-            "截至"
-          ]
-        },
-        {
-          "anchor": "§3 一处更正（建账时确诊，此前口径有误）",
-          "level": 2,
-          "startLine": 72,
-          "endLine": 77,
-          "tokens": 116,
-          "summary": "qwen-image-3.0-pro 的按量对照价应为 0.25 元/张（1K 档），此前口头报数时误取了 wan2.7",
-          "keywords": [
-            "qwen",
-            "image",
-            "pro",
-            "wan2",
-            "一处更正",
-            "建账时确诊"
-          ]
-        },
-        {
-          "anchor": "§4 追加规则（谁跑谁记，一轮一行）",
-          "level": 2,
-          "startLine": 78,
-          "endLine": 89,
-          "tokens": 327,
-          "summary": "1. 每批云图跑完，在本表追加一行（同批次多模型则多行），字段照表头，⛔ 不合并不同模型的行。",
-          "keywords": [
-            "追加规则",
-            "谁跑谁记",
-            "一轮一行"
-          ]
-        },
-        {
-          "anchor": "§5 复算方法（想自己核一遍时）",
-          "level": 2,
-          "startLine": 90,
-          "endLine": 99,
-          "tokens": 135,
-          "summary": "",
-          "keywords": [
-            "复算方法",
-            "想自己核一遍"
-          ]
-        },
-        {
-          "anchor": "§6 temp 生图存量（2026-11-01 清理一次，用户令「把 temp 里的生图都清理掉」）",
-          "level": 2,
-          "startLine": 100,
-          "endLine": 301,
-          "tokens": 28242,
-          "summary": "清理前 3642 张 / temp 共 2.3 GB",
-          "keywords": [
-            "temp",
-            "生图存量",
-            "清理一次",
-            "用户令",
-            "里的生图都清",
-            "理掉"
-          ]
-        }
-      ]
+      "sections": []
     },
     {
       "path": "production/qa/wan27-token-plan-20261101.md",
@@ -139954,10 +141869,561 @@
       ]
     },
     {
+      "path": "production/specs/beads-level-face-regen/checklist.md",
+      "tokens": 4974,
+      "lines": 61,
+      "sha256": "160a54a01612fedcc583fec23af136736f543ea58412f17182499808e217152e",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§checklist — 90 关生图批验收（WXG-T-1325）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 62,
+          "tokens": 4959,
+          "summary": "",
+          "keywords": [
+            "checklist",
+            "WXG",
+            "关生图批验收"
+          ]
+        },
+        {
+          "anchor": "§A. 逐关卡（每关写回后必过，任一不过 ⛔ 不得进台账）",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 13,
+          "tokens": 211,
+          "summary": "[ ] 盘形：rows === cols === base ∈ [10,64]；pattern 行数/行宽与字段一致",
+          "keywords": [
+            "rows",
+            "cols",
+            "base",
+            "pattern",
+            "逐关卡",
+            "每关写回后必"
+          ]
+        },
+        {
+          "anchor": "§B. R1 批附加（金样区 L00002/4/6/7/8）",
+          "level": 2,
+          "startLine": 14,
+          "endLine": 20,
+          "tokens": 106,
+          "summary": "[x] difficulty.test.ts EXPECT_DI + 主序已重录",
+          "keywords": [
+            "L00002",
+            "difficulty",
+            "test",
+            "EXPECT_DI",
+            "批附加",
+            "金样区"
+          ]
+        },
+        {
+          "anchor": "§C. 批尾（每批一次）",
+          "level": 2,
+          "startLine": 21,
+          "endLine": 27,
+          "tokens": 108,
+          "summary": "[x] pnpm run levels:sync && pnpm run levels:check 绿",
+          "keywords": [
+            "pnpm",
+            "run",
+            "levels",
+            "sync",
+            "check",
+            "批尾"
+          ]
+        },
+        {
+          "anchor": "§D. 收尾（R12）",
+          "level": 2,
+          "startLine": 28,
+          "endLine": 35,
+          "tokens": 119,
+          "summary": "[ ] 审阅页重生成：temp/level-face-review/index.html，台账分布 issue=0 / ",
+          "keywords": [
+            "R12",
+            "temp",
+            "level",
+            "face",
+            "review",
+            "index"
+          ]
+        },
+        {
+          "anchor": "§E. 红线速查",
+          "level": 2,
+          "startLine": 36,
+          "endLine": 41,
+          "tokens": 85,
+          "summary": "⛔ 改 confirmed/refined 未打回关 · ⛔ 手改 levels-data.ts/chapters/*.",
+          "keywords": [
+            "confirmed",
+            "refined",
+            "levels",
+            "data",
+            "chapters",
+            "红线速查"
+          ]
+        },
+        {
+          "anchor": "§F. 盲审核验记录（wxgame-handoff-review）",
+          "level": 2,
+          "startLine": 42,
+          "endLine": 62,
+          "tokens": 4253,
+          "summary": "2026-12-16 第一轮（范围 0b39d21e2..117af79f8）：FAIL → T-Fix-01..03（",
+          "keywords": [
+            "wxgame",
+            "handoff",
+            "review",
+            "b39d21e2",
+            "af79f8",
+            "FAIL"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-level-face-regen/spec.md",
+      "tokens": 2579,
+      "lines": 125,
+      "sha256": "44505fa8616ec88a51a13a79e9c78050c03bc8bd6e289623fedbbbb66658af78",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§spec — 90 关豆面重新生图批次（WXG-T-1325）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 126,
+          "tokens": 2562,
+          "summary": "交接包（wxgame-handoff-exec 执行端专用）。规划端：Trae（WXG-T-1324 收尾会话，2026",
+          "keywords": [
+            "spec",
+            "WXG",
+            "wxgame",
+            "handoff",
+            "exec",
+            "Trae"
+          ]
+        },
+        {
+          "anchor": "§1 背景与范围",
+          "level": 2,
+          "startLine": 6,
+          "endLine": 19,
+          "tokens": 254,
+          "summary": "台账 games/beads/design/levels/review/face-review.json：confirm",
+          "keywords": [
+            "§1",
+            "games",
+            "beads",
+            "design",
+            "levels",
+            "review"
+          ]
+        },
+        {
+          "anchor": "§2 生图管线（逐关，正本 = skill `wxgame-bead-level-gen`）",
+          "level": 2,
+          "startLine": 20,
+          "endLine": 33,
+          "tokens": 415,
+          "summary": "1. 选材/提示词：按台账 note + 章节风格写生图提示词（E 桶用 §4 拍板后的新物品名）。",
+          "keywords": [
+            "wxgame-bead-level-gen",
+            "§2",
+            "§4",
+            "skill",
+            "wxgame",
+            "bead"
+          ]
+        },
+        {
+          "anchor": "§3 单关硬约束契约（每关写回前逐条核）",
+          "level": 2,
+          "startLine": 34,
+          "endLine": 64,
+          "tokens": 707,
+          "summary": "",
+          "keywords": [
+            "§3",
+            "单关硬约束契",
+            "每关写回前逐",
+            "条核"
+          ]
+        },
+        {
+          "anchor": "§3.1 盘与色",
+          "level": 3,
+          "startLine": 36,
+          "endLine": 43,
+          "tokens": 169,
+          "summary": "rows === cols === base（换盘后同步改 rows/cols 字段）；base ∈ [10, 64]（",
+          "keywords": [
+            "§3.1",
+            "rows",
+            "cols",
+            "base",
+            "盘与色"
+          ]
+        },
+        {
+          "anchor": "§3.2 门禁联动（levels:check 会拦）",
+          "level": 3,
+          "startLine": 44,
+          "endLine": 48,
+          "tokens": 113,
+          "summary": "⑥ G6：同类关 DI 严格递增——改后与同章同类关撞车时微调图案（±几颗）错开。",
+          "keywords": [
+            "§3.2",
+            "levels",
+            "check",
+            "门禁联动",
+            "会拦"
+          ]
+        },
+        {
+          "anchor": "§3.3 金样联动（mandala 前 9 关内 5 关触发：L00002/4/6/7/8，⚠️ 高危）",
+          "level": 3,
+          "startLine": 49,
+          "endLine": 56,
+          "tokens": 247,
+          "summary": "这 5 关在 A00 前 9 关金样区（L00002/6/7/8 属 B 桶、L00004 属 C2 桶）：改盘后必须",
+          "keywords": [
+            "§3.3",
+            "mandala",
+            "L00002",
+            "A00",
+            "L00004",
+            "金样联动"
+          ]
+        },
+        {
+          "anchor": "§3.4 B 桶放大基线（建议值，执行端可按判读微调）",
+          "level": 3,
+          "startLine": 57,
+          "endLine": 64,
+          "tokens": 109,
+          "summary": "L00002/L00006/L00007/L00008 13x10 / 11x14 / 8x14 / 12x11（N 6",
+          "keywords": [
+            "§3.4",
+            "L00002",
+            "L00006",
+            "L00007",
+            "L00008",
+            "x10"
+          ]
+        },
+        {
+          "anchor": "§4 E 桶题材推荐表（**已拍板锁定 2026-12-16**）",
+          "level": 2,
+          "startLine": 65,
+          "endLine": 80,
+          "tokens": 188,
+          "summary": "L00031 A03 深海湾 海马 海星",
+          "keywords": [
+            "§4",
+            "L00031",
+            "A03",
+            "桶题材推荐表",
+            "已拍板锁定"
+          ]
+        },
+        {
+          "anchor": "§5 分批表（每批 ≤10 关；批尾必跑 §6 门禁）",
+          "level": 2,
+          "startLine": 81,
+          "endLine": 92,
+          "tokens": 172,
+          "summary": "R0 E 桶题材拍板门（用户） 11 关物品名锁定",
+          "keywords": [
+            "§5",
+            "§6",
+            "分批表",
+            "每批",
+            "批尾必跑",
+            "门禁"
+          ]
+        },
+        {
+          "anchor": "§6 批尾与收尾门禁（每批一次）",
+          "level": 2,
+          "startLine": 93,
+          "endLine": 101,
+          "tokens": 71,
+          "summary": "",
+          "keywords": [
+            "§6",
+            "批尾与收尾门",
+            "每批一次"
+          ]
+        },
+        {
+          "anchor": "§7 提交纪律（每批 commit+push）",
+          "level": 2,
+          "startLine": 102,
+          "endLine": 107,
+          "tokens": 127,
+          "summary": "git commit --only <§3/§8 白名单路径>——工作树存在并发脏文件（games/beads/pack",
+          "keywords": [
+            "§7",
+            "§3",
+            "§8",
+            "commit",
+            "push",
+            "git"
+          ]
+        },
+        {
+          "anchor": "§8 文件白名单（执行端可写范围）",
+          "level": 2,
+          "startLine": 108,
+          "endLine": 118,
+          "tokens": 315,
+          "summary": "games/beads/design/levels/singles/<90 关 uid>.json",
+          "keywords": [
+            "§8",
+            "games",
+            "beads",
+            "design",
+            "levels",
+            "singles"
+          ]
+        },
+        {
+          "anchor": "§9 验收证据（每批回报必附）",
+          "level": 2,
+          "startLine": 119,
+          "endLine": 126,
+          "tokens": 93,
+          "summary": "1. 每关 legibility fails=[] 输出行 + N/C/tier/base 读数；",
+          "keywords": [
+            "§9",
+            "legibility",
+            "fails",
+            "tier",
+            "base",
+            "验收证据"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-level-face-regen/tasks.md",
+      "tokens": 3381,
+      "lines": 85,
+      "sha256": "b1125924d6942283a63b01499b60f7f137113861ca81250321d1a30d324e4d07",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§tasks — 90 关豆面重新生图批次（WXG-T-1325）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 86,
+          "tokens": 3364,
+          "summary": "执行端：wxgame-handoff-exec（跨 IDE）。逐任务施工，契约见同目录 spec.md（§号引用），验收",
+          "keywords": [
+            "tasks",
+            "WXG",
+            "wxgame",
+            "handoff",
+            "exec",
+            "IDE"
+          ]
+        },
+        {
+          "anchor": "§前置",
+          "level": 2,
+          "startLine": 6,
+          "endLine": 9,
+          "tokens": 65,
+          "summary": "[x] T0 · E 桶题材拍板门（用户）：已锁定 11 个新物品名（海星/瓢虫/鞭炮串/粽子/小号/魔法药水瓶/洒水壶",
+          "keywords": [
+            "前置"
+          ]
+        },
+        {
+          "anchor": "§R1 · mandala 金样区 5 关（⚠️ spec §3.3 四步联动必做）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 19,
+          "tokens": 162,
+          "summary": "[x] L00002 小花｜B 放大盘（13x10→22x22，定稿 C）",
+          "keywords": [
+            "§3.3",
+            "mandala",
+            "spec",
+            "L00002",
+            "x10",
+            "x22"
+          ]
+        },
+        {
+          "anchor": "§R2 · B 桶其余 9 关（同题材放大盘）",
+          "level": 2,
+          "startLine": 20,
+          "endLine": 26,
+          "tokens": 127,
+          "summary": "[x] L00013 向日葵（22→26）｜L00015 玫瑰（20→26，过门禁⑫）｜L00090 拱桥（26→32，",
+          "keywords": [
+            "L00013",
+            "L00015",
+            "L00090",
+            "桶其余",
+            "同题材放大盘"
+          ]
+        },
+        {
+          "anchor": "§R3–R9 · C2 桶 61 关（同题材重画，按章分批，每批 ≤10）",
+          "level": 2,
+          "startLine": 27,
+          "endLine": 37,
+          "tokens": 234,
+          "summary": "[x] R3：L00018 / 21 / 22 / 24 / 27 / 35 / 36（A01–A03，7 关）",
+          "keywords": [
+            "L00018",
+            "A01",
+            "A03",
+            "同题材重画",
+            "按章分批",
+            "每批"
+          ]
+        },
+        {
+          "anchor": "§R10 · D 桶 4 关（用户明言重做）",
+          "level": 2,
+          "startLine": 38,
+          "endLine": 42,
+          "tokens": 69,
+          "summary": "[x] L00093 灯笼（样子对，重做提质感）｜L00124 太阳（现效果不行，全新）｜L00179 画卷（中间图案更",
+          "keywords": [
+            "R10",
+            "L00093",
+            "L00124",
+            "L00179",
+            "用户明言重做"
+          ]
+        },
+        {
+          "anchor": "§R11 · E 桶 11 关（T0 拍板后，按新题材生图）",
+          "level": 2,
+          "startLine": 43,
+          "endLine": 47,
+          "tokens": 84,
+          "summary": "[x] L00031 海星 / 52 瓢虫 / 95 鞭炮串 / 98 粽子 / 104 小号 / 141 魔法药水瓶 ",
+          "keywords": [
+            "R11",
+            "L00031",
+            "拍板后",
+            "按新题材生图"
+          ]
+        },
+        {
+          "anchor": "§R12 · 收尾",
+          "level": 2,
+          "startLine": 48,
+          "endLine": 56,
+          "tokens": 129,
+          "summary": "[x] node tools/scripts/level-face-review.mjs 重生成审阅页（issue 应 ",
+          "keywords": [
+            "R12",
+            "node",
+            "tools",
+            "scripts",
+            "level",
+            "face"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 57,
+          "endLine": 86,
+          "tokens": 2313,
+          "summary": "（用户对 refined 关复核打回时追加，格式沿 WXG-T-1322/1324：T-Fix-NN P级 uid 现象",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "refined",
+            "WXG",
+            "uid"
+          ]
+        },
+        {
+          "anchor": "§盲审返工（2026-12-16 · wxgame-handoff-review，范围 0b39d21e2..117af79f8）",
+          "level": 3,
+          "startLine": 63,
+          "endLine": 68,
+          "tokens": 458,
+          "summary": "[x] T-Fix-01 ｜ P1 ｜ L00052 瓢虫 / L00093 灯笼 / L00156 棉花糖 — 现盘有",
+          "keywords": [
+            "wxgame",
+            "handoff",
+            "review",
+            "b39d21e2",
+            "af79f8",
+            "Fix"
+          ]
+        },
+        {
+          "anchor": "§二次盲审返工（2026-12-16 · wxgame-handoff-review，范围 a74b4a37e + 工作树 R4 批）",
+          "level": 3,
+          "startLine": 69,
+          "endLine": 73,
+          "tokens": 258,
+          "summary": "[x] T-Fix-04 ｜ P0 ｜ games/beads/tests/level-flow-quality.tes",
+          "keywords": [
+            "wxgame",
+            "handoff",
+            "review",
+            "a74b4a37e",
+            "Fix",
+            "games"
+          ]
+        },
+        {
+          "anchor": "§三次盲审返工（2026-12-17 · wxgame-handoff-review，范围 4af5caca0..cf2ed4f77，R9+R12 收尾）",
+          "level": 3,
+          "startLine": 74,
+          "endLine": 80,
+          "tokens": 845,
+          "summary": "[x] T-Fix-06 ｜ P1 ｜ games/beads/design/levels/singles/L00181",
+          "keywords": [
+            "wxgame",
+            "handoff",
+            "review",
+            "af5caca0",
+            "cf2ed4f77",
+            "R12"
+          ]
+        },
+        {
+          "anchor": "§第十三轮盲审返工（2026-12-17 · wxgame-handoff-review，范围 37b2b3882..1687658b8，r4-regen-brief2 余 4 关）",
+          "level": 3,
+          "startLine": 81,
+          "endLine": 86,
+          "tokens": 555,
+          "summary": "[x] T-Fix-10 ｜ P1 ｜ games/beads/design/levels/singles/L00066",
+          "keywords": [
+            "wxgame",
+            "handoff",
+            "review",
+            "b2b3882",
+            "regen",
+            "brief2"
+          ]
+        }
+      ]
+    },
+    {
       "path": "production/specs/beads-level-face-review/checklist.md",
       "tokens": 840,
       "lines": 32,
-      "sha256": "d2ecbc7cb56b8b0eae27891ebcc394ac55daf6f14d8104c0cf30b6abb5da7529",
+      "sha256": "fb8ffc19b3cb0160c673c1f585d1ab4ae435bc3790dacd28042ff9d58a1544df",
       "tier": "normal",
       "sections": [
         {
@@ -140042,7 +142508,7 @@
           "startLine": 29,
           "endLine": 33,
           "tokens": 89,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -140056,17 +142522,17 @@
     },
     {
       "path": "production/specs/beads-level-face-review/spec.md",
-      "tokens": 4840,
-      "lines": 224,
-      "sha256": "ea653d2547ae2e4eab9095dd2befffde29219e82634c86a5033e852c2ab57020",
+      "tokens": 4943,
+      "lines": 225,
+      "sha256": "531d3d19f345041dfd462461a254b88dd0ddb1233b24c580c3819bc128c9c561",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§关卡豆面确认与单关精修流水线 Spec",
           "level": 1,
           "startLine": 1,
-          "endLine": 225,
-          "tokens": 4824,
+          "endLine": 226,
+          "tokens": 4927,
           "summary": "Feature: beads-level-face-review",
           "keywords": [
             "Spec",
@@ -140080,8 +142546,8 @@
         {
           "anchor": "§1 Why",
           "level": 2,
-          "startLine": 16,
-          "endLine": 25,
+          "startLine": 17,
+          "endLine": 26,
           "tokens": 272,
           "summary": "现池 207 关（games/beads/design/levels/singles/L00001..L00207）的豆",
           "keywords": [
@@ -140096,9 +142562,9 @@
         {
           "anchor": "§2 What Changes",
           "level": 2,
-          "startLine": 26,
-          "endLine": 34,
-          "tokens": 265,
+          "startLine": 27,
+          "endLine": 35,
+          "tokens": 267,
           "summary": "tools/scripts/level-face-review.mjs（新增）：读取 manifest/chapters",
           "keywords": [
             "What",
@@ -140112,9 +142578,9 @@
         {
           "anchor": "§3 接口、数据与数值契约",
           "level": 2,
-          "startLine": 35,
-          "endLine": 160,
-          "tokens": 2699,
+          "startLine": 36,
+          "endLine": 161,
+          "tokens": 2704,
           "summary": "",
           "keywords": [
             "接口",
@@ -140124,9 +142590,9 @@
         {
           "anchor": "§3.1 反馈台账 schema（HTML 导出 JSON 与 `face-review.json` 同一形状）",
           "level": 3,
-          "startLine": 37,
-          "endLine": 59,
-          "tokens": 331,
+          "startLine": 38,
+          "endLine": 60,
+          "tokens": 333,
           "summary": "",
           "keywords": [
             "face-review.json",
@@ -140140,9 +142606,9 @@
         {
           "anchor": "§3.2 生成器模块契约",
           "level": 3,
-          "startLine": 60,
-          "endLine": 108,
-          "tokens": 573,
+          "startLine": 61,
+          "endLine": 109,
+          "tokens": 575,
           "summary": "tools/scripts/level-face-review.mjs（ESM，零第三方依赖；仅 Node 内置模块 +",
           "keywords": [
             "tools",
@@ -140156,9 +142622,9 @@
         {
           "anchor": "§3.3 CLI",
           "level": 3,
-          "startLine": 109,
-          "endLine": 119,
-          "tokens": 168,
+          "startLine": 110,
+          "endLine": 120,
+          "tokens": 170,
           "summary": "",
           "keywords": [
             "CLI"
@@ -140167,8 +142633,8 @@
         {
           "anchor": "§3.4 色值解析（必须与游戏侧 `view/palette.ts::resolveInkHexes` 同口径，页面不写游戏逻辑）",
           "level": 3,
-          "startLine": 120,
-          "endLine": 127,
+          "startLine": 121,
+          "endLine": 128,
           "tokens": 204,
           "summary": "字符 → 色索引：.=空位、x=锁定格；1–9 = 1–9，A–Z = 10–35（大小写敏感，X=33）。",
           "keywords": [
@@ -140183,8 +142649,8 @@
         {
           "anchor": "§3.5 HTML 审阅页行为契约",
           "level": 3,
-          "startLine": 128,
-          "endLine": 144,
+          "startLine": 129,
+          "endLine": 145,
           "tokens": 684,
           "summary": "单文件自包含（内联 CSS/JS/数据；零外部网络请求、无 CDN/外部字体；file:// 直接可开）。",
           "keywords": [
@@ -140198,8 +142664,8 @@
         {
           "anchor": "§3.6 单关精修 SOP 契约（`face-review.md` 必含条款）",
           "level": 3,
-          "startLine": 145,
-          "endLine": 160,
+          "startLine": 146,
+          "endLine": 161,
           "tokens": 637,
           "summary": "状态机：pending → confirmed issue；issue → refined（工程师精修并验证后）；ref",
           "keywords": [
@@ -140214,9 +142680,9 @@
         {
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
-          "startLine": 161,
-          "endLine": 184,
-          "tokens": 317,
+          "startLine": 162,
+          "endLine": 185,
+          "tokens": 319,
           "summary": "",
           "keywords": [
             "Hard",
@@ -140227,9 +142693,9 @@
         {
           "anchor": "§允许新增",
           "level": 3,
-          "startLine": 163,
-          "endLine": 171,
-          "tokens": 107,
+          "startLine": 164,
+          "endLine": 172,
+          "tokens": 109,
           "summary": "tools/scripts/level-face-review.mjs",
           "keywords": [
             "tools",
@@ -140243,8 +142709,8 @@
         {
           "anchor": "§允许修改",
           "level": 3,
-          "startLine": 172,
-          "endLine": 176,
+          "startLine": 173,
+          "endLine": 177,
           "tokens": 46,
           "summary": "package.json（仅根 test 脚本追加 node --test 的 tools/scripts/level-",
           "keywords": [
@@ -140259,8 +142725,8 @@
         {
           "anchor": "§明确禁止触碰",
           "level": 3,
-          "startLine": 177,
-          "endLine": 184,
+          "startLine": 178,
+          "endLine": 185,
           "tokens": 146,
           "summary": "⛔ 任何 games/beads/design/levels/singles/*.json / chapters/*.j",
           "keywords": [
@@ -140275,8 +142741,8 @@
         {
           "anchor": "§5 Out of Scope（明确不做）",
           "level": 2,
-          "startLine": 185,
-          "endLine": 193,
+          "startLine": 186,
+          "endLine": 194,
           "tokens": 178,
           "summary": "❌ 不修改现有 207 关的 pattern / misplaced / time / pricing（不还原单豆、不吞",
           "keywords": [
@@ -140291,8 +142757,8 @@
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 194,
-          "endLine": 225,
+          "startLine": 195,
+          "endLine": 226,
           "tokens": 751,
           "summary": "",
           "keywords": [
@@ -140304,8 +142770,8 @@
         {
           "anchor": "§Scenario: 正常生成 207 关审阅页",
           "level": 3,
-          "startLine": 196,
-          "endLine": 199,
+          "startLine": 197,
+          "endLine": 200,
           "tokens": 131,
           "summary": "WHEN 在仓库根执行 node tools/scripts/level-face-review.mjs --out=t",
           "keywords": [
@@ -140320,8 +142786,8 @@
         {
           "anchor": "§Scenario: 豆面与错位盘渲染数据",
           "level": 3,
-          "startLine": 200,
-          "endLine": 203,
+          "startLine": 201,
+          "endLine": 204,
           "tokens": 153,
           "summary": "WHEN 生成后检查 L00102（demo 色板，无 palette slug；此类共 37 关）与 L00012（p",
           "keywords": [
@@ -140336,8 +142802,8 @@
         {
           "anchor": "§Scenario: 台账预载与摘要",
           "level": 3,
-          "startLine": 204,
-          "endLine": 207,
+          "startLine": 205,
+          "endLine": 208,
           "tokens": 101,
           "summary": "WHEN 传入 --ledger=<tmp>/face-review.json，其中 L00001 为 confirme",
           "keywords": [
@@ -140352,8 +142818,8 @@
         {
           "anchor": "§Scenario: 边界 / 空状态 / 越界输入",
           "level": 3,
-          "startLine": 208,
-          "endLine": 215,
+          "startLine": 209,
+          "endLine": 216,
           "tokens": 145,
           "summary": "WHEN 台账文件不存在",
           "keywords": [
@@ -140367,8 +142833,8 @@
         {
           "anchor": "§Scenario: 异常状态",
           "level": 3,
-          "startLine": 216,
-          "endLine": 221,
+          "startLine": 217,
+          "endLine": 222,
           "tokens": 70,
           "summary": "WHEN 台账 JSON 语法非法或非对象",
           "keywords": [
@@ -140381,8 +142847,8 @@
         {
           "anchor": "§Scenario: 测试与全量门禁",
           "level": 3,
-          "startLine": 222,
-          "endLine": 225,
+          "startLine": 223,
+          "endLine": 226,
           "tokens": 82,
           "summary": "WHEN 执行 node --test tools/scripts/level-face-review.test.mjs",
           "keywords": [
@@ -140400,7 +142866,7 @@
       "path": "production/specs/beads-level-face-review/tasks.md",
       "tokens": 2367,
       "lines": 69,
-      "sha256": "4ad44e97627fe9cc19ee191f2811a80fdc5b30bef309ae17c0660eeaf93c5c4c",
+      "sha256": "8057abde307b1cf6e0de9f957ac184a1854235cbf8d36aa5cbc6eb263573e55c",
       "tier": "normal",
       "sections": [
         {
@@ -140477,6 +142943,598 @@
             "wxgame",
             "handoff",
             "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-level-full-derange/checklist.md",
+      "tokens": 2810,
+      "lines": 84,
+      "sha256": "eb1793f86f1e7562f0339b5e499ef6d7590ff9669b34c5e65d1e62622f12b1fb",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: 25 关非全错豆重新生图配色预审（Figma AI · Stage A）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 85,
+          "tokens": 2786,
+          "summary": "关联：production/specs/beads-level-full-derange/spec.md ｜ tasks",
+          "keywords": [
+            "Checklist",
+            "Figma",
+            "Stage",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 15,
+          "tokens": 577,
+          "summary": "[x] 只新增提案目录 levels-full-derange-regen-20261217/ 与 temp/beads",
+          "keywords": [
+            "levels",
+            "full",
+            "derange",
+            "regen",
+            "temp",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5）",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 21,
+          "tokens": 76,
+          "summary": "[x] L1：未编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线"
+          ]
+        },
+        {
+          "anchor": "§3 自动化门禁与自检",
+          "level": 2,
+          "startLine": 22,
+          "endLine": 28,
+          "tokens": 89,
+          "summary": "[x] 逐批 stats 不变量脚本检查通过（25/25 均有记录）",
+          "keywords": [
+            "stats",
+            "自动化门禁与",
+            "自检"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 预览产物",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 34,
+          "tokens": 167,
+          "summary": "[x] contact-sheet.html 自包含离线可开，覆盖 25 关原图 vs 新候选 + 豆面预览 + 主色占",
+          "keywords": [
+            "contact",
+            "sheet",
+            "html",
+            "视觉",
+            "预览产物"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（Stage A，等待拍板）",
+          "level": 2,
+          "startLine": 35,
+          "endLine": 40,
+          "tokens": 132,
+          "summary": "[x] 本交接包 tasks.md 已勾选完成项，checklist.md 已回填",
+          "keywords": [
+            "Stage",
+            "tasks",
+            "checklist",
+            "收尾闭环",
+            "等待拍板"
+          ]
+        },
+        {
+          "anchor": "§6 Stage B（2026-12-18 用户拍板放行 · 仅 15 关采用项）",
+          "level": 2,
+          "startLine": 41,
+          "endLine": 57,
+          "tokens": 677,
+          "summary": "用户拍板：采用新图 15 关 / 待定 10 关 / 保持原图 0 关，留档 temp/beads-full-deran",
+          "keywords": [
+            "Stage",
+            "temp",
+            "beads",
+            "full",
+            "deran",
+            "用户拍板放行"
+          ]
+        },
+        {
+          "anchor": "§7 Stage C（2026-12-18 用户令 · 全库错豆独豆程序化修复）",
+          "level": 2,
+          "startLine": 58,
+          "endLine": 71,
+          "tokens": 522,
+          "summary": "用户令「现在正位独豆都暂不处理，程序性修正错豆独豆」，范围确认选「全库 106 关一起修」。目标 pattern 零改动",
+          "keywords": [
+            "Stage",
+            "pattern",
+            "用户令",
+            "全库错豆独豆",
+            "程序化修复"
+          ]
+        },
+        {
+          "anchor": "§8 Stage D（2026-12-18 用户令 · 25 关重新生图生珠面计划）",
+          "level": 2,
+          "startLine": 72,
+          "endLine": 85,
+          "tokens": 397,
+          "summary": "用户令「①错豆独豆 1 / ①正位独豆 15 / ③非全错豆 10 重新生图生珠面，提示词要设计避免正位独豆和非全错豆」",
+          "keywords": [
+            "Stage",
+            "用户令",
+            "关重新生图生",
+            "珠面计划"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-level-full-derange/spec.md",
+      "tokens": 6465,
+      "lines": 202,
+      "sha256": "577209c794b24ac218e83365b20db753b62f7a2fc7d70f17dd84faa4e9a08c42",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§25 关非全错豆重新生图配色预审批 Spec（Figma AI 路线）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 203,
+          "tokens": 6442,
+          "summary": "Feature: beads-level-full-derange",
+          "keywords": [
+            "Spec",
+            "Figma",
+            "Feature",
+            "beads",
+            "level",
+            "full"
+          ]
+        },
+        {
+          "anchor": "§1 Why & 方案修订",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 22,
+          "tokens": 178,
+          "summary": "现池 25 关非全错豆（F=N−M>0，19 关错豆率 <95%），根因是单一主导色占比 50.1%–68.2% > 5",
+          "keywords": [
+            "Why",
+            "方案修订"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes（仅 Stage A：出图预审）",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 34,
+          "tokens": 278,
+          "summary": "新增提案目录 games/beads/design/art/proposals/levels-full-derange-",
+          "keywords": [
+            "What",
+            "Changes",
+            "Stage",
+            "games",
+            "beads",
+            "design"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约（Stage A）",
+          "level": 2,
+          "startLine": 35,
+          "endLine": 95,
+          "tokens": 1490,
+          "summary": "",
+          "keywords": [
+            "Stage",
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 25 关固定清单（题材/章节/位次不变；C 与 palette 模式不变）",
+          "level": 3,
+          "startLine": 37,
+          "endLine": 66,
+          "tokens": 415,
+          "summary": "B1 L00001 爱心 mandala P1 19 4 233 52.8%",
+          "keywords": [
+            "palette",
+            "L00001",
+            "mandala",
+            "关固定清单",
+            "题材",
+            "章节"
+          ]
+        },
+        {
+          "anchor": "§3.2 提示词与配色契约（逐关 `<uid>.md`）",
+          "level": 3,
+          "startLine": 67,
+          "endLine": 75,
+          "tokens": 369,
+          "summary": "题材不变：保留原关名/主题与章节风格；允许重新构图与重新配色，但必须是可辨认的实体扁平矢量插画。",
+          "keywords": [
+            "<uid>.md",
+            "uid",
+            "提示词与配色",
+            "契约",
+            "逐关"
+          ]
+        },
+        {
+          "anchor": "§3.3 Figma AI + 量化预览契约（每关选定候选）",
+          "level": 3,
+          "startLine": 76,
+          "endLine": 89,
+          "tokens": 460,
+          "summary": "1. 在 Figma 草图页用 generate_vector_illustration 按 <uid>.md 生成矢量",
+          "keywords": [
+            "Figma",
+            "generate_vector_illustration",
+            "uid",
+            "量化预览契约",
+            "每关选定候选"
+          ]
+        },
+        {
+          "anchor": "§3.4 对照预览与交付",
+          "level": 3,
+          "startLine": 90,
+          "endLine": 95,
+          "tokens": 174,
+          "summary": "contact-sheet.html（自包含、离线可开）逐关展示：原目标盘 vs 新候选图/豆面预览；标注 uid/名称",
+          "keywords": [
+            "contact",
+            "sheet",
+            "html",
+            "uid",
+            "对照预览与交"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 96,
+          "endLine": 113,
+          "tokens": 390,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 98,
+          "endLine": 101,
+          "tokens": 69,
+          "summary": "games/beads/design/art/proposals/levels-full-derange-regen-2",
+          "keywords": [
+            "games",
+            "beads",
+            "design",
+            "art",
+            "proposals",
+            "levels"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 102,
+          "endLine": 106,
+          "tokens": 133,
+          "summary": "production/specs/beads-level-full-derange/spec.md、tasks.md、c",
+          "keywords": [
+            "production",
+            "specs",
+            "beads",
+            "level",
+            "full",
+            "derange"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 107,
+          "endLine": 113,
+          "tokens": 170,
+          "summary": "⛔ games/beads/design/levels/singles/*.json、chapters/*.json、m",
+          "keywords": [
+            "games",
+            "beads",
+            "design",
+            "levels",
+            "singles",
+            "json"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope",
+          "level": 2,
+          "startLine": 114,
+          "endLine": 120,
+          "tokens": 140,
+          "summary": "❌ 本单不写任何关卡 JSON、不跑 levels:sync/beads-bot、不改台账/测试/金样。",
+          "keywords": [
+            "Out",
+            "Scope",
+            "JSON",
+            "levels",
+            "sync",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 121,
+          "endLine": 140,
+          "tokens": 417,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 正常主路径（25 关出图预审可拍板）",
+          "level": 3,
+          "startLine": 123,
+          "endLine": 126,
+          "tokens": 149,
+          "summary": "WHEN 25 关 prompts、选定候选图、量化 stats、豆面预览与 contact-sheet 全部产出。",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "prompts",
+            "stats",
+            "contact",
+            "sheet"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 边界值",
+          "level": 3,
+          "startLine": 127,
+          "endLine": 130,
+          "tokens": 71,
+          "summary": "WHEN 候选量化后主色占比恰好 45%，或 N 恰好落在档位上下界。",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "边界值"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 异常 / 不可解",
+          "level": 3,
+          "startLine": 131,
+          "endLine": 134,
+          "tokens": 90,
+          "summary": "WHEN Cursor 中 Figma MCP 工具不可用，或某关连续多轮仍无法在可辨认前提下满足 maxShare≤4",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "Cursor",
+            "Figma",
+            "MCP",
+            "maxShare"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 拍板门（禁止越权）",
+          "level": 3,
+          "startLine": 135,
+          "endLine": 140,
+          "tokens": 58,
+          "summary": "WHEN Stage A 自检完成。",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "Stage",
+            "拍板门",
+            "禁止越权"
+          ]
+        },
+        {
+          "anchor": "§7 Stage B 放行与写盘契约（2026-12-18 用户拍板）",
+          "level": 2,
+          "startLine": 141,
+          "endLine": 160,
+          "tokens": 882,
+          "summary": "授权：用户在 /temp/level-face-review/index.html 导出 derange-review.",
+          "keywords": [
+            "Stage",
+            "temp",
+            "level",
+            "face",
+            "review",
+            "index"
+          ]
+        },
+        {
+          "anchor": "§8 Stage C 错豆独豆全库程序化修复（2026-12-18 用户令）",
+          "level": 2,
+          "startLine": 161,
+          "endLine": 175,
+          "tokens": 761,
+          "summary": "授权：用户令「现在正位独豆都暂不处理，程序性修正错豆独豆」，并在范围确认中选择「全库 106 关一起修」。",
+          "keywords": [
+            "Stage",
+            "错豆独豆全库",
+            "程序化修复",
+            "用户令"
+          ]
+        },
+        {
+          "anchor": "§9 Stage D 重绘计划：25 关重新生图生珠面（2026-12-18 用户令 · 仅计划，待拍板执行）",
+          "level": 2,
+          "startLine": 176,
+          "endLine": 203,
+          "tokens": 1321,
+          "summary": "授权：用户令「①错豆独豆 1 / ①正位独豆 15 / ③非全错豆 10，这些关卡重新生图生珠面，提示词要设计避免正位独",
+          "keywords": [
+            "Stage",
+            "重绘计划",
+            "关重新生图生",
+            "珠面",
+            "用户令",
+            "仅计划"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-level-full-derange/tasks.md",
+      "tokens": 8646,
+      "lines": 171,
+      "sha256": "7e20ff3f2fb8da88920f086d8df37ddfcd145e57ecc7373d5d4f1a3c5c2f9bee",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: 25 关非全错豆重新生图配色预审（Figma AI · Stage A）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 172,
+          "tokens": 8623,
+          "summary": "关联 Spec：production/specs/beads-level-full-derange/spec.md ｜ ",
+          "keywords": [
+            "Tasks",
+            "Figma",
+            "Stage",
+            "Spec",
+            "production",
+            "specs"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Cursor）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 15,
+          "tokens": 344,
+          "summary": "",
+          "keywords": [
+            "Cursor",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 87,
+          "tokens": 2089,
+          "summary": "[x] Task 1: 基线侦察与提案目录初始化",
+          "keywords": [
+            "Tasks",
+            "Task"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 88,
+          "endLine": 93,
+          "tokens": 81,
+          "summary": "Task 2–6 依次依赖 Task 1；每批之间不共享文件（可串行）",
+          "keywords": [
+            "Task",
+            "Dependencies"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 94,
+          "endLine": 142,
+          "tokens": 4404,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        },
+        {
+          "anchor": "§Stage B Tasks（2026-12-18 用户拍板放行 · 仅 15 关采用项）",
+          "level": 2,
+          "startLine": 143,
+          "endLine": 151,
+          "tokens": 461,
+          "summary": "[x] B1 拍板留档与范围锁定：读取用户导出 derange-review.json（采用 15 / 待定 10 / ",
+          "keywords": [
+            "Stage",
+            "Tasks",
+            "derange",
+            "review",
+            "json",
+            "用户拍板放行"
+          ]
+        },
+        {
+          "anchor": "§Stage C Tasks（2026-12-18 用户令 · 全库错豆独豆程序化修复）",
+          "level": 2,
+          "startLine": 152,
+          "endLine": 160,
+          "tokens": 486,
+          "summary": "[x] C1 全库扫描：207 关 misplaced 8邻独豆扫描 → 106 关共 198 颗（错豆孤立 197 +",
+          "keywords": [
+            "Stage",
+            "Tasks",
+            "misplaced",
+            "用户令",
+            "全库错豆独豆",
+            "程序化修复"
+          ]
+        },
+        {
+          "anchor": "§Stage D Tasks（2026-12-18 用户令 · 25 关重新生图生珠面 —— 本轮只落计划，D2 起待拍板执行）",
+          "level": 2,
+          "startLine": 161,
+          "endLine": 172,
+          "tokens": 620,
+          "summary": "[x] D1 计划落盘：精修无效判定（非全错 10 关 m/N=0.50–0.68 鸽笼不可达；L00035 强制固定点",
+          "keywords": [
+            "Stage",
+            "Tasks",
+            "L00035",
+            "用户令",
+            "关重新生图生",
+            "珠面"
           ]
         }
       ]
@@ -150179,6 +153237,562 @@
             "wxgame",
             "handoff",
             "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-stage-d-regen/checklist.md",
+      "tokens": 1233,
+      "lines": 43,
+      "sha256": "9fa92aa8dcf10ffeb08b45a1d3fa0357f51472cac2de4e511707ac75004b3351",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Stage D 25 关重绘生珠面 · Checklist",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 44,
+          "tokens": 1220,
+          "summary": "执行端逐项勾选并回报；盲审端按本清单零信任核验。拍板门（T6）与写盘门（T7）必须有用户确认记录。",
+          "keywords": [
+            "Stage",
+            "Checklist",
+            "关重绘生珠面"
+          ]
+        },
+        {
+          "anchor": "§1 契约与红线",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 11,
+          "tokens": 157,
+          "summary": "[ ] Base Commit 2cc324bcf 已记录；git diff 2cc324bcf..HEAD 范围 = ",
+          "keywords": [
+            "Base",
+            "Commit",
+            "cc324bcf",
+            "git",
+            "diff",
+            "HEAD"
+          ]
+        },
+        {
+          "anchor": "§2 生图与断言（逐批）",
+          "level": 2,
+          "startLine": 12,
+          "endLine": 21,
+          "tokens": 205,
+          "summary": "[ ] T0 自检：FIGMA_API_KEY 可用、技能与 lesson（K-227/229/232–236/238/",
+          "keywords": [
+            "FIGMA_API_KEY",
+            "lesson",
+            "生图与断言",
+            "逐批"
+          ]
+        },
+        {
+          "anchor": "§3 拍板与写盘",
+          "level": 2,
+          "startLine": 22,
+          "endLine": 32,
+          "tokens": 560,
+          "summary": "[ ] T6 contact-sheet 离线可开、可筛选、含 blocked 单列；用户拍板记录（导出 JSON 或对",
+          "keywords": [
+            "contact",
+            "sheet",
+            "blocked",
+            "JSON",
+            "拍板与写盘"
+          ]
+        },
+        {
+          "anchor": "§4 自动化门禁与收尾",
+          "level": 2,
+          "startLine": 33,
+          "endLine": 44,
+          "tokens": 217,
+          "summary": "[ ] pnpm --filter @wxgame/beads exec vitest run tests/mispla",
+          "keywords": [
+            "pnpm",
+            "filter",
+            "wxgame",
+            "beads",
+            "exec",
+            "vitest"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-stage-d-regen/spec.md",
+      "tokens": 3317,
+      "lines": 135,
+      "sha256": "8bc1c67d3f0084c674efc53912ca1e5e3030766715ef64d6ba447832a10f9dc9",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Stage D 25 关重绘生珠面（Figma 矢量管线）Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 136,
+          "tokens": 3299,
+          "summary": "Feature: beads-stage-d-regen",
+          "keywords": [
+            "Stage",
+            "Figma",
+            "Spec",
+            "Feature",
+            "beads",
+            "stage"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 20,
+          "tokens": 169,
+          "summary": "Stage C 后全库审阅页仍报三类结构问题：①错豆独豆 1（L00035）+ ①正位独豆 15 关 + ③非全错豆 1",
+          "keywords": [
+            "Why",
+            "Stage",
+            "L00035"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 21,
+          "endLine": 28,
+          "tokens": 236,
+          "summary": "games/beads/design/art/proposals/levels-struct-regen-2026121",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "design",
+            "art"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 88,
+          "tokens": 1548,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 目标清单（25 关，`L00035` 双命中；share = 现盘最大色频占比）",
+          "level": 3,
+          "startLine": 31,
+          "endLine": 62,
+          "tokens": 581,
+          "summary": "D1 L00001 爱心 18×19 233 4 0.53 非全错",
+          "keywords": [
+            "L00035",
+            "share",
+            "L00001",
+            "目标清单",
+            "双命中",
+            "现盘最大色频"
+          ]
+        },
+        {
+          "anchor": "§3.2 提示词硬约束（每关 Prompt 必含，追加进 `prompt-tier-spec.md` §4 自检面）",
+          "level": 3,
+          "startLine": 63,
+          "endLine": 68,
+          "tokens": 231,
+          "summary": "1. 主色占比 ≤45%（防非全错，K-236 留 5pp 余量）：最大单色 ≤ floor(0.45N)；主体过大用副",
+          "keywords": [
+            "prompt-tier-spec.md",
+            "§4",
+            "Prompt",
+            "prompt",
+            "tier",
+            "spec"
+          ]
+        },
+        {
+          "anchor": "§3.3 管线 B（Figma）执行契约",
+          "level": 3,
+          "startLine": 69,
+          "endLine": 76,
+          "tokens": 444,
+          "summary": "前置：读 figma-use + figma-generate-design 技能；FIGMA_API_KEY 走 RE",
+          "keywords": [
+            "Figma",
+            "figma",
+            "use",
+            "generate",
+            "design",
+            "FIGMA_API_KEY"
+          ]
+        },
+        {
+          "anchor": "§3.4 preflight 四断言（每候选硬验，任一不过 ⇒ 判废重出/画布精修）",
+          "level": 3,
+          "startLine": 77,
+          "endLine": 83,
+          "tokens": 80,
+          "summary": "A1 pattern 8邻独豆数 = 0；",
+          "keywords": [
+            "preflight",
+            "pattern",
+            "四断言",
+            "每候选硬验",
+            "任一不过",
+            "判废重出"
+          ]
+        },
+        {
+          "anchor": "§3.5 写盘后收口契约（每批拍板执行时）",
+          "level": 3,
+          "startLine": 84,
+          "endLine": 88,
+          "tokens": 96,
+          "summary": "beads-bot --patch 重定价全部 cleared=true/blockers=[]；门禁⑥ DI 全池唯一",
+          "keywords": [
+            "beads",
+            "bot",
+            "patch",
+            "cleared",
+            "true",
+            "blockers"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 89,
+          "endLine": 110,
+          "tokens": 449,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 91,
+          "endLine": 94,
+          "tokens": 51,
+          "summary": "production/specs/beads-stage-d-regen/{spec,tasks,checklist}.",
+          "keywords": [
+            "production",
+            "specs",
+            "beads",
+            "stage",
+            "regen",
+            "spec"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 95,
+          "endLine": 103,
+          "tokens": 240,
+          "summary": "games/beads/design/levels/singles/*.json（仅 §3.1 的 25 关）",
+          "keywords": [
+            "§3.1",
+            "games",
+            "beads",
+            "design",
+            "levels",
+            "singles"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 104,
+          "endLine": 110,
+          "tokens": 140,
+          "summary": "⛔ 任何 .scene / .prefab / .meta（L1）；⛔ 伪造编辑器产物",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 111,
+          "endLine": 118,
+          "tokens": 110,
+          "summary": "❌ 其余 182 关（含 Stage B/C 已收口关）的任何改动",
+          "keywords": [
+            "Out",
+            "Scope",
+            "Stage",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 119,
+          "endLine": 136,
+          "tokens": 368,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 正常主路径（逐批）",
+          "level": 3,
+          "startLine": 121,
+          "endLine": 124,
+          "tokens": 100,
+          "summary": "WHEN 某批 5 关按 §3.2 Prompt 生矢量图并经 figma-to-bead.py 出豆，四断言 A1–A",
+          "keywords": [
+            "§3.2",
+            "Scenario",
+            "WHEN",
+            "Prompt",
+            "figma",
+            "bead"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 边界 / 卡线",
+          "level": 3,
+          "startLine": 125,
+          "endLine": 128,
+          "tokens": 65,
+          "summary": "WHEN 候选 share 落在 0.44–0.50 或 N 距档界 <0.2（K-227）",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "share",
+            "边界",
+            "卡线"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 异常 / 不兼容",
+          "level": 3,
+          "startLine": 129,
+          "endLine": 132,
+          "tokens": 95,
+          "summary": "WHEN Figma API 失败、矢量图出透明/渐变件、碎簇贪心不可收敛、或 A1–A4 连续 2 次重出仍不过",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "Figma",
+            "API",
+            "异常",
+            "不兼容"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 全量收口",
+          "level": 3,
+          "startLine": 133,
+          "endLine": 136,
+          "tokens": 69,
+          "summary": "WHEN 25 关全部拍板写盘完成",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "全量收口"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-stage-d-regen/tasks.md",
+      "tokens": 2570,
+      "lines": 70,
+      "sha256": "21c3a81221afc1e65c07909fa3e1ccb272785faed4c64076f7388eb0166b0733",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Stage D 25 关重绘生珠面 · Tasks",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 71,
+          "tokens": 2558,
+          "summary": "执行端启动指令（复制给 Cursor）：",
+          "keywords": [
+            "Stage",
+            "Tasks",
+            "Cursor",
+            "关重绘生珠面"
+          ]
+        },
+        {
+          "anchor": "§T0 环境与真源自检",
+          "level": 2,
+          "startLine": 9,
+          "endLine": 16,
+          "tokens": 257,
+          "summary": "[x] 完成（2026-12-18 · Cursor 执行端）：HEAD=5ddcdbc8≥Base、git statu",
+          "keywords": [
+            "Cursor",
+            "HEAD",
+            "ddcdbc8",
+            "Base",
+            "git",
+            "statu"
+          ]
+        },
+        {
+          "anchor": "§T1 D1 批生图（非全错·小盘 5 关：L00001/L00002/L00004/L00022/L00024）",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 24,
+          "tokens": 286,
+          "summary": "[x] 完成（2026-12-18）：定稿候选见 candidates/D1-lock.json（L00022/L000",
+          "keywords": [
+            "L00001",
+            "L00002",
+            "L00004",
+            "L00022",
+            "L00024",
+            "candidates"
+          ]
+        },
+        {
+          "anchor": "§T2 D2 批生图（非全错·中大盘 5 关：L00035/L00042/L00051/L00058/L00064）",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 31,
+          "tokens": 175,
+          "summary": "[x] 完成（2026-12-18）：定稿 candidates/D2-lock.json（L00035/L00058 ",
+          "keywords": [
+            "L00035",
+            "L00042",
+            "L00051",
+            "L00058",
+            "L00064",
+            "candidates"
+          ]
+        },
+        {
+          "anchor": "§T3 D3 批生图（正位独豆·第一章组 5 关：L00003/L00017/L00028/L00030/L00033）",
+          "level": 2,
+          "startLine": 32,
+          "endLine": 36,
+          "tokens": 108,
+          "summary": "同 T1。重点：点缀全部改 ≥3 珠簇/2×2 块（星星 L00003 三颗独豆色2、小狼 L00028 三处色7 点缀",
+          "keywords": [
+            "L00003",
+            "L00017",
+            "L00028",
+            "L00030",
+            "L00033",
+            "批生图"
+          ]
+        },
+        {
+          "anchor": "§T4 D4 批生图（正位独豆·中期组 5 关：L00044/L00062/L00111/L00126/L00168）",
+          "level": 2,
+          "startLine": 37,
+          "endLine": 41,
+          "tokens": 59,
+          "summary": "同 T1。重点：L00044 企鹅 share=0.49 与 L00168 时钟 0.44 贴线，主色分区双约束；L00",
+          "keywords": [
+            "L00044",
+            "L00062",
+            "L00111",
+            "L00126",
+            "L00168",
+            "share"
+          ]
+        },
+        {
+          "anchor": "§T5 D5 批生图（正位独豆·恐龙/后期组 5 关：L00133/L00135/L00144/L00188/L00208）",
+          "level": 2,
+          "startLine": 42,
+          "endLine": 46,
+          "tokens": 112,
+          "summary": "同 T1。重点：L00133/L00135/L00144 为 demo 色板关——不写 palette 字段、patte",
+          "keywords": [
+            "L00133",
+            "L00135",
+            "L00144",
+            "L00188",
+            "L00208",
+            "demo"
+          ]
+        },
+        {
+          "anchor": "§T6 contact-sheet 预审与用户拍板（硬门）",
+          "level": 2,
+          "startLine": 47,
+          "endLine": 52,
+          "tokens": 131,
+          "summary": "目标文件：.../levels-struct-regen-20261218/contact-sheet.html + R",
+          "keywords": [
+            "contact",
+            "sheet",
+            "levels",
+            "struct",
+            "regen",
+            "html"
+          ]
+        },
+        {
+          "anchor": "§T7 拍板后写盘与收口（逐批执行）",
+          "level": 2,
+          "startLine": 53,
+          "endLine": 58,
+          "tokens": 247,
+          "summary": "目标文件：25 关 singles/*.json、levels-data.ts×2、face-review.json、夹",
+          "keywords": [
+            "singles",
+            "json",
+            "levels",
+            "data",
+            "face",
+            "review"
+          ]
+        },
+        {
+          "anchor": "§T8 终验与交付",
+          "level": 2,
+          "startLine": 59,
+          "endLine": 63,
+          "tokens": 101,
+          "summary": "改法：全库扫描三类清零（①正位独豆=0、①错豆独豆=0、③非全错豆=0）；pnpm run verify 27/27；c",
+          "keywords": [
+            "pnpm",
+            "run",
+            "verify",
+            "终验与交付"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 64,
+          "endLine": 71,
+          "tokens": 730,
+          "summary": "[x] T-Fix-01（P1｜白名单越界补正）：tests/level-flow-quality.test.ts、te",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "tests",
+            "level",
+            "flow"
           ]
         }
       ]

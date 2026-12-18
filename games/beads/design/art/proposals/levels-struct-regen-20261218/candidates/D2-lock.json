@@ -1,0 +1,60 @@
+{
+  "batch": "D2",
+  "lockedAt": "2026-12-18",
+  "note": "stats=写盘现值重算终版（T-Fix-02）；draftStats 为抽卡/矢量草稿（非终版，PNG 保留备查）",
+  "levels": [
+    {
+      "uid": "L00035",
+      "variant": "final",
+      "figmaNode": "900:79",
+      "chosenSlot": "C",
+      "stats": "L00035-final.stats.json",
+      "draftVariant": "v2",
+      "draftFigmaNode": "886:218",
+      "draftStats": "L00035-v2.stats.json",
+      "draftNote": "v1 A4 soloMis=1"
+    },
+    {
+      "uid": "L00042",
+      "variant": "final",
+      "figmaNode": "897:90",
+      "chosenSlot": "B",
+      "stats": "L00042-final.stats.json",
+      "draftVariant": "v1",
+      "draftFigmaNode": "886:152",
+      "draftStats": "L00042-v1.stats.json"
+    },
+    {
+      "uid": "L00051",
+      "variant": "final",
+      "figmaNode": "897:95",
+      "chosenSlot": "C",
+      "stats": "L00051-final.stats.json",
+      "draftVariant": "v1",
+      "draftFigmaNode": "886:71",
+      "draftStats": "L00051-v1.stats.json"
+    },
+    {
+      "uid": "L00058",
+      "variant": "final",
+      "figmaNode": "900:80",
+      "chosenSlot": "A",
+      "stats": "L00058-final.stats.json",
+      "draftVariant": "v2",
+      "draftFigmaNode": "886:209",
+      "draftStats": "L00058-v2.stats.json",
+      "draftNote": "v1 A4+leg fail"
+    },
+    {
+      "uid": "L00064",
+      "variant": "final",
+      "figmaNode": "902:79",
+      "chosenSlot": "C",
+      "stats": "L00064-final.stats.json",
+      "draftVariant": "v3",
+      "draftFigmaNode": "886:267",
+      "draftStats": "L00064-v3.stats.json",
+      "draftNote": "v1 C4/N700; v2 leg T4/N812"
+    }
+  ]
+}

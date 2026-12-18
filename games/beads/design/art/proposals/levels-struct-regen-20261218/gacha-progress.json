@@ -1,0 +1,463 @@
+{
+  "model": "gpt-image-2.5-flare",
+  "modelNote": "锁定见 memory/MEMORY.md（便宜档 flare）；15关已全绿确认，10关大块面低占比重绘",
+  "sessionId": "cab167dd-19e5-4d7d-85cc-b4bb8bbd9bd5",
+  "fileKey": "PBIK3RbfGlfzFsAnd97ZsP",
+  "figmaPage": "821:71",
+  "layout": "gacha-layout.json",
+  "totalJobs": 75,
+  "completed": 75,
+  "nextJobIndex": 75,
+  "entries": [
+    {
+      "uid": "L00001",
+      "slot": "A",
+      "nodeId": "897:72",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00001",
+      "slot": "B",
+      "nodeId": "897:73",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00001",
+      "slot": "C",
+      "nodeId": "897:71",
+      "status": "selected"
+    },
+    {
+      "uid": "L00002",
+      "slot": "A",
+      "nodeId": "899:71",
+      "status": "selected"
+    },
+    {
+      "uid": "L00002",
+      "slot": "B",
+      "nodeId": "899:73",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00002",
+      "slot": "C",
+      "nodeId": "899:72",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00004",
+      "slot": "A",
+      "nodeId": "897:77",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00004",
+      "slot": "B",
+      "nodeId": "897:78",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00004",
+      "slot": "C",
+      "nodeId": "897:79",
+      "status": "selected"
+    },
+    {
+      "uid": "L00022",
+      "slot": "A",
+      "nodeId": "903:71",
+      "status": "selected"
+    },
+    {
+      "uid": "L00022",
+      "slot": "B",
+      "nodeId": "903:72",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00022",
+      "slot": "C",
+      "nodeId": "903:73",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00024",
+      "slot": "A",
+      "nodeId": "902:72",
+      "status": "selected"
+    },
+    {
+      "uid": "L00024",
+      "slot": "B",
+      "nodeId": "902:75",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00024",
+      "slot": "C",
+      "nodeId": "902:76",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00035",
+      "slot": "A",
+      "nodeId": "900:77",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00035",
+      "slot": "B",
+      "nodeId": "900:78",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00035",
+      "slot": "C",
+      "nodeId": "900:79",
+      "status": "selected"
+    },
+    {
+      "uid": "L00042",
+      "slot": "A",
+      "nodeId": "897:89",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00042",
+      "slot": "B",
+      "nodeId": "897:90",
+      "status": "selected"
+    },
+    {
+      "uid": "L00042",
+      "slot": "C",
+      "nodeId": "897:92",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00051",
+      "slot": "A",
+      "nodeId": "897:91",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00051",
+      "slot": "B",
+      "nodeId": "897:93",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00051",
+      "slot": "C",
+      "nodeId": "897:95",
+      "status": "selected"
+    },
+    {
+      "uid": "L00058",
+      "slot": "A",
+      "nodeId": "900:80",
+      "status": "selected"
+    },
+    {
+      "uid": "L00058",
+      "slot": "B",
+      "nodeId": "900:81",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00058",
+      "slot": "C",
+      "nodeId": "900:82",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00064",
+      "slot": "A",
+      "nodeId": "902:77",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00064",
+      "slot": "B",
+      "nodeId": "902:78",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00064",
+      "slot": "C",
+      "nodeId": "902:79",
+      "status": "selected"
+    },
+    {
+      "uid": "L00003",
+      "slot": "A",
+      "nodeId": "897:101",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00003",
+      "slot": "B",
+      "nodeId": "897:102",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00003",
+      "slot": "C",
+      "nodeId": "897:103",
+      "status": "selected"
+    },
+    {
+      "uid": "L00017",
+      "slot": "A",
+      "nodeId": "897:104",
+      "status": "selected"
+    },
+    {
+      "uid": "L00017",
+      "slot": "B",
+      "nodeId": "897:105",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00017",
+      "slot": "C",
+      "nodeId": "897:107",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00028",
+      "slot": "A",
+      "nodeId": "900:86",
+      "status": "selected"
+    },
+    {
+      "uid": "L00028",
+      "slot": "B",
+      "nodeId": "900:87",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00028",
+      "slot": "C",
+      "nodeId": "900:88",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00030",
+      "slot": "A",
+      "nodeId": "897:110",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00030",
+      "slot": "B",
+      "nodeId": "897:111",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00030",
+      "slot": "C",
+      "nodeId": "897:112",
+      "status": "selected"
+    },
+    {
+      "uid": "L00033",
+      "slot": "A",
+      "nodeId": "900:92",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00033",
+      "slot": "B",
+      "nodeId": "900:89",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00033",
+      "slot": "C",
+      "nodeId": "900:91",
+      "status": "selected"
+    },
+    {
+      "uid": "L00044",
+      "slot": "A",
+      "nodeId": "897:117",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00044",
+      "slot": "B",
+      "nodeId": "897:116",
+      "status": "selected"
+    },
+    {
+      "uid": "L00044",
+      "slot": "C",
+      "nodeId": "897:119",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00062",
+      "slot": "A",
+      "nodeId": "899:81",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00062",
+      "slot": "B",
+      "nodeId": "899:80",
+      "status": "selected"
+    },
+    {
+      "uid": "L00062",
+      "slot": "C",
+      "nodeId": "899:82",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00111",
+      "slot": "A",
+      "nodeId": "900:90",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00111",
+      "slot": "B",
+      "nodeId": "900:93",
+      "status": "selected"
+    },
+    {
+      "uid": "L00111",
+      "slot": "C",
+      "nodeId": "900:94",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00126",
+      "slot": "A",
+      "nodeId": "897:124",
+      "status": "selected"
+    },
+    {
+      "uid": "L00126",
+      "slot": "B",
+      "nodeId": "897:126",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00126",
+      "slot": "C",
+      "nodeId": "897:128",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00168",
+      "slot": "A",
+      "nodeId": "899:83",
+      "status": "selected"
+    },
+    {
+      "uid": "L00168",
+      "slot": "B",
+      "nodeId": "899:87",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00168",
+      "slot": "C",
+      "nodeId": "899:84",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00133",
+      "slot": "A",
+      "nodeId": "900:95",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00133",
+      "slot": "B",
+      "nodeId": "900:96",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00133",
+      "slot": "C",
+      "nodeId": "900:97",
+      "status": "selected"
+    },
+    {
+      "uid": "L00135",
+      "slot": "A",
+      "nodeId": "897:135",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00135",
+      "slot": "B",
+      "nodeId": "897:133",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00135",
+      "slot": "C",
+      "nodeId": "897:136",
+      "status": "selected"
+    },
+    {
+      "uid": "L00144",
+      "slot": "A",
+      "nodeId": "897:137",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00144",
+      "slot": "B",
+      "nodeId": "897:139",
+      "status": "selected"
+    },
+    {
+      "uid": "L00144",
+      "slot": "C",
+      "nodeId": "897:138",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00188",
+      "slot": "A",
+      "nodeId": "899:85",
+      "status": "selected"
+    },
+    {
+      "uid": "L00188",
+      "slot": "B",
+      "nodeId": "899:86",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00188",
+      "slot": "C",
+      "nodeId": "899:88",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00208",
+      "slot": "A",
+      "nodeId": "900:98",
+      "status": "selected"
+    },
+    {
+      "uid": "L00208",
+      "slot": "B",
+      "nodeId": "900:99",
+      "status": "figma_only"
+    },
+    {
+      "uid": "L00208",
+      "slot": "C",
+      "nodeId": "900:100",
+      "status": "figma_only"
+    }
+  ]
+}

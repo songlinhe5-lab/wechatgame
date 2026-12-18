@@ -228,7 +228,9 @@ describe('WXG-T-522 橱窗单一作品', () => {
         // 彩色珠体全部落在下半幅（y ≤ 判定线，T-1032 框内居中口径）。
         const revealTop = CONTENT_BOTTOM + CONTENT_ROWS * PITCH * 0.5;
         for (const r of faces.filter((x) => COLOR_HEXES.has(x.fill ?? ''))) {
-            expect(r.y + r.h).toBeLessThanOrEqual(revealTop + 0.001);
+            // 揭示线按「格心」判定（cy ≤ revealTop 着彩）；奇数行时临界行格心正落在判定线上，
+            // 其格块上缘自然高出半格（CONTENT_ROWS=39 的 L00009 为当前实盘）。
+            expect(r.y + r.h / 2).toBeLessThanOrEqual(revealTop + 0.001);
         }
     });
 

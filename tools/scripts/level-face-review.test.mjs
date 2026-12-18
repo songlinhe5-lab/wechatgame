@@ -1,7 +1,7 @@
 // WXG-T-1322 审阅页生成器测试（spec §6 正常/边界/异常场景）
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -10,6 +10,7 @@ import {
   runFaceReviewCli,
   normalizeLedger,
   charToIndex,
+  buildReviewMarks,
 } from './level-face-review.mjs';
 
 const repoRoot = join(import.meta.dirname, '..', '..');
@@ -25,6 +26,20 @@ test('charToIndex 字符契约：`.`/`x` 非色，1-9 与 A-Z（X=33）', () => 
   assert.equal(charToIndex('Z'), 35);
 });
 
+test('正位独豆与错豆独豆分开检测；错豆比例阈值 <95%', () => {
+  const m = buildReviewMarks('L99999', ['121', '111'], ['111', '121'], 2, 5, 2, 0);
+  assert.deepEqual(m.soloPattern, [[1, 2, '2']]);
+  assert.deepEqual(m.solo, [[2, 2, '2']]);
+  const rows = (mismatchInLastRow) => {
+    const pat = Array.from({ length: 10 }, () => '1111111111');
+    const mis = Array.from({ length: 9 }, () => '2222222222');
+    mis.push('2'.repeat(mismatchInLastRow) + '1'.repeat(10 - mismatchInLastRow));
+    return buildReviewMarks('L99999', pat, mis, 2, 100, 90 + mismatchInLastRow, 0);
+  };
+  assert.equal(rows(4).lowRatio, true);
+  assert.equal(rows(5).lowRatio, false);
+});
+
 test('正常生成 207 关 + HTML 结构完整且无外链', () => {
   const model = loadFaceReviewModel();
   assert.equal(model.levels.length, 207);
@@ -35,6 +50,11 @@ test('正常生成 207 关 + HTML 结构完整且无外链', () => {
   assert.ok(html.includes('data-canvas="misplaced"'));
   assert.ok(html.includes('导出反馈 JSON') && html.includes('导入已有反馈'));
   assert.ok(html.includes('beads-level-face-review:v1'));
+  // T-Fix-01 防回归：草稿守卫必须引用模型顶层 generatedAt（ledger 无此字段）
+  assert.ok(!html.includes('MODEL.ledger.generatedAt'), 'stale field MODEL.ledger.generatedAt');
+  assert.ok(html.includes('MODEL.generatedAt'), 'missing baseGeneratedAt source MODEL.generatedAt');
+  // P2 防回归：refined 态只出「通过 / 仍有问题」两钮（spec §3.5）
+  assert.ok(html.includes("st==='refined'") && html.includes('仍有问题'), 'refined two-button branch');
   assert.ok(!/https?:\/\//.test(html), 'HTML 不应含外部 URL');
 });
 
@@ -153,9 +173,23 @@ test('品牌色号缺失 ⇒ #33333D 兜底；无 palette ⇒ demo 回落（合�
     assert.deepEqual(l2.hexes, ['#AA0000', '#00BB00', '#0000CC', '#DDDD00']);
     assert.equal(l2.misplacedCount, 6);
     assert.equal(l2.chapterTitle, '测试章');
+    // P2 防回归：品牌色板路径跟随 game 参数（复制同一小库到 games/zzz 仍能解析 hexes）
+    cpSync(join(dir, 'games', 'beads', 'design'), join(dir, 'games', 'zzz', 'design'), { recursive: true });
+    const z = loadFaceReviewModel({ root: dir, game: 'zzz' });
+    assert.deepEqual(z.levels.find((l) => l.uid === 'L00001').hexes, ['#111111', '#33333D', '#222222']);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('异常：非台账类失败报「生成失败」不误报台账（P2 防回归）', (t) => {
+  const writes = [];
+  t.mock.method(process.stderr, 'write', (s) => { writes.push(String(s)); return true; });
+  const r = runFaceReviewCli(['--game=nosuchgame', `--out=${join(tmpdir(), 'face-rev-nope', 'x.html')}`]);
+  assert.equal(r.exitCode, 2);
+  const err = writes.join('');
+  assert.ok(err.includes('生成失败'), 'expect 生成失败 tag: ' + err);
+  assert.ok(!err.includes('台账解析失败'), 'must not mislabel as ledger error');
 });
 
 test('异常：台账非法 JSON ⇒ exit 2 且不写 HTML；未知参数 ⇒ exit 2', () => {

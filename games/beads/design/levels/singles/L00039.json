@@ -7,31 +7,31 @@
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
-    "steps": 45,
-    "stepsLB": 14,
+    "steps": 43,
+    "stepsLB": 13,
     "baseCap": 24,
     "stepsByCap": {
-      "12": 53,
-      "24": 45,
-      "48": 35
+      "12": 51,
+      "24": 43,
+      "48": 33
     },
-    "taps": 106,
+    "taps": 102,
     "actionsSplit": {
-      "moves": 53,
-      "places": 16,
-      "directFills": 30,
+      "moves": 51,
+      "places": 15,
+      "directFills": 29,
       "retrieves": 7
     },
     "tier": 0,
     "secPerTap": 0.95,
+    "minSecPerBead": 0.62,
+    "beadCount": 223,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 34,
     "cleared": true,
-    "clamped": false,
     "tierK": 0.8,
-    "minSecPerBead": 0.62,
-    "beadCount": 223
+    "clamped": false
   },
   "decoys": [],
   "pattern": [
@@ -90,8 +90,8 @@
     "...........11..11...........",
     "..........11....11..........",
     "..........11....11..........",
-    "..........11....12..........",
-    "..........2......2..........",
+    "..........11....22..........",
+    "..........1......2..........",
     "............................",
     "............................"
   ],

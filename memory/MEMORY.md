@@ -27,6 +27,7 @@
 - **提交前必须先同步目标分支（2026-11-29 用户令）**：每次 `git commit` 前先 `git fetch`，再对目标分支（默认 `develop`）执行 `git pull --rebase`（或 `merge`），确认已跟上远端、无冲突后才提交；特性分支要先合入最新 `develop` 再提交。⛔ 在落后分支上直接提交（判例：A02 分支未先同步，落后 develop 43 个提交，收尾才补合并）。
 - **设计图 / 资源图格式统一 PNG**（2026-10-17 用户令）：小程序不支持 WebP。之后所有设计图到资源图的生成与落盘一律 `.png`（脚本输出、final 台账、交付清单）；已存在的 `.webp` 原件不回溯转换，除非用户另令。
 - **按钮资源只保留 `normal` 底图，状态全走程序化**（2026-11-29 用户令）：所有按钮（含主菜单、设置、过关结算、HUD）只保留 1 张 `normal` 底图（UI 带透明底走 8-bit 调色板量化 PNG，纯不透明全屏背景走 JPG），不再单出 `pressed` / `highlight` / `disabled` 贴图；按下/高亮态统一走 `pressDy` 位移 + 叠层压暗/提亮，禁用态走 `alpha` 置灰程序化实现；左右翻页类按钮共享单张圆底板，箭头与背景分离。
+- **拼豆 Stage D Figma 三槽抽卡模型锁定（2026-12-18 用户令 · WXG-T-1327）**：珠面重绘抽卡 **只允许** Figma 官方 MCP `generate_image`，且 **`model` 固定 = `gpt-image-2.5-flare`**（网页端对应「GPT Image 2.6 Flare」便宜档；MCP 枚举无 `2.6-*`，⛔ 勿用 `gpt-image-2.5-sunburst` 或 `generate_vector_illustration` 与 flare 混跑同批，避免画风偏差）。文件 `PBIK3RbfGlfzFsAnd97ZsP`、页 **`821:71` AI拼豆图库**、每关一行三图 A/B/C（排版沿用 `865:*` 区：列 x=5792/6936/8080，行距 1120，命名 `L00xxx-主题-A|B|C`）。**确认前不下载 PNG**；拍板后用 `nodeId` 再 `get_screenshot`/REST 导出 → `figma-to-bead.py`。正本流程 `games/beads/design/art/proposals/levels-struct-regen-20261218/GACHA-WORKFLOW.md`；任务进度 `gacha-progress.json`。**`.env.local` 的 `FIGMA_API_KEY` 只服务 REST 导出，不生图。**
 - 框架核心 `packages/framework/src/core` 禁止依赖 DOM / `cc` / `wx`，保证能在 Node 里单元测试。
 - Cocos 绑定 `packages/framework/src/adapters/cocos/bindings.ts` 不进入框架 barrel，不能由浏览器 harness 直接编译。
 - 浏览器验证器：`dev/harness` 通过 `tsconfig.harness.json` 单独编译为 ESM，用 `<script type="importmap">` 解析 `@wxgame/framework`。

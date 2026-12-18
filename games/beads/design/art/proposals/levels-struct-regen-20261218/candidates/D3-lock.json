@@ -1,0 +1,47 @@
+{
+  "batch": "D3",
+  "lockedAt": "2026-12-18",
+  "note": "stats=写盘现值重算终版（T-Fix-02）；draftStats 为抽卡/矢量草稿（非终版，PNG 保留备查）",
+  "levels": [
+    {
+      "uid": "L00003",
+      "variant": "final",
+      "figmaNode": "897:103",
+      "chosenSlot": "C",
+      "stats": "L00003-final.stats.json",
+      "draftNote": "抽卡原始 PNG 保留于 gacha/，非终版（终版以写盘 singles 重算）"
+    },
+    {
+      "uid": "L00017",
+      "variant": "final",
+      "figmaNode": "897:104",
+      "chosenSlot": "A",
+      "stats": "L00017-final.stats.json",
+      "draftNote": "抽卡原始 PNG 保留于 gacha/，非终版（终版以写盘 singles 重算）"
+    },
+    {
+      "uid": "L00028",
+      "variant": "final",
+      "figmaNode": "900:86",
+      "chosenSlot": "A",
+      "stats": "L00028-final.stats.json",
+      "draftNote": "抽卡原始 PNG 保留于 gacha/，非终版（终版以写盘 singles 重算）"
+    },
+    {
+      "uid": "L00030",
+      "variant": "final",
+      "figmaNode": "897:112",
+      "chosenSlot": "C",
+      "stats": "L00030-final.stats.json",
+      "draftNote": "抽卡原始 PNG 保留于 gacha/，非终版（终版以写盘 singles 重算）"
+    },
+    {
+      "uid": "L00033",
+      "variant": "final",
+      "figmaNode": "900:91",
+      "chosenSlot": "C",
+      "stats": "L00033-final.stats.json",
+      "draftNote": "抽卡原始 PNG 保留于 gacha/，非终版（终版以写盘 singles 重算）"
+    }
+  ]
+}

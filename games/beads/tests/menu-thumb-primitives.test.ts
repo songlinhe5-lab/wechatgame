@@ -47,6 +47,7 @@ import {
     levelThumbBeads,
     levelThumbCells,
     levelThumbFullCells,
+    levelThumbInkBounds,
     thumbFaceB,
 } from '../src/view/menu-signage.js';
 import { simpleTestLevel } from './helpers.js';
@@ -77,6 +78,12 @@ function paintThumb(level: BeadsLevelRaw, n: number = THUMB_MATRIX_N): readonly 
 
 const GRID_X = 100 + (WALL_CELL - THUMB_AREA) / 2; // 缩略区左缘
 const GRID_TOP = 200 + WALL_CELL - THUMB_TOP_INSET; // 缩略区顶缘
+
+
+/** 合成 12×12 规则盘：不依赖现行关卡数据尺寸（L00001 豆数区间调整后 base=19 已进降级/压缩区）。 */
+function regularThumbLevel(): BeadsLevelRaw {
+    return simpleTestLevel({ rows: 12, cols: 12, pattern: Array.from({ length: 12 }, () => '123'.repeat(4)) });
+}
 
 describe('[T-2B] 聚合切块规则（T-1 §3.1）', () => {
     it('切块覆盖且仅覆盖每个源格一次（rows ≥ n 时）⇒ 不存在重复计数', () => {
@@ -314,11 +321,16 @@ describe('[T-613] 完整豆面档（盘面真实 rows×cols 逐珠，用户令�
     const TX = 100;
     const TY = 200;
 
-    /** full 档几何同式复算（`drawBeadFace` 内部：pitch / 缝压缩 / block）。 */
-    function fullGeo(level: BeadsLevelRaw, w: number, h: number): { pitch: number; block: number } {
-        const pitch = Math.min(w / level.cols, h / level.pattern.length);
+    /** full 档几何同式复算（`drawBeadFace` 内部：有墨包围盒 contain-fit / 缝压缩 / block）。 */
+    function fullGeo(level: BeadsLevelRaw, w: number, h: number): { pitch: number; block: number; c0: number; r0: number; spanCols: number; spanRows: number } {
+        const bounds = levelThumbInkBounds(level);
+        const c0 = bounds === undefined ? 0 : bounds.minC;
+        const r0 = bounds === undefined ? 0 : bounds.minR;
+        const spanCols = bounds === undefined ? level.cols : bounds.maxC - bounds.minC + 1;
+        const spanRows = bounds === undefined ? level.pattern.length : bounds.maxR - bounds.minR + 1;
+        const pitch = Math.min(w / spanCols, h / spanRows);
         const gap = pitch < BEAD_GAP * 2 ? pitch * 0.4 : BEAD_GAP;
-        return { pitch, block: pitch - gap };
+        return { pitch, block: pitch - gap, c0, r0, spanCols, spanRows };
     }
 
     function paintFull(
@@ -353,10 +365,10 @@ describe('[T-613] 完整豆面档（盘面真实 rows×cols 逐珠，用户令�
         const cmds = paintFull(level).filter((c) => c.kind === 'rect');
         // 每条有墨格 = 1 条目标色底块（pass 1） + 1 条珠/块（pass 2）。
         expect(cmds.length).toBe(n * 2);
-        // 参照流：与 drawBeadFace 同式复算（块边 = pitch − BEAD_GAP，常规关缝不压缩）
-        const { pitch, block } = fullGeo(level, SLOT_W, SLOT_H);
-        const left = TX + (SLOT_W - level.cols * pitch) / 2;
-        const top = TY + (SLOT_H + level.pattern.length * pitch) / 2;
+        // 参照流：与 drawBeadFace 同式复算（块边 = pitch − BEAD_GAP，常规关缝不压缩；按有墨包围盒 contain-fit）
+        const { pitch, block, c0, r0, spanCols, spanRows } = fullGeo(level, SLOT_W, SLOT_H);
+        const left = TX + (SLOT_W - spanCols * pitch) / 2 - c0 * pitch;
+        const top = TY + (SLOT_H + spanRows * pitch) / 2 + r0 * pitch;
         const ref = new RenderModelBuilder(DESIGN_W, DESIGN_H);
         ref.begin();
         const inks = beadInksFor(level);
@@ -438,8 +450,9 @@ describe('[T-613] 完整豆面档（盘面真实 rows×cols 逐珠，用户令�
         for (const c of blocks) {
             expect(c.w).toBeCloseTo(block, 6);
         }
-        // 常规关（pitch ≥ BEAD_GAP×2）恒走 BEAD_GAP 支路 ⇒ 块边不漂移（L3）
-        expect(fullGeo(LEVELS[2]!, SLOT_W, SLOT_H).block).toBeCloseTo(fullGeo(LEVELS[2]!, SLOT_W, SLOT_H).pitch - BEAD_GAP, 9);
+        // 常规关（pitch ≥ BEAD_GAP×2）恒走 BEAD_GAP 支路 ⇒ 块边不漂移（改用合成 12×12 规则盘守此腿，不随现行关尺寸漂移）
+        const regular = regularThumbLevel();
+        expect(fullGeo(regular, SLOT_W, SLOT_H).block).toBeCloseTo(fullGeo(regular, SLOT_W, SLOT_H).pitch - BEAD_GAP, 9);
     });
 });
 
@@ -472,7 +485,7 @@ describe('[T-616/T-620] 选关缩略珠形档（接入盘面珠体腿）', () =>
      * 判据取**命令数差异**（facet-4 = 7 命令/珠，handdrawn = 4 命令/珠）+ 首命令形态。
      */
     it('珠面跟随当前应用风格：`styleId` 透传（facet-4 7 命令/珠 ↔ handdrawn 4 命令/珠）', () => {
-        const level = LEVELS[0]!;
+        const level = regularThumbLevel();
         const beads = levelThumbFullCells(level).length / 3;
         const facet = paint(level);
         const drawn = paint(level, undefined, HANDDRAWN_STYLE_ID);
@@ -486,7 +499,7 @@ describe('[T-616/T-620] 选关缩略珠形档（接入盘面珠体腿）', () =>
     });
 
     it('珠体边长 ≥ minBeadEdge ⇒ 逐珠走 `drawFilledBead`（facet-4 = 1 rect + 4 polygon + 2 circle），珠体边长 = pitch × diameterRatio', () => {
-        const level = LEVELS[0]!;
+        const level = regularThumbLevel();
         const { pitch } = fullGeo(level, SLOT_W, SLOT_H);
         const size = pitch * THUMB_BEAD_SHAPE.diameterRatio;
         expect(size).toBeGreaterThanOrEqual(THUMB_BEAD_SHAPE.minBeadEdge);
@@ -524,7 +537,7 @@ describe('[T-616/T-620] 选关缩略珠形档（接入盘面珠体腿）', () =>
     });
 
     it('[WXG-T-951] 缩略固定走矢量臂：tint 注入后仍零 blit（珠面图案要看得清，用户令）', () => {
-        const level = LEVELS[0]!;
+        const level = regularThumbLevel();
         const beads = levelThumbFullCells(level).length / 3;
         const seen: string[] = [];
         setBeadTintRuntime({

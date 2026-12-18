@@ -7,31 +7,31 @@
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
-    "steps": 210,
+    "steps": 215,
     "stepsLB": 40,
     "baseCap": 24,
     "stepsByCap": {
-      "12": 177,
-      "24": 210,
-      "48": 140
+      "12": 190,
+      "24": 215,
+      "48": 154
     },
-    "taps": 354,
+    "taps": 380,
     "actionsSplit": {
-      "moves": 177,
-      "places": 38,
-      "directFills": 128,
+      "moves": 190,
+      "places": 42,
+      "directFills": 137,
       "retrieves": 11
     },
     "tier": 3,
     "secPerTap": 1.23,
+    "minSecPerBead": 1.02,
+    "beadCount": 693,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
-    "trayFullHits12": 124,
+    "trayFullHits12": 122,
     "cleared": true,
     "tierK": 0.8,
-    "clamped": false,
-    "minSecPerBead": 1.02,
-    "beadCount": 693
+    "clamped": false
   },
   "decoys": [],
   "pattern": [
@@ -100,9 +100,9 @@
     ".......DDDEEEEE888EEEE999EEEEE333.......",
     ".......DDD99999999999999999999333.......",
     ".......DDD9999CCCCBBBCCCCC9999333.......",
-    ".......DDD9AAACCCCBBBCCCCCAAAA333.......",
+    ".......DDD9EAACCCCBBBCCCCCAAAA333.......",
     ".......DDDEEEADDBBBBBDDDDDAEEE333.......",
-    ".......DDDEEEADDBBBBCCCDDDAEEE333.......",
+    ".......DDDEAEADDBBBBCCCDDDAEEE333.......",
     ".......DDDABBBDDCC444CCCCCBBBB333.......",
     ".......DDDBBBBCCCC444444CCBBBB333.......",
     ".......DDDBBBBCCCC444444CCBBBB333.......",

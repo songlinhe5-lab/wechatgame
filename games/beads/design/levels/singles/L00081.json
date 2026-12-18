@@ -3,35 +3,35 @@
   "name": "计算器",
   "cols": 26,
   "rows": 26,
-  "time": 263,
+  "time": 268,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
-    "steps": 82,
-    "stepsLB": 19,
+    "steps": 80,
+    "stepsLB": 20,
     "baseCap": 24,
     "stepsByCap": {
-      "12": 105,
-      "24": 82,
-      "48": 52
+      "12": 107,
+      "24": 80,
+      "48": 51
     },
-    "taps": 210,
+    "taps": 214,
     "actionsSplit": {
-      "moves": 105,
-      "places": 26,
-      "directFills": 71,
+      "moves": 107,
+      "places": 27,
+      "directFills": 72,
       "retrieves": 8
     },
     "tier": 1,
     "secPerTap": 1,
+    "minSecPerBead": 0.67,
+    "beadCount": 365,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 58,
     "cleared": true,
     "tierK": 0.8,
-    "clamped": false,
-    "minSecPerBead": 0.67,
-    "beadCount": 365
+    "clamped": false
   },
   "decoys": [],
   "pattern": [
@@ -79,7 +79,7 @@
     "....67777767777655556.....",
     "....67777767777655556.....",
     "....37777737777355553.....",
-    "....33333333333344444.....",
+    "....33333333333444434.....",
     "....42222247777477774.....",
     "....42222247711411114.....",
     "....42222241111411114.....",

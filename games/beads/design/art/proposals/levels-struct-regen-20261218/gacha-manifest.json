@@ -1,0 +1,41 @@
+{
+  "feature": "WXG-T-1327",
+  "pipeline": "figma-ai-raster-gacha",
+  "modelLocked": "gpt-image-2.5-flare",
+  "modelMemory": "memory/MEMORY.md §拼豆 Stage D Figma 三槽抽卡模型锁定",
+  "figmaFile": "PBIK3RbfGlfzFsAnd97ZsP",
+  "figmaPage": "821:71",
+  "slotsPerLevel": 3,
+  "promptBase": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts",
+  "constraints": "production/specs/beads-stage-d-regen/spec.md §3.2",
+  "batches": {
+    "done10": {
+      "note": "槽 A=已定稿矢量导出 PNG；槽 B/C=待 Flare 抽卡",
+      "levels": [
+        { "uid": "L00001", "name": "爱心", "slotA": "candidates/L00001-v1.png", "lock": "D1-lock v1", "flareToGenerate": ["B", "C"] },
+        { "uid": "L00002", "name": "小花", "slotA": "candidates/L00002-v1.png", "lock": "D1-lock v1", "flareToGenerate": ["B", "C"] },
+        { "uid": "L00004", "name": "太阳帽", "slotA": "candidates/L00004-v1.png", "lock": "D1-lock v1", "flareToGenerate": ["B", "C"] },
+        { "uid": "L00022", "name": "棕熊", "slotA": "candidates/L00022-v2.png", "lock": "D1-lock v2", "flareToGenerate": ["B", "C"] },
+        { "uid": "L00024", "name": "兔子", "slotA": "candidates/L00024-v2.png", "lock": "D1-lock v2", "flareToGenerate": ["B", "C"] },
+        { "uid": "L00035", "name": "海龟", "slotA": "candidates/L00035-v2.png", "lock": "D2-lock v2", "flareToGenerate": ["B", "C"] },
+        { "uid": "L00042", "name": "孔雀", "slotA": "candidates/L00042-v1.png", "lock": "D2-lock v1", "flareToGenerate": ["B", "C"] },
+        { "uid": "L00051", "name": "蜻蜓", "slotA": "candidates/L00051-v1.png", "lock": "D2-lock v1", "flareToGenerate": ["B", "C"] },
+        { "uid": "L00058", "name": "甜甜圈", "slotA": "candidates/L00058-v2.png", "lock": "D2-lock v2", "flareToGenerate": ["B", "C"] },
+        { "uid": "L00064", "name": "曲奇", "slotA": "candidates/L00064-v3.png", "lock": "D2-lock v3", "flareToGenerate": ["B", "C"] }
+      ],
+      "flareCalls": 20
+    },
+    "pending15": {
+      "note": "槽 A/B/C 各一张 Flare",
+      "uids": [
+        "L00003", "L00017", "L00028", "L00030", "L00033",
+        "L00044", "L00062", "L00111", "L00126", "L00168",
+        "L00133", "L00135", "L00144", "L00188", "L00208"
+      ],
+      "flareCalls": 45
+    }
+  },
+  "totalFlareCalls": 65,
+  "postProcess": "figma-to-bead.py + stage-d-assert.mjs + pattern-legibility",
+  "userPickGate": "拍板前不写 singles"
+}

@@ -33,11 +33,18 @@ const MANIFEST = JSON.parse(readFileSync(at('../design/levels/manifest.json'), '
 const UID_BY_ORDER = new Map<number, string>(MANIFEST.entries.map((e) => [e.order, e.uid]));
 const withUid = <T extends { id: number }>(lv: T) => ({ ...lv, uid: UID_BY_ORDER.get(lv.id) });
 
-/** 方案 C 主序主键逐值（WXG-T-997 重锚，由 `difficultyOf` 真源实测）。
+/** 方案 C 主序主键逐值（WXG-T-997 重锚，由 `difficultyOf` 真源实测；
+ *  WXG-T-1324 C1 精修批 L3/L5 豆面重绘后按真源重录；
+ *  WXG-T-1325 R2 精修再绘（L3 对称五角星 104 珠 / L5 16×16 苹果 138 珠）后再按真源重录；
+ *  WXG-T-1325 R3 金样挪用（L3 ← L00120 星星 22×22 223 珠 / L5 ← L00066 苹果 24×24 223 珠）后重录；
+ *  WXG-T-1325 R4 金样星形五重对称重绘（L3 正五角 236 珠）后重录；
+ *  2026-12-17 豆数区间调整批（A00/P2 等按新档位区间缩放，L7 扩第2色破 fK 触底）后重录；
+ *  2026-12-18 WXG-T-1326 Stage C 错豆独豆程序化修复（全库 misplaced 重排，L1/L3/L8/L9 G(12) 变小）后按真源重录；
+ *  2026-12-18 WXG-T-1327 Stage D 25 关重绘生珠面（L1/L2/L3/L4 重绘并重定价）后按真源重录。
  *  形态 = tier×1e12 + N×1e8 + C×1e4 + G(12)；⛔ 不是旧 DI 分数，不回改 §5.1 史证表。 */
 const EXPECT_DI: Record<number, number> = {
-    1: 10200030008, 2: 8800040011, 3: 10800030009, 4: 12200040012, 5: 12700040014,
-    6: 10200030011, 7: 2006000060014, 8: 11200030012, 9: 2044800060041,
+    1: 21700040020, 2: 22100040025, 3: 1033200060036, 4: 19800040020, 5: 1040200060038,
+    6: 2056400090057, 7: 1037600060037, 8: 2050000090052, 9: 3075700130076,
 };
 interface PoolLevel {
     id: number;
@@ -84,9 +91,9 @@ describe('方案 C · 验收① 第一章 9 关主序逐值复现', () => {
         expect(drift).toEqual([]);
     });
 
-    it('主序升序序列 = L2→L1→L6→L3→L8→L4→L5→L7→L9（分析参照，非运行时墙序）', () => {
+    it('主序升序序列 = L4→L1→L2→L3→L7→L5→L8→L6→L9（分析参照，非运行时墙序；2026-12-18 WXG-T-1327 Stage D 后重录）', () => {
         const order = [...pool].sort((a, b) => a.di - b.di || a.id - b.id).map((p) => p.id);
-        expect(order).toEqual([2, 1, 6, 3, 8, 4, 5, 7, 9]);
+        expect(order).toEqual([4, 1, 2, 3, 7, 5, 8, 6, 9]);
     });
 
     it('主序与 steps 脱钩：手改 steps 逐位不变，秩相关不得退化为同轴（⛔ 不改判据凑绿）', () => {
@@ -147,15 +154,14 @@ describe('EP12-S5 · §7 守卫', () => {
         }
     });
 
-    it('G4 钳位可达 + 现池无一关触发钳位（无退化腿，H-2）', () => {
+    it('G4 钳位可达 + 现池主序无退化腿（fC 不触界；fK 史证读数允许自然触底）', () => {
         for (const p of pool) {
             expect(p.res.fK).toBeGreaterThanOrEqual(DIFFICULTY.FK_FLOOR);
             expect(p.res.fC).toBeGreaterThanOrEqual(DIFFICULTY.FC_LO);
             expect(p.res.fC).toBeLessThanOrEqual(DIFFICULTY.FC_HI);
-            // 现池无一触界 ⇒ 没有任何 DI 是靠钳位兜住的
+            // 主序 DI 为色数硬定档，不读 fC/fK；保留 fC 不触界守卫，fK 触底属史证读数自然钳位。
             expect(p.res.fC).not.toBe(DIFFICULTY.FC_LO);
             expect(p.res.fC).not.toBe(DIFFICULTY.FC_HI);
-            expect(p.res.fK).not.toBe(DIFFICULTY.FK_FLOOR);
         }
         // 钳位确实可达（合成极值）：C=1 纯色聚块 ⇒ f_C=FC_LO 且 K=0 ⇒ f_K=FK_FLOOR。
         const oneColor = { pattern: ['11', '11'], misplaced: ['11', '11'] };
@@ -212,17 +218,18 @@ describe('EP12-S5 · §7 守卫', () => {
 });
 
 // ── 全库统一色数硬定档（用户 2026-11-29 裁定；WXG-T-1136 并入 A02–A05）────────
-// 「每个难度颜色需要有下限」：简 4–5 / 中 6–8 / 难 9–12 / 超 13–16；N 不参与定档。
+// 「每个难度颜色需要有下限」：简 4–5 / 中 6–8 / 难 9–11 / 超 12–16（常规制作 12–14，15–16 合法预留）；
+// N 不参与定档。
 // 旧 D = C + N/250 已退役（7 色大珠数判「难」与色带冲突）。
 // 旧口径（LEGACY_UIDS 存量 9 关冻结：A00 曼陀罗）：N 150/300/700 + C≥6 + G(12) ±1。
 describe('全库统一色数硬定档 · A02 起', () => {
     const tierOf = (uid: string, c: number, n = 40) =>
         difficultyOf({ uid, pattern: ['123456789ABCDEFG'.slice(0, c) + '1'.repeat(n)] }).tier;
 
-    it('A02–A05 与 A06 同口径：4–5 / 6–8 / 9–12 / 13–16 依次落 0/0/1/1/2/2/3/3 档', () => {
+    it('A02–A05 与 A06 同口径：4–5 / 6–8 / 9–11 / 12–16 依次落 0/0/1/1/2/2/3 档', () => {
         for (const uid of ['L00030', 'L00047', 'L00057']) {
-            expect([4, 5, 6, 8, 9, 12, 13, 16].map((c) => tierOf(uid, c)))
-                .toEqual([0, 0, 1, 1, 2, 2, 3, 3]);
+            expect([4, 5, 6, 8, 9, 11, 12, 14, 15, 16].map((c) => tierOf(uid, c)))
+                .toEqual([0, 0, 1, 1, 2, 2, 3, 3, 3, 3]);
         }
     });
 
@@ -242,12 +249,17 @@ describe('全库统一色数硬定档 · A02 起', () => {
         expect(difficultyOf({ pattern: ['1234' + '1'.repeat(800)] }).tier).toBe(0);
     });
 
-    it('存量 uid 命中 LEGACY_UIDS ⇒ 沿用旧口径（A00 章末 boss 仍按 N 档 2）', () => {
+    it('A00 取消 legacy 豁免（2026-12-17）：全库走色数硬定档，LEGACY_UIDS 为空', () => {
         const boss = JSON.parse(readFileSync(join(SINGLES, 'L00009.json'), 'utf8'));
-        expect(difficultyOf({ ...boss, uid: 'L00009' }).tier).toBe(2);
-        expect(DIFFICULTY_TIERS.LEGACY_UIDS).not.toContain('L00030');
-        // A01 已于 2026-11-29 并入色数硬定档 ⇒ 其 boss 按 13 色落超难（不再靠旧口径）
-        expect(DIFFICULTY_TIERS.LEGACY_UIDS).not.toContain('L00020');
+        expect(DIFFICULTY_TIERS.LEGACY_UIDS).toEqual([]);
+        // 心流色数对齐后 A00 九关按标准波形落档：4/4/6/4/6/9/6/9/13 ⇒ 0/0/1/0/1/2/1/2/3
+        expect(difficultyOf({ ...boss, uid: 'L00009' }).tier).toBe(3);
+        const a00 = ['L00001', 'L00002', 'L00003', 'L00004', 'L00005',
+            'L00006', 'L00007', 'L00008', 'L00009'].map((uid) => {
+            const lv = JSON.parse(readFileSync(join(SINGLES, `${uid}.json`), 'utf8'));
+            return difficultyOf({ ...lv, uid }).tier;
+        });
+        expect(a00).toEqual([0, 0, 1, 0, 1, 2, 1, 2, 3]);
     });
 
     it('G(T) 对 12→24→48 槽单调不增（主序锁 12，后两档只作参考）', () => {
@@ -257,37 +269,38 @@ describe('全库统一色数硬定档 · A02 起', () => {
         }
     });
 
-    it('现池主序无并列：L00001 与 L00006 的 N/C 相同，靠 G(12) 消歧', () => {
+    it('现池主序无并列：同色数关（L00001 与 L00002 均 4 色）N 与 G(12) 严格区分', () => {
         expect(new Set(pool.map((p) => p.di)).size).toBe(pool.length);
         const l1 = pool.find((p) => p.id === 1)!;
-        const l6 = pool.find((p) => p.id === 6)!;
-        expect([l1.res.n, l1.res.c]).toEqual([l6.res.n, l6.res.c]);
-        expect(l1.res.g[0]).not.toBe(l6.res.g[0]);
+        const l2 = pool.find((p) => p.id === 2)!;
+        expect(l1.res.c).toBe(l2.res.c);
+        expect(l1.res.n).not.toBe(l2.res.n);
+        expect(l1.di).not.toBe(l2.di);
     });
 
-    it('A07 果篮子九关实做色数落档：4/4/6/4/5/9/6/9/13 → 0/0/1/0/0/2/1/2/3', () => {
+    it('A07 果篮子九关实做色数落档：4/4/6/4/6/9/6/9/13 → 0/0/1/0/1/2/1/2/3', () => {
         const uids = ['L00066', 'L00067', 'L00068', 'L00069', 'L00070',
             'L00071', 'L00072', 'L00073', 'L00074'];
         const got = uids.map((uid) => {
             const lv = JSON.parse(readFileSync(join(SINGLES, `${uid}.json`), 'utf8'));
             return difficultyOf({ ...lv, uid }).tier;
         });
-        expect(got).toEqual([0, 0, 1, 0, 0, 2, 1, 2, 3]);
+        expect(got).toEqual([0, 0, 1, 0, 1, 2, 1, 2, 3]);
     });
 
     // A08–A10 三线于 WXG-T-1136 重建批换稿（预量化重建 / 分档规范入关）⇒ 本组逐值表
     // 2026-12-01 重制 A08/A09 末关及第二批章内梯度补色升档后重录。
-    it('A08 书桌角九关实做色数落档：4/4/7/5/7/8/7/11/14 → 0/0/1/0/1/1/1/2/3', () => {
+    it('A08 书桌角九关实做色数落档：5/4/7/4/7/9/7/10/14 → 0/0/1/0/1/2/1/2/3', () => {
         const uids = ['L00075', 'L00076', 'L00077', 'L00078', 'L00079',
             'L00080', 'L00081', 'L00082', 'L00083'];
         const got = uids.map((uid) => {
             const lv = JSON.parse(readFileSync(join(SINGLES, `${uid}.json`), 'utf8'));
             return difficultyOf({ ...lv, uid }).tier;
         });
-        expect(got).toEqual([0, 0, 1, 0, 1, 1, 1, 2, 3]);
+        expect(got).toEqual([0, 0, 1, 0, 1, 2, 1, 2, 3]);
     });
 
-    it('A09 小小城九关实做色数落档：5/5/7/4/8/9/6/10/14 → 0/0/1/0/1/2/1/2/3', () => {
+    it('A09 小小城九关实做色数落档：5/5/7/5/6/9/6/10/14 → 0/0/1/0/1/2/1/2/3', () => {
         const uids = ['L00084', 'L00085', 'L00086', 'L00087', 'L00088',
             'L00089', 'L00090', 'L00091', 'L00092'];
         const got = uids.map((uid) => {
@@ -296,21 +309,21 @@ describe('全库统一色数硬定档 · A02 起', () => {
         });
         expect(got).toEqual([0, 0, 1, 0, 1, 2, 1, 2, 3]);
     });
-    it('A10 节庆宴九关实做色数落档：5/5/8/5/6/9/6/8/13 → 0/0/1/0/1/2/1/1/3', () => {
+    it('A10 节庆宴九关实做色数落档：4/5/8/4/6/9/6/9/13 → 0/0/1/0/1/2/1/2/3', () => {
         const uids = ['L00093', 'L00094', 'L00095', 'L00096', 'L00097',
             'L00098', 'L00099', 'L00100', 'L00101'];
         const got = uids.map((uid) => {
             const lv = JSON.parse(readFileSync(join(SINGLES, `${uid}.json`), 'utf8'));
             return difficultyOf({ ...lv, uid }).tier;
         });
-        expect(got).toEqual([0, 0, 1, 0, 1, 2, 1, 1, 3]);
+        expect(got).toEqual([0, 0, 1, 0, 1, 2, 1, 2, 3]);
     });
 });
 
 // ── 章末 BOSS 难度闸（用户 2026-11-24 裁定，WXG-T-1050）──────────────────────
 // 「A00 关 boss 不用太难，从 A01 开始要严格卡难度」⇒ A00（L00009）豁免超难硬闸，
 // A01 起每章末关必须档 3「超难」。这里只做准入守卫，不改任何盘面 / 阈值。
-describe('章末 BOSS 难度闸 · A00 豁免 / A01 起必须超难', () => {
+describe('章末 BOSS 难度闸 · 全 22 章必须超难（A00 豁免已随心流对齐取消）', () => {
     const all = new Map<number, ReturnType<typeof difficultyOf>>();
     for (const f of readdirSync(SINGLES).filter((f) => f.endsWith('.json'))) {
         const lv = JSON.parse(readFileSync(join(SINGLES, f), 'utf8'));
@@ -321,9 +334,9 @@ describe('章末 BOSS 难度闸 · A00 豁免 / A01 起必须超难', () => {
             Array.from({ length: to - from + 1 }, (_, i) => from + i)),
     );
 
-    it('A01 起章末 BOSS 逐章档 3（超难）', () => {
+    it('全 22 章章末 BOSS 逐章档 3（超难）', () => {
         const drift: string[] = [];
-        for (const arc of ARCS.slice(1)) {
+        for (const arc of ARCS) {
             const bossId = lastIdOf(arc);
             const res = all.get(bossId);
             if (!res) drift.push(`${arc.id} 章末 L${bossId} 缺失`);
@@ -332,8 +345,8 @@ describe('章末 BOSS 难度闸 · A00 豁免 / A01 起必须超难', () => {
         expect(drift).toEqual([]);
     });
 
-    it('A00 章末 BOSS 按裁定保持宽松（tier < 3）', () => {
-        expect(all.get(lastIdOf(ARCS[0]!))!.tier).toBeLessThan(3);
+    it('A00 章末 BOSS 随心流对齐落超难（tier === 3）', () => {
+        expect(all.get(lastIdOf(ARCS[0]!))!.tier).toBe(3);
     });
 });
 

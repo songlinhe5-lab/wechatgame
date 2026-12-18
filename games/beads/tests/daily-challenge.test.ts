@@ -61,7 +61,7 @@ const DK = levelIdentityKeys(D6);
 /** 每日选图下标（实现即真源；S1 另测其正确性，本处只作布景）。 */
 const DAILY_IDX = pickDailyLevelIndex(KEY_1206, D6);
 
-/** 合成关：`colors` 色 ⇒ 色数硬定档（4–5→0 / 6–8→1 / 9–12→2 / 13–16→3）。 */
+/** 合成关：`colors` 色 ⇒ 色数硬定档（4–5→0 / 6–8→1 / 9–11→2 / 12–16→3）。 */
 function tierLevel(id: number, colors: number): BeadsLevelRaw {
   const chars = '123456789ABCDEFG'.slice(0, colors);
   return simpleTestLevel({ id, cols: colors, rows: 4, pattern: [chars, chars, chars, chars] });

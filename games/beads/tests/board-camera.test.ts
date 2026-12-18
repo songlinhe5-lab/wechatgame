@@ -317,7 +317,7 @@ function dirtyCamera(game: BeadsGame): void {
 /** 新口径核心断言：zoom 逐位等于当前棋盘的 fit（非 toBeCloseTo），offset 归零。 */
 function expectFitReset(game: BeadsGame): void {
   const c = cameraOf(game);
-  expect(c.zoom).toBe(computeFitZoom(game.grid.cols, game.grid.rows));
+  expect(c.zoom).toBe(computeFitZoom(game.grid.cols, game.grid.rows, game.grid.contentColSpan()));
   expect(c.offsetX).toBe(0);
   expect(c.offsetY).toBe(0);
 }
@@ -462,10 +462,10 @@ describe('复位落点 = fit 初始（WXG-T-172 / ADR-0015 §3.4 · TC-CAM-08）
     // **与出货关表无关**）；旧版拿 `LEVELS[7 % LEVELS.length]` 比对是巧合耦合，
     // v1.46 关表重置（demo 8 关 → studio 三关）后即失配。先例：同文件 retry 例喂 `bigTestLevel()`。
     dirtyCamera(h.game);
-    loadStageForTest(h.game, 7);
-    const stage7 = STAGE_PATTERN_POOL[7 % STAGE_PATTERN_POOL.length]!;
-    expect(h.game.grid.cols).toBe(stage7[0]!.length);
-    expect(h.game.grid.rows).toBe(stage7.length);
+    loadStageForTest(h.game, 8);
+    const stage8 = STAGE_PATTERN_POOL[8 % STAGE_PATTERN_POOL.length]!;
+    expect(h.game.grid.cols).toBe(stage8[0]!.length);
+    expect(h.game.grid.rows).toBe(stage8.length);
     expectFitReset(h.game);
     // (b) 两档尺寸不同 ⇒ 排除“两次恰好同尺”的偶然相等。
     expect([h.game.grid.cols, h.game.grid.rows]).not.toEqual(stage1Dims);
