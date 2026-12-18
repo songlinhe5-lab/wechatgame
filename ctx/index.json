@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "f8dcf6d0278e59603abd8d3f67f2c62939ae8d214177d1d69942171ea8de3997",
+      "sha256": "c882d3d8e94e0cebd33616f3873ce0e435af59875692c2caac92b2d698491c33",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 628109 17286 normal",
+          "summary": "1 production/TASKS-DETAIL.md 628335 17287 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "1f2071a64be8bb0445ae4a7c7a5db3db2bd74f52bb4ae791a209db504dfe65a8",
+      "sha256": "8a17e118977225e0a2ff372129fa79b7bfd967bb5ac720a7e65ddccfc7113ddb",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 602 行 / 193677 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 602 行 / 193716 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17286 行 / 628109 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17287 行 / 628335 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 129,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17287 · §WXG-T-1319=17135+12 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17288 · §WXG-T-1319=17135+12 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -29251,6 +29251,132 @@
             "E76",
             "CIEDE2000",
             "诚实声明"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/specs/shop-cat-spec.md",
+      "tokens": 1994,
+      "lines": 97,
+      "sha256": "05d200f0ba91733b4b81a1e3c1971bf2264ede8a65cb31731fdfcff9876c07ba",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§镇店三花猫「咪豆」美术规格书（`WXG-T-1329` / 收编 `WXG-T-1224`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 98,
+          "tokens": 1968,
+          "summary": "项目：games/beads（《千面拼豆》）· 角色正式名：「咪豆」（2026-12-14 D-1 拍板）",
+          "keywords": [
+            "WXG-T-1329",
+            "WXG-T-1224",
+            "WXG",
+            "games",
+            "beads",
+            "镇店三花猫"
+          ]
+        },
+        {
+          "anchor": "§1 形象与配色锁（暖木绘本风）",
+          "level": 2,
+          "startLine": 12,
+          "endLine": 23,
+          "tokens": 186,
+          "summary": "形象定位：圆润手作绘本风三花小猫，安静黏人、对散落彩豆充满好奇，是工坊的轻陪伴者而非推销员。",
+          "keywords": [
+            "形象与配色锁",
+            "暖木绘本风"
+          ]
+        },
+        {
+          "anchor": "§2 六姿态序列帧规格（对应 `ShopCatPose`）",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 40,
+          "tokens": 344,
+          "summary": "画布统一 256×256 px（2× 设计分辨率对应 128×128 dp），居中底对齐脚垫接触线，透明底无白边（K-2",
+          "keywords": [
+            "ShopCatPose",
+            "六姿态序列帧",
+            "规格",
+            "对应"
+          ]
+        },
+        {
+          "anchor": "§3 四场景精确设计坐标与出镜守则",
+          "level": 2,
+          "startLine": 41,
+          "endLine": 58,
+          "tokens": 392,
+          "summary": "坐标系：750×1334 顶向下设计坐标（y-down），热区均满足 ≥ TOUCH_MIN (88×88 dp)。",
+          "keywords": [
+            "down",
+            "TOUCH_MIN",
+            "四场景精确设",
+            "计坐标与出镜",
+            "守则"
+          ]
+        },
+        {
+          "anchor": "§4 配饰挂点规范（`catAccessoryId` 数据驱动）",
+          "level": 2,
+          "startLine": 59,
+          "endLine": 67,
+          "tokens": 109,
+          "summary": "锚点以咪豆中心为 (0, 0)（128×128 基准设计坐标）：",
+          "keywords": [
+            "catAccessoryId",
+            "配饰挂点规范",
+            "数据驱动"
+          ]
+        },
+        {
+          "anchor": "§5 微信分包与包体预算（硬上限 ≤ 300 KB）",
+          "level": 2,
+          "startLine": 68,
+          "endLine": 77,
+          "tokens": 147,
+          "summary": "咪豆 6 姿态序列帧 games/beads/cocos/assets/textures/cat/（进 subpacka",
+          "keywords": [
+            "games",
+            "beads",
+            "cocos",
+            "assets",
+            "textures",
+            "cat"
+          ]
+        },
+        {
+          "anchor": "§6 AI 生图管线与抽卡规范（供 `P3-A2` 执行）",
+          "level": 2,
+          "startLine": 78,
+          "endLine": 88,
+          "tokens": 276,
+          "summary": "1. 三槽抽卡（gpt-image-2.5-flare）：在 Figma PBIK3RbfGlfzFsAnd97ZsP ",
+          "keywords": [
+            "P3-A2",
+            "gpt",
+            "image",
+            "flare",
+            "Figma",
+            "PBIK3RbfGlfzFsAnd97ZsP"
+          ]
+        },
+        {
+          "anchor": "§7 五问护栏自查（`worldview-bible.md §8.2`）",
+          "level": 2,
+          "startLine": 89,
+          "endLine": 98,
+          "tokens": 229,
+          "summary": "1. 场域问 对应暖木工坊橱窗边真实趴桌陪伴的三花店猫「咪豆」，主界面/签到/展厅空态/明信片自然融合",
+          "keywords": [
+            "worldview-bible.md §8.2",
+            "§8.2",
+            "worldview",
+            "bible",
+            "五问护栏自查"
           ]
         }
       ]
@@ -83916,17 +84042,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 628109,
-      "lines": 17286,
-      "sha256": "fd182108fa19521fd18a97bab3b86c46af77a837185c9db535be84d2907f0ff1",
+      "tokens": 628335,
+      "lines": 17287,
+      "sha256": "b7a708039f325b05b936748378bb651f3bf9bb6e5fedf1ee1ad5c3bb55b47af3",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17287,
-          "tokens": 628092,
+          "endLine": 17288,
+          "tokens": 628318,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105125,8 +105251,8 @@
           "anchor": "§WXG-T-1329",
           "level": 2,
           "startLine": 17276,
-          "endLine": 17281,
-          "tokens": 334,
+          "endLine": 17282,
+          "tokens": 560,
           "summary": "目标与范围：落实阶段 3「UI 设计与框架搭建 × 代码逻辑」三轨解耦规划（收编 WXG-T-1224..1227 / ",
           "keywords": [
             "WXG"
@@ -105135,8 +105261,8 @@
         {
           "anchor": "§WXG-T-1330",
           "level": 2,
-          "startLine": 17282,
-          "endLine": 17287,
+          "startLine": 17283,
+          "endLine": 17288,
           "tokens": 289,
           "summary": "目标与范围：阶段 3 轨 C 首包 P3-C1（收编 WXG-T-1234 逻辑与数据段），在零改动 UI 渲染、零重抓",
           "keywords": [
@@ -105147,9 +105273,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 193677,
+      "tokens": 193716,
       "lines": 602,
-      "sha256": "be63beea3b4fb2122dd19eba6208756b1873940823b050dd57bd8a4189bedab8",
+      "sha256": "9617a12e10218773fd06118d86a6201b81067bcc73c04459de5e3e32f0bdb1cb",
       "tier": "hot",
       "sections": [
         {
@@ -105157,7 +105283,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 603,
-          "tokens": 193668,
+          "tokens": 193708,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -152517,9 +152643,9 @@
     },
     {
       "path": "production/specs/beads-phase3-ui-figma-and-cat-spec/checklist.md",
-      "tokens": 530,
+      "tokens": 589,
       "lines": 24,
-      "sha256": "0eeb4556263c16c02858a289d07371a521d7124da6a6bb67c6dba61ba6d075e6",
+      "sha256": "e4dda6212df954bff52ea63509782d3ff1508b06909aaee45b56a2581854a7e6",
       "tier": "normal",
       "sections": [
         {
@@ -152527,7 +152653,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 25,
-          "tokens": 517,
+          "tokens": 576,
           "summary": "关联：production/specs/beads-phase3-ui-figma-and-cat-spec/spec.",
           "keywords": [
             "Checklist",
@@ -152543,8 +152669,8 @@
           "level": 2,
           "startLine": 5,
           "endLine": 9,
-          "tokens": 116,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（零改动 src/ 与 .scene/.prefab/",
+          "tokens": 129,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（零改动 src/ 与 .scene/.prefab/",
           "keywords": [
             "§4",
             "spec",
@@ -152559,8 +152685,8 @@
           "level": 2,
           "startLine": 10,
           "endLine": 15,
-          "tokens": 159,
-          "summary": "[ ] 严守 worldview-bible.md §3 四层材质宪法（焦糖木 / 低饱和静台面 / 彩豆 / 生机点缀",
+          "tokens": 168,
+          "summary": "[x] 严守 worldview-bible.md §3 四层材质宪法（焦糖木 / 低饱和静台面 / 彩豆 / 生机点缀",
           "keywords": [
             "§3",
             "worldview",
@@ -152574,12 +152700,11 @@
           "level": 2,
           "startLine": 16,
           "endLine": 20,
-          "tokens": 72,
-          "summary": "[ ] 已保留 Figma PBIK3RbfGlfzFsAnd97ZsP 页 阶段3-留存与经济UI规范 4 屏 get",
+          "tokens": 91,
+          "summary": "[x] 已保留 Figma PBIK3RbfGlfzFsAnd97ZsP 页 阶段3-留存与经济UI规范（907:444",
           "keywords": [
             "Figma",
             "PBIK3RbfGlfzFsAnd97ZsP",
-            "get",
             "自动化门禁与",
             "截图证据"
           ]
@@ -152589,8 +152714,8 @@
           "level": 2,
           "startLine": 21,
           "endLine": 25,
-          "tokens": 94,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "tokens": 112,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -152835,9 +152960,9 @@
     },
     {
       "path": "production/specs/beads-phase3-ui-figma-and-cat-spec/tasks.md",
-      "tokens": 1080,
+      "tokens": 1111,
       "lines": 45,
-      "sha256": "4f2bc3a8b708d84355dd9d7ab2b8a26baa76d6d0f74a5b3b197bc86d3b8832d3",
+      "sha256": "a853afacfda5bfc4f310943105b5db79006cfc976f85918ec2c5c24f48b465a3",
       "tier": "normal",
       "sections": [
         {
@@ -152845,7 +152970,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 46,
-          "tokens": 1068,
+          "tokens": 1099,
           "summary": "关联 Spec：production/specs/beads-phase3-ui-figma-and-cat-spec/",
           "keywords": [
             "Tasks",
@@ -152876,8 +153001,8 @@
           "level": 2,
           "startLine": 14,
           "endLine": 37,
-          "tokens": 671,
-          "summary": "[ ] Task 1: 在 Figma PBIK3RbfGlfzFsAnd97ZsP 搭建阶段 3 UI 规范页",
+          "tokens": 703,
+          "summary": "[x] Task 1: 在 Figma PBIK3RbfGlfzFsAnd97ZsP 搭建阶段 3 UI 规范页",
           "keywords": [
             "Tasks",
             "Task",

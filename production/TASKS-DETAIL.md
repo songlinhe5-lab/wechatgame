@@ -17278,6 +17278,7 @@ tick 18.1  引 3.5  空 16.4 ms
 - **目标与范围**：落实阶段 3「UI 设计与框架搭建 × 代码逻辑」三轨解耦规划（收编 `WXG-T-1224..1227` / `1234..1237` / `1243`），并落盘轨 A 首包 `P3-A1`（收编 `WXG-T-1224`），由 Antigravity 在 Figma `PBIK3RbfGlfzFsAnd97ZsP` 完成 4 屏规范设计并产出咪豆美术规格正本。
 - **用户拍板口径（2026-12-18 · `甲 / 甲 / 甲 / 甲`）**：Q1=主界面零增钮（「七日签到」升双页签含每日备料单、「展厅」升双页签含手艺印章，主界面仅增咪豆热区）；Q2=装扮馆顶部双页签（`珠面 | 台面垫`）+ 2×2 底部 `◀ 1/2 ▶` 分页；Q3=4 款匠艺珠面走 Figma AI `gpt-image-2.5-flare` 抽卡原画 + `bead-surface-gen.py --mode ai --src` 提取对齐四棱轮廓的 128×128 双档掩码；Q4=首轮并发落盘 `P3-A1` 与 `P3-C1` 两包及总控计划，其余包随上游定版滚动落盘。
 - **交接资产**：`production/plans/2026-12-18-beads-phase3-three-track-plan.md`、`production/specs/beads-phase3-ui-figma-and-cat-spec/{spec,tasks,checklist}.md`（Base `40816a601cc06bfa222007a97949b96d0cfb930b`）。
+- **交付实证（2026-12-18）**：① Figma `PBIK3RbfGlfzFsAnd97ZsP` 新建页 `阶段3-留存与经济UI规范`（`907:444`），创建 `S3 组件库`（`908:83`：`S3/页签`、`S3/分页器`、`S3/印章格`、`S3/备料任务卡`）并完成 4 屏规范稿（`907:445` 装扮馆珠面、`910:357` 装扮馆台面垫、`907:521` 工坊日历/每日备料单、`907:597` 拼豆展厅/手艺印章、`910:679` 咪豆 4 场景锚点图，`get_screenshot` 全数目视无重叠）；② 落盘 `games/beads/design/art/specs/shop-cat-spec.md`（6 姿态 16 帧 ≤ 18 帧、~210 KB ≤ 300 KB 进 `subpackages/textures`、主界面 `(18,866,128,128)` 与 12 按钮零重叠、Flare→Sunburst→Nano Banana 3 管线、五问护栏全过）；解锁 `P3-A2` / `P3-B1`。
 
 ## WXG-T-1330
 
