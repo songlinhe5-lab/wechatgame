@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "bfbb6d3eb15c23b0298de4551916bd878cc94eef711d78323aef9aa9c46f529e",
+      "sha256": "b10aa842356a584476410b54354ae71a8288783527689122aa0aafab601a79c3",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 625953 17262 normal",
+          "summary": "1 production/TASKS-DETAIL.md 626267 17263 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "6598fce96c4dd24c81e915803e0bd4aaabd9140b10cbd77b2f4543a936651254",
+      "sha256": "977679aaf717be4c9b229c99b7ff2be8dc9cab2cc6be57b1e4ddcc91043faec7",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 599 行 / 192766 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 599 行 / 192846 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17262 行 / 625953 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17263 行 / 626267 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17263 · §WXG-T-1316=17087+24 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17264 · §WXG-T-1316=17087+24 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -83916,17 +83916,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 625953,
-      "lines": 17262,
-      "sha256": "9ee6664f23c10786431685afd79fb3bb44e4b158c82496ba926f2dbd7e7bbf1c",
+      "tokens": 626267,
+      "lines": 17263,
+      "sha256": "9bf0774ee0c44f0d6e30dd238f3b44921b0c517c650d16535c1214344fdce890",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17263,
-          "tokens": 625936,
+          "endLine": 17264,
+          "tokens": 626250,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105097,8 +105097,8 @@
           "anchor": "§WXG-T-1327",
           "level": 2,
           "startLine": 17247,
-          "endLine": 17263,
-          "tokens": 1045,
+          "endLine": 17264,
+          "tokens": 1359,
           "summary": "Stage D 25 关重绘生珠面（Figma 矢量管线）",
           "keywords": [
             "WXG",
@@ -105110,9 +105110,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 192766,
+      "tokens": 192846,
       "lines": 599,
-      "sha256": "0bf9eb0e3cf1360335586943bd8185bda7df61def0c59d72502079103e0f66a8",
+      "sha256": "7c1a983d72333255d79586c02f6418e4e519448c2d44878984223aeaa2267441",
       "tier": "hot",
       "sections": [
         {
@@ -105120,7 +105120,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 600,
-          "tokens": 192757,
+          "tokens": 192837,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -153264,9 +153264,9 @@
     },
     {
       "path": "production/specs/beads-stage-d-regen/spec.md",
-      "tokens": 3317,
+      "tokens": 3405,
       "lines": 135,
-      "sha256": "8bc1c67d3f0084c674efc53912ca1e5e3030766715ef64d6ba447832a10f9dc9",
+      "sha256": "6b8dd1e82683152ac38e6afe207eb7636ebc04e769faa13b21df521164cc6858",
       "tier": "normal",
       "sections": [
         {
@@ -153274,7 +153274,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 136,
-          "tokens": 3299,
+          "tokens": 3387,
           "summary": "Feature: beads-stage-d-regen",
           "keywords": [
             "Stage",
@@ -153319,7 +153319,7 @@
           "level": 2,
           "startLine": 29,
           "endLine": 88,
-          "tokens": 1548,
+          "tokens": 1636,
           "summary": "",
           "keywords": [
             "接口",
@@ -153331,7 +153331,7 @@
           "level": 3,
           "startLine": 31,
           "endLine": 62,
-          "tokens": 581,
+          "tokens": 669,
           "summary": "D1 L00001 爱心 18×19 233 4 0.53 非全错",
           "keywords": [
             "L00035",
@@ -153556,9 +153556,9 @@
     },
     {
       "path": "production/specs/beads-stage-d-regen/tasks.md",
-      "tokens": 2570,
+      "tokens": 2684,
       "lines": 70,
-      "sha256": "21c3a81221afc1e65c07909fa3e1ccb272785faed4c64076f7388eb0166b0733",
+      "sha256": "f9f108d14c668cac67ca8bc947dd94abf01cde0106c20fcdaed90e94924e94ef",
       "tier": "normal",
       "sections": [
         {
@@ -153566,7 +153566,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 71,
-          "tokens": 2558,
+          "tokens": 2672,
           "summary": "执行端启动指令（复制给 Cursor）：",
           "keywords": [
             "Stage",
@@ -153722,7 +153722,7 @@
           "level": 2,
           "startLine": 64,
           "endLine": 71,
-          "tokens": 730,
+          "tokens": 844,
           "summary": "[x] T-Fix-01（P1｜白名单越界补正）：tests/level-flow-quality.test.ts、te",
           "keywords": [
             "Review",

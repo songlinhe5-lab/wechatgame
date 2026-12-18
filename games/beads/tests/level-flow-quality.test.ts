@@ -63,9 +63,10 @@ function flowRow(uid: string, over: Record<string, unknown> = {}) {
 
 describe('S1 近色红线全库清零与硬闸守卫（WXG-T-1168）', () => {
     const fresh = rows.filter((r) => !LEGACY.has(r.lv.uid));
-    it('T0/T1 全 139 关 closePairs28 === 0', () => {
+    // WXG-T-1327 L00188 心流修复重锚：T1→T2（30×30 重量化 + S45 拆色），T0/T1 计数 139→138。
+    it('T0/T1 全 138 关 closePairs28 === 0', () => {
         const t01 = fresh.filter((r) => r.res.tier <= 1);
-        expect(t01.length).toBe(139);
+        expect(t01.length).toBe(138);
         expect(t01.filter((r) => r.res.closePairs28 > 0).map((r) => r.lv.uid)).toEqual([]);
     });
     it('全库新口径 207 关 closePairs22 === 0 且 minDeltaE ≥ 22', () => {
