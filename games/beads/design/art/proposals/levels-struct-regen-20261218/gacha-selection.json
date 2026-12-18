@@ -1,6 +1,6 @@
 {
   "feature": "WXG-T-1327",
-  "note": "15关已A1-A4全绿确认，10关已重绘待拍板",
+  "note": "全部25关已锁定，后10关重绘已拍板",
   "fileKey": "PBIK3RbfGlfzFsAnd97ZsP",
   "levels": [
     {
@@ -39,8 +39,8 @@
     {
       "uid": "L00022",
       "name": "棕熊",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "A",
+      "nodeId": "900:72",
       "candidates": {
         "A": "900:72",
         "B": "900:71",
@@ -50,8 +50,8 @@
     {
       "uid": "L00024",
       "name": "兔子",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "A",
+      "nodeId": "900:74",
       "candidates": {
         "A": "900:74",
         "B": "900:75",
@@ -61,8 +61,8 @@
     {
       "uid": "L00035",
       "name": "海龟",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "C",
+      "nodeId": "900:79",
       "candidates": {
         "A": "900:77",
         "B": "900:78",
@@ -94,8 +94,8 @@
     {
       "uid": "L00058",
       "name": "甜甜圈",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "A",
+      "nodeId": "900:80",
       "candidates": {
         "A": "900:80",
         "B": "900:81",
@@ -105,8 +105,8 @@
     {
       "uid": "L00064",
       "name": "曲奇",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "B",
+      "nodeId": "900:83",
       "candidates": {
         "A": "900:84",
         "B": "900:83",
@@ -138,8 +138,8 @@
     {
       "uid": "L00028",
       "name": "小狼",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "A",
+      "nodeId": "900:86",
       "candidates": {
         "A": "900:86",
         "B": "900:87",
@@ -160,8 +160,8 @@
     {
       "uid": "L00033",
       "name": "章鱼",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "C",
+      "nodeId": "900:91",
       "candidates": {
         "A": "900:92",
         "B": "900:89",
@@ -193,8 +193,8 @@
     {
       "uid": "L00111",
       "name": "小汽车",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "B",
+      "nodeId": "900:93",
       "candidates": {
         "A": "900:90",
         "B": "900:93",
@@ -226,8 +226,8 @@
     {
       "uid": "L00133",
       "name": "翼龙",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "C",
+      "nodeId": "900:97",
       "candidates": {
         "A": "900:95",
         "B": "900:96",
@@ -270,8 +270,8 @@
     {
       "uid": "L00208",
       "name": "拉面",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "A",
+      "nodeId": "900:98",
       "candidates": {
         "A": "900:98",
         "B": "900:99",
