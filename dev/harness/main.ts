@@ -31,7 +31,7 @@ import {
   maskTileInnerPx,
   tintFx,
 } from '@wxgame/framework';
-import { BEAD_PITCH, LEVEL_DETAIL_TEXTURES, LEVEL_SELECT_TEXTURES, MENU_TEXTURES, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES, TILE_BLEED, TIMEOUT_TEXTURES } from '../../games/beads/src/config/tuning.js';
+import { BEAD_PITCH, LEVEL_DETAIL_TEXTURES, LEVEL_SELECT_TEXTURES, MENU_TEXTURES, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES, SHOP_CAT_TEXTURES, TILE_BLEED, TIMEOUT_TEXTURES } from '../../games/beads/src/config/tuning.js';
 import { setDevSafeInsets, setShowSafeGuides } from '../../games/beads/src/config/tuning/layout.js';
 import { OPEN_ARCS } from '../../games/beads/src/config/arcs.js';
 import { setMenuBitmapResolver } from '../../games/beads/src/view/meta-view.js';
@@ -337,6 +337,13 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   [MENU_TEXTURES.powerupCard9s]: '/detail-assets/ui_powerup_card_9s@2x.png',
   [MENU_TEXTURES.hudTimerWood]: '/detail-assets/ui_hud_timer_wood@2x.png',
   [MENU_TEXTURES.hudTimerUrgent]: '/detail-assets/ui_hud_timer_urgent@2x.png',
+  // `[WXG-T-1334 · P3-B2]` 咪豆双套 3 姿态（spec `beads-phase3-cat-stamps-prep-ui §3.1`）。
+  [SHOP_CAT_TEXTURES.style2Sunbathe]: '/cat-assets/style2/cat_midou_sunbathe.png',
+  [SHOP_CAT_TEXTURES.style2Nap]: '/cat-assets/style2/cat_midou_nap.png',
+  [SHOP_CAT_TEXTURES.style2Pounce]: '/cat-assets/style2/cat_midou_pounce.png',
+  [SHOP_CAT_TEXTURES.style5Sunbathe]: '/cat-assets/style5/cat_midou_sunbathe.png',
+  [SHOP_CAT_TEXTURES.style5Nap]: '/cat-assets/style5/cat_midou_nap.png',
+  [SHOP_CAT_TEXTURES.style5Pounce]: '/cat-assets/style5/cat_midou_pounce.png',
 };
 const tintCache = new TintSpriteCache(
   // 离屏 canvas 工厂（结构化注入 ⇒ framework/core 层 ⛔ 不碰 DOM，L2 合规）

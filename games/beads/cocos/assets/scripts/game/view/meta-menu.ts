@@ -12,7 +12,7 @@ import { plateFade } from '../config/menu-carousel';
 import { type RenderModelBuilder } from '../../framework/index';
 import { type BeadsPalette } from './palette';
 import { drawBeadText, drawShowcaseFace } from './menu-signage';
-import { BTN_YELLOW_HIGHLIGHT_STROKE } from './wood-controls';
+import { BTN_YELLOW_HIGHLIGHT_STROKE, drawShopCat } from './wood-controls';
 import { drawGear } from './play-page';
 import { type BeadsLevelRaw } from '../config/levels-data';
 import { UI_FONT } from './ui-theme';
@@ -755,5 +755,9 @@ export function drawMenuAnchored(
     // 绘制已并入 `drawTopbar`（第四枚），此处不再画左下文字钮。
     // `[WXG-T-497]` 版本号已迁设置页脚（`settings-content::drawSettingsAbout`）⇒ 本页不再画，
     // 屏底净空带维持无文字（不注册热区）。
+    // `[WXG-T-1334]` 咪豆场景 1（主界面左中）：缺省 / 不可见 / 纹理未就绪 ⇒ 0 指令 0 空框。
+    if (data.shopCat?.visible === true) {
+        drawShopCat(builder, g.catBox, data.shopCat, data.shopCatTimeSec ?? 0, data.reduceMotion, undefined, g.catBubbleBox);
+    }
 }
 

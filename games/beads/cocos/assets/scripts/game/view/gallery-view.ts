@@ -12,7 +12,7 @@
  * `MetaLayout`（与 `hitTestMeta` 同引用，§20-4）。
  */
 import type { RenderModelBuilder } from '../../framework/index';
-import { beadStyleLabel, GALLERY_GEO } from '../config/tuning';
+import { beadStyleLabel, GALLERY_GEO, MENU_SIGNIN_DOT_R, SHOP_CAT_SCENE_BOXES, TOUCH_MIN, UI_CONTAINER } from '../config/tuning';
 import { DIALOG_CONTENT_TEXTURES } from '../config/tuning/dialog';
 import { WOOD_CONTROL_INK } from '../config/wood-palette';
 import { computeDialogLayout, drawDialogTemplate } from './dialog-template';
@@ -21,12 +21,12 @@ import { skinHallStyleIds as hallStyles } from '../config/bead-styles/registry';
 import type { FirstClearRecord } from '../game/save-schema';
 import type { BeadsPalette } from './palette';
 import { withAlpha } from './palette';
-import type { MetaButton, MetaLayout, MetaViewData } from './meta-types';
+import type { Box, GalleryModalTab, MetaButton, MetaLayout, MetaViewData } from './meta-types';
 import { drawBeadFace } from './menu-signage';
 import { menuBitmapReady } from './bitmap-ready';
 import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame';
 import { STAR_LABELS, isPressed } from './meta-widgets';
-import { drawWoodActionButton, drawWoodContentFrame, TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT } from './wood-controls';
+import { drawShopCat, drawWoodActionButton, drawWoodContentFrame, drawWoodDualTabs, drawWoodPager, TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT } from './wood-controls';
 import { UI_FONT } from './ui-theme';
 
 export const GALLERY_TITLE = '拼豆展厅';
@@ -60,6 +60,81 @@ export function formatDateYmd(ms: number): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+/** `[WXG-T-1334 §3.6]` 双页签态作品墙整体下移量（页签带 8+56+4 = 68；`wallTopDown = 104+68 = 172`，底缘 `741 ≤ 794` 零裁切）。 */
+export const GALLERY_TAB_OFFSET = 68;
+/** 印章册每页枚数（2 列 × 4 行）。 */
+export const STAMPS_PAGE_SIZE = 8;
+const STAMPS_GRID_TOP_DOWN = 132;
+const STAMPS_COL_GAP = 14;
+const STAMPS_ROW_GAP = 12;
+const STAMPS_CARD_W = 247.5;
+const STAMPS_CARD_H = 122;
+const STAMPS_BAR_TOP_DOWN = 76;
+const STAMPS_BAR_H = 44;
+const STAMPS_BAR_INSET_X = 24;
+const STAMPS_PAGER_RISE = 28;
+const STAMPS_PAGER_GAP = 56;
+const STAMPS_SEAL_X = 46;
+const STAMPS_SEAL_R = 30;
+const STAMPS_TEXT_X = 88;
+const STAMPS_TITLE_CY = 32;
+const STAMPS_DESC_CY = 64;
+const STAMPS_REWARD_CY = 98;
+const STAMPS_NEW_DOT_INSET = 14;
+
+/** 印章册总页数（至少 1 页）。 */
+export function stampsTotalPages(totalCount: number): number {
+  if (!(totalCount > 0)) return 1;
+  return Math.max(1, Math.ceil(totalCount / STAMPS_PAGE_SIZE));
+}
+
+function clampStampsPage(page: number, totalPages: number): number {
+  const total = totalPages > 0 ? totalPages : 1;
+  const n = Number.isFinite(page) ? Math.floor(page) : 0;
+  return n < 0 ? 0 : n > total - 1 ? total - 1 : n;
+}
+
+/**
+ * `[WXG-T-1334 §3.6]` 印章册当页卡盒单源（2×4 卡 `247.5×122`，`gridTopDown = 132, colGap = 14, rowGap = 12`）。
+ * 页码先钳到 `[0, totalPages-1]`，只返回当页实际枚数（无幽灵卡）；绘制腿按同式标量推导，零每帧分配。
+ */
+export function stampsCardBoxes(content: Box, page: number, totalCount: number): Box[] {
+  const p = clampStampsPage(page, stampsTotalPages(totalCount));
+  const offset = p * STAMPS_PAGE_SIZE;
+  const count = Math.max(0, Math.min(STAMPS_PAGE_SIZE, totalCount - offset));
+  const top = content.y + content.h;
+  const boxes: Box[] = [];
+  for (let i = 0; i < count; i += 1) {
+    const row = (i / 2) | 0;
+    const col = i % 2;
+    boxes.push({
+      x: content.x + col * (STAMPS_CARD_W + STAMPS_COL_GAP),
+      y: top - STAMPS_GRID_TOP_DOWN - row * (STAMPS_CARD_H + STAMPS_ROW_GAP) - STAMPS_CARD_H,
+      w: STAMPS_CARD_W,
+      h: STAMPS_CARD_H,
+    });
+  }
+  return boxes;
+}
+
+/** `[WXG-T-1334 §3.6]` 印章册底部分页器盒（`y = content.y + 28`，`88²` 热区，标签居中于两钮之间）。 */
+export function stampsPagerBoxes(content: Box): {
+  readonly prev: Box;
+  readonly next: Box;
+  readonly labelCx: number;
+  readonly labelCy: number;
+} {
+  const cx = content.x + content.w / 2;
+  const y = content.y + STAMPS_PAGER_RISE;
+  const size = TOUCH_MIN;
+  return {
+    prev: { x: cx - STAMPS_PAGER_GAP - size, y, w: size, h: size },
+    next: { x: cx + STAMPS_PAGER_GAP, y, w: size, h: size },
+    labelCx: cx,
+    labelCy: y + size / 2,
+  };
+}
+
 /**
  * 热路径零分配（同 `signin-content.ts` 模具）：内容腿为模块级函数 ⇒ 数据 / 版面经模块级槽位
  * **同帧**消费（⛔ 不持状态，L5）；钮行 = 模块级预分配槽，仅就地写 `pressed`。
@@ -67,13 +142,19 @@ export function formatDateYmd(ms: number): string {
 let _galleryData: MetaViewData | null = null;
 let _galleryLayout: readonly MetaButton[] = [];
 let _galleryPalette: BeadsPalette | null = null;
+let _galleryDualTab: GalleryModalTab | null = null;
+/** 场景 3 空态咪豆绘制盒写槽（热路径零分配）。 */
+const _galleryCatBox = { x: 0, y: 0, w: 0, h: 0 };
 const _cardBtns: MutableDialogButtonSpec[] = [
   { label: '禅意重拼', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.panelButton },
   { label: '分享海报', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.panelButton },
 ];
 
-/** 内容腿：顶栏凹槽条（双行读数）→ `‹ ›` 翻页 → 3×3 收藏墙（格与翻页均读 `layout.buttons` 同引用）。 */
-function drawGalleryContentLeg(builder: RenderModelBuilder, content: DialogBox, geo: ModalFrameGeometry): void {
+/**
+ * 作品墙内容腿：顶栏凹槽条（双行读数）→ `‹ ›` 翻页 → 3×3 收藏墙（格与翻页均读 `layout.buttons` 同引用）。
+ * `tabOffset` = 双页签下移量（兼容门传 0）；`showCat` 仅在双页签 `'wall'` 页且零收藏时画场景 3 咪豆。
+ */
+function drawGalleryWallLeg(builder: RenderModelBuilder, content: DialogBox, geo: ModalFrameGeometry, tabOffset: number, showCat: boolean): void {
   const data = _galleryData as MetaViewData;
   const pal = _galleryPalette as BeadsPalette;
   const g = GALLERY_GEO;
@@ -84,19 +165,19 @@ function drawGalleryContentLeg(builder: RenderModelBuilder, content: DialogBox, 
   const bar = g.band.topBar;
   const barW = frameLen(geo, bar.w);
   const barH = frameLen(geo, bar.h);
-  builder.rect(cx - barW / 2, top - frameLen(geo, bar.topDown) - barH, barW, barH, {
+  builder.rect(cx - barW / 2, top - frameLen(geo, bar.topDown + tabOffset) - barH, barW, barH, {
     fill: WALNUT_INSET,
     stroke: WALNUT_INSET_BORDER,
     lineWidth: frameLen(geo, bar.lineWidth),
     radius: frameLen(geo, bar.radius),
   });
-  builder.text(cx, top - frameLen(geo, bar.statCyDown),
+  builder.text(cx, top - frameLen(geo, bar.statCyDown + tabOffset),
     `收藏 ${data.galleryTotalCleared ?? 0}/${data.galleryTotalLevels ?? 0}  ★ ${data.galleryTotalStars ?? 0}/${data.galleryMaxStars ?? 0}`, {
       fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.labelBold), align: 'center', baseline: 'middle',
       shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
     });
   // T-Fix-01：当前大关标题行同时渲染章内收藏比；[WXG-T-1246] 改 `goldAccent` 高对比（彻底替代暗木上低对比 `pal.text`）。
-  builder.text(cx, top - frameLen(geo, bar.arcCyDown),
+  builder.text(cx, top - frameLen(geo, bar.arcCyDown + tabOffset),
     `${data.galleryArcTitle ?? ''} ${data.galleryArcCleared ?? 0}/${data.galleryArcTotal ?? 0}`, {
       fill: GOLD_ACCENT, font: frameFont(geo, UI_FONT.labelBold), align: 'center', baseline: 'middle',
       shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
@@ -160,6 +241,180 @@ function drawGalleryContentLeg(builder: RenderModelBuilder, content: DialogBox, 
       });
     }
   }
+  if (showCat && (data.galleryTotalCleared ?? 0) === 0) {
+    // 场景 3（spec §3.4）：`content` 右下角 `144×144`，设计坐标取自单源 `content` 再经 `geo` 同比缩放。
+    const dc = computeDialogLayout('tall', 0, true).content;
+    const spec = SHOP_CAT_SCENE_BOXES.galleryEmpty;
+    _galleryCatBox.x = dc.x + dc.w - spec.insetRight - spec.w;
+    _galleryCatBox.y = dc.y + spec.insetBottom;
+    _galleryCatBox.w = spec.w;
+    _galleryCatBox.h = spec.h;
+    drawShopCat(builder, _galleryCatBox, data.shopCat, data.shopCatTimeSec ?? 0, data.reduceMotion, geo);
+  }
+}
+
+/** 兼容入口：缺省投影（旧展厅墙，零偏移零咪豆）；双页签态走 {@link drawGalleryDualLeg}。 */
+function drawGalleryContentLeg(builder: RenderModelBuilder, content: DialogBox, geo: ModalFrameGeometry): void {
+  drawGalleryWallLeg(builder, content, geo, 0, false);
+}
+
+/** 双页签顶部「作品墙｜手艺印章」+ 未读红点（`data.stamps.hasUnread`，半径 `MENU_SIGNIN_DOT_R`）。 */
+function drawGalleryTabs(builder: RenderModelBuilder, active: GalleryModalTab, geo: ModalFrameGeometry): void {
+  const data = _galleryData as MetaViewData;
+  const pal = _galleryPalette as BeadsPalette;
+  let left: MetaButton | undefined;
+  let right: MetaButton | undefined;
+  let pressedSide: 'left' | 'right' | null = null;
+  for (let i = 0; i < _galleryLayout.length; i += 1) {
+    const b = _galleryLayout[i]!;
+    if (b.id === 'gallery-tab-wall') {
+      left = b;
+      if (data.pressed === b) pressedSide = 'left';
+    } else if (b.id === 'gallery-tab-stamps') {
+      right = b;
+      if (data.pressed === b) pressedSide = 'right';
+    }
+  }
+  if (left === undefined || right === undefined) return;
+  drawWoodDualTabs(builder, left.box, right.box, '作品墙', '手艺印章', active === 'stamps' ? 'right' : 'left', pressedSide, data.reduceMotion, geo);
+  if (data.stamps?.hasUnread === true) {
+    builder.circle(
+      frameX(geo, right.box.x + right.box.w - MENU_SIGNIN_DOT_R - 2),
+      frameY(geo, right.box.y + right.box.h - MENU_SIGNIN_DOT_R - 2),
+      frameLen(geo, MENU_SIGNIN_DOT_R),
+      { fill: pal.danger, stroke: pal.panel, lineWidth: frameLen(geo, 2) },
+    );
+  }
+}
+
+/**
+ * 印章册内容腿（`'stamps'` 页）：汇总条 → 2×4 印章卡（当页实际枚数）→ 底部分页器。
+ * 全部设计坐标由 `computeDialogLayout('tall', 0, true).content` 与布局缓存钮盒推导，
+ * ⛔ 每帧不生成盒数组；色值只引 `WOOD_CONTROL_INK` / `palette`（零裸 hex）。
+ */
+function drawStampsLeg(builder: RenderModelBuilder, geo: ModalFrameGeometry): void {
+  const data = _galleryData as MetaViewData;
+  const pal = _galleryPalette as BeadsPalette;
+  const dc = computeDialogLayout('tall', 0, true).content;
+  const top = dc.y + dc.h;
+  const stamps = data.stamps;
+  const totalCount = stamps?.totalCount ?? 16;
+  const unlocked = stamps?.unlockedCount ?? 0;
+  const totalPages = stampsTotalPages(totalCount);
+  const page = clampStampsPage(data.stampsPage ?? 0, totalPages);
+  const barX = frameX(geo, dc.x + STAMPS_BAR_INSET_X);
+  const barW = frameLen(geo, dc.w - STAMPS_BAR_INSET_X * 2);
+  const barH = frameLen(geo, STAMPS_BAR_H);
+  const barY = frameY(geo, top - STAMPS_BAR_TOP_DOWN - STAMPS_BAR_H);
+  builder.rect(barX, barY, barW, barH, {
+    fill: WALNUT_INSET,
+    stroke: WALNUT_INSET_BORDER,
+    lineWidth: frameLen(geo, 1.5),
+    radius: frameLen(geo, UI_CONTAINER.radiusChip),
+  });
+  builder.text(
+    frameX(geo, dc.x + dc.w / 2),
+    frameY(geo, top - STAMPS_BAR_TOP_DOWN - STAMPS_BAR_H / 2),
+    `手艺印章  已收集 ${unlocked}/${totalCount}`,
+    {
+      fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.labelBold), align: 'center', baseline: 'middle',
+      shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
+    },
+  );
+  const items = stamps?.items ?? [];
+  const offset = page * STAMPS_PAGE_SIZE;
+  for (let i = 0; i < STAMPS_PAGE_SIZE; i += 1) {
+    const item = items[offset + i];
+    if (item === undefined) break;
+    const row = (i / 2) | 0;
+    const col = i % 2;
+    const cardX = dc.x + col * (STAMPS_CARD_W + STAMPS_COL_GAP);
+    const cardTop = top - STAMPS_GRID_TOP_DOWN - row * (STAMPS_CARD_H + STAMPS_ROW_GAP);
+    const cardY = cardTop - STAMPS_CARD_H;
+    drawWoodContentFrame(builder, frameX(geo, cardX), frameY(geo, cardY), frameLen(geo, STAMPS_CARD_W), frameLen(geo, STAMPS_CARD_H), false);
+    const sealCx = frameX(geo, cardX + STAMPS_SEAL_X);
+    const sealCy = frameY(geo, cardTop - STAMPS_CARD_H / 2);
+    const sealR = frameLen(geo, STAMPS_SEAL_R);
+    if (item.unlocked) {
+      builder.circle(sealCx, sealCy, sealR, { fill: SEAL_FALLBACK_OUTER });
+      builder.circle(sealCx, sealCy, frameLen(geo, STAMPS_SEAL_R * 0.72), { fill: WALNUT_INSET });
+      builder.circle(sealCx, sealCy, frameLen(geo, STAMPS_SEAL_R * 0.5), { fill: SEAL_FALLBACK_INNER });
+    } else {
+      builder.circle(sealCx, sealCy, sealR, {
+        fill: WALNUT_INSET,
+        stroke: WALNUT_INSET_BORDER,
+        lineWidth: frameLen(geo, 2),
+      });
+    }
+    const textX = frameX(geo, cardX + STAMPS_TEXT_X);
+    builder.text(textX, frameY(geo, cardTop - STAMPS_TITLE_CY), item.title, {
+      fill: item.unlocked ? WOOD_CONTENT_TEXT : EMPTY_CELL_TEXT,
+      font: frameFont(geo, UI_FONT.labelBold),
+      align: 'left',
+      baseline: 'middle',
+      shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
+    });
+    builder.text(textX, frameY(geo, cardTop - STAMPS_DESC_CY), item.desc, {
+      fill: item.unlocked ? WARM_CREAM_SUB : EMPTY_CELL_TEXT,
+      font: frameFont(geo, UI_FONT.cell),
+      align: 'left',
+      baseline: 'middle',
+    });
+    builder.text(textX, frameY(geo, cardTop - STAMPS_REWARD_CY), `+${item.rewardCoins}豆`, {
+      fill: item.unlocked ? GOLD_ACCENT : EMPTY_CELL_TEXT,
+      font: frameFont(geo, UI_FONT.cell),
+      align: 'left',
+      baseline: 'middle',
+    });
+    if (item.isNew) {
+      builder.circle(
+        frameX(geo, cardX + STAMPS_CARD_W - STAMPS_NEW_DOT_INSET),
+        frameY(geo, cardTop - STAMPS_NEW_DOT_INSET),
+        frameLen(geo, MENU_SIGNIN_DOT_R),
+        { fill: pal.danger, stroke: pal.panel, lineWidth: frameLen(geo, 2) },
+      );
+    }
+  }
+  if (totalPages > 1) {
+    let pagerPrev: MetaButton | undefined;
+    let pagerNext: MetaButton | undefined;
+    let pressedPager: 'prev' | 'next' | null = null;
+    for (let i = 0; i < _galleryLayout.length; i += 1) {
+      const b = _galleryLayout[i]!;
+      if (b.id === 'stamps-page-prev') {
+        pagerPrev = b;
+        if (data.pressed === b) pressedPager = 'prev';
+      } else if (b.id === 'stamps-page-next') {
+        pagerNext = b;
+        if (data.pressed === b) pressedPager = 'next';
+      }
+    }
+    if (pagerPrev !== undefined && pagerNext !== undefined) {
+      drawWoodPager(
+        builder,
+        pagerPrev.box,
+        pagerNext.box,
+        (pagerPrev.box.x + pagerPrev.box.w + pagerNext.box.x) / 2,
+        pagerPrev.box.y + pagerPrev.box.h / 2,
+        page,
+        totalPages,
+        pressedPager,
+        data.reduceMotion,
+        geo,
+      );
+    }
+  }
+}
+
+/** 双页签内容腿：页签 → 印章册或作品墙（整体下移 `GALLERY_TAB_OFFSET` + 空态场景 3 咪豆）。 */
+function drawGalleryDualLeg(builder: RenderModelBuilder, content: DialogBox, geo: ModalFrameGeometry): void {
+  const tab: GalleryModalTab = _galleryDualTab === 'stamps' ? 'stamps' : 'wall';
+  drawGalleryTabs(builder, tab, geo);
+  if (tab === 'stamps') {
+    drawStampsLeg(builder, geo);
+    return;
+  }
+  drawGalleryWallLeg(builder, content, geo, GALLERY_TAB_OFFSET, true);
 }
 
 /** 纪念卡内容腿：副标题 → 珠面 → 提示 → 4 材质 pill → 信息框（三行读数）。 */
@@ -299,9 +554,11 @@ export function drawGalleryPage(
   palette: BeadsPalette,
   layout: MetaLayout,
 ): void {
+  const dual = data.galleryTab !== undefined || data.stamps !== undefined;
   _galleryData = data;
   _galleryLayout = layout.buttons;
   _galleryPalette = palette;
+  _galleryDualTab = dual ? (data.galleryTab === 'stamps' ? 'stamps' : 'wall') : null;
   drawDialogTemplate(builder, palette, computeDialogLayout('tall', 0, true), {
     titleKey: 'gallery',
     title: GALLERY_TITLE,
@@ -312,7 +569,7 @@ export function drawGalleryPage(
     modalState: data.modalState,
     progress: data.modalProgress,
     reduceMotion: data.reduceMotion,
-  }, drawGalleryContentLeg);
+  }, dual ? drawGalleryDualLeg : drawGalleryContentLeg);
 }
 
 export function drawGalleryCardPage(

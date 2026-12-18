@@ -1213,3 +1213,23 @@ export const SHOP_CAT_BUBBLES = Object.freeze({
   celebrate: '这幅画真好看！',
   nap: '暖洋洋的…',
 } as const);
+
+// ─────────── [WXG-T-1334 · P3-B2] 咪豆 6 键纹理与 4 场景几何（spec §3.1）
+// ⛔ 本组不进 `MENU_TEXTURES`（避免 `check:cocos-mask` 误扫未打包测试项）。
+export const SHOP_CAT_TEXTURES = Object.freeze({
+  style2Sunbathe: 'bitmap__cat_style2_sunbathe',
+  style2Nap: 'bitmap__cat_style2_nap',
+  style2Pounce: 'bitmap__cat_style2_pounce',
+  style5Sunbathe: 'bitmap__cat_style5_sunbathe',
+  style5Nap: 'bitmap__cat_style5_nap',
+  style5Pounce: 'bitmap__cat_style5_pounce',
+} as const);
+
+/** 咪豆 4 场景几何单源（`menu` 主界面 y-down；`poster` 640×512 y-up）。 */
+export const SHOP_CAT_SCENE_BOXES = Object.freeze({
+  menu: { x: 18, yDown: 866, w: 128, h: 128 },
+  menuBubble: { x: 18, yDown: 812, w: 196, h: 44 },
+  signin: { w: 160, h: 88, insetRight: 0, insetBottom: 24 },
+  galleryEmpty: { w: 144, h: 144, insetRight: 8, insetBottom: 12 },
+  poster: { x: 486, y: 24, w: 120, h: 120 }, // 640×512 y-up: 512 - 368 - 120 = 24
+} as const);

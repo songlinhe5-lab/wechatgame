@@ -34,7 +34,7 @@ import {
 } from '../framework/adapters/canvas2d/tint-sprite-cache';
 import { MASK_CANONICAL_SIZE } from '../framework/core/bake/mask-spec';
 import { MASK_TILE_SUFFIX, maskTileInnerPx } from '../framework/core/bake/mask-tile';
-import { BEAD_PITCH, BELOW_GRAPHICS_TEXTURE_IDS, BOSS_THUMB_TEXTURES, LEVEL_DETAIL_TEXTURES, LEVEL_SELECT_TEXTURES, MENU_TEXTURES, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES, TILE_BLEED, TIMEOUT_TEXTURES } from '../game/config/tuning';
+import { BEAD_PITCH, BELOW_GRAPHICS_TEXTURE_IDS, BOSS_THUMB_TEXTURES, LEVEL_DETAIL_TEXTURES, LEVEL_SELECT_TEXTURES, MENU_TEXTURES, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES, SHOP_CAT_TEXTURES, TILE_BLEED, TIMEOUT_TEXTURES } from '../game/config/tuning';
 import { DIALOG_CONTENT_TEXTURES, DIALOG_SHORT_TEXTURE } from '../game/config/tuning/dialog';
 import { OPEN_ARCS } from '../game/config/arcs';
 import { tintFxBase, tintFxDimRead } from '../framework/core/bake/tint-composite';
@@ -378,6 +378,13 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     [MENU_TEXTURES.settingsIconVibrate]: { path: 'ui_icon_vibrate' },
     [MENU_TEXTURES.settingsToggleOn]: { path: 'ui_toggle_on' },
     [MENU_TEXTURES.settingsToggleOff]: { path: 'ui_toggle_off' },
+    // `[WXG-T-1334 · P3-B2]` 镇店三花猫「咪豆」双套 3 姿态（spec `beads-phase3-cat-stamps-prep-ui §3.1`）。
+    [SHOP_CAT_TEXTURES.style2Sunbathe]: { path: 'cat/style2/cat_midou_sunbathe' },
+    [SHOP_CAT_TEXTURES.style2Nap]: { path: 'cat/style2/cat_midou_nap' },
+    [SHOP_CAT_TEXTURES.style2Pounce]: { path: 'cat/style2/cat_midou_pounce' },
+    [SHOP_CAT_TEXTURES.style5Sunbathe]: { path: 'cat/style5/cat_midou_sunbathe' },
+    [SHOP_CAT_TEXTURES.style5Nap]: { path: 'cat/style5/cat_midou_nap' },
+    [SHOP_CAT_TEXTURES.style5Pounce]: { path: 'cat/style5/cat_midou_pounce' },
 };
 
 /**

@@ -60,7 +60,7 @@ import { drawSettingsPage } from './meta-settings-page';
 // `[WXG-T-432]` 好友榜面板占位视图（叠在菜单页之上；见下方 `buildMetaView` 末段）。
 import { drawRankPanel } from './rank-view';
 import { rankPanelLayout } from '../systems/rank-panel';
-import type { MetaLayout, MetaOverlay, MetaViewData, MetaViewVariant } from './meta-types';
+import type { GalleryModalTab, MetaLayout, MetaOverlay, MetaViewData, MetaViewVariant, SigninModalTab } from './meta-types';
 
 export type { MetaAction, MetaBossState, MetaButton, MetaLayout, MetaOverlay, MetaViewData, MetaViewVariant } from './meta-types';
 export { hitTestMeta, inBox, levelDetailPlate, metaLayout, settingsScrollLimit, settingsViewport } from './meta-layout';
@@ -280,6 +280,13 @@ export function buildMetaModal(
     const A = data.anchors ?? DEFAULT_MENU_ANCHORS;
     // `[WXG-T-1220 §3.2-6]` `skin-confirm` 档位同行：钮表按档构造（buy 3 / equip 2）⇒ 与本函数
     // 画的弹窗和 `hitTestMeta` 同源（缺省档与壳层同值 `'buy'`）。
+    // `[WXG-T-1334 §3.7]` 可选投影透传：未传投影时对应参数为 `undefined`，走兼容性门。
+    // 兼容门口径与绘制侧一致：`signinTab` / `dailyPrep` 任一非空 ⇒ 双页签（缺省页签 `'calendar'`）；
+    // `galleryTab` / `stamps` 任一非空 ⇒ 双页签（缺省页签 `'wall'`）。
+    const dualSignin = data.signinTab !== undefined || data.dailyPrep !== undefined;
+    const signinTab: SigninModalTab | undefined = dualSignin ? (data.signinTab ?? 'calendar') : undefined;
+    const dualGallery = data.galleryTab !== undefined || data.stamps !== undefined;
+    const galleryTab: GalleryModalTab | undefined = dualGallery ? (data.galleryTab ?? 'wall') : undefined;
     const layout = metaLayout(
         data.overlay,
         rows,
@@ -288,6 +295,11 @@ export function buildMetaModal(
         data.skinConfirmMode ?? 'buy',
         data.skinsTab ?? 'bead-style',
         data.skinsPage ?? 0,
+        signinTab,
+        data.dailyPrep?.canSwapTaskAd === true,
+        galleryTab,
+        data.stampsPage ?? 0,
+        data.stamps?.totalCount ?? 16,
     );
     // `[WXG-T-1220]` 外层 `setAlpha(pageFade)` 撤除：整版不透明度由 `drawDialogTemplate`
     // 按 Q 弹采样单源施加（底页菜单已由另一条页面路由画完，不跟着淡）。

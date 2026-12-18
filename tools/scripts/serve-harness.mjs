@@ -86,6 +86,8 @@ const ASSET_MAPS = [
   { prefix: '/detail-assets/', dir: join(ROOT, 'games', 'beads', 'design', 'art', 'final', 'assets', 'detail') },
   // `[WXG-T-1294 · spec §3.5 P2-1]` 包 D1/D2 暖木演出切图（心流牌 / 新纪录徽章 / 亚麻卷帘）。
   { prefix: '/play-assets/', dir: join(ROOT, 'games', 'beads', 'design', 'art', 'final', 'assets', 'play') },
+  // `[WXG-T-1334 · P3-B2]` 咪豆双套 3 姿态（`design/art/final/assets/cat/style{2,5}/cat_midou_*.png`）。
+  { prefix: '/cat-assets/', dir: join(ROOT, 'games', 'beads', 'design', 'art', 'final', 'assets', 'cat') },
 ];
 const HOST = argValue('--host', '127.0.0.1');
 const SKIP_BUILD = hasFlag('--no-build');

@@ -7,7 +7,7 @@
  * `meta-levels-page.ts`，装配门面 = `meta-view.ts`。
  */
 
-import { type BeadSizeKind, type MenuAnchors } from '../config/tuning.js';
+import { type BeadSizeKind, type MenuAnchors, type ShopCatStyleSet } from '../config/tuning.js';
 import type { ModalPhase } from '@wxgame/framework';
 import { type BeadsLevelRaw } from '../config/levels-data.js';
 import type { RankPanelView } from '../systems/rank-panel.js';
@@ -393,6 +393,14 @@ export interface MetaViewData {
     readonly resumeLevelName?: string;
     readonly resumeRemainingSec?: number;
     readonly resumeIsSprint?: boolean;
+    // `[WXG-T-1334 · P3-B2]` 7 个可选只读投影（spec §3.2；旧字面量/金样本免填，缺省走兼容门）。
+    readonly shopCat?: ShopCatViewData;
+    readonly shopCatTimeSec?: number;
+    readonly signinTab?: SigninModalTab;
+    readonly dailyPrep?: DailyPrepViewData;
+    readonly galleryTab?: GalleryModalTab;
+    readonly stamps?: StampsViewData;
+    readonly stampsPage?: number;
 }
 
 /** {@link MetaViewData.daily} 投影形状（字段由壳层就地覆写，引用恒定 ⇒ 每帧零分配）。 */
@@ -561,7 +569,18 @@ export type MetaAction =
     | 'dismiss-notice-alert'
     /** `[2026-12-15]` 残局续玩确认：「放弃」（`resume-cancel`）/「继续上一局」（`resume-ok`）。 */
     | 'resume-cancel'
-    | 'resume-ok';
+    | 'resume-ok'
+    /** `[WXG-T-1334 · P3-B2]` 10 个只读布局动作（spec §3.2）：咪豆摸一摸 + 签到/展厅双页签与翻页。 */
+    | 'cat-pet'
+    | 'signin-tab-calendar'
+    | 'signin-tab-prep'
+    | 'daily-prep-claim'
+    | 'daily-prep-swap'
+    | 'daily-prep-chest'
+    | 'gallery-tab-wall'
+    | 'gallery-tab-stamps'
+    | 'stamps-page-prev'
+    | 'stamps-page-next';
 
 export interface Box {
     readonly x: number;
@@ -616,6 +635,8 @@ export interface ShopCatViewData {
     readonly accessoryId: string | null;
     readonly bubbleText: string | null;
     readonly canPetRewardToday: boolean;
+    /** `[WXG-T-1334]` 外观档（缺省 `'style2'`）。 */
+    readonly styleSet?: ShopCatStyleSet;
 }
 
 export type StampCategory = 'progress' | 'collection' | 'craft' | 'companion';

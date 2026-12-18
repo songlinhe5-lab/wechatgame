@@ -6,13 +6,14 @@
  * 缓存分两档：默认行数 = 按 anchors 引用（WeakMap，逐机主菜单）；变参行数只服务 K-6 同帧差分腿。
  */
 
-import { ANNOUNCEMENTS_MENU_BTN, DAILY_MENU_BTN, DESIGN_H, DESIGN_W, GALLERY_GEO, GALLERY_MENU_BTN, LEVEL_DETAIL_CONTENT_BAND, LEVEL_DETAIL_GEO, LEVEL_SELECT_GEO, MENU_MOUNT, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_X, MENU_V2, TOUCH_MIN, WALL_COLS, WALL_ROWS, dialogShiftY, liveDesignHeight, menuAnchors, menuBackdropTopPad, menuPlacementFromAnchors, type MenuAnchors } from '../config/tuning.js';
+import { ANNOUNCEMENTS_MENU_BTN, DAILY_MENU_BTN, DESIGN_H, DESIGN_W, GALLERY_GEO, GALLERY_MENU_BTN, LEVEL_DETAIL_CONTENT_BAND, LEVEL_DETAIL_GEO, LEVEL_SELECT_GEO, MENU_MOUNT, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_X, MENU_V2, SHOP_CAT_SCENE_BOXES, TOUCH_MIN, WALL_COLS, WALL_ROWS, dialogShiftY, liveDesignHeight, menuAnchors, menuBackdropTopPad, menuPlacementFromAnchors, type MenuAnchors } from '../config/tuning.js';
 // `[WXG-T-1220 §3.2-1]` 菜单弹窗底板 / 叉 / 钮行几何单源（纯几何件，tuning 层无 view 依赖 ⇒ L6 无环）。
 import { computeDialogLayout, type DialogBox, type DialogButtonCount } from '../config/tuning/dialog.js';
 import { settingsContentButtons, settingsContentHeight, settingsContentViewport, isSettingsAction, isToggleAction, settingsToggleHitBox } from './settings-content.js';
-import { signinCellLayout } from './signin-content.js';
+import { SIGNIN_CALENDAR_GEO, dailyPrepCardBoxes, dailyPrepChestBox, signinCellLayout } from './signin-content.js';
 import { SKINS_PAGE_SIZE, skinsPagerBoxes, skinsTabBoxes, skinsTotalPages, skinCardBoxesFor } from './skins-geometry.js';
-import type { Box, MetaAction, MetaButton, MetaLayout, MetaOverlay, SkinConfirmMode, SkinsTabKind } from './meta-types.js';
+import { GALLERY_TAB_OFFSET, stampsPagerBoxes, stampsTotalPages } from './gallery-view.js';
+import type { Box, GalleryModalTab, MetaAction, MetaButton, MetaLayout, MetaOverlay, SigninModalTab, SkinConfirmMode, SkinsTabKind } from './meta-types.js';
 export function box(x: number, y: number, w: number, h: number): Box {
     return { x, y, w, h };
 }
@@ -240,15 +241,58 @@ function levelsLayout(rows: number): MetaLayout {
     return { buttons, signinCells: [] };
 }
 
-function signinLayout(): MetaLayout {
-    const dlg = computeDialogLayout('medium', 1, true);
+function signinLayout(tab?: SigninModalTab, canSwap = false): MetaLayout {
+    // `[WXG-T-1334 §3.5]` 向后兼容门：未传页签投影 ⇒ 逐字既有 medium 单页（ui-golden / 既有测试零变动）。
+    if (tab === undefined) {
+        const dlg = computeDialogLayout('medium', 1, true);
+        return {
+            buttons: [
+                { id: 'claim', box: dlg.buttons[0]!.hit as Box },
+                { id: 'close-signin', box: dlg.closeHit as Box },
+                ...dismissBand(dlg.plate, 'dismiss-signin'),
+            ],
+            signinCells: signinCellLayout(dlg.content as Box),
+        };
+    }
+    // 双页签态均用 tall 模版（顶缘同为 993 ⇒ 页签零跳动）；页签盒复用 `skinsTabBoxes(content)`。
+    if (tab === 'daily-prep') {
+        const dlg = computeDialogLayout('tall', 0, true);
+        const content = dlg.content as Box;
+        const tabBoxes = skinsTabBoxes(content);
+        const cards = dailyPrepCardBoxes(content);
+        const chest = dailyPrepChestBox(content);
+        const buttons: MetaButton[] = [
+            { id: 'signin-tab-calendar', box: tabBoxes[0] },
+            { id: 'signin-tab-prep', box: tabBoxes[1] },
+        ];
+        for (let i = 0; i < cards.length; i += 1) {
+            buttons.push({ id: 'daily-prep-claim', slot: i, box: cards[i]!.claimHit });
+        }
+        // `canSwapTaskAd === false` ⇒ 零注册 `daily-prep-swap` （⛔ 幽灵热区）；绘制侧同口径。
+        if (canSwap) {
+            for (let i = 0; i < cards.length; i += 1) {
+                buttons.push({ id: 'daily-prep-swap', slot: i, box: cards[i]!.swapHit });
+            }
+        }
+        buttons.push(
+            { id: 'daily-prep-chest', box: chest.chestHit },
+            { id: 'close-signin', box: dlg.closeHit as Box },
+            ...dismissBand(dlg.plate, 'dismiss-signin'),
+        );
+        return { buttons, signinCells: [] };
+    }
+    const dlg = computeDialogLayout('tall', 1, true);
+    const content = dlg.content as Box;
+    const tabBoxes = skinsTabBoxes(content);
     return {
         buttons: [
+            { id: 'signin-tab-calendar', box: tabBoxes[0] },
+            { id: 'signin-tab-prep', box: tabBoxes[1] },
             { id: 'claim', box: dlg.buttons[0]!.hit as Box },
             { id: 'close-signin', box: dlg.closeHit as Box },
             ...dismissBand(dlg.plate, 'dismiss-signin'),
         ],
-        signinCells: signinCellLayout(dlg.content as Box),
+        signinCells: signinCellLayout(content, SIGNIN_CALENDAR_GEO.rowTopDown),
     };
 }
 
@@ -357,13 +401,55 @@ const SKIN_CONFIRM_MODE: Record<SkinConfirmMode, { readonly count: DialogButtonC
 /** 档位→缓存键索引（变参行数腿的数值键成分，⛔ 字符串拼接）。 */
 const SKIN_CONFIRM_MODE_INDEX: Record<SkinConfirmMode, 0 | 1 | 2> = { buy: 0, equip: 1, 'buy-mat': 2 };
 
-/** 布局缓存数值键（装扮模式 × 页签 × 页码；⛔ 字符串拼接，热路径零分配）。 */
+/**
+ * 布局缓存数值键（装扮模式 × 页签 × 页码 × 签页签 × 换任务 × 展厅页签 × 印章页/总数；⛔ 字符串拼接，热路径零分配）。
+ * 混合基数展开：各维度互不碰撞且总和 < 2^53（`LAYOUT_KEY_SPAN ≈ 7.42e12`）。
+ */
 const SKINS_PAGE_KEY_STRIDE = 4096;
-function layoutCacheKey(mode: SkinConfirmMode, tab: SkinsTabKind, page: number): number {
+const STAMPS_KEY_STRIDE = 4096;
+const SIGNIN_TAB_KEY_DIM = 3;
+const SIGNIN_SWAP_KEY_DIM = 2;
+const GALLERY_TAB_KEY_DIM = 3;
+const LAYOUT_KEY_SPAN = 3 * 2 * SKINS_PAGE_KEY_STRIDE
+    * SIGNIN_TAB_KEY_DIM * SIGNIN_SWAP_KEY_DIM * GALLERY_TAB_KEY_DIM
+    * STAMPS_KEY_STRIDE * STAMPS_KEY_STRIDE;
+
+function clampKeyIndex(value: number, max: number): number {
+    if (!(value > 0)) return 0;
+    const n = value | 0;
+    return n > max ? max : n;
+}
+
+function signinTabKeyIndex(tab: SigninModalTab | undefined): number {
+    return tab === 'calendar' ? 1 : tab === 'daily-prep' ? 2 : 0;
+}
+
+function galleryTabKeyIndex(tab: GalleryModalTab | undefined): number {
+    return tab === 'wall' ? 1 : tab === 'stamps' ? 2 : 0;
+}
+
+function layoutCacheKey(
+    mode: SkinConfirmMode,
+    tab: SkinsTabKind,
+    page: number,
+    signinTab: SigninModalTab | undefined,
+    dailyPrepCanSwap: boolean,
+    galleryTab: GalleryModalTab | undefined,
+    stampsPage: number,
+    stampsTotalCount: number,
+): number {
     const modeIdx = SKIN_CONFIRM_MODE_INDEX[mode];
     const tabIdx = tab === 'table-mat' ? 1 : 0;
-    const p = page > 0 ? page | 0 : 0;
-    return (modeIdx * 2 + tabIdx) * SKINS_PAGE_KEY_STRIDE + p;
+    const p = clampKeyIndex(page, SKINS_PAGE_KEY_STRIDE - 1);
+    const skinsPart = (modeIdx * 2 + tabIdx) * SKINS_PAGE_KEY_STRIDE + p;
+    const swapIdx = dailyPrepCanSwap ? 1 : 0;
+    const sPage = clampKeyIndex(stampsPage, STAMPS_KEY_STRIDE - 1);
+    const sTotal = clampKeyIndex(stampsTotalCount, STAMPS_KEY_STRIDE - 1);
+    return (
+        (((skinsPart * SIGNIN_TAB_KEY_DIM + signinTabKeyIndex(signinTab)) * SIGNIN_SWAP_KEY_DIM + swapIdx)
+            * GALLERY_TAB_KEY_DIM + galleryTabKeyIndex(galleryTab))
+        * STAMPS_KEY_STRIDE + sPage)
+    * STAMPS_KEY_STRIDE + sTotal;
 }
 
 /**
@@ -424,19 +510,67 @@ function levelDetailLayout(): MetaLayout {
  * `[WXG-T-1220 §3.2-7]` 整版切 tall 模版（1 钮）：底钮 / ✕ / 牌外带全取
  * `computeDialogLayout`（与 `drawDialogTemplate` 同引用），内容带锚相对 `content` 顶缘
  * （单源 `GALLERY_GEO.band`）⇒ 绘制与命中同源 §20-4。
+ * `[WXG-T-1334 §3.6]` 双页签态（`wall` / `stamps`，tall 0 钮 `509×794`）：顶部复用
+ * `skinsTabBoxes(content)` 注册「作品墙｜手艺印章」；`wall` 整体下移 `GALLERY_TAB_OFFSET`；
+ * `stamps` 在 `totalPages > 1` 时注册 `stamps-page-prev/next`（盒单源 `stampsPagerBoxes`）。
+ * 缺省 `tab === undefined` ⇒ 逐字既有兼容版面（金样与既有测试零漂移）。
  */
-function galleryLayout(): MetaLayout {
+function galleryLayout(tab?: GalleryModalTab, _page = 0, totalCount = 16): MetaLayout {
     const dlg = computeDialogLayout('tall', 0, true);
     const c = dlg.content;
     const g = GALLERY_GEO;
     const top = c.y + c.h;
-    const buttons: MetaButton[] = [
-        { id: 'gallery-prev-arc', box: box(c.x, top - g.band.arcBtnTopDown - TOUCH_MIN, TOUCH_MIN, TOUCH_MIN) },
-        { id: 'gallery-next-arc', box: box(c.x + c.w - TOUCH_MIN, top - g.band.arcBtnTopDown - TOUCH_MIN, TOUCH_MIN, TOUCH_MIN) },
-    ];
     const wall = g.wall;
+    if (tab === undefined) {
+        const buttons: MetaButton[] = [
+            { id: 'gallery-prev-arc', box: box(c.x, top - g.band.arcBtnTopDown - TOUCH_MIN, TOUCH_MIN, TOUCH_MIN) },
+            { id: 'gallery-next-arc', box: box(c.x + c.w - TOUCH_MIN, top - g.band.arcBtnTopDown - TOUCH_MIN, TOUCH_MIN, TOUCH_MIN) },
+        ];
+        const wallX = c.x + (c.w - (wall.pitchX * (WALL_COLS - 1) + wall.cellW)) / 2;
+        const wallTop = top - g.band.wallTopDown;
+        for (let slot = 0; slot < WALL_COLS * WALL_ROWS; slot += 1) {
+            const row = (slot / WALL_COLS) | 0;
+            const col = slot % WALL_COLS;
+            buttons.push({
+                id: 'gallery-pick',
+                slot,
+                box: box(wallX + col * wall.pitchX, wallTop - wall.cellH - row * wall.pitchY, wall.cellW, wall.cellH),
+            });
+        }
+        buttons.push(
+            { id: 'close-gallery', box: dlg.closeHit as Box }, // 刻槽 ✕ = 模版 closeHit（88²）
+            ...dismissBand(dlg.plate, 'dismiss-gallery'),
+        );
+        return { buttons, signinCells: [] };
+    }
+    const content = c as Box;
+    const tabBoxes = skinsTabBoxes(content);
+    const buttons: MetaButton[] = [
+        { id: 'gallery-tab-wall', box: tabBoxes[0] },
+        { id: 'gallery-tab-stamps', box: tabBoxes[1] },
+    ];
+    if (tab === 'stamps') {
+        const totalPages = stampsTotalPages(totalCount);
+        if (totalPages > 1) {
+            const pager = stampsPagerBoxes(content);
+            buttons.push(
+                { id: 'stamps-page-prev', box: pager.prev },
+                { id: 'stamps-page-next', box: pager.next },
+            );
+        }
+        buttons.push(
+            { id: 'close-gallery', box: dlg.closeHit as Box },
+            ...dismissBand(dlg.plate, 'dismiss-gallery'),
+        );
+        return { buttons, signinCells: [] };
+    }
+    const offset = GALLERY_TAB_OFFSET;
+    buttons.push(
+        { id: 'gallery-prev-arc', box: box(c.x, top - g.band.arcBtnTopDown - offset - TOUCH_MIN, TOUCH_MIN, TOUCH_MIN) },
+        { id: 'gallery-next-arc', box: box(c.x + c.w - TOUCH_MIN, top - g.band.arcBtnTopDown - offset - TOUCH_MIN, TOUCH_MIN, TOUCH_MIN) },
+    );
     const wallX = c.x + (c.w - (wall.pitchX * (WALL_COLS - 1) + wall.cellW)) / 2;
-    const wallTop = top - g.band.wallTopDown;
+    const wallTop = top - (g.band.wallTopDown + offset);
     for (let slot = 0; slot < WALL_COLS * WALL_ROWS; slot += 1) {
         const row = (slot / WALL_COLS) | 0;
         const col = slot % WALL_COLS;
@@ -447,7 +581,7 @@ function galleryLayout(): MetaLayout {
         });
     }
     buttons.push(
-        { id: 'close-gallery', box: dlg.closeHit as Box }, // 刻槽 ✕ = 模版 closeHit（88²）
+        { id: 'close-gallery', box: dlg.closeHit as Box },
         ...dismissBand(dlg.plate, 'dismiss-gallery'),
     );
     return { buttons, signinCells: [] };
@@ -543,9 +677,14 @@ const LAYOUT_BUILDERS: Record<MetaOverlay, (
     skinConfirmMode: SkinConfirmMode,
     skinsTab: SkinsTabKind,
     skinsPage: number,
+    signinTab: SigninModalTab | undefined,
+    dailyPrepCanSwap: boolean,
+    galleryTab: GalleryModalTab | undefined,
+    stampsPage: number,
+    stampsTotalCount: number,
 ) => MetaLayout> = {
     none: (_rows, a) => menuLayoutAnchored(a),
-    signin: () => signinLayout(),
+    signin: (_rows, _a, _dbg, _mode, _tab, _page, signinTab, dailyPrepCanSwap) => signinLayout(signinTab, dailyPrepCanSwap),
     settings: (_rows, _a, includeDebug) => settingsLayout(includeDebug),
     levels: (rows) => levelsLayout(rows),
     skins: (_rows, _a, _dbg, _mode, tab, page) => skinsLayout(tab, page),
@@ -553,7 +692,7 @@ const LAYOUT_BUILDERS: Record<MetaOverlay, (
     // `[WXG-T-601]` 关卡详情弹窗（选关卡卡 → 详情 → 开始）。
     'level-detail': () => levelDetailLayout(),
     'stamina-empty': () => staminaEmptyLayout(),
-    gallery: () => galleryLayout(),
+    gallery: (_rows, _a, _dbg, _mode, _tab, _page, _sTab, _swap, galleryTab, stampsPage, stampsTotalCount) => galleryLayout(galleryTab, stampsPage, stampsTotalCount),
     'gallery-card': () => galleryCardLayout(),
     daily: () => dailyLayout(),
     // `[WXG-T-1265]` 公告 / 通用提示弹窗（tall / short 单钮 + ✕ + 牌外）。
@@ -652,6 +791,9 @@ export interface AnchoredMenuGeo {
     readonly topbarCy: number;
     /** 完成态 boss icon 圆心 y。 */
     readonly doneCy: number;
+    /** `[WXG-T-1334]` 咪豆主界面场景框 / 气泡框（由 `SHOP_CAT_SCENE_BOXES.menu` 翻 y-up）。 */
+    readonly catBox: Box;
+    readonly catBubbleBox: Box;
 }
 
 const _anchoredGeo = new WeakMap<MenuAnchors, AnchoredMenuGeo>();
@@ -662,6 +804,14 @@ export function anchoredGeo(a: MenuAnchors): AnchoredMenuGeo {
     const geo = anchoredGeoV2(a);
     _anchoredGeo.set(a, geo);
     return geo;
+}
+
+/**
+ * `[WXG-T-1334 · P3-B2]` 主界面咪豆热区（与绘制同源 `anchoredGeo().catBox`）。
+ * 本包⛔ 不向 `menuLayoutAnchored.buttons` 注入 `cat-pet`（归 `P3-C4` 壳层总装统一接入）。
+ */
+export function shopCatMenuHitBox(a: MenuAnchors): Box {
+    return anchoredGeo(a).catBox;
 }
 
 /**
@@ -726,6 +876,11 @@ function anchoredGeoV2(a: MenuAnchors): AnchoredMenuGeo {
         btTop - TOUCH_MIN - MENU_TOPBAR_ROW2_DY, TOUCH_MIN, TOUCH_MIN);
     const skinsHit = box(MENU_TOPBAR_X.skins,
         btTop - TOUCH_MIN - MENU_TOPBAR_ROW2_DY, TOUCH_MIN, TOUCH_MIN);
+    // `[WXG-T-1334]` 咪豆主界面场景框 / 气泡框（图内 y-down → 设计 y-up）。
+    const catSpec = SHOP_CAT_SCENE_BOXES.menu;
+    const catBox = box(catSpec.x, up(catSpec.yDown, catSpec.h), catSpec.w, catSpec.h);
+    const catBubbleSpec = SHOP_CAT_SCENE_BOXES.menuBubble;
+    const catBubbleBox = box(catBubbleSpec.x, up(catBubbleSpec.yDown, catBubbleSpec.h), catBubbleSpec.w, catBubbleSpec.h);
     return {
         // v2 腿不画柜体/窗框：`caseBox` / `bossBox` / `badgeBox` 只服务 v1 消费点与 `open-levels` 热区。
         caseBox: box(V.clip.x, clipBox.y, V.clip.w, V.clip.h),
@@ -762,6 +917,8 @@ function anchoredGeoV2(a: MenuAnchors): AnchoredMenuGeo {
         showcaseArtBox,
         topbarCy: settingsHit.y + TOUCH_MIN / 2,
         doneCy: showcaseArtBox.y + showcaseArtBox.h / 2,
+        catBox,
+        catBubbleBox,
     };
 }
 
@@ -813,11 +970,19 @@ export function metaLayout(
     skinConfirmMode: SkinConfirmMode = 'buy',
     skinsTab: SkinsTabKind = 'bead-style',
     skinsPage = 0,
+    signinTab?: SigninModalTab,
+    dailyPrepCanSwap = false,
+    galleryTab?: GalleryModalTab,
+    stampsPage = 0,
+    stampsTotalCount = 16,
 ): MetaLayout {
     syncDesignHeightCache();
     // 锚定档（shell 实链路传逐机 anchors；直调缺省 ⇒ 模块级兜底档，⛔ 不存在第二套菜单几何）。
     const a = anchors ?? DEFAULT_MENU_ANCHORS;
-    const cacheKey = layoutCacheKey(skinConfirmMode, skinsTab, skinsPage);
+    const cacheKey = layoutCacheKey(
+        skinConfirmMode, skinsTab, skinsPage,
+        signinTab, dailyPrepCanSwap, galleryTab, stampsPage, stampsTotalCount,
+    );
     if (rows === WALL_ROWS) {
         const cache = includeDebug ? _layoutsByAnchors : _layoutsByAnchorsNoDebug;
         let byOverlay = cache.get(a);
@@ -832,14 +997,17 @@ export function metaLayout(
         }
         let layout = byMode.get(cacheKey);
         if (layout === undefined) {
-            layout = LAYOUT_BUILDERS[overlay](rows, a, includeDebug, skinConfirmMode, skinsTab, skinsPage);
+            layout = LAYOUT_BUILDERS[overlay](
+                rows, a, includeDebug, skinConfirmMode, skinsTab, skinsPage,
+                signinTab, dailyPrepCanSwap, galleryTab, stampsPage, stampsTotalCount,
+            );
             byMode.set(cacheKey, layout);
         }
         return layout;
     }
     // 变参行数腿：与表化前同口径——不读逐机 anchors（恒 `DEFAULT_MENU_ANCHORS`）、按 overlay 二级缓存。
-    // 键 = 复合数值键（rows × 模式 × 页签 × 页码；⛔ 字符串拼接）。
-    const rowKey = rows * (3 * 2 * SKINS_PAGE_KEY_STRIDE) + cacheKey;
+    // 键 = 复合数值键（rows × 全维度 cacheKey；⛔ 字符串拼接）。
+    const rowKey = rows * LAYOUT_KEY_SPAN + cacheKey;
     let byRows = _layoutsByRows.get(overlay);
     if (byRows === undefined) {
         byRows = new Map<number, MetaLayout>();
@@ -847,7 +1015,10 @@ export function metaLayout(
     }
     const cached = includeDebug ? byRows.get(rowKey) : undefined;
     if (cached !== undefined) return cached;
-    const layout = LAYOUT_BUILDERS[overlay](rows, DEFAULT_MENU_ANCHORS, includeDebug, skinConfirmMode, skinsTab, skinsPage);
+    const layout = LAYOUT_BUILDERS[overlay](
+        rows, DEFAULT_MENU_ANCHORS, includeDebug, skinConfirmMode, skinsTab, skinsPage,
+        signinTab, dailyPrepCanSwap, galleryTab, stampsPage, stampsTotalCount,
+    );
     if (includeDebug) byRows.set(rowKey, layout);
     return layout;
 }
@@ -879,8 +1050,16 @@ export function hitTestMeta(
     skinConfirmMode: SkinConfirmMode = 'buy',
     skinsTab: SkinsTabKind = 'bead-style',
     skinsPage = 0,
+    signinTab?: SigninModalTab,
+    dailyPrepCanSwap = false,
+    galleryTab?: GalleryModalTab,
+    stampsPage = 0,
+    stampsTotalCount = 16,
 ): MetaButton | null {
-    const buttons = metaLayout(overlay, WALL_ROWS, anchors, includeDebug, skinConfirmMode, skinsTab, skinsPage).buttons;
+    const buttons = metaLayout(
+        overlay, WALL_ROWS, anchors, includeDebug, skinConfirmMode, skinsTab, skinsPage,
+        signinTab, dailyPrepCanSwap, galleryTab, stampsPage, stampsTotalCount,
+    ).buttons;
     // `[WXG-T-935]` 设置内容 = 中间可视窗内的滚动列表：命中点先换算回内容坐标（−scroll，与绘制 +scroll 互逆），
     // 且必须落在窗内；返回 / 在线导入固定不滚（窗外的点照旧按原位判）。
     const viewportOf = CONTENT_VIEWPORT[overlay];

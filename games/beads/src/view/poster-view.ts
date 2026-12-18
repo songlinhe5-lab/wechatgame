@@ -14,16 +14,18 @@ import {
   POSTER_LEGACY_BADGE,
   POSTER_TAGLINE,
   POSTER_W,
+  SHOP_CAT_SCENE_BOXES,
   beadStyleLabel,
 } from '../config/tuning.js';
 import type { BeadsLevelRaw } from '../config/levels.js';
 import type { BeadSizeKind } from '../config/tuning.js';
 import type { FirstClearRecord } from '../game/save-schema.js';
 import type { BeadsPalette } from './palette.js';
+import type { ShopCatViewData } from './meta-types.js';
 import { drawBeadFace } from './menu-signage.js';
 import { STAR_LABELS } from './meta-widgets.js';
 import { formatDurationMmSs } from './gallery-view.js';
-import { TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT, drawWoodContentFrame } from './wood-controls.js';
+import { TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT, drawShopCat, drawWoodContentFrame } from './wood-controls.js';
 import { UI_FONT } from './ui-theme.js';
 
 /** 海报数据切片（壳层构造，视图只读；材质 = 当前预览/穿戴档，所见即所得）。 */
@@ -45,6 +47,8 @@ export interface PosterCardModel {
   readonly colorCount: number;
   readonly beadCount: number;
   readonly tierLabel: string;
+  /** `[WXG-T-1334]` 咪豆场景 4（成品明信片右下角静态绘制；缺省 ⇒ 0 新增指令）。 */
+  readonly shopCat?: ShopCatViewData;
 }
 
 /** 作品名取轴（与分享文案同一腿）：`name → title → 兜底`。 */
@@ -112,4 +116,9 @@ export function buildPosterRenderModel(
   builder.text(g.infoX + g.infoW / 2, g.taglineY, POSTER_TAGLINE, {
     fill: palette.plateSubInk, font: UI_FONT.cell, align: 'center', baseline: 'middle',
   });
+  // `[WXG-T-1334]` 咪豆场景 4（静态 `timeSec = 0, reduceMotion = true`；缺省 / 不可见 ⇒ 0 新增指令）。
+  if (model.shopCat?.visible === true) {
+    const cat = SHOP_CAT_SCENE_BOXES.poster;
+    drawShopCat(builder, cat, model.shopCat, 0, true);
+  }
 }

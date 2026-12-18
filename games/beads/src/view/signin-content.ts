@@ -12,13 +12,13 @@
  * （绘制与命中同引用 §20-4）；内容腿经模块级槽位同帧消费（热路径零分配）。
  */
 import type { RenderModelBuilder } from '@wxgame/framework';
-import { ANNOUNCEMENTS_PANEL, SIGNIN_GEO, SIGNIN_REWARDS, UI_CONTAINER } from '../config/tuning.js';
+import { ANNOUNCEMENTS_PANEL, SHOP_CAT_SCENE_BOXES, SIGNIN_GEO, SIGNIN_REWARDS, UI_CONTAINER } from '../config/tuning.js';
 import { COPY_TOKENS } from '../config/copy-tokens.js';
 import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
 import type { AnnouncementEntry } from '../config/announcements.js';
 import { computeDialogLayout, drawDialogTemplate } from './dialog-template.js';
 import type { DialogBox, MutableDialogButtonSpec } from './dialog-template.js';
-import type { MetaLayout, MetaViewData } from './meta-types.js';
+import type { MetaAction, MetaButton, MetaLayout, MetaViewData } from './meta-types.js';
 import { label } from './meta-widgets.js';
 import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame.js';
 import type { BeadsPalette } from './palette.js';
@@ -29,7 +29,10 @@ import {
     TEXT_SHADOW_DARK,
     WOOD_CLAIMED_SHADE,
     WOOD_CONTENT_TEXT,
+    drawShopCat,
+    drawWoodActionButton as drawPrepButton,
     drawWoodContentFrame,
+    drawWoodDualTabs,
 } from './wood-controls.js';
 
 /** `[WXG-T-1265]` 公告正文暗字色（与每日提示行同源，⛔ 零裸 hex）。 */
@@ -57,11 +60,11 @@ export function signinSubtitle(signinDay: number, canClaim: boolean): string {
 }
 
 /**
- * 7 格：4 + 3 水平居中，首行顶缘 = 模版 `content` 顶下 `band.rowTopDown`（几何见 {@link SIGNIN_GEO}）。
+ * 7 格：4 + 3 水平居中，首行顶缘 = 模版 `content` 顶下 `rowTopDown`（缺省 `SIGNIN_GEO.band.rowTopDown`）。
  * `[WXG-T-460]` 守卫保留：格顶须落在标题中线（模版 `titleCenter`）之下，二者不压叠；
  * 格块 + 副标题 + 提示合计 `252 ≤ content.h 256` ⇒ `clipContent` 下零裁切。
  */
-export function signinCellLayout(content: SigninBox): SigninBox[] {
+export function signinCellLayout(content: SigninBox, rowTopDown: number = SIGNIN_GEO.band.rowTopDown): SigninBox[] {
     const g = SIGNIN_GEO.cell;
     const cells: SigninBox[] = [];
     for (let i = 0; i < SIGNIN_REWARDS.length; i++) {
@@ -71,7 +74,7 @@ export function signinCellLayout(content: SigninBox): SigninBox[] {
         const rowW = perRow * g.w + (perRow - 1) * g.gapX;
         cells.push({
             x: content.x + (content.w - rowW) / 2 + col * (g.w + g.gapX),
-            y: content.y + content.h - SIGNIN_GEO.band.rowTopDown - row * (g.h + g.gapY) - g.h,
+            y: content.y + content.h - rowTopDown - row * (g.h + g.gapY) - g.h,
             w: g.w,
             h: g.h,
         });
@@ -80,14 +83,135 @@ export function signinCellLayout(content: SigninBox): SigninBox[] {
 }
 
 /**
+ * `[WXG-T-1334 · P3-B2]` 工坊日历页签内容带（tall 模版 `content` 顶缘相对锚，y 向下）：
+ * 页签下方副标题 / 7 格首行顶缘 / 提示行（与旧 `medium` 内容带同构，仅整体下移让出页签带）。
+ */
+export const SIGNIN_CALENDAR_GEO = Object.freeze({
+    subtitleCyDown: 92,
+    rowTopDown: 114,
+    hintCyDown: 338,
+});
+
+/** 每日备料单任务卡几何（设计 px）：3 卡自上而下，右领奖钮 112×88、左换任务钮 88×88。 */
+const PREP_CARD_COUNT = 3;
+const PREP_CARD_TOP_DOWN = 80;
+const PREP_CARD_H = 124;
+const PREP_CARD_GAP = 14;
+const PREP_CLAIM_W = 112;
+const PREP_SWAP_W = 88;
+const PREP_BTN_H = 88;
+const PREP_RIGHT_INSET = 12;
+const PREP_SWAP_LEFT_INSET = 8;
+const PREP_CHEST_TOP_DOWN = 500;
+const PREP_CHEST_H = 160;
+const PREP_CHEST_BTN_W = 168;
+
+/** 备料单任务卡三热区（卡体 / 右领奖钮 / 左换任务钮）。 */
+export interface DailyPrepCardBoxes {
+    readonly card: SigninBox;
+    readonly claimHit: SigninBox;
+    readonly swapHit: SigninBox;
+}
+
+/** 备料单周宝箱卡两热区（卡体 / 右领奖钮）。 */
+export interface DailyPrepChestBoxes {
+    readonly chestCard: SigninBox;
+    readonly chestHit: SigninBox;
+}
+
+/**
+ * `[WXG-T-1334 §3.5]` 每日备料单 3 张任务卡几何单源（`content` 顶缘以下 `topDown = 80, h = 124, gap = 14`）。
+ * 热区与绘制同读本函数（`meta-layout.ts` 注册热区；绘制腿按同式标量推导，零每帧分配）。
+ */
+export function dailyPrepCardBoxes(content: SigninBox): DailyPrepCardBoxes[] {
+    const boxes: DailyPrepCardBoxes[] = [];
+    const top = content.y + content.h;
+    for (let i = 0; i < PREP_CARD_COUNT; i += 1) {
+        const cardTop = top - PREP_CARD_TOP_DOWN - i * (PREP_CARD_H + PREP_CARD_GAP);
+        const card: SigninBox = { x: content.x, y: cardTop - PREP_CARD_H, w: content.w, h: PREP_CARD_H };
+        const btnY = card.y + (PREP_CARD_H - PREP_BTN_H) / 2;
+        boxes.push({
+            card,
+            claimHit: { x: card.x + card.w - PREP_RIGHT_INSET - PREP_CLAIM_W, y: btnY, w: PREP_CLAIM_W, h: PREP_BTN_H },
+            swapHit: { x: card.x + PREP_SWAP_LEFT_INSET, y: btnY, w: PREP_SWAP_W, h: PREP_BTN_H },
+        });
+    }
+    return boxes;
+}
+
+/** `[WXG-T-1334 §3.5]` 每日备料单周宝箱卡几何单源（`topDown = 500, h = 160`，右钮 `168×88`）。 */
+export function dailyPrepChestBox(content: SigninBox): DailyPrepChestBoxes {
+    const chestCard: SigninBox = {
+        x: content.x,
+        y: content.y + content.h - PREP_CHEST_TOP_DOWN - PREP_CHEST_H,
+        w: content.w,
+        h: PREP_CHEST_H,
+    };
+    return {
+        chestCard,
+        chestHit: {
+            x: chestCard.x + chestCard.w - PREP_RIGHT_INSET - PREP_CHEST_BTN_W,
+            y: chestCard.y + (PREP_CHEST_H - PREP_BTN_H) / 2,
+            w: PREP_CHEST_BTN_W,
+            h: PREP_BTN_H,
+        },
+    };
+}
+
+/**
  * 热路径零分配（`[WXG-T-1220 §3.2-5]`）：内容腿为模块级函数 ⇒ 入参经模块级槽位同帧同步
  * 消费（⛔ 不持状态，L5：只读一帧后即被覆写）；底钮行写**预分配**槽（领取 = confirm / 返回 = cancel）。
  */
 let _signinData: MetaViewData | null = null;
+let _signinLayout: MetaLayout | null = null;
 let _signinCells: readonly SigninBox[] = [];
+/** 场景 2 咪豆绘制盒写槽（热路径零分配）。 */
+const _signinCatBox = { x: 0, y: 0, w: 0, h: 0 };
 const _signinBtns: MutableDialogButtonSpec[] = [
     { label: '领取', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.button },
 ];
+
+/** 双页签顶部「工坊日历｜每日备料单」（复用布局缓存的页签盒，按下态按对象身份区分）。 */
+function drawSigninTabs(builder: RenderModelBuilder, active: 'left' | 'right', geo: ModalFrameGeometry): void {
+    const data = _signinData as MetaViewData;
+    const layout = _signinLayout as MetaLayout;
+    let left: MetaButton | undefined;
+    let right: MetaButton | undefined;
+    let pressedSide: 'left' | 'right' | null = null;
+    for (let i = 0; i < layout.buttons.length; i += 1) {
+        const b = layout.buttons[i]!;
+        if (b.id === 'signin-tab-calendar') {
+            left = b;
+            if (data.pressed === b) pressedSide = 'left';
+        } else if (b.id === 'signin-tab-prep') {
+            right = b;
+            if (data.pressed === b) pressedSide = 'right';
+        }
+    }
+    if (left !== undefined && right !== undefined) {
+        drawWoodDualTabs(builder, left.box, right.box, '工坊日历', '每日备料单', active, pressedSide, data.reduceMotion, geo);
+    }
+}
+
+/** 场景 2 咪豆：双页签 tall 内容框右下角（设计坐标从单源 `content` 推导，再经 `geo` 同比缩放）。 */
+function drawSigninCat(builder: RenderModelBuilder, dc: SigninBox, geo: ModalFrameGeometry): void {
+    const data = _signinData as MetaViewData;
+    const spec = SHOP_CAT_SCENE_BOXES.signin;
+    _signinCatBox.x = dc.x + dc.w - spec.insetRight - spec.w;
+    _signinCatBox.y = dc.y + spec.insetBottom;
+    _signinCatBox.w = spec.w;
+    _signinCatBox.h = spec.h;
+    drawShopCat(builder, _signinCatBox, data.shopCat, data.shopCatTimeSec ?? 0, data.reduceMotion, geo);
+}
+
+/** 热区表查：`id` + 可选 `slot`（零分配手写循环）。 */
+function findPrepButton(layout: MetaLayout, id: MetaAction, slot = -1): MetaButton | undefined {
+    for (let i = 0; i < layout.buttons.length; i += 1) {
+        const b = layout.buttons[i]!;
+        if (b.id === id && (slot < 0 || b.slot === slot)) return b;
+    }
+    return undefined;
+}
 
 /** 内容腿（模版 `content` 盒内）：副标题 → 7 格 → 提示行；锚取已换算盒，长度/字号过 `frame*`。 */
 function drawSigninContentLeg(builder: RenderModelBuilder, content: DialogBox, geo: ModalFrameGeometry): void {
@@ -114,9 +238,211 @@ function drawSigninContentLeg(builder: RenderModelBuilder, content: DialogBox, g
     });
 }
 
+/** 每日备料单卡内排版锚（相对卡顶缘 y 向下，设计 px）。 */
+const PREP_TITLE_CY = 28;
+const PREP_BAR_CY = 66;
+const PREP_BAR_H = 16;
+const PREP_BOTTOM_CY = 100;
+const PREP_CARD_PAD = 20;
+const PREP_SWAP_PAD = 104;
+const PREP_RIGHT_GAP = 12;
+const PREP_CHEST_TITLE_CY = 34;
+const PREP_CHEST_DOT_CY = 82;
+const PREP_CHEST_DOT_R = 10;
+const PREP_CHEST_STEP_CY = 124;
+const PREP_CHEST_PAD_X = 20;
+const PREP_CHEST_BTN_GAP = 16;
+
+/**
+ * 工坊日历内容腿（双页签 tall / 1 钮）：页签 → 副标题 → 7 格 → 提示行 → 场景 2 咪豆。
+ * 设计坐标统一取自 `computeDialogLayout('tall', 1, true).content`，落笔前全经 `frame*`（K-186）。
+ */
+function drawSigninCalendarLeg(builder: RenderModelBuilder, _content: DialogBox, geo: ModalFrameGeometry): void {
+    const data = _signinData as MetaViewData;
+    const dc = computeDialogLayout('tall', 1, true).content;
+    drawSigninTabs(builder, 'left', geo);
+    const cx = frameX(geo, dc.x + dc.w / 2);
+    const top = dc.y + dc.h;
+    builder.text(cx, frameY(geo, top - SIGNIN_CALENDAR_GEO.subtitleCyDown), signinSubtitle(data.signinDay, data.canClaim), {
+        fill: WOOD_CONTENT_TEXT,
+        font: frameFont(geo, UI_FONT.plateSub),
+        align: 'center',
+        baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+    });
+    drawSigninContent(builder, _signinCells, data.signinDay, data.canClaim, geo);
+    builder.text(cx, frameY(geo, top - SIGNIN_CALENDAR_GEO.hintCyDown), SIGNIN_HINT, {
+        fill: WOOD_CONTENT_TEXT,
+        font: frameFont(geo, UI_FONT.plateSub),
+        align: 'center',
+        baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+    });
+    drawSigninCat(builder, dc, geo);
+}
+
+/**
+ * 每日备料单内容腿（双页签 tall / 0 钮）：页签 → 3 张任务卡（标题 / 进度条 / 奖励与进度 / 条件换任务钮 / 领奖钮）→ 周宝箱卡 → 场景 2 咪豆。
+ * 全部设计坐标由单源 `content` 与布局缓存的钮盒推导，⛔ 每帧不生成盒数组；色值只引 `WOOD_CONTROL_INK`（零裸 hex）。
+ */
+function drawDailyPrepContentLeg(builder: RenderModelBuilder, _content: DialogBox, geo: ModalFrameGeometry): void {
+    const data = _signinData as MetaViewData;
+    const layout = _signinLayout as MetaLayout;
+    const dc = computeDialogLayout('tall', 0, true).content;
+    drawSigninTabs(builder, 'right', geo);
+    const prep = data.dailyPrep;
+    if (prep === undefined) {
+        drawSigninCat(builder, dc, geo);
+        return;
+    }
+    const top = dc.y + dc.h;
+    const contentX = frameX(geo, dc.x);
+    const contentW = frameLen(geo, dc.w);
+    for (let i = 0; i < PREP_CARD_COUNT; i += 1) {
+        const cardTop = top - PREP_CARD_TOP_DOWN - i * (PREP_CARD_H + PREP_CARD_GAP);
+        const cardY = cardTop - PREP_CARD_H;
+        const task = prep.tasks[i];
+        const claimBtn = findPrepButton(layout, 'daily-prep-claim', i);
+        const swapBtn = findPrepButton(layout, 'daily-prep-swap', i);
+        drawWoodContentFrame(builder, contentX, frameY(geo, cardY), contentW, frameLen(geo, PREP_CARD_H), false);
+        if (task === undefined) continue;
+        const showSwap = swapBtn !== undefined && prep.canSwapTaskAd === true && !task.claimed && !task.completed;
+        const leftPad = showSwap ? PREP_SWAP_PAD : PREP_CARD_PAD;
+        const rightX = claimBtn !== undefined ? claimBtn.box.x - PREP_RIGHT_GAP : dc.x + dc.w - PREP_CARD_PAD;
+        const textX = frameX(geo, dc.x + leftPad);
+        builder.text(textX, frameY(geo, cardTop - PREP_TITLE_CY), task.title, {
+            fill: WOOD_CONTENT_TEXT,
+            font: frameFont(geo, UI_FONT.labelBold),
+            align: 'left',
+            baseline: 'middle',
+            shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
+        });
+        const barX = frameX(geo, dc.x + leftPad);
+        const barW = frameLen(geo, Math.max(0, rightX - (dc.x + leftPad)));
+        const barH = frameLen(geo, PREP_BAR_H);
+        const barY = frameY(geo, cardTop - PREP_BAR_CY - PREP_BAR_H / 2);
+        builder.rect(barX, barY, barW, barH, {
+            fill: WOOD_CONTROL_INK.walnutInset,
+            stroke: WOOD_CONTROL_INK.walnutInsetBorder,
+            lineWidth: frameLen(geo, 1.5),
+            radius: frameLen(geo, UI_CONTAINER.radiusChip),
+        });
+        const ratio = task.target > 0 ? Math.max(0, Math.min(1, task.progress / task.target)) : 0;
+        if (ratio > 0 && barW > 0) {
+            builder.rect(barX, barY, barW * ratio, barH, {
+                fill: WOOD_CONTROL_INK.goldAccent,
+                radius: frameLen(geo, UI_CONTAINER.radiusChip),
+            });
+        }
+        builder.text(textX, frameY(geo, cardTop - PREP_BOTTOM_CY), `+${task.rewardCoins}豆`, {
+            fill: WOOD_CONTROL_INK.goldAccent,
+            font: frameFont(geo, UI_FONT.cell),
+            align: 'left',
+            baseline: 'middle',
+        });
+        builder.text(frameX(geo, rightX), frameY(geo, cardTop - PREP_BOTTOM_CY), `${task.progress}/${task.target}`, {
+            fill: WOOD_CONTROL_INK.warmCreamSub,
+            font: frameFont(geo, UI_FONT.cell),
+            align: 'right',
+            baseline: 'middle',
+        });
+        if (showSwap && swapBtn !== undefined) {
+            drawPrepButton(
+                builder,
+                frameX(geo, swapBtn.box.x),
+                frameY(geo, swapBtn.box.y),
+                frameLen(geo, swapBtn.box.w),
+                frameLen(geo, swapBtn.box.h),
+                '换',
+                frameFont(geo, UI_FONT.label),
+                'cancel',
+                false,
+                data.pressed === swapBtn,
+                data.reduceMotion,
+                false,
+            );
+        }
+        if (claimBtn !== undefined) {
+            const btnLabel = task.claimed ? '已领' : task.completed ? '领取' : '进行中';
+            drawPrepButton(
+                builder,
+                frameX(geo, claimBtn.box.x),
+                frameY(geo, claimBtn.box.y),
+                frameLen(geo, claimBtn.box.w),
+                frameLen(geo, claimBtn.box.h),
+                btnLabel,
+                frameFont(geo, UI_FONT.label),
+                'confirm',
+                task.completed && !task.claimed,
+                data.pressed === claimBtn,
+                data.reduceMotion,
+                !task.completed || task.claimed,
+            );
+        }
+    }
+    const chestTop = top - PREP_CHEST_TOP_DOWN;
+    const chestY = chestTop - PREP_CHEST_H;
+    drawWoodContentFrame(builder, contentX, frameY(geo, chestY), contentW, frameLen(geo, PREP_CHEST_H), false);
+    const chestBtn = findPrepButton(layout, 'daily-prep-chest');
+    builder.text(frameX(geo, dc.x + PREP_CHEST_PAD_X), frameY(geo, chestTop - PREP_CHEST_TITLE_CY), '周宝箱', {
+        fill: WOOD_CONTENT_TEXT,
+        font: frameFont(geo, UI_FONT.labelBold),
+        align: 'left',
+        baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
+    });
+    const chestRightX = chestBtn !== undefined ? chestBtn.box.x - PREP_CHEST_BTN_GAP : dc.x + dc.w - PREP_CHEST_PAD_X;
+    const dotLeft = dc.x + PREP_CHEST_PAD_X;
+    const target = prep.weeklyChestTarget > 0 ? prep.weeklyChestTarget : 7;
+    const step = prep.weeklyChestStep;
+    const dotCy = chestTop - PREP_CHEST_DOT_CY;
+    const span = chestRightX - dotLeft;
+    for (let i = 0; i < target; i += 1) {
+        const dotCx = target > 1
+            ? dotLeft + PREP_CHEST_DOT_R + (span - PREP_CHEST_DOT_R * 2) * (i / (target - 1))
+            : dotLeft + span / 2;
+        const lit = i < step;
+        builder.circle(
+            frameX(geo, dotCx),
+            frameY(geo, dotCy),
+            frameLen(geo, PREP_CHEST_DOT_R),
+            lit
+                ? { fill: WOOD_CONTROL_INK.goldAccent }
+                : { fill: WOOD_CONTROL_INK.walnutInset, stroke: WOOD_CONTROL_INK.walnutInsetBorder, lineWidth: frameLen(geo, 2) },
+        );
+    }
+    builder.text(frameX(geo, (dotLeft + chestRightX) / 2), frameY(geo, chestTop - PREP_CHEST_STEP_CY), `${step}/${target}`, {
+        fill: WOOD_CONTROL_INK.warmCreamSub,
+        font: frameFont(geo, UI_FONT.cell),
+        align: 'center',
+        baseline: 'middle',
+    });
+    if (chestBtn !== undefined) {
+        const remaining = Math.max(0, target - step);
+        const chestLabel = prep.weeklyChestClaimable ? '领取100豆' : `差${remaining}天`;
+        drawPrepButton(
+            builder,
+            frameX(geo, chestBtn.box.x),
+            frameY(geo, chestBtn.box.y),
+            frameLen(geo, chestBtn.box.w),
+            frameLen(geo, chestBtn.box.h),
+            chestLabel,
+            frameFont(geo, UI_FONT.label),
+            'confirm',
+            prep.weeklyChestClaimable,
+            data.pressed === chestBtn,
+            data.reduceMotion,
+            !prep.weeklyChestClaimable,
+        );
+    }
+    drawSigninCat(builder, dc, geo);
+}
+
 /**
  * 整页绘制：`medium` 模版（牌 / 标题 / ✕ / 两钮由外壳单源）+ 内容带。
  * 指令顺序即层序（后画在上）；⛔ 不做导航判断，按钮 id 由 layout 给出。
+ * `[WXG-T-1334 §3.5]` 向后兼容门：未传 `signinTab` 且未传 `dailyPrep` ⇒ 逐字走既有 `medium` 单页；
+ * 双页签态（`'calendar'` / `'daily-prep'`）均用 `tall` 模版保持页签零跳动。
  */
 export function drawSigninPage(
     builder: RenderModelBuilder,
@@ -124,23 +450,57 @@ export function drawSigninPage(
     palette: BeadsPalette,
     layout: MetaLayout,
 ): void {
-    // 钮文案仍读 `label()` 单源（`claim` 随 `canClaim` 切「领取 / 已领取」），按下态与热区同 id。
+    const dual = data.signinTab !== undefined || data.dailyPrep !== undefined;
+    if (!dual) {
+        // 钮文案仍读 `label()` 单源（`claim` 随 `canClaim` 切「领取 / 已领取」），按下态与热区同 id。
+        _signinBtns[0]!.label = label('claim', data);
+        _signinBtns[0]!.pressed = data.pressed?.id === 'claim';
+        _signinData = data;
+        _signinCells = layout.signinCells;
+        drawDialogTemplate(builder, palette, computeDialogLayout('medium', 1, true), {
+            titleKey: 'signin',
+            title: SIGNIN_TITLE,
+            closePressed: data.pressed?.id === 'close-signin',
+            buttons: _signinBtns,
+            // 格自身即木框（`drawWoodContentFrame`）⇒ 不再叠整块内容框（spec §3.2-5）。
+            contentFrame: false,
+            clipContent: true,
+            modalState: data.modalState,
+            progress: data.modalProgress,
+            reduceMotion: data.reduceMotion,
+        }, drawSigninContentLeg);
+        return;
+    }
+    _signinData = data;
+    _signinLayout = layout;
+    if (data.signinTab === 'daily-prep') {
+        _signinCells = [];
+        drawDialogTemplate(builder, palette, computeDialogLayout('tall', 0, true), {
+            titleKey: 'signin',
+            title: SIGNIN_TITLE,
+            closePressed: data.pressed?.id === 'close-signin',
+            contentFrame: false,
+            clipContent: true,
+            modalState: data.modalState,
+            progress: data.modalProgress,
+            reduceMotion: data.reduceMotion,
+        }, drawDailyPrepContentLeg);
+        return;
+    }
     _signinBtns[0]!.label = label('claim', data);
     _signinBtns[0]!.pressed = data.pressed?.id === 'claim';
-    _signinData = data;
     _signinCells = layout.signinCells;
-    drawDialogTemplate(builder, palette, computeDialogLayout('medium', 1, true), {
+    drawDialogTemplate(builder, palette, computeDialogLayout('tall', 1, true), {
         titleKey: 'signin',
         title: SIGNIN_TITLE,
         closePressed: data.pressed?.id === 'close-signin',
         buttons: _signinBtns,
-        // 格自身即木框（`drawWoodContentFrame`）⇒ 不再叠整块内容框（spec §3.2-5）。
         contentFrame: false,
         clipContent: true,
         modalState: data.modalState,
         progress: data.modalProgress,
         reduceMotion: data.reduceMotion,
-    }, drawSigninContentLeg);
+    }, drawSigninCalendarLeg);
 }
 
 /**

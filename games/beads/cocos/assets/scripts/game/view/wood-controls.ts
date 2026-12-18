@@ -6,11 +6,12 @@
  * 纯绘制、无状态、零分配（模块级常量）。
  */
 import { nineSliceFx, nineSliceGrayFx, type RenderModelBuilder } from '../../framework/index';
-import { MENU_TEXTURES, UI_CONTAINER } from '../config/tuning';
+import { MENU_TEXTURES, SHOP_CAT_TEXTURES, UI_CONTAINER, type ShopCatStyleSet } from '../config/tuning';
 import { WOOD_CONTROL_INK } from '../config/wood-palette';
 import { menuBitmapReady } from './bitmap-ready';
 import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame';
 import { mixWith, withAlpha } from './palette';
+import type { ShopCatPose, ShopCatViewData } from './meta-types';
 import { UI_FONT, pressOffset } from './ui-theme';
 
 /** 控件通用几何帧（`scale === 1` ⇒ `frame*` 恒等返回，静息零漂移零分配）。 */
@@ -488,3 +489,106 @@ export function drawWoodActionButton(
         shadow: txtShadow,
     });
 }
+
+// ─────────── [WXG-T-1334 · P3-B2] 镇店三花猫「咪豆」纯绘制原语（spec §3.3）
+
+const CAT_PERIOD_BREATHE = 1.2;
+const CAT_AMP_BREATHE = 0.025;
+const CAT_PERIOD_REST = 1.6;
+const CAT_AMP_REST = 0.02;
+const CAT_PERIOD_POUNCE = 0.7;
+const CAT_AMP_POUNCE = 0.05;
+/** 扑豆 Q 弹挤压的横向补偿系数（纵向 +amp 时横向 −amp×本值）。 */
+const CAT_POUNCE_SQUASH_X = 0.6;
+const CAT_BUBBLE_STROKE_W = 2;
+const CAT_TAU = Math.PI * 2;
+
+/**
+ * 姿态 → 6 键纹理映射（消费全部 6 键，`check:assets` 零死登记；`styleSet` 缺省 `'style2'`）。
+ */
+export function shopCatTextureId(styleSet: ShopCatStyleSet | undefined, pose: ShopCatPose): string {
+    const style5 = styleSet === 'style5';
+    if (pose === 'nap' || pose === 'tilt_inspect') {
+        return style5 ? SHOP_CAT_TEXTURES.style5Nap : SHOP_CAT_TEXTURES.style2Nap;
+    }
+    if (pose === 'pounce_bead' || pose === 'celebrate') {
+        return style5 ? SHOP_CAT_TEXTURES.style5Pounce : SHOP_CAT_TEXTURES.style2Pounce;
+    }
+    return style5 ? SHOP_CAT_TEXTURES.style5Sunbathe : SHOP_CAT_TEXTURES.style2Sunbathe;
+}
+
+/** 气泡文案非空且非纯空白（零分配扫描）。 */
+function hasVisibleBubbleText(text: string | null): text is string {
+    if (text === null || text.length === 0) return false;
+    for (let i = 0; i < text.length; i += 1) {
+        if (text.charCodeAt(i) > 32) return true;
+    }
+    return false;
+}
+
+/**
+ * 咪豆绘制原语（4 场景共用）：1:1 底居中（`side = min(w,h)` 不横拉）+ 程序化呼吸/挤压微动效
+ * （`reduceMotion` 静止；确定性 `Math.sin`，⛔ `Math.random()`）+ 可选气泡。全坐标/宽高/字号走
+ * `frame*`（K-186），零裸 hex，零动态分配；不可见或纹理未就绪 ⇒ 返 `false` 零绘制命令零空框。
+ */
+export function drawShopCat(
+    builder: RenderModelBuilder,
+    box: { x: number; y: number; w: number; h: number },
+    cat: ShopCatViewData | undefined,
+    timeSec: number,
+    reduceMotion: boolean,
+    geo?: ModalFrameGeometry,
+    bubbleBox?: { x: number; y: number; w: number; h: number },
+): boolean {
+    if (cat === undefined || !cat.visible) return false;
+    const texId = shopCatTextureId(cat.styleSet, cat.pose);
+    if (!menuBitmapReady(texId)) return false;
+    const g = geo ?? WOOD_IDENTITY_GEO;
+
+    let sx = 1;
+    let sy = 1;
+    if (!reduceMotion) {
+        let period = CAT_PERIOD_BREATHE;
+        let amp = CAT_AMP_BREATHE;
+        let squash = false;
+        if (cat.pose === 'nap' || cat.pose === 'tilt_inspect') {
+            period = CAT_PERIOD_REST;
+            amp = CAT_AMP_REST;
+        } else if (cat.pose === 'pounce_bead' || cat.pose === 'celebrate') {
+            period = CAT_PERIOD_POUNCE;
+            amp = CAT_AMP_POUNCE;
+            squash = true;
+        }
+        const wave = Math.sin((timeSec / period) * CAT_TAU);
+        sy = 1 + amp * wave;
+        sx = squash ? 1 - amp * CAT_POUNCE_SQUASH_X * wave : sy;
+    }
+
+    const side = Math.min(box.w, box.h);
+    const cx = frameX(g, box.x + box.w / 2);
+    const bottom = frameY(g, box.y);
+    const dw = frameLen(g, side * sx);
+    const dh = frameLen(g, side * sy);
+    builder.blit(texId, cx - dw / 2, bottom, dw, dh);
+
+    if (bubbleBox !== undefined && hasVisibleBubbleText(cat.bubbleText)) {
+        const bx = frameX(g, bubbleBox.x);
+        const by = frameY(g, bubbleBox.y);
+        const bw = frameLen(g, bubbleBox.w);
+        const bh = frameLen(g, bubbleBox.h);
+        builder.rect(bx, by, bw, bh, {
+            fill: WOOD_CONTROL_INK.linenBg,
+            stroke: WOOD_CONTROL_INK.amberTabBorder,
+            lineWidth: frameLen(g, CAT_BUBBLE_STROKE_W),
+            radius: frameLen(g, bubbleBox.h / 2),
+        });
+        builder.text(bx + bw / 2, by + bh / 2, cat.bubbleText, {
+            fill: WOOD_CONTROL_INK.linenText,
+            font: frameFont(g, UI_FONT.cell),
+            align: 'center',
+            baseline: 'middle',
+        });
+    }
+    return true;
+}
+
