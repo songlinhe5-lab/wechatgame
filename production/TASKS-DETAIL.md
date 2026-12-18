@@ -17286,3 +17286,15 @@ tick 18.1  引 3.5  空 16.4 ms
 - **机械门禁**：新增 `games/beads/tests/table-mats.test.ts`，采用 HSV 饱和度（`S_hsv <= 0.12`）与明度（`V >= 0.78`，用户 2026-12-18 拍板由原 `0.80` 放宽以匹配 §3.2 三枚 `slotDashed` 的 V `0.7882–0.7961`）机械校验新 5 款与 `cool-violet` 全部 9 枚静底键（含 `#FF88AA` 负样本拦截，K-060），并验证 `SKIN_PRICES_COINS` 双向对齐、买断扣款/边界/幂等/CRDT 云合并与 `ui-golden` 13/13 零漂移。
 - **交接资产**：`production/specs/beads-phase3-contracts-and-table-mats/{spec,tasks,checklist}.md`（Base `40816a601cc06bfa222007a97949b96d0cfb930b`）。
 - **交付与盲审实证（2026-12-18）**：施工提交 `75f48341d`（10 文件：3 `src` + 3 Cocos `framework:sync` 镜像 + `table-mats.test.ts` + `tasks.md`/`checklist.md`/`ctx/index.json`）；Neon 零信任盲审 **PASS**（零 P0/P1；两项 P2 规格同步已于本闭环批对齐 `spec.md` §3.2/§3.3/§4/§6：`V >= 0.78` 拍板、Cocos 镜像与 `ctx/index.json` 机械派生白名单、`MetaState.buySkin` 已拥有/默认肤幂等早退语义）；定向 6 套件 `119 passed | 1 skipped`（`table-mats` 14/14、`ui-golden` 13/13 零漂移）、全仓 `pnpm run test` exit 0（3 包 vitest + 45 项脚本测试全绿）、`typecheck`/`check:arch`/`check:es5spread`/`check:frozen-values`/`framework:sync:check`/`check:links`/`check:tasks`/`kb:check` 全绿（`verify` 26/27 实质通过，仅 `check:assets` 14 项孤儿贴图属并行轨 A `P3-A2`/`P3-A3` 待接线资产）；`kb:sync` 统计：活跃 265 / 归档 0 / 本次新补号 0 / `nextId` 269（未改写文件）；解锁 `P3-C2` / `P3-B1`。
+
+## WXG-T-1331
+
+- **目标与范围**：阶段 3 轨 B 首包 `P3-B1`（收编 `WXG-T-1234` UI 段），在零新增 `games/beads/src/*.ts` 与 `ui-golden` 13/13 零漂移前提下，于 `wood-controls.ts` 落地可复用的暖木双页签条（`drawWoodDualTabs`）与分页器（`drawWoodPager`），于 `skins-geometry.ts`/`skins-content.ts`/`meta-layout.ts`/`meta-view.ts`/`meta-types.ts` 升级装扮馆「珠面｜台面垫」2×2 分页 UI（台面垫低饱和色板卡 + 2 钮 `'buy-mat'` 零试用幽灵确认框），并同步在 `beads-shell.ts` 接通台面垫页签、翻页、买断与穿戴闭环。与并发包 `P3-C2`（`WXG-T-1332`）源文件与测试文件白名单零交集。
+- **机械门禁**：新增 `games/beads/tests/skins-dual-tab.test.ts` 覆盖双页签切换、翻页钳位、第 2 页无第 4 槽幽灵、`buy-mat` 无试用钮幽灵、余额不足/已穿戴边界与 K-186 缩放；全量 `dialog-content-menu` / `skin-system` / `beads-shell` / `ui-golden`（13/13）绿灯零漂移。
+- **交接资产**：`production/specs/beads-phase3-skins-dual-tab-ui/{spec,tasks,checklist}.md`（Base `36b0b028cd72fde46e9c7e5e85647934bf3ea3fb`）。
+
+## WXG-T-1332
+
+- **目标与范围**：阶段 3 轨 C 次包 `P3-C2`（收编 `WXG-T-1225`/`1226` 逻辑段），在零新增 `games/beads/src/*.ts` 且不升 `META_SAVE_VERSION`（恒为 3）前提下，于 `config/tuning/menu.ts` 落盘咪豆非冻结参数与短句表（≤12 字），于 `meta-save-schema.ts` 与 `cloud-sync.ts` 扁平追加 `catPetRewardDate`/`catPetTotalDays`/`catStyleSet`（`'style2'|'style5'` 默认 `'style2'`）/`catAccessoryId` 4 字段及 CRDT 合并，于 `meta-state.ts` 落盘每日首摸 +5 豆与双套切换接口，并导出确定性纯逻辑 FSM `ShopCatController`（首期 3 姿态随机轮播、对局/暂停挂起 `visible=false`、会话气泡 ≤1 次、热路径 `project()` 零对象分配）。与并发包 `P3-B1`（`WXG-T-1331`）零文件冲突。
+- **机械门禁**：新增 `games/beads/tests/shop-cat-core.test.ts` 覆盖同 seed 确定性 3 姿态序列、首摸 +5 豆与跨日重置、同日二摸零加豆零事件、`offlineHours >= 24` 门限、对局挂起、`project()` 零分配引用复用、老档/脏档清洗与双方向 CRDT 云合并。
+- **交接资产**：`production/specs/beads-phase3-shop-cat-core/{spec,tasks,checklist}.md`（Base `36b0b028cd72fde46e9c7e5e85647934bf3ea3fb`）。
