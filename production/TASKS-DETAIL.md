@@ -17322,6 +17322,14 @@ tick 18.1  引 3.5  空 16.4 ms
 - **金样实测**：预期漂移口径在登记中修正——非仅 `main-menu`，而是 5 态（overlay 四态 `level-select`×2/`settings`/`signin` 均 `screen:'menu'` 底帧含侧钮）各 +6 命令且全落 `line` kind（受光线+承重线 ×3 钮），余 6 态逐 kind 计数与 sha 双零漂移。
 - **判据复核**：同批复核 `meta-menu-wall`（色越界门 + 木框面存在断言）、`dialog-content-menu`（rank 页圈帧，不钉侧钮命令流）、`cloud-capabilities-wiring`（事件腿）三文件，定向 57/57 绿无漏红；grep 无其余钉侧钮绘制档位的兄弟判据。✅ 完成 2026-12-19；`pnpm run verify` PASS 27/27。
 
+## WXG-T-1337
+
+- **目标与范围**：用户拍板（2026-12-19，乙案）：主菜单 CTA 侧四枚侧钮（看演示/展厅/每日/公告）由 wood 程序化档升级为**全新侧钮族厚木切图**——Figma 生图（三模型管线 Flare→Sunburst→Nano Banana 3）→ 抠图量化 → `drawButton` 位图腿落码；文字恒系统字叠加（纹理字路线 2026-12-10 已退役）；双态图（normal + pressed，pressed 由 normal 派生压暗内凹）。🔄 规划就绪，待执行端 IDE 施工。
+- **契约锁定**：四钮统一 140×88（真源 `meta-layout.ts:864` / `tuning/gallery.ts:16` / `tuning/daily-challenge.ts:32`）；`drawButton` 末位新增可选参 `tex?: { normal; pressed }`，缺省 `undefined` ⇒ 既有调用逐字节不变；wood 分支有图 ⇒ blit + 跳 rect/受光线/承重线（⛔ 双阴影）+ 仍发 text；缺图 ⇒ 现程序化腿原样回落 ⇒ 金样预期 **11 态零漂移**；`MENU_TEXTURES` 新键 `btnSideWood` / `btnSideWoodPressed`；落码四腿（tuning 键 → harness `MENU_FILE` → Cocos carrier → 视图位图腿）；投放件 `textures` 分包、单张 ≤12KB、主包增量 = 0。
+- **白名单与禁区**：允许新增 2 张母版 png（+ 投放件与编辑器导入生成的 `.meta`）、1 个测试文件、交接包 2 件；允许修改 `tuning/menu.ts` / `ui-widgets.ts` / `meta-menu.ts` / `dev/harness/main.ts` / 4 镜像件 / 台账 2 件；⛔ 手改 `.scene/.prefab/.meta`、金样夹具手改 sha、`systems-index §3`、CTA / 顶栏圆钮 / `wood-controls.ts`、工作树并发脏件。
+- **验收口径**：S1 缺图回落 11 态零漂移；S2 有图位图腿（blit+text、无 rect/line、pressed 换键、`pressDy` 保留）；S3 四钮外调用点零 diff；S4 `check:assets` 0 孤儿/0 断链/0 死登记 + 主包增量 0；S5 resolver 抛错回落不冒泡。真机目检与 Cocos 编辑器操作 `[R]` 留待物理机。
+- **交接资产**：`production/specs/beads-menu-side-btn-wood/{spec,tasks,checklist}.md`（Base `1d6a181117aeb6351f9d4b65c74ff9a5f6c08a20`）；执行端走 `wxgame-handoff-exec`，盲审端走 `wxgame-handoff-review`。
+
 ## WXG-T-1335
 
 - **目标与范围**：阶段 3 第 9/9 包终装总收口 `P3-C4`（收编 `WXG-T-1235` 工程段与阶段 3 全系统接线），在零新增 `games/beads/src/*.ts` 且不改 `.scene`/`.prefab`/`.meta`、`packages/framework/src/**` 与 `systems-index.md §3` 前提下，落地：① 4 款器物匠艺珠面（`wood-lacquer` 600 / `ceramic-glaze` 800 / `celadon-crackle` 1000 / `amber-beeswax` 1200）注册与音振弹性档案 + 8 张 mask 白名单与宿主/Harness 登记（`check:assets` 92/92 零孤儿）；② 设置页 `'cycle-cat-style'` 双套切换行（Q2=甲）与主菜单 `'cat-pet'` 热区；③ `BeadsShell` 全量总装（咪豆 FSM/摸猫/双套/海报、签到/备料单双页签与单飞激励换任务、展厅/16 印章双页签与 8 事件/自动评估解锁、`_hitMetaGated` 全参含 `prepSwapMask`，纪念卡依 Q1=甲保持 4 胶囊所见即所得）；④ 依 Q3=甲先登 `docs/architecture/ui-architecture-beads.md §12` 再经 `ui-golden-capture.ts` 官采更新 `signin` 1 态金样本，并随迁既有测试。
