@@ -24,6 +24,8 @@ import {
     ASSIST_AD_DAILY_LIMIT,
     SHOP_CAT_STYLE_SETS,
     SHOP_CAT_DEFAULT_STYLE_SET,
+    CRAFT_STAMPS,
+    DAILY_PREP_WEEKLY_TARGET,
     type ShopCatStyleSet,
 } from '../config/tuning';
 import { DEFAULT_BEAD_STYLE_ID } from '../config/bead-styles/registry';
@@ -161,6 +163,27 @@ export interface BeadsMeta extends SaveDocument {
      * 扁平追加、**不升 `META_SAVE_VERSION`**。
      */
     catAccessoryId: string | null;
+    /**
+     * `[WXG-T-1333]` 已解锁的手艺印章 id（默认 `[]`，仅收在册 16 枚 id 去重保序）。
+     * 扁平追加、**不升 `META_SAVE_VERSION`**。
+     */
+    unlockedStampIds: string[];
+    /** `[WXG-T-1333]` 未读新印章 id（默认 `[]`，仅收 `unlockedStampIds` 子集）。 */
+    unreadStampIds: string[];
+    /** `[WXG-T-1333]` 累计领取备料周宝箱次数（默认 `0`，≥0 整数）。 */
+    weeklyChestClaims: number;
+    /** `[WXG-T-1333]` 备料单当前日期键（`YYYY-M-D` 本地）；`''` = 尚未推进。 */
+    dailyPrepDate: string;
+    /** `[WXG-T-1333]` 备料单当日三槽进度（默认 `[0,0,0]`，每槽 ≥0 整数）。 */
+    dailyPrepProgress: [number, number, number];
+    /** `[WXG-T-1333]` 备料单当日三槽领取态（默认 `[false,false,false]`）。 */
+    dailyPrepClaimed: [boolean, boolean, boolean];
+    /** `[WXG-T-1333]` 备料单当日已换任务槽（默认 `-1`，仅认 `-1 | 0 | 1 | 2`）。 */
+    dailyPrepSwappedSlot: number;
+    /** `[WXG-T-1333]` 备料周宝箱步进（默认 `0`，钳 `[0, 7]`，断签不清零）。 */
+    dailyPrepWeeklyStep: number;
+    /** `[WXG-T-1333]` 本日已计周宝箱步进的日期键（防同日重复步进）；`''` = 未计。 */
+    dailyPrepWeeklyStampedDate: string;
 }
 
 /** 昵称最大字符数（`[WXG-T-1265]` spec §3.1；按字符截断，不拆代理对）。 */
@@ -257,6 +280,15 @@ export function defaultBeadsMeta(): BeadsMeta {
         catPetTotalDays: 0,
         catStyleSet: SHOP_CAT_DEFAULT_STYLE_SET,
         catAccessoryId: null,
+        unlockedStampIds: [],
+        unreadStampIds: [],
+        weeklyChestClaims: 0,
+        dailyPrepDate: '',
+        dailyPrepProgress: [0, 0, 0],
+        dailyPrepClaimed: [false, false, false],
+        dailyPrepSwappedSlot: -1,
+        dailyPrepWeeklyStep: 0,
+        dailyPrepWeeklyStampedDate: '',
     };
 }
 
@@ -320,6 +352,48 @@ function cleanCatStyleSet(value: unknown): ShopCatStyleSet {
     return SHOP_CAT_DEFAULT_STYLE_SET;
 }
 
+/** `[WXG-T-1333]` 在册 16 枚印章 id 集合（静态单源 `CRAFT_STAMPS`）。 */
+const CRAFT_STAMP_IDS: ReadonlySet<string> = new Set(CRAFT_STAMPS.map((s) => s.id));
+
+/** `[WXG-T-1333]` 印章 id 清单清洗：仅收 `allowed` 内字符串、按出现序去重保序。 */
+function cleanStampIds(value: unknown, allowed: ReadonlySet<string>): string[] {
+    if (!Array.isArray(value)) return [];
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const v of value) {
+        if (typeof v !== 'string' || !allowed.has(v) || seen.has(v)) continue;
+        seen.add(v);
+        out.push(v);
+    }
+    return out;
+}
+
+/** `[WXG-T-1333]` 三槽进度清洗：非数组/非法项逐槽回落 `0`，负数回落 `0`、小数取整。 */
+function cleanProgressTriple(value: unknown): [number, number, number] {
+    const arr: unknown[] = Array.isArray(value) ? value : [];
+    return [int(arr[0], 0), int(arr[1], 0), int(arr[2], 0)];
+}
+
+/** `[WXG-T-1333]` 三槽领取态清洗：非布尔逐槽回落 `false`。 */
+function cleanClaimedTriple(value: unknown): [boolean, boolean, boolean] {
+    const arr: unknown[] = Array.isArray(value) ? value : [];
+    return [flag(arr[0]), flag(arr[1]), flag(arr[2])];
+}
+
+/** `[WXG-T-1333]` 当日已换槽：仅认 `-1 | 0 | 1 | 2`，其余降级 `-1`。 */
+function cleanSwappedSlot(value: unknown): number {
+    return value === 0 || value === 1 || value === 2 ? value : -1;
+}
+
+/** 基本值元组逐位比较（用于三槽数组的 `changed` 对账）。 */
+function sameTuple(raw: unknown, next: readonly (string | number | boolean)[]): boolean {
+    if (!Array.isArray(raw) || raw.length !== next.length) return false;
+    for (let i = 0; i < next.length; i += 1) {
+        if ((raw as unknown[])[i] !== next[i]) return false;
+    }
+    return true;
+}
+
 /** 逐位比较（只在载入对账时用）：形状不同、长度不同或任一位不等 ⇒ 需要回写。 */
 function sameIds(raw: unknown, next: readonly string[]): boolean {
     return (
@@ -364,6 +438,18 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
     const assistAdToday = Math.min(ASSIST_AD_DAILY_LIMIT, int(raw['assistAdToday'], 0));
     const assistAdDate = str(raw['assistAdDate'], '');
 
+    // `[WXG-T-1333]` 印章与备料单 9 字段：老档缺失回落默认；脏值逐字段降级清洗。
+    const unlockedStampIds = cleanStampIds(raw['unlockedStampIds'], CRAFT_STAMP_IDS);
+    const unlockedStampSet = new Set(unlockedStampIds);
+    const unreadStampIds = cleanStampIds(raw['unreadStampIds'], unlockedStampSet);
+    const weeklyChestClaims = int(raw['weeklyChestClaims'], 0);
+    const dailyPrepDate = str(raw['dailyPrepDate'], '');
+    const dailyPrepProgress = cleanProgressTriple(raw['dailyPrepProgress']);
+    const dailyPrepClaimed = cleanClaimedTriple(raw['dailyPrepClaimed']);
+    const dailyPrepSwappedSlot = cleanSwappedSlot(raw['dailyPrepSwappedSlot']);
+    const dailyPrepWeeklyStep = Math.min(DAILY_PREP_WEEKLY_TARGET, int(raw['dailyPrepWeeklyStep'], 0));
+    const dailyPrepWeeklyStampedDate = str(raw['dailyPrepWeeklyStampedDate'], '');
+
     const meta: BeadsMeta = {
         version: META_SAVE_VERSION,
         // §3.14 v1.99：广告加心可突破上限 ⇒ 装载上界 = 上限 + 单日理论最大加心量
@@ -402,6 +488,16 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
         catPetTotalDays: int(raw['catPetTotalDays'], 0),
         catStyleSet: cleanCatStyleSet(raw['catStyleSet']),
         catAccessoryId: sanitizeCatAccessoryId(raw['catAccessoryId']),
+        // `[WXG-T-1333]` 印章与备料单 9 字段（老档缺失回落默认，不丢既有字段）。
+        unlockedStampIds,
+        unreadStampIds,
+        weeklyChestClaims,
+        dailyPrepDate,
+        dailyPrepProgress,
+        dailyPrepClaimed,
+        dailyPrepSwappedSlot,
+        dailyPrepWeeklyStep,
+        dailyPrepWeeklyStampedDate,
     };
 
     const changed =
@@ -435,7 +531,16 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
         raw['catPetRewardDate'] !== meta.catPetRewardDate ||
         raw['catPetTotalDays'] !== meta.catPetTotalDays ||
         raw['catStyleSet'] !== meta.catStyleSet ||
-        raw['catAccessoryId'] !== meta.catAccessoryId;
+        raw['catAccessoryId'] !== meta.catAccessoryId ||
+        !sameIds(raw['unlockedStampIds'], meta.unlockedStampIds) ||
+        !sameIds(raw['unreadStampIds'], meta.unreadStampIds) ||
+        raw['weeklyChestClaims'] !== meta.weeklyChestClaims ||
+        raw['dailyPrepDate'] !== meta.dailyPrepDate ||
+        !sameTuple(raw['dailyPrepProgress'], meta.dailyPrepProgress) ||
+        !sameTuple(raw['dailyPrepClaimed'], meta.dailyPrepClaimed) ||
+        raw['dailyPrepSwappedSlot'] !== meta.dailyPrepSwappedSlot ||
+        raw['dailyPrepWeeklyStep'] !== meta.dailyPrepWeeklyStep ||
+        raw['dailyPrepWeeklyStampedDate'] !== meta.dailyPrepWeeklyStampedDate;
 
     return { meta, changed };
 }

@@ -10,12 +10,23 @@
  */
 
 import {
+  CRAFT_STAMPS,
   DAILY_CHALLENGE_BASE_COINS,
+  DAILY_PREP_TASK_COUNT,
+  DAILY_PREP_TASK_POOL,
+  DAILY_PREP_WEEKLY_TARGET,
   DAILY_STREAK_CYCLE_DAYS,
   DAILY_STREAK_MILESTONES,
   DAILY_POOL_MAX_TIER,
+  type DailyPrepTaskDef,
 } from '../config/tuning/daily-challenge.js';
 import { difficultyOf, type DifficultyLevel } from '../game/difficulty.js';
+import type {
+  DailyPrepTaskView,
+  DailyPrepViewData,
+  StampItemView,
+  StampsViewData,
+} from '../view/meta-types.js';
 
 /** FNV-1a 32 位（offset basis 2166136261 / prime 16777619），无符号输出。 */
 export function fnv1a32(input: string): number {
@@ -181,5 +192,178 @@ export function computeDailyClearProgress(
     cycleDay,
     totalCoins: DAILY_CHALLENGE_BASE_COINS + dailyMilestoneBonus(cycleDay),
     isNewBest: safeScore > 0,
+  };
+}
+
+// ────────────────────────── [WXG-T-1333 · P3-C3] 印章判定 · 备料抽选 · 只读投影
+
+/** 16 枚手艺印章的判定事实（只读快照；阈值比对见 `evaluateStampUnlockIds`）。 */
+export interface StampEvalFacts {
+  readonly clearedLevels: number;
+  readonly totalStars: number;
+  readonly ownedMatCount: number;
+  readonly ownedBeadStyleCount: number;
+  readonly maxComboTierReached: number;
+  readonly artisanOrderCount: number;
+  readonly hasDailyClear: boolean;
+  readonly catPetTotalDays: number;
+  readonly signinClaims: number;
+  readonly weeklyChestClaims: number;
+}
+
+function meetsStampThreshold(id: string, facts: StampEvalFacts): boolean {
+  switch (id) {
+    case 'first_clear':
+      return facts.clearedLevels >= 1;
+    case 'arc_master_1':
+      return facts.clearedLevels >= 10;
+    case 'star_collector_30':
+      return facts.totalStars >= 30;
+    case 'star_collector_100':
+      return facts.totalStars >= 100;
+    case 'first_mat':
+      return facts.ownedMatCount >= 2;
+    case 'mat_collector_3':
+      return facts.ownedMatCount >= 3;
+    case 'bead_collector_2':
+      return facts.ownedBeadStyleCount >= 2;
+    case 'bead_collector_4':
+      return facts.ownedBeadStyleCount >= 4;
+    case 'combo_lv3':
+      return facts.maxComboTierReached >= 3;
+    case 'artisan_first':
+      return facts.artisanOrderCount >= 1;
+    case 'artisan_5':
+      return facts.artisanOrderCount >= 5;
+    case 'daily_first':
+      return facts.hasDailyClear;
+    case 'cat_first_pet':
+      return facts.catPetTotalDays >= 1;
+    case 'cat_friend_7':
+      return facts.catPetTotalDays >= 7;
+    case 'signin_week':
+      return facts.signinClaims >= 7;
+    case 'prep_chest_1':
+      return facts.weeklyChestClaims >= 1;
+    default:
+      return false;
+  }
+}
+
+/**
+ * 逐条比对 16 枚阈值，返回尚未解锁的新达成 id（按 `CRAFT_STAMPS` 顺序）。
+ * 纯函数：`alreadyUnlocked` 已含 ⇒ 不重复返回；非法事实值自然落 `false`。
+ */
+export function evaluateStampUnlockIds(
+  facts: StampEvalFacts,
+  alreadyUnlocked: ReadonlySet<string>,
+): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < CRAFT_STAMPS.length; i += 1) {
+    const def = CRAFT_STAMPS[i]!;
+    if (alreadyUnlocked.has(def.id)) continue;
+    if (meetsStampThreshold(def.id, facts)) out.push(def.id);
+  }
+  return out;
+}
+
+const DAILY_PREP_HASH_PREFIX = 'beads-daily-prep-v1:';
+
+/**
+ * 基于 `fnv1a32('beads-daily-prep-v1:' + normalizeDateKey(dateKey) ?? dateKey)` 的
+ * 确定性洗牌取前 3 条（3 条互异）；`swappedSlot ∈ {0,1,2}` 时该槽替换为第 4 条
+ * （保证替换后 3 条仍互异且确定）。零 `Math.random`（L4）。
+ */
+export function pickDailyPrepTasks(
+  dateKey: string,
+  swappedSlot = -1,
+): readonly [DailyPrepTaskDef, DailyPrepTaskDef, DailyPrepTaskDef] {
+  const key = normalizeDateKey(dateKey) ?? dateKey;
+  let state = fnv1a32(DAILY_PREP_HASH_PREFIX + key) >>> 0;
+  const order: DailyPrepTaskDef[] = DAILY_PREP_TASK_POOL.slice();
+  for (let i = order.length - 1; i > 0; i -= 1) {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    const j = Math.floor((state / 4294967296) * (i + 1));
+    const tmp = order[i]!;
+    order[i] = order[j]!;
+    order[j] = tmp;
+  }
+  const a = order[0]!;
+  const b = order[1]!;
+  const c = order[2]!;
+  if (swappedSlot === 0) return [order[3]!, b, c];
+  if (swappedSlot === 1) return [a, order[3]!, c];
+  if (swappedSlot === 2) return [a, b, order[3]!];
+  return [a, b, c];
+}
+
+/** 手艺印章只读视图投影（严格对齐 `P3-C1` 冻结的 `StampsViewData`）。 */
+export function buildStampsViewData(
+  unlocked: ReadonlySet<string>,
+  unread: ReadonlySet<string>,
+): StampsViewData {
+  const items: StampItemView[] = [];
+  let unlockedCount = 0;
+  let hasUnread = false;
+  for (let i = 0; i < CRAFT_STAMPS.length; i += 1) {
+    const def = CRAFT_STAMPS[i]!;
+    const isUnlocked = unlocked.has(def.id);
+    const isNew = isUnlocked && unread.has(def.id);
+    if (isUnlocked) unlockedCount += 1;
+    if (isNew) hasUnread = true;
+    items.push({
+      id: def.id,
+      category: def.category,
+      title: def.title,
+      desc: def.desc,
+      unlocked: isUnlocked,
+      isNew,
+      rewardCoins: def.rewardCoins,
+    });
+  }
+  return {
+    items,
+    unlockedCount,
+    totalCount: CRAFT_STAMPS.length,
+    hasUnread,
+  };
+}
+
+/** 每日备料单只读视图投影（严格对齐 `P3-C1` 冻结的 `DailyPrepViewData`）。 */
+export function buildDailyPrepViewData(
+  dateKey: string,
+  progress: readonly [number, number, number],
+  claimed: readonly [boolean, boolean, boolean],
+  swappedSlot: number,
+  weeklyStep: number,
+  canSwapAdUsable: boolean,
+): DailyPrepViewData {
+  const defs = pickDailyPrepTasks(dateKey, swappedSlot);
+  const tasks: DailyPrepTaskView[] = [];
+  let hasOpenSlot = false;
+  for (let i = 0; i < DAILY_PREP_TASK_COUNT; i += 1) {
+    const def = defs[i]!;
+    const raw = progress[i];
+    const value = typeof raw === 'number' && Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0;
+    const isClaimed = claimed[i] === true;
+    const completed = value >= def.target;
+    if (!completed && !isClaimed) hasOpenSlot = true;
+    tasks.push({
+      id: def.id,
+      title: def.title,
+      progress: value,
+      target: def.target,
+      rewardCoins: def.rewardCoins,
+      claimed: isClaimed,
+      completed,
+    });
+  }
+  return {
+    dateKey,
+    tasks,
+    weeklyChestStep: weeklyStep,
+    weeklyChestTarget: DAILY_PREP_WEEKLY_TARGET,
+    weeklyChestClaimable: weeklyStep >= DAILY_PREP_WEEKLY_TARGET,
+    canSwapTaskAd: canSwapAdUsable && swappedSlot < 0 && hasOpenSlot,
   };
 }

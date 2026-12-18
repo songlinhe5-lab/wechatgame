@@ -17,6 +17,8 @@ export const BEADS_AD_PLACEMENTS = {
   materialTrial: 'material-trial',
   /** `[WXG-T-1248]` 暂停页托管启动激励视频（日上限 `ASSIST_AD_DAILY_LIMIT`）。 */
   botAssist: 'bot-assist',
+  /** `[WXG-T-1333]` 每日备料单广告换任务位（D-9，受 `isPlacementAdUsable` 位级守卫）。 */
+  dailyPrepSwap: 'daily-prep-swap',
 } as const;
 
 export type BeadsAdPlacement = (typeof BEADS_AD_PLACEMENTS)[keyof typeof BEADS_AD_PLACEMENTS];
@@ -82,7 +84,7 @@ function filterPlacementIds(
 /**
  * 纯函数：把构建期原始宿主配置解析为 `PlatformConfig`（`[WXG-T-1202]` TODO-CLD-03/AD-04）。
  * - `cloudEnvId` trim 非空才产出 `backend`（空 ⇒ 离线/本地降级，零报错）；
- * - 广告位仅收 8 激励 + 1 插屏白名单键，无有效项 ⇒ 省略对应表；
+ * - 广告位仅收激励位 + 插屏位白名单键，无有效项 ⇒ 省略对应表；
  * - 全空输入 = 仅透传 `defaultShare`，零抛错。
  */
 export function resolveBeadsPlatformConfig(

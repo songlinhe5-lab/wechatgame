@@ -41,7 +41,7 @@ const FORMAL_ENV_ID = 'prod-cloud-0123';
 const rewardedJson = JSON.stringify(
   Object.fromEntries(
     ['fail-continue', 'tray-expand', 'stamina-refill', 'powerup-window', 'powerup-random',
-      'powerup-tray', 'clear-double-coins', 'material-trial', 'bot-assist'].map((k, i) => [
+      'powerup-tray', 'clear-double-coins', 'material-trial', 'bot-assist', 'daily-prep-swap'].map((k, i) => [
       k,
       `adunit-100000000000000${i}`,
     ]),
@@ -59,8 +59,8 @@ describe('check-wechat-launch-preflight (spec §6 S4)', () => {
     expect(statusOf(res, 'cloud-env').status).toBe('BLOCKED');
     expect(statusOf(res, 'ad-rewarded').status).toBe('BLOCKED');
     expect(statusOf(res, 'ad-interstitial').status).toBe('BLOCKED');
-    // 动态派生口径（K-174）：缺省提示必须来自真源计数（9 激励 / 1 插屏）
-    expect(statusOf(res, 'ad-rewarded').message).toContain('9 个逻辑位');
+    // 动态派生口径（K-174）：缺省提示必须来自真源计数（10 激励 / 1 插屏）
+    expect(statusOf(res, 'ad-rewarded').message).toContain('10 个逻辑位');
     expect(statusOf(res, 'ad-interstitial').message).toContain('1 个逻辑位');
     // 默认不启用产物腿
     expect(res.checks.some((c: PreflightCheck) => c.id === 'gateway-dist')).toBe(false);
@@ -175,7 +175,7 @@ describe('check-wechat-launch-preflight (spec §6 S4)', () => {
     const parsed = parsePlacementKeysFromSource(src);
     expect(parsed.rewarded).toEqual([
       'fail-continue', 'tray-expand', 'stamina-refill', 'powerup-window', 'powerup-random',
-      'powerup-tray', 'clear-double-coins', 'material-trial', 'bot-assist',
+      'powerup-tray', 'clear-double-coins', 'material-trial', 'bot-assist', 'daily-prep-swap',
     ]);
     expect(parsed.interstitial).toEqual(['natural-break']);
     // 空输入不抛错

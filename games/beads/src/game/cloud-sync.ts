@@ -306,6 +306,64 @@ export function mergeBeadsMeta(
       ? local.dailyBestScore
       : remote.dailyBestScore;
 
+  // `[WXG-T-1333]` 印章 CRDT：已解锁单调并集；未读走 LWW 并过滤进合并后解锁集；
+  // 周宝箱领取次数单调 max。
+  const unlockedStampIds = unionStringLists(local.unlockedStampIds, remote.unlockedStampIds);
+  const unlockedStampSet = new Set(unlockedStampIds);
+  const unreadCandidate = remoteFresher ? remote.unreadStampIds : local.unreadStampIds;
+  const unreadStampIds: string[] = [];
+  for (let i = 0; i < unreadCandidate.length; i += 1) {
+    const id = unreadCandidate[i]!;
+    if (unlockedStampSet.has(id)) unreadStampIds.push(id);
+  }
+  const weeklyChestClaims = Math.max(local.weeklyChestClaims, remote.weeklyChestClaims);
+
+  // `[WXG-T-1333]` 每日备料单 CRDT：跨日取较新日期侧；同日 progress 逐槽 max、
+  // claimed 逐槽 ||、swappedSlot 有非 -1 取非 -1（均非 -1 取较新侧）。
+  const prepDate = pickLatestDateKey(local.dailyPrepDate, remote.dailyPrepDate);
+  const prepSameDay = local.dailyPrepDate !== '' && local.dailyPrepDate === remote.dailyPrepDate;
+  const prepFromLocal = prepDate === local.dailyPrepDate;
+  let dailyPrepProgress: [number, number, number];
+  let dailyPrepClaimed: [boolean, boolean, boolean];
+  let dailyPrepSwappedSlot: number;
+  if (prepSameDay) {
+    dailyPrepProgress = [
+      Math.max(local.dailyPrepProgress[0], remote.dailyPrepProgress[0]),
+      Math.max(local.dailyPrepProgress[1], remote.dailyPrepProgress[1]),
+      Math.max(local.dailyPrepProgress[2], remote.dailyPrepProgress[2]),
+    ];
+    dailyPrepClaimed = [
+      local.dailyPrepClaimed[0] || remote.dailyPrepClaimed[0],
+      local.dailyPrepClaimed[1] || remote.dailyPrepClaimed[1],
+      local.dailyPrepClaimed[2] || remote.dailyPrepClaimed[2],
+    ];
+    if (local.dailyPrepSwappedSlot !== -1 && remote.dailyPrepSwappedSlot !== -1) {
+      dailyPrepSwappedSlot = remoteFresher ? remote.dailyPrepSwappedSlot : local.dailyPrepSwappedSlot;
+    } else if (local.dailyPrepSwappedSlot !== -1) {
+      dailyPrepSwappedSlot = local.dailyPrepSwappedSlot;
+    } else {
+      dailyPrepSwappedSlot = remote.dailyPrepSwappedSlot;
+    }
+  } else {
+    const side = prepFromLocal ? local : remote;
+    dailyPrepProgress = [side.dailyPrepProgress[0], side.dailyPrepProgress[1], side.dailyPrepProgress[2]];
+    dailyPrepClaimed = [side.dailyPrepClaimed[0], side.dailyPrepClaimed[1], side.dailyPrepClaimed[2]];
+    dailyPrepSwappedSlot = side.dailyPrepSwappedSlot;
+  }
+
+  // `[WXG-T-1333]` 周宝箱防旧设备回退守卫：领取次数严格更大的一侧直接取该侧的步进
+  // （刚领完归 0 不被旧端 7 覆写）；次数相等时取 max。
+  const dailyPrepWeeklyStep =
+    local.weeklyChestClaims > remote.weeklyChestClaims
+      ? local.dailyPrepWeeklyStep
+      : remote.weeklyChestClaims > local.weeklyChestClaims
+        ? remote.dailyPrepWeeklyStep
+        : Math.max(local.dailyPrepWeeklyStep, remote.dailyPrepWeeklyStep);
+  const dailyPrepWeeklyStampedDate = pickLatestDateKey(
+    local.dailyPrepWeeklyStampedDate,
+    remote.dailyPrepWeeklyStampedDate,
+  );
+
   const candidate: BeadsMeta = {
     version: 3,
     staminaCur: remoteFresher ? remote.staminaCur : local.staminaCur,
@@ -345,6 +403,16 @@ export function mergeBeadsMeta(
     catPetTotalDays: Math.max(local.catPetTotalDays, remote.catPetTotalDays),
     catStyleSet: remoteFresher ? remote.catStyleSet : local.catStyleSet,
     catAccessoryId: remoteFresher ? remote.catAccessoryId : local.catAccessoryId,
+    // `[WXG-T-1333]` 印章与备料单 CRDT（见上）。
+    unlockedStampIds,
+    unreadStampIds,
+    weeklyChestClaims,
+    dailyPrepDate: prepDate,
+    dailyPrepProgress,
+    dailyPrepClaimed,
+    dailyPrepSwappedSlot,
+    dailyPrepWeeklyStep,
+    dailyPrepWeeklyStampedDate,
   };
 
   return normalizeBeadsMeta(candidate).meta;

@@ -5,6 +5,8 @@
  * （零改动 §3）；口径与 `tuning/gallery.ts` 同族。
  */
 
+import type { StampCategory } from '../../view/meta-types.js';
+
 /** 每日选图池上限：只取 `difficultyOf().tier ≤ 2`（简单/中等/难）。 */
 export const DAILY_POOL_MAX_TIER = 2;
 
@@ -63,3 +65,79 @@ export const DAILY_GEO = {
   /** 底部状态与规则暗胡桃木卡（`496×106`，顶缘 = 连胜槽下 18px ⇒ `458..564`）：状态行 / `walnutDivider` 中线（两侧内缩 `dividerInset`）/ 提示行锚均相对卡顶（y 向下）。 */
   bottomCard: { w: 496, h: 106, topDown: 458, statusCyDown: 30, dividerMidDown: 53, dividerInset: 24, hintCyDown: 80 },
 } as const;
+
+// ────────────────────────── [WXG-T-1333 · P3-C3] 工坊手艺印章册与每日备料单
+
+/** 手艺印章静态定义（16 枚精简版，D-8；非冻结 playtest 调参位）。 */
+export interface CraftStampDef {
+  readonly id: string;
+  readonly category: StampCategory;
+  readonly title: string;
+  readonly desc: string;
+  readonly rewardCoins: number;
+}
+
+/**
+ * 16 枚工坊手艺印章（4 册 × 4 枚；逐条明细合计 525 豆 = 20–50 豆/枚）。
+ * 顺序即 `evaluateStampUnlockIds` / `StampsViewData.items` 的展示序。
+ */
+export const CRAFT_STAMPS: readonly CraftStampDef[] = [
+  { id: 'first_clear', category: 'progress', title: '初试拼豆', desc: '累计通关 1 关', rewardCoins: 20 },
+  { id: 'arc_master_1', category: 'progress', title: '花间画师', desc: '累计通关 10 关', rewardCoins: 30 },
+  { id: 'star_collector_30', category: 'progress', title: '星火微光', desc: '累计获得 30★', rewardCoins: 40 },
+  { id: 'star_collector_100', category: 'progress', title: '匠心璀璨', desc: '累计获得 100★', rewardCoins: 50 },
+  { id: 'first_mat', category: 'collection', title: '初换桌垫', desc: '拥有 ≥2 款台面垫', rewardCoins: 20 },
+  { id: 'mat_collector_3', category: 'collection', title: '换垫三回', desc: '拥有 ≥3 款台面垫', rewardCoins: 30 },
+  { id: 'bead_collector_2', category: 'collection', title: '珠玉初藏', desc: '拥有 ≥2 款珠面', rewardCoins: 30 },
+  { id: 'bead_collector_4', category: 'collection', title: '珍藏满柜', desc: '拥有 ≥4 款珠面', rewardCoins: 50 },
+  { id: 'combo_lv3', category: 'craft', title: '一气呵成', desc: '单局连击达到 Lv3', rewardCoins: 25 },
+  { id: 'artisan_first', category: 'craft', title: '匠人首印', desc: '达成 1 次匠人订单', rewardCoins: 30 },
+  { id: 'artisan_5', category: 'craft', title: '工坊名匠', desc: '达成 5 次匠人订单', rewardCoins: 50 },
+  { id: 'daily_first', category: 'craft', title: '今日有约', desc: '完成 1 次每日挑战', rewardCoins: 25 },
+  { id: 'cat_first_pet', category: 'companion', title: '初识咪豆', desc: '摸一摸咪豆 1 天', rewardCoins: 20 },
+  { id: 'cat_friend_7', category: 'companion', title: '咪豆熟客', desc: '累计摸咪豆 7 天', rewardCoins: 35 },
+  { id: 'signin_week', category: 'companion', title: '七日之约', desc: '累计签到满 7 次', rewardCoins: 30 },
+  { id: 'prep_chest_1', category: 'companion', title: '备料满箱', desc: '领取 1 次备料周宝箱', rewardCoins: 40 },
+];
+
+/** 每日备料单任务类型（零消费道具 / 零看广告类任务）。 */
+export type DailyPrepTaskKind =
+  | 'clear_level'
+  | 'clear_3star'
+  | 'combo_lv2'
+  | 'place_beads'
+  | 'pet_cat'
+  | 'daily_clear'
+  | 'zen_clear'
+  | 'artisan_order';
+
+export interface DailyPrepTaskDef {
+  readonly id: string;
+  readonly kind: DailyPrepTaskKind;
+  readonly title: string;
+  readonly target: number;
+  readonly rewardCoins: number;
+}
+
+/** 每日抽选任务条数（3 条，合计 ≤15 分钟顺手任务）。 */
+export const DAILY_PREP_TASK_COUNT = 3;
+/** 单条备料任务奖励豆数。 */
+export const DAILY_PREP_TASK_REWARD_COINS = 20;
+/** 周宝箱集满所需天数（7 格，断签不清零）。 */
+export const DAILY_PREP_WEEKLY_TARGET = 7;
+/** 周宝箱奖励豆数。 */
+export const DAILY_PREP_WEEKLY_CHEST_COINS = 100;
+/** 每日看广告换任务上限（D-9）。 */
+export const DAILY_PREP_SWAP_AD_DAILY_LIMIT = 1;
+
+/** 8 条每日备料任务池（每条 20 豆；零消费道具 / 零广告任务）。 */
+export const DAILY_PREP_TASK_POOL: readonly DailyPrepTaskDef[] = [
+  { id: 'prep_clear_2', kind: 'clear_level', title: '完成 2 关', target: 2, rewardCoins: DAILY_PREP_TASK_REWARD_COINS },
+  { id: 'prep_3star_1', kind: 'clear_3star', title: '获得 1 次 3★ 通关', target: 1, rewardCoins: DAILY_PREP_TASK_REWARD_COINS },
+  { id: 'prep_combo_lv2', kind: 'combo_lv2', title: '单局连击达到 Lv2', target: 1, rewardCoins: DAILY_PREP_TASK_REWARD_COINS },
+  { id: 'prep_place_80', kind: 'place_beads', title: '累计拼放 80 颗彩豆', target: 80, rewardCoins: DAILY_PREP_TASK_REWARD_COINS },
+  { id: 'prep_pet_cat', kind: 'pet_cat', title: '摸一摸镇店猫咪豆', target: 1, rewardCoins: DAILY_PREP_TASK_REWARD_COINS },
+  { id: 'prep_daily_1', kind: 'daily_clear', title: '完成今日特供画', target: 1, rewardCoins: DAILY_PREP_TASK_REWARD_COINS },
+  { id: 'prep_zen_1', kind: 'zen_clear', title: '禅意重拼完成 1 幅画', target: 1, rewardCoins: DAILY_PREP_TASK_REWARD_COINS },
+  { id: 'prep_artisan_1', kind: 'artisan_order', title: '达成 1 次匠人订单', target: 1, rewardCoins: DAILY_PREP_TASK_REWARD_COINS },
+];

@@ -85,6 +85,16 @@ export class AnalyticsFeature implements GameFeature<BeadsFeatureContext> {
     sub('iaa:dismissed', iaaParams);
     sub('iaa:error', iaaParams);
     sub('iaa:interstitial', iaaParams);
+
+    // `[WXG-T-1333]` 运营留存埋点转发（复用 `iaaParams` 扁平基元过滤器，零空值上报）。
+    sub('cat:petted', iaaParams);
+    sub('cat:style-changed', iaaParams);
+    sub('stamp:unlocked', iaaParams);
+    sub('daily_prep:claimed', iaaParams);
+    sub('daily_prep:weekly_chest', iaaParams);
+    sub('daily_prep:swapped', iaaParams);
+    sub('signin:claimed', iaaParams);
+    sub('wallet:changed', iaaParams);
   }
 
   dispose(): void {

@@ -154112,9 +154112,9 @@
     },
     {
       "path": "production/specs/beads-phase3-stamps-and-daily-prep/checklist.md",
-      "tokens": 664,
+      "tokens": 764,
       "lines": 33,
-      "sha256": "ea74cb4763c47884695e743e3c4d0e6fa7aee9a4ffa3967dffb3792dd07477d6",
+      "sha256": "b2d1cb9cef83e933edbc1696a4e0742b873efcd7951e7d381c46d1f58cfd8eaf",
       "tier": "normal",
       "sections": [
         {
@@ -154122,7 +154122,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 34,
-          "tokens": 648,
+          "tokens": 748,
           "summary": "关联：production/specs/beads-phase3-stamps-and-daily-prep/spec.",
           "keywords": [
             "P3-C3",
@@ -154138,8 +154138,8 @@
           "level": 2,
           "startLine": 5,
           "endLine": 12,
-          "tokens": 182,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（零触碰 src/view/、src/ui/、bead",
+          "tokens": 212,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（零触碰 src/view/、src/ui/、bead",
           "keywords": [
             "§4",
             "spec",
@@ -154155,7 +154155,7 @@
           "startLine": 13,
           "endLine": 17,
           "tokens": 82,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -154170,8 +154170,8 @@
           "level": 2,
           "startLine": 18,
           "endLine": 25,
-          "tokens": 144,
-          "summary": "[ ] tests/stamps-and-daily-prep.test.ts 真实断言 spec.md §6 正常、边",
+          "tokens": 214,
+          "summary": "[x] tests/stamps-and-daily-prep.test.ts 真实断言 spec.md §6 正常、边",
           "keywords": [
             "§6",
             "tests",
@@ -154187,7 +154187,7 @@
           "startLine": 26,
           "endLine": 29,
           "tokens": 50,
-          "summary": "[ ] ui-golden 13/13 零漂移（纯逻辑与存档批零视觉变动）",
+          "summary": "[x] ui-golden 13/13 零漂移（纯逻辑与存档批零视觉变动）",
           "keywords": [
             "golden",
             "视觉",
@@ -154510,17 +154510,17 @@
     },
     {
       "path": "production/specs/beads-phase3-stamps-and-daily-prep/tasks.md",
-      "tokens": 1604,
-      "lines": 61,
-      "sha256": "65a9aae4a21be2111572eff82a31540c4d51340e4ba7072ce5f22804850a5292",
+      "tokens": 1711,
+      "lines": 62,
+      "sha256": "f79a3811137e5ce519349e07c6a4ac42d505f382f98f94f1431c49747a0a463b",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: Beads Phase 3 Craft Stamps & Daily Prep (`P3-C3`)",
           "level": 1,
           "startLine": 1,
-          "endLine": 62,
-          "tokens": 1590,
+          "endLine": 63,
+          "tokens": 1697,
           "summary": "关联 Spec：production/specs/beads-phase3-stamps-and-daily-prep/",
           "keywords": [
             "P3-C3",
@@ -154551,9 +154551,9 @@
           "anchor": "§Tasks",
           "level": 2,
           "startLine": 15,
-          "endLine": 52,
-          "tokens": 1108,
-          "summary": "[ ] Task 1: 注册广告位、16 枚印章表、备料任务池与确定性内核",
+          "endLine": 53,
+          "tokens": 1215,
+          "summary": "[x] Task 1: 注册广告位、16 枚印章表、备料任务池与确定性内核",
           "keywords": [
             "Tasks",
             "Task"
@@ -154562,8 +154562,8 @@
         {
           "anchor": "§Task Dependencies",
           "level": 2,
-          "startLine": 53,
-          "endLine": 58,
+          "startLine": 54,
+          "endLine": 59,
           "tokens": 27,
           "summary": "Task 2 depends on Task 1",
           "keywords": [
@@ -154575,8 +154575,8 @@
         {
           "anchor": "§Review Fix Queue",
           "level": 2,
-          "startLine": 59,
-          "endLine": 62,
+          "startLine": 60,
+          "endLine": 63,
           "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [

@@ -52,11 +52,19 @@ import {
     SHOP_CAT_EVENT_HOLD_SEC,
     SHOP_CAT_WAIT_DOOR_HOURS,
     SHOP_CAT_BUBBLES,
+    CRAFT_STAMPS,
+    DAILY_PREP_TASK_COUNT,
+    DAILY_PREP_WEEKLY_TARGET,
+    DAILY_PREP_WEEKLY_CHEST_COINS,
     type ShopCatStyleSet,
+    type DailyPrepTaskKind,
 } from '../config/tuning.js';
 import {
+    buildDailyPrepViewData,
+    buildStampsViewData,
     computeDailyClearProgress,
     effectiveDailyStreak,
+    pickDailyPrepTasks,
     type DailyClearOutcome,
 } from '../systems/daily-challenge.js';
 import {
@@ -69,7 +77,12 @@ import {
     sanitizeNickname,
     type BeadsMeta,
 } from './meta-save-schema.js';
-import type { ShopCatPose, ShopCatViewData } from '../view/meta-types.js';
+import type {
+    DailyPrepViewData,
+    ShopCatPose,
+    ShopCatViewData,
+    StampsViewData,
+} from '../view/meta-types.js';
 
 /** Loose emit hook — the shell wires it to the framework EventBus. */
 export type MetaEmit = (type: string, payload: unknown) => void;
@@ -112,6 +125,19 @@ export function dateKey(ms: number): string {
     const d = new Date(ms);
     return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 }
+
+/** `[WXG-T-1333]` 在册印章静态查找（非法 id ⇒ `null`）。 */
+function findCraftStamp(id: string) {
+    for (let i = 0; i < CRAFT_STAMPS.length; i += 1) {
+        const def = CRAFT_STAMPS[i]!;
+        if (def.id === id) return def;
+    }
+    return null;
+}
+
+/** 跨日只读投影复用的空态三槽常量（零分配）。 */
+const ZERO_PREP_PROGRESS: readonly [number, number, number] = [0, 0, 0];
+const ZERO_PREP_CLAIMED: readonly [boolean, boolean, boolean] = [false, false, false];
 
 export class MetaState {
     private readonly _save: SaveManager<BeadsMeta>;
@@ -157,6 +183,17 @@ export class MetaState {
     private _catPetDays: number;
     private _catStyleSet: ShopCatStyleSet;
     private _catAccessoryId: string | null;
+    /** `[WXG-T-1333]` 印章集合镜像（真源 = `BeadsMeta.unlockedStampIds` / `unreadStampIds`）。 */
+    private _unlockedStamps: Set<string>;
+    private _unreadStamps: Set<string>;
+    /** `[WXG-T-1333]` 备料单字段镜像（真源 = `BeadsMeta.dailyPrep*` / `weeklyChestClaims`）。 */
+    private _weeklyChestClaims: number;
+    private _dailyPrepDate: string;
+    private _dailyPrepProgress: [number, number, number];
+    private _dailyPrepClaimed: [boolean, boolean, boolean];
+    private _dailyPrepSwappedSlot: number;
+    private _dailyPrepWeeklyStep: number;
+    private _dailyPrepWeeklyStampedDate: string;
 
     constructor(options: MetaStateOptions) {
         this._clock = options.clock;
@@ -204,6 +241,15 @@ export class MetaState {
         this._catPetDays = d.catPetTotalDays;
         this._catStyleSet = d.catStyleSet;
         this._catAccessoryId = d.catAccessoryId;
+        this._unlockedStamps = new Set(d.unlockedStampIds);
+        this._unreadStamps = new Set(d.unreadStampIds);
+        this._weeklyChestClaims = d.weeklyChestClaims;
+        this._dailyPrepDate = d.dailyPrepDate;
+        this._dailyPrepProgress = [d.dailyPrepProgress[0], d.dailyPrepProgress[1], d.dailyPrepProgress[2]];
+        this._dailyPrepClaimed = [d.dailyPrepClaimed[0], d.dailyPrepClaimed[1], d.dailyPrepClaimed[2]];
+        this._dailyPrepSwappedSlot = d.dailyPrepSwappedSlot;
+        this._dailyPrepWeeklyStep = d.dailyPrepWeeklyStep;
+        this._dailyPrepWeeklyStampedDate = d.dailyPrepWeeklyStampedDate;
         // 首次装载（anchor=0）以当前时刻起步，避免把「出厂到现在」误算成离线恢复。
         if (this._anchor === 0) this._anchor = this._clock();
     }
@@ -246,6 +292,15 @@ export class MetaState {
         this._catPetDays = d.catPetTotalDays;
         this._catStyleSet = d.catStyleSet;
         this._catAccessoryId = d.catAccessoryId;
+        this._unlockedStamps = new Set(d.unlockedStampIds);
+        this._unreadStamps = new Set(d.unreadStampIds);
+        this._weeklyChestClaims = d.weeklyChestClaims;
+        this._dailyPrepDate = d.dailyPrepDate;
+        this._dailyPrepProgress = [d.dailyPrepProgress[0], d.dailyPrepProgress[1], d.dailyPrepProgress[2]];
+        this._dailyPrepClaimed = [d.dailyPrepClaimed[0], d.dailyPrepClaimed[1], d.dailyPrepClaimed[2]];
+        this._dailyPrepSwappedSlot = d.dailyPrepSwappedSlot;
+        this._dailyPrepWeeklyStep = d.dailyPrepWeeklyStep;
+        this._dailyPrepWeeklyStampedDate = d.dailyPrepWeeklyStampedDate;
         this._emit('wallet:changed', { coins: this._coins });
         this._emit('stamina:changed', { cur: this._cur, max: STAMINA_MAX });
     }
@@ -636,6 +691,265 @@ export class MetaState {
         this._catAccessoryId = clean;
         this._save.patch({ catAccessoryId: clean });
         this._saveAndNotify();
+    }
+
+    // ───────────────────────────── craft stamps & daily prep (WXG-T-1333 · P3-C3)
+
+    /** 已解锁的手艺印章 id（只读引用，真源 = `BeadsMeta.unlockedStampIds`）。 */
+    get unlockedStampIds(): readonly string[] {
+        return this._save.data.unlockedStampIds;
+    }
+
+    /** 是否有未读新印章（克制红点判据）。 */
+    get hasUnreadStamps(): boolean {
+        return this._unreadStamps.size > 0;
+    }
+
+    /**
+     * 批量解锁手艺印章：过滤非法 / 已拥有 id；有新增则原子累加 `rewardCoins` 加豆入账、
+     * 写入 `unlockedStampIds`/`unreadStampIds`、发 `wallet:changed` 与逐枚
+     * `stamp:unlocked` `{ stampId, category, rewardCoins }`。
+     * 无新增（重复 / 非法 id）⇒ `{ newlyUnlocked: [], rewardCoins: 0 }` 且零加豆零写档零事件。
+     */
+    unlockStamps(ids: readonly string[]): { readonly newlyUnlocked: readonly string[]; readonly rewardCoins: number } {
+        if (!Array.isArray(ids)) return { newlyUnlocked: [], rewardCoins: 0 };
+        const newlyUnlocked: string[] = [];
+        const defs: (typeof CRAFT_STAMPS)[number][] = [];
+        let rewardCoins = 0;
+        for (let i = 0; i < ids.length; i += 1) {
+            const id = ids[i];
+            if (typeof id !== 'string' || this._unlockedStamps.has(id)) continue;
+            const def = findCraftStamp(id);
+            if (!def) continue;
+            this._unlockedStamps.add(id);
+            this._unreadStamps.add(id);
+            newlyUnlocked.push(id);
+            defs.push(def);
+            rewardCoins += def.rewardCoins;
+        }
+        if (newlyUnlocked.length === 0) return { newlyUnlocked: [], rewardCoins: 0 };
+        this._coins += rewardCoins;
+        this._save.patch({
+            coins: this._coins,
+            unlockedStampIds: Array.from(this._unlockedStamps),
+            unreadStampIds: Array.from(this._unreadStamps),
+        });
+        this._saveAndNotify();
+        this._emit('wallet:changed', { coins: this._coins });
+        for (let i = 0; i < defs.length; i += 1) {
+            const def = defs[i]!;
+            this._emit('stamp:unlocked', {
+                stampId: def.id,
+                category: def.category,
+                rewardCoins: def.rewardCoins,
+            });
+        }
+        return { newlyUnlocked, rewardCoins };
+    }
+
+    /** 标记全部新印章已读：非空才清空 `unreadStampIds` 并写档（零写档幂等）。 */
+    markStampsRead(): void {
+        if (this._unreadStamps.size === 0) return;
+        this._unreadStamps.clear();
+        this._save.patch({ unreadStampIds: [] });
+        this._saveAndNotify();
+    }
+
+    /** 手艺印章只读视图投影（`P3-C1` 冻结 `StampsViewData`）。 */
+    getStampsViewData(): StampsViewData {
+        return buildStampsViewData(this._unlockedStamps, this._unreadStamps);
+    }
+
+    /**
+     * 记录一次备料任务事件：跨日自动重置当日进度/领取/换槽并写入 `dailyPrepDate = today`
+     * （保留 `dailyPrepWeeklyStep` 断签不清零）；命中今日匹配槽推进并钳至 `target`；
+     * 三槽均达标且当日未计步 ⇒ 周宝箱步进 +1（钳 7）并记 `dailyPrepWeeklyStampedDate`。
+     * 返回本次是否推进进度或计步；未命中/已满/非法 delta ⇒ `false`（同日零写档）。
+     */
+    recordDailyPrepEvent(kind: DailyPrepTaskKind, delta = 1): boolean {
+        if (!Number.isFinite(delta) || delta <= 0) return false;
+        const today = this.todayDateKey;
+        let dayReset = false;
+        if (this._dailyPrepDate !== today) {
+            this._dailyPrepDate = today;
+            this._dailyPrepProgress = [0, 0, 0];
+            this._dailyPrepClaimed = [false, false, false];
+            this._dailyPrepSwappedSlot = -1;
+            dayReset = true;
+        }
+        const tasks = pickDailyPrepTasks(today, this._dailyPrepSwappedSlot);
+        let advanced = false;
+        const step = Math.floor(delta);
+        for (let slot = 0; slot < DAILY_PREP_TASK_COUNT; slot += 1) {
+            const task = tasks[slot]!;
+            if (task.kind !== kind) continue;
+            const before = this._dailyPrepProgress[slot]!;
+            const next = Math.min(task.target, before + step);
+            if (next > before) {
+                this._dailyPrepProgress[slot] = next;
+                advanced = true;
+            }
+            break;
+        }
+        let allDone = true;
+        for (let slot = 0; slot < DAILY_PREP_TASK_COUNT; slot += 1) {
+            if (this._dailyPrepProgress[slot]! < tasks[slot]!.target) {
+                allDone = false;
+                break;
+            }
+        }
+        let stamped = false;
+        if (allDone && this._dailyPrepWeeklyStampedDate !== today) {
+            this._dailyPrepWeeklyStep = Math.min(DAILY_PREP_WEEKLY_TARGET, this._dailyPrepWeeklyStep + 1);
+            this._dailyPrepWeeklyStampedDate = today;
+            stamped = true;
+        }
+        if (!dayReset && !advanced && !stamped) return false;
+        this._save.patch({
+            dailyPrepDate: this._dailyPrepDate,
+            dailyPrepProgress: [
+                this._dailyPrepProgress[0],
+                this._dailyPrepProgress[1],
+                this._dailyPrepProgress[2],
+            ],
+            dailyPrepClaimed: [
+                this._dailyPrepClaimed[0],
+                this._dailyPrepClaimed[1],
+                this._dailyPrepClaimed[2],
+            ],
+            dailyPrepSwappedSlot: this._dailyPrepSwappedSlot,
+            dailyPrepWeeklyStep: this._dailyPrepWeeklyStep,
+            dailyPrepWeeklyStampedDate: this._dailyPrepWeeklyStampedDate,
+        });
+        this._saveAndNotify();
+        return advanced || stamped;
+    }
+
+    /**
+     * 领取一条已达标的备料任务奖励：`slot ∈ [0..2]`、已达标且未领 ⇒ 发 20 豆、
+     * 置 `claimed[slot]=true`、发 `wallet:changed` 与 `daily_prep:claimed`
+     * `{ dateKey, taskId, slot, rewardCoins }`，返回 20；否则返回 `0` 零副作用。
+     */
+    claimDailyPrepTask(slot: number): number {
+        if (!Number.isInteger(slot) || slot < 0 || slot >= DAILY_PREP_TASK_COUNT) return 0;
+        const today = this.todayDateKey;
+        if (this._dailyPrepDate !== today) return 0;
+        const tasks = pickDailyPrepTasks(today, this._dailyPrepSwappedSlot);
+        const task = tasks[slot]!;
+        if (this._dailyPrepClaimed[slot] === true) return 0;
+        if (this._dailyPrepProgress[slot]! < task.target) return 0;
+        const reward = task.rewardCoins;
+        this._dailyPrepClaimed[slot] = true;
+        this._coins += reward;
+        this._save.patch({
+            coins: this._coins,
+            dailyPrepClaimed: [
+                this._dailyPrepClaimed[0],
+                this._dailyPrepClaimed[1],
+                this._dailyPrepClaimed[2],
+            ],
+        });
+        this._saveAndNotify();
+        this._emit('wallet:changed', { coins: this._coins });
+        this._emit('daily_prep:claimed', {
+            dateKey: today,
+            taskId: task.id,
+            slot,
+            rewardCoins: reward,
+        });
+        return reward;
+    }
+
+    /**
+     * 领取备料周宝箱：`weeklyStep >= 7` ⇒ 发 100 豆、步进归零、`weeklyChestClaims += 1`、
+     * 发 `wallet:changed` 与 `daily_prep:weekly_chest` `{ rewardCoins, totalClaims }`，返回 100；
+     * 否则返回 `0` 零副作用。
+     */
+    claimDailyPrepWeeklyChest(): number {
+        if (this._dailyPrepWeeklyStep < DAILY_PREP_WEEKLY_TARGET) return 0;
+        const reward = DAILY_PREP_WEEKLY_CHEST_COINS;
+        this._coins += reward;
+        this._dailyPrepWeeklyStep = 0;
+        this._weeklyChestClaims += 1;
+        this._save.patch({
+            coins: this._coins,
+            dailyPrepWeeklyStep: this._dailyPrepWeeklyStep,
+            weeklyChestClaims: this._weeklyChestClaims,
+        });
+        this._saveAndNotify();
+        this._emit('wallet:changed', { coins: this._coins });
+        this._emit('daily_prep:weekly_chest', {
+            rewardCoins: reward,
+            totalClaims: this._weeklyChestClaims,
+        });
+        return reward;
+    }
+
+    /**
+     * 看广告换任务（日限 1 次）：当日未换（`swappedSlot === -1`）且该槽未完成未领
+     * ⇒ 置 `swappedSlot = slot`、`progress[slot] = 0`、`claimed[slot] = false`、
+     * 发 `daily_prep:swapped` `{ dateKey, slot, newTaskId }`，返回 `true`；否则 `false`。
+     */
+    swapDailyPrepTask(slot: number): boolean {
+        if (!Number.isInteger(slot) || slot < 0 || slot >= DAILY_PREP_TASK_COUNT) return false;
+        const today = this.todayDateKey;
+        let progress: [number, number, number];
+        let claimed: [boolean, boolean, boolean];
+        let swappedSlot: number;
+        if (this._dailyPrepDate !== today) {
+            progress = [0, 0, 0];
+            claimed = [false, false, false];
+            swappedSlot = -1;
+        } else {
+            progress = [this._dailyPrepProgress[0], this._dailyPrepProgress[1], this._dailyPrepProgress[2]];
+            claimed = [this._dailyPrepClaimed[0], this._dailyPrepClaimed[1], this._dailyPrepClaimed[2]];
+            swappedSlot = this._dailyPrepSwappedSlot;
+        }
+        if (swappedSlot !== -1) return false;
+        const currentTasks = pickDailyPrepTasks(today, swappedSlot);
+        const current = currentTasks[slot]!;
+        if (progress[slot]! >= current.target || claimed[slot] === true) return false;
+        const newTasks = pickDailyPrepTasks(today, slot);
+        const newTask = newTasks[slot]!;
+        progress[slot] = 0;
+        claimed[slot] = false;
+        swappedSlot = slot;
+        this._dailyPrepDate = today;
+        this._dailyPrepProgress = progress;
+        this._dailyPrepClaimed = claimed;
+        this._dailyPrepSwappedSlot = swappedSlot;
+        this._save.patch({
+            dailyPrepDate: this._dailyPrepDate,
+            dailyPrepProgress: [progress[0], progress[1], progress[2]],
+            dailyPrepClaimed: [claimed[0], claimed[1], claimed[2]],
+            dailyPrepSwappedSlot: swappedSlot,
+        });
+        this._saveAndNotify();
+        this._emit('daily_prep:swapped', { dateKey: today, slot, newTaskId: newTask.id });
+        return true;
+    }
+
+    /** 每日备料单只读视图投影（`P3-C1` 冻结 `DailyPrepViewData`）；跨日只读投影当日空态。 */
+    getDailyPrepViewData(canSwapAdUsable: boolean): DailyPrepViewData {
+        const today = this.todayDateKey;
+        if (this._dailyPrepDate !== today) {
+            return buildDailyPrepViewData(
+                today,
+                ZERO_PREP_PROGRESS,
+                ZERO_PREP_CLAIMED,
+                -1,
+                this._dailyPrepWeeklyStep,
+                canSwapAdUsable,
+            );
+        }
+        return buildDailyPrepViewData(
+            today,
+            this._dailyPrepProgress,
+            this._dailyPrepClaimed,
+            this._dailyPrepSwappedSlot,
+            this._dailyPrepWeeklyStep,
+            canSwapAdUsable,
+        );
     }
 
     // ───────────────────────────────────────────────────────────── mutation
