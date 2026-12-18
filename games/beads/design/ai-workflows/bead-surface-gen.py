@@ -301,7 +301,8 @@ def _downsample_and_save(d_hi, l_hi, shape_hi, out_path, ref_mask_path=None):
     hi[..., 2] = np.clip(np.round(shape_hi * 255.0), 0, 255).astype(np.uint8)
     hi[..., 3] = 255
 
-    im_128 = Image.fromarray(hi, "RGBA").resize((OUT, OUT), Image.Resampling.LANCZOS)
+    lanczos = getattr(Image, "Resampling", Image).LANCZOS
+    im_128 = Image.fromarray(hi, "RGBA").resize((OUT, OUT), lanczos)
     arr = np.array(im_128, dtype=np.uint8)
     if ref_mask_path and os.path.exists(ref_mask_path):
         ref_b = np.array(Image.open(ref_mask_path).convert("RGBA"), dtype=np.uint8)[..., 2]
@@ -370,8 +371,10 @@ def _extract_from_ai_image(src_path, style, out_dir):
     if has_alpha:
         mask = arr[..., 3] > 24
     else:
-        bg_dist = np.linalg.norm(arr[..., :3] - 255.0, axis=2)
-        mask = bg_dist > 22.0
+        corners = np.array([arr[4, 4, :3], arr[4, -5, :3], arr[-5, 4, :3], arr[-5, -5, :3]])
+        bg_rgb = np.median(corners, axis=0)
+        bg_dist = np.linalg.norm(arr[..., :3] - bg_rgb, axis=2)
+        mask = bg_dist > 14.0
 
     ys, xs = np.where(mask)
     if len(xs) == 0:
@@ -382,7 +385,8 @@ def _extract_from_ai_image(src_path, style, out_dir):
     pad = int(side * 0.08)
     cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
     half = side // 2 + pad
-    crop = im.crop((cx - half, cy - half, cx + half, cy + half)).resize((RENDER, RENDER), Image.Resampling.LANCZOS)
+    lanczos = getattr(Image, "Resampling", Image).LANCZOS
+    crop = im.crop((cx - half, cy - half, cx + half, cy + half)).resize((RENDER, RENDER), lanczos)
 
     c_arr = np.array(crop, dtype=np.float32) / 255.0
     lum = 0.299 * c_arr[..., 0] + 0.587 * c_arr[..., 1] + 0.114 * c_arr[..., 2]
