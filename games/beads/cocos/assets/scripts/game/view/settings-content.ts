@@ -15,6 +15,7 @@ import {
     SETTINGS_BTN_SLICE,
     beadStyleLabel,
     type BeadSizeKind,
+    type ShopCatStyleSet,
 } from '../config/tuning';
 // `[WXG-T-1220 §3.2-4]` 可视窗基准 = tall 模版 `content`（纯几何件，无 view 依赖 ⇒ L6 无环）。
 import { computeDialogLayout } from '../config/tuning/dialog';
@@ -50,7 +51,9 @@ export type SettingsAction =
     | 'toggle-ghost-symbol'
     | 'toggle-smart-auto-select'
     /** `[WXG-T-1265]` 玩家昵称行（整行可点、无开关 ⇒ 拉起宿主文本输入，写入腿归 shell）。 */
-    | 'edit-nickname';
+    | 'edit-nickname'
+    /** `[WXG-T-1335 P3-C4]` 咪豆双套切换行（暖绒三花 / 绘本萌猫循环；写入腿归 shell）。 */
+    | 'cycle-cat-style';
 
 /** 宿主投影：设置弹窗与暂停面板的同名字段子集（结构兼容，⛔ 不复制对象）。 */
 export interface SettingsContentData {
@@ -82,6 +85,8 @@ export interface SettingsContentData {
     readonly beadStyle: string;
     readonly beadSize: BeadSizeKind;
     readonly skinId: string;
+    /** `[WXG-T-1335 P3-C4]` 当前咪豆双套（`'cycle-cat-style'` 行文案数据源；可选，缺省判读 = 暖绒三花）。 */
+    readonly catStyleSet?: ShopCatStyleSet;
     /** 当前按住的钮（只读；无则 `null`）。 */
     readonly pressed?: { readonly id: string } | null;
 }
@@ -148,6 +153,8 @@ const MENU_ORDER: readonly SettingsAction[] = [
     'toggle-smart-auto-select',
     // `[WXG-T-1265]` 玩家昵称行（新行索引 10；可视窗 scroll=0 时落在窗外 ⇒ 金样本零漂移）。
     'edit-nickname',
+    // `[WXG-T-1335 P3-C4]` 咪豆双套行（索引 11；scroll=0 时落在视窗外 ⇒ 既有金样本零漂移）。
+    'cycle-cat-style',
     'toggle-debug-guides',
     'toggle-debug-playtest',
 ];
@@ -247,6 +254,8 @@ export function settingsContentLabel(id: SettingsAction, data: SettingsContentDa
             return `豆子尺寸  ${BEAD_SIZE_LABELS[data.beadSize] ?? data.beadSize}`;
         case 'cycle-skin':
             return `皮肤  ${skinLabel(data.skinId)}`;
+        case 'cycle-cat-style':
+            return `镇店咪豆  ${data.catStyleSet === 'style5' ? '绘本萌猫' : '暖绒三花'}`;
         case 'toggle-debug-guides':
             return `Debug  ${data.debugGuides ? '开' : '关'}`;
         case 'toggle-debug-playtest':
@@ -347,6 +356,9 @@ export function settingsCellParts(id: SettingsAction, data: SettingsContentData)
             return { name: '玩家昵称', hint: data.nickname !== undefined && data.nickname !== '' ? data.nickname : '点击设置昵称', toggle: null, icon: null };
         case 'cycle-skin':
             return { name: '皮肤', hint: `当前：${skinLabel(data.skinId)}`, toggle: null, icon: null };
+        // `[WXG-T-1335 P3-C4]` 咪豆双套行：`toggle = null` ⇒ 整行可点（与风格/尺寸同族）。
+        case 'cycle-cat-style':
+            return { name: '镇店咪豆', hint: data.catStyleSet === 'style5' ? '当前：绘本萌猫' : '当前：暖绒三花', toggle: null, icon: null };
         case 'toggle-debug-guides':
             return { name: 'Debug', hint: '', toggle: data.debugGuides, icon: null };
         case 'toggle-debug-playtest':

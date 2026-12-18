@@ -192,7 +192,9 @@ describe('P3 · 主菜单按下态（MetaViewData.pressed）', () => {
     // 旧行为本帧已按「按下即提交」切到 settings（pressed 按新 overlay 求）；v2.13 起抬起才提交
     // ⇒ 本帧 overlay 未动，pressed 按**当前（未切）**overlay 的同一钮。
     expect(shell.overlay).toBe('none');
-    expect(data.pressed).toBe(hitTestMeta('none', gx, gy, shell.menuAnchors));
+    // P3-C4：壳层命中腿改传全参（15 参）⇒ layout 缓存桶与本行缺省参腿不同源，
+    // 引用不再同一但字段逐值相等 ⇒ 改深比较（断言语义不削弱： pressed 仍必等于该坐标命中钮）。
+    expect(data.pressed).toEqual(hitTestMeta('none', gx, gy, shell.menuAnchors));
 
     h.input.beginFrame();
     h.input.push({ id: 1, x: s.x, y: s.y, phase: 'up', time: 0 });

@@ -79,6 +79,8 @@ export function label(id: MetaAction, data: MetaViewData): string {
         case 'cycle-skin':
         // `[WXG-T-1265]` 玩家昵称行（文案单源仍在 `settings-content.ts`）。
         case 'edit-nickname':
+        // `[WXG-T-1335 P3-C4]` 咪豆双套切换行（文案单源 = settingsContentLabel）。
+        case 'cycle-cat-style':
             return settingsContentLabel(id, data);
         default:
             return '';

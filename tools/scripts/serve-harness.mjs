@@ -74,7 +74,9 @@ function syncCocosMirror() {
  * （映射表是白名单，不是「再开放一个根」）。
  */
 const ASSET_MAPS = [
-  { prefix: '/mask-assets/', dir: join(ROOT, 'tools', 'mask-preview', 'cocos-assets') },
+  // `[WXG-T-1335 P3-C4]` 器物匠艺 4 款 tint mask 只在 Cocos 投放目录 `mainres`（⛔ 零复制 PNG）⇒ 主根未命中时回退 mainres。
+  { prefix: '/mask-assets/', dir: join(ROOT, 'tools', 'mask-preview', 'cocos-assets'),
+    fallbacks: [join(ROOT, 'games', 'beads', 'cocos', 'assets', 'mainres')] },
   // `[WXG-T-1061]` v1 存档回退根：裸名缺图腿共用件（ui_btn_wood_9s / ui_btn_paper_9s / ui_menu_beam）
   // 现役目录已无（仅 final/v1 存档，Cocos 投放件同源），主根未命中时逐回退根再试 ⇒ 消 harness 3 个 404。
   { prefix: '/menu-assets/', dir: join(ROOT, 'games', 'beads', 'design', 'art', 'final', 'assets', 'menu'),

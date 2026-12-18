@@ -15,7 +15,7 @@
  * DAG：本模块只依赖 `@wxgame/framework` 类型与 `./tuning/*`，⛔ 不得被 tuning 反向引用。
  */
 import type { HapticKind } from '../../framework/index';
-import { FACET4_STYLE_ID, JELLY_STYLE_ID, MATTE_STYLE_ID, PEARL_STYLE_ID } from './tuning/bead-style';
+import { AMBER_BEESWAX_STYLE_ID, CELADON_CRACKLE_STYLE_ID, CERAMIC_GLAZE_STYLE_ID, FACET4_STYLE_ID, JELLY_STYLE_ID, MATTE_STYLE_ID, PEARL_STYLE_ID, WOOD_LACQUER_STYLE_ID } from './tuning/bead-style';
 import type { AudioPlaceModulation, AudioPlaceModulator } from './tuning/audio';
 import { IMPACT_TIER_BIG_MIN } from './tuning/motion';
 
@@ -105,12 +105,55 @@ const PEARL: BeadMaterialFeedbackProfile = Object.freeze({
   impact: Object.freeze({ squashX: 1.12, squashY: 0.88, reboundX: 0.97, reboundY: 1.04, flashMul: 1.0, ringGoldTint: true }),
 });
 
+/* 阶段 3 器物匠艺 4 款（WXG-T-1335 P3-C4 · spec §3.2）：触觉仅 light/medium，
+   倍频 <= MATERIAL_PLACE_RATE_MAX(1.85)，音量 <= 1.0。 */
+const WOOD_LACQUER: BeadMaterialFeedbackProfile = Object.freeze({
+  id: WOOD_LACQUER_STYLE_ID,
+  place: Object.freeze({ rateMul: 0.92, volumeMul: 0.94 }),
+  select: Object.freeze({ rateMul: 0.93, volumeMul: 0.94 }),
+  placeHaptic: 'light',
+  lastBeatHaptic: 'light',
+  hapticBeatStride: 2,
+  impact: Object.freeze({ squashX: 1.10, squashY: 0.90, reboundX: 0.97, reboundY: 1.03, flashMul: 0.85, ringGoldTint: false }),
+});
+const CERAMIC_GLAZE: BeadMaterialFeedbackProfile = Object.freeze({
+  id: CERAMIC_GLAZE_STYLE_ID,
+  place: Object.freeze({ rateMul: 0.97, volumeMul: 0.95 }),
+  select: Object.freeze({ rateMul: 0.98, volumeMul: 0.95 }),
+  placeHaptic: 'light',
+  lastBeatHaptic: 'light',
+  hapticBeatStride: 2,
+  impact: Object.freeze({ squashX: 1.11, squashY: 0.89, reboundX: 0.97, reboundY: 1.03, flashMul: 0.82, ringGoldTint: false }),
+});
+const CELADON_CRACKLE: BeadMaterialFeedbackProfile = Object.freeze({
+  id: CELADON_CRACKLE_STYLE_ID,
+  place: Object.freeze({ rateMul: 1.04, volumeMul: 0.97 }),
+  select: Object.freeze({ rateMul: 1.05, volumeMul: 0.97 }),
+  placeHaptic: 'light',
+  lastBeatHaptic: 'medium',
+  hapticBeatStride: 2,
+  impact: Object.freeze({ squashX: 1.15, squashY: 0.85, reboundX: 0.95, reboundY: 1.05, flashMul: 1.02, ringGoldTint: false }),
+});
+const AMBER_BEESWAX: BeadMaterialFeedbackProfile = Object.freeze({
+  id: AMBER_BEESWAX_STYLE_ID,
+  place: Object.freeze({ rateMul: 1.01, volumeMul: 0.98 }),
+  select: Object.freeze({ rateMul: 1.02, volumeMul: 0.98 }),
+  placeHaptic: 'light',
+  lastBeatHaptic: 'medium',
+  hapticBeatStride: 2,
+  impact: Object.freeze({ squashX: 1.13, squashY: 0.87, reboundX: 0.96, reboundY: 1.04, flashMul: 1.05, ringGoldTint: true }),
+});
+
 /** 材质反馈唯一真源表（深冻结；新增材质 = 只加表项）。 */
 export const BEAD_MATERIAL_FEEDBACK_TABLE: Readonly<Record<string, BeadMaterialFeedbackProfile>> = Object.freeze({
   [FACET4_STYLE_ID]: FACET4,
   [MATTE_STYLE_ID]: MATTE,
   [JELLY_STYLE_ID]: JELLY,
   [PEARL_STYLE_ID]: PEARL,
+  [WOOD_LACQUER_STYLE_ID]: WOOD_LACQUER,
+  [CERAMIC_GLAZE_STYLE_ID]: CERAMIC_GLAZE,
+  [CELADON_CRACKLE_STYLE_ID]: CELADON_CRACKLE,
+  [AMBER_BEESWAX_STYLE_ID]: AMBER_BEESWAX,
 });
 
 /** 池外/未知 id 的恒等回落基准 = `facet-4`（默认档逐字等价现网）。 */

@@ -370,7 +370,7 @@ describe('[WXG-T-1334] 咪豆原语、纹理映射与 6 键资产', () => {
 // ───────────────────────────────────────────── 2. 咪豆 4 场景与零指令降级
 
 describe('[WXG-T-1334] 咪豆 4 场景绘制与零指令降级', () => {
-  it('场景 1 主菜单：缺省 / 不可见 / 未就绪零指令；双套纹理 + 气泡 + 12 钮零重叠', () => {
+  it('场景 1 主菜单：缺省 / 不可见 / 未就绪零指令；双套纹理 + 气泡 + 13 钮零重叠', () => {
     allowOnly([]);
     const baseline = renderFrame((b) => buildMetaView(b, metaData(), DEFAULT_PALETTE));
     const hidden = renderFrame((b) => buildMetaView(b, metaData({ shopCat: cat({ visible: false }) }), DEFAULT_PALETTE));
@@ -423,8 +423,9 @@ describe('[WXG-T-1334] 咪豆 4 场景绘制与零指令降级', () => {
     });
 
     const layout = metaLayout('none');
-    expect(layout.buttons).toHaveLength(12);
-    expect(layout.buttons.some((b) => b.id === 'cat-pet')).toBe(false);
+    // `[WXG-T-1335 §3.5]`：菜单 12→13 钮（追加 `'cat-pet'` 热区 = `catBox`，与旧 12 钮零重叠）。
+    expect(layout.buttons).toHaveLength(13);
+    expect(layout.buttons.some((b) => b.id === 'cat-pet')).toBe(true);
     // 零重叠口径取生产 harness 锚定档（shell `menuAnchors` 无刘海/Home 条真值 0，见 beads-shell.ts:952）；
     // 未知宿主悲观兜底 `DEFAULT_MENU_ANCHORS`（st=120/sb=68 @1334）不是真机组合。
     const harnessAnchors = menuAnchors({
@@ -435,11 +436,13 @@ describe('[WXG-T-1334] 咪豆 4 场景绘制与零指令降级', () => {
       designHeight: 1334,
     });
     const harnessLayout = metaLayout('none', WALL_ROWS, harnessAnchors);
-    expect(harnessLayout.buttons).toHaveLength(12);
-    expect(harnessLayout.buttons.some((b) => b.id === 'cat-pet')).toBe(false);
+    expect(harnessLayout.buttons).toHaveLength(13);
+    const catPet = harnessLayout.buttons.find((b) => b.id === 'cat-pet')!;
+    expect(catPet.box).toBe(anchoredGeo(harnessAnchors).catBox);
     const hit = shopCatMenuHitBox(harnessAnchors);
     expect(hit).toBe(anchoredGeo(harnessAnchors).catBox);
     for (const btn of harnessLayout.buttons) {
+      if (btn.id === 'cat-pet') continue; // 自身热区 = catBox（与 `hit` 同盒，不属重叠缺陷）
       expect(boxesOverlap(btn.box, hit), `${btn.id} 与咪豆热区重叠`).toBe(false);
     }
   });

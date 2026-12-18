@@ -193,7 +193,8 @@ describe('WXG-T-1331 §3.2 装扮馆双页签 / 2×2 分页几何', () => {
         expect(content.y + content.h).toBe(993);
 
         expect(SKINS_PAGE_SIZE).toBe(4);
-        expect(skinsTotalPages('bead-style')).toBe(1);
+        // `[WXG-T-1335 §3.3]` 匠艺珠面注册后 8 款 ⇒ 珠面 4/页 × 2 页。
+        expect(skinsTotalPages('bead-style')).toBe(2);
         expect(skinsTotalPages('table-mat')).toBe(2);
 
         const tabs = skinsTabBoxes(content);
@@ -244,7 +245,7 @@ describe('WXG-T-1331 §3.2 装扮馆双页签 / 2×2 分页几何', () => {
 // ────────────────────────────────────────────── Scenario 1 · 正常主路径
 
 describe('WXG-T-1331 Scenario 1 —— 双页签切换、分页与台面垫买断穿戴', () => {
-    it('默认珠面第 0 页无分页器 → 台面垫 2 页 → 买断 gingham-linen 精确扣 600 豆并穿戴', () => {
+    it('默认珠面 2 页（[WXG-T-1335] 8 款）→ 台面垫 2 页 → 买断 gingham-linen 精确扣 600 豆并穿戴', () => {
         const price = SKIN_PRICES_COINS['gingham-linen']!;
         expect(price).toBe(600);
         const ginghamIndex = registeredSkins().findIndex((s) => s.id === 'gingham-linen');
@@ -253,16 +254,16 @@ describe('WXG-T-1331 Scenario 1 —— 双页签切换、分页与台面垫买�
         const r = rig({ seedMeta: { coins: 1000 } });
         openSkins(r.shell);
 
-        // 默认 = 'bead-style' 第 0 页：4 张卡、无分页热区、无页码文字。
+        // 默认 = 'bead-style' 第 0 页：4 张卡；`[WXG-T-1335]` 8 款后共 2 页 ⇒ 分页器与页码在册。
         const beadLayout = metaLayout('skins', WALL_ROWS, r.shell.menuAnchors);
         const beadCards = beadLayout.buttons.filter((b) => b.id === 'skin-tap');
         expect(beadCards).toHaveLength(4);
         expect(beadCards.map((b) => b.slot)).toEqual([0, 1, 2, 3]);
-        expect(beadLayout.buttons.some((b) => b.id === 'skins-page-prev' || b.id === 'skins-page-next')).toBe(false);
+        expect(beadLayout.buttons.some((b) => b.id === 'skins-page-prev' || b.id === 'skins-page-next')).toBe(true);
         const beadTexts = textsOf(settledFrame(r.shell));
         expect(beadTexts).toContain('珠面');
         expect(beadTexts).toContain('台面垫');
-        expect(beadTexts).not.toContain('1/2');
+        expect(beadTexts).toContain('1/2');
         expect(beadTexts).not.toContain('2/2');
         expect(beadTexts).not.toContain('1/1');
 
@@ -315,9 +316,10 @@ describe('WXG-T-1331 Scenario 1 —— 双页签切换、分页与台面垫买�
         const confirmRects = rectsOf(settledFrame(r.shell));
         expect(confirmRects.some((c) => c.fill === ginghamTokens.background && c.stroke === ginghamTokens.panelBorder)).toBe(true);
 
-        // 确认购买：精确扣 600 豆、落档拥有、穿戴并回落到 skins 叠层。
+        // 确认购买：精确扣 600 豆、落档拥有、穿戴并回落到 skins 叠层；
+        // `[WXG-T-1335 §3.6]` 拥有台面垫达 2 款 ⇒ first_mat 印章同步解锁 +20 豆。
         expect(tapButton(r.shell, 'skin-confirm', 'skin-confirm-ok', undefined, 'buy-mat')).toBe(true);
-        expect(r.shell.meta!.coins).toBe(1000 - price);
+        expect(r.shell.meta!.coins).toBe(1000 - price + 20);
         expect(r.shell.meta!.ownsSkin('gingham-linen')).toBe(true);
         expect(r.shell.play.skinId).toBe('gingham-linen');
         expect(r.shell.overlay).toBe('skins');
@@ -353,7 +355,7 @@ describe('WXG-T-1331 Scenario 2 —— 页码钳位、零幽灵热区与重开�
         expect(tapButton(r.shell, 'skins', 'skins-page-prev', undefined, 'buy', 'table-mat', 1)).toBe(true);
         expect(textsOf(settledFrame(r.shell))).toContain('1/2');
 
-        // 翻到末页后关闭再重开：复位 'bead-style' 第 0 页（无分页器、无台面垫卡名）。
+        // 翻到末页后关闭再重开：复位 'bead-style' 第 0 页（`[WXG-T-1335]` 8 款 ⇒ 分页器回 1/2、无台面垫卡名）。
         expect(tapButton(r.shell, 'skins', 'skins-page-next', undefined, 'buy', 'table-mat', 0)).toBe(true);
         expect(textsOf(settledFrame(r.shell))).toContain('2/2');
         expect(tapButton(r.shell, 'skins', 'close-skins', undefined, 'buy', 'table-mat', 1)).toBe(true);
@@ -361,9 +363,9 @@ describe('WXG-T-1331 Scenario 2 —— 页码钳位、零幽灵热区与重开�
         openSkins(r.shell);
         const reopened = metaLayout('skins', WALL_ROWS, r.shell.menuAnchors);
         expect(reopened.buttons.filter((b) => b.id === 'skin-tap').map((b) => b.slot)).toEqual([0, 1, 2, 3]);
-        expect(reopened.buttons.some((b) => b.id === 'skins-page-prev' || b.id === 'skins-page-next')).toBe(false);
+        expect(reopened.buttons.some((b) => b.id === 'skins-page-prev' || b.id === 'skins-page-next')).toBe(true);
         const reopenedTexts = textsOf(settledFrame(r.shell));
-        expect(reopenedTexts).not.toContain('1/2');
+        expect(reopenedTexts).toContain('1/2');
         expect(reopenedTexts).not.toContain('2/2');
         expect(reopenedTexts).not.toContain('1/1');
         expect(reopenedTexts).toContain(beadStyleLabel(DEFAULT_BEAD_STYLE_ID));
@@ -479,7 +481,8 @@ describe('WXG-T-1331 Scenario 3 —— 余额不足、已穿戴零弹窗与 equi
         expect(r.iaa).toHaveLength(0);
         expect(tapButton(r.shell, 'skin-confirm', 'skin-confirm-ok', undefined, 'equip')).toBe(true);
         expect(r.shell.play.skinId).toBe('sakura-linen');
-        expect(r.shell.meta!.coins).toBe(0);
+        // 零扣款；`[WXG-T-1335 §3.6]` 购买/穿戴成功腿印章评估 ⇒ 拥有 2 款台面垫解锁 first_mat +20 豆（非扣款）。
+        expect(r.shell.meta!.coins).toBe(20);
         expect(r.shell.overlay).toBe('skins');
         r.shell.dispose();
     });

@@ -275,8 +275,11 @@ describe('托盘珠孔真透（WXG-T-261 二批撤 liveHole ⇒ 透出槽底）'
 });
 
 describe('白名单（DEC-5 · 显式化）', () => {
-    it('已定稿珠面风格在白名单里（facet-4 / matte / jelly / pearl）', () => {
-        expect(whitelistedTintStyles()).toEqual([TINT_MASK_STYLE_ID, 'matte', 'jelly', 'pearl']);
+    it('已定稿珠面风格在白名单里（首批四款 + `[WXG-T-1335]` 器物匠艺四款）', () => {
+        expect(whitelistedTintStyles()).toEqual([
+            TINT_MASK_STYLE_ID, 'matte', 'jelly', 'pearl',
+            'wood-lacquer', 'ceramic-glaze', 'celadon-crackle', 'amber-beeswax',
+        ]);
     });
 
     it('maskId = 白名单(kind, gauge, styleId)，带 MASK_SCHEMA_VERSION', () => {

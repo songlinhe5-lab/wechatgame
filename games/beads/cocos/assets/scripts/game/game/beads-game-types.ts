@@ -218,6 +218,12 @@ export interface BeadsGameOptions {
      */
     readonly onDailyClear?: (dateKey: string, settleScore: number, stars: number) => ClearCoinGrant | null | undefined;
     /**
+     * `[WXG-T-1335 P3-C4]` 禅意通关轻量回调（spec §3.4）：`level-clear` 的 `zen` 独占分支且
+     * 非回放沙箱时调用（壳层据此推进 `zen_clear` 备料单事件 + 印章评估）。
+     * ⛔ 不发豆 / 不写档 / 零 `level:cleared`（守 K-1189 zen 零污染）；缺省（无 shell）⇒ 不调。
+     */
+    readonly onZenClear?: () => void;
+    /**
      * 广告加心是否还可用（§3.14 **v1.99** 闸门 = **只剩日限**；旧「满心闸门」已废 —— 加心可突破
      * 上限）：`false` ⇒ 不拉起 `stamina-refill` 位（避免「看完广告什么都没加」）。
      * 缺省 = 不设门（后向兼容）。

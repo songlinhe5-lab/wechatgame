@@ -727,6 +727,8 @@ export class BeadsGame {
   private readonly _onClearCoins?: (stars: number, isBoss: boolean, prevStars: number) => ClearCoinGrant | undefined;
   /** `[WXG-T-1190]` 每日首通/复刷回调（shell 落账 + 高分上报；返回奖励行供面板显示）。 */
   private readonly _onDailyClear?: (dateKey: string, settleScore: number, stars: number) => ClearCoinGrant | null | undefined;
+  /** `[WXG-T-1335 P3-C4]` 禅意通关轻量回调（仅 zen 非回放沙箱触发；壳层推进备料单/印章，⛔ 不发豆不写档）。 */
+  private readonly _onZenClear?: () => void;
   /** `[WXG-T-1231]` 匠人徽记落账回调（shell 转 `MetaState.recordArtisanOrder`；返回 true = 首通）。 */
   private readonly _onArtisanOrderComplete?: (levelId: string, kind: ArtisanOrderKind) => boolean;
   /**
@@ -857,6 +859,7 @@ export class BeadsGame {
     this._onPowerupFreeSpent = options.onPowerupFreeSpent;
     this._onClearCoins = options.onClearCoins;
     this._onDailyClear = options.onDailyClear;
+    this._onZenClear = options.onZenClear;
     this._onArtisanOrderComplete = options.onArtisanOrderComplete;
     this._canAdvanceAcrossArc = options.canAdvanceAcrossArc;
     this._ownsSkin = options.ownsSkin;
@@ -3679,6 +3682,8 @@ export class BeadsGame {
             game._clearStarsAnnounced = 0;
             game._fx.startWave();
             game._clearPanelPending = true;
+            // `[WXG-T-1335 P3-C4]` 禅意通关轻量回调（⛔ 回放沙箱不触；spec §3.4 零发豆/零写档）。
+            if (!game._replaySandbox) game._onZenClear?.();
             return;
           }
           // `[WXG-T-1190 · TODO-MT-04]` 每日通关独占分支（spec §3.4 Q1=A）：tier=1 公平

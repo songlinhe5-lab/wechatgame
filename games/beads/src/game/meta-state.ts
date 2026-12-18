@@ -1281,6 +1281,7 @@ interface MutableShopCatView {
     accessoryId: string | null;
     bubbleText: string | null;
     canPetRewardToday: boolean;
+    styleSet?: ShopCatStyleSet;
 }
 
 /**
@@ -1410,7 +1411,7 @@ export class ShopCatController {
      * 投影只读视图（热路径零分配）：就地覆写预分配缓冲槽并直接返回同一引用，
      * 字段严格对齐 `P3-C1` 冻结的 {@link ShopCatViewData}。
      */
-    project(meta: { readonly canPetRewardToday: boolean; readonly accessoryId: string | null }): ShopCatViewData {
+    project(meta: { readonly canPetRewardToday: boolean; readonly accessoryId: string | null; readonly styleSet?: ShopCatStyleSet }): ShopCatViewData {
         const v = this._view;
         v.visible = this._scenePhase === 'menu';
         v.pose = this._pose;
@@ -1418,6 +1419,7 @@ export class ShopCatController {
         v.accessoryId = meta.accessoryId;
         v.bubbleText = this._bubbleText;
         v.canPetRewardToday = meta.canPetRewardToday;
+        v.styleSet = meta.styleSet;
         return v;
     }
 

@@ -512,11 +512,12 @@ describe('WXG-T-1190 Scenario 2 · 7 日连胜周期、同日复刷、Meta v2→
 // ═════════════════════════════════ Scenario 3 · 主菜单入口 ═════════════════════════════════
 
 describe('WXG-T-1190 Scenario 3 · 主菜单「每日」纸钮、红点与 0 心进关', () => {
-  it('12 枚菜单钮（含 open-daily / open-announcements）两两热区零重叠；dailyBox 140×88、x=586、y=galleryBox.yMax+8、热区=视觉', () => {
+  it('13 枚菜单钮（含 open-daily / open-announcements）两两热区零重叠；dailyBox 140×88、x=586、y=galleryBox.yMax+8、热区=视觉', () => {
     const r = dailyRig();
     const layout = metaLayout('none', WALL_ROWS, r.shell.menuAnchors);
     // `[WXG-T-1265]` 主菜单 +「公告」纸钮（11→12，与 daily 左右镜像 x=24，零重叠）。
-    expect(layout.buttons).toHaveLength(12);
+    // `[WXG-T-1335 §3.5]` +「猫豆热区」cat-pet（12→13，热区 = catBox，与旧 12 钮零重叠）。
+    expect(layout.buttons).toHaveLength(13);
     expect(layout.buttons.map((b) => b.id)).toContain('open-daily');
     for (let i = 0; i < layout.buttons.length; i += 1) {
       for (let j = i + 1; j < layout.buttons.length; j += 1) {
@@ -688,7 +689,7 @@ describe('WXG-T-1190 Scenario 4 · 公平 1★ 时钟、1400ms 烫熨与零主�
     expect(r.storage.get(SAVE)).toBe(saveRaw);
     expect(r.storage.get(CRASH_KEY)).toBe(crashRaw);
     expect(r.crashWrites.count).toBe(crashWritesBefore); // 每日期零崩溃快照写入
-    expect(shell.meta!.coins).toBe(coins + 30); // 唯一合法增量 = 每日首通豆
+    expect(shell.meta!.coins).toBe(coins + 30 + 25); // 合法增量 = 每日首通豆 + daily_first 印章豆（[WXG-T-1335]）
     expect(shell.meta!.stamina).toBe(stamina);
     expect(Array.from(game.starsByLevelRaw)).toEqual(starsCopy);
     expect(JSON.stringify(game.firstClearForLevel(4))).toBe(firstCopy);
@@ -717,7 +718,7 @@ describe('WXG-T-1190 Scenario 4 · 公平 1★ 时钟、1400ms 烫熨与零主�
     expect(game.snapshot.clearPanelVisible).toBe(true);
     expect(game.snapshot.clearCoins).toBe(0); // 同日复刷不重发
     expect(r.submitCalls.slice(submitBefore).filter((c) => c[0] === 'daily')).toHaveLength(1);
-    expect(shell.meta!.coins).toBe(coins + 30);
+    expect(shell.meta!.coins).toBe(coins + 30 + 25); // 复刷腿不再发豆（印章已解锁 ⇒ 零重复入账）
     expect(r.storage.get(SAVE)).toBe(saveRaw);
     expect(r.storage.get(CRASH_KEY)).toBe(crashRaw);
     // 「回主界面」⇒ 直接回菜单不弹确认：mode 还原 + 主线游标 L5 + 日期键清空。
@@ -790,7 +791,7 @@ describe('WXG-T-1190 Scenario 5 · 跨午夜开局键锁定', () => {
     expect(game.snapshot.clearPanelVisible).toBe(true);
     expect(r.submitCalls).toEqual([['daily', '2026-12-6', game.snapshot.score]]);
     expect(shell.meta!.dailyClearedDate).toBe('2026-12-6'); // 连胜/发豆按开局键入账
-    expect(shell.meta!.coins).toBe(130); // 100 + 30
+    expect(shell.meta!.coins).toBe(150); // 100 + 30 首通豆 + 20 first_clear 印章豆（daily_first 按次日视角不亮）
     expect(shell.meta!.dailyClearedToday).toBe(false); // 次日视角：昨日已通、今日未通
     shell.dispose();
   });

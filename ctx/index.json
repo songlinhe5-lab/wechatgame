@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "3159e301825ca968f658a70e0996ce30797cacf855f23b10b6b459dbe6859019",
+      "sha256": "014719d0d544070845a615fd27cfb3977836e26fe2a604d2175e447718472047",
       "tier": "normal",
       "sections": [
         {
@@ -15258,17 +15258,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 106202,
-      "lines": 616,
-      "sha256": "f2c4916c292a7634058196bd0d51d518f5dffbdd0edde0d398f74868f6981b43",
+      "tokens": 107069,
+      "lines": 618,
+      "sha256": "7597bab29960819fb5b4b25ce38bfc746c7e72ffa86fa1027f56a94f16c7fc7e",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 617,
-          "tokens": 106183,
+          "endLine": 619,
+          "tokens": 107050,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15438,8 +15438,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 613,
-          "tokens": 100411,
+          "endLine": 615,
+          "tokens": 101277,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15450,8 +15450,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 614,
-          "endLine": 617,
+          "startLine": 616,
+          "endLine": 619,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -153207,9 +153207,9 @@
     },
     {
       "path": "production/specs/beads-phase3-final-assembly/checklist.md",
-      "tokens": 721,
+      "tokens": 949,
       "lines": 31,
-      "sha256": "4d69c66a9f824b2a9194f5bd7f0e57bc269381f6b9594003aa506057d57fc93b",
+      "sha256": "11e2d86dfccd8f3b9c6edce1dd7692a25607a1c6f0ef151a75a0121c7a1ccf6e",
       "tier": "normal",
       "sections": [
         {
@@ -153217,7 +153217,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 32,
-          "tokens": 702,
+          "tokens": 930,
           "summary": "关联：production/specs/beads-phase3-final-assembly/spec.md ｜ ta",
           "keywords": [
             "P3-C4",
@@ -153233,8 +153233,8 @@
           "level": 2,
           "startLine": 5,
           "endLine": 9,
-          "tokens": 128,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（零新增 games/beads/src/*.ts、零",
+          "tokens": 257,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（零新增 games/beads/src/*.ts、零",
           "keywords": [
             "§4",
             "spec",
@@ -153250,7 +153250,7 @@
           "startLine": 10,
           "endLine": 15,
           "tokens": 135,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta（8 张新 mask 暂留 path 不伪造 ",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta（8 张新 mask 暂留 path 不伪造 ",
           "keywords": [
             "scene",
             "prefab",
@@ -153265,8 +153265,8 @@
           "level": 2,
           "startLine": 16,
           "endLine": 23,
-          "tokens": 147,
-          "summary": "[ ] tests/phase3-final-assembly.test.ts 与随迁既有测试真实覆盖正常/边界/异常态",
+          "tokens": 207,
+          "summary": "[x] tests/phase3-final-assembly.test.ts（10/10 绿）与随迁既有测试真实覆盖正",
           "keywords": [
             "tests",
             "phase3",
@@ -153281,8 +153281,8 @@
           "level": 2,
           "startLine": 24,
           "endLine": 27,
-          "tokens": 97,
-          "summary": "[ ] 已先在 docs/architecture/ui-architecture-beads.md §12 登记 WX",
+          "tokens": 136,
+          "summary": "[x] 已先在 docs/architecture/ui-architecture-beads.md §12 登记 WX",
           "keywords": [
             "§12",
             "docs",
@@ -153625,7 +153625,7 @@
       "path": "production/specs/beads-phase3-final-assembly/tasks.md",
       "tokens": 2246,
       "lines": 79,
-      "sha256": "b741c9832f7a164867de9223cbaa8eb2a156d25d85ceaf9dab309b24cae0262c",
+      "sha256": "6f4b268d7844e592acec2f8d182e0c2a60ca3ca090447153e12b51816384a6d3",
       "tier": "normal",
       "sections": [
         {
@@ -153666,7 +153666,7 @@
           "startLine": 15,
           "endLine": 68,
           "tokens": 1763,
-          "summary": "[ ] Task 1: 注册 4 款器物匠艺珠面、音振物性表与 8 张 Tint Mask（清零 check:asset",
+          "summary": "[x] Task 1: 注册 4 款器物匠艺珠面、音振物性表与 8 张 Tint Mask（清零 check:asset",
           "keywords": [
             "Tasks",
             "Task",

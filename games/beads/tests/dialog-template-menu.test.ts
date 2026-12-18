@@ -85,7 +85,7 @@ const CASES: readonly DialogCase[] = [
     { overlay: 'gallery', size: 'tall', count: 0, closeId: 'close-gallery', dismissId: 'dismiss-gallery', btnIds: [], tier: 'normal', entry: 'open-gallery' },
     { overlay: 'gallery-card', size: 'tall', count: 2, closeId: 'close-gallery-card', dismissId: 'dismiss-gallery-card', btnIds: ['gallery-start-zen', 'gallery-share-poster'], tier: 'normal' },
     { overlay: 'level-detail', size: 'tall', count: 0, closeId: 'close-detail', dismissId: 'dismiss-detail', btnIds: [], tier: 'normal' },
-    { overlay: 'signin', size: 'medium', count: 1, closeId: 'close-signin', dismissId: 'dismiss-signin', btnIds: ['claim'], tier: 'normal', entry: 'open-signin' },
+    { overlay: 'signin', size: 'tall', count: 1, closeId: 'close-signin', dismissId: 'dismiss-signin', btnIds: ['claim'], tier: 'normal', entry: 'open-signin' },
     { overlay: 'skin-confirm', size: 'medium', count: 3, closeId: null, dismissId: null, btnIds: ['skin-confirm-cancel', 'skin-confirm-trial', 'skin-confirm-ok'], tier: 'normal', mode: 'buy' },
     { overlay: 'skin-confirm', size: 'medium', count: 2, closeId: null, dismissId: null, btnIds: ['skin-confirm-cancel', 'skin-confirm-ok'], tier: 'normal', mode: 'equip', skipRender: true },
     { overlay: 'stamina-empty', size: 'medium', count: 2, closeId: null, dismissId: null, btnIds: ['stamina-refill-cancel', 'stamina-refill-ok'], tier: 'normal' },
@@ -227,7 +227,7 @@ describe('WXG-T-1220 S2 · 绘制与命中同源（11 弹窗表驱动）', () =>
         'case %i：✕ / 底钮热区 = computeDialogLayout 同一引用（§20-4）',
         (_i, c) => {
             const hasClose = c.closeId !== null;
-            const layout = metaLayout(c.overlay, WALL_ROWS, anchors, true, c.mode ?? 'buy');
+            const layout = metaLayout(c.overlay, WALL_ROWS, anchors, true, c.mode ?? 'buy', 'bead-style', 0, c.overlay === 'signin' ? 'calendar' : undefined);
             const dlg = computeDialogLayout(c.size, c.count, hasClose);
             if (hasClose) {
                 expect(layout.buttons.some((b) => b.id === c.closeId && b.box === dlg.closeHit), '✕ 同引用').toBe(true);
@@ -287,6 +287,7 @@ describe('WXG-T-1220 S2 · 绘制与命中同源（11 弹窗表驱动）', () =>
             expect(topH, `${c.overlay} 牌顶之上可点域为正`).toBeGreaterThan(0);
             const hit = hitTestMeta(
                 c.overlay, DESIGN_W / 2, dlg.plate.y + dlg.plate.h + topH / 2, tall.menuAnchors, 0, true, c.mode ?? 'buy',
+                'bead-style', 0, c.overlay === 'signin' ? 'calendar' : undefined,
             );
             expect(hit?.id, `${c.overlay} 牌上方命中牌外带`).toBe(c.dismissId);
             // 反向自证：tall 档若仍用静态 `DESIGN_H` 求顶带高 ⇒ 负高（带消失 = 原 bug）。

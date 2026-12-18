@@ -301,6 +301,14 @@ export const DUAL13_STYLE_ID = 'dual-tone-13';
  * 注册序 append 末位 ⇒ 不扰默认档与既有循环前两档。
  */
 export const DIAGONAL_FACET_STYLE_ID = 'diagonal-facet';
+/**
+ * 阶段 3 器物匠艺 4 款珠面 styleId（`star-economy-and-retention.md §17.2` D-7；WXG-T-1335 P3-C4）。
+ * 注册序 append 在既有 4 款之后 ⇒ 装扮馆「珠面」自然成 2 页 × 2×2；绘制器复用四棱矢量回退档。
+ */
+export const WOOD_LACQUER_STYLE_ID = 'wood-lacquer';
+export const CERAMIC_GLAZE_STYLE_ID = 'ceramic-glaze';
+export const CELADON_CRACKLE_STYLE_ID = 'celadon-crackle';
+export const AMBER_BEESWAX_STYLE_ID = 'amber-beeswax';
 /** `18` 线稿描边的 styleId（同上）。 */
 export const LINEART18_STYLE_ID = 'lineart-18';
 /**
@@ -393,6 +401,10 @@ export const BEAD_STYLE_LABELS: Readonly<Record<string, string>> = Object.freeze
   [LINEART18_STYLE_ID]: '线稿描边',
   [HANDDRAWN_STYLE_ID]: '手绘轮廓',
   [DIAGONAL_FACET_STYLE_ID]: '对角四棱',
+  [WOOD_LACQUER_STYLE_ID]: '原木漆豆',
+  [CERAMIC_GLAZE_STYLE_ID]: '素陶粗釉',
+  [CELADON_CRACKLE_STYLE_ID]: '冰裂青瓷',
+  [AMBER_BEESWAX_STYLE_ID]: '蜜蜡琥珀',
 });
 
 /**
@@ -408,6 +420,10 @@ export const BEAD_STYLE_PRICES_COINS: Readonly<Record<string, number>> = Object.
   [DUAL13_STYLE_ID]: 200,
   [HANDDRAWN_STYLE_ID]: 250,
   [DIAGONAL_FACET_STYLE_ID]: 300,
+  [WOOD_LACQUER_STYLE_ID]: 600,
+  [CERAMIC_GLAZE_STYLE_ID]: 800,
+  [CELADON_CRACKLE_STYLE_ID]: 1000,
+  [AMBER_BEESWAX_STYLE_ID]: 1200,
 });
 
 /**

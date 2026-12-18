@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest';
 import { createBeadsHarness, simpleTestLevel, type Harness } from './helpers.js';
 import { BeadsShell } from '../src/game/beads-shell.js';
 import { metaLayout } from '../src/view/meta-view.js';
-import { settingsScrollMax } from '../src/view/settings-content.js';
+import { settingsContentViewport, settingsScrollMax } from '../src/view/settings-content.js';
 import { pausePanelLayout, type PanelRect } from '../src/systems/pause-panel.js';
 import {
   GEAR_HIT_SIZE,
@@ -125,9 +125,13 @@ describe('区外按钮抬起才提交（WXG-T-295）', () => {
     expect(shell.overlay).toBe('settings');
 
     // 单列 cell 列表：循环珠径在第 8 行，需先上滚（绘制 = box + scroll，命中 = 点 − scroll）。
-    // `[WXG-T-1265]` 列表 12→13 行（索引 10 插「玩家昵称」）⇒ scrollMax 1046→1196，
-    // 拉满时行 7 反被顶出可视窗上沿；改取 max − 150（= 旧 max 同位，行 7 恒在窗内）。
-    const SCROLL = settingsScrollMax() - 150;
+    // `[WXG-T-1265]` 列表 12→13 行（索引 10 插「玩家昵称」）⇒ `max − 150` 锚行口径成立。
+    // 2026-12-18 P3-C4：索引 11 再插「咪豆双套」行 ⇒ 14 行，`max − 150` 假设作废
+    // ⇒ 改按判例 `settingsRowPoint` 口径：以目标行中心锚定滚量并钳进可视窗。
+    const aBox = btn('settings', 'cycle-bead-size').box;
+    const aCy = aBox.y + aBox.h / 2;
+    const aVp = settingsContentViewport();
+    const SCROLL = Math.max(0, Math.min(settingsScrollMax(), aVp.y + aVp.h / 2 - aCy));
     shell.setSettingsScroll(SCROLL);
     const a = btn('settings', 'cycle-bead-size').box;
     const aPt = { x: a.x + a.w / 2, y: a.y + a.h / 2 + SCROLL };

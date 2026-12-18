@@ -60,8 +60,11 @@ import {
     AUDIO_CLIP_BGM,
     AD_UNAVAILABLE_HINT,
     AD_UNAVAILABLE_HINT_MS,
+    // `[WXG-T-1335 P3-C4]` 咪豆双套缺省档（壳层投影/海报出镜兜底）。
+    SHOP_CAT_DEFAULT_STYLE_SET,
     type MenuAnchors,
     type PowerupType,
+    type ShopCatStyleSet,
 } from '../config/tuning.js';
 import { ARC_OPEN_MAX, ARCS, OPEN_ARCS } from '../config/arcs.js';
 import {
@@ -78,7 +81,7 @@ import {
   requestInterstitialAd,
 } from './beads-game/effects-dispatch.js';
 // `[WXG-T-1190 · TODO-MT-04]` 每日选图纯内核（壳层按日期键缓存投影，热路径零每帧重算）。
-import { parseDateKeyYmd, pickDailyLevelIndex } from '../systems/daily-challenge.js';
+import { parseDateKeyYmd, pickDailyLevelIndex, evaluateStampUnlockIds, type StampEvalFacts } from '../systems/daily-challenge.js';
 import {
     arcIndexOfLevel,
     MenuProjection,
@@ -89,7 +92,7 @@ import type { BeadsLevelRaw } from '../config/levels-data.js';
 // 2026-10-10 #2：墙序改配置文件顺序（恒等），本文件不再按 DI 排序。
 // `[WXG-T-1135]` 详情「双标签」只取 label：difficultyOf 不参与排序 / 分带。
 import { difficultyOf } from './difficulty.js';
-import { MetaState } from './meta-state.js';
+import { MetaState, ShopCatController, type ShopCatScenePhase } from './meta-state.js';
 // `[WXG-T-1265]` 公告裁剪 / 远端开关纯函数 + 昵称清洗与长度上限。
 import {
     BeadsCloudSyncController,
@@ -100,14 +103,18 @@ import {
 import { PLAYER_NICKNAME_MAX_LEN, sanitizeNickname } from './meta-save-schema.js';
 import type { AnnouncementEntry } from '../config/announcements.js';
 import type {
+    DailyPrepViewData,
     DetailArtisanOrderView,
+    GalleryModalTab,
     MetaAction,
     MetaBossState,
     MetaButton,
     MetaOverlay,
     MetaViewData,
+    SigninModalTab,
     SkinConfirmMode,
     SkinsTabKind,
+    StampsViewData,
 } from '../view/meta-types.js';
 import { artisanOrderForLevel } from '../systems/clear-panel.js';
 import type { RankPanelAction, RankPanelView } from '../systems/rank-panel.js';
@@ -526,6 +533,15 @@ export class BeadsShell implements Game {
         // `[WXG-T-1265]` 通用提示弹窗（reject 时一次性写入，视图只读）。
         noticeAlertTitle: '' as string,
         noticeAlertMessage: '' as string,
+        // `[WXG-T-1335 · P3-C4]` 阶段 3 终装投影槽（`_metaViewData` 每帧就地覆写，零分配）。
+        shopCat: undefined as MetaViewData['shopCat'],
+        shopCatTimeSec: 0,
+        catStyleSet: undefined as MetaViewData['catStyleSet'],
+        signinTab: 'calendar' as SigninModalTab,
+        dailyPrep: undefined as MetaViewData['dailyPrep'],
+        galleryTab: 'wall' as GalleryModalTab,
+        stamps: undefined as MetaViewData['stamps'],
+        stampsPage: 0,
     };
     /**
      * `[WXG-T-1190 · TODO-MT-04]` 每日投影缓存（spec §3.5：壳层按日期键缓存，热路径零每帧
@@ -567,6 +583,32 @@ export class BeadsShell implements Game {
     /** `[WXG-T-1331]` 装扮馆纯 UI 瞬态：当前页签与页码（每帧投影至 `_viewData.skinsTab/skinsPage`）。 */
     private _skinsTab: SkinsTabKind = 'bead-style';
     private _skinsPage = 0;
+    /**
+     * `[WXG-T-1335 · P3-C4]` 咪豆控制器（spec §3.4）：`init` 建 meta 后实例化（rng 注入
+     * `services.rng`，冷启离线时数由 `staminaAnchorMs` 推导）；⛔ 对局期不 tick（场景相位门）。
+     */
+    private _catCtrl: ShopCatController | null = null;
+    /** `[WXG-T-1335 · P3-C4]` 菜单停留秒数（咪豆待机/气泡时序输入；进菜单腿不重置，纯相位驱动）。 */
+    private _catTimeSec = 0;
+    /** `[WXG-T-1335 · P3-C4]` 咪豆投影复用写槽（热路径零分配：每帧就地改字段后传 `project`）。 */
+    private readonly _catProjArg = {
+        canPetRewardToday: true,
+        accessoryId: null as string | null,
+        styleSet: SHOP_CAT_DEFAULT_STYLE_SET as ShopCatStyleSet,
+    };
+    /** `[WXG-T-1335 · P3-C4]` 签到弹窗双页签瞬态（打开弹窗时复位 `'calendar'`）。 */
+    private _signinTab: SigninModalTab = 'calendar';
+    /** `[WXG-T-1335 · P3-C4]` 每日备料单投影缓存（事件腿重算，每帧只读引用赋值）。 */
+    private _dailyPrepCache: DailyPrepViewData | null = null;
+    /** `[WXG-T-1335 · P3-C4]` 展厅弹窗双页签瞬态 + 印章页码（`_openGallery` 复位）。 */
+    private _galleryTab: GalleryModalTab = 'wall';
+    private _stampsPage = 0;
+    /** `[WXG-T-1335 · P3-C4]` 印章投影缓存（解锁/进页签腿重算，每帧只读引用赋值）。 */
+    private _stampsCache: StampsViewData | null = null;
+    /** `[WXG-T-1335 · P3-C4]` 备料单换单激励在途槽位（-1 = 无在飞；单飞口径同 `_materialTrialPending`）。 */
+    private _prepSwapPendingSlot = -1;
+    /** `[WXG-T-1335 · P3-C4]` 本会话历史最高 Combo 档位（印章事实聚合用；评估即时 ⇒ 无需持久）。 */
+    private _maxComboTierReached = 0;
     /** 设置内容拖拽起点（按下帧记录；`pressInView` = 起点在可视窗内，否则不接管手势）。 */
     private _settingsPressInView = false;
     private _settingsDragging = false;
@@ -702,12 +744,21 @@ export class BeadsShell implements Game {
             onDailyClear: (dateKeyStr, score, _stars) => {
                 const outcome = this.meta?.recordDailyClear(dateKeyStr, score);
                 if (outcome === undefined) return null;
+                // `[WXG-T-1335 · P3-C4]` 每日通关 ⇒ 备料单 `daily_clear` + 咪豆新机传闻 + 印章评估。
+                this.meta?.recordDailyPrepEvent('daily_clear', 1);
+                this._catCtrl?.notifyEvent('new-work');
+                this._evaluateAndUnlockStamps();
                 if (outcome.isNewBest) {
                     void this._services?.capabilities?.social?.submitRankScore?.('daily', dateKeyStr, score);
                 }
                 return outcome.totalCoins > 0
                     ? { coins: outcome.totalCoins, reason: '每日挑战奖励', capped: false }
                     : null;
+            },
+            // `[WXG-T-1335 · P3-C4]` 禅意完工 ⇒ 备料单 `zen_clear` + 印章评估（零发豆零写档，spec §3.4）。
+            onZenClear: () => {
+                this.meta?.recordDailyPrepEvent('zen_clear', 1);
+                this._evaluateAndUnlockStamps();
             },
             onSaveWritten: () => this._cloudSync?.markProgressDirty(),
         });
@@ -973,6 +1024,11 @@ export class BeadsShell implements Game {
             // 先认材质试用腿（与 handlers 腿共用 `_finishMaterialTrial*` 单飞），再认加心腿；
             // 加心三腿补在途守卫（防材质试用广播误续加心）与 `iaa:*` 漏斗（小游戏腿走 handlers，互不双计）。
             ad.onRewarded(() => {
+                // `[WXG-T-1335 · P3-C4]` 备料单换单腿（单飞槽位守卫，口径同材质试用）。
+                if (this._prepSwapPendingSlot !== -1) {
+                    this._finishPrepSwapRewarded();
+                    return;
+                }
                 if (this._materialTrialPending) {
                     this._finishMaterialTrialRewarded();
                     return;
@@ -984,6 +1040,10 @@ export class BeadsShell implements Game {
                 emitIaaFunnel(services.events, 'rewarded', { placement: BEADS_AD_PLACEMENTS.staminaRefill });
             }),
             ad.onClose(() => {
+                if (this._prepSwapPendingSlot !== -1) {
+                    this._finishPrepSwapDismissed();
+                    return;
+                }
                 if (this._materialTrialPending) {
                     this._finishMaterialTrialDismissed();
                     return;
@@ -993,6 +1053,10 @@ export class BeadsShell implements Game {
                 emitIaaFunnel(services.events, 'dismissed', { placement: BEADS_AD_PLACEMENTS.staminaRefill });
             }),
             ad.onError(() => {
+                if (this._prepSwapPendingSlot !== -1) {
+                    this._finishPrepSwapError();
+                    return;
+                }
                 if (this._materialTrialPending) {
                     this._finishMaterialTrialError();
                     return;
@@ -1010,8 +1074,27 @@ export class BeadsShell implements Game {
         this._eventOffs.push(
             // `[WXG-T-1191]` 普通过关记账（插屏频控 `totalClears`/`clearsSinceLast`，§3.5.1）：
             // zen/daily/sprint 不发 `level:cleared`（spec 独占腿），仍加 mode 门双保险。
-            events.on('level:cleared' as string, () => {
-                if (this.play.mode === 'normal') this._pacer.recordNormalClear();
+            events.on('level:cleared' as string, (payload: unknown) => {
+                if (this.play.mode !== 'normal') return;
+                this._pacer.recordNormalClear();
+                // `[WXG-T-1335 · P3-C4]` 普通过关备料单/印章腿（spec §3.6）：同 payload 取数，
+                // 达标才写对应事件；顺带推进会话最高 Combo 档与咪豆庆祝气泡。
+                const p = payload as { stars?: number; maxComboTier?: number; artisanOrderKind?: string } | undefined;
+                const meta = this.meta;
+                if (!meta) return;
+                meta.recordDailyPrepEvent('clear_level', 1);
+                if ((p?.stars ?? 0) >= STAR_MAX) meta.recordDailyPrepEvent('clear_3star', 1);
+                const tier = p?.maxComboTier ?? 0;
+                if (tier >= 2) meta.recordDailyPrepEvent('combo_lv2', 1);
+                if (tier > this._maxComboTierReached) this._maxComboTierReached = tier;
+                if (p?.artisanOrderKind) meta.recordDailyPrepEvent('artisan_order', 1);
+                this._catCtrl?.notifyEvent('celebrate');
+                this._evaluateAndUnlockStamps();
+            }),
+            // `[WXG-T-1335 · P3-C4]` 落豆计数（仅回放展示屏不计入；回放沙箱在 play 内部不发事件）。
+            events.on('bead:placed' as string, () => {
+                if (this._phase.screen === 'replay') return;
+                this.meta?.recordDailyPrepEvent('place_beads', 1);
             }),
             events.on('haptic:trigger' as string, (payload: unknown) => {
                 const p = payload as { kind?: string };
@@ -1045,6 +1128,14 @@ export class BeadsShell implements Game {
         // ⛔ 不补扣、⛔ 不降级。幂等且只在此一处调（`play.skinId` 已由存档层降级保证已注册）。
         this.meta.ensureSkinOwnership(this.play.skinId);
         this.meta.ensureBeadStyleOwnership(this.play.beadStyle);
+        // `[WXG-T-1335 · P3-C4]` 咪豆 FSM（spec §3.6）：rng 注入 `services.rng`（L4 无 Math.random）；
+        // 冷启离线时数 = 存档唯一持久壁钟戳 `staminaAnchorMs` 与当前壁钟差推导（⛔ 无戳 ⇒ 0）。
+        const catAnchorMs = this.meta.saveManager.data.staminaAnchorMs ?? 0;
+        const catNowMs = this._clock() + this._serverClockOffsetMs;
+        this._catCtrl = new ShopCatController({
+            rng: () => services.rng.next(),
+            offlineHours: catAnchorMs > 0 ? Math.max(0, (catNowMs - catAnchorMs) / 3_600_000) : 0,
+        });
         // `[WXG-T-1248]` 托管激励日限句柄：MetaState 日计数桥接进 play。⛔ 必须在 meta 载入
         // **之后**注入（构造期 `this.meta` 尚未建 ⇒ 恒 null = 免费开关兼容腿，广告门永不生效）；
         // 无 meta 宿主 ⇒ 注入 null = play 侧免费开关兼容腿；有 meta ⇒ 点托管走 `bot-assist`
@@ -1210,6 +1301,16 @@ export class BeadsShell implements Game {
         // （否则玩法/回放期间心数停止恢复，回到首页首帧也非实时值）。
         this.meta?.refresh();
         this._cloudSync?.tick(dt * 1000);
+        // `[WXG-T-1335 · P3-C4]` 咪豆场景相位每帧枚举派生（根因覆盖 daily/zen/resume/replay 全切屏
+        // 入口，⛔ 不在各切屏点散调）；变化才 set。非菜单相位下 `tick` 自身挂起。
+        const cat = this._catCtrl;
+        if (cat) {
+            const screen = this._phase.screen;
+            const catPhase: ShopCatScenePhase = screen === 'menu'
+                ? 'menu'
+                : screen === 'play' && this.play.phase === 'paused' ? 'pause' : 'play';
+            if (cat.scenePhase !== catPhase) cat.setScenePhase(catPhase);
+        }
         // `[WXG-T-1129 / E4]` 覆层「堆」：覆层关 ⇒ 不创建探针（release 零开销）；开则每 60 固定步采一次。
         if (this.play.debugInfo) {
             (this._perfProbe ??= new ShellPerfProbe()).stepHeapSample(this._services?.getPerformance);
@@ -1251,6 +1352,9 @@ export class BeadsShell implements Game {
         this._readMenuInput();
         this._menu.step(this._clock());
         this._proj.refreshArcGateOnMenuPage(this._menu.offset, this._phase.overlay === 'none');
+        // `[WXG-T-1335 · P3-C4]` 咪豆仅菜单腿推进（菜单停留秒数 = 待机/气泡时序输入）。
+        cat?.tick(dt);
+        this._catTimeSec += dt;
     }
 
     buildRenderModel(builder: RenderModelBuilder): void {
@@ -1841,6 +1945,18 @@ export class BeadsShell implements Game {
      * ⇒ 不登记按下态、不派发、不发事件（绘制腿 `meta-menu` 同闸门 ⇒ 零绘制命令，金样本零漂移）。
      */
     private _hitMetaGated(x: number, y: number): MetaButton | null {
+        // `[WXG-T-1335 · P3-C4]` 备料单隐藏腿（spec §3.6）：与 `meta-view.ts` 绘制腿同式——
+        // 逐槽「未领且未完成」位掩码 + `canSwapTaskAd` 总门。
+        const prep = this._dailyPrepCache;
+        const prepCanSwap = prep?.canSwapTaskAd === true;
+        let prepSwapMask = 0;
+        if (prepCanSwap && prep !== null) {
+            const tasks = prep.tasks;
+            for (let i = 0; i < tasks.length && i < 3; i += 1) {
+                const task = tasks[i];
+                if (task !== undefined && !task.claimed && !task.completed) prepSwapMask |= 1 << i;
+            }
+        }
         const btn = hitTestMeta(
             this._phase.overlay,
             x,
@@ -1851,6 +1967,12 @@ export class BeadsShell implements Game {
             this._viewData.skinConfirmMode ?? 'buy',
             this._skinsTab,
             this._skinsPage,
+            this._signinTab,
+            prepCanSwap,
+            this._galleryTab,
+            this._stampsPage,
+            this._stampsCache?.totalCount ?? 16,
+            prepSwapMask,
         );
         return btn !== null && btn.id === 'open-announcements' && !this.announcementsVisible ? null : btn;
     }
@@ -2012,6 +2134,9 @@ export class BeadsShell implements Game {
                 this._importFromStudio();
                 return true;
             case 'open-signin':
+                // `[WXG-T-1335 · P3-C4]` 重开签到复位日历页签 + 强刷备料单投影（当日进度即时可见）。
+                this._signinTab = 'calendar';
+                this._refreshDailyPrep();
                 this._phase.openModal('signin');
                 this._emitOverlay(true);
                 this._beginMenuEnter();
@@ -2120,6 +2245,8 @@ export class BeadsShell implements Game {
                     this._clearSkinConfirm();
                     this._phase.close();
                     this._emitOverlay(false);
+                    // `[WXG-T-1335 · P3-C4]` 购买/穿戴后印章事实可能变化（`ownedMatCount`）⇒ 评估。
+                    this._evaluateAndUnlockStamps();
                     return true;
                 }
                 const styleId = skinHallStyleIds()[this._viewData.skinConfirmIndex ?? -1];
@@ -2138,6 +2265,8 @@ export class BeadsShell implements Game {
                 this._clearSkinConfirm();
                 this._phase.close();
                 this._emitOverlay(false);
+                // `[WXG-T-1335 · P3-C4]` 购买新珠面后 `ownedBeadStyleCount` 事实变化 ⇒ 印章评估。
+                this._evaluateAndUnlockStamps();
                 return true;
             }
             // `[WXG-T-1191 · TODO-MT-05]` 装扮馆「试用1局」（spec §3.4.2 壳腿）：激励看完 →
@@ -2211,7 +2340,74 @@ export class BeadsShell implements Game {
                 return true;
             case 'claim':
                 this.meta?.claimSignin();
+                // `[WXG-T-1335 · P3-C4]` 签到领取改变 `signinClaims` 事实 ⇒ 印章评估（spec §3.6）。
+                this._evaluateAndUnlockStamps();
                 return true;
+            // `[WXG-T-1335 · P3-C4]` 签到双页签（spec §3.6）：纯 UI 瞬态，⛔ 零写档；
+            // 切入备料单页签时重算投影（当日事件可能已在局内推进）。
+            case 'signin-tab-calendar':
+            case 'signin-tab-prep': {
+                const tab: SigninModalTab = action === 'signin-tab-prep' ? 'daily-prep' : 'calendar';
+                this._signinTab = tab;
+                if (tab === 'daily-prep') this._refreshDailyPrep();
+                return true;
+            }
+            case 'daily-prep-claim': {
+                const slot = btn.slot ?? -1;
+                if (slot < 0 || (this.meta?.claimDailyPrepTask(slot) ?? 0) === 0) return false;
+                this._refreshDailyPrep();
+                this._evaluateAndUnlockStamps();
+                return true;
+            }
+            case 'daily-prep-chest': {
+                if ((this.meta?.claimDailyPrepWeeklyChest() ?? 0) === 0) return false;
+                this._refreshDailyPrep();
+                this._evaluateAndUnlockStamps();
+                return true;
+            }
+            // `[WXG-T-1335 · P3-C4]` 看广告换任务（日限 1 次）：守卫收拢 `_requestPrepSwap`。
+            case 'daily-prep-swap':
+                this._requestPrepSwap(btn.slot ?? -1);
+                return true;
+            // `[WXG-T-1335 · P3-C4]` 展厅双页签 + 印章册翻页（Q1=甲，spec §3.6）。
+            case 'gallery-tab-wall':
+                this._galleryTab = 'wall';
+                return true;
+            case 'gallery-tab-stamps':
+                this._galleryTab = 'stamps';
+                this._stampsPage = 0;
+                // 先固定本轮 `isNew` 投影再清持久未读态（⛔ 红点本轮闪退）。
+                this._refreshStamps();
+                this.meta?.markStampsRead();
+                return true;
+            case 'stamps-page-prev':
+            case 'stamps-page-next': {
+                // 页数公式与 `view/gallery-view.ts::stampsTotalPages` 同源内联（L6：壳层不引 view 常量）。
+                const total = Math.max(1, Math.ceil((this._stampsCache?.totalCount ?? 16) / 8));
+                const next = this._stampsPage + (action === 'stamps-page-next' ? 1 : -1);
+                this._stampsPage = next < 0 ? 0 : next > total - 1 ? total - 1 : next;
+                return true;
+            }
+            // `[WXG-T-1335 · P3-C4]` 主菜单摸猫（spec §3.6）：领豆→FSM 反馈→备料单 `pet_cat`→印章。
+            case 'cat-pet': {
+                const m = this.meta;
+                const ctrl = this._catCtrl;
+                if (!m || !ctrl) return false;
+                const rewarded = m.claimCatPetReward();
+                ctrl.onPet(rewarded);
+                m.recordDailyPrepEvent('pet_cat', 1);
+                this._refreshDailyPrep();
+                this._evaluateAndUnlockStamps();
+                if (rewarded > 0) this._showShellToast(`摸了摸咪豆，获得 +${rewarded} 豆`, 2000, 'success');
+                return true;
+            }
+            // `[WXG-T-1335 · P3-C4]` 设置页咪豆双套循环切换（Q2=甲）。
+            case 'cycle-cat-style': {
+                const m = this.meta;
+                if (!m) return false;
+                m.setCatStyleSet(m.catStyleSet === 'style5' ? 'style2' : 'style5');
+                return true;
+            }
             case 'resume-ok':
                 this.play.restoreCrashSnapshot(true);
                 this._zenReturnToGallery = false;
@@ -2244,6 +2440,10 @@ export class BeadsShell implements Game {
         this._syncGalleryOwnership();
         this._viewData.galleryLockedHint = '';
         this._viewData.galleryShareHint = '';
+        // `[WXG-T-1335 · P3-C4]` 重开展厅复位到展墙页 + 刷新印章投影（spec §3.6）。
+        this._galleryTab = 'wall';
+        this._stampsPage = 0;
+        this._refreshStamps();
         this._refreshGallery();
         this._phase.openModal('gallery');
         this._emitOverlay(true);
@@ -2412,6 +2612,112 @@ export class BeadsShell implements Game {
     }
 
     /**
+     * `[WXG-T-1335 · P3-C4]` 备料单投影刷新（spec §3.6）：只在事件/进页签腿调（⛔ 非每帧）；
+     * `canSwapTaskAd` 入参 = 广告位能力门（槽位/日限内判已由 `getDailyPrepViewData` 内置）。
+     */
+    private _refreshDailyPrep(): void {
+        const services = this._services;
+        const m = this.meta;
+        if (!m) {
+            this._dailyPrepCache = null;
+            return;
+        }
+        this._dailyPrepCache = m.getDailyPrepViewData(
+            services !== undefined && isPlacementAdUsable(services, BEADS_AD_PLACEMENTS.dailyPrepSwap)
+        );
+    }
+
+    /** `[WXG-T-1335 · P3-C4]` 印章投影刷新（解锁/开厅/进页签腿；每帧只读引用赋值）。 */
+    private _refreshStamps(): void {
+        this._stampsCache = this.meta?.getStampsViewData() ?? null;
+    }
+
+    /**
+     * `[WXG-T-1335 · P3-C4]` 16 枚印章自动评估闭环（spec §3.6）：存档 + 星账 + 会话字段聚合
+     * `StampEvalFacts` → `evaluateStampUnlockIds` → `meta.unlockStamps`（无新增 ⇒ 零写档零事件）
+     * → 刷新投影。只在成就变更腿调（⛔ 非每帧），集合分配可接受。
+     */
+    private _evaluateAndUnlockStamps(): void {
+        const m = this.meta;
+        if (!m) return;
+        const save = m.saveManager.data;
+        const stars = this.play.starsByLevelRaw;
+        let cleared = 0;
+        let total = 0;
+        for (let i = 0; i < stars.length; i += 1) {
+            const s = stars[i] ?? 0;
+            if (s > 0) cleared += 1;
+            total += s;
+        }
+        const facts: StampEvalFacts = {
+            clearedLevels: cleared,
+            totalStars: total,
+            ownedMatCount: save.ownedSkinIds.length,
+            ownedBeadStyleCount: save.ownedBeadStyleIds.length,
+            maxComboTierReached: this._maxComboTierReached,
+            artisanOrderCount: save.artisanOrderUids.length,
+            hasDailyClear: m.dailyClearedToday,
+            catPetTotalDays: m.catPetTotalDays,
+            signinClaims: save.signinClaims,
+            weeklyChestClaims: save.weeklyChestClaims,
+        };
+        const ids = evaluateStampUnlockIds(facts, new Set(m.unlockedStampIds));
+        if (ids.length === 0) return;
+        m.unlockStamps(ids);
+        this._refreshStamps();
+    }
+
+    /**
+     * `[WXG-T-1335 · P3-C4]` 看广告换任务（spec §3.6 P2 硬收口）：四门——广告位可用 +
+     * 投影 `canSwapTaskAd` + 目标槽「未领且未完成」+ 单飞；全过 ⇒ 记在途槽 + click 漏斗 + 拉广告。
+     * 收口经 handlers 腿与 init 广播腿双路共用 `_finishPrepSwap*`（口径同材质试用 T-Fix-02）。
+     */
+    private _requestPrepSwap(slot: number): void {
+        const services = this._services;
+        const m = this.meta;
+        const prep = this._dailyPrepCache;
+        if (!services || !m || !prep || this._prepSwapPendingSlot !== -1) return;
+        if (slot < 0 || slot > 2 || !prep.canSwapTaskAd) return;
+        const task = prep.tasks[slot];
+        if (!task || task.claimed || task.completed) return;
+        if (!isPlacementAdUsable(services, BEADS_AD_PLACEMENTS.dailyPrepSwap)) return;
+        this._prepSwapPendingSlot = slot;
+        emitIaaFunnel(services.events, 'click', { placement: BEADS_AD_PLACEMENTS.dailyPrepSwap });
+        requestRewardedAd(services, BEADS_AD_PLACEMENTS.dailyPrepSwap, {
+            onRewarded: () => this._finishPrepSwapRewarded(),
+            onDismissed: () => this._finishPrepSwapDismissed(),
+            onError: () => this._finishPrepSwapError(),
+        });
+    }
+
+    /** `[WXG-T-1335 · P3-C4]` 换单发奖收口：⛔ 不靠闭包（广播腿可达）；看完即重置插屏冷却。 */
+    private _finishPrepSwapRewarded(): void {
+        const slot = this._prepSwapPendingSlot;
+        if (slot === -1) return;
+        this._prepSwapPendingSlot = -1;
+        const services = this._services;
+        if (services) emitIaaFunnel(services.events, 'rewarded', { placement: BEADS_AD_PLACEMENTS.dailyPrepSwap });
+        this.meta?.swapDailyPrepTask(slot);
+        this._pacer.recordRewardedAd(); // §3.11 v2.16：任意激励看完 ⇒ 重置插屏冷却
+        this._refreshDailyPrep();
+    }
+
+    private _finishPrepSwapDismissed(): void {
+        if (this._prepSwapPendingSlot === -1) return;
+        this._prepSwapPendingSlot = -1;
+        const services = this._services;
+        if (services) emitIaaFunnel(services.events, 'dismissed', { placement: BEADS_AD_PLACEMENTS.dailyPrepSwap });
+    }
+
+    private _finishPrepSwapError(): void {
+        if (this._prepSwapPendingSlot === -1) return;
+        this._prepSwapPendingSlot = -1;
+        const services = this._services;
+        if (services) emitIaaFunnel(services.events, 'error', { placement: BEADS_AD_PLACEMENTS.dailyPrepSwap });
+        this._showShellToast(AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, 'warning');
+    }
+
+    /**
      * `[WXG-T-1190 · TODO-MT-04]` 每日弹窗「开始挑战 / 再刷高分」（spec §6 Scenario 3）：
      * **0 心免体力直进**（⛔ 不检查/不扣体力、不拉广告，判例同 `_startGalleryZen`），
      * 关弹窗 → 切 `play` → `startDailyLevel(缓存关, 开局日期键)`。无投影 ⇒ `false` 零切屏。
@@ -2467,6 +2773,16 @@ export class BeadsShell implements Game {
             colorCount: diff.c,
             beadCount: diff.n,
             tierLabel: diff.label,
+            // `[WXG-T-1335 · P3-C4]` 海报出镜咪豆：静态庆祝姿（⛔ 不依赖 FSM 瞬态；装扮/双套随档）。
+            shopCat: {
+                visible: true,
+                pose: 'celebrate',
+                frameIndex: 0,
+                accessoryId: this.meta?.catAccessoryId ?? null,
+                bubbleText: null,
+                canPetRewardToday: false,
+                styleSet: this.meta?.catStyleSet ?? SHOP_CAT_DEFAULT_STYLE_SET,
+            },
         };
     }
 
@@ -3001,6 +3317,26 @@ export class BeadsShell implements Game {
         v.powerupStocks = POWERUP_STOCKS_TABLES[
             (used?.window ? 1 : 0) * 4 + (used?.random ? 1 : 0) * 2 + (used?.tray ? 1 : 0)
         ];
+        // `[WXG-T-1335 · P3-C4]` 咪豆每帧就地投影（复用写槽零分配；⛔ 无控制器 ⇒ 字段缺省，
+        // 绘制腿 `shopCat === undefined` 零指令）+ 双页签瞬态只读引用赋值。
+        const catCtrl = this._catCtrl;
+        if (catCtrl) {
+            const arg = this._catProjArg;
+            arg.canPetRewardToday = m ? m.canPetCatRewardToday : true;
+            arg.accessoryId = m?.catAccessoryId ?? null;
+            arg.styleSet = m?.catStyleSet ?? SHOP_CAT_DEFAULT_STYLE_SET;
+            v.shopCat = catCtrl.project(arg);
+            v.shopCatTimeSec = this._catTimeSec;
+            v.catStyleSet = arg.styleSet;
+        } else {
+            v.shopCat = undefined;
+            v.catStyleSet = undefined;
+        }
+        v.signinTab = this._signinTab;
+        v.dailyPrep = this._dailyPrepCache ?? undefined;
+        v.galleryTab = this._galleryTab;
+        v.stamps = this._stampsCache ?? undefined;
+        v.stampsPage = this._stampsPage;
         return v;
     }
 

@@ -401,6 +401,8 @@ export interface MetaViewData {
     readonly galleryTab?: GalleryModalTab;
     readonly stamps?: StampsViewData;
     readonly stampsPage?: number;
+    /** `[WXG-T-1335 P3-C4]` 当前咪豆双套（设置页 `'cycle-cat-style'` 行文案与主菜单咪豆纹理派生，L5 只读）。 */
+    readonly catStyleSet?: ShopCatStyleSet;
 }
 
 /** {@link MetaViewData.daily} 投影形状（字段由壳层就地覆写，引用恒定 ⇒ 每帧零分配）。 */
@@ -508,6 +510,11 @@ export type MetaAction =
     | 'cycle-bead-size'
     /** EP12-S8 行4 第三枚选择器钮：整套皮肤（与暂停面板同一批 game setter，内容单源）。 */
     | 'cycle-skin'
+    /**
+     * `[WXG-T-1335 P3-C4]` 设置页咪豆双套切换行（Q2=甲）：在 `'style2'`（暖绒三花）/ `'style5'`（绘本萌猫）
+     * 间循环；受理归 shell（`MetaState.setCatStyleSet`），⛔ 不进 `GameSettings.apply`。
+     */
+    | 'cycle-cat-style'
     /**
      * `[WXG-T-363]` 装扮馆入口（顶栏中档 x=560，`[WXG-T-365]` 由设置弹窗行5 左格上提，提案 P4-甲）；
      * 受理归 shell（`PhaseRouteBinder.openModal('skins')`），⛔ 不进 `GameSettings.apply`。

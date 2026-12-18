@@ -190,6 +190,15 @@ const MASK_FILE: Readonly<Record<string, string>> = {
   'mask__bead__jelly__holeless': 'bead-jelly-holeless-tint-128-mask.png',
   'mask__bead__pearl__holed': 'bead-pearl-hole-tint-128-mask.png',
   'mask__bead__pearl__holeless': 'bead-pearl-holeless-tint-128-mask.png',
+  // `[WXG-T-1335 P3-C4]` 器物匠艺 4 款（回退根 mainres，见 serve-harness ASSET_MAPS）。
+  'mask__bead__wood-lacquer__holed': 'bead-wood-lacquer-hole-tint-128-mask.png',
+  'mask__bead__wood-lacquer__holeless': 'bead-wood-lacquer-holeless-tint-128-mask.png',
+  'mask__bead__ceramic-glaze__holed': 'bead-ceramic-glaze-hole-tint-128-mask.png',
+  'mask__bead__ceramic-glaze__holeless': 'bead-ceramic-glaze-holeless-tint-128-mask.png',
+  'mask__bead__celadon-crackle__holed': 'bead-celadon-crackle-hole-tint-128-mask.png',
+  'mask__bead__celadon-crackle__holeless': 'bead-celadon-crackle-holeless-tint-128-mask.png',
+  'mask__bead__amber-beeswax__holed': 'bead-amber-beeswax-hole-tint-128-mask.png',
+  'mask__bead__amber-beeswax__holeless': 'bead-amber-beeswax-holeless-tint-128-mask.png',
 };
 
 /** mask 纹理注册表（mask 逻辑 id → 可 drawImage 的 ImageBitmap）。 */

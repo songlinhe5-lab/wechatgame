@@ -182,6 +182,12 @@ const FACET_OVERLAP_REGISTER = {
     'matte': 119,
     'jelly': 119,
     'pearl': 119,
+    // 2026-12-18 WXG-T-1335 P3-C4：匠艺四款绘制器回退 = facet-4 层集副本（仅换 id，同 matte 腿）
+    // ⇒ 重叠与四枚顶面逐 texel 同构（实算 119 / #2:2301 #3:2274 #4:2314 #5:2318），登记而非阈值（K-051）。
+    'wood-lacquer': 119,
+    'ceramic-glaze': 119,
+    'celadon-crackle': 119,
+    'amber-beeswax': 119,
 };
 
 /* ────────────────────────── C12 主体色认定 ────────────────────────── */

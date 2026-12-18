@@ -54,7 +54,9 @@ function rig(saveOverrides: SaveOverrides = {}, metaOverrides: MetaOverrides = {
 }
 
 function pointFor(shell: BeadsShell, overlay: MetaOverlay, id: MetaAction, slot?: number) {
-  const b = metaLayout(overlay, WALL_ROWS, shell.menuAnchors).buttons.find((v) => v.id === id && (slot === undefined || v.slot === slot))!;
+  // `[WXG-T-1335 §3.6]` 展厅双页签实链：壳层命中恒传 `galleryTab='wall'` ⇒ 取点同步（钮盒下移 GALLERY_TAB_OFFSET）。
+  const b = metaLayout(overlay, WALL_ROWS, shell.menuAnchors, true, 'buy', 'bead-style', 0, undefined, false, overlay === 'gallery' ? 'wall' : undefined)
+    .buttons.find((v) => v.id === id && (slot === undefined || v.slot === slot))!;
   return { x: b.box.x + b.box.w / 2, y: b.box.y + b.box.h / 2 };
 }
 
@@ -302,7 +304,8 @@ describe('WXG-T-1186 Gallery', () => {
     expect(formatDateYmd(NOW)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
-  it('style registry order is the four preview slots', () => {
-    expect(skinHallStyleIds()).toEqual(['facet-4', 'matte', 'jelly', 'pearl']);
+  it('style registry order is the preview slots', () => {
+    // `[WXG-T-1335 §3.3]` 匠艺珠面注册后⇒ 8 款（既有四款序不变，新四款尾部追加）。
+    expect(skinHallStyleIds()).toEqual(['facet-4', 'matte', 'jelly', 'pearl', 'wood-lacquer', 'ceramic-glaze', 'celadon-crackle', 'amber-beeswax']);
   });
 });

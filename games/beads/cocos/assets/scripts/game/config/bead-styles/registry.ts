@@ -6,12 +6,20 @@
  * `facet-4 / matte / jelly / pearl`。退出池：`lineart-18` / `dual-tone-13` /
  * `handdrawn` / `diagonal-facet`（绘制器保留为池外参考实现与历史契约承载体，
  * 不再进设置循环、存档命中它们按默认档回落）。
+ *
+ * **WXG-T-1335 P3-C4**：在收敛后的 4 款之后追加器物匠艺 4 款
+ * `wood-lacquer / ceramic-glaze / celadon-crackle / amber-beeswax`（共 8 款），
+ * 退出池的历史参考实现（`lineart-18` 等）保持池外不变。
  */
 import {
+  AMBER_BEESWAX_STYLE_ID,
+  CELADON_CRACKLE_STYLE_ID,
+  CERAMIC_GLAZE_STYLE_ID,
   FACET4_STYLE_ID,
   JELLY_STYLE_ID,
   MATTE_STYLE_ID,
   PEARL_STYLE_ID,
+  WOOD_LACQUER_STYLE_ID,
 } from '../tuning';
 
 const STYLE_IDS: readonly string[] = Object.freeze([
@@ -19,15 +27,23 @@ const STYLE_IDS: readonly string[] = Object.freeze([
   MATTE_STYLE_ID,
   JELLY_STYLE_ID,
   PEARL_STYLE_ID,
+  WOOD_LACQUER_STYLE_ID,
+  CERAMIC_GLAZE_STYLE_ID,
+  CELADON_CRACKLE_STYLE_ID,
+  AMBER_BEESWAX_STYLE_ID,
 ]);
 const BY_ID: ReadonlySet<string> = new Set(STYLE_IDS);
 
-/** 装扮馆 2×2 展柜展示的 4 款正式珠面（对齐 Figma 定稿）。 */
+/** 装扮馆 2 页 × 2×2 展柜展示的 8 款正式珠面（阶段 3 P3-C4：既有 4 款 + 器物匠艺 4 款）。 */
 const SKIN_HALL_STYLE_IDS: readonly string[] = Object.freeze([
   FACET4_STYLE_ID,
   MATTE_STYLE_ID,
   JELLY_STYLE_ID,
   PEARL_STYLE_ID,
+  WOOD_LACQUER_STYLE_ID,
+  CERAMIC_GLAZE_STYLE_ID,
+  CELADON_CRACKLE_STYLE_ID,
+  AMBER_BEESWAX_STYLE_ID,
 ]);
 
 export const DEFAULT_BEAD_STYLE_ID = FACET4_STYLE_ID;

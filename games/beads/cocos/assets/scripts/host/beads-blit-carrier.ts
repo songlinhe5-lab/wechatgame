@@ -179,7 +179,7 @@ const TILE_INNER_PX = maskTileInnerPx(BEAD_PITCH + TILE_BLEED * 2);
  * `loadAny({bundle, path})`，uuid 回退腿不变。哪条生效会在 warmup 里打日志（⛔ 不许静默）。
  * 产物级校验收在 `pnpm run check:cocos-mask`。
  */
-const MASK_ASSETS: Readonly<Record<string, { uuid: string; path: string }>> = {
+const MASK_ASSETS: Readonly<Record<string, { uuid?: string; path: string }>> = {
     'mask__bead__holed': { uuid: 'b1330826-5069-49dd-aec6-15ca127c80d1', path: 'bead-hole-tint-128-mask' },
     'mask__bead__holeless': { uuid: '29396c51-96d5-47ac-b365-34d9f1cc599a', path: 'bead-holeless-tint-128-mask' },
     'mask__grid__holed': { uuid: 'f384842f-4f57-469c-a088-e07e16dd3fd1', path: 'grid-hole-tint-128-mask' },
@@ -190,6 +190,16 @@ const MASK_ASSETS: Readonly<Record<string, { uuid: string; path: string }>> = {
     'mask__bead__jelly__holeless': { uuid: '8a0cfe4d-dbb7-4d9d-afa4-48c5b8fa0ae0', path: 'bead-jelly-holeless-tint-128-mask' },
     'mask__bead__pearl__holed': { uuid: '7b836d4c-e97d-4724-8c49-655dbd84d737', path: 'bead-pearl-hole-tint-128-mask' },
     'mask__bead__pearl__holeless': { uuid: 'd5bf54ab-40a0-4ee4-8eb8-ebfd0c0b9245', path: 'bead-pearl-holeless-tint-128-mask' },
+    // `[WXG-T-1335 P3-C4]` 器物匠艺 4 款 tint mask（⛔ 无 `.meta` 未签发 ⇒ 不伪造 uuid，
+    //   仅登记 bundle 内 `path` ⇒ 装载走 bundle 腿、check:assets 孤儿 8→0）。
+    'mask__bead__wood-lacquer__holed': { path: 'bead-wood-lacquer-hole-tint-128-mask' },
+    'mask__bead__wood-lacquer__holeless': { path: 'bead-wood-lacquer-holeless-tint-128-mask' },
+    'mask__bead__ceramic-glaze__holed': { path: 'bead-ceramic-glaze-hole-tint-128-mask' },
+    'mask__bead__ceramic-glaze__holeless': { path: 'bead-ceramic-glaze-holeless-tint-128-mask' },
+    'mask__bead__celadon-crackle__holed': { path: 'bead-celadon-crackle-hole-tint-128-mask' },
+    'mask__bead__celadon-crackle__holeless': { path: 'bead-celadon-crackle-holeless-tint-128-mask' },
+    'mask__bead__amber-beeswax__holed': { path: 'bead-amber-beeswax-hole-tint-128-mask' },
+    'mask__bead__amber-beeswax__holeless': { path: 'bead-amber-beeswax-holeless-tint-128-mask' },
 };
 
 const EXTRA_MASK_IDS: readonly string[] = extraStyleTintMaskIds();
@@ -1678,7 +1688,7 @@ function ensureMaskBundle(): Promise<MaskBundle | null> {
  *
  * ⚠ 哪条生效会打日志，⛔ 不许静默（K-108：静默回退在屏幕上看不出来）。
  */
-async function loadImageAsset(entry: { uuid: string; path: string }): Promise<object | undefined> {
+async function loadImageAsset(entry: { uuid?: string; path: string }): Promise<object | undefined> {
     const bundle = await ensureMaskBundle();
     const take = (asset: ImageAsset | null): object | undefined => {
         if (!asset) return undefined;
@@ -1694,6 +1704,8 @@ async function loadImageAsset(entry: { uuid: string; path: string }): Promise<ob
         if (hit) return hit;
         console.warn(`[BeadsBlitCarrier] bundle 里解不出 \`${entry.path}\` ⇒ 回落按 uuid 取`);
     }
+    // `[WXG-T-1335 P3-C4]` 未签发 `.meta` 的匠艺 mask ⇒ 无 uuid 回退腿（不伪造），直接返回 undefined 矢量回退。
+    if (!entry.uuid) return undefined;
     return new Promise((resolve) => {
         assetManager.loadAny({ uuid: entry.uuid }, {}, (err: Error | null, asset: ImageAsset | null) => {
             const hit = take(err ? null : asset);

@@ -819,7 +819,7 @@ export function anchoredGeo(a: MenuAnchors): AnchoredMenuGeo {
 
 /**
  * `[WXG-T-1334 · P3-B2]` 主界面咪豆热区（与绘制同源 `anchoredGeo().catBox`）。
- * 本包⛔ 不向 `menuLayoutAnchored.buttons` 注入 `cat-pet`（归 `P3-C4` 壳层总装统一接入）。
+ * `[WXG-T-1335 P3-C4]` 已向 `menuLayoutAnchored.buttons` 注入 `cat-pet`（壳层总装接入）。本函数供绘制侧同源取框。
  */
 export function shopCatMenuHitBox(a: MenuAnchors): Box {
     return anchoredGeo(a).catBox;
@@ -960,6 +960,8 @@ function menuLayoutAnchored(a: MenuAnchors): MetaLayout {
             { id: 'open-signin', box: g.mailHit },
             { id: 'carousel-prev', box: g.arrowLHit },
             { id: 'carousel-next', box: g.arrowRHit },
+            // `[WXG-T-1335 P3-C4]` 主菜单咪豆热区（与 12 钮零重叠；点按归 shell `cat-pet` 摸猫）。
+            { id: 'cat-pet', box: g.catBox },
         ],
         signinCells: [],
     };

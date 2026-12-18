@@ -356,6 +356,7 @@ describe('[WXG-T-1332] 边界 · 24h 归来、对局挂起、会话气泡 ≤1 �
             'canPetRewardToday',
             'frameIndex',
             'pose',
+            'styleSet', // 2026-12-18 P3-C4：project({ styleSet? }) 就地写入 ⇒ 键恒在（值可为 undefined）
             'visible',
         ]);
 

@@ -382,8 +382,9 @@ describe('BeadsShell — 走马灯卡入口 + levels overlay 选关（menu-archi
         // `open-skins`（提案 P4-甲）**⇒ 顶栏三颗全部在册，集合七枚（WXG-T-432 好友榜进册后八枚）。
         // `[WXG-T-432]` 主菜单「好友榜」纸钮（`open-rank`）进册 ⇒ 集合八枚。
         // `[WXG-T-993]` 演示入口进册 ⇒ 九枚；`[WXG-T-1186]` 展厅入口 ⇒ 十枚；`[WXG-T-1190]` 每日入口 ⇒ 十一枚；
-        // `[WXG-T-1265]` 公告入口（`open-announcements`，隐藏态热区恒在册、点击归 shell 门控吞）⇒ 十二枚。
-        expect([...new Set(ids)].sort()).toEqual(['bot-demo', 'carousel-next', 'carousel-prev', 'open-announcements', 'open-daily', 'open-gallery', 'open-levels', 'open-rank', 'open-settings', 'open-signin', 'open-skins', 'start']);
+        // `[WXG-T-1265]` 公告入口（`open-announcements`，隐藏态热区恒在册、点击归 shell 门控吞）⇒ 十二枚；
+        // `[WXG-T-1335 §3.5]` 咪豆热区 `cat-pet`（热区 = catBox）⇒ 十三枚。
+        expect([...new Set(ids)].sort()).toEqual(['bot-demo', 'carousel-next', 'carousel-prev', 'cat-pet', 'open-announcements', 'open-daily', 'open-gallery', 'open-levels', 'open-rank', 'open-settings', 'open-signin', 'open-skins', 'start']);
         expect(ids, '装扮馆入口已上提顶栏中档').toContain('open-skins');
         expect(ids, '签到入口回归（信封实装；旧 Q5① 退役口径作废）').toContain('open-signin');
         const before = r.shell.meta!.stamina;
@@ -592,7 +593,8 @@ describe('BeadsShell — 装扮馆 skins 弹窗：入口 · 卡区 · 珠面买�
 
     it('卡区：复用关卡详情木牌 · 槽序 = 珠面注册序 · 列几何走 SKIN_CARD_GRID', () => {
         const cs = cards();
-        expect(cs.map((b) => b.slot)).toEqual(skinHallStyleIds().map((_, i) => i));
+        // `[WXG-T-1335 §3.3]` 匠艺珠面注册后 8 款 2 页 ⇒ 第 0 页卡区 = 注册序前 4 款。
+        expect(cs.map((b) => b.slot)).toEqual(skinHallStyleIds().slice(0, 4).map((_, i) => i));
         const plate = levelDetailPlate();
         const expectedColW =
             (plate.w - SKIN_CARD_GRID.sideInset * 2 - SKIN_CARD_GRID.colGap * (SKIN_CARD_GRID.cols - 1))
@@ -631,7 +633,7 @@ describe('BeadsShell — 装扮馆 skins 弹窗：入口 · 卡区 · 珠面买�
         expect(rich.shell.tapMeta(ok.x, ok.y)).toBe(true);
         expect(rich.shell.overlay).toBe('skins');
         expect(rich.shell.play.beadStyle).toBe(SECOND_STYLE);
-        expect(rich.shell.meta!.coins).toBe(50);
+        expect(rich.shell.meta!.coins).toBe(50 + 30); // 余额 = 预留 50 + bead_collector_2 印章豆（[WXG-T-1335 §3.6] 拥有 2 款珠面解锁）
         expect(rich.shell.meta!.ownsBeadStyle(SECOND_STYLE)).toBe(true);
         expect(textsOf(rich)).toContain('穿戴中'); // 买断后同位改写态
 

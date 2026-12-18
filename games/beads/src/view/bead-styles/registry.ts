@@ -34,9 +34,13 @@
  *   ⛔ 循环序真源是 config 的 id 注册序；新增风格须同时挂绘制器，钮与循环自动跟随。
  */
 import {
+  AMBER_BEESWAX_STYLE_ID,
+  CELADON_CRACKLE_STYLE_ID,
+  CERAMIC_GLAZE_STYLE_ID,
   JELLY_STYLE_ID,
   MATTE_STYLE_ID,
   PEARL_STYLE_ID,
+  WOOD_LACQUER_STYLE_ID,
 } from '../../config/tuning.js';
 import { registeredStyleIds } from '../../config/bead-styles/registry.js';
 export { DEFAULT_BEAD_STYLE_ID, registeredStyleIds } from '../../config/bead-styles/registry.js';
@@ -81,10 +85,15 @@ const DIAGONAL_FACET_STYLE: BeadStyle = DIAGONAL_FACET;
 const MATTE_STYLE: BeadStyle = { ...FACET4, id: MATTE_STYLE_ID };
 const JELLY_STYLE: BeadStyle = { ...FACET4, id: JELLY_STYLE_ID };
 const PEARL_STYLE: BeadStyle = { ...FACET4, id: PEARL_STYLE_ID };
+// 阶段 3 器物匠艺 4 款（WXG-T-1335 P3-C4）：未定稿专属层集 ⇒ 矢量回退复用四棱（与 matte/jelly/pearl 同构）。
+const WOOD_LACQUER_STYLE: BeadStyle = { ...FACET4, id: WOOD_LACQUER_STYLE_ID };
+const CERAMIC_GLAZE_STYLE: BeadStyle = { ...FACET4, id: CERAMIC_GLAZE_STYLE_ID };
+const CELADON_CRACKLE_STYLE: BeadStyle = { ...FACET4, id: CELADON_CRACKLE_STYLE_ID };
+const AMBER_BEESWAX_STYLE: BeadStyle = { ...FACET4, id: AMBER_BEESWAX_STYLE_ID };
 
 /** 按 config 的 id 注册序装配绘制器；缺绘制器在模块装载时直接报错，不静默换档。 */
 const STYLE_BY_ID: ReadonlyMap<string, BeadStyle> = new Map(
-    [FACET4_STYLE, MATTE_STYLE, JELLY_STYLE, PEARL_STYLE, LINEART18_STYLE, DUAL13_STYLE, HANDDRAWN_STYLE, DIAGONAL_FACET_STYLE].map((s) => [s.id, s]),
+    [FACET4_STYLE, MATTE_STYLE, JELLY_STYLE, PEARL_STYLE, WOOD_LACQUER_STYLE, CERAMIC_GLAZE_STYLE, CELADON_CRACKLE_STYLE, AMBER_BEESWAX_STYLE, LINEART18_STYLE, DUAL13_STYLE, HANDDRAWN_STYLE, DIAGONAL_FACET_STYLE].map((s) => [s.id, s]),
 );
 const REGISTRY: readonly BeadStyle[] = Object.freeze(registeredStyleIds().map((id) => {
     const style = STYLE_BY_ID.get(id);

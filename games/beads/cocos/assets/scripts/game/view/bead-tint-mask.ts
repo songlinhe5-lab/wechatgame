@@ -19,9 +19,13 @@
 import { MASK_CANONICAL_SIZE, MASK_SCHEMA_VERSION, MASK_TILE_SUFFIX, type BeadMaskGauge, type BeadMaskKind } from '../../framework/index';
 import {
     BEAD_PITCH,
+    AMBER_BEESWAX_STYLE_ID,
+    CELADON_CRACKLE_STYLE_ID,
+    CERAMIC_GLAZE_STYLE_ID,
     JELLY_STYLE_ID,
     MATTE_STYLE_ID,
     PEARL_STYLE_ID,
+    WOOD_LACQUER_STYLE_ID,
     TILE_BLEED,
     TINT_LOD_MAX_UPSCALE,
     TINT_MASK_GAUGE_PIN,
@@ -30,8 +34,16 @@ import {
 /** 默认已定稿的风格（= 默认皮肤 `facet-4`）。 */
 export const TINT_MASK_STYLE_ID = 'facet-4';
 
-/** 所有已定稿并拥有专属 AI tint mask 的额外珠面风格。 */
-const EXTRA_TINT_STYLE_IDS: readonly string[] = [MATTE_STYLE_ID, JELLY_STYLE_ID, PEARL_STYLE_ID];
+/** 所有已定稿并拥有专属 AI tint mask 的额外珠面风格（阶段 3 P3-C4 追加器物匠艺 4 款 = 共 7 额外）。 */
+const EXTRA_TINT_STYLE_IDS: readonly string[] = [
+    MATTE_STYLE_ID,
+    JELLY_STYLE_ID,
+    PEARL_STYLE_ID,
+    WOOD_LACQUER_STYLE_ID,
+    CERAMIC_GLAZE_STYLE_ID,
+    CELADON_CRACKLE_STYLE_ID,
+    AMBER_BEESWAX_STYLE_ID,
+];
 
 /**
  * `[WXG-T-226 EP12-B4 / ADR-0029 DEC-4]` 放大回退判据（纯函数，⛔ 不读宿主状态）。
@@ -95,6 +107,46 @@ const MASK_ID_TABLE: Readonly<
             holeless: `mask__grid__holeless__v${MASK_SCHEMA_VERSION}`,
         },
     },
+    [WOOD_LACQUER_STYLE_ID]: {
+        bead: {
+            holed: `mask__bead__wood-lacquer__holed__v${MASK_SCHEMA_VERSION}`,
+            holeless: `mask__bead__wood-lacquer__holeless__v${MASK_SCHEMA_VERSION}`,
+        },
+        cell: {
+            holed: `mask__grid__holed__v${MASK_SCHEMA_VERSION}`,
+            holeless: `mask__grid__holeless__v${MASK_SCHEMA_VERSION}`,
+        },
+    },
+    [CERAMIC_GLAZE_STYLE_ID]: {
+        bead: {
+            holed: `mask__bead__ceramic-glaze__holed__v${MASK_SCHEMA_VERSION}`,
+            holeless: `mask__bead__ceramic-glaze__holeless__v${MASK_SCHEMA_VERSION}`,
+        },
+        cell: {
+            holed: `mask__grid__holed__v${MASK_SCHEMA_VERSION}`,
+            holeless: `mask__grid__holeless__v${MASK_SCHEMA_VERSION}`,
+        },
+    },
+    [CELADON_CRACKLE_STYLE_ID]: {
+        bead: {
+            holed: `mask__bead__celadon-crackle__holed__v${MASK_SCHEMA_VERSION}`,
+            holeless: `mask__bead__celadon-crackle__holeless__v${MASK_SCHEMA_VERSION}`,
+        },
+        cell: {
+            holed: `mask__grid__holed__v${MASK_SCHEMA_VERSION}`,
+            holeless: `mask__grid__holeless__v${MASK_SCHEMA_VERSION}`,
+        },
+    },
+    [AMBER_BEESWAX_STYLE_ID]: {
+        bead: {
+            holed: `mask__bead__amber-beeswax__holed__v${MASK_SCHEMA_VERSION}`,
+            holeless: `mask__bead__amber-beeswax__holeless__v${MASK_SCHEMA_VERSION}`,
+        },
+        cell: {
+            holed: `mask__grid__holed__v${MASK_SCHEMA_VERSION}`,
+            holeless: `mask__grid__holeless__v${MASK_SCHEMA_VERSION}`,
+        },
+    },
 };
 
 const MASK_TILE_ID_TABLE: Readonly<Record<string, Readonly<Record<BeadMaskGauge, string>>>> = {
@@ -111,6 +163,22 @@ const MASK_TILE_ID_TABLE: Readonly<Record<string, Readonly<Record<BeadMaskGauge,
         holeless: `mask__grid__holeless__v${MASK_SCHEMA_VERSION}${MASK_TILE_SUFFIX}`,
     },
     [PEARL_STYLE_ID]: {
+        holed: `mask__grid__holed__v${MASK_SCHEMA_VERSION}${MASK_TILE_SUFFIX}`,
+        holeless: `mask__grid__holeless__v${MASK_SCHEMA_VERSION}${MASK_TILE_SUFFIX}`,
+    },
+    [WOOD_LACQUER_STYLE_ID]: {
+        holed: `mask__grid__holed__v${MASK_SCHEMA_VERSION}${MASK_TILE_SUFFIX}`,
+        holeless: `mask__grid__holeless__v${MASK_SCHEMA_VERSION}${MASK_TILE_SUFFIX}`,
+    },
+    [CERAMIC_GLAZE_STYLE_ID]: {
+        holed: `mask__grid__holed__v${MASK_SCHEMA_VERSION}${MASK_TILE_SUFFIX}`,
+        holeless: `mask__grid__holeless__v${MASK_SCHEMA_VERSION}${MASK_TILE_SUFFIX}`,
+    },
+    [CELADON_CRACKLE_STYLE_ID]: {
+        holed: `mask__grid__holed__v${MASK_SCHEMA_VERSION}${MASK_TILE_SUFFIX}`,
+        holeless: `mask__grid__holeless__v${MASK_SCHEMA_VERSION}${MASK_TILE_SUFFIX}`,
+    },
+    [AMBER_BEESWAX_STYLE_ID]: {
         holed: `mask__grid__holed__v${MASK_SCHEMA_VERSION}${MASK_TILE_SUFFIX}`,
         holeless: `mask__grid__holeless__v${MASK_SCHEMA_VERSION}${MASK_TILE_SUFFIX}`,
     },
