@@ -1,12 +1,17 @@
 {
   "feature": "WXG-T-1327",
   "figmaPage": "821:71",
+  "layoutMode": "top-5col-grid",
   "sectionTitleId": "891:72",
-  "sectionTitleY": 126040,
-  "firstRowY": 126080,
-  "rowStep": 1120,
-  "labelX": 5372,
+  "sectionTitlePos": { "x": 0, "y": -6400 },
+  "rowsPerCol": 5,
+  "groupStrideX": 4400,
+  "startY": -6240,
+  "rowStepY": 1120,
+  "labelOffsetX": 0,
   "labelOffsetY": 460,
-  "cols": [5792, 6936, 8080],
-  "slotNames": ["A", "B", "C"]
+  "imageStartOffsetX": 420,
+  "imageStrideX": 1144,
+  "slotNames": ["A", "B", "C"],
+  "bounds": { "xMin": 0, "xMax": 21332, "yMin": -6400, "yMax": -736 }
 }
