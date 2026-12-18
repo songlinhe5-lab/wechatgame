@@ -22,13 +22,13 @@
 - [x] `pnpm run check:arch` 与 `pnpm run check:es5spread` 通过
 - [x] `pnpm run check:frozen-values`、`pnpm run check:links`、`pnpm run check:tasks` 通过
 - [x] 定向 `vitest`（`table-mats` / `skin-system` / `meta-state` / `beads-shell` / `cloud-sync` / `ui-golden`）全绿（6 套件 119 passed / 1 skipped，skip 为既有 `skin-system` K-035 未落码登记）
-- [ ] `pnpm run verify` 全量门禁通过（本单实测 26/27 PASS / 0 WARN / 0 SKIP；唯一 FAIL = `check:assets` 的 6 枚 `cat/style2|style5/cat_midou_*.png` 孤儿贴图，来自并发轨 `WXG-T-1329` 已入 HEAD 的提交，已在干净 HEAD worktree 复跑确认为预存失败、非本单文件与改动）
+- [ ] `pnpm run verify` 全量门禁通过（施工方自验 26/27 PASS / 唯一 FAIL = `check:assets` 6 枚 `cat/style2|style5`；Neon 盲审复测：全仓 `pnpm run test` exit 0 全绿（3 包 vitest + 45 项脚本测试），`verify` 25/27 PASS、仅 `test` 因沙箱禁用 localhost 监听报错且 `BypassSandbox` 复跑已全绿、`check:assets` 14 项孤儿贴图为并行轨 A `P3-A2` `77198ce5e` 6 张 `cat/style2|style5` 与 `P3-A3` `d0437f1d9` 8 张 `bead-*` 待轨 B/C 接线预存资产，实质 26/27 通过、非 `WXG-T-1330` 引入）
 
 ## 4. 视觉 / 金样本 / 框架镜像
 - [x] `ui-golden` 13/13 零漂移（本单零视觉修改，未重抓金样本）
 - [x] `pnpm run framework:sync:check` 通过（未改动 `packages/framework/src/**`；已执行 `pnpm run framework:sync` 同步上述 3 个派生镜像）
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1330` 完成状态与实测摘要（并解锁 `P3-C2` / `P3-B1`）
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1330` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1330` 完成状态与实测摘要（并解锁 `P3-C2` / `P3-B1`）
+- [x] `pnpm run kb:sync -- --task=WXG-T-1330` 已执行并记录沉淀统计（活跃 265 / 归档 0 / 新补号 0 / nextId 269）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证

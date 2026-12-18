@@ -98,7 +98,7 @@ export interface DailyPrepViewData {
 - **静底台面键白名单**（与 `registry.ts` 同文件导出）：
   - `export const SKIN_SURFACE_TOKEN_KEYS = Object.freeze(['background', 'panel', 'panelBorder', 'slot', 'slotBorder', 'slotDashed', 'cardPressed', 'cardDisabled', 'cardDisabledBorder'] as const);`
   - `export const TABLE_MAT_MAX_HSV_SATURATION = 0.12;`
-  - `export const TABLE_MAT_MIN_HSV_VALUE = 0.80;`
+  - `export const TABLE_MAT_MIN_HSV_VALUE = 0.78;`（用户 2026-12-18 拍板：§3.2 锁定 hex 中三枚 `slotDashed` 的 V 为 `0.7882–0.7961`——`#B8CBC2` 0.7961、`#BABDC9` 0.7882、`#CBC3B4` 0.7961——与原 `0.80` 冲突，保持 hex 与饱和度红线 `S_hsv <= 0.12` 不变，放宽明度下限至 `0.78`）
 - **5 款新台垫精确色值与定价**（定价归 `games/beads/src/config/tuning/menu.ts::SKIN_PRICES_COINS`，属 `[非冻结·playtest 可调参位]`）：
 
 | 顺序 | `id` | `label` | 定价 | 9 枚静底台面键精确 hex（其余字段继承 `DEFAULT_PALETTE`） |
@@ -113,8 +113,8 @@ export interface DailyPrepViewData {
 
 - 采用 **HSV 饱和度与明度公式**：`S_hsv = max === 0 ? 0 : (max - min) / max`、`V = max`（`r,g,b ∈ [0, 1]`）。
 - **门禁断言**：
-  1. 全池 7 款皮肤的 `background` 必须满足 `S_hsv <= 0.12` 且 `V >= 0.80`；
-  2. 新增 5 款台面垫与 `cool-violet` 的全部 9 枚 `SKIN_SURFACE_TOKEN_KEYS` 必须满足 `S_hsv <= 0.12` 且 `V >= 0.80`（既有默认 `warm-paper` 的历史 `panelBorder #E6DAC3` 为 `15.22%` 维持原值不改，以免破坏默认引用身份与既有金样本）；
+  1. 全池 7 款皮肤的 `background` 必须满足 `S_hsv <= 0.12` 且 `V >= 0.78`；
+  2. 新增 5 款台面垫与 `cool-violet` 的全部 9 枚 `SKIN_SURFACE_TOKEN_KEYS` 必须满足 `S_hsv <= 0.12` 且 `V >= 0.78`（用户 2026-12-18 拍板由原 `0.80` 放宽至 `0.78` 以匹配 §3.2 三枚 `slotDashed` 实测 V `0.7882–0.7961`；既有默认 `warm-paper` 的历史 `panelBorder #E6DAC3` 为 `15.22%` 维持原值不改，以免破坏默认引用身份与既有金样本）；
   3. 必须附带阳性负样本校验（例如 `#FF88AA` 必须被门禁判 FAIL，守 `K-060`）。
 
 ## 4. 文件变更白名单（Hard Whitelist）
@@ -130,6 +130,11 @@ export interface DailyPrepViewData {
 - `games/beads/src/config/tuning/menu.ts`
 - `production/specs/beads-phase3-contracts-and-table-mats/tasks.md`
 - `production/specs/beads-phase3-contracts-and-table-mats/checklist.md`
+- 机械派生同步件（随 `pnpm run framework:sync` 与索引刷新自动生成，不手改、无 `.meta` 变动）：
+  - `games/beads/cocos/assets/scripts/game/view/meta-types.ts`
+  - `games/beads/cocos/assets/scripts/game/config/skins/registry.ts`
+  - `games/beads/cocos/assets/scripts/game/config/tuning/menu.ts`
+  - `ctx/index.json`
 
 ### 明确禁止触碰
 - ⛔ 任何 `.scene` / `.prefab` / `.meta` 文件（L1），且禁止在 `games/beads/src/` 下新建 `.ts` 文件
@@ -151,8 +156,8 @@ export interface DailyPrepViewData {
 
 ### Scenario: 边界 / 空状态 / 越界输入（饱和度门禁与价格对齐）
 - **WHEN** 执行 HSV 饱和度机械门禁（含 `#FF88AA` 负样本）、核对 `SKIN_PRICES_COINS` 与非默认注册表、并用恰好等于售价（如 250 / 600 豆）的余额买断
-- **THEN** 5 款新台垫全部 9 枚静底键 `S_hsv <= 0.12` 且 `V >= 0.80`、负样本被拦截、`SKIN_PRICES_COINS` 与非默认注册表 1:1 双向覆盖、恰好够买时余额归零且买断成功
+- **THEN** 5 款新台垫全部 9 枚静底键 `S_hsv <= 0.12` 且 `V >= 0.78`、负样本被拦截、`SKIN_PRICES_COINS` 与非默认注册表 1:1 双向覆盖、恰好够买时余额归零且买断成功
 
 ### Scenario: 异常 / 不兼容状态（余额不足、重复买断、云合并与零视觉漂移）
 - **WHEN** 余额差 1 豆尝试购买、重复买断已拥有台垫、尝试买默认肤或未注册 id、以及 `mergeCloudMeta` 合并含新台垫 id 的远端档案
-- **THEN** 余额不足/重复/非法 id 均返回 `false` 且零扣款、`mergeCloudMeta` 保留双方 `ownedSkinIds` 并集、全量既有 `skin-system` / `meta-state` / `beads-shell` / `ui-golden`（13/13）全部绿灯零漂移
+- **THEN** 余额不足/未注册 id 返回 `false` 且零扣款；重复买断已拥有台垫与默认肤遵循既有 `MetaState.buySkin` 幂等早退（返回 `true`、零扣款、零新事件，且默认肤 `skinPrice === null`）、`mergeCloudMeta` 保留双方 `ownedSkinIds` 并集、全量既有 `skin-system` / `meta-state` / `beads-shell` / `ui-golden`（13/13）全部绿灯零漂移

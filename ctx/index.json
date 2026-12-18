@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "c882d3d8e94e0cebd33616f3873ce0e435af59875692c2caac92b2d698491c33",
+      "sha256": "5b6529f20c16ea1d751bf26308fb2c36d172dbbe0edd48803b17143cb2535e18",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 628335 17287 normal",
+          "summary": "1 production/TASKS-DETAIL.md 628656 17288 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "8a17e118977225e0a2ff372129fa79b7bfd967bb5ac720a7e65ddccfc7113ddb",
+      "sha256": "7059a65aebed0385b68f38bf58d810b19f6ac4da7e26f978b8d0cc865e4ecf12",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 602 行 / 193716 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 602 行 / 193843 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17287 行 / 628335 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17288 行 / 628656 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 129,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17288 · §WXG-T-1319=17135+12 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17289 · §WXG-T-1319=17135+12 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84044,17 +84044,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 628335,
-      "lines": 17287,
-      "sha256": "b7a708039f325b05b936748378bb651f3bf9bb6e5fedf1ee1ad5c3bb55b47af3",
+      "tokens": 628656,
+      "lines": 17288,
+      "sha256": "c2c2bb893c9db7174bdab06d6b68d29f25e067ccb4d463f9efe34a31b4a6cc88",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17288,
-          "tokens": 628318,
+          "endLine": 17289,
+          "tokens": 628639,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105264,8 +105264,8 @@
           "anchor": "§WXG-T-1330",
           "level": 2,
           "startLine": 17283,
-          "endLine": 17288,
-          "tokens": 289,
+          "endLine": 17289,
+          "tokens": 611,
           "summary": "目标与范围：阶段 3 轨 C 首包 P3-C1（收编 WXG-T-1234 逻辑与数据段），在零改动 UI 渲染、零重抓",
           "keywords": [
             "WXG"
@@ -105275,9 +105275,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 193716,
+      "tokens": 193843,
       "lines": 602,
-      "sha256": "9617a12e10218773fd06118d86a6201b81067bcc73c04459de5e3e32f0bdb1cb",
+      "sha256": "a725d1024b8815ec52299bb7b8d4b92a9c6206505d501b114532edceb9adb95f",
       "tier": "hot",
       "sections": [
         {
@@ -105285,7 +105285,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 603,
-          "tokens": 193708,
+          "tokens": 193834,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -152211,9 +152211,9 @@
     },
     {
       "path": "production/specs/beads-phase3-contracts-and-table-mats/checklist.md",
-      "tokens": 972,
+      "tokens": 1053,
       "lines": 34,
-      "sha256": "74dd8e0cc17967cdae6894b827dbe427a7b9e21dcefbb00911a251ce74d47c17",
+      "sha256": "9990a982943a422bf3fe539eefeaff24a7c30f25c7926026a781c6165efd89ab",
       "tier": "normal",
       "sections": [
         {
@@ -152221,7 +152221,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 35,
-          "tokens": 959,
+          "tokens": 1041,
           "summary": "关联：production/specs/beads-phase3-contracts-and-table-mats/sp",
           "keywords": [
             "Checklist",
@@ -152269,7 +152269,7 @@
           "level": 2,
           "startLine": 19,
           "endLine": 26,
-          "tokens": 255,
+          "tokens": 320,
           "summary": "[x] tests/table-mats.test.ts 真实断言正常路径、HSV 机械门禁（含负样本）、越界/余额不足",
           "keywords": [
             "tests",
@@ -152299,8 +152299,8 @@
           "level": 2,
           "startLine": 31,
           "endLine": 35,
-          "tokens": 99,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "tokens": 114,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -152314,17 +152314,17 @@
     },
     {
       "path": "production/specs/beads-phase3-contracts-and-table-mats/spec.md",
-      "tokens": 2908,
-      "lines": 158,
-      "sha256": "085f61ba77e217edf0f21aa299141c89fec07399fb36f4fcc42ea5463ca4cdd7",
+      "tokens": 3161,
+      "lines": 163,
+      "sha256": "21428c50bf6e312a6cfdfeab4294f7eb3590e69ac36a08633d087f523da0ee7b",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Beads Phase 3 Contracts & Table Mats Spec",
           "level": 1,
           "startLine": 1,
-          "endLine": 159,
-          "tokens": 2897,
+          "endLine": 164,
+          "tokens": 3150,
           "summary": "Feature: beads-phase3-contracts-and-table-mats",
           "keywords": [
             "Beads",
@@ -152368,7 +152368,7 @@
           "level": 2,
           "startLine": 28,
           "endLine": 119,
-          "tokens": 1367,
+          "tokens": 1477,
           "summary": "",
           "keywords": [
             "接口",
@@ -152396,7 +152396,7 @@
           "level": 3,
           "startLine": 93,
           "endLine": 111,
-          "tokens": 717,
+          "tokens": 793,
           "summary": "⛔ L1 工程纪律：不得在 games/beads/src/ 下新建 .ts 文件（避免无编辑器环境下产生 .ts.me",
           "keywords": [
             "games",
@@ -152412,7 +152412,7 @@
           "level": 3,
           "startLine": 112,
           "endLine": 119,
-          "tokens": 182,
+          "tokens": 216,
           "summary": "采用 HSV 饱和度与明度公式：S_hsv = max === 0 ? 0 : (max - min) / max、V ",
           "keywords": [
             "HSV",
@@ -152427,8 +152427,8 @@
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
           "startLine": 120,
-          "endLine": 139,
-          "tokens": 259,
+          "endLine": 144,
+          "tokens": 351,
           "summary": "执行端仅允许新增或修改以下列明路径；任何未列入文件均视为越界。",
           "keywords": [
             "Hard",
@@ -152456,8 +152456,8 @@
           "anchor": "§允许修改",
           "level": 3,
           "startLine": 127,
-          "endLine": 133,
-          "tokens": 67,
+          "endLine": 138,
+          "tokens": 159,
           "summary": "games/beads/src/view/meta-types.ts",
           "keywords": [
             "games",
@@ -152471,8 +152471,8 @@
         {
           "anchor": "§明确禁止触碰",
           "level": 3,
-          "startLine": 134,
-          "endLine": 139,
+          "startLine": 139,
+          "endLine": 144,
           "tokens": 132,
           "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1），且禁止在 games/beads/src/ 下",
           "keywords": [
@@ -152487,8 +152487,8 @@
         {
           "anchor": "§5 Out of Scope（明确不做）",
           "level": 2,
-          "startLine": 140,
-          "endLine": 145,
+          "startLine": 145,
+          "endLine": 150,
           "tokens": 88,
           "summary": "❌ 装扮馆「珠面 台面垫」双页签与翻页器 UI（归 P3-B1）",
           "keywords": [
@@ -152500,9 +152500,9 @@
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 146,
-          "endLine": 159,
-          "tokens": 430,
+          "startLine": 151,
+          "endLine": 164,
+          "tokens": 480,
           "summary": "",
           "keywords": [
             "WHEN",
@@ -152513,8 +152513,8 @@
         {
           "anchor": "§Scenario: 正常主路径（注册表、买断、切肤与留存）",
           "level": 3,
-          "startLine": 148,
-          "endLine": 151,
+          "startLine": 153,
+          "endLine": 156,
           "tokens": 107,
           "summary": "WHEN 玩家依次使用充足豆子调用 MetaState.buySkin(id) 买断 5 款新台面垫并切换 settin",
           "keywords": [
@@ -152529,8 +152529,8 @@
         {
           "anchor": "§Scenario: 边界 / 空状态 / 越界输入（饱和度门禁与价格对齐）",
           "level": 3,
-          "startLine": 152,
-          "endLine": 155,
+          "startLine": 157,
+          "endLine": 160,
           "tokens": 121,
           "summary": "WHEN 执行 HSV 饱和度机械门禁（含 #FF88AA 负样本）、核对 SKIN_PRICES_COINS 与非默认",
           "keywords": [
@@ -152545,9 +152545,9 @@
         {
           "anchor": "§Scenario: 异常 / 不兼容状态（余额不足、重复买断、云合并与零视觉漂移）",
           "level": 3,
-          "startLine": 156,
-          "endLine": 159,
-          "tokens": 120,
+          "startLine": 161,
+          "endLine": 164,
+          "tokens": 170,
           "summary": "WHEN 余额差 1 豆尝试购买、重复买断已拥有台垫、尝试买默认肤或未注册 id、以及 mergeCloudMeta 合",
           "keywords": [
             "Scenario",
