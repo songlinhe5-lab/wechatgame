@@ -1,0 +1,29 @@
+{
+  "feature": "WXG-T-1327",
+  "note": "22关已A1-A4全绿确认，最后3关(L00022/L00024/L00064)已重绘待拍板",
+  "fileKey": "PBIK3RbfGlfzFsAnd97ZsP",
+  "levels": [
+    {
+      "uid": "L00024",
+      "name": "兔子",
+      "chosenSlot": "A",
+      "nodeId": "902:72",
+      "candidates": {
+        "A": "902:72",
+        "B": "902:75",
+        "C": "902:76"
+      }
+    },
+    {
+      "uid": "L00064",
+      "name": "曲奇",
+      "chosenSlot": "C",
+      "nodeId": "902:79",
+      "candidates": {
+        "A": "902:77",
+        "B": "902:78",
+        "C": "902:79"
+      }
+    }
+  ]
+}

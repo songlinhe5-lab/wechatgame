@@ -1,11 +1,57 @@
 {
   "batch": "D1",
   "lockedAt": "2026-12-18",
+  "note": "stats=写盘现值重算终版（T-Fix-02）；draftStats 为抽卡/矢量草稿（非终版，PNG 保留备查）",
   "levels": [
-    { "uid": "L00001", "variant": "v1", "figmaNode": "884:71", "stats": "L00001-v1.stats.json" },
-    { "uid": "L00002", "variant": "v1", "figmaNode": "reuse-821-v1", "stats": "L00002-v1.stats.json", "note": "Stage A 矢量复量化" },
-    { "uid": "L00004", "variant": "v1", "figmaNode": "884:84", "stats": "L00004-v1.stats.json" },
-    { "uid": "L00022", "variant": "v2", "figmaNode": "884:155", "stats": "L00022-v2.stats.json" },
-    { "uid": "L00024", "variant": "v2", "figmaNode": "884:168", "stats": "L00024-v2.stats.json" }
+    {
+      "uid": "L00001",
+      "variant": "final",
+      "figmaNode": "897:71",
+      "chosenSlot": "C",
+      "stats": "L00001-final.stats.json",
+      "draftVariant": "v1",
+      "draftFigmaNode": "884:71",
+      "draftStats": "L00001-v1.stats.json"
+    },
+    {
+      "uid": "L00002",
+      "variant": "final",
+      "figmaNode": "899:71",
+      "chosenSlot": "A",
+      "stats": "L00002-final.stats.json",
+      "draftVariant": "v1",
+      "draftFigmaNode": "reuse-821-v1",
+      "draftStats": "L00002-v1.stats.json"
+    },
+    {
+      "uid": "L00004",
+      "variant": "final",
+      "figmaNode": "897:79",
+      "chosenSlot": "C",
+      "stats": "L00004-final.stats.json",
+      "draftVariant": "v1",
+      "draftFigmaNode": "884:84",
+      "draftStats": "L00004-v1.stats.json"
+    },
+    {
+      "uid": "L00022",
+      "variant": "final",
+      "figmaNode": "903:71",
+      "chosenSlot": "A",
+      "stats": "L00022-final.stats.json",
+      "draftVariant": "v2",
+      "draftFigmaNode": "884:155",
+      "draftStats": "L00022-v2.stats.json"
+    },
+    {
+      "uid": "L00024",
+      "variant": "final",
+      "figmaNode": "902:72",
+      "chosenSlot": "A",
+      "stats": "L00024-final.stats.json",
+      "draftVariant": "v2",
+      "draftFigmaNode": "884:168",
+      "draftStats": "L00024-v2.stats.json"
+    }
   ]
 }

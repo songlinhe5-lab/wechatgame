@@ -27,6 +27,8 @@
 - [ ] 门禁⑥ DI 全池唯一；门禁⑫ 章内跃迁 ≤2.0×（贴边候选有读数佐证）；门禁⑧/⑪ 无新增硬红
 - [ ] `pnpm run levels:sync` + `framework:sync` 已跑，两镜像一致
 - [ ] `difficulty`/`powerups-account` 夹具按新真源重录（非放宽断言，注释注明 Stage D 重录）
+- [x] **（T-Fix-01 补记）金样重抓两遍确定性自证读数**（2026-12-18 · HEAD `59b9d9833`，`ui-golden-capture.ts --dump` 实跑）：脚本内置两遍 `runAllUiGoldenStates()` 逐态 sha 全等断言 = PASS；十一态 total/sha 与在库夹具（capturedFrom `01aedebd5`）逐条全等，仅 capturedFrom 行漂移 ⇒ 已 `git checkout` 还原，夹具本体零改动。读数：main-menu 2701 / level-select 11245 / level-select-mid 11245 / settings 2755 / signin 2762 / play 708 / pause 775 / clear 502 / fail 763 / sprint-settle 1940 / finish 771。K-051 视觉变更登记见 `docs/architecture/ui-architecture-beads.md` §12（随 25 关数据漂移，非 UI 代码变更）。
+- [x] **（T-Fix-01 补记）`menu-thumb-primitives.test.ts` 参照流改动归因**：改动仅测试参照流复算（`fullGeo` 由名义盘幅改为按有墨包围盒 contain-fit），判据源 `levelThumbInkBounds` 为 **Base `2cc324bcf` 已有导出**（`menu-signage.ts` L458，`git show` 核对），本阶段 `menu-signage.ts` 零改动（`git diff 2cc324bcf..HEAD --stat` 仅测试文件 +14/−8）⇒ 非新增 src API，属随 25 关数据漂移的最小联动。验证：`vitest run tests/ui-golden.test.ts tests/menu-thumb-primitives.test.ts tests/level-flow-quality.test.ts` = 3 files / 50 tests PASS（2026-12-18）。
 
 ## 4. 自动化门禁与收尾
 

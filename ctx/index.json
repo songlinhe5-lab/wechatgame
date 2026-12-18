@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "6d8d4178ad382e97e74f1f714e3c44fc2f8304e97711d996c1b644b2e72fda22",
+      "sha256": "3adbc196a3eaaa19da8b60853afaaa358d3ea84c450e1fb8e3bda4c9bc51f98f",
       "tier": "normal",
       "sections": [
         {
@@ -21789,33 +21789,33 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-struct-regen-20261218/README.md",
-      "tokens": 249,
-      "lines": 17,
-      "sha256": "4b69be9d2850a1e330dba927e3f5c245b1de64e4e9f2680bf6d3ab555c86a244",
+      "tokens": 538,
+      "lines": 22,
+      "sha256": "63d6e07a165f251aa29ab533f85c8170d4231224272861c2eb8c9cc132455b22",
       "tier": "normal",
       "sections": [
         {
-          "anchor": "§WXG-T-1327 · Stage D 25 关重绘生珠面（Figma 矢量管线）",
+          "anchor": "§WXG-T-1327 · Stage D 25 关重绘生珠面（Figma AI 管线 · Flare 光栅抽卡 + 重量化）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17,
-          "tokens": 228,
+          "endLine": 22,
+          "tokens": 509,
           "summary": "交接包：production/specs/beads-stage-d-regen/",
           "keywords": [
             "WXG",
             "Stage",
             "Figma",
+            "Flare",
             "production",
-            "specs",
-            "beads"
+            "specs"
           ]
         },
         {
           "anchor": "§批次进度",
           "level": 2,
-          "startLine": 9,
-          "endLine": 17,
-          "tokens": 102,
+          "startLine": 10,
+          "endLine": 22,
+          "tokens": 231,
           "summary": "T0 ✅ 完成 HEAD 5ddcdbc8、工作树净、level-face-review 基线 207/33 warn",
           "keywords": [
             "HEAD",
@@ -153228,17 +153228,17 @@
     },
     {
       "path": "production/specs/beads-stage-d-regen/checklist.md",
-      "tokens": 855,
-      "lines": 41,
-      "sha256": "5c519d3b17c79a387adab51b9dc69277ded73f67d3c7babf57acf1b0b14f6c8b",
+      "tokens": 1233,
+      "lines": 43,
+      "sha256": "9fa92aa8dcf10ffeb08b45a1d3fa0357f51472cac2de4e511707ac75004b3351",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Stage D 25 关重绘生珠面 · Checklist",
           "level": 1,
           "startLine": 1,
-          "endLine": 42,
-          "tokens": 842,
+          "endLine": 44,
+          "tokens": 1220,
           "summary": "执行端逐项勾选并回报；盲审端按本清单零信任核验。拍板门（T6）与写盘门（T7）必须有用户确认记录。",
           "keywords": [
             "Stage",
@@ -153280,8 +153280,8 @@
           "anchor": "§3 拍板与写盘",
           "level": 2,
           "startLine": 22,
-          "endLine": 30,
-          "tokens": 181,
+          "endLine": 32,
+          "tokens": 560,
           "summary": "[ ] T6 contact-sheet 离线可开、可筛选、含 blocked 单列；用户拍板记录（导出 JSON 或对",
           "keywords": [
             "contact",
@@ -153294,8 +153294,8 @@
         {
           "anchor": "§4 自动化门禁与收尾",
           "level": 2,
-          "startLine": 31,
-          "endLine": 42,
+          "startLine": 33,
+          "endLine": 44,
           "tokens": 217,
           "summary": "[ ] pnpm --filter @wxgame/beads exec vitest run tests/mispla",
           "keywords": [
@@ -153311,17 +153311,17 @@
     },
     {
       "path": "production/specs/beads-stage-d-regen/spec.md",
-      "tokens": 2888,
-      "lines": 130,
-      "sha256": "917d417c376780f026c6c265b2cece01fcbd3c5aceca3d41e12fbed2b5101421",
+      "tokens": 3317,
+      "lines": 135,
+      "sha256": "8bc1c67d3f0084c674efc53912ca1e5e3030766715ef64d6ba447832a10f9dc9",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Stage D 25 关重绘生珠面（Figma 矢量管线）Spec",
           "level": 1,
           "startLine": 1,
-          "endLine": 131,
-          "tokens": 2870,
+          "endLine": 136,
+          "tokens": 3299,
           "summary": "Feature: beads-stage-d-regen",
           "keywords": [
             "Stage",
@@ -153365,8 +153365,8 @@
           "anchor": "§3 接口、数据与数值契约",
           "level": 2,
           "startLine": 29,
-          "endLine": 84,
-          "tokens": 1227,
+          "endLine": 88,
+          "tokens": 1548,
           "summary": "",
           "keywords": [
             "接口",
@@ -153377,8 +153377,8 @@
           "anchor": "§3.1 目标清单（25 关，`L00035` 双命中；share = 现盘最大色频占比）",
           "level": 3,
           "startLine": 31,
-          "endLine": 60,
-          "tokens": 500,
+          "endLine": 62,
+          "tokens": 581,
           "summary": "D1 L00001 爱心 18×19 233 4 0.53 非全错",
           "keywords": [
             "L00035",
@@ -153392,8 +153392,8 @@
         {
           "anchor": "§3.2 提示词硬约束（每关 Prompt 必含，追加进 `prompt-tier-spec.md` §4 自检面）",
           "level": 3,
-          "startLine": 61,
-          "endLine": 66,
+          "startLine": 63,
+          "endLine": 68,
           "tokens": 231,
           "summary": "1. 主色占比 ≤45%（防非全错，K-236 留 5pp 余量）：最大单色 ≤ floor(0.45N)；主体过大用副",
           "keywords": [
@@ -153408,9 +153408,9 @@
         {
           "anchor": "§3.3 管线 B（Figma）执行契约",
           "level": 3,
-          "startLine": 67,
-          "endLine": 72,
-          "tokens": 204,
+          "startLine": 69,
+          "endLine": 76,
+          "tokens": 444,
           "summary": "前置：读 figma-use + figma-generate-design 技能；FIGMA_API_KEY 走 RE",
           "keywords": [
             "Figma",
@@ -153424,8 +153424,8 @@
         {
           "anchor": "§3.4 preflight 四断言（每候选硬验，任一不过 ⇒ 判废重出/画布精修）",
           "level": 3,
-          "startLine": 73,
-          "endLine": 79,
+          "startLine": 77,
+          "endLine": 83,
           "tokens": 80,
           "summary": "A1 pattern 8邻独豆数 = 0；",
           "keywords": [
@@ -153440,8 +153440,8 @@
         {
           "anchor": "§3.5 写盘后收口契约（每批拍板执行时）",
           "level": 3,
-          "startLine": 80,
-          "endLine": 84,
+          "startLine": 84,
+          "endLine": 88,
           "tokens": 96,
           "summary": "beads-bot --patch 重定价全部 cleared=true/blockers=[]；门禁⑥ DI 全池唯一",
           "keywords": [
@@ -153456,9 +153456,9 @@
         {
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
-          "startLine": 85,
-          "endLine": 105,
-          "tokens": 341,
+          "startLine": 89,
+          "endLine": 110,
+          "tokens": 449,
           "summary": "",
           "keywords": [
             "Hard",
@@ -153469,8 +153469,8 @@
         {
           "anchor": "§允许新增",
           "level": 3,
-          "startLine": 87,
-          "endLine": 90,
+          "startLine": 91,
+          "endLine": 94,
           "tokens": 51,
           "summary": "production/specs/beads-stage-d-regen/{spec,tasks,checklist}.",
           "keywords": [
@@ -153485,9 +153485,9 @@
         {
           "anchor": "§允许修改",
           "level": 3,
-          "startLine": 91,
-          "endLine": 98,
-          "tokens": 132,
+          "startLine": 95,
+          "endLine": 103,
+          "tokens": 240,
           "summary": "games/beads/design/levels/singles/*.json（仅 §3.1 的 25 关）",
           "keywords": [
             "§3.1",
@@ -153501,8 +153501,8 @@
         {
           "anchor": "§明确禁止触碰",
           "level": 3,
-          "startLine": 99,
-          "endLine": 105,
+          "startLine": 104,
+          "endLine": 110,
           "tokens": 140,
           "summary": "⛔ 任何 .scene / .prefab / .meta（L1）；⛔ 伪造编辑器产物",
           "keywords": [
@@ -153515,8 +153515,8 @@
         {
           "anchor": "§5 Out of Scope（明确不做）",
           "level": 2,
-          "startLine": 106,
-          "endLine": 113,
+          "startLine": 111,
+          "endLine": 118,
           "tokens": 110,
           "summary": "❌ 其余 182 关（含 Stage B/C 已收口关）的任何改动",
           "keywords": [
@@ -153529,8 +153529,8 @@
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 114,
-          "endLine": 131,
+          "startLine": 119,
+          "endLine": 136,
           "tokens": 368,
           "summary": "",
           "keywords": [
@@ -153542,8 +153542,8 @@
         {
           "anchor": "§Scenario: 正常主路径（逐批）",
           "level": 3,
-          "startLine": 116,
-          "endLine": 119,
+          "startLine": 121,
+          "endLine": 124,
           "tokens": 100,
           "summary": "WHEN 某批 5 关按 §3.2 Prompt 生矢量图并经 figma-to-bead.py 出豆，四断言 A1–A",
           "keywords": [
@@ -153558,8 +153558,8 @@
         {
           "anchor": "§Scenario: 边界 / 卡线",
           "level": 3,
-          "startLine": 120,
-          "endLine": 123,
+          "startLine": 125,
+          "endLine": 128,
           "tokens": 65,
           "summary": "WHEN 候选 share 落在 0.44–0.50 或 N 距档界 <0.2（K-227）",
           "keywords": [
@@ -153573,8 +153573,8 @@
         {
           "anchor": "§Scenario: 异常 / 不兼容",
           "level": 3,
-          "startLine": 124,
-          "endLine": 127,
+          "startLine": 129,
+          "endLine": 132,
           "tokens": 95,
           "summary": "WHEN Figma API 失败、矢量图出透明/渐变件、碎簇贪心不可收敛、或 A1–A4 连续 2 次重出仍不过",
           "keywords": [
@@ -153589,8 +153589,8 @@
         {
           "anchor": "§Scenario: 全量收口",
           "level": 3,
-          "startLine": 128,
-          "endLine": 131,
+          "startLine": 133,
+          "endLine": 136,
           "tokens": 69,
           "summary": "WHEN 25 关全部拍板写盘完成",
           "keywords": [
@@ -153603,9 +153603,9 @@
     },
     {
       "path": "production/specs/beads-stage-d-regen/tasks.md",
-      "tokens": 2623,
+      "tokens": 2570,
       "lines": 70,
-      "sha256": "1bfffde48e8a832e3589439eae039f5f33ca3d63c4c9def62f2c66970ac5007a",
+      "sha256": "21c3a81221afc1e65c07909fa3e1ccb272785faed4c64076f7388eb0166b0733",
       "tier": "normal",
       "sections": [
         {
@@ -153613,7 +153613,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 71,
-          "tokens": 2611,
+          "tokens": 2558,
           "summary": "执行端启动指令（复制给 Cursor）：",
           "keywords": [
             "Stage",
@@ -153769,8 +153769,8 @@
           "level": 2,
           "startLine": 64,
           "endLine": 71,
-          "tokens": 783,
-          "summary": "[ ] T-Fix-01（P1｜白名单越界补正）：tests/level-flow-quality.test.ts、te",
+          "tokens": 730,
+          "summary": "[x] T-Fix-01（P1｜白名单越界补正）：tests/level-flow-quality.test.ts、te",
           "keywords": [
             "Review",
             "Fix",

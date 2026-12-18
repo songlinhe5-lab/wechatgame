@@ -89,6 +89,31 @@ export function runStageDAssert(stats) {
 }
 
 function main() {
+  if (process.argv[2] === '--reconcile') {
+    // T-Fix-02 验证：25 份 candidates/<uid>-final.stats.json 的 pattern 必须与写盘 singles 逐关全等，
+    // 且归档断言（A1–A3 + 盘上 misplaced A4）全 PASS。
+    const uids = [
+      'L00001', 'L00002', 'L00004', 'L00022', 'L00024',
+      'L00035', 'L00042', 'L00051', 'L00058', 'L00064',
+      'L00003', 'L00017', 'L00028', 'L00030', 'L00033',
+      'L00044', 'L00062', 'L00111', 'L00126', 'L00168',
+      'L00133', 'L00135', 'L00144', 'L00188', 'L00208',
+    ];
+    const dir = dirname(fileURLToPath(import.meta.url));
+    let bad = 0;
+    for (const uid of uids) {
+      const stats = JSON.parse(readFileSync(resolve(dir, 'candidates', `${uid}-final.stats.json`), 'utf8'));
+      const single = JSON.parse(readFileSync(resolve(dir, '../../../../design/levels/singles', `${uid}.json`), 'utf8'));
+      const same = JSON.stringify(stats.pattern) === JSON.stringify(single.pattern);
+      const a = runStageDAssert(stats);
+      const pass = same && [a.A1, a.A2, a.A3].every((s) => s.startsWith('PASS')) &&
+        String(stats.assertions?.A4 ?? '').startsWith('PASS');
+      if (!pass) bad++;
+      console.log(`${uid}: pattern==singles ${same ? 'OK' : 'DRIFT'} | A1 ${a.A1.split(' ')[0]} A2 ${a.A2.split(' ')[0]} A3 ${a.A3.split(' ')[0]} A4 ${String(stats.assertions?.A4 ?? '-').split(' ')[0]}`);
+    }
+    console.log(bad === 0 ? `RECONCILE PASS（25/25 stats.pattern == singles.pattern，断言全绿）` : `⛔ RECONCILE FAIL：${bad} 关异常`);
+    process.exit(bad === 0 ? 0 : 1);
+  }
   const path = process.argv[2];
   if (!path) {
     console.error('Usage: node stage-d-assert.mjs <stats.json>');

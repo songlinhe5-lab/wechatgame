@@ -58,6 +58,8 @@ Stage C 后全库审阅页仍报三类结构问题：**①错豆独豆 1（L0003
 | D5 | L00188 | 琥珀 | 35×35 | 535 | 9 | 0.26 | 正位独豆×3 |
 | D5 | L00208 | 拉面 | 39×39 | 524 | 10 | 0.22 | 正位独豆×1 |
 
+> **注记（T-Fix-03，用户 2026-12-18 拍板）**：`L00188` 重绘后 N=312、档位 **T2→T1**（tier=1、time=275s），§2「档位区间不变」对该关**豁免接受**；四断言与盘上 misplaced 实测全绿（见 `candidates/L00188-final.stats.json`）。
+
 ### 3.2 提示词硬约束（每关 Prompt 必含，追加进 `prompt-tier-spec.md` §4 自检面）
 
 1. **主色占比 ≤45%**（防非全错，K-236 留 5pp 余量）：最大单色 ≤ `floor(0.45N)`；主体过大用副色**物理分区整片双色**切分（K-235，⛔ 细条纹/棋盘）；D1/D2 批 C=4–5 关必须增色或分区（K-234 优先补远族色）。
@@ -69,6 +71,8 @@ Stage C 后全库审阅页仍报三类结构问题：**①错豆独豆 1（L0003
 - 前置：读 `figma-use` + `figma-generate-design` 技能；`FIGMA_API_KEY` 走 REST（`wxgame-figma` 口径，不需 MCP 座位）。
 - 每关：`generate_vector_illustration`（按 §3.2 Prompt）→ `get_screenshot` 导出 PNG → `figma-to-bead.py`（`--target-n` 等比对齐、`mode + notrim=1`、保留最大 4 连通主体、`≤2` 碎点同化 4 邻域主色、`--keep-chars` 保护母版已有点缀）→ 豆面写回 `512×512` `BeadGrid` 画板（`bead_<r>_<c>_<#HEX>`）供目视微调。
 - 色板：22 关 `palette:"artkal-s"` + `paletteCodes`（字符 1..C 连续）；`L00133/L00135/L00144` demo 色板关**不写** `palette` 字段、pattern 用实际 demo 索引字符（`L00121` 先例）。
+- **偏差裁定（T-Fix-05，2026-12-18）**：实际执行管线 = Figma AI `generate_image`（gpt-image-2.5-flare）三槽光栅抽卡 + REST 导出 + `figma-to-bead.py` 重量化（用户 2026-12-18 拍板模型锁定，见 `memory/MEMORY.md`「拼豆 Stage D Figma 三槽抽卡模型锁定」+ `GACHA-WORKFLOW.md`）；纯矢量 `generate_vector_illustration` 仅产出 D1/D2 早期草稿（非终版）。四断言 A1–A4 与写盘收口契约不变，终版证据链 = `candidates/<uid>-final.stats.json`（T-Fix-02）。
+- **偏差裁定（T-Fix-04，用户 2026-12-18 拍板追认）**：`L00133/L00135/L00144` 已转 `palette:"artkal-s"` + `paletteCodes`（6/7/8 色），方向 = 色板统一，**追认**本条「demo 色板不写 palette」对这三关不再适用；demo 色板先例仅存 `L00121`。
 
 ### 3.4 preflight 四断言（每候选硬验，任一不过 ⇒ 判废重出/画布精修）
 
@@ -93,6 +97,7 @@ Stage C 后全库审阅页仍报三类结构问题：**①错豆独豆 1（L0003
 - `games/beads/src/config/levels-data.ts`、`games/beads/cocos/assets/scripts/game/config/levels-data.ts`（仅经 sync 脚本再生）
 - `games/beads/design/levels/review/face-review.json`
 - `games/beads/tests/difficulty.test.ts`、`games/beads/tests/powerups-account.test.ts`（仅夹具数值重录）
+- `games/beads/tests/level-flow-quality.test.ts`、`games/beads/tests/menu-thumb-primitives.test.ts`、`games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`、`docs/architecture/ui-architecture-beads.md`、`memory/*`（T-Fix-01 补正：仅限随 25 关数据漂移的最小联动——金样重抓 + K-051 视觉变更登记 + 夹具重锚，⛔ 不得借道改断言本体或 src）
 - `production/TASKS.md`、`production/TASKS-DETAIL.md`（台账回填）
 - `ctx/*`（钩子自动生成）
 
