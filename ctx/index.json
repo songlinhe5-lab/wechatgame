@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "413817c478f820a9c675b0d0f69a9c811eae3ae210f1a3724c884f5772269201",
+      "sha256": "fa8babe155e16a13319584b965bfef4a9f37eb4ea98357571ca694c6ed958faf",
       "tier": "normal",
       "sections": [
         {
@@ -449,7 +449,7 @@
           "startLine": 1,
           "endLine": 150,
           "tokens": 4582,
-          "summary": "生成：2026-12-18 · 由 tools/scripts/build-context-index.mjs 自动生成",
+          "summary": "生成：2026-12-19 · 由 tools/scripts/build-context-index.mjs 自动生成",
           "keywords": [
             "ctx",
             "BUDGET",
@@ -153623,17 +153623,17 @@
     },
     {
       "path": "production/specs/beads-phase3-final-assembly/tasks.md",
-      "tokens": 2246,
-      "lines": 79,
-      "sha256": "6f4b268d7844e592acec2f8d182e0c2a60ca3ca090447153e12b51816384a6d3",
+      "tokens": 2607,
+      "lines": 82,
+      "sha256": "4dedaeedd4570295934c054613a984310bf4260177910ee41e7da1753fea172a",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: Beads Phase 3 Craft Bead Styles & Full Shell Assembly (`P3-C4`)",
           "level": 1,
           "startLine": 1,
-          "endLine": 80,
-          "tokens": 2227,
+          "endLine": 83,
+          "tokens": 2589,
           "summary": "关联 Spec：production/specs/beads-phase3-final-assembly/spec.md",
           "keywords": [
             "P3-C4",
@@ -153693,8 +153693,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 77,
-          "endLine": 80,
-          "tokens": 38,
+          "endLine": 83,
+          "tokens": 399,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

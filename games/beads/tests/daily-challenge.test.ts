@@ -791,8 +791,9 @@ describe('WXG-T-1190 Scenario 5 · 跨午夜开局键锁定', () => {
     expect(game.snapshot.clearPanelVisible).toBe(true);
     expect(r.submitCalls).toEqual([['daily', '2026-12-6', game.snapshot.score]]);
     expect(shell.meta!.dailyClearedDate).toBe('2026-12-6'); // 连胜/发豆按开局键入账
-    expect(shell.meta!.coins).toBe(150); // 100 + 30 首通豆 + 20 first_clear 印章豆（daily_first 按次日视角不亮）
-    expect(shell.meta!.dailyClearedToday).toBe(false); // 次日视角：昨日已通、今日未通
+    expect(shell.meta!.coins).toBe(175); // 100 + 30 首通豆 + 20 first_clear + 25 daily_first（盲审 P2-1 改「曾通关」口径后跨午夜即亮）
+    expect(shell.meta!.unlockedStampIds).toContain('daily_first');
+    expect(shell.meta!.dailyClearedToday).toBe(false); // 次日视角：昨日已通、今日未通（红点腿仍用当日口径）
     shell.dispose();
   });
 });

@@ -2656,7 +2656,9 @@ export class BeadsShell implements Game {
             ownedBeadStyleCount: save.ownedBeadStyleIds.length,
             maxComboTierReached: this._maxComboTierReached,
             artisanOrderCount: save.artisanOrderUids.length,
-            hasDailyClear: m.dailyClearedToday,
+            // 印章判据 = 「曾完成每日挑战」（desc：完成 1 次），⛔ 当日口径：
+            // 跨午夜通关与阶段 3 上线前已通关的老玩家不得被要求再通一次（盲审 P2-1）。
+            hasDailyClear: m.dailyClearedDate !== '',
             catPetTotalDays: m.catPetTotalDays,
             signinClaims: save.signinClaims,
             weeklyChestClaims: save.weeklyChestClaims,

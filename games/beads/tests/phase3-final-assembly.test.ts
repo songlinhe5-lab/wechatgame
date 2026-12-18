@@ -412,6 +412,18 @@ describe('WXG-T-1335 P3-C4 · 备料单与印章闭环', () => {
         expect(shellLayout(r2.shell, 'signin').buttons.some((b) => b.id === 'daily-prep-swap')).toBe(false);
         r2.shell.dispose();
     });
+
+    it('daily_first 印章按「曾通关」口径：过去日期首通也解锁（⛔ 当日口径，盲审 P2-1）', () => {
+        const r = rig({ seedMeta: { coins: 0 } });
+        const shell = r.shell;
+        const m = shell.meta!;
+        // 跨午夜/老玩家态：首通落在非今日 ⇒ dailyClearedToday=false 但日期键非空。
+        m.recordDailyClear('2000-01-01', 100);
+        expect(m.dailyClearedToday).toBe(false);
+        (shell as unknown as { _evaluateAndUnlockStamps: () => void })._evaluateAndUnlockStamps();
+        expect(m.unlockedStampIds).toContain('daily_first');
+        shell.dispose();
+    });
 });
 
 // ══════════════ Scenario D · 无 meta 宿主降级 ══════════════

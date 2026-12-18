@@ -77,3 +77,6 @@
 ## Review Fix Queue
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
+
+- [x] T-Fix-P2-1（盲审 P2 · 已修）：`beads-shell.ts` `_evaluateAndUnlockStamps` 的 `hasDailyClear` 取 `dailyClearedToday` 为当日口径 ⇒ 跨午夜通关与上线前已首通的老玩家需再通一次才解锁 `daily_first`。改 `m.dailyClearedDate !== ''`（曾通关，对齐印章 desc「完成 1 次每日挑战」）；新增回归例 `phase3-final-assembly.test.ts`「过去日期首通也解锁」；随迁 `daily-challenge.test.ts` Scenario 5（旧判据钉的正是错误基线：跨午夜 coins 150→175 = +25 daily_first，并补 `unlockedStampIds` 含 daily_first 断言）。
+- [x] T-Fix-P2-2（盲审 P2 · **裁定缓做**）：`beads-shell.ts` L1095 `bead:placed` 逐颗 `recordDailyPrepEvent('place_beads', 1)`，任务在途未满时每颗同步写一次存储（已核实：`advanced=true ⇒ _save.patch + _saveAndNotify`）。改落组批量聚合属投机性性能优化（触发条件 = 低端真机 I/O 抖动实证，本机无真机），且 flush 时机需罩结算/退出/切屏三腿、有丢进度风险 ⇒ 本轮不改；解除条件 = 真机性能覆层（drawMs / 帧时长口径）证实落珠腿存储写入抖动，参照帧末合批脏旗模式设计。
