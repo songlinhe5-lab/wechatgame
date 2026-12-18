@@ -286,6 +286,8 @@ export function buildMetaModal(
         A,
         data.debugAllowed !== false,
         data.skinConfirmMode ?? 'buy',
+        data.skinsTab ?? 'bead-style',
+        data.skinsPage ?? 0,
     );
     // `[WXG-T-1220]` 外层 `setAlpha(pageFade)` 撤除：整版不透明度由 `drawDialogTemplate`
     // 按 Q 弹采样单源施加（底页菜单已由另一条页面路由画完，不跟着淡）。

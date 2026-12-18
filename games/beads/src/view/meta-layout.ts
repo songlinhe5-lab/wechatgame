@@ -11,8 +11,8 @@ import { ANNOUNCEMENTS_MENU_BTN, DAILY_MENU_BTN, DESIGN_H, DESIGN_W, GALLERY_GEO
 import { computeDialogLayout, type DialogBox, type DialogButtonCount } from '../config/tuning/dialog.js';
 import { settingsContentButtons, settingsContentHeight, settingsContentViewport, isSettingsAction, isToggleAction, settingsToggleHitBox } from './settings-content.js';
 import { signinCellLayout } from './signin-content.js';
-import { skinCardBoxes } from './skins-geometry.js';
-import type { Box, MetaAction, MetaButton, MetaLayout, MetaOverlay, SkinConfirmMode } from './meta-types.js';
+import { SKINS_PAGE_SIZE, skinsPagerBoxes, skinsTabBoxes, skinsTotalPages, skinCardBoxesFor } from './skins-geometry.js';
+import type { Box, MetaAction, MetaButton, MetaLayout, MetaOverlay, SkinConfirmMode, SkinsTabKind } from './meta-types.js';
 export function box(x: number, y: number, w: number, h: number): Box {
     return { x, y, w, h };
 }
@@ -33,8 +33,8 @@ export function inBox(b: Box, x: number, y: number, pad = 0): boolean {
  * ⛔ 不再按导航态分支选缓存（§20-3）。shell 恒存同一个 anchors ⇒ 每帧命中同一对象
  * （`pressed` 引用比对与热路径零分配依赖此身份）。
  */
-let _layoutsByAnchors = new WeakMap<MenuAnchors, Map<MetaOverlay, Map<SkinConfirmMode, MetaLayout>>>();
-let _layoutsByAnchorsNoDebug = new WeakMap<MenuAnchors, Map<MetaOverlay, Map<SkinConfirmMode, MetaLayout>>>();
+let _layoutsByAnchors = new WeakMap<MenuAnchors, Map<MetaOverlay, Map<number, MetaLayout>>>();
+let _layoutsByAnchorsNoDebug = new WeakMap<MenuAnchors, Map<MetaOverlay, Map<number, MetaLayout>>>();
 /**
  * **变参布局缓存**（仅供 {@link MetaViewVariant} 的 K-6 差分腿使用）。二级 `Map<overlay, Map<rows, layout>>`
  * ⇒ 非默认档也**只算一次**；键为枚举串与 `number` ⇒ 查表**零字符串拼接分配**（每帧路径走默认档一级缓存）。
@@ -53,8 +53,8 @@ function syncDesignHeightCache(): void {
     _levelsBand = null;
     _settingsScrollLimit = -1;
     _settingsScrollLimitNoDebug = -1;
-    _layoutsByAnchors = new WeakMap<MenuAnchors, Map<MetaOverlay, Map<SkinConfirmMode, MetaLayout>>>();
-    _layoutsByAnchorsNoDebug = new WeakMap<MenuAnchors, Map<MetaOverlay, Map<SkinConfirmMode, MetaLayout>>>();
+    _layoutsByAnchors = new WeakMap<MenuAnchors, Map<MetaOverlay, Map<number, MetaLayout>>>();
+    _layoutsByAnchorsNoDebug = new WeakMap<MenuAnchors, Map<MetaOverlay, Map<number, MetaLayout>>>();
     _layoutsByRows.clear();
 }
 
@@ -277,13 +277,30 @@ function settingsLayout(includeDebug = true): MetaLayout {
  * `[WXG-T-363 · ux v1.57]` 装扮馆弹窗：复用关卡详情木牌 `levelDetailPlate()` + 卡区热区 +
  * 右上角凹槽 ✕（`close-skins`）+ 牌外四条贴边带关闭（`dismiss-skins`）。
  */
-function skinsLayout(): MetaLayout {
+function skinsLayout(tab: SkinsTabKind = 'bead-style', page = 0): MetaLayout {
     // `[WXG-T-1220 §3.2-1]` 卡区 / ✕ / 牌外四带全读 tall 模版单源；卡列锚定 `content`
     // （顶缘不再越出模版内容带 ⇒ `clipContent` 下零裁切）。
     const dlg = computeDialogLayout('tall', 0, true);
-    const cards = skinCardBoxes(dlg.content);
+    const content = dlg.content;
+    const total = skinsTotalPages(tab);
+    const p = Math.max(0, Math.min(total - 1, page | 0));
     const buttons: MetaButton[] = [];
-    for (let i = 0; i < cards.length; i++) buttons.push({ id: 'skin-tap', slot: i, box: cards[i]! });
+    const tabBoxes = skinsTabBoxes(content);
+    buttons.push(
+        { id: 'skins-tab-bead', box: tabBoxes[0] },
+        { id: 'skins-tab-mat', box: tabBoxes[1] },
+    );
+    const cards = skinCardBoxesFor(content, tab, p);
+    for (let i = 0; i < cards.length; i++) {
+        buttons.push({ id: 'skin-tap', slot: p * SKINS_PAGE_SIZE + i, box: cards[i]! });
+    }
+    if (total > 1) {
+        const pager = skinsPagerBoxes(content);
+        buttons.push(
+            { id: 'skins-page-prev', box: pager.prev },
+            { id: 'skins-page-next', box: pager.next },
+        );
+    }
     buttons.push(
         { id: 'close-skins', box: dlg.closeHit as Box },
         ...dismissBand(dlg.plate, 'dismiss-skins'),
@@ -335,9 +352,19 @@ function twoButtonConfirmLayout(
 const SKIN_CONFIRM_MODE: Record<SkinConfirmMode, { readonly count: DialogButtonCount; readonly ids: readonly MetaAction[] }> = {
     buy: { count: 3, ids: ['skin-confirm-cancel', 'skin-confirm-trial', 'skin-confirm-ok'] },
     equip: { count: 2, ids: ['skin-confirm-cancel', 'skin-confirm-ok'] },
+    'buy-mat': { count: 2, ids: ['skin-confirm-cancel', 'skin-confirm-ok'] },
 };
 /** 档位→缓存键索引（变参行数腿的数值键成分，⛔ 字符串拼接）。 */
-const SKIN_CONFIRM_MODE_INDEX: Record<SkinConfirmMode, 0 | 1> = { buy: 0, equip: 1 };
+const SKIN_CONFIRM_MODE_INDEX: Record<SkinConfirmMode, 0 | 1 | 2> = { buy: 0, equip: 1, 'buy-mat': 2 };
+
+/** 布局缓存数值键（装扮模式 × 页签 × 页码；⛔ 字符串拼接，热路径零分配）。 */
+const SKINS_PAGE_KEY_STRIDE = 4096;
+function layoutCacheKey(mode: SkinConfirmMode, tab: SkinsTabKind, page: number): number {
+    const modeIdx = SKIN_CONFIRM_MODE_INDEX[mode];
+    const tabIdx = tab === 'table-mat' ? 1 : 0;
+    const p = page > 0 ? page | 0 : 0;
+    return (modeIdx * 2 + tabIdx) * SKINS_PAGE_KEY_STRIDE + p;
+}
 
 /**
  * `[ux v1.57]` 装扮馆二次确认弹窗（`skin-confirm`）：右上角 ✕ + 牌外四条贴边带 关闭。
@@ -509,12 +536,19 @@ function noticeAlertLayout(): MetaLayout {
  * 只有 `none`（逐机主菜单）读 `a`、只有 `levels` 读 `rows`，其余页面 = 常量版面 ⇒ 忽略入参
  * （行为与表化前的 `buildLayout` 逐字一致）。
  */
-const LAYOUT_BUILDERS: Record<MetaOverlay, (rows: number, a: MenuAnchors, includeDebug: boolean, skinConfirmMode: SkinConfirmMode) => MetaLayout> = {
+const LAYOUT_BUILDERS: Record<MetaOverlay, (
+    rows: number,
+    a: MenuAnchors,
+    includeDebug: boolean,
+    skinConfirmMode: SkinConfirmMode,
+    skinsTab: SkinsTabKind,
+    skinsPage: number,
+) => MetaLayout> = {
     none: (_rows, a) => menuLayoutAnchored(a),
     signin: () => signinLayout(),
     settings: (_rows, _a, includeDebug) => settingsLayout(includeDebug),
     levels: (rows) => levelsLayout(rows),
-    skins: () => skinsLayout(),
+    skins: (_rows, _a, _dbg, _mode, tab, page) => skinsLayout(tab, page),
     'skin-confirm': (_rows, _a, _includeDebug, skinConfirmMode) => skinConfirmLayout(skinConfirmMode),
     // `[WXG-T-601]` 关卡详情弹窗（选关卡卡 → 详情 → 开始）。
     'level-detail': () => levelDetailLayout(),
@@ -777,32 +811,35 @@ export function metaLayout(
     anchors?: MenuAnchors,
     includeDebug = true,
     skinConfirmMode: SkinConfirmMode = 'buy',
+    skinsTab: SkinsTabKind = 'bead-style',
+    skinsPage = 0,
 ): MetaLayout {
     syncDesignHeightCache();
     // 锚定档（shell 实链路传逐机 anchors；直调缺省 ⇒ 模块级兜底档，⛔ 不存在第二套菜单几何）。
     const a = anchors ?? DEFAULT_MENU_ANCHORS;
+    const cacheKey = layoutCacheKey(skinConfirmMode, skinsTab, skinsPage);
     if (rows === WALL_ROWS) {
         const cache = includeDebug ? _layoutsByAnchors : _layoutsByAnchorsNoDebug;
         let byOverlay = cache.get(a);
         if (byOverlay === undefined) {
-            byOverlay = new Map<MetaOverlay, Map<SkinConfirmMode, MetaLayout>>();
+            byOverlay = new Map<MetaOverlay, Map<number, MetaLayout>>();
             cache.set(a, byOverlay);
         }
         let byMode = byOverlay.get(overlay);
         if (byMode === undefined) {
-            byMode = new Map<SkinConfirmMode, MetaLayout>();
+            byMode = new Map<number, MetaLayout>();
             byOverlay.set(overlay, byMode);
         }
-        let layout = byMode.get(skinConfirmMode);
+        let layout = byMode.get(cacheKey);
         if (layout === undefined) {
-            layout = LAYOUT_BUILDERS[overlay](rows, a, includeDebug, skinConfirmMode);
-            byMode.set(skinConfirmMode, layout);
+            layout = LAYOUT_BUILDERS[overlay](rows, a, includeDebug, skinConfirmMode, skinsTab, skinsPage);
+            byMode.set(cacheKey, layout);
         }
         return layout;
     }
     // 变参行数腿：与表化前同口径——不读逐机 anchors（恒 `DEFAULT_MENU_ANCHORS`）、按 overlay 二级缓存。
-    // 键 = `rows * 2 + modeIdx`（数值键 ⇒ 仍零字符串拼接分配）。
-    const rowKey = rows * 2 + SKIN_CONFIRM_MODE_INDEX[skinConfirmMode];
+    // 键 = 复合数值键（rows × 模式 × 页签 × 页码；⛔ 字符串拼接）。
+    const rowKey = rows * (3 * 2 * SKINS_PAGE_KEY_STRIDE) + cacheKey;
     let byRows = _layoutsByRows.get(overlay);
     if (byRows === undefined) {
         byRows = new Map<number, MetaLayout>();
@@ -810,7 +847,7 @@ export function metaLayout(
     }
     const cached = includeDebug ? byRows.get(rowKey) : undefined;
     if (cached !== undefined) return cached;
-    const layout = LAYOUT_BUILDERS[overlay](rows, DEFAULT_MENU_ANCHORS, includeDebug, skinConfirmMode);
+    const layout = LAYOUT_BUILDERS[overlay](rows, DEFAULT_MENU_ANCHORS, includeDebug, skinConfirmMode, skinsTab, skinsPage);
     if (includeDebug) byRows.set(rowKey, layout);
     return layout;
 }
@@ -840,8 +877,10 @@ export function hitTestMeta(
     settingsScroll = 0,
     includeDebug = true,
     skinConfirmMode: SkinConfirmMode = 'buy',
+    skinsTab: SkinsTabKind = 'bead-style',
+    skinsPage = 0,
 ): MetaButton | null {
-    const buttons = metaLayout(overlay, WALL_ROWS, anchors, includeDebug, skinConfirmMode).buttons;
+    const buttons = metaLayout(overlay, WALL_ROWS, anchors, includeDebug, skinConfirmMode, skinsTab, skinsPage).buttons;
     // `[WXG-T-935]` 设置内容 = 中间可视窗内的滚动列表：命中点先换算回内容坐标（−scroll，与绘制 +scroll 互逆），
     // 且必须落在窗内；返回 / 在线导入固定不滚（窗外的点照旧按原位判）。
     const viewportOf = CONTENT_VIEWPORT[overlay];

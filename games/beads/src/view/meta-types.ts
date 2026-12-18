@@ -43,7 +43,7 @@ export type MetaOverlay =
  * `equip` = 二钮（取消 / 确认穿戴）。绘制（`drawSkinConfirmPage`）与命中（`metaLayout` /
  * `hitTestMeta` 末参）**必须同读此档** ⇒ ⛔ 不留幽灵热区（§20-4）。
  */
-export type SkinConfirmMode = 'buy' | 'equip';
+export type SkinConfirmMode = 'buy' | 'equip' | 'buy-mat';
 
 /**
  * `[WXG-T-1231]` 关卡详情木牌**只读**匠人订单胶囊的数据（shell 开详情时按当关派单投影）。
@@ -327,6 +327,9 @@ export interface MetaViewData {
     /** `[ux v1.57]` 装扮馆二次确认弹窗（`skin-confirm`）：目标皮肤下标与确认模式（购买解锁 / 切换穿戴）。 */
     readonly skinConfirmIndex?: number;
     readonly skinConfirmMode?: SkinConfirmMode;
+    /** `[WXG-T-1331]` 装扮馆当前页签 / 页码（缺省 `'bead-style'` / `0`）。 */
+    readonly skinsTab?: SkinsTabKind;
+    readonly skinsPage?: number;
     /** `[WXG-T-1191]` 材质单局试用今日余量（壳层投影 `MetaState.materialTrialAdsLeft`；缺省 ⇒ 视同 0 禁用）。 */
     readonly materialTrialAdsLeft?: number;
     /** `[WXG-T-1191]` 当前单局试用珠面 id（「已选试用」禁用态判据；null/缺省 = 无试用）。 */
@@ -510,6 +513,11 @@ export type MetaAction =
      * 卡序走 {@link MetaButton.slot}（= `registeredSkins()` 注册序下标），⛔ 视图不传 skinId。
      */
     | 'skin-tap'
+    /** `[WXG-T-1331]` 装扮馆双页签切换与分页翻页。 */
+    | 'skins-tab-bead'
+    | 'skins-tab-mat'
+    | 'skins-page-prev'
+    | 'skins-page-next'
     /** `[WXG-T-601]` 关卡详情弹窗「开始」CTA → 进 `detailLevelIndex` 指向的关。 */
     | 'start-detail'
     /** `[WXG-T-604]` 关卡详情关闭：右上角 ✕ 角钮 / 点木牌外空白（遮罩带）⇒ 同「返回选关页」。 */

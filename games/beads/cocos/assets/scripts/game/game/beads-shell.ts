@@ -52,6 +52,7 @@ import {
     REPLAY_SEEK_HINT_MS,
     REPLAY_FX_SHIFT,
     BEAD_STYLE_PRICES_COINS,
+    SKIN_PRICES_COINS,
     beadStyleLabel,
     menuAnchors,
     powerupBuyPrice,
@@ -105,10 +106,12 @@ import type {
     MetaButton,
     MetaOverlay,
     MetaViewData,
+    SkinConfirmMode,
+    SkinsTabKind,
 } from '../view/meta-types';
 import { artisanOrderForLevel } from '../systems/clear-panel';
 import type { RankPanelAction, RankPanelView } from '../systems/rank-panel';
-import { DEFAULT_SKIN_ID } from '../config/skins/registry';
+import { DEFAULT_SKIN_ID, registeredSkins } from '../config/skins/registry';
 import { isRegisteredStyleId, skinHallStyleIds } from '../config/bead-styles/registry';
 import { MainMenuPresenter } from '../ui/main-menu-presenter';
 import type { BeadsPalette } from '../view/palette';
@@ -130,9 +133,11 @@ import {
     hitTestMeta,
     inBox,
     setSkinOwnedResolver,
+    setTableMatOwnedResolver,
     settingsScrollLimit,
     settingsViewport,
     shrinkBeadBakeCache,
+    skinsTotalPages,
 } from '../ui/meta-binding';
 import { ReplayRecorder } from '../replay/recorder';
 // [WXG-T-1187] 海报导出管线（L6：`game/ → ui/ → view/` 单向；view 只取类型）。
@@ -479,7 +484,10 @@ export class BeadsShell implements Game {
         powerupStocks: POWERUP_STOCKS_TABLES[0] as readonly number[],
         /** `[ux v1.57]` 装扮馆二次确认弹窗目标下标与模式。 */
         skinConfirmIndex: -1,
-        skinConfirmMode: undefined as 'buy' | 'equip' | undefined,
+        skinConfirmMode: undefined as SkinConfirmMode | undefined,
+        /** `[WXG-T-1331]` 装扮馆当前页签 / 页码（纯 UI 瞬态投影，缺省 `'bead-style'` / 0）。 */
+        skinsTab: 'bead-style' as SkinsTabKind,
+        skinsPage: 0,
         // `[WXG-T-1191]` 材质试用钮投影槽（`_metaViewData` 每帧就地覆写，零分配）。
         materialTrialAdsLeft: 0,
         trialBeadStyle: null as string | null,
@@ -556,6 +564,9 @@ export class BeadsShell implements Game {
     private _menuPress: MetaButton | null = null;
     /** `[WXG-T-935]` 设置弹窗中间可视窗的已滚量（设计 px）；打开设置时归零，关闭后保留但不可见。 */
     private _settingsScroll = 0;
+    /** `[WXG-T-1331]` 装扮馆纯 UI 瞬态：当前页签与页码（每帧投影至 `_viewData.skinsTab/skinsPage`）。 */
+    private _skinsTab: SkinsTabKind = 'bead-style';
+    private _skinsPage = 0;
     /** 设置内容拖拽起点（按下帧记录；`pressInView` = 起点在可视窗内，否则不接管手势）。 */
     private _settingsPressInView = false;
     private _settingsDragging = false;
@@ -615,6 +626,7 @@ export class BeadsShell implements Game {
         const ownsSkin = (skinId: string): boolean => this.meta?.ownsSkin(skinId) ?? true;
         const ownsBeadStyle = (styleId: string): boolean => this.meta?.ownsBeadStyle(styleId) ?? true;
         setSkinOwnedResolver(ownsBeadStyle);
+        setTableMatOwnedResolver(ownsSkin);
         this.play = new BeadsGame({
             // EP12-S8：shell 级 palette 选项真正下传 play（此前只作用于菜单侧的独立副本，
             // 与 play 各持一份；收编单源后默认肤 tokens = DEFAULT_PALETTE，缺省行为不变）。
@@ -1837,6 +1849,8 @@ export class BeadsShell implements Game {
             this._settingsScroll,
             this._debugAllowed,
             this._viewData.skinConfirmMode ?? 'buy',
+            this._skinsTab,
+            this._skinsPage,
         );
         return btn !== null && btn.id === 'open-announcements' && !this.announcementsVisible ? null : btn;
     }
@@ -2013,10 +2027,32 @@ export class BeadsShell implements Game {
                 return true;
             // `[WXG-T-363]` 装扮馆入口（设置弹窗行5 左格，钮面与原换肤循环钮同串）。
             case 'open-skins':
+                // `[WXG-T-1331]` 重开装扮馆复位到「珠面」第 0 页。
+                this._skinsTab = 'bead-style';
+                this._skinsPage = 0;
+                this._viewData.skinsTab = 'bead-style';
+                this._viewData.skinsPage = 0;
                 this._phase.openModal('skins');
                 this._emitOverlay(true);
                 this._beginMenuEnter();
                 return true;
+            case 'skins-tab-bead':
+            case 'skins-tab-mat': {
+                const tab: SkinsTabKind = action === 'skins-tab-mat' ? 'table-mat' : 'bead-style';
+                this._skinsTab = tab;
+                this._skinsPage = 0;
+                this._viewData.skinsTab = tab;
+                this._viewData.skinsPage = 0;
+                return true;
+            }
+            case 'skins-page-prev':
+            case 'skins-page-next': {
+                const total = skinsTotalPages(this._skinsTab);
+                const next = this._skinsPage + (action === 'skins-page-next' ? 1 : -1);
+                this._skinsPage = next < 0 ? 0 : next > total - 1 ? total - 1 : next;
+                this._viewData.skinsPage = this._skinsPage;
+                return true;
+            }
             // `[WXG-T-432]` 主菜单好友榜：榜页唯一总榜 `settle-total`（ADR-0035 §3.2 Q1=B）。
             case 'open-rank':
                 // [T-Fix-03] 先同步当日键（首帧前/跨午夜直点榜再切 `tab-daily` ⇒ ⛔ 空或旧 key）。
@@ -2027,10 +2063,25 @@ export class BeadsShell implements Game {
             // 未拥有 / 已拥有未穿戴 = 弹出二次确认对话框（`skin-confirm`），确认后再执行买断/穿戴。
             case 'skin-tap': {
                 const slot = btn.slot ?? -1;
+                const m = this.meta;
+                if (this._skinsTab === 'table-mat') {
+                    // `[WXG-T-1331]` 台面垫页签：注册序下标读 `registeredSkins()`；已穿戴零弹窗，
+                    // 已拥有弹 `'equip'`、未拥有弹 `'buy-mat'`（⛔ 不发试用曝光）。
+                    const skin = registeredSkins()[slot];
+                    if (!skin) return false;
+                    if (skin.id === this.play.skinId) return true;
+                    const ownedMat = !m || m.ownsSkin(skin.id);
+                    if (!ownedMat && SKIN_PRICES_COINS[skin.id] === undefined) return false;
+                    this._viewData.skinConfirmIndex = slot;
+                    this._viewData.skinConfirmMode = ownedMat ? 'equip' : 'buy-mat';
+                    this._phase.openModal('skin-confirm');
+                    this._emitOverlay(true);
+                    this._beginMenuEnter();
+                    return true;
+                }
                 const styleId = skinHallStyleIds()[slot];
                 if (!styleId) return false;
                 if (styleId === this.play.beadStyle) return true;
-                const m = this.meta;
                 const owned = !m || m.ownsBeadStyle(styleId);
                 if (!owned && BEAD_STYLE_PRICES_COINS[styleId] === undefined) return false;
                 this._viewData.skinConfirmIndex = slot;
@@ -2050,6 +2101,27 @@ export class BeadsShell implements Game {
                 return true;
             }
             case 'skin-confirm-ok': {
+                if (this._skinsTab === 'table-mat') {
+                    // `[WXG-T-1331]` 台面垫确认：`'buy-mat'` 余额不足返 false（零扣款、保留弹窗可取消），
+                    // 成功 / `'equip'` 后穿肤并收弹窗。
+                    const skin = registeredSkins()[this._viewData.skinConfirmIndex ?? -1];
+                    const mode = this._viewData.skinConfirmMode;
+                    if (!skin) {
+                        this._clearSkinConfirm();
+                        this._phase.close();
+                        this._emitOverlay(false);
+                        return false;
+                    }
+                    const m = this.meta;
+                    if (mode === 'buy-mat' && m && !m.ownsSkin(skin.id) && !m.buySkin(skin.id)) {
+                        return false;
+                    }
+                    this.play.wearSkin(skin.id);
+                    this._clearSkinConfirm();
+                    this._phase.close();
+                    this._emitOverlay(false);
+                    return true;
+                }
                 const styleId = skinHallStyleIds()[this._viewData.skinConfirmIndex ?? -1];
                 const mode = this._viewData.skinConfirmMode;
                 if (!styleId) {
@@ -2786,6 +2858,9 @@ export class BeadsShell implements Game {
         v.overlay = this._phase.overlay;
         // `[WXG-T-935]` 设置可视窗滚动量（绘制与命中同读本字段）。
         v.settingsScroll = this._settingsScroll;
+        // `[WXG-T-1331]` 装扮馆双页签 / 页码（纯 UI 瞬态只读投影）。
+        v.skinsTab = this._skinsTab;
+        v.skinsPage = this._skinsPage;
         // UI-42 前置（WXG-T-314）：选关页不透明度（淡入 ease-out、淡出 ease-in；静息 = undefined）。
         // `[WXG-T-1220]` 退役：动效投影改走 `modalState`/`modalProgress`（绘制与遮罩单源）。
         // 测试后门绕过 `_beginMenuEnter` 直压栈（`phase === 'closed'`）⇒ 回退 `'open'/1` 稳态（不画空）。

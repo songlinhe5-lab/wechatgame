@@ -12,7 +12,8 @@ export {
   settingsScrollLimit,
   settingsViewport,
 } from '../view/meta-view.js';
-export { setSkinOwnedResolver } from '../view/skins-content.js';
+export { setSkinOwnedResolver, setTableMatOwnedResolver } from '../view/skins-content.js';
+export { skinsTotalPages } from '../view/skins-geometry.js';
 
 /**
  * Shrink or evict the cached bead-bake atlas under low-memory warnings.

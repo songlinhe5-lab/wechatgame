@@ -9,8 +9,120 @@ import { nineSliceFx, nineSliceGrayFx, type RenderModelBuilder } from '../../fra
 import { MENU_TEXTURES, UI_CONTAINER } from '../config/tuning';
 import { WOOD_CONTROL_INK } from '../config/wood-palette';
 import { menuBitmapReady } from './bitmap-ready';
+import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame';
 import { mixWith, withAlpha } from './palette';
-import { pressOffset } from './ui-theme';
+import { UI_FONT, pressOffset } from './ui-theme';
+
+/** 控件通用几何帧（`scale === 1` ⇒ `frame*` 恒等返回，静息零漂移零分配）。 */
+const WOOD_IDENTITY_GEO: ModalFrameGeometry = Object.freeze({ cx: 0, cy: 0, x: 0, y: 0, w: 0, h: 0, scale: 1 });
+
+/** 双页签单侧绘制（内部共用；⛔ 不导出）。 */
+function drawWoodTabSide(
+    builder: RenderModelBuilder,
+    box: { x: number; y: number; w: number; h: number },
+    label: string,
+    active: boolean,
+    pressed: boolean,
+    reduceMotion: boolean,
+    geo: ModalFrameGeometry,
+): void {
+    const dy = pressOffset(pressed, reduceMotion);
+    const x = frameX(geo, box.x);
+    const y = frameY(geo, box.y + dy);
+    const w = frameLen(geo, box.w);
+    const h = frameLen(geo, box.h);
+    const radius = frameLen(geo, UI_CONTAINER.radiusChip);
+    if (active) {
+        builder.rect(x, y, w, h, {
+            fill: WOOD_CONTROL_INK.amberTabTop,
+            lineWidth: frameLen(geo, 2.5),
+            radius,
+        });
+        builder.rect(x, y, w, h / 2, { fill: WOOD_CONTROL_INK.amberTabBot, radius });
+        builder.rect(x, y, w, h, {
+            stroke: WOOD_CONTROL_INK.amberTabBorder,
+            lineWidth: frameLen(geo, 2.5),
+            radius,
+        });
+    } else {
+        builder.rect(x, y, w, h, {
+            fill: WOOD_CONTROL_INK.cancelBg,
+            stroke: WOOD_CONTROL_INK.cancelStroke,
+            lineWidth: frameLen(geo, 2),
+            radius,
+        });
+    }
+    builder.text(x + w / 2, y + h / 2, label, {
+        fill: active ? WOOD_CONTENT_TEXT : WOOD_CONTROL_INK.cancelText,
+        font: frameFont(geo, UI_FONT.button),
+        align: 'center',
+        baseline: 'middle',
+        shadow: active ? { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 } : undefined,
+    });
+}
+
+/**
+ * 通用双页签原语（装扮馆 / 后续签到·展厅共用）：选中侧暖琥珀木质激活态，
+ * 未选中侧奶油浅木未激活态；按下态施加 `pressOffset`。全坐标 / 字号走 `frame*`（K-186），
+ * 零裸 hex（色值单源 `WOOD_CONTROL_INK`），零状态零分配。
+ */
+export function drawWoodDualTabs(
+    builder: RenderModelBuilder,
+    leftBox: { x: number; y: number; w: number; h: number },
+    rightBox: { x: number; y: number; w: number; h: number },
+    leftLabel: string,
+    rightLabel: string,
+    activeSide: 'left' | 'right',
+    pressedSide: 'left' | 'right' | null,
+    reduceMotion: boolean,
+    geo: ModalFrameGeometry = WOOD_IDENTITY_GEO,
+): void {
+    drawWoodTabSide(builder, leftBox, leftLabel, activeSide === 'left', pressedSide === 'left', reduceMotion, geo);
+    drawWoodTabSide(builder, rightBox, rightLabel, activeSide === 'right', pressedSide === 'right', reduceMotion, geo);
+}
+
+/**
+ * 通用分页器原语：`◀` / `${pageIndex + 1}/${totalPages}` / `▶`，首末页禁翻态。
+ * 全坐标 / 字号走 `frame*`（K-186），零裸 hex，零状态零分配。
+ */
+export function drawWoodPager(
+    builder: RenderModelBuilder,
+    prevBox: { x: number; y: number; w: number; h: number },
+    nextBox: { x: number; y: number; w: number; h: number },
+    labelCx: number,
+    labelCy: number,
+    pageIndex: number,
+    totalPages: number,
+    pressedSide: 'prev' | 'next' | null,
+    reduceMotion: boolean,
+    geo: ModalFrameGeometry = WOOD_IDENTITY_GEO,
+): void {
+    const total = totalPages > 0 ? totalPages : 1;
+    const idx = pageIndex < 0 ? 0 : pageIndex > total - 1 ? total - 1 : pageIndex;
+    const prevDisabled = idx <= 0;
+    const nextDisabled = idx >= total - 1;
+    drawWoodActionButton(
+        builder,
+        frameX(geo, prevBox.x), frameY(geo, prevBox.y),
+        frameLen(geo, prevBox.w), frameLen(geo, prevBox.h),
+        '◀', frameFont(geo, UI_FONT.button), 'cancel', false,
+        pressedSide === 'prev' && !prevDisabled, reduceMotion, prevDisabled,
+    );
+    drawWoodActionButton(
+        builder,
+        frameX(geo, nextBox.x), frameY(geo, nextBox.y),
+        frameLen(geo, nextBox.w), frameLen(geo, nextBox.h),
+        '▶', frameFont(geo, UI_FONT.button), 'cancel', false,
+        pressedSide === 'next' && !nextDisabled, reduceMotion, nextDisabled,
+    );
+    builder.text(frameX(geo, labelCx), frameY(geo, labelCy), `${idx + 1}/${total}`, {
+        fill: WOOD_CONTENT_TEXT,
+        font: frameFont(geo, UI_FONT.label),
+        align: 'center',
+        baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+    });
+}
 
 /** 内容框凹槽底 / 暖黄边（稿 `448:52`）；色值单源 = `config/wood-palette.ts`。 */
 export const WOOD_CONTENT_BG = WOOD_CONTROL_INK.contentBg;

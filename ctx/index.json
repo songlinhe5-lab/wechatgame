@@ -153121,9 +153121,9 @@
     },
     {
       "path": "production/specs/beads-phase3-skins-dual-tab-ui/checklist.md",
-      "tokens": 685,
+      "tokens": 720,
       "lines": 32,
-      "sha256": "02b68f1f55d17f62cfa66eb7b30f7d6b348912f3dfe50ab00b5bae26ef6fc29c",
+      "sha256": "599c131bd0ba246bc661f558735f9be5a931c20c3454c67692f3379efc365cf3",
       "tier": "normal",
       "sections": [
         {
@@ -153131,7 +153131,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 33,
-          "tokens": 669,
+          "tokens": 704,
           "summary": "关联：production/specs/beads-phase3-skins-dual-tab-ui/spec.md ｜",
           "keywords": [
             "P3-B1",
@@ -153148,7 +153148,7 @@
           "startLine": 5,
           "endLine": 11,
           "tokens": 191,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（含规划端追认的 ui/meta-binding.ts",
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（含规划端追认的 ui/meta-binding.ts",
           "keywords": [
             "§4",
             "spec",
@@ -153163,7 +153163,7 @@
           "startLine": 12,
           "endLine": 16,
           "tokens": 81,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -153178,8 +153178,8 @@
           "level": 2,
           "startLine": 17,
           "endLine": 24,
-          "tokens": 154,
-          "summary": "[ ] tests/skins-dual-tab.test.ts 真实断言 spec.md §6 正常、边界、异常三段场",
+          "tokens": 189,
+          "summary": "[x] tests/skins-dual-tab.test.ts 真实断言 spec.md §6 正常、边界、异常三段场",
           "keywords": [
             "§6",
             "tests",
@@ -153195,7 +153195,7 @@
           "startLine": 25,
           "endLine": 28,
           "tokens": 54,
-          "summary": "[ ] ui-golden 13/13 零漂移（未改动主菜单与对局既有金样本状态）",
+          "summary": "[x] ui-golden 13/13 零漂移（未改动主菜单与对局既有金样本状态）",
           "keywords": [
             "golden",
             "视觉",
@@ -153506,7 +153506,7 @@
       "path": "production/specs/beads-phase3-skins-dual-tab-ui/tasks.md",
       "tokens": 1857,
       "lines": 61,
-      "sha256": "a2340747b433a56b8933cae45b6e9c857a2b0a4ef6536d9d0f9dc7c9f7d5de38",
+      "sha256": "19e915a0cbe11bd0d5ba456a1f0f92c58d5ab4b1bc0d1b2320d542b729d1c8e0",
       "tier": "normal",
       "sections": [
         {
@@ -153547,7 +153547,7 @@
           "startLine": 15,
           "endLine": 52,
           "tokens": 1369,
-          "summary": "[ ] Task 1: 新增双页签/分页绘制原语与装扮馆分页几何、类型契约",
+          "summary": "[x] Task 1: 新增双页签/分页绘制原语与装扮馆分页几何、类型契约",
           "keywords": [
             "Tasks",
             "Task"

@@ -18,15 +18,18 @@ import {
     HEART_AD_DAILY_LIMIT,
     HEART_AD_GAIN,
     MATERIAL_TRIAL_AD_DAILY_LIMIT,
+    SKIN_PRICES_COINS,
     STAMINA_START_COST,
+    UI_CONTAINER,
     beadStyleLabel,
 } from '../config/tuning.js';
 import { DEFAULT_BEAD_STYLE_ID, skinHallStyleIds } from '../config/bead-styles/registry.js';
+import { registeredSkins, type BeadsSkin } from '../config/skins/registry.js';
 import { DIALOG_CONTENT_TEXTURES } from '../config/tuning/dialog.js';
 import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
 import { drawFilledBead } from './bead-render.js';
 import { menuBitmapReady } from './bitmap-ready.js';
-import type { MetaButton, MetaLayout, MetaViewData } from './meta-types.js';
+import type { MetaButton, MetaLayout, MetaViewData, SkinsTabKind } from './meta-types.js';
 // `[WXG-T-1220 §3.1-4 / §3.2-1]` 装扮馆与二次确认弹窗整版切 `DialogTemplate` 单源（几何 + 绘制 + 动效 + 钮行同源）。
 import {
     computeDialogLayout,
@@ -42,6 +45,9 @@ import {
     SKIN_CONFIRM_GEO,
     skinCardBoxes,
     skinConfirmPlate,
+    skinsPagerBoxes,
+    skinsTabBoxes,
+    skinsTotalPages,
 } from './skins-geometry.js';
 import { UI_FONT, pressOffset } from './ui-theme.js';
 // 木面控件单源（内容框 / 通用按钮 / 字色）：装扮馆与签到、好友榜共用同一套画法。
@@ -50,6 +56,8 @@ import {
     WOOD_CONTENT_TEXT,
     drawWoodActionButton as drawSkinActionButton,
     drawWoodContentFrame as drawSkinContentFrame,
+    drawWoodDualTabs,
+    drawWoodPager,
 } from './wood-controls.js';
 
 export { SKIN_CARD_GRID, SKIN_CONFIRM_GEO, skinCardBoxes, skinConfirmPlate };
@@ -66,6 +74,13 @@ const CARD_TITLE_H = 34;
 const CARD_BTN_H = 48;
 const CARD_BEAD_SIZE = 40;
 const CARD_BEAD_GAP = 6;
+/** 台面垫卡托盘高度 / 托盘内默认彩豆尺寸（设计 px）。 */
+const TABLE_MAT_CARD_TRAY_H = 96;
+const TABLE_MAT_CARD_BEAD = 24;
+/** 确认页放大台面垫托盘预览尺寸（设计 px）。 */
+const CONFIRM_MAT_TRAY_W = 230;
+const CONFIRM_MAT_TRAY_H = 116;
+const CONFIRM_MAT_BEAD = 30;
 /** 4 颗不同颜色的固定色槽索引（红 / 黄 / 蓝 / 绿，模块级零分配）。 */
 const PREVIEW_COLOR_INDICES: readonly number[] = [0, 1, 2, 3];
 
@@ -76,6 +91,157 @@ const PREVIEW_COLOR_INDICES: readonly number[] = [0, 1, 2, 3];
 let _skinOwned: (skinId: string) => boolean = () => false;
 export function setSkinOwnedResolver(fn?: (skinId: string) => boolean): void {
     _skinOwned = fn ?? (() => false);
+}
+
+/** `[WXG-T-1331]` 台面垫拥有态查询（独立槽位，不影响 `setSkinOwnedResolver`）。 */
+let _tableMatOwned: (skinId: string) => boolean = () => false;
+export function setTableMatOwnedResolver(fn?: (skinId: string) => boolean): void {
+    _tableMatOwned = fn ?? (() => false);
+}
+
+/** 台面垫卡按钮文案四态（同珠面卡口径，价目读 `SKIN_PRICES_COINS`）。 */
+function tableMatStatusText(skin: BeadsSkin, currentSkinId: string): string {
+    if (skin.id === currentSkinId) return '穿戴中';
+    if (_tableMatOwned(skin.id)) return '穿戴';
+    const price = SKIN_PRICES_COINS[skin.id];
+    return price === undefined ? '不可购买' : `解锁 ${price}`;
+}
+
+/** 台面垫托盘色板预览（低饱和底 + 框线 + 2×2 迷你槽格 + 1 颗默认彩豆；零裸 hex）。
+ * 入参为已按 `geo` 换算后的屏幕坐标与尺寸（规避动画帧重复换算）。 */
+function drawTableMatTrayRaw(
+    builder: RenderModelBuilder,
+    x: number,
+    y: number,
+    sw: number,
+    sh: number,
+    skin: BeadsSkin,
+    beadStyleId: string,
+    beadSizePx: number,
+    geo: ModalFrameGeometry,
+): void {
+    const pad = frameLen(geo, 10);
+    const gap = frameLen(geo, 6);
+    const cellW = (sw - pad * 2 - gap) / 2;
+    const cellH = (sh - pad * 2 - gap) / 2;
+    const tokens = skin.tokens;
+    builder.rect(x, y, sw, sh, {
+        fill: tokens.background,
+        stroke: tokens.panelBorder,
+        lineWidth: frameLen(geo, 3),
+        radius: frameLen(geo, UI_CONTAINER.radiusCard),
+    });
+    for (let r = 0; r < 2; r += 1) {
+        for (let c = 0; c < 2; c += 1) {
+            builder.rect(
+                x + pad + c * (cellW + gap),
+                y + pad + (1 - r) * (cellH + gap),
+                cellW,
+                cellH,
+                {
+                    fill: tokens.slot,
+                    stroke: tokens.slotBorder,
+                    lineWidth: frameLen(geo, 2),
+                    radius: frameLen(geo, UI_CONTAINER.radiusChip),
+                },
+            );
+        }
+    }
+    drawFilledBead(builder, x + sw / 2, y + sh / 2, 0, { size: beadSizePx, styleId: beadStyleId });
+}
+
+function drawTableMatTray(
+    builder: RenderModelBuilder,
+    cx: number,
+    cy: number,
+    w: number,
+    h: number,
+    skin: BeadsSkin,
+    beadStyleId: string,
+    beadSize: number,
+    geo: ModalFrameGeometry,
+): void {
+    const sw = frameLen(geo, w);
+    const sh = frameLen(geo, h);
+    drawTableMatTrayRaw(
+        builder,
+        frameX(geo, cx) - sw / 2,
+        frameY(geo, cy) - sh / 2,
+        sw,
+        sh,
+        skin,
+        beadStyleId,
+        frameLen(geo, beadSize),
+        geo,
+    );
+}
+
+/** 画一张台面垫卡（与珠面卡同卡槽几何：名称 + 低饱和色板托盘 + 底部状态钮）。 */
+export function drawTableMatCard(
+    builder: RenderModelBuilder,
+    card: SettingsBox,
+    skinIndex: number,
+    currentSkinId: string,
+    beadStyleId: string,
+    pressed: boolean,
+    reduceMotion: boolean,
+    geo: ModalFrameGeometry = IDENTITY_GEO,
+): void {
+    const skin = registeredSkins()[skinIndex];
+    if (!skin) return;
+    const equipped = skin.id === currentSkinId;
+    const dy = pressOffset(pressed, reduceMotion);
+    const top = card.y + card.h;
+
+    drawSkinContentFrame(
+        builder,
+        frameX(geo, card.x), frameY(geo, card.y + dy),
+        frameLen(geo, card.w), frameLen(geo, card.h),
+        equipped,
+    );
+
+    builder.text(
+        frameX(geo, card.x + card.w / 2),
+        frameY(geo, top - CARD_PAD - CARD_TITLE_H / 2 + dy),
+        skin.label,
+        {
+            fill: WOOD_CONTENT_TEXT,
+            font: frameFont(geo, UI_FONT.body),
+            align: 'center',
+            baseline: 'middle',
+            shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+        },
+    );
+
+    const midTop = top - CARD_PAD - CARD_TITLE_H;
+    const midBottom = card.y + CARD_PAD + CARD_BTN_H;
+    const trayW = card.w - CARD_PAD * 2;
+    const trayH = Math.min(TABLE_MAT_CARD_TRAY_H, midTop - midBottom - 8);
+    drawTableMatTray(
+        builder,
+        card.x + card.w / 2,
+        (midTop + midBottom) / 2 + dy,
+        trayW,
+        trayH,
+        skin,
+        beadStyleId,
+        TABLE_MAT_CARD_BEAD,
+        geo,
+    );
+
+    drawSkinActionButton(
+        builder,
+        frameX(geo, card.x + CARD_PAD),
+        frameY(geo, card.y + CARD_PAD + dy),
+        frameLen(geo, card.w - CARD_PAD * 2),
+        frameLen(geo, CARD_BTN_H),
+        tableMatStatusText(skin, currentSkinId),
+        frameFont(geo, UI_FONT.label),
+        'confirm',
+        equipped,
+        pressed,
+        reduceMotion,
+    );
 }
 
 /**
@@ -192,15 +358,68 @@ let _skinsLayout: MetaLayout | null = null;
 function drawSkinsContentLeg(builder: RenderModelBuilder, _content: DialogBox, geo: ModalFrameGeometry): void {
     const data = _skinsData as MetaViewData;
     const layout = _skinsLayout as MetaLayout;
+    const tab: SkinsTabKind = data.skinsTab === 'table-mat' ? 'table-mat' : 'bead-style';
+    const page = data.skinsPage ?? 0;
     const currentStyleId = data.beadStyle ?? DEFAULT_BEAD_STYLE_ID;
+    const designContent = computeDialogLayout('tall', 0, true).content;
+    let pressedTab: 'left' | 'right' | null = null;
+    let pressedPager: 'prev' | 'next' | null = null;
+    for (const b of layout.buttons) {
+        if (data.pressed !== b) continue;
+        if (b.id === 'skins-tab-bead') pressedTab = 'left';
+        else if (b.id === 'skins-tab-mat') pressedTab = 'right';
+        else if (b.id === 'skins-page-prev') pressedPager = 'prev';
+        else if (b.id === 'skins-page-next') pressedPager = 'next';
+    }
+    const tabs = skinsTabBoxes(designContent);
+    drawWoodDualTabs(
+        builder,
+        tabs[0],
+        tabs[1],
+        '珠面',
+        '台面垫',
+        tab === 'table-mat' ? 'right' : 'left',
+        pressedTab,
+        data.reduceMotion,
+        geo,
+    );
     for (const b of layout.buttons) {
         if (b.id !== 'skin-tap') continue;
-        drawSkinCard(
+        if (tab === 'table-mat') {
+            drawTableMatCard(
+                builder,
+                b.box,
+                b.slot ?? -1,
+                data.skinId,
+                currentStyleId,
+                data.pressed === b,
+                data.reduceMotion,
+                geo,
+            );
+        } else {
+            drawSkinCard(
+                builder,
+                b.box,
+                b.slot ?? 0,
+                currentStyleId,
+                data.pressed === b,
+                data.reduceMotion,
+                geo,
+            );
+        }
+    }
+    const totalPages = skinsTotalPages(tab);
+    if (totalPages > 1) {
+        const pager = skinsPagerBoxes(designContent);
+        drawWoodPager(
             builder,
-            b.box,
-            b.slot ?? 0,
-            currentStyleId,
-            data.pressed === b,
+            pager.prev,
+            pager.next,
+            pager.labelCx,
+            pager.labelCy,
+            page,
+            totalPages,
+            pressedPager,
             data.reduceMotion,
             geo,
         );
@@ -237,6 +456,8 @@ export function drawSkinsPage(
  */
 let _confirmData: MetaViewData | null = null;
 let _confirmStyleId = '';
+/** 台面垫确认态（`'table-mat'` 页签专用；非空 = 当前确认页走台面垫分流）。 */
+let _confirmMatSkin: BeadsSkin | null = null;
 let _staminaData: MetaViewData | null = null;
 const _confirmBtns: MutableDialogButtonSpec[] = [
     { label: '取消', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.label, disabled: false },
@@ -303,32 +524,57 @@ function drawSkinConfirmContentLeg(
 ): void {
     const data = _confirmData as MetaViewData;
     const styleId = _confirmStyleId;
-    const isBuy = data.skinConfirmMode !== 'equip';
+    const matSkin = _confirmMatSkin;
+    const isMat = matSkin !== null;
+    const mode = data.skinConfirmMode ?? 'buy';
+    const isBuy = mode !== 'equip';
     const cx = content.x + content.w / 2;
     const h = content.h;
 
     // `[WXG-T-1191 · T-Fix-03]` buy 态底部多一行试用余量提示 ⇒ 三件内容锚位整体上移避让
-    // （比例档 = 旧值逐字，⛔ 不动金样语义）。
-    const beadsY = content.y + h * (isBuy ? 0.72 : 0.64);
-    const nameY = content.y + h * (isBuy ? 0.43 : 0.30);
-    const promptY = content.y + h * (isBuy ? 0.27 : 0.14);
+    // （比例档 = 旧值逐字，⛔ 不动金样语义）；台面垫确认页无试用行 ⇒ 另取居中节奏。
+    const beadsY = content.y + h * (isMat ? 0.70 : (isBuy ? 0.72 : 0.64));
+    const nameY = content.y + h * (isMat ? 0.39 : (isBuy ? 0.43 : 0.30));
+    const promptY = content.y + h * (isMat ? 0.21 : (isBuy ? 0.27 : 0.14));
 
-    // 4 颗并排放大珠子（按当前目标珠面 styleId 绘制）
-    drawFourPreviewBeads(
-        builder,
-        cx,
-        beadsY,
-        frameLen(geo, SKIN_CONFIRM_GEO.beadSize),
-        frameLen(geo, SKIN_CONFIRM_GEO.beadGap),
-        styleId,
-    );
+    if (matSkin !== null) {
+        // 放大台面垫色板预览（`content` 已随 `geo` 换算 ⇒ 以已换算坐标直绘）
+        const tw = frameLen(geo, CONFIRM_MAT_TRAY_W);
+        const th = frameLen(geo, CONFIRM_MAT_TRAY_H);
+        drawTableMatTrayRaw(
+            builder,
+            cx - tw / 2,
+            beadsY - th / 2,
+            tw,
+            th,
+            matSkin,
+            styleId,
+            frameLen(geo, CONFIRM_MAT_BEAD),
+            geo,
+        );
+    } else {
+        // 4 颗并排放大珠子（按当前目标珠面 styleId 绘制）
+        drawFourPreviewBeads(
+            builder,
+            cx,
+            beadsY,
+            frameLen(geo, SKIN_CONFIRM_GEO.beadSize),
+            frameLen(geo, SKIN_CONFIRM_GEO.beadGap),
+            styleId,
+        );
+    }
 
-    // 豆面名称 + 确认提示文案
-    const price = BEAD_STYLE_PRICES_COINS[styleId];
-    const prompt = isBuy && price !== undefined
-        ? `确定消耗 ${price} 豆子解锁该豆面吗？`
-        : '确定切换穿戴该豆面吗？';
-    builder.text(cx, nameY, beadStyleLabel(styleId), {
+    // 豆面 / 台面垫名称 + 确认提示文案
+    const price = matSkin !== null ? SKIN_PRICES_COINS[matSkin.id] : BEAD_STYLE_PRICES_COINS[styleId];
+    const isBuyMat = mode === 'buy-mat';
+    const prompt = matSkin !== null
+        ? (isBuyMat && price !== undefined
+            ? `确定消耗 ${price} 豆子解锁该台面垫吗？`
+            : '确定切换穿戴该台面垫吗？')
+        : (isBuy && price !== undefined
+            ? `确定消耗 ${price} 豆子解锁该豆面吗？`
+            : '确定切换穿戴该豆面吗？');
+    builder.text(cx, nameY, matSkin !== null ? matSkin.label : beadStyleLabel(styleId), {
         fill: WOOD_CONTENT_TEXT,
         font: frameFont(geo, UI_FONT.body),
         align: 'center',
@@ -343,9 +589,9 @@ function drawSkinConfirmContentLeg(
         shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
     });
 
-    // 内容框底行轻字：试用余量提示（仅 buy 态；零裸 hex，复用 `WOOD_CONTENT_TEXT`；
-    // `UI_FONT.cell` 22px 档宽 ~380 < content 456 不穿框 ⇒ `clipContent` 下零裁切）。
-    if (isBuy) {
+    // 内容框底行轻字：试用余量提示（仅珠面 buy 态；台面垫 buy-mat 零试用行；
+    // 零裸 hex，复用 `WOOD_CONTENT_TEXT`；`UI_FONT.cell` 22px 档宽 ~380 < content 456 不穿框 ⇒ `clipContent` 下零裁切）。
+    if (isBuy && matSkin === null) {
         const trialLeft = data.materialTrialAdsLeft ?? 0;
         builder.text(cx, content.y + h * CONFIRM_TRIAL_HINT_FRAC, `看视频免费试用 1 局（今日余 ${trialLeft}/${MATERIAL_TRIAL_AD_DAILY_LIMIT}）`, {
             fill: withAlpha(WOOD_CONTENT_TEXT, 0.85),
@@ -359,6 +605,7 @@ function drawSkinConfirmContentLeg(
 /**
  * 画装扮馆二次确认弹窗（`[WXG-T-1220 §3.2-6]`：medium 模版整版，`buy` 三钮 / `equip` 二钮
  * 同读 `skinConfirmMode` ⇒ 牌 / ✕ / 钮行与 `metaLayout('skin-confirm', …, mode)` 同源；
+ * 台面垫页签走 `registeredSkins()` 与 `'buy-mat'` 二钮（零试用行 / 零试用钮）；
  * 标题字色取模版缺省 `palette.clearTitleInk`（用户 2026-12-09 令已被缺省腿吸收）。
  */
 export function drawSkinConfirmPage(
@@ -367,18 +614,41 @@ export function drawSkinConfirmPage(
     palette: BeadsPalette,
     layout: MetaLayout,
 ): void {
-    const styleId = skinHallStyleIds()[data.skinConfirmIndex ?? -1];
-    if (!styleId) return;
+    const isMat = data.skinsTab === 'table-mat';
+    const mode = data.skinConfirmMode ?? 'buy';
+    let styleId: string;
+    let matSkin: BeadsSkin | null = null;
+    if (isMat) {
+        matSkin = registeredSkins()[data.skinConfirmIndex ?? -1] ?? null;
+        if (matSkin === null) return;
+        styleId = data.beadStyle ?? DEFAULT_BEAD_STYLE_ID;
+    } else {
+        const resolved = skinHallStyleIds()[data.skinConfirmIndex ?? -1];
+        if (!resolved) return;
+        styleId = resolved;
+    }
     // 缺省档与 `metaLayout` 末参同值（⛔ 两腿各写一套 ⇒ 画/撞错档）。
-    const isBuy = (data.skinConfirmMode ?? 'buy') !== 'equip';
+    const isBuy = mode !== 'equip';
 
     // `[WXG-T-1191 · TODO-MT-05]` buy 态三钮「取消 / 试用1局 / 确认购买」（spec §3.4.2）：
     // 余量 0 ⇒ 禁用态文案「今日已试」；已选同款 ⇒ 「已选试用」；禁用走 `disabled` 腿（弱化浅面、零新色）。
     // equip 态只写前二槽（模版按 `layout.buttons.length` 取钮 ⇒ 中槽零绘制零热区）。
-    const trialLeft = data.materialTrialAdsLeft ?? 0;
-    const trialDisabled = trialLeft <= 0 || data.trialBeadStyle === styleId;
     setBtnSpec(_confirmBtns[0]!, '取消', 'cancel', false, layout.buttons[0], data);
-    if (isBuy) {
+    if (isMat) {
+        // 台面垫：`'buy-mat'` = 取消 / 确认购买，`'equip'` = 取消 / 确认穿戴（均二钮，零试用钮）。
+        setBtnSpec(
+            _confirmBtns[1]!,
+            mode === 'buy-mat' ? '确认购买' : '确认穿戴',
+            'confirm',
+            false,
+            layout.buttons[1],
+            data,
+        );
+        _confirmBtns[1]!.leadingIcon = undefined;
+        _confirmBtns[1]!.leadingIconSize = undefined;
+    } else if (isBuy) {
+        const trialLeft = data.materialTrialAdsLeft ?? 0;
+        const trialDisabled = trialLeft <= 0 || data.trialBeadStyle === styleId;
         setBtnSpec(
             _confirmBtns[1]!,
             trialDisabled ? (trialLeft <= 0 ? '今日已试' : '已选试用') : '试用1局',
@@ -406,7 +676,9 @@ export function drawSkinConfirmPage(
 
     _confirmData = data;
     _confirmStyleId = styleId;
-    drawDialogTemplate(builder, palette, computeDialogLayout('medium', isBuy ? 3 : 2, false), {
+    _confirmMatSkin = matSkin;
+    const buttonCount = isMat ? 2 : (isBuy ? 3 : 2);
+    drawDialogTemplate(builder, palette, computeDialogLayout('medium', buttonCount, false), {
         titleKey: isBuy ? 'skinConfirmBuy' : 'skinConfirmEquip',
         title: isBuy ? '确认解锁' : '确认穿戴',
         closePressed: false,
