@@ -1,6 +1,6 @@
 {
   "feature": "WXG-T-1327",
-  "note": "24/25关已A1-A4全绿确认，仅剩L00022棕熊待拍板",
+  "note": "25/25关全部锁定",
   "fileKey": "PBIK3RbfGlfzFsAnd97ZsP",
   "levels": [
     {
@@ -39,8 +39,8 @@
     {
       "uid": "L00022",
       "name": "棕熊",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "A",
+      "nodeId": "903:71",
       "candidates": {
         "A": "903:71",
         "B": "903:72",
