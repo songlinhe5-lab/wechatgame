@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "fec42c7f8463dfa1056af742fa1ea36dd1c236f84421d45695e799c1be861aa4",
+      "sha256": "bfbb6d3eb15c23b0298de4551916bd878cc94eef711d78323aef9aa9c46f529e",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 625699 17261 normal",
+          "summary": "1 production/TASKS-DETAIL.md 625953 17262 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "3adbc196a3eaaa19da8b60853afaaa358d3ea84c450e1fb8e3bda4c9bc51f98f",
+      "sha256": "6598fce96c4dd24c81e915803e0bd4aaabd9140b10cbd77b2f4543a936651254",
       "tier": "normal",
       "sections": [
         {
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17261 行 / 625699 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17262 行 / 625953 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17262 · §WXG-T-1316=17087+24 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17263 · §WXG-T-1316=17087+24 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -52422,17 +52422,17 @@
     },
     {
       "path": "knowledge/CHANGELOG.md",
-      "tokens": 15393,
-      "lines": 484,
-      "sha256": "77b12c6a3f09d8a9940c28eb34f8a1a5eb76a1be6019375e2249af5de71fa76b",
+      "tokens": 14849,
+      "lines": 466,
+      "sha256": "0e832e2855134bfb2d09fea6949ce44a068a71111c73d53592d375c04be3344d",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§knowledge/CHANGELOG.md — 知识库变更日志",
           "level": 1,
           "startLine": 1,
-          "endLine": 485,
-          "tokens": 15379,
+          "endLine": 467,
+          "tokens": 14835,
           "summary": "本文件由 pnpm run kb:sync 生成，请勿手改（手改会被下次 sync 覆盖）。",
           "keywords": [
             "knowledge",
@@ -53761,53 +53761,6 @@
           "endLine": 467,
           "tokens": 100,
           "summary": "新增（added）：K-144「同一个「零响应」结论由两条不同机制各自达成时，只写一例 ⇒ 变异只能拆掉一条，另一条恒绿",
-          "keywords": [
-            "WXG",
-            "added"
-          ]
-        },
-        {
-          "anchor": "§2026-10-18",
-          "level": 2,
-          "startLine": 468,
-          "endLine": 485,
-          "tokens": 541,
-          "summary": "",
-          "keywords": []
-        },
-        {
-          "anchor": "§（无任务号） (4)",
-          "level": 3,
-          "startLine": 470,
-          "endLine": 474,
-          "tokens": 158,
-          "summary": "新增（added）：K-138「i2i 的 denoise 是「风格 ↔ 结构」单调权衡，且不承载离散状态语义 ⇒ 状态",
-          "keywords": [
-            "added",
-            "i2i",
-            "denoise",
-            "无任务号"
-          ]
-        },
-        {
-          "anchor": "§WXG-T-292",
-          "level": 3,
-          "startLine": 475,
-          "endLine": 481,
-          "tokens": 309,
-          "summary": "修改（updated）：K-089「守卫脚本硬编码的目标值与冻结真源脱钩 ⇒ 断言永不触发（假绿守卫）；投放重物前要先实",
-          "keywords": [
-            "WXG",
-            "updated"
-          ]
-        },
-        {
-          "anchor": "§WXG-T-293",
-          "level": 3,
-          "startLine": 482,
-          "endLine": 485,
-          "tokens": 59,
-          "summary": "新增（added）：K-143「同一个「引用集」被生成器与门禁各写一份解析正则 ⇒ 一侧的「无条件保留」例外永不触发，规",
           "keywords": [
             "WXG",
             "added"
@@ -83963,17 +83916,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 625699,
-      "lines": 17261,
-      "sha256": "8272cb49587abebaab74deee3a83c413df6d0b354583b4c30efc9a0e0685f4c6",
+      "tokens": 625953,
+      "lines": 17262,
+      "sha256": "9ee6664f23c10786431685afd79fb3bb44e4b158c82496ba926f2dbd7e7bbf1c",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17262,
-          "tokens": 625682,
+          "endLine": 17263,
+          "tokens": 625936,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105144,8 +105097,8 @@
           "anchor": "§WXG-T-1327",
           "level": 2,
           "startLine": 17247,
-          "endLine": 17262,
-          "tokens": 791,
+          "endLine": 17263,
+          "tokens": 1045,
           "summary": "Stage D 25 关重绘生珠面（Figma 矢量管线）",
           "keywords": [
             "WXG",
