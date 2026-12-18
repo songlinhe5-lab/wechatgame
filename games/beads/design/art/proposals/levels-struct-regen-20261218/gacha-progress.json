@@ -66,26 +66,26 @@
     {
       "uid": "L00022",
       "slot": "A",
-      "nodeId": "902:71",
+      "nodeId": "903:71",
       "status": "figma_only"
     },
     {
       "uid": "L00022",
       "slot": "B",
-      "nodeId": "902:73",
+      "nodeId": "903:72",
       "status": "figma_only"
     },
     {
       "uid": "L00022",
       "slot": "C",
-      "nodeId": "902:74",
+      "nodeId": "903:73",
       "status": "figma_only"
     },
     {
       "uid": "L00024",
       "slot": "A",
       "nodeId": "902:72",
-      "status": "figma_only"
+      "status": "selected"
     },
     {
       "uid": "L00024",
@@ -187,7 +187,7 @@
       "uid": "L00064",
       "slot": "C",
       "nodeId": "902:79",
-      "status": "figma_only"
+      "status": "selected"
     },
     {
       "uid": "L00003",
