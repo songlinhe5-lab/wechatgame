@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "1f63df6e6b4e0ae27a1b54879920aa8e37130b26d152fec0e914e4923d2bce0f",
+      "sha256": "dd5937225e0704e6ceb8e8a70f685170ecc495cec6b46da7141c6a92706f2632",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 626839 17271 normal",
+          "summary": "1 production/TASKS-DETAIL.md 627479 17274 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "8b39f8d19bc71337efbb31e25da43bbe326a81516eb2fc7339c26df2b9da8176",
+      "sha256": "226fec6aa3ee89d090b608aa49d87f64c1dc1c888177fff396c3b230567a9f5f",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 600 行 / 193150 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 600 行 / 193248 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17271 行 / 626839 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17274 行 / 627479 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17272 · §WXG-T-1317=17111+24 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17275 · §WXG-T-1317=17111+24 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -52422,17 +52422,17 @@
     },
     {
       "path": "knowledge/CHANGELOG.md",
-      "tokens": 15393,
-      "lines": 484,
-      "sha256": "77b12c6a3f09d8a9940c28eb34f8a1a5eb76a1be6019375e2249af5de71fa76b",
+      "tokens": 14849,
+      "lines": 466,
+      "sha256": "0e832e2855134bfb2d09fea6949ce44a068a71111c73d53592d375c04be3344d",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§knowledge/CHANGELOG.md — 知识库变更日志",
           "level": 1,
           "startLine": 1,
-          "endLine": 485,
-          "tokens": 15379,
+          "endLine": 467,
+          "tokens": 14835,
           "summary": "本文件由 pnpm run kb:sync 生成，请勿手改（手改会被下次 sync 覆盖）。",
           "keywords": [
             "knowledge",
@@ -53761,53 +53761,6 @@
           "endLine": 467,
           "tokens": 100,
           "summary": "新增（added）：K-144「同一个「零响应」结论由两条不同机制各自达成时，只写一例 ⇒ 变异只能拆掉一条，另一条恒绿",
-          "keywords": [
-            "WXG",
-            "added"
-          ]
-        },
-        {
-          "anchor": "§2026-10-18",
-          "level": 2,
-          "startLine": 468,
-          "endLine": 485,
-          "tokens": 541,
-          "summary": "",
-          "keywords": []
-        },
-        {
-          "anchor": "§（无任务号） (4)",
-          "level": 3,
-          "startLine": 470,
-          "endLine": 474,
-          "tokens": 158,
-          "summary": "新增（added）：K-138「i2i 的 denoise 是「风格 ↔ 结构」单调权衡，且不承载离散状态语义 ⇒ 状态",
-          "keywords": [
-            "added",
-            "i2i",
-            "denoise",
-            "无任务号"
-          ]
-        },
-        {
-          "anchor": "§WXG-T-292",
-          "level": 3,
-          "startLine": 475,
-          "endLine": 481,
-          "tokens": 309,
-          "summary": "修改（updated）：K-089「守卫脚本硬编码的目标值与冻结真源脱钩 ⇒ 断言永不触发（假绿守卫）；投放重物前要先实",
-          "keywords": [
-            "WXG",
-            "updated"
-          ]
-        },
-        {
-          "anchor": "§WXG-T-293",
-          "level": 3,
-          "startLine": 482,
-          "endLine": 485,
-          "tokens": 59,
-          "summary": "新增（added）：K-143「同一个「引用集」被生成器与门禁各写一份解析正则 ⇒ 一侧的「无条件保留」例外永不触发，规",
           "keywords": [
             "WXG",
             "added"
@@ -83963,17 +83916,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 626839,
-      "lines": 17271,
-      "sha256": "088a1707bf1d56ac23859a40ca891ed6f4f86ed70f308f8ac0fd9809c36b166f",
+      "tokens": 627479,
+      "lines": 17274,
+      "sha256": "6456fa64f26436b3d9076526170f277fdd2d2d8271e1626f38ae029b1ede625f",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17272,
-          "tokens": 626822,
+          "endLine": 17275,
+          "tokens": 627462,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105144,8 +105097,8 @@
           "anchor": "§WXG-T-1327",
           "level": 2,
           "startLine": 17247,
-          "endLine": 17261,
-          "tokens": 791,
+          "endLine": 17264,
+          "tokens": 1431,
           "summary": "Stage D 25 关重绘生珠面（Figma 矢量管线）",
           "keywords": [
             "WXG",
@@ -105156,8 +105109,8 @@
         {
           "anchor": "§WXG-T-1328",
           "level": 2,
-          "startLine": 17262,
-          "endLine": 17272,
+          "startLine": 17265,
+          "endLine": 17275,
           "tokens": 1137,
           "summary": "背景：用户令「集成 figma mcp，我需要修改 figma 资源」。读侧已有 wxgame-figma（PAT + ",
           "keywords": [
@@ -105172,9 +105125,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 193150,
+      "tokens": 193248,
       "lines": 600,
-      "sha256": "9cdfa28fbef901f685b0976bf28b2e51d6283056b9ca6d8f1653e41a8f594029",
+      "sha256": "f103d44f12b72b22469a54feffe5263b705cb28df2e14a5e370e59f120b78999",
       "tier": "hot",
       "sections": [
         {
@@ -105182,7 +105135,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 601,
-          "tokens": 193141,
+          "tokens": 193239,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -153326,9 +153279,9 @@
     },
     {
       "path": "production/specs/beads-stage-d-regen/spec.md",
-      "tokens": 3317,
+      "tokens": 3405,
       "lines": 135,
-      "sha256": "8bc1c67d3f0084c674efc53912ca1e5e3030766715ef64d6ba447832a10f9dc9",
+      "sha256": "6b8dd1e82683152ac38e6afe207eb7636ebc04e769faa13b21df521164cc6858",
       "tier": "normal",
       "sections": [
         {
@@ -153336,7 +153289,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 136,
-          "tokens": 3299,
+          "tokens": 3387,
           "summary": "Feature: beads-stage-d-regen",
           "keywords": [
             "Stage",
@@ -153381,7 +153334,7 @@
           "level": 2,
           "startLine": 29,
           "endLine": 88,
-          "tokens": 1548,
+          "tokens": 1636,
           "summary": "",
           "keywords": [
             "接口",
@@ -153393,7 +153346,7 @@
           "level": 3,
           "startLine": 31,
           "endLine": 62,
-          "tokens": 581,
+          "tokens": 669,
           "summary": "D1 L00001 爱心 18×19 233 4 0.53 非全错",
           "keywords": [
             "L00035",
@@ -153618,9 +153571,9 @@
     },
     {
       "path": "production/specs/beads-stage-d-regen/tasks.md",
-      "tokens": 2570,
+      "tokens": 2684,
       "lines": 70,
-      "sha256": "21c3a81221afc1e65c07909fa3e1ccb272785faed4c64076f7388eb0166b0733",
+      "sha256": "f9f108d14c668cac67ca8bc947dd94abf01cde0106c20fcdaed90e94924e94ef",
       "tier": "normal",
       "sections": [
         {
@@ -153628,7 +153581,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 71,
-          "tokens": 2558,
+          "tokens": 2672,
           "summary": "执行端启动指令（复制给 Cursor）：",
           "keywords": [
             "Stage",
@@ -153784,7 +153737,7 @@
           "level": 2,
           "startLine": 64,
           "endLine": 71,
-          "tokens": 730,
+          "tokens": 844,
           "summary": "[x] T-Fix-01（P1｜白名单越界补正）：tests/level-flow-quality.test.ts、te",
           "keywords": [
             "Review",
