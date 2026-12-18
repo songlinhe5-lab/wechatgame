@@ -241,7 +241,7 @@ function levelsLayout(rows: number): MetaLayout {
     return { buttons, signinCells: [] };
 }
 
-function signinLayout(tab?: SigninModalTab, canSwap = false): MetaLayout {
+function signinLayout(tab?: SigninModalTab, canSwap = false, swapMask = 7): MetaLayout {
     // `[WXG-T-1334 §3.5]` 向后兼容门：未传页签投影 ⇒ 逐字既有 medium 单页（ui-golden / 既有测试零变动）。
     if (tab === undefined) {
         const dlg = computeDialogLayout('medium', 1, true);
@@ -269,8 +269,11 @@ function signinLayout(tab?: SigninModalTab, canSwap = false): MetaLayout {
             buttons.push({ id: 'daily-prep-claim', slot: i, box: cards[i]!.claimHit });
         }
         // `canSwapTaskAd === false` ⇒ 零注册 `daily-prep-swap` （⛔ 幽灵热区）；绘制侧同口径。
+        // `swapMask` 位 i = 槽 i 可换（`meta-view` 按「未领且未完成」逐任务派生；缺省 7 = 旧调用三槽全开）。
         if (canSwap) {
+            const mask = clampSwapMask(swapMask);
             for (let i = 0; i < cards.length; i += 1) {
+                if ((mask & (1 << i)) === 0) continue;
                 buttons.push({ id: 'daily-prep-swap', slot: i, box: cards[i]!.swapHit });
             }
         }
@@ -408,7 +411,7 @@ const SKIN_CONFIRM_MODE_INDEX: Record<SkinConfirmMode, 0 | 1 | 2> = { buy: 0, eq
 const SKINS_PAGE_KEY_STRIDE = 4096;
 const STAMPS_KEY_STRIDE = 4096;
 const SIGNIN_TAB_KEY_DIM = 3;
-const SIGNIN_SWAP_KEY_DIM = 2;
+const SIGNIN_SWAP_KEY_DIM = 9;
 const GALLERY_TAB_KEY_DIM = 3;
 const LAYOUT_KEY_SPAN = 3 * 2 * SKINS_PAGE_KEY_STRIDE
     * SIGNIN_TAB_KEY_DIM * SIGNIN_SWAP_KEY_DIM * GALLERY_TAB_KEY_DIM
@@ -416,8 +419,14 @@ const LAYOUT_KEY_SPAN = 3 * 2 * SKINS_PAGE_KEY_STRIDE
 
 function clampKeyIndex(value: number, max: number): number {
     if (!(value > 0)) return 0;
-    const n = value | 0;
+    const n = Math.floor(value);
     return n > max ? max : n;
+}
+
+/** 换任务槽位位掩码（bit i = 槽 i 允许换；规范化到 0..7）。 */
+function clampSwapMask(mask: number): number {
+    if (!(mask > 0)) return 0;
+    return Math.floor(mask) & 7;
 }
 
 function signinTabKeyIndex(tab: SigninModalTab | undefined): number {
@@ -434,6 +443,7 @@ function layoutCacheKey(
     page: number,
     signinTab: SigninModalTab | undefined,
     dailyPrepCanSwap: boolean,
+    dailyPrepSwapMask: number,
     galleryTab: GalleryModalTab | undefined,
     stampsPage: number,
     stampsTotalCount: number,
@@ -442,7 +452,7 @@ function layoutCacheKey(
     const tabIdx = tab === 'table-mat' ? 1 : 0;
     const p = clampKeyIndex(page, SKINS_PAGE_KEY_STRIDE - 1);
     const skinsPart = (modeIdx * 2 + tabIdx) * SKINS_PAGE_KEY_STRIDE + p;
-    const swapIdx = dailyPrepCanSwap ? 1 : 0;
+    const swapIdx = dailyPrepCanSwap ? clampSwapMask(dailyPrepSwapMask) + 1 : 0;
     const sPage = clampKeyIndex(stampsPage, STAMPS_KEY_STRIDE - 1);
     const sTotal = clampKeyIndex(stampsTotalCount, STAMPS_KEY_STRIDE - 1);
     return (
@@ -682,9 +692,10 @@ const LAYOUT_BUILDERS: Record<MetaOverlay, (
     galleryTab: GalleryModalTab | undefined,
     stampsPage: number,
     stampsTotalCount: number,
+    dailyPrepSwapMask: number,
 ) => MetaLayout> = {
     none: (_rows, a) => menuLayoutAnchored(a),
-    signin: (_rows, _a, _dbg, _mode, _tab, _page, signinTab, dailyPrepCanSwap) => signinLayout(signinTab, dailyPrepCanSwap),
+    signin: (_rows, _a, _dbg, _mode, _tab, _page, signinTab, dailyPrepCanSwap, _galleryTab, _stampsPage, _stampsTotal, dailyPrepSwapMask) => signinLayout(signinTab, dailyPrepCanSwap, dailyPrepSwapMask),
     settings: (_rows, _a, includeDebug) => settingsLayout(includeDebug),
     levels: (rows) => levelsLayout(rows),
     skins: (_rows, _a, _dbg, _mode, tab, page) => skinsLayout(tab, page),
@@ -975,13 +986,14 @@ export function metaLayout(
     galleryTab?: GalleryModalTab,
     stampsPage = 0,
     stampsTotalCount = 16,
+    dailyPrepSwapMask = 7,
 ): MetaLayout {
     syncDesignHeightCache();
     // 锚定档（shell 实链路传逐机 anchors；直调缺省 ⇒ 模块级兜底档，⛔ 不存在第二套菜单几何）。
     const a = anchors ?? DEFAULT_MENU_ANCHORS;
     const cacheKey = layoutCacheKey(
         skinConfirmMode, skinsTab, skinsPage,
-        signinTab, dailyPrepCanSwap, galleryTab, stampsPage, stampsTotalCount,
+        signinTab, dailyPrepCanSwap, dailyPrepSwapMask, galleryTab, stampsPage, stampsTotalCount,
     );
     if (rows === WALL_ROWS) {
         const cache = includeDebug ? _layoutsByAnchors : _layoutsByAnchorsNoDebug;
@@ -999,7 +1011,7 @@ export function metaLayout(
         if (layout === undefined) {
             layout = LAYOUT_BUILDERS[overlay](
                 rows, a, includeDebug, skinConfirmMode, skinsTab, skinsPage,
-                signinTab, dailyPrepCanSwap, galleryTab, stampsPage, stampsTotalCount,
+                signinTab, dailyPrepCanSwap, galleryTab, stampsPage, stampsTotalCount, dailyPrepSwapMask,
             );
             byMode.set(cacheKey, layout);
         }
@@ -1017,7 +1029,7 @@ export function metaLayout(
     if (cached !== undefined) return cached;
     const layout = LAYOUT_BUILDERS[overlay](
         rows, DEFAULT_MENU_ANCHORS, includeDebug, skinConfirmMode, skinsTab, skinsPage,
-        signinTab, dailyPrepCanSwap, galleryTab, stampsPage, stampsTotalCount,
+        signinTab, dailyPrepCanSwap, galleryTab, stampsPage, stampsTotalCount, dailyPrepSwapMask,
     );
     if (includeDebug) byRows.set(rowKey, layout);
     return layout;
@@ -1055,10 +1067,11 @@ export function hitTestMeta(
     galleryTab?: GalleryModalTab,
     stampsPage = 0,
     stampsTotalCount = 16,
+    dailyPrepSwapMask = 7,
 ): MetaButton | null {
     const buttons = metaLayout(
         overlay, WALL_ROWS, anchors, includeDebug, skinConfirmMode, skinsTab, skinsPage,
-        signinTab, dailyPrepCanSwap, galleryTab, stampsPage, stampsTotalCount,
+        signinTab, dailyPrepCanSwap, galleryTab, stampsPage, stampsTotalCount, dailyPrepSwapMask,
     ).buttons;
     // `[WXG-T-935]` 设置内容 = 中间可视窗内的滚动列表：命中点先换算回内容坐标（−scroll，与绘制 +scroll 互逆），
     // 且必须落在窗内；返回 / 在线导入固定不滚（窗外的点照旧按原位判）。

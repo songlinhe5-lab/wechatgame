@@ -649,6 +649,37 @@ describe('[WXG-T-1334] 工坊日历 / 每日备料单双页签与同源布局', 
     expect(noSwap.buttons.some((b) => b.id === 'daily-prep-swap')).toBe(false);
     expect(noSwap.buttons.filter((b) => b.id === 'dismiss-signin')).toHaveLength(4);
 
+    // 逐任务槽位掩码（meta-view 按「未领且未完成」派生）：仅登记可换槽位，已领/已完成槽零幽灵热区
+    const prepDc = computeDialogLayout('tall', 0, true).content as Box;
+    const prepCards = dailyPrepCardBoxes(prepDc);
+    const onlySlot0 = metaLayout('signin', WALL_ROWS, undefined, true, 'buy', 'bead-style', 0, 'daily-prep', true, undefined, 0, 16, 1);
+    expect(onlySlot0).not.toBe(withSwap);
+    expect(onlySlot0).not.toBe(metaLayout('signin', WALL_ROWS, undefined, true, 'buy', 'bead-style', 0, 'daily-prep', true, undefined, 0, 16, 2));
+    expect(onlySlot0.buttons.filter((b) => b.id === 'daily-prep-swap').map((b) => b.slot)).toEqual([0]);
+    const slot0Swap = prepCards[0]!.swapHit;
+    const slot1Swap = prepCards[1]!.swapHit;
+    expect(
+      hitTestMeta(
+        'signin',
+        slot0Swap.x + slot0Swap.w / 2,
+        slot0Swap.y + slot0Swap.h / 2,
+        undefined, 0, true, 'buy', 'bead-style', 0, 'daily-prep', true, undefined, 0, 16, 1,
+      )?.id,
+    ).toBe('daily-prep-swap');
+    expect(
+      hitTestMeta(
+        'signin',
+        slot1Swap.x + slot1Swap.w / 2,
+        slot1Swap.y + slot1Swap.h / 2,
+        undefined, 0, true, 'buy', 'bead-style', 0, 'daily-prep', true, undefined, 0, 16, 1,
+      )?.id,
+    ).not.toBe('daily-prep-swap');
+    expect(
+      metaLayout('signin', WALL_ROWS, undefined, true, 'buy', 'bead-style', 0, 'daily-prep', true, undefined, 0, 16, 0).buttons.some(
+        (b) => b.id === 'daily-prep-swap',
+      ),
+    ).toBe(false);
+
     const tabPrep = withSwap.buttons.find((b) => b.id === 'signin-tab-prep')!;
     expect(
       hitTestMeta(

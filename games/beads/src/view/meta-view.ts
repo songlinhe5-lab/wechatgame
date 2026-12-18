@@ -287,6 +287,17 @@ export function buildMetaModal(
     const signinTab: SigninModalTab | undefined = dualSignin ? (data.signinTab ?? 'calendar') : undefined;
     const dualGallery = data.galleryTab !== undefined || data.stamps !== undefined;
     const galleryTab: GalleryModalTab | undefined = dualGallery ? (data.galleryTab ?? 'wall') : undefined;
+    // `[WXG-T-1334 §3.5]` 换任务热区与绘制同口径：逐任务派生槽位掩码（未领且未完成才可换）。
+    const prep = data.dailyPrep;
+    const prepCanSwap = prep?.canSwapTaskAd === true;
+    let prepSwapMask = 0;
+    if (prepCanSwap && prep !== undefined) {
+        const tasks = prep.tasks;
+        for (let i = 0; i < tasks.length && i < 3; i += 1) {
+            const task = tasks[i];
+            if (task !== undefined && !task.claimed && !task.completed) prepSwapMask |= 1 << i;
+        }
+    }
     const layout = metaLayout(
         data.overlay,
         rows,
@@ -296,10 +307,11 @@ export function buildMetaModal(
         data.skinsTab ?? 'bead-style',
         data.skinsPage ?? 0,
         signinTab,
-        data.dailyPrep?.canSwapTaskAd === true,
+        prepCanSwap,
         galleryTab,
         data.stampsPage ?? 0,
         data.stamps?.totalCount ?? 16,
+        prepSwapMask,
     );
     // `[WXG-T-1220]` 外层 `setAlpha(pageFade)` 撤除：整版不透明度由 `drawDialogTemplate`
     // 按 Q 弹采样单源施加（底页菜单已由另一条页面路由画完，不跟着淡）。
