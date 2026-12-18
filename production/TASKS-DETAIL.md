@@ -17243,3 +17243,16 @@ tick 18.1  引 3.5  空 16.4 ms
 - **Stage B 写盘（2026-12-18 · 用户拍板 15 采用 / 10 待定 / 0 保持原图）**：用户经 `/temp/level-face-review/index.html` 导出 `derange-review.json`（留档 `temp/beads-full-derange-1326/user-decisions.json`），并指令「仅对 15 关采用项启动 Stage B」、裁定 7 关带 legFails 候选「写盘前结构精修」。已完成：15 关写盘（8 原样 + 7 精修清 T1–T4，`L00067` 减 1 珠消 DI 并列、`L00134` `S122→S143`、`L00166` `S139→SE05` 过 ΔE 硬闸），全错豆 `M=N/F=0`、K-222 守恒、`L00121` demo 色板 16 编码；15/15 `beads-bot --patch` `cleared=true/blockers=[]`；`levels:sync` + `framework:sync` 已完成；`face-review.json` 15 关置 `refined` 待用户目视复核；10 关待定保持原 `singles` 零改动。`levels:check` OK、定向 vitest 51/51、`pnpm run verify` 27/27 PASS（软 WARN 如实记于 README/checklist，如 `L00147` 精修后 maxShare 50%、`L00166` N=261 > T0 软目标 240）；交接包 `production/specs/beads-level-full-derange/` 已补 Stage B 放行契约/任务/清单，提案 README 已记录拍板与写盘明细。
 - **Stage C 错豆独豆全库程序化修复（2026-12-18 · 用户令「正位独豆都暂不处理，程序性修正错豆独豆」，范围选全库 106 关一起修）**：扫描全库 207 关 `misplaced` 8邻独豆 = 106 关 198 颗（错豆孤立 197 + `L00035` 正确位孤珠 1）→ 程序化换色清零错豆孤立，仅 `L00035` 保留 1 颗正确位孤珠（`M_max=554` 固定点约束，正位独豆暂不处理）；目标 `pattern` 全库零改动、K-222 守恒、全错豆 `M=N/F=0` 保持；`L00176` 选用候选 `(8,18)↔(15,22)` 使 `time=278`、`t2=222=111×2` 过 A19 跃迁硬闸；`L00030`/`L00028`/`L00067`/`L00099` 额外换色消除门禁⑥ DI 并列（G 21→22/49→50/22→23/37→38），合计 107 关、364 格换色。
 - **Stage D 重绘计划（同日用户改令）**：「①错豆独豆1/①正位独豆15/③非全错豆10 重新生图生珠面，提示词避免正位独豆和非全错豆」→ 精修判定无效后落计划：非全错 10 关 `m/N=0.50–0.68` 鸽笼原理全错不可达（M 已钉 `M_max`）；`L00035` 强制固定点迁移/借色/beam（≤6层 wrong↔wrong）均 0 解；正位独豆 15 关 24 颗为单珠点缀/细丝造型缺陷。并集 25 关分 D1–D5 五批（Token Plan 管线，候选归档 `proposals/levels-struct-regen-20261218/`）；提示词新增硬约束：主色占比 ≤45%（防非全错）、零孤珠拓扑+点缀 ≥3 珠簇/2×2 块（防正位独豆）；preflight 机械断言：pattern 8邻独豆=0、`m ≤ floor(N/2)`、`derangeCell full` M=N/F=0、misplaced 独豆=0。⛔ 未拍板不覆盖 singles。详见 spec §9 / tasks Stage D / checklist §8。107 关 `beads-bot --patch` 全部 `cleared=true/blockers=[]`；`levels:sync` + `framework:sync`；`difficulty.test.ts` 第一章重锚 L1/L3/L8/L9、`powerups-account.test.ts` 同口径 108000 次重录 `DW_12`/`DW_CAP`/`DM_12`；`face-review.json` 107 关追加 Stage C 备注（状态保留）；`levels:check` OK、定向 vitest 51/51、`pnpm run verify` 27/27 PASS；交接包 §8/Stage C 任务清单与 README 已记录。
+
+## WXG-T-1327
+
+**Stage D 25 关重绘生珠面（Figma 矢量管线）**
+
+**状态**：🔄 规划就绪（2026-12-18，Trae·wxgame-handoff-plan 规划端；执行端 = Cursor·wxgame-handoff-exec）。
+
+- **来源**：WXG-T-1326 Stage C 收口后审阅页余留三类结构问题（①错豆独豆 1 / ①正位独豆 15 关 / ③非全错豆 10 关，并集 25 关，`L00035` 双命中）；用户令重绘并「提示词要设计避免正位独豆和非全错豆」。
+- **精修判定（实测）**：非全错 10 关主色 `m/N=0.50–0.68` ⇒ K-236 鸽笼下界 `2m−N>0` 全错不可达（M 已钉 `M_max`）；`L00035` 强制固定点迁移/借色/beam（≤6 层 wrong↔wrong）0 解；正位独豆 15 关 24 颗 = 目标盘单珠点缀/细丝造型缺陷。
+- **用户拍板（2026-12-18）**：管线 = **Figma 矢量**（`figma-bead-pipeline.md` + `figma-to-bead.py`，⛔ Token Plan 仅例外回退）；范围 = **25 关全包**；主色上限 = **≤45%**。
+- **契约要点**：提示词硬约束三条（主色占比封顶物理分区双色 K-235 / 零孤珠+点缀 ≥3 珠簇 K-229/232 / 既有自检）；preflight 四断言 A1–A4；demo 色板三关（L00133/135/144）编码特例；T6 拍板门 ⛔ 未拍板不覆盖 singles；写盘后 bot 重定价 + 门禁⑥/⑫ + sync + 夹具重录 + 台账 refined。
+- **交接包**：`production/specs/beads-stage-d-regen/{spec,tasks,checklist}.md`；Base Commit `2cc324bcf6361f2576c232db5d554314af1160d8`（develop）。
+
