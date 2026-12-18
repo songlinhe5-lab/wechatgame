@@ -18,6 +18,8 @@ const py = join(root, 'games/beads/design/ai-workflows/figma-to-bead.py');
 const exportDir = join(here, 'gacha/exported');
 mkdirSync(exportDir, { recursive: true });
 
+const prompts = JSON.parse(readFileSync(join(here, 'gacha-prompts.json'), 'utf8'));
+const colorsByUid = new Map(prompts.jobs.map((j) => [j.uid, j.C]));
 const byUidSlot = new Map(progress.entries.map((e) => [`${e.uid}:${e.slot}`, e]));
 
 for (const row of sel.levels) {
@@ -35,7 +37,7 @@ for (const row of sel.levels) {
   );
   const tier = single.pricing?.tier ?? 0;
   const base = single.pricing?.baseCap ?? 24;
-  const colors = 4;
+  const colors = colorsByUid.get(row.uid) ?? single.paletteCodes?.length ?? 4;
   const targetN = single.pricing?.beadCount ?? single.beadCount;
   if (!targetN) throw new Error(`no beadCount for ${row.uid}`);
 

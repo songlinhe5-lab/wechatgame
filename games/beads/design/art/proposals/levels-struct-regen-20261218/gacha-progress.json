@@ -1,6 +1,6 @@
 {
   "model": "gpt-image-2.5-flare",
-  "modelNote": "锁定见 memory/MEMORY.md（便宜档 flare）",
+  "modelNote": "锁定见 memory/MEMORY.md（便宜档 flare）；无色号限制+物理分色重抽",
   "sessionId": "cab167dd-19e5-4d7d-85cc-b4bb8bbd9bd5",
   "fileKey": "PBIK3RbfGlfzFsAnd97ZsP",
   "figmaPage": "821:71",
@@ -12,451 +12,451 @@
     {
       "uid": "L00001",
       "slot": "A",
-      "nodeId": "887:73",
+      "nodeId": "897:72",
       "status": "figma_only"
     },
     {
       "uid": "L00001",
       "slot": "B",
-      "nodeId": "887:71",
+      "nodeId": "897:73",
       "status": "figma_only"
     },
     {
       "uid": "L00001",
       "slot": "C",
-      "nodeId": "887:72",
+      "nodeId": "897:71",
       "status": "figma_only"
     },
     {
       "uid": "L00002",
       "slot": "A",
-      "nodeId": "891:73",
+      "nodeId": "897:74",
       "status": "figma_only"
     },
     {
       "uid": "L00002",
       "slot": "B",
-      "nodeId": "891:74",
+      "nodeId": "897:75",
       "status": "figma_only"
     },
     {
       "uid": "L00002",
       "slot": "C",
-      "nodeId": "891:75",
+      "nodeId": "897:76",
       "status": "figma_only"
     },
     {
       "uid": "L00004",
       "slot": "A",
-      "nodeId": "892:72",
+      "nodeId": "897:77",
       "status": "figma_only"
     },
     {
       "uid": "L00004",
       "slot": "B",
-      "nodeId": "892:73",
+      "nodeId": "897:78",
       "status": "figma_only"
     },
     {
       "uid": "L00004",
       "slot": "C",
-      "nodeId": "892:74",
+      "nodeId": "897:79",
       "status": "figma_only"
     },
     {
       "uid": "L00022",
       "slot": "A",
-      "nodeId": "893:71",
+      "nodeId": "897:80",
       "status": "figma_only"
     },
     {
       "uid": "L00022",
       "slot": "B",
-      "nodeId": "893:76",
+      "nodeId": "897:81",
       "status": "figma_only"
     },
     {
       "uid": "L00022",
       "slot": "C",
-      "nodeId": "893:72",
+      "nodeId": "897:82",
       "status": "figma_only"
     },
     {
       "uid": "L00024",
       "slot": "A",
-      "nodeId": "893:73",
+      "nodeId": "897:83",
       "status": "figma_only"
     },
     {
       "uid": "L00024",
       "slot": "B",
-      "nodeId": "893:74",
+      "nodeId": "897:85",
       "status": "figma_only"
     },
     {
       "uid": "L00024",
       "slot": "C",
-      "nodeId": "893:75",
+      "nodeId": "897:84",
       "status": "figma_only"
     },
     {
       "uid": "L00035",
       "slot": "A",
-      "nodeId": "893:77",
+      "nodeId": "897:86",
       "status": "figma_only"
     },
     {
       "uid": "L00035",
       "slot": "B",
-      "nodeId": "893:79",
+      "nodeId": "897:87",
       "status": "figma_only"
     },
     {
       "uid": "L00035",
       "slot": "C",
-      "nodeId": "893:78",
+      "nodeId": "897:88",
       "status": "figma_only"
     },
     {
       "uid": "L00042",
       "slot": "A",
-      "nodeId": "893:83",
+      "nodeId": "897:89",
       "status": "figma_only"
     },
     {
       "uid": "L00042",
       "slot": "B",
-      "nodeId": "893:84",
+      "nodeId": "897:90",
       "status": "figma_only"
     },
     {
       "uid": "L00042",
       "slot": "C",
-      "nodeId": "893:86",
+      "nodeId": "897:92",
       "status": "figma_only"
     },
     {
       "uid": "L00051",
       "slot": "A",
-      "nodeId": "893:85",
+      "nodeId": "897:91",
       "status": "figma_only"
     },
     {
       "uid": "L00051",
       "slot": "B",
-      "nodeId": "893:88",
+      "nodeId": "897:93",
       "status": "figma_only"
     },
     {
       "uid": "L00051",
       "slot": "C",
-      "nodeId": "893:87",
+      "nodeId": "897:95",
       "status": "figma_only"
     },
     {
       "uid": "L00058",
       "slot": "A",
-      "nodeId": "893:89",
+      "nodeId": "897:94",
       "status": "figma_only"
     },
     {
       "uid": "L00058",
       "slot": "B",
-      "nodeId": "893:90",
+      "nodeId": "897:96",
       "status": "figma_only"
     },
     {
       "uid": "L00058",
       "slot": "C",
-      "nodeId": "893:91",
+      "nodeId": "897:98",
       "status": "figma_only"
     },
     {
       "uid": "L00064",
       "slot": "A",
-      "nodeId": "893:95",
+      "nodeId": "897:97",
       "status": "figma_only"
     },
     {
       "uid": "L00064",
       "slot": "B",
-      "nodeId": "893:96",
+      "nodeId": "897:99",
       "status": "figma_only"
     },
     {
       "uid": "L00064",
       "slot": "C",
-      "nodeId": "893:97",
+      "nodeId": "897:100",
       "status": "figma_only"
     },
     {
       "uid": "L00003",
       "slot": "A",
-      "nodeId": "893:98",
+      "nodeId": "897:101",
       "status": "figma_only"
     },
     {
       "uid": "L00003",
       "slot": "B",
-      "nodeId": "893:99",
+      "nodeId": "897:102",
       "status": "figma_only"
     },
     {
       "uid": "L00003",
       "slot": "C",
-      "nodeId": "893:100",
+      "nodeId": "897:103",
       "status": "figma_only"
     },
     {
       "uid": "L00017",
       "slot": "A",
-      "nodeId": "893:103",
+      "nodeId": "897:104",
       "status": "figma_only"
     },
     {
       "uid": "L00017",
       "slot": "B",
-      "nodeId": "893:101",
+      "nodeId": "897:105",
       "status": "figma_only"
     },
     {
       "uid": "L00017",
       "slot": "C",
-      "nodeId": "893:102",
+      "nodeId": "897:107",
       "status": "figma_only"
     },
     {
       "uid": "L00028",
       "slot": "A",
-      "nodeId": "893:107",
+      "nodeId": "897:106",
       "status": "figma_only"
     },
     {
       "uid": "L00028",
       "slot": "B",
-      "nodeId": "893:108",
+      "nodeId": "897:109",
       "status": "figma_only"
     },
     {
       "uid": "L00028",
       "slot": "C",
-      "nodeId": "893:112",
+      "nodeId": "897:108",
       "status": "figma_only"
     },
     {
       "uid": "L00030",
       "slot": "A",
-      "nodeId": "893:109",
+      "nodeId": "897:110",
       "status": "figma_only"
     },
     {
       "uid": "L00030",
       "slot": "B",
-      "nodeId": "893:110",
+      "nodeId": "897:111",
       "status": "figma_only"
     },
     {
       "uid": "L00030",
       "slot": "C",
-      "nodeId": "893:111",
+      "nodeId": "897:112",
       "status": "figma_only"
     },
     {
       "uid": "L00033",
       "slot": "A",
-      "nodeId": "893:113",
+      "nodeId": "897:115",
       "status": "figma_only"
     },
     {
       "uid": "L00033",
       "slot": "B",
-      "nodeId": "893:114",
+      "nodeId": "897:113",
       "status": "figma_only"
     },
     {
       "uid": "L00033",
       "slot": "C",
-      "nodeId": "893:115",
+      "nodeId": "897:114",
       "status": "figma_only"
     },
     {
       "uid": "L00044",
       "slot": "A",
-      "nodeId": "893:120",
+      "nodeId": "897:117",
       "status": "figma_only"
     },
     {
       "uid": "L00044",
       "slot": "B",
-      "nodeId": "893:119",
+      "nodeId": "897:116",
       "status": "figma_only"
     },
     {
       "uid": "L00044",
       "slot": "C",
-      "nodeId": "893:122",
+      "nodeId": "897:119",
       "status": "figma_only"
     },
     {
       "uid": "L00062",
       "slot": "A",
-      "nodeId": "893:121",
+      "nodeId": "897:118",
       "status": "figma_only"
     },
     {
       "uid": "L00062",
       "slot": "B",
-      "nodeId": "893:124",
+      "nodeId": "897:120",
       "status": "figma_only"
     },
     {
       "uid": "L00062",
       "slot": "C",
-      "nodeId": "893:125",
+      "nodeId": "897:121",
       "status": "figma_only"
     },
     {
       "uid": "L00111",
       "slot": "A",
-      "nodeId": "893:123",
+      "nodeId": "897:122",
       "status": "figma_only"
     },
     {
       "uid": "L00111",
       "slot": "B",
-      "nodeId": "893:126",
+      "nodeId": "897:123",
       "status": "figma_only"
     },
     {
       "uid": "L00111",
       "slot": "C",
-      "nodeId": "893:127",
+      "nodeId": "897:127",
       "status": "figma_only"
     },
     {
       "uid": "L00126",
       "slot": "A",
-      "nodeId": "893:131",
+      "nodeId": "897:124",
       "status": "figma_only"
     },
     {
       "uid": "L00126",
       "slot": "B",
-      "nodeId": "893:132",
+      "nodeId": "897:126",
       "status": "figma_only"
     },
     {
       "uid": "L00126",
       "slot": "C",
-      "nodeId": "893:133",
+      "nodeId": "897:128",
       "status": "figma_only"
     },
     {
       "uid": "L00168",
       "slot": "A",
-      "nodeId": "893:135",
+      "nodeId": "897:125",
       "status": "figma_only"
     },
     {
       "uid": "L00168",
       "slot": "B",
-      "nodeId": "893:134",
+      "nodeId": "897:131",
       "status": "figma_only"
     },
     {
       "uid": "L00168",
       "slot": "C",
-      "nodeId": "893:136",
+      "nodeId": "897:129",
       "status": "figma_only"
     },
     {
       "uid": "L00133",
       "slot": "A",
-      "nodeId": "893:137",
+      "nodeId": "897:130",
       "status": "figma_only"
     },
     {
       "uid": "L00133",
       "slot": "B",
-      "nodeId": "893:138",
+      "nodeId": "897:132",
       "status": "figma_only"
     },
     {
       "uid": "L00133",
       "slot": "C",
-      "nodeId": "893:139",
+      "nodeId": "897:134",
       "status": "figma_only"
     },
     {
       "uid": "L00135",
       "slot": "A",
-      "nodeId": "893:144",
+      "nodeId": "897:135",
       "status": "figma_only"
     },
     {
       "uid": "L00135",
       "slot": "B",
-      "nodeId": "893:143",
+      "nodeId": "897:133",
       "status": "figma_only"
     },
     {
       "uid": "L00135",
       "slot": "C",
-      "nodeId": "893:145",
+      "nodeId": "897:136",
       "status": "figma_only"
     },
     {
       "uid": "L00144",
       "slot": "A",
-      "nodeId": "893:146",
+      "nodeId": "897:137",
       "status": "figma_only"
     },
     {
       "uid": "L00144",
       "slot": "B",
-      "nodeId": "893:147",
+      "nodeId": "897:139",
       "status": "figma_only"
     },
     {
       "uid": "L00144",
       "slot": "C",
-      "nodeId": "893:148",
+      "nodeId": "897:138",
       "status": "figma_only"
     },
     {
       "uid": "L00188",
       "slot": "A",
-      "nodeId": "893:149",
+      "nodeId": "897:140",
       "status": "figma_only"
     },
     {
       "uid": "L00188",
       "slot": "B",
-      "nodeId": "893:150",
+      "nodeId": "897:141",
       "status": "figma_only"
     },
     {
       "uid": "L00188",
       "slot": "C",
-      "nodeId": "893:152",
+      "nodeId": "897:143",
       "status": "figma_only"
     },
     {
       "uid": "L00208",
       "slot": "A",
-      "nodeId": "893:151",
+      "nodeId": "897:142",
       "status": "figma_only"
     },
     {
       "uid": "L00208",
       "slot": "B",
-      "nodeId": "893:153",
+      "nodeId": "897:144",
       "status": "figma_only"
     },
     {
       "uid": "L00208",
       "slot": "C",
-      "nodeId": "893:154",
+      "nodeId": "897:145",
       "status": "figma_only"
     }
   ]

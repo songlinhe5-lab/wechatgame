@@ -6,276 +6,276 @@
     {
       "uid": "L00001",
       "name": "爱心",
-      "chosenSlot": "A",
-      "nodeId": "887:73",
+      "chosenSlot": null,
+      "nodeId": null,
       "candidates": {
-        "A": "887:73",
-        "B": "887:71",
-        "C": "887:72"
+        "A": "897:72",
+        "B": "897:73",
+        "C": "897:71"
       }
     },
     {
       "uid": "L00002",
       "name": "小花",
-      "chosenSlot": "B",
-      "nodeId": "891:74",
+      "chosenSlot": null,
+      "nodeId": null,
       "candidates": {
-        "A": "891:73",
-        "B": "891:74",
-        "C": "891:75"
+        "A": "897:74",
+        "B": "897:75",
+        "C": "897:76"
       }
     },
     {
       "uid": "L00004",
       "name": "太阳帽",
-      "chosenSlot": "C",
-      "nodeId": "892:74",
+      "chosenSlot": null,
+      "nodeId": null,
       "candidates": {
-        "A": "892:72",
-        "B": "892:73",
-        "C": "892:74"
+        "A": "897:77",
+        "B": "897:78",
+        "C": "897:79"
       }
     },
     {
       "uid": "L00022",
       "name": "棕熊",
-      "chosenSlot": "B",
-      "nodeId": "893:76",
+      "chosenSlot": null,
+      "nodeId": null,
       "candidates": {
-        "A": "893:71",
-        "B": "893:76",
-        "C": "893:72"
+        "A": "897:80",
+        "B": "897:81",
+        "C": "897:82"
       }
     },
     {
       "uid": "L00024",
       "name": "兔子",
-      "chosenSlot": "B",
-      "nodeId": "893:74",
+      "chosenSlot": null,
+      "nodeId": null,
       "candidates": {
-        "A": "893:73",
-        "B": "893:74",
-        "C": "893:75"
+        "A": "897:83",
+        "B": "897:85",
+        "C": "897:84"
       }
     },
     {
       "uid": "L00035",
       "name": "海龟",
-      "chosenSlot": "B",
-      "nodeId": "893:79",
+      "chosenSlot": null,
+      "nodeId": null,
       "candidates": {
-        "A": "893:77",
-        "B": "893:79",
-        "C": "893:78"
+        "A": "897:86",
+        "B": "897:87",
+        "C": "897:88"
       }
     },
     {
       "uid": "L00042",
       "name": "孔雀",
-      "chosenSlot": "A",
-      "nodeId": "893:83",
+      "chosenSlot": null,
+      "nodeId": null,
       "candidates": {
-        "A": "893:83",
-        "B": "893:84",
-        "C": "893:86"
+        "A": "897:89",
+        "B": "897:90",
+        "C": "897:92"
       }
     },
     {
       "uid": "L00051",
       "name": "蜻蜓",
-      "chosenSlot": "A",
-      "nodeId": "893:85",
+      "chosenSlot": null,
+      "nodeId": null,
       "candidates": {
-        "A": "893:85",
-        "B": "893:88",
-        "C": "893:87"
+        "A": "897:91",
+        "B": "897:93",
+        "C": "897:95"
       }
     },
     {
       "uid": "L00058",
       "name": "甜甜圈",
-      "chosenSlot": "C",
-      "nodeId": "893:91",
+      "chosenSlot": null,
+      "nodeId": null,
       "candidates": {
-        "A": "893:89",
-        "B": "893:90",
-        "C": "893:91"
+        "A": "897:94",
+        "B": "897:96",
+        "C": "897:98"
       }
     },
     {
       "uid": "L00064",
       "name": "曲奇",
-      "chosenSlot": "A",
-      "nodeId": "893:95",
+      "chosenSlot": null,
+      "nodeId": null,
       "candidates": {
-        "A": "893:95",
-        "B": "893:96",
-        "C": "893:97"
+        "A": "897:97",
+        "B": "897:99",
+        "C": "897:100"
       }
     },
     {
       "uid": "L00003",
       "name": "星星",
-      "chosenSlot": "A",
-      "nodeId": "893:98",
+      "chosenSlot": null,
+      "nodeId": null,
       "candidates": {
-        "A": "893:98",
-        "B": "893:99",
-        "C": "893:100"
+        "A": "897:101",
+        "B": "897:102",
+        "C": "897:103"
       }
     },
     {
       "uid": "L00017",
       "name": "荷花",
-      "chosenSlot": "C",
-      "nodeId": "893:102",
+      "chosenSlot": null,
+      "nodeId": null,
       "candidates": {
-        "A": "893:103",
-        "B": "893:101",
-        "C": "893:102"
+        "A": "897:104",
+        "B": "897:105",
+        "C": "897:107"
       }
     },
     {
       "uid": "L00028",
       "name": "小狼",
-      "chosenSlot": "B",
-      "nodeId": "893:108",
+      "chosenSlot": null,
+      "nodeId": null,
       "candidates": {
-        "A": "893:107",
-        "B": "893:108",
-        "C": "893:112"
+        "A": "897:106",
+        "B": "897:109",
+        "C": "897:108"
       }
     },
     {
       "uid": "L00030",
       "name": "小鱼",
-      "chosenSlot": "C",
-      "nodeId": "893:111",
+      "chosenSlot": null,
+      "nodeId": null,
       "candidates": {
-        "A": "893:109",
-        "B": "893:110",
-        "C": "893:111"
+        "A": "897:110",
+        "B": "897:111",
+        "C": "897:112"
       }
     },
     {
       "uid": "L00033",
       "name": "章鱼",
-      "chosenSlot": "A",
-      "nodeId": "893:113",
+      "chosenSlot": null,
+      "nodeId": null,
       "candidates": {
-        "A": "893:113",
-        "B": "893:114",
-        "C": "893:115"
+        "A": "897:115",
+        "B": "897:113",
+        "C": "897:114"
       }
     },
     {
       "uid": "L00044",
       "name": "企鹅",
-      "chosenSlot": "B",
-      "nodeId": "893:119",
+      "chosenSlot": null,
+      "nodeId": null,
       "candidates": {
-        "A": "893:120",
-        "B": "893:119",
-        "C": "893:122"
+        "A": "897:117",
+        "B": "897:116",
+        "C": "897:119"
       }
     },
     {
       "uid": "L00062",
       "name": "马卡龙",
-      "chosenSlot": "B",
-      "nodeId": "893:124",
+      "chosenSlot": null,
+      "nodeId": null,
       "candidates": {
-        "A": "893:121",
-        "B": "893:124",
-        "C": "893:125"
+        "A": "897:118",
+        "B": "897:120",
+        "C": "897:121"
       }
     },
     {
       "uid": "L00111",
       "name": "小汽车",
-      "chosenSlot": "B",
-      "nodeId": "893:126",
+      "chosenSlot": null,
+      "nodeId": null,
       "candidates": {
-        "A": "893:123",
-        "B": "893:126",
-        "C": "893:127"
+        "A": "897:122",
+        "B": "897:123",
+        "C": "897:127"
       }
     },
     {
       "uid": "L00126",
       "name": "火箭",
-      "chosenSlot": "A",
-      "nodeId": "893:131",
+      "chosenSlot": null,
+      "nodeId": null,
       "candidates": {
-        "A": "893:131",
-        "B": "893:132",
-        "C": "893:133"
+        "A": "897:124",
+        "B": "897:126",
+        "C": "897:128"
       }
     },
     {
       "uid": "L00168",
       "name": "时钟",
-      "chosenSlot": "A",
-      "nodeId": "893:135",
+      "chosenSlot": null,
+      "nodeId": null,
       "candidates": {
-        "A": "893:135",
-        "B": "893:134",
-        "C": "893:136"
+        "A": "897:125",
+        "B": "897:131",
+        "C": "897:129"
       }
     },
     {
       "uid": "L00133",
       "name": "翼龙",
-      "chosenSlot": "B",
-      "nodeId": "893:138",
+      "chosenSlot": null,
+      "nodeId": null,
       "candidates": {
-        "A": "893:137",
-        "B": "893:138",
-        "C": "893:139"
+        "A": "897:130",
+        "B": "897:132",
+        "C": "897:134"
       }
     },
     {
       "uid": "L00135",
       "name": "迅猛龙",
-      "chosenSlot": "B",
-      "nodeId": "893:143",
+      "chosenSlot": null,
+      "nodeId": null,
       "candidates": {
-        "A": "893:144",
-        "B": "893:143",
-        "C": "893:145"
+        "A": "897:135",
+        "B": "897:133",
+        "C": "897:136"
       }
     },
     {
       "uid": "L00144",
       "name": "小龙",
-      "chosenSlot": "A",
-      "nodeId": "893:146",
+      "chosenSlot": null,
+      "nodeId": null,
       "candidates": {
-        "A": "893:146",
-        "B": "893:147",
-        "C": "893:148"
+        "A": "897:137",
+        "B": "897:139",
+        "C": "897:138"
       }
     },
     {
       "uid": "L00188",
       "name": "琥珀",
-      "chosenSlot": "C",
-      "nodeId": "893:152",
+      "chosenSlot": null,
+      "nodeId": null,
       "candidates": {
-        "A": "893:149",
-        "B": "893:150",
-        "C": "893:152"
+        "A": "897:140",
+        "B": "897:141",
+        "C": "897:143"
       }
     },
     {
       "uid": "L00208",
       "name": "拉面",
-      "chosenSlot": "B",
-      "nodeId": "893:153",
+      "chosenSlot": null,
+      "nodeId": null,
       "candidates": {
-        "A": "893:151",
-        "B": "893:153",
-        "C": "893:154"
+        "A": "897:142",
+        "B": "897:144",
+        "C": "897:145"
       }
     }
   ]
