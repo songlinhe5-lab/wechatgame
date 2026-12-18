@@ -21719,9 +21719,9 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-struct-regen-20261218/GACHA-WORKFLOW.md",
-      "tokens": 413,
+      "tokens": 438,
       "lines": 23,
-      "sha256": "1e9737ad2eac6026e7712396ccf852504d2d81416f0410d1d9a869d9bd6579a7",
+      "sha256": "308abd2cf3e34ccea7eed5e653a730242fa238ffccd4ea6c0d7c352184603402",
       "tier": "normal",
       "sections": [
         {
@@ -21729,7 +21729,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 23,
-          "tokens": 395,
+          "tokens": 420,
           "summary": "",
           "keywords": [
             "Stage",
@@ -21745,7 +21745,7 @@
           "level": 2,
           "startLine": 3,
           "endLine": 9,
-          "tokens": 229,
+          "tokens": 255,
           "summary": "1. 生图 → Figma 文件 PBIK3RbfGlfzFsAnd97ZsP，页面 821:71 AI拼豆图库（MCP",
           "keywords": [
             "Figma",
@@ -59656,9 +59656,9 @@
     },
     {
       "path": "memory/2026-12-18.md",
-      "tokens": 304,
+      "tokens": 321,
       "lines": 9,
-      "sha256": "2a6750f284f34b85141a82d4abba52478e0cb2bfcd2d1185df2f65a8a0a8506a",
+      "sha256": "f0e2e76cea46ffb935c0b421f0f1f8404842cd6440629cd45c70b0fad5b2dc18",
       "tier": "normal",
       "sections": [
         {
@@ -59666,7 +59666,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 9,
-          "tokens": 300,
+          "tokens": 318,
           "summary": "",
           "keywords": []
         },
@@ -59675,7 +59675,7 @@
           "level": 2,
           "startLine": 3,
           "endLine": 9,
-          "tokens": 279,
+          "tokens": 297,
           "summary": "用户裁定：Figma 抽卡 model 固定 gpt-image-2.5-flare（便宜档）；写入 memory/ME",
           "keywords": [
             "WXG",
@@ -59692,7 +59692,7 @@
       "path": "memory/INDEX.md",
       "tokens": 15712,
       "lines": 374,
-      "sha256": "0f99ea0b34a6b85f12746518ebf8be817d490d12cc8b3838e583af107a29c292",
+      "sha256": "df91d3ce763b873d11543a22ba92ddf96f507c7b26687abfee976e662c575060",
       "tier": "normal",
       "sections": [
         {
@@ -59783,12 +59783,12 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-12-18.md` — 304 tok｜1 节｜**蒸馏到期 2027-01-17**（剩 30 天）",
+          "anchor": "§`memory/2026-12-18.md` — 321 tok｜1 节｜**蒸馏到期 2027-01-17**（剩 30 天）",
           "level": 3,
           "startLine": 73,
           "endLine": 78,
           "tokens": 91,
-          "summary": "§WXG-T-1327：Stage D Flare 三槽抽卡模型裁定 + 续跑开工 3–9 279 — 用户裁定：Fig",
+          "summary": "§WXG-T-1327：Stage D Flare 三槽抽卡模型裁定 + 续跑开工 3–9 297 — 用户裁定：Fig",
           "keywords": [
             "memory/2026-12-18.md",
             "memory",
