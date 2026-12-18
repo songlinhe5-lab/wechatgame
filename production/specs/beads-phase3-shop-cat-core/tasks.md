@@ -14,34 +14,34 @@
 
 ## Tasks
 
-- [ ] Task 1: 落盘咪豆非冻结配置常量
-  - [ ] SubTask 1.1: 在 `config/tuning/menu.ts` 追加咪豆常量与短句表
+- [x] Task 1: 落盘咪豆非冻结配置常量
+  - [x] SubTask 1.1: 在 `config/tuning/menu.ts` 追加咪豆常量与短句表
     - **目标文件**：`games/beads/src/config/tuning/menu.ts`
     - **具体改法**：按 `spec.md §3.1` 导出 `ShopCatStyleSet`、`SHOP_CAT_STYLE_SETS`、`SHOP_CAT_DEFAULT_STYLE_SET`、`SHOP_CAT_PRIMARY_POSES`、`SHOP_CAT_PET_REWARD_COINS = 5`、`SHOP_CAT_BUBBLE_MAX_CHARS = 12`、`SHOP_CAT_MAX_BUBBLES_PER_SESSION = 1`、计时阈值与 `SHOP_CAT_BUBBLES`（零触碰 `systems-index.md §3`）
     - **验证命令**：`pnpm run typecheck`
 
-- [ ] Task 2: 扩展 `BeadsMeta` 扁平存档与 CRDT 云合并
-  - [ ] SubTask 2.1: 在 `meta-save-schema.ts` 追加 4 个扁平字段与降级清洗
+- [x] Task 2: 扩展 `BeadsMeta` 扁平存档与 CRDT 云合并
+  - [x] SubTask 2.1: 在 `meta-save-schema.ts` 追加 4 个扁平字段与降级清洗
     - **目标文件**：`games/beads/src/game/meta-save-schema.ts`
     - **具体改法**：按 `spec.md §3.2` 追加 `catPetRewardDate`、`catPetTotalDays`、`catStyleSet`、`catAccessoryId`（保持 `META_SAVE_VERSION = 3`），补齐 `defaultBeadsMeta()` 与 `normalizeBeadsMeta()` 清洗/对账
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/meta-state.test.ts`
-  - [ ] SubTask 2.2: 在 `cloud-sync.ts` 补齐 4 字段 CRDT 合并
+  - [x] SubTask 2.2: 在 `cloud-sync.ts` 补齐 4 字段 CRDT 合并
     - **目标文件**：`games/beads/src/game/cloud-sync.ts`
     - **具体改法**：按 `spec.md §3.4` 在 `mergeBeadsMeta` 合并 `catPetRewardDate`（较新日期）、`catPetTotalDays`（`max`）、`catStyleSet` / `catAccessoryId`（LWW）
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/cloud-sync.test.ts`
 
-- [ ] Task 3: 实现 `MetaState` 首摸奖励接口与 `ShopCatController` 纯逻辑 FSM
-  - [ ] SubTask 3.1: 在 `meta-state.ts` 新增首摸/双套接口并导出 `ShopCatController`
+- [x] Task 3: 实现 `MetaState` 首摸奖励接口与 `ShopCatController` 纯逻辑 FSM
+  - [x] SubTask 3.1: 在 `meta-state.ts` 新增首摸/双套接口并导出 `ShopCatController`
     - **目标文件**：`games/beads/src/game/meta-state.ts`
     - **具体改法**：按 `spec.md §3.3` 在 `MetaState` 落地 `canPetCatRewardToday`、`catPetTotalDays`、`catStyleSet`、`catAccessoryId`、`claimCatPetReward()`、`setCatStyleSet()`、`setCatAccessoryId()`；在同文件导出 `ShopCatController`（纯 FSM + `rng` 注入 + 对局/暂停挂起 `visible=false` + 会话气泡 ≤1 且 ≤12 字 + `project()` 模块/实例缓冲零分配）
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/meta-state.test.ts`
 
-- [ ] Task 4: 新增单测、同步 Cocos 镜像与全仓门禁自验
-  - [ ] SubTask 4.1: 新建 `tests/shop-cat-core.test.ts` 覆盖 `spec.md §6` 全部场景
+- [x] Task 4: 新增单测、同步 Cocos 镜像与全仓门禁自验
+  - [x] SubTask 4.1: 新建 `tests/shop-cat-core.test.ts` 覆盖 `spec.md §6` 全部场景
     - **目标文件**：`games/beads/tests/shop-cat-core.test.ts`
     - **具体改法**：覆盖确定性 3 姿态轮播（`createRng(seed)`）、每日首摸 +5 豆与跨日重置、同日二摸零加豆零事件、`catStyleSet` 切换与非法降级、`offlineHours >= 24` 门限、对局挂起 `visible=false`、气泡会话 ≤1 且全表 ≤12 字、`project()` 零对象新分配、老档/脏档清洗与双方向 CRDT 云合并
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/shop-cat-core.test.ts tests/meta-state.test.ts tests/cloud-sync.test.ts tests/beads-shell.test.ts tests/ui-golden.test.ts`
-  - [ ] SubTask 4.2: 镜像同步与全仓门禁校验
+  - [x] SubTask 4.2: 镜像同步与全仓门禁校验
     - **目标文件**：`production/specs/beads-phase3-shop-cat-core/checklist.md`
     - **具体改法**：执行 `pnpm run framework:sync`、`pnpm run typecheck && pnpm run check:arch && pnpm run check:es5spread && pnpm run check:frozen-values && pnpm run verify`，确认 `ui-golden` 13/13 零漂移并勾选 `checklist.md`
     - **验证命令**：`pnpm run verify`

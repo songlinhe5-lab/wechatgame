@@ -1179,3 +1179,37 @@ export const GEAR_TEETH_R0 = 13;
 export const GEAR_TEETH_R1 = 21;
 export const GEAR_TEETH_W = 6;
 export const GEAR_HOLE_R = 5;
+
+// ─────────── [WXG-T-1332 · P3-C2] 镇店三花猫「咪豆」非冻结配置常量（spec §3.1）
+// ⛔ 本组不进 systems-index §3 冻结表（首期非冻结参数，playtest 可调参位）；
+// 正本 = design/art/specs/shop-cat-spec.md §2 与 worldview-bible.md §2.2。
+export type ShopCatStyleSet = 'style2' | 'style5';
+/** 双套定稿资产档（`style2` 扁平矢量Q萌 / `style5` 磨砂潮玩Q版，P3-A2 已落库）。 */
+export const SHOP_CAT_STYLE_SETS = Object.freeze(['style2', 'style5'] as const);
+/** 默认外观档（首期出厂）。 */
+export const SHOP_CAT_DEFAULT_STYLE_SET: ShopCatStyleSet = 'style2';
+/** 首期 3 个核心姿态（闲置轮换池；`tilt_inspect`/`celebrate`/`wait_door` 为事件/归来态）。 */
+export const SHOP_CAT_PRIMARY_POSES = Object.freeze(['sunbathe', 'nap', 'pounce_bead'] as const);
+/** 每日首摸奖励豆数（「叼来一颗小豆 +5」）。 */
+export const SHOP_CAT_PET_REWARD_COINS = 5;
+/** 气泡文案字数上限（含标点/符号，按码点计；`worldview-bible §2.2` ≤12 字）。 */
+export const SHOP_CAT_BUBBLE_MAX_CHARS = 12;
+/** 每会话最多冒气泡次数（克制表达：会话级频控）。 */
+export const SHOP_CAT_MAX_BUBBLES_PER_SESSION = 1;
+/** 闲置轮换间隔下界（秒）。 */
+export const SHOP_CAT_IDLE_MIN_SEC = 5;
+/** 闲置轮换间隔上界（秒）。 */
+export const SHOP_CAT_IDLE_MAX_SEC = 10;
+/** 临时事件态（`tilt_inspect`/`celebrate`/`pounce_bead`）驻留时长（秒）。 */
+export const SHOP_CAT_EVENT_HOLD_SEC = 2.5;
+/** 离线归来「门口等你」门限（小时；冷启动判一次）。 */
+export const SHOP_CAT_WAIT_DOOR_HOURS = 24;
+/** 咪豆短句表（全条满足 `Array.from(text).length <= SHOP_CAT_BUBBLE_MAX_CHARS`）。 */
+export const SHOP_CAT_BUBBLES = Object.freeze({
+  petReward: '叼来一颗小豆 +5',
+  petGreeting: '喵~ 暖呼呼的',
+  waitDoor: '等你回来拼豆啦',
+  newWork: '新作品好漂亮',
+  celebrate: '这幅画真好看！',
+  nap: '暖洋洋的…',
+} as const);

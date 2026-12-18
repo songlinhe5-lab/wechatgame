@@ -22,6 +22,9 @@ import {
     CLEAR_DOUBLE_AD_DAILY_LIMIT,
     MATERIAL_TRIAL_AD_DAILY_LIMIT,
     ASSIST_AD_DAILY_LIMIT,
+    SHOP_CAT_STYLE_SETS,
+    SHOP_CAT_DEFAULT_STYLE_SET,
+    type ShopCatStyleSet,
 } from '../config/tuning';
 import { DEFAULT_BEAD_STYLE_ID } from '../config/bead-styles/registry';
 import { DEFAULT_SKIN_ID } from '../config/skins/registry';
@@ -138,6 +141,26 @@ export interface BeadsMeta extends SaveDocument {
      * CRDT 云合并走 `unionStringLists` 单调并集（`cloud-sync.ts`，跨设备永不丢失）。
      */
     artisanOrderUids: string[];
+    /**
+     * `[WXG-T-1332]` 最近一次每日首摸领 5 豆的本地日期键（`YYYY-M-D`）；`''` = 从未摸过。
+     * 扁平追加、**不升 `META_SAVE_VERSION`**：老档缺省由 `normalizeBeadsMeta` 回落 `''`。
+     */
+    catPetRewardDate: string;
+    /**
+     * `[WXG-T-1332]` 累计每日首摸天数（≥0 整数，独立校验不因跨日清空）。
+     * 扁平追加、**不升 `META_SAVE_VERSION`**：老档缺省回落 `0`。
+     */
+    catPetTotalDays: number;
+    /**
+     * `[WXG-T-1332]` 镇店三花猫「咪豆」外观双套档（`'style2' | 'style5'`，默认出厂 `'style2'`；
+     * 非法值降级回 `'style2'`）。扁平追加、**不升 `META_SAVE_VERSION`**。
+     */
+    catStyleSet: ShopCatStyleSet;
+    /**
+     * `[WXG-T-1332]` 咪豆配饰 id（默认 `null`；非字符串或空串降级 `null`，合法值裁剪至 ≤32 字符）。
+     * 扁平追加、**不升 `META_SAVE_VERSION`**。
+     */
+    catAccessoryId: string | null;
 }
 
 /** 昵称最大字符数（`[WXG-T-1265]` spec §3.1；按字符截断，不拆代理对）。 */
@@ -152,6 +175,20 @@ export function sanitizeNickname(raw: unknown): string {
     if (typeof raw !== 'string') return '';
     const cleaned = raw.replace(/[\r\n\t\u0000-\u001f]/g, '').trim();
     return Array.from(cleaned).slice(0, PLAYER_NICKNAME_MAX_LEN).join('');
+}
+
+/** `[WXG-T-1332]` 咪豆配饰 id 最大字符数（spec §3.2；按字符截断，不拆代理对）。 */
+export const CAT_ACCESSORY_ID_MAX_LEN = 32;
+
+/**
+ * `[WXG-T-1332]` 咪豆配饰 id 清洗：非字符串 / trim 后为空 ⇒ `null`；
+ * 合法值按**字符数**裁剪至 ≤ `CAT_ACCESSORY_ID_MAX_LEN`（`Array.from` 保完整 Unicode）。
+ */
+export function sanitizeCatAccessoryId(raw: unknown): string | null {
+    if (typeof raw !== 'string') return null;
+    const trimmed = raw.trim();
+    if (trimmed === '') return null;
+    return Array.from(trimmed).slice(0, CAT_ACCESSORY_ID_MAX_LEN).join('');
 }
 
 /** Meta sidecar storage key（与 run 存档分键）。 */
@@ -216,6 +253,10 @@ export function defaultBeadsMeta(): BeadsMeta {
         assistAdDate: '',
         nickname: '',
         artisanOrderUids: [],
+        catPetRewardDate: '',
+        catPetTotalDays: 0,
+        catStyleSet: SHOP_CAT_DEFAULT_STYLE_SET,
+        catAccessoryId: null,
     };
 }
 
@@ -269,6 +310,14 @@ function ownedIds(value: unknown, defaultId: string): string[] {
     const set = new Set(list);
     set.add(defaultId);
     return Array.from(set);
+}
+
+/** `[WXG-T-1332]` 咪豆外观双套清洗：仅认 `SHOP_CAT_STYLE_SETS` 枚举值，其余降级默认档。 */
+function cleanCatStyleSet(value: unknown): ShopCatStyleSet {
+    for (const s of SHOP_CAT_STYLE_SETS) {
+        if (value === s) return s;
+    }
+    return SHOP_CAT_DEFAULT_STYLE_SET;
 }
 
 /** 逐位比较（只在载入对账时用）：形状不同、长度不同或任一位不等 ⇒ 需要回写。 */
@@ -348,6 +397,11 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
         nickname: sanitizeNickname(raw['nickname']),
         // `[WXG-T-1231]` 徽记清单：老档缺失回落 `[]`，脏项清洗去重（不丢其他字段）。
         artisanOrderUids: cleanUidList(raw['artisanOrderUids']),
+        // `[WXG-T-1332]` 咪豆 4 字段：老档缺失 / 脏值安全回落默认，不丢任何既有存档字段。
+        catPetRewardDate: str(raw['catPetRewardDate'], ''),
+        catPetTotalDays: int(raw['catPetTotalDays'], 0),
+        catStyleSet: cleanCatStyleSet(raw['catStyleSet']),
+        catAccessoryId: sanitizeCatAccessoryId(raw['catAccessoryId']),
     };
 
     const changed =
@@ -377,7 +431,11 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
         raw['assistAdToday'] !== meta.assistAdToday ||
         raw['assistAdDate'] !== meta.assistAdDate ||
         raw['nickname'] !== meta.nickname ||
-        !sameIds(raw['artisanOrderUids'], meta.artisanOrderUids);
+        !sameIds(raw['artisanOrderUids'], meta.artisanOrderUids) ||
+        raw['catPetRewardDate'] !== meta.catPetRewardDate ||
+        raw['catPetTotalDays'] !== meta.catPetTotalDays ||
+        raw['catStyleSet'] !== meta.catStyleSet ||
+        raw['catAccessoryId'] !== meta.catAccessoryId;
 
     return { meta, changed };
 }

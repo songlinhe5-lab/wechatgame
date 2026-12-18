@@ -339,6 +339,12 @@ export function mergeBeadsMeta(
     nickname: remoteFresher
       ? (remote.nickname || local.nickname)
       : (local.nickname || remote.nickname),
+    // `[WXG-T-1332]` 咪豆 4 字段 CRDT：首摸日期取较新（同 signinLastDate 口径）、
+    // 累计天数单调 max、外观双套与配饰走 LWW（较新侧胜出）。
+    catPetRewardDate: pickLatestDateKey(local.catPetRewardDate, remote.catPetRewardDate),
+    catPetTotalDays: Math.max(local.catPetTotalDays, remote.catPetTotalDays),
+    catStyleSet: remoteFresher ? remote.catStyleSet : local.catStyleSet,
+    catAccessoryId: remoteFresher ? remote.catAccessoryId : local.catAccessoryId,
   };
 
   return normalizeBeadsMeta(candidate).meta;

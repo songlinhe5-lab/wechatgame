@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "cc4b458a8907edbd1253aad94193ac9c19d2dd99f94ff368fc385e1f0b9413d1",
+      "sha256": "4a0051bc2feb6c34a5121deedbbc1c2c4b6e9dd54302a4b19bd48b8f79cf1fb4",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 629366 17300 normal",
+          "summary": "1 production/TASKS-DETAIL.md 629678 17301 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "a8c02b33793b7f8a26d4669d03b8f7e947f5d29dba6266e0d42447ed5321ae0b",
+      "sha256": "9669c7c6078062033332307e18dd40355c863858ad3469530fa4b3425a924d03",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 604 行 / 194303 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 604 行 / 194442 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17300 行 / 629366 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17301 行 / 629678 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 129,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17301 · §WXG-T-1321=17166+8 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17302 · §WXG-T-1321=17166+8 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84044,17 +84044,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 629366,
-      "lines": 17300,
-      "sha256": "79f3971626ca84852f864cadabc972ca79c8b1a6477dd6fc0f813549d9484c2b",
+      "tokens": 629678,
+      "lines": 17301,
+      "sha256": "3653e4e8b223b5bab38272226c76c6896d28b3b0a9058426970bb247c472c9f1",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17301,
-          "tokens": 629349,
+          "endLine": 17302,
+          "tokens": 629661,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105288,8 +105288,8 @@
           "anchor": "§WXG-T-1332",
           "level": 2,
           "startLine": 17296,
-          "endLine": 17301,
-          "tokens": 364,
+          "endLine": 17302,
+          "tokens": 676,
           "summary": "目标与范围：阶段 3 轨 C 次包 P3-C2（收编 WXG-T-1225/1226 逻辑段），在零新增 games/b",
           "keywords": [
             "WXG",
@@ -105300,9 +105300,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 194303,
+      "tokens": 194442,
       "lines": 604,
-      "sha256": "5da6a92ee9a231d0644de29a3da2b7af2e11868791476f58ee5315ab9592c5b3",
+      "sha256": "47599def39ff9e50f4b0766eb834c00ff307b951c6981cc37ca150702147fa59",
       "tier": "hot",
       "sections": [
         {
@@ -105310,7 +105310,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 605,
-          "tokens": 194294,
+          "tokens": 194434,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -108645,7 +108645,7 @@
       "path": "production/plans/2026-12-18-beads-phase3-three-track-plan.md",
       "tokens": 2182,
       "lines": 67,
-      "sha256": "e772b7f7b76963f116326d35c3f8751497a4614cc5a723fb166812b81f058e13",
+      "sha256": "7b8c7fbfbcd54ac82c08fff6b3fd82c6b35d48d23dcd6a04f714db971384efd9",
       "tier": "normal",
       "sections": [
         {
@@ -108695,7 +108695,7 @@
           "level": 2,
           "startLine": 37,
           "endLine": 52,
-          "tokens": 726,
+          "tokens": 727,
           "summary": "P3-A1 WXG-T-1329 WXG-T-1224 轨 A · Antigravity Figma 阶段 3 UI ",
           "keywords": [
             "WXG",
@@ -152670,9 +152670,9 @@
     },
     {
       "path": "production/specs/beads-phase3-shop-cat-core/checklist.md",
-      "tokens": 647,
+      "tokens": 670,
       "lines": 32,
-      "sha256": "3339964224c3fa41779bb1a1ae769b873308b22079b7c36eb63c48170e360edc",
+      "sha256": "743229f01af655ff6245560418b17efa6a0afc42b617b631548a467a70d16aed",
       "tier": "normal",
       "sections": [
         {
@@ -152680,7 +152680,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 33,
-          "tokens": 635,
+          "tokens": 658,
           "summary": "关联：production/specs/beads-phase3-shop-cat-core/spec.md ｜ tas",
           "keywords": [
             "P3-C2",
@@ -152697,7 +152697,7 @@
           "startLine": 5,
           "endLine": 11,
           "tokens": 143,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（零触碰 src/view/、beads-shell.",
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（零触碰 src/view/、beads-shell.",
           "keywords": [
             "§4",
             "spec",
@@ -152713,7 +152713,7 @@
           "startLine": 12,
           "endLine": 16,
           "tokens": 97,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -152729,7 +152729,7 @@
           "startLine": 17,
           "endLine": 24,
           "tokens": 153,
-          "summary": "[ ] tests/shop-cat-core.test.ts 真实断言 spec.md §6 正常、边界、异常与 CR",
+          "summary": "[x] tests/shop-cat-core.test.ts 真实断言 spec.md §6 正常、边界、异常与 CR",
           "keywords": [
             "§6",
             "tests",
@@ -152745,7 +152745,7 @@
           "startLine": 25,
           "endLine": 28,
           "tokens": 50,
-          "summary": "[ ] ui-golden 13/13 零漂移（纯逻辑与存档批零视觉变动）",
+          "summary": "[x] ui-golden 13/13 零漂移（纯逻辑与存档批零视觉变动）",
           "keywords": [
             "golden",
             "视觉",
@@ -152758,8 +152758,8 @@
           "level": 2,
           "startLine": 29,
           "endLine": 33,
-          "tokens": 99,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "tokens": 122,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -153041,7 +153041,7 @@
       "path": "production/specs/beads-phase3-shop-cat-core/tasks.md",
       "tokens": 1456,
       "lines": 57,
-      "sha256": "8b540e82de1c329a74c7b0c6fe8fcc11aa6c3a5c2e9465e4cb4f68f3ff0b52b6",
+      "sha256": "1ab0019b9226ba5cdad1fe2cb1958bc2b70e086c76ea983349faa83ca1cc60f0",
       "tier": "normal",
       "sections": [
         {
@@ -153082,7 +153082,7 @@
           "startLine": 15,
           "endLine": 48,
           "tokens": 973,
-          "summary": "[ ] Task 1: 落盘咪豆非冻结配置常量",
+          "summary": "[x] Task 1: 落盘咪豆非冻结配置常量",
           "keywords": [
             "Tasks",
             "Task"
