@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "99cf50a0ffe86c6548ec04450bbf49d2f863d9aa4ee7f89a6bd54360429a4958",
+      "sha256": "87ba7cd5824e3bd1750568b872d8edcb750d37457a5f43eb602816b059a89732",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 630473 17308 normal",
+          "summary": "1 production/TASKS-DETAIL.md 630988 17314 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -747,9 +747,9 @@
     },
     {
       "path": "ctx/hot-files.md",
-      "tokens": 5222,
+      "tokens": 5221,
       "lines": 159,
-      "sha256": "1afe1060dc85db782848a81f1d76c837e2774135efcc24bcff96278790effbba",
+      "sha256": "509524275101bc720c3c74a721f2ff17dc01c910bb6796320384c30446c788af",
       "tier": "normal",
       "sections": [
         {
@@ -757,7 +757,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 160,
-          "tokens": 5194,
+          "tokens": 5193,
           "summary": "协议第二跳：ctx/ROUTES.md 给「意图 → 文件#锚点」，本表把锚点换算成可直接用的 offset / lim",
           "keywords": [
             "pnpm run ctx:build",
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 605 行 / 194875 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 606 行 / 195181 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+606 · §待排（backlog，无号，立项时领取…=576+31",
+          "summary": "§WXG 任务台账（SSOT）=1+607 · §待排（backlog，无号，立项时领取…=577+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17308 行 / 630473 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17314 行 / 630988 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 129,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17309 · §WXG-T-1323=17174+6 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17315 · §WXG-T-1323=17174+6 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84044,17 +84044,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 630473,
-      "lines": 17308,
-      "sha256": "3bc65321eadd09b8283c6addc80b7b6e482de3f24f3dcb5e3bd69c5f70bbe3d6",
+      "tokens": 630988,
+      "lines": 17314,
+      "sha256": "0be69033682ded9dcabc7f493e18d40250ffdbd2600546193e73ca793b65e998",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17309,
-          "tokens": 630456,
+          "endLine": 17315,
+          "tokens": 630972,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105307,22 +105307,33 @@
             "WXG",
             "games"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1334",
+          "level": 2,
+          "startLine": 17310,
+          "endLine": 17315,
+          "tokens": 512,
+          "summary": "目标与范围：阶段 3 轨 B 次包 P3-B2（收编 WXG-T-1226/1236/1237 UI 段），在零新增 g",
+          "keywords": [
+            "WXG"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 194875,
-      "lines": 605,
-      "sha256": "b7334562ca92d344841422ba17002f0b3542a3c295d3bb03c81f73007d7c86d8",
+      "tokens": 195181,
+      "lines": 606,
+      "sha256": "82a6da868e90e26002341ae5b6bf8f10b80ec132e93c50a0932802423ab0cc86",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 606,
-          "tokens": 194866,
+          "endLine": 607,
+          "tokens": 195172,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -105335,8 +105346,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 576,
-          "endLine": 606,
+          "startLine": 577,
+          "endLine": 607,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -108655,9 +108666,9 @@
     },
     {
       "path": "production/plans/2026-12-18-beads-phase3-three-track-plan.md",
-      "tokens": 2210,
+      "tokens": 2213,
       "lines": 67,
-      "sha256": "6622c1780715700d78de030b06ec40a4dbb8382b6f57b512c50630fdbd1864c9",
+      "sha256": "9ac9243d312aca09b73083056224c57d121bf660cbd45d71761db48d88f44bd8",
       "tier": "normal",
       "sections": [
         {
@@ -108665,7 +108676,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 68,
-          "tokens": 2179,
+          "tokens": 2181,
           "summary": "创建日期：2026-12-18 · 主规划单：WXG-T-1329（收编原规划 WXG-T-1224..1227、WXG",
           "keywords": [
             "WXG",
@@ -108707,7 +108718,7 @@
           "level": 2,
           "startLine": 37,
           "endLine": 52,
-          "tokens": 754,
+          "tokens": 757,
           "summary": "P3-A1 WXG-T-1329 WXG-T-1224 轨 A · Antigravity Figma 阶段 3 UI ",
           "keywords": [
             "WXG",
@@ -152242,6 +152253,509 @@
             "Review",
             "Fix",
             "Queue"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase3-cat-stamps-prep-ui/checklist.md",
+      "tokens": 770,
+      "lines": 32,
+      "sha256": "0b76819c83bf864c27507aad31e8f8b0e5690d672992617330b798da286fa383",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: Beads Phase 3 Midou 4-Scene, Craft Stamps & Daily Prep UI (`P3-B2`)",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 33,
+          "tokens": 750,
+          "summary": "关联：production/specs/beads-phase3-cat-stamps-prep-ui/spec.md ",
+          "keywords": [
+            "P3-B2",
+            "Checklist",
+            "Beads",
+            "Phase",
+            "Midou",
+            "Scene"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 10,
+          "tokens": 176,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（零触碰 beads-shell.ts、meta-sa",
+          "keywords": [
+            "§4",
+            "spec",
+            "beads",
+            "shell",
+            "meta",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 16,
+          "tokens": 141,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与微信小游戏",
+            "性能"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 24,
+          "tokens": 185,
+          "summary": "[ ] tests/cat-stamps-prep-ui.test.ts 真实断言 spec.md §6 正常、边界、异",
+          "keywords": [
+            "§6",
+            "tests",
+            "cat",
+            "stamps",
+            "prep",
+            "test"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 金样本 / 框架镜像",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 28,
+          "tokens": 58,
+          "summary": "[ ] ui-golden 13/13 零漂移（缺省投影兼容性门未破坏任何既有金样本状态）",
+          "keywords": [
+            "golden",
+            "视觉",
+            "金样本",
+            "框架镜像"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 33,
+          "tokens": 96,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase3-cat-stamps-prep-ui/spec.md",
+      "tokens": 4416,
+      "lines": 159,
+      "sha256": "1498ebbec969666ac37cfc1dae42669729918d2c3260362fb30c338042d3f958",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Beads Phase 3 Midou 4-Scene, Craft Stamps & Daily Prep UI Spec (`P3-B2`)",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 160,
+          "tokens": 4397,
+          "summary": "Feature: beads-phase3-cat-stamps-prep-ui",
+          "keywords": [
+            "P3-B2",
+            "Beads",
+            "Phase",
+            "Midou",
+            "Scene",
+            "Craft"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 23,
+          "tokens": 227,
+          "summary": "阶段 3 已完成咪豆 style2/style5 双套资产（P3-A2）、咪豆逻辑 FSM（P3-C2）与通用双页签/分",
+          "keywords": [
+            "Why",
+            "style2",
+            "style5",
+            "FSM"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 33,
+          "tokens": 330,
+          "summary": "games/beads/src/config/tuning/menu.ts & 宿主/Harness 注册：追加 SHO",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "src",
+            "config"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 34,
+          "endLine": 114,
+          "tokens": 2449,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 咪豆 6 键纹理与 4 场景几何（`tuning/menu.ts` + 宿主/Harness）",
+          "level": 3,
+          "startLine": 36,
+          "endLine": 60,
+          "tokens": 340,
+          "summary": "games/beads/src/config/tuning/menu.ts 导出：",
+          "keywords": [
+            "tuning/menu.ts",
+            "tuning",
+            "menu",
+            "Harness",
+            "games",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§3.2 类型与动作扩展（`games/beads/src/view/meta-types.ts`）",
+          "level": 3,
+          "startLine": 61,
+          "endLine": 73,
+          "tokens": 204,
+          "summary": "ShopCatViewData 追加可选 readonly styleSet?: ShopCatStyleSet;（自 ",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "meta",
+            "types"
+          ]
+        },
+        {
+          "anchor": "§3.3 咪豆纯绘制与程序化微动效原语（`games/beads/src/view/wood-controls.ts`）",
+          "level": 3,
+          "startLine": 74,
+          "endLine": 83,
+          "tokens": 407,
+          "summary": "export function shopCatTextureId(styleSet: ShopCatStyleSet u",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "wood",
+            "controls"
+          ]
+        },
+        {
+          "anchor": "§3.4 咪豆 4 场景渲染接线（`meta-menu.ts` / `poster-view.ts` / `signin-content.ts` / `gallery-view.ts`）",
+          "level": 3,
+          "startLine": 84,
+          "endLine": 90,
+          "tokens": 270,
+          "summary": "场景 1（meta-menu.ts）：drawMenuAnchored 末段在 data.shopCat?.visibl",
+          "keywords": [
+            "meta-menu.ts",
+            "poster-view.ts",
+            "signin-content.ts",
+            "gallery-view.ts",
+            "meta",
+            "menu"
+          ]
+        },
+        {
+          "anchor": "§3.5 工坊日历 / 每日备料单双页签（`signin-content.ts` + `meta-layout.ts` + `meta-view.ts`）",
+          "level": 3,
+          "startLine": 91,
+          "endLine": 101,
+          "tokens": 487,
+          "summary": "向后兼容门：当 signinTab === undefined && data.dailyPrep === undefi",
+          "keywords": [
+            "signin-content.ts",
+            "meta-layout.ts",
+            "meta-view.ts",
+            "signin",
+            "content",
+            "meta"
+          ]
+        },
+        {
+          "anchor": "§3.6 拼豆展厅 / 16 枚手艺印章册双页签（`gallery-view.ts` + `meta-layout.ts` + `meta-view.ts`）",
+          "level": 3,
+          "startLine": 102,
+          "endLine": 109,
+          "tokens": 360,
+          "summary": "向后兼容门：当 galleryTab === undefined && data.stamps === undefine",
+          "keywords": [
+            "gallery-view.ts",
+            "meta-layout.ts",
+            "meta-view.ts",
+            "gallery",
+            "view",
+            "meta"
+          ]
+        },
+        {
+          "anchor": "§3.7 布局缓存与菜单锚点（`meta-layout.ts` + `meta-view.ts`）",
+          "level": 3,
+          "startLine": 110,
+          "endLine": 114,
+          "tokens": 193,
+          "summary": "AnchoredMenuGeo 新增 readonly catBox: Box; 与 readonly catBubbl",
+          "keywords": [
+            "meta-layout.ts",
+            "meta-view.ts",
+            "meta",
+            "layout",
+            "view",
+            "AnchoredMenuGeo"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 115,
+          "endLine": 140,
+          "tokens": 346,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 117,
+          "endLine": 119,
+          "tokens": 13,
+          "summary": "games/beads/tests/cat-stamps-prep-ui.test.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "cat",
+            "stamps",
+            "prep"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 120,
+          "endLine": 135,
+          "tokens": 179,
+          "summary": "games/beads/src/config/tuning/menu.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning",
+            "menu"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 136,
+          "endLine": 140,
+          "tokens": 137,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1），且禁止在 games/beads/src/ 下",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "games",
+            "beads",
+            "src"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 141,
+          "endLine": 146,
+          "tokens": 86,
+          "summary": "❌ BeadsShell 壳层总装接线、cat-pet 点击触发与 open-signin / open-gallery",
+          "keywords": [
+            "Out",
+            "Scope",
+            "BeadsShell",
+            "cat",
+            "pet",
+            "open"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 147,
+          "endLine": 160,
+          "tokens": 600,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 正常主路径（咪豆 4 场景 + 双页签只读视图）",
+          "level": 3,
+          "startLine": 149,
+          "endLine": 152,
+          "tokens": 217,
+          "summary": "WHEN 传入 shopCat.visible=true（style2 与 style5 双套、menuBitmapRe",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "shopCat",
+            "visible",
+            "true",
+            "style2"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 边界 / 空状态 / 越界输入（零指令降级与零幽灵热区）",
+          "level": 3,
+          "startLine": 153,
+          "endLine": 156,
+          "tokens": 150,
+          "summary": "WHEN shopCat 缺省或 visible=false 或 menuBitmapReady=false、reduc",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "shopCat",
+            "visible",
+            "false",
+            "menuBitmapReady"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 异常 / 兼容性（K-186 缩放、零裸 hex 与既有全回归零漂移）",
+          "level": 3,
+          "startLine": 157,
+          "endLine": 160,
+          "tokens": 154,
+          "summary": "WHEN 以 sampleDialogMotion('opening', 0.5, false) 测试 drawShop",
+          "keywords": [
+            "Scenario",
+            "hex",
+            "WHEN",
+            "sampleDialogMotion",
+            "opening",
+            "false"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase3-cat-stamps-prep-ui/tasks.md",
+      "tokens": 2650,
+      "lines": 87,
+      "sha256": "c11e08914b3a1336be99e1497dadfc5779b37b465bc398a9199bd239420836e5",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: Beads Phase 3 Midou 4-Scene, Craft Stamps & Daily Prep UI (`P3-B2`)",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 88,
+          "tokens": 2630,
+          "summary": "关联 Spec：production/specs/beads-phase3-cat-stamps-prep-ui/spe",
+          "keywords": [
+            "P3-B2",
+            "Tasks",
+            "Beads",
+            "Phase",
+            "Midou",
+            "Scene"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 423,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 76,
+          "tokens": 2057,
+          "summary": "[ ] Task 1: 登记咪豆 6 键纹理常量、4 场景几何与宿主/Harness 映射",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "Harness"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 77,
+          "endLine": 84,
+          "tokens": 38,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 85,
+          "endLine": 88,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
           ]
         }
       ]
