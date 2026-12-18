@@ -1,0 +1,11 @@
+{
+  "batch": "D2",
+  "lockedAt": "2026-12-18",
+  "levels": [
+    { "uid": "L00035", "variant": "v2", "figmaNode": "886:218", "stats": "L00035-v2.stats.json", "note": "v1 A4 soloMis=1" },
+    { "uid": "L00042", "variant": "v1", "figmaNode": "886:152", "stats": "L00042-v1.stats.json" },
+    { "uid": "L00051", "variant": "v1", "figmaNode": "886:71", "stats": "L00051-v1.stats.json" },
+    { "uid": "L00058", "variant": "v2", "figmaNode": "886:209", "stats": "L00058-v2.stats.json", "note": "v1 A4+leg fail" },
+    { "uid": "L00064", "variant": "v3", "figmaNode": "886:267", "stats": "L00064-v3.stats.json", "note": "v1 C4/N700; v2 leg T4/N812" }
+  ]
+}

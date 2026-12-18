@@ -1,0 +1,11 @@
+{
+  "batch": "D1",
+  "lockedAt": "2026-12-18",
+  "levels": [
+    { "uid": "L00001", "variant": "v1", "figmaNode": "884:71", "stats": "L00001-v1.stats.json" },
+    { "uid": "L00002", "variant": "v1", "figmaNode": "reuse-821-v1", "stats": "L00002-v1.stats.json", "note": "Stage A 矢量复量化" },
+    { "uid": "L00004", "variant": "v1", "figmaNode": "884:84", "stats": "L00004-v1.stats.json" },
+    { "uid": "L00022", "variant": "v2", "figmaNode": "884:155", "stats": "L00022-v2.stats.json" },
+    { "uid": "L00024", "variant": "v2", "figmaNode": "884:168", "stats": "L00024-v2.stats.json" }
+  ]
+}

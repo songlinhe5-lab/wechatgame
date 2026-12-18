@@ -8,17 +8,23 @@
 
 ## T0 环境与真源自检
 
+- [x] **完成（2026-12-18 · Cursor 执行端）**：HEAD=`5ddcdbc8`≥Base、`git status -s` 净（已还原 Cocos `information.json` 脏件）；`FIGMA /v1/me` 200 + `figma.mjs tree PBIK3Rbf…`；基线 `level-face-review`=`{"total":207,"warnLegibility":33}`；已读 `figma-bead-pipeline.md`、`prompt-tier-spec` §1/§4、K-227/229/232–236/238/239。
+
 - 目标文件：无（只读）
 - 改法：核对 `git rev-parse HEAD` ≥ Base Commit 且工作树干净；`FIGMA_API_KEY` 可用（REST 列一次文件树）；读 `figma-use` + `figma-generate-design` 技能与 `games/beads/design/ai-workflows/figma-bead-pipeline.md`；读 `prompt-tier-spec.md` §1/§4 与 `knowledge/lessons/toolchain-bead.md` 的 K-227/229/232–236/238/239。
 - 验证命令：`git status -s` 干净；`node tools/scripts/level-face-review.mjs` 输出基线 `{"total":207,...,"warnLegibility":33}`；任一不满足 ⇒ 停下回报，不开工。
 
 ## T1 D1 批生图（非全错·小盘 5 关：L00001/L00002/L00004/L00022/L00024）
 
+- [x] **完成（2026-12-18）**：定稿候选见 `candidates/D1-lock.json`（`L00022`/`L00024` 各重出 1 次 v2）；五关 A1–A4 全 PASS、`pattern-legibility` 全 OK、`fgComponents=1`；归档于 `levels-struct-regen-20261218/candidates/`。
+
 - 目标文件：`games/beads/design/art/proposals/levels-struct-regen-20261218/candidates/<uid>.*`（PNG/stats/断言 JSON）
 - 改法：逐关按 spec §3.2 写 Prompt（主题/盘径/档位不变；**主色 ≤45% 必须显式写死色区占比**；D1 全批 C=4 主体过大 ⇒ 按 K-234/235 补远族色 + 物理分区整片双色）→ `generate_vector_illustration` → `get_screenshot` → `figma-to-bead.py --target-n <N>` → 四断言 A1–A4（§3.4）→ 不过重出（每关 ≤2 次，再不过记 `blocked`）。
 - 验证命令：`python3 games/beads/design/ai-workflows/level-art-preflight.py`（cellmode=mode + notrim=1）读数入 stats；断言脚本逐关输出 `A1..A4 PASS`；`fgComponents==1`、`islandRatio`/`colorAdjacency` 落 §4 档。
 
 ## T2 D2 批生图（非全错·中大盘 5 关：L00035/L00042/L00051/L00058/L00064）
+
+- [x] **完成（2026-12-18）**：定稿 `candidates/D2-lock.json`（`L00035`/`L00058` v2，`L00064` v3 各多 1 轮）；五关 A1–A4 全 PASS、`legibility` 全 OK；`L00064` v1/v2 已归档未采用。
 
 - 同 T1。重点：`L00035` 海龟 share=0.50 恰卡线——龟壳主色必须副色甲片带切分（K-235 整片双色）；`L00042` 孔雀 0.68 为最重灾区，尾屏按羽支多色分区；`L00064` 曲奇 0.52 巧克力豆母体拆双色区。
 - 验证命令：同 T1；另跑 A3 前用 `python3` 复算 `m ≤ floor(N/2)`（K-236 固定点下界 = 2m−N 必须 = 0）。

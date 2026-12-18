@@ -1,0 +1,19 @@
+{
+  "model": "gpt-image-2.5-flare",
+  "modelNote": "锁定见 memory/MEMORY.md（便宜档 flare）；L00001 三槽为同模型试跑基准",
+  "sessionId": "cab167dd-19e5-4d7d-85cc-b4bb8bbd9bd5",
+  "fileKey": "PBIK3RbfGlfzFsAnd97ZsP",
+  "figmaPage": "821:71",
+  "layout": "gacha-layout.json",
+  "totalJobs": 75,
+  "completed": 6,
+  "nextJobIndex": 6,
+  "entries": [
+    { "uid": "L00001", "slot": "A", "nodeId": "887:73", "status": "figma_only", "note": "待迁到 1327 区 row0" },
+    { "uid": "L00001", "slot": "B", "nodeId": "887:71", "status": "figma_only" },
+    { "uid": "L00001", "slot": "C", "nodeId": "887:72", "status": "figma_only" },
+    { "uid": "L00002", "slot": "A", "nodeId": "891:73", "status": "figma_only" },
+    { "uid": "L00002", "slot": "B", "nodeId": "891:74", "status": "figma_only" },
+    { "uid": "L00002", "slot": "C", "nodeId": "891:75", "status": "figma_only" }
+  ]
+}

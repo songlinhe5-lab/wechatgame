@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "47e02527606137cc1a30f81e4a7a08af9cb4ae88feb1e6e8d02f1b5a3972fb73",
+      "sha256": "e6606c0a15905f6e2c816b0d64b7189de06423ab60d94fd1238b8d6e4785b307",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`memory/MEMORY.md` — 85 行 / 5932 tok / 实测读 16 次",
+          "anchor": "§`memory/MEMORY.md` — 86 行 / 6194 tok / 实测读 16 次",
           "level": 2,
           "startLine": 24,
           "endLine": 27,
           "tokens": 64,
-          "summary": "§wechatgame 项目长期笔记=1+86 · §日志蒸馏规程（R2 · WXG-T-0…=7+6 · §项目约定=",
+          "summary": "§wechatgame 项目长期笔记=1+87 · §日志蒸馏规程（R2 · WXG-T-0…=7+6 · §项目约定=",
           "keywords": [
             "memory/MEMORY.md",
             "memory",
@@ -21602,6 +21602,228 @@
             "tier",
             "spec",
             "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-struct-regen-20261218/GACHA-RECOMMEND.md",
+      "tokens": 1312,
+      "lines": 58,
+      "sha256": "a99d8bfb2ee8fd231c741bda242df888d569dd4c254278ccb01af734256cb9e3",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Stage D 三槽抽卡 · 推荐意见",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 58,
+          "tokens": 1300,
+          "summary": "",
+          "keywords": [
+            "Stage",
+            "三槽抽卡",
+            "推荐意见"
+          ]
+        },
+        {
+          "anchor": "§已裁定（2026-12-18）",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 8,
+          "tokens": 76,
+          "summary": "正本：memory/MEMORY.md →「拼豆 Stage D Figma 三槽抽卡模型锁定」",
+          "keywords": [
+            "memory",
+            "MEMORY",
+            "Stage",
+            "Figma",
+            "已裁定"
+          ]
+        },
+        {
+          "anchor": "§模型说明（网页 vs MCP vs PAT，2026-12-18 实测）",
+          "level": 2,
+          "startLine": 9,
+          "endLine": 22,
+          "tokens": 533,
+          "summary": "GPT Image 2.6 Flare ① weave_run_model id 96f53e1c-465d-44d6-",
+          "keywords": [
+            "MCP",
+            "PAT",
+            "GPT",
+            "Image",
+            "Flare",
+            "weave_run_model"
+          ]
+        },
+        {
+          "anchor": "§抽卡规则（按你的指令落地）",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 32,
+          "tokens": 156,
+          "summary": "已生成 10 关（D1+D2 定稿） 10 A = 现有 candidates/*-v*.png（矢量管线）<br>B/",
+          "keywords": [
+            "candidates",
+            "png",
+            "抽卡规则",
+            "按你的指令落"
+          ]
+        },
+        {
+          "anchor": "§对已完成的 10 关 — 我的推荐（默认真源）",
+          "level": 2,
+          "startLine": 33,
+          "endLine": 51,
+          "tokens": 365,
+          "summary": "这 10 关矢量候选 已全部 A1–A4 PASS + legibility OK（见 D1-lock.json / D",
+          "keywords": [
+            "PASS",
+            "legibility",
+            "lock",
+            "json",
+            "对已完成的",
+            "我的推荐"
+          ]
+        },
+        {
+          "anchor": "§费用粗算（2.5-flare / 按历史 ~1 次 1 图 1 调用）",
+          "level": 2,
+          "startLine": 52,
+          "endLine": 55,
+          "tokens": 42,
+          "summary": "65 次 generate_image ≈ 65 Figma AI 积分档（以你账号当月套餐为准；矢量 generate",
+          "keywords": [
+            "flare",
+            "generate_image",
+            "Figma",
+            "generate",
+            "费用粗算",
+            "按历史"
+          ]
+        },
+        {
+          "anchor": "§请你确认后我才批量调用",
+          "level": 2,
+          "startLine": 56,
+          "endLine": 58,
+          "tokens": 37,
+          "summary": "见对话内表单：模型回退、是否按 65 张一次跑完、10 关默认槽是否采纳上表。",
+          "keywords": [
+            "请你确认后我",
+            "才批量调用"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-struct-regen-20261218/GACHA-WORKFLOW.md",
+      "tokens": 413,
+      "lines": 23,
+      "sha256": "1e9737ad2eac6026e7712396ccf852504d2d81416f0410d1d9a869d9bd6579a7",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Stage D Flare 三槽抽卡 · 工作流（Figma 先行）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 23,
+          "tokens": 395,
+          "summary": "",
+          "keywords": [
+            "Stage",
+            "Flare",
+            "Figma",
+            "三槽抽卡",
+            "工作流",
+            "先行"
+          ]
+        },
+        {
+          "anchor": "§原则",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 9,
+          "tokens": 229,
+          "summary": "1. 生图 → Figma 文件 PBIK3RbfGlfzFsAnd97ZsP，页面 821:71 AI拼豆图库（MCP",
+          "keywords": [
+            "Figma",
+            "PBIK3RbfGlfzFsAnd97ZsP",
+            "MCP",
+            "原则"
+          ]
+        },
+        {
+          "anchor": "§布局参数（Stage D 区）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 18,
+          "tokens": 99,
+          "summary": "机械参数见 gacha-layout.json（标题 891:72 @ y=126040；首行 frame y=1260",
+          "keywords": [
+            "Stage",
+            "gacha",
+            "layout",
+            "json",
+            "frame",
+            "布局参数"
+          ]
+        },
+        {
+          "anchor": "§进度台账",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 23,
+          "tokens": 49,
+          "summary": "gacha-prompts.json — 75 jobs",
+          "keywords": [
+            "gacha",
+            "prompts",
+            "json",
+            "jobs",
+            "进度台账"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-struct-regen-20261218/README.md",
+      "tokens": 249,
+      "lines": 17,
+      "sha256": "4b69be9d2850a1e330dba927e3f5c245b1de64e4e9f2680bf6d3ab555c86a244",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§WXG-T-1327 · Stage D 25 关重绘生珠面（Figma 矢量管线）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 17,
+          "tokens": 228,
+          "summary": "交接包：production/specs/beads-stage-d-regen/",
+          "keywords": [
+            "WXG",
+            "Stage",
+            "Figma",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§批次进度",
+          "level": 2,
+          "startLine": 9,
+          "endLine": 17,
+          "tokens": 102,
+          "summary": "T0 ✅ 完成 HEAD 5ddcdbc8、工作树净、level-face-review 基线 207/33 warn",
+          "keywords": [
+            "HEAD",
+            "ddcdbc8",
+            "level",
+            "face",
+            "review",
+            "warn"
           ]
         }
       ]
@@ -59433,18 +59655,52 @@
       ]
     },
     {
+      "path": "memory/2026-12-18.md",
+      "tokens": 304,
+      "lines": 9,
+      "sha256": "2a6750f284f34b85141a82d4abba52478e0cb2bfcd2d1185df2f65a8a0a8506a",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§2026-12-18",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 9,
+          "tokens": 300,
+          "summary": "",
+          "keywords": []
+        },
+        {
+          "anchor": "§WXG-T-1327：Stage D Flare 三槽抽卡模型裁定 + 续跑开工",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 9,
+          "tokens": 279,
+          "summary": "用户裁定：Figma 抽卡 model 固定 gpt-image-2.5-flare（便宜档）；写入 memory/ME",
+          "keywords": [
+            "WXG",
+            "Stage",
+            "Flare",
+            "Figma",
+            "model",
+            "gpt"
+          ]
+        }
+      ]
+    },
+    {
       "path": "memory/INDEX.md",
-      "tokens": 15596,
-      "lines": 368,
-      "sha256": "bd336cdd2cdc98cbb97b33f5915b8186604ecc43671906ce9253409b5032057b",
+      "tokens": 15712,
+      "lines": 374,
+      "sha256": "0f99ea0b34a6b85f12746518ebf8be817d490d12cc8b3838e583af107a29c292",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§memory/ — 日志分级索引（WXG-T-068；二级详情层 WXG-T-106）",
           "level": 1,
           "startLine": 1,
-          "endLine": 369,
-          "tokens": 15573,
+          "endLine": 375,
+          "tokens": 15690,
           "summary": "memory/ 是跨会话的运行时记忆，分四层：MEMORY.md（蒸馏后的常驻摘要）→",
           "keywords": [
             "memory",
@@ -59514,8 +59770,8 @@
           "anchor": "§4 摘要表（自动生成）",
           "level": 2,
           "startLine": 67,
-          "endLine": 369,
-          "tokens": 13934,
+          "endLine": 375,
+          "tokens": 14050,
           "summary": "<!-- memory:index:start（由 pnpm run ctx:build 生成，勿手改）-->",
           "keywords": [
             "memory",
@@ -59527,10 +59783,26 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-12-13.md` — 2,022 tok｜5 节｜**蒸馏到期 2027-01-12**（剩 25 天）",
+          "anchor": "§`memory/2026-12-18.md` — 304 tok｜1 节｜**蒸馏到期 2027-01-17**（剩 30 天）",
           "level": 3,
           "startLine": 73,
-          "endLine": 82,
+          "endLine": 78,
+          "tokens": 91,
+          "summary": "§WXG-T-1327：Stage D Flare 三槽抽卡模型裁定 + 续跑开工 3–9 279 — 用户裁定：Fig",
+          "keywords": [
+            "memory/2026-12-18.md",
+            "memory",
+            "tok",
+            "WXG",
+            "Stage",
+            "Flare"
+          ]
+        },
+        {
+          "anchor": "§`memory/2026-12-13.md` — 2,022 tok｜5 节｜**蒸馏到期 2027-01-12**（剩 25 天）",
+          "level": 3,
+          "startLine": 79,
+          "endLine": 88,
           "tokens": 374,
           "summary": "§WXG-T-1260 完成：beads 道具双通道弹窗「看视频/豆子购买」双腿 + 右上叉落码批（CodeBuddy）",
           "keywords": [
@@ -59545,8 +59817,8 @@
         {
           "anchor": "§`memory/2026-10-22.md` — 398 tok｜0 节｜**蒸馏已到期（2026-11-21，已过期 27 天）**",
           "level": 3,
-          "startLine": 83,
-          "endLine": 87,
+          "startLine": 89,
+          "endLine": 93,
           "tokens": 36,
           "summary": "",
           "keywords": [
@@ -59560,8 +59832,8 @@
         {
           "anchor": "§`memory/2026-10-21.md` — 5,478 tok｜10 节｜**蒸馏已到期（2026-11-20，已过期 28 天）**",
           "level": 3,
-          "startLine": 88,
-          "endLine": 102,
+          "startLine": 94,
+          "endLine": 108,
           "tokens": 781,
           "summary": "§WXG-T-341 完成：beads-studio 大关/小关管理 + 分大关导入 + 替换图案（Qoder） 3–1",
           "keywords": [
@@ -59576,8 +59848,8 @@
         {
           "anchor": "§`memory/2026-10-20.md` — 1,785 tok｜4 节｜**蒸馏已到期（2026-11-19，已过期 29 天）**",
           "level": 3,
-          "startLine": 103,
-          "endLine": 111,
+          "startLine": 109,
+          "endLine": 117,
           "tokens": 306,
           "summary": "§WXG-T-328 收尾批：verify + 提交推送 + CI 取证（Qoder） 3–8 397 — 承他会话（同",
           "keywords": [
@@ -59592,8 +59864,8 @@
         {
           "anchor": "§`memory/2026-10-14.md` — 142 tok｜2 节｜2 节已外移｜**蒸馏已到期（2026-11-13，已过期 35 天）**",
           "level": 3,
-          "startLine": 112,
-          "endLine": 118,
+          "startLine": 118,
+          "endLine": 124,
           "tokens": 217,
           "summary": "§续：定稿底图换代（第十二批 · 走③把橱窗画矮 47 px） 3–5 42 → memory/details/2026",
           "keywords": [
@@ -59608,8 +59880,8 @@
         {
           "anchor": "§`memory/2026-10-13.md` — 4,542 tok｜8 节｜5 节已外移｜**蒸馏已到期（2026-11-12，已过期 36 天）**",
           "level": 3,
-          "startLine": 119,
-          "endLine": 131,
+          "startLine": 125,
+          "endLine": 137,
           "tokens": 665,
           "summary": "§续：顶栏圆钮撞胶囊 → 用户裁定解（§5.1b） 25–31 365 — 11. 裁定：「设置按钮放左上角，右上角只放",
           "keywords": [
@@ -59624,8 +59896,8 @@
         {
           "anchor": "§`memory/2026-10-12.md` — 6,315 tok｜7 节｜**蒸馏已到期（2026-11-11，已过期 37 天）**",
           "level": 3,
-          "startLine": 132,
-          "endLine": 143,
+          "startLine": 138,
+          "endLine": 149,
           "tokens": 502,
           "summary": "§目录别名正名 + 编码器 A/B 收尾（同日第 3 批，含两处自纠） 31–38 512 — 用户问「DiT 放 di",
           "keywords": [
@@ -59640,8 +59912,8 @@
         {
           "anchor": "§`memory/2026-10-10.md` — 2,825 tok｜2 节｜**蒸馏已到期（2026-11-09，已过期 39 天）**",
           "level": 3,
-          "startLine": 144,
-          "endLine": 150,
+          "startLine": 150,
+          "endLine": 156,
           "tokens": 190,
           "summary": "§关卡生成期难度门禁⑦（工作量闸）落地 24–32 475 — 触发：用户「关卡生成时算难度需门禁——普通关落区间、bo",
           "keywords": [
@@ -59655,8 +59927,8 @@
         {
           "anchor": "§`memory/2026-10-09.md` — 358 tok｜0 节｜**蒸馏已到期（2026-11-08，已过期 40 天）**",
           "level": 3,
-          "startLine": 151,
-          "endLine": 155,
+          "startLine": 157,
+          "endLine": 161,
           "tokens": 36,
           "summary": "",
           "keywords": [
@@ -59670,8 +59942,8 @@
         {
           "anchor": "§`memory/2026-10-07.md` — 5,905 tok｜4 节｜**蒸馏已到期（2026-11-06，已过期 42 天）**",
           "level": 3,
-          "startLine": 156,
-          "endLine": 164,
+          "startLine": 162,
+          "endLine": 170,
           "tokens": 290,
           "summary": "§WXG-T-268 批 3 · EP12-S2/S3 落码 + P-3=24 裁定 + 第十八次复评（暖纸换肤续） 8",
           "keywords": [
@@ -59686,8 +59958,8 @@
         {
           "anchor": "§`memory/2026-10-06.md` — 2,680 tok｜2 节｜**蒸馏已到期（2026-11-05，已过期 43 天）**",
           "level": 3,
-          "startLine": 165,
-          "endLine": 171,
+          "startLine": 171,
+          "endLine": 177,
           "tokens": 149,
           "summary": "§合成式三端统一 + 旧 effect 死件清（WXG-T-259 · 第廿刀） 3–26 878 — 用户裁定（原话）",
           "keywords": [
@@ -59702,8 +59974,8 @@
         {
           "anchor": "§`memory/2026-10-05.md` — 4,344 tok｜0 节｜**蒸馏已到期（2026-11-04，已过期 44 天）**",
           "level": 3,
-          "startLine": 172,
-          "endLine": 176,
+          "startLine": 178,
+          "endLine": 182,
           "tokens": 36,
           "summary": "",
           "keywords": [
@@ -59717,8 +59989,8 @@
         {
           "anchor": "§`memory/2026-10-04.md` — 28,255 tok｜14 节｜14 节已外移｜**蒸馏已到期（2026-11-03，已过期 45 天）**",
           "level": 3,
-          "startLine": 177,
-          "endLine": 195,
+          "startLine": 183,
+          "endLine": 201,
           "tokens": 1454,
           "summary": "§【WXG-T-244 二十三批 · 收口】裁 [GLD+…] 日志 + 修盘内直填回滚 + 开单 WXG-T-246 ",
           "keywords": [
@@ -59733,8 +60005,8 @@
         {
           "anchor": "§`memory/2026-10-03.md` — 79 tok｜1 节｜1 节已外移｜**蒸馏已到期（2026-11-02，已过期 46 天）**",
           "level": 3,
-          "startLine": 196,
-          "endLine": 201,
+          "startLine": 202,
+          "endLine": 207,
           "tokens": 92,
           "summary": "§WXG-T-226 · B3/B4：tint 消费通道 + LOD 回退阀（CodeBuddy 会话，用户逐轮看图拍板",
           "keywords": [
@@ -59749,8 +60021,8 @@
         {
           "anchor": "§`memory/2026-09-29.md` — 7,239 tok｜0 节｜**蒸馏已到期（2026-10-29，已过期 50 天）**",
           "level": 3,
-          "startLine": 202,
-          "endLine": 206,
+          "startLine": 208,
+          "endLine": 212,
           "tokens": 36,
           "summary": "",
           "keywords": [
@@ -59764,8 +60036,8 @@
         {
           "anchor": "§`memory/2026-09-28.md` — 1,352 tok｜10 节｜9 节已外移｜**蒸馏已到期（2026-10-28，已过期 51 天）**",
           "level": 3,
-          "startLine": 207,
-          "endLine": 221,
+          "startLine": 213,
+          "endLine": 227,
           "tokens": 1047,
           "summary": "§WXG-T-221：beads-studio 当前关纹理预烘导出（S3-lite）（Qoder 主理人会话 · 用户三",
           "keywords": [
@@ -59780,8 +60052,8 @@
         {
           "anchor": "§`memory/2026-09-27.md` — 6,212 tok｜3 节｜**蒸馏已到期（2026-10-27，已过期 52 天）**",
           "level": 3,
-          "startLine": 222,
-          "endLine": 229,
+          "startLine": 228,
+          "endLine": 235,
           "tokens": 333,
           "summary": "§WXG-T-217：beads 缩放上下限绝对倍率化 + 低倍点击档（Qoder 主理人会话 · 用户逐项拍板） 3–",
           "keywords": [
@@ -59796,8 +60068,8 @@
         {
           "anchor": "§`memory/2026-09-22.md` — 1,263 tok｜1 节｜**蒸馏已到期（2026-10-22，已过期 57 天）**",
           "level": 3,
-          "startLine": 230,
-          "endLine": 235,
+          "startLine": 236,
+          "endLine": 241,
           "tokens": 118,
           "summary": "§WXG-T-186：beads 组珠消费序改「沿组连通的剥皮序」（Qoder 主理人会话 · 用户四项裁定） 3–15",
           "keywords": [
@@ -59812,8 +60084,8 @@
         {
           "anchor": "§`memory/2026-09-17.md` — 6,817 tok｜12 节｜**蒸馏已到期（2026-10-17，已过期 62 天）**",
           "level": 3,
-          "startLine": 236,
-          "endLine": 252,
+          "startLine": 242,
+          "endLine": 258,
           "tokens": 814,
           "summary": "§WXG-T-138：beads v1.23「大胆重制」提案落盘（WorkBuddy 主理人会话） 3–11 501 —",
           "keywords": [
@@ -59828,8 +60100,8 @@
         {
           "anchor": "§`memory/2026-09-16.md` — 4,236 tok｜7 节｜1 节已外移｜**蒸馏已到期（2026-10-16，已过期 63 天）**",
           "level": 3,
-          "startLine": 253,
-          "endLine": 264,
+          "startLine": 259,
+          "endLine": 270,
           "tokens": 552,
           "summary": "§WXG-T-121：装置自测分档挂门禁（BD-39 · BD-40，Qoder 主理人会话） 3–5 43 → mem",
           "keywords": [
@@ -59844,8 +60116,8 @@
         {
           "anchor": "§`memory/2026-09-15.md` — 3,449 tok｜12 节｜6 节已外移｜**蒸馏已到期（2026-10-15，已过期 64 天）**",
           "level": 3,
-          "startLine": 265,
-          "endLine": 281,
+          "startLine": 271,
+          "endLine": 287,
           "tokens": 968,
           "summary": "§波次3：G4 复验 + 文档漂移回写（WXG-T-092 / T-093，Qoder 主理人会话） 3–9 391 —",
           "keywords": [
@@ -59860,8 +60132,8 @@
         {
           "anchor": "§`memory/2026-09-14.md` — 6,911 tok｜23 节｜7 节已外移｜**蒸馏已到期（2026-10-14，已过期 65 天）**",
           "level": 3,
-          "startLine": 282,
-          "endLine": 309,
+          "startLine": 288,
+          "endLine": 315,
           "tokens": 1651,
           "summary": "§Cocos 预览全链路验收通过（08:31，主理会话，WXG-T-042 收口） 3–5 43 → memory/de",
           "keywords": [
@@ -59876,8 +60148,8 @@
         {
           "anchor": "§`memory/2026-09-13.md` — 6,645 tok｜16 节｜**蒸馏已到期（2026-10-13，已过期 66 天）**",
           "level": 3,
-          "startLine": 310,
-          "endLine": 330,
+          "startLine": 316,
+          "endLine": 336,
           "tokens": 945,
           "summary": "§my-skills 补缺调研（WXG-T-032 候选项盘点） 3–34 828 — 结论：有 4 个本地已装但未纳入",
           "keywords": [
@@ -59892,8 +60164,8 @@
         {
           "anchor": "§`memory/2026-09-12.md` — 3,132 tok｜13 节｜4 节已外移｜**蒸馏已到期（2026-10-12，已过期 67 天）**",
           "level": 3,
-          "startLine": 331,
-          "endLine": 348,
+          "startLine": 337,
+          "endLine": 354,
           "tokens": 764,
           "summary": "§专家团 vs my-agents 跨平台复用评估（调研结论） 3–8 335 — 三 IDE 均原生支持项目级 sub",
           "keywords": [
@@ -59908,8 +60180,8 @@
         {
           "anchor": "§`memory/2026-09-11.md` — 5,617 tok｜11 节｜**蒸馏已到期（2026-10-11，已过期 68 天）**",
           "level": 3,
-          "startLine": 349,
-          "endLine": 369,
+          "startLine": 355,
+          "endLine": 375,
           "tokens": 672,
           "summary": "§完成的工作 3–19 510 — 修复 Canvas2DLike.fillStyle / strokeStyle 类型",
           "keywords": [
@@ -59925,17 +60197,17 @@
     },
     {
       "path": "memory/MEMORY.md",
-      "tokens": 5932,
-      "lines": 85,
-      "sha256": "bfb0dfe1c07670b738c8735fdb78b4ab7432ff8517ddf820227f57c82a7907aa",
+      "tokens": 6194,
+      "lines": 86,
+      "sha256": "528b1edb17ca84a11e0230146cdb345dbab1fb8c53838f346af8cd8383655aab",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§wechatgame 项目长期笔记",
           "level": 1,
           "startLine": 1,
-          "endLine": 86,
-          "tokens": 5923,
+          "endLine": 87,
+          "tokens": 6185,
           "summary": "正本路径：仓库根 memory/MEMORY.md。",
           "keywords": [
             "wechatgame",
@@ -59964,8 +60236,8 @@
           "anchor": "§项目约定",
           "level": 2,
           "startLine": 13,
-          "endLine": 36,
-          "tokens": 1802,
+          "endLine": 37,
+          "tokens": 2065,
           "summary": "仓库是 pnpm monorepo：packages/framework（共用框架）+ games/breakout（首",
           "keywords": [
             "pnpm",
@@ -59979,8 +60251,8 @@
         {
           "anchor": "§常用脚本",
           "level": 2,
-          "startLine": 37,
-          "endLine": 47,
+          "startLine": 38,
+          "endLine": 48,
           "tokens": 298,
           "summary": "pnpm run harness — 启动浏览器验证器。",
           "keywords": [
@@ -59993,8 +60265,8 @@
         {
           "anchor": "§SubAgent",
           "level": 2,
-          "startLine": 48,
-          "endLine": 51,
+          "startLine": 49,
+          "endLine": 52,
           "tokens": 65,
           "summary": "正本 my-agents/；Cursor 已实测跟随 agents symlink。勿在共享 frontmatter 加",
           "keywords": [
@@ -60008,8 +60280,8 @@
         {
           "anchor": "§Rules",
           "level": 2,
-          "startLine": 52,
-          "endLine": 55,
+          "startLine": 53,
+          "endLine": 56,
           "tokens": 211,
           "summary": "常驻规则正本：my-rules/agents-md.md；四 IDE rules/ 为相对符号链接（见 my-rules",
           "keywords": [
@@ -60022,8 +60294,8 @@
         {
           "anchor": "§Hooks",
           "level": 2,
-          "startLine": 56,
-          "endLine": 62,
+          "startLine": 57,
+          "endLine": 63,
           "tokens": 632,
           "summary": "实践正本：docs/agent/hooks-best-practices.md",
           "keywords": [
@@ -60038,8 +60310,8 @@
         {
           "anchor": "§Headless / CI",
           "level": 2,
-          "startLine": 63,
-          "endLine": 70,
+          "startLine": 64,
+          "endLine": 71,
           "tokens": 143,
           "summary": "正本：docs/agent/headless-ci-pr-review.md",
           "keywords": [
@@ -60053,8 +60325,8 @@
         {
           "anchor": "§已知限制",
           "level": 2,
-          "startLine": 71,
-          "endLine": 86,
+          "startLine": 72,
+          "endLine": 87,
           "tokens": 2139,
           "summary": "需要安装 @resvg/resvg-js 到 WorkBuddy 托管 Node workspace：cd ~/.wor",
           "keywords": [
@@ -153331,17 +153603,17 @@
     },
     {
       "path": "production/specs/beads-stage-d-regen/tasks.md",
-      "tokens": 1635,
-      "lines": 60,
-      "sha256": "16bd38218ca09863af8d0bf56362c54eeb6681109e3917cb7f5dde6701722934",
+      "tokens": 1860,
+      "lines": 66,
+      "sha256": "5202ec53987e88782c7c49006641eda84b7e4339f2a37a680eff050d8073aaf7",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Stage D 25 关重绘生珠面 · Tasks",
           "level": 1,
           "startLine": 1,
-          "endLine": 61,
-          "tokens": 1623,
+          "endLine": 67,
+          "tokens": 1848,
           "summary": "执行端启动指令（复制给 Cursor）：",
           "keywords": [
             "Stage",
@@ -153354,50 +153626,55 @@
           "anchor": "§T0 环境与真源自检",
           "level": 2,
           "startLine": 9,
-          "endLine": 14,
-          "tokens": 160,
-          "summary": "目标文件：无（只读）",
+          "endLine": 16,
+          "tokens": 257,
+          "summary": "[x] 完成（2026-12-18 · Cursor 执行端）：HEAD=5ddcdbc8≥Base、git statu",
           "keywords": [
-            "环境与真源自"
+            "Cursor",
+            "HEAD",
+            "ddcdbc8",
+            "Base",
+            "git",
+            "statu"
           ]
         },
         {
           "anchor": "§T1 D1 批生图（非全错·小盘 5 关：L00001/L00002/L00004/L00022/L00024）",
           "level": 2,
-          "startLine": 15,
-          "endLine": 20,
-          "tokens": 216,
-          "summary": "目标文件：games/beads/design/art/proposals/levels-struct-regen-20",
+          "startLine": 17,
+          "endLine": 24,
+          "tokens": 286,
+          "summary": "[x] 完成（2026-12-18）：定稿候选见 candidates/D1-lock.json（L00022/L000",
           "keywords": [
             "L00001",
             "L00002",
             "L00004",
             "L00022",
             "L00024",
-            "games"
+            "candidates"
           ]
         },
         {
           "anchor": "§T2 D2 批生图（非全错·中大盘 5 关：L00035/L00042/L00051/L00058/L00064）",
           "level": 2,
-          "startLine": 21,
-          "endLine": 25,
-          "tokens": 116,
-          "summary": "同 T1。重点：L00035 海龟 share=0.50 恰卡线——龟壳主色必须副色甲片带切分（K-235 整片双色）；",
+          "startLine": 25,
+          "endLine": 31,
+          "tokens": 175,
+          "summary": "[x] 完成（2026-12-18）：定稿 candidates/D2-lock.json（L00035/L00058 ",
           "keywords": [
             "L00035",
             "L00042",
             "L00051",
             "L00058",
             "L00064",
-            "share"
+            "candidates"
           ]
         },
         {
           "anchor": "§T3 D3 批生图（正位独豆·第一章组 5 关：L00003/L00017/L00028/L00030/L00033）",
           "level": 2,
-          "startLine": 26,
-          "endLine": 30,
+          "startLine": 32,
+          "endLine": 36,
           "tokens": 108,
           "summary": "同 T1。重点：点缀全部改 ≥3 珠簇/2×2 块（星星 L00003 三颗独豆色2、小狼 L00028 三处色7 点缀",
           "keywords": [
@@ -153412,8 +153689,8 @@
         {
           "anchor": "§T4 D4 批生图（正位独豆·中期组 5 关：L00044/L00062/L00111/L00126/L00168）",
           "level": 2,
-          "startLine": 31,
-          "endLine": 35,
+          "startLine": 37,
+          "endLine": 41,
           "tokens": 59,
           "summary": "同 T1。重点：L00044 企鹅 share=0.49 与 L00168 时钟 0.44 贴线，主色分区双约束；L00",
           "keywords": [
@@ -153428,8 +153705,8 @@
         {
           "anchor": "§T5 D5 批生图（正位独豆·恐龙/后期组 5 关：L00133/L00135/L00144/L00188/L00208）",
           "level": 2,
-          "startLine": 36,
-          "endLine": 40,
+          "startLine": 42,
+          "endLine": 46,
           "tokens": 112,
           "summary": "同 T1。重点：L00133/L00135/L00144 为 demo 色板关——不写 palette 字段、patte",
           "keywords": [
@@ -153444,8 +153721,8 @@
         {
           "anchor": "§T6 contact-sheet 预审与用户拍板（硬门）",
           "level": 2,
-          "startLine": 41,
-          "endLine": 46,
+          "startLine": 47,
+          "endLine": 52,
           "tokens": 131,
           "summary": "目标文件：.../levels-struct-regen-20261218/contact-sheet.html + R",
           "keywords": [
@@ -153460,8 +153737,8 @@
         {
           "anchor": "§T7 拍板后写盘与收口（逐批执行）",
           "level": 2,
-          "startLine": 47,
-          "endLine": 52,
+          "startLine": 53,
+          "endLine": 58,
           "tokens": 247,
           "summary": "目标文件：25 关 singles/*.json、levels-data.ts×2、face-review.json、夹",
           "keywords": [
@@ -153476,8 +153753,8 @@
         {
           "anchor": "§T8 终验与交付",
           "level": 2,
-          "startLine": 53,
-          "endLine": 57,
+          "startLine": 59,
+          "endLine": 63,
           "tokens": 101,
           "summary": "改法：全库扫描三类清零（①正位独豆=0、①错豆独豆=0、③非全错豆=0）；pnpm run verify 27/27；c",
           "keywords": [
@@ -153490,8 +153767,8 @@
         {
           "anchor": "§Review Fix Queue",
           "level": 2,
-          "startLine": 58,
-          "endLine": 61,
+          "startLine": 64,
+          "endLine": 67,
           "tokens": 21,
           "summary": "（占位：盲审端 wxgame-handoff-review 追加 T-Fix-01..N）",
           "keywords": [

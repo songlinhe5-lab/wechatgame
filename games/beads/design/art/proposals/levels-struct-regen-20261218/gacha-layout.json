@@ -1,0 +1,12 @@
+{
+  "feature": "WXG-T-1327",
+  "figmaPage": "821:71",
+  "sectionTitleId": "891:72",
+  "sectionTitleY": 126040,
+  "firstRowY": 126080,
+  "rowStep": 1120,
+  "labelX": 5372,
+  "labelOffsetY": 460,
+  "cols": [5792, 6936, 8080],
+  "slotNames": ["A", "B", "C"]
+}
