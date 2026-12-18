@@ -718,19 +718,20 @@ export function drawMenuAnchored(
         drawButton(builder, palette, g.ctaBox.x, g.ctaBox.y + pressDy(data, ctaPressed), g.ctaBox.w, g.ctaBox.h, 'accent', 14, label('start', data), UI_FONT.button, ctaPressed);
     }
     // `[WXG-T-993]` EP15 机器人演示入口：CTA 左侧同底纸钮（文案读令牌表；无可用演示 ⇒ shell 零事件）。
+    // `[WXG-T-1336]` 用户拍板方案 A：侧钮族 paper→wood 档（暖木面 + 受光/承重线，零新切图零新色）。
     const demoPressed = isPressed(data, 'bot-demo');
     drawButton(builder, palette, g.demoBox.x, g.demoBox.y + pressDy(data, demoPressed),
-        g.demoBox.w, g.demoBox.h, 'paper', UI_CONTAINER.radiusCard,
+        g.demoBox.w, g.demoBox.h, 'wood', UI_CONTAINER.radiusCard,
         label('bot-demo', data), UI_FONT.label, demoPressed);
     // `[WXG-T-1186]` 展厅纸钮与左侧「看演示」镜像，零新切图。
     const galleryPressed = isPressed(data, 'open-gallery');
     drawButton(builder, palette, g.galleryBox.x, g.galleryBox.y + pressDy(data, galleryPressed),
-        g.galleryBox.w, g.galleryBox.h, 'paper', UI_CONTAINER.radiusCard,
+        g.galleryBox.w, g.galleryBox.h, 'wood', UI_CONTAINER.radiusCard,
         label('open-gallery', data), UI_FONT.label, galleryPressed);
     // `[WXG-T-1190 · TODO-MT-04]` 每日纸钮（Q2=A）：展厅正上方叠放，同构零新切图。
     const dailyPressed = isPressed(data, 'open-daily');
     drawButton(builder, palette, g.dailyBox.x, g.dailyBox.y + pressDy(data, dailyPressed),
-        g.dailyBox.w, g.dailyBox.h, 'paper', UI_CONTAINER.radiusCard,
+        g.dailyBox.w, g.dailyBox.h, 'wood', UI_CONTAINER.radiusCard,
         label('open-daily', data), UI_FONT.label, dailyPressed);
     // 未完成当日 ⇒ 右上小红点（画法对齐签到红点：`palette.danger` + `MENU_SIGNIN_DOT_R`，零新色）。
     // `daily` 缺省（无 meta 宿主）⇒ 恒视为未完成（红点常驻，点击仍可由壳层放行弹窗）。
@@ -748,7 +749,7 @@ export function drawMenuAnchored(
     if (data.announcementsVisible === true) {
         const annPressed = isPressed(data, 'open-announcements');
         drawButton(builder, palette, g.announcementsBox.x, g.announcementsBox.y + pressDy(data, annPressed),
-            g.announcementsBox.w, g.announcementsBox.h, 'paper', UI_CONTAINER.radiusCard,
+            g.announcementsBox.w, g.announcementsBox.h, 'wood', UI_CONTAINER.radiusCard,
             label('open-announcements', data), UI_FONT.label, annPressed);
     }
     // `[WXG-T-432]` 好友榜入口原为 CTA 左侧纸钮（T1 纸面 + 文字），`WXG-T-487` 上提为顶栏圆钮，

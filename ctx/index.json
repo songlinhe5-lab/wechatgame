@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "fa8babe155e16a13319584b965bfef4a9f37eb4ea98357571ca694c6ed958faf",
+      "sha256": "e7e64b56fb272ddf642144c4cf209ff2e092d01f68e056c37fc9e5cd0ef2db2f",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 632845 17323 normal",
+          "summary": "1 production/TASKS-DETAIL.md 633258 17330 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "41a45dbd6e649abb7f56efdc7a3e15d60e0d7018f083c0f948adafb9943c608f",
+      "sha256": "51aca15d5f0eff21c61b81a782ab99c49e1bfb3131d9ab73da5f2b6b00f831df",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 607 行 / 196223 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 608 行 / 196564 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+608 · §待排（backlog，无号，立项时领取…=578+31",
+          "summary": "§WXG 任务台账（SSOT）=1+609 · §待排（backlog，无号，立项时领取…=579+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17323 行 / 632845 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17330 行 / 633258 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
-          "tokens": 129,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17324 · §WXG-T-1324=17205+10 · §WXG-",
+          "tokens": 128,
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17331 · §WXG-T-1325=17215+18 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -15258,17 +15258,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 107069,
-      "lines": 618,
-      "sha256": "7597bab29960819fb5b4b25ce38bfc746c7e72ffa86fa1027f56a94f16c7fc7e",
+      "tokens": 107605,
+      "lines": 620,
+      "sha256": "a9a5e936b4c84633ff4b9769a171fa4b67438539f592a58485fb2473a82cb899",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 619,
-          "tokens": 107050,
+          "endLine": 621,
+          "tokens": 107586,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15438,8 +15438,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 615,
-          "tokens": 101277,
+          "endLine": 617,
+          "tokens": 101813,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15450,8 +15450,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 616,
-          "endLine": 619,
+          "startLine": 618,
+          "endLine": 621,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -84044,17 +84044,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 632845,
-      "lines": 17323,
-      "sha256": "0b37c1cac3fdaaf863db545dc0a5e52ac0a3721806fae246c8708c98e0fc348f",
+      "tokens": 633258,
+      "lines": 17330,
+      "sha256": "870637c197f288cdf202a26bb867cd8a006cfe047a4ec8f3dbb3aa2dfd40cbcb",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17324,
-          "tokens": 632828,
+          "endLine": 17331,
+          "tokens": 633242,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105320,10 +105320,23 @@
           ]
         },
         {
-          "anchor": "§WXG-T-1335",
+          "anchor": "§WXG-T-1336",
           "level": 2,
           "startLine": 17318,
           "endLine": 17324,
+          "tokens": 410,
+          "summary": "目标与范围：用户 review 主菜单后拍板方案 A：CTA 两侧「看演示 / 展厅 / 每日 / 公告」四枚侧钮由 d",
+          "keywords": [
+            "WXG",
+            "review",
+            "CTA"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1335",
+          "level": 2,
+          "startLine": 17325,
+          "endLine": 17331,
           "tokens": 995,
           "summary": "目标与范围：阶段 3 第 9/9 包终装总收口 P3-C4（收编 WXG-T-1235 工程段与阶段 3 全系统接线），",
           "keywords": [
@@ -105334,17 +105347,17 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 196223,
-      "lines": 607,
-      "sha256": "3bc4e25dfda5ca6492dd4ea6125b50ad84092f091b979d2a0bf5fee792adb4f4",
+      "tokens": 196564,
+      "lines": 608,
+      "sha256": "c26eadf6bcbb8f83787b0a16586e1f6b2c330ef106b623f9bc517bb80bdb8162",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 608,
-          "tokens": 196215,
+          "endLine": 609,
+          "tokens": 196555,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -105357,8 +105370,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 578,
-          "endLine": 608,
+          "startLine": 579,
+          "endLine": 609,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
