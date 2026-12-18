@@ -61,6 +61,10 @@ for (const row of sel.levels) {
     `node "${join(here, 'enrich-stats.mjs')}" "${stats}" ${row.uid} ${variant} ${targetN} ${colors} ${base} ${row.nodeId}`,
     { stdio: 'inherit' },
   );
-  execSync(`node "${join(here, 'stage-d-assert.mjs')}" "${stats}"`, { stdio: 'inherit' });
-  console.log('done', row.uid, variant, '→', stats);
+  try {
+    execSync(`node "${join(here, 'stage-d-assert.mjs')}" "${stats}"`, { stdio: 'inherit' });
+    console.log('done', row.uid, variant, '→ PASS');
+  } catch {
+    console.log('done', row.uid, variant, '→ FAIL (继续下一关)');
+  }
 }

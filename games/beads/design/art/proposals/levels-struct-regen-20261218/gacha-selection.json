@@ -6,8 +6,8 @@
     {
       "uid": "L00001",
       "name": "爱心",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "A",
+      "nodeId": "887:73",
       "candidates": {
         "A": "887:73",
         "B": "887:71",
@@ -17,8 +17,8 @@
     {
       "uid": "L00002",
       "name": "小花",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "B",
+      "nodeId": "891:74",
       "candidates": {
         "A": "891:73",
         "B": "891:74",
@@ -28,8 +28,8 @@
     {
       "uid": "L00004",
       "name": "太阳帽",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "C",
+      "nodeId": "892:74",
       "candidates": {
         "A": "892:72",
         "B": "892:73",
@@ -39,8 +39,8 @@
     {
       "uid": "L00022",
       "name": "棕熊",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "B",
+      "nodeId": "893:76",
       "candidates": {
         "A": "893:71",
         "B": "893:76",
@@ -50,8 +50,8 @@
     {
       "uid": "L00024",
       "name": "兔子",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "B",
+      "nodeId": "893:74",
       "candidates": {
         "A": "893:73",
         "B": "893:74",
@@ -61,8 +61,8 @@
     {
       "uid": "L00035",
       "name": "海龟",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "B",
+      "nodeId": "893:79",
       "candidates": {
         "A": "893:77",
         "B": "893:79",
@@ -72,8 +72,8 @@
     {
       "uid": "L00042",
       "name": "孔雀",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "A",
+      "nodeId": "893:83",
       "candidates": {
         "A": "893:83",
         "B": "893:84",
@@ -83,8 +83,8 @@
     {
       "uid": "L00051",
       "name": "蜻蜓",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "A",
+      "nodeId": "893:85",
       "candidates": {
         "A": "893:85",
         "B": "893:88",
@@ -94,8 +94,8 @@
     {
       "uid": "L00058",
       "name": "甜甜圈",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "C",
+      "nodeId": "893:91",
       "candidates": {
         "A": "893:89",
         "B": "893:90",
@@ -105,8 +105,8 @@
     {
       "uid": "L00064",
       "name": "曲奇",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "A",
+      "nodeId": "893:95",
       "candidates": {
         "A": "893:95",
         "B": "893:96",
@@ -116,8 +116,8 @@
     {
       "uid": "L00003",
       "name": "星星",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "A",
+      "nodeId": "893:98",
       "candidates": {
         "A": "893:98",
         "B": "893:99",
@@ -127,8 +127,8 @@
     {
       "uid": "L00017",
       "name": "荷花",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "C",
+      "nodeId": "893:102",
       "candidates": {
         "A": "893:103",
         "B": "893:101",
@@ -138,8 +138,8 @@
     {
       "uid": "L00028",
       "name": "小狼",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "B",
+      "nodeId": "893:108",
       "candidates": {
         "A": "893:107",
         "B": "893:108",
@@ -149,8 +149,8 @@
     {
       "uid": "L00030",
       "name": "小鱼",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "C",
+      "nodeId": "893:111",
       "candidates": {
         "A": "893:109",
         "B": "893:110",
@@ -160,8 +160,8 @@
     {
       "uid": "L00033",
       "name": "章鱼",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "A",
+      "nodeId": "893:113",
       "candidates": {
         "A": "893:113",
         "B": "893:114",
@@ -171,8 +171,8 @@
     {
       "uid": "L00044",
       "name": "企鹅",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "B",
+      "nodeId": "893:119",
       "candidates": {
         "A": "893:120",
         "B": "893:119",
@@ -182,8 +182,8 @@
     {
       "uid": "L00062",
       "name": "马卡龙",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "B",
+      "nodeId": "893:124",
       "candidates": {
         "A": "893:121",
         "B": "893:124",
@@ -193,8 +193,8 @@
     {
       "uid": "L00111",
       "name": "小汽车",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "B",
+      "nodeId": "893:126",
       "candidates": {
         "A": "893:123",
         "B": "893:126",
@@ -204,8 +204,8 @@
     {
       "uid": "L00126",
       "name": "火箭",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "A",
+      "nodeId": "893:131",
       "candidates": {
         "A": "893:131",
         "B": "893:132",
@@ -215,8 +215,8 @@
     {
       "uid": "L00168",
       "name": "时钟",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "A",
+      "nodeId": "893:135",
       "candidates": {
         "A": "893:135",
         "B": "893:134",
@@ -226,8 +226,8 @@
     {
       "uid": "L00133",
       "name": "翼龙",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "B",
+      "nodeId": "893:138",
       "candidates": {
         "A": "893:137",
         "B": "893:138",
@@ -237,8 +237,8 @@
     {
       "uid": "L00135",
       "name": "迅猛龙",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "B",
+      "nodeId": "893:143",
       "candidates": {
         "A": "893:144",
         "B": "893:143",
@@ -248,8 +248,8 @@
     {
       "uid": "L00144",
       "name": "小龙",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "A",
+      "nodeId": "893:146",
       "candidates": {
         "A": "893:146",
         "B": "893:147",
@@ -259,8 +259,8 @@
     {
       "uid": "L00188",
       "name": "琥珀",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "C",
+      "nodeId": "893:152",
       "candidates": {
         "A": "893:149",
         "B": "893:150",
@@ -270,8 +270,8 @@
     {
       "uid": "L00208",
       "name": "拉面",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "B",
+      "nodeId": "893:153",
       "candidates": {
         "A": "893:151",
         "B": "893:153",
