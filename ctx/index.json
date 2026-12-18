@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "87ba7cd5824e3bd1750568b872d8edcb750d37457a5f43eb602816b059a89732",
+      "sha256": "3c40b81d7af32827dda6a4e4256d21b287048ed4a6b48a1ad6c7dfad594a69fb",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 630988 17314 normal",
+          "summary": "1 production/TASKS-DETAIL.md 631404 17315 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "509524275101bc720c3c74a721f2ff17dc01c910bb6796320384c30446c788af",
+      "sha256": "a7a08e8ca39695c43569684359f485c5d94adbf850aede2ea3e8913d1abf1ea6",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 606 行 / 195181 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 606 行 / 195432 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17314 行 / 630988 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17315 行 / 631404 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 129,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17315 · §WXG-T-1323=17174+6 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17316 · §WXG-T-1323=17174+6 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84044,17 +84044,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 630988,
-      "lines": 17314,
-      "sha256": "0be69033682ded9dcabc7f493e18d40250ffdbd2600546193e73ca793b65e998",
+      "tokens": 631404,
+      "lines": 17315,
+      "sha256": "27e30bcde53fa250dbb940a718a35dd5a1c472cbbbf7bbd3a499f6fc0b2cdb27",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17315,
-          "tokens": 630972,
+          "endLine": 17316,
+          "tokens": 631387,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105300,8 +105300,8 @@
           "anchor": "§WXG-T-1333",
           "level": 2,
           "startLine": 17304,
-          "endLine": 17309,
-          "tokens": 379,
+          "endLine": 17310,
+          "tokens": 795,
           "summary": "目标与范围：阶段 3 轨 C 包 P3-C3（收编 WXG-T-1236/1237/1243），在零新增 games/b",
           "keywords": [
             "WXG",
@@ -105311,8 +105311,8 @@
         {
           "anchor": "§WXG-T-1334",
           "level": 2,
-          "startLine": 17310,
-          "endLine": 17315,
+          "startLine": 17311,
+          "endLine": 17316,
           "tokens": 512,
           "summary": "目标与范围：阶段 3 轨 B 次包 P3-B2（收编 WXG-T-1226/1236/1237 UI 段），在零新增 g",
           "keywords": [
@@ -105323,9 +105323,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 195181,
+      "tokens": 195432,
       "lines": 606,
-      "sha256": "82a6da868e90e26002341ae5b6bf8f10b80ec132e93c50a0932802423ab0cc86",
+      "sha256": "8ce0c5db922f652e86d9ca45d04e4ca2b675ecaf85a497787099ef1fcb3936df",
       "tier": "hot",
       "sections": [
         {
@@ -105333,7 +105333,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 607,
-          "tokens": 195172,
+          "tokens": 195424,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -108666,9 +108666,9 @@
     },
     {
       "path": "production/plans/2026-12-18-beads-phase3-three-track-plan.md",
-      "tokens": 2213,
+      "tokens": 2214,
       "lines": 67,
-      "sha256": "9ac9243d312aca09b73083056224c57d121bf660cbd45d71761db48d88f44bd8",
+      "sha256": "4af8d3b00e10b8fa4c8c8d78892f04b6640fb53442dec00b5df7f530fcc62dc0",
       "tier": "normal",
       "sections": [
         {
@@ -108676,7 +108676,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 68,
-          "tokens": 2181,
+          "tokens": 2183,
           "summary": "创建日期：2026-12-18 · 主规划单：WXG-T-1329（收编原规划 WXG-T-1224..1227、WXG",
           "keywords": [
             "WXG",
@@ -108718,7 +108718,7 @@
           "level": 2,
           "startLine": 37,
           "endLine": 52,
-          "tokens": 757,
+          "tokens": 759,
           "summary": "P3-A1 WXG-T-1329 WXG-T-1224 轨 A · Antigravity Figma 阶段 3 UI ",
           "keywords": [
             "WXG",
@@ -154114,7 +154114,7 @@
       "path": "production/specs/beads-phase3-stamps-and-daily-prep/checklist.md",
       "tokens": 764,
       "lines": 33,
-      "sha256": "b2d1cb9cef83e933edbc1696a4e0742b873efcd7951e7d381c46d1f58cfd8eaf",
+      "sha256": "91ca2537c88805f69baf96e74a70fa2d496a878a35266a39089b85d74627530d",
       "tier": "normal",
       "sections": [
         {
@@ -154201,7 +154201,7 @@
           "startLine": 30,
           "endLine": 34,
           "tokens": 96,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -154215,9 +154215,9 @@
     },
     {
       "path": "production/specs/beads-phase3-stamps-and-daily-prep/spec.md",
-      "tokens": 4212,
+      "tokens": 4233,
       "lines": 136,
-      "sha256": "ae6ee3e16346b6df59453a10c4803a695702a6ca1ac10cd567643a0aa3e2fcd2",
+      "sha256": "edaef703f49080489852251ee3bc57529adbc3546281fc618ab013ac85921edb",
       "tier": "normal",
       "sections": [
         {
@@ -154225,7 +154225,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 137,
-          "tokens": 4198,
+          "tokens": 4219,
           "summary": "Feature: beads-phase3-stamps-and-daily-prep",
           "keywords": [
             "P3-C3",
@@ -154268,7 +154268,7 @@
           "level": 2,
           "startLine": 31,
           "endLine": 94,
-          "tokens": 2375,
+          "tokens": 2386,
           "summary": "",
           "keywords": [
             "接口",
@@ -154296,7 +154296,7 @@
           "level": 3,
           "startLine": 37,
           "endLine": 50,
-          "tokens": 764,
+          "tokens": 776,
           "summary": "16 枚手艺印章（export interface CraftStampDef { readonly id: strin",
           "keywords": [
             "games",
@@ -154450,7 +154450,7 @@
           "level": 2,
           "startLine": 124,
           "endLine": 137,
-          "tokens": 510,
+          "tokens": 519,
           "summary": "",
           "keywords": [
             "WHEN",
@@ -154463,7 +154463,7 @@
           "level": 3,
           "startLine": 126,
           "endLine": 129,
-          "tokens": 137,
+          "tokens": 146,
           "summary": "WHEN 依次达成 16 枚印章条件并调 unlockStamps，按当日 dateKey 推进并领取 3 条备料任务连",
           "keywords": [
             "Scenario",

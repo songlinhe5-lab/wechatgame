@@ -36,7 +36,7 @@
 
 ### 3.2 16 枚手艺印章与每日备料单常量（`games/beads/src/config/tuning/daily-challenge.ts`）
 
-- **16 枚手艺印章**（`export interface CraftStampDef { readonly id: string; readonly category: StampCategory; readonly title: string; readonly desc: string; readonly rewardCoins: number; }`，`CRAFT_STAMPS` 长度严格 `16`，合计 `515` 豆）：
+- **16 枚手艺印章**（`export interface CraftStampDef { readonly id: string; readonly category: StampCategory; readonly title: string; readonly desc: string; readonly rewardCoins: number; }`，`CRAFT_STAMPS` 长度严格 `16`，以逐条明细为准合计 `525` 豆 = 140+130+130+125）：
   - `progress`（推图册 · 4）：`first_clear`（初试拼豆 / 累计通关 1 关 / 20）、`arc_master_1`（花间画师 / 累计通关 10 关 / 30）、`star_collector_30`（星火微光 / 累计获得 30★ / 40）、`star_collector_100`（匠心璀璨 / 累计获得 100★ / 50）
   - `collection`（收藏册 · 4）：`first_mat`（初换桌垫 / 拥有 ≥2 款台面垫 / 20）、`mat_collector_3`（换垫三回 / 拥有 ≥3 款台面垫 / 30）、`bead_collector_2`（珠玉初藏 / 拥有 ≥2 款珠面 / 30）、`bead_collector_4`（珍藏满柜 / 拥有 ≥4 款珠面 / 50）
   - `craft`（手艺册 · 4）：`combo_lv3`（一气呵成 / 单局连击达到 Lv3 / 25）、`artisan_first`（匠人首印 / 达成 1 次匠人订单 / 30）、`artisan_5`（工坊名匠 / 达成 5 次匠人订单 / 50）、`daily_first`（今日有约 / 完成 1 次每日挑战 / 25）
@@ -125,7 +125,7 @@
 
 ### Scenario: 正常主路径（16 枚印章自动发豆、备料 3 任务→周宝箱与埋点转发）
 - **WHEN** 依次达成 16 枚印章条件并调 `unlockStamps`，按当日 `dateKey` 推进并领取 3 条备料任务连续 7 天后领取周宝箱，并启用 `AnalyticsFeature`
-- **THEN** `CRAFT_STAMPS` 16 枚合计 515 豆、解锁即发豆 + 亮红点 + `markStampsRead` 清零；每日确定性抽 3 条互异任务（各领 20 豆）；7 天集满领周宝箱 +100 豆并重置步进为 0；8 条留存事件均被 `AnalyticsFeature` 透传
+- **THEN** `CRAFT_STAMPS` 16 枚合计 525 豆（以逐条明细为准）、解锁即发豆 + 亮红点 + `markStampsRead` 清零；每日确定性抽 3 条互异任务（各领 20 豆）；7 天集满领周宝箱 +100 豆并重置步进为 0；8 条留存事件均被 `AnalyticsFeature` 透传
 -
 ### Scenario: 边界 / 空状态 / 越界输入（跨日断签不清零、日换 1 次、周宝箱防 CRDT 回退）
 - **WHEN** 跨日后（包含隔天断签 3 天）检查周宝箱进度、同日第二次调用 `swapDailyPrepTask`、传 `canSwapAdUsable = false`，以及一方领完周宝箱归 0 后与未领旧端（`step=7`）合并
