@@ -17248,7 +17248,9 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **Stage D 25 关重绘生珠面（Figma 矢量管线）**
 
-**状态**：🔄 规划就绪（2026-12-18，Trae·wxgame-handoff-plan 规划端；执行端 = Cursor·wxgame-handoff-exec）。
+**状态**：✅ 完成（2026-12-18，Trae·wxgame-handoff-plan 规划端；执行端 = Cursor·wxgame-handoff-exec）。
+
+- **完成取证（2026-12-18）**：25/25 关（`gacha-selection.json`）写盘入 `games/beads/design/levels/singles/*.json`，全部 `beads-bot --patch` `cleared=true/blockers=[]`；`levels:sync` + `framework:sync` + `levels:check` OK；全库 207 关终扫 `soloPat=0 / soloMis=0 / nonFull=0`；`difficulty.test.ts` 与 `powerups-account.test.ts` 夹具重录后定向 3 套件 76/76 绿；`face-review.json` 25 关置 `refined`；`pnpm run verify` 27/27 PASS。
 
 - **来源**：WXG-T-1326 Stage C 收口后审阅页余留三类结构问题（①错豆独豆 1 / ①正位独豆 15 关 / ③非全错豆 10 关，并集 25 关，`L00035` 双命中）；用户令重绘并「提示词要设计避免正位独豆和非全错豆」。
 - **精修判定（实测）**：非全错 10 关主色 `m/N=0.50–0.68` ⇒ K-236 鸽笼下界 `2m−N>0` 全错不可达（M 已钉 `M_max`）；`L00035` 强制固定点迁移/借色/beam（≤6 层 wrong↔wrong）0 解；正位独豆 15 关 24 颗 = 目标盘单珠点缀/细丝造型缺陷。

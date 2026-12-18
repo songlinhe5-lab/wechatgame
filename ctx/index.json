@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "fe93cbb149d1d3187d879fbaa36c41e0a2f216f2070a4a6e4f4e438ead2a917f",
+      "sha256": "fdd6b9069fef6d94a64d5e869090567f820af9527e707174dfcab36511658eff",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 625344 17258 normal",
+          "summary": "1 production/TASKS-DETAIL.md 625469 17260 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "e6606c0a15905f6e2c816b0d64b7189de06423ab60d94fd1238b8d6e4785b307",
+      "sha256": "c08edfd2a53d516294bb1809c0ad1e92d6b30b6cc6814d98c36239128e2f7f11",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 599 行 / 192846 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 599 行 / 192766 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17258 行 / 625344 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17260 行 / 625469 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17259 · §WXG-T-1316=17087+24 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17261 · §WXG-T-1316=17087+24 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -15258,17 +15258,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 105865,
-      "lines": 614,
-      "sha256": "6818357e7f7dcd0f2543598b96d57080a404d95d326f2a816c93faf54781bc89",
+      "tokens": 106202,
+      "lines": 616,
+      "sha256": "f2c4916c292a7634058196bd0d51d518f5dffbdd0edde0d398f74868f6981b43",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 615,
-          "tokens": 105846,
+          "endLine": 617,
+          "tokens": 106183,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15438,8 +15438,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 611,
-          "tokens": 100073,
+          "endLine": 613,
+          "tokens": 100411,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15450,8 +15450,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 612,
-          "endLine": 615,
+          "startLine": 614,
+          "endLine": 617,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -83963,17 +83963,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 625344,
-      "lines": 17258,
-      "sha256": "af84199952fab5e94fde40dac27db49d4a40dde1da9e8c2d2eff141aa639f48e",
+      "tokens": 625469,
+      "lines": 17260,
+      "sha256": "e77f2967381196eb0fac486122c0585adf09579d25df88e0d26602d7eacb9399",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17259,
-          "tokens": 625328,
+          "endLine": 17261,
+          "tokens": 625453,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105144,8 +105144,8 @@
           "anchor": "§WXG-T-1327",
           "level": 2,
           "startLine": 17247,
-          "endLine": 17259,
-          "tokens": 437,
+          "endLine": 17261,
+          "tokens": 562,
           "summary": "Stage D 25 关重绘生珠面（Figma 矢量管线）",
           "keywords": [
             "WXG",
@@ -105157,9 +105157,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 192846,
+      "tokens": 192766,
       "lines": 599,
-      "sha256": "c8695d7eacc165ee4d9174a5a9f73a73ec5f87e33b9ba4ad0385a08a77624b47",
+      "sha256": "0bf9eb0e3cf1360335586943bd8185bda7df61def0c59d72502079103e0f66a8",
       "tier": "hot",
       "sections": [
         {
@@ -105167,7 +105167,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 600,
-          "tokens": 192837,
+          "tokens": 192757,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",

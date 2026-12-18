@@ -47,6 +47,7 @@ import {
     levelThumbBeads,
     levelThumbCells,
     levelThumbFullCells,
+    levelThumbInkBounds,
     thumbFaceB,
 } from '../src/view/menu-signage.js';
 import { simpleTestLevel } from './helpers.js';
@@ -320,11 +321,16 @@ describe('[T-613] 完整豆面档（盘面真实 rows×cols 逐珠，用户令�
     const TX = 100;
     const TY = 200;
 
-    /** full 档几何同式复算（`drawBeadFace` 内部：pitch / 缝压缩 / block）。 */
-    function fullGeo(level: BeadsLevelRaw, w: number, h: number): { pitch: number; block: number } {
-        const pitch = Math.min(w / level.cols, h / level.pattern.length);
+    /** full 档几何同式复算（`drawBeadFace` 内部：有墨包围盒 contain-fit / 缝压缩 / block）。 */
+    function fullGeo(level: BeadsLevelRaw, w: number, h: number): { pitch: number; block: number; c0: number; r0: number; spanCols: number; spanRows: number } {
+        const bounds = levelThumbInkBounds(level);
+        const c0 = bounds === undefined ? 0 : bounds.minC;
+        const r0 = bounds === undefined ? 0 : bounds.minR;
+        const spanCols = bounds === undefined ? level.cols : bounds.maxC - bounds.minC + 1;
+        const spanRows = bounds === undefined ? level.pattern.length : bounds.maxR - bounds.minR + 1;
+        const pitch = Math.min(w / spanCols, h / spanRows);
         const gap = pitch < BEAD_GAP * 2 ? pitch * 0.4 : BEAD_GAP;
-        return { pitch, block: pitch - gap };
+        return { pitch, block: pitch - gap, c0, r0, spanCols, spanRows };
     }
 
     function paintFull(
@@ -359,10 +365,10 @@ describe('[T-613] 完整豆面档（盘面真实 rows×cols 逐珠，用户令�
         const cmds = paintFull(level).filter((c) => c.kind === 'rect');
         // 每条有墨格 = 1 条目标色底块（pass 1） + 1 条珠/块（pass 2）。
         expect(cmds.length).toBe(n * 2);
-        // 参照流：与 drawBeadFace 同式复算（块边 = pitch − BEAD_GAP，常规关缝不压缩）
-        const { pitch, block } = fullGeo(level, SLOT_W, SLOT_H);
-        const left = TX + (SLOT_W - level.cols * pitch) / 2;
-        const top = TY + (SLOT_H + level.pattern.length * pitch) / 2;
+        // 参照流：与 drawBeadFace 同式复算（块边 = pitch − BEAD_GAP，常规关缝不压缩；按有墨包围盒 contain-fit）
+        const { pitch, block, c0, r0, spanCols, spanRows } = fullGeo(level, SLOT_W, SLOT_H);
+        const left = TX + (SLOT_W - spanCols * pitch) / 2 - c0 * pitch;
+        const top = TY + (SLOT_H + spanRows * pitch) / 2 + r0 * pitch;
         const ref = new RenderModelBuilder(DESIGN_W, DESIGN_H);
         ref.begin();
         const inks = beadInksFor(level);

@@ -63,9 +63,9 @@ function flowRow(uid: string, over: Record<string, unknown> = {}) {
 
 describe('S1 近色红线全库清零与硬闸守卫（WXG-T-1168）', () => {
     const fresh = rows.filter((r) => !LEGACY.has(r.lv.uid));
-    it('T0/T1 全 138 关 closePairs28 === 0', () => {
+    it('T0/T1 全 139 关 closePairs28 === 0', () => {
         const t01 = fresh.filter((r) => r.res.tier <= 1);
-        expect(t01.length).toBe(138);
+        expect(t01.length).toBe(139);
         expect(t01.filter((r) => r.res.closePairs28 > 0).map((r) => r.lv.uid)).toEqual([]);
     });
     it('全库新口径 207 关 closePairs22 === 0 且 minDeltaE ≥ 22', () => {
@@ -106,7 +106,7 @@ describe('S2 4 关孤立碎点清零与珠色守恒（WXG-T-1168）', () => {
         }
     });
     it('修复 4 关 N/C/tier 落 N/C 区间（现行情 L00042 豆数区间调整后读数）', () => {
-        const expectN: Record<string, number> = { L00042: 286, L00049: 185, L00129: 197, L00131: 318 };
+        const expectN: Record<string, number> = { L00042: 240, L00049: 185, L00129: 197, L00131: 318 };
         for (const uid of ISLAND_FIXED) {
             const r = byUid.get(uid)!;
             expect(r.res.n, uid).toBe(expectN[uid]);
