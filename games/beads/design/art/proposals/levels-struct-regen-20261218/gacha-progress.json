@@ -1,6 +1,6 @@
 {
   "model": "gpt-image-2.5-flare",
-  "modelNote": "锁定见 memory/MEMORY.md（便宜档 flare）；无色号限制+物理分色重抽",
+  "modelNote": "锁定见 memory/MEMORY.md（便宜档 flare）；已重绘7关纯物体无人物",
   "sessionId": "cab167dd-19e5-4d7d-85cc-b4bb8bbd9bd5",
   "fileKey": "PBIK3RbfGlfzFsAnd97ZsP",
   "figmaPage": "821:71",
@@ -25,24 +25,24 @@
       "uid": "L00001",
       "slot": "C",
       "nodeId": "897:71",
-      "status": "figma_only"
+      "status": "selected"
     },
     {
       "uid": "L00002",
       "slot": "A",
-      "nodeId": "897:74",
+      "nodeId": "899:71",
       "status": "figma_only"
     },
     {
       "uid": "L00002",
       "slot": "B",
-      "nodeId": "897:75",
+      "nodeId": "899:73",
       "status": "figma_only"
     },
     {
       "uid": "L00002",
       "slot": "C",
-      "nodeId": "897:76",
+      "nodeId": "899:72",
       "status": "figma_only"
     },
     {
@@ -61,7 +61,7 @@
       "uid": "L00004",
       "slot": "C",
       "nodeId": "897:79",
-      "status": "figma_only"
+      "status": "selected"
     },
     {
       "uid": "L00022",
@@ -79,13 +79,13 @@
       "uid": "L00022",
       "slot": "C",
       "nodeId": "897:82",
-      "status": "figma_only"
+      "status": "selected"
     },
     {
       "uid": "L00024",
       "slot": "A",
       "nodeId": "897:83",
-      "status": "figma_only"
+      "status": "selected"
     },
     {
       "uid": "L00024",
@@ -109,7 +109,7 @@
       "uid": "L00035",
       "slot": "B",
       "nodeId": "897:87",
-      "status": "figma_only"
+      "status": "selected"
     },
     {
       "uid": "L00035",
@@ -127,7 +127,7 @@
       "uid": "L00042",
       "slot": "B",
       "nodeId": "897:90",
-      "status": "figma_only"
+      "status": "selected"
     },
     {
       "uid": "L00042",
@@ -151,42 +151,42 @@
       "uid": "L00051",
       "slot": "C",
       "nodeId": "897:95",
-      "status": "figma_only"
+      "status": "selected"
     },
     {
       "uid": "L00058",
       "slot": "A",
-      "nodeId": "897:94",
+      "nodeId": "899:75",
       "status": "figma_only"
     },
     {
       "uid": "L00058",
       "slot": "B",
-      "nodeId": "897:96",
+      "nodeId": "899:74",
       "status": "figma_only"
     },
     {
       "uid": "L00058",
       "slot": "C",
-      "nodeId": "897:98",
+      "nodeId": "899:76",
       "status": "figma_only"
     },
     {
       "uid": "L00064",
       "slot": "A",
-      "nodeId": "897:97",
+      "nodeId": "899:77",
       "status": "figma_only"
     },
     {
       "uid": "L00064",
       "slot": "B",
-      "nodeId": "897:99",
+      "nodeId": "899:78",
       "status": "figma_only"
     },
     {
       "uid": "L00064",
       "slot": "C",
-      "nodeId": "897:100",
+      "nodeId": "899:79",
       "status": "figma_only"
     },
     {
@@ -205,13 +205,13 @@
       "uid": "L00003",
       "slot": "C",
       "nodeId": "897:103",
-      "status": "figma_only"
+      "status": "selected"
     },
     {
       "uid": "L00017",
       "slot": "A",
       "nodeId": "897:104",
-      "status": "figma_only"
+      "status": "selected"
     },
     {
       "uid": "L00017",
@@ -235,7 +235,7 @@
       "uid": "L00028",
       "slot": "B",
       "nodeId": "897:109",
-      "status": "figma_only"
+      "status": "selected"
     },
     {
       "uid": "L00028",
@@ -259,7 +259,7 @@
       "uid": "L00030",
       "slot": "C",
       "nodeId": "897:112",
-      "status": "figma_only"
+      "status": "selected"
     },
     {
       "uid": "L00033",
@@ -271,7 +271,7 @@
       "uid": "L00033",
       "slot": "B",
       "nodeId": "897:113",
-      "status": "figma_only"
+      "status": "selected"
     },
     {
       "uid": "L00033",
@@ -289,7 +289,7 @@
       "uid": "L00044",
       "slot": "B",
       "nodeId": "897:116",
-      "status": "figma_only"
+      "status": "selected"
     },
     {
       "uid": "L00044",
@@ -300,19 +300,19 @@
     {
       "uid": "L00062",
       "slot": "A",
-      "nodeId": "897:118",
+      "nodeId": "899:81",
       "status": "figma_only"
     },
     {
       "uid": "L00062",
       "slot": "B",
-      "nodeId": "897:120",
+      "nodeId": "899:80",
       "status": "figma_only"
     },
     {
       "uid": "L00062",
       "slot": "C",
-      "nodeId": "897:121",
+      "nodeId": "899:82",
       "status": "figma_only"
     },
     {
@@ -325,7 +325,7 @@
       "uid": "L00111",
       "slot": "B",
       "nodeId": "897:123",
-      "status": "figma_only"
+      "status": "selected"
     },
     {
       "uid": "L00111",
@@ -337,7 +337,7 @@
       "uid": "L00126",
       "slot": "A",
       "nodeId": "897:124",
-      "status": "figma_only"
+      "status": "selected"
     },
     {
       "uid": "L00126",
@@ -354,26 +354,26 @@
     {
       "uid": "L00168",
       "slot": "A",
-      "nodeId": "897:125",
+      "nodeId": "899:83",
       "status": "figma_only"
     },
     {
       "uid": "L00168",
       "slot": "B",
-      "nodeId": "897:131",
+      "nodeId": "899:87",
       "status": "figma_only"
     },
     {
       "uid": "L00168",
       "slot": "C",
-      "nodeId": "897:129",
+      "nodeId": "899:84",
       "status": "figma_only"
     },
     {
       "uid": "L00133",
       "slot": "A",
       "nodeId": "897:130",
-      "status": "figma_only"
+      "status": "selected"
     },
     {
       "uid": "L00133",
@@ -403,7 +403,7 @@
       "uid": "L00135",
       "slot": "C",
       "nodeId": "897:136",
-      "status": "figma_only"
+      "status": "selected"
     },
     {
       "uid": "L00144",
@@ -415,7 +415,7 @@
       "uid": "L00144",
       "slot": "B",
       "nodeId": "897:139",
-      "status": "figma_only"
+      "status": "selected"
     },
     {
       "uid": "L00144",
@@ -426,37 +426,37 @@
     {
       "uid": "L00188",
       "slot": "A",
-      "nodeId": "897:140",
+      "nodeId": "899:85",
       "status": "figma_only"
     },
     {
       "uid": "L00188",
       "slot": "B",
-      "nodeId": "897:141",
+      "nodeId": "899:86",
       "status": "figma_only"
     },
     {
       "uid": "L00188",
       "slot": "C",
-      "nodeId": "897:143",
+      "nodeId": "899:88",
       "status": "figma_only"
     },
     {
       "uid": "L00208",
       "slot": "A",
-      "nodeId": "897:142",
+      "nodeId": "899:89",
       "status": "figma_only"
     },
     {
       "uid": "L00208",
       "slot": "B",
-      "nodeId": "897:144",
+      "nodeId": "899:90",
       "status": "figma_only"
     },
     {
       "uid": "L00208",
       "slot": "C",
-      "nodeId": "897:145",
+      "nodeId": "899:91",
       "status": "figma_only"
     }
   ]
