@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "4a0051bc2feb6c34a5121deedbbc1c2c4b6e9dd54302a4b19bd48b8f79cf1fb4",
+      "sha256": "50be63d56e68374ad137f02c94e7e856dfed658e7dbb797f24b1cbdc0cdaf2f6",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 629678 17301 normal",
+          "summary": "1 production/TASKS-DETAIL.md 630060 17307 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "9669c7c6078062033332307e18dd40355c863858ad3469530fa4b3425a924d03",
+      "sha256": "503c929b07e87d1ee5d50fe5d2fa26e971b3c646ab7a133aa323c40f321ed7db",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 604 行 / 194442 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 605 行 / 194693 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+605 · §待排（backlog，无号，立项时领取…=575+31",
+          "summary": "§WXG 任务台账（SSOT）=1+606 · §待排（backlog，无号，立项时领取…=576+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17301 行 / 629678 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17307 行 / 630060 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 129,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17302 · §WXG-T-1321=17166+8 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17308 · §WXG-T-1323=17174+6 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84044,17 +84044,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 629678,
-      "lines": 17301,
-      "sha256": "3653e4e8b223b5bab38272226c76c6896d28b3b0a9058426970bb247c472c9f1",
+      "tokens": 630060,
+      "lines": 17307,
+      "sha256": "9a6a71df4ee92a436a0703c8a73d1eb4d33e0c7132200f2a9da270ee79990e26",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17302,
-          "tokens": 629661,
+          "endLine": 17308,
+          "tokens": 630044,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105295,22 +105295,34 @@
             "WXG",
             "games"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1333",
+          "level": 2,
+          "startLine": 17303,
+          "endLine": 17308,
+          "tokens": 379,
+          "summary": "目标与范围：阶段 3 轨 C 包 P3-C3（收编 WXG-T-1236/1237/1243），在零新增 games/b",
+          "keywords": [
+            "WXG",
+            "games"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 194442,
-      "lines": 604,
-      "sha256": "47599def39ff9e50f4b0766eb834c00ff307b951c6981cc37ca150702147fa59",
+      "tokens": 194693,
+      "lines": 605,
+      "sha256": "0dcfc33c05035b868fc6fe1925cdc40de9694692e86bead8a7df04a5ed260045",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 605,
-          "tokens": 194434,
+          "endLine": 606,
+          "tokens": 194684,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -105323,8 +105335,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 575,
-          "endLine": 605,
+          "startLine": 576,
+          "endLine": 606,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -108643,9 +108655,9 @@
     },
     {
       "path": "production/plans/2026-12-18-beads-phase3-three-track-plan.md",
-      "tokens": 2182,
+      "tokens": 2201,
       "lines": 67,
-      "sha256": "7b8c7fbfbcd54ac82c08fff6b3fd82c6b35d48d23dcd6a04f714db971384efd9",
+      "sha256": "4b75609b4b04057e62c4ec6a00a58028746d250e076a9ad9d4e1e5f9f6cb6f1a",
       "tier": "normal",
       "sections": [
         {
@@ -108653,7 +108665,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 68,
-          "tokens": 2151,
+          "tokens": 2170,
           "summary": "创建日期：2026-12-18 · 主规划单：WXG-T-1329（收编原规划 WXG-T-1224..1227、WXG",
           "keywords": [
             "WXG",
@@ -108695,7 +108707,7 @@
           "level": 2,
           "startLine": 37,
           "endLine": 52,
-          "tokens": 727,
+          "tokens": 746,
           "summary": "P3-A1 WXG-T-1329 WXG-T-1224 轨 A · Antigravity Figma 阶段 3 UI ",
           "keywords": [
             "WXG",
@@ -153559,6 +153571,486 @@
           "startLine": 53,
           "endLine": 58,
           "tokens": 25,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 59,
+          "endLine": 62,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase3-stamps-and-daily-prep/checklist.md",
+      "tokens": 664,
+      "lines": 33,
+      "sha256": "ea74cb4763c47884695e743e3c4d0e6fa7aee9a4ffa3967dffb3792dd07477d6",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: Beads Phase 3 Craft Stamps & Daily Prep (`P3-C3`)",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 34,
+          "tokens": 648,
+          "summary": "关联：production/specs/beads-phase3-stamps-and-daily-prep/spec.",
+          "keywords": [
+            "P3-C3",
+            "Checklist",
+            "Beads",
+            "Phase",
+            "Craft",
+            "Stamps"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 12,
+          "tokens": 182,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（零触碰 src/view/、src/ui/、bead",
+          "keywords": [
+            "§4",
+            "spec",
+            "src",
+            "view",
+            "bead",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 13,
+          "endLine": 17,
+          "tokens": 82,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与微信小游戏",
+            "性能"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 25,
+          "tokens": 144,
+          "summary": "[ ] tests/stamps-and-daily-prep.test.ts 真实断言 spec.md §6 正常、边",
+          "keywords": [
+            "§6",
+            "tests",
+            "stamps",
+            "and",
+            "daily",
+            "prep"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 金样本 / 框架镜像",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 29,
+          "tokens": 50,
+          "summary": "[ ] ui-golden 13/13 零漂移（纯逻辑与存档批零视觉变动）",
+          "keywords": [
+            "golden",
+            "视觉",
+            "金样本",
+            "框架镜像"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 34,
+          "tokens": 96,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase3-stamps-and-daily-prep/spec.md",
+      "tokens": 4109,
+      "lines": 135,
+      "sha256": "e944a04704a8849ff181d0c15e6e907d43f654cbc7cf9f91d571063c405c4bb0",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Beads Phase 3 Craft Stamps & Daily Prep Spec (`P3-C3`)",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 136,
+          "tokens": 4095,
+          "summary": "Feature: beads-phase3-stamps-and-daily-prep",
+          "keywords": [
+            "P3-C3",
+            "Beads",
+            "Phase",
+            "Craft",
+            "Stamps",
+            "Daily"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 20,
+          "tokens": 155,
+          "summary": "阶段 3 需补全中期留存骨架：16 枚工坊手艺印章册（把隐藏玩法策略与收集目标化、解锁即自动发豆 20–50 豆并亮克制",
+          "keywords": [
+            "Why"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 21,
+          "endLine": 30,
+          "tokens": 334,
+          "summary": "games/beads/src/config/ad-placements.ts: BEADS_AD_PLACEMENTS",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "src",
+            "config"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 31,
+          "endLine": 94,
+          "tokens": 2375,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 广告位注册（`games/beads/src/config/ad-placements.ts`）",
+          "level": 3,
+          "startLine": 33,
+          "endLine": 36,
+          "tokens": 46,
+          "summary": "在 BEADS_AD_PLACEMENTS 追加 dailyPrepSwap: 'daily-prep-swap'（遵守",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "placements",
+            "BEADS_AD_PLACEMENTS"
+          ]
+        },
+        {
+          "anchor": "§3.2 16 枚手艺印章与每日备料单常量（`games/beads/src/config/tuning/daily-challenge.ts`）",
+          "level": 3,
+          "startLine": 37,
+          "endLine": 50,
+          "tokens": 764,
+          "summary": "16 枚手艺印章（export interface CraftStampDef { readonly id: strin",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning",
+            "daily"
+          ]
+        },
+        {
+          "anchor": "§3.3 确定性判定与投影内核（`games/beads/src/systems/daily-challenge.ts`）",
+          "level": 3,
+          "startLine": 51,
+          "endLine": 58,
+          "tokens": 414,
+          "summary": "export interface StampEvalFacts { readonly clearedLevels: nu",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "systems",
+            "daily",
+            "challenge"
+          ]
+        },
+        {
+          "anchor": "§3.4 `BeadsMeta` 扩展与 CRDT 云合并（`meta-save-schema.ts` + `cloud-sync.ts`，**`META_SAVE_VERSION` 恒为 3**）",
+          "level": 3,
+          "startLine": 59,
+          "endLine": 75,
+          "tokens": 403,
+          "summary": "扁平追加 9 字段：",
+          "keywords": [
+            "BeadsMeta",
+            "meta-save-schema.ts",
+            "cloud-sync.ts",
+            "META_SAVE_VERSION",
+            "CRDT",
+            "meta"
+          ]
+        },
+        {
+          "anchor": "§3.5 `MetaState` 接口（`games/beads/src/game/meta-state.ts`）",
+          "level": 3,
+          "startLine": 76,
+          "endLine": 90,
+          "tokens": 528,
+          "summary": "构造器与 applyMergedMeta 同步上述 9 字段。",
+          "keywords": [
+            "MetaState",
+            "games",
+            "beads",
+            "src",
+            "game",
+            "meta"
+          ]
+        },
+        {
+          "anchor": "§3.6 运营留存埋点转发（`games/beads/src/features/analytics-feature.ts`）",
+          "level": 3,
+          "startLine": 91,
+          "endLine": 94,
+          "tokens": 69,
+          "summary": "复用 iaaParams 扁平基元过滤器订阅并转发 8 条留存事件：cat:petted、cat:style-chang",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "features",
+            "analytics",
+            "feature"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 95,
+          "endLine": 116,
+          "tokens": 287,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 97,
+          "endLine": 99,
+          "tokens": 13,
+          "summary": "games/beads/tests/stamps-and-daily-prep.test.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "stamps",
+            "and",
+            "daily"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 100,
+          "endLine": 111,
+          "tokens": 151,
+          "summary": "games/beads/src/config/ad-placements.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "placements",
+            "允许修改"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 112,
+          "endLine": 116,
+          "tokens": 104,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1），且禁止在 games/beads/src/ 下",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "games",
+            "beads",
+            "src"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 117,
+          "endLine": 122,
+          "tokens": 65,
+          "summary": "❌ 印章册/备料单/咪豆弹窗渲染视图（归 P3-B2）",
+          "keywords": [
+            "Out",
+            "Scope",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 123,
+          "endLine": 136,
+          "tokens": 510,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 正常主路径（16 枚印章自动发豆、备料 3 任务→周宝箱与埋点转发）",
+          "level": 3,
+          "startLine": 125,
+          "endLine": 128,
+          "tokens": 137,
+          "summary": "WHEN 依次达成 16 枚印章条件并调 unlockStamps，按当日 dateKey 推进并领取 3 条备料任务连",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "unlockStamps",
+            "dateKey",
+            "正常主路径",
+            "枚印章自动发"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 边界 / 空状态 / 越界输入（跨日断签不清零、日换 1 次、周宝箱防 CRDT 回退）",
+          "level": 3,
+          "startLine": 129,
+          "endLine": 132,
+          "tokens": 151,
+          "summary": "WHEN 跨日后（包含隔天断签 3 天）检查周宝箱进度、同日第二次调用 swapDailyPrepTask、传 canS",
+          "keywords": [
+            "Scenario",
+            "CRDT",
+            "WHEN",
+            "swapDailyPrepTask",
+            "canS",
+            "边界"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 异常 / 不兼容状态（重复解锁、未达标领奖、老档/脏档降级）",
+          "level": 3,
+          "startLine": 133,
+          "endLine": 136,
+          "tokens": 122,
+          "summary": "WHEN 重复解锁已获印章或非法 id、未完成或重复领取备料任务/周宝箱、对已完成槽调用换任务，以及缺失 9 字段老档与",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "异常",
+            "不兼容状态",
+            "重复解锁",
+            "未达标领奖"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase3-stamps-and-daily-prep/tasks.md",
+      "tokens": 1604,
+      "lines": 61,
+      "sha256": "65a9aae4a21be2111572eff82a31540c4d51340e4ba7072ce5f22804850a5292",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: Beads Phase 3 Craft Stamps & Daily Prep (`P3-C3`)",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 62,
+          "tokens": 1590,
+          "summary": "关联 Spec：production/specs/beads-phase3-stamps-and-daily-prep/",
+          "keywords": [
+            "P3-C3",
+            "Tasks",
+            "Beads",
+            "Phase",
+            "Craft",
+            "Stamps"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 344,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 52,
+          "tokens": 1108,
+          "summary": "[ ] Task 1: 注册广告位、16 枚印章表、备料任务池与确定性内核",
+          "keywords": [
+            "Tasks",
+            "Task"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 53,
+          "endLine": 58,
+          "tokens": 27,
           "summary": "Task 2 depends on Task 1",
           "keywords": [
             "Task",
