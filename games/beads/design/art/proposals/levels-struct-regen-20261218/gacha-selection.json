@@ -1,6 +1,6 @@
 {
   "feature": "WXG-T-1327",
-  "note": "全部25关已锁定，后10关重绘已拍板",
+  "note": "22关已A1-A4全绿确认，最后3关(L00022/L00024/L00064)已重绘待拍板",
   "fileKey": "PBIK3RbfGlfzFsAnd97ZsP",
   "levels": [
     {
@@ -39,23 +39,23 @@
     {
       "uid": "L00022",
       "name": "棕熊",
-      "chosenSlot": "A",
-      "nodeId": "900:72",
+      "chosenSlot": null,
+      "nodeId": null,
       "candidates": {
-        "A": "900:72",
-        "B": "900:71",
-        "C": "900:73"
+        "A": "902:71",
+        "B": "902:73",
+        "C": "902:74"
       }
     },
     {
       "uid": "L00024",
       "name": "兔子",
-      "chosenSlot": "A",
-      "nodeId": "900:74",
+      "chosenSlot": null,
+      "nodeId": null,
       "candidates": {
-        "A": "900:74",
-        "B": "900:75",
-        "C": "900:76"
+        "A": "902:72",
+        "B": "902:75",
+        "C": "902:76"
       }
     },
     {
@@ -105,12 +105,12 @@
     {
       "uid": "L00064",
       "name": "曲奇",
-      "chosenSlot": "B",
-      "nodeId": "900:83",
+      "chosenSlot": null,
+      "nodeId": null,
       "candidates": {
-        "A": "900:84",
-        "B": "900:83",
-        "C": "900:85"
+        "A": "902:77",
+        "B": "902:78",
+        "C": "902:79"
       }
     },
     {
