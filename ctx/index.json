@@ -154215,17 +154215,17 @@
     },
     {
       "path": "production/specs/beads-phase3-stamps-and-daily-prep/spec.md",
-      "tokens": 4109,
-      "lines": 135,
-      "sha256": "e944a04704a8849ff181d0c15e6e907d43f654cbc7cf9f91d571063c405c4bb0",
+      "tokens": 4212,
+      "lines": 136,
+      "sha256": "ae6ee3e16346b6df59453a10c4803a695702a6ca1ac10cd567643a0aa3e2fcd2",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Beads Phase 3 Craft Stamps & Daily Prep Spec (`P3-C3`)",
           "level": 1,
           "startLine": 1,
-          "endLine": 136,
-          "tokens": 4095,
+          "endLine": 137,
+          "tokens": 4198,
           "summary": "Feature: beads-phase3-stamps-and-daily-prep",
           "keywords": [
             "P3-C3",
@@ -154375,8 +154375,8 @@
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
           "startLine": 95,
-          "endLine": 116,
-          "tokens": 287,
+          "endLine": 117,
+          "tokens": 390,
           "summary": "",
           "keywords": [
             "Hard",
@@ -154404,8 +154404,8 @@
           "anchor": "§允许修改",
           "level": 3,
           "startLine": 100,
-          "endLine": 111,
-          "tokens": 151,
+          "endLine": 112,
+          "tokens": 255,
           "summary": "games/beads/src/config/ad-placements.ts",
           "keywords": [
             "games",
@@ -154419,8 +154419,8 @@
         {
           "anchor": "§明确禁止触碰",
           "level": 3,
-          "startLine": 112,
-          "endLine": 116,
+          "startLine": 113,
+          "endLine": 117,
           "tokens": 104,
           "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1），且禁止在 games/beads/src/ 下",
           "keywords": [
@@ -154435,8 +154435,8 @@
         {
           "anchor": "§5 Out of Scope（明确不做）",
           "level": 2,
-          "startLine": 117,
-          "endLine": 122,
+          "startLine": 118,
+          "endLine": 123,
           "tokens": 65,
           "summary": "❌ 印章册/备料单/咪豆弹窗渲染视图（归 P3-B2）",
           "keywords": [
@@ -154448,8 +154448,8 @@
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 123,
-          "endLine": 136,
+          "startLine": 124,
+          "endLine": 137,
           "tokens": 510,
           "summary": "",
           "keywords": [
@@ -154461,8 +154461,8 @@
         {
           "anchor": "§Scenario: 正常主路径（16 枚印章自动发豆、备料 3 任务→周宝箱与埋点转发）",
           "level": 3,
-          "startLine": 125,
-          "endLine": 128,
+          "startLine": 126,
+          "endLine": 129,
           "tokens": 137,
           "summary": "WHEN 依次达成 16 枚印章条件并调 unlockStamps，按当日 dateKey 推进并领取 3 条备料任务连",
           "keywords": [
@@ -154477,8 +154477,8 @@
         {
           "anchor": "§Scenario: 边界 / 空状态 / 越界输入（跨日断签不清零、日换 1 次、周宝箱防 CRDT 回退）",
           "level": 3,
-          "startLine": 129,
-          "endLine": 132,
+          "startLine": 130,
+          "endLine": 133,
           "tokens": 151,
           "summary": "WHEN 跨日后（包含隔天断签 3 天）检查周宝箱进度、同日第二次调用 swapDailyPrepTask、传 canS",
           "keywords": [
@@ -154493,8 +154493,8 @@
         {
           "anchor": "§Scenario: 异常 / 不兼容状态（重复解锁、未达标领奖、老档/脏档降级）",
           "level": 3,
-          "startLine": 133,
-          "endLine": 136,
+          "startLine": 134,
+          "endLine": 137,
           "tokens": 122,
           "summary": "WHEN 重复解锁已获印章或非法 id、未完成或重复领取备料任务/周宝箱、对已完成槽调用换任务，以及缺失 9 字段老档与",
           "keywords": [

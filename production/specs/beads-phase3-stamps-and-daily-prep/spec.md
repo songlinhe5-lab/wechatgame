@@ -105,6 +105,7 @@
 - `games/beads/src/game/meta-state.ts`
 - `games/beads/src/game/cloud-sync.ts`
 - `games/beads/src/features/analytics-feature.ts`
+- `packages/framework/tests/core/wechat-launch-preflight.test.ts`（规划端追认扩单：仅允许随迁 `BEADS_AD_PLACEMENTS` 新增 `daily-prep-swap` 后的 3 处 9→10 位断言——L43–44 `rewardedJson` 键列表、L62–63 注释与 `'10 个逻辑位'` 断言、L176–179 `parsed.rewarded` 期望列表；⛔ 不得改动或削弱其余任何断言）
 - `production/specs/beads-phase3-stamps-and-daily-prep/tasks.md`
 - `production/specs/beads-phase3-stamps-and-daily-prep/checklist.md`
 - 机械派生同步件（`pnpm run framework:sync` 自动生成的 Cocos 镜像 `.ts` 与 `ctx/index.json`，无 `.meta` 变动）
