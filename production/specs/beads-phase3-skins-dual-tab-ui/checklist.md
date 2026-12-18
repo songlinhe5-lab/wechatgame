@@ -3,7 +3,7 @@
 > 关联：`production/specs/beads-phase3-skins-dual-tab-ui/spec.md` ｜ `tasks.md` ｜ Task ID：`WXG-T-1331`
 
 ## 1. 契约与白名单
-- [ ] 全部新增与修改文件严格落在 `spec.md §4` 白名单内（零触碰 `tuning/menu.ts`、`meta-save-schema.ts`、`meta-state.ts`、`cloud-sync.ts`）
+- [ ] 全部新增与修改文件严格落在 `spec.md §4` 白名单内（含规划端追认的 `ui/meta-binding.ts` L6 桥接导出与 `beads-shell.test.ts:605-606` 几何随迁；零触碰 `tuning/menu.ts`、`meta-save-schema.ts`、`meta-state.ts`、`cloud-sync.ts`）
 - [ ] 未在 `games/beads/src/` 下新建任何 `.ts` 文件（避免 `.ts.meta` 债）
 - [ ] `drawWoodDualTabs` / `drawWoodPager` / 台面垫托盘卡零裸 hex，全部坐标/字号走 `frame*`（K-186）
 - [ ] `SKIN_CONFIRM_MODE` 与 `drawSkinConfirmPage` 同源支持 `'buy-mat'`（2 钮，零试用钮幽灵热区）

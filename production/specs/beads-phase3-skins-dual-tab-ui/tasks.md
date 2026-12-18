@@ -35,15 +35,15 @@
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/meta-view.test.ts tests/dialog-content-menu.test.ts`
 
 - [ ] Task 3: 接通 `BeadsShell` 装扮馆双页签、翻页与台面垫买断穿戴
-  - [ ] SubTask 3.1: 在 `beads-shell.ts` 完成壳层交互接线与状态重置
-    - **目标文件**：`games/beads/src/game/beads-shell.ts`
-    - **具体改法**：按 `spec.md §3.5` 注入 `setTableMatOwnedResolver(ownsSkin)`，维护 `_skinsTab` / `_skinsPage` 并投影到 `_viewData`；实现 `open-skins` 复位、`skins-tab-*` 切页签归零、`skins-page-*` 钳位翻页、`skin-tap` / `skin-confirm-ok` 台面垫分支（`buySkin` + `wearSkin`）及 `hitTestMeta` 透传
-    - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/beads-shell.test.ts tests/dialog-content-menu.test.ts`
+  - [ ] SubTask 3.1: 经 `ui/meta-binding.ts` 桥接并在 `beads-shell.ts` 完成壳层交互接线与状态重置
+    - **目标文件**：`games/beads/src/ui/meta-binding.ts`、`games/beads/src/game/beads-shell.ts`
+    - **具体改法**：先在 `ui/meta-binding.ts` 桥接导出 `setTableMatOwnedResolver`（自 `../view/skins-content.js`）与 `skinsTotalPages`（自 `../view/skins-geometry.js`）以守 `check:arch` `L6-direction`；再按 `spec.md §3.5` 在 `beads-shell.ts` 经 `../ui/meta-binding.js` 引入并注入 `setTableMatOwnedResolver(ownsSkin)`，维护 `_skinsTab` / `_skinsPage` 并投影到 `_viewData`，实现 `open-skins` 复位、`skins-tab-*` 切页签归零、`skins-page-*` 钳位翻页、`skin-tap` / `skin-confirm-ok` 台面垫分支（`buySkin` + `wearSkin`）及 `hitTestMeta` 透传
+    - **验证命令**：`pnpm run check:arch && pnpm --filter @wxgame/beads exec vitest run tests/beads-shell.test.ts tests/dialog-content-menu.test.ts`
 
 - [ ] Task 4: 编写回归测试、同步 Cocos 镜像与全仓门禁自验
-  - [ ] SubTask 4.1: 新建 `tests/skins-dual-tab.test.ts` 覆盖 `spec.md §6` 全部场景
-    - **目标文件**：`games/beads/tests/skins-dual-tab.test.ts`
-    - **具体改法**：覆盖正常切换/翻页/台面垫买断穿戴、边界页码钳位/无第 4 槽幽灵/无试用钮幽灵/重开复位、异常余额不足返 `false`/已穿戴零弹窗，以及页签/台面垫卡色值零裸 hex 与 K-186 缩放校验
+  - [ ] SubTask 4.1: 新建 `tests/skins-dual-tab.test.ts` 并随迁 `beads-shell.test.ts` 首卡几何断言
+    - **目标文件**：`games/beads/tests/skins-dual-tab.test.ts`、`games/beads/tests/beads-shell.test.ts`（仅第 603–606 行）
+    - **具体改法**：仅在 `beads-shell.test.ts` 第 603–606 行将装扮馆首卡几何断言随迁为 `y = 665`、顶缘 `905` 并更新注释为页签下卡区（不得改削其他断言）；在 `tests/skins-dual-tab.test.ts` 覆盖正常切换/翻页/台面垫买断穿戴、边界页码钳位/无第 4 槽幽灵/无试用钮幽灵/重开复位、异常余额不足返 `false`/已穿戴零弹窗，以及页签/台面垫卡色值零裸 hex 与 K-186 缩放校验
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/skins-dual-tab.test.ts tests/dialog-content-menu.test.ts tests/skin-system.test.ts tests/meta-state.test.ts tests/beads-shell.test.ts tests/ui-golden.test.ts`
   - [ ] SubTask 4.2: 镜像同步与全仓门禁校验
     - **目标文件**：`production/specs/beads-phase3-skins-dual-tab-ui/checklist.md`

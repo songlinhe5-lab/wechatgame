@@ -66,8 +66,9 @@
   - `skinsLayout(tab, page)` 生成双页签热区（`'skins-tab-bead'`, `'skins-tab-mat'`）+ 当页 `skin-tap`（`slot = page * SKINS_PAGE_SIZE + i` 全局索引）+ `skinsTotalPages(tab) > 1` 时 `'skins-page-prev'` / `'skins-page-next'` + 关闭/遮罩热区。
   - `metaLayout` 与 `hitTestMeta` 末尾追加可选参数 `skinsTab?: SkinsTabKind, skinsPage?: number`（缺省 `'bead-style', 0`），`meta-view.ts` 向 `metaLayout` 透传 `data.skinsTab`、`data.skinsPage`。
 
-### 3.5 `BeadsShell` 装扮馆交互接线（`games/beads/src/game/beads-shell.ts`）
+### 3.5 `BeadsShell` 装扮馆交互接线（`games/beads/src/game/beads-shell.ts` + `ui/meta-binding.ts` 桥接）
 
+- **L6 跨层守卫**：`beads-shell.ts` ⛔ 不得直引 `../view/*` 运行时符号（`check:arch` `L6-direction` 禁 `game → view` 运行时依赖）；统一在 `games/beads/src/ui/meta-binding.ts` 桥接导出并引入 `setTableMatOwnedResolver`（自 `../view/skins-content.js`）与 `skinsTotalPages`（自 `../view/skins-geometry.js`）。
 - 构造期调用 `setTableMatOwnedResolver(ownsSkin)`。
 - 维护纯 UI 瞬态 `_skinsTab: SkinsTabKind = 'bead-style'` 与 `_skinsPage = 0`，投影至 `_viewData.skinsTab` / `_viewData.skinsPage`。
 - `open-skins` 时复位 `_skinsTab = 'bead-style'`、`_skinsPage = 0`。
@@ -87,7 +88,9 @@
 - `games/beads/src/view/skins-content.ts`
 - `games/beads/src/view/meta-layout.ts`
 - `games/beads/src/view/meta-view.ts`
+- `games/beads/src/ui/meta-binding.ts`（仅增补 `setTableMatOwnedResolver` 与 `skinsTotalPages` 两个桥接 re-export，守 `L6-direction`；对应 Cocos 镜像同步）
 - `games/beads/src/game/beads-shell.ts`
+- `games/beads/tests/beads-shell.test.ts`（仅允许随迁第 603–606 行装扮馆首卡几何断言 `y = 747 → 665`、顶缘 `987 → 905` 及对应注释，以匹配 §3.2 双页签下方 `cardsTop = content.y + content.h - 88`；⛔ 不得改动或削弱其余任何断言）
 - `production/specs/beads-phase3-skins-dual-tab-ui/tasks.md`
 - `production/specs/beads-phase3-skins-dual-tab-ui/checklist.md`
 - 机械派生同步件（`pnpm run framework:sync` 自动生成的 Cocos 镜像 `.ts` 与 `ctx/index.json`，无 `.meta` 变动）

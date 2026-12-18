@@ -153121,9 +153121,9 @@
     },
     {
       "path": "production/specs/beads-phase3-skins-dual-tab-ui/checklist.md",
-      "tokens": 654,
+      "tokens": 685,
       "lines": 32,
-      "sha256": "d6fe1ddba572f802c213deca34b5b2c2c646af14043605423a9e5f06c90a5367",
+      "sha256": "02b68f1f55d17f62cfa66eb7b30f7d6b348912f3dfe50ab00b5bae26ef6fc29c",
       "tier": "normal",
       "sections": [
         {
@@ -153131,7 +153131,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 33,
-          "tokens": 638,
+          "tokens": 669,
           "summary": "关联：production/specs/beads-phase3-skins-dual-tab-ui/spec.md ｜",
           "keywords": [
             "P3-B1",
@@ -153147,14 +153147,13 @@
           "level": 2,
           "startLine": 5,
           "endLine": 11,
-          "tokens": 160,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（零触碰 tuning/menu.ts、meta-sa",
+          "tokens": 191,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（含规划端追认的 ui/meta-binding.ts",
           "keywords": [
             "§4",
             "spec",
-            "tuning",
-            "menu",
             "meta",
+            "binding",
             "契约与白名单"
           ]
         },
@@ -153224,17 +153223,17 @@
     },
     {
       "path": "production/specs/beads-phase3-skins-dual-tab-ui/spec.md",
-      "tokens": 3436,
-      "lines": 119,
-      "sha256": "739ff676e674ba5da7a5bff506cfb8393713950b832ac589369607a91f3633af",
+      "tokens": 3672,
+      "lines": 122,
+      "sha256": "dc854d295718936c47b51031ea59a9a619f0aa905ef07db8180d7642847f882e",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Beads Phase 3 Skins Dual-Tab & Pager UI Spec (`P3-B1`)",
           "level": 1,
           "startLine": 1,
-          "endLine": 120,
-          "tokens": 3421,
+          "endLine": 123,
+          "tokens": 3657,
           "summary": "Feature: beads-phase3-skins-dual-tab-ui",
           "keywords": [
             "P3-B1",
@@ -153278,8 +153277,8 @@
           "anchor": "§3 接口、数据与数值契约",
           "level": 2,
           "startLine": 29,
-          "endLine": 77,
-          "tokens": 1746,
+          "endLine": 78,
+          "tokens": 1852,
           "summary": "",
           "keywords": [
             "接口",
@@ -153351,27 +153350,27 @@
           ]
         },
         {
-          "anchor": "§3.5 `BeadsShell` 装扮馆交互接线（`games/beads/src/game/beads-shell.ts`）",
+          "anchor": "§3.5 `BeadsShell` 装扮馆交互接线（`games/beads/src/game/beads-shell.ts` + `ui/meta-binding.ts` 桥接）",
           "level": 3,
           "startLine": 69,
-          "endLine": 77,
-          "tokens": 258,
-          "summary": "构造期调用 setTableMatOwnedResolver(ownsSkin)。",
+          "endLine": 78,
+          "tokens": 355,
+          "summary": "L6 跨层守卫：beads-shell.ts ⛔ 不得直引 ../view/* 运行时符号（check:arch L6-",
           "keywords": [
             "BeadsShell",
+            "ui/meta-binding.ts",
             "games",
             "beads",
             "src",
-            "game",
-            "shell"
+            "game"
           ]
         },
         {
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
-          "startLine": 78,
-          "endLine": 100,
-          "tokens": 289,
+          "startLine": 79,
+          "endLine": 103,
+          "tokens": 420,
           "summary": "",
           "keywords": [
             "Hard",
@@ -153382,8 +153381,8 @@
         {
           "anchor": "§允许新增",
           "level": 3,
-          "startLine": 80,
-          "endLine": 82,
+          "startLine": 81,
+          "endLine": 83,
           "tokens": 12,
           "summary": "games/beads/tests/skins-dual-tab.test.ts",
           "keywords": [
@@ -153398,9 +153397,9 @@
         {
           "anchor": "§允许修改",
           "level": 3,
-          "startLine": 83,
-          "endLine": 94,
-          "tokens": 141,
+          "startLine": 84,
+          "endLine": 97,
+          "tokens": 272,
           "summary": "games/beads/src/view/meta-types.ts",
           "keywords": [
             "games",
@@ -153414,8 +153413,8 @@
         {
           "anchor": "§明确禁止触碰",
           "level": 3,
-          "startLine": 95,
-          "endLine": 100,
+          "startLine": 98,
+          "endLine": 103,
           "tokens": 119,
           "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1），且禁止在 games/beads/src/ 下",
           "keywords": [
@@ -153430,8 +153429,8 @@
         {
           "anchor": "§5 Out of Scope（明确不做）",
           "level": 2,
-          "startLine": 101,
-          "endLine": 106,
+          "startLine": 104,
+          "endLine": 109,
           "tokens": 72,
           "summary": "❌ 工坊日历/每日备料单双页签与展厅/印章双页签（归 P3-B2）",
           "keywords": [
@@ -153443,8 +153442,8 @@
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 107,
-          "endLine": 120,
+          "startLine": 110,
+          "endLine": 123,
           "tokens": 453,
           "summary": "",
           "keywords": [
@@ -153456,8 +153455,8 @@
         {
           "anchor": "§Scenario: 正常主路径（双页签切换、分页与台面垫买断穿戴）",
           "level": 3,
-          "startLine": 109,
-          "endLine": 112,
+          "startLine": 112,
+          "endLine": 115,
           "tokens": 139,
           "summary": "WHEN 玩家打开装扮馆 → 切换至「台面垫」页签 → 翻到第 2 页 → 点击未拥有台面垫（如 gingham-lin",
           "keywords": [
@@ -153472,8 +153471,8 @@
         {
           "anchor": "§Scenario: 边界 / 空状态 / 越界输入（钳位与零幽灵热区）",
           "level": 3,
-          "startLine": 113,
-          "endLine": 116,
+          "startLine": 116,
+          "endLine": 119,
           "tokens": 120,
           "summary": "WHEN 在首页点 skins-page-prev、末页点 skins-page-next、点击第 2 页不存在的第 4",
           "keywords": [
@@ -153488,8 +153487,8 @@
         {
           "anchor": "§Scenario: 异常 / 不兼容状态（余额不足、已穿戴零弹窗与既有回归零漂移）",
           "level": 3,
-          "startLine": 117,
-          "endLine": 120,
+          "startLine": 120,
+          "endLine": 123,
           "tokens": 110,
           "summary": "WHEN 余额差 1 豆点击买断确认、点击当前已穿戴台面垫卡片，以及跑既有 dialog-content-menu / ",
           "keywords": [
@@ -153505,9 +153504,9 @@
     },
     {
       "path": "production/specs/beads-phase3-skins-dual-tab-ui/tasks.md",
-      "tokens": 1675,
+      "tokens": 1857,
       "lines": 61,
-      "sha256": "5f56edfacf0f8c2286ffcf9053bf52c2b531d1f21145ee44438884c13548cd36",
+      "sha256": "a2340747b433a56b8933cae45b6e9c857a2b0a4ef6536d9d0f9dc7c9f7d5de38",
       "tier": "normal",
       "sections": [
         {
@@ -153515,7 +153514,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 62,
-          "tokens": 1660,
+          "tokens": 1842,
           "summary": "关联 Spec：production/specs/beads-phase3-skins-dual-tab-ui/spec",
           "keywords": [
             "P3-B1",
@@ -153547,7 +153546,7 @@
           "level": 2,
           "startLine": 15,
           "endLine": 52,
-          "tokens": 1186,
+          "tokens": 1369,
           "summary": "[ ] Task 1: 新增双页签/分页绘制原语与装扮馆分页几何、类型契约",
           "keywords": [
             "Tasks",
