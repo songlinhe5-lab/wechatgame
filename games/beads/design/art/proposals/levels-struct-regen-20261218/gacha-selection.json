@@ -1,6 +1,6 @@
 {
   "feature": "WXG-T-1327",
-  "note": "18关已拍板锁定，剩余7关(L00002/L00058/L00064/L00062/L00168/L00188/L00208)待拍板后跑 node gacha-run-pipeline.mjs",
+  "note": "全部25关已拍板锁定，准备/已运行 gacha-run-pipeline.mjs",
   "fileKey": "PBIK3RbfGlfzFsAnd97ZsP",
   "levels": [
     {
@@ -17,8 +17,8 @@
     {
       "uid": "L00002",
       "name": "小花",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "A",
+      "nodeId": "899:71",
       "candidates": {
         "A": "899:71",
         "B": "899:73",
@@ -94,8 +94,8 @@
     {
       "uid": "L00058",
       "name": "甜甜圈",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "B",
+      "nodeId": "899:74",
       "candidates": {
         "A": "899:75",
         "B": "899:74",
@@ -105,8 +105,8 @@
     {
       "uid": "L00064",
       "name": "曲奇",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "B",
+      "nodeId": "899:78",
       "candidates": {
         "A": "899:77",
         "B": "899:78",
@@ -182,8 +182,8 @@
     {
       "uid": "L00062",
       "name": "马卡龙",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "B",
+      "nodeId": "899:80",
       "candidates": {
         "A": "899:81",
         "B": "899:80",
@@ -215,8 +215,8 @@
     {
       "uid": "L00168",
       "name": "时钟",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "A",
+      "nodeId": "899:83",
       "candidates": {
         "A": "899:83",
         "B": "899:87",
@@ -259,8 +259,8 @@
     {
       "uid": "L00188",
       "name": "琥珀",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "A",
+      "nodeId": "899:85",
       "candidates": {
         "A": "899:85",
         "B": "899:86",
@@ -270,8 +270,8 @@
     {
       "uid": "L00208",
       "name": "拉面",
-      "chosenSlot": null,
-      "nodeId": null,
+      "chosenSlot": "B",
+      "nodeId": "899:90",
       "candidates": {
         "A": "899:89",
         "B": "899:90",
