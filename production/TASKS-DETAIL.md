@@ -17257,4 +17257,5 @@ tick 18.1  引 3.5  空 16.4 ms
 - **用户拍板（2026-12-18）**：管线 = **Figma 矢量**（`figma-bead-pipeline.md` + `figma-to-bead.py`，⛔ Token Plan 仅例外回退）；范围 = **25 关全包**；主色上限 = **≤45%**。
 - **契约要点**：提示词硬约束三条（主色占比封顶物理分区双色 K-235 / 零孤珠+点缀 ≥3 珠簇 K-229/232 / 既有自检）；preflight 四断言 A1–A4；demo 色板三关（L00133/135/144）编码特例；T6 拍板门 ⛔ 未拍板不覆盖 singles；写盘后 bot 重定价 + 门禁⑥/⑫ + sync + 夹具重录 + 台账 refined。
 - **交接包**：`production/specs/beads-stage-d-regen/{spec,tasks,checklist}.md`；Base Commit `2cc324bcf6361f2576c232db5d554314af1160d8`（develop）。
+- **盲审第一轮（2026-12-18，Trae·wxgame-handoff-review）**：范围 `2cc324bcf..10a02ed92`（13 提交）+ 工作树净。**独立复验全绿**：25 关 A1–A4/K-222/share≤0.45 逐关重算通过、全库三类清零（正位独豆/错豆独豆/非全错=0）、`verify` 27/27 PASS、src 除 levels-data 零改动（L1–L3 ✓）。**判 FAIL（返工）**：T-Fix-01 白名单越界未申报（联动件 4 类，属必要联动但违交接契约）；T-Fix-02 候选证据链断裂（15 关无 stats 归档、16 份归档与写盘 pattern 不一致）；T-Fix-03 `L00188` T2→T1 档变；T-Fix-04 demo 色板三关转 artkal-s 违 §3.3；T-Fix-05 README/管线口径失真（Flare 光栅抽卡非纯矢量）。队列已入 tasks.md `Review Fix Queue`。
 
