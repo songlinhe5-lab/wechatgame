@@ -45,8 +45,6 @@ import {
     SKIN_CONFIRM_GEO,
     skinCardBoxes,
     skinConfirmPlate,
-    skinsPagerBoxes,
-    skinsTabBoxes,
     skinsTotalPages,
 } from './skins-geometry.js';
 import { UI_FONT, pressOffset } from './ui-theme.js';
@@ -361,29 +359,45 @@ function drawSkinsContentLeg(builder: RenderModelBuilder, _content: DialogBox, g
     const tab: SkinsTabKind = data.skinsTab === 'table-mat' ? 'table-mat' : 'bead-style';
     const page = data.skinsPage ?? 0;
     const currentStyleId = data.beadStyle ?? DEFAULT_BEAD_STYLE_ID;
-    const designContent = computeDialogLayout('tall', 0, true).content;
+    let tabLeft: MetaButton | undefined;
+    let tabRight: MetaButton | undefined;
+    let pagerPrev: MetaButton | undefined;
+    let pagerNext: MetaButton | undefined;
     let pressedTab: 'left' | 'right' | null = null;
     let pressedPager: 'prev' | 'next' | null = null;
-    for (const b of layout.buttons) {
-        if (data.pressed !== b) continue;
-        if (b.id === 'skins-tab-bead') pressedTab = 'left';
-        else if (b.id === 'skins-tab-mat') pressedTab = 'right';
-        else if (b.id === 'skins-page-prev') pressedPager = 'prev';
-        else if (b.id === 'skins-page-next') pressedPager = 'next';
+    // `[WXG-T-1331 优化]` 直接复用布局缓存钮的 box（严格零分配：⛔ 再调 `skinsTabBoxes` /
+    // `skinsPagerBoxes` 生成短命临时盒对象）。
+    for (let i = 0; i < layout.buttons.length; i += 1) {
+        const b = layout.buttons[i]!;
+        if (b.id === 'skins-tab-bead') {
+            tabLeft = b;
+            if (data.pressed === b) pressedTab = 'left';
+        } else if (b.id === 'skins-tab-mat') {
+            tabRight = b;
+            if (data.pressed === b) pressedTab = 'right';
+        } else if (b.id === 'skins-page-prev') {
+            pagerPrev = b;
+            if (data.pressed === b) pressedPager = 'prev';
+        } else if (b.id === 'skins-page-next') {
+            pagerNext = b;
+            if (data.pressed === b) pressedPager = 'next';
+        }
     }
-    const tabs = skinsTabBoxes(designContent);
-    drawWoodDualTabs(
-        builder,
-        tabs[0],
-        tabs[1],
-        '珠面',
-        '台面垫',
-        tab === 'table-mat' ? 'right' : 'left',
-        pressedTab,
-        data.reduceMotion,
-        geo,
-    );
-    for (const b of layout.buttons) {
+    if (tabLeft !== undefined && tabRight !== undefined) {
+        drawWoodDualTabs(
+            builder,
+            tabLeft.box,
+            tabRight.box,
+            '珠面',
+            '台面垫',
+            tab === 'table-mat' ? 'right' : 'left',
+            pressedTab,
+            data.reduceMotion,
+            geo,
+        );
+    }
+    for (let i = 0; i < layout.buttons.length; i += 1) {
+        const b = layout.buttons[i]!;
         if (b.id !== 'skin-tap') continue;
         if (tab === 'table-mat') {
             drawTableMatCard(
@@ -409,14 +423,16 @@ function drawSkinsContentLeg(builder: RenderModelBuilder, _content: DialogBox, g
         }
     }
     const totalPages = skinsTotalPages(tab);
-    if (totalPages > 1) {
-        const pager = skinsPagerBoxes(designContent);
+    if (totalPages > 1 && pagerPrev !== undefined && pagerNext !== undefined) {
+        // 分页器标签锚位与 `skinsPagerBoxes` 同式：水平居中于两钮之间、垂直居中于钮高。
+        const labelCx = (pagerPrev.box.x + pagerPrev.box.w + pagerNext.box.x) / 2;
+        const labelCy = pagerPrev.box.y + pagerPrev.box.h / 2;
         drawWoodPager(
             builder,
-            pager.prev,
-            pager.next,
-            pager.labelCx,
-            pager.labelCy,
+            pagerPrev.box,
+            pagerNext.box,
+            labelCx,
+            labelCy,
             page,
             totalPages,
             pressedPager,
