@@ -415,7 +415,7 @@ describe('包 3 回归门 · T-Fix 返工真帧取证（WXG-T-1222 二轮）', (
     expect(panelAt, '`replay-end` 容器在册且平级前置').toBeGreaterThan(scrimAt);
     const sub = cmds.find(
       (c): c is Extract<DrawCommand, { kind: 'text' }> =>
-        c.kind === 'text' && c.text === `机器人完成了第 ${level.id} 关`,
+        c.kind === 'text' && c.text === `完成第 ${level.id} 关 · ${level.name}`,
     );
     expect(sub, '演示结束副文入流').toBeDefined();
     expect(sub!.fill, '副文 = 奶油白（T-Fix-01：木面内容框可读性，撤 text+α0.85）').toBe(WOOD_CONTENT_TEXT);

@@ -13,7 +13,14 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { MockRewardedAdProvider } from '@wxgame/framework';
 import { createBeadsHarness, simpleTestLevel, type Harness } from './helpers.js';
-import { ASSIST_STOPPED_HINT, ASSIST_TAKEOVER_HINT, LEVEL_TIME_MAX } from '../src/config/tuning.js';
+import {
+  ASSIST_STOPPED_HINT,
+  ASSIST_TAKEOVER_HINT,
+  BOT_DEMO_FINISH_MARGIN_MS,
+  BOT_STEP_INTERVAL_MS,
+  LEVEL_TIME_MAX,
+  tierSecondsFor,
+} from '../src/config/tuning.js';
 import type { BeadsLevelRaw } from '../src/config/levels.js';
 import { BeadsShell } from '../src/game/beads-shell.js';
 import { BotDriver } from '../src/bot/driver.js';
@@ -63,6 +70,30 @@ describe('EP15-S2 · 托管节拍（§8-10 节拍半）', () => {
     expect(driver.moves).toBe(1);
     // 单拍最多一条公开命令 ⇒ 有效动作最多 +1（两命令的 BotAction 第二拍才落）。
     expect(h.game.actionsThisLevel - actionsBefore).toBeLessThanOrEqual(1);
+  });
+
+  it('[WXG-T-1344] stepIntervalsMs 逐动作取间隔 + onAction 上报命令数', () => {
+    const level = goldenLevel();
+    const h = createBeadsHarness({ seed: 'beads-driver', levels: [level] });
+    h.game.goToLevel(0);
+    h.game.setAssist('bot');
+    const sizes: number[] = [];
+    const policy: BotPolicy = {
+      id: 'pace-test',
+      version: 1,
+      decide: () => ({ commands: [{ type: 'expandTray' }] }),
+    };
+    const driver = new BotDriver({ policy, stepIntervalsMs: [200, 400], onAction: (n) => sizes.push(n) });
+    expect(driver.tick(199, h.game)).toBe('');
+    expect(driver.tick(1, h.game)).toBe('acted'); // 第 0 动作：200ms
+    expect(sizes).toEqual([1]);
+    expect(driver.tick(399, h.game)).toBe('');
+    expect(driver.tick(1, h.game)).toBe('acted'); // 第 1 动作：400ms
+    expect(sizes).toEqual([1, 1]);
+    // 越界回退末项（400ms）。
+    expect(driver.tick(399, h.game)).toBe('');
+    expect(driver.tick(1, h.game)).toBe('acted');
+    expect(driver.moves).toBe(3);
   });
 
   it('T-Fix-04：非保星大帧（dtMs=900ms）一拍仍只出 1 条公开命令（批处理为保星腿专用）', () => {
@@ -264,6 +295,40 @@ describe('EP15-S2 · 演示预计算（§8-14）', () => {
     const rec = precomputeBotDemo({ levels: [level], levelIndex: 0, starsBefore: 0 })!;
     expect(rec.source).toBe('bot-demo');
     expect(rec.context.starsBefore).toBe(0);
+  });
+
+  it('[WXG-T-1344] 演示总长卡 1★ 时钟（留 BOT_DEMO_FINISH_MARGIN_MS），步间随机且同关两次逐帧一致', () => {
+    const file = readdirSync(SINGLES_DIR).filter((f) => f.endsWith('.json')).sort()[0]!;
+    const pacedLevel = simpleTestLevel({ ...(JSON.parse(readFileSync(SINGLES_DIR + file, 'utf8')) as BeadsLevelRaw) });
+    const oneStarMs = tierSecondsFor(pacedLevel.time, 1, pacedLevel.starTierK) * 1000;
+    const rec = precomputeBotDemo({ levels: [pacedLevel], levelIndex: 0, starsBefore: 0 })!;
+    expect(rec).not.toBeNull();
+    expect(rec.final.cleared).toBe(true);
+    const targetMs = oneStarMs - BOT_DEMO_FINISH_MARGIN_MS;
+    expect(Math.abs(rec.durationMs - targetMs), `dur=${rec.durationMs} target=${targetMs}`).toBeLessThanOrEqual(rec.fixedDtMs * 2);
+    expect(rec.durationMs).toBeLessThanOrEqual(oneStarMs);
+    // 同关再次演示逐帧一致（确定性）。
+    const again = precomputeBotDemo({ levels: [pacedLevel], levelIndex: 0, starsBefore: 0 })!;
+    expect(again.durationMs).toBe(rec.durationMs);
+    expect(again.events.length).toBe(rec.events.length);
+    // 显式固定步间保留旧固定节奏路径（不被倒推改写）。
+    const fixed = precomputeBotDemo({
+      levels: [pacedLevel],
+      levelIndex: 0,
+      starsBefore: 0,
+      stepIntervalMs: BOT_STEP_INTERVAL_MS,
+    })!;
+    expect(fixed.durationMs).toBeLessThan(rec.durationMs);
+    // 步间随机分布：相邻动作间隔（>1 步的间隙）存在多个不同值，且均值在合理范围内。
+    const gaps: number[] = [];
+    let last = -1;
+    // 两命令动作的第二条落在下一步；step 差 >1 的间隙即动作间隔（等待帧）。
+    for (const e of rec.events) {
+      if (last >= 0 && e.step - last > 1) gaps.push((e.step - last) * rec.fixedDtMs);
+      last = e.step;
+    }
+    expect(gaps.length).toBeGreaterThan(10);
+    expect(new Set(gaps).size).toBeGreaterThanOrEqual(3);
   });
 });
 

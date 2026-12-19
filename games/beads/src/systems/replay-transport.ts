@@ -12,8 +12,19 @@
 
 import { replayChromeLayout, type ReplayChromeLayout } from '../config/tuning.js';
 import { computeDialogLayout, type DialogBox } from '../config/tuning/dialog.js';
+import { pausePanelLayout } from './pause-panel.js';
 
-export type ReplayHit = 'exit' | 'toggle' | 'seek' | 'speed' | 'end-primary' | 'end-secondary' | null;
+export type ReplayHit =
+  | 'exit'
+  | 'toggle'
+  | 'seek'
+  | 'speed'
+  | 'end-primary'
+  | 'end-secondary'
+  | 'pause-resume'
+  | 'pause-restart'
+  | 'pause-exit'
+  | null;
 
 const DEFAULT_LAYOUT: ReplayChromeLayout = replayChromeLayout();
 
@@ -22,6 +33,7 @@ export function hitReplayPage(
   y: number,
   ended: boolean,
   layout?: ReplayChromeLayout,
+  pauseOpen = false,
 ): ReplayHit {
   if (ended) {
     const dlg = computeDialogLayout('short', 2, false);
@@ -29,12 +41,28 @@ export function hitReplayPage(
     if (inBox(dlg.buttons[1]!.hit, x, y)) return 'end-secondary';
     return null; // 结束条期：条外零响应
   }
+  if (pauseOpen) {
+    // `[WXG-T-1344]` 回放页模拟暂停面板（与对局暂停面板同几何：只认「继续」主钮 + 底双钮）。
+    const panel = pausePanelLayout('normal', false);
+    for (let i = 0; i < panel.buttons.length; i += 1) {
+      const b = panel.buttons[i]!;
+      if (!inPanelRect(b.rect, x, y)) continue;
+      if (b.id === 'resume') return 'pause-resume';
+      if (b.id === 'restart') return 'pause-restart';
+      if (b.id === 'go-menu') return 'pause-exit';
+    }
+    return null; // 暂停面板期：面板外零响应
+  }
   const lay = layout ?? DEFAULT_LAYOUT;
   if (inRect(lay.exitRect, x, y)) return 'exit';
   if (inRect(lay.playRect, x, y)) return 'toggle';
   if (inRect(lay.progressHit, x, y)) return 'seek';
   if (inRect(lay.speedRect, x, y)) return 'speed';
   return null;
+}
+
+function inPanelRect(r: { xMin: number; yMin: number; xMax: number; yMax: number }, x: number, y: number): boolean {
+  return x >= r.xMin && x <= r.xMax && y >= r.yMin && y <= r.yMax;
 }
 
 function inRect(r: { x: number; bottom: number; w: number; h: number }, x: number, y: number): boolean {

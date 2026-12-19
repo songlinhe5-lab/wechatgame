@@ -33,6 +33,10 @@ export type BotDriverEvent = '' | 'acted' | 'stuck' | 'exhausted';
 export interface BotDriverOptions {
   readonly policy?: BotPolicy;
   readonly stepIntervalMs?: number;
+  /** 演示逐拍间隔表（按 `BotAction` 序号取；缺省/越界回退 `stepIntervalMs`）。 */
+  readonly stepIntervalsMs?: readonly number[];
+  /** 每次 `decide()` 产出动作时上报其命令条数（演示节奏分配用；热路径可缺省）。 */
+  readonly onAction?: (commands: number) => void;
   readonly stuckLimit?: number;
   readonly maxMoves?: number;
   /** `[WXG-T-1248]` 保星托管：动态压缩步间直至稳过开启时所处星级截止线。 */
@@ -48,6 +52,8 @@ const GUARANTEE_CLEAR_BUFFER_SEC = 1.5;
 export class BotDriver {
   private readonly _policy: BotPolicy;
   private readonly _intervalMs: number;
+  private readonly _intervalsMs: readonly number[] | null;
+  private readonly _onAction: ((commands: number) => void) | null;
   private readonly _stuckLimit: number;
   private readonly _maxMoves: number;
   private readonly _starGuarantee: boolean;
@@ -63,9 +69,20 @@ export class BotDriver {
   constructor(options: BotDriverOptions = {}) {
     this._policy = options.policy ?? createBotPolicy();
     this._intervalMs = options.stepIntervalMs ?? BOT_STEP_INTERVAL_MS;
+    this._intervalsMs = options.stepIntervalsMs && options.stepIntervalsMs.length > 0
+      ? options.stepIntervalsMs
+      : null;
+    this._onAction = options.onAction ?? null;
     this._stuckLimit = options.stuckLimit ?? BOT_STUCK_LIMIT;
     this._maxMoves = options.maxMoves ?? BOT_MAX_MOVES;
     this._starGuarantee = options.starGuarantee ?? false;
+  }
+
+  /** 第 `index` 个待执行 `BotAction` 的步间（演示逐拍表优先；缺省固定间隔）。 */
+  private _intervalAt(index: number): number {
+    const list = this._intervalsMs;
+    if (list === null) return this._intervalMs;
+    return list[index < list.length ? index : list.length - 1]!;
   }
 
   /** 已施加的 `BotAction` 数（演示/托管一致口径）。 */
@@ -104,7 +121,7 @@ export class BotDriver {
       this._guaranteeArmed = true;
       this._lockDeadline(game);
     }
-    const stepMs = this._deadlineSec !== null ? this._stepMsUnderDeadline(game) : this._intervalMs;
+    const stepMs = this._deadlineSec !== null ? this._stepMsUnderDeadline(game) : this._intervalAt(this._moves);
     // `[T-Fix-01]` 保星 + 截止线路径：单拍按剩余预算批 1..16 条命令（排空 `_queue` 后
     // 继续 `decide()` 施加后续 `BotAction`；每条命令扣减 `stepMs`，拍尾钳制防堆积）。
     if (this._starGuarantee && this._deadlineSec !== null) {
@@ -128,6 +145,7 @@ export class BotDriver {
     }
     this._stuckRepeats = 0;
     this._moves += 1;
+    if (this._onAction !== null) this._onAction(action.commands.length);
     this._queue = action.commands.slice(1);
     applyBotCommand(game, action.commands[0]!);
     return 'acted';

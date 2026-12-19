@@ -29,8 +29,17 @@ export const REPLAY_EVENT_BYTES_ESTIMATE = 64;
 /** §3.15 · 单局机器人动作上限（来源 = `g3-lib.ts::runBot` 的 `maxMoves ?? 4000`）。 */
 export const BOT_MAX_MOVES = 4000;
 
-/** §3.15 · 演示/托管两次 `BotAction` 间隔（1x）。`[待 playtest]` 真机体感定档。 */
+/** §3.15 · 演示/托管两次 `BotAction` 间隔（1x，托管/金样本口径）。`[待 playtest]` 真机体感定档。 */
 export const BOT_STEP_INTERVAL_MS = 450;
+
+/**
+ * §3.15 · 演示每步时长随机带（相对均值的 ± 比例，`[WXG-T-1344]`）。
+ * 演示总长按 1★ 时钟倒推均步长，每步在 `[1-spread, 1+spread]` 内确定性随机分配。
+ */
+export const BOT_DEMO_PACE_SPREAD = 0.35;
+
+/** §3.15 · 演示收尾余量（ms，`[WXG-T-1344]`）：卡着 1★ 时间完成，留此余量即过关。 */
+export const BOT_DEMO_FINISH_MARGIN_MS = 1500;
 
 /** §3.15 · 连续 `decide()==null` 上限；=1 即首次无合法动作就停。 */
 export const BOT_STUCK_LIMIT = 1;

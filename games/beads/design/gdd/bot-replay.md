@@ -1,6 +1,6 @@
 # GDD · S11 机器人玩家与过程回放（Bot & Replay）· beads
 
-- 项目：`games/beads` · 版本 **v1.2**（2026-12-19）· 任务号 **WXG-T-983**（初版）/ **WXG-T-985**（v1.1 契约回写）/ **WXG-T-1343**（v1.2：演示入口改为主菜单看演示 → 选关 → 关卡详情 → 所选关 bot-demo；§3.15 `BOT_DEMO_LEVEL` 同步 `'unlocked-selected'`）
+- 项目：`games/beads` · 版本 **v1.3**（2026-12-19）· 任务号 **WXG-T-983**（初版）/ **WXG-T-985**（v1.1 契约回写）/ **WXG-T-1343**（v1.2：演示入口改为主菜单看演示 → 选关 → 关卡详情 → 所选关 bot-demo；§3.15 `BOT_DEMO_LEVEL` 同步 `'unlocked-selected'`）/ **WXG-T-1344**（v1.3：演示节奏按 1★ 时钟倒推总长 + 每步确定性随机带；§3.15 新增 `BOT_DEMO_PACE_SPREAD` / `BOT_DEMO_FINISH_MARGIN_MS`）
 - 对齐注：**与 ADR-0038 对齐（DEC-3 / DEC-4 / DEC-6；壳层承载、录制上下文、系统时间线事件）**。
 - 范围：**仅 beads**；breakout 不做。本文只定义设计与接口契约，不落业务代码。
 - 数值纪律：本文只引用 `gdd/systems-index.md` §3 常量名；本系统新增常量见 **§3.15**。UI 几何常量（面板/按钮/进度条）住 `ux/bot-replay-spec.md` 与 `tuning`，**不进 §3**（沿用「颜色与纯呈现几何不进数值真源」判例）。
@@ -179,11 +179,12 @@ export function createBotPolicy(id = BOT_POLICY_DEFAULT): BotPolicy;
 | 所在承载 | `ReplaySession(source='bot-demo')`（壳层 `ShellScreen='replay'`） | `PLAYING(assist='bot')` |
 | 计星 / 存档 | 不计星、不写档、不发豆、不扣心 | **正常计星、正常写档、正常发豆、正常扣心**（进局时已扣） |
 | 失败处理 | 预计算失败/卡死 ⇒ 不生成演示，菜单轻提示；绝不展示半局 | 无合法动作 ⇒ **自动暂停 + 关闭托管 + 轻提示**；倒计时归零 ⇒ 正常 `GAME_OVER` |
-| 节奏 | 可 1x/2x/4x、可暂停、可拖动 seek | 固定 1x 人类节奏，不可倍速；暂停即冻结 |
+| 节奏 | 可 1x/2x/4x、可暂停、可拖动 seek；预计算总长按 1★ 时钟倒推（卡 1★ 时间前 `BOT_DEMO_FINISH_MARGIN_MS` 完成），每步在 ±`BOT_DEMO_PACE_SPREAD` 随机带内确定性分配 | 固定 1x 人类节奏，不可倍速；暂停即冻结 |
 | 回放入口 | 演示结束条可「再看一遍」 | 无（走正常 ClearPanel） |
 
 - 演示关卡 = **玩家在选关弹窗选择的已开通关卡**（用户 2026-12-19 改判，代替 2026-11-19「当前最远解锁关」裁定）；选关 / 关卡详情复用现有 `levels` / `level-detail` 弹窗（仅已开通关卡可点；详情 CTA 文案「看演示」，不扣心）；机器人跑不完整局时按上表「失败处理」走：不生成演示、留详情弹窗零事件，绝不展示半局。
 - **常量对齐**：`systems-index §3.15` 的 `BOT_DEMO_LEVEL = 'unlocked-selected'`（v2.31 变更，旧值 `'farthest-unlocked'` 留档），与本条 / ADR-0038 修订记录 / EP15 一致。
+- **演示节奏（WXG-T-1344）**：演示预计算恒按 0 星（1★ 档）时钟在影子实例录制（玩家历史星数不影响演示时长）；先跑一趟标定动作数/每动作命令数，再按 `1★ 时间 − BOT_DEMO_FINISH_MARGIN_MS` 倒推总等待帧预算，每步等待在 `[1−BOT_DEMO_PACE_SPREAD, 1+BOT_DEMO_PACE_SPREAD]` 倍内按 `seed = hash(levelId + salt + ':pace')` 确定性随机分配（同关逐帧一致）；`BOT_STEP_INTERVAL_MS`=450 留作托管与标定基线。回放页左上设置钮改为拉起与对局暂停面板同模版的模拟暂停面板（继续 / 重播（演示「再看一遍」）/ 退出），不直接退出。
 
 托管不改变任何结算语义：机器人只是「替玩家按命令」，`BeadsGame` 仍是唯一状态真源；L5 不被破坏。
 

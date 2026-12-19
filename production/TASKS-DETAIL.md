@@ -17385,3 +17385,17 @@ tick 18.1  引 3.5  空 16.4 ms
 - **实现**：`BeadsShell` 新增 `_levelsPurpose: 'play' | 'demo'`；`case 'bot-demo'` 改为 `_openLevelsFromMenu('demo')`；`pick-level` 投影 `detailDemo`；`start-detail` 演示分支跳过体力闸门并 `_enterReplay('bot-demo', levelIdx)`（预计算失败 ⇒ 留详情弹窗零事件）；`buildBotDemo(levelIndex?)` / `enterReplay(source, levelIndex?)` 透传；`meta-types.ts` 增 `detailDemo?: boolean`；`meta-widgets.ts` 详情主钮演示态用 `btn_bot_demo_label`；`meta-level-detail-page.ts` 演示态跳过烘焙「开始游戏」位图；`_clearDetailLevel` / `_finishLevelsClose` / `_cancelPageFx` 复位态。
 - **文档回写**：`systems-index.md` §3.15 `BOT_DEMO_LEVEL` `'farthest-unlocked'` → `'unlocked-selected'`（旧值留档，K-053）+ `systems-index-changelog.md` v2.31 行 + `gdd/bot-replay.md` v1.2 + `ux/bot-replay-spec.md` v1.3 + `ADR-0038 §6 修订记录`；`replay/demo.ts` 头注同步。
 - **测试与门禁**：定向 `replay-page.test.ts` 33 passed；回归 7 文件 207 tests 全绿；`typecheck` 三包通过；`check:frozen-values` OK；`sync-framework-to-cocos --check` 绿；`check:arch` / `check:es5spread` / `check:tasks` 全过。
+
+## WXG-T-1344
+
+- **用户令（2026-12-19）**：演示/回放页体验优化——顶栏状态文字放大并与游戏内闹钟同位；左上设置钮同游戏内设置钮、点击弹出与游戏内同款的暂停面板；底部进度条优化（左钮播放/暂停双图标、右钮快进图标、整体降速让演示恰在 1★ 时间完成、每步时长在合理范围内随机）；演示结束显示完成关卡信息与关名。
+- **实现（演示节奏）**：`config/tuning/replay.ts` 新增 `BOT_DEMO_PACE_SPREAD`=0.35 / `BOT_DEMO_FINISH_MARGIN_MS`=1500（`BOT_STEP_INTERVAL_MS`=450 留作托管/标定基线）；`bot/driver.ts` 支持逐拍间隔表 `stepIntervalsMs` 与 `onAction` 回调；`replay/demo.ts` 演示恒按 0 星（1★ 档）影子录制 → 标定动作数/每动作命令数 → 总长按 1★ 时间 − 1500ms 倒推 → 每步等待在 ±35% 内按 `seed = hash(levelId + salt + ':pace')` 确定性随机分配（最大余数法）+ 最多 3 轮实测纠偏；显式 `stepIntervalMs` 保留旧固定步间路径。
+- **实现（回放页 UI）**：`view/replay-page.ts` 顶栏单行粗体 34px 状态木牌（演示中/回放中/已暂停/演示结束/回放结束）对齐 `hudTimerCy`、左上对局同款设置钮（`btnCircle + iconSettings` / 齿轮回退）、模拟暂停面板（`medium` 模版 + `pausePanelLayout('normal', false)` 几何 + `replay-pause:scrim` / `replay-pause` 容器 + `sampleDialogMotion` 200/150）、传输带轨道 12px + 金心滑块 + 时间投影 + 倍速快进图标、演示结束文案「完成第 N 关 · 关名」；`view/view-model.ts` 抽出 `drawPauseResumePill` 供两面板共用（对局金样零漂移）；`systems/replay-transport.ts` 增暂停面板命中 `'pause-resume' | 'pause-restart' | 'pause-exit'`；`game/beads-shell.ts` 接管设置钮 → 暂停并开面板、`safeMetrics` 取真实对局快照（顶部与命中同源）、继续仅恢复原先在播态、重播归零播放、退出淡出离页、面板退场 150ms 吞输入。
+- **文档回写**：`systems-index.md` v2.32（§3.15 新增两常量 + `BOT_STEP_INTERVAL_MS` 说明同步）+ `systems-index-changelog.md` v2.32 + `gdd/bot-replay.md` v1.3 + `ux/bot-replay-spec.md` v1.4 + `ADR-0038 §6` 修订记录。
+- **测试与门禁**：`replay-page.test.ts` 增暂停面板 / 状态牌同位 / 同模板联动用例；`dialog-content-play.test.ts` / `dialog-template-play.test.ts` 同步关名文案；定向 8 文件 125 tests 全绿；`typecheck`、`check:frozen-values`、`check:arch`、`check:es5spread`、`check:tasks`、`check:links`、`framework:sync` 全过；`ui-golden` 金样零漂移。
+
+## WXG-T-1345
+
+- **目标与范围**：按用户拍板方案 1，编写 `games/beads/design/gdd/craft-stamps.md`（S12 手艺印章与工坊执照 v1.0），严格遵循 `wxgame-gdd-writer` 八节模板，不落业务代码、零修改 `systems-index.md §3` 冻结常量。
+- **核心设计**：① 维持现役 16 枚 525 豆池与 3,200 豆收费工艺画框双轨隔离（防经济膨胀与 D30 买穿日提前）；② 满册 4 枚可装配「工坊印记」（定心印 / 行云印 +8% 纯荣誉工坊分 / 匠器印每日免费刷新备料单 / 猫掌印 1 颗私藏备用心）；③ 4 档匠阶（4/8/12/16 枚：槽 1、单次装扮 9 折券、槽 2、大匠金泥火漆印与独立荣誉木框）；④ 解锁即时反馈（结算内嵌盖章行复用 `sfx_new_best` + 回厅合并条幅 + 幂等防重播）、16 枚差异程序化印文、未解锁 `jumpTarget` 直跳路由与明信片落款；⑤ 一期扁平预留可选存档字段（不升 `META_SAVE_VERSION`），二/三期零迁移扩展；⑥ 验收判据 `CS-01..CS-12`。
+- **产出**：`games/beads/design/gdd/craft-stamps.md`。

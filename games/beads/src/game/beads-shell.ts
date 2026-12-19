@@ -321,6 +321,10 @@ export class BeadsShell implements Game {
     };
     private _replayReturn: ShellScreen = 'play';
     private readonly _replayVm: ReplayViewModel = createReplayViewModel();
+    /** `[WXG-T-1344]` 回放页模拟暂停面板（设置钮触发；与对局暂停面板同模版动效）。 */
+    private readonly _replayPauseModal = new ModalLifecycle();
+    /** `[WXG-T-1344]` 打开暂停面板前是否在播放（「继续」仅在此前在播时恢复播放）。 */
+    private _replayPauseWasPlaying = false;
     private readonly _clock: () => number;
     private readonly _saveKey?: string;
     private readonly _metaKey?: string;
@@ -1345,6 +1349,7 @@ export class BeadsShell implements Game {
         }
         if (this._phase.screen === 'replay') {
             // EP15-S4：回放腿 —— 只推进影子时钟与传输带输入；play 冻结。
+            this._replayPauseModal.update(dt * 1000); // `[WXG-T-1344]` 回放暂停面板开合时钟
             this._replayPlayer?.tick(dt * 1000);
             this._stepReplayFx(dt);
             if (this._replayHintMs > 0) {
@@ -1531,6 +1536,8 @@ export class BeadsShell implements Game {
         this._replayHint = '';
         this._replayHintMs = 0;
         this._replaySeeking = false;
+        this._replayPauseModal.reset();
+        this._replayPauseWasPlaying = false;
         this._beginReplayFx(1);
         return true;
     }
@@ -1575,6 +1582,8 @@ export class BeadsShell implements Game {
         this._replayHint = '';
         this._replayHintMs = 0;
         this._replaySeeking = false;
+        this._replayPauseModal.reset();
+        this._replayPauseWasPlaying = false;
         this._phase.resetTo(this._replayReturn);
         if (this._replayReturn === 'play') this._phase.syncPhase(this.play.phase, this.play.mode,
             this.play.clearPanel.visible, this.play.rankPanel.visible);
@@ -1602,22 +1611,29 @@ export class BeadsShell implements Game {
                 model: this._replayVm,
                 fade: { opacity, dy },
                 hint: this._replayHint,
+                safeMetrics: this._replayMetricsOfPlay(),
+                pauseModalState: this._replayPauseModal.phase,
+                pauseProgress: this._replayPauseModal.progress,
+                pauseReduceMotion: this.play.reduceMotion,
             },
             this.play.palette,
             builder,
         );
     }
 
-    /** `[WXG-T-1342]` 由当前影子快照算回放 chrome 布局（与绘制同源）。 */
-    private _replayLayoutOf(player: ReplayPlayer): ReplayChromeLayout {
-        const snap = player.snapshot;
-        if (!snap) return replayChromeLayout();
+    /** `[WXG-T-1344]` 真实对局侧安全区指标（顶部面板与游戏闹钟同位；复用写槽）。 */
+    private _replayMetricsOfPlay(): ReplaySafeMetrics {
+        const snap = this.play.snapshot;
         this._replayMetricsBuf.hudDy = snap.hudDy;
         this._replayMetricsBuf.safeTop = snap.safeTop;
         this._replayMetricsBuf.capsuleBottom = snap.capsuleBottom;
         this._replayMetricsBuf.safeBottom = snap.safeBottom;
-        const metrics: ReplaySafeMetrics = this._replayMetricsBuf;
-        return replayChromeLayout(metrics);
+        return this._replayMetricsBuf;
+    }
+
+    /** `[WXG-T-1342]` 回放 chrome 布局（与绘制同源；指标取真实对局侧安全区）。 */
+    private _replayLayout(): ReplayChromeLayout {
+        return replayChromeLayout(this._replayMetricsOfPlay());
     }
 
     private _readReplayInput(): void {
@@ -1639,7 +1655,7 @@ export class BeadsShell implements Game {
         const player = this._replayPlayer;
         if (!player || !this._replaySeeking) return;
         // `[WXG-T-1342]` 拖动 seek：持续按指针 x 映射进度条比例更新目标步（仅步数变化才重演）。
-        const layout = this._replayLayoutOf(player);
+        const layout = this._replayLayout();
         const t = (this._pointer.x - layout.progressHit.x) / layout.progressHit.w;
         const ratio = t <= 0 ? 0 : t >= 1 ? 1 : t;
         const target = Math.round(ratio * player.durationStep);
@@ -1651,17 +1667,46 @@ export class BeadsShell implements Game {
         }
     }
 
-    /** 回放页点击（设计坐标）：传输带 / 结束条；其余位置零响应（结束条期条外全吞）。 */
+    /** 回放页点击（设计坐标）：传输带 / 结束条 / 暂停面板；其余位置零响应（结束条与面板期全域吞）。 */
     tapReplay(x: number, y: number): boolean {
         const player = this._replayPlayer;
         if (!player) return false;
         // `[WXG-T-996]` 淡出中：吞掉所有输入（页已不可交互，等 `_finishExitReplay`）。
         if (this._replayFxDir === -1) return true;
         this._replaySeeking = false;
-        const layout = this._replayLayoutOf(player);
-        const hit = hitReplayPage(x, y, player.ended, layout);
+        const pausePhase = this._replayPauseModal.phase;
+        // `[WXG-T-1344]` 暂停面板退场 150ms：吞掉全部输入（不穿透到传输带）。
+        if (pausePhase === 'closing') return true;
+        const pauseOpen = pausePhase === 'opening' || pausePhase === 'open';
+        const layout = this._replayLayout();
+        const hit = hitReplayPage(x, y, player.ended, layout, pauseOpen);
         switch (hit) {
             case 'exit':
+                // `[WXG-T-1344]` 左上设置钮 ⇒ 暂停回放并拉起模拟暂停面板（与对局暂停面板同款）。
+                if (player.playing) {
+                    this._replayPauseWasPlaying = true;
+                    player.pause();
+                } else {
+                    this._replayPauseWasPlaying = false;
+                }
+                this._replayPauseModal.open(PANEL_IN_MS);
+                return true;
+            case 'pause-resume':
+                this._replayPauseModal.close(PANEL_OUT_MS);
+                if (this._replayPauseWasPlaying) player.play();
+                this._replayPauseWasPlaying = false;
+                return true;
+            case 'pause-restart':
+                this._replayPauseModal.close(PANEL_OUT_MS);
+                this._replayPauseWasPlaying = false;
+                this._replayHint = '';
+                this._replayHintMs = 0;
+                player.seek(0);
+                player.play();
+                return true;
+            case 'pause-exit':
+                this._replayPauseModal.reset();
+                this._replayPauseWasPlaying = false;
                 this._requestExitReplay();
                 return true;
             case 'end-secondary':

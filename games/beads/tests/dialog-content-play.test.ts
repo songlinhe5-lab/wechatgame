@@ -537,12 +537,12 @@ describe('WXG-T-1247 Scenario 2 · P08a 回放结束条', () => {
     expect(texts(cmds).some((t) => t.text.startsWith('机器人完成'))).toBe(false);
   });
 
-  it('bot-demo：保持「机器人完成了第 2 关」，两态同一 contentFrame 档（对称）', () => {
+  it('bot-demo：显示「完成第 2 关 · 测试关」（关卡信息 + 关名），两态同一 contentFrame 档（对称）', () => {
     setMenuBitmapResolver(() => false);
     const cmds = replayCmds('bot-demo');
     const content = computeDialogLayout('short', 2, false).content;
     expect(rects(cmds).some((c) => c.fill === WOOD_CONTENT_BG && c.w === content.w && c.h === content.h)).toBe(true);
-    expect(texts(cmds).some((t) => t.text === '机器人完成了第 2 关' && t.fill === WOOD_CONTENT_TEXT)).toBe(true);
+    expect(texts(cmds).some((t) => t.text === '完成第 2 关 · 测试关' && t.fill === WOOD_CONTENT_TEXT)).toBe(true);
     expect(texts(cmds).some((t) => t.text === '本局回放已播完')).toBe(false);
   });
 });

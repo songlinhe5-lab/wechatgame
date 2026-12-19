@@ -358,38 +358,7 @@ function drawPauseContentLeg(b: RenderModelBuilder, _content: DialogBox, geo: Mo
     const by = frameY(geo, button.rect.yMin) + pressDy(snap, button.id);
     const label = panelLabel(button.id, snap);
     if (button.id === 'resume') {
-      // 方案 A 继续主钮：位图腿 = `pauseResumeBg`（456×112）；缺图腿 = 暖琥珀药丸
-      // （`WOOD_CONTROL_INK.amberTabTop`/`amberTabBot` 渐变 + `confirmHiStroke` 亮边）。
-      const bgTex = DIALOG_CONTENT_TEXTURES.pauseResumeBg;
-      if (menuBitmapReady(bgTex)) {
-        b.blit(bgTex, bx, by, bw, bh);
-      } else {
-        drawPausePillFallback(
-          b, bx, by, bw, bh,
-          WOOD_CONTROL_INK.confirmHiStroke, frameLen(geo, 2.5), // K-186：线宽过 frame 同轴（T-Fix-02）
-        );
-      }
-      // 播放标（36×44）+「继续」整组居中（两腿同几何）；字 = 奶油白 + 深棕软投影。
-      const font = frameFont(geo, UI_FONT.pauseResume);
-      const iconW = frameLen(geo, PAUSE_PLAY_ICON_W);
-      const iconH = frameLen(geo, PAUSE_PLAY_ICON_H);
-      const labelW = estimateLabelWidth(label, font);
-      const iconX = bx + (bw - frameLen(geo, PAUSE_PLAY_ICON_W + PAUSE_PLAY_ICON_GAP) - labelW) / 2;
-      const cy = by + bh / 2;
-      const playTex = DIALOG_CONTENT_TEXTURES.pausePlayIcon;
-      if (menuBitmapReady(playTex)) {
-        b.blit(playTex, iconX, cy - iconH / 2, iconW, iconH);
-      } else {
-        // 缺图腿：程序化象牙白三角（播放标；palette 单源零裸 hex，`polygon3` 零分配）。
-        drawPausePlayTriangle(b, iconX, cy, iconW, iconH, palette.clearTextInk);
-      }
-      b.text(iconX + iconW + frameLen(geo, PAUSE_PLAY_ICON_GAP) + labelW / 2, cy, label, {
-        fill: palette.clearTextInk,
-        font,
-        align: 'center',
-        baseline: 'middle',
-        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
-      });
+      drawPauseResumePill(b, bx, by, bw, bh, label, geo, palette);
     } else {
       // 方案 A 托管钮：位图腿 = `pauseAssistBg`（456×112；余 0 且未托管 α0.55 弱化）；
       // 缺图腿 = 奶油枫木金边药丸（`WOOD_CONTROL_INK.linenBg` + `amberTabBorder` 2.5px）。
@@ -443,6 +412,51 @@ function drawPauseContentLeg(b: RenderModelBuilder, _content: DialogBox, geo: Mo
 }
 
 // ─────────────────────────────────────── P01 方案 A 专用件（[WXG-T-1248]，spec §3.3）
+
+/**
+ * `[WXG-T-1344]` 暂停「继续」主钮单源（游戏暂停面板与回放页模拟暂停面板共用）：
+ * 位图腿 = `pauseResumeBg`（456×112），缺图腿 = 暖琥珀药丸；播放标（36×44）+ 文案整组居中。
+ * 绘制序与参数逐字沿用旧 `drawPauseContentLeg` 的 resume 分支（对局金样零漂移）。
+ */
+export function drawPauseResumePill(
+  b: RenderModelBuilder,
+  bx: number,
+  by: number,
+  bw: number,
+  bh: number,
+  label: string,
+  geo: ModalFrameGeometry,
+  palette: BeadsPalette,
+): void {
+  const bgTex = DIALOG_CONTENT_TEXTURES.pauseResumeBg;
+  if (menuBitmapReady(bgTex)) {
+    b.blit(bgTex, bx, by, bw, bh);
+  } else {
+    drawPausePillFallback(
+      b, bx, by, bw, bh,
+      WOOD_CONTROL_INK.confirmHiStroke, frameLen(geo, 2.5), // K-186：线宽过 frame 同轴（T-Fix-02）
+    );
+  }
+  const font = frameFont(geo, UI_FONT.pauseResume);
+  const iconW = frameLen(geo, PAUSE_PLAY_ICON_W);
+  const iconH = frameLen(geo, PAUSE_PLAY_ICON_H);
+  const labelW = estimateLabelWidth(label, font);
+  const iconX = bx + (bw - frameLen(geo, PAUSE_PLAY_ICON_W + PAUSE_PLAY_ICON_GAP) - labelW) / 2;
+  const cy = by + bh / 2;
+  const playTex = DIALOG_CONTENT_TEXTURES.pausePlayIcon;
+  if (menuBitmapReady(playTex)) {
+    b.blit(playTex, iconX, cy - iconH / 2, iconW, iconH);
+  } else {
+    drawPausePlayTriangle(b, iconX, cy, iconW, iconH, palette.clearTextInk);
+  }
+  b.text(iconX + iconW + frameLen(geo, PAUSE_PLAY_ICON_GAP) + labelW / 2, cy, label, {
+    fill: palette.clearTextInk,
+    font,
+    align: 'center',
+    baseline: 'middle',
+    shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+  });
+}
 
 /** P01 继续主钮播放标设计尺寸（@1x 36×44）与图文缝（spec §3.3 拍板档）。 */
 const PAUSE_PLAY_ICON_W = 36;

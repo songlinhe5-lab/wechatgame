@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "f5d6f52275fbc68b311ad8613525bc2c48dcdab6b1c22a40e89fbd8e98862a7e",
+      "sha256": "7d7ce74091d667ef4f3a3d6c1751f85cefb84eacaae2986eceb6f93d4d43d95a",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 638799 17387 normal",
+          "summary": "1 production/TASKS-DETAIL.md 639926 17401 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "e3fc45c5ec60d905fc28520382e15c84ca5979832c58f23e7e6aa9268a1acad7",
+      "sha256": "00f4a4176f80048d0a90eb425b269fb35036802a0e55a3ba19b8e4cecdd86182",
       "tier": "normal",
       "sections": [
         {
@@ -801,12 +801,12 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/gdd/systems-index.md` — 422 行 / 60890 tok / 实测读 170 次",
+          "anchor": "§`games/beads/design/gdd/systems-index.md` — 424 行 / 61325 tok / 实测读 170 次",
           "level": 2,
           "startLine": 20,
           "endLine": 23,
           "tokens": 287,
-          "summary": "§系统清单与依赖索引（Systems I…=1+423 · §1 系统清单=9+17 · §2 依赖排序（Depende",
+          "summary": "§系统清单与依赖索引（Systems I…=1+425 · §1 系统清单=9+17 · §2 依赖排序（Depende",
           "keywords": [
             "§1",
             "§2",
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 616 行 / 199004 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 618 行 / 199544 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+617 · §待排（backlog，无号，立项时领取…=587+31",
+          "summary": "§WXG 任务台账（SSOT）=1+619 · §待排（backlog，无号，立项时领取…=589+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17387 行 / 638799 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17401 行 / 639926 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 127,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17388 · §WXG-T-1332=17297+7 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17402 · §WXG-T-1334=17311+7 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -12749,17 +12749,17 @@
     },
     {
       "path": "docs/architecture/adr/ADR-0038-beads-bot-replay.md",
-      "tokens": 8756,
-      "lines": 333,
-      "sha256": "70fd960580de861b9014c2aeb7747476acd3339f4e44e802bb8554146445dc0c",
+      "tokens": 9087,
+      "lines": 335,
+      "sha256": "9b79164f2e29cb66f409059402f28eae2b16d831beaf5df946cc3baa266c8ff7",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§ADR-0038 · beads 机器人玩家与过程回放：纯逻辑策略层 + 输入级录制与影子重演",
           "level": 1,
           "startLine": 1,
-          "endLine": 334,
-          "tokens": 8723,
+          "endLine": 335,
+          "tokens": 9054,
           "summary": "状态：Accepted（用户 2026-11-19 拍板：演示 + 托管都要；策略独立纯逻辑、可无头独立运行；首版贪心；",
           "keywords": [
             "ADR",
@@ -13097,8 +13097,8 @@
           "anchor": "§6 修订记录",
           "level": 2,
           "startLine": 331,
-          "endLine": 334,
-          "tokens": 261,
+          "endLine": 335,
+          "tokens": 592,
           "summary": "2026-12-19 · WXG-T-1343（不改写原正文，K-053 留痕）：演示入口改判——用户令「看演示之前能否",
           "keywords": [
             "WXG",
@@ -32463,18 +32463,18 @@
     },
     {
       "path": "games/beads/design/gdd/bot-replay.md",
-      "tokens": 10606,
-      "lines": 440,
-      "sha256": "c82d3861259da9bcfb4ff73790876cafb18cbc45c2f9fe68e86d1be8d12a48fe",
+      "tokens": 10908,
+      "lines": 441,
+      "sha256": "a76c9e01c41b8418a251c8774d11d2b752bf1ecc85dfbbf1a9d79fb10ef7a75f",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§GDD · S11 机器人玩家与过程回放（Bot & Replay）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 441,
-          "tokens": 10585,
-          "summary": "项目：games/beads · 版本 v1.2（2026-12-19）· 任务号 WXG-T-983（初版）/ WXG",
+          "endLine": 442,
+          "tokens": 10887,
+          "summary": "项目：games/beads · 版本 v1.3（2026-12-19）· 任务号 WXG-T-983（初版）/ WXG",
           "keywords": [
             "GDD",
             "S11",
@@ -32500,8 +32500,8 @@
           "anchor": "§2 机制",
           "level": 2,
           "startLine": 30,
-          "endLine": 306,
-          "tokens": 6060,
+          "endLine": 307,
+          "tokens": 6315,
           "summary": "",
           "keywords": [
             "机制"
@@ -32527,8 +32527,8 @@
           "anchor": "§2.2 机器人策略契约（纯逻辑层）",
           "level": 3,
           "startLine": 71,
-          "endLine": 189,
-          "tokens": 2156,
+          "endLine": 190,
+          "tokens": 2411,
           "summary": "#### 2.2.1 分层与依赖方向",
           "keywords": [
             "机器人策略契",
@@ -32538,8 +32538,8 @@
         {
           "anchor": "§2.3 回放契约",
           "level": 3,
-          "startLine": 190,
-          "endLine": 288,
+          "startLine": 191,
+          "endLine": 289,
           "tokens": 2252,
           "summary": "#### 2.3.1 录制结构",
           "keywords": [
@@ -32549,8 +32549,8 @@
         {
           "anchor": "§2.4 计星与存档影响矩阵",
           "level": 3,
-          "startLine": 289,
-          "endLine": 306,
+          "startLine": 290,
+          "endLine": 307,
           "tokens": 431,
           "summary": "正常 PLAYING 正常判星 正常写档 正常发豆 / 进局扣心 ClearPanel（现有） 有（本局过关后）",
           "keywords": [
@@ -32563,8 +32563,8 @@
         {
           "anchor": "§3 输入",
           "level": 2,
-          "startLine": 307,
-          "endLine": 323,
+          "startLine": 308,
+          "endLine": 324,
           "tokens": 434,
           "summary": "玩家（LEVEL_CLEAR） 点「回放」 ClearPanelAction='replay' → 壳层切 ShellS",
           "keywords": [
@@ -32578,8 +32578,8 @@
         {
           "anchor": "§4 输出与反馈",
           "level": 2,
-          "startLine": 324,
-          "endLine": 334,
+          "startLine": 325,
+          "endLine": 335,
           "tokens": 294,
           "summary": "LEVEL_CLEAR：新增回放入口钮（v1 最小入口 = 面板下方独立小钮，不重排现有两钮与四段内容；几何见 UX 规",
           "keywords": [
@@ -32590,8 +32590,8 @@
         {
           "anchor": "§5 数值",
           "level": 2,
-          "startLine": 335,
-          "endLine": 346,
+          "startLine": 336,
+          "endLine": 347,
           "tokens": 175,
           "summary": "全部引用 systems-index §3.15（机器人 / 回放常量组）：",
           "keywords": [
@@ -32604,8 +32604,8 @@
         {
           "anchor": "§6 边界条件",
           "level": 2,
-          "startLine": 347,
-          "endLine": 383,
+          "startLine": 348,
+          "endLine": 384,
           "tokens": 880,
           "summary": "极端值",
           "keywords": [
@@ -32615,8 +32615,8 @@
         {
           "anchor": "§7 依赖",
           "level": 2,
-          "startLine": 384,
-          "endLine": 424,
+          "startLine": 385,
+          "endLine": 425,
           "tokens": 990,
           "summary": "上游",
           "keywords": [
@@ -32626,8 +32626,8 @@
         {
           "anchor": "§8 验收标准（可测试硬判据，QA 直接造用例）",
           "level": 2,
-          "startLine": 425,
-          "endLine": 441,
+          "startLine": 426,
+          "endLine": 442,
           "tokens": 874,
           "summary": "1. 金样本逐字一致（抽内核回归）：从 g3-lib.ts 抽出的生产策略，在 branchOrder='ACB'、re",
           "keywords": [
@@ -35149,17 +35149,17 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index-changelog.md",
-      "tokens": 67780,
-      "lines": 139,
-      "sha256": "2e59217643e9fe61c1ec5dc492c1767588df7ce70a68667f83cc6a2b11ed056e",
+      "tokens": 68115,
+      "lines": 140,
+      "sha256": "279dea79e8e7f2806414f1a7e6e19fba558cbed3aedf68901391fcea0cf88eeb",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§GDD · systems-index §6 变更记录（拆分件）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 140,
-          "tokens": 67762,
+          "endLine": 141,
+          "tokens": 68097,
           "summary": "项目：games/beads · 归属：systems-index.md 的 §6 变更记录",
           "keywords": [
             "§6",
@@ -35174,8 +35174,8 @@
           "anchor": "§6 变更记录",
           "level": 2,
           "startLine": 7,
-          "endLine": 140,
-          "tokens": 67604,
+          "endLine": 141,
+          "tokens": 67938,
           "summary": "v1.0 2026-09-11 初版：9 系统清单 + 拓扑 + §3 冻结令（含 8 项 [待确认] 提案值） WXG",
           "keywords": [
             "§3",
@@ -35187,18 +35187,18 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index.md",
-      "tokens": 60890,
-      "lines": 422,
-      "sha256": "c294b5630c94e4c0a89130cfb6da1379a4a31626ad1f81515a75957a3bf478e2",
+      "tokens": 61325,
+      "lines": 424,
+      "sha256": "5584eea4fc92ba95e89a58405767d508a4eb113af4b6bc8ce0cf2f91a8bcf90b",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§系统清单与依赖索引（Systems Index）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 423,
-          "tokens": 60873,
-          "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.31 · 任务号 WXG-T-1343（v2.31 = §3",
+          "endLine": 425,
+          "tokens": 61308,
+          "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.32 · 任务号 WXG-T-1344（v2.32 = §3",
           "keywords": [
             "§3",
             "Systems",
@@ -35239,8 +35239,8 @@
           "anchor": "§3 全局数值基线（Global Constants）· ❄️ 冻结令",
           "level": 2,
           "startLine": 56,
-          "endLine": 369,
-          "tokens": 39767,
+          "endLine": 371,
+          "tokens": 39990,
           "summary": "本项目唯一真源（Single Source of Truth）——适用范围：游戏数值与常量（分辨率 / 安全区 / 网格",
           "keywords": [
             "Global",
@@ -35463,8 +35463,8 @@
           "anchor": "§3.15 机器人玩家与过程回放（Bot & Replay）· v2.01 新增（WXG-T-983）",
           "level": 3,
           "startLine": 322,
-          "endLine": 351,
-          "tokens": 1186,
+          "endLine": 353,
+          "tokens": 1409,
           "summary": "来源文档：gdd/bot-replay.md v1.0（系统契约）、ux/bot-replay-spec.md v1.0",
           "keywords": [
             "Bot",
@@ -35478,8 +35478,8 @@
         {
           "anchor": "§3.16 落子飞行反馈（Bead Flight Feedback）· v2.09 新增（WXG-T-1149 · TODO-FLOW-04）",
           "level": 3,
-          "startLine": 352,
-          "endLine": 369,
+          "startLine": 354,
+          "endLine": 371,
           "tokens": 673,
           "summary": "规格正本 = Task 4 brief（玩法优化计划 §3.7 / §3.4 / §3.6 / §3.8）。这些时长决定",
           "keywords": [
@@ -35494,8 +35494,8 @@
         {
           "anchor": "§4 事件总线约定（供程序落码参考）",
           "level": 2,
-          "startLine": 370,
-          "endLine": 408,
+          "startLine": 372,
+          "endLine": 410,
           "tokens": 1901,
           "summary": "沿用 breakout 的事件命名风格 <域>:<事件>，payload 一律带 levelId（v1.28 补注：局内",
           "keywords": [
@@ -35509,8 +35509,8 @@
         {
           "anchor": "§5 与框架层的接口假设",
           "level": 2,
-          "startLine": 409,
-          "endLine": 417,
+          "startLine": 411,
+          "endLine": 419,
           "tokens": 325,
           "summary": "引擎/平台：Cocos Creator 3.8 LTS + 微信小游戏（adapters/cocos + platfor",
           "keywords": [
@@ -35525,8 +35525,8 @@
         {
           "anchor": "§6 变更记录",
           "level": 2,
-          "startLine": 418,
-          "endLine": 423,
+          "startLine": 420,
+          "endLine": 425,
           "tokens": 200,
           "summary": "本节的全部内容已拆分为 systems-index-changelog.md（WXG-T-062，因本文累积超过 ctx",
           "keywords": [
@@ -47132,9 +47132,9 @@
     },
     {
       "path": "games/beads/design/ux/bot-replay-spec.md",
-      "tokens": 7926,
+      "tokens": 7992,
       "lines": 319,
-      "sha256": "0499b09afe424c8fb79d03c8218a80819f515964808f1681152d7c33d893366d",
+      "sha256": "1e4642511b5aa58d135093652fd16b6bc4297109fbe2f7b84b154e7da266504f",
       "tier": "normal",
       "sections": [
         {
@@ -47142,8 +47142,8 @@
           "level": 1,
           "startLine": 1,
           "endLine": 320,
-          "tokens": 7904,
-          "summary": "项目：games/beads · 版本 v1.3（2026-12-19）· 任务号 WXG-T-983（初版）/ WXG",
+          "tokens": 7970,
+          "summary": "项目：games/beads · 版本 v1.4（2026-12-19）· 任务号 WXG-T-983（初版）/ WXG",
           "keywords": [
             "Bot",
             "Replay",
@@ -47186,7 +47186,7 @@
           "level": 2,
           "startLine": 55,
           "endLine": 158,
-          "tokens": 2102,
+          "tokens": 2197,
           "summary": "",
           "keywords": [
             "ASCII",
@@ -47214,7 +47214,7 @@
           "level": 3,
           "startLine": 87,
           "endLine": 126,
-          "tokens": 727,
+          "tokens": 784,
           "summary": "",
           "keywords": [
             "全屏回放页"
@@ -47225,7 +47225,7 @@
           "level": 3,
           "startLine": 127,
           "endLine": 144,
-          "tokens": 318,
+          "tokens": 356,
           "summary": "",
           "keywords": [
             "回放",
@@ -47308,7 +47308,7 @@
           "level": 2,
           "startLine": 252,
           "endLine": 278,
-          "tokens": 1216,
+          "tokens": 1212,
           "summary": "",
           "keywords": [
             "决策记录与待",
@@ -47333,8 +47333,8 @@
           "level": 3,
           "startLine": 269,
           "endLine": 278,
-          "tokens": 172,
-          "summary": "1. BOT_STEP_INTERVAL_MS 的体感值（当前建议 450ms）需 playtest 定档；[TODO]",
+          "tokens": 167,
+          "summary": "1. 托管/标定基线 BOT_STEP_INTERVAL_MS=450 体感待 playtest；[TODO]。",
           "keywords": [
             "BOT_STEP_INTERVAL_MS",
             "playtest",
@@ -84056,17 +84056,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 638799,
-      "lines": 17387,
-      "sha256": "b7418eec7369a3e5bb986c06f2fcdf3a8984a434bcb37508097e4dadb6cfdc6f",
+      "tokens": 639926,
+      "lines": 17401,
+      "sha256": "b0399dc593fd770839cef04d5fed7978d9cdf916fc7f81940f2dc02e953d9020",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17388,
-          "tokens": 638782,
+          "endLine": 17402,
+          "tokens": 639909,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105462,22 +105462,49 @@
           "keywords": [
             "WXG"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1344",
+          "level": 2,
+          "startLine": 17389,
+          "endLine": 17396,
+          "tokens": 784,
+          "summary": "用户令（2026-12-19）：演示/回放页体验优化——顶栏状态文字放大并与游戏内闹钟同位；左上设置钮同游戏内设置钮、点",
+          "keywords": [
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1345",
+          "level": 2,
+          "startLine": 17397,
+          "endLine": 17402,
+          "tokens": 336,
+          "summary": "目标与范围：按用户拍板方案 1，编写 games/beads/design/gdd/craft-stamps.md（S1",
+          "keywords": [
+            "WXG",
+            "games",
+            "beads",
+            "design",
+            "gdd",
+            "craft"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 199004,
-      "lines": 616,
-      "sha256": "290557ef9333ab90ffaceb908a8ecfdb138d832fb7bb35c5fec419d959614126",
+      "tokens": 199544,
+      "lines": 618,
+      "sha256": "ad0a13f5a2712572e954704a28356e3ff1f4bfaaea9997f44270c64326df2cc8",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 617,
-          "tokens": 198995,
+          "endLine": 619,
+          "tokens": 199535,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -105490,8 +105517,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 587,
-          "endLine": 617,
+          "startLine": 589,
+          "endLine": 619,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [

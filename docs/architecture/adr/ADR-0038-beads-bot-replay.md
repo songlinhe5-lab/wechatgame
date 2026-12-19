@@ -331,3 +331,5 @@ interface ReplayRecording {
 ## 6. 修订记录
 
 - **2026-12-19 · WXG-T-1343（不改写原正文，K-053 留痕）**：演示入口改判——用户令「看演示之前能否选个已经开通的关卡，可以考虑复用选关和关卡详情对话框」。主菜单「看演示」不再直进最远解锁关，改为先开现有选关弹窗（`levels`，仅已开通关卡可点）→ 关卡详情弹窗（`level-detail`，CTA 文案「看演示」、复用 `btn_bot_demo_label` 令牌）→ 以所选关预计算 `bot-demo` 回放。`systems-index §3.15 BOT_DEMO_LEVEL` 同步改判 `'farthest-unlocked'` → `'unlocked-selected'`（旧值留档）；`buildBotDemo(levelIndex?)` 缺省仍取最远解锁关（兼容旧调用）。DEC-4（`REPLAY` 为壳层路由非 `BeadsPhase`）与「不生成、不播半局」口径不变。上游回写：`gdd/bot-replay.md` v1.2、`ux/bot-replay-spec.md` v1.3。
+
+- **2026-12-19 · WXG-T-1344（不改写原正文，K-053 留痕）**：用户令「演示页顶栏状态文字放大并与游戏内闹钟同位；左上设置钮同游戏内设置钮并可弹出同款暂停面板；底部进度条优化（播放/暂停双图标、快进图标、整体降速并让演示恰在 1★ 时间完成、每步时长合理随机）；演示结束显示完成关卡与关名」。落码：`systems-index §3.15` 新增 `BOT_DEMO_PACE_SPREAD`=0.35 / `BOT_DEMO_FINISH_MARGIN_MS`=1500（`BOT_STEP_INTERVAL_MS`=450 留作托管/标定基线）；`replay/demo.ts` 演示恒按 1★ 档时钟录制 + 标定倒推 + 确定性随机步间；`view/replay-page.ts` / `view/view-model.ts` / `systems/replay-transport.ts` / `game/beads-shell.ts` 落地状态木牌（演示中/回放中/已暂停/演示结束/回放结束）、对局同款设置钮 + 模拟暂停面板（`replay-pause:scrim` + `replay-pause`，`sampleDialogMotion` 200/150）、传输带优化与演示结束文案「完成第 N 关 · 关名」；同步 `gdd/bot-replay.md` v1.3 与 `ux/bot-replay-spec.md` v1.4。

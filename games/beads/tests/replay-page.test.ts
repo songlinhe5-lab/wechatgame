@@ -12,6 +12,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { RenderModelBuilder, polygonVertices, type RenderModel } from '@wxgame/framework';
+import { checkUiContainerOrder } from '@wxgame/framework';
 import { createBeadsHarness, simpleTestLevel } from './helpers.js';
 import { BeadsShell } from '../src/game/beads-shell.js';
 import { defaultBeadsSave } from '../src/game/save-schema.js';
@@ -26,10 +27,12 @@ import { failPanelLayout } from '../src/systems/fail-panel.js';
 import { sprintSettleLayout } from '../src/systems/sprint-settle.js';
 import { finishPanelLayout, finishPanelLabel } from '../src/systems/finish-panel.js';
 import { hitReplayPage } from '../src/systems/replay-transport.js';
+import { pausePanelLayout } from '../src/systems/pause-panel.js';
+import { UI_FONT } from '../src/view/ui-theme.js';
 import { setMenuBitmapResolver } from '../src/view/bitmap-ready.js';
 import { metaLayout } from '../src/view/meta-layout.js';
 import { DEFAULT_PALETTE } from '../src/view/palette.js';
-import { renderReplayPage } from '../src/view/replay-page.js';
+import { renderReplayPage, type ReplayRenderSource } from '../src/view/replay-page.js';
 import { createReplayViewModel, type ReplayViewModel } from '../src/replay/view-model.js';
 
 const SINGLES_DIR = fileURLToPath(new URL('../design/levels/singles/', import.meta.url));
@@ -77,6 +80,22 @@ describe('EP15-S4 · 回放页命中域（§3.2）', () => {
     expect(hitReplayPage(centre(REPLAY_PLAY_RECT).x, centre(REPLAY_PLAY_RECT).y, true)).toBeNull();
   });
 });
+
+/** `[WXG-T-1344]` 回放暂停面板同局暂停几何：按钮中心（resume / restart / go-menu）。 */
+function pauseButtonCentre(id: 'resume' | 'restart' | 'go-menu'): { x: number; y: number } {
+  const btn = pausePanelLayout('normal', false).buttons.find((b) => b.id === id);
+  if (!btn) throw new Error(`暂停面板缺 ${id}`);
+  return { x: (btn.rect.xMin + btn.rect.xMax) / 2, y: (btn.rect.yMin + btn.rect.yMax) / 2 };
+}
+
+/** `[WXG-T-1344]` 左上设置钮 → 模拟暂停面板 → 底右「退出」（淡出离页）。 */
+function exitReplayViaPause(shell: BeadsShell): void {
+  const gear = centre(REPLAY_EXIT_RECT);
+  expect(shell.tapReplay(gear.x, gear.y), '设置钮拉起暂停面板').toBe(true);
+  shell.update(0.25); // 200ms 面板入场走完
+  const exit = pauseButtonCentre('go-menu');
+  expect(shell.tapReplay(exit.x, exit.y), '暂停面板「退出」').toBe(true);
+}
 
 describe('EP15-S4 · 结算 → 回放 → 退出 全链（壳层）', () => {
   it('托管过关生成录像；回放页可暂停 / 倍速 / seek / 播完 / 退出回结算', () => {
@@ -384,8 +403,7 @@ describe('EP15-S4 · 主菜单演示入口（§8-9 / WXG-T-1343 选关前置）'
     expect(shell.meta!.stamina, '演示入口不扣心').toBe(stamina);
     expect(overlayEvents, '开选关 + 开详情共 2 条打开事件，进回放不再发').toBe(2);
 
-    const exit = centre(REPLAY_EXIT_RECT);
-    expect(shell.tapReplay(exit.x, exit.y)).toBe(true);
+    exitReplayViaPause(shell);
     expect(shell.screen).toBe('replay'); // 淡出中
     shell.update(0.16); // 150ms 淡出结束
     expect(shell.screen).toBe('menu');
@@ -490,8 +508,11 @@ describe('EP15-T996 · 回放页文案 / 图标 / 动效（C4/C5/C11/C12/C13/C15
       replayModel.commands.some((c) => c.kind === 'circle' && (c as { fill?: string }).fill === WOOD_CONTROL_INK.confirmBg),
       '缺图腿回退暖木圆底/胶囊',
     ).toBe(true);
-    const sub = playing.find((t) => t.text.includes('机器人演示 · '));
-    expect(sub?.font).toBe('28px sans-serif');
+    const status = playing.find((t) => t.text === '演示中');
+    expect(status, '状态牌 = 演示中').toBeTruthy();
+    expect(status!.font).toBe(UI_FONT.stat);
+    expect(status!.y).toBe(replayChromeLayout().statusCy);
+    expect(playing.some((t) => t.text === '回放中' || t.text === '机器人演示 · 回放中'), '旧状态牌文字退役').toBe(false);
     expect(playing.some((t) => t.text === '暂停' || t.text === '播放' || t.text === '重播'), 'C5 不得留文字腿').toBe(false);
 
     // 播放中 = ⏸（无 ▶）；暂停后 = ▶（播放钮框内的三角）。
@@ -500,11 +521,11 @@ describe('EP15-T996 · 回放页文案 / 图标 / 动效（C4/C5/C11/C12/C13/C15
     expect(shell.tapReplay(play.x, play.y)).toBe(true);
     expect(hasPlayTriangle(renderModel(shell)), '暂停应画 ▶').toBe(true);
 
-    // 播完：演示结束 + 副文案。
+    // 播完：演示结束 + 完成关卡信息与关名。
     shell.tapReplay(REPLAY_PROGRESS_HIT.x + REPLAY_PROGRESS_HIT.w, centre(REPLAY_PROGRESS_HIT).y);
     const ended = renderTexts(shell);
     expect(ended.some((t) => t.text === '演示结束')).toBe(true);
-    expect(ended.some((t) => t.text === `机器人完成了第 ${level.id} 关`), 'C11 副文案').toBe(true);
+    expect(ended.some((t) => t.text === `完成第 ${level.id} 关 · ${level.name}`), 'C11 副文案含关卡号 + 关名').toBe(true);
     expect(ended.some((t) => t.text === '再看一遍')).toBe(true);
   });
 
@@ -536,8 +557,7 @@ describe('EP15-T996 · 回放页文案 / 图标 / 动效（C4/C5/C11/C12/C13/C15
     expect(t2?.alpha ?? 1).toBe(1);
     expect(t2?.y).toBe(baseInfoY);
 
-    const exit = centre(REPLAY_EXIT_RECT);
-    expect(shell.tapReplay(exit.x, exit.y)).toBe(true);
+    exitReplayViaPause(shell);
     expect(shell.screen).toBe('replay');
     shell.update(0.075);
     expect(shell.screen, '150ms 未到不离页').toBe('replay');
@@ -552,7 +572,7 @@ describe('EP15-T996 · 回放页文案 / 图标 / 动效（C4/C5/C11/C12/C13/C15
     const r0 = renderTexts(rm.shell).find((t) => t.text.startsWith('回放 · 第'));
     expect(r0?.alpha ?? 1).toBe(1);
     expect(r0?.y).toBe(baseInfoY);
-    expect(rm.shell.tapReplay(exit.x, exit.y)).toBe(true);
+    exitReplayViaPause(rm.shell);
     expect(rm.shell.screen).toBe('menu');
   });
 });
@@ -642,7 +662,7 @@ describe('WXG-T-1342 · 回放页全量暖木复用与动态布局', () => {
     expect(title, '镂空关标在场').toBeTruthy();
     expect(title!.text, '大关归属关标格式：回放 · 第X-X关 大关名 小关名').toContain('回放 · 第');
     expect(level.id).toBeGreaterThan(0);
-    expect(texts.some((t) => t.text.includes('机器人演示 · 回放中'))).toBe(true);
+    expect(texts.some((t) => t.text === '演示中')).toBe(true);
     expect(texts.some((t) => t.text === '托管中'), '对局 HUD 托管徽标不得绘制').toBe(false);
     expect(texts.some((t) => /^\d{2}:\d{2}$/.test(t.text)), '对局倒计时文字不得绘制').toBe(false);
 
@@ -781,15 +801,151 @@ describe('WXG-T-1342 · 回放页全量暖木复用与动态布局', () => {
     press('up', hit.x + hit.w * 0.9, y);
     expect(shell.replayViewModel.progress).toBeCloseTo(settled, 5);
 
-    // 淡出转场中：全部输入被吞（点击退出后拖动不得改变进度）。
+    // 淡出转场中：全部输入被吞（设置钮 → 暂停面板「退出」后拖动不得改变进度）。
     const exit = centre(replayChromeLayout().exitRect);
     press('down', exit.x, exit.y);
     expect(shell.screen).toBe('replay');
+    const panelExit = pauseButtonCentre('go-menu');
+    expect(shell.tapReplay(panelExit.x, panelExit.y), '暂停面板「退出」').toBe(true);
     const fading = shell.replayViewModel.progress;
     press('move', hit.x + hit.w * 0.05, y);
     press('up', hit.x + hit.w * 0.05, y);
     expect(shell.replayViewModel.progress).toBeCloseTo(fading, 5);
     shell.update(0.2);
     expect(shell.screen).toBe('play');
+  });
+});
+
+// ─────────────────────────────────────────── WXG-T-1344（回放页暂停面板 / 状态牌同位 / 演示结束关名）
+
+describe('WXG-T-1344 · 回放页模拟暂停面板与顶栏同位', () => {
+  it('左上设置钮 → 模拟暂停面板（对局同模版：继续 + 再看一遍/退出）；面板期全域零响应；继续恢复播放', () => {
+    const { shell } = menuRig('replaypause');
+    enterDemoReplay(shell);
+    shell.update(0.25);
+    expect(shell.replayViewModel.playing).toBe(true);
+
+    const gear = centre(REPLAY_EXIT_RECT);
+    expect(shell.tapReplay(gear.x, gear.y), '设置钮拉起暂停面板').toBe(true);
+    expect(shell.replayViewModel.playing, '开面板即暂停回放').toBe(false);
+    shell.update(0.25); // 200ms 入场走完
+
+    const model = renderModelOf(shell);
+    expect(checkUiContainerOrder(model.commands)).toEqual([]);
+    const containers = model.commands
+      .filter((c) => c.kind === 'container')
+      .map((c) => (c as unknown as { id: string }).id);
+    expect(containers, '暂停遮罩平级前置').toContain('replay-pause:scrim');
+    expect(containers).toContain('replay-pause');
+    expect(containers.indexOf('replay-pause:scrim')).toBeLessThan(containers.indexOf('replay-pause'));
+
+    const texts = renderTextsOf(shell).map((t) => t.text);
+    expect(texts).toContain('暂停');
+    expect(texts).toContain('继续');
+    expect(texts).toContain('再看一遍');
+    expect(texts).toContain('退出');
+    expect(texts, '已暂停态写入顶部状态牌').toContain('已暂停');
+
+    // 面板期：点棋盘 / 播放钮 / 倍速钮零响应。
+    expect(shell.tapReplay(375, 900)).toBe(false);
+    const play = centre(REPLAY_PLAY_RECT);
+    expect(shell.tapReplay(play.x, play.y)).toBe(false);
+    const speed = centre(REPLAY_SPEED_RECT);
+    expect(shell.tapReplay(speed.x, speed.y)).toBe(false);
+    expect(shell.replayViewModel.playing).toBe(false);
+    expect(shell.replayViewModel.speed).toBe(1);
+
+    // 「继续」：面板收起 + 此前在播 ⇒ 恢复播放。
+    const resume = pauseButtonCentre('resume');
+    expect(shell.tapReplay(resume.x, resume.y)).toBe(true);
+    expect(shell.replayViewModel.playing).toBe(true);
+    shell.update(0.25); // 150ms 退场走完
+    expect(renderTextsOf(shell).map((t) => t.text), '面板收起后不再绘「暂停」').not.toContain('暂停');
+  });
+
+  it('暂停前非播放态：继续保持暂停；「再看一遍」归零并开始播放；「退出」淡出离页', () => {
+    const { shell } = menuRig('replaypause2');
+    enterDemoReplay(shell);
+    shell.update(0.25);
+    const play = centre(REPLAY_PLAY_RECT);
+    expect(shell.tapReplay(play.x, play.y)).toBe(true);
+    expect(shell.replayViewModel.playing).toBe(false);
+    const progress = centre(REPLAY_PROGRESS_HIT);
+    shell.tapReplay(progress.x, progress.y);
+    expect(shell.replayViewModel.progress).toBeGreaterThan(0.3);
+
+    const gear = centre(REPLAY_EXIT_RECT);
+    expect(shell.tapReplay(gear.x, gear.y)).toBe(true);
+    shell.update(0.25);
+    const resume = pauseButtonCentre('resume');
+    expect(shell.tapReplay(resume.x, resume.y)).toBe(true);
+    expect(shell.replayViewModel.playing, '暂停前未播放 ⇒ 继续不开播').toBe(false);
+    shell.update(0.25);
+
+    // 再开面板 → 点「再看一遍」⇒ 归零并开始播放、面板收起。
+    shell.tapReplay(gear.x, gear.y);
+    shell.update(0.25);
+    const restart = pauseButtonCentre('restart');
+    expect(shell.tapReplay(restart.x, restart.y)).toBe(true);
+    expect(shell.replayViewModel.playing).toBe(true);
+    expect(shell.replayViewModel.progress, '重播归零').toBe(0);
+    shell.update(0.25);
+    expect(renderTextsOf(shell).map((t) => t.text)).not.toContain('暂停');
+
+    // 再开面板 → 底右「退出」⇒ 150ms 淡出后离页。
+    shell.tapReplay(gear.x, gear.y);
+    shell.update(0.25);
+    const exit = pauseButtonCentre('go-menu');
+    expect(shell.tapReplay(exit.x, exit.y)).toBe(true);
+    expect(shell.screen).toBe('replay');
+    shell.update(0.16);
+    expect(shell.screen).toBe('menu');
+  });
+
+  it('状态牌 = hudTimerCy 同位（safeMetrics 透传）；暂停面板动效帧安全且遮罩/面板成对', () => {
+    const level = goldenLevel();
+    const m = { hudDy: 120, safeTop: 44, capsuleBottom: 160, safeBottom: 96 };
+    const layout = replayChromeLayout(m);
+    const model: ReplayViewModel = {
+      ...createReplayViewModel(),
+      visible: true,
+      source: 'bot-demo',
+      playing: true,
+      progress: 0.4,
+      atMs: 2000,
+      durationMs: 5000,
+      speed: 1,
+    };
+    const renderWith = (over: Partial<ReplayRenderSource> = {}): RenderModel => {
+      const builder = new RenderModelBuilder(DESIGN_W, DESIGN_H);
+      builder.begin();
+      renderReplayPage({ snapshot: null, currentLevel: level, model, safeMetrics: m, ...over }, DEFAULT_PALETTE, builder);
+      return builder.end();
+    };
+    const textsOf = (rm: RenderModel): Array<{ text: string; x: number; y: number; font?: string }> =>
+      rm.commands
+        .filter((c) => c.kind === 'text')
+        .map((c) => c as unknown as { text: string; x: number; y: number; font?: string });
+
+    const base = renderWith();
+    const status = textsOf(base).find((t) => t.text === '演示中');
+    expect(status, '状态牌使用动态布局纵坐标').toBeTruthy();
+    expect(status!.y).toBe(layout.statusCy);
+    expect(status!.font).toBe(UI_FONT.stat);
+    expect(layout.statusCy, '安全区指标生效（与基准档不同）').not.toBe(replayChromeLayout().statusCy);
+
+    // 暂停面板半程帧：容器良构、无 NaN。
+    const half = renderWith({ pauseModalState: 'opening', pauseProgress: 0.5 });
+    expect(checkUiContainerOrder(half.commands)).toEqual([]);
+    expect(half.commands.some((c) => c.kind === 'text' && String((c as { text?: string }).text).includes('NaN'))).toBe(false);
+    const containers = half.commands
+      .filter((c) => c.kind === 'container')
+      .map((c) => (c as unknown as { id: string }).id);
+    expect(containers).toContain('replay-pause:scrim');
+    expect(containers).toContain('replay-pause');
+    expect(containers.indexOf('replay-pause:scrim')).toBeLessThan(containers.indexOf('replay-pause'));
+    // 闭合态不画面板。
+    const closed = renderWith({ pauseModalState: 'closed', pauseProgress: 0 });
+    expect(textsOf(closed).map((t) => t.text)).not.toContain('暂停');
   });
 });
