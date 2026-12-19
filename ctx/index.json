@@ -157282,7 +157282,7 @@
       "path": "production/specs/beads-phase4-release-docs-and-preflight/checklist.md",
       "tokens": 626,
       "lines": 27,
-      "sha256": "43bd689438f1aad24dba424e6daca40ad36fa2076d72779310611ff5d37879d1",
+      "sha256": "d497eda207ad031756cb9505c4d077b706c1c95d6f08f0d59b9c0e44022c5c99",
       "tier": "normal",
       "sections": [
         {
@@ -157307,7 +157307,7 @@
           "startLine": 5,
           "endLine": 10,
           "tokens": 152,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（零 src/ 改动、未触碰 games/beads/",
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（零 src/ 改动、未触碰 games/beads/",
           "keywords": [
             "§4",
             "spec",
@@ -157323,7 +157323,7 @@
           "startLine": 11,
           "endLine": 17,
           "tokens": 175,
-          "summary": "[ ] release-checklist.md 包体数据与 2026-12-19 实测一致（主包 3165.4 KB ",
+          "summary": "[x] release-checklist.md 包体数据与 2026-12-19 实测一致（主包 3165.4 KB ",
           "keywords": [
             "K-035",
             "K-053",
@@ -157339,7 +157339,7 @@
           "startLine": 18,
           "endLine": 23,
           "tokens": 98,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -157646,7 +157646,7 @@
       "path": "production/specs/beads-phase4-release-docs-and-preflight/tasks.md",
       "tokens": 1602,
       "lines": 60,
-      "sha256": "9ee59bf5ae1f227b9d1a985f21db8f7ee6a34bb26149edccf222f1285bec2eba",
+      "sha256": "a452706b150b5407e7b26578f4cffbeade83a6eeb4d7229c172041b971ac3248",
       "tier": "normal",
       "sections": [
         {
@@ -157687,7 +157687,7 @@
           "startLine": 15,
           "endLine": 52,
           "tokens": 1179,
-          "summary": "[ ] Task 1: 实现 preflight:wechat --scheme-a 开关与 Vitest 覆盖",
+          "summary": "[x] Task 1: 实现 preflight:wechat --scheme-a 开关与 Vitest 覆盖",
           "keywords": [
             "Tasks",
             "Task",
