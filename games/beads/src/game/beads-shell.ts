@@ -90,6 +90,7 @@ import {
 } from './beads-game/menu-projection.js';
 import { BeadsGame, type BeadsGameOptions } from './beads-game.js';
 import { LEVELS, levelIdOf } from '../config/levels.js';
+import { LEVEL_DETAIL_TIPS } from '../config/detail-tips.js';
 import type { BeadsLevelRaw } from '../config/levels-data.js';
 // 2026-10-10 #2：墙序改配置文件顺序（恒等），本文件不再按 DI 排序。
 // `[WXG-T-1135]` 详情「双标签」只取 label：difficultyOf 不参与排序 / 分带。
@@ -495,8 +496,10 @@ export class BeadsShell implements Game {
         detailBeadCount: undefined as number | undefined,
         /** `[WXG-T-1343]` 演示选关态（`pick-level` 时按 `_levelsPurpose` 投影；视图据此把 CTA 改「看演示」）。 */
         detailDemo: false,
-        // `[WXG-T-1231]` 详情木牌匠人订单胶囊（仅该关已 3★ 时投影；零热区只读）。
+        // `[WXG-T-1231]` 详情木牌匠人订单胶囊（仅该关已 3★ 且非演示入口时投影；零热区只读）。
         detailArtisanOrder: undefined as DetailArtisanOrderView | undefined,
+        // `[WXG-T-1344]` 详情最底行随机教学提示（每次 `pick-level` 用 services.rng 抽一行投影）。
+        detailTip: undefined as string | undefined,
         /** `[ux v1.57]` 装扮馆二次确认弹窗目标下标与模式。 */
         skinConfirmIndex: -1,
         skinConfirmMode: undefined as SkinConfirmMode | undefined,
@@ -2179,9 +2182,21 @@ export class BeadsShell implements Game {
                 this._viewData.detailTierLabel = diff?.label;
                 this._viewData.detailColorCount = diff?.c;
                 this._viewData.detailBeadCount = diff?.n;
-                // `[WXG-T-1231]` 匠人订单胶囊：仅该关**已 3★** 时投影（未满 3★ 恒 undefined ⇒ 零图元、
-                // 金样本零漂移）。派单走生产 `artisanOrderForLevel`（同关恒定），完成态读 meta 徽记真源。
-                if ((this.play.starsByLevel[levelIdx] ?? 0) >= 3 && this._viewData.detailLevel) {
+                // `[WXG-T-1344]` 教学提示：每次开详情（含演示入口）用注入 rng 抽一行（L4，禁
+                // Math.random）；池空 ⇒ undefined（视图不画）。投影自生成后本次打开内恒定。
+                const tipCount = LEVEL_DETAIL_TIPS.length;
+                if (tipCount > 0) {
+                    const raw = this._services ? this._services.rng.next() : 0;
+                    const tipIdx = Math.min(tipCount - 1, Math.floor(Math.max(0, raw) * tipCount));
+                    this._viewData.detailTip = LEVEL_DETAIL_TIPS[tipIdx];
+                } else {
+                    this._viewData.detailTip = undefined;
+                }
+                // `[WXG-T-1231]` 匠人订单胶囊：仅**正常打关**详情且该关**已 3★** 时投影（未满 3★ 恒
+                // undefined ⇒ 零图元、金样本零漂移）。`[WXG-T-1344]` 用户令：提示性质信息，演示入口
+                // 详情页不显示 ⇒ `_levelsPurpose === 'demo'` 一律不投。派单走生产
+                // `artisanOrderForLevel`（同关恒定），完成态读 meta 徽记真源。
+                if (this._levelsPurpose !== 'demo' && (this.play.starsByLevel[levelIdx] ?? 0) >= 3 && this._viewData.detailLevel) {
                     const uid = levelIdOf(this._viewData.detailLevel);
                     const order = artisanOrderForLevel(
                         uid,
@@ -2929,6 +2944,7 @@ export class BeadsShell implements Game {
         this._viewData.detailBeadCount = undefined;
         this._viewData.detailDemo = false;
         this._viewData.detailArtisanOrder = undefined; // [WXG-T-1231] 关详情 ⇒ 订单胶囊一并清
+        this._viewData.detailTip = undefined; // [WXG-T-1344] 教学提示随详情一并清
     }
 
     /** `[ux v1.57]` 清装扮馆二次确认态。 */

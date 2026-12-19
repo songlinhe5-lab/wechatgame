@@ -47,6 +47,7 @@ import { metaLayout, setMenuBitmapResolver } from '../src/view/meta-view.js';
 import { levelDetailBand } from '../src/view/meta-layout.js';
 import { estimateLabelWidth } from '../src/view/wood-controls.js';
 import { UI_FONT } from '../src/view/ui-theme.js';
+import { LEVEL_DETAIL_TIPS } from '../src/config/detail-tips.js';
 import { renderPlayFrame } from '../src/ui/play-binding.js';
 import { BEADS_AD_PLACEMENTS } from '../src/config/ad-placements.js';
 import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
@@ -145,7 +146,7 @@ function frameOf(shell: BeadsShell) {
 describe('Scenario 1 · M01 详情三星等大下移居中（spec §6-1）', () => {
   afterEach(() => setMenuBitmapResolver());
 
-  it('位图腿：三枚星 blit 恒 58×60 等大、合宽水平中心 = band.cx、星底距难度行顶 ≥ 16', () => {
+  it('位图腿：三枚星 blit 恒 58×60 等大、合宽水平中心 = band.cx、星底距难度行顶 ≥ 8', () => {
     setMenuBitmapResolver(
       (id) => id === LEVEL_DETAIL_TEXTURES.starEmpty || id === LEVEL_DETAIL_TEXTURES.starFilled,
     );
@@ -174,40 +175,52 @@ describe('Scenario 1 · M01 详情三星等大下移居中（spec §6-1）', () 
     const totalW = 3 * starW + 2 * LEVEL_DETAIL_GEO.stars.gap;
     expect(xs[2]! + starW - xs[0]!, '合宽 = 3×58+2×12').toBe(totalW);
     expect((xs[0]! + xs[2]! + starW) / 2, '合宽水平中心 = band.cx').toBeCloseTo(band.cx, 6);
-    // 与第二行难度净空：星底缘严格高于难度行顶 ≥ 16（y-up；420 vs 386+11=397 ⇒ 23）。
-    expect(stars[0]!.y! - (band.infoCy + 11), '星底 − 难度行顶 ≥ 16').toBeGreaterThanOrEqual(16);
+    // 与第二行难度净空：星底缘严格高于难度行顶 ≥ 8（y-up；420 vs 396+14=410 ⇒ 10）。
+    expect(stars[0]!.y! - (band.infoCy + 14), '星底 − 难度行顶 ≥ 8').toBeGreaterThanOrEqual(8);
     // 珠面底缘 = band.trayY 单源自证（完整轮廓判据住 level-detail-showcase §3/§4）。
     expect(band.trayY, '珠面台面 = 橱窗底缘 + thumbRise（tuning 单源）').toBe(
       band.showcaseY + LEVEL_DETAIL_CONTENT_BAND.thumbRise,
     );
   });
 
-  it('信息行横向越框门：逐关实测难度行与第三行外缘 ≤ 玻璃内腔半宽 − 16（单列居中）', () => {
+  it('信息行横向越框门：逐关实测难度行 / 第三行 / 全部教学提示外缘 ≤ 玻璃内腔半宽 − 16（单列居中）', () => {
     // 预算真源 = 橱窗位图 469 宽的**玻璃内腔 ≈422**（半宽 211 = 珠面上限 360 + 左右各 31，
     // 见 `level-detail.ts::thumbFit` 注的 `ui_detail_showcase@2x` 实扫），⛔ 不是 581 木牌档。
     const CAVITY_HALF = Math.round(LEVEL_DETAIL_GEO.showcase.w * (422 / 469) / 2);
     const MARGIN = 16;
-    const half = (t: string) => estimateLabelWidth(t, UI_FONT.cell) / 2;
+    const half = (t: string, font: string) => estimateLabelWidth(t, font) / 2;
     let worstDiff = 0;
     let worstThird = 0;
-    let worstSample = '';
+    let worstThirdSample = '';
+    let worstTip = 0;
+    let worstTipSample = '';
     for (const level of LEVELS) {
       const d = difficultyOf(level);
       const minutes = Math.max(1, Math.round(level.time / 60));
-      // 两串与视图逐字同形（`meta-level-detail-page.ts`）：⛔ 改视图文案必同批改本构造串。
-      const diffHalf = half(`难度：${d.label}`);
-      const third = `${d.c}色·${d.n}豆 · 约 ${minutes} 分钟`;
-      const thirdHalf = half(third);
+      // 三串与视图逐字同形（`meta-level-detail-page.ts`）：⛔ 改视图文案必同批改本构造串。
+      const diffHalf = half(`难度：${d.label}`, UI_FONT.detailDifficulty);
+      const third = `${d.c}色·${d.n}豆·约${minutes}分钟`;
+      const thirdHalf = half(third, UI_FONT.cell);
       if (diffHalf > worstDiff) worstDiff = diffHalf;
       if (thirdHalf > worstThird) {
         worstThird = thirdHalf;
-        worstSample = third;
+        worstThirdSample = third;
+      }
+    }
+    for (const tip of LEVEL_DETAIL_TIPS) {
+      const w = half(tip, UI_FONT.detailHint);
+      if (w > worstTip) {
+        worstTip = w;
+        worstTipSample = tip;
       }
     }
     expect(worstDiff, `难度行半宽 ≤ ${CAVITY_HALF - MARGIN}（内腔半宽 211 − 净距 16）`).toBeLessThanOrEqual(
       CAVITY_HALF - MARGIN,
     );
-    expect(worstThird, `第三行半宽 ≤ ${CAVITY_HALF - MARGIN}（最宽样本 ${worstSample}）`).toBeLessThanOrEqual(
+    expect(worstThird, `第三行半宽 ≤ ${CAVITY_HALF - MARGIN}（最宽样本 ${worstThirdSample}）`).toBeLessThanOrEqual(
+      CAVITY_HALF - MARGIN,
+    );
+    expect(worstTip, `教学提示半宽 ≤ ${CAVITY_HALF - MARGIN}（最宽样本 ${worstTipSample}）`).toBeLessThanOrEqual(
       CAVITY_HALF - MARGIN,
     );
   });

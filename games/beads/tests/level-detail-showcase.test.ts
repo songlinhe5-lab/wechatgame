@@ -43,7 +43,7 @@ describe('[WXG-T-1179] 橱窗说明行缺省', () => {
         const cmds = frame(() => false);
         const texts = cmds.filter((c) => c.kind === 'text').map((c) => (c as { text?: string }).text ?? '');
         expect(texts.some((t) => t.includes('色·')), '色豆字段缺省 ⇒ 不画色豆段').toBe(false);
-        expect(texts.some((t) => /^约 \d+ 分钟$/.test(t)), '第三行回退为仅约时长').toBe(true);
+        expect(texts.some((t) => /^约\d+分钟$/.test(t)), '第三行回退为仅约时长').toBe(true);
     });
 });
 

@@ -1,6 +1,6 @@
 # UX 规格 · 关卡详情弹窗（Level Detail Dialog）· beads
 
-- 项目：`games/beads` · 版本 **v1.3（2026-12-19 · WXG-T-1344）**：**移除道具信息**，信息带改三行——第一行三颗星放大突出（58×60 / 净距 12）、第二行难度、第三行 `N色·M豆 · 约 X 分钟`；演示态主钮保持通用 confirm 钮；v1.2（2026-12-19 · WXG-T-1344）道具行紧凑单行；v1.1（2026-11-29 · WXG-T-1135）双标签（难度 + 时长）；v1.0（2026-11-08 · WXG-T-604）首版。**Figma 单源重排**——稿面数据全量取回后，替换旧「纸面板 600×720」版式；本文只写「稿面读数 + 落地映射 + 偏差」，几何单源在代码侧 `src/config/tuning/level-detail.ts`（绘制与热区共读，⛔ 本文不另抄一份数字表当第二真源）。
+- 项目：`games/beads` · 版本 **v1.4（2026-12-19 · WXG-T-1344）**：信息四行——星 58×60 / 难度 `bold 28` 突出 / 第三行 `N色·M豆·约X分钟` 弱化 / 最底随机教学提示最弱；匠人订单仅正常详情显示（演示不投）；演示 CTA 通用 confirm 钮 280×76；v1.3 移出道具改三行；v1.2 道具紧凑行；v1.1 双标签；v1.0 首版。**Figma 单源重排**——稿面数据全量取回后替换旧「纸面板 600×720」版式；本文只写「稿面读数 + 落地映射 + 偏差」，几何单源在代码侧 `src/config/tuning/level-detail.ts`（绘制与热区共读，⛔ 本文不另抄数字表当第二真源）。
 - **设计真源**：Figma 文件 `PBIK3RbfGlfzFsAnd97ZsP` · 页 `84:36 关卡详情弹窗 v25b` · 帧 `92:36 抠图层`（750×1334）。稿面导出于 2026-11-08 复验（`node 92:36` 重取一遍，几何零漂移）。
 - **坐标口径**：帧原点在画布 `(−63,+22)` ⇒ 下文所有坐标已扣除该偏移，口径 = **帧内 750×1334、y 向下**。代码口径 = y 向上、`box.y` = 下缘，换算 `yUpBottom = 1334 − yDown − h`；逐机位移只加在木牌下缘（`dialogShiftY()`），内容偏移一律相对牌下缘。
 - **本文射程**：选关页点格 → 关卡详情弹窗（`level-detail` overlay）的版面、文案、资产、数据与热区。**不射程**：选关页本体（`arc-level-select-spec.md`）、玩法开局扣心语义（`systems-index §3.14`）、菜单弹窗通用壳（`gdd/meta-ui.md`）。
@@ -128,18 +128,18 @@
 | 面板 | `blit(plaque)` | `rect(panel, r=UI_CONTAINER.radiusPanel 24)` |
 | 星 | 3 次 `blit`（实心 / 空心按得星，58×60） | `STAR_LABELS` 文字（`★★☆` / `☆☆☆`，`UI_FONT.detailStar` 48 粗体，居中于星行） |
 | 开始 | `blit(start)` | `drawButton('accent', 文案)` |
-| 演示态 CTA | —（跳过烘焙位图） | 模版 `extraButtons` 通用对话框 confirm 木面钮（`UI_FONT.button` / 同 start-detail 300×142 几何） |
+| 演示态 CTA | —（跳过烘焙位图） | 模版 `extraButtons` confirm 木面钮（`UI_FONT.label` / 通用 280×76，居中于 start-detail 热区） |
 | 关闭 | 程序化内嵌凹槽（§4.2，无位图腿） | 同左 |
 
 ## 9. 偏差登记（有意为之，非缺陷）
 
 1. **「关闭」为产品补钮**：稿面无出口。在木牌右上角框内内嵌 38² 深实底凹槽（§4.2：3px 框槽 + 米白 ✕，刚好盖住角铆钉，无内壁阴影），并支持点木牌外空白关闭；不动稿面其它件。
 2. **橱窗不吃稿内猫图**：`123:3` 是设计稿占位素材，运行时按关卡 pattern 画缩略（数据驱动 + 省 190 KB）。
-3. **标题字族 / 信息行字号**：系统字替代 Chiron；信息行统一 22（可读地板，旧稿时限 14 升档）；第三行合并色豆与时长、居中于内容轴（旧稿时限左缘锚 x=482 退场）。
+3. **标题字族 / 信息行字号**：系统字替代 Chiron；信息带分档：难度 `bold 28`、其它 `22`、提示 `18`（均居中 `band.cx`；旧稿时限 14 升档并入第三行，旧左缘锚 x=482 退场）。
 4. **角标贴边统一**：稿中第三枚角标比另两枚高 2px（`137:43` y=910）；稿面留档，实现随道具信息移除（见 §9-7）。
 5. **弹窗无独立遮罩层**：稿面背景是整屏场景图；运行时沿用弹窗通用遮罩浓度（`UI_SCRIM`）。
 6. **标题内阴影未落、投影 blur 分端**：稿面两枚 `INNER_SHADOW`（内高光 / 内暗边）不实现；`DROP_SHADOW` 走 `TextCommand.shadow` —— Canvas 含 blur 3，Cocos `Label` 无阴影 API 只落偏移副本，SVG 双 text 不含 blur（参数见 §4.1）。
-7. **详情页不放道具信息 + 信息三行（WXG-T-1344 · 用户 2026-12-19 拍板）**：用户令「不要放道具信息；第一行三颗星显示放大突出，第二行难度信息，第三行再是别的信息」。三行均居中于 `band.cx`：① 星行放大 **58×60 / 净距 12**（合宽 198，`starsRise=158`，旧 36×34 退场）；② 难度行 `infoRise=64`（`难度：<label>`，缺省不画）；③ 第三行 `captionRise=26`（`N色·M豆 · 约 X 分钟`，色豆字段缺省只显时长）。道具行（含旧紧凑单行、`LEVEL_DETAIL_GEO.items` / `powerupStocks` 投影）整体移除；「开始」顶距第三行底 23。
+7. **详情页不放道具 + 信息四行（WXG-T-1344 · v1.4 用户 2026-12-19 令）**：四行均居中 `band.cx`：① 星行放大 **58×60 / 净距 12**（`starsRise=158`，旧 36×34 退场）；② 难度 `infoRise=74`（`难度：<label>`，`UI_FONT.detailDifficulty` bold28 + 全墨 `plateTitleInk`，缺省不画）；③ 第三行 `captionRise=42`（`N色·M豆·约X分钟`，`UI_FONT.cell` + `LEVEL_DETAIL_TEXT_ALPHA.caption(0.68)` 弱化；色豆缺省只显 `约X分钟`）；④ 教学提示 `tipRise=16`（`UI_FONT.detailHint` 18px + `tip` alpha 0.5 最弱；shell 每次开详情用 `services.rng` 从 `config/detail-tips.ts::LEVEL_DETAIL_TIPS` 抽一行投 `detailTip`）。匠人订单（`detailArtisanOrder`）属提示信息：仅正常打关详情且已 3★ 显示，演示入口不投。道具行（`LEVEL_DETAIL_GEO.items` / `powerupStocks`）整体移除；「开始」顶距提示行底 15。
 
 ## 10. 开放项
 
@@ -194,12 +194,12 @@
 
 ### 13.2 版式（帧内 y 向下；实现 y 向上，偏移相对牌下缘）
 
-| 件 | 位置（现行 v1.3） | 字号 / 色 | 说明 |
+| 件 | 位置（v1.4） | 字号 / 色 | 说明 |
 |---|---|---|---|
-| 难度行 | 第二行，中线 `band.infoCy`（严格居中） | `UI_FONT.cell`(22) / `palette.plateTitleInk` | `难度：简单 / 中等 / 难 / 超难` |
-| 时长段 | 并入第三行 `band.captionCy` | 同上 | `约 X 分钟`，由 `时限：mm:ss` 改；与色豆段以 ` · ` 连接 |
+| 难度行 | 第二行 `band.infoCy`（居中） | `UI_FONT.detailDifficulty`(bold 28) / `plateTitleInk` 全墨 | `难度：简单 / 中等 / 难 / 超难`（第一视觉重心） |
+| 时长段 | 并入第三行 `band.captionCy` | `UI_FONT.cell`(22) / `plateTitleInk` × 0.68 | `约X分钟`（原 `时限：mm:ss`），与色豆段以 `·` 紧凑连接 |
 
-- 原 v1.1 版式（`难度` ｜ `★★★` ｜ `约 X 分钟` 三件同排，左/中/右锚）已随 WXG-T-1344 退场；现行三行纵向排列（星行 → 难度 → 其它信息），均严格居中，详见 §9-7。
+- 原 v1.1 同排三件版式已退场；现行四行纵向居中排列（星 → 难度 → 其它信息 → 提示），详见 §9-7。
 - 对比度：沿用现役「时限」同色同底（木牌 / 玻璃上已有先例），⛔ 不新增 hex。
 
 ### 13.3 数据契约
@@ -214,7 +214,7 @@
 
 ### 13.4 验收
 
-1. 三行不重叠：星行（58×60）→ 难度行 → 第三行（色豆 · 时长），行间净空 ≥16；含 `largeText` 档。
+1. 四行不重叠（星 → 难度 → 第三行 → 提示）：净空门 ≥8 / ≥6 / ≥5，提示底距橱窗底 ≥6、距开始钮顶 ≥12；含 `largeText` 档。
 2. A06 九关逐关：P1/P2/P4 `难度：简单`，P3/P5/P7 `难度：中等`，P6/P8 `难度：难`，P9 `难度：超难`。
 3. 时长取整：`111s → 约 2 分钟`、`573s → 约 10 分钟`；`X` 最小 1。
 4. `detailLevel` 缺省 ⇒ 整页不画（既有前置不变）。
@@ -225,10 +225,9 @@
 - 详情页不再显示精确 `时限：mm:ss`，改 `约 X 分钟`；精确值仍在 `level.time` 与开局档位。若 3★ 规划需要精确秒，回退为 `时限：mm:ss`（一行改）。
 - 选关格不加第二维：编号牌 65×35 + 星带 + 珠面槽 142×99 已占满，另批再议。
 
-## 14. 第三行「N色·M豆 · 约 X 分钟」（WXG-T-1179 · 2026-12-05 用户拍板；v1.3 WXG-T-1344 合并）
+## 14. 第三行「N色·M豆·约X分钟」（WXG-T-1179；v1.4 精简弱化）
 
-- **动机**：§13 双标签只给档名与约时长，缺**精确期望**（用户 TODO-LV-03「详情页看不到这关要几色几豆」）。副标题追加案已被否，落位 = **第三行说明行**（难度行之下、开始钮之上）。
-- **几何**：与难度行同列居中（`band.cx`），第三行中线 `captionRise=26`（字面距橱窗底缘 15、距难度行底 16、距开始钮顶 23；坐标单源 `level-detail.ts`，⛔ 本文不另抄）。
-- **数据**：shell 开详情时投影 `detailColorCount` / `detailBeadCount`（= 同一次 `difficultyOf(level)` 的 `.c` / `.n`，与 `detailTierLabel` 同批，⛔ 二次计算）；视图 ⛔ 自查关表（L5）。任一缺省 ⇒ 只显 `约 X 分钟`。
-- **文案**：`` `${c}色·${n}豆 · 约 ${minutes} 分钟` ``（无空格色豆口径沿用 R4）；`UI_FONT.cell` / `palette.plateTitleInk` / center/middle；⛔ 不读 `largeText`（同 §13 双标签）。
-- **验收**：`meta-level-detail.test.ts` 钉恰一条居中 + 三行净空；`level-detail-showcase.test.ts` 钉字段缺省只显时长；`detail-pause-assist.test.ts` Scenario 1 逐关越框门（单列半宽 ≤ 玻璃内腔半宽 211 − 16）。
+- 动机：§13 双标签缺精确期望（TODO-LV-03）⇒ 落第三行（难度行下、提示行上）。
+- 几何/数据：`band.cx` / `captionRise=42`（单源 `level-detail.ts`）；shell 同批投 `detailColorCount` / `detailBeadCount`（`difficultyOf(level)` 的 `.c` / `.n`），任一缺省只显 `约X分钟`；视图 ⛔ 自查关表（L5）。
+- 文案：`` `${c}色·${n}豆·约${minutes}分钟` ``，`UI_FONT.cell` / `withAlpha(plateTitleInk, LEVEL_DETAIL_TEXT_ALPHA.caption)` / center/middle，⛔ 不读 `largeText`。
+- 验收：`meta-level-detail`（恰一条居中 + 四行净空 + 取色层级）；`level-detail-showcase`（缺省只显时长）；`detail-pause-assist` Scenario 1（越框门含全部提示）。

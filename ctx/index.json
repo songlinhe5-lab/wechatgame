@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "2c110ea70cd9364216623def8009dfd7e3f979326a3aabff6faf30fea2b088b0",
+      "sha256": "33bfc26a99327152ac4994d9d75998de29948a712eb785f1b065ce69c9467c50",
       "tier": "normal",
       "sections": [
         {
@@ -449,7 +449,7 @@
           "startLine": 1,
           "endLine": 150,
           "tokens": 4582,
-          "summary": "生成：2026-12-19 · 由 tools/scripts/build-context-index.mjs 自动生成",
+          "summary": "生成：2026-12-20 · 由 tools/scripts/build-context-index.mjs 自动生成",
           "keywords": [
             "ctx",
             "BUDGET",
@@ -47853,18 +47853,18 @@
     },
     {
       "path": "games/beads/design/ux/level-detail-spec.md",
-      "tokens": 7966,
-      "lines": 234,
-      "sha256": "1ba33ffa0f6804c55d1b325ac7802630fb8005e6025b6fb41a3283140d383782",
+      "tokens": 7852,
+      "lines": 233,
+      "sha256": "241b907ef338fc556a61b19602aea45f068c8b4d748bd6fa75c3abc0021d12ba",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§UX 规格 · 关卡详情弹窗（Level Detail Dialog）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 235,
-          "tokens": 7947,
-          "summary": "项目：games/beads · 版本 v1.3（2026-12-19 · WXG-T-1344）：移除道具信息，信息带",
+          "endLine": 234,
+          "tokens": 7832,
+          "summary": "项目：games/beads · 版本 v1.4（2026-12-19 · WXG-T-1344）：信息四行——星 58",
           "keywords": [
             "Level",
             "Detail",
@@ -48002,7 +48002,7 @@
           "level": 2,
           "startLine": 124,
           "endLine": 133,
-          "tokens": 171,
+          "tokens": 170,
           "summary": "面板 blit(plaque) rect(panel, r=UI_CONTAINER.radiusPanel 24)",
           "keywords": [
             "blit",
@@ -48018,7 +48018,7 @@
           "level": 2,
           "startLine": 134,
           "endLine": 143,
-          "tokens": 571,
+          "tokens": 632,
           "summary": "1. 「关闭」为产品补钮：稿面无出口。在木牌右上角框内内嵌 38² 深实底凹槽（§4.2：3px 框槽 + 米白 ✕，刚",
           "keywords": [
             "§4.2",
@@ -48105,15 +48105,15 @@
           "level": 3,
           "startLine": 195,
           "endLine": 204,
-          "tokens": 212,
-          "summary": "难度行 第二行，中线 band.infoCy（严格居中） UI_FONT.cell(22) / palette.plat",
+          "tokens": 202,
+          "summary": "难度行 第二行 band.infoCy（居中） UI_FONT.detailDifficulty(bold 28) / ",
           "keywords": [
             "band",
             "infoCy",
             "UI_FONT",
-            "cell",
-            "palette",
-            "plat"
+            "detailDifficulty",
+            "bold",
+            "版式"
           ]
         },
         {
@@ -48137,10 +48137,9 @@
           "level": 3,
           "startLine": 215,
           "endLine": 222,
-          "tokens": 150,
-          "summary": "1. 三行不重叠：星行（58×60）→ 难度行 → 第三行（色豆 · 时长），行间净空 ≥16；含 largeText ",
+          "tokens": 159,
+          "summary": "1. 四行不重叠（星 → 难度 → 第三行 → 提示）：净空门 ≥8 / ≥6 / ≥5，提示底距橱窗底 ≥6、距开始钮",
           "keywords": [
-            "largeText",
             "验收"
           ]
         },
@@ -48158,19 +48157,19 @@
           ]
         },
         {
-          "anchor": "§14 第三行「N色·M豆 · 约 X 分钟」（WXG-T-1179 · 2026-12-05 用户拍板；v1.3 WXG-T-1344 合并）",
+          "anchor": "§14 第三行「N色·M豆·约X分钟」（WXG-T-1179；v1.4 精简弱化）",
           "level": 2,
           "startLine": 228,
-          "endLine": 235,
-          "tokens": 358,
-          "summary": "动机：§13 双标签只给档名与约时长，缺精确期望（用户 TODO-LV-03「详情页看不到这关要几色几豆」）。副标题追加",
+          "endLine": 234,
+          "tokens": 213,
+          "summary": "动机：§13 双标签缺精确期望（TODO-LV-03）⇒ 落第三行（难度行下、提示行上）。",
           "keywords": [
             "§13",
             "WXG",
             "TODO",
             "第三行",
             "分钟",
-            "用户拍板"
+            "精简弱化"
           ]
         }
       ]

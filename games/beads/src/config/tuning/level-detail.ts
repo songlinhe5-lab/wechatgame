@@ -88,23 +88,31 @@ export const LEVEL_DETAIL_TITLE_SHADOW = { dx: 6, dyDown: 5, blur: 2, alpha: 0.5
  * 运行时消费 = `meta-layout.ts::levelDetailBand()` 按当前 `content` 派生绝对坐标）：
  * - 副标题中心 = content 顶缘 − `subtitleTop`；橱窗顶缘 = 副标题带下缘 − `showcaseGapTop`；
  * - 橱窗 `469×580`（稿 638 收窄入框，宽度沿用 {@link LEVEL_DETAIL_GEO}.showcase.w）；
- * - `[WXG-T-1344]` 信息三行（用户 2026-12-19 令）：**第一行三颗星放大突出**（`starsRise` 158，
- *   顶缘 y_up=480，占 420..480）+ **第二行难度**（`infoRise` 64，中线 y_up=386）+ **第三行其它信息**
- *   （`captionRise` 26，中线 y_up=348，`N色·M豆 · 约 X 分钟`）；道具行已移除（详情页不放道具）。
- *   三行均按**橱窗下缘上抬量**排布；「开始」底缘贴 `content.y`（顶 y_up=314，距第三行底 23）。
+ * - `[WXG-T-1344]` 信息四行（用户 2026-12-19 令）：① **第一行三颗星放大突出**（`starsRise` 158，
+ *   顶缘 y_up=480，占 420..480）；② **第二行难度**（`infoRise` 74，中线 y_up=396，`bold 28` 主墨）；
+ *   ③ **第三行其它信息**（`captionRise` 42，中线 y_up=364，紧凑 `N色·M豆·约X分钟` + 弱化墨）；
+ *   ④ **最底行教学提示**（`tipRise` 16，中线 y_up=338，18px + 最弱墨，随机一行）；道具行已移除。
+ *   四行均按**橱窗下缘上抬量**排布；「开始」底缘贴 `content.y`（顶 y_up=314，距提示行底 15）。
  * ⚠ 拍板值下大钮侧净距实取 7px（副标侧取足 12，⛔ 压字优先规避），登记见 tasks 批注。
  */
 export const LEVEL_DETAIL_CONTENT_BAND = Object.freeze({
     subtitleTop: -7,       // 副标题中心 y_up=1000（Figma 718:356 cyDown=334）
     subtitleHalf: 16,      // 32px 行半高（Figma 718:356 h=32）
     showcaseGapTop: -7,    // 橱窗顶缘 y_up=991（Figma 718:357 yDown=343）
-    showcaseH: 669,        // Figma 718:357（528×669，保证下方三行内容全部落在橱窗内）
+    showcaseH: 669,        // Figma 718:357（528×669，保证下方四行内容全部落在橱窗内）
     thumbRise: 223,        // 珠面底缘（托盘接触线）= 橱窗底缘 + 223（Figma 718:358 底缘 yDown=789 ⇒ y_up=545）
-    captionRise: 26,       // 第三行「N色·M豆 · 约 X 分钟」中线 = 橱窗底缘 + 26（y_up=348，字面 337..359；距底缘 15、距开始顶 23）
+    tipRise: 16,           // 第四行教学提示中线 = 橱窗底缘 + 16（y_up=338，18px 占 329..347；距第三行底 6、距底缘 7）
+    captionRise: 42,       // 第三行「N色·M豆·约X分钟」中线 = 橱窗底缘 + 42（y_up=364，22px 占 353..375；距底缘 31）
     starsRise: 158,        // 第一行星行顶缘（58×60）= 橱窗底缘 + 158（y_up=480，占 158..98）
-    infoRise: 64,          // 第二行难度信息中线 = 橱窗底缘 + 64（y_up=386）
-    startShiftY: -27,      // 「开始」主钮（300×142 @yDown=1020 ⇒ y_up=172，顶 314 距橱窗底 322 留 8px）
+    infoRise: 74,          // 第二行难度中线 = 橱窗底缘 + 74（y_up=396，bold 28 占 382..410；距星底 10、距第三行顶 7）
+    startShiftY: -27,      // 「开始」主钮（300×142 @yDown=1020 ⇒ y_up=172，顶 314 距提示行底 15）
 } as const);
+
+/**
+ * `[WXG-T-1344]` 详情信息带弱化墨透明度（主墨 = `palette.plateTitleInk`）：难度行 1.0（全墨）→
+ * 其它信息 `caption` 0.68 → 教学提示 `tip` 0.5（信息最弱）。视图与「越框门 / 层级」测试共读本表。
+ */
+export const LEVEL_DETAIL_TEXT_ALPHA = Object.freeze({ caption: 0.68, tip: 0.5 } as const);
 
 /**
  * 关卡详情位图 `textureId`（宿主注册表键；正本 = `design/art/final/assets/detail/`，均 @2x）。

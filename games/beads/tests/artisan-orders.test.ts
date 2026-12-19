@@ -493,6 +493,21 @@ describe('[WXG-T-1231] Scenario 5 · 详情木牌胶囊（零热区 / 防重叠 
     expect(cmds.some((c) => c.kind === 'rect' && c.w === 396 && c.h === 34), '零胶囊几何').toBe(false);
   });
 
+  it('[WXG-T-1344] 演示入口开详情：即使该关已 3★ 也不投匠人订单（提示信息仅正常打关详情显示）', () => {
+    const shell = detailRig([0, 0, 0, 0, 0, 0, 0, 0, 3]);
+    const demoBtn = metaLayout('none', WALL_ROWS, shell.menuAnchors).buttons.find((b) => b.id === 'bot-demo');
+    expect(demoBtn, '主菜单有演示入口').toBeDefined();
+    expect(shell.tapMeta(demoBtn!.box.x + demoBtn!.box.w / 2, demoBtn!.box.y + demoBtn!.box.h / 2)).toBe(true);
+    expect(shell.overlay, '演示入口先进选关').toBe('levels');
+    const [x, y] = detailCenter(shell, 8);
+    expect(shell.tapMeta(x, y)).toBe(true);
+    expect(shell.overlay).toBe('level-detail');
+    for (let i = 0; i < 40; i += 1) shell.update(1 / 60);
+    const cmds = renderShell(shell);
+    expect(cmds.some((c) => (c.text ?? '').includes('匠人')), '演示详情零订单文案').toBe(false);
+    expect(cmds.some((c) => c.kind === 'rect' && c.w === 396 && c.h === 34), '演示详情零胶囊几何').toBe(false);
+  });
+
   it('已 3★ 开详情 ⇒ 胶囊恰一条：未达成暖木 / 已达成烫金，几何严格落在净空带内且不越橱窗内腔', () => {
     // 未达成（徽记空）
     const shell = detailRig([0, 0, 0, 0, 0, 0, 0, 0, 3]);

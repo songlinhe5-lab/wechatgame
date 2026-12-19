@@ -40,6 +40,16 @@ export const UI_FONT = {
      */
     detailStar: 'bold 48px sans-serif',
     /**
+     * `[WXG-T-1344]` 关卡详情信息行①·难度 28 粗体（信息带第一视觉重心）：用户令
+     * 「精简并突出难度，其他信息弱化显示」⇒ 比说明行（22）高一档 + 粗体；⛔ 不复用
+     * `labelBold`（资源条数值专用，同 `detailTitle` 分族判例）。
+     */
+    detailDifficulty: 'bold 28px sans-serif',
+    /**
+     * `[WXG-T-1344]` 关卡详情信息带最底·教学提示 18 常规（信息最弱，配低透明度墨色）。
+     */
+    detailHint: '18px sans-serif',
+    /**
      * `[WXG-T-602]` 计数角标 14 粗体（Figma 道具可用数 24×24 chip 内 14 Inter Bold）。
      * 属**数字徽章**而非正文：高对比（深底亮字）下 14 可读；⛔ 不当正文档外溢。
      */

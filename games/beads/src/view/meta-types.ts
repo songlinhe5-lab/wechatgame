@@ -323,6 +323,11 @@ export interface MetaViewData {
      * shell 投影；未满 3★ / 关闭详情恒 `undefined` ⇒ 零图元、金样本零漂移。
      */
     readonly detailArtisanOrder?: DetailArtisanOrderView;
+    /**
+     * `[WXG-T-1344]` 详情最底行教学提示（`LEVEL_DETAIL_TIPS` 随机一行）：shell 每次开详情
+     * （`pick-level`）用 `services.rng` 抽一行投影，视图 ⛔ 自查池（L5）；缺省 ⇒ 不画提示行。
+     */
+    readonly detailTip?: string;
     /** `[ux v1.57]` 装扮馆二次确认弹窗（`skin-confirm`）：目标皮肤下标与确认模式（购买解锁 / 切换穿戴）。 */
     readonly skinConfirmIndex?: number;
     readonly skinConfirmMode?: SkinConfirmMode;

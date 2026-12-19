@@ -1,7 +1,10 @@
 /**
  * `[WXG-T-602]` 关卡详情弹窗（Figma「关卡详情弹窗 v25b」· 文件 `PBIK3RbfGlfzFsAnd97ZsP` · 节点 `92:36`）：
- * 木牌容器 + 板标题 + 副标题（大关名·第 N 关）+ 橱窗缩略 + 三行信息（星行放大 / 难度 / 色豆·时长）+ 开始。
- * `[WXG-T-1344]` 用户 2026-12-19 令：**不放道具信息**；第一行三颗星放大突出、第二行难度、第三行其它信息。
+ * 木牌容器 + 板标题 + 副标题（大关名·第 N 关）+ 橱窗缩略 + 四行信息（星行放大 / 难度突出 /
+ * 色豆·时长弱化 / 随机教学提示最弱）+ 开始。
+ * `[WXG-T-1344]` 用户 2026-12-19 令：**不放道具信息**；第一行三颗星放大突出、第二行难度
+ * （bold 28 全墨突出）、第三行其它信息精简弱化、最底一行随机教学提示（最弱）。
+ * 演示入口（`detailDemo`）不投匠人订单，CTA 改通用对话框 confirm 钮（280×76 通用尺寸）。
  *
  * `[WXG-T-1220 §3.1-1 / §3.2-2]` 包 2：外壳切 `drawDialogTemplate('tall', 0 钮, clipContent:true)`
  * —— 底板 / 标题 / 右上 ✕ / 动效全由模版托管；内容带落位改读 `levelDetailBand()`
@@ -13,7 +16,8 @@
  * 数据腿：`MetaViewData.detailLevelIndex` / `detailLevel` / `detailChapterTitle` / `starsByLevel` / `detailTierLabel` / `detailColorCount` / `detailBeadCount`（L5；道具存量不再消费）。
  */
 
-import { BEAD_GAP, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXTURES } from '../config/tuning.js';
+import { BEAD_GAP, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXT_ALPHA, LEVEL_DETAIL_TEXTURES } from '../config/tuning.js';
+import { DIALOG_BUTTON_ROW } from '../config/tuning/dialog.js';
 import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
 import { type RenderModelBuilder } from '@wxgame/framework';
 import { withAlpha, type BeadsPalette } from './palette.js';
@@ -41,10 +45,12 @@ let _detailPalette: BeadsPalette | null = null;
 /**
  * `[WXG-T-1344]` 演示态「看演示」特化写槽（`[WXG-T-1222 后续]` `extraButtons` 先例）：
  * 复用通用对话框 confirm 木面钮，⛔ 不再在内容腿用 `drawButton('accent')` 自绘。
- * 仅 `detailDemo === true` 时可见（正常关仍用烘焙「开始游戏」位图 / 缺图回退）。
+ * 几何 / 字号同通用底部单钮档（`DIALOG_BUTTON_ROW.one.w`×`btnH`、`UI_FONT.label`），居中于
+ * 「开始」热区中心（正常关仍用烘焙「开始游戏」300×142 位图 / 缺图回退）。
+ * 仅 `detailDemo === true` 时可见。
  */
 const DETAIL_EXTRA_BUF: DialogExtraButtonSpec[] = [
-    { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.button, x: 0, y: 0, w: 0, h: 0, visible: false },
+    { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.label, x: 0, y: 0, w: 0, h: 0, visible: false },
 ];
 
 /** 内容腿：全部落位 = `levelDetailBand()` 静止坐标过 `frame*`（静息帧恒等，零漂移）。 */
@@ -148,11 +154,12 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
     }
 
     // `[WXG-T-1344]` 第二行难度信息（`band.infoCy`，严格居中于 band.cx）：色数档由 shell 投影
-    // `detailTierLabel`（缺省不画，⛔ 视图自查关表）。
+    // `detailTierLabel`（缺省不画，⛔ 视图自查关表）。信息带第一视觉重心 = `detailDifficulty`（bold 28）
+    // + 全墨 `plateTitleInk`（用户令「突出难度」）。
     if (data.detailTierLabel) {
         builder.text(frameX(geo, band.cx), frameY(geo, band.infoCy), `难度：${data.detailTierLabel}`, {
             fill: palette.plateTitleInk,
-            font: frameFont(geo, UI_FONT.cell),
+            font: frameFont(geo, UI_FONT.detailDifficulty),
             align: 'center',
             baseline: 'middle',
         });
@@ -187,21 +194,34 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
         });
     }
 
-    // `[WXG-T-1344]` 第三行其它信息（`band.captionCy`，严格居中于 band.cx）：色数 / 豆数 + 约时长合并为
-    // 单串（`N色·M豆 · 约 X 分钟`）；色豆字段缺省 ⇒ 只显约时长（shell 投影，⛔ 视图自查关表 / 不读 largeText）。
-    // 无空格色豆口径沿用 `[WXG-T-1248 R4]`；⛔ 改本串须同批改 `detail-pause-assist` 越框门内的构造串。
+    // `[WXG-T-1344]` 第三行其它信息（`band.captionCy`，严格居中于 band.cx）：精简为紧凑单串
+    // `N色·M豆·约X分钟`（去空格），font 22 + 弱化墨 `plateTitleInk × LEVEL_DETAIL_TEXT_ALPHA.caption`；
+    // 色豆字段缺省 ⇒ 只显 `约X分钟`（shell 投影，⛔ 视图自查关表 / 不读 largeText）。
+    // ⛔ 改本串须同批改 `detail-pause-assist` 越框门内的构造串。
     const minutes = Math.max(1, Math.round(level.time / 60));
-    const timeText = `约 ${minutes} 分钟`;
+    const timeText = `约${minutes}分钟`;
     const caption =
         data.detailColorCount !== undefined && data.detailBeadCount !== undefined
-            ? `${data.detailColorCount}色·${data.detailBeadCount}豆 · ${timeText}`
+            ? `${data.detailColorCount}色·${data.detailBeadCount}豆·${timeText}`
             : timeText;
     builder.text(frameX(geo, band.cx), frameY(geo, band.captionCy), caption, {
-        fill: palette.plateTitleInk,
+        fill: withAlpha(palette.plateTitleInk, LEVEL_DETAIL_TEXT_ALPHA.caption),
         font: frameFont(geo, UI_FONT.cell),
         align: 'center',
         baseline: 'middle',
     });
+
+    // `[WXG-T-1344]` 第四行（最底）随机教学提示（`band.tipCy`，严格居中于 band.cx）：shell 每次开详情
+    // 用 `services.rng` 抽 `LEVEL_DETAIL_TIPS` 一行投影到 `detailTip`（视图只读）；18px + 最弱墨
+    // `plateTitleInk × LEVEL_DETAIL_TEXT_ALPHA.tip`，⛔ 缺省不画。
+    if (data.detailTip) {
+        builder.text(frameX(geo, band.cx), frameY(geo, band.tipCy), data.detailTip, {
+            fill: withAlpha(palette.plateTitleInk, LEVEL_DETAIL_TEXT_ALPHA.tip),
+            font: frameFont(geo, UI_FONT.detailHint),
+            align: 'center',
+            baseline: 'middle',
+        });
+    }
 
     // 「开始」：稿 326×154 整枚烘字，底缘贴内容框底（band.startX/startY 单源）；
     // 缺图 ⇒ 通用主钮同几何（文案走 `label()` 令牌表）。
@@ -242,12 +262,16 @@ export function drawLevelDetailPage(
     const extra = DETAIL_EXTRA_BUF[0]!;
     extra.visible = data.detailDemo === true;
     if (extra.visible) {
+        // `[WXG-T-1344]` 通用单钮档（宽 `DIALOG_BUTTON_ROW.one.w`=280 / 高 `btnH`=76），
+        // 居中于「开始」热区中心（正常关大钮 300×142 的中心），尺寸与通用对话框按钮一致。
+        const w = DIALOG_BUTTON_ROW.one.w;
+        const h = DIALOG_BUTTON_ROW.btnH;
         extra.label = label('start-detail', data);
         extra.pressed = isPressed(data, 'start-detail');
-        extra.x = band.startX;
-        extra.y = band.startY;
-        extra.w = st.w;
-        extra.h = st.h;
+        extra.x = band.cx - w / 2;
+        extra.y = band.startY + (st.h - h) / 2;
+        extra.w = w;
+        extra.h = h;
     }
     drawDialogTemplate(builder, palette, computeDialogLayout('tall', 0, true), {
         titleKey: 'levelDetail',
