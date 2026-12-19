@@ -26,7 +26,7 @@ function makeBuilder(): RenderModelBuilder {
 }
 
 afterEach(() => {
-    setMenuBitmapResolver(null);
+    setMenuBitmapResolver(undefined);
 });
 
 describe('WXG-T-1337 · 侧钮族厚木切图位图腿', () => {

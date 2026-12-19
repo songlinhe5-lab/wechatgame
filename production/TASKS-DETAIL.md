@@ -17329,6 +17329,11 @@ tick 18.1  引 3.5  空 16.4 ms
 - **白名单与禁区**：允许新增 2 张母版 png（+ 投放件与编辑器导入生成的 `.meta`）、1 个测试文件、交接包 2 件；允许修改 `tuning/menu.ts` / `ui-widgets.ts` / `meta-menu.ts` / `dev/harness/main.ts` / 4 镜像件 / 台账 2 件；⛔ 手改 `.scene/.prefab/.meta`、金样夹具手改 sha、`systems-index §3`、CTA / 顶栏圆钮 / `wood-controls.ts`、工作树并发脏件。
 - **验收口径**：S1 缺图回落 11 态零漂移；S2 有图位图腿（blit+text、无 rect/line、pressed 换键、`pressDy` 保留）；S3 四钮外调用点零 diff；S4 `check:assets` 0 孤儿/0 断链/0 死登记 + 主包增量 0；S5 resolver 抛错回落不冒泡。真机目检与 Cocos 编辑器操作 `[R]` 留待物理机。
 - **交接资产**：`production/specs/beads-menu-side-btn-wood/{spec,tasks,checklist}.md`（Base `1d6a181117aeb6351f9d4b65c74ff9a5f6c08a20`）；执行端走 `wxgame-handoff-exec`，盲审端走 `wxgame-handoff-review`。
+- **交付实证（2026-12-19）**：
+  - **Stage A/B（Figma + 生图）**：在 `PBIK3RbfGlfzFsAnd97ZsP` 页 `主界面`（`0:1`）新建 `侧钮族 · WXG-T-1337` 规格板（`928:71`）；调用 Figma MCP `generate_image` 产无字厚木概念/终稿候选（`gpt-image-2.5-flare` `928:74`、`gpt-image-2.5-sunburst` `928:75`；**本次消耗 Figma AI credits**）。
+  - **Stage C（抠图/重拟合/派生/量化）**：基于 `928:74` 做四角洪泛去背 + 白边反预乘 + 9-slice 横向重拟合至 `280×176`（保持圆角零拉伸）+ 四边 20px@2x 阴影留白 ⇒ `320×216` 无损 RGBA 母版；`pressed` 由 `normal` 确定性派生（提暗 0.76×、顶缘内凹暗角、收紧投影、零位移烘焙）。像素审计：`white_edge=0`、`border_maxA=0`、偶数边长；pal-256 投放预验尺寸 `8,339 B` / `6,524 B`（合计 `14.5 KB ≤ 25 KB`）。提交 `230e6683e`。
+  - **Stage D（接线与单测）**：`MENU_TEXTURES` 增 `btnSideWood` / `btnSideWoodPressed`；`ui-widgets.ts::drawButton` 末位增可选 `tex?: ButtonTexPair` + `safeBitmapReady`（有图发 blit+text 含 10 设计 px 外扩防双阴影；缺图/抛错回落 wood 程序化腿）；`meta-menu.ts` 仅四侧钮传冻结常量 `SIDE_WOOD_BTN_TEX`；`dev/harness/main.ts` 登记两键；`framework:sync` 同步 3 个镜像；新增 `tests/menu-side-btn-bitmap.test.ts`（5/5）。提交 `89d26403f`。
+  - **Stage E（门禁与 `[R]`）**：`typecheck` 全 3 包过、`check:cocos-mask` PASS、`check:assets` PASS（92/92，0 孤儿/0 断链/0 死登记）、`tests/ui-golden.test.ts` 13/13 **11 态零漂移**、`dialog-btn-variant` 20/20、`meta-menu-wall` 32/32；`pnpm run verify` 首跑 24/27（修复 `setMenuBitmapResolver(undefined)` 与 `beads-blit-carrier.ts` 按 `pauseBoard` 先例暂注释后，`typecheck` 与 `check:cocos-mask` 已转绿；余 `selftest:fast` 仅 `ctx:check` 既有无关项 `memory/INDEX.md` 不同源）。Cocos 投放件/`BITMAP_ASSETS` 注册/`.meta` 签发与真机目检标 `[R]`，待物理机编辑器导入后取消注释并重建。
 
 ## WXG-T-1335
 
