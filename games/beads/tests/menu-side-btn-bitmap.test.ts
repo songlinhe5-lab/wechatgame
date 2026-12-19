@@ -7,6 +7,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { RenderModelBuilder } from '@wxgame/framework';
 import { DESIGN_H, DESIGN_W, MENU_TEXTURES, UI_CONTAINER, UI_PRESS_SINK } from '../src/config/tuning.js';
+import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
 import { setMenuBitmapResolver } from '../src/view/bitmap-ready.js';
 import { DEFAULT_PALETTE } from '../src/view/palette.js';
 import { UI_FONT } from '../src/view/ui-theme.js';
@@ -51,7 +52,7 @@ describe('WXG-T-1337 · 侧钮族厚木切图位图腿', () => {
         drawButton(b, DEFAULT_PALETTE, 24, 100, 140, 88, 'wood', UI_CONTAINER.radiusCard, '看演示', UI_FONT.label, false, false, true, SIDE_TEX);
         const cmds = b.end().commands;
 
-        expect(cmds.map((c) => c.kind)).toEqual(['blit', 'text']);
+        expect(cmds.map((c) => c.kind)).toEqual(['blit', 'text', 'text']);
         expect(cmds[0]).toMatchObject({
             kind: 'blit',
             textureId: MENU_TEXTURES.btnSideWood,
@@ -63,8 +64,16 @@ describe('WXG-T-1337 · 侧钮族厚木切图位图腿', () => {
         expect(cmds[1]).toMatchObject({
             kind: 'text',
             text: '看演示',
-            fill: DEFAULT_PALETTE.woodText,
-            font: UI_FONT.label,
+            fill: WOOD_CONTROL_INK.confirmTextShadow,
+            font: UI_FONT.panelButton,
+            align: 'center',
+            baseline: 'middle',
+        });
+        expect(cmds[2]).toMatchObject({
+            kind: 'text',
+            text: '看演示',
+            fill: WOOD_CONTROL_INK.confirmText,
+            font: UI_FONT.panelButton,
             align: 'center',
             baseline: 'middle',
         });
@@ -90,7 +99,7 @@ describe('WXG-T-1337 · 侧钮族厚木切图位图腿', () => {
             SIDE_TEX,
         );
         const cmdsPressed = bPressed.end().commands;
-        expect(cmdsPressed.map((c) => c.kind)).toEqual(['blit', 'text']);
+        expect(cmdsPressed.map((c) => c.kind)).toEqual(['blit', 'text', 'text']);
         expect(cmdsPressed[0]).toMatchObject({
             kind: 'blit',
             textureId: MENU_TEXTURES.btnSideWoodPressed,

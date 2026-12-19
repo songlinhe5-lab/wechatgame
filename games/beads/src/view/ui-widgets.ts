@@ -14,6 +14,7 @@
  */
 import type { RenderModelBuilder } from '@wxgame/framework';
 import { UI_CONTAINER } from '../config/tuning.js';
+import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
 import { menuBitmapReady } from './bitmap-ready.js';
 import type { BeadsPalette } from './palette.js';
 import { UI_FONT } from './ui-theme.js';
@@ -73,9 +74,16 @@ export function drawButton(
                 h + SIDE_WOOD_SHADOW_PAD * 2,
             );
             if (label) {
+                const bitmapFont = font === undefined || font === UI_FONT.label ? UI_FONT.panelButton : font;
+                builder.text(x + w / 2, y + h / 2 - 2, label, {
+                    fill: WOOD_CONTROL_INK.confirmTextShadow,
+                    font: bitmapFont,
+                    align: 'center',
+                    baseline: 'middle',
+                });
                 builder.text(x + w / 2, y + h / 2, label, {
-                    fill: palette.woodText,
-                    font: font ?? UI_FONT.panelButton,
+                    fill: WOOD_CONTROL_INK.confirmText,
+                    font: bitmapFont,
                     align: 'center',
                     baseline: 'middle',
                 });

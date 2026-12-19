@@ -14,6 +14,7 @@
  */
 import type { RenderModelBuilder } from '../../framework/index';
 import { UI_CONTAINER } from '../config/tuning';
+import { WOOD_CONTROL_INK } from '../config/wood-palette';
 import { menuBitmapReady } from './bitmap-ready';
 import type { BeadsPalette } from './palette';
 import { UI_FONT } from './ui-theme';
@@ -73,9 +74,16 @@ export function drawButton(
                 h + SIDE_WOOD_SHADOW_PAD * 2,
             );
             if (label) {
+                const bitmapFont = font === undefined || font === UI_FONT.label ? UI_FONT.panelButton : font;
+                builder.text(x + w / 2, y + h / 2 - 2, label, {
+                    fill: WOOD_CONTROL_INK.confirmTextShadow,
+                    font: bitmapFont,
+                    align: 'center',
+                    baseline: 'middle',
+                });
                 builder.text(x + w / 2, y + h / 2, label, {
-                    fill: palette.woodText,
-                    font: font ?? UI_FONT.panelButton,
+                    fill: WOOD_CONTROL_INK.confirmText,
+                    font: bitmapFont,
                     align: 'center',
                     baseline: 'middle',
                 });

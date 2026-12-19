@@ -267,6 +267,10 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   // `[WXG-T-1337]` 主菜单侧钮族厚木切图（无字双态，320×216 @2x）。
   [MENU_TEXTURES.btnSideWood]: 'buttons/ui_btn_side_wood_normal@2x.png',
   [MENU_TEXTURES.btnSideWoodPressed]: 'buttons/ui_btn_side_wood_pressed@2x.png',
+  // 橱窗左右翻页钮（Cocos `mainres/` 同源，经 `/mask-assets/` 回退根直读，零复制）。
+  [MENU_TEXTURES.arrowBg]: '/mask-assets/ui_menu_arrow_bg.png',
+  [MENU_TEXTURES.arrowIconLeft]: '/mask-assets/ui_menu_icon_arrow_left.png',
+  [MENU_TEXTURES.arrowIconRight]: '/mask-assets/ui_menu_icon_arrow_right.png',
   // 设置项 cell（2026-11-14 Figma 原图导出；Cocos 未注册 ⇒ 缺图腿）
   [MENU_TEXTURES.settingsIconMusic]: 'settings/icons/ui_icon_music@2x.png',
   [MENU_TEXTURES.settingsIconSound]: 'settings/icons/ui_icon_sound_settings@2x.png',
