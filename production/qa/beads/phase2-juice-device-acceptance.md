@@ -1,5 +1,7 @@
 # `JV-2` 2.8 阶段 2 全阶段统一真机终验卡（包 A / B / C / D0 / D1 / D2）
 
+> **1 期 RC 统一真机验收总卡（`WXG-T-1339`）**：全量阶段 `RC-01..RC-10` 一次扫码总卡见 [`device/phase1-rc-master-acceptance.md`](device/phase1-rc-master-acceptance.md)；本卡保留 `JV-2` 阶段 2 分批复验明细与历史口径（不删改）。
+
 - **任务**：`WXG-T-1284`（`JV-2`）+ `WXG-T-1294`（`2.8d-2` 包 D2 收口）
 - **落位**：`production/qa/beads/phase2-juice-device-acceptance.md`
 - **日期**：2026-12-15

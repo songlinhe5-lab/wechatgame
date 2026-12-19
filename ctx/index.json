@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "54bb2b480d65e372a2936d413183a9bb428834fe3a97222cc619661242d12155",
+      "sha256": "9aa6a548d4039cb6896a2978034f7a8794271589d76693b7116ac41152db4153",
       "tier": "normal",
       "sections": [
         {
@@ -110582,18 +110582,18 @@
     },
     {
       "path": "production/qa/beads/device/2026-12-14/execution-card.md",
-      "tokens": 1736,
-      "lines": 89,
-      "sha256": "8e80b76286f323b907c5e8efdeb785d17ac95453d74ef9c57895202ae4aa6e9a",
+      "tokens": 1812,
+      "lines": 91,
+      "sha256": "6018df570e1cd4414a3e0358d390aa1811246be9ef491a0cd289c81f96e0a1c2",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads 真机执行卡 · 2026-12-14（0.1.1 无广告首发形态 · 方案A 精简卡）",
           "level": 1,
           "startLine": 1,
-          "endLine": 90,
-          "tokens": 1708,
-          "summary": "用途：把首发提审前的真机验证打包成一次可照着点完的精简走查卡（B1 收口件，随 WXG-T-1268/1269 预检批产",
+          "endLine": 92,
+          "tokens": 1784,
+          "summary": "1 期 RC 统一真机验收总卡（WXG-T-1339）：全量阶段 RC-01..RC-10 一次扫码总卡见 [../ph",
           "keywords": [
             "beads",
             "WXG",
@@ -110606,8 +110606,8 @@
         {
           "anchor": "§0 先过四关（任一不过不开测）",
           "level": 2,
-          "startLine": 7,
-          "endLine": 17,
+          "startLine": 9,
+          "endLine": 19,
           "tokens": 330,
           "summary": "☐ G1–G3 已过 pnpm run verify 全绿 ✅ 2026-12-14：PASS 26 / FAIL 0 ",
           "keywords": [
@@ -110622,8 +110622,8 @@
         {
           "anchor": "§1 环境记录（开测先填）",
           "level": 2,
-          "startLine": 18,
-          "endLine": 29,
+          "startLine": 20,
+          "endLine": 31,
           "tokens": 112,
           "summary": "日期 / 执行人",
           "keywords": [
@@ -110634,8 +110634,8 @@
         {
           "anchor": "§2 三分钟冒烟（任一 FAIL 即停）",
           "level": 2,
-          "startLine": 30,
-          "endLine": 38,
+          "startLine": 32,
+          "endLine": 40,
           "tokens": 146,
           "summary": "☐ 冷启动 停在主菜单；logo / 橱窗 / CTA 位图不空白；首屏渲染即 v2 样式（无旧样式闪屏）",
           "keywords": [
@@ -110650,8 +110650,8 @@
         {
           "anchor": "§3 A · 云同步与网关（本卡主检 ①）",
           "level": 2,
-          "startLine": 39,
-          "endLine": 49,
+          "startLine": 41,
+          "endLine": 51,
           "tokens": 231,
           "summary": "真源：cloud/gateway（WXG-T-1264/1265/1267）。0.1.0 已验过两项，本卡复验 + 补降",
           "keywords": [
@@ -110665,8 +110665,8 @@
         {
           "anchor": "§4 B · 广告空位降级（本卡主检 ②，T-1268 闭环判据）",
           "level": 2,
-          "startLine": 50,
-          "endLine": 59,
+          "startLine": 52,
+          "endLine": 61,
           "tokens": 189,
           "summary": "方案A = 无广告形态：platform-config 注入「激励位 0 个、插屏 0 个」。",
           "keywords": [
@@ -110680,8 +110680,8 @@
         {
           "anchor": "§5 C · 分包真机加载（本卡主检 ③，D-78 判据落点）",
           "level": 2,
-          "startLine": 60,
-          "endLine": 67,
+          "startLine": 62,
+          "endLine": 69,
           "tokens": 155,
           "summary": "D-103 textures 分包 主菜单/选关位图正常显示（ textures 分包加载成功）；若位图晚到，程序化腿先",
           "keywords": [
@@ -110694,8 +110694,8 @@
         {
           "anchor": "§6 判定汇总与缺陷登记",
           "level": 2,
-          "startLine": 68,
-          "endLine": 84,
+          "startLine": 70,
+          "endLine": 86,
           "tokens": 176,
           "summary": "冒烟 §2",
           "keywords": [
@@ -110707,12 +110707,112 @@
         {
           "anchor": "§7 变更记录",
           "level": 2,
-          "startLine": 85,
-          "endLine": 90,
+          "startLine": 87,
+          "endLine": 92,
           "tokens": 72,
           "summary": "v1.0 2026-12-14 初稿（B1 收口件，随 0.1.1 无广告首发形态预检批产出）：A 云同步 / B 广告",
           "keywords": [
             "变更记录"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/qa/beads/device/phase1-rc-master-acceptance.md",
+      "tokens": 3393,
+      "lines": 89,
+      "sha256": "754d3a7e85ca04fd567c21f96962858ca0fe8050d415d0f752836dc11d0182d9",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§1 期 RC 统一真机验收总卡（beads · `WXG-T-1339`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 90,
+          "tokens": 3375,
+          "summary": "用途：按玩家动线把阶段 1–3 全量 [R] 真机项串成 约 30 分钟一次扫码跑完的验收总卡（RC-01..RC-10",
+          "keywords": [
+            "WXG-T-1339",
+            "beads",
+            "WXG",
+            "统一真机验收",
+            "总卡"
+          ]
+        },
+        {
+          "anchor": "§0 发包前 5 门预检（任一不过不出 RC 包）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 22,
+          "tokens": 362,
+          "summary": "1 全量门禁 pnpm run verify FAIL 0 全绿（SKIP 须记原因） [待实测]",
+          "keywords": [
+            "§0",
+            "pnpm",
+            "run",
+            "verify",
+            "FAIL",
+            "SKIP"
+          ]
+        },
+        {
+          "anchor": "§1 设备矩阵与取证通道",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 45,
+          "tokens": 409,
+          "summary": "L-A 主测 华为鸿蒙 HarmonyOS NEXT CHZ-AL00（7.0.0.109(SP6C00E109R2P4",
+          "keywords": [
+            "§1",
+            "HarmonyOS",
+            "NEXT",
+            "CHZ",
+            "AL00",
+            "SP6C00E109R2P4"
+          ]
+        },
+        {
+          "anchor": "§2 30 分钟按动线一次跑完真机清单（RC-01 ~ RC-10）",
+          "level": 2,
+          "startLine": 46,
+          "endLine": 64,
+          "tokens": 1530,
+          "summary": "动线顺序即表序：冷启 → 主菜单 → 装扮馆 → 对局 → 外放听检 → 结算/长线 → 好友榜 → 云闭环 → 无广告",
+          "keywords": [
+            "§2",
+            "分钟按动线一",
+            "次跑完真机清"
+          ]
+        },
+        {
+          "anchor": "§3 P0 阻断线 vs P1 观察线与缺陷登记表",
+          "level": 2,
+          "startLine": 65,
+          "endLine": 79,
+          "tokens": 322,
+          "summary": "P0 阻断（任一 FAIL ⇒ NO-GO） 不得出 RC 包 / 不得提审 崩溃、白屏、分包失败不可恢复；存档丢失/串",
+          "keywords": [
+            "§3",
+            "FAIL",
+            "阻断线",
+            "观察线与缺陷",
+            "登记表"
+          ]
+        },
+        {
+          "anchor": "§4 最终封版、VPS 上传与提审 6 步 Runbook",
+          "level": 2,
+          "startLine": 80,
+          "endLine": 90,
+          "tokens": 364,
+          "summary": "1. 出 RC 包：非沙箱 pnpm run build:cocos（先 framework:sync:check、清残",
+          "keywords": [
+            "§4",
+            "VPS",
+            "Runbook",
+            "pnpm",
+            "run",
+            "build"
           ]
         }
       ]
@@ -114853,21 +114953,22 @@
     },
     {
       "path": "production/qa/beads/phase2-juice-device-acceptance.md",
-      "tokens": 6473,
-      "lines": 222,
-      "sha256": "394853f77a601ff03b8332985b3fac093709d5bff072129cb168c6086c0f7037",
+      "tokens": 6553,
+      "lines": 224,
+      "sha256": "88531ac7f508d060413d3c8bc2b53695c4f09efee6ea5a7e35cb1a31d1a12ce9",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§`JV-2` 2.8 阶段 2 全阶段统一真机终验卡（包 A / B / C / D0 / D1 / D2）",
           "level": 1,
           "startLine": 1,
-          "endLine": 223,
-          "tokens": 6447,
-          "summary": "任务：WXG-T-1284（JV-2）+ WXG-T-1294（2.8d-2 包 D2 收口）",
+          "endLine": 225,
+          "tokens": 6528,
+          "summary": "1 期 RC 统一真机验收总卡（WXG-T-1339）：全量阶段 RC-01..RC-10 一次扫码总卡见 [devic",
           "keywords": [
             "JV-2",
             "WXG",
+            "devic",
             "阶段",
             "全阶段统一真",
             "机终验卡"
@@ -114876,8 +114977,8 @@
         {
           "anchor": "§0 真机前前置（每台设备开始前逐条打勾）",
           "level": 2,
-          "startLine": 12,
-          "endLine": 25,
+          "startLine": 14,
+          "endLine": 27,
           "tokens": 370,
           "summary": "[ ] 构建：pnpm run build:cocos（默认即 release 基线档，判例 K-111）；beads ",
           "keywords": [
@@ -114892,8 +114993,8 @@
         {
           "anchor": "§1 Cocos 新图导入与双宿主核对（包 D0 切图 + P2-1 收口）",
           "level": 2,
-          "startLine": 26,
-          "endLine": 39,
+          "startLine": 28,
+          "endLine": 41,
           "tokens": 364,
           "summary": "连击暖木铜牌 textures/ui_combo_plaque_wood_9s.png design/art/final",
           "keywords": [
@@ -114908,8 +115009,8 @@
         {
           "anchor": "§2 7 条新 ElevenLabs 真采样听感表（包 C 4 条 + 包 D0 3 条）",
           "level": 2,
-          "startLine": 40,
-          "endLine": 58,
+          "startLine": 42,
+          "endLine": 60,
           "tokens": 719,
           "summary": "口径：真机小喇叭（非耳机）外放，默认音量、系统媒体音量 50%；每条至少听 2 次。判据 = 可辨、不破音/不啸叫、与世",
           "keywords": [
@@ -114921,8 +115022,8 @@
         {
           "anchor": "§3 分批复验表（逐项在三端勾选并记差异）",
           "level": 2,
-          "startLine": 59,
-          "endLine": 123,
+          "startLine": 61,
+          "endLine": 125,
           "tokens": 2069,
           "summary": "每格填 PASS / CONCERNS / FAIL + 一句现象；无设备未测填 [待真机回填]。每项同时在 reduc",
           "keywords": [
@@ -114937,8 +115038,8 @@
         {
           "anchor": "§3.1 包 A（`WXG-T-1285`）：打击 + 飞行",
           "level": 3,
-          "startLine": 63,
-          "endLine": 73,
+          "startLine": 65,
+          "endLine": 75,
           "tokens": 372,
           "summary": "A1 挤压回弹 单颗落豆：横向外扩/纵向压扁后回弹；分别用四棱/磨砂/果冻/珍珠珠面试（四档力度差异） [待真机回填] ",
           "keywords": [
@@ -114951,8 +115052,8 @@
         {
           "anchor": "§3.2 包 B（`WXG-T-1286`）：连击 + 音效",
           "level": 3,
-          "startLine": 74,
-          "endLine": 84,
+          "startLine": 76,
+          "endLine": 86,
           "tokens": 378,
           "summary": "B1 动作拍连击 一次批量落子记 1 拍（不按颗灌满）；[2,4,7] 升 Lv1/Lv2/Lv3；取回入盘冻结续期半窗",
           "keywords": [
@@ -114967,8 +115068,8 @@
         {
           "anchor": "§3.3 包 C（`WXG-T-1290`）：四采样 + 三道具专属演出",
           "level": 3,
-          "startLine": 85,
-          "endLine": 94,
+          "startLine": 87,
+          "endLine": 96,
           "tokens": 269,
           "summary": "C1 四采样接线 见 §2 第 1–4 条；取回入槽有木豆声且不与落子音叠糊 [待真机回填] [待真机回填] [待真机回",
           "keywords": [
@@ -114982,8 +115083,8 @@
         {
           "anchor": "§3.4 包 D0（`WXG-T-1292` / `WXG-T-1293`）：前置资产批",
           "level": 3,
-          "startLine": 95,
-          "endLine": 101,
+          "startLine": 97,
+          "endLine": 103,
           "tokens": 125,
           "summary": "D0-1 切图导入 §1 四图 .meta 导入成功、进包、双宿主真图显示无变形/无白边 [待真机回填] [待真机回填]",
           "keywords": [
@@ -114998,8 +115099,8 @@
         {
           "anchor": "§3.5 包 D1（`WXG-T-1291`）：心流四阶 / 关卡分 / 飞钟 / 结算升级",
           "level": 3,
-          "startLine": 102,
-          "endLine": 111,
+          "startLine": 104,
+          "endLine": 113,
           "tokens": 334,
           "summary": "D1-1 四阶心流 心流 Lv1–Lv4 递减窗口连续落珠升阶；仅高阶加时且不逃课（D-4）；Fever 盘缘 900m",
           "keywords": [
@@ -115014,8 +115115,8 @@
         {
           "anchor": "§3.6 包 D2（`WXG-T-1294`）：300ms 卷帘 / 110ms 缓落 / 220ms 抽屉",
           "level": 3,
-          "startLine": 112,
-          "endLine": 123,
+          "startLine": 114,
+          "endLine": 125,
           "tokens": 421,
           "summary": "D2-1 进关卷帘 普通关 / 每日挑战 / 禅意重拼 / 下一关 / 重玩切入对局：300ms 左右对称亚麻卷帘从合拢",
           "keywords": [
@@ -115029,8 +115130,8 @@
         {
           "anchor": "§4 专项人工门",
           "level": 2,
-          "startLine": 124,
-          "endLine": 190,
+          "startLine": 126,
+          "endLine": 192,
           "tokens": 1960,
           "summary": "",
           "keywords": [
@@ -115040,8 +115141,8 @@
         {
           "anchor": "§4.1 短震舒适度（包 A 阶梯短震 + 全阶段短震）",
           "level": 3,
-          "startLine": 126,
-          "endLine": 131,
+          "startLine": 128,
+          "endLine": 133,
           "tokens": 150,
           "summary": "操作：连续 10 秒高频批量落子/跨格点错，感受震动节奏与强度；对照设置页「震动」关掉后应零震动。",
           "keywords": [
@@ -115053,8 +115154,8 @@
         {
           "anchor": "§4.2 无广告位 12 槽托盘点选（包 D1 真机热修回归）",
           "level": 3,
-          "startLine": 132,
-          "endLine": 138,
+          "startLine": 134,
+          "endLine": 140,
           "tokens": 183,
           "summary": "前置：默认 12 槽托盘（未扩容）；模拟/真机无激励广告位（base 未配位或 isPlacementAdUsable=",
           "keywords": [
@@ -115068,8 +115169,8 @@
         {
           "anchor": "§4.3 世界观「五问护栏」（`worldview-bible.md §8.2`）",
           "level": 3,
-          "startLine": 139,
-          "endLine": 152,
+          "startLine": 141,
+          "endLine": 154,
           "tokens": 517,
           "summary": "对阶段 2 全部新增表现/采样/文案逐问自检（任一不过即停）：",
           "keywords": [
@@ -115084,8 +115185,8 @@
         {
           "anchor": "§4.4 `reduceMotion` 全关停矩阵",
           "level": 3,
-          "startLine": 153,
-          "endLine": 165,
+          "startLine": 155,
+          "endLine": 167,
           "tokens": 346,
           "summary": "进关卷帘（D2） 直接跳过，零图元零命令，不阻塞 [待真机回填] [待真机回填] [待真机回填]",
           "keywords": [
@@ -115096,8 +115197,8 @@
         {
           "anchor": "§4.5 `JV-1` 压测基线摘录（本地 Node harness，`C4` 全感官满载）",
           "level": 3,
-          "startLine": 166,
-          "endLine": 190,
+          "startLine": 168,
+          "endLine": 192,
           "tokens": 666,
           "summary": "测法：node --expose-gc --experimental-transform-types --import=",
           "keywords": [
@@ -115112,8 +115213,8 @@
         {
           "anchor": "§5 真机结果回填与收口",
           "level": 2,
-          "startLine": 191,
-          "endLine": 223,
+          "startLine": 193,
+          "endLine": 225,
           "tokens": 550,
           "summary": "",
           "keywords": [
@@ -115124,8 +115225,8 @@
         {
           "anchor": "§5.1 设备与环境",
           "level": 3,
-          "startLine": 193,
-          "endLine": 201,
+          "startLine": 195,
+          "endLine": 203,
           "tokens": 125,
           "summary": "机型 / 系统版本 [待真机回填] [待真机回填] [待真机回填]",
           "keywords": [
@@ -115135,8 +115236,8 @@
         {
           "anchor": "§5.2 分批总评（任一 `FAIL` 即阻断 2.8 发布）",
           "level": 3,
-          "startLine": 202,
-          "endLine": 212,
+          "startLine": 204,
+          "endLine": 214,
           "tokens": 227,
           "summary": "包 A 打击 + 飞行 WXG-T-1285 [待真机回填] [待真机回填] [待真机回填]",
           "keywords": [
@@ -115151,8 +115252,8 @@
         {
           "anchor": "§5.3 收口签字",
           "level": 3,
-          "startLine": 213,
-          "endLine": 223,
+          "startLine": 215,
+          "endLine": 225,
           "tokens": 166,
           "summary": "[ ] 三端 × 六批全部填写（PASS / CONCERNS 记录完整，零 FAIL）",
           "keywords": [
@@ -124021,33 +124122,32 @@
     },
     {
       "path": "production/release/beads/wechat-device-acceptance-runbook.md",
-      "tokens": 2918,
-      "lines": 119,
-      "sha256": "e607ab8a3b6ae9f8e6de80f7d8c7ef0b5b2a80541d5b91691d238bad6a716c6a",
+      "tokens": 3122,
+      "lines": 121,
+      "sha256": "fb069756d08ae09d582d77c4b42c50219ce2c01a6b50e6e3e72e1f50a24276f5",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§微信真机验收总控单（beads · `WXG-T-1264`）",
           "level": 1,
           "startLine": 1,
-          "endLine": 120,
-          "tokens": 2901,
-          "summary": "统一收口 production/plans/2026-12-01-minigame-platform-capabilit",
+          "endLine": 122,
+          "tokens": 3105,
+          "summary": "1 期 RC 统一真机验收总卡（WXG-T-1339）：按玩家动线一次扫码跑完的 RC-01..RC-10 与 6 步封",
           "keywords": [
             "WXG-T-1264",
             "beads",
             "WXG",
-            "production",
-            "plans",
-            "minigame"
+            "微信真机验收",
+            "总控单"
           ]
         },
         {
           "anchor": "§0 使用前提与一键命令",
           "level": 2,
-          "startLine": 8,
-          "endLine": 33,
-          "tokens": 533,
+          "startLine": 10,
+          "endLine": 35,
+          "tokens": 626,
           "summary": "前提：正式 AppID、云开发 envId、流量主 adUnitId 已回填本机 .env.local（⛔ 不入仓），并",
           "keywords": [
             "§0",
@@ -124061,8 +124161,8 @@
         {
           "anchor": "§1 Pass 1 · 云开发与热更（TODO-CLD-02 / 05 / 06）",
           "level": 2,
-          "startLine": 34,
-          "endLine": 50,
+          "startLine": 36,
+          "endLine": 52,
           "tokens": 487,
           "summary": "1.1 CLD-02 集合与权限 按 cloud/gateway/wechat/collections-schema.j",
           "keywords": [
@@ -124077,8 +124177,8 @@
         {
           "anchor": "§2 Pass 2 · 开放数据域好友榜（TODO-SOC-06）",
           "level": 2,
-          "startLine": 51,
-          "endLine": 58,
+          "startLine": 53,
+          "endLine": 60,
           "tokens": 147,
           "summary": "2.1 同玩好友榜实帧 正式账号 + 有同玩好友的微信账号真机打开结算榜 榜单实帧渲染好友头像/昵称/分数，pixelR",
           "keywords": [
@@ -124093,8 +124193,8 @@
         {
           "anchor": "§3 Pass 3 · 广告全位验收（TODO-AD-06 · 9 激励 + 1 插屏）",
           "level": 2,
-          "startLine": 59,
-          "endLine": 90,
+          "startLine": 61,
+          "endLine": 92,
           "tokens": 660,
           "summary": "逐位验证：音频暂停/恢复成对、仅 isEnded === true 发奖、日上限/频控生效、adUnitId 注入正确。",
           "keywords": [
@@ -124109,8 +124209,8 @@
         {
           "anchor": "§3-A 方案 A 空位降级预期（WXG-T-1268 真机裁定 A，2026-12-14 代码审计收口）",
           "level": 3,
-          "startLine": 76,
-          "endLine": 90,
+          "startLine": 78,
+          "endLine": 92,
           "tokens": 396,
           "summary": "真机空位形态（adUnitId 全空）逐位预期。单源守卫 = games/beads/src/config/ad-pla",
           "keywords": [
@@ -124125,8 +124225,8 @@
         {
           "anchor": "§4 Pass 4 · 真机性能与倒计时校准（TODO-DEV-01..03）",
           "level": 2,
-          "startLine": 91,
-          "endLine": 98,
+          "startLine": 93,
+          "endLine": 100,
           "tokens": 165,
           "summary": "4.1 DEV-01 帧率实测 + tint V-8 三读数（T2' wx composite / T3' 命令带宽 /",
           "keywords": [
@@ -124141,8 +124241,8 @@
         {
           "anchor": "§5 真机实测回填表",
           "level": 2,
-          "startLine": 99,
-          "endLine": 120,
+          "startLine": 101,
+          "endLine": 122,
           "tokens": 674,
           "summary": "执行时逐行回填：日期 / 机型 / 微信版本 / 读数 / 截图或日志证据路径。⛔ 空表状态不得对外宣称任何真机项通过。",
           "keywords": [
@@ -156883,9 +156983,9 @@
     },
     {
       "path": "production/specs/beads-phase4-rc-device-acceptance/checklist.md",
-      "tokens": 497,
+      "tokens": 543,
       "lines": 25,
-      "sha256": "cd420b72484c1accbd6c75c5cd436753764b0494b5bc77fcbddc475ba2cd15f0",
+      "sha256": "82af72237d048251f1b418db330bebb8031b6686b69c8759c95c7599f53a079d",
       "tier": "normal",
       "sections": [
         {
@@ -156893,7 +156993,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 26,
-          "tokens": 475,
+          "tokens": 521,
           "summary": "关联：production/specs/beads-phase4-rc-device-acceptance/spec.m",
           "keywords": [
             "Checklist",
@@ -156910,7 +157010,7 @@
           "startLine": 5,
           "endLine": 9,
           "tokens": 104,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（零代码改动、未触碰 games/beads/pack",
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（零代码改动、未触碰 games/beads/pack",
           "keywords": [
             "§4",
             "spec",
@@ -156925,8 +157025,8 @@
           "level": 2,
           "startLine": 10,
           "endLine": 15,
-          "tokens": 141,
-          "summary": "[ ] 完整覆盖 RC-01..RC-10（含阶段 3 咪豆/台垫/4 珠面/印章/备料单、WXG-T-1336/133",
+          "tokens": 145,
+          "summary": "[x] 完整覆盖 RC-01..RC-10（含阶段 3 咪豆/台垫/4 珠面/印章/备料单、WXG-T-1336/133",
           "keywords": [
             "K-035",
             "K-044",
@@ -156941,8 +157041,8 @@
           "level": 2,
           "startLine": 16,
           "endLine": 21,
-          "tokens": 52,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "tokens": 93,
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -157200,7 +157300,7 @@
       "path": "production/specs/beads-phase4-rc-device-acceptance/tasks.md",
       "tokens": 953,
       "lines": 42,
-      "sha256": "47b493d1a03fbc7ebdf0e4ca431fd0cb4303f8d47e31cc3c7f3d669eca04770f",
+      "sha256": "49d910a64f4c208a33dda7a83353854ebf6affc62c933ae652007fd0ce08bb84",
       "tier": "normal",
       "sections": [
         {
@@ -157241,7 +157341,7 @@
           "startLine": 15,
           "endLine": 34,
           "tokens": 541,
-          "summary": "[ ] Task 1: 编写《1 期 RC 统一真机验收总卡》",
+          "summary": "[x] Task 1: 编写《1 期 RC 统一真机验收总卡》",
           "keywords": [
             "Tasks",
             "Task"

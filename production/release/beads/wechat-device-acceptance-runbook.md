@@ -1,5 +1,7 @@
 # 微信真机验收总控单（beads · `WXG-T-1264`）
 
+> **1 期 RC 统一真机验收总卡（`WXG-T-1339`）**：按玩家动线一次扫码跑完的 `RC-01..RC-10` 与 6 步封版/上传/提审 Runbook 见 [`phase1-rc-master-acceptance.md`](../../qa/beads/device/phase1-rc-master-acceptance.md)；本单保留为云/好友榜/广告降级/性能总控与历史实测回填表（历史行与旧判据表不删不改）。
+
 > 统一收口 `production/plans/2026-12-01-minigame-platform-capabilities-plan.md` 中散落的
 > `TODO-CLD-02/05/06`、`TODO-SOC-06`、`TODO-AD-06`、`TODO-DEV-01..03` 真机验收项。
 > **前置 = Track 0 正式账号与资质**（见 [launch-prerequisites.md](launch-prerequisites.md)）。
@@ -19,8 +21,8 @@ cp cloud/gateway/wechat/env.local.example .env.local
 ⛔ 测试号 AppID（Track 0 规划单所列 `wx8cf9f756e5390749`）严禁用于发布与本单真机验收；模板与本文档之外的入库文件严禁出现真实凭证。**2026-12-13 USER 裁定**：正式 AppID（脱敏 `wxc4****c916`）与上传私钥已就位本机 `.env.local`，「Cocos 引擎」插件授权 ✅ 已添加；本单执行前仍需处理两件——出口 IP 白名单（上传用）、好友互动真机验证（无需后台开关，见 `K-251` 引导）。**上传通道裁定（2026-12-13，方案 A）**：家宽出口 IP 漂移不可用，白名单改绑**国内轻量 VPS 固定公网 IP**——首选 VPS 起 HTTP 代理 + 实测 `miniprogram-ci` 代理支持，回退 `ssh -L` 隧道 + hosts 定向（私钥始终只住本机）；VPS 就绪后在 `memory/MEMORY.md` §已知限制登记实测结论。
 
 ```bash
-# 1) 上线前静态预检（发布硬门：FAIL/BLOCKED/WARN 皆拦停）
-pnpm run preflight:wechat -- --strict
+# 1) 上线前静态预检（发布硬门：FAIL/BLOCKED/WARN 皆拦停；方案 A 无广告首发追加 --scheme-a 显式放行全空广告位）
+pnpm run preflight:wechat -- --strict --scheme-a
 
 # 2) 云函数网关打包自检（产物导出 main）
 node tools/scripts/build-cloud-gateway.mjs --check
@@ -29,7 +31,7 @@ node tools/scripts/build-cloud-gateway.mjs --check
 pnpm run build:cocos
 ```
 
-预检 7 项口径见 `tools/scripts/check-wechat-launch-preflight.mjs` 头注；广告位白名单动态派生自 `games/beads/src/config/ad-placements.ts`（现 **9 激励 + 1 插屏**，`bot-assist` 随 `WXG-T-1248` 入列）。
+预检 7 项口径见 `tools/scripts/check-wechat-launch-preflight.mjs` 头注；广告位白名单动态派生自 `games/beads/src/config/ad-placements.ts`（现 **10 激励 + 1 插屏**，`bot-assist` 随 `WXG-T-1248` 入列；原「9 激励 + 1 插屏」为滞后计数）。方案 A 无广告首发用 `--scheme-a` 显式放行全空广告位（可加 `--check-dist` 校验产物）；流量主 1.1 仍按不带该旗标的 `--strict` 严判。
 
 ## §1 Pass 1 · 云开发与热更（TODO-CLD-02 / 05 / 06）
 
