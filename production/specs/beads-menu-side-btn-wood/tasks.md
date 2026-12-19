@@ -86,3 +86,9 @@
 - [x] T-Fix-04 追加（2026-12-19 盲审）
 - [x] T-Fix-05 追加（2026-12-19 盲审）
 - [x] T-Fix-06 追加（2026-12-19 盲审）
+
+### 二次盲审（2026-12-19 · 复核端）
+
+- **结论：PASS（零 P0/P1，1 条非阻断 P2 记注）**。审阅 `1d6a18111..50729009a` + 工作树：全量差集落在追认后 `spec.md §4` 白名单内（含声明钩子生成件 `ctx/*`、`memory/INDEX.md`）；T-Fix-01..06 逐项核实已销；定向 70/70（含 `ui-golden` 13/13 零漂移）、`verify` 27/27 全绿、`check:assets` 94/94（2046.0 KB，0 孤儿/0 断链/0 死登记）、`check:size` beads 主包 3165.4 KB ≤ 4096 KB。
+- **P2 记注（不阻断）**：checklist 第 4 节与 Stage D 引用的目检截图 `temp/final_step_26.png` / `final_step_34.png` 在仓库工作树中不存在（`temp/` 易失）；后续视觉证据建议落 `.screenshots/` 或改为文字描述留档。
+- **并发脏件（K-045）**：提交后工作树仍留 `games/beads/package.json` 与 `wxg-t-298-ui-golden.json` 两件非本单脏件（提交未裹挟）。

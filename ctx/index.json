@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "3e09500b44c952ef42615b9c1fe48bb48eeaabf8a719b3a2bbe1b492f733772b",
+      "sha256": "5424bd27ef8f531cfcacd5491e90f81820ede776aadb638d60c175ea4dc16e12",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 634024 17338 normal",
+          "summary": "1 production/TASKS-DETAIL.md 634267 17339 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "fcc048b280bc4c18a1cd5c0bbdb6aec7d972fc0c04e7f9f03be6fad24f7934c9",
+      "sha256": "49df54b75080997bdb49a747b96bb3460214d18c3215fd91f929bc5d84dce54d",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 609 行 / 196857 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 609 行 / 196864 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17338 行 / 634024 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17339 行 / 634267 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17339 · §WXG-T-1326=17233+14 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17340 · §WXG-T-1326=17233+14 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84044,17 +84044,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 634024,
-      "lines": 17338,
-      "sha256": "45079cf075ed90092574cd59245852bde630393b4a45a7bd0b1878f59f5d0a3f",
+      "tokens": 634267,
+      "lines": 17339,
+      "sha256": "4bec56021b8089b1c986d9eaea18d27c9071000389e2f0c93e484f75dab83260",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17339,
-          "tokens": 634007,
+          "endLine": 17340,
+          "tokens": 634250,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105336,8 +105336,8 @@
           "anchor": "§WXG-T-1337",
           "level": 2,
           "startLine": 17325,
-          "endLine": 17332,
-          "tokens": 762,
+          "endLine": 17333,
+          "tokens": 1005,
           "summary": "目标与范围：主菜单 CTA 侧四枚侧钮（看演示/展厅/每日/公告）由 wood 程序化档升级为全新侧钮族厚木切图；经 2",
           "keywords": [
             "WXG",
@@ -105348,8 +105348,8 @@
         {
           "anchor": "§WXG-T-1335",
           "level": 2,
-          "startLine": 17333,
-          "endLine": 17339,
+          "startLine": 17334,
+          "endLine": 17340,
           "tokens": 995,
           "summary": "目标与范围：阶段 3 第 9/9 包终装总收口 P3-C4（收编 WXG-T-1235 工程段与阶段 3 全系统接线），",
           "keywords": [
@@ -105360,9 +105360,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 196857,
+      "tokens": 196864,
       "lines": 609,
-      "sha256": "83ef8e76f515406017dcc6644f96a9b2902febbc1c13e9f3ff0161a4aadc0953",
+      "sha256": "999928de7b815746e8e292fa493e8bff555ecfd9d3eb5fac78c0089e3e82ee18",
       "tier": "hot",
       "sections": [
         {
@@ -105370,7 +105370,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 610,
-          "tokens": 196848,
+          "tokens": 196855,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -146027,17 +146027,17 @@
     },
     {
       "path": "production/specs/beads-menu-side-btn-wood/tasks.md",
-      "tokens": 2463,
-      "lines": 88,
-      "sha256": "ed5122ed3ee421a8ecd1436bd409d64cc4a61c9e4ef6c16200a45571988261b6",
+      "tokens": 2736,
+      "lines": 94,
+      "sha256": "eaeef5fc22793a1e7cea19d1e2bbc4714cc773237eac6c18ba1652de44127feb",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks — WXG-T-1337 主菜单侧钮族厚木切图（beads-menu-side-btn-wood）",
           "level": 1,
           "startLine": 1,
-          "endLine": 89,
-          "tokens": 2439,
+          "endLine": 95,
+          "tokens": 2713,
           "summary": "执行端启动指令（复制给 Trae / Qoder / Cursor / CodeBuddy / WorkBuddy）",
           "keywords": [
             "Tasks",
@@ -146129,8 +146129,8 @@
           "anchor": "§Review Fix Queue（盲审端追加区；2026-12-19 一轮盲审 FAIL 追加）",
           "level": 2,
           "startLine": 68,
-          "endLine": 89,
-          "tokens": 800,
+          "endLine": 95,
+          "tokens": 1073,
           "summary": "审阅范围：1d6a18111..896849619（含规划笔 45b1cae2c 与执行端 8 笔）+ 工作树。门禁实测",
           "keywords": [
             "Review",
@@ -146155,6 +146155,20 @@
             "beads",
             "menu",
             "side"
+          ]
+        },
+        {
+          "anchor": "§二次盲审（2026-12-19 · 复核端）",
+          "level": 3,
+          "startLine": 90,
+          "endLine": 95,
+          "tokens": 260,
+          "summary": "结论：PASS（零 P0/P1，1 条非阻断 P2 记注）。审阅 1d6a18111..50729009a + 工作树：",
+          "keywords": [
+            "PASS",
+            "d6a18111",
+            "二次盲审",
+            "复核端"
           ]
         }
       ]
