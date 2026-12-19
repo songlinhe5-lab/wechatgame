@@ -139,7 +139,7 @@
 4. **角标贴边统一**：稿中第三枚角标比另两枚高 2px（`137:43` y=910）；稿面留档，实现随道具信息移除（见 §9-7）。
 5. **弹窗无独立遮罩层**：稿面背景是整屏场景图；运行时沿用弹窗通用遮罩浓度（`UI_SCRIM`）。
 6. **标题内阴影未落、投影 blur 分端**：稿面两枚 `INNER_SHADOW`（内高光 / 内暗边）不实现；`DROP_SHADOW` 走 `TextCommand.shadow` —— Canvas 含 blur 3，Cocos `Label` 无阴影 API 只落偏移副本，SVG 双 text 不含 blur（参数见 §4.1）。
-7. **详情页不放道具 + 信息四行（WXG-T-1344 · v1.4 用户 2026-12-19 令）**：四行均居中 `band.cx`：① 星行放大 **58×60 / 净距 12**（`starsRise=158`，旧 36×34 退场）；② 难度 `infoRise=74`（`难度：<label>`，`UI_FONT.detailDifficulty` bold28 + 全墨 `plateTitleInk`，缺省不画）；③ 第三行 `captionRise=42`（`N色·M豆·约X分钟`，`UI_FONT.cell` + `LEVEL_DETAIL_TEXT_ALPHA.caption(0.68)` 弱化；色豆缺省只显 `约X分钟`）；④ 教学提示 `tipRise=16`（`UI_FONT.detailHint` 18px + `tip` alpha 0.5 最弱；shell 每次开详情用 `services.rng` 从 `config/detail-tips.ts::LEVEL_DETAIL_TIPS` 抽一行投 `detailTip`）。匠人订单（`detailArtisanOrder`）属提示信息：仅正常打关详情且已 3★ 显示，演示入口不投。道具行（`LEVEL_DETAIL_GEO.items` / `powerupStocks`）整体移除；「开始」顶距提示行底 15。
+7. **详情页不放道具 + 信息四行（WXG-T-1344 · v1.4 用户 2026-12-19 令）**：四行均居中 `band.cx`：① 星行放大 **58×60 / 净距 12**（`starsRise=158`，旧 36×34 退场）；② 难度 `infoRise=74`（`难度：<label>`，`UI_FONT.detailDifficulty` bold28 + 全墨 `plateTitleInk`，缺省不画）；③ 第三行 `captionRise=42`（`N色·M豆·约X分钟`，`UI_FONT.cell` + `LEVEL_DETAIL_TEXT_ALPHA.caption(0.68)` 弱化；色豆缺省只显 `约X分钟`）；④ 教学提示 `tipRise=16`（`UI_FONT.detailHint` 18px + `tip` alpha 0.5 最弱；shell 每次开详情用 `services.rng` 从 `config/detail-tips.ts::LEVEL_DETAIL_TIPS` 抽一行投 `detailTip`；**提示池首期不运营、不入文案表，后期随版本更新**）。匠人订单（`detailArtisanOrder`）属提示信息：仅正常打关详情且已 3★ 显示，演示入口不投。道具行（`LEVEL_DETAIL_GEO.items` / `powerupStocks`）整体移除；「开始」顶距提示行底 15。
 
 ## 10. 开放项
 

@@ -47853,9 +47853,9 @@
     },
     {
       "path": "games/beads/design/ux/level-detail-spec.md",
-      "tokens": 7852,
+      "tokens": 7876,
       "lines": 233,
-      "sha256": "241b907ef338fc556a61b19602aea45f068c8b4d748bd6fa75c3abc0021d12ba",
+      "sha256": "8156346ea9c4c041c8731bea793c472c62624f43c31c672b46d81fa6c7c8c04c",
       "tier": "normal",
       "sections": [
         {
@@ -47863,7 +47863,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 234,
-          "tokens": 7832,
+          "tokens": 7856,
           "summary": "项目：games/beads · 版本 v1.4（2026-12-19 · WXG-T-1344）：信息四行——星 58",
           "keywords": [
             "Level",
@@ -48018,7 +48018,7 @@
           "level": 2,
           "startLine": 134,
           "endLine": 143,
-          "tokens": 632,
+          "tokens": 656,
           "summary": "1. 「关闭」为产品补钮：稿面无出口。在木牌右上角框内内嵌 38² 深实底凹槽（§4.2：3px 框槽 + 米白 ✕，刚",
           "keywords": [
             "§4.2",
