@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "0ef30b45e3921c02163bed14dd5f24c0eaadf9b419dd06066fc2ed42ba02657f",
+      "sha256": "f5d6f52275fbc68b311ad8613525bc2c48dcdab6b1c22a40e89fbd8e98862a7e",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 638521 17386 normal",
+          "summary": "1 production/TASKS-DETAIL.md 638799 17387 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "101f107a357d293028b11dadc3f48f69543cb8a691f193383549c89193931936",
+      "sha256": "e3fc45c5ec60d905fc28520382e15c84ca5979832c58f23e7e6aa9268a1acad7",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 616 行 / 198937 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 616 行 / 199004 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17386 行 / 638521 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17387 行 / 638799 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 127,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17387 · §WXG-T-1332=17297+7 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17388 · §WXG-T-1332=17297+7 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84056,17 +84056,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 638521,
-      "lines": 17386,
-      "sha256": "9aed6077ada8fd160f700d7619a9d4434aa0a7ecfbebf5f79cc5df36f775c377",
+      "tokens": 638799,
+      "lines": 17387,
+      "sha256": "b7418eec7369a3e5bb986c06f2fcdf3a8984a434bcb37508097e4dadb6cfdc6f",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17387,
-          "tokens": 638504,
+          "endLine": 17388,
+          "tokens": 638782,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105442,8 +105442,8 @@
           "anchor": "§WXG-T-1342",
           "level": 2,
           "startLine": 17375,
-          "endLine": 17380,
-          "tokens": 279,
+          "endLine": 17381,
+          "tokens": 556,
           "summary": "目标与范围：回放页（REPLAY）方案 A 零新切图全复用重构（Base b05df872ab4d05a1177050c",
           "keywords": [
             "WXG",
@@ -105455,8 +105455,8 @@
         {
           "anchor": "§WXG-T-1343",
           "level": 2,
-          "startLine": 17381,
-          "endLine": 17387,
+          "startLine": 17382,
+          "endLine": 17388,
           "tokens": 445,
           "summary": "用户令（2026-12-19）：「看演示之前能否选个已经开通的关卡，可以考虑复用选关和关卡详情对话框」。方案拍板 = 主",
           "keywords": [
@@ -105467,9 +105467,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 198937,
+      "tokens": 199004,
       "lines": 616,
-      "sha256": "b12e17b9eb122e697b420a81ee9b74bd93771486e71662f60654db9680967aea",
+      "sha256": "290557ef9333ab90ffaceb908a8ecfdb138d832fb7bb35c5fec419d959614126",
       "tier": "hot",
       "sections": [
         {
@@ -105477,7 +105477,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 617,
-          "tokens": 198928,
+          "tokens": 198995,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",

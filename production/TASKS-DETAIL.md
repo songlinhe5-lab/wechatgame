@@ -17377,6 +17377,7 @@ tick 18.1  引 3.5  空 16.4 ms
 - **目标与范围**：回放页（`REPLAY`）方案 A 零新切图全复用重构（Base `b05df872ab4d05a1177050c5f3d021db86adc7a9`）。移除 `REPLAY_COVER_TOP/BOTTOM` 硬遮罩覆盖法（消除 Cocos `hudClock`/`BlitLayerUI` 穿帮风险、压带重叠与每帧隐藏 UI 浪费），改为 `drawPlayPage` / `buildBeadsView` 可选 `replayMode` 开关（默认 `play` 路径逐字节不变，`ui-golden` 13/13 零漂移）。
 - **核心改动**：抽出单源动态布局 `replayChromeLayout(snap)` 适配 `hudDy/safeTop/capsuleBottom/safeBottom`；顶栏与底部传输带全量复用 `MENU_TEXTURES.btnCircle`、`MENU_TEXTURES.hudTimerWood`、`drawHollowOutlinedText`（`第X-X关 大关名 小关名`）、`WOOD_CONTROL_INK`；进度条补圆形滑块与 `_readReplayInput()` 拖动 seek；跳过 `shakeS` 消除转场露缝；`drawReplayEndBar` 原样保留。
 - **交接资产**：`production/specs/beads-replay-page-reuse/{spec,tasks,checklist}.md`。
+- **交付与盲审实证（2026-12-19 · Neon）**：审阅 `27713eae5`（`c527d921f..27713eae5`，共 10 文件：9 件 100% 落在 `spec.md §4` 硬白名单内 + `ctx/index.json` 自动索引；后继 `bb1a128a2` 属 `WXG-T-1343` 并已同步本单 Cocos 镜像），总体结论 **PASS（零 P0 / 零 P1 / 零 P2，零缺陷）**。逐行审计确认：L1–L5 全遵守、零新切图、零裸 hex、`drawPlayPage`/`buildBeadsView` 默认路径逐字节不变、`replayChromeLayout` 单源计算（含 `maxLift=44` 保护 `TRAY_BAND.yMin=216`）且与 `hitReplayPage` 严格同源、拖动 seek 与淡出吞输入完整。实测门禁：`replay-page.test.ts` **19/19**、`ui-golden.test.ts` **13/13**、`typecheck` / `check:arch` / `check:es5spread` / `check:frozen-values` / `check:links` / `check:tasks` 全 PASS、`pnpm run verify` **PASS 27 / WARN 0 / SKIP 0 / FAIL 0**；`kb:sync -- --task=WXG-T-1342` 统计：活跃 265 / 归档 0 / 新补号 0 / `nextId` 269。
 
 ## WXG-T-1343
 
