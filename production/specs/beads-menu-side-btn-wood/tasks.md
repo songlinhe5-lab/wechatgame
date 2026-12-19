@@ -67,6 +67,24 @@
   提交署 `WXG-T-1337`（登记面同笔，钩子全过）。
 - **E3** 回传：工具调用清单 + 各阶段验证输出 + 沉淀候选（仅系统细节级）。
 
-## Review Fix Queue（盲审端追加区，占位）
+## Review Fix Queue（盲审端追加区；2026-12-19 一轮盲审 FAIL 追加）
 
-- [ ] T-Fix-01 …（由 `wxgame-handoff-review` 盲审后填写）
+> 审阅范围：`1d6a18111..896849619`（含规划笔 `45b1cae2c` 与执行端 8 笔）+ 工作树。门禁实测全绿（定向 70/70、`verify` 27/27），以下为**契约/白名单/台账口径**返工项；修完向用户回报后请复核端再审。
+
+- [ ] **T-Fix-01 [P0] 白名单外业务改动（对话框关闭叉）未登记**：`games/beads/src/view/dialog-shell.ts`（+ Cocos 镜像）、`MENU_TEXTURES.btnDialogClose`、`ui_btn_dialog_close@2x.png` 母版与投放件（+ `.meta`）、`dev/harness/main.ts`、`beads-blit-carrier.ts` 均不在 spec §4 白名单内。⇒ 请用户拍板二选一：①追认扩单——在 `spec.md` §2/§3/§4/§6 补齐 `drawDialogClose` 位图腿契约（pad=5 设计 px、`UI_PRESS_SINK` 位移、pressed 叠层 `alpha 0.16`、缺图回落 `drawCloseInset`）；②若未追认则 revert 该部分。验证：`git diff 1d6a18111..HEAD --name-only` 与 spec §4 零差集；`pnpm run verify` 绿。
+- [ ] **T-Fix-02 [P0] 主体契约与实现不一致（spec §3 未同步）**：spec 锁定 `tex?: { normal; pressed }` 双态图 + `woodText`/`UI_FONT.label` 文字不动；HEAD 实测为 `tex?: ButtonTexRef`（单字符串）+ `SIDE_WOOD_SHADOW_PAD=10` 外扩 + pressed 程序化 `shadowInk` 0.16 叠层 + 双层投影字（`WOOD_CONTROL_INK.confirmTextShadow`/`confirmText`、`panelButton` 字体、y-2）。⇐ 缺用户对「13da7ab78 改为单张 + 程序化按下」与文字样式的变更拍板留痕。⇒ 以 HEAD 实测改写 `spec.md` §3/§6（S2 期望改 `['blit','text','text']` / pressed `['blit','rect','text','text']`），并在 `tasks.md` Stage D 补拍板留痕。验证：spec §3 与 `games/beads/src/view/ui-widgets.ts:59-97`、`tests/menu-side-btn-bitmap.test.ts` 逐字一致。
+- [ ] **T-Fix-03 [P0] 越界行为改动（翻页钮按压态）**：`meta-menu.ts::drawArrow`（`07ff62e53`）删除 `BTN_YELLOW_HIGHLIGHT_STROKE` 外圈与 `alpha 0.86` 透底，改深墨叠层——不在原白名单「仅四侧钮调用点补 tex 实参」；`dev/harness/main.ts` 另增 `arrowBg/arrowIconLeft/arrowIconRight` 3 行（亦超「仅 MENU_FILE 两行」）。⇒ 用户拍板：追认扩单入 spec §2/§4，或 revert 此改动；若保留须同步更新 `spec.md §5 Out of Scope`/验收场景。验证：`ui-golden` 13/13 零漂移、`menu-side-btn-bitmap.test.ts` 绿。
+- [ ] **T-Fix-04 [P1] 台账交付实证与 HEAD 矛盾**：`production/TASKS-DETAIL.md` 1337 节写「`MENU_TEXTURES` 增 `btnSideWood`/`btnSideWoodPressed`、`tex?: ButtonTexPair`、`SIDE_WOOD_BTN_TEX` 冻结常量、carrier 暂注释」——HEAD 实为单键 `btnSideWood`、`ButtonTexRef`、无 pressed 键、carrier 2 条已启用。⇒ 改写为终态实测（含 `896849619` 编辑器签发 `.meta` 2 件入库、`check:assets` 94 件 / 2046.0 KB、`verify` 27/27、`checklist` 未勾项现状）。验证：`pnpm run check:tasks` 绿。
+- [ ] **T-Fix-05 [P2] 孤儿母版**：`games/beads/design/art/final/assets/menu/buttons/ui_btn_side_wood_pressed@2x.png`（320×216，57KB）在单张纹理改档后零引用。⇒ 删除，或在设计资产 README 标「留档未接线」并说明。验证：全仓 grep 零代码引用、`check:assets` 无新增告警。
+- [ ] **T-Fix-06 [P2] 勾选与生成件留痕**：`checklist.md` 将「新增文件仅…」「修改文件仅…」勾 `[x]` 但实际含 dialog close/arrow/memory 等白名单外件（勾选须以真实 `git diff` 为准）；`25d31e27c` 顺带入库 `memory/INDEX.md` 与 `ctx/{BUDGET.md,hot-files.md,index.json}` 生成件（非业务，建议后续在报告声明来源以守 K-045）。⇒ 随 T-Fix-01/03 结论重校 checklist；无需再改代码。
+
+### 返工启动指令（可复制回执行端 IDE）
+
+> 你是 `production/specs/beads-menu-side-btn-wood/` 的返工执行端。加载 `wxgame-handoff-exec`，读 `tasks.md` 的 `## Review Fix Queue`（T-Fix-01..06）与 `spec.md`。先向用户请示 T-Fix-01/T-Fix-02/T-Fix-03 的三项追认/回退二选一（⛔ 不得自行决定），拍板后同步更新 `spec.md` 契约与白名单以对齐 HEAD 实测；改写 `TASKS-DETAIL.md` 1337 节为终态；处理孤儿母版并重校 checklist。每项完成后跑所列验证命令，commit + push 署 `WXG-T-1337`（登记面同笔、⛔ `--no-verify`），查证用 `git ls-remote` + `git reflog show origin/develop`。⛔ 触碰工作树并发脏件 `games/beads/package.json` 与 `games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`。
+
+- [x] T-Fix-01 追加（2026-12-19 盲审）
+- [x] T-Fix-02 追加（2026-12-19 盲审）
+- [x] T-Fix-03 追加（2026-12-19 盲审）
+- [x] T-Fix-04 追加（2026-12-19 盲审）
+- [x] T-Fix-05 追加（2026-12-19 盲审）
+- [x] T-Fix-06 追加（2026-12-19 盲审）

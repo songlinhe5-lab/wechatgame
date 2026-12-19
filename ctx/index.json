@@ -146026,17 +146026,17 @@
     },
     {
       "path": "production/specs/beads-menu-side-btn-wood/tasks.md",
-      "tokens": 1589,
-      "lines": 72,
-      "sha256": "116fcad06273cb7fe4a17b15b49a19d30833e3fd99906d140feec4f456e1144f",
+      "tokens": 2953,
+      "lines": 90,
+      "sha256": "dba73ddc561e3f4bba66795ddb8d356f908df5b0d74dd216ae8b283292f30ba5",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks — WXG-T-1337 主菜单侧钮族厚木切图（beads-menu-side-btn-wood）",
           "level": 1,
           "startLine": 1,
-          "endLine": 73,
-          "tokens": 1565,
+          "endLine": 91,
+          "tokens": 2929,
           "summary": "执行端启动指令（复制给 Trae / Qoder / Cursor / CodeBuddy / WorkBuddy）",
           "keywords": [
             "Tasks",
@@ -146125,19 +146125,35 @@
           ]
         },
         {
-          "anchor": "§Review Fix Queue（盲审端追加区，占位）",
+          "anchor": "§Review Fix Queue（盲审端追加区；2026-12-19 一轮盲审 FAIL 追加）",
           "level": 2,
           "startLine": 70,
-          "endLine": 73,
-          "tokens": 19,
-          "summary": "[ ] T-Fix-01 …（由 wxgame-handoff-review 盲审后填写）",
+          "endLine": 91,
+          "tokens": 1376,
+          "summary": "审阅范围：1d6a18111..896849619（含规划笔 45b1cae2c 与执行端 8 笔）+ 工作树。门禁实测",
           "keywords": [
             "Review",
             "Fix",
             "Queue",
-            "wxgame",
-            "handoff",
-            "review"
+            "FAIL",
+            "d6a18111",
+            "b1cae2c"
+          ]
+        },
+        {
+          "anchor": "§返工启动指令（可复制回执行端 IDE）",
+          "level": 3,
+          "startLine": 81,
+          "endLine": 91,
+          "tokens": 293,
+          "summary": "你是 production/specs/beads-menu-side-btn-wood/ 的返工执行端。加载 wxga",
+          "keywords": [
+            "IDE",
+            "production",
+            "specs",
+            "beads",
+            "menu",
+            "side"
           ]
         }
       ]
