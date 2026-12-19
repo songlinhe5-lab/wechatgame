@@ -264,6 +264,9 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   [MENU_TEXTURES.pauseBtnSmall]: 'pause/ui_btn_pause_small@2x.png',
   // `[WXG-T-938]` 设置弹窗按钮：选关「关闭」烘图（`detail/ui_level_select_close@2x`）派生的无字厚木 9-slice。
   [MENU_TEXTURES.btnSettings]: 'buttons/ui_btn_settings_9s@2x.png',
+  // `[WXG-T-1337]` 主菜单侧钮族厚木切图（无字双态，320×216 @2x）。
+  [MENU_TEXTURES.btnSideWood]: 'buttons/ui_btn_side_wood_normal@2x.png',
+  [MENU_TEXTURES.btnSideWoodPressed]: 'buttons/ui_btn_side_wood_pressed@2x.png',
   // 设置项 cell（2026-11-14 Figma 原图导出；Cocos 未注册 ⇒ 缺图腿）
   [MENU_TEXTURES.settingsIconMusic]: 'settings/icons/ui_icon_music@2x.png',
   [MENU_TEXTURES.settingsIconSound]: 'settings/icons/ui_icon_sound_settings@2x.png',

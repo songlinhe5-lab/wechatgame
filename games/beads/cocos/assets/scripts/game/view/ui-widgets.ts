@@ -14,10 +14,28 @@
  */
 import type { RenderModelBuilder } from '../../framework/index';
 import { UI_CONTAINER } from '../config/tuning';
+import { menuBitmapReady } from './bitmap-ready';
 import type { BeadsPalette } from './palette';
 import { UI_FONT } from './ui-theme';
 
 export type ButtonTone = 'wood' | 'accent' | 'ghost' | 'paper';
+
+/** 按钮双态位图键对（`[WXG-T-1337]` 侧钮族厚木切图；缺省不传 ⇒ 既有程序化腿逐字节不变）。 */
+export interface ButtonTexPair {
+    readonly normal: string;
+    readonly pressed: string;
+}
+
+/** 侧钮族厚木切图四边阴影留白（设计 px；与母版 320×216 @2x = 280×176 钮体 + 四边 20px @2x 同源）。 */
+const SIDE_WOOD_SHADOW_PAD = 10;
+
+function safeBitmapReady(id: string): boolean {
+    try {
+        return menuBitmapReady(id);
+    } catch {
+        return false;
+    }
+}
 
 /**
  * 画一枚按钮（含文案；`label` 省略 = 只画面，图标钮自绘内容）。
@@ -40,8 +58,30 @@ export function drawButton(
     pressed = false,
     disabled = false,
     sheen = true,
+    tex?: ButtonTexPair,
 ): void {
     if (tone === 'wood') {
+        // `[WXG-T-1337]` 位图腿：阴影已烘进图（含四边留白外扩），跳过 rect/受光线/承重线防双阴影；
+        // resolver 缺省 false 或抛错均回落下方程序化腿。
+        if (tex !== undefined && safeBitmapReady(tex.normal)) {
+            const texId = pressed && safeBitmapReady(tex.pressed) ? tex.pressed : tex.normal;
+            builder.blit(
+                texId,
+                x - SIDE_WOOD_SHADOW_PAD,
+                y - SIDE_WOOD_SHADOW_PAD,
+                w + SIDE_WOOD_SHADOW_PAD * 2,
+                h + SIDE_WOOD_SHADOW_PAD * 2,
+            );
+            if (label) {
+                builder.text(x + w / 2, y + h / 2, label, {
+                    fill: palette.woodText,
+                    font: font ?? UI_FONT.panelButton,
+                    align: 'center',
+                    baseline: 'middle',
+                });
+            }
+            return;
+        }
         // 按下态：面换 `woodFacePressed`、受光线隐去；下沉位移由调用方给 y。
         builder.rect(x, y, w, h, { fill: pressed ? palette.woodFacePressed : palette.woodFace, radius });
         if (sheen && !pressed) {

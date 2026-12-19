@@ -375,6 +375,10 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     // `.meta` 已由 Cocos 编辑器签发（uuid `6eb9947a-1b98-45d2-a21d-03e569e7a751`，2026-11-16）
     // ⇒ 本条已注册，设置腿自 `btnWood` 过渡换正式底板（`settings-content.ts::drawSettingsWoodButton`）。
     [MENU_TEXTURES.btnSettings]: { path: 'ui_btn_settings_9s' },
+    // `[WXG-T-1337]` 主菜单侧钮族厚木切图（无字双态；母版 320×216 @2x，投放件 pal-256 落 textures 分包）。
+    // ⚠ `.meta` 待 Cocos 编辑器导入签发（L1 禁手造）；真机重建前先以 [R] 留档。
+    [MENU_TEXTURES.btnSideWood]: { path: 'ui_btn_side_wood_normal' },
+    [MENU_TEXTURES.btnSideWoodPressed]: { path: 'ui_btn_side_wood_pressed' },
     // `[2026-11-20]` 结算双钮九宫格（端帽见 `CLEAR_NEXT_SLICE` / `CLEAR_MENU_SLICE`；.meta 已由编辑器签发）。
     [MENU_TEXTURES.clearNextBtn]: { path: 'ui_btn_clear_next_9s' },
     [MENU_TEXTURES.clearMenuBtn]: { path: 'ui_btn_clear_menu_9s' },
