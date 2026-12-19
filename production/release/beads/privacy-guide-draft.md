@@ -25,7 +25,7 @@
 ## 3. 数据存储、留存与删除
 
 - **本地**：存档键 `wxgame.beads.meta.v1` / run 存档键（`wxgame.beads.*`）保存在玩家设备；卸载或清理小游戏缓存即删除本地数据。
-- **云端**：微信云开发环境（`clou****5817`，脱敏；原值只住本机 `.env.local`，⛔ 不入仓），集合/文档模板见 `cloud/gateway/wechat/collections-schema.json`（`player_meta`、`config`、`announcements` 等）。
+- **云端**：微信云开发环境（`clou****5817`，脱敏；原值只住本机 `.env.local`，⛔ 不入仓），建表与权限模板见 `cloud/gateway/wechat/collections-schema.json`。**实际云集合名 = `saves` / `meta` / `config` / `announcements` / `ledger`**（`player_meta`、`player_progress` 是写入 `meta` / `saves` 集合的业务文档逻辑名，非集合名）。
 - **留存期**：云存档在玩家继续使用期间留存；删除请求渠道见 §5。⛔ 后台字段名、留存期限措辞以后台当期表单与官方要求为准。
 - **玩家可关停云同步**：远端配置 `remoteConfig.cloudSync.mode` 可降级为 `readonly` / `disabled`（不删本地档，见 `rollback-plan.md §3`）。
 
@@ -53,3 +53,4 @@
 | 版本 | 日期 | 变更 |
 |---|---|---|
 | v1.0 | 2026-12-19 | 初版底稿（P4-B / WXG-T-1338）：按代码对账列明 OpenID / 云存档 / 可选昵称（`msgSecCheck`）/ 可选好友榜（`scope.WxFriendInteraction`），明确不采手机号/位置/相册/麦克风/广告 ID；首发方案 A 无广告位 |
+| v1.1 | 2026-12-19 | P2-1 微调：云端存储处注明实际云集合名 `saves`/`meta`/`config`/`announcements`/`ledger`（`player_meta` 为写入 `meta` 集合的业务文档逻辑名） |

@@ -123185,17 +123185,17 @@
     },
     {
       "path": "production/release/beads/launch-prerequisites.md",
-      "tokens": 5747,
-      "lines": 152,
-      "sha256": "3653e022d09ee4839993956e950d328e666f51fb0b32ae0ee12acd8c77eac8cd",
+      "tokens": 5856,
+      "lines": 153,
+      "sha256": "d2ad41dc450a504448760277a2f97fa37b5d99acc5d0dfc865cbb1f2661f7b86",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads · 发布通道前置清单（账号 / 密钥 / 域名 / 云开发）",
           "level": 1,
           "startLine": 1,
-          "endLine": 153,
-          "tokens": 5723,
+          "endLine": 154,
+          "tokens": 5832,
           "summary": "用途：把「要真机验证 / 要远端公告」之前必须办掉的平台侧四件事列成可勾选清单，避免每次讨论都从头确认。",
           "keywords": [
             "beads",
@@ -123226,7 +123226,7 @@
           "level": 2,
           "startLine": 19,
           "endLine": 113,
-          "tokens": 3552,
+          "tokens": 3598,
           "summary": "",
           "keywords": [
             "逐项说明"
@@ -123237,7 +123237,7 @@
           "level": 3,
           "startLine": 21,
           "endLine": 34,
-          "tokens": 656,
+          "tokens": 673,
           "summary": "2026-12-19 现状：正式 AppID wxc4c916 已就位，Cocos 引擎插件已授权，preflight:",
           "keywords": [
             ".env.local",
@@ -123299,7 +123299,7 @@
           "level": 3,
           "startLine": 60,
           "endLine": 113,
-          "tokens": 2130,
+          "tokens": 2160,
           "summary": "改名「千面拼豆」在仓内已三腿一致（app_name / 珠拼字模 / 顶板 logo，产物 v1.0.34 起）。",
           "keywords": [
             "WXG",
@@ -123340,14 +123340,13 @@
           "anchor": "§4 变更记录",
           "level": 2,
           "startLine": 143,
-          "endLine": 153,
-          "tokens": 803,
-          "summary": "v1.5 2026-12-19 P4-B（WXG-T-1338）刷新现状与 Q1=甲 简介统一：§0/§1.1/§1.2",
+          "endLine": 154,
+          "tokens": 867,
+          "summary": "v1.6 2026-12-19 P2-3 微调：§1.1 与 §1.5 旧红线③的「按纯广告变现 IAA 准备」补注语境",
           "keywords": [
-            "§0",
             "§1.1",
-            "§1.2",
-            "WXG",
+            "§1.5",
+            "IAA",
             "变更记录"
           ]
         }
@@ -123524,17 +123523,17 @@
     },
     {
       "path": "production/release/beads/privacy-guide-draft.md",
-      "tokens": 1681,
-      "lines": 55,
-      "sha256": "11ff24a7807409bddd1b92f67a66353083113d4b0590e089ff35b12f27868f83",
+      "tokens": 1780,
+      "lines": 56,
+      "sha256": "ee390687dbd90cebd917d94f488d45647e976da97bb896f2eca8b5a2a5713019",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§《用户隐私保护指引》填写底稿 · 千面拼豆（beads）",
           "level": 1,
           "startLine": 1,
-          "endLine": 56,
-          "tokens": 1658,
+          "endLine": 57,
+          "tokens": 1757,
           "summary": "用途：微信小游戏后台《用户隐私保护指引》填报底稿（WXG-T-1338 / P4-B，2026-12-19）。状态 = ",
           "keywords": [
             "beads",
@@ -123577,7 +123576,7 @@
           "level": 2,
           "startLine": 25,
           "endLine": 31,
-          "tokens": 227,
+          "tokens": 270,
           "summary": "本地：存档键 wxgame.beads.meta.v1 / run 存档键（wxgame.beads.*）保存在玩家设备",
           "keywords": [
             "wxgame",
@@ -123629,8 +123628,8 @@
           "anchor": "§7 变更记录",
           "level": 2,
           "startLine": 51,
-          "endLine": 56,
-          "tokens": 96,
+          "endLine": 57,
+          "tokens": 152,
           "summary": "v1.0 2026-12-19 初版底稿（P4-B / WXG-T-1338）：按代码对账列明 OpenID / 云存档",
           "keywords": [
             "WXG",
@@ -124071,17 +124070,17 @@
     },
     {
       "path": "production/release/beads/self-audit-report-draft.md",
-      "tokens": 2837,
-      "lines": 102,
-      "sha256": "7ad0caded9e061a87142ee20c6dca836f35a5ca6387c4f299b3a91c5124495f7",
+      "tokens": 2924,
+      "lines": 103,
+      "sha256": "439be5f504fe9cf4292299b6f155300d7280af1b65a2ada11b9d5cd4e4cfcad4",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§《游戏自审自查报告》草稿（千面拼豆）",
           "level": 1,
           "startLine": 1,
-          "endLine": 103,
-          "tokens": 2818,
+          "endLine": 104,
+          "tokens": 2905,
           "summary": "用途：微信小游戏提审所需资质文件之一（个人主体须交《计算机软件著作权登记证书》+ 本报告）。",
           "keywords": [
             "游戏自审自查",
@@ -124106,8 +124105,8 @@
           "anchor": "§事实项的仓库核查依据（不必打印）",
           "level": 2,
           "startLine": 79,
-          "endLine": 103,
-          "tokens": 1235,
+          "endLine": 104,
+          "tokens": 1322,
           "summary": "不调用登录与用户信息接口 全仓搜 wx.login / getUserProfile / getUserInfo / g",
           "keywords": [
             "login",
