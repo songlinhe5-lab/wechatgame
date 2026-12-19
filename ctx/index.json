@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "00f4a4176f80048d0a90eb425b269fb35036802a0e55a3ba19b8e4cecdd86182",
+      "sha256": "3544c45f49265cd0934e26761b0d281de27a472c8aeb8dc70eaa17db345d82bb",
       "tier": "normal",
       "sections": [
         {
@@ -32818,6 +32818,269 @@
             "§8",
             "WXG",
             "变更记录"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/gdd/craft-stamps.md",
+      "tokens": 5923,
+      "lines": 203,
+      "sha256": "34972b7aadd4964c870691c096e3b0cdc676cf0b42e04af8ed8fef4cfbf21fd3",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§GDD · S12 手艺印章与工坊执照（Craft Stamps & Mastery）· beads",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 204,
+          "tokens": 5901,
+          "summary": "项目：games/beads（拼豆错位归位）· 版本 v1.0（2026-12-19）· 任务号 WXG-T-1345",
+          "keywords": [
+            "GDD",
+            "S12",
+            "Craft",
+            "Stamps",
+            "Mastery",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§1 目标",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 25,
+          "tokens": 398,
+          "summary": "将「手艺印章」从静态图鉴升级为 「目标—反馈—回报—展示」四段闭环的工坊手艺执照：在不膨胀金币与核心通关数值的前提下，承",
+          "keywords": [
+            "目标"
+          ]
+        },
+        {
+          "anchor": "§2 机制",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 86,
+          "tokens": 1707,
+          "summary": "",
+          "keywords": [
+            "机制"
+          ]
+        },
+        {
+          "anchor": "§2.1 现役四册 16 枚骨架与扩充配比",
+          "level": 3,
+          "startLine": 28,
+          "endLine": 40,
+          "tokens": 358,
+          "summary": "现役真源 = games/beads/src/config/tuning/daily-challenge.ts::CRA",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning",
+            "daily"
+          ]
+        },
+        {
+          "anchor": "§2.2 满册「工坊印记（Craft Seal）」与佩戴槽（二期上线，一期预留数据结构）",
+          "level": 3,
+          "startLine": 41,
+          "endLine": 53,
+          "tokens": 528,
+          "summary": "每集满 1 册解锁对应 1 枚可装配的「工坊印记」。默认 0 槽，达到匠阶 4 枚开放佩戴槽 1、达到 12 枚开放佩戴",
+          "keywords": [
+            "Craft",
+            "Seal",
+            "满册",
+            "工坊印记",
+            "与佩戴槽",
+            "二期上线"
+          ]
+        },
+        {
+          "anchor": "§2.3 工坊匠阶（累计印数里程碑）",
+          "level": 3,
+          "startLine": 54,
+          "endLine": 64,
+          "tokens": 260,
+          "summary": "将已解锁印数（按常驻 16 枚口径）汇总为 4 档匠阶，采用「消费催化 > 直接发币」准则：",
+          "keywords": [
+            "工坊匠阶",
+            "累计印数里程"
+          ]
+        },
+        {
+          "anchor": "§2.4 全局生态导流（未解锁「去完成」直跳）",
+          "level": 3,
+          "startLine": 65,
+          "endLine": 76,
+          "tokens": 164,
+          "summary": "每枚未解锁印章在印章页附轻量直跳路由 jumpTarget：",
+          "keywords": [
+            "jumpTarget",
+            "全局生态导流",
+            "未解锁",
+            "去完成",
+            "直跳"
+          ]
+        },
+        {
+          "anchor": "§2.5 分期路线图与一期预留",
+          "level": 3,
+          "startLine": 77,
+          "endLine": 86,
+          "tokens": 300,
+          "summary": "一期（RC 后首更） ① 接通 stamp:unlocked：结算内嵌盖章行 + 回厅多枚合并横幅 + 复用 sfx_n",
+          "keywords": [
+            "stamp",
+            "unlocked",
+            "sfx_n",
+            "分期路线图与",
+            "一期预留"
+          ]
+        },
+        {
+          "anchor": "§3 输入",
+          "level": 2,
+          "startLine": 87,
+          "endLine": 105,
+          "tokens": 472,
+          "summary": "系统触发输入：",
+          "keywords": [
+            "输入"
+          ]
+        },
+        {
+          "anchor": "§4 输出与反馈",
+          "level": 2,
+          "startLine": 106,
+          "endLine": 127,
+          "tokens": 706,
+          "summary": "",
+          "keywords": [
+            "输出与反馈"
+          ]
+        },
+        {
+          "anchor": "§4.1 触发时机 × 表现矩阵",
+          "level": 3,
+          "startLine": 108,
+          "endLine": 116,
+          "tokens": 406,
+          "summary": "局内达标瞬间（playing 相位） 零模态框；可留轻量右上角朱砂角标或推迟至结算页统一揭晓 零强制打断音 严格零打断，",
+          "keywords": [
+            "playing",
+            "触发时机",
+            "表现矩阵"
+          ]
+        },
+        {
+          "anchor": "§4.2 固定位置装饰落位表",
+          "level": 3,
+          "startLine": 117,
+          "endLine": 127,
+          "tokens": 277,
+          "summary": "印章页印面 展厅 2×4 卡片现有印面区 16 枚差异化印文图形（推图星纹 / 收藏器物 / 手艺火漆 / 陪伴猫爪） ",
+          "keywords": [
+            "固定位置装饰",
+            "落位表"
+          ]
+        },
+        {
+          "anchor": "§5 数值",
+          "level": 2,
+          "startLine": 128,
+          "endLine": 161,
+          "tokens": 788,
+          "summary": "",
+          "keywords": [
+            "数值"
+          ]
+        },
+        {
+          "anchor": "§5.1 冻结常量引用（仅引用名称，零数值抄写）",
+          "level": 3,
+          "startLine": 130,
+          "endLine": 139,
+          "tokens": 226,
+          "summary": "本系统不修改任何 systems-index.md §3 冻结常量；设计与校验时一律引用以下真源：",
+          "keywords": [
+            "§3",
+            "systems",
+            "index",
+            "冻结常量引用",
+            "仅引用名称",
+            "零数值抄写"
+          ]
+        },
+        {
+          "anchor": "§5.2 非冻结调参位（`[非冻结·playtest 可调参位]`）",
+          "level": 3,
+          "startLine": 140,
+          "endLine": 151,
+          "tokens": 250,
+          "summary": "CRAFT_STAMPS 单枚/总豆池 16 枚 / 525 豆 现役 维持 daily-challenge.ts 现状",
+          "keywords": [
+            "[非冻结·playtest 可调参位]",
+            "playtest",
+            "CRAFT_STAMPS",
+            "daily",
+            "challenge",
+            "非冻结调参位"
+          ]
+        },
+        {
+          "anchor": "§5.3 经济平衡复核与观测指标",
+          "level": 3,
+          "startLine": 152,
+          "endLine": 161,
+          "tokens": 257,
+          "summary": "现金流复核（对照 star-economy-and-retention.md §17：一期外观总池 10,600 豆，主",
+          "keywords": [
+            "§17",
+            "star",
+            "economy",
+            "and",
+            "retention",
+            "经济平衡复核"
+          ]
+        },
+        {
+          "anchor": "§6 边界条件",
+          "level": 2,
+          "startLine": 162,
+          "endLine": 173,
+          "tokens": 548,
+          "summary": "幂等与云合并防重播：UI 提示严格只消费当次 unlockStamps 返回的 newlyUnlocked；云端合并或读",
+          "keywords": [
+            "unlockStamps",
+            "newlyUnlocked",
+            "边界条件"
+          ]
+        },
+        {
+          "anchor": "§7 依赖",
+          "level": 2,
+          "startLine": 174,
+          "endLine": 187,
+          "tokens": 261,
+          "summary": "上游系统：",
+          "keywords": [
+            "依赖"
+          ]
+        },
+        {
+          "anchor": "§8 验收标准",
+          "level": 2,
+          "startLine": 188,
+          "endLine": 204,
+          "tokens": 689,
+          "summary": "CS-01 [一期] 新解锁 1 枚印章时，结算面板出现内嵌盖章行（含印章名与奖励豆数）并触发 sfx_new_best",
+          "keywords": [
+            "sfx_new_best",
+            "验收标准"
           ]
         }
       ]
