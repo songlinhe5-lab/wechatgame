@@ -29,7 +29,7 @@
 - [x] 母版：`ui_btn_side_wood_normal@2x.png`（320×216 RGBA）、`ui_btn_dialog_close@2x.png`（108×108 RGBA），偶数边长、无白边、阴影不被裁切、无位移烘焙（K-131 无损）
 - [x] 孤儿母版 `ui_btn_side_wood_pressed@2x.png` 已删除（T-Fix-05）
 - [x] 投放件：pal-256 `8,339 B` + `3,393 B` = `11.5 KB ≤ 25 KB`；已落 `subpackages/textures`，主包增量 = 0（K-108 产物级取证）
-- [x] harness 浏览器目检：主菜单厚木侧钮 + 粗体投影字 + 雕刻圆木翻页钮（`final_step_26.png`）、弹窗厚木关闭叉（`final_step_34.png`），均 HTTP `200`
+- [x] harness 浏览器目检（2026-12-19 复核端实帧补证）：CDP 等位图解码后截 `.screenshots/wxg-t-1337/main-menu.png`（`?game=beads&meta=menu`，registry `btnSideWood` 320×216 已解码；三侧钮厚木切图 + 粗体投影字 + 雕刻圆木翻页钮）与 `dialog-close-wood.png`（`?game=beads&dialogPreview=tall-0&chrome=0`，`btnDialogClose` 108×108 已解码；弹窗右上厚木关闭叉）。⚠ `.screenshots/` 为 gitignored 本地取证目录（不入库），复现：`pnpm run harness` 后访问上述两 URL 等位图解码再截
 - [ ] 真机扫码目检 `[R]`（物理机另单，需微信开发者工具上传密钥）
 
 ## 5. 收尾闭环

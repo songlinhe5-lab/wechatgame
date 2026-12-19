@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "5424bd27ef8f531cfcacd5491e90f81820ede776aadb638d60c175ea4dc16e12",
+      "sha256": "adca6fa7964402def6deb193938cbb97b96bab874f4d75c3d44034e9d7d6b9de",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 634267 17339 normal",
+          "summary": "1 production/TASKS-DETAIL.md 634361 17339 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "49df54b75080997bdb49a747b96bb3460214d18c3215fd91f929bc5d84dce54d",
+      "sha256": "f502e27211d421854434e1eacff2b1c6d9c9bb78ced4c4dd5ebcf59074995d04",
       "tier": "normal",
       "sections": [
         {
@@ -1152,7 +1152,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17339 行 / 634267 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17339 行 / 634361 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -84044,9 +84044,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 634267,
+      "tokens": 634361,
       "lines": 17339,
-      "sha256": "4bec56021b8089b1c986d9eaea18d27c9071000389e2f0c93e484f75dab83260",
+      "sha256": "5e0b1ce72fcf47d9f320ff2755eed965027fd8f2b420829a3d0762a26c4d467d",
       "tier": "normal",
       "sections": [
         {
@@ -84054,7 +84054,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 17340,
-          "tokens": 634250,
+          "tokens": 634344,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105337,7 +105337,7 @@
           "level": 2,
           "startLine": 17325,
           "endLine": 17333,
-          "tokens": 1005,
+          "tokens": 1099,
           "summary": "目标与范围：主菜单 CTA 侧四枚侧钮（看演示/展厅/每日/公告）由 wood 程序化档升级为全新侧钮族厚木切图；经 2",
           "keywords": [
             "WXG",
@@ -145660,9 +145660,9 @@
     },
     {
       "path": "production/specs/beads-menu-side-btn-wood/checklist.md",
-      "tokens": 999,
+      "tokens": 1107,
       "lines": 39,
-      "sha256": "de548a04953f4534be503c870757681a0eab0ea1699e6b5ea683962ce2e2e9f4",
+      "sha256": "d9c3fcdc5915beb1ff24cb44cd3e52f7d2670635478bfc7d8a13aa1b4eb19a02",
       "tier": "normal",
       "sections": [
         {
@@ -145670,7 +145670,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 40,
-          "tokens": 978,
+          "tokens": 1086,
           "summary": "",
           "keywords": [
             "Checklist",
@@ -145750,7 +145750,7 @@
           "level": 2,
           "startLine": 28,
           "endLine": 34,
-          "tokens": 208,
+          "tokens": 316,
           "summary": "[x] 母版：ui_btn_side_wood_normal@2x.png（320×216 RGBA）、ui_btn_d",
           "keywords": [
             "ui_btn_side_wood_normal",
@@ -146027,17 +146027,17 @@
     },
     {
       "path": "production/specs/beads-menu-side-btn-wood/tasks.md",
-      "tokens": 2736,
-      "lines": 94,
-      "sha256": "eaeef5fc22793a1e7cea19d1e2bbc4714cc773237eac6c18ba1652de44127feb",
+      "tokens": 2921,
+      "lines": 95,
+      "sha256": "dd6676e103e5ec0f869f21b201e1f9f2bb31a2982de227ebcd1bec2c9c84adcf",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks — WXG-T-1337 主菜单侧钮族厚木切图（beads-menu-side-btn-wood）",
           "level": 1,
           "startLine": 1,
-          "endLine": 95,
-          "tokens": 2713,
+          "endLine": 96,
+          "tokens": 2897,
           "summary": "执行端启动指令（复制给 Trae / Qoder / Cursor / CodeBuddy / WorkBuddy）",
           "keywords": [
             "Tasks",
@@ -146099,7 +146099,7 @@
           "level": 2,
           "startLine": 44,
           "endLine": 60,
-          "tokens": 521,
+          "tokens": 552,
           "summary": "D1 键表（2026-12-19 用户追认改档）：games/beads/src/config/tuning/menu.",
           "keywords": [
             "Stage",
@@ -146129,8 +146129,8 @@
           "anchor": "§Review Fix Queue（盲审端追加区；2026-12-19 一轮盲审 FAIL 追加）",
           "level": 2,
           "startLine": 68,
-          "endLine": 95,
-          "tokens": 1073,
+          "endLine": 96,
+          "tokens": 1226,
           "summary": "审阅范围：1d6a18111..896849619（含规划笔 45b1cae2c 与执行端 8 笔）+ 工作树。门禁实测",
           "keywords": [
             "Review",
@@ -146161,8 +146161,8 @@
           "anchor": "§二次盲审（2026-12-19 · 复核端）",
           "level": 3,
           "startLine": 90,
-          "endLine": 95,
-          "tokens": 260,
+          "endLine": 96,
+          "tokens": 413,
           "summary": "结论：PASS（零 P0/P1，1 条非阻断 P2 记注）。审阅 1d6a18111..50729009a + 工作树：",
           "keywords": [
             "PASS",

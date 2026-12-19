@@ -50,7 +50,7 @@
   `dialog-shell.ts::drawDialogClose` 接单张厚木叉钮位图腿（T-Fix-01 追认）。
   验证：`pnpm --filter beads exec vitest run tests/ui-golden.test.ts` ⇒ **11 态零漂移**（Node 无 resolver，S1 口径）。
 - **D3 harness**：`dev/harness/main.ts` MENU_FILE 登记 `btnSideWood`、`btnDialogClose` 及 `arrowBg/arrowIconLeft/arrowIconRight` 共 5 行。
-  验证：浏览器 harness 主菜单与弹窗目检通过（`final_step_26.png`、`final_step_34.png`）。
+  验证：浏览器 harness 主菜单与弹窗目检通过（2026-12-19 复核端实帧补证：`.screenshots/wxg-t-1337/main-menu.png`、`dialog-close-wood.png`，位图解码后截，路径见 checklist §4）。
 - **D4 Cocos 腿**：`beads-blit-carrier.ts` 正式登记 `btnSideWood` 与 `btnDialogClose`；
   Cocos Creator 3.8.8 CLI 构建签发 `.meta` ×2 并完成 `wechatgame` release 重建（`896849619`）。
   验证：`pnpm run check:assets` 94/94 0 孤儿/0 断链/0 死登记；`check:cocos-mask` 37/37 字节相同。
@@ -91,4 +91,5 @@
 
 - **结论：PASS（零 P0/P1，1 条非阻断 P2 记注）**。审阅 `1d6a18111..50729009a` + 工作树：全量差集落在追认后 `spec.md §4` 白名单内（含声明钩子生成件 `ctx/*`、`memory/INDEX.md`）；T-Fix-01..06 逐项核实已销；定向 70/70（含 `ui-golden` 13/13 零漂移）、`verify` 27/27 全绿、`check:assets` 94/94（2046.0 KB，0 孤儿/0 断链/0 死登记）、`check:size` beads 主包 3165.4 KB ≤ 4096 KB。
 - **P2 记注（不阻断）**：checklist 第 4 节与 Stage D 引用的目检截图 `temp/final_step_26.png` / `final_step_34.png` 在仓库工作树中不存在（`temp/` 易失）；后续视觉证据建议落 `.screenshots/` 或改为文字描述留档。
+- **P2 收口（2026-12-19 · 复核端）**：已用 CDP 等位图真正解码后重拍实帧，截图落 `.screenshots/wxg-t-1337/main-menu.png`（`btnSideWood` 320×216 已解码，三侧钮厚木切图 + 粗体投影字 + 雕刻圆木翻页钮）与 `dialog-close-wood.png`（`btnDialogClose` 108×108 已解码，弹窗右上厚木关闭叉）；checklist 第 4 节与 Stage D 引用路径已改实。`.screenshots/` 为 gitignored 本地取证目录（不入库，URL 复现口径已写入 checklist）。
 - **并发脏件（K-045）**：提交后工作树仍留 `games/beads/package.json` 与 `wxg-t-298-ui-golden.json` 两件非本单脏件（提交未裹挟）。
