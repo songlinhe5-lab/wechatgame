@@ -1,6 +1,6 @@
 # 《千面拼豆》阶段 4 首发封版、合规与提审总控规划（Launch Closure Plan）
 
-- **创建日期**：2026-12-19 · **关联任务号**：**`WXG-T-1244`**（`P4-A`）/ **`WXG-T-1338`**（`P4-B`）/ **`WXG-T-1339`**（`P4-C`）
+- **创建日期**：2026-12-19 · **关联任务号**：**`WXG-T-1244`**（`P4-A`）/ **`WXG-T-1338`**（`P4-B`）/ **`WXG-T-1339`**（`P4-C`）/ **`WXG-T-1340`**（Wave 2 · RC1 体验包）
 - **基线提交**：`58b4c297296bf7aa6898859d475004993909fc70`（`HEAD == origin/develop`）
 - **关联文档**：
   - [2026-12-14 · 1 期上线总控路线图](2026-12-14-beads-phase1-launch-roadmap.md)（阶段 4）
@@ -70,3 +70,27 @@ Wave 2（人工与真机门）:
    - 软著登记证书（全称 `千面拼豆游戏软件 V1.0`、简称 `千面拼豆`）+ ICP 与小游戏备案 + 主体认证；
    - 按最新 release `games/beads/package.json` 版本号覆写 `self-audit-report-draft.md` 打印手签；
    - 经已通 VPS 固定 IP 代理执行 `cli upload` → 设体验版内测 → **人工审批提交微信审核并发布**。
+
+---
+
+## 4. Wave 2 分步推进路线（RC1 体验 → 修复收口 → 最终封版提审）
+
+> 2026-12-19 核查确认：Wave 1 仓内 3/3 包已全部盲审 PASS；`games/beads/cocos/assets/` 缺失 `.meta` = **0**；`build-cloud-gateway.mjs --check` = **24.9 KB** 就位；历史残留 `wxg-t-298-ui-golden.json` 仅 `capturedFrom` 元数据行（待还原）、`package.json` `1.0.292→1.0.295` 为真实构建号单调递增（保留续增）。
+
+| 步骤 | 负责端 | 核心动作与边界 | 交付 / 交接包 |
+|---|---|---|---|
+| **Step W2-0**（并行立即） | **USER 独占** | 推进外部行政线（软著 `千面拼豆游戏软件 V1.0` / 简称 `千面拼豆` + ICP/小游戏备案 + 主体认证 + 后台定稿称名与 55 字简介）；云开发控制台锁 `game-gateway` 为 `128 MB / 5s`、开 `60% / 80%` 配额告警、核对免费环境到期（`WCA-01`） | 外部审核回执与控制台配置留档 |
+| **Step W2-1**（立即启动） | **执行端 IDE**（非沙箱） | **`WXG-T-1340`**：还原 `ui-golden.json` 噪声行 + 保留 `package.json` 单调号 → 跑通 `phase1-rc-master-acceptance.md §0` 5 门预检 → 非沙箱 `pnpm --filter @wxgame/beads run build:cocos` 出 **RC1 体验包**（`K-111`/`K-260` 双指标判真）→ 出 `cli preview` 二维码并在 **USER 人工确认版本号与描述后** 经 VPS 固定 IP 执行 `cli upload` 上传开发版供设体验版 → 仅回填总卡 `§0`（`§2 RC-01..RC-10` 恒留 `[待实测]`） | `production/specs/beads-phase4-rc1-experience-build/*` |
+| **Step W2-2**（体验与集中修复） | **USER 真机 + 执行端 IDE** | 扫码按 `phase1-rc-master-acceptance.md §2` 完整体验 `RC-01..RC-10` 并回填缺陷表；将真机检出问题与拍板要修的 `P4-A` P2 项（如 `R-03` 魔法药水瓶、`R-05` 教堂十字架）合并为集中修复交接包施工并盲审闭环 | 缺陷清单与后续修复单 |
+| **Step W2-3**（全部修完后 · 终封提审） | **执行端 IDE + USER 人工审批** | 出最终 RC release 包 → 上传体验版复验回归并回填全部 P0 `PASS` → 用最终 `package.json` 版本号覆写 `self-audit-report-draft.md` **打印手签** → 微信后台填报 `privacy-guide-draft.md` → 挂载资质由 **USER 人工提交微信审核并发布** | 另立终封单 |
+
+```text
+[Step W2-0 · USER 行政与云保底] 软著/备案/主体/称名55字 + WCA-01(128MB/5s/告警) ──────┐
+[Step W2-1 · IDE · WXG-T-1340]  清残留 → §0五门 → build:cocos → preview/人工确认upload │
+                                      │                                                │
+                                      ▼                                                │
+[Step W2-2 · USER+IDE]          真机 RC-01..10 体验回填 → 集中修复单 & 盲审 PASS        │
+                                      │                                                │
+                                      ▼                                                ▼
+[Step W2-3 · 终封提审]          最终 build → 复验回归全 P0 PASS → 覆写手签/隐私指引 → 人工提审发布
+```
