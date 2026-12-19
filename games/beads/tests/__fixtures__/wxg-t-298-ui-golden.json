@@ -1,10 +1,10 @@
 {
-  "_readme": "WXG-T-298 / UI-02 金样本（十界面单元 × 关键状态整帧 RenderModel 指令流；另含选关页转场中点一帧）。\n锁的是什么：每态 `sha256(命令流 join(\"\\n\"))` + `total` + 逐 kind 计数 + 宿主消费的 background/transform + 场景自证（screen/overlay/phase）。\npolygon 命令的 vertices 已在序列化时按 polygonVertices() 内联为 points ⇒ 顶点漂移同样进 sha。\n⛔ 本件只能由 tests/ui-golden-capture.ts 在可复现锚（commit）重抓；⛔ 不得手改 sha/total/kinds。\n⛔ 视觉漂移必须先有 UX 裁定并在 docs/architecture/ui-architecture-beads.md §12 登记，再重抓（K-051 / K-053 / ADR-0032 DEC-6）。\nUI-02 口径 =「现行 RenderModel 指令序列」；codeBaseline 记 §11 架构基线 bd964a0（其代码态与本件 capturedFrom 的首提交一致，之上仅文档提交）。\n⚠ signin 当前无菜单入口（Q5① 退役），该态经测试后门压 `signin` 路由，为迁移基线保留。",
+  "_readme": "WXG-T-298 / UI-02 金样本（十界面单元 × 关键状态整帧 RenderModel 指令流；另含选关页转场中点一帧与回放页 / 回放暂停两帧）。\n锁的是什么：每态 `sha256(命令流 join(\"\\n\"))` + `total` + 逐 kind 计数 + 宿主消费的 background/transform + 场景自证（screen/overlay/phase）。\npolygon 命令的 vertices 已在序列化时按 polygonVertices() 内联为 points ⇒ 顶点漂移同样进 sha。\n⛔ 本件只能由 tests/ui-golden-capture.ts 在可复现锚（commit）重抓；⛔ 不得手改 sha/total/kinds。\n⛔ 视觉漂移必须先有 UX 裁定并在 docs/architecture/ui-architecture-beads.md §12 登记，再重抓（K-051 / K-053 / ADR-0032 DEC-6）。\nUI-02 口径 =「现行 RenderModel 指令序列」；codeBaseline 记 §11 架构基线 bd964a0（其代码态与本件 capturedFrom 的首提交一致，之上仅文档提交）。\n⚠ signin 当前无菜单入口（Q5① 退役），该态经测试后门压 `signin` 路由，为迁移基线保留。",
   "task": "WXG-T-298",
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "1bb1232ea · 工作树（WXG-T-298）",
+  "capturedFrom": "6d6deda7d · 工作树（WXG-T-1344 金样补帧）",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -290,6 +290,54 @@
         "unclip": 1
       },
       "sha": "c52eb82bfe619addf8e1df853147ba72dc941dd80f81e099603c0248e627966c",
+      "background": "#F1E8D8",
+      "transform": null
+    },
+    {
+      "id": "replay",
+      "unit": "PlayPage",
+      "note": "回放页（演示中）：主菜单「看演示」→ 选关 → 关卡详情「看演示」→ 回放页，推过淡入后取静息帧",
+      "proof": {
+        "screen": "replay",
+        "overlay": "none",
+        "phase": "playing"
+      },
+      "total": 669,
+      "kinds": {
+        "polygon": 150,
+        "rect": 322,
+        "line": 116,
+        "circle": 71,
+        "container": 1,
+        "containerEnd": 1,
+        "text": 8
+      },
+      "sha": "db91cc8fb94eff11316857d7bf78ff5478ce117b049a1e9ef364b62f00faeac8",
+      "background": "#F1E8D8",
+      "transform": null
+    },
+    {
+      "id": "replay-pause",
+      "unit": "PauseModal",
+      "note": "回放模拟暂停面板：回放页点左上设置钮拉起暂停面板后推进 1s",
+      "proof": {
+        "screen": "replay",
+        "overlay": "none",
+        "phase": "playing"
+      },
+      "total": 729,
+      "kinds": {
+        "polygon": 153,
+        "rect": 369,
+        "line": 116,
+        "circle": 71,
+        "container": 3,
+        "containerEnd": 3,
+        "text": 12,
+        "clip": 1,
+        "unclip": 1
+      },
+      "sha": "a640181ab6020051fd6d4608c1dd3e37aaf7a2adb8a8c8de6a2ae1e00dab6766",
       "background": "#F1E8D8",
       "transform": null
     }

@@ -34,7 +34,7 @@ import type { PhaseRouteBinder } from '../src/ui/phase-route-binder.js';
 import { defaultBeadsMeta } from '../src/game/meta-save-schema.js';
 import { defaultBeadsSave } from '../src/game/save-schema.js';
 import { metaLayout } from '../src/view/meta-view.js';
-import { CLEAR_PANEL_DELAY_MS, DESIGN_H, DESIGN_W, GEAR_HIT_SIZE, HUD_BAND, LEVEL_ENTER_CURTAIN_MS, PANEL_IN_MS, WALL_ROWS } from '../src/config/tuning.js';
+import { CLEAR_PANEL_DELAY_MS, DESIGN_H, DESIGN_W, GEAR_HIT_SIZE, HUD_BAND, LEVEL_ENTER_CURTAIN_MS, PANEL_IN_MS, REPLAY_EXIT_RECT, WALL_ROWS } from '../src/config/tuning.js';
 import { clearPanelLayout } from '../src/systems/clear-panel.js';
 import { simpleTestLevel } from './helpers.js';
 
@@ -137,15 +137,21 @@ function frame(shell: BeadsShell): RenderModel {
     return builder.end();
 }
 
-function tapMeta(shell: BeadsShell, id: string): void {
-    const btn = metaLayout('none', WALL_ROWS, shell.menuAnchors).buttons.find((b) => b.id === id);
-    if (!btn) throw new Error(`菜单热区缺失：${id}`);
+function tapMetaIn(shell: BeadsShell, overlay: 'none' | 'levels' | 'level-detail', id: string, slot?: number): void {
+    const btn = metaLayout(overlay, WALL_ROWS, shell.menuAnchors).buttons.find(
+        (b) => b.id === id && (slot === undefined || b.slot === slot),
+    );
+    if (!btn) throw new Error(`${overlay} 热区缺失：${id}`);
     if (!shell.tapMeta(btn.box.x + btn.box.w / 2, btn.box.y + btn.box.h / 2)) {
-        throw new Error(`菜单热区点击未命中：${id}`);
+        throw new Error(`${overlay} 热区点击未命中：${id}`);
     }
 }
 
-function requireScreen(shell: BeadsShell, screen: 'menu' | 'play', overlay: string, phase?: string): void {
+function tapMeta(shell: BeadsShell, id: string): void {
+    tapMetaIn(shell, 'none', id);
+}
+
+function requireScreen(shell: BeadsShell, screen: 'menu' | 'play' | 'replay', overlay: string, phase?: string): void {
     if (shell.screen !== screen) throw new Error(`screen=${shell.screen} ≠ ${screen}`);
     if (shell.overlay !== overlay) throw new Error(`overlay=${shell.overlay} ≠ ${overlay}`);
     if (phase !== undefined && shell.play.phase !== phase) throw new Error(`phase=${shell.play.phase} ≠ ${phase}`);
@@ -169,6 +175,16 @@ function startGame(shell: BeadsShell): void {
     if (!shell.startGame()) throw new Error('startGame 未生效');
 }
 
+/** `[WXG-T-1343]` 看演示实链：主菜单「看演示」→ 选关（首格）→ 关卡详情「看演示」→ 回放页。 */
+function openDemoReplay(shell: BeadsShell): void {
+    tapMetaIn(shell, 'none', 'bot-demo');
+    requireScreen(shell, 'menu', 'levels');
+    tapMetaIn(shell, 'levels', 'pick-level', 0);
+    requireScreen(shell, 'menu', 'level-detail');
+    advance(shell, PANEL_IN_MS / 1000 + UI_GOLDEN_STEP);
+    tapMetaIn(shell, 'level-detail', 'start-detail');
+}
+
 interface GoldenStateDef {
     id: string;
     /** §5 界面单元名（十个必须齐全且唯一）。 */
@@ -180,7 +196,8 @@ interface GoldenStateDef {
 
 /**
  * 十态 = §5 的十个界面单元各取一个关键状态；另加 `level-select-mid`（转场中点，同属
- * `LevelSelectPage`，不新增单元）。顺序即夹具顺序（测试逐条对拍）。
+ * `LevelSelectPage`，不新增单元）、`replay`（回放页，同属 `PlayPage` 回放态）与
+ * `replay-pause`（回放模拟暂停面板，同属 `PauseModal` 模板族）。顺序即夹具顺序（测试逐条对拍）。
  * 加/删/改任何一态都会改变覆盖集 ⇒ 对拍测试的覆盖腿当场红。
  */
 const STATES: readonly GoldenStateDef[] = [
@@ -342,6 +359,34 @@ const STATES: readonly GoldenStateDef[] = [
             return shell;
         },
     },
+    {
+        id: 'replay',
+        unit: 'PlayPage',
+        note: '回放页（演示中）：主菜单「看演示」→ 选关 → 关卡详情「看演示」→ 回放页，推过淡入后取静息帧',
+        build: () => {
+            const shell = rig({ levels: [simpleTestLevel()] });
+            openDemoReplay(shell);
+            requireScreen(shell, 'replay', 'none');
+            advance(shell, PANEL_IN_MS / 1000 + UI_GOLDEN_STEP);
+            return shell;
+        },
+    },
+    {
+        id: 'replay-pause',
+        unit: 'PauseModal',
+        note: '回放模拟暂停面板：回放页点左上设置钮拉起暂停面板后推进 1s',
+        build: () => {
+            const shell = rig({ levels: [simpleTestLevel()] });
+            openDemoReplay(shell);
+            advance(shell, PANEL_IN_MS / 1000 + UI_GOLDEN_STEP);
+            if (!shell.tapReplay(REPLAY_EXIT_RECT.x + REPLAY_EXIT_RECT.w / 2, REPLAY_EXIT_RECT.bottom + REPLAY_EXIT_RECT.h / 2)) {
+                throw new Error('回放设置钮点击未命中');
+            }
+            advance(shell, 1);
+            requireScreen(shell, 'replay', 'none');
+            return shell;
+        },
+    },
 ];
 
 export interface UiGoldenStateRecord {
@@ -399,7 +444,7 @@ export function runAllUiGoldenStates(): Array<{ record: UiGoldenStateRecord; flo
 }
 
 /**
- * `[WXG-T-478]` **美术还原 review 出图腿**：把十一个金样本态各构一张 `RenderModel` 交调用方
+ * `[WXG-T-478]` **美术还原 review 出图腿**：把十三个金样本态各构一张 `RenderModel` 交调用方
  * （`ui-shot-render.ts` 用它导 SVG，供与原型定稿 PNG 比对；⚠ `final/prototypes` 已于 2026-11-02 清空待重做 v2，
  * 现行原型件位置见 `design/art/final/README.md` 的 `prototypes/` 行）。
  *

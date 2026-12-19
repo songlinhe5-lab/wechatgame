@@ -3,7 +3,8 @@
  * ─────────────────────────────────────────────────────────────────────────────
  * 正本 = `docs/architecture/ui-architecture-beads.md` §5 / §9.4 / §12 UI-02：
  * 「每界面 × 关键状态抓取现行 RenderModel 指令序列」；验收 = 覆盖十个单元 + 对拍工具可重复运行。
- * 覆盖集 = 十单元各一帧 + `level-select-mid`（选关页转场中点，不新增单元）。
+ * 覆盖集 = 十单元各一帧 + `level-select-mid`（选关页转场中点，不新增单元）+ `replay`（回放页，
+ * 同属 `PlayPage`）+ `replay-pause`（回放模拟暂停面板，同属 `PauseModal` 模板族）。
  * 迁移纪律（ADR-0032 DEC-6）= 逐条对拍，**不得有无登记的差异**。
  *
  * 数据源 = `__fixtures__/wxg-t-298-ui-golden.json`（checked-in）。复取只能走
@@ -76,6 +77,10 @@ const CONTAINER_EXPECT: Readonly<Record<string, readonly string[]>> = {
         'tray',
     ],
     finish: ['finish', 'finish:scrim', 'hudClock', 'powerupBadge', 'powerupBadge', 'powerupBadge', 'tray'],
+    // `[WXG-T-1344]` 回放页（复用对局页场景的 `tray` 托盘容器，无 HUD/道具角标容器）+
+    // 回放模拟暂停面板（与对局暂停同族：面板 + 平级前置蒙版）。
+    replay: ['tray'],
+    'replay-pause': ['replay-pause', 'replay-pause:scrim', 'tray'],
 };
 
 interface GoldenFixture {
@@ -150,7 +155,7 @@ describe('WXG-T-298 UI-02 金样本（十界面 × 关键状态整帧对拍）',
         expect(GOLDEN.unit).toBe('UI-02');
         expect(GOLDEN._readme).toContain('ui-golden-capture.ts');
         expect(GOLDEN.states.map((s) => s.id)).toEqual(uiGoldenStateIds());
-        expect(GOLDEN.states).toHaveLength(11);
+        expect(GOLDEN.states).toHaveLength(13);
         expect([...new Set(GOLDEN.states.map((s) => s.unit))].sort()).toEqual(TEN_UNITS);
         // 复现参数必须与驱动常量同源（改夹具参数而不改驱动 = 不可复现的基准）。
         expect(GOLDEN.fixture.viewport).toEqual({ width: DESIGN_W, height: DESIGN_H, pixelRatio: UI_GOLDEN_PIXEL_RATIO });
@@ -158,15 +163,15 @@ describe('WXG-T-298 UI-02 金样本（十界面 × 关键状态整帧对拍）',
         expect(GOLDEN.fixture.step).toBe(UI_GOLDEN_STEP);
         expect(GOLDEN.fixture.menuSeed).toEqual({ staminaCur: 8, maxUnlockedLevel: 9 });
         // 场景自证必须记全（防「抓到的其实是另一屏」）。
-        for (const s of GOLDEN.states) expect(s.proof.screen).toMatch(/^(menu|play)$/);
+        for (const s of GOLDEN.states) expect(s.proof.screen).toMatch(/^(menu|play|replay)$/);
     });
 
-    it('容器边界口径：十一帧结构门全空，且容器 id 多重集与口径表逐一对齐', () => {
+    it('容器边界口径：十三帧结构门全空，且容器 id 多重集与口径表逐一对齐', () => {
         // 口径表必须与场景集逐一对齐（少一态 / 多一态 ⇒ 当场红，不会静默漏覆盖）。
         expect(Object.keys(CONTAINER_EXPECT).sort()).toEqual([...uiGoldenStateIds()].sort());
         for (const id of uiGoldenStateIds()) {
             const { commands } = runUiGoldenState(id);
-            // DEC-8① 结构门首次覆盖**全部十一帧**（含对局面板容器）。
+            // DEC-8① 结构门覆盖**全部十三帧**（含对局面板容器与回放暂停容器）。
             expect(checkUiContainerOrder(commands), `${id} 结构门`).toEqual([]);
             const containers = commands
                 .filter((c) => c.kind === 'container')

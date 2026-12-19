@@ -1,7 +1,7 @@
 /**
  * **WXG-T-298 / UI-02 金样本复取器**（非测试文件 —— 文件名不带 `.test.ts` ⇒ 不进 vitest 采集）
  * ─────────────────────────────────────────────────────────────────────────────
- * 唯一职责：跑 `ui-golden-scenes.ts` 的十一帧（十单元 + 转场中点），产出 checked-in 夹具
+ * 唯一职责：跑 `ui-golden-scenes.ts` 的十三帧（十单元 + 转场中点 + 回放页 / 回放暂停），产出 checked-in 夹具
  * `tests/__fixtures__/wxg-t-298-ui-golden.json`。只读对拍在 `ui-golden.test.ts`。
  *
  * 跑法（仓根；`--experimental-transform-types` 与 `bead-style-framediff.ts` 同）：
@@ -9,7 +9,7 @@
  *   node --experimental-transform-types \
  *        --import=./tools/scripts/lib/ts-js-resolve.mjs \
  *        games/beads/tests/ui-golden-capture.ts [--dump]
- * `--dump` 另把十一帧全量命令流写到 `temp/ui-golden/<id>.jsonl`（temp/ 属 gitignore）。
+ * `--dump` 另把十三帧全量命令流写到 `temp/ui-golden/<id>.jsonl`（temp/ 属 gitignore）。
  *
  * 纪律：
  *  - `WXG298_SOURCE_REV` 必须等于当前 HEAD，缺失或不等 ⇒ **拒写夹具**（否则夹具会带着一个
@@ -47,7 +47,7 @@ assert.ok(
 );
 
 const runs = [runAllUiGoldenStates(), runAllUiGoldenStates()];
-assert.equal(runs[0]!.length, 11, `状态数 ${runs[0]!.length} ≠ 11（十单元 + 转场中点）`);
+assert.equal(runs[0]!.length, 13, `状态数 ${runs[0]!.length} ≠ 13（十单元 + 转场中点 + 回放两帧）`);
 assert.deepEqual(
     runs[0]!.map((r) => r.record.sha),
     runs[1]!.map((r) => r.record.sha),
@@ -68,7 +68,7 @@ if (shouldDump) {
 
 const fixture = {
     _readme: [
-        'WXG-T-298 / UI-02 金样本（十界面单元 × 关键状态整帧 RenderModel 指令流；另含选关页转场中点一帧）。',
+        'WXG-T-298 / UI-02 金样本（十界面单元 × 关键状态整帧 RenderModel 指令流；另含选关页转场中点一帧与回放页 / 回放暂停两帧）。',
         '锁的是什么：每态 `sha256(命令流 join("\\n"))` + `total` + 逐 kind 计数 + 宿主消费的 background/transform + 场景自证（screen/overlay/phase）。',
         'polygon 命令的 vertices 已在序列化时按 polygonVertices() 内联为 points ⇒ 顶点漂移同样进 sha。',
         '⛔ 本件只能由 tests/ui-golden-capture.ts 在可复现锚（commit）重抓；⛔ 不得手改 sha/total/kinds。',
@@ -101,4 +101,4 @@ for (const r of records) {
         `bg=${r.background ?? '-'} ${JSON.stringify(r.kinds)}`,
     );
 }
-console.log(`[298][golden] 十一帧确定性自证 = PASS（两遍逐态记录全等）→ ${OUT.pathname}${shouldDump ? '（含 --dump）' : ''}`);
+console.log(`[298][golden] 十三帧确定性自证 = PASS（两遍逐态记录全等）→ ${OUT.pathname}${shouldDump ? '（含 --dump）' : ''}`);
