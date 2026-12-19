@@ -411,6 +411,35 @@ describe('EP15-S4 · 主菜单演示入口（§8-9 / WXG-T-1343 选关前置）'
     expect(shell.meta!.stamina).toBe(stamina);
   });
 
+  it('[WXG-T-1344] 详情「看演示」CTA 走通用对话框按钮方案（模版 extraButtons confirm 木面，非内容腿自绘）', () => {
+    const { shell } = menuRig('replaydemobtn');
+    const demo = demoButtonOf(shell);
+    expect(shell.tapMeta(demo.x, demo.y)).toBe(true);
+    const pick = metaCenterOf(shell, 'levels', 'pick-level', 0);
+    expect(shell.tapMeta(pick.x, pick.y)).toBe(true);
+    shell.update(0.25); // 弹窗入场补间走完
+    const builder = new RenderModelBuilder(DESIGN_W, DESIGN_H);
+    builder.begin();
+    shell.buildRenderModel(builder);
+    const cmds = builder.end().commands as unknown as Array<{
+      kind: string; text?: string; fill?: string; font?: string; stroke?: string; x?: number; y?: number; w?: number; h?: number;
+    }>;
+    const startBox = metaBoxOf(shell, 'level-detail', 'start-detail');
+    const cta = cmds.find(
+      (c) => c.kind === 'text' && c.text === '看演示'
+        && Math.abs((c.x ?? 0) - (startBox.x + startBox.w / 2)) < 2
+        && Math.abs((c.y ?? 0) - (startBox.y + startBox.h / 2)) < 3,
+    );
+    expect(cta, '「看演示」文案在场（详情 CTA 位置）').toBeDefined();
+    expect(cta!.fill, '通用 confirm 钮字色').toBe(WOOD_CONTROL_INK.confirmText);
+    expect(cta!.font).toBe(UI_FONT.button);
+    const body = cmds.find(
+      (c) => c.kind === 'rect' && c.stroke === WOOD_CONTROL_INK.confirmStroke
+        && c.x === startBox.x && c.y === startBox.y && c.w === startBox.w && c.h === startBox.h,
+    );
+    expect(body, '通用 confirm 木面钮主体与 start-detail 热区同框').toBeDefined();
+  });
+
   it('所选关即演示关：选第 2 关 → 录像 context.levelIndex = 1', () => {
     const levels = [
       simpleTestLevel({ id: 1, name: '甲关' }),

@@ -47395,9 +47395,9 @@
     },
     {
       "path": "games/beads/design/ux/bot-replay-spec.md",
-      "tokens": 7992,
+      "tokens": 7996,
       "lines": 319,
-      "sha256": "1e4642511b5aa58d135093652fd16b6bc4297109fbe2f7b84b154e7da266504f",
+      "sha256": "632559d61b3ffe2ee3f5c4a368932dbf06d1a37ef9912e5b7a0f52c660fe8b41",
       "tier": "normal",
       "sections": [
         {
@@ -47405,7 +47405,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 320,
-          "tokens": 7970,
+          "tokens": 7974,
           "summary": "项目：games/beads · 版本 v1.4（2026-12-19）· 任务号 WXG-T-983（初版）/ WXG",
           "keywords": [
             "Bot",
@@ -47436,7 +47436,7 @@
           "level": 2,
           "startLine": 21,
           "endLine": 54,
-          "tokens": 747,
+          "tokens": 751,
           "summary": "",
           "keywords": [
             "Screen",
@@ -47853,17 +47853,17 @@
     },
     {
       "path": "games/beads/design/ux/level-detail-spec.md",
-      "tokens": 7466,
-      "lines": 236,
-      "sha256": "9bbffe499d08d7580d8a8fe9f259393b1ca0572f43c41f698c4722d20bd27895",
+      "tokens": 7563,
+      "lines": 237,
+      "sha256": "169e105b0833d6b7a5240a302b48d2ec96c6106eaba8eaca7ef2f176f52f3d76",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§UX 规格 · 关卡详情弹窗（Level Detail Dialog）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 237,
-          "tokens": 7447,
+          "endLine": 238,
+          "tokens": 7544,
           "summary": "项目：games/beads · 版本 v1.1（2026-11-29 · WXG-T-1135）：补 §13 双标签（",
           "keywords": [
             "§13",
@@ -47914,7 +47914,7 @@
           "level": 2,
           "startLine": 49,
           "endLine": 90,
-          "tokens": 985,
+          "tokens": 1036,
           "summary": "板标题 Chiron GoRound TC ExtraBold 64 / #F9D8A7 UI_FONT.detailT",
           "keywords": [
             "Chiron",
@@ -48001,8 +48001,8 @@
           "anchor": "§8 缺图回退（元素级换皮）",
           "level": 2,
           "startLine": 125,
-          "endLine": 134,
-          "tokens": 139,
+          "endLine": 135,
+          "tokens": 186,
           "summary": "面板 blit(plaque) rect(panel, r=UI_CONTAINER.radiusPanel 24)",
           "keywords": [
             "blit",
@@ -48016,8 +48016,8 @@
         {
           "anchor": "§9 偏差登记（有意为之，非缺陷）",
           "level": 2,
-          "startLine": 135,
-          "endLine": 143,
+          "startLine": 136,
+          "endLine": 144,
           "tokens": 355,
           "summary": "1. 「关闭」为产品补钮：稿面无出口。在木牌右上角框内内嵌 38² 深实底凹槽（§4.2：3px 框槽 + 米白 ✕，刚",
           "keywords": [
@@ -48030,8 +48030,8 @@
         {
           "anchor": "§10 开放项",
           "level": 2,
-          "startLine": 144,
-          "endLine": 151,
+          "startLine": 145,
+          "endLine": 152,
           "tokens": 128,
           "summary": "[ ] Cocos 编辑器导入 cocos/assets/textures/detail/ 四枚 PNG（生成 .met",
           "keywords": [
@@ -48046,8 +48046,8 @@
         {
           "anchor": "§11 橱窗面板独立资源（WXG-T-609 · 2026-11-10 补）",
           "level": 2,
-          "startLine": 152,
-          "endLine": 163,
+          "startLine": 153,
+          "endLine": 164,
           "tokens": 498,
           "summary": "WXG-T-608 把 95:116 对话框背景 换成新版纯木纹牌后，旧版烘在牌内的「空橱窗 + 底座」消失，详情页中部",
           "keywords": [
@@ -48059,8 +48059,8 @@
         {
           "anchor": "§12 橱窗图案落盘口径（WXG-T-918 · 2026-11-12 用户令）",
           "level": 2,
-          "startLine": 164,
-          "endLine": 180,
+          "startLine": 165,
+          "endLine": 181,
           "tokens": 2005,
           "summary": "用户令「图案需要落在托盘上，而且图案要居中显示」。旧腿把稿面内容框 123:3（295×285）内垂直居中：宽盘 / 高",
           "keywords": [
@@ -48073,8 +48073,8 @@
         {
           "anchor": "§13 双标签：难度（色数档）+ 时长（WXG-T-1135 · 2026-11-29）",
           "level": 2,
-          "startLine": 181,
-          "endLine": 229,
+          "startLine": 182,
+          "endLine": 230,
           "tokens": 887,
           "summary": "用户裁「双标签」：档位只回答「要分辨几种颜色」，工作量用时长表达；落点 = 本详情页（选关格空间不足，不入射程）。本条只",
           "keywords": [
@@ -48088,8 +48088,8 @@
         {
           "anchor": "§13.1 口径",
           "level": 3,
-          "startLine": 185,
-          "endLine": 194,
+          "startLine": 186,
+          "endLine": 195,
           "tokens": 173,
           "summary": "难度 difficultyOf(level).label（色数口径） 难度：简单 / 中等 / 难 / 超难 DIFFI",
           "keywords": [
@@ -48103,8 +48103,8 @@
         {
           "anchor": "§13.2 版式（帧内 y 向下；实现 y 向上，偏移相对牌下缘）",
           "level": 3,
-          "startLine": 195,
-          "endLine": 206,
+          "startLine": 196,
+          "endLine": 207,
           "tokens": 236,
           "summary": "难度标签 左锚 x=160，中线 y=889 UI_FONT.cell(22) / palette.plateTitle",
           "keywords": [
@@ -48119,8 +48119,8 @@
         {
           "anchor": "§13.3 数据契约",
           "level": 3,
-          "startLine": 207,
-          "endLine": 216,
+          "startLine": 208,
+          "endLine": 217,
           "tokens": 128,
           "summary": "detailTierLabel shell 投影 difficultyOf(level).label 缺省 ⇒ 不画难度",
           "keywords": [
@@ -48135,8 +48135,8 @@
         {
           "anchor": "§13.4 验收",
           "level": 3,
-          "startLine": 217,
-          "endLine": 224,
+          "startLine": 218,
+          "endLine": 225,
           "tokens": 138,
           "summary": "1. 三件同排不重叠：难度 160..270、星 279..471、时长 482..，含 largeText 档。",
           "keywords": [
@@ -48147,8 +48147,8 @@
         {
           "anchor": "§13.5 偏差与不在射程",
           "level": 3,
-          "startLine": 225,
-          "endLine": 229,
+          "startLine": 226,
+          "endLine": 230,
           "tokens": 94,
           "summary": "详情页不再显示精确 时限：mm:ss，改 约 X 分钟；精确值仍在 level.time 与开局档位。若 3★ 规划需要",
           "keywords": [
@@ -48160,8 +48160,8 @@
         {
           "anchor": "§14 橱窗说明行「N 色 · M 豆」（WXG-T-1179 · 2026-12-05 用户拍板）",
           "level": 2,
-          "startLine": 230,
-          "endLine": 237,
+          "startLine": 231,
+          "endLine": 238,
           "tokens": 340,
           "summary": "动机：§13 双标签只给档名与约时长，缺精确期望（用户 TODO-LV-03「详情页看不到这关要几色几豆」）。副标题追加",
           "keywords": [

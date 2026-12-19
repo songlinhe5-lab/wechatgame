@@ -55,7 +55,7 @@
 | 时限 | Noto Sans SC Bold 14 / `#3A1C07` | `UI_FONT.cell`（22）/ `palette.plateTitleInk` | 14px 低于可读地板 ⇒ 升到 22 |
 | 角标数字 | Inter Bold 14 / 白 | `UI_FONT.badge`（14）/ `palette.woodText` | 底 = `palette.text`（`#2A2E43`，稿面同值）；0 档转 `palette.textDim` |
 | 星 | 58×60 位图 | `LEVEL_DETAIL_TEXTURES.starFilled/starEmpty` | 缺图回退 `STAR_LABELS` 文字档 |
-| 开始钮 | 326×154 整枚烘字 | `LEVEL_DETAIL_TEXTURES.start` | 缺图回退 `drawButton('accent', label('start-detail'))` |
+| 开始钮 | 326×154 整枚烘字 | `LEVEL_DETAIL_TEXTURES.start`（仅正常关） | 缺图回退 `drawButton('accent', label('start-detail'))`；演示态（`detailDemo`）不烘焙，走模版 `extraButtons` 通用 confirm 木面钮（文案「看演示」，同 `start-detail` 几何） |
 | 关闭钮 | — | 程序化内嵌凹槽（§4.2） | 38²，热区 88，深实底 |
 
 ### 4.1 板标题文字效果（Figma `95:59.effects`，2026-11-09 回读）
@@ -130,6 +130,7 @@
 | 星 | 3 次 `blit`（实心 / 空心按得星） | `STAR_LABELS` 文字（`★★☆` / `☆☆☆`，居中于星行） |
 | 道具 | `blit(POWERUP_TILE_TEXTURES[t])` | `circle(r=42)` + 单字（`POWERUP_LABELS` 首字） |
 | 开始 | `blit(start)` | `drawButton('accent', 文案)` |
+| 演示态 CTA | —（跳过烘焙位图） | 模版 `extraButtons` 通用对话框 confirm 木面钮（`UI_FONT.button` / 同 start-detail 300×142 几何） |
 | 关闭 | 程序化内嵌凹槽（§4.2，无位图腿） | 同左 |
 
 ## 9. 偏差登记（有意为之，非缺陷）

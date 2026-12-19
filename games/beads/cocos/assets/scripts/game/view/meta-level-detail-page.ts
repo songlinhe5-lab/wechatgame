@@ -22,7 +22,7 @@ import { drawBeadFace } from './menu-signage';
 import { STAR_LABELS, isPressed, label, menuBitmapReady } from './meta-widgets';
 import { drawButton } from './ui-widgets';
 // `[WXG-T-1220]` 包 2：外壳四件直调退场，整版走 `drawDialogTemplate` 唯一入口。
-import { computeDialogLayout, drawDialogTemplate, type DialogBox } from './dialog-template';
+import { computeDialogLayout, drawDialogTemplate, type DialogBox, type DialogExtraButtonSpec } from './dialog-template';
 import { levelDetailBand } from './meta-layout';
 import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame';
 import type { MetaViewData } from './meta-types';
@@ -67,6 +67,14 @@ const POWERUP_STOCKS_DEFAULT: readonly number[] = POWERUP_TYPES.map(() => 1);
  */
 let _detailData: MetaViewData | null = null;
 let _detailPalette: BeadsPalette | null = null;
+/**
+ * `[WXG-T-1344]` 演示态「看演示」特化写槽（`[WXG-T-1222 后续]` `extraButtons` 先例）：
+ * 复用通用对话框 confirm 木面钮，⛔ 不再在内容腿用 `drawButton('accent')` 自绘。
+ * 仅 `detailDemo === true` 时可见（正常关仍用烘焙「开始游戏」位图 / 缺图回退）。
+ */
+const DETAIL_EXTRA_BUF: DialogExtraButtonSpec[] = [
+    { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.button, x: 0, y: 0, w: 0, h: 0, visible: false },
+];
 
 /** 内容腿：全部落位 = `levelDetailBand()` 静止坐标过 `frame*`（静息帧恒等，零漂移）。 */
 function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, geo: ModalFrameGeometry): void {
@@ -291,12 +299,15 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
     const startW = frameLen(geo, st.w);
     const startH = frameLen(geo, st.h);
     const startPressed = isPressed(data, 'start-detail');
-    // `[WXG-T-1343]` 演示选关态 ⇒ 跳过烘焙「开始游戏」位图，走程序化钮读 `label()`（「看演示」）。
-    if (data.detailDemo !== true && menuBitmapReady(LEVEL_DETAIL_TEXTURES.start)) {
-        builder.blit(LEVEL_DETAIL_TEXTURES.start, startX, startY, startW, startH);
-    } else {
-        // `[T-Fix-04]` 圆角 / 字号同样过 `frame*`（K-186：缩放帧不得漏裸常量）。
-        drawButton(builder, palette, startX, startY, startW, startH, 'accent', frameLen(geo, 14), label('start-detail', data), frameFont(geo, UI_FONT.button), startPressed, false);
+    // `[WXG-T-1343]` 正常关走烘焙「开始游戏」位图；缺图回退同几何 `drawButton('accent')`。
+    // `[WXG-T-1344]` 演示关（`detailDemo`）由模版 `extraButtons` 统一绘通用对话框 confirm 钮 ⇒ 此处不绘。
+    if (data.detailDemo !== true) {
+        if (menuBitmapReady(LEVEL_DETAIL_TEXTURES.start)) {
+            builder.blit(LEVEL_DETAIL_TEXTURES.start, startX, startY, startW, startH);
+        } else {
+            // `[T-Fix-04]` 圆角 / 字号同样过 `frame*`（K-186：缩放帧不得漏裸常量）。
+            drawButton(builder, palette, startX, startY, startW, startH, 'accent', frameLen(geo, 14), label('start-detail', data), frameFont(geo, UI_FONT.button), startPressed, false);
+        }
     }
 }
 
@@ -314,6 +325,18 @@ export function drawLevelDetailPage(
     if (level === undefined || levelIdx < 0) return; // ⛔ 占位
     _detailData = data;
     _detailPalette = palette;
+    const band = levelDetailBand();
+    const st = GEO.start;
+    const extra = DETAIL_EXTRA_BUF[0]!;
+    extra.visible = data.detailDemo === true;
+    if (extra.visible) {
+        extra.label = label('start-detail', data);
+        extra.pressed = isPressed(data, 'start-detail');
+        extra.x = band.startX;
+        extra.y = band.startY;
+        extra.w = st.w;
+        extra.h = st.h;
+    }
     drawDialogTemplate(builder, palette, computeDialogLayout('tall', 0, true), {
         titleKey: 'levelDetail',
         title: '关卡详情',
@@ -328,5 +351,6 @@ export function drawLevelDetailPage(
         modalState: data.modalState,
         progress: data.modalProgress,
         reduceMotion: data.reduceMotion,
+        extraButtons: DETAIL_EXTRA_BUF,
     }, drawDetailContentLeg);
 }
