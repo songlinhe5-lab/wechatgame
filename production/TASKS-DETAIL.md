@@ -17337,3 +17337,21 @@ tick 18.1  引 3.5  空 16.4 ms
 - **机械门禁**：新增 `games/beads/tests/phase3-final-assembly.test.ts` 与随迁测试全绿；`pnpm run check:assets` 0 孤儿 0 断链 0 死登记；`ui-golden` 13/13 仅 `signin` 1 态更新、其余 10 态零漂移；全量 `framework:sync:check`、`typecheck`、`check:arch`、`pnpm run test` 与 `pnpm run verify` 全绿。
 - **交接资产**：`production/specs/beads-phase3-final-assembly/{spec,tasks,checklist}.md`（Base `6a0552b84b446fdf8a83e12ab3e8a492c8493f3a`）。
 - **交付与盲审实证（2026-12-18）**：施工提交 `87489a296`（`dff23975e..87489a296` 含 `e11c81c86` P3-B2 P2 续收与 `87489a296` 51 文件总装：45 件严格在 `spec.md §4` 白名单内 + 6 件用户授权扩单随迁 `tools/scripts/check-bead-style-pool.mjs` 与 `games/beads/tests/{bead-style-pool,bead-style-settings,p3-pressed-shelf,shop-cat-core,ui-input-timing}.test.ts`）。Antigravity 零信任一轮盲审 **PASS（零 P0/P1，追认上述 6 件随迁无断言削弱；2 条非阻断 P2 记注：① `beads-shell.ts:2659` `hasDailyClear` 取 `m.dailyClearedToday`，跨午夜/历史每日玩家需再通 1 次同日每日触发 `daily_first`，后续可改 `m.dailyClearedDate !== ''`；② `beads-shell.ts:1095` `bead:placed` 逐颗调 `recordDailyPrepEvent` 在任务未满时逐珠落盘，后续可考虑批次结束聚合）**。工程红线与验证实证：零 `.scene`/`.prefab`/`.meta`、零新增 `src/*.ts`、零改 `packages/framework/src/**` 与 `systems-index §3`、零 `Math.random()`、热路径零分配；`pnpm run check:assets` **92/92 件（2034.5 KB）0 孤儿 / 0 断链 / 0 死登记**；`wxg-t-298-ui-golden.json` 仅 `signin` 1 态更新（`8310aae7→031890e2`，`total 2762→2768`），余 10 态逐字节零漂移；全量 `pnpm run test` 全绿（`framework` 69 文件 **798 passed**、`breakout` 12 文件 **239 passed**、`beads` 201 文件 **3067 passed | 7 skipped** 含 `phase3-final-assembly` **10/10** 与 `ui-golden` **13/13**、`node --test` **45/45 passed**）；沙箱 `pnpm run verify` 26/27 非测项全绿（`test` 项因沙箱 worker socket 受限独立放行）；`kb:sync` 活跃 265 / 归档 0 / 新补号 0 / `nextId` 269（未改写文件）。**阶段 3 全 9/9 包（`P3-A1..A3`、`P3-C1..C4`、`P3-B1..B2`）已 100% 落码并盲审闭环**（余 `[R]` 项：Cocos Creator 编辑器导入生成 P3-A2/A3 新图 `.meta` 及物理真机验收）。
+
+## WXG-T-1244
+
+- **目标与范围**：阶段 4 包 `P4-A`（2026-12-19 自 `BACKLOG.md` 激活 `TODO-P1-V3`）。按 `my-skills/game-material-precheck/SKILL.md` 与 `games/beads/design/worldview-bible.md §8`，全量只读审计上屏文案、23 大关/207 关名与主题、阶段 3 资产（咪豆/5 款台垫/4 款匠艺珠面/16 枚印章/备料单/厚木侧钮）与对外简介，执行五问护栏复核与敏感日期/舆情排查。
+- **交付与白名单**：仅新增 `production/release/beads/compliance-precheck-report.html`、`compliance-precheck-summary.md`（≤ 4,000 tok）与可选 `compliance-assets/**`；严禁改动任何业务代码、发布四件套及 `.scene/.prefab/.meta`；Base `58b4c297296bf7aa6898859d475004993909fc70`。
+- **交接资产**：`production/specs/beads-phase4-compliance-precheck/{spec,tasks,checklist}.md`；总控 `production/plans/2026-12-19-beads-phase4-launch-closure-plan.md`。
+
+## WXG-T-1338
+
+- **目标与范围**：阶段 4 包 `P4-B`（Q1–Q4=甲）。① 为 `tools/scripts/check-wechat-launch-preflight.mjs` 新增显式 `--scheme-a` 参数（全空/`{}` 放行 `PASS`，非空/非法 JSON/数组仍 `FAIL`，不传 `--scheme-a` 原逻辑零变更）及 Vitest 覆盖；② 统一 `mini-program-intro.md` 至 `launch-prerequisites.md §1.5`（「同色整组归位」、≤ 60 字、豆子/豆币）；③ 刷新 `release-checklist.md`、`self-audit-report-draft.md`、`launch-prerequisites.md`（实测主包 `3165.4 KB` / 总包 `6132.1 KB`，结案 `WXG-T-1131` P-1..P-5，保持 `NO-GO` 直至真机与软著齐备）；④ 新增 `privacy-guide-draft.md`、`changelog.md`、`rollback-plan.md`；⑤ 对账 `2026-12-14` 路线图（勾 `2.8` 与 `3.1–3.6`）并清理 `BACKLOG.md` 9 条阶段 3 已收编旧行。
+- **白名单与基线**：Base `58b4c297296bf7aa6898859d475004993909fc70`；零 `src/` 改动、零触碰工作树历史残留 `games/beads/package.json` 与 `wxg-t-298-ui-golden.json`（K-243）。
+- **交接资产**：`production/specs/beads-phase4-release-docs-and-preflight/{spec,tasks,checklist}.md`；总控 `production/plans/2026-12-19-beads-phase4-launch-closure-plan.md`。
+
+## WXG-T-1339
+
+- **目标与范围**：阶段 4 包 `P4-C`。合并 4 份既有真机文档（`execution-card.md`、`wechat-device-acceptance-runbook.md`、`phase2-juice-device-acceptance.md`、`device-walkthrough.md`）与阶段 3 / `WXG-T-1336/1337` 新特性，新建 `production/qa/beads/device/phase1-rc-master-acceptance.md`（`RC-01..RC-10` 30 分钟动线 + §0 预检 + 鸿蒙 HDC base64 `.jpeg` 配方 + P0/P1 阻断线 + 6 步封版/VPS 上传/提审 Runbook；未测一律 `[待实测]`，K-035/K-251），并在 3 份旧真机文档文首补充汇总承接指针（`runbook §0` 补注 `--scheme-a` 与 `10 激励 + 1 插屏`）。
+- **白名单与基线**：Base `58b4c297296bf7aa6898859d475004993909fc70`；零代码改动、零删改旧实测行、零触碰 `games/beads/package.json` 与 `wxg-t-298-ui-golden.json`（K-243）。
+- **交接资产**：`production/specs/beads-phase4-rc-device-acceptance/{spec,tasks,checklist}.md`；总控 `production/plans/2026-12-19-beads-phase4-launch-closure-plan.md`。
