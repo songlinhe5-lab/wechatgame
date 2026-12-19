@@ -34,17 +34,17 @@
     - **验证命令**：`pnpm run check:size && pnpm run check:assets && pnpm run check:cocos-mask`
     - **实证**：残留编辑器已清；首次受限会话 Electron 沙箱失败返 0 假绿（日志 ~8 KB、`index.js` mtime 未刷新、误递增 `1.0.296`），按 `K-260` 判失败并置 `COCOS_NO_SANDBOX=1` 非沙箱重跑成功（63.9s，build `1.0.297`）；`index.js` mtime `12:04:02` ≥ 启动 `12:02:57`；日志 255,490 B（≈249.5 KB / 2976 行，实测非 ~2.9 MB MB 级，已如实回填）；`version_label` = `v1.0.297`、「演示版」0 次；`check:size` 主包 3166.4 KB / 分包 2966.7 KB / 总 6133.1 KB 达标；`check:assets`、`check:cocos-mask` OK。
 
-- [ ] Task 3: 出真机预览二维码 & 人工确认后上传开发版
+- [x] Task 3: 出真机预览二维码 & 人工确认后上传开发版
   - [x] SubTask 3.1: 产出微信开发者工具 `cli preview` 二维码（无需密钥）
     - **目标文件**：`temp/wxg-t-1340-rc1-preview-qr.png`、`temp/wxg-t-1340-rc1-preview-info.json`（gitignore 本地产物）
     - **具体改法**：调用 `/Applications/wechatwebdevtools.app/Contents/MacOS/cli preview --project "$PWD/games/beads/cocos/build/wechatgame" --qr-format image --qr-output "$PWD/temp/wxg-t-1340-rc1-preview-qr.png" --info-output "$PWD/temp/wxg-t-1340-rc1-preview-info.json"`；如工具未登录或报错如实记录阻塞
     - **验证命令**：检查二维码文件非空且记录 `info.json` 包体读数
     - **实证**：CLI 返回 `✔ preview`；二维码 46,408 B（470×470）；info 包体读数 TOTAL 6,217,552 B ｜ main 3,180,329 B ｜ audio 1,441,329 B ｜ textures 1,595,894 B。
-  - [ ] SubTask 3.2: **【人工确认闸】** 用户确认后经 VPS 固定 IP 执行 `cli upload` 上传开发版
+  - [x] SubTask 3.2: **【人工确认闸】** 用户确认后经 VPS 固定 IP 执行 `cli upload` 上传开发版
     - **目标文件**：无改动
     - **具体改法**：先向用户呈报「build 号 / 拟填开发版号 / 上传描述 / 主包与总包 KB」，**获明确同意后**才执行上传；完成后提示用户在微信后台将其设为体验版
     - **验证命令**：确认 CLI 返回 `✔ upload`（或如实记录阻塞/待用户确认）
-    - **状态**：⏸ 停步待用户明确确认（未执行 `cli upload`）。
+    - **实证**：用户 2026-12-19 明确回复「确认上传开发版」；经 `127.0.0.1:10808`（VPS 固定 IP 出口代理）执行 `cli upload --version 0.2.0 --desc "RC1 体验包（WXG-T-1340）"`，返回 `✔ upload`（退出码 0）；上传包体读数 TOTAL 6,217,552 B ｜ main 3,180,329 B ｜ audio 1,441,329 B ｜ textures 1,595,894 B。
 
 - [x] Task 4: 回填总卡 §0 与门禁收口
   - [x] SubTask 4.1: 仅回填 `phase1-rc-master-acceptance.md §0` 五门实测结果并自验门禁

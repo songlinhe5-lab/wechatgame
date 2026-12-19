@@ -157553,9 +157553,9 @@
     },
     {
       "path": "production/specs/beads-phase4-rc1-experience-build/checklist.md",
-      "tokens": 767,
+      "tokens": 784,
       "lines": 29,
-      "sha256": "1adc7d8274e9b9a31d790397a925ea5a4aa58aaadf37dcabfbbca019d3377e26",
+      "sha256": "7611f867d236d9521cefd23cd889e42ffee96eac4691159677f90f5c7abf23b9",
       "tier": "normal",
       "sections": [
         {
@@ -157563,7 +157563,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 30,
-          "tokens": 745,
+          "tokens": 762,
           "summary": "关联：production/specs/beads-phase4-rc1-experience-build/spec.m",
           "keywords": [
             "Checklist",
@@ -157595,7 +157595,7 @@
           "level": 2,
           "startLine": 11,
           "endLine": 18,
-          "tokens": 247,
+          "tokens": 264,
           "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "K-035",
@@ -157925,9 +157925,9 @@
     },
     {
       "path": "production/specs/beads-phase4-rc1-experience-build/tasks.md",
-      "tokens": 1857,
+      "tokens": 1935,
       "lines": 64,
-      "sha256": "44a3b747b3c387a52cd762dca596938a967555e55430fe1242de61af8d63afbc",
+      "sha256": "5219e0fc672a66d52b81277c725d41770c0b42bdfab44f90cb8777a3d4f31e90",
       "tier": "normal",
       "sections": [
         {
@@ -157935,7 +157935,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 65,
-          "tokens": 1837,
+          "tokens": 1914,
           "summary": "关联 Spec：production/specs/beads-phase4-rc1-experience-build/s",
           "keywords": [
             "Tasks",
@@ -157967,7 +157967,7 @@
           "level": 2,
           "startLine": 16,
           "endLine": 55,
-          "tokens": 1349,
+          "tokens": 1426,
           "summary": "[x] Task 1: 处置工作树 2 处历史残留",
           "keywords": [
             "Tasks",
