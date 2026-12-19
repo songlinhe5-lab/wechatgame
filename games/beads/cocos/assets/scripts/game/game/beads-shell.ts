@@ -48,7 +48,9 @@ import {
     PANEL_OUT_MS,
     TAP_SLOP_CSS,
     REPLAY_SPEEDS,
-    REPLAY_PROGRESS_HIT,
+    replayChromeLayout,
+    type ReplayChromeLayout,
+    type ReplaySafeMetrics,
     REPLAY_SEEK_HINT_MS,
     REPLAY_FX_SHIFT,
     BEAD_STYLE_PRICES_COINS,
@@ -308,6 +310,15 @@ export class BeadsShell implements Game {
     /** `[WXG-T-996]` seek 静态提示（「定位中…」）与剩余可见毫秒。 */
     private _replayHint = '';
     private _replayHintMs = 0;
+    /** `[WXG-T-1342]` 进度条拖动 seek 状态（justDown 命中 seek 开启，抬起 / 离页 / 淡出结束）。 */
+    private _replaySeeking = false;
+    /** `[WXG-T-1342]` 动态布局指标复用写槽（热路径零分配）。 */
+    private readonly _replayMetricsBuf: { hudDy: number; safeTop: number; capsuleBottom: number; safeBottom: number } = {
+        hudDy: 0,
+        safeTop: 0,
+        capsuleBottom: 0,
+        safeBottom: 0,
+    };
     private _replayReturn: ShellScreen = 'play';
     private readonly _replayVm: ReplayViewModel = createReplayViewModel();
     private readonly _clock: () => number;
@@ -341,6 +352,8 @@ export class BeadsShell implements Game {
     private readonly _menuModal = new ModalLifecycle();
     /** `levels` 弹出在途门标：退场终点才 `_phase.close()` + 发关闭事件（期间命中仍归页）。 */
     private _closingLevels = false;
+    /** `[WXG-T-1343]` 选关弹窗用途：`'play'` = 选关进玩法（常态）；`'demo'` = 看演示选关（详情 CTA「看演示」→ 该关机器人演示）。 */
+    private _levelsPurpose: 'play' | 'demo' = 'play';
     /** 遮罩渐变采样复用写槽（热路径零分配）。 */
     private readonly _menuMotionBuf: MutableDialogMotionSample = { scale: 1, alpha: 1, scrimAlphaMul: 1 };
     /** `[WXG-T-1222]` 包 3：对局 modal 路由遮罩采样复用写槽（热路径零分配）。 */
@@ -485,6 +498,8 @@ export class BeadsShell implements Game {
         /** `[WXG-T-1179]` 详情橱窗说明行的精确色数/总豆数（`difficultyOf().c/.n`，同批投影）。 */
         detailColorCount: undefined as number | undefined,
         detailBeadCount: undefined as number | undefined,
+        /** `[WXG-T-1343]` 演示选关态（`pick-level` 时按 `_levelsPurpose` 投影；视图据此把 CTA 改「看演示」）。 */
+        detailDemo: false,
         // `[WXG-T-1231]` 详情木牌匠人订单胶囊（仅该关已 3★ 时投影；零热区只读）。
         detailArtisanOrder: undefined as DetailArtisanOrderView | undefined,
         /** 三道具可用数（熨/筛/扫；shell 从免费额度三布尔派生，预分配 8 档常量表）。 */
@@ -1474,9 +1489,9 @@ export class BeadsShell implements Game {
         }
     }
 
-    /** EP15-S2 演示：预计算「当前最远解锁关」的 `bot-demo` 录像（跑不完 ⇒ null）。 */
-    buildBotDemo(): ReplayRecording | null {
-        const index = Math.max(0, this.play.maxUnlockedLevel - 1);
+    /** EP15-S2 演示：预计算指定关（缺省 = 「当前最远解锁关」）的 `bot-demo` 录像（跑不完 ⇒ null）。 */
+    buildBotDemo(levelIndex?: number): ReplayRecording | null {
+        const index = levelIndex ?? Math.max(0, this.play.maxUnlockedLevel - 1);
         return precomputeBotDemo({
             levels: this._wallBaseLevels,
             levelIndex: index,
@@ -1486,9 +1501,9 @@ export class BeadsShell implements Game {
 
     // ───────────────────────────────────────────────────────────── EP15-S4 回放页
 
-    /** 进入回放页（`source='own-last'` 由结算面板钮触发；`'bot-demo'` 由菜单演示入口触发）。 */
-    enterReplay(source: 'own-last' | 'bot-demo'): boolean {
-        return this._enterReplay(source);
+    /** 进入回放页（`source='own-last'` 由结算面板钮触发；`'bot-demo'` 由菜单演示入口触发，可选指定关）。 */
+    enterReplay(source: 'own-last' | 'bot-demo', levelIndex?: number): boolean {
+        return this._enterReplay(source, levelIndex);
     }
 
     /** EP15-S4：回放页只读视图模型（每帧由 `_renderReplay` 原地写；测试/调试同源）。 */
@@ -1496,9 +1511,9 @@ export class BeadsShell implements Game {
         return writeReplayViewModel(this._replayVm, this._replayPlayer);
     }
 
-    private _enterReplay(source: 'own-last' | 'bot-demo'): boolean {
+    private _enterReplay(source: 'own-last' | 'bot-demo', levelIndex?: number): boolean {
         if (this._phase.screen === 'replay') return false;
-        const rec = source === 'bot-demo' ? this.buildBotDemo() : this._replay.lastRecording;
+        const rec = source === 'bot-demo' ? this.buildBotDemo(levelIndex) : this._replay.lastRecording;
         if (!rec) return false;
         const player = new ReplayPlayer(rec, {
             levels: this._wallBaseLevels,
@@ -1515,6 +1530,7 @@ export class BeadsShell implements Game {
         this._cancelPageFx();
         this._replayHint = '';
         this._replayHintMs = 0;
+        this._replaySeeking = false;
         this._beginReplayFx(1);
         return true;
     }
@@ -1558,6 +1574,7 @@ export class BeadsShell implements Game {
         this._replayFxT = 0;
         this._replayHint = '';
         this._replayHintMs = 0;
+        this._replaySeeking = false;
         this._phase.resetTo(this._replayReturn);
         if (this._replayReturn === 'play') this._phase.syncPhase(this.play.phase, this.play.mode,
             this.play.clearPanel.visible, this.play.rankPanel.visible);
@@ -1591,12 +1608,47 @@ export class BeadsShell implements Game {
         );
     }
 
+    /** `[WXG-T-1342]` 由当前影子快照算回放 chrome 布局（与绘制同源）。 */
+    private _replayLayoutOf(player: ReplayPlayer): ReplayChromeLayout {
+        const snap = player.snapshot;
+        if (!snap) return replayChromeLayout();
+        this._replayMetricsBuf.hudDy = snap.hudDy;
+        this._replayMetricsBuf.safeTop = snap.safeTop;
+        this._replayMetricsBuf.capsuleBottom = snap.capsuleBottom;
+        this._replayMetricsBuf.safeBottom = snap.safeBottom;
+        const metrics: ReplaySafeMetrics = this._replayMetricsBuf;
+        return replayChromeLayout(metrics);
+    }
+
     private _readReplayInput(): void {
         const services = this._services;
         if (!services) return;
         const snap = services.input.snapshot;
         services.viewport.screenToDesign(this._pointer, snap.x, snap.y);
+        // `[WXG-T-996]` 淡出中：吞掉全部输入（含拖动），等 `_finishExitReplay`。
+        if (this._replayFxDir === -1) {
+            this._replaySeeking = false;
+            if (snap.justDown) this.tapReplay(this._pointer.x, this._pointer.y);
+            return;
+        }
         if (snap.justDown) this.tapReplay(this._pointer.x, this._pointer.y);
+        if (!snap.isDown || snap.justUp) {
+            this._replaySeeking = false;
+            return;
+        }
+        const player = this._replayPlayer;
+        if (!player || !this._replaySeeking) return;
+        // `[WXG-T-1342]` 拖动 seek：持续按指针 x 映射进度条比例更新目标步（仅步数变化才重演）。
+        const layout = this._replayLayoutOf(player);
+        const t = (this._pointer.x - layout.progressHit.x) / layout.progressHit.w;
+        const ratio = t <= 0 ? 0 : t >= 1 ? 1 : t;
+        const target = Math.round(ratio * player.durationStep);
+        if (target !== player.step) {
+            player.seek(target);
+            // `[WXG-T-996]` 静态「定位中…」：同步 seek 无法在阻塞期出帧 ⇒ 定长覆盖 250ms 窗口。
+            this._replayHint = '定位中…';
+            this._replayHintMs = REPLAY_SEEK_HINT_MS;
+        }
     }
 
     /** 回放页点击（设计坐标）：传输带 / 结束条；其余位置零响应（结束条期条外全吞）。 */
@@ -1605,7 +1657,9 @@ export class BeadsShell implements Game {
         if (!player) return false;
         // `[WXG-T-996]` 淡出中：吞掉所有输入（页已不可交互，等 `_finishExitReplay`）。
         if (this._replayFxDir === -1) return true;
-        const hit = hitReplayPage(x, y, player.ended);
+        this._replaySeeking = false;
+        const layout = this._replayLayoutOf(player);
+        const hit = hitReplayPage(x, y, player.ended, layout);
         switch (hit) {
             case 'exit':
                 this._requestExitReplay();
@@ -1631,7 +1685,8 @@ export class BeadsShell implements Game {
                 return true;
             }
             case 'seek': {
-                const t = (x - REPLAY_PROGRESS_HIT.x) / REPLAY_PROGRESS_HIT.w;
+                this._replaySeeking = true;
+                const t = (x - layout.progressHit.x) / layout.progressHit.w;
                 player.seek(Math.round(Math.max(0, Math.min(1, t)) * player.durationStep));
                 // `[WXG-T-996]` 静态「定位中…」：同步 seek 无法在阻塞期出帧 ⇒ 定长覆盖 250ms 窗口。
                 this._replayHint = '定位中…';
@@ -1984,10 +2039,10 @@ export class BeadsShell implements Game {
             case 'start':
                 this.startGame();
                 return true;
-            // `[WXG-T-993]` EP15 演示入口：主菜单「看演示」⇒ 回放页（录像 = `buildBotDemo()`）。
-            // 无可用演示 / 非法录像 ⇒ `_enterReplay` 返 false ⇒ **零事件**（留菜单、不发 `meta:*`）。
+            // `[WXG-T-993]` EP15 演示入口；`[WXG-T-1343]` 起先开选关弹窗（demo 用途）：
+            // 选已开通关卡 → 关卡详情 → 详情 CTA「看演示」⇒ 该关 `bot-demo` 回放。
             case 'bot-demo':
-                return this._enterReplay('bot-demo');
+                return this._openLevelsFromMenu('demo');
             case 'open-gallery':
                 this._openGallery();
                 return true;
@@ -2081,6 +2136,7 @@ export class BeadsShell implements Game {
                 if (levelIdx + 1 > this._proj.unlockedFrontier(this._phase.levelsArc)) return false;
                 this._viewData.detailLevelIndex = levelIdx;
                 this._viewData.detailLevel = this._wallBaseLevels[levelIdx];
+                this._viewData.detailDemo = this._levelsPurpose === 'demo';
                 // `[WXG-T-602]` 副标题「大关名·第 N 关」：页内大关固定 ⇒ 直接投影 `ARCS[levelsArc].title`。
                 this._viewData.detailChapterTitle = ARCS[this._phase.levelsArc]?.title;
                 // `[WXG-T-1135]` 双标签：难度只取 `difficultyOf().label`（色数口径），视图不自查关表。
@@ -2120,6 +2176,12 @@ export class BeadsShell implements Game {
                 const levelIdx = this._viewData.detailLevelIndex;
                 if (levelIdx < 0) return false;
                 if (levelIdx + 1 > this._proj.unlockedFrontier(this._phase.levelsArc)) return false;
+                // `[WXG-T-1343]` 演示态：不扣心 / 不走体力闸门；预计算失败 ⇒ 留详情弹窗零事件。
+                if (this._levelsPurpose === 'demo') {
+                    if (!this._enterReplay('bot-demo', levelIdx)) return false;
+                    this._clearDetailLevel();
+                    return true;
+                }
                 if (!this._debugInfiniteStamina && this.meta && this.meta.stamina < STAMINA_START_COST) {
                     this._phase.openModal('stamina-empty');
                     this._emitOverlay(true);
@@ -2831,6 +2893,7 @@ export class BeadsShell implements Game {
         this._viewData.detailTierLabel = undefined;
         this._viewData.detailColorCount = undefined;
         this._viewData.detailBeadCount = undefined;
+        this._viewData.detailDemo = false;
         this._viewData.detailArtisanOrder = undefined; // [WXG-T-1231] 关详情 ⇒ 订单胶囊一并清
     }
 
@@ -2867,6 +2930,7 @@ export class BeadsShell implements Game {
     /** levels 退场终点：真正离页并发关闭事件（唯一允许携带 `closing` 态的 `_emitOverlay(false)` 调用方）。 */
     private _finishLevelsClose(): void {
         this._closingLevels = false;
+        this._levelsPurpose = 'play';
         this._phase.close();
         this._emitOverlay(false);
     }
@@ -2916,6 +2980,7 @@ export class BeadsShell implements Game {
     /** 切屏 / 回菜单 / 直进关卡 ⇒ 时钟硬复位静息、清弹出门标（其余 9 弹窗同步出栈口径）。 */
     private _cancelPageFx(): void {
         this._closingLevels = false;
+        this._levelsPurpose = 'play';
         this._menuModal.reset();
     }
 
@@ -3112,12 +3177,13 @@ export class BeadsShell implements Game {
      * ⚠ 选关页内格级闸门（R15 / `pick-level`）保留 = **第二层防御**（页内进度可能随时推进）。
      * @returns false = 零事件（不切 overlay、不发事件、零扣心、不翻页）。
      */
-    private _openLevelsFromMenu(): boolean {
+    private _openLevelsFromMenu(purpose: 'play' | 'demo' = 'play'): boolean {
         // EP13-S4 · R13：末页空橱窗无大关实体 ⇒ 零事件。
         if (this._menu.offset >= ARC_OPEN_MAX) return false;
         // S-4：入口闸门 = 门票成立 ∨ 推进位已越过章首（首章恒真）；⛔ 每帧算，只在此刻算。
         this._proj.refreshArcGate(this._menu.offset);
         if (!this._viewData.arcTicketOpen) return false;
+        this._levelsPurpose = purpose;
         this._phase.openLevels(this._menu.offset);
         this._emitOverlay(true);
         this._beginMenuEnter();

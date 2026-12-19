@@ -17377,3 +17377,10 @@ tick 18.1  引 3.5  空 16.4 ms
 - **目标与范围**：回放页（`REPLAY`）方案 A 零新切图全复用重构（Base `b05df872ab4d05a1177050c5f3d021db86adc7a9`）。移除 `REPLAY_COVER_TOP/BOTTOM` 硬遮罩覆盖法（消除 Cocos `hudClock`/`BlitLayerUI` 穿帮风险、压带重叠与每帧隐藏 UI 浪费），改为 `drawPlayPage` / `buildBeadsView` 可选 `replayMode` 开关（默认 `play` 路径逐字节不变，`ui-golden` 13/13 零漂移）。
 - **核心改动**：抽出单源动态布局 `replayChromeLayout(snap)` 适配 `hudDy/safeTop/capsuleBottom/safeBottom`；顶栏与底部传输带全量复用 `MENU_TEXTURES.btnCircle`、`MENU_TEXTURES.hudTimerWood`、`drawHollowOutlinedText`（`第X-X关 大关名 小关名`）、`WOOD_CONTROL_INK`；进度条补圆形滑块与 `_readReplayInput()` 拖动 seek；跳过 `shakeS` 消除转场露缝；`drawReplayEndBar` 原样保留。
 - **交接资产**：`production/specs/beads-replay-page-reuse/{spec,tasks,checklist}.md`。
+
+## WXG-T-1343
+
+- **用户令（2026-12-19）**：「看演示之前能否选个已经开通的关卡，可以考虑复用选关和关卡详情对话框」。方案拍板 = 主菜单「看演示」→ 选关弹窗（仅已开通关可点）→ 关卡详情弹窗 → 详情 CTA「看演示」→ 所选关 `bot-demo` 回放；与在途 WXG-T-1342 直接叠加、只提交本单 hunk。
+- **实现**：`BeadsShell` 新增 `_levelsPurpose: 'play' | 'demo'`；`case 'bot-demo'` 改为 `_openLevelsFromMenu('demo')`；`pick-level` 投影 `detailDemo`；`start-detail` 演示分支跳过体力闸门并 `_enterReplay('bot-demo', levelIdx)`（预计算失败 ⇒ 留详情弹窗零事件）；`buildBotDemo(levelIndex?)` / `enterReplay(source, levelIndex?)` 透传；`meta-types.ts` 增 `detailDemo?: boolean`；`meta-widgets.ts` 详情主钮演示态用 `btn_bot_demo_label`；`meta-level-detail-page.ts` 演示态跳过烘焙「开始游戏」位图；`_clearDetailLevel` / `_finishLevelsClose` / `_cancelPageFx` 复位态。
+- **文档回写**：`systems-index.md` §3.15 `BOT_DEMO_LEVEL` `'farthest-unlocked'` → `'unlocked-selected'`（旧值留档，K-053）+ `systems-index-changelog.md` v2.31 行 + `gdd/bot-replay.md` v1.2 + `ux/bot-replay-spec.md` v1.3 + `ADR-0038 §6 修订记录`；`replay/demo.ts` 头注同步。
+- **测试与门禁**：定向 `replay-page.test.ts` 33 passed；回归 7 文件 207 tests 全绿；`typecheck` 三包通过；`check:frozen-values` OK；`sync-framework-to-cocos --check` 绿；`check:arch` / `check:es5spread` / `check:tasks` 全过。

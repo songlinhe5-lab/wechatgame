@@ -14,6 +14,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { RenderModelBuilder, polygonVertices, type RenderModel } from '@wxgame/framework';
 import { createBeadsHarness, simpleTestLevel } from './helpers.js';
 import { BeadsShell } from '../src/game/beads-shell.js';
+import { defaultBeadsSave } from '../src/game/save-schema.js';
 import type { BeadsGame } from '../src/game/beads-game.js';
 import type { ReplayPlayer } from '../src/replay/player.js';
 import type { BeadsLevelRaw } from '../src/config/levels.js';
@@ -194,6 +195,34 @@ function demoButtonOf(shell: BeadsShell): { x: number; y: number } {
   return { x: btn.box.x + btn.box.w / 2, y: btn.box.y + btn.box.h / 2 };
 }
 
+/** `[WXG-T-1343]` 弹窗内钮包围盒（选关 / 关卡详情）。 */
+function metaBoxOf(shell: BeadsShell, overlay: 'levels' | 'level-detail', id: string, slot?: number): { x: number; y: number; w: number; h: number } {
+  const btn = metaLayout(overlay, WALL_ROWS, shell.menuAnchors).buttons.find(
+    (b) => b.id === id && (slot === undefined || b.slot === slot),
+  );
+  if (!btn) throw new Error(`${overlay} 缺 ${id}`);
+  return btn.box;
+}
+
+/** `[WXG-T-1343]` 弹窗内钮中心（选关 / 关卡详情）。 */
+function metaCenterOf(shell: BeadsShell, overlay: 'levels' | 'level-detail', id: string, slot?: number): { x: number; y: number } {
+  const box = metaBoxOf(shell, overlay, id, slot);
+  return { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+}
+
+/** `[WXG-T-1343]` 看演示实链：主菜单「看演示」→ 选关（已开通格）→ 关卡详情「看演示」→ 回放页。 */
+function enterDemoReplay(shell: BeadsShell, slot = 0): void {
+  const demo = demoButtonOf(shell);
+  expect(shell.tapMeta(demo.x, demo.y)).toBe(true);
+  expect(shell.overlay).toBe('levels');
+  const pick = metaCenterOf(shell, 'levels', 'pick-level', slot);
+  expect(shell.tapMeta(pick.x, pick.y)).toBe(true);
+  expect(shell.overlay).toBe('level-detail');
+  const start = metaCenterOf(shell, 'level-detail', 'start-detail');
+  expect(shell.tapMeta(start.x, start.y)).toBe(true);
+  expect(shell.screen).toBe('replay');
+}
+
 describe('EP15-S4 · 演示/回放零副作用（§8-5 钱包 / 体力 / 发豆 spy）', () => {
   it('演示进入 + 播完：真实 meta 四腿零调用、金币/体力不变、影子用私有 storage', () => {
     const { h, shell } = menuRig('replayzero');
@@ -206,9 +235,7 @@ describe('EP15-S4 · 演示/回放零副作用（§8-5 钱包 / 体力 / 发豆 
     ];
     const coins = meta.coins;
     const stamina = meta.stamina;
-    const btn = demoButtonOf(shell);
-    expect(shell.tapMeta(btn.x, btn.y)).toBe(true);
-    expect(shell.screen).toBe('replay');
+    enterDemoReplay(shell);
 
     const sandbox = sandboxOf(shell);
     expect(sandbox, '影子实例缺失').toBeTruthy();
@@ -303,45 +330,118 @@ describe('EP15-S4 · 回放页零玩法输入（§8-7 公开命令 spy）', () =
   });
 });
 
-describe('EP15-S4 · 主菜单演示入口（§8-9）', () => {
-  it('「看演示」→ 回放页（bot-demo）→ 退出回菜单；演示不占「上一局」槽、不扣心', () => {
+describe('EP15-S4 · 主菜单演示入口（§8-9 / WXG-T-1343 选关前置）', () => {
+  it('「看演示」→ 选关 → 关卡详情（CTA「看演示」）→ 回放页（bot-demo）→ 退出回菜单；不扣心、不占「上一局」槽', () => {
     const { h, shell } = menuRig('replaydemo');
     const stamina = shell.meta!.stamina;
-    const overlays = h.count('meta:overlay');
-    // 按钮文案 = 令牌值（渲染指令取证）。
+    let overlayEvents = 0;
+    h.events.on('meta:overlay', () => {
+      overlayEvents += 1;
+    });
+    // 菜单按钮文案 = 令牌值（渲染指令取证）。
     const builder = new RenderModelBuilder(DESIGN_W, DESIGN_H);
     builder.begin();
     shell.buildRenderModel(builder);
     const texts = builder.end().commands.filter((c) => c.kind === 'text').map((c) => String((c as { text?: string }).text ?? ''));
     expect(texts).toContain('看演示');
 
-    const btn = demoButtonOf(shell);
-    expect(shell.tapMeta(btn.x, btn.y)).toBe(true);
+    // 第一跳：看演示 → 选关弹窗（未进回放、不扣心）。
+    const demo = demoButtonOf(shell);
+    expect(shell.tapMeta(demo.x, demo.y)).toBe(true);
+    expect(shell.overlay).toBe('levels');
+    expect(shell.screen).toBe('menu');
+    expect(overlayEvents, '开选关发 1 条打开事件').toBe(1);
+    expect(shell.meta!.stamina).toBe(stamina);
+    // 未解锁格仍不可点。
+    const locked = metaCenterOf(shell, 'levels', 'pick-level', 1);
+    expect(shell.tapMeta(locked.x, locked.y)).toBe(false);
+    expect(shell.overlay).toBe('levels');
+
+    // 第二跳：点已开通关卡 → 关卡详情，CTA 文案 = 看演示（非「开始游戏」）。
+    const pick = metaCenterOf(shell, 'levels', 'pick-level', 0);
+    expect(shell.tapMeta(pick.x, pick.y)).toBe(true);
+    expect(shell.overlay).toBe('level-detail');
+    shell.update(0.25); // 弹窗入场补间走完（首帧 alpha=0 ⇒ 不画内容）
+    const startBox = metaBoxOf(shell, 'level-detail', 'start-detail');
+    const b2 = new RenderModelBuilder(DESIGN_W, DESIGN_H);
+    b2.begin();
+    shell.buildRenderModel(b2);
+    const detailTexts = b2.end().commands
+      .filter((c) => c.kind === 'text')
+      .map((c) => c as unknown as { text?: string; x: number; y: number })
+      .filter((t) => Math.abs(t.x - (startBox.x + startBox.w / 2)) < 4 && Math.abs(t.y - (startBox.y + startBox.h / 2)) < 8)
+      .map((t) => String(t.text ?? ''));
+    expect(detailTexts).toContain('看演示');
+    expect(detailTexts).not.toContain('开始游戏');
+
+    // 第三跳：详情「看演示」→ 回放页（bot-demo）。
+    const start = metaCenterOf(shell, 'level-detail', 'start-detail');
+    expect(shell.tapMeta(start.x, start.y)).toBe(true);
     expect(shell.screen).toBe('replay');
     expect(shell.replayViewModel.visible).toBe(true);
     expect(shell.replayViewModel.source).toBe('bot-demo');
     expect(shell.replayRecorder.lastRecording, '演示录像不得占用「上一局」槽').toBeNull();
     expect(shell.meta!.stamina, '演示入口不扣心').toBe(stamina);
+    expect(overlayEvents, '开选关 + 开详情共 2 条打开事件，进回放不再发').toBe(2);
 
     const exit = centre(REPLAY_EXIT_RECT);
     expect(shell.tapReplay(exit.x, exit.y)).toBe(true);
     expect(shell.screen).toBe('replay'); // 淡出中
     shell.update(0.16); // 150ms 淡出结束
     expect(shell.screen).toBe('menu');
-    expect(h.count('meta:overlay'), '演示进出菜单不发 meta:overlay').toBe(overlays);
+    expect(shell.overlay).toBe('none');
+    expect(shell.meta!.stamina).toBe(stamina);
   });
 
-  it('无可用演示（buildBotDemo ⇒ null）：零事件、留菜单、不扣心', () => {
+  it('所选关即演示关：选第 2 关 → 录像 context.levelIndex = 1', () => {
+    const levels = [
+      simpleTestLevel({ id: 1, name: '甲关' }),
+      simpleTestLevel({ id: 2, name: '乙关' }),
+    ];
+    const h = createBeadsHarness({ noAssemble: true, levels, saveKey: 'wxgame.beads.test.replaypick2' });
+    h.services.storage.set('wxgame.beads.test.replaypick2', JSON.stringify({
+      ...defaultBeadsSave(),
+      maxUnlockedKey: 'L00002',
+    }));
+    const shell = new BeadsShell({
+      clock: () => 0,
+      metaKey: 'wxgame.beads.test.replaypick2-meta',
+      initialScreen: 'menu',
+      play: { saveKey: 'wxgame.beads.test.replaypick2', levels },
+    });
+    shell.init(h.services);
+    const demo = demoButtonOf(shell);
+    expect(shell.tapMeta(demo.x, demo.y)).toBe(true);
+    const pick = metaCenterOf(shell, 'levels', 'pick-level', 1);
+    expect(shell.tapMeta(pick.x, pick.y)).toBe(true);
+    expect(shell.overlay).toBe('level-detail');
+    const start = metaCenterOf(shell, 'level-detail', 'start-detail');
+    expect(shell.tapMeta(start.x, start.y)).toBe(true);
+    expect(shell.screen).toBe('replay');
+    expect(shell.replayViewModel.levelId).toBe('l2');
+  });
+
+  it('无可用演示（buildBotDemo ⇒ null）：留详情弹窗、零事件、不扣心', () => {
     const { h, shell } = menuRig('replaydemoempty');
-    vi.spyOn(shell, 'buildBotDemo').mockReturnValue(null);
+    const demo = demoButtonOf(shell);
+    expect(shell.tapMeta(demo.x, demo.y)).toBe(true);
+    const pick = metaCenterOf(shell, 'levels', 'pick-level', 0);
+    expect(shell.tapMeta(pick.x, pick.y)).toBe(true);
+    expect(shell.overlay).toBe('level-detail');
     const stamina = shell.meta!.stamina;
     const events = h.emitted.length;
-    const overlays = h.count('meta:overlay');
-    const btn = demoButtonOf(shell);
-    expect(shell.tapMeta(btn.x, btn.y)).toBe(false);
+    let overlayEvents = 0;
+    h.events.on('meta:overlay', () => {
+      overlayEvents += 1;
+    });
+    vi.spyOn(shell, 'buildBotDemo').mockReturnValue(null);
+    const start = metaCenterOf(shell, 'level-detail', 'start-detail');
+    expect(shell.tapMeta(start.x, start.y)).toBe(false);
     expect(shell.screen).toBe('menu');
+    expect(shell.overlay, '失败留详情弹窗（不空白）').toBe('level-detail');
+    expect(shell.replayViewModel.visible).toBe(false);
     expect(h.emitted.length, '零新事件').toBe(events);
-    expect(h.count('meta:overlay')).toBe(overlays);
+    expect(overlayEvents, '零 meta:overlay').toBe(0);
     expect(shell.meta!.stamina).toBe(stamina);
   });
 });
@@ -356,8 +456,7 @@ describe('EP15-T996 · 回放页文案 / 图标 / 动效（C4/C5/C11/C12/C13/C15
       .map((c) => c as unknown as { text: string; y: number; alpha?: number; font?: string });
   };
   const enterDemo = (shell: BeadsShell): void => {
-    const btn = demoButtonOf(shell);
-    expect(shell.tapMeta(btn.x, btn.y)).toBe(true);
+    enterDemoReplay(shell);
     shell.update(0.25); // 200ms 入场完成
   };
 
@@ -424,8 +523,7 @@ describe('EP15-T996 · 回放页文案 / 图标 / 动效（C4/C5/C11/C12/C13/C15
 
   it('C15：入场淡入 + 12px 上移；退出 150ms 后才离页；reduceMotion 整段关停', () => {
     const { shell } = menuRig('replayfx');
-    const btn = demoButtonOf(shell);
-    shell.tapMeta(btn.x, btn.y);
+    enterDemoReplay(shell);
     const baseInfoY = replayChromeLayout().levelInfoY;
     const t0 = renderTexts(shell).find((t) => t.text.startsWith('回放 · 第'));
     expect(t0?.alpha).toBe(0);
@@ -471,9 +569,7 @@ describe('EP15 · 冷启无残留（§8-14）', () => {
       play: { levels: [level] },
     });
     s1.init(h1.services);
-    const btn = demoButtonOf(s1);
-    expect(s1.tapMeta(btn.x, btn.y)).toBe(true);
-    expect(s1.screen).toBe('replay');
+    enterDemoReplay(s1);
     expect(s1.replayRecorder.lastRecording, '演示不落盘、不占上一局槽').toBeNull();
     s1.dispose();
 
@@ -522,8 +618,7 @@ function renderTextsOf(shell: BeadsShell): Array<{ text: string; x: number; y: n
 describe('WXG-T-1342 · 回放页全量暖木复用与动态布局', () => {
   it('无硬遮罩 / 无对局 chrome；暖木贴图键与镂空关标复用', () => {
     const { level, shell } = menuRig('replayreuse');
-    const btn = demoButtonOf(shell);
-    expect(shell.tapMeta(btn.x, btn.y)).toBe(true);
+    enterDemoReplay(shell);
     shell.update(0.25);
 
     // 缺图腿：无整幅 REPLAY_COVER_TOP/BOTTOM 遮罩矩形；无 hudClock 容器；暖木回退色在场。

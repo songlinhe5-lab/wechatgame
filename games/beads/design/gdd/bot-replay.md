@@ -1,6 +1,6 @@
 # GDD · S11 机器人玩家与过程回放（Bot & Replay）· beads
 
-- 项目：`games/beads` · 版本 **v1.1**（2026-11-19）· 任务号 **WXG-T-983**（初版）/ **WXG-T-985**（v1.1 契约回写）
+- 项目：`games/beads` · 版本 **v1.2**（2026-12-19）· 任务号 **WXG-T-983**（初版）/ **WXG-T-985**（v1.1 契约回写）/ **WXG-T-1343**（v1.2：演示入口改为主菜单看演示 → 选关 → 关卡详情 → 所选关 bot-demo；§3.15 `BOT_DEMO_LEVEL` 同步 `'unlocked-selected'`）
 - 对齐注：**与 ADR-0038 对齐（DEC-3 / DEC-4 / DEC-6；壳层承载、录制上下文、系统时间线事件）**。
 - 范围：**仅 beads**；breakout 不做。本文只定义设计与接口契约，不落业务代码。
 - 数值纪律：本文只引用 `gdd/systems-index.md` §3 常量名；本系统新增常量见 **§3.15**。UI 几何常量（面板/按钮/进度条）住 `ux/bot-replay-spec.md` 与 `tuning`，**不进 §3**（沿用「颜色与纯呈现几何不进数值真源」判例）。
@@ -48,7 +48,7 @@
                       │
 壳层 ShellScreen：   'play' ──(ClearPanel「回放」)──► 'replay' + ReplaySession(source='own-last')
                       │                                      │
-                      ├──(主菜单「演示」)──► 'replay' + ReplaySession(source='bot-demo')
+                      ├──(主菜单「看演示」→ 选关 → 关卡详情「看演示」)──► 'replay' + ReplaySession(source='bot-demo')
                       │                                      │
                       └◄────────────「退出」─────────────────┘
 
@@ -57,7 +57,7 @@
 
 | 承载层 | 名称 | 职责 | 进入条件 | 退出条件 |
 |---|---|---|---|---|
-| 壳层 | `ShellScreen='replay'` + `ReplaySession` | 播放一份内存录像：影子引擎按固定步长重演，只响应传输控件；`source` 区分 own-last / bot-demo | `LEVEL_CLEAR` 点「回放」；主菜单点「演示」 | 「退出」→ 回进入源（`LEVEL_CLEAR` / 主菜单）；播放结束停留 |
+| 壳层 | `ShellScreen='replay'` + `ReplaySession` | 播放一份内存录像：影子引擎按固定步长重演，只响应传输控件；`source` 区分 own-last / bot-demo | `LEVEL_CLEAR` 点「回放」；主菜单「看演示」→ 选关（仅已开通关卡）→ 关卡详情「看演示」 | 「退出」→ 回进入源（`LEVEL_CLEAR` / 主菜单）；播 放结束停留 |
 | 真实 `BeadsPhase` | `level-clear`（own-last）/ `boot`（demo） | 停在源相位，不迁出、不迁回；结算链只跑一次 | 进入 `ReplaySession` 时保持原相位 | 退出 `ReplaySession` 后仍在该相位 |
 | 影子 `BeadsPhase` | `playing` | 独立影子实例；终局只作播放到头信号 | 会话创建 / seek 重建 | 会话退出 / seek 销毁 |
 | 标记 | `PLAYING.assist='bot'` | 机器人按节奏驱动真实对局；玩家可随时接管 | `PAUSED` 面板打开「托管」开关并继续 | 关闭托管 / 玩家接管 / 通关 / 失败 / 退出 |
@@ -182,8 +182,8 @@ export function createBotPolicy(id = BOT_POLICY_DEFAULT): BotPolicy;
 | 节奏 | 可 1x/2x/4x、可暂停、可拖动 seek | 固定 1x 人类节奏，不可倍速；暂停即冻结 |
 | 回放入口 | 演示结束条可「再看一遍」 | 无（走正常 ClearPanel） |
 
-- 演示关卡 = **当前最远解锁关**（用户 2026-11-19 裁定）；机器人跑不完整局时按上表「失败处理」走：不生成演示、菜单轻提示、绝不展示半局，也不回退到第 1 关。
-- **常量对齐**：`systems-index §3.15` 的 `BOT_DEMO_LEVEL = 'farthest-unlocked'`（v2.01 已更正），与本条 / ADR-0038 / EP15 一致。
+- 演示关卡 = **玩家在选关弹窗选择的已开通关卡**（用户 2026-12-19 改判，代替 2026-11-19「当前最远解锁关」裁定）；选关 / 关卡详情复用现有 `levels` / `level-detail` 弹窗（仅已开通关卡可点；详情 CTA 文案「看演示」，不扣心）；机器人跑不完整局时按上表「失败处理」走：不生成演示、留详情弹窗零事件，绝不展示半局。
+- **常量对齐**：`systems-index §3.15` 的 `BOT_DEMO_LEVEL = 'unlocked-selected'`（v2.31 变更，旧值 `'farthest-unlocked'` 留档），与本条 / ADR-0038 修订记录 / EP15 一致。
 
 托管不改变任何结算语义：机器人只是「替玩家按命令」，`BeadsGame` 仍是唯一状态真源；L5 不被破坏。
 
@@ -309,7 +309,7 @@ export interface ReplayFinal {
 | 来源 | 内容 | 去向 |
 |---|---|---|
 | 玩家（`LEVEL_CLEAR`） | 点「回放」 | `ClearPanelAction='replay'` → 壳层切 `ShellScreen='replay'` + `ReplaySession(source='own-last')`；真实 `BeadsPhase` 保持 `level-clear` |
-| 玩家（主菜单） | 点「演示」 | 菜单动作 → 生成 `bot-demo` 录像 → 壳层切 `ShellScreen='replay'` + `ReplaySession(source='bot-demo')`；真实 `BeadsPhase` 保持 `boot` |
+| 玩家（主菜单） | 点「看演示」 | 开选关弹窗（仅已开通关卡可点）→ 点格开 `level-detail`（CTA「看演示」）→ 点「看演示」生成所选关 `bot-demo` 录像（不扣心、零存档副作用）→ 壳层切 `ShellScreen='replay'` + `ReplaySession(source='bot-demo')`；真实 `BeadsPhase` 保持 `boot` |
 | 玩家（`REPLAY`） | 播放/暂停、倍速、拖动/点击进度条、退出、结束条「重播/退出」 | 回放播放器；**不进入玩法输入路由** |
 | 玩家（`PAUSED`） | 打开/关闭「托管」开关 | `assist` 标记切换；继续后生效 |
 | 玩家（`PLAYING` 且 `assist='bot'`） | 点棋盘/托盘/道具卡 | **取消托管并消费该次点击**（不产生玩法指令）；HUD 齿轮仍正常暂停 |

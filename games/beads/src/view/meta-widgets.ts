@@ -62,8 +62,9 @@ export function label(id: MetaAction, data: MetaViewData): string {
             return '返回';
         // `[WXG-T-601]` 关卡详情「开始」CTA（文案与主菜单 `btn_start_label` 同令牌族；「关卡详情」弹窗
         // 语义 = 确认进入该关 ⇒ 复用同一文案真源，⛔ 不新造「进入本关」第二套）。
+        // `[WXG-T-1343]` 演示选关态 ⇒ 复用 `btn_bot_demo_label`（「看演示」），不新造令牌。
         case 'start-detail':
-            return COPY_TOKENS.btn_start_label;
+            return data.detailDemo === true ? COPY_TOKENS.btn_bot_demo_label : COPY_TOKENS.btn_start_label;
         // UI-30：设置内容块（文案 / 绘制）由 `view/settings-content.ts` 单源；
         // 暂停面板 `view-model::panelLabel` 读同一函数 ⇒ 两入口档位名永不漂移。
         case 'toggle-bgm':

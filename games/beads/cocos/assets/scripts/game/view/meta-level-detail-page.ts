@@ -291,7 +291,8 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
     const startW = frameLen(geo, st.w);
     const startH = frameLen(geo, st.h);
     const startPressed = isPressed(data, 'start-detail');
-    if (menuBitmapReady(LEVEL_DETAIL_TEXTURES.start)) {
+    // `[WXG-T-1343]` 演示选关态 ⇒ 跳过烘焙「开始游戏」位图，走程序化钮读 `label()`（「看演示」）。
+    if (data.detailDemo !== true && menuBitmapReady(LEVEL_DETAIL_TEXTURES.start)) {
         builder.blit(LEVEL_DETAIL_TEXTURES.start, startX, startY, startW, startH);
     } else {
         // `[T-Fix-04]` 圆角 / 字号同样过 `frame*`（K-186：缩放帧不得漏裸常量）。

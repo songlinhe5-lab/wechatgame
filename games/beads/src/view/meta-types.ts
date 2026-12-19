@@ -316,6 +316,8 @@ export interface MetaViewData {
      */
     readonly detailColorCount?: number;
     readonly detailBeadCount?: number;
+    /** `[WXG-T-1343]` 演示选关态：为真时 CTA 改「看演示」（点后进该关 `bot-demo` 回放，不扣心）。 */
+    readonly detailDemo?: boolean;
     readonly detailLevelIndex?: number;
     readonly detailLevel?: BeadsLevelRaw;
     readonly powerupStocks?: readonly number[];

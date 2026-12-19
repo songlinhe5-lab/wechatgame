@@ -325,3 +325,9 @@ interface ReplayRecording {
 7. Cocos 构建/真机链可用（`.meta` 可生成）—— 补齐镜像与真机腿，复核 `[Blocked]` 项。
 8. UI 正式开放「三钮重排」（UX D3）或回放入口改为图标 —— 复核 `ClearPanelAction='replay'` 的路由与命中。
 9. 若上游决定把 `REPLAY` 真正纳入 `BeadsPhase` —— 必须先解决「退出 `level-clear` 不重跑结算」，否则本 ADR 的 DEC-4 不得推翻。
+
+---
+
+## 6. 修订记录
+
+- **2026-12-19 · WXG-T-1343（不改写原正文，K-053 留痕）**：演示入口改判——用户令「看演示之前能否选个已经开通的关卡，可以考虑复用选关和关卡详情对话框」。主菜单「看演示」不再直进最远解锁关，改为先开现有选关弹窗（`levels`，仅已开通关卡可点）→ 关卡详情弹窗（`level-detail`，CTA 文案「看演示」、复用 `btn_bot_demo_label` 令牌）→ 以所选关预计算 `bot-demo` 回放。`systems-index §3.15 BOT_DEMO_LEVEL` 同步改判 `'farthest-unlocked'` → `'unlocked-selected'`（旧值留档）；`buildBotDemo(levelIndex?)` 缺省仍取最远解锁关（兼容旧调用）。DEC-4（`REPLAY` 为壳层路由非 `BeadsPhase`）与「不生成、不播半局」口径不变。上游回写：`gdd/bot-replay.md` v1.2、`ux/bot-replay-spec.md` v1.3。

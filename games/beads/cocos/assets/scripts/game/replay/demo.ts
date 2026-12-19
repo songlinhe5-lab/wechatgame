@@ -4,7 +4,8 @@
  * 在**影子沙箱**里用 `BotDriver` 无头跑完整局，产出 `bot-demo` 录像；跑不完整局 /
  * 卡死 / 溢出 ⇒ 返回 `null`（「不生成、不播半局」，GDD §2.2.4 / §6）。
  *
- * 关卡 = 调用方指定的**当前最远解锁关**（`BOT_DEMO_LEVEL='farthest-unlocked'`）；
+ * 关卡 = 调用方指定的已开通关（调用方通常传选关/关卡详情所选关；缺省 = 当前最远解锁关，
+ * `BOT_DEMO_LEVEL='unlocked-selected'`，旧值 `'farthest-unlocked'` 留档）；
  * seed = `hash(levelId + REPLAY_DEMO_SEED_SALT)`（同关每次演示逐帧一致）。
  * 影子侧零存档 / 零钱包 / 零体力（复用 S3 沙箱），演示录像驻内存、不占「上一局」槽。
  */
