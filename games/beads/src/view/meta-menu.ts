@@ -12,7 +12,7 @@ import { plateFade } from '../config/menu-carousel.js';
 import { type RenderModelBuilder } from '@wxgame/framework';
 import { type BeadsPalette } from './palette.js';
 import { drawBeadText, drawShowcaseFace } from './menu-signage.js';
-import { BTN_YELLOW_HIGHLIGHT_STROKE, drawShopCat } from './wood-controls.js';
+import { drawShopCat } from './wood-controls.js';
 import { drawGear } from './play-page.js';
 import { type BeadsLevelRaw } from '../config/levels-data.js';
 import { UI_FONT } from './ui-theme.js';
@@ -217,12 +217,8 @@ function drawArrow(
     const cx = b.x + b.w / 2;
     const cy = b.y + dy + b.h / 2;
     const r = Math.min(b.w, b.h) * 0.44;
-    if (pressed) {
-        // 程序化高亮外圈（绕圆周外缘，Cocos Graphics 层可见）
-        builder.circle(cx, cy, r + 3, { stroke: BTN_YELLOW_HIGHLIGHT_STROKE, lineWidth: 5, alpha: 0.9 });
-    }
     if (menuBitmapReady(MENU_TEXTURES.arrowBg)) {
-        builder.blit(MENU_TEXTURES.arrowBg, b.x, b.y + dy, b.w, b.h, pressed ? { alpha: 0.86 } : undefined);
+        builder.blit(MENU_TEXTURES.arrowBg, b.x, b.y + dy, b.w, b.h);
     } else {
         builder.circle(cx, cy, r, { fill: palette.woodFace });
     }
@@ -237,6 +233,10 @@ function drawArrow(
             baseline: 'middle',
             shadow: { color: palette.shadowInk, offsetX: 0, offsetY: -2, blur: 2 },
         });
+    }
+    if (pressed) {
+        // 与顶栏圆钮/CTA/侧钮/关闭叉统一口径：不透底、不画黄圈，改用深墨半透明按压叠层。
+        builder.circle(cx, cy, r * 0.96, { fill: palette.shadowInk, alpha: 0.16 });
     }
 }
 
