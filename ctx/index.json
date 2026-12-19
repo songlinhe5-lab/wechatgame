@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "ce383e49f897cd7674a415062c582218170406b713d497262c86b1607e10ead7",
+      "sha256": "3fe9d642acb8b3faf4799f9323e64b5be6ec8b5382b60691b95e775f195fd037",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 635262 17357 normal",
+          "summary": "1 production/TASKS-DETAIL.md 635887 17358 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "9aa6a548d4039cb6896a2978034f7a8794271589d76693b7116ac41152db4153",
+      "sha256": "287f401cf2680c08efae204202aec0b0feca1503f68c19661c61369c1111ebeb",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 612 行 / 197417 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 612 行 / 197623 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17357 行 / 635262 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17358 行 / 635887 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17358 · §WXG-T-1328=17265+11 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17359 · §WXG-T-1328=17265+11 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84044,17 +84044,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 635262,
-      "lines": 17357,
-      "sha256": "9b8f75ce30bb97f3c296f91b3e0de9bc5e0aa10612067b0097136ab4c21d40fd",
+      "tokens": 635887,
+      "lines": 17358,
+      "sha256": "43670200f79f4bfb747932246541c86d52d87d9995ea5c4a12f91ec3e23a9250",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17358,
-          "tokens": 635245,
+          "endLine": 17359,
+          "tokens": 635870,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105373,8 +105373,8 @@
           "anchor": "§WXG-T-1338",
           "level": 2,
           "startLine": 17347,
-          "endLine": 17352,
-          "tokens": 342,
+          "endLine": 17353,
+          "tokens": 968,
           "summary": "目标与范围：阶段 4 包 P4-B（Q1–Q4=甲）。① 为 tools/scripts/check-wechat-la",
           "keywords": [
             "WXG",
@@ -105387,8 +105387,8 @@
         {
           "anchor": "§WXG-T-1339",
           "level": 2,
-          "startLine": 17353,
-          "endLine": 17358,
+          "startLine": 17354,
+          "endLine": 17359,
           "tokens": 286,
           "summary": "目标与范围：阶段 4 包 P4-C。合并 4 份既有真机文档（execution-card.md、wechat-devi",
           "keywords": [
@@ -105403,9 +105403,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 197417,
+      "tokens": 197623,
       "lines": 612,
-      "sha256": "27080bdfa6f59b9f7154ecbcdd4d5bc6fd7b90a814c730cf82020819e5fec03c",
+      "sha256": "3b749cea90ce173d60ba9f47d442505c7dbc932246dabace5cda323e12136904",
       "tier": "hot",
       "sections": [
         {
@@ -105413,7 +105413,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 613,
-          "tokens": 197409,
+          "tokens": 197615,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -157382,7 +157382,7 @@
       "path": "production/specs/beads-phase4-release-docs-and-preflight/checklist.md",
       "tokens": 626,
       "lines": 27,
-      "sha256": "d497eda207ad031756cb9505c4d077b706c1c95d6f08f0d59b9c0e44022c5c99",
+      "sha256": "74cc681308771dcf19f1f708b7dfb70650856a284b95ba1c587753ce2ed00455",
       "tier": "normal",
       "sections": [
         {
@@ -157454,7 +157454,7 @@
           "startLine": 24,
           "endLine": 28,
           "tokens": 94,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
