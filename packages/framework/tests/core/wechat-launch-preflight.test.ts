@@ -14,13 +14,17 @@ const REPO_ROOT = new URL('../../../..', import.meta.url).pathname;
 /** 隔离本机私有配置：envFile 不存在 ⇒ 仅用显式 env。 */
 const NO_ENV_FILE = join(REPO_ROOT, '.env.local.__vitest_none__');
 
-function run(env: Record<string, string>, options: { strict?: boolean; checkDist?: boolean; rootDir?: string } = {}) {
+function run(
+  env: Record<string, string>,
+  options: { strict?: boolean; checkDist?: boolean; rootDir?: string; schemeA?: boolean } = {},
+) {
   return runWechatLaunchPreflight({
     rootDir: options.rootDir ?? REPO_ROOT,
     envFile: NO_ENV_FILE,
     env,
     strict: options.strict ?? false,
     checkDist: options.checkDist ?? false,
+    schemeA: options.schemeA ?? false,
   });
 }
 
@@ -180,5 +184,89 @@ describe('check-wechat-launch-preflight (spec §6 S4)', () => {
     expect(parsed.interstitial).toEqual(['natural-break']);
     // 空输入不抛错
     expect(parsePlacementKeysFromSource('')).toEqual({ rewarded: [], interstitial: [] });
+  });
+
+  it('WXG-T-1338 方案 A（schemeA）：strict + 全空 / 空对象 {} ⇒ 两项 PASS、exitCode 0、零泄漏', () => {
+    const base = { WECHAT_APPID: FORMAL_APPID, WECHAT_CLOUD_ENV_ID: FORMAL_ENV_ID };
+    const empty = run(base, { strict: true, schemeA: true });
+    expect(empty.schemeA).toBe(true);
+    expect(empty.exitCode).toBe(0);
+    expect(empty.summary.fail).toBe(0);
+    expect(statusOf(empty, 'ad-rewarded').status).toBe('PASS');
+    expect(statusOf(empty, 'ad-interstitial').status).toBe('PASS');
+    expect(statusOf(empty, 'ad-rewarded').message).toContain('方案 A 无广告首发显式放行');
+    expect(statusOf(empty, 'ad-rewarded').message).toContain('10 个逻辑位空位降级');
+    expect(statusOf(empty, 'ad-interstitial').message).toContain('1 个逻辑位空位降级');
+    expect(statusOf(empty, 'ad-rewarded').message).toContain('撤去 --scheme-a');
+    for (const c of empty.checks) {
+      expect(c.message).not.toContain(FORMAL_APPID);
+      expect(c.message).not.toContain(FORMAL_ENV_ID);
+    }
+    const emptyObj = run(
+      { ...base, WECHAT_AD_UNIT_IDS_JSON: '{}', WECHAT_INTERSTITIAL_AD_UNIT_IDS_JSON: '{}' },
+      { strict: true, schemeA: true },
+    );
+    expect(emptyObj.exitCode).toBe(0);
+    expect(statusOf(emptyObj, 'ad-rewarded').status).toBe('PASS');
+    expect(statusOf(emptyObj, 'ad-interstitial').status).toBe('PASS');
+    expect(statusOf(emptyObj, 'ad-rewarded').message).toContain('方案 A 无广告首发显式放行');
+    for (const c of emptyObj.checks) {
+      expect(c.message).not.toContain(FORMAL_APPID);
+      expect(c.message).not.toContain(FORMAL_ENV_ID);
+    }
+  });
+
+  it('WXG-T-1338 方案 A（schemeA）：非空键 / 占位 / 非法 JSON / 数组 ⇒ FAIL 且 exitCode 1', () => {
+    const base = { WECHAT_APPID: FORMAL_APPID, WECHAT_CLOUD_ENV_ID: FORMAL_ENV_ID };
+    const nonEmpty = run(
+      { ...base, WECHAT_AD_UNIT_IDS_JSON: '{"fail-continue":"adunit-1"}' },
+      { strict: true, schemeA: true },
+    );
+    expect(nonEmpty.exitCode).toBe(1);
+    expect(statusOf(nonEmpty, 'ad-rewarded').status).toBe('FAIL');
+    expect(statusOf(nonEmpty, 'ad-rewarded').message).toContain('方案 A 无广告首发模式禁止非空广告位配置');
+    expect(statusOf(nonEmpty, 'ad-rewarded').message).toContain('撤去 --scheme-a');
+    expect(statusOf(nonEmpty, 'ad-rewarded').message).not.toContain('adunit-1');
+    const placeholder = run(
+      { ...base, WECHAT_INTERSTITIAL_AD_UNIT_IDS_JSON: '{"natural-break":"adunit-xxx"}' },
+      { strict: true, schemeA: true },
+    );
+    expect(statusOf(placeholder, 'ad-interstitial').status).toBe('FAIL');
+    expect(placeholder.exitCode).toBe(1);
+    const broken = run({ ...base, WECHAT_AD_UNIT_IDS_JSON: '{not json' }, { strict: true, schemeA: true });
+    expect(statusOf(broken, 'ad-rewarded').status).toBe('FAIL');
+    expect(broken.exitCode).toBe(1);
+    const arr = run({ ...base, WECHAT_INTERSTITIAL_AD_UNIT_IDS_JSON: '[]' }, { strict: true, schemeA: true });
+    expect(statusOf(arr, 'ad-interstitial').status).toBe('FAIL');
+    expect(arr.exitCode).toBe(1);
+  });
+
+  it('WXG-T-1338 方案 A（schemeA）：省略 schemeA 维持 1.1 严门（BLOCKED + exitCode 1）', () => {
+    const res = run({ WECHAT_APPID: FORMAL_APPID, WECHAT_CLOUD_ENV_ID: FORMAL_ENV_ID }, { strict: true });
+    expect(res.schemeA).toBe(false);
+    expect(res.exitCode).toBe(1);
+    expect(statusOf(res, 'ad-rewarded').status).toBe('BLOCKED');
+    expect(statusOf(res, 'ad-interstitial').status).toBe('BLOCKED');
+    expect(statusOf(res, 'ad-rewarded').message).toContain('未配置');
+  });
+
+  it('WXG-T-1338 方案 A（schemeA）：真源白名单为空时 allowed.length===0 守卫恒 FAIL', () => {
+    const tmpRoot = join(REPO_ROOT, 'temp', 'wxg-t-1338-empty-placements');
+    const dir = join(tmpRoot, 'games', 'beads', 'src', 'config');
+    mkdirSync(dir, { recursive: true });
+    try {
+      writeFileSync(
+        join(dir, 'ad-placements.ts'),
+        'export const BEADS_AD_PLACEMENTS = {};\nexport const BEADS_INTERSTITIAL_PLACEMENTS = {};\n',
+        'utf8',
+      );
+      const res = run({}, { strict: true, schemeA: true, rootDir: tmpRoot });
+      expect(statusOf(res, 'ad-rewarded').status).toBe('FAIL');
+      expect(statusOf(res, 'ad-interstitial').status).toBe('FAIL');
+      expect(statusOf(res, 'ad-rewarded').message).toContain('广告位真源解析结果为空');
+      expect(res.exitCode).toBe(1);
+    } finally {
+      rmSync(tmpRoot, { recursive: true, force: true });
+    }
   });
 });

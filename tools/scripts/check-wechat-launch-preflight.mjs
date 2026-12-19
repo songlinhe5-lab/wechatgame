@@ -11,6 +11,7 @@
  * 用法：
  *   node tools/scripts/check-wechat-launch-preflight.mjs              # 开发态（FAIL 才红）
  *   node tools/scripts/check-wechat-launch-preflight.mjs --strict     # 发布硬门（FAIL/BLOCKED/WARN 皆红）
+ *   node tools/scripts/check-wechat-launch-preflight.mjs --strict --scheme-a # 方案 A 无广告首发显式放行（WXG-T-1338）
  *   node tools/scripts/check-wechat-launch-preflight.mjs --check-dist # 附带云函数产物自检
  *   node tools/scripts/check-wechat-launch-preflight.mjs --json       # 机读输出
  *   node tools/scripts/check-wechat-launch-preflight.mjs --env-file=<path>
@@ -111,13 +112,14 @@ function readEnvFile(file) {
 
 /**
  * 预检主函数（纯函数面供 Vitest 直接注入 env/rootDir）。
- * @param {{rootDir?:string, envFile?:string, env?:Record<string,string|undefined>, strict?:boolean, checkDist?:boolean}} [options]
+ * @param {{rootDir?:string, envFile?:string, env?:Record<string,string|undefined>, strict?:boolean, checkDist?:boolean, schemeA?:boolean}} [options]
  */
 export function runWechatLaunchPreflight(options = {}) {
   const rootDir = options.rootDir ?? REPO_ROOT;
   const envFile = options.envFile ?? join(rootDir, '.env.local');
   const strict = Boolean(options.strict);
   const checkDist = Boolean(options.checkDist);
+  const schemeA = Boolean(options.schemeA);
   const env = { ...readEnvFile(envFile), ...(options.env ?? process.env) };
 
   const checks = [];
@@ -193,7 +195,11 @@ export function runWechatLaunchPreflight(options = {}) {
     }
     const raw = String(env[envKey] ?? '').trim();
     if (!raw) {
-      add(id, 'BLOCKED', `${envKey} 未配置（${allowed.length} 个逻辑位全空，TODO-PRE-04）`);
+      if (schemeA) {
+        add(id, 'PASS', `${envKey} 方案 A 无广告首发显式放行（${allowed.length} 个逻辑位空位降级；1.1 接入流量主须撤去 --scheme-a）`);
+      } else {
+        add(id, 'BLOCKED', `${envKey} 未配置（${allowed.length} 个逻辑位全空，TODO-PRE-04）`);
+      }
       return;
     }
     let parsed;
@@ -205,6 +211,14 @@ export function runWechatLaunchPreflight(options = {}) {
     }
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       add(id, 'FAIL', `${envKey} 必须是 JSON 对象（逻辑位名 → adUnitId）`);
+      return;
+    }
+    if (schemeA) {
+      if (Object.keys(parsed).length > 0) {
+        add(id, 'FAIL', `${envKey} 方案 A 无广告首发模式禁止非空广告位配置；若已接入流量主请撤去 --scheme-a`);
+        return;
+      }
+      add(id, 'PASS', `${envKey} 方案 A 无广告首发显式放行（${allowed.length} 个逻辑位空位降级；1.1 接入流量主须撤去 --scheme-a）`);
       return;
     }
     const unknown = Object.keys(parsed).filter((k) => allowed.indexOf(k) < 0);
@@ -265,7 +279,7 @@ export function runWechatLaunchPreflight(options = {}) {
   }
   const bad = strict ? ['FAIL', 'BLOCKED', 'WARN'] : ['FAIL'];
   const exitCode = checks.some((c) => bad.indexOf(c.status) >= 0) ? 1 : 0;
-  return { ok: exitCode === 0, strict, exitCode, summary, checks };
+  return { ok: exitCode === 0, strict, schemeA, exitCode, summary, checks };
 }
 
 /** ── CLI ──────────────────────────────────────────────────────────────── */
@@ -277,6 +291,7 @@ if (isMain) {
   const envFileArg = argv.find((a) => a.startsWith('--env-file='));
   const result = runWechatLaunchPreflight({
     strict: argv.includes('--strict'),
+    schemeA: argv.includes('--scheme-a'),
     checkDist: argv.includes('--check-dist'),
     envFile: envFileArg ? resolve(envFileArg.slice('--env-file='.length)) : undefined,
   });
@@ -284,7 +299,10 @@ if (isMain) {
     console.log(JSON.stringify(result, null, 2));
   } else {
     const icon = { PASS: '✅', WARN: '⚠️', BLOCKED: '⛔', FAIL: '❌' };
-    console.log(`微信首发上线前预检（模式 = ${result.strict ? 'strict 发布硬门' : 'dev 开发态'}）`);
+    const modeLabel = result.strict
+      ? `strict 发布硬门${result.schemeA ? ' + 方案A 无广告首发' : ''}`
+      : `dev 开发态${result.schemeA ? ' + 方案A' : ''}`;
+    console.log(`微信首发上线前预检（模式 = ${modeLabel}）`);
     for (const c of result.checks) {
       console.log(`  ${icon[c.status]} [${c.status}] ${c.id} — ${c.message}`);
     }
