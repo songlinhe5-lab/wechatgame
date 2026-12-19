@@ -380,6 +380,8 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     // ⛔ `.meta` 待 Cocos 编辑器导入签发（L1 禁手造）；投放 pal-256 进 `textures/` + 编辑器导入 +
     // reimport + 重建后再取消下面注释（防 `check:assets` 孤儿与 `check:cocos-mask` 缺张红）：
     // [MENU_TEXTURES.btnSideWood]: { path: 'ui_btn_side_wood_normal' },
+    // 通用对话框关闭叉按钮（108×108 @2x 母版在 `final/assets/menu/buttons/`，harness 已接；待编辑器签发 `.meta` 后取消注释）：
+    // [MENU_TEXTURES.btnDialogClose]: { path: 'ui_btn_dialog_close' },
     // `[2026-11-20]` 结算双钮九宫格（端帽见 `CLEAR_NEXT_SLICE` / `CLEAR_MENU_SLICE`；.meta 已由编辑器签发）。
     [MENU_TEXTURES.clearNextBtn]: { path: 'ui_btn_clear_next_9s' },
     [MENU_TEXTURES.clearMenuBtn]: { path: 'ui_btn_clear_menu_9s' },

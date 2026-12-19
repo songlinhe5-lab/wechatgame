@@ -266,6 +266,8 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   [MENU_TEXTURES.btnSettings]: 'buttons/ui_btn_settings_9s@2x.png',
   // `[WXG-T-1337]` 主菜单侧钮族厚木切图（无字单张，320×216 @2x；按下态走程序化叠层）。
   [MENU_TEXTURES.btnSideWood]: 'buttons/ui_btn_side_wood_normal@2x.png',
+  // 通用对话框关闭叉按钮（单张 108×108 @2x；按下态走程序化叠层）。
+  [MENU_TEXTURES.btnDialogClose]: 'buttons/ui_btn_dialog_close@2x.png',
   // 橱窗左右翻页钮（Cocos `mainres/` 同源，经 `/mask-assets/` 回退根直读，零复制）。
   [MENU_TEXTURES.arrowBg]: '/mask-assets/ui_menu_arrow_bg.png',
   [MENU_TEXTURES.arrowIconLeft]: '/mask-assets/ui_menu_icon_arrow_left.png',

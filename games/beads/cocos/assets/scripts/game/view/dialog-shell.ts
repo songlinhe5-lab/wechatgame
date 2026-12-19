@@ -11,7 +11,7 @@
  * ⚠ 迁移期落点 = `src/view/`（`ui-architecture-beads.md §4/§7`；⛔ 不提前建 `src/ui/kit/`）。
  */
 import type { BlitFx, RenderModelBuilder } from '../../framework/index';
-import { UI_CONTAINER } from '../config/tuning/menu';
+import { MENU_TEXTURES, UI_CONTAINER, UI_PRESS_SINK } from '../config/tuning/menu';
 import { LEVEL_DETAIL_TITLE_SHADOW } from '../config/tuning/level-detail';
 import { DIALOG_CLOSE, DIALOG_TITLE_TEXTURES, DIALOG_TITLE_BOX } from '../config/tuning/dialog';
 import type { DialogTitleKey } from '../config/tuning/dialog';
@@ -57,8 +57,13 @@ export function drawDialogPlate(
   drawPaperPanel(builder, x, y, w, h, palette, UI_CONTAINER.radiusPanel, UI_CONTAINER.shadowAlphaPanel);
 }
 
+/** 对话框关闭叉位图四边阴影留白（设计 px；与母版 108×108 @2x = 88×88 钮体 + 四边 10px @2x 同源）。 */
+const DIALOG_CLOSE_SHADOW_PAD = 5;
+
 /**
- * ② 关闭叉：单一入口（视觉 44² / 臂 11，判例 WXG-T-1097；转发 `drawCloseInset`，零行为差）。
+ * ② 关闭叉：单一入口（视觉 44² / 臂 11，判例 WXG-T-1097）。
+ * 位图就绪 ⇒ 渲染 `MENU_TEXTURES.btnDialogClose` 单张厚木叉钮 + 程序化按下叠层；
+ * 缺图 / resolver 抛错 ⇒ 转发 `drawCloseInset`（零行为差）。
  * ⛔ 本入口不发/不改热区（`DIALOG_CLOSE.hitMin` 仅作契约登记，热区由调用方命中几何单源保证，§20-4）。
  */
 export function drawDialogClose(
@@ -72,6 +77,20 @@ export function drawDialogClose(
   // `[WXG-T-1217]` `geo` 省略或 `scale === 1` ⇒ `frameLen` 恒等，命令流逐字节不变（K-186）；
   // 缩放期视觉方框与臂长同比，⛔ 不得只缩底板不缩叉。
   const visual = geo !== undefined ? frameLen(geo, DIALOG_CLOSE.visual) : DIALOG_CLOSE.visual;
+  if (safeBitmapReady(MENU_TEXTURES.btnDialogClose)) {
+    const pad = geo !== undefined ? frameLen(geo, DIALOG_CLOSE_SHADOW_PAD) : DIALOG_CLOSE_SHADOW_PAD;
+    const dy = pressed ? -(geo !== undefined ? frameLen(geo, UI_PRESS_SINK) : UI_PRESS_SINK) : 0;
+    const size = visual + pad * 2;
+    builder.blit(MENU_TEXTURES.btnDialogClose, cx - size / 2, cy + dy - size / 2, size, size);
+    if (pressed) {
+      builder.rect(cx - visual / 2 + 1, cy + dy - visual / 2 + 1, visual - 2, visual - 2, {
+        fill: palette.shadowInk,
+        alpha: 0.16,
+        radius: Math.round(visual * 0.24),
+      });
+    }
+    return;
+  }
   const arm = geo !== undefined ? frameLen(geo, DIALOG_CLOSE.arm) : DIALOG_CLOSE.arm;
   drawCloseInset(builder, palette, cx, cy, visual, visual, arm, pressed);
 }

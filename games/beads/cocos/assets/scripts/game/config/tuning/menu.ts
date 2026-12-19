@@ -785,6 +785,10 @@ export const MENU_TEXTURES = {
    */
   btnSideWood: 'bitmap__ui_btn_side_wood_normal',
   /**
+   * 通用对话框关闭叉按钮（单张 108×108 @2x = 88×88 钮体 + 四边 10px 阴影留白；按下态走程序化叠层）。
+   */
+  btnDialogClose: 'bitmap__ui_btn_dialog_close',
+  /**
    * 设置项 cell（Figma `设置页面` 抠图层 · 设置项cell，2026-11-14 从 Figma REST 原图导出）：
    * 图标 ≈ 97×103 ~ 113×115 RGBA，开关 168×95 RGBA。宿主未注册 ⇒ 缺图腿（不画图标 / 程序化开关）。
    */
