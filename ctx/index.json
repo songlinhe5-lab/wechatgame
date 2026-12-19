@@ -158764,7 +158764,7 @@
       "path": "production/specs/beads-replay-page-reuse/checklist.md",
       "tokens": 466,
       "lines": 28,
-      "sha256": "4529b6500363c0a99d0cc3fb8b3445b3f7f54c808fc659956f2842ae0862bfc6",
+      "sha256": "2c3d3508459c8e9b84c810f597cfbcc4af0d585993f0e03536cece4ed500b1c9",
       "tier": "normal",
       "sections": [
         {
@@ -158789,7 +158789,7 @@
           "startLine": 3,
           "endLine": 12,
           "tokens": 134,
-          "summary": "[ ] 所有改动均位于 spec.md §4 允许修改白名单内",
+          "summary": "[x] 所有改动均位于 spec.md §4 允许修改白名单内",
           "keywords": [
             "§4",
             "spec",
@@ -158802,7 +158802,7 @@
           "startLine": 13,
           "endLine": 22,
           "tokens": 215,
-          "summary": "[ ] 移除 REPLAY_COVER_TOP/BOTTOM 硬遮罩覆盖法",
+          "summary": "[x] 移除 REPLAY_COVER_TOP/BOTTOM 硬遮罩覆盖法",
           "keywords": [
             "REPLAY_COVER_TOP",
             "BOTTOM",
@@ -158815,7 +158815,7 @@
           "startLine": 23,
           "endLine": 29,
           "tokens": 81,
-          "summary": "[ ] pnpm --filter @wxgame/beads exec vitest run tests/replay",
+          "summary": "[x] pnpm --filter @wxgame/beads exec vitest run tests/replay",
           "keywords": [
             "pnpm",
             "filter",
@@ -159062,7 +159062,7 @@
       "path": "production/specs/beads-replay-page-reuse/tasks.md",
       "tokens": 1634,
       "lines": 64,
-      "sha256": "61399d362269858fac61df93cf6f8cc3ba07eb1d30c80d57ff23adc39e52402b",
+      "sha256": "b5e0c1bfe7916bb7889b61390180d5382fbc90871da213d376927ec5e35f3f34",
       "tier": "normal",
       "sections": [
         {
@@ -159103,7 +159103,7 @@
           "startLine": 11,
           "endLine": 61,
           "tokens": 1412,
-          "summary": "[ ] Task 1 — 抽出单源动态布局 replayChromeLayout",
+          "summary": "[x] Task 1 — 抽出单源动态布局 replayChromeLayout",
           "keywords": [
             "Task",
             "List",

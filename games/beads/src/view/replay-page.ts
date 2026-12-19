@@ -1,26 +1,46 @@
 /**
  * EP15-S4 · 回放页绘制（`ux/bot-replay-spec.md` §3.2 / §3.3）。
  *
- * 复用对局页只读渲染（棋盘 / 托盘 / 背景），再**盖掉** HUD 与道具带，叠传输带：
- * 退出（左上 88×88）/ 标题 / 副标 / 播放暂停 / 进度条 / 时间 / 倍速；播完出结束条。
+ * `[WXG-T-1342]` 方案 A · 零新切图全复用：复用对局页只读渲染（`replayMode: true` 仅画背景 /
+ * 棋盘 / 飞豆 / 托盘 / 扫光 / 连击 VFX），顶栏与底部传输带全量复用暖木贴图/组件
+ * （`MENU_TEXTURES.btnCircle`、`MENU_TEXTURES.hudTimerWood`、`drawHollowOutlinedText`、
+ * `WOOD_CONTROL_INK`），不再铺 `REPLAY_COVER_TOP/BOTTOM` 硬遮罩、不再用旧式 `drawButton`。
+ * 几何统一取 `replayChromeLayout`（与 `systems/replay-transport.ts` 命中同源）。
  *
  * 视图层零状态：所有数字来自 {@link ReplayViewModel} 与影子快照；⛔ 不 import `replay/player`。
  */
 
 import type { RenderModelBuilder } from '@wxgame/framework';
-import { DESIGN_W, liveDesignHeight, REPLAY_COVER_BOTTOM, REPLAY_COVER_TOP, REPLAY_EXIT_RECT, REPLAY_PLAY_RECT, REPLAY_PROGRESS_TRACK, REPLAY_SPEED_RECT } from '../config/tuning.js';
+import {
+  DESIGN_W,
+  liveDesignHeight,
+  MENU_TEXTURES,
+  MENU_TOPBAR_VISUAL_D,
+  TIMER_CAPSULE,
+  TIMER_CAPSULE_SHADOW_DY,
+  replayChromeLayout,
+  type ReplayChromeLayout,
+  type ReplaySafeMetrics,
+} from '../config/tuning.js';
 import type { BeadsLevelRaw } from '../config/levels.js';
 import type { BeadsSnapshot } from '../game/state.js';
 import type { ReplayViewModel } from '../replay/view-model.js';
 import { beadInksFor, withAlpha, type BeadsPalette } from './palette.js';
 import { UI_FONT, formatTime, scrimFill } from './ui-theme.js';
-import { drawButton } from './ui-widgets.js';
+import { menuBitmapReady } from './bitmap-ready.js';
 import { buildBeadsView } from './view-model.js';
 import { computeDialogLayout, drawDialogTemplate, type DialogBox, type MutableDialogButtonSpec } from './dialog-template.js';
 import { DIALOG_SCRIM } from '../config/tuning/dialog.js';
 import { frameFont, type ModalFrameGeometry } from './modal-frame.js';
 // `T-Fix-01`：木面内容框（`contentFrame: true` 档）内文字统一奶油白 + 深投影（单源 wood-controls）。
 import { TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT } from './wood-controls.js';
+import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
+import { drawHollowOutlinedText } from './play-page.js';
+
+/** 进度条圆形滑块半径（设计 px）。 */
+const REPLAY_KNOB_R = 12;
+/** 倍速暖木钮圆角（与旧钮同档）。 */
+const REPLAY_SPEED_RADIUS = 24;
 
 export interface ReplayRenderSource {
   /** 影子快照（`ReplayPlayer.snapshot`；无效录像 = null）。 */
@@ -36,6 +56,23 @@ export interface ReplayRenderSource {
   readonly hint?: string;
 }
 
+/** 热路径复用写槽（每帧仅覆写字段，避免新建指标对象）。 */
+const _replayMetricsBuf: { hudDy: number; safeTop: number; capsuleBottom: number; safeBottom: number } = {
+  hudDy: 0,
+  safeTop: 0,
+  capsuleBottom: 0,
+  safeBottom: 0,
+};
+
+function replayMetricsOf(snap: Readonly<BeadsSnapshot> | null): ReplaySafeMetrics | undefined {
+  if (!snap) return undefined;
+  _replayMetricsBuf.hudDy = snap.hudDy;
+  _replayMetricsBuf.safeTop = snap.safeTop;
+  _replayMetricsBuf.capsuleBottom = snap.capsuleBottom;
+  _replayMetricsBuf.safeBottom = snap.safeBottom;
+  return _replayMetricsBuf;
+}
+
 export function renderReplayPage(
   src: ReplayRenderSource,
   palette: BeadsPalette,
@@ -48,83 +85,186 @@ export function renderReplayPage(
   const dy = src.fade?.dy ?? 0;
   if (alpha < 1) builder.setAlpha(alpha);
   if (src.snapshot) {
-    buildBeadsView(builder, src.snapshot, palette, beadInksFor(src.currentLevel));
+    // `[WXG-T-1342]` 复用对局页场景但关掉 HUD / 道具带 / 展开钮 / 相机导航 / 进关卷帘与震屏变换。
+    buildBeadsView(builder, src.snapshot, palette, beadInksFor(src.currentLevel), { replayMode: true });
   }
 
-  // 盖掉对局 HUD 与道具带 / 展开钮（回放页不显示星级、豆、心、齿轮、道具卡）。
-  for (const cover of [REPLAY_COVER_BOTTOM, REPLAY_COVER_TOP]) {
-    builder.rect(cover.x, cover.bottom + dy, cover.w, cover.h, { fill: palette.background });
-  }
-
-  // 标题 / 副标 / 状态（ux §3.2；字号 28 = HUD/正文 E1 地板，规格 24 低于地板）。
-  builder.text(DESIGN_W / 2, 1284 + dy, `回放 · 第 ${src.currentLevel.id} 关`, {
-    fill: palette.text,
-    font: UI_FONT.panelTitle,
-    align: 'center',
-    baseline: 'middle',
-  });
-  const sourceLabel = model.source === 'bot-demo' ? '机器人演示' : '我的上一局';
-  const statusLabel = model.ended ? '已结束' : model.playing ? '▶ 回放中' : '⏸ 已暂停';
-  builder.text(DESIGN_W / 2, 1240 + dy, `${sourceLabel} · ${statusLabel}`, {
-    fill: palette.text,
-    alpha: 0.85,
-    font: UI_FONT.hudSmall,
-    align: 'center',
-    baseline: 'middle',
-  });
-
-  // 退出（左上 88×88；「←退出」= 规格文字腿，无独立图标资产）。
-  drawButton(builder, palette, REPLAY_EXIT_RECT.x, REPLAY_EXIT_RECT.bottom + dy, REPLAY_EXIT_RECT.w, REPLAY_EXIT_RECT.h,
-    'paper', 24, '←退出', UI_FONT.hudSmall, false);
-
-  // 播放 / 暂停（96×96）：图标随状态切换（▶ / ⏸）；播完 = ▶（重播）。
-  const play = REPLAY_PLAY_RECT;
-  const playY = play.bottom + dy;
-  drawButton(builder, palette, play.x, playY, play.w, play.h, 'wood', 24, undefined, UI_FONT.button, false);
-  drawTransportIcon(builder, palette, play.x + play.w / 2, playY + play.h / 2, model.playing);
-
-  // 进度条轨道 + 已播比例。
-  const track = REPLAY_PROGRESS_TRACK;
-  builder.rect(track.x, track.bottom + dy, track.w, track.h, {
-    fill: withAlpha(palette.panelBorder, 0.45),
-    radius: track.h / 2,
-  });
-  const progress = model.progress <= 0 ? 0 : model.progress >= 1 ? 1 : model.progress;
-  if (progress > 0) {
-    builder.rect(track.x, track.bottom + dy, Math.max(track.h, track.w * progress), track.h, {
-      fill: palette.hintBlue,
-      radius: track.h / 2,
-    });
-  }
-  // 时间标签「已播 / 总长」；seek 后 250ms 内改画静态「定位中…」（不做转圈）。
-  builder.text(DESIGN_W / 2 - 3, 58 + dy, src.hint && src.hint.length > 0
-    ? src.hint
-    : `${formatTime(Math.floor(model.atMs / 1000))} / ${formatTime(Math.floor(model.durationMs / 1000))}`, {
-    fill: palette.text,
-    alpha: 0.9,
-    font: UI_FONT.hudSmall,
-    align: 'center',
-    baseline: 'middle',
-  });
-
-  // 倍速（112×88；文案即状态）。
-  const speed = REPLAY_SPEED_RECT;
-  drawButton(builder, palette, speed.x, speed.bottom + dy, speed.w, speed.h, 'paper', 24,
-    `${model.speed}x`, UI_FONT.button, false);
+  const layout = replayChromeLayout(replayMetricsOf(src.snapshot));
+  // 转场 dy 仅作用于回放控件层（背景/棋盘/托盘不位移）；`replayMode` 已跳过 `shakeS`。
+  drawExitButton(builder, layout, dy);
+  drawStatusPlaque(builder, model, layout, dy);
+  drawLevelTitle(builder, src, layout, dy);
+  drawTransportBand(builder, model, layout, dy, src.hint);
 
   if (model.ended) drawReplayEndBar(builder, palette, model, src.currentLevel.id);
   if (alpha < 1) builder.resetAlpha();
 }
 
+/** 顶栏左：复用圆木底 `btnCircle`（缺图回退暖木圆底）+ 返回箭头矢量。 */
+function drawExitButton(builder: RenderModelBuilder, layout: ReplayChromeLayout, dy: number): void {
+  const r = layout.exitRect;
+  const cx = r.x + r.w / 2;
+  const cy = r.bottom + r.h / 2 + dy;
+  const d = MENU_TOPBAR_VISUAL_D;
+  if (menuBitmapReady(MENU_TEXTURES.btnCircle)) {
+    builder.blit(MENU_TEXTURES.btnCircle, cx - d / 2, cy - d / 2, d, d);
+  } else {
+    builder.circle(cx, cy, d / 2, {
+      fill: WOOD_CONTROL_INK.confirmBg,
+      stroke: WOOD_CONTROL_INK.confirmStroke,
+      lineWidth: 2.5,
+    });
+  }
+  const ink = WOOD_CONTROL_INK.confirmText;
+  builder.line(cx + 12, cy, cx - 12, cy, ink, 4);
+  builder.line(cx - 12, cy, cx - 3, cy + 10, ink, 4);
+  builder.line(cx - 12, cy, cx - 3, cy - 10, ink, 4);
+}
+
+/** 顶栏中：复用闹钟木牌 `hudTimerWood`（缺图回退暖木胶囊）显示来源与状态。 */
+function drawStatusPlaque(
+  builder: RenderModelBuilder,
+  model: ReplayViewModel,
+  layout: ReplayChromeLayout,
+  dy: number,
+): void {
+  const capW = TIMER_CAPSULE.w;
+  const capH = TIMER_CAPSULE.h;
+  const capLeft = DESIGN_W / 2 - capW / 2;
+  const cy = layout.statusCy + dy;
+  const capBottom = cy - capH / 2;
+  if (menuBitmapReady(MENU_TEXTURES.hudTimerWood)) {
+    builder.blit(MENU_TEXTURES.hudTimerWood, capLeft, capBottom, capW, capH);
+  } else {
+    builder.rect(capLeft, capBottom - TIMER_CAPSULE_SHADOW_DY, capW, capH, {
+      fill: withAlpha(WOOD_CONTROL_INK.btnDropShadow, 0.38),
+      radius: TIMER_CAPSULE.radius,
+    });
+    builder.rect(capLeft, capBottom, capW, capH, {
+      fill: WOOD_CONTROL_INK.confirmBg,
+      stroke: WOOD_CONTROL_INK.confirmStroke,
+      lineWidth: 2.5,
+      radius: TIMER_CAPSULE.radius,
+    });
+    builder.rect(capLeft + 18, capBottom + capH - 6, capW - 36, 3, {
+      fill: withAlpha(WOOD_CONTROL_INK.confirmHighlight, 0.6),
+      radius: 1.5,
+    });
+  }
+  const sourceLabel = model.source === 'bot-demo' ? '机器人演示' : '我的上一局';
+  const statusLabel = model.ended ? '已结束' : model.playing ? '回放中' : '已暂停';
+  builder.text(DESIGN_W / 2, cy, `${sourceLabel} · ${statusLabel}`, {
+    fill: WOOD_CONTROL_INK.confirmText,
+    font: UI_FONT.hudSmall,
+    align: 'center',
+    baseline: 'middle',
+  });
+}
+
+/** 顶栏下：镂空描边关标（有章节归属 → `回放 · 第X-X关 大关名 小关名`，否则回退 `回放 · 第 N 关`）。 */
+function drawLevelTitle(
+  builder: RenderModelBuilder,
+  src: ReplayRenderSource,
+  layout: ReplayChromeLayout,
+  dy: number,
+): void {
+  const snap = src.snapshot;
+  const title = snap && snap.arcSeq > 0
+    ? `回放 · 第${snap.arcSeq}-${snap.levelInArc}关 ${snap.arcTitle}${snap.levelName ? ` ${snap.levelName}` : ''}`
+    : `回放 · 第 ${src.currentLevel.id} 关`;
+  drawHollowOutlinedText(builder, DESIGN_W / 2, layout.levelInfoY + dy, title, UI_FONT.levelCellName);
+}
+
+/** 底部传输带：播放/暂停圆木钮 + 暖木进度条（轨道/填充/圆形滑块/时间）+ 倍速暖木钮。 */
+function drawTransportBand(
+  builder: RenderModelBuilder,
+  model: ReplayViewModel,
+  layout: ReplayChromeLayout,
+  dy: number,
+  hint: string | undefined,
+): void {
+  // 左：播放 / 暂停圆木钮（复用 btnCircle，缺图回退暖木圆底 + ▶/⏸ 矢量）。
+  const play = layout.playRect;
+  const playCx = play.x + play.w / 2;
+  const playCy = play.bottom + play.h / 2 + dy;
+  if (menuBitmapReady(MENU_TEXTURES.btnCircle)) {
+    builder.blit(MENU_TEXTURES.btnCircle, play.x, play.bottom + dy, play.w, play.h);
+  } else {
+    builder.circle(playCx, playCy, play.w / 2, {
+      fill: WOOD_CONTROL_INK.confirmBg,
+      stroke: WOOD_CONTROL_INK.confirmStroke,
+      lineWidth: 2.5,
+    });
+  }
+  drawTransportIcon(builder, model.playing, playCx, playCy);
+
+  // 中：暖木轨道 + 填充 + 圆形滑块（progress 钳位 [0,1]）。
+  const track = layout.progressTrack;
+  const trackBottom = track.bottom + dy;
+  builder.rect(track.x, trackBottom, track.w, track.h, {
+    fill: withAlpha(WOOD_CONTROL_INK.walnutInset, 0.9),
+    stroke: withAlpha(WOOD_CONTROL_INK.amberTabBorder, 0.8),
+    lineWidth: 1.5,
+    radius: track.h / 2,
+  });
+  const progress = model.progress > 0 ? (model.progress < 1 ? model.progress : 1) : 0;
+  if (progress > 0) {
+    builder.rect(track.x, trackBottom, Math.max(track.h, track.w * progress), track.h, {
+      fill: WOOD_CONTROL_INK.goldAccent,
+      radius: track.h / 2,
+    });
+  }
+  builder.circle(track.x + track.w * progress, trackBottom + track.h / 2, REPLAY_KNOB_R, {
+    fill: WOOD_CONTROL_INK.confirmText,
+    stroke: WOOD_CONTROL_INK.confirmStroke,
+    lineWidth: 2,
+  });
+
+  // 时间标签「已播 / 总长」；seek 后 250ms 内改画静态「定位中…」（不做转圈）。
+  const atSec = Number.isFinite(model.atMs) ? Math.floor(model.atMs / 1000) : 0;
+  const durSec = Number.isFinite(model.durationMs) ? Math.floor(model.durationMs / 1000) : 0;
+  builder.text(DESIGN_W / 2, layout.timeLabelY + dy, hint && hint.length > 0
+    ? hint
+    : `${formatTime(atSec)} / ${formatTime(durSec)}`, {
+    fill: WOOD_CONTROL_INK.linenText,
+    font: UI_FONT.hudSmall,
+    align: 'center',
+    baseline: 'middle',
+  });
+
+  // 右：倍速暖木钮（`1x/2x/4x`，文案即状态）。
+  const speed = layout.speedRect;
+  const speedBottom = speed.bottom + dy;
+  builder.rect(speed.x, speedBottom - TIMER_CAPSULE_SHADOW_DY, speed.w, speed.h, {
+    fill: withAlpha(WOOD_CONTROL_INK.btnDropShadow, 0.35),
+    radius: REPLAY_SPEED_RADIUS,
+  });
+  builder.rect(speed.x, speedBottom, speed.w, speed.h, {
+    fill: WOOD_CONTROL_INK.confirmBg,
+    stroke: WOOD_CONTROL_INK.confirmStroke,
+    lineWidth: 2.5,
+    radius: REPLAY_SPEED_RADIUS,
+  });
+  builder.rect(speed.x + 14, speedBottom + speed.h - 7, Math.max(0, speed.w - 28), 3, {
+    fill: withAlpha(WOOD_CONTROL_INK.confirmHighlight, 0.55),
+    radius: 1.5,
+  });
+  builder.text(speed.x + speed.w / 2, speedBottom + speed.h / 2, `${model.speed}x`, {
+    fill: WOOD_CONTROL_INK.confirmText,
+    font: UI_FONT.button,
+    align: 'center',
+    baseline: 'middle',
+  });
+}
+
 /** `[WXG-T-996]` 传输带图标（C5）：playing = 两根竖条（⏸），暂停 / 播完 = 三角（▶）。 */
 function drawTransportIcon(
   builder: RenderModelBuilder,
-  palette: BeadsPalette,
+  playing: boolean,
   cx: number,
   cy: number,
-  playing: boolean,
 ): void {
-  const ink = palette.woodText;
+  const ink = WOOD_CONTROL_INK.confirmText;
   if (playing) {
     builder.rect(cx - 15, cy - 17, 10, 34, { fill: ink, radius: 3 });
     builder.rect(cx + 5, cy - 17, 10, 34, { fill: ink, radius: 3 });

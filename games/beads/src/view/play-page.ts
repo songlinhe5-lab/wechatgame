@@ -237,11 +237,20 @@ import { DIALOG_CONTENT_TEXTURES } from '../config/tuning/dialog.js';
 import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../config/wood-palette.js';
 import { resolveBeadMaterialImpact } from '../config/bead-material-feedback.js';
 
+/** `[WXG-T-1342]` 对局页渲染选项（回放页复用同一场景，仅关掉对局专属 chrome）。 */
+export interface PlayPageRenderOptions {
+    readonly replayMode?: boolean;
+}
+
 /**
  * 对局页基础场景一帧。
  *
  * 顺序 = 旧 `buildBeadsView` 的前半段（逐字未动）：G5 伪震屏全局变换 → 宿主底色 →
  * HUD → 棋盘 → 缩放 → 托盘 → 展开钮 → 道具带 → 扫光 → 连击。结算层由调用方续画。
+ *
+ * `[WXG-T-1342]` `options.replayMode === true`：跳过 `shakeS` 全局变换与对局专属 chrome
+ * （HUD / 道具带 / 展开钮 / 相机导航 / 进关卷帘），背景/棋盘/飞豆/托盘/扫光/连击 VFX 原样复用；
+ * 未传或非 true 时命令流与改前逐字节一致。
  */
 export function drawPlayPage(
     builder: RenderModelBuilder,
@@ -250,7 +259,9 @@ export function drawPlayPage(
     inks: BeadInks,
     /** 缩放控件是否可见（仅 PLAYING）——相位判断收在门面，本文件不比较 phase（守则 §20-3）。 */
     zoomControlsVisible: boolean,
+    options?: PlayPageRenderOptions,
 ): void {
+    const replayMode = options?.replayMode === true;
     // G5 连击 Lv2 伪震屏（`art-bible §7.3.5` 案 B · WXG-T-132）：整屏 scale 走框架
     // 全局变换通道，锚点 = 设计中心（=屏幕中心，letterbox/居中换算下恒重合）。
     // D1 整条关停；三角波两端 screenScale 恰为 1 ⇒ builder 不产变换位，静帧零开销。
@@ -263,7 +274,7 @@ export function drawPlayPage(
         : 1;
     const batchS = batchPulseScale(snap.batchPulseProgress, snap.batchPulseTier, snap.reduceMotion);
     const shakeS = Math.max(comboS, batchS);
-    if (shakeS !== 1) builder.setTransform(shakeS, DESIGN_W / 2, builder.height / 2);
+    if (!replayMode && shakeS !== 1) builder.setTransform(shakeS, DESIGN_W / 2, builder.height / 2);
     // [WXG-T-256] 统一底色：只发一个 token，由**宿主**铺满屏（canvas2d `fillRect`；Cocos 走珠下的
     // 第二块 Graphics）。视图层不再画背景层／容器板 ⇒ 「珠下」零图元，层序冲突消解。
     builder.setBackground(palette.background);
@@ -294,23 +305,23 @@ export function drawPlayPage(
     drawFlights(builder, snap, inks, false);
     if (!hudOff && (dbg & DBG_HIDE_TRAY) === 0) {
         drawTray(builder, snap, palette, inks);
-        drawExpandButton(builder, snap, palette);
+        if (!replayMode) drawExpandButton(builder, snap, palette);
     }
     // [WXG-T-1149] 飞入托盘槽：盘/托之上、HUD 之下；空池直接早退 ⇒ 静态封箱零增量。
     drawFlights(builder, snap, inks, true);
     if (!hudOff) {
         // [WXG-T-1189] 禅意局隐藏道具带（Q2=A：禁用 + 不画，防误触额度/豆）。
-        if ((dbg & DBG_HIDE_CARDS) === 0 && snap.mode !== 'zen') drawPowerupBand(builder, snap, palette);
+        if (!replayMode && (dbg & DBG_HIDE_CARDS) === 0 && snap.mode !== 'zen') drawPowerupBand(builder, snap, palette);
         drawSweep(builder, snap); // G3 道具生效扫光（§1.6.3）：叠在珠面上、面板与 HUD 之下
         drawComboVfx(builder, snap);
         drawTimeBonusFlies(builder, snap);
-        if ((dbg & DBG_HIDE_TOPBAR) === 0) {
+        if (!replayMode && (dbg & DBG_HIDE_TOPBAR) === 0) {
             drawHud(builder, snap, palette); // `[WXG-T-1086]` 常驻 UI 恒在最上层（压在盘面珠 / 特效之上）
         }
-        drawCameraNavigation(builder, snap, palette, inks); // 导航钮压在最上层，不被盘面珠遮住
+        if (!replayMode) drawCameraNavigation(builder, snap, palette, inks); // 导航钮压在最上层，不被盘面珠遮住
     }
     // `[WXG-T-1294 · spec §3.4]` 进关亚麻卷帘轻转场：最末层盖过盘面与 HUD（仅进行中且非 reduceMotion 才绘制）。
-    drawLevelEnterCurtain(builder, snap);
+    if (!replayMode) drawLevelEnterCurtain(builder, snap);
 }
 
 /**
@@ -733,7 +744,7 @@ function drawWoodFrame9s(
 }
 
 /** 方案 D 镂空描边文字（无底板，奶油高光外描边 + 深胡桃暗色填充）。 */
-function drawHollowOutlinedText(
+export function drawHollowOutlinedText(
     builder: RenderModelBuilder,
     cx: number,
     cy: number,
@@ -759,7 +770,7 @@ function drawHollowOutlinedText(
 }
 
 /** 顶部闹钟胶囊垂直中心：小游戏真机有 safeTop/capsuleBottom 时紧贴安全区域 top 下方，静态基线回落齿轮同高。 */
-function hudTimerCy(snap: BeadsSnapshot): number {
+export function hudTimerCy(snap: BeadsSnapshot): number {
     const gearCy = DESIGN_H + snap.hudDy - MENU_PLACEMENT.safeGap - TOUCH_MIN / 2;
     if (!(snap.safeTop > 0 || snap.capsuleBottom > 0)) return gearCy;
     const screenH = DESIGN_H + snap.hudDy + snap.capsuleBottom;

@@ -48,7 +48,9 @@ import {
     PANEL_OUT_MS,
     TAP_SLOP_CSS,
     REPLAY_SPEEDS,
-    REPLAY_PROGRESS_HIT,
+    replayChromeLayout,
+    type ReplayChromeLayout,
+    type ReplaySafeMetrics,
     REPLAY_SEEK_HINT_MS,
     REPLAY_FX_SHIFT,
     BEAD_STYLE_PRICES_COINS,
@@ -308,6 +310,15 @@ export class BeadsShell implements Game {
     /** `[WXG-T-996]` seek 静态提示（「定位中…」）与剩余可见毫秒。 */
     private _replayHint = '';
     private _replayHintMs = 0;
+    /** `[WXG-T-1342]` 进度条拖动 seek 状态（justDown 命中 seek 开启，抬起 / 离页 / 淡出结束）。 */
+    private _replaySeeking = false;
+    /** `[WXG-T-1342]` 动态布局指标复用写槽（热路径零分配）。 */
+    private readonly _replayMetricsBuf: { hudDy: number; safeTop: number; capsuleBottom: number; safeBottom: number } = {
+        hudDy: 0,
+        safeTop: 0,
+        capsuleBottom: 0,
+        safeBottom: 0,
+    };
     private _replayReturn: ShellScreen = 'play';
     private readonly _replayVm: ReplayViewModel = createReplayViewModel();
     private readonly _clock: () => number;
@@ -1515,6 +1526,7 @@ export class BeadsShell implements Game {
         this._cancelPageFx();
         this._replayHint = '';
         this._replayHintMs = 0;
+        this._replaySeeking = false;
         this._beginReplayFx(1);
         return true;
     }
@@ -1558,6 +1570,7 @@ export class BeadsShell implements Game {
         this._replayFxT = 0;
         this._replayHint = '';
         this._replayHintMs = 0;
+        this._replaySeeking = false;
         this._phase.resetTo(this._replayReturn);
         if (this._replayReturn === 'play') this._phase.syncPhase(this.play.phase, this.play.mode,
             this.play.clearPanel.visible, this.play.rankPanel.visible);
@@ -1591,12 +1604,47 @@ export class BeadsShell implements Game {
         );
     }
 
+    /** `[WXG-T-1342]` 由当前影子快照算回放 chrome 布局（与绘制同源）。 */
+    private _replayLayoutOf(player: ReplayPlayer): ReplayChromeLayout {
+        const snap = player.snapshot;
+        if (!snap) return replayChromeLayout();
+        this._replayMetricsBuf.hudDy = snap.hudDy;
+        this._replayMetricsBuf.safeTop = snap.safeTop;
+        this._replayMetricsBuf.capsuleBottom = snap.capsuleBottom;
+        this._replayMetricsBuf.safeBottom = snap.safeBottom;
+        const metrics: ReplaySafeMetrics = this._replayMetricsBuf;
+        return replayChromeLayout(metrics);
+    }
+
     private _readReplayInput(): void {
         const services = this._services;
         if (!services) return;
         const snap = services.input.snapshot;
         services.viewport.screenToDesign(this._pointer, snap.x, snap.y);
+        // `[WXG-T-996]` 淡出中：吞掉全部输入（含拖动），等 `_finishExitReplay`。
+        if (this._replayFxDir === -1) {
+            this._replaySeeking = false;
+            if (snap.justDown) this.tapReplay(this._pointer.x, this._pointer.y);
+            return;
+        }
         if (snap.justDown) this.tapReplay(this._pointer.x, this._pointer.y);
+        if (!snap.isDown || snap.justUp) {
+            this._replaySeeking = false;
+            return;
+        }
+        const player = this._replayPlayer;
+        if (!player || !this._replaySeeking) return;
+        // `[WXG-T-1342]` 拖动 seek：持续按指针 x 映射进度条比例更新目标步（仅步数变化才重演）。
+        const layout = this._replayLayoutOf(player);
+        const t = (this._pointer.x - layout.progressHit.x) / layout.progressHit.w;
+        const ratio = t <= 0 ? 0 : t >= 1 ? 1 : t;
+        const target = Math.round(ratio * player.durationStep);
+        if (target !== player.step) {
+            player.seek(target);
+            // `[WXG-T-996]` 静态「定位中…」：同步 seek 无法在阻塞期出帧 ⇒ 定长覆盖 250ms 窗口。
+            this._replayHint = '定位中…';
+            this._replayHintMs = REPLAY_SEEK_HINT_MS;
+        }
     }
 
     /** 回放页点击（设计坐标）：传输带 / 结束条；其余位置零响应（结束条期条外全吞）。 */
@@ -1605,7 +1653,9 @@ export class BeadsShell implements Game {
         if (!player) return false;
         // `[WXG-T-996]` 淡出中：吞掉所有输入（页已不可交互，等 `_finishExitReplay`）。
         if (this._replayFxDir === -1) return true;
-        const hit = hitReplayPage(x, y, player.ended);
+        this._replaySeeking = false;
+        const layout = this._replayLayoutOf(player);
+        const hit = hitReplayPage(x, y, player.ended, layout);
         switch (hit) {
             case 'exit':
                 this._requestExitReplay();
@@ -1631,7 +1681,8 @@ export class BeadsShell implements Game {
                 return true;
             }
             case 'seek': {
-                const t = (x - REPLAY_PROGRESS_HIT.x) / REPLAY_PROGRESS_HIT.w;
+                this._replaySeeking = true;
+                const t = (x - layout.progressHit.x) / layout.progressHit.w;
                 player.seek(Math.round(Math.max(0, Math.min(1, t)) * player.durationStep));
                 // `[WXG-T-996]` 静态「定位中…」：同步 seek 无法在阻塞期出帧 ⇒ 定长覆盖 250ms 窗口。
                 this._replayHint = '定位中…';

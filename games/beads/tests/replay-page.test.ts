@@ -17,14 +17,19 @@ import { BeadsShell } from '../src/game/beads-shell.js';
 import type { BeadsGame } from '../src/game/beads-game.js';
 import type { ReplayPlayer } from '../src/replay/player.js';
 import type { BeadsLevelRaw } from '../src/config/levels.js';
-import { LEVEL_TIME_MAX, DESIGN_W, DESIGN_H, REPLAY_EXIT_RECT, REPLAY_PLAY_RECT, REPLAY_PROGRESS_HIT, REPLAY_SPEED_RECT, REPLAY_FX_SHIFT, REPLAY_SEEK_HINT_MS, WALL_ROWS } from '../src/config/tuning.js';
+import { LEVEL_TIME_MAX, DESIGN_W, DESIGN_H, MENU_TEXTURES, REPLAY_EXIT_RECT, REPLAY_PLAY_RECT, REPLAY_PROGRESS_HIT, REPLAY_SPEED_RECT, REPLAY_FX_SHIFT, REPLAY_SEEK_HINT_MS, SAFE_BOTTOM_H, TRAY_BAND, WALL_ROWS, replayChromeLayout } from '../src/config/tuning.js';
 import { computeDialogLayout } from '../src/config/tuning/dialog.js';
+import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
 import { clearPanelLayout, hitClearPanel, clearPanelLabel } from '../src/systems/clear-panel.js';
 import { failPanelLayout } from '../src/systems/fail-panel.js';
 import { sprintSettleLayout } from '../src/systems/sprint-settle.js';
 import { finishPanelLayout, finishPanelLabel } from '../src/systems/finish-panel.js';
 import { hitReplayPage } from '../src/systems/replay-transport.js';
+import { setMenuBitmapResolver } from '../src/view/bitmap-ready.js';
 import { metaLayout } from '../src/view/meta-layout.js';
+import { DEFAULT_PALETTE } from '../src/view/palette.js';
+import { renderReplayPage } from '../src/view/replay-page.js';
+import { createReplayViewModel, type ReplayViewModel } from '../src/replay/view-model.js';
 
 const SINGLES_DIR = fileURLToPath(new URL('../design/levels/singles/', import.meta.url));
 const STEP = 1 / 60;
@@ -375,13 +380,17 @@ describe('EP15-T996 · 回放页文案 / 图标 / 动效（C4/C5/C11/C12/C13/C15
     return true;
   });
 
-  it('C4/C5/C11/C13：退出「←退出」、播放图标随状态、演示结束副文案、副标/时间 28', () => {
+  it('C4/C5/C11/C13：暖木复用退出钮、播放图标随状态、演示结束副文案、状态牌/时间 28', () => {
     const { level, shell } = menuRig('replaycopy');
     enterDemo(shell);
     const playing = renderTexts(shell);
-    const exit = playing.find((t) => t.text === '←退出');
-    expect(exit, '退出钮文案 = ←退出').toBeTruthy();
-    expect(exit!.font).toBe('28px sans-serif'); // E1 地板（规格 24 不可达）
+    // `[WXG-T-1342]` 退出改为暖木圆钮 + 矢量箭头（旧「←退出」文字腿退役）。
+    expect(playing.some((t) => t.text === '←退出'), '旧文字退出钮不得残留').toBe(false);
+    const replayModel = renderModel(shell);
+    expect(
+      replayModel.commands.some((c) => c.kind === 'circle' && (c as { fill?: string }).fill === WOOD_CONTROL_INK.confirmBg),
+      '缺图腿回退暖木圆底/胶囊',
+    ).toBe(true);
     const sub = playing.find((t) => t.text.includes('机器人演示 · '));
     expect(sub?.font).toBe('28px sans-serif');
     expect(playing.some((t) => t.text === '暂停' || t.text === '播放' || t.text === '重播'), 'C5 不得留文字腿').toBe(false);
@@ -417,16 +426,17 @@ describe('EP15-T996 · 回放页文案 / 图标 / 动效（C4/C5/C11/C12/C13/C15
     const { shell } = menuRig('replayfx');
     const btn = demoButtonOf(shell);
     shell.tapMeta(btn.x, btn.y);
+    const baseInfoY = replayChromeLayout().levelInfoY;
     const t0 = renderTexts(shell).find((t) => t.text.startsWith('回放 · 第'));
     expect(t0?.alpha).toBe(0);
-    expect(t0?.y).toBe(1284 - REPLAY_FX_SHIFT);
+    expect(t0?.y).toBe(baseInfoY - REPLAY_FX_SHIFT);
     shell.update(0.1); // 200ms 的一半
     const t1 = renderTexts(shell).find((t) => t.text.startsWith('回放 · 第'));
     expect(t1?.alpha).toBeCloseTo(0.5, 5);
     shell.update(0.11);
     const t2 = renderTexts(shell).find((t) => t.text.startsWith('回放 · 第'));
     expect(t2?.alpha ?? 1).toBe(1);
-    expect(t2?.y).toBe(1284);
+    expect(t2?.y).toBe(baseInfoY);
 
     const exit = centre(REPLAY_EXIT_RECT);
     expect(shell.tapReplay(exit.x, exit.y)).toBe(true);
@@ -443,7 +453,7 @@ describe('EP15-T996 · 回放页文案 / 图标 / 动效（C4/C5/C11/C12/C13/C15
     enterDemo(rm.shell);
     const r0 = renderTexts(rm.shell).find((t) => t.text.startsWith('回放 · 第'));
     expect(r0?.alpha ?? 1).toBe(1);
-    expect(r0?.y).toBe(1284);
+    expect(r0?.y).toBe(baseInfoY);
     expect(rm.shell.tapReplay(exit.x, exit.y)).toBe(true);
     expect(rm.shell.screen).toBe('menu');
   });
@@ -491,5 +501,200 @@ describe('EP15 · 冷启无残留（§8-14）', () => {
     expect(s2.tapMeta(start!.box.x + start!.box.w / 2, start!.box.y + start!.box.h / 2)).toBe(true);
     expect(s2.screen).toBe('play');
     expect(s2.play.phase).toBe('playing');
+  });
+});
+
+// ─────────────────────────────────────────── WXG-T-1342 方案 A（全量暖木复用 / 动态布局 / 拖动 seek）
+
+function renderModelOf(shell: BeadsShell): RenderModel {
+  const builder = new RenderModelBuilder(DESIGN_W, DESIGN_H);
+  builder.begin();
+  shell.buildRenderModel(builder);
+  return builder.end();
+}
+
+function renderTextsOf(shell: BeadsShell): Array<{ text: string; x: number; y: number; font?: string; alpha?: number }> {
+  return renderModelOf(shell).commands
+    .filter((c) => c.kind === 'text')
+    .map((c) => c as unknown as { text: string; x: number; y: number; font?: string; alpha?: number });
+}
+
+describe('WXG-T-1342 · 回放页全量暖木复用与动态布局', () => {
+  it('无硬遮罩 / 无对局 chrome；暖木贴图键与镂空关标复用', () => {
+    const { level, shell } = menuRig('replayreuse');
+    const btn = demoButtonOf(shell);
+    expect(shell.tapMeta(btn.x, btn.y)).toBe(true);
+    shell.update(0.25);
+
+    // 缺图腿：无整幅 REPLAY_COVER_TOP/BOTTOM 遮罩矩形；无 hudClock 容器；暖木回退色在场。
+    const fallbackModel = renderModelOf(shell);
+    const rects = fallbackModel.commands
+      .filter((c) => c.kind === 'rect')
+      .map((c) => c as unknown as { x: number; y: number; w: number; h: number; fill?: string });
+    const covers = rects.filter((r) => r.x === 0 && r.w === DESIGN_W && (r.h === 260 || r.h === DESIGN_H - 1100));
+    expect(covers, '硬遮罩覆盖矩形必须移除').toHaveLength(0);
+    const containers = fallbackModel.commands
+      .filter((c) => c.kind === 'container')
+      .map((c) => (c as unknown as { id: string }).id);
+    expect(containers, 'drawHud 的 hudClock 容器不得出现').not.toContain('hudClock');
+    expect(
+      fallbackModel.commands.some((c) => c.kind === 'circle' && (c as unknown as { fill?: string }).fill === WOOD_CONTROL_INK.confirmBg)
+      || rects.some((r) => r.fill === WOOD_CONTROL_INK.confirmBg),
+      '缺图回退暖木底色在场',
+    ).toBe(true);
+    const texts = renderTextsOf(shell);
+    const title = texts.find((t) => t.text.startsWith('回放 · 第'));
+    expect(title, '镂空关标在场').toBeTruthy();
+    expect(title!.text, '大关归属关标格式：回放 · 第X-X关 大关名 小关名').toContain('回放 · 第');
+    expect(level.id).toBeGreaterThan(0);
+    expect(texts.some((t) => t.text.includes('机器人演示 · 回放中'))).toBe(true);
+    expect(texts.some((t) => t.text === '托管中'), '对局 HUD 托管徽标不得绘制').toBe(false);
+    expect(texts.some((t) => /^\d{2}:\d{2}$/.test(t.text)), '对局倒计时文字不得绘制').toBe(false);
+
+    // 位图腿：复用 btnCircle / hudTimerWood，且不画道具带 / 展开钮。
+    setMenuBitmapResolver((id) =>
+      id === MENU_TEXTURES.btnCircle
+      || id === MENU_TEXTURES.hudTimerWood
+      || id === MENU_TEXTURES.powerupCard9s
+      || id === MENU_TEXTURES.btnConfirm9s);
+    try {
+      const bitmapModel = renderModelOf(shell);
+      const blitIds = bitmapModel.commands
+        .filter((c) => c.kind === 'blit')
+        .map((c) => (c as unknown as { textureId: string }).textureId);
+      expect(blitIds).toContain(MENU_TEXTURES.btnCircle);
+      expect(blitIds).toContain(MENU_TEXTURES.hudTimerWood);
+      expect(blitIds, '道具卡不在回放页').not.toContain(MENU_TEXTURES.powerupCard9s);
+      expect(blitIds, '展开钮不在回放页').not.toContain(MENU_TEXTURES.btnConfirm9s);
+    } finally {
+      setMenuBitmapResolver(undefined);
+    }
+  });
+
+  it('长屏/安全区动态布局与命中同源', () => {
+    const base = replayChromeLayout();
+    const m = { hudDy: 120, safeTop: 44, capsuleBottom: 160, safeBottom: 96 };
+    const dyn = replayChromeLayout(m);
+    expect(dyn.exitRect.bottom).toBeGreaterThan(base.exitRect.bottom);
+    expect(dyn.statusCy).toBeGreaterThan(base.statusCy);
+    expect(dyn.levelInfoY).toBeGreaterThan(base.levelInfoY);
+    expect(dyn.playRect.bottom).toBeGreaterThan(base.playRect.bottom);
+    // 底缘避开安全区、顶缘不压托盘带，时间文字恒在安全区之上。
+    expect(dyn.playRect.bottom).toBeGreaterThanOrEqual(SAFE_BOTTOM_H);
+    expect(dyn.playRect.bottom).toBeGreaterThanOrEqual(m.safeBottom);
+    expect(dyn.playRect.bottom + dyn.playRect.h).toBeLessThanOrEqual(TRAY_BAND.yMin);
+    expect(dyn.speedRect.bottom + dyn.speedRect.h).toBeLessThanOrEqual(TRAY_BAND.yMin);
+    expect(dyn.progressHit.bottom + dyn.progressHit.h).toBeLessThanOrEqual(TRAY_BAND.yMin);
+    expect(dyn.timeLabelY - 14).toBeGreaterThanOrEqual(m.safeBottom);
+    expect(replayChromeLayout({ hudDy: 0, safeTop: 0, capsuleBottom: 0, safeBottom: 0 })).toEqual(base);
+
+    // 同源命中：动态布局按钮中心命中；基准旧退出坐标不再误命中。
+    expect(hitReplayPage(centre(dyn.exitRect).x, centre(dyn.exitRect).y, false, dyn)).toBe('exit');
+    expect(hitReplayPage(centre(dyn.playRect).x, centre(dyn.playRect).y, false, dyn)).toBe('toggle');
+    expect(hitReplayPage(centre(dyn.progressHit).x, centre(dyn.progressHit).y, false, dyn)).toBe('seek');
+    expect(hitReplayPage(centre(dyn.speedRect).x, centre(dyn.speedRect).y, false, dyn)).toBe('speed');
+    expect(hitReplayPage(centre(base.exitRect).x, centre(base.exitRect).y, false, dyn)).toBeNull();
+  });
+
+  it('进度条圆形滑块随 progress 渲染且钳位 [0,1]；空快照安全降级', () => {
+    const level = goldenLevel();
+    const base = replayChromeLayout();
+    const trackCy = base.progressTrack.bottom + base.progressTrack.h / 2;
+    const renderWith = (over: Partial<ReplayViewModel>): RenderModel => {
+      const model: ReplayViewModel = { ...createReplayViewModel(), visible: true, source: 'own-last', ...over };
+      const builder = new RenderModelBuilder(DESIGN_W, DESIGN_H);
+      builder.begin();
+      renderReplayPage({ snapshot: null, currentLevel: level, model }, DEFAULT_PALETTE, builder);
+      return builder.end();
+    };
+    const knobXOf = (m: RenderModel): number | undefined => {
+      const circles = m.commands
+        .filter((c) => c.kind === 'circle')
+        .map((c) => c as unknown as { x: number; y: number; r: number });
+      return circles.find((c) =>
+        Math.abs(c.y - trackCy) < 0.01 && c.x >= base.progressTrack.x - 0.01 && c.x <= base.progressTrack.x + base.progressTrack.w + 0.01,
+      )?.x;
+    };
+
+    const over = renderWith({ progress: 1.5, atMs: 0, durationMs: 0, speed: 1, playing: false });
+    expect(knobXOf(over)).toBeCloseTo(base.progressTrack.x + base.progressTrack.w, 5);
+    const under = renderWith({ progress: -0.5, atMs: 0, durationMs: 0, speed: 1, playing: false });
+    expect(knobXOf(under)).toBeCloseTo(base.progressTrack.x, 5);
+    const mid = renderWith({ progress: 0.5, atMs: 0, durationMs: 0, speed: 1, playing: false });
+    expect(knobXOf(mid)).toBeCloseTo(base.progressTrack.x + base.progressTrack.w * 0.5, 5);
+
+    const texts = over.commands
+      .filter((c) => c.kind === 'text')
+      .map((c) => (c as unknown as { text: string }).text);
+    expect(texts, '空快照时间显示 00:00 / 00:00').toContain('00:00 / 00:00');
+    expect(texts).toContain(`回放 · 第 ${level.id} 关`);
+    // NaN 也安全降级为 0 刻度（不抛错、不产生 NaN 文本）。
+    const nan = renderWith({ progress: Number.NaN, atMs: Number.NaN, durationMs: Number.NaN, speed: 1, playing: false });
+    expect(knobXOf(nan)).toBeCloseTo(base.progressTrack.x, 5);
+    expect(nan.commands.some((c) => c.kind === 'text' && String((c as unknown as { text: string }).text).includes('NaN'))).toBe(false);
+  });
+
+  it('拖动 seek（justDown → isDown 移动 → justUp）与淡出吞输入', () => {
+    const level = goldenLevel();
+    const h = createBeadsHarness({ noAssemble: true, levels: [level], saveKey: 'wxgame.beads.test.replaydrag' });
+    const shell = new BeadsShell({
+      clock: () => 0,
+      metaKey: 'wxgame.beads.test.replaydrag-meta',
+      initialScreen: 'play',
+      play: { levels: [level] },
+    });
+    shell.init(h.services);
+    shell.play.setAssist('bot');
+    let guard = 0;
+    while (shell.play.phase === 'playing' && guard++ < 100000) shell.update(STEP);
+    shell.update(STEP);
+    expect(shell.enterReplay('own-last')).toBe(true);
+    const play = centre(REPLAY_PLAY_RECT);
+    expect(shell.tapReplay(play.x, play.y)).toBe(true); // 暂停，排除时钟自走
+    expect(shell.replayViewModel.playing).toBe(false);
+
+    const screenOf = (designX: number, designY: number): { x: number; y: number } => {
+      const s = { x: 0, y: 0 };
+      h.services.viewport.designToScreen(s, designX, designY);
+      return s;
+    };
+    const press = (phase: 'down' | 'move' | 'up', designX: number, designY: number): void => {
+      const s = screenOf(designX, designY);
+      h.input.beginFrame();
+      h.input.push({ id: 1, x: s.x, y: s.y, phase, time: 0 });
+      shell.update(STEP);
+      h.input.endFrame(STEP);
+    };
+
+    const hit = replayChromeLayout().progressHit;
+    const y = hit.bottom + hit.h / 2;
+    press('down', hit.x + hit.w * 0.25, y);
+    expect(shell.replayViewModel.progress).toBeGreaterThan(0.2);
+    expect(shell.replayViewModel.progress).toBeLessThan(0.3);
+
+    press('move', hit.x + hit.w * 0.75, y);
+    expect(shell.replayViewModel.progress).toBeGreaterThan(0.7);
+    expect(shell.replayViewModel.progress).toBeLessThan(0.8);
+    expect(renderTextsOf(shell).some((t) => t.text === '定位中…'), '拖动中显示静态定位提示').toBe(true);
+
+    press('up', hit.x + hit.w * 0.75, y);
+    const settled = shell.replayViewModel.progress;
+    // justUp 结束拖动：在进度条外按下并拖入进度条不误触 seek。
+    press('down', 375, 900);
+    press('move', hit.x + hit.w * 0.9, y);
+    expect(shell.replayViewModel.progress).toBeCloseTo(settled, 5);
+    press('up', hit.x + hit.w * 0.9, y);
+    expect(shell.replayViewModel.progress).toBeCloseTo(settled, 5);
+
+    // 淡出转场中：全部输入被吞（点击退出后拖动不得改变进度）。
+    const exit = centre(replayChromeLayout().exitRect);
+    press('down', exit.x, exit.y);
+    expect(shell.screen).toBe('replay');
+    const fading = shell.replayViewModel.progress;
+    press('move', hit.x + hit.w * 0.05, y);
+    press('up', hit.x + hit.w * 0.05, y);
+    expect(shell.replayViewModel.progress).toBeCloseTo(fading, 5);
+    shell.update(0.2);
+    expect(shell.screen).toBe('play');
   });
 });

@@ -90,7 +90,7 @@ import { DIALOG_SCRIM, sampleDialogMotion, type MutableDialogMotionSample } from
 //（pause/fail/buyConfirm/sprint-settle/clear/finish 全归 `drawDialogTemplate`）。
 import { menuBitmapReady } from './meta-widgets.js';
 import { UI_FONT, bodyFont, formatDurationCn, pressOffset, scrimFill } from './ui-theme.js';
-import { drawPlayPage } from './play-page.js';
+import { drawPlayPage, type PlayPageRenderOptions } from './play-page.js';
 import { drawRankPanel } from './rank-view.js';
 import { starPoints, starPointsInto } from './shape-utils.js';
 import { createTimeoutViewModel, updateTimeoutViewModel } from './timeout-view-model.js';
@@ -146,11 +146,20 @@ export function buildBeadsView(
   palette: BeadsPalette,
   /** 珠色墨水组（v1.40 关卡色板；game 侧按当前关卡解析传入，热路径零分配）。 */
   inks: BeadInks,
+  options?: PlayPageRenderOptions,
 ): void {
+  const replayMode = options?.replayMode === true;
   // UI-41：对局页基础场景（伪震屏 / 底色 / HUD / 棋盘 / 缩放 / 托盘 / 展开 / 道具带 / 扫光 / 连击）
   // 收口在 `view/play-page.ts::drawPlayPage`，层序与拆分前逐字一致。
   // 缩放条仅 PLAYING 画：由 game 侧投影 `snap.showZoomControl`，视图层不再比较 phase（§20-3）。
-  drawPlayPage(builder, snap, palette, inks, snap.showZoomControl);
+  // `[WXG-T-1342]` 默认路径保持原调用形态（对局金样零漂移）；回放模式才透传选项。
+  if (replayMode) {
+    drawPlayPage(builder, snap, palette, inks, snap.showZoomControl, options);
+  } else {
+    drawPlayPage(builder, snap, palette, inks, snap.showZoomControl);
+  }
+  // `[WXG-T-1342]` 回放页：跳过结算彩带 / 相位横幅 / 买确认（它们属对局相位，不属回放画面）。
+  if (replayMode) return;
   // G6 MAIN 36 枚：结算彩带的「远处」一半，恒在相位面板容器**之下**（§1.6.6 sandwich 的下半）。
   drawConfetti(builder, snap, false);
   // 相位横幅：面板可见时自身早退 ⇒ 落页面层与旧序等价。

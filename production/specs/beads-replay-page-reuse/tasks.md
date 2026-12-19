@@ -10,14 +10,14 @@
 
 ## Task List
 
-- [ ] **Task 1 — 抽出单源动态布局 `replayChromeLayout`**
+- [x] **Task 1 — 抽出单源动态布局 `replayChromeLayout`**
   - 目标文件：`games/beads/src/config/tuning/replay-ui.ts`、`games/beads/src/systems/replay-transport.ts`
   - 改法：
     - 在 `replay-ui.ts` 定义 `ReplaySafeMetrics`、`ReplayChromeLayout`、`replayChromeLayout(m?)`，顶部对齐 `drawHud` 的 `gearCx/gearCy` 与 `hudTimerCy` 规则（消费 `hudDy/safeTop/capsuleBottom`），底部锚 `POWERUP_BAND` 且底缘避开 `safeBottom`（时间文字绝不落入安全区，传输带顶缘不压 `TRAY_BAND.yMin=216`）。
     - 在 `replay-transport.ts` 给 `hitReplayPage` 增加可选末参 `layout?: ReplayChromeLayout`，缺省回落 `replayChromeLayout()`。
   - 验证：`pnpm --filter @wxgame/beads exec vitest run tests/replay-page.test.ts`
 
-- [ ] **Task 2 — `play-page` / `view-model` 增加零副作用 `replayMode` 开关**
+- [x] **Task 2 — `play-page` / `view-model` 增加零副作用 `replayMode` 开关**
   - 目标文件：`games/beads/src/view/play-page.ts`、`games/beads/src/view/view-model.ts`
   - 改法：
     - 在 `play-page.ts` 新增并导出 `PlayPageRenderOptions { readonly replayMode?: boolean }`，给 `drawPlayPage` 加可选末参 `options?`；`export` 现有 `hudTimerCy` 与 `drawHollowOutlinedText`（不改函数体）。
@@ -26,7 +26,7 @@
     - **硬约束**：`options` 未传或 `replayMode` 非 `true` 时，命令流必须与改前逐字节一致。
   - 验证：`pnpm --filter @wxgame/beads exec vitest run tests/ui-golden.test.ts`
 
-- [ ] **Task 3 — 重构 `replay-page.ts` 为全量暖木资源复用**
+- [x] **Task 3 — 重构 `replay-page.ts` 为全量暖木资源复用**
   - 目标文件：`games/beads/src/view/replay-page.ts`
   - 改法：
     - 删除 `REPLAY_COVER_TOP` / `REPLAY_COVER_BOTTOM` 硬遮罩绘制，改为 `buildBeadsView(builder, src.snapshot, palette, beadInksFor(src.currentLevel), { replayMode: true })`。
@@ -39,7 +39,7 @@
     - 转场 `dy` 仅作用于回放控件层，且因 `replayMode` 跳过 `shakeS`，不再产生缩放偏移/遮罩露缝。
   - 验证：`pnpm --filter @wxgame/beads exec vitest run tests/replay-page.test.ts`
 
-- [ ] **Task 4 — 壳层 `beads-shell.ts` 支持拖动 seek 与同源热区**
+- [x] **Task 4 — 壳层 `beads-shell.ts` 支持拖动 seek 与同源热区**
   - 目标文件：`games/beads/src/game/beads-shell.ts`
   - 改法：
     - 维护 `_replaySeeking: boolean`（进/退回放时清零）。
@@ -47,7 +47,7 @@
     - `tapReplay` 调 `hitReplayPage(x, y, player.ended, layout)`，保证与绘制同源。
   - 验证：`pnpm --filter @wxgame/beads exec vitest run tests/replay-page.test.ts`
 
-- [ ] **Task 5 — 补充单测与全门禁自验**
+- [x] **Task 5 — 补充单测与全门禁自验**
   - 目标文件：`games/beads/tests/replay-page.test.ts`
   - 改法：
     - 断言回放页不再输出 `REPLAY_COVER_TOP/BOTTOM` 整幅遮罩矩形、不输出对局页齿轮/道具带命令；

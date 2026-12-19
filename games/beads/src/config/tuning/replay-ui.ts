@@ -3,9 +3,15 @@
  *
  * ⚠️ 本文件是**呈现几何**，不进 `systems-index §3`；数值逐字取自 UX 规格表。
  * y 轴向上（设计空间 750×1334）。
+ *
+ * `[WXG-T-1342]` 方案 A：`replayChromeLayout()` 为绘制（`view/replay-page.ts`）与命中
+ * （`systems/replay-transport.ts`）的唯一几何真源，按 `hudDy/safeTop/capsuleBottom/safeBottom`
+ * 动态适配长屏与安全区；顶部对齐 `drawHud` 的 `gearCx/gearCy` 与 `hudTimerCy` 规则。
  */
 
-import { DESIGN_H, DESIGN_W } from './layout.js';
+import { DESIGN_H, MENU_TOPBAR_X, SAFE_BOTTOM_H, TRAY_BAND } from './layout.js';
+import { TOUCH_MIN } from './board.js';
+import { MENU_PLACEMENT, TIMER_CAPSULE } from './menu.js';
 
 export interface ReplayRect {
   readonly x: number;
@@ -16,28 +22,123 @@ export interface ReplayRect {
 
 const rect = (x: number, bottom: number, w: number, h: number): ReplayRect => ({ x, bottom, w, h });
 
-/** 左上退出钮 88×88，x∈[24,112]、y∈[1222,1310]。 */
-export const REPLAY_EXIT_RECT = rect(24, 1222, 88, 88);
-/** 播放/暂停 96×96，x∈[40,136]、y∈[76,172]。 */
-export const REPLAY_PLAY_RECT = rect(40, 76, 96, 96);
-/** 倍速钮 112×88，x∈[600,712]、y∈[80,168]。 */
-export const REPLAY_SPEED_RECT = rect(600, 80, 112, 88);
-/** 进度条热区（88 高，点击/拖动定位），x∈[160,584]、y∈[80,168]。 */
-export const REPLAY_PROGRESS_HIT = rect(160, 80, 424, 88);
-/** 进度条视觉细条 8px，y∈[126,134]。 */
-export const REPLAY_PROGRESS_TRACK = rect(160, 126, 424, 8);
+/** `[WXG-T-1342]` 安全区/长屏动态指标（取自影子快照，与 `drawHud` 同口径）。 */
+export interface ReplaySafeMetrics {
+  readonly hudDy: number;
+  readonly safeTop: number;
+  readonly capsuleBottom: number;
+  readonly safeBottom: number;
+}
+
+/** `[WXG-T-1342]` 回放页 chrome 动态布局（单源：绘制与命中同引用）。 */
+export interface ReplayChromeLayout {
+  readonly exitRect: ReplayRect;
+  readonly statusCy: number;
+  readonly levelInfoY: number;
+  readonly playRect: ReplayRect;
+  readonly speedRect: ReplayRect;
+  readonly progressHit: ReplayRect;
+  readonly progressTrack: ReplayRect;
+  readonly timeLabelY: number;
+}
+
+/** 顶部/底部 chrome 基准几何（设计 px；与旧版面 x 槽位一致）。 */
+const EXIT_SIZE = TOUCH_MIN;
+const PLAY_X = 40;
+const PLAY_BASE_BOTTOM = 76;
+const PLAY_SIZE = 96;
+const PROGRESS_X = 160;
+const PROGRESS_W = 424;
+const PROGRESS_BASE_BOTTOM = 80;
+const PROGRESS_H = 88;
+const TRACK_BASE_BOTTOM = 120;
+const TRACK_H = 8;
+const SPEED_X = 600;
+const SPEED_W = 112;
+const SPEED_BASE_BOTTOM = 80;
+const SPEED_H = 88;
+const TIME_LABEL_BASE_Y = 96;
+const LEVEL_INFO_GAP = 22;
+
+const finiteOrZero = (v: number | undefined): number => (v !== undefined && Number.isFinite(v) ? v : 0);
+
+/** 单条目缓存：同一组安全区指标重复调用零分配（热路径友好）。 */
+let _cachedLayout: ReplayChromeLayout | null = null;
+let _cachedHudDy = NaN;
+let _cachedSafeTop = NaN;
+let _cachedCapsuleBottom = NaN;
+let _cachedSafeBottom = NaN;
+
+/**
+ * `[WXG-T-1342]` 回放页 chrome 动态布局（唯一几何真源）。
+ *
+ * - 顶部：退出钮中心对齐 `drawHud` 的 `gearCx/gearCy`；状态牌中心对齐 `hudTimerCy`；
+ *   关标在状态牌正下方 22px（与 `drawHud` 关标同公式）。
+ * - 底部：锚 `POWERUP_BAND`，底缘避开 `Math.max(SAFE_BOTTOM_H, safeBottom)`；`safeBottom > 0`
+ *   按 `safeBottom + 8` 抬起，否则落回 `SAFE_BOTTOM_H` 档；传输带顶缘不压 `TRAY_BAND.yMin`。
+ */
+export function replayChromeLayout(m?: ReplaySafeMetrics): ReplayChromeLayout {
+  const hudDy = finiteOrZero(m?.hudDy);
+  const safeTop = finiteOrZero(m?.safeTop);
+  const capsuleBottom = finiteOrZero(m?.capsuleBottom);
+  const safeBottom = finiteOrZero(m?.safeBottom);
+  if (
+    _cachedLayout !== null &&
+    _cachedHudDy === hudDy &&
+    _cachedSafeTop === safeTop &&
+    _cachedCapsuleBottom === capsuleBottom &&
+    _cachedSafeBottom === safeBottom
+  ) {
+    return _cachedLayout;
+  }
+
+  // 顶部：与 `drawHud` / `hudTimerCy` 逐字同式。
+  const gearCx = MENU_TOPBAR_X.settings + TOUCH_MIN / 2;
+  const gearCy = DESIGN_H + hudDy - MENU_PLACEMENT.safeGap - TOUCH_MIN / 2;
+  const statusCy = safeTop > 0 || capsuleBottom > 0
+    ? DESIGN_H + hudDy + capsuleBottom - (safeTop > 0 ? safeTop : 0) - MENU_PLACEMENT.safeGap - TIMER_CAPSULE.h / 2
+    : gearCy;
+  const exitRect = rect(gearCx - EXIT_SIZE / 2, gearCy - EXIT_SIZE / 2, EXIT_SIZE, EXIT_SIZE);
+  const levelInfoY = statusCy - TIMER_CAPSULE.h / 2 - LEVEL_INFO_GAP;
+
+  // 底部：底缘避开底部安全区（safeBottom > 0 时按 safeBottom + 8 抬起），顶缘不压托盘带。
+  const bandFloor = safeBottom > 0 ? Math.max(SAFE_BOTTOM_H, safeBottom + 8) : SAFE_BOTTOM_H;
+  const maxLift = TRAY_BAND.yMin - (PLAY_BASE_BOTTOM + PLAY_SIZE);
+  const lift = Math.max(0, Math.min(bandFloor - SAFE_BOTTOM_H, maxLift));
+
+  const layout: ReplayChromeLayout = {
+    exitRect,
+    statusCy,
+    levelInfoY,
+    playRect: rect(PLAY_X, PLAY_BASE_BOTTOM + lift, PLAY_SIZE, PLAY_SIZE),
+    speedRect: rect(SPEED_X, SPEED_BASE_BOTTOM + lift, SPEED_W, SPEED_H),
+    progressHit: rect(PROGRESS_X, PROGRESS_BASE_BOTTOM + lift, PROGRESS_W, PROGRESS_H),
+    progressTrack: rect(PROGRESS_X, TRACK_BASE_BOTTOM + lift, PROGRESS_W, TRACK_H),
+    timeLabelY: TIME_LABEL_BASE_Y + lift,
+  };
+  _cachedLayout = layout;
+  _cachedHudDy = hudDy;
+  _cachedSafeTop = safeTop;
+  _cachedCapsuleBottom = capsuleBottom;
+  _cachedSafeBottom = safeBottom;
+  return layout;
+}
+
+/** 左上退出钮（88×88，居中对齐 `drawHud` 齿轮位）。 */
+export const REPLAY_EXIT_RECT: ReplayRect = replayChromeLayout().exitRect;
+/** 播放/暂停 96×96。 */
+export const REPLAY_PLAY_RECT: ReplayRect = replayChromeLayout().playRect;
+/** 倍速钮 112×88。 */
+export const REPLAY_SPEED_RECT: ReplayRect = replayChromeLayout().speedRect;
+/** 进度条热区（88 高，点击/拖动定位）。 */
+export const REPLAY_PROGRESS_HIT: ReplayRect = replayChromeLayout().progressHit;
+/** 进度条视觉细条 8px。 */
+export const REPLAY_PROGRESS_TRACK: ReplayRect = replayChromeLayout().progressTrack;
 
 /** 结束条 560×240，x∈[95,655]、y∈[420,660]。 */
 export const REPLAY_END_PANEL = rect(95, 420, 560, 240);
 export const REPLAY_END_PRIMARY = rect(143, 470, 220, 92);
 export const REPLAY_END_SECONDARY = rect(387, 470, 220, 92);
-
-/**
- * 传输带/道具带覆盖：y∈[0,260] 整幅铺底色（盖住道具卡 + 展开钮 + 标签行）。
- * 顶部 y∈[1100,1334] 盖住 HUD（星级 / 豆 / 心 / 齿轮）；标题随后画在其上。
- */
-export const REPLAY_COVER_BOTTOM = rect(0, 0, DESIGN_W, 260);
-export const REPLAY_COVER_TOP = rect(0, 1100, DESIGN_W, DESIGN_H - 1100);
 
 /** 托管徽标 132×56，x∈[309,441]、y∈[1150,1206]（非按钮、零热区）。 */
 export const ASSIST_BADGE = rect(309, 1150, 132, 56);
