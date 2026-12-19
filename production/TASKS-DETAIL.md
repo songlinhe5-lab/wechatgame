@@ -17371,3 +17371,9 @@ tick 18.1  引 3.5  空 16.4 ms
 - **现象与根因**：微信开发者工具模拟器中主菜单底部三枚侧钮（看演示/展厅/每日）与弹窗关闭叉缺厚木切图；两枚新投放 PNG 的 `.meta` 由 CLI 签发为 `userData.type:"texture"`（仅 `6c48a`），无 `spriteFrame` 子资源 ⇒ 宿主 `loadBitmapSpriteFrame(<path>/spriteFrame)` 解不出（K-255，与 `WXG-T-1210` 同类）。
 - **修复**：经 Cocos Creator 3.8.8 asset-db（MCP `asset_manage save_meta` + `asset_system refresh`，非手写 `.meta`，L1）将 `ui_btn_side_wood_normal` 与 `ui_btn_dialog_close` 重签为 `sprite-frame`（补 `@f9941` 子资源：320×216→trim 280×179、108×108→88×90）；非沙箱 `pnpm run build:cocos` release 重建成功（`v1.0.297 → v1.0.298`），`subpackages/textures/config.json` 已含两枚 `/spriteFrame`；`cli preview` 重新出码。
 - **验证**：`check:assets` 94/94 0 孤儿/0 断链/0 死登记；`check:size` beads 主包 3166.4 KB 达标；`cocos:import-metas:check` 0 缺失。
+
+## WXG-T-1342
+
+- **目标与范围**：回放页（`REPLAY`）方案 A 零新切图全复用重构（Base `b05df872ab4d05a1177050c5f3d021db86adc7a9`）。移除 `REPLAY_COVER_TOP/BOTTOM` 硬遮罩覆盖法（消除 Cocos `hudClock`/`BlitLayerUI` 穿帮风险、压带重叠与每帧隐藏 UI 浪费），改为 `drawPlayPage` / `buildBeadsView` 可选 `replayMode` 开关（默认 `play` 路径逐字节不变，`ui-golden` 13/13 零漂移）。
+- **核心改动**：抽出单源动态布局 `replayChromeLayout(snap)` 适配 `hudDy/safeTop/capsuleBottom/safeBottom`；顶栏与底部传输带全量复用 `MENU_TEXTURES.btnCircle`、`MENU_TEXTURES.hudTimerWood`、`drawHollowOutlinedText`（`第X-X关 大关名 小关名`）、`WOOD_CONTROL_INK`；进度条补圆形滑块与 `_readReplayInput()` 拖动 seek；跳过 `shakeS` 消除转场露缝；`drawReplayEndBar` 原样保留。
+- **交接资产**：`production/specs/beads-replay-page-reuse/{spec,tasks,checklist}.md`。

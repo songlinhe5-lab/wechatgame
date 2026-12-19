@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "06048ebdf4b22354a242ccc50d12570b90491c438ab6685bce4b400da423d3c5",
+      "sha256": "fd652d04d6721e5695b938a9cb82e726f4cac21ec35ea8d09ea4eaea48f7c281",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 637791 17373 normal",
+          "summary": "1 production/TASKS-DETAIL.md 638073 17379 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "040eba77a64b6f2c49932d991219df87bde7a4572bf3f0087d50a80d23ec963b",
+      "sha256": "91803cbb9a5dfdad65f702d51f9f5b82da40554b5ee82d514d084cdbbf0a00d6",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 614 行 / 198464 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 615 行 / 198667 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+615 · §待排（backlog，无号，立项时领取…=585+31",
+          "summary": "§WXG 任务台账（SSOT）=1+616 · §待排（backlog，无号，立项时领取…=586+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17373 行 / 637791 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17379 行 / 638073 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 127,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17374 · §WXG-T-1330=17283+7 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17380 · §WXG-T-1331=17290+7 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84044,17 +84044,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 637791,
-      "lines": 17373,
-      "sha256": "54434dbf0f182373f8593a1847e50a3e8eb4c5172276362020a609e52e3e751e",
+      "tokens": 638073,
+      "lines": 17379,
+      "sha256": "e81f4bceca8e47cc2d11f94e24c131ce60fe299f70d3f717ea5d5bab38eda4cd",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17374,
-          "tokens": 637774,
+          "endLine": 17380,
+          "tokens": 638056,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105425,22 +105425,36 @@
             "WXG",
             "PNG"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1342",
+          "level": 2,
+          "startLine": 17375,
+          "endLine": 17380,
+          "tokens": 279,
+          "summary": "目标与范围：回放页（REPLAY）方案 A 零新切图全复用重构（Base b05df872ab4d05a1177050c",
+          "keywords": [
+            "WXG",
+            "REPLAY",
+            "Base",
+            "b05df872ab4d05a1177050c"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 198464,
-      "lines": 614,
-      "sha256": "eb7e74aef715dfb0c6a0c6f1a946d04ffd40886aab075d9b1b1f8816c2c6f6c0",
+      "tokens": 198667,
+      "lines": 615,
+      "sha256": "869a027cc0e78b68e1ff091b7a423ac552563df5ae82e08cba2027c1f6614b6e",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 615,
-          "tokens": 198456,
+          "endLine": 616,
+          "tokens": 198659,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -105453,8 +105467,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 585,
-          "endLine": 615,
+          "startLine": 586,
+          "endLine": 616,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -158742,6 +158756,374 @@
             "run",
             "verify",
             "收口"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-replay-page-reuse/checklist.md",
+      "tokens": 466,
+      "lines": 28,
+      "sha256": "4529b6500363c0a99d0cc3fb8b3445b3f7f54c808fc659956f2842ae0862bfc6",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist — `beads-replay-page-reuse`（`WXG-T-1342`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 29,
+          "tokens": 451,
+          "summary": "",
+          "keywords": [
+            "beads-replay-page-reuse",
+            "WXG-T-1342",
+            "Checklist",
+            "beads",
+            "replay",
+            "page"
+          ]
+        },
+        {
+          "anchor": "§契约与白名单",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 12,
+          "tokens": 134,
+          "summary": "[ ] 所有改动均位于 spec.md §4 允许修改白名单内",
+          "keywords": [
+            "§4",
+            "spec",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§功能与视觉核对",
+          "level": 2,
+          "startLine": 13,
+          "endLine": 22,
+          "tokens": 215,
+          "summary": "[ ] 移除 REPLAY_COVER_TOP/BOTTOM 硬遮罩覆盖法",
+          "keywords": [
+            "REPLAY_COVER_TOP",
+            "BOTTOM",
+            "功能与视觉核"
+          ]
+        },
+        {
+          "anchor": "§自动化验证",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 29,
+          "tokens": 81,
+          "summary": "[ ] pnpm --filter @wxgame/beads exec vitest run tests/replay",
+          "keywords": [
+            "pnpm",
+            "filter",
+            "wxgame",
+            "beads",
+            "exec",
+            "vitest"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-replay-page-reuse/spec.md",
+      "tokens": 3384,
+      "lines": 122,
+      "sha256": "1cd5aa450df06bc3d6d90d3edca99d980bc7b64291922f9cef6f5678354790cd",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§回放页全量资源复用与适配重构 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 123,
+          "tokens": 3368,
+          "summary": "Feature: beads-replay-page-reuse",
+          "keywords": [
+            "Spec",
+            "Feature",
+            "beads",
+            "replay",
+            "page",
+            "reuse"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 26,
+          "tokens": 406,
+          "summary": "当前回放页（games/beads/src/view/replay-page.ts）采用「调用 buildBeadsVi",
+          "keywords": [
+            "Why",
+            "games",
+            "beads",
+            "src",
+            "view",
+            "replay"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 27,
+          "endLine": 46,
+          "tokens": 970,
+          "summary": "games/beads/src/config/tuning/replay-ui.ts: 新增纯函数 replayChro",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "src",
+            "config"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 47,
+          "endLine": 69,
+          "tokens": 719,
+          "summary": "导出符号与签名：",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 70,
+          "endLine": 93,
+          "tokens": 254,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 72,
+          "endLine": 74,
+          "tokens": 19,
+          "summary": "无（零新增业务文件、零新增图片资产）",
+          "keywords": [
+            "允许新增"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 75,
+          "endLine": 85,
+          "tokens": 102,
+          "summary": "games/beads/src/config/tuning/replay-ui.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning",
+            "replay"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 86,
+          "endLine": 93,
+          "tokens": 115,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 94,
+          "endLine": 101,
+          "tokens": 162,
+          "summary": "❌ 不新增或修改任何 PNG/JPG 切图资产（零新切图）。",
+          "keywords": [
+            "Out",
+            "Scope",
+            "PNG",
+            "JPG",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 102,
+          "endLine": 123,
+          "tokens": 568,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 正常主路径（全复用无遮罩）",
+          "level": 3,
+          "startLine": 104,
+          "endLine": 107,
+          "tokens": 157,
+          "summary": "WHEN 进入回放页（bot-demo 或 own-last），渲染一帧 renderReplayPage",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "bot",
+            "demo",
+            "own",
+            "last"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 长屏与安全区动态适配",
+          "level": 3,
+          "startLine": 108,
+          "endLine": 111,
+          "tokens": 110,
+          "summary": "WHEN 传入非零安全区指标（如 hudDy = 120, safeTop = 44, capsuleBottom = ",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "hudDy",
+            "safeTop",
+            "capsuleBottom",
+            "长屏与安全区"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 进度条点击与拖动 seek",
+          "level": 3,
+          "startLine": 112,
+          "endLine": 115,
+          "tokens": 107,
+          "summary": "WHEN 指针在 progressHit 内 justDown，随后保持 isDown 横向拖动至 75% 位置，再 j",
+          "keywords": [
+            "Scenario",
+            "seek",
+            "WHEN",
+            "progressHit",
+            "justDown",
+            "isDown"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 边界 / 空快照 / 无效录像",
+          "level": 3,
+          "startLine": 116,
+          "endLine": 119,
+          "tokens": 80,
+          "summary": "WHEN src.snapshot === null（无效录像）或 model.durationMs === 0 或 m",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "src",
+            "snapshot",
+            "null",
+            "model"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 对局页金样零漂移",
+          "level": 3,
+          "startLine": 120,
+          "endLine": 123,
+          "tokens": 45,
+          "summary": "WHEN 运行 ui-golden.test.ts 与 replay-page.test.ts",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "golden",
+            "test",
+            "replay",
+            "page"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-replay-page-reuse/tasks.md",
+      "tokens": 1634,
+      "lines": 64,
+      "sha256": "61399d362269858fac61df93cf6f8cc3ba07eb1d30c80d57ff23adc39e52402b",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks — `beads-replay-page-reuse`（`WXG-T-1342`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 65,
+          "tokens": 1620,
+          "summary": "",
+          "keywords": [
+            "beads-replay-page-reuse",
+            "WXG-T-1342",
+            "Tasks",
+            "beads",
+            "replay",
+            "page"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 10,
+          "tokens": 149,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Task List",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 61,
+          "tokens": 1412,
+          "summary": "[ ] Task 1 — 抽出单源动态布局 replayChromeLayout",
+          "keywords": [
+            "Task",
+            "List",
+            "replayChromeLayout"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 62,
+          "endLine": 65,
+          "tokens": 30,
+          "summary": "预留给盲审端（wxgame-handoff-review）追加 T-Fix-01..N。施工期保持为空。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
           ]
         }
       ]
