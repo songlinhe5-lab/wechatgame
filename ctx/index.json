@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "fed0599bf090f205ffae8546e82b69807fa88de373311a7a58e3bd3a06bcddb5",
+      "sha256": "3e09500b44c952ef42615b9c1fe48bb48eeaabf8a719b3a2bbe1b492f733772b",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 634486 17343 normal",
+          "summary": "1 production/TASKS-DETAIL.md 634024 17338 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "eb841ab4bb6b6a8f3bdd66ca9cf6549331458b71d93fdc64283483d688e26692",
+      "sha256": "fcc048b280bc4c18a1cd5c0bbdb6aec7d972fc0c04e7f9f03be6fad24f7934c9",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 609 行 / 196897 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 609 行 / 196857 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17343 行 / 634486 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17338 行 / 634024 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17344 · §WXG-T-1326=17233+14 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17339 · §WXG-T-1326=17233+14 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84044,17 +84044,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 634486,
-      "lines": 17343,
-      "sha256": "f63853ea7b47cacda66e4166270149969921d413d0dcb6a1b37477ff45a91327",
+      "tokens": 634024,
+      "lines": 17338,
+      "sha256": "45079cf075ed90092574cd59245852bde630393b4a45a7bd0b1878f59f5d0a3f",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17344,
-          "tokens": 634469,
+          "endLine": 17339,
+          "tokens": 634007,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105336,9 +105336,9 @@
           "anchor": "§WXG-T-1337",
           "level": 2,
           "startLine": 17325,
-          "endLine": 17337,
-          "tokens": 1224,
-          "summary": "目标与范围：用户拍板（2026-12-19，乙案）：主菜单 CTA 侧四枚侧钮（看演示/展厅/每日/公告）由 wood ",
+          "endLine": 17332,
+          "tokens": 762,
+          "summary": "目标与范围：主菜单 CTA 侧四枚侧钮（看演示/展厅/每日/公告）由 wood 程序化档升级为全新侧钮族厚木切图；经 2",
           "keywords": [
             "WXG",
             "CTA",
@@ -105348,8 +105348,8 @@
         {
           "anchor": "§WXG-T-1335",
           "level": 2,
-          "startLine": 17338,
-          "endLine": 17344,
+          "startLine": 17333,
+          "endLine": 17339,
           "tokens": 995,
           "summary": "目标与范围：阶段 3 第 9/9 包终装总收口 P3-C4（收编 WXG-T-1235 工程段与阶段 3 全系统接线），",
           "keywords": [
@@ -105360,9 +105360,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 196897,
+      "tokens": 196857,
       "lines": 609,
-      "sha256": "2f2c5d91c5bb03ee7b59266cc1c86f88a0cf1173a568baa55ab064179a424e59",
+      "sha256": "83ef8e76f515406017dcc6644f96a9b2902febbc1c13e9f3ff0161a4aadc0953",
       "tier": "hot",
       "sections": [
         {
@@ -105370,7 +105370,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 610,
-          "tokens": 196888,
+          "tokens": 196848,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -145660,17 +145660,17 @@
     },
     {
       "path": "production/specs/beads-menu-side-btn-wood/checklist.md",
-      "tokens": 764,
-      "lines": 36,
-      "sha256": "a36652d79cf1c016d1344725b2778acbd880ff0919cad964309dba99a9080013",
+      "tokens": 999,
+      "lines": 39,
+      "sha256": "de548a04953f4534be503c870757681a0eab0ea1699e6b5ea683962ce2e2e9f4",
       "tier": "normal",
       "sections": [
         {
-          "anchor": "§Checklist — WXG-T-1337 beads-menu-side-btn-wood",
+          "anchor": "§Checklist — WXG-T-1337 beads-menu-side-btn-wood（终态重校 2026-12-19）",
           "level": 1,
           "startLine": 1,
-          "endLine": 37,
-          "tokens": 751,
+          "endLine": 40,
+          "tokens": 978,
           "summary": "",
           "keywords": [
             "Checklist",
@@ -145685,9 +145685,9 @@
           "anchor": "§0 基线与归属",
           "level": 2,
           "startLine": 3,
-          "endLine": 6,
-          "tokens": 62,
-          "summary": "[x] Base Commit = 1d6a18111；git diff 1d6a18111..HEAD --stat ",
+          "endLine": 7,
+          "tokens": 139,
+          "summary": "[x] Base Commit = 1d6a18111；git diff 1d6a18111..HEAD --name-",
           "keywords": [
             "Base",
             "Commit",
@@ -145698,39 +145698,43 @@
           ]
         },
         {
-          "anchor": "§1 契约白名单（spec §4）",
+          "anchor": "§1 契约白名单（spec §4 · 含用户追认 T-Fix-01/02/03）",
           "level": 2,
-          "startLine": 7,
-          "endLine": 11,
-          "tokens": 114,
-          "summary": "[x] 新增文件仅：2 张母版（投放件按 pauseBoard 先例 [R] 待编辑器导入）、1 个测试文件、本交接包 ",
+          "startLine": 8,
+          "endLine": 12,
+          "tokens": 164,
+          "summary": "[x] 新增文件仅：ui_btn_side_wood_normal@2x.png、ui_btn_dialog_close",
           "keywords": [
             "§4",
             "spec",
-            "pauseBoard",
-            "契约白名单"
+            "Fix",
+            "ui_btn_side_wood_normal",
+            "png",
+            "ui_btn_dialog_close"
           ]
         },
         {
           "anchor": "§2 L1–L5 红线",
           "level": 2,
-          "startLine": 12,
-          "endLine": 18,
-          "tokens": 126,
-          "summary": "[x] L1：无手工 .scene/.prefab/.meta；.meta 均为编辑器导入产物（无编辑器 [R] 留档）",
+          "startLine": 13,
+          "endLine": 19,
+          "tokens": 147,
+          "summary": "[x] L1：无手工 .scene/.prefab/.meta；2 份 .meta 均由 Cocos Creator 3",
           "keywords": [
             "scene",
             "prefab",
             "meta",
+            "Cocos",
+            "Creator",
             "红线"
           ]
         },
         {
           "anchor": "§3 自动化门禁",
           "level": 2,
-          "startLine": 19,
-          "endLine": 25,
-          "tokens": 158,
+          "startLine": 20,
+          "endLine": 27,
+          "tokens": 175,
           "summary": "[x] pnpm --filter beads exec vitest run tests/menu-side-btn-",
           "keywords": [
             "pnpm",
@@ -145744,28 +145748,27 @@
         {
           "anchor": "§4 视觉与资产",
           "level": 2,
-          "startLine": 26,
-          "endLine": 31,
-          "tokens": 134,
-          "summary": "[x] 母版：RGBA PNG、320×216 偶数边长、阴影留白 20px@2x 不被裁切、无字、无位移烘焙（K-13",
+          "startLine": 28,
+          "endLine": 34,
+          "tokens": 208,
+          "summary": "[x] 母版：ui_btn_side_wood_normal@2x.png（320×216 RGBA）、ui_btn_d",
           "keywords": [
+            "ui_btn_side_wood_normal",
+            "png",
             "RGBA",
-            "PNG",
+            "ui_btn_d",
             "视觉与资产"
           ]
         },
         {
           "anchor": "§5 收尾闭环",
           "level": 2,
-          "startLine": 32,
-          "endLine": 37,
-          "tokens": 116,
-          "summary": "[x] 每阶段独立 commit（chore/feat/fix 分笔），全部署 WXG-T-1337，登记面同笔，钩子零",
+          "startLine": 35,
+          "endLine": 40,
+          "tokens": 92,
+          "summary": "[x] 分笔独立 commit，全部署 WXG-T-1337，钩子零绕过",
           "keywords": [
             "commit",
-            "chore",
-            "feat",
-            "fix",
             "WXG",
             "收尾闭环"
           ]
@@ -145774,90 +145777,88 @@
     },
     {
       "path": "production/specs/beads-menu-side-btn-wood/spec.md",
-      "tokens": 2308,
-      "lines": 113,
-      "sha256": "7df30dd8f6d4c42b50d2b20336b358a11508dc15bcd5cc7b521e3b0048257046",
+      "tokens": 3070,
+      "lines": 128,
+      "sha256": "9af5f6edfda36f63367529d6a2192bf9aa1a2ed4865d0231b879ddbab26afd93",
       "tier": "normal",
       "sections": [
         {
-          "anchor": "§主菜单侧钮族厚木切图（Figma 生图 → 抠图 → 位图腿）Spec",
+          "anchor": "§主菜单侧钮族厚木切图 + 关闭叉纹理 + 翻页钮按压收口 Spec",
           "level": 1,
           "startLine": 1,
-          "endLine": 114,
-          "tokens": 2284,
+          "endLine": 129,
+          "tokens": 3045,
           "summary": "Feature: beads-menu-side-btn-wood",
           "keywords": [
-            "Figma",
             "Spec",
             "Feature",
             "beads",
             "menu",
-            "side"
+            "side",
+            "btn"
           ]
         },
         {
           "anchor": "§1 Why",
           "level": 2,
           "startLine": 15,
-          "endLine": 20,
-          "tokens": 138,
-          "summary": "主菜单 CTA 侧四枚侧钮（看演示/展厅/每日/公告）当前是 wood 程序化档（rect+受光/承重线+系统字，WXG",
+          "endLine": 23,
+          "tokens": 321,
+          "summary": "主菜单 CTA 侧四枚侧钮（看演示/展厅/每日/公告）原为 wood 程序化档（WXG-T-1336）。",
           "keywords": [
             "Why",
             "CTA",
             "wood",
-            "rect",
             "WXG"
           ]
         },
         {
           "anchor": "§2 What Changes",
           "level": 2,
-          "startLine": 21,
-          "endLine": 31,
-          "tokens": 251,
-          "summary": "games/beads/design/art/final/assets/menu/buttons/: 新增 2 张母版 ",
+          "startLine": 24,
+          "endLine": 39,
+          "tokens": 461,
+          "summary": "侧钮族母版与投放件：",
           "keywords": [
             "What",
-            "Changes",
-            "games",
-            "beads",
-            "design",
-            "art"
+            "Changes"
           ]
         },
         {
-          "anchor": "§3 接口、数据与数值契约",
+          "anchor": "§3 接口、数据与数值契约（以 HEAD 实测为准）",
           "level": 2,
-          "startLine": 32,
-          "endLine": 52,
-          "tokens": 549,
-          "summary": "几何（真源 = tuning，⛔ 视图写字面量）：",
+          "startLine": 40,
+          "endLine": 66,
+          "tokens": 761,
+          "summary": "侧钮几何与位图腿（ui-widgets.ts:59-97）：",
           "keywords": [
-            "tuning",
+            "HEAD",
+            "widgets",
             "接口",
-            "数据与数值契"
+            "数据与数值契",
+            "实测为准"
           ]
         },
         {
-          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "anchor": "§4 文件变更白名单（Hard Whitelist · 含 2026-12-19 追认扩单）",
           "level": 2,
-          "startLine": 53,
-          "endLine": 77,
-          "tokens": 469,
+          "startLine": 67,
+          "endLine": 93,
+          "tokens": 589,
           "summary": "",
           "keywords": [
             "Hard",
             "Whitelist",
-            "文件变更白名"
+            "文件变更白名",
+            "追认扩单"
           ]
         },
         {
           "anchor": "§允许新增",
           "level": 3,
-          "startLine": 55,
-          "endLine": 61,
-          "tokens": 104,
+          "startLine": 69,
+          "endLine": 76,
+          "tokens": 132,
           "summary": "games/beads/design/art/final/assets/menu/buttons/ui_btn_side",
           "keywords": [
             "games",
@@ -145871,10 +145872,10 @@
         {
           "anchor": "§允许修改",
           "level": 3,
-          "startLine": 62,
-          "endLine": 70,
-          "tokens": 189,
-          "summary": "games/beads/src/config/tuning/menu.ts（仅 MENU_TEXTURES 两键）",
+          "startLine": 77,
+          "endLine": 86,
+          "tokens": 304,
+          "summary": "games/beads/src/config/tuning/menu.ts（MENU_TEXTURES 新增 btnSi",
           "keywords": [
             "games",
             "beads",
@@ -145887,10 +145888,10 @@
         {
           "anchor": "§明确禁止触碰",
           "level": 3,
-          "startLine": 71,
-          "endLine": 77,
-          "tokens": 158,
-          "summary": "⛔ 任何 .scene / .prefab / .meta 手工编辑（L1；.meta 只允许 Cocos 编辑器导入生",
+          "startLine": 87,
+          "endLine": 93,
+          "tokens": 134,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 手工编辑（L1；.meta 仅限 Cocos 编辑器签发）",
           "keywords": [
             "scene",
             "prefab",
@@ -145902,10 +145903,10 @@
         {
           "anchor": "§5 Out of Scope（明确不做）",
           "level": 2,
-          "startLine": 78,
-          "endLine": 85,
-          "tokens": 140,
-          "summary": "❌ 顶栏四枚圆钮（settings/rank/signin/skins）切图重出（用户已否「丁」案）",
+          "startLine": 94,
+          "endLine": 101,
+          "tokens": 93,
+          "summary": "❌ 顶栏四枚圆钮（settings/rank/signin/skins）切图重出",
           "keywords": [
             "Out",
             "Scope",
@@ -145918,9 +145919,9 @@
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 86,
-          "endLine": 114,
-          "tokens": 445,
+          "startLine": 102,
+          "endLine": 129,
+          "tokens": 500,
           "summary": "",
           "keywords": [
             "WHEN",
@@ -145929,11 +145930,11 @@
           ]
         },
         {
-          "anchor": "§S1 缺图回落（正常主路径之基线）",
+          "anchor": "§S1 缺图回落",
           "level": 3,
-          "startLine": 88,
-          "endLine": 91,
-          "tokens": 71,
+          "startLine": 104,
+          "endLine": 107,
+          "tokens": 81,
           "summary": "WHEN Node/harness 未注册纹理（resolver 缺省 false），四侧钮调用 drawButton(",
           "keywords": [
             "WHEN",
@@ -145945,59 +145946,59 @@
           ]
         },
         {
-          "anchor": "§S2 有图位图腿",
+          "anchor": "§S2 有图位图腿（单张 + 程序化按下 + 粗体投影字）",
           "level": 3,
-          "startLine": 92,
-          "endLine": 96,
-          "tokens": 90,
-          "summary": "WHEN 测试注入 fake resolver 使 menuBitmapReady 对两键返回 true",
+          "startLine": 108,
+          "endLine": 113,
+          "tokens": 138,
+          "summary": "WHEN 测试注入 fake resolver 使 menuBitmapReady 对 MENU_TEXTURES.bt",
           "keywords": [
             "WHEN",
             "fake",
             "resolver",
             "menuBitmapReady",
-            "true",
+            "MENU_TEXTURES",
             "有图位图腿"
           ]
         },
         {
           "anchor": "§S3 边界 / 越界",
           "level": 3,
-          "startLine": 97,
-          "endLine": 100,
-          "tokens": 59,
-          "summary": "WHEN tex 只给 normal 无 pressed，或 radius/字号实参变化",
+          "startLine": 114,
+          "endLine": 117,
+          "tokens": 44,
+          "summary": "WHEN 核查 meta-menu.ts 中 MENU_TEXTURES.btnSideWood 调用",
           "keywords": [
             "WHEN",
-            "tex",
-            "normal",
-            "pressed",
-            "radius",
+            "meta",
+            "menu",
+            "MENU_TEXTURES",
+            "btnSideWood",
             "边界"
           ]
         },
         {
           "anchor": "§S4 资产与包体",
           "level": 3,
-          "startLine": 101,
-          "endLine": 106,
-          "tokens": 84,
-          "summary": "WHEN pnpm run check:assets",
+          "startLine": 118,
+          "endLine": 121,
+          "tokens": 70,
+          "summary": "WHEN pnpm run check:assets / check:cocos-mask / check:size",
           "keywords": [
             "WHEN",
             "pnpm",
             "run",
             "check",
             "assets",
-            "资产与包体"
+            "cocos"
           ]
         },
         {
           "anchor": "§S5 异常 / 不兼容",
           "level": 3,
-          "startLine": 107,
-          "endLine": 110,
-          "tokens": 33,
+          "startLine": 122,
+          "endLine": 125,
+          "tokens": 42,
           "summary": "WHEN resolver 抛错",
           "keywords": [
             "WHEN",
@@ -146009,9 +146010,9 @@
         {
           "anchor": "§验证命令",
           "level": 3,
-          "startLine": 111,
-          "endLine": 114,
-          "tokens": 59,
+          "startLine": 126,
+          "endLine": 129,
+          "tokens": 71,
           "summary": "pnpm --filter beads exec vitest run tests/menu-side-btn-bitm",
           "keywords": [
             "pnpm",
@@ -146026,17 +146027,17 @@
     },
     {
       "path": "production/specs/beads-menu-side-btn-wood/tasks.md",
-      "tokens": 2953,
-      "lines": 90,
-      "sha256": "dba73ddc561e3f4bba66795ddb8d356f908df5b0d74dd216ae8b283292f30ba5",
+      "tokens": 2463,
+      "lines": 88,
+      "sha256": "ed5122ed3ee421a8ecd1436bd409d64cc4a61c9e4ef6c16200a45571988261b6",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks — WXG-T-1337 主菜单侧钮族厚木切图（beads-menu-side-btn-wood）",
           "level": 1,
           "startLine": 1,
-          "endLine": 91,
-          "tokens": 2929,
+          "endLine": 89,
+          "tokens": 2439,
           "summary": "执行端启动指令（复制给 Trae / Qoder / Cursor / CodeBuddy / WorkBuddy）",
           "keywords": [
             "Tasks",
@@ -146097,9 +146098,9 @@
           "anchor": "§Stage D · 落码接线（工程侧，白名单内）",
           "level": 2,
           "startLine": 44,
-          "endLine": 62,
-          "tokens": 435,
-          "summary": "D1 键表：games/beads/src/config/tuning/menu.ts MENU_TEXTURES 加",
+          "endLine": 60,
+          "tokens": 521,
+          "summary": "D1 键表（2026-12-19 用户追认改档）：games/beads/src/config/tuning/menu.",
           "keywords": [
             "Stage",
             "games",
@@ -146112,8 +146113,8 @@
         {
           "anchor": "§Stage E · 全量验证与收口",
           "level": 2,
-          "startLine": 63,
-          "endLine": 69,
+          "startLine": 61,
+          "endLine": 67,
           "tokens": 122,
           "summary": "E1 pnpm run verify 全绿（27 项）；若金样意外漂移 ⇒ 停，回查是否误改程序化腿，⛔ 直接重抓。",
           "keywords": [
@@ -146127,9 +146128,9 @@
         {
           "anchor": "§Review Fix Queue（盲审端追加区；2026-12-19 一轮盲审 FAIL 追加）",
           "level": 2,
-          "startLine": 70,
-          "endLine": 91,
-          "tokens": 1376,
+          "startLine": 68,
+          "endLine": 89,
+          "tokens": 800,
           "summary": "审阅范围：1d6a18111..896849619（含规划笔 45b1cae2c 与执行端 8 笔）+ 工作树。门禁实测",
           "keywords": [
             "Review",
@@ -146143,8 +146144,8 @@
         {
           "anchor": "§返工启动指令（可复制回执行端 IDE）",
           "level": 3,
-          "startLine": 81,
-          "endLine": 91,
+          "startLine": 79,
+          "endLine": 89,
           "tokens": 293,
           "summary": "你是 production/specs/beads-menu-side-btn-wood/ 的返工执行端。加载 wxga",
           "keywords": [

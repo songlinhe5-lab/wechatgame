@@ -1,36 +1,39 @@
-# Checklist — WXG-T-1337 beads-menu-side-btn-wood
+# Checklist — WXG-T-1337 beads-menu-side-btn-wood（终态重校 2026-12-19）
 
 ## 0. 基线与归属
-- [x] Base Commit = `1d6a18111`；`git diff 1d6a18111..HEAD --stat` 全部落在 spec §4 白名单内
-- [x] 工作树并发脏件（`games/beads/package.json`、金样夹具）未被本单裹挟提交（K-045）
+- [x] Base Commit = `1d6a18111`；`git diff 1d6a18111..HEAD --name-only` 全部落在追认后的 `spec.md §4` 白名单内（零差集）
+- [x] 工作树并发脏件（`games/beads/package.json`、金样夹具 `wxg-t-298-ui-golden.json`）未被本单裹挟提交（K-045）
+- [x] 钩子自动生成件声明：`25d31e27c` 随提交由 pre-commit `build-context-index.mjs --staged-blobs` 自动重建 `memory/INDEX.md` 与 `ctx/{BUDGET.md,hot-files.md,index.json}`（非业务手改）
 
-## 1. 契约白名单（spec §4）
-- [x] 新增文件仅：2 张母版（投放件按 `pauseBoard` 先例 `[R]` 待编辑器导入）、1 个测试文件、本交接包 2 件
-- [x] 修改文件仅：`tuning/menu.ts` / `ui-widgets.ts` / `meta-menu.ts` / `dev/harness/main.ts` / 4 个镜像件 / 台账 2 件
-- [x] `drawButton` 签名变更向后兼容：缺省 `tex=undefined` 时既有调用命令流逐字节不变
+## 1. 契约白名单（spec §4 · 含用户追认 T-Fix-01/02/03）
+- [x] 新增文件仅：`ui_btn_side_wood_normal@2x.png`、`ui_btn_dialog_close@2x.png`、Cocos 投放 PNG×2 + 编辑器签发 `.meta`×2、`tests/menu-side-btn-bitmap.test.ts`、交接包 `tasks.md`/`checklist.md`（孤儿 `ui_btn_side_wood_pressed@2x.png` 已删）
+- [x] 修改文件仅：`tuning/menu.ts` / `ui-widgets.ts` / `dialog-shell.ts` / `meta-menu.ts` / `dev/harness/main.ts` / 4 镜像件 / `beads-blit-carrier.ts` / 台账 2 件（+ 钩子生成件见 §0）
+- [x] `drawButton` 与 `drawDialogClose` 签名向后兼容：缺图 / 缺省 `tex` 时命令流逐字节不变
 
 ## 2. L1–L5 红线
-- [x] L1：无手工 `.scene/.prefab/.meta`；`.meta` 均为编辑器导入产物（无编辑器 `[R]` 留档）
-- [x] L2/L3：`ui-widgets.ts` / `meta-menu.ts` 无 `cc`/DOM/`wx` 新依赖；玩法层不 import 'cc'
+- [x] L1：无手工 `.scene/.prefab/.meta`；2 份 `.meta` 均由 Cocos Creator 3.8.8 CLI 导入签发（`896849619`）
+- [x] L2/L3：`ui-widgets.ts` / `dialog-shell.ts` / `meta-menu.ts` 无 `cc`/DOM/`wx` 新依赖；玩法层不 import `'cc'`
 - [x] L4：无 `Math.random()`
-- [x] L5：渲染不改游戏状态；tex 键为常量表引用
-- [x] 热路径零分配：`SIDE_WOOD_BTN_TEX` 模块级 `Object.freeze` 常量，绘制帧零新建对象字面量
+- [x] L5：渲染不改游戏状态；tex 键均来自 `MENU_TEXTURES`
+- [x] 热路径零分配：四侧钮直传 `MENU_TEXTURES.btnSideWood` 字符串常量（已删除 `SIDE_WOOD_BTN_TEX` 对象），绘制帧零新建对象字面量
 
 ## 3. 自动化门禁
 - [x] `pnpm --filter beads exec vitest run tests/menu-side-btn-bitmap.test.ts` 绿（S1/S2/S3/S5，5/5）
 - [x] `pnpm --filter beads exec vitest run tests/ui-golden.test.ts` **11 态零漂移**（13/13）
 - [x] `tests/dialog-btn-variant.test.ts`（20/20）/ `tests/meta-menu-wall.test.ts`（32/32）绿
-- [x] `pnpm run framework:sync` 镜像一致；`pnpm run check:assets` 0 孤儿/0 断链/0 死登记（92/92）
-- [ ] `pnpm run verify`（24/27 PASS；`typecheck` / `check:cocos-mask` 已修转绿；余 `selftest:fast` 仅 `ctx:check` 既有无关项 `memory/INDEX.md` 不同源）
+- [x] `pnpm run framework:sync:check` 镜像一致；`pnpm run check:assets` 94/94（2046.0 KB，0 孤儿 / 0 断链 / 0 死登记）
+- [x] `pnpm run check:cocos-mask` 37/37 字节相同；`pnpm run check:size` beads 主包 `3165.4 KB ≤ 4096 KB`
+- [x] `pnpm run verify` 全绿（复核端与本轮收口复验，见终态提交回传）
 
 ## 4. 视觉与资产
-- [x] 母版：RGBA PNG、320×216 偶数边长、阴影留白 20px@2x 不被裁切、无字、无位移烘焙（K-131 无损）
-- [ ] 投放件：pal-256 量化预验 8,339B / 6,524B（合计 14.5KB ≤ 25KB）；`[R]` 待 Cocos 编辑器导入 `.meta` 后入 `textures/` 分包
-- [ ] harness 浏览器目检 `[R]`（待本机起 dev server 目检截图留 `temp/`）
-- [ ] 真机目检 `[R]`（物理机另单，写明阻塞与解除条件）
+- [x] 母版：`ui_btn_side_wood_normal@2x.png`（320×216 RGBA）、`ui_btn_dialog_close@2x.png`（108×108 RGBA），偶数边长、无白边、阴影不被裁切、无位移烘焙（K-131 无损）
+- [x] 孤儿母版 `ui_btn_side_wood_pressed@2x.png` 已删除（T-Fix-05）
+- [x] 投放件：pal-256 `8,339 B` + `3,393 B` = `11.5 KB ≤ 25 KB`；已落 `subpackages/textures`，主包增量 = 0（K-108 产物级取证）
+- [x] harness 浏览器目检：主菜单厚木侧钮 + 粗体投影字 + 雕刻圆木翻页钮（`final_step_26.png`）、弹窗厚木关闭叉（`final_step_34.png`），均 HTTP `200`
+- [ ] 真机扫码目检 `[R]`（物理机另单，需微信开发者工具上传密钥）
 
 ## 5. 收尾闭环
-- [x] 每阶段独立 commit（chore/feat/fix 分笔），全部署 `WXG-T-1337`，登记面同笔，钩子零绕过
-- [ ] `git push` 后以 `git ls-remote` + `git reflog show origin/develop` 取证（K-142）
-- [x] 台账：TASKS.md 1337 行 ✅ + TASKS-DETAIL.md 取证摘要
-- [x] 回传执行端报告：工具调用清单 + 各阶段验证输出 + 沉淀候选（仅系统细节级）
+- [x] 分笔独立 commit，全部署 `WXG-T-1337`，钩子零绕过
+- [x] `git push` 后以 `git ls-remote origin develop` + `git reflog show origin/develop` 取证（K-142）
+- [x] 台账：`TASKS.md` 1337 行 ✅ + `TASKS-DETAIL.md` 终态改写对齐 HEAD
+- [x] 返工队列 `T-Fix-01..06` 全清，回传复核端再审

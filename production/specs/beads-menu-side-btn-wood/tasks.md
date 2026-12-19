@@ -43,21 +43,19 @@
 
 ## Stage D · 落码接线（工程侧，白名单内）
 
-- **D1 键表**：`games/beads/src/config/tuning/menu.ts` MENU_TEXTURES 加
-  `btnSideWood: 'bitmap__ui_btn_side_wood_normal'` / `btnSideWoodPressed: 'bitmap__ui_btn_side_wood_pressed'`。
-- **D2 视图腿**：`ui-widgets.ts::drawButton` 末位可选参 `tex`（spec §3 签名）；
-  wood 分支位图腿 + 缺图回落；`meta-menu.ts` 四侧钮调用点补传
-  `{ normal: MENU_TEXTURES.btnSideWood, pressed: MENU_TEXTURES.btnSideWoodPressed }`。
+- **D1 键表**（2026-12-19 用户追认改档）：`games/beads/src/config/tuning/menu.ts` MENU_TEXTURES 加
+  `btnSideWood: 'bitmap__ui_btn_side_wood_normal'`（单张）与 `btnDialogClose: 'bitmap__ui_btn_dialog_close'`（T-Fix-01 追认）；移除 `btnSideWoodPressed`。
+- **D2 视图腿**（2026-12-19 用户追认）：`ui-widgets.ts::drawButton` 末位可选参 `tex?: ButtonTexRef`（单字符串）+ 程序化 `shadowInk` 0.16 按下叠层 + 双层 `UI_FONT.panelButton` 投影字（spec §3）；
+  `meta-menu.ts` 四侧钮直传 `MENU_TEXTURES.btnSideWood` + `drawArrow` 去黄圈与 `alpha: 0.86` 透底改深墨叠层（T-Fix-03 追认）；
+  `dialog-shell.ts::drawDialogClose` 接单张厚木叉钮位图腿（T-Fix-01 追认）。
   验证：`pnpm --filter beads exec vitest run tests/ui-golden.test.ts` ⇒ **11 态零漂移**（Node 无 resolver，S1 口径）。
-- **D3 harness**：`dev/harness/main.ts` MENU_FILE 登记两键 → `/menu-assets/buttons/…@2x.png`
-  （serve-harness 白名单已含 menu-assets 子目录则零改；否则按先例补映射）。
-  验证：浏览器 harness 主菜单目检侧钮为厚木切图 + 系统字；截图存 `temp/`。
-- **D4 Cocos 腿**：`beads-blit-carrier.ts` 登记两件（同 `btnSettings` 先例）；
-  `pnpm run framework:sync` 同步镜像。验证：`pnpm run check:assets` 0 孤儿/0 断链/0 死登记；
-  真机腿标 `[R]`（无物理机时写明阻塞与解除条件）。
+- **D3 harness**：`dev/harness/main.ts` MENU_FILE 登记 `btnSideWood`、`btnDialogClose` 及 `arrowBg/arrowIconLeft/arrowIconRight` 共 5 行。
+  验证：浏览器 harness 主菜单与弹窗目检通过（`final_step_26.png`、`final_step_34.png`）。
+- **D4 Cocos 腿**：`beads-blit-carrier.ts` 正式登记 `btnSideWood` 与 `btnDialogClose`；
+  Cocos Creator 3.8.8 CLI 构建签发 `.meta` ×2 并完成 `wechatgame` release 重建（`896849619`）。
+  验证：`pnpm run check:assets` 94/94 0 孤儿/0 断链/0 死登记；`check:cocos-mask` 37/37 字节相同。
 - **D5 定向判据**：新增 `games/beads/tests/menu-side-btn-bitmap.test.ts`：
-  S2（fake resolver ⇒ blit+text、无 rect/line、pressed 换键）、S3（四钮外调用点零 diff）、
-  S5（resolver 抛错回落不冒泡）。验证：
+  S1/S2（单张 normal ⇒ `['blit','text','text']`、pressed ⇒ `['blit','rect','text','text']`）、S3（4 处侧钮外零 diff）、S5（resolver 抛错回落不冒泡）。验证：
   `pnpm --filter beads exec vitest run tests/menu-side-btn-bitmap.test.ts tests/dialog-btn-variant.test.ts tests/meta-menu-wall.test.ts`。
 
 ## Stage E · 全量验证与收口
@@ -71,12 +69,12 @@
 
 > 审阅范围：`1d6a18111..896849619`（含规划笔 `45b1cae2c` 与执行端 8 笔）+ 工作树。门禁实测全绿（定向 70/70、`verify` 27/27），以下为**契约/白名单/台账口径**返工项；修完向用户回报后请复核端再审。
 
-- [ ] **T-Fix-01 [P0] 白名单外业务改动（对话框关闭叉）未登记**：`games/beads/src/view/dialog-shell.ts`（+ Cocos 镜像）、`MENU_TEXTURES.btnDialogClose`、`ui_btn_dialog_close@2x.png` 母版与投放件（+ `.meta`）、`dev/harness/main.ts`、`beads-blit-carrier.ts` 均不在 spec §4 白名单内。⇒ 请用户拍板二选一：①追认扩单——在 `spec.md` §2/§3/§4/§6 补齐 `drawDialogClose` 位图腿契约（pad=5 设计 px、`UI_PRESS_SINK` 位移、pressed 叠层 `alpha 0.16`、缺图回落 `drawCloseInset`）；②若未追认则 revert 该部分。验证：`git diff 1d6a18111..HEAD --name-only` 与 spec §4 零差集；`pnpm run verify` 绿。
-- [ ] **T-Fix-02 [P0] 主体契约与实现不一致（spec §3 未同步）**：spec 锁定 `tex?: { normal; pressed }` 双态图 + `woodText`/`UI_FONT.label` 文字不动；HEAD 实测为 `tex?: ButtonTexRef`（单字符串）+ `SIDE_WOOD_SHADOW_PAD=10` 外扩 + pressed 程序化 `shadowInk` 0.16 叠层 + 双层投影字（`WOOD_CONTROL_INK.confirmTextShadow`/`confirmText`、`panelButton` 字体、y-2）。⇐ 缺用户对「13da7ab78 改为单张 + 程序化按下」与文字样式的变更拍板留痕。⇒ 以 HEAD 实测改写 `spec.md` §3/§6（S2 期望改 `['blit','text','text']` / pressed `['blit','rect','text','text']`），并在 `tasks.md` Stage D 补拍板留痕。验证：spec §3 与 `games/beads/src/view/ui-widgets.ts:59-97`、`tests/menu-side-btn-bitmap.test.ts` 逐字一致。
-- [ ] **T-Fix-03 [P0] 越界行为改动（翻页钮按压态）**：`meta-menu.ts::drawArrow`（`07ff62e53`）删除 `BTN_YELLOW_HIGHLIGHT_STROKE` 外圈与 `alpha 0.86` 透底，改深墨叠层——不在原白名单「仅四侧钮调用点补 tex 实参」；`dev/harness/main.ts` 另增 `arrowBg/arrowIconLeft/arrowIconRight` 3 行（亦超「仅 MENU_FILE 两行」）。⇒ 用户拍板：追认扩单入 spec §2/§4，或 revert 此改动；若保留须同步更新 `spec.md §5 Out of Scope`/验收场景。验证：`ui-golden` 13/13 零漂移、`menu-side-btn-bitmap.test.ts` 绿。
-- [ ] **T-Fix-04 [P1] 台账交付实证与 HEAD 矛盾**：`production/TASKS-DETAIL.md` 1337 节写「`MENU_TEXTURES` 增 `btnSideWood`/`btnSideWoodPressed`、`tex?: ButtonTexPair`、`SIDE_WOOD_BTN_TEX` 冻结常量、carrier 暂注释」——HEAD 实为单键 `btnSideWood`、`ButtonTexRef`、无 pressed 键、carrier 2 条已启用。⇒ 改写为终态实测（含 `896849619` 编辑器签发 `.meta` 2 件入库、`check:assets` 94 件 / 2046.0 KB、`verify` 27/27、`checklist` 未勾项现状）。验证：`pnpm run check:tasks` 绿。
-- [ ] **T-Fix-05 [P2] 孤儿母版**：`games/beads/design/art/final/assets/menu/buttons/ui_btn_side_wood_pressed@2x.png`（320×216，57KB）在单张纹理改档后零引用。⇒ 删除，或在设计资产 README 标「留档未接线」并说明。验证：全仓 grep 零代码引用、`check:assets` 无新增告警。
-- [ ] **T-Fix-06 [P2] 勾选与生成件留痕**：`checklist.md` 将「新增文件仅…」「修改文件仅…」勾 `[x]` 但实际含 dialog close/arrow/memory 等白名单外件（勾选须以真实 `git diff` 为准）；`25d31e27c` 顺带入库 `memory/INDEX.md` 与 `ctx/{BUDGET.md,hot-files.md,index.json}` 生成件（非业务，建议后续在报告声明来源以守 K-045）。⇒ 随 T-Fix-01/03 结论重校 checklist；无需再改代码。
+- [x] **T-Fix-01 [P0] 白名单外业务改动（对话框关闭叉）**：2026-12-19 用户拍板 **追认扩单**；已补齐 `spec.md` §2/§3/§4/§6（`drawDialogClose` 位图腿、`MENU_TEXTURES.btnDialogClose`、母版/投放件/`.meta`）。
+- [x] **T-Fix-02 [P0] 主体契约与实现不一致（spec §3 未同步）**：2026-12-19 用户拍板 **追认扩单**；已按 HEAD 实测改写 `spec.md` §3/§6（单张 `ButtonTexRef` + `SIDE_WOOD_SHADOW_PAD=10` + pressed `shadowInk 0.16` 叠层 + `UI_FONT.panelButton` 双层投影字）并在本文件 Stage D 补留痕。
+- [x] **T-Fix-03 [P0] 越界行为改动（翻页钮按压态 + harness 箭头 3 行）**：2026-12-19 用户拍板 **追认扩单**；已补入 `spec.md` §2/§3/§4。
+- [x] **T-Fix-04 [P1] 台账交付实证与 HEAD 矛盾**：已将 `production/TASKS-DETAIL.md` 1337 节与 `TASKS.md` 行改写为终态实测（含 `896849619`、94 件 / 2046.0 KB、主包 3165.4 KB、孤儿母版已删）。
+- [x] **T-Fix-05 [P2] 孤儿母版**：2026-12-19 用户拍板 **删除**；已删除 `games/beads/design/art/final/assets/menu/buttons/ui_btn_side_wood_pressed@2x.png`，全仓零引用。
+- [x] **T-Fix-06 [P2] 勾选与生成件留痕**：已按真实 `git diff 1d6a18111..HEAD` 重校 `checklist.md`，并在 spec §4 / TASKS-DETAIL 显式声明 pre-commit 自动重建的 `memory/INDEX.md` 与 `ctx/{BUDGET.md,hot-files.md,index.json}`。
 
 ### 返工启动指令（可复制回执行端 IDE）
 
