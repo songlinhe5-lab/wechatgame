@@ -84019,17 +84019,17 @@
     },
     {
       "path": "production/BACKLOG.md",
-      "tokens": 12694,
-      "lines": 58,
-      "sha256": "e4dfa18d38d25ac0d532d94692c542d6ca04cbc318aeca949f352777d62a1684",
+      "tokens": 12068,
+      "lines": 49,
+      "sha256": "81665ac5ec2896884b3ea67611577484a76368c227ebec38511b3f1ca89eb6be",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§未排期提案与留档（BACKLOG）",
           "level": 1,
           "startLine": 1,
-          "endLine": 59,
-          "tokens": 12682,
+          "endLine": 50,
+          "tokens": 12056,
           "summary": "从 production/TASKS.md 拆出（WXG-T-407，2026-10-26 用户裁「拆 BACKLOG ",
           "keywords": [
             "BACKLOG",
@@ -108587,9 +108587,9 @@
     },
     {
       "path": "production/plans/2026-12-14-beads-phase1-launch-roadmap.md",
-      "tokens": 4649,
+      "tokens": 4906,
       "lines": 103,
-      "sha256": "0eaf406b8a6a2f5a9b122f4baf7d5d67f1d9bf22b41bc52f37e290b58de47542",
+      "sha256": "745e507700d2984421f3e2b8ce0213812067e12637784763fc027b03933ab919",
       "tier": "normal",
       "sections": [
         {
@@ -108597,7 +108597,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 104,
-          "tokens": 4627,
+          "tokens": 4883,
           "summary": "创建日期：2026-12-14 · 关联任务号：WXG-T-1270",
           "keywords": [
             "Master",
@@ -108638,7 +108638,7 @@
           "level": 2,
           "startLine": 47,
           "endLine": 97,
-          "tokens": 3201,
+          "tokens": 3398,
           "summary": "任务量刻度：S（≤0.5 天）｜M（1–2 天）｜L（3–5 天）｜外部（平台/行政周期）",
           "keywords": [
             "可勾选执行清",
@@ -108684,7 +108684,7 @@
           "level": 3,
           "startLine": 61,
           "endLine": 78,
-          "tokens": 1883,
+          "tokens": 1928,
           "summary": "[x] 2.1 WXG-T-1270（Part A · WXG-T-1228 落码批） 〔P0 · S · 工程〕道具价",
           "keywords": [
             "WXG",
@@ -108700,7 +108700,7 @@
           "level": 3,
           "startLine": 79,
           "endLine": 89,
-          "tokens": 587,
+          "tokens": 739,
           "summary": "三轨解耦拆分与并行总控（2026-12-18 拍板 甲/甲/甲/甲）：详见 [2026-12-18-beads-phas",
           "keywords": [
             "beads",
