@@ -1,5 +1,5 @@
 /**
- * 主菜单侧钮族厚木切图位图腿定向判据（`WXG-T-1337` · spec §6 S1/S2/S3/S5）。
+ * 主菜单侧钮族厚木切图位图腿定向判据（`WXG-T-1337` · 单张 normal + 程序化按下高亮）。
  */
 import { describe, expect, it, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -11,14 +11,11 @@ import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
 import { setMenuBitmapResolver } from '../src/view/bitmap-ready.js';
 import { DEFAULT_PALETTE } from '../src/view/palette.js';
 import { UI_FONT } from '../src/view/ui-theme.js';
-import { drawButton, type ButtonTexPair } from '../src/view/ui-widgets.js';
+import { drawButton } from '../src/view/ui-widgets.js';
 
 const SRC_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../src');
 
-const SIDE_TEX: ButtonTexPair = {
-    normal: MENU_TEXTURES.btnSideWood,
-    pressed: MENU_TEXTURES.btnSideWoodPressed,
-};
+const SIDE_TEX = MENU_TEXTURES.btnSideWood;
 
 function makeBuilder(): RenderModelBuilder {
     const b = new RenderModelBuilder(DESIGN_W, DESIGN_H);
@@ -30,7 +27,7 @@ afterEach(() => {
     setMenuBitmapResolver(undefined);
 });
 
-describe('WXG-T-1337 · 侧钮族厚木切图位图腿', () => {
+describe('WXG-T-1337 · 侧钮族厚木切图单张位图腿（程序化按下高亮）', () => {
     it('S1: 缺图（resolver 缺省 false）时，传 tex 与不传 tex 的命令流逐字节全等', () => {
         const bWithout = makeBuilder();
         drawButton(bWithout, DEFAULT_PALETTE, 24, 100, 140, 88, 'wood', UI_CONTAINER.radiusCard, '看演示', UI_FONT.label, false, false, true);
@@ -45,8 +42,8 @@ describe('WXG-T-1337 · 侧钮族厚木切图位图腿', () => {
         expect(cmdsWith.map((c) => c.kind)).toEqual(['rect', 'line', 'line', 'text']);
     });
 
-    it('S2: 有图时发 1 条 blit（含 10px 阴影留白外扩）+ 1 条 text（woodText），无 rect / line', () => {
-        setMenuBitmapResolver((id) => id === SIDE_TEX.normal || id === SIDE_TEX.pressed);
+    it('S2: 常态有图时发 1 条 blit（含 10px 阴影留白外扩）+ 投影粗体系统字，无 rect / line', () => {
+        setMenuBitmapResolver((id) => id === SIDE_TEX);
 
         const b = makeBuilder();
         drawButton(b, DEFAULT_PALETTE, 24, 100, 140, 88, 'wood', UI_CONTAINER.radiusCard, '看演示', UI_FONT.label, false, false, true, SIDE_TEX);
@@ -55,7 +52,7 @@ describe('WXG-T-1337 · 侧钮族厚木切图位图腿', () => {
         expect(cmds.map((c) => c.kind)).toEqual(['blit', 'text', 'text']);
         expect(cmds[0]).toMatchObject({
             kind: 'blit',
-            textureId: MENU_TEXTURES.btnSideWood,
+            textureId: SIDE_TEX,
             x: 14,
             y: 90,
             w: 160,
@@ -79,8 +76,8 @@ describe('WXG-T-1337 · 侧钮族厚木切图位图腿', () => {
         });
     });
 
-    it('S2: pressed 态切 pressed 键且保留调用方传入的 pressDy 位移；缺 pressed 键则回落 normal 键', () => {
-        setMenuBitmapResolver((id) => id === SIDE_TEX.normal || id === SIDE_TEX.pressed);
+    it('S2: pressed 态复用 normal 纹理并叠程序化暗影 rect（保留 pressDy 位移，免第二张高亮图）', () => {
+        setMenuBitmapResolver((id) => id === SIDE_TEX);
         const bPressed = makeBuilder();
         drawButton(
             bPressed,
@@ -99,27 +96,24 @@ describe('WXG-T-1337 · 侧钮族厚木切图位图腿', () => {
             SIDE_TEX,
         );
         const cmdsPressed = bPressed.end().commands;
-        expect(cmdsPressed.map((c) => c.kind)).toEqual(['blit', 'text', 'text']);
+        expect(cmdsPressed.map((c) => c.kind)).toEqual(['blit', 'rect', 'text', 'text']);
         expect(cmdsPressed[0]).toMatchObject({
             kind: 'blit',
-            textureId: MENU_TEXTURES.btnSideWoodPressed,
+            textureId: SIDE_TEX,
             y: 100 - UI_PRESS_SINK - 10,
         });
-
-        setMenuBitmapResolver((id) => id === SIDE_TEX.normal);
-        const bFallback = makeBuilder();
-        drawButton(bFallback, DEFAULT_PALETTE, 24, 100, 140, 88, 'wood', UI_CONTAINER.radiusCard, '展厅', UI_FONT.label, true, false, true, SIDE_TEX);
-        expect(bFallback.end().commands[0]).toMatchObject({
-            kind: 'blit',
-            textureId: MENU_TEXTURES.btnSideWood,
+        expect(cmdsPressed[1]).toMatchObject({
+            kind: 'rect',
+            fill: DEFAULT_PALETTE.shadowInk,
+            alpha: 0.16,
+            radius: UI_CONTAINER.radiusCard,
         });
     });
 
-    it('S3: meta-menu.ts 仅四枚侧钮传 SIDE_WOOD_BTN_TEX，CTA start 保持无 tex', () => {
+    it('S3: meta-menu.ts 仅四枚侧钮传 MENU_TEXTURES.btnSideWood，CTA start 保持无 tex', () => {
         const src = readFileSync(resolve(SRC_ROOT, 'view/meta-menu.ts'), 'utf8');
-        const matches = src.match(/SIDE_WOOD_BTN_TEX/g) ?? [];
-        // 1 次常量定义 + 4 处侧钮调用点
-        expect(matches.length).toBe(5);
+        const matches = src.match(/MENU_TEXTURES\.btnSideWood\b/g) ?? [];
+        expect(matches.length).toBe(4);
         expect(src).toMatch(/g\.ctaBox\.h,\s*'accent',\s*14,\s*label\('start',\s*data\),\s*UI_FONT\.button,\s*ctaPressed\);/);
     });
 

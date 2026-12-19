@@ -21,12 +21,6 @@ import type { AnchoredMenuGeo } from './meta-layout';
 import type { Box, MetaBossState, MetaViewData } from './meta-types';
 import { heartBarLabel, isPressed, label, menuBitmapReady, pressDy } from './meta-widgets';
 
-/** `[WXG-T-1337]` 侧钮族厚木切图双态键对（模块级冻结，热路径零分配）。 */
-const SIDE_WOOD_BTN_TEX = Object.freeze({
-    normal: MENU_TEXTURES.btnSideWood,
-    pressed: MENU_TEXTURES.btnSideWoodPressed,
-});
-
 /**
  * 资源条（❤ 8/8 ｜ 0 ⊙）。
  *
@@ -725,21 +719,21 @@ export function drawMenuAnchored(
     }
     // `[WXG-T-993]` EP15 机器人演示入口：CTA 左侧同底纸钮（文案读令牌表；无可用演示 ⇒ shell 零事件）。
     // `[WXG-T-1336]` 用户拍板方案 A：侧钮族 paper→wood 档（暖木面 + 受光/承重线）。
-    // `[WXG-T-1337]` 侧钮族厚木切图双态位图腿（缺图自动回落程序化腿，文字恒系统字）。
+    // `[WXG-T-1337]` 侧钮族厚木切图单张位图腿（按下态走程序化叠层，缺图自动回落程序化腿，文字恒系统字）。
     const demoPressed = isPressed(data, 'bot-demo');
     drawButton(builder, palette, g.demoBox.x, g.demoBox.y + pressDy(data, demoPressed),
         g.demoBox.w, g.demoBox.h, 'wood', UI_CONTAINER.radiusCard,
-        label('bot-demo', data), UI_FONT.label, demoPressed, false, true, SIDE_WOOD_BTN_TEX);
+        label('bot-demo', data), UI_FONT.label, demoPressed, false, true, MENU_TEXTURES.btnSideWood);
     // `[WXG-T-1186]` 展厅钮与左侧「看演示」镜像，共用侧钮族厚木切图。
     const galleryPressed = isPressed(data, 'open-gallery');
     drawButton(builder, palette, g.galleryBox.x, g.galleryBox.y + pressDy(data, galleryPressed),
         g.galleryBox.w, g.galleryBox.h, 'wood', UI_CONTAINER.radiusCard,
-        label('open-gallery', data), UI_FONT.label, galleryPressed, false, true, SIDE_WOOD_BTN_TEX);
+        label('open-gallery', data), UI_FONT.label, galleryPressed, false, true, MENU_TEXTURES.btnSideWood);
     // `[WXG-T-1190 · TODO-MT-04]` 每日钮（Q2=A）：展厅正上方叠放，共用侧钮族厚木切图。
     const dailyPressed = isPressed(data, 'open-daily');
     drawButton(builder, palette, g.dailyBox.x, g.dailyBox.y + pressDy(data, dailyPressed),
         g.dailyBox.w, g.dailyBox.h, 'wood', UI_CONTAINER.radiusCard,
-        label('open-daily', data), UI_FONT.label, dailyPressed, false, true, SIDE_WOOD_BTN_TEX);
+        label('open-daily', data), UI_FONT.label, dailyPressed, false, true, MENU_TEXTURES.btnSideWood);
     // 未完成当日 ⇒ 右上小红点（画法对齐签到红点：`palette.danger` + `MENU_SIGNIN_DOT_R`，零新色）。
     // `daily` 缺省（无 meta 宿主）⇒ 恒视为未完成（红点常驻，点击仍可由壳层放行弹窗）。
     if (data.daily === undefined || data.daily === null || !data.daily.clearedToday) {
@@ -757,7 +751,7 @@ export function drawMenuAnchored(
         const annPressed = isPressed(data, 'open-announcements');
         drawButton(builder, palette, g.announcementsBox.x, g.announcementsBox.y + pressDy(data, annPressed),
             g.announcementsBox.w, g.announcementsBox.h, 'wood', UI_CONTAINER.radiusCard,
-            label('open-announcements', data), UI_FONT.label, annPressed, false, true, SIDE_WOOD_BTN_TEX);
+            label('open-announcements', data), UI_FONT.label, annPressed, false, true, MENU_TEXTURES.btnSideWood);
     }
     // `[WXG-T-432]` 好友榜入口原为 CTA 左侧纸钮（T1 纸面 + 文字），`WXG-T-487` 上提为顶栏圆钮，
     // 绘制已并入 `drawTopbar`（第四枚），此处不再画左下文字钮。

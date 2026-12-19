@@ -780,11 +780,10 @@ export const MENU_TEXTURES = {
    */
   btnSettings: 'bitmap__ui_btn_settings_9s',
   /**
-   * `[WXG-T-1337]` 主菜单侧钮族厚木切图（无字双态；320×216 @2x = 280×176 钮体 + 四边 20px 阴影留白）。
-   * 四枚侧钮（看演示/展厅/每日/公告）共用，文字恒系统字 `woodText` 运行时叠加。
+   * `[WXG-T-1337]` 主菜单侧钮族厚木切图（无字单张；320×216 @2x = 280×176 钮体 + 四边 20px 阴影留白）。
+   * 四枚侧钮（看演示/展厅/每日/公告）共用，按下态走程序化高亮叠层（与 CTA/顶栏圆钮同口径），文字恒系统字。
    */
   btnSideWood: 'bitmap__ui_btn_side_wood_normal',
-  btnSideWoodPressed: 'bitmap__ui_btn_side_wood_pressed',
   /**
    * 设置项 cell（Figma `设置页面` 抠图层 · 设置项cell，2026-11-14 从 Figma REST 原图导出）：
    * 图标 ≈ 97×103 ~ 113×115 RGBA，开关 168×95 RGBA。宿主未注册 ⇒ 缺图腿（不画图标 / 程序化开关）。
