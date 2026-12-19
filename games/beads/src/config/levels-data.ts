@@ -12829,7 +12829,7 @@ export const LEVELS_DATA: LevelsData = {
     {
       uid: "L00141",
       id: 139,
-      name: "魔法药水瓶",
+      name: "玻璃药水瓶",
       cols: 25,
       rows: 25,
       time: 149,
