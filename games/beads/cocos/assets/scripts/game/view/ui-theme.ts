@@ -35,6 +35,11 @@ export const UI_FONT = {
      */
     detailTitle: 'bold 64px sans-serif',
     /**
+     * `[WXG-T-1344]` 关卡详情星行文字回退档 48 粗体（星位放大到 58×60 后，`UI_FONT.cell` 22 档在
+     * 198 宽星行里太小、不显「放大突出」）；仅位图缺省时用（在册时走 58×60 blit）。
+     */
+    detailStar: 'bold 48px sans-serif',
+    /**
      * `[WXG-T-602]` 计数角标 14 粗体（Figma 道具可用数 24×24 chip 内 14 Inter Bold）。
      * 属**数字徽章**而非正文：高对比（深底亮字）下 14 可读；⛔ 不当正文档外溢。
      */

@@ -296,9 +296,7 @@ export interface MetaViewData {
      * `[WXG-T-601]` 关卡详情弹窗（选关卡卡 → 详情 → 开始）：
      * `detailLevelIndex` = 展示中的关（0-based，缺省/`-1` = 未开）；`detailLevel` = 该关引用
      * （shell 在 `pick-level` 时从 `_wallBaseLevels` 解析，视图 ⛔ 自查关表，同 {@link wallLevels} 约束）。
-     * `powerupStocks` = 三道具可用数（熨斗/筛子/扫帚各 0..1，账号级免费每型 1 次 ⇒ 未用=1），
-     * shell 从 `meta.powerupFreeUsed` 三布尔派生（预分配常量表，零逐帧分配）。
-     * 三字段均可选（缺省 = 未开详情 ⇒ 视图零命令），单测 mock 免补。
+     * 均可选（缺省 = 未开详情 ⇒ 视图零命令），单测 mock 免补。
      */
     /**
      * `[WXG-T-602]` 详情副标题用**大关名**（`ARCS[levelsArc].title`，如「曼陀罗」）；
@@ -311,8 +309,8 @@ export interface MetaViewData {
      */
     readonly detailTierLabel?: string;
     /**
-     * `[WXG-T-1179]` 详情橱窗说明行「N色·M豆」的精确色数/总豆数（`difficultyOf(level).c/.n`），
-     * shell 开详情时与 {@link detailTierLabel} 同批投影，视图 ⛔ 自查关表（L5）。任一缺省 ⇒ 不画说明行。
+     * `[WXG-T-1179]` 详情第三行「N色·M豆 · 约 X 分钟」的精确色数/总豆数（`difficultyOf(level).c/.n`），
+     * shell 开详情时与 {@link detailTierLabel} 同批投影，视图 ⛔ 自查关表（L5）。任一缺省 ⇒ 无色豆段（只显约时长）。
      */
     readonly detailColorCount?: number;
     readonly detailBeadCount?: number;
@@ -320,7 +318,6 @@ export interface MetaViewData {
     readonly detailDemo?: boolean;
     readonly detailLevelIndex?: number;
     readonly detailLevel?: BeadsLevelRaw;
-    readonly powerupStocks?: readonly number[];
     /**
      * `[WXG-T-1231]` 详情木牌匠人订单胶囊（**零热区**只读展示）：仅当该关**已 3★** 时由
      * shell 投影；未满 3★ / 关闭详情恒 `undefined` ⇒ 零图元、金样本零漂移。

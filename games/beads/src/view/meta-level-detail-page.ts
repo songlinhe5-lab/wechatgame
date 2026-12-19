@@ -1,6 +1,7 @@
 /**
  * `[WXG-T-602]` 关卡详情弹窗（Figma「关卡详情弹窗 v25b」· 文件 `PBIK3RbfGlfzFsAnd97ZsP` · 节点 `92:36`）：
- * 木牌容器 + 板标题 + 副标题（大关名·第 N 关）+ 橱窗缩略 + 星级行 + 时限 + 道具行 + 开始 / 返回。
+ * 木牌容器 + 板标题 + 副标题（大关名·第 N 关）+ 橱窗缩略 + 三行信息（星行放大 / 难度 / 色豆·时长）+ 开始。
+ * `[WXG-T-1344]` 用户 2026-12-19 令：**不放道具信息**；第一行三颗星放大突出、第二行难度、第三行其它信息。
  *
  * `[WXG-T-1220 §3.1-1 / §3.2-2]` 包 2：外壳切 `drawDialogTemplate('tall', 0 钮, clipContent:true)`
  * —— 底板 / 标题 / 右上 ✕ / 动效全由模版托管；内容带落位改读 `levelDetailBand()`
@@ -9,19 +10,17 @@
  * ⇒ 逐帧 `setSiblingIndex`（详见 `drawLevelDetailPage` 内注释与 carrier 探针）。
  * 数值单源 = `config/tuning/level-detail.ts::LEVEL_DETAIL_CONTENT_BAND`（⛔ 本文件不另写数字）。
  * 位图缺省腿：木牌 → 纸面板、开始 → 通用主钮、星 → `STAR_LABELS` 文字 —— **同几何换皮**，⛔ 不做第二套版式。
- * 数据腿：`MetaViewData.detailLevelIndex` / `detailLevel` / `detailChapterTitle` / `powerupStocks` / `starsByLevel`（L5）。
+ * 数据腿：`MetaViewData.detailLevelIndex` / `detailLevel` / `detailChapterTitle` / `starsByLevel` / `detailTierLabel` / `detailColorCount` / `detailBeadCount`（L5；道具存量不再消费）。
  */
 
-import { BEAD_GAP, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXTURES, POWERUP_TILE_TEXTURES, POWERUP_TYPES } from '../config/tuning.js';
+import { BEAD_GAP, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXTURES } from '../config/tuning.js';
 import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
 import { type RenderModelBuilder } from '@wxgame/framework';
-import { POWERUP_LABELS } from '../systems/powerups.js';
 import { withAlpha, type BeadsPalette } from './palette.js';
 import { UI_FONT } from './ui-theme.js';
 import { drawBeadFace } from './menu-signage.js';
 import { STAR_LABELS, isPressed, label, menuBitmapReady } from './meta-widgets.js';
 import { drawButton } from './ui-widgets.js';
-import { estimateLabelWidth } from './wood-controls.js';
 // `[WXG-T-1220]` 包 2：外壳四件直调退场，整版走 `drawDialogTemplate` 唯一入口。
 import { computeDialogLayout, drawDialogTemplate, type DialogBox, type DialogExtraButtonSpec } from './dialog-template.js';
 import { levelDetailBand } from './meta-layout.js';
@@ -32,32 +31,6 @@ const GEO = LEVEL_DETAIL_GEO;
 
 /** 星级行合宽（3 枚 + 两缝）与中轴；文字回退档据此居中。 */
 const STARS_W = GEO.stars.count * GEO.stars.size + (GEO.stars.count - 1) * GEO.stars.gap;
-/**
- * `[T-Fix-04]` 难度 / 时长双标签的**相对内容中轴偏移**（稿面绝对 x 以 `DESIGN_W / 2` 为中轴）
- * ⇒ 随牌严格居中，⛔ 钉死稿面绝对 x（高屏 / 不同内容宽时错位）；模块级派生，帧内零算。
- *
- * **[WXG-T-1248 R4 · 2026-12-12]** **±155 → ±140**：三列同排（色豆 / 难度 / 时长）自详情页
- * 信息带重排起落在 **469 宽橱窗**内，玻璃内腔 ≈422（半宽 211 = `thumbFit.w/2 + 31`，
- * 见 `level-detail.ts::thumbFit` 注的资源实扫），而 ±155 是**旧 581 木牌档**的列距。
- * 真机截图标定实测（1128×2444，牌外缘 x∈[128,970] ⇒ 1 设计px = 1.4492 屏幕px）：
- * 三列合跨 **±210**，距玻璃内墙只剩 **1.0 / 3.2 px** ⇒ 用户报「信息内容超过了面板」。
- * 逐关实测 207 关最坏档 = `难度：超难` 110 / `约 12 分钟` 105.6 / 色豆列（带空格）158：
- * 同时守住「两侧 ≥16」与「两两列间 ≥16」需 `d ≥ 154.5` 且 `d ≤ 141` ⇒ **旧文案下无解**。
- * 故同批把色豆行 **4 个空格全去**（`13色·731豆`，−28.2 px，与海报卡 `poster-share` 无空格档同口径），
- * d = 138 ⇒ 外缘 ±193（墙距 18）、列间 18.1 / 20.3 ✓。判据住
- * `tests/detail-pause-assist.test.ts` Scenario 1（逐关实测，⛔ 不写死关数）。
- * ponytail: 豆数进 4 位（≥1000）⇒ 列间净距掉到 11.7 < 16，本档失效，须撤三列同排。
- */
-export const DIFFICULTY_DX = -150;
-export const TIME_DX = 150;
-
-/**
- * 道具徽章单字（**仅**位图缺省腿用；切图在册时整行 blit）。
- * 由 `POWERUP_LABELS` 一次派生 ⇒ 顺序 / 首字与道具系统同源，模块级只算一次（帧内零分配）。
- */
-const ITEM_GLYPHS: readonly string[] = POWERUP_TYPES.map((t) => POWERUP_LABELS[t].slice(0, 1));
-/** `powerupStocks` 缺省档（单测 mock / 未投影 ⇒ 三枚全可用）。 */
-const POWERUP_STOCKS_DEFAULT: readonly number[] = POWERUP_TYPES.map(() => 1);
 
 /**
  * 热路径零分配：`drawDialogTemplate` 内容回调为模块级函数 ⇒ 页面入参经模块级槽位
@@ -142,8 +115,8 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
         true,
     );
 
-    // 星级行：得星 = 实心金，未得 = 空心描边（`[WXG-T-1220]` 顶缘 = `band.starsTop`，水平中轴随 band.cx）；
-    // 缺图 ⇒ 文字档同位居中。
+    // `[WXG-T-1344]` 第一行星级行（放大突出：58×60、净距 12；`band.starsTop` 为顶缘，水平中轴随 band.cx）；
+    // 得星 = 实心金，未得 = 空心描边；缺图 ⇒ 文字档同位居中。
     const stars = data.starsByLevel[levelIdx] ?? 0;
     const s = GEO.stars;
     const starsX = band.cx - STARS_W / 2;
@@ -167,36 +140,28 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
             STAR_LABELS[stars] ?? STAR_LABELS[0]!,
             {
                 fill: stars > 0 ? palette.plateTitleInk : palette.textDim,
-                font: frameFont(geo, UI_FONT.cell),
+                font: frameFont(geo, UI_FONT.detailStar),
                 align: 'center',
                 baseline: 'middle',
             },
         );
     }
 
-    // `[WXG-T-1135]` 双标签同一行（band.infoCy）：难度 = 色数档（shell 投影，缺省不画）；
-    // 工作量 = 约时长。两列均**居中锚**于 `cx ± DX`（⛔ 一列左缘锚会随文案长度错位），
-    // 列距预算与真机实测依据见 {@link DIFFICULTY_DX}。
+    // `[WXG-T-1344]` 第二行难度信息（`band.infoCy`，严格居中于 band.cx）：色数档由 shell 投影
+    // `detailTierLabel`（缺省不画，⛔ 视图自查关表）。
     if (data.detailTierLabel) {
-        builder.text(frameX(geo, band.cx + DIFFICULTY_DX), frameY(geo, band.infoCy), `难度：${data.detailTierLabel}`, {
+        builder.text(frameX(geo, band.cx), frameY(geo, band.infoCy), `难度：${data.detailTierLabel}`, {
             fill: palette.plateTitleInk,
             font: frameFont(geo, UI_FONT.cell),
             align: 'center',
             baseline: 'middle',
         });
     }
-    const minutes = Math.max(1, Math.round(level.time / 60));
-    builder.text(frameX(geo, band.cx + TIME_DX), frameY(geo, band.infoCy), `约 ${minutes} 分钟`, {
-        fill: palette.plateTitleInk,
-        font: frameFont(geo, UI_FONT.cell),
-        align: 'center',
-        baseline: 'middle',
-    });
 
     // `[WXG-T-1231]` 匠人订单胶囊（只读、**零热区**）：仅当该关已 3★（shell 投影
     // `detailArtisanOrder`）时画；未满 3★ / 关闭详情恒 undefined ⇒ 零图元、金样本零漂移。
-    // 几何：`orderCy = showcaseY + 193` = `infoCy(152)+11` 与 `trayY(223)` 净空带正中
-    //（上下各 ≥13px）；宽 396（半宽 198 ≤ 211 玻璃橱窗内腔）、高 34、圆角 17，
+    // 几何：`orderCy = showcaseY + 193` 落在星行顶缘（`showcaseY + 158`）与珠面底缘 `trayY`（`+223`）
+    // 之间的净空带（上下各 ≥13px）；宽 396（半宽 198 ≤ 211 玻璃橱窗内腔）、高 34、圆角 17，
     // 全量 `frame*` 换算（K-186：缩放帧不得漏裸常量）。烫金 = 已达成 / 暖木 = 未达成。
     const order = data.detailArtisanOrder;
     if (order !== undefined) {
@@ -222,67 +187,21 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
         });
     }
 
-    // `[WXG-T-1179]` 橱窗说明行「N色·M豆」：两字段齐才画（shell 投影，⛔ 视图自查关表）；
-    // 中心 = 橱窗轴（band.cx），⛔ 不读 largeText（同 §13 双标签判例）。
-    // `[WXG-T-1248 R4]` 去字段内外全部 4 个空格（−28.2 px）——三列同排的横向预算见 {@link DIFFICULTY_DX}；
-    // ⛔ 改本串须同批改 `detail-pause-assist` 越框门内的构造串（门测的是串宽，不是命令流）。
-    if (data.detailColorCount !== undefined && data.detailBeadCount !== undefined) {
-        builder.text(
-            frameX(geo, band.cx),
-            frameY(geo, band.captionCy),
-            `${data.detailColorCount}色·${data.detailBeadCount}豆`,
-            {
-                fill: palette.plateTitleInk,
-                font: frameFont(geo, UI_FONT.cell),
-                align: 'center',
-                baseline: 'middle',
-            },
-        );
-    }
-
-    // `[WXG-T-1344]` 道具行（紧凑单行）：40px 透明底小图标 + 首字库存标签（`熨1`），
-    // 中轴随 band.cx；0 档标签转灰（「已用」）。宽度按同序文本估算，整组严格居中。
-    const stocks = data.powerupStocks ?? POWERUP_STOCKS_DEFAULT;
-    const it = GEO.items;
-    const itemY = band.itemsTop - it.size;
-    const itemCy = band.itemsTop - it.size / 2;
-    let totalW = 0;
-    for (let i = 0; i < POWERUP_TYPES.length; i++) {
-        const label = `${ITEM_GLYPHS[i]!}${stocks[i] ?? 0}`;
-        totalW += it.size + it.iconTextGap + estimateLabelWidth(label, UI_FONT.cell);
-        if (i > 0) totalW += it.gap;
-    }
-    let cursorX = band.cx - totalW / 2;
-    for (let i = 0; i < POWERUP_TYPES.length; i++) {
-        const x = frameX(geo, cursorX);
-        const y = frameY(geo, itemY);
-        const size = frameLen(geo, it.size);
-        const iconId = POWERUP_TILE_TEXTURES[POWERUP_TYPES[i]!];
-        // 图标纹理为透明底（非旧「木框 + 米底」整格），可直接以小尺寸 blit；缺图 ⇒ 程序化圆底 + 单字。
-        if (menuBitmapReady(iconId)) {
-            builder.blit(iconId, x, y, size, size);
-        } else {
-            const cx = x + size / 2;
-            const cy = y + size / 2;
-            builder.circle(cx, cy, frameLen(geo, it.size / 2), { fill: palette.slot, stroke: palette.slotBorder, lineWidth: frameLen(geo, 2) });
-            builder.text(cx, cy, ITEM_GLYPHS[i]!, {
-                fill: palette.text,
-                font: frameFont(geo, UI_FONT.cell),
-                align: 'center',
-                baseline: 'middle',
-            });
-        }
-        const n = stocks[i] ?? 0;
-        const label = `${ITEM_GLYPHS[i]!}${n}`;
-        builder.text(frameX(geo, cursorX + it.size + it.iconTextGap), frameY(geo, itemCy), label, {
-            fill: n > 0 ? palette.plateTitleInk : palette.textDim,
-            font: frameFont(geo, UI_FONT.cell),
-            align: 'left',
-            baseline: 'middle',
-        });
-        cursorX += it.size + it.iconTextGap + estimateLabelWidth(label, UI_FONT.cell);
-        if (i < POWERUP_TYPES.length - 1) cursorX += it.gap;
-    }
+    // `[WXG-T-1344]` 第三行其它信息（`band.captionCy`，严格居中于 band.cx）：色数 / 豆数 + 约时长合并为
+    // 单串（`N色·M豆 · 约 X 分钟`）；色豆字段缺省 ⇒ 只显约时长（shell 投影，⛔ 视图自查关表 / 不读 largeText）。
+    // 无空格色豆口径沿用 `[WXG-T-1248 R4]`；⛔ 改本串须同批改 `detail-pause-assist` 越框门内的构造串。
+    const minutes = Math.max(1, Math.round(level.time / 60));
+    const timeText = `约 ${minutes} 分钟`;
+    const caption =
+        data.detailColorCount !== undefined && data.detailBeadCount !== undefined
+            ? `${data.detailColorCount}色·${data.detailBeadCount}豆 · ${timeText}`
+            : timeText;
+    builder.text(frameX(geo, band.cx), frameY(geo, band.captionCy), caption, {
+        fill: palette.plateTitleInk,
+        font: frameFont(geo, UI_FONT.cell),
+        align: 'center',
+        baseline: 'middle',
+    });
 
     // 「开始」：稿 326×154 整枚烘字，底缘贴内容框底（band.startX/startY 单源）；
     // 缺图 ⇒ 通用主钮同几何（文案走 `label()` 令牌表）。

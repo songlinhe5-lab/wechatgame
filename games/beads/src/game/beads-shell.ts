@@ -211,15 +211,6 @@ export interface Lv04Handle {
     clear(): void;
 }
 
-/**
- * `[WXG-T-601]` 关卡详情道具行角标的 8 档预分配常量表（索引 = 已用位图
- * `window*4 + random*2 + tray`，0 = 三枚全可用 1）。角标档位 = 0/1 两态 ⇒
- * 表覆盖全域、帧内零分配（L5：UI 不逐帧建集合）。
- */
-const POWERUP_STOCKS_TABLES: readonly (readonly number[])[] = [
-    [1, 1, 1], [1, 1, 0], [1, 0, 1], [1, 0, 0], [0, 1, 1], [0, 1, 0], [0, 0, 1], [0, 0, 0],
-];
-
 /** UI-42：屏幕相位 / 覆盖层改由 {@link PhaseRouteBinder} 的 Navigator 栈投影（本文件不持标志位）。 */
 export type { ShellScreen };
 
@@ -506,8 +497,6 @@ export class BeadsShell implements Game {
         detailDemo: false,
         // `[WXG-T-1231]` 详情木牌匠人订单胶囊（仅该关已 3★ 时投影；零热区只读）。
         detailArtisanOrder: undefined as DetailArtisanOrderView | undefined,
-        /** 三道具可用数（熨/筛/扫；shell 从免费额度三布尔派生，预分配 8 档常量表）。 */
-        powerupStocks: POWERUP_STOCKS_TABLES[0] as readonly number[],
         /** `[ux v1.57]` 装扮馆二次确认弹窗目标下标与模式。 */
         skinConfirmIndex: -1,
         skinConfirmMode: undefined as SkinConfirmMode | undefined,
@@ -3424,12 +3413,6 @@ export class BeadsShell implements Game {
         }
         v.totalStars = ts;
         v.clearedCount = cc;
-        // `[WXG-T-601]` 关卡详情道具行角标：免费额度三布尔（已用位图）→ 8 档预分配表，零分配。
-        // ⚠ 语义 = 「账号级免费每型 1 次」：可用 1 / 已用 0（无库存数量系统，勿在此造数量腿）。
-        const used = m?.powerupFreeUsed;
-        v.powerupStocks = POWERUP_STOCKS_TABLES[
-            (used?.window ? 1 : 0) * 4 + (used?.random ? 1 : 0) * 2 + (used?.tray ? 1 : 0)
-        ];
         // `[WXG-T-1335 · P3-C4]` 咪豆每帧就地投影（复用写槽零分配；⛔ 无控制器 ⇒ 字段缺省，
         // 绘制腿 `shopCat === undefined` 零指令）+ 双页签瞬态只读引用赋值。
         const catCtrl = this._catCtrl;

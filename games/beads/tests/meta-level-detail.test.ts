@@ -3,8 +3,8 @@
  *  ① 流程：点已解锁格开详情（不扣心）→ 「开始」进关（扣 1 心）；「返回」回选关页。
  *  ② 版面不变式：几何 = Figma `92:36` 原值（木牌 581×1044 @89 / 开始 326×154 @212 / 返回 È Ð80 同中线）；
  *     内容带不压板标题、不压开始钮。
- *  ③ 绘制面：无位图宿主 ⇒ 程序化回退腿（副标题 / 时限 / 文字星 / 三枚内缩徽章 / 返回圆）；
- *     注入位图宿主 ⇒ 木牌 / 开始 / 三枚星 / 返回木圆全部走 blit。
+ *  ③ 绘制面：无位图宿主 ⇒ 程序化回退腿（副标题 / 文字星 / 难度行 / 色豆·时长行 / 右上 ✕ 凹槽）；
+ *     注入位图宿主 ⇒ 木牌 / 开始 / 三枚星全部走 blit；`[WXG-T-1344]` 详情页不放道具信息。
  *
  * 设计真源：Figma 关卡详情弹窗（file `PBIK3RbfGlfzFsAnd97ZsP` / node `92:36`）；
  * 几何单源：`config/tuning/level-detail.ts`（绘制与热区共读）。
@@ -33,7 +33,7 @@ import { defaultBeadsSave } from '../src/game/save-schema.js';
 import { hitTestMeta, metaLayout, setMenuBitmapResolver } from '../src/view/meta-view.js';
 import { levelDetailBand, levelDetailPlate } from '../src/view/meta-layout.js';
 import { COPY_TOKENS } from '../src/config/copy-tokens.js';
-import { DESIGN_H, DESIGN_W, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXTURES, LEVEL_DETAIL_TITLE_SHADOW, MENU_TEXTURES, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES, STAMINA_START_COST, WALL_ROWS } from '../src/config/tuning.js';
+import { DESIGN_H, DESIGN_W, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXTURES, LEVEL_DETAIL_TITLE_SHADOW, MENU_TEXTURES, STAMINA_START_COST, WALL_ROWS } from '../src/config/tuning.js';
 
 const META_KEY = 'test.t602.meta';
 const PLAY_KEY = 'test.t602.play';
@@ -190,24 +190,25 @@ describe('[WXG-T-602] 关卡详情弹窗 — 版面不变式（`[WXG-T-1220 §3.
         expect(hitTestMeta('level-detail', 20, plate.y + plate.h / 2)?.id, '左边空白').toBe('dismiss-detail');
         expect(hitTestMeta('level-detail', 375, plate.y + plate.h - 20), '牌内空白').toBeNull();
 
-        // 内容带（band 单源）：道具行下缘高于开始钮顶且落在橱窗底缘内；标题中线低于牌顶。
-        expect(band.itemsTop - LEVEL_DETAIL_GEO.items.size, '道具行与开始钮不抢位').toBeGreaterThan(cta.y + cta.h);
-        expect(band.itemsTop - LEVEL_DETAIL_GEO.items.size, '道具行底缘落在橱窗面板内').toBeGreaterThanOrEqual(band.showcaseY);
+        // 内容带（band 单源）：三行信息（星 / 难度 / 其它）都在开始钮之上、落在橱窗面板内；标题中线低于牌顶。
+        expect(band.captionCy - 11, '第三行与开始钮不抢位').toBeGreaterThan(cta.y + cta.h);
+        expect(band.captionCy - 11, '第三行底缘落在橱窗面板内').toBeGreaterThanOrEqual(band.showcaseY);
         expect(plate.y + 934, '板标题在牌内').toBeLessThan(plate.y + plate.h);
 
-        // 稿面几何表自证：星行 / 道具行尺寸与净距（改稿只改 tuning 一处）。
-        expect(LEVEL_DETAIL_GEO.stars.size).toBe(36);
-        expect(LEVEL_DETAIL_GEO.stars.h).toBe(34);
-        expect(LEVEL_DETAIL_GEO.stars.gap).toBe(11);
-        // `[WXG-T-1344]` 紧凑单行：40px 小图标 + 18 组间距 + 6 图文间距（旧 78 木框图退场）。
-        expect(LEVEL_DETAIL_GEO.items.size).toBe(40);
-        expect(LEVEL_DETAIL_GEO.items.gap).toBe(18);
-        expect(LEVEL_DETAIL_GEO.items.iconTextGap).toBe(6);
+        // 稿面几何表自证：三颗星放大突出 58×60 / 净距 12；详情页不放道具（无 items 项）。
+        expect(LEVEL_DETAIL_GEO.stars.size).toBe(58);
+        expect(LEVEL_DETAIL_GEO.stars.h).toBe(60);
+        expect(LEVEL_DETAIL_GEO.stars.gap).toBe(12);
+        expect('items' in LEVEL_DETAIL_GEO, '详情页不放道具信息').toBe(false);
+
+        // 三行自上而下：星行 → 难度行 → 其它信息行，行间净空 ≥16。
+        expect(band.starsTop - LEVEL_DETAIL_GEO.stars.h - (band.infoCy + 11), '星行底距难度行顶').toBeGreaterThanOrEqual(16);
+        expect(band.infoCy - 11 - (band.captionCy + 11), '难度行底距第三行顶').toBeGreaterThanOrEqual(16);
     });
 });
 
 describe('[WXG-T-602] 关卡详情弹窗 — 绘制面', () => {
-    it('回退腿：大关名·小关名 / 时限 / 文字星 / 三枚 40px 道具圆 + 首字库存标签 / 右上 ✕ 圆', () => {
+    it('回退腿：大关名·小关名 / 文字星 / 难度行 / 色豆·时长行 / 右上 ✕ 圆', () => {
         const r = rig();
         openLevels(r.shell);
         openDetail(r.shell, 8);
@@ -218,8 +219,8 @@ describe('[WXG-T-602] 关卡详情弹窗 — 绘制面', () => {
         expect(texts, '副标题 = 大关名·小关名').toContain(`初始集·${LEVELS[8]!.name}`);
         expect(texts, '板标题').toContain('关卡详情');
         expect(texts, 'CTA 文案复用主菜单令牌').toContain(COPY_TOKENS.btn_start_label);
-        expect(texts.some((t) => ['简单', '中等', '难', '超难'].some((l) => t === `难度：${l}`)), '难度标签').toBe(true);
-        expect(texts.some((t) => /^约 \d+ 分钟$/.test(t)), '约时长').toBe(true);
+        expect(texts.some((t) => ['简单', '中等', '难', '超难'].some((l) => t === `难度：${l}`)), '难度行').toBe(true);
+        expect(texts.some((t) => /^\d+色·\d+豆 · 约 \d+ 分钟$/.test(t)), '第三行 = 色豆 · 约时长').toBe(true);
         expect(texts, '无星 ⇒ 空心文字档').toContain('☆☆☆');
 
         // 板标题投影（Figma 95:59 DROP_SHADOW +9,+7 blur3）：单条文字命令携带 shadow。
@@ -231,14 +232,8 @@ describe('[WXG-T-602] 关卡详情弹窗 — 绘制面', () => {
         expect(titleShadow!.offsetY, '投影 y 偏移 = 稿面 +7（y-up 取负）').toBe(-LEVEL_DETAIL_TITLE_SHADOW.dyDown);
         expect(titleShadow!.blur, '投影 blur = 稿面 3').toBe(LEVEL_DETAIL_TITLE_SHADOW.blur);
 
-        const plate = levelDetailPlate();
-        // `[WXG-T-1344]` 紧凑单行回退臂：小圆半径 = items.size / 2（40 → r20），三枚同排 + 首字库存标签。
-        const badgeR = LEVEL_DETAIL_GEO.items.size / 2;
-        const badges = cmds.filter(
-            (c) => c.kind === 'circle' && c.r === badgeR && c.y !== undefined && c.y > plate.y && c.y < plate.y + plate.h,
-        );
-        expect(badges.length, '三枚紧凑道具圆（无木框背景件）').toBe(3);
-        expect(texts, '库存标签：熨1 / 抖1 / 扫1').toEqual(expect.arrayContaining(['熨1', '抖1', '扫1']));
+        // `[WXG-T-1344]` 详情页不放道具信息：零库存标签（旧 `熨1 / 抖1 / 扫1` 退场）。
+        expect(texts.some((t) => /^[熨抖扫]\d$/.test(t)), '零道具库存标签').toBe(false);
         // 关闭件 `[WXG-T-1220 §3.2-2]`：模版托管右上 ✕，`DIALOG_CLOSE` 统一档 44² / 臂 11，
         // 槽心改 tall 预设 closeCenter（625.5 / 1130： inset x 603.5 / y 1108）。
         const inset = cmds.find((c) => c.kind === 'rect' && c.x === 597 && c.y === 1124 && c.w === 44 && c.h === 44);
@@ -251,28 +246,8 @@ describe('[WXG-T-602] 关卡详情弹窗 — 绘制面', () => {
         expect(cmds.some((c) => c.kind === 'blit' && c.textureId === LEVEL_DETAIL_TEXTURES.plaque), '无位图 ⇒ 木牌不 blit').toBe(false);
     });
 
-    it('位图腿：木牌 / 开始 / 三枚空心星全部走 blit（关闭件为程序化凹槽）', () => {
-        setMenuBitmapResolver((id) => id === LEVEL_DETAIL_TEXTURES.dialogBg || id.startsWith('bitmap__detail_') || id === MENU_TEXTURES.btnCircle);
-        const r = rig();
-        openLevels(r.shell);
-        openDetail(r.shell, 3);
-        for (let i = 0; i < 40; i += 1) r.shell.update(1 / 60);
-
-        const cmds = frame(r.shell);
-        const ids = cmds.filter((c) => c.kind === 'blit').map((c) => c.textureId);
-        expect(ids, '木牌 = tall 预设底板 `dialogBg`（模版托管）').toContain(LEVEL_DETAIL_TEXTURES.dialogBg);
-        expect(ids, '开始钮').toContain(LEVEL_DETAIL_TEXTURES.start);
-        expect(
-            ids.filter((id) => id === LEVEL_DETAIL_TEXTURES.starEmpty).length,
-            '零得星 ⇒ 三枚空心',
-        ).toBe(3);
-        expect(ids.includes(LEVEL_DETAIL_TEXTURES.starFilled), '零得星 ⇒ 无实心').toBe(false);
-    });
-
-    it('[WXG-T-1344] 道具行紧凑单行：位图臂 = 三枚 40px 图标 blit（无木框背景件）+ 首字库存标签', () => {
-        setMenuBitmapResolver((id) => id.startsWith('bitmap__detail_')
-            || id.startsWith('bitmap__powerup_restore_icon')
-            || id === MENU_TEXTURES.btnCircle);
+    it('位图腿：木牌 / 开始 / 三枚空心星（放大 58×60）全部走 blit；详情页零道具图标', () => {
+        setMenuBitmapResolver((id) => id === LEVEL_DETAIL_TEXTURES.dialogBg || id.startsWith('bitmap__detail_') || id.startsWith('bitmap__powerup_') || id === MENU_TEXTURES.btnCircle);
         const r = rig();
         openLevels(r.shell);
         openDetail(r.shell, 3);
@@ -280,53 +255,39 @@ describe('[WXG-T-602] 关卡详情弹窗 — 绘制面', () => {
 
         const cmds = frame(r.shell);
         const blits = cmds.filter((c) => c.kind === 'blit');
-        const ids = blits.map((c) => c.textureId) as string[];
-        const icons = blits.filter((c) => c.textureId?.startsWith('bitmap__powerup_restore_icon'));
-        expect(icons, '三件道具小图标各一条 blit').toHaveLength(3);
-        for (const ic of icons) {
-            expect([ic.w, ic.h], '小图标 40×40（旧 78 木框图退场）').toEqual([40, 40]);
-        }
-        expect(ids, '⛔ 不再画木框背景件').not.toContain(POWERUP_RESTORE_BASE_TILE);
-        expect(
-            ids.some((id) => Object.values(POWERUP_TILE_TEXTURES).includes(id)),
-            '道具件键在场（仍用同一套透明底图标）',
-        ).toBe(true);
-        expect(
-            ids.some((id) => id.startsWith('bitmap__powerup_window_tile')
-                || id.startsWith('bitmap__powerup_random_tile')
-                || id.startsWith('bitmap__powerup_tray_tile')),
-            '⛔ 旧整图 tile 键零消费',
-        ).toBe(false);
-        const texts = cmds.filter((c) => c.kind === 'text').map((c) => c.text ?? '');
-        expect(texts, '库存标签：熨1 / 抖1 / 扫1').toEqual(expect.arrayContaining(['熨1', '抖1', '扫1']));
+        const ids = blits.map((c) => c.textureId);
+        expect(ids, '木牌 = tall 预设底板 `dialogBg`（模版托管）').toContain(LEVEL_DETAIL_TEXTURES.dialogBg);
+        expect(ids, '开始钮').toContain(LEVEL_DETAIL_TEXTURES.start);
+        const stars = blits.filter((c) => c.textureId === LEVEL_DETAIL_TEXTURES.starEmpty);
+        expect(stars.length, '零得星 ⇒ 三枚空心').toBe(3);
+        for (const st of stars) expect([st.w, st.h], '星放大突出 58×60').toEqual([58, 60]);
+        expect(ids.includes(LEVEL_DETAIL_TEXTURES.starFilled), '零得星 ⇒ 无实心').toBe(false);
+        expect(ids.some((id) => (id ?? '').startsWith('bitmap__powerup_')), '⛔ 详情页不放道具（零道具图标 blit）').toBe(false);
     });
 
-    it('`[WXG-T-1179]` 橱窗说明行「N色·M豆」：恰一条于橱窗轴 / caption.yDown，净空 ≥15', () => {
+    it('`[WXG-T-1179]` 第三行说明行「N色·M豆 · 约 X 分钟」：恰一条居中于 band.cx / captionCy，净空 ≥15', () => {
         const r = rig();
         openLevels(r.shell);
         openDetail(r.shell, 8);
         for (let i = 0; i < 40; i += 1) r.shell.update(1 / 60);
 
         const cmds = frame(r.shell);
-        const caps = cmds.filter((c) => c.kind === 'text' && /^\d+色·\d+豆$/.test(c.text ?? ''));
+        const caps = cmds.filter((c) => c.kind === 'text' && /^\d+色·\d+豆 · 约 \d+ 分钟$/.test(c.text ?? ''));
         expect(caps, '说明行恰一条（shell 投影 c/n 齐）').toHaveLength(1);
         const band = levelDetailBand();
-        expect(caps[0]!.x, '中心 = 橱窗轴（= 内容轴 band.cx）').toBe(band.cx);
-        expect(caps[0]!.y, '中线 = band.captionCy（橱窗顶 + captionRise）').toBe(band.captionCy);
-        // 几何净空（22px 字面半高 11）：说明行坐在橱窗面板下段（旧稿面同层位）——
-        // 距**面板底缘**、星行底缘（band 口径星行在其下方）各 ≥15。
+        expect(caps[0]!.x, '中心 = 内容轴 band.cx').toBe(band.cx);
+        expect(caps[0]!.y, '中线 = band.captionCy（橱窗底 + captionRise）').toBe(band.captionCy);
+        // 几何净空（22px 字面半高 11）：第三行坐在难度行之下、开始钮之上，面板底缘净空 ≥15。
         expect(band.captionCy - 11 - band.showcaseY, '距橱窗面板底缘净空').toBeGreaterThanOrEqual(15);
-        expect(band.captionCy + 11 - (band.starsTop - LEVEL_DETAIL_GEO.stars.h), '距星行底缘净空').toBeGreaterThanOrEqual(15);
+        expect(band.infoCy - 11 - (band.captionCy + 11), '距难度行底缘净空').toBeGreaterThanOrEqual(16);
     });
 
-    it('[WXG-T-1344] 紧凑单行垂直留白：40 高行居中于星行底与开始钮顶之间（上下各 35）', () => {
+    it('[WXG-T-1344] 三行自上而下：星行 → 难度行 → 色豆·时长行，与开始钮不抢位', () => {
         const band = levelDetailBand();
         const cta = btn('level-detail', 'start-detail').box;
-        const size = LEVEL_DETAIL_GEO.items.size;
-        const rowBottom = band.itemsTop - size;
         const starBottom = band.starsTop - LEVEL_DETAIL_GEO.stars.h;
-        expect(starBottom - band.itemsTop, '道具行顶距星行底').toBe(35);
-        expect(rowBottom - (cta.y + cta.h), '道具行底距开始钮顶').toBe(35);
-        expect(band.itemsTop - size, '仍在橱窗底缘内').toBeGreaterThanOrEqual(band.showcaseY);
+        expect(starBottom - (band.infoCy + 11), '难度行顶距星行底').toBeGreaterThanOrEqual(16);
+        expect(band.captionCy - 11 - (cta.y + cta.h), '第三行底距开始钮顶').toBeGreaterThanOrEqual(16);
+        expect(band.infoCy - 11 - (band.captionCy + 11), '难度行底距第三行顶').toBeGreaterThanOrEqual(16);
     });
 });

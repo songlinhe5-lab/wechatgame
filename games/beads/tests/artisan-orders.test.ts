@@ -513,8 +513,8 @@ describe('[WXG-T-1231] Scenario 5 · 详情木牌胶囊（零热区 / 防重叠 
     expect(capsule.length, '胶囊恰一条（396×34 静息几何）').toBe(1);
     expect(capsule[0]!.y, '胶囊中线 = showcaseY + 193（净空带正中）').toBe(orderCy - 17);
     expect(capsule[0]!.fill, '未达成 = 暖木底（withAlpha(woodEdge, 0.16)）').toBe('rgba(94,59,30,0.16)');
-    // 防重叠：上下缘距 infoCy+11 与 trayY 各 ≥13；横向半宽 198 ≤ 211。
-    expect(capsule[0]!.y! - (band.infoCy + 11), '距三列信息行下缘净空 ≥13').toBeGreaterThanOrEqual(13);
+    // 防重叠：胶囊在星行顶缘（starsTop）与珠面底缘（trayY）之间的净空带，上下各 ≥13；横向半宽 198 ≤ 211。
+    expect(capsule[0]!.y! - band.starsTop, '距星行顶缘净空 ≥13').toBeGreaterThanOrEqual(13);
     expect(band.trayY - (capsule[0]!.y! + 34), '距珠面底缘（托盘线）净空 ≥13').toBeGreaterThanOrEqual(13);
     expect(Math.abs(capsule[0]!.x! + 198 - band.cx), '水平居中于橱窗轴').toBeLessThanOrEqual(0.5);
 

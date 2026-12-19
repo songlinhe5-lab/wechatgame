@@ -40,7 +40,6 @@ import {
 import { BotDriver } from '../src/bot/driver.js';
 import { LEVELS } from '../src/config/levels.js';
 import { difficultyOf } from '../src/game/difficulty.js';
-import { DIFFICULTY_DX, TIME_DX } from '../src/view/meta-level-detail-page.js';
 import { pausePanelLayout } from '../src/systems/pause-panel.js';
 import { computeDialogLayout } from '../src/config/tuning/dialog.js';
 import { pauseAssistSubLabel } from '../src/view/view-model.js';
@@ -146,7 +145,7 @@ function frameOf(shell: BeadsShell) {
 describe('Scenario 1 · M01 详情三星等大下移居中（spec §6-1）', () => {
   afterEach(() => setMenuBitmapResolver());
 
-  it('位图腿：三枚星 blit 恒 36×34 等大、合宽水平中心 = band.cx、星底距道具行顶 ≥ 6', () => {
+  it('位图腿：三枚星 blit 恒 58×60 等大、合宽水平中心 = band.cx、星底距难度行顶 ≥ 16', () => {
     setMenuBitmapResolver(
       (id) => id === LEVEL_DETAIL_TEXTURES.starEmpty || id === LEVEL_DETAIL_TEXTURES.starFilled,
     );
@@ -161,56 +160,56 @@ describe('Scenario 1 · M01 详情三星等大下移居中（spec §6-1）', () 
     expect(stars, '零得星 ⇒ 三枚空心星 blit').toHaveLength(3);
     const starW = LEVEL_DETAIL_GEO.stars.size;
     const starH = LEVEL_DETAIL_GEO.stars.h;
-    expect(starW, '`[WXG-T-1248]` 缩档后的星宽（36）').toBe(36);
-    expect(starH, '星高（两枚 PNG 实测同尺寸 116×120 ⇒ 等比 36×34）').toBe(34);
+    expect(starW, '`[WXG-T-1344]` 放大突出后的星宽（58）').toBe(58);
+    expect(starH, '星高（两枚 PNG 实测同尺寸 116×120 ⇒ 等比 58×60）').toBe(60);
     const ys = new Set(stars.map((s) => s.y));
     expect(ys.size, '三星同底线上下对齐').toBe(1);
     for (const s of stars) {
-      expect(s.w, '逐枚等宽 36').toBe(36);
-      expect(s.h, '逐枚等高 34').toBe(34);
-      expect(s.y, '星 blit 底缘 = band.starsTop − 34').toBe(band.starsTop - starH);
+      expect(s.w, '逐枚等宽 58').toBe(58);
+      expect(s.h, '逐枚等高 60').toBe(60);
+      expect(s.y, '星 blit 底缘 = band.starsTop − 60').toBe(band.starsTop - starH);
     }
-    // 合宽水平中心（3×36 + 2×gap10 = 128）：首枚左缘 + 合宽/2 = 内容轴。
+    // 合宽水平中心（3×58 + 2×gap12 = 198）：首枚左缘 + 合宽/2 = 内容轴。
     const xs = stars.map((s) => s.x!).sort((a, b) => a - b);
     const totalW = 3 * starW + 2 * LEVEL_DETAIL_GEO.stars.gap;
-    expect(xs[2]! + starW - xs[0]!, '合宽 = 3×36+2×10').toBe(totalW);
+    expect(xs[2]! + starW - xs[0]!, '合宽 = 3×58+2×12').toBe(totalW);
     expect((xs[0]! + xs[2]! + starW) / 2, '合宽水平中心 = band.cx').toBeCloseTo(band.cx, 6);
-    // 下移净空：星底缘严格高于道具行顶缘 ≥ 6（y-up；98−34=64 vs 58 ⇒ 6）。
-    expect(stars[0]!.y! - band.itemsTop, '星底 − 道具行顶 ≥ 6').toBeGreaterThanOrEqual(6);
+    // 与第二行难度净空：星底缘严格高于难度行顶 ≥ 16（y-up；420 vs 386+11=397 ⇒ 23）。
+    expect(stars[0]!.y! - (band.infoCy + 11), '星底 − 难度行顶 ≥ 16').toBeGreaterThanOrEqual(16);
     // 珠面底缘 = band.trayY 单源自证（完整轮廓判据住 level-detail-showcase §3/§4）。
     expect(band.trayY, '珠面台面 = 橱窗底缘 + thumbRise（tuning 单源）').toBe(
       band.showcaseY + LEVEL_DETAIL_CONTENT_BAND.thumbRise,
     );
   });
 
-  it('信息行横向越框门：逐关实测三列外缘 ≤ 玻璃内腔半宽 − 16，且两两列间 ≥ 16（R4）', () => {
+  it('信息行横向越框门：逐关实测难度行与第三行外缘 ≤ 玻璃内腔半宽 − 16（单列居中）', () => {
     // 预算真源 = 橱窗位图 469 宽的**玻璃内腔 ≈422**（半宽 211 = 珠面上限 360 + 左右各 31，
     // 见 `level-detail.ts::thumbFit` 注的 `ui_detail_showcase@2x` 实扫），⛔ 不是 581 木牌档。
     const CAVITY_HALF = Math.round(LEVEL_DETAIL_GEO.showcase.w * (422 / 469) / 2);
     const MARGIN = 16;
     const half = (t: string) => estimateLabelWidth(t, UI_FONT.cell) / 2;
-    let worstOuter = 0;
-    let worstGap = Number.POSITIVE_INFINITY;
+    let worstDiff = 0;
+    let worstThird = 0;
     let worstSample = '';
     for (const level of LEVELS) {
       const d = difficultyOf(level);
       const minutes = Math.max(1, Math.round(level.time / 60));
-      // 三串与视图逐字同形（`meta-level-detail-page.ts`）：⛔ 改视图文案必同批改本构造串。
-      const a = half(`难度：${d.label}`);
-      const b = half(`约 ${minutes} 分钟`);
-      const c = half(`${d.c}色·${d.n}豆`);
-      const outer = Math.max(Math.abs(DIFFICULTY_DX) + a, TIME_DX + b);
-      const gap = Math.min(Math.abs(DIFFICULTY_DX) - a - c, TIME_DX - b - c);
-      if (outer > worstOuter) worstOuter = outer;
-      if (gap < worstGap) {
-        worstGap = gap;
-        worstSample = `${d.c}色·${d.n}豆 / 约 ${minutes} 分钟`;
+      // 两串与视图逐字同形（`meta-level-detail-page.ts`）：⛔ 改视图文案必同批改本构造串。
+      const diffHalf = half(`难度：${d.label}`);
+      const third = `${d.c}色·${d.n}豆 · 约 ${minutes} 分钟`;
+      const thirdHalf = half(third);
+      if (diffHalf > worstDiff) worstDiff = diffHalf;
+      if (thirdHalf > worstThird) {
+        worstThird = thirdHalf;
+        worstSample = third;
       }
     }
-    expect(worstOuter, `三列外缘 ≤ ${CAVITY_HALF - MARGIN}（内腔半宽 211 − 净距 16）`).toBeLessThanOrEqual(
+    expect(worstDiff, `难度行半宽 ≤ ${CAVITY_HALF - MARGIN}（内腔半宽 211 − 净距 16）`).toBeLessThanOrEqual(
       CAVITY_HALF - MARGIN,
     );
-    expect(worstGap, `最挤一对列间 ≥ 16（样本 ${worstSample}）`).toBeGreaterThanOrEqual(MARGIN);
+    expect(worstThird, `第三行半宽 ≤ ${CAVITY_HALF - MARGIN}（最宽样本 ${worstSample}）`).toBeLessThanOrEqual(
+      CAVITY_HALF - MARGIN,
+    );
   });
 });
 

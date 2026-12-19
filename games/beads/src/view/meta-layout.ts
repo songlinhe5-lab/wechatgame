@@ -113,7 +113,7 @@ export interface DetailBand {
     readonly subtitleCy: number;
     readonly showcaseX: number; readonly showcaseY: number; readonly showcaseW: number; readonly showcaseH: number;
     readonly trayY: number; readonly captionCy: number; readonly starsTop: number;
-    readonly infoCy: number; readonly itemsTop: number;
+    readonly infoCy: number;
     readonly startX: number; readonly startY: number;
 }
 let _detailBand: DetailBand | null = null;
@@ -137,7 +137,6 @@ export function levelDetailBand(): DetailBand {
             captionCy: showcaseY + b.captionRise,
             starsTop: showcaseY + b.starsRise,
             infoCy: showcaseY + b.infoRise,
-            itemsTop: showcaseY + b.itemsRise,
             startX: cx - LEVEL_DETAIL_GEO.start.w / 2,
             startY: c.y + b.startShiftY,
         });
