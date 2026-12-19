@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "3fe9d642acb8b3faf4799f9323e64b5be6ec8b5382b60691b95e775f195fd037",
+      "sha256": "62dbc45a3367c52aeca5ed22ef316b1b710ad379318eef087b5c1cd1c1bf79b5",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 635887 17358 normal",
+          "summary": "1 production/TASKS-DETAIL.md 636723 17360 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "287f401cf2680c08efae204202aec0b0feca1503f68c19661c61369c1111ebeb",
+      "sha256": "4c4b5b8f0a66afec08c66301d2554e9dbbfb165c463579917616d45d1f89804f",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 612 行 / 197623 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 612 行 / 197931 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17358 行 / 635887 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17360 行 / 636723 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17359 · §WXG-T-1328=17265+11 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17361 · §WXG-T-1328=17265+11 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84044,17 +84044,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 635887,
-      "lines": 17358,
-      "sha256": "43670200f79f4bfb747932246541c86d52d87d9995ea5c4a12f91ec3e23a9250",
+      "tokens": 636723,
+      "lines": 17360,
+      "sha256": "4a5e61bbc08b04707a986e7952d913b2afd8e52dbcc290edfd54c5f7a89a3f3d",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17359,
-          "tokens": 635870,
+          "endLine": 17361,
+          "tokens": 636706,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105360,8 +105360,8 @@
           "anchor": "§WXG-T-1244",
           "level": 2,
           "startLine": 17341,
-          "endLine": 17346,
-          "tokens": 263,
+          "endLine": 17347,
+          "tokens": 706,
           "summary": "目标与范围：阶段 4 包 P4-A（2026-12-19 自 BACKLOG.md 激活 TODO-P1-V3）。按 m",
           "keywords": [
             "WXG",
@@ -105372,8 +105372,8 @@
         {
           "anchor": "§WXG-T-1338",
           "level": 2,
-          "startLine": 17347,
-          "endLine": 17353,
+          "startLine": 17348,
+          "endLine": 17354,
           "tokens": 968,
           "summary": "目标与范围：阶段 4 包 P4-B（Q1–Q4=甲）。① 为 tools/scripts/check-wechat-la",
           "keywords": [
@@ -105387,9 +105387,9 @@
         {
           "anchor": "§WXG-T-1339",
           "level": 2,
-          "startLine": 17354,
-          "endLine": 17359,
-          "tokens": 286,
+          "startLine": 17355,
+          "endLine": 17361,
+          "tokens": 678,
           "summary": "目标与范围：阶段 4 包 P4-C。合并 4 份既有真机文档（execution-card.md、wechat-devi",
           "keywords": [
             "WXG",
@@ -105403,9 +105403,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 197623,
+      "tokens": 197931,
       "lines": 612,
-      "sha256": "3b749cea90ce173d60ba9f47d442505c7dbc932246dabace5cda323e12136904",
+      "sha256": "64fe6dbce0bda4561219f1dc30e11be1d34d0e2e7b857fc0da64e08dc22a3058",
       "tier": "hot",
       "sections": [
         {
@@ -105413,7 +105413,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 613,
-          "tokens": 197615,
+          "tokens": 197922,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -123179,6 +123179,149 @@
           "keywords": [
             "Added",
             "开发者版"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/release/beads/compliance-precheck-summary.md",
+      "tokens": 3063,
+      "lines": 85,
+      "sha256": "30dc929f16e01381c50110f4c805bc1287a0043fca5dfef8ac0d78716ab84315",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§《千面拼豆》阶段 4 首发材料合规预审摘要",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 86,
+          "tokens": 3043,
+          "summary": "任务：WXG-T-1244（P4-A）｜审核日期：2026-12-19 ｜目标地区：中国大陆（微信小游戏）",
+          "keywords": [
+            "WXG",
+            "千面拼豆",
+            "阶段",
+            "首发材料合规",
+            "预审摘要"
+          ]
+        },
+        {
+          "anchor": "§1 风险统计",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 20,
+          "tokens": 279,
+          "summary": "P0 红线 0 —",
+          "keywords": [
+            "风险统计"
+          ]
+        },
+        {
+          "anchor": "§2 禁用词与一致性扫描实证（当前工作树）",
+          "level": 2,
+          "startLine": 21,
+          "endLine": 36,
+          "tokens": 644,
+          "summary": "旧名「拼豆小铺」 上屏 0 处 仅注释/红线/史证：copy-tokens.ts:17/98、launch-prereq",
+          "keywords": [
+            "copy",
+            "tokens",
+            "launch",
+            "prereq",
+            "禁用词与一致",
+            "性扫描实证"
+          ]
+        },
+        {
+          "anchor": "§3 小程序简介（Q1=甲）",
+          "level": 2,
+          "startLine": 37,
+          "endLine": 41,
+          "tokens": 232,
+          "summary": "基线 58b4c2972 的 mini-program-intro.md:41「一颗一颗放好…」、:43/:26-28/",
+          "keywords": [
+            "b4c2972",
+            "mini",
+            "program",
+            "intro",
+            "小程序简介"
+          ]
+        },
+        {
+          "anchor": "§4 P0 / P1 及 P2 整改清单（本包白名单外，只登记不改写）",
+          "level": 2,
+          "startLine": 42,
+          "endLine": 56,
+          "tokens": 511,
+          "summary": "1. R-03｜P2｜games/beads/src/config/levels-data.ts:12832（源 gam",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "levels",
+            "data"
+          ]
+        },
+        {
+          "anchor": "§5 五问护栏复核矩阵（`worldview-bible.md §8.2`）",
+          "level": 2,
+          "startLine": 57,
+          "endLine": 69,
+          "tokens": 404,
+          "summary": "心流连击 工坊理顺节奏反馈 轻特效不遮珠 音色高点+短震分档 正向手感无压迫 tuning 常量化 通过",
+          "keywords": [
+            "worldview-bible.md §8.2",
+            "§8.2",
+            "worldview",
+            "bible",
+            "tuning",
+            "五问护栏复核"
+          ]
+        },
+        {
+          "anchor": "§6 视觉资产审阅（15 项，均无第三方 IP / 水印 / 畸变 / 国旗军旗地图宗教军事符号）",
+          "level": 2,
+          "startLine": 70,
+          "endLine": 74,
+          "tokens": 176,
+          "summary": "主菜单底图、咪豆双套 3 姿态（6 张，手爪耳尾正常）、4 款匠艺珠面预览、厚木侧钮、每日豆袋、展厅印章（猫爪印记非公章",
+          "keywords": [
+            "视觉资产审阅",
+            "均无第三方",
+            "水印",
+            "畸变",
+            "国旗军旗地图",
+            "宗教军事符号"
+          ]
+        },
+        {
+          "anchor": "§7 敏感日期（发布日期未定，通用避让）",
+          "level": 2,
+          "startLine": 75,
+          "endLine": 78,
+          "tokens": 155,
+          "summary": "清明 4/4、汶川 5/12、七七 7/7、8/15、9/3、九一八 9/18、国家公祭日 12/13（2026-12-",
+          "keywords": [
+            "敏感日期",
+            "发布日期未定",
+            "通用避让"
+          ]
+        },
+        {
+          "anchor": "§8 收口建议",
+          "level": 2,
+          "startLine": 79,
+          "endLine": 86,
+          "tokens": 223,
+          "summary": "1. 等 P4-B 并行提交合入后复核 mini-program-intro.md / launch-prerequis",
+          "keywords": [
+            "mini",
+            "program",
+            "intro",
+            "launch",
+            "prerequis",
+            "收口建议"
           ]
         }
       ]
@@ -156613,17 +156756,17 @@
     },
     {
       "path": "production/specs/beads-phase4-compliance-precheck/checklist.md",
-      "tokens": 550,
-      "lines": 27,
-      "sha256": "6a60bfe92d05fedbcb5ed45fb22061467113a7d087f1d2d6f542c21c2c007ca3",
+      "tokens": 756,
+      "lines": 29,
+      "sha256": "4a57ed40e257a920c7ebf5f36ab565be01b2f5c91e0fa457a0093c910b26bcaa",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Phase 4 P4-A 五问护栏与宣发合规预审",
           "level": 1,
           "startLine": 1,
-          "endLine": 28,
-          "tokens": 532,
+          "endLine": 30,
+          "tokens": 738,
           "summary": "关联：production/specs/beads-phase4-compliance-precheck/spec.md",
           "keywords": [
             "Checklist",
@@ -156640,7 +156783,7 @@
           "startLine": 5,
           "endLine": 9,
           "tokens": 109,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（零业务代码、零发布四件套、未触碰 games/bea",
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（零业务代码、零发布四件套、未触碰 games/bea",
           "keywords": [
             "§4",
             "spec",
@@ -156655,7 +156798,7 @@
           "startLine": 10,
           "endLine": 17,
           "tokens": 190,
-          "summary": "[ ] 覆盖全部 9 个审核维度，风险等级严格采用 P0 / P1 / P2 / P3 / OK",
+          "summary": "[x] 覆盖全部 9 个审核维度，风险等级严格采用 P0 / P1 / P2 / P3 / OK",
           "keywords": [
             "game-material-precheck",
             "worldview-bible §8",
@@ -156669,9 +156812,9 @@
           "anchor": "§3 工程红线与自动化门禁",
           "level": 2,
           "startLine": 18,
-          "endLine": 23,
-          "tokens": 52,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "endLine": 25,
+          "tokens": 258,
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -156683,10 +156826,10 @@
         {
           "anchor": "§4 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 24,
-          "endLine": 28,
+          "startLine": 26,
+          "endLine": 30,
           "tokens": 94,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -156900,17 +157043,17 @@
     },
     {
       "path": "production/specs/beads-phase4-compliance-precheck/tasks.md",
-      "tokens": 1613,
-      "lines": 60,
-      "sha256": "d9009be60dfd31e53cccf0e02171330cbf5d98998751188b4e89acd6899fd822",
+      "tokens": 2254,
+      "lines": 66,
+      "sha256": "40cc6b26a747d19586e91b3bfdc7249f7e414d196bcf78cc3e4e334ee231deed",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: Phase 4 P4-A 五问护栏与宣发合规预审",
           "level": 1,
           "startLine": 1,
-          "endLine": 61,
-          "tokens": 1596,
+          "endLine": 67,
+          "tokens": 2237,
           "summary": "关联 Spec：production/specs/beads-phase4-compliance-precheck/sp",
           "keywords": [
             "Tasks",
@@ -156941,9 +157084,9 @@
           "anchor": "§Tasks",
           "level": 2,
           "startLine": 15,
-          "endLine": 52,
-          "tokens": 1176,
-          "summary": "[ ] Task 1: 加载本地知识库并完成全量上屏文案与五问护栏审计",
+          "endLine": 58,
+          "tokens": 1817,
+          "summary": "[x] Task 1: 加载本地知识库并完成全量上屏文案与五问护栏审计",
           "keywords": [
             "Tasks",
             "Task"
@@ -156952,8 +157095,8 @@
         {
           "anchor": "§Task Dependencies",
           "level": 2,
-          "startLine": 53,
-          "endLine": 57,
+          "startLine": 59,
+          "endLine": 63,
           "tokens": 16,
           "summary": "Task 3 depends on Task 1, Task 2",
           "keywords": [
@@ -156965,8 +157108,8 @@
         {
           "anchor": "§Review Fix Queue",
           "level": 2,
-          "startLine": 58,
-          "endLine": 61,
+          "startLine": 64,
+          "endLine": 67,
           "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
@@ -156984,7 +157127,7 @@
       "path": "production/specs/beads-phase4-rc-device-acceptance/checklist.md",
       "tokens": 543,
       "lines": 25,
-      "sha256": "82af72237d048251f1b418db330bebb8031b6686b69c8759c95c7599f53a079d",
+      "sha256": "3f5c0064b0f271cc25f437c5a5ea0a69c0641953296349d29f1381496d7bfcd9",
       "tier": "normal",
       "sections": [
         {
@@ -157056,7 +157199,7 @@
           "startLine": 22,
           "endLine": 26,
           "tokens": 94,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",

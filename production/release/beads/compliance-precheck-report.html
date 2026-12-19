@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>《千面拼豆》阶段 4 首发材料合规预审报告（2026-12-19）</title>
+<style>
+  body { font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; background: #f5f6fa; color: #222; margin: 0; line-height: 1.65; }
+  .container { max-width: 1080px; margin: 32px auto; background: #fff; border-radius: 16px; box-shadow: 0 8px 28px rgba(15,23,42,.08); padding: 40px 44px 48px; }
+  h1 { font-size: 28px; margin: 0 0 12px; }
+  h2 { font-size: 20px; margin: 32px 0 16px; padding: 10px 14px; background: #f0f4ff; border-left: 5px solid #457bff; border-radius: 0 8px 8px 0; }
+  h3 { font-size: 16px; margin: 20px 0 10px; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0 24px; font-size: 14px; }
+  th { background: #111827; color: #fff; padding: 10px 12px; text-align: left; }
+  td { padding: 10px 12px; border-bottom: 1px solid #edf2f7; vertical-align: top; }
+  .wrap { overflow-x: auto; }
+  .badge { display: inline-block; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .badge-p0 { background: #fee2e2; color: #991b1b; }
+  .badge-p1 { background: #ffedd5; color: #9a3412; }
+  .badge-p2 { background: #fef3c7; color: #92400e; }
+  .badge-p3 { background: #dbeafe; color: #1e40af; }
+  .badge-ok { background: #dcfce7; color: #166534; }
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px 20px; margin: 14px 0 6px; font-size: 14px; }
+  .meta-grid div { background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 10px; padding: 8px 12px; }
+  .material-card { border: 1px solid #e5e7eb; border-radius: 14px; padding: 16px; margin: 16px 0; background: #fff; }
+  .material-card img { width: 100%; max-height: 420px; object-fit: contain; border-radius: 12px; border: 1px solid #e5e7eb; background: #f8fafc; }
+  .thumb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 10px; }
+  .thumb-grid figure { margin: 0; border: 1px solid #e5e7eb; border-radius: 10px; padding: 8px; background: #fafafa; }
+  .thumb-grid img { width: 100%; height: 150px; object-fit: contain; border: none; background: transparent; border-radius: 6px; }
+  .thumb-grid figcaption { font-size: 12px; color: #555; text-align: center; margin-top: 6px; }
+  .note { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px; padding: 12px 14px; color: #7c2d12; }
+  .ok-note { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px 14px; color: #166534; }
+  code { background: #f1f5f9; border-radius: 4px; padding: 1px 5px; font-size: 13px; word-break: break-all; }
+  .small { font-size: 13px; color: #475569; }
+  footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #e5e7eb; color: #64748b; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1>《千面拼豆》阶段 4 首发材料合规预审报告</h1>
+
+  <div class="meta-grid">
+    <div><b>审核日期</b>：2026-12-19</div>
+    <div><b>目标地区</b>：中国大陆（微信小游戏）</div>
+    <div><b>素材用途</b>：首发提审（小程序简介、游戏内全量上屏文案、23 大关 / 207 关名与主题、阶段 2+3 新增视觉资产）</div>
+    <div><b>发布日期</b>：<b>未定</b>（按规则输出通用敏感日期避让表，不编造具体日期）</div>
+    <div><b>报告对应任务</b>：<code>WXG-T-1244</code>（<code>production/specs/beads-phase4-compliance-precheck/</code>）</div>
+    <div><b>工作树快照</b>：<code>HEAD d4c4a1ae0</code>（规划基线 <code>58b4c2972</code>）+ 并行包 <code>P4-B</code> 在飞未提交改动（含 <code>mini-program-intro.md</code>、<code>launch-prerequisites.md</code> 刷新）</div>
+    <div><b>审核依据</b>：<b>使用本地内置知识库</b>（本环境无乐享空间连接，未读取乐享）+ 外部公开检索</div>
+    <div><b>报告结论</b>：<b>可上线（条件：P4-B 并行改动合入并复核；P2 建议项另行派修，不阻断提审）</b></div>
+  </div>
+
+  <div class="note">
+    <b>口径说明（K-035 规格≠实证）</b>：本报告分为两类证据 —— ①「当前工作树实证」（2026-12-19 实测扫描与逐图审阅）；②「基线对照」（<code>git show 58b4c2972:…</code>）。审核期间并行包 <code>P4-B</code> 已按 <code>Q1=甲</code> 刷新 <code>mini-program-intro.md</code> 与 <code>launch-prerequisites.md</code>（尚未提交），报告对两版状态分别如实登记。本包遵守硬白名单，未修改任何业务代码、测试、发布四件套或 <code>.scene/.prefab/.meta</code>，也未触碰 <code>games/beads/package.json</code> 与 <code>games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json</code>。
+  </div>
+
+  <h2>1. 素材预览区（关键视觉资产）</h2>
+
+  <div class="material-card">
+    <h3>M-01 主菜单底图（<code>games/beads/design/art/final/assets/menu/background/ui_menu_backdrop_figma@2x.png</code>）</h3>
+    <img src="compliance-assets/menu_backdrop_figma_2x.png" alt="主菜单底图">
+    <p>画面描述：林荫晴窗下的暖木工坊，中央木质展窗（灯带 + 木台座），右侧玻璃罐装彩豆，左侧绿植与像素珠画（红心 / 三花猫），桌面散落彩豆与格纹布。顶部木条仅有爱心（体力）与圆点图标，无可读文字、无水印、无国旗 / 军旗 / 地图 / 宗教或军事符号。AI 质感自然，未见明显畸变。</p>
+  </div>
+
+  <div class="material-card">
+    <h3>M-02 镇店三花猫「咪豆」双套 3 姿态（<code>games/beads/design/art/final/assets/cat/style2|style5/</code>，共 6 张）</h3>
+    <div class="thumb-grid">
+      <figure><img src="compliance-assets/cat_style2_sunbathe.png" alt="style2 sunbathe"><figcaption>style2 · 晒太阳</figcaption></figure>
+      <figure><img src="compliance-assets/cat_style2_nap.png" alt="style2 nap"><figcaption>style2 · 打盹</figcaption></figure>
+      <figure><img src="compliance-assets/cat_style2_pounce.png" alt="style2 pounce"><figcaption>style2 · 扑豆</figcaption></figure>
+      <figure><img src="compliance-assets/cat_style5_sunbathe.png" alt="style5 sunbathe"><figcaption>style5 · 晒太阳</figcaption></figure>
+      <figure><img src="compliance-assets/cat_style5_nap.png" alt="style5 nap"><figcaption>style5 · 打盹</figcaption></figure>
+      <figure><img src="compliance-assets/cat_style5_pounce.png" alt="style5 pounce"><figcaption>style5 · 扑豆</figcaption></figure>
+    </div>
+    <p>画面描述：奶白主毛 + 暖橙斑块 + 炭黑斑纹的三花猫，粉耳尖与肉垫；<code>style2</code> 为扁平绘本矢量风，<code>style5</code> 为磨砂潮玩 3D 质感。均无文字、无水印、无服饰品牌 / 宗教 / 军事符号；爪部、耳部、尾巴形态正常，未见畸形；与常见三花猫绘本形象相近但未见可识别的第三方 IP 特征。</p>
+  </div>
+
+  <div class="material-card">
+    <h3>M-03 阶段 3 新增 4 款匠艺珠面（<code>games/beads/design/art/final/assets/beads/tint-masks/preview-*.png</code>）</h3>
+    <div class="thumb-grid">
+      <figure><img src="compliance-assets/bead_wood_lacquer_preview.png" alt="原木漆豆"><figcaption>原木漆豆（木纹漆面）</figcaption></figure>
+      <figure><img src="compliance-assets/bead_ceramic_glaze_preview.png" alt="素陶粗釉"><figcaption>素陶粗釉（陶土颗粒）</figcaption></figure>
+      <figure><img src="compliance-assets/bead_celadon_crackle_preview.png" alt="冰裂青瓷"><figcaption>冰裂青瓷（开片裂纹）</figcaption></figure>
+      <figure><img src="compliance-assets/bead_amber_beeswax_preview.png" alt="蜜蜡琥珀"><figcaption>蜜蜡琥珀（流纹包浆）</figcaption></figure>
+    </div>
+    <p>画面描述：四款材质各展示 4 色 × 有孔 / 无孔两档。无文字、无水印、无第三方标识；裂纹 / 木纹为材质拟真，非破损血腥表达；器物匠艺命名与暖木工坊世界观一致。</p>
+  </div>
+
+  <div class="material-card">
+    <h3>M-04 厚木侧钮 / 签到备料 / 展厅印章 / 展窗素材</h3>
+    <div class="thumb-grid">
+      <figure><img src="compliance-assets/ui_btn_side_wood_normal.png" alt="厚木侧钮"><figcaption>厚木侧钮（无字单张）</figcaption></figure>
+      <figure><img src="compliance-assets/ui_daily_pouch.png" alt="每日豆袋"><figcaption>每日豆袋图标</figcaption></figure>
+      <figure><img src="compliance-assets/ui_memorial_seal.png" alt="印章徽章"><figcaption>展厅印章徽章（肉垫纹）</figcaption></figure>
+      <figure><img src="compliance-assets/ui_detail_showcase.png" alt="展窗底板"><figcaption>展窗底板（暖木）</figcaption></figure>
+    </div>
+    <p>画面描述：厚木侧钮为无字 320×216 圆角木牌，按下态走程序化叠色；豆袋为带笑脸豆环的绒布袋；印章为金色火漆 + 猫爪肉垫（非真实公章 / 徽标）；展窗为暖木空台。均无文字、无国旗 / 军旗 / 地图 / 宗教符号 / 品牌 logo / 水印。另审阅了 <code>ui_icon_ad.png</code>（胶片播放通用图标）与 <code>ui_rank_empty_cat.png</code>（奖杯 + 三花猫 + 木托，无文字），均未见风险元素。</p>
+  </div>
+
+  <p class="small">说明：装扮馆 / 签到备料 / 展厅印章的界面主体由程序化绘制与系统字体构成，本包另审阅了设计提案截图 <code>games/beads/design/art/proposals/skins-dialog-20261129/skins-main-v4-s42.png</code> 及主干册 <code>games/beads/design/art/specs/shop-cat-spec.md</code>；提案截图含旧标签「经典亮面」（现行标签为「经典四棱」），属设计史证不直接上屏。</p>
+
+  <h2>2. 风险总览表</h2>
+  <div class="wrap">
+  <table>
+    <thead>
+      <tr><th>编号</th><th>素材 / 对象</th><th>综合等级</th><th>结论</th><th>关键风险</th><th>必须 / 建议动作</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>R-01</td>
+        <td>后台简介（当前工作树，<code>mini-program-intro.md</code> §3 / §8.1 与 <code>launch-prerequisites.md</code> §1.5 简介定稿，55 字）</td>
+        <td><span class="badge badge-ok">OK</span></td>
+        <td>可上线</td>
+        <td>已统一为「同色整组归位 / 豆币 / 暖木工坊」口径；实测 55 字符（47 汉字 + 8 标点）≤ 60 字上限</td>
+        <td>提交前只复制 §3/§8.1 代码块；勿整段复制 §10 史证</td>
+      </tr>
+      <tr>
+        <td>R-02</td>
+        <td>基线版 <code>mini-program-intro.md</code>（<code>58b4c2972</code>：<code>:41</code> 一颗一颗、<code>:43/:49/:74/:26-28</code> 金币、<code>:25</code> 按色号放豆）</td>
+        <td><span class="badge badge-p1">P1</span></td>
+        <td>修改后上线（<b>当前工作树已由并行 P4-B 刷新关闭</b>）</td>
+        <td>玩法错述（一把一颗 / 按色号放豆 ≠ 同色整组归位）+ 货币称「金币」；微信规则要求简介与实际功能一致，属驳回高发项</td>
+        <td>P4-B 提交合入后复核采用版；不再以基线文案提审</td>
+      </tr>
+      <tr>
+        <td>R-03</td>
+        <td>关卡名「魔法药水瓶」（<code>games/beads/src/config/levels-data.ts:12832</code>，L00141 / 第 139 关 / 大关 A15 幻兽国）</td>
+        <td><span class="badge badge-p2">P2</span></td>
+        <td>建议修改（不阻断提审）</td>
+        <td>命中 <code>worldview-bible.md §8.1</code> 绝对禁用词「奇幻 / 魔法词」；且该字段<i>并非不上屏</i>，在结算面板、关卡格、详情页、展厅、分享海报、续玩名 6 处被消费</td>
+        <td>另开文案单改中性名（如「药水瓶」「玻璃药水瓶」），并同步源文件 <code>design/levels/singles/L00141.json</code> 后重生成</td>
+      </tr>
+      <tr>
+        <td>R-04</td>
+        <td>休眠令牌 <code>app_slogan</code>（<code>copy-tokens.ts:20</code>：<code>一颗一颗，拼出你的小铺</code>）</td>
+        <td><span class="badge badge-p2">P2</span></td>
+        <td>建议处理 / 维持守护</td>
+        <td>同时含玩法错述「一颗一颗」与旧店名残影「小铺」；<b>当前不上屏</b>（<code>menu-layout-v35.test.ts:109</code> 负断言钉住，用户 2026-11-05 裁「不改」）</td>
+        <td>保持不上屏负断言；建议补一条禁用词单测防回归，或经设计表改值（须设计侧先行）</td>
+      </tr>
+      <tr>
+        <td>R-05</td>
+        <td>关卡「教堂」（L00088 / 第 88 关 / A09 小小城）含粗黄十字架 + 彩窗（<code>design/levels/review/face-review.json:433</code>）</td>
+        <td><span class="badge badge-p2">P2</span></td>
+        <td>需复核 / 建议修改</td>
+        <td>基督教十字架宗教符号上屏（关卡格、结算行、详情、展厅、海报均显示关卡名与图案）</td>
+        <td>建议去十字架改「钟楼 / 礼堂」并改名，或书面确认保留；中国大陆一般可过，但从严审核口径下应避免宗教符号</td>
+      </tr>
+      <tr>
+        <td>R-06</td>
+        <td>关卡「香炉」（L00178 / 第 178 关 / A19 东方雅集，见 <code>face-review.json:883</code>）</td>
+        <td><span class="badge badge-p3">P3</span></td>
+        <td>可上线</td>
+        <td>香炉 + 燃香带轻微祭祀联想，但无宗教标识与场景化表达</td>
+        <td>保留观察；后续若改图避免加入神像 / 供桌 / 宗教文字</td>
+      </tr>
+      <tr>
+        <td>R-07</td>
+        <td>文化 / 民族 / 节日题材：蒙古包（L00089，<code>face-review.json:438</code>）、圣诞树（A10）、翡翠白菜（L00184，<code>face-review.json:913</code>）、中国结 / 灯笼 / 月饼 / 粽子 / 舞狮头 / 青花瓶 / 玉佩 / 折扇等</td>
+        <td><span class="badge badge-p3">P3</span></td>
+        <td>可上线</td>
+        <td>民族文化与宗教节日元素属中性呈现；「翡翠白菜」为公有领域文物造型（清代玉雕），无 IP 侵权与文物禁忌</td>
+        <td>保持尊重、非戏谑呈现；出海时另按目标市场叠加审查</td>
+      </tr>
+      <tr>
+        <td>R-08</td>
+        <td>游戏内提示「看视频免费试用 1 局（今日余 x/y）」（<code>games/beads/src/view/skins-content.ts:612</code>）</td>
+        <td><span class="badge badge-p3">P3</span></td>
+        <td>可上线</td>
+        <td>含「免费」字样；实际为激励视频试用且明示次数上限，非虚假承诺、非外部绝对化宣传</td>
+        <td>建议微调为「看视频试用 1 局」以杜绝二创截图误读</td>
+      </tr>
+      <tr>
+        <td>R-09</td>
+        <td>阶段 2+3 上屏文案：16 枚印章与描述、8 条备料任务、6 条咪豆气泡、8 款珠面名、7 款台垫名、公告空表、主界面令牌</td>
+        <td><span class="badge badge-ok">OK</span></td>
+        <td>可上线</td>
+        <td>禁用词 0 处；印章条件「拥有 ≥2/3 款台面垫」「≥2/4 款珠面」为阈值表述而非「共 X 款」总数话术，资产池扩容不失效</td>
+        <td>无（扩容时保持阈值语义即可）</td>
+      </tr>
+      <tr>
+        <td>R-10</td>
+        <td>23 大关名（<code>arcs.ts:51-282</code>）+ 207 关名（<code>levels-data.ts</code>）除 R-03/R-05/R-06/R-07 外全部</td>
+        <td><span class="badge badge-ok">OK</span></td>
+        <td>可上线</td>
+        <td>禁用词 0 处；无国旗、地图、真实军政、现实国家名、赌博 / 概率 / 暴力 / 低俗元素</td>
+        <td>无（A15「幻兽国」等轻幻想题材属风格边界，建议保持非魔法化）</td>
+      </tr>
+      <tr>
+        <td>R-11</td>
+        <td>关键视觉资产 15 项（见 §1 及审阅清单）</td>
+        <td><span class="badge badge-p3">P3</span></td>
+        <td>可上线</td>
+        <td>无第三方 IP 可识别特征、无水印 / 乱码 / 畸变、无政治宗教军事符号；AI 生成来源链需留存原创与授权举证</td>
+        <td>保留生成记录 + 提示词 + 人工拍板记录；正式上架前留存字体 / 音频授权文件</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>3. 九大审核维度总览</h2>
+  <div class="wrap">
+  <table>
+    <thead><tr><th>维度</th><th>等级</th><th>问题描述</th><th>依据</th><th>修改建议</th></tr></thead>
+    <tbody>
+      <tr><td>内容合规</td><td><span class="badge badge-p2">P2</span></td><td>「魔法药水瓶」魔法词上屏；休眠令牌 <code>app_slogan</code> 含「一颗一颗 / 小铺」</td><td><code>worldview-bible.md §8.1</code> 绝对禁用词；R-03 / R-04</td><td>改名药水瓶；维持 <code>app_slogan</code> 不上屏并补禁用词守护</td></tr>
+      <tr><td>政策与社会秩序</td><td><span class="badge badge-ok">OK</span></td><td>无版图错绘、无真实国家 / 军警 / 历史事件娱乐化、无现实人物与企业标识</td><td><code>knowledge-baseline.md §一.1</code>；全量字符串与资产扫描 0 命中</td><td>无需动作</td></tr>
+      <tr><td>知识产权</td><td><span class="badge badge-p3">P3</span></td><td>未见第三方 IP；素材为 AI 生图 + 人工拍板 + 程序化管线；另用 Chiron GoRound TC ExtraBold 渲染部分纹理标题</td><td><code>knowledge-baseline.md §三</code>；外部检索（上海 AI 大模型著作权案二审、最高法涉 AI 纠纷意见）</td><td>留存生成记录 / 提示词与字体许可文本；不引入无授权素材</td></tr>
+      <tr><td>广告与运营</td><td><span class="badge badge-p1">P1</span></td><td>基线简介「一颗一颗 / 金币 / 按色号放豆」与实际玩法不符（<b>当前工作树已由 P4-B 修复</b>）；「看视频免费试用」含免费二字</td><td>微信小程序平台运营规范 / 常见拒绝情形；<code>launch-prerequisites.md §1.5</code>；Q1=甲</td><td>P4-B 提交合入并复核；建议去「免费」</td></tr>
+      <tr><td>未成年人保护</td><td><span class="badge badge-p3">P3</span></td><td>无充值 / 内购 / 现金回流 / 导流；有体力与每日任务但无催促红点与强迫式限时；未面向未成年人做诱导表述</td><td><code>knowledge-baseline.md §二.2</code>；政策汇总（防沉迷 / 适龄提示）</td><td>提审时按要求设置适龄提示（微信小游戏适龄提示设置指引）</td></tr>
+      <tr><td>文化 / 宗教 / 民族</td><td><span class="badge badge-p2">P2</span></td><td>「教堂」含十字架与彩窗；香炉 / 蒙古包 / 圣诞树等中性文化元素</td><td><code>knowledge-baseline.md §五</code>；<code>source-docs-global-cultural-risk.md</code>（十字架中高危）；<code>face-review.json:433</code></td><td>教堂去十字架或改名；其余保留并保持尊重呈现</td></tr>
+      <tr><td>战争 / 军事 / 国旗</td><td><span class="badge badge-ok">OK</span></td><td>无国旗、军旗、迷彩、武器、载具、真实战争场景（鞭炮串为节庆民俗，非军火）</td><td><code>knowledge-baseline.md §四</code>；<code>source-docs-global-cultural-risk.md</code> #11/#29-31</td><td>无需动作</td></tr>
+      <tr><td>舆情风险</td><td><span class="badge badge-p2">P2</span></td><td>AI 素材痕迹在行业舆情中高频（如《第五人格》海报被指 AI 畸变）；本批素材审阅未见畸变，但「魔法药水瓶」与简介错述属可被截图传播的文案把柄</td><td><code>knowledge-baseline.md §六</code>；<code>source-docs-game-company-crisis-pr.md</code>；外部检索</td><td>P2 项派修；保留生成记录备答；无需专门公关预案</td></tr>
+      <tr><td>敏感日期</td><td><span class="badge badge-p3">P3</span></td><td>发布日期未定；素材本身为休闲手工治愈题材，无战争 / 灾难 / 牺牲元素</td><td><code>knowledge-baseline.md §七</code>；2026-12-13 国家公祭日官方通告</td><td>避开重大严肃纪念日前后窗口投放（见 §6 通用避让表）</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>4. 单素材风险明细</h2>
+
+  <h3>R-02 / R-01 小程序简介（基线 vs 当前工作树）</h3>
+  <div class="wrap">
+  <table>
+    <thead><tr><th>项目</th><th>基线 <code>58b4c2972</code></th><th>当前工作树（含并行 P4-B 改动）</th></tr></thead>
+    <tbody>
+      <tr><td>采用版</td><td><code>mini-program-intro.md:41</code>「一颗一颗放好，图案就慢慢亮起来。」<br><code>:43</code>「挑色放豆…闯关得金币…」</td><td><code>mini-program-intro.md:14/19</code> 与 <code>launch-prerequisites.md:89</code> 逐字一致：「《千面拼豆》是拼豆归位小游戏：点选同色整组归位，在暖木工坊拼回图案。珠面台垫随心装扮，咪豆陪伴，攒豆币换装扮。」</td></tr>
+      <tr><td>字数</td><td>标注 56 字（含标点实测 56）</td><td>实测 55 字符（47 汉字 + 8 标点），≤ 60 字上限；文档内标注「55 字 / 110 字符」前后一致</td></tr>
+      <tr><td>禁用词</td><td><b>P1</b>：「一颗一颗」（玩法错述）、「金币」（<code>:26-28/:43/:49/:74</code>）、「按色号把豆子放进格子」（<code>:25</code>）</td><td>采用版与功能要点 0 命中；「金币 / 一颗一颗」只出现在 <code>§10</code> 作废史证（<code>:79-91</code>）并已加 ⛔ 标注</td></tr>
+      <tr><td>处置</td><td colspan="2">基线 P1 由 <code>Q1=甲</code>（<code>P4-B</code> / <code>WXG-T-1338</code>）白名单内刷新；本包不改写，只复核。<b>行动</b>：等 P4-B 提交落地后抽查最终文件并只复制 §3/§8.1 文本入后台。</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>R-03 关卡名「魔法药水瓶」（P2）</h3>
+  <div class="wrap">
+  <table>
+    <thead><tr><th>风险维度</th><th>风险等级</th><th>问题描述</th><th>依据</th><th>修改建议</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>内容合规 / 文案一致</td>
+        <td><span class="badge badge-p2">P2</span></td>
+        <td><code>games/beads/src/config/levels-data.ts:12832</code> <code>name: "魔法药水瓶"</code>；类型注释（<code>:25</code>）写「内部名，⛔ 不上屏」，但实证该字段在 6 处上屏：<code>view-model.ts:1020</code>（连击/结算）、<code>view-model.ts:1436</code>（星级总览行）、<code>meta-widgets.ts:198</code>（关卡格）、<code>meta-level-detail-page.ts:93</code>（关卡详情）、<code>gallery-view.ts:431-432</code>（展厅副标题）、<code>poster-view.ts:56</code>（分享海报）、<code>beads-shell.ts:1234</code>（续玩关名）。命中 <code>worldview-bible.md §8.1</code> 绝对禁用词「奇幻 / 魔法词」。</td>
+        <td><code>worldview-bible.md §8.1</code>；<code>spec.md §3.1</code>；实证扫描</td>
+        <td>另开文案单：将 <code>design/levels/singles/L00141.json</code> 的 <code>name</code> 改为中性手作物名（如「玻璃药水瓶」/「药水瓶」）→ 运行 <code>node tools/scripts/sync-levels-data.mjs --game=beads</code> 重生成。若坚持「内部名不上屏」口径，则须清理 6 处消费点并同步修注释 —— 但会损失关卡名显示体验，不推荐。</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>R-04 休眠令牌 <code>app_slogan</code>（P2）</h3>
+  <div class="wrap">
+  <table>
+    <thead><tr><th>风险维度</th><th>风险等级</th><th>问题描述</th><th>依据</th><th>修改建议</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>内容合规 / 舆情</td>
+        <td><span class="badge badge-p2">P2</span></td>
+        <td><code>games/beads/src/config/copy-tokens.ts:20</code> <code>app_slogan: '一颗一颗，拼出你的小铺'</code>：含「一颗一颗」（玩法错述）与「小铺」（旧名「拼豆小铺」残影）。当前零消费、不上屏：<code>menu-layout-v35.test.ts:109</code> 负断言 + <code>tokens.md:126</code> R-3（用户 2026-11-05 裁「已经不展示，不需要修改」）。</td>
+        <td><code>worldview-bible.md §8.1</code>；<code>tokens.md:126</code>；<code>menu-layout-v35.test.ts:109</code></td>
+        <td>① 维持负断言（已存在）；② 建议补一条对 <code>COPY_TOKENS</code> 的禁用词单测，防未来改版重新上屏；③ 若要改值须先改设计表 <code>tokens.md §7</code>（文档先于代码），本包不动。</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>R-05 关卡「教堂」十字架（P2）</h3>
+  <div class="wrap">
+  <table>
+    <thead><tr><th>风险维度</th><th>风险等级</th><th>问题描述</th><th>依据</th><th>修改建议</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>文化 / 宗教</td>
+        <td><span class="badge badge-p2">P2</span></td>
+        <td><code>games/beads/design/levels/singles/L00088.json</code> 名「教堂」；<code>design/levels/review/face-review.json:433</code> 记录精修为「教堂顶部粗黄十字架 + 彩窗 + 绿篱底座」。十字架为基督教核心宗教符号，在休闲游戏关卡图案与关卡名中上屏。</td>
+        <td><code>source-docs-global-cultural-risk.md</code> #5（十字架中高危）；<code>knowledge-baseline.md §五</code></td>
+        <td>建议去十字架（改尖顶 / 钟楼），或改名「钟楼 / 礼堂」并同步改图；若美术侧决定保留，请留书面确认（中国大陆平台通常不驳回，但从严口径下不宜主动使用宗教符号）。</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>R-06 / R-07 其他文化题材与 R-08「免费」字样</h3>
+  <div class="wrap">
+  <table>
+    <thead><tr><th>风险维度</th><th>风险等级</th><th>问题描述</th><th>依据</th><th>修改建议</th></tr></thead>
+    <tbody>
+      <tr><td>文化 / 宗教</td><td><span class="badge badge-p3">P3</span></td><td>「香炉」（L00178，<code>face-review.json:883</code>）、「蒙古包」（L00089，<code>:438</code>）、「圣诞树」（A10）、「翡翠白菜」（L00184，<code>:913</code>）
+      </td><td><code>source-docs-global-cultural-risk.md</code> #12/#15；<code>knowledge-baseline.md §五</code></td><td>属传统文化 / 民族建筑 / 公共领域文物与世俗节日题材，保持尊重、避免宗教场景化即可；无需整改。</td></tr>
+      <tr><td>广告与运营</td><td><span class="badge badge-p3">P3</span></td><td><code>games/beads/src/view/skins-content.ts:612</code>「看视频免费试用 1 局（今日余 x/y）」含「免费」；属游戏内激励视频试用提示，有次数上限且非外部宣传承诺。</td><td><code>knowledge-baseline.md §二.3</code>；<code>worldview-bible.md §8.1</code> 对外文案红线</td><td>建议改为「看视频试用 1 局」；若不改，确认不外传该截图作投放素材即可。</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>全量文案扫描实证（禁用词 0 命中的口径与边界）</h3>
+  <div class="wrap">
+  <table>
+    <thead><tr><th>扫描项</th><th>结果</th><th>证据 / 说明</th></tr></thead>
+    <tbody>
+      <tr><td>旧名「拼豆小铺」</td><td>上屏 0 处（<span class="badge badge-ok">OK</span>）</td><td>代码与文档命中均为注释 / 红线引用 / 史证：<code>copy-tokens.ts:17/98</code>（注释）、<code>launch-prerequisites.md:109/150</code>（红线说明与变更记录）、<code>poster-export.ts:51</code>（BANNED 列表）、设计提案原型图（不随包）。上屏名 <code>copy-tokens.ts:18</code> 为「千面拼豆」。</td></tr>
+      <tr><td>奇幻 / 魔法词</td><td>1 处上屏（<span class="badge badge-p2">P2</span>）</td><td><code>levels-data.ts:12832</code>「魔法药水瓶」（R-03）；「法杖 / 咒语 / 附魔 / 召唤 / 仙力」0 命中。「凤凰 / 独角兽 / 飞马 / 小精灵 / 巨龙宝藏 / 石巨人 / 暴龙王 / 幻兽国」属轻幻想题材，非禁用词，列 P3 观察。</td></tr>
+      <tr><td>赌博 / 概率词</td><td>0 处（<span class="badge badge-ok">OK</span>）</td><td>抽奖 / 手气 / 欧皇 / 转盘 / 暴击 / 概率 / 盲盒 / 老虎机 全量 0 命中；道具「随机恢复」代码标识符不上屏，上屏文案为图标 + 品名。</td></tr>
+      <tr><td>机械 / 战斗 / 夸大词</td><td>0 处（<span class="badge badge-ok">OK</span>）</td><td>轰炸 / 爆破 / 摧毁 / 一键全清 / 清空托盘 0 命中；排行与结算「最高分 / 最高连击 / 最高梯位」为个人成绩表述，非绝对化广告用语。</td></tr>
+      <tr><td>绝对化用语</td><td>1 处低风险（<span class="badge badge-p3">P3</span>）</td><td>「最 / 第一 / 顶级 / 100% / 无限」上屏 0 命中（<code>mini-program-intro.md:71</code> 仅为自查项列举）；「免费」1 处见 R-08。</td></tr>
+      <tr><td>写死资产总数</td><td>0 处违规（<span class="badge badge-ok">OK</span>）</td><td>无「共 X 款 / 共 23 大关」；印章描述「拥有 ≥2/3 款台面垫」「拥有 ≥2/4 款珠面」（<code>tuning/daily-challenge.ts:89-92</code>）为解锁阈值而非总数承诺，扩容安全。</td></tr>
+      <tr><td>玩法错述</td><td>1 处休眠 + 基线 2 处（已关闭）</td><td>「一颗一颗」仅存于 <code>copy-tokens.ts:20</code>（不上屏，R-04）与基线简介（工作树已由 P4-B 刷新，R-02）；「金币」代码上屏 0 处（仅注释 / 基线简介 / 史证）。现行简介、分享文案 <code>copy-tokens.ts:105</code>「打乱的拼豆，一组组拼回来。」与道具文案「花 {n} 豆」均为「同色整组归位 / 豆」口径。</td></tr>
+      <tr><td>公告表</td><td>空表（<span class="badge badge-ok">OK</span>）</td><td><code>announcements.ts:37</code> <code>ANNOUNCEMENTS = []</code>；注释中的示例条目不上屏。</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small">扫描范围：<code>copy-tokens.ts</code>、<code>announcements.ts</code>、<code>arcs.ts</code>、<code>levels-data.ts</code>（23 大关名 + 207 关名）、<code>bead-styles/registry.ts</code> 与 <code>tuning/bead-style.ts</code>（8 款珠面标签）、<code>skins/registry.ts</code>（7 款台垫标签）、<code>meta-state.ts</code> 与其消费的 <code>tuning/daily-challenge.ts</code>（16 印章 + 8 备料任务）、<code>tuning/menu.ts</code>（6 条咪豆气泡）、<code>launch-prerequisites.md</code>、<code>mini-program-intro.md</code>，并扩展扫描 <code>games/beads/src/**</code> 全部非测试 TS 文件的非注释行。</p>
+
+  <h2>5. 五问护栏复核矩阵（<code>worldview-bible.md §8.2</code>）</h2>
+  <div class="wrap">
+  <table>
+    <thead><tr><th>阶段 2+3 特性</th><th>场域问</th><th>层级问</th><th>物性问</th><th>情绪问</th><th>寿命问</th><th>结论</th></tr></thead>
+    <tbody>
+      <tr><td>心流连击（Flow Combo）</td><td>工坊里「顺手理顺一组组」的节奏反馈</td><td>只动牌面 / 轻特效，不遮彩豆主角</td><td>音色高点 + 短震节拍随档位，已在 tuning 分档</td><td>正向整理手感；窗口 1.5–3.2s 不设惩罚倒计时压迫</td><td>档位与乘区全为 tuning 常量，可调不重写</td><td><span class="badge badge-ok">通过</span></td></tr>
+      <tr><td>匠人订单（Artisan Order）</td><td>工坊主理人派发的「按客需装裱」订单</td><td>订单卡为纸木框，不抢珠面焦点</td><td>无新材质词冲突；奖励为豆，走既有货币</td><td>目标型小任务，无催促红点</td><td>任务池与阈值数据驱动，可加单</td><td><span class="badge badge-ok">通过</span></td></tr>
+      <tr><td>咪豆轻陪伴</td><td>橱窗边真实趴桌的三花店猫</td><td>L4 生机点缀，与 12 按钮零重叠、对局 0 节点</td><td>轻「喵」+ 短震；预留颈 / 头配饰挂点</td><td>每会话 ≤1 气泡且 ≤12 字；每日首摸 +5 豆微惊喜</td><td>姿态枚举与配饰 id 数据驱动，四季换装零返工</td><td><span class="badge badge-ok">通过</span></td></tr>
+      <tr><td>5 款低饱和台垫</td><td>工坊案头真实布料 / 木板 / 亚麻垫</td><td>机械门禁 S≤0.12 / V≥0.78，静底不抢珠</td><td>仅覆写 9 枚静底令牌，不碰珠面与动效</td><td>换垫是整理仪式感，零数值加成</td><td>注册表数据包，加垫只增一项</td><td><span class="badge badge-ok">通过</span></td></tr>
+      <tr><td>4 款匠艺珠面</td><td>大漆木 / 粗陶 / 青瓷 / 蜜蜡，均为手作器物</td><td>仅变珠体材质，不改色板与主角地位</td><td>双档有孔 / 无孔 + 材质音色微调 + 短震（见 <code>bead-material-feedback.ts</code>）</td><td>把玩器物的温润感，无抽卡 / 稀有度攀比</td><td>材质 id 表 + 掩码资产命名规范化，可续加</td><td><span class="badge badge-ok">通过</span></td></tr>
+      <tr><td>16 枚手艺印章</td><td>工坊手艺印章册（烫金 / 火漆 / 猫爪印记）</td><td>印章卡与徽章为低饱和暖木 / 金，不夺珠面</td><td>无新珠面要求；奖励为豆</td><td>里程碑记录与收藏，无付费 / 概率</td><td>条件与文案数据表 <code>CRAFT_STAMPS</code>，可扩册</td><td><span class="badge badge-ok">通过</span></td></tr>
+      <tr><td>每日备料单</td><td>每日开工前的案头备料清单</td><td>纸单 + 三行任务，轻量不遮主界面</td><td>无消费道具 / 无广告任务（<code>daily-challenge.ts:103</code>）</td><td>≤15 分钟顺手任务，断签不清零</td><td>任务池 8 条数据驱动，可扩充</td><td><span class="badge badge-ok">通过</span></td></tr>
+      <tr><td>厚木侧钮</td><td>工坊招牌旁悬挂的厚木牌钮</td><td>暖木框架层，无字单张 + 系统字，不抢珠面</td><td>按下走程序化高亮叠层，与 CTA / 顶栏同口径</td><td>木质感点击反馈，无闪烁催促</td><td>四钮共用一张切图，加钮零新资产</td><td><span class="badge badge-ok">通过</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small">方法说明：逐项按 <code>worldview-bible.md §8.2</code> 五问打分，依据来自 <code>shop-cat-spec.md §7</code>、<code>skins/registry.ts</code> 饱和度门禁、<code>tuning/daily-challenge.ts</code>、<code>tuning/menu.ts</code>（侧钮与气泡）与代码实证；未发现「焦躁催促、话痨打扰、数值膨胀」类偏离。</p>
+
+  <h2>6. 敏感日期排查（发布日期未定 → 通用避让表）</h2>
+  <div class="ok-note">🚫 <b>不编造发布日期</b>：截至审核日（2026-12-19）未取得已定上线日，本节仅输出中国大陆通用严肃纪念日避让表。本作素材为休闲手工治愈题材，不含战争 / 灾难 / 牺牲元素，敏感日期风险整体为 P3（低风险）。</div>
+  <div class="wrap">
+  <table>
+    <thead><tr><th>日期窗口</th><th>事项</th><th>宣发 / 投放建议</th></tr></thead>
+    <tbody>
+      <tr><td>4 月 4 日前后 ±3 天</td><td>清明节</td><td>暂停娱乐化投放；避免「祭奠 / 墓地」类文案联想</td></tr>
+      <tr><td>5 月 12 日前后 ±3 天</td><td>汶川地震纪念日 / 全国防灾减灾日</td><td>压低强娱乐化投放，避免「毁灭 / 废墟」类插画或标题</td></tr>
+      <tr><td>7 月 7 日前后 ±3 天</td><td>七七事变 / 全民族抗战爆发纪念日</td><td>暂停强娱乐化投放（本作无军事元素，风险低）</td></tr>
+      <tr><td>8 月 15 日前后 ±3 天</td><td>日本投降 / 抗战胜利相关纪念语境</td><td>同上</td></tr>
+      <tr><td>9 月 3 日前后 ±3 天</td><td>中国人民抗日战争暨世界反法西斯战争胜利纪念日</td><td>同上</td></tr>
+      <tr><td>9 月 18 日前后 ±3 天</td><td>九一八事变纪念日</td><td>同上</td></tr>
+      <tr><td>12 月 13 日前后 ±3 天</td><td>南京大屠杀死难者国家公祭日（2026-12-13 已举行国家公祭仪式）</td><td>暂停娱乐化投放与庆祝语气宣发；本作治愈题材不冲突，仍建议避让</td></tr>
+      <tr><td>其他常规窗口</td><td>国庆 / 春节 / 元旦等节日与突发社会事件</td><td>节日文案保持「整理与治愈」语气，不玩烂梗；突发社会事件期间暂停买量</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small">外部核查：2026 年 12 月 13 日南京大屠杀死难者国家公祭仪式已由中共中央、国务院在南京举行（中国政府网 / 侵华日军南京大屠杀遇难同胞纪念馆通告，2026-12）；审核日（12-19）刚过公祭日窗口，若在 12 月下旬至元旦上线，建议避开公祭日余波及 12-24/25 宗教节日营销争议（本作无圣诞元素，仅在 A10 有「圣诞树」关卡名）。</p>
+
+  <h2>7. 知识库依据与外部检索依据</h2>
+
+  <h3>知识库依据（<b>使用本地内置知识库</b>）</h3>
+  <ul>
+    <li><code>my-skills/game-material-precheck/references/knowledge-baseline.md</code>：§一 内容红线（国家安全 / 色情低俗 / 赌博射幸 / 暴力恐怖）、§二 运营与广告合规（未成年人保护 / 广告宣传）、§三 知识产权、§四 战争军事国旗、§五 文化宗教民族、§六 舆情风险、§七 敏感日期清单、§八 风险等级定义。</li>
+    <li><code>references/source-docs-global-cultural-risk.md</code>：第 5 条「十字架」中高危、第 11 条国旗、第 15 条圣诞节元素、第 19 条地图、第 20 条国家名称、第 23 条纳粹符号、第 25/26 条红手印 / 红十字。</li>
+    <li><code>references/source-docs-china-game-policy-summary.md</code>：版号与内容审核、未成年人防沉迷与适龄提示（6+/12+/16+/18+）、AI 拟人化互动新规（2026-07-15 施行）。</li>
+    <li><code>references/source-docs-female-exposure-rules.md</code>：女性胸部红线区规则 —— 本批素材无女性角色，不适用，已确认不涉及。</li>
+    <li><code>references/source-docs-online-game-company-full-process-compliance.md</code> / <code>source-docs-game-company-crisis-pr.md</code> / <code>source-docs-game-ip-protection-cases.md</code> / <code>source-docs-2026-global-game-legal-regulatory.md</code> / <code>source-docs-global-game-compliance-trends.md</code>：宣发与实机一致性、AI 素材与 IP 举证、危机公关分级、出海市场差异等审核要点。</li>
+    <li><code>references/report-template.md</code>：本报告结构与配色规范。</li>
+    <li><code>games/beads/design/worldview-bible.md §8</code>：文案语气、绝对禁用词、五问护栏。</li>
+    <li>乐享知识库：<b>本轮未读取</b>（当前执行端未连接乐享空间，按 SKILL §3 降级使用本地内置知识库并在本报告显式标注）。</li>
+  </ul>
+
+  <h3>外部公开检索依据（2026-12-19 检索）</h3>
+  <ul>
+    <li>微信开放文档《小游戏 · 常见拒绝情形》与《微信小程序平台运营规范》：诱导分享 / 诱导关注、页面营销广告占比、游戏名称不得以政治宗教暴力恐怖为名、游戏头像名称简介不得混淆侵权其他游戏或 IP、内容不得误导用户。</li>
+    <li>微信开放文档《小游戏适龄提示设置指引》：依据《未成年人网络保护条例》《未成年人保护法》《网络游戏适龄提示》团体标准设置适龄提示并提交平台审核。</li>
+    <li>中国政府网 / 侵华日军南京大屠杀遇难同胞纪念馆（2026-12）：2026 年南京大屠杀死难者国家公祭仪式 12 月 13 日举行。</li>
+    <li>上海知识产权法院 / 法治网（2026-05）：上海首例涉 AI 大模型著作权侵权案二审维持原判（擅自截取动漫角色训练并发布 LoRA 侵权）；最高人民法院《关于依法审理涉人工智能纠纷案件的意见》（AI 生成与在先作品实质相似可被追责）。</li>
+    <li>澎湃新闻 / 网易等公开报道（2026-04）：《第五人格》角色时装海报被玩家指出多处 AI 绘图痕迹（道具穿模、四肢畸变），引发「偷懒 / 低质」舆情。</li>
+    <li>微信开放文档《小游戏接入指南》名称 / 简称 / 简介字段规则与字数口径（1 汉字 = 2 字符等，渠道侧以官方实时提示为准）。</li>
+  </ul>
+
+  <h2>8. 综合结论与下一步动作</h2>
+  <div class="ok-note">
+    <b>总体结论：可上线（条件式）</b><br>
+    · 当前工作树<b>未发现未关闭的 P0 红线项</b>；基线 <code>mini-program-intro.md</code> 的 1 项 P1（玩法错述 + 金币）已由并行包 <code>P4-B</code> 按 <code>Q1=甲</code> 刷新关闭（改动尚未提交，须合入后复核）。<br>
+    · 尚存 <b>3 项 P2 建议项</b>（R-03「魔法药水瓶」魔法词上屏、R-04 <code>app_slogan</code> 休眠令牌、R-05 教堂十字架）与若干 P3 低风险提示；<b>不阻断提审</b>，但按从严口径建议在首发准备窗口内派单处理。<br>
+    · <b>是否建议二次复审</b>：建议在 P2 整改 + P4-B 提交落地后做一次轻量复核（只复扫改动点），无需全量重审。
+  </div>
+  <div class="wrap">
+  <table>
+    <thead><tr><th>类别</th><th>动作</th><th>责任 / 落点</th></tr></thead>
+    <tbody>
+      <tr><td>必改 / 必核</td><td>① <code>P4-B</code>（WXG-T-1338）并行改动提交合入后，复核 <code>mini-program-intro.md</code> 与 <code>launch-prerequisites.md §1.5</code> 最终采用版（55 字版）并只复制 §3/§8.1 入微信后台。</td><td>主理人 / 用户</td></tr>
+      <tr><td>建议项（P2，另开单）</td><td>② 把 <code>design/levels/singles/L00141.json</code> 的「魔法药水瓶」改成中性名并重生成 <code>levels-data.ts</code>；③ 教堂（L00088）去十字架或改「钟楼 / 礼堂」（含改图 / 改名）；④ 为 <code>COPY_TOKENS</code> 增补禁用词守护单测或按设计表修订 <code>app_slogan</code>。</td><td>另开文案 / 美术修复单（本包白名单外，不改）</td></tr>
+      <tr><td>建议项（P3）</td><td>⑤ <code>skins-content.ts:612</code> 去「免费」二字；⑥ 保留 AI 素材生成记录 / 提示词 / 人工拍板记录与字体（Chiron GoRound TC ExtraBold）、音频授权文件；⑦ 提审时按平台要求设置适龄提示。</td><td>后续小改 / 发布侧</td></tr>
+      <tr><td>需补充材料</td><td>软著证书（全称 <code>千面拼豆游戏软件 V1.0</code>、简称 <code>千面拼豆</code>）、ICP 与小游戏备案、主体认证、自审自查报告手签（属 <code>P4-B</code> / 用户独占，已在该通道清单跟踪）。</td><td>用户</td></tr>
+      <tr><td>无需动作</td><td>视觉资产 15 项、五问护栏 8 项、九维度其余项：结论通过。</td><td>—</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>9. 免责声明</h2>
+  <div class="note">
+    本报告为素材发布前合规初筛意见，基于当前可见素材、乐享知识库内容及公开信息检索形成。最终上线结论请以法务/合规部门正式审核意见为准。
+  </div>
+  <p class="small">（本轮未连接乐享知识库，实际依据为 Skill 本地内置知识库与公开信息检索；报告内文件路径与行号以 2026-12-19 工作树快照为准。）</p>
+
+  <footer>
+    《千面拼豆》阶段 4 首发材料合规预审报告 · 任务 <code>WXG-T-1244</code>（<code>P4-A</code>）· 生成日期 2026-12-19 · 配套摘要：<code>production/release/beads/compliance-precheck-summary.md</code>
+  </footer>
+</div>
+</body>
+</html>
