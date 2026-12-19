@@ -86,11 +86,17 @@
 | 分享不给奖励、非前置条件 | `games/beads/src/game/beads-game/effects-dispatch.ts::fireShare` 只做平台透传，**无任何奖励/解锁副作用**；入口在结算面板 `panel-router` 的 `share` action |
 | 昵称输入经内容安全校验 | 昵称编辑（`meta-state.ts` / `cloud-sync.ts`）经网关 `msgSecCheck`（fail-open 语义，WXG-T-1265 W1）；好友榜走微信开放数据域，数据由微信平台侧处理 |
 | 进度本地 + 云同步 | 平台层 `MemoryStorage` / `WeappStorage` 本地存档；联网时经云函数 `game-gateway` 同步 `player_meta`（仅 OpenID + 进度数据，WXG-T-1264/1265/1267）；断网降级本地 |
-| 版本号 | `games/beads/package.json` = `1.0.271` |
+| 阶段 3 · 咪豆陪伴与首摸奖励 | `tuning/menu.ts::SHOP_CAT_PET_REWARD_COINS = 5`（每日首摸 +5 豆，日键 `catPetRewardDate` 防重复）；`ShopCatController` 确定性 FSM（对局挂起，WXG-T-1332）；纯豆子奖励，零付费、零广告 |
+| 阶段 3 · 5 款台垫与 4 款匠艺珠面 | `config/skins/registry.ts` 5 款低饱和台面垫（HSV≤12%/V≥0.78 门禁，豆币买断，WXG-T-1330/1331）；`config/bead-styles/registry.ts` 4 款匠艺珠面（木漆/陶瓷釉/青瓷开片/琥珀蜜蜡，WXG-T-1335）；均为游戏内豆币买断，无现金、无内购 |
+| 阶段 3 · 16 枚手艺印章 | `tuning/daily-challenge.ts::CRAFT_STAMPS`（4 册×4 枚，解锁自动发 20–50 豆，WXG-T-1333）；仅记于 `BeadsMeta.unlockedStampIds`（本地 + 云同步） |
+| 阶段 3 · 每日备料单与位级广告守卫 | `BeadsMeta.dailyPrep*` 9 字段（三槽任务 + 周宝箱，WXG-T-1333）；换任务入口受 `isPlacementAdUsable(services, BEADS_AD_PLACEMENTS.dailyPrepSwap)` 位级守卫，方案 A 无广告位时 `canSwapTaskAd=false`、换任务热区不出现（零广告、无强制） |
+| 阶段 3 · 无额外隐私采集 | 阶段 3 新玩法（咪豆 / 印章 / 备料单 / 台垫 / 珠面）全部复用 `BeadsMeta` 既有字段与本地/云同步结构；未新增微信开放接口、未新增权限、未采集新的个人信息 |
+| 版本号 | 当前 `games/beads/package.json` = `1.0.271`；⚠ **打印签署前以最新 release 的 `games/beads/package.json` 现值覆写两处版本号** |
 
 > ⚠ **仍需你本人确认的项**：运营主体姓名与主体性质（个人 / 企业）、软著是否已下证（报告引用了软著全称，
 > 若尚未下证，签署前把该行改为「办理中」或删掉）。
 > ✅ **2026-12-14 订正（方案A 无广告形态 + 云同步落库后的事实同步）**：① 行首杂散字符已除；
 > ② §三/§四广告口径改为「当前版本未接入任何广告」；③ §三本地存储改为「本地 + 微信云开发同步（仅 OpenID + 进度）」；
 > ④ §二 UGC 改为「昵称输入经 msgSecCheck」；⑤ 版本号对齐 `package.json`（1.0.271）；核查依据表逐行重核。
-> ⚠ 版本号随构建递增 ⇒ **打印签署前以当时 `package.json` 现值覆写两处版本号**。
+> ✅ **2026-12-19 补核（P4-B / WXG-T-1338，阶段 3 事实同步）**：核查依据表补齐阶段 3 五项事实——咪豆每日首摸 5 豆、5 款台垫、4 款匠艺珠面、16 枚手艺印章、每日备料单及无广告位级守卫——均为零付费 / 零广告 / 零额外隐私采集；报告正文口径无需改动。
+> ⚠ 版本号随构建递增 ⇒ **打印签署前以最新 release 的 `games/beads/package.json` 现值覆写两处版本号**（报告正文「当前版本」与落款「版本号」）。

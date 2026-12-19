@@ -123026,18 +123026,75 @@
       ]
     },
     {
+      "path": "production/release/beads/changelog.md",
+      "tokens": 1542,
+      "lines": 62,
+      "sha256": "715c60e687328b6e798e5196dd5cfb787f76616117a041fa8bd86cbf35bf8d23",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§变更日志（Changelog）· 千面拼豆（beads）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 63,
+          "tokens": 1525,
+          "summary": "遵循 production/release/version-strategy.md §6（Keep a Changelo",
+          "keywords": [
+            "§6",
+            "Changelog",
+            "beads",
+            "production",
+            "release",
+            "version"
+          ]
+        },
+        {
+          "anchor": "§[1.0.0-rc] - 2026-12-19",
+          "level": 2,
+          "startLine": 9,
+          "endLine": 63,
+          "tokens": 1354,
+          "summary": "",
+          "keywords": []
+        },
+        {
+          "anchor": "§玩家版",
+          "level": 3,
+          "startLine": 11,
+          "endLine": 30,
+          "tokens": 278,
+          "summary": "【首发 · 千面拼豆】",
+          "keywords": [
+            "玩家版"
+          ]
+        },
+        {
+          "anchor": "§开发者版",
+          "level": 3,
+          "startLine": 31,
+          "endLine": 63,
+          "tokens": 1066,
+          "summary": "#### 新增 Added",
+          "keywords": [
+            "Added",
+            "开发者版"
+          ]
+        }
+      ]
+    },
+    {
       "path": "production/release/beads/launch-prerequisites.md",
-      "tokens": 5125,
-      "lines": 146,
-      "sha256": "f2d959a16bcc32fad9bbb9b16a4239fb3cc5584b097663f0911a2b6658b9c14a",
+      "tokens": 5747,
+      "lines": 152,
+      "sha256": "3653e022d09ee4839993956e950d328e666f51fb0b32ae0ee12acd8c77eac8cd",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads · 发布通道前置清单（账号 / 密钥 / 域名 / 云开发）",
           "level": 1,
           "startLine": 1,
-          "endLine": 147,
-          "tokens": 5101,
+          "endLine": 153,
+          "tokens": 5723,
           "summary": "用途：把「要真机验证 / 要远端公告」之前必须办掉的平台侧四件事列成可勾选清单，避免每次讨论都从头确认。",
           "keywords": [
             "beads",
@@ -123053,7 +123110,7 @@
           "level": 2,
           "startLine": 7,
           "endLine": 18,
-          "tokens": 480,
+          "tokens": 538,
           "summary": "正式 AppID ✅ 已取得（2026-12-13 USER 裁定）：wxc4c916（脱敏，原值只住本机 .env.l",
           "keywords": [
             "AppID",
@@ -123067,8 +123124,8 @@
           "anchor": "§1 逐项说明",
           "level": 2,
           "startLine": 19,
-          "endLine": 108,
-          "tokens": 3159,
+          "endLine": 113,
+          "tokens": 3552,
           "summary": "",
           "keywords": [
             "逐项说明"
@@ -123078,38 +123135,39 @@
           "anchor": "§1.1 正式 AppID（✅ 已取得，2026-12-13 USER 裁定；原值只住本机 `.env.local`）",
           "level": 3,
           "startLine": 21,
-          "endLine": 33,
-          "tokens": 602,
-          "summary": "现状：wx8cf9f756e5390749 的后台页面是「小游戏测试号」（只有开发者 ID / AppSecret / ",
+          "endLine": 34,
+          "tokens": 656,
+          "summary": "2026-12-19 现状：正式 AppID wxc4c916 已就位，Cocos 引擎插件已授权，preflight:",
           "keywords": [
             ".env.local",
             "AppID",
             "USER",
             "env",
             "local",
-            "wx8cf9f756e5390749"
+            "wxc4c916"
           ]
         },
         {
-          "anchor": "§1.2 上传密钥 + IP 白名单（⚠ 私钥已就位本机；IP 白名单与插件授权待核实）",
+          "anchor": "§1.2 上传密钥 + IP 白名单（✅ 私钥、IP 白名单与插件授权均已通，2026-12-19）",
           "level": 3,
-          "startLine": 34,
-          "endLine": 41,
-          "tokens": 166,
-          "summary": "位置：微信公众平台 → 开发管理 → 开发设置 → 「小程序代码上传」。",
+          "startLine": 35,
+          "endLine": 43,
+          "tokens": 208,
+          "summary": "2026-12-19 现状：私钥在本机就位；VPS 固定 IP 已入白名单，上传已通；「Cocos 引擎」插件已授权。",
           "keywords": [
+            "VPS",
+            "Cocos",
             "上传密钥",
             "白名单",
-            "私钥已就位本",
-            "白名单与插件",
-            "授权待核实"
+            "私钥",
+            "白名单与插件"
           ]
         },
         {
           "anchor": "§1.3 ICP 备案域名（❌ 无；首版不需要）",
           "level": 3,
-          "startLine": 42,
-          "endLine": 48,
+          "startLine": 44,
+          "endLine": 50,
           "tokens": 193,
           "summary": "只在这些情况需要：公告走远端接口 / 热更下载 / 任何 wx.request。",
           "keywords": [
@@ -123120,24 +123178,27 @@
           ]
         },
         {
-          "anchor": "§1.4 云开发环境（❌ 未开通；可选）",
+          "anchor": "§1.4 云开发环境（✅ 已开通，2026-12-19；首发已接 `boot.sync`）",
           "level": 3,
-          "startLine": 49,
-          "endLine": 56,
-          "tokens": 182,
-          "summary": "适合：想让公告「不发版就能改」，但不想买域名/走备案。",
+          "startLine": 51,
+          "endLine": 59,
+          "tokens": 243,
+          "summary": "2026-12-19 现状：云环境 clou5817 已开通（脱敏，原值只住本机 .env.local），preflig",
           "keywords": [
-            "云开发环境",
-            "未开通",
-            "可选"
+            "boot.sync",
+            "boot",
+            "sync",
+            "clou5817",
+            "env",
+            "local"
           ]
         },
         {
           "anchor": "§1.5 外部称名四项填写卡（WXG-T-584 ⑤ 收口物料）",
           "level": 3,
-          "startLine": 57,
-          "endLine": 108,
-          "tokens": 1901,
+          "startLine": 60,
+          "endLine": 113,
+          "tokens": 2130,
           "summary": "改名「千面拼豆」在仓内已三腿一致（app_name / 珠拼字模 / 顶板 logo，产物 v1.0.34 起）。",
           "keywords": [
             "WXG",
@@ -123151,13 +123212,13 @@
         {
           "anchor": "§2 可勾选清单（照此办）",
           "level": 2,
-          "startLine": 109,
-          "endLine": 127,
-          "tokens": 515,
-          "summary": "☐ 注册正式小游戏账号并取得正式 AppID（当前 wx8cf9…0749 是测试号）",
+          "startLine": 114,
+          "endLine": 132,
+          "tokens": 520,
+          "summary": "☑ 注册正式小游戏账号并取得正式 AppID（wxc4c916，2026-12-13）",
           "keywords": [
             "AppID",
-            "wx8cf9",
+            "wxc4c916",
             "可勾选清单",
             "照此办"
           ]
@@ -123165,8 +123226,8 @@
         {
           "anchor": "§3 依赖顺序（建议）",
           "level": 2,
-          "startLine": 128,
-          "endLine": 137,
+          "startLine": 133,
+          "endLine": 142,
           "tokens": 117,
           "summary": "",
           "keywords": [
@@ -123177,12 +123238,15 @@
         {
           "anchor": "§4 变更记录",
           "level": 2,
-          "startLine": 138,
-          "endLine": 147,
-          "tokens": 648,
-          "summary": "v1.4 2026-11-07 §1.5 按官方口径重核三字段并纠正两处：① 简介旧稿 81 汉字 = 162 字符超 ",
+          "startLine": 143,
+          "endLine": 153,
+          "tokens": 803,
+          "summary": "v1.5 2026-12-19 P4-B（WXG-T-1338）刷新现状与 Q1=甲 简介统一：§0/§1.1/§1.2",
           "keywords": [
-            "§1.5",
+            "§0",
+            "§1.1",
+            "§1.2",
+            "WXG",
             "变更记录"
           ]
         }
@@ -123190,17 +123254,17 @@
     },
     {
       "path": "production/release/beads/mini-program-intro.md",
-      "tokens": 1185,
-      "lines": 74,
-      "sha256": "04ff354025952642262ba434bf2beb873a09145200f09c53b66c5c228385a5e5",
+      "tokens": 1894,
+      "lines": 91,
+      "sha256": "d8478df9f73683d4a78325bae615d20799ce29bb6db0790292fc0b946f74eadd",
       "tier": "normal",
       "sections": [
         {
-          "anchor": "§千面拼豆 · 小程序介绍文案（2026-11-16）",
+          "anchor": "§千面拼豆 · 小程序介绍文案（2026-12-19）",
           "level": 1,
           "startLine": 1,
-          "endLine": 75,
-          "tokens": 1168,
+          "endLine": 92,
+          "tokens": 1877,
           "summary": "用途：微信小游戏后台「简介」与介绍页/素材文案。后台简介按用户 2026-11-16 令限制 60 字（提交页仍以实际字",
           "keywords": [
             "千面拼豆",
@@ -123210,8 +123274,8 @@
         {
           "anchor": "§1 名称",
           "level": 2,
-          "startLine": 7,
-          "endLine": 10,
+          "startLine": 8,
+          "endLine": 11,
           "tokens": 5,
           "summary": "千面拼豆",
           "keywords": [
@@ -123219,36 +123283,35 @@
           ]
         },
         {
-          "anchor": "§2 一句话简介（16 字）",
+          "anchor": "§2 一句话简介（14 字）",
           "level": 2,
-          "startLine": 11,
-          "endLine": 14,
-          "tokens": 17,
-          "summary": "把散落的拼豆，拼成一张温暖的画。",
+          "startLine": 12,
+          "endLine": 15,
+          "tokens": 15,
+          "summary": "同色整组归位，拼回暖木工坊。",
           "keywords": [
             "一句话简介"
           ]
         },
         {
-          "anchor": "§3 标准简介",
+          "anchor": "§3 标准简介（55 字 · **已采用**）",
           "level": 2,
-          "startLine": 15,
-          "endLine": 18,
-          "tokens": 41,
-          "summary": "89 字原版超 60 字上限、未采用 ⇒ 已移出主文档，见文末 §10 补录。后台简介用 §8.1 版本 A。",
+          "startLine": 16,
+          "endLine": 23,
+          "tokens": 94,
+          "summary": "",
           "keywords": [
-            "§10",
-            "§8.1",
-            "标准简介"
+            "标准简介",
+            "已采用"
           ]
         },
         {
-          "anchor": "§4 短版（35 字）",
+          "anchor": "§4 短版（34 字）",
           "level": 2,
-          "startLine": 19,
-          "endLine": 22,
-          "tokens": 36,
-          "summary": "按颜色拼豆，拼出花朵、动物与对称花纹。轻松闯关，收集装扮，随时开一局。",
+          "startLine": 24,
+          "endLine": 27,
+          "tokens": 35,
+          "summary": "选中同色整组一次归位，把拼豆图案拼回原样。攒豆币换装扮，随时开一局。",
           "keywords": [
             "短版"
           ]
@@ -123256,10 +123319,10 @@
         {
           "anchor": "§5 功能要点（介绍页 / 素材可用）",
           "level": 2,
-          "startLine": 23,
-          "endLine": 30,
-          "tokens": 104,
-          "summary": "拼豆填色：按色号把豆子放进格子，拼出完整图案。",
+          "startLine": 28,
+          "endLine": 37,
+          "tokens": 192,
+          "summary": "拼豆归位：点选同色整组归位，同色空格批量填回，拼出完整图案。",
           "keywords": [
             "功能要点",
             "介绍页",
@@ -123269,8 +123332,8 @@
         {
           "anchor": "§6 搜索关键词",
           "level": 2,
-          "startLine": 31,
-          "endLine": 34,
+          "startLine": 38,
+          "endLine": 41,
           "tokens": 21,
           "summary": "拼豆、拼图、益智、休闲、手工、像素、单机",
           "keywords": [
@@ -123278,26 +123341,26 @@
           ]
         },
         {
-          "anchor": "§8 备选两版（2026-11-16 · 按后台 60 字上限改）",
+          "anchor": "§8 备选两版（≤60 字口径 · 2026-12-19 刷新）",
           "level": 2,
-          "startLine": 35,
-          "endLine": 60,
-          "tokens": 395,
-          "summary": "用户 2026-11-16 令「限制 60 个字」⇒ 简介正文按 ≤60 字重写；与 §3 同一口径（只写已实现玩法），",
+          "startLine": 42,
+          "endLine": 67,
+          "tokens": 380,
+          "summary": "与 §3 同一口径（只写已实现玩法、统一豆子/豆币）；版本择一使用，⛔ 不混拼。",
           "keywords": [
             "§3",
             "备选两版",
-            "按后台",
-            "字上限改"
+            "字口径",
+            "刷新"
           ]
         },
         {
-          "anchor": "§8.1 版本 A · 日常轻松（56 字 · **已采用** 2026-11-16）",
+          "anchor": "§8.1 版本 A · 日常轻松（55 字 · **已采用** 2026-12-19）",
           "level": 3,
-          "startLine": 39,
-          "endLine": 44,
-          "tokens": 92,
-          "summary": "一句话（16 字）：一颗一颗放好，图案就慢慢亮起来。",
+          "startLine": 46,
+          "endLine": 51,
+          "tokens": 89,
+          "summary": "一句话（14 字）：同色整组归位，拼回暖木工坊。",
           "keywords": [
             "版本",
             "日常轻松",
@@ -123305,70 +123368,190 @@
           ]
         },
         {
-          "anchor": "§8.2 版本 B · 手工完成感（55 字）",
+          "anchor": "§8.2 版本 B · 手工完成感（57 字 · 备选）",
           "level": 3,
-          "startLine": 45,
-          "endLine": 50,
-          "tokens": 91,
-          "summary": "一句话（16 字）：把拼豆手工，装进随开随玩的一局。",
+          "startLine": 52,
+          "endLine": 57,
+          "tokens": 92,
+          "summary": "一句话（15 字）：点选同色整组，把图案拼回原样。",
           "keywords": [
             "版本",
-            "手工完成感"
+            "手工完成感",
+            "备选"
           ]
         },
         {
-          "anchor": "§8.3 三版对照",
+          "anchor": "§8.3 对照表",
           "level": 3,
-          "startLine": 51,
-          "endLine": 60,
-          "tokens": 116,
-          "summary": "§3 完整均衡（原版） 89 ❌ 超限 未采用，仅作长文案留档",
+          "startLine": 58,
+          "endLine": 67,
+          "tokens": 119,
+          "summary": "§3 / 8.1 A 日常、轻口语 55 ✅ 已采用（后台简介）",
           "keywords": [
             "§3",
-            "三版对照"
+            "对照表"
           ]
         },
         {
           "anchor": "§9 合规自查",
           "level": 2,
-          "startLine": 61,
-          "endLine": 69,
-          "tokens": 166,
+          "startLine": 68,
+          "endLine": 76,
+          "tokens": 206,
           "summary": "不含政治敏感、色情、赌博、暴力、毒品、恐怖、邪教、民族歧视内容。",
           "keywords": [
             "合规自查"
           ]
         },
         {
-          "anchor": "§10 补录：89 字长文案（未采用，仅留档）",
+          "anchor": "§10 留档：2026-11-16 旧版（⛔ 已作废，仅留史证）",
           "level": 2,
-          "startLine": 70,
-          "endLine": 75,
-          "tokens": 144,
-          "summary": "用户 2026-11-16 令「把 89 字版移出主文档」⇒ 从 §3 移到这里。超后台 60 字上限，⛔ 不用于简介；",
+          "startLine": 77,
+          "endLine": 92,
+          "tokens": 585,
+          "summary": "以下为 2026-11-16 拍板的旧版文案，因口径未对齐 launch-prerequisites.md §1.5（写",
           "keywords": [
-            "§3",
-            "补录",
-            "字长文案",
-            "未采用",
-            "仅留档"
+            "§1.5",
+            "launch",
+            "prerequisites",
+            "留档",
+            "旧版",
+            "已作废"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/release/beads/privacy-guide-draft.md",
+      "tokens": 1681,
+      "lines": 55,
+      "sha256": "11ff24a7807409bddd1b92f67a66353083113d4b0590e089ff35b12f27868f83",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§《用户隐私保护指引》填写底稿 · 千面拼豆（beads）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 56,
+          "tokens": 1658,
+          "summary": "用途：微信小游戏后台《用户隐私保护指引》填报底稿（WXG-T-1338 / P4-B，2026-12-19）。状态 = ",
+          "keywords": [
+            "beads",
+            "WXG",
+            "用户隐私保护",
+            "指引",
+            "填写底稿",
+            "千面拼豆"
+          ]
+        },
+        {
+          "anchor": "§1 收集与使用的信息（逐项）",
+          "level": 2,
+          "startLine": 6,
+          "endLine": 16,
+          "tokens": 537,
+          "summary": "微信用户标识（OpenID） 是（使用云同步时） 区分玩家云存档与拉取云端配置/公告 使用云开发云函数时由平台通过 ge",
+          "keywords": [
+            "OpenID",
+            "收集与使用的",
+            "信息",
+            "逐项"
+          ]
+        },
+        {
+          "anchor": "§2 调用的系统权限（scope）",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 24,
+          "tokens": 103,
+          "summary": "scope.WxFriendInteraction 好友排行榜 否（按需申请） 仅排行不可用，单机玩法与存档不受影响",
+          "keywords": [
+            "scope",
+            "WxFriendInteraction",
+            "调用的系统权"
+          ]
+        },
+        {
+          "anchor": "§3 数据存储、留存与删除",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 31,
+          "tokens": 227,
+          "summary": "本地：存档键 wxgame.beads.meta.v1 / run 存档键（wxgame.beads.*）保存在玩家设备",
+          "keywords": [
+            "wxgame",
+            "beads",
+            "meta",
+            "run",
+            "数据存储",
+            "留存与删除"
+          ]
+        },
+        {
+          "anchor": "§4 第三方共享与委托处理",
+          "level": 2,
+          "startLine": 32,
+          "endLine": 37,
+          "tokens": 93,
+          "summary": "不向第三方出售、共享或转让玩家信息。",
+          "keywords": [
+            "第三方共享与",
+            "委托处理"
+          ]
+        },
+        {
+          "anchor": "§5 后台填报要点（照此填）",
+          "level": 2,
+          "startLine": 38,
+          "endLine": 44,
+          "tokens": 195,
+          "summary": "1. 登录微信公众平台 → 设置 → 服务内容声明 → 用户隐私保护指引 → 更新。",
+          "keywords": [
+            "后台填报要点",
+            "照此填"
+          ]
+        },
+        {
+          "anchor": "§6 对外措辞红线（供后台说明栏参考）",
+          "level": 2,
+          "startLine": 45,
+          "endLine": 50,
+          "tokens": 161,
+          "summary": "只写实际行为：「用于云存档同步」「用于展示设置页昵称」「用于好友排行」，⛔ 不写「提升体验」「优化服务」这类空泛表述。",
+          "keywords": [
+            "对外措辞红线",
+            "供后台说明栏",
+            "参考"
+          ]
+        },
+        {
+          "anchor": "§7 变更记录",
+          "level": 2,
+          "startLine": 51,
+          "endLine": 56,
+          "tokens": 96,
+          "summary": "v1.0 2026-12-19 初版底稿（P4-B / WXG-T-1338）：按代码对账列明 OpenID / 云存档",
+          "keywords": [
+            "WXG",
+            "OpenID",
+            "变更记录"
           ]
         }
       ]
     },
     {
       "path": "production/release/beads/release-checklist.md",
-      "tokens": 13071,
-      "lines": 268,
-      "sha256": "1b097526fe606c4d6374799944fd3d53492c9943c0b64671bdb35029a8d1cdb2",
+      "tokens": 14018,
+      "lines": 294,
+      "sha256": "d763f5d930b64dce22aecbc5d8c0313d8a6d784e64f0fb033309f6e6f034f99e",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§发布清单（Release Checklist）· beads「千面拼豆」",
           "level": 1,
           "startLine": 1,
-          "endLine": 269,
-          "tokens": 13052,
+          "endLine": 295,
+          "tokens": 13999,
           "summary": "⚠ 称名沿革：本清单 2026-10 创建至 2026-11-05 期间标题为「拼豆小铺」；因该名称在微信注册页被判重 ",
           "keywords": [
             "Release",
@@ -123383,7 +123566,7 @@
           "level": 2,
           "startLine": 12,
           "endLine": 21,
-          "tokens": 624,
+          "tokens": 670,
           "summary": "1. 平台红线 ≠ 内部目标，且两条已合流：红线 = 微信主包 ≤ 4096 KB、主包+分包 ≤ 20480 KB（现",
           "keywords": [
             "前置声明",
@@ -123409,8 +123592,8 @@
           "anchor": "§1 阶段一：构建前（Pre-Build）",
           "level": 2,
           "startLine": 28,
-          "endLine": 80,
-          "tokens": 2512,
+          "endLine": 95,
+          "tokens": 2740,
           "summary": "",
           "keywords": [
             "Pre",
@@ -123424,7 +123607,7 @@
           "level": 3,
           "startLine": 30,
           "endLine": 39,
-          "tokens": 629,
+          "tokens": 683,
           "summary": "☐ 🚦 版本号三处一致 games/beads/package.json、游戏内 version_label、微信后台",
           "keywords": [
             "games",
@@ -123436,27 +123619,27 @@
           ]
         },
         {
-          "anchor": "§1.2 包体预算（**v1.6 对齐：2026-10-19 23:29 release 现包实测**，产物 `cocos/build/wechatgame`，108 文件；括号内为 10-18 基线对比）",
+          "anchor": "§1.2 包体预算（**v1.19 对齐：2026-12-19 现包实测**，产物 `cocos/build/wechatgame`；下表为现役基线，旧 v1.6 表按 K-053 留档）",
           "level": 3,
           "startLine": 40,
-          "endLine": 63,
-          "tokens": 1012,
-          "summary": "口径：check:size 按原始字节判定（gzip 仅参考）；产物必须是 release 档（build:cocos ",
+          "endLine": 78,
+          "tokens": 1235,
+          "summary": "2026-12-19 实测（P4-B / WXG-T-1338，主包 135 文件）：",
           "keywords": [
             "cocos/build/wechatgame",
-            "release",
             "cocos",
             "build",
             "wechatgame",
-            "check"
+            "WXG",
+            "包体预算"
           ]
         },
         {
           "anchor": "§1.3 依赖与工具就绪（2026-10-15 核实）",
           "level": 3,
-          "startLine": 64,
-          "endLine": 80,
-          "tokens": 798,
+          "startLine": 79,
+          "endLine": 95,
+          "tokens": 751,
           "summary": "通道层前置（AppID / 上传密钥 / 备案域名 / 云开发）的逐项现状与可勾选清单见 [launch-prerequ",
           "keywords": [
             "AppID",
@@ -123469,8 +123652,8 @@
         {
           "anchor": "§2 阶段二：构建（Build）",
           "level": 2,
-          "startLine": 81,
-          "endLine": 93,
+          "startLine": 96,
+          "endLine": 108,
           "tokens": 312,
           "summary": "☐ 干净构建 先 pnpm run framework:sync，再 pnpm --filter @wxgame/bea",
           "keywords": [
@@ -123485,8 +123668,8 @@
         {
           "anchor": "§3 阶段三：自测（真机）",
           "level": 2,
-          "startLine": 94,
-          "endLine": 111,
+          "startLine": 109,
+          "endLine": 126,
           "tokens": 381,
           "summary": "执行单：production/qa/beads/device-walkthrough.md（Session 0–7，K-",
           "keywords": [
@@ -123501,8 +123684,8 @@
         {
           "anchor": "§4 阶段四：提交审核",
           "level": 2,
-          "startLine": 112,
-          "endLine": 121,
+          "startLine": 127,
+          "endLine": 136,
           "tokens": 377,
           "summary": "☐ 🚦 主体与类目 mp 后台主体、游戏类目已选定 USER",
           "keywords": [
@@ -123514,8 +123697,8 @@
         {
           "anchor": "§5 阶段五：上线",
           "level": 2,
-          "startLine": 122,
-          "endLine": 129,
+          "startLine": 137,
+          "endLine": 144,
           "tokens": 105,
           "summary": "☐ 🚦 审核通过 + USER 批准发布 人工审批，不可自动 USER",
           "keywords": [
@@ -123527,9 +123710,9 @@
         {
           "anchor": "§6 阶段六：上线后观察",
           "level": 2,
-          "startLine": 130,
-          "endLine": 165,
-          "tokens": 1294,
+          "startLine": 145,
+          "endLine": 181,
+          "tokens": 1388,
           "summary": "☐ 错误监控 mp 后台运营数据 / 错误日志无致命崩溃 ENG",
           "keywords": [
             "ENG",
@@ -123540,9 +123723,9 @@
         {
           "anchor": "§6.1 上线前待收口 · 性能与遥测（**登记项，进收尾阶段再逐条清**，WXG-T-1131）",
           "level": 3,
-          "startLine": 140,
-          "endLine": 151,
-          "tokens": 592,
+          "startLine": 155,
+          "endLine": 167,
+          "tokens": 685,
           "summary": "来源：WXG-T-1129/1130 的覆层与日志审计（2026-11-29）。此处只登记结论与判据，⛔ 不在本清单代裁",
           "keywords": [
             "WXG",
@@ -123556,8 +123739,8 @@
         {
           "anchor": "§6.2 上线前待收口 · 云开发配额与容量评估（2026-12-15 登记）",
           "level": 3,
-          "startLine": 152,
-          "endLine": 165,
+          "startLine": 168,
+          "endLine": 181,
           "tokens": 536,
           "summary": "架构基线：BeadsCloudSyncController（games/beads/src/game/cloud-syn",
           "keywords": [
@@ -123572,9 +123755,9 @@
         {
           "anchor": "§7 门控汇总（Go / No-Go）",
           "level": 2,
-          "startLine": 166,
-          "endLine": 182,
-          "tokens": 712,
+          "startLine": 182,
+          "endLine": 205,
+          "tokens": 994,
           "summary": "进入提审的硬门控（全绿才 go）：§1.1 版本一致 · §1.2 主包红线 + 总包红线 + 守卫有牙（内部目标已与红",
           "keywords": [
             "§1.1",
@@ -123585,12 +123768,12 @@
         {
           "anchor": "§8 分包 / 远程包选型（**发布批拍板，本清单不代裁**）",
           "level": 2,
-          "startLine": 183,
-          "endLine": 246,
-          "tokens": 3533,
-          "summary": "以 2026-10-18 release 重建实测（主包 3188.2 KB / 108 文件）为选型基线；23:29 ",
+          "startLine": 206,
+          "endLine": 271,
+          "tokens": 3603,
+          "summary": "⚠ 2026-12-19 订正（v1.19）：本节为 2026-10 拍板时点留档；现包已含 subpackages/t",
           "keywords": [
-            "release",
+            "subpackages",
             "分包",
             "远程包选型",
             "发布批拍板",
@@ -123600,8 +123783,8 @@
         {
           "anchor": "§8.1 决策点（v1.2 收口，给 USER 拍板用）",
           "level": 3,
-          "startLine": 225,
-          "endLine": 246,
+          "startLine": 250,
+          "endLine": 271,
           "tokens": 933,
           "summary": "包体已达标 ⇒ 本表只剩一个真问题：低端机首屏要下多少字节，愿意为它付多少复杂度。按「改动量 / 下载收益」排序：",
           "keywords": [
@@ -123614,9 +123797,9 @@
         {
           "anchor": "§9 变更记录",
           "level": 2,
-          "startLine": 247,
-          "endLine": 269,
-          "tokens": 2732,
+          "startLine": 272,
+          "endLine": 295,
+          "tokens": 2926,
           "summary": "v1.0 2026-10-15 初稿（P4）：beads 六阶段清单 + 实测包体基线 + AppID / 产物现状 +",
           "keywords": [
             "beads",
@@ -123627,18 +123810,177 @@
       ]
     },
     {
+      "path": "production/release/beads/rollback-plan.md",
+      "tokens": 2880,
+      "lines": 104,
+      "sha256": "615b85cc085bb040d98cb394bdbf4dde5d31fcc448e1f651f594d89eba7a62f6",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§首发回滚预案卡 · 千面拼豆（beads）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 105,
+          "tokens": 2864,
+          "summary": "填妥版首发回滚预案（WXG-T-1338 / P4-B，2026-12-19）。通用方法与模板引用 production",
+          "keywords": [
+            "beads",
+            "WXG",
+            "production",
+            "首发回滚预案",
+            "千面拼豆"
+          ]
+        },
+        {
+          "anchor": "§0 卡片头",
+          "level": 2,
+          "startLine": 6,
+          "endLine": 15,
+          "tokens": 142,
+          "summary": "游戏 千面拼豆（beads，微信小游戏）",
+          "keywords": [
+            "beads",
+            "卡片头"
+          ]
+        },
+        {
+          "anchor": "§1 三种「回滚」先分清（同 `rollback.md §0`）",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 24,
+          "tokens": 192,
+          "summary": "A 版本回退 退回上一个线上版本；实际能力（能否回退、层级/时限/是否重审）以 mp 后台为准",
+          "keywords": [
+            "rollback.md §0",
+            "§0",
+            "rollback",
+            "三种",
+            "回滚",
+            "先分清"
+          ]
+        },
+        {
+          "anchor": "§2 触发条件（beads 本地化，判据同 `rollback.md §1`）",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 35,
+          "tokens": 164,
+          "summary": "Blocker（立即升级 USER 决策）",
+          "keywords": [
+            "rollback.md §1",
+            "§1",
+            "beads",
+            "rollback",
+            "Blocker",
+            "USER"
+          ]
+        },
+        {
+          "anchor": "§3 手段矩阵（按代价从低到高）",
+          "level": 2,
+          "startLine": 36,
+          "endLine": 47,
+          "tokens": 637,
+          "summary": "D1 云同步 Kill Switch（最快，无需发版） 云开发控制台 / 网关 config 集合修改 cloudSyn",
+          "keywords": [
+            "Kill",
+            "Switch",
+            "config",
+            "cloudSyn",
+            "手段矩阵",
+            "按代价从低到"
+          ]
+        },
+        {
+          "anchor": "§4 存档兼容性矩阵（`META_SAVE_VERSION = 3`）",
+          "level": 2,
+          "startLine": 48,
+          "endLine": 69,
+          "tokens": 603,
+          "summary": "真源：games/beads/src/game/meta-save-schema.ts（META_SAVE_VERSIO",
+          "keywords": [
+            "META_SAVE_VERSION = 3",
+            "META_SAVE_VERSION",
+            "games",
+            "beads",
+            "src",
+            "game"
+          ]
+        },
+        {
+          "anchor": "§5 决策人与流程（同 `rollback.md §4`）",
+          "level": 2,
+          "startLine": 70,
+          "endLine": 79,
+          "tokens": 196,
+          "summary": "1. 发现人（QA / OPS / 玩家反馈）立即上报并留证（机型、时间、现象、是否可复现）；",
+          "keywords": [
+            "rollback.md §4",
+            "§4",
+            "rollback",
+            "OPS",
+            "决策人与流程"
+          ]
+        },
+        {
+          "anchor": "§6 演练判据（上线前必做项，K-035 不假绿）",
+          "level": 2,
+          "startLine": 80,
+          "endLine": 91,
+          "tokens": 416,
+          "summary": "R-1 云同步 Kill Switch 热调 云端 cloudSync.mode 改 disabled（或 readon",
+          "keywords": [
+            "Kill",
+            "Switch",
+            "cloudSync",
+            "mode",
+            "disabled",
+            "readon"
+          ]
+        },
+        {
+          "anchor": "§7 与其它文档的关系",
+          "level": 2,
+          "startLine": 92,
+          "endLine": 99,
+          "tokens": 171,
+          "summary": "production/release/rollback.md：通用回滚方法、决策流程与模板正本；",
+          "keywords": [
+            "production",
+            "release",
+            "rollback",
+            "与其它文档的",
+            "关系"
+          ]
+        },
+        {
+          "anchor": "§8 变更记录",
+          "level": 2,
+          "startLine": 100,
+          "endLine": 105,
+          "tokens": 84,
+          "summary": "v1.0 2026-12-19 初版填妥（P4-B / WXG-T-1338）：引用 rollback.md；新增云同步",
+          "keywords": [
+            "WXG",
+            "rollback",
+            "变更记录"
+          ]
+        }
+      ]
+    },
+    {
       "path": "production/release/beads/self-audit-report-draft.md",
-      "tokens": 2256,
-      "lines": 96,
-      "sha256": "8901c2142261daf92109d4685628b998debcc849e9c37fa0c317f6ac13d8cf13",
+      "tokens": 2837,
+      "lines": 102,
+      "sha256": "7ad0caded9e061a87142ee20c6dca836f35a5ca6387c4f299b3a91c5124495f7",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§《游戏自审自查报告》草稿（千面拼豆）",
           "level": 1,
           "startLine": 1,
-          "endLine": 97,
-          "tokens": 2237,
+          "endLine": 103,
+          "tokens": 2818,
           "summary": "用途：微信小游戏提审所需资质文件之一（个人主体须交《计算机软件著作权登记证书》+ 本报告）。",
           "keywords": [
             "游戏自审自查",
@@ -123663,8 +124005,8 @@
           "anchor": "§事实项的仓库核查依据（不必打印）",
           "level": 2,
           "startLine": 79,
-          "endLine": 97,
-          "tokens": 654,
+          "endLine": 103,
+          "tokens": 1235,
           "summary": "不调用登录与用户信息接口 全仓搜 wx.login / getUserProfile / getUserInfo / g",
           "keywords": [
             "login",
