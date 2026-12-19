@@ -12,7 +12,7 @@
  * 数据腿：`MetaViewData.detailLevelIndex` / `detailLevel` / `detailChapterTitle` / `powerupStocks` / `starsByLevel`（L5）。
  */
 
-import { BEAD_GAP, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXTURES, POWERUP_ICON_SCALE, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES, POWERUP_TYPES } from '../config/tuning.js';
+import { BEAD_GAP, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXTURES, POWERUP_TILE_TEXTURES, POWERUP_TYPES } from '../config/tuning.js';
 import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
 import { type RenderModelBuilder } from '@wxgame/framework';
 import { POWERUP_LABELS } from '../systems/powerups.js';
@@ -21,6 +21,7 @@ import { UI_FONT } from './ui-theme.js';
 import { drawBeadFace } from './menu-signage.js';
 import { STAR_LABELS, isPressed, label, menuBitmapReady } from './meta-widgets.js';
 import { drawButton } from './ui-widgets.js';
+import { estimateLabelWidth } from './wood-controls.js';
 // `[WXG-T-1220]` 包 2：外壳四件直调退场，整版走 `drawDialogTemplate` 唯一入口。
 import { computeDialogLayout, drawDialogTemplate, type DialogBox, type DialogExtraButtonSpec } from './dialog-template.js';
 import { levelDetailBand } from './meta-layout.js';
@@ -31,9 +32,6 @@ const GEO = LEVEL_DETAIL_GEO;
 
 /** 星级行合宽（3 枚 + 两缝）与中轴；文字回退档据此居中。 */
 const STARS_W = GEO.stars.count * GEO.stars.size + (GEO.stars.count - 1) * GEO.stars.gap;
-/** 道具行合宽。 */
-const ITEMS_W = POWERUP_TYPES.length * GEO.items.size + (POWERUP_TYPES.length - 1) * GEO.items.gap;
-
 /**
  * `[T-Fix-04]` 难度 / 时长双标签的**相对内容中轴偏移**（稿面绝对 x 以 `DESIGN_W / 2` 为中轴）
  * ⇒ 随牌严格居中，⛔ 钉死稿面绝对 x（高屏 / 不同内容宽时错位）；模块级派生，帧内零算。
@@ -242,34 +240,31 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
         );
     }
 
-    // 道具行：三枚 84×84（框图含木框 + 米底 + 本体）；顶缘 = band.itemsTop，水平中轴随 band.cx。
+    // `[WXG-T-1344]` 道具行（紧凑单行）：40px 透明底小图标 + 首字库存标签（`熨1`），
+    // 中轴随 band.cx；0 档标签转灰（「已用」）。宽度按同序文本估算，整组严格居中。
     const stocks = data.powerupStocks ?? POWERUP_STOCKS_DEFAULT;
     const it = GEO.items;
-    const rowLeft = band.cx - ITEMS_W / 2;
     const itemY = band.itemsTop - it.size;
-    // `[WXG-T-1049]` 道具件/程序化徽章一律内缩到背景件的**中央道具区**（160/336）并居中：
-    // 背景件是「木框 + 米底」的整格大图（336²），道具件自带宽米色实底（铺满 160²）⇒ 同尺寸
-    // 叠加会把木框整圈盖掉（用户报「道具图标缺少背景框」）。⛔ 两条腿同口径，缺图臂不另画满格。
-    const iconSize = it.size * POWERUP_ICON_SCALE;
-    const iconPad = (it.size - iconSize) / 2;
+    const itemCy = band.itemsTop - it.size / 2;
+    let totalW = 0;
     for (let i = 0; i < POWERUP_TYPES.length; i++) {
-        const x = frameX(geo, rowLeft + i * (it.size + it.gap));
+        const label = `${ITEM_GLYPHS[i]!}${stocks[i] ?? 0}`;
+        totalW += it.size + it.iconTextGap + estimateLabelWidth(label, UI_FONT.cell);
+        if (i > 0) totalW += it.gap;
+    }
+    let cursorX = band.cx - totalW / 2;
+    for (let i = 0; i < POWERUP_TYPES.length; i++) {
+        const x = frameX(geo, cursorX);
         const y = frameY(geo, itemY);
         const size = frameLen(geo, it.size);
         const iconId = POWERUP_TILE_TEXTURES[POWERUP_TYPES[i]!];
-        // `[WXG-T-1019]` 拆分共背景：背景件（环带单源）+ 道具件两段 blit；道具缺图 ⇒
-        // 程序化圆底 + 单字徽章（叠在背景米底上，与 `[WXG-T-601]` 缺图臂同视觉）。
-        if (menuBitmapReady(POWERUP_RESTORE_BASE_TILE)) {
-            builder.blit(POWERUP_RESTORE_BASE_TILE, x, y, size, size);
-        }
+        // 图标纹理为透明底（非旧「木框 + 米底」整格），可直接以小尺寸 blit；缺图 ⇒ 程序化圆底 + 单字。
         if (menuBitmapReady(iconId)) {
-            const pad = frameLen(geo, iconPad);
-            const iSize = frameLen(geo, iconSize);
-            builder.blit(iconId, x + pad, y + pad, iSize, iSize);
+            builder.blit(iconId, x, y, size, size);
         } else {
             const cx = x + size / 2;
             const cy = y + size / 2;
-            builder.circle(cx, cy, frameLen(geo, iconSize / 2), { fill: palette.slot, stroke: palette.slotBorder, lineWidth: frameLen(geo, 2) });
+            builder.circle(cx, cy, frameLen(geo, it.size / 2), { fill: palette.slot, stroke: palette.slotBorder, lineWidth: frameLen(geo, 2) });
             builder.text(cx, cy, ITEM_GLYPHS[i]!, {
                 fill: palette.text,
                 font: frameFont(geo, UI_FONT.cell),
@@ -277,18 +272,16 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
                 baseline: 'middle',
             });
         }
-        // 角标：可用数（0 档转灰 = 「已用」，灰底亮字保证可读）。
         const n = stocks[i] ?? 0;
-        const bd = frameLen(geo, GEO.badge.size);
-        const bx = x + size - bd;
-        const by = y + size - bd;
-        builder.rect(bx, by, bd, bd, { fill: n > 0 ? palette.text : palette.textDim, radius: frameLen(geo, GEO.badge.radius) });
-        builder.text(bx + bd / 2, by + bd / 2, `${n}`, {
-            fill: palette.woodText,
-            font: frameFont(geo, UI_FONT.badge),
-            align: 'center',
+        const label = `${ITEM_GLYPHS[i]!}${n}`;
+        builder.text(frameX(geo, cursorX + it.size + it.iconTextGap), frameY(geo, itemCy), label, {
+            fill: n > 0 ? palette.plateTitleInk : palette.textDim,
+            font: frameFont(geo, UI_FONT.cell),
+            align: 'left',
             baseline: 'middle',
         });
+        cursorX += it.size + it.iconTextGap + estimateLabelWidth(label, UI_FONT.cell);
+        if (i < POWERUP_TYPES.length - 1) cursorX += it.gap;
     }
 
     // 「开始」：稿 326×154 整枚烘字，底缘贴内容框底（band.startX/startY 单源）；

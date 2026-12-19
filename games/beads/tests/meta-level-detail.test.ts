@@ -33,7 +33,7 @@ import { defaultBeadsSave } from '../src/game/save-schema.js';
 import { hitTestMeta, metaLayout, setMenuBitmapResolver } from '../src/view/meta-view.js';
 import { levelDetailBand, levelDetailPlate } from '../src/view/meta-layout.js';
 import { COPY_TOKENS } from '../src/config/copy-tokens.js';
-import { DESIGN_H, DESIGN_W, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXTURES, LEVEL_DETAIL_TITLE_SHADOW, MENU_TEXTURES, POWERUP_ICON_SCALE, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES, STAMINA_START_COST, WALL_ROWS } from '../src/config/tuning.js';
+import { DESIGN_H, DESIGN_W, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXTURES, LEVEL_DETAIL_TITLE_SHADOW, MENU_TEXTURES, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES, STAMINA_START_COST, WALL_ROWS } from '../src/config/tuning.js';
 
 const META_KEY = 'test.t602.meta';
 const PLAY_KEY = 'test.t602.play';
@@ -199,13 +199,15 @@ describe('[WXG-T-602] 关卡详情弹窗 — 版面不变式（`[WXG-T-1220 §3.
         expect(LEVEL_DETAIL_GEO.stars.size).toBe(36);
         expect(LEVEL_DETAIL_GEO.stars.h).toBe(34);
         expect(LEVEL_DETAIL_GEO.stars.gap).toBe(11);
-        expect(LEVEL_DETAIL_GEO.items.size).toBe(78);
+        // `[WXG-T-1344]` 紧凑单行：40px 小图标 + 18 组间距 + 6 图文间距（旧 78 木框图退场）。
+        expect(LEVEL_DETAIL_GEO.items.size).toBe(40);
         expect(LEVEL_DETAIL_GEO.items.gap).toBe(18);
+        expect(LEVEL_DETAIL_GEO.items.iconTextGap).toBe(6);
     });
 });
 
 describe('[WXG-T-602] 关卡详情弹窗 — 绘制面', () => {
-    it('回退腿：大关名·小关名 / 时限 / 文字星 / 三枚 r=42 道具 / 右上 ✕ 圆', () => {
+    it('回退腿：大关名·小关名 / 时限 / 文字星 / 三枚 40px 道具圆 + 首字库存标签 / 右上 ✕ 圆', () => {
         const r = rig();
         openLevels(r.shell);
         openDetail(r.shell, 8);
@@ -230,12 +232,13 @@ describe('[WXG-T-602] 关卡详情弹窗 — 绘制面', () => {
         expect(titleShadow!.blur, '投影 blur = 稿面 3').toBe(LEVEL_DETAIL_TITLE_SHADOW.blur);
 
         const plate = levelDetailPlate();
-        // `[WXG-T-1049]` 缺图臂同口径内缩：r = 84 ×(160/336)/2，⛔ 不再是满格 42（会把背景木框盖掉）。
-        const badgeR = (LEVEL_DETAIL_GEO.items.size * POWERUP_ICON_SCALE) / 2;
+        // `[WXG-T-1344]` 紧凑单行回退臂：小圆半径 = items.size / 2（40 → r20），三枚同排 + 首字库存标签。
+        const badgeR = LEVEL_DETAIL_GEO.items.size / 2;
         const badges = cmds.filter(
             (c) => c.kind === 'circle' && c.r === badgeR && c.y !== undefined && c.y > plate.y && c.y < plate.y + plate.h,
         );
-        expect(badges.length, '三枚道具徽章（内缩到背景中央道具区）').toBe(3);
+        expect(badges.length, '三枚紧凑道具圆（无木框背景件）').toBe(3);
+        expect(texts, '库存标签：熨1 / 抖1 / 扫1').toEqual(expect.arrayContaining(['熨1', '抖1', '扫1']));
         // 关闭件 `[WXG-T-1220 §3.2-2]`：模版托管右上 ✕，`DIALOG_CLOSE` 统一档 44² / 臂 11，
         // 槽心改 tall 预设 closeCenter（625.5 / 1130： inset x 603.5 / y 1108）。
         const inset = cmds.find((c) => c.kind === 'rect' && c.x === 597 && c.y === 1124 && c.w === 44 && c.h === 44);
@@ -266,11 +269,8 @@ describe('[WXG-T-602] 关卡详情弹窗 — 绘制面', () => {
         expect(ids.includes(LEVEL_DETAIL_TEXTURES.starFilled), '零得星 ⇒ 无实心').toBe(false);
     });
 
-    it('[WXG-T-1019] 道具行拆分共背景：位图臂 = 背景件 ×3 + 道具件 ×3 两段 blit', () => {
-        // 用户裁定「拆分共背景（单源化）」：三件 336² tile 环带逐像素同源 ⇒ 背景件 + 三件
-        // 160² 道具件；旧整图键 `bitmap__powerup_window_tile` 等退场（资产 −3 +4，净 −12.5 KB）。
+    it('[WXG-T-1344] 道具行紧凑单行：位图臂 = 三枚 40px 图标 blit（无木框背景件）+ 首字库存标签', () => {
         setMenuBitmapResolver((id) => id.startsWith('bitmap__detail_')
-            || id === POWERUP_RESTORE_BASE_TILE
             || id.startsWith('bitmap__powerup_restore_icon')
             || id === MENU_TEXTURES.btnCircle);
         const r = rig();
@@ -279,18 +279,17 @@ describe('[WXG-T-602] 关卡详情弹窗 — 绘制面', () => {
         for (let i = 0; i < 40; i += 1) r.shell.update(1 / 60);
 
         const cmds = frame(r.shell);
-        const ids = cmds.filter((c) => c.kind === 'blit').map((c) => c.textureId) as string[];
-        expect(
-            ids.filter((id) => id === POWERUP_RESTORE_BASE_TILE).length,
-            '三枚共用背景件各一条（环带单源化）',
-        ).toBe(3);
-        expect(
-            ids.filter((id) => id.startsWith('bitmap__powerup_restore_icon')).length,
-            '三件道具件各一条',
-        ).toBe(3);
+        const blits = cmds.filter((c) => c.kind === 'blit');
+        const ids = blits.map((c) => c.textureId) as string[];
+        const icons = blits.filter((c) => c.textureId?.startsWith('bitmap__powerup_restore_icon'));
+        expect(icons, '三件道具小图标各一条 blit').toHaveLength(3);
+        for (const ic of icons) {
+            expect([ic.w, ic.h], '小图标 40×40（旧 78 木框图退场）').toEqual([40, 40]);
+        }
+        expect(ids, '⛔ 不再画木框背景件').not.toContain(POWERUP_RESTORE_BASE_TILE);
         expect(
             ids.some((id) => Object.values(POWERUP_TILE_TEXTURES).includes(id)),
-            '道具件键在场（值已改指拆分件）',
+            '道具件键在场（仍用同一套透明底图标）',
         ).toBe(true);
         expect(
             ids.some((id) => id.startsWith('bitmap__powerup_window_tile')
@@ -298,6 +297,8 @@ describe('[WXG-T-602] 关卡详情弹窗 — 绘制面', () => {
                 || id.startsWith('bitmap__powerup_tray_tile')),
             '⛔ 旧整图 tile 键零消费',
         ).toBe(false);
+        const texts = cmds.filter((c) => c.kind === 'text').map((c) => c.text ?? '');
+        expect(texts, '库存标签：熨1 / 抖1 / 扫1').toEqual(expect.arrayContaining(['熨1', '抖1', '扫1']));
     });
 
     it('`[WXG-T-1179]` 橱窗说明行「N色·M豆」：恰一条于橱窗轴 / caption.yDown，净空 ≥15', () => {
@@ -318,31 +319,14 @@ describe('[WXG-T-602] 关卡详情弹窗 — 绘制面', () => {
         expect(band.captionCy + 11 - (band.starsTop - LEVEL_DETAIL_GEO.stars.h), '距星行底缘净空').toBeGreaterThanOrEqual(15);
     });
 
-    it('[WXG-T-1049] 道具件内缩到背景框米底区内 ⇒ 木框露出（⛔ 与背景件同尺寸被实底完全盖住）', () => {
-        // 用户报「关卡详情的道具图标缺少背景框」：背景件 336²（木框内沿 60/336、米底 217/336=0.646）
-        // 与道具件 160²（自带宽米色实底、不透明范围 0..152 ≈ 铺满）此前**同尺寸同位**绘制 ⇒
-        // 道具件的实底把木框整圈盖掉。判据 = 道具件窄于背景框且居中。
-        setMenuBitmapResolver((id) => id.startsWith('bitmap__detail_')
-            || id === POWERUP_RESTORE_BASE_TILE
-            || id.startsWith('bitmap__powerup_restore_icon')
-            || id === MENU_TEXTURES.btnCircle);
-        const r = rig();
-        openLevels(r.shell);
-        openDetail(r.shell, 3);
-        for (let i = 0; i < 40; i += 1) r.shell.update(1 / 60);
-
-        const blits = frame(r.shell).filter((c) => c.kind === 'blit');
-        const bases = blits.filter((c) => c.textureId === POWERUP_RESTORE_BASE_TILE);
-        const icons = blits.filter((c) => c.textureId?.startsWith('bitmap__powerup_restore_icon'));
-        expect([bases.length, icons.length], '三对件齐发').toEqual([3, 3]);
-        for (let i = 0; i < 3; i += 1) {
-            const b = bases[i]!;
-            const ic = icons[i]!;
-            const ratio = (ic.w ?? 0) / (b.w ?? 1);
-            // 背景件 336² 的中央 (88,88,248,248) 道具区 = 160²，道具件就是该区原图 ⇒ 160/336。
-            expect(ratio, `第 ${i + 1} 件：道具件 = 背景件中央道具区（160/336）`).toBeCloseTo(160 / 336, 2);
-            expect((ic.x ?? 0) - (b.x ?? 0), '水平居中').toBeCloseTo(((b.w ?? 0) - (ic.w ?? 0)) / 2, 1);
-            expect((ic.y ?? 0) - (b.y ?? 0), '垂直居中').toBeCloseTo(((b.h ?? 0) - (ic.h ?? 0)) / 2, 1);
-        }
+    it('[WXG-T-1344] 紧凑单行垂直留白：40 高行居中于星行底与开始钮顶之间（上下各 35）', () => {
+        const band = levelDetailBand();
+        const cta = btn('level-detail', 'start-detail').box;
+        const size = LEVEL_DETAIL_GEO.items.size;
+        const rowBottom = band.itemsTop - size;
+        const starBottom = band.starsTop - LEVEL_DETAIL_GEO.stars.h;
+        expect(starBottom - band.itemsTop, '道具行顶距星行底').toBe(35);
+        expect(rowBottom - (cta.y + cta.h), '道具行底距开始钮顶').toBe(35);
+        expect(band.itemsTop - size, '仍在橱窗底缘内').toBeGreaterThanOrEqual(band.showcaseY);
     });
 });

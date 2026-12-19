@@ -1,6 +1,6 @@
 # UX 规格 · 关卡详情弹窗（Level Detail Dialog）· beads
 
-- 项目：`games/beads` · 版本 **v1.1（2026-11-29 · WXG-T-1135）**：补 §13 双标签（难度 + 时长）；v1.0（2026-11-08 · WXG-T-604）首版。**Figma 单源重排**——稿面数据全量取回后，替换旧「纸面板 600×720」版式；本文只写「稿面读数 + 落地映射 + 偏差」，几何单源在代码侧 `src/config/tuning/level-detail.ts`（绘制与热区共读，⛔ 本文不另抄一份数字表当第二真源）。
+- 项目：`games/beads` · 版本 **v1.2（2026-12-19 · WXG-T-1344）**：道具行弱化为紧凑单行 + 演示态主钮走通用对话框 confirm 钮；v1.1（2026-11-29 · WXG-T-1135）补 §13 双标签（难度 + 时长）；v1.0（2026-11-08 · WXG-T-604）首版。**Figma 单源重排**——稿面数据全量取回后，替换旧「纸面板 600×720」版式；本文只写「稿面读数 + 落地映射 + 偏差」，几何单源在代码侧 `src/config/tuning/level-detail.ts`（绘制与热区共读，⛔ 本文不另抄一份数字表当第二真源）。
 - **设计真源**：Figma 文件 `PBIK3RbfGlfzFsAnd97ZsP` · 页 `84:36 关卡详情弹窗 v25b` · 帧 `92:36 抠图层`（750×1334）。稿面导出于 2026-11-08 复验（`node 92:36` 重取一遍，几何零漂移）。
 - **坐标口径**：帧原点在画布 `(−63,+22)` ⇒ 下文所有坐标已扣除该偏移，口径 = **帧内 750×1334、y 向下**。代码口径 = y 向上、`box.y` = 下缘，换算 `yUpBottom = 1334 − yDown − h`；逐机位移只加在木牌下缘（`dialogShiftY()`），内容偏移一律相对牌下缘。
 - **本文射程**：选关页点格 → 关卡详情弹窗（`level-detail` overlay）的版面、文案、资产、数据与热区。**不射程**：选关页本体（`arc-level-select-spec.md`）、玩法开局扣心语义（`systems-index §3.14`）、菜单弹窗通用壳（`gdd/meta-ui.md`）。
@@ -38,8 +38,8 @@
 | 玻璃橱窗 | `123:3` | 245 | 520 | 295 | 285 | 运行时画关卡缩略（⛔ 不吃稿内占位猫图） |
 | 星级组 | `147:36` | 279 | 858 | 283 | 60 | 3 × 58×60，净距 9 |
 | 时限 | `145:36` | 482 | 880 | 80 | 17 | 文字层（左缘 482 / 中线 888.5；见 §9-3） |
-| 道具组 | `148:36` | 240 | 912 | 270 | 84 | 3 × 84×84，净距 9（中轴 375） |
-| 可用数角标 | `137:37/40/43` | tile.x+60 | tile.y | 24 | 24 | 贴每枚道具**右上角**，r8，⛔ 不留内缩 |
+| 道具组（稿面留档） | `148:36` | 240 | 912 | 270 | 84 | 稿 3 × 84×84；**实现已改紧凑单行**（见 §9-7） |
+| 可用数角标（稿面留档） | `137:37/40/43` | tile.x+60 | tile.y | 24 | 24 | 稿面值留档；实现改首字库存标签（见 §9-7） |
 | 「开始」钮 | `119:36` | 212 | 1027 | 326 | 154 | 整枚烘字（含木纹 / 高光 / 四角铆钉） |
 | 关闭 ✕ | —（产品补） | 603 | 194 | 38 | 38 | 木牌右上角框内**38² 实底凹槽**（中心 622,213）：刚好盖住角铆钉（Ø28），无内壁阴影 |
 
@@ -53,7 +53,7 @@
 | 板标题 | Chiron GoRound TC ExtraBold 64 / `#F9D8A7` | `UI_FONT.detailTitle`（bold 64 系统字）/ `palette.plateSubInk` | canvas 无 Chiron 字族；色值近似到既有令牌 |
 | 副标题 | Inter Bold 28 / `#1A1D3F` | `UI_FONT.labelBold`（大字号档 `bodyLarge`）/ `palette.text` | 文案 = `${大关名}·第 N 关`；章名缺省只显关序 |
 | 时限 | Noto Sans SC Bold 14 / `#3A1C07` | `UI_FONT.cell`（22）/ `palette.plateTitleInk` | 14px 低于可读地板 ⇒ 升到 22 |
-| 角标数字 | Inter Bold 14 / 白 | `UI_FONT.badge`（14）/ `palette.woodText` | 底 = `palette.text`（`#2A2E43`，稿面同值）；0 档转 `palette.textDim` |
+| 库存标签 | Inter Bold 14 / 白（稿） | `UI_FONT.cell`（22）/ `palette.plateTitleInk` | 紧凑单行：`熨1` 等首字+数量；0 档转 `palette.textDim` |
 | 星 | 58×60 位图 | `LEVEL_DETAIL_TEXTURES.starFilled/starEmpty` | 缺图回退 `STAR_LABELS` 文字档 |
 | 开始钮 | 326×154 整枚烘字 | `LEVEL_DETAIL_TEXTURES.start`（仅正常关） | 缺图回退 `drawButton('accent', label('start-detail'))`；演示态（`detailDemo`）不烘焙，走模版 `extraButtons` 通用 confirm 木面钮（文案「看演示」，同 `start-detail` 几何） |
 | 关闭钮 | — | 程序化内嵌凹槽（§4.2） | 38²，热区 88，深实底 |
@@ -97,7 +97,7 @@
 | `ui_detail_star_filled@2x.png` | 116×120 · 9 KB | Figma `133:37` 导出（@2x） | 同名 `ui_detail_star_filled.png` 2 KB |
 | `ui_detail_star_empty@2x.png` | 116×120 · 9 KB | Figma `134:409` 导出（@2x） | 同名 `ui_detail_star_empty.png` 2 KB |
 
-- 道具框图不复用本表：三枚 `84×84` 来自 `final/assets/powerup/tiles/`（WXG-T-601，`POWERUP_TILE_TEXTURES`）。
+- 道具小图标不复用本表：`POWERUP_TILE_TEXTURES` 透明底图标（160² 源），实现按 `LEVEL_DETAIL_GEO.items.size = 40` 直接 blit（⛔ 不再叠木框背景件）。
 - Cocos 侧为**同名无 `@2x`** 投放件（Bundle 内扁平静图）；`.meta` 由编辑器导入生成，⛔ 手写。来源与量化口径记 `production/qa/asset-provenance.md`。
 
 ## 6. 数据映射（shell → `MetaViewData` → 绘制）
@@ -108,7 +108,7 @@
 | 橱窗缩略 | `detailLevel`（`drawLevelThumb` 按关卡 pattern） | — |
 | 星级 | `starsByLevel[detailLevelIndex]` | 0 ⇒ 三枚空心 |
 | 时限 | `detailLevel.time` | — |
-| 道具角标 | `powerupStocks`（顺序 = `POWERUP_TYPES`） | 缺省三枚全 1 |
+| 道具库存标签 | `powerupStocks`（顺序 = `POWERUP_TYPES`） | 缺省三枚全 1；标签 `熨1` 等 |
 | 开始文案 | `label('start-detail')` | 走 `COPY_TOKENS` |
 
 ## 7. 交互与热区
@@ -128,7 +128,7 @@
 |---|---|---|
 | 面板 | `blit(plaque)` | `rect(panel, r=UI_CONTAINER.radiusPanel 24)` |
 | 星 | 3 次 `blit`（实心 / 空心按得星） | `STAR_LABELS` 文字（`★★☆` / `☆☆☆`，居中于星行） |
-| 道具 | `blit(POWERUP_TILE_TEXTURES[t])` | `circle(r=42)` + 单字（`POWERUP_LABELS` 首字） |
+| 道具 | `blit(POWERUP_TILE_TEXTURES[t])` 40² | `circle(r=20)` + 单字（`POWERUP_LABELS` 首字） |
 | 开始 | `blit(start)` | `drawButton('accent', 文案)` |
 | 演示态 CTA | —（跳过烘焙位图） | 模版 `extraButtons` 通用对话框 confirm 木面钮（`UI_FONT.button` / 同 start-detail 300×142 几何） |
 | 关闭 | 程序化内嵌凹槽（§4.2，无位图腿） | 同左 |
@@ -141,6 +141,7 @@
 4. **角标贴边统一**：稿中第三枚角标比另两枚高 2px（`137:43` y=910），实现统一贴 tile 顶缘（`y=912`）。
 5. **弹窗无独立遮罩层**：稿面背景是整屏场景图；运行时沿用弹窗通用遮罩浓度（`UI_SCRIM`）。
 6. **标题内阴影未落、投影 blur 分端**：稿面两枚 `INNER_SHADOW`（内高光 / 内暗边）不实现；`DROP_SHADOW` 走 `TextCommand.shadow` —— Canvas 含 blur 3，Cocos `Label` 无阴影 API 只落偏移副本，SVG 双 text 不含 blur（参数见 §4.1）。
+7. **道具行紧凑单行（WXG-T-1344 · 用户 2026-12-19 拍板）**：三枚 78² 木框图 + 24² 角标占满星行与开始钮间的竖向带 ⇒ 缩为 40² 透明底小图标 + 首字库存标签（`熨1 · 抖1 · 扫1`），行居中于星底与开始钮顶之间（`LEVEL_DETAIL_CONTENT_BAND.itemsRise=67`，上下各留 35px 给关卡信息呼吸位）；旧稿面 `148:36` / `137:37` 留档不再消费。
 
 ## 10. 开放项
 
