@@ -9,10 +9,10 @@
 
 | Task ID | 名称 | 负责 | 状态 | 产出 |
 |---|---|---|---|---|
-| WXG-T-1351 | beads·1期：前3章独立学徒期、梯次首通豆与E4-E6提示增强 | Antigravity规划·执行端施工 | 📋 **待前置完结后立项（Wave 2 · 依赖1348-1350）**：独立 `apprentice-track.ts`（0→4阶，老档自动毕业/落位）、前3章 50%/67%/83% 首通豆（不倒扣）、E4 微聚光灯 / E5 视线牵引弧与屏外色点 / E6 分级视觉、工坊行囊与弱展示；零改 16 枚 `CRAFT_STAMPS` | 见详情 |
-| WXG-T-1350 | beads·新0期包0B：告急+2s迟滞、E1-E3提示增强与榜单文案订正 | Antigravity规划·执行端施工 | 📋 **待重出交接包（Wave 1-B · 替代1347，与1349并行）**：沿用 Q1=甲零动 §3 音频，视觉告急 `clamp(10%,10s,20s)` 补 `+2s` 迟滞防抖；落地 E1 自适应最小半径+1.2s短驻留、E2 蓝青切暖金、E3 空落点准星与挡路豆 3px 虚线双编码、订正 `rank-panel.ts` 旧 4200 文案 | 见详情 |
-| WXG-T-1349 | beads·新0期包0A：v3心流修饰器安全钳位与残局/冷却拆雷 | Antigravity规划·执行端施工 | 📋 **待重出交接包（Wave 1-A · 替代1346，与1350并行）**：对齐 v3 §5 重建 `flow-modifiers.ts`（全项中盘 `≥4500ms` 钳位、移 `lowMidComboGraceSec`、`locateEnabled`、0 阶防退坑保底、每日/冲刺统一固定基准）、残局改 `grid.misplacedCount+tray.occupiedCount`、`_idlePenalized` 与冷却分母拆雷 | 见详情 |
-| WXG-T-1348 | beads·Wave0风险清零：A00定名、前3章换位与§3.14首通豆真源 | Antigravity规划·设计/数值 | 🔄 **优先推进/待A00定名拍板（Wave 0 · 2026-12-20）**：① 已实测核销 P1 入门消费风险（`SKIN_PRICES_COINS` 150/250 豆 < 初始集 450 豆 ✅）；② 待拍板 A00 新名后产出前 3 章库内换位预览（保 `uid`、核门禁⑦/⑪/⑫）并同步 `systems-index.md §3.14` 梯次首通豆表 | 见详情 |
+| WXG-T-1351 | beads·1期：学徒期、梯次豆、E4-E6与渐进功能开启 | Antigravity规划·执行端施工 | 📋 **待前置完结后立项（Wave 2 · 依赖1348-1350）**：独立学徒期（0→4阶，毕业交棒 S12，取消顶栏微胶囊）+ 前3章梯次首通豆 + E4 单点抠窗/多点亮晕 + E5 流光飞萤/屏外徽章 + E6 结算解锁行 + 主界面13入口渐进开启与6类局内首次场景气泡 | 见详情 |
+| WXG-T-1350 | beads·新0期包0B：告急宽光晕两段递进与E1-E3增强 | Antigravity规划·执行端施工 | 📋 **待重出交接包（Wave 1-B · 替代1347，与1349并行）**：视觉告急 `+2s` 迟滞 + U1 双层宽光晕/放大态U型框/两段递进摇晃；落地 E1 自适应最小半径+1.2s驻留、E2 三层夹心环（白+可可墨+蓝，禁金近珠）、E3 钉板圆孔虚影与挡路豆3px虚线双编码、订正 `rank-panel.ts` 文案 | 见详情 |
+| WXG-T-1349 | beads·新0期包0A：v4心流修饰器安全钳位与残局/冷却拆雷 | Antigravity规划·执行端施工 | 📋 **待重出交接包（Wave 1-A · 替代1346，与1350并行）**：对齐 v4 §2/§6 重建 `flow-modifiers.ts`（中盘 `≥4500ms` 钳位、去连击窗宽限、预留 S12 定心印接口、每日/冲刺统一固定基准）、残局改 `grid.misplacedCount+tray.occupiedCount`、`_idlePenalized` 与冷却分母拆雷 | 见详情 |
+| WXG-T-1348 | beads·Wave0：A00初见集、前3章重定单、§3.14与S12合流 | Antigravity规划·设计/数值 | 🔄 **A00已拍板「初见集」/待落盘执行（Wave 0 · 2026-12-20）**：① `mandala.json` 改名「初见集」；② 禁换主题：出 5–6 关精确调整单（色不变重定量化 / 色变走 Figma 重出图精修量化）；③ 同步 `systems-index.md §3.14` 梯次首通豆与 `craft-stamps.md` 行云印去好友榜 `+8%`（方案 A） | 见详情 |
 | WXG-T-1347 | beads·0期包0B：提示清晰度、倒计时外轮廓告急与UI/UE探针 | Antigravity规划·执行端施工 | ⛔ **已取消（2026-12-20）**：原 v1 交接单作废禁止施工（见 spec 顶部警示），已由 `WXG-T-1350`（Wave 1-B，补 `+2s` 迟滞与 E1–E3）替代 | `production/specs/beads-phase0-hint-urgent-ui/*`；见详情 |
 | WXG-T-1346 | beads·0期包0A：心流修饰器管线、安全钳位与提示核心拆雷 | Antigravity规划·执行端施工 | ⛔ **已取消（2026-12-20）**：原 v1 交接单作废禁止施工（见 spec 顶部警示，原 `2000/1500ms` 与 `lowMidComboGraceSec` 存在挂机漏洞），已由 `WXG-T-1349`（Wave 1-A）替代 | `production/specs/beads-phase0-flow-modifiers-core/*`；见详情 |
 | WXG-T-1345 | beads·手艺印章与工坊执照（S12）完整GDD方案 | Antigravity(Neon)·设计 | ✅ **完成（2026-12-19）**：落盘八节 GDD 正本（目标/机制/输入/输出与反馈/数值/边界/依赖/验收 `CS-01..CS-12`），锁定四册满册工坊印记（定心/行云/匠器/猫掌）、4 档匠阶与装扮 9 折券、直跳导流、触发时机矩阵、固定装饰位及一/二/三期分期与一期预留存档字段；零改 `systems-index.md §3` | `games/beads/design/gdd/craft-stamps.md`；见详情 |

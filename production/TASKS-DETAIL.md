@@ -17416,24 +17416,21 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1348
 
-- **目标与范围**：Wave 0 风险清零（A00 定名、前 3 章库内换位调序预览与 `systems-index.md §3.14` 前 3 章首通豆梯次真源）。关联总蓝图：`production/plans/2026-12-20-beads-progression-hint-powerup-vfx-plan.md`（v3 §3 / §9）。
-- **已核销风险**：
-  - 原 P0-①（旧 0A/0B 交接单误施工）：`WXG-T-1346` / `WXG-T-1347` 已在 `TASKS.md` 与 spec 顶部正式取消作废，由 `1349` / `1350` 替代；
-  - 原 P1-③（初始集首通豆买不起入门装扮）：实测 `games/beads/src/config/tuning/menu.ts` `SKIN_PRICES_COINS` 最便宜两款台面垫为 `cool-violet` **150 豆** / `sakura-linen` **250 豆**，远低于初始集全章 3★ `450 豆` + 首日签到/备料/每日任务；
-  - 门禁预审：已查实 `tools/scripts/sync-levels-data.mjs` 无硬编码 `3+3+2+1` 校验，仅需满足门禁⑦（`BOSS_STEPS_MIN`）与门禁⑪/⑫（章内不跨两档/跃迁限制）。
-- **待拍板与交付**：① 用户拍板 A00 新名（候选：初见集 / 拾光集 / 初心匣 / 晴日集，严守 `WXG-T-1245` 不取 Boss 名）；② 产出前 3 章（A00/A01/A02）库内换位预览清单（保 `uid` 不变、过渡 Boss 微调 `≤2` 只）；③ 在 `systems-index.md §3.14` 增补前 3 章梯次首通豆表（`50% / 67% / 83%`，A03+ 维持 100%）。
+- **目标与范围**：Wave 0 风险清零与真源收口（关联 v4 总蓝图 `production/plans/2026-12-20-beads-progression-hint-powerup-vfx-plan.md`）。
+- **已拍板口径（2026-12-20）**：① **A00 定名「初见集」**；② **禁跨章换位、禁改每关主题物品**：颜色不变关重定量化珠数，颜色变化关走 `wxgame-bead-level-gen` 管线（Figma 重出图→精修→量化珠面），重点 5–6 关（A00 蝴蝶/小屋/曼陀罗、A01 荷花/花之王、A02 鹿王可选）；③ **与 S12 `craft-stamps.md`（`WXG-T-1345`）合流**：行云印采方案 A（去好友总榜 `+8%`，改 0.6s 断窗提醒 + 荣誉展示/火漆）、定心印接入 `FlowModifier`、取消 v3 重复的 5 阶+ 与荣誉挂件；④ **已核销 P1 风险**（`SKIN_PRICES_COINS` 150/250 < 450）；⑤ 门禁预审确认无 `3+3+2+1` 硬编码校验、`BOSS_STEPS_MIN=68`。
+- **待交付**：改 `chapters/mandala.json` 为「初见集」+ 5–6 关精确调整单 + 修订 `systems-index.md §3.14` 梯次首通豆表与 `craft-stamps.md` 行云印方案 A。
 
 ## WXG-T-1349
 
 - **目标与范围**：Wave 1-A 新 0 期包 0A（替代已取消 `WXG-T-1346`），与 `WXG-T-1350`（Wave 1-B）并行。待 `WXG-T-1348` 完结后重出交接包三件套。
-- **v3 核心契约**：新建 `games/beads/src/systems/flow-modifiers.ts`（`RunFlowModifiers` 全项中盘 `≥4500ms` 硬钳位、彻底移除 `lowMidComboGraceSec` 与 `flowActionScoreBonus`、新增 `locateEnabled` 与 0 阶防退坑保底参数、每日/冲刺统一固定基准）；`BeadsGame` 残局判定改为 `grid.misplacedCount + tray.occupiedCount <= idleEndgameMaxUnplaced`、显式 `_idlePenalized` 拆雷、寻珠冷却归一化分母改为 `modifiers.locateCooldownMs`、`hintStyleTier` 快照透出与 `locateHoldProgress`（1.2s 短驻留）。
+- **v4 核心契约**：新建 `games/beads/src/systems/flow-modifiers.ts`（`RunFlowModifiers` 全项中盘 `≥4500ms` 硬钳位、彻底移除 `lowMidComboGraceSec` 与 `flowActionScoreBonus`、预留 S12 `定心印` 接入位、新增 `locateEnabled` 与 0 阶防退坑保底参数、每日/冲刺统一固定基准）；`BeadsGame` 残局判定改为 `grid.misplacedCount + tray.occupiedCount <= idleEndgameMaxUnplaced`、显式 `_idlePenalized` 拆雷、寻珠冷却归一化分母改为 `modifiers.locateCooldownMs`、`hintStyleTier` 快照透出与 `locateHoldProgress`（1.2s 短驻留）。
 
 ## WXG-T-1350
 
 - **目标与范围**：Wave 1-B 新 0 期包 0B（替代已取消 `WXG-T-1347`），与 `WXG-T-1349`（Wave 1-A）并行。待 `WXG-T-1348` 完结后重出交接包三件套。
-- **v3 核心契约**：沿用 Q1=甲零动 `systems-index.md §3` 音频 `TIMER_URGENT_T=10`，表现层视觉告急 `clamp(round(timeTotal*0.10),10,20)` 补 **`+2s` 迟滞防抖**；落地 `bead-outline.ts` 1Hz 珊瑚红呼吸、`play-page.ts` 放大态左右微光与闹钟单拍轻摆（D1 静退）；落地 **E1 自适应最小可见半径 `locatePulse`（`≥26→12px`）+ 暖白衬 + `1.2s` 短驻留锁框**、**E2 蓝青色带智能切暖金**、**E3 空落点准星 vs 挡路豆 `3px` 虚线四角折线双编码**；顺手订正 `rank-panel.ts` 旧「满分 4200」规则文案。
+- **v4 核心契约**：沿用 Q1=甲零动 `§3` 音频 `TIMER_URGENT_T=10`，表现层视觉告急 `clamp(round(timeTotal*0.10),10,20)` 补 **`+2s` 迟滞防抖** + **U1 双层宽光晕（内≥6px+外≥14–18px 设最小屏幕像素）/放大态顶部+左右 U 型红晕框/两段递进摇晃**（D1 静退）；落地 **E1 自适应最小可见半径 `locatePulse`（`≥26→12px`）+ `1.2s` 短驻留锁框**、**E2 三层高反差夹心环（`panel` 6.5px + `shadowInk` 1.5px + `hintBlue`，禁金近珠面）**、**E3 钉板空心圆珠孔呼吸虚影 vs 挡路豆 `3px` 虚线四角折线双编码**；顺手订正 `rank-panel.ts` 旧「满分 4200」文案。
 
 ## WXG-T-1351
 
-- **目标与范围**：Wave 2 · 1 期（依赖 `WXG-T-1348` / `1349` / `1350`）：前 3 章独立「工坊学徒研习录（0→4 阶）」、梯次首通豆与 E4–E6 进阶提示增强。
-- **核心契约**：新建 `apprentice-track.ts`（仅读前 3 章通关/星数/连击事实，绝不读取外观/皮肤购买态；老档自动毕业/落位）；首通豆按章梯次 `50%/67%/83%`（A03+ 100%，已领星档绝不倒扣）；落地 **E4 残局/寻珠 `900ms` 微聚光灯压暗罩**、**E5 `450ms` 视线牵引弧 + 放大态屏外信标色点**、**E6 0→4 阶分级视觉**；落地主界面「学徒/行囊」聚合入口与局内合并弱展示微胶囊。**零修改现役 16 枚 `CRAFT_STAMPS` 4×4 结构**。
+- **目标与范围**：Wave 2 · 1 期（依赖 `WXG-T-1348` / `1349` / `1350`）：前 3 章独立学徒期、梯次首通豆、E4–E6 视觉增强与渐进式功能开启体系。
+- **v4 核心契约**：① 新建 `apprentice-track.ts`（0→4 阶，毕业无缝交棒 S12 `craft-stamps.md`，取消顶栏常驻微胶囊与重复荣誉挂件；老档自动毕业/落位）；② 前 3 章梯次首通豆 `50%/67%/83%`（A03+ 100%，已领星档绝不倒扣）；③ 落地 **E4 单点 4 矩形抠窗暗罩 / 多点 `back:true` 局部亮晕**、**E5 `380ms` 暖白流光飞萤 + 圆形屏外方向徽章**、**E6 0→4 阶分级视觉 + 结算学徒解锁行 + 下局 2s 柔光引导泡**；④ 落地 **§5 主界面全部 13 个入口渐进开启（复用零绘制+吞点击，老档 `≥L09` 及缺省夹具默认全解锁保金样）与 6 类局内首次场景轻气泡**。
