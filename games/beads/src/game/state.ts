@@ -30,6 +30,7 @@ import {
   VIBRATE_DEFAULT,
   type BeadsTuning,
   type BeadSizeKind,
+  type HintStyleTier,
   type PowerupType,
 } from '../config/tuning.js';
 import { DEFAULT_SKIN_ID } from '../config/skins/registry.js';
@@ -129,6 +130,20 @@ export interface BeadsSnapshot {
   remaining: number;
   timeTotal: number;
   urgent: boolean;
+
+  /**
+   * `[WXG-T-1349 · spec §3.4]` 告急视觉段（带 `+2s` 迟滞防抖：进入 `remaining <= T_vis`、
+   * 退出 `remaining > T_vis + 2`；真源 = `BeadsGame` ⇒ play 片，视图只读归 Wave 1-B）。
+   */
+  urgentVisual: boolean;
+  /** 告急冲刺段（`urgentVisual && remaining <= URGENT_SPRINT_S`）。 */
+  urgentSprint: boolean;
+  /** 剩余未归位颗数（`grid.misplacedCount + tray.holdingCount`；残局统一口径）。 */
+  remainingUnplaced: number;
+  /** 盘面非 `void` 总格数（供 3px 进度条分母；投影侧算好，视图 ⛔ 查表）。 */
+  fillableTotal: number;
+  /** 提示强度档（基线来自 `RunFlowModifiers`，残局/濒满槽可动态升 `'B'`）。 */
+  hintStyleTier: HintStyleTier;
 
   /** Grid dimensions; `cells` is a flat row-major array (row 0 = top row). */
   gridCols: number;
@@ -702,6 +717,23 @@ export interface BeadsSnapshot {
   locatePulseColorIdx: number;
   locatePulseProgress: number;
   /**
+   * `[WXG-T-1349 · spec §3.4]` 寻珠脉冲三源分级（`0=none | 1=active | 2=idle | 3=smart`）
+   * 与目标种类（`0=none | 1=empty | 2=blocking | 3=misplaced`）；收拢段后的 `1.2s` 驻留
+   * 进度（`0..1`，任意有效操作清零）归 `locateHoldProgress`（`FeedbackFx` 计时 ⇒ FX 片）。
+   */
+  locatePulseSource: number;
+  locatePulseKind: number;
+  locateHoldProgress: number;
+  /**
+   * `[WXG-T-1349]` 单色齐备深红烫环单槽（`COLOR_COMPLETE_RING_MS` 单峰，真源 =
+   * `FeedbackFx.armColorCompleteRing` ⇒ FX 片）；非激活期 `row/col = -1`、`colorIdx = 0`、
+   * `progress = 0`（静态默认帧零图元零漂移）。
+   */
+  colorCompleteRingRow: number;
+  colorCompleteRingCol: number;
+  colorCompleteRingColorIdx: number;
+  colorCompleteRingProgress: number;
+  /**
    * [WXG-T-1285 · beads-phase2 spec §3.4] 冲击环定长池（`IMPACT_POOL_MAX` = 16 槽，
    * 真源 = `FeedbackFx` 计时 ⇒ FX 分片）。落子飞行触底帧登记（含池满即时落座退化路径），
    * `row/col = -1` = 空槽、`progress` 0..1 单调、`tier` 0/1/2 分档（0 小批 / 1 中批 /
@@ -851,6 +883,12 @@ function createPlayShard(tuning: BeadsTuning): SnapshotPlay {
     remaining: 0,
     timeTotal: 0,
     urgent: false,
+    // `[WXG-T-1349]` 告急/残局只读投影初值（默认帧零图元；视图消费归 Wave 1-B）。
+    urgentVisual: false,
+    urgentSprint: false,
+    remainingUnplaced: 0,
+    fillableTotal: 0,
+    hintStyleTier: 'A',
     gridCols: 0,
     gridRows: 0,
     cells: [],
@@ -1107,6 +1145,14 @@ function createFxShard(): SnapshotFx {
     locatePulseCol: -1,
     locatePulseColorIdx: 0,
     locatePulseProgress: 0,
+    // `[WXG-T-1349]` 三源/种类/驻留 + 单色齐备烫环初值（非激活 ⇒ 默认帧零图元零漂移）。
+    locatePulseSource: 0,
+    locatePulseKind: 0,
+    locateHoldProgress: 0,
+    colorCompleteRingRow: -1,
+    colorCompleteRingCol: -1,
+    colorCompleteRingColorIdx: 0,
+    colorCompleteRingProgress: 0,
     // [WXG-T-1285 · beads-phase2 spec §3.4] 冲击环池 + 批量脉冲 + 邻珠涟漪：
     // 构造期一次性预分配（16 槽定长数组）⇒ 逐帧只写值零分配；标量初值全为 0 / -1
     // ⇒ 静态默认帧零图元零漂移。

@@ -14,34 +14,34 @@
 
 ## Tasks
 
-- [ ] Task 1: 纯函数地基与表现常量（`flow-modifiers` / `arc-ticket` / `clear-panel` / `idle-hint` / `motion`）
-  - [ ] SubTask 1.1: 新建 `flow-modifiers.ts`（`>=4500ms` 钳位、0 阶双态保底、模式公平、`定心印` 槽位，禁含 `lowMidComboGraceSec` 与 `flowActionScoreBonus`）
+- [x] Task 1: 纯函数地基与表现常量（`flow-modifiers` / `arc-ticket` / `clear-panel` / `idle-hint` / `motion`）
+  - [x] SubTask 1.1: 新建 `flow-modifiers.ts`（`>=4500ms` 钳位、0 阶双态保底、模式公平、`定心印` 槽位，禁含 `lowMidComboGraceSec` 与 `flowActionScoreBonus`）
     - **目标文件**：`games/beads/src/systems/flow-modifiers.ts`
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/flow-modifiers.test.ts`
-  - [ ] SubTask 1.2: `arcGateStars` 回调 `24★ → 21★`（`levelCount * STAR_MAX - Math.floor(levelCount * 2 / 3)`，短章 1–2 关不变）并更新注释
+  - [x] SubTask 1.2: `arcGateStars` 回调 `24★ → 21★`（`levelCount * STAR_MAX - Math.floor(levelCount * 2 / 3)`，短章 1–2 关不变）并更新注释
     - **目标文件**：`games/beads/src/systems/arc-ticket.ts`
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/arc-ticket.test.ts`
-  - [ ] SubTask 1.3: 普通关匠人订单 `combo-flow` 校准 `7 → 32`（`FLOW_COMBO_TIERS[1]`）与文案「单局连击达32颗」
+  - [x] SubTask 1.3: 普通关匠人订单 `combo-flow` 校准 `7 → 32`（`FLOW_COMBO_TIERS[1]`）与文案「单局连击达32颗」
     - **目标文件**：`games/beads/src/systems/clear-panel.ts`
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/artisan-order.test.ts`
-  - [ ] SubTask 1.4: 升级 `pickBestNextHint`（视口优先、槽位容量、`[WXG-T-1318]` 交换环守卫、距带中心最近代表珠，后参可选兼容旧调用）
+  - [x] SubTask 1.4: 升级 `pickBestNextHint`（视口优先、槽位容量、`[WXG-T-1318]` 交换环守卫、距带中心最近代表珠，后参可选兼容旧调用）
     - **目标文件**：`games/beads/src/systems/idle-hint.ts`
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/idle-hint.test.ts`
-  - [ ] SubTask 1.5: 在 `motion.ts` 新增纯表现常量与 `visualUrgentThresholdSec(timeTotal)` 纯函数（非 `§3`）
+  - [x] SubTask 1.5: 在 `motion.ts` 新增纯表现常量与 `visualUrgentThresholdSec(timeTotal)` 纯函数（非 `§3`）
     - **目标文件**：`games/beads/src/config/tuning/motion.ts`
     - **验证命令**：`pnpm run typecheck`
 
-- [ ] Task 2: 快照分片契约、`FeedbackFx`、`GameSettings`、`HudRouter`
-  - [ ] SubTask 2.1: 扩展 `state.ts`、`snapshot-shards.ts` 与 `snapshot-projection.ts`（`urgentVisual` / `urgentSprint` / `remainingUnplaced` / `fillableTotal` / `hintStyleTier` / `locatePulseSource` / `locatePulseKind` / `locateHoldProgress` / `colorCompleteRing*`；冷却分母改读 `modifiers.locateCooldownMs`；`showLocateHint` 由 `playing && locateHintEnabled && !onboarding` 驱动且默认 `false`）
+- [x] Task 2: 快照分片契约、`FeedbackFx`、`GameSettings`、`HudRouter`
+  - [x] SubTask 2.1: 扩展 `state.ts`、`snapshot-shards.ts` 与 `snapshot-projection.ts`（`urgentVisual` / `urgentSprint` / `remainingUnplaced` / `fillableTotal` / `hintStyleTier` / `locatePulseSource` / `locatePulseKind` / `locateHoldProgress` / `colorCompleteRing*`；冷却分母改读 `modifiers.locateCooldownMs`；`showLocateHint` 由 `playing && locateHintEnabled && !onboarding` 驱动且默认 `false`）
     - **目标文件**：`games/beads/src/game/state.ts`、`games/beads/src/game/snapshot-shards.ts`、`games/beads/src/game/beads-game/snapshot-projection.ts`
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/snapshot-shards.test.ts tests/snapshot-projection.test.ts`
-  - [ ] SubTask 2.2: 扩展 `FeedbackFx`（`armLocatePulse` 支持 `source/kind` 与 `1.2s` 驻留、`clearLocateHold`、`armColorCompleteRing`、落子五声音阶收官 `+1` 档）
+  - [x] SubTask 2.2: 扩展 `FeedbackFx`（`armLocatePulse` 支持 `source/kind` 与 `1.2s` 驻留、`clearLocateHold`、`armColorCompleteRing`、落子五声音阶收官 `+1` 档）
     - **目标文件**：`games/beads/src/game/beads-game/feedback-fx.ts`
     - **验证命令**：`pnpm run typecheck`
-  - [ ] SubTask 2.3: 新增 `GameSettings.setBgmDuck(ducked)` 幂等退让与恢复
+  - [x] SubTask 2.3: 新增 `GameSettings.setBgmDuck(ducked)` 幂等退让与恢复
     - **目标文件**：`games/beads/src/game/beads-game/game-settings.ts`
     - **验证命令**：`pnpm run typecheck`
-  - [ ] SubTask 2.4: 复建 `HudRouter` `hitLocateHintButton(x, y)` 分支（受 `showLocateHint` 门控、托管态先接管）
+  - [x] SubTask 2.4: 复建 `HudRouter` `hitLocateHintButton(x, y)` 分支（受 `showLocateHint` 门控、托管态先接管）
     - **目标文件**：`games/beads/src/game/beads-game/hud-router.ts`
     - **验证命令**：`pnpm run typecheck`
 

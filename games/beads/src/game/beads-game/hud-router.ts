@@ -14,7 +14,7 @@ import { AUDIO_CLIP_UI_TAP } from '../../config/tuning.js';
 import type { PowerupType } from '../../config/tuning.js';
 import type { BeadsPhase, GameMode } from '../state.js';
 import type { BoardCameraController } from './board-camera-controller.js';
-import { hitExpandButton, hitGear, hitPowerupCard } from './hit-test.js';
+import { hitExpandButton, hitGear, hitLocateHintButton, hitPowerupCard } from './hit-test.js';
 
 /** `pass` 放行；`consumed` 计入本次点击；`swallowed` 吞掉但不计消费。 */
 export type HudTapResult = 'pass' | 'consumed' | 'swallowed';
@@ -38,6 +38,9 @@ export interface HudRouterHost {
   requestExpand(): void;
   /** `[WXG-T-1206]` 免费「寻珠指路」：软选/定位（绝不代落珠）；冷却期调用零副作用。 */
   triggerLocateHint(): boolean;
+  /** `[WXG-T-1349 · spec §3.5]` 寻珠钮可见门（真源 = 快照 `showLocateHint`，由流改器
+   *  `locateEnabled` 驱动；默认 `false` ⇒ 分支不可达，金样零漂移）。 */
+  readonly showLocateHint: boolean;
 }
 
 export class HudRouter {
@@ -65,6 +68,16 @@ export class HudRouter {
     }
 
     // 2. 齿轮：先于相位分派，非 PLAYING 亦吞掉。
+    // `[WXG-T-1349 · spec §3.5]` 寻珠钮分支复建（`[WXG-T-1309]` 退场版回挂 + `showLocateHint`
+    // 门）：navigationHit 之后、hitGear 之前逐条同序；**全模式可用**（禅意放行行在其后
+    // ⇒ 不受限）；托管先接管吞点击；冷却期点击仍在此吞掉，⛔ 不透传盘面/托盘。
+    if (playing && h.showLocateHint && hitLocateHintButton(x, y)) {
+      if (h.takeOverFromBot()) return 'swallowed';
+      h.sfx(AUDIO_CLIP_UI_TAP);
+      h.triggerLocateHint();
+      return 'consumed';
+    }
+
     if (hitGear(x, y, h.hudDy)) {
       if (playing) {
         h.pauseManual();

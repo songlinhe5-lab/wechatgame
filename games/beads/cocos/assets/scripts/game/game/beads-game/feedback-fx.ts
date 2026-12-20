@@ -78,11 +78,14 @@ import {
   SELECT_LIFT_MS,
   SWEEP_MS,
   TRAY_EXPAND_MS,
+  COLOR_COMPLETE_RING_MS,
+  ENDGAME_AUDIO_UNPLACED_MAX,
   IRON_FINALE_MS,
   IRON_REDUCE_MOTION_MS,
   IRON_SKIP_UNLOCK_MS,
   IRON_STAGE2_END_MS,
   IRON_STAGE2_START_MS,
+  LOCATE_HOLD_MS,
   LOCATE_PULSE_MS,
   TAP_HINT_MS,
   TIME_FLY_MS,
@@ -422,6 +425,27 @@ export class FeedbackFx {
   private _locatePulseCol = -1;
   private _locatePulseColorIdx = 0;
   /**
+   * `[WXG-T-1349 · spec §3.4/§3.5]` 定位脉冲三源分级与目标种类（随起播写入；
+   * `0 = none`）。驻留段 = 同一计时腿越过 `LOCATE_PULSE_MS` 后至 `+LOCATE_HOLD_MS`
+   *（收拢 700ms 后驻留 1200ms，任意有效操作由调用侧 `clearLocateHold` 清零）。
+   */
+  private _locatePulseSource = 0;
+  private _locatePulseKind = 0;
+  /**
+   * `[WXG-T-1349 · spec §3.5]` 单色齐备深红烫环（`-1` = 非激活；`COLOR_COMPLETE_RING_MS`
+   * 单峰 0→1 到点自清；烫熨演出激活期 `armColorCompleteRing` 跳过不叠加）。
+   */
+  private _colorCompleteRingElapsedMs = -1;
+  private _colorCompleteRingRow = -1;
+  private _colorCompleteRingCol = -1;
+  private _colorCompleteRingColorIdx = 0;
+  /**
+   * `[WXG-T-1349 · spec §3.5]` 收官音阶偏移（`0 | 1`）：`remainingUnplaced` 降至
+   * `ENDGAME_AUDIO_UNPLACED_MAX` 以内时宿主置 1 ⇒ 落子拍基调索引 `+1` 档（仍由
+   * `samplePentatonicRate` 钳数组尾档）。换关 / 重置归 0。
+   */
+  private _endgameAudioOffset = 0;
+  /**
    * `[WXG-T-1285 · spec §3.4]` 冲击环定长池（`IMPACT_POOL_MAX` = 16，构造期一次分配）：
    * 落子飞行触底帧登记（含池满即时落座退化路径）；槽满覆写 `elapsedMs` 最大者（最老槽）。
    * `armPlace(colorIdx > 0)` 同步落 1 条 `tier=0` 环。换关 / 重置全部复位。
@@ -579,12 +603,16 @@ export class FeedbackFx {
   /**
    * `[WXG-T-1205 · spec §3.7]` 定位脉冲起播（`LOCATE_PULSE_MS` 单次 0→1 到点归零，
    * 非持续往复）。重复起播 = 从头重放（同 `startSweep` 判例，无重启门）。
+   * `[WXG-T-1349 · spec §3.5]` 增 `source`（`1=active | 2=idle | 3=smart`）与 `kind`
+   *（`1=empty | 2=blocking | 3=misplaced`）两可选参，旧调用点零改动。
    */
-  armLocatePulse(row: number, col: number, colorIdx: number): void {
+  armLocatePulse(row: number, col: number, colorIdx: number, source = 1, kind = 1): void {
     this._locatePulseElapsedMs = 0;
     this._locatePulseRow = row;
     this._locatePulseCol = col;
     this._locatePulseColorIdx = colorIdx;
+    this._locatePulseSource = source;
+    this._locatePulseKind = kind;
   }
 
   /** `[WXG-T-1205 · spec §3.7]` 清空定位脉冲（切关 / 重置 / 离开 playing 调用）。 */
@@ -593,6 +621,28 @@ export class FeedbackFx {
     this._locatePulseRow = -1;
     this._locatePulseCol = -1;
     this._locatePulseColorIdx = 0;
+    this._locatePulseSource = 0;
+    this._locatePulseKind = 0;
+  }
+
+  /**
+   * `[WXG-T-1349 · spec §3.5]` 仅清驻留段（收拢 + 驻留一并归零；脉冲腿已自然结束，
+   * 本方法 = 「任意有效操作清零」入口，幂等零副作用）。
+   */
+  clearLocateHold(): void {
+    if (this._locatePulseElapsedMs >= LOCATE_PULSE_MS) this.clearLocatePulse();
+  }
+
+  /**
+   * `[WXG-T-1349 · spec §3.5]` 单色齐备深红烫环起播：烫熨演出激活期（在播或已定型）
+   * 跳过不叠加；重复起播 = 从头重放（同定位脉冲判例）。
+   */
+  armColorCompleteRing(row: number, col: number, colorIdx: number): void {
+    if (this._ironFused || this._waveElapsedMs >= 0) return;
+    this._colorCompleteRingElapsedMs = 0;
+    this._colorCompleteRingRow = row;
+    this._colorCompleteRingCol = col;
+    this._colorCompleteRingColorIdx = colorIdx;
   }
 
   /** [WXG-T-1286 · spec §3.3] 当前落子批号（宿主 `_pendingCombos` 配对键；只读零分配）。 */
@@ -1260,6 +1310,16 @@ export class FeedbackFx {
   }
 
   /**
+   * `[WXG-T-1349 · spec §3.5]` 收官音阶档开关（宿主每帧/动作后以 `remainingUnplaced`
+   * 调用，幂等标量赋值）：`1..ENDGAME_AUDIO_UNPLACED_MAX` 颗内置 1，否则回 0
+   *（`0` 颗 = 已清盘，不算收官期）。落子拍基调索引随之 `+1` 档。
+   */
+  setEndgameAudio(unplaced: number): void {
+    this._endgameAudioOffset =
+      unplaced > 0 && unplaced <= ENDGAME_AUDIO_UNPLACED_MAX ? 1 : 0;
+  }
+
+  /**
    * 换关 / 重试 ⇒ 清单色波浪、让位门、锁定位图与组落座队列（旧格坐标不动新棋盘）。
    * 不清：`_pulseClock`（单调）、表达档（设置类）、其余单次特效（各自到点自清）。
    */
@@ -1313,6 +1373,12 @@ export class FeedbackFx {
     this._directFillCol = -1;
     // [WXG-T-1205] 换关 / 重试 ⇒ 定位脉冲同判例清空（旧格坐标失效）。
     this.clearLocatePulse();
+    // `[WXG-T-1349]` 换关 / 重试 ⇒ 单色齐备烫环与收官音阶偏移一并归零（⛔ 跨关串档）。
+    this._colorCompleteRingElapsedMs = -1;
+    this._colorCompleteRingRow = -1;
+    this._colorCompleteRingCol = -1;
+    this._colorCompleteRingColorIdx = 0;
+    this._endgameAudioOffset = 0;
     // `[WXG-T-1285 · spec §3.4]` 换关 / 重试 ⇒ 冲击环池 / 批量脉冲 / 邻珠涟漪 /
     // `lastWrong` 记忆全部清零（旧格坐标失效，⛔ 渗入新盘）。
     for (let i = 0; i < this._impacts.length; i++) this._impacts[i]!.active = false;
@@ -1437,11 +1503,23 @@ export class FeedbackFx {
       }
     }
     // [WXG-T-1205] 定位脉冲：离开 playing 即清空；playing 内 `LOCATE_PULSE_MS` 到点自清。
+    // [WXG-T-1349 · spec §3.5] 收拢后接 `LOCATE_HOLD_MS` 驻留段（同一计时腿；任意有效
+    // 操作由调用侧 `clearLocateHold` 清零），驻留到点自然归 -1。标量零分配。
     if (!this._host.playing) {
       if (this._locatePulseElapsedMs >= 0) this.clearLocatePulse();
     } else if (this._locatePulseElapsedMs >= 0) {
       this._locatePulseElapsedMs += Math.max(0, dt) * 1000;
-      if (this._locatePulseElapsedMs >= LOCATE_PULSE_MS) this.clearLocatePulse();
+      if (this._locatePulseElapsedMs >= LOCATE_PULSE_MS + LOCATE_HOLD_MS) this.clearLocatePulse();
+    }
+    // `[WXG-T-1349 · spec §3.5]` 单色齐备烫环：`COLOR_COMPLETE_RING_MS` 定长自清（同直填引导判例）。
+    if (this._colorCompleteRingElapsedMs >= 0) {
+      this._colorCompleteRingElapsedMs += Math.max(0, dt) * 1000;
+      if (this._colorCompleteRingElapsedMs >= COLOR_COMPLETE_RING_MS) {
+        this._colorCompleteRingElapsedMs = -1;
+        this._colorCompleteRingRow = -1;
+        this._colorCompleteRingCol = -1;
+        this._colorCompleteRingColorIdx = 0;
+      }
     }
     // `[WXG-T-1285 · spec §3.4]` 冲击环池 / 批量脉冲 / 邻珠涟漪：与 wrong/place/denied
     // 同判例的定长标量推进，到点自清（零残留）。
@@ -1593,11 +1671,27 @@ export class FeedbackFx {
     // [WXG-T-1151 · TODO-FLOW-05 DEC-1] 满槽呼吸告警进度（非告警期恒 0 ⇒ 静态默认帧零图元）。
     s.trayFullAlertProgress = this.trayFullAlertProgress;
     // [WXG-T-1205] 定位脉冲（非激活期恒 -1/-1/0/0 ⇒ 静态默认帧零漂移）。
+    // `[WXG-T-1349 · spec §3.4]` 驻留期（elapsed ≥ `LOCATE_PULSE_MS`）收拢读数钳 1 保持
+    // 末帧姿态；新四字段默认帧写中性值（0/0/0/-1/-1/0/0）零漂移。
     const lpActive = this._locatePulseElapsedMs >= 0;
     s.locatePulseRow = lpActive ? this._locatePulseRow : -1;
     s.locatePulseCol = lpActive ? this._locatePulseCol : -1;
     s.locatePulseColorIdx = lpActive ? this._locatePulseColorIdx : 0;
-    s.locatePulseProgress = lpActive ? Math.min(1, this._locatePulseElapsedMs / LOCATE_PULSE_MS) : 0;
+    s.locatePulseProgress = lpActive
+        ? Math.min(1, this._locatePulseElapsedMs / LOCATE_PULSE_MS)
+        : 0;
+    s.locatePulseSource = lpActive ? this._locatePulseSource : 0;
+    s.locatePulseKind = lpActive ? this._locatePulseKind : 0;
+    s.locateHoldProgress = lpActive && this._locatePulseElapsedMs >= LOCATE_PULSE_MS
+        ? Math.min(1, (this._locatePulseElapsedMs - LOCATE_PULSE_MS) / LOCATE_HOLD_MS)
+        : 0;
+    const ccActive = this._colorCompleteRingElapsedMs >= 0;
+    s.colorCompleteRingRow = ccActive ? this._colorCompleteRingRow : -1;
+    s.colorCompleteRingCol = ccActive ? this._colorCompleteRingCol : -1;
+    s.colorCompleteRingColorIdx = ccActive ? this._colorCompleteRingColorIdx : 0;
+    s.colorCompleteRingProgress = ccActive
+        ? Math.min(1, this._colorCompleteRingElapsedMs / COLOR_COMPLETE_RING_MS)
+        : 0;
     // `[WXG-T-1285 · spec §3.4]` 冲击环池逐槽写值（定长 16；空槽 -1/0 ⇒ 静态默认帧零漂移）。
     let impactActive = 0;
     for (let i = 0; i < this._impacts.length; i++) {
@@ -1865,7 +1959,9 @@ export class FeedbackFx {
     ) {
       return;
     }
-    const rate = samplePentatonicRate(ord);
+    // `[WXG-T-1349 · spec §3.5]` 收官期基调 +1 档（偏移由宿主 `setEndgameAudio` 维护；
+    // 越界仍由 `samplePentatonicRate` 钳数组尾档）。
+    const rate = samplePentatonicRate(ord + this._endgameAudioOffset);
     const nextOrd = Math.min(ord + 1, AUDIO_PLACE_PENTATONIC_RATES.length - 1);
     if (batchId === this._beatCursorId0) {
       this._beatCursorOrd0 = nextOrd;

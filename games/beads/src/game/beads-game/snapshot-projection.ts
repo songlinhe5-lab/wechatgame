@@ -35,12 +35,13 @@ import { ARCS } from '../../config/arcs.js';
 import { arcIndexOfLevel } from './menu-projection.js';
 import {
     IDLE_HINT_MAX_COLORS,
-    LOCATE_HINT_COOLDOWN_MS,
     powerupBuyPrice,
     REVIVE_MAX_PER_LEVEL,
     TIMER_URGENT_T,
+    URGENT_SPRINT_S,
     ZOOM_LOD_LAYERS,
     type GridLayout,
+    type HintStyleTier,
     type PowerupType,
 } from '../../config/tuning.js';
 import { sliderTFromZoom } from '../../systems/board-camera.js';
@@ -135,6 +136,14 @@ export interface SnapshotSource {
     readonly idleHintPicks: readonly IdleHintPick[];
     /** `[WXG-T-1206 · beads-flow-hint-ui §3.3]` 寻珠钮冷却剩余 ms（真源 = `BeadsGame._locateCooldownMs`；投影归一 0..1）。 */
     readonly locateHintCooldownMs: number;
+    /** `[WXG-T-1349 · spec §3.4]` 流改器寻珠腿（真源 = `BeadsGame` 现役 `RunFlowModifiers`；
+     *  冷却分母改读 `flowLocateCooldownMs`，`flowLocateEnabled` 驱动 `showLocateHint` 复建门）。 */
+    readonly flowLocateEnabled: boolean;
+    readonly flowLocateCooldownMs: number;
+    /** `[WXG-T-1349 · spec §3.4]` 告急视觉闩锁（`+2s` 迟滞判据在 `BeadsGame`，投影只抄 ⇒ L5）。 */
+    readonly urgentVisual: boolean;
+    /** `[WXG-T-1349 · spec §3.4]` 提示强度档（真源 = `BeadsGame` 现役修饰器/升档态）。 */
+    readonly hintStyleTier: HintStyleTier;
     /** 激励入口可用态（WXG-T-470）：宿主无真广告位 ⇒ false ⇒ 复活钮隐藏。 */
     readonly reviveAdUsable: boolean;
     readonly clearCoins: ClearCoinGrant | null;
@@ -293,6 +302,14 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
     s.remaining = src.mode === 'zen' ? 0 : Math.max(0, Math.ceil(src.timer.remaining - 1e-9));
     s.timeTotal = src.mode === 'zen' ? 0 : src.timer.total;
     s.urgent = src.mode === 'zen' ? false : (src.timer.remaining <= TIMER_URGENT_T && src.timer.remaining > 0);
+    // `[WXG-T-1349 · spec §3.4]` 告急/残局只读投影：迟滞闩锁真源在主类（禅意无倒计时 ⇒ 恒 false，
+    // 口径同 `urgent`）；`urgentSprint` 由本片已写入的 `remaining` 派生；残局统一口径
+    // `grid.misplacedCount + tray.holdingCount`（⛔ 另算一套）。视图消费归 Wave 1-B。
+    s.urgentVisual = src.mode === 'zen' ? false : src.urgentVisual;
+    s.urgentSprint = s.urgentVisual && s.remaining <= URGENT_SPRINT_S;
+    s.remainingUnplaced = src.grid.misplacedCount + src.tray.holdingCount;
+    s.fillableTotal = src.grid.fillableTotal;
+    s.hintStyleTier = src.hintStyleTier;
 
     // Grid cells (rebuild the flat buffer only when dimensions change).
     const cellsNeeded = src.grid.rows * src.grid.cols;
@@ -420,12 +437,11 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
     s.hudDy = src.hudDy; // 动态高 + 胶囊避让：HUD 带与齿轮热区同读（`hitGear`）
     s.showZoomControl = src.machine.current === 'playing';
     // `[WXG-T-1206 · beads-flow-hint-ui §3.3]` 寻珠钮冷却进度归一（0..1；非 playing 恒 0）。
+    // `[WXG-T-1349 · spec §3.4]` 分母改读流改器 `locateCooldownMs`（钳位后 >= 4500）。
     s.locateHintCooldown =
         src.machine.current === 'playing'
-            ? Math.min(1, Math.max(0, src.locateHintCooldownMs) / LOCATE_HINT_COOLDOWN_MS)
+            ? Math.min(1, Math.max(0, src.locateHintCooldownMs) / src.flowLocateCooldownMs)
             : 0;
-    // `[WXG-T-1309]` 左侧独立「寻珠指路」钮已退场：常量关闭避免渲染。
-    s.showLocateHint = false;
 
     // GAP-03 首屏引导（[WXG-T-1153 · TODO-FLOW-06] 重做）：仅**首关**（`onboardingLevelEligible`
     // = levelIndex 0 且 id 1）、普通模式 PLAYING、未退场时激活；测试关（id 90/91）零受扰。
@@ -436,6 +452,10 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
         && src.mode === 'normal'
         && src.machine.current === 'playing'
         && !src.onboardDone;
+    // `[WXG-T-1349 · spec §3.4]` 寻珠钮复建门：playing 且流改器启用且不在首屏引导期
+    //（`[WXG-T-1309]` 常量关闭退场 ⇒ 改由 `locateEnabled` 驱动；默认 `false` 保金样零漂移）。
+    s.showLocateHint =
+        src.machine.current === 'playing' && src.flowLocateEnabled && !s.onboarding;
     if (s.onboarding) {
         // 3 步软引导（建洞 → 取回露洞 → 盘内直填）：`s` 即只读输入面（cells / traySlots /
         // 锚 / activeColorIdx / emptyColorMask 均已在本片先写入）；结果经模块级 scratch 复写，

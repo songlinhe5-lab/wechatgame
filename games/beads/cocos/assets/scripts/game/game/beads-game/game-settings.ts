@@ -120,6 +120,8 @@ export class GameSettings {
     switch (action) {
       case 'toggle-bgm':
         v.bgmMuted = !v.bgmMuted;
+        // `[WXG-T-1349]` 静音切换丢弃退让态（恢复播放恒音量 1，⛔ 旧退让读数渗入）。
+        this._bgmDucked = false;
         this.applyAudioChannels();
         this.persist();
         return;
@@ -289,6 +291,25 @@ export class GameSettings {
     } else {
       services.audio.play(this._bgmClip, { loop: true });
     }
+  }
+
+  /** `[WXG-T-1349 · spec §3.5]` 告急段 BGM 退让态（幂等门闩；`toggle-bgm` 解除退让时复位）。 */
+  private _bgmDucked = false;
+
+  /**
+   * `[WXG-T-1349 · spec §3.5]` U1 告急段 BGM 退让（`URGENT_BGM_DUCK_VOLUME = 0.85`，
+   * 真源 `tuning/motion.ts`）：**幂等** —— 状态未变零调用；仅 `!bgmMuted` 时同 clip
+   * 重放携新音量（后端同 clip play 替换在播实例，`switchBgm` A05-22 判例）；
+   * 退让态不跨静音切换（解除静音回常态音量 1）。
+   */
+  setBgmDuck(ducked: boolean): void {
+    if (this._bgmDucked === ducked) return;
+    this._bgmDucked = ducked;
+    if (this._v.bgmMuted) return;
+    this._host.services?.audio.play(this._bgmClip, {
+      loop: true,
+      volume: ducked ? 0.85 : 1,
+    });
   }
 
   /**

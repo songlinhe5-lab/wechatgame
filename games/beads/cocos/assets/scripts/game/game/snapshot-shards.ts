@@ -51,6 +51,9 @@ export const PLAY_SHARD_FIELDS = [
     'locateHintCooldown',
     // `[WXG-T-1206]` 寻珠钮可见门（投影布尔：仅 playing；守则 §20-3 相位判断收在投影 ⇒ play 片）。
     'showLocateHint',
+    // `[WXG-T-1349 · spec §3.4]` 告急视觉段（`+2s` 迟滞）/ 残局统一口径 / 提示强度档
+    //（真源 = `BeadsGame` ⇒ play 片；视图消费归 Wave 1-B）。
+    'urgentVisual', 'urgentSprint', 'remainingUnplaced', 'fillableTotal', 'hintStyleTier',
     // `[WXG-T-1173]` 闲置选珠提示（选锚区同源 ⇒ play 片）。
     'idleHintCount', 'idleHintRows', 'idleHintCols', 'idleHintSlots',
     'powerupFreeUses', 'powerupAdUsable', 'powerupHint',
@@ -143,6 +146,9 @@ export const FX_SHARD_FIELDS = [
     'trayFullAlertProgress',
     // `[WXG-T-1205 · beads-flow-hint-core]` 单次定位收拢脉冲（`FeedbackFx` 计时写出 ⇒ 特效片）。
     'locatePulseRow', 'locatePulseCol', 'locatePulseColorIdx', 'locatePulseProgress',
+    // `[WXG-T-1349 · spec §3.4]` 寻珠三源/种类/驻留与单色齐备烫环（`FeedbackFx` ⇒ 特效片）。
+    'locatePulseSource', 'locatePulseKind', 'locateHoldProgress',
+    'colorCompleteRingRow', 'colorCompleteRingCol', 'colorCompleteRingColorIdx', 'colorCompleteRingProgress',
     // `[WXG-T-1285 · beads-phase2-impact-and-flight-feel spec §3.4]` 冲击环池（16 槽）、
     // 整盘零位移轻缩脉冲与邻珠 1 圈涟漪（`FeedbackFx` 计时写出 ⇒ 特效片）。
     'impactCount', 'impactRows', 'impactCols', 'impactColors', 'impactProgress', 'impactTiers',

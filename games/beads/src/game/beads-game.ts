@@ -61,7 +61,7 @@ import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../config/ad-placement
 // `[WXG-T-1222]` 包 3：fail / 购买确认弹窗 Q 弹入场时长（与面板族同源）。
 import { PANEL_IN_MS } from '../config/tuning.js';
 
-import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_DAILY_LIMIT, ASSIST_AD_EXHAUSTED_HINT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_TRAY_LAND, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL, AUDIO_TRAY_LAND_FIRST_RATE, AUDIO_TRAY_LAND_LAST_RATE, AUDIO_TRAY_LAND_MIN_INTERVAL, DEFAULT_TUNING, DESIGN_H, DESIGN_W, FLOW_COMBO_BONUS_SEC_LV3, FLOW_COMBO_BONUS_SEC_LV4, FLOW_COMBO_MILESTONE_BONUS_SEC, FLOW_COMBO_MILESTONE_STEP, FLOW_COMBO_RETRIEVE_EXTEND_RATIO, FLOW_COMBO_TIERS, IDLE_HINT_DELAY_MS, IDLE_HINT_ENDGAME_DELAY_MS, IDLE_HINT_ENDGAME_MAX_MISPLACED, IDLE_HINT_SELECTED_DELAY_MS, IDLE_HINT_REPEAT_MS, IMPACT_TIER_BIG_MIN, IRON_STAGE1_MS, LOCATE_HINT_COOLDOWN_MS, PANORAMA_SHOW_DELTA, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_BASE_SLOTS, TRAY_COLS, trayLayout, arcRangeOfLevel, bgmClipForTier, calmSecondsFor, clockTierMultiplier, computeClearStars, computeFlowBeatPoints, computeNormalLevelScore, flowComboMultiplierForTier, flowComboTierForStreak, flowComboWindowForTier, gridLayoutFor, hitGridCell, isBossLevelId, levelDifficultyMultiplier, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeCadenceForBatch, placeVolumeForRate, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning.js';
+import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_DAILY_LIMIT, ASSIST_AD_EXHAUSTED_HINT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_TRAY_LAND, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL, AUDIO_TRAY_LAND_FIRST_RATE, AUDIO_TRAY_LAND_LAST_RATE, AUDIO_TRAY_LAND_MIN_INTERVAL, DEFAULT_TUNING, DESIGN_H, DESIGN_W, FLOW_COMBO_BONUS_SEC_LV3, FLOW_COMBO_BONUS_SEC_LV4, FLOW_COMBO_MILESTONE_BONUS_SEC, FLOW_COMBO_MILESTONE_STEP, FLOW_COMBO_RETRIEVE_EXTEND_RATIO, FLOW_COMBO_TIERS, IDLE_HINT_DELAY_MS, IDLE_HINT_ENDGAME_DELAY_MS, IDLE_HINT_ENDGAME_MAX_MISPLACED, IDLE_HINT_SELECTED_DELAY_MS, IDLE_HINT_REPEAT_MS, IMPACT_TIER_BIG_MIN, IRON_STAGE1_MS, PANORAMA_SHOW_DELTA, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_BASE_SLOTS, TRAY_COLS, URGENT_VISUAL_HYSTERESIS_S, visualUrgentThresholdSec, trayLayout, arcRangeOfLevel, bgmClipForTier, calmSecondsFor, clockTierMultiplier, computeClearStars, computeFlowBeatPoints, computeNormalLevelScore, flowComboMultiplierForTier, flowComboTierForStreak, flowComboWindowForTier, gridLayoutFor, hitGridCell, isBossLevelId, levelDifficultyMultiplier, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeCadenceForBatch, placeVolumeForRate, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning.js';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices.js';
 import { difficultyOf } from './difficulty.js';
 import {
@@ -105,6 +105,7 @@ import { judgePlacement, planGroupFill } from '../systems/placement.js';
 import { isAutonomousOnboardingComplete } from '../systems/onboarding.js';
 import { isPickInBand, pickActiveLocateTarget, pickBestNextHint, pickIdleHints, type IdleHintPick, type LocateTarget } from '../systems/idle-hint.js';
 import { planConsumeOrder } from '../systems/consume-order.js';
+import { DEFAULT_RUN_FLOW_MODIFIERS, type RunFlowModifiers } from '../systems/flow-modifiers.js';
 import { Spawner } from '../systems/spawner.js';
 import { computeFitZoom } from '../systems/board-camera.js';
 import { GameTimer } from '../systems/timer.js';
@@ -514,6 +515,18 @@ export class BeadsGame {
   /** `[WXG-T-1206 · beads-flow-hint-ui §3.2]` 寻珠钮冷却剩余 ms（0 = 可点；离开 playing / 换关 / 重试归零）。 */
   private _locateCooldownMs = 0;
   /**
+   * `[WXG-T-1349 · spec §3.1/§3.4]` 本局心流修饰器（投影源腿；恒默认基线 = 钳位后
+   * `DEFAULT_RUN_FLOW_MODIFIERS`，`locateEnabled:false` 保金样零漂移；壳注入个人档与
+   * `resolveRunFlowModifiers` 按模式收口归 SubTask 3.2）。
+   */
+  private readonly _flowModifiers: RunFlowModifiers = DEFAULT_RUN_FLOW_MODIFIERS;
+  /**
+   * `[WXG-T-1349 · spec §3.4]` 告急视觉闩锁（`+2s` 迟滞防抖：进入 `remaining <= T_vis`、
+   * 退出 `remaining > T_vis + 2` ⇒ 加时不跳档闪烁）。真源在本类，投影只抄 ⇒ L5；
+   * BGM 退让联动与 `urgentSprint` 消费面归 SubTask 3.2。
+   */
+  private _urgentVisual = false;
+  /**
    * Why we entered PAUSED (WXG-T-055 D-04). `null` outside PAUSED.
    * Gear → `'manual'`; WeChat `onHide` → `'system'`. Both stay on the
    * panel until 继续 — `onResume` (foreground) never exits PAUSED.
@@ -889,6 +902,11 @@ export class BeadsGame {
       get machine() { return self._machine; },
       // `[WXG-T-1206 · beads-flow-hint-ui §3.3]` 寻珠钮冷却剩余 ms（投影归一 0..1）。
       get locateHintCooldownMs() { return self._locateCooldownMs; },
+      // `[WXG-T-1349 · spec §3.4]` 流改器寻珠腿 + 告急闩锁 + 提示强度档（只读投影源）。
+      get flowLocateEnabled() { return self._flowModifiers.locateEnabled; },
+      get flowLocateCooldownMs() { return self._flowModifiers.locateCooldownMs; },
+      get urgentVisual() { return self._urgentVisual; },
+      get hintStyleTier() { return self._flowModifiers.hintStyleTier; },
       get mode() { return self._mode; },
       // §3.5/§3.7 v2.23（从容一局，WXG-T-1270）：本局从容标 + 失败面板资格门（只读投影源）。
       get calmMode() { return self._calmMode; },
@@ -1117,6 +1135,9 @@ export class BeadsGame {
       requestExpand() { self.requestTrayExpand(); },
       // `[WXG-T-1206]` 免费「寻珠指路」：托管接管已在 route 内先行判定。
       triggerLocateHint() { return self.triggerLocateHint(); },
+      // `[WXG-T-1349 · spec §3.5]` 钮可见门直读快照常驻面（同帧 `_syncSnapshot` 已投影；
+      // 默认 `false` ⇒ 分支不可达）。⛔ 不在路由内重跑投影。
+      get showLocateHint() { return self._snapshot.showLocateHint; },
     });
     this._boardTaps = new BoardTapRouter({
       get grid() { return self._grid; },
@@ -1766,6 +1787,8 @@ export class BeadsGame {
       }
       // [WXG-T-1206 · beads-flow-hint-ui §3.2] 离开 playing ⇒ 寻珠冷却归零。
       this._locateCooldownMs = 0;
+      // [WXG-T-1349] 离开 playing ⇒ 告急视觉闩锁归位（下局重新进档）。
+      this._urgentVisual = false;
     }
   }
 
@@ -2080,7 +2103,8 @@ export class BeadsGame {
       done = true;
     }
     if (!done) return false; // 无解：不进冷却（零副作用）
-    this._locateCooldownMs = LOCATE_HINT_COOLDOWN_MS;
+    // `[WXG-T-1349 · spec §3.4]` 冷却写值与投影分母同读流改器（钳位后 >= 4500）⇒ 归一恒 ≤1。
+    this._locateCooldownMs = this._flowModifiers.locateCooldownMs;
     this._sfx(AUDIO_CLIP_UI_TAP);
     this._selectedIdleMs = 0;
     this._selectedIdleFired = false;
@@ -4065,6 +4089,7 @@ export class BeadsGame {
     this._resetIdleHint(); // [WXG-T-1173] 换关/重试/新局 ⇒ 闲置提示全清（复位点同上）
     this._resetSelectedIdle(true); // [T-Fix-02 · spec §3.6] 换关 ⇒ 选中停顿态连键一并清
     this._locateCooldownMs = 0; // [WXG-T-1206] 换关/重试 ⇒ 寻珠冷却归零
+    this._urgentVisual = false; // [WXG-T-1349] 换关/重试 ⇒ 告急视觉闩锁归零
     this._actionsPlaying = 0;
     this._playingMs = 0; // EP15-S3：录像时间轴随新局归零
     this._assist = 'off'; // EP15-S2：托管不跨局（通关 / 失败 / 重试都归位）
@@ -4394,6 +4419,18 @@ export class BeadsGame {
     // `[WXG-T-1206 · beads-flow-hint-ui §3.2]` 寻珠钮冷却步进（仅 playing 递减；ms 标量零分配）。
     if (this._locateCooldownMs > 0) {
       this._locateCooldownMs = Math.max(0, this._locateCooldownMs - Math.max(0, dt) * 1000);
+    }
+
+    // `[WXG-T-1349 · spec §3.4]` 告急视觉迟滞防抖（仅 playing；阈值 = clamp(round(total*0.10),
+    // 10, 20)：进入 `remaining <= T_vis`、退出 `remaining > T_vis + 2` ⇒ 加时跳档不闪烁）。
+    // 标量比较零分配；BGM 退让/收官音阶联动腿归 SubTask 3.2。
+    if (this._machine.current === 'playing') {
+      const urgentVisT = visualUrgentThresholdSec(this._timer.total);
+      if (this._urgentVisual) {
+        if (this._timer.remaining > urgentVisT + URGENT_VISUAL_HYSTERESIS_S) this._urgentVisual = false;
+      } else if (this._timer.remaining <= urgentVisT) {
+        this._urgentVisual = true;
+      }
     }
 
     // ⛔ 供料段（v2.0 定时供料关停，WXG-T-136 / 用户 2026-09-16 裁定案 A）：

@@ -338,9 +338,13 @@ describe('WXG-T-1205 · spec §6-4：选中态 4.5s 单次定位脉冲', () => {
     expect(h.audio.played).not.toContain(AUDIO_CLIP_UI_TAP); // 不发声
     expect(internalsOf(game)._board.camera.offsetY).toBe(camBefore.offsetY); // 不推镜头
 
-    h.advance(0.8); // LOCATE_PULSE_MS = 700 到点自清
+    h.advance(0.8); // [WXG-T-1349] 收拢 700ms 后接 1200ms 驻留 ⇒ 读数钳 1 坐标保持
+    expect(game.snapshot.locatePulseRow).toBe(0);
+    expect(game.snapshot.locatePulseProgress).toBe(1);
+    expect(game.snapshot.locateHoldProgress).toBeGreaterThan(0);
+    h.advance(1.5); // 驻留到点自然归零（总计 1900ms）
     expect(game.snapshot.locatePulseRow).toBe(-1);
-    expect(game.snapshot.locatePulseProgress).toBe(0);
+    expect(game.snapshot.locateHoldProgress).toBe(0);
     h.advance(5.0); // 保持静止 ⇒ 不重复触发
     expect(game.snapshot.locatePulseRow).toBe(-1);
 
@@ -382,9 +386,13 @@ describe('WXG-T-1205 · spec §6-4：选中态 4.5s 单次定位脉冲', () => {
     // 行 0 位于带顶、行 1 更靠带中心；取回飞行冻结 ~0.2s ⇒ 墙钟多给 0.4s）。
     h.advance(IDLE_HINT_SELECTED_DELAY_MS / 1000 + 0.4);
     expect([game.snapshot.locatePulseRow, game.snapshot.locatePulseCol]).toEqual([1, 0]);
-    h.advance(0.8); // LOCATE_PULSE_MS = 700 到点自清
+    // [WXG-T-1349] 收拢 700ms 后接 1200ms 驻留 ⇒ 读数钳 1 坐标保持，驻留到点才归零。
+    h.advance(0.8);
+    expect(game.snapshot.locatePulseRow).toBe(1);
+    expect(game.snapshot.locatePulseProgress).toBe(1);
+    expect(game.snapshot.locateHoldProgress).toBeGreaterThan(0);
+    h.advance(1.5);
     expect(game.snapshot.locatePulseRow).toBe(-1);
-    expect(game.snapshot.locatePulseProgress).toBe(0);
 
     // 部分落子：批填 2 颗（(0,0) + BFS 最近 (3,0)），托盘余 1 颗色 1 ⇒ 锚与键保持。
     expect(game.tapGridCell(0, 0)).toBe(true);

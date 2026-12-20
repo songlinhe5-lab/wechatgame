@@ -166171,7 +166171,7 @@
       "path": "production/specs/beads-v4-flow-modifiers-and-hint-core/tasks.md",
       "tokens": 1905,
       "lines": 75,
-      "sha256": "6d28fdae4462854fa6708b3f22386227a1a08e779483516a137cae156d443c64",
+      "sha256": "bcc2159a79250b606f78622f457280b7824d743262733edfa72ab6edeb526cd3",
       "tier": "normal",
       "sections": [
         {
@@ -166212,7 +166212,7 @@
           "startLine": 15,
           "endLine": 66,
           "tokens": 1437,
-          "summary": "[ ] Task 1: 纯函数地基与表现常量（flow-modifiers / arc-ticket / clear-p",
+          "summary": "[x] Task 1: 纯函数地基与表现常量（flow-modifiers / arc-ticket / clear-p",
           "keywords": [
             "Tasks",
             "Task",

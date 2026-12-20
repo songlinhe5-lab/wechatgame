@@ -147,7 +147,7 @@ describe('WXG-T-1206 · spec §6-1：寻珠指路免费按钮全链路', () => {
         h.services.audio.flush(1 / 60); // harness 不代 flush（先例 = 包 1 聚焦腿）
         expect(h.audio.played).toContain(AUDIO_CLIP_UI_TAP);
 
-        h.advance(1); // 1s ⇒ 冷却步进至 ≈0.75
+        h.advance(1); // 1s ⇒ 冷却步进至 ≈0.78（[WXG-T-1349] 分母 = 流改器 4500ms）
         expect(game.snapshot.locateHintCooldown).toBeGreaterThan(0);
         expect(game.snapshot.locateHintCooldown).toBeLessThan(1); // 1→0 倒计时在走
     });
@@ -175,7 +175,7 @@ describe('WXG-T-1206 · spec §6-1：寻珠指路免费按钮全链路', () => {
         expect(h.audio.played).toContain(AUDIO_CLIP_UI_TAP);
     });
 
-    it('③ 冷却期内点击被吞掉（零状态写）+ 4000ms 后自动恢复可点', () => {
+    it('③ 冷却期内点击被吞掉（零状态写）+ 4500ms（钳位后流改器冷却）后自动恢复可点', () => {
         const h = mkHarness('wxgame.beads.test.fh-ui-sc1-c');
         const game = h.game;
         fillBoardInPlace(game);
@@ -193,7 +193,7 @@ describe('WXG-T-1206 · spec §6-1：寻珠指路免费按钮全链路', () => {
         expect(h.count('tray:selected')).toBe(selectedEventsBefore); // 零新事件
         expect(game.snapshot.locateHintCooldown).toBeGreaterThan(0); // 仍在冷却
 
-        h.advance(4.2); // > LOCATE_HINT_COOLDOWN_MS ⇒ 自动恢复
+        h.advance(4.7); // > LOCATE 冷却 4500ms（[WXG-T-1349] 钳位地板）⇒ 自动恢复
         expect(game.snapshot.locateHintCooldown).toBe(0);
         expect(game.triggerLocateHint()).toBe(true); // 恢复可点
     });
