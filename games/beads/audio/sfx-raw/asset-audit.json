@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15 04:05:20",
+  "generatedAt": "2026-12-20 16:11:11",
   "assetSr": 22050,
   "kbps": 24,
   "clips": {
@@ -14,7 +14,7 @@
     "sfx_select": {
       "srcMs": 480,
       "outMs": 480,
-      "peak": 0.5659,
+      "peak": 0.566,
       "rms": 0.1103,
       "sr": 22050,
       "kbps": 24
@@ -30,7 +30,7 @@
     "sfx_denied": {
       "srcMs": 555.4,
       "outMs": 555.4,
-      "peak": 0.8198,
+      "peak": 0.8199,
       "rms": 0.1132,
       "sr": 22050,
       "kbps": 24
@@ -46,7 +46,7 @@
     "sfx_powerup": {
       "srcMs": 1000,
       "outMs": 1000,
-      "peak": 0.5664,
+      "peak": 0.5663,
       "rms": 0.089,
       "sr": 22050,
       "kbps": 24
@@ -54,7 +54,7 @@
     "sfx_combo_t1": {
       "srcMs": 701.7,
       "outMs": 701.7,
-      "peak": 0.4305,
+      "peak": 0.4306,
       "rms": 0.1046,
       "sr": 22050,
       "kbps": 24
@@ -124,8 +124,8 @@
       "kbps": 24
     },
     "sfx_panel_out": {
-      "srcMs": 590.9,
-      "outMs": 590.9,
+      "srcMs": 591,
+      "outMs": 591,
       "peak": 0.4283,
       "rms": 0.1037,
       "sr": 22050,
@@ -174,7 +174,7 @@
     "sfx_timeup": {
       "srcMs": 601,
       "outMs": 601,
-      "peak": 0.7217,
+      "peak": 0.7216,
       "rms": 0.1269,
       "sr": 22050,
       "kbps": 24
@@ -198,7 +198,7 @@
     "sfx_powerup_sieve": {
       "srcMs": 783,
       "outMs": 783,
-      "peak": 0.3663,
+      "peak": 0.3662,
       "rms": 0.0237,
       "sr": 22050,
       "kbps": 24
@@ -230,8 +230,32 @@
     "sfx_new_best": {
       "srcMs": 1020.2,
       "outMs": 1020.2,
-      "peak": 0.5541,
+      "peak": 0.5564,
       "rms": 0.0884,
+      "sr": 22050,
+      "kbps": 24
+    },
+    "sfx_powerup_hourglass": {
+      "srcMs": 439.7,
+      "outMs": 439.7,
+      "peak": 0.4007,
+      "rms": 0.1645,
+      "sr": 22050,
+      "kbps": 24
+    },
+    "sfx_hourglass_thaw": {
+      "srcMs": 280,
+      "outMs": 280,
+      "peak": 0.207,
+      "rms": 0.0461,
+      "sr": 22050,
+      "kbps": 24
+    },
+    "sfx_apprentice_rankup": {
+      "srcMs": 451.4,
+      "outMs": 451.4,
+      "peak": 0.8538,
+      "rms": 0.1017,
       "sr": 22050,
       "kbps": 24
     }

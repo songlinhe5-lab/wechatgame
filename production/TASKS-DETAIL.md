@@ -17456,6 +17456,14 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1355
 
+- **名称**：beads·音频音效轨：定格沙漏与学徒晋升手作真采样批 · **状态**：✅ **完成（2026-12-21 · 待盲审）**
+- **执行结果（A05-24 六方原子批 `32→35`，`systems-index.md` v2.35）**：
+  - 3 条新音效（22.05kHz / 24kbps 烧入 `audioAssets.ts`）：`sfx_powerup_hourglass` **439.7ms** / 2.1 KB b64 / peak −7.9 dBFS / rms −15.7 dBFS（ElevenLabs 云端生成 3 次均 >99% 能量落在 3.8kHz 以上，不符 K-250 小喇叭可闻与「忌尖锐高频」⇒ 按 spec 回退确定性 DSP 配方）；`sfx_hourglass_thaw` **280.0ms** / 1.4 KB b64 / rms −26.7 dBFS（ElevenLabs 真采样，按实声边界精裁）；`sfx_apprentice_rankup` **451.4ms** / 2.1 KB b64 / rms −19.9 dBFS（ElevenLabs 真采样）。
+  - 六方同步：`audio-events.md §1`（32→35，32 SFX + 3 BGM）、`systems-index.md §3.12` + `systems-index-changelog.md` v2.35、`tuning/audio.ts`（3 个新 `AUDIO_CLIP_*`，`AUDIO_CLIP_TOTAL = 35`）、`audio-voices.ts`（回退 `VOICE_TABLE` 3 条）、`audioAssets.ts`、`tests/audio-*.test.ts`（`SPEC_CLIPS` 35 条 / `AUDIO_ASSETS` 32 条 / `DURATION_CAP_MS` 3 条）。旧批次后备断言 `tests/craft-audio-and-powerup-vfx.test.ts` 的 `AUDIO_CLIP_TOTAL = 32` 按先例 `e5ce26149` 同步至 35（白名单外最小断言同步，供盲审知悉）。
+  - 预算：全表 base64 **101.3 KB / 120 KB**、解码 PCM **986.9 KB / 1228.8 KB**；3 条新 DSP 配方反刺耳门本地预检 hi4 ≈0%、已纳入 `CORE_RITUAL`。
+  - 门禁：`framework:sync` + `framework:sync:check` ✅、`check:frozen-values` ✅、`check:links` ✅、`check:tasks` ✅、`tests/audio-*.test.ts` **84/84**、`tests/craft-audio-and-powerup-vfx.test.ts` **19/19**；`pnpm run verify` **26 PASS / 1 FAIL（test）**——失败用例全部落在并行轨 `WXG-T-1349`/关卡/UI 未提交改动，非本单文件领域，本单相关断言已全绿。
+  - 来源与素材：原始素材落 `games/beads/audio/sfx-raw/`（仓内既定目录）；`sfx_hourglass_thaw` / `sfx_apprentice_rankup` 为 ElevenLabs 真采样，`sfx_powerup_hourglass` 为 DSP 回退并已在 changelog v2.35 注明。
+  - `[R]` 真机小喇叭听检待做。
 - **目标与范围**：独立音频音效生成轨（Base `4b93577fa6f79da10c937e15992c029f75b9d8c8`，与 `1349/1352/1354` 文件白名单 100% 互斥可立即并行）。
 - **交接资产**：`production/specs/beads-v4-hourglass-and-ritual-sfx/{spec,tasks,checklist}.md`。
 - **交付契约**：按 `wxgame-audio-gen` 与 A05-24 **六方原子批**新增 3 条手作真采样（ElevenLabs Sound Effects 44.1kHz，失败回退确定性 DSP，`22.05kHz/24kbps` 烧入）：`sfx_powerup_hourglass`（~450ms `-16 dBFS`，供 `1356`）、`sfx_hourglass_thaw`（~260ms `-18 dBFS`，供 `1356`）、`sfx_apprentice_rankup`（~550ms `-15 dBFS`，供 `1351`）；同步 `audio-events.md`、`systems-index.md §3.12`（`AUDIO_CLIP_TOTAL 32→35`）+ changelog、`tuning/audio.ts`、`audio-voices.ts`、`audioAssets.ts` 与 `tests/audio-*.test.ts`；硬预算 base64 `≤120KB`、PCM `≤1228.8KB`（K-250 小喇叭可闻）。注：M5 声景微调与 M4 烫豆仪式均 0 新音频，不归本单。

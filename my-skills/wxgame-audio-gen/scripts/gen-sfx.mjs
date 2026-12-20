@@ -116,6 +116,9 @@ export const SFX_TABLE = [
     { id: 'sfx_combo_fever', capMs: 750, targetMs: 725, desc: '心流巅峰 Lv4 暖木马林巴急速上行 + 亮金钢片琴风铃绽放（G 大调）' },
     { id: 'sfx_time_bonus', capMs: 420, targetMs: 365, desc: '+Xs 飞钟命中闹钟清亮上行双音钢片琴「叮-叮」（D5→G5）' },
     { id: 'sfx_new_best', capMs: 1100, targetMs: 1050, desc: '结算新纪录扎实木印章盖定 + 四音铝板琴/马林巴凯旋和弦（G 大调）' },
+    { id: 'sfx_powerup_hourglass', capMs: 450, targetMs: 440, desc: '定格沙漏启动：温润玻璃轻翻 + 细腻落沙 + 静谧空灵短铃' },
+    { id: 'sfx_hourglass_thaw', capMs: 260, targetMs: 250, desc: '定格沙漏解冻提醒：清脆短促双轻叮' },
+    { id: 'sfx_apprentice_rankup', capMs: 550, targetMs: 540, desc: '学徒晋升/毕业出师：暖木风铃小和弦（G 大调）' },
 ];
 
 /* ───────────────────────── 确定性噪声源（L4） ───────────────────────── */
@@ -513,6 +516,33 @@ const RECIPES = {
         strike(buf, sr, 360, B5, 240, 0.20, SOFT_CELESTA);
         runBiquad(buf, 'lowpass', 3600, null, 0.7, sr);
         earlyReflect(buf, sr, [[15, 0.06], [30, 0.03]]);
+    },
+    sfx_powerup_hourglass(buf, rng, sr) {
+        // [WXG-T-1355] 定格沙漏启动：温润玻璃轻翻（G4/D5 柔玻璃模态）+ 细腻落沙（粉噪带通）
+        // + 静谧空灵短铃（G5 轻叮）；低通 3200 守 CORE_RITUAL，忌尖锐高频与科幻嗡鸣。
+        strike(buf, sr, 0, G4, 150, 0.24, SOFT_CELESTA);
+        strike(buf, sr, 35, D5, 130, 0.20, SOFT_CELESTA);
+        noiseBurst(buf, sr, rng, 70, 190, 0.14, { pink: true, filter: { type: 'bandpass', f0: 1700, f1: 1200, q: 1.0 }, attackMs: 25, releaseMs: 70 });
+        strike(buf, sr, 230, G5, 170, 0.22, SOFT_CELESTA);
+        runBiquad(buf, 'lowpass', 3200, null, 0.7, sr);
+        earlyReflect(buf, sr, [[13, 0.05]]);
+    },
+    sfx_hourglass_thaw(buf, rng, sr) {
+        // [WXG-T-1355] 解冻提醒：清脆短促双轻叮（G5 → D6 错峰 ~90ms），低通 3400 收刺耳边。
+        strike(buf, sr, 0, G5, 95, 0.30, SOFT_CELESTA);
+        strike(buf, sr, 90, D6, 95, 0.26, SOFT_CELESTA);
+        runBiquad(buf, 'lowpass', 3400, null, 0.7, sr);
+        earlyReflect(buf, sr, [[12, 0.05]]);
+    },
+    sfx_apprentice_rankup(buf, rng, sr) {
+        // [WXG-T-1355] 学徒晋升/毕业出师：暖木风铃小和弦（G 大调 G4/B4/D5/G5 上行），
+        // 木马林巴打底 + 钢片琴轻风铃；低通 3400 守 CORE_RITUAL。
+        strike(buf, sr, 0, G4, 260, 0.28, SOFT_MARIMBA);
+        strike(buf, sr, 45, B4, 250, 0.25, SOFT_MARIMBA);
+        strike(buf, sr, 90, D5, 250, 0.24, SOFT_CELESTA);
+        strike(buf, sr, 140, G5, 280, 0.22, SOFT_CELESTA);
+        runBiquad(buf, 'lowpass', 3400, null, 0.7, sr);
+        earlyReflect(buf, sr, [[14, 0.05]]);
     },
 };
 

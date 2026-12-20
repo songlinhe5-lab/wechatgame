@@ -14,21 +14,21 @@
 
 ## Tasks
 
-- [ ] Task 1: 生成与精裁 3 条手作音效
-  - [ ] SubTask 1.1: 在 `tools/scripts/gen-sfx.mjs` 追加 `sfx_powerup_hourglass` / `sfx_hourglass_thaw` / `sfx_apprentice_rankup` 三条预设，生成原始 mp3 并经 `22.05kHz / 24kbps` 烧入 `audioAssets.ts`
+- [x] Task 1: 生成与精裁 3 条手作音效
+  - [x] SubTask 1.1: 在 `tools/scripts/gen-sfx.mjs` 追加 `sfx_powerup_hourglass` / `sfx_hourglass_thaw` / `sfx_apprentice_rankup` 三条预设，生成原始 mp3 并经 `22.05kHz / 24kbps` 烧入 `audioAssets.ts`
     - **目标文件**：`tools/scripts/gen-sfx.mjs`、`games/beads/design/audio/sfx-raw/**`、`games/beads/src/config/audioAssets.ts`、`games/beads/design/audio/asset-audit.json`
     - **验证命令**：核验 base64 `<= 120 KB` 与 PCM `<= 1228.8 KB`
 
-- [ ] Task 2: A05-24 六方原子批同步（`32 → 35`）
-  - [ ] SubTask 2.1: 同步 `audio-events.md §1`、`systems-index.md §3.12`（及 changelog）、`tuning/audio.ts`、`audio-voices.ts`
+- [x] Task 2: A05-24 六方原子批同步（`32 → 35`）
+  - [x] SubTask 2.1: 同步 `audio-events.md §1`、`systems-index.md §3.12`（及 changelog）、`tuning/audio.ts`、`audio-voices.ts`
     - **目标文件**：上述 5 份文件
     - **验证命令**：`pnpm run check:frozen-values`
-  - [ ] SubTask 2.2: 同步 `tests/audio-*.test.ts` 的 `SPEC_CLIPS` 与数量/预算断言（不削弱既有断言）
+  - [x] SubTask 2.2: 同步 `tests/audio-*.test.ts` 的 `SPEC_CLIPS` 与数量/预算断言（不削弱既有断言）
     - **目标文件**：`games/beads/tests/audio-*.test.ts`
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/audio-`
 
-- [ ] Task 3: 镜像同步与全量验证
-  - [ ] SubTask 3.1: 同步 Cocos 镜像并跑全量门禁
+- [x] Task 3: 镜像同步与全量验证
+  - [x] SubTask 3.1: 同步 Cocos 镜像并跑全量门禁
     - **目标文件**：Cocos 镜像（自动生成）
     - **验证命令**：`pnpm run framework:sync && pnpm run framework:sync:check && pnpm run verify`
 

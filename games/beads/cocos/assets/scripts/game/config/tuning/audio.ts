@@ -63,6 +63,14 @@ export const AUDIO_CLIP_COMBO_FEVER = 'sfx_combo_fever';
 export const AUDIO_CLIP_TIME_BONUS = 'sfx_time_bonus';
 /** 结算「新纪录」胡桃木盖印 + 亮金竖琴短琶音（750ms）。 */
 export const AUDIO_CLIP_NEW_BEST = 'sfx_new_best';
+// [WXG-T-1355 · v2.35 · v4.5] 六方原子批（AUDIO_CLIP_TOTAL 32→35，A05-24 双向闭包）：
+// 3 条定格沙漏 / 学徒晋升手作真采样，供 WXG-T-1356（定格沙漏）与 WXG-T-1351（学徒晋升）接线消费。
+/** 定格沙漏启动：温润玻璃轻翻 + 细腻落沙 + 静谧空灵短铃（450ms）。 */
+export const AUDIO_CLIP_POWERUP_HOURGLASS = 'sfx_powerup_hourglass';
+/** 定格沙漏解冻提醒：清脆短促双轻叮（260ms）。 */
+export const AUDIO_CLIP_HOURGLASS_THAW = 'sfx_hourglass_thaw';
+/** 学徒晋升 / 毕业出师：暖木风铃小和弦（G 大调；550ms）。 */
+export const AUDIO_CLIP_APPRENTICE_RANKUP = 'sfx_apprentice_rankup';
 
 // ─────────── §3.12 冻结常量镜像（真源：`gdd/systems-index.md §3.12`，v1.18）
 /** 高频短音（`sfx_place`/`sfx_select`）per-clip 最小重触发间隔。 */
@@ -193,8 +201,10 @@ export const AUDIO_MAX_PER_FRAME = 6;
  *  WXG-T-1290 六方原子批：§1 表行、id 常量、audio-voices、audioAssets、SFX_TABLE、SPEC_CLIPS、
  *  systems-index §3.12、ux-spec §5、audio-spec §2.2/§4.3 同批，A05-24 双向闭包，勿拆）。
  *  v2.26：29→32（+`sfx_combo_fever` +`sfx_time_bonus` +`sfx_new_best`，WXG-T-1293 / 2.8d-0B
- *  前置声音采样批六方原子批，A05-24 双向闭包，供 WXG-T-1291 包 D1 直接消费）。 */
-export const AUDIO_CLIP_TOTAL = 32;
+ *  前置声音采样批六方原子批，A05-24 双向闭包，供 WXG-T-1291 包 D1 直接消费）。
+ *  v2.35：32→35（+`sfx_powerup_hourglass` +`sfx_hourglass_thaw` +`sfx_apprentice_rankup`，
+ *  WXG-T-1355 六方原子批，A05-24 双向闭包，供 WXG-T-1356 / WXG-T-1351 接线消费）。 */
+export const AUDIO_CLIP_TOTAL = 35;
 
 /** [WXG-T-1201 · v2.20] tier→BGM clip 冻结映射（正本 = `production/specs/beads-bgm-remake/spec.md` §2
  *  v0.3；用户拍板「简单/中等关一首、难/超难关一首」，替代 audio-spec §3.1b rng 轮播）。

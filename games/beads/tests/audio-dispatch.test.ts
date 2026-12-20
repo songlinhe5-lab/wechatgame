@@ -18,6 +18,7 @@ import { describe, expect, it } from 'vitest';
 import { MockRewardedAdProvider } from '@wxgame/framework';
 import {
   AUDIO_BOARD_SELECT_RATE,
+  AUDIO_CLIP_APPRENTICE_RANKUP,
   AUDIO_CLIP_BGM,
   AUDIO_CLIP_CLEAR,
   AUDIO_CLIP_COMBO_BREAK,
@@ -28,6 +29,7 @@ import {
   AUDIO_CLIP_COLOR_COMPLETE,
   AUDIO_CLIP_DENIED,
   AUDIO_CLIP_DISSOLVE,
+  AUDIO_CLIP_HOURGLASS_THAW,
   AUDIO_CLIP_IRON_STEAM,
   AUDIO_CLIP_NEW_BEST,
   AUDIO_CLIP_PANEL_IN,
@@ -35,6 +37,7 @@ import {
   AUDIO_CLIP_PLACE,
   AUDIO_CLIP_POWERUP,
   AUDIO_CLIP_POWERUP_BRUSH,
+  AUDIO_CLIP_POWERUP_HOURGLASS,
   AUDIO_CLIP_POWERUP_IRON,
   AUDIO_CLIP_POWERUP_SIEVE,
   AUDIO_CLIP_REJECT,
@@ -98,8 +101,10 @@ function tapClearButton(harness: Harness, id: ClearPanelAction): boolean {
   );
 }
 
-/** §1 权威清单（32 条；v2.25 起 25→29 WXG-T-1290；v2.26 起 +`sfx_combo_fever`
- *  +`sfx_time_bonus` +`sfx_new_best` 六方原子批 29→32，WXG-T-1293 / 2.8d-0B）——A05-24 双向对账基准。 */
+/** §1 权威清单（35 条；v2.25 起 25→29 WXG-T-1290；v2.26 起 +`sfx_combo_fever`
+ *  +`sfx_time_bonus` +`sfx_new_best` 六方原子批 29→32，WXG-T-1293 / 2.8d-0B；
+ *  v2.35 起 +`sfx_powerup_hourglass` +`sfx_hourglass_thaw` +`sfx_apprentice_rankup`
+ *  六方原子批 32→35，WXG-T-1355）——A05-24 双向对账基准。 */
 const SPEC_CLIPS: readonly string[] = [
   AUDIO_CLIP_PLACE,
   AUDIO_CLIP_SELECT,
@@ -123,6 +128,9 @@ const SPEC_CLIPS: readonly string[] = [
   AUDIO_CLIP_STAGE,
   AUDIO_CLIP_CLEAR,
   AUDIO_CLIP_NEW_BEST,
+  AUDIO_CLIP_POWERUP_HOURGLASS,
+  AUDIO_CLIP_HOURGLASS_THAW,
+  AUDIO_CLIP_APPRENTICE_RANKUP,
   AUDIO_CLIP_IRON_STEAM,
   AUDIO_CLIP_COLOR_COMPLETE,
   AUDIO_CLIP_STAR,
@@ -159,6 +167,9 @@ const DURATION_CAP_MS: Readonly<Record<string, number>> = {
   [AUDIO_CLIP_STAGE]: 500, // 250+250
   [AUDIO_CLIP_CLEAR]: 800,
   [AUDIO_CLIP_NEW_BEST]: 750, // [WXG-T-1293 · 2.8d-0B] 结算新纪录胡桃木盖印 + 亮金竖琴短琶音
+  [AUDIO_CLIP_POWERUP_HOURGLASS]: 450, // [WXG-T-1355 · v2.35] 定格沙漏启动（spec §2 ~450ms）
+  [AUDIO_CLIP_HOURGLASS_THAW]: 260, // [WXG-T-1355 · v2.35] 解冻前 2s 温柔提醒双轻叮（spec §2 ~260ms）
+  [AUDIO_CLIP_APPRENTICE_RANKUP]: 550, // [WXG-T-1355 · v2.35] 学徒晋升暖木风铃小和弦（spec §2 ~550ms）
   [AUDIO_CLIP_IRON_STEAM]: 750, // §5「过关庆祝（段 2）」= IRON_STAGE2_END_MS − IRON_STAGE2_START_MS（WXG-T-1165）
   [AUDIO_CLIP_COLOR_COMPLETE]: 400, // §5「单色齐备提示」= COLOR_WAVE_MS 同窗（WXG-T-1165）
   [AUDIO_CLIP_STAR]: 150,
@@ -887,9 +898,9 @@ function fillBoard(harness: Harness): void {
 describe('v1.52 素材接线：asset 挂载闭合', () => {
   const ROOT = process.cwd().replace(/[/\\]games[/\\]beads$/, '');
 const ids = Object.keys(BEADS_AUDIO_VOICES);
-  it('29 条 SFX 全部带 asset（base64 mp3 data URI；v2.26 起 +`sfx_combo_fever`/`sfx_time_bonus`/`sfx_new_best` = 29，WXG-T-1293）', () => {
+  it('32 条 SFX 全部带 asset（base64 mp3 data URI；v2.35 起 +`sfx_powerup_hourglass`/`sfx_hourglass_thaw`/`sfx_apprentice_rankup` = 32，WXG-T-1355）', () => {
     const withAsset = ids.filter((id) => !id.startsWith('bgm_')); // [WXG-T-1201] BGM 三首走 assetFile 文件路线
-    expect(withAsset).toHaveLength(29);
+    expect(withAsset).toHaveLength(32);
     for (const id of withAsset) {
       const v = BEADS_AUDIO_VOICES[id]!;
       expect(typeof v.asset, id).toBe('string');
@@ -926,7 +937,7 @@ const ids = Object.keys(BEADS_AUDIO_VOICES);
       expect(kb, name).toBeLessThanOrEqual(1536);
     }
   });
-  it('挂载不改变闭合集：voice 表仍是 29 个 id，notes 也未被抹掉', () => {
+  it('挂载不改变闭合集：voice 表仍是 32 个 id，notes 也未被抹掉', () => {
     expect(ids).toHaveLength(SPEC_CLIPS.length);
     for (const id of ids) expect(SPEC_CLIPS).toContain(id);
     // 「回退仍可用」= 合成参数（notes 或单音 freq）必须原样保留，不能因为挂上素材就被抹掉。

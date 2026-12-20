@@ -23,6 +23,7 @@ import {
   AUDIO_BUS_GAIN_BGM,
   AUDIO_BUS_GAIN_SFX,
   AUDIO_BUS_GAIN_UI,
+  AUDIO_CLIP_APPRENTICE_RANKUP,
   AUDIO_CLIP_BGM,
   AUDIO_CLIP_BGM_EASY,
   AUDIO_CLIP_BGM_HARD,
@@ -36,12 +37,14 @@ import {
   AUDIO_CLIP_DENIED,
   AUDIO_CLIP_DISSOLVE,
   AUDIO_CLIP_IRON_STEAM,
+  AUDIO_CLIP_HOURGLASS_THAW,
   AUDIO_CLIP_NEW_BEST,
   AUDIO_CLIP_PANEL_IN,
   AUDIO_CLIP_PANEL_OUT,
   AUDIO_CLIP_PLACE,
   AUDIO_CLIP_POWERUP,
   AUDIO_CLIP_POWERUP_BRUSH,
+  AUDIO_CLIP_POWERUP_HOURGLASS,
   AUDIO_CLIP_POWERUP_IRON,
   AUDIO_CLIP_POWERUP_SIEVE,
   AUDIO_CLIP_REJECT,
@@ -542,6 +545,53 @@ const VOICE_TABLE: Record<string, AudioVoice> = {
       { freq: 783.99, startMs: 290, durMs: 360 },
     ],
   },
+  // [WXG-T-1355 · v2.35 · v4.5] 三条定格沙漏 / 学徒晋升手作真采样回退配方（现网 = 素材轨，
+  // 本表仅解码失败兜底；唯一硬值 = 时长上限引本批 spec §2）。L4/L3 = SFX × 1.00 / × 0.92。
+  // 定格沙漏启动 450ms（温润玻璃轻翻 + 细腻落沙 + 短铃，G 大调）。
+  [AUDIO_CLIP_POWERUP_HOURGLASS]: {
+    bus: 'sfx',
+    durationMs: 450,
+    wave: 'sine',
+    gain: AUDIO_BUS_GAIN_SFX * 1.0,
+    attackMs: 6,
+    filter: 'lowpass',
+    filterFreq: 3200,
+    notes: [
+      { freq: 392.0, startMs: 0, durMs: 180 },
+      { freq: 587.33, startMs: 35, durMs: 160, gain: 0.8 },
+      { freq: 783.99, startMs: 230, durMs: 180, gain: 0.7 },
+    ],
+  },
+  // 解冻前 2s 温柔提醒 260ms（清脆短促双轻叮 G5→D6）。L3 = SFX × 0.92。
+  [AUDIO_CLIP_HOURGLASS_THAW]: {
+    bus: 'sfx',
+    durationMs: 260,
+    wave: 'sine',
+    gain: AUDIO_BUS_GAIN_SFX * 0.92,
+    attackMs: 3,
+    filter: 'lowpass',
+    filterFreq: 3400,
+    notes: [
+      { freq: 783.99, startMs: 0, durMs: 120 },
+      { freq: 1174.66, startMs: 90, durMs: 120, gain: 0.8 },
+    ],
+  },
+  // 学徒晋升 / 毕业出师确认 550ms（暖木风铃小和弦 G4/B4/D5/G5）。L4 = SFX × 1.00。
+  [AUDIO_CLIP_APPRENTICE_RANKUP]: {
+    bus: 'sfx',
+    durationMs: 550,
+    wave: 'triangle',
+    gain: AUDIO_BUS_GAIN_SFX * 1.0,
+    attackMs: 4,
+    filter: 'lowpass',
+    filterFreq: 3400,
+    notes: [
+      { freq: 392.0, startMs: 0, durMs: 260 },
+      { freq: 493.88, startMs: 45, durMs: 250, gain: 0.9 },
+      { freq: 587.33, startMs: 90, durMs: 250, gain: 0.9 },
+      { freq: 783.99, startMs: 140, durMs: 280, gain: 0.8 },
+    ],
+  },
   // §5 **无行**（Q-A05-1 / §8 T4 `[TODO]`）⇒ 时长为工程占位，不参与 `[B]` 验收。L1 = UI × 0.72。
   [AUDIO_CLIP_UI_TAP]: {
     bus: 'ui',
@@ -616,11 +666,13 @@ const VOICE_TABLE: Record<string, AudioVoice> = {
 
 /**
  * 交给 `Game.audioVoices` 的只读配方表。
- * key 集 = `audio-events §1` 的 29 个 clip id（A05-24 由 `audio-dispatch.test.ts` 机验；
+ * key 集 = `audio-events §1` 的 32 个 clip id（A05-24 由 `audio-dispatch.test.ts` 机验；
  * v1.26 起 +`sfx_denied`，WXG-T-152 · v2.11 起 +`sfx_iron_steam` +`sfx_color_complete`，WXG-T-1165 ·
  * v2.14 起 +`sfx_timeup`，WXG-T-1185 · v2.20 起 +`bgm_easy` +`bgm_hard`（BGM 三首难度映射，
  * WXG-T-1201 六方同批）· v2.25 起 +`sfx_tray_land` +`sfx_powerup_iron` +`sfx_powerup_sieve`
- * +`sfx_powerup_brush`（WXG-T-1290 六方原子批）。
+ * +`sfx_powerup_brush`（WXG-T-1290 六方原子批）· v2.26 起 +`sfx_combo_fever` +`sfx_time_bonus`
+ * +`sfx_new_best`（WXG-T-1293）· v2.35 起 +`sfx_powerup_hourglass` +`sfx_hourglass_thaw`
+ * +`sfx_apprentice_rankup`（WXG-T-1355 六方原子批）。
  */
 /**
  * v1.52 素材接线：把 `audioAssets.ts`（WXG-T-1165 起 = 确定性物理建模离线 DSP 生成、base64 mp3；
