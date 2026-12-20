@@ -166255,9 +166255,9 @@
     },
     {
       "path": "production/specs/beads-v4-hourglass-and-ritual-sfx/checklist.md",
-      "tokens": 393,
+      "tokens": 524,
       "lines": 20,
-      "sha256": "787d6af9fe73f5c7084a3d91120c9b19d8c04445d2f059d4eda0f45ce17e82ab",
+      "sha256": "e7868a8e838aee1ccd3792cdbfe7af5cfea9a48616815c6c4fa05f847cead104",
       "tier": "normal",
       "sections": [
         {
@@ -166265,7 +166265,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 21,
-          "tokens": 367,
+          "tokens": 498,
           "summary": "关联：production/specs/beads-v4-hourglass-and-ritual-sfx/spec.m",
           "keywords": [
             "Checklist",
@@ -166313,7 +166313,7 @@
           "level": 2,
           "startLine": 15,
           "endLine": 21,
-          "tokens": 124,
+          "tokens": 254,
           "summary": "[x] tests/audio-*.test.ts 全绿、check:frozen-values、check:links",
           "keywords": [
             "tests",
