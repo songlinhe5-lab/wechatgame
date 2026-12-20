@@ -109306,34 +109306,34 @@
     },
     {
       "path": "production/plans/2026-12-20-beads-progression-hint-powerup-vfx-plan.md",
-      "tokens": 14022,
-      "lines": 333,
-      "sha256": "1f2d0c549c17984af2dd941784e8b8336df6ce0fbfc7d236dfb8acc3f3cfc62e",
+      "tokens": 14375,
+      "lines": 334,
+      "sha256": "8659721d862a8a9a00180798c12b20e0bc0a5745db64442f71b25e5068b39f71",
       "tier": "normal",
       "sections": [
         {
-          "anchor": "§《千面拼豆》心流提示时间控制、道具升级与效果换皮体系规划（v2 总蓝图）",
+          "anchor": "§《千面拼豆》心流提示时间控制、学徒期成长、道具升级与效果换皮规划（v3 总蓝图）",
           "level": 1,
           "startLine": 1,
-          "endLine": 334,
-          "tokens": 13988,
+          "endLine": 335,
+          "tokens": 14337,
           "summary": "创建日期：2026-12-20",
           "keywords": [
             "千面拼豆",
             "心流提示时间",
             "控制",
+            "学徒期成长",
             "道具升级与效",
-            "果换皮体系规",
-            "总蓝图"
+            "果换皮规划"
           ]
         },
         {
           "anchor": "§0 已拍板核心口径汇总（Q1–Q10）",
           "level": 2,
-          "startLine": 22,
-          "endLine": 38,
-          "tokens": 1388,
-          "summary": "Q1 核心提示标准体系 推翻「现网即 0 阶」假设；改为「基本规则恒生效 + 0 阶防退坑保底提示 + 1–4 阶纯游玩",
+          "startLine": 23,
+          "endLine": 39,
+          "tokens": 1480,
+          "summary": "Q1 核心提示标准体系 推翻「现网即 0 阶」假设；改为「基本规则恒生效 + 0 阶防退坑保底提示 + 学徒期 0→4 ",
           "keywords": [
             "§0",
             "Q10",
@@ -109342,11 +109342,11 @@
           ]
         },
         {
-          "anchor": "§1 现役系统诊断与 v2 重构依据",
+          "anchor": "§1 现役系统诊断与 v3 重构依据",
           "level": 2,
-          "startLine": 39,
-          "endLine": 81,
-          "tokens": 1715,
+          "startLine": 40,
+          "endLine": 78,
+          "tokens": 1477,
           "summary": "",
           "keywords": [
             "§1",
@@ -109357,9 +109357,9 @@
         {
           "anchor": "§1.1 智能续选下 80% 实战命中 `_selectedIdleMs`（4.5s），而非无选中闲置（4.0s）",
           "level": 3,
-          "startLine": 41,
-          "endLine": 44,
-          "tokens": 141,
+          "startLine": 42,
+          "endLine": 45,
+          "tokens": 134,
           "summary": "复核 [beads-game.ts](../../games/beads/src/game/beads-game.ts)",
           "keywords": [
             "_selectedIdleMs",
@@ -109373,8 +109373,8 @@
         {
           "anchor": "§1.2 查实两处隐藏代码耦合陷阱（0 期必拆）",
           "level": 3,
-          "startLine": 45,
-          "endLine": 48,
+          "startLine": 46,
+          "endLine": 49,
           "tokens": 206,
           "summary": "1. 残局加速判定脆弱：[beads-game.ts](../../games/beads/src/game/beads",
           "keywords": [
@@ -109387,16 +109387,16 @@
           ]
         },
         {
-          "anchor": "§1.3 现网道具与主界面资产痛点",
+          "anchor": "§1.3 现网提示视觉痛点（§4 增强的直接依据）",
           "level": 3,
-          "startLine": 49,
-          "endLine": 53,
-          "tokens": 167,
-          "summary": "[meta-save-schema.ts](../../games/beads/src/game/meta-save-s",
+          "startLine": 50,
+          "endLine": 54,
+          "tokens": 176,
+          "summary": "复核 [play-page.ts](../../games/beads/src/view/play-page.ts) 行",
           "keywords": [
-            "meta",
-            "save",
-            "schema",
+            "§4",
+            "play",
+            "page",
             "games",
             "beads",
             "src"
@@ -109405,9 +109405,9 @@
         {
           "anchor": "§1.4 现网其实已是「满配提示」，原方案压缩必撞「挂机不等式」",
           "level": 3,
-          "startLine": 54,
-          "endLine": 61,
-          "tokens": 304,
+          "startLine": 55,
+          "endLine": 60,
+          "tokens": 211,
           "summary": "普通关连击每次落子将窗口重置为 FLOW_COMBO_WINDOWS_S（Lv0..Lv4 = 3.2 / 3.0 / ",
           "keywords": [
             "FLOW_COMBO_WINDOWS_S",
@@ -109419,11 +109419,11 @@
           ]
         },
         {
-          "anchor": "§1.5 实测前 4 大关现状：难度断层客观存在（印证梯次重构必要性）",
+          "anchor": "§1.5 实测前 4 大关现状：难度断层客观存在",
           "level": 3,
-          "startLine": 62,
-          "endLine": 73,
-          "tokens": 349,
+          "startLine": 61,
+          "endLine": 70,
+          "tokens": 288,
           "summary": "基于 [design/levels/manifest.json](../../games/beads/design/le",
           "keywords": [
             "design",
@@ -109437,9 +109437,9 @@
         {
           "anchor": "§1.6 本次审计另行查实的 4 处代码隐患（须纳入对应期修补）",
           "level": 3,
-          "startLine": 74,
-          "endLine": 81,
-          "tokens": 397,
+          "startLine": 71,
+          "endLine": 78,
+          "tokens": 316,
           "summary": "1. 残局判定漏算托盘珠（骗残局漏洞）：[beads-game.ts](../../games/beads/src/ga",
           "keywords": [
             "beads",
@@ -109453,9 +109453,9 @@
         {
           "anchor": "§2 总体解耦架构、模式隔离与奖励不变式（I-1 至 I-6）",
           "level": 2,
-          "startLine": 82,
-          "endLine": 145,
-          "tokens": 1958,
+          "startLine": 79,
+          "endLine": 142,
+          "tokens": 2032,
           "summary": "",
           "keywords": [
             "§2",
@@ -109467,9 +109467,9 @@
         {
           "anchor": "§2.1 数据流与单向注入边界",
           "level": 3,
-          "startLine": 84,
-          "endLine": 114,
-          "tokens": 604,
+          "startLine": 81,
+          "endLine": 111,
+          "tokens": 653,
           "summary": "",
           "keywords": [
             "数据流与单向",
@@ -109479,12 +109479,12 @@
         {
           "anchor": "§2.2 玩法模式隔离矩阵",
           "level": 3,
-          "startLine": 115,
-          "endLine": 124,
-          "tokens": 342,
-          "summary": "普通主线关 恒生效 生效 按玩家 craftRank（0–4） 开放（未满阶+1阶体验 / 满阶光韵+局外加速） 开放（",
+          "startLine": 112,
+          "endLine": 121,
+          "tokens": 322,
+          "summary": "普通主线关 恒生效 生效 按玩家 apprenticeRank（0–4） 开放（未满阶+1阶体验 / 满阶光韵+局外加速",
           "keywords": [
-            "craftRank",
+            "apprenticeRank",
             "玩法模式隔离",
             "矩阵"
           ]
@@ -109492,9 +109492,9 @@
         {
           "anchor": "§2.3 工程铁律与红线",
           "level": 3,
-          "startLine": 125,
-          "endLine": 132,
-          "tokens": 335,
+          "startLine": 122,
+          "endLine": 129,
+          "tokens": 363,
           "summary": "L1–L5：不手工编辑 .scene/.prefab/.meta；core 与 games/*/src 禁止 cc；禁止",
           "keywords": [
             "scene",
@@ -109508,9 +109508,9 @@
         {
           "anchor": "§2.4 六条奖励与公平不变式（I-1 至 I-6，须转为自动化断言）",
           "level": 3,
-          "startLine": 133,
-          "endLine": 145,
-          "tokens": 619,
+          "startLine": 130,
+          "endLine": 142,
+          "tokens": 636,
           "summary": "I-1 防提示挂机：所有阶位（含体验券）的中盘 idleDelayMs / selectedIdleDelayMs / ",
           "keywords": [
             "idleDelayMs",
@@ -109522,74 +109522,121 @@
           ]
         },
         {
-          "anchor": "§3 前 3 大关新手梯次难度规则与保底边界（新增）",
+          "anchor": "§3 前 3 大关独立学徒体系：梯次难度 × 梯次首通豆 × 拉长解锁节奏（v3 核心）",
           "level": 2,
-          "startLine": 146,
-          "endLine": 176,
-          "tokens": 1338,
-          "summary": "",
+          "startLine": 143,
+          "endLine": 191,
+          "tokens": 2309,
+          "summary": "设计原则：将前 27 关（初始集 + A01 + A02）划为独立的 「工坊学徒期」——难度降下来、首通豆同步降下来、解",
           "keywords": [
             "§3",
-            "大关新手梯次",
-            "难度规则与保",
-            "底边界",
-            "新增"
+            "A01",
+            "A02",
+            "大关独立学徒",
+            "体系",
+            "梯次难度"
           ]
         },
         {
-          "anchor": "§3.1 「基本规则恒生效」vs「0 阶防退坑保底」vs「勋章解锁」三分界",
+          "anchor": "§3.1 「基本规则恒生效」vs「0 阶防退坑保底」vs「学徒解锁」三分界",
           "level": 3,
-          "startLine": 148,
-          "endLine": 157,
-          "tokens": 475,
-          "summary": "为防止“把一切提示归零”造成新手以为卡死或找瞎眼退游，严格划定三条边界：",
+          "startLine": 147,
+          "endLine": 154,
+          "tokens": 470,
+          "summary": "A. 游戏基本规则 ① 倒计时告急全套警示（clamp(10%,10s,20s) + +2s 迟滞 + 盘缘红呼吸 + ",
           "keywords": [
+            "clamp",
             "基本规则恒生",
             "阶防退坑保底",
-            "勋章解锁",
+            "学徒解锁",
             "三分界"
           ]
         },
         {
-          "anchor": "§3.2 前 3 大关梯次难度配比表（A03 起回归标准大关）",
+          "anchor": "§3.2 前 3 章难度与首通豆梯次对照表（按每章实测 8 普通 + 1 Boss = 9 关精确核算）",
           "level": 3,
-          "startLine": 158,
-          "endLine": 168,
-          "tokens": 568,
-          "summary": "前 3 章（共 27 关）豁免现网常规 3简单 + 3中等 + 2难 + 1超难Boss 模板，确保玩家在拿齐 4 阶封",
+          "startLine": 155,
+          "endLine": 173,
+          "tokens": 798,
+          "summary": "现网 [menu.ts](../../games/beads/src/config/tuning/menu.ts) 冻结",
           "keywords": [
-            "A03",
             "Boss",
-            "大关梯次难度",
-            "配比表",
-            "起回归标准大"
+            "menu",
+            "games",
+            "beads",
+            "src",
+            "config"
           ]
         },
         {
-          "anchor": "§3.3 关卡调序落地边界（最小破坏原则）",
+          "anchor": "§3.3 独立学徒升级线（Apprentice Track · 0→4 阶，拉长节奏且防弃坑）",
           "level": 3,
-          "startLine": 169,
-          "endLine": 176,
-          "tokens": 224,
-          "summary": "1. 稳定身份 uid 零变动：调整章节编排只重排关卡槽位序（manifest.entries 归属），绝不修改已有 u",
+          "startLine": 174,
+          "endLine": 191,
+          "tokens": 820,
+          "summary": "不改动 CRAFT_STAMPS 既有 16 枚 4×4 印章，前 3 章独立追踪一套轻量的 「工坊学徒研习录」：",
           "keywords": [
-            "uid",
-            "manifest",
-            "entries",
-            "关卡调序落地",
-            "边界",
-            "最小破坏原则"
+            "Apprentice",
+            "Track",
+            "CRAFT_STAMPS",
+            "独立学徒升级",
+            "拉长节奏且防",
+            "弃坑"
           ]
         },
         {
-          "anchor": "§4 0 期详细落地方案（基建解耦 + 清晰度补齐 + 告急基本规则升级）",
+          "anchor": "§4 提示效果增强优化方案（v3 新增，零 PNG 矢量升级）",
           "level": 2,
-          "startLine": 177,
-          "endLine": 199,
-          "tokens": 1195,
-          "summary": "⚠️ 前置动作：开工前须先同步修订已提交的 WXG-T-1346 两份交接单（0A beads-phase0-flow-",
+          "startLine": 192,
+          "endLine": 212,
+          "tokens": 1239,
+          "summary": "基于 [play-page.ts](../../games/beads/src/view/play-page.ts)（行",
           "keywords": [
             "§4",
+            "PNG",
+            "play",
+            "page",
+            "games",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§4.1 6 项核心提示视觉与交互增强",
+          "level": 3,
+          "startLine": 196,
+          "endLine": 206,
+          "tokens": 1014,
+          "summary": "E1 定位脉冲自适应最小可见半径 + 短驻留锁框 现网 locatePulse 仅画 2.5px 无衬底单蓝圈，48×4",
+          "keywords": [
+            "locatePulse",
+            "项核心提示视",
+            "觉与交互增强"
+          ]
+        },
+        {
+          "anchor": "§4.2 声效与镜头克制纪律（严防打扰）",
+          "level": 3,
+          "startLine": 207,
+          "endLine": 212,
+          "tokens": 102,
+          "summary": "仅「玩家主动点击寻珠指路」 保留既有 UI_TAP 音效 + light 轻触觉 + 放大态必要镜头聚焦；",
+          "keywords": [
+            "UI_TAP",
+            "light",
+            "声效与镜头克",
+            "制纪律",
+            "严防打扰"
+          ]
+        },
+        {
+          "anchor": "§5 0 期详细落地方案（基建解耦 + 清晰度与基础增强 + 告急基本规则升级）",
+          "level": 2,
+          "startLine": 213,
+          "endLine": 230,
+          "tokens": 957,
+          "summary": "⚠️ 前置动作：开工前须先同步修订已提交的 WXG-T-1346 两份交接单（0A beads-phase0-flow-",
+          "keywords": [
+            "§5",
             "WXG",
             "beads",
             "phase0",
@@ -109598,101 +109645,41 @@
           ]
         },
         {
-          "anchor": "§4.1 0 期定位",
-          "level": 3,
-          "startLine": 181,
-          "endLine": 183,
-          "tokens": 97,
-          "summary": "建牢支持「0 阶保底 → 1–4 阶质变解锁 → 模式统一基准」的 FlowModifier 纯数据管线，拆除两处代码耦",
-          "keywords": [
-            "FlowModifier",
-            "期定位"
-          ]
-        },
-        {
-          "anchor": "§4.2 改动文件与契约清单",
-          "level": 3,
-          "startLine": 184,
-          "endLine": 199,
-          "tokens": 1013,
-          "summary": "新建 games/beads/src/systems/flow-modifiers.ts 纯函数 engine-free",
-          "keywords": [
-            "games",
-            "beads",
-            "src",
-            "systems",
-            "flow",
-            "modifiers"
-          ]
-        },
-        {
-          "anchor": "§5 1 期详细落地方案（纯游玩匠艺阶 + 存量迁移 + 行囊入口 + 弱展示）",
+          "anchor": "§6 1 期详细落地方案（独立学徒研习录 + 前 3 章梯次 + E4–E6 增强）",
           "level": 2,
-          "startLine": 200,
-          "endLine": 228,
-          "tokens": 1169,
-          "summary": "",
-          "keywords": [
-            "§5",
-            "期详细落地方",
-            "纯游玩匠艺阶",
-            "存量迁移",
-            "行囊入口",
-            "弱展示"
-          ]
-        },
-        {
-          "anchor": "§5.1 新版「匠艺阶（CraftRank）」阶梯表（纯游玩解锁，4 阶封顶，连击窗 `+0s`）",
-          "level": 3,
-          "startLine": 202,
-          "endLine": 216,
-          "tokens": 714,
-          "summary": "0 阶 初入工坊 初始（L1） 无主动寻珠按钮、无中盘常规提示；仅留基本规则 + 保底防退坑（无选中 ≥10.0s 兜底",
-          "keywords": [
-            "+0s",
-            "CraftRank",
-            "新版",
-            "匠艺阶",
-            "阶梯表",
-            "纯游玩解锁"
-          ]
-        },
-        {
-          "anchor": "§5.2 改动文件与 UI 落位清单",
-          "level": 3,
-          "startLine": 217,
-          "endLine": 228,
-          "tokens": 409,
-          "summary": "games/beads/src/systems/daily-challenge.ts & flow-modifiers.",
-          "keywords": [
-            "games",
-            "beads",
-            "src",
-            "systems",
-            "daily",
-            "challenge"
-          ]
-        },
-        {
-          "anchor": "§6 2A / 3 / 2B / 4 期演进蓝图（拆细解耦，可控归因）",
-          "level": 2,
-          "startLine": 229,
-          "endLine": 273,
-          "tokens": 1731,
-          "summary": "",
+          "startLine": 231,
+          "endLine": 242,
+          "tokens": 591,
+          "summary": "新建/扩展 games/beads/src/systems/apprentice-track.ts & flow-mod",
           "keywords": [
             "§6",
+            "games",
+            "beads",
+            "src",
+            "systems",
+            "apprentice"
+          ]
+        },
+        {
+          "anchor": "§7 2A / 3 / 2B / 4 期演进蓝图（拆细解耦，可控归因）",
+          "level": 2,
+          "startLine": 243,
+          "endLine": 273,
+          "tokens": 1085,
+          "summary": "",
+          "keywords": [
+            "§7",
             "期演进蓝图",
             "拆细解耦",
             "可控归因"
           ]
         },
         {
-          "anchor": "§6.1 2A 期：道具库存化 + 老三件提质 + 「定格沙漏」+ 演出短冻结",
+          "anchor": "§7.1 2A 期：道具库存化 + 老三件提质 + 「定格沙漏」+ 演出短冻结",
           "level": 3,
-          "startLine": 231,
-          "endLine": 250,
-          "tokens": 862,
+          "startLine": 245,
+          "endLine": 259,
+          "tokens": 543,
           "summary": "道具库存化与预算护栏（满足 I-6）：",
           "keywords": [
             "道具库存化",
@@ -109702,58 +109689,58 @@
           ]
         },
         {
-          "anchor": "§6.2 3 期（建议提前至 2A 后先上）：程序化光效升级 + 独立「光效主题」与「托盘皮肤」",
+          "anchor": "§7.2 3 期（紧接 2A 提前上线）：程序化光效升级 + 独立「光效主题」与「托盘皮肤」",
           "level": 3,
-          "startLine": 251,
-          "endLine": 256,
-          "tokens": 260,
-          "summary": "为何提前：零数值风险、0 PNG 包体增量、体感收益高，且能及时承接前 3 章梯次降难提前释放的首通豆（每章 990 豆",
+          "startLine": 260,
+          "endLine": 264,
+          "tokens": 160,
+          "summary": "零数值风险、0 PNG 包体增量，承接 A03+ 与前 3 章毕业后的早期豆子消费出口。",
           "keywords": [
             "PNG",
-            "建议提前至",
-            "后先上",
+            "A03",
+            "紧接",
+            "提前上线",
             "程序化光效升",
-            "独立",
-            "光效主题"
+            "独立"
           ]
         },
         {
-          "anchor": "§6.3 2B 期：道具 `Lv1–Lv3` 升级 + 轨道二【灵光心流 A′】",
+          "anchor": "§7.3 2B 期：道具 `Lv1–Lv3` 升级 + 轨道二【灵光心流 A′】",
           "level": 3,
-          "startLine": 257,
-          "endLine": 267,
-          "tokens": 395,
-          "summary": "道具 Lv1–Lv3 升级（豆子回收口）：",
+          "startLine": 265,
+          "endLine": 268,
+          "tokens": 212,
+          "summary": "道具 Lv1–Lv3 升级：Lv1→Lv2 250–350 豆，Lv2→Lv3 500–700 豆；看广告临时领用锁定 ",
           "keywords": [
             "Lv1–Lv3",
             "Lv1",
             "Lv3",
+            "Lv2",
             "道具",
-            "升级",
-            "轨道二"
+            "升级"
           ]
         },
         {
-          "anchor": "§6.4 4 期（按数据决策，取消预设）",
+          "anchor": "§7.4 4 期（按数据决策，取消预设）",
           "level": 3,
-          "startLine": 268,
+          "startLine": 269,
           "endLine": 273,
-          "tokens": 108,
-          "summary": "原拟「同色磁铁」与升级后的「聚色抖豆筛」能力高度重叠，且易令休闲游戏工具带膨胀。v2 取消 4 期必做同色磁铁预设，待 ",
+          "tokens": 66,
+          "summary": "取消必做「同色磁铁」预设（与聚色抖豆筛高度重叠），待 2A/2B 数据回传后再决定是否需机制正交新道具；持续纯配置表扩充",
           "keywords": [
             "按数据决策",
             "取消预设"
           ]
         },
         {
-          "anchor": "§7 上线前验收检查清单与量化数值门禁",
+          "anchor": "§8 上线前验收检查清单与量化数值门禁",
           "level": 2,
           "startLine": 274,
-          "endLine": 304,
-          "tokens": 1045,
+          "endLine": 302,
+          "tokens": 966,
           "summary": "",
           "keywords": [
-            "§7",
+            "§8",
             "上线前验收检",
             "查清单与量化",
             "数值门禁"
@@ -109764,36 +109751,36 @@
           "level": 3,
           "startLine": 276,
           "endLine": 288,
-          "tokens": 557,
-          "summary": "V1 选中防卡壳 / 寻珠定位脉冲 单层 2.5px 蓝圆易淹没 暖白外衬 + 蓝主环收拢 密集彩珠区余光一眼捕捉",
+          "tokens": 558,
+          "summary": "V1 自适应 locatePulse + 智能切金 + 短驻留（E1/E2） 2.5px 单蓝圈、蓝区看不见、一闪即逝 ",
           "keywords": [
             "Browser",
             "Harness",
+            "locatePulse",
             "目测视觉检查",
             "真机"
           ]
         },
         {
-          "anchor": "§B. 量化数值验收门槛（替换原经验估算）",
+          "anchor": "§B. 量化数值验收门槛",
           "level": 3,
           "startLine": 289,
-          "endLine": 296,
-          "tokens": 247,
-          "summary": "1. 4 阶相对 0 阶分数涨幅：普通关工坊分 中位数涨幅 ≤ 8%、P90 涨幅 ≤ 5%（确保高手上限不被提示膨胀）",
+          "endLine": 295,
+          "tokens": 205,
+          "summary": "1. 学徒 4 阶相对 0 阶分数涨幅：普通关工坊分 中位数涨幅 ≤ 8%、P90 涨幅 ≤ 5%。",
           "keywords": [
             "P90",
             "量化数值验收",
-            "门槛",
-            "替换原经验估"
+            "门槛"
           ]
         },
         {
           "anchor": "§C. 自动化工程门禁（CI / 单测必过项）",
           "level": 3,
-          "startLine": 297,
-          "endLine": 304,
-          "tokens": 188,
-          "summary": "tests/flow-modifiers.test.ts：覆盖 I-1 至 I-5 全部断言（全阶位全模式 ≥ 4500",
+          "startLine": 296,
+          "endLine": 302,
+          "tokens": 158,
+          "summary": "tests/flow-modifiers.test.ts：覆盖 I-1 至 I-5 全部断言（全阶位全模式 ≥4500m",
           "keywords": [
             "tests",
             "flow",
@@ -109804,45 +109791,43 @@
           ]
         },
         {
-          "anchor": "§8 调整后二次深度 Review：剩余 4 项重大缺陷与前置阻塞",
+          "anchor": "§9 剩余风险与前置阻塞（v3 复核）",
           "level": 2,
-          "startLine": 305,
-          "endLine": 322,
-          "tokens": 1055,
-          "summary": "按用户要求，在完成上述全部原则与数值修补后，再次从工程落地与全局经济视角做了一轮逆向审视，仍有 4 项必须提前拍板或专单",
+          "startLine": 303,
+          "endLine": 323,
+          "tokens": 686,
+          "summary": "v2 中原有的两项结构性缺陷已在 v3 彻底解耦消解：",
           "keywords": [
-            "§8",
-            "Review",
-            "调整后二次深",
-            "剩余",
-            "项重大缺陷与",
-            "前置阻塞"
+            "§9",
+            "剩余风险与前",
+            "置阻塞",
+            "复核"
           ]
         },
         {
-          "anchor": "§推荐执行优先级",
+          "anchor": "§推荐执行顺序",
           "level": 3,
-          "startLine": 316,
-          "endLine": 322,
-          "tokens": 169,
-          "summary": "1. 第 1 步：同步修订 WXG-T-1346（0A/0B 交接单）并先更新 systems-index.md §3 ",
+          "startLine": 317,
+          "endLine": 323,
+          "tokens": 184,
+          "summary": "1. 第 1 步：同步修订 WXG-T-1346（0A/0B 交接单）与 systems-index.md §3 告急动",
           "keywords": [
             "§3",
             "WXG",
             "systems",
             "index",
-            "推荐执行优先"
+            "推荐执行顺序"
           ]
         },
         {
-          "anchor": "§9 系统边界防线速查表",
+          "anchor": "§10 系统边界防线速查表",
           "level": 2,
-          "startLine": 323,
-          "endLine": 334,
-          "tokens": 305,
-          "summary": "提示过强替代找珠 0 阶仅保底；1–4 阶全项中盘 ≥4.5s > 3.2×1.4；连击窗 +0s 不动",
+          "startLine": 324,
+          "endLine": 335,
+          "tokens": 322,
+          "summary": "提示过强替代找珠 0 阶仅保底；学徒 1–4 阶全项中盘 ≥4.5s > 3.2×1.4；连击窗 +0s 不动",
           "keywords": [
-            "§9",
+            "§10",
             "系统边界防线",
             "速查表"
           ]
