@@ -22,14 +22,14 @@
 
 | # | 文件 | tokens | 行数 | tier |
 |---:|---|---:|---:|:--:|
-| 1 | `production/TASKS-DETAIL.md` | 641854 | 17436 | normal |
-| 2 | `production/TASKS.md` | 200721 | 624 | hot |
+| 1 | `production/TASKS-DETAIL.md` | 642075 | 17440 | normal |
+| 2 | `production/TASKS.md` | 200931 | 625 | hot |
 | 3 | `games/beads/design/gdd/powerups-v2.md` | 158222 | 2381 | normal |
 | 4 | `games/beads/design/art/specs/assets-spec.md` | 123993 | 2150 | normal |
 | 5 | `docs/architecture/ui-architecture-beads.md` | 108014 | 622 | normal |
 | 6 | `production/qa/beads/g4-regression-report.md` | 86807 | 2201 | normal |
-| 7 | `games/beads/design/gdd/systems-index-changelog.md` | 68115 | 140 | normal |
-| 8 | `games/beads/design/gdd/systems-index.md` | 61325 | 424 | hot |
+| 7 | `games/beads/design/gdd/systems-index-changelog.md` | 68359 | 141 | normal |
+| 8 | `games/beads/design/gdd/systems-index.md` | 61692 | 424 | hot |
 | 9 | `games/beads/design/levels/levels-spec.md` | 46256 | 1010 | normal |
 | 10 | `docs/architecture/adr/ADR-0030-beads-cocos-production-blit-carrier.md` | 45557 | 1318 | normal |
 | 11 | `games/beads/design/ux/ux-spec.md` | 45484 | 545 | normal |
@@ -49,14 +49,14 @@
 
 | 文件 | tokens | 类别 · 上限 | 处置 |
 |---|---:|---:|:--:|
-| `production/TASKS-DETAIL.md` | 641854 | tasksDetail · 205000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
-| `production/TASKS.md` | 200721 | tasksIndex · 80000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
+| `production/TASKS-DETAIL.md` | 642075 | tasksDetail · 205000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
+| `production/TASKS.md` | 200931 | tasksIndex · 80000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `games/beads/design/gdd/powerups-v2.md` | 158222 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `games/beads/design/art/specs/assets-spec.md` | 123993 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `docs/architecture/ui-architecture-beads.md` | 108014 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `production/qa/beads/g4-regression-report.md` | 86807 | ledger · 16000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
-| `games/beads/design/gdd/systems-index-changelog.md` | 68115 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
-| `games/beads/design/gdd/systems-index.md` | 61325 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
+| `games/beads/design/gdd/systems-index-changelog.md` | 68359 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
+| `games/beads/design/gdd/systems-index.md` | 61692 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `games/beads/design/levels/levels-spec.md` | 46256 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `docs/architecture/adr/ADR-0030-beads-cocos-production-blit-carrier.md` | 45557 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `games/beads/design/ux/ux-spec.md` | 45484 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |

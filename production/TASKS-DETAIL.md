@@ -17416,21 +17416,25 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1348
 
-- **目标与范围**：Wave 0 风险清零与真源收口（关联 v4 总蓝图 `production/plans/2026-12-20-beads-progression-hint-powerup-vfx-plan.md`）。
-- **已拍板口径（2026-12-20）**：① **A00 定名「初见集」**；② **禁跨章换位、禁改每关主题物品**：颜色不变关重定量化珠数，颜色变化关走 `wxgame-bead-level-gen` 管线（Figma 重出图→精修→量化珠面），重点 5–6 关（A00 蝴蝶/小屋/曼陀罗、A01 荷花/花之王、A02 鹿王可选）；③ **与 S12 `craft-stamps.md`（`WXG-T-1345`）合流**：行云印采方案 A（去好友总榜 `+8%`，改 0.6s 断窗提醒 + 荣誉展示/火漆）、定心印接入 `FlowModifier`、取消 v3 重复的 5 阶+ 与荣誉挂件；④ **已核销 P1 风险**（`SKIN_PRICES_COINS` 150/250 < 450）；⑤ 门禁预审确认无 `3+3+2+1` 硬编码校验、`BOSS_STEPS_MIN=68`。
-- **待交付**：改 `chapters/mandala.json` 为「初见集」+ 5–6 关精确调整单 + 修订 `systems-index.md §3.14` 梯次首通豆表与 `craft-stamps.md` 行云印方案 A。
+- **目标与范围**：Wave 0 风险清零与真源收口（关联 v4.1 总蓝图 `production/plans/2026-12-20-beads-progression-hint-powerup-vfx-plan.md`）。
+- **完成交付（2026-12-20）**：① `games/beads/design/gdd/systems-index.md` 升 **v2.33**（§3.14 增补前 3 章学徒期梯次首通豆 `50%/67%/83%`，A03+ 维持 90/180 冻结不变；老档已领不倒扣）+ `systems-index-changelog.md` 追加 v2.33 行；② `games/beads/design/gdd/craft-stamps.md` 升 **v1.1**（与学徒期合流、L09 前门控仅记事实、定心印接入 `FlowModifier`、行云印采方案 A 去好友总榜 `+8%` 且 `STAMP_SEAL_FLOW_SCORE_MUL` 划线退役）；③ v4.1 总蓝图补齐主界面零增第 13 钮、L01–L03 隐道具栏/节点首赠、`GuideQueue`、毕业双通路、E4/E5 像素打磨及精确 6+3 关调整单。A00 改名与重出图/重量化落码拆至独立资产轨 **`WXG-T-1352`**，不再阻塞 `1349 / 1350`。
 
 ## WXG-T-1349
 
-- **目标与范围**：Wave 1-A 新 0 期包 0A（替代已取消 `WXG-T-1346`），与 `WXG-T-1350`（Wave 1-B）并行。待 `WXG-T-1348` 完结后重出交接包三件套。
-- **v4 核心契约**：新建 `games/beads/src/systems/flow-modifiers.ts`（`RunFlowModifiers` 全项中盘 `≥4500ms` 硬钳位、彻底移除 `lowMidComboGraceSec` 与 `flowActionScoreBonus`、预留 S12 `定心印` 接入位、新增 `locateEnabled` 与 0 阶防退坑保底参数、每日/冲刺统一固定基准）；`BeadsGame` 残局判定改为 `grid.misplacedCount + tray.occupiedCount <= idleEndgameMaxUnplaced`、显式 `_idlePenalized` 拆雷、寻珠冷却归一化分母改为 `modifiers.locateCooldownMs`、`hintStyleTier` 快照透出与 `locateHoldProgress`（1.2s 短驻留）。
+- **目标与范围**：Wave 1-A 新 0 期包 0A（替代已取消 `WXG-T-1346`），前置已清零，与 `WXG-T-1350`（Wave 1-B）并行。
+- **v4.1 核心契约**：新建 `games/beads/src/systems/flow-modifiers.ts`（`RunFlowModifiers` 全项中盘 `≥4500ms` 硬钳位、彻底移除 `lowMidComboGraceSec` 与 `flowActionScoreBonus`、预留 S12 `定心印` 接入位、新增 `locateEnabled` 与 0 阶防退坑保底参数、每日/冲刺统一固定基准）；`BeadsGame` 残局判定改为 `grid.misplacedCount + tray.occupiedCount <= idleEndgameMaxUnplaced`、显式 `_idlePenalized` 拆雷、寻珠冷却归一化分母改为 `modifiers.locateCooldownMs`、`hintStyleTier` 快照透出与 `locateHoldProgress`（1.2s 短驻留）。
 
 ## WXG-T-1350
 
-- **目标与范围**：Wave 1-B 新 0 期包 0B（替代已取消 `WXG-T-1347`），与 `WXG-T-1349`（Wave 1-A）并行。待 `WXG-T-1348` 完结后重出交接包三件套。
-- **v4 核心契约**：沿用 Q1=甲零动 `§3` 音频 `TIMER_URGENT_T=10`，表现层视觉告急 `clamp(round(timeTotal*0.10),10,20)` 补 **`+2s` 迟滞防抖** + **U1 双层宽光晕（内≥6px+外≥14–18px 设最小屏幕像素）/放大态顶部+左右 U 型红晕框/两段递进摇晃**（D1 静退）；落地 **E1 自适应最小可见半径 `locatePulse`（`≥26→12px`）+ `1.2s` 短驻留锁框**、**E2 三层高反差夹心环（`panel` 6.5px + `shadowInk` 1.5px + `hintBlue`，禁金近珠面）**、**E3 钉板空心圆珠孔呼吸虚影 vs 挡路豆 `3px` 虚线四角折线双编码**；顺手订正 `rank-panel.ts` 旧「满分 4200」文案。
+- **目标与范围**：Wave 1-B 新 0 期包 0B（替代已取消 `WXG-T-1347`），前置已清零，与 `WXG-T-1349`（Wave 1-A）并行。
+- **v4.1 核心契约**：沿用 Q1=甲零动 `§3` 音频 `TIMER_URGENT_T=10`，表现层视觉告急 `clamp(round(timeTotal*0.10),10,20)` 补 **`+2s` 迟滞防抖** + **U1 双层宽光晕（内≥6px+外≥14–18px 设最小屏幕像素）/放大态顶部+左右 U 型红晕框/两段递进摇晃**（D1 静退）；落地 **E1 自适应最小可见半径 `locatePulse`（`≥26→12px`）+ `1.2s` 短驻留锁框**、**E2 三层高反差夹心环（`panel` 6.5px + `shadowInk` 1.5px + `hintBlue`，禁金近珠面）**、**E3 钉板空心圆珠孔呼吸虚影 vs 挡路豆 `3px` 虚线四角折线双编码**；顺手订正 `rank-panel.ts` 旧「满分 4200」文案。
 
 ## WXG-T-1351
 
-- **目标与范围**：Wave 2 · 1 期（依赖 `WXG-T-1348` / `1349` / `1350`）：前 3 章独立学徒期、梯次首通豆、E4–E6 视觉增强与渐进式功能开启体系。
-- **v4 核心契约**：① 新建 `apprentice-track.ts`（0→4 阶，毕业无缝交棒 S12 `craft-stamps.md`，取消顶栏常驻微胶囊与重复荣誉挂件；老档自动毕业/落位）；② 前 3 章梯次首通豆 `50%/67%/83%`（A03+ 100%，已领星档绝不倒扣）；③ 落地 **E4 单点 4 矩形抠窗暗罩 / 多点 `back:true` 局部亮晕**、**E5 `380ms` 暖白流光飞萤 + 圆形屏外方向徽章**、**E6 0→4 阶分级视觉 + 结算学徒解锁行 + 下局 2s 柔光引导泡**；④ 落地 **§5 主界面全部 13 个入口渐进开启（复用零绘制+吞点击，老档 `≥L09` 及缺省夹具默认全解锁保金样）与 6 类局内首次场景轻气泡**。
+- **目标与范围**：Wave 2 · 1 期（依赖 `WXG-T-1349` / `1350`）：前 3 章独立学徒期、梯次首通豆、E4–E6 视觉增强与渐进式功能开启体系。
+- **v4.1 核心契约**：① 新建 `apprentice-track.ts`（0→4 阶无歧义双通路毕业、老档自动毕业/落位，毕业交棒 S12，主界面零增第 13 钮、学徒/行囊挂展厅合并页签，取消顶栏常驻微胶囊）；② 前 3 章梯次首通豆 `50%/67%/83%`（A03+ 100%，已领星档绝不倒扣）；③ **L01–L03 隐藏底部道具栏**，免费次数转节点首赠（L04 扫豆刷开道具栏 / L09 抖豆筛 / L18 熨贴片 / L27 定格沙漏）；④ 落地 **E4 单点抠窗跟相机（1.35×、拖动即淡出）/ 多点 `back:true` 亮晕**、**E5 距离自适应 `380–620ms` 暖白流光飞萤（5–6 尾点接力 E1）+ 圆形屏外徽章**、**E6 结算学徒解锁行 + 下局 2s 引导泡**；⑤ 落地 **§5 12 钮渐进开启 + 回厅单槽 `GuideQueue` + L03 满 150 豆结算直达条 + 印章 L09 前仅记事实/备料自动带当日进度 + 6 类首次场景轻气泡**（老档 `≥L09` 及缺省夹具默认全解锁保金样）。
+
+## WXG-T-1352
+
+- **目标与范围**：独立关卡/美术资产轨（不阻塞 `1349/1350` 工程轨）。
+- **交付清单**：① `games/beads/design/levels/chapters/mandala.json` `title` 改名「**初见集**」并运行 `sync-levels-data.mjs` 同步产物，更新 5 份单测断言及 S3/金样复取；② 严禁换主题：6 关减色走 `wxgame-bead-level-gen` 管线（Figma 重出图→精修→量化：`L00006` 蝴蝶 / `L00008` 小屋 / `L00009` 曼陀罗 / `L00017` 荷花 / `L00020` 花之王 / 可选 `L00029` 鹿王）；③ 3 关颜色不变、原底图重定量化珠数（`L00005` 苹果 / `L00007` 彩虹 / `L00019` 绣球花，按需复核）。
