@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "90bbd5c9ff74b8bd184db8579e18607d510569d7a5681c694ee8855228f76027",
+      "sha256": "49c0615af6ba799c763640b53b6982097dba17a749dd169524910f2fc058b1d3",
       "tier": "normal",
       "sections": [
         {
@@ -166185,17 +166185,17 @@
     },
     {
       "path": "production/specs/beads-v4-flow-modifiers-and-hint-core/tasks.md",
-      "tokens": 1905,
-      "lines": 75,
-      "sha256": "5d20ef5412daac2d102c35f8c95f7bc29f8b5daba34e637a3781a4b83b864099",
+      "tokens": 3651,
+      "lines": 105,
+      "sha256": "82a69538781a953832b0e24c95d4b8b94abc1048c92298699e59e10611f8c643",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: Wave 1-A · v4 心流修饰器安全钳位、残局拆雷与交互核心",
           "level": 1,
           "startLine": 1,
-          "endLine": 76,
-          "tokens": 1880,
+          "endLine": 106,
+          "tokens": 3626,
           "summary": "关联 Spec：production/specs/beads-v4-flow-modifiers-and-hint-co",
           "keywords": [
             "Tasks",
@@ -166255,8 +166255,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 73,
-          "endLine": 76,
-          "tokens": 38,
+          "endLine": 106,
+          "tokens": 1784,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
