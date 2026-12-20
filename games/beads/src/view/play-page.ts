@@ -41,9 +41,6 @@ import {
     FOCUS_BLOCK_RING_ALPHA_MAX,
     FOCUS_BLOCK_RING_ALPHA_MIN,
     FOCUS_BLOCK_RING_ALPHA_STATIC,
-    FOCUS_RING_ALPHA_MAX,
-    FOCUS_RING_ALPHA_MIN,
-    FOCUS_RING_ALPHA_STATIC,
     FOCUS_RING_LINEWIDTH,
     FOCUS_RING_PERIOD_MS,
     FLIGHT_ARC_DIST_RATIO,
@@ -59,9 +56,12 @@ import {
     GEAR_TEETH_R0,
     GEAR_TEETH_R1,
     GEAR_TEETH_W,
+    FOCUS_RING_STYLES,
     GROUP_LAND_DROP_PX,
     HINT_PULSE_MS,
-    IDLE_HINT_ALPHA,
+    HINT_STYLE_TIER,
+    IDLE_HINT_STYLES,
+    type HintStyleTier,
     MENU_PLACEMENT,
     MENU_TEXTURES,
     MENU_TOPBAR_ICON_D,
@@ -141,6 +141,7 @@ import {
 } from '../config/tuning.js';
 import type { BeadsSnapshot } from '../game/state.js';
 import {
+    BEAD_CARD,
     SELECTED_SHADOW_ALPHA,
     drawDebugCellOutline,
     drawEmptySocket,
@@ -600,7 +601,69 @@ function hintAlpha(clock: number, reduce: boolean): number {
 }
 
 /**
- * [WXG-T-1173 · spec §3.5] 闲置静止环命中判定（快照 `idleHint*` 已由投影只写**在带** pick，
+ * [2026-12-20 用户裁定] 闲置提示环（双档实现，默认 `'A'`，一键切 `'B'`）：
+ * - 白衬（`palette.panel`）+ 加粗 `palette.hintBlue` 主环 + 柔和呼吸（D1 退静态）。
+ * - `'B'` 档额外叠一圈单向淡出外扩脉冲框（≤3Hz，零分配）。
+ */
+function drawIdleHintRing(
+    builder: RenderModelBuilder,
+    cx: number,
+    cy: number,
+    size: number,
+    palette: BeadsPalette,
+    clock: number,
+    reduce: boolean,
+    tier: HintStyleTier = HINT_STYLE_TIER,
+): void {
+    const style = IDLE_HINT_STYLES[tier];
+    const b = reduce ? style.alphaStatic : breathe(clock, style.periodMs, style.alphaMin, style.alphaMax);
+    const s = size * style.sizeScale;
+    drawStateRing(builder, cx, cy, s, palette.panel, style.haloAlphaScale * b, style.haloLineWidth);
+    drawStateRing(builder, cx, cy, s, palette.hintBlue, b, style.mainLineWidth);
+    if (style.pulseEnabled && !reduce) {
+        const p = ((clock % style.pulsePeriodMs) + style.pulsePeriodMs) % style.pulsePeriodMs / style.pulsePeriodMs;
+        const ease = 1 - (1 - p) * (1 - p);
+        const rs = size * (1.02 + style.pulseExpand * ease);
+        const ra = style.pulseAlphaMax * (1 - p);
+        drawStateRing(builder, cx, cy, rs, palette.hintBlue, ra, style.pulseLineWidth);
+    }
+}
+
+/**
+ * [2026-12-20 用户裁定] 落子提示环（选中同色可落空格，双档实现，默认 `'A'`，一键切 `'B'`）：
+ * - 柔和同色内衬填充 + 暖白外衬 + 加粗 `focusInk` 主环（浅色珠在暖纸底上清晰可辨）。
+ * - `'B'` 档叠轻微外扩缩放（D1 退静态）。
+ */
+function drawFocusTargetRing(
+    builder: RenderModelBuilder,
+    cx: number,
+    cy: number,
+    size: number,
+    focusInk: string,
+    palette: BeadsPalette,
+    clock: number,
+    reduce: boolean,
+    tier: HintStyleTier = HINT_STYLE_TIER,
+): void {
+    const style = FOCUS_RING_STYLES[tier];
+    const a = reduce ? style.alphaStatic : breathe(clock, style.periodMs, style.alphaMin, style.alphaMax);
+    const span = Math.max(0.001, style.alphaMax - style.alphaMin);
+    const norm = (a - style.alphaMin) / span;
+    const s = reduce
+        ? size * (style.sizeScale + (style.sizePulseGain > 0 ? style.sizePulseGain * 0.67 : 0))
+        : size * (style.sizeScale + style.sizePulseGain * norm);
+    const fillSize = size * style.fillScale;
+    const fillRadius = Math.round(fillSize * BEAD_CARD.radius);
+    builder.rect(cx - fillSize / 2, cy - fillSize / 2, fillSize, fillSize, {
+        fill: withAlpha(focusInk, style.fillAlpha * a),
+        radius: fillRadius,
+    });
+    drawStateRing(builder, cx, cy, s, palette.panel, style.haloAlphaScale * a, style.haloLineWidth);
+    drawStateRing(builder, cx, cy, s, focusInk, a, style.mainLineWidth);
+}
+
+/**
+ * [WXG-T-1173 · spec §3.5] 闲置提示环命中判定（快照 `idleHint*` 已由投影只写**在带** pick，
  * view 无脑画环；托盘 pick 恒 `row/col = -1`、只认 `slot`）。定长 ≤ 3 线性扫，零分配。
  */
 function idleRingForBoard(snap: BeadsSnapshot, row: number, col: number): boolean {
@@ -620,14 +683,6 @@ function idleRingForTray(snap: BeadsSnapshot, slot: number): boolean {
 /** GAP-10 告急 α 脉冲：0.6↔1.0 @1000ms；D1 减弱动效 → 静态红字（α=1）。 */
 function dangerAlpha(clock: number, reduce: boolean): number {
     return reduce ? 1 : breathe(clock, DANGER_PULSE_MS, 0.6, 1);
-}
-
-/**
- * [WXG-T-1146 TODO-FLOW-01 · 计划 §3.3] 目标 `empty` 空格同色呼吸环 α：
- * 0.45↔0.90 @1100ms；D1 → 静态 0.75。
- */
-function focusRingAlpha(clock: number, reduce: boolean): number {
-    return reduce ? FOCUS_RING_ALPHA_STATIC : breathe(clock, FOCUS_RING_PERIOD_MS, FOCUS_RING_ALPHA_MIN, FOCUS_RING_ALPHA_MAX);
 }
 
 /** [WXG-T-1146] 0 空格「挡路豆」外沿轻提示 α：同周期、波段更轻；D1 → 静态。 */
@@ -1424,9 +1479,8 @@ function drawGrid(
     // dim 基建休眠保留，恢复 = 还原本行旧表达式
     // `dimOn ? FOCUS_DIM_MIX * (snap.reduceMotion ? 1 : snap.focusDimProgress) : 0`。
     const dimMix = 0;
-    // 同色呼吸环 / 挡路豆轻提示的墨与 α（主角色 `lit` 端点，循环外一次派生）。
+    // 同色呼吸环 / 挡路豆轻提示的墨（主角色 `lit` 端点，循环外一次派生）。
     const focusInk = dimOn ? endpointOf(inks, activeColor).lit : '';
-    const focusRingA = dimOn ? focusRingAlpha(snap.pulseClock, snap.reduceMotion) : 0;
     const blockCueOn =
         // `[WXG-T-1154 · P1-1]` `activeColor <= 30`：越界色号 `1 << n` 回绕 ⇒ 误开挡路提示。
         // [WXG-T-1206 · spec §3.4-3] ~~`snap.traySelected >= 0 &&`~~ **单侧门已撤**（K-053 划线留档）：
@@ -1594,14 +1648,14 @@ function drawGrid(
                 ) {
                     drawStateRing(builder, bx, cy, snap.gridCell, palette.hintBlue, hintAlpha(snap.pulseClock, snap.reduceMotion));
                 }
-                // [WXG-T-1146 §3.3] 选中锚同色的可填空格呼吸环（主角色 `lit`，线宽 2dp）；
+                // [WXG-T-1146 §3.3] 选中锚同色的可填空格呼吸环（[2026-12-20] 双档 A/B 增强）；
                 // 与 `hint` 蓝环**并行不互掉**（前者说「能落」，后者说「先落这」）；无选中不画。
                 if (dimOn && cell.colorIdx === activeColor) {
-                    drawStateRing(builder, bx, cy, snap.gridCell, focusInk, focusRingA, FOCUS_RING_LINEWIDTH);
+                    drawFocusTargetRing(builder, bx, cy, snap.gridCell, focusInk, palette, snap.pulseClock, snap.reduceMotion);
                 }
-                // [WXG-T-1173 · spec §3.5] 闲置代表珠 = 空格（边缘情形）⇒ 同画静止蓝环。
+                // [WXG-T-1173 · spec §3.5] 闲置代表珠 = 空格（边缘情形）⇒ 同画闲置提示环（[2026-12-20] 双档 A/B）。
                 if (idleBoard) {
-                    drawStateRing(builder, bx, cy, snap.gridCell, palette.hintBlue, IDLE_HINT_ALPHA);
+                    drawIdleHintRing(builder, bx, cy, snap.gridCell, palette, snap.pulseClock, snap.reduceMotion);
                 }
                 // GAP-04 `wrong`：danger 描边**单次脉冲**（与抖动同格同帧，WXG-T-102/BD-29）。
                 if (isWrong) {
@@ -2003,10 +2057,10 @@ function drawGrid(
             if (snap.onboarding && i === snap.hintRow && j === snap.hintCol) {
                 drawStateRing(builder, bx, cy, snap.gridCell, palette.hintBlue, hintAlpha(snap.pulseClock, snap.reduceMotion));
             }
-            // [WXG-T-1173 · spec §3.5] 闲置代表珠（错位珠）：静止蓝环（α 恒 `IDLE_HINT_ALPHA`，
-            // 不呼吸）叠在珠体之上，与其余状态环同层；⛔ 不改 `dimMix` / `lift`。
+            // [WXG-T-1173 · spec §3.5] 闲置代表珠（错位珠）：[2026-12-20] 双档 A/B 闲置提示环
+            // 叠在珠体之上，与其余状态环同层；⛔ 不改 `dimMix` / `lift`。
             if (idleBoard) {
-                drawStateRing(builder, bx, cy, snap.gridCell, palette.hintBlue, IDLE_HINT_ALPHA);
+                drawIdleHintRing(builder, bx, cy, snap.gridCell, palette, snap.pulseClock, snap.reduceMotion);
             }
         }
     }
@@ -2703,10 +2757,10 @@ function drawTray(
         if (snap.onboarding && idx === snap.guideSlot) {
             drawStateRing(builder, cx, cy, TRAY_SLOT, palette.hintBlue, hintAlpha(snap.pulseClock, snap.reduceMotion));
         }
-        // [WXG-T-1173 · spec §3.5] 档① 代表 = 该色**组首槽**（有珠槽）⇒ 闲置静止蓝环，
+        // [WXG-T-1173 · spec §3.5] 档① 代表 = 该色**组首槽**（有珠槽）⇒ [2026-12-20] 双档 A/B 闲置提示环，
         // 层序与引导环同位（珠与坑沿之上）。空槽分支不画：pick 只会指向持有珠的槽。
         if (idleTray) {
-            drawStateRing(builder, cx, cy, TRAY_SLOT, palette.hintBlue, IDLE_HINT_ALPHA);
+            drawIdleHintRing(builder, cx, cy, TRAY_SLOT, palette, snap.pulseClock, snap.reduceMotion);
         }
         // [WXG-T-1146 §3.3] 可直清色的组首槽右上角暖白微光点（此刻点击即可落位清槽）；
         // 画在 rim / 珠之上（容器 Graphics 通道），相位未到（`tlHidden`）的珠不提前亮徽标。

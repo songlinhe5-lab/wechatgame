@@ -727,8 +727,111 @@ export const IDLE_HINT_DELAY_MS = 4000;
 export const IDLE_HINT_REPEAT_MS = 20000;
 /** 一轮最多提示几种颜色（每种一颗）。 */
 export const IDLE_HINT_MAX_COLORS = 3;
-/** 静止蓝环透明度（`reduceMotion` 用同一值，不另做呼吸）。 */
+/** 静止蓝环透明度（旧默认留档；现由 `IDLE_HINT_STYLES[HINT_STYLE_TIER]` 接管）。 */
 export const IDLE_HINT_ALPHA = 0.85;
+
+/* ─────────────────────────────────────────────────────────────────────
+ * [2026-12-20 用户裁定] 闲置提示 & 落子提示双档实现（方案 A / B 一键切换）。
+ * 默认先落 `'A'`（温和强化）；后续如需增强，直接改为 `'B'`（强提示档）。
+ * 均属表现层动效参数 ⇒ 落 `tuning`，⛔ 不进 `systems-index §3`（K-012 / K-052）。
+ */
+
+export type HintStyleTier = 'A' | 'B';
+
+/** 当前启用的提示强度档位：`'A'` 温和强化（默认）| `'B'` 强提示档。 */
+export const HINT_STYLE_TIER: HintStyleTier = 'A';
+
+export interface IdleHintStyleSpec {
+  readonly periodMs: number;
+  readonly alphaMin: number;
+  readonly alphaMax: number;
+  readonly alphaStatic: number;
+  readonly sizeScale: number;
+  readonly haloLineWidth: number;
+  readonly haloAlphaScale: number;
+  readonly mainLineWidth: number;
+  readonly pulseEnabled: boolean;
+  readonly pulsePeriodMs: number;
+  readonly pulseExpand: number;
+  readonly pulseAlphaMax: number;
+  readonly pulseLineWidth: number;
+}
+
+export const IDLE_HINT_STYLES: Readonly<Record<HintStyleTier, IdleHintStyleSpec>> = {
+  A: {
+    periodMs: 1200,
+    alphaMin: 0.65,
+    alphaMax: 1,
+    alphaStatic: 1,
+    sizeScale: 1.04,
+    haloLineWidth: 6,
+    haloAlphaScale: 0.72,
+    mainLineWidth: 3.5,
+    pulseEnabled: false,
+    pulsePeriodMs: 1400,
+    pulseExpand: 0.24,
+    pulseAlphaMax: 0.65,
+    pulseLineWidth: 2.2,
+  },
+  B: {
+    periodMs: 1100,
+    alphaMin: 0.72,
+    alphaMax: 1,
+    alphaStatic: 1,
+    sizeScale: 1.05,
+    haloLineWidth: 7.5,
+    haloAlphaScale: 0.85,
+    mainLineWidth: 4.2,
+    pulseEnabled: true,
+    pulsePeriodMs: 1400,
+    pulseExpand: 0.24,
+    pulseAlphaMax: 0.65,
+    pulseLineWidth: 2.2,
+  },
+};
+
+export interface FocusRingStyleSpec {
+  readonly periodMs: number;
+  readonly alphaMin: number;
+  readonly alphaMax: number;
+  readonly alphaStatic: number;
+  readonly sizeScale: number;
+  readonly sizePulseGain: number;
+  readonly fillAlpha: number;
+  readonly fillScale: number;
+  readonly haloLineWidth: number;
+  readonly haloAlphaScale: number;
+  readonly mainLineWidth: number;
+}
+
+export const FOCUS_RING_STYLES: Readonly<Record<HintStyleTier, FocusRingStyleSpec>> = {
+  A: {
+    periodMs: 1000,
+    alphaMin: 0.58,
+    alphaMax: 1,
+    alphaStatic: 0.92,
+    sizeScale: 1.02,
+    sizePulseGain: 0,
+    fillAlpha: 0.14,
+    fillScale: 0.94,
+    haloLineWidth: 5.5,
+    haloAlphaScale: 0.62,
+    mainLineWidth: 3.5,
+  },
+  B: {
+    periodMs: 900,
+    alphaMin: 0.62,
+    alphaMax: 1,
+    alphaStatic: 0.95,
+    sizeScale: 1.0,
+    sizePulseGain: 0.06,
+    fillAlpha: 0.24,
+    fillScale: 0.96,
+    haloLineWidth: 6.5,
+    haloAlphaScale: 0.78,
+    mainLineWidth: 4.0,
+  },
+};
 
 /* ─────────────────────────────────────────────────────────────────────
  * [WXG-T-1149 · TODO-FLOW-04] 非阻塞分路径轻抛微弧飞入。

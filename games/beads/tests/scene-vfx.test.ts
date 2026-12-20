@@ -18,6 +18,8 @@ import {
   BEAD_PITCH,
   CLEAR_PANEL_DELAY_MS,
   FLIGHT_TRAY_TO_BOARD_MS,
+  FOCUS_RING_STYLES,
+  HINT_STYLE_TIER,
   IRON_REDUCE_MOTION_MS,
   HUD_BAND,
   SELECT_LIFT_MS,
@@ -646,10 +648,16 @@ describe('§5 选中抬起 · 格级分离影（`bead-visual-style-spec §11.6`�
     }
 
     // ② 抬起：rect 不变、circle +1
-    // [WXG-T-1146] 选中锚建起 ⇒ Focus Dim 呼吸环（stroke-only rect，§3.3 设计新增）合法入场；
-    // 本判据服务的是**坑底/珠面几何**（fill rect）⇒ 计数排除描边环族（封箱静态未选中帧仍零新图元）。
+    // [WXG-T-1146] 选中锚建起 ⇒ Focus Dim 呼吸环合法入场；
+    // [2026-12-20 双档 A/B] `drawFocusTargetRing` 另画同色内衬填充（宽 = `gridCell * fillScale`），
+    // 本判据服务的是**坑底/珠面几何**（fill rect）⇒ 计数排除描边环与落子提示内衬（封箱静态未选中帧仍零新图元）。
+    const focusFillW = snap0.gridCell * FOCUS_RING_STYLES[HINT_STYLE_TIER].fillScale;
     const fillRects = (cs: readonly DrawCommand[]): number =>
-      cs.filter((c) => c.kind === 'rect' && !(c as unknown as { stroke?: string }).stroke).length;
+      cs.filter(
+        (c) => c.kind === 'rect'
+          && !(c as unknown as { stroke?: string }).stroke
+          && Math.abs(c.w - focusFillW) > 1e-6,
+      ).length;
     const rectsBefore = fillRects(renderSnap(snap0));
     const circlesBefore = renderSnap(snap0).filter((c) => c.kind === 'circle').length;
     const polysBefore = renderSnap(snap0).filter((c) => c.kind === 'polygon').length;

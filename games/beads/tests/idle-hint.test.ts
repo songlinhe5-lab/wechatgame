@@ -15,10 +15,12 @@ import { pickIdleHints, isPickInBand, type IdleHintPick } from '../src/systems/i
 import {
   DESIGN_W,
   HUD_BAND,
-  IDLE_HINT_ALPHA,
+  FOCUS_RING_STYLES,
+  HINT_STYLE_TIER,
   IDLE_HINT_DELAY_MS,
   IDLE_HINT_MAX_COLORS,
   IDLE_HINT_REPEAT_MS,
+  IDLE_HINT_STYLES,
   PUZZLE_BAND,
   TRAY_BAND,
   TRAY_COLS,
@@ -261,12 +263,13 @@ function render(h: Harness): RenderModel {
   return builder.end();
 }
 
-/** 闲置静止环图元 = `rect` + `hintBlue` + 常量 alpha（⛔ 不走 `hintAlpha` 呼吸）。 */
+/** [2026-12-20 双档 A/B] 闲置提示主蓝环图元 = `rect` + `hintBlue` + 当前档位主线宽（不含白衬与 B 档脉冲框）。 */
 function idleRings(model: RenderModel) {
+  const style = IDLE_HINT_STYLES[HINT_STYLE_TIER];
   return model.commands.filter(
     (c) => c.kind === 'rect'
       && c.stroke === DEFAULT_PALETTE.hintBlue
-      && c.alpha === IDLE_HINT_ALPHA,
+      && c.lineWidth === style.mainLineWidth,
   );
 }
 
@@ -319,7 +322,7 @@ describe('[WXG-T-1173 · spec §6] 闲置时钟与静止环（game 级）', () =
     expect(snap.traySelected).toBe(-1);
     expect(new Set(pickedColors(g, 2)).size).toBe(2);
     const rings = idleRings(render(h));
-    expect(rings).toHaveLength(2); // 过滤器已钉住 alpha === IDLE_HINT_ALPHA（不呼吸）
+    expect(rings).toHaveLength(2); // 双层环主蓝环（线宽命中当前档位 A/B）
 
     const p = boardPoint(snap, 0, 0);
     h.game.tapDesign(p.x, p.y);
@@ -567,5 +570,22 @@ describe('[WXG-T-1173 · spec §6] 闲置时钟与静止环（game 级）', () =
       -1, -1, -1, -1, -1, -1, -1, -1, -1,
     ]);
     expect(idleRings(render(h))).toHaveLength(0);
+  });
+
+  it('S7b 双档 A/B 风格表齐全且频率均 ≤ 3Hz（默认启用 A 档）', () => {
+    expect(HINT_STYLE_TIER).toBe('A');
+    for (const tier of ['A', 'B'] as const) {
+      const idle = IDLE_HINT_STYLES[tier];
+      const focus = FOCUS_RING_STYLES[tier];
+      expect(1000 / idle.periodMs).toBeLessThanOrEqual(3);
+      expect(1000 / focus.periodMs).toBeLessThanOrEqual(3);
+      expect(idle.mainLineWidth).toBeGreaterThan(2);
+      expect(focus.mainLineWidth).toBeGreaterThan(2);
+      expect(idle.haloLineWidth).toBeGreaterThan(idle.mainLineWidth);
+      expect(focus.haloLineWidth).toBeGreaterThan(focus.mainLineWidth);
+    }
+    expect(IDLE_HINT_STYLES.A.pulseEnabled).toBe(false);
+    expect(IDLE_HINT_STYLES.B.pulseEnabled).toBe(true);
+    expect(FOCUS_RING_STYLES.B.mainLineWidth).toBeGreaterThan(FOCUS_RING_STYLES.A.mainLineWidth);
   });
 });
