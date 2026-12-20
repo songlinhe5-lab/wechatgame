@@ -26,7 +26,7 @@ import {
   CLEAR_BUTTON_WIDTHS,
   CLEAR_CONTENT_BAND,
   CLEAR_STAR_STEP_MS,
-  COMBO_STREAK_TIERS,
+  FLOW_COMBO_TIERS,
   flowComboTierForStreak,
   liveDesignHeight,
   tierSecondsFor,
@@ -35,7 +35,6 @@ import { computeCustomRowDialogLayout, type DialogBox, type DialogLayout } from 
 import type { GameMode } from '../game/state.js';
 import { rectContains, type PanelRect } from './pause-panel.js';
 import { ResultPanelClock } from './result-panel.js';
-import { tierForStreak } from './sprint.js';
 import { fnv1a32 } from './daily-challenge.js';
 import type { ModalPhase } from '@wxgame/framework';
 
@@ -203,13 +202,15 @@ export function artisanSpeedTargetSec(levelTime: number, starTierK?: readonly nu
 const ARTISAN_ORDER_COPY: Readonly<Record<'no-powerup' | 'no-expand' | 'combo-flow', { title: string; desc: string }>> = {
   'no-powerup': { title: '空手成画', desc: '不用道具通关' },
   'no-expand': { title: '小盘巧手', desc: '托盘不扩容通关' },
-  'combo-flow': { title: '行云流水', desc: '单局连击达7次' },
+  'combo-flow': { title: '行云流水', desc: '单局连击达32颗' },
 };
 
 /**
  * 按关卡确定性派单（同关恒定，零 `Math.random`）：
  * - `speed-master` 在 `ARTISAN_SPEED_EXEMPT_UIDS` 命中关被剔除；
- * - `combo-flow` 在 `fillableTotal < COMBO_STREAK_TIERS[2]`（= 7，连击不可能达档）时剔除；
+ * - `combo-flow` 在 `fillableTotal < FLOW_COMBO_TIERS[1]`（= 32，连击不可能达档）时剔除
+ *   （`[WXG-T-1349]` 口径换代留档 K-053：旧式用冲刺 `COMBO_STREAK_TIERS[2]`=7 + `tierForStreak>=3`，
+ *   与逐颗归位计数的心流四阶脱钩 ⇒ 校准至 Lv2「一气呵成」= 32 颗）；
  * - 候选恒非空（`no-powerup` / `no-expand` 永不剔除）。
  */
 export function artisanOrderForLevel(
@@ -225,7 +226,7 @@ export function artisanOrderForLevel(
     if (
       kind === 'combo-flow' &&
       fillableTotal !== undefined &&
-      fillableTotal < COMBO_STREAK_TIERS[2]!
+      fillableTotal < FLOW_COMBO_TIERS[1]!
     ) {
       continue;
     }
@@ -255,7 +256,7 @@ export function evaluateArtisanOrder(order: ArtisanOrderSpec, ctx: ArtisanOrderR
       ctx.clearElapsed <= order.speedTargetSec
     );
   }
-  return tierForStreak(ctx.maxPlaceCombo) >= 3;
+  return flowComboTierForStreak(ctx.maxPlaceCombo) >= 2;
 }
 
 /**

@@ -536,10 +536,11 @@ describe('WXG-T-1205 · spec §6-7：边界 / 空状态 / 越界与守卫', () =
     const out2 = newOut();
     expect(pickBestNextHint(g2, new Tray(6), 0, out2)).toBe(true);
     expect(out2).toEqual({ kind: 'board', row: 0, col: 0, slot: -1, colorIdx: 2 });
-    // ③ 闭环挖洞：bead5 的底色 1 被错位珠色 1 持有；bead 色无洞 ⇒ 档②不可见；freeCount>0 才进。
-    const g3 = new BeadGrid(['13']);
-    g3.fill(0, 0, 5); // bead5 压 base1
-    g3.fill(0, 1, 1); // bead1 压 base3（⇒ 错位珠色位图含 1 = bead5 的底色）
+    // ③ 闭环挖洞（`[WXG-T-1349]` 守卫收紧 = [WXG-T-1318] 双色交换环）：bead5/base1 与
+    // bead1/base5 成对互落；bead 色无洞 ⇒ 档②不可见；freeCount>0 才进。
+    const g3 = new BeadGrid(['15']);
+    g3.fill(0, 0, 5); // bead5 压 base1（对方 bead1 正坐 base5 ⇒ 交换环成立）
+    g3.fill(0, 1, 1); // bead1 压 base5（同环另一腿）
     const out3 = newOut();
     expect(pickBestNextHint(g3, new Tray(6), 0, out3)).toBe(true);
     expect(out3).toEqual({ kind: 'board', row: 0, col: 0, slot: -1, colorIdx: 5 });
@@ -556,10 +557,11 @@ describe('WXG-T-1205 · spec §6-7：边界 / 空状态 / 越界与守卫', () =
   it('[T-Fix-01] 档② 优先于档③：(0,0) 档③闭环珠不得压过 (1,0) 档②直填珠；无解 ⇒ out 重置', () => {
     // 同盘：行主序靠前的 (0,0) 是档③闭环候选，靠后的 (1,0) 是档②可直填候选
     //（空格 (1,1) base2）⇒ 必选 (1,0)。旧实现档②③同循环早退 ⇒ 倒挂返回 (0,0)。
-    const g = new BeadGrid(['12', '12']);
-    g.fill(0, 0, 5); // bead5 压 base1：档③候选（底色 1 被错位珠色 1 持有）
-    g.fill(0, 1, 1); // bead1 压 base2：错位珠色 1 见证（无空 base1 ⇒ 自身不成档②）
-    g.fill(1, 0, 2); // bead2 压 base1：档②候选
+    const g = new BeadGrid(['12', '12', '53']);
+    g.fill(0, 0, 5); // bead5 压 base1：档③候选（(2,0) 的 bead1 正坐 base5 ⇒ 双色交换环）
+    g.fill(0, 1, 1); // bead1 压 base2：错位见证（无空 base1 ⇒ 自身不成档②）
+    g.fill(1, 0, 2); // bead2 压 base1：档②候选（空格 (1,1) base2）
+    g.fill(2, 0, 1); // bead1 压 base5：与 (0,0) 成交换环对腿
     const out = newOut();
     expect(pickBestNextHint(g, new Tray(6), 0, out)).toBe(true); // freeCount 6 > 0
     expect(out).toEqual({ kind: 'board', row: 1, col: 0, slot: -1, colorIdx: 2 });

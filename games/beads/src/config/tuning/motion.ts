@@ -910,6 +910,42 @@ export const LOCATE_PULSE_MS = 700;
 export const LOCATE_HINT_COOLDOWN_MS = 4000;
 
 /* ─────────────────────────────────────────────────────────────────────
+ * [WXG-T-1349 · beads-v4-flow-modifiers-and-hint-core spec §3.3] 寻珠驻留、告急
+ * 声景与出错轻提示表现常量。判例同 `WRONG_FX_MS` / `LOCATE_PULSE_MS`（K-052）：
+ * 本组只决定**表现反馈何时出现/多响**，不决定 `bead:placed` 在哪一帧 ⇒ 落 `tuning`，
+ * ⛔ 不进 `systems-index §3`。纯追加，零覆写既有常量。
+ */
+
+/** 寻珠脉冲收拢（`LOCATE_PULSE_MS`）后的驻留时长（驻留期内有效操作清零）。 */
+export const LOCATE_HOLD_MS = 1200;
+/** 告急视觉阈值 = 关长比例（钳 `[MIN, MAX]` 秒，四舍五入）。 */
+export const URGENT_VISUAL_RATIO = 0.10;
+export const URGENT_VISUAL_MIN_S = 10;
+export const URGENT_VISUAL_MAX_S = 20;
+/** `urgentVisual` 退出迟滞（防抖：剩余回到阈值 + 本值秒才解除，⛔ 加时跳档闪烁）。 */
+export const URGENT_VISUAL_HYSTERESIS_S = 2;
+/** `urgentSprint` 门槛（告急段内剩余 ≤ 本值秒 ⇒ 冲刺态视觉）。 */
+export const URGENT_SPRINT_S = 5;
+/** 选中态连错本次数 ⇒ 当场轻环同色最近空格（废 20s 退避后的直给提示）。 */
+export const ERROR_HINT_WRONG_STREAK = 2;
+/** 无选中态连点已就位珠/空槽本次数 ⇒ 轻亮 1 颗可动错位珠。 */
+export const ERROR_HINT_BLIND_STREAK = 3;
+/** 收官期判据：`remainingUnplaced` ≤ 本值 ⇒ 落子音阶基调 +1 档（钳数组尾）。 */
+export const ENDGAME_AUDIO_UNPLACED_MAX = 10;
+/** 告急段 BGM 退让音量（`setBgmDuck(true)` 目标；解除回 1）。 */
+export const URGENT_BGM_DUCK_VOLUME = 0.85;
+/** 单色齐备深红烫环时长（`armColorCompleteRing` 单峰 0→1）。 */
+export const COLOR_COMPLETE_RING_MS = 380;
+
+/**
+ * 告急视觉阈值秒（纯函数）：`clamp(round(timeTotal × 0.10), 10, 20)`；
+ * 负输入钳 0 后参与（返地板 10s）。调用方：`snapshot-projection` 告急腿。
+ */
+export function visualUrgentThresholdSec(timeTotal: number): number {
+  return Math.min(URGENT_VISUAL_MAX_S, Math.max(URGENT_VISUAL_MIN_S, Math.round(Math.max(0, timeTotal) * URGENT_VISUAL_RATIO)));
+}
+
+/* ─────────────────────────────────────────────────────────────────────
  * [WXG-T-1285 · beads-phase2-impact-and-flight-feel] 阶段 2 感官升级包 A 表现层动效常量
  * （spec §3.1）。判例同 `WRONG_FX_MS` / `LOCATE_PULSE_MS`（K-052）：这组毫秒只决定
  * **表现反馈何时出现**，不决定 `bead:placed` 在哪一帧 ⇒ 落 `tuning`，

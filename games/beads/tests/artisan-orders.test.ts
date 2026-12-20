@@ -49,7 +49,7 @@ import {
   type ArtisanOrderRunContext,
   type ArtisanOrderSpec,
 } from '../src/systems/clear-panel.js';
-import { tierForStreak } from '../src/systems/sprint.js';
+import { flowComboTierForStreak } from '../src/config/tuning.js';
 import { difficultyOf } from '../src/game/difficulty.js';
 import { createBeadsHarness, simpleTestLevel, starsLedger } from './helpers.js';
 import { buildBeadsFrame, CALM_SETTLE_HINT } from '../src/view/view-model.js';
@@ -188,7 +188,7 @@ const satisfiedCtx = (over: Partial<ArtisanOrderRunContext> = {}): ArtisanOrderR
   powerupsUsed: 0,
   trayExpanded: false,
   clearElapsed: 1,
-  maxPlaceCombo: 7,
+  maxPlaceCombo: 32,
   ...over,
 });
 
@@ -210,13 +210,13 @@ describe('[WXG-T-1231] Scenario 1 · 确定性派单与 4 类判定边界', () =
     expect([...kinds].sort(), '全池 4 类订单零退化单类').toEqual([...ARTISAN_ORDER_KINDS].sort());
   });
 
-  it('fillableTotal < 7 绝不派行云流水（候选剔除后仍非空）', () => {
+  it('fillableTotal < 32（`[WXG-T-1349]` 校准至 FLOW_COMBO_TIERS[1]）绝不派行云流水（候选剔除后仍非空）', () => {
     for (let i = 0; i < 64; i += 1) {
-      const order = artisanOrderForLevel(`tiny-${i}`, 100, undefined, 6);
+      const order = artisanOrderForLevel(`tiny-${i}`, 100, undefined, 31);
       expect(order.kind, `tiny-${i}`).not.toBe('combo-flow');
     }
     // 候选恒非空：豁免 + 小盘同时命中也不得抛错/返回 undefined。
-    const order = artisanOrderForLevel('edge', 100, undefined, 6);
+    const order = artisanOrderForLevel('edge', 100, undefined, 31);
     expect(order.kind).toBeDefined();
     expect(order.title).not.toBe('');
   });
@@ -268,10 +268,10 @@ describe('[WXG-T-1231] Scenario 1 · 确定性派单与 4 类判定边界', () =
     expect(evaluateArtisanOrder(noExpand, satisfiedCtx())).toBe(true);
     expect(evaluateArtisanOrder(noExpand, satisfiedCtx({ trayExpanded: true }))).toBe(false);
 
-    const combo: ArtisanOrderSpec = { kind: 'combo-flow', title: '行云流水', desc: '单局连击达7次' };
-    expect(evaluateArtisanOrder(combo, satisfiedCtx())).toBe(true);
-    expect(evaluateArtisanOrder(combo, satisfiedCtx({ maxPlaceCombo: 6 })), '差 1 连不达档').toBe(false);
-    expect(tierForStreak(6)).toBe(2);
+    const combo: ArtisanOrderSpec = { kind: 'combo-flow', title: '行云流水', desc: '单局连击达32颗' };
+    expect(evaluateArtisanOrder(combo, satisfiedCtx()), '32 颗 = 心流 Lv2 判真').toBe(true);
+    expect(evaluateArtisanOrder(combo, satisfiedCtx({ maxPlaceCombo: 31 })), '差 1 连不达档').toBe(false);
+    expect(flowComboTierForStreak(31)).toBe(1);
   });
 
   it('结算木牌文案：空标题零命令 / 首通「订单达成」/ 复达「徽记」', () => {
