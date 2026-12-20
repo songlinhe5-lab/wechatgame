@@ -17399,3 +17399,15 @@ tick 18.1  引 3.5  空 16.4 ms
 - **目标与范围**：按用户拍板方案 1，编写 `games/beads/design/gdd/craft-stamps.md`（S12 手艺印章与工坊执照 v1.0），严格遵循 `wxgame-gdd-writer` 八节模板，不落业务代码、零修改 `systems-index.md §3` 冻结常量。
 - **核心设计**：① 维持现役 16 枚 525 豆池与 3,200 豆收费工艺画框双轨隔离（防经济膨胀与 D30 买穿日提前）；② 满册 4 枚可装配「工坊印记」（定心印 / 行云印 +8% 纯荣誉工坊分 / 匠器印每日免费刷新备料单 / 猫掌印 1 颗私藏备用心）；③ 4 档匠阶（4/8/12/16 枚：槽 1、单次装扮 9 折券、槽 2、大匠金泥火漆印与独立荣誉木框）；④ 解锁即时反馈（结算内嵌盖章行复用 `sfx_new_best` + 回厅合并条幅 + 幂等防重播）、16 枚差异程序化印文、未解锁 `jumpTarget` 直跳路由与明信片落款；⑤ 一期扁平预留可选存档字段（不升 `META_SAVE_VERSION`），二/三期零迁移扩展；⑥ 验收判据 `CS-01..CS-12`。
 - **产出**：`games/beads/design/gdd/craft-stamps.md`。
+
+## WXG-T-1346
+
+- **目标与范围**：0 期包 0A · 心流修饰器逻辑基建与提示核心拆雷（`beads-phase0-flow-modifiers-core`，Base `924f8b42dd1eaac96cc830b0406660fb77a9f513`；与包 0B `WXG-T-1347` 文件白名单零交集并行）。依据 `production/plans/2026-12-20-beads-progression-hint-powerup-vfx-plan.md §2–§3` 落盘交接三件套，不改动任何业务代码。
+- **核心契约**：新建 `games/beads/src/systems/flow-modifiers.ts`（`RunFlowModifiers` / `FLOW_MODIFIER_CLAMPS` / `FLOW_MODE_POLICY` / `DEFAULT_RUN_FLOW_MODIFIERS` / `clampRunFlowModifiers` / `resolveRunFlowModifiers`）；`BeadsGame` 持有 `_flowMods` 并暴露 `setFlowModifiers`；新增显式 `_idlePenalized` 替代 `_idleNeedMs === IDLE_HINT_DELAY_MS` 判定；寻珠冷却归一分母改为 `locateHintCooldownTotalMs`；`Lv0–Lv2` 连击窗预留 `+lowMidComboGraceSec`（`Lv3/Lv4` 硬短路 `+0`）；快照 play 片透出 `hintStyleTier`（残局/濒满槽动态升 `'B'`）。零修改 `systems-index.md §3`、`timer.ts` 与任何视图文件。
+- **交接资产**：`production/specs/beads-phase0-flow-modifiers-core/{spec,tasks,checklist}.md`。
+
+## WXG-T-1347
+
+- **目标与范围**：0 期包 0B · 提示清晰度、倒计时剪影外轮廓告急与 Harness UI/UE 对比探针（`beads-phase0-hint-urgent-ui`，Base `924f8b42dd1eaac96cc830b0406660fb77a9f513`；与包 0A `WXG-T-1346` 文件白名单零交集并行）。用户 2026-12-20 拍板 Q1=甲：保留 `systems-index.md §3` 音频 `TIMER_URGENT_T = 10` 不动，表现层视觉告急独立走 `clamp(round(timeTotal * 0.10), 10, 20)`（同 `TIMER_CALM_FRAC` 判例）。
+- **核心契约**：`motion.ts` 新增表现层视觉告急常量与零分配标量函数 `visualUrgentThresholdSec` / `urgentClockScale` / `urgentClockAngleRad`；`bead-outline.ts` 复用 `_boardCache` 新增 `drawBoardUrgentOutline`（`back: true` 珊瑚红 1Hz 呼吸，珠面零覆盖）；`play-page.ts` 接入放大态屏幕左右极轻红晕、闹钟每秒单拍 `1.14×` 与 `±10°` 钟摆轻晃（300ms 停稳，D1 静退且 `angleRad === 0`）、`locatePulse` 与挡路豆暖白外衬、`snap.hintStyleTier` 兼容读取及 dev-only `setHintUiDebugOverrides`；`dev/harness/main.ts` 解析 `?hintTier=A|B` 与 `?forceUrgent=1`。要求默认非告急帧 `ui-golden` 13/13 零漂移。
+- **交接资产**：`production/specs/beads-phase0-hint-urgent-ui/{spec,tasks,checklist}.md`。

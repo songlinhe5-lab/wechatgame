@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "33bfc26a99327152ac4994d9d75998de29948a712eb785f1b065ce69c9467c50",
+      "sha256": "43b44e06e43a3b91ca3799d15e816916dc2ecd973deb8ed9c3514091a7860688",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 639926 17401 normal",
+          "summary": "1 production/TASKS-DETAIL.md 640620 17413 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "cc02e45cf7c3ef59e3b696ff2f4563313ea4c6ebcca0ddc06cc79b0de664cf54",
+      "sha256": "d96567d1893da0e86b9c1c8e73f97bb8c88222ba147570e0f164d673086b8903",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 618 行 / 199544 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 620 行 / 200039 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+619 · §待排（backlog，无号，立项时领取…=589+31",
+          "summary": "§WXG 任务台账（SSOT）=1+621 · §待排（backlog，无号，立项时领取…=591+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17401 行 / 639926 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17413 行 / 640620 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 127,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17402 · §WXG-T-1334=17311+7 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17414 · §WXG-T-1336=17318+7 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84319,17 +84319,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 639926,
-      "lines": 17401,
-      "sha256": "b0399dc593fd770839cef04d5fed7978d9cdf916fc7f81940f2dc02e953d9020",
+      "tokens": 640620,
+      "lines": 17413,
+      "sha256": "7c88e927da1c0b218079862de327cae445205a69af0889ab5ff4db05d5ac3d6e",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17402,
-          "tokens": 639909,
+          "endLine": 17414,
+          "tokens": 640603,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105752,22 +105752,50 @@
             "gdd",
             "craft"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1346",
+          "level": 2,
+          "startLine": 17403,
+          "endLine": 17408,
+          "tokens": 323,
+          "summary": "目标与范围：0 期包 0A · 心流修饰器逻辑基建与提示核心拆雷（beads-phase0-flow-modifiers",
+          "keywords": [
+            "WXG",
+            "beads",
+            "phase0",
+            "flow",
+            "modifiers"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1347",
+          "level": 2,
+          "startLine": 17409,
+          "endLine": 17414,
+          "tokens": 364,
+          "summary": "目标与范围：0 期包 0B · 提示清晰度、倒计时剪影外轮廓告急与 Harness UI/UE 对比探针（beads-p",
+          "keywords": [
+            "WXG",
+            "Harness",
+            "beads"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 199544,
-      "lines": 618,
-      "sha256": "ad0a13f5a2712572e954704a28356e3ff1f4bfaaea9997f44270c64326df2cc8",
+      "tokens": 200039,
+      "lines": 620,
+      "sha256": "ba3fb9c1b13348b82c3191c82eef05056278f321660b5ae17e91a985f6f429e6",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 619,
-          "tokens": 199535,
+          "endLine": 621,
+          "tokens": 200031,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -105780,8 +105808,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 589,
-          "endLine": 619,
+          "startLine": 591,
+          "endLine": 621,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -150254,6 +150282,994 @@
           "startLine": 107,
           "endLine": 143,
           "tokens": 1611,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase0-flow-modifiers-core/checklist.md",
+      "tokens": 576,
+      "lines": 31,
+      "sha256": "6632875c9c31ed20e3454dec1cf1a7a4e0b5e986ee8bf5cfafbd6bb9240bb68a",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: Beads Phase 0A — Flow Modifiers Core",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 32,
+          "tokens": 563,
+          "summary": "关联：production/specs/beads-phase0-flow-modifiers-core/spec.md",
+          "keywords": [
+            "Checklist",
+            "Beads",
+            "Phase",
+            "Flow",
+            "Modifiers",
+            "Core"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 9,
+          "tokens": 110,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界触碰 view/、tuning/motion.",
+          "keywords": [
+            "§4",
+            "spec",
+            "view",
+            "tuning",
+            "motion",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 15,
+          "tokens": 117,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与微信小游戏",
+            "性能"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 24,
+          "tokens": 127,
+          "summary": "[ ] flow-modifiers.test.ts 与回归用例完整断言了 spec.md §6 场景 1–6（未削弱既",
+          "keywords": [
+            "§6",
+            "flow",
+            "modifiers",
+            "test",
+            "spec",
+            "测试覆盖与自"
+          ]
+        },
+        {
+          "anchor": "§4 框架镜像",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 27,
+          "tokens": 33,
+          "summary": "[ ] 已执行 pnpm run framework:sync 且 framework:sync:check 通过（含新",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "check",
+            "框架镜像"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 28,
+          "endLine": 32,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase0-flow-modifiers-core/spec.md",
+      "tokens": 3467,
+      "lines": 197,
+      "sha256": "316177962e9eaab2132b8b72f142cd075852d7ca1d9c3d166174ab375f702e91",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Beads Phase 0A — Flow Modifiers Core Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 198,
+          "tokens": 3456,
+          "summary": "Feature: beads-phase0-flow-modifiers-core",
+          "keywords": [
+            "Beads",
+            "Phase",
+            "Flow",
+            "Modifiers",
+            "Core",
+            "Spec"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 14,
+          "endLine": 17,
+          "tokens": 111,
+          "summary": "将提示时间与低中阶心流微容错收口为纯数据 FlowModifier 修饰器管线，并拆除现役代码中的两处隐蔽耦合陷阱（_i",
+          "keywords": [
+            "Why",
+            "FlowModifier"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 31,
+          "tokens": 417,
+          "summary": "新增 games/beads/src/systems/flow-modifiers.ts：engine-free 纯数据",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "src",
+            "systems"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 32,
+          "endLine": 139,
+          "tokens": 1533,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 `games/beads/src/systems/flow-modifiers.ts`",
+          "level": 3,
+          "startLine": 34,
+          "endLine": 116,
+          "tokens": 863,
+          "summary": "",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "systems",
+            "flow",
+            "modifiers"
+          ]
+        },
+        {
+          "anchor": "§3.2 `games/beads/src/game/beads-game.ts`",
+          "level": 3,
+          "startLine": 117,
+          "endLine": 131,
+          "tokens": 411,
+          "summary": "新增私有字段 private _flowMods: RunFlowModifiers = DEFAULT_RUN_FLO",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "private",
+            "flowMods"
+          ]
+        },
+        {
+          "anchor": "§3.3 `state.ts` / `snapshot-shards.ts` / `snapshot-projection.ts`",
+          "level": 3,
+          "startLine": 132,
+          "endLine": 139,
+          "tokens": 217,
+          "summary": "BeadsSnapshot 新增 hintStyleTier: HintStyleTier；createPlayShar",
+          "keywords": [
+            "state.ts",
+            "snapshot-shards.ts",
+            "snapshot-projection.ts",
+            "state",
+            "snapshot",
+            "shards"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 140,
+          "endLine": 165,
+          "tokens": 342,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 142,
+          "endLine": 146,
+          "tokens": 53,
+          "summary": "games/beads/src/systems/flow-modifiers.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "systems",
+            "flow",
+            "modifiers"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 147,
+          "endLine": 159,
+          "tokens": 148,
+          "summary": "games/beads/src/game/beads-game.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "允许修改"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 160,
+          "endLine": 165,
+          "tokens": 123,
+          "summary": "⛔ games/beads/src/view/、games/beads/src/config/tuning/motion",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "config",
+            "tuning"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 166,
+          "endLine": 172,
+          "tokens": 113,
+          "summary": "❌ 任何 UI/UE 视图绘制改动、倒计时外轮廓告急与 Harness 探针（归 0B WXG-T-1347）",
+          "keywords": [
+            "Out",
+            "Scope",
+            "Harness",
+            "WXG",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 173,
+          "endLine": 198,
+          "tokens": 631,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario 1: 默认零回归主路径",
+          "level": 3,
+          "startLine": 175,
+          "endLine": 178,
+          "tokens": 92,
+          "summary": "WHEN 未调用 setFlowModifiers（或注入 DEFAULT_RUN_FLOW_MODIFIERS）",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "setFlowModifiers",
+            "DEFAULT_RUN_FLOW_MODIFIERS",
+            "默认零回归主",
+            "路径"
+          ]
+        },
+        {
+          "anchor": "§Scenario 2: 动态修饰器生效与冷却条归一化",
+          "level": 3,
+          "startLine": 179,
+          "endLine": 182,
+          "tokens": 115,
+          "summary": "WHEN 注入 { idleDelayMs: 3000, idleEndgameDelayMs: 2500, idleE",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "idleDelayMs",
+            "idleEndgameDelayMs",
+            "idleE",
+            "动态修饰器生"
+          ]
+        },
+        {
+          "anchor": "§Scenario 3: 边界、越界钳位与异常输入",
+          "level": 3,
+          "startLine": 183,
+          "endLine": 186,
+          "tokens": 112,
+          "summary": "WHEN 传入 idleDelayMs: 500、selectedIdleDelayMs: NaN、locateCool",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "idleDelayMs",
+            "selectedIdleDelayMs",
+            "NaN",
+            "locateCool"
+          ]
+        },
+        {
+          "anchor": "§Scenario 4: 模式隔离（榜单公平）",
+          "level": 3,
+          "startLine": 187,
+          "endLine": 190,
+          "tokens": 58,
+          "summary": "WHEN 调用 resolveRunFlowModifiers({ mode: 'daily' 'sprint', ov",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "resolveRunFlowModifiers",
+            "mode",
+            "daily",
+            "sprint"
+          ]
+        },
+        {
+          "anchor": "§Scenario 5: `_idlePenalized` 显式状态机",
+          "level": 3,
+          "startLine": 191,
+          "endLine": 194,
+          "tokens": 100,
+          "summary": "WHEN 自定义 idleDelayMs = 3000，先发生一次未选中点空进入罚时，再在残局（≤6 颗）等待",
+          "keywords": [
+            "_idlePenalized",
+            "Scenario",
+            "idlePenalized",
+            "WHEN",
+            "idleDelayMs",
+            "显式状态机"
+          ]
+        },
+        {
+          "anchor": "§Scenario 6: 3 阶动态切 `'B'` 档预置通道",
+          "level": 3,
+          "startLine": 195,
+          "endLine": 198,
+          "tokens": 65,
+          "summary": "WHEN 注入 { dynamicStrongHintOnUrgent: true, hintStyleTier: 'A",
+          "keywords": [
+            "'B'",
+            "Scenario",
+            "WHEN",
+            "dynamicStrongHintOnUrgent",
+            "true",
+            "hintStyleTier"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase0-flow-modifiers-core/tasks.md",
+      "tokens": 1203,
+      "lines": 50,
+      "sha256": "c0f7e66c863b480c55db14cc51a552cedfd2933fc3fba22d3ffee74c1ccb71e2",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: Beads Phase 0A — Flow Modifiers Core",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 51,
+          "tokens": 1191,
+          "summary": "关联 Spec：production/specs/beads-phase0-flow-modifiers-core/sp",
+          "keywords": [
+            "Tasks",
+            "Beads",
+            "Phase",
+            "Flow",
+            "Modifiers",
+            "Core"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 261,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 42,
+          "tokens": 815,
+          "summary": "[ ] Task 1: 新建纯数据修饰器模块 flow-modifiers.ts",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "flow",
+            "modifiers"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 43,
+          "endLine": 47,
+          "tokens": 16,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 48,
+          "endLine": 51,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase0-hint-urgent-ui/checklist.md",
+      "tokens": 628,
+      "lines": 32,
+      "sha256": "4a5f21e22721124e3548cb424bbcde552971e86e50d583403feae7ef642104a5",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: Beads Phase 0B — Hint Clarity & Urgent Visual UI/UE",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 33,
+          "tokens": 611,
+          "summary": "关联：production/specs/beads-phase0-hint-urgent-ui/spec.md ｜ ta",
+          "keywords": [
+            "Checklist",
+            "Beads",
+            "Phase",
+            "Hint",
+            "Clarity",
+            "Urgent"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 9,
+          "tokens": 97,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界触碰 systems/、game/、syste",
+          "keywords": [
+            "§4",
+            "spec",
+            "systems",
+            "game",
+            "syste",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5、§3.8 与性能）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 16,
+          "tokens": 170,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "§3.8",
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与性能"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖、目测对比与自动化门禁",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 25,
+          "tokens": 147,
+          "summary": "[ ] phase0-hint-urgent-ui.test.ts 完整断言了 spec.md §6 场景 1–6",
+          "keywords": [
+            "§6",
+            "phase0",
+            "hint",
+            "urgent",
+            "test",
+            "spec"
+          ]
+        },
+        {
+          "anchor": "§4 框架镜像",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 28,
+          "tokens": 21,
+          "summary": "[ ] 已执行 pnpm run framework:sync 且 framework:sync:check 通过",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "check",
+            "框架镜像"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 33,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase0-hint-urgent-ui/spec.md",
+      "tokens": 3255,
+      "lines": 157,
+      "sha256": "8daaa6ee8bfad2ea5ba0d993fd68592a100956581d63cb4defe193b46a27445b",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Beads Phase 0B — Hint Clarity & Urgent Visual UI/UE Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 158,
+          "tokens": 3240,
+          "summary": "Feature: beads-phase0-hint-urgent-ui",
+          "keywords": [
+            "Beads",
+            "Phase",
+            "Hint",
+            "Clarity",
+            "Urgent",
+            "Visual"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 19,
+          "tokens": 149,
+          "summary": "现役对局内存在三处显著的视觉感知盲区：① 倒计时告急仅靠顶栏红木牌，玩家视线锁在中部盘面时极易漏看；② locatePu",
+          "keywords": [
+            "Why",
+            "locatePu"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 20,
+          "endLine": 32,
+          "tokens": 436,
+          "summary": "修改 games/beads/src/config/tuning/motion.ts：新增表现层动态视觉告急阈值常量与纯",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "src",
+            "config"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 33,
+          "endLine": 106,
+          "tokens": 1455,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 `games/beads/src/config/tuning/motion.ts`",
+          "level": 3,
+          "startLine": 35,
+          "endLine": 76,
+          "tokens": 573,
+          "summary": "",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning",
+            "motion"
+          ]
+        },
+        {
+          "anchor": "§3.2 `games/beads/src/view/bead-outline.ts`",
+          "level": 3,
+          "startLine": 77,
+          "endLine": 81,
+          "tokens": 181,
+          "summary": "保留 drawBoardOutline(builder, snap, color) 原样零变化。",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "bead",
+            "outline"
+          ]
+        },
+        {
+          "anchor": "§3.3 `games/beads/src/view/play-page.ts`",
+          "level": 3,
+          "startLine": 82,
+          "endLine": 100,
+          "tokens": 589,
+          "summary": "新增 dev-only 钩子（Cocos 生产永不调用，判例同 setShowSafeGuides）：",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "play",
+            "page"
+          ]
+        },
+        {
+          "anchor": "§3.4 `dev/harness/main.ts`",
+          "level": 3,
+          "startLine": 101,
+          "endLine": 106,
+          "tokens": 71,
+          "summary": "仅在 isBeads && !isDialogPreview 分支下解析 URL 参数：",
+          "keywords": [
+            "dev/harness/main.ts",
+            "dev",
+            "harness",
+            "main",
+            "isBeads",
+            "isDialogPreview"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 107,
+          "endLine": 126,
+          "tokens": 226,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 109,
+          "endLine": 111,
+          "tokens": 13,
+          "summary": "games/beads/tests/phase0-hint-urgent-ui.test.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "phase0",
+            "hint",
+            "urgent"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 112,
+          "endLine": 120,
+          "tokens": 93,
+          "summary": "games/beads/src/config/tuning/motion.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning",
+            "motion"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 121,
+          "endLine": 126,
+          "tokens": 101,
+          "summary": "⛔ games/beads/src/systems/、games/beads/src/game/（归并行包 0A WXG",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "systems",
+            "game",
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 127,
+          "endLine": 132,
+          "tokens": 95,
+          "summary": "❌ FlowModifier 修饰器管线、匠艺阶 2/5/9/12/15+ 数值表、MetaState/BeadsGam",
+          "keywords": [
+            "Out",
+            "Scope",
+            "FlowModifier",
+            "MetaState",
+            "BeadsGam",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 133,
+          "endLine": 158,
+          "tokens": 559,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario 1: 动态视觉告急阈值边界",
+          "level": 3,
+          "startLine": 135,
+          "endLine": 138,
+          "tokens": 49,
+          "summary": "WHEN 调用 visualUrgentThresholdSec(timeTotal)，入参依次为 40 / 60 / ",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "visualUrgentThresholdSec",
+            "timeTotal",
+            "动态视觉告急",
+            "阈值边界"
+          ]
+        },
+        {
+          "anchor": "§Scenario 2: 默认非告急帧零回归",
+          "level": 3,
+          "startLine": 139,
+          "endLine": 142,
+          "tokens": 77,
+          "summary": "WHEN remaining > visualUrgentThresholdSec(timeTotal) 且未设 for",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "remaining",
+            "visualUrgentThresholdSec",
+            "timeTotal",
+            "for"
+          ]
+        },
+        {
+          "anchor": "§Scenario 3: 告急外轮廓、放大边晕与闹钟单拍轻摆",
+          "level": 3,
+          "startLine": 143,
+          "endLine": 146,
+          "tokens": 133,
+          "summary": "WHEN mode === 'normal'、phase === 'playing'、remaining = 12、ti",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "mode",
+            "normal",
+            "phase",
+            "playing"
+          ]
+        },
+        {
+          "anchor": "§Scenario 4: 禅意模式绝对静音/无红边",
+          "level": 3,
+          "startLine": 147,
+          "endLine": 150,
+          "tokens": 56,
+          "summary": "WHEN mode === 'zen'，即便 remaining = 5 或调用 setHintUiDebugOverr",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "mode",
+            "zen",
+            "remaining",
+            "setHintUiDebugOverr"
+          ]
+        },
+        {
+          "anchor": "§Scenario 5: 定位脉冲与挡路豆暖白底衬",
+          "level": 3,
+          "startLine": 151,
+          "endLine": 154,
+          "tokens": 87,
+          "summary": "WHEN locatePulseProgress > 0 或 blockCueOn === true",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "locatePulseProgress",
+            "blockCueOn",
+            "true",
+            "定位脉冲与挡"
+          ]
+        },
+        {
+          "anchor": "§Scenario 6: D1 减弱动效静态退化",
+          "level": 3,
+          "startLine": 155,
+          "endLine": 158,
+          "tokens": 63,
+          "summary": "WHEN snap.reduceMotion === true 且处于视觉告急态",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "snap",
+            "reduceMotion",
+            "true",
+            "减弱动效静态"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase0-hint-urgent-ui/tasks.md",
+      "tokens": 1205,
+      "lines": 57,
+      "sha256": "df1047f8fbb06e6389c6f6bbda3d10f3015251206f2abeeb63798df33630edd5",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: Beads Phase 0B — Hint Clarity & Urgent Visual UI/UE",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 58,
+          "tokens": 1189,
+          "summary": "关联 Spec：production/specs/beads-phase0-hint-urgent-ui/spec.md",
+          "keywords": [
+            "Tasks",
+            "Beads",
+            "Phase",
+            "Hint",
+            "Clarity",
+            "Urgent"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 259,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 48,
+          "tokens": 808,
+          "summary": "[ ] Task 1: 新增视觉告急与清晰度常量及零分配纯函数",
+          "keywords": [
+            "Tasks",
+            "Task"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 49,
+          "endLine": 54,
+          "tokens": 25,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 55,
+          "endLine": 58,
+          "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
