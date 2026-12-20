@@ -1,5 +1,9 @@
 # Beads Phase 0A — Flow Modifiers Core Spec
 
+> [!CAUTION]
+> ⛔ **本交接单（`WXG-T-1346`）已于 2026-12-20 取消作废，禁止任何执行端 IDE 施工。**  
+> 原因：按 v3 总蓝图深度 Review，原 v1 下限（`2000ms` / `1500ms` / `lowMidComboGraceSec`）存在提示挂机与残局漏算托盘珠漏洞。请等待风险前置单 **`WXG-T-1348`** 完结后，按替代新单 **`WXG-T-1349`**（新 0A）施工。
+
 - **Feature**: `beads-phase0-flow-modifiers-core`
 - **Task ID**: `WXG-T-1346`
 - **Target**: `beads`

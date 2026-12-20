@@ -17405,9 +17405,35 @@ tick 18.1  引 3.5  空 16.4 ms
 - **目标与范围**：0 期包 0A · 心流修饰器逻辑基建与提示核心拆雷（`beads-phase0-flow-modifiers-core`，Base `924f8b42dd1eaac96cc830b0406660fb77a9f513`；与包 0B `WXG-T-1347` 文件白名单零交集并行）。依据 `production/plans/2026-12-20-beads-progression-hint-powerup-vfx-plan.md §2–§3` 落盘交接三件套，不改动任何业务代码。
 - **核心契约**：新建 `games/beads/src/systems/flow-modifiers.ts`（`RunFlowModifiers` / `FLOW_MODIFIER_CLAMPS` / `FLOW_MODE_POLICY` / `DEFAULT_RUN_FLOW_MODIFIERS` / `clampRunFlowModifiers` / `resolveRunFlowModifiers`）；`BeadsGame` 持有 `_flowMods` 并暴露 `setFlowModifiers`；新增显式 `_idlePenalized` 替代 `_idleNeedMs === IDLE_HINT_DELAY_MS` 判定；寻珠冷却归一分母改为 `locateHintCooldownTotalMs`；`Lv0–Lv2` 连击窗预留 `+lowMidComboGraceSec`（`Lv3/Lv4` 硬短路 `+0`）；快照 play 片透出 `hintStyleTier`（残局/濒满槽动态升 `'B'`）。零修改 `systems-index.md §3`、`timer.ts` 与任何视图文件。
 - **交接资产**：`production/specs/beads-phase0-flow-modifiers-core/{spec,tasks,checklist}.md`。
+- **取消记录（2026-12-20）**：⛔ 已取消作废禁止施工；原 v1 下限（`2000/1500ms` / `lowMidComboGraceSec`）与旧残局口径存在提示挂机漏洞，已由 **`WXG-T-1349`**（Wave 1-A，对齐 v3 §5）替代。
 
 ## WXG-T-1347
 
 - **目标与范围**：0 期包 0B · 提示清晰度、倒计时剪影外轮廓告急与 Harness UI/UE 对比探针（`beads-phase0-hint-urgent-ui`，Base `924f8b42dd1eaac96cc830b0406660fb77a9f513`；与包 0A `WXG-T-1346` 文件白名单零交集并行）。用户 2026-12-20 拍板 Q1=甲：保留 `systems-index.md §3` 音频 `TIMER_URGENT_T = 10` 不动，表现层视觉告急独立走 `clamp(round(timeTotal * 0.10), 10, 20)`（同 `TIMER_CALM_FRAC` 判例）。
 - **核心契约**：`motion.ts` 新增表现层视觉告急常量与零分配标量函数 `visualUrgentThresholdSec` / `urgentClockScale` / `urgentClockAngleRad`；`bead-outline.ts` 复用 `_boardCache` 新增 `drawBoardUrgentOutline`（`back: true` 珊瑚红 1Hz 呼吸，珠面零覆盖）；`play-page.ts` 接入放大态屏幕左右极轻红晕、闹钟每秒单拍 `1.14×` 与 `±10°` 钟摆轻晃（300ms 停稳，D1 静退且 `angleRad === 0`）、`locatePulse` 与挡路豆暖白外衬、`snap.hintStyleTier` 兼容读取及 dev-only `setHintUiDebugOverrides`；`dev/harness/main.ts` 解析 `?hintTier=A|B` 与 `?forceUrgent=1`。要求默认非告急帧 `ui-golden` 13/13 零漂移。
 - **交接资产**：`production/specs/beads-phase0-hint-urgent-ui/{spec,tasks,checklist}.md`。
+- **取消记录（2026-12-20）**：⛔ 已取消作废禁止施工；需补齐倒计时告急 `+2s` 迟滞防抖、E1–E3 基础提示增强与 `rank-panel.ts` 旧文案订正，已由 **`WXG-T-1350`**（Wave 1-B，对齐 v3 §4/§5）替代。
+
+## WXG-T-1348
+
+- **目标与范围**：Wave 0 风险清零（A00 定名、前 3 章库内换位调序预览与 `systems-index.md §3.14` 前 3 章首通豆梯次真源）。关联总蓝图：`production/plans/2026-12-20-beads-progression-hint-powerup-vfx-plan.md`（v3 §3 / §9）。
+- **已核销风险**：
+  - 原 P0-①（旧 0A/0B 交接单误施工）：`WXG-T-1346` / `WXG-T-1347` 已在 `TASKS.md` 与 spec 顶部正式取消作废，由 `1349` / `1350` 替代；
+  - 原 P1-③（初始集首通豆买不起入门装扮）：实测 `games/beads/src/config/tuning/menu.ts` `SKIN_PRICES_COINS` 最便宜两款台面垫为 `cool-violet` **150 豆** / `sakura-linen` **250 豆**，远低于初始集全章 3★ `450 豆` + 首日签到/备料/每日任务；
+  - 门禁预审：已查实 `tools/scripts/sync-levels-data.mjs` 无硬编码 `3+3+2+1` 校验，仅需满足门禁⑦（`BOSS_STEPS_MIN`）与门禁⑪/⑫（章内不跨两档/跃迁限制）。
+- **待拍板与交付**：① 用户拍板 A00 新名（候选：初见集 / 拾光集 / 初心匣 / 晴日集，严守 `WXG-T-1245` 不取 Boss 名）；② 产出前 3 章（A00/A01/A02）库内换位预览清单（保 `uid` 不变、过渡 Boss 微调 `≤2` 只）；③ 在 `systems-index.md §3.14` 增补前 3 章梯次首通豆表（`50% / 67% / 83%`，A03+ 维持 100%）。
+
+## WXG-T-1349
+
+- **目标与范围**：Wave 1-A 新 0 期包 0A（替代已取消 `WXG-T-1346`），与 `WXG-T-1350`（Wave 1-B）并行。待 `WXG-T-1348` 完结后重出交接包三件套。
+- **v3 核心契约**：新建 `games/beads/src/systems/flow-modifiers.ts`（`RunFlowModifiers` 全项中盘 `≥4500ms` 硬钳位、彻底移除 `lowMidComboGraceSec` 与 `flowActionScoreBonus`、新增 `locateEnabled` 与 0 阶防退坑保底参数、每日/冲刺统一固定基准）；`BeadsGame` 残局判定改为 `grid.misplacedCount + tray.occupiedCount <= idleEndgameMaxUnplaced`、显式 `_idlePenalized` 拆雷、寻珠冷却归一化分母改为 `modifiers.locateCooldownMs`、`hintStyleTier` 快照透出与 `locateHoldProgress`（1.2s 短驻留）。
+
+## WXG-T-1350
+
+- **目标与范围**：Wave 1-B 新 0 期包 0B（替代已取消 `WXG-T-1347`），与 `WXG-T-1349`（Wave 1-A）并行。待 `WXG-T-1348` 完结后重出交接包三件套。
+- **v3 核心契约**：沿用 Q1=甲零动 `systems-index.md §3` 音频 `TIMER_URGENT_T=10`，表现层视觉告急 `clamp(round(timeTotal*0.10),10,20)` 补 **`+2s` 迟滞防抖**；落地 `bead-outline.ts` 1Hz 珊瑚红呼吸、`play-page.ts` 放大态左右微光与闹钟单拍轻摆（D1 静退）；落地 **E1 自适应最小可见半径 `locatePulse`（`≥26→12px`）+ 暖白衬 + `1.2s` 短驻留锁框**、**E2 蓝青色带智能切暖金**、**E3 空落点准星 vs 挡路豆 `3px` 虚线四角折线双编码**；顺手订正 `rank-panel.ts` 旧「满分 4200」规则文案。
+
+## WXG-T-1351
+
+- **目标与范围**：Wave 2 · 1 期（依赖 `WXG-T-1348` / `1349` / `1350`）：前 3 章独立「工坊学徒研习录（0→4 阶）」、梯次首通豆与 E4–E6 进阶提示增强。
+- **核心契约**：新建 `apprentice-track.ts`（仅读前 3 章通关/星数/连击事实，绝不读取外观/皮肤购买态；老档自动毕业/落位）；首通豆按章梯次 `50%/67%/83%`（A03+ 100%，已领星档绝不倒扣）；落地 **E4 残局/寻珠 `900ms` 微聚光灯压暗罩**、**E5 `450ms` 视线牵引弧 + 放大态屏外信标色点**、**E6 0→4 阶分级视觉**；落地主界面「学徒/行囊」聚合入口与局内合并弱展示微胶囊。**零修改现役 16 枚 `CRAFT_STAMPS` 4×4 结构**。

@@ -1,5 +1,9 @@
 # Beads Phase 0B — Hint Clarity & Urgent Visual UI/UE Spec
 
+> [!CAUTION]
+> ⛔ **本交接单（`WXG-T-1347`）已于 2026-12-20 取消作废，禁止任何执行端 IDE 施工。**  
+> 原因：按 v3 总蓝图深度 Review，需补齐倒计时告急 `+2s` 迟滞防抖、E1–E3 基础提示增强及 `rank-panel.ts` 旧文案订正。请等待风险前置单 **`WXG-T-1348`** 完结后，按替代新单 **`WXG-T-1350`**（新 0B）施工。
+
 - **Feature**: `beads-phase0-hint-urgent-ui`
 - **Task ID**: `WXG-T-1347`
 - **Target**: `beads`
