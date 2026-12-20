@@ -1702,7 +1702,7 @@
     },
     "frame0": {
       "total": 1408,
-      "sha": "7a3b8dcb3a5c6ff4cec068b67297051efbbc612dc5ebd185679fc73001d6f81b"
+      "sha": "b74adb3845c7eb0b1de9ae3e2a348c5b996c68da533dc35ad7e8adf0ab053635"
     },
     "frame78": {
       "total": 1954,
@@ -1715,7 +1715,7 @@
         "containerEnd": 5,
         "text": 13
       },
-      "sha": "5fde5046675756d1738cb70a9518b19ff8f606037d86f5fc158fd89bdcfb702f",
+      "sha": "08e56485ad18d5aa7f0f67282784a20752b076b71a6557a3aa0b6d5ac5a90da9",
       "filled": 78,
       "fillableTotal": 156,
       "flow": [
@@ -3668,11 +3668,11 @@
         "{\"kind\":\"line\",\"x1\":70.01043392264673,\"y1\":1273.0251153792537,\"x2\":77.40147018273703,\"y2\":1269.9636479203332,\"stroke\":\"#7C6FD9\",\"lineWidth\":6}",
         "{\"kind\":\"circle\",\"x\":58,\"y\":1278,\"r\":13,\"fill\":\"#7C6FD9\"}",
         "{\"kind\":\"circle\",\"x\":58,\"y\":1278,\"r\":5,\"fill\":\"#FFFCF6\"}",
-        "{\"kind\":\"text\",\"x\":373,\"y\":1224,\"text\":\"第1-1关 初始集 测试关\",\"fill\":\"#FFF7E6\",\"font\":\"bold 24px sans-serif\",\"align\":\"center\",\"baseline\":\"middle\"}",
-        "{\"kind\":\"text\",\"x\":377,\"y\":1224,\"text\":\"第1-1关 初始集 测试关\",\"fill\":\"#FFF7E6\",\"font\":\"bold 24px sans-serif\",\"align\":\"center\",\"baseline\":\"middle\"}",
-        "{\"kind\":\"text\",\"x\":375,\"y\":1222,\"text\":\"第1-1关 初始集 测试关\",\"fill\":\"#FFF7E6\",\"font\":\"bold 24px sans-serif\",\"align\":\"center\",\"baseline\":\"middle\"}",
-        "{\"kind\":\"text\",\"x\":375,\"y\":1226,\"text\":\"第1-1关 初始集 测试关\",\"fill\":\"#FFF7E6\",\"font\":\"bold 24px sans-serif\",\"align\":\"center\",\"baseline\":\"middle\"}",
-        "{\"kind\":\"text\",\"x\":375,\"y\":1224,\"text\":\"第1-1关 初始集 测试关\",\"fill\":\"#5E3619\",\"font\":\"bold 24px sans-serif\",\"align\":\"center\",\"baseline\":\"middle\",\"shadow\":{\"color\":\"rgba(59,31,8,0.35)\",\"offsetX\":0,\"offsetY\":-2,\"blur\":2}}"
+        "{\"kind\":\"text\",\"x\":373,\"y\":1224,\"text\":\"第1-1关 初见集 测试关\",\"fill\":\"#FFF7E6\",\"font\":\"bold 24px sans-serif\",\"align\":\"center\",\"baseline\":\"middle\"}",
+        "{\"kind\":\"text\",\"x\":377,\"y\":1224,\"text\":\"第1-1关 初见集 测试关\",\"fill\":\"#FFF7E6\",\"font\":\"bold 24px sans-serif\",\"align\":\"center\",\"baseline\":\"middle\"}",
+        "{\"kind\":\"text\",\"x\":375,\"y\":1222,\"text\":\"第1-1关 初见集 测试关\",\"fill\":\"#FFF7E6\",\"font\":\"bold 24px sans-serif\",\"align\":\"center\",\"baseline\":\"middle\"}",
+        "{\"kind\":\"text\",\"x\":375,\"y\":1226,\"text\":\"第1-1关 初见集 测试关\",\"fill\":\"#FFF7E6\",\"font\":\"bold 24px sans-serif\",\"align\":\"center\",\"baseline\":\"middle\"}",
+        "{\"kind\":\"text\",\"x\":375,\"y\":1224,\"text\":\"第1-1关 初见集 测试关\",\"fill\":\"#5E3619\",\"font\":\"bold 24px sans-serif\",\"align\":\"center\",\"baseline\":\"middle\",\"shadow\":{\"color\":\"rgba(59,31,8,0.35)\",\"offsetX\":0,\"offsetY\":-2,\"blur\":2}}"
       ]
     },
     "legacyFlow": {

@@ -1,0 +1,61 @@
+{
+  "schema": "beads-play-asset-provenance-v1",
+  "assets": [
+    {
+      "id": "ui_powerup_hourglass",
+      "taskId": "WXG-T-1354",
+      "targetWave": "WXG-T-1356 (2A)",
+      "status": "staged_not_deployed",
+      "deployNote": "Intentional staging outside games/beads/cocos/assets/ to prevent check:assets orphan warnings. Deploy into subpackages/textures alongside POWERUP_TYPES in WXG-T-1356 and issue type=\"sprite-frame\" .meta via Cocos Creator asset-db (L1 / K-255).",
+      "figma": {
+        "fileKey": "PBIK3RbfGlfzFsAnd97ZsP",
+        "pageId": "937:71",
+        "pageName": "v4-定格沙漏与托盘皮肤参考",
+        "boardNodeId": "937:72",
+        "selectedNodeId": "937:73",
+        "alternateNodeId": "937:74",
+        "themesSectionNodeId": "937:79",
+        "themeCardNodeIds": {
+          "warm-wood-origin": "937:82",
+          "window-sakura": "937:122",
+          "celadon-ripple": "937:162",
+          "gold-stardust": "937:202"
+        }
+      },
+      "generation": {
+        "channel": "Figma MCP generate_image",
+        "model": "gpt-image-2.5-sunburst",
+        "alternateModel": "gemini-3.1-flash-image",
+        "rawSize": "1024x1024",
+        "rawPath": "games/beads/design/art/proposals/v4-hourglass-icon-20261220/hourglass_candidate_A_sunburst_raw.png",
+        "postProcess": "Exterior white floodfill + interior pillar-to-bulb gap removal (height span > 120px) + K-208 #47260D dark-walnut defringe + Lanczos fit 160x160 (6px transparent margin) + 256-color quantization with exact original RGBA alpha preserved (pngquant binary not installed in host environment; PIL FASTOCTREE+FLOYDSTEINBERG RGBA fallback verified)"
+      },
+      "outputs": {
+        "final": {
+          "path": "games/beads/design/art/final/assets/play/ui_powerup_hourglass.png",
+          "mode": "RGBA",
+          "size": "160x160",
+          "bytes": 25086,
+          "alphaZeroPct": 60.6,
+          "cornersAlphaZero": true
+        },
+        "cocosReady": {
+          "path": "games/beads/design/art/cocos-ready/ui_powerup_hourglass.png",
+          "mode": "RGBA",
+          "size": "160x160",
+          "bytes": 15247,
+          "kb": 14.89,
+          "budgetKb": 25,
+          "alphaZeroPct": 60.6,
+          "cornersAlphaZero": true
+        }
+      },
+      "referenceBoard": {
+        "note": "3期托盘皮肤/VfxTheme 配色参考板默认程序化 0 PNG，仅留存于 Figma 与 proposals/ 供 WXG-T-1357 采色。",
+        "boardPreviewPath": "games/beads/design/art/proposals/v4-hourglass-icon-20261220/figma_board_preview.png",
+        "themesOnlyPath": "games/beads/design/art/proposals/v4-hourglass-icon-20261220/tray_themes_reference_board.png",
+        "lineupPreviewPath": "games/beads/design/art/proposals/v4-hourglass-icon-20261220/preview_powerup_lineup.png"
+      }
+    }
+  ]
+}

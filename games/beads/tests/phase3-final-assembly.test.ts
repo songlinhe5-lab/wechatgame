@@ -249,7 +249,7 @@ describe('WXG-T-1335 P3-C4 · 镇店咪豆总装', () => {
         const shell = r.shell;
         const poster = (shell as unknown as {
             _posterModel(level: unknown, index: number, chapterTitle: string, beadStyle: string): { shopCat?: { visible: boolean; pose: string; styleSet?: string } };
-        })._posterModel(LEVELS[0], 1, '初始集', 'matte');
+        })._posterModel(LEVELS[0], 1, '初见集', 'matte');
         expect(poster.shopCat).toMatchObject({ visible: true, pose: 'celebrate', styleSet: 'style2' });
 
         expect(shell.startGame()).toBe(true);

@@ -368,7 +368,7 @@ describe('方案 D · 对局页暖木作坊 UI 与安全区规则', () => {
         expect(timer.y + 32).toBeLessThanOrEqual(DESIGN_H - 140 - 12);
         const levelInfo = cmds.find((c) => c.kind === 'text' && c.text.includes('小猫咪'))!;
         // 2026-12-12 用户令：普通关关标 = 「第X-X关 大关名 小关名」（X = 大关序号 / 大关内序号）
-        expect(levelInfo.text).toBe('第1-1关 初始集 小猫咪');
+        expect(levelInfo.text).toBe('第1-1关 初见集 小猫咪');
         expect(levelInfo.text).not.toContain('大关');
         expect(levelInfo.y).toBeLessThan(timer.y);
     });

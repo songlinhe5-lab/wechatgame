@@ -13,19 +13,19 @@
 
 ## Tasks
 
-- [ ] Task 1: Figma 画板创建与 AI 生成
-  - [ ] SubTask 1.1: 在 Figma `PBIK3RbfGlfzFsAnd97ZsP` 独立页生成「定格沙漏」图标（暖胡桃木+淡青瓷玻璃+暖金细沙，真透明无字无投影），留档候选与预览图
+- [x] Task 1: Figma 画板创建与 AI 生成
+  - [x] SubTask 1.1: 在 Figma `PBIK3RbfGlfzFsAnd97ZsP` 独立页生成「定格沙漏」图标（暖胡桃木+淡青瓷玻璃+暖金细沙，真透明无字无投影），留档候选与预览图
     - **目标文件**：`games/beads/design/art/proposals/v4-hourglass-icon-20261220/**`
-    - **验证命令**：人工目检与现有三道具并排对比截图
-  - [ ] SubTask 1.2: 在同画板产出 3 期 4 套托盘皮肤/光效主题配色参考卡（暖木原韵 / 晴窗樱落 / 青瓷水韵 / 金箔星尘，留档参考图供 `WXG-T-1357` 采色）
+    - **验证命令**：人工目检与现有三道具并排对比截图（`preview_powerup_lineup.png`）
+  - [x] SubTask 1.2: 在同画板产出 3 期 4 套托盘皮肤/光效主题配色参考卡（暖木原韵 / 晴窗樱落 / 青瓷水韵 / 金箔星尘，留档参考图供 `WXG-T-1357` 采色）
     - **目标文件**：`games/beads/design/art/proposals/v4-hourglass-icon-20261220/**`
-    - **验证命令**：目检 16 色珠对比度 `>= 4.5:1`
+    - **验证命令**：目检 16 色珠对比度 `>= 4.5:1`（`tray_themes_reference_board.png`）
 
-- [ ] Task 2: 抠图量化、正本/投放件落盘与 `provenance` 登记
-  - [ ] SubTask 2.1: 去白边抠图落正本 `final/assets/play/ui_powerup_hourglass.png`，`pngquant` 量化落 `cocos-ready/ui_powerup_hourglass.png`（验证 RGBA 透明通道、无黑底白边、`<= 25 KB`）
+- [x] Task 2: 抠图量化、正本/投放件落盘与 `provenance` 登记
+  - [x] SubTask 2.1: 去白边抠图落正本 `final/assets/play/ui_powerup_hourglass.png`，量化落 `cocos-ready/ui_powerup_hourglass.png`（验证 RGBA 透明通道、无黑底白边、`<= 25 KB`；注：本机未装 `pngquant`，已用 PIL `FASTOCTREE` 256 色量化 + 精确保留原始 RGBA alpha 通道）
     - **目标文件**：`games/beads/design/art/final/assets/play/ui_powerup_hourglass.png`、`games/beads/design/art/cocos-ready/ui_powerup_hourglass.png`
     - **验证命令**：`python3` 或 `file` / PNG 像素检查脚本确认四角 `alpha == 0` 与体积 `<= 25 KB`
-  - [ ] SubTask 2.2: 登记 `provenance.json` 并跑仓内资产与台账检查（零新增孤儿）
+  - [x] SubTask 2.2: 登记 `provenance.json` 并跑仓内资产与台账检查（零新增孤儿）
     - **目标文件**：`games/beads/design/art/final/assets/play/provenance.json`
     - **验证命令**：`pnpm run check:assets && pnpm run check:links && pnpm run check:tasks`
 

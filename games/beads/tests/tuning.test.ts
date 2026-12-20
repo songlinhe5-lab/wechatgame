@@ -285,10 +285,11 @@ describe('beads tuning derivation (systems-index §3 mirrors)', () => {
       // 225s ≤ 228s ⇒ 3★（边界含 ≤）；229s ⇒ 2★
       expect(computeClearStars(546 - 225, 546, 546, 1, false, [1, 0.85, 0.4176]).stars).toBe(3);
       expect(computeClearStars(546 - 229, 546, 546, 1, false, [1, 0.85, 0.4176]).stars).toBe(2);
-      // 数据侧：L00009 锁定 [1, 0.85, 0.5305] 既有契约；P2 起 A01–A07 共 60 关按 flow-v2 写入非对称三档系数。
+      // 数据侧：WXG-T-1352 依 v4.5 Q3 清除 L00009 历史特例 [1, 0.85, 0.5305] 回归标准 [1, 0.8, 0.6]；
+      // P2 起 A01–A07 共 60+ 关按 flow-v2 写入非对称三档系数。
       const withK = LEVELS_DATA.levels.filter((lv) => lv.starTierK);
       const l9 = withK.find((lv) => lv.uid === 'L00009');
-      expect(l9?.starTierK).toEqual([1, 0.85, 0.5305]);
+      expect(l9?.starTierK).toEqual([1, 0.8, 0.6]);
       expect(withK.length).toBeGreaterThanOrEqual(61);
       for (const lv of withK) {
         const k = lv.starTierK!;

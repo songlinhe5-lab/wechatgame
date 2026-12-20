@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "gameId": "beads",
-  "updatedAt": "2026-12-18T07:04:36.472Z",
+  "updatedAt": "2026-12-20T16:48:18.149Z",
   "levels": {
     "L00001": {
       "status": "confirmed",
@@ -24,29 +24,29 @@
       "updatedAt": "2026-12-18T07:04:36.472Z"
     },
     "L00005": {
-      "status": "refined",
-      "note": "轮廓不够清晰，base宽高不够\n【精修 2026-12-17 R3】金样挪用：换 L00066 苹果 24×24（+高光，N223）\n【心流档色数对齐 2026-12-17】C 4→6，base 24→32，N 223→402，M 223→402",
-      "updatedAt": "2026-12-17T14:19:54.283Z"
+      "status": "confirmed",
+      "note": "轮廓不够清晰，base宽高不够\n【精修 2026-12-17 R3】金样挪用：换 L00066 苹果 24×24（+高光，N223）\n【心流档色数对齐 2026-12-17】C 4→6，base 24→32，N 223→402，M 223→402\n【WXG-T-1352 原图重定量化 2026-12-20】29×29 N=351 C=6 time=236s；主色 47%→43.9%；F=0/K-222 守恒；soloPat=0/soloMis=0\n【目视复核确认 WXG-T-1352 2026-12-21】用户目检确认 9 关新豆面（contact-sheet / 审阅页），refined→confirmed",
+      "updatedAt": "2026-12-20T16:48:18.149Z"
     },
     "L00006": {
-      "status": "refined",
-      "note": "base宽高不够 【生图 2026-12-16】R1 定稿选 C（蝴蝶 22×22，C=3，N=216）\n【取消legacy豁免 2026-12-17】补第4色 S01 翼斑 2×2×2 块；C4/N216/M216（F=0），落简单档 [120,500]\n【心流档色数对齐 2026-12-17】C 4→9，base 22→36，N 216→564，M 216→564",
-      "updatedAt": "2026-12-17T14:19:54.283Z"
+      "status": "confirmed",
+      "note": "base宽高不够 【生图 2026-12-16】R1 定稿选 C（蝴蝶 22×22，C=3，N=216）\n【取消legacy豁免 2026-12-17】补第4色 S01 翼斑 2×2×2 块；C4/N216/M216（F=0），落简单档 [120,500]\n【心流档色数对齐 2026-12-17】C 4→9，base 22→36，N 216→564，M 216→564\n【WXG-T-1352 Figma减色重出图 2026-12-20】28×28 N=378 C=6 time=290s（节点 937:242）；F=0/K-222 守恒；soloPat=0/soloMis=0\n【目视复核确认 WXG-T-1352 2026-12-21】用户目检确认 9 关新豆面（contact-sheet / 审阅页），refined→confirmed",
+      "updatedAt": "2026-12-20T16:48:18.149Z"
     },
     "L00007": {
-      "status": "refined",
-      "note": "base宽高不够 【生图 2026-12-16】R1 定稿选 C（彩虹 22×22，C=4，N=134）\n【取消legacy豁免 2026-12-17】22×22→23×23；C4/N151/M151，落简单档 [120,500]\n【豆数范围调整 2026-12-17】base 23→28，N 151→218，M 151→218（新档位区间）\n【心流档色数对齐 2026-12-17】C 4→6，base 28→37，N 218→376，M 218→376",
-      "updatedAt": "2026-12-17T14:19:54.283Z"
+      "status": "confirmed",
+      "note": "base宽高不够 【生图 2026-12-16】R1 定稿选 C（彩虹 22×22，C=4，N=134）\n【取消legacy豁免 2026-12-17】22×22→23×23；C4/N151/M151，落简单档 [120,500]\n【豆数范围调整 2026-12-17】base 23→28，N 151→218，M 151→218（新档位区间）\n【心流档色数对齐 2026-12-17】C 4→6，base 28→37，N 218→376，M 218→376\n【WXG-T-1352 原图重定量化 2026-12-20】33×33 N=310 C=6 time=208s；F=0/K-222 守恒；soloPat=0/soloMis=0\n【目视复核确认 WXG-T-1352 2026-12-21】用户目检确认 9 关新豆面（contact-sheet / 审阅页），refined→confirmed",
+      "updatedAt": "2026-12-20T16:48:18.149Z"
     },
     "L00008": {
-      "status": "refined",
-      "note": "base宽高不够 【生图 2026-12-16】R1 定稿选 B（蘑菇屋 22×22，C=4，N=196）\n【取消legacy豁免 2026-12-17】22×22→26×26；C4/N270/M240，同时满足 A00 章内跃迁硬闸\n【心流档色数对齐 2026-12-17】C 4→9，base 26→35，N 270→500，M 240→500\n【错豆独豆程序化修复 WXG-T-1326 Stage C 2026-12-18】目标 pattern 未改；misplaced 8邻独豆 3→0；换色 2 格；F/K-222 守恒",
-      "updatedAt": "2026-12-17T23:39:39.881Z"
+      "status": "confirmed",
+      "note": "base宽高不够 【生图 2026-12-16】R1 定稿选 B（蘑菇屋 22×22，C=4，N=196）\n【取消legacy豁免 2026-12-17】22×22→26×26；C4/N270/M240，同时满足 A00 章内跃迁硬闸\n【心流档色数对齐 2026-12-17】C 4→9，base 26→35，N 270→500，M 240→500\n【错豆独豆程序化修复 WXG-T-1326 Stage C 2026-12-18】目标 pattern 未改；misplaced 8邻独豆 3→0；换色 2 格；F/K-222 守恒\n【WXG-T-1352 Figma减色重出图 2026-12-20】28×28 N=387 C=6 time=260s（节点 937:264）；F=0/K-222 守恒；soloPat=0/soloMis=0\n【目视复核确认 WXG-T-1352 2026-12-21】用户目检确认 9 关新豆面（contact-sheet / 审阅页），refined→confirmed",
+      "updatedAt": "2026-12-20T16:48:18.149Z"
     },
     "L00009": {
-      "status": "refined",
-      "note": "【取消legacy豁免 2026-12-17】盘面不动，色数6按色数硬定档落中等（tier 1），重新定价 time=301\n【心流档色数对齐 2026-12-17】C 6→13，base 30→39，N 448→757，M 448→757\n【错豆独豆程序化修复 WXG-T-1326 Stage C 2026-12-18】目标 pattern 未改；misplaced 8邻独豆 1→0；换色 2 格；F/K-222 守恒",
-      "updatedAt": "2026-12-17T23:39:39.881Z"
+      "status": "confirmed",
+      "note": "【取消legacy豁免 2026-12-17】盘面不动，色数6按色数硬定档落中等（tier 1），重新定价 time=301\n【心流档色数对齐 2026-12-17】C 6→13，base 30→39，N 448→757，M 448→757\n【错豆独豆程序化修复 WXG-T-1326 Stage C 2026-12-18】目标 pattern 未改；misplaced 8邻独豆 1→0；换色 2 格；F/K-222 守恒\n【WXG-T-1352 Figma减色重出图 2026-12-20】34×34 N=444 C=8 time=348s（节点 937:291）；清 starTierK 回 [1,0.8,0.6]；F=0/K-222 守恒；soloPat=0/soloMis=0\n【目视复核确认 WXG-T-1352 2026-12-21】用户目检确认 9 关新豆面（contact-sheet / 审阅页），refined→confirmed",
+      "updatedAt": "2026-12-20T16:48:18.149Z"
     },
     "L00012": {
       "status": "confirmed",
@@ -75,8 +75,8 @@
     },
     "L00017": {
       "status": "confirmed",
-      "note": "【豆数范围调整 2026-12-17】base 32→35，N 416→520，M 416→520（新档位区间）\n【错豆独豆程序化修复 WXG-T-1326 Stage C 2026-12-18】目标 pattern 未改；misplaced 8邻独豆 1→0；换色 2 格；F/K-222 守恒\n【重绘生珠面 WXG-T-1327 Stage D 2026-12-18】Figma 矢量管线槽位 A（897:104）写盘并重定价，A1–A4 全绿\n【目视复核确认 WXG-T-1327 2026-12-18】用户在审阅页（localhost:8931）确认 Stage D 新豆面（含 L00188 30×30 重量化+拆色 T2 修复稿），refined→confirmed",
-      "updatedAt": "2026-12-18T07:04:36.472Z"
+      "note": "【豆数范围调整 2026-12-17】base 32→35，N 416→520，M 416→520（新档位区间）\n【错豆独豆程序化修复 WXG-T-1326 Stage C 2026-12-18】目标 pattern 未改；misplaced 8邻独豆 1→0；换色 2 格；F/K-222 守恒\n【重绘生珠面 WXG-T-1327 Stage D 2026-12-18】Figma 矢量管线槽位 A（897:104）写盘并重定价，A1–A4 全绿\n【目视复核确认 WXG-T-1327 2026-12-18】用户在审阅页（localhost:8931）确认 Stage D 新豆面（含 L00188 30×30 重量化+拆色 T2 修复稿），refined→confirmed\n【WXG-T-1352 Figma减色重出图 2026-12-20】28×28 N=378 C=6 time=254s（节点 937:348）；F=0/K-222 守恒；soloPat=0/soloMis=0\n【目视复核确认 WXG-T-1352 2026-12-21】用户目检确认 9 关新豆面（contact-sheet / 审阅页），refined→confirmed",
+      "updatedAt": "2026-12-20T16:48:18.149Z"
     },
     "L00018": {
       "status": "refined",
@@ -84,14 +84,14 @@
       "updatedAt": "2026-12-17T13:52:27.103Z"
     },
     "L00019": {
-      "status": "refined",
-      "note": "【豆数范围调整 2026-12-17】base 30→33，N 437→532，M 437→532（新档位区间）\n【错豆独豆程序化修复 WXG-T-1326 Stage C 2026-12-18】目标 pattern 未改；misplaced 8邻独豆 1→0；换色 2 格；F/K-222 守恒",
-      "updatedAt": "2026-12-17T23:39:39.881Z"
+      "status": "confirmed",
+      "note": "【豆数范围调整 2026-12-17】base 30→33，N 437→532，M 437→532（新档位区间）\n【错豆独豆程序化修复 WXG-T-1326 Stage C 2026-12-18】目标 pattern 未改；misplaced 8邻独豆 1→0；换色 2 格；F/K-222 守恒\n【WXG-T-1352 原图重定量化 2026-12-20】31×31 N=474 C=9 time=351s；F=0/K-222 守恒；soloPat=0/soloMis=0\n【目视复核确认 WXG-T-1352 2026-12-21】用户目检确认 9 关新豆面（contact-sheet / 审阅页），refined→confirmed",
+      "updatedAt": "2026-12-20T16:48:18.149Z"
     },
     "L00020": {
       "status": "confirmed",
-      "note": "【错豆独豆程序化修复 WXG-T-1326 Stage C 2026-12-18】目标 pattern 未改；misplaced 8邻独豆 2→0；换色 6 格；F/K-222 守恒",
-      "updatedAt": "2026-12-17T23:39:39.881Z"
+      "note": "【错豆独豆程序化修复 WXG-T-1326 Stage C 2026-12-18】目标 pattern 未改；misplaced 8邻独豆 2→0；换色 6 格；F/K-222 守恒\n【WXG-T-1352 Figma减色重出图 2026-12-20】34×34 N=592 C=10 time=439s（节点 937:371）；F=0/K-222 守恒；soloPat=0/soloMis=0\n【目视复核确认 WXG-T-1352 2026-12-21】用户目检确认 9 关新豆面（contact-sheet / 审阅页），refined→confirmed",
+      "updatedAt": "2026-12-20T16:48:18.149Z"
     },
     "L00021": {
       "status": "confirmed",
@@ -134,9 +134,9 @@
       "updatedAt": "2026-12-18T07:04:36.472Z"
     },
     "L00029": {
-      "status": "refined",
-      "note": "【base调整 2026-12-17】base 48→51（N/M 638→720，C=13），脱离超难档下界临界 [600,1300]\n【错豆独豆程序化修复 WXG-T-1326 Stage C 2026-12-18】目标 pattern 未改；misplaced 8邻独豆 7→0；换色 8 格；F/K-222 守恒",
-      "updatedAt": "2026-12-17T23:39:39.881Z"
+      "status": "confirmed",
+      "note": "【base调整 2026-12-17】base 48→51（N/M 638→720，C=13），脱离超难档下界临界 [600,1300]\n【错豆独豆程序化修复 WXG-T-1326 Stage C 2026-12-18】目标 pattern 未改；misplaced 8邻独豆 7→0；换色 8 格；F/K-222 守恒\n【WXG-T-1352 原图重定量化 2026-12-20】49×49 N=694 C=12 time=708s（并 S69→SE17）；F=0/K-222 守恒；soloPat=0/soloMis=0\n【目视复核确认 WXG-T-1352 2026-12-21】用户目检确认 9 关新豆面（contact-sheet / 审阅页），refined→confirmed",
+      "updatedAt": "2026-12-20T16:48:18.149Z"
     },
     "L00030": {
       "status": "confirmed",

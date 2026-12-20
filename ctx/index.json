@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "e72f6eb7aaaa2d67564a64be9db451c0cba38f75f6feddcafcfde0b75e9b08ef",
+      "sha256": "2afb5b510d4c36c13609f4201066c06fbbe7c55f7d762c64052b965205eab2bd",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 645445 17484 normal",
+          "summary": "1 production/TASKS-DETAIL.md 646121 17486 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "c394e4ac49fe56b6c422fe09a642b1a12ec4612a13bd58d27aef87a6a24a65fc",
+      "sha256": "90bbd5c9ff74b8bd184db8579e18607d510569d7a5681c694ee8855228f76027",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 631 行 / 202276 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 631 行 / 202370 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17484 行 / 645445 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17486 行 / 646121 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17485 · §WXG-T-1347=17410+7 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17487 · §WXG-T-1347=17410+7 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -15270,17 +15270,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 108014,
-      "lines": 622,
-      "sha256": "48c2886a3111b5075164a4ac8068058e3b4a1e767557a0a8b6127c25f1749cc2",
+      "tokens": 108474,
+      "lines": 624,
+      "sha256": "5ff45a5def954c7acf0a723b2823ab46238802e7a41e13846d5c4e497eeb4388",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 623,
-          "tokens": 107995,
+          "endLine": 625,
+          "tokens": 108455,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15450,8 +15450,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 619,
-          "tokens": 102223,
+          "endLine": 621,
+          "tokens": 102682,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15462,8 +15462,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 620,
-          "endLine": 623,
+          "startLine": 622,
+          "endLine": 625,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -84319,17 +84319,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 645445,
-      "lines": 17484,
-      "sha256": "fed071c2bf936671358ec1f91e696ed730288fed60afaafc03458d9698d446b0",
+      "tokens": 646121,
+      "lines": 17486,
+      "sha256": "feeabcc425463f2b7554a1f4539e2dde1074793faa1a70514aa0399f97ae5ae8",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17485,
-          "tokens": 645428,
+          "endLine": 17487,
+          "tokens": 646104,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105837,8 +105837,8 @@
           "anchor": "§WXG-T-1352",
           "level": 2,
           "startLine": 17439,
-          "endLine": 17444,
-          "tokens": 306,
+          "endLine": 17445,
+          "tokens": 751,
           "summary": "目标与范围：独立 Figma 关卡/美术资产轨（Base 4b93577fa6f79da10c937e15992c029",
           "keywords": [
             "WXG",
@@ -105850,8 +105850,8 @@
         {
           "anchor": "§WXG-T-1353",
           "level": 2,
-          "startLine": 17445,
-          "endLine": 17450,
+          "startLine": 17446,
+          "endLine": 17451,
           "tokens": 498,
           "summary": "目标与范围：独立表现美化轨（依赖 WXG-T-1350，挂 Wave 2 末 / Wave 4 前，纯表现层 0 玩法/",
           "keywords": [
@@ -105862,9 +105862,9 @@
         {
           "anchor": "§WXG-T-1354",
           "level": 2,
-          "startLine": 17451,
-          "endLine": 17456,
-          "tokens": 322,
+          "startLine": 17452,
+          "endLine": 17458,
+          "tokens": 554,
           "summary": "目标与范围：独立 Figma UI 切图轨（Base 4b93577fa6f79da10c937e15992c029f7",
           "keywords": [
             "WXG",
@@ -105876,8 +105876,8 @@
         {
           "anchor": "§WXG-T-1355",
           "level": 2,
-          "startLine": 17457,
-          "endLine": 17470,
+          "startLine": 17459,
+          "endLine": 17472,
           "tokens": 900,
           "summary": "名称：beads·音频音效轨：定格沙漏与学徒晋升手作真采样批 · 状态：✅ 完成（2026-12-21 · 待盲审）",
           "keywords": [
@@ -105888,8 +105888,8 @@
         {
           "anchor": "§WXG-T-1356",
           "level": 2,
-          "startLine": 17471,
-          "endLine": 17475,
+          "startLine": 17473,
+          "endLine": 17477,
           "tokens": 222,
           "summary": "目标与范围：Wave 3 · 2A 期纯工程代码（依赖 WXG-T-1351，消费 WXG-T-1354 图标与 WXG",
           "keywords": [
@@ -105900,8 +105900,8 @@
         {
           "anchor": "§WXG-T-1357",
           "level": 2,
-          "startLine": 17476,
-          "endLine": 17480,
+          "startLine": 17478,
+          "endLine": 17482,
           "tokens": 181,
           "summary": "目标与范围：Wave 4 · 3 期纯工程代码（依赖 WXG-T-1356，紧接 2A 提前回收早期豆子；程序化 0 P",
           "keywords": [
@@ -105912,8 +105912,8 @@
         {
           "anchor": "§WXG-T-1358",
           "level": 2,
-          "startLine": 17481,
-          "endLine": 17485,
+          "startLine": 17483,
+          "endLine": 17487,
           "tokens": 144,
           "summary": "目标与范围：Wave 5 · 2B 期纯工程代码（依赖 WXG-T-1356 经济读数；0 Figma / 0 新音效；",
           "keywords": [
@@ -105926,9 +105926,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 202276,
+      "tokens": 202370,
       "lines": 631,
-      "sha256": "b6e000b3e8bc63eee88994e4cd087c52bea8c198dca27479ae837edde1256cf6",
+      "sha256": "20cf727193c8de8a2fe5c0a2931a7e02766e66b347343a4c2a624ceb471dfe39",
       "tier": "hot",
       "sections": [
         {
@@ -105936,7 +105936,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 632,
-          "tokens": 202267,
+          "tokens": 202361,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -131660,9 +131660,9 @@
     },
     {
       "path": "production/specs/beads-ch1-3-figma-level-assets/checklist.md",
-      "tokens": 404,
+      "tokens": 538,
       "lines": 21,
-      "sha256": "295e8f455f9dd02d4410f69d10e1d53f53dac7dca8f0dca541b716de0fdd0b83",
+      "sha256": "7460492c57fb899e2f476e96470ad209c78efd215e4be15e7014517e8be26333",
       "tier": "normal",
       "sections": [
         {
@@ -131670,7 +131670,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 22,
-          "tokens": 379,
+          "tokens": 513,
           "summary": "关联：production/specs/beads-ch1-3-figma-level-assets/spec.md ｜",
           "keywords": [
             "Checklist",
@@ -131687,7 +131687,7 @@
           "startLine": 5,
           "endLine": 10,
           "tokens": 108,
-          "summary": "[ ] 零改动 game/、systems/、view/、features/、.scene/.prefab/.meta、",
+          "summary": "[x] 零改动 game/、systems/、view/、features/、.scene/.prefab/.meta、",
           "keywords": [
             "game",
             "systems",
@@ -131702,8 +131702,8 @@
           "level": 2,
           "startLine": 11,
           "endLine": 17,
-          "tokens": 148,
-          "summary": "[ ] 9 关全错位 F=0、K-222 颜色守恒、全库 soloPat=0 / soloMis=0 / nonFull",
+          "tokens": 269,
+          "summary": "[x] 9 关全错位 F=0、K-222 颜色守恒、全库 soloPat=0 / soloMis=0 / nonFull",
           "keywords": [
             "soloPat",
             "soloMis",
@@ -131716,8 +131716,8 @@
           "level": 2,
           "startLine": 18,
           "endLine": 22,
-          "tokens": 74,
-          "summary": "[ ] TASKS.md / TASKS-DETAIL.md 已回填 WXG-T-1352 实测数据与审阅页路径",
+          "tokens": 86,
+          "summary": "[x] TASKS.md / TASKS-DETAIL.md 已回填 WXG-T-1352 实测数据与审阅页路径",
           "keywords": [
             "TASKS",
             "DETAIL",
@@ -131932,9 +131932,9 @@
     },
     {
       "path": "production/specs/beads-ch1-3-figma-level-assets/tasks.md",
-      "tokens": 1060,
+      "tokens": 1083,
       "lines": 47,
-      "sha256": "6b8a1f34b9d13c643edb2d13ed35ec08c43fe7a2f7fae9df7d2ec7ebc25ee2a8",
+      "sha256": "3985e833cb86e491ff39b410980b02103607ec4cdc62954d755069af9e3431cd",
       "tier": "normal",
       "sections": [
         {
@@ -131942,7 +131942,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 48,
-          "tokens": 1036,
+          "tokens": 1059,
           "summary": "关联 Spec：production/specs/beads-ch1-3-figma-level-assets/spec",
           "keywords": [
             "Tasks",
@@ -131973,8 +131973,8 @@
           "level": 2,
           "startLine": 15,
           "endLine": 40,
-          "tokens": 669,
-          "summary": "[ ] Task 1: 段 A · A00 改名「初见集」",
+          "tokens": 693,
+          "summary": "[x] Task 1: 段 A · A00 改名「初见集」",
           "keywords": [
             "Tasks",
             "Task",
@@ -142949,17 +142949,17 @@
     },
     {
       "path": "production/specs/beads-hourglass-and-tray-figma-assets/checklist.md",
-      "tokens": 372,
-      "lines": 19,
-      "sha256": "b6bdf6adf119672a68c79551b7159abccbc747cc3cce4c871ff716b5c2bdaece",
+      "tokens": 415,
+      "lines": 20,
+      "sha256": "5421da1cf927921e1cc85d304a852f0d4c4e3eb23252d5684f9acc05336100b9",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 独立 Figma 切图轨 · 2A「定格沙漏」图标与 3 期装扮参考板",
           "level": 1,
           "startLine": 1,
-          "endLine": 20,
-          "tokens": 344,
+          "endLine": 21,
+          "tokens": 388,
           "summary": "关联：production/specs/beads-hourglass-and-tray-figma-assets/sp",
           "keywords": [
             "Checklist",
@@ -142976,7 +142976,7 @@
           "startLine": 5,
           "endLine": 9,
           "tokens": 109,
-          "summary": "[ ] 全部改动严格落在 spec.md §4 白名单内（零触碰 src/、cocos/assets/、.meta、ga",
+          "summary": "[x] 全部改动严格落在 spec.md §4 白名单内（零触碰 src/、cocos/assets/、.meta、ga",
           "keywords": [
             "§4",
             "spec",
@@ -142991,8 +142991,8 @@
           "level": 2,
           "startLine": 10,
           "endLine": 16,
-          "tokens": 117,
-          "summary": "[ ] final 与 cocos-ready 均为真 RGBA（四角 alpha === 0、无白边/黑底，严防 WX",
+          "tokens": 127,
+          "summary": "[x] final 与 cocos-ready 均为真 RGBA（四角 alpha === 0、无白边/黑底，严防 WX",
           "keywords": [
             "final",
             "cocos",
@@ -143006,9 +143006,9 @@
           "anchor": "§3 收尾闭环",
           "level": 2,
           "startLine": 17,
-          "endLine": 20,
-          "tokens": 67,
-          "summary": "[ ] TASKS.md / TASKS-DETAIL.md 已回填 WXG-T-1354（注明供 WXG-T-1356",
+          "endLine": 21,
+          "tokens": 101,
+          "summary": "[x] TASKS.md / TASKS-DETAIL.md 已回填 WXG-T-1354（注明供 WXG-T-1356",
           "keywords": [
             "TASKS",
             "DETAIL",
@@ -143205,9 +143205,9 @@
     },
     {
       "path": "production/specs/beads-hourglass-and-tray-figma-assets/tasks.md",
-      "tokens": 816,
+      "tokens": 866,
       "lines": 38,
-      "sha256": "3317462f68e9e1d720f368af4b4fae3f575db3d2117ad6664563150d134bb365",
+      "sha256": "bce3a5fa7236caa4bb38cacf19e4e3d1e5dac81f713523d376b0c0fde02e856d",
       "tier": "normal",
       "sections": [
         {
@@ -143215,7 +143215,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 39,
-          "tokens": 790,
+          "tokens": 839,
           "summary": "关联 Spec：production/specs/beads-hourglass-and-tray-figma-asse",
           "keywords": [
             "Tasks",
@@ -143246,8 +143246,8 @@
           "level": 2,
           "startLine": 14,
           "endLine": 31,
-          "tokens": 461,
-          "summary": "[ ] Task 1: Figma 画板创建与 AI 生成",
+          "tokens": 511,
+          "summary": "[x] Task 1: Figma 画板创建与 AI 生成",
           "keywords": [
             "Tasks",
             "Task",

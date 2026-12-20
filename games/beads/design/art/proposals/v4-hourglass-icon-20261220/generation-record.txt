@@ -1,0 +1,33 @@
+# Generation Record — v4.5 定格沙漏图标与 3 期托盘皮肤配色参考板 (WXG-T-1354)
+
+- 日期：2026-12-21
+- 通道：Figma MCP `generate_image`（File: `PBIK3RbfGlfzFsAnd97ZsP`，Page: `937:71` `v4-定格沙漏与托盘皮肤参考`，Board: `937:72`）
+- 调用与成图：2 次调用 / 2 张成图 / 0 浪费
+  - 候选 A（✅ 选用正本）：Node `937:73` · Model `gpt-image-2.5-sunburst` · `1024×1024`（暖胡桃木+铜铆钉+淡青瓷玻璃+暖金细沙，与现役扫豆刷/抖豆筛 3D 手作质感完全一致）
+  - 候选 B（留档对比）：Node `937:74` · Model `gemini-3.1-flash-image` · `1024×1024`（偏卡通粗描边，不作正本）
+- 后处理：
+  - 外域白底泛洪 + 双木柱与玻璃腰部镂空去背（`h_span > 120px`，完整保留玻璃高光斑点）
+  - K-208 `#47260D` 深胡桃去白边
+  - 紧致裁切后 Lanczos 等比居中入 `160×160` 真 RGBA（四周留 `>= 6px` 透明安全边距，与现役三道具 `powerup_restore_icon_*@4x.png` 同尺）
+  - 量化说明：本机未安装 `pngquant` 二进制，采用 `PIL FASTOCTREE + FLOYDSTEINBERG` 256 色量化并回贴原始精确 RGBA alpha 通道（`mode=RGBA`、四角 `(0,0,0,0)`、`alpha=0` 占比 `60.6%`）
+- 产出清单：
+  - `games/beads/design/art/proposals/v4-hourglass-icon-20261220/hourglass_candidate_A_sunburst_raw.png`（raw 正本候选）
+  - `games/beads/design/art/proposals/v4-hourglass-icon-20261220/hourglass_candidate_B_gemini_raw.png`（raw 对比候选）
+  - `games/beads/design/art/proposals/v4-hourglass-icon-20261220/hourglass_cutout_hi.png`（高分去背中间图）
+  - `games/beads/design/art/proposals/v4-hourglass-icon-20261220/figma_board_preview.png`（完整 Figma 画板截图）
+  - `games/beads/design/art/proposals/v4-hourglass-icon-20261220/tray_themes_reference_board.png`（3 期 4 套配色参考板）
+  - `games/beads/design/art/proposals/v4-hourglass-icon-20261220/preview_powerup_lineup.png`（四道具同帧 + 深灰棋盘格验收图）
+  - `games/beads/design/art/final/assets/play/ui_powerup_hourglass.png`（正本 `160×160` RGBA，`25086 B` / `24.50 KB`）
+  - `games/beads/design/art/cocos-ready/ui_powerup_hourglass.png`（投放件 `160×160` RGBA，`15247 B` / `14.89 KB` `<= 25 KB`）
+  - `games/beads/design/art/final/assets/play/provenance.json`（来源与节点登记）
+- 3 期 4 套配色参考卡（默认程序化 0 PNG，仅作 `WXG-T-1357` 采色参考）：
+  - `warm-wood-origin`（暖木原韵）：Node `937:82` — 框 `#9C612B` / 槽 `#F1E8D8` / VFX `#F5C759` / 墨 `#452408`
+  - `window-sakura`（晴窗樱落）：Node `937:122` — 框 `#B97A73` / 槽 `#F6ECEA` / VFX `#F2A0A8` / 墨 `#4A2B26`
+  - `celadon-ripple`（青瓷水韵）：Node `937:162` — 框 `#5E8B82` / 槽 `#EBF2EE` / VFX `#78C2B4` / 墨 `#243D38`
+  - `gold-stardust`（金箔星尘）：Node `937:202` — 框 `#8E6B32` / 槽 `#F5EFE1` / VFX `#FACC57` / 墨 `#3D280C`
+- 上架边界：
+  - 未拷入 `games/beads/cocos/assets/**`，未修改 `games/beads/src/**`（零孤儿资产）。
+  - 待 `WXG-T-1356` 2A 期接入时，再将 `ui_powerup_hourglass.png` 随 `POWERUP_TYPES` 同批放入 `subpackages/textures` 并经 Cocos Creator `asset-db` 签发 `type: "sprite-frame"` `.meta`（严守 L1 与 `K-255`）。
+- 盲审 P2 记注（2026-12-21）：
+  - `[P2-1 · 可选]` 本机未装 `pngquant`，回退 PIL `FASTOCTREE` + 原始 RGBA alpha 回贴（`14.89 KB <= 25 KB`，视觉与透明通道无缺陷）；后续装 `pngquant` 时若追求再省 ~5 KB（对齐现役三道具 `4.1–9.0 KB`）可顺手复压，不阻断本单。
+  - `[P2-2 · 记注]` 本单已定型无需重抽；后续新美术任务严格按已更新的 `my-skills/wxgame-image-gen/SKILL.md` 硬规先走 `gpt-image-2.5-flare` 抽卡，定型后再切 `gpt-image-2.5-sunburst`。

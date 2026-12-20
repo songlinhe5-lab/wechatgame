@@ -43,8 +43,8 @@ const withUid = <T extends { id: number }>(lv: T) => ({ ...lv, uid: UID_BY_ORDER
  *  2026-12-18 WXG-T-1327 Stage D 25 关重绘生珠面（L1/L2/L3/L4 重绘并重定价）后按真源重录。
  *  形态 = tier×1e12 + N×1e8 + C×1e4 + G(12)；⛔ 不是旧 DI 分数，不回改 §5.1 史证表。 */
 const EXPECT_DI: Record<number, number> = {
-    1: 21700040020, 2: 22100040025, 3: 1033200060036, 4: 19800040020, 5: 1040200060038,
-    6: 2056400090057, 7: 1037600060037, 8: 2050000090052, 9: 3075700130076,
+    1: 21700040020, 2: 22100040025, 3: 1033200060036, 4: 19800040020, 5: 1035100060035,
+    6: 1037800060038, 7: 1031000060031, 8: 1038700060038, 9: 1044400080047,
 };
 interface PoolLevel {
     id: number;
@@ -91,9 +91,9 @@ describe('方案 C · 验收① 第一章 9 关主序逐值复现', () => {
         expect(drift).toEqual([]);
     });
 
-    it('主序升序序列 = L4→L1→L2→L3→L7→L5→L8→L6→L9（分析参照，非运行时墙序；2026-12-18 WXG-T-1327 Stage D 后重录）', () => {
+    it('主序升序序列 = L4→L1→L2→L7→L3→L5→L6→L8→L9（分析参照，非运行时墙序；2026-12-21 WXG-T-1352 前3章降难重录）', () => {
         const order = [...pool].sort((a, b) => a.di - b.di || a.id - b.id).map((p) => p.id);
-        expect(order).toEqual([4, 1, 2, 3, 7, 5, 8, 6, 9]);
+        expect(order).toEqual([4, 1, 2, 7, 3, 5, 6, 8, 9]);
     });
 
     it('主序与 steps 脱钩：手改 steps 逐位不变，秩相关不得退化为同轴（⛔ 不改判据凑绿）', () => {
@@ -252,14 +252,14 @@ describe('全库统一色数硬定档 · A02 起', () => {
     it('A00 取消 legacy 豁免（2026-12-17）：全库走色数硬定档，LEGACY_UIDS 为空', () => {
         const boss = JSON.parse(readFileSync(join(SINGLES, 'L00009.json'), 'utf8'));
         expect(DIFFICULTY_TIERS.LEGACY_UIDS).toEqual([]);
-        // 心流色数对齐后 A00 九关按标准波形落档：4/4/6/4/6/9/6/9/13 ⇒ 0/0/1/0/1/2/1/2/3
-        expect(difficultyOf({ ...boss, uid: 'L00009' }).tier).toBe(3);
+        // v4.5 学徒期 A00 降难（2026-12-21 WXG-T-1352）：4/4/6/4/6/6/6/6/8 ⇒ 0/0/1/0/1/1/1/1/1
+        expect(difficultyOf({ ...boss, uid: 'L00009' }).tier).toBe(1);
         const a00 = ['L00001', 'L00002', 'L00003', 'L00004', 'L00005',
             'L00006', 'L00007', 'L00008', 'L00009'].map((uid) => {
             const lv = JSON.parse(readFileSync(join(SINGLES, `${uid}.json`), 'utf8'));
             return difficultyOf({ ...lv, uid }).tier;
         });
-        expect(a00).toEqual([0, 0, 1, 0, 1, 2, 1, 2, 3]);
+        expect(a00).toEqual([0, 0, 1, 0, 1, 1, 1, 1, 1]);
     });
 
     it('G(T) 对 12→24→48 槽单调不增（主序锁 12，后两档只作参考）', () => {
@@ -321,9 +321,9 @@ describe('全库统一色数硬定档 · A02 起', () => {
 });
 
 // ── 章末 BOSS 难度闸（用户 2026-11-24 裁定，WXG-T-1050）──────────────────────
-// 「A00 关 boss 不用太难，从 A01 开始要严格卡难度」⇒ A00（L00009）豁免超难硬闸，
-// A01 起每章末关必须档 3「超难」。这里只做准入守卫，不改任何盘面 / 阈值。
-describe('章末 BOSS 难度闸 · 全 22 章必须超难（A00 豁免已随心流对齐取消）', () => {
+// v4.5 §3.2（2026-12-21 WXG-T-1352）：前 2 章学徒过渡 Boss 梯次降难 —— A00=tier 1、A01=tier 2、
+// A02+（余 21 章）仍严格卡死档 3「超难」。这里只做准入守卫，不改任何盘面 / 阈值。
+describe('章末 BOSS 难度闸 · A00=1 / A01=2 / A02+ 全部严格超难（v4.5 §3.2）', () => {
     const all = new Map<number, ReturnType<typeof difficultyOf>>();
     for (const f of readdirSync(SINGLES).filter((f) => f.endsWith('.json'))) {
         const lv = JSON.parse(readFileSync(join(SINGLES, f), 'utf8'));
@@ -334,19 +334,21 @@ describe('章末 BOSS 难度闸 · 全 22 章必须超难（A00 豁免已随心�
             Array.from({ length: to - from + 1 }, (_, i) => from + i)),
     );
 
-    it('全 22 章章末 BOSS 逐章档 3（超难）', () => {
+    it('A02+（余 21 章）章末 BOSS 逐章档 3（超难）；A00=1 / A01=2', () => {
         const drift: string[] = [];
         for (const arc of ARCS) {
             const bossId = lastIdOf(arc);
             const res = all.get(bossId);
+            const expectedTier = arc.id === 'mandala' ? 1 : arc.id === 'A01' ? 2 : 3;
             if (!res) drift.push(`${arc.id} 章末 L${bossId} 缺失`);
-            else if (res.tier !== 3) drift.push(`${arc.id} 章末 L${bossId} tier=${res.tier}（${res.label}），应超难`);
+            else if (res.tier !== expectedTier) drift.push(`${arc.id} 章末 L${bossId} tier=${res.tier}（${res.label}），应为 ${expectedTier}`);
         }
         expect(drift).toEqual([]);
     });
 
-    it('A00 章末 BOSS 随心流对齐落超难（tier === 3）', () => {
-        expect(all.get(lastIdOf(ARCS[0]!))!.tier).toBe(3);
+    it('A00 / A01 学徒期章末 BOSS 梯次落 tier 1 / tier 2', () => {
+        expect(all.get(lastIdOf(ARCS[0]!))!.tier).toBe(1);
+        expect(all.get(lastIdOf(ARCS[1]!))!.tier).toBe(2);
     });
 });
 
