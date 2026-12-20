@@ -46,7 +46,7 @@
     - **验证命令**：`pnpm run typecheck`
 
 - [ ] Task 3: `BeadsGame` / 路由 / 相机统一残局 / 埋点接入
-  - [ ] SubTask 3.1: `board-camera-controller._refreshOffscreenArrow` 残局统一 `grid.misplacedCount + tray.holdingCount`
+  - [x] SubTask 3.1: `board-camera-controller._refreshOffscreenArrow` 残局统一 `grid.misplacedCount + tray.holdingCount`
     - **目标文件**：`games/beads/src/game/beads-game/board-camera-controller.ts`
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/flow-hint-core.test.ts`
   - [ ] SubTask 3.2: `beads-game.ts` 与 `board-tap-router.ts` 接入 `setFlowModifiers`、废除 20s 退避、实现连错 2 次 / 盲点 3 次轻提示、三源分级 + 满槽挡路绕行、点 `void` 空白取消选中（`110ms` `armDeselectDrop`）、`urgentVisual` `+2s` 迟滞与 `urgentSprint`、BGM 退让与收官音阶 `+1` 档、开局 `openingHintDelayMs` 首点即撤

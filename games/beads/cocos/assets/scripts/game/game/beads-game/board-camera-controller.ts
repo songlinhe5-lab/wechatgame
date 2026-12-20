@@ -85,6 +85,8 @@ export interface BoardCameraHost {
   idleHintCount(): number;
   /** 第 `i` 条闲置 pick（复用槽的引用，⛔ 不得持有 / 改写）；`slot >= 0` ⇒ 托盘组。 */
   idleHintPick(i: number): IdleHintPick;
+  /** `[WXG-T-1349 · spec §3.4]` 托盘持豆数（残局统一口径 `grid.misplacedCount + trayHoldingCount`）。 */
+  trayHoldingCount(): number;
   /** 棋盘 tap 的玩法入口（BeadsGame 的 `_handleTap`：计量 + 路由）。 */
   handleTap(x: number, y: number): void;
   /** 相机变化后：BeadsGame 重算 `_layout` 与 `_beadLod`。 */
@@ -961,7 +963,10 @@ export class BoardCameraController {
         return;
       }
     }
-    const endgame = selected < 0 && grid.misplacedCount <= OFFSCREEN_ENDGAME_MAX_MISPLACED;
+    // `[WXG-T-1349 · spec §3.4]` 残局统一口径：全盘未归位 = 盘面错位 + 托盘持豆
+    //（旧口径只数盘面 ⇒ 托盘满豆时残局不判）。
+    const endgame =
+      selected < 0 && grid.misplacedCount + this._host.trayHoldingCount() <= OFFSCREEN_ENDGAME_MAX_MISPLACED;
     if (selected < 0 && !endgame) return;
     // `[WXG-T-1154 · P1-8]` 可见性与锚框一律按**可视盘面带** `PUZZLE_BAND`（旧版用整屏高
     // `liveDesignHeight()` ⇒ 落在 HUD / 托盘带的格被误判「在屏」，箭头该亮不亮）。
