@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "aa4801b63e836bbee2ce8e889a37b2ff55e098f4ecb8a2310652283866215724",
+      "sha256": "ef40994f401afab4e6b8fffdbc116e88c4c1b0324d104c41e3007e8a59f56281",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 643304 17446 normal",
+          "summary": "1 production/TASKS-DETAIL.md 643485 17446 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "21fe931c2b686493d462ca108d9cb8501fa3156e1b142b4d47c34e39e6a362de",
+      "sha256": "065893dc24cc40ce1344ea671f7c35f9f65e47a3edbf2cfd39e8fb4a33d98cd3",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 626 行 / 201263 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 626 行 / 201201 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,7 +1152,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17446 行 / 643304 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17446 行 / 643485 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -84319,9 +84319,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 643304,
+      "tokens": 643485,
       "lines": 17446,
-      "sha256": "0c9ecd2fffdb152f12733a928ec3c320743e0c04639ef0c6da3975e95420c2ee",
+      "sha256": "7d794984161bffeeaa2d8f4c9998316030366eb53481cf1048e02c0ac4c38aa5",
       "tier": "normal",
       "sections": [
         {
@@ -84329,7 +84329,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 17447,
-          "tokens": 643287,
+          "tokens": 643468,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105786,8 +105786,8 @@
           "level": 2,
           "startLine": 17417,
           "endLine": 17421,
-          "tokens": 331,
-          "summary": "目标与范围：Wave 0 风险清零与真源收口（关联 v4.4 总蓝图 production/plans/2026-12-",
+          "tokens": 274,
+          "summary": "目标与范围：Wave 0 风险清零与真源收口（关联 v4.5 终稿总蓝图 production/plans/2026-1",
           "keywords": [
             "WXG",
             "Wave",
@@ -105800,7 +105800,7 @@
           "level": 2,
           "startLine": 17422,
           "endLine": 17426,
-          "tokens": 422,
+          "tokens": 474,
           "summary": "目标与范围：Wave 1-A 新 0 期包 0A（替代已取消 WXG-T-1346），前置已清零，与 WXG-T-135",
           "keywords": [
             "WXG",
@@ -105812,7 +105812,7 @@
           "level": 2,
           "startLine": 17427,
           "endLine": 17431,
-          "tokens": 435,
+          "tokens": 501,
           "summary": "目标与范围：Wave 1-B 新 0 期包 0B（替代已取消 WXG-T-1347），前置已清零，与 WXG-T-134",
           "keywords": [
             "WXG",
@@ -105824,7 +105824,7 @@
           "level": 2,
           "startLine": 17432,
           "endLine": 17436,
-          "tokens": 573,
+          "tokens": 693,
           "summary": "目标与范围：Wave 2 · 1 期（依赖 WXG-T-1349 / 1350）：前 3 章独立学徒期、梯次首通豆、E4",
           "keywords": [
             "WXG",
@@ -105859,9 +105859,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 201263,
+      "tokens": 201201,
       "lines": 626,
-      "sha256": "281df592f316afd45100b5b3fa1b1dba51abf7be15ab5499c7bbd37632ef8ec9",
+      "sha256": "7a92e2fa1e47102829b7040130822f8c42576d6f0627bda603b7b432996e6255",
       "tier": "hot",
       "sections": [
         {
@@ -105869,7 +105869,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 627,
-          "tokens": 201254,
+          "tokens": 201192,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -109380,17 +109380,17 @@
     },
     {
       "path": "production/plans/2026-12-20-beads-progression-hint-powerup-vfx-plan.md",
-      "tokens": 12105,
-      "lines": 230,
-      "sha256": "2d14b717862b678a80c1d0a820e78cd4a6ae732cc7fc967b77d8b230fbb0825b",
+      "tokens": 12958,
+      "lines": 233,
+      "sha256": "b66d26b0f40aef191dedd2e7910714dbd748a918324edfa23916568919eb815f",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§《千面拼豆》心流提示、学徒成长、功能开启、道具与效果换皮规划（v4 终审定稿）",
           "level": 1,
           "startLine": 1,
-          "endLine": 231,
-          "tokens": 12067,
+          "endLine": 234,
+          "tokens": 12920,
           "summary": "创建日期：2026-12-20",
           "keywords": [
             "千面拼豆",
@@ -109406,7 +109406,7 @@
           "level": 2,
           "startLine": 19,
           "endLine": 35,
-          "tokens": 1779,
+          "tokens": 1971,
           "summary": "Q1 核心提示标准体系 推翻「现网即 0 阶」；改为 「基本规则恒生效 + 0 阶双态防退坑保底 + 废除 20s 退避",
           "keywords": [
             "§0",
@@ -109494,8 +109494,8 @@
           "anchor": "§4 提示与告急视觉效果增强方案（全部真机安全、0 PNG）",
           "level": 2,
           "startLine": 134,
-          "endLine": 153,
-          "tokens": 2130,
+          "endLine": 154,
+          "tokens": 2297,
           "summary": "E1 自适应定位脉冲 + 三源/类别分级 + 短驻留锁框 起收半径保底屏幕最小可见像素（≥26px → ≥12px）；7",
           "keywords": [
             "§4",
@@ -109508,9 +109508,9 @@
         {
           "anchor": "§5 新手引导优化与渐进式功能开启体系（v4 新增核心大章）",
           "level": 2,
-          "startLine": 154,
-          "endLine": 198,
-          "tokens": 1990,
+          "startLine": 155,
+          "endLine": 200,
+          "tokens": 2205,
           "summary": "",
           "keywords": [
             "§5",
@@ -109523,8 +109523,8 @@
         {
           "anchor": "§5.1 现役 L1 引导（`onboarding.ts`）诊断与 4 项优化",
           "level": 3,
-          "startLine": 156,
-          "endLine": 162,
+          "startLine": 157,
+          "endLine": 163,
           "tokens": 293,
           "summary": "现役 3 步纯函数软引导（建洞 → 取回露洞 → 盘内直填）已覆盖基础动作且零堆分配，但缺少后续进阶交互与入口承接。优化",
           "keywords": [
@@ -109539,9 +109539,9 @@
         {
           "anchor": "§5.2 主界面现役 12 钮及次级功能渐进开启总表（零增第 13 钮，映射真实代码 ID）",
           "level": 3,
-          "startLine": 163,
-          "endLine": 182,
-          "tokens": 1127,
+          "startLine": 164,
+          "endLine": 184,
+          "tokens": 1342,
           "summary": "首登 L01 前 start（直进 1★ 宽松时钟、照拿 3★）、open-settings、open-announce",
           "keywords": [
             "L01",
@@ -109555,8 +109555,8 @@
         {
           "anchor": "§5.3 局内 6 类首次场景触发（Event-Driven）轻气泡矩阵",
           "level": 3,
-          "startLine": 183,
-          "endLine": 191,
+          "startLine": 185,
+          "endLine": 193,
           "tokens": 250,
           "summary": "每条全账号仅触发 1 次（持久化于可选扁平位掩码 seenGuideMask），不阻塞操作：",
           "keywords": [
@@ -109571,8 +109571,8 @@
         {
           "anchor": "§5.4 工程实现与金样兼容护栏",
           "level": 3,
-          "startLine": 192,
-          "endLine": 198,
+          "startLine": 194,
+          "endLine": 200,
           "tokens": 230,
           "summary": "未解锁入口直接复用 meta-menu.ts 既有的 announcementsVisible === false 范式",
           "keywords": [
@@ -109587,9 +109587,9 @@
         {
           "anchor": "§6 风险优先执行路线（Wave 0 → Wave 5）",
           "level": 2,
-          "startLine": 199,
-          "endLine": 214,
-          "tokens": 1036,
+          "startLine": 201,
+          "endLine": 216,
+          "tokens": 1192,
           "summary": "Wave 0 WXG-T-1348 ✅ 已完成：systems-index.md v2.34（§3.14 前 3 章 5",
           "keywords": [
             "§6",
@@ -109603,9 +109603,9 @@
         {
           "anchor": "§7 验收门槛（定量 + 目测 + 自动化）",
           "level": 2,
-          "startLine": 215,
-          "endLine": 222,
-          "tokens": 288,
+          "startLine": 217,
+          "endLine": 225,
+          "tokens": 354,
           "summary": "目测要点：① 全 16 色区（含蓝/白/黄/黑）三层夹心环高对比且无金近珠面；② 单点定位 4 矩形抠窗不蒙目标珠、多点",
           "keywords": [
             "§7",
@@ -109618,9 +109618,9 @@
         {
           "anchor": "§8 本轮（新手引导 + 功能开启）二次 Review 结论与残留防线",
           "level": 2,
-          "startLine": 223,
-          "endLine": 231,
-          "tokens": 310,
+          "startLine": 226,
+          "endLine": 234,
+          "tokens": 324,
           "summary": "针对 v4 全案再做一轮逆向复核，原 5 大结构/渲染缺陷已全部在方案层闭环，额外确认了 3 个容易被忽略的细节防线：",
           "keywords": [
             "§8",
