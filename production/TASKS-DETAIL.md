@@ -17416,23 +17416,23 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1348
 
-- **目标与范围**：Wave 0 风险清零与真源收口（关联 v4.1 总蓝图 `production/plans/2026-12-20-beads-progression-hint-powerup-vfx-plan.md`）。
-- **完成交付（2026-12-20）**：① `games/beads/design/gdd/systems-index.md` 升 **v2.33**（§3.14 增补前 3 章学徒期梯次首通豆 `50%/67%/83%`，A03+ 维持 90/180 冻结不变；老档已领不倒扣）+ `systems-index-changelog.md` 追加 v2.33 行；② `games/beads/design/gdd/craft-stamps.md` 升 **v1.1**（与学徒期合流、L09 前门控仅记事实、定心印接入 `FlowModifier`、行云印采方案 A 去好友总榜 `+8%` 且 `STAMP_SEAL_FLOW_SCORE_MUL` 划线退役）；③ v4.1 总蓝图补齐主界面零增第 13 钮、L01–L03 隐道具栏/节点首赠、`GuideQueue`、毕业双通路、E4/E5 像素打磨及精确 6+3 关调整单。A00 改名与重出图/重量化落码拆至独立资产轨 **`WXG-T-1352`**，不再阻塞 `1349 / 1350`。
+- **目标与范围**：Wave 0 风险清零与真源收口（关联 v4.3 总蓝图 `production/plans/2026-12-20-beads-progression-hint-powerup-vfx-plan.md`）。
+- **完成交付（2026-12-20）**：① `games/beads/design/gdd/systems-index.md` 升 **v2.34**（§3.14 增补前 3 章学徒期梯次首通豆 `50%/67%/83%` + **§3.7 大关推进门票全局统一由 `24★` 回调至 `21★`**，公式恢复 `满星容量 − floor(关数 × 2 / 3)`，代码落码归 `WXG-T-1349`）+ `systems-index-changelog.md` 追加 v2.33/v2.34 行；② `games/beads/design/gdd/craft-stamps.md` 升 **v1.1**（与学徒期合流、L09 前门控仅记事实、定心印接入 `FlowModifier`、行云印采方案 A 去好友总榜 `+8%` 且 `STAMP_SEAL_FLOW_SCORE_MUL` 划线退役）；③ 总蓝图升 **v4.3**（收口 15 条实码评审、0 阶双态保底、废除 20s 退避改出错直给提示、盘缘唯一优先级栈、夹心环双钳位、三源 `locatePulse`、复建寻珠钮与 `21★` 门票）。A00 改名与重出图/重量化落码拆至独立资产轨 **`WXG-T-1352`**，不再阻塞 `1349 / 1350`。
 
 ## WXG-T-1349
 
 - **目标与范围**：Wave 1-A 新 0 期包 0A（替代已取消 `WXG-T-1346`），前置已清零，与 `WXG-T-1350`（Wave 1-B）并行。
-- **v4.1 核心契约**：新建 `games/beads/src/systems/flow-modifiers.ts`（`RunFlowModifiers` 全项中盘 `≥4500ms` 硬钳位、彻底移除 `lowMidComboGraceSec` 与 `flowActionScoreBonus`、预留 S12 `定心印` 接入位、新增 `locateEnabled` 与 0 阶防退坑保底参数、每日/冲刺统一固定基准）；`BeadsGame` 残局判定改为 `grid.misplacedCount + tray.occupiedCount <= idleEndgameMaxUnplaced`、显式 `_idlePenalized` 拆雷、寻珠冷却归一化分母改为 `modifiers.locateCooldownMs`、`hintStyleTier` 快照透出与 `locateHoldProgress`（1.2s 短驻留）。
+- **v4.3 核心契约**：新建 `games/beads/src/systems/flow-modifiers.ts`（`RunFlowModifiers` 全项中盘 `≥4500ms` 硬钳位、彻底移除 `lowMidComboGraceSec` 与 `flowActionScoreBonus`、预留 S12 `定心印` 接入位〔开局 2s 提示首点即撤〕、新增 `locateEnabled` 与 **0 阶双态防退坑保底参数**、每日/冲刺统一固定基准）；**`systems/arc-ticket.ts::arcGateStars` 回调 `24★ → 21★`**（`满星容量 − floor(关数 × 2 / 3)`，短章 1–2 关不变）；**废除 `IDLE_HINT_REPEAT_MS`（20s 退避）改为出错/盲点直给轻提示**（免 `_idlePenalized`，保留 `_idleAvoidMask` 换色）；`BeadsGame` 与 `board-camera-controller._refreshOffscreenArrow` 统一残局口径 `grid.misplacedCount + tray.holdingCount <= idleEndgameMaxUnplaced`；寻珠冷却归一化分母改为 `modifiers.locateCooldownMs`；新增 **`locatePulseSource`（`active`/`idle`/`smart`）与 `locatePulseKind`（`0/1空格/2挡路豆/3错位珠`）**；**`pickBestNextHint` 补视口优先/槽位容量/`[WXG-T-1318]` 交换环自落位守卫与满槽挡路绕行**；**复建 `HudRouter` 左下寻珠路由**；`hintStyleTier` 快照透出与 `locateHoldProgress`（1.2s 短驻留）。
 
 ## WXG-T-1350
 
 - **目标与范围**：Wave 1-B 新 0 期包 0B（替代已取消 `WXG-T-1347`），前置已清零，与 `WXG-T-1349`（Wave 1-A）并行。
-- **v4.2 核心契约**：沿用 Q1=甲零动 `§3` 音频 `TIMER_URGENT_T=10`，表现层视觉告急 `clamp(round(timeTotal*0.10),10,20)` 补 **`+2s` 迟滞防抖** + **U1 双层宽光晕（内≥6px+外≥14–18px 设最小屏幕像素）/放大态顶部+左右 U 型红晕框/两段递进摇晃**（D1 静退）；落地 **E1 自适应最小可见半径 `locatePulse`（`≥26→12px`）+ `1.2s` 短驻留锁框**、**E2 三层高反差夹心环（`panel` 6.5px + `shadowInk` 1.5px + `hintBlue`，禁金近珠面）**、**E3 钉板空心圆珠孔呼吸虚影 vs 挡路豆 `3px` 虚线四角折线双编码**；`rank-panel.ts` **按当前选中 Tab 分流显示规则文案**（总榜显示 C7 关卡工坊分规则、每日榜保留旧 4200 品质分规则，绝不误删）；可同期或于 1 期落地 `bead-material-feedback.ts::settleGlint`（`'hole-seal' | 'surface-sheen'` 落座 120ms 瞬时微光）。
+- **v4.3 核心契约**：沿用 Q1=甲零动 `§3` 音频 `TIMER_URGENT_T=10`，表现层视觉告急 `clamp(round(timeTotal*0.10),10,20)` 补 **`+2s` 迟滞防抖** + **U1 双层宽光晕（内≥6px+外≥14–18px 设最小屏幕像素）/放大态顶部+左右 U 型红晕框/两段递进摇晃 + 盘缘唯一优先级栈（`M2 沙漏 > U1 告急 > Lv4 Fever > Lv3 Burst`）**（D1 静退）；落地 **E1 自适应最小可见半径 `locatePulse`（`≥26→12px`）+ `1.2s` 短驻留锁框 + 三源/类别分级（挡路豆叠「先移开露洞」）**、**E2 三层高反差夹心环（按格径上下限双钳位 `haloW/inkW/mainW`，禁金近珠面）**、**E3 钉板空心圆珠孔呼吸虚影 vs 挡路豆 `+2px shadowInk` 底衬+`3px` 虚线折角+格心轻移出上折符 + `ghostSymbol` 色盲联动**；**复建左下「寻珠」胶囊绘制**；**托盘组首微光点补 `1.2px shadowInk` 描边 + 满槽告警可直清组微抬 `2px` + 清色末珠 `1.4×` 柔光扩环**；`rank-panel.ts` **按当前选中 Tab 分流显示规则文案**（总榜显示 C7 关卡工坊分规则、每日榜保留旧 4200 品质分规则，绝不误删）；可同期或于 1 期落地 `bead-material-feedback.ts::settleGlint`（`'hole-seal' | 'surface-sheen'` 落座 120ms 瞬时微光）。
 
 ## WXG-T-1351
 
 - **目标与范围**：Wave 2 · 1 期（依赖 `WXG-T-1349` / `1350`）：前 3 章独立学徒期、梯次首通豆、E4–E6 视觉增强与渐进式功能开启体系。
-- **v4.2 核心契约**：① 新建 `apprentice-track.ts`（0→4 阶双通路毕业、老档自动毕业/落位，交棒 S12，主界面零增第 13 钮、取消顶栏常驻微胶囊）；② **展厅零重构复用双页签**（L01–L08 右页签直接承载「工坊研习」，L09 起汇总条承载学徒 2→4 阶并无缝演进为 S12 匠阶；道具库存只在关卡详情整备行与对局道具栏消费）；③ 前 3 章梯次首通豆 `50%/67%/83%`（A03+ 100%，已领不倒扣；A02 毕业/A03 开篇正向包装「正篇首通豆升级至 90/180 豆」）；④ **L01–L03 隐藏底部道具栏**，免费次数转节点首赠（L04 扫豆刷开道具栏 / L09 抖豆筛 / L18 熨贴片 / L27 定格沙漏）；⑤ 落地 **寻珠三拍电影感接力（总长 ~1.6s：拍 1 飞萤 `0→400ms` → 拍 2 1.35× 柔边抠窗 `α≤0.15` + 雷达环 `320→950ms` → 拍 3 夹心锁框驻留 `950→1600ms`）**、多点残局 `back:true` 亮晕、圆形屏外徽章、结算学徒解锁行 + 下关预告；⑥ 落地 **§5 12 钮渐进开启 + 全局 `MetaNoticeQueue`（与 S12 印章合并条幅合一）+ 主界面气泡缀极小暖木猫爪印章（0 PNG、≤12 字）+ L03 满 150 豆结算直达条 + 印章 L09 前仅记事实/备料自动带当日进度 + 6 类首次场景气泡**（老档 `≥L09` 及缺省夹具默认全解锁保金样）。
+- **v4.3 核心契约**：① 新建 `apprentice-track.ts`（0→4 阶双通路毕业、老档自动毕业/落位，交棒 S12，主界面零增第 13 钮、取消顶栏常驻微胶囊）；② **展厅零重构复用双页签**（L01–L08 右页签直接承载「工坊研习」，L09 起汇总条承载学徒 2→4 阶并无缝演进为 S12 匠阶；道具库存只在关卡详情整备行与对局道具栏消费）；③ 前 3 章梯次首通豆 `50%/67%/83%`（A03+ 100%，已领不倒扣；A02 毕业/A03 开篇正向包装「正篇首通豆升级至 90/180 豆」）；④ **L01–L03 隐藏底部道具栏（首败仍保持隐藏，老档 `usedPowerupCount>0` 自动视作已开）**，免费次数转节点首赠（L04 扫豆刷开道具栏 / L09 抖豆筛 / L18 熨贴片 / L27 定格沙漏）；⑤ 落地 **寻珠三拍电影感接力（总长 ~1.6s：拍 1 飞萤 `0→400ms` → 拍 2 1.35× 柔边抠窗 `α≤0.15` + 雷达环 `320→950ms` → 拍 3 夹心锁框驻留 `950→1600ms`）**、多点残局 `back:true` 亮晕、圆形屏外徽章（含 `ghostSymbol` 色盲符号联动）、结算学徒解锁行 + 下关预告；⑥ 落地 **§5 12 钮渐进开启 + 全局 `MetaNoticeQueue`（与 S12 印章合并条幅合一）+ 主界面气泡缀极小暖木猫爪印章（0 PNG、≤12 字）+ L03 满 150 豆结算直达条 + 印章 L09 前仅记事实/备料自动带当日进度 + 6 类首次场景气泡**（老档 `≥L09` 及缺省夹具默认全解锁保金样）。
 
 ## WXG-T-1352
 

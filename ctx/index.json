@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "2efb03d606b7b74d6a0016391ef10e0b4fd57c99e76c0d8983838bda2f1a8cc6",
+      "sha256": "fa20673c4d621c8c6f63878a0accd0c11b51fe4c2f6ab70d64f7007e8fbe0431",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 642310 17440 normal",
+          "summary": "1 production/TASKS-DETAIL.md 642695 17440 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "e464e0034f79c1c68cb5a1a76f6ba618e3b59c18b518e0603ba817c9d99a6555",
+      "sha256": "5d6ed2d12088e702988a5baa4f563eb2779da11474212c5b0ffbfcd62e6ac81a",
       "tier": "normal",
       "sections": [
         {
@@ -801,7 +801,7 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/gdd/systems-index.md` — 424 行 / 61692 tok / 实测读 170 次",
+          "anchor": "§`games/beads/design/gdd/systems-index.md` — 424 行 / 61995 tok / 实测读 170 次",
           "level": 2,
           "startLine": 20,
           "endLine": 23,
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 625 行 / 200937 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 625 行 / 201013 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,7 +1152,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17440 行 / 642310 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17440 行 / 642695 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -35412,17 +35412,17 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index-changelog.md",
-      "tokens": 68359,
-      "lines": 141,
-      "sha256": "6b8acb9c112b54a1575b1ad9963c13b4a0903f8630e4f5eae523a6afd6b38cd4",
+      "tokens": 68585,
+      "lines": 142,
+      "sha256": "1a15ae1d41fb638a2bd29791e326aea7c751e90cb49c5572dbdf2c0ca7a081a8",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§GDD · systems-index §6 变更记录（拆分件）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 142,
-          "tokens": 68341,
+          "endLine": 143,
+          "tokens": 68567,
           "summary": "项目：games/beads · 归属：systems-index.md 的 §6 变更记录",
           "keywords": [
             "§6",
@@ -35437,8 +35437,8 @@
           "anchor": "§6 变更记录",
           "level": 2,
           "startLine": 7,
-          "endLine": 142,
-          "tokens": 68183,
+          "endLine": 143,
+          "tokens": 68409,
           "summary": "v1.0 2026-09-11 初版：9 系统清单 + 拓扑 + §3 冻结令（含 8 项 [待确认] 提案值） WXG",
           "keywords": [
             "§3",
@@ -35450,9 +35450,9 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index.md",
-      "tokens": 61692,
+      "tokens": 61995,
       "lines": 424,
-      "sha256": "95aa94f635f4150cc79adbd99eba70d636dcead5fcf085551691bf81f0528062",
+      "sha256": "b0a42ed3f4719d5a0b5bc8908e8536e703d4419e24cfb2e925351172968079e1",
       "tier": "hot",
       "sections": [
         {
@@ -35460,8 +35460,8 @@
           "level": 1,
           "startLine": 1,
           "endLine": 425,
-          "tokens": 61675,
-          "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.33 · 任务号 WXG-T-1348（v2.33 = §3",
+          "tokens": 61978,
+          "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.34 · 任务号 WXG-T-1348（v2.34 = §3",
           "keywords": [
             "§3",
             "Systems",
@@ -35503,7 +35503,7 @@
           "level": 2,
           "startLine": 56,
           "endLine": 371,
-          "tokens": 40215,
+          "tokens": 40392,
           "summary": "本项目唯一真源（Single Source of Truth）——适用范围：游戏数值与常量（分辨率 / 安全区 / 网格",
           "keywords": [
             "Global",
@@ -35609,7 +35609,7 @@
           "level": 3,
           "startLine": 183,
           "endLine": 196,
-          "tokens": 3849,
+          "tokens": 4027,
           "summary": "STAR_TIER_K [1.00, 0.80, 0.60] 全局默认（单关可覆盖，见下）。v2.13 追平落码值（K-",
           "keywords": [
             "STAR_TIER_K",
@@ -84319,9 +84319,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 642310,
+      "tokens": 642695,
       "lines": 17440,
-      "sha256": "a9b9197eb6ff49f3078d928c7915cb6627ebc86173ed8470e016a8df48de1a61",
+      "sha256": "a7e9e71ae939f9fdea885b9b11c4254129936c8d4e0c7c2d5a571fab6e5e971c",
       "tier": "normal",
       "sections": [
         {
@@ -84329,7 +84329,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 17441,
-          "tokens": 642294,
+          "tokens": 642678,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105786,8 +105786,8 @@
           "level": 2,
           "startLine": 17417,
           "endLine": 17421,
-          "tokens": 279,
-          "summary": "目标与范围：Wave 0 风险清零与真源收口（关联 v4.1 总蓝图 production/plans/2026-12-",
+          "tokens": 328,
+          "summary": "目标与范围：Wave 0 风险清零与真源收口（关联 v4.3 总蓝图 production/plans/2026-12-",
           "keywords": [
             "WXG",
             "Wave",
@@ -105800,7 +105800,7 @@
           "level": 2,
           "startLine": 17422,
           "endLine": 17426,
-          "tokens": 217,
+          "tokens": 398,
           "summary": "目标与范围：Wave 1-A 新 0 期包 0A（替代已取消 WXG-T-1346），前置已清零，与 WXG-T-135",
           "keywords": [
             "WXG",
@@ -105812,7 +105812,7 @@
           "level": 2,
           "startLine": 17427,
           "endLine": 17431,
-          "tokens": 318,
+          "tokens": 435,
           "summary": "目标与范围：Wave 1-B 新 0 期包 0B（替代已取消 WXG-T-1347），前置已清零，与 WXG-T-134",
           "keywords": [
             "WXG",
@@ -105824,7 +105824,7 @@
           "level": 2,
           "startLine": 17432,
           "endLine": 17436,
-          "tokens": 477,
+          "tokens": 513,
           "summary": "目标与范围：Wave 2 · 1 期（依赖 WXG-T-1349 / 1350）：前 3 章独立学徒期、梯次首通豆、E4",
           "keywords": [
             "WXG",
@@ -105846,9 +105846,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 200937,
+      "tokens": 201013,
       "lines": 625,
-      "sha256": "dbcb9ebef0b9979bb2e6d9fcc613c7f797363507314cc39fc417312549ef4dd9",
+      "sha256": "496b3e207a445242cd955f35176862e8a84d447e5bc1fbb0d929455929089606",
       "tier": "hot",
       "sections": [
         {
@@ -105856,7 +105856,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 626,
-          "tokens": 200929,
+          "tokens": 201004,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -109367,17 +109367,17 @@
     },
     {
       "path": "production/plans/2026-12-20-beads-progression-hint-powerup-vfx-plan.md",
-      "tokens": 9526,
-      "lines": 224,
-      "sha256": "dba711509b8b3aa1f5c0a8368d892ed468757bc15007b4b6d64f9720e941c14d",
+      "tokens": 11193,
+      "lines": 226,
+      "sha256": "4ff599cb0b7fff4b5605ee569939645d2d1f10c75537e9c0648e89e3f1cedb60",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§《千面拼豆》心流提示、学徒成长、功能开启、道具与效果换皮规划（v4 终审定稿）",
           "level": 1,
           "startLine": 1,
-          "endLine": 225,
-          "tokens": 9488,
+          "endLine": 227,
+          "tokens": 11155,
           "summary": "创建日期：2026-12-20",
           "keywords": [
             "千面拼豆",
@@ -109393,8 +109393,8 @@
           "level": 2,
           "startLine": 19,
           "endLine": 35,
-          "tokens": 1407,
-          "summary": "Q1 核心提示标准体系 推翻「现网即 0 阶」；改为 「基本规则恒生效 + 0 阶防退坑保底 + 学徒期 0→4 阶质变",
+          "tokens": 1708,
+          "summary": "Q1 核心提示标准体系 推翻「现网即 0 阶」；改为 「基本规则恒生效 + 0 阶双态防退坑保底 + 废除 20s 退避",
           "keywords": [
             "§0",
             "Q10",
@@ -109407,7 +109407,7 @@
           "level": 2,
           "startLine": 36,
           "endLine": 53,
-          "tokens": 770,
+          "tokens": 1053,
           "summary": "1. 智能续选主路径（_selectedIdleMs = 4500ms）：[beads-game.ts](../../g",
           "keywords": [
             "§1",
@@ -109423,7 +109423,7 @@
           "level": 2,
           "startLine": 54,
           "endLine": 85,
-          "tokens": 646,
+          "tokens": 687,
           "summary": "",
           "keywords": [
             "§2",
@@ -109437,8 +109437,8 @@
           "anchor": "§3 前 3 大关独立学徒体系（A00 初见集 / A01 花间集 / A02 林中友）",
           "level": 2,
           "startLine": 86,
-          "endLine": 129,
-          "tokens": 1371,
+          "endLine": 131,
+          "tokens": 1783,
           "summary": "",
           "keywords": [
             "§3",
@@ -109453,8 +109453,8 @@
           "anchor": "§3.1 「基本规则」vs「0 阶保底」vs「学徒解锁」",
           "level": 3,
           "startLine": 88,
-          "endLine": 100,
-          "tokens": 481,
+          "endLine": 101,
+          "tokens": 754,
           "summary": "恒生效基本规则：倒计时告急全套警示（两段递进++2s 迟滞+双层红晕/U 型框）、L1 引导、0 空格挡路豆、智能续选（",
           "keywords": [
             "基本规则",
@@ -109465,9 +109465,9 @@
         {
           "anchor": "§3.2 前 3 章难度调整铁律与梯次首通豆（每章 8 普通 + 1 Boss）",
           "level": 3,
-          "startLine": 101,
-          "endLine": 129,
-          "tokens": 842,
+          "startLine": 102,
+          "endLine": 131,
+          "tokens": 982,
           "summary": "降难铁律：⛔ 严禁跨章换位、严禁改每关主题物品。",
           "keywords": [
             "Boss",
@@ -109480,10 +109480,10 @@
         {
           "anchor": "§4 提示与告急视觉效果增强方案（全部真机安全、0 PNG）",
           "level": 2,
-          "startLine": 130,
-          "endLine": 148,
-          "tokens": 1268,
-          "summary": "E1 自适应定位脉冲 + 短驻留锁框 起收半径保底屏幕最小可见像素（≥26px → ≥12px）；700ms 收拢后追加",
+          "startLine": 132,
+          "endLine": 150,
+          "tokens": 1673,
+          "summary": "E1 自适应定位脉冲 + 三源/类别分级 + 短驻留锁框 起收半径保底屏幕最小可见像素（≥26px → ≥12px）；7",
           "keywords": [
             "§4",
             "PNG",
@@ -109495,9 +109495,9 @@
         {
           "anchor": "§5 新手引导优化与渐进式功能开启体系（v4 新增核心大章）",
           "level": 2,
-          "startLine": 149,
-          "endLine": 193,
-          "tokens": 1866,
+          "startLine": 151,
+          "endLine": 195,
+          "tokens": 1925,
           "summary": "",
           "keywords": [
             "§5",
@@ -109510,8 +109510,8 @@
         {
           "anchor": "§5.1 现役 L1 引导（`onboarding.ts`）诊断与 4 项优化",
           "level": 3,
-          "startLine": 151,
-          "endLine": 157,
+          "startLine": 153,
+          "endLine": 159,
           "tokens": 293,
           "summary": "现役 3 步纯函数软引导（建洞 → 取回露洞 → 盘内直填）已覆盖基础动作且零堆分配，但缺少后续进阶交互与入口承接。优化",
           "keywords": [
@@ -109526,8 +109526,8 @@
         {
           "anchor": "§5.2 主界面现役 12 钮及次级功能渐进开启总表（零增第 13 钮，映射真实代码 ID）",
           "level": 3,
-          "startLine": 158,
-          "endLine": 177,
+          "startLine": 160,
+          "endLine": 179,
           "tokens": 1062,
           "summary": "首登 L01 前 start（直进 1★ 宽松时钟、照拿 3★）、open-settings、open-announce",
           "keywords": [
@@ -109542,8 +109542,8 @@
         {
           "anchor": "§5.3 局内 6 类首次场景触发（Event-Driven）轻气泡矩阵",
           "level": 3,
-          "startLine": 178,
-          "endLine": 186,
+          "startLine": 180,
+          "endLine": 188,
           "tokens": 250,
           "summary": "每条全账号仅触发 1 次（持久化于可选扁平位掩码 seenGuideMask），不阻塞操作：",
           "keywords": [
@@ -109558,9 +109558,9 @@
         {
           "anchor": "§5.4 工程实现与金样兼容护栏",
           "level": 3,
-          "startLine": 187,
-          "endLine": 193,
-          "tokens": 171,
+          "startLine": 189,
+          "endLine": 195,
+          "tokens": 230,
           "summary": "未解锁入口直接复用 meta-menu.ts 既有的 announcementsVisible === false 范式",
           "keywords": [
             "meta",
@@ -109574,10 +109574,10 @@
         {
           "anchor": "§6 风险优先执行路线（Wave 0 → Wave 5）",
           "level": 2,
-          "startLine": 194,
-          "endLine": 208,
-          "tokens": 672,
-          "summary": "Wave 0 WXG-T-1348 ✅ 已完成：systems-index.md v2.33（§3.14 梯次首通豆）、",
+          "startLine": 196,
+          "endLine": 210,
+          "tokens": 837,
+          "summary": "Wave 0 WXG-T-1348 ✅ 已完成：systems-index.md v2.34（§3.14 前 3 章 5",
           "keywords": [
             "§6",
             "§3.14",
@@ -109590,8 +109590,8 @@
         {
           "anchor": "§7 验收门槛（定量 + 目测 + 自动化）",
           "level": 2,
-          "startLine": 209,
-          "endLine": 216,
+          "startLine": 211,
+          "endLine": 218,
           "tokens": 288,
           "summary": "目测要点：① 全 16 色区（含蓝/白/黄/黑）三层夹心环高对比且无金近珠面；② 单点定位 4 矩形抠窗不蒙目标珠、多点",
           "keywords": [
@@ -109605,8 +109605,8 @@
         {
           "anchor": "§8 本轮（新手引导 + 功能开启）二次 Review 结论与残留防线",
           "level": 2,
-          "startLine": 217,
-          "endLine": 225,
+          "startLine": 219,
+          "endLine": 227,
           "tokens": 310,
           "summary": "针对 v4 全案再做一轮逆向复核，原 5 大结构/渲染缺陷已全部在方案层闭环，额外确认了 3 个容易被忽略的细节防线：",
           "keywords": [
