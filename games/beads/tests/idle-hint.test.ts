@@ -18,8 +18,8 @@ import {
   FOCUS_RING_STYLES,
   HINT_STYLE_TIER,
   IDLE_HINT_DELAY_MS,
+  IDLE_HINT_ENDGAME_DELAY_MS,
   IDLE_HINT_MAX_COLORS,
-  IDLE_HINT_REPEAT_MS,
   IDLE_HINT_STYLES,
   PUZZLE_BAND,
   TRAY_BAND,
@@ -346,7 +346,7 @@ describe('[WXG-T-1173 · spec §6] 闲置时钟与静止环（game 级）', () =
     expect(idleRings(render(h)).length).toBe(snap.idleHintCount);
   });
 
-  it('S2 点了没选中：环清、下一轮 20 秒、优先换颜色', () => {
+  it('S2 点了没选中：环清、下一轮仍本局默认档（废 20s 退避）、优先换颜色', () => {
     const h = gameHarness('idle-s2');
     const g = idleOf(h);
     for (const c of [1, 2, 3, 4]) h.game.giveTrayBead(c);
@@ -361,13 +361,13 @@ describe('[WXG-T-1173 · spec §6] 闲置时钟与静止环（game 级）', () =
     expect(h.game.snapshot.traySelected).toBe(-1);
     expect(h.game.snapshot.boardSelectedRow).toBe(-1);
     expect(h.game.snapshot.idleHintCount).toBe(0);
-    expect(g._idleNeedMs).toBe(IDLE_HINT_REPEAT_MS);
+    // `[WXG-T-1349 · spec §3.6]` 废 20s 退避 ⇒ 下一轮阈值回到本局默认档（点空不再罚时）。
+    expect(g._idleNeedMs).toBe(IDLE_HINT_DELAY_MS);
     expect(g._idleAvoidMask).toBe((1 << 1) | (1 << 2) | (1 << 3));
 
-    h.advance(IDLE_HINT_DELAY_MS / 1000 + 0.1);
-    expect(h.game.snapshot.idleHintCount).toBe(0); // 罚时 20s 档不因 4s 档提前出环
-    h.advance(IDLE_HINT_REPEAT_MS / 1000 - IDLE_HINT_DELAY_MS / 1000 - 0.2);
-    expect(h.game.snapshot.idleHintCount).toBe(0); // 20 秒档没到
+    // 托盘持豆 4 颗≤ 6 ⇒ 全盘未归位口径下残局加速仍生效（点空不锁死）。
+    h.advance(IDLE_HINT_ENDGAME_DELAY_MS / 1000 - 0.2);
+    expect(h.game.snapshot.idleHintCount).toBe(0); // 残局档未到
     h.advance(0.3);
     expect(h.game.snapshot.idleHintCount).toBe(1);
     expect(g._idlePicks[0]!.colorIdx).toBe(4); // 能跳则跳 ⇒ 换第 4 色
@@ -395,7 +395,7 @@ describe('[WXG-T-1173 · spec §6] 闲置时钟与静止环（game 级）', () =
     expect(g._idleAvoidMask).toBe(0);
   });
 
-  it('S3b 托盘落点同样结算：点空槽没选中 ⇒ 20 秒档 + 并入避开位图', () => {
+  it('S3b 托盘落点同样结算：点空槽没选中 ⇒ 仍本局默认档 + 并入避开位图', () => {
     const h = gameHarness('idle-s3b');
     const g = idleOf(h);
     for (const c of [1, 2, 3]) h.game.giveTrayBead(c);
@@ -407,7 +407,7 @@ describe('[WXG-T-1173 · spec §6] 闲置时钟与静止环（game 级）', () =
     h.advance(1 / 60);
     expect(h.game.snapshot.traySelected).toBe(-1);
     expect(h.game.snapshot.idleHintCount).toBe(0);
-    expect(g._idleNeedMs).toBe(IDLE_HINT_REPEAT_MS);
+    expect(g._idleNeedMs).toBe(IDLE_HINT_DELAY_MS);
     expect(g._idleAvoidMask).toBe((1 << 1) | (1 << 2) | (1 << 3));
   });
 

@@ -64,6 +64,19 @@ export interface BoardTapRouterHost {
   /** [WXG-T-1151 · TODO-FLOW-05 DEC-1 2C] 满槽呼吸告警（`TRAY_FULL_ALERT_MS` 计时 + `tray:full` 音效）。 */
   triggerTrayFullAlert(): void;
   /**
+   * `[WXG-T-1349 · spec §3.6]` 选中态错色拒填计数：连 `ERROR_HINT_WRONG_STREAK` 次 ⇒ 宿主
+   * 当场轻环同色空格 / 挡路豆（满槽绕行）。零玩法写入、零事件。
+   */
+  noteWrongTap(): void;
+  /** `[WXG-T-1349 · spec §3.6]` 无选中态盲点计数：连 `ERROR_HINT_BLIND_STREAK` 次 ⇒ 轻亮 1 颗可动错位珠。 */
+  noteBlindTap(): void;
+  /**
+   * `[WXG-T-1349 · spec §3.6]` 点 `PUZZLE_BAND` 内 `void` 空白底面 ⇒ 静默取消选中
+   * （`armDeselectDrop` 110ms 缓落，零事件 / 零音效 / 零动作计量）。
+   * @returns true = 已消费（原先有锚）；false = 无锚，调用方续走既有 5c 口径。
+   */
+  cancelSelectionOnVoid(): boolean;
+  /**
    * [WXG-T-1153 · TODO-FLOW-06] 盘内直填确认落盘且守恒核验通过 ⇒ 回调宿主（引导退场门）。
    * [WXG-T-1286 · spec §3.3] 扩展 3 个可选参（向后兼容）：`lastRow/lastCol` = 本批最后
    * 成功落格坐标（动作拍连击飘字锚点）、`pushedFlight` = 本批是否至少一颗成功登记
@@ -156,7 +169,13 @@ export class BoardTapRouter {
     }
     // 5c：locked / void / filled(就位) —— 零事件零状态写；G7 极轻反馈出口
     //（void / 越界不触发的守卫集中在 `_armDeniedFx`，§1.6.7 非触发集）。
+    // `[WXG-T-1349 · spec §3.6]` `void` 空白底面 + 存在选中锚 ⇒ 先静默取消选中（优先于
+    // denied 反馈）；无锚 ⇒ 本次不算有效操作，续走既有 5c。
+    const tapped = this._host.grid.cell(row, col);
+    if (tapped && tapped.void && this._host.cancelSelectionOnVoid()) return;
     this._host.armDenied(row, col);
+    // 已就位珠 / 锁定格属于盲点计数集（仅无选中态；有锚时走不上本行也算无效点击）。
+    if (anchor === null && this._host.tray.selectedSlot < 0) this._host.noteBlindTap();
   }
 
   /**
@@ -192,7 +211,15 @@ export class BoardTapRouter {
       // 播错珠动画（GAP-04 `wrong` 态，与 `_placeSelected` 的 `mismatch` 同一通道）。
       // [WXG-T-1173 · spec §2/§3.3] 旧「无选中 ⇒ 文案『先选一颗珠子』」腿已删（K-053 划线）：
       // 闲置改由静止蓝环指路，无锚/锚死时静默，⛔ 不再占 `hint` 通道。
-      if (this._host.boardSelected) this._host.fx.armWrong(row, col);
+      if (this._host.boardSelected) {
+        this._host.fx.armWrong(row, col);
+        // `[WXG-T-1349 · spec §3.6]` board 锚点错色空格 ⇒ 错色拒填计数（与 `_placeSelected`
+        // 的 `mismatch` 同一通道）。
+        this._host.noteWrongTap();
+      } else {
+        // 无锚点空槽 ⇒ 盲点计数（旧「先选一颗珠子」文案腿仍已删，⛔ 不占 `hint` 通道）。
+        this._host.noteBlindTap();
+      }
     }
     return false;
   }

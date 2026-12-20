@@ -45,19 +45,19 @@
     - **目标文件**：`games/beads/src/game/beads-game/hud-router.ts`
     - **验证命令**：`pnpm run typecheck`
 
-- [ ] Task 3: `BeadsGame` / 路由 / 相机统一残局 / 埋点接入
+- [x] Task 3: `BeadsGame` / 路由 / 相机统一残局 / 埋点接入
   - [x] SubTask 3.1: `board-camera-controller._refreshOffscreenArrow` 残局统一 `grid.misplacedCount + tray.holdingCount`
     - **目标文件**：`games/beads/src/game/beads-game/board-camera-controller.ts`
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/flow-hint-core.test.ts`
-  - [ ] SubTask 3.2: `beads-game.ts` 与 `board-tap-router.ts` 接入 `setFlowModifiers`、废除 20s 退避、实现连错 2 次 / 盲点 3 次轻提示、三源分级 + 满槽挡路绕行、点 `void` 空白取消选中（`110ms` `armDeselectDrop`）、`urgentVisual` `+2s` 迟滞与 `urgentSprint`、BGM 退让与收官音阶 `+1` 档、开局 `openingHintDelayMs` 首点即撤
+  - [x] SubTask 3.2: `beads-game.ts` 与 `board-tap-router.ts` 接入 `setFlowModifiers`、废除 20s 退避、实现连错 2 次 / 盲点 3 次轻提示、三源分级 + 满槽挡路绕行、点 `void` 空白取消选中（`110ms` `armDeselectDrop`）、`urgentVisual` `+2s` 迟滞与 `urgentSprint`、BGM 退让与收官音阶 `+1` 档、开局 `openingHintDelayMs` 首点即撤
     - **目标文件**：`games/beads/src/game/beads-game.ts`、`games/beads/src/game/beads-game/board-tap-router.ts`
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/flow-modifiers.test.ts tests/flow-hint-core.test.ts`
-  - [ ] SubTask 3.3: 接入 3 项 `AnalyticsPort` 埋点（`hint_triggered` / `level_fail_reason` / `arc_gate_blocked`）
+  - [x] SubTask 3.3: 接入 3 项 `AnalyticsPort` 埋点（`hint_triggered` / `level_fail_reason` / `arc_gate_blocked`）
     - **目标文件**：`games/beads/src/game/beads-game.ts`、`games/beads/src/game/beads-shell.ts`、`games/beads/src/features/analytics-feature.ts`
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/flow-modifiers.test.ts`
 
-- [ ] Task 4: 单测补齐、镜像同步与全量门禁
-  - [ ] SubTask 4.1: 编写 `tests/flow-modifiers.test.ts` 覆盖 `spec.md §6` 全部场景，并同步受影响的既有断言（不削弱断言）
+- [x] Task 4: 单测补齐、镜像同步与全量门禁
+  - [x] SubTask 4.1: 编写 `tests/flow-modifiers.test.ts` 覆盖 `spec.md §6` 全部场景，并同步受影响的既有断言（不削弱断言）
     - **目标文件**：`games/beads/tests/flow-modifiers.test.ts` 及受影响既有单测
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/flow-modifiers.test.ts tests/ui-golden.test.ts`
   - [ ] SubTask 4.2: 同步 Cocos 镜像并跑全量校验

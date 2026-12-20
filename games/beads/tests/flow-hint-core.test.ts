@@ -18,7 +18,6 @@ import {
   IDLE_HINT_DELAY_MS,
   IDLE_HINT_ENDGAME_DELAY_MS,
   IDLE_HINT_SELECTED_DELAY_MS,
-  IDLE_HINT_REPEAT_MS,
   TRAY_COLS,
   trayLayout,
   trayPreviewFits,
@@ -417,8 +416,8 @@ describe('WXG-T-1205 · spec §6-4：选中态 4.5s 单次定位脉冲', () => {
 
 // ────────────────────────────── Scenario 5: 残局 ≤ 6 颗错位珠加速（非罚时档）
 
-describe('WXG-T-1205 · spec §6-5：残局首轮 3.5s 加速 vs 20s 罚时档', () => {
-  it('1 颗错位珠（≤6）⇒ 首轮 3.5s 即亮环；点空罚时档下一轮仍严格 20s', () => {
+describe('WXG-T-1205 · spec §6-5：残局首轮 3.5s 加速 vs [WXG-T-1349] 废 20s 退避', () => {
+  it('全盘未归位 ≤6 ⇒ 首轮 3.5s 即亮环；点空不再锁死 ⇒ 下一轮残局加速仍生效', () => {
     const h = mkHarness('wxgame.beads.test.fh-sc5');
     const game = h.game;
     fillBoardInPlace(game);
@@ -432,18 +431,19 @@ describe('WXG-T-1205 · spec §6-5：残局首轮 3.5s 加速 vs 20s 罚时档',
     h.advance(0.3);
     expect(game.snapshot.idleHintCount).toBeGreaterThan(0); // 3.5s 即亮（远小于 10s）
 
-    // 点空（未选中）⇒ 罚时档：下一轮严格 IDLE_HINT_REPEAT_MS，加速不适用。
+    // 点空（未选中）⇒ `[WXG-T-1349 · spec §3.6]` 废 20s 退避：下一轮不再改档，
+    // 全盘未归位（盘面 1 错位 + 托盘 1 持豆）≤ 6 ⇒ 残局加速仍生效。
     const empty = gridPoint(game, 1, 1);
     game.tapDesign(empty.x, empty.y);
     h.advance(1 / 60);
     expect(game.snapshot.idleHintCount).toBe(0);
-    h.advance(IDLE_HINT_REPEAT_MS / 1000 - 0.1);
-    expect(game.snapshot.idleHintCount).toBe(0); // 19.9s 未到（罚时档无加速）
+    h.advance(IDLE_HINT_ENDGAME_DELAY_MS / 1000 - 0.2);
+    expect(game.snapshot.idleHintCount).toBe(0); // 3.3s 未到
     h.advance(0.3);
-    expect(game.snapshot.idleHintCount).toBeGreaterThan(0); // 20s 整点亮
+    expect(game.snapshot.idleHintCount).toBeGreaterThan(0); // 3.5s 即亮（旧口径此处要等 20s）
   });
 
-  it('错位珠 > 6 颗 ⇒ 仍走默认 4s 首轮（不享 3.5s 加速）', () => {
+  it('全盘未归位 > 6 颗 ⇒ 仍走默认首轮档（不享 3.5s 加速）', () => {
     const h = mkHarness('wxgame.beads.test.fh-sc5-wide');
     const game = h.game;
     fillBoardInPlace(game);
@@ -451,7 +451,7 @@ describe('WXG-T-1205 · spec §6-5：残局首轮 3.5s 加速 vs 20s 罚时档',
     game.grid.setBead(1, 1, 9);
     expect(game.retrieveBead(1, 1)).toBe(true);
     // 垫 6 颗「隐形」错位珠（珠色 5..10 无同色洞 ⇒ 档③不可见；底色 1/3 不在错位珠色
-    // 位图 ⇒ 档②不可见），把 misplacedCount 推到 7 > 6 ⇒ 退出残局档。
+    // 位图 ⇒ 档②不可见），把全盘未归位推到 7 错位 + 1 持豆 = 8 > 6 ⇒ 退出残局档。
     game.grid.setBead(1, 0, 5);
     game.grid.setBead(1, 3, 6);
     game.grid.setBead(2, 2, 7);
@@ -461,9 +461,9 @@ describe('WXG-T-1205 · spec §6-5：残局首轮 3.5s 加速 vs 20s 罚时档',
     expect(game.grid.misplacedCount).toBe(7);
 
     h.advance(IDLE_HINT_DELAY_MS / 1000 - 0.1);
-    expect(game.snapshot.idleHintCount).toBe(0); // 3.9s 未到（非残局档不享 3.5s）
+    expect(game.snapshot.idleHintCount).toBe(0); // 未到默认档（非残局档不享 3.5s）
     h.advance(0.3);
-    expect(game.snapshot.idleHintCount).toBeGreaterThan(0); // 4s 到点亮环
+    expect(game.snapshot.idleHintCount).toBeGreaterThan(0); // 默认档到点亮环
   });
 });
 

@@ -3232,7 +3232,17 @@ export class BeadsShell implements Game {
         if (this._menu.offset >= ARC_OPEN_MAX) return false;
         // S-4：入口闸门 = 门票成立 ∨ 推进位已越过章首（首章恒真）；⛔ 每帧算，只在此刻算。
         this._proj.refreshArcGate(this._menu.offset);
-        if (!this._viewData.arcTicketOpen) return false;
+        if (!this._viewData.arcTicketOpen) {
+            // `[WXG-T-1349 · spec §3.5]` 门票拦截归因埋点（零事件闸门不变 ⇒ 仍不切 overlay）；
+            // `arcStarGot/Need` = `refreshArcGate` 刚刷的只读告知值（未开告知态 ⇒ 0）。
+            this._services?.events.emit('arc_gate_blocked', {
+                arc: this._menu.offset,
+                purpose,
+                starGot: this._viewData.arcStarGot ?? 0,
+                starNeed: this._viewData.arcStarNeed ?? 0,
+            });
+            return false;
+        }
         this._levelsPurpose = purpose;
         this._phase.openLevels(this._menu.offset);
         this._emitOverlay(true);

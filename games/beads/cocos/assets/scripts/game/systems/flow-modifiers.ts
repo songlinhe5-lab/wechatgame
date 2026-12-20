@@ -66,7 +66,7 @@ export const TIER0_FLOW_MODIFIERS: RunFlowModifiers = Object.freeze({
 
 /**
  * 向后兼容既有测试的默认基线：现网 `motion.ts` 常量经 {@link clampRunFlowModifiers}
- * 钳制（`IDLE_HINT_DELAY_MS 4000 → 4500`、`LOCATE_HINT_COOLDOWN_MS 4000 → 4500`），
+ * 钳制（`IDLE_HINT_DELAY_MS` 已同数上调为 4500 基线、`LOCATE_HINT_COOLDOWN_MS 4000 → 4500`），
  * `locateEnabled: false` 与 WXG-T-1309 现网金样一致（⛔ 默认点亮寻珠钮）。
  */
 export const DEFAULT_RUN_FLOW_MODIFIERS: RunFlowModifiers = Object.freeze(

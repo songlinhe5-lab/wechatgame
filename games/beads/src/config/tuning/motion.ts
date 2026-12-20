@@ -721,10 +721,10 @@ export const TRAY_DOT_RADIUS_PX = 4;
  * 属表现层动效参数，落 `tuning`，⛔ 不进 `systems-index §3`（K-012）。
  */
 
-/** 无任何抬起的珠累计多久后出现提示（ms）。[WXG-T-1319 修订] 10s → 4s，到点直接出强档蓝环。 */
-export const IDLE_HINT_DELAY_MS = 4000;
-/** 点了盘面/托盘却没选中任何珠 ⇒ 下一轮要等的间隔（ms）。 */
-export const IDLE_HINT_REPEAT_MS = 20000;
+/** 无任何抬起的珠累计多久后出现提示（ms）。[WXG-T-1319 修订] 10s → 4s；[WXG-T-1349] 4s → 4.5s
+ *  = v4 心流钳位地板（中盘全项 `>= 4500ms`）直接落到基线真源，`clampRunFlowModifiers` 同值守住
+ *  个人修饰器（口径两代留档 K-053）；到点直接出强档蓝环。 */
+export const IDLE_HINT_DELAY_MS = 4500;
 /** 一轮最多提示几种颜色（每种一颗）。 */
 export const IDLE_HINT_MAX_COLORS = 3;
 /** 静止蓝环透明度（旧默认留档；现由 `IDLE_HINT_STYLES[HINT_STYLE_TIER]` 接管）。 */
@@ -899,9 +899,11 @@ export const SMART_AUTO_SELECT_DEFAULT = true;
 export const SMART_URGENT_FREE_SLOTS = 2;
 /** 已选中珠连续无有效落子/取回达本时长 ⇒ 单次定位脉冲（防卡壳兜底，非罚时）。 */
 export const IDLE_HINT_SELECTED_DELAY_MS = 4500;
-/** 残局加速判据：全盘错位珠 `1..6` 颗时无选中首轮等待加速（不动 §3 `OFFSCREEN_ENDGAME_MAX_MISPLACED = 5`）。 */
+/** 残局加速判据：全盘未归位（盘面错位珠 + 托盘持豆）`1..6` 颗时无选中首轮等待加速
+ * （[WXG-T-1349 · spec §3.4] 口径由「仅盘面错位」统一为全盘未归位，与箭头/告急同源；
+ * 不动 §3 `OFFSCREEN_ENDGAME_MAX_MISPLACED = 5`）。 */
 export const IDLE_HINT_ENDGAME_MAX_MISPLACED = 6;
-/** 残局无选中首轮闲置等待时长（替代 10000ms；点空罚时仍走 `IDLE_HINT_REPEAT_MS`）。 */
+/** 残局无选中首轮闲置等待时长（替代 10000ms；[WXG-T-1349] 废 20s 退避后点空不再改档）。 */
 export const IDLE_HINT_ENDGAME_DELAY_MS = 3500;
 /** 定位收拢脉冲单次时长（0→1 到点归零，非持续往复）。 */
 export const LOCATE_PULSE_MS = 700;

@@ -27,6 +27,7 @@ import {
   BEAD_SIZE_ORDER,
   DENIED_PRESS_RESTART_GATE_MS,
   SMART_AUTO_SELECT_DEFAULT,
+  URGENT_BGM_DUCK_VOLUME,
   VIBRATE_DEFAULT,
 } from '../../config/tuning';
 import { DEFAULT_SKIN, DEFAULT_SKIN_ID, registeredSkins, skinById } from '../../config/skins/registry';
@@ -308,7 +309,7 @@ export class GameSettings {
     if (this._v.bgmMuted) return;
     this._host.services?.audio.play(this._bgmClip, {
       loop: true,
-      volume: ducked ? 0.85 : 1,
+      volume: ducked ? URGENT_BGM_DUCK_VOLUME : 1,
     });
   }
 

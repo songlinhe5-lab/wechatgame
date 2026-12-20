@@ -1,8 +1,12 @@
 /**
- * `[WXG-T-1349 · spec §3.1/§6]` 心流修饰器钳位与模式公平 —— 纯函数单测。
- * 覆盖 Scenario I-1（钳位 + 每日/冲刺逐字节 = 0 阶）与硬约束（⛔ 废案字段）。
+ * `[WXG-T-1349 · spec §3.1/§6]` 心流修饰器钳位与模式公平 —— 纯函数 + game 级接线。
+ * 上半：Scenario I-1（钳位 + 每日/冲刺逐字节 = 0 阶）与硬约束（⛔ 废案字段）。
+ * 下半：注入口生效、残局统一口径、满槽绕行、出错/盲点轻提示、点空白取消、
+ * 告急迟滞与声景联动、失败归因埋点。
  */
 import { describe, it, expect } from 'vitest';
+import { gridLayoutFor, URGENT_BGM_DUCK_VOLUME } from '../src/config/tuning.js';
+import { createBeadsHarness, simpleTestLevel, type Harness } from './helpers.js';
 import {
   clampRunFlowModifiers,
   resolveRunFlowModifiers,
@@ -120,3 +124,304 @@ describe('resolveRunFlowModifiers · 模式公平（spec §6 I-1）', () => {
     expect(Object.isFrozen(FLOW_MODE_POLICY)).toBe(true);
   });
 });
+
+// ────────────────────── game 级接线（spec §6 剩余场景 · SubTask 3.2/3.3）──────────────────────
+
+/** 直读私有现场（不为测试扩公开 API，先例 = `idle-hint.test.ts::IdleInternals`）。 */
+interface FlowInternals {
+  _flowModifiers: RunFlowModifiers;
+  _idleNeedMs: number;
+  _idleMs: number;
+  _idleHintCount: number;
+  _openingHintMs: number;
+  _blindStreak: number;
+  _wrongStreak: number;
+  _urgentVisual: boolean;
+  _locateCooldownMs: number;
+  _timer: { _total: number; _remaining: number };
+  _fx: { _endgameAudioOffset: number; _deselectDropElapsedMs: number; _deselectDropKind: number };
+  _unplacedTotal(): number;
+}
+
+interface FailPayload {
+  reason: string; mode: string; levelId: number;
+  remainingUnplaced: number; trayHolding: number; trayFull: boolean;
+}
+
+/** 6×5、底色 `((r+c)%4)+1`（三色以上满足关卡校验；col0 底 1、col1 底 2）。 */
+const PATTERN = Array.from({ length: 5 }, (_, r) =>
+  Array.from({ length: 6 }, (_, c) => String(((r + c) % 4) + 1)).join(''),
+);
+
+/** 末列挖空（`BeadGrid` 的 `.` = void 空白底面）⇒ spec §6 点空白取消选中腿。 */
+const PATTERN_VOID = PATTERN.map((row) => `${row.slice(0, 5)}.`);
+
+interface HintPayload { source: number; kind: number; mode: string; levelId: number; remainingUnplaced: number; urgent: boolean }
+
+/**
+ * 夹具现场。`helpers.ts` 的 `tracked` 名单不在本单白名单 ⇒ 新埋点一律就地订阅总线
+ * （⛔ 不扩公共夹具）。
+ */
+function mkGame(saveKey: string, pattern = PATTERN): {
+  h: Harness; g: FlowInternals; commands: string[]; hints: HintPayload[]; fails: FailPayload[];
+} {
+  const commands: string[] = [];
+  const h = createBeadsHarness({
+    // 生产 BOOT 装配自己造错位；本单自己摆 ⇒ 判据不随装配策略漂移。
+    noAssemble: true,
+    levels: [simpleTestLevel({ id: 90, cols: 6, rows: 5, pattern })],
+    saveKey: `wxgame.beads.test.${saveKey}`,
+    onCommandApplied: (type) => { commands.push(type); },
+  });
+  const hints: HintPayload[] = [];
+  const fails: FailPayload[] = [];
+  h.services.events.on('hint_triggered', (p) => { hints.push(p as HintPayload); });
+  h.services.events.on('level_fail_reason', (p) => { fails.push(p as FailPayload); });
+  return { h, g: h.game as unknown as FlowInternals, commands, hints, fails };
+}
+
+function gridPoint(h: Harness, row: number, col: number): { x: number; y: number } {
+  const lay = gridLayoutFor(h.game.grid.cols, h.game.grid.rows);
+  return { x: lay.colCenterX(col), y: lay.rowCenterY(row) };
+}
+
+/** 逐帧推进至条件成立（上界 8s；脉冲/飞行让位链留余量）。 */
+function until(h: Harness, cond: () => boolean): boolean {
+  for (let i = 0; i < 480; i++) {
+    h.advance(1 / 60);
+    if (cond()) return true;
+  }
+  return cond();
+}
+
+/** 首轮闲置环锁存前的累计时长（ms）：`_idleMs` 在触发帧归零 ⇒ 只能按帧数回推。 */
+function idleMs(x: { h: Harness; g: FlowInternals }, alreadyAdvanced: number): number {
+  for (let i = alreadyAdvanced + 1; i <= alreadyAdvanced + 600; i++) {
+    x.h.advance(1 / 60);
+    if (x.g._idleHintCount > 0) return (i * 1000) / 60;
+  }
+  return -1;
+}
+
+describe('[WXG-T-1349 · spec §6] 公开注入口与模式公平（game 级）', () => {
+  it('注入即经钳位：1200/2000/1000 → 三项 4500，`_idleNeedMs` 随本局档归位', () => {
+    const { h, g } = mkGame('fm-inject');
+    h.game.setFlowModifiers({ idleDelayMs: 1200, selectedIdleDelayMs: 2000, locateCooldownMs: 1000 });
+    expect(g._flowModifiers.idleDelayMs).toBe(4500);
+    expect(g._flowModifiers.selectedIdleDelayMs).toBe(4500);
+    expect(g._flowModifiers.locateCooldownMs).toBe(4500);
+    expect(g._idleNeedMs).toBe(4500);
+    // 省略 raw ⇒ 回默认基线（换关重解析点的同源语义）
+    h.game.setFlowModifiers();
+    expect(g._flowModifiers).toStrictEqual(DEFAULT_RUN_FLOW_MODIFIERS);
+  });
+
+  it('普通关带个人档 + 印记；每日装配 ⇒ 逐字节 0 阶且 `定心印` 关闭', () => {
+    const { h, g } = mkGame('fm-mode');
+    h.game.setFlowModifiers({
+      idleDelayMs: 1200,
+      selectedIdleDelayMs: 2000,
+      locateEnabled: true,
+      locateCooldownMs: 1000,
+      openingHintDelayMs: 3000,
+      hintStyleTier: 'B',
+    });
+    h.game.goToLevel(0);
+    expect(g._flowModifiers.idleDelayMs).toBe(4500); // normal：钳位后个人档
+    expect(g._openingHintMs).toBe(3000); // S12 `定心印` 装配倒计时
+    h.game.startDailyLevel(0, '2026-12-21');
+    expect(g._flowModifiers).toStrictEqual(TIER0_FLOW_MODIFIERS); // ⛔ 个人满配入每日
+    expect(g._idleNeedMs).toBe(10000);
+    expect(g._openingHintMs).toBe(-1);
+  });
+
+  it('选中态兜底走钳位档（<4.5s 静默、越档出 `source=2` 脉冲）；有效落子只清计数不锁 20s', () => {
+    const { h, g } = mkGame('fm-selected');
+    h.game.setFlowModifiers({ selectedIdleDelayMs: 2000 }); // → 钳 4500
+    h.game.grid.fill(0, 0, 2); // base1 压 bead2 ⇒ 错位可动；(0,1) base2 空格
+    expect(h.game.selectBoardBead(0, 0)).toBe(true);
+    h.advance(4.3);
+    expect(h.game.snapshot.locatePulseSource).toBe(0);
+    expect(until(h, () => h.game.snapshot.locatePulseSource === 2)).toBe(true);
+    expect(h.game.snapshot.locatePulseKind).toBe(1); // 指向同色空格
+    // 盘内直填（真链落点 ⇒ `_settleIdleTap`）：旧码在此锁 20s 退避，现在只回本局档。
+    h.game.tapDesign(gridPoint(h, 0, 1).x, gridPoint(h, 0, 1).y);
+    expect(g._idleNeedMs).toBe(DEFAULT_RUN_FLOW_MODIFIERS.idleDelayMs);
+    expect(g._idleNeedMs).toBeLessThan(20000); // 废 20s 退避
+  });
+});
+
+describe('[WXG-T-1349 · spec §6] 残局统一口径与满槽绕行', () => {
+  it('未归位 = 盘面错位 + 托盘持豆：7 颗不判残局、6 颗按 `idleEndgameDelayMs` 加速', () => {
+    // 7 颗（2 错位 + 5 持豆 > 阈值 6）⇒ 仍走中盘档
+    const a = mkGame('fm-unplaced-7');
+    a.h.game.grid.fill(0, 0, 2);
+    a.h.game.grid.fill(1, 0, 3);
+    for (let i = 0; i < 5; i++) a.h.game.tray.insertGrouped(i < 2 ? 1 : 2);
+    expect(a.g._unplacedTotal()).toBe(7);
+    a.h.advance(1 / 60);
+    expect(a.h.game.snapshot.remainingUnplaced).toBe(7); // 快照与判定同源
+    expect(idleMs(a, 1)).toBeGreaterThanOrEqual(DEFAULT_RUN_FLOW_MODIFIERS.idleDelayMs);
+
+    // 6 颗（2 错位 + 4 持豆 ≤ 6）⇒ 残局首轮加速
+    const b = mkGame('fm-unplaced-6');
+    b.h.game.grid.fill(0, 0, 2);
+    b.h.game.grid.fill(1, 0, 3);
+    for (let i = 0; i < 4; i++) b.h.game.tray.insertGrouped(i < 2 ? 1 : 2);
+    expect(b.g._unplacedTotal()).toBe(6);
+    const fastMs = idleMs(b, 0);
+    expect(fastMs).toBeGreaterThanOrEqual(DEFAULT_RUN_FLOW_MODIFIERS.idleEndgameDelayMs);
+    expect(fastMs).toBeLessThan(DEFAULT_RUN_FLOW_MODIFIERS.idleDelayMs);
+  });
+
+  it('挡路豆 + 托盘满槽 ⇒ 主动寻珠绕行：软选可直清组并指该色空格（`source=1 / kind=1`）', () => {
+    const { h, g, hints } = mkGame('fm-bypass');
+    const game = h.game;
+    // 色 1 的底色格全被异色珠压住 ⇒ `pickActiveLocateTarget` 只出 `blocking`
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 6; c++) {
+        const cell = game.grid.cell(r, c)!;
+        if (!cell.void && cell.colorIdx === 1) game.grid.fill(r, c, 9);
+      }
+    }
+    const cap = game.tray.capacity;
+    for (let i = 0; i < cap; i++) game.tray.insertGrouped(i < cap - 1 ? 1 : 2);
+    expect(game.tray.freeCount).toBe(0);
+    expect(game.selectTraySlot(0)).toBe(true); // 锚 = 色 1（无路可取回）
+    expect(game.triggerLocateHint()).toBe(true);
+    expect(game.tray.selectedColor).toBe(2); // 绕行 ⇒ 软选可直清组
+    // `[WXG-T-1349 · spec §3.4]` 冷却写值 = 钳位后本局档（投影分母同源 ⇒ 进度恒 ≤1）
+    expect(g._locateCooldownMs).toBe(DEFAULT_RUN_FLOW_MODIFIERS.locateCooldownMs);
+    h.advance(1 / 60);
+    expect(game.snapshot.locatePulseSource).toBe(1);
+    expect(game.snapshot.locatePulseKind).toBe(1); // 该色空格，⛔ 不指挡路豆
+    expect(hints[hints.length - 1]).toMatchObject({ source: 1, kind: 1, mode: 'normal' });
+  });
+});
+
+describe('[WXG-T-1349 · spec §6] 出错/盲点轻提示与点空白取消', () => {
+  it('选中态连错 2 次 ⇒ 当场轻标同色空格（第 1 次静默）；计数即清', () => {
+    const { h, g } = mkGame('fm-wrong');
+    const game = h.game;
+    game.giveTrayBead(2);
+    game.giveTrayBead(2);
+    expect(game.selectTraySlot(0)).toBe(true); // 锚 = 色 2
+    h.advance(1 / 60); // 新选中键建档（计数从此累起）
+    expect(game.tapGridCell(0, 0)).toBe(false); // base1 空格 ⇒ 错色拒填 ①
+    expect(g._wrongStreak).toBe(1);
+    h.advance(1 / 60);
+    expect(game.snapshot.locatePulseSource).toBe(0); // 第 1 次不骚扰
+    expect(game.tapGridCell(0, 3)).toBe(false); // 错色拒填 ② ⇒ 轻提示
+    expect(g._wrongStreak).toBe(0);
+    h.advance(1 / 60);
+    expect(game.snapshot.locatePulseSource).toBe(2); // 轻提示腿
+    expect(game.snapshot.locatePulseKind).toBe(1); // 同色最近空格
+  });
+
+  it('点 `void` 空白 ⇒ 静默取消选中 + 110ms 缓落，零命令录制；无锚时计入盲点 3 次轻亮', () => {
+    const { h, g, commands } = mkGame('fm-void', PATTERN_VOID);
+    const game = h.game;
+    game.grid.fill(0, 0, 2); // 错位可动珠（(0,1) base2 空格 = 其家）
+    expect(game.selectBoardBead(0, 0)).toBe(true);
+    h.advance(1 / 60);
+    expect(game.snapshot.boardSelectedRow).toBe(0);
+    const p = gridPoint(h, 0, 5); // void 列
+    const commandsBefore = commands.length; // `selectBoardBead` 旁路命令本身计录
+    game.tapDesign(p.x, p.y);
+    expect(g._fx._deselectDropKind).toBe(1);
+    expect(g._fx._deselectDropElapsedMs).toBe(0); // 110ms 缓落刚挂上
+    expect(commands.length).toBe(commandsBefore); // ⛔ 取消不算动作、不进录像
+    h.advance(1 / 60);
+    expect(game.snapshot.boardSelectedRow).toBe(-1);
+    // 无锚态再点 `void` ⇒ 走既有 5c 口径，计入盲点（3 次 ⇒ 轻亮错位珠）
+    game.tapDesign(p.x, p.y);
+    game.tapDesign(p.x, p.y);
+    expect(g._blindStreak).toBe(2);
+    game.tapDesign(p.x, p.y);
+    expect(g._blindStreak).toBe(0);
+    h.advance(1 / 60);
+    expect(game.snapshot.locatePulseSource).toBe(2);
+    expect(game.snapshot.locatePulseKind).toBe(3); // 轻亮可动错位珠
+  });
+
+  it('开局 `定心印` 到点轻亮一次（不软选抢锚）；首次落点即撤', () => {
+    const armed = mkGame('fm-opening-fire');
+    armed.h.game.setFlowModifiers({ openingHintDelayMs: 3000 });
+    armed.h.game.goToLevel(0);
+    armed.h.game.grid.fill(0, 0, 2);
+    expect(armed.g._openingHintMs).toBe(3000);
+    armed.h.advance(3.1);
+    expect(armed.g._openingHintMs).toBe(-1);
+    expect(armed.hints.length).toBe(1);
+    expect(armed.h.game.snapshot.locatePulseSource).toBe(2);
+    expect(armed.h.game.snapshot.boardSelectedRow).toBe(-1); // ⛔ 不代软选
+
+    const early = mkGame('fm-opening-cancel');
+    early.h.game.setFlowModifiers({ openingHintDelayMs: 3000 });
+    early.h.game.goToLevel(0);
+    early.h.game.grid.fill(0, 0, 2);
+    const q = gridPoint(early.h, 0, 2);
+    early.h.game.tapDesign(q.x, q.y); // 首个盘面落点 ⇒ 即撤
+    expect(early.g._openingHintMs).toBe(-1);
+    early.h.advance(3.5);
+    expect(early.hints.length).toBe(0);
+  });
+});
+
+describe('[WXG-T-1349 · spec §6] 告急迟滞、声景联动与失败归因', () => {
+  it('`T_vis=15s`：进入即退让 BGM；16s 维持、18s 才退出并恢复音量 1', () => {
+    const { h, g } = mkGame('fm-urgent');
+    const game = h.game;
+    const volumes: (number | undefined)[] = [];
+    const audio = h.services.audio as unknown as { play(c: string, o?: { volume?: number }): void };
+    const orig = audio.play.bind(audio);
+    audio.play = (c, o) => { volumes.push(o?.volume); orig(c, o); };
+    g._timer._total = 150;
+    expect(game.snapshot.showLocateHint).toBe(false); // 默认关 ⇒ 金样零漂移
+    g._timer._remaining = 15;
+    h.advance(1 / 60);
+    expect(g._urgentVisual).toBe(true);
+    expect(volumes[volumes.length - 1]).toBe(URGENT_BGM_DUCK_VOLUME);
+    const duckCount = volumes.length;
+    h.advance(0.2); // 幂等门闩：同档不重放
+    expect(volumes.length).toBe(duckCount);
+    g._timer._remaining = 16; // 加时跳档但在 +2s 迟滞内 ⇒ 维持
+    h.advance(1 / 60);
+    expect(g._urgentVisual).toBe(true);
+    g._timer._remaining = 18.5; // > 15 + 2 ⇒ 退出并恢复音量 1
+    h.advance(1 / 60);
+    expect(g._urgentVisual).toBe(false);
+    expect(volumes[volumes.length - 1]).toBe(1);
+  });
+
+  it('收官音阶：全盘未归位 ≤10 颗 ⇒ 基调 `+1` 档；11 颗 ⇒ 回 0', () => {
+    const { h, g } = mkGame('fm-endgame-audio');
+    const game = h.game;
+    for (let i = 0; i < 10; i++) game.grid.fill(Math.floor(i / 6), i % 6, (i % 4) + 5);
+    expect(g._unplacedTotal()).toBe(10);
+    h.advance(1 / 60);
+    expect(g._fx._endgameAudioOffset).toBe(1);
+    game.grid.fill(1, 4, 9); // 第 11 颗 ⇒ 出收官期
+    expect(g._unplacedTotal()).toBe(11);
+    h.advance(1 / 60);
+    expect(g._fx._endgameAudioOffset).toBe(0);
+  });
+
+  it('计时归零 ⇒ `level:failed` 同点发 `level_fail_reason`（扁平基元字段）', () => {
+    const { h, g, fails } = mkGame('fm-fail');
+    const game = h.game;
+    game.grid.fill(0, 0, 2);
+    g._timer._remaining = 0.01;
+    h.advance(0.1);
+    expect(h.count('level:failed')).toBe(1);
+    expect(fails[0]).toMatchObject({
+      reason: 'timeout',
+      mode: 'normal',
+      remainingUnplaced: 1,
+      trayHolding: 0,
+      trayFull: false,
+    });
+    expect(fails[0]).toHaveProperty('levelId');
+  });
+});
+

@@ -95,6 +95,12 @@ export class AnalyticsFeature implements GameFeature<BeadsFeatureContext> {
     sub('daily_prep:swapped', iaaParams);
     sub('signin:claimed', iaaParams);
     sub('wallet:changed', iaaParams);
+
+    // `[WXG-T-1349 · spec §3.5]` v4 心流/提示漏斗 3 项埋点转发（payload 发射侧已按
+    // 扁平基元约束 ⇒ 同一 `iaaParams` 过滤器，⛔ 不新增映射器）。
+    sub('hint_triggered', iaaParams);
+    sub('level_fail_reason', iaaParams);
+    sub('arc_gate_blocked', iaaParams);
   }
 
   dispose(): void {
