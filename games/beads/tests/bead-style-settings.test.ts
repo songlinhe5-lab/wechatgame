@@ -982,9 +982,10 @@ describe('豆径档作用域 · §8-16 + S9 + 2026-11-17 用户裁：网格珠�
         expect(game.giveTrayBead(1)).toBeGreaterThanOrEqual(0);
         // [WXG-T-1149] 豆径对比取静态空池帧；飞行 155ms + fillPop 120ms ⇒ 先推进 300ms，避免目标隐藏期被取样。
         // [WXG-T-1206] §3.6 智能续选延迟 180ms 后顺手挂 1 次定位脉冲（`LOCATE_PULSE_MS = 700`），
-        // 全程 = 880ms；脉冲环半径只随 `gridCell`（不随豆径档）⇒ 取样帧必须等它完全收拢，
-        // 否则 ② 的 max 比较被污染（实测 0.3s / 0.75s 均残留活跃脉冲）。
-        harness.advance(0.9);
+        // [WXG-T-1349] spec §3.5 又加 `LOCATE_HOLD_MS = 1200` 驻留段 ⇒ 全程 = 180 + 700 + 1200 = 2080ms；
+        // 脉冲环半径只随 `gridCell`（不随豆径档）⇒ 取样帧必须等它**连驻留一并**收拢，
+        // 否则 ② 的 max 比较被污染（驻留期两档同值 ⇒ 16.8 顶平）。
+        harness.advance(2.2);
 
         const filled = boardFilled(game);
         const trayBeads = game.snapshot.traySlots.reduce((n, s) => (n + (s.state === 'free' ? 0 : 1)), 0);

@@ -167,13 +167,13 @@ function savedDoc(r: Rig): Record<string, unknown> {
 /* ═════════════ ① 门票未达：章 2 页只读件 + 零事件/零扣心/不消费 ═════════════ */
 
 describe('S-4 闸门：门票未达', () => {
-    it('`[WXG-T-919]` 章 2 页（门票未达）：点橱窗图零事件、不进选关页；arcTicketOpen=false、累计星 20/24', () => {
-        // 前 9 关全通关但只得 20★（门槛 24★）⇒ 门票不成立。
+    it('`[WXG-T-919]` 章 2 页（门票未达）：点橱窗图零事件、不进选关页；arcTicketOpen=false、累计星 20/21', () => {
+        // 前 9 关全通关但只得 20★（门槛 21★ = `[WXG-T-1349]` 承 §3.7 v2.34 回调口径）⇒ 门票不成立。
         const r = rig({ pointer: 9, stars: [3, 3, 2, 2, 2, 2, 2, 2, 2, 0] });
         goPage(r, 1);
         const data = viewData(r.shell);
         expect(data.arcTicketOpen, '门票归约为假 ⇒ 章锁').toBe(false);
-        expect([data.arcStarGot, data.arcStarNeed], 'C 拍定：已得/门槛取阻断该页入口的上一章').toEqual([20, 24]);
+        expect([data.arcStarGot, data.arcStarNeed], 'C 拍定：已得/门槛取阻断该页入口的上一章').toEqual([20, 21]);
         // `[WXG-T-920 → T-1044]` 展示投影只在门票达成时开门；锁态木牌第二行显示「未开启」。
         expect(data.carouselState, '门票未达 ⇒ 保持锁态').toBe('locked');
         expect(data.carouselSeqLabel, '章 2 未开启 ⇒ 不显示满星缺口').toBe('未开启');
@@ -191,14 +191,14 @@ describe('S-4 闸门：门票未达', () => {
         const r = rig({ pointer: 9, stars: [3, 3, 2, 2, 2, 2, 2, 2, 2, 0] });
         goPage(r, 1);
         const onPage = viewData(r.shell);
-        expect([onPage.arcStarGot, onPage.arcStarNeed], '页位落定即算，⛔ 等开选关页').toEqual([20, 24]);
+        expect([onPage.arcStarGot, onPage.arcStarNeed], '页位落定即算，⛔ 等开选关页').toEqual([20, 21]);
         goPage(r, 0); // 回首页（定位方式同上方 goPage；◀▶ 行为面由 presenter 测试钉）
         expect(viewData(r.shell).arcStarNeed, '首章无阻断 ⇒ 不创建（⛔ 残留上一页数字）').toBeUndefined();
     });
 
     it('`[WXG-T-1039 → T-1043 甲]` 章末关续玩位：门票未达 ⇒ 起点停上一章 T 页；门票已达 ⇒ 仍落下一章页', () => {
         const offsetOf = (shell: BeadsShell) => (shell as unknown as { _menu: { offset: number } })._menu.offset;
-        // 未达（20/24）：起点仍落推关页，但不创建下一章差星告知。
+        // 未达（20/21）：起点仍落推关页，但不创建下一章差星告知。
         const r = rig({ pointer: 9, stars: [3, 3, 2, 2, 2, 2, 2, 2, 2, 0] });
         expect(offsetOf(r.shell), '门票未达 ⇒ 启动落位上一章 T 页').toBe(0);
         r.now.t += 500;
@@ -209,7 +209,7 @@ describe('S-4 闸门：门票未达', () => {
         goPage(r, 1);
         r.shell.showMenu();
         expect(offsetOf(r.shell), '回主菜单重走起点腿仍落 T 页').toBe(0);
-        // 门票已达成（27/24）：按 T-1039 指针推进到下一章。
+        // 门票已达成（27/21）：按 T-1039 指针推进到下一章。
         const r2 = rig({ pointer: 9, stars: [3, 3, 3, 3, 3, 3, 3, 3, 3, 0] });
         expect(offsetOf(r2.shell), '门票已达 ⇒ 仍落下一章页').toBe(1);
     });
@@ -319,17 +319,17 @@ describe('M-12 章内线性解锁不变', () => {
 
 describe('两层不混用：显示层三态 ≠ 推进层门票', () => {
     it('章 1 全通关但累计星不足：carouselState=cleared 而同源门票为假（M-11 的壳层镜像）', () => {
-        // 全通关（≥1★）但只得 20★ < 24★ ⇒ 显示层 cleared、推进层票不开。
+        // 全通关（≥1★）但只得 20★ < 21★ ⇒ 显示层 cleared、推进层票不开。
         const r = rig({ pointer: 9, stars: [3, 3, 2, 2, 2, 2, 2, 2, 2, 0] });
         // `[WXG-T-1039]` 章末续玩位起点改落章 2 页 ⇒ 显式回章 1 页看三态（判据一字不变）。
         goPage(r, 0);
         draw(r.shell);
         expect(viewData(r.shell).carouselState, '≥1★ 三态口径一字不动').toBe('cleared');
-        // 同一份星账的推进层面：票不开、累计星 = 20/24（两层各算各的，⛔ 互相改造）。
+        // 同一份星账的推进层面：票不开、累计星 = 20/21（两层各算各的，⛔ 互相改造）。
         // `[WXG-T-919]` 票不开 ⇒ 不进选关页（R14 改判）；页位落定腿已在 `update` 里算好只读件。
         goPage(r, 1);
         expect(viewData(r.shell).arcTicketOpen, '同源门票归约为假').toBe(false);
-        expect([viewData(r.shell).arcStarGot, viewData(r.shell).arcStarNeed]).toEqual([20, 24]);
+        expect([viewData(r.shell).arcStarGot, viewData(r.shell).arcStarNeed]).toEqual([20, 21]);
     });
 });
 
@@ -357,7 +357,7 @@ describe('M-16 静态臂：门票归约输入里没有章 id', () => {
         goPage(r, 1);
         const before = viewData(r.shell);
         const baseline: readonly unknown[] = [before.arcTicketOpen, before.arcStarGot, before.arcStarNeed];
-        expect(baseline, '夹具基线：章 2 门票假 + 上一章 20/24').toEqual([false, 20, 24]);
+        expect(baseline, '夹具基线：章 2 门票假 + 上一章 20/21').toEqual([false, 20, 21]);
         // "只改章 id"：就地重命名当前页的章条目，存档 / levelRefs 一字不动；跑完还原。
         const entry = ARCS[1] as unknown as { id: string };
         const originalId = entry.id;
@@ -385,7 +385,7 @@ describe('[WXG-T-1044] 木牌第二行星进度三态', () => {
         return viewData(r.shell).carouselSeqLabel;
     };
     it('本章全通 + 下一大关未开 ⇒ 下关差 X★（X = 门槛 − 本章星）', () => {
-        expect(labelAtArc0([3, 3, 2, 2, 2, 2, 2, 2, 2, 0]), '20/24 ⇒ 差 4★').toBe('下关差 4★');
+        expect(labelAtArc0([3, 3, 2, 2, 2, 2, 2, 2, 2, 0]), '20/21 ⇒ 差 1★').toBe('下关差 1★');
     });
     it('本章仍有在推的小关（第 9 关已解锁未通）⇒ 木牌第二行「第 9 关」', () => {
         const r = rig({ pointer: 9, stars: [3, 3, 2, 2, 2, 2, 2, 2, 0, 0] });

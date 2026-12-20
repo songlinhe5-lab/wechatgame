@@ -491,7 +491,7 @@ describe('BeadsShell — 选关高亮 / 走马灯陈列关（WXG-T-912/913：首
         for (let i = 0; i < 9; i += 1) stars[i] = 1;
         const v = viewOf(r.shell);
         expect(v.carouselLevel?.id, '陈列回落 boss').toBe(9);
-        expect(v.carouselSeqLabel, '本章 9★ / 门槛 24★ ⇒ 下关差 15★').toBe('下关差 15★');
+        expect(v.carouselSeqLabel, '本章 9★ / 门槛 21★ ⇒ 下关差 12★').toBe('下关差 12★');
     });
 
     it('`[WXG-T-914 → T-1044]` 未解锁章（走马灯停在该页）⇒ 木牌第二行「未开启」', () => {

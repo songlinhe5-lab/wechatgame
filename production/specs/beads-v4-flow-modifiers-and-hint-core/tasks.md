@@ -60,7 +60,7 @@
   - [x] SubTask 4.1: 编写 `tests/flow-modifiers.test.ts` 覆盖 `spec.md §6` 全部场景，并同步受影响的既有断言（不削弱断言）
     - **目标文件**：`games/beads/tests/flow-modifiers.test.ts` 及受影响既有单测
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/flow-modifiers.test.ts tests/ui-golden.test.ts`
-  - [ ] SubTask 4.2: 同步 Cocos 镜像并跑全量校验
+  - [x] SubTask 4.2: 同步 Cocos 镜像并跑全量校验
     - **目标文件**：Cocos 镜像（自动生成）
     - **验证命令**：`pnpm run framework:sync && pnpm run framework:sync:check && pnpm run verify`
 

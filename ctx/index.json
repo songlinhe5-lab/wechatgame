@@ -165740,17 +165740,17 @@
     },
     {
       "path": "production/specs/beads-v4-flow-modifiers-and-hint-core/checklist.md",
-      "tokens": 646,
-      "lines": 32,
-      "sha256": "b87095264a0a0208058f042c695f18d9e5ddb92ccc34bedbdbfec64146ccc6b5",
+      "tokens": 984,
+      "lines": 39,
+      "sha256": "97a23fb29d8582d68d4027a85331633ecbded51d3885d71eb9c331d0736d300d",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Wave 1-A · v4 心流修饰器安全钳位、残局拆雷与交互核心",
           "level": 1,
           "startLine": 1,
-          "endLine": 33,
-          "tokens": 619,
+          "endLine": 40,
+          "tokens": 958,
           "summary": "关联：production/specs/beads-v4-flow-modifiers-and-hint-core/sp",
           "keywords": [
             "Checklist",
@@ -165767,7 +165767,7 @@
           "startLine": 5,
           "endLine": 11,
           "tokens": 166,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（零触碰 view/、rank-panel.ts、be",
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（零触碰 view/、rank-panel.ts、be",
           "keywords": [
             "§4",
             "spec",
@@ -165783,7 +165783,7 @@
           "startLine": 12,
           "endLine": 17,
           "tokens": 103,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -165798,8 +165798,8 @@
           "level": 2,
           "startLine": 18,
           "endLine": 25,
-          "tokens": 148,
-          "summary": "[ ] tests/flow-modifiers.test.ts 真实覆盖 I-1 钳位、0 阶双态、废 20s 退避、",
+          "tokens": 160,
+          "summary": "[x] tests/flow-modifiers.test.ts 真实覆盖 I-1 钳位、0 阶双态、废 20s 退避、",
           "keywords": [
             "tests",
             "flow",
@@ -165815,7 +165815,7 @@
           "startLine": 26,
           "endLine": 28,
           "tokens": 23,
-          "summary": "[ ] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "summary": "[x] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
           "keywords": [
             "pnpm",
             "run",
@@ -165838,6 +165838,22 @@
             "DETAIL",
             "WXG",
             "收尾闭环"
+          ]
+        },
+        {
+          "anchor": "§6 执行端自验记录（Qoder / 2026-12-21）",
+          "level": 2,
+          "startLine": 34,
+          "endLine": 40,
+          "tokens": 311,
+          "summary": "提交：eb28d2bdc（task1）→ dd98f1e83（task2）→ d63796d4c（task3.1）→ 4",
+          "keywords": [
+            "Qoder",
+            "eb28d2bdc",
+            "task1",
+            "dd98f1e83",
+            "task2",
+            "d63796d4c"
           ]
         }
       ]
@@ -166171,7 +166187,7 @@
       "path": "production/specs/beads-v4-flow-modifiers-and-hint-core/tasks.md",
       "tokens": 1905,
       "lines": 75,
-      "sha256": "2146cab03c1e648eb1f2b606e1a631c6efdb186bd906f73e6c9605196b168e06",
+      "sha256": "5d20ef5412daac2d102c35f8c95f7bc29f8b5daba34e637a3781a4b83b864099",
       "tier": "normal",
       "sections": [
         {
