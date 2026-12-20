@@ -17421,26 +17421,56 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1349
 
-- **目标与范围**：Wave 1-A 新 0 期包 0A（替代已取消 `WXG-T-1346`），前置已清零，与 `WXG-T-1350`（Wave 1-B）并行。
-- **v4.5 核心契约**：新建 `games/beads/src/systems/flow-modifiers.ts`（`RunFlowModifiers` 全项中盘 `≥4500ms` 硬钳位、彻底移除 `lowMidComboGraceSec` 与 `flowActionScoreBonus`、预留 S12 `定心印` 接入位〔开局 2s 提示首点即撤〕、新增 `locateEnabled` 与 **0 阶双态防退坑保底参数**、每日/冲刺统一固定基准）；**`systems/arc-ticket.ts::arcGateStars` 回调 `24★ → 21★`**（`满星容量 − floor(关数 × 2 / 3)`，短章 1–2 关不变）；**普通关匠人订单 `combo-flow` 由旧 `7` 校准至 `Lv2（32 颗）`**；**废除 `IDLE_HINT_REPEAT_MS`（20s 退避）改为出错/盲点直给轻提示**（免 `_idlePenalized`，保留 `_idleAvoidMask` 换色）；`BeadsGame` 与 `board-camera-controller._refreshOffscreenArrow` 统一残局口径 `grid.misplacedCount + tray.holdingCount <= idleEndgameMaxUnplaced`；寻珠冷却归一化分母改为 `modifiers.locateCooldownMs`；新增 **`locatePulseSource`（`active`/`idle`/`smart`）与 `locatePulseKind`（`0/1空格/2挡路豆/3错位珠`）**；**`pickBestNextHint` 补视口优先/槽位容量/`[WXG-T-1318]` 交换环自落位守卫与满槽挡路绕行**；**复建 `HudRouter` 左下寻珠路由**；**点棋盘带内 `void` 空白静默取消选中（播 `110ms` `armDeselectDrop`）**；接入 `AnalyticsPort` 埋点（`hint_triggered` / `level_fail_reason` / `arc_gate_blocked`）；`hintStyleTier` 快照透出与 `locateHoldProgress`（1.2s 短驻留）。
+- **目标与范围**：Wave 1-A 新 0 期包 0A（替代已取消 `WXG-T-1346`），纯工程核心（0 Figma / 0 新音效），Base `4b93577fa6f79da10c937e15992c029f75b9d8c8`，与 `1352/1354/1355` 文件白名单 100% 互斥可并行，向 `WXG-T-1350` 导出全部只读快照字段。
+- **交接资产**：`production/specs/beads-v4-flow-modifiers-and-hint-core/{spec,tasks,checklist}.md`。
+- **v4.5 核心契约**：新建 `games/beads/src/systems/flow-modifiers.ts`（`RunFlowModifiers` 全项中盘 `≥4500ms` 硬钳位、彻底移除 `lowMidComboGraceSec` 与 `flowActionScoreBonus`、预留 S12 `定心印` 接入位〔开局 2s 提示首点即撤〕、新增 `locateEnabled` 与 **0 阶双态防退坑保底参数**、每日/冲刺统一固定基准）；**`systems/arc-ticket.ts::arcGateStars` 回调 `24★ → 21★`**（`满星容量 − floor(关数 × 2 / 3)`，短章 1–2 关不变）；**普通关匠人订单 `combo-flow` 由旧 `7` 校准至 `Lv2（32 颗）`**；**废除 `IDLE_HINT_REPEAT_MS`（20s 退避）改为出错/盲点直给轻提示**（免 `_idlePenalized`，保留 `_idleAvoidMask` 换色）；`BeadsGame` 与 `board-camera-controller._refreshOffscreenArrow` 统一残局口径 `grid.misplacedCount + tray.holdingCount <= idleEndgameMaxUnplaced`；寻珠冷却归一化分母改为 `modifiers.locateCooldownMs`；新增 **`locatePulseSource`（`active`/`idle`/`smart`）与 `locatePulseKind`（`0/1空格/2挡路豆/3错位珠`）**；**`pickBestNextHint` 补视口优先/槽位容量/`[WXG-T-1318]` 交换环自落位守卫与满槽挡路绕行**；**复建 `HudRouter` 左下寻珠路由**；**点棋盘带内 `void` 空白静默取消选中（播 `110ms` `armDeselectDrop`）**；收口 **M5 长局声景微调**（`game-settings.ts::setBgmDuck` 告急 BGM `0.85×` / `feedback-fx.ts` 收官 `≤10` 颗五声音阶 `+1` 档）；接入 `AnalyticsPort` 埋点（`hint_triggered` / `level_fail_reason` / `arc_gate_blocked`）；导出 `urgentVisual` / `urgentSprint` / `remainingUnplaced` / `fillableTotal` / `hintStyleTier` / `locateHoldProgress` / `colorCompleteRing*`。
 
 ## WXG-T-1350
 
-- **目标与范围**：Wave 1-B 新 0 期包 0B（替代已取消 `WXG-T-1347`），前置已清零，与 `WXG-T-1349`（Wave 1-A）并行。
-- **v4.5 核心契约**：沿用 Q1=甲零动 `§3` 音频 `TIMER_URGENT_T=10`，表现层视觉告急 `clamp(round(timeTotal*0.10),10,20)` 补 **`+2s` 迟滞防抖** + **U1 双层宽光晕（内≥6px+外≥14–18px 设最小屏幕像素）/放大态顶部+左右 U 型红晕框/两段递进摇晃 + 盘缘唯一优先级栈（`M2 沙漏 > U1 告急 > Lv4 Fever > Lv3 Burst`）**（D1 静退）；落地 **E1 自适应最小可见半径 `locatePulse`（`≥26→12px`）+ `1.2s` 短驻留锁框 + 三源/类别分级（挡路豆叠「先移开露洞」）**、**E2 三层高反差夹心环（按格径上下限双钳位 `haloW/inkW/mainW`，禁金近珠面）**、**E3 钉板空心圆珠孔呼吸虚影 vs 挡路豆 `+2px shadowInk` 底衬+`3px` 虚线折角+格心轻移出上折符 + `ghostSymbol` 色盲联动**；**复建左下「寻珠」胶囊绘制**；**托盘组首微光点补 `1.2px shadowInk` 描边 + 满槽告警可直清组微抬 `2px` + 清色末珠 `1.4×` 柔光扩环**；**M5 顶栏闹钟底缘 `3px` 暖木嵌金完成度进度条（只读派生不占新行）+ 长局声景微调（告急段 BGM `0.85×` / 剩余 `≤10` 颗收官五声音阶基调 `+1` 档，0 新资产）**；`rank-panel.ts` **按当前选中 Tab 分流显示规则文案**（总榜显示 C7 关卡工坊分规则、每日榜保留旧 4200 品质分规则，绝不误删）；可同期或于 1 期落地 `bead-material-feedback.ts::settleGlint`（`'hole-seal' | 'surface-sheen'` 落座 120ms 瞬时微光）。
+- **目标与范围**：Wave 1-B 新 0 期包 0B（替代已取消 `WXG-T-1347`），纯视图表现（0 Figma / 0 新音效），**强依赖 `WXG-T-1349` 合并后开工**（只读消费其快照字段，零触碰 `game/**`、`systems/**` 与 `motion.ts`）。
+- **交接资产**：`production/specs/beads-v4-urgent-hint-vfx-ui/{spec,tasks,checklist}.md`。
+- **v4.5 核心契约**：**U1 双层宽光晕（`back: true`，内≥6px+外≥14–18px 设最小屏幕像素）/放大态顶部+左右 U 型红晕框/两段递进摇晃 + 盘缘唯一优先级栈（`M2 沙漏预留 > U1 告急 > Lv4 Fever > Lv3 Burst`）**（D1 静退）；落地 **E1 自适应最小可见半径 `locatePulse`（`≥26→12px`）+ `1.2s` 短驻留锁框 + 三源/类别分级（挡路豆叠「先移开露洞」）**、**E2 三层高反差夹心环（按格径上下限双钳位 `haloW/inkW/mainW`，禁金近珠面）**、**E3 钉板空心圆珠孔呼吸虚影 vs 挡路豆 `+2px shadowInk` 底衬+`3px` 虚线折角+格心轻移出上折符 + `ghostSymbol` 色盲联动**；**复建左下「寻珠」胶囊绘制**；**托盘组首微光点补 `1.2px shadowInk` 描边 + 满槽告警可直清组微抬 `2px` + 清色末珠 `1.4×` 柔光扩环**；**M5 顶栏闹钟底缘 `3px` 暖木嵌金完成度进度条（只读派生不占新行）**；`config/tuning/rank-panel.ts` 更新总榜 `RANK_RULE_LINES`（`view/rank-view.ts` 已有 Tab 分流，严禁触碰 `systems/rank-panel.ts` 每日榜 4200）；`bead-material-feedback.ts::settleGlint`（`'hole-seal' | 'surface-sheen'` 落座 120ms 瞬时微光）。
 
 ## WXG-T-1351
 
-- **目标与范围**：Wave 2 · 1 期（依赖 `WXG-T-1349` / `1350`）：前 3 章独立学徒期、梯次首通豆、E4–E6 视觉增强与渐进式功能开启体系。
+- **目标与范围**：Wave 2 · 1 期（依赖 `WXG-T-1349` / `1350`）：前 3 章独立学徒期、梯次首通豆、E4–E6 视觉增强与渐进式功能开启体系（0 Figma / 0 新音效；可选消费 `WXG-T-1355` 的 `sfx_apprentice_rankup`）。
 - **v4.5 核心契约**：① 新建 `apprentice-track.ts`（0→4 阶、**提前毕业 `前 3 章累计 ≥50★ 且单局达 Lv2 连击（32 颗）`**、老档自动毕业/落位，交棒 S12，主界面零增第 13 钮、取消顶栏常驻微胶囊）；② **展厅零重构复用双页签**（L01–L08 右页签直接承载「工坊研习」，L09 起汇总条承载学徒 2→4 阶并无缝演进为 S12 匠阶；道具库存只在关卡详情整备行与对局道具栏消费）；③ 前 3 章梯次首通豆 `50%/67%/83%`（**保 A00 `10/15/20` 严格递增**，A03+ 100%，已领不倒扣；A02 毕业/A03 开篇正向包装「正篇首通豆升级至 90/180 豆」）；④ **A00 零插屏保护原子批（`INTERSTITIAL_MIN_CLEARS` 3→9，同改 `systems-index.md §3.11`+`gameplay.ts`+镜像）** + **新手体力平滑护航（L01–L03 免扣体力 / 通 L04 赠一次「工坊茶歇 +2 心」，不改 `STAMINA_MAX=8`）** + **L01–L03 隐藏底部道具栏（首败仍保持隐藏，老档 `usedPowerupCount>0` 自动视作已开）**，免费次数转节点首赠（L04 扫豆刷开道具栏 / L09 抖豆筛 / L18 熨贴片 / L27 定格沙漏）；⑤ 落地 **寻珠三拍电影感接力（总长 ~1.6s：拍 1 飞萤 `0→400ms` → 拍 2 1.35× 柔边抠窗 `α≤0.15` + 雷达环 `320→950ms` → 拍 3 夹心锁框驻留 `950→1600ms`）**、多点残局 `back:true` 亮晕、圆形屏外徽章（含 `ghostSymbol` 色盲符号联动）、**Boss/创「新纪录」结算页右上角明信片轻分享小图标**（复用 `poster-export.ts` 与 S12 印章）、结算学徒解锁行 + 下关预告；⑥ 落地 **§5 12 钮渐进开启 + 全局 `MetaNoticeQueue`（与 S12 印章合并条幅合一）+ 主界面气泡缀极小暖木猫爪印章（0 PNG、≤12 字）+ 严格仅 `coins >= 150` 时结算直达装扮条 + 印章 L09 前仅记事实/`pickDailyPrepTasks` 按已解锁过滤（未通 L09 剔除 `prep_daily_1`、3★ 关 `<3` 剔除 `prep_artisan_1`）+ 6 类首次场景气泡 + `apprentice_rank_up` 埋点**（老档 `≥L09` 及缺省夹具默认全解锁保金样）。
 
 ## WXG-T-1352
 
-- **目标与范围**：独立关卡/美术资产轨（不阻塞 `1349/1350` 工程轨）。
+- **目标与范围**：独立 Figma 关卡/美术资产轨（Base `4b93577fa6f79da10c937e15992c029f75b9d8c8`，与 `1349/1354/1355` 零交集可立即并行）。
+- **交接资产**：`production/specs/beads-ch1-3-figma-level-assets/{spec,tasks,checklist}.md`。
 - **交付清单（锚定门禁⑩ `TIER_N_MIN/MAX`）**：① `games/beads/design/levels/chapters/mandala.json` `title` 改名「**初见集**」并运行 `sync-levels-data.mjs` 同步产物，更新 5 份单测断言及 S3/金样复取；② 严禁换主题：5 关减色走 `wxgame-bead-level-gen` 管线（Figma 重出图→精修→量化：`L00006` 蝴蝶 / `L00008` 小屋 / `L00017` 荷花锁 `C=6, N∈[300,450]`；`L00009` 曼陀罗锁 `C=7–8, N∈[300,450]` 或 `C=9, N∈[450,660]` 并**清历史特例 `starTierK [1,0.85,0.5305]` 回归标准 `[1,0.8,0.6]`**；`L00020` 花之王锁 `C=9–10, N∈[450,660]`）；③ 原底图重定量化微调珠数（`L00005` 苹果 / `L00007` 彩虹 / `L00019` 绣球花，外加推荐 **`L00029` 鹿王保 `C=12, N≈660–700`** 免重出图衔接 A03）。
 
 ## WXG-T-1353
 
-- **目标与范围**：独立表现美化轨（挂 Wave 2 末 / Wave 4 前，纯表现层 0 玩法/存档影响、0 新增 PNG、零阻塞 `WXG-T-1349/1350`）。关联总蓝图 **v4.4 §4 M4**。
+- **目标与范围**：独立表现美化轨（依赖 `WXG-T-1350`，挂 Wave 2 末 / Wave 4 前，纯表现层 0 玩法/存档影响、0 新增 PNG / 0 新音效）。关联总蓝图 **v4.5 §4 M4**。
 - **核心契约（四拍手作烫熨仪式 `1650ms`，`280ms` 起可快进，D1 `400ms` 静态定型）**：① **拍 1 落纸就位（`0→280ms`）**：相机复位 `fitZoom` 并清状态环，后半段助烫纸由左上轻落贴合（`α: 0→0.32` + 浅胡桃纸边折线）稳接拍 2；② **拍 2 热压半熔（`280→1020ms`）**：三层柔边暖琥珀热浪锋线（`easeInOutSine`）+ 保留 `holeless` 珠面材质不糊纯色死方块 `flatHex`（`drawInset→0`、扩至 `gridPitch+1px` 无缝相熔 + `bead-material-feedback.ts::ironGlazeAlpha` 材质分流融釉罩：原坯/磨砂 `0.22`、青瓷/果冻/珍珠/琥珀 `0.10`；`IRON_BULGE_PX` 改按格径等比 `gridCell*0.10`）+ 盘面内容包围盒内 `8–10` 朵双圆柔雾热汽；③ **拍 3 揭纸亮面（`1020→1380ms`）**：助烫纸自 `α=0.32` 无缝连续向右上卷角滑出（`drift: 0→76px`，治原 `0→0.42` 白屏跳闪）+ 纸背投影/卷角折光 + `woodSheen` 釉面斜掠高光 + `1280ms` 落 `sfx_clear` 叮与 `success` 震动；④ **拍 4 定格亮相（`1380→1650ms`）**：`drawBoardOutline` 随 `boardScale` 同绕盘心轻抬 `1.00→1.045→1.00`（治抬起描边闪烁消失）+ 暖棕投影（`shadowInk α 0.14`）+ 8 枚错峰四角星屑。
 - **涉及源码**：`games/beads/src/config/tuning/motion.ts`、`games/beads/src/config/bead-material-feedback.ts`、`games/beads/src/view/scene-vfx.ts`、`games/beads/src/view/bead-outline.ts`、`games/beads/src/view/play-page.ts`。
+
+## WXG-T-1354
+
+- **目标与范围**：独立 Figma UI 切图轨（Base `4b93577fa6f79da10c937e15992c029f75b9d8c8`，与 `1349/1352/1355` 文件白名单 100% 互斥可立即并行）。
+- **交接资产**：`production/specs/beads-hourglass-and-tray-figma-assets/{spec,tasks,checklist}.md`。
+- **交付契约**：① 在 Figma `PBIK3RbfGlfzFsAnd97ZsP` 独立画板使用 `wxgame-image-gen` 生成「定格沙漏」暖木手作道具图标（暖胡桃木底座 + 淡青瓷玻璃壁 + 暖金细沙，严禁冷冰蓝/科幻发光/文字/外投影），经去背与 `pngquant` 量化（真 RGBA 四角 `alpha===0`，单张 `≤25KB`）落正本 `final/assets/play/ui_powerup_hourglass.png`、投放件 `cocos-ready/ui_powerup_hourglass.png` 与 `provenance.json`（**不提前拷入 `cocos/assets/`，防孤儿告警；待 `WXG-T-1356` 上架并由编辑器签发 `sprite-frame` `.meta`，K-255**）；② 同画板输出 3 期 4 套托盘皮肤/光效主题配色参考卡（暖木原韵 / 晴窗樱落 / 青瓷水韵 / 金箔星尘，留档 `proposals/` 供 `WXG-T-1357` 程序化采色，默认 0 PNG）。
+
+## WXG-T-1355
+
+- **目标与范围**：独立音频音效生成轨（Base `4b93577fa6f79da10c937e15992c029f75b9d8c8`，与 `1349/1352/1354` 文件白名单 100% 互斥可立即并行）。
+- **交接资产**：`production/specs/beads-v4-hourglass-and-ritual-sfx/{spec,tasks,checklist}.md`。
+- **交付契约**：按 `wxgame-audio-gen` 与 A05-24 **六方原子批**新增 3 条手作真采样（ElevenLabs Sound Effects 44.1kHz，失败回退确定性 DSP，`22.05kHz/24kbps` 烧入）：`sfx_powerup_hourglass`（~450ms `-16 dBFS`，供 `1356`）、`sfx_hourglass_thaw`（~260ms `-18 dBFS`，供 `1356`）、`sfx_apprentice_rankup`（~550ms `-15 dBFS`，供 `1351`）；同步 `audio-events.md`、`systems-index.md §3.12`（`AUDIO_CLIP_TOTAL 32→35`）+ changelog、`tuning/audio.ts`、`audio-voices.ts`、`audioAssets.ts` 与 `tests/audio-*.test.ts`；硬预算 base64 `≤120KB`、PCM `≤1228.8KB`（K-250 小喇叭可闻）。注：M5 声景微调与 M4 烫豆仪式均 0 新音频，不归本单。
+
+## WXG-T-1356
+
+- **目标与范围**：Wave 3 · 2A 期纯工程代码（依赖 `WXG-T-1351`，消费 `WXG-T-1354` 图标与 `WXG-T-1355` 音效，无资产时自带程序化/通用音回退；待 `1351` 完结后落交接包）。
+- **核心契约**：道具库存化（单型 `≤3` / 总 `≤8` / 正常期日投折豆 `≤15%` / **超限固定折 `20 豆/件`**）+ 老三件提质 + **定格沙漏**（**`100 豆`** 凑 `60/80/100/150` 四档、比例时长 + 双补偿 I-3 + 限 1 次 + 仅 Boss 首通、接入 `1354` 图标入 `subpackages/textures` + `1355` 两音效）+ **演出短冻结 `≤1.0s`**（扫豆刷 `0.8s`，手动操作即止，限 2 次）+ 匠人订单改读 `usedCount` + `powerup_inventory_used` 埋点 + 207 关 bot 仿真。
+
+## WXG-T-1357
+
+- **目标与范围**：Wave 4 · 3 期纯工程代码（依赖 `WXG-T-1356`，紧接 2A 提前回收早期豆子；程序化 0 PNG / 0 新音效，可参考 `WXG-T-1354` 配色参考板；待 `1356` 完结后落交接包）。
+- **核心契约**：装扮馆 4 套 `VfxTheme` 光效主题与托盘皮肤（暖木原韵 / 晴窗樱落 / 青瓷水韵 / 金箔星尘），饱和度低于珠面 20–30%、托盘「外框出彩，内槽哑光素底」16 色对比度 `≥4.5:1`，定价 **`350/500/700/900` 豆**（总池 ~2,450 豆），支持 S12 良工「装扮 9 折券」核销。
+
+## WXG-T-1358
+
+- **目标与范围**：Wave 5 · 2B 期纯工程代码（依赖 `WXG-T-1356` 经济读数；0 Figma / 0 新音效；待数据就绪后落交接包）。
+- **核心契约**：道具 `Lv1–Lv3` 升级 + 扩容 `SOLVER_MAX_CELLS≥64`（解锁 7×7 熨贴片）+ 广告锁 `Lv1` + 轨道二【灵光心流 A′】（未满 4 阶限时体验高 1 阶、毕业后转专属盘框光韵与局外豆子/备料微加速，零双账零污染榜单）+ 207 关 bot 仿真。
