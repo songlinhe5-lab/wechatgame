@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "3544c45f49265cd0934e26761b0d281de27a472c8aeb8dc70eaa17db345d82bb",
+      "sha256": "cc02e45cf7c3ef59e3b696ff2f4563313ea4c6ebcca0ddc06cc79b0de664cf54",
       "tier": "normal",
       "sections": [
         {
@@ -60048,7 +60048,7 @@
       "path": "memory/INDEX.md",
       "tokens": 15712,
       "lines": 374,
-      "sha256": "81e961d056c52f29aee80307fae20b9bf26186af2db3af9defa2e143e89efa31",
+      "sha256": "8fe59e43ae6ada93d55995f240d653b070c0f79a476eeebbeb3c1c637e2dab8d",
       "tier": "normal",
       "sections": [
         {
@@ -60139,7 +60139,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-12-18.md` — 321 tok｜1 节｜**蒸馏到期 2027-01-17**（剩 29 天）",
+          "anchor": "§`memory/2026-12-18.md` — 321 tok｜1 节｜**蒸馏到期 2027-01-17**（剩 28 天）",
           "level": 3,
           "startLine": 73,
           "endLine": 78,
@@ -60155,7 +60155,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-12-13.md` — 2,022 tok｜5 节｜**蒸馏到期 2027-01-12**（剩 24 天）",
+          "anchor": "§`memory/2026-12-13.md` — 2,022 tok｜5 节｜**蒸馏到期 2027-01-12**（剩 23 天）",
           "level": 3,
           "startLine": 79,
           "endLine": 88,
@@ -60171,7 +60171,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-22.md` — 398 tok｜0 节｜**蒸馏已到期（2026-11-21，已过期 28 天）**",
+          "anchor": "§`memory/2026-10-22.md` — 398 tok｜0 节｜**蒸馏已到期（2026-11-21，已过期 29 天）**",
           "level": 3,
           "startLine": 89,
           "endLine": 93,
@@ -60186,7 +60186,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-21.md` — 5,478 tok｜10 节｜**蒸馏已到期（2026-11-20，已过期 29 天）**",
+          "anchor": "§`memory/2026-10-21.md` — 5,478 tok｜10 节｜**蒸馏已到期（2026-11-20，已过期 30 天）**",
           "level": 3,
           "startLine": 94,
           "endLine": 108,
@@ -60202,7 +60202,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-20.md` — 1,785 tok｜4 节｜**蒸馏已到期（2026-11-19，已过期 30 天）**",
+          "anchor": "§`memory/2026-10-20.md` — 1,785 tok｜4 节｜**蒸馏已到期（2026-11-19，已过期 31 天）**",
           "level": 3,
           "startLine": 109,
           "endLine": 117,
@@ -60218,7 +60218,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-14.md` — 142 tok｜2 节｜2 节已外移｜**蒸馏已到期（2026-11-13，已过期 36 天）**",
+          "anchor": "§`memory/2026-10-14.md` — 142 tok｜2 节｜2 节已外移｜**蒸馏已到期（2026-11-13，已过期 37 天）**",
           "level": 3,
           "startLine": 118,
           "endLine": 124,
@@ -60234,7 +60234,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-13.md` — 4,542 tok｜8 节｜5 节已外移｜**蒸馏已到期（2026-11-12，已过期 37 天）**",
+          "anchor": "§`memory/2026-10-13.md` — 4,542 tok｜8 节｜5 节已外移｜**蒸馏已到期（2026-11-12，已过期 38 天）**",
           "level": 3,
           "startLine": 125,
           "endLine": 137,
@@ -60250,7 +60250,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-12.md` — 6,315 tok｜7 节｜**蒸馏已到期（2026-11-11，已过期 38 天）**",
+          "anchor": "§`memory/2026-10-12.md` — 6,315 tok｜7 节｜**蒸馏已到期（2026-11-11，已过期 39 天）**",
           "level": 3,
           "startLine": 138,
           "endLine": 149,
@@ -60266,7 +60266,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-10.md` — 2,825 tok｜2 节｜**蒸馏已到期（2026-11-09，已过期 40 天）**",
+          "anchor": "§`memory/2026-10-10.md` — 2,825 tok｜2 节｜**蒸馏已到期（2026-11-09，已过期 41 天）**",
           "level": 3,
           "startLine": 150,
           "endLine": 156,
@@ -60281,7 +60281,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-09.md` — 358 tok｜0 节｜**蒸馏已到期（2026-11-08，已过期 41 天）**",
+          "anchor": "§`memory/2026-10-09.md` — 358 tok｜0 节｜**蒸馏已到期（2026-11-08，已过期 42 天）**",
           "level": 3,
           "startLine": 157,
           "endLine": 161,
@@ -60296,7 +60296,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-07.md` — 5,905 tok｜4 节｜**蒸馏已到期（2026-11-06，已过期 43 天）**",
+          "anchor": "§`memory/2026-10-07.md` — 5,905 tok｜4 节｜**蒸馏已到期（2026-11-06，已过期 44 天）**",
           "level": 3,
           "startLine": 162,
           "endLine": 170,
@@ -60312,7 +60312,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-06.md` — 2,680 tok｜2 节｜**蒸馏已到期（2026-11-05，已过期 44 天）**",
+          "anchor": "§`memory/2026-10-06.md` — 2,680 tok｜2 节｜**蒸馏已到期（2026-11-05，已过期 45 天）**",
           "level": 3,
           "startLine": 171,
           "endLine": 177,
@@ -60328,7 +60328,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-05.md` — 4,344 tok｜0 节｜**蒸馏已到期（2026-11-04，已过期 45 天）**",
+          "anchor": "§`memory/2026-10-05.md` — 4,344 tok｜0 节｜**蒸馏已到期（2026-11-04，已过期 46 天）**",
           "level": 3,
           "startLine": 178,
           "endLine": 182,
@@ -60343,7 +60343,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-04.md` — 28,255 tok｜14 节｜14 节已外移｜**蒸馏已到期（2026-11-03，已过期 46 天）**",
+          "anchor": "§`memory/2026-10-04.md` — 28,255 tok｜14 节｜14 节已外移｜**蒸馏已到期（2026-11-03，已过期 47 天）**",
           "level": 3,
           "startLine": 183,
           "endLine": 201,
@@ -60359,7 +60359,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-03.md` — 79 tok｜1 节｜1 节已外移｜**蒸馏已到期（2026-11-02，已过期 47 天）**",
+          "anchor": "§`memory/2026-10-03.md` — 79 tok｜1 节｜1 节已外移｜**蒸馏已到期（2026-11-02，已过期 48 天）**",
           "level": 3,
           "startLine": 202,
           "endLine": 207,
@@ -60375,7 +60375,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-29.md` — 7,239 tok｜0 节｜**蒸馏已到期（2026-10-29，已过期 51 天）**",
+          "anchor": "§`memory/2026-09-29.md` — 7,239 tok｜0 节｜**蒸馏已到期（2026-10-29，已过期 52 天）**",
           "level": 3,
           "startLine": 208,
           "endLine": 212,
@@ -60390,7 +60390,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-28.md` — 1,352 tok｜10 节｜9 节已外移｜**蒸馏已到期（2026-10-28，已过期 52 天）**",
+          "anchor": "§`memory/2026-09-28.md` — 1,352 tok｜10 节｜9 节已外移｜**蒸馏已到期（2026-10-28，已过期 53 天）**",
           "level": 3,
           "startLine": 213,
           "endLine": 227,
@@ -60406,7 +60406,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-27.md` — 6,212 tok｜3 节｜**蒸馏已到期（2026-10-27，已过期 53 天）**",
+          "anchor": "§`memory/2026-09-27.md` — 6,212 tok｜3 节｜**蒸馏已到期（2026-10-27，已过期 54 天）**",
           "level": 3,
           "startLine": 228,
           "endLine": 235,
@@ -60422,7 +60422,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-22.md` — 1,263 tok｜1 节｜**蒸馏已到期（2026-10-22，已过期 58 天）**",
+          "anchor": "§`memory/2026-09-22.md` — 1,263 tok｜1 节｜**蒸馏已到期（2026-10-22，已过期 59 天）**",
           "level": 3,
           "startLine": 236,
           "endLine": 241,
@@ -60438,7 +60438,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-17.md` — 6,817 tok｜12 节｜**蒸馏已到期（2026-10-17，已过期 63 天）**",
+          "anchor": "§`memory/2026-09-17.md` — 6,817 tok｜12 节｜**蒸馏已到期（2026-10-17，已过期 64 天）**",
           "level": 3,
           "startLine": 242,
           "endLine": 258,
@@ -60454,7 +60454,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-16.md` — 4,236 tok｜7 节｜1 节已外移｜**蒸馏已到期（2026-10-16，已过期 64 天）**",
+          "anchor": "§`memory/2026-09-16.md` — 4,236 tok｜7 节｜1 节已外移｜**蒸馏已到期（2026-10-16，已过期 65 天）**",
           "level": 3,
           "startLine": 259,
           "endLine": 270,
@@ -60470,7 +60470,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-15.md` — 3,449 tok｜12 节｜6 节已外移｜**蒸馏已到期（2026-10-15，已过期 65 天）**",
+          "anchor": "§`memory/2026-09-15.md` — 3,449 tok｜12 节｜6 节已外移｜**蒸馏已到期（2026-10-15，已过期 66 天）**",
           "level": 3,
           "startLine": 271,
           "endLine": 287,
@@ -60486,7 +60486,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-14.md` — 6,911 tok｜23 节｜7 节已外移｜**蒸馏已到期（2026-10-14，已过期 66 天）**",
+          "anchor": "§`memory/2026-09-14.md` — 6,911 tok｜23 节｜7 节已外移｜**蒸馏已到期（2026-10-14，已过期 67 天）**",
           "level": 3,
           "startLine": 288,
           "endLine": 315,
@@ -60502,7 +60502,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-13.md` — 6,645 tok｜16 节｜**蒸馏已到期（2026-10-13，已过期 67 天）**",
+          "anchor": "§`memory/2026-09-13.md` — 6,645 tok｜16 节｜**蒸馏已到期（2026-10-13，已过期 68 天）**",
           "level": 3,
           "startLine": 316,
           "endLine": 336,
@@ -60518,7 +60518,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-12.md` — 3,132 tok｜13 节｜4 节已外移｜**蒸馏已到期（2026-10-12，已过期 68 天）**",
+          "anchor": "§`memory/2026-09-12.md` — 3,132 tok｜13 节｜4 节已外移｜**蒸馏已到期（2026-10-12，已过期 69 天）**",
           "level": 3,
           "startLine": 337,
           "endLine": 354,
@@ -60534,7 +60534,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-11.md` — 5,617 tok｜11 节｜**蒸馏已到期（2026-10-11，已过期 69 天）**",
+          "anchor": "§`memory/2026-09-11.md` — 5,617 tok｜11 节｜**蒸馏已到期（2026-10-11，已过期 70 天）**",
           "level": 3,
           "startLine": 355,
           "endLine": 375,
@@ -109272,6 +109272,422 @@
             "games",
             "beads",
             "cocos"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/plans/2026-12-20-beads-progression-hint-powerup-vfx-plan.md",
+      "tokens": 8748,
+      "lines": 232,
+      "sha256": "e64c44062b411e4133673a28f627b2a00269b18d327cf8c0fac152e59106269d",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§《千面拼豆》心流提示时间控制、道具升级与效果换皮体系规划（0–4 期总蓝图）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 233,
+          "tokens": 8712,
+          "summary": "创建日期：2026-12-20",
+          "keywords": [
+            "千面拼豆",
+            "心流提示时间",
+            "控制",
+            "道具升级与效",
+            "果换皮体系规",
+            "期总蓝图"
+          ]
+        },
+        {
+          "anchor": "§0 已拍板核心口径汇总（Q1–Q9）",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 34,
+          "tokens": 898,
+          "summary": "Q1 核心提示时间控制骨架 混合双轨 + 全局安全钳位 + 模式隔离 轨道一（印章）给严格封顶的永久手感底盘；轨道二（奖",
+          "keywords": [
+            "§0",
+            "已拍板核心口",
+            "径汇总"
+          ]
+        },
+        {
+          "anchor": "§1 现役系统 Review 诊断与 4 项必须修正的关键发现",
+          "level": 2,
+          "startLine": 35,
+          "endLine": 61,
+          "tokens": 866,
+          "summary": "",
+          "keywords": [
+            "§1",
+            "Review",
+            "现役系统",
+            "诊断与",
+            "项必须修正的",
+            "关键发现"
+          ]
+        },
+        {
+          "anchor": "§1.1 智能续选下 80% 实战命中 `_selectedIdleMs`（4.5s），而非无选中闲置（4.0s）",
+          "level": 3,
+          "startLine": 37,
+          "endLine": 40,
+          "tokens": 166,
+          "summary": "复核 [beads-game.ts](../../games/beads/src/game/beads-game.ts)",
+          "keywords": [
+            "_selectedIdleMs",
+            "selectedIdleMs",
+            "beads",
+            "game",
+            "games",
+            "src"
+          ]
+        },
+        {
+          "anchor": "§1.2 印章阶梯门槛必须对齐真实 Day 1 → Day 14 成长曲线",
+          "level": 3,
+          "startLine": 41,
+          "endLine": 49,
+          "tokens": 173,
+          "summary": "现役 CRAFT_STAMPS（4 册 × 4 枚 = 16 枚）：",
+          "keywords": [
+            "Day",
+            "CRAFT_STAMPS",
+            "印章阶梯门槛",
+            "必须对齐真实",
+            "成长曲线"
+          ]
+        },
+        {
+          "anchor": "§1.3 查实两处隐藏代码耦合陷阱（0 期必拆）",
+          "level": 3,
+          "startLine": 50,
+          "endLine": 53,
+          "tokens": 206,
+          "summary": "1. 残局加速判定脆弱：[beads-game.ts](../../games/beads/src/game/beads",
+          "keywords": [
+            "beads",
+            "game",
+            "games",
+            "src",
+            "查实两处隐藏",
+            "代码耦合陷阱"
+          ]
+        },
+        {
+          "anchor": "§1.4 道具与主界面资产现状痛点",
+          "level": 3,
+          "startLine": 54,
+          "endLine": 61,
+          "tokens": 233,
+          "summary": "[meta-save-schema.ts](../../games/beads/src/game/meta-save-s",
+          "keywords": [
+            "meta",
+            "save",
+            "schema",
+            "games",
+            "beads",
+            "src"
+          ]
+        },
+        {
+          "anchor": "§2 总体解耦架构与工程红线",
+          "level": 2,
+          "startLine": 62,
+          "endLine": 111,
+          "tokens": 1035,
+          "summary": "",
+          "keywords": [
+            "§2",
+            "总体解耦架构",
+            "与工程红线"
+          ]
+        },
+        {
+          "anchor": "§2.1 数据流与单向注入边界",
+          "level": 3,
+          "startLine": 64,
+          "endLine": 91,
+          "tokens": 438,
+          "summary": "",
+          "keywords": [
+            "数据流与单向",
+            "注入边界"
+          ]
+        },
+        {
+          "anchor": "§2.2 玩法模式隔离矩阵",
+          "level": 3,
+          "startLine": 92,
+          "endLine": 101,
+          "tokens": 234,
+          "summary": "普通主线关 生效 全生效 开放手动激活 全生效",
+          "keywords": [
+            "玩法模式隔离",
+            "矩阵"
+          ]
+        },
+        {
+          "anchor": "§2.3 工程铁律与红线",
+          "level": 3,
+          "startLine": 102,
+          "endLine": 111,
+          "tokens": 332,
+          "summary": "L1–L5：不手工编辑 .scene/.prefab/.meta；core 与 games/*/src 禁止 cc；禁止",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "core",
+            "games",
+            "src"
+          ]
+        },
+        {
+          "anchor": "§3 0 期详细落地方案（基建解耦 + 视觉清晰度补齐 + 倒计时告急升级）",
+          "level": 2,
+          "startLine": 112,
+          "endLine": 136,
+          "tokens": 1204,
+          "summary": "",
+          "keywords": [
+            "§3",
+            "期详细落地方",
+            "基建解耦",
+            "视觉清晰度补",
+            "倒计时告急升"
+          ]
+        },
+        {
+          "anchor": "§3.1 0 期定位",
+          "level": 3,
+          "startLine": 114,
+          "endLine": 116,
+          "tokens": 80,
+          "summary": "对老玩家默认数值 零变动、零经济改动、零存档迁移；集中拆除两处代码陷阱、建牢修饰器骨架、补齐 4 类局内提示与倒计时周边",
+          "keywords": [
+            "期定位"
+          ]
+        },
+        {
+          "anchor": "§3.2 改动文件与契约清单",
+          "level": 3,
+          "startLine": 117,
+          "endLine": 129,
+          "tokens": 970,
+          "summary": "新建 games/beads/src/systems/flow-modifiers.ts 纯函数 engine-free",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "systems",
+            "flow",
+            "modifiers"
+          ]
+        },
+        {
+          "anchor": "§3.3 0 期预期效果",
+          "level": 3,
+          "startLine": 130,
+          "endLine": 136,
+          "tokens": 130,
+          "summary": "玩家不再漏看倒计时告急（余光可感知的盘面红边 + 闹钟每秒钟摆轻摆），且短关不晚、Boss 关不吵。",
+          "keywords": [
+            "Boss",
+            "期预期效果"
+          ]
+        },
+        {
+          "anchor": "§4 1 期详细落地方案（印章统一匠艺阶 + 主界面名牌/工坊行囊 + 局内合并弱展示）",
+          "level": 2,
+          "startLine": 137,
+          "endLine": 168,
+          "tokens": 1407,
+          "summary": "",
+          "keywords": [
+            "§4",
+            "期详细落地方",
+            "印章统一匠艺",
+            "主界面名牌",
+            "工坊行囊",
+            "局内合并弱展"
+          ]
+        },
+        {
+          "anchor": "§4.1 统一「匠艺阶（CraftRank）」阶梯表（零存档迁移）",
+          "level": 3,
+          "startLine": 139,
+          "endLine": 151,
+          "tokens": 538,
+          "summary": "匠艺阶直接由既有 unlockedStampIds.length 实时派生（不改 META_SAVE_VERSION；仅",
+          "keywords": [
+            "CraftRank",
+            "unlockedStampIds",
+            "length",
+            "META_SAVE_VERSION",
+            "统一",
+            "匠艺阶"
+          ]
+        },
+        {
+          "anchor": "§4.2 改动文件与 UI 落位清单",
+          "level": 3,
+          "startLine": 152,
+          "endLine": 161,
+          "tokens": 610,
+          "summary": "games/beads/src/systems/daily-challenge.ts & flow-modifiers.",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "systems",
+            "daily",
+            "challenge"
+          ]
+        },
+        {
+          "anchor": "§4.3 1 期预期效果",
+          "level": 3,
+          "startLine": 162,
+          "endLine": 168,
+          "tokens": 216,
+          "summary": "顺畅度：Day 1 即建立成长正反馈；中期大盘面（2–3 阶）自动定位脉冲提前 1.0–1.5s、寻珠 CD 缩至 2.",
+          "keywords": [
+            "Day",
+            "期预期效果"
+          ]
+        },
+        {
+          "anchor": "§5 2–4 期演进蓝图",
+          "level": 2,
+          "startLine": 169,
+          "endLine": 193,
+          "tokens": 1127,
+          "summary": "",
+          "keywords": [
+            "§5",
+            "期演进蓝图"
+          ]
+        },
+        {
+          "anchor": "§5.1 2 期：道具库存化 & 升级 + 「定格沙漏」+ 奖励轨道二【灵光心流】",
+          "level": 3,
+          "startLine": 171,
+          "endLine": 181,
+          "tokens": 662,
+          "summary": "道具库存化：meta-save-schema.ts 将 powerupFreeUsed* 布尔值迁移为账号级可累加 po",
+          "keywords": [
+            "meta",
+            "save",
+            "schema",
+            "powerupFreeUsed",
+            "道具库存化",
+            "升级"
+          ]
+        },
+        {
+          "anchor": "§5.2 3 期：效果系统升级 + 独立「光效主题」与「托盘皮肤」换皮",
+          "level": 3,
+          "startLine": 182,
+          "endLine": 186,
+          "tokens": 290,
+          "summary": "5 项程序化矢量升级（0 PNG 包体增量、≤3Hz、零 GC、D1 静退）：① 飞珠轻尾迹（2–3 枚淡出残影）；② ",
+          "keywords": [
+            "PNG",
+            "效果系统升级",
+            "独立",
+            "光效主题",
+            "托盘皮肤",
+            "换皮"
+          ]
+        },
+        {
+          "anchor": "§5.3 4 期（按需拓展）",
+          "level": 3,
+          "startLine": 187,
+          "endLine": 193,
+          "tokens": 105,
+          "summary": "新道具②「同色磁铁（Color Magnet）」（批量吸回当前选中/最多错位色，18 / 22 / 26 颗上限防秒 B",
+          "keywords": [
+            "Color",
+            "Magnet",
+            "按需拓展"
+          ]
+        },
+        {
+          "anchor": "§6 上线前「体验」与「目测」对比检查清单（0 期 & 1 期验收 Gate）",
+          "level": 2,
+          "startLine": 194,
+          "endLine": 223,
+          "tokens": 1119,
+          "summary": "",
+          "keywords": [
+            "§6",
+            "Gate",
+            "上线前",
+            "体验",
+            "目测",
+            "对比检查清单"
+          ]
+        },
+        {
+          "anchor": "§A. 目测视觉检查点（Browser Harness + 真机）",
+          "level": 3,
+          "startLine": 196,
+          "endLine": 208,
+          "tokens": 579,
+          "summary": "V1 选中防卡壳 / 寻珠定位脉冲（蓝/紫/暖红密集珠区） 单层 2.5px 蓝圆易被淹没 暖白外衬 + 蓝主环收拢 余",
+          "keywords": [
+            "Browser",
+            "Harness",
+            "目测视觉检查",
+            "真机"
+          ]
+        },
+        {
+          "anchor": "§B. 实玩手感与体验 A/B 对比点（Harness `?flowRank=0` vs `2` vs `4`）",
+          "level": 3,
+          "startLine": 209,
+          "endLine": 216,
+          "tokens": 291,
+          "summary": "1. L1 新手首关：0 阶引导三步完全纯净，无匠艺浮标/告急红边抢戏；通 L1 + 撸猫稳定触发 1 阶晋升 Toas",
+          "keywords": [
+            "?flowRank=0",
+            "2",
+            "4",
+            "Harness",
+            "flowRank",
+            "Toas"
+          ]
+        },
+        {
+          "anchor": "§C. 自动化工程门禁（CI / 单测必过项）",
+          "level": 3,
+          "startLine": 217,
+          "endLine": 223,
+          "tokens": 191,
+          "summary": "新建 tests/flow-modifiers.test.ts：覆盖 FLOW_MODIFIER_CLAMPS 极值钳位",
+          "keywords": [
+            "tests",
+            "flow",
+            "modifiers",
+            "test",
+            "FLOW_MODIFIER_CLAMPS",
+            "自动化工程门"
+          ]
+        },
+        {
+          "anchor": "§7 系统边界与风险防线总表",
+          "level": 2,
+          "startLine": 224,
+          "endLine": 233,
+          "tokens": 291,
+          "summary": "提示过强抢走道具生态 提示严守“只指路、不代落珠”，冷却下限 ≥1.5s；道具独占“破死局、冻时间、清大片”，二者正交互",
+          "keywords": [
+            "§7",
+            "系统边界与风",
+            "险防线总表"
           ]
         }
       ]
