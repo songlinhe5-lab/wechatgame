@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "eba18c239cabd2398e783d152167eaffdcd5f5714d075b2073f9d1923bae2bee",
+      "sha256": "25da7bf185276325fdf63d5de5bd2cd93c50b8d0981ce9bf96fd0ff8a3212e9f",
       "tier": "normal",
       "sections": [
         {
@@ -167054,17 +167054,17 @@
     },
     {
       "path": "production/specs/beads-v4-urgent-hint-vfx-ui/tasks.md",
-      "tokens": 1408,
-      "lines": 61,
-      "sha256": "25a392aaec9dd4c536e0d19dd03f1376dd436b38d056b7bea07a3abc34bc7f69",
+      "tokens": 3459,
+      "lines": 91,
+      "sha256": "e23fa7dd0041008373134ee81a254cb949b5fd2b74556935112a236c169e48c5",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: Wave 1-B · 告急宽光晕两段递进、E1–E3 增强与 M5 进度条",
           "level": 1,
           "startLine": 1,
-          "endLine": 62,
-          "tokens": 1383,
+          "endLine": 92,
+          "tokens": 3435,
           "summary": "关联 Spec：production/specs/beads-v4-urgent-hint-vfx-ui/spec.md",
           "keywords": [
             "Tasks",
@@ -167125,8 +167125,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 59,
-          "endLine": 62,
-          "tokens": 38,
+          "endLine": 92,
+          "tokens": 2090,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
