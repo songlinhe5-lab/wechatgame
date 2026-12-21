@@ -4,7 +4,7 @@
 
 ## 1. 白名单与工程铁律
 - [x] 全部改动严格落在 `spec.md §3` 白名单内（零触碰 `beads-shell.ts`、`meta-*.ts`、`gallery-view.ts`、`signin-content.ts`、`clear-panel.ts`、`palette.ts`、`systems-index.md` 与金样/封箱夹具）
-  - **T-Fix-04 如实注记（待用户 / 二次盲审追认）**：3 份白名单外旧单测随迁（`tests/flow-hint-core.test.ts`、`tests/flow-hint-ui.test.ts`、`tests/play-page.test.ts`），经首轮盲审复核均属新规（`source===1` 独立三拍时间轴 / 屏外方向徽章替换裸三角）必要的最小期望同步，50/50 PASS；无生产代码越界。
+  - **T-Fix-04 二次盲审追认**：3 份白名单外旧单测随迁（`tests/flow-hint-core.test.ts`、`tests/flow-hint-ui.test.ts`、`tests/play-page.test.ts`），经首轮与二次盲审复核均属新规（`source===1` 独立三拍时间轴 / 屏外方向徽章替换裸三角）必要的最小期望同步，50/50 PASS；无生产代码越界。
 - [x] 未暂存或修改并发未提交文件（`games/beads/package.json`、`production/plans/2026-12-21-beads-architecture-refactor-plan.md`）
 - [x] L1–L5 合规：零 `.scene/.prefab/.meta`、零 `import 'cc'`、零 `Math.random()` / `Date.now()`、热路径零分配（`locate-vfx.ts` 飞萤与徽章复用预分配缓冲）
 
@@ -21,5 +21,5 @@
 - [x] 定向测试（`e4-e6-locate-and-guide-ui` / `v4-urgent-hint-vfx-ui` / `flow-modifiers` / `apprentice-track` / `progressive-unlock` / `ui-golden` 15/15 / `bead-style-seal` 12/12）全绿零漂移
 - [x] `framework:sync` + `framework:sync:check` + `pnpm run verify` 如实记录实测结果：**26/27 PASS + 1 FAIL（`check:cocos-mask` 既有陈旧构建产物缺 2 张贴图，K-243，本单 0 PNG 只报不修）**；全量 beads 单测 207 文件 / 3237 例 PASS
 - [x] `production/TASKS.md` 与 `TASKS-DETAIL.md` 已回填 `WXG-T-1359`
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1359`：本单未新增知识条目，未改动 `knowledge/`（白名单外，待编排端统一执行）
+- [x] `pnpm run kb:sync -- --task=WXG-T-1359` 已执行并摘录统计（活跃 265 / 归档 0 / 新补号 0 / nextId 269，0 新增已还原 `knowledge/CHANGELOG.md`）
 - [x] 已 `commit` + `push` 并完成 `git ls-remote origin develop` + `git reflog show origin/develop` 取证

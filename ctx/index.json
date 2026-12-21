@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "fd05d1eb87289a009332db905a1c711e3daca55688f7e5eeb56e380058c6601b",
+      "sha256": "e9944a24390dab10a71dd7cfbe1dc4dfdc0d62f8634ea756a8db86bffcf942d7",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 648791 17503 normal",
+          "summary": "1 production/TASKS-DETAIL.md 649353 17504 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "2a58b41a0fe00ac3b7a729465a9095a04efb4bf3881d6c1ac12ffec262818aaa",
+      "sha256": "18e3927cddac3e453c6882a9aa6b585a4b915e52273dec285f9058e360b9a6b2",
       "tier": "normal",
       "sections": [
         {
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17503 行 / 648791 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17504 行 / 649353 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17504 · §WXG-T-1349=17422+7 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17505 · §WXG-T-1349=17422+7 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84319,17 +84319,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 648791,
-      "lines": 17503,
-      "sha256": "1b5834ea28d7bb111adc6d7e631612c380e17498c1508d2c6fd7c619cfe8df55",
+      "tokens": 649353,
+      "lines": 17504,
+      "sha256": "fa991b0bfb7f3d3fbca1ea0609220527e6bece307be137656a0f757513991e92",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17504,
-          "tokens": 648775,
+          "endLine": 17505,
+          "tokens": 649336,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105928,8 +105928,8 @@
           "anchor": "§WXG-T-1359",
           "level": 2,
           "startLine": 17494,
-          "endLine": 17499,
-          "tokens": 391,
+          "endLine": 17500,
+          "tokens": 952,
           "summary": "目标与范围：Wave 2-B1 · 对局侧 E4–E6 寻珠三拍并发提速、局内 6 引导泡与道具栏显隐（用户 2026-",
           "keywords": [
             "WXG",
@@ -105939,8 +105939,8 @@
         {
           "anchor": "§WXG-T-1360",
           "level": 2,
-          "startLine": 17500,
-          "endLine": 17504,
+          "startLine": 17501,
+          "endLine": 17505,
           "tokens": 448,
           "summary": "目标与范围：Wave 2-B2 · 主界面渐进显隐、展厅双页签、结算升级与壳层总装（用户 2026-12-21 拍板 Q",
           "keywords": [
@@ -105954,7 +105954,7 @@
       "path": "production/TASKS.md",
       "tokens": 203635,
       "lines": 633,
-      "sha256": "0c08fd438eccfd297156623c05fb686768bb1c2723f534d406b9790ee63e90b6",
+      "sha256": "c6c07770b70f14e0099be171c091b0eadd2007dd0027daad64b45373bd7202f3",
       "tier": "hot",
       "sections": [
         {
@@ -167486,9 +167486,9 @@
     },
     {
       "path": "production/specs/beads-v4-play-locate-and-guide-ui/checklist.md",
-      "tokens": 879,
+      "tokens": 877,
       "lines": 25,
-      "sha256": "c3c09e90f3ff8010687098b540aeaa5dd2076bfd495e858956838c052d4d16c0",
+      "sha256": "9f8cdcbcae98a986aef20595f16f7a80db43ee6baff5e8a3de590a5b1c3f98b6",
       "tier": "normal",
       "sections": [
         {
@@ -167496,7 +167496,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 26,
-          "tokens": 849,
+          "tokens": 847,
           "summary": "关联：production/specs/beads-v4-play-locate-and-guide-ui/spec.m",
           "keywords": [
             "Checklist",
@@ -167512,7 +167512,7 @@
           "level": 2,
           "startLine": 5,
           "endLine": 10,
-          "tokens": 272,
+          "tokens": 265,
           "summary": "[x] 全部改动严格落在 spec.md §3 白名单内（零触碰 beads-shell.ts、meta-*.ts、ga",
           "keywords": [
             "§3",
@@ -167540,7 +167540,7 @@
           "level": 2,
           "startLine": 20,
           "endLine": 26,
-          "tokens": 223,
+          "tokens": 227,
           "summary": "[x] 定向测试（e4-e6-locate-and-guide-ui / v4-urgent-hint-vfx-ui /",
           "keywords": [
             "locate",
