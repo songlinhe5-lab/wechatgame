@@ -39,6 +39,7 @@ import {
   POWERUP_OVERFLOW_CONVERT_COINS,
   POWERUP_WEEKLY_BUDGET_COINS,
   RANDOM_RESTORE_COUNT,
+  SETTLE_POWERUP_PENALTY,
   computeClearStars,
   hourglassFreezeSeconds,
   powerupBuyPrice,
@@ -84,6 +85,16 @@ function hudEvents(h: Harness): {
 interface GamePrivates {
   _onConsumePowerupInventory?: (type: AllPowerupType) => boolean;
   _onHourglassPurchase?: () => boolean;
+  _onPowerupPurchase?: (type: string) => boolean;
+  _pendingBuy: string | null;
+  _clockArmed: boolean;
+  _freezeTotalSec: number;
+  _freezeRemainingSec: number;
+  _clearElapsed: number;
+  _lastStars: number;
+  _lastSettleScore: number;
+  _timer: { total: number; remaining: number };
+  _powerupInputs(): { preferredColors?: readonly number[]; tray?: readonly unknown[] };
   _castFreezeRemainingSec: number;
   _castFreezeCountThisLevel: number;
   _placeStreak: number;
@@ -596,5 +607,187 @@ describe('S8 仿真与零漂移门（spec §5-8）', () => {
     h.advance(1 / 60);
     expect(h.game.snapshot.hourglassSlotEnabled).toBe(true);
     expect(h.game.hourglassSlotEnabled).toBe(true);
+  });
+});
+
+// ─────── T-Fix-01..04 · 一轮盲审返工判据（tasks.md Review Fix Queue） ───────
+
+describe('T-Fix-01 结算 I-3 补偿：daily 同真实耗时恒等 + 普通保命态', () => {
+  /** 冻结局（沙漏占满 24s 后主钟 60s）vs 同真实耗时 84s 无冻结局：四判据恒等。 */
+  const runToClear = (h: Harness, freeze: boolean, plainSec: number): void => {
+    if (freeze) {
+      priv(h)._onConsumePowerupInventory = () => true;
+      expect(h.game.useHourglass()).toBe(true); // F = hourglassFreezeSeconds(300) = 24
+      h.advance(24 + plainSec); // 冻结全走 + 主钟 plainSec
+    } else {
+      h.advance(24 + plainSec); // 无冻局：主钟直接消耗同量真实时间
+    }
+    expect(h.game.usePowerup('windowRestore')).toBe(true);
+    advancePastSolver(h, 4); // 相 B 双腿同时长 ⇒ 主钟额外消耗对称
+  };
+
+  const mkDaily = (saveKey: string): Harness => {
+    const h = createBeadsHarness({ noAssemble: true, levels: [simpleTestLevel()], saveKey });
+    h.game.startDailyLevel(0, '2026-12-21');
+    buildMisplaced(h, 2);
+    return h;
+  };
+
+  it('daily：冻结与同真实耗时无冻局 stars/elapsed 恒等（⛔ 榜白赚 +24s）', () => {
+    const a = mkDaily('fix1.daily.frozen');
+    runToClear(a, true, 60);
+    const b = mkDaily('fix1.daily.plain');
+    runToClear(b, false, 60);
+    // 判星回拨后双腿输入恒等 ⇒ 星与用时全等；分差恰为沙漏计次已知罚项（usedCount 2 vs 1）。
+    expect(priv(a)._lastStars).toBe(priv(b)._lastStars);
+    expect(priv(a)._clearElapsed).toBeCloseTo(priv(b)._clearElapsed, 6);
+    expect(priv(b)._lastSettleScore - priv(a)._lastSettleScore).toBe(SETTLE_POWERUP_PENALTY);
+    // 牙：旧 daily 腿不补偿 ⇒ elapsed ≈ 60（≠ 真实 84 + 对称 solver 时长）。
+    expect(priv(a)._clearElapsed).toBeGreaterThan(84);
+  });
+
+  it('普通：同口径双腿恒等（回归护栏）', () => {
+    const fa = createBeadsHarness({ noAssemble: true, levels: [simpleTestLevel()], saveKey: 'fix1.normal.frozen' });
+    buildMisplaced(fa, 2);
+    runToClear(fa, true, 60);
+    const fb = createBeadsHarness({ noAssemble: true, levels: [simpleTestLevel()], saveKey: 'fix1.normal.plain' });
+    buildMisplaced(fb, 2);
+    runToClear(fb, false, 60);
+    expect(priv(fa)._lastStars).toBe(priv(fb)._lastStars);
+    expect(priv(fa)._clearElapsed).toBeCloseTo(priv(fb)._clearElapsed, 6);
+    // 普通关 C7 工坊分（computeNormalLevelScore）道具腿是阶梯奖（used ≤ 0 才有 bonus）
+    // ⇒ 双腿均 >0 分必全等；若有分差即沙漏漏计/多计。
+    expect(priv(fa)._lastSettleScore).toBe(priv(fb)._lastSettleScore);
+  });
+
+  it('普通保命态（remaining < freeze）：elapsed 补回真实流逝，判星钳 0', () => {
+    const h = createBeadsHarness({ noAssemble: true, levels: [simpleTestLevel()], saveKey: 'fix1.life' });
+    buildMisplaced(h, 2);
+    priv(h)._onConsumePowerupInventory = () => true;
+    expect(h.game.useHourglass()).toBe(true);
+    h.advance(24 + 280); // 主钟 280 ⇒ remaining≈20 < 占秒 24（保命跨到期点靠冻结续命）
+    expect(h.game.phase).toBe('playing');
+    expect(h.game.usePowerup('windowRestore')).toBe(true);
+    advancePastSolver(h, 4);
+    const rem = priv(h)._timer.remaining;
+    expect(priv(h)._freezeTotalSec).toBeCloseTo(24, 0);
+    expect(rem).toBeLessThan(priv(h)._freezeTotalSec);
+    expect(priv(h)._lastStars).toBe(computeClearStars(0, 300, 300, 1, false).stars);
+    // 牙：旧式 elapsed = 300 − judge(钳 0) = 300；新式 = 300 − rem + 24 ≈ 真物理流逝。
+    expect(priv(h)._clearElapsed).toBeCloseTo(300 - rem + 24, 1);
+  });
+});
+
+describe('T-Fix-02 未起跑冻结闸（_clockArmed 同闸）', () => {
+  it('首触前发沙漏 ⇒ ⛔ 空耗空记；起跑后才递减并入账', () => {
+    const h = createBeadsHarness({ noAssemble: true, armClock: false, levels: [simpleTestLevel()], saveKey: 'fix2.arm' });
+    priv(h)._onConsumePowerupInventory = () => true;
+    expect(h.game.useHourglass()).toBe(true);
+    const dur = hourglassFreezeSeconds(300); // 24
+    h.advance(5);
+    expect(priv(h)._freezeTotalSec).toBe(0); // 旧实现：白记 5s
+    expect(priv(h)._freezeRemainingSec).toBe(dur);
+    expect(priv(h)._timer.remaining).toBeCloseTo(300, 6); // 主钟同样未起跑
+    priv(h)._clockArmed = true; // 模拟首次有效操作
+    h.advance(1);
+    expect(priv(h)._freezeTotalSec).toBeCloseTo(1, 5);
+    expect(priv(h)._freezeRemainingSec).toBeCloseTo(dur - 1, 5);
+    expect(priv(h)._timer.remaining).toBeCloseTo(300, 6); // 冻结期主钟照旧不走
+  });
+});
+
+describe('T-Fix-03 最稀缺错位色按实际珠色', () => {
+  it('preferredColors 取实际错位珠色（⛔ 目标色）', () => {
+    const h = createBeadsHarness({ noAssemble: true, levels: [simpleTestLevel()], saveKey: 'fix3.color' });
+    const grid = h.game.grid;
+    for (let r = 0; r < grid.rows; r++) {
+      for (let c = 0; c < grid.cols; c++) {
+        if (!grid.cell(r, c)!.void) grid.fill(r, c, grid.requiredColor(r, c));
+      }
+    }
+    // 目标色 1 格×3 放色 2 珠；目标色 2 格×2 放色 1 珠。
+    // 新码：misCount[色2]=3 / misCount[色1]=2 ⇒ rarest=1；旧码按 req ⇒ rarest=2。
+    grid.setBead(0, 0, 2);
+    grid.setBead(0, 3, 2);
+    grid.setBead(1, 0, 2);
+    grid.setBead(0, 1, 1);
+    grid.setBead(1, 1, 1);
+    const inputs = priv(h)._powerupInputs();
+    expect(inputs.preferredColors).toContain(1);
+    expect(inputs.preferredColors).not.toContain(2);
+  });
+});
+
+describe('T-Fix-04 老三件库存优先腿与埋点', () => {
+  it('库存放行 ⇒ requestAuthorized 生效 + source:inventory 埋点（⛔ 不弹购买确认）', () => {
+    const h = createBeadsHarness({ noAssemble: true, levels: [simpleTestLevel()], saveKey: 'fix4.inv' });
+    buildMisplaced(h, 2);
+    const ev = hudEvents(h);
+    const seen: string[] = [];
+    let purchases = 0;
+    priv(h)._onConsumePowerupInventory = (t) => {
+      seen.push(t);
+      return true;
+    };
+    priv(h)._onPowerupPurchase = () => {
+      purchases += 1;
+      return true;
+    };
+    expect(h.game.usePowerup('windowRestore')).toBe(true);
+    expect(seen).toEqual(['windowRestore']);
+    expect(priv(h)._pendingBuy).toBeNull();
+    expect(purchases).toBe(0);
+    expect(ev.usedInv).toHaveLength(1);
+    expect(ev.usedInv[0]).toMatchObject({ type: 'windowRestore', source: 'inventory', mode: 'normal' });
+  });
+
+  it('空盘 ⇒ 零扣减拒用（⛔ 不碰库存）', () => {
+    const h = createBeadsHarness({ noAssemble: true, levels: [simpleTestLevel()], saveKey: 'fix4.empty' });
+    const grid = h.game.grid;
+    for (let r = 0; r < grid.rows; r++) {
+      for (let c = 0; c < grid.cols; c++) {
+        if (!grid.cell(r, c)!.void) grid.fill(r, c, grid.requiredColor(r, c));
+      }
+    }
+    let calls = 0;
+    priv(h)._onConsumePowerupInventory = () => {
+      calls += 1;
+      return true;
+    };
+    expect(h.game.usePowerup('randomRestore')).toBe(false);
+    expect(calls).toBe(0);
+  });
+
+  it('trayRestore 无归位珠（托盘空）⇒ 零扣减；落购买确认不弹库存腿', () => {
+    const h = createBeadsHarness({ noAssemble: true, levels: [simpleTestLevel()], saveKey: 'fix4.notray' });
+    buildMisplaced(h, 2); // 盘面有错位，但 noAssemble ⇒ 托盘空
+    let calls = 0;
+    priv(h)._onConsumePowerupInventory = () => {
+      calls += 1;
+      return true;
+    };
+    expect(h.game.usePowerup('trayRestore')).toBe(false);
+    expect(calls).toBe(0);
+  });
+
+  it('库存拒绝 ⇒ 回落豆购确认；confirm 生效后 source:purchase 埋点', () => {
+    const h = createBeadsHarness({ noAssemble: true, levels: [simpleTestLevel()], saveKey: 'fix4.buy' });
+    buildMisplaced(h, 2);
+    const ev = hudEvents(h);
+    priv(h)._onConsumePowerupInventory = () => false;
+    let purchases = 0;
+    priv(h)._onPowerupPurchase = () => {
+      purchases += 1;
+      return true;
+    };
+    expect(h.game.usePowerup('windowRestore')).toBe(false);
+    expect(priv(h)._pendingBuy).toBe('windowRestore'); // 确认弹窗已开（待玩家拍板）
+    expect(ev.usedInv).toHaveLength(0);
+    expect(purchases).toBe(0);
+    expect(h.game.confirmPowerupBuy()).toBe(true);
+    expect(purchases).toBe(1);
+    expect(priv(h)._pendingBuy).toBeNull();
+    expect(ev.usedInv).toHaveLength(1);
+    expect(ev.usedInv[0]).toMatchObject({ type: 'windowRestore', source: 'purchase', mode: 'normal' });
   });
 });

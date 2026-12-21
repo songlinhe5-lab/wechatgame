@@ -167855,9 +167855,9 @@
     },
     {
       "path": "production/specs/beads-v4-powerup-inventory-and-hourglass/checklist.md",
-      "tokens": 909,
+      "tokens": 974,
       "lines": 29,
-      "sha256": "4da366d7a86c4647842bb6ed3ee8a549fc3c1a5404cfb769906bb2a5072318b9",
+      "sha256": "6731178f9f10f80342b4f9745ecae0d5f3eabbf5a3687d654bc6d51574edb8af",
       "tier": "normal",
       "sections": [
         {
@@ -167865,7 +167865,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 30,
-          "tokens": 891,
+          "tokens": 956,
           "summary": "",
           "keywords": [
             "WXG-T-1356",
@@ -167928,7 +167928,7 @@
           "level": 2,
           "startLine": 24,
           "endLine": 30,
-          "tokens": 195,
+          "tokens": 260,
           "summary": "[x] 定向 Vitest 全绿（贴出套件数与用例数）。",
           "keywords": [
             "Vitest",
@@ -168162,7 +168162,7 @@
       "path": "production/specs/beads-v4-powerup-inventory-and-hourglass/tasks.md",
       "tokens": 3313,
       "lines": 87,
-      "sha256": "6fdf216a804a6b9040e581f1071d3458e75198806f1b46bbccceb443326f0cbe",
+      "sha256": "66b3a4b3d35d5e36fda5de9a2be0fa8f514734e3c809aa7ce72dc0df61797f9a",
       "tier": "normal",
       "sections": [
         {

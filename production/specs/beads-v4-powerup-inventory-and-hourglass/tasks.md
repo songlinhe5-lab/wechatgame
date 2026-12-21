@@ -52,7 +52,7 @@ Base Commit: 0edc095b5221f579e2a34c11be5fc90bb264b6cf
 > - 白名单追认：`ctx/BUDGET.md`、`ctx/ROUTES.md`、`ctx/hot-files.md`、`ctx/index.json` 属于 `pre-commit` / `ctx:check` D 门锚点同步（含 `ROUTES.md` 同步 `§3.6` 标题），**追认为合规**；零触碰视图文件、`powerup-layout.ts`、`beads-shell.ts`、`BeadsBootstrap.ts`、`dev/harness/main.ts`、`cocos/assets/textures/**`、golden/seal 夹具及既有单测；并发脏件 `games/beads/package.json`、`production/plans/2026-12-21-beads-architecture-refactor-plan.md` 零暂存（K-045）。
 > - 实测门禁基线：定向 9 套件 Vitest **211/211 PASS**（`powerup-inventory-and-hourglass` 30 / `powerups` 32 / `ui-golden` 15 / `bead-style-seal` 12 / `cloud-sync` 13 / `meta-state` 27 / `clear-panel` 16 / `audio-dispatch` 47 / `craft-audio-and-powerup-vfx` 19）；`node tools/scripts/sim-powerup-2a.mjs` 退出码 `0`（`SIM_2A_JSON:{"levels":207,"minFreeze":12,"maxFreeze":24,"starErrMax":0,"speedErrMax":0,"noProfitViolations":0,"weeklyBudgetCap":210}`）；`node tools/scripts/check-frozen-values.mjs --game=beads` `STATUS: OK`（117/106/127 零不一致）；`pnpm run verify` **26/27 PASS / 0 WARN / 0 SKIP / 1 FAIL**（唯一 FAIL 为既有陈旧构建产物 `check:cocos-mask` 缺 `ui_btn_side_wood_normal` / `ui_btn_dialog_close`，按 K-243 如实披露；注意执行端此前在 `checklist.md` 误记为 27/27，已在本次退回修正）。
 
-- [ ] **`T-Fix-01`（P1）— 每日结算漏补偿 `_freezeTotalSec` 且普通结算保命冻结局 `_clearElapsed` 少算真实流逝**：
+- [x] **`T-Fix-01`（P1）— 每日结算漏补偿 `_freezeTotalSec` 且普通结算保命冻结局 `_clearElapsed` 少算真实流逝**：
   - **目标文件**：`games/beads/src/game/beads-game.ts`（`level-clear` L4130–L4175）、`games/beads/tests/powerup-inventory-and-hourglass.test.ts`。
   - **修复要求**：
     1. 在 `if (game._mode === 'daily')` 分支（L4130–L4159）：`useHourglass()` 放行了每日模式，但结算仍用原始 `dRemaining` 计算判星与 `normalSettleScore`，导致每日榜白赚 `+12..24s`（违背 I-3 / I-4）。改为：
@@ -63,21 +63,21 @@ Base Commit: 0edc095b5221f579e2a34c11be5fc90bb264b6cf
     3. 补测 `daily` 模式与普通模式保命态（`remaining < _freezeTotalSec`）用例，断言 `stars`、`lastSettleScore`、`_clearElapsed` 与同真实耗时无冻结局恒等。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/powerup-inventory-and-hourglass.test.ts tests/clear-panel.test.ts`
 
-- [ ] **`T-Fix-02`（P1）— `_stepPlaying` 未起跑（`_clockArmed === false`）时定格沙漏提前空耗并累加 `_freezeTotalSec`**：
+- [x] **`T-Fix-02`（P1）— `_stepPlaying` 未起跑（`_clockArmed === false`）时定格沙漏提前空耗并累加 `_freezeTotalSec`**：
   - **目标文件**：`games/beads/src/game/beads-game.ts`（`_stepPlaying` L4892–L4901，对照主钟 L4975）、`games/beads/tests/powerup-inventory-and-hourglass.test.ts`。
   - **修复要求**：
     1. 将 L4892 `if (this._freezeRemainingSec > 0)` 改为 `if (this._clockArmed && this._freezeRemainingSec > 0)`，避免首次有效操作前发动沙漏空烧冻结时长并白记 `+12..24s` 到 `_freezeTotalSec`。
     2. 补测首触前发动沙漏并 `advance(5)`：断言 `_freezeTotalSec === 0` 且 `_freezeRemainingSec === duration`；起跑后才开始递减并计入 `_freezeTotalSec`。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/powerup-inventory-and-hourglass.test.ts`
 
-- [ ] **`T-Fix-03`（P1）— `_powerupInputs` 错位色统计误用目标色 `req` 而非实际错位珠色 `cell.beadColorIdx`**：
+- [x] **`T-Fix-03`（P1）— `_powerupInputs` 错位色统计误用目标色 `req` 而非实际错位珠色 `cell.beadColorIdx`**：
   - **目标文件**：`games/beads/src/game/beads-game.ts`（`_powerupInputs` L3184）、`games/beads/tests/powerup-inventory-and-hourglass.test.ts`。
   - **修复要求**：
     1. 将 L3184 `if (misplaced) misCount[req] = (misCount[req] ?? 0) + 1;` 改为 `if (misplaced && cell.beadColorIdx >= 0) misCount[cell.beadColorIdx] = (misCount[cell.beadColorIdx] ?? 0) + 1;`，对齐 `PowerupSystem` / `drawRandomPreferred` 按实际珠色匹配的契约。
     2. 补真实 `BeadsGame` 盘面用例：令色 `C` 仅 1 颗错位珠落在目标色 `D` 格上，断言 `preferredColors` 选中 `C` 而非误计 `D`。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/powerup-inventory-and-hourglass.test.ts tests/powerups.test.ts`
 
-- [ ] **`T-Fix-04`（P1）— `usePowerup` 未消费 `onConsumePowerupInventory` 且老三件未发 `powerup_inventory_used` 埋点**：
+- [x] **`T-Fix-04`（P1）— `usePowerup` 未消费 `onConsumePowerupInventory` 且老三件未发 `powerup_inventory_used` 埋点**：
   - **目标文件**：`games/beads/src/game/beads-game.ts`（`usePowerup` L2847–L2876、`confirmPowerupBuy` L2931–L2956）、`games/beads/tests/powerup-inventory-and-hourglass.test.ts`。
   - **修复要求**：
     1. `BeadsGameOptions.onConsumePowerupInventory` 已声明覆盖全部 4 型，但 `usePowerup()` 从未调用且未发 `powerup_inventory_used`（将导致 Wave 3-B 壳层接线时跳过库存直弹购买确认）。

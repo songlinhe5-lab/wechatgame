@@ -2849,6 +2849,40 @@ export class BeadsGame {
     if (this._machine.current !== 'playing') return false;
     this._cancelSmartSelect(); // [WXG-T-1151 · spec §3.4] 道具使用 ⇒ 立即清空挂起槽
     const pool = this._misplacedBeads();
+    // `[WXG-T-1356 · T-Fix-04]` **库存优先腿**（Wave 3-B 壳层接线契约）：已注入
+    // `onConsumePowerupInventory` ⇒ 先做零扣减非空检查（空盘 / trayRestore 无归位珠
+    // 拒用不扣库存），放行走 `requestAuthorized` 点名生效并发 `source:'inventory'`
+    // 埋点；库存拒绝 ⇒ 落入豆购确认（`confirmPowerupBuy` 生效后补发 `source:'purchase'`）。
+    // ⛔ 影子重演不进本腿；未注入时原 `_powerups.request` 免费腿逐位不变。
+    if (!this._replaySandbox && this._onConsumePowerupInventory) {
+      const inputs = this._powerupInputs();
+      const castable =
+        pool.length > 0 && (type !== 'trayRestore' || (inputs.tray?.length ?? 0) > 0);
+      if (castable && this._onConsumePowerupInventory(type) === true) {
+        const invOutcome = this._powerups.requestAuthorized(type, pool, inputs);
+        if (invOutcome.kind === 'used') {
+          this._applyPowerupUse(invOutcome);
+          const invLevel = this._levels[this._levelIndex];
+          this._emit('powerup_inventory_used', {
+            type,
+            levelId: invLevel ? levelIdOf(invLevel) : '',
+            mode: this._mode,
+            source: 'inventory',
+          });
+          this._reportCommand('usePowerup', { powerup: type });
+          return true;
+        }
+      }
+      // 库存未放行 / 空盘 ⇒ 购买确认（exhausted 同款闸门口径）。
+      if (pool.length === 0 || !this._powerups.canPurchase(type)) {
+        this._showHint(POWERUP_BUY_DENIED_HINT, 0, 'warning');
+        return false;
+      }
+      this._clearHint();
+      this._pendingBuy = type;
+      this._buyConfirmModal.open(this._settings.values.reduceMotion ? 0 : PANEL_IN_MS);
+      return false;
+    }
     // 影子沙箱（ADR-0038 DEC-2-3）：走「已授权」通道——跳过免费额度门槛、不写
     // `_freeDepleted`、不弹购买确认；仍累计本关使用数（重演内部计数一致）。
     const outcome = this._replaySandbox
@@ -2951,6 +2985,16 @@ export class BeadsGame {
     const outcome = this._powerups.purchase(type, pool, this._powerupInputs());
     if (outcome.kind !== 'used') return false;
     this._applyPowerupUse(outcome);
+    // `[WXG-T-1356 · T-Fix-04]` 壳层已接库存能力 ⇒ 豆购生效同发埋点（与沙漏同 schema）。
+    if (this._onConsumePowerupInventory && !this._replaySandbox) {
+      const buyLevel = this._levels[this._levelIndex];
+      this._emit('powerup_inventory_used', {
+        type,
+        levelId: buyLevel ? levelIdOf(buyLevel) : '',
+        mode: this._mode,
+        source: 'purchase',
+      });
+    }
     this._reportCommand('usePowerup', { powerup: type }); // 录像只认「已生效」意图（购买腿同口径）
     return true;
   }
@@ -3181,7 +3225,9 @@ export class BeadsGame {
           // `trayRestore` 换出落点偏好：避开当前选中色归宿格（取回后可即时落座）。
           if (selColor >= 0 && req !== selColor) preferredEmpties.push({ row, col });
         }
-        if (misplaced) misCount[req] = (misCount[req] ?? 0) + 1;
+        // `[WXG-T-1356 · T-Fix-03]` 错位珠按**实际珠色**计数（与 `drawRandomPreferred`
+        // 按 `colorIdx` 匹配的契约同源）；⛔ 目标色 `req`（错位珠的珠色≠目标色）。
+        if (misplaced && cell.beadColorIdx >= 0) misCount[cell.beadColorIdx] = (misCount[cell.beadColorIdx] ?? 0) + 1;
         if (cell.state === 'empty' || misplaced) (byColor[req] ??= []).push({ row, col });
       }
     }
@@ -4130,9 +4176,12 @@ export class BeadsGame {
           if (game._mode === 'daily') {
             const dLevel = game._levels[game._levelIndex]!;
             const dRemaining = game._timer.remaining;
-            game._clearElapsed = Math.max(0, game._timer.total + game._reviveBonusSec - dRemaining);
+            // `[WXG-T-1356 · T-Fix-01]` 每日榜同口径 I-3 双补偿：沙漏在每日模式放行
+            //（⛔ 仅禅意禁用）⇒ 判星入参回拨 Σ占秒，elapsed 补回真实流逝（防白赚 +12..24s）。
+            const dJudgeRemaining = Math.max(0, dRemaining - game._freezeTotalSec);
+            game._clearElapsed = Math.max(0, game._timer.total + game._reviveBonusSec - dRemaining + game._freezeTotalSec);
             const dClear = computeClearStars(
-              dRemaining,
+              dJudgeRemaining,
               game._timer.total,
               dLevel.time,
               1,
@@ -4172,7 +4221,9 @@ export class BeadsGame {
           // `[WXG-T-1317]` 心流 combo 加时同口径补偿（D-4：只加倒计时不动判星
           // ⇒ elapsed / 判星 total 同步加回 `_starJudgeBonusSec`，与「无加时局」恒等；
           // Boss 关同口径补偿，消除旧 Boss 不补偿导致的判星放宽）。
-          game._clearElapsed = Math.max(0, game._timer.total + game._reviveBonusSec + game._starJudgeBonusSec - judgeRemaining);
+          // `[WXG-T-1356 · T-Fix-01]` elapsed 用**未钳位的 remaining** 补 +Σ占秒（保命态
+          // `remaining < freeze` 时 `judgeRemaining` 被钳 0 ⇒ 旧式少算真实用时，污染匠人 speed-master）。
+          game._clearElapsed = Math.max(0, game._timer.total + game._reviveBonusSec + game._starJudgeBonusSec - remaining + game._freezeTotalSec);
           const { ratio, stars } = computeClearStars(
             judgeRemaining,
             game._timer.total + game._starJudgeBonusSec,
@@ -4889,7 +4940,9 @@ export class BeadsGame {
     //（⛔ 不停主钟、⛔ 不进 `_freezeTotalSec` ⇒ 无需判星补偿）。
     const stepDt = Math.max(0, dt);
     let clockDt = stepDt;
-    if (this._freezeRemainingSec > 0) {
+    // `[WXG-T-1356 · T-Fix-02]` 冻结腿与主钟腿同闸 `_clockArmed`（首次有效操作前不推进
+    // 时钟，WXG-T-1081）：未起跑时发沙漏 ⇒ ⛔ 提前空耗并白记 `_freezeTotalSec`。
+    if (this._clockArmed && this._freezeRemainingSec > 0) {
       const held = Math.min(stepDt, this._freezeRemainingSec);
       this._freezeRemainingSec -= held;
       this._freezeTotalSec += held;
