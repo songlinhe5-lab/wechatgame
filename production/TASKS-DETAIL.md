@@ -17478,7 +17478,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1356
 
-- **目标与范围**：Wave 3 · 2A 期纯工程代码（依赖 **`WXG-T-1359`** Wave 2-B 完结，消费 `WXG-T-1354` 图标与 `WXG-T-1355` 已结案音效；待 `1359` 完结后落交接包）。
+- **目标与范围**：Wave 3 · 2A 期纯工程代码（依赖 **`WXG-T-1360`** Wave 2-B2 完结，消费 `WXG-T-1354` 图标与 `WXG-T-1355` 已结案音效；待 `1360` 完结后落交接包）。
 - **核心契约（v4.6 + 用户 2026-12-21 拍板 Q2=A）**：道具库存化（单型 `≤3` / 总 `≤8` / 正常期日投折豆 `≤15%` / **7 日滚动周预算 `≤210 豆/周`** / **超限固定折 `20 豆/件`** / **里程碑首赠与 Boss 首通走 Soft Cap 不折豆**）+ 老三件提质 + **定格沙漏**（**保留现役老三件 `60/80/150` 冻结价不变，定格沙漏锁定 `100 豆` 四档 `60/80/100/150`** + 比例时长 + **I-3 真实流逝判星公式 `realElapsed = totalDuration - clockRemaining + freezeSec` 与速度奖 `max(0, clockRemaining - freezeSec)` 双补偿** + 限 1 次 + 仅 Boss 首通、接入 `1354` 图标入 `subpackages/textures` + `1355` 两音效）+ **I-5 演出短冻结 `≤1.0s`**（扫豆刷 `0.8s`，不计入 `freezeSec`，手动操作即止，限 2 次）+ 匠人订单改读 `usedCount` + `powerup_inventory_used` 埋点 + 207 关 bot 仿真。
 
 ## WXG-T-1357
@@ -17493,5 +17493,11 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1359
 
-- **目标与范围**：Wave 2-B · 1 期视图与壳层总装（用户 2026-12-21 拍板 Q1=A 拆出；**强依赖 `WXG-T-1351`（Wave 2-A）与 `WXG-T-1353`（M4 美化轨）合并后落交接包**；0 Figma / 0 新音效）。
-- **核心契约（v4.6 §4 E4–E6 / §5.2–§5.4 / §8）**：① 主界面 12 钮渐进显隐（零增第 13 钮，L01–L03 未开槽位由低饱和暖木静物填白、复用 `announcementsVisible === false` 零绘制+吞点击）+ 软聚焦气泡缀极小暖木猫爪印章（0 PNG、≤12 字，消费 `MetaNoticeQueue`）；② 展厅零重构复用 `drawWoodDualTabs` 双页签（L01–L08 右页签「工坊研习」、L09 起汇总条承载学徒 2→4 阶并附 1 次性过渡泡）；③ **E4–E6 寻珠三拍 `120ms` 并发提速**（总长 `~1.5s`：飞萤 `0→280ms` + `120→780ms` 提前并发 4 矩形 `1.35×` 抠窗 `α≤0.15` 零吞输入 + `780→1500ms` 夹心锁框驻留）+ 多点残局 `back:true` 亮晕 + 暖白流光飞萤 + 圆形屏外徽章（含 `ghostSymbol` 色盲联动）；④ 结算学徒解锁行、下关预告、严格仅 `coins≥150` 直达装扮条、A02 毕业/A03 正向包装、Boss/新纪录明信片轻分享（复用 `poster-export.ts`）；⑤ 局内 6 类首次场景轻气泡视图渲染（消费 `activeInRunGuideId`）+ L01/L02/L03/L05/L09 五帧目检（老档/缺省全解锁保 `ui-golden` 零漂移）。
+- **目标与范围**：Wave 2-B1 · 对局侧 E4–E6 寻珠三拍并发提速、局内 6 引导泡与道具栏显隐（用户 2026-12-21 拍板 **Q1=A** 从原 Wave 2-B 拆出先落包，**Q3=A** 仅主动寻珠 `source === 1` 启用独立 `1500ms` 三拍并发时间轴；Base `6191b15c1c8cb8c780bc7a7ae62878a7c95deeda`；0 Figma / 0 PNG / 0 新音效；合入后解锁 **`WXG-T-1360`**）。
+- **交接资产**：`production/specs/beads-v4-play-locate-and-guide-ui/{spec,tasks,checklist}.md`。
+- **核心契约（v4.6 §4 E4–E6 / §5.3–§5.4）**：① `motion.ts` 新增 `LOCATE_ACTIVE_*` 与 `OPENING_TAG_MS=1500`（不动 `LOCATE_PULSE_MS=700` / `LOCATE_HOLD_MS=1200`）；② 新建 `view/locate-vfx.ts`（4 矩形 `1.35×` 抠窗 `α≤0.15`、5 尾点贝塞尔暖白飞萤、暖纸白圆形屏外方向徽章含 `ghostSymbol`、多点残局 `back:true` 亮晕、6 条暖木引导气泡与暂停能力明细）；③ `feedback-fx.ts` + 快照 FX 片新增主动寻珠 `1500ms` 并发分段、`dismissLocateSpotlight` 零吞输入与开局 `1.5s` 轻飘小标；④ `play-page.ts` / `hud-router.ts` / `view-model.ts` 接入 `powerupBarVisible` 双端门控、E4–E6 渲染与暂停明细；⑤ `beads-game.ts` 新增 `setInRunGuidesEnabled`（默认 `false` 保金样 `15/15` 零漂移）接入 6 类首次引导事件与 `dismissInRunGuide()`。
+
+## WXG-T-1360
+
+- **目标与范围**：Wave 2-B2 · 主界面渐进显隐、展厅双页签、结算升级与壳层总装（用户 2026-12-21 拍板 **Q1=A** 拆出；**强依赖 `WXG-T-1359` 合并后落交接包**；0 Figma / 0 新音效；合入后解锁 `WXG-T-1356`）。
+- **锁定契约（v4.6 §5.2–§5.4 / §8 + 用户拍板 Q2=A）**：① **`BeadsShellOptions.progressiveUnlock?: boolean`（默认 `false` 走 `legacyFullUnlock` 零破 27 份存量单测与 `ui-golden` 15/15）**，仅在 `BeadsBootstrap.ts` 与 `dev/harness/main.ts` 及专项单测显式传 `true`；② 主界面 12 钮渐进显隐（零增第 13 钮，L01–L03 未开槽位由低饱和暖木静物填白、复用 `announcementsVisible === false` 零绘制+吞点击）+ 软聚焦气泡缀极小暖木猫爪印章（0 PNG、≤12 字，消费 `MetaNoticeQueue`）；③ 展厅零重构复用 `drawWoodDualTabs` 双页签（L01–L08 右页签「工坊研习」、L09 起汇总条承载学徒 2→4 阶并附 1 次性过渡泡）；④ 签到弹窗「每日备料单」页签门控（透传 `DailyPrepUnlockFilter`）；⑤ 结算学徒解锁行、L01–L08 下关预告、严格仅 `coins≥150` 直达装扮条、A02 毕业/A03 正向包装、Boss/新纪录明信片轻分享（复用 `poster-export.ts`）；⑥ `beads-shell.ts` 总装 `resolveApprenticeRank`、`shouldChargeStartStamina`、`tryGrantApprenticeTeaBreak`、`evaluateStampsWithGate`/`flushDeferredStamps`、`setInRunGuidesEnabled` 与 `setPowerupBarVisible` + L01/L02/L03/L05/L09 五帧目检。

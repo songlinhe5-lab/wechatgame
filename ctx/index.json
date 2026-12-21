@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "f0371dff6fdd2f1e05cf059afdf2119d5e8e6ef244dae19b2db8f09559e1e47d",
+      "sha256": "fd05d1eb87289a009332db905a1c711e3daca55688f7e5eeb56e380058c6601b",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 648368 17497 normal",
+          "summary": "1 production/TASKS-DETAIL.md 648791 17503 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "4708578be1785b53f4fa43f274d8742034757ccbd1dd2f9f06bfc819132f30b2",
+      "sha256": "d207173349561cf12fdf5c98df81eed895874fd174e085471e0ac8047149bb4b",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 632 行 / 203246 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 633 行 / 203635 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+633 · §待排（backlog，无号，立项时领取…=603+31",
+          "summary": "§WXG 任务台账（SSOT）=1+634 · §待排（backlog，无号，立项时领取…=604+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17497 行 / 648368 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17503 行 / 648791 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17498 · §WXG-T-1348=17417+5 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17504 · §WXG-T-1349=17422+7 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84319,17 +84319,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 648368,
-      "lines": 17497,
-      "sha256": "2744f0c69af5f27c39db27255da98141ec0494270fb2984d2e897ff921e5253f",
+      "tokens": 648791,
+      "lines": 17503,
+      "sha256": "1b5834ea28d7bb111adc6d7e631612c380e17498c1508d2c6fd7c619cfe8df55",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17498,
-          "tokens": 648351,
+          "endLine": 17504,
+          "tokens": 648775,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105893,7 +105893,7 @@
           "startLine": 17479,
           "endLine": 17483,
           "tokens": 324,
-          "summary": "目标与范围：Wave 3 · 2A 期纯工程代码（依赖 WXG-T-1359 Wave 2-B 完结，消费 WXG-T-",
+          "summary": "目标与范围：Wave 3 · 2A 期纯工程代码（依赖 WXG-T-1360 Wave 2-B2 完结，消费 WXG-T",
           "keywords": [
             "WXG",
             "Wave"
@@ -105928,9 +105928,21 @@
           "anchor": "§WXG-T-1359",
           "level": 2,
           "startLine": 17494,
-          "endLine": 17498,
-          "tokens": 419,
-          "summary": "目标与范围：Wave 2-B · 1 期视图与壳层总装（用户 2026-12-21 拍板 Q1=A 拆出；强依赖 WXG",
+          "endLine": 17499,
+          "tokens": 391,
+          "summary": "目标与范围：Wave 2-B1 · 对局侧 E4–E6 寻珠三拍并发提速、局内 6 引导泡与道具栏显隐（用户 2026-",
+          "keywords": [
+            "WXG",
+            "Wave"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1360",
+          "level": 2,
+          "startLine": 17500,
+          "endLine": 17504,
+          "tokens": 448,
+          "summary": "目标与范围：Wave 2-B2 · 主界面渐进显隐、展厅双页签、结算升级与壳层总装（用户 2026-12-21 拍板 Q",
           "keywords": [
             "WXG",
             "Wave"
@@ -105940,17 +105952,17 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 203246,
-      "lines": 632,
-      "sha256": "8c5dc786d06f023ffaab6ab96b1c9680180701953c38b48428dae7454f15c778",
+      "tokens": 203635,
+      "lines": 633,
+      "sha256": "0c08fd438eccfd297156623c05fb686768bb1c2723f534d406b9790ee63e90b6",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 633,
-          "tokens": 203237,
+          "endLine": 634,
+          "tokens": 203626,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -105963,8 +105975,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 603,
-          "endLine": 633,
+          "startLine": 604,
+          "endLine": 634,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -167460,6 +167472,362 @@
           "startLine": 61,
           "endLine": 98,
           "tokens": 1897,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-v4-play-locate-and-guide-ui/checklist.md",
+      "tokens": 710,
+      "lines": 24,
+      "sha256": "2eabc818496326d494621e92233c4edf2fb125d8710c662503256686700ae97d",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: Wave 2-B1 · v4.6 对局侧 E4–E6 寻珠三拍、局内 6 引导泡与道具栏显隐",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 25,
+          "tokens": 680,
+          "summary": "关联：production/specs/beads-v4-play-locate-and-guide-ui/spec.m",
+          "keywords": [
+            "Checklist",
+            "Wave",
+            "production",
+            "specs",
+            "beads",
+            "play"
+          ]
+        },
+        {
+          "anchor": "§1 白名单与工程铁律",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 9,
+          "tokens": 158,
+          "summary": "[ ] 全部改动严格落在 spec.md §3 白名单内（零触碰 beads-shell.ts、meta-*.ts、ga",
+          "keywords": [
+            "§3",
+            "spec",
+            "beads",
+            "shell",
+            "meta",
+            "白名单与工程"
+          ]
+        },
+        {
+          "anchor": "§2 契约与视觉核对",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 18,
+          "tokens": 285,
+          "summary": "[ ] 仅 source === 1（主动寻珠）走 1500ms 并发时间轴（飞萤 0→280ms / 抠窗+收拢 12",
+          "keywords": [
+            "source",
+            "契约与视觉核"
+          ]
+        },
+        {
+          "anchor": "§3 门禁与收尾",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 25,
+          "tokens": 182,
+          "summary": "[ ] 定向测试（e4-e6-locate-and-guide-ui / v4-urgent-hint-vfx-ui /",
+          "keywords": [
+            "locate",
+            "and",
+            "guide",
+            "urgent",
+            "hint",
+            "vfx"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-v4-play-locate-and-guide-ui/spec.md",
+      "tokens": 3623,
+      "lines": 127,
+      "sha256": "9a15fd817e759dead78cc1fa6fe062280b5c5a42f544737d2f5d6cf3d1b98fa9",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Wave 2-B1 · v4.6 对局侧 E4–E6 寻珠三拍并发提速、局内 6 引导泡与道具栏显隐 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 128,
+          "tokens": 3591,
+          "summary": "Feature: beads-v4-play-locate-and-guide-ui",
+          "keywords": [
+            "Wave",
+            "Spec",
+            "Feature",
+            "beads",
+            "play",
+            "locate"
+          ]
+        },
+        {
+          "anchor": "§1 Why & Scope",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 24,
+          "tokens": 258,
+          "summary": "承接 WXG-T-1351（Wave 2-A）与 WXG-T-1353（M4 烫豆美化轨）双轨 PASS，按用户 202",
+          "keywords": [
+            "Why",
+            "Scope",
+            "WXG",
+            "Wave",
+            "PASS"
+          ]
+        },
+        {
+          "anchor": "§2 §3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 88,
+          "tokens": 2031,
+          "summary": "",
+          "keywords": [
+            "§3",
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§2.1 E4 主动寻珠三拍 `120ms` 并发提速与零吞输入（Q3=A）",
+          "level": 3,
+          "startLine": 27,
+          "endLine": 53,
+          "tokens": 684,
+          "summary": "1. games/beads/src/config/tuning/motion.ts（新增纯表现层常量，K-052；严禁",
+          "keywords": [
+            "120ms",
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning"
+          ]
+        },
+        {
+          "anchor": "§2.2 新建纯视图辅助模块 `games/beads/src/view/locate-vfx.ts`（零状态、热路径零分配）",
+          "level": 3,
+          "startLine": 54,
+          "endLine": 62,
+          "tokens": 495,
+          "summary": "drawLocateCutoutOverlay(builder, targetX, targetY, cellPx, a",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "locate",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§2.3 `play-page.ts`、`hud-router.ts`、`view-model.ts` 接入",
+          "level": 3,
+          "startLine": 63,
+          "endLine": 75,
+          "tokens": 373,
+          "summary": "play-page.ts：",
+          "keywords": [
+            "play-page.ts",
+            "hud-router.ts",
+            "view-model.ts",
+            "play",
+            "page",
+            "hud"
+          ]
+        },
+        {
+          "anchor": "§2.4 局内 6 类首次引导触发接线（`beads-game.ts`）",
+          "level": 3,
+          "startLine": 76,
+          "endLine": 88,
+          "tokens": 385,
+          "summary": "新增开关 setInRunGuidesEnabled(enabled: boolean)（默认 false，保既有单测与",
+          "keywords": [
+            "beads-game.ts",
+            "beads",
+            "game",
+            "setInRunGuidesEnabled",
+            "enabled",
+            "boolean"
+          ]
+        },
+        {
+          "anchor": "§3 §4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 89,
+          "endLine": 112,
+          "tokens": 329,
+          "summary": "",
+          "keywords": [
+            "§4",
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 91,
+          "endLine": 94,
+          "tokens": 24,
+          "summary": "games/beads/src/view/locate-vfx.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "locate",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 95,
+          "endLine": 107,
+          "tokens": 138,
+          "summary": "games/beads/src/config/tuning/motion.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning",
+            "motion"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 108,
+          "endLine": 112,
+          "tokens": 149,
+          "summary": "⛔ games/beads/src/game/beads-shell.ts、games/beads/src/view/m",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "shell",
+            "view"
+          ]
+        },
+        {
+          "anchor": "§4 §5 Out of Scope",
+          "level": 2,
+          "startLine": 113,
+          "endLine": 118,
+          "tokens": 114,
+          "summary": "❌ 主界面 12 钮渐进显隐、L01–L03 木桌静物填白、猫爪印章轻气泡、展厅/签到双页签、结算学徒解锁行/下关预告/",
+          "keywords": [
+            "§5",
+            "Out",
+            "Scope",
+            "L01",
+            "L03"
+          ]
+        },
+        {
+          "anchor": "§5 §6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 119,
+          "endLine": 128,
+          "tokens": 538,
+          "summary": "1. E4 主动寻珠三拍 120ms 并发与零吞输入：主动寻珠（source === 1）t=60ms 有飞萤无暗罩、t",
+          "keywords": [
+            "§6",
+            "WHEN",
+            "THEN",
+            "source",
+            "验收场景"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-v4-play-locate-and-guide-ui/tasks.md",
+      "tokens": 1668,
+      "lines": 61,
+      "sha256": "ee4cb3b97930e3d29aa057e55ec66b252e30f90b13778697f59261c9914a4603",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: Wave 2-B1 · v4.6 对局侧 E4–E6 寻珠三拍、局内 6 引导泡与道具栏显隐",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 62,
+          "tokens": 1639,
+          "summary": "关联 Spec：production/specs/beads-v4-play-locate-and-guide-ui/s",
+          "keywords": [
+            "Tasks",
+            "Wave",
+            "Spec",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到执行端 IDE）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 15,
+          "tokens": 358,
+          "summary": "",
+          "keywords": [
+            "IDE",
+            "执行端启动指",
+            "复制到执行端"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 51,
+          "tokens": 1125,
+          "summary": "[ ] Task 1: 主动寻珠独立三拍时间轴、抠窗/飞萤投影与开局小标计时",
+          "keywords": [
+            "Tasks",
+            "Task"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 52,
+          "endLine": 58,
+          "tokens": 33,
+          "summary": "Task 2 可与 Task 1 并行",
+          "keywords": [
+            "Task",
+            "Dependencies"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 59,
+          "endLine": 62,
+          "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
