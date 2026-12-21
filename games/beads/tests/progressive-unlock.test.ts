@@ -3,7 +3,7 @@
  * 局内首次引导互斥门与宿主接线（只读快照 / 引导门 / 晋升音效与埋点）。
  */
 import { describe, it, expect, vi } from 'vitest';
-import { EventBus, type EventMap, type GameServices } from '@wxgame/framework';
+import { EventBus, type EventMap, type GameServices, type Storage } from '@wxgame/framework';
 import {
   IN_RUN_GUIDE_IDS,
   InRunGuideGate,
@@ -14,7 +14,28 @@ import {
   type ProgressiveUnlockFacts,
 } from '../src/systems/progressive-unlock.js';
 import { AnalyticsFeature } from '../src/features/analytics-feature.js';
-import { AUDIO_CLIP_APPRENTICE_RANKUP } from '../src/config/tuning.js';
+import {
+  AUDIO_CLIP_APPRENTICE_RANKUP,
+  CLEAR_COIN_FIRST,
+  CLEAR_COIN_FIRST_BOSS,
+  CLEAR_COIN_FIRST_BY_ARC,
+  CLEAR_COIN_REPLAY_NORMAL,
+  STAMINA_MAX,
+  STAMINA_REGEN_MIN_MS,
+  firstClearCoinTable,
+} from '../src/config/tuning.js';
+import {
+  buildDailyPrepViewData,
+  pickDailyPrepTasks,
+  type StampEvalFacts,
+} from '../src/systems/daily-challenge.js';
+import { MetaState } from '../src/game/meta-state.js';
+import {
+  META_SAVE_VERSION,
+  defaultBeadsMeta,
+  normalizeBeadsMeta,
+} from '../src/game/meta-save-schema.js';
+import { mergeBeadsMeta } from '../src/game/cloud-sync.js';
 import { createBeadsHarness, simpleTestLevel } from './helpers.js';
 
 const BASE_FACTS: ProgressiveUnlockFacts = {
@@ -447,5 +468,310 @@ describe('[WXG-T-1351 · spec §2.6] 宿主接线（只读快照 / 引导门 / �
     feature.dispose();
     events.emit('apprentice_rank_up', { fromRank: 1, toRank: 2 });
     expect(track).toHaveBeenCalledTimes(1);
+  });
+});
+
+// ─────────────── 盲审返工队列 `[WXG-T-1351 · T-Fix-04]`（spec §6-4 / §6-6 / §2.6）───────────────
+
+function memStorage(): Storage {
+  const map = new Map<string, string>();
+  return {
+    get: (k: string) => map.get(k) ?? null,
+    set: (k: string, v: string) => { map.set(k, v); },
+    remove: (k: string) => { map.delete(k); },
+    clear: () => map.clear(),
+    keys: () => Array.from(map.keys()),
+  };
+}
+
+function metaRig(startMs = new Date(2026, 11, 18, 10, 0, 0).getTime(), key = 'test.t1351.meta') {
+  let now = startMs;
+  const events: { type: string; payload: unknown }[] = [];
+  const meta = new MetaState({
+    storage: memStorage(),
+    clock: () => now,
+    emit: (type, payload) => events.push({ type, payload }),
+    metaKey: key,
+  });
+  return {
+    meta,
+    events,
+    advance: (ms: number) => { now += ms; },
+    now: () => now,
+  };
+}
+
+describe('[WXG-T-1351 · T-Fix-04 §6-4] 前 3 章梯次首通豆', () => {
+  it('CLEAR_COIN_FIRST_BY_ARC / firstClearCoinTable 四档表与 A03+ 回退', () => {
+    expect(CLEAR_COIN_FIRST_BY_ARC).toEqual([
+      [[10, 15, 20], [20, 30, 40]],
+      [[15, 20, 25], [30, 40, 50]],
+      [[15, 25, 35], [30, 50, 70]],
+    ]);
+    expect(firstClearCoinTable(0, false)).toEqual([10, 15, 20]);
+    expect(firstClearCoinTable(0, true)).toEqual([20, 30, 40]);
+    expect(firstClearCoinTable(1, false)).toEqual([15, 20, 25]);
+    expect(firstClearCoinTable(1, true)).toEqual([30, 40, 50]);
+    expect(firstClearCoinTable(2, false)).toEqual([15, 25, 35]);
+    expect(firstClearCoinTable(2, true)).toEqual([30, 50, 70]);
+    expect(firstClearCoinTable(3, false)).toEqual(CLEAR_COIN_FIRST);
+    expect(firstClearCoinTable(3, true)).toEqual(CLEAR_COIN_FIRST_BOSS);
+    expect(firstClearCoinTable(undefined, false)).toEqual(CLEAR_COIN_FIRST);
+    expect(firstClearCoinTable(undefined, true)).toEqual(CLEAR_COIN_FIRST_BOSS);
+    expect(firstClearCoinTable(-1, false)).toEqual(CLEAR_COIN_FIRST);
+  });
+
+  it('MetaState.grantClearCoins(..., arcIndex)：逐档发放与 A00/A01/A02/A03+ 总额', () => {
+    // A00 普通 10/15/20
+    const a = metaRig();
+    expect(a.meta.grantClearCoins(1, false, 0, 0).coins).toBe(10);
+    expect(a.meta.grantClearCoins(2, false, 1, 0).coins).toBe(15);
+    expect(a.meta.grantClearCoins(3, false, 2, 0).coins).toBe(20);
+    expect(a.meta.coins).toBe(45);
+    // A00 Boss 20/30/40
+    expect(metaRig().meta.grantClearCoins(3, true, 0, 0).coins).toBe(90);
+    // A01 / A02 / A03+ / 缺省
+    expect(metaRig().meta.grantClearCoins(3, false, 0, 1).coins).toBe(60); // 15+20+25
+    expect(metaRig().meta.grantClearCoins(3, false, 0, 2).coins).toBe(75); // 15+25+35
+    expect(metaRig().meta.grantClearCoins(3, false, 0, 3).coins).toBe(90);
+    expect(metaRig().meta.grantClearCoins(3, false, 0).coins).toBe(90);
+    expect(metaRig().meta.grantClearCoins(3, true, 0, 2).coins).toBe(150); // 30+50+70
+  });
+
+  it('两路径等价：直接 3★ 与先 1★ 再升 3★ 总额相同（A00 45 / A02 75）', () => {
+    const direct = metaRig();
+    expect(direct.meta.grantClearCoins(3, false, 0, 0).coins).toBe(45);
+    const gradual = metaRig();
+    expect(gradual.meta.grantClearCoins(1, false, 0, 0).coins).toBe(10);
+    expect(gradual.meta.grantClearCoins(3, false, 1, 0).coins).toBe(35);
+    expect(gradual.meta.coins).toBe(direct.meta.coins);
+
+    const d2 = metaRig();
+    expect(d2.meta.grantClearCoins(3, false, 0, 2).coins).toBe(75);
+    const g2 = metaRig();
+    expect(g2.meta.grantClearCoins(1, false, 0, 2).coins).toBe(15);
+    expect(g2.meta.grantClearCoins(3, false, 1, 2).coins).toBe(60);
+    expect(g2.meta.coins).toBe(d2.meta.coins);
+  });
+
+  it('老档 prevStars >= stars：首通差额 = 0（只走复刷豆，绝不倒扣）', () => {
+    const a = metaRig();
+    const before = a.meta.coins;
+    const g = a.meta.grantClearCoins(3, false, 3, 0);
+    expect(g.coins).toBe(CLEAR_COIN_REPLAY_NORMAL); // 无首通补发
+    expect(g.reason).not.toContain('首通');
+    expect(a.meta.coins).toBe(before + CLEAR_COIN_REPLAY_NORMAL);
+    expect(a.meta.coins).toBeGreaterThanOrEqual(before);
+  });
+});
+
+describe('[WXG-T-1351 · T-Fix-04 §6-6] 体力护航与 A00 茶歇', () => {
+  it('shouldChargeStartStamina：L01–L03 免扣，其余扣心', () => {
+    const { meta } = metaRig();
+    expect(meta.shouldChargeStartStamina(0)).toBe(false);
+    expect(meta.shouldChargeStartStamina(1)).toBe(false);
+    expect(meta.shouldChargeStartStamina(2)).toBe(false);
+    expect(meta.shouldChargeStartStamina(3)).toBe(true);
+    expect(meta.shouldChargeStartStamina(9)).toBe(true);
+  });
+
+  it('tryGrantApprenticeTeaBreak：stamina=5 ⇒ 7、6 拒发、非 A00 拒发、幂等一次、事件与落盘', () => {
+    const r = metaRig();
+    expect(r.meta.spendStamina(3)).toBe(true); // 8 → 5
+    expect(r.meta.stamina).toBe(5);
+    expect(r.meta.tryGrantApprenticeTeaBreak(false)).toBe(false);
+    expect(r.meta.stamina).toBe(5);
+    r.events.length = 0;
+    expect(r.meta.tryGrantApprenticeTeaBreak(true)).toBe(true);
+    expect(r.meta.stamina).toBe(7);
+    const changed = r.events.filter((e) => e.type === 'stamina:changed');
+    expect(changed).toHaveLength(1);
+    expect(changed[0]!.payload).toMatchObject({ cur: 7, max: STAMINA_MAX });
+    // 幂等：再次调用（即使再掉到 5）不二次发放
+    expect(r.meta.spendStamina(2)).toBe(true); // 7 → 5
+    expect(r.meta.tryGrantApprenticeTeaBreak(true)).toBe(false);
+    expect(r.meta.stamina).toBe(5);
+
+    const six = metaRig();
+    expect(six.meta.spendStamina(2)).toBe(true); // 8 → 6
+    expect(six.meta.tryGrantApprenticeTeaBreak(true)).toBe(false);
+    expect(six.meta.stamina).toBe(6);
+  });
+
+  it('离线 refresh 恢复后 >5 不误发（不白耗一次性茶歇、不覆盖离线恢复）', () => {
+    const r = metaRig();
+    expect(r.meta.spendStamina(3)).toBe(true); // 8 → 5
+    r.advance(STAMINA_REGEN_MIN_MS); // 离线自然恢复 1 心 ⇒ 6
+    expect(r.meta.tryGrantApprenticeTeaBreak(true)).toBe(false);
+    expect(r.meta.stamina).toBe(6); // 保留离线恢复值，⛔ 倒写成 7
+    expect(r.meta.saveManager.data.teaBreakGranted ?? false).toBe(false);
+    // 后续再降到 5 时一次性茶歇仍可用
+    expect(r.meta.spendStamina(1)).toBe(true);
+    expect(r.meta.tryGrantApprenticeTeaBreak(true)).toBe(true);
+    expect(r.meta.stamina).toBe(7);
+  });
+
+  it('成功发放后 staminaAnchorMs / teaBreakGranted 一并落盘', () => {
+    const r = metaRig();
+    expect(r.meta.spendStamina(3)).toBe(true);
+    expect(r.meta.tryGrantApprenticeTeaBreak(true)).toBe(true);
+    const doc = r.meta.saveManager.data;
+    expect(doc.staminaCur).toBe(7);
+    expect(doc.teaBreakGranted).toBe(true);
+    expect(doc.staminaAnchorMs).toBe((r.meta as unknown as { _anchor: number })._anchor);
+  });
+});
+
+describe('[WXG-T-1351 · T-Fix-04 §6-6] L09 印章延迟门控与 flush', () => {
+  const facts: StampEvalFacts = {
+    clearedLevels: 1,
+    totalStars: 0,
+    ownedMatCount: 0,
+    ownedBeadStyleCount: 0,
+    maxComboTierReached: 0,
+    artisanOrderCount: 0,
+    hasDailyClear: false,
+    catPetTotalDays: 0,
+    signinClaims: 0,
+    weeklyChestClaims: 0,
+  };
+
+  it('L09 前只记事实：不发豆、不解锁；flush 一次性补发，二次调用幂等返回空', () => {
+    const r = metaRig();
+    const before = r.meta.coins;
+    const deferred = r.meta.evaluateStampsWithGate(facts, false);
+    expect(deferred).toEqual({ newlyUnlocked: [], rewardCoins: 0 });
+    expect(r.meta.unlockedStampIds).toEqual([]);
+    expect(r.meta.coins).toBe(before);
+
+    const flushed = r.meta.flushDeferredStamps();
+    expect(flushed).toEqual(['first_clear']);
+    expect(r.meta.unlockedStampIds).toEqual(['first_clear']);
+    expect(r.meta.coins).toBeGreaterThan(before);
+    const afterFirst = r.meta.coins;
+
+    expect(r.meta.flushDeferredStamps()).toEqual([]); // 幂等
+    expect(r.meta.coins).toBe(afterFirst);
+  });
+
+  it('stampsUnlocked=true 直接放行并消费暂存事实', () => {
+    const r = metaRig();
+    const res = r.meta.evaluateStampsWithGate(facts, true);
+    expect(res.newlyUnlocked).toEqual(['first_clear']);
+    expect(res.rewardCoins).toBeGreaterThan(0);
+    expect(r.meta.unlockedStampIds).toEqual(['first_clear']);
+    expect(r.meta.flushDeferredStamps()).toEqual([]);
+  });
+});
+
+describe('[WXG-T-1351 · T-Fix-04 §6-6] DailyPrepUnlockFilter 备料单解锁过滤', () => {
+  const KEY = '2026-12-26'; // 洗牌序：zen_1, artisan_1, daily_1, 3star_1, clear_2, ...
+
+  it('缺省 / 全开 filter 逐字节等价现网', () => {
+    expect(pickDailyPrepTasks(KEY, -1, undefined)).toEqual(pickDailyPrepTasks(KEY));
+    expect(pickDailyPrepTasks(KEY, 1, {})).toEqual(pickDailyPrepTasks(KEY, 1));
+    const base = pickDailyPrepTasks(KEY);
+    expect(base.map((t) => t.id)).toEqual(['prep_zen_1', 'prep_artisan_1', 'prep_daily_1']);
+    expect(pickDailyPrepTasks(KEY, -1, { dailyUnlocked: true, threeStarCount: 3 })).toEqual(base);
+  });
+
+  it('dailyUnlocked:false 剔除 prep_daily_1；threeStarCount<3 剔除 prep_artisan_1；双过滤顺延', () => {
+    expect(pickDailyPrepTasks(KEY, -1, { dailyUnlocked: false }).map((t) => t.id)).toEqual([
+      'prep_zen_1', 'prep_artisan_1', 'prep_3star_1',
+    ]);
+    expect(pickDailyPrepTasks(KEY, -1, { threeStarCount: 2 }).map((t) => t.id)).toEqual([
+      'prep_zen_1', 'prep_daily_1', 'prep_3star_1',
+    ]);
+    expect(pickDailyPrepTasks(KEY, -1, { dailyUnlocked: false, threeStarCount: 0 }).map((t) => t.id)).toEqual([
+      'prep_zen_1', 'prep_3star_1', 'prep_clear_2',
+    ]);
+  });
+
+  it('换槽取过滤后第 4 条（确定性且不重复）', () => {
+    const filter = { dailyUnlocked: false };
+    const swapped = pickDailyPrepTasks(KEY, 2, filter);
+    expect(swapped.map((t) => t.id)).toEqual(['prep_zen_1', 'prep_artisan_1', 'prep_clear_2']);
+    expect(new Set(swapped.map((t) => t.id)).size).toBe(3);
+    expect(swapped.map((t) => t.id)).not.toContain('prep_daily_1');
+    expect(pickDailyPrepTasks(KEY, 2, filter)).toEqual(swapped);
+  });
+
+  it('buildDailyPrepViewData / MetaState.getDailyPrepViewData 透传 filter', () => {
+    const filter = { dailyUnlocked: false, threeStarCount: 0 };
+    const view = buildDailyPrepViewData(KEY, [0, 0, 0], [false, false, false], -1, 0, true, filter);
+    expect(view.tasks.map((t) => t.id)).toEqual(['prep_zen_1', 'prep_3star_1', 'prep_clear_2']);
+    expect(view.canSwapTaskAd).toBe(true);
+
+    const r = metaRig(new Date(2026, 11, 26, 10, 0, 0).getTime());
+    const metaView = r.meta.getDailyPrepViewData(true, filter);
+    expect(metaView.tasks.map((t) => t.id)).toEqual(['prep_zen_1', 'prep_3star_1', 'prep_clear_2']);
+    const plainView = r.meta.getDailyPrepViewData(true);
+    expect(plainView.tasks.map((t) => t.id)).toEqual(['prep_zen_1', 'prep_artisan_1', 'prep_daily_1']);
+  });
+});
+
+describe('[WXG-T-1351 · T-Fix-04 §2.6] 5 可选字段 normalize 与 CRDT 合并', () => {
+  it('老档缺失回落默认（不升 META_SAVE_VERSION）', () => {
+    const { meta } = normalizeBeadsMeta({});
+    expect(meta.version).toBe(META_SAVE_VERSION);
+    expect(META_SAVE_VERSION).toBe(3);
+    expect(meta.apprenticeRank).toBeUndefined();
+    expect(meta.teaBreakGranted).toBe(false);
+    expect(meta.seenGuideMask).toBe(0);
+    expect(meta.seenNoticeMask).toBe(0);
+    expect(meta.firstGiftMask).toBe(0);
+    expect(normalizeBeadsMeta(defaultBeadsMeta()).changed).toBe(false);
+  });
+
+  it('脏值逐字段钳位', () => {
+    const dirty = normalizeBeadsMeta({
+      ...defaultBeadsMeta(),
+      apprenticeRank: 9,
+      teaBreakGranted: 'yes',
+      seenGuideMask: -5,
+      seenNoticeMask: 3.9,
+      firstGiftMask: 'x',
+    }).meta;
+    expect(dirty.apprenticeRank).toBe(4);
+    expect(dirty.teaBreakGranted).toBe(false);
+    expect(dirty.seenGuideMask).toBe(0);
+    expect(dirty.seenNoticeMask).toBe(3);
+    expect(dirty.firstGiftMask).toBe(0);
+    expect(normalizeBeadsMeta({ ...defaultBeadsMeta(), apprenticeRank: -3 }).meta.apprenticeRank).toBe(0);
+    expect(normalizeBeadsMeta({ ...defaultBeadsMeta(), apprenticeRank: 2.7 }).meta.apprenticeRank).toBe(2);
+    expect(normalizeBeadsMeta({ ...defaultBeadsMeta(), apprenticeRank: Number.NaN }).meta.apprenticeRank).toBeUndefined();
+  });
+
+  it('mergeBeadsMeta CRDT：阶位 max / 茶歇 || / 位掩码按位 |', () => {
+    const a = {
+      ...defaultBeadsMeta(),
+      apprenticeRank: 1 as const,
+      teaBreakGranted: false,
+      seenGuideMask: 1 << 0,
+      seenNoticeMask: 1 << 1,
+      firstGiftMask: 1 << 2,
+    };
+    const b = {
+      ...defaultBeadsMeta(),
+      apprenticeRank: 3 as const,
+      teaBreakGranted: true,
+      seenGuideMask: 1 << 1,
+      seenNoticeMask: 1 << 0,
+      firstGiftMask: 1 << 3,
+    };
+    const merged = mergeBeadsMeta(a, b);
+    expect(merged.apprenticeRank).toBe(3);
+    expect(merged.teaBreakGranted).toBe(true);
+    expect(merged.seenGuideMask).toBe((1 << 0) | (1 << 1));
+    expect(merged.seenNoticeMask).toBe((1 << 0) | (1 << 1));
+    expect(merged.firstGiftMask).toBe((1 << 2) | (1 << 3));
+    // 双侧均未落档 ⇒ 仍 undefined；单侧落档 ⇒ 取该侧
+    const none = mergeBeadsMeta(defaultBeadsMeta(), defaultBeadsMeta());
+    expect(none.apprenticeRank).toBeUndefined();
+    const one = mergeBeadsMeta(
+      { ...defaultBeadsMeta(), apprenticeRank: undefined },
+      { ...defaultBeadsMeta(), apprenticeRank: 2 as const },
+    );
+    expect(one.apprenticeRank).toBe(2);
   });
 });

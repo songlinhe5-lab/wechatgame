@@ -463,7 +463,7 @@ describe('[WXG-T-1349 · spec §6] 出错/盲点轻提示与点空白取消', ()
   it('点 `void` 空白 ⇒ 保护带内吸收不卸锚；带外静默取消 + 110ms 缓落零命令；无锚盲点 3 次轻亮', () => {
     const { h, g, commands } = mkGame('fm-void', PATTERN_VOID);
     const game = h.game;
-    game.setFlowModifiers({ idleDelayMs: 10000, selectedIdleDelayMs: 10000 }); // 等冷却期间不弹兜底
+    game.setFlowModifiers({ idleDelayMs: 10000, selectedIdleDelayMs: 10000, idleEndgameMaxUnplaced: 0 }); // 等冷却期间不弹兜底
     game.grid.fill(0, 0, 2); // 错位可动珠（(0,1) base2 空格 = 其家）
     expect(game.selectBoardBead(0, 0)).toBe(true);
     h.advance(1 / 60);
@@ -777,6 +777,99 @@ describe('[WXG-T-1349 · T-Fix] 返工队列（盲审 5 项 P1）', () => {
     expect(hints.length).toBe(1);
     h.advance(1 / 60);
     expect(game.snapshot.assist).toBe('off');
+  });
+});
+
+// ─────────────── 盲审返工队列 `[WXG-T-1351 · T-Fix-02]`（tasks.md Review Fix Queue）───────────────
+
+describe('[WXG-T-1351 · T-Fix-02] 错点双闸门冷却运行期缺陷回归', () => {
+  it('新局 t<6s 零历史提示：连续 2 次错点可立即触发提示（_lastAnyHintMs = -Infinity）', () => {
+    const { h, g } = mkGame('fix1351-new-run');
+    const game = h.game;
+    expect(g._lastAnyHintMs).toBe(Number.NEGATIVE_INFINITY);
+    game.setFlowModifiers({ selectedIdleDelayMs: 10000 });
+    game.giveTrayBead(2);
+    game.giveTrayBead(2);
+    expect(game.selectTraySlot(0)).toBe(true); // t≈0 刷新有效操作
+    h.advance(2.6);
+    expect(g._runClockMs).toBeGreaterThanOrEqual(2500);
+    expect(g._runClockMs).toBeLessThan(6000);
+    expect(game.tapGridCell(0, 0)).toBe(false); // base1 空格 ⇒ 错色拒填 ①
+    h.advance(1 / 60);
+    expect(game.tapGridCell(0, 3)).toBe(false); // base4 空格 ⇒ 错色拒填 ②
+    h.advance(1 / 60);
+    expect(game.snapshot.locatePulseSource).toBe(2);
+    expect(g._lastAnyHintMs).toBeGreaterThanOrEqual(2500);
+  });
+
+  it('兜底 pickIdleHints 弹环刷新 _lastAnyHintMs：6000ms 内错点轻提示被抑制', () => {
+    const { h, g } = mkGame('fix1351-idle-refresh');
+    const game = h.game;
+    const hintEvents: unknown[] = [];
+    h.services.events.on('hint_triggered', (p) => { hintEvents.push(p); });
+    game.setFlowModifiers({ idleDelayMs: 4500, selectedIdleDelayMs: 10000, idleEndgameMaxUnplaced: 0 });
+    game.grid.fill(0, 0, 2);
+    game.grid.fill(0, 1, 3);
+    game.grid.fill(0, 2, 4);
+    game.grid.fill(0, 3, 1);
+    game.grid.fill(0, 4, 2);
+    expect(until(h, () => g._idleHintCount > 0)).toBe(true);
+    const hintAt = g._lastAnyHintMs;
+    expect(hintAt).toBeGreaterThanOrEqual(4500);
+    game.giveTrayBead(2);
+    expect(game.selectTraySlot(0)).toBe(true); // 锚 = 色 2
+    h.advance(2.6); // 距有效操作 2600ms >= 2500；距兜底弹环 < 6000 ⇒ 仍拦
+    expect(game.tapGridCell(1, 1)).toBe(false); // base3 空格 ⇒ 错色拒填 ①
+    h.advance(1 / 60);
+    expect(game.tapGridCell(1, 2)).toBe(false); // base4 空格 ⇒ 错色拒填 ②
+    h.advance(1 / 60);
+    expect(g._lastAnyHintMs).toBe(hintAt); // 未弹出 ⇒ 不刷新
+    expect(hintEvents.length).toBe(0);
+    // 越过兜底弹环 6000ms 后再次连错 2 次 ⇒ 放行
+    h.advance(3.5);
+    expect(g._runClockMs - hintAt).toBeGreaterThanOrEqual(6000);
+    expect(game.tapGridCell(1, 1)).toBe(false);
+    h.advance(1 / 60);
+    expect(game.tapGridCell(1, 2)).toBe(false);
+    h.advance(1 / 60);
+    expect(game.snapshot.locatePulseSource).toBe(2);
+  });
+
+  it('soft 软选（selectTraySlot / selectBoardBead soft=true）不刷新 _lastValidActionMs', () => {
+    const { h, g } = mkGame('fix1351-soft');
+    const game = h.game;
+    game.grid.fill(0, 0, 2); // (0,0) 错位可动珠
+    game.giveTrayBead(2);
+    h.advance(1);
+    const before = g._lastValidActionMs;
+    expect(game.selectTraySlot(0, true)).toBe(true);
+    expect(g._lastValidActionMs).toBe(before);
+    expect(game.selectBoardBead(0, 0, true)).toBe(true);
+    expect(g._lastValidActionMs).toBe(before);
+    // 手动操作仍刷新
+    h.advance(1);
+    expect(game.selectTraySlot(0)).toBe(true);
+    expect(g._lastValidActionMs).toBe(g._runClockMs);
+  });
+
+  it('daily 模式屏蔽学徒阶：rank=2 仍按 0 阶 6000ms 闸门判', () => {
+    const { h, g, hints } = mkGame('fix1351-daily-rank');
+    const game = h.game;
+    game.startDailyLevel(0, '2026-12-21');
+    game.setApprenticeRank(2);
+    g._lastAnyHintMs = 0; // 已知上次提示时刻，便于区分 6000ms / 7000ms 门槛
+    game.giveTrayBead(2);
+    game.giveTrayBead(2);
+    expect(game.selectTraySlot(0)).toBe(true);
+    h.advance(6.1);
+    expect(g._runClockMs).toBeGreaterThanOrEqual(6000);
+    expect(g._runClockMs).toBeLessThan(7000);
+    expect(game.tapGridCell(1, 1)).toBe(false);
+    h.advance(1 / 60);
+    expect(game.tapGridCell(1, 2)).toBe(false);
+    h.advance(1 / 60);
+    expect(game.snapshot.locatePulseSource).toBe(2);
+    expect(hints.some((p) => p.source === 2)).toBe(true);
   });
 });
 

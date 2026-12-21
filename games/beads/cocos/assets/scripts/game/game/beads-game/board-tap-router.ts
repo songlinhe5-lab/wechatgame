@@ -74,7 +74,8 @@ export interface BoardTapRouterHost {
    * `[WXG-T-1349 · spec §3.6]` 点 `PUZZLE_BAND` 内 `void` 空白底面 ⇒ 静默取消选中
    * （`armDeselectDrop` 110ms 缓落，零事件 / 零音效 / 零动作计量）。
    * `[WXG-T-1351 · spec §2.5 Delta-2]` 透传点击坐标 `(tapX, tapY)` 供宿主保护带校验。
-   * @returns true = 已消费（原先有锚）；false = 无锚 / 保护带内吸收，调用方续走既有 5c 口径。
+   * `[T-Fix-05]` 保护带内命中（含无锚）同样返回 true 安全吸收（不计盲点、不播错音）。
+   * @returns true = 已消费/吸收（原先有锚静默取消 或 保护带内吸收）；false = 无锚且带外，续走既有 5c 口径。
    */
   cancelSelectionOnVoid(tapX?: number, tapY?: number): boolean;
   /**
@@ -172,6 +173,7 @@ export class BoardTapRouter {
     //（void / 越界不触发的守卫集中在 `_armDeniedFx`，§1.6.7 非触发集）。
     // `[WXG-T-1349 · spec §3.6]` `void` 空白底面 + 存在选中锚 ⇒ 先静默取消选中（优先于
     // denied 反馈）；无锚 ⇒ 本次不算有效操作，续走既有 5c。
+    // `[T-Fix-05]` 保护带内 `void` 命中（含无锚）由宿主返回 true 直接安全吸收，不计盲点。
     const tapped = this._host.grid.cell(row, col);
     if (tapped && tapped.void && this._host.cancelSelectionOnVoid(tapX, tapY)) return;
     this._host.armDenied(row, col);

@@ -165753,9 +165753,9 @@
     },
     {
       "path": "production/specs/beads-v4-apprentice-and-unlock-core/checklist.md",
-      "tokens": 694,
+      "tokens": 794,
       "lines": 23,
-      "sha256": "9e80f5b1972470a71a50958f21bbb9736b1ae3c85076322973186aaa3ad55894",
+      "sha256": "9449cc343b1072fee893074869b5e74322f3a746ccb85e8505de32f9fceb71b7",
       "tier": "normal",
       "sections": [
         {
@@ -165763,7 +165763,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 24,
-          "tokens": 669,
+          "tokens": 769,
           "summary": "关联：production/specs/beads-v4-apprentice-and-unlock-core/spec",
           "keywords": [
             "Checklist",
@@ -165779,7 +165779,7 @@
           "level": 2,
           "startLine": 5,
           "endLine": 9,
-          "tokens": 177,
+          "tokens": 243,
           "summary": "[x] 全部改动严格落在 spec.md §4 白名单内（零触碰 motion.ts、bead-material-fee",
           "keywords": [
             "§4",
@@ -165810,7 +165810,7 @@
           "level": 2,
           "startLine": 18,
           "endLine": 24,
-          "tokens": 165,
+          "tokens": 199,
           "summary": "[x] 定向测试（flow-modifiers / apprentice-track / progressive-unl",
           "keywords": [
             "flow",
@@ -166066,7 +166066,7 @@
       "path": "production/specs/beads-v4-apprentice-and-unlock-core/tasks.md",
       "tokens": 3891,
       "lines": 103,
-      "sha256": "541ba7f38f455eae5a75175b9624e6a74600ff2e1ecdab4127280596347ccfad",
+      "sha256": "6cf80b2ade707cfd986ca67b22de711d63b6292ff9a6c1ce2c4cde456491d9e9",
       "tier": "normal",
       "sections": [
         {

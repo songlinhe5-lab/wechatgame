@@ -1108,11 +1108,17 @@ export class MetaState {
      * `teaBreakGranted = true` 落盘并发 `stamina:changed`；其余返回 `false` 零副作用。
      */
     tryGrantApprenticeTeaBreak(inArc0: boolean): boolean {
+        // 先结算离线自然恢复：离线期间已回满 >5 时不得误耗一次性茶歇并倒写覆盖。
+        this.refresh();
         if (!inArc0 || this._teaBreakGranted || this._cur > 5) return false;
         const ceil = STAMINA_MAX + HEART_AD_DAILY_LIMIT * HEART_AD_GAIN;
         this._cur = Math.min(ceil, this._cur + 2);
         this._teaBreakGranted = true;
-        this._save.patch({ staminaCur: this._cur, teaBreakGranted: true });
+        this._save.patch({
+            staminaCur: this._cur,
+            staminaAnchorMs: this._anchor,
+            teaBreakGranted: true,
+        });
         this._saveAndNotify();
         this._emit('stamina:changed', { cur: this._cur, max: STAMINA_MAX });
         return true;

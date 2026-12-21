@@ -536,7 +536,7 @@ export class BeadsGame {
   /** `[WXG-T-1351]` 最近一次有效选中/落子/取回/直填时刻（运行钟 ms）。 */
   private _lastValidActionMs = 0;
   /** `[WXG-T-1351]` 最近一次任意提示发射时刻（主动寻珠/兜底/错点/盲点/开局；运行钟 ms）。 */
-  private _lastAnyHintMs = 0;
+  private _lastAnyHintMs = Number.NEGATIVE_INFINITY;
   /** `[WXG-T-1351]` 当前学徒阶位（`0..4`；由壳层经 `applyApprenticeFlowModifiers` 注入）。 */
   private _apprenticeRank: ApprenticeRank = 0;
   /** `[WXG-T-1351]` 局内 6 类首次引导互斥门（确定性 `nowMs` 入参；每局复位）。 */
@@ -2119,8 +2119,8 @@ export class BeadsGame {
     const prevSlot = this._tray.selectedSlot;
     const result = this._tray.select(slot);
     if (result === 'invalid') return false;
-    // `[WXG-T-1351]` 有效选中刷新有效操作时间戳（错点双闸门冷却）。
-    this._lastValidActionMs = this._runClockMs;
+    // `[WXG-T-1351]` 有效选中刷新有效操作时间戳（错点双闸门冷却）；系统软选不计玩家动作。
+    if (!soft) this._lastValidActionMs = this._runClockMs;
     // [WXG-T-1151 · spec §3.4] 手动选槽 ⇒ 立即清空智能续选挂起槽（软选腿自身不清）。
     if (!soft) this._cancelSmartSelect();
     // [WXG-T-240] 同色再点 = **幂等保持选中**：零事件、锚不动（「再点击能取消」是错误行为）。
@@ -2258,7 +2258,7 @@ export class BeadsGame {
   selectBoardBead(row: number, col: number, soft = false): boolean {
     if (this._machine.current !== 'playing') return false;
     if (!this._grid.isMisplaced(row, col)) return false;
-    this._lastValidActionMs = this._runClockMs; // `[WXG-T-1351]` 有效选中刷新
+    if (!soft) this._lastValidActionMs = this._runClockMs; // `[WXG-T-1351]` 有效选中刷新（软选不计）
     // [WXG-T-1151 · spec §3.4] 手动选珠 ⇒ 立即清空智能续选挂起槽（软选腿自身不清）。
     if (!soft) this._cancelSmartSelect();
     const prev = this._boardSelected;
@@ -4230,7 +4230,7 @@ export class BeadsGame {
     // `[WXG-T-1351]` 新局复位确定性运行钟 / 有效操作与任意提示时间戳 / 局内引导门。
     this._runClockMs = 0;
     this._lastValidActionMs = 0;
-    this._lastAnyHintMs = 0;
+    this._lastAnyHintMs = Number.NEGATIVE_INFINITY;
     this._inRunGuideGate.resetRun(0);
     this._actionsPlaying = 0;
     this._playingMs = 0; // EP15-S3：录像时间轴随新局归零
@@ -4307,7 +4307,7 @@ export class BeadsGame {
     // `[WXG-T-1351]` 新局复位确定性运行钟 / 有效操作与任意提示时间戳 / 局内引导门。
     this._runClockMs = 0;
     this._lastValidActionMs = 0;
-    this._lastAnyHintMs = 0;
+    this._lastAnyHintMs = Number.NEGATIVE_INFINITY;
     this._inRunGuideGate.resetRun(0);
     this._sprint.reset();
     this._settings.switchBgm(AUDIO_CLIP_BGM_HARD); // [WXG-T-1201 · v2.20] 冲刺 = 曲3 凝神推进（spec §2）
@@ -4707,6 +4707,7 @@ export class BeadsGame {
     if (this._idleMs < need) return;
     // 越过当前间隔帧：调一次并锁存；无可提示组 ⇒ 累加器归零按间隔重试（不逐帧连成组）。
     this._idleHintCount = pickIdleHints(this._grid, this._tray, this._idleAvoidMask, this._idlePicks);
+    if (this._idleHintCount > 0) this._lastAnyHintMs = this._runClockMs; // `[WXG-T-1351]` 兜底弹环刷新
     this._idleMs = 0;
   }
 
@@ -4799,12 +4800,14 @@ export class BeadsGame {
     if (this._wrongStreak < ERROR_HINT_WRONG_STREAK) return;
     this._wrongStreak = 0;
     // `[WXG-T-1351 · spec §2.5 Delta-1]` 双闸门冷却未过 ⇒ 只留常规错位轻抖、不弹 `'idle'` 环。
+    // 每日 / 冲刺模式屏蔽学徒阶（恒 0 阶，竞技公平）。
+    const effectiveRank = this._mode === 'daily' || this._mode === 'sprint' ? 0 : this._apprenticeRank;
     if (
       !canTriggerErrorHint(
         this._runClockMs,
         this._lastValidActionMs,
         this._lastAnyHintMs,
-        this._apprenticeRank,
+        effectiveRank,
         this._flowModifiers.locateCooldownMs,
       )
     ) {
@@ -4836,12 +4839,13 @@ export class BeadsGame {
     if (this._blindStreak < ERROR_HINT_BLIND_STREAK) return;
     this._blindStreak = 0;
     // `[WXG-T-1351 · spec §2.5 Delta-1]` 双闸门冷却未过 ⇒ 不弹环。
+    const effectiveRank = this._mode === 'daily' || this._mode === 'sprint' ? 0 : this._apprenticeRank;
     if (
       !canTriggerErrorHint(
         this._runClockMs,
         this._lastValidActionMs,
         this._lastAnyHintMs,
-        this._apprenticeRank,
+        effectiveRank,
         this._flowModifiers.locateCooldownMs,
       )
     ) {
@@ -4903,12 +4907,13 @@ export class BeadsGame {
    */
   private _cancelSelectionOnVoid(tapX?: number, tapY?: number): boolean {
     // `[WXG-T-1351 · spec §2.5 Delta-2]` 收到坐标时先校验异形边缘保护带：带内静默吸收、绝不误卸锚珠。
+    // `[T-Fix-05]` 带内命中直接安全吸收（含无锚：不计盲点、不播错音）。
     if (
       tapX !== undefined
       && tapY !== undefined
       && !isVoidTapBeyondGuardBand(tapX, tapY, this._grid, this._layout)
     ) {
-      return false;
+      return true;
     }
     const prevSlot = this._tray.selectedSlot;
     const prevBoard = this._boardSelected;
