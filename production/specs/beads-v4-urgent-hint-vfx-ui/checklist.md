@@ -43,3 +43,8 @@
 - **`T-Fix-01..05` 核验**：全部到位并附单测回归（`drawBoardRimHalo` 去 `fill` + 密盘 `invZoom` + 移至 `drawBoardOutline` 之前；`locatePulseScreenRadius` 密盘 `26→12` 单调收拢；`drawUrgentUTopRim` 改锚 `PUZZLE_BAND` 三边；盘缘优先级栈四级显式互斥；`play-page.ts` 4 处提示环显式透传 `snap.hintStyleTier`）。
 - **独立复验**：`pnpm run verify` **27/27 PASS**；9 套定向 Vitest **182/182 PASS**（`v4-urgent-hint-vfx-ui` 29 / `idle-hint` 29 / `scene-vfx` 26 / `ui-golden` 15 / `bead-style-seal` 12 / `play-page` 16 / `rank-panel` 21 / `flow-hint-core` 17 / `flow-hint-ui` 17）；静态 7 门全绿。
 - **闭环统计**：`pnpm run kb:sync -- --task=WXG-T-1350` → 活跃 265 / 归档 0 / 新补号 0 / `nextId` 269（`knowledge/CHANGELOG.md` 因 0 新增误截断已还原）；Wave 1（`1349` + `1350`）全部闭合，解锁 `WXG-T-1351` 与 `WXG-T-1353`（可基于 `c72cf0f68` 落包）。
+
+### P2 口径备案（不改码 · 执行端 2026-12-21 回执）
+
+- **P2-1**：禅意模式 `drawHud` 走 `snap.mode === 'zen'` 分支仅绘「禅意模式」木牌、跳过 M5 3px 进度条（禅意局无倒计时胶囊语境）⇒ 备案不改码。
+- **P2-2（K-045 并发工作树披露）**：未提交脏/未跟踪项均未触碰：`games/beads/package.json`、`my-skills/wxgame-image-gen/SKILL.md`、`games/beads/cocos/assets/scripts/game/config/detail-tips.ts.meta`、`games/beads/cocos/assets/scripts/game/systems/flow-modifiers.ts.meta`（编辑器生成，合规未入库）；并行音频轨 `WXG-T-1355`（`3221994a6..259797b76`）仍待单独盲审。

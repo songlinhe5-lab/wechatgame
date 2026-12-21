@@ -166672,17 +166672,17 @@
     },
     {
       "path": "production/specs/beads-v4-urgent-hint-vfx-ui/checklist.md",
-      "tokens": 1703,
-      "lines": 45,
-      "sha256": "2441f735952577346e66154f8c98f9a97e16feed258161abbacd8e23d6d53aa2",
+      "tokens": 1898,
+      "lines": 50,
+      "sha256": "b820262b5318eed8c231598fbbe6858e28325d0061c526e146bb5297504cb0c1",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Wave 1-B · 告急宽光晕两段递进、E1–E3 增强与 M5 进度条",
           "level": 1,
           "startLine": 1,
-          "endLine": 45,
-          "tokens": 1678,
+          "endLine": 50,
+          "tokens": 1873,
           "summary": "关联：production/specs/beads-v4-urgent-hint-vfx-ui/spec.md ｜ ta",
           "keywords": [
             "Checklist",
@@ -166775,8 +166775,8 @@
           "anchor": "§6 独立盲审复审裁决（Antigravity · 2026-12-21）",
           "level": 2,
           "startLine": 40,
-          "endLine": 45,
-          "tokens": 295,
+          "endLine": 50,
+          "tokens": 489,
           "summary": "裁决：PASS（二轮复审区间 dc877c322..c72cf0f68，0 P0 / 0 P1 / 2 P2）",
           "keywords": [
             "Antigravity",
@@ -166785,6 +166785,22 @@
             "c72cf0f68",
             "独立盲审复审",
             "裁决"
+          ]
+        },
+        {
+          "anchor": "§P2 口径备案（不改码 · 执行端 2026-12-21 回执）",
+          "level": 3,
+          "startLine": 47,
+          "endLine": 50,
+          "tokens": 174,
+          "summary": "P2-1：禅意模式 drawHud 走 snap.mode === 'zen' 分支仅绘「禅意模式」木牌、跳过 M5 3",
+          "keywords": [
+            "drawHud",
+            "snap",
+            "mode",
+            "zen",
+            "口径备案",
+            "不改码"
           ]
         }
       ]
