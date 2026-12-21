@@ -109447,17 +109447,17 @@
     },
     {
       "path": "production/plans/2026-12-20-beads-progression-hint-powerup-vfx-plan.md",
-      "tokens": 13124,
+      "tokens": 14272,
       "lines": 235,
-      "sha256": "d00edd24fdeabb8778e357cff4be944d181dfaf5902ff32c77b2fa61b3b6731b",
+      "sha256": "497f8949517e34b5b4644099e25f12bfd2a02d095dee3415e124ba8fb94059a1",
       "tier": "normal",
       "sections": [
         {
-          "anchor": "§《千面拼豆》心流提示、学徒成长、功能开启、道具与效果换皮规划（v4 终审定稿）",
+          "anchor": "§《千面拼豆》心流提示、学徒成长、功能开启、道具与效果换皮规划（v4.6 终审定稿）",
           "level": 1,
           "startLine": 1,
-          "endLine": 236,
-          "tokens": 13086,
+          "endLine": 235,
+          "tokens": 14234,
           "summary": "创建日期：2026-12-20",
           "keywords": [
             "千面拼豆",
@@ -109473,7 +109473,7 @@
           "level": 2,
           "startLine": 19,
           "endLine": 35,
-          "tokens": 1971,
+          "tokens": 2224,
           "summary": "Q1 核心提示标准体系 推翻「现网即 0 阶」；改为 「基本规则恒生效 + 0 阶双态防退坑保底 + 废除 20s 退避",
           "keywords": [
             "§0",
@@ -109487,7 +109487,7 @@
           "level": 2,
           "startLine": 36,
           "endLine": 53,
-          "tokens": 1053,
+          "tokens": 1060,
           "summary": "1. 智能续选主路径（_selectedIdleMs = 4500ms）：[beads-game.ts](../../g",
           "keywords": [
             "§1",
@@ -109503,7 +109503,7 @@
           "level": 2,
           "startLine": 54,
           "endLine": 85,
-          "tokens": 687,
+          "tokens": 874,
           "summary": "",
           "keywords": [
             "§2",
@@ -109517,8 +109517,8 @@
           "anchor": "§3 前 3 大关独立学徒体系（A00 初见集 / A01 花间集 / A02 林中友）",
           "level": 2,
           "startLine": 86,
-          "endLine": 133,
-          "tokens": 1888,
+          "endLine": 137,
+          "tokens": 2020,
           "summary": "",
           "keywords": [
             "§3",
@@ -109533,8 +109533,8 @@
           "anchor": "§3.1 「基本规则」vs「0 阶保底」vs「学徒解锁」",
           "level": 3,
           "startLine": 88,
-          "endLine": 103,
-          "tokens": 836,
+          "endLine": 107,
+          "tokens": 973,
           "summary": "恒生效基本规则：倒计时告急全套警示（两段递进++2s 迟滞+双层红晕/U 型框）、L1 引导、0 空格挡路豆、智能续选（",
           "keywords": [
             "基本规则",
@@ -109545,9 +109545,9 @@
         {
           "anchor": "§3.2 前 3 章难度调整铁律与梯次首通豆（每章 8 普通 + 1 Boss）",
           "level": 3,
-          "startLine": 104,
-          "endLine": 133,
-          "tokens": 1005,
+          "startLine": 108,
+          "endLine": 137,
+          "tokens": 1000,
           "summary": "降难铁律：⛔ 严禁跨章换位、严禁改每关主题物品。",
           "keywords": [
             "Boss",
@@ -109560,10 +109560,10 @@
         {
           "anchor": "§4 提示与告急视觉效果增强方案（全部真机安全、0 PNG）",
           "level": 2,
-          "startLine": 134,
-          "endLine": 154,
-          "tokens": 2297,
-          "summary": "E1 自适应定位脉冲 + 三源/类别分级 + 短驻留锁框 起收半径保底屏幕最小可见像素（≥26px → ≥12px）；7",
+          "startLine": 138,
+          "endLine": 158,
+          "tokens": 2457,
+          "summary": "E1 自适应定位脉冲 + 三源/类别分级 + 短驻留锁框 起收半径保底屏幕最小可见像素（≥26px → ≥12px）；6",
           "keywords": [
             "§4",
             "PNG",
@@ -109573,27 +109573,26 @@
           ]
         },
         {
-          "anchor": "§5 新手引导优化与渐进式功能开启体系（v4 新增核心大章）",
+          "anchor": "§5 新手引导优化与渐进式功能开启体系",
           "level": 2,
-          "startLine": 155,
-          "endLine": 200,
-          "tokens": 2205,
+          "startLine": 159,
+          "endLine": 202,
+          "tokens": 2386,
           "summary": "",
           "keywords": [
             "§5",
             "新手引导优化",
             "与渐进式功能",
-            "开启体系",
-            "新增核心大章"
+            "开启体系"
           ]
         },
         {
           "anchor": "§5.1 现役 L1 引导（`onboarding.ts`）诊断与 4 项优化",
           "level": 3,
-          "startLine": 157,
-          "endLine": 163,
-          "tokens": 293,
-          "summary": "现役 3 步纯函数软引导（建洞 → 取回露洞 → 盘内直填）已覆盖基础动作且零堆分配，但缺少后续进阶交互与入口承接。优化",
+          "startLine": 161,
+          "endLine": 166,
+          "tokens": 202,
+          "summary": "1. 首登极简直入：新玩家第 1 次进主界面只显「开始 / 设置」（公告若开除外），零红点零堆砌；",
           "keywords": [
             "onboarding.ts",
             "onboarding",
@@ -109606,9 +109605,9 @@
         {
           "anchor": "§5.2 主界面现役 12 钮及次级功能渐进开启总表（零增第 13 钮，映射真实代码 ID）",
           "level": 3,
-          "startLine": 164,
-          "endLine": 184,
-          "tokens": 1342,
+          "startLine": 167,
+          "endLine": 186,
+          "tokens": 1480,
           "summary": "首登 L01 前 start（直进 1★ 宽松时钟、照拿 3★）、open-settings、open-announce",
           "keywords": [
             "L01",
@@ -109620,27 +109619,27 @@
           ]
         },
         {
-          "anchor": "§5.3 局内 6 类首次场景触发（Event-Driven）轻气泡矩阵",
+          "anchor": "§5.3 局内 6 类首次场景触发（Event-Driven）轻气泡与 `InRunGuideGate` 互斥矩阵",
           "level": 3,
-          "startLine": 185,
-          "endLine": 193,
-          "tokens": 250,
-          "summary": "每条全账号仅触发 1 次（持久化于可选扁平位掩码 seenGuideMask），不阻塞操作：",
+          "startLine": 187,
+          "endLine": 195,
+          "tokens": 325,
+          "summary": "每条全账号仅触发 1 次（持久化于可选扁平位掩码 seenGuideMask），不阻塞操作，统一受 InRunGuide",
           "keywords": [
+            "InRunGuideGate",
             "Event",
             "Driven",
             "seenGuideMask",
-            "局内",
-            "类首次场景触",
-            "轻气泡矩阵"
+            "InRunGuide",
+            "局内"
           ]
         },
         {
           "anchor": "§5.4 工程实现与金样兼容护栏",
           "level": 3,
-          "startLine": 194,
-          "endLine": 200,
-          "tokens": 230,
+          "startLine": 196,
+          "endLine": 202,
+          "tokens": 281,
           "summary": "未解锁入口直接复用 meta-menu.ts 既有的 announcementsVisible === false 范式",
           "keywords": [
             "meta",
@@ -109654,9 +109653,9 @@
         {
           "anchor": "§6 风险优先执行路线（Wave 0 → Wave 5）",
           "level": 2,
-          "startLine": 201,
-          "endLine": 218,
-          "tokens": 1293,
+          "startLine": 203,
+          "endLine": 220,
+          "tokens": 1481,
           "summary": "Wave 0 WXG-T-1348 ✅ 已完成：systems-index.md v2.34（§3.14 前 3 章 5",
           "keywords": [
             "§6",
@@ -109670,10 +109669,10 @@
         {
           "anchor": "§7 验收门槛（定量 + 目测 + 自动化）",
           "level": 2,
-          "startLine": 219,
-          "endLine": 227,
-          "tokens": 354,
-          "summary": "目测要点：① 全 16 色区（含蓝/白/黄/黑）三层夹心环高对比且无金近珠面；② 单点定位 4 矩形抠窗不蒙目标珠、多点",
+          "startLine": 221,
+          "endLine": 229,
+          "tokens": 436,
+          "summary": "目测要点：① 全 16 色区（含蓝/白/黄/黑）三层夹心环高对比且无金近珠面；② 48×48 密盘未缩放态 E3 自动走",
           "keywords": [
             "§7",
             "验收门槛",
@@ -109683,19 +109682,19 @@
           ]
         },
         {
-          "anchor": "§8 本轮（新手引导 + 功能开启）二次 Review 结论与残留防线",
+          "anchor": "§8 终审复核防线清单",
           "level": 2,
-          "startLine": 228,
-          "endLine": 236,
-          "tokens": 342,
-          "summary": "针对 v4 全案再做一轮逆向复核，原 5 大结构/渲染缺陷已全部在方案层闭环，额外确认了 3 个容易被忽略的细节防线：",
+          "startLine": 230,
+          "endLine": 235,
+          "tokens": 233,
+          "summary": "1. 防 ui-golden 与老玩家测试雪崩：§5.4 硬锁定「老档 ≥L09 及缺省字段测试夹具默认全解锁」，确保菜",
           "keywords": [
             "§8",
-            "Review",
-            "本轮",
-            "新手引导",
-            "功能开启",
-            "二次"
+            "§5.4",
+            "golden",
+            "L09",
+            "终审复核防线",
+            "清单"
           ]
         }
       ]
