@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "4130addf04710ca8f71c3a4310328777ce94adfad9b628915bc1bede48b2ff7c",
+      "sha256": "9164df568719db7d8c7dbaf1496f122cff160b2aa585d40d972f721b025c9490",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 646725 17488 normal",
+          "summary": "1 production/TASKS-DETAIL.md 646921 17488 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "eca9fa94a6d43aa800bb7fcdf61969319ce0e0ef0c992f66b11d650977f95f32",
+      "sha256": "f321f36c6431adb8cbe202b868a86f59af6599c674ae47e62802866944b9d1f1",
       "tier": "normal",
       "sections": [
         {
@@ -801,7 +801,7 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/gdd/systems-index.md` — 424 行 / 62145 tok / 实测读 170 次",
+          "anchor": "§`games/beads/design/gdd/systems-index.md` — 424 行 / 62164 tok / 实测读 170 次",
           "level": 2,
           "startLine": 20,
           "endLine": 23,
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 631 行 / 202476 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 631 行 / 202576 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,7 +1152,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17488 行 / 646725 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17488 行 / 646921 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -30393,9 +30393,9 @@
     },
     {
       "path": "games/beads/design/audio/audio-events.md",
-      "tokens": 16106,
+      "tokens": 16137,
       "lines": 240,
-      "sha256": "867d8059eec26d9187d7519760d5ed88e2801e19d5f7ee1f71a5c6ae72a57dc1",
+      "sha256": "4a53b33f2539abd1908b8cc4ee3df6a8221833cf35b509e3be4ee78eba21f7a2",
       "tier": "normal",
       "sections": [
         {
@@ -30403,7 +30403,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 241,
-          "tokens": 16092,
+          "tokens": 16123,
           "summary": "项目：games/beads（拼豆填色消除）· 版本 v1.1 · 任务号 WXG-T-083（GAP-05）；§4 判",
           "keywords": [
             "§4",
@@ -30435,7 +30435,7 @@
           "level": 2,
           "startLine": 26,
           "endLine": 92,
-          "tokens": 4987,
+          "tokens": 5018,
           "summary": "✅ §5 行数变更（WXG-T-128，2026-09-16 裁定；2026-09-17 WXG-T-152 已原子落码",
           "keywords": [
             "§5",
@@ -35412,9 +35412,9 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index-changelog.md",
-      "tokens": 68907,
+      "tokens": 69117,
       "lines": 143,
-      "sha256": "5a751b441ce8e4223ddcbd109c4a713b0be96faaf92f288e5fb340f3187467d0",
+      "sha256": "297831d5f2fbe3fd275c2a09aea94ffb216636dae93d9acfd679c62673899066",
       "tier": "normal",
       "sections": [
         {
@@ -35422,7 +35422,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 144,
-          "tokens": 68889,
+          "tokens": 69099,
           "summary": "项目：games/beads · 归属：systems-index.md 的 §6 变更记录",
           "keywords": [
             "§6",
@@ -35438,7 +35438,7 @@
           "level": 2,
           "startLine": 7,
           "endLine": 144,
-          "tokens": 68731,
+          "tokens": 68941,
           "summary": "v1.0 2026-09-11 初版：9 系统清单 + 拓扑 + §3 冻结令（含 8 项 [待确认] 提案值） WXG",
           "keywords": [
             "§3",
@@ -35450,9 +35450,9 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index.md",
-      "tokens": 62145,
+      "tokens": 62164,
       "lines": 424,
-      "sha256": "6c479973ff3583ffee3727abb57f9716c6ac28c22435f3835d4172de2c016b16",
+      "sha256": "cae0999ef922849702cebd44514d4cca3ae956097636dce3b34aee2de80b2abb",
       "tier": "hot",
       "sections": [
         {
@@ -35460,7 +35460,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 425,
-          "tokens": 62128,
+          "tokens": 62147,
           "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.34 · 任务号 WXG-T-1348（v2.34 = §3",
           "keywords": [
             "§3",
@@ -35503,7 +35503,7 @@
           "level": 2,
           "startLine": 56,
           "endLine": 371,
-          "tokens": 40543,
+          "tokens": 40562,
           "summary": "本项目唯一真源（Single Source of Truth）——适用范围：游戏数值与常量（分辨率 / 安全区 / 网格",
           "keywords": [
             "Global",
@@ -35695,7 +35695,7 @@
           "level": 3,
           "startLine": 291,
           "endLine": 307,
-          "tokens": 3393,
+          "tokens": 3411,
           "summary": "AUDIO_SFX_MIN_INTERVAL 0.05 s 高频短音（sfx_place/sfx_select）per-",
           "keywords": [
             "Audio",
@@ -84319,9 +84319,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 646725,
+      "tokens": 646921,
       "lines": 17488,
-      "sha256": "df990b1052877a376ee6dea1145223278188270b354e5baa6886545466a533d5",
+      "sha256": "947585bfedd55f8534a058f1a9e248b5de99f20c01c303d680d279536f814b34",
       "tier": "normal",
       "sections": [
         {
@@ -84329,7 +84329,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 17489,
-          "tokens": 646709,
+          "tokens": 646904,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105878,8 +105878,8 @@
           "level": 2,
           "startLine": 17461,
           "endLine": 17474,
-          "tokens": 900,
-          "summary": "名称：beads·音频音效轨：定格沙漏与学徒晋升手作真采样批 · 状态：✅ 完成（2026-12-21 · 待盲审）",
+          "tokens": 1095,
+          "summary": "名称：beads·音频音效轨：定格沙漏与学徒晋升手作真采样批 · 状态：✅ 完成（2026-12-21 · 盲审返工 T",
           "keywords": [
             "WXG",
             "beads"
@@ -105926,9 +105926,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 202476,
+      "tokens": 202576,
       "lines": 631,
-      "sha256": "be2d46d85e12666b154fd97011a05ffa54ab706be4d94e29297cf10de9c93470",
+      "sha256": "4a71c8d24b3fd596b8f8c8b1c5ef61608797d3a3452a93e0a09f739240f67d45",
       "tier": "hot",
       "sections": [
         {
@@ -105936,7 +105936,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 632,
-          "tokens": 202467,
+          "tokens": 202567,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -166319,17 +166319,17 @@
     },
     {
       "path": "production/specs/beads-v4-hourglass-and-ritual-sfx/checklist.md",
-      "tokens": 535,
-      "lines": 20,
-      "sha256": "9cbf391d659dabfbf8c8f6330d0f952fe7bf7d648e5f476c775d5f34aec56580",
+      "tokens": 1286,
+      "lines": 33,
+      "sha256": "b2cde1961d402c95d7361b44a1b38ba485aef230186a93bb095ff0bd58c8ed5e",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 独立音频音效轨 · 定格沙漏与学徒晋升手作真采样批",
           "level": 1,
           "startLine": 1,
-          "endLine": 21,
-          "tokens": 509,
+          "endLine": 34,
+          "tokens": 1259,
           "summary": "关联：production/specs/beads-v4-hourglass-and-ritual-sfx/spec.m",
           "keywords": [
             "Checklist",
@@ -166377,7 +166377,7 @@
           "level": 2,
           "startLine": 15,
           "endLine": 21,
-          "tokens": 265,
+          "tokens": 263,
           "summary": "[x] tests/audio-*.test.ts 全绿、check:frozen-values、check:links",
           "keywords": [
             "tests",
@@ -166386,6 +166386,19 @@
             "check",
             "frozen",
             "values"
+          ]
+        },
+        {
+          "anchor": "§4 盲审返工（T-Fix-01 / T-Fix-02 · 2026-12-21）",
+          "level": 2,
+          "startLine": 22,
+          "endLine": 34,
+          "tokens": 737,
+          "summary": "[x] T-Fix-01 sfx_hourglass_thaw 频谱/响度返工：",
+          "keywords": [
+            "Fix",
+            "sfx_hourglass_thaw",
+            "盲审返工"
           ]
         }
       ]
@@ -166595,7 +166608,7 @@
       "path": "production/specs/beads-v4-hourglass-and-ritual-sfx/tasks.md",
       "tokens": 1947,
       "lines": 58,
-      "sha256": "99e9b8a8ab4c157c718705973c7f38ac196a81bbbd94dbc3b3adacf8103f2df1",
+      "sha256": "e4eaa13b47b8dd9e6abf34dc36bf16e3f057acf142c19d63334e034c5babaa04",
       "tier": "normal",
       "sections": [
         {

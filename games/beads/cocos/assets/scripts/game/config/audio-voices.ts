@@ -666,7 +666,7 @@ const VOICE_TABLE: Record<string, AudioVoice> = {
 
 /**
  * 交给 `Game.audioVoices` 的只读配方表。
- * key 集 = `audio-events §1` 的 32 个 clip id（A05-24 由 `audio-dispatch.test.ts` 机验；
+ * key 集 = `audio-events §1` 的 35 个 clip id（A05-24 由 `audio-dispatch.test.ts` 机验；
  * v1.26 起 +`sfx_denied`，WXG-T-152 · v2.11 起 +`sfx_iron_steam` +`sfx_color_complete`，WXG-T-1165 ·
  * v2.14 起 +`sfx_timeup`，WXG-T-1185 · v2.20 起 +`bgm_easy` +`bgm_hard`（BGM 三首难度映射，
  * WXG-T-1201 六方同批）· v2.25 起 +`sfx_tray_land` +`sfx_powerup_iron` +`sfx_powerup_sieve`
