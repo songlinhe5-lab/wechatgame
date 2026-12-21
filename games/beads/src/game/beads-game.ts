@@ -98,7 +98,9 @@ import {
   ClearPanel,
   artisanOrderForLevel,
   evaluateArtisanOrder,
+  hitClearPanel,
   type ArtisanOrderKind,
+  type ClearPanelOptions,
 } from '../systems/clear-panel.js';
 import { judgeRetrieve } from '../systems/retrieve.js';
 import { judgePlacement, planGroupFill } from '../systems/placement.js';
@@ -156,7 +158,7 @@ import { DEFAULT_SKIN, DEFAULT_SKIN_ID, skinById } from '../config/skins/registr
 import { isRegisteredStyleId } from '../config/bead-styles/registry.js'; // `[WXG-T-1191]` 试用珠面合法性校验（同 normalizeSettings 门）
 import type { UiDebugState, UiToastState } from '../ui/ui-host.js';
 import type { ToastTone } from '../view/toast-view.js';
-import type { BeadsEvents, BeadsGameOptions, ReplayCommandArgs, ReplayCommandType } from './beads-game-types.js';
+import type { BeadsEvents, BeadsGameOptions, ClearProgressiveMeta, ReplayCommandArgs, ReplayCommandType } from './beads-game-types.js';
 import type { ClearCoinGrant } from './meta-state.js';
 import { BeadConservation } from './beads-game/bead-conservation.js';
 import { GameSettings } from './beads-game/game-settings.js';
@@ -170,6 +172,51 @@ import { PanelRouter } from './beads-game/panel-router.js';
 import { HudRouter } from './beads-game/hud-router.js';
 import { BoardTapRouter, type BoardAnchor } from './beads-game/board-tap-router.js';
 import { ControlMap } from './beads-game/control-map.js';
+
+/**
+ * `[WXG-T-1360]` 渐进结算选项扩展：在 `ControlMap.clearPanelOptions()` 冻结表之上叠加
+ * `showSkinsShortcut` / `showPostcardShare`（缓存按基选项引用 + 2 bit 掩码懒建 ⇒ 热路径零分配）。
+ * ⛔ 不改 `control-map.ts`（白名单外）：仅于本文件内以子类覆盖公开方法。
+ */
+class ProgressiveControlMap extends ControlMap {
+  private readonly _getSkins: () => boolean;
+  private readonly _getPostcard: () => boolean;
+  private readonly _cache = new Map<ClearPanelOptions, (ClearPanelOptions | undefined)[]>();
+
+  constructor(
+    host: ConstructorParameters<typeof ControlMap>[0],
+    getSkins: () => boolean,
+    getPostcard: () => boolean,
+  ) {
+    super(host);
+    this._getSkins = getSkins;
+    this._getPostcard = getPostcard;
+  }
+
+  override clearPanelOptions(): ClearPanelOptions {
+    const base = super.clearPanelOptions();
+    const mask = (this._getSkins() ? 1 : 0) | (this._getPostcard() ? 2 : 0);
+    if (mask === 0) return base;
+    let slots = this._cache.get(base);
+    if (slots === undefined) {
+      slots = [undefined, undefined, undefined, undefined];
+      this._cache.set(base, slots);
+    }
+    let merged = slots[mask];
+    if (merged === undefined) {
+      merged = Object.freeze({
+        lastLevel: base.lastLevel,
+        showReplay: base.showReplay,
+        mode: base.mode,
+        showDoubleCoins: base.showDoubleCoins,
+        showSkinsShortcut: (mask & 1) !== 0,
+        showPostcardShare: (mask & 2) !== 0,
+      });
+      slots[mask] = merged;
+    }
+    return merged;
+  }
+}
 import { hitTrayPanel, hitTraySlot } from './beads-game/hit-test.js';
 import {
   attachAudioCues,
@@ -779,6 +826,10 @@ export class BeadsGame {
   private readonly _onZenClear?: () => void;
   /** `[WXG-T-1231]` 匠人徽记落账回调（shell 转 `MetaState.recordArtisanOrder`；返回 true = 首通）。 */
   private readonly _onArtisanOrderComplete?: (levelId: string, kind: ArtisanOrderKind) => boolean;
+  /** `[WXG-T-1360]` 结算「去装扮」快捷钮回调（options.onOpenSkinsFromClear）。 */
+  private readonly _onOpenSkinsFromClear?: () => void;
+  /** `[WXG-T-1360]` 结算「寄明信片」分享钮回调（options.onShareClearPostcard）。 */
+  private readonly _onShareClearPostcard?: () => void;
   /**
    * 跨章推进闸门（options.canAdvanceAcrossArc；无 shell 时 undefined ⇒ 不设门、行为逐字不变）。
    * S-4：只在**章界那一刻**参与解锁位推进（I7 棘轮），⛔ 参与门票归约本体。
@@ -909,6 +960,8 @@ export class BeadsGame {
     this._onDailyClear = options.onDailyClear;
     this._onZenClear = options.onZenClear;
     this._onArtisanOrderComplete = options.onArtisanOrderComplete;
+    this._onOpenSkinsFromClear = options.onOpenSkinsFromClear;
+    this._onShareClearPostcard = options.onShareClearPostcard;
     this._canAdvanceAcrossArc = options.canAdvanceAcrossArc;
     this._ownsSkin = options.ownsSkin;
     this._onSaveWritten = options.onSaveWritten;
@@ -1030,6 +1083,10 @@ export class BeadsGame {
       // `[WXG-T-1231]` 匠人订单结算态投影源（真源字段回指本类，⛔ 第二份状态）。
       get clearArtisanOrderTitle() { return self._clearArtisanOrderTitle; },
       get clearArtisanOrderFirst() { return self._clearArtisanOrderFirst; },
+      get clearApprenticeUnlockLine() { return self._clearApprenticeUnlockLine; },
+      get clearNextTeaserLine() { return self._clearNextTeaserLine; },
+      get clearSkinsShortcutVisible() { return self._clearSkinsShortcutVisible; },
+      get clearPostcardShareVisible() { return self._clearPostcardShareVisible; },
       get lastStars() { return self._lastStars; },
       get pressedButton() { return self._pressedButton; },
       get sprintBestScore() { return self._sprintBestScore; },
@@ -1235,7 +1292,7 @@ export class BeadsGame {
         }
       },
     });
-    this._controls = new ControlMap({
+    this._controls = new ProgressiveControlMap({
       get phase() { return self._machine.current; },
       get mode() { return self._mode; },
       get services() { return self._services; },
@@ -1263,7 +1320,7 @@ export class BeadsGame {
       // `[WXG-T-1222]` 包 3：放弃确认态（hitUi / pressedButton 走 hitFailConfirm 含右上叉）。
       get failConfirming() { return self._failConfirming; },
       get assistAdUsable() { return isPlacementAdUsable(self._services, BEADS_AD_PLACEMENTS.botAssist); },
-    });
+    }, () => self._clearSkinsShortcutVisible, () => self._clearPostcardShareVisible);
     this._panelRouter = new PanelRouter({
       get mode() { return self._mode; },
       get reviveAvailable() { return self._reviveAvailable(); },
@@ -4330,6 +4387,10 @@ export class BeadsGame {
     this._resetPlaceCombo(); // [WXG-T-434] 换关/重试/新局 ⇒ 归位连击清零（不跨局携带）
     this._clearArtisanOrderTitle = ''; // [WXG-T-1231] 换关/重试 ⇒ 匠人订单结算态随局复位
     this._clearArtisanOrderFirst = false;
+    this._clearApprenticeUnlockLine = ''; // [WXG-T-1360] 渐进结算扩展随局复位
+    this._clearNextTeaserLine = '';
+    this._clearSkinsShortcutVisible = false;
+    this._clearPostcardShareVisible = false;
     this._resetIdleHint(); // [WXG-T-1173] 换关/重试/新局 ⇒ 闲置提示全清（复位点同上）
     this._resetSelectedIdle(true); // [T-Fix-02 · spec §3.6] 换关 ⇒ 选中停顿态连键一并清
     this._locateCooldownMs = 0; // [WXG-T-1206] 换关/重试 ⇒ 寻珠冷却归零
@@ -4416,6 +4477,10 @@ export class BeadsGame {
     this._resetPlaceCombo(); // `[WXG-T-1230]` 开冲刺 = 离普通局 ⇒ 归位连击与峰值一并清零（`_startSprintRun` / 冲刺重开共用复位点，防跨模式残留）
     this._clearArtisanOrderTitle = ''; // [WXG-T-1231] 开冲刺 = 离普通局 ⇒ 匠人订单结算态一并清零
     this._clearArtisanOrderFirst = false;
+    this._clearApprenticeUnlockLine = '';
+    this._clearNextTeaserLine = '';
+    this._clearSkinsShortcutVisible = false;
+    this._clearPostcardShareVisible = false;
     // `[T-Fix-01 · spec §3.1 / §6 I-1]` 开冲刺 = 离普通局 ⇒ 心流修饰器按 `sprint` 重解析
     // （`FLOW_MODE_POLICY` 恒 `TIER0`），⛔ 继承普通关个人满配（寻珠/定心印/加速闲置）；
     // 告急闩锁、BGM 退让、寻珠冷却、闲置与选中停顿一并随局复位（复位点与 `_setupLevel` 同式）。
@@ -5235,6 +5300,16 @@ export class BeadsGame {
    * 路由 presenter 只拿得到面板名，动作本体仍在本类 ⇒ 由壳把「面板名 → 相位」映好后回调本方法。
    */
   routePanelTap(phase: BeadsPhase, x: number, y: number): boolean {
+    // `[WXG-T-1360]` 渐进结算两枚快捷钮（白名单外 `panel-router` 不改，本类前置拦截并回调壳层）。
+    if (phase === 'level-clear' && this._clearPanel.interactive) {
+      const action = hitClearPanel(x, y, this._controls.clearPanelOptions());
+      if (action === 'open-skins-shortcut' || action === 'share-postcard') {
+        this._sfx(AUDIO_CLIP_UI_TAP);
+        if (action === 'open-skins-shortcut') this._onOpenSkinsFromClear?.();
+        else this._onShareClearPostcard?.();
+        return true;
+      }
+    }
     return this._panelRouter.route(phase, x, y);
   }
 
@@ -6287,6 +6362,11 @@ export class BeadsGame {
   private _clearArtisanOrderTitle = '';
   /** `[WXG-T-1231]` 本局匠人订单是否**首次**落账（`true` ⇒ 结算印「匠人订单达成」，复达印「匠人徽记」）。 */
   private _clearArtisanOrderFirst = false;
+  /** `[WXG-T-1360]` 渐进结算扩展（壳层 `setClearProgressiveMeta` 写入；`_setupLevel` / `_setupSprintRun` 复位）。 */
+  private _clearApprenticeUnlockLine = '';
+  private _clearNextTeaserLine = '';
+  private _clearSkinsShortcutVisible = false;
+  private _clearPostcardShareVisible = false;
 
   /** Last normal-mode clear's stars (view convenience). */
   get lastStars(): number {
@@ -6301,6 +6381,17 @@ export class BeadsGame {
   /** `[WXG-T-1231]` 本局匠人订单是否首次落账（`clearArtisanOrderTitle === ''` 时无意义）。 */
   get clearArtisanOrderFirst(): boolean {
     return this._clearArtisanOrderFirst;
+  }
+
+  /**
+   * `[WXG-T-1360]` 写入结算渐进扩展（学徒文案 / 下关预告 / 两枚快捷钮显隐）。
+   * 仅壳层在 progressive 模式 `level-clear` 当刻调用；非 progressive 不调 ⇒ 字段保持中性零命令。
+   */
+  setClearProgressiveMeta(meta: ClearProgressiveMeta): void {
+    this._clearApprenticeUnlockLine = meta.apprenticeUnlockLine;
+    this._clearNextTeaserLine = meta.nextTeaserLine;
+    this._clearSkinsShortcutVisible = meta.skinsShortcutVisible === true;
+    this._clearPostcardShareVisible = meta.postcardShareVisible === true;
   }
 
   /** 本关 C7 结算分（局内不显示；排行/段位与测试读它，§8-2）。 */

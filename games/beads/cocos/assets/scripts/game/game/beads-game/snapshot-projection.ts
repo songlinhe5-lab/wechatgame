@@ -192,6 +192,11 @@ export interface SnapshotSource {
     /** `[WXG-T-1231]` 本局匠人订单结算态（真源 = `BeadsGame._clearArtisanOrder*`；panel 片按模式收口）。 */
     readonly clearArtisanOrderTitle: string;
     readonly clearArtisanOrderFirst: boolean;
+    /** `[WXG-T-1360]` 渐进结算扩展（真源 = `BeadsGame.setClearProgressiveMeta`；panel 片按模式收口）。 */
+    readonly clearApprenticeUnlockLine: string;
+    readonly clearNextTeaserLine: string;
+    readonly clearSkinsShortcutVisible: boolean;
+    readonly clearPostcardShareVisible: boolean;
     /** `[WXG-T-1270]` 失败面板「从容一局」钮可见门（真源 = `BeadsGame.calmOfferAvailable`，判据在主类）。 */
     readonly calmOfferAvailable: boolean;
     /** `[WXG-T-1248]` 今日托管激励余量（真源 = `BeadsGame.assistAdsLeft`）。 */
@@ -548,6 +553,11 @@ function projectPanelShard(s: SnapshotPanel, src: SnapshotSource): void {
     // `[WXG-T-1231]` 结算匠人订单行：仅普通关携带达成态（非 normal 恒 `''` / `false`，守 D6 模式隔离）。
     s.clearArtisanOrderTitle = src.mode === 'normal' ? src.clearArtisanOrderTitle : '';
     s.clearArtisanOrderFirst = src.mode === 'normal' ? src.clearArtisanOrderFirst : false;
+    // `[WXG-T-1360]` 渐进结算两行文案 + 两枚快捷钮显隐：仅普通关携带（非 normal 恒中性，守 D6）。
+    s.clearApprenticeUnlockLine = src.mode === 'normal' ? src.clearApprenticeUnlockLine : '';
+    s.clearNextTeaserLine = src.mode === 'normal' ? src.clearNextTeaserLine : '';
+    s.clearSkinsShortcutVisible = src.mode === 'normal' ? src.clearSkinsShortcutVisible : false;
+    s.clearPostcardShareVisible = src.mode === 'normal' ? src.clearPostcardShareVisible : false;
     // P0-1（core-loop §8-8）：章末关 ⇒ 结算面板按「本章收尾」呈现（旧全局末关口徑保留为无 boss 关表的回归）。
     s.clearLastLevel = src.isArcFinalLevel || src.levelIndex >= src.levels.length - 1;
 

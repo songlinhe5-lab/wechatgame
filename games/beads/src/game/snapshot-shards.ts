@@ -91,6 +91,9 @@ export const PANEL_SHARD_FIELDS = [
     'clearCoins', 'clearCoinsCapped', 'clearLastLevel',
     // `[WXG-T-1191]` 结算 2× 领豆投影（真源 = `BeadsGame` 结算态 ⇒ panel 片）。
     'clearDoubleAvailable', 'clearDoubled',
+    // `[WXG-T-1360]` 渐进结算两行文案 + 两枚快捷钮显隐（真源 = `BeadsGame._clearProgressive*` ⇒ panel 片）。
+    'clearApprenticeUnlockLine', 'clearNextTeaserLine',
+    'clearSkinsShortcutVisible', 'clearPostcardShareVisible',
     'finishPanelVisible', 'finishPanelProgress', 'finishPanelInteractive',
     'finishStars', 'finishScores', 'finishRowsShown', 'finishFirstLevel', 'finishAllClear', 'finishNextArcOpen', 'finishRowPopScale', 'finishLevels',
     'pressedButton',

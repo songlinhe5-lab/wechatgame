@@ -42,7 +42,16 @@ import type { ModalPhase } from '@wxgame/framework';
  * 面板按钮能请求的四件事（动作由 `BeadsGame` 执行）。
  * ⚠️ `retry` = 重玩本关（走 `_gateRunStart`，再扣体力）；`replay` = 观战回放（ADR-0038），⛔ 勿混。
  */
-export type ClearPanelAction = 'next' | 'retry' | 'menu' | 'replay' | 'double-coins';
+export type ClearPanelAction =
+  | 'next'
+  | 'retry'
+  | 'menu'
+  | 'replay'
+  | 'double-coins'
+  /** `[WXG-T-1360]` 结算「去装扮」快捷入口（L04 后 / 可装扮时由壳层投影显隐）。 */
+  | 'open-skins-shortcut'
+  /** `[WXG-T-1360]` 结算「寄明信片」分享入口（Boss 或新纪录时由壳层投影显隐）。 */
+  | 'share-postcard';
 
 export interface ClearButton {
   readonly id: ClearPanelAction;
@@ -70,6 +79,10 @@ export interface ClearPanelLayout {
   readonly scoreY: number;
   /** `[WXG-T-1291]` 锻金「新纪录」印章胶囊矩形（右齐 content 右缘内缩 12，中心 = scoreY）。 */
   readonly newBestBadge: PanelRect;
+  /** `[WXG-T-1360]` 内容带底部净空左侧「去装扮」钮矩形（与 `replay` / `double-coins` 零重叠）。 */
+  readonly skinsShortcutRect?: PanelRect;
+  /** `[WXG-T-1360]` 内容带底部净空左侧「寄明信片」钮矩形（与 `replay` / `double-coins` 零重叠）。 */
+  readonly postcardShareRect?: PanelRect;
   /** 模版内容带（`456×256`）：星 / 用时 / 豆 / 提示 / 特化钮锚定域。 */
   readonly content: PanelRect;
   /** 三颗星的中心 x（索引 0 = 最左）。 */
@@ -88,6 +101,10 @@ export interface ClearPanelOptions {
   readonly mode?: GameMode;
   /** `[WXG-T-1191]` 过关 2× 领豆钮显隐（`false` ⇒ 不画、不可点，同 `showReplay` 判例）。 */
   readonly showDoubleCoins?: boolean;
+  /** `[WXG-T-1360]` 结算「去装扮」快捷钮显隐（`false`/缺省 ⇒ 不画、不可点）。 */
+  readonly showSkinsShortcut?: boolean;
+  /** `[WXG-T-1360]` 结算「寄明信片」分享钮显隐（`false`/缺省 ⇒ 不画、不可点）。 */
+  readonly showPostcardShare?: boolean;
 }
 
 /** 标题（`[WXG-T-509]` 精简：去 emoji、去缎带）。 */
@@ -287,6 +304,7 @@ function boxToRect(b: DialogBox): PanelRect {
 let _layout: ClearPanelLayout | null = null;
 let _dlgLayout: DialogLayout | null = null;
 let _layoutH = -1;
+let _layoutFlags = -1;
 
 /** 过关弹窗底模版布局单源缓存（底三钮宽度 `[178, 106, 154]`：下一关 > 回主界面 > 重玩）。 */
 export function clearDialogFrame(): DialogLayout {
@@ -295,15 +313,19 @@ export function clearDialogFrame(): DialogLayout {
   _dlgLayout = computeCustomRowDialogLayout('medium', CLEAR_BUTTON_WIDTHS, false);
   _layout = null;
   _layoutH = h;
+  _layoutFlags = -1;
   return _dlgLayout;
 }
 
 /** 模版单源缓存（按 `liveDesignHeight()` 失效；布局与 `lastLevel` 无关 ⇒ 不逐帧分配）。 */
 export function clearPanelLayout(_opts: ClearPanelOptions): ClearPanelLayout {
   const h = liveDesignHeight();
-  if (_layout && _layoutH === h) return _layout;
-  _layout = build();
+  // `[WXG-T-1360]` 两快捷钮按 opts 入布局表（缺省不追加 ⇒ 旧钮表与索引逐字不漂移）。
+  const flagKey = (_opts.showSkinsShortcut === true ? 1 : 0) | (_opts.showPostcardShare === true ? 2 : 0);
+  if (_layout && _layoutH === h && _layoutFlags === flagKey) return _layout;
+  _layout = build(flagKey);
   _layoutH = h;
+  _layoutFlags = flagKey;
   return _layout;
 }
 
@@ -313,7 +335,7 @@ export function clearPanelLayout(_opts: ClearPanelOptions): ClearPanelLayout {
  * 星 / 用时 / 豆+`2×`胶囊 / 差距提示严格落于 `456×292` 内容带（`CLEAR_CONTENT_BAND`）；
  * 临时 `replay` 钮落内容框右下角（右缘内缩 14、底缘内缩 8，随内容框同源）。
  */
-function build(): ClearPanelLayout {
+function build(flagKey: number): ClearPanelLayout {
   const band = CLEAR_CONTENT_BAND;
   const dlg = clearDialogFrame();
   const content = dlg.content;
@@ -356,16 +378,84 @@ function build(): ClearPanelLayout {
     id: 'double-coins',
     rect: rect(content.x + content.w - band.doubleW, rewardY - band.doubleHitH / 2, band.doubleW, band.doubleHitH),
   });
+  // `[WXG-T-1360]` 内容带底部净空左侧两枚快捷钮：x 落在 `double-coins` 左缘（content.x+280）以左，
+  // y 与 `replay`（底缘内缩 8、高 54）同带 ⇒ 与两者零重叠；未开启时由 `hitClearPanel` 过滤。
+  const skinsShortcutRect = rect(content.x + 8, content.y + 8, 128, 54);
+  const postcardShareRect = rect(content.x + 144, content.y + 8, 112, 54);
+  if ((flagKey & 1) !== 0) buttons.push({ id: 'open-skins-shortcut', rect: skinsShortcutRect });
+  if ((flagKey & 2) !== 0) buttons.push({ id: 'share-postcard', rect: postcardShareRect });
   // 内容区 = 模版内容带（456×256）。
   const contentRect = rect(content.x, content.y, content.w, content.h);
   const starsTotal = band.starSize * 3 + band.starGap * 2;
   const firstStar = cx - starsTotal / 2 + band.starSize / 2;
   const starX = [0, 1, 2].map((i) => firstStar + i * (band.starSize + band.starGap));
-  return { panel: plate, buttons, titleY, starsY, timeY, rewardY, hintY, comboBonusY, scoreY, newBestBadge, content: contentRect, starX };
+  return {
+    panel: plate,
+    buttons,
+    titleY,
+    starsY,
+    timeY,
+    rewardY,
+    hintY,
+    comboBonusY,
+    scoreY,
+    newBestBadge,
+    skinsShortcutRect,
+    postcardShareRect,
+    content: contentRect,
+    starX,
+  };
 }
 
 /** 按钮文案（`ux-spec §3.4`；末关主钮文案为派生项；`[WXG-T-1189]` 禅意走完工三钮文案表）。 */
+/** `[WXG-T-1360]` 学徒五阶晋升说明（与 `apprenticeFlowModifiers` 各档能力对齐）。 */
+const PROGRESSIVE_RANK_PERKS = [
+  '基础提示陪伴',
+  '残局提示延长至 6 颗',
+  '寻珠指路已开启',
+  '寻珠更快 · 中盘更从容',
+  '出师满配已开启',
+] as const;
+
+/**
+ * `[WXG-T-1360 · spec §2.2-5]` L01–L08 结算下关预告文案；
+ * L09 起（`arc0BossCleared`）或越界 / 0 关 ⇒ `''`。
+ */
+export function clearNextTeaserText(clearedCount: number, arc0BossCleared: boolean): string {
+  if (arc0BossCleared) return '';
+  if (!Number.isFinite(clearedCount)) return '';
+  const n = Math.floor(clearedCount);
+  if (n < 1 || n > 8) return '';
+  if (n === 8) return '下一关：初见集终章';
+  return `下一关：第 ${n + 1} 关`;
+}
+
+/**
+ * `[WXG-T-1360 · spec §2.2-6]` 结算学徒解锁 / 毕业 / 正向包装行：
+ * - A02 Boss 且已交棒 S12 ⇒ 毕业授匾交棒正向文案；
+ * - A03 起点（`arcIndex === 3`）⇒ 新章起点正向文案；
+ * - 阶位晋升（`newRank > prevRank`）⇒ `学徒 N 阶 · <能力>`；
+ * - 其余 ⇒ `''`。
+ */
+export function clearApprenticeUnlockText(
+  prevRank: number,
+  newRank: number,
+  s12HandedOff: boolean,
+  arcIndex: number,
+): string {
+  if (arcIndex === 2 && s12HandedOff) return '学徒出师 · 定心印已交棒';
+  if (arcIndex === 3) return '新章启程 · 学徒手艺继续';
+  const prev = Number.isFinite(prevRank) ? Math.floor(prevRank) : 0;
+  const next = Number.isFinite(newRank) ? Math.floor(newRank) : 0;
+  if (next > prev && next >= 1 && next <= 4) {
+    return `学徒 ${next} 阶 · ${PROGRESSIVE_RANK_PERKS[next]}`;
+  }
+  return '';
+}
+
 export function clearPanelLabel(id: ClearPanelAction, lastLevel: boolean, mode: GameMode = 'normal'): string {
+  if (id === 'open-skins-shortcut') return '去装扮';
+  if (id === 'share-postcard') return '寄明信片';
   if (mode === 'zen') {
     if (id === 'next') return '再拼一次';
     if (id === 'retry') return '分享';
@@ -391,6 +481,8 @@ export function hitClearPanel(x: number, y: number, opts: ClearPanelOptions): Cl
   for (const button of layout.buttons) {
     if (button.id === 'replay' && !opts.showReplay) continue;
     if (button.id === 'double-coins' && !opts.showDoubleCoins) continue;
+    if (button.id === 'open-skins-shortcut' && !opts.showSkinsShortcut) continue;
+    if (button.id === 'share-postcard' && !opts.showPostcardShare) continue;
     if (rectContains(button.rect, x, y)) return button.id;
   }
   return null;

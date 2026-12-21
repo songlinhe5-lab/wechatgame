@@ -28,6 +28,7 @@ import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './
 import { STAR_LABELS, isPressed } from './meta-widgets';
 import { drawShopCat, drawWoodActionButton, drawWoodContentFrame, drawWoodDualTabs, drawWoodPager, TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT } from './wood-controls';
 import { UI_FONT } from './ui-theme';
+import { drawApprenticeStudyLeg, drawL09StampsTransitionBubble } from './progressive-ui';
 
 export const GALLERY_TITLE = '拼豆展厅';
 export const GALLERY_CARD_TITLE = '完成纪念卡';
@@ -276,8 +277,10 @@ function drawGalleryTabs(builder: RenderModelBuilder, active: GalleryModalTab, g
     }
   }
   if (left === undefined || right === undefined) return;
-  drawWoodDualTabs(builder, left.box, right.box, '作品墙', '手艺印章', active === 'stamps' ? 'right' : 'left', pressedSide, data.reduceMotion, geo);
-  if (data.stamps?.hasUnread === true) {
+  // `[WXG-T-1360]` 右页签归属：`'apprentice'` ⇒ 工坊研习；缺省 `'stamps'` ⇒ 手艺印章。
+  const apprenticeTab = data.galleryRightTab === 'apprentice';
+  drawWoodDualTabs(builder, left.box, right.box, '作品墙', apprenticeTab ? '工坊研习' : '手艺印章', active === 'stamps' ? 'right' : 'left', pressedSide, data.reduceMotion, geo);
+  if (!apprenticeTab && data.stamps?.hasUnread === true) {
     builder.circle(
       frameX(geo, right.box.x + right.box.w - MENU_SIGNIN_DOT_R - 2),
       frameY(geo, right.box.y + right.box.h - MENU_SIGNIN_DOT_R - 2),
@@ -321,6 +324,27 @@ function drawStampsLeg(builder: RenderModelBuilder, geo: ModalFrameGeometry): vo
       shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
     },
   );
+  // `[WXG-T-1360]` 顶栏学徒称号徽章（空串/缺省零命令）。
+  const badge = data.apprenticeSummaryBadge ?? '';
+  if (badge !== '') {
+    const badgeW = 128;
+    const badgeH = 32;
+    const badgeX = dc.x + dc.w - STAMPS_BAR_INSET_X - badgeW;
+    const badgeY = top - STAMPS_BAR_TOP_DOWN - STAMPS_BAR_H + (STAMPS_BAR_H - badgeH) / 2;
+    builder.rect(frameX(geo, badgeX), frameY(geo, badgeY), frameLen(geo, badgeW), frameLen(geo, badgeH), {
+      fill: WOOD_CONTROL_INK.amberTabTop,
+      stroke: WOOD_CONTROL_INK.amberTabBorder,
+      lineWidth: frameLen(geo, 1.5),
+      radius: frameLen(geo, badgeH / 2),
+    });
+    builder.text(frameX(geo, badgeX + badgeW / 2), frameY(geo, badgeY + badgeH / 2), badge, {
+      fill: WOOD_CONTENT_TEXT,
+      font: frameFont(geo, UI_FONT.cell),
+      align: 'center',
+      baseline: 'middle',
+      shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
+    });
+  }
   const items = stamps?.items ?? [];
   const offset = page * STAMPS_PAGE_SIZE;
   for (let i = 0; i < STAMPS_PAGE_SIZE; i += 1) {
@@ -404,6 +428,10 @@ function drawStampsLeg(builder: RenderModelBuilder, geo: ModalFrameGeometry): vo
       );
     }
   }
+  // `[WXG-T-1360]` L09 首次开启印章页签的过渡气泡（仅壳层投影为 true 时绘制）。
+  if (data.showL09StampsTransitionBubble === true) {
+    drawL09StampsTransitionBubble(builder, geo, pal);
+  }
 }
 
 /** 双页签内容腿：页签 → 印章册或作品墙（整体下移 `GALLERY_TAB_OFFSET` + 空态场景 3 咪豆）。 */
@@ -411,6 +439,12 @@ function drawGalleryDualLeg(builder: RenderModelBuilder, content: DialogBox, geo
   const tab: GalleryModalTab = _galleryDualTab === 'stamps' ? 'stamps' : 'wall';
   drawGalleryTabs(builder, tab, geo);
   if (tab === 'stamps') {
+    const data = _galleryData as MetaViewData;
+    // `[WXG-T-1360]` 右页签归属工坊研习且投影非空 ⇒ 走学徒研习腿（否则原印章册腿）。
+    if (data.galleryRightTab === 'apprentice' && data.apprenticeStudy !== undefined && data.apprenticeStudy !== null) {
+      drawApprenticeStudyLeg(builder, geo, data.apprenticeStudy, _galleryPalette as BeadsPalette);
+      return;
+    }
     drawStampsLeg(builder, geo);
     return;
   }

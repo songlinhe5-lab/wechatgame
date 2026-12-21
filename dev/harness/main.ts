@@ -103,6 +103,8 @@ const isDialogPreview = dialogPreviewParam !== null;
 // 默认 'play' 保持首启直进玩法红线。
 const game = isBeads
   ? createBeadsShell({
+    // `[WXG-T-1360 · spec §2.1 Q2=A]` harness 入口显式开启渐进 UI（默认 false 保旧行为）。
+    progressiveUnlock: true,
     initialScreen: harnessParams.get('meta') === 'menu' ? 'menu' : 'play',
     // ?studio=http://localhost:8787 ⇒ 主菜单设置页出「导入」钮（WXG-T-179 beads-studio 在线导入）。
     ...(harnessParams.get('studio') ? { studio: { baseUrl: harnessParams.get('studio')! } } : {}),

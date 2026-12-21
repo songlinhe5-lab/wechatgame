@@ -13,6 +13,9 @@ import { type BeadsLevelRaw } from '../config/levels-data.js';
 import type { RankPanelView } from '../systems/rank-panel.js';
 // `[WXG-T-1265]` 公告条目形状（壳层裁剪后的只读投影，视图 ⛔ 持状态 L5）。
 import type { AnnouncementEntry } from '../config/announcements.js';
+// `[WXG-T-1360 · spec §2.3]` 渐进 UI 只读投影契约（类型仅引用，⛔ 视图持状态）。
+import type { GalleryRightTab, MetaNoticeKind, ProgressiveUnlockState } from '../systems/progressive-unlock.js';
+import type { ApprenticeRank } from '../systems/apprentice-track.js';
 /**
  * 菜单侧呈现态。`skins`（**WXG-T-363**）= 装扮馆弹窗（与 `signin` / `settings` 同一
  * {@link overlayPlate} 容器）；入口 = 顶栏中档 `open-skins`（ux-spec §3.8 · 提案 P4-甲，
@@ -407,6 +410,37 @@ export interface MetaViewData {
     readonly stampsPage?: number;
     /** `[WXG-T-1335 P3-C4]` 当前咪豆双套（设置页 `'cycle-cat-style'` 行文案与主菜单咪豆纹理派生，L5 只读）。 */
     readonly catStyleSet?: ShopCatStyleSet;
+    // ─────────────── [WXG-T-1360 · spec §2.3] 渐进 UI 只读投影（缺省 ⇒ 零行为变化）
+    /** 渐进 UI 总开关（`BeadsShellOptions.progressiveUnlock`，默认 `false`）。 */
+    readonly progressiveUnlock?: boolean;
+    /** 主界面 12 钮 + 次级入口开启矩阵（仅 `progressiveUnlock === true` 时壳层投影）。 */
+    readonly unlockFlags?: ProgressiveUnlockState;
+    /** 回厅全局单槽通知气泡（`MetaNoticeQueue` 队首；`null`/缺省 ⇒ 不画）。 */
+    readonly activeMetaNotice?: MetaNoticeBubbleView | null;
+    /** 展厅右页签归属（`'apprentice'` = 工坊研习 / `'stamps'` = 手艺印章；缺省 `'stamps'`）。 */
+    readonly galleryRightTab?: GalleryRightTab;
+    /** 展厅 `'apprentice'` 页只读投影（`galleryRightTab === 'apprentice'` 且非空时绘制）。 */
+    readonly apprenticeStudy?: ApprenticeStudyView | null;
+    /** L09 首次开启手艺印章页签的过渡气泡。 */
+    readonly showL09StampsTransitionBubble?: boolean;
+    /** 手艺印章页顶栏学徒称号徽章（空串/缺省 ⇒ 不画）。 */
+    readonly apprenticeSummaryBadge?: string;
+}
+
+/** `[WXG-T-1360]` 回厅全局通知气泡只读视图。 */
+export interface MetaNoticeBubbleView {
+    readonly id: string;
+    readonly kind: MetaNoticeKind;
+    readonly text: string;
+    readonly anchorBtnId: string;
+}
+
+/** `[WXG-T-1360]` 展厅 `'apprentice'` 页只读视图。 */
+export interface ApprenticeStudyView {
+    readonly rank: ApprenticeRank;
+    readonly nextGoal: string;
+    readonly unlockedPerks: readonly string[];
+    readonly s12HandedOff: boolean;
 }
 
 /** {@link MetaViewData.daily} 投影形状（字段由壳层就地覆写，引用恒定 ⇒ 每帧零分配）。 */

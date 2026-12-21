@@ -108,6 +108,14 @@ export interface BeadsEvents extends Record<string, unknown> {
     'haptic:trigger': { kind: HapticKind };
 }
 
+/** `[WXG-T-1360]` 结算渐进扩展只读载荷（壳层在 `level-clear` 投影，游戏侧只抄）。 */
+export interface ClearProgressiveMeta {
+    readonly apprenticeUnlockLine: string;
+    readonly nextTeaserLine: string;
+    readonly skinsShortcutVisible: boolean;
+    readonly postcardShareVisible: boolean;
+}
+
 export interface BeadsGameOptions {
     /** [WXG-T-1186] 可注入墙钟（首通纪念时间戳）；缺省 Date.now。 */
     readonly clock?: () => number;
@@ -268,6 +276,14 @@ export interface BeadsGameOptions {
      * 缺省（无 shell / 无经济层的独立 `BeadsGame`）⇒ **不设门**，行为逐字不变（后向兼容）。
      */
     readonly ownsSkin?: (skinId: string) => boolean;
+    /**
+     * `[WXG-T-1360]` 结算面板「去装扮」快捷钮回调（壳层负责打开装扮馆 overlay；缺省 = 零事件）。
+     */
+    readonly onOpenSkinsFromClear?: () => void;
+    /**
+     * `[WXG-T-1360]` 结算面板「寄明信片」分享钮回调（壳层走纪念卡海报导出 + 分享；缺省 = 零事件）。
+     */
+    readonly onShareClearPostcard?: () => void;
     /** Optional hook invoked after player save mutations persist locally (used for cloud sync). */
     readonly onSaveWritten?: () => void;
 }

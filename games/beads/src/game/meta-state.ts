@@ -85,6 +85,7 @@ import type {
     ShopCatViewData,
     StampsViewData,
 } from '../view/meta-types.js';
+import type { ApprenticeRank } from '../systems/apprentice-track.js';
 
 /** Loose emit hook — the shell wires it to the framework EventBus. */
 export type MetaEmit = (type: string, payload: unknown) => void;
@@ -200,6 +201,10 @@ export class MetaState {
     private _teaBreakGranted: boolean;
     /** `[WXG-T-1351]` L09 前暂存的印章判定事实（只记不发；`flushDeferredStamps` 追溯消费）。 */
     private _deferredStampFacts: StampEvalFacts | null = null;
+    /** `[WXG-T-1360]` 学徒阶位 / 引导已见位掩码 / 通知已见位掩码镜像（真源 = `BeadsMeta`）。 */
+    private _apprenticeRank: ApprenticeRank | undefined;
+    private _seenGuideMask: number;
+    private _seenNoticeMask: number;
 
     constructor(options: MetaStateOptions) {
         this._clock = options.clock;
@@ -257,6 +262,9 @@ export class MetaState {
         this._dailyPrepWeeklyStep = d.dailyPrepWeeklyStep;
         this._dailyPrepWeeklyStampedDate = d.dailyPrepWeeklyStampedDate;
         this._teaBreakGranted = d.teaBreakGranted ?? false;
+        this._apprenticeRank = d.apprenticeRank;
+        this._seenGuideMask = d.seenGuideMask ?? 0;
+        this._seenNoticeMask = d.seenNoticeMask ?? 0;
         // 首次装载（anchor=0）以当前时刻起步，避免把「出厂到现在」误算成离线恢复。
         if (this._anchor === 0) this._anchor = this._clock();
     }
@@ -309,6 +317,9 @@ export class MetaState {
         this._dailyPrepWeeklyStep = d.dailyPrepWeeklyStep;
         this._dailyPrepWeeklyStampedDate = d.dailyPrepWeeklyStampedDate;
         this._teaBreakGranted = d.teaBreakGranted ?? false;
+        this._apprenticeRank = d.apprenticeRank;
+        this._seenGuideMask = d.seenGuideMask ?? 0;
+        this._seenNoticeMask = d.seenNoticeMask ?? 0;
         this._emit('wallet:changed', { coins: this._coins });
         this._emit('stamina:changed', { cur: this._cur, max: STAMINA_MAX });
     }
@@ -1122,6 +1133,52 @@ export class MetaState {
         this._saveAndNotify();
         this._emit('stamina:changed', { cur: this._cur, max: STAMINA_MAX });
         return true;
+    }
+
+    // ───────────────────────────── progressive meta mirrors (WXG-T-1360)
+
+    /** `[WXG-T-1360]` 已落档学徒阶位（`undefined` = 尚未结算过）。 */
+    get apprenticeRank(): ApprenticeRank | undefined {
+        return this._apprenticeRank;
+    }
+
+    /** `[WXG-T-1360]` 落档学徒阶位（非法值忽略；同值零写档）。 */
+    setApprenticeRank(rank: ApprenticeRank): void {
+        if (rank !== 0 && rank !== 1 && rank !== 2 && rank !== 3 && rank !== 4) return;
+        if (this._apprenticeRank === rank) return;
+        this._apprenticeRank = rank;
+        this._save.patch({ apprenticeRank: rank });
+        this._saveAndNotify();
+    }
+
+    /** `[WXG-T-1360]` 局内首次引导已见位掩码（真源 = `BeadsMeta.seenGuideMask`）。 */
+    get seenGuideMask(): number {
+        return this._seenGuideMask;
+    }
+
+    /** `[WXG-T-1360]` 写盘 `seenGuideMask`（非有限值忽略；同值零写档）。 */
+    setSeenGuideMask(mask: number): void {
+        if (!Number.isFinite(mask)) return;
+        const clean = Math.max(0, Math.floor(mask));
+        if (clean === this._seenGuideMask) return;
+        this._seenGuideMask = clean;
+        this._save.patch({ seenGuideMask: clean });
+        this._saveAndNotify();
+    }
+
+    /** `[WXG-T-1360]` 回厅全局通知已见位掩码（真源 = `BeadsMeta.seenNoticeMask`）。 */
+    get seenNoticeMask(): number {
+        return this._seenNoticeMask;
+    }
+
+    /** `[WXG-T-1360]` 写盘 `seenNoticeMask`（非有限值忽略；同值零写档）。 */
+    setSeenNoticeMask(mask: number): void {
+        if (!Number.isFinite(mask)) return;
+        const clean = Math.max(0, Math.floor(mask));
+        if (clean === this._seenNoticeMask) return;
+        this._seenNoticeMask = clean;
+        this._save.patch({ seenNoticeMask: clean });
+        this._saveAndNotify();
     }
 
     /**

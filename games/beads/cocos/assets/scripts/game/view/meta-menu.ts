@@ -20,6 +20,7 @@ import { drawButton } from './ui-widgets';
 import type { AnchoredMenuGeo } from './meta-layout';
 import type { Box, MetaBossState, MetaViewData } from './meta-types';
 import { heartBarLabel, isPressed, label, menuBitmapReady, pressDy } from './meta-widgets';
+import { drawCatPawSpotlightBubble, drawMenuTableStillLifeProps } from './progressive-ui';
 
 /**
  * 资源条（❤ 8/8 ｜ 0 ⊙）。
@@ -80,6 +81,8 @@ function drawTopbar(
 ): void {
     const cy = geo.topbarCy; // 热区中心 = 视觉圆中心
     const r = MENU_TOPBAR_VISUAL_D / 2;
+    // `[WXG-T-1360]` 渐进 UI 入口矩阵：仅开启时收窄；缺省/关闭 ⇒ 与旧版零差异。
+    const flags = data.progressiveUnlock === true ? data.unlockFlags : undefined;
     const cxc = MENU_TOPBAR_X.settings + TOUCH_MIN / 2;
     const circleTex = MENU_TEXTURES.btnCircle;
     const circleReady = menuBitmapReady(circleTex);
@@ -105,77 +108,83 @@ function drawTopbar(
     }
     // ── 签到 / 每日奖励（[WXG-T-497] 由信封改日历对勾；2026-10-22 用户裁：入口回归；已领当日仍可打开看进度）──
     // 热区常驻（见 `menuLayoutAnchored`），视觉与设置钮同构：底圆 + 40² 图标 + 按下纹。
-    const mcx = MENU_TOPBAR_X.mail + TOUCH_MIN / 2;
-    const mailPressed = isPressed(data, 'open-signin');
-    const mcy = cy + pressDy(data, mailPressed);
-    if (circleReady) {
-        builder.blit(circleTex, mcx - r, mcy - r, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_VISUAL_D);
-        if (mailPressed) builder.circle(mcx, mcy, r * 0.92, { fill: palette.shadowInk, alpha: 0.14 });
-    } else {
-        builder.circle(mcx, mcy, r, {
-            fill: mailPressed ? palette.cardPressed : palette.panel,
-            stroke: palette.panelBorder,
-            lineWidth: 2,
-        });
-    }
-    const signinIcon = MENU_TEXTURES.iconCalendar;
-    if (menuBitmapReady(signinIcon)) {
-        const id = MENU_TOPBAR_ICON_D;
-        builder.blit(signinIcon, mcx - id / 2, mcy - id / 2, id, id);
-    }
-    // ⛔ 程序化腿不自造日历图标（切图规格 B10 权威）⇒ 缺图只留空圆底，不画替代图形。
-    // 未领小圆点：全局唯一提示位（不铺红点/不闪烁；色读既有 `danger`，零新 hex）。
-    if (data.canClaim) {
-        builder.circle(mcx + r * 0.72, mcy + r * 0.72, MENU_SIGNIN_DOT_R, {
-            fill: palette.danger,
-            stroke: palette.panel,
-            lineWidth: 2,
-        });
+    if (flags === undefined || flags.openSignin) {
+        const mcx = MENU_TOPBAR_X.mail + TOUCH_MIN / 2;
+        const mailPressed = isPressed(data, 'open-signin');
+        const mcy = cy + pressDy(data, mailPressed);
+        if (circleReady) {
+            builder.blit(circleTex, mcx - r, mcy - r, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_VISUAL_D);
+            if (mailPressed) builder.circle(mcx, mcy, r * 0.92, { fill: palette.shadowInk, alpha: 0.14 });
+        } else {
+            builder.circle(mcx, mcy, r, {
+                fill: mailPressed ? palette.cardPressed : palette.panel,
+                stroke: palette.panelBorder,
+                lineWidth: 2,
+            });
+        }
+        const signinIcon = MENU_TEXTURES.iconCalendar;
+        if (menuBitmapReady(signinIcon)) {
+            const id = MENU_TOPBAR_ICON_D;
+            builder.blit(signinIcon, mcx - id / 2, mcy - id / 2, id, id);
+        }
+        // ⛔ 程序化腿不自造日历图标（切图规格 B10 权威）⇒ 缺图只留空圆底，不画替代图形。
+        // 未领小圆点：全局唯一提示位（不铺红点/不闪烁；色读既有 `danger`，零新 hex）。
+        if (data.canClaim) {
+            builder.circle(mcx + r * 0.72, mcy + r * 0.72, MENU_SIGNIN_DOT_R, {
+                fill: palette.danger,
+                stroke: palette.panel,
+                lineWidth: 2,
+            });
+        }
     }
     // ── 装扮馆入口（`[WXG-T-365]` · 提案 P4-甲 = 原公告预留位升格，坐标零改动）──
     // 与另三钮同构：底圆 + 按下纹 + `MENU_TOPBAR_ICON_D`（= 圆 80²）图标；⛔ 程序化腿不自造
     // 图标（信封判例 = 形状归切图规格权威）⇒ 缺图只留空圆底。
     // 图标 = `ui_icon_skin`（衣架 + 圆领小衫）⇒ [WXG-T-493] 结清自 WXG-T-365 起借
     // `iconSound`（喇叭）顶替的语义错位债（旧口径 `[待 UI 设计]` 见 `ux-spec §3.8` v1.26 记录）。
-    const skx = MENU_TOPBAR_X.skins + TOUCH_MIN / 2;
-    const skinsPressed = isPressed(data, 'open-skins');
-    // `WXG-T-486` 曾迁左列第二枚 ⇒ `WXG-T-487`（2026-10-28）复位「右列第二枚」，与左列好友榜钮同一行距。
-    const skcy = cy - MENU_TOPBAR_ROW2_DY + pressDy(data, skinsPressed);
-    if (circleReady) {
-        builder.blit(circleTex, skx - r, skcy - r, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_VISUAL_D);
-        if (skinsPressed) builder.circle(skx, skcy, r * 0.92, { fill: palette.shadowInk, alpha: 0.14 });
-    } else {
-        builder.circle(skx, skcy, r, {
-            fill: skinsPressed ? palette.cardPressed : palette.panel,
-            stroke: palette.panelBorder,
-            lineWidth: 2,
-        });
-    }
-    const skinsIcon = MENU_TEXTURES.iconSkins;
-    if (menuBitmapReady(skinsIcon)) {
-        const id = MENU_TOPBAR_ICON_D;
-        builder.blit(skinsIcon, skx - id / 2, skcy - id / 2, id, id);
+    if (flags === undefined || flags.openSkins) {
+        const skx = MENU_TOPBAR_X.skins + TOUCH_MIN / 2;
+        const skinsPressed = isPressed(data, 'open-skins');
+        // `WXG-T-486` 曾迁左列第二枚 ⇒ `WXG-T-487`（2026-10-28）复位「右列第二枚」，与左列好友榜钮同一行距。
+        const skcy = cy - MENU_TOPBAR_ROW2_DY + pressDy(data, skinsPressed);
+        if (circleReady) {
+            builder.blit(circleTex, skx - r, skcy - r, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_VISUAL_D);
+            if (skinsPressed) builder.circle(skx, skcy, r * 0.92, { fill: palette.shadowInk, alpha: 0.14 });
+        } else {
+            builder.circle(skx, skcy, r, {
+                fill: skinsPressed ? palette.cardPressed : palette.panel,
+                stroke: palette.panelBorder,
+                lineWidth: 2,
+            });
+        }
+        const skinsIcon = MENU_TEXTURES.iconSkins;
+        if (menuBitmapReady(skinsIcon)) {
+            const id = MENU_TOPBAR_ICON_D;
+            builder.blit(skinsIcon, skx - id / 2, skcy - id / 2, id, id);
+        }
     }
     // ── 好友榜（`WXG-T-487` 用户 2026-10-28 裁：左上第二枚，与 skins 左右对称；左列 2 + 右列 2）──
     // 底圆 / 按下纹与其余三钮同构；图标 `ui_icon_rank`（`[WXG-T-488]` 切图 160² @2x ⇒ 同圆 80 绘制，
     // 领奖台三台阶 + 嵌入圆点表名次位）。缺图 ⇒ 按信封判例「⛔ 程序化腿不自造图标」只留空圆底。
-    const rkx = MENU_TOPBAR_X.rank + TOUCH_MIN / 2;
-    const rankPressed = isPressed(data, 'open-rank');
-    const rkcy = cy - MENU_TOPBAR_ROW2_DY + pressDy(data, rankPressed);
-    if (circleReady) {
-        builder.blit(circleTex, rkx - r, rkcy - r, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_VISUAL_D);
-        if (rankPressed) builder.circle(rkx, rkcy, r * 0.92, { fill: palette.shadowInk, alpha: 0.14 });
-    } else {
-        builder.circle(rkx, rkcy, r, {
-            fill: rankPressed ? palette.cardPressed : palette.panel,
-            stroke: palette.panelBorder,
-            lineWidth: 2,
-        });
-    }
-    const rankIcon = MENU_TEXTURES.iconRank;
-    if (menuBitmapReady(rankIcon)) {
-        const id = MENU_TOPBAR_ICON_D;
-        builder.blit(rankIcon, rkx - id / 2, rkcy - id / 2, id, id);
+    if (flags === undefined || flags.openRank) {
+        const rkx = MENU_TOPBAR_X.rank + TOUCH_MIN / 2;
+        const rankPressed = isPressed(data, 'open-rank');
+        const rkcy = cy - MENU_TOPBAR_ROW2_DY + pressDy(data, rankPressed);
+        if (circleReady) {
+            builder.blit(circleTex, rkx - r, rkcy - r, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_VISUAL_D);
+            if (rankPressed) builder.circle(rkx, rkcy, r * 0.92, { fill: palette.shadowInk, alpha: 0.14 });
+        } else {
+            builder.circle(rkx, rkcy, r, {
+                fill: rankPressed ? palette.cardPressed : palette.panel,
+                stroke: palette.panelBorder,
+                lineWidth: 2,
+            });
+        }
+        const rankIcon = MENU_TEXTURES.iconRank;
+        if (menuBitmapReady(rankIcon)) {
+            const id = MENU_TOPBAR_ICON_D;
+            builder.blit(rankIcon, rkx - id / 2, rkcy - id / 2, id, id);
+        }
     }
 }
 
@@ -619,6 +628,13 @@ export function drawMenuAnchored(
     // `drawCaseLight` / `drawShowcaseItem` / `MENU_CASE_INTERIOR_BAKED` 分支）。
     // 资源条嵌在橱窗顶部（v3.6）：覆盖楣的上 46 px。
     drawResourceBar(builder, data, palette, g.barBox);
+    // `[WXG-T-1360]` 渐进 UI 入口矩阵：仅开启时收窄；缺省/关闭 ⇒ 与旧版零差异。
+    const flags = data.progressiveUnlock === true ? data.unlockFlags : undefined;
+    const showCarousel = flags === undefined || flags.carouselAndLevels;
+    if (flags !== undefined) {
+        drawMenuTableStillLifeProps(builder, g, palette, flags);
+    }
+    if (showCarousel) {
     // 走马灯（落地单 §8）：窗框不动，豆画 + 盖章在玻璃内水平滑，裁到 clipBox。
     const state: MetaBossState =
         data.carouselState ?? (data.carouselLevel !== undefined ? 'cleared' : data.maxUnlockedLevel > 0 ? 'pushing' : 'locked');
@@ -673,6 +689,7 @@ export function drawMenuAnchored(
     // ◀▶ 翻页（热区 = `carousel-prev/next`；无热区语义 ⇒ 壳侧处理）。
     drawArrow(builder, palette, data, g.arrowL, 'left');
     drawArrow(builder, palette, data, g.arrowR, 'right');
+    }
     // 招牌：位图优先（`ui_menu_signboard` 1098×722，绳 118）；缺 ⇒ beadText / 系统字体回落
     // （两腿互斥，同静态档；中心 = signBox 中心）。`ui_menu_logo` 960×772 的 v1 件已随切生产退场。
     if (menuBitmapReady(MENU_TEXTURES.signboard)) {
@@ -720,29 +737,35 @@ export function drawMenuAnchored(
     // `[WXG-T-993]` EP15 机器人演示入口：CTA 左侧同底纸钮（文案读令牌表；无可用演示 ⇒ shell 零事件）。
     // `[WXG-T-1336]` 用户拍板方案 A：侧钮族 paper→wood 档（暖木面 + 受光/承重线）。
     // `[WXG-T-1337]` 侧钮族厚木切图单张位图腿（按下态走程序化叠层，缺图自动回落程序化腿，文字恒系统字）。
-    const demoPressed = isPressed(data, 'bot-demo');
-    drawButton(builder, palette, g.demoBox.x, g.demoBox.y + pressDy(data, demoPressed),
-        g.demoBox.w, g.demoBox.h, 'wood', UI_CONTAINER.radiusCard,
-        label('bot-demo', data), UI_FONT.label, demoPressed, false, true, MENU_TEXTURES.btnSideWood);
+    if (flags === undefined || flags.botDemo) {
+        const demoPressed = isPressed(data, 'bot-demo');
+        drawButton(builder, palette, g.demoBox.x, g.demoBox.y + pressDy(data, demoPressed),
+            g.demoBox.w, g.demoBox.h, 'wood', UI_CONTAINER.radiusCard,
+            label('bot-demo', data), UI_FONT.label, demoPressed, false, true, MENU_TEXTURES.btnSideWood);
+    }
     // `[WXG-T-1186]` 展厅钮与左侧「看演示」镜像，共用侧钮族厚木切图。
-    const galleryPressed = isPressed(data, 'open-gallery');
-    drawButton(builder, palette, g.galleryBox.x, g.galleryBox.y + pressDy(data, galleryPressed),
-        g.galleryBox.w, g.galleryBox.h, 'wood', UI_CONTAINER.radiusCard,
-        label('open-gallery', data), UI_FONT.label, galleryPressed, false, true, MENU_TEXTURES.btnSideWood);
+    if (flags === undefined || flags.openGallery) {
+        const galleryPressed = isPressed(data, 'open-gallery');
+        drawButton(builder, palette, g.galleryBox.x, g.galleryBox.y + pressDy(data, galleryPressed),
+            g.galleryBox.w, g.galleryBox.h, 'wood', UI_CONTAINER.radiusCard,
+            label('open-gallery', data), UI_FONT.label, galleryPressed, false, true, MENU_TEXTURES.btnSideWood);
+    }
     // `[WXG-T-1190 · TODO-MT-04]` 每日钮（Q2=A）：展厅正上方叠放，共用侧钮族厚木切图。
-    const dailyPressed = isPressed(data, 'open-daily');
-    drawButton(builder, palette, g.dailyBox.x, g.dailyBox.y + pressDy(data, dailyPressed),
-        g.dailyBox.w, g.dailyBox.h, 'wood', UI_CONTAINER.radiusCard,
-        label('open-daily', data), UI_FONT.label, dailyPressed, false, true, MENU_TEXTURES.btnSideWood);
-    // 未完成当日 ⇒ 右上小红点（画法对齐签到红点：`palette.danger` + `MENU_SIGNIN_DOT_R`，零新色）。
-    // `daily` 缺省（无 meta 宿主）⇒ 恒视为未完成（红点常驻，点击仍可由壳层放行弹窗）。
-    if (data.daily === undefined || data.daily === null || !data.daily.clearedToday) {
-        builder.circle(g.dailyBox.x + g.dailyBox.w - MENU_SIGNIN_DOT_R - 2,
-            g.dailyBox.y + g.dailyBox.h - MENU_SIGNIN_DOT_R - 2, MENU_SIGNIN_DOT_R, {
-                fill: palette.danger,
-                stroke: palette.panel,
-                lineWidth: 2,
-            });
+    if (flags === undefined || flags.openDaily) {
+        const dailyPressed = isPressed(data, 'open-daily');
+        drawButton(builder, palette, g.dailyBox.x, g.dailyBox.y + pressDy(data, dailyPressed),
+            g.dailyBox.w, g.dailyBox.h, 'wood', UI_CONTAINER.radiusCard,
+            label('open-daily', data), UI_FONT.label, dailyPressed, false, true, MENU_TEXTURES.btnSideWood);
+        // 未完成当日 ⇒ 右上小红点（画法对齐签到红点：`palette.danger` + `MENU_SIGNIN_DOT_R`，零新色）。
+        // `daily` 缺省（无 meta 宿主）⇒ 恒视为未完成（红点常驻，点击仍可由壳层放行弹窗）。
+        if (data.daily === undefined || data.daily === null || !data.daily.clearedToday) {
+            builder.circle(g.dailyBox.x + g.dailyBox.w - MENU_SIGNIN_DOT_R - 2,
+                g.dailyBox.y + g.dailyBox.h - MENU_SIGNIN_DOT_R - 2, MENU_SIGNIN_DOT_R, {
+                    fill: palette.danger,
+                    stroke: palette.panel,
+                    lineWidth: 2,
+                });
+        }
     }
     // `[WXG-T-1265]` 公告钮（与「每日」左右镜像：看演示正上方叠放，共用侧钮族厚木切图）。
     // ⚠ 可见性闸门 = `data.announcementsVisible`（远端开关 ∧ 非空）⇒ 隐藏态**零绘制命令**（金样本零漂移）；
@@ -758,8 +781,48 @@ export function drawMenuAnchored(
     // `[WXG-T-497]` 版本号已迁设置页脚（`settings-content::drawSettingsAbout`）⇒ 本页不再画，
     // 屏底净空带维持无文字（不注册热区）。
     // `[WXG-T-1334]` 咪豆场景 1（主界面左中）：缺省 / 不可见 / 纹理未就绪 ⇒ 0 指令 0 空框。
-    if (data.shopCat?.visible === true) {
+    if (data.shopCat?.visible === true && (flags === undefined || flags.catPet)) {
         drawShopCat(builder, g.catBox, data.shopCat, data.shopCatTimeSec ?? 0, data.reduceMotion, undefined, g.catBubbleBox);
+    }
+    // `[WXG-T-1360]` 回厅全局单槽通知气泡（猫爪暖木胶囊，锚定对应入口；`null`/缺省零命令）。
+    const notice = data.activeMetaNotice;
+    if (notice !== null && notice !== undefined && notice.text !== '') {
+        const anchor = noticeAnchorBox(g, notice.anchorBtnId, flags);
+        if (anchor !== undefined) {
+            drawCatPawSpotlightBubble(builder, anchor, notice.text, palette, data.reduceMotion === true);
+        }
+    }
+}
+
+/** `[WXG-T-1360]` 通知气泡锚点解析（隐藏入口 ⇒ `undefined`，不画悬空气泡）。 */
+function noticeAnchorBox(
+    g: AnchoredMenuGeo,
+    anchorBtnId: string,
+    flags: MetaViewData['unlockFlags'],
+): Box | undefined {
+    switch (anchorBtnId) {
+        case 'open-gallery':
+            return flags === undefined || flags.openGallery ? g.galleryBox : undefined;
+        case 'open-signin':
+            return flags === undefined || flags.openSignin ? g.mailHit : undefined;
+        case 'open-skins':
+            return flags === undefined || flags.openSkins ? g.skinsHit : undefined;
+        case 'open-rank':
+            return flags === undefined || flags.openRank ? g.rankHit : undefined;
+        case 'open-daily':
+            return flags === undefined || flags.openDaily ? g.dailyBox : undefined;
+        case 'bot-demo':
+            return flags === undefined || flags.botDemo ? g.demoBox : undefined;
+        case 'open-settings':
+            return g.settingsHit;
+        case 'open-levels':
+            return flags === undefined || flags.carouselAndLevels ? g.showcaseFrameBox : undefined;
+        case 'cat-pet':
+            return flags === undefined || flags.catPet ? g.catBox : undefined;
+        case 'start':
+            return g.ctaBox;
+        default:
+            return undefined;
     }
 }
 

@@ -167844,7 +167844,7 @@
       "path": "production/specs/beads-v4-progressive-ui-and-shell-assembly/checklist.md",
       "tokens": 855,
       "lines": 31,
-      "sha256": "a84f1afbe2967f50a61dd8181f55ea65cc24eb2dd1751448970ed0f0f76eb421",
+      "sha256": "efd62fc55bdd76ee56f42fbc144282dbd133356ac3d281f322bd4a8b72b28ba5",
       "tier": "normal",
       "sections": [
         {
@@ -167869,7 +167869,7 @@
           "startLine": 3,
           "endLine": 7,
           "tokens": 153,
-          "summary": "[ ] 仅改动 spec.md §3 硬白名单文件；零越界修改 systems-index.md、palette.ts、",
+          "summary": "[x] 仅改动 spec.md §3 硬白名单文件；零越界修改 systems-index.md、palette.ts、",
           "keywords": [
             "§3",
             "spec",
@@ -167885,7 +167885,7 @@
           "startLine": 8,
           "endLine": 15,
           "tokens": 195,
-          "summary": "[ ] BeadsShellOptions.progressiveUnlock?: boolean 默认 false（走",
+          "summary": "[x] BeadsShellOptions.progressiveUnlock?: boolean 默认 false（走",
           "keywords": [
             "BeadsShellOptions",
             "progressiveUnlock",
@@ -167901,7 +167901,7 @@
           "startLine": 16,
           "endLine": 25,
           "tokens": 323,
-          "summary": "[ ] 场景 1：L01 / L02 / L03 / L05 / L09 五帧命令流目检全过（无第 13 钮、L01–L",
+          "summary": "[x] 场景 1：L01 / L02 / L03 / L05 / L09 五帧命令流目检全过（无第 13 钮、L01–L",
           "keywords": [
             "§5",
             "spec",
@@ -167917,7 +167917,7 @@
           "startLine": 26,
           "endLine": 32,
           "tokens": 130,
-          "summary": "[ ] 定向 Vitest 全绿（贴出套件数与用例数）。",
+          "summary": "[x] 定向 Vitest 全绿（贴出套件数与用例数）。",
           "keywords": [
             "Vitest",
             "门禁与收尾"
@@ -168169,7 +168169,7 @@
       "path": "production/specs/beads-v4-progressive-ui-and-shell-assembly/tasks.md",
       "tokens": 1601,
       "lines": 50,
-      "sha256": "989fb808b33b9c332d935d2c12f31c2670fe76be3f97d129c8304db945d2f0fe",
+      "sha256": "cadf5d748039d1d1cbff598515c9916cd15ce352917815709d4f91deabff2283",
       "tier": "normal",
       "sections": [
         {
@@ -168210,7 +168210,7 @@
           "startLine": 24,
           "endLine": 47,
           "tokens": 1053,
-          "summary": "[ ] T1 — 纯视图辅助模块 progressive-ui.ts：新建 games/beads/src/view/p",
+          "summary": "[x] T1 — 纯视图辅助模块 progressive-ui.ts：新建 games/beads/src/view/p",
           "keywords": [
             "progressive",
             "games",

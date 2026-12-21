@@ -463,6 +463,14 @@ export interface BeadsSnapshot {
   clearDoubled: boolean;
   /** 末关 ⇒ 主钮文案「查看结果」（点后进 FINISH）。 */
   clearLastLevel: boolean;
+  /** `[WXG-T-1360]` 结算学徒晋升 / 毕业 / 新章文案行（`''` = 不画；仅 progressive 开启时壳层写入）。 */
+  clearApprenticeUnlockLine: string;
+  /** `[WXG-T-1360]` 结算下关预告文案行（`''` = 不画；L01–L08 才可能非空）。 */
+  clearNextTeaserLine: string;
+  /** `[WXG-T-1360]` 结算「去装扮」快捷钮显隐。 */
+  clearSkinsShortcutVisible: boolean;
+  /** `[WXG-T-1360]` 结算「寄明信片」分享钮显隐。 */
+  clearPostcardShareVisible: boolean;
 
   /** S7 通关画面（FINISH，`ux-spec §3.6`）：可见性 + 入/出进度 + 是否接受点击。 */
   finishPanelVisible: boolean;
@@ -1014,6 +1022,11 @@ function createPanelShard(): SnapshotPanel {
     clearDoubleAvailable: false,
     clearDoubled: false,
     clearLastLevel: false,
+    // `[WXG-T-1360]` 渐进结算扩展默认全中性（零命令 / 零漂移）。
+    clearApprenticeUnlockLine: '',
+    clearNextTeaserLine: '',
+    clearSkinsShortcutVisible: false,
+    clearPostcardShareVisible: false,
     finishPanelVisible: false,
     finishPanelProgress: 0,
     finishPanelInteractive: false,
