@@ -10,17 +10,17 @@
 - [x] 仅 `BeadsBootstrap.ts`、`dev/harness/main.ts` 与 `progressive-ui-and-shell.test.ts` 显式传 `progressiveUnlock: true`。
 - [x] `meta-state.ts` 薄膜暴露 `apprenticeRank` / `seenGuideMask` / `seenNoticeMask` 并同步 `applyMergedMeta`（不升 `META_SAVE_VERSION`）。
 - [x] `clearSkinsShortcutVisible` 严格仅在 `coins >= 150` 为 `true`（149 豆假、150 豆真）。
-- [x] 展厅零重构复用 `wood-controls.ts::drawWoodDualTabs`；签到沿用 `signin-content.ts:453` 兼容门。
+- [ ] 展厅零重构复用 `wood-controls.ts::drawWoodDualTabs`；签到沿用 `signin-content.ts:453` 兼容门（待 T-Fix-01 收口：`_hitMetaGated` 需传同源 `hitSigninTab`）。
 - [x] 结算明信片轻分享复用 `exportPosterImage` + `sharePoster`（`poster-export.ts`）。
 
 ## 3. 验收场景（spec §5）
 - [x] 场景 1：L01 / L02 / L03 / L05 / L09 五帧命令流目检全过（无第 13 钮、L01–L03 未开槽位画静物零文字）。
 - [x] 场景 2：真输入链点击隐藏钮全吞（零路由、零弹窗、零音效）。
-- [x] 场景 3：`MetaNoticeQueue` 单槽出队（优先级 `feature_unlock > s12_stamp_banner > powerup_first_gift`）且 `seenNoticeMask` 持久化。
-- [x] 场景 4：展厅双页签 `'工坊研习' | '手艺印章'`、L09 汇总短签与一次性过渡泡验证通过。
-- [x] 场景 5：签到单页兼容门与 `DailyPrepUnlockFilter` 过滤验证通过。
-- [x] 场景 6：结算下关预告、学徒晋升/A02 毕业/A03 正向文案、`coins >= 150` 装扮条、Boss/新纪录明信片轻分享验证通过。
-- [x] 场景 7：L01–L03 免扣体力、A00 茶歇、梯次豆 `arcIndex`、晋升音效 `sfx_apprentice_rankup` + `apprentice:rankup` 埋点、L09 `flushDeferredStamps` 验证通过。
+- [ ] 场景 3：`MetaNoticeQueue` 单槽出队（优先级 `feature_unlock > s12_stamp_banner > powerup_first_gift`）且 `seenNoticeMask` 持久化（待 T-Fix-02 收口：`_readMenuInput()` 生产输入链未调 `_dismissMetaNotice()`）。
+- [ ] 场景 4：展厅双页签 `'工坊研习' | '手艺印章'`、L09 汇总短签与一次性过渡泡验证通过（待 T-Fix-02 收口：「工坊研习」页需清翻页幽灵热区）。
+- [ ] 场景 5：签到单页兼容门与 `DailyPrepUnlockFilter` 过滤验证通过（待 T-Fix-01 收口：绘制与命中版式错位）。
+- [ ] 场景 6：结算下关预告、学徒晋升/A02 毕业/A03 正向文案、`coins >= 150` 装扮条、Boss/新纪录明信片轻分享验证通过（待 T-Fix-03、T-Fix-04 收口：同 Y 叠字、快捷钮迁顶与 `isNewBest` 判据收紧）。
+- [ ] 场景 7：L01–L03 免扣体力、A00 茶歇、梯次豆 `arcIndex`、晋升音效 `sfx_apprentice_rankup` + `apprentice:rankup` 埋点、L09 `flushDeferredStamps` 验证通过（待 T-Fix-05 收口：补云合并重注、去冗余刷新与两项实测断言）。
 - [x] 场景 8：默认 `progressiveUnlock: false` 下存量 shell 测试全绿、`ui-golden` **15/15**、`bead-style-seal` **12/12** 零漂移。
 
 ## 4. 门禁与收尾
