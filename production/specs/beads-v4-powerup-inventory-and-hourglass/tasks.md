@@ -47,4 +47,41 @@ Base Commit: 0edc095b5221f579e2a34c11be5fc90bb264b6cf
 
 ## Review Fix Queue
 
-_（待盲审按需追加 `T-Fix-*`；当前无条目。）_
+> **一轮盲审结论（2026-12-22 · FAIL · 0 P0 / 4 P1 / 0 P2）**
+> - 审阅范围：`18eceb2ab..a3558ee20`（Base `0edc095b5221f579e2a34c11be5fc90bb264b6cf`，交接包 `18eceb2ab`，施工提交 `a3558ee20`，共 38 个变更文件）+ 工作树。
+> - 白名单追认：`ctx/BUDGET.md`、`ctx/ROUTES.md`、`ctx/hot-files.md`、`ctx/index.json` 属于 `pre-commit` / `ctx:check` D 门锚点同步（含 `ROUTES.md` 同步 `§3.6` 标题），**追认为合规**；零触碰视图文件、`powerup-layout.ts`、`beads-shell.ts`、`BeadsBootstrap.ts`、`dev/harness/main.ts`、`cocos/assets/textures/**`、golden/seal 夹具及既有单测；并发脏件 `games/beads/package.json`、`production/plans/2026-12-21-beads-architecture-refactor-plan.md` 零暂存（K-045）。
+> - 实测门禁基线：定向 9 套件 Vitest **211/211 PASS**（`powerup-inventory-and-hourglass` 30 / `powerups` 32 / `ui-golden` 15 / `bead-style-seal` 12 / `cloud-sync` 13 / `meta-state` 27 / `clear-panel` 16 / `audio-dispatch` 47 / `craft-audio-and-powerup-vfx` 19）；`node tools/scripts/sim-powerup-2a.mjs` 退出码 `0`（`SIM_2A_JSON:{"levels":207,"minFreeze":12,"maxFreeze":24,"starErrMax":0,"speedErrMax":0,"noProfitViolations":0,"weeklyBudgetCap":210}`）；`node tools/scripts/check-frozen-values.mjs --game=beads` `STATUS: OK`（117/106/127 零不一致）；`pnpm run verify` **26/27 PASS / 0 WARN / 0 SKIP / 1 FAIL**（唯一 FAIL 为既有陈旧构建产物 `check:cocos-mask` 缺 `ui_btn_side_wood_normal` / `ui_btn_dialog_close`，按 K-243 如实披露；注意执行端此前在 `checklist.md` 误记为 27/27，已在本次退回修正）。
+
+- [ ] **`T-Fix-01`（P1）— 每日结算漏补偿 `_freezeTotalSec` 且普通结算保命冻结局 `_clearElapsed` 少算真实流逝**：
+  - **目标文件**：`games/beads/src/game/beads-game.ts`（`level-clear` L4130–L4175）、`games/beads/tests/powerup-inventory-and-hourglass.test.ts`。
+  - **修复要求**：
+    1. 在 `if (game._mode === 'daily')` 分支（L4130–L4159）：`useHourglass()` 放行了每日模式，但结算仍用原始 `dRemaining` 计算判星与 `normalSettleScore`，导致每日榜白赚 `+12..24s`（违背 I-3 / I-4）。改为：
+       - `const dJudgeRemaining = Math.max(0, dRemaining - game._freezeTotalSec);` 传入 `computeClearStars`；
+       - `game._clearElapsed = Math.max(0, game._timer.total + game._reviveBonusSec - dRemaining + game._freezeTotalSec);`。
+    2. 在普通分支（L4175）：`game._clearElapsed` 当前减去被钳位的 `judgeRemaining = Math.max(0, remaining - _freezeTotalSec)`，当 `remaining < _freezeTotalSec`（保命冻结）时会少算真实用时，污染结算用时与匠人 `speed-master`。改为：
+       - `game._clearElapsed = Math.max(0, game._timer.total + game._reviveBonusSec + game._starJudgeBonusSec - remaining + game._freezeTotalSec);`（`computeClearStars` 仍传 `judgeRemaining`）。
+    3. 补测 `daily` 模式与普通模式保命态（`remaining < _freezeTotalSec`）用例，断言 `stars`、`lastSettleScore`、`_clearElapsed` 与同真实耗时无冻结局恒等。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/powerup-inventory-and-hourglass.test.ts tests/clear-panel.test.ts`
+
+- [ ] **`T-Fix-02`（P1）— `_stepPlaying` 未起跑（`_clockArmed === false`）时定格沙漏提前空耗并累加 `_freezeTotalSec`**：
+  - **目标文件**：`games/beads/src/game/beads-game.ts`（`_stepPlaying` L4892–L4901，对照主钟 L4975）、`games/beads/tests/powerup-inventory-and-hourglass.test.ts`。
+  - **修复要求**：
+    1. 将 L4892 `if (this._freezeRemainingSec > 0)` 改为 `if (this._clockArmed && this._freezeRemainingSec > 0)`，避免首次有效操作前发动沙漏空烧冻结时长并白记 `+12..24s` 到 `_freezeTotalSec`。
+    2. 补测首触前发动沙漏并 `advance(5)`：断言 `_freezeTotalSec === 0` 且 `_freezeRemainingSec === duration`；起跑后才开始递减并计入 `_freezeTotalSec`。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/powerup-inventory-and-hourglass.test.ts`
+
+- [ ] **`T-Fix-03`（P1）— `_powerupInputs` 错位色统计误用目标色 `req` 而非实际错位珠色 `cell.beadColorIdx`**：
+  - **目标文件**：`games/beads/src/game/beads-game.ts`（`_powerupInputs` L3184）、`games/beads/tests/powerup-inventory-and-hourglass.test.ts`。
+  - **修复要求**：
+    1. 将 L3184 `if (misplaced) misCount[req] = (misCount[req] ?? 0) + 1;` 改为 `if (misplaced && cell.beadColorIdx >= 0) misCount[cell.beadColorIdx] = (misCount[cell.beadColorIdx] ?? 0) + 1;`，对齐 `PowerupSystem` / `drawRandomPreferred` 按实际珠色匹配的契约。
+    2. 补真实 `BeadsGame` 盘面用例：令色 `C` 仅 1 颗错位珠落在目标色 `D` 格上，断言 `preferredColors` 选中 `C` 而非误计 `D`。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/powerup-inventory-and-hourglass.test.ts tests/powerups.test.ts`
+
+- [ ] **`T-Fix-04`（P1）— `usePowerup` 未消费 `onConsumePowerupInventory` 且老三件未发 `powerup_inventory_used` 埋点**：
+  - **目标文件**：`games/beads/src/game/beads-game.ts`（`usePowerup` L2847–L2876、`confirmPowerupBuy` L2931–L2956）、`games/beads/tests/powerup-inventory-and-hourglass.test.ts`。
+  - **修复要求**：
+    1. `BeadsGameOptions.onConsumePowerupInventory` 已声明覆盖全部 4 型，但 `usePowerup()` 从未调用且未发 `powerup_inventory_used`（将导致 Wave 3-B 壳层接线时跳过库存直弹购买确认）。
+    2. 在 `!this._replaySandbox && this._onConsumePowerupInventory` 已注入分支：先做零扣减非空检查（`pool.length > 0`；`trayRestore` 同时校验 `tray.length > 0`），通过后再调用 `this._onConsumePowerupInventory(type)`；返回 `true` 则走 `requestAuthorized` + `_applyPowerupUse` + 发出 `powerup_inventory_used({ type, levelId, mode: this._mode, source: 'inventory' })`；返回 `false` 则落入购买确认流程（且 `confirmPowerupBuy` 成功生效后补发 `source: 'purchase'`）。
+    3. 未注入 `onConsumePowerupInventory` 时保持原 `_powerups.request` 路径逐位不变，确保 `powerups.test.ts`（32/32）零改动全绿。
+    4. 补测老三件库存优先扣减、空盘/无合法目标零扣减拒用、库存为空回落购买确认、以及 `source: 'inventory' | 'purchase'` 埋点断言。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/powerup-inventory-and-hourglass.test.ts tests/powerups.test.ts tests/audio-dispatch.test.ts`

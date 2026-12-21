@@ -15,15 +15,15 @@
 - [x] 场景 1：`check:frozen-values` 三方对账 PASS。
 - [x] 场景 2：单型 `≤3`/总 `≤8`、溢出折 `20 豆/件`、7 日滚动周预算 `≤210 豆/周` 验证通过。
 - [x] 场景 3：Soft Cap、老档免费额度幂等迁移、CRDT 合并验证通过。
-- [x] 场景 4：定格沙漏触发、同关限 1 次、禅意禁用、余 `≤2s` 提醒验证通过。
-- [x] 场景 5：I-3 真实流逝判星与速度奖双补偿误差 `=== 0`。
+- [ ] 场景 4：定格沙漏触发、同关限 1 次、禅意禁用、余 `≤2s` 提醒验证通过。(待 T-Fix-02 收口：未起跑 `_clockArmed===false` 时沙漏提前空耗)
+- [ ] 场景 5：I-3 真实流逝判星与速度奖双补偿误差 `=== 0`。(待 T-Fix-01 收口：daily 分支漏减 `_freezeTotalSec` 且普通保命态 `_clearElapsed` 少算)
 - [x] 场景 6：I-5 `0.8s` 演出短冻结不计入 `freezeSec`、手动即止、限 2 次、零 streak 验证通过。
-- [x] 场景 7：老三件提质、匠人订单读 `usedCount`、双音效订阅、`powerup_inventory_used` 埋点转发验证通过。
+- [ ] 场景 7：老三件提质、匠人订单读 `usedCount`、双音效订阅、`powerup_inventory_used` 埋点转发验证通过。(待 T-Fix-03 收口错位珠色统计；待 T-Fix-04 收口老三件 `onConsumePowerupInventory` 与 `powerup_inventory_used` 埋点)
 - [x] 场景 8：`sim-powerup-2a.mjs` 全库 207 关 0 违例；`powerups.test.ts`、`ui-golden` **15/15**、`bead-style-seal` **12/12** 零改动全绿。
 
 ## 4. 门禁与收尾
 - [x] 定向 Vitest 全绿（贴出套件数与用例数）。
 - [x] `node tools/scripts/sim-powerup-2a.mjs` 退出码 `0`（贴出 `SIM_2A_JSON`）。
 - [x] `pnpm run framework:sync:check` 与 `pnpm run check:frozen-values` PASS。
-- [x] `pnpm run verify` 结果如实披露（若仅 `check:cocos-mask` 因既有旧构建产物 FAIL 按 K-243 如实记为 `26/27 PASS`）。实测 **27/27 全 PASS**，`check:cocos-mask` 未触发该情形。
+- [ ] `pnpm run verify` 结果如实披露（若仅 `check:cocos-mask` 因既有旧构建产物 FAIL 按 K-243 如实记为 `26/27 PASS`）。_一轮盲审实测 **26/27 PASS / 0 WARN / 0 SKIP / 1 FAIL**（唯一 FAIL 为既有陈旧构建产物 `check:cocos-mask` 缺 `ui_btn_side_wood_normal` / `ui_btn_dialog_close`），返工时按 K-243 如实口径更新。_
 - [x] `node tools/scripts/check-tasks.mjs` 与 `node tools/scripts/check-ide-links.mjs` PASS。
