@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "43554e000cf8a9f55c60131459b34308a40d92bdd1d9fc12bea2831f79e085fb",
+      "sha256": "3c36508423871e84f3eb3b34b464cb99d782f3627504eec57a37d91249960b38",
       "tier": "normal",
       "sections": [
         {
@@ -15270,17 +15270,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 108474,
-      "lines": 624,
-      "sha256": "5ff45a5def954c7acf0a723b2823ab46238802e7a41e13846d5c4e497eeb4388",
+      "tokens": 109150,
+      "lines": 626,
+      "sha256": "3785fed979368c3ee46401ba59c8321682c41abbf78bf74aa8773cfe02ef66f0",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 625,
-          "tokens": 108455,
+          "endLine": 627,
+          "tokens": 109132,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15450,8 +15450,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 621,
-          "tokens": 102682,
+          "endLine": 623,
+          "tokens": 103359,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15462,8 +15462,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 622,
-          "endLine": 625,
+          "startLine": 624,
+          "endLine": 627,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -166672,17 +166672,17 @@
     },
     {
       "path": "production/specs/beads-v4-urgent-hint-vfx-ui/checklist.md",
-      "tokens": 556,
-      "lines": 28,
-      "sha256": "ec723eba5efeee74036306bf1fe0e3e48acb238919e935ffcc762e52b0927d25",
+      "tokens": 1390,
+      "lines": 38,
+      "sha256": "1fdd22c7f819dee72a292894965eea125b08ef78634447ddde89123052961036",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Wave 1-B · 告急宽光晕两段递进、E1–E3 增强与 M5 进度条",
           "level": 1,
           "startLine": 1,
-          "endLine": 29,
-          "tokens": 531,
+          "endLine": 38,
+          "tokens": 1365,
           "summary": "关联：production/specs/beads-v4-urgent-hint-vfx-ui/spec.md ｜ ta",
           "keywords": [
             "Checklist",
@@ -166699,7 +166699,7 @@
           "startLine": 5,
           "endLine": 11,
           "tokens": 138,
-          "summary": "[ ] 已确认 WXG-T-1349 已合并在当前 Base Commit 之前",
+          "summary": "[x] 已确认 WXG-T-1349 已合并在当前 Base Commit 之前",
           "keywords": [
             "WXG",
             "Base",
@@ -166713,7 +166713,7 @@
           "startLine": 12,
           "endLine": 17,
           "tokens": 98,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -166729,7 +166729,7 @@
           "startLine": 18,
           "endLine": 23,
           "tokens": 130,
-          "summary": "[ ] tests/v4-urgent-hint-vfx-ui.test.ts 覆盖优先级栈、双钳位、两段摇晃、色盲联动",
+          "summary": "[x] tests/v4-urgent-hint-vfx-ui.test.ts 覆盖优先级栈、双钳位、两段摇晃、色盲联动",
           "keywords": [
             "tests",
             "urgent",
@@ -166745,7 +166745,7 @@
           "startLine": 24,
           "endLine": 29,
           "tokens": 93,
-          "summary": "[ ] pnpm run framework:sync 且 framework:sync:check 通过",
+          "summary": "[x] pnpm run framework:sync 且 framework:sync:check 通过",
           "keywords": [
             "pnpm",
             "run",
@@ -166753,6 +166753,22 @@
             "sync",
             "check",
             "框架镜像与收"
+          ]
+        },
+        {
+          "anchor": "§5 执行端自验记录（Qoder / 2026-12-21 · base `320abb6f5`）",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 38,
+          "tokens": 814,
+          "summary": "施工面（仅 spec.md §4 白名单）：games/beads/src/view/{bead-outline,sce",
+          "keywords": [
+            "320abb6f5",
+            "§4",
+            "Qoder",
+            "base",
+            "abb6f5",
+            "spec"
           ]
         }
       ]
@@ -167040,7 +167056,7 @@
       "path": "production/specs/beads-v4-urgent-hint-vfx-ui/tasks.md",
       "tokens": 1408,
       "lines": 61,
-      "sha256": "0eea12fefdfc96006107c18714d0584901e7717e33465d169e3fbe8596ff28bb",
+      "sha256": "25a392aaec9dd4c536e0d19dd03f1376dd436b38d056b7bea07a3abc34bc7f69",
       "tier": "normal",
       "sections": [
         {
@@ -167081,7 +167097,7 @@
           "startLine": 15,
           "endLine": 52,
           "tokens": 943,
-          "summary": "[ ] Task 1: 纯函数包络与配置扩展（bead-outline / scene-vfx / rank-panel",
+          "summary": "[x] Task 1: 纯函数包络与配置扩展（bead-outline / scene-vfx / rank-panel",
           "keywords": [
             "Tasks",
             "Task",
