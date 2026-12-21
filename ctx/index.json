@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "dab26b683016886d3bc2312b182ef644bb2af8ffcc5d9a7253e6faedcdfc18d0",
+      "sha256": "360a9d9d213a0c615ff5779a24e0f36bce5654654cb313c842e3365fbdda86ec",
       "tier": "normal",
       "sections": [
         {
@@ -167379,17 +167379,17 @@
     },
     {
       "path": "production/specs/beads-v4-iron-ritual-and-view-lod/tasks.md",
-      "tokens": 1807,
-      "lines": 63,
-      "sha256": "08b639697c5bba356b25ac776412520c197acf87f8afc2d67fcc9025be88bdfc",
+      "tokens": 3666,
+      "lines": 97,
+      "sha256": "57b1cf078418b594545fdc1a0b6a87db59cea5584a6c71e71383a9eda9c95b29",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 独立美化轨 · v4.6 过关烫豆四拍仪式与视图防线",
           "level": 1,
           "startLine": 1,
-          "endLine": 64,
-          "tokens": 1784,
+          "endLine": 98,
+          "tokens": 3643,
           "summary": "关联 Spec：production/specs/beads-v4-iron-ritual-and-view-lod/s",
           "keywords": [
             "Tasks",
@@ -167442,8 +167442,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 61,
-          "endLine": 64,
-          "tokens": 38,
+          "endLine": 98,
+          "tokens": 1897,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
