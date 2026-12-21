@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "6bb01cef0b1ac4ac7976761b6fd17d5bcedfd6719c9ef7d40b62360c1610117f",
+      "sha256": "cf8bb6947d16e5339b18e969a0a104715b960658733c51304883c63520bf2e45",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 650217 17507 normal",
+          "summary": "1 production/TASKS-DETAIL.md 650769 17513 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "a1e281278655a176189a65c0bbc70d3f1339c74f75c8bea6b33abe8c4e8eb367",
+      "sha256": "e518cd9114d085d9adb06e1ee3fa3847bf2cdd0d94812f87404782b99cdb7906",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 633 行 / 203626 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 634 行 / 203911 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+634 · §待排（backlog，无号，立项时领取…=604+31",
+          "summary": "§WXG 任务台账（SSOT）=1+635 · §待排（backlog，无号，立项时领取…=605+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17507 行 / 650217 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17513 行 / 650769 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17508 · §WXG-T-1349=17422+7 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17514 · §WXG-T-1350=17429+7 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84319,17 +84319,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 650217,
-      "lines": 17507,
-      "sha256": "16ab4cf442a561d92fe0bf9cdb788eec75d0823ae30fdf2c561d3e452f18b212",
+      "tokens": 650769,
+      "lines": 17513,
+      "sha256": "da4455e849f3d784c5124948ec1589d93cea7796c12d11b97f54b356cbe70a3b",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17508,
-          "tokens": 650200,
+          "endLine": 17514,
+          "tokens": 650752,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105891,9 +105891,9 @@
           "anchor": "§WXG-T-1356",
           "level": 2,
           "startLine": 17479,
-          "endLine": 17483,
-          "tokens": 324,
-          "summary": "目标与范围：Wave 3 · 2A 期纯工程代码（依赖 WXG-T-1360 Wave 2-B2 完结，消费 WXG-T",
+          "endLine": 17484,
+          "tokens": 492,
+          "summary": "目标与范围：Wave 3-A · 道具库存化、定格沙漏引擎、老三件提质与 207 关仿真（用户 2026-12-21 拍",
           "keywords": [
             "WXG",
             "Wave"
@@ -105902,10 +105902,10 @@
         {
           "anchor": "§WXG-T-1357",
           "level": 2,
-          "startLine": 17484,
-          "endLine": 17488,
+          "startLine": 17485,
+          "endLine": 17489,
           "tokens": 181,
-          "summary": "目标与范围：Wave 4 · 3 期纯工程代码（依赖 WXG-T-1356，紧接 2A 提前回收早期豆子；程序化 0 P",
+          "summary": "目标与范围：Wave 4 · 3 期纯工程代码（依赖 WXG-T-1361，紧接 2A 提前回收早期豆子；程序化 0 P",
           "keywords": [
             "WXG",
             "Wave"
@@ -105914,8 +105914,8 @@
         {
           "anchor": "§WXG-T-1358",
           "level": 2,
-          "startLine": 17489,
-          "endLine": 17493,
+          "startLine": 17490,
+          "endLine": 17494,
           "tokens": 144,
           "summary": "目标与范围：Wave 5 · 2B 期纯工程代码（依赖 WXG-T-1356 经济读数；0 Figma / 0 新音效；",
           "keywords": [
@@ -105927,8 +105927,8 @@
         {
           "anchor": "§WXG-T-1359",
           "level": 2,
-          "startLine": 17494,
-          "endLine": 17500,
+          "startLine": 17495,
+          "endLine": 17501,
           "tokens": 952,
           "summary": "目标与范围：Wave 2-B1 · 对局侧 E4–E6 寻珠三拍并发提速、局内 6 引导泡与道具栏显隐（用户 2026-",
           "keywords": [
@@ -105939,10 +105939,22 @@
         {
           "anchor": "§WXG-T-1360",
           "level": 2,
-          "startLine": 17501,
-          "endLine": 17508,
+          "startLine": 17502,
+          "endLine": 17509,
           "tokens": 1312,
           "summary": "目标与范围：Wave 2-B2 · 主界面渐进显隐、展厅双页签、结算升级与壳层总装（用户 2026-12-21 拍板 Q",
+          "keywords": [
+            "WXG",
+            "Wave"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1361",
+          "level": 2,
+          "startLine": 17510,
+          "endLine": 17514,
+          "tokens": 381,
+          "summary": "目标与范围：Wave 3-B · 4 槽道具栏 UI、M2 青瓷冻结态、WXG-T-1354 图标双端接线与壳层总装（用",
           "keywords": [
             "WXG",
             "Wave"
@@ -105952,17 +105964,17 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 203626,
-      "lines": 633,
-      "sha256": "fd875e20a0219be153120a82666b95fe3ae1a77786114841ae0727ea266bfffd",
+      "tokens": 203911,
+      "lines": 634,
+      "sha256": "b9f6e5aff9e4d24fd79976a655c4e7932632e81d36c8e71d296c2ff25d7795ea",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 634,
-          "tokens": 203618,
+          "endLine": 635,
+          "tokens": 203902,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -105975,8 +105987,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 604,
-          "endLine": 634,
+          "startLine": 605,
+          "endLine": 635,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -167836,6 +167848,381 @@
             "wxgame",
             "handoff",
             "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-v4-powerup-inventory-and-hourglass/checklist.md",
+      "tokens": 755,
+      "lines": 29,
+      "sha256": "e9d73feaf7791f814dc5226858ad6adbf432670512fb00ee83d503abde972c62",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist — beads-v4-powerup-inventory-and-hourglass (`WXG-T-1356`)",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 30,
+          "tokens": 737,
+          "summary": "",
+          "keywords": [
+            "WXG-T-1356",
+            "Checklist",
+            "beads",
+            "powerup",
+            "inventory",
+            "and"
+          ]
+        },
+        {
+          "anchor": "§1 范围与工程铁律",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 7,
+          "tokens": 156,
+          "summary": "[ ] 仅改动 spec.md §3 硬白名单文件；零触碰视图文件、powerup-layout.ts、beads-sh",
+          "keywords": [
+            "§3",
+            "spec",
+            "powerup",
+            "layout",
+            "beads",
+            "范围与工程铁"
+          ]
+        },
+        {
+          "anchor": "§2 真源与兼容防线（A1/A2/A3=A）",
+          "level": 2,
+          "startLine": 8,
+          "endLine": 13,
+          "tokens": 152,
+          "summary": "[ ] systems-index.md §3.6 升至 v2.37，锁定 POWERUP_BUY_PRICE_HOUR",
+          "keywords": [
+            "§3.6",
+            "systems",
+            "index",
+            "POWERUP_BUY_PRICE_HOUR",
+            "真源与兼容防"
+          ]
+        },
+        {
+          "anchor": "§3 验收场景（spec §5）",
+          "level": 2,
+          "startLine": 14,
+          "endLine": 23,
+          "tokens": 260,
+          "summary": "[ ] 场景 1：check:frozen-values 三方对账 PASS。",
+          "keywords": [
+            "§5",
+            "spec",
+            "check",
+            "frozen",
+            "values",
+            "PASS"
+          ]
+        },
+        {
+          "anchor": "§4 门禁与收尾",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 30,
+          "tokens": 131,
+          "summary": "[ ] 定向 Vitest 全绿（贴出套件数与用例数）。",
+          "keywords": [
+            "Vitest",
+            "门禁与收尾"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-v4-powerup-inventory-and-hourglass/spec.md",
+      "tokens": 5037,
+      "lines": 173,
+      "sha256": "aacabd2a39cdf96cb78386806fdf321f0a0d51beeb1712f5c78ed1a08c5a7c3b",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Feature Spec — beads-v4-powerup-inventory-and-hourglass",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 174,
+          "tokens": 5022,
+          "summary": "Task ID: WXG-T-1356（Wave 3-A；拆出 Wave 3-B = WXG-T-1361）",
+          "keywords": [
+            "Feature",
+            "Spec",
+            "beads",
+            "powerup",
+            "inventory",
+            "and"
+          ]
+        },
+        {
+          "anchor": "§1 背景与目标",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 24,
+          "tokens": 290,
+          "summary": "WXG-T-1360 已闭合 Wave 2（渐进 UI + 学徒轨壳层总装）。按用户拍板 A1=A，Wave 3 拆分为",
+          "keywords": [
+            "WXG",
+            "Wave",
+            "背景与目标"
+          ]
+        },
+        {
+          "anchor": "§2 详细契约",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 118,
+          "tokens": 3052,
+          "summary": "",
+          "keywords": [
+            "详细契约"
+          ]
+        },
+        {
+          "anchor": "§2.1 `systems-index.md §3.6` v2.37 原子真源与 `tuning/gameplay.ts`",
+          "level": 3,
+          "startLine": 27,
+          "endLine": 51,
+          "tokens": 502,
+          "summary": "保持现役 POWERUP_TYPES = ['windowRestore', 'randomRestore', 'tra",
+          "keywords": [
+            "systems-index.md §3.6",
+            "tuning/gameplay.ts",
+            "§3.6",
+            "systems",
+            "index",
+            "tuning"
+          ]
+        },
+        {
+          "anchor": "§2.2 道具库存化纯模块 `games/beads/src/systems/powerup-inventory.ts`（新建）",
+          "level": 3,
+          "startLine": 52,
+          "endLine": 65,
+          "tokens": 616,
+          "summary": "铁律：纯函数，零引擎/DOM/存档/Date.now()/Math.random()（L2–L5）；时间窗口一律以 da",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "systems",
+            "powerup",
+            "inventory"
+          ]
+        },
+        {
+          "anchor": "§2.3 `games/beads/src/systems/powerups.ts` 扩展（老三件提质 + 沙漏计数）",
+          "level": 3,
+          "startLine": 66,
+          "endLine": 76,
+          "tokens": 402,
+          "summary": "1. 保留 POWERUP_LABELS 三键不变，新增 ALL_POWERUP_LABELS: Readonly<Re",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "systems",
+            "powerups",
+            "POWERUP_LABELS"
+          ]
+        },
+        {
+          "anchor": "§2.4 核心运行时、音效、埋点、快照与存档 CRDT",
+          "level": 3,
+          "startLine": 77,
+          "endLine": 107,
+          "tokens": 1249,
+          "summary": "1. games/beads/src/game/beads-game-types.ts：",
+          "keywords": [
+            "CRDT",
+            "games",
+            "beads",
+            "src",
+            "game",
+            "types"
+          ]
+        },
+        {
+          "anchor": "§2.5 207 关仿真脚本 `tools/scripts/sim-powerup-2a.mjs`（新建）",
+          "level": 3,
+          "startLine": 108,
+          "endLine": 118,
+          "tokens": 170,
+          "summary": "遍历全库 207 关（直读 levels-data.ts 或 manifest.json）：",
+          "keywords": [
+            "tools/scripts/sim-powerup-2a.mjs",
+            "tools",
+            "scripts",
+            "sim",
+            "powerup",
+            "mjs"
+          ]
+        },
+        {
+          "anchor": "§3 硬白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 119,
+          "endLine": 155,
+          "tokens": 453,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "硬白名单"
+          ]
+        },
+        {
+          "anchor": "§允许新增（3 文件）",
+          "level": 3,
+          "startLine": 121,
+          "endLine": 125,
+          "tokens": 37,
+          "summary": "games/beads/src/systems/powerup-inventory.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "systems",
+            "powerup",
+            "inventory"
+          ]
+        },
+        {
+          "anchor": "§允许修改（15 文件 + 自动同步镜像 + `tasks.md`/`checklist.md`）",
+          "level": 3,
+          "startLine": 126,
+          "endLine": 145,
+          "tokens": 229,
+          "summary": "games/beads/design/gdd/systems-index.md",
+          "keywords": [
+            "tasks.md",
+            "checklist.md",
+            "tasks",
+            "checklist",
+            "games",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§严禁修改",
+          "level": 3,
+          "startLine": 146,
+          "endLine": 155,
+          "tokens": 147,
+          "summary": "所有视图文件（games/beads/src/view/、powerup-layout.ts）——留给 WXG-T-13",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "powerup",
+            "layout"
+          ]
+        },
+        {
+          "anchor": "§4 Out of Scope（本单不做）",
+          "level": 2,
+          "startLine": 156,
+          "endLine": 163,
+          "tokens": 127,
+          "summary": "WXG-T-1361（Wave 3-B）：4 槽紧凑道具栏 UI、M2 暖木青瓷冻结态、盘缘唯一优先级栈顶、WXG-T-",
+          "keywords": [
+            "Out",
+            "Scope",
+            "WXG",
+            "Wave",
+            "本单不做"
+          ]
+        },
+        {
+          "anchor": "§5 验收场景（8 Scenarios）",
+          "level": 2,
+          "startLine": 164,
+          "endLine": 174,
+          "tokens": 602,
+          "summary": "1. §3.6 v2.37 三方对账：systems-index.md、tuning/gameplay.ts 与测试对 ",
+          "keywords": [
+            "§3.6",
+            "Scenarios",
+            "systems",
+            "index",
+            "tuning",
+            "gameplay"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-v4-powerup-inventory-and-hourglass/tasks.md",
+      "tokens": 1500,
+      "lines": 50,
+      "sha256": "f53dca1073d9e4e85defa46e54b9ae9f2fd87f767cd185e3f02facccc28d2112",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks — beads-v4-powerup-inventory-and-hourglass (`WXG-T-1356`)",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 51,
+          "tokens": 1483,
+          "summary": "",
+          "keywords": [
+            "WXG-T-1356",
+            "Tasks",
+            "beads",
+            "powerup",
+            "inventory",
+            "and"
+          ]
+        },
+        {
+          "anchor": "§可直接粘贴给执行端的启动 Prompt（`wxgame-handoff-exec`）",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 23,
+          "tokens": 474,
+          "summary": "",
+          "keywords": [
+            "wxgame-handoff-exec",
+            "Prompt",
+            "wxgame",
+            "handoff",
+            "exec",
+            "可直接粘贴给"
+          ]
+        },
+        {
+          "anchor": "§原子任务拆解（按序执行）",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 47,
+          "tokens": 949,
+          "summary": "[ ] T1 — 真源修订 systems-index.md §3.6 v2.37 与 tuning/gameplay.",
+          "keywords": [
+            "§3.6",
+            "systems",
+            "index",
+            "tuning",
+            "gameplay",
+            "原子任务拆解"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 48,
+          "endLine": 51,
+          "tokens": 20,
+          "summary": "_（待盲审按需追加 T-Fix-*；当前无条目。）_",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue"
           ]
         }
       ]
