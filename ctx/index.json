@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "9164df568719db7d8c7dbaf1496f122cff160b2aa585d40d972f721b025c9490",
+      "sha256": "872033241c2f4b5b417847bd0b57c711c7cf608b0830aa6761bad05e80344ba3",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 646921 17488 normal",
+          "summary": "1 production/TASKS-DETAIL.md 647063 17489 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "f321f36c6431adb8cbe202b868a86f59af6599c674ae47e62802866944b9d1f1",
+      "sha256": "82533c54f788d4b4843a9d8d6cd34e41aa59bc46c89dcacffb98fde61644d0c4",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 631 行 / 202576 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 631 行 / 202609 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17488 行 / 646921 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17489 行 / 647063 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17489 · §WXG-T-1347=17410+7 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17490 · §WXG-T-1347=17410+7 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84319,17 +84319,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 646921,
-      "lines": 17488,
-      "sha256": "947585bfedd55f8534a058f1a9e248b5de99f20c01c303d680d279536f814b34",
+      "tokens": 647063,
+      "lines": 17489,
+      "sha256": "62593805f13211eca8643f223447b76ff06d0b1e4aa203d2d96d05b18d023b07",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17489,
-          "tokens": 646904,
+          "endLine": 17490,
+          "tokens": 647046,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105877,9 +105877,9 @@
           "anchor": "§WXG-T-1355",
           "level": 2,
           "startLine": 17461,
-          "endLine": 17474,
-          "tokens": 1095,
-          "summary": "名称：beads·音频音效轨：定格沙漏与学徒晋升手作真采样批 · 状态：✅ 完成（2026-12-21 · 盲审返工 T",
+          "endLine": 17475,
+          "tokens": 1238,
+          "summary": "名称：beads·音频音效轨：定格沙漏与学徒晋升手作真采样批 · 状态：✅ 完成（2026-12-21 · 二次盲审 P",
           "keywords": [
             "WXG",
             "beads"
@@ -105888,8 +105888,8 @@
         {
           "anchor": "§WXG-T-1356",
           "level": 2,
-          "startLine": 17475,
-          "endLine": 17479,
+          "startLine": 17476,
+          "endLine": 17480,
           "tokens": 222,
           "summary": "目标与范围：Wave 3 · 2A 期纯工程代码（依赖 WXG-T-1351，消费 WXG-T-1354 图标与 WXG",
           "keywords": [
@@ -105900,8 +105900,8 @@
         {
           "anchor": "§WXG-T-1357",
           "level": 2,
-          "startLine": 17480,
-          "endLine": 17484,
+          "startLine": 17481,
+          "endLine": 17485,
           "tokens": 181,
           "summary": "目标与范围：Wave 4 · 3 期纯工程代码（依赖 WXG-T-1356，紧接 2A 提前回收早期豆子；程序化 0 P",
           "keywords": [
@@ -105912,8 +105912,8 @@
         {
           "anchor": "§WXG-T-1358",
           "level": 2,
-          "startLine": 17485,
-          "endLine": 17489,
+          "startLine": 17486,
+          "endLine": 17490,
           "tokens": 144,
           "summary": "目标与范围：Wave 5 · 2B 期纯工程代码（依赖 WXG-T-1356 经济读数；0 Figma / 0 新音效；",
           "keywords": [
@@ -105926,9 +105926,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 202576,
+      "tokens": 202609,
       "lines": 631,
-      "sha256": "4a71c8d24b3fd596b8f8c8b1c5ef61608797d3a3452a93e0a09f739240f67d45",
+      "sha256": "4791a318f8d4f7ced6464391f6e55ce6654cd6cc3189f43e14b1bcf89c392db9",
       "tier": "hot",
       "sections": [
         {
@@ -105936,7 +105936,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 632,
-          "tokens": 202567,
+          "tokens": 202600,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -166319,17 +166319,17 @@
     },
     {
       "path": "production/specs/beads-v4-hourglass-and-ritual-sfx/checklist.md",
-      "tokens": 1286,
-      "lines": 33,
-      "sha256": "b2cde1961d402c95d7361b44a1b38ba485aef230186a93bb095ff0bd58c8ed5e",
+      "tokens": 1624,
+      "lines": 40,
+      "sha256": "9ebd29f5030f5920a822e9fb2f8f93328612f5b3ac406ccf2d39fb229013af1c",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 独立音频音效轨 · 定格沙漏与学徒晋升手作真采样批",
           "level": 1,
           "startLine": 1,
-          "endLine": 34,
-          "tokens": 1259,
+          "endLine": 41,
+          "tokens": 1597,
           "summary": "关联：production/specs/beads-v4-hourglass-and-ritual-sfx/spec.m",
           "keywords": [
             "Checklist",
@@ -166399,6 +166399,20 @@
             "Fix",
             "sfx_hourglass_thaw",
             "盲审返工"
+          ]
+        },
+        {
+          "anchor": "§5 二次盲审结案（PASS · 2026-12-21）",
+          "level": 2,
+          "startLine": 35,
+          "endLine": 41,
+          "tokens": 324,
+          "summary": "[x] 二次盲审 Verdict：PASS（零 P0 / 零 P1 / 零 P2；审阅返工提交 ee2f1cf2f，范围",
+          "keywords": [
+            "PASS",
+            "Verdict",
+            "ee2f1cf2f",
+            "二次盲审结案"
           ]
         }
       ]

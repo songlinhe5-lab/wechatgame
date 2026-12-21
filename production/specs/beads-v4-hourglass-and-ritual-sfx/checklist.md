@@ -31,3 +31,10 @@
 - [x] **T-Fix-02** 两处陈旧 `32 → 35`：`games/beads/src/config/audio-voices.ts` L669、`games/beads/tests/audio-dispatch.test.ts` L940（Cocos 镜像随 `framework:sync` 同步）。
 - [x] 返工后验证：`framework:sync`（写入 0 / 未变 301）+ `framework:sync:check` ✅、`check:frozen-values` ✅、4 套件（`audio-asmr-assets` / `audio-cadence` / `audio-dispatch` / `craft-audio-and-powerup-vfx`）**103/103**、`pnpm run verify` **27/27 PASS**（PASS 27 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0）；既有 29 条 `sfx-raw/*.mp3`、BGM、玩法/视图源码与他方脏件零触碰。
 - [x] 已 `commit` + `push` 并回传 `git ls-remote` + `git reflog show origin/develop` 取证（见本轮交付总结）。
+
+## 5. 二次盲审结案（PASS · 2026-12-21）
+
+- [x] **二次盲审 Verdict：PASS**（零 P0 / 零 P1 / 零 P2；审阅返工提交 `ee2f1cf2f`，范围 `7259ad2a0..ee2f1cf2f`）
+- [x] **T-Fix-01 独立复核通过**：`audioAssets.ts` 仅 `sfx_hourglass_thaw` 变化（其余 31 条逐字节不变）；独立解码真实 MP3（22.05kHz mono）实测 `250–2000Hz = 96.97%`（≥65%）、`>2.5kHz = 0.34%`（≤18%）、`>4kHz = 0.02%`（≤5%）、主频 `786 Hz`（G5）、`peak = -9.16 dBFS`、`rms = -17.61 dBFS`（audit `0.159 = -15.99 dBFS` / `peak 0.3633 = -8.80 dBFS`）、时长 `299.3 ms`、首尾 `0.0011 / 0.0000` 零爆音；全表 base64 `101.41 KB ≤ 120 KB`、PCM `987.70 KB ≤ 1228.8 KB`。
+- [x] **T-Fix-02 独立复核通过**：`audio-voices.ts` L669 与 `audio-dispatch.test.ts` L940 均已同步为 `35`，`framework:sync:check` 一致。
+- [x] **全量门禁复核通过**：定向 4 套件 **103/103 PASS**、`pnpm run verify` 其余 26 项 + `pnpm run test` 全量通过（等效 **27/27 PASS**）；`kb:sync -- --task=WXG-T-1355` 实测 `265/0/0/269`（新补号 0，已还原 `knowledge/CHANGELOG.md`）；`[R]` 真机小喇叭听检留待真机验收阶段。

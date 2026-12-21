@@ -17460,13 +17460,14 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1355
 
-- **名称**：beads·音频音效轨：定格沙漏与学徒晋升手作真采样批 · **状态**：✅ **完成（2026-12-21 · 盲审返工 T-Fix-01/02 已清，待复审）**
+- **名称**：beads·音频音效轨：定格沙漏与学徒晋升手作真采样批 · **状态**：✅ **完成（2026-12-21 · 二次盲审 PASS）**
 - **执行结果（A05-24 六方原子批 `32→35`，`systems-index.md` v2.35）**：
   - 3 条新音效（22.05kHz / 24kbps 烧入 `audioAssets.ts`）：`sfx_powerup_hourglass` **439.7ms** / 2.1 KB b64 / peak −7.9 dBFS / rms −15.7 dBFS（ElevenLabs 云端生成 3 次均 >99% 能量落在 3.8kHz 以上，不符 K-250 小喇叭可闻与「忌尖锐高频」⇒ 按 spec 回退确定性 DSP 配方）；`sfx_hourglass_thaw` **299.3ms** / 1.5 KB b64 / audit peak 0.3633（−8.80 dBFS）、rms 0.159（−15.99 dBFS）/ 真实解码 MP3 实测 250–2000Hz **97.1%** / >2.5kHz **0.4%** / >4kHz **0.0%**、主频 782.8Hz（G5）、rms −17.61 dBFS / peak −9.19 dBFS、首尾零爆音（T-Fix-01 返工：改写 `gen-sfx-cloud.mjs` 提示词重跑云端 2 轮仍不达时长/响度窗 ⇒ 与 `sfx_powerup_hourglass` 同口径回退 `RECIPES.sfx_hourglass_thaw`：renderClip 44.1kHz/250ms → 尾部垫静音至 450ms → lame 128kbps raw，烧入命令 `gen-sfx.mjs --raw-lowpass --kbps 24 --raw-trim "sfx_powerup_sieve=3.2,sfx_hourglass_thaw=0.88"`，其余 31 条资产零变化）；`sfx_apprentice_rankup` **451.4ms** / 2.1 KB b64 / rms −19.9 dBFS（ElevenLabs 真采样）。
   - 六方同步：`audio-events.md §1`（32→35，32 SFX + 3 BGM）、`systems-index.md §3.12` + `systems-index-changelog.md` v2.35、`tuning/audio.ts`（3 个新 `AUDIO_CLIP_*`，`AUDIO_CLIP_TOTAL = 35`）、`audio-voices.ts`（回退 `VOICE_TABLE` 3 条）、`audioAssets.ts`、`tests/audio-*.test.ts`（`SPEC_CLIPS` 35 条 / `AUDIO_ASSETS` 32 条 / `DURATION_CAP_MS` 3 条）。旧批次后备断言 `tests/craft-audio-and-powerup-vfx.test.ts` 的 `AUDIO_CLIP_TOTAL = 32` 按先例 `e5ce26149` 同步至 35（白名单外最小断言同步，供盲审知悉）。T-Fix-02：`audio-voices.ts` L669 与 `audio-dispatch.test.ts` L940 两处陈旧 `32` 同步为 `35`（Cocos 镜像随 `framework:sync` 同步）。
   - 预算：全表 base64 **101.4 KB / 120 KB**、解码 PCM **987.7 KB / 1228.8 KB**；3 条新 DSP 配方反刺耳门本地预检 hi4 ≈0%、已纳入 `CORE_RITUAL`。
   - 门禁：`framework:sync` + `framework:sync:check` ✅、`check:frozen-values` ✅、`check:links` ✅、`check:tasks` ✅、T-Fix 返工定向 4 套件（`audio-asmr-assets` / `audio-cadence` / `audio-dispatch` / `craft-audio-and-powerup-vfx`）**103/103**；`pnpm run verify` **27/27 PASS**（PASS 27 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0）。
   - 来源与素材：原始素材落 `games/beads/audio/sfx-raw/`（仓内既定目录）；`sfx_apprentice_rankup` 为 ElevenLabs 真采样，`sfx_powerup_hourglass` 与 `sfx_hourglass_thaw` 为确定性 DSP 配方回退并已在 changelog v2.35 / audio-events 注明。
+  - **二次盲审结案（2026-12-21 · PASS · 零 P0/P1/P2）**：独立复审 `7259ad2a0..ee2f1cf2f`，`sfx_hourglass_thaw` 真实解码 MP3 实测 250–2000Hz 96.97% / >2.5kHz 0.34% / >4kHz 0.02% / peak -9.16 dBFS / rms -17.61 dBFS / 299.3ms / 零爆音，其余 31 条零变更；全表 base64 101.41 KB / PCM 987.70 KB；定向 4 套件 103/103 + 全量 27/27 门禁全绿；`kb:sync` 实测 `265/0/0/269`；已可由 `WXG-T-1351`（`sfx_apprentice_rankup`）与 `WXG-T-1356`（`sfx_powerup_hourglass`/`sfx_hourglass_thaw`）消费。
   - `[R]` 真机小喇叭听检待做。
 - **目标与范围**：独立音频音效生成轨（Base `4b93577fa6f79da10c937e15992c029f75b9d8c8`，与 `1349/1352/1354` 文件白名单 100% 互斥可立即并行）。
 - **交接资产**：`production/specs/beads-v4-hourglass-and-ritual-sfx/{spec,tasks,checklist}.md`。
