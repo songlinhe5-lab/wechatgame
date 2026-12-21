@@ -768,6 +768,23 @@ describe('T-Fix-04 老三件库存优先腿与埋点', () => {
     };
     expect(h.game.usePowerup('trayRestore')).toBe(false);
     expect(calls).toBe(0);
+    // `[WXG-T-1356 · T-Fix-05]` 空托盘 ⇒ 施放必 no-op：既不扣库存也**绝不弹购买确认**。
+    expect(priv(h)._pendingBuy).toBeNull();
+  });
+
+  it('[T-Fix-05] confirmPowerupBuy trayRestore 托盘空 ⇒ 零扣豆拒用（防静默扣豆）', () => {
+    const h = createBeadsHarness({ noAssemble: true, levels: [simpleTestLevel()], saveKey: 'fix5.confirm.notray' });
+    buildMisplaced(h, 2); // 错位非空（pool 腿过），但 noAssemble ⇒ tray 空
+    let purchases = 0;
+    priv(h)._onPowerupPurchase = () => {
+      purchases += 1;
+      return true;
+    };
+    // 绕过 usePowerup 直接置确认态（模拟弹窗已开后再走到扣豆腿的时序）。
+    priv(h)._pendingBuy = 'trayRestore';
+    expect(h.game.confirmPowerupBuy()).toBe(false);
+    expect(purchases).toBe(0); // 扣豆腿未被调用
+    expect(priv(h)._pendingBuy).toBeNull(); // 关窗
   });
 
   it('库存拒绝 ⇒ 回落豆购确认；confirm 生效后 source:purchase 埋点', () => {

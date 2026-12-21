@@ -2856,8 +2856,12 @@ export class BeadsGame {
     // ⛔ 影子重演不进本腿；未注入时原 `_powerups.request` 免费腿逐位不变。
     if (!this._replaySandbox && this._onConsumePowerupInventory) {
       const inputs = this._powerupInputs();
+      // `[WXG-T-1356 · T-Fix-05]` `castable` 补齐 `empties` 腿：托盘空 / 盘面无空格
+      // ⇒ 施放必 no-op ⇒ 拒用且**绝不弹购买确认**（防确认腿静默扣豆）。
       const castable =
-        pool.length > 0 && (type !== 'trayRestore' || (inputs.tray?.length ?? 0) > 0);
+        pool.length > 0 &&
+        (type !== 'trayRestore' ||
+          ((inputs.tray?.length ?? 0) > 0 && (inputs.empties?.length ?? 0) > 0));
       if (castable && this._onConsumePowerupInventory(type) === true) {
         const invOutcome = this._powerups.requestAuthorized(type, pool, inputs);
         if (invOutcome.kind === 'used') {
@@ -2873,8 +2877,8 @@ export class BeadsGame {
           return true;
         }
       }
-      // 库存未放行 / 空盘 ⇒ 购买确认（exhausted 同款闸门口径）。
-      if (pool.length === 0 || !this._powerups.canPurchase(type)) {
+      // 库存未放行 / 不可施放（含 trayRestore 空托盘）⇒ 购买确认（exhausted 同款闸门口径）。
+      if (!castable || !this._powerups.canPurchase(type)) {
         this._showHint(POWERUP_BUY_DENIED_HINT, 0, 'warning');
         return false;
       }
@@ -2970,7 +2974,14 @@ export class BeadsGame {
       return false;
     }
     const pool = this._misplacedBeads();
-    if (pool.length === 0 || !this._powerups.canPurchase(type) || !this._onPowerupPurchase) {
+    // `[WXG-T-1356 · T-Fix-05]` 扣豆前先验 `castable`（与 {@link usePowerup} 库存优先腿
+    // 同口径）：trayRestore 托盘空 / 无落点 ⇒ 关窗零扣豆拒用，⛔ 静默扣豆 no-op。
+    const inputs = this._powerupInputs();
+    const castable =
+      pool.length > 0 &&
+      (type !== 'trayRestore' ||
+        ((inputs.tray?.length ?? 0) > 0 && (inputs.empties?.length ?? 0) > 0));
+    if (!castable || !this._powerups.canPurchase(type) || !this._onPowerupPurchase) {
       this.cancelPowerupBuy();
       this._showHint(POWERUP_BUY_DENIED_HINT, 0, 'warning');
       return false;
@@ -2982,7 +2993,8 @@ export class BeadsGame {
     }
     this._pendingBuy = null;
     this._buyConfirmModal.reset(); // `[WXG-T-1222]` 包 3：确认腿关窗即硬复位 Q 弹时钟
-    const outcome = this._powerups.purchase(type, pool, this._powerupInputs());
+    // `[WXG-T-1356 · T-Fix-05]` 复用扣豆前的 `inputs`（同帧快照，⛔ 二次扫描）。
+    const outcome = this._powerups.purchase(type, pool, inputs);
     if (outcome.kind !== 'used') return false;
     this._applyPowerupUse(outcome);
     // `[WXG-T-1356 · T-Fix-04]` 壳层已接库存能力 ⇒ 豆购生效同发埋点（与沙漏同 schema）。
