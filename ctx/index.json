@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "d207173349561cf12fdf5c98df81eed895874fd174e085471e0ac8047149bb4b",
+      "sha256": "2a58b41a0fe00ac3b7a729465a9095a04efb4bf3881d6c1ac12ffec262818aaa",
       "tier": "normal",
       "sections": [
         {
@@ -167764,17 +167764,17 @@
     },
     {
       "path": "production/specs/beads-v4-play-locate-and-guide-ui/tasks.md",
-      "tokens": 1668,
-      "lines": 61,
-      "sha256": "ee4cb3b97930e3d29aa057e55ec66b252e30f90b13778697f59261c9914a4603",
+      "tokens": 3388,
+      "lines": 90,
+      "sha256": "a60f542be0b1be75a065582bba9e8bf95be415bb2eaf3347379063902f3a4187",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: Wave 2-B1 · v4.6 对局侧 E4–E6 寻珠三拍、局内 6 引导泡与道具栏显隐",
           "level": 1,
           "startLine": 1,
-          "endLine": 62,
-          "tokens": 1639,
+          "endLine": 91,
+          "tokens": 3359,
           "summary": "关联 Spec：production/specs/beads-v4-play-locate-and-guide-ui/s",
           "keywords": [
             "Tasks",
@@ -167826,8 +167826,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 59,
-          "endLine": 62,
-          "tokens": 38,
+          "endLine": 91,
+          "tokens": 1758,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

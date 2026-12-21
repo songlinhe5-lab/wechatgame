@@ -59,3 +59,32 @@
 ## Review Fix Queue
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
+> **首轮盲审基线**：`5f9357276..b94629eb7`（`b94629eb7`，审结裁定 **FAIL**）。
+
+- [ ] **T-Fix-01 [P1 — 真输入链 `_routeTap → _settleIdleTap` 当帧瞬清并永久烧毁 4/6 类局内引导（K-038）]**：`games/beads/src/game/beads-game.ts` 在 `_routeTap` 执行 `routeTraySlot` / `retrieveSelectedGroup` / `routeGridCell` **之后**调用 `_settleIdleTap()`（`L5151` / `L5167` / `L5176`），而 `_settleIdleTap()` 内调用了 `this.dismissInRunGuide()`（`L4875`），导致真实玩家点按触发的 4 类首次引导（`tray_batch_pair` / `blocked_zero_empty` / `flow_combo_lv2` / `tray_near_full`）在刚置位 `activeInRunGuideId` 与 `seenGuideMask` 的同一帧被立即清回 `-1`（永远不会显示且永久消耗全账号唯一一次机会）；同时点击 `PUZZLE_BAND` 盘外空白（`L5177-L5182`）未调用 `dismissLocateSpotlight()` 与 `dismissInRunGuide()`，违背 `spec.md §2.4` 点击空白即消隐。
+  - **修复要求**：
+    - 从 `_settleIdleTap()` 中移除 `this.dismissInRunGuide()` 与 `this._fx.dismissLocateSpotlight()`；
+    - 改为在 `_routeTap` 的 `case 'playing'` 派发**之前**（进入 `routeTraySlot` / `retrieveSelectedGroup` / `routeGridCell` / `_cancelSelectionOnVoid` 前）先调用 `this.dismissInRunGuide()` 与 `this._fx.dismissLocateSpotlight()`，清掉上一轮残留引导与暗罩，同时保留本次操作新触发的引导泡或新武装的主动寻珠三拍，并覆盖 `PUZZLE_BAND` 空白点击关闭；
+    - 在 `games/beads/tests/e4-e6-locate-and-guide-ui.test.ts` 补齐**真实 `tapDesign` 链路**回归测试：真点触发 `blocked_zero_empty`（或 `tray_batch_pair`）后 `activeInRunGuideId >= 0` 存活至渲染帧；再点任意格或 `PUZZLE_BAND` 空白处后清为 `-1` 且暗罩同步清除。
+  - **目标文件**：`games/beads/src/game/beads-game.ts`、`games/beads/tests/e4-e6-locate-and-guide-ui.test.ts`（同步 Cocos 镜像）。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/e4-e6-locate-and-guide-ui.test.ts tests/flow-hint-core.test.ts tests/flow-hint-ui.test.ts`
+
+- [ ] **T-Fix-02 [P1 — 暂停面板能力摘要压托管钮底缘、未过 `frameLen` 缩放且缺渲染单测（K-186）]**：`games/beads/src/view/view-model.ts:414-422` 中 `b.text(_content.x + _content.w / 2, _content.y + 16, ...)` 使用固定 `+ 16`（未过 `frameLen(geo, ...)`）且 `UI_FONT.plateSub` 约 22px 高（`16 + 11 = 27 > 23`），上缘压入 `toggle-assist` 钮底缘（`content.y + 23`）；同时 `e4-e6-locate-and-guide-ui.test.ts` 未测暂停面板实际渲染。
+  - **修复要求**：将 y 改为 `_content.y + frameLen(geo, 11)`（位于 `[0, 22]` 净空条内，既不被 `_content` 裁切、不压托管钮，又随 Q 弹同轴缩放）；在 `e4-e6-locate-and-guide-ui.test.ts` 补 `renderPlayPanel('pause', ...)` 单测验证 `apprenticeRank === 2` 绘出摘要文案且不压托管钮、`apprenticeRank === 0` 零额外文字且 `ui-golden` 15/15 零漂移。
+  - **目标文件**：`games/beads/src/view/view-model.ts`、`games/beads/tests/e4-e6-locate-and-guide-ui.test.ts`（同步 Cocos 镜像）。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/e4-e6-locate-and-guide-ui.test.ts tests/ui-golden.test.ts`
+
+- [ ] **T-Fix-03 [P1 — `HudRouter.powerupBarVisible` 死字段双源分裂（K-174）]**：`games/beads/src/game/beads-game/hud-router.ts:618` 新增了从未在 `route()` 中读取的公共字段 `powerupBarVisible = true`（`route()` 实际读的是 `this._host.powerupBarVisible`），`beads-game.ts:167` 与单测 `e4-e6-locate-and-guide-ui.test.ts:753-757` 均读写该死字段。
+  - **修复要求**：删除 `HudRouter.powerupBarVisible` 死字段与 `beads-game.ts:167` 冗余赋值，保持 `HudRouterHost.powerupBarVisible` 唯一真源；将 `e4-e6-locate-and-guide-ui.test.ts:750-759` 改为走真实 `game.tapDesign(cardX, cardY)` 断言 `setPowerupBarVisible(false)` 零触发道具、`setPowerupBarVisible(true)` 正常触发。
+  - **目标文件**：`games/beads/src/game/beads-game/hud-router.ts`、`games/beads/src/game/beads-game.ts`、`games/beads/tests/e4-e6-locate-and-guide-ui.test.ts`（同步 Cocos 镜像）。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/e4-e6-locate-and-guide-ui.test.ts`
+
+- [ ] **T-Fix-04 [P1 — 白名单外 3 份旧单测随迁登记与 `tasks.md` / `checklist.md` 未勾选]**：`b94629eb7` 修改了不在 `spec.md §3` 白名单内的 3 份旧单测（`tests/flow-hint-core.test.ts`、`tests/flow-hint-ui.test.ts`、`tests/play-page.test.ts`，经盲审复核均属新规必要最小随迁，50/50 PASS），且 `tasks.md` 与 `checklist.md` 全程未勾选。
+  - **修复要求**：补齐 `tasks.md`（Task 1–5 与 `T-Fix-01..05`）与 `checklist.md` 勾项；在 `checklist.md` 第 1 节如实注记上述 3 份随迁测试（待用户/二次盲审追认），并在第 3 节如实写明 `pnpm run verify` 实测 `26/27 PASS + 1 FAIL (check:cocos-mask 既有陈旧构建产物，K-243)`。
+  - **目标文件**：`production/specs/beads-v4-play-locate-and-guide-ui/tasks.md`、`production/specs/beads-v4-play-locate-and-guide-ui/checklist.md`。
+  - **验证命令**：`pnpm run framework:sync && pnpm run framework:sync:check && pnpm run verify`
+
+- [ ] **T-Fix-05 [P2 — `drawOpeningTag` 首帧 `p === 0` 跳过]**：`games/beads/src/view/play-page.ts:547` 写 `if (!(p > 0) || text === '') return;`，导致新局刚武装小标当帧（`openingTagProgress === 0, openingTagText !== ''`）跳过绘制 1 帧。
+  - **修复要求**：改为 `if (text === '') return;`（非激活期 `openingTagText` 恒为 `''`，默认帧/金样仍 100% 零图元），并在 `e4-e6-locate-and-guide-ui.test.ts` 补 `openingTagProgress === 0 && openingTagText !== ''` 首帧即绘断言。
+  - **目标文件**：`games/beads/src/view/play-page.ts`、`games/beads/tests/e4-e6-locate-and-guide-ui.test.ts`（同步 Cocos 镜像）。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/e4-e6-locate-and-guide-ui.test.ts tests/ui-golden.test.ts`
