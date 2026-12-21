@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "872033241c2f4b5b417847bd0b57c711c7cf608b0830aa6761bad05e80344ba3",
+      "sha256": "6e7648ea74b575f8367c12c4ae7f6d5c0655f413bb7d5c9ff3344de943d0288f",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 647063 17489 normal",
+          "summary": "1 production/TASKS-DETAIL.md 647341 17495 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "82533c54f788d4b4843a9d8d6cd34e41aa59bc46c89dcacffb98fde61644d0c4",
+      "sha256": "dab26b683016886d3bc2312b182ef644bb2af8ffcc5d9a7253e6faedcdfc18d0",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 631 行 / 202609 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 632 行 / 203110 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+632 · §待排（backlog，无号，立项时领取…=602+31",
+          "summary": "§WXG 任务台账（SSOT）=1+633 · §待排（backlog，无号，立项时领取…=603+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17489 行 / 647063 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17495 行 / 647341 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17490 · §WXG-T-1347=17410+7 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17496 · §WXG-T-1348=17417+5 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84319,17 +84319,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 647063,
-      "lines": 17489,
-      "sha256": "62593805f13211eca8643f223447b76ff06d0b1e4aa203d2d96d05b18d023b07",
+      "tokens": 647341,
+      "lines": 17495,
+      "sha256": "e9bd4e2fd962fce4e389e06f3c55a58fdcfba0d4985f61a60d4ecc22d3b47b64",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17490,
-          "tokens": 647046,
+          "endLine": 17496,
+          "tokens": 647324,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105825,19 +105825,21 @@
           "anchor": "§WXG-T-1351",
           "level": 2,
           "startLine": 17436,
-          "endLine": 17440,
-          "tokens": 717,
-          "summary": "目标与范围：Wave 2 · 1 期（依赖 WXG-T-1349 / 1350）：前 3 章独立学徒期、梯次首通豆、E4",
+          "endLine": 17441,
+          "tokens": 552,
+          "summary": "目标与范围：Wave 2-A · 1 期纯核心逻辑轨（Base 510c5c61eed5cdd16b0ed0fd8cfa",
           "keywords": [
             "WXG",
-            "Wave"
+            "Wave",
+            "Base",
+            "c5c61eed5cdd16b0ed0fd8cfa"
           ]
         },
         {
           "anchor": "§WXG-T-1352",
           "level": 2,
-          "startLine": 17441,
-          "endLine": 17447,
+          "startLine": 17442,
+          "endLine": 17448,
           "tokens": 751,
           "summary": "目标与范围：独立 Figma 关卡/美术资产轨（Base 4b93577fa6f79da10c937e15992c029",
           "keywords": [
@@ -105850,20 +105852,20 @@
         {
           "anchor": "§WXG-T-1353",
           "level": 2,
-          "startLine": 17448,
-          "endLine": 17453,
-          "tokens": 498,
-          "summary": "目标与范围：独立表现美化轨（依赖 WXG-T-1350，挂 Wave 2 末 / Wave 4 前，纯表现层 0 玩法/",
+          "startLine": 17449,
+          "endLine": 17454,
+          "tokens": 415,
+          "summary": "目标与范围：独立表现美化轨（Base 510c5c61eed5cdd16b0ed0fd8cfab4d007590788，",
           "keywords": [
             "WXG",
-            "Wave"
+            "Base"
           ]
         },
         {
           "anchor": "§WXG-T-1354",
           "level": 2,
-          "startLine": 17454,
-          "endLine": 17460,
+          "startLine": 17455,
+          "endLine": 17461,
           "tokens": 554,
           "summary": "目标与范围：独立 Figma UI 切图轨（Base 4b93577fa6f79da10c937e15992c029f7",
           "keywords": [
@@ -105876,8 +105878,8 @@
         {
           "anchor": "§WXG-T-1355",
           "level": 2,
-          "startLine": 17461,
-          "endLine": 17475,
+          "startLine": 17462,
+          "endLine": 17476,
           "tokens": 1238,
           "summary": "名称：beads·音频音效轨：定格沙漏与学徒晋升手作真采样批 · 状态：✅ 完成（2026-12-21 · 二次盲审 P",
           "keywords": [
@@ -105888,10 +105890,10 @@
         {
           "anchor": "§WXG-T-1356",
           "level": 2,
-          "startLine": 17476,
-          "endLine": 17480,
-          "tokens": 222,
-          "summary": "目标与范围：Wave 3 · 2A 期纯工程代码（依赖 WXG-T-1351，消费 WXG-T-1354 图标与 WXG",
+          "startLine": 17477,
+          "endLine": 17481,
+          "tokens": 324,
+          "summary": "目标与范围：Wave 3 · 2A 期纯工程代码（依赖 WXG-T-1359 Wave 2-B 完结，消费 WXG-T-",
           "keywords": [
             "WXG",
             "Wave"
@@ -105900,8 +105902,8 @@
         {
           "anchor": "§WXG-T-1357",
           "level": 2,
-          "startLine": 17481,
-          "endLine": 17485,
+          "startLine": 17482,
+          "endLine": 17486,
           "tokens": 181,
           "summary": "目标与范围：Wave 4 · 3 期纯工程代码（依赖 WXG-T-1356，紧接 2A 提前回收早期豆子；程序化 0 P",
           "keywords": [
@@ -105912,8 +105914,8 @@
         {
           "anchor": "§WXG-T-1358",
           "level": 2,
-          "startLine": 17486,
-          "endLine": 17490,
+          "startLine": 17487,
+          "endLine": 17491,
           "tokens": 144,
           "summary": "目标与范围：Wave 5 · 2B 期纯工程代码（依赖 WXG-T-1356 经济读数；0 Figma / 0 新音效；",
           "keywords": [
@@ -105921,22 +105923,34 @@
             "Wave",
             "Figma"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1359",
+          "level": 2,
+          "startLine": 17492,
+          "endLine": 17496,
+          "tokens": 419,
+          "summary": "目标与范围：Wave 2-B · 1 期视图与壳层总装（用户 2026-12-21 拍板 Q1=A 拆出；强依赖 WXG",
+          "keywords": [
+            "WXG",
+            "Wave"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 202609,
-      "lines": 631,
-      "sha256": "4791a318f8d4f7ced6464391f6e55ce6654cd6cc3189f43e14b1bcf89c392db9",
+      "tokens": 203110,
+      "lines": 632,
+      "sha256": "56ab6c8ec37aa6144e6603c87c6d05e8e1838881e481c022c2d70d432ca17d63",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 632,
-          "tokens": 202600,
+          "endLine": 633,
+          "tokens": 203102,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -105949,8 +105963,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 602,
-          "endLine": 632,
+          "startLine": 603,
+          "endLine": 633,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -165738,6 +165752,398 @@
       ]
     },
     {
+      "path": "production/specs/beads-v4-apprentice-and-unlock-core/checklist.md",
+      "tokens": 694,
+      "lines": 23,
+      "sha256": "3d21a62621d8a0b838db33d2c2430353f0a849bdc3149ebdeb371e8422ab3738",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: Wave 2-A · v4.6 学徒成长、渐进开启核心与双核心防线",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 24,
+          "tokens": 669,
+          "summary": "关联：production/specs/beads-v4-apprentice-and-unlock-core/spec",
+          "keywords": [
+            "Checklist",
+            "Wave",
+            "production",
+            "specs",
+            "beads",
+            "apprentice"
+          ]
+        },
+        {
+          "anchor": "§1 白名单与工程铁律",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 9,
+          "tokens": 177,
+          "summary": "[ ] 全部改动严格落在 spec.md §4 白名单内（零触碰 motion.ts、bead-material-fee",
+          "keywords": [
+            "§4",
+            "spec",
+            "motion",
+            "bead",
+            "material",
+            "fee"
+          ]
+        },
+        {
+          "anchor": "§2 契约与真源核对",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 17,
+          "tokens": 271,
+          "summary": "[ ] systems-index.md §3.11 升 v2.36（INTERSTITIAL_MIN_CLEARS 3",
+          "keywords": [
+            "§3.11",
+            "systems",
+            "index",
+            "INTERSTITIAL_MIN_CLEARS",
+            "契约与真源核"
+          ]
+        },
+        {
+          "anchor": "§3 门禁与收尾",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 24,
+          "tokens": 165,
+          "summary": "[ ] 定向测试（flow-modifiers / apprentice-track / progressive-unl",
+          "keywords": [
+            "flow",
+            "modifiers",
+            "apprentice",
+            "track",
+            "progressive",
+            "unl"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-v4-apprentice-and-unlock-core/spec.md",
+      "tokens": 4960,
+      "lines": 175,
+      "sha256": "b5f6f187ddd37e2a25a6b7918bc1cf5dadea88ad77cf58a61a0a6d40d88c769f",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Wave 2-A · v4.6 学徒成长、渐进开启核心与双核心防线 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 176,
+          "tokens": 4936,
+          "summary": "Feature: beads-v4-apprentice-and-unlock-core",
+          "keywords": [
+            "Wave",
+            "Spec",
+            "Feature",
+            "beads",
+            "apprentice",
+            "and"
+          ]
+        },
+        {
+          "anchor": "§1 Why & Scope",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 21,
+          "tokens": 187,
+          "summary": "按 v4.6 终审定稿与用户拍板（Q1=A 拆分并行），本单交付 1 期全部无视图核心逻辑、存档、数值、经济与事件状态机",
+          "keywords": [
+            "Why",
+            "Scope"
+          ]
+        },
+        {
+          "anchor": "§2 §3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 22,
+          "endLine": 125,
+          "tokens": 3097,
+          "summary": "",
+          "keywords": [
+            "§3",
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§2.1 学徒成长轨（新建 `games/beads/src/systems/apprentice-track.ts`）",
+          "level": 3,
+          "startLine": 24,
+          "endLine": 48,
+          "tokens": 700,
+          "summary": "纯函数、零引擎/DOM/存档依赖、零 Math.random()：",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "systems",
+            "apprentice",
+            "track"
+          ]
+        },
+        {
+          "anchor": "§2.2 渐进功能开启、单槽队列与局内互斥闸门（新建 `games/beads/src/systems/progressive-unlock.ts`）",
+          "level": 3,
+          "startLine": 49,
+          "endLine": 70,
+          "tokens": 662,
+          "summary": "1. resolveProgressiveUnlock(facts: ProgressiveUnlockFacts): ",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "systems",
+            "progressive",
+            "unlock"
+          ]
+        },
+        {
+          "anchor": "§2.3 前 3 章梯次首通豆与 A00 零插屏原子批",
+          "level": 3,
+          "startLine": 71,
+          "endLine": 87,
+          "tokens": 390,
+          "summary": "1. games/beads/src/config/tuning/menu.ts：",
+          "keywords": [
+            "A00",
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning"
+          ]
+        },
+        {
+          "anchor": "§2.4 新手体力护航、印章门控与备料单解锁过滤",
+          "level": 3,
+          "startLine": 88,
+          "endLine": 98,
+          "tokens": 419,
+          "summary": "1. meta-state.ts 体力护航（不改 STAMINA_MAX = 8）：",
+          "keywords": [
+            "meta",
+            "state",
+            "STAMINA_MAX",
+            "新手体力护航",
+            "印章门控与备",
+            "料单解锁过滤"
+          ]
+        },
+        {
+          "anchor": "§2.5 v4.6 Wave 1-A 两条核心防线（补齐 `WXG-T-1349`）",
+          "level": 3,
+          "startLine": 99,
+          "endLine": 112,
+          "tokens": 489,
+          "summary": "1. Delta-1 · 错点/盲点直给轻提示双闸门冷却：",
+          "keywords": [
+            "WXG-T-1349",
+            "Wave",
+            "WXG",
+            "Delta",
+            "两条核心防线",
+            "补齐"
+          ]
+        },
+        {
+          "anchor": "§2.6 存档可选字段、音频与埋点接线",
+          "level": 3,
+          "startLine": 113,
+          "endLine": 125,
+          "tokens": 303,
+          "summary": "1. meta-save-schema.ts（不升 META_SAVE_VERSION，扁平追加并做 normalize",
+          "keywords": [
+            "meta",
+            "save",
+            "schema",
+            "META_SAVE_VERSION",
+            "normalize",
+            "存档可选字段"
+          ]
+        },
+        {
+          "anchor": "§3 §4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 126,
+          "endLine": 159,
+          "tokens": 676,
+          "summary": "",
+          "keywords": [
+            "§4",
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 128,
+          "endLine": 133,
+          "tokens": 49,
+          "summary": "games/beads/src/systems/apprentice-track.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "systems",
+            "apprentice",
+            "track"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 134,
+          "endLine": 152,
+          "tokens": 459,
+          "summary": "games/beads/design/gdd/systems-index.md（仅头注升 v2.36 + §3.11 I",
+          "keywords": [
+            "§3.11",
+            "games",
+            "beads",
+            "design",
+            "gdd",
+            "systems"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰（与 `WXG-T-1353` 100% 互斥）",
+          "level": 3,
+          "startLine": 153,
+          "endLine": 159,
+          "tokens": 141,
+          "summary": "⛔ games/beads/src/config/tuning/motion.ts、games/beads/src/co",
+          "keywords": [
+            "WXG-T-1353",
+            "WXG",
+            "games",
+            "beads",
+            "src",
+            "config"
+          ]
+        },
+        {
+          "anchor": "§4 §5 Out of Scope",
+          "level": 2,
+          "startLine": 160,
+          "endLine": 166,
+          "tokens": 146,
+          "summary": "❌ 主界面 12 钮渐进显隐、低饱和木桌静物填白、展厅双页签 UI、L09 过渡泡、结算学徒解锁行与明信片分享、bead",
+          "keywords": [
+            "§5",
+            "Out",
+            "Scope",
+            "L09",
+            "bead"
+          ]
+        },
+        {
+          "anchor": "§5 §6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 167,
+          "endLine": 176,
+          "tokens": 521,
+          "summary": "1. 学徒 0→4 阶与交棒边界：L01 通关升 1 阶；L05 或 12★ 升 2 阶（开寻珠 CD 7s）；L13 ",
+          "keywords": [
+            "§6",
+            "WHEN",
+            "THEN",
+            "L01",
+            "L05",
+            "L13"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-v4-apprentice-and-unlock-core/tasks.md",
+      "tokens": 1808,
+      "lines": 62,
+      "sha256": "e198c7c5ad9d25d19fad3252eb102720bf13be0f060aa6f6d1cbe1ab0737942e",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: Wave 2-A · v4.6 学徒成长、渐进开启核心与双核心防线",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 63,
+          "tokens": 1784,
+          "summary": "关联 Spec：production/specs/beads-v4-apprentice-and-unlock-core",
+          "keywords": [
+            "Tasks",
+            "Wave",
+            "Spec",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到执行端 IDE）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 346,
+          "summary": "",
+          "keywords": [
+            "IDE",
+            "执行端启动指",
+            "复制到执行端"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 53,
+          "tokens": 1271,
+          "summary": "[ ] Task 1: v4.6 Wave 1-A 两条核心防线（补齐 WXG-T-1349）",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "Wave",
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 54,
+          "endLine": 59,
+          "tokens": 42,
+          "summary": "Task 2, Task 3 depend on Task 1 (Task 2.1 / 2.2 可在 Task 1 完成",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depend"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 60,
+          "endLine": 63,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
       "path": "production/specs/beads-v4-flow-modifiers-and-hint-core/checklist.md",
       "tokens": 2108,
       "lines": 65,
@@ -166684,6 +167090,360 @@
           "startLine": 40,
           "endLine": 59,
           "tokens": 1236,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-v4-iron-ritual-and-view-lod/checklist.md",
+      "tokens": 642,
+      "lines": 24,
+      "sha256": "549674b7daaac25f8fdf305d48ee6739fdda7a8784f25ba770acb3c671dff8a7",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: 独立美化轨 · v4.6 过关烫豆四拍仪式与视图防线",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 25,
+          "tokens": 618,
+          "summary": "关联：production/specs/beads-v4-iron-ritual-and-view-lod/spec.m",
+          "keywords": [
+            "Checklist",
+            "production",
+            "specs",
+            "beads",
+            "iron",
+            "ritual"
+          ]
+        },
+        {
+          "anchor": "§1 白名单与工程铁律",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 9,
+          "tokens": 152,
+          "summary": "[ ] 全部改动严格落在 spec.md §4 白名单内（零触碰 systems-index.md、tuning/gam",
+          "keywords": [
+            "§4",
+            "spec",
+            "systems",
+            "index",
+            "tuning",
+            "gam"
+          ]
+        },
+        {
+          "anchor": "§2 表现与时序核对",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 17,
+          "tokens": 215,
+          "summary": "[ ] M4 四拍总长 1650ms、280ms 起可快进、ironFused@1020ms、onIronDing@12",
+          "keywords": [
+            "ironFused",
+            "onIronDing",
+            "表现与时序核"
+          ]
+        },
+        {
+          "anchor": "§3 金样、门禁与收尾",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 25,
+          "tokens": 193,
+          "summary": "[ ] docs/architecture/ui-architecture-beads.md §12 先登后采完成，wx",
+          "keywords": [
+            "§12",
+            "docs",
+            "architecture",
+            "beads",
+            "金样",
+            "门禁与收尾"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-v4-iron-ritual-and-view-lod/spec.md",
+      "tokens": 3181,
+      "lines": 120,
+      "sha256": "83c0a2f30b0013614d401e365a26edf5c9727fef6141d890a5edd86a27e033e5",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§独立美化轨 · v4.6 过关烫豆四拍仪式与视图防线 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 121,
+          "tokens": 3159,
+          "summary": "Feature: beads-v4-iron-ritual-and-view-lod",
+          "keywords": [
+            "Spec",
+            "Feature",
+            "beads",
+            "iron",
+            "ritual",
+            "and"
+          ]
+        },
+        {
+          "anchor": "§1 Why & Scope",
+          "level": 2,
+          "startLine": 14,
+          "endLine": 21,
+          "tokens": 207,
+          "summary": "按 v4.6 终审定稿与用户拍板（Q1=A 拆分并行），本单交付：",
+          "keywords": [
+            "Why",
+            "Scope"
+          ]
+        },
+        {
+          "anchor": "§2 §3 表现、时序与接口契约",
+          "level": 2,
+          "startLine": 22,
+          "endLine": 83,
+          "tokens": 1694,
+          "summary": "",
+          "keywords": [
+            "§3",
+            "表现",
+            "时序与接口契"
+          ]
+        },
+        {
+          "anchor": "§2.1 M4 四拍手作烫熨时序（`config/tuning/motion.ts` · 非 §3 冻结常量，K-052）",
+          "level": 3,
+          "startLine": 24,
+          "endLine": 45,
+          "tokens": 422,
+          "summary": "IRON_FINALE_MS 1650 四拍总长（原 1400）",
+          "keywords": [
+            "config/tuning/motion.ts",
+            "§3",
+            "config",
+            "tuning",
+            "motion",
+            "IRON_FINALE_MS"
+          ]
+        },
+        {
+          "anchor": "§2.2 材质分流融釉罩（`config/bead-material-feedback.ts`）",
+          "level": 3,
+          "startLine": 46,
+          "endLine": 51,
+          "tokens": 140,
+          "summary": "在 BeadMaterialFeedbackProfile 新增可选字段 readonly ironGlazeAlpha",
+          "keywords": [
+            "config/bead-material-feedback.ts",
+            "config",
+            "bead",
+            "material",
+            "feedback",
+            "BeadMaterialFeedbackProfile"
+          ]
+        },
+        {
+          "anchor": "§2.3 四拍包络与音效节点（`feedback-fx.ts` / `scene-vfx.ts` / `bead-outline.ts`）",
+          "level": 3,
+          "startLine": 52,
+          "endLine": 66,
+          "tokens": 428,
+          "summary": "1. games/beads/src/game/beads-game/feedback-fx.ts：",
+          "keywords": [
+            "feedback-fx.ts",
+            "scene-vfx.ts",
+            "bead-outline.ts",
+            "feedback",
+            "scene",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§2.4 视图渲染（`games/beads/src/view/play-page.ts`）",
+          "level": 3,
+          "startLine": 67,
+          "endLine": 79,
+          "tokens": 509,
+          "summary": "1. M4 四拍渲染：",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "play",
+            "page"
+          ]
+        },
+        {
+          "anchor": "§2.5 金样先登后采（K-051 / K-053 / K-167）",
+          "level": 3,
+          "startLine": 80,
+          "endLine": 83,
+          "tokens": 87,
+          "summary": "因 M5 进度条位置移出闹钟胶囊影响对局态（play 6 态）金样命令流，必须先在 docs/architecture/",
+          "keywords": [
+            "play",
+            "docs",
+            "architecture",
+            "金样先登后采"
+          ]
+        },
+        {
+          "anchor": "§3 §4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 84,
+          "endLine": 106,
+          "tokens": 467,
+          "summary": "",
+          "keywords": [
+            "§4",
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 86,
+          "endLine": 99,
+          "tokens": 302,
+          "summary": "games/beads/src/config/tuning/motion.ts（仅 M4 四拍 IRON_* 常量）",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning",
+            "motion"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰（与 `WXG-T-1351` 100% 互斥）",
+          "level": 3,
+          "startLine": 100,
+          "endLine": 106,
+          "tokens": 143,
+          "summary": "⛔ games/beads/design/gdd/systems-index.md、systems-index-chan",
+          "keywords": [
+            "WXG-T-1351",
+            "WXG",
+            "games",
+            "beads",
+            "design",
+            "gdd"
+          ]
+        },
+        {
+          "anchor": "§4 §5 Out of Scope",
+          "level": 2,
+          "startLine": 107,
+          "endLine": 112,
+          "tokens": 106,
+          "summary": "❌ 学徒成长轨、渐进开启、梯次首通豆、双闸门错点冷却、void 保护带（归 WXG-T-1351）",
+          "keywords": [
+            "§5",
+            "Out",
+            "Scope",
+            "void",
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§5 §6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 113,
+          "endLine": 121,
+          "tokens": 414,
+          "summary": "1. 四拍时序与零跳闪：t=0..280 为 stage=1 且 paperAlpha 平滑 0→0.32；t=280.",
+          "keywords": [
+            "§6",
+            "WHEN",
+            "THEN",
+            "stage",
+            "paperAlpha",
+            "验收场景"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-v4-iron-ritual-and-view-lod/tasks.md",
+      "tokens": 1688,
+      "lines": 63,
+      "sha256": "7e3ea0692563446fcdd45218364b464198a66bebbc64fa356b9d35b70bde170a",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: 独立美化轨 · v4.6 过关烫豆四拍仪式与视图防线",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 64,
+          "tokens": 1665,
+          "summary": "关联 Spec：production/specs/beads-v4-iron-ritual-and-view-lod/s",
+          "keywords": [
+            "Tasks",
+            "Spec",
+            "production",
+            "specs",
+            "beads",
+            "iron"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到执行端 IDE）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 369,
+          "summary": "",
+          "keywords": [
+            "IDE",
+            "执行端启动指",
+            "复制到执行端"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 54,
+          "tokens": 1149,
+          "summary": "[ ] Task 1: 四拍时序常量、材质融釉分流与音效触发帧",
+          "keywords": [
+            "Tasks",
+            "Task"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 55,
+          "endLine": 60,
+          "tokens": 23,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 61,
+          "endLine": 64,
+          "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

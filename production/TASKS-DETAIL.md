@@ -17435,8 +17435,9 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1351
 
-- **目标与范围**：Wave 2 · 1 期（依赖 `WXG-T-1349` / `1350`）：前 3 章独立学徒期、梯次首通豆、E4–E6 视觉增强与渐进式功能开启体系（0 Figma / 0 新音效；可选消费 `WXG-T-1355` 的 `sfx_apprentice_rankup`）。
-- **v4.5 核心契约**：① 新建 `apprentice-track.ts`（0→4 阶、**提前毕业 `前 3 章累计 ≥50★ 且单局达 Lv2 连击（32 颗）`**、老档自动毕业/落位，交棒 S12，主界面零增第 13 钮、取消顶栏常驻微胶囊）；② **展厅零重构复用双页签**（L01–L08 右页签直接承载「工坊研习」，L09 起汇总条承载学徒 2→4 阶并无缝演进为 S12 匠阶；道具库存只在关卡详情整备行与对局道具栏消费）；③ 前 3 章梯次首通豆 `50%/67%/83%`（**保 A00 `10/15/20` 严格递增**，A03+ 100%，已领不倒扣；A02 毕业/A03 开篇正向包装「正篇首通豆升级至 90/180 豆」）；④ **A00 零插屏保护原子批（`INTERSTITIAL_MIN_CLEARS` 3→9，同改 `systems-index.md §3.11`+`gameplay.ts`+镜像）** + **新手体力平滑护航（L01–L03 免扣体力 / 通 L04 赠一次「工坊茶歇 +2 心」，不改 `STAMINA_MAX=8`）** + **L01–L03 隐藏底部道具栏（首败仍保持隐藏，老档 `usedPowerupCount>0` 自动视作已开）**，免费次数转节点首赠（L04 扫豆刷开道具栏 / L09 抖豆筛 / L18 熨贴片 / L27 定格沙漏）；⑤ 落地 **寻珠三拍电影感接力（总长 ~1.6s：拍 1 飞萤 `0→400ms` → 拍 2 1.35× 柔边抠窗 `α≤0.15` + 雷达环 `320→950ms` → 拍 3 夹心锁框驻留 `950→1600ms`）**、多点残局 `back:true` 亮晕、圆形屏外徽章（含 `ghostSymbol` 色盲符号联动）、**Boss/创「新纪录」结算页右上角明信片轻分享小图标**（复用 `poster-export.ts` 与 S12 印章）、结算学徒解锁行 + 下关预告；⑥ 落地 **§5 12 钮渐进开启 + 全局 `MetaNoticeQueue`（与 S12 印章合并条幅合一）+ 主界面气泡缀极小暖木猫爪印章（0 PNG、≤12 字）+ 严格仅 `coins >= 150` 时结算直达装扮条 + 印章 L09 前仅记事实/`pickDailyPrepTasks` 按已解锁过滤（未通 L09 剔除 `prep_daily_1`、3★ 关 `<3` 剔除 `prep_artisan_1`）+ 6 类首次场景气泡 + `apprentice_rank_up` 埋点**（老档 `≥L09` 及缺省夹具默认全解锁保金样）。
+- **目标与范围**：Wave 2-A · 1 期纯核心逻辑轨（Base `510c5c61eed5cdd16b0ed0fd8cfab4d007590788`，与 `WXG-T-1353` 文件白名单 100% 互斥可立即并行；用户 2026-12-21 拍板 Q1=A 拆分并行，视图与壳层总装拆至 **`WXG-T-1359`**）。
+- **交接资产**：`production/specs/beads-v4-apprentice-and-unlock-core/{spec,tasks,checklist}.md`。
+- **v4.6 核心契约**：① 新建 `systems/apprentice-track.ts`（0→4 阶、**2 阶对齐 `L05/12★`**、**4 阶 `58★+Lv2(32)` 仅提前开手感、通 L27 统一授匾交棒 S12**、老档自动毕业/不降阶、S12 定心印接入 `FlowModifier`）；② 新建 `systems/progressive-unlock.ts`（§5.2 12 钮 matrices、**装扮馆 `coins≥150 || clearedCount>=4` 防空跑**、老档 `>=9`/缺省全解锁、`MetaNoticeQueue` 单槽优先级队列、`InRunGuideGate` 互斥与单局上限 2 条）；③ 梯次首通豆 `50%/67%/83%`（`CLEAR_COIN_FIRST_BY_ARC` + `firstClearCoinTable`，保 A00 `10/15/20` 递增，缺省回落 A03+ 不倒扣）+ **A00 零插屏原子批（`systems-index.md §3.11` v2.36 `INTERSTITIAL_MIN_CLEARS 3→9` + `gameplay.ts` + `positive-iaa.test.ts`）**；④ L01–L03 免扣体力 + A00 内首次 `stamina<=5` 动态赠「工坊茶歇 +2 心」（软溢出）+ L09 前印章延迟发豆与 `flushDeferredStamps` + `pickDailyPrepTasks` 解锁过滤；⑤ **v4.6 Wave 1-A 两条核心防线**：错点/盲点直给轻提示双闸门冷却（`>=2500ms` 且 `>=max(4500, rank<=1?6000:locateCooldownMs)`，确定性运行钟）+ 异形边缘 `void` 取消选中保护带（`clamp(cell*1.5, 14, 28)px`）；⑥ `meta-save-schema.ts` 5 个可选扁平字段（不升版）+ `cloud-sync.ts` CRDT 单调合并 + `effects-dispatch.ts`（`apprentice:rankup` → 消费 `1355` `AUDIO_CLIP_APPRENTICE_RANKUP`）+ `apprentice_rank_up` 埋点 + 3 个只读快照投影字段（`powerupBarVisible` 默认 `true` 保金样）。
 
 ## WXG-T-1352
 
@@ -17447,9 +17448,9 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1353
 
-- **目标与范围**：独立表现美化轨（依赖 `WXG-T-1350`，挂 Wave 2 末 / Wave 4 前，纯表现层 0 玩法/存档影响、0 新增 PNG / 0 新音效）。关联总蓝图 **v4.5 §4 M4**。
-- **核心契约（四拍手作烫熨仪式 `1650ms`，`280ms` 起可快进，D1 `400ms` 静态定型）**：① **拍 1 落纸就位（`0→280ms`）**：相机复位 `fitZoom` 并清状态环，后半段助烫纸由左上轻落贴合（`α: 0→0.32` + 浅胡桃纸边折线）稳接拍 2；② **拍 2 热压半熔（`280→1020ms`）**：三层柔边暖琥珀热浪锋线（`easeInOutSine`）+ 保留 `holeless` 珠面材质不糊纯色死方块 `flatHex`（`drawInset→0`、扩至 `gridPitch+1px` 无缝相熔 + `bead-material-feedback.ts::ironGlazeAlpha` 材质分流融釉罩：原坯/磨砂 `0.22`、青瓷/果冻/珍珠/琥珀 `0.10`；`IRON_BULGE_PX` 改按格径等比 `gridCell*0.10`）+ 盘面内容包围盒内 `8–10` 朵双圆柔雾热汽；③ **拍 3 揭纸亮面（`1020→1380ms`）**：助烫纸自 `α=0.32` 无缝连续向右上卷角滑出（`drift: 0→76px`，治原 `0→0.42` 白屏跳闪）+ 纸背投影/卷角折光 + `woodSheen` 釉面斜掠高光 + `1280ms` 落 `sfx_clear` 叮与 `success` 震动；④ **拍 4 定格亮相（`1380→1650ms`）**：`drawBoardOutline` 随 `boardScale` 同绕盘心轻抬 `1.00→1.045→1.00`（治抬起描边闪烁消失）+ 暖棕投影（`shadowInk α 0.14`）+ 8 枚错峰四角星屑。
-- **涉及源码**：`games/beads/src/config/tuning/motion.ts`、`games/beads/src/config/bead-material-feedback.ts`、`games/beads/src/view/scene-vfx.ts`、`games/beads/src/view/bead-outline.ts`、`games/beads/src/view/play-page.ts`。
+- **目标与范围**：独立表现美化轨（Base `510c5c61eed5cdd16b0ed0fd8cfab4d007590788`，与 `WXG-T-1351` 文件白名单 100% 互斥可立即并行；纯表现层 0 玩法/存档影响、0 新增 PNG / 0 新音效）。关联总蓝图 **v4.6 §4 E3/M4/M5**。
+- **交接资产**：`production/specs/beads-v4-iron-ritual-and-view-lod/{spec,tasks,checklist}.md`。
+- **v4.6 核心契约（四拍手作烫熨仪式 `1650ms` + 两条视图防线）**：① **四拍时序**：拍 1 落纸就位 `0→280ms`（后半段 `paperAlpha 0→0.32` + 浅胡桃纸边）、拍 2 热压半熔 `280→1020ms`（`easeInOutSine`、稳态 `α=0.32`、`ironFused@1020ms`、保留 `holeless` 珠面材质 + `ironGlazeAlpha` `0.22/0.10` + 等比鼓胀 `gridCell*0.10` + 包围盒内 9 朵双圆柔雾热汽）、拍 3 揭纸亮面 `1020→1380ms`（`α=0.32→0` 无缝连续向右上卷角滑出 `76px` + 纸背投影 + `woodSheen` 斜掠 + `IRON_DING_MS=1280ms`）、拍 4 定格亮相 `1380→1650ms`（`drawBoardOutline(..., boardScale)` 随轻抬 `1.00→1.045→1.00` 同缩放 + 暖棕投影 + 8 枚星屑）；D1 `400ms` 静态定型；② **E3 `<14px` 密盘 LOD**：`gridCell<14` 跳过格内上折符与 `ghostSymbol` 微符号；③ **M5 `3px` 完成度进度条脱离闹钟胶囊**：移至顶栏底缘/关标下方独立通栏线，U1 告急态零摇晃（`ui-architecture-beads.md §12` 先登后采重抓金样）。
 
 ## WXG-T-1354
 
@@ -17475,8 +17476,8 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1356
 
-- **目标与范围**：Wave 3 · 2A 期纯工程代码（依赖 `WXG-T-1351`，消费 `WXG-T-1354` 图标与 `WXG-T-1355` 音效，无资产时自带程序化/通用音回退；待 `1351` 完结后落交接包）。
-- **核心契约**：道具库存化（单型 `≤3` / 总 `≤8` / 正常期日投折豆 `≤15%` / **超限固定折 `20 豆/件`**）+ 老三件提质 + **定格沙漏**（**`100 豆`** 凑 `60/80/100/150` 四档、比例时长 + 双补偿 I-3 + 限 1 次 + 仅 Boss 首通、接入 `1354` 图标入 `subpackages/textures` + `1355` 两音效）+ **演出短冻结 `≤1.0s`**（扫豆刷 `0.8s`，手动操作即止，限 2 次）+ 匠人订单改读 `usedCount` + `powerup_inventory_used` 埋点 + 207 关 bot 仿真。
+- **目标与范围**：Wave 3 · 2A 期纯工程代码（依赖 **`WXG-T-1359`** Wave 2-B 完结，消费 `WXG-T-1354` 图标与 `WXG-T-1355` 已结案音效；待 `1359` 完结后落交接包）。
+- **核心契约（v4.6 + 用户 2026-12-21 拍板 Q2=A）**：道具库存化（单型 `≤3` / 总 `≤8` / 正常期日投折豆 `≤15%` / **7 日滚动周预算 `≤210 豆/周`** / **超限固定折 `20 豆/件`** / **里程碑首赠与 Boss 首通走 Soft Cap 不折豆**）+ 老三件提质 + **定格沙漏**（**保留现役老三件 `60/80/150` 冻结价不变，定格沙漏锁定 `100 豆` 四档 `60/80/100/150`** + 比例时长 + **I-3 真实流逝判星公式 `realElapsed = totalDuration - clockRemaining + freezeSec` 与速度奖 `max(0, clockRemaining - freezeSec)` 双补偿** + 限 1 次 + 仅 Boss 首通、接入 `1354` 图标入 `subpackages/textures` + `1355` 两音效）+ **I-5 演出短冻结 `≤1.0s`**（扫豆刷 `0.8s`，不计入 `freezeSec`，手动操作即止，限 2 次）+ 匠人订单改读 `usedCount` + `powerup_inventory_used` 埋点 + 207 关 bot 仿真。
 
 ## WXG-T-1357
 
@@ -17487,3 +17488,8 @@ tick 18.1  引 3.5  空 16.4 ms
 
 - **目标与范围**：Wave 5 · 2B 期纯工程代码（依赖 `WXG-T-1356` 经济读数；0 Figma / 0 新音效；待数据就绪后落交接包）。
 - **核心契约**：道具 `Lv1–Lv3` 升级 + 扩容 `SOLVER_MAX_CELLS≥64`（解锁 7×7 熨贴片）+ 广告锁 `Lv1` + 轨道二【灵光心流 A′】（未满 4 阶限时体验高 1 阶、毕业后转专属盘框光韵与局外豆子/备料微加速，零双账零污染榜单）+ 207 关 bot 仿真。
+
+## WXG-T-1359
+
+- **目标与范围**：Wave 2-B · 1 期视图与壳层总装（用户 2026-12-21 拍板 Q1=A 拆出；**强依赖 `WXG-T-1351`（Wave 2-A）与 `WXG-T-1353`（M4 美化轨）合并后落交接包**；0 Figma / 0 新音效）。
+- **核心契约（v4.6 §4 E4–E6 / §5.2–§5.4 / §8）**：① 主界面 12 钮渐进显隐（零增第 13 钮，L01–L03 未开槽位由低饱和暖木静物填白、复用 `announcementsVisible === false` 零绘制+吞点击）+ 软聚焦气泡缀极小暖木猫爪印章（0 PNG、≤12 字，消费 `MetaNoticeQueue`）；② 展厅零重构复用 `drawWoodDualTabs` 双页签（L01–L08 右页签「工坊研习」、L09 起汇总条承载学徒 2→4 阶并附 1 次性过渡泡）；③ **E4–E6 寻珠三拍 `120ms` 并发提速**（总长 `~1.5s`：飞萤 `0→280ms` + `120→780ms` 提前并发 4 矩形 `1.35×` 抠窗 `α≤0.15` 零吞输入 + `780→1500ms` 夹心锁框驻留）+ 多点残局 `back:true` 亮晕 + 暖白流光飞萤 + 圆形屏外徽章（含 `ghostSymbol` 色盲联动）；④ 结算学徒解锁行、下关预告、严格仅 `coins≥150` 直达装扮条、A02 毕业/A03 正向包装、Boss/新纪录明信片轻分享（复用 `poster-export.ts`）；⑤ 局内 6 类首次场景轻气泡视图渲染（消费 `activeInRunGuideId`）+ L01/L02/L03/L05/L09 五帧目检（老档/缺省全解锁保 `ui-golden` 零漂移）。
