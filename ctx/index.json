@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "ed8c6dc62f82e970b6997f9f31515da6fc751e6182a6ac4f38ca6db373d2abeb",
+      "sha256": "d66dd0b8f68280d935621079d6c371284032bf7f3eb39941e49fb9f29eb64bd6",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 651921 17516 normal",
+          "summary": "1 production/TASKS-DETAIL.md 652213 17517 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "269ee6ff0a5ef22a950a56773d4dabfeb0fbf180df19a309f394aea751f1fc76",
+      "sha256": "48a3b1c4fb439d879683a6c68d68d75a8647344b0683e20a609690592eefd808",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 634 行 / 203951 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 634 行 / 204013 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17516 行 / 651921 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17517 行 / 652213 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17517 · §WXG-T-1350=17429+7 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17518 · §WXG-T-1350=17429+7 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84320,17 +84320,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 651921,
-      "lines": 17516,
-      "sha256": "e3b7334a033c5d89f65748767017363ecdfcd425fbddce365e930863b621e05d",
+      "tokens": 652213,
+      "lines": 17517,
+      "sha256": "88644451d892899e4d9bd002221b3dbf8b84acb2f88f63749337f111efa913ea",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17517,
-          "tokens": 651904,
+          "endLine": 17518,
+          "tokens": 652196,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105953,8 +105953,8 @@
           "anchor": "§WXG-T-1361",
           "level": 2,
           "startLine": 17513,
-          "endLine": 17517,
-          "tokens": 381,
+          "endLine": 17518,
+          "tokens": 674,
           "summary": "目标与范围：Wave 3-B · 4 槽道具栏 UI、M2 青瓷冻结态、WXG-T-1354 图标双端接线与壳层总装（用",
           "keywords": [
             "WXG",
@@ -105965,9 +105965,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 203951,
+      "tokens": 204013,
       "lines": 634,
-      "sha256": "0306094f35c6499f675a1fe01cd31f349d537e7ccef4daba97f5df9a599b6211",
+      "sha256": "08ccfe5e4cebcc611c6d3fe74492dda13ab235eb5a73d1b7ee7adfbeecec259d",
       "tier": "hot",
       "sections": [
         {
@@ -105975,7 +105975,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 635,
-          "tokens": 203942,
+          "tokens": 204005,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -167849,6 +167849,375 @@
             "wxgame",
             "handoff",
             "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-v4-powerup-bar-m2-ui-and-shell/checklist.md",
+      "tokens": 962,
+      "lines": 31,
+      "sha256": "de3c36c68473d30f01a17a402145a6b856b787e9ac614cdf8ebcdc5b151f1d25",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist — beads-v4-powerup-bar-m2-ui-and-shell (`WXG-T-1361`)",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 32,
+          "tokens": 945,
+          "summary": "",
+          "keywords": [
+            "WXG-T-1361",
+            "Checklist",
+            "beads",
+            "powerup",
+            "bar",
+            "and"
+          ]
+        },
+        {
+          "anchor": "§1 范围与工程铁律",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 8,
+          "tokens": 167,
+          "summary": "[ ] 仅改动 spec.md §3 硬白名单文件；零触碰 systems-index.md、view/palette.",
+          "keywords": [
+            "§3",
+            "spec",
+            "systems",
+            "index",
+            "view",
+            "palette"
+          ]
+        },
+        {
+          "anchor": "§2 拍板契约与兼容防线（B1/B2/B3=A）",
+          "level": 2,
+          "startLine": 9,
+          "endLine": 14,
+          "tokens": 194,
+          "summary": "[ ] B1=A：ui_powerup_hourglass.png 入 cocos/assets/textures/ 并",
+          "keywords": [
+            "ui_powerup_hourglass",
+            "png",
+            "cocos",
+            "assets",
+            "textures",
+            "拍板契约与兼"
+          ]
+        },
+        {
+          "anchor": "§3 验收场景（spec §5）",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 24,
+          "tokens": 355,
+          "summary": "[ ] 场景 1：4 槽 148/24（总宽 664px）与 3 槽兼容门、绘制/命中同源、禅意隐全栏。",
+          "keywords": [
+            "§5",
+            "spec",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§4 门禁与收尾",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 32,
+          "tokens": 189,
+          "summary": "[ ] 定向 Vitest 全绿（贴出套件数与用例数）。",
+          "keywords": [
+            "Vitest",
+            "门禁与收尾"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-v4-powerup-bar-m2-ui-and-shell/spec.md",
+      "tokens": 5051,
+      "lines": 164,
+      "sha256": "0099187a6db9e3ebaa545c8a194e78cd0d031228b1d0c9a88089aaaec338213c",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Feature Spec — beads-v4-powerup-bar-m2-ui-and-shell",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 165,
+          "tokens": 5037,
+          "summary": "Task ID: WXG-T-1361（Wave 3-B；前置 WXG-T-1356 Wave 3-A 已结案）",
+          "keywords": [
+            "Feature",
+            "Spec",
+            "beads",
+            "powerup",
+            "bar",
+            "and"
+          ]
+        },
+        {
+          "anchor": "§1 背景与目标",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 27,
+          "tokens": 364,
+          "summary": "WXG-T-1356（Wave 3-A）已合入道具库存化、定格沙漏引擎（I-3 / I-5）、老三件提质、存档 CRDT",
+          "keywords": [
+            "WXG",
+            "Wave",
+            "CRDT",
+            "背景与目标"
+          ]
+        },
+        {
+          "anchor": "§2 详细契约",
+          "level": 2,
+          "startLine": 28,
+          "endLine": 110,
+          "tokens": 2815,
+          "summary": "",
+          "keywords": [
+            "详细契约"
+          ]
+        },
+        {
+          "anchor": "§2.1 4 槽紧凑排布与图标纹理键（`games/beads/src/config/tuning/powerup-layout.ts`）",
+          "level": 3,
+          "startLine": 30,
+          "endLine": 41,
+          "tokens": 229,
+          "summary": "保留既有 3 槽契约一字不动：POWERUP_TILE_TEXTURES（3 键）、POWERUP_CARD_W = 1",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning",
+            "powerup"
+          ]
+        },
+        {
+          "anchor": "§2.2 命中路由、快照库存投影与统一购买确认弹窗（B2=A）",
+          "level": 3,
+          "startLine": 42,
+          "endLine": 68,
+          "tokens": 891,
+          "summary": "1. games/beads/src/game/beads-game/hit-test.ts：",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "hit",
+            "test"
+          ]
+        },
+        {
+          "anchor": "§2.3 视图渲染：4 槽道具栏、库存角标与 M2 暖木青瓷冻结态",
+          "level": 3,
+          "startLine": 69,
+          "endLine": 90,
+          "tokens": 948,
+          "summary": "1. 色值单源 games/beads/src/config/wood-palette.ts（⛔ 严禁修改 view/p",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "wood",
+            "palette"
+          ]
+        },
+        {
+          "anchor": "§2.4 `WXG-T-1354` 图标双端接线（B1=A）",
+          "level": 3,
+          "startLine": 91,
+          "endLine": 96,
+          "tokens": 196,
+          "summary": "1. 复制 games/beads/design/art/cocos-ready/ui_powerup_hourglas",
+          "keywords": [
+            "WXG-T-1354",
+            "WXG",
+            "games",
+            "beads",
+            "design",
+            "art"
+          ]
+        },
+        {
+          "anchor": "§2.5 `BeadsShell` 库存、迁移、首赠与入口总装（B3=A）",
+          "level": 3,
+          "startLine": 97,
+          "endLine": 110,
+          "tokens": 436,
+          "summary": "BeadsShellOptions 新增 readonly hourglassSlotEnabled?: boolean",
+          "keywords": [
+            "BeadsShell",
+            "BeadsShellOptions",
+            "readonly",
+            "hourglassSlotEnabled",
+            "boolean",
+            "库存"
+          ]
+        },
+        {
+          "anchor": "§3 硬白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 111,
+          "endLine": 146,
+          "tokens": 497,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "硬白名单"
+          ]
+        },
+        {
+          "anchor": "§允许新增（2 文件）",
+          "level": 3,
+          "startLine": 113,
+          "endLine": 116,
+          "tokens": 53,
+          "summary": "games/beads/cocos/assets/textures/ui_powerup_hourglass.png（由",
+          "keywords": [
+            "games",
+            "beads",
+            "cocos",
+            "assets",
+            "textures",
+            "ui_powerup_hourglass"
+          ]
+        },
+        {
+          "anchor": "§允许修改（15 文件 + 自动同步镜像 + `tasks.md`/`checklist.md`）",
+          "level": 3,
+          "startLine": 117,
+          "endLine": 136,
+          "tokens": 230,
+          "summary": "games/beads/src/config/wood-palette.ts",
+          "keywords": [
+            "tasks.md",
+            "checklist.md",
+            "tasks",
+            "checklist",
+            "games",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§严禁修改",
+          "level": 3,
+          "startLine": 137,
+          "endLine": 146,
+          "tokens": 175,
+          "summary": "任何 .scene / .prefab / .meta（L1 / K-255，严禁手造 ui_powerup_hourg",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "ui_powerup_hourg",
+            "严禁修改"
+          ]
+        },
+        {
+          "anchor": "§4 Out of Scope（本单不做）",
+          "level": 2,
+          "startLine": 147,
+          "endLine": 154,
+          "tokens": 105,
+          "summary": "WXG-T-1357（Wave 4）：程序化 VfxTheme 光效主题与托盘皮肤；",
+          "keywords": [
+            "Out",
+            "Scope",
+            "WXG",
+            "Wave",
+            "VfxTheme",
+            "本单不做"
+          ]
+        },
+        {
+          "anchor": "§5 验收场景（8 Scenarios）",
+          "level": 2,
+          "startLine": 155,
+          "endLine": 165,
+          "tokens": 673,
+          "summary": "1. 4 槽排布几何与兼容门：hourglassSlotEnabled: false 返回 3 槽 176/60 保 u",
+          "keywords": [
+            "Scenarios",
+            "hourglassSlotEnabled",
+            "false",
+            "验收场景"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-v4-powerup-bar-m2-ui-and-shell/tasks.md",
+      "tokens": 1932,
+      "lines": 65,
+      "sha256": "a6d583e27ac660945a3369c8056a7c8ffe6d8ea4aad3b71533578f729c8f72ac",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks — beads-v4-powerup-bar-m2-ui-and-shell (`WXG-T-1361`)",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 66,
+          "tokens": 1917,
+          "summary": "",
+          "keywords": [
+            "WXG-T-1361",
+            "Tasks",
+            "beads",
+            "powerup",
+            "bar",
+            "and"
+          ]
+        },
+        {
+          "anchor": "§可直接粘贴给执行端的启动 Prompt（`wxgame-handoff-exec`）",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 26,
+          "tokens": 538,
+          "summary": "",
+          "keywords": [
+            "wxgame-handoff-exec",
+            "Prompt",
+            "wxgame",
+            "handoff",
+            "exec",
+            "可直接粘贴给"
+          ]
+        },
+        {
+          "anchor": "§原子任务拆解（按序执行）",
+          "level": 2,
+          "startLine": 27,
+          "endLine": 62,
+          "tokens": 1319,
+          "summary": "[ ] T1 — 色值 token 与 4 槽布局真源：",
+          "keywords": [
+            "token",
+            "原子任务拆解",
+            "按序执行"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 63,
+          "endLine": 66,
+          "tokens": 20,
+          "summary": "_（待盲审按需追加 T-Fix-*；当前无条目。）_",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue"
           ]
         }
       ]
