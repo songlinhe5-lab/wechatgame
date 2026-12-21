@@ -58,6 +58,7 @@ import {
     beadStyleLabel,
     menuAnchors,
     isBossLevelId,
+    POWERUP_BUY_PRICE_HOURGLASS,
     powerupBuyPrice,
     setLiveDesignHeight,
     AUDIO_CLIP_BGM,
@@ -96,6 +97,7 @@ import type { BeadsLevelRaw } from '../config/levels-data.js';
 // 2026-10-10 #2：墙序改配置文件顺序（恒等），本文件不再按 DI 排序。
 // `[WXG-T-1135]` 详情「双标签」只取 label：difficultyOf 不参与排序 / 分带。
 import { difficultyOf } from './difficulty.js';
+import { defaultPowerupInventory } from '../systems/powerup-inventory.js';
 import { MetaState, ShopCatController, type ShopCatScenePhase } from './meta-state.js';
 // `[WXG-T-1265]` 公告裁剪 / 远端开关纯函数 + 昵称清洗与长度上限。
 import {
@@ -329,6 +331,11 @@ export interface BeadsShellOptions {
      * 仅 `BeadsBootstrap.ts`、`dev/harness/main.ts` 与专项测试显式传 `true`。
      */
     readonly progressiveUnlock?: boolean;
+    /**
+     * `[WXG-T-1361 · B3=A]` 4 槽道具栏 + 库存消费/迁移/首赠开关：**默认 `false`**
+     * （保既有壳层单测与 3 槽金样零漂移）；仅 `BeadsBootstrap.ts`、`dev/harness/main.ts` 与专项测试显式传 `true`。
+     */
+    readonly hourglassSlotEnabled?: boolean;
 }
 
 export class BeadsShell implements Game {
@@ -383,6 +390,8 @@ export class BeadsShell implements Game {
     private readonly _metaKey?: string;
     /** `[WXG-T-1360 · spec §2.1]` 渐进 UI 总开关（默认 `false` ⇒ legacyFullUnlock）。 */
     private readonly _progressiveUnlock: boolean;
+    /** `[WXG-T-1361 · B3=A]` 4 槽道具栏与库存总装开关（默认 `false`）。 */
+    private readonly _hourglassSlotEnabled: boolean;
     /** `[WXG-T-1360]` 回厅全局单槽通知队列（每次回厅最多出队 1 条）。 */
     private readonly _noticeQueue = new MetaNoticeQueue<MetaNotice>();
     /** `[WXG-T-1360]` 当前展示中的通知气泡（`null` = 无）。 */
@@ -757,6 +766,7 @@ export class BeadsShell implements Game {
         this._metaKey = options.metaKey;
         // `[WXG-T-1360 · spec §2.1 Q2=A]` 默认 `false`（legacyFullUnlock 全开）。
         this._progressiveUnlock = options.progressiveUnlock === true;
+        this._hourglassSlotEnabled = options.hourglassSlotEnabled === true;
         this._studio = options.studio;
         this._createOffscreenCanvas = options.createOffscreenCanvas;
         this._onPosterExported = options.onPosterExported;
@@ -825,6 +835,14 @@ export class BeadsShell implements Game {
             onPowerupPurchase: (type) => this._buyPowerup(type),
             // `[WXG-T-1262]` 余额读数腿（powerups-v2 §2.6：面板须显示单价与余额）。
             getPowerupBalance: () => this.meta?.coins ?? 0,
+            ...(this._hourglassSlotEnabled
+                ? {
+                    hourglassSlotEnabled: true,
+                    onConsumePowerupInventory: (type) => this.meta?.consumePowerup(type) ?? false,
+                    onHourglassPurchase: () => this.meta?.spendCoins(POWERUP_BUY_PRICE_HOURGLASS) ?? false,
+                    getPowerupInventory: () => this.meta?.powerupInventory ?? defaultPowerupInventory(),
+                }
+                : {}),
             // §3.6 v1.95：免费腿用掉即落档（账号级永久每型 1 次；载荷 = 全量耗尽标志）。
             onPowerupFreeSpent: (depleted) =>
                 this.meta?.setPowerupFreeUsed({
@@ -1193,7 +1211,7 @@ export class BeadsShell implements Game {
                 this._pacer.recordNormalClear();
                 // `[WXG-T-1335 · P3-C4]` 普通过关备料单/印章腿（spec §3.6）：同 payload 取数，
                 // 达标才写对应事件；顺带推进会话最高 Combo 档与咪豆庆祝气泡。
-                const p = payload as { stars?: number; maxComboTier?: number; artisanOrderKind?: string } | undefined;
+                const p = payload as { stars?: number; maxComboTier?: number; artisanOrderKind?: string; firstClear?: boolean } | undefined;
                 const meta = this.meta;
                 if (!meta) return;
                 meta.recordDailyPrepEvent('clear_level', 1);
@@ -1202,6 +1220,17 @@ export class BeadsShell implements Game {
                 if (tier >= 2) meta.recordDailyPrepEvent('combo_lv2', 1);
                 if (tier > this._maxComboTierReached) this._maxComboTierReached = tier;
                 if (p?.artisanOrderKind) meta.recordDailyPrepEvent('artisan_order', 1);
+                // `[WXG-T-1361 · B3=A]` 里程碑首赠与 A03+ Boss 首通 Soft Cap（幂等防重发）。
+                if (this._hourglassSlotEnabled) {
+                    const levelNum = this.play.levelIndex + 1;
+                    if (levelNum >= 4) meta.claimMilestonePowerupGift(1 << 0, 'trayRestore');
+                    if (levelNum >= 9) meta.claimMilestonePowerupGift(1 << 1, 'randomRestore');
+                    if (levelNum >= 18) meta.claimMilestonePowerupGift(1 << 2, 'windowRestore');
+                    if (levelNum >= 27) meta.claimMilestonePowerupGift(1 << 3, 'hourglass');
+                    if (isBossLevelId(levelNum) && p?.firstClear === true && levelNum > 27) {
+                        meta.grantPowerup('hourglass', 1, 'boss_first_clear');
+                    }
+                }
                 this._catCtrl?.notifyEvent('celebrate');
                 this._onProgressiveClear();
                 this._evaluateAndUnlockStamps();
@@ -1262,6 +1291,10 @@ export class BeadsShell implements Game {
         // ⛔ 不补扣、⛔ 不降级。幂等且只在此一处调（`play.skinId` 已由存档层降级保证已注册）。
         this.meta.ensureSkinOwnership(this.play.skinId);
         this.meta.ensureBeadStyleOwnership(this.play.beadStyle);
+        // `[WXG-T-1361 · B3=A]` 幂等迁移老档未用永久免费额度。
+        if (this._hourglassSlotEnabled) {
+            this.meta.migrateLegacyPowerupFreeOnce();
+        }
         // `[WXG-T-1360 · spec §2.6]` 渐进总装：学徒流 / 道具栏 / 局内引导 / 已见掩码。
         this._markProgressiveDirty();
         this._refreshProgressive();
@@ -1309,6 +1342,9 @@ export class BeadsShell implements Game {
                     if (this._progressiveUnlock) {
                         this._refreshProgressive();
                         this._applyApprenticeFlow();
+                    }
+                    if (this._hourglassSlotEnabled) {
+                        this.meta?.migrateLegacyPowerupFreeOnce();
                     }
                     const updatedFree = this.meta?.powerupFreeUsed;
                     if (updatedFree) {

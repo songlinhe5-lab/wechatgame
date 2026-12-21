@@ -81,6 +81,9 @@ export interface ControlMapHost {
   /** `[WXG-T-1222]` 包 3：退出确认态（失败放弃 / 暂停·结算·通关回主菜单共用确认对话框）。 */
   readonly failConfirming: boolean;
   readonly assistAdUsable?: boolean;
+  /** `[WXG-T-1361]` 与 `HudRouter` 同源的 4 槽开关与道具栏可见门。 */
+  readonly hourglassSlotEnabled: boolean;
+  readonly powerupBarVisible: boolean;
 }
 
 export class ControlMap {
@@ -122,8 +125,10 @@ export class ControlMap {
       if (hitGear(x, y, this._host.hudDy)) return 'gear';
       // `[WXG-T-1189]` 禅意：道具卡 / 扩槽钮按下腿整段让位（与 `HudRouter.route` 同序同门）。
       if (this._host.mode !== 'zen') {
-        const card = hitPowerupCard(x, y);
-        if (card) return card; // 'solver' | 'solverPlus' | 'solverRandom'
+        if (this._host.powerupBarVisible) {
+          const card = hitPowerupCard(x, y, this._host.hourglassSlotEnabled);
+          if (card) return card; // 'windowRestore' | 'randomRestore' | 'trayRestore' | 'hourglass'
+        }
         if (hitExpandButton(x, y, this._host.trayCanExpand)) return 'expand';
       }
       return ''; // 路由 4 托盘 / 5 网格 = 落子与取回目标，非按钮

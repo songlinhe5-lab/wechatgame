@@ -43,6 +43,10 @@ export interface HudRouterHost {
   readonly showLocateHint: boolean;
   /** `[WXG-T-1359 · spec §2.5/§3.1]` 道具栏可见门（默认 `true`；隐藏期道具卡零误触）。 */
   readonly powerupBarVisible: boolean;
+  /** `[WXG-T-1361 · B3=A]` 4 槽沙漏开关（决定 `hitPowerupCard` 用 3 槽或 4 槽）。 */
+  readonly hourglassSlotEnabled: boolean;
+  /** `[WXG-T-1361 · B2=A]` HUD 点击沙漏槽（库存优先；0 库存弹 100 豆确认窗）。 */
+  requestHourglassFromHud(): void;
 }
 
 export class HudRouter {
@@ -96,11 +100,12 @@ export class HudRouter {
     // 3. 道具卡。（托管中 ⇒ 玩家接管：吞点击、不触发道具，bot §8-10）
     // `[WXG-T-1359]` 道具栏隐藏期（L01–L03）整段跳过 ⇒ 零误触。
     if (h.powerupBarVisible) {
-      const card = hitPowerupCard(x, y);
+      const card = hitPowerupCard(x, y, h.hourglassSlotEnabled);
       if (card) {
         if (h.takeOverFromBot()) return 'swallowed';
         h.sfx(AUDIO_CLIP_UI_TAP);
-        h.usePowerup(card);
+        if (card === 'hourglass') h.requestHourglassFromHud();
+        else h.usePowerup(card);
         return 'consumed';
       }
     }

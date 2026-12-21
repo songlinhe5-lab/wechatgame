@@ -167857,7 +167857,7 @@
       "path": "production/specs/beads-v4-powerup-bar-m2-ui-and-shell/checklist.md",
       "tokens": 962,
       "lines": 31,
-      "sha256": "de3c36c68473d30f01a17a402145a6b856b787e9ac614cdf8ebcdc5b151f1d25",
+      "sha256": "cb12e898bdf777e71788bfa67ccc2a12b0c2b4b1521e19b0f2648c1f8e3fc74b",
       "tier": "normal",
       "sections": [
         {
@@ -167882,7 +167882,7 @@
           "startLine": 3,
           "endLine": 8,
           "tokens": 167,
-          "summary": "[ ] 仅改动 spec.md §3 硬白名单文件；零触碰 systems-index.md、view/palette.",
+          "summary": "[x] 仅改动 spec.md §3 硬白名单文件；零触碰 systems-index.md、view/palette.",
           "keywords": [
             "§3",
             "spec",
@@ -167898,7 +167898,7 @@
           "startLine": 9,
           "endLine": 14,
           "tokens": 194,
-          "summary": "[ ] B1=A：ui_powerup_hourglass.png 入 cocos/assets/textures/ 并",
+          "summary": "[x] B1=A：ui_powerup_hourglass.png 入 cocos/assets/textures/ 并",
           "keywords": [
             "ui_powerup_hourglass",
             "png",
@@ -167914,7 +167914,7 @@
           "startLine": 15,
           "endLine": 24,
           "tokens": 355,
-          "summary": "[ ] 场景 1：4 槽 148/24（总宽 664px）与 3 槽兼容门、绘制/命中同源、禅意隐全栏。",
+          "summary": "[x] 场景 1：4 槽 148/24（总宽 664px）与 3 槽兼容门、绘制/命中同源、禅意隐全栏。",
           "keywords": [
             "§5",
             "spec",
@@ -167927,7 +167927,7 @@
           "startLine": 25,
           "endLine": 32,
           "tokens": 189,
-          "summary": "[ ] 定向 Vitest 全绿（贴出套件数与用例数）。",
+          "summary": "[x] 定向 Vitest 全绿（贴出套件数与用例数）。",
           "keywords": [
             "Vitest",
             "门禁与收尾"
@@ -168159,7 +168159,7 @@
       "path": "production/specs/beads-v4-powerup-bar-m2-ui-and-shell/tasks.md",
       "tokens": 1932,
       "lines": 65,
-      "sha256": "a6d583e27ac660945a3369c8056a7c8ffe6d8ea4aad3b71533578f729c8f72ac",
+      "sha256": "85266d6925279d0eb777936cb7283a1fc6be68327f9a97ee5d89405b1ac073e6",
       "tier": "normal",
       "sections": [
         {
@@ -168200,7 +168200,7 @@
           "startLine": 27,
           "endLine": 62,
           "tokens": 1319,
-          "summary": "[ ] T1 — 色值 token 与 4 槽布局真源：",
+          "summary": "[x] T1 — 色值 token 与 4 槽布局真源：",
           "keywords": [
             "token",
             "原子任务拆解",

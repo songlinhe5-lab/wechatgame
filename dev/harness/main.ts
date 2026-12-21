@@ -31,7 +31,7 @@ import {
   maskTileInnerPx,
   tintFx,
 } from '@wxgame/framework';
-import { BEAD_PITCH, LEVEL_DETAIL_TEXTURES, LEVEL_SELECT_TEXTURES, MENU_TEXTURES, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES, SHOP_CAT_TEXTURES, TILE_BLEED, TIMEOUT_TEXTURES } from '../../games/beads/src/config/tuning.js';
+import { ALL_POWERUP_TILE_TEXTURES, BEAD_PITCH, LEVEL_DETAIL_TEXTURES, LEVEL_SELECT_TEXTURES, MENU_TEXTURES, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES, SHOP_CAT_TEXTURES, TILE_BLEED, TIMEOUT_TEXTURES } from '../../games/beads/src/config/tuning.js';
 import { setDevSafeInsets, setShowSafeGuides } from '../../games/beads/src/config/tuning/layout.js';
 import { OPEN_ARCS } from '../../games/beads/src/config/arcs.js';
 import { setMenuBitmapResolver } from '../../games/beads/src/view/meta-view.js';
@@ -105,6 +105,8 @@ const game = isBeads
   ? createBeadsShell({
     // `[WXG-T-1360 · spec §2.1 Q2=A]` harness 入口显式开启渐进 UI（默认 false 保旧行为）。
     progressiveUnlock: true,
+    // `[WXG-T-1361 · B3=A]` harness 入口显式开启 4 槽道具栏与库存总装（默认 false）。
+    hourglassSlotEnabled: true,
     initialScreen: harnessParams.get('meta') === 'menu' ? 'menu' : 'play',
     // ?studio=http://localhost:8787 ⇒ 主菜单设置页出「导入」钮（WXG-T-179 beads-studio 在线导入）。
     ...(harnessParams.get('studio') ? { studio: { baseUrl: harnessParams.get('studio')! } } : {}),
@@ -301,6 +303,7 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   [POWERUP_TILE_TEXTURES.windowRestore]: '/powerup-assets/tiles/powerup_restore_icon_window@4x.png',
   [POWERUP_TILE_TEXTURES.randomRestore]: '/powerup-assets/tiles/powerup_restore_icon_random@4x.png',
   [POWERUP_TILE_TEXTURES.trayRestore]: '/powerup-assets/tiles/powerup_restore_icon_tray@4x.png',
+  [ALL_POWERUP_TILE_TEXTURES.hourglass]: '/play-assets/ui_powerup_hourglass.png',
   // `[WXG-T-602]` 关卡详情四件（正本 `design/art/final/assets/detail/`，均 @2x）：木牌 1162×2088 /
   // 开始钮 652×308 / 实心星·空心星 116×120。缺任一件 ⇒ 该元素走同几何程序化回退。
   [LEVEL_DETAIL_TEXTURES.plaque]: '/detail-assets/ui_dialog_bg_tall@2x.png',

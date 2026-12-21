@@ -9,6 +9,7 @@
  * 函数，否则「按下判 A、抬起判 B」会造成热区漂移。
  */
 import {
+  ALL_POWERUP_TYPES,
   DESIGN_H,
   GEAR_HIT_SIZE,
   LOCATE_HINT_HIT_RECT,
@@ -20,6 +21,7 @@ import {
   expandButtonLayout,
   powerupCardRects,
   trayLayout,
+  type AllPowerupType,
   type PowerupType,
 } from '../../config/tuning';
 
@@ -50,15 +52,20 @@ export function hitLocateHintButton(x: number, y: number): boolean {
 }
 
 /**
- * 道具卡热区 = 绘制矩形本身（`powerupCardRects()`，§3.8：卡高 ≥ TOUCH_MIN，无需额外扩张；
+ * 道具卡热区 = 绘制矩形本身（`powerupCardRects(fourSlots)`，§3.8：卡高 ≥ TOUCH_MIN，无需额外扩张；
  * 与托盘 / 棋盘带不会歧义）。返回道具种类，未命中为 `null`。
+ * 默认 `fourSlots = false` 仅查 3 槽（返回 `PowerupType | null`，保兼容）；`true` 查 4 槽。
  */
-export function hitPowerupCard(x: number, y: number): PowerupType | null {
-  const rects = powerupCardRects();
+export function hitPowerupCard(x: number, y: number, fourSlots?: false): PowerupType | null;
+export function hitPowerupCard(x: number, y: number, fourSlots: true): AllPowerupType | null;
+export function hitPowerupCard(x: number, y: number, fourSlots: boolean): AllPowerupType | null;
+export function hitPowerupCard(x: number, y: number, fourSlots = false): AllPowerupType | null {
+  const rects = powerupCardRects(fourSlots);
+  const types: readonly AllPowerupType[] = fourSlots ? ALL_POWERUP_TYPES : POWERUP_TYPES;
   for (let i = 0; i < rects.length; i++) {
     const r = rects[i]!;
     if (x >= r.x && x <= r.x + r.w && y >= r.bottom && y <= r.bottom + r.h) {
-      return POWERUP_TYPES[i] ?? null;
+      return types[i] ?? null;
     }
   }
   return null;

@@ -28,6 +28,7 @@ import {
   GROUP_LAND_MAX,
   SOLVER_MAX_CELLS,
   VIBRATE_DEFAULT,
+  type AllPowerupType,
   type BeadsTuning,
   type BeadSizeKind,
   type HintStyleTier,
@@ -388,6 +389,10 @@ export interface BeadsSnapshot {
    * 那里给恢复档，两者互为 `POWERUP_FREE_USES − x`。
    */
   powerupFreeUses: Record<PowerupType, number>;
+  /** `[WXG-T-1361]` 四型道具库存只读投影（预分配对象原地覆写，热路径零分配）。 */
+  powerupInventory: Record<AllPowerupType, number>;
+  /** `[WXG-T-1361]` 是否已启用库存读数模式（注入 `getPowerupInventory` 时为 `true`）。 */
+  powerupInventoryMode: boolean;
   /** 道具广告位是否可用（未配位 / 无激励 API ⇒ false ⇒ 隐藏道具视频角标）。 */
   powerupAdUsable: boolean;
   /** One-shot light hint under the powerup band (over-limit tap only, §2.6). */
@@ -982,6 +987,13 @@ function createPlayShard(tuning: BeadsTuning): SnapshotPlay {
       randomRestore: POWERUP_FREE_USES,
       trayRestore: POWERUP_FREE_USES,
     },
+    powerupInventory: {
+      windowRestore: 0,
+      randomRestore: 0,
+      trayRestore: 0,
+      hourglass: 0,
+    },
+    powerupInventoryMode: false,
     powerupAdUsable: true,
     powerupHint: '',
     score: 0,

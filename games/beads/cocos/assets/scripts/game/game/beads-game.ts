@@ -375,7 +375,7 @@ export class BeadsGame {
    * 待确认的豆子购买（`ux-spec §3.7`，§3.6 v1.80 出口）：非 null ⇒ 确认弹窗打开，
    * 期间**全控件不响应**（模态）；确定才扣豆，取消/板外/换关/重试即清。
    */
-  private _pendingBuy: PowerupType | null = null;
+  private _pendingBuy: AllPowerupType | null = null;
   /**
    * `[WXG-T-1222]` 包 3：购买确认弹窗 Q 弹动效时钟（开 `_pendingBuy` 时 open、
    * 确认 / 取消 / 换关 reset；`reduceMotion` ⇒ 时长 0 直通）。表现层，不随相位冻结。
@@ -835,6 +835,8 @@ export class BeadsGame {
   private readonly _onHourglassPurchase?: () => boolean;
   /** `[WXG-T-1262]` 余额读数腿（options.getPowerupBalance；无 shell 时 undefined ⇒ 0）。 */
   private readonly _getPowerupBalance?: () => number;
+  /** `[WXG-T-1361 · B3=A]` 四型库存读数腿（options.getPowerupInventory；注入即库存模式）。 */
+  private readonly _getPowerupInventory?: () => Readonly<Record<AllPowerupType, number>>;
   /** 免费腿用掉即落档（options.onPowerupFreeSpent；无 shell 时 undefined ⇒ 不落档）。 */
   private readonly _onPowerupFreeSpent?: (depleted: Readonly<Record<PowerupType, boolean>>) => void;
   /** 结算发豆（options.onClearCoins；无 shell 时 undefined ⇒ 面板不显示该行）。 */
@@ -976,6 +978,8 @@ export class BeadsGame {
     this._onConsumePowerupInventory = options.onConsumePowerupInventory;
     this._onHourglassPurchase = options.onHourglassPurchase;
     this._getPowerupBalance = options.getPowerupBalance;
+    this._getPowerupInventory = options.getPowerupInventory;
+    this._hourglassSlotEnabled = options.hourglassSlotEnabled === true;
     this._onPowerupFreeSpent = options.onPowerupFreeSpent;
     this._onClearCoins = options.onClearCoins;
     this._onDailyClear = options.onDailyClear;
@@ -1083,8 +1087,10 @@ export class BeadsGame {
       },
       get powerupHint() { return self._powerupHint; },
       get pendingBuy() { return self._pendingBuy; },
-      get buyConfirmAdUsable() { return self._pendingBuy !== null && isPlacementAdUsable(self._services, self._powerupAdPlacement(self._pendingBuy)); },
+      get buyConfirmAdUsable() { return self._buyConfirmAdUsable(); },
       get powerupBalance() { return self._getPowerupBalance?.() ?? 0; },
+      get powerupInventory() { return self._getPowerupInventory?.() ?? null; },
+      get powerupInventoryMode() { return self._getPowerupInventory !== undefined; },
       get clearPanel() { return self._clearPanel; },
       get finishPanel() { return self._finishPanel; },
       get sprintSettle() { return self._sprintSettle; },
@@ -1275,6 +1281,8 @@ export class BeadsGame {
       get showLocateHint() { return self._snapshot.showLocateHint; },
       // `[WXG-T-1359 · spec §2.5/§3.1]` 道具栏可见门（真源 = `_powerupBarVisible`；隐藏期道具卡零误触）。
       get powerupBarVisible() { return self._powerupBarVisible; },
+      get hourglassSlotEnabled() { return self._hourglassSlotEnabled; },
+      requestHourglassFromHud() { self.requestHourglassFromHud(); },
     });
     this._boardTaps = new BoardTapRouter({
       get grid() { return self._grid; },
@@ -1344,7 +1352,9 @@ export class BeadsGame {
       get finishPanel() { return self._finishPanel; },
       get sprintSettle() { return self._sprintSettle; },
       get buyConfirmOpen() { return self._pendingBuy !== null; },
-      get buyConfirmAdUsable() { return self._pendingBuy !== null && isPlacementAdUsable(self._services, self._powerupAdPlacement(self._pendingBuy)); },
+      get buyConfirmAdUsable() { return self._buyConfirmAdUsable(); },
+      get hourglassSlotEnabled() { return self._hourglassSlotEnabled; },
+      get powerupBarVisible() { return self._powerupBarVisible; },
       // `[WXG-T-1222]` 包 3：放弃确认态（hitUi / pressedButton 走 hitFailConfirm 含右上叉）。
       get failConfirming() { return self._failConfirming; },
       get assistAdUsable() { return isPlacementAdUsable(self._services, BEADS_AD_PLACEMENTS.botAssist); },
@@ -1645,7 +1655,7 @@ export class BeadsGame {
   }
 
   /** 待确认购买的道具型（`null` = 弹窗关闭）。测试从这里读。 */
-  get pendingPowerupBuy(): PowerupType | null {
+  get pendingPowerupBuy(): AllPowerupType | null {
     return this._pendingBuy;
   }
 
@@ -2937,7 +2947,33 @@ export class BeadsGame {
         source = 'purchase';
       }
     }
-    this._powerups.recordHourglassUse(); // 上方 canUseHourglass 同判据闸门，必成功
+    this._activateHourglass(level, source);
+    return true;
+  }
+
+  /**
+   * `[WXG-T-1361 · B2=A]` **HUD 点击定格沙漏入口**：库存优先直用；库存未放行则打开
+   * 统一 100 豆购买确认窗（零扣豆、零事件，防误触；`buyConfirmAdUsable` 对沙漏恒 `false`）。
+   * 保留 {@link useHourglass} 既有直调 API 行为一字不动。
+   */
+  requestHourglassFromHud(): boolean {
+    if (this._mode === 'zen') return false;
+    if (this._machine.current !== 'playing') return false;
+    if (this._freezeRemainingSec > 0) return false;
+    if (!this._powerups.canUseHourglass(this._mode)) return false;
+    const level = this._levels[this._levelIndex];
+    if (!level) return false;
+    if (!this._replaySandbox && this._onConsumePowerupInventory?.('hourglass') === true) {
+      this._activateHourglass(level, 'inventory');
+      return true;
+    }
+    this._pendingBuy = 'hourglass';
+    this._buyConfirmModal.open(this._settings.values.reduceMotion ? 0 : PANEL_IN_MS);
+    return true;
+  }
+
+  private _activateHourglass(level: BeadsLevelRaw, source: 'inventory' | 'purchase'): void {
+    this._powerups.recordHourglassUse(); // 调用前均已过 canUseHourglass 同判据闸门
     this._cancelSmartSelect(); // 老三件同口径：道具生效 ⇒ 清挂起软选槽
     this._clearHint();
     const duration = hourglassFreezeSeconds(level.time);
@@ -2950,7 +2986,11 @@ export class BeadsGame {
       mode: this._mode,
       source,
     });
-    return true;
+  }
+
+  private _buyConfirmAdUsable(): boolean {
+    if (this._pendingBuy === null || this._pendingBuy === 'hourglass') return false;
+    return isPlacementAdUsable(this._services, this._powerupAdPlacement(this._pendingBuy));
   }
 
   /**
@@ -2972,6 +3012,23 @@ export class BeadsGame {
     if (!type || this._machine.current !== 'playing') {
       this.cancelPowerupBuy();
       return false;
+    }
+    if (type === 'hourglass') {
+      const level = this._levels[this._levelIndex];
+      if (!level || this._freezeRemainingSec > 0 || !this._powerups.canUseHourglass(this._mode) || !this._onHourglassPurchase) {
+        this.cancelPowerupBuy();
+        this._showHint(POWERUP_BUY_DENIED_HINT, 0, 'warning');
+        return false;
+      }
+      if (!this._onHourglassPurchase()) {
+        // 余额不足 ⇒ 不关窗 + 轻提示。
+        this._showHint(POWERUP_BUY_DENIED_HINT, 0, 'warning');
+        return false;
+      }
+      this._pendingBuy = null;
+      this._buyConfirmModal.reset();
+      this._activateHourglass(level, 'purchase');
+      return true;
     }
     const pool = this._misplacedBeads();
     // `[WXG-T-1356 · T-Fix-05]` 扣豆前先验 `castable`（与 {@link usePowerup} 库存优先腿
@@ -3025,7 +3082,7 @@ export class BeadsGame {
   watchPowerupAd(): boolean {
     if (this._mode === 'zen') return false;
     const type = this._pendingBuy;
-    if (!type || this._machine.current !== 'playing') return false;
+    if (!type || type === 'hourglass' || this._machine.current !== 'playing') return false;
     if (this._watchingAd) return false;
     const pool = this._misplacedBeads();
     if (pool.length === 0 || !this._powerups.canPurchase(type)) {
@@ -5403,7 +5460,7 @@ export class BeadsGame {
     // 看视频 / 豆子购买 / 右上叉取消，点板外零副作用关窗。
     if (this._pendingBuy) {
       this._consumedTap = true;
-      const adUsable = isPlacementAdUsable(this._services, this._powerupAdPlacement(this._pendingBuy));
+      const adUsable = this._buyConfirmAdUsable();
       const act = hitBuyConfirm(x, y, adUsable);
       if (act === 'buy-ad') this.watchPowerupAd();
       else if (act === 'buy-confirm') this.confirmPowerupBuy();

@@ -142,6 +142,8 @@ export class BeadsBootstrap extends Bootstrap {
     const shell = createBeadsShell({
       // `[WXG-T-1360 · spec §2.1 Q2=A]` 生产入口显式开启渐进 UI（默认 false 保旧行为）。
       progressiveUnlock: true,
+      // `[WXG-T-1361 · B3=A]` 生产入口显式开启 4 槽道具栏与库存总装（默认 false）。
+      hourglassSlotEnabled: true,
       // [WXG-T-1187] 海报离屏画布：宿主 `createOffscreenCanvas` 直通（微信侧宽高补丁在 `ui/poster-export.ts`）。
       createOffscreenCanvas: (w: number, h: number) => hostEnv.createOffscreenCanvas(w, h),
       // [WXG-T-1265] 宿主文本输入注入：微信原生键盘 / 桌面 prompt 回落（设置「玩家昵称」行拉起）。

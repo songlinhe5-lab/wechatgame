@@ -75,12 +75,15 @@ import {
     MENU_TOPBAR_VISUAL_D,
     MENU_TOPBAR_X,
     PANORAMA_RECT,
+    ALL_POWERUP_TILE_TEXTURES,
+    ALL_POWERUP_TYPES,
+    HOURGLASS_MAX_USES_PER_LEVEL,
+    HOURGLASS_THAW_WARN_S,
     POWERUP_BADGE_GLYPH_EDGE,
     POWERUP_BADGE_INSET,
     POWERUP_BADGE_RADIUS,
     POWERUP_BADGE_SIZE,
     POWERUP_CARD_RADIUS,
-    POWERUP_TILE_TEXTURES,
     POWERUP_TYPES,
     POWERUP_BRUSH_MOTE_COUNT,
     POWERUP_BRUSH_STRANDS,
@@ -188,7 +191,7 @@ import {
     type BeadInks,
     type BeadsPalette,
 } from './palette';
-import { POWERUP_LABELS } from '../systems/powerups';
+import { ALL_POWERUP_LABELS } from '../systems/powerups';
 import { comboBurst, comboPseudoShake, comboPulseEnvelope, comboStarCount, comboStarInto, comboToastEnvelopeInto, comboToastText, type ComboStarSample, type ComboToastSample } from '../systems/combo-vfx';
 import {
     batchPulseScale,
@@ -968,10 +971,11 @@ function drawHud(
     const bs = timerBounceScale(snap.timerBounceProgress, snap.reduceMotion);
     // `[WXG-T-1350 · U1]` 告急闹钟两段递进包络（!urgentVisual ⇒ 恒等 ⇒ 静态帧零漂移）：
     // 预警 1.10×/±6°、冲刺 1.14×/±10° + 数字暖红；模型无 rotate ⇒ `angleRad` 驱动指针旋转 + 胶囊轻摆。
+    const m2Frozen = snap.hourglassFreezeRemainingSec > 0;
     let uScale = 1;
     let uAngle = 0;
     let uTintSprint = false;
-    if (snap.urgentVisual) {
+    if (!m2Frozen && snap.urgentVisual) {
         const env = urgentClockEnvelope(snap.remaining, true, snap.urgentSprint, snap.pulseClock, snap.reduceMotion);
         uScale = env.scale;
         uAngle = env.angleRad;
@@ -1087,6 +1091,31 @@ function drawHud(
                 blur: 2,
             },
         });
+        if (m2Frozen) {
+            // `[WXG-T-1361 · M2]` 冻结态：淡青瓷磨砂静光 + 细青瓷描边；非 reduceMotion 叠加 3 粒暖金细沙缓落。
+            builder.rect(capLeft, capBottom, capW, capH, {
+                fill: withAlpha(PLAY_PLAN_D_TOKENS.celadonMist, 0.22),
+                stroke: withAlpha(PLAY_PLAN_D_TOKENS.celadonRim, 0.55),
+                lineWidth: 2,
+                radius: capRadius,
+            });
+            if (!snap.reduceMotion) {
+                const sandBaseX = capLeft + 26 * ts;
+                const sandSpanY = capH - 18 * ts;
+                const sandTopY = capBottom + capH - 9 * ts;
+                for (let s = 0; s < 3; s++) {
+                    const phase = (snap.phaseElapsed * 0.55 + s * 0.33) % 1;
+                    const sx = sandBaseX + s * (capW - 52 * ts) * 0.5;
+                    const sy = sandTopY - phase * sandSpanY;
+                    const sAlpha = Math.sin(phase * Math.PI) * 0.85;
+                    if (sAlpha > 0.05) {
+                        builder.circle(sx, sy, 2.5, {
+                            fill: withAlpha(PLAY_PLAN_D_TOKENS.celadonSand, sAlpha),
+                        });
+                    }
+                }
+            }
+        }
     }
 
     // 左上角设置按钮：优先复用主界面同源圆木底 + 设置图标，缺图腿绘暖木圆底 + 齿轮
@@ -1705,8 +1734,13 @@ function drawGrid(
     // 门控与 `drawComboVfx` 共用盘缘优先级与呼吸 α 公式（放大态 U 型框另在 `drawComboVfx` 绘）。
     // [WXG-T-1353 · M4] 拍 4 轻抬（`boardScale > 1`）⇒ 暖棕投影 + 剪影描边同缩放（零闪烁脱节）。
     if (!hideBoard) {
-        if (boardScale <= 1 && !RIM_PRIORITY_M2_CELADON && snap.urgentVisual && snap.panoramaMode === 0) {
-            drawBoardRimHalo(builder, snap, PLAN_D_URGENT_GLOW, 6, 18, urgentRimAlpha(snap));
+        const m2RimOn = snap.hourglassFreezeRemainingSec > 0;
+        if (boardScale <= 1 && snap.panoramaMode === 0) {
+            if (m2RimOn) {
+                drawBoardRimHalo(builder, snap, PLAY_PLAN_D_TOKENS.celadonRim, 4, 8, celadonRimAlpha(snap));
+            } else if (snap.urgentVisual) {
+                drawBoardRimHalo(builder, snap, PLAN_D_URGENT_GLOW, 6, 18, urgentRimAlpha(snap));
+            }
         }
         if (ironState.active && ironState.stage === 4 && !snap.reduceMotion && boardScale > 1) {
             const liftShadowW = boardW * boardScale;
@@ -3407,8 +3441,15 @@ const FLOW_FEVER_RIM_ALPHA_STATIC = 0.24;
 const URGENT_RIM_ALPHA_MID = 0.25;
 const URGENT_RIM_ALPHA_AMP = 0.09;
 const URGENT_RIM_ALPHA_STATIC = 0.25;
-// `[WXG-T-1350 · U1]` 盘缘唯一优先级栈：M2 沙漏青瓷静边预留槽（WXG-T-1356 接入，默认 false）。
-const RIM_PRIORITY_M2_CELADON = false;
+// `[WXG-T-1361 · M2]` 暖木青瓷冻结盘缘 α：常规恒定 0.28（不呼吸）；解冻前 2s 轻闪 2 下（1Hz, 0.16..0.44）；reduceMotion 恒定 0.28。
+const CELADON_RIM_ALPHA_STATIC = 0.28;
+const CELADON_RIM_WARN_MID = 0.30;
+const CELADON_RIM_WARN_AMP = 0.14;
+function celadonRimAlpha(snap: BeadsSnapshot): number {
+    const rem = snap.hourglassFreezeRemainingSec;
+    if (snap.reduceMotion || rem <= 0 || rem > HOURGLASS_THAW_WARN_S) return CELADON_RIM_ALPHA_STATIC;
+    return CELADON_RIM_WARN_MID + CELADON_RIM_WARN_AMP * Math.sin(rem * Math.PI * 2);
+}
 /**
  * `[WXG-T-1350 · U1]` 告急珊瑚红盘缘呼吸 α（0.16↔0.34；D1 静态常亮 0.25）。
  * `drawGrid`（非放大态双层宽光晕）与 `drawComboVfx`（放大态 U 型框）共用同一公式。
@@ -3556,6 +3597,27 @@ function drawUrgentUTopRim(builder: RenderModelBuilder, alpha: number): void {
     builder.rect(x1 - inner, yB, inner, bandH, { fill: solid });
 }
 
+/** `[WXG-T-1361 · M2]` 放大态贴 `PUZZLE_BAND` 顶部+左右淡青瓷细框（与 U1 同构，不含底边）。 */
+function drawCeladonUTopRim(builder: RenderModelBuilder, alpha: number): void {
+    if (!(alpha > 0)) return;
+    const x0 = 0;
+    const x1 = DESIGN_W;
+    const yB = PUZZLE_BAND.yMin;
+    const yT = PUZZLE_BAND.yMax;
+    const bandW = DESIGN_W;
+    const bandH = yT - yB;
+    const inner = 4;
+    const outer = 8;
+    const solid = withAlpha(PLAY_PLAN_D_TOKENS.celadonRim, alpha);
+    const feather = withAlpha(PLAY_PLAN_D_TOKENS.celadonRim, alpha * 0.45);
+    builder.rect(x0, yT - outer, bandW, outer, { fill: feather });
+    builder.rect(x0, yB, outer, bandH, { fill: feather });
+    builder.rect(x1 - outer, yB, outer, bandH, { fill: feather });
+    builder.rect(x0, yT - inner, bandW, inner, { fill: solid });
+    builder.rect(x0, yB, inner, bandH, { fill: solid });
+    builder.rect(x1 - inner, yB, inner, bandH, { fill: solid });
+}
+
 /**
  * 连击三档 + 高档续连微脉冲 + 短瞬工艺飘字的**可见部分**（WXG-T-1286 §3.4 重做）：
  *  · Lv1 `particles`：落点 6 枚暖金菱形星芒（`D1` 减半原地淡出）；
@@ -3579,13 +3641,15 @@ function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
     const rm = snap.reduceMotion;
     // ⓪ 盘缘唯一优先级栈（`WXG-T-1350 · U1 / T-Fix-04`）：M2 预留 > U1 告急珊瑚红 > Lv4 Fever 熔金 > Lv3 Burst 灯晕
     //（单通道互斥，低级让位盘缘、保留顶栏胶囊与星芒；四级显式标量，M2/告急/Fever 任一命中均屏蔽低级）。
-    const m2RimOn = RIM_PRIORITY_M2_CELADON;
+    const m2RimOn = snap.hourglassFreezeRemainingSec > 0;
     const urgentRimOn = !m2RimOn && snap.urgentVisual;
     const feverRimOn = !m2RimOn && !urgentRimOn && snap.flowComboTier >= 4 && snap.flowComboWindowRatio > 0;
     const burstRimAllowed = !m2RimOn && !urgentRimOn && !feverRimOn;
-    // 非放大态的 U1 双层宽光晕已在 `drawGrid`（`drawBoardOutline` 之前）发出（T-Fix-01）；
-    // 这里只负责放大态贴 `PUZZLE_BAND` 三边的 U 型红晕框（屏幕边缘框可叠在珠面上方）。
-    if (urgentRimOn && snap.panoramaMode !== 0) {
+    // 非放大态的 M2/U1 双层宽光晕已在 `drawGrid`（`drawBoardOutline` 之前）发出；
+    // 这里只负责放大态贴 `PUZZLE_BAND` 三边的 U 型边缘框。
+    if (m2RimOn && snap.panoramaMode !== 0) {
+        drawCeladonUTopRim(builder, celadonRimAlpha(snap));
+    } else if (urgentRimOn && snap.panoramaMode !== 0) {
         drawUrgentUTopRim(builder, urgentRimAlpha(snap));
     }
     // ⓪ `[WXG-T-1291 · spec §3.5-3]` Lv4 Fever 盘缘常驻流动熔金温光：900ms 呼吸（1.11Hz ≤ 1.5Hz，
@@ -4113,14 +4177,21 @@ function drawPowerupBand(
     snap: BeadsSnapshot,
     palette: BeadsPalette,
 ): void {
-    // `[WXG-T-1359 · spec §2.4/§3.1]` 道具栏可见门（L01–L03 隐藏期整段跳过；默认 true 零漂移）。
-    if (!snap.powerupBarVisible) return;
-    const rects = powerupCardRects();
+    // `[WXG-T-1359 / WXG-T-1361]` 禅意模式隐藏全栏；道具栏隐藏期（L01–L03）整段跳过；默认 true 零漂移。
+    if (snap.mode === 'zen' || !snap.powerupBarVisible) return;
+    const fourSlots = snap.hourglassSlotEnabled;
+    const rects = powerupCardRects(fourSlots);
+    const types = fourSlots ? ALL_POWERUP_TYPES : POWERUP_TYPES;
     for (let i = 0; i < rects.length; i++) {
         const { x, bottom, w, h } = rects[i]!;
-        const type = POWERUP_TYPES[i];
+        const type = types[i];
         if (!type) continue;
-        const free = snap.powerupFreeUses[type] > 0;
+        const count = snap.powerupInventoryMode
+            ? (snap.powerupInventory[type] ?? 0)
+            : (type === 'hourglass' ? 0 : snap.powerupFreeUses[type]);
+        const hasStock = count > 0;
+        const hourglassUsedOut = type === 'hourglass' && snap.hourglassUsedThisLevel >= HOURGLASS_MAX_USES_PER_LEVEL;
+        const iconDim = hourglassUsedOut ? 0.45 : 1;
 
         // 方案 D 道具卡：9s 暖木外框 + 纯色暖亚麻内衬 (#EFE2C9)，底板恒保持不透明避免透出背后拼豆。
         if (menuBitmapReady(MENU_TEXTURES.powerupCard9s)) {
@@ -4137,26 +4208,29 @@ function drawPowerupBand(
             });
         }
 
-        // 用尽时不置灰、也不在卡底叠「已用完」胶囊（避免遮挡图标并与右上角「0」角标重复）。
-        const iconTex = POWERUP_TILE_TEXTURES[type];
+        // 用尽时不置灰、也不在卡底叠「已用完」胶囊；4 槽模式按卡宽缩放图标，3 槽原值不变保金样。
+        const iconTex = ALL_POWERUP_TILE_TEXTURES[type];
+        const iconSize = fourSlots
+            ? Math.min(POWERUP_ICON_BLIT_SIZE, Math.round(w * 0.56))
+            : POWERUP_ICON_BLIT_SIZE;
         if (menuBitmapReady(iconTex)) {
             builder.blit(
                 iconTex,
-                x + w / 2 - POWERUP_ICON_BLIT_SIZE / 2,
-                bottom + h / 2 + 6 - POWERUP_ICON_BLIT_SIZE / 2,
-                POWERUP_ICON_BLIT_SIZE,
-                POWERUP_ICON_BLIT_SIZE,
+                x + w / 2 - iconSize / 2,
+                bottom + h / 2 + 6 - iconSize / 2,
+                iconSize,
+                iconSize,
+                iconDim < 1 ? { alpha: iconDim } : undefined,
             );
         } else {
-            drawPowerupGlyph(builder, i, x + w / 2, bottom + h / 2 + 6, 1);
+            drawPowerupGlyph(builder, i, x + w / 2, bottom + h / 2 + 6, iconDim);
         }
 
-        // 右上角角标：有道具时深棕金边数字角标；无道具且有广告位时显示广告图标；
-        // 无道具且无广告位时显示醒目朱红「0」角标（不置灰，点击仍可弹出豆子购买框）。
+        // 右上角角标：有库存时深棕金边数字角标；0 库存时老三件沿用广告/红 0，沙漏不显广告角标（仅红 0）。
         const badgeSize = POWERUP_BADGE_SIZE + 2;
         const badgeX = x + w - POWERUP_BADGE_INSET - badgeSize - 4;
         const badgeY = bottom + h - POWERUP_BADGE_INSET - badgeSize - 4;
-        if (free) {
+        if (hasStock) {
             builder.beginContainer('powerupBadge');
             builder.rect(badgeX, badgeY, badgeSize, badgeSize, {
                 fill: WOOD_CONTROL_INK.walnutInset,
@@ -4164,14 +4238,14 @@ function drawPowerupBand(
                 lineWidth: 2,
                 radius: POWERUP_BADGE_RADIUS + 2,
             });
-            builder.text(badgeX + badgeSize / 2, badgeY + badgeSize / 2, `${snap.powerupFreeUses[type]}`, {
+            builder.text(badgeX + badgeSize / 2, badgeY + badgeSize / 2, `${count}`, {
                 fill: WOOD_CONTROL_INK.confirmText,
                 font: UI_FONT.cell,
                 align: 'center',
                 baseline: 'middle',
             });
             builder.endContainer();
-        } else if (snap.powerupAdUsable) {
+        } else if (type !== 'hourglass' && snap.powerupAdUsable) {
             if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.adIcon)) {
                 builder.blit(DIALOG_CONTENT_TEXTURES.adIcon, badgeX, badgeY, badgeSize, badgeSize);
             } else {
@@ -4205,7 +4279,7 @@ function drawPowerupBand(
         }
 
         // 卡下方标签：深胡桃木色 linenText（不置灰）。
-        builder.text(x + w / 2, powerupLabelY(), POWERUP_LABELS[type], {
+        builder.text(x + w / 2, powerupLabelY(), ALL_POWERUP_LABELS[type], {
             fill: WOOD_CONTROL_INK.linenText,
             font: bodyFont(snap.largeText, 'sub'),
             align: 'center',
@@ -4284,6 +4358,45 @@ function drawPowerupGlyph(
         for (let k = -1; k <= 1; k++) {
             builder.line(bx, by, bx + (k * spread * 2) / 3, by - drop, ink(POWERUP_INK_STRAW), u(1));
         }
+        return;
+    }
+
+    if (index === 3) {
+        // `[WXG-T-1361 · B1=A]` 定格沙漏矢量兜底：胡桃木上下框 + 青瓷玻璃腰 + 暖金沙堆（零分配）。
+        const halfW = u(15);
+        const halfH = u(20);
+        // 上下青瓷玻璃锥体
+        builder.polygon([cx - halfW + 2, cy + halfH - 4, cx + halfW - 2, cy + halfH - 4, cx, cy], {
+            fill: ink(PLAY_PLAN_D_TOKENS.celadonMist),
+            stroke: ink(PLAY_PLAN_D_TOKENS.celadonRim),
+            lineWidth: 2,
+        });
+        builder.polygon([cx, cy, cx - halfW + 2, cy - halfH + 4, cx + halfW - 2, cy - halfH + 4], {
+            fill: ink(PLAY_PLAN_D_TOKENS.celadonMist),
+            stroke: ink(PLAY_PLAN_D_TOKENS.celadonRim),
+            lineWidth: 2,
+        });
+        // 暖金沙堆（上少下多）+ 中央细流
+        builder.polygon([cx - u(7), cy + u(9), cx + u(7), cy + u(9), cx, cy + u(1)], {
+            fill: ink(PLAY_PLAN_D_TOKENS.celadonSand),
+        });
+        builder.polygon([cx, cy - u(6), cx - u(10), cy - halfH + 5, cx + u(10), cy - halfH + 5], {
+            fill: ink(PLAY_PLAN_D_TOKENS.celadonSand),
+        });
+        builder.line(cx, cy + u(1), cx, cy - u(6), ink(PLAY_PLAN_D_TOKENS.celadonSand), u(1.5));
+        // 胡桃木上下横框
+        builder.rect(cx - halfW - 2, cy + halfH - 5, (halfW + 2) * 2, 6, {
+            fill: ink(WOOD_CONTROL_INK.confirmBg),
+            stroke: ink(WOOD_CONTROL_INK.confirmStroke),
+            lineWidth: 1.5,
+            radius: 3,
+        });
+        builder.rect(cx - halfW - 2, cy - halfH - 1, (halfW + 2) * 2, 6, {
+            fill: ink(WOOD_CONTROL_INK.confirmBg),
+            stroke: ink(WOOD_CONTROL_INK.confirmStroke),
+            lineWidth: 1.5,
+            radius: 3,
+        });
         return;
     }
 

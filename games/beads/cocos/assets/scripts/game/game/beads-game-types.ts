@@ -213,6 +213,15 @@ export interface BeadsGameOptions {
      */
     readonly onHourglassPurchase?: () => boolean;
     /**
+     * `[WXG-T-1361 · B3=A]` 4 型道具库存读数腿（壳层返回 `meta.powerupInventory`；
+     * 注入后快照 `powerupInventoryMode = true`）。
+     */
+    readonly getPowerupInventory?: () => Readonly<Record<AllPowerupType, number>>;
+    /**
+     * `[WXG-T-1361 · B3=A]` 4 槽沙漏开关（默认 `false` 保 3 槽金样零漂移）。
+     */
+    readonly hourglassSlotEnabled?: boolean;
+    /**
      * `[WXG-T-1262]` 购买确认弹窗**余额读数**腿（`powerups-v2 §2.6`「面板须显示单价与余额」）：
      * shell 返回 `MetaState.coins`；缺省（无 shell）⇒ 投影 0（面板不印余额行）。
      */

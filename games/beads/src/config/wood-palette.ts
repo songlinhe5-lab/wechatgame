@@ -124,6 +124,14 @@ export const PLAY_PLAN_D_TOKENS = {
     urgentTimerText: '#FFFFFF',
     /** 未解锁预览行渐变蒙版基色（深胡桃，与 `trayInnerBg` 同族更深一档）。 */
     previewMask: '#261306',
+    /** `[WXG-T-1361 · M2]` 暖木青瓷冻结态静光（顶栏胶囊磨砂底，温润低饱和）。 */
+    celadonMist: '#9DC6BE',
+    /** `[WXG-T-1361 · M2]` 暖木青瓷冻结态盘缘静边 / 细框描边。 */
+    celadonRim: '#7EA89F',
+    /** `[WXG-T-1361 · M2]` 暖木青瓷冻结态暖金细沙（顶栏 3 粒缓落 / 矢量沙漏砂粒）。 */
+    celadonSand: '#E8C27A',
+    /** `[WXG-T-1361 · M2]` 暖木青瓷冻结态亮字 / 高光。 */
+    celadonText: '#EFFAF7',
 } as const;
 
 /**

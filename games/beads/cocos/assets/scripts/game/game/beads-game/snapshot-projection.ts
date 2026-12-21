@@ -40,9 +40,9 @@ import {
     TIMER_URGENT_T,
     URGENT_SPRINT_S,
     ZOOM_LOD_LAYERS,
+    type AllPowerupType,
     type GridLayout,
     type HintStyleTier,
-    type PowerupType,
 } from '../../config/tuning';
 import { sliderTFromZoom } from '../../systems/board-camera';
 import { resolveOnboardingGuide, type OnboardingGuideResult } from '../../systems/onboarding';
@@ -114,10 +114,13 @@ export interface SnapshotSource {
     readonly powerups: PowerupSystem;
     readonly powerupAdUsable: boolean;
     readonly powerupHint: string;
-    readonly pendingBuy: PowerupType | null;
+    readonly pendingBuy: AllPowerupType | null;
     readonly buyConfirmAdUsable: boolean;
     /** `[WXG-T-1262]` 购买确认弹窗余额读数（真源 = shell 注入的 `getPowerupBalance`）。 */
     readonly powerupBalance: number;
+    /** `[WXG-T-1361]` 四型库存读数与库存模式开关（投影原地覆写，热路径零分配）。 */
+    readonly powerupInventory: Readonly<Record<AllPowerupType, number>> | null;
+    readonly powerupInventoryMode: boolean;
     readonly clearPanel: ClearPanel;
     readonly finishPanel: FinishPanel;
     readonly sprintSettle: SprintSettlePanel;
@@ -398,6 +401,12 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
     s.powerupFreeUses.windowRestore = src.powerups.freeUses('windowRestore');
     s.powerupFreeUses.randomRestore = src.powerups.freeUses('randomRestore');
     s.powerupFreeUses.trayRestore = src.powerups.freeUses('trayRestore');
+    const inv = src.powerupInventory;
+    s.powerupInventory.windowRestore = inv ? (inv.windowRestore ?? 0) : 0;
+    s.powerupInventory.randomRestore = inv ? (inv.randomRestore ?? 0) : 0;
+    s.powerupInventory.trayRestore = inv ? (inv.trayRestore ?? 0) : 0;
+    s.powerupInventory.hourglass = inv ? (inv.hourglass ?? 0) : 0;
+    s.powerupInventoryMode = src.powerupInventoryMode;
     s.powerupAdUsable = src.powerupAdUsable;
     s.powerupHint = src.powerupHint;
 

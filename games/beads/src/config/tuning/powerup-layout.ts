@@ -1,6 +1,6 @@
 import { POWERUP_BAND, POWERUP_CARD_GAP, POWERUP_CARD_H, POWERUP_CARD_W, POWERUP_LABEL_GAP, POWERUP_LABEL_H } from './visual.js';
 import { DESIGN_W } from './layout.js';
-import { POWERUP_TYPES, type PowerupType } from './gameplay.js';
+import { ALL_POWERUP_TYPES, POWERUP_TYPES, type AllPowerupType, type PowerupType } from './gameplay.js';
 
 /**
  * `[WXG-T-601]` 道具**框图** textureId（正本 = `design/art/final/assets/powerup/tiles/`，
@@ -18,6 +18,19 @@ export const POWERUP_TILE_TEXTURES: Readonly<Record<PowerupType, string>> = {
   randomRestore: 'bitmap__powerup_restore_icon_random',
   trayRestore: 'bitmap__powerup_restore_icon_tray',
 };
+
+/** `[WXG-T-1361 · B1=A]` 定格沙漏图标 textureId（`WXG-T-1354` 160² RGBA）。 */
+export const POWERUP_HOURGLASS_TEXTURE = 'bitmap__powerup_hourglass';
+
+/** `[WXG-T-1361]` 全 4 型道具图标查表（保留 {@link POWERUP_TILE_TEXTURES} 三键不动）。 */
+export const ALL_POWERUP_TILE_TEXTURES: Readonly<Record<AllPowerupType, string>> = Object.freeze({
+  ...POWERUP_TILE_TEXTURES,
+  hourglass: POWERUP_HOURGLASS_TEXTURE,
+});
+
+/** `[WXG-T-1361]` 4 槽紧凑排布：总宽 `4×148 + 3×24 = 664px ≤ DESIGN_W 750`，左右留白各 43px。 */
+export const POWERUP_4_CARD_W = 148;
+export const POWERUP_4_CARD_GAP = 24;
 
 /** `[WXG-T-1019]` 三件恢复 tile 共用的背景件 id（环带与三件逐像素同源，道具区已填内面色）。 */
 export const POWERUP_RESTORE_BASE_TILE = 'bitmap__powerup_restore_base';
@@ -55,20 +68,26 @@ export function powerupLabelY(): number {
 }
 
 /**
- * The three card rects — the single geometry source shared by
- * `view/view-model.ts` (draw) and the S2 tap router (hit test), so a drawn card
+ * The powerup card rects — the single geometry source shared by
+ * `view/play-page.ts` (draw) and the S2 tap router (hit test), so a drawn card
  * can never disagree with where taps land. Cards sit **above** the label row.
+ *
+ * `fourSlots === false` (default): 既有 3 槽 `176/60`（逐位不变，保 `ui-golden` 15/15）。
+ * `fourSlots === true`: 4 槽紧凑 `148/24`（总宽 `664px`，居中）。
  */
-export function powerupCardRects(): PowerupCardRect[] {
-  const totalW = POWERUP_CARD_W * 3 + POWERUP_CARD_GAP * 2;
+export function powerupCardRects(fourSlots = false): PowerupCardRect[] {
+  const count = fourSlots ? ALL_POWERUP_TYPES.length : POWERUP_TYPES.length;
+  const w = fourSlots ? POWERUP_4_CARD_W : POWERUP_CARD_W;
+  const gap = fourSlots ? POWERUP_4_CARD_GAP : POWERUP_CARD_GAP;
+  const totalW = w * count + gap * (count - 1);
   const startX = (DESIGN_W - totalW) / 2;
   const bottom = powerupBlockBaseY() + POWERUP_LABEL_H + POWERUP_LABEL_GAP;
   const rects: PowerupCardRect[] = [];
-  for (let i = 0; i < POWERUP_TYPES.length; i++) {
+  for (let i = 0; i < count; i++) {
     rects.push({
-      x: startX + i * (POWERUP_CARD_W + POWERUP_CARD_GAP),
+      x: startX + i * (w + gap),
       bottom,
-      w: POWERUP_CARD_W,
+      w,
       h: POWERUP_CARD_H,
     });
   }

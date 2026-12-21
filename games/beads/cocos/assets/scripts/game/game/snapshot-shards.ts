@@ -61,7 +61,7 @@ export const PLAY_SHARD_FIELDS = [
     'hourglassSlotEnabled', 'castFreezeActive',
     // `[WXG-T-1173]` 闲置选珠提示（选锚区同源 ⇒ play 片）。
     'idleHintCount', 'idleHintRows', 'idleHintCols', 'idleHintSlots',
-    'powerupFreeUses', 'powerupAdUsable', 'powerupHint',
+    'powerupFreeUses', 'powerupInventory', 'powerupInventoryMode', 'powerupAdUsable', 'powerupHint',
     'score', 'multiplier', 'streak', 'stageIndex', 'sprintBestScore', 'isNewBest',
     // `[WXG-T-1291 · spec §3.4]` 普通关心流四阶连击只读投影（真源 = `BeadsGame` ⇒ play 片）。
     'flowComboStreak', 'flowComboTier', 'flowComboMultiplier', 'flowComboWindowRatio',
