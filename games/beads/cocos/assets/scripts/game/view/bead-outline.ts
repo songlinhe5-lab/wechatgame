@@ -140,9 +140,13 @@ export function drawBoardOutline(
  * **复用 `drawBoardOutline` 的 `_boardCache` 形状集**（零重建、零字符串拼接）：同一份恒等相机坐标剪影
  * 上以 `polygon` 的 `stroke` + `lineWidth` 扩出双层带，**逐条打 `back: true`**（底图通道 ⇒ 珠面 / 底 tile
  * 之下，零遮挡）；绘制序 = 外层羽化（宽、半档 α）→ 内层实体（窄、满档 α）。
- * 线宽公式（`spec §3.1`）：内层 `max(boardOutlineWidth(pitch) × 1.5, innerMinPx)`、
- * 外层 `max(boardOutlineWidth(pitch) × 3.5, outerMinPx)`；`pitch` = 缓存恒等坐标的 `BEAD_PITCH`
- *（缩放由 `setBackPan` 承担）。
+ * `[T-Fix-01 · 一轮盲审 P0]` ⛔ **不带 `fill`**（`Canvas2DRenderer` 按命令线性序绘制、不按 `back` 重排，
+ * 带 `fill` 会把整块盘内填色盖在珠面之上）；纯描边只沿描边带扩出，零遮挡。
+ * 线宽公式（`spec §3.1`）：内层 `max(boardOutlineWidth(pitch) × 1.5, innerMinPx × invZoom)`、
+ * 外层 `max(boardOutlineWidth(pitch) × 3.5, outerMinPx × invZoom)`；`pitch` = 缓存恒等坐标的 `BEAD_PITCH`
+ *（缩放由 `setBackPan` 承担）。`[T-Fix-01 · 一轮盲审 P1]` Cocos 端 `outline.node.setScale(zoom, zoom, 1)`
+ * 会把 `lineWidth` 乘 `zoom` ⇒ 缩盘（密盘 `zoom < 1`）按 `invZoom = 1 / zoom` 反向补偿，确保屏幕宽度仍
+ * `>= innerMinPx / outerMinPx`。
  */
 export function drawBoardRimHalo(
     builder: RenderModelBuilder,
@@ -156,12 +160,14 @@ export function drawBoardRimHalo(
     const a = alpha > 1 ? 1 : alpha;
     const shapes = prepareBoardOutline(builder, snap);
     const baseW = boardOutlineWidth(BEAD_PITCH);
-    const innerW = Math.max(baseW * 1.5, innerMinPx);
-    const outerW = Math.max(baseW * 3.5, outerMinPx);
-    // 外层羽化先画、内层实体后画（同层内后画在上）；选项对象循环外各建一次。
-    const feather = { fill: color, stroke: color, lineWidth: outerW, alpha: a * 0.45, back: true } as const;
+    const zoom = Math.max(0.05, snap.gridPitch / BEAD_PITCH);
+    const invZoom = zoom < 1 ? 1 / zoom : 1;
+    const innerW = Math.max(baseW * 1.5, innerMinPx * invZoom);
+    const outerW = Math.max(baseW * 3.5, outerMinPx * invZoom);
+    // 外层羽化先画、内层实体后画（同层内后画在上）；选项对象循环外各建一次（纯描边，无 fill）。
+    const feather = { stroke: color, lineWidth: outerW, alpha: a * 0.45, back: true } as const;
     for (const s of shapes) builder.polygon(s.pts, feather);
-    const solid = { fill: color, stroke: color, lineWidth: innerW, alpha: a, back: true } as const;
+    const solid = { stroke: color, lineWidth: innerW, alpha: a, back: true } as const;
     for (const s of shapes) builder.polygon(s.pts, solid);
 }
 

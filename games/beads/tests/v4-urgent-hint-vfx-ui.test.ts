@@ -15,10 +15,14 @@ import {
     DANGER_PULSE_MS,
     DESIGN_H,
     DESIGN_W,
+    FOCUS_RING_STYLES,
+    IDLE_HINT_STYLES,
     LOCATE_HINT_RECT,
     LOCATE_PULSE_MS,
+    PUZZLE_BAND,
     TRAY_DOT_ALPHA_STATIC,
     TRAY_DOT_RADIUS_PX,
+    TRAY_SLOT,
     TIMER_CAPSULE,
 } from '../src/config/tuning.js';
 import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
@@ -43,6 +47,7 @@ import { drawPlayPage, hudTimerCy } from '../src/view/play-page.js';
 import { boardOutlineWidth, drawBoardRimHalo } from '../src/view/bead-outline.js';
 import {
     LOCATE_PULSE_MIN_RADIUS_PX,
+    LOCATE_PULSE_MIN_START_RADIUS_PX,
     locatePulseScreenRadius,
     sandwichRingWidths,
     urgentClockEnvelope,
@@ -169,7 +174,8 @@ describe('WXG-T-1350 · Task 1 纯函数与配置扩展', () => {
         expect(w0.mainW).toBeCloseTo(1.8, 6);
     });
 
-    it('locatePulseScreenRadius：单调收拢 + 屏幕最小可见像素保底 12px', () => {
+    it('locatePulseScreenRadius：单调收拢 + 屏幕最小可见像素保底（起点 26 / 终点 12）', () => {
+        expect(LOCATE_PULSE_MIN_START_RADIUS_PX).toBe(26);
         expect(LOCATE_PULSE_MIN_RADIUS_PX).toBe(12);
         expect(locatePulseScreenRadius(36, 0)).toBeCloseTo(36 * 1.15, 6);
         expect(locatePulseScreenRadius(36, 0.5)).toBeCloseTo(36 * (1.15 - 0.59 * 0.75), 6);
@@ -183,9 +189,16 @@ describe('WXG-T-1350 · Task 1 纯函数与配置扩展', () => {
         // 越界 progress 钳到 [0,1]
         expect(locatePulseScreenRadius(36, -1)).toBe(locatePulseScreenRadius(36, 0));
         expect(locatePulseScreenRadius(36, 2)).toBe(locatePulseScreenRadius(36, 1));
-        // 密盘保底 12px
-        expect(locatePulseScreenRadius(10, 0.9)).toBe(LOCATE_PULSE_MIN_RADIUS_PX);
-        expect(locatePulseScreenRadius(10, 0)).toBe(LOCATE_PULSE_MIN_RADIUS_PX);
+        // 密盘（cell=10）：仍严格 26 → 12 单调收拢，不退化死圆
+        expect(locatePulseScreenRadius(10, 0)).toBe(LOCATE_PULSE_MIN_START_RADIUS_PX);
+        expect(locatePulseScreenRadius(10, 1)).toBe(LOCATE_PULSE_MIN_RADIUS_PX);
+        let densePrev = locatePulseScreenRadius(10, 0);
+        for (let i = 1; i <= 10; i++) {
+            const r = locatePulseScreenRadius(10, i / 10);
+            expect(r).toBeLessThan(densePrev);
+            densePrev = r;
+        }
+        expect(densePrev).toBeCloseTo(LOCATE_PULSE_MIN_RADIUS_PX, 6);
     });
 
     it('urgentClockEnvelope：!urgentVisual / D1 静退 / 预警 1.10×±6° / 冲刺 1.14×±10°+tint（pulseClock 毫秒）', () => {
@@ -224,7 +237,7 @@ describe('WXG-T-1350 · Task 1 纯函数与配置扩展', () => {
         expect(below.tintSprint).toBe(false);
     });
 
-    it('drawBoardRimHalo：back:true 双层宽光晕（外 18px 羽化 → 内 6px 实体），α=0 零命令', () => {
+    it('drawBoardRimHalo：back:true 纯描边双层宽光晕（无 fill，外 18px 羽化 → 内 6px 实体），α=0 零命令', () => {
         const snap = baseSnap();
         const color = PLAY_PLAN_D_TOKENS.urgentGlow;
         const m = modelOf((b) => drawBoardRimHalo(b, snap, color, 6, 18, 0.5));
@@ -238,14 +251,33 @@ describe('WXG-T-1350 · Task 1 纯函数与配置扩展', () => {
             const outer = halos[i]!;
             expect(outer.lineWidth).toBeCloseTo(18, 6); // max(4*3.5, 18)
             expect(outer.alpha).toBeCloseTo(0.5 * 0.45, 6);
-            expect(outer.fill).toBe(color);
+            expect(outer.stroke).toBe(color);
+            expect(outer.fill).toBeUndefined();
         }
         for (let i = half; i < halos.length; i++) {
             const inner = halos[i]!;
             expect(inner.lineWidth).toBeCloseTo(6, 6); // max(4*1.5, 6)
             expect(inner.alpha).toBeCloseTo(0.5, 6);
+            expect(inner.stroke).toBe(color);
+            expect(inner.fill).toBeUndefined();
         }
         expect(boardOutlineWidth(BEAD_PITCH)).toBeCloseTo(4, 6);
+
+        // 密盘 invZoom：zoom = gridPitch / BEAD_PITCH = 0.3 ⇒ 屏幕线宽仍 ≥ 6 / 18
+        const denseZoom = 0.3;
+        const denseSnap: Snap = { ...snap, gridPitch: BEAD_PITCH * denseZoom };
+        const dense = modelOf((b) => drawBoardRimHalo(b, denseSnap, color, 6, 18, 1));
+        const denseHalos = dense.commands.filter(
+            (c): c is PolyCmd => c.kind === 'polygon' && c.stroke === color && c.back === true,
+        );
+        const halfD = denseHalos.length / 2;
+        expect(halfD).toBeGreaterThanOrEqual(1);
+        const denseOuter = denseHalos[0]!;
+        const denseInner = denseHalos[halfD]!;
+        expect((denseOuter.lineWidth ?? 0) * denseZoom).toBeGreaterThanOrEqual(18 - 1e-6);
+        expect((denseInner.lineWidth ?? 0) * denseZoom).toBeGreaterThanOrEqual(6 - 1e-6);
+        expect(denseOuter.fill).toBeUndefined();
+        expect(denseInner.fill).toBeUndefined();
 
         // α=0 ⇒ 零命令
         const zero = modelOf((b) => drawBoardRimHalo(b, snap, color, 6, 18, 0));
@@ -304,13 +336,6 @@ describe('WXG-T-1350 · Task 1 纯函数与配置扩展', () => {
 // ────────────────────────────── 2. U1 盘缘优先级栈 + 告急闹钟
 
 describe('WXG-T-1350 · spec §6-1：盘缘唯一优先级栈与告急两段递进', () => {
-    const boardRectOf = (snap: Snap) => ({
-        x0: snap.gridLeft,
-        yB: snap.gridTop - snap.gridPitch * (snap.gridRows - 1) - snap.gridCell,
-        x1: snap.gridLeft + snap.gridPitch * (snap.gridCols - 1) + snap.gridCell,
-        yT: snap.gridTop,
-    });
-
     it('U1 告急珊瑚红命中 ⇒ Fever 熔金让位盘缘；无告急 ⇒ Fever 在场', () => {
         const feverBase: Snap = {
             ...baseSnap(),
@@ -346,48 +371,96 @@ describe('WXG-T-1350 · spec §6-1：盘缘唯一优先级栈与告急两段递�
         expect(halos.some((c) => Math.abs(c.alpha! - 0.1125) < 1e-6 && c.lineWidth === 18)).toBe(true);
     });
 
-    it('放大态绘顶部+左右 U 型红晕框（α 0.16↔0.34，D1 静态 0.25，无底边）', () => {
+    it('T-Fix-01 告急宽光晕无 fill 且严格先于 drawBoardOutline 与全部珠体命令', () => {
+        const snap: Snap = {
+            ...baseSnap(),
+            phaseElapsed: 0,
+            urgentVisual: true,
+            panoramaMode: 0,
+            reduceMotion: false,
+            showLocateHint: false,
+        };
+        const m = render(snap);
+        const haloIdx: number[] = [];
+        m.commands.forEach((c, idx) => {
+            if (c.kind === 'polygon' && c.stroke === PLAY_PLAN_D_TOKENS.urgentGlow && c.back === true) {
+                expect(c.fill).toBeUndefined();
+                haloIdx.push(idx);
+            }
+        });
+        expect(haloIdx.length).toBeGreaterThanOrEqual(2);
+        const outlineIdx: number[] = [];
+        m.commands.forEach((c, idx) => {
+            if (c.kind === 'polygon' && c.fill === DEFAULT_PALETTE.shadowInk && c.back === true) outlineIdx.push(idx);
+        });
+        expect(outlineIdx.length).toBeGreaterThan(0);
+        const beadFill = new Set<string>();
+        for (let ci = 0; ci < 8; ci++) beadFill.add(endpointOf(DEMO_BEAD_INKS, ci).lit);
+        const beadIdx: number[] = [];
+        m.commands.forEach((c, idx) => {
+            if (c.kind === 'polygon' && typeof c.fill === 'string' && beadFill.has(c.fill)) beadIdx.push(idx);
+        });
+        expect(beadIdx.length).toBeGreaterThan(0);
+        expect(Math.max(...haloIdx)).toBeLessThan(Math.min(...outlineIdx));
+        expect(Math.max(...haloIdx)).toBeLessThan(Math.min(...beadIdx));
+    });
+
+    it('T-Fix-03 放大态绘 U 型红晕框锚 PUZZLE_BAND 三边（α 0.16↔0.34，D1 静态 0.25，无底边）', () => {
         const mk = (over: Partial<Snap>): Snap => ({
             ...baseSnap(),
             urgentVisual: true,
             reduceMotion: false,
             panoramaMode: 1,
             phaseElapsed: 0,
+            // 真实放大越界快照：棋盘上/左越出可视盘面带（旧 comboBoardRect 锚定会整框落出屏外）
+            gridLeft: -220,
+            gridTop: PUZZLE_BAND.yMax + 180,
             ...over,
         });
-        const r = boardRectOf(baseSnap());
+        const base = mk({});
+        expect(base.gridLeft).toBeLessThan(0);
+        expect(base.gridTop).toBeGreaterThan(PUZZLE_BAND.yMax);
         const urgentRects = (m: RenderModel): RectCmd[] =>
             m.commands.filter((c): c is RectCmd => c.kind === 'rect' && isUrgentGlow(c.fill));
         const solidAlphas = (m: RenderModel, alpha: number): number =>
             urgentRects(m).filter((c) => Math.abs(alphaOf(c.fill!) - alpha) < 1e-6).length;
 
-        const m0 = render(mk({}));
+        const m0 = render(base);
         const rects0 = urgentRects(m0);
+        const eps = 1e-6;
         expect(rects0).toHaveLength(6); // 外羽化 3 + 内实体 3
-        expect(rects0.every((c) => c.y >= r.yB - 1e-6)).toBe(true); // U 型：无底边
+        for (const c of rects0) {
+            expect(c.x).toBeGreaterThanOrEqual(-eps);
+            expect(c.y).toBeGreaterThanOrEqual(PUZZLE_BAND.yMin - eps);
+            expect(c.x + c.w).toBeLessThanOrEqual(DESIGN_W + eps);
+            expect(c.y + c.h).toBeLessThanOrEqual(PUZZLE_BAND.yMax + eps);
+        }
+        // 无底边：yMin 上没有任何横向通栏
+        expect(
+            rects0.some(
+                (c) => Math.abs(c.y - PUZZLE_BAND.yMin) < eps && Math.abs(c.w - DESIGN_W) < eps,
+            ),
+        ).toBe(false);
         expect(solidAlphas(m0, 0.25)).toBe(3);
         expect(solidAlphas(m0, 0.25 * 0.45)).toBe(3);
-        // 顶部两条横向条带几何
-        expect(
+        const hasRect = (x: number, y: number, w: number, h: number, alpha: number): boolean =>
             rects0.some(
                 (c) =>
-                    Math.abs(c.x - (r.x0 - 18)) < 1e-6 &&
-                    Math.abs(c.y - r.yT) < 1e-6 &&
-                    Math.abs(c.w - (r.x1 - r.x0 + 36)) < 1e-6 &&
-                    Math.abs(c.h - 18) < 1e-6 &&
-                    Math.abs(alphaOf(c.fill!) - 0.1125) < 1e-6,
-            ),
-        ).toBe(true);
-        expect(
-            rects0.some(
-                (c) =>
-                    Math.abs(c.x - (r.x0 - 6)) < 1e-6 &&
-                    Math.abs(c.y - r.yT) < 1e-6 &&
-                    Math.abs(c.w - (r.x1 - r.x0 + 12)) < 1e-6 &&
-                    Math.abs(c.h - 6) < 1e-6 &&
-                    Math.abs(alphaOf(c.fill!) - 0.25) < 1e-6,
-            ),
-        ).toBe(true);
+                    Math.abs(c.x - x) < eps &&
+                    Math.abs(c.y - y) < eps &&
+                    Math.abs(c.w - w) < eps &&
+                    Math.abs(c.h - h) < eps &&
+                    Math.abs(alphaOf(c.fill!) - alpha) < eps,
+            );
+        const bandH = PUZZLE_BAND.yMax - PUZZLE_BAND.yMin;
+        // 顶部外羽化 / 内实体：横向通栏贴 yMax 内沿
+        expect(hasRect(0, PUZZLE_BAND.yMax - 18, DESIGN_W, 18, 0.25 * 0.45)).toBe(true);
+        expect(hasRect(0, PUZZLE_BAND.yMax - 6, DESIGN_W, 6, 0.25)).toBe(true);
+        // 左右外羽化 / 内实体：竖向贴带内沿
+        expect(hasRect(0, PUZZLE_BAND.yMin, 18, bandH, 0.25 * 0.45)).toBe(true);
+        expect(hasRect(DESIGN_W - 18, PUZZLE_BAND.yMin, 18, bandH, 0.25 * 0.45)).toBe(true);
+        expect(hasRect(0, PUZZLE_BAND.yMin, 6, bandH, 0.25)).toBe(true);
+        expect(hasRect(DESIGN_W - 6, PUZZLE_BAND.yMin, 6, bandH, 0.25)).toBe(true);
         // 放大态不走非放大态双层宽光晕 polygon
         expect(
             m0.commands.filter(
@@ -401,6 +474,89 @@ describe('WXG-T-1350 · spec §6-1：盘缘唯一优先级栈与告急两段递�
         expect(solidAlphas(render(mk({ phaseElapsed: 0.675 })), 0.16)).toBe(3);
         // D1 静态常亮 0.25
         expect(solidAlphas(render(mk({ phaseElapsed: 0.225, reduceMotion: true })), 0.25)).toBe(3);
+    });
+
+    it('T-Fix-04 U1 告急命中 ⇒ Lv3 burst 三层灯晕与续连微脉冲灯晕均让位，星芒保留', () => {
+        const comboBase: Partial<Snap> = {
+            phaseElapsed: 0,
+            panoramaMode: 0,
+            urgentVisual: true,
+            reduceMotion: false,
+            flowComboTier: 3,
+            flowComboWindowRatio: 0,
+            comboVfxKind: 'burst',
+            comboVfxProgress: 0.5,
+            comboVfxRow: 2,
+            comboVfxCol: 2,
+            comboPulseProgress: 0,
+            comboPulseTier: 0,
+            comboPulseRow: -1,
+            comboPulseCol: -1,
+            showLocateHint: false,
+        };
+        const goldRects = (m: RenderModel): RectCmd[] =>
+            m.commands.filter((c): c is RectCmd => c.kind === 'rect' && isGold(c.fill));
+        const goldStars = (m: RenderModel): PolyCmd[] =>
+            m.commands.filter((c): c is PolyCmd => c.kind === 'polygon' && isGold(c.stroke));
+
+        const burstOnly = render({ ...baseSnap(), ...comboBase, urgentVisual: false });
+        const burstWithUrgent = render({ ...baseSnap(), ...comboBase });
+        // burst 三层灯晕（3×4 rect）全部让位
+        expect(goldRects(burstOnly).length - goldRects(burstWithUrgent).length).toBe(12);
+        // 星芒保留（8 枚金边菱形）
+        expect(goldStars(burstWithUrgent).length).toBe(goldStars(burstOnly).length);
+        expect(goldStars(burstWithUrgent).length).toBeGreaterThanOrEqual(8);
+        // 续连微脉冲（comboPulseTier≥3）四边灯晕同样被优先级栈阻断
+        const withPulse = render({ ...baseSnap(), ...comboBase, comboPulseProgress: 0.5, comboPulseTier: 3 });
+        expect(goldRects(withPulse).length).toBe(goldRects(burstWithUrgent).length);
+    });
+
+    it('T-Fix-04 Lv4 Fever 在场 ⇒ Lv3 burst 灯晕让位，Fever 熔金双层与星芒保留', () => {
+        const feverBase: Partial<Snap> = {
+            phaseElapsed: 0,
+            panoramaMode: 0,
+            urgentVisual: false,
+            reduceMotion: false,
+            flowComboTier: 4,
+            flowComboWindowRatio: 0.5,
+            showLocateHint: false,
+        };
+        const goldRects = (m: RenderModel): RectCmd[] =>
+            m.commands.filter((c): c is RectCmd => c.kind === 'rect' && isGold(c.fill));
+        const goldAlphas = (m: RenderModel): number[] => goldRects(m).map((c) => alphaOf(c.fill!));
+        const goldStars = (m: RenderModel): PolyCmd[] =>
+            m.commands.filter((c): c is PolyCmd => c.kind === 'polygon' && isGold(c.stroke));
+        const countAlpha = (m: RenderModel, a: number): number =>
+            goldAlphas(m).filter((x) => Math.abs(x - a) < 1e-6).length;
+
+        const feverOnly = render({ ...baseSnap(), ...feverBase });
+        const feverBurst = render({
+            ...baseSnap(),
+            ...feverBase,
+            comboVfxKind: 'burst',
+            comboVfxProgress: 0.5,
+            comboVfxRow: 2,
+            comboVfxCol: 2,
+        });
+        // Fever 双层熔金（α 0.25 / 0.15 各 4 rect）在场，burst 三层灯晕零追加
+        expect(countAlpha(feverOnly, 0.25)).toBe(4);
+        expect(countAlpha(feverOnly, 0.15)).toBe(4);
+        expect(goldRects(feverBurst).length).toBe(goldRects(feverOnly).length);
+        expect(countAlpha(feverBurst, 0.2)).toBe(0);
+        expect(countAlpha(feverBurst, 0.12)).toBe(0);
+        expect(countAlpha(feverBurst, 0.06)).toBe(0);
+        // 星芒保留
+        expect(goldStars(feverBurst).length).toBeGreaterThanOrEqual(8);
+        // 续连微脉冲灯晕同样让位 Fever
+        const feverPulse = render({
+            ...baseSnap(),
+            ...feverBase,
+            comboPulseProgress: 0.5,
+            comboPulseTier: 3,
+            comboPulseRow: -1,
+            comboPulseCol: -1,
+        });
+        expect(goldRects(feverPulse).length).toBe(goldRects(feverOnly).length);
     });
 
     it('告急闹钟两段递进：预警 1.10×/±6°、冲刺 1.14×±10°+暖红、D1 静退', () => {
@@ -1085,5 +1241,196 @@ describe('WXG-T-1350 · spec §3.3：托盘微光点描边、满槽微抬与清�
                 (k) => typeof k.stroke === 'string' && k.stroke.startsWith(prefixOf(ink)) && k.lineWidth === 3,
             ),
         ).toHaveLength(0);
+    });
+});
+
+// ────────────────────────────── 6. T-Fix-05 提示环双档显式接线
+
+describe('WXG-T-1350 · T-Fix-05 提示环显式传入 snap.hintStyleTier（A/B 双档）', () => {
+    function holeSnap(saveKey: string): Snap {
+        const h = mkHarness(saveKey);
+        const game = h.game;
+        fillBoardInPlace(game);
+        game.grid.setBead(0, 3, 4);
+        expect(game.retrieveBead(0, 3)).toBe(true); // 洞 (0,3) base1
+        return { ...game.snapshot };
+    }
+
+    it('空格闲置提示环：tier=B 绘 B 档主环与脉冲外环，tier=A 不绘脉冲', () => {
+        const hole = holeSnap('wxgame.beads.test.t1350-fix05-empty');
+        const mk = (tier: 'A' | 'B'): Snap => ({
+            ...hole,
+            hintStyleTier: tier,
+            showLocateHint: false,
+            locatePulseProgress: 0,
+            locateHoldProgress: 0,
+            hintRow: -1,
+            hintCol: -1,
+            onboarding: false,
+            reduceMotion: false,
+            pulseClock: 0,
+            idleHintCount: 1,
+            idleHintRows: [0, -1, -1],
+            idleHintCols: [3, -1, -1],
+            idleHintSlots: [-1, -1, -1],
+        });
+        const snapA = mk('A');
+        const gc = snapA.gridCell;
+        const c = cellCenter(snapA, 0, 3);
+        const blueRingsAt = (m: RenderModel): RectCmd[] =>
+            m.commands.filter(
+                (k): k is RectCmd =>
+                    k.kind === 'rect' &&
+                    k.stroke === DEFAULT_PALETTE.hintBlue &&
+                    Math.abs(k.x + k.w / 2 - c.x) < 1e-6 &&
+                    Math.abs(k.y + k.h / 2 - c.y) < 1e-6,
+            );
+        const aRings = blueRingsAt(render(snapA));
+        const bRings = blueRingsAt(render(mk('B')));
+        // A：主环 3.5（1.04×格径），零脉冲外环
+        expect(
+            aRings.some(
+                (r) =>
+                    r.lineWidth === IDLE_HINT_STYLES.A.mainLineWidth &&
+                    Math.abs(r.w - gc * IDLE_HINT_STYLES.A.sizeScale) < 1e-6,
+            ),
+        ).toBe(true);
+        expect(aRings.some((r) => Math.abs(r.w - gc * 1.02) < 1e-6)).toBe(false);
+        // B：主环 4.2（1.05×格径）+ 脉冲外环（clock=0 ⇒ r=1.02×格径，α=0.65）
+        expect(
+            bRings.some(
+                (r) =>
+                    r.lineWidth === IDLE_HINT_STYLES.B.mainLineWidth &&
+                    Math.abs(r.w - gc * IDLE_HINT_STYLES.B.sizeScale) < 1e-6,
+            ),
+        ).toBe(true);
+        const pulse = bRings.filter(
+            (r) =>
+                r.lineWidth === IDLE_HINT_STYLES.B.pulseLineWidth &&
+                Math.abs(r.w - gc * 1.02) < 1e-6 &&
+                Math.abs((r.alpha ?? 1) - IDLE_HINT_STYLES.B.pulseAlphaMax) < 1e-6,
+        );
+        expect(pulse).toHaveLength(1);
+    });
+
+    it('落子提示环（focus）：按 snap.hintStyleTier 选用 A/B 线宽与内衬透明度', () => {
+        const hole = holeSnap('wxgame.beads.test.t1350-fix05-focus');
+        const mk = (tier: 'A' | 'B'): Snap => ({
+            ...hole,
+            hintStyleTier: tier,
+            activeColorIdx: 1,
+            idleHintCount: 0,
+            idleHintRows: [-1, -1, -1],
+            idleHintCols: [-1, -1, -1],
+            idleHintSlots: [-1, -1, -1],
+            showLocateHint: false,
+            locatePulseProgress: 0,
+            locateHoldProgress: 0,
+            hintRow: -1,
+            hintCol: -1,
+            onboarding: false,
+            reduceMotion: false,
+            pulseClock: 0,
+        });
+        const snapA = mk('A');
+        const c = cellCenter(snapA, 0, 3);
+        const focusInk = endpointOf(DEMO_BEAD_INKS, 1).lit;
+        const atCell = <T extends RectCmd>(list: T[]): T[] =>
+            list.filter(
+                (k) =>
+                    Math.abs(k.x + k.w / 2 - c.x) < 1e-6 && Math.abs(k.y + k.h / 2 - c.y) < 1e-6,
+            );
+        const mainRings = (m: RenderModel): RectCmd[] =>
+            atCell(
+                m.commands.filter(
+                    (k): k is RectCmd => k.kind === 'rect' && k.stroke === focusInk,
+                ),
+            );
+        const fillRects = (m: RenderModel): RectCmd[] =>
+            atCell(
+                m.commands.filter(
+                    (k): k is RectCmd =>
+                        k.kind === 'rect' &&
+                        typeof k.fill === 'string' &&
+                        k.fill.startsWith(prefixOf(focusInk)),
+                ),
+            );
+        const rA = mainRings(render(snapA));
+        const rB = mainRings(render(mk('B')));
+        expect(rA.some((r) => r.lineWidth === FOCUS_RING_STYLES.A.mainLineWidth)).toBe(true);
+        expect(rA.some((r) => r.lineWidth === FOCUS_RING_STYLES.B.mainLineWidth)).toBe(false);
+        expect(rB.some((r) => r.lineWidth === FOCUS_RING_STYLES.B.mainLineWidth)).toBe(true);
+        expect(rB.some((r) => r.lineWidth === FOCUS_RING_STYLES.A.mainLineWidth)).toBe(false);
+        const fA = fillRects(render(snapA));
+        const fB = fillRects(render(mk('B')));
+        expect(fA).toHaveLength(1);
+        expect(fB).toHaveLength(1);
+        // clock=0 ⇒ 呼吸 α = alphaMin
+        expect(alphaOf(fA[0]!.fill!)).toBeCloseTo(
+            FOCUS_RING_STYLES.A.fillAlpha * FOCUS_RING_STYLES.A.alphaMin,
+            6,
+        );
+        expect(alphaOf(fB[0]!.fill!)).toBeCloseTo(
+            FOCUS_RING_STYLES.B.fillAlpha * FOCUS_RING_STYLES.B.alphaMin,
+            6,
+        );
+    });
+
+    it('托盘闲置提示环：tier=B 绘 B 档主环与脉冲外环，tier=A 不绘脉冲', () => {
+        const h = mkHarness('wxgame.beads.test.t1350-fix05-tray');
+        const game = h.game;
+        fillBoardInPlace(game);
+        game.grid.setBead(0, 3, 4);
+        expect(game.retrieveBead(0, 3)).toBe(true);
+        game.giveTrayBead(1);
+        const base: Snap = {
+            ...game.snapshot,
+            showLocateHint: false,
+            locatePulseProgress: 0,
+            locateHoldProgress: 0,
+            hintRow: -1,
+            hintCol: -1,
+            onboarding: false,
+            reduceMotion: false,
+            pulseClock: 0,
+            idleHintCount: 1,
+            idleHintRows: [-1, -1, -1],
+            idleHintCols: [-1, -1, -1],
+            idleHintSlots: [0, -1, -1],
+        };
+        const blueRings = (m: RenderModel): RectCmd[] =>
+            m.commands.filter(
+                (k): k is RectCmd => k.kind === 'rect' && k.stroke === DEFAULT_PALETTE.hintBlue,
+            );
+        const aRings = blueRings(render({ ...base, hintStyleTier: 'A' }));
+        const bRings = blueRings(render({ ...base, hintStyleTier: 'B' }));
+        expect(
+            aRings.some(
+                (r) =>
+                    r.lineWidth === IDLE_HINT_STYLES.A.mainLineWidth &&
+                    Math.abs(r.w - TRAY_SLOT * IDLE_HINT_STYLES.A.sizeScale) < 1e-6,
+            ),
+        ).toBe(true);
+        expect(
+            aRings.some(
+                (r) =>
+                    r.lineWidth === IDLE_HINT_STYLES.A.pulseLineWidth &&
+                    Math.abs(r.w - TRAY_SLOT * 1.02) < 1e-6,
+            ),
+        ).toBe(false);
+        expect(
+            bRings.some(
+                (r) =>
+                    r.lineWidth === IDLE_HINT_STYLES.B.mainLineWidth &&
+                    Math.abs(r.w - TRAY_SLOT * IDLE_HINT_STYLES.B.sizeScale) < 1e-6,
+            ),
+        ).toBe(true);
+        const pulse = bRings.filter(
+            (r) =>
+                r.lineWidth === IDLE_HINT_STYLES.B.pulseLineWidth &&
+                Math.abs(r.w - TRAY_SLOT * 1.02) < 1e-6 &&
+                Math.abs((r.alpha ?? 1) - IDLE_HINT_STYLES.B.pulseAlphaMax) < 1e-6,
+        );
+        expect(pulse).toHaveLength(1);
     });
 });

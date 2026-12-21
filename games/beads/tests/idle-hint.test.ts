@@ -263,9 +263,9 @@ function render(h: Harness): RenderModel {
   return builder.end();
 }
 
-/** [2026-12-20 双档 A/B] 闲置提示主蓝环图元 = `rect` + `hintBlue` + 当前档位主线宽（不含白衬与 B 档脉冲框）。 */
-function idleRings(model: RenderModel) {
-  const style = IDLE_HINT_STYLES[HINT_STYLE_TIER];
+/** [2026-12-20 双档 A/B · T-Fix-05] 闲置提示主蓝环图元 = `rect` + `hintBlue` + 当前档位主线宽（不含白衬与 B 档脉冲框）；档位取快照 `hintStyleTier`。 */
+function idleRings(model: RenderModel, tier: BeadsSnapshot['hintStyleTier'] = HINT_STYLE_TIER) {
+  const style = IDLE_HINT_STYLES[tier];
   return model.commands.filter(
     (c) => c.kind === 'rect'
       && c.stroke === DEFAULT_PALETTE.hintBlue
@@ -311,7 +311,7 @@ describe('[WXG-T-1173 · spec §6] 闲置时钟与静止环（game 级）', () =
     h.game.grid.fill(3, 0, 9);
     h.advance(IDLE_HINT_DELAY_MS / 1000 - 0.1); // 3.9s：未到阈值
     expect(h.game.snapshot.idleHintCount).toBe(0);
-    expect(idleRings(render(h))).toHaveLength(0);
+    expect(idleRings(render(h), h.game.snapshot.hintStyleTier)).toHaveLength(0);
 
     // [WXG-T-1319 修订] 4s 到点直接出强档静止蓝环（α 0.85）
     h.advance(0.3);
@@ -321,7 +321,7 @@ describe('[WXG-T-1173 · spec §6] 闲置时钟与静止环（game 级）', () =
     expect(snap.boardSelectedRow).toBe(-1);
     expect(snap.traySelected).toBe(-1);
     expect(new Set(pickedColors(g, 2)).size).toBe(2);
-    const rings = idleRings(render(h));
+    const rings = idleRings(render(h), h.game.snapshot.hintStyleTier);
     expect(rings).toHaveLength(2); // 双层环主蓝环（线宽命中当前档位 A/B）
 
     const p = boardPoint(snap, 0, 0);
@@ -329,7 +329,7 @@ describe('[WXG-T-1173 · spec §6] 闲置时钟与静止环（game 级）', () =
     h.advance(1 / 60);
     const after = h.game.snapshot;
     expect(after.idleHintCount).toBe(0);
-    expect(idleRings(render(h))).toHaveLength(0);
+    expect(idleRings(render(h), h.game.snapshot.hintStyleTier)).toHaveLength(0);
     expect([after.boardSelectedRow, after.boardSelectedCol]).toEqual([0, 0]);
     // 「再空闲时仍是默认 4 秒」= 选中那一帧把间隔与避开位图一并复位。
     expect(g._idleNeedMs).toBe(IDLE_HINT_DELAY_MS);
@@ -343,7 +343,7 @@ describe('[WXG-T-1173 · spec §6] 闲置时钟与静止环（game 级）', () =
     h.advance(3.6);
     const snap = h.game.snapshot;
     expect(snap.idleHintCount).toBeGreaterThan(0);
-    expect(idleRings(render(h)).length).toBe(snap.idleHintCount);
+    expect(idleRings(render(h), h.game.snapshot.hintStyleTier).length).toBe(snap.idleHintCount);
   });
 
   it('S2 点了没选中：环清、下一轮仍本局默认档（废 20s 退避）、优先换颜色', () => {
@@ -371,7 +371,7 @@ describe('[WXG-T-1173 · spec §6] 闲置时钟与静止环（game 级）', () =
     h.advance(0.3);
     expect(h.game.snapshot.idleHintCount).toBe(1);
     expect(g._idlePicks[0]!.colorIdx).toBe(4); // 能跳则跳 ⇒ 换第 4 色
-    expect(idleRings(render(h))).toHaveLength(1);
+    expect(idleRings(render(h), h.game.snapshot.hintStyleTier)).toHaveLength(1);
   });
 
   it('S3 自己选一颗没被点亮的珠：环清、正常选中、间隔回默认档且位图清零', () => {
@@ -390,7 +390,7 @@ describe('[WXG-T-1173 · spec §6] 闲置时钟与静止环（game 级）', () =
     const after = h.game.snapshot;
     expect([after.boardSelectedRow, after.boardSelectedCol]).toEqual([4, 0]);
     expect(after.idleHintCount).toBe(0);
-    expect(idleRings(render(h))).toHaveLength(0);
+    expect(idleRings(render(h), h.game.snapshot.hintStyleTier)).toHaveLength(0);
     expect(g._idleNeedMs).toBe(IDLE_HINT_DELAY_MS);
     expect(g._idleAvoidMask).toBe(0);
   });
@@ -426,7 +426,7 @@ describe('[WXG-T-1173 · spec §6] 闲置时钟与静止环（game 级）', () =
     expect(h.game.snapshot.idleHintCount).toBe(0); // 视图不画环
     expect(g._idleHintCount).toBe(2); // 锁存原样
     expect(pickedColors(g, g._idleHintCount).join(',')).toBe(before); // ⛔ 不重挑
-    expect(idleRings(render(h))).toHaveLength(0);
+    expect(idleRings(render(h), h.game.snapshot.hintStyleTier)).toHaveLength(0);
 
     h.game.tapDesign(DESIGN_W / 2, 120); // 点全景区：不结算
     h.advance(1 / 60);
@@ -439,7 +439,7 @@ describe('[WXG-T-1173 · spec §6] 闲置时钟与静止环（game 级）', () =
     h.advance(1 / 60);
     expect(h.game.snapshot.idleHintCount).toBe(2);
     expect(pickedColors(g, g._idleHintCount).join(',')).toBe(before);
-    expect(idleRings(render(h))).toHaveLength(2);
+    expect(idleRings(render(h), h.game.snapshot.hintStyleTier)).toHaveLength(2);
   });
 
   it('S5 离开对局：环与累加器全清，回到默认档', () => {
@@ -456,7 +456,7 @@ describe('[WXG-T-1173 · spec §6] 闲置时钟与静止环（game 级）', () =
     expect(g._idleMs).toBe(0);
     expect(g._idleNeedMs).toBe(IDLE_HINT_DELAY_MS);
     expect(g._idleAvoidMask).toBe(0);
-    expect(idleRings(render(h))).toHaveLength(0);
+    expect(idleRings(render(h), h.game.snapshot.hintStyleTier)).toHaveLength(0);
   });
 
   it('S5b 飞行在途：累加器停住不归零，落地后接着加到出环', () => {
@@ -569,7 +569,7 @@ describe('[WXG-T-1173 · spec §6] 闲置时钟与静止环（game 级）', () =
     expect([...snap.idleHintRows, ...snap.idleHintCols, ...snap.idleHintSlots]).toEqual([
       -1, -1, -1, -1, -1, -1, -1, -1, -1,
     ]);
-    expect(idleRings(render(h))).toHaveLength(0);
+    expect(idleRings(render(h), h.game.snapshot.hintStyleTier)).toHaveLength(0);
   });
 
   it('S7b 双档 A/B 风格表齐全且频率均 ≤ 3Hz（默认启用 A 档）', () => {

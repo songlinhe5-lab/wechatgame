@@ -1620,7 +1620,16 @@ function drawGrid(
     //   位置放前只是让 canvas2d 腿 / 封箱命令序也读作「底图先画」，⛔ 别据此以为改位置能修观感。
     // [WXG-T-1164] 段3 轻抬（`boardScale > 1`）⇒ 剪影描边**不随缩放**会露出底框 ⇒ 演出抬升期跳过，
     // 落回 1.00（定型态）即恢复。静态门：`boardScale === 1` ⇒ 与旧路径逐字节等价。
-    if (!hideBoard && boardScale <= 1) drawBoardOutline(builder, snap, palette.shadowInk);
+    // `[WXG-T-1350 · U1 / T-Fix-01]` 告急宽光晕必须**先于 `drawBoardOutline` 与珠体命令**发出，
+    // 且 `drawBoardRimHalo` 为纯描边（无 fill）：`Canvas2DRenderer` 按命令线性序绘制、不按 `back` 重排，
+    // 后发或带 fill 会把珊瑚红填色盖在珠面之上（一轮盲审 P0）。`back: true` 守 Cocos 真机层序；
+    // 门控与 `drawComboVfx` 共用盘缘优先级与呼吸 α 公式（放大态 U 型框另在 `drawComboVfx` 绘）。
+    if (!hideBoard && boardScale <= 1) {
+        if (!RIM_PRIORITY_M2_CELADON && snap.urgentVisual && snap.panoramaMode === 0) {
+            drawBoardRimHalo(builder, snap, PLAN_D_URGENT_GLOW, 6, 18, urgentRimAlpha(snap));
+        }
+        drawBoardOutline(builder, snap, palette.shadowInk);
+    }
     /**
      * `[WXG-T-1162 · TODO-UX-03 H2]` **落盘飞行包围盒短路**：旧写法每个 filled 格调一次
      * `flightIndexForBoard`（内部线性扫满 32 槽）⇒ 48×48 满盘 × 32 = 每帧至多 73,728 次数组读，
@@ -1763,11 +1772,11 @@ function drawGrid(
                 // [WXG-T-1146 §3.3] 选中锚同色的可填空格呼吸环（[2026-12-20] 双档 A/B 增强）；
                 // 与 `hint` 蓝环**并行不互掉**（前者说「能落」，后者说「先落这」）；无选中不画。
                 if (dimOn && cell.colorIdx === activeColor) {
-                    drawFocusTargetRing(builder, bx, cy, snap.gridCell, focusInk, palette, snap.pulseClock, snap.reduceMotion);
+                    drawFocusTargetRing(builder, bx, cy, snap.gridCell, focusInk, palette, snap.pulseClock, snap.reduceMotion, snap.hintStyleTier);
                 }
                 // [WXG-T-1173 · spec §3.5] 闲置代表珠 = 空格（边缘情形）⇒ 同画闲置提示环（[2026-12-20] 双档 A/B）。
                 if (idleBoard) {
-                    drawIdleHintRing(builder, bx, cy, snap.gridCell, palette, snap.pulseClock, snap.reduceMotion);
+                    drawIdleHintRing(builder, bx, cy, snap.gridCell, palette, snap.pulseClock, snap.reduceMotion, snap.hintStyleTier);
                 }
                 // GAP-04 `wrong`：danger 描边**单次脉冲**（与抖动同格同帧，WXG-T-102/BD-29）。
                 if (isWrong) {
@@ -2194,7 +2203,7 @@ function drawGrid(
             // [WXG-T-1173 · spec §3.5] 闲置代表珠（错位珠）：[2026-12-20] 双档 A/B 闲置提示环
             // 叠在珠体之上，与其余状态环同层；⛔ 不改 `dimMix` / `lift`。
             if (idleBoard) {
-                drawIdleHintRing(builder, bx, cy, snap.gridCell, palette, snap.pulseClock, snap.reduceMotion);
+                drawIdleHintRing(builder, bx, cy, snap.gridCell, palette, snap.pulseClock, snap.reduceMotion, snap.hintStyleTier);
             }
         }
     }
@@ -3020,7 +3029,7 @@ function drawTray(
         // [WXG-T-1173 · spec §3.5] 档① 代表 = 该色**组首槽**（有珠槽）⇒ [2026-12-20] 双档 A/B 闲置提示环，
         // 层序与引导环同位（珠与坑沿之上）。空槽分支不画：pick 只会指向持有珠的槽。
         if (idleTray) {
-            drawIdleHintRing(builder, cx, cy, TRAY_SLOT, palette, snap.pulseClock, snap.reduceMotion);
+            drawIdleHintRing(builder, cx, cy, TRAY_SLOT, palette, snap.pulseClock, snap.reduceMotion, snap.hintStyleTier);
         }
         // [WXG-T-1146 §3.3] 可直清色的组首槽右上角暖白微光点（此刻点击即可落位清槽）；
         // 画在 rim / 珠之上（容器 Graphics 通道），相位未到（`tlHidden`）的珠不提前亮徽标。
@@ -3218,6 +3227,14 @@ const URGENT_RIM_ALPHA_AMP = 0.09;
 const URGENT_RIM_ALPHA_STATIC = 0.25;
 // `[WXG-T-1350 · U1]` 盘缘唯一优先级栈：M2 沙漏青瓷静边预留槽（WXG-T-1356 接入，默认 false）。
 const RIM_PRIORITY_M2_CELADON = false;
+/**
+ * `[WXG-T-1350 · U1]` 告急珊瑚红盘缘呼吸 α（0.16↔0.34；D1 静态常亮 0.25）。
+ * `drawGrid`（非放大态双层宽光晕）与 `drawComboVfx`（放大态 U 型框）共用同一公式。
+ */
+function urgentRimAlpha(snap: BeadsSnapshot): number {
+    if (snap.reduceMotion) return URGENT_RIM_ALPHA_STATIC;
+    return URGENT_RIM_ALPHA_MID + URGENT_RIM_ALPHA_AMP * Math.sin((snap.phaseElapsed * 1000 / FLOW_FEVER_RIM_PERIOD_MS) * Math.PI * 2);
+}
 /** `[WXG-T-1291]` 暖木铜牌 / 锻金宽匾规格（design px）。 */
 const FLOW_TOAST_PLATE_W_LV2 = 236;
 const FLOW_TOAST_PLATE_W_LV3 = 272;
@@ -3329,28 +3346,32 @@ function drawBoardHalo(
 }
 
 /**
- * `[WXG-T-1350 · U1]` 放大态告急「顶部 + 左右」U 型红晕边缘框（不含底边）：外羽化宽带 + 内实体
- * 贴盘外沿三边，纯珊瑚红（`PLAN_D_URGENT_GLOW` 既有 token，⛔ 禁金近珠面）。`alpha` = 呼吸值 0.16↔0.34。
+ * `[WXG-T-1350 · U1 / T-Fix-03]` 放大态告急「顶部 + 左右」U 型红晕边缘框（不含底边）：
+ * 锚屏幕可视盘面带 `PUZZLE_BAND` 内沿三边（`x ∈ [0, DESIGN_W]`、`y ∈ [PUZZLE_BAND.yMin, PUZZLE_BAND.yMax]`），
+ * ⛔ 不取 `comboBoardRect` —— 放大态棋盘已滚出视口，按棋盘外沿绘制会整框落出屏外不可见。
+ * 外羽化宽带 + 内实体贴边，纯珊瑚红（`PLAN_D_URGENT_GLOW` 既有 token，⛔ 禁金近珠面）。
+ * `alpha` = 呼吸值 0.16↔0.34。
  */
-function drawUrgentUTopRim(builder: RenderModelBuilder, snap: BeadsSnapshot, alpha: number): void {
+function drawUrgentUTopRim(builder: RenderModelBuilder, alpha: number): void {
     if (!(alpha > 0)) return;
-    comboBoardRectInto(snap, comboBoardRect);
-    const x0 = comboBoardRect[0]!;
-    const yB = comboBoardRect[1]!;
-    const x1 = comboBoardRect[2]!;
-    const yT = comboBoardRect[3]!;
+    const x0 = 0;
+    const x1 = DESIGN_W;
+    const yB = PUZZLE_BAND.yMin;
+    const yT = PUZZLE_BAND.yMax;
+    const bandW = DESIGN_W;
+    const bandH = yT - yB;
     const inner = 6;
     const outer = 18;
     const solid = withAlpha(PLAN_D_URGENT_GLOW, alpha);
     const feather = withAlpha(PLAN_D_URGENT_GLOW, alpha * 0.45);
-    // 外羽化（宽 18，板外沿起）
-    builder.rect(x0 - outer, yT, (x1 - x0) + outer * 2, outer, { fill: feather });
-    builder.rect(x0 - outer, yB, outer, yT - yB, { fill: feather });
-    builder.rect(x1, yB, outer, yT - yB, { fill: feather });
+    // 外羽化（宽 18，内沿贴可视带三边）
+    builder.rect(x0, yT - outer, bandW, outer, { fill: feather }); // 顶
+    builder.rect(x0, yB, outer, bandH, { fill: feather }); // 左
+    builder.rect(x1 - outer, yB, outer, bandH, { fill: feather }); // 右
     // 内实体（宽 6，压在外羽化内缘）
-    builder.rect(x0 - inner, yT, (x1 - x0) + inner * 2, inner, { fill: solid });
-    builder.rect(x0 - inner, yB, inner, yT - yB, { fill: solid });
-    builder.rect(x1, yB, inner, yT - yB, { fill: solid });
+    builder.rect(x0, yT - inner, bandW, inner, { fill: solid });
+    builder.rect(x0, yB, inner, bandH, { fill: solid });
+    builder.rect(x1 - inner, yB, inner, bandH, { fill: solid });
 }
 
 /**
@@ -3374,23 +3395,20 @@ function drawUrgentUTopRim(builder: RenderModelBuilder, snap: BeadsSnapshot, alp
  */
 function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
     const rm = snap.reduceMotion;
-    // ⓪ 盘缘唯一优先级栈（`WXG-T-1350 · U1`）：M2 预留 > U1 告急珊瑚红 > Lv4 Fever 熔金 > Lv3 Burst 灯晕
-    //（单通道互斥，低级让位盘缘、保留顶栏胶囊与星芒）。
-    const urgentRimOn = !RIM_PRIORITY_M2_CELADON && snap.urgentVisual;
-    if (urgentRimOn) {
-        const urgentAlpha = rm
-            ? URGENT_RIM_ALPHA_STATIC
-            : URGENT_RIM_ALPHA_MID
-              + URGENT_RIM_ALPHA_AMP * Math.sin((snap.phaseElapsed * 1000 / FLOW_FEVER_RIM_PERIOD_MS) * Math.PI * 2);
-        if (snap.panoramaMode !== 0) {
-            drawUrgentUTopRim(builder, snap, urgentAlpha); // 放大态：顶部 + 左右 U 型红晕框
-        } else {
-            drawBoardRimHalo(builder, snap, PLAN_D_URGENT_GLOW, 6, 18, urgentAlpha); // 非放大态：back:true 双层宽光晕
-        }
+    // ⓪ 盘缘唯一优先级栈（`WXG-T-1350 · U1 / T-Fix-04`）：M2 预留 > U1 告急珊瑚红 > Lv4 Fever 熔金 > Lv3 Burst 灯晕
+    //（单通道互斥，低级让位盘缘、保留顶栏胶囊与星芒；四级显式标量，M2/告急/Fever 任一命中均屏蔽低级）。
+    const m2RimOn = RIM_PRIORITY_M2_CELADON;
+    const urgentRimOn = !m2RimOn && snap.urgentVisual;
+    const feverRimOn = !m2RimOn && !urgentRimOn && snap.flowComboTier >= 4 && snap.flowComboWindowRatio > 0;
+    const burstRimAllowed = !m2RimOn && !urgentRimOn && !feverRimOn;
+    // 非放大态的 U1 双层宽光晕已在 `drawGrid`（`drawBoardOutline` 之前）发出（T-Fix-01）；
+    // 这里只负责放大态贴 `PUZZLE_BAND` 三边的 U 型红晕框（屏幕边缘框可叠在珠面上方）。
+    if (urgentRimOn && snap.panoramaMode !== 0) {
+        drawUrgentUTopRim(builder, urgentRimAlpha(snap));
     }
     // ⓪ `[WXG-T-1291 · spec §3.5-3]` Lv4 Fever 盘缘常驻流动熔金温光：900ms 呼吸（1.11Hz ≤ 1.5Hz，
     // 守 §3.8），α ∈ [0.16, 0.34]；reduceMotion 恒定 0.24 静止框；静态默认帧零图元。U1 命中让位。
-    if (!urgentRimOn && snap.flowComboTier >= 4 && snap.flowComboWindowRatio > 0) {
+    if (feverRimOn) {
         const feverAlpha = rm
             ? FLOW_FEVER_RIM_ALPHA_STATIC
             : FLOW_FEVER_RIM_ALPHA_MID
@@ -3449,7 +3467,7 @@ function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
         } else if (snap.comboVfxKind === 'burst') {
             // Lv3：星芒 / 灯晕 / 斜扫三件套；D1 灯晕减半仍画，星芒与斜扫关停（无形变）。
             const burst = comboBurst(p);
-            if (!urgentRimOn) {
+            if (burstRimAllowed) {
                 for (let layer = COMBO_HALO_ALPHAS.length - 1; layer >= 0; layer--) { // 外→内
                     drawBoardHalo(
                         builder,
@@ -3521,7 +3539,7 @@ function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
                 drawGoldStar(builder, cx - d, cy - d, r, pe, Math.PI / 4);
             }
         }
-        if (snap.comboPulseTier >= 3 && !rm && !urgentRimOn) {
+        if (snap.comboPulseTier >= 3 && !rm && burstRimAllowed) {
             drawBoardHalo(builder, snap, 0.14 * pe, 0, COMBO_HALO_W);
         }
     }

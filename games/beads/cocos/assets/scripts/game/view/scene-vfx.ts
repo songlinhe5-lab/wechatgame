@@ -984,18 +984,22 @@ export function sandwichRingWidths(gridCell: number): SandwichRingWidths {
 }
 
 /** 寻珠收拢环屏幕最小可见半径保底（设计 px；对应 `spec §3.2`「>= 26px → >= 12px」）。 */
+export const LOCATE_PULSE_MIN_START_RADIUS_PX = 26;
 export const LOCATE_PULSE_MIN_RADIUS_PX = 12;
 
 /**
  * E1 寻珠收拢环屏幕半径（设计 px）：`gridCell × (1.15 → 0.56 格)` ease-out 单调收拢
- * （零往复；`p` 钳 `[0,1]`），屏幕最小可见半径保底 `LOCATE_PULSE_MIN_RADIUS_PX`。
+ * （零往复；`p` 钳 `[0,1]`）。`[T-Fix-02 · 一轮盲审 P1]` 起点/终点各取屏幕最小保底
+ * （`max(cell × 1.15, 26) → max(cell × 0.56, 12)`）后线性收拢 ⇒ 密盘（`cell = 10`）仍严格
+ * `26 → 12` 单调递减、不退化死圆；常规盘 `cell = 36` 仍为 `41.4 → 20.16`（零变化）。
  */
 export function locatePulseScreenRadius(gridCell: number, progress: number): number {
   const cell = Number.isFinite(gridCell) && gridCell > 0 ? gridCell : 0;
   const p = Number.isFinite(progress) ? clamp01(progress) : 0;
   const eased = 1 - (1 - p) * (1 - p);
-  const r = cell * (1.15 - 0.59 * eased);
-  return r < LOCATE_PULSE_MIN_RADIUS_PX ? LOCATE_PULSE_MIN_RADIUS_PX : r;
+  const rStart = Math.max(cell * 1.15, LOCATE_PULSE_MIN_START_RADIUS_PX);
+  const rEnd = Math.max(cell * 0.56, LOCATE_PULSE_MIN_RADIUS_PX);
+  return rStart + (rEnd - rStart) * eased;
 }
 
 /** 告急闹钟两段递进包络出参。 */
