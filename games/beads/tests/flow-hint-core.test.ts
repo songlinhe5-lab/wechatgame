@@ -243,7 +243,8 @@ describe('WXG-T-1205 · spec §6-3：已选中托盘槽再点 = 雷达定位（�
     h.audio.played.length = 0;
 
     game.tapDesign(traySlotPoint(game, slot).x, traySlotPoint(game, slot).y); // 4a′ 再点已选中槽
-    h.advance(1 / 60);
+    // `[WXG-T-1359]` 主动寻珠独立三拍：120–780ms 夹心环收拢段才有 progress（150ms 已进入收拢）。
+    h.advance(0.15);
     h.services.audio.flush(1 / 60); // harness 不代 flush（先例 = iron-finale/audio-cadence）
     const snap = game.snapshot;
     expect([snap.locatePulseRow, snap.locatePulseCol]).toEqual([0, 0]);
@@ -302,7 +303,8 @@ describe('WXG-T-1205 · spec §6-3：已选中托盘槽再点 = 雷达定位（�
 
     const p = traySlotPoint(game, slot);
     game.tapDesign(p.x, p.y);
-    h.advance(1 / 60);
+    // `[WXG-T-1359]` 主动寻珠独立三拍：120–780ms 夹心环收拢段才有 progress。
+    h.advance(0.15);
     h.services.audio.flush(1 / 60); // harness 不代 flush（先例 = iron-finale/audio-cadence）
     const snap = game.snapshot;
     expect([snap.locatePulseRow, snap.locatePulseCol]).toEqual([0, 3]);

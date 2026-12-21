@@ -86,8 +86,13 @@ import {
   IRON_SKIP_UNLOCK_MS,
   IRON_STAGE2_END_MS,
   IRON_STAGE2_START_MS,
+  LOCATE_ACTIVE_CUTOUT_END_MS,
+  LOCATE_ACTIVE_CUTOUT_START_MS,
+  LOCATE_ACTIVE_HOLD_START_MS,
+  LOCATE_ACTIVE_TOTAL_MS,
   LOCATE_HOLD_MS,
   LOCATE_PULSE_MS,
+  OPENING_TAG_MS,
   TAP_HINT_MS,
   TIME_FLY_MS,
   TIME_FLY_POOL_MAX,
@@ -432,6 +437,15 @@ export class FeedbackFx {
    */
   private _locatePulseSource = 0;
   private _locatePulseKind = 0;
+  /** `[WXG-T-1359 · spec §2.1]` 主动寻珠飞萤起点（设计坐标；随 `armLocatePulse` 写入）。 */
+  private _locateFireflyOriginX = 0;
+  private _locateFireflyOriginY = 0;
+  /**
+   * `[WXG-T-1359 · spec §2.2]` 学徒阶开局 1.5s 轻飘暖木小标（`-1` = 非激活期；
+   * `OPENING_TAG_MS` 到点自清；新局/切关/非 `playing` 清空）。
+   */
+  private _openingTagElapsedMs = -1;
+  private _openingTagText = '';
   /**
    * `[WXG-T-1349 · spec §3.5]` 单色齐备深红烫环（`-1` = 非激活；`COLOR_COMPLETE_RING_MS`
    * 单峰 0→1 到点自清；烫熨演出激活期 `armColorCompleteRing` 跳过不叠加）。
@@ -607,13 +621,23 @@ export class FeedbackFx {
    * `[WXG-T-1349 · spec §3.5]` 增 `source`（`1=active | 2=idle | 3=smart`）与 `kind`
    *（`1=empty | 2=blocking | 3=misplaced`）两可选参，旧调用点零改动。
    */
-  armLocatePulse(row: number, col: number, colorIdx: number, source = 1, kind = 1): void {
+  armLocatePulse(
+    row: number,
+    col: number,
+    colorIdx: number,
+    source = 1,
+    kind = 1,
+    originX = 0,
+    originY = 0,
+  ): void {
     this._locatePulseElapsedMs = 0;
     this._locatePulseRow = row;
     this._locatePulseCol = col;
     this._locatePulseColorIdx = colorIdx;
     this._locatePulseSource = source;
     this._locatePulseKind = kind;
+    this._locateFireflyOriginX = originX;
+    this._locateFireflyOriginY = originY;
   }
 
   /** `[WXG-T-1205 · spec §3.7]` 清空定位脉冲（切关 / 重置 / 离开 playing 调用）。 */
@@ -624,6 +648,8 @@ export class FeedbackFx {
     this._locatePulseColorIdx = 0;
     this._locatePulseSource = 0;
     this._locatePulseKind = 0;
+    this._locateFireflyOriginX = 0;
+    this._locateFireflyOriginY = 0;
   }
 
   /**
@@ -632,6 +658,37 @@ export class FeedbackFx {
    */
   clearLocateHold(): void {
     if (this._locatePulseElapsedMs >= LOCATE_PULSE_MS) this.clearLocatePulse();
+  }
+
+  /**
+   * `[WXG-T-1359 · spec §2.1/§2.2]` 主动寻珠独立三拍时间轴的即刻消隐入口（任意点击有效
+   * 珠格/托盘、拖动或缩放起步调用）：仅当当前为主动源（`source === 1`）且处于激活/抠窗期
+   * ⇒ 即刻调用 `clearLocatePulse()` 清零定位脉冲与暗罩；兜底/轻提示（source 2/3）口径不变。
+   */
+  dismissLocateSpotlight(): void {
+    // `> 0`：同帧刚武装（点击已选中托盘槽触发雷达定位后 `_settleIdleTap` 紧随）不得自清。
+    if (this._locatePulseSource === 1 && this._locatePulseElapsedMs > 0) {
+      this.clearLocatePulse();
+    }
+  }
+
+  /**
+   * `[WXG-T-1359 · spec §2.2]` 武装学徒阶开局 1.5s 轻飘暖木小标（空文案 ⇒ 等价清空）。
+   * 新局 / 切关经 `resetForLevel` 清空，非 `playing` 由 `stepPresentation` 清空。
+   */
+  armOpeningTag(text: string): void {
+    if (typeof text !== 'string' || text === '') {
+      this.clearOpeningTag();
+      return;
+    }
+    this._openingTagElapsedMs = 0;
+    this._openingTagText = text;
+  }
+
+  /** `[WXG-T-1359 · spec §2.2]` 清空开局轻飘小木标（幂等）。 */
+  clearOpeningTag(): void {
+    this._openingTagElapsedMs = -1;
+    this._openingTagText = '';
   }
 
   /**
@@ -1376,6 +1433,8 @@ export class FeedbackFx {
     this._directFillCol = -1;
     // [WXG-T-1205] 换关 / 重试 ⇒ 定位脉冲同判例清空（旧格坐标失效）。
     this.clearLocatePulse();
+    // `[WXG-T-1359]` 换关 / 重试 ⇒ 开局轻飘小标一并清空（由装配侧按新局重新武装）。
+    this.clearOpeningTag();
     // `[WXG-T-1349]` 换关 / 重试 ⇒ 单色齐备烫环与收官音阶偏移一并归零（⛔ 跨关串档）。
     this._colorCompleteRingElapsedMs = -1;
     this._colorCompleteRingRow = -1;
@@ -1510,9 +1569,20 @@ export class FeedbackFx {
     // 操作由调用侧 `clearLocateHold` 清零），驻留到点自然归 -1。标量零分配。
     if (!this._host.playing) {
       if (this._locatePulseElapsedMs >= 0) this.clearLocatePulse();
-    } else if (this._locatePulseElapsedMs >= 0) {
-      this._locatePulseElapsedMs += Math.max(0, dt) * 1000;
-      if (this._locatePulseElapsedMs >= LOCATE_PULSE_MS + LOCATE_HOLD_MS) this.clearLocatePulse();
+      if (this._openingTagElapsedMs >= 0) this.clearOpeningTag();
+    } else {
+      if (this._locatePulseElapsedMs >= 0) {
+        this._locatePulseElapsedMs += Math.max(0, dt) * 1000;
+        // `[WXG-T-1359]` 主动寻珠独立 1500ms 时间轴；其余源维持 700 + 1200 口径不变。
+        const totalMs = this._locatePulseSource === 1
+          ? LOCATE_ACTIVE_TOTAL_MS
+          : LOCATE_PULSE_MS + LOCATE_HOLD_MS;
+        if (this._locatePulseElapsedMs >= totalMs) this.clearLocatePulse();
+      }
+      if (this._openingTagElapsedMs >= 0) {
+        this._openingTagElapsedMs += Math.max(0, dt) * 1000;
+        if (this._openingTagElapsedMs >= OPENING_TAG_MS) this.clearOpeningTag();
+      }
     }
     // `[WXG-T-1349 · spec §3.5]` 单色齐备烫环：`COLOR_COMPLETE_RING_MS` 定长自清（同直填引导判例）。
     if (this._colorCompleteRingElapsedMs >= 0) {
@@ -1680,14 +1750,47 @@ export class FeedbackFx {
     s.locatePulseRow = lpActive ? this._locatePulseRow : -1;
     s.locatePulseCol = lpActive ? this._locatePulseCol : -1;
     s.locatePulseColorIdx = lpActive ? this._locatePulseColorIdx : 0;
-    s.locatePulseProgress = lpActive
-        ? Math.min(1, this._locatePulseElapsedMs / LOCATE_PULSE_MS)
-        : 0;
     s.locatePulseSource = lpActive ? this._locatePulseSource : 0;
     s.locatePulseKind = lpActive ? this._locatePulseKind : 0;
-    s.locateHoldProgress = lpActive && this._locatePulseElapsedMs >= LOCATE_PULSE_MS
+    // `[WXG-T-1359 · spec §2.2]` 主动寻珠（`source === 1`）独立 1500ms 三拍时间轴：
+    // 0–120 起拍无暗罩；120–780 夹心环收拢（progress 0→1）；780–1500 驻留锁框（hold 0→1）。
+    const lpActiveSource = lpActive && this._locatePulseSource === 1;
+    if (lpActiveSource) {
+      const elapsed = this._locatePulseElapsedMs;
+      s.locatePulseProgress = elapsed < LOCATE_ACTIVE_CUTOUT_START_MS
+        ? 0
+        : Math.min(
+            1,
+            (elapsed - LOCATE_ACTIVE_CUTOUT_START_MS)
+              / (LOCATE_ACTIVE_CUTOUT_END_MS - LOCATE_ACTIVE_CUTOUT_START_MS),
+          );
+      s.locateHoldProgress = elapsed >= LOCATE_ACTIVE_HOLD_START_MS
+        ? Math.min(
+            1,
+            (elapsed - LOCATE_ACTIVE_HOLD_START_MS)
+              / (LOCATE_ACTIVE_TOTAL_MS - LOCATE_ACTIVE_HOLD_START_MS),
+          )
+        : 0;
+      s.locateActiveElapsedMs = elapsed;
+      s.locateFireflyOriginX = this._locateFireflyOriginX;
+      s.locateFireflyOriginY = this._locateFireflyOriginY;
+    } else {
+      s.locatePulseProgress = lpActive
+        ? Math.min(1, this._locatePulseElapsedMs / LOCATE_PULSE_MS)
+        : 0;
+      s.locateHoldProgress = lpActive && this._locatePulseElapsedMs >= LOCATE_PULSE_MS
         ? Math.min(1, (this._locatePulseElapsedMs - LOCATE_PULSE_MS) / LOCATE_HOLD_MS)
         : 0;
+      s.locateActiveElapsedMs = 0;
+      s.locateFireflyOriginX = 0;
+      s.locateFireflyOriginY = 0;
+    }
+    // `[WXG-T-1359 · spec §2.2]` 开局轻飘暖木小标（非激活期恒 0 / '' ⇒ 默认帧零图元）。
+    const otActive = this._openingTagElapsedMs >= 0;
+    s.openingTagProgress = otActive
+      ? Math.min(1, this._openingTagElapsedMs / OPENING_TAG_MS)
+      : 0;
+    s.openingTagText = otActive ? this._openingTagText : '';
     const ccActive = this._colorCompleteRingElapsedMs >= 0;
     s.colorCompleteRingRow = ccActive ? this._colorCompleteRingRow : -1;
     s.colorCompleteRingCol = ccActive ? this._colorCompleteRingCol : -1;

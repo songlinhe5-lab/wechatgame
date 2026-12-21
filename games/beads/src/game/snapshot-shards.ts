@@ -150,6 +150,9 @@ export const FX_SHARD_FIELDS = [
     'locatePulseRow', 'locatePulseCol', 'locatePulseColorIdx', 'locatePulseProgress',
     // `[WXG-T-1349 · spec §3.4]` 寻珠三源/种类/驻留与单色齐备烫环（`FeedbackFx` ⇒ 特效片）。
     'locatePulseSource', 'locatePulseKind', 'locateHoldProgress',
+    // `[WXG-T-1359 · spec §2.2]` 主动寻珠独立三拍时间轴/飞萤起点与学徒阶开局小标（`FeedbackFx` ⇒ 特效片）。
+    'locateActiveElapsedMs', 'locateFireflyOriginX', 'locateFireflyOriginY',
+    'openingTagProgress', 'openingTagText',
     'colorCompleteRingRow', 'colorCompleteRingCol', 'colorCompleteRingColorIdx', 'colorCompleteRingProgress',
     // `[WXG-T-1285 · beads-phase2-impact-and-flight-feel spec §3.4]` 冲击环池（16 槽）、
     // 整盘零位移轻缩脉冲与邻珠 1 圈涟漪（`FeedbackFx` 计时写出 ⇒ 特效片）。

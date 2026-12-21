@@ -731,6 +731,20 @@ export interface BeadsSnapshot {
   locatePulseKind: number;
   locateHoldProgress: number;
   /**
+   * `[WXG-T-1359 · spec §2.1/§2.2]` 主动寻珠独立三拍时间轴已过毫秒（`source === 1` 且
+   * 激活期有效；非主动期恒 `0`）与飞萤起点（设计坐标，非主动期恒 `0`）。真源 =
+   * `FeedbackFx` 计时 ⇒ FX 分片。
+   */
+  locateActiveElapsedMs: number;
+  locateFireflyOriginX: number;
+  locateFireflyOriginY: number;
+  /**
+   * `[WXG-T-1359 · spec §2.2]` 学徒阶开局 1.5s 轻飘暖木小标（进度 0..1 / 文案；非激活期
+   * 恒 `0` / `''`）。真源 = `FeedbackFx.armOpeningTag` ⇒ FX 分片。
+   */
+  openingTagProgress: number;
+  openingTagText: string;
+  /**
    * `[WXG-T-1349]` 单色齐备深红烫环单槽（`COLOR_COMPLETE_RING_MS` 单峰，真源 =
    * `FeedbackFx.armColorCompleteRing` ⇒ FX 片）；非激活期 `row/col = -1`、`colorIdx = 0`、
    * `progress = 0`（静态默认帧零图元零漂移）。
@@ -1159,6 +1173,12 @@ function createFxShard(): SnapshotFx {
     locatePulseSource: 0,
     locatePulseKind: 0,
     locateHoldProgress: 0,
+    // `[WXG-T-1359]` 主动寻珠独立时间轴 + 飞萤起点 + 开局轻飘小标初值（非激活 ⇒ 默认帧零图元）。
+    locateActiveElapsedMs: 0,
+    locateFireflyOriginX: 0,
+    locateFireflyOriginY: 0,
+    openingTagProgress: 0,
+    openingTagText: '',
     colorCompleteRingRow: -1,
     colorCompleteRingCol: -1,
     colorCompleteRingColorIdx: 0,

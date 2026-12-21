@@ -140,7 +140,8 @@ describe('WXG-T-1206 · spec §6-1：寻珠指路免费按钮全链路', () => {
         expect(game.tray.selectedSlot).toBe(firstTraySlotOfColor(game, 1)); // 软选组首槽
         expect(snap.locateHintCooldown).toBe(1); // 冷却满档起步
         expect([snap.locatePulseRow, snap.locatePulseCol]).toEqual([0, 3]); // 指向唯一空洞
-        h.advance(1 / 60); // 挂起当帧 stepPresentation 未推进 ⇒ 再推一帧让 progress > 0（包 1 判例）
+        // `[WXG-T-1359]` 主动寻珠独立三拍：0–120ms 起拍无暗罩，150ms 进入 120–780ms 收拢段。
+        h.advance(0.15);
         expect(game.snapshot.locatePulseProgress).toBeGreaterThan(0);
         expect(game.tapsThisLevel).toBe(tapsBefore); // 零触摸
         expect(game.actionsThisLevel).toBe(actionsBefore); // 软选零动作

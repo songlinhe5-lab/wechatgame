@@ -927,6 +927,28 @@ export const LOCATE_HINT_COOLDOWN_MS = 4000;
 
 /** 寻珠脉冲收拢（`LOCATE_PULSE_MS`）后的驻留时长（驻留期内有效操作清零）。 */
 export const LOCATE_HOLD_MS = 1200;
+
+/* ─────────────────────────────────────────────────────────────────────
+ * `[WXG-T-1359 · beads-v4-play-locate-and-guide-ui spec §3.1]` 主动寻珠独立三拍时间轴
+ * 与学徒阶开局轻飘小标表现常量。判例同 `LOCATE_PULSE_MS`（K-052）：只决定表现反馈
+ * 何时出现，不决定玩法提交时序 ⇒ 落 `tuning`，⛔ 不进 `systems-index §3`。
+ * ⛔ 不改 `LOCATE_PULSE_MS = 700` / `LOCATE_HOLD_MS = 1200`（兜底/轻提示/智能续选口径不变）。
+ */
+/** 主动寻珠（`source === 1`）独立三拍时间轴总长（ms）。 */
+export const LOCATE_ACTIVE_TOTAL_MS = 1500;
+/** 主动寻珠飞萤飞行时长下限 / 上限（ms；基准 = `clamp(dist / 2.0, MIN, MAX)`）。 */
+export const LOCATE_ACTIVE_FIREFLY_MIN_MS = 220;
+export const LOCATE_ACTIVE_FIREFLY_MAX_MS = 320;
+/** 主动寻珠 4 矩形抠窗暗罩起始 / 结束（ms；`t < 120` 无暗罩，`t ≥ 780` 暗罩散尽）。 */
+export const LOCATE_ACTIVE_CUTOUT_START_MS = 120;
+export const LOCATE_ACTIVE_CUTOUT_END_MS = 780;
+/** 抠窗边长倍率（× 格径）与暗罩峰值 alpha。 */
+export const LOCATE_CUTOUT_SCALE = 1.35;
+export const LOCATE_CUTOUT_MAX_ALPHA = 0.15;
+/** 主动寻珠夹心环收拢结束 / 驻留锁框起始（ms）。 */
+export const LOCATE_ACTIVE_HOLD_START_MS = 780;
+/** 学徒阶开局轻飘暖木小标时长（ms）。 */
+export const OPENING_TAG_MS = 1500;
 /** 告急视觉阈值 = 关长比例（钳 `[MIN, MAX]` 秒，四舍五入）。 */
 export const URGENT_VISUAL_RATIO = 0.10;
 export const URGENT_VISUAL_MIN_S = 10;

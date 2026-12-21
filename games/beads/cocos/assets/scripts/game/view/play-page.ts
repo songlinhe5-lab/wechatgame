@@ -65,6 +65,10 @@ import {
     // `[WXG-T-1350]` 复建寻珠胶囊（视觉矩形 + 同源热区）与 smart 轻环 320ms 窗。
     LOCATE_HINT_RECT,
     LOCATE_PULSE_MS,
+    // `[WXG-T-1359]` 主动寻珠独立三拍时间轴：抠窗暗罩窗 + α 峰值。
+    LOCATE_ACTIVE_CUTOUT_START_MS,
+    LOCATE_ACTIVE_CUTOUT_END_MS,
+    LOCATE_CUTOUT_MAX_ALPHA,
     MENU_PLACEMENT,
     MENU_TEXTURES,
     MENU_TOPBAR_ICON_D,
@@ -246,6 +250,14 @@ import { menuBitmapReady } from './meta-widgets';
 import { DIALOG_CONTENT_TEXTURES } from '../config/tuning/dialog';
 import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../config/wood-palette';
 import { resolveBeadIronGlazeAlpha, resolveBeadMaterialImpact, resolveBeadSettleGlint } from '../config/bead-material-feedback';
+// `[WXG-T-1359 · spec §2.2]` 对局侧表现件（纯绘制，零状态）。
+import {
+    drawEndgameMultiGlow,
+    drawInRunGuideBubble,
+    drawLocateCutoutOverlay,
+    drawLocateFirefly,
+    drawOffscreenDirectionBadge,
+} from './locate-vfx';
 
 /** `[WXG-T-1342]` 对局页渲染选项（回放页复用同一场景，仅关掉对局专属 chrome）。 */
 export interface PlayPageRenderOptions {
@@ -330,6 +342,12 @@ export function drawPlayPage(
         }
         if (!replayMode) drawCameraNavigation(builder, snap, palette, inks); // 导航钮压在最上层，不被盘面珠遮住
         if (!replayMode) drawLocateHintButton(builder, snap, palette); // `[WXG-T-1350]` 免费「寻珠指路」左胶囊（同层最上，0 文字）
+        // `[WXG-T-1359 · spec §2.4]` 学徒阶开局 1.5s 轻飘暖木小标（顶栏下方，不占常驻位）。
+        if (!replayMode) drawOpeningTag(builder, snap, palette);
+        // `[WXG-T-1359 · spec §2.2/§2.4]` 局内首次引导轻气泡（盘面/托盘安全区）。
+        if (!replayMode && snap.activeInRunGuideId >= 0) {
+            drawInRunGuideBubble(builder, snap.activeInRunGuideId, palette, snap.reduceMotion);
+        }
     }
     // `[WXG-T-1294 · spec §3.4]` 进关亚麻卷帘轻转场：最末层盖过盘面与 HUD（仅进行中且非 reduceMotion 才绘制）。
     if (!replayMode) drawLevelEnterCurtain(builder, snap);
@@ -471,10 +489,7 @@ function ironBandQuad(x0: number, y0: number, w: number, h: number, uc: number, 
     return clipXmY(ironBandMid, n1, ironBandOut, uc + bandW, false);
 }
 
-// ───────────── 全景/返回胶囊 + 屏外方向箭头（WXG-T-1148 S3）────────────────
-
-/** 复用顶点缓冲；默认隐藏态直接早退，不产生任何图元。 */
-const offscreenArrowPoints = new Float32Array(6);
+// ───────────── 全景/返回胶囊 + 屏外方向徽章（WXG-T-1148 S3 / WXG-T-1359）────────
 
 function drawCameraNavigation(
     builder: RenderModelBuilder,
@@ -511,20 +526,73 @@ function drawCameraNavigation(
         }
     }
     if (!snap.offscreenArrowVisible) return;
-    const a = snap.offscreenArrowAngle;
-    const cos = Math.cos(a);
-    const sin = Math.sin(a);
-    const tip = 18;
-    const back = 9; // 三角形顶点均值 (18 − 9 − 9) / 3 = 0，落在快照箭头中心
-    const half = 12;
-    const pts = offscreenArrowPoints;
-    pts[0] = snap.offscreenArrowX + tip * cos;
-    pts[1] = snap.offscreenArrowY + tip * sin;
-    pts[2] = snap.offscreenArrowX - back * cos - half * sin;
-    pts[3] = snap.offscreenArrowY - back * sin + half * cos;
-    pts[4] = snap.offscreenArrowX - back * cos + half * sin;
-    pts[5] = snap.offscreenArrowY - back * sin - half * cos;
-    builder.polygon(pts, { fill: endpointOf(inks, snap.offscreenArrowColorIdx).lit }, 6);
+    // `[WXG-T-1359 · spec §2.2]` 暖纸白圆形徽章 + 目标色圆点 + 外缘方向指针（替旧裸三角）。
+    drawOffscreenDirectionBadge(
+        builder,
+        snap.offscreenArrowX,
+        snap.offscreenArrowY,
+        snap.offscreenArrowAngle,
+        snap.offscreenArrowColorIdx,
+        snap.ghostSymbol,
+        palette,
+        inks,
+        snap.reduceMotion,
+    );
+}
+
+/** `[WXG-T-1359 · spec §2.4]` 学徒阶开局 1.5s 轻飘暖木小标（顶栏下方，不占常驻位）。 */
+function drawOpeningTag(builder: RenderModelBuilder, snap: BeadsSnapshot, palette: BeadsPalette): void {
+    const p = snap.openingTagProgress;
+    const text = snap.openingTagText;
+    if (!(p > 0) || text === '') return;
+    const w = Math.min(560, Math.max(220, text.length * 24 + 64));
+    const h = 46;
+    const x = (DESIGN_W - w) / 2;
+    const drift = snap.reduceMotion ? 0 : p * 16;
+    const y = PUZZLE_BAND.yMax + 12 + drift;
+    const fade = snap.reduceMotion ? 1 : (p > 0.8 ? (1 - p) / 0.2 : 1);
+    if (fade <= 0) return;
+    builder.rect(x, y - 3, w, h, { fill: palette.shadowInk, radius: h / 2, alpha: 0.28 * fade });
+    builder.rect(x, y, w, h, {
+        fill: palette.woodFace,
+        stroke: palette.woodEdge,
+        lineWidth: 2,
+        radius: h / 2,
+        alpha: fade,
+    });
+    builder.rect(x + 16, y + h - 7, w - 32, 3, {
+        fill: palette.woodSheen,
+        radius: 1.5,
+        alpha: 0.55 * fade,
+    });
+    builder.text(DESIGN_W / 2, y + h / 2 + 1, text, {
+        fill: palette.woodText,
+        font: UI_FONT.cell,
+        align: 'center',
+        baseline: 'middle',
+        alpha: fade,
+    });
+}
+
+/** `[WXG-T-1359 · spec §2.2]` 学徒 1 阶残局提示格四角微发光角标（D1 静态）。 */
+function drawApprenticeEndgameCornerMarks(
+    builder: RenderModelBuilder,
+    cx: number,
+    cy: number,
+    cell: number,
+    palette: BeadsPalette,
+    pulseClock: number,
+    reduceMotion: boolean,
+): void {
+    const breathe = reduceMotion ? 0 : Math.sin((pulseClock / 1200) * Math.PI * 2);
+    const alpha = reduceMotion ? 0.65 : 0.65 + 0.2 * breathe;
+    const offset = cell * 0.34;
+    const r = Math.max(2, cell * 0.07);
+    const ink = withAlpha(palette.hintBlue, alpha);
+    builder.circle(cx - offset, cy - offset, r, { fill: ink });
+    builder.circle(cx + offset, cy - offset, r, { fill: ink });
+    builder.circle(cx - offset, cy + offset, r, { fill: ink });
+    builder.circle(cx + offset, cy + offset, r, { fill: ink });
 }
 
 // ───────────── 棋盘缩放控件（盘面下方净空带 · `zoomControlLayout` 与命中同源）
@@ -1679,6 +1747,18 @@ function drawGrid(
             if (tc > bfMaxC) bfMaxC = tc;
         }
     }
+    // `[WXG-T-1359 · spec §2.2]` 残局多点提示（idleHintCount > 1）：珠面之前（back: true）柔和暖纸亮晕。
+    if (snap.idleHintCount > 1) {
+        for (let h = 0; h < snap.idleHintCount; h++) {
+            if (snap.idleHintSlots[h]! >= 0) continue;
+            const hr = snap.idleHintRows[h]!;
+            const hc = snap.idleHintCols[h]!;
+            if (hr < 0 || hc < 0) continue;
+            const gx = snap.gridLeft + snap.gridCell / 2 + snap.gridPitch * hc;
+            const gy = snap.gridTop - snap.gridCell / 2 - snap.gridPitch * hr;
+            drawEndgameMultiGlow(builder, gx, gy, snap.gridCell, palette, snap.pulseClock, snap.reduceMotion);
+        }
+    }
     for (let i = 0; i < snap.gridRows; i++) {
         for (let j = 0; j < snap.gridCols; j++) {
             const cell = snap.cells[i * snap.gridCols + j]!;
@@ -2225,8 +2305,28 @@ function drawGrid(
             // 叠在珠体之上，与其余状态环同层；⛔ 不改 `dimMix` / `lift`。
             if (idleBoard) {
                 drawIdleHintRing(builder, bx, cy, snap.gridCell, palette, snap.pulseClock, snap.reduceMotion, snap.hintStyleTier);
+                // `[WXG-T-1359 · spec §2.2]` 学徒 1 阶残局提示格加绘四角微发光角标。
+                if (snap.apprenticeRank === 1) {
+                    drawApprenticeEndgameCornerMarks(builder, bx, cy, snap.gridCell, palette, snap.pulseClock, snap.reduceMotion);
+                }
             }
         }
+    }
+    // `[WXG-T-1359 · spec §2.1/§2.2]` 主动寻珠 4 矩形抠窗暗罩（120–780ms；跟随相机实算 lx/ly）。
+    if (
+        snap.locatePulseSource === 1 &&
+        snap.locatePulseRow >= 0 &&
+        snap.locatePulseCol >= 0 &&
+        snap.locateActiveElapsedMs >= LOCATE_ACTIVE_CUTOUT_START_MS &&
+        snap.locateActiveElapsedMs < LOCATE_ACTIVE_CUTOUT_END_MS
+    ) {
+        const cx = snap.gridLeft + snap.gridCell / 2 + snap.gridPitch * snap.locatePulseCol;
+        const cy = snap.gridTop - snap.gridCell / 2 - snap.gridPitch * snap.locatePulseRow;
+        const ct =
+            (snap.locateActiveElapsedMs - LOCATE_ACTIVE_CUTOUT_START_MS)
+            / (LOCATE_ACTIVE_CUTOUT_END_MS - LOCATE_ACTIVE_CUTOUT_START_MS);
+        const alpha = snap.reduceMotion ? 0.10 : LOCATE_CUTOUT_MAX_ALPHA * Math.sin(ct * Math.PI);
+        drawLocateCutoutOverlay(builder, cx, cy, snap.gridCell, alpha, palette);
     }
     // `[WXG-T-1350 · E1–E3]` 寻珠定位脉冲（格循环**外**一次性 O(1)）：
     //  · `source=0`（旧调用不可标源）：保留旧单环行为（`WXG-T-1206` 兼容）；
@@ -2349,6 +2449,26 @@ function drawGrid(
                 }
             }
         }
+    }
+    // `[WXG-T-1359 · spec §2.2]` 主动寻珠飞萤（独立时间轴 220–320ms；从起点飞向目标）。
+    if (
+        snap.locatePulseSource === 1 &&
+        snap.locatePulseRow >= 0 &&
+        snap.locatePulseCol >= 0 &&
+        snap.locateActiveElapsedMs > 0
+    ) {
+        const fx = snap.gridLeft + snap.gridCell / 2 + snap.gridPitch * snap.locatePulseCol;
+        const fy = snap.gridTop - snap.gridCell / 2 - snap.gridPitch * snap.locatePulseRow;
+        drawLocateFirefly(
+            builder,
+            snap.locateFireflyOriginX,
+            snap.locateFireflyOriginY,
+            fx,
+            fy,
+            snap.locateActiveElapsedMs,
+            palette,
+            snap.reduceMotion,
+        );
     }
     // `[WXG-T-1350 · E5]` 单色齐备末珠 1.4× 珠色柔光扩环（与过关烫熨互斥；静态 progress=0 零图元）。
     if (
@@ -3992,6 +4112,8 @@ function drawPowerupBand(
     snap: BeadsSnapshot,
     palette: BeadsPalette,
 ): void {
+    // `[WXG-T-1359 · spec §2.4/§3.1]` 道具栏可见门（L01–L03 隐藏期整段跳过；默认 true 零漂移）。
+    if (!snap.powerupBarVisible) return;
     const rects = powerupCardRects();
     for (let i = 0; i < rects.length; i++) {
         const { x, bottom, w, h } = rects[i]!;

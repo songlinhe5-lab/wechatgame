@@ -1,0 +1,268 @@
+/**
+ * `[WXG-T-1359 · beads-v4-play-locate-and-guide-ui spec §2.2]` 对局侧表现件（纯绘制）：
+ * 主动寻珠独立三拍时间轴的 4 矩形抠窗暗罩 / 飞萤 / 屏外方向徽章 / 残局多点暖晕 /
+ * 局内首次引导轻气泡 / 学徒阶暂停能力摘要。零状态、热路径零分配（仅复用模块级
+ * `Float32Array(6)` 指针缓冲），颜色一律取 `palette.ts`（⛔ 裸 hex）。
+ */
+import type { RenderModelBuilder } from '../../framework/index';
+import {
+    DESIGN_W,
+    LOCATE_ACTIVE_FIREFLY_MAX_MS,
+    LOCATE_ACTIVE_FIREFLY_MIN_MS,
+    LOCATE_CUTOUT_MAX_ALPHA,
+    LOCATE_CUTOUT_SCALE,
+    PUZZLE_BAND,
+    TRAY_BAND,
+} from '../config/tuning';
+import { drawGhostSymbol } from './bead-render';
+import { endpointOf, withAlpha, type BeadInks, type BeadsPalette } from './palette';
+import { UI_FONT } from './ui-theme';
+
+/** 屏外方向徽章外缘指针顶点缓冲（模块级复用 ⇒ 零分配）。 */
+const offscreenBadgePointer = new Float32Array(6);
+
+/** 屏外方向徽章圆径（设计 px）与目标色圆点半径。 */
+const OFFSCREEN_BADGE_RADIUS = 22;
+const OFFSCREEN_BADGE_DOT_RADIUS = 8;
+
+/** 局内首次引导 6 条短句（`IN_RUN_GUIDE_IDS` `0..5` 逐位对应；≤16 字、温润无店猫元素）。 */
+const IN_RUN_GUIDE_COPY: readonly string[] = Object.freeze([
+    '连点同色槽，一口气批量归位！',
+    '双指缩放/拖动，细看大图更轻松',
+    '托盘满啦，先移开这颗腾个洞',
+    '手速连成心流，高阶还会奖时间！',
+    '冻住时间救急，不影响3★',
+    '一键清槽救急，不影响3★',
+]);
+
+/**
+ * `[WXG-T-1359 · spec §2.2]` 主动寻珠 4 矩形抠窗暗罩：仅在 `PUZZLE_BAND` 内用 4 块
+ * `builder.rect` 围出透明抠窗（边长 = `cellPx × LOCATE_CUTOUT_SCALE`，跟相机实算目标点），
+ * 暗罩 α 上限钳 `LOCATE_CUTOUT_MAX_ALPHA`（0.15）。
+ */
+export function drawLocateCutoutOverlay(
+    builder: RenderModelBuilder,
+    targetX: number,
+    targetY: number,
+    cellPx: number,
+    alpha: number,
+    palette: BeadsPalette,
+): void {
+    if (!(cellPx > 0) || !(alpha > 0)) return;
+    const a = Math.min(LOCATE_CUTOUT_MAX_ALPHA, alpha);
+    if (a <= 0) return;
+    const half = (cellPx * LOCATE_CUTOUT_SCALE) / 2;
+    const cutL = Math.max(0, Math.min(DESIGN_W, targetX - half));
+    const cutR = Math.max(0, Math.min(DESIGN_W, targetX + half));
+    const cutB = Math.max(PUZZLE_BAND.yMin, Math.min(PUZZLE_BAND.yMax, targetY - half));
+    const cutT = Math.max(PUZZLE_BAND.yMin, Math.min(PUZZLE_BAND.yMax, targetY + half));
+    const bandH = PUZZLE_BAND.yMax - PUZZLE_BAND.yMin;
+    const fill = withAlpha(palette.shadowInk, a);
+    if (cutL > 0) builder.rect(0, PUZZLE_BAND.yMin, cutL, bandH, { fill });
+    if (cutR < DESIGN_W) builder.rect(cutR, PUZZLE_BAND.yMin, DESIGN_W - cutR, bandH, { fill });
+    if (cutT < PUZZLE_BAND.yMax) {
+        builder.rect(cutL, cutT, cutR - cutL, PUZZLE_BAND.yMax - cutT, { fill });
+    }
+    if (cutB > PUZZLE_BAND.yMin) {
+        builder.rect(cutL, PUZZLE_BAND.yMin, cutR - cutL, cutB - PUZZLE_BAND.yMin, { fill });
+    }
+}
+
+/**
+ * `[WXG-T-1359 · spec §2.2]` 主动寻珠飞萤：5 颗等距渐小暖白尾点（`palette.panel` 主体 +
+ * `palette.hintBlue` 外晕）沿二次贝塞尔短弧从起点飞向目标。飞行时长 = `clamp(dist / 2.0,
+ * 220, 320)` ms；`reduceMotion` 直接早退（D1 全静退）。零数组/对象分配（只发 builder 命令）。
+ */
+export function drawLocateFirefly(
+    builder: RenderModelBuilder,
+    fromX: number,
+    fromY: number,
+    toX: number,
+    toY: number,
+    elapsedMs: number,
+    palette: BeadsPalette,
+    reduceMotion: boolean,
+): void {
+    if (reduceMotion || !(elapsedMs > 0)) return;
+    const dx = toX - fromX;
+    const dy = toY - fromY;
+    const dist = Math.hypot(dx, dy);
+    const duration = Math.min(
+        LOCATE_ACTIVE_FIREFLY_MAX_MS,
+        Math.max(LOCATE_ACTIVE_FIREFLY_MIN_MS, dist / 2.0),
+    );
+    if (elapsedMs >= duration) return;
+    const p = elapsedMs / duration;
+    // 短弧控制点：中点沿垂直方向拱起（零分配标量）。
+    const arc = Math.min(90, dist * 0.22);
+    const inv = dist > 0 ? 1 / dist : 0;
+    const nx = -dy * inv;
+    const ny = dx * inv;
+    const ctrlX = (fromX + toX) / 2 + nx * arc;
+    const ctrlY = (fromY + toY) / 2 + ny * arc;
+    const TAIL = 5;
+    const lag = 0.09;
+    for (let k = 0; k < TAIL; k++) {
+        const t = p - k * lag;
+        if (t <= 0) continue;
+        const u = 1 - t;
+        const x = u * u * fromX + 2 * u * t * ctrlX + t * t * toX;
+        const y = u * u * fromY + 2 * u * t * ctrlY + t * t * toY;
+        const weight = 1 - k / TAIL;
+        const r = 2 + 3.2 * weight;
+        const alpha = 0.22 + 0.62 * weight * weight;
+        builder.circle(x, y, r + 2.2, {
+            stroke: withAlpha(palette.hintBlue, alpha * 0.55),
+            lineWidth: 2,
+        });
+        builder.circle(x, y, r, { fill: withAlpha(palette.panel, alpha) });
+    }
+}
+
+/**
+ * `[WXG-T-1359 · spec §2.2]` 屏外方向徽章（替代 `play-page` 旧裸三角）：暖纸白圆形徽章
+ * （`palette.panel` + 可可投影 `palette.shadowInk`）+ 目标色珠色圆点 + 外缘方向指针
+ * （复用静态 `Float32Array(6)`）+ `ghostSymbol` 时叠加色盲微型符号。D1 `reduceMotion`
+ * 退为静态圆徽章（不画外晕环）。
+ */
+export function drawOffscreenDirectionBadge(
+    builder: RenderModelBuilder,
+    x: number,
+    y: number,
+    angle: number,
+    colorIdx: number,
+    ghostSymbol: boolean,
+    palette: BeadsPalette,
+    inks: BeadInks,
+    reduceMotion: boolean,
+): void {
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const pts = offscreenBadgePointer;
+    pts[0] = x + 31 * cos;
+    pts[1] = y + 31 * sin;
+    pts[2] = x + 19 * cos - 7 * sin;
+    pts[3] = y + 19 * sin + 7 * cos;
+    pts[4] = x + 19 * cos + 7 * sin;
+    pts[5] = y + 19 * sin - 7 * cos;
+    builder.polygon(pts, {
+        fill: palette.woodFace,
+        stroke: withAlpha(palette.shadowInk, 0.55),
+        lineWidth: 1.5,
+    }, 6);
+    builder.circle(x, y - 2.5, OFFSCREEN_BADGE_RADIUS, {
+        fill: withAlpha(palette.shadowInk, 0.28),
+    });
+    builder.circle(x, y, OFFSCREEN_BADGE_RADIUS, {
+        fill: palette.panel,
+        stroke: palette.panelBorder,
+        lineWidth: 2,
+    });
+    if (!reduceMotion) {
+        builder.circle(x, y, OFFSCREEN_BADGE_RADIUS, {
+            stroke: withAlpha(palette.hintBlue, 0.28),
+            lineWidth: 2,
+        });
+    }
+    builder.circle(x, y, OFFSCREEN_BADGE_DOT_RADIUS, {
+        fill: endpointOf(inks, colorIdx).lit,
+    });
+    if (ghostSymbol && colorIdx > 0) {
+        drawGhostSymbol(builder, x, y, OFFSCREEN_BADGE_RADIUS + 2, colorIdx, inks);
+    }
+}
+
+/**
+ * `[WXG-T-1359 · spec §2.2]` 残局多点提示（`idleHintCount > 1`）柔和暖纸亮晕：
+ * `back: true`（珠面之前）圆角亮晕，绝不做全盘暗罩；呼吸 ≤ 0.83Hz，D1 静态。
+ */
+export function drawEndgameMultiGlow(
+    builder: RenderModelBuilder,
+    cx: number,
+    cy: number,
+    cellPx: number,
+    palette: BeadsPalette,
+    pulseClock: number,
+    reduceMotion: boolean,
+): void {
+    if (!(cellPx > 0)) return;
+    const breathe = reduceMotion
+        ? 1
+        : 0.78 + 0.22 * (0.5 + 0.5 * Math.sin((pulseClock / 1200) * Math.PI * 2));
+    const outer = cellPx * 1.5;
+    const inner = cellPx * 1.0;
+    builder.rect(cx - outer / 2, cy - outer / 2, outer, outer, {
+        fill: withAlpha(palette.panel, 0.16 * breathe),
+        radius: outer * 0.5,
+        back: true,
+    });
+    builder.rect(cx - inner / 2, cy - inner / 2, inner, inner, {
+        fill: withAlpha(palette.panel, 0.26 * breathe),
+        radius: inner * 0.5,
+        back: true,
+    });
+}
+
+/**
+ * `[WXG-T-1359 · spec §2.2]` 局内首次引导轻气泡：在盘面与托盘之间的安全区绘暖木柔光
+ * 气泡（`palette.woodFace` 木体 + 柔光外晕 + 暖纸字），文案按 `IN_RUN_GUIDE_IDS` `0..5`
+ * 映射（≤16 字）；`guideId < 0` 或越界 ⇒ 零图元。
+ */
+export function drawInRunGuideBubble(
+    builder: RenderModelBuilder,
+    guideId: number,
+    palette: BeadsPalette,
+    reduceMotion: boolean,
+): void {
+    if (!Number.isInteger(guideId) || guideId < 0 || guideId >= IN_RUN_GUIDE_COPY.length) return;
+    const text = IN_RUN_GUIDE_COPY[guideId]!;
+    const bw = 520;
+    const bh = 52;
+    const bx = (DESIGN_W - bw) / 2;
+    const by = TRAY_BAND.yMax + 18;
+    if (!reduceMotion) {
+        builder.rect(bx - 6, by - 6, bw + 12, bh + 12, {
+            fill: withAlpha(palette.woodSheen, 0.18),
+            radius: (bh + 12) / 2,
+        });
+    }
+    builder.rect(bx, by - 3, bw, bh, {
+        fill: withAlpha(palette.shadowInk, 0.28),
+        radius: bh / 2,
+    });
+    builder.rect(bx, by, bw, bh, {
+        fill: palette.woodFace,
+        stroke: palette.woodEdge,
+        lineWidth: 2,
+        radius: bh / 2,
+    });
+    builder.rect(bx + 18, by + bh - 7, bw - 36, 3, {
+        fill: withAlpha(palette.woodSheen, 0.55),
+        radius: 1.5,
+    });
+    builder.text(DESIGN_W / 2, by + bh / 2 + 1, text, {
+        fill: palette.woodText,
+        font: UI_FONT.body,
+        align: 'center',
+        baseline: 'middle',
+    });
+}
+
+/**
+ * `[WXG-T-1359 · spec §2.2]` 学徒阶暂停面板能力摘要（1 行细字；`rank <= 0` ⇒ `''`，
+ * `> 4` 钳 4 阶）。
+ */
+export function apprenticePauseAbilitySummary(rank: number): string {
+    if (!Number.isFinite(rank) || rank <= 0) return '';
+    const r = Math.min(4, Math.trunc(rank));
+    switch (r) {
+        case 1:
+            return '残局提示：≤6 颗 4.5s 标漏珠';
+        case 2:
+            return '寻珠指路：CD 7s + 三拍定位';
+        case 3:
+            return '中盘兜底 5s · 寻珠 CD 5.5s';
+        default:
+            return '局势洞察：残局 ≤9 颗 3.5s · 寻珠 CD 4.5s';
+    }
+}

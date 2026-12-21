@@ -69,6 +69,7 @@ import {
 } from './scene-vfx';
 import type { ConfettiBeadState } from './scene-vfx';
 import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame';
+import { apprenticePauseAbilitySummary } from './locate-vfx';
 // `[WXG-T-1222]` 包 3：对局侧弹窗唯一入口 = `drawDialogTemplate`（零残留 DialogShell 直调）。
 import {
   computeDialogLayout,
@@ -408,6 +409,16 @@ function drawPauseContentLeg(b: RenderModelBuilder, _content: DialogBox, geo: Mo
         baseline: 'middle',
       });
     }
+  }
+  // `[WXG-T-1359 · spec §2.4/§3.2]` 学徒阶生效能力摘要：暂停木牌底部净区一行细字（rank 0 ⇒ 零图元）。
+  const ability = apprenticePauseAbilitySummary(snap.apprenticeRank);
+  if (ability !== '') {
+    b.text(_content.x + _content.w / 2, _content.y + 16, ability, {
+      fill: palette.pauseAssistSubInk,
+      font: frameFont(geo, UI_FONT.plateSub),
+      align: 'center',
+      baseline: 'middle',
+    });
   }
 }
 

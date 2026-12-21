@@ -11,7 +11,7 @@ import { afterEach, describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { RenderModelBuilder, type BlitCommand, type PolygonCommand, type RenderModel } from '@wxgame/framework';
+import { RenderModelBuilder, type BlitCommand, type RenderModel } from '@wxgame/framework';
 import {
     BEAD_CARD,
     BEAD_CELL,
@@ -223,7 +223,7 @@ describe('UI-41 · PlayPage', () => {
         expect(back.some((c) => c.kind === 'text' && c.text === '全景')).toBe(false);
     });
 
-    it('[WXG-T-1148 S3] 屏外箭头用目标色并画在快照给出的内缩边界', () => {
+    it('[WXG-T-1148 S3 → WXG-T-1359] 屏外方向徽章用目标色圆点并落在快照给出的内缩边界', () => {
         const h = harness();
         const colorIdx = 2;
         const base = modelOf((b) =>
@@ -246,21 +246,26 @@ describe('UI-41 · PlayPage', () => {
             ),
         );
         const fill = endpointOf(DEMO_BEAD_INKS, colorIdx).lit;
-        const arrows = withArrow.commands.filter(
-            (c): c is PolygonCommand => c.kind === 'polygon' && c.fill === fill,
+        type CircleCommand = Extract<RenderModel['commands'][number], { kind: 'circle' }>;
+        const dots = (m: RenderModel) =>
+            m.commands.filter(
+                (c): c is CircleCommand => c.kind === 'circle' && c.fill === fill && c.r === 8,
+            );
+        const added = dots(withArrow).filter(
+            (d) => !dots(base).some((b) => Math.abs(b.x - d.x) < 0.01 && Math.abs(b.y - d.y) < 0.01),
         );
-        const before = base.commands.filter((c) => c.kind === 'polygon' && c.fill === fill).length;
-        expect(arrows.length, '目标色多边形恰新增一枚箭头').toBe(before + 1);
-        const arrow = arrows[arrows.length - 1]!;
-        // 快照中心 = 三角形顶点均值（几何中心），不是外接包围盒中心。
-        let sumX = 0;
-        let sumY = 0;
-        for (let i = 0; i < arrow.count; i++) {
-            sumX += withArrow.vertices[arrow.offset + i * 2]!;
-            sumY += withArrow.vertices[arrow.offset + i * 2 + 1]!;
-        }
-        expect(sumX / arrow.count).toBeCloseTo(28, 6);
-        expect(sumY / arrow.count).toBeCloseTo(600, 6);
+        expect(added.length, '目标色圆点恰新增一枚徽章点').toBe(1);
+        expect(added[0]!.x).toBeCloseTo(28, 6);
+        expect(added[0]!.y).toBeCloseTo(600, 6);
+        // 暖纸白圆徽章 + 外缘方向指针（木色多边形）
+        expect(
+            withArrow.commands.some(
+                (c) => c.kind === 'circle' && c.fill === DEFAULT_PALETTE.panel && c.r === 22,
+            ),
+        ).toBe(true);
+        expect(
+            withArrow.commands.some((c) => c.kind === 'polygon' && c.fill === DEFAULT_PALETTE.woodFace),
+        ).toBe(true);
     });
 
     it('[WXG-T-1088] 托盘面板**不沉底**（提 graphics 压盘面珠），槽/珠同层走矢量', () => {

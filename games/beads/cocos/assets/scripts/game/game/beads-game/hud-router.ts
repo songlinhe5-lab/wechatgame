@@ -41,9 +41,18 @@ export interface HudRouterHost {
   /** `[WXG-T-1349 · spec §3.5]` 寻珠钮可见门（真源 = 快照 `showLocateHint`，由流改器
    *  `locateEnabled` 驱动；默认 `false` ⇒ 分支不可达，金样零漂移）。 */
   readonly showLocateHint: boolean;
+  /** `[WXG-T-1359 · spec §2.5/§3.1]` 道具栏可见门（默认 `true`；隐藏期道具卡零误触）。 */
+  readonly powerupBarVisible: boolean;
 }
 
 export class HudRouter {
+  /**
+   * `[WXG-T-1359 · spec §2.5/§3.1]` 道具栏可见门（真源 = `BeadsGame._powerupBarVisible`，
+   * 由 `setPowerupBarVisible` 同步；默认 `true` ⇒ 既有路由/金样零漂移）。隐藏期道具卡
+   * 零误触（L01–L03），展开钮独立不受影响。
+   */
+  powerupBarVisible = true;
+
   constructor(private readonly _host: HudRouterHost) {}
 
   route(phase: BeadsPhase, x: number, y: number): HudTapResult {
@@ -92,12 +101,15 @@ export class HudRouter {
     if (h.mode === 'zen') return 'pass';
 
     // 3. 道具卡。（托管中 ⇒ 玩家接管：吞点击、不触发道具，bot §8-10）
-    const card = hitPowerupCard(x, y);
-    if (card) {
-      if (h.takeOverFromBot()) return 'swallowed';
-      h.sfx(AUDIO_CLIP_UI_TAP);
-      h.usePowerup(card);
-      return 'consumed';
+    // `[WXG-T-1359]` 道具栏隐藏期（L01–L03）整段跳过 ⇒ 零误触。
+    if (h.powerupBarVisible) {
+      const card = hitPowerupCard(x, y);
+      if (card) {
+        if (h.takeOverFromBot()) return 'swallowed';
+        h.sfx(AUDIO_CLIP_UI_TAP);
+        h.usePowerup(card);
+        return 'consumed';
+      }
     }
 
     // 4. 展开按钮：命中时必为「还能再升一档」（`hitExpandButton` 顶档直接返回 false）。
