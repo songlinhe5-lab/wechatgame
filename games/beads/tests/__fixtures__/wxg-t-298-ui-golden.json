@@ -4,7 +4,7 @@
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "9d6e0b0cb · 工作树（WXG-T-298）",
+  "capturedFrom": "7154800b9 · 工作树（WXG-T-298）",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -168,7 +168,7 @@
         "containerEnd": 5,
         "text": 13
       },
-      "sha": "c4a2376000bd64045e0a566ffd55a7ef5f0d685d36645926636ac8f0911c14d6",
+      "sha": "bfccf2bba0bead7cb1a2a5afd052c51721d7666112a259375cac9f016dae4d0c",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -193,7 +193,7 @@
         "clip": 1,
         "unclip": 1
       },
-      "sha": "89c2d053dd66023d42cb4f998e2a6a5ab8eb36182e0f3ec68c93b741a5b3716d",
+      "sha": "fa5ed09e3f516ffd373e6f99950d15be2ca37608c10942c842e558bc4c871b51",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -216,7 +216,7 @@
         "containerEnd": 7,
         "text": 22
       },
-      "sha": "7063043ef7032e590ff7fa20694429a93d05d13f4d2a91d5292e99e2fd7c8a70",
+      "sha": "16133791fa9c5c83ced5f78403ad9ea1363c1c7388a647631ca1b81f514c74d0",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -239,7 +239,7 @@
         "containerEnd": 7,
         "text": 26
       },
-      "sha": "61ca8479701ac5c0d6fe6cecdb124019d1b23760d4a2ce9466a335817c5ca1ed",
+      "sha": "159c3c7d85ee005c7c7a012af71b377bf75dc66b6a3eab0627fc2695e077288b",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -264,7 +264,7 @@
         "clip": 1,
         "unclip": 1
       },
-      "sha": "f608f145efdd8f8ac5b5ecfec668cf5a1cc3beb322542fd89469de068d55192b",
+      "sha": "94d50ec2c73f6f3c9a3e4a36a69ccfbbad6c49fe8eca07d1442f322bcafebfdb",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -289,7 +289,7 @@
         "clip": 1,
         "unclip": 1
       },
-      "sha": "2471f893a01a8609214a0474a6ee6abff8eb3ded58e76e4712babfa2942cc639",
+      "sha": "0cf84226ede9c0d73c5de73edd4678beca2d8510635e5b22896be95f392ba36b",
       "background": "#F1E8D8",
       "transform": null
     },

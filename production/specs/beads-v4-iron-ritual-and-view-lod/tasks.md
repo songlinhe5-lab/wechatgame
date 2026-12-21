@@ -62,7 +62,7 @@
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
 
-- [ ] **T-Fix-01 [P1]** 修复 M5 3px 进度条与关标镂空文字几何重叠（`m5BarY` 压过关标底缘，违背 `spec.md §2.4-3`「关标下方」）
+- [x] **T-Fix-01 [P1]** 修复 M5 3px 进度条与关标镂空文字几何重叠（`m5BarY` 压过关标底缘，违背 `spec.md §2.4-3`「关标下方」）
   - **实测证据（Y-up 设计坐标，基准 `DESIGN_H=1334 / hudDy=0`）**：
     - `timerCy = 1278`、`TIMER_CAPSULE.h = 64` ⇒ `capBottom = 1246`；关标 `infoY = capBottom - 22 = 1224`，采用 `UI_FONT.levelCellName`（`bold 24px sans-serif`，`baseline: 'middle'`）+ `drawHollowOutlinedText` 四向 `±2px` 描边，字形纵跨 `[1212, 1236]`、含描边纵跨 **`[1210, 1238]`**。
     - 现实现 `games/beads/src/view/play-page.ts:1069` 将 `m5BarY = timerCy - TIMER_CAPSULE.h / 2 - 32 = 1214`（高 `h = 3`，纵跨 **`[1214, 1217]`**），直接横穿在关标文字底部内部（高出描边底沿 `4px`、高出字形底沿 `2px`）。
@@ -72,7 +72,7 @@
     2. 同步更新 `docs/architecture/ui-architecture-beads.md §12` 登记行中的 `y` 坐标说明，再以官方脚本重抓 `wxg-t-298-ui-golden.json`（菜单 5 态零漂移）与 `wxg-t-211-s3-seal.json`（`recheck-31-t1353-m5-relocate` 保持 0/0、珠体族 96/96 + 45+45 零变更），同步更新 `tests/v4-urgent-hint-vfx-ui.test.ts` 中 `mY` 断言（新增 `m5Bar.y + m5Bar.h <= infoY - 14` 的防压字几何净空断言）。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/v4-urgent-hint-vfx-ui.test.ts tests/ui-golden.test.ts tests/bead-style-seal.test.ts`
 
-- [ ] **T-Fix-02 [P1]** 修复拍 2 → 拍 3 边界帧（`t = 1020ms`, `peelProgress === 0`）助烫纸整帧消失（1 帧黑洞跳闪，违背 `spec.md §2.3 & §6-1` 无缝连续 `α = 0.32`）
+- [x] **T-Fix-02 [P1]** 修复拍 2 → 拍 3 边界帧（`t = 1020ms`, `peelProgress === 0`）助烫纸整帧消失（1 帧黑洞跳闪，违背 `spec.md §2.3 & §6-1` 无缝连续 `α = 0.32`）
   - **实测证据**：`scene-vfx.ts:420-428` 在 `t = IRON_STAGE3_START_MS (1020ms)` 输出 `stage = 3, peelProgress = 0, paperAlpha = 0.32`；但 `play-page.ts:2433` 拍 3 分支守卫写为 `if (ironState.active && ironState.stage === 3 && !snap.reduceMotion && ironState.peelProgress > 0)`，导致 `t = 1020ms` 当帧既不进拍 2 分支（`stage !== 2`）也不进拍 3 分支（`peelProgress === 0`），助烫纸 `α` 发生 `0.32 → 0 → 0.31` 闪断。
   - **目标文件**：`games/beads/src/view/play-page.ts`（含 `pnpm run framework:sync` 自动镜像）、`games/beads/tests/iron-finale.test.ts`
   - **具体修改要求**：
@@ -80,7 +80,7 @@
     2. 在 `tests/iron-finale.test.ts` 新增命令层边界帧测试：`waveProgress = IRON_STAGE3_START_MS / IRON_FINALE_MS`（`t = 1020ms`）渲染结果中，盘面尺寸助烫纸 `rect`（`fill === withAlpha(DEFAULT_PALETTE.panel, IRON_PAPER_BASE_ALPHA)`）恰为 1 条，零断帧。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/iron-finale.test.ts`
 
-- [ ] **T-Fix-03 [P1]** 补齐 `spec.md §6-3` 拍 4 `drawBoardOutline(..., boardScale)` 缩放断言、拍 1 左上落纸渲染测试，并加固 `S1-④` 蒸汽包围盒断言防空循环假绿
+- [x] **T-Fix-03 [P1]** 补齐 `spec.md §6-3` 拍 4 `drawBoardOutline(..., boardScale)` 缩放断言、拍 1 左上落纸渲染测试，并加固 `S1-④` 蒸汽包围盒断言防空循环假绿
   - **实测证据**：`tests/iron-finale.test.ts` 全文零 `backPan` / `drawBoardOutline` / 拍 1 落纸渲染断言；且 `iron-finale.test.ts:569-579` 用命令数组下标 `i` 排除 `cmds0` 圆且缺少 `expect(newlyAdded.length).toBeGreaterThan(0)`，亦未核验双圆柔雾辅圆是否在包围盒内。
   - **目标文件**：`games/beads/tests/iron-finale.test.ts`
   - **具体修改要求**：
@@ -89,7 +89,7 @@
     3. 加固 `S1-④` 蒸汽包围盒断言：改用差量集合而非数组下标比对，显式断言新增蒸汽圆数 `> 0` 且为偶数（`<= IRON_STEAM_COUNT * 2`），并对**主圆与辅圆全部圆心及外缘（含半径 `r`）**断言均落在 `[bx0, bx0 + bw] × [by0, by0 + bh]` 内。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/iron-finale.test.ts`
 
-- [ ] **T-Fix-04 [P2]** 规范收口：提取 `E3_DENSE_LOD_CELL_PX = 14` 命名常量并补 `13.9 vs 14` 边界测；统一拍 2 非 D1 助烫纸折边连续性（非阻断，随本轮返工顺手清零）
+- [x] **T-Fix-04 [P2]** 规范收口：提取 `E3_DENSE_LOD_CELL_PX = 14` 命名常量并补 `13.9 vs 14` 边界测；统一拍 2 非 D1 助烫纸折边连续性（非阻断，随本轮返工顺手清零）
   - **目标文件**：`games/beads/src/view/play-page.ts`（含 `pnpm run framework:sync` 自动镜像）、`games/beads/tests/v4-urgent-hint-vfx-ui.test.ts`
   - **具体修改要求**：
     1. 将 `play-page.ts:2299` 裸字面量 `14` 提为命名常量 `const E3_DENSE_LOD_CELL_PX = 14;`（按 `spec.md §2.4-2`），并在 `tests/v4-urgent-hint-vfx-ui.test.ts` 补 `gridCell = 13.9`（跳过）与 `14`（恢复）临界断言。

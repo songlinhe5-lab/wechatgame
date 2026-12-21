@@ -334,12 +334,69 @@ describe('G8 烫熨融合成型 · play-page 命令层（S1 扫光 / S3 D1 / 定
     expect(paperCount(d1)).toBe(1); // 静态暖光晕仍在
   });
 
-  it('拍4（中点）：星屑在场（错峰四角星 ≤ IRON_SPARKLE_COUNT）；D1 全程无星屑', () => {
+  it('拍1 后半（t=210ms）：助烫纸由左上落入（α=0.16, x<boardX0, y>boardY0）；D1 零落纸', () => {
+    const { snap, unfused } = ironSnap('wxgame.beads.test.g8-cmd-stage1');
+    const snap1 = { ...unfused, waveProgress: 210 / IRON_FINALE_MS };
+    const cmds1 = renderSnap(snap1);
+    const bw = snap1.gridPitch * (snap1.gridCols - 1) + snap1.gridCell;
+    const bh = snap1.gridPitch * (snap1.gridRows - 1) + snap1.gridCell;
+    const boardX0 = snap1.gridLeft;
+    const boardY0 = snap1.gridTop - bh;
+    const drops = cmds1.filter(
+      (c) =>
+        c.kind === 'rect' &&
+        typeof (c as RectCommand).fill === 'string' &&
+        (c as RectCommand).fill!.startsWith('rgba(255,252,246,') &&
+        Math.abs((c as RectCommand).w - bw) < 0.01 &&
+        Math.abs((c as RectCommand).h - bh) < 0.01,
+    ) as RectCommand[];
+    expect(drops.length).toBe(1);
+    const dropAlpha = Number(/,([0-9.]+)\)$/.exec(drops[0]!.fill!)![1]!);
+    expect(dropAlpha).toBeCloseTo(IRON_PAPER_BASE_ALPHA * 0.5, 3);
+    expect(drops[0]!.x).toBeLessThan(boardX0);
+    expect(drops[0]!.y).toBeGreaterThan(boardY0);
+    // D1 下零落纸（静态暖光晕居中在 boardX0/boardY0，且不带左上偏移）
+    const d1 = renderSnap({ ...snap1, reduceMotion: true });
+    const d1Dropped = d1.filter(
+      (c) =>
+        c.kind === 'rect' &&
+        Math.abs((c as RectCommand).w - bw) < 0.01 &&
+        Math.abs((c as RectCommand).h - bh) < 0.01 &&
+        ((c as RectCommand).x < boardX0 - 0.01 || (c as RectCommand).y > boardY0 + 0.01),
+    );
+    expect(d1Dropped.length).toBe(0);
+    // 默认 snap 引用保持 used 避免 TS6133
+    expect(snap.ironFused).toBe(true);
+  });
+
+  it('拍2→拍3 边界帧（t=1020ms, peelProgress=0）：助烫纸 α=0.32 连续不断帧', () => {
+    const { snap } = ironSnap('wxgame.beads.test.g8-cmd-boundary-1020');
+    const snapB = { ...snap, waveProgress: IRON_STAGE3_START_MS / IRON_FINALE_MS };
+    const cmdsB = renderSnap(snapB);
+    const bw = snapB.gridPitch * (snapB.gridCols - 1) + snapB.gridCell;
+    const bh = snapB.gridPitch * (snapB.gridRows - 1) + snapB.gridCell;
+    const steadyFill = withAlpha(DEFAULT_PALETTE.panel, IRON_PAPER_BASE_ALPHA);
+    const papers = cmdsB.filter(
+      (c) =>
+        c.kind === 'rect' &&
+        (c as RectCommand).fill === steadyFill &&
+        Math.abs((c as RectCommand).w - bw) < 0.01 &&
+        Math.abs((c as RectCommand).h - bh) < 0.01,
+    ) as RectCommand[];
+    expect(papers.length).toBe(1);
+    expect(papers[0]!.x).toBeCloseTo(snapB.gridLeft, 6);
+    expect(papers[0]!.y).toBeCloseTo(snapB.gridTop - bh, 6);
+  });
+
+  it('拍4（中点）：星屑在场 + drawBoardOutline 随 boardScale 缩放 + back 暖棕投影；D1 全程归零', () => {
     const { snap, unfused } = ironSnap('wxgame.beads.test.g8-cmd-stage4');
     const mid4 = (IRON_STAGE4_START_MS + IRON_STAGE4_END_MS) / 2;
     const snap4 = { ...snap, waveProgress: mid4 / IRON_FINALE_MS };
-    const cmds0 = renderSnap(unfused);
-    const cmds4 = renderSnap(snap4);
+    const m0 = renderModel(unfused);
+    const m4 = renderModel(snap4);
+    const mD1 = renderModel({ ...snap4, reduceMotion: true });
+    const cmds0 = m0.commands;
+    const cmds4 = m4.commands;
     const inkPrefix = withAlpha(DEFAULT_PALETTE.clearRewardInk, 1).slice(0, -2);
     const sheenPrefix = withAlpha(DEFAULT_PALETTE.woodSheen, 1).slice(0, -2);
     const stars = (cs: readonly DrawCommand[]): number =>
@@ -350,8 +407,18 @@ describe('G8 烫熨融合成型 · play-page 命令层（S1 扫光 / S3 D1 / 定
       }).length;
     expect(stars(cmds4) - stars(cmds0)).toBeGreaterThan(0);
     expect(stars(cmds4) - stars(cmds0)).toBeLessThanOrEqual(8);
-    const d1 = renderSnap({ ...snap4, reduceMotion: true });
-    expect(stars(d1) - stars(cmds0)).toBe(0);
+    expect(stars(mD1.commands) - stars(cmds0)).toBe(0);
+    // `[T-Fix-03]` 拍 4 `drawBoardOutline(..., boardScale)` 缩放 + 暖棕投影
+    const baseScale = snap4.gridPitch / BEAD_PITCH;
+    expect(m4.backPan?.scale).toBeCloseTo(baseScale * IRON_LIFT_PEAK_SCALE, 6);
+    expect(m0.backPan?.scale).toBeCloseTo(baseScale, 6);
+    expect(mD1.backPan?.scale).toBeCloseTo(baseScale, 6);
+    const shadowFill = withAlpha(DEFAULT_PALETTE.shadowInk, 0.14);
+    const backShadows = (cs: readonly DrawCommand[]): number =>
+      cs.filter((c) => c.kind === 'rect' && (c as RectCommand).fill === shadowFill && c.back === true).length;
+    expect(backShadows(cmds4)).toBe(1);
+    expect(backShadows(cmds0)).toBe(0);
+    expect(backShadows(mD1.commands)).toBe(0);
   });
 
   it('定型态（ironFused=true, waveProgress=0）：保留 holeless 珠面材质 + 轻量融釉罩（严禁纯色死方块），无底罩/锋线残留', () => {
@@ -565,18 +632,29 @@ describe('G8 烫熨融合成型 · play-page 命令层（S1 扫光 / S3 D1 / 定
     }
     // 确定性（L4）：同快照两次 build 命令流逐字节相同
     expect(JSON.stringify(renderSnap(snap2))).toBe(JSON.stringify(renderSnap(snap2)));
-    // 主蒸汽圆心钳在盘面内容包围盒内
-    const newlyAdded = cmds2.slice(0).filter((c, i) => {
-      if (c.kind !== 'circle') return false;
-      const fill = (c as CircleCommand).fill ?? '';
-      return fill.startsWith(PANEL_RGB) && !cmds0.some((o, oi) => oi === i && o.kind === 'circle');
-    }) as CircleCommand[];
-    for (let k = 0; k < newlyAdded.length; k += 2) {
-      const main = newlyAdded[k]!;
-      expect(main.x).toBeGreaterThanOrEqual(bx0 - 0.01);
-      expect(main.x).toBeLessThanOrEqual(bx0 + bw + 0.01);
-      expect(main.y).toBeGreaterThanOrEqual(by0 - 0.01);
-      expect(main.y).toBeLessThanOrEqual(by0 + bh + 0.01);
+    // `[T-Fix-03]` 差量多重集提取新增蒸汽圆（不依赖命令下标）并严格验证主圆+辅圆（含半径 r）全在包围盒内
+    const basePool = new Map<string, number>();
+    for (const c of cmds0) {
+      if (c.kind === 'circle' && typeof (c as CircleCommand).fill === 'string' && (c as CircleCommand).fill!.startsWith(PANEL_RGB)) {
+        const key = JSON.stringify(c);
+        basePool.set(key, (basePool.get(key) ?? 0) + 1);
+      }
+    }
+    const newlyAdded: CircleCommand[] = [];
+    for (const c of steam) {
+      const key = JSON.stringify(c);
+      const left = basePool.get(key) ?? 0;
+      if (left > 0) basePool.set(key, left - 1);
+      else newlyAdded.push(c);
+    }
+    expect(newlyAdded.length).toBeGreaterThan(0);
+    expect(newlyAdded.length % 2).toBe(0);
+    expect(newlyAdded.length).toBeLessThanOrEqual(IRON_STEAM_COUNT * 2);
+    for (const puff of newlyAdded) {
+      expect(puff.x - puff.r).toBeGreaterThanOrEqual(bx0 - 0.01);
+      expect(puff.x + puff.r).toBeLessThanOrEqual(bx0 + bw + 0.01);
+      expect(puff.y - puff.r).toBeGreaterThanOrEqual(by0 - 0.01);
+      expect(puff.y + puff.r).toBeLessThanOrEqual(by0 + bh + 0.01);
     }
     // D1 ⇒ 无蒸汽
     const d1 = renderSnap({ ...snap2, reduceMotion: true });

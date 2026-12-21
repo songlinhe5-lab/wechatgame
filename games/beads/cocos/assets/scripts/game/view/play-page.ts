@@ -1060,13 +1060,14 @@ function drawHud(
     const infoY = timerCy - TIMER_CAPSULE.h / 2 - 22;
     drawHollowOutlinedText(builder, DESIGN_W / 2, infoY, levelText, UI_FONT.levelCellName);
 
-    // `[WXG-T-1353 · M5]` 3px 暖木嵌金完成度进度条脱离闹钟胶囊：
-    // 独立锚定关标下方 / 顶栏最底缘通栏线（固定坐标、不吃 U1 摇晃/缩放，不增顶栏行高，D1 / 常态静态）。
+    // `[WXG-T-1353 · M5 / T-Fix-01]` 3px 暖木嵌金完成度进度条脱离闹钟胶囊：
+    // 独立锚定关标下方（infoY - 22，基准 y=1202..1205，距关标描边底缘 1210 留 5px 净空；
+    // 固定坐标不吃 U1 摇晃/缩放，距 PUZZLE_BAND.yMax=1120 余 82px，D1 / 常态静态）。
     if (snap.mode !== 'zen') {
         const m5Done = Math.min(1, Math.max(0, 1 - snap.remainingUnplaced / Math.max(1, snap.fillableTotal)));
         const m5BarX = 36;
         const m5BarW = DESIGN_W - 72;
-        const m5BarY = timerCy - TIMER_CAPSULE.h / 2 - 32;
+        const m5BarY = infoY - 22;
         builder.rect(m5BarX, m5BarY, m5BarW, 3, {
             fill: withAlpha(WOOD_CONTROL_INK.confirmStroke, 0.5),
             radius: 1.5,
@@ -2296,7 +2297,8 @@ function drawGrid(
                         radius: squareR,
                     });
                 }
-                const e3DenseLod = snap.gridCell < 14;
+                const E3_DENSE_LOD_CELL_PX = 14;
+                const e3DenseLod = snap.gridCell < E3_DENSE_LOD_CELL_PX;
                 if (kind === 1) {
                     // E3 空落点：中心钉板空心圆珠孔呼吸虚影（α 0.24↔0.42，D1 静态 0.33）+ 色盲微型符号（<14px 跳过微符号）
                     const breathe = snap.reduceMotion ? 0 : Math.sin((snap.pulseClock / DANGER_PULSE_MS) * Math.PI * 2);
@@ -2384,6 +2386,9 @@ function drawGrid(
     if (ironState.active && ironState.stage === 2 && ironState.paperAlpha > 0) {
         builder.rect(boardX0, boardY0, boardW, boardH, {
             fill: withAlpha(palette.panel, ironState.paperAlpha),
+            ...(snap.reduceMotion
+                ? {}
+                : { stroke: withAlpha(palette.shadowInk, 0.20), lineWidth: 1.5 }),
             radius: 0,
         });
         if (!snap.reduceMotion) {
@@ -2429,17 +2434,19 @@ function drawGrid(
             }
         }
     }
-    // 拍 3：助烫纸自 α=0.32 向右上卷角滑出 + 纸背投影 + woodSheen 釉面斜掠高光（非 D1）
-    if (ironState.active && ironState.stage === 3 && !snap.reduceMotion && ironState.peelProgress > 0) {
+    // 拍 3：助烫纸自 α=0.32 向右上卷角滑出 + 纸背投影 + woodSheen 釉面斜掠高光（非 D1；移除 peelProgress>0 守卫防 t=1020ms 断帧）
+    if (ironState.active && ironState.stage === 3 && !snap.reduceMotion) {
         const p3 = ironState.peelProgress;
         const peelA = ironState.paperAlpha;
         if (peelA > 0.005) {
             const drift = IRON_PEEL_DRIFT_PX * p3;
-            // 纸背投影
-            builder.rect(boardX0 + drift - 3, boardY0 + drift - 5, boardW, boardH, {
-                fill: withAlpha(palette.shadowInk, 0.14 * (1 - p3)),
-                radius: 0,
-            });
+            // 纸背投影（仅 p3 > 0 时绘制，避免 t=1020ms drift=0 瞬跳）
+            if (p3 > 0) {
+                builder.rect(boardX0 + drift - 3, boardY0 + drift - 5, boardW, boardH, {
+                    fill: withAlpha(palette.shadowInk, 0.14 * Math.min(1, p3 * 4) * (1 - p3)),
+                    radius: 0,
+                });
+            }
             // 滑出纸面 + 浅胡桃折边
             builder.rect(boardX0 + drift, boardY0 + drift, boardW, boardH, {
                 fill: withAlpha(palette.panel, peelA),

@@ -971,9 +971,10 @@ describe('WXG-T-1350 · spec §6-4：M5 3px 完成度进度条', () => {
         const timerCy = hudTimerCy(snap);
         const capLeft = DESIGN_W / 2 - TIMER_CAPSULE.w / 2;
         const capBottom = timerCy - TIMER_CAPSULE.h / 2;
+        const infoY = capBottom - 22;
         const mX = 36;
         const mW = DESIGN_W - 72;
-        const mY = capBottom - 32;
+        const mY = infoY - 22;
         const m = render(snap);
         const track = trackRectOf(m);
         expect(track).toBeDefined();
@@ -981,6 +982,8 @@ describe('WXG-T-1350 · spec §6-4：M5 3px 完成度进度条', () => {
         expect(track!.y).toBeCloseTo(mY, 6);
         expect(track!.w).toBeCloseTo(mW, 6);
         expect(track!.h).toBe(3);
+        // `[T-Fix-01]` 防压字几何净空断言：进度条顶缘严格在关标描边底缘（infoY - 14）之下
+        expect(track!.y + track!.h).toBeLessThanOrEqual(infoY - 14);
         const fill = fillRectOf(m);
         expect(fill).toBeDefined();
         expect(fill!.x).toBeCloseTo(mX, 6);
@@ -1045,6 +1048,8 @@ describe('WXG-T-1350 · spec §6-4：M5 3px 完成度进度条', () => {
             locatePulseKind: 2,
         });
         expect(chevronCount(render(mkBlock(10)))).toBe(0);
+        expect(chevronCount(render(mkBlock(13.9)))).toBe(0);
+        expect(chevronCount(render(mkBlock(14)))).toBe(2);
         expect(chevronCount(render(mkBlock(20)))).toBe(2);
         // 空落点（kind=1）+ ghostSymbol=true vs false：10px 跳过、20px 恢复
         const mkEmpty = (cell: number, ghostSymbol: boolean): Snap => ({
@@ -1075,6 +1080,12 @@ describe('WXG-T-1350 · spec §6-4：M5 3px 完成度进度条', () => {
         const dOn = mkEmpty(10, true);
         const dOff = mkEmpty(10, false);
         expect(countAround(render(dOn), dOn)).toBe(countAround(render(dOff), dOff));
+        const bSkipOn = mkEmpty(13.9, true);
+        const bSkipOff = mkEmpty(13.9, false);
+        expect(countAround(render(bSkipOn), bSkipOn)).toBe(countAround(render(bSkipOff), bSkipOff));
+        const bKeepOn = mkEmpty(14, true);
+        const bKeepOff = mkEmpty(14, false);
+        expect(countAround(render(bKeepOn), bKeepOn)).toBeGreaterThan(countAround(render(bKeepOff), bKeepOff));
         const nOn = mkEmpty(20, true);
         const nOff = mkEmpty(20, false);
         expect(countAround(render(nOn), nOn)).toBeGreaterThan(countAround(render(nOff), nOff));
