@@ -127,8 +127,9 @@ export function drawBoardOutline(
     builder: RenderModelBuilder,
     snap: BeadsSnapshot,
     color: string,
+    boardScale = 1,
 ): void {
-    const shapes = prepareBoardOutline(builder, snap);
+    const shapes = prepareBoardOutline(builder, snap, boardScale);
     // 逐条打 `back: true`（底图通道）⇒ 恒在珠面 / 底 tile 之下；选项对象循环外建一次（热路径零分配）。
     const paint = { fill: color, back: true } as const;
     for (const s of shapes) builder.polygon(s.pts, paint);
@@ -178,16 +179,27 @@ export function drawBoardRimHalo(
  * base 布局与 `gridLayoutFor` 的平移项公式同源（同函数求值，⛔ 不复写公式防漂移）。
  * `drawBoardOutline` / `drawBoardRimHalo` 共用（缓存键数值逐项比较，⛔ 不拼字符串 ⇒ 每帧零分配）。
  */
-function prepareBoardOutline(builder: RenderModelBuilder, snap: BeadsSnapshot): readonly OutlineShape[] {
+function prepareBoardOutline(builder: RenderModelBuilder, snap: BeadsSnapshot, boardScale = 1): readonly OutlineShape[] {
     const zoom = snap.gridPitch / BEAD_PITCH;
     const base = gridLayoutFor(snap.gridCols, snap.gridRows, _identityPanCam);
     const left = base.left + BEAD_CELL / 2 - BEAD_PITCH / 2;
     const top = base.top - BEAD_CELL / 2 + BEAD_PITCH / 2;
     const targetLeft = snap.gridLeft + snap.gridCell / 2 - snap.gridPitch / 2;
     const targetTop = snap.gridTop - snap.gridCell / 2 + snap.gridPitch / 2;
-    const panX = targetLeft - left * zoom;
-    const panY = targetTop - top * zoom;
-    builder.setBackPan(panX, panY, zoom);
+    if (boardScale !== 1) {
+        const boardW = snap.gridPitch * (snap.gridCols - 1) + snap.gridCell;
+        const boardH = snap.gridPitch * (snap.gridRows - 1) + snap.gridCell;
+        const boardCx = snap.gridLeft + boardW / 2;
+        const boardCy = snap.gridTop - boardH / 2;
+        const effZoom = zoom * boardScale;
+        const effLeft = boardCx + (targetLeft - boardCx) * boardScale;
+        const effTop = boardCy + (targetTop - boardCy) * boardScale;
+        builder.setBackPan(effLeft - left * effZoom, effTop - top * effZoom, effZoom);
+    } else {
+        const panX = targetLeft - left * zoom;
+        const panY = targetTop - top * zoom;
+        builder.setBackPan(panX, panY, zoom);
+    }
     // `[WXG-T-1115]` 内容签名：格子缓冲是跨帧复用对象（引用不变）⇒ void 图案与锁定态
     // 的变化必须逐格签名才进得了缓存键。旧键含 pan/zoom（缩放每帧必 miss），
     // 换 1:1 恒等坐标后键在 pan 与 zoom 期间均稳定。

@@ -4,7 +4,7 @@
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "320abb6f5 · 工作树（WXG-T-1350 M5 进度条）",
+  "capturedFrom": "7154800b9 · 工作树（WXG-T-298）",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -168,7 +168,7 @@
         "containerEnd": 5,
         "text": 13
       },
-      "sha": "3015952dc0108d7fe24cd72f8d8ad578c2ce58e9458989875d1447f6ec3866f0",
+      "sha": "bfccf2bba0bead7cb1a2a5afd052c51721d7666112a259375cac9f016dae4d0c",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -193,7 +193,7 @@
         "clip": 1,
         "unclip": 1
       },
-      "sha": "d24fbeeea74a0cf43e8e52044d1adaf7f7d091e545354059b8a6e53553d83537",
+      "sha": "fa5ed09e3f516ffd373e6f99950d15be2ca37608c10942c842e558bc4c871b51",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -206,17 +206,17 @@
         "overlay": "none",
         "phase": "level-clear"
       },
-      "total": 504,
+      "total": 654,
       "kinds": {
-        "polygon": 80,
-        "rect": 302,
+        "polygon": 200,
+        "rect": 332,
         "circle": 24,
         "container": 7,
         "line": 62,
         "containerEnd": 7,
         "text": 22
       },
-      "sha": "0c189960709c4f8b7a87e22beb449e673ddb23d848dac2896453308777e3dfc4",
+      "sha": "16133791fa9c5c83ced5f78403ad9ea1363c1c7388a647631ca1b81f514c74d0",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -239,7 +239,7 @@
         "containerEnd": 7,
         "text": 26
       },
-      "sha": "e95fe4e06339c6618fb8128f573615806f41007e13fe00e0a57e819dc018dfb2",
+      "sha": "159c3c7d85ee005c7c7a012af71b377bf75dc66b6a3eab0627fc2695e077288b",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -264,7 +264,7 @@
         "clip": 1,
         "unclip": 1
       },
-      "sha": "337d58e5ecaeb6b23b2c87e0a63f459b69669df841201b12875ff50410e6239a",
+      "sha": "94d50ec2c73f6f3c9a3e4a36a69ccfbbad6c49fe8eca07d1442f322bcafebfdb",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -289,7 +289,7 @@
         "clip": 1,
         "unclip": 1
       },
-      "sha": "74f014bcde335567f8d06ee57e42016d23a9e8fa4363aa63e5b1b5cb6130c286",
+      "sha": "0cf84226ede9c0d73c5de73edd4678beca2d8510635e5b22896be95f392ba36b",
       "background": "#F1E8D8",
       "transform": null
     },

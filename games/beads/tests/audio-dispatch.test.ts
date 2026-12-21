@@ -734,7 +734,7 @@ describe('A05-18 · 面板入 / 出（[WXG-T-1171] 抽屉音退出播放，四�
     fillBoard(h);
     tick(h, 0.1);
     clearPlayed(h);
-    for (let i = 0; i < 60 * 2; i++) tick(h, FRAME);
+    for (let i = 0; i < 60 * 3; i++) tick(h, FRAME);
     const stars = h.audio.played.filter((id) => id === AUDIO_CLIP_STAR).length;
     expect(stars).toBeGreaterThan(0);
     expect(stars).toBeLessThanOrEqual(3);

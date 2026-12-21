@@ -48,8 +48,9 @@ import {
     DESIGN_H,
     DESIGN_W,
     FLIGHT_TRAY_TO_BOARD_MS,
-    IRON_BULGE_PX,
+    IRON_BULGE_RATIO,
     IRON_CELL_FUSE_MS,
+    IRON_DING_MS,
     IRON_FINALE_MS,
     IRON_LIFT_PEAK_SCALE,
     IRON_PAPER_BASE_ALPHA,
@@ -58,11 +59,14 @@ import {
     IRON_REDUCE_MOTION_MS,
     IRON_SHEEN_ALPHA,
     IRON_SKIP_UNLOCK_MS,
-    IRON_SPARKLE_COUNT,
     IRON_STAGE1_MS,
     IRON_STAGE2_END_MS,
-    IRON_STEAM_COUNT,
     IRON_STAGE2_START_MS,
+    IRON_STAGE3_END_MS,
+    IRON_STAGE3_START_MS,
+    IRON_STAGE4_END_MS,
+    IRON_STAGE4_START_MS,
+    IRON_STEAM_COUNT,
     PANEL_SCRIM_ALPHA,
     PANEL_SCRIM_RGB,
     TILE_BLEED,
@@ -71,6 +75,7 @@ import {
 import { createBeadsHarness, simpleTestLevel, type Harness } from './helpers.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
 import { DEFAULT_PALETTE, DEMO_BEAD_INKS, withAlpha } from '../src/view/palette.js';
+import { resolveBeadIronGlazeAlpha } from '../src/config/bead-material-feedback.js';
 import { drawFilledBead, setBeadTintRuntime } from '../src/view/bead-render.js';
 import { computeFitZoom } from '../src/systems/board-camera.js';
 import { clearPanelLayout } from '../src/systems/clear-panel.js';
@@ -127,53 +132,83 @@ function countFill(cmds: readonly DrawCommand[], kind: string, fill: string): nu
 
 // ───────────────── G8 vfx_iron_finale（WXG-T-1164 · TODO-AV-01）
 
-describe('G8 烫熨融合成型 · 包络纯函数（ux-spec §5 / assets-spec §1.6.4 指针注）', () => {
+describe('G8 烫熨融合成型 · 四拍包络纯函数（v4.6 spec §2.1–2.3）', () => {
   const freshIron = (): IronFinaleState => ({
     active: false, stage: 0, elapsedMs: 0, sweepProgress: 0,
-    paperAlpha: 0, liftScale: 1, sparkleProgress: 0,
+    paperAlpha: 0, paperDropProgress: 0, peelProgress: 0, liftScale: 1, sparkleProgress: 0,
   });
 
   it('progress ≤ 0 ⇒ 全字段归零（active=false 静态门哨兵），无条件覆写脏槽', () => {
     const dirty: IronFinaleState = {
-      active: true, stage: 3, elapsedMs: 999, sweepProgress: 1,
-      paperAlpha: 0.2, liftScale: 1.04, sparkleProgress: 0.5,
+      active: true, stage: 4, elapsedMs: 999, sweepProgress: 1,
+      paperAlpha: 0.2, paperDropProgress: 0.8, peelProgress: 0.5, liftScale: 1.04, sparkleProgress: 0.5,
     };
     ironFinaleEnvelope(0, false, dirty);
     expect(dirty).toEqual({
       active: false, stage: 0, elapsedMs: 0, sweepProgress: 0,
-      paperAlpha: 0, liftScale: 1, sparkleProgress: 0,
+      paperAlpha: 0, paperDropProgress: 0, peelProgress: 0, liftScale: 1, sparkleProgress: 0,
     });
     ironFinaleEnvelope(-1, true, dirty);
     expect(dirty.active).toBe(false);
   });
 
-  it('段界：0–300 段1 纯复位 / 300–1050 段2 扫光 / 1050–1400 段3 轻抬定型（α=sin 单峰）', () => {
+  it('四拍段界与零跳闪：拍1(0–280) / 拍2(280–1020 稳态0.32) / 拍3(1020–1380 无缝揭纸) / 拍4(1380–1650 单峰1.045)', () => {
     const s = freshIron();
+    // 拍 1 末：paperDropProgress→1, paperAlpha→0.32
     ironFinaleEnvelope((IRON_STAGE1_MS - 0.01) / IRON_FINALE_MS, false, s);
     expect(s.stage).toBe(1);
     expect(s.sweepProgress).toBe(0);
-    expect(s.paperAlpha).toBe(0);
+    expect(s.paperDropProgress).toBeCloseTo(1, 3);
+    expect(s.paperAlpha).toBeCloseTo(IRON_PAPER_BASE_ALPHA, 3);
     expect(s.liftScale).toBe(1);
+    // 拍 2 起 / 中 / 末：steady paperAlpha = 0.32（消除 sin 跳闪）
     ironFinaleEnvelope(IRON_STAGE2_START_MS / IRON_FINALE_MS, false, s);
     expect(s.stage).toBe(2);
     expect(s.sweepProgress).toBeCloseTo(0, 6);
-    ironFinaleEnvelope(700 / IRON_FINALE_MS, false, s);
+    expect(s.paperAlpha).toBe(IRON_PAPER_BASE_ALPHA);
+    const mid2 = (IRON_STAGE2_START_MS + IRON_STAGE2_END_MS) / 2;
+    ironFinaleEnvelope(mid2 / IRON_FINALE_MS, false, s);
     expect(s.stage).toBe(2);
-    expect(s.sweepProgress).toBeCloseTo((700 - IRON_STAGE2_START_MS) / (IRON_STAGE2_END_MS - IRON_STAGE2_START_MS), 6);
-    expect(s.paperAlpha).toBeCloseTo(IRON_PAPER_BASE_ALPHA * Math.sin(Math.PI * s.sweepProgress), 9);
+    expect(s.sweepProgress).toBeCloseTo(0.5, 6); // easeInOutSine(0.5) = 0.5
+    expect(s.paperAlpha).toBe(IRON_PAPER_BASE_ALPHA);
     expect(s.liftScale).toBe(1);
-    ironFinaleEnvelope(IRON_STAGE2_END_MS / IRON_FINALE_MS, false, s);
+    // 拍 3 起：peelProgress=0, paperAlpha 精确等于 0.32（无缝连续）
+    ironFinaleEnvelope(IRON_STAGE3_START_MS / IRON_FINALE_MS, false, s);
     expect(s.stage).toBe(3);
     expect(s.sweepProgress).toBe(1);
+    expect(s.peelProgress).toBeCloseTo(0, 6);
+    expect(s.paperAlpha).toBeCloseTo(IRON_PAPER_BASE_ALPHA, 6);
+    // 拍 3 中：peelProgress=0.5, paperAlpha=0.16
+    ironFinaleEnvelope(((IRON_STAGE3_START_MS + IRON_STAGE3_END_MS) / 2) / IRON_FINALE_MS, false, s);
+    expect(s.stage).toBe(3);
+    expect(s.peelProgress).toBeCloseTo(0.5, 6);
+    expect(s.paperAlpha).toBeCloseTo(IRON_PAPER_BASE_ALPHA * 0.5, 6);
+    // 拍 4 起 / 中 / 末：liftScale 单峰 1.00→1.045→1.00
+    ironFinaleEnvelope(IRON_STAGE4_START_MS / IRON_FINALE_MS, false, s);
+    expect(s.stage).toBe(4);
     expect(s.paperAlpha).toBe(0);
-    expect(s.liftScale).toBeCloseTo(1, 6); // p3=0 ⇒ sin=0 ⇒ 两端恒 1.00
-    ironFinaleEnvelope((IRON_STAGE2_END_MS + 175) / IRON_FINALE_MS, false, s); // p3=0.5 ⇒ 峰值
+    expect(s.liftScale).toBeCloseTo(1, 6);
+    ironFinaleEnvelope(((IRON_STAGE4_START_MS + IRON_STAGE4_END_MS) / 2) / IRON_FINALE_MS, false, s);
+    expect(s.stage).toBe(4);
     expect(s.liftScale).toBeCloseTo(IRON_LIFT_PEAK_SCALE, 6);
     expect(s.sparkleProgress).toBeCloseTo(0.5, 6);
     ironFinaleEnvelope(1, false, s);
-    expect(s.stage).toBe(3);
-    expect(s.liftScale).toBeCloseTo(1, 6); // 0 往复：终点落回 1.00
+    expect(s.stage).toBe(4);
+    expect(s.liftScale).toBeCloseTo(1, 6);
     expect(s.sparkleProgress).toBe(1);
+  });
+
+  it('resolveBeadIronGlazeAlpha：材质分流 0.22/0.10 与未知/原型链键回落 0.22', () => {
+    expect(resolveBeadIronGlazeAlpha('facet-4')).toBe(0.22);
+    expect(resolveBeadIronGlazeAlpha('matte')).toBe(0.22);
+    for (const id of ['jelly', 'pearl', 'wood-lacquer', 'ceramic-glaze', 'celadon-crackle', 'amber-beeswax']) {
+      expect(resolveBeadIronGlazeAlpha(id), id).toBe(0.10);
+    }
+    expect(resolveBeadIronGlazeAlpha(undefined)).toBe(0.22);
+    expect(resolveBeadIronGlazeAlpha('unknown')).toBe(0.22);
+    expect(resolveBeadIronGlazeAlpha('toString')).toBe(0.22);
+    expect(resolveBeadIronGlazeAlpha('__proto__')).toBe(0.22);
+    expect(resolveBeadIronGlazeAlpha('constructor')).toBe(0.22);
   });
 
   it('sweepProgress 全程单调不减、paperAlpha 恒 ≥ 0（D2 合规）', () => {
@@ -276,7 +311,7 @@ describe('G8 烫熨融合成型 · play-page 命令层（S1 扫光 / S3 D1 / 定
     fill: string,
   ): number => cmds.filter((c) => c.kind === kind && (c as { fill?: string }).fill === fill).length;
 
-  it('段2（t=700ms）：+1 暖白底罩 rect（全盘尺寸）+ 锋线 polygon 比基线 +1；D1 无锋线（S3）', () => {
+  it('拍2（t=700ms）：+1 暖白底罩 rect（全盘尺寸）+ 三层锋线 polygon；D1 无锋线（S3）', () => {
     const { snap, unfused } = ironSnap('wxgame.beads.test.g8-cmd-stage2');
     const snap2 = { ...snap, waveProgress: 700 / IRON_FINALE_MS };
     const cmds0 = renderSnap(unfused);
@@ -292,51 +327,124 @@ describe('G8 烫熨融合成型 · play-page 命令层（S1 扫光 / S3 D1 / 定
       ).length;
     expect(paperCount(cmds0)).toBe(0);
     expect(paperCount(cmds2)).toBe(1);
-    // 基线帧本就有同色 UI 十边形 ⇒ 判据取**增量**（⛔ 绝对计数，防误绑无关图元）。
-    const bandFill = withAlpha(DEFAULT_PALETTE.panel, IRON_PAPER_EDGE_ALPHA);
-    expect(countFill(cmds2, 'polygon', bandFill) - countFill(cmds0, 'polygon', bandFill)).toBe(1);
+    const midBandFill = withAlpha(DEFAULT_PALETTE.panel, IRON_PAPER_EDGE_ALPHA * 0.55);
+    expect(countFill(cmds2, 'polygon', midBandFill) - countFill(cmds0, 'polygon', midBandFill)).toBe(1);
     const d1 = renderSnap({ ...snap2, reduceMotion: true });
-    expect(countFill(d1, 'polygon', bandFill) - countFill(cmds0, 'polygon', bandFill)).toBe(0);
+    expect(countFill(d1, 'polygon', midBandFill) - countFill(cmds0, 'polygon', midBandFill)).toBe(0);
     expect(paperCount(d1)).toBe(1); // 静态暖光晕仍在
   });
 
-  it('段3（p3=0.5）：星屑两色各 +4 枚（合计 IRON_SPARKLE_COUNT）；D1 全程无星屑', () => {
-    const { snap, unfused } = ironSnap('wxgame.beads.test.g8-cmd-stage3');
-    const snap3 = { ...snap, waveProgress: (IRON_STAGE2_END_MS + 175) / IRON_FINALE_MS };
-    const cmds0 = renderSnap(unfused);
-    const cmds3 = renderSnap(snap3);
-    const ink = withAlpha(DEFAULT_PALETTE.clearRewardInk, 1);
-    const sheen = withAlpha(DEFAULT_PALETTE.woodSheen, 1);
-    const diff =
-      countFill(cmds3, 'polygon', ink) - countFill(cmds0, 'polygon', ink) +
-      (countFill(cmds3, 'polygon', sheen) - countFill(cmds0, 'polygon', sheen));
-    expect(diff).toBe(IRON_SPARKLE_COUNT);
-    const d1 = renderSnap({ ...snap3, reduceMotion: true });
-    expect(countFill(d1, 'polygon', ink) - countFill(cmds0, 'polygon', ink)).toBe(0);
+  it('拍1 后半（t=210ms）：助烫纸由左上落入（α=0.16, x<boardX0, y>boardY0）；D1 零落纸', () => {
+    const { snap, unfused } = ironSnap('wxgame.beads.test.g8-cmd-stage1');
+    const snap1 = { ...unfused, waveProgress: 210 / IRON_FINALE_MS };
+    const cmds1 = renderSnap(snap1);
+    const bw = snap1.gridPitch * (snap1.gridCols - 1) + snap1.gridCell;
+    const bh = snap1.gridPitch * (snap1.gridRows - 1) + snap1.gridCell;
+    const boardX0 = snap1.gridLeft;
+    const boardY0 = snap1.gridTop - bh;
+    const drops = cmds1.filter(
+      (c) =>
+        c.kind === 'rect' &&
+        typeof (c as RectCommand).fill === 'string' &&
+        (c as RectCommand).fill!.startsWith('rgba(255,252,246,') &&
+        Math.abs((c as RectCommand).w - bw) < 0.01 &&
+        Math.abs((c as RectCommand).h - bh) < 0.01,
+    ) as RectCommand[];
+    expect(drops.length).toBe(1);
+    const dropAlpha = Number(/,([0-9.]+)\)$/.exec(drops[0]!.fill!)![1]!);
+    expect(dropAlpha).toBeCloseTo(IRON_PAPER_BASE_ALPHA * 0.5, 3);
+    expect(drops[0]!.x).toBeLessThan(boardX0);
+    expect(drops[0]!.y).toBeGreaterThan(boardY0);
+    // D1 下零落纸（静态暖光晕居中在 boardX0/boardY0，且不带左上偏移）
+    const d1 = renderSnap({ ...snap1, reduceMotion: true });
+    const d1Dropped = d1.filter(
+      (c) =>
+        c.kind === 'rect' &&
+        Math.abs((c as RectCommand).w - bw) < 0.01 &&
+        Math.abs((c as RectCommand).h - bh) < 0.01 &&
+        ((c as RectCommand).x < boardX0 - 0.01 || (c as RectCommand).y > boardY0 + 0.01),
+    );
+    expect(d1Dropped.length).toBe(0);
+    // 默认 snap 引用保持 used 避免 TS6133
+    expect(snap.ironFused).toBe(true);
   });
 
-  it('定型态（ironFused=true, waveProgress=0）：整盘转为无单珠轮廓的平整色面（rect=gridPitch+0.5）且无底罩/锋线残留', () => {
+  it('拍2→拍3 边界帧（t=1020ms, peelProgress=0）：助烫纸 α=0.32 连续不断帧', () => {
+    const { snap } = ironSnap('wxgame.beads.test.g8-cmd-boundary-1020');
+    const snapB = { ...snap, waveProgress: IRON_STAGE3_START_MS / IRON_FINALE_MS };
+    const cmdsB = renderSnap(snapB);
+    const bw = snapB.gridPitch * (snapB.gridCols - 1) + snapB.gridCell;
+    const bh = snapB.gridPitch * (snapB.gridRows - 1) + snapB.gridCell;
+    const steadyFill = withAlpha(DEFAULT_PALETTE.panel, IRON_PAPER_BASE_ALPHA);
+    const papers = cmdsB.filter(
+      (c) =>
+        c.kind === 'rect' &&
+        (c as RectCommand).fill === steadyFill &&
+        Math.abs((c as RectCommand).w - bw) < 0.01 &&
+        Math.abs((c as RectCommand).h - bh) < 0.01,
+    ) as RectCommand[];
+    expect(papers.length).toBe(1);
+    expect(papers[0]!.x).toBeCloseTo(snapB.gridLeft, 6);
+    expect(papers[0]!.y).toBeCloseTo(snapB.gridTop - bh, 6);
+  });
+
+  it('拍4（中点）：星屑在场 + drawBoardOutline 随 boardScale 缩放 + back 暖棕投影；D1 全程归零', () => {
+    const { snap, unfused } = ironSnap('wxgame.beads.test.g8-cmd-stage4');
+    const mid4 = (IRON_STAGE4_START_MS + IRON_STAGE4_END_MS) / 2;
+    const snap4 = { ...snap, waveProgress: mid4 / IRON_FINALE_MS };
+    const m0 = renderModel(unfused);
+    const m4 = renderModel(snap4);
+    const mD1 = renderModel({ ...snap4, reduceMotion: true });
+    const cmds0 = m0.commands;
+    const cmds4 = m4.commands;
+    const inkPrefix = withAlpha(DEFAULT_PALETTE.clearRewardInk, 1).slice(0, -2);
+    const sheenPrefix = withAlpha(DEFAULT_PALETTE.woodSheen, 1).slice(0, -2);
+    const stars = (cs: readonly DrawCommand[]): number =>
+      cs.filter((c) => {
+        if (c.kind !== 'polygon' || c.count !== 8) return false;
+        const fill = (c as { fill?: string }).fill ?? '';
+        return fill.startsWith(inkPrefix) || fill.startsWith(sheenPrefix);
+      }).length;
+    expect(stars(cmds4) - stars(cmds0)).toBeGreaterThan(0);
+    expect(stars(cmds4) - stars(cmds0)).toBeLessThanOrEqual(8);
+    expect(stars(mD1.commands) - stars(cmds0)).toBe(0);
+    // `[T-Fix-03]` 拍 4 `drawBoardOutline(..., boardScale)` 缩放 + 暖棕投影
+    const baseScale = snap4.gridPitch / BEAD_PITCH;
+    expect(m4.backPan?.scale).toBeCloseTo(baseScale * IRON_LIFT_PEAK_SCALE, 6);
+    expect(m0.backPan?.scale).toBeCloseTo(baseScale, 6);
+    expect(mD1.backPan?.scale).toBeCloseTo(baseScale, 6);
+    const shadowFill = withAlpha(DEFAULT_PALETTE.shadowInk, 0.14);
+    const backShadows = (cs: readonly DrawCommand[]): number =>
+      cs.filter((c) => c.kind === 'rect' && (c as RectCommand).fill === shadowFill && c.back === true).length;
+    expect(backShadows(cmds4)).toBe(1);
+    expect(backShadows(cmds0)).toBe(0);
+    expect(backShadows(mD1.commands)).toBe(0);
+  });
+
+  it('定型态（ironFused=true, waveProgress=0）：保留 holeless 珠面材质 + 轻量融釉罩（严禁纯色死方块），无底罩/锋线残留', () => {
     const { snap, unfused } = ironSnap('wxgame.beads.test.g8-cmd-fused');
     const mF = renderModel(snap); // ironFused = true
     const mU = renderModel(unfused);
     const bx = snap.gridLeft + snap.gridCell / 2;
     const cy = snap.gridTop - snap.gridCell / 2;
-    const flatSide = snap.gridPitch + 0.5;
-    const flatRectAt = (m: RenderModel): number =>
+    const glazeSide = snap.gridPitch + TILE_BLEED * 2;
+    const glazeFill = withAlpha(DEFAULT_PALETTE.panel, resolveBeadIronGlazeAlpha(snap.beadStyle));
+    const glazeRectAt = (m: RenderModel): number =>
       m.commands.filter(
         (c) =>
           c.kind === 'rect' &&
-          Math.abs((c as RectCommand).w - flatSide) < 0.01 &&
-          Math.abs((c as RectCommand).h - flatSide) < 0.01 &&
+          (c as RectCommand).fill === glazeFill &&
+          Math.abs((c as RectCommand).w - glazeSide) < 0.01 &&
+          Math.abs((c as RectCommand).h - glazeSide) < 0.01 &&
           Math.abs((c as RectCommand).x + (c as RectCommand).w / 2 - bx) < 0.01 &&
           Math.abs((c as RectCommand).y + (c as RectCommand).h / 2 - cy) < 0.01,
       ).length;
-    expect(flatRectAt(mU)).toBe(0);
-    expect(flatRectAt(mF)).toBe(1);
+    expect(glazeRectAt(mU)).toBe(0);
+    expect(glazeRectAt(mF)).toBe(1);
     const cmdsF = mF.commands;
     const cmdsU = mU.commands;
-    const bandFill = withAlpha(DEFAULT_PALETTE.panel, IRON_PAPER_EDGE_ALPHA);
-    expect(countFill(cmdsF, 'polygon', bandFill)).toBe(countFill(cmdsU, 'polygon', bandFill)); // 无锋线
+    const midBandFill = withAlpha(DEFAULT_PALETTE.panel, IRON_PAPER_EDGE_ALPHA * 0.55);
+    expect(countFill(cmdsF, 'polygon', midBandFill)).toBe(countFill(cmdsU, 'polygon', midBandFill)); // 无锋线
     const bw = snap.gridPitch * (snap.gridCols - 1) + snap.gridCell;
     expect(
       cmdsF.filter((c) => c.kind === 'rect' && Math.abs((c as RectCommand).w - bw) < 0.01).length,
@@ -347,10 +455,11 @@ describe('G8 烫熨融合成型 · play-page 命令层（S1 扫光 / S3 D1 / 定
   // 数值字面量 = spec §3.1 七常量（Task 2.1 落码后回切常量导入）。
   afterEach(() => setBeadTintRuntime(undefined));
   // simpleTestLevel 6×5 ⇒ 对角归一分母 = rows+cols−2 = 9；`row+col === 5` 反对角线
-  // tArrive = 300 + 630×5/9 = 650 ⇒ t=700ms fuseP = 50/120 ≈ 0.4167 ∈ (0,1)。
+  // tArrive = 280 + 620×5/9 = 624.444... ⇒ t=700ms fuseP = (700 - tArrive)/120 ≈ 0.6296 ∈ (0,1)。
   const MELT_ROW = 2;
   const MELT_COL = 3;
-  const FUSE_T700 = (700 - 650) / 120; // 0.41666…
+  const T_ARRIVE_5 = IRON_STAGE2_START_MS + (5 / 9) * (IRON_STAGE2_END_MS - IRON_STAGE2_START_MS - IRON_CELL_FUSE_MS);
+  const FUSE_T700 = (700 - T_ARRIVE_5) / IRON_CELL_FUSE_MS;
   const PANEL_RGB = 'rgba(255,252,246,'; // withAlpha(palette.panel #FFFCF6)
   const SHEEN_PEAK = withAlpha(DEFAULT_PALETTE.woodSheen, IRON_SHEEN_ALPHA); // IRON_SHEEN_ALPHA 峰值
   const PEEL_MID = withAlpha(DEFAULT_PALETTE.panel, IRON_PAPER_BASE_ALPHA * 0.5); // IRON_PAPER_BASE_ALPHA×(1−p3)
@@ -437,7 +546,7 @@ describe('G8 烫熨融合成型 · play-page 命令层（S1 扫光 / S3 D1 / 定
     expect(mid[0]!.alpha! + mid[1]!.alpha!).toBeCloseTo(1, 9);
     expect(mid[0]!.alpha).toBeCloseTo(1 - FUSE_T700, 9);
     expect(mid[1]!.alpha).toBeCloseTo(FUSE_T700, 9);
-    // fuseP=1 格（(0,0)）⇒ 无单珠 blit（已转为平整一体色面 rect）
+    // fuseP=1 格（(0,0)）⇒ 保留单 holeless blit（不再用纯色死方块替换）
     const c00x = snap.gridLeft + snap.gridCell / 2;
     const c00y = snap.gridTop - snap.gridCell / 2;
     const doneBlits = (renderSnap({ ...unfused, waveProgress: 700 / IRON_FINALE_MS }) as readonly DrawCommand[])
@@ -448,7 +557,9 @@ describe('G8 烫熨融合成型 · play-page 命令层（S1 扫光 / S3 D1 / 定
           Math.abs((c as BlitCommand).x + (c as BlitCommand).w / 2 - c00x) < 0.01 &&
           Math.abs((c as BlitCommand).y + (c as BlitCommand).h / 2 - c00y) < 0.01,
       ) as BlitCommand[];
-    expect(doneBlits.length).toBe(0);
+    expect(doneBlits.length).toBe(1);
+    expect(doneBlits[0]!.textureId).toBe('tex:bead:holeless');
+    expect(doneBlits[0]!.alpha).toBeUndefined();
     // 定型帧（ironFused, waveProgress=0）⇒ 全盘无带 α 的 bead blit（α 复位不跨帧泄漏）
     const fusedBlits = renderSnap(snap).filter(
       (c) => c.kind === 'blit' && (c as BlitCommand).textureId.startsWith('tex:bead:') && (c as BlitCommand).alpha !== undefined,
@@ -486,29 +597,34 @@ describe('G8 烫熨融合成型 · play-page 命令层（S1 扫光 / S3 D1 / 定
       ) as BlitCommand[];
       return b.length > 0 ? b[0]!.w : 0;
     };
-    // t=710ms ⇒ fuseP=0.5：线性 31.5 + 过冲 IRON_BULGE_PX×sin(π/2) > 31.5（在途帧 = unfused）
-    expect(sizeAt({ ...unfused, waveProgress: 710 / IRON_FINALE_MS })).toBeCloseTo(31.5 + IRON_BULGE_PX, 6);
-    // 定型 = 无单珠 blit（整盘已熔融为平整一体色面）
-    expect(sizeAt({ ...snap, waveProgress: 0 })).toBe(0);
+    // tArrive + 60ms ⇒ fuseP=0.5：线性 31.5 + 等比过冲 gridCell*IRON_BULGE_RATIO*sin(π/2)
+    const tHalf = T_ARRIVE_5 + IRON_CELL_FUSE_MS * 0.5;
+    expect(sizeAt({ ...unfused, waveProgress: tHalf / IRON_FINALE_MS })).toBeCloseTo(31.5 + 30 * IRON_BULGE_RATIO, 6);
+    // 定型 = 保留 holeless 单珠 blit（边长 33px = gridPitch + TILE_BLEED*2）
+    expect(sizeAt({ ...snap, waveProgress: 0 })).toBeCloseTo(snap.gridPitch + TILE_BLEED * 2, 6);
     // D1 p=0.5 ⇒ elapsed 200ms ⇒ 全盘 fuseP=0.5 且 reduceMotion 门 ⇒ 恒 31.5 线性
     expect(sizeAt({ ...unfused, waveProgress: 0.5, reduceMotion: true })).toBeCloseTo(31.5, 6);
   });
 
-  it('S1-④ 段2 蒸汽：t=700ms 暖白 circle 增量 ∈(0, 10]、α∈(0, 0.22]；同快照两次 build 逐字节相同；D1 零增量', () => {
+  it('S1-④ 拍2 双圆柔雾热汽：9 朵全落在盘面内容包围盒内；同快照两次 build 逐字节相同；D1 零增量', () => {
     const { snap, unfused } = ironSnap('wxgame.beads.test.g8-melt-steam');
     const cmds0 = renderSnap(unfused);
     const snap2 = { ...snap, waveProgress: 700 / IRON_FINALE_MS };
     const cmds2 = renderSnap(snap2);
+    const base = panelCircleCount(cmds0);
+    const bw = snap2.gridPitch * (snap2.gridCols - 1) + snap2.gridCell;
+    const bh = snap2.gridPitch * (snap2.gridRows - 1) + snap2.gridCell;
+    const bx0 = snap2.gridLeft;
+    const by0 = snap2.gridTop - bh;
     const steam = cmds2.filter(
       (c) =>
         c.kind === 'circle' &&
         typeof (c as CircleCommand).fill === 'string' &&
         (c as CircleCommand).fill!.startsWith(PANEL_RGB),
     ) as CircleCommand[];
-    const base = panelCircleCount(cmds0);
     expect(steam.length - base).toBeGreaterThan(0);
-    expect(steam.length - base).toBeLessThanOrEqual(IRON_STEAM_COUNT);
-    const steamMaxAlpha = Math.min(0.75, IRON_PAPER_BASE_ALPHA * 1.35);
+    expect(steam.length - base).toBeLessThanOrEqual(IRON_STEAM_COUNT * 2);
+    const steamMaxAlpha = Math.min(0.65, IRON_PAPER_BASE_ALPHA * 1.45);
     for (const c of steam) {
       const a = Number(/,([0-9.]+)\)$/.exec(c.fill!)![1]!);
       expect(a).toBeGreaterThan(0);
@@ -516,15 +632,40 @@ describe('G8 烫熨融合成型 · play-page 命令层（S1 扫光 / S3 D1 / 定
     }
     // 确定性（L4）：同快照两次 build 命令流逐字节相同
     expect(JSON.stringify(renderSnap(snap2))).toBe(JSON.stringify(renderSnap(snap2)));
+    // `[T-Fix-03]` 差量多重集提取新增蒸汽圆（不依赖命令下标）并严格验证主圆+辅圆（含半径 r）全在包围盒内
+    const basePool = new Map<string, number>();
+    for (const c of cmds0) {
+      if (c.kind === 'circle' && typeof (c as CircleCommand).fill === 'string' && (c as CircleCommand).fill!.startsWith(PANEL_RGB)) {
+        const key = JSON.stringify(c);
+        basePool.set(key, (basePool.get(key) ?? 0) + 1);
+      }
+    }
+    const newlyAdded: CircleCommand[] = [];
+    for (const c of steam) {
+      const key = JSON.stringify(c);
+      const left = basePool.get(key) ?? 0;
+      if (left > 0) basePool.set(key, left - 1);
+      else newlyAdded.push(c);
+    }
+    expect(newlyAdded.length).toBeGreaterThan(0);
+    expect(newlyAdded.length % 2).toBe(0);
+    expect(newlyAdded.length).toBeLessThanOrEqual(IRON_STEAM_COUNT * 2);
+    for (const puff of newlyAdded) {
+      expect(puff.x - puff.r).toBeGreaterThanOrEqual(bx0 - 0.01);
+      expect(puff.x + puff.r).toBeLessThanOrEqual(bx0 + bw + 0.01);
+      expect(puff.y - puff.r).toBeGreaterThanOrEqual(by0 - 0.01);
+      expect(puff.y + puff.r).toBeLessThanOrEqual(by0 + bh + 0.01);
+    }
     // D1 ⇒ 无蒸汽
     const d1 = renderSnap({ ...snap2, reduceMotion: true });
     expect(panelCircleCount(d1)).toBe(base);
   });
 
-  it('S1-⑤ 段3 光泽扫带 + 揭纸滑出：p3=0.5 ⇒ woodSheen α=0.35 polygon +1、揭纸 rect 位移 12px α=0.11；D1 无', () => {
+  it('S1-⑤ 拍3 光泽扫带 + 连续揭纸滑出：p3=0.5 ⇒ woodSheen +1、揭纸 rect 位移 38px α=0.16；D1 无', () => {
     const { snap, unfused } = ironSnap('wxgame.beads.test.g8-melt-sheen');
     const cmds0 = renderSnap(unfused);
-    const snap3 = { ...snap, waveProgress: (IRON_STAGE2_END_MS + 175) / IRON_FINALE_MS };
+    const mid3 = (IRON_STAGE3_START_MS + IRON_STAGE3_END_MS) / 2;
+    const snap3 = { ...snap, waveProgress: mid3 / IRON_FINALE_MS };
     const cmds3 = renderSnap(snap3);
     const sheen = (cs: readonly DrawCommand[]): number =>
       cs.filter((c) => c.kind === 'polygon' && (c as { fill?: string }).fill === SHEEN_PEAK).length;
@@ -631,17 +772,19 @@ describe('S1 完整 3 段式 · game 真链（放大态 + 在途末珠开局）'
     h.services.audio.flush(0);
     expect(h.audio.played.filter((id) => id === AUDIO_CLIP_IRON_STEAM).length).toBe(1);
     expect(h.audio.played.filter((id) => id === AUDIO_CLIP_DISSOLVE).length, '段 2 不再借道 sfx_dissolve').toBe(0);
-    // S1-4 段2 终点：叮 + success 震动 + ironFused（面板仍未开 = 裁定 1 窗长）
-    h.advance((IRON_STAGE2_END_MS - IRON_STAGE2_START_MS + 60) / 1000);
+    // S1-4 拍2 终点：ironFused=true，叮延至拍3 IRON_DING_MS（1280ms）独占恰 1
+    h.advance((IRON_STAGE2_END_MS - IRON_STAGE2_START_MS + 20) / 1000);
     h.services.audio.flush(0);
     expect(h.game.snapshot.ironFused).toBe(true);
-    // [WXG-T-1165 去重后] `level:cleared` 0ms 抢跑声震映射已撤（effects-dispatch），
-    // `sfx_clear` + `success` 由段界 `onIronDing` **独占恰 1**（AV-01 回传缺口①收编）。
+    expect(h.audio.played.filter((id) => id === AUDIO_CLIP_CLEAR).length).toBe(0);
+    // 推进过 IRON_DING_MS（1280ms）触发 sfx_clear 叮 + success 震动
+    h.advance((IRON_DING_MS - IRON_STAGE2_END_MS + 60) / 1000);
+    h.services.audio.flush(0);
     expect(h.audio.played.filter((id) => id === AUDIO_CLIP_CLEAR).length).toBe(1);
     expect(haptics.filter((k) => k === 'success').length).toBe(1);
     expect(h.game.clearPanel.visible).toBe(false);
-    // S1-5 段3 到点：面板 + 彩带（[WXG-T-1171 · AV-05] 抽屉音退出播放 ⇒ 面板仍开、零 panel_in）；定型位保持
-    h.advance((IRON_FINALE_MS - IRON_STAGE2_END_MS + 60) / 1000);
+    // S1-5 拍4 到点：面板 + 彩带；定型位保持
+    h.advance((IRON_FINALE_MS - IRON_DING_MS + 60) / 1000);
     h.services.audio.flush(0);
     expect(h.game.clearPanel.visible).toBe(true);
     expect(h.audio.played).not.toContain(AUDIO_CLIP_PANEL_IN);
@@ -656,7 +799,7 @@ describe('S1 完整 3 段式 · game 真链（放大态 + 在途末珠开局）'
 describe('S1 tint-blit 臂 · 融合格切 holeless mask（双臂一致）', () => {
   afterEach(() => setBeadTintRuntime(undefined));
 
-  it('ironFused ⇒ 盘面无单珠 blit（已转为平整一体色面）；未融合基线 ⇒ 全为 holed', () => {
+  it('ironFused ⇒ 保留 holeless 单珠 blit + 轻量融釉罩；未融合基线 ⇒ 全为 holed', () => {
     const calls: Array<{ kind: string; gauge: string }> = [];
     setBeadTintRuntime({
       getMaskId(kind, gauge) {
@@ -671,7 +814,7 @@ describe('S1 tint-blit 臂 · 融合格切 holeless mask（双臂一致）', () 
     renderModel(fused);
     const fusedHoleless = calls.filter((c) => c.kind === 'bead' && c.gauge === 'holeless').length;
     const fusedHoled = calls.filter((c) => c.kind === 'bead' && c.gauge === 'holed').length;
-    expect(fusedHoleless).toBe(0); // 定型后整盘改绘平整一体色面，不再走单珠 blit
+    expect(fusedHoleless).toBeGreaterThan(0); // 定型后保留 holeless 珠面材质
     calls.length = 0;
     renderModel({ ...fused, ironFused: false, waveProgress: 0 }); // 真静帧基线
     const plainHoleless = calls.filter((c) => c.kind === 'bead' && c.gauge === 'holeless').length;
@@ -679,15 +822,17 @@ describe('S1 tint-blit 臂 · 融合格切 holeless mask（双臂一致）', () 
     expect(plainHoled).toBeGreaterThan(0); // 未融合基线 holed 取孔
     expect(plainHoled).toBeGreaterThan(fusedHoled);
     expect(plainHoleless).toBe(0);
-    // 平整色面尺寸腿：每格平整色块边长恒 = `gridPitch + 0.5`。
-    const flatSide = fused.gridPitch + 0.5;
-    const flatRects = renderModel(fused).commands.filter(
+    // 融釉罩尺寸腿：每格融釉罩边长恒 = `gridPitch + TILE_BLEED * 2`。
+    const glazeSide = fused.gridPitch + TILE_BLEED * 2;
+    const glazeFill = withAlpha(DEFAULT_PALETTE.panel, resolveBeadIronGlazeAlpha(fused.beadStyle));
+    const glazeRects = renderModel(fused).commands.filter(
       (c) =>
         c.kind === 'rect' &&
-        Math.abs((c as RectCommand).w - flatSide) < 0.01 &&
-        Math.abs((c as RectCommand).h - flatSide) < 0.01,
+        (c as RectCommand).fill === glazeFill &&
+        Math.abs((c as RectCommand).w - glazeSide) < 0.01 &&
+        Math.abs((c as RectCommand).h - glazeSide) < 0.01,
     ) as RectCommand[];
-    expect(flatRects.length).toBeGreaterThan(0);
+    expect(glazeRects.length).toBeGreaterThan(0);
   });
 });
 
@@ -817,10 +962,10 @@ describe('S3 D1 退化 · 400ms 静态窗（相机 0ms 复位 / 无锋线星屑 
 // ───────────────── S4 边界 / 退出清理 / 常量零变更
 
 describe('S4 边界与清理', () => {
-  it('48×48 大盘：t=1050ms 末格 (47,47) fuseP === 1（无截尾）；1×1 无 NaN/Infinity', () => {
+  it('48×48 大盘：t=1020ms 末格 (47,47) fuseP === 1（无截尾）；1×1 无 NaN/Infinity', () => {
     expect(ironCellFuseProgress(47, 47, 48, 48, IRON_STAGE2_END_MS, false)).toBe(1);
     for (const p of [0, 0.001, 0.5, 0.999, 1]) {
-      const s: IronFinaleState = { active: false, stage: 0, elapsedMs: 0, sweepProgress: 0, paperAlpha: 0, liftScale: 1, sparkleProgress: 0 };
+      const s: IronFinaleState = { active: false, stage: 0, elapsedMs: 0, sweepProgress: 0, paperAlpha: 0, paperDropProgress: 0, peelProgress: 0, liftScale: 1, sparkleProgress: 0 };
       ironFinaleEnvelope(p, false, s);
       expect(Number.isFinite(s.elapsedMs)).toBe(true);
       expect(Number.isFinite(s.paperAlpha)).toBe(true);
@@ -857,7 +1002,7 @@ describe('S4 边界与清理', () => {
     expect(CLEAR_PANEL_DELAY_MS).toBe(IRON_FINALE_MS);
     expect(BEAD_PITCH + TILE_BLEED * 2).toBe(33);
     expect(BEAD_CELL).toBe(30);
-    expect(IRON_STAGE2_END_MS - IRON_STAGE2_START_MS - IRON_CELL_FUSE_MS).toBe(630);
+    expect(IRON_STAGE2_END_MS - IRON_STAGE2_START_MS - IRON_CELL_FUSE_MS).toBe(620);
   });
 });
 

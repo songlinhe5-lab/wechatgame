@@ -966,24 +966,28 @@ describe('WXG-T-1350 · spec §6-4：M5 3px 完成度进度条', () => {
                 c.kind === 'rect' && c.h === 3 && c.fill === WOOD_CONTROL_INK.goldAccent && c.radius === 1.5,
         );
 
-    it('fillableTotal=100 / remainingUnplaced=25 ⇒ 轨道 + 75% 暖木嵌金填充，零增行高', () => {
+    it('fillableTotal=100 / remainingUnplaced=25 ⇒ 顶栏底缘独立通栏轨道 + 75% 暖木嵌金填充，零增行高', () => {
         const snap = mk({ fillableTotal: 100, remainingUnplaced: 25 });
         const timerCy = hudTimerCy(snap);
         const capLeft = DESIGN_W / 2 - TIMER_CAPSULE.w / 2;
         const capBottom = timerCy - TIMER_CAPSULE.h / 2;
-        const mX = capLeft + 18;
-        const mW = TIMER_CAPSULE.w - 36;
+        const infoY = capBottom - 22;
+        const mX = 36;
+        const mW = DESIGN_W - 72;
+        const mY = infoY - 22;
         const m = render(snap);
         const track = trackRectOf(m);
         expect(track).toBeDefined();
         expect(track!.x).toBeCloseTo(mX, 6);
-        expect(track!.y).toBeCloseTo(capBottom + 3, 6);
+        expect(track!.y).toBeCloseTo(mY, 6);
         expect(track!.w).toBeCloseTo(mW, 6);
         expect(track!.h).toBe(3);
+        // `[T-Fix-01]` 防压字几何净空断言：进度条顶缘严格在关标描边底缘（infoY - 14）之下
+        expect(track!.y + track!.h).toBeLessThanOrEqual(infoY - 14);
         const fill = fillRectOf(m);
         expect(fill).toBeDefined();
         expect(fill!.x).toBeCloseTo(mX, 6);
-        expect(fill!.y).toBeCloseTo(capBottom + 3, 6);
+        expect(fill!.y).toBeCloseTo(mY, 6);
         expect(fill!.w).toBeCloseTo(mW * 0.75, 6);
         expect(fill!.h).toBe(3);
         // 顶栏胶囊仍为 220×64（不增顶栏行高；同形纸钮可能多处出现 ⇒ 按几何锚定取计时胶囊）
@@ -1002,17 +1006,89 @@ describe('WXG-T-1350 · spec §6-4：M5 3px 完成度进度条', () => {
         expect(capsules[0]!.y).toBeCloseTo(capBottom, 6);
     });
 
-    it('满完成 / 未开始 / fillableTotal=0 防除零 / D1 静态', () => {
+    it('满完成 / 未开始 / fillableTotal=0 防除零 / D1 静态 / U1 告急摇晃零偏移', () => {
+        const barW = DESIGN_W - 72;
         const full = render(mk({ fillableTotal: 100, remainingUnplaced: 0 }));
-        expect(fillRectOf(full)!.w).toBeCloseTo(TIMER_CAPSULE.w - 36, 6);
+        expect(fillRectOf(full)!.w).toBeCloseTo(barW, 6);
         const none = render(mk({ fillableTotal: 100, remainingUnplaced: 150 }));
         expect(trackRectOf(none)).toBeDefined();
         expect(fillRectOf(none)).toBeUndefined();
         const zeroDen = render(mk({ fillableTotal: 0, remainingUnplaced: 0 }));
-        expect(fillRectOf(zeroDen)!.w).toBeCloseTo(TIMER_CAPSULE.w - 36, 6);
+        expect(fillRectOf(zeroDen)!.w).toBeCloseTo(barW, 6);
         // D1 静态同几何
         const d1 = render(mk({ fillableTotal: 100, remainingUnplaced: 25, reduceMotion: true }));
-        expect(fillRectOf(d1)!.w).toBeCloseTo((TIMER_CAPSULE.w - 36) * 0.75, 6);
+        expect(fillRectOf(d1)!.w).toBeCloseTo(barW * 0.75, 6);
+        // `[WXG-T-1353 · M5]` U1 告急摇晃/缩放态下，进度条坐标与长度完全不变
+        const calm = render(mk({ fillableTotal: 100, remainingUnplaced: 25, urgentVisual: false, urgentSprint: false, remaining: 60 }));
+        const urgent = render(mk({ fillableTotal: 100, remainingUnplaced: 25, urgentVisual: true, urgentSprint: true, remaining: 5, pulseClock: 120 }));
+        expect(trackRectOf(urgent)).toEqual(trackRectOf(calm));
+        expect(fillRectOf(urgent)).toEqual(fillRectOf(calm));
+    });
+
+    it('`[WXG-T-1353 · E3]` 密盘 <14px LOD：跳过格内上折符与 ghostSymbol；>=14px 恢复全量细节', () => {
+        const cellCenter = (snap: Snap, r: number, c: number) => ({
+            x: snap.gridLeft + snap.gridCell / 2 + snap.gridPitch * c,
+            y: snap.gridTop - snap.gridCell / 2 - snap.gridPitch * r,
+        });
+        const chevronCount = (m: RenderModel): number =>
+            m.commands.filter(
+                (c) => c.kind === 'line' && c.stroke === withAlpha(DEFAULT_PALETTE.panel, 0.45) && c.lineWidth === 2.5,
+            ).length;
+        // 挡路豆（kind=2）
+        const mkBlock = (cell: number): Snap => ({
+            ...baseSnap(),
+            gridCell: cell,
+            gridPitch: cell + 2,
+            locatePulseRow: 0,
+            locatePulseCol: 0,
+            locatePulseColorIdx: 1,
+            locatePulseProgress: 0.5,
+            locateHoldProgress: 0,
+            locatePulseSource: 1,
+            locatePulseKind: 2,
+        });
+        expect(chevronCount(render(mkBlock(10)))).toBe(0);
+        expect(chevronCount(render(mkBlock(13.9)))).toBe(0);
+        expect(chevronCount(render(mkBlock(14)))).toBe(2);
+        expect(chevronCount(render(mkBlock(20)))).toBe(2);
+        // 空落点（kind=1）+ ghostSymbol=true vs false：10px 跳过、20px 恢复
+        const mkEmpty = (cell: number, ghostSymbol: boolean): Snap => ({
+            ...baseSnap(),
+            gridCell: cell,
+            gridPitch: cell + 2,
+            ghostSymbol,
+            locatePulseRow: 0,
+            locatePulseCol: 0,
+            locatePulseColorIdx: 1,
+            locatePulseProgress: 0.5,
+            locateHoldProgress: 0,
+            locatePulseSource: 1,
+            locatePulseKind: 1,
+        });
+        const countAround = (m: RenderModel, snap: Snap): number => {
+            const p = cellCenter(snap, 0, 0);
+            return m.commands.filter((c) => {
+                if (c.kind === 'line') {
+                    return Math.abs((c.x1 + c.x2) / 2 - p.x) < snap.gridCell && Math.abs((c.y1 + c.y2) / 2 - p.y) < snap.gridCell;
+                }
+                if (c.kind === 'circle') {
+                    return Math.abs(c.x - p.x) < snap.gridCell * 0.4 && Math.abs(c.y - p.y) < snap.gridCell * 0.4;
+                }
+                return false;
+            }).length;
+        };
+        const dOn = mkEmpty(10, true);
+        const dOff = mkEmpty(10, false);
+        expect(countAround(render(dOn), dOn)).toBe(countAround(render(dOff), dOff));
+        const bSkipOn = mkEmpty(13.9, true);
+        const bSkipOff = mkEmpty(13.9, false);
+        expect(countAround(render(bSkipOn), bSkipOn)).toBe(countAround(render(bSkipOff), bSkipOff));
+        const bKeepOn = mkEmpty(14, true);
+        const bKeepOff = mkEmpty(14, false);
+        expect(countAround(render(bKeepOn), bKeepOn)).toBeGreaterThan(countAround(render(bKeepOff), bKeepOff));
+        const nOn = mkEmpty(20, true);
+        const nOff = mkEmpty(20, false);
+        expect(countAround(render(nOn), nOn)).toBeGreaterThan(countAround(render(nOff), nOff));
     });
 });
 

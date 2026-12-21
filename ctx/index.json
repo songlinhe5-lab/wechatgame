@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "d089b092f7ace5f100666d2bf9aa314188a0397ecedae18ead3e1d1ce7d010af",
+      "sha256": "1c51544db2d5e6539d9503725c3c2056610d8d38aae5662cccd6e623895029c0",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 647341 17495 normal",
+          "summary": "1 production/TASKS-DETAIL.md 647815 17496 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "5bb87925ab02938389e02e3af93f2b5336fa35b6f29f2a3cb7e4175112fa494b",
+      "sha256": "b2155f648b456b70f00f8956beb9165b1466a2cead2c4964e8dcc683ee3fb2af",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 632 行 / 203110 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 632 行 / 203255 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17495 行 / 647341 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17496 行 / 647815 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17496 · §WXG-T-1348=17417+5 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17497 · §WXG-T-1348=17417+5 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -15270,17 +15270,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 109150,
-      "lines": 626,
-      "sha256": "3785fed979368c3ee46401ba59c8321682c41abbf78bf74aa8773cfe02ef66f0",
+      "tokens": 109810,
+      "lines": 628,
+      "sha256": "b31e646fc2e4b656b8bf33b8c5887928a05cb7099dbe860c54eafeb9c1d6ea0f",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 627,
-          "tokens": 109132,
+          "endLine": 629,
+          "tokens": 109791,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15450,8 +15450,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 623,
-          "tokens": 103359,
+          "endLine": 625,
+          "tokens": 104019,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15462,8 +15462,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 624,
-          "endLine": 627,
+          "startLine": 626,
+          "endLine": 629,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -84319,17 +84319,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 647341,
-      "lines": 17495,
-      "sha256": "e9bd4e2fd962fce4e389e06f3c55a58fdcfba0d4985f61a60d4ecc22d3b47b64",
+      "tokens": 647815,
+      "lines": 17496,
+      "sha256": "23de556f5a9a42192e7f806699d395a255c698f6c565a4780138493c34651a4e",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17496,
-          "tokens": 647324,
+          "endLine": 17497,
+          "tokens": 647798,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105853,8 +105853,8 @@
           "anchor": "§WXG-T-1353",
           "level": 2,
           "startLine": 17449,
-          "endLine": 17454,
-          "tokens": 415,
+          "endLine": 17455,
+          "tokens": 889,
           "summary": "目标与范围：独立表现美化轨（Base 510c5c61eed5cdd16b0ed0fd8cfab4d007590788，",
           "keywords": [
             "WXG",
@@ -105864,8 +105864,8 @@
         {
           "anchor": "§WXG-T-1354",
           "level": 2,
-          "startLine": 17455,
-          "endLine": 17461,
+          "startLine": 17456,
+          "endLine": 17462,
           "tokens": 554,
           "summary": "目标与范围：独立 Figma UI 切图轨（Base 4b93577fa6f79da10c937e15992c029f7",
           "keywords": [
@@ -105878,8 +105878,8 @@
         {
           "anchor": "§WXG-T-1355",
           "level": 2,
-          "startLine": 17462,
-          "endLine": 17476,
+          "startLine": 17463,
+          "endLine": 17477,
           "tokens": 1238,
           "summary": "名称：beads·音频音效轨：定格沙漏与学徒晋升手作真采样批 · 状态：✅ 完成（2026-12-21 · 二次盲审 P",
           "keywords": [
@@ -105890,8 +105890,8 @@
         {
           "anchor": "§WXG-T-1356",
           "level": 2,
-          "startLine": 17477,
-          "endLine": 17481,
+          "startLine": 17478,
+          "endLine": 17482,
           "tokens": 324,
           "summary": "目标与范围：Wave 3 · 2A 期纯工程代码（依赖 WXG-T-1359 Wave 2-B 完结，消费 WXG-T-",
           "keywords": [
@@ -105902,8 +105902,8 @@
         {
           "anchor": "§WXG-T-1357",
           "level": 2,
-          "startLine": 17482,
-          "endLine": 17486,
+          "startLine": 17483,
+          "endLine": 17487,
           "tokens": 181,
           "summary": "目标与范围：Wave 4 · 3 期纯工程代码（依赖 WXG-T-1356，紧接 2A 提前回收早期豆子；程序化 0 P",
           "keywords": [
@@ -105914,8 +105914,8 @@
         {
           "anchor": "§WXG-T-1358",
           "level": 2,
-          "startLine": 17487,
-          "endLine": 17491,
+          "startLine": 17488,
+          "endLine": 17492,
           "tokens": 144,
           "summary": "目标与范围：Wave 5 · 2B 期纯工程代码（依赖 WXG-T-1356 经济读数；0 Figma / 0 新音效；",
           "keywords": [
@@ -105927,8 +105927,8 @@
         {
           "anchor": "§WXG-T-1359",
           "level": 2,
-          "startLine": 17492,
-          "endLine": 17496,
+          "startLine": 17493,
+          "endLine": 17497,
           "tokens": 419,
           "summary": "目标与范围：Wave 2-B · 1 期视图与壳层总装（用户 2026-12-21 拍板 Q1=A 拆出；强依赖 WXG",
           "keywords": [
@@ -105940,9 +105940,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 203110,
+      "tokens": 203255,
       "lines": 632,
-      "sha256": "56ab6c8ec37aa6144e6603c87c6d05e8e1838881e481c022c2d70d432ca17d63",
+      "sha256": "c71eb52f1b1042253eff909908c2d421004142eb308939580a3f545c049aa6e4",
       "tier": "hot",
       "sections": [
         {
@@ -105950,7 +105950,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 633,
-          "tokens": 203102,
+          "tokens": 203246,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -167104,17 +167104,17 @@
     },
     {
       "path": "production/specs/beads-v4-iron-ritual-and-view-lod/checklist.md",
-      "tokens": 642,
-      "lines": 24,
-      "sha256": "549674b7daaac25f8fdf305d48ee6739fdda7a8784f25ba770acb3c671dff8a7",
+      "tokens": 1047,
+      "lines": 29,
+      "sha256": "738545566a829bbdf7a7f9d4b56411ef4eb5bfb0129fefdd02e60f0f6c82c806",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 独立美化轨 · v4.6 过关烫豆四拍仪式与视图防线",
           "level": 1,
           "startLine": 1,
-          "endLine": 25,
-          "tokens": 618,
+          "endLine": 30,
+          "tokens": 1023,
           "summary": "关联：production/specs/beads-v4-iron-ritual-and-view-lod/spec.m",
           "keywords": [
             "Checklist",
@@ -167130,15 +167130,15 @@
           "level": 2,
           "startLine": 5,
           "endLine": 9,
-          "tokens": 152,
-          "summary": "[ ] 全部改动严格落在 spec.md §4 白名单内（零触碰 systems-index.md、tuning/gam",
+          "tokens": 182,
+          "summary": "[x] 全部改动严格落在 spec.md §4 白名单内（含用户授权扩白名单的 wxg-t-211-s3-seal.js",
           "keywords": [
             "§4",
             "spec",
-            "systems",
-            "index",
-            "tuning",
-            "gam"
+            "wxg",
+            "seal",
+            "白名单与工程",
+            "铁律"
           ]
         },
         {
@@ -167146,8 +167146,8 @@
           "level": 2,
           "startLine": 10,
           "endLine": 17,
-          "tokens": 215,
-          "summary": "[ ] M4 四拍总长 1650ms、280ms 起可快进、ironFused@1020ms、onIronDing@12",
+          "tokens": 241,
+          "summary": "[x] M4 四拍总长 1650ms、280ms 起可快进、ironFused@1020ms、onIronDing@12",
           "keywords": [
             "ironFused",
             "onIronDing",
@@ -167159,8 +167159,8 @@
           "level": 2,
           "startLine": 18,
           "endLine": 25,
-          "tokens": 193,
-          "summary": "[ ] docs/architecture/ui-architecture-beads.md §12 先登后采完成，wx",
+          "tokens": 343,
+          "summary": "[x] docs/architecture/ui-architecture-beads.md §12 先登后采完成，wx",
           "keywords": [
             "§12",
             "docs",
@@ -167168,6 +167168,22 @@
             "beads",
             "金样",
             "门禁与收尾"
+          ]
+        },
+        {
+          "anchor": "§4 独立盲审结案记录（2026-12-21 · Neon）",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 30,
+          "tokens": 182,
+          "summary": "审阅演进：一轮 311ee94dd 盲审 FAIL 追加 T-Fix-01..04（7154800b9）→ 返工提交 4",
+          "keywords": [
+            "Neon",
+            "ee94dd",
+            "FAIL",
+            "Fix",
+            "独立盲审结案",
+            "记录"
           ]
         }
       ]
@@ -167379,17 +167395,17 @@
     },
     {
       "path": "production/specs/beads-v4-iron-ritual-and-view-lod/tasks.md",
-      "tokens": 1688,
-      "lines": 63,
-      "sha256": "7e3ea0692563446fcdd45218364b464198a66bebbc64fa356b9d35b70bde170a",
+      "tokens": 3666,
+      "lines": 97,
+      "sha256": "4374889a5d232e923c4a98048f76f3be706b0a59ab7bc1af93b987a41e736b34",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 独立美化轨 · v4.6 过关烫豆四拍仪式与视图防线",
           "level": 1,
           "startLine": 1,
-          "endLine": 64,
-          "tokens": 1665,
+          "endLine": 98,
+          "tokens": 3643,
           "summary": "关联 Spec：production/specs/beads-v4-iron-ritual-and-view-lod/s",
           "keywords": [
             "Tasks",
@@ -167418,8 +167434,8 @@
           "level": 2,
           "startLine": 15,
           "endLine": 54,
-          "tokens": 1149,
-          "summary": "[ ] Task 1: 四拍时序常量、材质融釉分流与音效触发帧",
+          "tokens": 1268,
+          "summary": "[x] Task 1: 四拍时序常量、材质融釉分流与音效触发帧",
           "keywords": [
             "Tasks",
             "Task"
@@ -167442,8 +167458,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 61,
-          "endLine": 64,
-          "tokens": 38,
+          "endLine": 98,
+          "tokens": 1897,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
