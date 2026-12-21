@@ -854,7 +854,7 @@ describe('Scenario 3 · InterstitialPacer 纯频控单测（spec §6-3 上半）
     seeded.recordNormalClear();
     expect(seeded.evaluate(), '账号历史已达标 ⇒ 只看间隔门').toEqual({ allowed: true });
     // 冻结常量锚（数值漂移先看这里）
-    expect(INTERSTITIAL_MIN_CLEARS).toBe(3);
+    expect(INTERSTITIAL_MIN_CLEARS).toBe(9);
     expect(INTERSTITIAL_LEVEL_INTERVAL).toBe(2);
     expect(INTERSTITIAL_COOLDOWN_SEC).toBe(180);
   });
@@ -878,9 +878,13 @@ describe('Scenario 3 · BeadsShell 集成（spec §6-3 下半）', () => {
     ).toBe(true);
   });
 
-  it('满 3 关矩阵：interval → allowed 展示 → markShown 后 cooldown；拒绝/失败流转不阻断', async () => {
-    const r = shellRig({ levelCount: 4, initialScreen: 'play', seedStars: [3, 3, 3, 0] });
-    // totalClears 初值 = 3（星账）；第 1 关过关 ⇒ sinceLast=1 → interval
+  it('满 9 关矩阵：interval → allowed 展示 → markShown 后 cooldown；拒绝/失败流转不阻断', async () => {
+    const r = shellRig({
+      levelCount: 10,
+      initialScreen: 'play',
+      seedStars: [3, 3, 3, 3, 3, 3, 3, 3, 3, 0],
+    });
+    // totalClears 初值 = 9（星账，已达 §3.11 v2.36 新手保护门槛）；第 1 关过关 ⇒ sinceLast=1 → interval
     r.clearCurrent();
     r.tapNext();
     expect(r.ads.interstitialCalls).toEqual([]);
@@ -892,11 +896,12 @@ describe('Scenario 3 · BeadsShell 集成（spec §6-3 下半）', () => {
     r.ads.settleInterstitial(true);
     await flush();
     expect(r.iaa.some((e) => e.type === 'iaa:interstitial' && e.payload.shown === true && e.payload.reason === 'shown')).toBe(true);
-    // markShown 后：第 3 关 → interval；第 4 关（通关腿）→ cooldown
+    // markShown 后：第 3 关 → interval；末关（通关腿）→ cooldown
     r.clearCurrent();
     r.tapNext();
     expect(r.ads.interstitialCalls).toHaveLength(1);
     expect(r.iaa.at(-1)?.payload.reason).toBe('interval');
+    r.shell.play.goToLevel(9); // 跳到关表末关（levelCount = 10）
     r.clearCurrent(); // 末关 → finish
     r.tapNext();
     expect(r.shell.play.phase, '插屏评估不得阻断通关流转').toBe('finish');
@@ -1045,8 +1050,13 @@ describe('Scenario 4 · 全点位 AnalyticsPort 转化漏斗（spec §6-4）', (
   });
 
   it('material-trial 与 natural-break 经壳层透传（复用 Scenario 2/3 壳腿）', async () => {
-    const r = shellRig({ levelCount: 3, initialScreen: 'play', seedStars: [3, 3, 3], seedMeta: { coins: 0 } });
-    // natural-break：过关点下一关 ⇒ interval 评估透传
+    const r = shellRig({
+      levelCount: 10,
+      initialScreen: 'play',
+      seedStars: [3, 3, 3, 3, 3, 3, 3, 3, 3, 0],
+      seedMeta: { coins: 0 },
+    });
+    // natural-break：过关点下一关 ⇒ interval 评估透传（totalClears 初值 = 9 已过新手保护门）
     r.clearCurrent();
     r.tapNext();
     await flush();

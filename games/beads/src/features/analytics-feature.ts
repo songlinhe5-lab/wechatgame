@@ -101,6 +101,9 @@ export class AnalyticsFeature implements GameFeature<BeadsFeatureContext> {
     sub('hint_triggered', iaaParams);
     sub('level_fail_reason', iaaParams);
     sub('arc_gate_blocked', iaaParams);
+
+    // `[WXG-T-1351 · spec §2.6]` 学徒晋升漏斗事件转发（复用扁平基元过滤器）。
+    sub('apprentice_rank_up', iaaParams);
   }
 
   dispose(): void {

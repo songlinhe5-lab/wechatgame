@@ -184,6 +184,19 @@ export interface BeadsMeta extends SaveDocument {
     dailyPrepWeeklyStep: number;
     /** `[WXG-T-1333]` 本日已计周宝箱步进的日期键（防同日重复步进）；`''` = 未计。 */
     dailyPrepWeeklyStampedDate: string;
+    /**
+     * `[WXG-T-1351]` 学徒阶位落档（`0..4`；老档缺省 `undefined`，运行态由
+     * `resolveApprenticeRank` 派生且单调不降阶）。扁平追加、**不升 `META_SAVE_VERSION`**。
+     */
+    apprenticeRank?: 0 | 1 | 2 | 3 | 4;
+    /** `[WXG-T-1351]` A00 学徒茶歇是否已发（一次性 +2 心；缺省 `false`）。 */
+    teaBreakGranted?: boolean;
+    /** `[WXG-T-1351]` 局内引导轻气泡已看位掩码（非负整数，缺省 `0`）。 */
+    seenGuideMask?: number;
+    /** `[WXG-T-1351]` 回厅单槽通知已看位掩码（非负整数，缺省 `0`）。 */
+    seenNoticeMask?: number;
+    /** `[WXG-T-1351]` 道具首赠已领位掩码（非负整数，缺省 `0`）。 */
+    firstGiftMask?: number;
 }
 
 /** 昵称最大字符数（`[WXG-T-1265]` spec §3.1；按字符截断，不拆代理对）。 */
@@ -289,6 +302,11 @@ export function defaultBeadsMeta(): BeadsMeta {
         dailyPrepSwappedSlot: -1,
         dailyPrepWeeklyStep: 0,
         dailyPrepWeeklyStampedDate: '',
+        apprenticeRank: undefined,
+        teaBreakGranted: false,
+        seenGuideMask: 0,
+        seenNoticeMask: 0,
+        firstGiftMask: 0,
     };
 }
 
@@ -385,6 +403,13 @@ function cleanSwappedSlot(value: unknown): number {
     return value === 0 || value === 1 || value === 2 ? value : -1;
 }
 
+/** `[WXG-T-1351]` 学徒阶位钳位：有限数取整并钳 `[0, 4]`；缺失 / 非数 ⇒ `undefined`（老档语义）。 */
+function cleanApprenticeRank(value: unknown): 0 | 1 | 2 | 3 | 4 | undefined {
+    if (typeof value !== 'number' || !Number.isFinite(value)) return undefined;
+    const clamped = Math.max(0, Math.min(4, Math.floor(value)));
+    return clamped as 0 | 1 | 2 | 3 | 4;
+}
+
 /** 基本值元组逐位比较（用于三槽数组的 `changed` 对账）。 */
 function sameTuple(raw: unknown, next: readonly (string | number | boolean)[]): boolean {
     if (!Array.isArray(raw) || raw.length !== next.length) return false;
@@ -450,6 +475,13 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
     const dailyPrepWeeklyStep = Math.min(DAILY_PREP_WEEKLY_TARGET, int(raw['dailyPrepWeeklyStep'], 0));
     const dailyPrepWeeklyStampedDate = str(raw['dailyPrepWeeklyStampedDate'], '');
 
+    // `[WXG-T-1351]` 学徒 / 引导 5 可选字段：老档缺失回落默认，脏值逐字段钳位。
+    const apprenticeRank = cleanApprenticeRank(raw['apprenticeRank']);
+    const teaBreakGranted = flag(raw['teaBreakGranted']);
+    const seenGuideMask = int(raw['seenGuideMask'], 0);
+    const seenNoticeMask = int(raw['seenNoticeMask'], 0);
+    const firstGiftMask = int(raw['firstGiftMask'], 0);
+
     const meta: BeadsMeta = {
         version: META_SAVE_VERSION,
         // §3.14 v1.99：广告加心可突破上限 ⇒ 装载上界 = 上限 + 单日理论最大加心量
@@ -498,6 +530,12 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
         dailyPrepSwappedSlot,
         dailyPrepWeeklyStep,
         dailyPrepWeeklyStampedDate,
+        // `[WXG-T-1351]` 学徒 / 引导 5 可选字段（不升 `META_SAVE_VERSION`）。
+        apprenticeRank,
+        teaBreakGranted,
+        seenGuideMask,
+        seenNoticeMask,
+        firstGiftMask,
     };
 
     const changed =
@@ -540,7 +578,12 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
         !sameTuple(raw['dailyPrepClaimed'], meta.dailyPrepClaimed) ||
         raw['dailyPrepSwappedSlot'] !== meta.dailyPrepSwappedSlot ||
         raw['dailyPrepWeeklyStep'] !== meta.dailyPrepWeeklyStep ||
-        raw['dailyPrepWeeklyStampedDate'] !== meta.dailyPrepWeeklyStampedDate;
+        raw['dailyPrepWeeklyStampedDate'] !== meta.dailyPrepWeeklyStampedDate ||
+        raw['apprenticeRank'] !== meta.apprenticeRank ||
+        raw['teaBreakGranted'] !== meta.teaBreakGranted ||
+        raw['seenGuideMask'] !== meta.seenGuideMask ||
+        raw['seenNoticeMask'] !== meta.seenNoticeMask ||
+        raw['firstGiftMask'] !== meta.firstGiftMask;
 
     return { meta, changed };
 }

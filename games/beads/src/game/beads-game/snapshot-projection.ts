@@ -144,6 +144,10 @@ export interface SnapshotSource {
     readonly urgentVisual: boolean;
     /** `[WXG-T-1349 · spec §3.4]` 提示强度档（真源 = `BeadsGame` 现役修饰器/升档态）。 */
     readonly hintStyleTier: HintStyleTier;
+    /** `[WXG-T-1351]` 学徒阶位（0..4）/ 当前局内引导位（-1 无）/ 道具栏可见门（默认 true）。 */
+    readonly apprenticeRank: number;
+    readonly activeInRunGuideId: number;
+    readonly powerupBarVisible: boolean;
     /** 激励入口可用态（WXG-T-470）：宿主无真广告位 ⇒ false ⇒ 复活钮隐藏。 */
     readonly reviveAdUsable: boolean;
     readonly clearCoins: ClearCoinGrant | null;
@@ -310,6 +314,10 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
     s.remainingUnplaced = src.grid.misplacedCount + src.tray.holdingCount;
     s.fillableTotal = src.grid.fillableTotal;
     s.hintStyleTier = src.hintStyleTier;
+    // `[WXG-T-1351]` Wave 2-B 视图只读字段：学徒阶 / 当前局内引导位 / 道具栏可见门。
+    s.apprenticeRank = src.apprenticeRank;
+    s.activeInRunGuideId = src.activeInRunGuideId;
+    s.powerupBarVisible = src.powerupBarVisible;
 
     // Grid cells (rebuild the flat buffer only when dimensions change).
     const cellsNeeded = src.grid.rows * src.grid.cols;

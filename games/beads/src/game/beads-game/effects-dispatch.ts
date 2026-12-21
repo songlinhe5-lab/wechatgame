@@ -45,6 +45,8 @@ import {
   AUDIO_CLIP_TIMEUP,
   AUDIO_CLIP_TRAY_FULL,
   AUDIO_CLIP_URGENT_BEAT,
+  // `[WXG-T-1351 · spec §2.6]` 学徒晋升 / 毕业出师音（WXG-T-1355 资产）。
+  AUDIO_CLIP_APPRENTICE_RANKUP,
   // [WXG-T-1290 · v2.25] 三道具专属音分流纯函数（未知/旧类型兜底 `sfx_powerup`，K-053）。
   powerupClipForType,
   AUDIO_NORMAL_COMBO_MILESTONE_RATE,
@@ -264,6 +266,8 @@ export function attachAudioCues(
     // 19-clip 闭合集内（audio-events §1 未删行，音频域文件本单禁改）。
     bus.on('tray:full', () => sfx(AUDIO_CLIP_TRAY_FULL)),
     bus.on('sprint:stage', () => sfx(AUDIO_CLIP_STAGE)),
+    // `[WXG-T-1351 · spec §2.6]` 学徒阶晋升 / 毕业出师事件 → 暖木风铃小和弦。
+    bus.on('apprentice:rankup', () => sfx(AUDIO_CLIP_APPRENTICE_RANKUP)),
     // [WXG-T-1185 · Q3=A] 结束边界音：归零边沿（game-over onEnter）恰 1 次中性「时间到」
     // 双音（普通关 + 冲刺终局同边沿，零分支；状态机天然单次 ⇒ 限流 0，判例 = iron_steam）。
     // 触觉 `level:failed → warning`（L71 表）逐字不动；心跳停拍时序（A05-12）零改动。

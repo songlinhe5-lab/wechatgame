@@ -73,9 +73,10 @@ export interface BoardTapRouterHost {
   /**
    * `[WXG-T-1349 · spec §3.6]` 点 `PUZZLE_BAND` 内 `void` 空白底面 ⇒ 静默取消选中
    * （`armDeselectDrop` 110ms 缓落，零事件 / 零音效 / 零动作计量）。
-   * @returns true = 已消费（原先有锚）；false = 无锚，调用方续走既有 5c 口径。
+   * `[WXG-T-1351 · spec §2.5 Delta-2]` 透传点击坐标 `(tapX, tapY)` 供宿主保护带校验。
+   * @returns true = 已消费（原先有锚）；false = 无锚 / 保护带内吸收，调用方续走既有 5c 口径。
    */
-  cancelSelectionOnVoid(): boolean;
+  cancelSelectionOnVoid(tapX?: number, tapY?: number): boolean;
   /**
    * [WXG-T-1153 · TODO-FLOW-06] 盘内直填确认落盘且守恒核验通过 ⇒ 回调宿主（引导退场门）。
    * [WXG-T-1286 · spec §3.3] 扩展 3 个可选参（向后兼容）：`lastRow/lastCol` = 本批最后
@@ -143,7 +144,7 @@ export class BoardTapRouter {
    *    反馈通道**已落码**（WXG-T-152 / `assets-spec §1.6.7`）⇒ 出口接 `_armDeniedFx`
    *    （scale 1.00→0.96→1.00 + `sfx_denied`；**零事件零状态写**红线不变）。
    */
-  routeGridCell(row: number, col: number): void {
+  routeGridCell(row: number, col: number, tapX?: number, tapY?: number): void {
     const anchor = this._host.boardSelected;
     // [WXG-T-1151 · TODO-FLOW-05 DEC-1 2C] 二次轻点已抬起锚珠 = 取回减税出口（触摸路由层）。
     if (anchor && anchor.row === row && anchor.col === col) {
@@ -172,7 +173,7 @@ export class BoardTapRouter {
     // `[WXG-T-1349 · spec §3.6]` `void` 空白底面 + 存在选中锚 ⇒ 先静默取消选中（优先于
     // denied 反馈）；无锚 ⇒ 本次不算有效操作，续走既有 5c。
     const tapped = this._host.grid.cell(row, col);
-    if (tapped && tapped.void && this._host.cancelSelectionOnVoid()) return;
+    if (tapped && tapped.void && this._host.cancelSelectionOnVoid(tapX, tapY)) return;
     this._host.armDenied(row, col);
     // 已就位珠 / 锁定格属于盲点计数集（仅无选中态；有锚时走不上本行也算无效点击）。
     if (anchor === null && this._host.tray.selectedSlot < 0) this._host.noteBlindTap();

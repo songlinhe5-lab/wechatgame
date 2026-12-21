@@ -270,13 +270,26 @@ export function evaluateStampUnlockIds(
 const DAILY_PREP_HASH_PREFIX = 'beads-daily-prep-v1:';
 
 /**
+ * `[WXG-T-1351]` 备料单解锁过滤（可选）：未传时 `pickDailyPrepTasks` 逐字节等价现网。
+ * - `dailyUnlocked === false` ⇒ 剔除 `prep_daily_1`（未开每日特供）；
+ * - `threeStarCount < 3` ⇒ 剔除 `prep_artisan_1`（匠人订单未开）；
+ * - 其余缺省 / `undefined` 视为不过滤；过滤后仍按洗牌序确定性取前 3 条（第 4 条作换槽备选）。
+ */
+export interface DailyPrepUnlockFilter {
+    readonly dailyUnlocked?: boolean;
+    readonly threeStarCount?: number;
+}
+
+/**
  * 基于 `fnv1a32('beads-daily-prep-v1:' + normalizeDateKey(dateKey) ?? dateKey)` 的
  * 确定性洗牌取前 3 条（3 条互异）；`swappedSlot ∈ {0,1,2}` 时该槽替换为第 4 条
  * （保证替换后 3 条仍互异且确定）。零 `Math.random`（L4）。
+ * `[WXG-T-1351]` 可选 `filter`：按解锁状态剔除条目后确定性顺延取前 3 条。
  */
 export function pickDailyPrepTasks(
   dateKey: string,
   swappedSlot = -1,
+  filter?: DailyPrepUnlockFilter,
 ): readonly [DailyPrepTaskDef, DailyPrepTaskDef, DailyPrepTaskDef] {
   const key = normalizeDateKey(dateKey) ?? dateKey;
   let state = fnv1a32(DAILY_PREP_HASH_PREFIX + key) >>> 0;
@@ -287,6 +300,21 @@ export function pickDailyPrepTasks(
     const tmp = order[i]!;
     order[i] = order[j]!;
     order[j] = tmp;
+  }
+  if (filter) {
+    const dropDaily = filter.dailyUnlocked === false;
+    const dropArtisan = filter.threeStarCount !== undefined && filter.threeStarCount < 3;
+    if (dropDaily || dropArtisan) {
+      const kept: DailyPrepTaskDef[] = [];
+      for (let i = 0; i < order.length; i += 1) {
+        const task = order[i]!;
+        if (dropDaily && task.id === 'prep_daily_1') continue;
+        if (dropArtisan && task.id === 'prep_artisan_1') continue;
+        kept.push(task);
+      }
+      order.length = 0;
+      for (let i = 0; i < kept.length; i += 1) order.push(kept[i]!);
+    }
   }
   const a = order[0]!;
   const b = order[1]!;
@@ -337,8 +365,9 @@ export function buildDailyPrepViewData(
   swappedSlot: number,
   weeklyStep: number,
   canSwapAdUsable: boolean,
+  filter?: DailyPrepUnlockFilter,
 ): DailyPrepViewData {
-  const defs = pickDailyPrepTasks(dateKey, swappedSlot);
+  const defs = pickDailyPrepTasks(dateKey, swappedSlot, filter);
   const tasks: DailyPrepTaskView[] = [];
   let hasOpenSlot = false;
   for (let i = 0; i < DAILY_PREP_TASK_COUNT; i += 1) {

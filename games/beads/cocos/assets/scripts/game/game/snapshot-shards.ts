@@ -54,6 +54,8 @@ export const PLAY_SHARD_FIELDS = [
     // `[WXG-T-1349 · spec §3.4]` 告急视觉段（`+2s` 迟滞）/ 残局统一口径 / 提示强度档
     //（真源 = `BeadsGame` ⇒ play 片；视图消费归 Wave 1-B）。
     'urgentVisual', 'urgentSprint', 'remainingUnplaced', 'fillableTotal', 'hintStyleTier',
+    // `[WXG-T-1351]` 学徒阶 / 局内引导位 / 道具栏可见门（真源 = `BeadsGame` / `InRunGuideGate` ⇒ play 片；视图消费归 Wave 2-B）。
+    'apprenticeRank', 'activeInRunGuideId', 'powerupBarVisible',
     // `[WXG-T-1173]` 闲置选珠提示（选锚区同源 ⇒ play 片）。
     'idleHintCount', 'idleHintRows', 'idleHintCols', 'idleHintSlots',
     'powerupFreeUses', 'powerupAdUsable', 'powerupHint',

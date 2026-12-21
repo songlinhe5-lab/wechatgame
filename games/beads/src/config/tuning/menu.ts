@@ -299,6 +299,26 @@ export const SIGNIN_REWARDS: readonly { coins: number; hearts: number }[] = [
  */
 export const CLEAR_COIN_FIRST: readonly number[] = [20, 30, 40];
 export const CLEAR_COIN_FIRST_BOSS: readonly number[] = [40, 60, 80];
+/**
+ * **前 3 章学徒期梯次首通豆**（systems-index §3.14 v2.33；WXG-T-1351 落码）：
+ * 索引 = `arcIndex`（0 = A00 / 1 = A01 / 2 = A02），每组 `[普通, Boss]`，档位口径同
+ * `CLEAR_COIN_FIRST[_BOSS]`（1★/2★/3★ 逐档累进）。A03+ 或未传 `arcIndex` 回退正篇表。
+ */
+export const CLEAR_COIN_FIRST_BY_ARC: readonly (readonly [readonly number[], readonly number[]])[] = [
+    [[10, 15, 20], [20, 30, 40]],
+    [[15, 20, 25], [30, 40, 50]],
+    [[15, 25, 35], [30, 50, 70]],
+];
+/** 按章取首通豆档位表；`arcIndex` 缺省 / A03+ 回退冻结正篇 `CLEAR_COIN_FIRST[_BOSS]`。 */
+export function firstClearCoinTable(
+    arcIndex: number | undefined,
+    isBoss: boolean,
+): readonly number[] {
+    if (arcIndex !== undefined && arcIndex >= 0 && arcIndex < CLEAR_COIN_FIRST_BY_ARC.length) {
+        return CLEAR_COIN_FIRST_BY_ARC[arcIndex][isBoss ? 1 : 0];
+    }
+    return isBoss ? CLEAR_COIN_FIRST_BOSS : CLEAR_COIN_FIRST;
+}
 /** **复刷奖励**（已通关过）：普通 / Boss。用户 2026-10-26：「每盘奖励还是恢复到 5/10」。 */
 export const CLEAR_COIN_REPLAY_NORMAL = 5;
 export const CLEAR_COIN_REPLAY_BOSS = 10;

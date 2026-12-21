@@ -24,8 +24,6 @@
 import { SaveManager, type Storage } from '@wxgame/framework';
 import {
     BEAD_STYLE_PRICES_COINS,
-    CLEAR_COIN_FIRST,
-    CLEAR_COIN_FIRST_BOSS,
     CLEAR_COIN_REPLAY_BOSS,
     CLEAR_COIN_REPLAY_CAPPED_BOSS,
     CLEAR_COIN_REPLAY_CAPPED_NORMAL,
@@ -56,6 +54,7 @@ import {
     DAILY_PREP_TASK_COUNT,
     DAILY_PREP_WEEKLY_TARGET,
     DAILY_PREP_WEEKLY_CHEST_COINS,
+    firstClearCoinTable,
     type ShopCatStyleSet,
     type DailyPrepTaskKind,
 } from '../config/tuning.js';
@@ -64,8 +63,11 @@ import {
     buildStampsViewData,
     computeDailyClearProgress,
     effectiveDailyStreak,
+    evaluateStampUnlockIds,
     pickDailyPrepTasks,
     type DailyClearOutcome,
+    type DailyPrepUnlockFilter,
+    type StampEvalFacts,
 } from '../systems/daily-challenge.js';
 import {
     META_MIGRATIONS,
@@ -194,6 +196,10 @@ export class MetaState {
     private _dailyPrepSwappedSlot: number;
     private _dailyPrepWeeklyStep: number;
     private _dailyPrepWeeklyStampedDate: string;
+    /** `[WXG-T-1351]` A00 学徒茶歇是否已发（真源 = `BeadsMeta.teaBreakGranted`）。 */
+    private _teaBreakGranted: boolean;
+    /** `[WXG-T-1351]` L09 前暂存的印章判定事实（只记不发；`flushDeferredStamps` 追溯消费）。 */
+    private _deferredStampFacts: StampEvalFacts | null = null;
 
     constructor(options: MetaStateOptions) {
         this._clock = options.clock;
@@ -250,6 +256,7 @@ export class MetaState {
         this._dailyPrepSwappedSlot = d.dailyPrepSwappedSlot;
         this._dailyPrepWeeklyStep = d.dailyPrepWeeklyStep;
         this._dailyPrepWeeklyStampedDate = d.dailyPrepWeeklyStampedDate;
+        this._teaBreakGranted = d.teaBreakGranted ?? false;
         // 首次装载（anchor=0）以当前时刻起步，避免把「出厂到现在」误算成离线恢复。
         if (this._anchor === 0) this._anchor = this._clock();
     }
@@ -301,6 +308,7 @@ export class MetaState {
         this._dailyPrepSwappedSlot = d.dailyPrepSwappedSlot;
         this._dailyPrepWeeklyStep = d.dailyPrepWeeklyStep;
         this._dailyPrepWeeklyStampedDate = d.dailyPrepWeeklyStampedDate;
+        this._teaBreakGranted = d.teaBreakGranted ?? false;
         this._emit('wallet:changed', { coins: this._coins });
         this._emit('stamina:changed', { cur: this._cur, max: STAMINA_MAX });
     }
@@ -747,6 +755,43 @@ export class MetaState {
         return { newlyUnlocked, rewardCoins };
     }
 
+    /**
+     * `[WXG-T-1351]` L09 印章门控评估（壳层可替代 `evaluateStampUnlockIds + unlockStamps`）：
+     * - `stampsUnlocked === false`（L09 前）⇒ 只记事实、不发豆、不标已解锁，返回空结果；
+     * - `stampsUnlocked === true`（L09 已开）⇒ 立即追溯 `flushDeferredStamps(facts)` 并返回解锁结果。
+     * 缺省 / 旧调用路径仍走 `unlockStamps`，现网行为零变化。
+     */
+    evaluateStampsWithGate(
+        facts: StampEvalFacts,
+        stampsUnlocked: boolean,
+    ): { readonly newlyUnlocked: readonly string[]; readonly rewardCoins: number } {
+        if (!stampsUnlocked) {
+            this._deferredStampFacts = facts;
+            return { newlyUnlocked: [], rewardCoins: 0 };
+        }
+        return this._flushStamps(facts);
+    }
+
+    /**
+     * `[WXG-T-1351]` 开启 L09 当刻一次性追溯解锁发豆：消费暂存的判定事实（`facts` 缺省用
+     * 门控期间最后记录的事实），返回新解锁 id 列表供回厅通知入队。已解锁项不重复发豆。
+     */
+    flushDeferredStamps(facts?: StampEvalFacts): readonly string[] {
+        const source = facts ?? this._deferredStampFacts;
+        if (!source) return [];
+        return this._flushStamps(source).newlyUnlocked;
+    }
+
+    private _flushStamps(
+        facts: StampEvalFacts,
+    ): { readonly newlyUnlocked: readonly string[]; readonly rewardCoins: number } {
+        this._deferredStampFacts = null;
+        const ids = evaluateStampUnlockIds(facts, new Set(this._unlockedStamps));
+        if (ids.length === 0) return { newlyUnlocked: [], rewardCoins: 0 };
+        const res = this.unlockStamps(ids);
+        return { newlyUnlocked: res.newlyUnlocked, rewardCoins: res.rewardCoins };
+    }
+
     /** 标记全部新印章已读：非空才清空 `unreadStampIds` 并写档（零写档幂等）。 */
     markStampsRead(): void {
         if (this._unreadStamps.size === 0) return;
@@ -930,7 +975,7 @@ export class MetaState {
     }
 
     /** 每日备料单只读视图投影（`P3-C1` 冻结 `DailyPrepViewData`）；跨日只读投影当日空态。 */
-    getDailyPrepViewData(canSwapAdUsable: boolean): DailyPrepViewData {
+    getDailyPrepViewData(canSwapAdUsable: boolean, filter?: DailyPrepUnlockFilter): DailyPrepViewData {
         const today = this.todayDateKey;
         if (this._dailyPrepDate !== today) {
             return buildDailyPrepViewData(
@@ -940,6 +985,7 @@ export class MetaState {
                 -1,
                 this._dailyPrepWeeklyStep,
                 canSwapAdUsable,
+                filter,
             );
         }
         return buildDailyPrepViewData(
@@ -949,6 +995,7 @@ export class MetaState {
             this._dailyPrepSwappedSlot,
             this._dailyPrepWeeklyStep,
             canSwapAdUsable,
+            filter,
         );
     }
 
@@ -1048,6 +1095,30 @@ export class MetaState {
     }
 
     /**
+     * `[WXG-T-1351]` 新手体力护航：普通关 `levelIndex < 3`（L01–L03）返 `false`（免扣体力），
+     * 其余返回 `true`。纯判定、零副作用。
+     */
+    shouldChargeStartStamina(levelIndex: number): boolean {
+        return levelIndex >= 3;
+    }
+
+    /**
+     * `[WXG-T-1351]` A00 学徒茶歇：仅当 `inArc0 && !teaBreakGranted && stamina <= 5` 时
+     * 一次性赠 **+2 心**（允许软溢出至 `STAMINA_CUR_CEIL`，不吞恢复锚点），置
+     * `teaBreakGranted = true` 落盘并发 `stamina:changed`；其余返回 `false` 零副作用。
+     */
+    tryGrantApprenticeTeaBreak(inArc0: boolean): boolean {
+        if (!inArc0 || this._teaBreakGranted || this._cur > 5) return false;
+        const ceil = STAMINA_MAX + HEART_AD_DAILY_LIMIT * HEART_AD_GAIN;
+        this._cur = Math.min(ceil, this._cur + 2);
+        this._teaBreakGranted = true;
+        this._save.patch({ staminaCur: this._cur, teaBreakGranted: true });
+        this._saveAndNotify();
+        this._emit('stamina:changed', { cur: this._cur, max: STAMINA_MAX });
+        return true;
+    }
+
+    /**
      * 结算按星发豆（§3.14 v1.81「通关首通」获取源落码；用户 2026-10-26 拍板）。
      *
      * 三档口径（每档当场可测）：
@@ -1060,13 +1131,14 @@ export class MetaState {
      *
      * ⛔ 首通腿**不计入**日上限（上限只约束复刷）；跨天归零与签到同口径（{@link dateKey}）。
      */
-    grantClearCoins(stars: number, isBoss: boolean, prevStars: number): ClearCoinGrant {
+    grantClearCoins(stars: number, isBoss: boolean, prevStars: number, arcIndex?: number): ClearCoinGrant {
         const star = Math.max(1, Math.min(STAR_MAX, Math.floor(stars)));
         const prev = Math.max(0, Math.min(STAR_MAX, Math.floor(prevStars)));
         // 首通腿：**每档各发一次**（用户 2026-10-26）⇒ 直接 3★ 首通 = ★☆☆+★★☆+★★★ 三档一起发。
         // 已到过的档不再发；没到过的档逐档补 ⇒ 「1★ 首通、之后 3★」与「直接 3★」总额相同（都是累计 90）。
+        // `[WXG-T-1351]` 前 3 章梯次首通豆：按 `arcIndex` 取 `firstClearCoinTable`（A03+ / 未传回退正篇表）。
         if (star > prev) {
-            const table = isBoss ? CLEAR_COIN_FIRST_BOSS : CLEAR_COIN_FIRST;
+            const table = firstClearCoinTable(arcIndex, isBoss);
             const cum = (n: number): number => {
                 let sum = 0;
                 for (let i = 0; i < n; i += 1) sum += table[i] ?? 0;

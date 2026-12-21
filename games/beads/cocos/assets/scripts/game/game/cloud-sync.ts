@@ -364,6 +364,17 @@ export function mergeBeadsMeta(
     remote.dailyPrepWeeklyStampedDate,
   );
 
+  // `[WXG-T-1351]` 学徒 / 引导 5 可选字段 CRDT：阶位取大（单调不降阶）、
+  // 茶歇 `||`、位掩码按位 `|`（只增不减）。
+  const apprenticeRank =
+    local.apprenticeRank === undefined && remote.apprenticeRank === undefined
+      ? undefined
+      : (Math.max(local.apprenticeRank ?? 0, remote.apprenticeRank ?? 0) as BeadsMeta['apprenticeRank']);
+  const teaBreakGranted = (local.teaBreakGranted ?? false) || (remote.teaBreakGranted ?? false);
+  const seenGuideMask = (local.seenGuideMask ?? 0) | (remote.seenGuideMask ?? 0);
+  const seenNoticeMask = (local.seenNoticeMask ?? 0) | (remote.seenNoticeMask ?? 0);
+  const firstGiftMask = (local.firstGiftMask ?? 0) | (remote.firstGiftMask ?? 0);
+
   const candidate: BeadsMeta = {
     version: 3,
     staminaCur: remoteFresher ? remote.staminaCur : local.staminaCur,
@@ -413,6 +424,12 @@ export function mergeBeadsMeta(
     dailyPrepSwappedSlot,
     dailyPrepWeeklyStep,
     dailyPrepWeeklyStampedDate,
+    // `[WXG-T-1351]` 学徒 / 引导 5 可选字段（见上）。
+    apprenticeRank,
+    teaBreakGranted,
+    seenGuideMask,
+    seenNoticeMask,
+    firstGiftMask,
   };
 
   return normalizeBeadsMeta(candidate).meta;

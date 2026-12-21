@@ -13,9 +13,13 @@ import {
   URGENT_BGM_DUCK_VOLUME,
 } from '../src/config/tuning.js';
 import { createBeadsHarness, simpleTestLevel, type Harness } from './helpers.js';
+import { BeadGrid } from '../src/entities/grid.js';
 import {
+  canTriggerErrorHint,
   clampRunFlowModifiers,
+  isVoidTapBeyondGuardBand,
   resolveRunFlowModifiers,
+  voidGuardBandPx,
   DEFAULT_RUN_FLOW_MODIFIERS,
   FLOW_MODE_POLICY,
   FLOW_MODIFIER_CLAMPS,
@@ -131,6 +135,65 @@ describe('resolveRunFlowModifiers · 模式公平（spec §6 I-1）', () => {
   });
 });
 
+// ────────────────────── `[WXG-T-1351 · spec §2.5]` Wave 1-A 两条核心防线纯函数 ──────────────────────
+
+describe('[WXG-T-1351 · spec §6-2] canTriggerErrorHint 双闸门冷却', () => {
+  it('距有效操作必须 >= 2500ms（即使提示冷却已过）', () => {
+    expect(canTriggerErrorHint(2499, 0, 0, 0, 7000)).toBe(false);
+    expect(canTriggerErrorHint(2500, 0, 0, 0, 7000)).toBe(false); // 提示冷却未过仍拦
+    expect(canTriggerErrorHint(2500, 0, 0, 2, 4500)).toBe(false);
+    expect(canTriggerErrorHint(4500, 0, 0, 2, 4500)).toBe(true);
+    expect(canTriggerErrorHint(9000, 6501, 0, 0, 7000)).toBe(false); // 距有效操作 2499ms
+    expect(canTriggerErrorHint(9000, 6500, 0, 0, 7000)).toBe(true); // 距有效操作 2500ms 且提示冷却已过
+  });
+
+  it('距任意提示 >= max(4500, rank<=1 ? 6000 : locateCooldownMs)，弹出即刷新锚点', () => {
+    // rank 0/1：硬 6000ms
+    expect(canTriggerErrorHint(5999, 0, 0, 0, 4500)).toBe(false);
+    expect(canTriggerErrorHint(6000, 0, 0, 0, 4500)).toBe(true);
+    expect(canTriggerErrorHint(5999, 0, 0, 1, 7000)).toBe(false);
+    expect(canTriggerErrorHint(6000, 0, 0, 1, 7000)).toBe(true);
+    expect(canTriggerErrorHint(6500, 0, 0, 1, 7000)).toBe(true); // rank<=1 不吃 locateCooldownMs
+    // rank >= 2：取 locateCooldownMs（不高于地板时由 4500ms 托底）
+    expect(canTriggerErrorHint(6999, 0, 0, 2, 7000)).toBe(false);
+    expect(canTriggerErrorHint(7000, 0, 0, 2, 7000)).toBe(true);
+    expect(canTriggerErrorHint(4499, 0, 0, 3, 1000)).toBe(false);
+    expect(canTriggerErrorHint(4500, 0, 0, 3, 1000)).toBe(true);
+    expect(canTriggerErrorHint(5500, 0, 0, 3, 5500)).toBe(true);
+    // 距上次提示 < 冷却（即使有效操作早已过 2500ms）⇒ 拦
+    expect(canTriggerErrorHint(9000, 0, 6000, 2, 4500)).toBe(false);
+    expect(canTriggerErrorHint(9000, 0, 4500, 2, 4500)).toBe(true);
+  });
+});
+
+describe('[WXG-T-1351 · spec §6-3] void 保护带纯函数', () => {
+  const { zoom } = { zoom: 20 / 30 };
+
+  it('voidGuardBandPx = min(28, max(14, cell * 1.5))', () => {
+    expect(voidGuardBandPx(20)).toBe(28); // clamp(30, 14, 28)
+    expect(voidGuardBandPx(30)).toBe(28);
+    expect(voidGuardBandPx(10)).toBe(15);
+    expect(voidGuardBandPx(5)).toBe(14);
+  });
+
+  it('isVoidTapBeyondGuardBand：距最近可填格 10px ⇒ false；35px ⇒ true；非有限坐标 ⇒ false', () => {
+    const grid = new BeadGrid(['1.']); // 仅 (0,0) 可填，(0,1) 为 void
+    const layout = gridLayoutFor(2, 1, { zoom, offsetX: 0, offsetY: 0 });
+    expect(layout.cell).toBe(20); // 保护带 = 28px
+    const rightEdge = layout.left + layout.cell;
+    const y = layout.top - layout.cell / 2;
+    expect(isVoidTapBeyondGuardBand(rightEdge + 10, y, grid, layout)).toBe(false); // 10px 带内
+    expect(isVoidTapBeyondGuardBand(rightEdge + 35, y, grid, layout)).toBe(true); // 35px 带外
+    expect(isVoidTapBeyondGuardBand(rightEdge + 28, y, grid, layout)).toBe(true); // 边界 >= 28 放行
+    expect(isVoidTapBeyondGuardBand(rightEdge + 27.9, y, grid, layout)).toBe(false);
+    expect(isVoidTapBeyondGuardBand(Number.NaN, y, grid, layout)).toBe(false);
+    // 斜向欧氏距离：dx=20,dy=20 ⇒ dist≈28.28 >= 28 ⇒ true；dx=19,dy=19 ⇒ ≈26.87 < 28 ⇒ false
+    const top = layout.top;
+    expect(isVoidTapBeyondGuardBand(rightEdge + 20, top + 20, grid, layout)).toBe(true);
+    expect(isVoidTapBeyondGuardBand(rightEdge + 19, top + 19, grid, layout)).toBe(false);
+  });
+});
+
 // ────────────────────── game 级接线（spec §6 剩余场景 · SubTask 3.2/3.3）──────────────────────
 
 /** 直读私有现场（不为测试扩公开 API，先例 = `idle-hint.test.ts::IdleInternals`）。 */
@@ -142,6 +205,9 @@ interface FlowInternals {
   _openingHintMs: number;
   _blindStreak: number;
   _wrongStreak: number;
+  _runClockMs: number;
+  _lastValidActionMs: number;
+  _lastAnyHintMs: number;
   _urgentVisual: boolean;
   _locateCooldownMs: number;
   _timer: { _total: number; _remaining: number };
@@ -320,10 +386,13 @@ describe('[WXG-T-1349 · spec §6] 出错/盲点轻提示与点空白取消', ()
   it('选中态连错 2 次 ⇒ 当场轻标同色空格（第 1 次静默）；计数即清', () => {
     const { h, g } = mkGame('fm-wrong');
     const game = h.game;
+    game.setFlowModifiers({ selectedIdleDelayMs: 10000 }); // 防 4.5s 选中兜底在等待冷却期间抢发
     game.giveTrayBead(2);
     game.giveTrayBead(2);
-    expect(game.selectTraySlot(0)).toBe(true); // 锚 = 色 2
-    h.advance(1 / 60); // 新选中键建档（计数从此累起）
+    expect(game.selectTraySlot(0)).toBe(true); // 锚 = 色 2（t≈0 刷新有效操作时间戳）
+    h.advance(6.1); // 越过双闸门：距提示/有效操作 ≥ 6000ms（rank 0），且未到 10s 兜底
+    expect(g._runClockMs).toBeGreaterThanOrEqual(6000);
+    expect(game.snapshot.locatePulseSource).toBe(0);
     expect(game.tapGridCell(0, 0)).toBe(false); // base1 空格 ⇒ 错色拒填 ①
     expect(g._wrongStreak).toBe(1);
     h.advance(1 / 60);
@@ -333,28 +402,93 @@ describe('[WXG-T-1349 · spec §6] 出错/盲点轻提示与点空白取消', ()
     h.advance(1 / 60);
     expect(game.snapshot.locatePulseSource).toBe(2); // 轻提示腿
     expect(game.snapshot.locatePulseKind).toBe(1); // 同色最近空格
+    expect(g._lastAnyHintMs).toBeGreaterThanOrEqual(6000); // 弹出即刷新任意提示时间戳
   });
 
-  it('点 `void` 空白 ⇒ 静默取消选中 + 110ms 缓落，零命令录制；无锚时计入盲点 3 次轻亮', () => {
+  it('错点双闸门：距有效操作 < 2500ms 拦截；距上次提示 < 6000ms（rank 0）拦截；rank>=2 用寻珠冷却', () => {
+    // ① 距有效操作 < 2500ms（即使提示冷却已远超 6000ms）⇒ 不弹
+    const a = mkGame('fm-gate-valid');
+    const ga = a.h.game;
+    ga.setFlowModifiers({ selectedIdleDelayMs: 10000 });
+    ga.giveTrayBead(2);
+    ga.giveTrayBead(2);
+    expect(ga.selectTraySlot(0)).toBe(true);
+    a.h.advance(6.1);
+    expect(ga.selectTraySlot(0)).toBe(true); // 幂等再按亦刷新 `_lastValidActionMs`
+    a.h.advance(1 / 60);
+    ga.tapGridCell(0, 0);
+    a.h.advance(1 / 60);
+    ga.tapGridCell(0, 3);
+    a.h.advance(1 / 60);
+    expect(ga.snapshot.locatePulseSource).toBe(0);
+    expect(a.hints.length).toBe(0);
+
+    // ② 距上次提示 < 6000ms（rank 0）⇒ 拦截；有效操作早已过 2500ms
+    const b = mkGame('fm-gate-hint');
+    const gb = b.h.game;
+    gb.setFlowModifiers({ selectedIdleDelayMs: 10000 });
+    gb.giveTrayBead(2);
+    gb.giveTrayBead(2);
+    expect(gb.selectTraySlot(0)).toBe(true);
+    b.h.advance(6.1);
+    expect(gb.triggerLocateHint()).toBe(true); // 刷新 `_lastAnyHintMs`（source=1）
+    expect(b.hints.length).toBe(1);
+    b.h.advance(1 / 60);
+    gb.tapGridCell(0, 0);
+    b.h.advance(1 / 60);
+    gb.tapGridCell(0, 3);
+    b.h.advance(1 / 60);
+    expect(gb.snapshot.locatePulseSource).not.toBe(2); // 未弹轻提示环
+    expect(b.hints.filter((p) => p.source === 2).length).toBe(0);
+
+    // ③ rank 2 起闸门改用本局寻珠冷却（默认 4500ms）：距提示 4.6s 即可弹
+    const c = mkGame('fm-gate-rank2');
+    const gc = c.h.game;
+    gc.setApprenticeRank(2);
+    gc.setFlowModifiers({ selectedIdleDelayMs: 10000 });
+    gc.giveTrayBead(2);
+    gc.giveTrayBead(2);
+    expect(gc.selectTraySlot(0)).toBe(true);
+    c.h.advance(6.1);
+    expect(gc.triggerLocateHint()).toBe(true);
+    c.h.advance(4.6); // 距上次提示 ≈ 4760ms >= 4500
+    gc.tapGridCell(0, 0);
+    c.h.advance(1 / 60);
+    gc.tapGridCell(0, 3);
+    c.h.advance(1 / 60);
+    expect(gc.snapshot.locatePulseSource).toBe(2);
+    expect(gc.snapshot.locatePulseKind).toBe(1);
+  });
+
+  it('点 `void` 空白 ⇒ 保护带内吸收不卸锚；带外静默取消 + 110ms 缓落零命令；无锚盲点 3 次轻亮', () => {
     const { h, g, commands } = mkGame('fm-void', PATTERN_VOID);
     const game = h.game;
+    game.setFlowModifiers({ idleDelayMs: 10000, selectedIdleDelayMs: 10000 }); // 等冷却期间不弹兜底
     game.grid.fill(0, 0, 2); // 错位可动珠（(0,1) base2 空格 = 其家）
     expect(game.selectBoardBead(0, 0)).toBe(true);
     h.advance(1 / 60);
     expect(game.snapshot.boardSelectedRow).toBe(0);
-    const p = gridPoint(h, 0, 5); // void 列
+    const lay = gridLayoutFor(6, 5);
+    const near = gridPoint(h, 0, 5); // void 格心：距左侧非 void 格矩形仅 17px < 28px 保护带
+    game.tapDesign(near.x, near.y);
+    expect(game.snapshot.boardSelectedRow).toBe(0); // 带内静默吸收，绝不误卸锚珠
+    expect(g._fx._deselectDropKind).toBe(0);
+    const far = { x: lay.left + 5 * lay.pitch + lay.cell, y: lay.rowCenterY(0) }; // 距最近非 void 格 32px
+    expect(isVoidTapBeyondGuardBand(far.x, far.y, game.grid, lay)).toBe(true);
     const commandsBefore = commands.length; // `selectBoardBead` 旁路命令本身计录
-    game.tapDesign(p.x, p.y);
+    game.tapDesign(far.x, far.y);
     expect(g._fx._deselectDropKind).toBe(1);
     expect(g._fx._deselectDropElapsedMs).toBe(0); // 110ms 缓落刚挂上
     expect(commands.length).toBe(commandsBefore); // ⛔ 取消不算动作、不进录像
     h.advance(1 / 60);
     expect(game.snapshot.boardSelectedRow).toBe(-1);
-    // 无锚态再点 `void` ⇒ 走既有 5c 口径，计入盲点（3 次 ⇒ 轻亮错位珠）
-    game.tapDesign(p.x, p.y);
-    game.tapDesign(p.x, p.y);
+    // 无锚态再点 `void`（带外）⇒ 走既有 5c 口径，计入盲点（3 次 ⇒ 轻亮错位珠）
+    h.advance(6.1); // 越过错点双闸门（距提示/有效操作 ≥ 6000ms）
+    expect(g._runClockMs).toBeGreaterThanOrEqual(6000);
+    game.tapDesign(far.x, far.y);
+    game.tapDesign(far.x, far.y);
     expect(g._blindStreak).toBe(2);
-    game.tapDesign(p.x, p.y);
+    game.tapDesign(far.x, far.y);
     expect(g._blindStreak).toBe(0);
     h.advance(1 / 60);
     expect(game.snapshot.locatePulseSource).toBe(2);

@@ -543,8 +543,8 @@ export const CLEAR_DOUBLE_AD_DAILY_LIMIT = 5;
 export const MATERIAL_TRIAL_AD_DAILY_LIMIT = 3;
 /** `[WXG-T-1248]` 暂停页托管激励视频每日上限（与材质试用同口径 3 次；本地 `YYYY-M-D` 跨日归零；非 §3 冻结常量）。 */
 export const ASSIST_AD_DAILY_LIMIT = 3;
-/** 自然断点插屏新手保护门槛：累计过关 < 3 零插屏。 */
-export const INTERSTITIAL_MIN_CLEARS = 3;
+/** 自然断点插屏新手保护门槛：累计过关 < 9 零插屏（A00 全 9 关零插屏，§3.11 v2.36）。 */
+export const INTERSTITIAL_MIN_CLEARS = 9;
 /** 自然断点插屏最小过关间隔：每满 2 局普通结算后最多尝试 1 次。 */
 export const INTERSTITIAL_LEVEL_INTERVAL = 2;
 /** 自然断点插屏最小冷却秒数；任意激励视频看完发奖后同步重置此冷却计时。 */

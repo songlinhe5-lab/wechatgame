@@ -144,6 +144,12 @@ export interface BeadsSnapshot {
   fillableTotal: number;
   /** 提示强度档（基线来自 `RunFlowModifiers`，残局/濒满槽可动态升 `'B'`）。 */
   hintStyleTier: HintStyleTier;
+  /** `[WXG-T-1351]` 学徒阶位（`0..4`；真源 = `BeadsGame._apprenticeRank` ⇒ play 片）。 */
+  apprenticeRank: number;
+  /** `[WXG-T-1351]` 当前同屏局内引导位索引（`-1` = 无；真源 = `InRunGuideGate` ⇒ play 片）。 */
+  activeInRunGuideId: number;
+  /** `[WXG-T-1351]` 道具栏可见门（默认 `true`；真源 = `BeadsGame._powerupBarVisible` ⇒ play 片）。 */
+  powerupBarVisible: boolean;
 
   /** Grid dimensions; `cells` is a flat row-major array (row 0 = top row). */
   gridCols: number;
@@ -889,6 +895,10 @@ function createPlayShard(tuning: BeadsTuning): SnapshotPlay {
     remainingUnplaced: 0,
     fillableTotal: 0,
     hintStyleTier: 'A',
+    // `[WXG-T-1351]` 学徒阶 / 局内引导 / 道具栏可见门初值（默认帧零图元；视图消费归 Wave 2-B）。
+    apprenticeRank: 0,
+    activeInRunGuideId: -1,
+    powerupBarVisible: true,
     gridCols: 0,
     gridRows: 0,
     cells: [],

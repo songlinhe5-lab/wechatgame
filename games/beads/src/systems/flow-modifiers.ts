@@ -16,6 +16,8 @@
  */
 
 import type { GameMode } from '../game/state.js';
+import type { BeadGrid } from '../entities/grid.js';
+import type { GridLayout } from '../config/tuning/board.js';
 import {
   IDLE_HINT_DELAY_MS,
   IDLE_HINT_ENDGAME_DELAY_MS,
@@ -114,4 +116,61 @@ export function resolveRunFlowModifiers(mode: GameMode, raw?: Partial<RunFlowMod
   if (mode === 'zen') return DEFAULT_RUN_FLOW_MODIFIERS;
   if (raw === undefined) return DEFAULT_RUN_FLOW_MODIFIERS;
   return clampRunFlowModifiers({ ...DEFAULT_RUN_FLOW_MODIFIERS, ...raw });
+}
+
+/**
+ * `[WXG-T-1351 · spec §2.5 Delta-1]` 错点/盲点直给轻提示双闸门（防故意连错刷雷达）：
+ * 须同时满足 `nowMs - lastValidActionMs >= 2500` **且**
+ * `nowMs - lastAnyHintMs >= max(4500, rank <= 1 ? 6000 : locateCooldownMs)`。
+ * 纯函数，确定性 `nowMs` 入参（⛔ `Date.now()`）。
+ */
+export function canTriggerErrorHint(
+  nowMs: number,
+  lastValidActionMs: number,
+  lastAnyHintMs: number,
+  rank: number,
+  locateCooldownMs: number,
+): boolean {
+  const sharedCooldownMs = Math.max(4500, rank <= 1 ? 6000 : locateCooldownMs);
+  return nowMs - lastValidActionMs >= 2500 && nowMs - lastAnyHintMs >= sharedCooldownMs;
+}
+
+/**
+ * `[WXG-T-1351 · spec §2.5 Delta-2]` 异形边缘 `void` 取消选中保护带宽度（px）：
+ * `clamp(cellScreenPx * 1.5, 14, 28)`（`cell=20` ⇒ `28px`）。
+ */
+export function voidGuardBandPx(cellScreenPx: number): number {
+  return Math.min(28, Math.max(14, cellScreenPx * 1.5));
+}
+
+/**
+ * `[WXG-T-1351 · spec §2.5 Delta-2]` 点击点是否已越过最邻近非 `void` 格矩形的保护带：
+ * 遍历全部非 `void` 格取「点到格矩形边界最小欧氏距离」，仅 `dist >= voidGuardBandPx(layout.cell)`
+ * 返回 `true`（紧贴异形轮廓缝隙内的 `void` 点击返回 `false`，静默吸收、绝不误卸锚珠）。
+ */
+export function isVoidTapBeyondGuardBand(
+  tapX: number,
+  tapY: number,
+  grid: BeadGrid,
+  layout: GridLayout,
+): boolean {
+  if (!Number.isFinite(tapX) || !Number.isFinite(tapY)) return false;
+  const band = voidGuardBandPx(layout.cell);
+  let minDist = Infinity;
+  for (let row = 0; row < grid.rows; row += 1) {
+    const top = layout.top - row * layout.pitch;
+    const bottom = top - layout.cell;
+    for (let col = 0; col < grid.cols; col += 1) {
+      const cell = grid.cell(row, col);
+      if (!cell || cell.void) continue;
+      const left = layout.left + col * layout.pitch;
+      const right = left + layout.cell;
+      const dx = tapX < left ? left - tapX : tapX > right ? tapX - right : 0;
+      const dy = tapY < bottom ? bottom - tapY : tapY > top ? tapY - top : 0;
+      const dist = dx === 0 ? dy : dy === 0 ? dx : Math.sqrt(dx * dx + dy * dy);
+      if (dist < minDist) minDist = dist;
+      if (minDist < band) return false;
+    }
+  }
+  return minDist >= band;
 }

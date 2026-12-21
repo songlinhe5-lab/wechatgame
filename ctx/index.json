@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "6e7648ea74b575f8367c12c4ae7f6d5c0655f413bb7d5c9ff3344de943d0288f",
+      "sha256": "d089b092f7ace5f100666d2bf9aa314188a0397ecedae18ead3e1d1ce7d010af",
       "tier": "normal",
       "sections": [
         {
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "dab26b683016886d3bc2312b182ef644bb2af8ffcc5d9a7253e6faedcdfc18d0",
+      "sha256": "5bb87925ab02938389e02e3af93f2b5336fa35b6f29f2a3cb7e4175112fa494b",
       "tier": "normal",
       "sections": [
         {
@@ -801,7 +801,7 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/gdd/systems-index.md` — 424 行 / 62164 tok / 实测读 170 次",
+          "anchor": "§`games/beads/design/gdd/systems-index.md` — 424 行 / 62274 tok / 实测读 170 次",
           "level": 2,
           "startLine": 20,
           "endLine": 23,
@@ -35412,17 +35412,17 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index-changelog.md",
-      "tokens": 69117,
-      "lines": 143,
-      "sha256": "297831d5f2fbe3fd275c2a09aea94ffb216636dae93d9acfd679c62673899066",
+      "tokens": 69260,
+      "lines": 144,
+      "sha256": "3ad1c107a784b7ba8a8717bed2a379ffc8b0b4b99a03840ff29c9986f5e3b376",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§GDD · systems-index §6 变更记录（拆分件）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 144,
-          "tokens": 69099,
+          "endLine": 145,
+          "tokens": 69242,
           "summary": "项目：games/beads · 归属：systems-index.md 的 §6 变更记录",
           "keywords": [
             "§6",
@@ -35437,8 +35437,8 @@
           "anchor": "§6 变更记录",
           "level": 2,
           "startLine": 7,
-          "endLine": 144,
-          "tokens": 68941,
+          "endLine": 145,
+          "tokens": 69083,
           "summary": "v1.0 2026-09-11 初版：9 系统清单 + 拓扑 + §3 冻结令（含 8 项 [待确认] 提案值） WXG",
           "keywords": [
             "§3",
@@ -35450,9 +35450,9 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index.md",
-      "tokens": 62164,
+      "tokens": 62274,
       "lines": 424,
-      "sha256": "cae0999ef922849702cebd44514d4cca3ae956097636dce3b34aee2de80b2abb",
+      "sha256": "c48d972667dc92a5883cae146fd691bf8b3f60bce8c5e88a13506e867b8fc9de",
       "tier": "hot",
       "sections": [
         {
@@ -35460,8 +35460,8 @@
           "level": 1,
           "startLine": 1,
           "endLine": 425,
-          "tokens": 62147,
-          "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.34 · 任务号 WXG-T-1348（v2.34 = §3",
+          "tokens": 62257,
+          "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.36 · 任务号 WXG-T-1351（v2.36 = §3",
           "keywords": [
             "§3",
             "Systems",
@@ -35503,7 +35503,7 @@
           "level": 2,
           "startLine": 56,
           "endLine": 371,
-          "tokens": 40562,
+          "tokens": 40571,
           "summary": "本项目唯一真源（Single Source of Truth）——适用范围：游戏数值与常量（分辨率 / 安全区 / 网格",
           "keywords": [
             "Global",
@@ -35663,7 +35663,7 @@
           "level": 3,
           "startLine": 257,
           "endLine": 278,
-          "tokens": 1514,
+          "tokens": 1524,
           "summary": "REVIVE_BONUS_SEC 180 s（无时长兜底；实算走缩放 clamp(round(T₁×0.35), 60,",
           "keywords": [
             "§10.5",
@@ -165755,7 +165755,7 @@
       "path": "production/specs/beads-v4-apprentice-and-unlock-core/checklist.md",
       "tokens": 694,
       "lines": 23,
-      "sha256": "3d21a62621d8a0b838db33d2c2430353f0a849bdc3149ebdeb371e8422ab3738",
+      "sha256": "9e80f5b1972470a71a50958f21bbb9736b1ae3c85076322973186aaa3ad55894",
       "tier": "normal",
       "sections": [
         {
@@ -165780,7 +165780,7 @@
           "startLine": 5,
           "endLine": 9,
           "tokens": 177,
-          "summary": "[ ] 全部改动严格落在 spec.md §4 白名单内（零触碰 motion.ts、bead-material-fee",
+          "summary": "[x] 全部改动严格落在 spec.md §4 白名单内（零触碰 motion.ts、bead-material-fee",
           "keywords": [
             "§4",
             "spec",
@@ -165796,7 +165796,7 @@
           "startLine": 10,
           "endLine": 17,
           "tokens": 271,
-          "summary": "[ ] systems-index.md §3.11 升 v2.36（INTERSTITIAL_MIN_CLEARS 3",
+          "summary": "[x] systems-index.md §3.11 升 v2.36（INTERSTITIAL_MIN_CLEARS 3",
           "keywords": [
             "§3.11",
             "systems",
@@ -165811,7 +165811,7 @@
           "startLine": 18,
           "endLine": 24,
           "tokens": 165,
-          "summary": "[ ] 定向测试（flow-modifiers / apprentice-track / progressive-unl",
+          "summary": "[x] 定向测试（flow-modifiers / apprentice-track / progressive-unl",
           "keywords": [
             "flow",
             "modifiers",
@@ -166066,7 +166066,7 @@
       "path": "production/specs/beads-v4-apprentice-and-unlock-core/tasks.md",
       "tokens": 1808,
       "lines": 62,
-      "sha256": "e198c7c5ad9d25d19fad3252eb102720bf13be0f060aa6f6d1cbe1ab0737942e",
+      "sha256": "4a21c6a4dcda973696bd62ed6b6a3a216751a02486512509444cbda4c6a4b4a1",
       "tier": "normal",
       "sections": [
         {
@@ -166104,7 +166104,7 @@
           "startLine": 15,
           "endLine": 53,
           "tokens": 1271,
-          "summary": "[ ] Task 1: v4.6 Wave 1-A 两条核心防线（补齐 WXG-T-1349）",
+          "summary": "[x] Task 1: v4.6 Wave 1-A 两条核心防线（补齐 WXG-T-1349）",
           "keywords": [
             "Tasks",
             "Task",

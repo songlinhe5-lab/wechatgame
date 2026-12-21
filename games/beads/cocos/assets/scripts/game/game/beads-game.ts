@@ -105,7 +105,15 @@ import { judgePlacement, planGroupFill } from '../systems/placement';
 import { isAutonomousOnboardingComplete } from '../systems/onboarding';
 import { isPickInBand, pickActiveLocateTarget, pickBestNextHint, pickIdleHints, type IdleHintPick, type LocateTarget } from '../systems/idle-hint';
 import { planConsumeOrder } from '../systems/consume-order';
-import { DEFAULT_RUN_FLOW_MODIFIERS, resolveRunFlowModifiers, type RunFlowModifiers } from '../systems/flow-modifiers';
+import {
+  DEFAULT_RUN_FLOW_MODIFIERS,
+  canTriggerErrorHint,
+  isVoidTapBeyondGuardBand,
+  resolveRunFlowModifiers,
+  type RunFlowModifiers,
+} from '../systems/flow-modifiers';
+import { apprenticeFlowModifiers, type ApprenticeRank } from '../systems/apprentice-track';
+import { InRunGuideGate, type InRunGuideName } from '../systems/progressive-unlock';
 import { Spawner } from '../systems/spawner';
 import { computeFitZoom } from '../systems/board-camera';
 import { GameTimer } from '../systems/timer';
@@ -523,6 +531,18 @@ export class BeadsGame {
   private _flowModifiers: RunFlowModifiers = DEFAULT_RUN_FLOW_MODIFIERS;
   /** `[WXG-T-1349]` 注入的个人原始档（换关按当前模式重解析；未注入 = 默认基线）。 */
   private _flowRaw: Partial<RunFlowModifiers> = {};
+  /** `[WXG-T-1351 · spec §2.5 Delta-1]` 确定性运行钟 ms（随 `update(dt)` 累加；新局归零；⛔ 不读挂钟）。 */
+  private _runClockMs = 0;
+  /** `[WXG-T-1351]` 最近一次有效选中/落子/取回/直填时刻（运行钟 ms）。 */
+  private _lastValidActionMs = 0;
+  /** `[WXG-T-1351]` 最近一次任意提示发射时刻（主动寻珠/兜底/错点/盲点/开局；运行钟 ms）。 */
+  private _lastAnyHintMs = 0;
+  /** `[WXG-T-1351]` 当前学徒阶位（`0..4`；由壳层经 `applyApprenticeFlowModifiers` 注入）。 */
+  private _apprenticeRank: ApprenticeRank = 0;
+  /** `[WXG-T-1351]` 局内 6 类首次引导互斥门（确定性 `nowMs` 入参；每局复位）。 */
+  private readonly _inRunGuideGate = new InRunGuideGate();
+  /** `[WXG-T-1351]` 道具栏可见门（默认 `true`；Wave 2-B 壳层按渐进开启注入）。 */
+  private _powerupBarVisible = true;
   /** `[WXG-T-1349 · spec §3.6]` 选中态连续错色拒填计数（连 `ERROR_HINT_WRONG_STREAK` 次 ⇒ 当场轻环；有效动作清零）。 */
   private _wrongStreak = 0;
   /** `[WXG-T-1349 · spec §3.6]` 无选中态连续盲点计数（连 `ERROR_HINT_BLIND_STREAK` 次 ⇒ 轻亮 1 颗可动错位珠）。 */
@@ -914,6 +934,10 @@ export class BeadsGame {
       // `[WXG-T-1349 · spec §3.4]` 流改器寻珠腿 + 告急闩锁 + 提示强度档（只读投影源）。
       get flowLocateEnabled() { return self._flowModifiers.locateEnabled; },
       get flowLocateCooldownMs() { return self._flowModifiers.locateCooldownMs; },
+      // `[WXG-T-1351]` Wave 2-B 视图只读投影源（学徒阶 / 当前局内引导位 / 道具栏可见门）。
+      get apprenticeRank() { return self._apprenticeRank; },
+      get activeInRunGuideId() { return self._inRunGuideGate.activeGuideId; },
+      get powerupBarVisible() { return self._powerupBarVisible; },
       get urgentVisual() { return self._urgentVisual; },
       get hintStyleTier() {
         // `[T-Fix-04 · spec §3.4]` 个人档为 `'B'` 或 **告急 / 濒满槽 / 残局** 任一命中 ⇒ 动态升 `'B'`；
@@ -1192,10 +1216,11 @@ export class BeadsGame {
       // `[WXG-T-1349 · spec §3.6]` 出错/盲点轻提示计数腿 + 点 `void` 空白取消选中（宿主侧唯一实现）。
       noteWrongTap() { self._noteWrongTap(); },
       noteBlindTap() { self._noteBlindTap(); },
-      cancelSelectionOnVoid() { return self._cancelSelectionOnVoid(); },
+      cancelSelectionOnVoid(tapX?: number, tapY?: number) { return self._cancelSelectionOnVoid(tapX, tapY); },
       // `[WXG-T-1153 · TODO-FLOW-06]` 盘内直填退场门（直填 = 首次「体验盘内整片直填」完成）。
       // [WXG-T-1286 · spec §3.3] 同批回传动作拍锚点（末落格坐标 + 是否有飞行在途）。
       onDirectFillCompleted(placedCount: number, lastRow?: number, lastCol?: number, pushedFlight?: boolean) {
+        if (placedCount > 0) self._lastValidActionMs = self._runClockMs; // `[WXG-T-1351]` 盘内直填有效操作刷新
         self._onOnboardingDirectFill(placedCount);
         if (placedCount > 0 && self._mode === 'normal' && lastRow !== undefined && lastCol !== undefined) {
           self._armPlaceActionBeat(lastRow, lastCol, self._fx.activeBatchId, pushedFlight === true, placedCount, true);
@@ -1554,6 +1579,62 @@ export class BeadsGame {
     this._idleNeedMs = this._flowModifiers.idleDelayMs;
   }
 
+  /** `[WXG-T-1351]` 注入学徒阶（钳 `0..4`；供错点双闸门冷却与快照投影）。 */
+  setApprenticeRank(rank: number): void {
+    this._apprenticeRank = (Number.isFinite(rank) ? Math.max(0, Math.min(4, Math.trunc(rank))) : 0) as ApprenticeRank;
+  }
+
+  get apprenticeRank(): number {
+    return this._apprenticeRank;
+  }
+
+  /**
+   * `[WXG-T-1351 · spec §2.1]` 学徒阶 + S12 `定心印` → 心流修饰器并直喂本局（`setApprenticeRank`
+   * + `setFlowModifiers`；每日/冲刺由 `resolveRunFlowModifiers` 模式策略固定 0 阶）。
+   */
+  applyApprenticeFlowModifiers(rank: number, hasDingXinSeal: boolean, s12HandedOff = rank >= 4): void {
+    this.setApprenticeRank(rank);
+    this.setFlowModifiers(apprenticeFlowModifiers(this._apprenticeRank, hasDingXinSeal, s12HandedOff));
+  }
+
+  /** `[WXG-T-1351]` 同步账号已见引导位掩码（读档 / 云合并后注入）。 */
+  setSeenGuideMask(mask: number): void {
+    this._inRunGuideGate.setSeenGuideMask(mask);
+  }
+
+  get seenGuideMask(): number {
+    return this._inRunGuideGate.seenGuideMask;
+  }
+
+  /** `[WXG-T-1351]` 当前同屏局内引导位索引（`-1` = 无；供快照投影）。 */
+  get activeInRunGuideId(): number {
+    return this._inRunGuideGate.activeGuideId;
+  }
+
+  /**
+   * `[WXG-T-1351]` 尝试触发一条局内首次引导（确定性运行钟 `_runClockMs` 入参）：
+   * 通过互斥/节流/幂等门 ⇒ 置位 `seenGuideMask` 并广播 `in_run_guide`，返回 `true`。
+   */
+  tryInRunGuide(id: number | InRunGuideName): boolean {
+    if (!this._inRunGuideGate.tryTrigger(id, this._runClockMs)) return false;
+    this._emit('in_run_guide', {
+      guideId: this._inRunGuideGate.activeGuideId,
+      level: this._inRunGuideGate.activeLevel ?? 'normal',
+      mode: this._mode,
+    });
+    return true;
+  }
+
+  /** 结束当前同屏局内引导（无在屏 ⇒ `false`）。 */
+  dismissInRunGuide(): boolean {
+    return this._inRunGuideGate.dismiss();
+  }
+
+  /** `[WXG-T-1351]` 注入道具栏可见门（默认 `true`；快照只读投影源）。 */
+  setPowerupBarVisible(visible: boolean): void {
+    this._powerupBarVisible = visible;
+  }
+
   get sfxMuted(): boolean {
     return this._settings.values.sfxMuted;
   }
@@ -1762,6 +1843,8 @@ export class BeadsGame {
   update(dt: number): void {
     if (!this._services) return;
     this._frameSeq += 1;
+    // `[WXG-T-1351]` 确定性运行钟（随 update 累加；⛔ Date.now()）。
+    this._runClockMs += Math.max(0, dt) * 1000;
     // ── 输入段（相位无关，WXG-T-100 / BD-34）────────────────────────────────
     // `InputRouter.handleTap` 的相位路由表已写全四相位（`input-control §2.3 状态门禁`：
     // PAUSED 仅暂停面板按钮；LEVEL_CLEAR / GAME_OVER / FINISH 仅各自面板按钮；
@@ -2036,6 +2119,8 @@ export class BeadsGame {
     const prevSlot = this._tray.selectedSlot;
     const result = this._tray.select(slot);
     if (result === 'invalid') return false;
+    // `[WXG-T-1351]` 有效选中刷新有效操作时间戳（错点双闸门冷却）。
+    this._lastValidActionMs = this._runClockMs;
     // [WXG-T-1151 · spec §3.4] 手动选槽 ⇒ 立即清空智能续选挂起槽（软选腿自身不清）。
     if (!soft) this._cancelSmartSelect();
     // [WXG-T-240] 同色再点 = **幂等保持选中**：零事件、锚不动（「再点击能取消」是错误行为）。
@@ -2173,6 +2258,7 @@ export class BeadsGame {
   selectBoardBead(row: number, col: number, soft = false): boolean {
     if (this._machine.current !== 'playing') return false;
     if (!this._grid.isMisplaced(row, col)) return false;
+    this._lastValidActionMs = this._runClockMs; // `[WXG-T-1351]` 有效选中刷新
     // [WXG-T-1151 · spec §3.4] 手动选珠 ⇒ 立即清空智能续选挂起槽（软选腿自身不清）。
     if (!soft) this._cancelSmartSelect();
     const prev = this._boardSelected;
@@ -2385,6 +2471,7 @@ export class BeadsGame {
         order: rest,
       };
     }
+    this._lastValidActionMs = this._runClockMs; // `[WXG-T-1351]` 有效取回刷新
     this._reportCommand('retrieveSelectedGroup', { slot });
     return this._countAction(true);
   }
@@ -4140,6 +4227,11 @@ export class BeadsGame {
     // 之前已置好）；`定心印` 开局腿随局重算（未注入印记档 = `-1` 关闭）。
     this.setFlowModifiers(this._flowRaw);
     this._openingHintMs = this._flowModifiers.openingHintDelayMs ?? -1;
+    // `[WXG-T-1351]` 新局复位确定性运行钟 / 有效操作与任意提示时间戳 / 局内引导门。
+    this._runClockMs = 0;
+    this._lastValidActionMs = 0;
+    this._lastAnyHintMs = 0;
+    this._inRunGuideGate.resetRun(0);
     this._actionsPlaying = 0;
     this._playingMs = 0; // EP15-S3：录像时间轴随新局归零
     this._assist = 'off'; // EP15-S2：托管不跨局（通关 / 失败 / 重试都归位）
@@ -4212,6 +4304,11 @@ export class BeadsGame {
     this._resetSelectedIdle(true);
     this.setFlowModifiers(this._flowRaw);
     this._openingHintMs = this._flowModifiers.openingHintDelayMs ?? -1;
+    // `[WXG-T-1351]` 新局复位确定性运行钟 / 有效操作与任意提示时间戳 / 局内引导门。
+    this._runClockMs = 0;
+    this._lastValidActionMs = 0;
+    this._lastAnyHintMs = 0;
+    this._inRunGuideGate.resetRun(0);
     this._sprint.reset();
     this._settings.switchBgm(AUDIO_CLIP_BGM_HARD); // [WXG-T-1201 · v2.20] 冲刺 = 曲3 凝神推进（spec §2）
     this._settings.setBgmDuck(false); // [T-Fix-02] 曲未变（重开同一冲刺曲）时恢复常态音量；已变曲 = 幂等早退
@@ -4668,6 +4765,7 @@ export class BeadsGame {
     row: number, col: number, colorIdx: number, source: 1 | 2 | 3, kind: 1 | 2 | 3,
   ): void {
     this._fx.armLocatePulse(row, col, colorIdx, source, kind);
+    this._lastAnyHintMs = this._runClockMs; // `[WXG-T-1351]` 任意提示发射刷新
     this._emit('hint_triggered', {
       source,
       kind,
@@ -4700,6 +4798,18 @@ export class BeadsGame {
     this._wrongStreak += 1;
     if (this._wrongStreak < ERROR_HINT_WRONG_STREAK) return;
     this._wrongStreak = 0;
+    // `[WXG-T-1351 · spec §2.5 Delta-1]` 双闸门冷却未过 ⇒ 只留常规错位轻抖、不弹 `'idle'` 环。
+    if (
+      !canTriggerErrorHint(
+        this._runClockMs,
+        this._lastValidActionMs,
+        this._lastAnyHintMs,
+        this._apprenticeRank,
+        this._flowModifiers.locateCooldownMs,
+      )
+    ) {
+      return;
+    }
     const color = this._anchorColor();
     if (color <= 0) return;
     const bandCx = DESIGN_W / 2;
@@ -4725,6 +4835,18 @@ export class BeadsGame {
     this._blindStreak += 1;
     if (this._blindStreak < ERROR_HINT_BLIND_STREAK) return;
     this._blindStreak = 0;
+    // `[WXG-T-1351 · spec §2.5 Delta-1]` 双闸门冷却未过 ⇒ 不弹环。
+    if (
+      !canTriggerErrorHint(
+        this._runClockMs,
+        this._lastValidActionMs,
+        this._lastAnyHintMs,
+        this._apprenticeRank,
+        this._flowModifiers.locateCooldownMs,
+      )
+    ) {
+      return;
+    }
     this._lightMisplaced(2);
   }
 
@@ -4779,7 +4901,15 @@ export class BeadsGame {
    * 旧锚按当前抬起量起 `DESELECT_DROP_MS`（110ms）缓落，零事件 / 零音效 / 零动作计量。
    * @returns false = 无锚（本次不算有效操作，调用方续走既有口径）
    */
-  private _cancelSelectionOnVoid(): boolean {
+  private _cancelSelectionOnVoid(tapX?: number, tapY?: number): boolean {
+    // `[WXG-T-1351 · spec §2.5 Delta-2]` 收到坐标时先校验异形边缘保护带：带内静默吸收、绝不误卸锚珠。
+    if (
+      tapX !== undefined
+      && tapY !== undefined
+      && !isVoidTapBeyondGuardBand(tapX, tapY, this._grid, this._layout)
+    ) {
+      return false;
+    }
     const prevSlot = this._tray.selectedSlot;
     const prevBoard = this._boardSelected;
     if (prevSlot < 0 && prevBoard === null) return false;
@@ -4890,13 +5020,13 @@ export class BeadsGame {
         //    5a 错位珠 / 5b 空格 / 5c locked・就位，见 `_routeGridCell`。
         const cell = this._hitGridCell(x, y);
         if (cell) {
-          this._boardTaps.routeGridCell(cell.row, cell.col);
+          this._boardTaps.routeGridCell(cell.row, cell.col, x, y);
           this._settleIdleTap(); // [WXG-T-1173] 盘面格落点结算（盘外空白不进 ⇒ 不结束本轮）。
         } else if (y >= PUZZLE_BAND.yMin && y <= PUZZLE_BAND.yMax) {
           // `[T-Fix-05 · spec §3.6]` 命中格外的 `PUZZLE_BAND` 空白底面（无 `.` 格的矩形盘、
           // 小/中盘四周带内空白）同口径静默取消选中：仅清锚 + 110ms 缓落，
           // ⛔ 不走 `_settleIdleTap` / 盲点计量 / 拒填告警（无锚时 `_cancelSelectionOnVoid` 自然 false）。
-          this._cancelSelectionOnVoid();
+          this._cancelSelectionOnVoid(x, y);
         }
         return;
       }
@@ -5603,6 +5733,7 @@ export class BeadsGame {
           this._armSmartSelect(1, last.row, last.col, -1);
         }
         // `[WXG-T-1291 · spec §3.4]` 动作拍已在本批落子后、转相前记账（见上）。
+        this._lastValidActionMs = this._runClockMs; // `[WXG-T-1351]` 有效落子刷新
         this._conservation.check('托盘落子 place'); // 每填一格必少一珠，混色重排写坏即报
         return true;
       }
