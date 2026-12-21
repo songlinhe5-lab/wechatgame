@@ -1305,6 +1305,11 @@ export class BeadsShell implements Game {
                     if (this._disposed) return;
                     this.meta?.applyMergedMeta(merged);
                     this._markProgressiveDirty();
+                    // `[WXG-T-1360 · T-Fix-05]` 云合并同步的 apprenticeRank / seenGuideMask 即刻生效。
+                    if (this._progressiveUnlock) {
+                        this._refreshProgressive();
+                        this._applyApprenticeFlow();
+                    }
                     const updatedFree = this.meta?.powerupFreeUsed;
                     if (updatedFree) {
                         this.play.setPowerupFreeDepleted({
@@ -2203,6 +2208,17 @@ export class BeadsShell implements Game {
                 if (task !== undefined && !task.claimed && !task.completed) prepSwapMask |= 1 << i;
             }
         }
+        // `[WXG-T-1360 · T-Fix-01]` 签到单页兼容门与 `_metaViewData` 同源：未开备料单时
+        // `signinTab = undefined`（视图画 `medium` 单页日历），命中腿必须同参 ⇒ 否则按
+        // `tall` 双页签算热区，L02–L06 玩家点不到「领取 / ✕」且留幽灵热区。
+        const hitSigninTab = !this._progressiveUnlock || this._unlockFlags?.dailyPrepTabVisible === true
+            ? this._signinTab
+            : undefined;
+        // `[WXG-T-1360 · T-Fix-02]` 「工坊研习」页无印章分页器（`stampsTotal = 0` ⇒ totalPages=1）
+        // 与绘制同源，清 `stamps-page-*` 幽灵热区。
+        const hitStampsTotal = this._progressiveUnlock && this._galleryRightTab === 'apprentice'
+            ? 0
+            : (this._stampsCache?.totalCount ?? 16);
         const btn = hitTestMeta(
             this._phase.overlay,
             x,
@@ -2213,11 +2229,11 @@ export class BeadsShell implements Game {
             this._viewData.skinConfirmMode ?? 'buy',
             this._skinsTab,
             this._skinsPage,
-            this._signinTab,
+            hitSigninTab,
             prepCanSwap,
             this._galleryTab,
             this._stampsPage,
-            this._stampsCache?.totalCount ?? 16,
+            hitStampsTotal,
             prepSwapMask,
         );
         if (btn !== null && btn.id === 'open-announcements' && !this.announcementsVisible) return null;
@@ -2229,6 +2245,10 @@ export class BeadsShell implements Game {
     /** `[WXG-T-1360]` 当前渐进矩阵下该菜单钮是否隐藏（非渐进 / 未刷新 ⇒ 恒 `false`）。 */
     private _hiddenByProgressive(id: MetaAction): boolean {
         if (!this._progressiveUnlock) return false;
+        // `[WXG-T-1360 · T-Fix-02]` 「工坊研习」页无分页器 ⇒ 吞印章翻页幽灵热区。
+        if ((id === 'stamps-page-prev' || id === 'stamps-page-next') && this._galleryRightTab === 'apprentice') {
+            return true;
+        }
         const f = this._unlockFlags;
         if (f === undefined) return false;
         switch (id) {
@@ -2996,12 +3016,12 @@ export class BeadsShell implements Game {
         if (this._progressiveUnlock) {
             this._refreshProgressive();
             const stampsUnlocked = this._unlockFlags?.stampsUnlocked === true;
-            const res = m.evaluateStampsWithGate(facts, stampsUnlocked);
+            m.evaluateStampsWithGate(facts, stampsUnlocked);
             // L09 已开 ⇒ 追溯消费暂存事实（`evaluateStampsWithGate` 已含 flush，此处幂等兜底）。
             if (stampsUnlocked) m.flushDeferredStamps(facts);
             this._markProgressiveDirty();
             this._refreshProgressive();
-            if (res.newlyUnlocked.length > 0) this._refreshStamps();
+            // `[WXG-T-1360 · T-Fix-05]` 去冗余双刷：单次刷新投影（新章 / 解锁 / 徽章一并同步）。
             this._refreshStamps();
             return;
         }
@@ -3248,7 +3268,12 @@ export class BeadsShell implements Game {
             this._applyApprenticeFlow();
         }
         const isBoss = isBossLevelId(this.play.levelIndex + 1);
-        const isNewBest = this.play.lastSettleScore > this.play.clearScorePrevBest;
+        // `[WXG-T-1360 · T-Fix-04]` 与结算「新纪录」印章同源：仅 3★ 且得分 > 0 且破纪录才算新纪录
+        // （禁非 Boss 1★/2★ 首通 `prevBest === 0` 误弹明信片）。
+        const isNewBest =
+            this.play.lastStars >= STAR_MAX
+            && this.play.lastSettleScore > 0
+            && this.play.lastSettleScore > this.play.clearScorePrevBest;
         this.play.setClearProgressiveMeta({
             apprenticeUnlockLine: clearApprenticeUnlockText(
                 prevStored,
@@ -3665,6 +3690,9 @@ export class BeadsShell implements Game {
             this._settingsDragging = false;
         }
         if (snap.justDown) {
+            // `[WXG-T-1360 · T-Fix-02]` 生产真输入链同口径关闭回厅通知气泡并写回 seenNoticeMask
+            // （K-038：测试钩子 `_dispatchMetaTap` 之外，真机/Harness 也必须能关掉猫爪气泡）。
+            if (this._noticeActive !== null) this._dismissMetaNotice();
             const btn = this._hitMetaGated(this._pointer.x, this._pointer.y);
             // `[WXG-T-445]` 记下「判定到的点 + 吃这颗点的钮」，Debug 开时画成十字探针。
             this._tapTrace = { x: this._pointer.x, y: this._pointer.y, label: btn ? btn.id : 'MISS' };

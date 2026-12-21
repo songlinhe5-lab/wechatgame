@@ -22,6 +22,7 @@ import {
     Viewport,
     createRng,
     RenderModelBuilder,
+    type DrawCommand,
     type EventMap,
     type GameServices,
     type Storage,
@@ -43,6 +44,10 @@ import {
     clearPanelLayout,
     hitClearPanel,
 } from '../src/systems/clear-panel.js';
+import { buildBeadsFrame } from '../src/view/view-model.js';
+import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
+import { CLEAR_ROLL_MS } from '../src/config/tuning.js';
+import { createBeadsHarness, simpleTestLevel } from './helpers.js';
 
 const START = 1_700_000_000_000;
 const META_KEY = 'test.progressive.meta';
@@ -53,6 +58,7 @@ interface Rig {
     readonly storage: Storage;
     readonly audio: NullAudioBackend;
     readonly scheduler: AudioScheduler;
+    readonly input: InputManager;
     readonly events: EventBus<EventMap>;
     readonly shares: unknown[];
     setNow(now: number): void;
@@ -122,6 +128,7 @@ function rig(opts: {
         storage,
         audio,
         scheduler,
+        input,
         events,
         shares,
         setNow: (v: number) => {
@@ -151,8 +158,15 @@ function renderTexts(shell: BeadsShell): string[] {
 function centerOf(
     overlay: MetaOverlay,
     id: MetaAction,
-    opts: { slot?: number; galleryTab?: 'wall' | 'stamps'; signinTab?: 'calendar' | 'daily-prep' } = {},
+    opts: {
+        slot?: number;
+        galleryTab?: 'wall' | 'stamps';
+        signinTab?: 'calendar' | 'daily-prep' | null;
+    } = {},
 ): { x: number; y: number } {
+    const signinTab = opts.signinTab === null
+        ? undefined
+        : (opts.signinTab ?? 'calendar');
     const btn = metaLayout(
         overlay,
         WALL_ROWS,
@@ -161,13 +175,20 @@ function centerOf(
         'buy',
         'bead-style',
         0,
-        opts.signinTab ?? 'calendar',
+        signinTab,
         false,
         opts.galleryTab ?? 'wall',
     ).buttons.find(
         (b) => b.id === id && (opts.slot === undefined || b.slot === opts.slot),
     )!;
     return { x: btn.box.x + btn.box.w / 2, y: btn.box.y + btn.box.h / 2 };
+}
+
+function rectsOverlap(
+    a: { xMin: number; xMax: number; yMin: number; yMax: number },
+    b: { xMin: number; xMax: number; yMin: number; yMax: number },
+): boolean {
+    return a.xMin < b.xMax && a.xMax > b.xMin && a.yMin < b.yMax && a.yMax > b.yMin;
 }
 
 describe('WXG-T-1360 §6-1 渐进开启矩阵与五帧命令流', () => {
@@ -233,6 +254,34 @@ describe('WXG-T-1360 §6-2 隐藏入口点击吞掉', () => {
             expect(r.shell.screen).toBe('menu');
             expect(r.audio.played.length).toBe(before);
         }
+    });
+
+    it('T-Fix-02 真 InputManager 点击空白关闭回厅通知并写回 seenNoticeMask', () => {
+        const r = rig({ cleared: 9 });
+        expect(viewDataOf(r.shell).activeMetaNotice).not.toBeNull();
+        const step = 1 / 60;
+        r.input.beginFrame();
+        r.input.push({ id: 1, x: 2, y: 2, phase: 'down', time: 0 });
+        r.shell.update(step);
+        r.input.endFrame(step);
+        r.input.beginFrame();
+        r.input.push({ id: 1, x: 2, y: 2, phase: 'up', time: 0 });
+        r.shell.update(step);
+        r.input.endFrame(step);
+        expect(viewDataOf(r.shell).activeMetaNotice).toBeNull();
+        expect(r.shell.meta!.seenNoticeMask & 1).not.toBe(0);
+    });
+
+    it('T-Fix-02 工坊研习页印章翻页幽灵热区被吞（点击返回 false 且页码不变）', () => {
+        const r = rig({ cleared: 1 });
+        const g = anchoredGeo(r.shell.menuAnchors!);
+        expect(r.shell.tapMeta(g.galleryBox.x + g.galleryBox.w / 2, g.galleryBox.y + g.galleryBox.h / 2)).toBe(true);
+        const tab = centerOf('gallery', 'gallery-tab-stamps');
+        expect(r.shell.tapMeta(tab.x, tab.y)).toBe(true);
+        expect(viewDataOf(r.shell).galleryRightTab).toBe('apprentice');
+        const pager = centerOf('gallery', 'stamps-page-next', { galleryTab: 'stamps' });
+        expect(r.shell.tapMeta(pager.x, pager.y)).toBe(false);
+        expect(viewDataOf(r.shell).stampsPage).toBe(0);
     });
 });
 
@@ -345,6 +394,19 @@ describe('WXG-T-1360 §6-5 签到兼容门与备料单过滤', () => {
         const ids = (vd.dailyPrep?.tasks ?? []).map((t) => t.id);
         expect(ids.includes('prep_daily_1')).toBe(false);
         expect(ids.includes('prep_artisan_1')).toBe(false);
+    });
+
+    it('T-Fix-01 cleared 5 单页日历：领取 / 关闭热区与绘制同源', () => {
+        const r = rig({ cleared: 5 });
+        const g = anchoredGeo(r.shell.menuAnchors!);
+        expect(r.shell.tapMeta(g.mailHit.x + g.mailHit.w / 2, g.mailHit.y + g.mailHit.h / 2)).toBe(true);
+        expect(r.shell.overlay).toBe('signin');
+        const claim = centerOf('signin', 'claim', { signinTab: null });
+        expect(r.shell.tapMeta(claim.x, claim.y)).toBe(true);
+        expect(r.shell.meta!.saveManager.data.signinClaims).toBe(1);
+        const close = centerOf('signin', 'close-signin', { signinTab: null });
+        expect(r.shell.tapMeta(close.x, close.y)).toBe(true);
+        expect(r.shell.overlay).toBe('none');
     });
 });
 
@@ -494,5 +556,158 @@ describe('WXG-T-1360 §6-8 体力免扣 / 茶歇 / 道具栏 / 局内引导', ()
         play.setSeenGuideMask(3);
         events.emit('in_run_guide', { id: 0 });
         expect(r.shell.meta!.seenGuideMask).toBe(3);
+    });
+});
+
+describe('WXG-T-1360 Review Fix Queue T-Fix-03/04/05', () => {
+    it('T-Fix-03 两快捷钮落顶部三星两侧净空带：与星簇 / 其它热区零交集', () => {
+        const layout = clearPanelLayout({
+            lastLevel: false,
+            showSkinsShortcut: true,
+            showPostcardShare: true,
+        });
+        const sr = layout.skinsShortcutRect!;
+        const pr = layout.postcardShareRect!;
+        expect(sr.xMax).toBeLessThanOrEqual(layout.starX[0]! - 22);
+        expect(pr.xMin).toBeGreaterThanOrEqual(layout.starX[2]! + 22);
+        expect(rectsOverlap(sr, pr)).toBe(false);
+        expect(rectsOverlap(sr, layout.newBestBadge)).toBe(false);
+        expect(rectsOverlap(pr, layout.newBestBadge)).toBe(false);
+        for (const btn of layout.buttons) {
+            if (btn.id === 'open-skins-shortcut' || btn.id === 'share-postcard') continue;
+            expect(rectsOverlap(sr, btn.rect), `skins vs ${btn.id}`).toBe(false);
+            expect(rectsOverlap(pr, btn.rect), `postcard vs ${btn.id}`).toBe(false);
+        }
+    });
+
+    it('T-Fix-03 结算 hintY / comboBonusY 同槽互斥：同 Y 至多 1 条文本', () => {
+        const h = createBeadsHarness({
+            noAssemble: true,
+            levels: [simpleTestLevel({ id: 301 })],
+            saveKey: 'test.progressive.clear.view',
+        });
+        const layout = clearPanelLayout({ lastLevel: false, showReplay: false, showDoubleCoins: true });
+        const base = {
+            ...h.game.snapshot,
+            clearPanelVisible: true,
+            clearPanelModalState: 'open' as const,
+            clearPanelProgress: 1,
+            clearPanelAgeMs: CLEAR_ROLL_MS,
+        };
+        const renderTextsAt = (patch: Record<string, unknown>): { hint: string[]; combo: string[] } => {
+            const b = new RenderModelBuilder(DESIGN_W, DESIGN_H);
+            b.begin();
+            buildBeadsFrame(b, { ...base, ...patch } as typeof base, DEFAULT_PALETTE, DEMO_BEAD_INKS);
+            const cmds = b.end().commands.filter(
+                (c): c is Extract<DrawCommand, { kind: 'text' }> => c.kind === 'text',
+            );
+            return {
+                hint: cmds.filter((c) => Math.abs(c.y - layout.hintY) <= 3).map((c) => c.text),
+                combo: cmds.filter((c) => Math.abs(c.y - layout.comboBonusY) <= 3).map((c) => c.text),
+            };
+        };
+        const both = renderTextsAt({
+            calmMode: true,
+            clearApprenticeUnlockLine: '学徒 1 阶 · 残局提示延长至 6 颗',
+            clearComboBonusSec: 0,
+            clearNextTeaserLine: '下一关：第 2 关',
+        });
+        expect(both.hint.length).toBe(1);
+        expect(both.hint[0]).toBe('学徒 1 阶 · 残局提示延长至 6 颗');
+        expect(both.combo.length).toBe(1);
+        expect(both.combo[0]).toBe('下一关：第 2 关');
+
+        const comboWins = renderTextsAt({
+            calmMode: false,
+            clearApprenticeUnlockLine: '',
+            clearComboBonusSec: 5,
+            clearNextTeaserLine: '下一关：第 2 关',
+        });
+        expect(comboWins.combo.length).toBe(1);
+        expect(comboWins.combo[0]).not.toBe('下一关：第 2 关');
+    });
+
+    it('T-Fix-04 isNewBest 收紧：1★/2★ 首通 false；Boss 或 3★ 新纪录 true', () => {
+        const r = rig({ cleared: 0 });
+        const p = r.shell.play as unknown as {
+            _lastStars: number;
+            _lastSettleScore: number;
+            _clearScorePrevBest: number;
+            _clearPostcardShareVisible: boolean;
+            _levelIndex: number;
+        };
+        const clear = (): void => {
+            (r.shell as unknown as { _onProgressiveClear(): void })._onProgressiveClear();
+        };
+        p._levelIndex = 0;
+        p._lastStars = 1;
+        p._lastSettleScore = 1000;
+        p._clearScorePrevBest = 0;
+        clear();
+        expect(p._clearPostcardShareVisible).toBe(false);
+
+        p._lastStars = 2;
+        p._lastSettleScore = 1000;
+        p._clearScorePrevBest = 0;
+        clear();
+        expect(p._clearPostcardShareVisible).toBe(false);
+
+        p._lastStars = 3;
+        p._lastSettleScore = 5000;
+        p._clearScorePrevBest = 1000;
+        clear();
+        expect(p._clearPostcardShareVisible).toBe(true);
+
+        p._lastStars = 3;
+        p._lastSettleScore = 1000;
+        p._clearScorePrevBest = 1000;
+        clear();
+        expect(p._clearPostcardShareVisible).toBe(false);
+
+        // Boss（L09，索引 8）1★ 首通也发明信片
+        p._levelIndex = 8;
+        p._lastStars = 1;
+        p._lastSettleScore = 500;
+        p._clearScorePrevBest = 0;
+        clear();
+        expect(p._clearPostcardShareVisible).toBe(true);
+    });
+
+    it('T-Fix-05 A00 梯次首通豆：progressive 10/25/45 vs legacy 20/50/90', () => {
+        type CoinCb = (stars: number, isBoss: boolean, prevStars: number) => { coins: number } | undefined;
+        const r = rig({ cleared: 0 });
+        const cb = (r.shell.play as unknown as { _onClearCoins?: CoinCb })._onClearCoins!;
+        expect(cb(1, false, 0)?.coins).toBe(10);
+        expect(cb(2, false, 0)?.coins).toBe(25);
+        expect(cb(3, false, 0)?.coins).toBe(45);
+
+        const legacy = rig({ cleared: 0, progressive: false });
+        const lcb = (legacy.shell.play as unknown as { _onClearCoins?: CoinCb })._onClearCoins!;
+        expect(lcb(1, false, 0)?.coins).toBe(20);
+        expect(lcb(2, false, 0)?.coins).toBe(50);
+        expect(lcb(3, false, 0)?.coins).toBe(90);
+    });
+
+    it('T-Fix-05 L09 开启：flushDeferredStamps 追溯解锁 + s12_stamp_banner 入队', () => {
+        const r = rig({ cleared: 8 });
+        const shell = r.shell;
+        (shell as unknown as { _evaluateAndUnlockStamps(): void })._evaluateAndUnlockStamps();
+        expect(shell.meta!.unlockedStampIds.length).toBe(0);
+
+        // 模拟 L09 通关：星账补 L09（索引 8）3★
+        const stars = shell.play.starsByLevelRaw as number[];
+        stars[8] = 3;
+        (shell as unknown as { _evaluateAndUnlockStamps(): void })._evaluateAndUnlockStamps();
+        expect(shell.meta!.unlockedStampIds).toContain('first_clear');
+
+        const q = (shell as unknown as { _noticeQueue: { size: number; dequeue(): { id: string } | null } })._noticeQueue;
+        const active = (shell as unknown as { _noticeActive: { id: string } | null })._noticeActive;
+        const ids: string[] = [];
+        if (active) ids.push(active.id);
+        while (q.size > 0) {
+            const n = q.dequeue();
+            if (n) ids.push(n.id);
+        }
+        expect(ids).toContain('s12:stamp-banner');
     });
 });

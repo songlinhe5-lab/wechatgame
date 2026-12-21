@@ -378,10 +378,12 @@ function build(flagKey: number): ClearPanelLayout {
     id: 'double-coins',
     rect: rect(content.x + content.w - band.doubleW, rewardY - band.doubleHitH / 2, band.doubleW, band.doubleHitH),
   });
-  // `[WXG-T-1360]` 内容带底部净空左侧两枚快捷钮：x 落在 `double-coins` 左缘（content.x+280）以左，
-  // y 与 `replay`（底缘内缩 8、高 54）同带 ⇒ 与两者零重叠；未开启时由 `hitClearPanel` 过滤。
-  const skinsShortcutRect = rect(content.x + 8, content.y + 8, 128, 54);
-  const postcardShareRect = rect(content.x + 144, content.y + 8, 112, 54);
+  // `[WXG-T-1360 · T-Fix-03]` 快捷钮迁至内容带顶部三星两侧 98px 净空带：
+  // 左顶 x=[content.x+4, +96] / 右顶 x=[content.x+360, +452]，与星簇 `[+98, +358]` 水平零交集；
+  // y=[top-48, top-4] 位于 `timeY` / `newBestBadge` / `rewardY` / `double-coins` / `hintY` /
+  // `comboBonusY` / `replay` 之上 ⇒ 全量零交集。未开启时由 `hitClearPanel` 过滤。
+  const skinsShortcutRect = rect(content.x + 4, top - 48, 92, 44);
+  const postcardShareRect = rect(content.x + content.w - 96, top - 48, 92, 44);
   if ((flagKey & 1) !== 0) buttons.push({ id: 'open-skins-shortcut', rect: skinsShortcutRect });
   if ((flagKey & 2) !== 0) buttons.push({ id: 'share-postcard', rect: postcardShareRect });
   // 内容区 = 模版内容带（456×256）。

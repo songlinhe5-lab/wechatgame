@@ -1140,7 +1140,17 @@ function drawClearContent(
     }
     // 第三层级（弱化辅助行）：暖奶油副色 WARM_CREAM_SUB + 24px（大字号 30px）。
     const helperFont = frameFont(geo, snap.largeText ? CLEAR_HELPER_LARGE_FONT : CLEAR_HELPER_FONT);
-    if (snap.calmMode) {
+    // `[WXG-T-1360 · T-Fix-03]` `hintY` 单槽互斥：学徒解锁/毕业行优先，跳过普通差距/连击辅助行，
+    // 保证同帧 `hintY` 至多 1 条文本命令（`progressiveUnlock: false` 时该串恒空 ⇒ 零改动）。
+    if (snap.clearApprenticeUnlockLine !== '') {
+      b.text(frameX(geo, hintCx), frameY(geo, layout.hintY), snap.clearApprenticeUnlockLine, {
+        fill: GOLD_ACCENT,
+        font: helperFont,
+        align: 'center',
+        baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 1), offsetY: frameLen(geo, -2), blur: frameLen(geo, 1) },
+      });
+    } else if (snap.calmMode) {
       b.text(frameX(geo, hintCx), frameY(geo, layout.hintY), CALM_SETTLE_HINT, {
         fill: WARM_CREAM_SUB,
         font: helperFont,
@@ -1205,20 +1215,9 @@ function drawClearContent(
       baseline: 'middle',
       shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 1), offsetY: frameLen(geo, -2), blur: frameLen(geo, 1) },
     });
-  }
-
-  // `[WXG-T-1360]` 渐进结算两行（学徒晋升 / 下关预告；空串零命令，非 normal 投影已收口）。
-  if (snap.clearApprenticeUnlockLine !== '') {
-    b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.hintY), snap.clearApprenticeUnlockLine, {
-      fill: GOLD_ACCENT,
-      font: frameFont(geo, snap.largeText ? CLEAR_HELPER_LARGE_FONT : CLEAR_HELPER_FONT),
-      align: 'center',
-      baseline: 'middle',
-      shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 1), offsetY: frameLen(geo, -2), blur: frameLen(geo, 1) },
-    });
-  }
-  if (snap.clearNextTeaserLine !== '') {
-    b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.comboBonusY), snap.clearNextTeaserLine, {
+  } else if (snap.clearNextTeaserLine !== '') {
+    // `[WXG-T-1360 · T-Fix-03]` `comboBonusY` 单槽互斥：连击加时优先，空槽才画下关预告。
+    b.text(frameX(geo, hintCx), frameY(geo, layout.comboBonusY), snap.clearNextTeaserLine, {
       fill: WARM_CREAM_SUB,
       font: frameFont(geo, snap.largeText ? CLEAR_COMBO_BONUS_LARGE_FONT : CLEAR_COMBO_BONUS_FONT),
       align: 'center',
