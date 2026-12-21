@@ -10,8 +10,9 @@
  * 同处，拆开反而割裂内聚（且 `SolverFxQueue` 是 knowledge/lessons/criteria.md 的判例锚点）。
  */
 
-import type { BeadsTuning, PowerupType, StageParams } from '../config/tuning';
+import type { AllPowerupType, BeadsTuning, PowerupType, StageParams } from '../config/tuning';
 import type { BeadsLevelRaw } from '../config/levels';
+import type { GameMode } from './state';
 import type { ClearCoinGrant } from './meta-state';
 import type { ArtisanOrderKind } from '../systems/clear-panel';
 import type { BeadsPalette } from '../view/palette';
@@ -57,6 +58,16 @@ export interface BeadsEvents extends Record<string, unknown> {
       affectedCells: readonly { row: number; col: number }[];
       traySlots?: readonly number[];
     };
+    /**
+     * `[WXG-T-1356 · spec §2.4-1]` 定格沙漏生效（I-3）：`durationSec` = 本段冻结总时长
+     * （`hourglassFreezeSeconds(level.time)`），`remainingSec` = 生效当刻剩余，
+     * `source` = 库存消耗腿 / 豆子购买腿。
+     */
+    'hourglass:activated': { durationSec: number; remainingSec: number; source: 'inventory' | 'purchase' };
+    /** `[WXG-T-1356]` 解冻预警（冻结进入 ≤`HOURGLASS_THAW_WARN_S` 当段只发一次）。 */
+    'hourglass:thaw-warn': { remainingSec: number };
+    /** `[WXG-T-1356]` 库存化道具生效埋点（analytics-feature 透传 `powerup_inventory_used`）。 */
+    'powerup_inventory_used': { type: AllPowerupType; levelId: string; mode: GameMode; source: 'inventory' | 'purchase' };
     'timer:tick': { remaining: number };
     'timer:urgent': { remaining: number };
     /** Boss 关单色全部归位奖励加时（P2 · T8）。 */
@@ -191,6 +202,16 @@ export interface BeadsGameOptions {
      * 缺省（无 shell 的独立 `BeadsGame`）⇒ 超限仍只是占位轻提示（后向兼容，既有单测不变）。
      */
     readonly onPowerupPurchase?: (type: PowerupType) => boolean;
+    /**
+     * `[WXG-T-1356 · spec §2.4-1]` 库存消耗腿（四型通用，含沙漏）：返回 `true` =
+     * 已扣一件（shell 经 `MetaState.consumePowerup`）；`false` / 未注入 ⇒ 回落购买腿。
+     */
+    readonly onConsumePowerupInventory?: (type: AllPowerupType) => boolean;
+    /**
+     * `[WXG-T-1356]` 定格沙漏豆子购买腿（100 豆，§3.6 v2.37）：不动老三件的
+     * {@link BeadsGameOptions.onPowerupPurchase} 签名（既有壳零改造）。
+     */
+    readonly onHourglassPurchase?: () => boolean;
     /**
      * `[WXG-T-1262]` 购买确认弹窗**余额读数**腿（`powerups-v2 §2.6`「面板须显示单价与余额」）：
      * shell 返回 `MetaState.coins`；缺省（无 shell）⇒ 投影 0（面板不印余额行）。

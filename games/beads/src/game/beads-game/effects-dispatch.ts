@@ -47,6 +47,9 @@ import {
   AUDIO_CLIP_URGENT_BEAT,
   // `[WXG-T-1351 · spec §2.6]` 学徒晋升 / 毕业出师音（WXG-T-1355 资产）。
   AUDIO_CLIP_APPRENTICE_RANKUP,
+  // `[WXG-T-1356 · spec §2.4-4]` 定格沙漏双音（激活 / 解冻预警；WXG-T-1355 资产）。
+  AUDIO_CLIP_POWERUP_HOURGLASS,
+  AUDIO_CLIP_HOURGLASS_THAW,
   // [WXG-T-1290 · v2.25] 三道具专属音分流纯函数（未知/旧类型兜底 `sfx_powerup`，K-053）。
   powerupClipForType,
   AUDIO_NORMAL_COMBO_MILESTONE_RATE,
@@ -211,6 +214,9 @@ export function attachAudioCues(
       // [WXG-T-1290 · v2.25] 三道具各自发专属音（iron/sieve/brush），旧类型/未知兜底 `sfx_powerup`。
       sfx(powerupClipForType((payload as { type?: unknown }).type));
     }),
+    // `[WXG-T-1356 · spec §2.4-4]` 定格沙漏：激活 → 沙漏音；解冻预警（最后 2s）→ 解冻音。
+    bus.on('hourglass:activated', () => sfx(AUDIO_CLIP_POWERUP_HOURGLASS)),
+    bus.on('hourglass:thaw-warn', () => sfx(AUDIO_CLIP_HOURGLASS_THAW)),
     // A05-08：三档分流不串音；`tier=0`（未升档）零发声。
     // [WXG-T-1286 · v2.24] 普通关解除硬静音（[WXG-T-1171 · AV-05] 口径退役）：改柔和增益
     //         `AUDIO_NORMAL_COMBO_VOL_T1/T2/T3`；Lv3 `+3` 里程碑（`streak > COMBO_STREAK_TIERS[2]`）

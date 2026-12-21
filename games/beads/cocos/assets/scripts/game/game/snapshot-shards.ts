@@ -56,6 +56,9 @@ export const PLAY_SHARD_FIELDS = [
     'urgentVisual', 'urgentSprint', 'remainingUnplaced', 'fillableTotal', 'hintStyleTier',
     // `[WXG-T-1351]` 学徒阶 / 局内引导位 / 道具栏可见门（真源 = `BeadsGame` / `InRunGuideGate` ⇒ play 片；视图消费归 Wave 2-B）。
     'apprenticeRank', 'activeInRunGuideId', 'powerupBarVisible',
+    // `[WXG-T-1356]` 沙漏冻结态 / 库存槽位门 / 演出短冻结（真源 = `BeadsGame` ⇒ play 片；中性默认 ⇒ 金样零漂移）。
+    'hourglassFreezeRemainingSec', 'hourglassFreezeTotalSec', 'hourglassUsedThisLevel',
+    'hourglassSlotEnabled', 'castFreezeActive',
     // `[WXG-T-1173]` 闲置选珠提示（选锚区同源 ⇒ play 片）。
     'idleHintCount', 'idleHintRows', 'idleHintCols', 'idleHintSlots',
     'powerupFreeUses', 'powerupAdUsable', 'powerupHint',

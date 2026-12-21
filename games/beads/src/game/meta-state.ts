@@ -55,6 +55,7 @@ import {
     DAILY_PREP_WEEKLY_TARGET,
     DAILY_PREP_WEEKLY_CHEST_COINS,
     firstClearCoinTable,
+    type AllPowerupType,
     type ShopCatStyleSet,
     type DailyPrepTaskKind,
 } from '../config/tuning.js';
@@ -69,6 +70,15 @@ import {
     type DailyPrepUnlockFilter,
     type StampEvalFacts,
 } from '../systems/daily-challenge.js';
+import {
+    consumePowerupItem,
+    grantPowerupItem,
+    migrateLegacyFreeFlags,
+    normalizePowerupInventory,
+    type PowerupGrantOutcome,
+    type PowerupGrantSource,
+    type PowerupInventory,
+} from '../systems/powerup-inventory.js';
 import {
     META_MIGRATIONS,
     META_SAVE_KEY,
@@ -430,6 +440,73 @@ export class MetaState {
         if (flags.tray !== undefined) patch.powerupFreeUsedTray = flags.tray;
         if (Object.keys(patch).length === 0) return;
         this._save.patch(patch);
+        this._saveAndNotify();
+    }
+
+    // ─────────────────── [WXG-T-1356 · spec §2.4-7] 道具库存（§3.6 v2.37）
+
+    /** 当前库存（只读；档缺/脏值经归一化回落中性全 0，⚠ 不反映周账窗口裁剪）。 */
+    get powerupInventory(): PowerupInventory {
+        return normalizePowerupInventory(this._save.data.powerupInventory);
+    }
+
+    /**
+     * 投放 `count` 件（§2.2 全量裁定：Soft Cap 绕上限绕预算 / `daily_drop` 先过
+     * 7 日周预算门再受 3/8 上限 / 溢出固定 20 豆/件折豆入账）。库存 + 周账 +
+     * 折豆入账**一次写档**；日期基准 = 本地日键 `dateKey(clock())`。
+     */
+    grantPowerup(type: AllPowerupType, count: number, source: PowerupGrantSource): PowerupGrantOutcome {
+        const today = dateKey(this._clock());
+        const outcome = grantPowerupItem(
+            this.powerupInventory,
+            this._save.data.powerupWeeklyGrants ?? [],
+            type, count, source, today,
+        );
+        const patch: Partial<BeadsMeta> = {
+            powerupInventory: outcome.inventory,
+            powerupWeeklyGrants: outcome.weeklyGrants.slice(),
+        };
+        if (outcome.convertedCoins > 0) {
+            this._coins += outcome.convertedCoins;
+            patch.coins = this._coins;
+        }
+        this._save.patch(patch);
+        this._saveAndNotify();
+        if (outcome.convertedCoins > 0) this._emit('wallet:changed', { coins: this._coins });
+        return outcome;
+    }
+
+    /** 消费一件（库存化道具使用）：余量 0 ⇒ `false` 零副作用（拒用不扣判例）。 */
+    consumePowerup(type: AllPowerupType): boolean {
+        const res = consumePowerupItem(this.powerupInventory, type);
+        if (!res.ok) return false;
+        this._save.patch({ powerupInventory: res.inventory });
+        this._saveAndNotify();
+        return true;
+    }
+
+    /**
+     * 里程碑首赠（Soft Cap 源）：掩码 bit 已置 ⇒ `false` 零发放（跨设备/重启防重）；
+     * 否则经 {@link grantPowerup} 全量入库 1 件并把 bit 并进掩码落档。
+     */
+    claimMilestonePowerupGift(bit: number, type: AllPowerupType): boolean {
+        if (!Number.isInteger(bit) || bit < 0 || bit > 30) return false;
+        const mask = this._save.data.powerupMilestoneGiftMask ?? 0;
+        if (mask & (1 << bit)) return false;
+        this.grantPowerup(type, 1, 'milestone_first_gift');
+        this._save.patch({ powerupMilestoneGiftMask: mask | (1 << bit) });
+        this._saveAndNotify();
+        return true;
+    }
+
+    /**
+     * 老档永久免费额度一次性迁移（§2.2）：`powerupInventoryMigrated` 门已置 ⇒
+     * no-op；否则把「未消耗免费额度且库存 0」的老三件各补 1 件，置门落档（幂等）。
+     */
+    migrateLegacyPowerupFreeOnce(): void {
+        if (this._save.data.powerupInventoryMigrated === true) return;
+        const migrated = migrateLegacyFreeFlags(this.powerupInventory, this.powerupFreeUsed);
+        this._save.patch({ powerupInventory: migrated, powerupInventoryMigrated: true });
         this._saveAndNotify();
     }
 

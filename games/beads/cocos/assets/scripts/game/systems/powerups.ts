@@ -29,10 +29,12 @@
  */
 
 import {
+  HOURGLASS_MAX_USES_PER_LEVEL,
   POWERUP_FREE_USES,
   POWERUP_TYPES,
   RANDOM_RESTORE_COUNT,
   SIDE,
+  type AllPowerupType,
   type PowerupType,
 } from '../config/tuning';
 import type { Rng } from '../../framework/index';
@@ -106,6 +108,20 @@ export interface PowerupInputs {
   readonly empties?: readonly AffectedCell[];
   /** 盘面尺寸（`windowRestore`）。 */
   readonly dims?: BoardDims;
+  /**
+   * `[WXG-T-1356 · spec §2.3-2]` 提质优先色（`randomRestore`）：优先从
+   * `colorIdx ∈ preferredColors` 的错位珠里无放回抽取，不足再从其余错位珠补至
+   * `RANDOM_RESTORE_COUNT` 颗。**未传 ⇒ 走旧随机腿，逐位等价**（保旧 seed 断言）。
+   */
+  readonly preferredColors?: readonly number[];
+  /**
+   * `[WXG-T-1356 · spec §2.3-2]` 提质优先落点（`trayRestore` 换出珠）：每次随机
+   * 换出抽取时优先在「仍于剩余落点池内」的 `preferredEmpties` 子集里抽，子集空
+   * ⇒ 回落全部剩余落点（`Rng` 消费次数不变 = 1 + 换出次数）。S6 对 grid 零读取
+   * ——「避开当前选中色目标格」由调用方预排序/过滤后经本字段传入。
+   * **未传 ⇒ 走旧随机腿，逐位等价**。
+   */
+  readonly preferredEmpties?: readonly AffectedCell[];
 }
 
 /** 一次道具请求的判定结果（四种出口互斥；含「无事发生」的两种细分）。 */
@@ -152,6 +168,18 @@ export const POWERUP_LABELS: Readonly<Record<PowerupType, string>> = {
   windowRestore: '熨贴片',
   randomRestore: '抖豆筛',
   trayRestore: '扫豆刷',
+};
+
+/**
+ * `[WXG-T-1356 · spec §2.3-1]` 全 4 型显示名（§3.6 v2.37）：老三件三键与
+ * {@link POWERUP_LABELS} 同源不动，新增 `hourglass`（定格沙漏）。
+ * ⛔ 不用对象 spread（`check:es5spread`），四键显式写全。
+ */
+export const ALL_POWERUP_LABELS: Readonly<Record<AllPowerupType, string>> = {
+  windowRestore: '熨贴片',
+  randomRestore: '抖豆筛',
+  trayRestore: '扫豆刷',
+  hourglass: '定格沙漏',
 };
 
 /** 行主序升序去重（`(row, col)` → 线性键排序）。 */
@@ -201,6 +229,14 @@ export class PowerupSystem {
     trayRestore: 0,
   };
 
+  /**
+   * `[WXG-T-1356 · spec §2.3-3]` **本关**定格沙漏成功使用次数（§3.6 v2.37
+   * `HOURGLASS_MAX_USES_PER_LEVEL = 1`）。与老三件的 `_usedThisLevel` 分账
+   * （沙漏不走 {@link request}/{@link purchase} 点名腿），但**计入 {@link usedCount}**
+   * ⇒ 匠人订单 `no-powerup` 与 C7 扣分天然覆盖沙漏。随 `reset()` 清零。
+   */
+  private _hourglassUsedThisLevel = 0;
+
   /** 注入确定性 RNG（`services.rng`；架构 §2 的注入判例）。 */
   attach(rng: Rng): void {
     this._rng = rng;
@@ -230,11 +266,37 @@ export class PowerupSystem {
     return this._freeDepleted[type] ? 0 : POWERUP_FREE_USES;
   }
 
-  /** 本关已成功使用的道具总数（C7 结算扣分的输入；免费 + 购买合计）。 */
+  /** 本关已成功使用的道具总数（C7 结算扣分的输入；免费 + 购买合计 + 沙漏）。 */
   get usedCount(): number {
     let used = 0;
     for (const type of POWERUP_TYPES) used += this._usedThisLevel[type];
-    return used;
+    return used + this._hourglassUsedThisLevel;
+  }
+
+  // ─────────────────────────────────────────── §3.6 v2.37 定格沙漏计数
+
+  /** 本关沙漏已用次数（只读；快照/结算口径与 `usedThisLevel` 同族）。 */
+  get hourglassUsedThisLevel(): number {
+    return this._hourglassUsedThisLevel;
+  }
+
+  /**
+   * 可否使用定格沙漏（§2.4-2 门槛之一）：禅模式禁用 + 每关次数
+   * `< HOURGLASS_MAX_USES_PER_LEVEL`。形参用 `string` 而非 `GameMode` ——
+   * S6 ⛔ 不 import `game/state.ts`（防 systems→game 反向依赖）。
+   */
+  canUseHourglass(mode: string): boolean {
+    return mode !== 'zen' && this._hourglassUsedThisLevel < HOURGLASS_MAX_USES_PER_LEVEL;
+  }
+
+  /**
+   * 记一次沙漏使用（`useHourglass` 成功腿调用）。达上限 ⇒ `false` 零记账；
+   * 成功 ⇒ `true`。返回值供调用方做「记录即生效」的原子断言。
+   */
+  recordHourglassUse(): boolean {
+    if (this._hourglassUsedThisLevel >= HOURGLASS_MAX_USES_PER_LEVEL) return false;
+    this._hourglassUsedThisLevel += 1;
+    return true;
   }
 
   /** 某道具本关已豆子购买次数（只读统计）。 */
@@ -286,18 +348,23 @@ export class PowerupSystem {
       this._usedThisLevel[type] = 0;
       this._bought[type] = 0;
     }
+    this._hourglassUsedThisLevel = 0;
   }
 
   /**
    * 崩溃快照恢复（D-03）：逐项写回**本关**已用次数，负数钳 0。
    * S6 无镜像 ⇒ 这里就是全部需恢复的关内状态。
    */
-  restoreUses(usedThisLevel: Partial<Record<PowerupType, number>>): void {
+  restoreUses(usedThisLevel: Partial<Record<PowerupType, number>> & { readonly hourglass?: number }): void {
     for (const type of POWERUP_TYPES) {
       const raw = usedThisLevel[type];
       this._usedThisLevel[type] =
         typeof raw === 'number' && Number.isFinite(raw) ? Math.max(0, Math.floor(raw)) : 0;
     }
+    // `[WXG-T-1356]` 沙漏可选恢复：快照无该键 ⇒ 0（与 reset 语义一致的旧档路径）。
+    const hg = usedThisLevel.hourglass;
+    this._hourglassUsedThisLevel =
+      typeof hg === 'number' && Number.isFinite(hg) ? Math.max(0, Math.floor(hg)) : 0;
   }
 
   // ─────────────────────────────────────────────────── 一次原子结算
@@ -393,6 +460,12 @@ export class PowerupSystem {
         console.warn('[beads] S6 randomRestore 抽取缺少 Rng 注入（忽略，零事件零扣次）');
         return null;
       }
+      // `[WXG-T-1356 · spec §2.3-2]` 提质腿：传了优先色 ⇒ 先抽偏好池、不足补其余；
+      // 未传 ⇒ 旧随机腿逐位不变（rng 消费序列与旧版一致，保旧 seed 断言）。
+      const preferred = extra?.preferredColors;
+      if (preferred && preferred.length > 0) {
+        return { cells: toCells(drawRandomPreferred(pool, RANDOM_RESTORE_COUNT, rng, preferred)) };
+      }
       return { cells: toCells(drawRandom(pool, RANDOM_RESTORE_COUNT, rng)) };
     }
     if (type === 'windowRestore') {
@@ -410,7 +483,7 @@ export class PowerupSystem {
       console.warn('[beads] S6 trayRestore 换出珠落格缺少 Rng 注入（忽略，零事件零扣次）');
       return null;
     }
-    return this.planTray(extra?.tray ?? [], extra?.empties ?? []);
+    return this.planTray(extra?.tray ?? [], extra?.empties ?? [], extra?.preferredEmpties);
   }
 
   /**
@@ -428,6 +501,7 @@ export class PowerupSystem {
   private planTray(
     tray: readonly TrayBead[],
     empties: readonly AffectedCell[],
+    preferredEmpties?: readonly AffectedCell[],
   ): { cells: readonly AffectedCell[]; trayPlan: readonly TrayMove[]; traySlots: readonly number[] } {
     // 【§6 X-9 镜像漂移守卫 · 判据 §8-27(b)】守恒恒等式 `#empty ≡ 托盘占用`（§2.2.5-⑥ /
     // §6 X-2）使「托盘非空 ∧ 无空格」在合法盘面态下**结构不可达** ⇒ 进到这一步就是镜像
@@ -469,7 +543,9 @@ export class PowerupSystem {
       cells.push({ row: bead.targetRow, col: bead.targetCol });
       let evictRow = -1;
       let evictCol = -1;
-      const rest = Array.from(landings);
+      // `[WXG-T-1356]` 换出落点抽取池：传了 preferred 且其中有仍在池内的 ⇒ 抽子集，
+      // 否则回落全池（rng 消费次数恒 = 1/次换出，总次数 1+换出 不变）。
+      const rest = landingPool(landings, preferredEmpties);
       if (rest.length > 0) {
         const pick = this._rng!.int(0, rest.length - 1);
         const key2 = rest[pick]!;
@@ -497,6 +573,48 @@ function drawRandom(pool: readonly MisplacedBead[], count: number, rng: Rng): Mi
   while (drawn.length < count && rest.length > 0) {
     const index = rng.int(0, rest.length - 1);
     drawn.push(rest.splice(index, 1)[0]!);
+  }
+  return drawn;
+}
+
+/**
+ * `[WXG-T-1356 · spec §2.3-2]` 抽池：优先子集（保序去重、仅取仍在落点池内的）
+ * 非空 ⇒ 用之；否则回落全池。未传 `preferred` ⇒ 与 `Array.from(landings)` 逐位一致。
+ */
+function landingPool(landings: ReadonlySet<number>, preferred?: readonly AffectedCell[]): number[] {
+  if (preferred && preferred.length > 0) {
+    const subset: number[] = [];
+    for (const c of preferred) {
+      const key = c.row * 1024 + c.col;
+      if (landings.has(key) && !subset.includes(key)) subset.push(key);
+    }
+    if (subset.length > 0) return subset;
+  }
+  return Array.from(landings);
+}
+
+/**
+ * `randomRestore` 提质腿（§2.3-2）：先对「色 ∈ preferredColors」子池无放回抽至多
+ * `count` 颗，不足再从其余错位珠补。两段各自复用 {@link drawRandom} ⇒ 同 seed 下
+ * 消费序列确定（偏好池 ≥ count 时与旧单池抽取同规则、仅池不同）。
+ */
+function drawRandomPreferred(
+  pool: readonly MisplacedBead[],
+  count: number,
+  rng: Rng,
+  preferredColors: readonly number[],
+): MisplacedBead[] {
+  const wanted = new Set<number>(preferredColors);
+  const preferred: MisplacedBead[] = [];
+  const others: MisplacedBead[] = [];
+  for (const b of pool) {
+    if (wanted.has(b.colorIdx)) preferred.push(b);
+    else others.push(b);
+  }
+  const drawn = drawRandom(preferred, count, rng);
+  if (drawn.length < count && others.length > 0) {
+    const fill = drawRandom(others, count - drawn.length, rng);
+    for (const b of fill) drawn.push(b);
   }
   return drawn;
 }

@@ -224,6 +224,8 @@ export function powerupClipForType(type: unknown): string {
   if (type === 'windowRestore') return AUDIO_CLIP_POWERUP_IRON;
   if (type === 'randomRestore') return AUDIO_CLIP_POWERUP_SIEVE;
   if (type === 'trayRestore') return AUDIO_CLIP_POWERUP_BRUSH;
+  // `[WXG-T-1356 · spec §2.4-3]` 定格沙漏专属真采样（WXG-T-1355 六方原子批已入库）。
+  if (type === 'hourglass') return AUDIO_CLIP_POWERUP_HOURGLASS;
   return AUDIO_CLIP_POWERUP;
 }
 

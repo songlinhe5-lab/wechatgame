@@ -496,10 +496,55 @@ export type PowerupType = (typeof POWERUP_TYPES)[number];
  */
 export const POWERUP_BUY_PRICES: Readonly<Record<PowerupType, number>> = Object.freeze({ windowRestore: POWERUP_BUY_PRICE_WINDOW, randomRestore: POWERUP_BUY_PRICE_RANDOM, trayRestore: POWERUP_BUY_PRICE_TRAY });
 
-/** 某型道具的豆子购买单价（唯一取价点：logic 与 view 都读这里）。v2.23：查表返回三档梯度。 */
-export function powerupBuyPrice(type: PowerupType): number {
-  return POWERUP_BUY_PRICES[type];
+/** 某型道具的豆子购买单价（唯一取价点：logic 与 view 都读这里）。v2.23：查表返回三档梯度；v2.37：扩签全 4 型查表（旧 3 型调用面全兼容）。 */
+export function powerupBuyPrice(type: AllPowerupType): number {
+  return ALL_POWERUP_BUY_PRICES[type];
 }
+
+// ─────────────────── §3.6 v2.37（WXG-T-1356 · Wave 3-A）道具库存化 + 定格沙漏 ───────────────────
+/** 全 4 型枚举（§3.6 v2.37）：老三件一字不动 + 新增 `hourglass`（定格沙漏）。 */
+export const ALL_POWERUP_TYPES = ['windowRestore', 'randomRestore', 'trayRestore', 'hourglass'] as const;
+/** 全 4 型联合（§3.6 v2.37 派生类型）。 */
+export type AllPowerupType = (typeof ALL_POWERUP_TYPES)[number];
+/** 定格沙漏（`hourglass`）豆子购买单价（§3.6 v2.37 四档 60/80/100/150，用户拍板 A2=A）。 */
+export const POWERUP_BUY_PRICE_HOURGLASS = 100;
+/**
+ * 全 4 型冻结价表（§3.6 v2.37）：纯派生，数值真源只在上方四原子行（K-174）。
+ */
+export const ALL_POWERUP_BUY_PRICES: Readonly<Record<AllPowerupType, number>> = Object.freeze({ windowRestore: POWERUP_BUY_PRICE_WINDOW, randomRestore: POWERUP_BUY_PRICE_RANDOM, trayRestore: POWERUP_BUY_PRICE_TRAY, hourglass: POWERUP_BUY_PRICE_HOURGLASS });
+/** 沙漏单次冻结时长比例系数（§3.6 v2.37）。 */
+export const HOURGLASS_FREEZE_RATIO = 0.12;
+/** 沙漏冻结时长下限（秒，§3.6 v2.37）。 */
+export const HOURGLASS_FREEZE_MIN_S = 12;
+/** 沙漏冻结时长上限（秒，§3.6 v2.37）。 */
+export const HOURGLASS_FREEZE_MAX_S = 24;
+/** 沙漏每关使用上限（§3.6 v2.37；计数随换关 / 重试 / 开冲刺清零，禅意禁用）。 */
+export const HOURGLASS_MAX_USES_PER_LEVEL = 1;
+/** 解冻前提醒阈值（秒，§3.6 v2.37；剩余 ≤ 本值恰发一次 `hourglass:thaw-warn`）。 */
+export const HOURGLASS_THAW_WARN_S = 2;
+/**
+ * 定格沙漏单次冻结时长（秒）= `clamp(round(levelTime × 0.12), 12, 24)`
+ * （§3.6 v2.37，用户 2026-12-21 拍板 A2=A）。非有限 / ≤0 回落下限 12。
+ */
+export function hourglassFreezeSeconds(levelTime: number): number {
+  if (!Number.isFinite(levelTime) || levelTime <= 0) return HOURGLASS_FREEZE_MIN_S;
+  return Math.min(
+    HOURGLASS_FREEZE_MAX_S,
+    Math.max(HOURGLASS_FREEZE_MIN_S, Math.round(levelTime * HOURGLASS_FREEZE_RATIO)),
+  );
+}
+/** I-5 演出短冻结（秒，§3.6 v2.37；⛔ 绝不累加 `_freezeTotalSec`，不参与 I-3 补偿）。 */
+export const POWERUP_CAST_FREEZE_S = 0.8;
+/** I-5 演出短冻结每关触发上限（§3.6 v2.37）。 */
+export const POWERUP_CAST_FREEZE_MAX_PER_LEVEL = 2;
+/** 单型常规库存上限（§3.6 v2.37；Soft Cap 源绕过）。 */
+export const POWERUP_INV_CAP_PER_TYPE = 3;
+/** 常规库存总上限（§3.6 v2.37；四型合计，Soft Cap 源绕过）。 */
+export const POWERUP_INV_CAP_TOTAL = 8;
+/** 近 7 自然日滚动周预算（豆/周，§3.6 v2.37；仅 `daily_drop` 计入并拦截）。 */
+export const POWERUP_WEEKLY_BUDGET_COINS = 210;
+/** 常规投放溢出件固定折豆（豆/件，§3.6 v2.37）。 */
+export const POWERUP_OVERFLOW_CONVERT_COINS = 20;
 
 // ──────────────────────────────────────────────────────── §3.11 fail revive
 /**

@@ -148,6 +148,12 @@ export interface SnapshotSource {
     readonly apprenticeRank: number;
     readonly activeInRunGuideId: number;
     readonly powerupBarVisible: boolean;
+    /** `[WXG-T-1356]` 沙漏冻结态 / 本关使用数 / 槽位门 / 演出短冻结（真源 = `BeadsGame`，投影只抄 ⇒ L5）。 */
+    readonly hourglassFreezeRemainingSec: number;
+    readonly hourglassFreezeTotalSec: number;
+    readonly hourglassUsedThisLevel: number;
+    readonly hourglassSlotEnabled: boolean;
+    readonly castFreezeActive: boolean;
     /** 激励入口可用态（WXG-T-470）：宿主无真广告位 ⇒ false ⇒ 复活钮隐藏。 */
     readonly reviveAdUsable: boolean;
     readonly clearCoins: ClearCoinGrant | null;
@@ -323,6 +329,12 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
     s.apprenticeRank = src.apprenticeRank;
     s.activeInRunGuideId = src.activeInRunGuideId;
     s.powerupBarVisible = src.powerupBarVisible;
+    // `[WXG-T-1356]` 沙漏 5 字段只读投影（本波只铺读数面；视图消费归 Wave 3-B）。
+    s.hourglassFreezeRemainingSec = src.hourglassFreezeRemainingSec;
+    s.hourglassFreezeTotalSec = src.hourglassFreezeTotalSec;
+    s.hourglassUsedThisLevel = src.hourglassUsedThisLevel;
+    s.hourglassSlotEnabled = src.hourglassSlotEnabled;
+    s.castFreezeActive = src.castFreezeActive;
 
     // Grid cells (rebuild the flat buffer only when dimensions change).
     const cellsNeeded = src.grid.rows * src.grid.cols;

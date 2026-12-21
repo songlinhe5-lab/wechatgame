@@ -86,6 +86,9 @@ export class AnalyticsFeature implements GameFeature<BeadsFeatureContext> {
     sub('iaa:error', iaaParams);
     sub('iaa:interstitial', iaaParams);
 
+    // `[WXG-T-1356 · spec §2.4-5]` 库存化道具/沙漏生效埋点透传（复用 `iaaParams` 扁平基元过滤）。
+    sub('powerup_inventory_used', iaaParams);
+
     // `[WXG-T-1333]` 运营留存埋点转发（复用 `iaaParams` 扁平基元过滤器，零空值上报）。
     sub('cat:petted', iaaParams);
     sub('cat:style-changed', iaaParams);

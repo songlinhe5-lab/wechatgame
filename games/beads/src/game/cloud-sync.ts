@@ -29,6 +29,13 @@ import {
   type BeadsSave,
   type FirstClearRecord,
 } from './save-schema.js';
+import {
+  dateKeyDayIndex,
+  normalizePowerupInventory,
+  pruneWeeklyGrants,
+  type PowerupInventory,
+  type PowerupWeeklyGrantEntry,
+} from '../systems/powerup-inventory.js';
 import { ANNOUNCEMENTS, type AnnouncementEntry } from '../config/announcements.js';
 
 /**
@@ -375,6 +382,12 @@ export function mergeBeadsMeta(
   const seenNoticeMask = (local.seenNoticeMask ?? 0) | (remote.seenNoticeMask ?? 0);
   const firstGiftMask = (local.firstGiftMask ?? 0) | (remote.firstGiftMask ?? 0);
 
+  // `[WXG-T-1356]` 库存 4 字段 CRDT（确定性合并，见 mergePowerupInventory /
+  // mergeWeeklyGrants 注释）：周预算账目先并集去重再裁窗；礼掩码按位 `|`、
+  // 迁移门布尔 `||`（只增不减，跨设备不重跑迁移）。
+  const powerupInventory = mergePowerupInventory(local.powerupInventory, remote.powerupInventory);
+  const powerupWeeklyGrants = mergeWeeklyGrants(local.powerupWeeklyGrants, remote.powerupWeeklyGrants);
+
   const candidate: BeadsMeta = {
     version: 3,
     staminaCur: remoteFresher ? remote.staminaCur : local.staminaCur,
@@ -430,9 +443,63 @@ export function mergeBeadsMeta(
     seenGuideMask,
     seenNoticeMask,
     firstGiftMask,
+    // `[WXG-T-1356]` 库存 4 字段（不升版扁平追加；收尾 normalizeBeadsMeta 再洗一层）。
+    powerupInventory,
+    powerupWeeklyGrants,
+    powerupMilestoneGiftMask: (local.powerupMilestoneGiftMask ?? 0) | (remote.powerupMilestoneGiftMask ?? 0),
+    powerupInventoryMigrated: (local.powerupInventoryMigrated ?? false) || (remote.powerupInventoryMigrated ?? false),
   };
 
   return normalizeBeadsMeta(candidate).meta;
+}
+
+/**
+ * `[WXG-T-1356]` 库存 CRDT：逐型 `Math.max`（**保守不回退**策略，显式按 spec
+ * §2.4-7 口径）——消费只发生在主动端并即时全表写回；合并侧无从区分「对方已
+ * 消费」与「对方老档 0」，取 max 宁可暂多一件也不吞件（多出的件可被后续
+ * 主动端写回的新值覆盖，不破坏单调性）。
+ */
+function mergePowerupInventory(
+  a: BeadsMeta['powerupInventory'],
+  b: BeadsMeta['powerupInventory'],
+): PowerupInventory {
+  const x = normalizePowerupInventory(a);
+  const y = normalizePowerupInventory(b);
+  return {
+    windowRestore: Math.max(x.windowRestore, y.windowRestore),
+    randomRestore: Math.max(x.randomRestore, y.randomRestore),
+    trayRestore: Math.max(x.trayRestore, y.trayRestore),
+    hourglass: Math.max(x.hourglass, y.hourglass),
+  };
+}
+
+/**
+ * `[WXG-T-1356]` 周账 CRDT：双侧并集 → 按条目四字段全等去重（同日同源投放只会
+ * 由一端写入，重复条目即同一条）→ 以「最新条目日键」为基准裁 7 日窗（合并时无
+ * 时钟基准；读侧 `grantPowerupItem`/`weeklyBudgetUsed` 最终以真实 today 再裁一次
+ * 兜底）。脏条目（非法日键/型）由 `pruneWeeklyGrants` 丢弃。
+ */
+function mergeWeeklyGrants(
+  a: readonly PowerupWeeklyGrantEntry[] | undefined,
+  b: readonly PowerupWeeklyGrantEntry[] | undefined,
+): PowerupWeeklyGrantEntry[] {
+  const all: PowerupWeeklyGrantEntry[] = [];
+  const seen = new Set<string>();
+  for (const e of (a ?? []).concat(b ?? [])) {
+    const key = `${e.dateKey}|${e.type}|${e.count}|${e.coinValue}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    all.push(e);
+  }
+  let newest = '';
+  let newestIdx = -1;
+  for (const e of all) {
+    const idx = dateKeyDayIndex(e.dateKey);
+    if (idx === null || idx <= newestIdx) continue;
+    newestIdx = idx;
+    newest = e.dateKey;
+  }
+  return pruneWeeklyGrants(all, newest);
 }
 
 // ══════════════ `[WXG-T-1267]` WCA-02/04/05/06：省配额同步 + 远端熔断 + 单会话配额护栏

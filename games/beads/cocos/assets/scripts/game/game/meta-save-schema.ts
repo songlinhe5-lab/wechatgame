@@ -26,8 +26,16 @@ import {
     SHOP_CAT_DEFAULT_STYLE_SET,
     CRAFT_STAMPS,
     DAILY_PREP_WEEKLY_TARGET,
+    ALL_POWERUP_TYPES,
+    type AllPowerupType,
     type ShopCatStyleSet,
 } from '../config/tuning';
+import {
+    defaultPowerupInventory,
+    normalizePowerupInventory,
+    type PowerupInventory,
+    type PowerupWeeklyGrantEntry,
+} from '../systems/powerup-inventory';
 import { DEFAULT_BEAD_STYLE_ID } from '../config/bead-styles/registry';
 import { DEFAULT_SKIN_ID } from '../config/skins/registry';
 
@@ -197,6 +205,22 @@ export interface BeadsMeta extends SaveDocument {
     seenNoticeMask?: number;
     /** `[WXG-T-1351]` 道具首赠已领位掩码（非负整数，缺省 `0`）。 */
     firstGiftMask?: number;
+    /**
+     * `[WXG-T-1356]` 道具库存（§3.6 **v2.37**，每型持有件数）。扁平追加、
+     * **不升 `META_SAVE_VERSION`**：老档缺省由 `normalizeBeadsMeta` 回落全 0 库存，
+     * 首次 `MetaState.migrateLegacyPowerupFreeOnce` 把老三件未耗的永久免费额度
+     * 迁移成各 1 件（一次性门 = {@link BeadsMeta.powerupInventoryMigrated}）。
+     */
+    powerupInventory?: Partial<Record<AllPowerupType, number>>;
+    /**
+     * `[WXG-T-1356]` 7 日滚动投放账目（周预算门输入）；窗外条目由读侧
+     * `pruneWeeklyGrants` 丢弃。CRDT 合并按条目去重 + 裁窗（`cloud-sync.ts`）。
+     */
+    powerupWeeklyGrants?: PowerupWeeklyGrantEntry[];
+    /** `[WXG-T-1356]` 里程碑首赠已领位掩码（bit = 礼档；按位 `|` 只增，Soft Cap 源防重）。 */
+    powerupMilestoneGiftMask?: number;
+    /** `[WXG-T-1356]` 老档免费额度一次性迁移门（`true` 后永不重跑；CRDT 布尔 `||`）。 */
+    powerupInventoryMigrated?: boolean;
 }
 
 /** 昵称最大字符数（`[WXG-T-1265]` spec §3.1；按字符截断，不拆代理对）。 */
@@ -307,6 +331,11 @@ export function defaultBeadsMeta(): BeadsMeta {
         seenGuideMask: 0,
         seenNoticeMask: 0,
         firstGiftMask: 0,
+        // `[WXG-T-1356]` 库存 4 字段（v2.37；扁平追加、不升 `META_SAVE_VERSION`）。
+        powerupInventory: defaultPowerupInventory(),
+        powerupWeeklyGrants: [],
+        powerupMilestoneGiftMask: 0,
+        powerupInventoryMigrated: false,
     };
 }
 
@@ -410,6 +439,48 @@ function cleanApprenticeRank(value: unknown): 0 | 1 | 2 | 3 | 4 | undefined {
     return clamped as 0 | 1 | 2 | 3 | 4;
 }
 
+/** `[WXG-T-1356]` 周账清洗：仅收集法型 / 非空日键 / 正件数条目，豆估值钳非负整数。 */
+function cleanWeeklyGrants(value: unknown): PowerupWeeklyGrantEntry[] {
+    if (!Array.isArray(value)) return [];
+    const out: PowerupWeeklyGrantEntry[] = [];
+    for (const e of value) {
+        if (!isRecord(e)) continue;
+        const type = e['type'];
+        if (typeof type !== 'string' || !(ALL_POWERUP_TYPES as readonly string[]).includes(type)) continue;
+        const date = str(e['dateKey'], '');
+        if (date === '') continue;
+        const count = int(e['count'], 0);
+        if (count <= 0) continue;
+        out.push({ dateKey: date, type: type as AllPowerupType, count, coinValue: int(e['coinValue'], 0) });
+    }
+    return out;
+}
+
+/** `[WXG-T-1356]` 库存逐型对账（载入时 `changed` 用）：非对象 / 任一键不等 ⇒ 需回写。 */
+function sameInventory(raw: unknown, next: PowerupInventory): boolean {
+    if (!isRecord(raw)) return false;
+    return (
+        raw['windowRestore'] === next.windowRestore &&
+        raw['randomRestore'] === next.randomRestore &&
+        raw['trayRestore'] === next.trayRestore &&
+        raw['hourglass'] === next.hourglass
+    );
+}
+
+/** `[WXG-T-1356]` 周账逐条对账（同长同序同字段才免回写）。 */
+function sameGrants(raw: unknown, next: readonly PowerupWeeklyGrantEntry[]): boolean {
+    if (!Array.isArray(raw) || raw.length !== next.length) return false;
+    for (let i = 0; i < next.length; i += 1) {
+        const e = raw[i];
+        const n = next[i]!;
+        if (!isRecord(e)) return false;
+        if (e['dateKey'] !== n.dateKey || e['type'] !== n.type || e['count'] !== n.count || e['coinValue'] !== n.coinValue) {
+            return false;
+        }
+    }
+    return true;
+}
+
 /** 基本值元组逐位比较（用于三槽数组的 `changed` 对账）。 */
 function sameTuple(raw: unknown, next: readonly (string | number | boolean)[]): boolean {
     if (!Array.isArray(raw) || raw.length !== next.length) return false;
@@ -482,6 +553,14 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
     const seenNoticeMask = int(raw['seenNoticeMask'], 0);
     const firstGiftMask = int(raw['firstGiftMask'], 0);
 
+    // `[WXG-T-1356]` 库存 4 字段（v2.37；老档缺省回落中性：全 0 库 / 空账 / 无礼 / 未迁移）。
+    const powerupInventory = normalizePowerupInventory(
+        isRecord(raw['powerupInventory'])
+            ? (raw['powerupInventory'] as Partial<Record<AllPowerupType, number>>)
+            : undefined,
+    );
+    const powerupWeeklyGrants = cleanWeeklyGrants(raw['powerupWeeklyGrants']);
+
     const meta: BeadsMeta = {
         version: META_SAVE_VERSION,
         // §3.14 v1.99：广告加心可突破上限 ⇒ 装载上界 = 上限 + 单日理论最大加心量
@@ -536,6 +615,11 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
         seenGuideMask,
         seenNoticeMask,
         firstGiftMask,
+        // `[WXG-T-1356]` 库存 4 字段（不升 `META_SAVE_VERSION`）。
+        powerupInventory,
+        powerupWeeklyGrants,
+        powerupMilestoneGiftMask: int(raw['powerupMilestoneGiftMask'], 0),
+        powerupInventoryMigrated: flag(raw['powerupInventoryMigrated']),
     };
 
     const changed =
@@ -583,7 +667,12 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
         raw['teaBreakGranted'] !== meta.teaBreakGranted ||
         raw['seenGuideMask'] !== meta.seenGuideMask ||
         raw['seenNoticeMask'] !== meta.seenNoticeMask ||
-        raw['firstGiftMask'] !== meta.firstGiftMask;
+        raw['firstGiftMask'] !== meta.firstGiftMask ||
+        // `[WXG-T-1356]` 库存 4 字段对账（老档缺省 ⇒ 首次回写落中性默认）。
+        !sameInventory(raw['powerupInventory'], powerupInventory) ||
+        !sameGrants(raw['powerupWeeklyGrants'], powerupWeeklyGrants) ||
+        raw['powerupMilestoneGiftMask'] !== meta.powerupMilestoneGiftMask ||
+        raw['powerupInventoryMigrated'] !== meta.powerupInventoryMigrated;
 
     return { meta, changed };
 }

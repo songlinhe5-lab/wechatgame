@@ -150,6 +150,16 @@ export interface BeadsSnapshot {
   activeInRunGuideId: number;
   /** `[WXG-T-1351]` 道具栏可见门（默认 `true`；真源 = `BeadsGame._powerupBarVisible` ⇒ play 片）。 */
   powerupBarVisible: boolean;
+  /**
+   * `[WXG-T-1356 · spec §2.4-6]` 定格沙漏 / 演出短冻结 5 字段只读投影（真源 =
+   * `BeadsGame` / `PowerupSystem` ⇒ play 片）；中性默认保 3 槽金样零漂移，
+   * 视图消费归 Wave 3-B。
+   */
+  hourglassFreezeRemainingSec: number;
+  hourglassFreezeTotalSec: number;
+  hourglassUsedThisLevel: number;
+  hourglassSlotEnabled: boolean;
+  castFreezeActive: boolean;
 
   /** Grid dimensions; `cells` is a flat row-major array (row 0 = top row). */
   gridCols: number;
@@ -921,6 +931,12 @@ function createPlayShard(tuning: BeadsTuning): SnapshotPlay {
     apprenticeRank: 0,
     activeInRunGuideId: -1,
     powerupBarVisible: true,
+    // `[WXG-T-1356]` 沙漏 5 字段中性初值（全隐/全零 ⇒ 金样零漂移）。
+    hourglassFreezeRemainingSec: 0,
+    hourglassFreezeTotalSec: 0,
+    hourglassUsedThisLevel: 0,
+    hourglassSlotEnabled: false,
+    castFreezeActive: false,
     gridCols: 0,
     gridRows: 0,
     cells: [],
