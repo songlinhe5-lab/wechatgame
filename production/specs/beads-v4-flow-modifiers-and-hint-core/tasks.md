@@ -74,31 +74,31 @@
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
 
-- [ ] **T-Fix-01 [P1] 补齐冲刺模式 `_setupSprintRun` 心流修饰器重解析与局态复位（模式公平）**
+- [x] **T-Fix-01 [P1] 补齐冲刺模式 `_setupSprintRun` 心流修饰器重解析与局态复位（模式公平）**
   - **位置**：`games/beads/src/game/beads-game.ts`（`_setupSprintRun`，约 L4186–L4201）
   - **问题**：`_setupLevel` 调用了 `this.setFlowModifiers(this._flowRaw)` 并复位 `_urgentVisual` / `_openingHintMs` / `_locateCooldownMs` / 闲置计数，但 `_setupSprintRun` 全部遗漏。玩家在普通关注入个人修饰器（如 `locateEnabled: true`、`idleDelayMs: 4500`、`openingHintDelayMs: 3000`、`hintStyleTier: 'B'`）后再进冲刺局，会直接继承普通关个人满配而非 `TIER0_FLOW_MODIFIERS`，违反 `spec.md §3.1` 与 `§6 Scenario: I-1`。
   - **修复**：在 `_setupSprintRun` 内与 `_setupLevel` 对齐补齐：`this._urgentVisual = false; this._settings.setBgmDuck(false); this._locateCooldownMs = 0; this._resetIdleHint(); this._resetSelectedIdle(true); this.setFlowModifiers(this._flowRaw); this._openingHintMs = this._flowModifiers.openingHintDelayMs ?? -1;`。并在 `games/beads/tests/flow-modifiers.test.ts` 补 1 条 game 级用例验证「普通关注入满配 → 切冲刺局 ⇒ `_flowModifiers` 逐字节等于 `TIER0_FLOW_MODIFIERS` 且 `_openingHintMs === -1`」。
   - **验收命令**：`pnpm --dir games/beads exec vitest run tests/flow-modifiers.test.ts`
 
-- [ ] **T-Fix-02 [P1] 离 `playing`/重置恢复 `setBgmDuck(false)` + 禅意模式隔离 `_urgentVisual` 与 BGM 退让**
+- [x] **T-Fix-02 [P1] 离 `playing`/重置恢复 `setBgmDuck(false)` + 禅意模式隔离 `_urgentVisual` 与 BGM 退让**
   - **位置**：`games/beads/src/game/beads-game.ts`（约 L1818–L1820、L4123、L4462–L4473）
   - **问题**：① 告急段 `setBgmDuck(true)` 后，若玩家暂停 / 过关 / 超时失败 / 退菜单 / 重试，仅把 `this._urgentVisual = false` 而从未调用 `this._settings.setBgmDuck(false)`，导致非 playing 态（暂停/结算/失败/菜单）BGM 永久卡死在 `0.85×`；② `_stepPlaying`（L4462–L4473）未守卫 `this._mode !== 'zen'`，禅意模式无倒计时但若 `_timer.remaining <= T_vis` 会误置 `_urgentVisual = true`、触发 `setBgmDuck(true)` 并污染 `hint_triggered.urgent`。
   - **修复**：① 离 `playing`（L1819）及 `_setupLevel` / `_setupSprintRun` 同步调 `this._settings.setBgmDuck(false)`（幂等零开销）；② `_stepPlaying` 内当 `this._mode === 'zen'` 时固定 `this._urgentVisual = false` 且 `this._settings.setBgmDuck(false)`，跳过倒计时告急判断。并在 `tests/flow-modifiers.test.ts` 补用例验证「告急态暂停/失败/过关均恢复 BGM 音量 `1`」与「禅意模式永不置 `_urgentVisual` / 不退让 BGM」。
   - **验收命令**：`pnpm --dir games/beads exec vitest run tests/flow-modifiers.test.ts`
 
-- [ ] **T-Fix-03 [P1] 接通 `FeedbackFx.armColorCompleteRing` 调用链（消除死代码，供 Wave 1-B 消费）**
+- [x] **T-Fix-03 [P1] 接通 `FeedbackFx.armColorCompleteRing` 调用链（消除死代码，供 Wave 1-B 消费）**
   - **位置**：`games/beads/src/game/beads-game.ts`（`_subscribe` `bead:placed` 约 L4035–L4039、`_maybeColorCue` 约 L6127–L6140）
   - **问题**：`FeedbackFx.armColorCompleteRing(row, col, colorIdx)` 及 4 个快照字段 `colorCompleteRingRow/Col/ColorIdx/Progress` 已落地，但全仓无任何调用点（死代码），导致 Wave 1-B（`WXG-T-1350`）永远读不到单色齐备烫环进度。
   - **修复**：在 `_subscribe` 的 `bead:placed` 监听中取出 `{ row, col, colorIdx }` 传入 `_maybeColorCue(colorIdx, row, col)`，在 `this._fx.markColorAligned(colorIdx)` 同处调用 `this._fx.armColorCompleteRing(row, col, colorIdx)`（保留 `!this._grid.isComplete()` 及 `FeedbackFx` 内烫熨跳过守卫）。在 `tests/flow-modifiers.test.ts` 补用例验证单色齐备触发 `colorCompleteRingRow/Col/ColorIdx/Progress > 0` 且全盘收官跳过。
   - **验收命令**：`pnpm --dir games/beads exec vitest run tests/flow-modifiers.test.ts`
 
-- [ ] **T-Fix-04 [P1] 补齐 `hintStyleTier` 残局 / 濒满槽 / 告急动态升档 `'B'`（spec §3.1 / §3.4）**
+- [x] **T-Fix-04 [P1] 补齐 `hintStyleTier` 残局 / 濒满槽 / 告急动态升档 `'B'`（spec §3.1 / §3.4）**
   - **位置**：`games/beads/src/game/beads-game.ts`（`SnapshotSource.hintStyleTier` getter，约 L918）
   - **问题**：`spec.md §3.1` 与 `§3.4` 要求 `hintStyleTier` 在残局 / 濒满槽 / 危急时动态升 `'B'`，但当前仅静态返回 `self._flowModifiers.hintStyleTier`，`TIER0`/`DEFAULT` 下永为 `'A'`。
   - **修复**：在 `SnapshotSource.hintStyleTier` getter（标量零分配）返回：`self._flowModifiers.hintStyleTier === 'B' || self._urgentVisual || self._tray.freeCount <= SMART_URGENT_FREE_SLOTS || (unplaced > 0 && unplaced <= self._flowModifiers.idleEndgameMaxUnplaced) ? 'B' : 'A'`（其中 `unplaced = self._unplacedTotal()`）。补单测验证常态 `'A'`、残局/濒满槽/告急动态升 `'B'`，且 `ui-golden.test.ts` 保持 13/13 零漂移。
   - **验收命令**：`pnpm --dir games/beads exec vitest run tests/flow-modifiers.test.ts tests/ui-golden.test.ts`
 
-- [ ] **T-Fix-05 [P1] 补齐 `PUZZLE_BAND` 内棋盘外空白底面点击取消选中（spec §3.6）+ 补测 `HudRouter` 寻珠钮启用路由（P2 顺手补齐）**
+- [x] **T-Fix-05 [P1] 补齐 `PUZZLE_BAND` 内棋盘外空白底面点击取消选中（spec §3.6）+ 补测 `HudRouter` 寻珠钮启用路由（P2 顺手补齐）**
   - **位置**：`games/beads/src/game/beads-game.ts`（`_routeTap` 约 L4857–L4864）
   - **问题**：当前仅网格矩形内的 `cell.void` 触发 `cancelSelectionOnVoid()`；对于无 `.` 格的矩形棋盘或玩家点击小/中盘四周 `PUZZLE_BAND` 空白底面（`this._hitGridCell(x, y) === null` 且 `y >= PUZZLE_BAND.yMin && y <= PUZZLE_BAND.yMax`），无法静默取消选中，偏离 `spec.md §3.6`「非珠格、非托盘、非 HUD」。
   - **修复**：在 `_routeTap` 的 `if (cell) { ... }` 后补 `else if (y >= PUZZLE_BAND.yMin && y <= PUZZLE_BAND.yMax) { this._cancelSelectionOnVoid(); }`（仅清锚 + 110ms `armDeselectDrop`，不走 `_settleIdleTap`/`armDenied`/`noteBlindTap`，确保无锚点盘外旧单测不受影响）。并在 `tests/flow-modifiers.test.ts` 补用例验证：① 选中态点击 `PUZZLE_BAND` 内棋盘外空白静默取消 + `armDeselectDrop` + 零事件/命令；② 注入 `locateEnabled: true` 后经 `tapDesign` / `HudRouter` 命中寻珠钮（常态 `'consumed'` + 触发寻珠，托管态 `'swallowed'` 仅接管）。

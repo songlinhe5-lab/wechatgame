@@ -279,6 +279,9 @@ export class GameSettings {
     const services = this._host.services;
     const old = this._bgmClip;
     this._bgmClip = clipId;
+    // [T-Fix-02 · spec §3.5] 切曲 = 新曲以常态音量 1 重播 ⇒ 退让闩锁同步归位；
+    // ⛔ 留着 `true` 会让后续 `setBgmDuck(true)` 幂等早退而永不再退让。
+    this._bgmDucked = false;
     if (!services) return;
     services.audio.stop(old);
     if (!this._v.bgmMuted) services.audio.play(clipId, { loop: true });

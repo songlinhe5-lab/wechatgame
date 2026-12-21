@@ -37,3 +37,14 @@
 - 门禁：`pnpm run verify` **27/27 PASS**（含 `test` 3118 例、`framework:sync:check`、`check:arch`、`check:es5spread`、`check:frozen-values`、`check:links`、`check:tasks`）；定向 5 文件 **112/112**（`flow-modifiers` 23 / `flow-hint-core` 17 / `idle-hint` 29 / `flow-audit-regressions` 28 / `ui-golden` 15 = 十三帧结构门全空零漂移）。
 - 既有断言同步（均属 §4「直接受影响的既有单测」，断言未削弱）：`arc-ticket-gate.test.ts` / `beads-shell.test.ts` 门票 24★→21★（§3.7 v2.34 回调）；`bead-style-settings.test.ts` 取样帧 0.9s→2.2s（新增 `LOCATE_HOLD_MS = 1200` 驻留段，脉冲环半径不随豆径档）。
 - 遗留交接事实：工作树存在两个未跟踪 `.meta`（`cocos/assets/scripts/game/systems/flow-modifiers.ts.meta`、`config/detail-tips.ts.meta`）——L1 + §4 禁碰，未入库，待 Cocos 编辑器自然产生后由盲审方处置。
+
+## 7. 返工轮自验记录（Qoder / 2026-12-21 · base `8c342cf8a`）
+
+- 施工面（仅 §4 白名单）：`games/beads/src/game/beads-game.ts`、`games/beads/src/game/beads-game/game-settings.ts`、`games/beads/tests/flow-modifiers.test.ts` + `framework:sync` 自动镜像 2 件；⛔ `src/view/**`、`games/beads/package.json`、`my-skills/wxgame-image-gen/SKILL.md`、`*.meta` 零触碰（后两者为他方脏件，按 K-045 不 add）。
+- T-Fix-01：`_setupSprintRun` 补齐与 `_setupLevel` 同式的重解析 + 复位（`_urgentVisual` / `_locateCooldownMs` / `_resetIdleHint` / `_resetSelectedIdle(true)` / `setFlowModifiers(_flowRaw)` / `_openingHintMs`）。
+- T-Fix-02：离 `playing` 腿与 `_setupLevel` / `_setupSprintRun` 各加 `setBgmDuck(false)`；`_stepPlaying` 告急腿加 `mode === 'zen'` 隔离分支；结构根因修在共享函数 `switchBgm`（换曲即清 `_bgmDucked`，否则幂等门使后续告急永不再退让）。
+- T-Fix-03：`bead:placed` 取 `{row, col, colorIdx}` 传 `_maybeColorCue(colorIdx, row, col)` ⇒ `markColorAligned` 同处 `armColorCompleteRing`（全盘收官仍走 `isComplete()` 早退）。
+- T-Fix-04：`SnapshotSource.hintStyleTier` getter 动态升 `'B'`（个人档 / 告急 / `freeCount <= SMART_URGENT_FREE_SLOTS` / 残局），标量比较零分配；已核实 view 侧不消费该字段 ⇒ 金样零漂移。
+- T-Fix-05：`_routeTap` 的 `if (cell)` 后补 `else if (y ∈ PUZZLE_BAND) _cancelSelectionOnVoid()`；`HudRouter` 寻珠钮分支经 `tapDesign` 真链覆盖常态 `'consumed'` 与托管 `'swallowed'`。
+- 门禁：定向 4 文件 **92/92**（`flow-modifiers` 31 = 12 纯函数 + 11 原 game 级 + 8 返工新增 / `idle-hint` 29 / `flow-hint-ui` 17 / `ui-golden` 15 = 十三帧结构门全空零漂移）；`framework:sync` 写入 2 → `framework:sync:check` 全等；`pnpm run verify` **27/27 PASS**。
+- 附带修复：`ctx:check` 的 C 项在 base 即不同源（HEAD 的 `memory/INDEX.md` 未随上一批 `.md` 变更重建）⇒ 本轮跑 `pnpm run ctx:build` 重建 `ctx/index.json` + `memory/INDEX.md` 随本提交入库。

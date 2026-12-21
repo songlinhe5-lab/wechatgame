@@ -61,7 +61,7 @@ import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../config/ad-placement
 // `[WXG-T-1222]` 包 3：fail / 购买确认弹窗 Q 弹入场时长（与面板族同源）。
 import { PANEL_IN_MS } from '../config/tuning.js';
 
-import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_DAILY_LIMIT, ASSIST_AD_EXHAUSTED_HINT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_TRAY_LAND, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL, AUDIO_TRAY_LAND_FIRST_RATE, AUDIO_TRAY_LAND_LAST_RATE, AUDIO_TRAY_LAND_MIN_INTERVAL, DEFAULT_TUNING, DESIGN_H, DESIGN_W, ERROR_HINT_BLIND_STREAK, ERROR_HINT_WRONG_STREAK, FLOW_COMBO_BONUS_SEC_LV3, FLOW_COMBO_BONUS_SEC_LV4, FLOW_COMBO_MILESTONE_BONUS_SEC, FLOW_COMBO_MILESTONE_STEP, FLOW_COMBO_RETRIEVE_EXTEND_RATIO, FLOW_COMBO_TIERS, IDLE_HINT_DELAY_MS, IMPACT_TIER_BIG_MIN, IRON_STAGE1_MS, PANORAMA_SHOW_DELTA, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_BASE_SLOTS, TRAY_COLS, URGENT_VISUAL_HYSTERESIS_S, visualUrgentThresholdSec, trayLayout, arcRangeOfLevel, bgmClipForTier, calmSecondsFor, clockTierMultiplier, computeClearStars, computeFlowBeatPoints, computeNormalLevelScore, flowComboMultiplierForTier, flowComboTierForStreak, flowComboWindowForTier, gridLayoutFor, hitGridCell, isBossLevelId, levelDifficultyMultiplier, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeCadenceForBatch, placeVolumeForRate, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning.js';
+import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_DAILY_LIMIT, ASSIST_AD_EXHAUSTED_HINT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_TRAY_LAND, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL, AUDIO_TRAY_LAND_FIRST_RATE, AUDIO_TRAY_LAND_LAST_RATE, AUDIO_TRAY_LAND_MIN_INTERVAL, DEFAULT_TUNING, DESIGN_H, DESIGN_W, ERROR_HINT_BLIND_STREAK, ERROR_HINT_WRONG_STREAK, FLOW_COMBO_BONUS_SEC_LV3, FLOW_COMBO_BONUS_SEC_LV4, FLOW_COMBO_MILESTONE_BONUS_SEC, FLOW_COMBO_MILESTONE_STEP, FLOW_COMBO_RETRIEVE_EXTEND_RATIO, FLOW_COMBO_TIERS, IDLE_HINT_DELAY_MS, IMPACT_TIER_BIG_MIN, IRON_STAGE1_MS, PANORAMA_SHOW_DELTA, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SMART_URGENT_FREE_SLOTS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_BASE_SLOTS, TRAY_COLS, URGENT_VISUAL_HYSTERESIS_S, visualUrgentThresholdSec, trayLayout, arcRangeOfLevel, bgmClipForTier, calmSecondsFor, clockTierMultiplier, computeClearStars, computeFlowBeatPoints, computeNormalLevelScore, flowComboMultiplierForTier, flowComboTierForStreak, flowComboWindowForTier, gridLayoutFor, hitGridCell, isBossLevelId, levelDifficultyMultiplier, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeCadenceForBatch, placeVolumeForRate, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning.js';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices.js';
 import { difficultyOf } from './difficulty.js';
 import {
@@ -915,7 +915,17 @@ export class BeadsGame {
       get flowLocateEnabled() { return self._flowModifiers.locateEnabled; },
       get flowLocateCooldownMs() { return self._flowModifiers.locateCooldownMs; },
       get urgentVisual() { return self._urgentVisual; },
-      get hintStyleTier() { return self._flowModifiers.hintStyleTier; },
+      get hintStyleTier() {
+        // `[T-Fix-04 · spec §3.4]` 个人档为 `'B'` 或 **告急 / 濒满槽 / 残局** 任一命中 ⇒ 动态升 `'B'`；
+        // 残局口径同 `remainingUnplaced`（`grid.misplacedCount + tray.holdingCount`）。标量比较零分配。
+        const unplaced = self._unplacedTotal();
+        return self._flowModifiers.hintStyleTier === 'B'
+          || self._urgentVisual
+          || self._tray.freeCount <= SMART_URGENT_FREE_SLOTS
+          || (unplaced > 0 && unplaced <= self._flowModifiers.idleEndgameMaxUnplaced)
+          ? 'B'
+          : 'A';
+      },
       get mode() { return self._mode; },
       // §3.5/§3.7 v2.23（从容一局，WXG-T-1270）：本局从容标 + 失败面板资格门（只读投影源）。
       get calmMode() { return self._calmMode; },
@@ -1816,7 +1826,9 @@ export class BeadsGame {
       // [WXG-T-1206 · beads-flow-hint-ui §3.2] 离开 playing ⇒ 寻珠冷却归零。
       this._locateCooldownMs = 0;
       // [WXG-T-1349] 离开 playing ⇒ 告急视觉闩锁归位（下局重新进档）。
+      // [T-Fix-02 · spec §3.5] 同腿恢复 BGM 常态音量（暂停/过关/失败/退菜单均经此，幂等零开销）。
       this._urgentVisual = false;
+      this._settings.setBgmDuck(false);
     }
   }
 
@@ -4033,9 +4045,11 @@ export class BeadsGame {
       // Architecture §2 note ①: the needed-colour projection consumes placed
       // beads — a data flow piggybacking on the notification, no S3→S4 call.
       bus.on('bead:placed', (payload) => {
-        const colorIdx = (payload as { colorIdx: number }).colorIdx;
-        this._tray.consumeNeeded(colorIdx);
-        this._maybeColorCue(colorIdx);
+        // `[T-Fix-03 · spec §3.4/§3.5]` 单色齐备烫环与落子同坐标（`bead:placed` 是全库唯一
+        // 「由缺变齐」的边 ⇒ 齐色那一帧的触发珠即代表格），供 Wave 1-B 只读消费。
+        const p = payload as { colorIdx: number; row: number; col: number };
+        this._tray.consumeNeeded(p.colorIdx);
+        this._maybeColorCue(p.colorIdx, p.row, p.col);
       }),
       // Cross-mode injection defence (score-combo §6): level:cleared is a
       // normal-mode-only event; hearing it during sprint means someone
@@ -4121,6 +4135,7 @@ export class BeadsGame {
     this._resetSelectedIdle(true); // [T-Fix-02 · spec §3.6] 换关 ⇒ 选中停顿态连键一并清
     this._locateCooldownMs = 0; // [WXG-T-1206] 换关/重试 ⇒ 寻珠冷却归零
     this._urgentVisual = false; // [WXG-T-1349] 换关/重试 ⇒ 告急视觉闩锁归零
+    this._settings.setBgmDuck(false); // [T-Fix-02] 同曲早退的换关/重试也须恢复 BGM 常态音量
     // `[WXG-T-1349 · spec §3.1]` 换关按当前模式重解析修饰器（`_mode` 在本函数所有调用点
     // 之前已置好）；`定心印` 开局腿随局重算（未注入印记档 = `-1` 关闭）。
     this.setFlowModifiers(this._flowRaw);
@@ -4188,8 +4203,18 @@ export class BeadsGame {
     this._resetPlaceCombo(); // `[WXG-T-1230]` 开冲刺 = 离普通局 ⇒ 归位连击与峰值一并清零（`_startSprintRun` / 冲刺重开共用复位点，防跨模式残留）
     this._clearArtisanOrderTitle = ''; // [WXG-T-1231] 开冲刺 = 离普通局 ⇒ 匠人订单结算态一并清零
     this._clearArtisanOrderFirst = false;
+    // `[T-Fix-01 · spec §3.1 / §6 I-1]` 开冲刺 = 离普通局 ⇒ 心流修饰器按 `sprint` 重解析
+    // （`FLOW_MODE_POLICY` 恒 `TIER0`），⛔ 继承普通关个人满配（寻珠/定心印/加速闲置）；
+    // 告急闩锁、BGM 退让、寻珠冷却、闲置与选中停顿一并随局复位（复位点与 `_setupLevel` 同式）。
+    this._urgentVisual = false;
+    this._locateCooldownMs = 0;
+    this._resetIdleHint();
+    this._resetSelectedIdle(true);
+    this.setFlowModifiers(this._flowRaw);
+    this._openingHintMs = this._flowModifiers.openingHintDelayMs ?? -1;
     this._sprint.reset();
     this._settings.switchBgm(AUDIO_CLIP_BGM_HARD); // [WXG-T-1201 · v2.20] 冲刺 = 曲3 凝神推进（spec §2）
+    this._settings.setBgmDuck(false); // [T-Fix-02] 曲未变（重开同一冲刺曲）时恢复常态音量；已变曲 = 幂等早退
     this._sprintCap = this.tuning.sprintTime;
     this._starJudgeBonusSec = 0;
     this._isNewBest = false;
@@ -4460,16 +4485,23 @@ export class BeadsGame {
     // 10, 20)：进入 `remaining <= T_vis`、退出 `remaining > T_vis + 2` ⇒ 加时跳档不闪烁）。
     // 标量比较零分配；BGM 退让/收官音阶联动腿归 SubTask 3.2。
     if (this._machine.current === 'playing') {
-      const urgentVisT = visualUrgentThresholdSec(this._timer.total);
-      if (this._urgentVisual) {
-        if (this._timer.remaining > urgentVisT + URGENT_VISUAL_HYSTERESIS_S) this._urgentVisual = false;
-      } else if (this._timer.remaining <= urgentVisT) {
-        this._urgentVisual = true;
+      if (this._mode === 'zen') {
+        // `[T-Fix-02 · spec §3.4/§3.5]` 禅意局无倒计时（永不误入告急档）⇒ 闩锁与 BGM 退让恒关，
+        // ⛔ 读 `_timer.remaining` 进迟滞判据（会污染 `hint_triggered.urgent`）。
+        this._urgentVisual = false;
+        this._settings.setBgmDuck(false);
+      } else {
+        const urgentVisT = visualUrgentThresholdSec(this._timer.total);
+        if (this._urgentVisual) {
+          if (this._timer.remaining > urgentVisT + URGENT_VISUAL_HYSTERESIS_S) this._urgentVisual = false;
+        } else if (this._timer.remaining <= urgentVisT) {
+          this._urgentVisual = true;
+        }
+        // `[WXG-T-1349 · spec §3.5]` 告急声景联动：`setBgmDuck` 幂等（翻档才重放），
+        // 收官音阶 `+1` 档由全盘未归位数幂等标量赋值（非每帧新建）。
+        this._settings.setBgmDuck(this._urgentVisual);
+        this._fx.setEndgameAudio(this._unplacedTotal());
       }
-      // `[WXG-T-1349 · spec §3.5]` 告急声景联动：`setBgmDuck` 幂等（翻档才重放），
-      // 收官音阶 `+1` 档由全盘未归位数幂等标量赋值（非每帧新建）。
-      this._settings.setBgmDuck(this._urgentVisual);
-      this._fx.setEndgameAudio(this._unplacedTotal());
     }
 
     // `[WXG-T-1349 · spec §3.6]` S12 `定心印` 开局提示倒计时（`-1` = 未启用/已撤；
@@ -4860,6 +4892,11 @@ export class BeadsGame {
         if (cell) {
           this._boardTaps.routeGridCell(cell.row, cell.col);
           this._settleIdleTap(); // [WXG-T-1173] 盘面格落点结算（盘外空白不进 ⇒ 不结束本轮）。
+        } else if (y >= PUZZLE_BAND.yMin && y <= PUZZLE_BAND.yMax) {
+          // `[T-Fix-05 · spec §3.6]` 命中格外的 `PUZZLE_BAND` 空白底面（无 `.` 格的矩形盘、
+          // 小/中盘四周带内空白）同口径静默取消选中：仅清锚 + 110ms 缓落，
+          // ⛔ 不走 `_settleIdleTap` / 盲点计量 / 拒填告警（无锚时 `_cancelSelectionOnVoid` 自然 false）。
+          this._cancelSelectionOnVoid();
         }
         return;
       }
@@ -6124,7 +6161,7 @@ export class BeadsGame {
    *   ⇒ 同一格同帧两条同形语言会互相覆写（`view-model` 里 G4 优先级在前）。
    *   （锁定位图仍不置 ⇒ 全盘那一帧已无需单色信号。与 G4 同判例。）
    */
-  private _maybeColorCue(colorIdx: number): void {
+  private _maybeColorCue(colorIdx: number, row: number, col: number): void {
     if (colorIdx <= 0 || this._grid.isComplete()) return;
     const grid = this._grid;
     for (let i = 0; i < grid.rows; i++) {
@@ -6137,6 +6174,9 @@ export class BeadsGame {
     // `[WXG-T-1317]` 清色奖秒（普通公式腿与 Boss 恒 8s）已删除 ⇒ 清齐仅保留视觉锁色表达；
     // 加时唯一来源 = 心流 combo 高阶奖励（见 `_armPlaceActionBeat`）。
     this._fx.markColorAligned(colorIdx);
+    // `[T-Fix-03 · spec §3.5]` 同帧挂单色齐备深红烫环（代表格 = 本次落子格；坐标无效 ⇒
+    // `FeedbackFx` 不起播）。全盘收官已在上方 `isComplete()` 早退 ⇒ 不与其他全场语言叠加。
+    this._fx.armColorCompleteRing(row, col, colorIdx);
   }
 
   /** 每关历史最好星级（`0` = 未通关）—— 通关画面总览的数据源（测试读它）。 */

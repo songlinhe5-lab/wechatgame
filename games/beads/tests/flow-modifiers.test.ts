@@ -5,7 +5,13 @@
  * 告急迟滞与声景联动、失败归因埋点。
  */
 import { describe, it, expect } from 'vitest';
-import { gridLayoutFor, URGENT_BGM_DUCK_VOLUME } from '../src/config/tuning.js';
+import {
+  gridLayoutFor,
+  LOCATE_HINT_HIT_RECT,
+  PUZZLE_BAND,
+  SMART_URGENT_FREE_SLOTS,
+  URGENT_BGM_DUCK_VOLUME,
+} from '../src/config/tuning.js';
 import { createBeadsHarness, simpleTestLevel, type Harness } from './helpers.js';
 import {
   clampRunFlowModifiers,
@@ -140,7 +146,18 @@ interface FlowInternals {
   _locateCooldownMs: number;
   _timer: { _total: number; _remaining: number };
   _fx: { _endgameAudioOffset: number; _deselectDropElapsedMs: number; _deselectDropKind: number };
+  _settings: { _bgmDucked: boolean; switchBgm(clipId: string): void };
+  _hitGridCell(x: number, y: number): { row: number; col: number } | null;
   _unplacedTotal(): number;
+}
+
+/** 只采**带音量**的 `audio.play`（= `setBgmDuck` 腿）；换曲 / sfx 不传 volume ⇒ 不入列。 */
+function duckVolumes(h: Harness): number[] {
+  const out: number[] = [];
+  const audio = h.services.audio as unknown as { play(c: string, o?: { volume?: number }): void };
+  const orig = audio.play.bind(audio);
+  audio.play = (c, o) => { if (typeof o?.volume === 'number') out.push(o.volume); orig(c, o); };
+  return out;
 }
 
 interface FailPayload {
@@ -422,6 +439,210 @@ describe('[WXG-T-1349 · spec §6] 告急迟滞、声景联动与失败归因', 
       trayFull: false,
     });
     expect(fails[0]).toHaveProperty('levelId');
+  });
+});
+
+// ─────────────── 盲审返工队列 `[WXG-T-1349 · T-Fix-01..05]`（tasks.md Review Fix Queue）───────────────
+
+/** 盘面上某色的全部家格（`!void && colorIdx === color`）。 */
+function homesOf(grid: Harness['game']['grid'], color: number) {
+  const out: { row: number; col: number }[] = [];
+  for (let r = 0; r < grid.rows; r++) {
+    for (let c = 0; c < grid.cols; c++) {
+      const cell = grid.cell(r, c);
+      if (cell && !cell.void && cell.colorIdx === color) out.push({ row: r, col: c });
+    }
+  }
+  return out;
+}
+
+describe('[WXG-T-1349 · T-Fix] 返工队列（盲审 5 项 P1）', () => {
+  it('T-Fix-01 开冲刺 ⇒ 修饰器按 sprint 重解析 + 局态随 `_setupLevel` 同式复位', () => {
+    const { h, g } = mkGame('fix-sprint-reset');
+    h.game.setFlowModifiers(full); // 个人满配（钳位后仍带寻珠 / 定心印 / B 档）
+    h.game.goToLevel(0);
+    expect(g._flowModifiers.locateEnabled).toBe(true);
+    expect(g._openingHintMs).toBe(3000);
+    // 脏化上一局现场（⛔ 串进冲刺局）
+    g._urgentVisual = true;
+    g._locateCooldownMs = 3000;
+    g._idleMs = 1234;
+    g._idleHintCount = 2;
+    h.game.startSprint();
+    expect(g._flowModifiers).toStrictEqual(TIER0_FLOW_MODIFIERS); // ⛔ 继承普通关个人档
+    expect(g._idleNeedMs).toBe(TIER0_FLOW_MODIFIERS.idleDelayMs);
+    expect(g._openingHintMs).toBe(-1);
+    expect(g._urgentVisual).toBe(false);
+    expect(g._locateCooldownMs).toBe(0);
+    expect(g._idleMs).toBe(0);
+    expect(g._idleHintCount).toBe(0);
+    h.advance(1 / 60);
+    expect(h.game.snapshot.showLocateHint).toBe(false); // 寻珠钮随档关闭
+  });
+
+  it('T-Fix-02 离开 playing（超时失败）⇒ 同帧恢复 BGM 常态音量并清告急闩锁', () => {
+    const { h, g } = mkGame('fix-duck-restore');
+    const volumes = duckVolumes(h);
+    g._timer._total = 150;
+    g._timer._remaining = 15;
+    h.advance(1 / 60);
+    expect(g._urgentVisual).toBe(true);
+    expect(volumes[volumes.length - 1]).toBe(URGENT_BGM_DUCK_VOLUME);
+    g._timer._remaining = 0.01;
+    h.advance(0.1);
+    expect(h.count('level:failed')).toBe(1);
+    expect(g._urgentVisual).toBe(false);
+    expect(g._settings._bgmDucked).toBe(false);
+    expect(volumes[volumes.length - 1]).toBe(1); // 退让已解除
+  });
+
+  it('T-Fix-02 换曲即清退让闩锁（否则后续告急因幂等门永不再退让）', () => {
+    const { h, g } = mkGame('fix-duck-switch');
+    const volumes = duckVolumes(h);
+    g._timer._total = 150;
+    g._timer._remaining = 15;
+    h.advance(1 / 60);
+    expect(volumes[volumes.length - 1]).toBe(URGENT_BGM_DUCK_VOLUME);
+    g._settings.switchBgm('bgm-other'); // 新曲以音量 1 重播 ⇒ 闩锁必须归位（不带 volume ⇒ 不入列）
+    expect(g._settings._bgmDucked).toBe(false);
+    g._urgentVisual = false;
+    g._timer._remaining = 20; // 出档（> 15 + 2）
+    h.advance(1 / 60);
+    expect(g._urgentVisual).toBe(false);
+    g._timer._remaining = 5; // 再入档 ⇒ 必须重新退让
+    h.advance(1 / 60);
+    expect(g._urgentVisual).toBe(true);
+    expect(volumes[volumes.length - 1]).toBe(URGENT_BGM_DUCK_VOLUME);
+  });
+
+  it('T-Fix-02 禅意局隔离：计时读数濒死也不进告急档、零 BGM 退让', () => {
+    const { h, g } = mkGame('fix-zen-no-urgent');
+    const volumes = duckVolumes(h);
+    h.game.startZenLevel(0);
+    for (let i = 0; i < 30; i++) {
+      g._timer._total = 150;
+      g._timer._remaining = 5; // 禅意无倒计时 ⇒ 读数不参与迟滞判据
+      h.advance(1 / 60);
+      expect(g._urgentVisual).toBe(false);
+    }
+    expect(volumes).not.toContain(URGENT_BGM_DUCK_VOLUME);
+    expect(g._settings._bgmDucked).toBe(false);
+    h.advance(1 / 60);
+    expect(h.game.snapshot.hintStyleTier).toBe(DEFAULT_RUN_FLOW_MODIFIERS.hintStyleTier); // ⛔ 误升 B 污染 urgent 埋点
+  });
+
+  it('T-Fix-03 齐色落子 ⇒ 烫环挂在该落子格；收官那一手不叠', () => {
+    const { h } = mkGame('fix-color-ring');
+    const game = h.game;
+    const homes = homesOf(game.grid, 1);
+    const last = homes.pop()!;
+    for (const p of homes) game.grid.fill(p.row, p.col, 1);
+    game.giveTrayBead(1);
+    expect(game.selectTraySlot(0)).toBe(true);
+    expect(game.tapGridCell(last.row, last.col)).toBe(true);
+    expect(until(h, () => {
+      const s = game.snapshot;
+      return s.colorCompleteRingRow === last.row && s.colorCompleteRingCol === last.col;
+    })).toBe(true);
+    h.advance(1 / 60);
+    const s = game.snapshot;
+    expect(s.colorCompleteRingColorIdx).toBe(1);
+    expect(s.colorCompleteRingProgress).toBeGreaterThan(0);
+    expect(s.colorCompleteRingProgress).toBeLessThanOrEqual(1);
+
+    // 全盘收官：最后一手令 `grid.isComplete()` ⇒ `_maybeColorCue` 早退（让位 G4 波浪），不挂环
+    const done = mkGame('fix-color-ring-final');
+    const dg = done.h.game;
+    const all = homesOf(dg.grid, 1).concat(homesOf(dg.grid, 2), homesOf(dg.grid, 3), homesOf(dg.grid, 4));
+    const tail = all[all.length - 1]!;
+    for (const p of all) {
+      if (p.row !== tail.row || p.col !== tail.col) dg.grid.fill(p.row, p.col, dg.grid.cell(p.row, p.col)!.colorIdx);
+    }
+    dg.giveTrayBead(dg.grid.cell(tail.row, tail.col)!.colorIdx);
+    expect(dg.selectTraySlot(0)).toBe(true);
+    expect(dg.tapGridCell(tail.row, tail.col)).toBe(true);
+    expect(until(done.h, () => dg.grid.isComplete())).toBe(true);
+    done.h.advance(1 / 60);
+    expect(dg.snapshot.colorCompleteRingRow).toBe(-1);
+  });
+
+  it('T-Fix-04 `hintStyleTier` 动态升 B：告急 / 濒满槽 / 残局任一命中（标量零分配）', () => {
+    const a = mkGame('fix-tier-idle');
+    a.h.advance(1 / 60);
+    expect(a.h.game.snapshot.hintStyleTier).toBe('A'); // 默认档 + 无残局 + 槽位宽裕
+
+    const personal = mkGame('fix-tier-personal');
+    personal.h.game.setFlowModifiers({ hintStyleTier: 'B' });
+    personal.h.advance(1 / 60);
+    expect(personal.h.game.snapshot.hintStyleTier).toBe('B');
+
+    const endgame = mkGame('fix-tier-endgame');
+    endgame.h.game.grid.fill(0, 0, 2); // 1 颗错位 ≤ `idleEndgameMaxUnplaced`
+    expect(endgame.h.game.tray.freeCount).toBeGreaterThan(SMART_URGENT_FREE_SLOTS);
+    endgame.h.advance(1 / 60);
+    expect(endgame.h.game.snapshot.hintStyleTier).toBe('B');
+
+    const tray = mkGame('fix-tier-tray');
+    tray.h.game.setFlowModifiers({ idleEndgameMaxUnplaced: 1 }); // ⛔ 走残局腿
+    let guard = 0;
+    while (tray.h.game.tray.freeCount > SMART_URGENT_FREE_SLOTS && guard++ < 40) {
+      tray.h.game.tray.insertGrouped((guard % 4) + 1);
+    }
+    expect(tray.h.game.tray.freeCount).toBe(SMART_URGENT_FREE_SLOTS);
+    expect(tray.g._unplacedTotal()).toBeGreaterThan(1);
+    tray.h.advance(1 / 60);
+    expect(tray.h.game.snapshot.hintStyleTier).toBe('B');
+
+    const urgent = mkGame('fix-tier-urgent');
+    urgent.g._timer._total = 150;
+    urgent.g._timer._remaining = 15;
+    urgent.h.advance(1 / 60);
+    expect(urgent.g._urgentVisual).toBe(true);
+    expect(urgent.h.game.snapshot.hintStyleTier).toBe('B');
+  });
+
+  it('T-Fix-05 带内棋盘外空白 ⇒ 静默取消选中（零命令、不计盲点、不结算闲置）', () => {
+    const { h, g, commands } = mkGame('fix-void-band'); // PATTERN = 满矩形，盘面无 `.` 格
+    const game = h.game;
+    game.grid.fill(0, 0, 2);
+    expect(game.selectBoardBead(0, 0)).toBe(true);
+    h.advance(1 / 60);
+    expect(game.snapshot.boardSelectedRow).toBe(0);
+    const x = 5; // 盘左缘外
+    const y = gridPoint(h, 2, 2).y;
+    expect(y).toBeGreaterThanOrEqual(PUZZLE_BAND.yMin);
+    expect(y).toBeLessThanOrEqual(PUZZLE_BAND.yMax);
+    expect(g._hitGridCell(x, y)).toBeNull();
+    const before = commands.length;
+    game.tapDesign(x, y);
+    expect(g._fx._deselectDropKind).toBe(1); // 与 `.` 空格同口径 110ms 缓落
+    expect(g._fx._deselectDropElapsedMs).toBe(0);
+    expect(commands.length).toBe(before); // ⛔ 不进录像
+    expect(g._blindStreak).toBe(0); // ⛔ 不计盲点
+    h.advance(1 / 60);
+    expect(game.snapshot.boardSelectedRow).toBe(-1);
+  });
+
+  it('T-Fix-05 寻珠钮：`showLocateHint` 开 ⇒ 真链触发进冷却；托管中先接管吞点击', () => {
+    const { h, g, hints } = mkGame('fix-locate-btn');
+    const game = h.game;
+    game.giveTrayBead(2);
+    expect(game.selectTraySlot(0)).toBe(true);
+    game.setFlowModifiers({ locateEnabled: true });
+    h.advance(1 / 60);
+    expect(game.snapshot.showLocateHint).toBe(true);
+    const cx = LOCATE_HINT_HIT_RECT.x + LOCATE_HINT_HIT_RECT.w / 2;
+    const cy = LOCATE_HINT_HIT_RECT.y + LOCATE_HINT_HIT_RECT.h / 2;
+    expect(game.tapDesign(cx, cy)).toBe(true);
+    expect(hints.length).toBe(1);
+    expect(g._locateCooldownMs).toBeGreaterThan(0);
+    // 托管中再点 ⇒ 玩家接管（吞点击、⛔ 不触发寻珠）
+    game.setAssist('bot');
+    g._locateCooldownMs = 0;
+    expect(game.tapDesign(cx, cy)).toBe(false); // swallowed ⇒ 不计消费、不进寻珠
+    expect(hints.length).toBe(1);
+    h.advance(1 / 60);
+    expect(game.snapshot.assist).toBe('off');
   });
 });
 
