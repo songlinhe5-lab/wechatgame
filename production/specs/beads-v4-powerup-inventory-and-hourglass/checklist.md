@@ -18,12 +18,12 @@
 - [x] 场景 4：定格沙漏触发、同关限 1 次、禅意禁用、余 `≤2s` 提醒验证通过。
 - [x] 场景 5：I-3 真实流逝判星与速度奖双补偿误差 `=== 0`。
 - [x] 场景 6：I-5 `0.8s` 演出短冻结不计入 `freezeSec`、手动即止、限 2 次、零 streak 验证通过。
-- [ ] 场景 7：老三件提质、匠人订单读 `usedCount`、双音效订阅、`powerup_inventory_used` 埋点转发验证通过。(T-Fix-03 已收口；待 T-Fix-05 收口 trayRestore 空托盘不误弹购买确认与零扣豆)
+- [x] 场景 7：老三件提质、匠人订单读 `usedCount`、双音效订阅、`powerup_inventory_used` 埋点转发验证通过。
 - [x] 场景 8：`sim-powerup-2a.mjs` 全库 207 关 0 违例；`powerups.test.ts`、`ui-golden` **15/15**、`bead-style-seal` **12/12** 零改动全绿。
 
 ## 4. 门禁与收尾
 - [x] 定向 Vitest 全绿（贴出套件数与用例数）。
 - [x] `node tools/scripts/sim-powerup-2a.mjs` 退出码 `0`（贴出 `SIM_2A_JSON`）。
 - [x] `pnpm run framework:sync:check` 与 `pnpm run check:frozen-values` PASS。
-- [x] `pnpm run verify` 结果如实披露（若仅 `check:cocos-mask` 因既有旧构建产物 FAIL 按 K-243 如实记为 `26/27 PASS`）。_一轮盲审实测 **26/27 PASS / 0 WARN / 0 SKIP / 1 FAIL**（唯一 FAIL 为既有陈旧构建产物 `check:cocos-mask` 缺 `ui_btn_side_wood_normal` / `ui_btn_dialog_close`），返工时按 K-243 如实口径更新。_返工二轮（2026-12-22）实测 **27/27 全 PASS / 0 WARN / 0 SKIP / 0 FAIL**（`check:cocos-mask` 本轮经 `framework:sync` 刷新镜像后命中现存产物，未触发 K-243 情形；beads 3305 passed / 7 skipped）。_二轮盲审（主仓 2026-12-22）实测 **26/27 PASS / 0 WARN / 0 SKIP / 1 FAIL**（唯一 FAIL 为主仓陈旧 `build/wechatgame` 的 `check:cocos-mask`，按 K-243 披露；执行端无本地构建产物工作树测得 27/27）。_T-Fix-05 三轮执行（2026-12-22）实测 **27/27 全 PASS / 0 WARN / 0 SKIP / 0 FAIL**（本轮工作树经 `framework:sync` 刷新镜像后 `check:cocos-mask` 命中现存产物，未触发 K-243 情形；定向 4 套件 99/99，专项 40 例）。_
+- [x] `pnpm run verify` 结果如实披露（若仅 `check:cocos-mask` 因既有旧构建产物 FAIL 按 K-243 如实记为 `26/27 PASS`）。_一轮盲审实测 **26/27 PASS / 0 WARN / 0 SKIP / 1 FAIL**（唯一 FAIL 为既有陈旧构建产物 `check:cocos-mask` 缺 `ui_btn_side_wood_normal` / `ui_btn_dialog_close`），返工时按 K-243 如实口径更新。_返工二轮（2026-12-22）实测 **27/27 全 PASS / 0 WARN / 0 SKIP / 0 FAIL**（`check:cocos-mask` 本轮经 `framework:sync` 刷新镜像后命中现存产物，未触发 K-243 情形；beads 3305 passed / 7 skipped）。_二轮盲审（主仓 2026-12-22）实测 **26/27 PASS / 0 WARN / 0 SKIP / 1 FAIL**（唯一 FAIL 为主仓陈旧 `build/wechatgame` 的 `check:cocos-mask`，按 K-243 披露；执行端无本地构建产物工作树测得 27/27）。_T-Fix-05 三轮执行（2026-12-22）实测 **27/27 全 PASS / 0 WARN / 0 SKIP / 0 FAIL**（本轮工作树经 `framework:sync` 刷新镜像后 `check:cocos-mask` 命中现存产物，未触发 K-243 情形；定向 4 套件 99/99，专项 40 例）。_三轮盲审结案（主仓 2026-12-22 · PASS）：实测 **26/27 PASS / 0 WARN / 0 SKIP / 1 FAIL**（唯一 FAIL 为主仓陈旧 `build/wechatgame` 的 `check:cocos-mask`，按 K-243 披露）。
 - [x] `node tools/scripts/check-tasks.mjs` 与 `node tools/scripts/check-ide-links.mjs` PASS。
