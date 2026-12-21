@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "e9944a24390dab10a71dd7cfbe1dc4dfdc0d62f8634ea756a8db86bffcf942d7",
+      "sha256": "9d02b292fda64bd1820e60686ccb26b5d0a5771ca6d99bc52dd7e2f8c01a0d41",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 649353 17504 normal",
+          "summary": "1 production/TASKS-DETAIL.md 649395 17505 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "18e3927cddac3e453c6882a9aa6b585a4b915e52273dec285f9058e360b9a6b2",
+      "sha256": "c5013e8f9b8018696b71172f75a3dc7b85458d7c1200592a00d479312b191fff",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 633 行 / 203635 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 633 行 / 203662 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17504 行 / 649353 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17505 行 / 649395 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17505 · §WXG-T-1349=17422+7 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17506 · §WXG-T-1349=17422+7 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84319,17 +84319,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 649353,
-      "lines": 17504,
-      "sha256": "fa991b0bfb7f3d3fbca1ea0609220527e6bece307be137656a0f757513991e92",
+      "tokens": 649395,
+      "lines": 17505,
+      "sha256": "0023fcc897c70ff6dbaf2096259cb05887b10d9a4d38367ce55fa5bb1605a6a2",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17505,
-          "tokens": 649336,
+          "endLine": 17506,
+          "tokens": 649378,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105940,8 +105940,8 @@
           "anchor": "§WXG-T-1360",
           "level": 2,
           "startLine": 17501,
-          "endLine": 17505,
-          "tokens": 448,
+          "endLine": 17506,
+          "tokens": 490,
           "summary": "目标与范围：Wave 2-B2 · 主界面渐进显隐、展厅双页签、结算升级与壳层总装（用户 2026-12-21 拍板 Q",
           "keywords": [
             "WXG",
@@ -105952,9 +105952,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 203635,
+      "tokens": 203662,
       "lines": 633,
-      "sha256": "c6c07770b70f14e0099be171c091b0eadd2007dd0027daad64b45373bd7202f3",
+      "sha256": "e7f6fd9a4c39b68d850b1a8545fc10862a096d2a1a7af8ca543266921ffd7faf",
       "tier": "hot",
       "sections": [
         {
@@ -105962,7 +105962,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 634,
-          "tokens": 203626,
+          "tokens": 203653,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -167836,6 +167836,401 @@
             "wxgame",
             "handoff",
             "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-v4-progressive-ui-and-shell-assembly/checklist.md",
+      "tokens": 855,
+      "lines": 31,
+      "sha256": "a84f1afbe2967f50a61dd8181f55ea65cc24eb2dd1751448970ed0f0f76eb421",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist — beads-v4-progressive-ui-and-shell-assembly (`WXG-T-1360`)",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 32,
+          "tokens": 837,
+          "summary": "",
+          "keywords": [
+            "WXG-T-1360",
+            "Checklist",
+            "beads",
+            "progressive",
+            "and",
+            "shell"
+          ]
+        },
+        {
+          "anchor": "§1 范围与工程铁律",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 7,
+          "tokens": 153,
+          "summary": "[ ] 仅改动 spec.md §3 硬白名单文件；零越界修改 systems-index.md、palette.ts、",
+          "keywords": [
+            "§3",
+            "spec",
+            "systems",
+            "index",
+            "palette",
+            "范围与工程铁"
+          ]
+        },
+        {
+          "anchor": "§2 核心契约与 Q2=A 防线",
+          "level": 2,
+          "startLine": 8,
+          "endLine": 15,
+          "tokens": 195,
+          "summary": "[ ] BeadsShellOptions.progressiveUnlock?: boolean 默认 false（走",
+          "keywords": [
+            "BeadsShellOptions",
+            "progressiveUnlock",
+            "boolean",
+            "false",
+            "核心契约与",
+            "防线"
+          ]
+        },
+        {
+          "anchor": "§3 验收场景（spec §5）",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 25,
+          "tokens": 323,
+          "summary": "[ ] 场景 1：L01 / L02 / L03 / L05 / L09 五帧命令流目检全过（无第 13 钮、L01–L",
+          "keywords": [
+            "§5",
+            "spec",
+            "L01",
+            "L02",
+            "L03",
+            "L05"
+          ]
+        },
+        {
+          "anchor": "§4 门禁与收尾",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 32,
+          "tokens": 130,
+          "summary": "[ ] 定向 Vitest 全绿（贴出套件数与用例数）。",
+          "keywords": [
+            "Vitest",
+            "门禁与收尾"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-v4-progressive-ui-and-shell-assembly/spec.md",
+      "tokens": 5671,
+      "lines": 197,
+      "sha256": "de0a7e549d8a52326a1448bd796095873b64d035fc974ba5c6e138247b4d70d7",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Feature Spec — beads-v4-progressive-ui-and-shell-assembly",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 198,
+          "tokens": 5656,
+          "summary": "Task ID: WXG-T-1360",
+          "keywords": [
+            "Feature",
+            "Spec",
+            "beads",
+            "progressive",
+            "and",
+            "shell"
+          ]
+        },
+        {
+          "anchor": "§1 背景与目标",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 30,
+          "tokens": 398,
+          "summary": "WXG-T-1351（Wave 2-A）已交付学徒成长轨、渐进开启纯函数矩阵、MetaNoticeQueue、InRun",
+          "keywords": [
+            "WXG",
+            "Wave",
+            "MetaNoticeQueue",
+            "InRun",
+            "背景与目标"
+          ]
+        },
+        {
+          "anchor": "§2 详细契约",
+          "level": 2,
+          "startLine": 31,
+          "endLine": 142,
+          "tokens": 3606,
+          "summary": "",
+          "keywords": [
+            "详细契约"
+          ]
+        },
+        {
+          "anchor": "§2.1 兼容开关（用户拍板 Q2=A）",
+          "level": 3,
+          "startLine": 33,
+          "endLine": 42,
+          "tokens": 222,
+          "summary": "BeadsShellOptions（games/beads/src/game/beads-shell.ts）新增可选布尔",
+          "keywords": [
+            "BeadsShellOptions",
+            "games",
+            "beads",
+            "src",
+            "game",
+            "shell"
+          ]
+        },
+        {
+          "anchor": "§2.2 纯视图辅助模块 `games/beads/src/view/progressive-ui.ts`（新建）",
+          "level": 3,
+          "startLine": 43,
+          "endLine": 59,
+          "tokens": 627,
+          "summary": "铁律：纯绘制与纯文案函数；零内部状态（L5）；零 new / map / filter 热路径分配（K-174）；零裸 ",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "progressive",
+            "new"
+          ]
+        },
+        {
+          "anchor": "§2.3 主界面 / 展厅 / 签到视图",
+          "level": 3,
+          "startLine": 60,
+          "endLine": 83,
+          "tokens": 836,
+          "summary": "1. games/beads/src/view/meta-types.ts（只增可选字段，缺省行为 100% 不变）：",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "meta",
+            "types"
+          ]
+        },
+        {
+          "anchor": "§2.4 结算面板升级（`state` / `snapshot-shards` / `snapshot-projection` / `clear-panel` / `view-model` / `beads-game`）",
+          "level": 3,
+          "startLine": 84,
+          "endLine": 107,
+          "tokens": 602,
+          "summary": "1. games/beads/src/game/state.ts & games/beads/src/game/snap",
+          "keywords": [
+            "state",
+            "snapshot-shards",
+            "snapshot-projection",
+            "clear-panel",
+            "view-model",
+            "beads-game"
+          ]
+        },
+        {
+          "anchor": "§2.5 `meta-state.ts` 薄膜持久化接口",
+          "level": 3,
+          "startLine": 108,
+          "endLine": 117,
+          "tokens": 225,
+          "summary": "BeadsMeta（games/beads/src/game/meta-save-schema.ts）在 WXG-T-1",
+          "keywords": [
+            "meta-state.ts",
+            "meta",
+            "state",
+            "BeadsMeta",
+            "games",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§2.6 `beads-shell.ts` 总装清单（仅 `progressiveUnlock === true` 激活渐进门控）",
+          "level": 3,
+          "startLine": 118,
+          "endLine": 142,
+          "tokens": 971,
+          "summary": "1. 事实推导：从 meta 与 play 只读投影 ApprenticeFacts（clearedCount、firs",
+          "keywords": [
+            "beads-shell.ts",
+            "progressiveUnlock === true",
+            "beads",
+            "shell",
+            "progressiveUnlock",
+            "true"
+          ]
+        },
+        {
+          "anchor": "§3 硬白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 143,
+          "endLine": 178,
+          "tokens": 430,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "硬白名单"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 145,
+          "endLine": 148,
+          "tokens": 25,
+          "summary": "games/beads/src/view/progressive-ui.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "progressive",
+            "允许新增"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 149,
+          "endLine": 166,
+          "tokens": 202,
+          "summary": "games/beads/src/view/meta-types.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "meta",
+            "types"
+          ]
+        },
+        {
+          "anchor": "§严禁修改",
+          "level": 3,
+          "startLine": 167,
+          "endLine": 178,
+          "tokens": 188,
+          "summary": "games/beads/design/gdd/systems-index.md（§3 冻结常量只读）",
+          "keywords": [
+            "§3",
+            "games",
+            "beads",
+            "design",
+            "gdd",
+            "systems"
+          ]
+        },
+        {
+          "anchor": "§4 Out of Scope（本单不做）",
+          "level": 2,
+          "startLine": 179,
+          "endLine": 187,
+          "tokens": 90,
+          "summary": "WXG-T-1356：道具库存化、定格沙漏、老三件提质、Soft Cap 经济；",
+          "keywords": [
+            "Out",
+            "Scope",
+            "WXG",
+            "Soft",
+            "Cap",
+            "本单不做"
+          ]
+        },
+        {
+          "anchor": "§5 验收场景（8 Scenarios）",
+          "level": 2,
+          "startLine": 188,
+          "endLine": 198,
+          "tokens": 716,
+          "summary": "1. 五帧命令流目检（L01 / L02 / L03 / L05 / L09）：progressiveUnlock: t",
+          "keywords": [
+            "Scenarios",
+            "L01",
+            "L02",
+            "L03",
+            "L05",
+            "L09"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-v4-progressive-ui-and-shell-assembly/tasks.md",
+      "tokens": 1601,
+      "lines": 50,
+      "sha256": "989fb808b33b9c332d935d2c12f31c2670fe76be3f97d129c8304db945d2f0fe",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks — beads-v4-progressive-ui-and-shell-assembly (`WXG-T-1360`)",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 51,
+          "tokens": 1583,
+          "summary": "",
+          "keywords": [
+            "WXG-T-1360",
+            "Tasks",
+            "beads",
+            "progressive",
+            "and",
+            "shell"
+          ]
+        },
+        {
+          "anchor": "§可直接粘贴给执行端的启动 Prompt（`wxgame-handoff-exec`）",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 23,
+          "tokens": 471,
+          "summary": "",
+          "keywords": [
+            "wxgame-handoff-exec",
+            "Prompt",
+            "wxgame",
+            "handoff",
+            "exec",
+            "可直接粘贴给"
+          ]
+        },
+        {
+          "anchor": "§原子任务拆解（按序执行）",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 47,
+          "tokens": 1053,
+          "summary": "[ ] T1 — 纯视图辅助模块 progressive-ui.ts：新建 games/beads/src/view/p",
+          "keywords": [
+            "progressive",
+            "games",
+            "beads",
+            "src",
+            "view",
+            "原子任务拆解"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 48,
+          "endLine": 51,
+          "tokens": 20,
+          "summary": "_（待盲审按需追加 T-Fix-*；当前无条目。）_",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue"
           ]
         }
       ]
