@@ -66,7 +66,15 @@ export interface BeadMaterialFeedbackProfile {
    * 缺省/未知材质由 `resolveBeadMaterialImpact` 回落 `facet-4` 恒等基准。
    */
   readonly impact?: Readonly<BeadMaterialImpactProfile>;
+  /**
+   * `[WXG-T-1350 · spec §3.4]` 落座 120ms 瞬时微光形状档：`'hole-seal'`（哑面/半透明封孔微光）|
+   * `'surface-sheen'`（亮面/器物釉面扫光）；**可选** ⇒ 既有测试自建 profile 零破坏。
+   */
+  readonly settleGlint?: BeadSettleGlint;
 }
+
+/** 落座瞬时微光形状档（`resolveBeadSettleGlint` 返回域）。 */
+export type BeadSettleGlint = 'hole-seal' | 'surface-sheen';
 
 const FACET4: BeadMaterialFeedbackProfile = Object.freeze({
   id: FACET4_STYLE_ID,
@@ -76,6 +84,7 @@ const FACET4: BeadMaterialFeedbackProfile = Object.freeze({
   lastBeatHaptic: 'light',
   hapticBeatStride: 2,
   impact: Object.freeze({ squashX: 1.14, squashY: 0.86, reboundX: 0.96, reboundY: 1.05, flashMul: 1.0, ringGoldTint: false }),
+  settleGlint: 'hole-seal',
 });
 const MATTE: BeadMaterialFeedbackProfile = Object.freeze({
   id: MATTE_STYLE_ID,
@@ -85,6 +94,7 @@ const MATTE: BeadMaterialFeedbackProfile = Object.freeze({
   lastBeatHaptic: 'light',
   hapticBeatStride: 3,
   impact: Object.freeze({ squashX: 1.08, squashY: 0.92, reboundX: 0.98, reboundY: 1.02, flashMul: 0.72, ringGoldTint: false }),
+  settleGlint: 'hole-seal',
 });
 const JELLY: BeadMaterialFeedbackProfile = Object.freeze({
   id: JELLY_STYLE_ID,
@@ -94,6 +104,7 @@ const JELLY: BeadMaterialFeedbackProfile = Object.freeze({
   lastBeatHaptic: 'light',
   hapticBeatStride: 1,
   impact: Object.freeze({ squashX: 1.18, squashY: 0.82, reboundX: 0.94, reboundY: 1.07, flashMul: 1.05, ringGoldTint: false }),
+  settleGlint: 'hole-seal',
 });
 const PEARL: BeadMaterialFeedbackProfile = Object.freeze({
   id: PEARL_STYLE_ID,
@@ -103,6 +114,7 @@ const PEARL: BeadMaterialFeedbackProfile = Object.freeze({
   lastBeatHaptic: 'medium',
   hapticBeatStride: 2,
   impact: Object.freeze({ squashX: 1.12, squashY: 0.88, reboundX: 0.97, reboundY: 1.04, flashMul: 1.0, ringGoldTint: true }),
+  settleGlint: 'surface-sheen',
 });
 
 /* 阶段 3 器物匠艺 4 款（WXG-T-1335 P3-C4 · spec §3.2）：触觉仅 light/medium，
@@ -115,6 +127,7 @@ const WOOD_LACQUER: BeadMaterialFeedbackProfile = Object.freeze({
   lastBeatHaptic: 'light',
   hapticBeatStride: 2,
   impact: Object.freeze({ squashX: 1.10, squashY: 0.90, reboundX: 0.97, reboundY: 1.03, flashMul: 0.85, ringGoldTint: false }),
+  settleGlint: 'surface-sheen',
 });
 const CERAMIC_GLAZE: BeadMaterialFeedbackProfile = Object.freeze({
   id: CERAMIC_GLAZE_STYLE_ID,
@@ -124,6 +137,7 @@ const CERAMIC_GLAZE: BeadMaterialFeedbackProfile = Object.freeze({
   lastBeatHaptic: 'light',
   hapticBeatStride: 2,
   impact: Object.freeze({ squashX: 1.11, squashY: 0.89, reboundX: 0.97, reboundY: 1.03, flashMul: 0.82, ringGoldTint: false }),
+  settleGlint: 'surface-sheen',
 });
 const CELADON_CRACKLE: BeadMaterialFeedbackProfile = Object.freeze({
   id: CELADON_CRACKLE_STYLE_ID,
@@ -133,6 +147,7 @@ const CELADON_CRACKLE: BeadMaterialFeedbackProfile = Object.freeze({
   lastBeatHaptic: 'medium',
   hapticBeatStride: 2,
   impact: Object.freeze({ squashX: 1.15, squashY: 0.85, reboundX: 0.95, reboundY: 1.05, flashMul: 1.02, ringGoldTint: false }),
+  settleGlint: 'surface-sheen',
 });
 const AMBER_BEESWAX: BeadMaterialFeedbackProfile = Object.freeze({
   id: AMBER_BEESWAX_STYLE_ID,
@@ -142,6 +157,7 @@ const AMBER_BEESWAX: BeadMaterialFeedbackProfile = Object.freeze({
   lastBeatHaptic: 'medium',
   hapticBeatStride: 2,
   impact: Object.freeze({ squashX: 1.13, squashY: 0.87, reboundX: 0.96, reboundY: 1.04, flashMul: 1.05, ringGoldTint: true }),
+  settleGlint: 'surface-sheen',
 });
 
 /** 材质反馈唯一真源表（深冻结；新增材质 = 只加表项）。 */
@@ -232,6 +248,26 @@ export function resolveBeadMaterialImpact(
     if (impact !== undefined) return impact;
   }
   return DEFAULT_BEAD_MATERIAL_FEEDBACK.impact!;
+}
+
+/**
+ * `[WXG-T-1350 · spec §3.4]` 落座瞬时微光形状档查表解析（零分配）：
+ * 未知 / 缺 `settleGlint` / 原型链键（`toString` / `__proto__` / `constructor`）
+ * 一律回落 `'hole-seal'`（S1④ 判例同 `resolveBeadMaterialImpact`）。
+ */
+export function resolveBeadSettleGlint(
+  materialId?: string,
+  table: Readonly<Record<string, BeadMaterialFeedbackProfile>> = BEAD_MATERIAL_FEEDBACK_TABLE,
+): BeadSettleGlint {
+  if (
+    typeof materialId === 'string' &&
+    materialId.length > 0 &&
+    Object.prototype.hasOwnProperty.call(table, materialId)
+  ) {
+    const glint = table[materialId]!.settleGlint;
+    if (glint === 'hole-seal' || glint === 'surface-sheen') return glint;
+  }
+  return 'hole-seal';
 }
 
 /**

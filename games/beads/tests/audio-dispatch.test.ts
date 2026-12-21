@@ -937,7 +937,7 @@ const ids = Object.keys(BEADS_AUDIO_VOICES);
       expect(kb, name).toBeLessThanOrEqual(1536);
     }
   });
-  it('挂载不改变闭合集：voice 表仍是 32 个 id，notes 也未被抹掉', () => {
+  it('挂载不改变闭合集：voice 表仍是 35 个 id，notes 也未被抹掉', () => {
     expect(ids).toHaveLength(SPEC_CLIPS.length);
     for (const id of ids) expect(SPEC_CLIPS).toContain(id);
     // 「回退仍可用」= 合成参数（notes 或单音 freq）必须原样保留，不能因为挂上素材就被抹掉。

@@ -19,7 +19,6 @@ import {
   CLEAR_PANEL_DELAY_MS,
   FLIGHT_TRAY_TO_BOARD_MS,
   FOCUS_RING_STYLES,
-  HINT_STYLE_TIER,
   IRON_REDUCE_MOTION_MS,
   HUD_BAND,
   SELECT_LIFT_MS,
@@ -651,20 +650,23 @@ describe('§5 选中抬起 · 格级分离影（`bead-visual-style-spec §11.6`�
     // [WXG-T-1146] 选中锚建起 ⇒ Focus Dim 呼吸环合法入场；
     // [2026-12-20 双档 A/B] `drawFocusTargetRing` 另画同色内衬填充（宽 = `gridCell * fillScale`），
     // 本判据服务的是**坑底/珠面几何**（fill rect）⇒ 计数排除描边环与落子提示内衬（封箱静态未选中帧仍零新图元）。
-    const focusFillW = snap0.gridCell * FOCUS_RING_STYLES[HINT_STYLE_TIER].fillScale;
-    const fillRects = (cs: readonly DrawCommand[]): number =>
-      cs.filter(
+    // [T-Fix-05] 内衬宽按快照实际档位 `hintStyleTier` 取 `fillScale`（残局夹具为 B 档）。
+    const fillRects = (cs: readonly DrawCommand[], tier: BeadsSnapshot['hintStyleTier']): number => {
+      const focusFillW = snap0.gridCell * FOCUS_RING_STYLES[tier].fillScale;
+      return cs.filter(
         (c) => c.kind === 'rect'
           && !(c as unknown as { stroke?: string }).stroke
           && Math.abs(c.w - focusFillW) > 1e-6,
       ).length;
-    const rectsBefore = fillRects(renderSnap(snap0));
+    };
+    const rectsBefore = fillRects(renderSnap(snap0), snap0.hintStyleTier);
     const circlesBefore = renderSnap(snap0).filter((c) => c.kind === 'circle').length;
     const polysBefore = renderSnap(snap0).filter((c) => c.kind === 'polygon').length;
     expect(h.game.selectBoardBead(1, 2)).toBe(true);
     h.advance(SELECT_LIFT_MS / 1000 + 0.02);
-    const after = renderSnap(h.game.snapshot);
-    expect(fillRects(after), '抬起不应新增 fill rect（坑底已常画）')
+    const snapAfter = h.game.snapshot;
+    const after = renderSnap(snapAfter);
+    expect(fillRects(after, snapAfter.hintStyleTier), '抬起不应新增 fill rect（坑底已常画）')
       .toBe(rectsBefore);
     // [WXG-T-236 九轮] 影已由**圆**改为**圆角正方形多边形**（⛔ 不是 circle）⇒ 判据同步改数多边形。
     expect(after.filter((c) => c.kind === 'polygon').length, '抬起应恰好多一枚影多边形')

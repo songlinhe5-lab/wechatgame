@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "43554e000cf8a9f55c60131459b34308a40d92bdd1d9fc12bea2831f79e085fb",
+      "sha256": "872033241c2f4b5b417847bd0b57c711c7cf608b0830aa6761bad05e80344ba3",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 646400 17487 normal",
+          "summary": "1 production/TASKS-DETAIL.md 647063 17489 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "eba18c239cabd2398e783d152167eaffdcd5f5714d075b2073f9d1923bae2bee",
+      "sha256": "82533c54f788d4b4843a9d8d6cd34e41aa59bc46c89dcacffb98fde61644d0c4",
       "tier": "normal",
       "sections": [
         {
@@ -801,7 +801,7 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/gdd/systems-index.md` — 424 行 / 62145 tok / 实测读 170 次",
+          "anchor": "§`games/beads/design/gdd/systems-index.md` — 424 行 / 62164 tok / 实测读 170 次",
           "level": 2,
           "startLine": 20,
           "endLine": 23,
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 631 行 / 202406 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 631 行 / 202609 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17487 行 / 646400 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17489 行 / 647063 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17488 · §WXG-T-1347=17410+7 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17490 · §WXG-T-1347=17410+7 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -15270,17 +15270,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 108474,
-      "lines": 624,
-      "sha256": "5ff45a5def954c7acf0a723b2823ab46238802e7a41e13846d5c4e497eeb4388",
+      "tokens": 109150,
+      "lines": 626,
+      "sha256": "3785fed979368c3ee46401ba59c8321682c41abbf78bf74aa8773cfe02ef66f0",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 625,
-          "tokens": 108455,
+          "endLine": 627,
+          "tokens": 109132,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15450,8 +15450,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 621,
-          "tokens": 102682,
+          "endLine": 623,
+          "tokens": 103359,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15462,8 +15462,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 622,
-          "endLine": 625,
+          "startLine": 624,
+          "endLine": 627,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -30393,9 +30393,9 @@
     },
     {
       "path": "games/beads/design/audio/audio-events.md",
-      "tokens": 16106,
+      "tokens": 16137,
       "lines": 240,
-      "sha256": "867d8059eec26d9187d7519760d5ed88e2801e19d5f7ee1f71a5c6ae72a57dc1",
+      "sha256": "4a53b33f2539abd1908b8cc4ee3df6a8221833cf35b509e3be4ee78eba21f7a2",
       "tier": "normal",
       "sections": [
         {
@@ -30403,7 +30403,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 241,
-          "tokens": 16092,
+          "tokens": 16123,
           "summary": "项目：games/beads（拼豆填色消除）· 版本 v1.1 · 任务号 WXG-T-083（GAP-05）；§4 判",
           "keywords": [
             "§4",
@@ -30435,7 +30435,7 @@
           "level": 2,
           "startLine": 26,
           "endLine": 92,
-          "tokens": 4987,
+          "tokens": 5018,
           "summary": "✅ §5 行数变更（WXG-T-128，2026-09-16 裁定；2026-09-17 WXG-T-152 已原子落码",
           "keywords": [
             "§5",
@@ -35412,9 +35412,9 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index-changelog.md",
-      "tokens": 68907,
+      "tokens": 69117,
       "lines": 143,
-      "sha256": "5a751b441ce8e4223ddcbd109c4a713b0be96faaf92f288e5fb340f3187467d0",
+      "sha256": "297831d5f2fbe3fd275c2a09aea94ffb216636dae93d9acfd679c62673899066",
       "tier": "normal",
       "sections": [
         {
@@ -35422,7 +35422,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 144,
-          "tokens": 68889,
+          "tokens": 69099,
           "summary": "项目：games/beads · 归属：systems-index.md 的 §6 变更记录",
           "keywords": [
             "§6",
@@ -35438,7 +35438,7 @@
           "level": 2,
           "startLine": 7,
           "endLine": 144,
-          "tokens": 68731,
+          "tokens": 68941,
           "summary": "v1.0 2026-09-11 初版：9 系统清单 + 拓扑 + §3 冻结令（含 8 项 [待确认] 提案值） WXG",
           "keywords": [
             "§3",
@@ -35450,9 +35450,9 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index.md",
-      "tokens": 62145,
+      "tokens": 62164,
       "lines": 424,
-      "sha256": "6c479973ff3583ffee3727abb57f9716c6ac28c22435f3835d4172de2c016b16",
+      "sha256": "cae0999ef922849702cebd44514d4cca3ae956097636dce3b34aee2de80b2abb",
       "tier": "hot",
       "sections": [
         {
@@ -35460,7 +35460,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 425,
-          "tokens": 62128,
+          "tokens": 62147,
           "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.34 · 任务号 WXG-T-1348（v2.34 = §3",
           "keywords": [
             "§3",
@@ -35503,7 +35503,7 @@
           "level": 2,
           "startLine": 56,
           "endLine": 371,
-          "tokens": 40543,
+          "tokens": 40562,
           "summary": "本项目唯一真源（Single Source of Truth）——适用范围：游戏数值与常量（分辨率 / 安全区 / 网格",
           "keywords": [
             "Global",
@@ -35695,7 +35695,7 @@
           "level": 3,
           "startLine": 291,
           "endLine": 307,
-          "tokens": 3393,
+          "tokens": 3411,
           "summary": "AUDIO_SFX_MIN_INTERVAL 0.05 s 高频短音（sfx_place/sfx_select）per-",
           "keywords": [
             "Audio",
@@ -84319,17 +84319,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 646400,
-      "lines": 17487,
-      "sha256": "dc21f518724f4d83bd1e7f67a1a93ccb7f0d66ab785014c045f2637dba8f5711",
+      "tokens": 647063,
+      "lines": 17489,
+      "sha256": "62593805f13211eca8643f223447b76ff06d0b1e4aa203d2d96d05b18d023b07",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17488,
-          "tokens": 646383,
+          "endLine": 17490,
+          "tokens": 647046,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105812,8 +105812,8 @@
           "anchor": "§WXG-T-1350",
           "level": 2,
           "startLine": 17429,
-          "endLine": 17434,
-          "tokens": 476,
+          "endLine": 17435,
+          "tokens": 801,
           "summary": "目标与范围：Wave 1-B 新 0 期包 0B（替代已取消 WXG-T-1347），纯视图表现（0 Figma / 0",
           "keywords": [
             "WXG",
@@ -105824,8 +105824,8 @@
         {
           "anchor": "§WXG-T-1351",
           "level": 2,
-          "startLine": 17435,
-          "endLine": 17439,
+          "startLine": 17436,
+          "endLine": 17440,
           "tokens": 717,
           "summary": "目标与范围：Wave 2 · 1 期（依赖 WXG-T-1349 / 1350）：前 3 章独立学徒期、梯次首通豆、E4",
           "keywords": [
@@ -105836,8 +105836,8 @@
         {
           "anchor": "§WXG-T-1352",
           "level": 2,
-          "startLine": 17440,
-          "endLine": 17446,
+          "startLine": 17441,
+          "endLine": 17447,
           "tokens": 751,
           "summary": "目标与范围：独立 Figma 关卡/美术资产轨（Base 4b93577fa6f79da10c937e15992c029",
           "keywords": [
@@ -105850,8 +105850,8 @@
         {
           "anchor": "§WXG-T-1353",
           "level": 2,
-          "startLine": 17447,
-          "endLine": 17452,
+          "startLine": 17448,
+          "endLine": 17453,
           "tokens": 498,
           "summary": "目标与范围：独立表现美化轨（依赖 WXG-T-1350，挂 Wave 2 末 / Wave 4 前，纯表现层 0 玩法/",
           "keywords": [
@@ -105862,8 +105862,8 @@
         {
           "anchor": "§WXG-T-1354",
           "level": 2,
-          "startLine": 17453,
-          "endLine": 17459,
+          "startLine": 17454,
+          "endLine": 17460,
           "tokens": 554,
           "summary": "目标与范围：独立 Figma UI 切图轨（Base 4b93577fa6f79da10c937e15992c029f7",
           "keywords": [
@@ -105876,10 +105876,10 @@
         {
           "anchor": "§WXG-T-1355",
           "level": 2,
-          "startLine": 17460,
-          "endLine": 17473,
-          "tokens": 900,
-          "summary": "名称：beads·音频音效轨：定格沙漏与学徒晋升手作真采样批 · 状态：✅ 完成（2026-12-21 · 待盲审）",
+          "startLine": 17461,
+          "endLine": 17475,
+          "tokens": 1238,
+          "summary": "名称：beads·音频音效轨：定格沙漏与学徒晋升手作真采样批 · 状态：✅ 完成（2026-12-21 · 二次盲审 P",
           "keywords": [
             "WXG",
             "beads"
@@ -105888,8 +105888,8 @@
         {
           "anchor": "§WXG-T-1356",
           "level": 2,
-          "startLine": 17474,
-          "endLine": 17478,
+          "startLine": 17476,
+          "endLine": 17480,
           "tokens": 222,
           "summary": "目标与范围：Wave 3 · 2A 期纯工程代码（依赖 WXG-T-1351，消费 WXG-T-1354 图标与 WXG",
           "keywords": [
@@ -105900,8 +105900,8 @@
         {
           "anchor": "§WXG-T-1357",
           "level": 2,
-          "startLine": 17479,
-          "endLine": 17483,
+          "startLine": 17481,
+          "endLine": 17485,
           "tokens": 181,
           "summary": "目标与范围：Wave 4 · 3 期纯工程代码（依赖 WXG-T-1356，紧接 2A 提前回收早期豆子；程序化 0 P",
           "keywords": [
@@ -105912,8 +105912,8 @@
         {
           "anchor": "§WXG-T-1358",
           "level": 2,
-          "startLine": 17484,
-          "endLine": 17488,
+          "startLine": 17486,
+          "endLine": 17490,
           "tokens": 144,
           "summary": "目标与范围：Wave 5 · 2B 期纯工程代码（依赖 WXG-T-1356 经济读数；0 Figma / 0 新音效；",
           "keywords": [
@@ -105926,9 +105926,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 202406,
+      "tokens": 202609,
       "lines": 631,
-      "sha256": "69249dc2e25f53665d7dd497796ab9a326b365dd43e887930b57a3c6635bc653",
+      "sha256": "4791a318f8d4f7ced6464391f6e55ce6654cd6cc3189f43e14b1bcf89c392db9",
       "tier": "hot",
       "sections": [
         {
@@ -105936,7 +105936,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 632,
-          "tokens": 202398,
+          "tokens": 202600,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -166318,17 +166318,17 @@
     },
     {
       "path": "production/specs/beads-v4-hourglass-and-ritual-sfx/checklist.md",
-      "tokens": 535,
-      "lines": 20,
-      "sha256": "9cbf391d659dabfbf8c8f6330d0f952fe7bf7d648e5f476c775d5f34aec56580",
+      "tokens": 1624,
+      "lines": 40,
+      "sha256": "9ebd29f5030f5920a822e9fb2f8f93328612f5b3ac406ccf2d39fb229013af1c",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 独立音频音效轨 · 定格沙漏与学徒晋升手作真采样批",
           "level": 1,
           "startLine": 1,
-          "endLine": 21,
-          "tokens": 509,
+          "endLine": 41,
+          "tokens": 1597,
           "summary": "关联：production/specs/beads-v4-hourglass-and-ritual-sfx/spec.m",
           "keywords": [
             "Checklist",
@@ -166376,7 +166376,7 @@
           "level": 2,
           "startLine": 15,
           "endLine": 21,
-          "tokens": 265,
+          "tokens": 263,
           "summary": "[x] tests/audio-*.test.ts 全绿、check:frozen-values、check:links",
           "keywords": [
             "tests",
@@ -166385,6 +166385,33 @@
             "check",
             "frozen",
             "values"
+          ]
+        },
+        {
+          "anchor": "§4 盲审返工（T-Fix-01 / T-Fix-02 · 2026-12-21）",
+          "level": 2,
+          "startLine": 22,
+          "endLine": 34,
+          "tokens": 737,
+          "summary": "[x] T-Fix-01 sfx_hourglass_thaw 频谱/响度返工：",
+          "keywords": [
+            "Fix",
+            "sfx_hourglass_thaw",
+            "盲审返工"
+          ]
+        },
+        {
+          "anchor": "§5 二次盲审结案（PASS · 2026-12-21）",
+          "level": 2,
+          "startLine": 35,
+          "endLine": 41,
+          "tokens": 324,
+          "summary": "[x] 二次盲审 Verdict：PASS（零 P0 / 零 P1 / 零 P2；审阅返工提交 ee2f1cf2f，范围",
+          "keywords": [
+            "PASS",
+            "Verdict",
+            "ee2f1cf2f",
+            "二次盲审结案"
           ]
         }
       ]
@@ -166592,17 +166619,17 @@
     },
     {
       "path": "production/specs/beads-v4-hourglass-and-ritual-sfx/tasks.md",
-      "tokens": 749,
-      "lines": 42,
-      "sha256": "4ec8d3178b9fda51e6c1be28cd2d39e38362410642e8c6accaf8eae740f6d06f",
+      "tokens": 1947,
+      "lines": 58,
+      "sha256": "e4eaa13b47b8dd9e6abf34dc36bf16e3f057acf142c19d63334e034c5babaa04",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 独立音频音效轨 · 定格沙漏与学徒晋升手作真采样批",
           "level": 1,
           "startLine": 1,
-          "endLine": 43,
-          "tokens": 723,
+          "endLine": 59,
+          "tokens": 1922,
           "summary": "关联 Spec：production/specs/beads-v4-hourglass-and-ritual-sfx/s",
           "keywords": [
             "Tasks",
@@ -166655,8 +166682,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 40,
-          "endLine": 43,
-          "tokens": 38,
+          "endLine": 59,
+          "tokens": 1236,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
@@ -166671,17 +166698,17 @@
     },
     {
       "path": "production/specs/beads-v4-urgent-hint-vfx-ui/checklist.md",
-      "tokens": 556,
-      "lines": 28,
-      "sha256": "ec723eba5efeee74036306bf1fe0e3e48acb238919e935ffcc762e52b0927d25",
+      "tokens": 1898,
+      "lines": 50,
+      "sha256": "b820262b5318eed8c231598fbbe6858e28325d0061c526e146bb5297504cb0c1",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Wave 1-B · 告急宽光晕两段递进、E1–E3 增强与 M5 进度条",
           "level": 1,
           "startLine": 1,
-          "endLine": 29,
-          "tokens": 531,
+          "endLine": 50,
+          "tokens": 1873,
           "summary": "关联：production/specs/beads-v4-urgent-hint-vfx-ui/spec.md ｜ ta",
           "keywords": [
             "Checklist",
@@ -166698,7 +166725,7 @@
           "startLine": 5,
           "endLine": 11,
           "tokens": 138,
-          "summary": "[ ] 已确认 WXG-T-1349 已合并在当前 Base Commit 之前",
+          "summary": "[x] 已确认 WXG-T-1349 已合并在当前 Base Commit 之前",
           "keywords": [
             "WXG",
             "Base",
@@ -166712,7 +166739,7 @@
           "startLine": 12,
           "endLine": 17,
           "tokens": 98,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -166728,7 +166755,7 @@
           "startLine": 18,
           "endLine": 23,
           "tokens": 130,
-          "summary": "[ ] tests/v4-urgent-hint-vfx-ui.test.ts 覆盖优先级栈、双钳位、两段摇晃、色盲联动",
+          "summary": "[x] tests/v4-urgent-hint-vfx-ui.test.ts 覆盖优先级栈、双钳位、两段摇晃、色盲联动",
           "keywords": [
             "tests",
             "urgent",
@@ -166744,7 +166771,7 @@
           "startLine": 24,
           "endLine": 29,
           "tokens": 93,
-          "summary": "[ ] pnpm run framework:sync 且 framework:sync:check 通过",
+          "summary": "[x] pnpm run framework:sync 且 framework:sync:check 通过",
           "keywords": [
             "pnpm",
             "run",
@@ -166752,6 +166779,54 @@
             "sync",
             "check",
             "框架镜像与收"
+          ]
+        },
+        {
+          "anchor": "§5 执行端自验记录（Qoder / 2026-12-21 · base `320abb6f5`）",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 39,
+          "tokens": 814,
+          "summary": "施工面（仅 spec.md §4 白名单）：games/beads/src/view/{bead-outline,sce",
+          "keywords": [
+            "320abb6f5",
+            "§4",
+            "Qoder",
+            "base",
+            "abb6f5",
+            "spec"
+          ]
+        },
+        {
+          "anchor": "§6 独立盲审复审裁决（Antigravity · 2026-12-21）",
+          "level": 2,
+          "startLine": 40,
+          "endLine": 50,
+          "tokens": 489,
+          "summary": "裁决：PASS（二轮复审区间 dc877c322..c72cf0f68，0 P0 / 0 P1 / 2 P2）",
+          "keywords": [
+            "Antigravity",
+            "PASS",
+            "dc877c322",
+            "c72cf0f68",
+            "独立盲审复审",
+            "裁决"
+          ]
+        },
+        {
+          "anchor": "§P2 口径备案（不改码 · 执行端 2026-12-21 回执）",
+          "level": 3,
+          "startLine": 47,
+          "endLine": 50,
+          "tokens": 174,
+          "summary": "P2-1：禅意模式 drawHud 走 snap.mode === 'zen' 分支仅绘「禅意模式」木牌、跳过 M5 3",
+          "keywords": [
+            "drawHud",
+            "snap",
+            "mode",
+            "zen",
+            "口径备案",
+            "不改码"
           ]
         }
       ]
@@ -167037,17 +167112,17 @@
     },
     {
       "path": "production/specs/beads-v4-urgent-hint-vfx-ui/tasks.md",
-      "tokens": 1408,
-      "lines": 61,
-      "sha256": "0eea12fefdfc96006107c18714d0584901e7717e33465d169e3fbe8596ff28bb",
+      "tokens": 3459,
+      "lines": 91,
+      "sha256": "6823fbf4ad2622a5d677ba593bfbd0f1e8c8186b9d193803e6c3a9a45c0b240d",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: Wave 1-B · 告急宽光晕两段递进、E1–E3 增强与 M5 进度条",
           "level": 1,
           "startLine": 1,
-          "endLine": 62,
-          "tokens": 1383,
+          "endLine": 92,
+          "tokens": 3435,
           "summary": "关联 Spec：production/specs/beads-v4-urgent-hint-vfx-ui/spec.md",
           "keywords": [
             "Tasks",
@@ -167080,7 +167155,7 @@
           "startLine": 15,
           "endLine": 52,
           "tokens": 943,
-          "summary": "[ ] Task 1: 纯函数包络与配置扩展（bead-outline / scene-vfx / rank-panel",
+          "summary": "[x] Task 1: 纯函数包络与配置扩展（bead-outline / scene-vfx / rank-panel",
           "keywords": [
             "Tasks",
             "Task",
@@ -167108,8 +167183,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 59,
-          "endLine": 62,
-          "tokens": 38,
+          "endLine": 92,
+          "tokens": 2090,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

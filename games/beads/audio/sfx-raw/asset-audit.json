@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20 16:11:11",
+  "generatedAt": "2026-12-21 08:23:28",
   "assetSr": 22050,
   "kbps": 24,
   "clips": {
@@ -244,10 +244,10 @@
       "kbps": 24
     },
     "sfx_hourglass_thaw": {
-      "srcMs": 280,
-      "outMs": 280,
-      "peak": 0.207,
-      "rms": 0.0461,
+      "srcMs": 299.3,
+      "outMs": 299.3,
+      "peak": 0.3633,
+      "rms": 0.159,
       "sr": 22050,
       "kbps": 24
     },
