@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "53903ebe37ee2586e368afcd53f48cc3a492b2be769476059be343de1c7348e2",
+      "sha256": "6bb01cef0b1ac4ac7976761b6fd17d5bcedfd6719c9ef7d40b62360c1610117f",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 649689 17506 normal",
+          "summary": "1 production/TASKS-DETAIL.md 650217 17507 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "d6a4683fb7c51adfe9a8ec8df3be63c2c7e11796ff61133b532a52738e5a6661",
+      "sha256": "a1e281278655a176189a65c0bbc70d3f1339c74f75c8bea6b33abe8c4e8eb367",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 633 行 / 203593 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 633 行 / 203626 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17506 行 / 649689 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17507 行 / 650217 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17507 · §WXG-T-1349=17422+7 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17508 · §WXG-T-1349=17422+7 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84319,17 +84319,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 649689,
-      "lines": 17506,
-      "sha256": "bd07de805bcc05f301a8c08b6d3bb03b669680566e7e495c2a133051a749f5cf",
+      "tokens": 650217,
+      "lines": 17507,
+      "sha256": "16ab4cf442a561d92fe0bf9cdb788eec75d0823ae30fdf2c561d3e452f18b212",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17507,
-          "tokens": 649672,
+          "endLine": 17508,
+          "tokens": 650200,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105940,8 +105940,8 @@
           "anchor": "§WXG-T-1360",
           "level": 2,
           "startLine": 17501,
-          "endLine": 17507,
-          "tokens": 784,
+          "endLine": 17508,
+          "tokens": 1312,
           "summary": "目标与范围：Wave 2-B2 · 主界面渐进显隐、展厅双页签、结算升级与壳层总装（用户 2026-12-21 拍板 Q",
           "keywords": [
             "WXG",
@@ -105952,9 +105952,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 203593,
+      "tokens": 203626,
       "lines": 633,
-      "sha256": "7d313f5e0c251ba2b9a3c4fffbbfa2423c81eff4fad02807677c103ac13ba4e0",
+      "sha256": "fd875e20a0219be153120a82666b95fe3ae1a77786114841ae0727ea266bfffd",
       "tier": "hot",
       "sections": [
         {
@@ -105962,7 +105962,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 634,
-          "tokens": 203585,
+          "tokens": 203618,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -167842,9 +167842,9 @@
     },
     {
       "path": "production/specs/beads-v4-progressive-ui-and-shell-assembly/checklist.md",
-      "tokens": 999,
+      "tokens": 855,
       "lines": 31,
-      "sha256": "4e599c9c458665d6495e5a7b855d9b20f7e93b0caef7e9a5a8f4311780b9b29d",
+      "sha256": "efd62fc55bdd76ee56f42fbc144282dbd133356ac3d281f322bd4a8b72b28ba5",
       "tier": "normal",
       "sections": [
         {
@@ -167852,7 +167852,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 32,
-          "tokens": 981,
+          "tokens": 837,
           "summary": "",
           "keywords": [
             "WXG-T-1360",
@@ -167884,7 +167884,7 @@
           "level": 2,
           "startLine": 8,
           "endLine": 15,
-          "tokens": 215,
+          "tokens": 195,
           "summary": "[x] BeadsShellOptions.progressiveUnlock?: boolean 默认 false（走",
           "keywords": [
             "BeadsShellOptions",
@@ -167900,7 +167900,7 @@
           "level": 2,
           "startLine": 16,
           "endLine": 25,
-          "tokens": 447,
+          "tokens": 323,
           "summary": "[x] 场景 1：L01 / L02 / L03 / L05 / L09 五帧命令流目检全过（无第 13 钮、L01–L",
           "keywords": [
             "§5",
