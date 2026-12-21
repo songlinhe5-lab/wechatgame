@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "d66dd0b8f68280d935621079d6c371284032bf7f3eb39941e49fb9f29eb64bd6",
+      "sha256": "06712212a267977f9d482a97e3663beb7727b30079f0a0a61ed203bd1b82b343",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 652213 17517 normal",
+          "summary": "1 production/TASKS-DETAIL.md 652636 17518 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "48a3b1c4fb439d879683a6c68d68d75a8647344b0683e20a609690592eefd808",
+      "sha256": "f2cf6ddce8c7d08497304c18f193d112a27778d9ccc490d28f233b95302aaf8b",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 634 行 / 204013 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 634 行 / 204030 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17517 行 / 652213 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17518 行 / 652636 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17518 · §WXG-T-1350=17429+7 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17519 · §WXG-T-1350=17429+7 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84320,17 +84320,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 652213,
-      "lines": 17517,
-      "sha256": "88644451d892899e4d9bd002221b3dbf8b84acb2f88f63749337f111efa913ea",
+      "tokens": 652636,
+      "lines": 17518,
+      "sha256": "d0e65bc3988f3447b80daa8c5119639cae5190f71bcaa5225909cb938b05b6d0",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17518,
-          "tokens": 652196,
+          "endLine": 17519,
+          "tokens": 652620,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105953,8 +105953,8 @@
           "anchor": "§WXG-T-1361",
           "level": 2,
           "startLine": 17513,
-          "endLine": 17518,
-          "tokens": 674,
+          "endLine": 17519,
+          "tokens": 1097,
           "summary": "目标与范围：Wave 3-B · 4 槽道具栏 UI、M2 青瓷冻结态、WXG-T-1354 图标双端接线与壳层总装（用",
           "keywords": [
             "WXG",
@@ -105965,9 +105965,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 204013,
+      "tokens": 204030,
       "lines": 634,
-      "sha256": "08ccfe5e4cebcc611c6d3fe74492dda13ab235eb5a73d1b7ee7adfbeecec259d",
+      "sha256": "0c874248661440598fc152a0d15dcc0dc071b273035a9d911f7907ec36a38b82",
       "tier": "hot",
       "sections": [
         {
@@ -105975,7 +105975,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 635,
-          "tokens": 204005,
+          "tokens": 204022,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -167855,9 +167855,9 @@
     },
     {
       "path": "production/specs/beads-v4-powerup-bar-m2-ui-and-shell/checklist.md",
-      "tokens": 962,
+      "tokens": 1147,
       "lines": 31,
-      "sha256": "cb12e898bdf777e71788bfa67ccc2a12b0c2b4b1521e19b0f2648c1f8e3fc74b",
+      "sha256": "1819ed8916e5085765c19fb528188ed7a777133b8e67b08921e813b724af650b",
       "tier": "normal",
       "sections": [
         {
@@ -167865,7 +167865,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 32,
-          "tokens": 945,
+          "tokens": 1130,
           "summary": "",
           "keywords": [
             "WXG-T-1361",
@@ -167881,7 +167881,7 @@
           "level": 2,
           "startLine": 3,
           "endLine": 8,
-          "tokens": 167,
+          "tokens": 189,
           "summary": "[x] 仅改动 spec.md §3 硬白名单文件；零触碰 systems-index.md、view/palette.",
           "keywords": [
             "§3",
@@ -167913,7 +167913,7 @@
           "level": 2,
           "startLine": 15,
           "endLine": 24,
-          "tokens": 355,
+          "tokens": 447,
           "summary": "[x] 场景 1：4 槽 148/24（总宽 664px）与 3 槽兼容门、绘制/命中同源、禅意隐全栏。",
           "keywords": [
             "§5",
@@ -167926,7 +167926,7 @@
           "level": 2,
           "startLine": 25,
           "endLine": 32,
-          "tokens": 189,
+          "tokens": 259,
           "summary": "[x] 定向 Vitest 全绿（贴出套件数与用例数）。",
           "keywords": [
             "Vitest",
@@ -168157,17 +168157,17 @@
     },
     {
       "path": "production/specs/beads-v4-powerup-bar-m2-ui-and-shell/tasks.md",
-      "tokens": 1932,
-      "lines": 65,
-      "sha256": "85266d6925279d0eb777936cb7283a1fc6be68327f9a97ee5d89405b1ac073e6",
+      "tokens": 3367,
+      "lines": 93,
+      "sha256": "b379eeec9e86a11529ca83ff9b1890723aaa1ea2692f308f79b7b24c549b9723",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks — beads-v4-powerup-bar-m2-ui-and-shell (`WXG-T-1361`)",
           "level": 1,
           "startLine": 1,
-          "endLine": 66,
-          "tokens": 1917,
+          "endLine": 94,
+          "tokens": 3351,
           "summary": "",
           "keywords": [
             "WXG-T-1361",
@@ -168211,13 +168211,14 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 63,
-          "endLine": 66,
-          "tokens": 20,
-          "summary": "_（待盲审按需追加 T-Fix-*；当前无条目。）_",
+          "endLine": 94,
+          "tokens": 1454,
+          "summary": "一轮盲审结论（2026-12-22 · FAIL · 0 P0 / 3 P1 / 0 P2）",
           "keywords": [
             "Review",
             "Fix",
-            "Queue"
+            "Queue",
+            "FAIL"
           ]
         }
       ]

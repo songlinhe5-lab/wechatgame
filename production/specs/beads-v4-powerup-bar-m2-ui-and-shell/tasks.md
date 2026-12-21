@@ -62,4 +62,32 @@ Base Commit: ca062ca8274c520a9256b50bc4a1d5b7c64dc246
 
 ## Review Fix Queue
 
-_（待盲审按需追加 `T-Fix-*`；当前无条目。）_
+> **一轮盲审结论（2026-12-22 · FAIL · 0 P0 / 3 P1 / 0 P2）**
+> - 审阅范围：`468cad0e2..8d02d6a20`（施工提交 `8d02d6a20`，共 32 个变更文件）+ 工作树。
+> - 白名单与资产核验：31/32 文件严格落入 `spec.md §3` 白名单，`ctx/index.json` 为 `pre-commit` 自动同步追认为合规；`games/beads/cocos/assets/textures/ui_powerup_hourglass.png` 与 `cocos-ready` 逐字节一致（15,247 B），零手造 `.meta`（L1 / K-255）；零触碰 `systems-index.md`、`view/palette.ts`、`serve-harness.mjs`、golden/seal 夹具、既有单测及并发脏件（K-045）。
+> - 实测门禁基线：定向 9 套件 Vitest **219/219 PASS**（`powerup-bar-m2-ui-and-shell` 7 / `powerup-inventory-and-hourglass` 40 / `powerups` 32 / `ui-golden` 15 / `bead-style-seal` 12 / `play-page` 16 / `beads-shell` 32 / `progressive-ui-and-shell` 26 / `bead-render` 39）；`node tools/scripts/check-assets.mjs` PASS（**95 件 / 2060.8 KB ｜ 装载路径 95 条 ｜ 孤儿 0 / 断链 0 / 死登记 0**）；`sync-framework-to-cocos.mjs --check` PASS（`beads 128+178 / breakout 128+16`）；`check-frozen-values.mjs --game=beads` `STATUS: OK`（117/106/127）；`pnpm run verify` **26/27 PASS / 0 WARN / 0 SKIP / 1 FAIL**（唯一 FAIL 为主仓本地既有陈旧构建产物 `games/beads/cocos/build/wechatgame` 的 `check:cocos-mask` exit 1，按 K-243 如实披露）。
+
+- [ ] **`T-Fix-01`（P1）— Cocos 真机层序遮挡：`play-page.ts` 顶栏 M2 青瓷静光与 3 粒暖金细沙落在根 `Graphics`，在真机被 `BlitLayerUI`（`hudTimerWood` 不透明木牌位图）整片盖住**：
+  - **目标文件**：`games/beads/src/view/play-page.ts`（`drawHud` L1075–L1118）、`games/beads/tests/powerup-bar-m2-ui-and-shell.test.ts`（+ `pnpm run framework:sync`）。
+  - **修复要求**：
+    1. 将 `if (m2Frozen)` 的淡青瓷静光矩形与 3 粒暖金细沙绘制移入 `builder.beginContainer('hudClock') ... builder.endContainer()` 容器内（位于 `BlitLayerUI` 木牌位图之上，且 `m2Frozen === false` 时 0 额外命令保 `ui-golden` 15/15 零漂移）。
+    2. 在专项单测补断言 `m2Frozen` 帧的 `celadonMist` / `celadonSand` 命令落在 `beginContainer('hudClock')` 与 `endContainer()` 区间内。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/powerup-bar-m2-ui-and-shell.test.ts tests/ui-golden.test.ts tests/bead-style-seal.test.ts tests/play-page.test.ts`
+
+- [ ] **`T-Fix-02`（P1）— 热路径每帧分配：`beads-shell.ts` `getPowerupInventory` 每帧调 `this.meta?.powerupInventory` 触发 `normalizePowerupInventory()` 60 FPS 新造对象**：
+  - **目标文件**：`games/beads/src/game/beads-shell.ts`（L843）、`games/beads/tests/powerup-bar-m2-ui-and-shell.test.ts`（+ `pnpm run framework:sync`）。
+  - **修复要求**：
+    1. 定义模块级冻结常量 `const EMPTY_POWERUP_INVENTORY = defaultPowerupInventory();`，将 `getPowerupInventory` 改为直读已归一化存档字段 `() => this.meta?.saveManager.data.powerupInventory ?? EMPTY_POWERUP_INVENTORY`（`normalizeBeadsMeta` 与写操作均保持字段归一化且 `projectPlayShard` 有 `?? 0` 兜底），实现热路径零分配。
+    2. 在专项单测补连续读取返回同一对象引用断言。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/powerup-bar-m2-ui-and-shell.test.ts tests/beads-shell.test.ts`
+
+- [ ] **`T-Fix-03`（P1）— `requestHourglassFromHud()` 回放沙箱误弹购买弹窗 + 专项单测漏测核心验收分支**：
+  - **目标文件**：`games/beads/src/game/beads-game.ts`（`requestHourglassFromHud` L2959–L2973）、`games/beads/tests/powerup-bar-m2-ui-and-shell.test.ts`、`production/specs/beads-v4-powerup-bar-m2-ui-and-shell/checklist.md`（+ `pnpm run framework:sync`）。
+  - **修复要求**：
+    1. 在 `beads-game.ts` `requestHourglassFromHud()` 中为 `this._replaySandbox` 补短路：`if (this._replaySandbox) { this._activateHourglass(level, 'inventory'); return true; }`，避免回放沙箱误弹购买确认窗。
+    2. 在 `powerup-bar-m2-ui-and-shell.test.ts` 补齐 3 组核心断言：
+       - ① 经真实 `tapDesign` 与 `ControlMap`（`hitUi`）测试点 4 槽（有库存直用不弹窗、0 库存弹 100 豆确认窗、`powerupBarVisible: false` 拦截按下/抬起）；
+       - ② 场景 4 同时传 `hourglassFreezeRemainingSec: 10, urgent: false, urgentVisual: true, flowComboTier: 4, flowComboWindowRatio: 0.8`，显式断言 `!hasColor(..., PLAY_PLAN_D_TOKENS.urgentGlow)` 与 `!hasColor(..., WOOD_CONTROL_INK.goldAccent)`（含放大态 `panoramaMode: 1` 压制 U1）；
+       - ③ 场景 6 补齐 L09 首赠 `randomRestore`、L18 首赠 `windowRestore`、A03+ Boss L36 `firstClear: true` 赠 1 沙漏与 `firstClear: false` 不重发、Soft Cap 绕过 `3/8` 零折豆、以及壳层内真实消耗扣减 `meta.powerupInventory`。
+    3. 在 `checklist.md §4` 如实回填实测套件/用例数、`check:assets` 95/95 与 `verify` 26/27（K-243）口径。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/powerup-bar-m2-ui-and-shell.test.ts tests/powerup-inventory-and-hourglass.test.ts tests/beads-shell.test.ts`
