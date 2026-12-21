@@ -1076,23 +1076,8 @@ function drawHud(
         builder.circle(icx, timerCy, iconR, { fill: iconFill, stroke: iconStroke, lineWidth: 2.5 });
         builder.line(icx, timerCy, icx - sinA * minLen, timerCy + cosA * minLen, iconStroke, 3);
         builder.line(icx, timerCy, icx + cosA * hourLen, timerCy + sinA * hourLen, iconStroke, 3);
-        builder.endContainer();
-
-        builder.text(DESIGN_W / 2 + swayX + 20 * ts, timerCy, formatTime(snap.remaining), {
-            fill: timerColor,
-            font: UI_FONT.stat,
-            align: 'center',
-            baseline: 'middle',
-            alpha: a,
-            shadow: {
-                color: withAlpha(WOOD_CONTROL_INK.confirmTextShadow, 0.75),
-                offsetX: 0,
-                offsetY: -2,
-                blur: 2,
-            },
-        });
         if (m2Frozen) {
-            // `[WXG-T-1361 · M2]` 冻结态：淡青瓷磨砂静光 + 细青瓷描边；非 reduceMotion 叠加 3 粒暖金细沙缓落。
+            // `[WXG-T-1361 · M2 / T-Fix-01]` 冻结态移入 `hudClock` 容器内，防真机 `BlitLayerUI`（`hudTimerWood`）遮挡。
             builder.rect(capLeft, capBottom, capW, capH, {
                 fill: withAlpha(PLAY_PLAN_D_TOKENS.celadonMist, 0.22),
                 stroke: withAlpha(PLAY_PLAN_D_TOKENS.celadonRim, 0.55),
@@ -1116,6 +1101,21 @@ function drawHud(
                 }
             }
         }
+        builder.endContainer();
+
+        builder.text(DESIGN_W / 2 + swayX + 20 * ts, timerCy, formatTime(snap.remaining), {
+            fill: timerColor,
+            font: UI_FONT.stat,
+            align: 'center',
+            baseline: 'middle',
+            alpha: a,
+            shadow: {
+                color: withAlpha(WOOD_CONTROL_INK.confirmTextShadow, 0.75),
+                offsetX: 0,
+                offsetY: -2,
+                blur: 2,
+            },
+        });
     }
 
     // 左上角设置按钮：优先复用主界面同源圆木底 + 设置图标，缺图腿绘暖木圆底 + 齿轮

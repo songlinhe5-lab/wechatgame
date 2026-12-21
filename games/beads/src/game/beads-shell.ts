@@ -66,6 +66,7 @@ import {
     AD_UNAVAILABLE_HINT_MS,
     // `[WXG-T-1335 P3-C4]` 咪豆双套缺省档（壳层投影/海报出镜兜底）。
     SHOP_CAT_DEFAULT_STYLE_SET,
+    type AllPowerupType,
     type MenuAnchors,
     type PowerupType,
     type ShopCatStyleSet,
@@ -99,6 +100,9 @@ import type { BeadsLevelRaw } from '../config/levels-data.js';
 import { difficultyOf } from './difficulty.js';
 import { defaultPowerupInventory } from '../systems/powerup-inventory.js';
 import { MetaState, ShopCatController, type ShopCatScenePhase } from './meta-state.js';
+
+/** `[WXG-T-1361 · T-Fix-02]` 模块级冻结空库存兜底（热路径零分配）。 */
+const EMPTY_POWERUP_INVENTORY = Object.freeze(defaultPowerupInventory());
 // `[WXG-T-1265]` 公告裁剪 / 远端开关纯函数 + 昵称清洗与长度上限。
 import {
     BeadsCloudSyncController,
@@ -840,7 +844,9 @@ export class BeadsShell implements Game {
                     hourglassSlotEnabled: true,
                     onConsumePowerupInventory: (type) => this.meta?.consumePowerup(type) ?? false,
                     onHourglassPurchase: () => this.meta?.spendCoins(POWERUP_BUY_PRICE_HOURGLASS) ?? false,
-                    getPowerupInventory: () => this.meta?.powerupInventory ?? defaultPowerupInventory(),
+                    getPowerupInventory: () =>
+                        (this.meta?.saveManager.data.powerupInventory as Readonly<Record<AllPowerupType, number>> | undefined)
+                        ?? EMPTY_POWERUP_INVENTORY,
                 }
                 : {}),
             // §3.6 v1.95：免费腿用掉即落档（账号级永久每型 1 次；载荷 = 全量耗尽标志）。

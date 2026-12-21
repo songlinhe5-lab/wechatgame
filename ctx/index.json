@@ -167855,9 +167855,9 @@
     },
     {
       "path": "production/specs/beads-v4-powerup-bar-m2-ui-and-shell/checklist.md",
-      "tokens": 1147,
+      "tokens": 1146,
       "lines": 31,
-      "sha256": "1819ed8916e5085765c19fb528188ed7a777133b8e67b08921e813b724af650b",
+      "sha256": "8c5d2e5e4815eb446ce81dd7a3def0376c8ca95628eebaa3dd19ff75d3dc2aab",
       "tier": "normal",
       "sections": [
         {
@@ -167865,7 +167865,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 32,
-          "tokens": 1130,
+          "tokens": 1129,
           "summary": "",
           "keywords": [
             "WXG-T-1361",
@@ -167913,7 +167913,7 @@
           "level": 2,
           "startLine": 15,
           "endLine": 24,
-          "tokens": 447,
+          "tokens": 423,
           "summary": "[x] 场景 1：4 槽 148/24（总宽 664px）与 3 槽兼容门、绘制/命中同源、禅意隐全栏。",
           "keywords": [
             "§5",
@@ -167926,10 +167926,13 @@
           "level": 2,
           "startLine": 25,
           "endLine": 32,
-          "tokens": 259,
-          "summary": "[x] 定向 Vitest 全绿（贴出套件数与用例数）。",
+          "tokens": 282,
+          "summary": "[x] 定向 Vitest 全绿：9/9 套件、220/220 用例 PASS（powerup-bar-m2-ui-an",
           "keywords": [
             "Vitest",
+            "PASS",
+            "powerup",
+            "bar",
             "门禁与收尾"
           ]
         }
@@ -168159,7 +168162,7 @@
       "path": "production/specs/beads-v4-powerup-bar-m2-ui-and-shell/tasks.md",
       "tokens": 3367,
       "lines": 93,
-      "sha256": "b379eeec9e86a11529ca83ff9b1890723aaa1ea2692f308f79b7b24c549b9723",
+      "sha256": "95cc301e2dd16350c50bf6dc4fa7335a78b7cbb5ea89fdbfcb0fc31b3ec1ccfb",
       "tier": "normal",
       "sections": [
         {

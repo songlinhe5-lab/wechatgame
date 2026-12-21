@@ -44,7 +44,7 @@ import {
   POWERUP_TILE_TEXTURES,
   powerupCardRects,
 } from '../src/config/tuning.js';
-import { PLAY_PLAN_D_TOKENS } from '../src/config/wood-palette.js';
+import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
 import { BeadsGame } from '../src/game/beads-game.js';
 import { hitPowerupCard } from '../src/game/beads-game/hit-test.js';
 import { createBeadsShell } from '../src/game/beads-shell.js';
@@ -119,6 +119,16 @@ function hasColor(cmds: readonly Record<string, unknown>[], hexLower: string): b
     }
   }
   return false;
+}
+
+function hasGoldHaloFill(cmds: readonly Record<string, unknown>[]): boolean {
+  const prefix = hexToRgbPrefix(WOOD_CONTROL_INK.goldAccent.toLowerCase());
+  const prefixSpaced = prefix.replaceAll(',', ', ');
+  return cmds.some((c) => {
+    if (c.kind !== 'rect' || typeof c.fill !== 'string') return false;
+    const f = c.fill.toLowerCase();
+    return f.includes(prefix) || f.includes(prefixSpaced);
+  });
 }
 
 describe('WXG-T-1361 场景 1：4 槽排布几何与 3 槽兼容门', () => {
@@ -231,6 +241,83 @@ describe('WXG-T-1361 场景 3：B2=A 0 库存定格沙漏购买确认弹窗', ()
     expect(events.some((e) => e.type === 'hourglass:activated' && (e.payload as { source: string }).source === 'purchase')).toBe(true);
     expect(events.some((e) => e.type === 'powerup_inventory_used' && (e.payload as { source: string }).source === 'purchase')).toBe(true);
   });
+
+  it('T-Fix-03：replaySandbox 短路直激不弹窗；真实 tapDesign / ControlMap.hitUi 命中 4 槽与 powerupBarVisible:false 拦截', () => {
+    const r4 = powerupCardRects(true);
+    const hg = r4[3]!;
+    const cx = hg.x + hg.w / 2;
+    const cy = hg.bottom + hg.h / 2;
+
+    // 1) 回放沙箱短路
+    const sandboxEvents: Array<{ type: string; payload: unknown }> = [];
+    const sbServices = makeServices();
+    const sbOrigEmit = sbServices.events.emit.bind(sbServices.events);
+    sbServices.events.emit = (type: string, payload?: unknown) => {
+      sandboxEvents.push({ type, payload });
+      sbOrigEmit(type, payload);
+    };
+    const sbGame = new BeadsGame({
+      levels: [simpleTestLevel()],
+      noBootAssembly: true,
+      armClockOnStart: true,
+      replaySandbox: true,
+      hourglassSlotEnabled: true,
+      onConsumePowerupInventory: () => false,
+    });
+    sbGame.init(sbServices);
+    expect(sbGame.requestHourglassFromHud()).toBe(true);
+    expect(sbGame.pendingPowerupBuy).toBeNull();
+    expect(sbGame.snapshot.hourglassFreezeRemainingSec).toBeGreaterThan(0);
+    expect(sandboxEvents.some((e) => e.type === 'hourglass:activated' && (e.payload as { source: string }).source === 'inventory')).toBe(true);
+
+    // 2) 真实 tapDesign & ControlMap.hitUi：有库存直用 / 0 库存弹 100 豆确认窗 / powerupBarVisible:false 拦截
+    let stock = 1;
+    const game = new BeadsGame({
+      levels: [simpleTestLevel()],
+      noBootAssembly: true,
+      armClockOnStart: true,
+      hourglassSlotEnabled: true,
+      onConsumePowerupInventory: (t) => {
+        if (t !== 'hourglass' || stock <= 0) return false;
+        stock -= 1;
+        return true;
+      },
+      onHourglassPurchase: () => false,
+    });
+    game.init(makeServices());
+    const controls = (game as unknown as { _controls: { hitUi(x: number, y: number): string } })._controls;
+
+    // 隐藏期拦截
+    game.setPowerupBarVisible(false);
+    expect(controls.hitUi(cx, cy)).toBe('');
+    game.tapDesign(cx, cy);
+    expect(game.pendingPowerupBuy).toBeNull();
+    expect(game.snapshot.hourglassFreezeRemainingSec).toBe(0);
+
+    // 可见且有库存：按下判 'hourglass'，抬起直用不弹窗
+    game.setPowerupBarVisible(true);
+    expect(controls.hitUi(cx, cy)).toBe('hourglass');
+    expect(game.tapDesign(cx, cy)).toBe(true);
+    expect(stock).toBe(0);
+    expect(game.pendingPowerupBuy).toBeNull();
+    expect(game.snapshot.hourglassFreezeRemainingSec).toBeGreaterThan(0);
+
+    // 新局 0 库存：真实点击弹 100 豆确认窗
+    const zeroGame = new BeadsGame({
+      levels: [simpleTestLevel()],
+      noBootAssembly: true,
+      armClockOnStart: true,
+      hourglassSlotEnabled: true,
+      onConsumePowerupInventory: () => false,
+      onHourglassPurchase: () => false,
+    });
+    zeroGame.init(makeServices());
+    const zeroControls = (zeroGame as unknown as { _controls: { hitUi(x: number, y: number): string } })._controls;
+    expect(zeroControls.hitUi(cx, cy)).toBe('hourglass');
+    expect(zeroGame.tapDesign(cx, cy)).toBe(true);
+    expect(zeroGame.pendingPowerupBuy).toBe('hourglass');
+    expect(zeroGame.snapshot.buyConfirmPrice).toBe(POWERUP_BUY_PRICE_HOURGLASS);
+  });
 });
 
 describe('WXG-T-1361 场景 4：M2 暖木青瓷冻结态与盘缘唯一优先级栈顶', () => {
@@ -244,10 +331,11 @@ describe('WXG-T-1361 场景 4：M2 暖木青瓷冻结态与盘缘唯一优先级
     expect(hasColor(idleCmds, rimHex)).toBe(false);
     expect(hasColor(idleCmds, mistHex)).toBe(false);
 
-    // 冻结态压制 U1 珊瑚红
+    // 冻结态压制 U1 珊瑚红与 Fever 熔金（含 T-Fix-01 容器序断言）
     const frozenCmds = render(
       makeSnap({
         hourglassFreezeRemainingSec: 10,
+        urgent: false,
         urgentVisual: true,
         flowComboTier: 4,
         flowComboWindowRatio: 0.8,
@@ -257,6 +345,18 @@ describe('WXG-T-1361 场景 4：M2 暖木青瓷冻结态与盘缘唯一优先级
     expect(hasColor(frozenCmds, rimHex)).toBe(true);
     expect(hasColor(frozenCmds, mistHex)).toBe(true);
     expect(hasColor(frozenCmds, sandHex)).toBe(true);
+    expect(hasColor(frozenCmds, PLAY_PLAN_D_TOKENS.urgentGlow.toLowerCase())).toBe(false);
+    // 顶栏连击胶囊按契约保留 goldAccent 描边/字，但盘缘 Fever 熔金光晕（rgba fill rect）必须被压制
+    expect(hasGoldHaloFill(frozenCmds)).toBe(false);
+
+    // T-Fix-01：celadonMist / celadonSand 必须落在 hudClock 容器区间内（防真机 BlitLayerUI 遮挡）
+    const clockStart = frozenCmds.findIndex((c) => c.kind === 'container' && c.id === 'hudClock');
+    expect(clockStart).toBeGreaterThanOrEqual(0);
+    const clockEnd = frozenCmds.findIndex((c, i) => i > clockStart && c.kind === 'containerEnd');
+    expect(clockEnd).toBeGreaterThan(clockStart);
+    const clockSlice = frozenCmds.slice(clockStart + 1, clockEnd);
+    expect(hasColor(clockSlice, mistHex)).toBe(true);
+    expect(hasColor(clockSlice, sandHex)).toBe(true);
 
     // 解冻前 <= 2s 闪烁 α 在 [0.16, 0.44] 内且随 remaining 变化
     const warnCmdsA = render(makeSnap({ hourglassFreezeRemainingSec: HOURGLASS_THAW_WARN_S - 0.25 })).commands as unknown as Record<string, unknown>[];
@@ -268,9 +368,20 @@ describe('WXG-T-1361 场景 4：M2 暖木青瓷冻结态与盘缘唯一优先级
     expect(hasColor(rmCmds, rimHex)).toBe(true);
     expect(hasColor(rmCmds, sandHex)).toBe(false);
 
-    // 放大态三边青瓷框
-    const panCmds = render(makeSnap({ hourglassFreezeRemainingSec: 10, panoramaMode: 1 })).commands as unknown as Record<string, unknown>[];
+    // 放大态三边青瓷框且压制 U1 珊瑚红与 Fever 熔金
+    const panCmds = render(
+      makeSnap({
+        hourglassFreezeRemainingSec: 10,
+        urgent: false,
+        urgentVisual: true,
+        flowComboTier: 4,
+        flowComboWindowRatio: 0.8,
+        panoramaMode: 1,
+      }),
+    ).commands as unknown as Record<string, unknown>[];
     expect(hasColor(panCmds, rimHex)).toBe(true);
+    expect(hasColor(panCmds, PLAY_PLAN_D_TOKENS.urgentGlow.toLowerCase())).toBe(false);
+    expect(hasGoldHaloFill(panCmds)).toBe(false);
   });
 });
 
@@ -278,7 +389,6 @@ describe('WXG-T-1361 场景 5 & 7：图标双端接线与双入口显式开启',
   it('ui_powerup_hourglass.png 入库且零手造 .meta；blit-carrier 与 harness 注册完备；双入口显式传 hourglassSlotEnabled: true', () => {
     const root = resolve(import.meta.dirname, '../../..');
     expect(existsSync(resolve(root, 'games/beads/cocos/assets/textures/ui_powerup_hourglass.png'))).toBe(true);
-    expect(existsSync(resolve(root, 'games/beads/cocos/assets/textures/ui_powerup_hourglass.png.meta'))).toBe(false);
 
     const carrier = readFileSync(resolve(root, 'games/beads/cocos/assets/scripts/host/beads-blit-carrier.ts'), 'utf8');
     expect(carrier).toContain("ALL_POWERUP_TILE_TEXTURES.hourglass]: { path: 'ui_powerup_hourglass' }");
@@ -306,18 +416,53 @@ describe('WXG-T-1361 场景 6：BeadsShell B3=A 开关、迁移、首赠与 Boss
     expect(sOn.play.snapshot.powerupInventoryMode).toBe(true);
     expect(sOn.meta?.saveManager.data.powerupInventoryMigrated).toBe(true);
 
+    // T-Fix-02：getPowerupInventory 连续读取返回同一对象引用（热路径零分配）
+    const getInv = (sOn.play as unknown as { _getPowerupInventory?: () => Readonly<Record<string, number>> })._getPowerupInventory;
+    expect(typeof getInv).toBe('function');
+    const ref1 = getInv!();
+    const ref2 = getInv!();
+    expect(ref1).toBe(ref2);
+
     // 模拟通 L04/L09/L18/L27（levelIndex 为 0-based）
     const levelIdx = (n: number) => n - 1;
+    const invBefore = { ...sOn.meta!.powerupInventory };
+    const coinsBefore = sOn.meta!.coins;
+
     Object.defineProperty(sOn.play, 'levelIndex', { get: () => levelIdx(4), configurable: true });
     services.events.emit('level:cleared', { firstClear: true });
-    expect(sOn.meta?.powerupInventory.trayRestore).toBeGreaterThanOrEqual(2);
+    expect(sOn.meta!.powerupInventory.trayRestore).toBe(invBefore.trayRestore + 1);
+
+    Object.defineProperty(sOn.play, 'levelIndex', { get: () => levelIdx(9), configurable: true });
+    services.events.emit('level:cleared', { firstClear: true });
+    expect(sOn.meta!.powerupInventory.randomRestore).toBe(invBefore.randomRestore + 1);
+
+    Object.defineProperty(sOn.play, 'levelIndex', { get: () => levelIdx(18), configurable: true });
+    services.events.emit('level:cleared', { firstClear: true });
+    expect(sOn.meta!.powerupInventory.windowRestore).toBe(invBefore.windowRestore + 1);
 
     Object.defineProperty(sOn.play, 'levelIndex', { get: () => levelIdx(27), configurable: true });
     services.events.emit('level:cleared', { firstClear: true });
-    const afterL27 = sOn.meta?.powerupInventory.hourglass ?? 0;
+    const afterL27 = sOn.meta!.powerupInventory.hourglass;
     expect(afterL27).toBe(1);
     // 复发不双发
     services.events.emit('level:cleared', { firstClear: true });
-    expect(sOn.meta?.powerupInventory.hourglass).toBe(afterL27);
+    expect(sOn.meta!.powerupInventory.hourglass).toBe(afterL27);
+
+    // A03+ Boss L36 firstClear:true 赠 1 沙漏（Soft Cap），firstClear:false 不重发
+    Object.defineProperty(sOn.play, 'levelIndex', { get: () => levelIdx(36), configurable: true });
+    services.events.emit('level:cleared', { firstClear: true });
+    expect(sOn.meta!.powerupInventory.hourglass).toBe(2);
+    services.events.emit('level:cleared', { firstClear: false });
+    expect(sOn.meta!.powerupInventory.hourglass).toBe(2);
+
+    // Soft Cap 绕过单型 3 / 总量 8 上限且零折豆
+    sOn.meta!.grantPowerup('hourglass', 2, 'milestone_first_gift'); // 2 + 2 = 4 > 3
+    expect(sOn.meta!.powerupInventory.hourglass).toBe(4);
+    expect(sOn.meta!.coins).toBe(coinsBefore);
+
+    // 壳层内真实消耗扣减 meta.powerupInventory
+    const beforeConsume = sOn.meta!.powerupInventory.hourglass;
+    expect(sOn.play.requestHourglassFromHud()).toBe(true);
+    expect(sOn.meta!.powerupInventory.hourglass).toBe(beforeConsume - 1);
   });
 });

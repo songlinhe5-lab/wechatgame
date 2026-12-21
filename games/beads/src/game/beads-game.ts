@@ -2963,7 +2963,11 @@ export class BeadsGame {
     if (!this._powerups.canUseHourglass(this._mode)) return false;
     const level = this._levels[this._levelIndex];
     if (!level) return false;
-    if (!this._replaySandbox && this._onConsumePowerupInventory?.('hourglass') === true) {
+    if (this._replaySandbox) {
+      this._activateHourglass(level, 'inventory');
+      return true;
+    }
+    if (this._onConsumePowerupInventory?.('hourglass') === true) {
       this._activateHourglass(level, 'inventory');
       return true;
     }
