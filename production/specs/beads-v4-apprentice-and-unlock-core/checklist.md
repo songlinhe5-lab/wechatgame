@@ -18,6 +18,6 @@
 ## 3. 门禁与收尾
 - [x] 定向测试（`flow-modifiers` / `apprentice-track` / `progressive-unlock` / `positive-iaa` / `meta-state` / `cloud-sync` / `stamps-and-daily-prep` / `clear-coins` / `ui-golden` 15/15 零漂移）全绿
 - [x] `framework:sync` + `framework:sync:check` + `check:frozen-values` + `pnpm run verify` 实测 **26/27 PASS + 1 FAIL（`check:cocos-mask` 既有陈旧构建产物缺失 2 张主菜单贴图，非本单改动）**
-- [ ] `production/TASKS.md` 与 `TASKS-DETAIL.md` 已回填 `WXG-T-1351`
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1351` 已执行并摘录统计（无新增时还原 `knowledge/CHANGELOG.md`）
-- [ ] 已 `commit` + `push` 并完成 `git ls-remote origin develop` + `git reflog show origin/develop` 取证
+- [x] `production/TASKS.md` 与 `TASKS-DETAIL.md` 已回填 `WXG-T-1351`
+- [x] `pnpm run kb:sync -- --task=WXG-T-1351` 已执行并摘录统计（无新增时还原 `knowledge/CHANGELOG.md`）
+- [x] 已 `commit` + `push` 并完成 `git ls-remote origin develop` + `git reflog show origin/develop` 取证
