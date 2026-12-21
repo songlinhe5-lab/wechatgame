@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "b2155f648b456b70f00f8956beb9165b1466a2cead2c4964e8dcc683ee3fb2af",
+      "sha256": "130339a98f09d8c2ab7a455301c79647b78fb22b1691763bc1f50e5971599ac1",
       "tier": "normal",
       "sections": [
         {
@@ -166064,17 +166064,17 @@
     },
     {
       "path": "production/specs/beads-v4-apprentice-and-unlock-core/tasks.md",
-      "tokens": 1808,
-      "lines": 62,
-      "sha256": "4a21c6a4dcda973696bd62ed6b6a3a216751a02486512509444cbda4c6a4b4a1",
+      "tokens": 3891,
+      "lines": 103,
+      "sha256": "541ba7f38f455eae5a75175b9624e6a74600ff2e1ecdab4127280596347ccfad",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: Wave 2-A · v4.6 学徒成长、渐进开启核心与双核心防线",
           "level": 1,
           "startLine": 1,
-          "endLine": 63,
-          "tokens": 1784,
+          "endLine": 104,
+          "tokens": 3867,
           "summary": "关联 Spec：production/specs/beads-v4-apprentice-and-unlock-core",
           "keywords": [
             "Tasks",
@@ -166129,8 +166129,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 60,
-          "endLine": 63,
-          "tokens": 38,
+          "endLine": 104,
+          "tokens": 2121,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

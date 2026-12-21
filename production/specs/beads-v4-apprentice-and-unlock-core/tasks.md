@@ -60,3 +60,44 @@
 ## Review Fix Queue
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
+> **首轮盲审基线**：`510c5c61eed5cdd16b0ed0fd8cfab4d007590788..e5ba03177`（`9431692bc` + `e5ba03177`，审结裁定 **FAIL**）。
+
+- [ ] **T-Fix-01 [P0 — 越界修改 / L1 红线 / 虚假勾项]**：提交 `e5ba03177` 违反 `spec.md §4` 与 `tasks.md` 硬禁令，将明确禁止暂存的 4 个并发脏文件合入远端（`games/beads/cocos/assets/scripts/game/config/detail-tips.ts.meta`、`games/beads/cocos/assets/scripts/game/systems/flow-modifiers.ts.meta`、`games/beads/package.json`、`my-skills/wxgame-image-gen/SKILL.md`），且 `checklist.md:7` 仍勾选 `[x] 未暂存或修改 4 项并发脏文件`。
+  - **修复要求**：按用户拍板方案处置（**方案 A 推荐**：用户追认 `e5ba03177` 为独立工作区同步提交，保留其改动并在 `checklist.md:7` 如实改写说明、禁止再触碰该 4 文件；**方案 B**：执行 `git revert e5ba03177` 回退越界提交后再继续）。同时严禁暂存当前工作树残留脏文件 `games/beads/package.json`。
+  - **目标文件**：`production/specs/beads-v4-apprentice-and-unlock-core/checklist.md`（若选方案 B 另含 `git revert e5ba03177`）。
+  - **验证命令**：`git status -s` 与 `git log --stat -n 3` 核对白名单与勾项事实一致。
+
+- [ ] **T-Fix-02 [P1 — 错点双闸门冷却多处运行期缺陷]**：`games/beads/src/game/beads-game.ts` 存在 4 处实现缺陷导致 `spec.md §2.5 Delta-1` 在真局内偏离设计：
+  1. `_lastAnyHintMs` 初始化及每局重置为 `0`（`beads-game.ts:538, 4230, 4310`）而非 `Number.NEGATIVE_INFINITY`，导致新局前 6000ms（0–1 阶）内即便零历史提示、距上次有效操作已 ≥2500ms 且连续 2 次错点，仍被 `nowMs - 0 < 6000` 误拦（连单测 `flow-modifiers.test.ts:114` 都被迫先 `h.advance(6.1)` 绕过）；
+  2. 无选中兜底提示 `pickIdleHints(...)` 触发时（`beads-game.ts:4709`）未刷新 `_lastAnyHintMs`，违反 `spec.md §2.5 Delta-1`「主动或兜底弹环分别刷新对应时间戳」；
+  3. 系统自动软选（`soft === true`）也会在 `selectTraySlot`（`beads-game.ts:2119`）与 `selectBoardBead`（`beads-game.ts:2258`）误刷 `_lastValidActionMs`，压缩玩家真实停顿计数；
+  4. `daily` / `sprint` 模式下 `beads-game.ts:4807`、`4844` 仍把 `this._apprenticeRank` 直接传入 `canTriggerErrorHint`（而同文件其余学徒修正均对 `daily`/`sprint` 屏蔽为 `0` 阶）。
+  - **修复要求**：
+    - `beads-game.ts:538, 4230, 4310` 将 `this._lastAnyHintMs` 初始/重置值改为 `Number.NEGATIVE_INFINITY`；
+    - `beads-game.ts:4709` 在 `this._idleHintCount > 0` 时刷新 `this._lastAnyHintMs = this._runClockMs`；
+    - `beads-game.ts:2119, 2258` 仅在 `!soft` 时刷新 `this._lastValidActionMs = this._runClockMs`；
+    - `beads-game.ts:4807, 4844` 传入 `const effectiveRank = this._mode === 'daily' || this._mode === 'sprint' ? 0 : this._apprenticeRank;`；
+    - 在 `games/beads/tests/flow-modifiers.test.ts` 补充回归单测：新局 `t < 6s`（如 `t=2.6s`）零历史提示下连续 2 次错点可立即触发提示；兜底 `pickIdleHints` 弹环后 6000ms 内错点提示受抑制；`soft` 软选不重置 `_lastValidActionMs`。
+  - **目标文件**：`games/beads/src/game/beads-game.ts`、`games/beads/tests/flow-modifiers.test.ts`（同步 Cocos 镜像）。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/flow-modifiers.test.ts`
+
+- [ ] **T-Fix-03 [P1 — 离线恢复体力丢失 / 误耗一次性茶歇]**：`games/beads/src/game/meta-state.ts:1110-1119` 的 `tryGrantApprenticeTeaBreak` 未先调用 `this.refresh()`，且 `patch()` 未写回 `staminaAnchorMs: this._anchor`（对比同文件 `grantAdHearts` `L1059`）。若玩家离线期间体力已自然恢复至 `>5`，读取陈旧 `_cur <= 5` 会白耗一次性 `teaBreakGranted` 并将体力倒写覆盖为 `_cur + 2`，丢失离线自然恢复。
+  - **修复要求**：在 `tryGrantApprenticeTeaBreak` 入口调用 `this.refresh()`，并在 `this.patch(...)` 中同时持久化 `staminaAnchorMs: this._anchor`、`staminaCur: this._cur`、`teaBreakGranted: true`。
+  - **目标文件**：`games/beads/src/game/meta-state.ts`（同步 Cocos 镜像）。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/progressive-unlock.test.ts tests/meta-state.test.ts`
+
+- [ ] **T-Fix-04 [P1 — `spec.md §6-4 / §6-6 / §2.6` 零新增单测覆盖]**：全仓 `games/beads/tests/` 对以下 5 块新增核心契约均为 **0 覆盖**：
+  1. `CLEAR_COIN_FIRST_BY_ARC` / `firstClearCoinTable` / `MetaState.grantClearCoins(..., arcIndex)`（A00 `10/15/20` & Boss `20/30/40`、A01 `15/20/25`、A02 `15/25/35`、A03+ `20/30/40`、`1★→3★` 等价性、老档 `prevStars >= stars` 零首通豆且不倒扣）；
+  2. `MetaState.shouldChargeStartStamina`（`0/1/2 → false`、`3+ → true`）与 `MetaState.tryGrantApprenticeTeaBreak`（`stamina=5 → 7`、`stamina=6` 拒发、`inArc0=false` 拒发、幂等仅 1 次、离线 `refresh()` 恢复后 `>5` 不误发、发后 `stamina:changed` 触发与持久化）；
+  3. `MetaState.evaluateStampsWithGate(facts, false)` 延迟记录不发豆/不解锁 → `flushDeferredStamps()` 补发 1 次且二次调用幂等返回空数组；
+  4. `pickDailyPrepTasks` / `buildDailyPrepViewData` / `MetaState.getDailyPrepViewData` 的 `DailyPrepUnlockFilter`（`dailyUnlocked:false` 剔除 `prep_daily_1`、`threeStarCount<3` 剔除 `prep_artisan_1`、确定性 3 条 + 换槽第 4 条、缺省与原行为逐字节等价）；
+  5. `normalizeBeadsMeta`（旧档默认值与 5 字段脏值钳制：`apprenticeRank` / `teaBreakGranted` / `seenGuideMask` / `seenNoticeMask` / `firstGiftMask`）与 `mergeBeadsMeta` CRDT 单调合并（`Math.max` / `||` / 按位 `|`）。
+  - **修复要求**：在白名单内的 `games/beads/tests/progressive-unlock.test.ts`（及/或 `games/beads/tests/apprentice-track.test.ts`）补齐上述全部 5 组自动化单测（不触碰白名单外文件）。
+  - **目标文件**：`games/beads/tests/progressive-unlock.test.ts`、`games/beads/tests/apprentice-track.test.ts`
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/progressive-unlock.test.ts tests/apprentice-track.test.ts tests/meta-state.test.ts tests/cloud-sync.test.ts tests/stamps-and-daily-prep.test.ts tests/clear-coins.test.ts`
+
+- [ ] **T-Fix-05 [P2 — 虚假门禁勾项与保护带 void 细节]**：
+  1. `production/specs/beads-v4-apprentice-and-unlock-core/checklist.md:20` 宣称 `pnpm run verify 27/27 PASS`，与实测 `26/27 PASS + 1 FAIL (check:cocos-mask 既有陈旧构建产物缺失 2 张主菜单贴图)` 不符，需如实记录实际项数与既有非本单阻塞原因（不得虚报 27/27）；
+  2. `games/beads/src/game/beads-game/board-tap-router.ts:176-179`：点在保护带内的 `void` 格且当前无选锚（`anchor === null && tray.selectedSlot < 0`）时仍落入 `noteBlindTap()`，建议在保护带命中 `void` 时直接安全吸收（无锚时也不计盲点干扰，有锚时保留选态不播错音）。
+  - **目标文件**：`production/specs/beads-v4-apprentice-and-unlock-core/checklist.md`、`games/beads/src/game/beads-game/board-tap-router.ts`（同步 Cocos 镜像）。
+  - **验证命令**：`pnpm run framework:sync && pnpm run framework:sync:check && pnpm run verify`
