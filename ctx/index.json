@@ -165740,17 +165740,17 @@
     },
     {
       "path": "production/specs/beads-v4-flow-modifiers-and-hint-core/checklist.md",
-      "tokens": 1812,
-      "lines": 57,
-      "sha256": "56aeada9955b9707b818a50d23cc3321d308bd3ad1a10173141a1f822aeaed46",
+      "tokens": 2108,
+      "lines": 65,
+      "sha256": "fe946f9eea8c4fda8a05dac82188efc4cf27696b8c429f199d54337f1f0ed668",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Wave 1-A · v4 心流修饰器安全钳位、残局拆雷与交互核心",
           "level": 1,
           "startLine": 1,
-          "endLine": 58,
-          "tokens": 1786,
+          "endLine": 66,
+          "tokens": 2082,
           "summary": "关联：production/specs/beads-v4-flow-modifiers-and-hint-core/sp",
           "keywords": [
             "Checklist",
@@ -165876,8 +165876,8 @@
           "anchor": "§8 独立盲审复审裁决（Antigravity · 2026-12-21）",
           "level": 2,
           "startLine": 52,
-          "endLine": 58,
-          "tokens": 218,
+          "endLine": 66,
+          "tokens": 515,
           "summary": "裁决：PASS（二轮复审区间 8c342cf8a..f79681f5d，0 P0 / 0 P1 / 3 P2）",
           "keywords": [
             "Antigravity",
@@ -165886,6 +165886,22 @@
             "f79681f5d",
             "独立盲审复审",
             "裁决"
+          ]
+        },
+        {
+          "anchor": "§P2 口径备案（不改码 · 执行端 2026-12-21 回执）",
+          "level": 3,
+          "startLine": 59,
+          "endLine": 66,
+          "tokens": 276,
+          "summary": "P2-1：pickBestNextHint 缺省 layout 时，档③ 跳过 groupSize <= freeCou",
+          "keywords": [
+            "pickBestNextHint",
+            "layout",
+            "groupSize",
+            "freeCou",
+            "口径备案",
+            "不改码"
           ]
         }
       ]

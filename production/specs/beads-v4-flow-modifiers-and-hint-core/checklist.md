@@ -55,3 +55,11 @@
 - **`T-Fix-01..05` 核验**：全部到位并附单测回归（含 `game-settings.ts::switchBgm` 换曲清 `_bgmDucked` 的根因修复）。
 - **独立复验**：`pnpm run verify` **27/27 PASS**；7 套定向 Vitest **132/132 PASS**（`flow-modifiers` 31 / `flow-hint-core` 17 / `flow-hint-ui` 17 / `idle-hint` 29 / `ui-golden` 15 零漂移 / `snapshot-shards` 9 / `snapshot-projection` 14）；静态 7 门全绿。
 - **闭环统计**：`pnpm run kb:sync -- --task=WXG-T-1349` → 活跃 265 / 归档 0 / 新补号 0 / `nextId` 269（`knowledge/CHANGELOG.md` 因 0 新增误截断已还原）；同步锚定并解锁 `WXG-T-1350`（Base `f79681f5de6daaeed1d4e376899dc413d182218a`）。
+
+### P2 口径备案（不改码 · 执行端 2026-12-21 回执）
+
+- **P2-1**：`pickBestNextHint` 缺省 `layout` 时，档③ 跳过 `groupSize <= freeCount` 容量优选（仅影响旧 4 参调用方；宿主均已传 `layout`）⇒ 备案不改码。
+- **P2-2**：`clearLocateHold()` 仅挂 `_settleIdleTap`（错点亦清驻留、直调公开 API 不清驻留）⇒ 备案；后续如需按「有效动作出口」统一收口。
+- **P2-3**：禅意模式在 `_stepPlaying` 的 else 分支同步跳过 `setEndgameAudio`（禅意无倒计时、保持平稳音高）⇒ 口径备案，不改码。
+- **K-045 并发工作树披露**：未提交脏/未跟踪件（`games/beads/package.json`、`my-skills/wxgame-image-gen/SKILL.md`、`cocos/assets/scripts/game/config/detail-tips.ts.meta`、`cocos/assets/scripts/game/systems/flow-modifiers.ts.meta`）全程未触碰、未入库。
+- **并行轨**：`WXG-T-1355`（音频 32→35，`3221994a6..259797b76`）仍待单独盲审，不与本单合并裁决。
