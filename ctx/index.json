@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "2afb5b510d4c36c13609f4201066c06fbbe7c55f7d762c64052b965205eab2bd",
+      "sha256": "43554e000cf8a9f55c60131459b34308a40d92bdd1d9fc12bea2831f79e085fb",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 646121 17486 normal",
+          "summary": "1 production/TASKS-DETAIL.md 646400 17487 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "49c0615af6ba799c763640b53b6982097dba17a749dd169524910f2fc058b1d3",
+      "sha256": "eba18c239cabd2398e783d152167eaffdcd5f5714d075b2073f9d1923bae2bee",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 631 行 / 202370 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 631 行 / 202406 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17486 行 / 646121 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17487 行 / 646400 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17487 · §WXG-T-1347=17410+7 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17488 · §WXG-T-1347=17410+7 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84319,17 +84319,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 646121,
-      "lines": 17486,
-      "sha256": "feeabcc425463f2b7554a1f4539e2dde1074793faa1a70514aa0399f97ae5ae8",
+      "tokens": 646400,
+      "lines": 17487,
+      "sha256": "dc21f518724f4d83bd1e7f67a1a93ccb7f0d66ab785014c045f2637dba8f5711",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17487,
-          "tokens": 646104,
+          "endLine": 17488,
+          "tokens": 646383,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105799,8 +105799,8 @@
           "anchor": "§WXG-T-1349",
           "level": 2,
           "startLine": 17422,
-          "endLine": 17427,
-          "tokens": 604,
+          "endLine": 17428,
+          "tokens": 883,
           "summary": "目标与范围：Wave 1-A 新 0 期包 0A（替代已取消 WXG-T-1346），纯工程核心（0 Figma / 0",
           "keywords": [
             "WXG",
@@ -105811,8 +105811,8 @@
         {
           "anchor": "§WXG-T-1350",
           "level": 2,
-          "startLine": 17428,
-          "endLine": 17433,
+          "startLine": 17429,
+          "endLine": 17434,
           "tokens": 476,
           "summary": "目标与范围：Wave 1-B 新 0 期包 0B（替代已取消 WXG-T-1347），纯视图表现（0 Figma / 0",
           "keywords": [
@@ -105824,8 +105824,8 @@
         {
           "anchor": "§WXG-T-1351",
           "level": 2,
-          "startLine": 17434,
-          "endLine": 17438,
+          "startLine": 17435,
+          "endLine": 17439,
           "tokens": 717,
           "summary": "目标与范围：Wave 2 · 1 期（依赖 WXG-T-1349 / 1350）：前 3 章独立学徒期、梯次首通豆、E4",
           "keywords": [
@@ -105836,8 +105836,8 @@
         {
           "anchor": "§WXG-T-1352",
           "level": 2,
-          "startLine": 17439,
-          "endLine": 17445,
+          "startLine": 17440,
+          "endLine": 17446,
           "tokens": 751,
           "summary": "目标与范围：独立 Figma 关卡/美术资产轨（Base 4b93577fa6f79da10c937e15992c029",
           "keywords": [
@@ -105850,8 +105850,8 @@
         {
           "anchor": "§WXG-T-1353",
           "level": 2,
-          "startLine": 17446,
-          "endLine": 17451,
+          "startLine": 17447,
+          "endLine": 17452,
           "tokens": 498,
           "summary": "目标与范围：独立表现美化轨（依赖 WXG-T-1350，挂 Wave 2 末 / Wave 4 前，纯表现层 0 玩法/",
           "keywords": [
@@ -105862,8 +105862,8 @@
         {
           "anchor": "§WXG-T-1354",
           "level": 2,
-          "startLine": 17452,
-          "endLine": 17458,
+          "startLine": 17453,
+          "endLine": 17459,
           "tokens": 554,
           "summary": "目标与范围：独立 Figma UI 切图轨（Base 4b93577fa6f79da10c937e15992c029f7",
           "keywords": [
@@ -105876,8 +105876,8 @@
         {
           "anchor": "§WXG-T-1355",
           "level": 2,
-          "startLine": 17459,
-          "endLine": 17472,
+          "startLine": 17460,
+          "endLine": 17473,
           "tokens": 900,
           "summary": "名称：beads·音频音效轨：定格沙漏与学徒晋升手作真采样批 · 状态：✅ 完成（2026-12-21 · 待盲审）",
           "keywords": [
@@ -105888,8 +105888,8 @@
         {
           "anchor": "§WXG-T-1356",
           "level": 2,
-          "startLine": 17473,
-          "endLine": 17477,
+          "startLine": 17474,
+          "endLine": 17478,
           "tokens": 222,
           "summary": "目标与范围：Wave 3 · 2A 期纯工程代码（依赖 WXG-T-1351，消费 WXG-T-1354 图标与 WXG",
           "keywords": [
@@ -105900,8 +105900,8 @@
         {
           "anchor": "§WXG-T-1357",
           "level": 2,
-          "startLine": 17478,
-          "endLine": 17482,
+          "startLine": 17479,
+          "endLine": 17483,
           "tokens": 181,
           "summary": "目标与范围：Wave 4 · 3 期纯工程代码（依赖 WXG-T-1356，紧接 2A 提前回收早期豆子；程序化 0 P",
           "keywords": [
@@ -105912,8 +105912,8 @@
         {
           "anchor": "§WXG-T-1358",
           "level": 2,
-          "startLine": 17483,
-          "endLine": 17487,
+          "startLine": 17484,
+          "endLine": 17488,
           "tokens": 144,
           "summary": "目标与范围：Wave 5 · 2B 期纯工程代码（依赖 WXG-T-1356 经济读数；0 Figma / 0 新音效；",
           "keywords": [
@@ -105926,9 +105926,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 202370,
+      "tokens": 202406,
       "lines": 631,
-      "sha256": "20cf727193c8de8a2fe5c0a2931a7e02766e66b347343a4c2a624ceb471dfe39",
+      "sha256": "69249dc2e25f53665d7dd497796ab9a326b365dd43e887930b57a3c6635bc653",
       "tier": "hot",
       "sections": [
         {
@@ -105936,7 +105936,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 632,
-          "tokens": 202361,
+          "tokens": 202398,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -165740,17 +165740,17 @@
     },
     {
       "path": "production/specs/beads-v4-flow-modifiers-and-hint-core/checklist.md",
-      "tokens": 1576,
-      "lines": 50,
-      "sha256": "c0fc52c7c3537376c7dca14f5745bc14b4eea258685546bc6e84905dad98de89",
+      "tokens": 1812,
+      "lines": 57,
+      "sha256": "56aeada9955b9707b818a50d23cc3321d308bd3ad1a10173141a1f822aeaed46",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Wave 1-A · v4 心流修饰器安全钳位、残局拆雷与交互核心",
           "level": 1,
           "startLine": 1,
-          "endLine": 51,
-          "tokens": 1550,
+          "endLine": 58,
+          "tokens": 1786,
           "summary": "关联：production/specs/beads-v4-flow-modifiers-and-hint-core/sp",
           "keywords": [
             "Checklist",
@@ -165830,7 +165830,7 @@
           "startLine": 29,
           "endLine": 33,
           "tokens": 91,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -165870,6 +165870,22 @@
             "base",
             "c342cf8a",
             "games"
+          ]
+        },
+        {
+          "anchor": "§8 独立盲审复审裁决（Antigravity · 2026-12-21）",
+          "level": 2,
+          "startLine": 52,
+          "endLine": 58,
+          "tokens": 218,
+          "summary": "裁决：PASS（二轮复审区间 8c342cf8a..f79681f5d，0 P0 / 0 P1 / 3 P2）",
+          "keywords": [
+            "Antigravity",
+            "PASS",
+            "c342cf8a",
+            "f79681f5d",
+            "独立盲审复审",
+            "裁决"
           ]
         }
       ]
@@ -166727,9 +166743,9 @@
     },
     {
       "path": "production/specs/beads-v4-urgent-hint-vfx-ui/spec.md",
-      "tokens": 3130,
+      "tokens": 3131,
       "lines": 116,
-      "sha256": "4faed3fc8115c37fb0a09bdeade8294040108ebd783122c24bfdd5e6f816e69c",
+      "sha256": "082a5baf39b45fcf4fa6ce13d1da5b5b63b8cef19714d71f5460951352318521",
       "tier": "normal",
       "sections": [
         {
@@ -167006,9 +167022,9 @@
     },
     {
       "path": "production/specs/beads-v4-urgent-hint-vfx-ui/tasks.md",
-      "tokens": 1394,
+      "tokens": 1408,
       "lines": 61,
-      "sha256": "76a18170dc4564bbbec4d5461cf67227be20086e5d30d0c590542ca9f2d7a9dd",
+      "sha256": "0eea12fefdfc96006107c18714d0584901e7717e33465d169e3fbe8596ff28bb",
       "tier": "normal",
       "sections": [
         {
@@ -167016,7 +167032,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 62,
-          "tokens": 1370,
+          "tokens": 1383,
           "summary": "关联 Spec：production/specs/beads-v4-urgent-hint-vfx-ui/spec.md",
           "keywords": [
             "Tasks",

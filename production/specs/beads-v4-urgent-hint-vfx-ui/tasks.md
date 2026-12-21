@@ -1,6 +1,6 @@
 # Tasks: Wave 1-B · 告急宽光晕两段递进、E1–E3 增强与 M5 进度条
 
-> 关联 Spec：`production/specs/beads-v4-urgent-hint-vfx-ui/spec.md` ｜ Task ID：`WXG-T-1350` ｜ 前置：**等待 `WXG-T-1349` 合并后开工**
+> 关联 Spec：`production/specs/beads-v4-urgent-hint-vfx-ui/spec.md` ｜ Task ID：`WXG-T-1350` ｜ 前置：**`WXG-T-1349` 已于 `f79681f5d` 盲审 PASS 合并，现已解锁可立即开工**
 
 ## 执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）
 

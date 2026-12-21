@@ -27,9 +27,9 @@
 - [x] 已执行 `pnpm run framework:sync` 且 `pnpm run framework:sync:check` 通过
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1349` 完成状态（并解锁 `WXG-T-1350`）
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1349` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），完成 `git ls-remote` + `git reflog show origin/develop` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1349` 完成状态（并解锁 `WXG-T-1350`）
+- [x] `pnpm run kb:sync -- --task=WXG-T-1349` 已执行并记录沉淀统计
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），完成 `git ls-remote` + `git reflog show origin/develop` 取证
 
 ## 6. 执行端自验记录（Qoder / 2026-12-21）
 
@@ -48,3 +48,10 @@
 - T-Fix-05：`_routeTap` 的 `if (cell)` 后补 `else if (y ∈ PUZZLE_BAND) _cancelSelectionOnVoid()`；`HudRouter` 寻珠钮分支经 `tapDesign` 真链覆盖常态 `'consumed'` 与托管 `'swallowed'`。
 - 门禁：定向 4 文件 **92/92**（`flow-modifiers` 31 = 12 纯函数 + 11 原 game 级 + 8 返工新增 / `idle-hint` 29 / `flow-hint-ui` 17 / `ui-golden` 15 = 十三帧结构门全空零漂移）；`framework:sync` 写入 2 → `framework:sync:check` 全等；`pnpm run verify` **27/27 PASS**。
 - 附带修复：`ctx:check` 的 C 项在 base 即不同源（HEAD 的 `memory/INDEX.md` 未随上一批 `.md` 变更重建）⇒ 本轮跑 `pnpm run ctx:build` 重建 `ctx/index.json` + `memory/INDEX.md` 随本提交入库。
+
+## 8. 独立盲审复审裁决（Antigravity · 2026-12-21）
+
+- **裁决**：**PASS**（二轮复审区间 `8c342cf8a..f79681f5d`，0 P0 / 0 P1 / 3 P2）
+- **`T-Fix-01..05` 核验**：全部到位并附单测回归（含 `game-settings.ts::switchBgm` 换曲清 `_bgmDucked` 的根因修复）。
+- **独立复验**：`pnpm run verify` **27/27 PASS**；7 套定向 Vitest **132/132 PASS**（`flow-modifiers` 31 / `flow-hint-core` 17 / `flow-hint-ui` 17 / `idle-hint` 29 / `ui-golden` 15 零漂移 / `snapshot-shards` 9 / `snapshot-projection` 14）；静态 7 门全绿。
+- **闭环统计**：`pnpm run kb:sync -- --task=WXG-T-1349` → 活跃 265 / 归档 0 / 新补号 0 / `nextId` 269（`knowledge/CHANGELOG.md` 因 0 新增误截断已还原）；同步锚定并解锁 `WXG-T-1350`（Base `f79681f5de6daaeed1d4e376899dc413d182218a`）。

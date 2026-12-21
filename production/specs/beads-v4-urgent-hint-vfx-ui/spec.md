@@ -4,7 +4,7 @@
 - **Task ID**: `WXG-T-1350`
 - **Target**: `beads`
 - **Orchestration Mode**: `跨域编排子包（Wave 1-B · 纯视图表现，强依赖 WXG-T-1349 合并后开工，0 Figma / 0 新音效）`
-- **Base Commit**: `待 WXG-T-1349 合并后锚定（规划基线 4b93577fa6f79da10c937e15992c029f75b9d8c8）`
+- **Base Commit**: `f79681f5de6daaeed1d4e376899dc413d182218a`（已锚定 `WXG-T-1349` 二轮盲审 PASS 节点）
 - **Authoritative Sources**:
   - `production/plans/2026-12-20-beads-progression-hint-powerup-vfx-plan.md`（v4.5 §4 E1–E3 / U1 / M1 / M5）
   - `production/specs/beads-v4-flow-modifiers-and-hint-core/spec.md`（`WXG-T-1349` 上游只读快照字段契约）
