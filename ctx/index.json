@@ -166593,17 +166593,17 @@
     },
     {
       "path": "production/specs/beads-v4-hourglass-and-ritual-sfx/tasks.md",
-      "tokens": 749,
-      "lines": 42,
-      "sha256": "4ec8d3178b9fda51e6c1be28cd2d39e38362410642e8c6accaf8eae740f6d06f",
+      "tokens": 1947,
+      "lines": 58,
+      "sha256": "99e9b8a8ab4c157c718705973c7f38ac196a81bbbd94dbc3b3adacf8103f2df1",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 独立音频音效轨 · 定格沙漏与学徒晋升手作真采样批",
           "level": 1,
           "startLine": 1,
-          "endLine": 43,
-          "tokens": 723,
+          "endLine": 59,
+          "tokens": 1922,
           "summary": "关联 Spec：production/specs/beads-v4-hourglass-and-ritual-sfx/s",
           "keywords": [
             "Tasks",
@@ -166656,8 +166656,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 40,
-          "endLine": 43,
-          "tokens": 38,
+          "endLine": 59,
+          "tokens": 1236,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
