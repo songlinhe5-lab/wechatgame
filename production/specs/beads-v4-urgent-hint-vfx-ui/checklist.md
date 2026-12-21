@@ -23,9 +23,9 @@
 
 ## 4. 框架镜像与收尾
 - [x] `pnpm run framework:sync` 且 `framework:sync:check` 通过
-- [ ] `TASKS.md` / `TASKS-DETAIL.md` 已回填 `WXG-T-1350`（并解锁 `WXG-T-1351` / `WXG-T-1353`）
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1350` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push` 并完成 `git ls-remote` + `git reflog show origin/develop` 取证
+- [x] `TASKS.md` / `TASKS-DETAIL.md` 已回填 `WXG-T-1350`（并解锁 `WXG-T-1351` / `WXG-T-1353`）
+- [x] `pnpm run kb:sync -- --task=WXG-T-1350` 已执行并记录沉淀统计
+- [x] 已 `commit` + `push` 并完成 `git ls-remote` + `git reflog show origin/develop` 取证
 
 ## 5. 执行端自验记录（Qoder / 2026-12-21 · base `320abb6f5`）
 
@@ -36,3 +36,10 @@
 - 门禁：`framework:sync` 写入 5 → `framework:sync:check` 全等；`typecheck`、`check:arch`、`check:es5spread`、`check:frozen-values`、`check:links`、`check:tasks` 全绿；`pnpm run verify` **27/27 PASS**（0 WARN / 0 SKIP / 0 FAIL）。
 - 他方脏件（按 K-045 不 add）：`games/beads/package.json`、`my-skills/wxgame-image-gen/SKILL.md`、`cocos/.../detail-tips.ts.meta`、`cocos/.../flow-modifiers.ts.meta`。
 - 收尾三行（TASKS 回填 / `kb:sync` / commit+push 取证）按 `wxgame-handoff-exec` SOP 留待盲审 PASS 后闭环。
+
+## 6. 独立盲审复审裁决（Antigravity · 2026-12-21）
+
+- **裁决**：**PASS**（二轮复审区间 `dc877c322..c72cf0f68`，0 P0 / 0 P1 / 2 P2）
+- **`T-Fix-01..05` 核验**：全部到位并附单测回归（`drawBoardRimHalo` 去 `fill` + 密盘 `invZoom` + 移至 `drawBoardOutline` 之前；`locatePulseScreenRadius` 密盘 `26→12` 单调收拢；`drawUrgentUTopRim` 改锚 `PUZZLE_BAND` 三边；盘缘优先级栈四级显式互斥；`play-page.ts` 4 处提示环显式透传 `snap.hintStyleTier`）。
+- **独立复验**：`pnpm run verify` **27/27 PASS**；9 套定向 Vitest **182/182 PASS**（`v4-urgent-hint-vfx-ui` 29 / `idle-hint` 29 / `scene-vfx` 26 / `ui-golden` 15 / `bead-style-seal` 12 / `play-page` 16 / `rank-panel` 21 / `flow-hint-core` 17 / `flow-hint-ui` 17）；静态 7 门全绿。
+- **闭环统计**：`pnpm run kb:sync -- --task=WXG-T-1350` → 活跃 265 / 归档 0 / 新补号 0 / `nextId` 269（`knowledge/CHANGELOG.md` 因 0 新增误截断已还原）；Wave 1（`1349` + `1350`）全部闭合，解锁 `WXG-T-1351` 与 `WXG-T-1353`（可基于 `c72cf0f68` 落包）。
