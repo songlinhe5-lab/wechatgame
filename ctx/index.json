@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "6e7648ea74b575f8367c12c4ae7f6d5c0655f413bb7d5c9ff3344de943d0288f",
+      "sha256": "ebb9b356ec8f804d1df23eedac59b39ed9de1d466cf5b1ae0d6954fe5d7903d8",
       "tier": "normal",
       "sections": [
         {
@@ -15270,17 +15270,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 109150,
-      "lines": 626,
-      "sha256": "3785fed979368c3ee46401ba59c8321682c41abbf78bf74aa8773cfe02ef66f0",
+      "tokens": 109760,
+      "lines": 628,
+      "sha256": "dfc1c5305b5261b1072749f983952d61bdaf845f8748d76e2aa9e7530ab7f212",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 627,
-          "tokens": 109132,
+          "endLine": 629,
+          "tokens": 109741,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15450,8 +15450,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 623,
-          "tokens": 103359,
+          "endLine": 625,
+          "tokens": 103969,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15462,8 +15462,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 624,
-          "endLine": 627,
+          "startLine": 626,
+          "endLine": 629,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -167104,9 +167104,9 @@
     },
     {
       "path": "production/specs/beads-v4-iron-ritual-and-view-lod/checklist.md",
-      "tokens": 642,
+      "tokens": 747,
       "lines": 24,
-      "sha256": "549674b7daaac25f8fdf305d48ee6739fdda7a8784f25ba770acb3c671dff8a7",
+      "sha256": "e63d2264bd0176c856e1aa4d916003eb7b22ea4aff8fea12dd331f081305d9af",
       "tier": "normal",
       "sections": [
         {
@@ -167114,7 +167114,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 25,
-          "tokens": 618,
+          "tokens": 723,
           "summary": "关联：production/specs/beads-v4-iron-ritual-and-view-lod/spec.m",
           "keywords": [
             "Checklist",
@@ -167130,15 +167130,15 @@
           "level": 2,
           "startLine": 5,
           "endLine": 9,
-          "tokens": 152,
-          "summary": "[ ] 全部改动严格落在 spec.md §4 白名单内（零触碰 systems-index.md、tuning/gam",
+          "tokens": 182,
+          "summary": "[x] 全部改动严格落在 spec.md §4 白名单内（含用户授权扩白名单的 wxg-t-211-s3-seal.js",
           "keywords": [
             "§4",
             "spec",
-            "systems",
-            "index",
-            "tuning",
-            "gam"
+            "wxg",
+            "seal",
+            "白名单与工程",
+            "铁律"
           ]
         },
         {
@@ -167147,7 +167147,7 @@
           "startLine": 10,
           "endLine": 17,
           "tokens": 215,
-          "summary": "[ ] M4 四拍总长 1650ms、280ms 起可快进、ironFused@1020ms、onIronDing@12",
+          "summary": "[x] M4 四拍总长 1650ms、280ms 起可快进、ironFused@1020ms、onIronDing@12",
           "keywords": [
             "ironFused",
             "onIronDing",
@@ -167159,8 +167159,8 @@
           "level": 2,
           "startLine": 18,
           "endLine": 25,
-          "tokens": 193,
-          "summary": "[ ] docs/architecture/ui-architecture-beads.md §12 先登后采完成，wx",
+          "tokens": 267,
+          "summary": "[x] docs/architecture/ui-architecture-beads.md §12 先登后采完成，wx",
           "keywords": [
             "§12",
             "docs",
@@ -167379,9 +167379,9 @@
     },
     {
       "path": "production/specs/beads-v4-iron-ritual-and-view-lod/tasks.md",
-      "tokens": 1688,
+      "tokens": 1807,
       "lines": 63,
-      "sha256": "7e3ea0692563446fcdd45218364b464198a66bebbc64fa356b9d35b70bde170a",
+      "sha256": "08b639697c5bba356b25ac776412520c197acf87f8afc2d67fcc9025be88bdfc",
       "tier": "normal",
       "sections": [
         {
@@ -167389,7 +167389,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 64,
-          "tokens": 1665,
+          "tokens": 1784,
           "summary": "关联 Spec：production/specs/beads-v4-iron-ritual-and-view-lod/s",
           "keywords": [
             "Tasks",
@@ -167418,8 +167418,8 @@
           "level": 2,
           "startLine": 15,
           "endLine": 54,
-          "tokens": 1149,
-          "summary": "[ ] Task 1: 四拍时序常量、材质融釉分流与音效触发帧",
+          "tokens": 1268,
+          "summary": "[x] Task 1: 四拍时序常量、材质融釉分流与音效触发帧",
           "keywords": [
             "Tasks",
             "Task"

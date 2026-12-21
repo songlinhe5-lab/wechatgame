@@ -14,41 +14,41 @@
 
 ## Tasks
 
-- [ ] Task 1: 四拍时序常量、材质融釉分流与音效触发帧
-  - [ ] SubTask 1.1: 更新 `games/beads/src/config/tuning/motion.ts` 的 M4 四拍 `IRON_*` 常量（`1650/280/1020/1380/1650`、`IRON_DING_MS=1280`、`IRON_LIFT_PEAK_SCALE=1.045`、`IRON_PAPER_BASE_ALPHA=0.32`、`IRON_STEAM_COUNT=9`、`IRON_PEEL_DRIFT_PX=76`、`IRON_BULGE_RATIO=0.10`）
+- [x] Task 1: 四拍时序常量、材质融釉分流与音效触发帧
+  - [x] SubTask 1.1: 更新 `games/beads/src/config/tuning/motion.ts` 的 M4 四拍 `IRON_*` 常量（`1650/280/1020/1380/1650`、`IRON_DING_MS=1280`、`IRON_LIFT_PEAK_SCALE=1.045`、`IRON_PAPER_BASE_ALPHA=0.32`、`IRON_STEAM_COUNT=9`、`IRON_PEEL_DRIFT_PX=76`、`IRON_BULGE_RATIO=0.10`）
     - **目标文件**：`games/beads/src/config/tuning/motion.ts`
     - **验证命令**：`pnpm run typecheck`
-  - [ ] SubTask 1.2: 在 `games/beads/src/config/bead-material-feedback.ts` 新增可选 `ironGlazeAlpha`（`facet-4`/`matte` `0.22`，其余 6 款 `0.10`）与零分配 `resolveBeadIronGlazeAlpha`
+  - [x] SubTask 1.2: 在 `games/beads/src/config/bead-material-feedback.ts` 新增可选 `ironGlazeAlpha`（`facet-4`/`matte` `0.22`，其余 6 款 `0.10`）与零分配 `resolveBeadIronGlazeAlpha`
     - **目标文件**：`games/beads/src/config/bead-material-feedback.ts`
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/bead-material-feedback.test.ts`
-  - [ ] SubTask 1.3: 在 `games/beads/src/game/beads-game/feedback-fx.ts` 将 `onIronDing` 锚定 `IRON_DING_MS`（`1280ms`），`ironFused` 保持 `IRON_STAGE2_END_MS`（`1020ms`）
+  - [x] SubTask 1.3: 在 `games/beads/src/game/beads-game/feedback-fx.ts` 将 `onIronDing` 锚定 `IRON_DING_MS`（`1280ms`），`ironFused` 保持 `IRON_STAGE2_END_MS`（`1020ms`）
     - **目标文件**：`games/beads/src/game/beads-game/feedback-fx.ts`
     - **验证命令**：`pnpm run typecheck`
 
-- [ ] Task 2: 四拍包络纯函数与描边随轻抬同缩放
-  - [ ] SubTask 2.1: 升级 `games/beads/src/view/scene-vfx.ts` 的 `IronFinaleState`（`stage: 0|1|2|3|4`、`paperDropProgress`、`peelProgress`）与 `ironFinaleEnvelope`（拍 1→2→3 连续 `paperAlpha=0.32`、拍 2 `easeInOutSine`、拍 4 单峰 `1.045`、D1 静退）
+- [x] Task 2: 四拍包络纯函数与描边随轻抬同缩放
+  - [x] SubTask 2.1: 升级 `games/beads/src/view/scene-vfx.ts` 的 `IronFinaleState`（`stage: 0|1|2|3|4`、`paperDropProgress`、`peelProgress`）与 `ironFinaleEnvelope`（拍 1→2→3 连续 `paperAlpha=0.32`、拍 2 `easeInOutSine`、拍 4 单峰 `1.045`、D1 静退）
     - **目标文件**：`games/beads/src/view/scene-vfx.ts`
     - **验证命令**：`pnpm run typecheck`
-  - [ ] SubTask 2.2: 扩展 `games/beads/src/view/bead-outline.ts::drawBoardOutline` 支持可选末参 `boardScale = 1`（绕盘心缩放平移，默认逐字节不变）
+  - [x] SubTask 2.2: 扩展 `games/beads/src/view/bead-outline.ts::drawBoardOutline` 支持可选末参 `boardScale = 1`（绕盘心缩放平移，默认逐字节不变）
     - **目标文件**：`games/beads/src/view/bead-outline.ts`
     - **验证命令**：`pnpm run typecheck`
 
-- [ ] Task 3: `play-page.ts` M4 四拍渲染、E3 `<14px` LOD 与 M5 进度条脱离闹钟胶囊
-  - [ ] SubTask 3.1: 实现 M4 四拍渲染（`holeless` + 等比鼓胀 + `ironGlazeAlpha` 融釉罩、拍 1 左上轻落+浅胡桃纸边、拍 2 三层暖琥珀锋线+包围盒内 9 朵双圆柔雾热汽、拍 3 连续卷角揭纸+纸背投影+`woodSheen`、拍 4 描边随 `boardScale` 同缩放+暖棕投影+8 枚错峰星屑）
+- [x] Task 3: `play-page.ts` M4 四拍渲染、E3 `<14px` LOD 与 M5 进度条脱离闹钟胶囊
+  - [x] SubTask 3.1: 实现 M4 四拍渲染（`holeless` + 等比鼓胀 + `ironGlazeAlpha` 融釉罩、拍 1 左上轻落+浅胡桃纸边、拍 2 三层暖琥珀锋线+包围盒内 9 朵双圆柔雾热汽、拍 3 连续卷角揭纸+纸背投影+`woodSheen`、拍 4 描边随 `boardScale` 同缩放+暖棕投影+8 枚错峰星屑）
     - **目标文件**：`games/beads/src/view/play-page.ts`
     - **验证命令**：`pnpm run typecheck`
-  - [ ] SubTask 3.2: 落地 E3 `cell < 14px` 密盘 LOD（跳过格内上折符与格内微符号）与 M5 `3px` 完成度进度条移至顶栏底缘独立通栏线（不吃 U1 摇晃/缩放）
+  - [x] SubTask 3.2: 落地 E3 `cell < 14px` 密盘 LOD（跳过格内上折符与格内微符号）与 M5 `3px` 完成度进度条移至顶栏底缘独立通栏线（不吃 U1 摇晃/缩放）
     - **目标文件**：`games/beads/src/view/play-page.ts`
     - **验证命令**：`pnpm run typecheck`
 
-- [ ] Task 4: §12 先登后采、测试同步、镜像同步与全量验证
-  - [ ] SubTask 4.1: 在 `docs/architecture/ui-architecture-beads.md §12` 登记 M5 进度条移位归因，运行官方金样重抓脚本更新 `wxg-t-298-ui-golden.json`（确认菜单 5 态与珠体 96/96 零漂移）
-    - **目标文件**：`docs/architecture/ui-architecture-beads.md`、`games/beads/tests/fixtures/wxg-t-298-ui-golden.json`
+- [x] Task 4: §12 先登后采、测试同步、镜像同步与全量验证
+  - [x] SubTask 4.1: 在 `docs/architecture/ui-architecture-beads.md §12` 登记 M5 进度条移位归因，运行官方金样重抓脚本更新 `wxg-t-298-ui-golden.json`（确认菜单 5 态与珠体 96/96 零漂移）；用户授权扩白名单后以官方 `bead-style-seal-recapture.ts` 重抓 `wxg-t-211-s3-seal.json`（`recheck-31-t1353-m5-relocate` 0/0）
+    - **目标文件**：`docs/architecture/ui-architecture-beads.md`、`games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`、`games/beads/tests/__fixtures__/wxg-t-211-s3-seal.json`
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/ui-golden.test.ts tests/bead-style-seal.test.ts`
-  - [ ] SubTask 4.2: 同步并扩充 `tests/iron-finale.test.ts`（四拍边界、连续 `paperAlpha=0.32`、融釉分流、`1280ms` ding、D1 400ms）、`tests/v4-urgent-hint-vfx-ui.test.ts`（E3 `<14px` LOD、M5 脱离闹钟摇晃），同步检查 `tests/confetti.test.ts`
-    - **目标文件**：`games/beads/tests/iron-finale.test.ts`、`games/beads/tests/v4-urgent-hint-vfx-ui.test.ts`（及按需 `tests/confetti.test.ts`）
-    - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/iron-finale.test.ts tests/v4-urgent-hint-vfx-ui.test.ts tests/confetti.test.ts tests/bead-material-feedback.test.ts`
-  - [ ] SubTask 4.3: 同步 Cocos 镜像并跑全量门禁
+  - [x] SubTask 4.2: 同步并扩充 `tests/iron-finale.test.ts`（四拍边界、连续 `paperAlpha=0.32`、融釉分流、`1280ms` ding、D1 400ms）、`tests/v4-urgent-hint-vfx-ui.test.ts`（E3 `<14px` LOD、M5 脱离闹钟摇晃），同步 `tests/audio-dispatch.test.ts:737`（`60*2→60*3` 适配 `IRON_FINALE_MS=1650`）
+    - **目标文件**：`games/beads/tests/iron-finale.test.ts`、`games/beads/tests/v4-urgent-hint-vfx-ui.test.ts`、`games/beads/tests/audio-dispatch.test.ts`
+    - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/iron-finale.test.ts tests/v4-urgent-hint-vfx-ui.test.ts tests/confetti.test.ts tests/bead-material-feedback.test.ts tests/audio-dispatch.test.ts`
+  - [x] SubTask 4.3: 同步 Cocos 镜像并跑全量门禁（25/27 PASS，`test` 单项复跑 47/47 转绿；`check:cocos-mask` 为既有陈旧构建产物缺 2 张菜单纹理，与本单无关）
     - **目标文件**：Cocos 镜像（自动生成）
     - **验证命令**：`pnpm run framework:sync && pnpm run framework:sync:check && pnpm run verify`
 

@@ -61,6 +61,10 @@ import {
     IRON_STAGE1_MS,
     IRON_STAGE2_END_MS,
     IRON_STAGE2_START_MS,
+    IRON_STAGE3_END_MS,
+    IRON_STAGE3_START_MS,
+    IRON_STAGE4_END_MS,
+    IRON_STAGE4_START_MS,
     SOLVER_STAGGER_MS,
     SOLVER_PER_BEAD_MS,
     SELECT_LIFT_PEAK_T,
@@ -321,20 +325,22 @@ export function colorWavePulse(p: number): number {
     return p <= 0 || p >= 1 ? 0 : Math.sin(Math.PI * Math.sqrt(p));
 }
 
-// ───────────────────────────────── G8 `vfx_iron_finale`（WXG-T-1164 · TODO-AV-01）
+// ───────────────────────────────── G8 `vfx_iron_finale`（WXG-T-1164 → WXG-T-1353 v4.6 四拍手作烫熨）
 
 /**
- * 烫熨演出逐帧状态（[WXG-T-1164] 规格正本 = ux-spec §5「过关庆祝」行 + assets-spec §1.6.4 指针注）。
+ * 烫熨演出逐帧状态（[WXG-T-1353] 规格正本 = v4.6 spec §2.3）。
  *
  * 调用方在格循环**外**建槽整帧复用（热路径零分配，与 `WaveEnvelope` 同族约定）；
- * `ironFinaleEnvelope` 每帧**无条件覆写全部 7 字段** ⇒ 零跨帧粘连。
+ * `ironFinaleEnvelope` 每帧**无条件覆写全部 9 字段** ⇒ 零跨帧粘连。
  */
 export interface IronFinaleState {
     active: boolean;
-    stage: 0 | 1 | 2 | 3;
+    stage: 0 | 1 | 2 | 3 | 4;
     elapsedMs: number;
     sweepProgress: number;
     paperAlpha: number;
+    paperDropProgress: number;
+    peelProgress: number;
     liftScale: number;
     sparkleProgress: number;
 }
@@ -344,15 +350,22 @@ function clamp01(v: number): number {
     return v < 0 ? 0 : v > 1 ? 1 : v;
 }
 
+/** easeInOutSine（拍 2 热压半熔平滑推进）。 */
+function easeInOutSine(p: number): number {
+    return 0.5 - 0.5 * Math.cos(Math.PI * clamp01(p));
+}
+
 /**
- * 进度 `p ∈ [0,1]`（分母 = game 侧激活窗长：正常 `IRON_FINALE_MS` / D1 `IRON_REDUCE_MOTION_MS`）
- * → 三段包络，写入 `out`。
+ * 进度 `p ∈ [0,1]`（分母 = game 侧激活窗长：正常 `IRON_FINALE_MS` 1650 / D1 `IRON_REDUCE_MOTION_MS` 400）
+ * → 四拍包络，写入 `out`。
  *
  * · `p <= 0` ⇒ 全字段归零 + `active = false`（静态快路径哨兵，调用侧守卫 `active`）。
- * · D1（`reduceMotion`）⇒ 400ms **静态暖光晕**：单峰 α、`liftScale ≡ 1`、无星屑、
- *   `sweepProgress` 仅作去缝进度（无移动光带 polygon）。
- * · 正常 ⇒ 段1（<300ms 纯复位）/ 段2（300–1050ms 扫光融合，α = `sin(π·sweep)` 单峰 0 往复）/
- *   段3（1050–1400ms 轻抬 `1.00→1.04→1.00` 单峰 + 星屑进度）。
+ * · D1（`reduceMotion`）⇒ 400ms **静态暖光晕**：单峰 α、`liftScale ≡ 1`、`peelProgress ≡ 0`、无星屑。
+ * · 正常 ⇒
+ *   - 拍 1（`0..280ms`）：前半复位、后半 `paperDropProgress: 0→1`，`paperAlpha: 0→0.32`；
+ *   - 拍 2（`280..1020ms`）：`sweepProgress = easeInOutSine`，`paperAlpha` 稳态 `0.32`（零跳闪）；
+ *   - 拍 3（`1020..1380ms`）：`peelProgress: 0→1`，`paperAlpha = 0.32 × (1 - peelProgress)`（无缝揭纸）；
+ *   - 拍 4（`1380..1650ms`）：`liftScale = 1 → 1.045 → 1` 单峰，`sparkleProgress: 0→1`。
  */
 export function ironFinaleEnvelope(
     progress: number,
@@ -365,6 +378,8 @@ export function ironFinaleEnvelope(
         out.elapsedMs = 0;
         out.sweepProgress = 0;
         out.paperAlpha = 0;
+        out.paperDropProgress = 0;
+        out.peelProgress = 0;
         out.liftScale = 1;
         out.sparkleProgress = 0;
         return;
@@ -376,6 +391,8 @@ export function ironFinaleEnvelope(
         out.elapsedMs = p * IRON_REDUCE_MOTION_MS;
         out.sweepProgress = p;
         out.paperAlpha = IRON_PAPER_BASE_ALPHA * Math.sin(Math.PI * p);
+        out.paperDropProgress = 0;
+        out.peelProgress = 0;
         out.liftScale = 1;
         out.sparkleProgress = 0;
         return;
@@ -383,24 +400,41 @@ export function ironFinaleEnvelope(
     const t = p * IRON_FINALE_MS;
     out.elapsedMs = t;
     if (t < IRON_STAGE1_MS) {
+        const half = IRON_STAGE1_MS * 0.5;
         out.stage = 1;
         out.sweepProgress = 0;
-        out.paperAlpha = 0;
+        out.paperDropProgress = clamp01((t - half) / half);
+        out.paperAlpha = IRON_PAPER_BASE_ALPHA * out.paperDropProgress;
+        out.peelProgress = 0;
         out.liftScale = 1;
         out.sparkleProgress = 0;
     } else if (t < IRON_STAGE2_END_MS) {
+        const u2 = (t - IRON_STAGE2_START_MS) / (IRON_STAGE2_END_MS - IRON_STAGE2_START_MS);
         out.stage = 2;
-        out.sweepProgress = (t - IRON_STAGE2_START_MS) / (IRON_STAGE2_END_MS - IRON_STAGE2_START_MS);
-        out.paperAlpha = IRON_PAPER_BASE_ALPHA * Math.sin(Math.PI * out.sweepProgress);
+        out.sweepProgress = easeInOutSine(u2);
+        out.paperDropProgress = 1;
+        out.paperAlpha = IRON_PAPER_BASE_ALPHA;
+        out.peelProgress = 0;
+        out.liftScale = 1;
+        out.sparkleProgress = 0;
+    } else if (t < IRON_STAGE3_END_MS) {
+        const p3 = clamp01((t - IRON_STAGE3_START_MS) / (IRON_STAGE3_END_MS - IRON_STAGE3_START_MS));
+        out.stage = 3;
+        out.sweepProgress = 1;
+        out.paperDropProgress = 1;
+        out.peelProgress = p3;
+        out.paperAlpha = IRON_PAPER_BASE_ALPHA * (1 - p3);
         out.liftScale = 1;
         out.sparkleProgress = 0;
     } else {
-        out.stage = 3;
+        const p4 = clamp01((t - IRON_STAGE4_START_MS) / (IRON_STAGE4_END_MS - IRON_STAGE4_START_MS));
+        out.stage = 4;
         out.sweepProgress = 1;
+        out.paperDropProgress = 1;
+        out.peelProgress = 1;
         out.paperAlpha = 0;
-        const p3 = clamp01((t - IRON_STAGE2_END_MS) / (IRON_FINALE_MS - IRON_STAGE2_END_MS));
-        out.liftScale = 1 + (IRON_LIFT_PEAK_SCALE - 1) * Math.sin(Math.PI * p3);
-        out.sparkleProgress = p3;
+        out.liftScale = 1 + (IRON_LIFT_PEAK_SCALE - 1) * Math.sin(Math.PI * p4);
+        out.sparkleProgress = p4;
     }
 }
 

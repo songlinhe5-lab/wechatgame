@@ -80,6 +80,7 @@ import {
   TRAY_EXPAND_MS,
   COLOR_COMPLETE_RING_MS,
   ENDGAME_AUDIO_UNPLACED_MAX,
+  IRON_DING_MS,
   IRON_FINALE_MS,
   IRON_REDUCE_MOTION_MS,
   IRON_SKIP_UNLOCK_MS,
@@ -127,7 +128,7 @@ export interface FeedbackFxHost {
   onWaveBegin?(): void;
   /** 段2 起点（`IRON_STAGE2_START_MS`）：热烫音 `sfx_dissolve` 0.65× 一次（D1 不触发）。 */
   onIronSteam?(): void;
-  /** 段2 终点（`IRON_STAGE2_END_MS`）/ 快进 / 到点保底：清脆"叮" + success 震动一次。 */
+  /** 拍2 终点（1020ms）置 `ironFused`；拍3 `IRON_DING_MS`（1280ms）/ 快进 / 到点保底：清脆"叮" + success 震动一次。 */
   onIronDing?(): void;
   /**
    * [WXG-T-1286 · spec §3.3] **末珠真实触底帧**同拍回调（动作拍连击引爆门）：
@@ -872,9 +873,11 @@ export class FeedbackFx {
           this._ironSteamFired = true;
           this._host.onIronSteam?.();
         }
-        if (!this._ironDingFired && this._waveElapsedMs >= IRON_STAGE2_END_MS) {
-          this._ironDingFired = true;
+        if (!this._ironFused && this._waveElapsedMs >= IRON_STAGE2_END_MS) {
           this._ironFused = true;
+        }
+        if (!this._ironDingFired && this._waveElapsedMs >= IRON_DING_MS) {
+          this._ironDingFired = true;
           this._host.onIronDing?.();
         }
       }

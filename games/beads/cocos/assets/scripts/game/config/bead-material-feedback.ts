@@ -71,6 +71,11 @@ export interface BeadMaterialFeedbackProfile {
    * `'surface-sheen'`（亮面/器物釉面扫光）；**可选** ⇒ 既有测试自建 profile 零破坏。
    */
   readonly settleGlint?: BeadSettleGlint;
+  /**
+   * `[WXG-T-1353 · v4.6 §2.2]` 过关烫豆融釉罩 α 峰值（**可选** ⇒ 既有测试自建 profile 零破坏）；
+   * 原坯/磨砂（`facet-4` / `matte`）= `0.22`，亮面/通透/器物釉面 = `0.10`；缺省回落 `0.22`。
+   */
+  readonly ironGlazeAlpha?: number;
 }
 
 /** 落座瞬时微光形状档（`resolveBeadSettleGlint` 返回域）。 */
@@ -85,6 +90,7 @@ const FACET4: BeadMaterialFeedbackProfile = Object.freeze({
   hapticBeatStride: 2,
   impact: Object.freeze({ squashX: 1.14, squashY: 0.86, reboundX: 0.96, reboundY: 1.05, flashMul: 1.0, ringGoldTint: false }),
   settleGlint: 'hole-seal',
+  ironGlazeAlpha: 0.22,
 });
 const MATTE: BeadMaterialFeedbackProfile = Object.freeze({
   id: MATTE_STYLE_ID,
@@ -95,6 +101,7 @@ const MATTE: BeadMaterialFeedbackProfile = Object.freeze({
   hapticBeatStride: 3,
   impact: Object.freeze({ squashX: 1.08, squashY: 0.92, reboundX: 0.98, reboundY: 1.02, flashMul: 0.72, ringGoldTint: false }),
   settleGlint: 'hole-seal',
+  ironGlazeAlpha: 0.22,
 });
 const JELLY: BeadMaterialFeedbackProfile = Object.freeze({
   id: JELLY_STYLE_ID,
@@ -105,6 +112,7 @@ const JELLY: BeadMaterialFeedbackProfile = Object.freeze({
   hapticBeatStride: 1,
   impact: Object.freeze({ squashX: 1.18, squashY: 0.82, reboundX: 0.94, reboundY: 1.07, flashMul: 1.05, ringGoldTint: false }),
   settleGlint: 'hole-seal',
+  ironGlazeAlpha: 0.10,
 });
 const PEARL: BeadMaterialFeedbackProfile = Object.freeze({
   id: PEARL_STYLE_ID,
@@ -115,6 +123,7 @@ const PEARL: BeadMaterialFeedbackProfile = Object.freeze({
   hapticBeatStride: 2,
   impact: Object.freeze({ squashX: 1.12, squashY: 0.88, reboundX: 0.97, reboundY: 1.04, flashMul: 1.0, ringGoldTint: true }),
   settleGlint: 'surface-sheen',
+  ironGlazeAlpha: 0.10,
 });
 
 /* 阶段 3 器物匠艺 4 款（WXG-T-1335 P3-C4 · spec §3.2）：触觉仅 light/medium，
@@ -128,6 +137,7 @@ const WOOD_LACQUER: BeadMaterialFeedbackProfile = Object.freeze({
   hapticBeatStride: 2,
   impact: Object.freeze({ squashX: 1.10, squashY: 0.90, reboundX: 0.97, reboundY: 1.03, flashMul: 0.85, ringGoldTint: false }),
   settleGlint: 'surface-sheen',
+  ironGlazeAlpha: 0.10,
 });
 const CERAMIC_GLAZE: BeadMaterialFeedbackProfile = Object.freeze({
   id: CERAMIC_GLAZE_STYLE_ID,
@@ -138,6 +148,7 @@ const CERAMIC_GLAZE: BeadMaterialFeedbackProfile = Object.freeze({
   hapticBeatStride: 2,
   impact: Object.freeze({ squashX: 1.11, squashY: 0.89, reboundX: 0.97, reboundY: 1.03, flashMul: 0.82, ringGoldTint: false }),
   settleGlint: 'surface-sheen',
+  ironGlazeAlpha: 0.10,
 });
 const CELADON_CRACKLE: BeadMaterialFeedbackProfile = Object.freeze({
   id: CELADON_CRACKLE_STYLE_ID,
@@ -148,6 +159,7 @@ const CELADON_CRACKLE: BeadMaterialFeedbackProfile = Object.freeze({
   hapticBeatStride: 2,
   impact: Object.freeze({ squashX: 1.15, squashY: 0.85, reboundX: 0.95, reboundY: 1.05, flashMul: 1.02, ringGoldTint: false }),
   settleGlint: 'surface-sheen',
+  ironGlazeAlpha: 0.10,
 });
 const AMBER_BEESWAX: BeadMaterialFeedbackProfile = Object.freeze({
   id: AMBER_BEESWAX_STYLE_ID,
@@ -158,6 +170,7 @@ const AMBER_BEESWAX: BeadMaterialFeedbackProfile = Object.freeze({
   hapticBeatStride: 2,
   impact: Object.freeze({ squashX: 1.13, squashY: 0.87, reboundX: 0.96, reboundY: 1.04, flashMul: 1.05, ringGoldTint: true }),
   settleGlint: 'surface-sheen',
+  ironGlazeAlpha: 0.10,
 });
 
 /** 材质反馈唯一真源表（深冻结；新增材质 = 只加表项）。 */
@@ -268,6 +281,26 @@ export function resolveBeadSettleGlint(
     if (glint === 'hole-seal' || glint === 'surface-sheen') return glint;
   }
   return 'hole-seal';
+}
+
+/**
+ * `[WXG-T-1353 · v4.6 §2.2]` 过关烫豆融釉罩 α 查表解析（零分配）：
+ * 未知 / 缺 `ironGlazeAlpha` / 非有限数 / 原型链键（`toString` / `__proto__` / `constructor`）
+ * 一律回落 `0.22`（`facet-4` 原坯基准）。
+ */
+export function resolveBeadIronGlazeAlpha(
+  materialId?: string,
+  table: Readonly<Record<string, BeadMaterialFeedbackProfile>> = BEAD_MATERIAL_FEEDBACK_TABLE,
+): number {
+  if (
+    typeof materialId === 'string' &&
+    materialId.length > 0 &&
+    Object.prototype.hasOwnProperty.call(table, materialId)
+  ) {
+    const a = table[materialId]!.ironGlazeAlpha;
+    if (typeof a === 'number' && Number.isFinite(a)) return a;
+  }
+  return 0.22;
 }
 
 /**
