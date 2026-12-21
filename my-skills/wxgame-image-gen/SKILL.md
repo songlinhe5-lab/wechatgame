@@ -112,7 +112,12 @@ python3 games/beads/design/ai-workflows/inpaint-add.py <tag> <seed_x> <seed_y> <
 
 ### 三段式实战工作流（Flare → Nano Banana 3 → Sunburst）
 
-1. **阶段 1 · 概念发散（`GPT Image 2.6 Flare`，`x4` / `x6`）**
+> **硬规 · 抽卡必用 Flare，严禁首抽直接上 Sunburst（2026-12-21 用户令）**：
+> - 凡处于**抽卡、选型、多候选对比、首稿探索**阶段，**一律用 `Flare`**（Figma MCP `generate_image` 实参 `gpt-image-2.5-flare`）；哪怕只有 1–2 个候选，只要构图/风格尚未由用户拍板定型，都属抽卡阶段，**⛔ 禁直接上 `Sunburst` 烧额度**。
+> - **只有方向已定型**（用户已选定候选或明确要求「出终稿」），才切 **`Sunburst`**（实参 `gpt-image-2.5-sunburst`，`x1`）做材质与光影终稿渲染；若交接单 `spec.md` 直接写了 `sunburst` 但无定型参考图，执行端仍须先走 `flare` 抽卡。
+> - **Figma MCP `generate_image` 实测枚举对照**（2026-12-21）：`gpt-image-2.5-flare`（抽卡/探索首选）｜`gemini-3.1-flash-image` / `gemini-3.1-flash-lite-image`（局部编辑/轻量对比）｜`gpt-image-2.5-sunburst`（定型终稿 `x1`）。
+
+1. **阶段 1 · 概念发散 / 抽卡（`GPT Image 2.6 Flare` / MCP `gpt-image-2.5-flare`，`x4` / `x6`）**
    - 用低成本时间快速试错，验证多种构图、大块面配色与版式方向，挑出最对的 1 张作为基线。
    - *Prompt 要点*：聚焦版式结构、主体占位、大色块与文案位置，避免堆砌复杂微纹理描述。
 2. **阶段 2 · 局部精修与拆件（`Gemini Nano Banana 3`，`x1` / `x2`）**

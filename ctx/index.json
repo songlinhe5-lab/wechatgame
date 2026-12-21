@@ -82818,17 +82818,17 @@
     },
     {
       "path": "my-skills/wxgame-image-gen/SKILL.md",
-      "tokens": 6107,
-      "lines": 189,
-      "sha256": "106601c4138a7400d0b5cdea59e4fd70a9ee8e16b55c0ea39dd699fb1234940a",
+      "tokens": 6406,
+      "lines": 194,
+      "sha256": "33c71ff69b584734d06f8bfccfefe33526974bfcd144e872cb9b35768c481f1d",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§wxgame AI 生图执行路由（四能力 · 云/本地 · 判据）",
           "level": 1,
           "startLine": 6,
-          "endLine": 190,
-          "tokens": 5968,
+          "endLine": 195,
+          "tokens": 6267,
           "summary": "本 skill 属 wxgame 家族（管线顺序与冲突裁决见 my-skills/INDEX.md）。它是执行层：",
           "keywords": [
             "wxgame",
@@ -82890,8 +82890,8 @@
           "anchor": "§2.5 Figma AI 生图与修图工作流（三模型协同）",
           "level": 2,
           "startLine": 101,
-          "endLine": 135,
-          "tokens": 1379,
+          "endLine": 140,
+          "tokens": 1678,
           "summary": "当使用 Figma 画布内最新 AI 图像能力 进行生图、局部精修、去背或终稿渲染时，按以下三模型分工与三段式工作流执行",
           "keywords": [
             "Figma",
@@ -82919,23 +82919,23 @@
           "anchor": "§三段式实战工作流（Flare → Nano Banana 3 → Sunburst）",
           "level": 3,
           "startLine": 113,
-          "endLine": 124,
-          "tokens": 395,
-          "summary": "1. 阶段 1 · 概念发散（GPT Image 2.6 Flare，x4 / x6）",
+          "endLine": 129,
+          "tokens": 694,
+          "summary": "硬规 · 抽卡必用 Flare，严禁首抽直接上 Sunburst（2026-12-21 用户令）：",
           "keywords": [
             "Flare",
             "Nano",
             "Banana",
             "Sunburst",
-            "GPT",
-            "Image"
+            "三段式实战工",
+            "作流"
           ]
         },
         {
           "anchor": "§Figma ↔ 本仓工程闭环（导出 · 验收 · 留档）",
           "level": 3,
-          "startLine": 125,
-          "endLine": 135,
+          "startLine": 130,
+          "endLine": 140,
           "tokens": 276,
           "summary": "导出回仓：Figma 画布完成后，用 wxgame-figma 的只读 REST 脚本把目标节点导出到 temp/fig",
           "keywords": [
@@ -82950,8 +82950,8 @@
         {
           "anchor": "§3 抠图：默认本地代码，**默认不上大模型**",
           "level": 2,
-          "startLine": 136,
-          "endLine": 159,
+          "startLine": 141,
+          "endLine": 164,
           "tokens": 1061,
           "summary": "平色 UI 走 shape=point（纯 PIL/numpy，零 GPU、零下载、确定性）：种子点",
           "keywords": [
@@ -82966,8 +82966,8 @@
         {
           "anchor": "§3.1 程序化擦除元素（remove-box-fill，零模型）",
           "level": 3,
-          "startLine": 148,
-          "endLine": 159,
+          "startLine": 153,
+          "endLine": 164,
           "tokens": 318,
           "summary": "平涂 UI 背景带上的矩形元素（如橱窗里的木牌）不走 AI inpaint，直接逐行中位数回填：",
           "keywords": [
@@ -82982,8 +82982,8 @@
         {
           "anchor": "§4 出图后必跑判据（能排序的只有这些）",
           "level": 2,
-          "startLine": 160,
-          "endLine": 172,
+          "startLine": 165,
+          "endLine": 177,
           "tokens": 317,
           "summary": "mask 外 maxdiff 遮罩外逐通道差最大值，必须 0 局部编辑④；⚠ 回贴 maxdiff=0 必要非充分（两道",
           "keywords": [
@@ -82997,8 +82997,8 @@
         {
           "anchor": "§5 硬禁忌（均已实测确诊，勿重走）",
           "level": 2,
-          "startLine": 173,
-          "endLine": 176,
+          "startLine": 178,
+          "endLine": 181,
           "tokens": 229,
           "summary": "本地 i2i 做单元素资产（构图污染，bbox 77%）｜本地 i2i 做固定风格（锚不动版式）｜整图 denoise=",
           "keywords": [
@@ -83013,8 +83013,8 @@
         {
           "anchor": "§6 交付纪律",
           "level": 2,
-          "startLine": 177,
-          "endLine": 190,
+          "startLine": 182,
+          "endLine": 195,
           "tokens": 504,
           "summary": "1. 每轮报数：本地 N 张 / 云 M 次调用、出图 K 张（其中浪费 W 次）几元（云最差价已由用户指示封顶 0.2",
           "keywords": [
