@@ -85,3 +85,17 @@ Base Commit: 0edc095b5221f579e2a34c11be5fc90bb264b6cf
     3. 未注入 `onConsumePowerupInventory` 时保持原 `_powerups.request` 路径逐位不变，确保 `powerups.test.ts`（32/32）零改动全绿。
     4. 补测老三件库存优先扣减、空盘/无合法目标零扣减拒用、库存为空回落购买确认、以及 `source: 'inventory' | 'purchase'` 埋点断言。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/powerup-inventory-and-hourglass.test.ts tests/powerups.test.ts tests/audio-dispatch.test.ts`
+
+> **二轮盲审结论（2026-12-22 · FAIL · 0 P0 / 1 P1 / 0 P2）**
+> - 审阅范围：`b044de927..2ec37c2b5`（返工提交 `2ec37c2b5`，6 文件；全量累计 `18eceb2ab..2ec37c2b5` 共 40 文件）+ 工作树。
+> - 一轮核销：`T-Fix-01`（daily/保命态冻结补偿）、`T-Fix-02`（`_clockArmed` 同闸）、`T-Fix-03`（`cell.beadColorIdx` 实际珠色统计）**全部通过**；`T-Fix-04` 主链打通但库存优先分支遗留 `trayRestore` 空托盘误弹购买确认并静默扣 60 豆（追加 `T-Fix-05`）。
+> - 实测门禁基线：定向 9 套件 Vitest **220/220 PASS**（`powerup-inventory-and-hourglass` 39 / `powerups` 32 / `ui-golden` 15 / `bead-style-seal` 12 / `cloud-sync` 13 / `meta-state` 27 / `clear-panel` 16 / `audio-dispatch` 47 / `craft-audio-and-powerup-vfx` 19）；`node tools/scripts/sim-powerup-2a.mjs` exit `0`（`SIM_2A_JSON:{"levels":207,"minFreeze":12,"maxFreeze":24,"starErrMax":0,"speedErrMax":0,"noProfitViolations":0,"weeklyBudgetCap":210}`）；`node tools/scripts/check-frozen-values.mjs --game=beads` `STATUS: OK`（117/106/127 零不一致）；`node tools/scripts/sync-framework-to-cocos.mjs --check` PASS（`beads 128+178 / breakout 128+16`）；`pnpm run verify` **26/27 PASS / 0 WARN / 0 SKIP / 1 FAIL**（唯一 FAIL 为主仓本地既有陈旧构建产物 `games/beads/cocos/build/wechatgame` 的 `check:cocos-mask` exit 1，按 K-243 如实披露；执行端在无本地 `build/wechatgame` 的工作树内测得 27/27）。
+
+- [ ] **`T-Fix-05`（P1）— `trayRestore` 空托盘（`!castable`）仍误弹购买确认并在 `confirmPowerupBuy` 静默扣 60 豆**：
+  - **目标文件**：`games/beads/src/game/beads-game.ts`（`usePowerup` L2857–L2885、`confirmPowerupBuy` L2965–L3000）、`games/beads/tests/powerup-inventory-and-hourglass.test.ts`（+ `pnpm run framework:sync` 同步 Cocos 镜像）。
+  - **修复要求**：
+    1. 在 `usePowerup` 库存优先分支（L2857–L2885）：将 `castable` 细化为 `pool.length > 0 && (type !== 'trayRestore' || ((inputs.tray?.length ?? 0) > 0 && (inputs.empties?.length ?? 0) > 0))`；并将 L2876 `if (pool.length === 0 || !this._powerups.canPurchase(type))` 改为 `if (!castable || !this._powerups.canPurchase(type))`，确保托盘空 / 无合法目标时绝不弹出购买确认弹窗（无论库存是否有余量）。
+    2. 在 `confirmPowerupBuy`（L2972–L2986）：在调用 `this._onPowerupPurchase(type)` 扣豆**之前**先取 `const inputs = this._powerupInputs();` 并校 `const castable = pool.length > 0 && (type !== 'trayRestore' || ((inputs.tray?.length ?? 0) > 0 && (inputs.empties?.length ?? 0) > 0));`，`!castable` 直接走关窗 + `POWERUP_BUY_DENIED_HINT` 零扣豆拒用；成功时复用该 `inputs` 传给 `this._powerups.purchase(type, pool, inputs)`。
+    3. 在 `games/beads/tests/powerup-inventory-and-hourglass.test.ts`：更新 `fix4.notray` 断言 `expect(priv(h)._pendingBuy).toBeNull()`（既不扣库存也不弹购买确认）；新增 `confirmPowerupBuy` 在 `trayRestore` 托盘空场景下的保护单测，断言 `_onPowerupPurchase` 调用 0 次、返回 `false`、`_pendingBuy === null`。
+    4. 运行 `pnpm run framework:sync` 同步 `games/beads/cocos/assets/scripts/game/game/beads-game.ts`。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/powerup-inventory-and-hourglass.test.ts tests/powerups.test.ts tests/ui-golden.test.ts tests/bead-style-seal.test.ts` + `node tools/scripts/sync-framework-to-cocos.mjs --check`
