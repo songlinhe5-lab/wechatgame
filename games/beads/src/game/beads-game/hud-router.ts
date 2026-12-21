@@ -46,13 +46,6 @@ export interface HudRouterHost {
 }
 
 export class HudRouter {
-  /**
-   * `[WXG-T-1359 · spec §2.5/§3.1]` 道具栏可见门（真源 = `BeadsGame._powerupBarVisible`，
-   * 由 `setPowerupBarVisible` 同步；默认 `true` ⇒ 既有路由/金样零漂移）。隐藏期道具卡
-   * 零误触（L01–L03），展开钮独立不受影响。
-   */
-  powerupBarVisible = true;
-
   constructor(private readonly _host: HudRouterHost) {}
 
   route(phase: BeadsPhase, x: number, y: number): HudTapResult {

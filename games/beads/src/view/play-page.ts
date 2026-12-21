@@ -544,7 +544,8 @@ function drawCameraNavigation(
 function drawOpeningTag(builder: RenderModelBuilder, snap: BeadsSnapshot, palette: BeadsPalette): void {
     const p = snap.openingTagProgress;
     const text = snap.openingTagText;
-    if (!(p > 0) || text === '') return;
+    // `[WXG-T-1359 · T-Fix-05]` 非激活期 `openingTagText` 恒为 `''`；首帧 `p === 0` 也要绘。
+    if (text === '') return;
     const w = Math.min(560, Math.max(220, text.length * 24 + 64));
     const h = 46;
     const x = (DESIGN_W - w) / 2;

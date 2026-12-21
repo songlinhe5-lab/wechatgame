@@ -24,12 +24,18 @@ import {
     OPENING_TAG_MS,
     PUZZLE_BAND,
     TRAY_BAND,
+    TRAY_COLS,
     powerupCardRects,
+    trayLayout,
+    trayPreviewFits,
 } from '../src/config/tuning.js';
+import { computeDialogLayout } from '../src/config/tuning/dialog.js';
 import { createBeadsHarness, simpleTestLevel, type Harness } from './helpers.js';
 import type { BeadsGame } from '../src/game/beads-game.js';
-import { HudRouter } from '../src/game/beads-game/hud-router.js';
-import type { BoardCameraController } from '../src/game/beads-game/board-camera-controller.js';
+import { pausePanelLayout } from '../src/systems/pause-panel.js';
+import { renderPlayPanel } from '../src/ui/play-binding.js';
+import { dialogFrameGeometry, DIALOG_MOTION_IDLE } from '../src/view/dialog-template.js';
+import { frameLen, frameY } from '../src/view/modal-frame.js';
 import { DEFAULT_PALETTE, DEMO_BEAD_INKS, endpointOf, withAlpha } from '../src/view/palette.js';
 import { drawPlayPage } from '../src/view/play-page.js';
 import {
@@ -134,6 +140,14 @@ function gscreen(h: Harness, designX: number, designY: number): { x: number; y: 
     const s = { x: 0, y: 0 };
     h.services.viewport.designToScreen(s, designX, designY);
     return s;
+}
+
+/** 托盘槽 `slot` 的设计坐标中心（与 `flow-hint-core` 同源）。 */
+function traySlotPoint(game: BeadsGame, slot: number): { x: number; y: number } {
+    const unlocked = Math.ceil(game.tray.capacity / TRAY_COLS);
+    const rows = unlocked + (game.snapshot.trayCanExpand && trayPreviewFits(unlocked) ? 1 : 0);
+    const lay = trayLayout(rows, game.tuning.width);
+    return { x: lay.slotCenterX(slot % TRAY_COLS), y: lay.slotCenterY(Math.floor(slot / TRAY_COLS)) };
 }
 
 afterEach(() => setBeadTintRuntime(undefined));
@@ -425,6 +439,43 @@ describe('WXG-T-1359 · e2 抠窗期有效操作 / 拖动 / 缩放起步即刻�
         expect(g.snapshot.locatePulseSource).toBe(0);
         expect(g.snapshot.locateActiveElapsedMs).toBe(0);
     });
+
+    it('T-Fix-01 真 tapDesign 链：本次点击新触发的引导泡/主动寻珠三拍存活，PUZZLE_BAND 空白点击关闭', () => {
+        const h = mkHarness('t1359-tfix01-tap');
+        const game = h.game;
+        game.setInRunGuidesEnabled(true);
+        // 填满色 2 空格 ⇒ 选中色 2 时 0 空格命中 blocked_zero_empty（id 2）
+        for (let r = 0; r < game.grid.rows; r++) {
+            for (let c = 0; c < game.grid.cols; c++) {
+                const cell = game.grid.cell(r, c)!;
+                if (!cell.void && cell.state === 'empty' && cell.colorIdx === 2) game.grid.fill(r, c);
+            }
+        }
+        expect(game.giveTrayBead(2)).toBeGreaterThanOrEqual(0);
+        const slotPt = traySlotPoint(game, 0);
+        // 真链点击托盘槽：派发前清旧残留 → 本次点击新触发的引导泡当帧存活
+        game.tapDesign(slotPt.x, slotPt.y);
+        expect(game.snapshot.activeInRunGuideId).toBe(2);
+        // 点 PUZZLE_BAND 空白：清掉残留引导泡
+        game.tapDesign(4, PUZZLE_BAND.yMin + 4);
+        expect(game.snapshot.activeInRunGuideId).toBe(-1);
+
+        // 独立夹具：再点已选中托盘槽 ⇒ 本次点击新武装的主动寻珠三拍当帧存活
+        const hl = mkHarness('t1359-tfix01-locate');
+        const gl = hl.game;
+        expect(gl.giveTrayBead(2)).toBeGreaterThanOrEqual(0);
+        const lp = traySlotPoint(gl, 0);
+        gl.tapDesign(lp.x, lp.y); // 选中槽
+        gl.tapDesign(lp.x, lp.y); // 再点已选中槽 ⇒ 武装 source=1 三拍
+        expect(gl.snapshot.locatePulseSource).toBe(1);
+        hl.advance(0.15);
+        expect(gl.snapshot.locatePulseSource).toBe(1);
+        expect(gl.snapshot.locateActiveElapsedMs).toBeGreaterThanOrEqual(LOCATE_ACTIVE_CUTOUT_START_MS);
+        // 点 PUZZLE_BAND 空白：暗罩/飞萤/三拍同步清除
+        gl.tapDesign(4, PUZZLE_BAND.yMin + 4);
+        expect(gl.snapshot.locatePulseSource).toBe(0);
+        expect(gl.snapshot.locateActiveElapsedMs).toBe(0);
+    });
 });
 
 // ────────────────────────────── 4. e3 屏外方向徽章
@@ -699,18 +750,67 @@ describe('WXG-T-1359 · e6 暂停摘要 / 开局小标 / 道具栏隐藏门', ()
         expect(game.snapshot.openingTagText).toBe('');
     });
 
-    it('play-page：开局小标绘于顶栏下方暖木小标；progress=0/空文案零图元', () => {
+    it('T-Fix-02 暂停能力摘要 y = _content.y + frameLen(geo, 11) 且不压托管钮（renderPlayPanel pause）', () => {
+        const h = mkHarness('t1359-tfix02-pause');
+        const snap = {
+            ...baseSnap(),
+            panelVisible: true,
+            panelModalState: 'open' as const,
+            panelProgress: 1,
+            apprenticeRank: 2,
+            mode: 'normal' as const,
+            assistAdUsable: true,
+        };
+        const m = modelOf((b) =>
+            renderPlayPanel(
+                { snapshot: snap, palette: DEFAULT_PALETTE, currentLevel: h.game.currentLevel },
+                b,
+                'pause',
+            ),
+        );
+        const summary = apprenticePauseAbilitySummary(2);
+        const texts = m.commands.filter((c): c is TextCmd => c.kind === 'text');
+        const line = texts.find((t) => t.text === summary);
+        expect(line).toBeDefined();
+        const dlg = computeDialogLayout('medium', 2, false);
+        const geo = dialogFrameGeometry(dlg.plate, DIALOG_MOTION_IDLE.scale);
+        const contentY = frameY(geo, dlg.content.y);
+        expect(line!.y).toBeCloseTo(contentY + frameLen(geo, 11), 6);
+        // 不压托管钮：摘要字顶 ≤ 托管钮底
+        const layout = pausePanelLayout(snap.mode, snap.assistAdUsable);
+        const assist = layout.buttons.find((b) => b.id === 'toggle-assist')!;
+        const assistBottom = frameY(geo, assist.rect.yMin);
+        const fontPx = Number(/(\d+(?:\.\d+)?)px/.exec(line!.font ?? '')?.[1] ?? '0');
+        expect(fontPx).toBeGreaterThan(0);
+        expect(line!.y + fontPx / 2).toBeLessThanOrEqual(assistBottom + 1e-6);
+        // rank 0 ⇒ 无摘要行
+        const m0 = modelOf((b) =>
+            renderPlayPanel(
+                { snapshot: { ...snap, apprenticeRank: 0 }, palette: DEFAULT_PALETTE, currentLevel: h.game.currentLevel },
+                b,
+                'pause',
+            ),
+        );
+        expect(m0.commands.filter((c): c is TextCmd => c.kind === 'text').some((t) => t.text === summary)).toBe(false);
+    });
+
+    it('play-page：开局小标绘于顶栏下方暖木小标；progress=0 首帧即绘 / 空文案零图元', () => {
         const snap = { ...baseSnap(), openingTagProgress: 0.4, openingTagText: '学徒 1 阶 · 残局提示已生效' };
         const m = render(snap, false);
         const texts = m.commands.filter((c): c is TextCmd => c.kind === 'text');
         expect(texts.some((t) => t.text === '学徒 1 阶 · 残局提示已生效')).toBe(true);
+        // `[WXG-T-1359 · T-Fix-05]` 首帧 progress === 0 但文案非空 ⇒ 必须即绘
+        const firstFrame = render({ ...baseSnap(), openingTagProgress: 0, openingTagText: '学徒 1 阶 · 残局提示已生效' }, false);
+        expect(
+            firstFrame.commands.filter((c): c is TextCmd => c.kind === 'text').some((t) => t.text === '学徒 1 阶 · 残局提示已生效'),
+        ).toBe(true);
         const idle = render({ ...baseSnap(), openingTagProgress: 0, openingTagText: '' }, false);
         expect(
             idle.commands.filter((c): c is TextCmd => c.kind === 'text').some((t) => t.text.includes('学徒 1 阶')),
         ).toBe(false);
     });
 
-    it('powerupBarVisible=false：play-page 跳过整段道具栏；HudRouter 道具卡零误触；默认 true 保持', () => {
+    it('T-Fix-03 powerupBarVisible=false：play-page 跳过整段道具栏；真 tapDesign 命中道具卡零误触；默认 true 保持', () => {
         const hidden = render({ ...baseSnap(), powerupBarVisible: false }, false);
         const shown = render({ ...baseSnap(), powerupBarVisible: true }, false);
         const badge = (m: RenderModel) =>
@@ -718,43 +818,21 @@ describe('WXG-T-1359 · e6 暂停摘要 / 开局小标 / 道具栏隐藏门', ()
         expect(badge(shown)).toBeGreaterThan(0);
         expect(badge(hidden)).toBe(0);
 
-        const usePowerup = vi.fn();
-        const makeHost = (visible: boolean) => ({
-            board: {
-                zoomDown: () => false,
-                navigationHit: () => null,
-            } as unknown as BoardCameraController,
-            hudDy: 0,
-            mode: 'normal' as const,
-            trayExpanded: false,
-            trayCanExpand: false,
-            sfx: vi.fn(),
-            pauseManual: vi.fn(),
-            takeOverFromBot: () => false,
-            usePowerup,
-            requestExpand: vi.fn(),
-            triggerLocateHint: () => false,
-            showLocateHint: false,
-            powerupBarVisible: visible,
-        });
+        // 真 tapDesign 链：隐藏期命中道具卡不调用 usePowerup；显示期正常调用。
+        const h = mkHarness('t1359-e6-powerup');
+        const game = h.game;
         const rect = powerupCardRects()[0]!;
         const cx = rect.x + rect.w / 2;
         const cy = rect.bottom + rect.h / 2;
-        const hiddenRouter = new HudRouter(makeHost(false));
-        expect(hiddenRouter.route('playing', cx, cy)).toBe('pass');
-        expect(usePowerup).not.toHaveBeenCalled();
-        const shownRouter = new HudRouter(makeHost(true));
-        expect(shownRouter.route('playing', cx, cy)).toBe('consumed');
-        expect(usePowerup).toHaveBeenCalledTimes(1);
-
-        // game 级：setPowerupBarVisible 同步 `_hud.powerupBarVisible` 与快照门
-        const h = mkHarness('t1359-e6-powerup');
-        h.game.setPowerupBarVisible(false);
-        const hud = (h.game as unknown as { _hud: HudRouter })._hud;
-        expect(hud.powerupBarVisible).toBe(false);
-        expect(h.game.snapshot.powerupBarVisible).toBe(false);
-        h.game.setPowerupBarVisible(true);
-        expect(hud.powerupBarVisible).toBe(true);
-        expect(h.game.snapshot.powerupBarVisible).toBe(true);
+        const spy = vi.spyOn(game, 'usePowerup');
+        game.setPowerupBarVisible(false);
+        expect(game.snapshot.powerupBarVisible).toBe(false);
+        game.tapDesign(cx, cy);
+        expect(spy).not.toHaveBeenCalled();
+        game.setPowerupBarVisible(true);
+        expect(game.snapshot.powerupBarVisible).toBe(true);
+        game.tapDesign(cx, cy);
+        expect(spy).toHaveBeenCalledTimes(1);
+        spy.mockRestore();
     });
 });

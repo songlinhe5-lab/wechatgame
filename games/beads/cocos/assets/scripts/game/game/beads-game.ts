@@ -1711,11 +1711,9 @@ export class BeadsGame {
     return false;
   }
 
-  /** `[WXG-T-1351]` 注入道具栏可见门（默认 `true`；快照只读投影源）。 */
+  /** `[WXG-T-1351]` 注入道具栏可见门（默认 `true`；快照与 `HudRouterHost` 唯一真源）。 */
   setPowerupBarVisible(visible: boolean): void {
     this._powerupBarVisible = visible;
-    // `[WXG-T-1359 · spec §2.5/§3.1]` 同步 HUD 路由隐藏门（L01–L03 隐藏期道具卡零误触）。
-    this._hud.powerupBarVisible = visible;
   }
 
   get sfxMuted(): boolean {
@@ -4870,9 +4868,8 @@ export class BeadsGame {
    */
   private _settleIdleTap(): void {
     // `[WXG-T-1349 · spec §3.4/§3.6]` 有效落点操作 ⇒ 清定位驻留段；`定心印` 开局提示首点即撤。
-    // `[WXG-T-1359 · spec §2.1/§2.4]` 任意点击有效珠格/托盘 ⇒ 主动寻珠三拍即刻消隐 + 引导泡即消。
-    this._fx.dismissLocateSpotlight();
-    this.dismissInRunGuide();
+    // `[WXG-T-1359 · T-Fix-01]` 定位三拍/引导泡的消隐已前移至 `_routeTap` 派发之前（避免当帧
+    // 清掉本次操作新触发的引导泡 / 新武装的主动寻珠三拍）；本函数只留驻留段与提示结算。
     this._fx.clearLocateHold();
     if (this._openingHintMs >= 0) this._openingHintMs = -1;
     if (this._boardSelected !== null || this._tray.selectedSlot >= 0) {
@@ -5133,6 +5130,10 @@ export class BeadsGame {
     }
     switch (this._machine.current) {
       case 'playing': {
+        // `[WXG-T-1359 · T-Fix-01]` 派发前先清上一轮残留引导泡与主动寻珠暗罩（覆盖托盘/盘面/
+        // PUZZLE_BAND 空白点击）；随后本次操作新触发的引导 / 新武装三拍不被当帧误清。
+        this._fx.dismissLocateSpotlight();
+        this.dismissInRunGuide();
         // EP15-S2 玩家接管（bot §8-10）：托管中点棋盘 / 托盘 ⇒ 取消托管并**吞掉**本次点击
         // （零玩法事件、零动作计数）。道具卡 / 展开钮的接管在 `HudRouter`（同样吞点击）。
         if (this._assist === 'bot') {
