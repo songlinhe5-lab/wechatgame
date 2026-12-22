@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "f4aae41bb3274d2137069a6aeeacb4e9ff1923865da8b590c279973a63015979",
+      "sha256": "5f9cdb56e8b614fba2a1a230c6aaae2a101e10bc59432795e91e1f68ad7da07c",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 666898 17695 normal",
+          "summary": "1 production/TASKS-DETAIL.md 667188 17695 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "d111df50f174ebd94acf9fe8c8229ccd3fd2dfa67f481dbf73f4b1509fb4d20d",
+      "sha256": "b5ab45421a7a160dbef4d9347feffe185eaa494b5b68099ae0fdce0d5c5e4d98",
       "tier": "normal",
       "sections": [
         {
@@ -849,7 +849,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 652 行 / 208960 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 652 行 / 209203 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1168,7 +1168,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17695 行 / 666898 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17695 行 / 667188 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -84145,9 +84145,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 666898,
+      "tokens": 667188,
       "lines": 17695,
-      "sha256": "a2e738a70764b7b536508b758a824303429c4db38d05219a4e14723b2eafabf8",
+      "sha256": "dfc86448fdbb0bc0a625ccce48960cf595f50c1d77dbb5825e6c944b7a4bfd72",
       "tier": "normal",
       "sections": [
         {
@@ -84155,7 +84155,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 17696,
-          "tokens": 666881,
+          "tokens": 667171,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -106010,10 +106010,11 @@
           "level": 2,
           "startLine": 17673,
           "endLine": 17680,
-          "tokens": 318,
-          "summary": "状态：🔄 规划就绪（2026-12-22）",
+          "tokens": 389,
+          "summary": "状态：✅ 完成（2026-12-22 · 一轮盲审 PASS）",
           "keywords": [
-            "WXG"
+            "WXG",
+            "PASS"
           ]
         },
         {
@@ -106021,10 +106022,11 @@
           "level": 2,
           "startLine": 17681,
           "endLine": 17688,
-          "tokens": 347,
-          "summary": "状态：🔄 规划就绪（2026-12-22）",
+          "tokens": 529,
+          "summary": "状态：✅ 完成（2026-12-22 · 一轮盲审 PASS）",
           "keywords": [
-            "WXG"
+            "WXG",
+            "PASS"
           ]
         },
         {
@@ -106032,19 +106034,20 @@
           "level": 2,
           "startLine": 17689,
           "endLine": 17696,
-          "tokens": 411,
-          "summary": "状态：🔄 规划就绪（2026-12-22）",
+          "tokens": 448,
+          "summary": "状态：✅ 完成（2026-12-22 · 一轮盲审 PASS）",
           "keywords": [
-            "WXG"
+            "WXG",
+            "PASS"
           ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 208960,
+      "tokens": 209203,
       "lines": 652,
-      "sha256": "00578cfbd1283a2032fc948e901cf4c1295a7bd6c74267ab03b057b7f65dea42",
+      "sha256": "7acad0280503f02de7a83f4d1c75d6caf5a8a6fb2d8e8ef150bcf940a9ec7c53",
       "tier": "hot",
       "sections": [
         {
@@ -106052,7 +106055,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 653,
-          "tokens": 208952,
+          "tokens": 209194,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -165062,9 +165065,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-b4a-solver-fx-queue/checklist.md",
-      "tokens": 739,
+      "tokens": 669,
       "lines": 27,
-      "sha256": "b7ed4115a4e6ec867154451778759f40a8e1f4c9dfc4f16c01bb6a5d7d10be5c",
+      "sha256": "b0236b92f84075ebadc1412791d7ece25a60ead1ca83a76cedc12474e2df2389",
       "tier": "normal",
       "sections": [
         {
@@ -165072,7 +165075,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 28,
-          "tokens": 712,
+          "tokens": 642,
           "summary": "Base Commit：1dc99d36731a6589db81547e8b35f74f7a9d644a",
           "keywords": [
             "SolverFxQueue",
@@ -165119,7 +165122,7 @@
           "level": 2,
           "startLine": 19,
           "endLine": 25,
-          "tokens": 256,
+          "tokens": 187,
           "summary": "[x] node tools/scripts/analyze-beads-arch.mjs --json：cycles.",
           "keywords": [
             "node",
@@ -165350,9 +165353,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-b4a-solver-fx-queue/tasks.md",
-      "tokens": 1086,
+      "tokens": 1024,
       "lines": 33,
-      "sha256": "5d40ef0efa8a88c5f88674dcb6f774725fe05c4915428d12619e826fd32bf625",
+      "sha256": "5b950cd235c8052e32ec1f60bac15589cad419abe706dd2b21d6af8fb20ae4bb",
       "tier": "normal",
       "sections": [
         {
@@ -165360,7 +165363,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 34,
-          "tokens": 1059,
+          "tokens": 997,
           "summary": "Base Commit：1dc99d36731a6589db81547e8b35f74f7a9d644a",
           "keywords": [
             "SolverFxQueue",
@@ -165376,7 +165379,7 @@
           "level": 2,
           "startLine": 7,
           "endLine": 34,
-          "tokens": 895,
+          "tokens": 833,
           "summary": "[x] T0：确认工作树已含 B2b 合并提交（或独立 worktree 已隔离）。",
           "keywords": [
             "B2b",
@@ -166160,9 +166163,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-b7-data-contract/checklist.md",
-      "tokens": 552,
+      "tokens": 515,
       "lines": 26,
-      "sha256": "e83a7c575ac3b9fd0ec85b7a03772da1d9daab4f81ac8f8ddc17eb6831d00abe",
+      "sha256": "8949420916fd9f17cad997e3b5b820670356f4de956826af8c0e0fd9dae0dad7",
       "tier": "normal",
       "sections": [
         {
@@ -166170,7 +166173,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 27,
-          "tokens": 520,
+          "tokens": 482,
           "summary": "Base Commit：1dc99d36731a6589db81547e8b35f74f7a9d644a",
           "keywords": [
             "data-contract.ts",
@@ -166217,7 +166220,7 @@
           "level": 2,
           "startLine": 19,
           "endLine": 24,
-          "tokens": 147,
+          "tokens": 109,
           "summary": "[x] pnpm run typecheck / levels:check / palettes:check / che",
           "keywords": [
             "pnpm",
@@ -166434,9 +166437,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-b7-data-contract/tasks.md",
-      "tokens": 816,
+      "tokens": 785,
       "lines": 32,
-      "sha256": "cadacaee775ca649fd335c4df70d3eeef4dcb9affd0194ce5cefaa6018be717e",
+      "sha256": "fc000e378fa423f4b09a6dfb4110ad1f17e512a8cdfd667e7dc1db33c650b320",
       "tier": "normal",
       "sections": [
         {
@@ -166444,7 +166447,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 33,
-          "tokens": 783,
+          "tokens": 753,
           "summary": "Base Commit：1dc99d36731a6589db81547e8b35f74f7a9d644a",
           "keywords": [
             "data-contract.ts",
@@ -166460,7 +166463,7 @@
           "level": 2,
           "startLine": 7,
           "endLine": 33,
-          "tokens": 645,
+          "tokens": 615,
           "summary": "[x] T1：新增 games/beads/src/config/data-contract.ts（<= 150 行）",
           "keywords": [
             "games",

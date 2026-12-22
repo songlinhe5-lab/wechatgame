@@ -20,7 +20,7 @@
 - [x] `node tools/scripts/analyze-beads-arch.mjs --json`：`cycles.length === 0`（`solver-fx-queue.ts`: 157L / 1,641 tok / fanOut 2 / fanIn 1）。
 - [x] `pnpm run typecheck` / `pnpm run check:arch` / `pnpm run framework:sync:check` PASS。
 - [x] `vitest run tests/solver-vfx.test.ts tests/snapshot-shards.test.ts tests/ui-golden.test.ts` 全绿（3 文件 45/45；`solver-vfx` 21 用例，既有断言未削弱；`ui-golden` 15/15 零漂移）；受影响的 `powerup-upgrade-and-flow-aura.test.ts` 29/29 PASS。
-- [ ] `pnpm run verify` 27/27 PASS —— 本轮实测 **26/27 PASS**：`test` 全绿（framework 809 / breakout 239 / beads 3435 passed，7 skipped），唯一 FAIL 为 `selftest:fast` 的 `check:secrets:selftest` 被沙箱拦截临时目录写（`/private/var/.../T/wxg-secrets-selftest-*/dropped.key`），非代码原因；待非沙箱复跑后勾选。
+- [x] `pnpm run verify` 27/27 PASS（盲审端非沙箱复跑实证：PASS 27 / WARN 0 / SKIP 0 / FAIL 0）
 - [x] 回传完整工具调用报告表与 `git diff --stat`。
 
 ## `[R]` 人工 / 编辑器待办（未上机前禁止勾选！）

@@ -17672,24 +17672,24 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1377
 
-- **状态**：🔄 规划就绪（2026-12-22）
+- **状态**：✅ 完成（2026-12-22 · 一轮盲审 PASS）
 - **目标与范围**：架构重构 **Wave B · Batch 2 · B2b** · `BoardTapRouterHost` 收口 `setBoardSelected` 写口（类型：`pure-refactor`；**Base Commit `1dc99d36731a6589db81547e8b35f74f7a9d644a`**；与 `B7` 零重叠可立即并行；与 `B4a` 共享 `beads-game.ts`，本包优先合并）。
 - **交接资产**：`production/specs/beads-refactor-wave-b2b-board-tap-host/{spec,tasks,checklist}.md`。
 - **关键范围与防坑**：`board-tap-router.ts` 将 `boardSelected` 改 `readonly` 并新增 `setBoardSelected(anchor: BoardAnchor | null): void`，替换 `tryDirectFill` 内 3 处直写（L278 / L343 / L362）；`beads-game.ts` 仅改 L1323–1324；更新 `tests/board-tap-router.test.ts`（原 8 条不削弱 + 补写口与源码守卫）；零新增 `.ts` 文件（无 `[R]` `.meta`）；禁改 `games/beads/package.json`（`K-045`）。
-- **验证门禁**：`pnpm run framework:sync`、`typecheck`、`check:arch`、`framework:sync:check`、`vitest run tests/board-tap-router.test.ts tests/tray-batch-fill.test.ts tests/ui-golden.test.ts`、`pnpm run verify` 27/27 PASS。
+- **完成交付（2026-12-22 · 一轮盲审 PASS · 零缺陷）**：提交 `db5f8f098`；`BoardTapRouterHost` 收口为 `readonly boardSelected` + `setBoardSelected`，替换 `tryDirectFill` 3 处直写并保留 B2a 预分配缓冲，`beads-game.ts` 仅改 1 行；`tests/board-tap-router.test.ts` **12/12**（含源码守卫与 3 组写口测试）；整合 8 套件 **148 passed | 4 skipped**、`verify` **27/27 PASS**、`kb:sync` 267/0/0/271。
 
 ## WXG-T-1378
 
-- **状态**：🔄 规划就绪（2026-12-22）
+- **状态**：✅ 完成（2026-12-22 · 一轮盲审 PASS）
 - **目标与范围**：架构重构 **Wave B · Batch 2 · B4a** · 抽出 `SolverFxQueue` 解环器表现队列（类型：`pure-refactor`；**Base Commit `1dc99d36731a6589db81547e8b35f74f7a9d644a`**；**串行警告：与 `B2b` 共享 `beads-game.ts`，须等 `B2b` 合并后开工**）。
 - **交接资产**：`production/specs/beads-refactor-wave-b4a-solver-fx-queue/{spec,tasks,checklist}.md`。
 - **关键范围与防坑**：新增 `game/beads-game/solver-fx-queue.ts`（≤ 200L，零引 `beads-game.ts`），导出 `SolverFxQueue` / `SolverFxHost` / `recordSolverLand` / `SolverFxController`；`beads-game.ts` 模块地图登记并委派 L518 / L1131 / L2165 / L2176 / L3309 / L3324 / L3536 / L3595 / L4898；严禁在本包把 `new Array(...).fill(-1)` 改成固定复用池（归 Wave D `D3`）；严禁改 `snapshot-projection.ts`；新增 `.meta` 严格留 `[R]` 未勾选（`K-255`）。
-- **验证门禁**：`pnpm run framework:sync`、`analyze-beads-arch.mjs --json`（`cycles.length === 0`、`<= 200L`）、`typecheck`、`check:arch`、`framework:sync:check`、`vitest run tests/solver-vfx.test.ts tests/snapshot-shards.test.ts tests/ui-golden.test.ts`、`pnpm run verify` 27/27 PASS。
+- **完成交付（2026-12-22 · 一轮盲审 PASS · 零 P0/P1，1 条非阻断 P2）**：提交 `0443a5f53`；新增 `solver-fx-queue.ts`（157L / ~2,363 tok，`cycles=0`），原样保留 `new Array(...).fill(-1)` 分配，清理 `beads-game.ts` 本地队列与 `_armSolverFx`/`_stepSolverFx`；追认用户授权随迁测试 `games/beads/tests/powerup-upgrade-and-flow-aura.test.ts`（仅 5 处私有 `_solverFx → _solverFx.current` 适配，**29/29 PASS** 断言零削弱）；`tests/solver-vfx.test.ts` 12→21 全绿；整合 8 套件 **148 passed | 4 skipped**、`verify` **27/27 PASS**、`kb:sync` 267/0/0/271；`[R]` `solver-fx-queue.ts.meta` 严格保持未勾选。**P2 记注**：`beads-game.ts:44` `- solver-fx-queue.ts` 注释行落在「投影之外另有组装层」两行下方，非阻断。**波次收口**：**Wave B 全 8/8 包（`1372–1379`）闭合，正式解锁 Wave C**。
 
 ## WXG-T-1379
 
-- **状态**：🔄 规划就绪（2026-12-22）
+- **状态**：✅ 完成（2026-12-22 · 一轮盲审 PASS）
 - **目标与范围**：架构重构 **Wave B · Batch 2 · B7** · 纯类型契约 `config/data-contract.ts` 清零 `typeOnly` 载荷直引（类型：`pure-refactor`；**Base Commit `1dc99d36731a6589db81547e8b35f74f7a9d644a`**；与 `B2b`/`B4a` 零重叠，可立即并行）。
 - **交接资产**：`production/specs/beads-refactor-wave-b7-data-contract/{spec,tasks,checklist}.md`。
 - **关键范围与防坑**：新增 `config/data-contract.ts`（≤ 150L，零 runtime 导出、**严禁** `export type { ... } from './levels-data.js'`），直接声明结构等价的 `BeadsLevelRaw` 与 `LevelsData`；精确迁移 11 处 `type-only` `levels-data.js` → `data-contract.js`（`menu-projection` / `beads-shell` / `level-import` / `state/panel` / `step-bounds` / `play-binding` / `bead-outline` / `level-select-view-model` / `menu-signage` / `meta-menu` / `meta-types`）；禁改 `levels-data.ts` / `data-facade.ts` / `games/beads/package.json`（`K-045`）；新增 `.meta` 严格留 `[R]` 未勾选（`K-255`）。
-- **验证门禁**：`pnpm run framework:sync`、`analyze-beads-arch.mjs --json`（`typeOnly === 0`、`!typeOnly === 3` 全在 `data-facade.ts`、`cycles.length === 0`、`data-contract.ts <= 150L`）、`typecheck`、`levels:check`、`palettes:check`、`check:arch`、`framework:sync:check`、`vitest run tests/levels.test.ts tests/snapshot-shards.test.ts tests/meta-menu-wall.test.ts tests/ui-golden.test.ts`、`pnpm run verify` 27/27 PASS。
+- **完成交付（2026-12-22 · 一轮盲审 PASS · 零缺陷）**：提交 `c5082bfc6`；新增 `config/data-contract.ts`（50L / ~874 tok，零 runtime、零 import 生成载荷），11 处 `type-only` 精确切换至 `data-contract.js`；`analyze-beads-arch.mjs --json` 实证 `typeOnly = 0`（**11→0**）、`runtime = 3`（全在 `config/data-facade.ts`）、`cycles = 0`；整合 8 套件 **148 passed | 4 skipped**、`verify` **27/27 PASS**、`kb:sync` 267/0/0/271；`[R]` `data-contract.ts.meta` 严格保持未勾选。

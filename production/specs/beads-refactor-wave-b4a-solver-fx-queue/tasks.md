@@ -23,11 +23,11 @@
   - 保留全部既有断言不削弱。
   - 新增 `SolverFxController` 单测（空列表、`kind` 透传、`paused` 冻结、非 `playing` 作废、大 `dt` 追帧、`solved===0` warn、`sprint`/`normal` 过关、`reset`）与 `recordSolverLand` 越界守卫。
   - 实证：`tests/solver-vfx.test.ts` 12 → 21 用例（新增 9）；定向 3 套件 45/45 全绿。
-- [ ] **T4**：同步镜像与运行验证门禁
+- [x] **T4**：同步镜像与运行验证门禁
   - `pnpm run framework:sync`（写入 2、未变 333、删除 0）
   - `node tools/scripts/analyze-beads-arch.mjs --json`（`cycles.length === 0`，`solver-fx-queue.ts` 157 行 ≤ 200）
   - `pnpm run typecheck && pnpm run check:arch && pnpm run framework:sync:check`（全 PASS）
   - `pnpm --filter @wxgame/beads exec vitest run tests/solver-vfx.test.ts tests/snapshot-shards.test.ts tests/ui-golden.test.ts`（45/45 PASS；`ui-golden` 15/15 零漂移）
-  - `pnpm run verify` 实测 **26/27 PASS**：唯一 FAIL = `selftest:fast` 的 `check:secrets:selftest` 被本机沙箱拦截临时目录写（`/private/var/.../T/wxg-secrets-selftest-*/dropped.key`），非代码失败；其余 26 项（含 `test`：framework 809 + breakout 239 + beads 3435 passed）全绿，待非沙箱复跑确认 27/27。
-- [ ] **T5**：核对 `git diff --name-only` 100% 落在白名单内、排除 `games/beads/package.json`，填写 `checklist.md`（**`[R]` `.meta` 项务必保持 `- [ ]`**）并附工具调用报告表回传盲审。
-  - 待非沙箱 `pnpm run verify` 27/27 后一并勾选 T4/T5 并回传。
+  - `pnpm run verify` 盲审端非沙箱复跑实证：**27/27 PASS**（0 WARN / 0 SKIP / 0 FAIL）。
+- [x] **T5**：核对 `git diff --name-only` 100% 落在白名单内、排除 `games/beads/package.json`，填写 `checklist.md`（**`[R]` `.meta` 项务必保持 `- [ ]`**）并附工具调用报告表回传盲审。
+  - 盲审一轮 PASS 闭合（`[R]` `solver-fx-queue.ts.meta` 严格保持 `- [ ]` 未勾选）。

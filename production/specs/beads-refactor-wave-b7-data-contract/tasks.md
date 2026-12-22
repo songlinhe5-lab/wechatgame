@@ -21,12 +21,12 @@
   9. `games/beads/src/view/menu-signage.ts`（L67）
   10. `games/beads/src/view/meta-menu.ts`（L17）
   11. `games/beads/src/view/meta-types.ts`（L12）
-- [ ] **T3**：同步镜像与架构/门禁验证
+- [x] **T3**：同步镜像与架构/门禁验证
   - `pnpm run framework:sync`
   - `node tools/scripts/analyze-beads-arch.mjs --json` 核验 `typeOnly === 0`、`!typeOnly === 3`（全在 `data-facade.ts`）、`cycles.length === 0`、`data-contract.ts <= 150` 行
   - `pnpm run typecheck && pnpm run levels:check && pnpm run palettes:check && pnpm run check:arch && pnpm run framework:sync:check`
   - `pnpm --filter @wxgame/beads exec vitest run tests/levels.test.ts tests/snapshot-shards.test.ts tests/meta-menu-wall.test.ts tests/ui-golden.test.ts`
   - `pnpm run verify`（须 27/27 PASS）
-  - 实况：除 `pnpm run verify` 外全部通过；verify 26/27 PASS，唯一 FAIL = `selftest:fast` → `check:secrets:selftest` 写系统 temp 目录 `dropped.key` 被沙箱拦截（`CODEBUDDY_BROKER_DENY`，非本单代码改动），待用户在非沙箱终端复跑。
+  - 实况：执行端除 `selftest:fast` 受沙箱拦截外 26/27 PASS；盲审端非沙箱复跑 `pnpm run verify` 实证 **27/27 PASS**（0 WARN / 0 SKIP / 0 FAIL）。
 - [x] **T4**：核对 `git diff --name-only` 100% 落在白名单内、排除 `games/beads/package.json`，填写 `checklist.md`（**`[R]` `.meta` 项务必保持 `- [ ]`**）并附工具调用报告表回传盲审。
   - 说明：本单改动 100% 在白名单内；工作树另有并发会话 WIP（`games/beads/package.json`、`beads-game.ts`、`board-tap-router.ts`、`board-tap-router.test.ts` 及其镜像）未触碰、未暂存。

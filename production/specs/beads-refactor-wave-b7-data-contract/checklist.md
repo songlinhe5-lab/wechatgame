@@ -19,7 +19,7 @@
 ## 验证与证据
 - [x] `pnpm run typecheck` / `levels:check` / `palettes:check` / `check:arch` / `framework:sync:check` PASS
 - [x] `vitest run tests/levels.test.ts tests/snapshot-shards.test.ts tests/meta-menu-wall.test.ts tests/ui-golden.test.ts` 全绿
-- [ ] `pnpm run verify` 27/27 PASS —— 26/27 PASS；唯一 FAIL = `selftest:fast` → `check:secrets:selftest`（写系统 temp 目录 `dropped.key` 被沙箱 `CODEBUDDY_BROKER_DENY` 拦截，非代码问题，待在非沙箱终端复跑）
+- [x] `pnpm run verify` 27/27 PASS（盲审端非沙箱复跑实证：PASS 27 / WARN 0 / SKIP 0 / FAIL 0）
 - [x] 回传完整工具调用报告表与 `git diff --stat`
 
 ## `[R]` 人工 / 编辑器待办（未上机前禁止勾选！）
