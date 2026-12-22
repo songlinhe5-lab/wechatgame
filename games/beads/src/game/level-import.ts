@@ -22,7 +22,7 @@ import {
     tierSecondsFor,
 } from '../config/tuning.js';
 import { assembleFromMisplaced, fillableCells } from './misplaced-assembler.js';
-import type { BeadsLevelRaw } from '../config/levels-data.js';
+import type { BeadsLevelRaw } from '../config/data-contract.js';
 
 /** beads-studio `levelDraft` 载荷（字段口径 = `levels-spec §2`，`time` 可为 null）。 */
 export interface LevelDraft {

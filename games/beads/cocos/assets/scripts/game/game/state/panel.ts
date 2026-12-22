@@ -5,7 +5,7 @@
 
 import type { ModalPhase } from '../../../framework/index';
 import { ASSIST_AD_DAILY_LIMIT } from '../../config/tuning';
-import type { BeadsLevelRaw } from '../../config/levels-data';
+import type { BeadsLevelRaw } from '../../config/data-contract';
 import { CLOSED_RANK_VIEW, type RankPanelView } from '../../systems/rank-panel';
 
 export interface PanelSnapshotFields {

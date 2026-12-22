@@ -9,7 +9,7 @@
 
 import { type AllPowerupType, type BeadSizeKind, type MenuAnchors, type ShopCatStyleSet } from '../config/tuning.js';
 import type { ModalPhase } from '@wxgame/framework';
-import { type BeadsLevelRaw } from '../config/levels-data.js';
+import { type BeadsLevelRaw } from '../config/data-contract.js';
 import type { RankPanelView } from '../systems/rank-panel.js';
 // `[WXG-T-1265]` 公告条目形状（壳层裁剪后的只读投影，视图 ⛔ 持状态 L5）。
 import type { AnnouncementEntry } from '../config/announcements.js';

@@ -64,7 +64,7 @@ import {
 import { signGlyphOf } from '../config/sign-glyphs';
 import { DEFAULT_BEAD_STYLE_ID } from '../config/bead-styles/registry';
 import { colorIndexOfChar } from '../config/bead-charset';
-import type { BeadsLevelRaw } from '../config/levels-data';
+import type { BeadsLevelRaw } from '../config/data-contract';
 import { drawThumbOutline, thumbOutlineWidth } from './bead-outline';
 import {
     DEMO_BEAD_INKS,

@@ -166159,9 +166159,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-b7-data-contract/checklist.md",
-      "tokens": 493,
+      "tokens": 552,
       "lines": 26,
-      "sha256": "28c3311d7eddc2ffc57e7c60017513ee3a74f1623702ac59a283c8f6f5676535",
+      "sha256": "e83a7c575ac3b9fd0ec85b7a03772da1d9daab4f81ac8f8ddc17eb6831d00abe",
       "tier": "normal",
       "sections": [
         {
@@ -166169,7 +166169,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 27,
-          "tokens": 461,
+          "tokens": 520,
           "summary": "Base Commit：1dc99d36731a6589db81547e8b35f74f7a9d644a",
           "keywords": [
             "data-contract.ts",
@@ -166186,7 +166186,7 @@
           "startLine": 6,
           "endLine": 11,
           "tokens": 117,
-          "summary": "[ ] 仅新增 config/data-contract.ts（+ 镜像）及修改精确 11 份 import 文件（+ ",
+          "summary": "[x] 仅新增 config/data-contract.ts（+ 镜像）及修改精确 11 份 import 文件（+ ",
           "keywords": [
             "config",
             "data",
@@ -166201,7 +166201,7 @@
           "startLine": 12,
           "endLine": 18,
           "tokens": 157,
-          "summary": "[ ] games/beads/src/config/data-contract.ts 行数 <= 150，零 runt",
+          "summary": "[x] games/beads/src/config/data-contract.ts 行数 <= 150，零 runt",
           "keywords": [
             "games",
             "beads",
@@ -166216,8 +166216,8 @@
           "level": 2,
           "startLine": 19,
           "endLine": 24,
-          "tokens": 87,
-          "summary": "[ ] pnpm run typecheck / levels:check / palettes:check / che",
+          "tokens": 147,
+          "summary": "[x] pnpm run typecheck / levels:check / palettes:check / che",
           "keywords": [
             "pnpm",
             "run",
@@ -166433,17 +166433,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-b7-data-contract/tasks.md",
-      "tokens": 671,
-      "lines": 30,
-      "sha256": "829cad974c139d1d696fe0aa73df28b7377166dc50cb0c41cd44d25c92a0eead",
+      "tokens": 816,
+      "lines": 32,
+      "sha256": "cadacaee775ca649fd335c4df70d3eeef4dcb9affd0194ce5cefaa6018be717e",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§任务清单：Wave B7 · 纯类型契约 `data-contract.ts` 清零 `typeOnly` 载荷直引（`WXG-T-1379`）",
           "level": 1,
           "startLine": 1,
-          "endLine": 31,
-          "tokens": 638,
+          "endLine": 33,
+          "tokens": 783,
           "summary": "Base Commit：1dc99d36731a6589db81547e8b35f74f7a9d644a",
           "keywords": [
             "data-contract.ts",
@@ -166458,9 +166458,9 @@
           "anchor": "§执行步骤",
           "level": 2,
           "startLine": 7,
-          "endLine": 31,
-          "tokens": 500,
-          "summary": "[ ] T1：新增 games/beads/src/config/data-contract.ts（<= 150 行）",
+          "endLine": 33,
+          "tokens": 645,
+          "summary": "[x] T1：新增 games/beads/src/config/data-contract.ts（<= 150 行）",
           "keywords": [
             "games",
             "beads",

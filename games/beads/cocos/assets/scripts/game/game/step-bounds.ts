@@ -21,7 +21,7 @@
  * 分层：`game/` 纯计算（L2/L3 干净：无 `cc` / DOM / `wx` / 随机），可在 Node 单测。
  */
 
-import type { BeadsLevelRaw } from '../config/levels-data';
+import type { BeadsLevelRaw } from '../config/data-contract';
 import { colorIndexOfChar } from '../config/bead-charset';
 
 /** 8 邻域固定序（上→下、左→右），与 `collectMisplacedGroup` / `planGroupFill` 同口径。 */

@@ -14,7 +14,7 @@ import { type BeadsPalette } from './palette.js';
 import { drawBeadText, drawShowcaseFace } from './menu-signage.js';
 import { drawShopCat } from './wood-controls.js';
 import { drawGear } from './play-page.js';
-import { type BeadsLevelRaw } from '../config/levels-data.js';
+import { type BeadsLevelRaw } from '../config/data-contract.js';
 import { UI_FONT } from './ui-theme.js';
 import { drawButton } from './ui-widgets.js';
 import type { AnchoredMenuGeo } from './meta-layout.js';

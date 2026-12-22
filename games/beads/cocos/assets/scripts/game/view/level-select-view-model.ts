@@ -9,7 +9,7 @@
  * 布局 / 命中同源的 `MetaButton.box` 直接引用（不复制坐标）。
  */
 import type { ModalPhase } from '../../framework/index';
-import type { BeadsLevelRaw } from '../config/levels-data';
+import type { BeadsLevelRaw } from '../config/data-contract';
 import { COPY_TOKENS } from '../config/copy-tokens';
 import { DEFAULT_BEAD_STYLE_ID } from '../config/bead-styles/registry';
 import { BEAD_SIZE_DEFAULT, type BeadSizeKind } from '../config/tuning';

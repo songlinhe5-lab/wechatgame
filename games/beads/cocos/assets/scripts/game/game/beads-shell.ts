@@ -97,7 +97,7 @@ import {
 import { BeadsGame, type BeadsGameOptions } from './beads-game';
 import { LEVELS, levelIdOf } from '../config/levels';
 import { LEVEL_DETAIL_TIPS } from '../config/detail-tips';
-import type { BeadsLevelRaw } from '../config/levels-data';
+import type { BeadsLevelRaw } from '../config/data-contract';
 // 2026-10-10 #2：墙序改配置文件顺序（恒等），本文件不再按 DI 排序。
 // `[WXG-T-1135]` 详情「双标签」只取 label：difficultyOf 不参与排序 / 分带。
 import { difficultyOf } from './difficulty';

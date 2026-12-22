@@ -9,7 +9,7 @@
  * 布局 / 命中同源的 `MetaButton.box` 直接引用（不复制坐标）。
  */
 import type { ModalPhase } from '@wxgame/framework';
-import type { BeadsLevelRaw } from '../config/levels-data.js';
+import type { BeadsLevelRaw } from '../config/data-contract.js';
 import { COPY_TOKENS } from '../config/copy-tokens.js';
 import { DEFAULT_BEAD_STYLE_ID } from '../config/bead-styles/registry.js';
 import { BEAD_SIZE_DEFAULT, type BeadSizeKind } from '../config/tuning.js';

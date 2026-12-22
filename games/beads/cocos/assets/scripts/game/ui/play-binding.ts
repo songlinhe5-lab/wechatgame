@@ -23,7 +23,7 @@ import type { RenderModelBuilder } from '../../framework/index';
 import { beadInksFor, type BeadsPalette } from '../view/palette';
 import { buildBeadsFrame, buildBeadsView, buildPhasePanel, type PlayPanelName } from '../view/view-model';
 import type { BeadsSnapshot } from '../game/state';
-import type { BeadsLevelRaw } from '../config/levels-data';
+import type { BeadsLevelRaw } from '../config/data-contract';
 
 /** 绑定所需的最小读取面（`BeadsGame` 结构上满足 ⇒ 视图参数全部来自权威态投影）。 */
 export interface PlayRenderSource {

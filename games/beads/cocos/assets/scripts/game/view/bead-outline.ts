@@ -33,7 +33,7 @@
 
 import type { RenderModelBuilder } from '../../framework/index';
 import { BEAD_CELL, BEAD_PITCH, gridLayoutFor, TILE_BLEED } from '../config/tuning/board';
-import type { BeadsLevelRaw } from '../config/levels-data';
+import type { BeadsLevelRaw } from '../config/data-contract';
 import type { BeadsSnapshot } from '../game/state';
 
 type OutlineShape = { readonly pts: number[] };
