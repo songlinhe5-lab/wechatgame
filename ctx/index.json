@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "0fd059868a0e7d2ed113c0205cdcca3cc00bd3e2116f4bd2350e2709703c797a",
+      "sha256": "f4aae41bb3274d2137069a6aeeacb4e9ff1923865da8b590c279973a63015979",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 665812 17671 normal",
+          "summary": "1 production/TASKS-DETAIL.md 666898 17695 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -763,9 +763,9 @@
     },
     {
       "path": "ctx/hot-files.md",
-      "tokens": 5221,
+      "tokens": 5220,
       "lines": 159,
-      "sha256": "b50d30eb0a802195fb3626ac7a136cdd1386b630918bbe1f20b8fa4de62790d7",
+      "sha256": "d111df50f174ebd94acf9fe8c8229ccd3fd2dfa67f481dbf73f4b1509fb4d20d",
       "tier": "normal",
       "sections": [
         {
@@ -773,7 +773,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 160,
-          "tokens": 5193,
+          "tokens": 5192,
           "summary": "协议第二跳：ctx/ROUTES.md 给「意图 → 文件#锚点」，本表把锚点换算成可直接用的 offset / lim",
           "keywords": [
             "pnpm run ctx:build",
@@ -849,12 +849,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 649 行 / 208436 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 652 行 / 208960 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+650 · §待排（backlog，无号，立项时领取…=620+31",
+          "summary": "§WXG 任务台账（SSOT）=1+653 · §待排（backlog，无号，立项时领取…=623+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17671 行 / 665812 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17695 行 / 666898 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
-          "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17672 · §WXG-T-1365=17573+12 · §WXG-",
+          "tokens": 127,
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17696 · §WXG-T-1368=17605+9 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84145,17 +84145,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 665812,
-      "lines": 17671,
-      "sha256": "323e869a461b5f2451859a2e337c71e63eb8164a4d8031fd078dfe3215a8c2d5",
+      "tokens": 666898,
+      "lines": 17695,
+      "sha256": "a2e738a70764b7b536508b758a824303429c4db38d05219a4e14723b2eafabf8",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17672,
-          "tokens": 665796,
+          "endLine": 17696,
+          "tokens": 666881,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -106004,22 +106004,55 @@
             "ControlMap",
             "hitUi"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1377",
+          "level": 2,
+          "startLine": 17673,
+          "endLine": 17680,
+          "tokens": 318,
+          "summary": "状态：🔄 规划就绪（2026-12-22）",
+          "keywords": [
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1378",
+          "level": 2,
+          "startLine": 17681,
+          "endLine": 17688,
+          "tokens": 347,
+          "summary": "状态：🔄 规划就绪（2026-12-22）",
+          "keywords": [
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1379",
+          "level": 2,
+          "startLine": 17689,
+          "endLine": 17696,
+          "tokens": 411,
+          "summary": "状态：🔄 规划就绪（2026-12-22）",
+          "keywords": [
+            "WXG"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 208436,
-      "lines": 649,
-      "sha256": "1b45d6d4470374f5799f295cb2751fcf9192dba7eca4bcaae8f3821a503109ed",
+      "tokens": 208960,
+      "lines": 652,
+      "sha256": "00578cfbd1283a2032fc948e901cf4c1295a7bd6c74267ab03b057b7f65dea42",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 650,
-          "tokens": 208427,
+          "endLine": 653,
+          "tokens": 208952,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -106032,8 +106065,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 620,
-          "endLine": 650,
+          "startLine": 623,
+          "endLine": 653,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -164378,6 +164411,284 @@
       ]
     },
     {
+      "path": "production/specs/beads-refactor-wave-b2b-board-tap-host/checklist.md",
+      "tokens": 413,
+      "lines": 25,
+      "sha256": "ec9d1eee72ac4284cbd45a0d73ef9de3a9a198e274021e5d7838f29d104e6cf4",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§自检清单：Wave B2b · BoardTapRouterHost 收口 `setBoardSelected` 写口（`WXG-T-1377`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 26,
+          "tokens": 386,
+          "summary": "Base Commit：1dc99d36731a6589db81547e8b35f74f7a9d644a",
+          "keywords": [
+            "setBoardSelected",
+            "WXG-T-1377",
+            "Wave",
+            "B2b",
+            "BoardTapRouterHost",
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§白名单与范围",
+          "level": 2,
+          "startLine": 6,
+          "endLine": 12,
+          "tokens": 124,
+          "summary": "[ ] 仅修改白名单内 5 份业务/镜像/测试文件及本包 tasks.md / checklist.md。",
+          "keywords": [
+            "tasks",
+            "checklist",
+            "白名单与范围"
+          ]
+        },
+        {
+          "anchor": "§契约与铁律",
+          "level": 2,
+          "startLine": 13,
+          "endLine": 18,
+          "tokens": 119,
+          "summary": "[ ] BoardTapRouterHost 声明 readonly boardSelected: BoardAncho",
+          "keywords": [
+            "BoardTapRouterHost",
+            "readonly",
+            "boardSelected",
+            "BoardAncho",
+            "契约与铁律"
+          ]
+        },
+        {
+          "anchor": "§验证与证据",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 26,
+          "tokens": 99,
+          "summary": "[ ] pnpm run typecheck PASS",
+          "keywords": [
+            "pnpm",
+            "run",
+            "typecheck",
+            "PASS",
+            "验证与证据"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-b2b-board-tap-host/spec.md",
+      "tokens": 1483,
+      "lines": 84,
+      "sha256": "f9b17ca3686ccedaf50a994645b70d2c4b40fc37e38c4fb524cd3461e6069a84",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§交接规格：Wave B2b · BoardTapRouterHost 收口 `setBoardSelected` 写口",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 85,
+          "tokens": 1461,
+          "summary": "关联任务单：WXG-T-1377",
+          "keywords": [
+            "setBoardSelected",
+            "Wave",
+            "B2b",
+            "BoardTapRouterHost",
+            "WXG",
+            "交接规格"
+          ]
+        },
+        {
+          "anchor": "§1 目标与背景",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 15,
+          "tokens": 175,
+          "summary": "WXG-T-1373（B2a）已消除 board-tap-router.ts::tryDirectFill 的 3 处热",
+          "keywords": [
+            "WXG",
+            "B2a",
+            "board",
+            "tap",
+            "router",
+            "tryDirectFill"
+          ]
+        },
+        {
+          "anchor": "§2 精确契约变更",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 47,
+          "tokens": 510,
+          "summary": "",
+          "keywords": [
+            "精确契约变更"
+          ]
+        },
+        {
+          "anchor": "§2.1 `games/beads/src/game/beads-game/board-tap-router.ts`",
+          "level": 3,
+          "startLine": 18,
+          "endLine": 30,
+          "tokens": 224,
+          "summary": "1. BoardTapRouterHost（现 L36）：",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "board",
+            "tap"
+          ]
+        },
+        {
+          "anchor": "§2.2 `games/beads/src/game/beads-game.ts`",
+          "level": 3,
+          "startLine": 31,
+          "endLine": 39,
+          "tokens": 72,
+          "summary": "仅允许修改 new BoardTapRouter({ ... }) 装配块内 L1323–1324，严禁触碰其他任何行：",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "new",
+            "BoardTapRouter"
+          ]
+        },
+        {
+          "anchor": "§2.3 `games/beads/tests/board-tap-router.test.ts`",
+          "level": 3,
+          "startLine": 40,
+          "endLine": 47,
+          "tokens": 174,
+          "summary": "更新 makeHost 桩对象：移除 boardSelected 可写 setter（或改为 getter + setB",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "board",
+            "tap",
+            "router"
+          ]
+        },
+        {
+          "anchor": "§3 文件白名单",
+          "level": 2,
+          "startLine": 48,
+          "endLine": 65,
+          "tokens": 252,
+          "summary": "",
+          "keywords": [
+            "文件白名单"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 50,
+          "endLine": 58,
+          "tokens": 142,
+          "summary": "games/beads/src/game/beads-game/board-tap-router.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "board",
+            "tap"
+          ]
+        },
+        {
+          "anchor": "§明确禁止修改",
+          "level": 3,
+          "startLine": 59,
+          "endLine": 65,
+          "tokens": 98,
+          "summary": "games/beads/package.json（并发 Cocos 构建脏文件，严禁触碰/还原/暂存，见 K-045 /",
+          "keywords": [
+            "games",
+            "beads",
+            "package",
+            "json",
+            "Cocos",
+            "明确禁止修改"
+          ]
+        },
+        {
+          "anchor": "§4 `[R]` 项与红线",
+          "level": 2,
+          "startLine": 66,
+          "endLine": 71,
+          "tokens": 118,
+          "summary": "无新增 .ts 文件：本包零新增 Cocos .meta [R] 项。",
+          "keywords": [
+            "[R]",
+            "Cocos",
+            "meta",
+            "项与红线"
+          ]
+        },
+        {
+          "anchor": "§5 验收门禁与验证命令",
+          "level": 2,
+          "startLine": 72,
+          "endLine": 85,
+          "tokens": 121,
+          "summary": "",
+          "keywords": [
+            "验收门禁与验",
+            "证命令"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-b2b-board-tap-host/tasks.md",
+      "tokens": 601,
+      "lines": 25,
+      "sha256": "fd207d227cbbc0535892015cc7858b7c047a84397aa0f5f7c39cc6b062cc3168",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§任务清单：Wave B2b · BoardTapRouterHost 收口 `setBoardSelected` 写口（`WXG-T-1377`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 26,
+          "tokens": 574,
+          "summary": "Base Commit：1dc99d36731a6589db81547e8b35f74f7a9d644a",
+          "keywords": [
+            "setBoardSelected",
+            "WXG-T-1377",
+            "Wave",
+            "B2b",
+            "BoardTapRouterHost",
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§执行步骤",
+          "level": 2,
+          "startLine": 7,
+          "endLine": 26,
+          "tokens": 460,
+          "summary": "[ ] T1：修改 games/beads/src/game/beads-game/board-tap-router.t",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "board",
+            "tap"
+          ]
+        }
+      ]
+    },
+    {
       "path": "production/specs/beads-refactor-wave-b3-crash-snapshot-io/checklist.md",
       "tokens": 541,
       "lines": 24,
@@ -164745,6 +165056,331 @@
             "wxgame",
             "handoff",
             "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-b4a-solver-fx-queue/checklist.md",
+      "tokens": 507,
+      "lines": 27,
+      "sha256": "d6f2c26891597aab582a017249e63f64c4ca85f48e85a2070d779882ec377183",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§自检清单：Wave B4a · 抽出 `SolverFxQueue` 解环器表现队列（`WXG-T-1378`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 28,
+          "tokens": 480,
+          "summary": "Base Commit：1dc99d36731a6589db81547e8b35f74f7a9d644a",
+          "keywords": [
+            "SolverFxQueue",
+            "WXG-T-1378",
+            "Wave",
+            "B4a",
+            "WXG",
+            "Base"
+          ]
+        },
+        {
+          "anchor": "§白名单与范围",
+          "level": 2,
+          "startLine": 6,
+          "endLine": 12,
+          "tokens": 138,
+          "summary": "[ ] 已确认与 B2b（WXG-T-1377）串行合并（或独立 worktree 无冲突）。",
+          "keywords": [
+            "B2b",
+            "WXG",
+            "worktree",
+            "白名单与范围"
+          ]
+        },
+        {
+          "anchor": "§契约与铁律",
+          "level": 2,
+          "startLine": 13,
+          "endLine": 18,
+          "tokens": 134,
+          "summary": "[ ] games/beads/src/game/beads-game/solver-fx-queue.ts 行数 <=",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "solver",
+            "queue"
+          ]
+        },
+        {
+          "anchor": "§验证与证据",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 25,
+          "tokens": 106,
+          "summary": "[ ] node tools/scripts/analyze-beads-arch.mjs --json：cycles.",
+          "keywords": [
+            "node",
+            "tools",
+            "scripts",
+            "analyze",
+            "beads",
+            "arch"
+          ]
+        },
+        {
+          "anchor": "§`[R]` 人工 / 编辑器待办（未上机前禁止勾选！）",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 28,
+          "tokens": 37,
+          "summary": "[ ] [R] Cocos Creator 3.8.8 GUI 自动生成 games/beads/cocos/asset",
+          "keywords": [
+            "[R]",
+            "Cocos",
+            "Creator",
+            "GUI",
+            "games",
+            "beads"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-b4a-solver-fx-queue/spec.md",
+      "tokens": 2122,
+      "lines": 104,
+      "sha256": "2b944cdae0679c3111d80b4304c480f1887b1486571c6b575cf2796dcc7e3b17",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§交接规格：Wave B4a · 抽出 `SolverFxQueue` 解环器表现队列",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 105,
+          "tokens": 2100,
+          "summary": "关联任务单：WXG-T-1378",
+          "keywords": [
+            "SolverFxQueue",
+            "Wave",
+            "B4a",
+            "WXG",
+            "交接规格",
+            "抽出"
+          ]
+        },
+        {
+          "anchor": "§1 目标与背景",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 14,
+          "tokens": 147,
+          "summary": "beads-game.ts 中 G2′ 解环器序列相关逻辑散落在 4 处：interface SolverFxQueue",
+          "keywords": [
+            "beads",
+            "game",
+            "interface",
+            "SolverFxQueue",
+            "目标与背景"
+          ]
+        },
+        {
+          "anchor": "§2 Out of Scope（严禁越界）",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 20,
+          "tokens": 154,
+          "summary": "1. 禁止在本包把 arm() 内的定长数组改为固定复用池——new Array<number>(SOLVER_MAX_",
+          "keywords": [
+            "Out",
+            "Scope",
+            "arm",
+            "new",
+            "Array",
+            "number"
+          ]
+        },
+        {
+          "anchor": "§3 精确契约设计",
+          "level": 2,
+          "startLine": 21,
+          "endLine": 67,
+          "tokens": 1039,
+          "summary": "",
+          "keywords": [
+            "精确契约设计"
+          ]
+        },
+        {
+          "anchor": "§3.1 新增 `games/beads/src/game/beads-game/solver-fx-queue.ts`（目标 `<= 200` 行）",
+          "level": 3,
+          "startLine": 23,
+          "endLine": 48,
+          "tokens": 506,
+          "summary": "依赖方向：仅允许 import ../state.js 与 ../../config/tuning.js，严禁 impo",
+          "keywords": [
+            "<= 200",
+            "games",
+            "beads",
+            "src",
+            "game",
+            "solver"
+          ]
+        },
+        {
+          "anchor": "§3.2 修改 `games/beads/src/game/beads-game.ts`",
+          "level": 3,
+          "startLine": 49,
+          "endLine": 63,
+          "tokens": 355,
+          "summary": "1. 模块地图注释（L27–46）：新增登记 solver-fx-queue.ts，并从 L45「留在本类」移除 解环器",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "L27",
+            "solver"
+          ]
+        },
+        {
+          "anchor": "§3.3 追加 `games/beads/tests/solver-vfx.test.ts`",
+          "level": 3,
+          "startLine": 64,
+          "endLine": 67,
+          "tokens": 125,
+          "summary": "禁止删改或削弱既有断言；新增 SolverFxController 独立单测覆盖：arm 空列表早退、kind 仅透传 ",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "solver",
+            "vfx",
+            "test"
+          ]
+        },
+        {
+          "anchor": "§4 文件白名单",
+          "level": 2,
+          "startLine": 68,
+          "endLine": 86,
+          "tokens": 213,
+          "summary": "",
+          "keywords": [
+            "文件白名单"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 70,
+          "endLine": 73,
+          "tokens": 46,
+          "summary": "games/beads/src/game/beads-game/solver-fx-queue.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "solver",
+            "queue"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 74,
+          "endLine": 80,
+          "tokens": 84,
+          "summary": "games/beads/src/game/beads-game.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "允许修改"
+          ]
+        },
+        {
+          "anchor": "§明确禁止修改",
+          "level": 3,
+          "startLine": 81,
+          "endLine": 86,
+          "tokens": 65,
+          "summary": "games/beads/package.json（K-045 / K-224）",
+          "keywords": [
+            "games",
+            "beads",
+            "package",
+            "json",
+            "明确禁止修改"
+          ]
+        },
+        {
+          "anchor": "§5 `[R]` 人工 / 编辑器待办（必须保留 `- [ ]` 未勾选）",
+          "level": 2,
+          "startLine": 87,
+          "endLine": 90,
+          "tokens": 76,
+          "summary": "[R]：games/beads/cocos/assets/scripts/game/game/beads-game/so",
+          "keywords": [
+            "[R]",
+            "- [ ]",
+            "games",
+            "beads",
+            "cocos",
+            "assets"
+          ]
+        },
+        {
+          "anchor": "§6 验收门禁与验证命令",
+          "level": 2,
+          "startLine": 91,
+          "endLine": 105,
+          "tokens": 141,
+          "summary": "",
+          "keywords": [
+            "验收门禁与验",
+            "证命令"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-b4a-solver-fx-queue/tasks.md",
+      "tokens": 789,
+      "lines": 28,
+      "sha256": "43d04e78c1c8ae1967f9a6b81450135916bd9e38bc01c6b652b73db9ce8fafad",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§任务清单：Wave B4a · 抽出 `SolverFxQueue` 解环器表现队列（`WXG-T-1378`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 29,
+          "tokens": 762,
+          "summary": "Base Commit：1dc99d36731a6589db81547e8b35f74f7a9d644a",
+          "keywords": [
+            "SolverFxQueue",
+            "WXG-T-1378",
+            "Wave",
+            "B4a",
+            "WXG",
+            "Base"
+          ]
+        },
+        {
+          "anchor": "§执行步骤",
+          "level": 2,
+          "startLine": 7,
+          "endLine": 29,
+          "tokens": 597,
+          "summary": "[ ] T0：确认工作树已含 B2b 合并提交（或独立 worktree 已隔离）。",
+          "keywords": [
+            "B2b",
+            "worktree",
+            "执行步骤"
           ]
         }
       ]
@@ -165517,6 +166153,321 @@
             "wxgame",
             "handoff",
             "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-b7-data-contract/checklist.md",
+      "tokens": 493,
+      "lines": 26,
+      "sha256": "28c3311d7eddc2ffc57e7c60017513ee3a74f1623702ac59a283c8f6f5676535",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§自检清单：Wave B7 · 纯类型契约 `data-contract.ts` 清零 `typeOnly` 载荷直引（`WXG-T-1379`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 27,
+          "tokens": 461,
+          "summary": "Base Commit：1dc99d36731a6589db81547e8b35f74f7a9d644a",
+          "keywords": [
+            "data-contract.ts",
+            "typeOnly",
+            "WXG-T-1379",
+            "Wave",
+            "data",
+            "contract"
+          ]
+        },
+        {
+          "anchor": "§白名单与范围",
+          "level": 2,
+          "startLine": 6,
+          "endLine": 11,
+          "tokens": 117,
+          "summary": "[ ] 仅新增 config/data-contract.ts（+ 镜像）及修改精确 11 份 import 文件（+ ",
+          "keywords": [
+            "config",
+            "data",
+            "contract",
+            "import",
+            "白名单与范围"
+          ]
+        },
+        {
+          "anchor": "§契约与指标",
+          "level": 2,
+          "startLine": 12,
+          "endLine": 18,
+          "tokens": 157,
+          "summary": "[ ] games/beads/src/config/data-contract.ts 行数 <= 150，零 runt",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "data",
+            "contract"
+          ]
+        },
+        {
+          "anchor": "§验证与证据",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 24,
+          "tokens": 87,
+          "summary": "[ ] pnpm run typecheck / levels:check / palettes:check / che",
+          "keywords": [
+            "pnpm",
+            "run",
+            "typecheck",
+            "levels",
+            "check",
+            "palettes"
+          ]
+        },
+        {
+          "anchor": "§`[R]` 人工 / 编辑器待办（未上机前禁止勾选！）",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 27,
+          "tokens": 35,
+          "summary": "[ ] [R] Cocos Creator 3.8.8 GUI 自动生成 games/beads/cocos/asset",
+          "keywords": [
+            "[R]",
+            "Cocos",
+            "Creator",
+            "GUI",
+            "games",
+            "beads"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-b7-data-contract/spec.md",
+      "tokens": 1800,
+      "lines": 83,
+      "sha256": "27f4b61a4ad510e302ea04d910b3f4d6bd01df0acf9b86ed0eb2ebf764d0edc9",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§交接规格：Wave B7 · 纯类型契约 `data-contract.ts` 清零 `typeOnly` 载荷直引",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 84,
+          "tokens": 1772,
+          "summary": "关联任务单：WXG-T-1379",
+          "keywords": [
+            "data-contract.ts",
+            "typeOnly",
+            "Wave",
+            "data",
+            "contract",
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§1 目标与背景",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 13,
+          "tokens": 150,
+          "summary": "Wave A2（WXG-T-1370）已将生成载荷的 runtime 直引收口至 config/data-facade.",
+          "keywords": [
+            "Wave",
+            "WXG",
+            "runtime",
+            "config",
+            "data",
+            "facade"
+          ]
+        },
+        {
+          "anchor": "§2 关键坑点预警（严禁踩坑）",
+          "level": 2,
+          "startLine": 14,
+          "endLine": 20,
+          "tokens": 257,
+          "summary": "1. 严禁修改 games/beads/src/config/levels-data.ts：生成文件，受 pnpm ru",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "levels",
+            "data"
+          ]
+        },
+        {
+          "anchor": "§3 精确变更清单",
+          "level": 2,
+          "startLine": 21,
+          "endLine": 44,
+          "tokens": 589,
+          "summary": "",
+          "keywords": [
+            "精确变更清单"
+          ]
+        },
+        {
+          "anchor": "§3.1 新增 `games/beads/src/config/data-contract.ts`（`<= 150` 行）",
+          "level": 3,
+          "startLine": 23,
+          "endLine": 28,
+          "tokens": 205,
+          "summary": "纯 TypeScript 接口定义，零 runtime 导出、零 import 任何生成载荷（levels-data.t",
+          "keywords": [
+            "<= 150",
+            "games",
+            "beads",
+            "src",
+            "config",
+            "data"
+          ]
+        },
+        {
+          "anchor": "§3.2 修改精确 11 处 `type-only` 引用（`levels-data.js` → `data-contract.js`）",
+          "level": 3,
+          "startLine": 29,
+          "endLine": 44,
+          "tokens": 339,
+          "summary": "1 games/beads/src/game/beads-game/menu-projection.ts L10 ../",
+          "keywords": [
+            "type-only",
+            "levels-data.js",
+            "data-contract.js",
+            "type",
+            "only",
+            "levels"
+          ]
+        },
+        {
+          "anchor": "§4 文件白名单",
+          "level": 2,
+          "startLine": 45,
+          "endLine": 63,
+          "tokens": 232,
+          "summary": "",
+          "keywords": [
+            "文件白名单"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 47,
+          "endLine": 50,
+          "tokens": 40,
+          "summary": "games/beads/src/config/data-contract.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "data",
+            "contract"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 51,
+          "endLine": 56,
+          "tokens": 96,
+          "summary": "上表 11 份 games/beads/src/ 文件（仅改该 1 行 import 路径）",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "import",
+            "允许修改"
+          ]
+        },
+        {
+          "anchor": "§明确禁止修改",
+          "level": 3,
+          "startLine": 57,
+          "endLine": 63,
+          "tokens": 78,
+          "summary": "games/beads/src/config/levels-data.ts / palettes-data.ts / a",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "levels",
+            "data"
+          ]
+        },
+        {
+          "anchor": "§5 `[R]` 人工 / 编辑器待办（必须保留 `- [ ]` 未勾选）",
+          "level": 2,
+          "startLine": 64,
+          "endLine": 67,
+          "tokens": 73,
+          "summary": "[R]：games/beads/cocos/assets/scripts/game/config/data-contra",
+          "keywords": [
+            "[R]",
+            "- [ ]",
+            "games",
+            "beads",
+            "cocos",
+            "assets"
+          ]
+        },
+        {
+          "anchor": "§6 验收门禁与验证命令",
+          "level": 2,
+          "startLine": 68,
+          "endLine": 84,
+          "tokens": 195,
+          "summary": "",
+          "keywords": [
+            "验收门禁与验",
+            "证命令"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-b7-data-contract/tasks.md",
+      "tokens": 671,
+      "lines": 30,
+      "sha256": "829cad974c139d1d696fe0aa73df28b7377166dc50cb0c41cd44d25c92a0eead",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§任务清单：Wave B7 · 纯类型契约 `data-contract.ts` 清零 `typeOnly` 载荷直引（`WXG-T-1379`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 31,
+          "tokens": 638,
+          "summary": "Base Commit：1dc99d36731a6589db81547e8b35f74f7a9d644a",
+          "keywords": [
+            "data-contract.ts",
+            "typeOnly",
+            "WXG-T-1379",
+            "Wave",
+            "data",
+            "contract"
+          ]
+        },
+        {
+          "anchor": "§执行步骤",
+          "level": 2,
+          "startLine": 7,
+          "endLine": 31,
+          "tokens": 500,
+          "summary": "[ ] T1：新增 games/beads/src/config/data-contract.ts（<= 150 行）",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "data",
+            "contract"
           ]
         }
       ]
