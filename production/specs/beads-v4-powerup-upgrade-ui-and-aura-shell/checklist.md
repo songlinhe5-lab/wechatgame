@@ -22,6 +22,7 @@
 - [x] 灵光激活局 `openingTag` 文案准确（未毕业 `灵光心流 · 手感升阶` / 毕业 `灵光心流 · 赏豆加持`）
 - [x] 普通关 `level:cleared` 调 `meta.settleFlowAuraOnClear`、同步 `setFlowAuraActive`、发赏豆 / 充满轻 Toast；`onMetaApplied` 同步等级与灵光态
 - [x] `check:assets` **95/95** 零孤儿/断链/死登记
+- [x] `[T-Fix-01]` 道具升级卡 `LvX` 暖金胶囊不再压在 `64×64` 图标内部：移至图标右缘外侧净空（`badgeX = iconCx + iconSize/2 + 8`、`badgeY = iconCy − badgeH/2`），避真机同容器 `BlitLayerUI > Graphics` 吞底框
 
 ## §3 `[R]` 真机 / 编辑器待测项
 
@@ -36,7 +37,7 @@
 
 | 检查项 | 命令 | 实测结果 | 备注 |
 |---|---|---|---|
-| 专项单测 | `pnpm --filter @wxgame/beads exec vitest run tests/powerup-upgrade-ui-and-aura-shell.test.ts` | **22/22 PASS**（1 file） | 7 大场景全覆盖；场景 5 盘缘几何按 `drawBoardHalo` 实测值对齐 |
+| 专项单测 | `pnpm --filter @wxgame/beads exec vitest run tests/powerup-upgrade-ui-and-aura-shell.test.ts` | **23/23 PASS**（1 file；首轮 22 + T-Fix-01 新增 1） | 7 大场景全覆盖；场景 5 盘缘几何按 `drawBoardHalo` 实测值对齐 |
 | 道具与核心回归 | `pnpm --filter @wxgame/beads exec vitest run tests/powerup-upgrade-and-flow-aura.test.ts tests/powerup-bar-m2-ui-and-shell.test.ts` | **37/37 PASS**（29 + 8） | Wave 5-A 纯引擎零漂移 |
 | 装扮馆回归 | `pnpm --filter @wxgame/beads exec vitest run tests/vfx-theme-and-tray-skins.test.ts tests/skins-dual-tab.test.ts` | **42/42 PASS**（33 + 9） | 含 S12 9 折券三类确认页腿 |
 | 壳层与视图回归 | `pnpm --filter @wxgame/beads exec vitest run tests/beads-shell.test.ts tests/progressive-ui-and-shell.test.ts tests/play-page.test.ts` | **74/74 PASS**（32 + 26 + 16） | 存量壳层默认门关 |
@@ -45,3 +46,12 @@
 | 冻结常量 | `node tools/scripts/check-frozen-values.mjs --game=beads` | `STATUS: OK` | 未改 GDD §3 |
 | 镜像校验 | `pnpm run framework:sync` + `pnpm run framework:sync:check` | sync：写入 **12** / 未变 **297** / 删除 **0**；sync:check **PASS** | `check:arch` OK（1 条既有 L1 WARN：编辑器产物目录项） |
 | 全仓门禁 | `pnpm run verify` | **26 PASS / 1 FAIL**（27 项逐项执行未短路） | 唯一红项 `check:cocos-mask`：本地 `games/beads/cocos/build/wechatgame`（12-18 15:07）为旧构建产物，报 `ui_btn_side_wood_normal` / `ui_btn_dialog_close` **不进包**；与本批改动无关，按 **K-243 只报不修**（需 Cocos 编辑器重构建，本机无编辑器） |
+
+### §4.1 一轮盲审返工（T-Fix-01）实测回填
+
+| 检查项 | 命令 | 实测结果 | 备注 |
+|---|---|---|---|
+| 返工专项 | `pnpm --filter @wxgame/beads exec vitest run tests/powerup-upgrade-ui-and-aura-shell.test.ts tests/vfx-theme-and-tray-skins.test.ts tests/skins-dual-tab.test.ts tests/ui-golden.test.ts tests/bead-style-seal.test.ts` | **92/92 PASS**（5 files：23 + 33 + 9 + 15 + 12） | 场景 2 新增腿：四卡 goldAccent 胶囊左缘 = 图标右缘 + 8、垂直居中图标中线、距卡内右界 ≥ 14 |
+| 镜像同步 | `pnpm run framework:sync` + `pnpm run framework:sync:check` | sync：写入 **1** / 未变 **308** / 删除 **0**；sync:check **PASS** | 仅 `cocos/.../view/skins-content.ts` 镜像变更；未造 `.meta` |
+| 全仓门禁复跑 | `pnpm run verify` | **26 PASS / 1 FAIL**（与首轮逐项一致） | 唯一红项仍为 `check:cocos-mask` 同一存量两项不进包（K-243 只报不修）；`test` 项 39s PASS |
+| typecheck | `pnpm run typecheck` | 3 projects Done | — |

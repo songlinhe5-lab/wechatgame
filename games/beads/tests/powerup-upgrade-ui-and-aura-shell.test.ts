@@ -320,6 +320,34 @@ describe('WXG-T-1362 场景 2：门开 4 页签 + 道具升级页渲染契约', 
         const boxes = skinCardBoxesFor(computeDialogLayout('tall', 0, true).content, 'powerup-upgrade', 0);
         expect(layout.buttons.filter((b) => b.id === 'skin-tap').map((b) => b.box)).toEqual(boxes);
     });
+
+    // `[T-Fix-01]` 真机同容器 `BlitLayerUI > Graphics` ⇒ 胶囊压在图标内部会被位图吞掉底框。
+    it('四卡 LvX 暖金胶囊位于图标右缘外侧净空（零重叠）且不出卡内右界', () => {
+        const r = rig({ powerupUpgradeEnabled: true });
+        gotoPowerupTab(r.shell);
+        const cmds = settledFrame(r.shell);
+        const rects = rectsOf(cmds);
+        const goldFill = String(WOOD_CONTROL_INK.goldAccent);
+        const insetFill = String(WOOD_CONTROL_INK.walnutInset);
+        const boxes = skinCardBoxesFor(computeDialogLayout('tall', 0, true).content, 'powerup-upgrade', 0);
+        expect(boxes.length).toBe(4);
+        const inCard = (c: RectCmd, card: { x: number; y: number; w: number; h: number }): boolean =>
+            c.x >= card.x && c.y >= card.y && c.x + c.w <= card.x + card.w && c.y + c.h <= card.y + card.h;
+        for (const card of boxes) {
+            const icon = rects.find((c) => c.fill === insetFill && c.w === 64 && c.h === 64 && inCard(c, card));
+            expect(icon, `icon rect of card@${card.x},${card.y}`).toBeDefined();
+            const badge = rects.find((c) => c.fill === goldFill && c.w === 44 && c.h === 24 && inCard(c, card));
+            expect(badge, `badge rect of card@${card.x},${card.y}`).toBeDefined();
+            // 零重叠：胶囊左缘落图标右缘之外（留 8 净空），不再压在 64×64 图标内部
+            expect(badge!.x - (icon!.x + icon!.w)).toBeCloseTo(8, 6);
+            // 垂直居中于图标中线（改为右侧独立净空位）
+            expect(badge!.y + badge!.h / 2).toBeCloseTo(icon!.y + icon!.h / 2, 6);
+            // 不出卡内右界（与卡片描边保留 14 安全距）
+            expect(card.x + card.w - (badge!.x + badge!.w)).toBeGreaterThanOrEqual(14);
+        }
+        // 四张卡各一条 Lv1 文本，与胶囊逐卡同源
+        expect(textsOf(cmds).filter((t) => t === 'Lv1').length).toBe(4);
+    });
 });
 
 // ─────────────────────────────────────────────────────────────── 场景 3：升级确认与交易

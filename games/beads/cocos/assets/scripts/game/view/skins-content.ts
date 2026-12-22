@@ -186,11 +186,13 @@ export function drawPowerupUpgradeCard(
     const iconCy = frameY(geo, midBottom + midH * 0.66 + dy);
     drawPowerupIcon(builder, type, iconCx, iconCy, iconSize, geo);
 
-    // 当前等级徽章（暖金胶囊，贴图标右上角且不越中带）。
+    // 当前等级徽章（暖金胶囊）：`[T-Fix-01]` 必须落在图标**右缘外侧净空**——图标走
+    // `builder.blit` 进 `BlitLayerUI`、胶囊走 `Graphics`，真机同容器 `BlitLayerUI > Graphics`
+    // （同 `play-page.ts:3014/4414` 口径）⇒ 压在图标内部会被位图吞掉底框只剩文字。
     const badgeW = frameLen(geo, 44);
     const badgeH = frameLen(geo, 24);
-    const badgeX = iconCx + iconSize / 2 - badgeW;
-    const badgeY = iconCy + iconSize / 2 - badgeH;
+    const badgeX = iconCx + iconSize / 2 + frameLen(geo, 8);
+    const badgeY = iconCy - badgeH / 2;
     builder.rect(badgeX, badgeY, badgeW, badgeH, {
         fill: GOLD_ACCENT,
         stroke: WOOD_CONTROL_INK.contentBorder,

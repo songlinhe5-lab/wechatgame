@@ -169144,17 +169144,17 @@
     },
     {
       "path": "production/specs/beads-v4-powerup-upgrade-ui-and-aura-shell/checklist.md",
-      "tokens": 1439,
-      "lines": 47,
-      "sha256": "222429a921f8317b7ad4a4b7073b59fe8d8fcc24993c1c6e8a30b03fdb3d881a",
+      "tokens": 1807,
+      "lines": 57,
+      "sha256": "759e5305e1cd1be3a594db25ad8c87388f9ed29abeef9693d1ca81addad91ff2",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG-T-1362 · Wave 5-B 验收清单",
           "level": 1,
           "startLine": 1,
-          "endLine": 48,
-          "tokens": 1428,
+          "endLine": 58,
+          "tokens": 1796,
           "summary": "",
           "keywords": [
             "WXG",
@@ -169182,8 +169182,8 @@
           "anchor": "§2 功能与视觉红线核查",
           "level": 2,
           "startLine": 13,
-          "endLine": 25,
-          "tokens": 404,
+          "endLine": 26,
+          "tokens": 477,
           "summary": "[x] 兼容门 powerupUpgradeEnabled 默认 false；仅 BeadsBootstrap.ts、d",
           "keywords": [
             "§2",
@@ -169197,8 +169197,8 @@
         {
           "anchor": "§3 `[R]` 真机 / 编辑器待测项",
           "level": 2,
-          "startLine": 26,
-          "endLine": 34,
+          "startLine": 27,
+          "endLine": 35,
           "tokens": 179,
           "summary": "本批无编辑器/真机环境（无 Cocos Creator GUI、无 AppID+密钥），4 项均留空待人工复核。",
           "keywords": [
@@ -169213,9 +169213,9 @@
         {
           "anchor": "§4 实测门禁工具调用报告（执行端回填）",
           "level": 2,
-          "startLine": 35,
-          "endLine": 48,
-          "tokens": 548,
+          "startLine": 36,
+          "endLine": 58,
+          "tokens": 843,
           "summary": "专项单测 pnpm --filter @wxgame/beads exec vitest run tests/power",
           "keywords": [
             "§4",
@@ -169224,6 +169224,22 @@
             "wxgame",
             "beads",
             "exec"
+          ]
+        },
+        {
+          "anchor": "§4.1 一轮盲审返工（T-Fix-01）实测回填",
+          "level": 3,
+          "startLine": 50,
+          "endLine": 58,
+          "tokens": 270,
+          "summary": "返工专项 pnpm --filter @wxgame/beads exec vitest run tests/power",
+          "keywords": [
+            "§4.1",
+            "Fix",
+            "pnpm",
+            "filter",
+            "wxgame",
+            "beads"
           ]
         }
       ]
