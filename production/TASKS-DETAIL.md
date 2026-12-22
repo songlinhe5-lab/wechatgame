@@ -17720,24 +17720,24 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1383
 
-- **状态**：🔄 规划就绪（2026-12-23）
+- **状态**：✅ 完成（2026-12-23 · 一轮盲审 PASS · 零缺陷）
 - **目标与范围**：架构重构 **Wave C · Batch 2 · C4** · `game/beads-shell.ts` 剥离回放协调器 `replay-coordinator.ts`（类型：`pure-refactor`；**Base Commit `8af7e371140eb167962217d1c8e3e8984ba4c6bf`**；与 `C5`/`C6` 零重叠可立即并行）。
 - **交接资产**：`production/specs/beads-refactor-wave-c4-shell-replay/{spec,tasks,checklist}.md`。
 - **关键范围与防坑**：新增 `game/beads-shell/replay-coordinator.ts`（≤ 380L，零引 `../beads-shell.js`），迁 11 `_replay*` 字段与回放页全套生命周期；保留 `_tickBotAssist` 在 `beads-shell.ts`；严禁改测试文件及既有 7 份未跟踪 `.meta`（`K-045`）；2 新 `.meta` 严格留 `[R]` 未勾选（`K-255`）。
-- **验证门禁**：`framework:sync`、`analyze-beads-arch.mjs --json`（`cycles=0`、零 `R-1`、`<= 380L`）、`typecheck`、`check:arch`、`check:es5spread`、`framework:sync:check`、6 定向套件（`beads-shell`/`replay-page`/`replay-facility`/`bot-driver`/`meta-menu-wall`/`ui-golden`）、`pnpm run verify` 27/27 PASS。
+- **完成交付（2026-12-23 · 一轮盲审 PASS · 零缺陷）**：提交 `4edf65991`（另 `4de7d46bc` 入库编辑器签发 `.meta`）；`beads-shell.ts` 4,308L → **4,071L（-237L）**，新增 `replay-coordinator.ts`（360L / ~6,734 tok，零引 `../beads-shell.js`、零裸 hex，并保留 `host.buildBotDemo` 转发保 `vi.spyOn(shell, 'buildBotDemo')` 兼容）；保留 `_tickBotAssist`；零修改测试文件；整合 16 套件 **352/352 PASS**、`verify` **27/27 PASS**、`kb:sync` 267/0/0/271。
 
 ## WXG-T-1384
 
-- **状态**：🔄 规划就绪（2026-12-23）
+- **状态**：✅ 完成（2026-12-23 · 一轮盲审 PASS · 零缺陷）
 - **目标与范围**：架构重构 **Wave C · Batch 2 · C5** · `game/beads-game.ts` 剥离道具协调器 `powerup-coordinator.ts`（类型：`pure-refactor`；**Base Commit `8af7e371140eb167962217d1c8e3e8984ba4c6bf`**；与 `C4`/`C6` 零重叠可立即并行）。
 - **交接资产**：`production/specs/beads-refactor-wave-c5-game-powerups/{spec,tasks,checklist}.md`。
 - **关键范围与防坑**：新增 `game/beads-game/powerup-coordinator.ts`（≤ 700L，零引 `../beads-game.js`），登记模块地图；保留 `_openFailModal`/`_setFailConfirming`、`_powerups`、`_solverFx` 与 1 行私有转发 `_powerupInputs()`（兼容既有白盒单测）；严禁改测试文件及既有 7 份未跟踪 `.meta`（`K-045`）；1 新 `.meta` 严格留 `[R]` 未勾选（`K-255`）。
-- **验证门禁**：`framework:sync`、`analyze-beads-arch.mjs --json`（`cycles=0`、零 `R-1`、`<= 700L`）、`typecheck`、`check:arch`、`check:es5spread`、`framework:sync:check`、6 定向套件（`powerups`/`powerups-account`/`powerup-inventory-and-hourglass`/`powerup-upgrade-and-flow-aura`/`solver-vfx`/`ui-golden`）、`pnpm run verify` 27/27 PASS。
+- **完成交付（2026-12-23 · 一轮盲审 PASS · 零缺陷）**：提交 `0fff4c6ae` + `54da22fd8`（编辑器签发 `.meta` 入库，`ver 4.0.24`）；`beads-game.ts` 7,084L → **6,576L（-508L）**，新增 `powerup-coordinator.ts`（693L / ~15,462 tok，零引 `../beads-game.js`、零裸 hex）并登记模块地图；保留 `_openFailModal`/`_setFailConfirming`、`_powerups`、`_solverFx` 与 `_powerupInputs()` 1 行转发；零修改测试文件；整合 16 套件 **352/352 PASS**、`verify` **27/27 PASS**、`kb:sync` 267/0/0/271。
 
 ## WXG-T-1385
 
-- **状态**：🔄 规划就绪（2026-12-23）
+- **状态**：✅ 完成（2026-12-23 · 一轮盲审 PASS · 零缺陷）
 - **目标与范围**：架构重构 **Wave C · Batch 2 · C6** · `game/beads-game/feedback-fx.ts` 剥离飞行与批量落座池 `flight-pool.ts`（类型：`pure-refactor`；**Base Commit `8af7e371140eb167962217d1c8e3e8984ba4c6bf`**；与 `C4`/`C5` 零重叠可立即并行）。
 - **交接资产**：`production/specs/beads-refactor-wave-c6-feedback-fx-flight/{spec,tasks,checklist}.md`。
 - **关键范围与防坑**：新增 `game/beads-game/feedback-fx/flight-pool.ts`（≤ 550L，零引 `../feedback-fx.js` 与 `../../beads-game.js`），封装 10 个字段与定长池；保留 `get _flights()` 白盒兼容探针、`writeSnapshot(s: SnapshotFx)` 与 `systems/combo-vfx.ts` 边；严禁改测试文件及既有 7 份未跟踪 `.meta`（`K-045`）；2 新 `.meta` 严格留 `[R]` 未勾选（`K-255`）。
-- **验证门禁**：`framework:sync`、`analyze-beads-arch.mjs --json`（`cycles=0`、零 `R-1`、`<= 550L`）、`typecheck`、`check:arch`、`check:es5spread`、`framework:sync:check`、6 定向套件（`snapshot-shards`/`flow-audit-regressions`/`group-land-fx`/`game-view-decoupling`/`scene-vfx`/`ui-golden`）、`pnpm run verify` 27/27 PASS。
+- **完成交付（2026-12-23 · 一轮盲审 PASS · 零缺陷）**：提交 `33b2ce710`；`feedback-fx.ts` 2,366L → **1,982L（-384L）**，新增 `flight-pool.ts`（512L / ~10,560 tok，零引 `../feedback-fx.js` 与 `../../beads-game.js`、定长池构造期预分配、热路径零分配）；`FeedbackFx` 保留 `get _flights()` 白盒探针、`writeSnapshot(s: SnapshotFx)` 与 `systems/combo-vfx.ts` 运行时边；零修改测试文件；整合 16 套件 **352/352 PASS**、`verify` **27/27 PASS**、`kb:sync` 267/0/0/271；2 处 `[R]` `.meta` 严格保持未勾选。**波次收口**：**Wave C 全 6/6 包（`1380–1385`）零缺陷 PASS 闭合，正式解锁 Wave D（`D1`/`D2`/`D3`）**。
