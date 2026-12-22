@@ -168115,9 +168115,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-c6-feedback-fx-flight/checklist.md",
-      "tokens": 515,
+      "tokens": 621,
       "lines": 26,
-      "sha256": "ad07e0581a37515ea7c3997c1578707a7d4a1bcaf9a8d9c6082078f659523b8e",
+      "sha256": "9cf781cf4485b894dbb05fa6b6f394888d1cd6bb5fb7a1c87e5ae5b8cabce6c6",
       "tier": "normal",
       "sections": [
         {
@@ -168125,7 +168125,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 27,
-          "tokens": 483,
+          "tokens": 589,
           "summary": "Base Commit：8af7e371140eb167962217d1c8e3e8984ba4c6bf",
           "keywords": [
             "feedback-fx.ts",
@@ -168142,7 +168142,7 @@
           "startLine": 6,
           "endLine": 10,
           "tokens": 103,
-          "summary": "[ ] 仅新增 game/beads-game/feedback-fx/flight-pool.ts（+ 镜像）及修改 ",
+          "summary": "[x] 仅新增 game/beads-game/feedback-fx/flight-pool.ts（+ 镜像）及修改 ",
           "keywords": [
             "game",
             "beads",
@@ -168157,8 +168157,8 @@
           "level": 2,
           "startLine": 11,
           "endLine": 16,
-          "tokens": 124,
-          "summary": "[ ] flight-pool.ts 行数 <= 550，零引 ../feedback-fx.js 与 ../../be",
+          "tokens": 227,
+          "summary": "[x] flight-pool.ts 行数 <= 550，零引 ../feedback-fx.js 与 ../../be",
           "keywords": [
             "flight",
             "pool",
@@ -168171,8 +168171,8 @@
           "level": 2,
           "startLine": 17,
           "endLine": 23,
-          "tokens": 116,
-          "summary": "[ ] analyze-beads-arch.mjs --json：cycles.length === 0 且零 R-1",
+          "tokens": 119,
+          "summary": "[x] analyze-beads-arch.mjs --json：cycles.length === 0 且零 R-1",
           "keywords": [
             "analyze",
             "beads",
@@ -168386,7 +168386,7 @@
       "path": "production/specs/beads-refactor-wave-c6-feedback-fx-flight/tasks.md",
       "tokens": 598,
       "lines": 22,
-      "sha256": "9e5f11bfe2f080762f708442f1eefc6a46c899fe44fc480d74a600efe8e15979",
+      "sha256": "ad6033eaf6cde03796d6f31d5b2803feeb122164288e07537ac0e979f424d69d",
       "tier": "normal",
       "sections": [
         {
@@ -168411,7 +168411,7 @@
           "startLine": 7,
           "endLine": 23,
           "tokens": 439,
-          "summary": "[ ] T1：新增 games/beads/src/game/beads-game/feedback-fx/flight",
+          "summary": "[x] T1：新增 games/beads/src/game/beads-game/feedback-fx/flight",
           "keywords": [
             "games",
             "beads",
