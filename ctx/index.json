@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "084da1bad767b07d01fecfa0750f906a38c05ccb011d38af47c89bb8a0fe7c74",
+      "sha256": "2228b061772455561ba229ec60e76f87b5d6fa6db2ca6642812c7325f173c430",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 654100 17527 normal",
+          "summary": "1 production/TASKS-DETAIL.md 654605 17528 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "e2602b4d6a21b91bc7eb79d565f7619407dba6d0d0eced379824ca6a9b727d3a",
+      "sha256": "2a2cfd5a8bea1e7dc477f393812f74bf143a28bc54aab9202e26a52d1029c402",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 634 行 / 204136 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 634 行 / 204226 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17527 行 / 654100 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17528 行 / 654605 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17528 · §WXG-T-1350=17429+7 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17529 · §WXG-T-1350=17429+7 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84320,17 +84320,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 654100,
-      "lines": 17527,
-      "sha256": "a031bb183fd4c2f0e2873c09f4111a80a13e9652fca5a9a18fef98836d0768c3",
+      "tokens": 654605,
+      "lines": 17528,
+      "sha256": "7fcb26b5932c2d99837eb29f503ab4e08f6d7a67f243419cea85ee332b85794b",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17528,
-          "tokens": 654083,
+          "endLine": 17529,
+          "tokens": 654588,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105904,8 +105904,8 @@
           "anchor": "§WXG-T-1357",
           "level": 2,
           "startLine": 17488,
-          "endLine": 17500,
-          "tokens": 1118,
+          "endLine": 17501,
+          "tokens": 1623,
           "summary": "目标与范围：Wave 4 · 3 期纯工程代码（前置 WXG-T-1361 已闭合 Wave 3，Base Commit",
           "keywords": [
             "WXG",
@@ -105917,8 +105917,8 @@
         {
           "anchor": "§WXG-T-1358",
           "level": 2,
-          "startLine": 17501,
-          "endLine": 17505,
+          "startLine": 17502,
+          "endLine": 17506,
           "tokens": 144,
           "summary": "目标与范围：Wave 5 · 2B 期纯工程代码（依赖 WXG-T-1356 经济读数；0 Figma / 0 新音效；",
           "keywords": [
@@ -105930,8 +105930,8 @@
         {
           "anchor": "§WXG-T-1359",
           "level": 2,
-          "startLine": 17506,
-          "endLine": 17512,
+          "startLine": 17507,
+          "endLine": 17513,
           "tokens": 952,
           "summary": "目标与范围：Wave 2-B1 · 对局侧 E4–E6 寻珠三拍并发提速、局内 6 引导泡与道具栏显隐（用户 2026-",
           "keywords": [
@@ -105942,8 +105942,8 @@
         {
           "anchor": "§WXG-T-1360",
           "level": 2,
-          "startLine": 17513,
-          "endLine": 17520,
+          "startLine": 17514,
+          "endLine": 17521,
           "tokens": 1312,
           "summary": "目标与范围：Wave 2-B2 · 主界面渐进显隐、展厅双页签、结算升级与壳层总装（用户 2026-12-21 拍板 Q",
           "keywords": [
@@ -105954,8 +105954,8 @@
         {
           "anchor": "§WXG-T-1361",
           "level": 2,
-          "startLine": 17521,
-          "endLine": 17528,
+          "startLine": 17522,
+          "endLine": 17529,
           "tokens": 1623,
           "summary": "目标与范围：Wave 3-B · 4 槽道具栏 UI、M2 青瓷冻结态、WXG-T-1354 图标双端接线与壳层总装（用",
           "keywords": [
@@ -105967,9 +105967,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 204136,
+      "tokens": 204226,
       "lines": 634,
-      "sha256": "801dc028de794195a35a24bdf52f188333ca98808a4d7c219d340fb6bb63df20",
+      "sha256": "13a594c142f63674bc4cee36aa46714848d73bcf07a7c422c8922ffefb4b1054",
       "tier": "hot",
       "sections": [
         {
@@ -105977,7 +105977,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 635,
-          "tokens": 204127,
+          "tokens": 204217,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -169505,17 +169505,17 @@
     },
     {
       "path": "production/specs/beads-v4-vfx-theme-and-tray-skins/checklist.md",
-      "tokens": 2521,
-      "lines": 86,
-      "sha256": "4ca4848aa04d8f013197b4be56660fa7c8bb72e7351d7dfc90fa768b8fe6ac24",
+      "tokens": 2705,
+      "lines": 87,
+      "sha256": "0506c3a9ecd5e3d9708264fb75eb51aff9e24d67c8517e6f8cb274cc0bc8119d",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG-T-1357 验收核对单（Wave 4 · 程序化 `VfxTheme` 与托盘皮肤 + S12 良工 9 折券）",
           "level": 1,
           "startLine": 1,
-          "endLine": 87,
-          "tokens": 2491,
+          "endLine": 88,
+          "tokens": 2674,
           "summary": "Base Commit：a25796d87a3e09314a59351dffde8105c2fe27a7",
           "keywords": [
             "VfxTheme",
@@ -169586,8 +169586,8 @@
           "anchor": "§5 执行端回填：工具调用报告表",
           "level": 2,
           "startLine": 66,
-          "endLine": 81,
-          "tokens": 823,
+          "endLine": 82,
+          "tokens": 1007,
           "summary": "pnpm run framework:sync PASS beads 写入 20 / 未变 287 / 删除 0；bre",
           "keywords": [
             "pnpm",
@@ -169601,8 +169601,8 @@
         {
           "anchor": "§6 `[R]` 真机目检挂单（待物理机扫码复验）",
           "level": 2,
-          "startLine": 82,
-          "endLine": 87,
+          "startLine": 83,
+          "endLine": 88,
           "tokens": 154,
           "summary": "[ ] [R] 真机目检装扮馆 3 页签「珠面 / 台面垫 / 光效托盘」宽度、中文换行与 2 页分页器",
           "keywords": [

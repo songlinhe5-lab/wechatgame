@@ -77,7 +77,8 @@ pnpm run verify
 | 返工定向 Vitest 6 套件 | PASS | 6 files / **117 tests passed**：vfx-theme-and-tray-skins 33、beads-shell 32、play-page 16、ui-golden 15、bead-style-seal 12、skins-dual-tab 9 | S3 新增层序断言、S6 新增非重叠几何断言 |
 | 返工定向 Vitest 其余 4 套件 | PASS | 4 files / **75 tests passed**：meta-state 27、stamps-and-daily-prep 21、table-mats 14、cloud-sync 13 | 10 套件合计 192 用例全绿 |
 | 返工 `pnpm run framework:sync:check` | PASS | EXIT 0；beads（framework 128 + game 179）、breakout（framework 128 + game 16）拷贝件与源码一致 | — |
-| 返工 `pnpm run typecheck` | PASS | 3 workspace projects 全通过（framework / beads / breakout） | — |
+| 返工 `pnpm run typecheck` | PASS | 3 workspace projects 全通过（framework / beads / breakout） | T-Fix-01..03 |
+| 二次独立盲审（Antigravity/Neon） | **PASS** | 定向 13 套件 **302/302 PASS**（`vfx-theme-and-tray-skins` 33、`skins-dual-tab` 9、`table-mats` 14、`stamps-and-daily-prep` 21、`meta-state` 27、`cloud-sync` 13、`beads-shell` 32、`play-page` 16、`ui-golden` 15、`bead-style-seal` 12、`save-schema` 55、`pause-settings` 15、`bead-style-settings` 40）；`framework:sync:check` PASS；`check:frozen-values` OK；`check:assets` 95/95；`check:tasks` / `check:links` PASS；`pnpm run verify` **26/27 PASS**（仅本机既有旧构建 `check:cocos-mask` 按 K-243 披露）；`kb:sync` 265/0/0/269 | 零 P0/P1/P2，`T-Fix-01..03` 全清，闭合 Wave 4 |
 
 ## 6. `[R]` 真机目检挂单（待物理机扫码复验）
 - [ ] `[R]` 真机目检装扮馆 3 页签「珠面 / 台面垫 / 光效托盘」宽度、中文换行与 2 页分页器
