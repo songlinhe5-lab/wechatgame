@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "2228b061772455561ba229ec60e76f87b5d6fa6db2ca6642812c7325f173c430",
+      "sha256": "8ca1dc733cae7cf94af6e367e78af0db301e357c11c1afde1a0963bed3aa0a48",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 654605 17528 normal",
+          "summary": "1 production/TASKS-DETAIL.md 655505 17541 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "2a2cfd5a8bea1e7dc477f393812f74bf143a28bc54aab9202e26a52d1029c402",
+      "sha256": "2f6173669a3c94b8cfcc126b0c95778ac341e5ebff7626422f0501d9b0c6348e",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 634 行 / 204226 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 635 行 / 204496 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+635 · §待排（backlog，无号，立项时领取…=605+31",
+          "summary": "§WXG 任务台账（SSOT）=1+636 · §待排（backlog，无号，立项时领取…=606+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17528 行 / 654605 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17541 行 / 655505 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17529 · §WXG-T-1350=17429+7 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17542 · §WXG-T-1351=17436+7 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84320,17 +84320,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 654605,
-      "lines": 17528,
-      "sha256": "7fcb26b5932c2d99837eb29f503ab4e08f6d7a67f243419cea85ee332b85794b",
+      "tokens": 655505,
+      "lines": 17541,
+      "sha256": "3674287e7d9c632a8c27cf1ff53523a105e0cde357c2da6e755faf3a490ba3ea",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17529,
-          "tokens": 654588,
+          "endLine": 17542,
+          "tokens": 655488,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105918,20 +105918,19 @@
           "anchor": "§WXG-T-1358",
           "level": 2,
           "startLine": 17502,
-          "endLine": 17506,
-          "tokens": 144,
-          "summary": "目标与范围：Wave 5 · 2B 期纯工程代码（依赖 WXG-T-1356 经济读数；0 Figma / 0 新音效；",
+          "endLine": 17514,
+          "tokens": 800,
+          "summary": "目标与范围：Wave 5-A · 2B 期纯核心引擎 + 207 关仿真（前置 WXG-T-1356/1361/1357",
           "keywords": [
             "WXG",
-            "Wave",
-            "Figma"
+            "Wave"
           ]
         },
         {
           "anchor": "§WXG-T-1359",
           "level": 2,
-          "startLine": 17507,
-          "endLine": 17513,
+          "startLine": 17515,
+          "endLine": 17521,
           "tokens": 952,
           "summary": "目标与范围：Wave 2-B1 · 对局侧 E4–E6 寻珠三拍并发提速、局内 6 引导泡与道具栏显隐（用户 2026-",
           "keywords": [
@@ -105942,8 +105941,8 @@
         {
           "anchor": "§WXG-T-1360",
           "level": 2,
-          "startLine": 17514,
-          "endLine": 17521,
+          "startLine": 17522,
+          "endLine": 17529,
           "tokens": 1312,
           "summary": "目标与范围：Wave 2-B2 · 主界面渐进显隐、展厅双页签、结算升级与壳层总装（用户 2026-12-21 拍板 Q",
           "keywords": [
@@ -105954,30 +105953,45 @@
         {
           "anchor": "§WXG-T-1361",
           "level": 2,
-          "startLine": 17522,
-          "endLine": 17529,
+          "startLine": 17530,
+          "endLine": 17537,
           "tokens": 1623,
           "summary": "目标与范围：Wave 3-B · 4 槽道具栏 UI、M2 青瓷冻结态、WXG-T-1354 图标双端接线与壳层总装（用",
           "keywords": [
             "WXG",
             "Wave"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1362",
+          "level": 2,
+          "startLine": 17538,
+          "endLine": 17542,
+          "tokens": 241,
+          "summary": "目标与范围：Wave 5-B · 道具 Lv1–Lv3 升级 UI 入口、毕业灵光盘框光韵与 BeadsShell 兼容",
+          "keywords": [
+            "WXG",
+            "Wave",
+            "Lv1",
+            "Lv3",
+            "BeadsShell"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 204226,
-      "lines": 634,
-      "sha256": "13a594c142f63674bc4cee36aa46714848d73bcf07a7c422c8922ffefb4b1054",
+      "tokens": 204496,
+      "lines": 635,
+      "sha256": "a85973b0fa2f0464ae7dcc147ad6356b19c476a665c4fa46888e55b7262f518b",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 635,
-          "tokens": 204217,
+          "endLine": 636,
+          "tokens": 204487,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -105990,8 +106004,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 605,
-          "endLine": 635,
+          "startLine": 606,
+          "endLine": 636,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -168600,6 +168614,485 @@
             "Fix",
             "Queue",
             "FAIL"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-v4-powerup-upgrade-and-flow-aura/checklist.md",
+      "tokens": 1275,
+      "lines": 47,
+      "sha256": "769575b1b3fa0408493ecce3246712ea01dfd9bf025b10621c4f8e35a1e2729a",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§WXG-T-1358 · Wave 5-A 验收清单",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 48,
+          "tokens": 1264,
+          "summary": "",
+          "keywords": [
+            "WXG",
+            "Wave",
+            "验收清单"
+          ]
+        },
+        {
+          "anchor": "§1 机械红线核查（L1–L5 & 仓规）",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 12,
+          "tokens": 262,
+          "summary": "[ ] L1：零手工编辑 .scene / .prefab / .meta；新同步至 cocos/assets/scri",
+          "keywords": [
+            "§1",
+            "scene",
+            "prefab",
+            "meta",
+            "cocos",
+            "assets"
+          ]
+        },
+        {
+          "anchor": "§2 功能与数学红线核查",
+          "level": 2,
+          "startLine": 13,
+          "endLine": 27,
+          "tokens": 481,
+          "summary": "[ ] SOLVER_MAX_CELLS === 64（SIDE === 6 未改）；7×7 = 49 窗口点名零截断",
+          "keywords": [
+            "§2",
+            "SOLVER_MAX_CELLS",
+            "SIDE",
+            "功能与数学红",
+            "线核查"
+          ]
+        },
+        {
+          "anchor": "§3 `[R]` 真机 / 编辑器待测项",
+          "level": 2,
+          "startLine": 28,
+          "endLine": 32,
+          "tokens": 78,
+          "summary": "[ ] [R] Cocos Creator 3.8.8 GUI 打开项目自动签发 cocos/assets/script",
+          "keywords": [
+            "[R]",
+            "§3",
+            "Cocos",
+            "Creator",
+            "GUI",
+            "cocos"
+          ]
+        },
+        {
+          "anchor": "§4 实测门禁工具调用报告（执行端回填）",
+          "level": 2,
+          "startLine": 33,
+          "endLine": 48,
+          "tokens": 387,
+          "summary": "专项单测 pnpm --filter @wxgame/beads exec vitest run tests/power",
+          "keywords": [
+            "§4",
+            "pnpm",
+            "filter",
+            "wxgame",
+            "beads",
+            "exec"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-v4-powerup-upgrade-and-flow-aura/spec.md",
+      "tokens": 5666,
+      "lines": 219,
+      "sha256": "fa721e02eb9160a3c337a7f0d9d8180a6c3e03179255b3b7ce22c9330a2280fc",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§WXG-T-1358 · Wave 5-A：道具 Lv1–3 升级、扩容解环、广告锁 Lv1 与轨道二【灵光心流 A′】核心",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 220,
+          "tokens": 5630,
+          "summary": "Task ID WXG-T-1358",
+          "keywords": [
+            "WXG",
+            "Wave",
+            "Lv1",
+            "Task",
+            "道具",
+            "升级"
+          ]
+        },
+        {
+          "anchor": "§0 背景与设计原则",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 26,
+          "tokens": 417,
+          "summary": "1. D1=A 拆包隔离：Wave 5-A 仅交付纯核心引擎、持久化/CRDT、重演修饰器头与 207 关 bot 仿真",
+          "keywords": [
+            "§0",
+            "Wave",
+            "CRDT",
+            "bot",
+            "背景与设计原"
+          ]
+        },
+        {
+          "anchor": "§1 范围与文件白名单（硬约束）",
+          "level": 2,
+          "startLine": 27,
+          "endLine": 71,
+          "tokens": 1136,
+          "summary": "",
+          "keywords": [
+            "§1",
+            "范围与文件白",
+            "名单",
+            "硬约束"
+          ]
+        },
+        {
+          "anchor": "§1.1 允许新建",
+          "level": 3,
+          "startLine": 29,
+          "endLine": 37,
+          "tokens": 168,
+          "summary": "games/beads/src/systems/powerup-upgrade.ts 道具 Lv1–3 升级纯函数、费用",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "systems",
+            "powerup",
+            "upgrade"
+          ]
+        },
+        {
+          "anchor": "§1.2 允许修改",
+          "level": 3,
+          "startLine": 38,
+          "endLine": 59,
+          "tokens": 779,
+          "summary": "games/beads/src/config/tuning/motion.ts 仅将 SOLVER_MAX_CELLS ",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning",
+            "motion"
+          ]
+        },
+        {
+          "anchor": "§1.3 明确禁改红线",
+          "level": 3,
+          "startLine": 60,
+          "endLine": 71,
+          "tokens": 169,
+          "summary": "⛔ packages/framework/",
+          "keywords": [
+            "packages",
+            "framework",
+            "明确禁改红线"
+          ]
+        },
+        {
+          "anchor": "§2 详细技术契约",
+          "level": 2,
+          "startLine": 72,
+          "endLine": 199,
+          "tokens": 3440,
+          "summary": "",
+          "keywords": [
+            "§2",
+            "详细技术契约"
+          ]
+        },
+        {
+          "anchor": "§2.1 `SOLVER_MAX_CELLS` 扩容与非冻结调参常量",
+          "level": 3,
+          "startLine": 74,
+          "endLine": 101,
+          "tokens": 530,
+          "summary": "games/beads/src/config/tuning/motion.ts：",
+          "keywords": [
+            "SOLVER_MAX_CELLS",
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning"
+          ]
+        },
+        {
+          "anchor": "§2.2 四件道具 Lv1–Lv3 效果与升级契约（D2=A）",
+          "level": 3,
+          "startLine": 102,
+          "endLine": 125,
+          "tokens": 879,
+          "summary": "升级费用统一：Lv1 → Lv2 = 400 豆、Lv2 → Lv3 = 800 豆（单件 1,200 豆，4 件共回收",
+          "keywords": [
+            "Lv1",
+            "Lv3",
+            "Lv2",
+            "四件道具",
+            "效果与升级契"
+          ]
+        },
+        {
+          "anchor": "§2.3 I-6 广告锁 `Lv1` 全链路",
+          "level": 3,
+          "startLine": 126,
+          "endLine": 134,
+          "tokens": 273,
+          "summary": "beads-game.ts _powerupInputs(levelOverride?: PowerupLevel)：",
+          "keywords": [
+            "Lv1",
+            "beads",
+            "game",
+            "powerupInputs",
+            "levelOverride",
+            "PowerupLevel"
+          ]
+        },
+        {
+          "anchor": "§2.4 轨道二【灵光心流 A′】（`systems/flow-aura.ts`，D3=A）",
+          "level": 3,
+          "startLine": 135,
+          "endLine": 161,
+          "tokens": 822,
+          "summary": "状态字段（扁平追加至 BeadsMeta，META_SAVE_VERSION 维持 3）：",
+          "keywords": [
+            "systems/flow-aura.ts",
+            "systems",
+            "flow",
+            "aura",
+            "BeadsMeta",
+            "META_SAVE_VERSION"
+          ]
+        },
+        {
+          "anchor": "§2.5 录像头修饰器与重演兼容（`src/replay/*`）",
+          "level": 3,
+          "startLine": 162,
+          "endLine": 176,
+          "tokens": 258,
+          "summary": "ReplayModifiersSnapshot（新增至 recorder.ts，ReplayRecording.modi",
+          "keywords": [
+            "src/replay/*",
+            "src",
+            "replay",
+            "ReplayModifiersSnapshot",
+            "recorder",
+            "ReplayRecording"
+          ]
+        },
+        {
+          "anchor": "§2.6 207 关 2B 仿真器（`tools/scripts/sim-powerup-2b.mjs`）",
+          "level": 3,
+          "startLine": 177,
+          "endLine": 191,
+          "tokens": 451,
+          "summary": "复用 tools/scripts/sim-powerup-2a.mjs 的 TS 钩子自重放模式（--experimen",
+          "keywords": [
+            "tools/scripts/sim-powerup-2b.mjs",
+            "tools",
+            "scripts",
+            "sim",
+            "powerup",
+            "mjs"
+          ]
+        },
+        {
+          "anchor": "§2.7 ES5 与热路径铁律",
+          "level": 3,
+          "startLine": 192,
+          "endLine": 199,
+          "tokens": 113,
+          "summary": "禁对象展开：新代码避开 { ...obj } 扩展写（check:es5spread），显式写出字段名。",
+          "keywords": [
+            "ES5",
+            "obj",
+            "check",
+            "es5spread",
+            "与热路径铁律"
+          ]
+        },
+        {
+          "anchor": "§3 验收与门禁标准",
+          "level": 2,
+          "startLine": 200,
+          "endLine": 220,
+          "tokens": 367,
+          "summary": "1. 定向 Vitest 全绿（零 skip 退化）：",
+          "keywords": [
+            "§3",
+            "Vitest",
+            "skip",
+            "验收与门禁标"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-v4-powerup-upgrade-and-flow-aura/tasks.md",
+      "tokens": 1979,
+      "lines": 80,
+      "sha256": "115e8e3e5df0a31d1751f9b74696d4009c26420d8ba5c932d577ac57f213df64",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§WXG-T-1358 · Wave 5-A 执行任务拆解",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 81,
+          "tokens": 1966,
+          "summary": "严格遵守 [spec.md](file:///Users/stephenhe/Development/workspace",
+          "keywords": [
+            "WXG",
+            "Wave",
+            "spec",
+            "file",
+            "Users",
+            "stephenhe"
+          ]
+        },
+        {
+          "anchor": "§任务列表",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 77,
+          "tokens": 1843,
+          "summary": "",
+          "keywords": [
+            "任务列表"
+          ]
+        },
+        {
+          "anchor": "§T1 · 扩容 `SOLVER_MAX_CELLS` 与新增非冻结 2B 调参常量",
+          "level": 3,
+          "startLine": 7,
+          "endLine": 13,
+          "tokens": 190,
+          "summary": "改动：",
+          "keywords": [
+            "SOLVER_MAX_CELLS",
+            "扩容",
+            "与新增非冻结",
+            "调参常量"
+          ]
+        },
+        {
+          "anchor": "§T2 · 新建 `powerup-upgrade.ts` 与升级 `powerups.ts` Lv1–Lv3 算法",
+          "level": 3,
+          "startLine": 14,
+          "endLine": 26,
+          "tokens": 282,
+          "summary": "改动：",
+          "keywords": [
+            "powerup-upgrade.ts",
+            "powerups.ts",
+            "powerup",
+            "upgrade",
+            "powerups",
+            "Lv1"
+          ]
+        },
+        {
+          "anchor": "§T3 · 新建 `flow-aura.ts` 轨道二【灵光心流 A′】状态机",
+          "level": 3,
+          "startLine": 27,
+          "endLine": 34,
+          "tokens": 170,
+          "summary": "改动：新建 games/beads/src/systems/flow-aura.ts（FlowAuraState、nor",
+          "keywords": [
+            "flow-aura.ts",
+            "flow",
+            "aura",
+            "games",
+            "beads",
+            "src"
+          ]
+        },
+        {
+          "anchor": "§T4 · 存档零升版字段扩展与 CRDT 合并",
+          "level": 3,
+          "startLine": 35,
+          "endLine": 41,
+          "tokens": 182,
+          "summary": "改动：",
+          "keywords": [
+            "CRDT",
+            "存档零升版字",
+            "段扩展与",
+            "合并"
+          ]
+        },
+        {
+          "anchor": "§T5 · `BeadsGame` 集成、I-6 广告锁 `Lv1`、快照与录像重演",
+          "level": 3,
+          "startLine": 42,
+          "endLine": 56,
+          "tokens": 377,
+          "summary": "改动：",
+          "keywords": [
+            "BeadsGame",
+            "Lv1",
+            "集成",
+            "广告锁",
+            "快照与录像重"
+          ]
+        },
+        {
+          "anchor": "§T6 · 207 关仿真 `sim-powerup-2b.mjs` 与专项单测",
+          "level": 3,
+          "startLine": 57,
+          "endLine": 70,
+          "tokens": 395,
+          "summary": "改动：",
+          "keywords": [
+            "sim-powerup-2b.mjs",
+            "sim",
+            "powerup",
+            "mjs",
+            "关仿真",
+            "与专项单测"
+          ]
+        },
+        {
+          "anchor": "§T7 · 镜像同步与全量门禁自验",
+          "level": 3,
+          "startLine": 71,
+          "endLine": 77,
+          "tokens": 115,
+          "summary": "执行 pnpm run framework:sync && pnpm run framework:sync:check。",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "check",
+            "镜像同步与全"
+          ]
+        },
+        {
+          "anchor": "§T-Fix 返工区（预留）",
+          "level": 2,
+          "startLine": 78,
+          "endLine": 81,
+          "tokens": 34,
+          "summary": "首轮施工完成后，仅当 wxgame-handoff-review 盲审检出问题时由审阅端追加 T-Fix-*。",
+          "keywords": [
+            "Fix",
+            "wxgame",
+            "handoff",
+            "review",
+            "返工区",
+            "预留"
           ]
         }
       ]
