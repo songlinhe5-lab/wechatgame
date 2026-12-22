@@ -45,3 +45,7 @@
 | 冻结常量 | `node tools/scripts/check-frozen-values.mjs --game=beads` | PASS `STATUS: OK` | §3 / 落码 / 下游文档三方零不一致 |
 | 镜像校验 | `pnpm run framework:sync` + `pnpm run framework:sync:check` | PASS | beads（framework 128 + game 181）；写入 17、未变 292、删除 0；`.meta` 零触碰 |
 | 全仓门禁 | `pnpm run verify` | 26 PASS / 1 FAIL | `check:cocos-mask` 红为**主仓既有旧 `build/wechatgame` 产物陈旧**（`ui_btn_side_wood_normal` / `ui_btn_dialog_close` 不进包，K-243），本批零资产/零视图改动；其余 26 项含 `test` / `harness:smoke` / `cocos:check` / `check:arch` / `check:es5spread` / `typecheck` 全绿 |
+| 返工 `pnpm run framework:sync` | PASS | beads 写入 1（`beads-game.ts` 镜像）/ 未变 308 / 删除 0；breakout 写入 0 | T-Fix-01..02 |
+| 返工定向 Vitest 7 套件 | PASS | 7 files / **186 tests passed**：powerup-upgrade-and-flow-aura 29、flow-modifiers 40、apprentice-track 18、powerups 32、powerup-inventory-and-hourglass 40、ui-golden 15、bead-style-seal 12 | 新增 T-Fix-01 跨模式预览回归、T-Fix-02 冲刺 Stage 2 不偷发直归珠回归 |
+| 返工 `pnpm run framework:sync:check` | PASS | EXIT 0；beads（framework 128 + game 181）、breakout（framework 128 + game 16）拷贝件与源码一致 | — |
+| 返工 `pnpm --filter @wxgame/beads run typecheck` | PASS | `tsc --noEmit && tsc -p opendata/tsconfig.json --noEmit` 零错误 | T-Fix-01..02 |

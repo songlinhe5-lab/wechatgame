@@ -168620,17 +168620,17 @@
     },
     {
       "path": "production/specs/beads-v4-powerup-upgrade-and-flow-aura/checklist.md",
-      "tokens": 1515,
-      "lines": 47,
-      "sha256": "9d750482ffc24278eeef33295942a154136a0234a7cfea130f2c3304eca87c9e",
+      "tokens": 1729,
+      "lines": 51,
+      "sha256": "5ab32d4ce22bfa0eda1530f06c1c521135d823bf02af2f5cf2bfc222a1692b6c",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG-T-1358 · Wave 5-A 验收清单",
           "level": 1,
           "startLine": 1,
-          "endLine": 48,
-          "tokens": 1504,
+          "endLine": 52,
+          "tokens": 1718,
           "summary": "",
           "keywords": [
             "WXG",
@@ -168689,8 +168689,8 @@
           "anchor": "§4 实测门禁工具调用报告（执行端回填）",
           "level": 2,
           "startLine": 33,
-          "endLine": 48,
-          "tokens": 627,
+          "endLine": 52,
+          "tokens": 841,
           "summary": "专项单测 pnpm --filter @wxgame/beads exec vitest run tests/power",
           "keywords": [
             "§4",
@@ -168940,9 +168940,9 @@
     },
     {
       "path": "production/specs/beads-v4-powerup-upgrade-and-flow-aura/tasks.md",
-      "tokens": 3081,
+      "tokens": 3092,
       "lines": 122,
-      "sha256": "7b925d32a5271cc48f6a8e94ca182b2e3dd47fc0043ceec9d73bd6eb0838dd89",
+      "sha256": "e124b78b9a4beb9142b40c97f41aedabe669da335fa369e01928c3ee442033cd",
       "tier": "normal",
       "sections": [
         {
@@ -168950,7 +168950,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 123,
-          "tokens": 3068,
+          "tokens": 3080,
           "summary": "严格遵守 [spec.md](file:///Users/stephenhe/Development/workspace",
           "keywords": [
             "WXG",
@@ -169100,7 +169100,7 @@
           "level": 2,
           "startLine": 82,
           "endLine": 123,
-          "tokens": 1097,
+          "tokens": 1109,
           "summary": "",
           "keywords": [
             "Review",
@@ -169109,7 +169109,7 @@
           ]
         },
         {
-          "anchor": "§T-Fix-01 · 跨模式切回普通关时轨道二【灵光心流 A′】预览阶位丢失",
+          "anchor": "§T-Fix-01 · 跨模式切回普通关时轨道二【灵光心流 A′】预览阶位丢失（已完成 ✅）",
           "level": 3,
           "startLine": 84,
           "endLine": 100,
@@ -169120,11 +169120,12 @@
             "跨模式切回普",
             "通关时轨道二",
             "灵光心流",
-            "预览阶位丢失"
+            "预览阶位丢失",
+            "已完成"
           ]
         },
         {
-          "anchor": "§T-Fix-02 · 冲刺模式 `trayRestore` Lv2/Lv3 清完 Stage 后误向下一 Stage 偷发额外直归珠",
+          "anchor": "§T-Fix-02 · 冲刺模式 `trayRestore` Lv2/Lv3 清完 Stage 后误向下一 Stage 偷发额外直归珠（已完成 ✅）",
           "level": 3,
           "startLine": 101,
           "endLine": 123,

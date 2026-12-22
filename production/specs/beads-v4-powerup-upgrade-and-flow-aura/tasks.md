@@ -81,7 +81,7 @@
 
 ## Review Fix Queue
 
-### T-Fix-01 · 跨模式切回普通关时轨道二【灵光心流 A′】预览阶位丢失
+### T-Fix-01 · 跨模式切回普通关时轨道二【灵光心流 A′】预览阶位丢失（已完成 ✅）
 - **级别**：P1（阻断）
 - **目标文件**：
   - `games/beads/src/game/beads-game.ts:4824`（`_setupLevel`）及 `:4914`（`_startSprintRun`）
@@ -98,7 +98,7 @@
   4. 执行 `pnpm run framework:sync` 同步 Cocos 镜像。
 - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/powerup-upgrade-and-flow-aura.test.ts tests/flow-modifiers.test.ts tests/apprentice-track.test.ts && pnpm run framework:sync:check`
 
-### T-Fix-02 · 冲刺模式 `trayRestore` Lv2/Lv3 清完 Stage 后误向下一 Stage 偷发额外直归珠
+### T-Fix-02 · 冲刺模式 `trayRestore` Lv2/Lv3 清完 Stage 后误向下一 Stage 偷发额外直归珠（已完成 ✅）
 - **级别**：P1（阻断）
 - **目标文件**：
   - `games/beads/src/game/beads-game.ts:3290-3301`（`_applyPowerupUse`）及 `:3349-3352`（`_execTrayPlan`）

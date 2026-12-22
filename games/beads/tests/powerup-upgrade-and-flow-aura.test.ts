@@ -537,6 +537,63 @@ describe('S4 trayRestore：Lv1 零额外 RNG + Lv2/Lv3 双避让与额外直归 
     expect(priv(h)._solverFx).toBeNull();
     expect(h.services.rng.state).toBe(rngBefore);
   });
+
+  it('T-Fix-02 冲刺 Stage 1 托盘清完过关 ⇒ 切 Stage 2 不误发额外直归珠', () => {
+    const h = createBeadsHarness({ levels: [simpleTestLevel()], saveKey: 's4.sprint-bonus' });
+    h.game.startSprint();
+    // Stage 1：可填格全部就位，仅留 1 个空格 + 托盘 1 颗同色珠（托盘清完即过关）。
+    const g1 = h.game.grid;
+    let emptyR = -1;
+    let emptyC = -1;
+    for (let r = 0; r < g1.rows; r++) {
+      for (let c = 0; c < g1.cols; c++) {
+        const color = g1.requiredColor(r, c);
+        if (color <= 0) continue;
+        g1.fill(r, c, color);
+        if (emptyR < 0) {
+          emptyR = r;
+          emptyC = c;
+        }
+      }
+    }
+    expect(emptyR).toBeGreaterThanOrEqual(0);
+    const handColor = g1.requiredColor(emptyR, emptyC);
+    expect(g1.clearCell(emptyR, emptyC)).toBe(true);
+    expect(h.game.giveTrayBead(handColor)).toBeGreaterThanOrEqual(0);
+    h.game.setPowerupLevels({ trayRestore: 3 });
+
+    // Stage 2 装载后立刻布置 2 颗错位珠（使旧 bug 偷发 bonus 可观测）。
+    let seeded = false;
+    h.events.on('sprint:stage', (p) => {
+      if (seeded || (p as { stageIndex?: number }).stageIndex !== 1) return;
+      seeded = true;
+      const g2 = h.game.grid;
+      const pair: { r: number; c: number; color: number }[] = [];
+      for (let r = 0; r < g2.rows && pair.length < 2; r++) {
+        for (let c = 0; c < g2.cols && pair.length < 2; c++) {
+          const color = g2.requiredColor(r, c);
+          if (color <= 0) continue;
+          g2.fill(r, c, color);
+          if (pair.length === 0 || pair[0]!.color !== color) pair.push({ r, c, color });
+        }
+      }
+      expect(pair).toHaveLength(2);
+      const [a, b] = [pair[0]!, pair[1]!];
+      g2.setBead(a.r, a.c, b.color);
+      g2.setBead(b.r, b.c, a.color);
+      expect(g2.misplacedCount).toBe(2);
+    });
+
+    expect(h.game.usePowerup('trayRestore')).toBe(true);
+    expect(seeded).toBe(true);
+    expect(h.game.stageIndex).toBe(1);
+    expect(priv(h)._solverFx).toBeNull();
+    expect(h.game.grid.misplacedCount).toBe(2);
+
+    advancePastSolver(h, 2);
+    expect(h.game.stageIndex).toBe(1);
+    expect(h.game.grid.misplacedCount).toBe(2);
+  });
 });
 
 // ───────────────────────── S5 · hourglass Lv1–Lv3 + I-3 ─────────────────────────
@@ -948,6 +1005,29 @@ describe('S7 轨道二【灵光心流 A′】：充能 / 预览 / 毕业日限 /
     hs.game.applyApprenticeFlowModifiers(4, true, true);
     expect(hs.game.snapshot.flowAuraActive).toBe(false);
     expect(priv(hs)._flowModifiers).toEqual(TIER0_FLOW_MODIFIERS);
+  });
+
+  it('T-Fix-01 跨模式切回普通关：已注入学徒档 + 灵光待激活 ⇒ 重算 rank+1 预览修饰器', () => {
+    const h = createBeadsHarness({ levels: [simpleTestLevel()], saveKey: 's7.cross-mode-fix' });
+    h.game.startDailyLevel(0, '2026-12-22');
+    h.game.applyApprenticeFlowModifiers(2, false, false);
+    h.game.setFlowAuraActive(true);
+    expect(h.game.snapshot.flowAuraActive).toBe(false);
+    expect(priv(h)._flowModifiers).toEqual(TIER0_FLOW_MODIFIERS);
+
+    h.game.goToLevel(0);
+    expect(h.game.mode).toBe('normal');
+    expect(h.game.snapshot.flowAuraActive).toBe(true);
+    expect(h.game.snapshot.flowAuraGraduated).toBe(false);
+    expect(priv(h)._flowModifiers.idleDelayMs).toBe(5000);
+    expect(priv(h)._flowModifiers.selectedIdleDelayMs).toBe(5500);
+    expect(priv(h)._flowModifiers.locateCooldownMs).toBe(5500);
+
+    // 普通局带灵光预览再开冲刺 ⇒ 按 sprint 重解析回 TIER0（_setupSprintRun 同式修复）。
+    h.game.startSprint();
+    expect(h.game.mode).toBe('sprint');
+    expect(h.game.snapshot.flowAuraActive).toBe(false);
+    expect(priv(h)._flowModifiers).toEqual(TIER0_FLOW_MODIFIERS);
   });
 });
 

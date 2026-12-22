@@ -3282,11 +3282,19 @@ export class BeadsGame {
     } else {
       this._fx.startPowerupFx(outcome.type);
     }
-    if (outcome.trayPlan) this._execTrayPlan(outcome.trayPlan);
-    else this._armSolverFx(outcome.affectedCells, outcome.type);
+    // `[WXG-T-1358 · T-Fix-02]` `_execTrayPlan` 返回本批是否触发通关/过 stage：冲刺模式
+    // 同步切入下一 Stage 会装入全新未完成棋盘，不能再用 `!this._grid.isComplete()` 判通关。
+    const trayCompleted = outcome.trayPlan ? this._execTrayPlan(outcome.trayPlan) : false;
+    if (!outcome.trayPlan) this._armSolverFx(outcome.affectedCells, outcome.type);
     // `[WXG-T-1358 · spec §2.2]` 扫豆刷 Lv2/Lv3 额外直归（⛔ 不塞入 `_execTrayPlan` 破坏守恒）：
     // 归位批同步完结后再从最新错位珠点名，交既有 G2′ 队列落地；Lv1 零额外调用 / 零 RNG。
-    if (outcome.trayBonusCount !== undefined && outcome.trayBonusCount > 0 && !this._grid.isComplete()) {
+    if (
+      !trayCompleted &&
+      this._machine.current === 'playing' &&
+      outcome.trayBonusCount !== undefined &&
+      outcome.trayBonusCount > 0 &&
+      !this._grid.isComplete()
+    ) {
       const bonusCells = this._powerups.selectTrayBonusCells(
         this._misplacedBeads(),
         outcome.trayBonusCount,
@@ -3314,7 +3322,7 @@ export class BeadsGame {
    * 每颗一份 `bead:placed`（**带来源 slot**，托盘路径必带）+ 组落座队列
    * （与手动放珠同视觉通道，`step` = 槽序 ⇒ 逐颗错开的「扫过」观感）。
    */
-  private _execTrayPlan(plan: readonly TrayMove[]): void {
+  private _execTrayPlan(plan: readonly TrayMove[]): boolean {
     // [WXG-T-1166 · TODO-AV-03] trayRestore 归位批前开批（`plan.length > 0` 一次；plan 与动手
     // 同帧、理论必落 ≥1 颗，防御 `continue` 全灭为不可达面）。
     if (plan.length > 0) this._fx.beginPlaceBatch();
@@ -3346,10 +3354,12 @@ export class BeadsGame {
       this._conservation.check('trayRestore 归位');
     }
     // 同帧可能达成零错位 ⇒ cleared-priority（与 _stepSolverFx 序列末同判例）。
-    if (this._grid.isComplete()) {
+    const completed = this._grid.isComplete();
+    if (completed) {
       if (this._mode === 'sprint') this._completeStage();
       else this._machine.transition('level-clear');
     }
+    return completed;
   }
 
   /**
@@ -4821,7 +4831,10 @@ export class BeadsGame {
     this._settings.setBgmDuck(false); // [T-Fix-02] 同曲早退的换关/重试也须恢复 BGM 常态音量
     // `[WXG-T-1349 · spec §3.1]` 换关按当前模式重解析修饰器（`_mode` 在本函数所有调用点
     // 之前已置好）；`定心印` 开局腿随局重算（未注入印记档 = `-1` 关闭）。
-    this.setFlowModifiers(this._flowRaw);
+    // `[WXG-T-1358 · T-Fix-01]` 已注入学徒档须按当前模式重算 A′ 有效阶位（跨模式切回普通关
+    // 不得沿用旧 `_flowRaw` 丢失 `rank + 1` 预览）。
+    if (this._hasApprenticeFlow) this._refreshApprenticeFlow();
+    else this.setFlowModifiers(this._flowRaw);
     this._openingHintMs = this._flowModifiers.openingHintDelayMs ?? -1;
     // `[WXG-T-1351]` 新局复位确定性运行钟 / 有效操作与任意提示时间戳 / 局内引导门。
     this._runClockMs = 0;
@@ -4911,7 +4924,8 @@ export class BeadsGame {
     this._locateCooldownMs = 0;
     this._resetIdleHint();
     this._resetSelectedIdle(true);
-    this.setFlowModifiers(this._flowRaw);
+    if (this._hasApprenticeFlow) this._refreshApprenticeFlow();
+    else this.setFlowModifiers(this._flowRaw);
     this._openingHintMs = this._flowModifiers.openingHintDelayMs ?? -1;
     // `[WXG-T-1351]` 新局复位确定性运行钟 / 有效操作与任意提示时间戳 / 局内引导门。
     this._runClockMs = 0;
