@@ -8,6 +8,9 @@
  */
 
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   AudioScheduler,
   EventBus,
@@ -32,6 +35,8 @@ import {
 import { BeadsShell } from '../src/game/beads-shell.js';
 import { metaLayout } from '../src/view/meta-view.js';
 import { LEVELS } from '../src/config/levels.js';
+import { BeadGrid, countFillableCells } from '../src/entities/grid.js';
+import { Tray } from '../src/entities/tray.js';
 import { TRAY_BASE_SLOTS } from '../src/config/tuning.js';
 import { pausePanelLayout } from '../src/systems/pause-panel.js';
 import { multiplierForStreak, tierForStreak } from '../src/systems/sprint.js';
@@ -536,6 +541,89 @@ describe('崩溃档纯函数（位图与存储）', () => {
     expect(store.read({ levelCount: 0, fillableCountFor: () => 0 })).toBeNull();
     expect(inner.get(CRASH_KEY)).toBeNull();
     expect(store.write).toBeTypeOf('function');
+  });
+});
+
+describe('Wave B3 实体层收口（countFillableCells / Tray.restoreSlots）', () => {
+  it('countFillableCells 与 BeadGrid.fillableTotal 同口径（正常/x/. /空盘）', () => {
+    const patterns: readonly (readonly string[])[] = [
+      ['11', '22'],
+      ['x1', '.2'],
+      ['x.', '..'],
+      ['1234', '5x6.', '.789'],
+      [],
+      [''],
+    ];
+    for (const p of patterns) {
+      expect(countFillableCells(p), JSON.stringify(p)).toBe(new BeadGrid(p).fillableTotal);
+    }
+    expect(countFillableCells([])).toBe(0);
+    expect(countFillableCells(['x.', '..'])).toBe(0);
+  });
+
+  it('restoreSlots 覆盖 12/24/48 槽扩容与逐槽 holding 还原', () => {
+    const tray12 = new Tray();
+    tray12.restoreSlots(Array.from({ length: 12 }, (_, i) => ({ colorIdx: (i % 10) + 1 })));
+    expect(tray12.capacity).toBe(12);
+    expect(tray12.holdingCount).toBe(12);
+    expect(tray12.slot(11)).toEqual({ state: 'holding', colorIdx: 2 });
+
+    const tray24 = new Tray();
+    tray24.restoreSlots(Array.from({ length: 24 }, () => ({ colorIdx: 3 })));
+    expect(tray24.capacity).toBe(24);
+    expect(tray24.tier).toBe(1);
+    expect(tray24.holdingCount).toBe(24);
+
+    const tray48 = new Tray();
+    tray48.restoreSlots(Array.from({ length: 48 }, () => ({ colorIdx: 4 })));
+    expect(tray48.capacity).toBe(48);
+    expect(tray48.tier).toBe(2);
+    expect(tray48.holdingCount).toBe(48);
+    expect(tray48.slot(47)).toEqual({ state: 'holding', colorIdx: 4 });
+  });
+
+  it('restoreSlots 对短快照清零尾槽、清 selected 并降级非法色号', () => {
+    const tray = new Tray();
+    for (let i = 0; i < tray.capacity; i++) tray.storeInto(i, 5);
+    expect(tray.select(0)).toBe('selected');
+    expect(tray.selectedCount).toBe(12);
+
+    tray.restoreSlots([{ colorIdx: 3 }, { colorIdx: 0 }]);
+    expect(tray.capacity).toBe(12);
+    expect(tray.slot(0)).toEqual({ state: 'holding', colorIdx: 3 });
+    for (let i = 1; i < tray.capacity; i++) {
+      expect(tray.slot(i), `slot ${i}`).toEqual({ state: 'free', colorIdx: 0 });
+    }
+    expect(tray.selectedSlot).toBe(-1);
+    expect(tray.selectedCount).toBe(0);
+    expect(tray.holdingCount).toBe(1);
+
+    tray.storeInto(0, 7);
+    tray.restoreSlots([{ colorIdx: -1 }, { colorIdx: 0 }]);
+    expect(tray.slot(0)).toEqual({ state: 'free', colorIdx: 0 });
+    expect(tray.slot(1)).toEqual({ state: 'free', colorIdx: 0 });
+
+    tray.storeInto(0, 8);
+    tray.restoreSlots([]);
+    expect(tray.holdingCount).toBe(0);
+    expect(tray.selectedSlot).toBe(-1);
+  });
+
+  it('restoreSlots 超 48 槽停在顶档不越界抛错', () => {
+    const tray = new Tray();
+    const slots = Array.from({ length: 60 }, () => ({ colorIdx: 2 }));
+    expect(() => tray.restoreSlots(slots)).not.toThrow();
+    expect(tray.capacity).toBe(48);
+    expect(tray.tier).toBe(2);
+    expect(tray.holdingCount).toBe(48);
+  });
+
+  it('源码门禁：crash-snapshot-io.ts 无 new BeadGrid / Tray 字段直写', () => {
+    const root = dirname(fileURLToPath(import.meta.url));
+    const src = readFileSync(resolve(root, '..', 'src', 'game', 'beads-game', 'crash-snapshot-io.ts'), 'utf8');
+    expect(src).not.toContain('new BeadGrid(');
+    expect(src).not.toContain('slot.state =');
+    expect(src).not.toContain('slot.colorIdx =');
   });
 });
 

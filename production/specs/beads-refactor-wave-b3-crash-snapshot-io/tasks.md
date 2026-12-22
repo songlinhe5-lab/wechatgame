@@ -14,24 +14,24 @@
 
 ## Tasks
 
-- [ ] Task 1: 在实体层下沉 `countFillableCells` 与 `Tray.restoreSlots`
-  - [ ] SubTask 1.1: `entities/grid.ts` 新增零分配纯函数 `countFillableCells`
+- [x] Task 1: 在实体层下沉 `countFillableCells` 与 `Tray.restoreSlots`
+  - [x] SubTask 1.1: `entities/grid.ts` 新增零分配纯函数 `countFillableCells`
     - **目标文件**：`games/beads/src/entities/grid.ts`
     - **具体改法**：导出 `countFillableCells(pattern: readonly string[]): number`，与 `BeadGrid` 构造器口径完全一致（`ch !== 'x' && ch !== '.'`），空数组/空行返 `0`。
     - **验证命令**：`pnpm run typecheck`
-  - [ ] SubTask 1.2: `entities/tray.ts` 新增 `restoreSlots` 唯一写口
+  - [x] SubTask 1.2: `entities/tray.ts` 新增 `restoreSlots` 唯一写口
     - **目标文件**：`games/beads/src/entities/tray.ts`
     - **具体改法**：先 `while (this.capacity < slots.length && this.expand()) {}`，再覆盖 `0..this._slots.length - 1`，有效色号置 `'holding'`，其余/尾部残留槽/原 `'selected'` 一律复位 `'free' / 0`。
     - **验证命令**：`pnpm run typecheck`
 
-- [ ] Task 2: 改造 `crash-snapshot-io.ts` 并同步镜像
-  - [ ] SubTask 2.1: 替换 2 处 `new BeadGrid` 与 Tray 直写循环
+- [x] Task 2: 改造 `crash-snapshot-io.ts` 并同步镜像
+  - [x] SubTask 2.1: 替换 2 处 `new BeadGrid` 与 Tray 直写循环
     - **目标文件**：`games/beads/src/game/beads-game/crash-snapshot-io.ts`
     - **具体改法**：L137/L146 改调 `countFillableCells` 并清理未用 `BeadGrid` import；L296–303 改调 `h.tray.restoreSlots(snapshot.traySlots);`。
     - **验证命令**：`pnpm run typecheck && pnpm run framework:sync && pnpm run framework:sync:check`
 
-- [ ] Task 3: 补测试断言与全量自验
-  - [ ] SubTask 3.1: 扩展 `tests/in-level-snapshot.test.ts` 并跑门禁
+- [x] Task 3: 补测试断言与全量自验
+  - [x] SubTask 3.1: 扩展 `tests/in-level-snapshot.test.ts` 并跑门禁
     - **目标文件**：`games/beads/tests/in-level-snapshot.test.ts`、`production/specs/beads-refactor-wave-b3-crash-snapshot-io/checklist.md`
     - **具体改法**：补充 `countFillableCells` 等价性、`restoreSlots` 扩容/短快照清尾/清选中态/非法色号降级/超 48 槽不抛错、以及源码门禁（无 `new BeadGrid(` / `slot.state =` / `slot.colorIdx =`）；核对无越界文件后勾选 `checklist.md`。
     - **验证命令**：`pnpm run check:arch && pnpm --filter @wxgame/beads exec vitest run tests/in-level-snapshot.test.ts tests/save-schema.test.ts tests/ui-golden.test.ts && pnpm run verify`

@@ -11,16 +11,16 @@
 
 ## 2. 工程红线与 Cocos 边界
 - [x] L1：未手工编辑 `.scene` / `.prefab` / `.meta`（`K-255`）
-- [x] `[R]` 全部新增 `games/beads/cocos/assets/scripts/game/config/tuning/{menu,motion,gameplay,board}-*.ts.meta` 留待 Cocos Creator 3.8.8 GUI 打开工程时自动生成（禁止 AI 手造）
+- [ ] `[R]` 全部新增 `games/beads/cocos/assets/scripts/game/config/tuning/{menu,motion,gameplay,board}-*.ts.meta` 留待 Cocos Creator 3.8.8 GUI 打开工程时自动生成（禁止 AI 手造）
 - [x] 无新增裸 hex、无 `Math.random()`、无 `import 'cc'`
 
 ## 3. 测试覆盖与自动化门禁
 - [x] `analyze-beads-arch.mjs --json` 实证新增子片全部 `estTokens <= 5500` 且 `cycles.length === 0`（18 个 `{menu,motion,gameplay,board}-*.ts`：最大 `menu-wall.ts` 5389 tok；行数 152–352L）
 - [x] `pnpm run typecheck`、`pnpm run check:arch`、`pnpm run check:frozen-values`、`pnpm run framework:sync:check` 通过（另 `check:board-seam` / `check:cocos-mask` / `check:es5spread` 均通过）
 - [x] 定向 `vitest` 全绿：`difficulty`（32）、`meta-menu-wall`（32）、`thumb-outline`（16）、`phase3-final-assembly`（11）、`ui-golden`（15/15 零漂移），另 `bead-style-settings` 40/40 ⇒ 6 文件 146/146
-- [ ] `pnpm run verify` 全量门禁通过 —— ⚠️ 实测 26/27 PASS；唯一 FAIL 为 `selftest:fast → check:secrets:selftest`：宿主机沙箱拒绝写系统临时目录 `.../T/wxg-secrets-selftest-*/dropped.key`（`CODEBUDDY_BROKER_DENY`，`decision: prompt`），与本单零关联；本单相关的 `test`（含 `calibrate-level-timing.test.mjs` 15/15）已 PASS。解除沙箱或本机终端重跑即可确认 27/27
+- [x] `pnpm run verify` 全量门禁通过 —— 一轮盲审非沙箱整合复验（B1+B2a+B3+B5+B6）：**PASS 27 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**（含 `calibrate-level-timing.test.mjs` 与 `check:secrets:selftest`，已解除执行端沙箱阻塞）。
 
 ## 4. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1372` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1372` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（先 `git fetch origin`，禁 `--no-verify` / 强推），完成 `git ls-remote` + `git reflog show origin/develop` 取证（`K-142` / `K-265`）
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1372` 完成状态与实测摘要
+- [x] `pnpm run kb:sync -- --task=WXG-T-1372` 已执行并记录沉淀统计（活跃 267 / 归档 0 / 新补号 0 / nextId 271）
+- [x] 已 `commit` + `push`（先 `git fetch origin`，禁 `--no-verify` / 强推），完成 `git ls-remote` + `git reflog show origin/develop` 取证（`K-142` / `K-265`）

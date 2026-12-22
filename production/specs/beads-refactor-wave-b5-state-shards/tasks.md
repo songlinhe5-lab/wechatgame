@@ -17,18 +17,18 @@
 
 ## Tasks
 
-- [ ] Task 1: 创建 5 个快照分片子文件
-  - [ ] SubTask 1.1: 新建 `game/state/{play,panel,menu,debug,fx}.ts`
+- [x] Task 1: 创建 5 个快照分片子文件
+  - [x] SubTask 1.1: 新建 `game/state/{play,panel,menu,debug,fx}.ts`
     - **目标文件**：`games/beads/src/game/state/play.ts`、`panel.ts`、`menu.ts`、`debug.ts`、`fx.ts`
     - **具体改法**：严格按 `snapshot-shards.ts` 五清单拆分 `BeadsSnapshot` 字段声明为 `*SnapshotFields` 并迁入对应 `create*Shard` 初值工厂；对 `state.ts` 类型的引用一律 `import type`；子片之间零互引；零默认值/类型/注释口径变更。
     - **验证命令**：`pnpm run typecheck`
 
-- [ ] Task 2: 瘦身 `game/state.ts`、同步白名单与 Cocos 镜像
-  - [ ] SubTask 2.1: 重构 `games/beads/src/game/state.ts` 为聚合入口
+- [x] Task 2: 瘦身 `game/state.ts`、同步白名单与 Cocos 镜像
+  - [x] SubTask 2.1: 重构 `games/beads/src/game/state.ts` 为聚合入口
     - **目标文件**：`games/beads/src/game/state.ts`
     - **具体改法**：保留基础类型、`PHASE_TRANSITIONS`、`SnapshotCell`、`SnapshotSlot`、`createSnapshot`、`bannerFor`；`BeadsSnapshot` 继承五分片接口并重导出 `*SnapshotFields` 类型。
     - **验证命令**：`pnpm run typecheck && wc -l games/beads/src/game/state.ts`
-  - [ ] SubTask 2.2: 更新 `bead-style-settings.test.ts` 的 `ALLOWED_SRC_FILES` 并同步镜像
+  - [x] SubTask 2.2: 更新 `bead-style-settings.test.ts` 的 `ALLOWED_SRC_FILES` 并同步镜像
     - **目标文件**：`games/beads/tests/bead-style-settings.test.ts`、`games/beads/cocos/assets/scripts/game/**`（自动同步）
     - **具体改法**：仅在 `ALLOWED_SRC_FILES` 数组新增 `'game/state/menu.ts'`；运行 `pnpm run framework:sync` 自动同步 6 个文件（5 新 `.meta` 留 `[R]`）。
     - **验证命令**：`pnpm run framework:sync && pnpm run framework:sync:check`
@@ -38,6 +38,7 @@
     - **目标文件**：`production/specs/beads-refactor-wave-b5-state-shards/checklist.md`
     - **具体改法**：跑通下方命令；核对无越界文件、无 `.meta` 变动，勾选 `checklist.md`。
     - **验证命令**：`node tools/scripts/analyze-beads-arch.mjs --json | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8')); const fs=d.files.filter(f=>f.file==='game/state.ts'||f.file.startsWith('game/state/')); console.log('cycles:',d.cycles.length,'shards:',fs.map(f=>f.file+':'+f.estTokens)); if(d.cycles.length!==0) process.exit(1);" && pnpm run check:arch && pnpm --filter @wxgame/beads exec vitest run tests/snapshot-shards.test.ts tests/bead-style-settings.test.ts tests/vfx-theme-and-tray-skins.test.ts tests/ui-golden.test.ts && pnpm run verify`
+    - **执行备注**：除 `pnpm run verify` 外全部通过；`verify` 实测 PASS 25 / FAIL 2（`selftest:fast` 的 `check:secrets:selftest` 被本机沙箱拦截临时目录写入；`test` 的 `tools/scripts/calibrate-level-timing.test.mjs` 因并发 B1 会话的 `config/tuning/gameplay.ts` 在制品解析失败），二者均非本单白名单文件，待并发收口/脱离沙箱复跑。
 
 ## Task Dependencies
 

@@ -221,6 +221,20 @@ export class BeadGrid {
   }
 }
 
+/** 零分配计数可填格（与 `BeadGrid` 构造器同口径：非 `x` 非 `.`）；空盘/空行返 0。 */
+export function countFillableCells(pattern: readonly string[]): number {
+  const cols = pattern[0]?.length ?? 0;
+  let fillable = 0;
+  for (let i = 0; i < pattern.length; i++) {
+    const row = pattern[i]!;
+    for (let j = 0; j < cols; j++) {
+      const ch = row[j]!;
+      if (ch !== 'x' && ch !== '.') fillable++;
+    }
+  }
+  return fillable;
+}
+
 /**
  * 错位珠组选（flood fill 闭包）—— **WXG-T-162 用户裁定（2026-09-18）**，覆盖 WXG-T-157 旧口径：
  * 选中一颗错位珠（锚）⇒ 组 = **从锚起 8 向（含对角）连通、同色、错位珠的完整连通块，

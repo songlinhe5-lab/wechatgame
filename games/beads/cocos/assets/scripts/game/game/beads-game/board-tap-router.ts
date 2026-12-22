@@ -88,6 +88,20 @@ export interface BoardTapRouterHost {
 }
 
 export class BoardTapRouter {
+  /** 盘内直填点击热路径复用缓冲（零临时数组/闭包/对象分配；WXG-T-1373）。 */
+  private readonly _aliveBuf: { row: number; col: number }[] = [];
+  private readonly _targetsBuf: { row: number; col: number }[] = [];
+  private readonly _headTarget = { row: 0, col: 0 };
+  private readonly _remainOrderBuf: { row: number; col: number }[] = [];
+  private readonly _nextAnchor: BoardAnchor = {
+    row: 0,
+    col: 0,
+    anchorRow: 0,
+    anchorCol: 0,
+    color: 0,
+    order: this._remainOrderBuf,
+  };
+
   constructor(private readonly _host: BoardTapRouterHost) {}
 
   /**
@@ -248,28 +262,39 @@ export class BoardTapRouter {
   private tryDirectFill(row: number, col: number): boolean | null {
     const anchor = this._host.boardSelected;
     if (!anchor) return null;
-    // 组员存活复核（solver / region / 其它消费可能中途清珠）：`filter` 保序 ⇒ 仍是消费序
-    const alive = anchor.order.filter((c) => {
+    const color = anchor.color;
+    // 组员存活复核（solver / region / 其它消费可能中途清珠）：保序复用 `_aliveBuf` ⇒ 仍是消费序。
+    const alive = this._aliveBuf;
+    alive.length = 0;
+    const order = anchor.order;
+    for (let i = 0; i < order.length; i++) {
+      const c = order[i]!;
       const cell = this._host.grid.cell(c.row, c.col);
-      return !!cell && cell.state === 'filled' && cell.beadColorIdx === anchor.color && cell.beadColorIdx !== cell.colorIdx;
-    });
+      if (cell && cell.state === 'filled' && cell.beadColorIdx === color && cell.beadColorIdx !== cell.colorIdx) {
+        alive.push(c);
+      }
+    }
     if (alive.length === 0) {
       this._host.boardSelected = null;
       return null;
     }
     const target = this._host.grid.cell(row, col);
-    if (!target || target.void || target.state !== 'empty' || target.colorIdx !== anchor.color) return null; // 非对应色空格 ⇒ 不消费
+    if (!target || target.void || target.state !== 'empty' || target.colorIdx !== color) return null; // 非对应色空格 ⇒ 不消费
     this._host.markConsumed(); // 直填已消费本次点击
 
     // 【#3 · WXG-T-180 用户裁定】一次点击 = **组批量归位**：填被点空格 + 其 8 向连通的
     // 同色空格一片（上限 = 组内可用错位珠数），对齐托盘侧 `planGroupFill` 连续填充手感。
     // 旧「逐颗续填（一点一格）」放宽为整片；retrieve+fill 同帧两写（消费序见下方同序配对）。
-    const targets: { row: number; col: number }[] = [{ row, col }];
-    const extra = planGroupFill(this._host.grid, row, col, anchor.color, alive.length - 1);
-    for (const e of extra) targets.push(e);
+    const targets = this._targetsBuf;
+    targets.length = 0;
+    this._headTarget.row = row;
+    this._headTarget.col = col;
+    targets.push(this._headTarget);
+    const extra = planGroupFill(this._host.grid, row, col, color, alive.length - 1);
+    for (let i = 0; i < extra.length; i++) targets.push(extra[i]!);
 
     // 【WXG-T-186 用户裁定】消费序 = 拾取时一次算好的剥皮序（`anchor.order`，上面的存活
-    // 复核 `filter` 天然保序）——与取回落槽共用。目标序 = 被点格 + BFS 由近及远；
+    // 复核天然保序）——与取回落槽共用。目标序 = 被点格 + BFS 由近及远；
     // 与消费序同序配对：consumption[i] 填 targets[i]。
     const consumption = alive;
     const ar = anchor.anchorRow;
@@ -280,9 +305,10 @@ export class BoardTapRouter {
     let lastRow = -1;
     let lastCol = -1;
     let pushedAnyFlight = false;
-    for (const t of targets) {
+    for (let ti = 0; ti < targets.length; ti++) {
+      const t = targets[ti]!;
       const cell = this._host.grid.cell(t.row, t.col);
-      if (!cell || cell.state !== 'empty' || cell.colorIdx !== anchor.color) continue; // 复核（被点格外均为 BFS 收集的同色空格）
+      if (!cell || cell.state !== 'empty' || cell.colorIdx !== color) continue; // 复核（被点格外均为 BFS 收集的同色空格）
       const src = consumption[used]!;
       const bead = this._host.grid.retrieve(src.row, src.col);
       if (!bead || !this._host.grid.fill(t.row, t.col, bead)) {
@@ -321,14 +347,19 @@ export class BoardTapRouter {
       this._host.armSmartSelect(1, last.row, last.col, -1);
     } else {
       const head = consumption[used]!;
-      this._host.boardSelected = {
-        row: head.row,
-        col: head.col,
-        anchorRow: ar,
-        anchorCol: ac,
-        color: anchor.color,
-        order: consumption.slice(used),
-      };
+      const headRow = head.row;
+      const headCol = head.col;
+      const remain = this._remainOrderBuf;
+      remain.length = 0;
+      for (let i = used; i < consumption.length; i++) remain.push(consumption[i]!);
+      const next = this._nextAnchor;
+      next.row = headRow;
+      next.col = headCol;
+      next.anchorRow = ar;
+      next.anchorCol = ac;
+      next.color = color;
+      next.order = remain;
+      this._host.boardSelected = next;
     }
     // 归位后可能达成零错位 ⇒ cleared-priority（core-loop §2.2.2）
     if (this._host.grid.isComplete()) {

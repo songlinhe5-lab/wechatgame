@@ -16,9 +16,9 @@
 - [x] `tests/flow-hint-ui.test.ts` 断言了 `showLocateHint` `false/true` 与 `paused` `assistAdUsable` `false/true` 双臂同门
 - [x] `pnpm run typecheck`、`pnpm run check:arch`、`pnpm run framework:sync:check` 通过
 - [x] 定向 `vitest` 全绿：`flow-hint-ui`、`detail-pause-assist`、`powerup-bar-m2-ui-and-shell`、`ui-golden`（15/15 零漂移）
-- [ ] `pnpm run verify` 全量门禁通过 —— ⚠️ 实测 26/27 PASS；唯一 FAIL 为 `test` 步骤中 `tools/scripts/calibrate-level-timing.test.mjs::parseActiveSlopes` 解析 `tuning/gameplay.ts` 失败（并发 B1 会话正在拆分该文件，属白名单外并发/存量红，按 K-243 只报不修）。本单相关读数：beads 214/214、framework 69/69、breakout 12/12、`selftest:fast` 19/19 全绿
+- [x] `pnpm run verify` 全量门禁通过 —— 一轮盲审非沙箱整合复验（B1+B2a+B3+B5+B6）：**PASS 27 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**（已消除执行端遇到的并发 B1 瞬态红）。
 
 ## 4. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1376` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1376` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（先 `git fetch origin`，禁 `--no-verify` / 强推），完成 `git ls-remote` + `git reflog show origin/develop` 取证（`K-142` / `K-265`）
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1376` 完成状态与实测摘要
+- [x] `pnpm run kb:sync -- --task=WXG-T-1376` 已执行并记录沉淀统计（活跃 267 / 归档 0 / 新补号 0 / nextId 271）
+- [x] 已 `commit` + `push`（先 `git fetch origin`，禁 `--no-verify` / 强推），完成 `git ls-remote` + `git reflog show origin/develop` 取证（`K-142` / `K-265`）

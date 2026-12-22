@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "68cb0b943d51b6e9ce6999749807f9698947329eed061857352e9e124b05987b",
+      "sha256": "0fd059868a0e7d2ed113c0205cdcca3cc00bd3e2116f4bd2350e2709703c797a",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 665193 17671 normal",
+          "summary": "1 production/TASKS-DETAIL.md 665812 17671 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "8155f4ff6d1036a3f728dc17207a0fce092390d9999c52712b55806e49d52cb4",
+      "sha256": "b50d30eb0a802195fb3626ac7a136cdd1386b630918bbe1f20b8fa4de62790d7",
       "tier": "normal",
       "sections": [
         {
@@ -849,7 +849,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 649 行 / 208319 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 649 行 / 208436 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1168,7 +1168,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17671 行 / 665193 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17671 行 / 665812 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -84145,9 +84145,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 665193,
+      "tokens": 665812,
       "lines": 17671,
-      "sha256": "28b2cb36807fe0a80a456039b4c5b67f9bafb9732b9ec2709fe023801a12a0de",
+      "sha256": "323e869a461b5f2451859a2e337c71e63eb8164a4d8031fd078dfe3215a8c2d5",
       "tier": "normal",
       "sections": [
         {
@@ -84155,7 +84155,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 17672,
-          "tokens": 665176,
+          "tokens": 665796,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105934,7 +105934,7 @@
           "level": 2,
           "startLine": 17638,
           "endLine": 17644,
-          "tokens": 236,
+          "tokens": 372,
           "summary": "目标与范围：架构重构 Wave B · Batch 1 · B1 · 超长 config/tuning 四子文件分片拆分",
           "keywords": [
             "WXG",
@@ -105949,7 +105949,7 @@
           "level": 2,
           "startLine": 17645,
           "endLine": 17651,
-          "tokens": 216,
+          "tokens": 315,
           "summary": "目标与范围：架构重构 Wave B · Batch 1 · B2a · board-tap-router.ts::try",
           "keywords": [
             "WXG",
@@ -105965,7 +105965,7 @@
           "level": 2,
           "startLine": 17652,
           "endLine": 17658,
-          "tokens": 229,
+          "tokens": 333,
           "summary": "目标与范围：架构重构 Wave B · Batch 1 · B3 · crash-snapshot-io.ts 消除临时",
           "keywords": [
             "WXG",
@@ -105980,7 +105980,7 @@
           "level": 2,
           "startLine": 17659,
           "endLine": 17665,
-          "tokens": 232,
+          "tokens": 395,
           "summary": "目标与范围：架构重构 Wave B · Batch 1 · B5 · game/state.ts 按五分片拆分瘦身（类型",
           "keywords": [
             "WXG",
@@ -105995,7 +105995,7 @@
           "level": 2,
           "startLine": 17666,
           "endLine": 17672,
-          "tokens": 226,
+          "tokens": 345,
           "summary": "目标与范围：架构重构 Wave B · Batch 1 · B6 · ControlMap.hitUi 两处热区门控/参",
           "keywords": [
             "WXG",
@@ -106009,9 +106009,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 208319,
+      "tokens": 208436,
       "lines": 649,
-      "sha256": "ba497e750d14a01a75bfa8a6c3dda7d8c256d49bb76dfc2199663b8fd33989f7",
+      "sha256": "1b45d6d4470374f5799f295cb2751fcf9192dba7eca4bcaae8f3821a503109ed",
       "tier": "hot",
       "sections": [
         {
@@ -106019,7 +106019,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 650,
-          "tokens": 208311,
+          "tokens": 208427,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -163617,9 +163617,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-b1-tuning-split/checklist.md",
-      "tokens": 903,
+      "tokens": 871,
       "lines": 26,
-      "sha256": "1e8d5631a2c2d80e7c775f8ec9c15262e3fd2a7c6337d35f41a30ad489a4ac86",
+      "sha256": "55292adbcd85115cb75bff26b125426056c95b3f9d46f006d2905e8e119826d5",
       "tier": "normal",
       "sections": [
         {
@@ -163627,7 +163627,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 27,
-          "tokens": 883,
+          "tokens": 851,
           "summary": "关联：production/specs/beads-refactor-wave-b1-tuning-split/spec",
           "keywords": [
             "config/tuning",
@@ -163675,7 +163675,7 @@
           "level": 2,
           "startLine": 17,
           "endLine": 22,
-          "tokens": 297,
+          "tokens": 249,
           "summary": "[x] analyze-beads-arch.mjs --json 实证新增子片全部 estTokens <= 5500",
           "keywords": [
             "analyze",
@@ -163691,8 +163691,8 @@
           "level": 2,
           "startLine": 23,
           "endLine": 27,
-          "tokens": 101,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "tokens": 117,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -163998,9 +163998,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-b2a-board-tap-alloc/checklist.md",
-      "tokens": 531,
+      "tokens": 620,
       "lines": 25,
-      "sha256": "e56d19bcf7dadbac56f09e3bffe7b91905bc514254f95b108022d3de417d9e2c",
+      "sha256": "d51eaa8067f4bf009bd9615320cac66315c31988c71d99155995cd1c9b155fa5",
       "tier": "normal",
       "sections": [
         {
@@ -164008,7 +164008,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 26,
-          "tokens": 508,
+          "tokens": 596,
           "summary": "关联：production/specs/beads-refactor-wave-b2a-board-tap-alloc/",
           "keywords": [
             "Checklist",
@@ -164025,7 +164025,7 @@
           "startLine": 5,
           "endLine": 9,
           "tokens": 100,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（board-tap-router.ts + 镜像 +",
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（board-tap-router.ts + 镜像 +",
           "keywords": [
             "§4",
             "spec",
@@ -164041,7 +164041,7 @@
           "startLine": 10,
           "endLine": 14,
           "tokens": 87,
-          "summary": "[ ] L1–L5：零 .meta 变动、零 cc/DOM/Math.random()、逻辑行为逐枝等价",
+          "summary": "[x] L1–L5：零 .meta 变动、零 cc/DOM/Math.random()、逻辑行为逐枝等价",
           "keywords": [
             "meta",
             "DOM",
@@ -164056,8 +164056,8 @@
           "level": 2,
           "startLine": 15,
           "endLine": 21,
-          "tokens": 141,
-          "summary": "[ ] tests/board-tap-router.test.ts 真实断言了完整直填、连续两次部分直填复用同引用无别",
+          "tokens": 214,
+          "summary": "[x] tests/board-tap-router.test.ts 真实断言了完整直填、连续两次部分直填复用同引用无别",
           "keywords": [
             "tests",
             "board",
@@ -164072,8 +164072,8 @@
           "level": 2,
           "startLine": 22,
           "endLine": 26,
-          "tokens": 101,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "tokens": 117,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -164296,17 +164296,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-b2a-board-tap-alloc/tasks.md",
-      "tokens": 904,
-      "lines": 42,
-      "sha256": "d525e0761487639b2baa345424faa5fb3ed6b03e9738f66c450b270d464a0663",
+      "tokens": 1060,
+      "lines": 43,
+      "sha256": "84949f51df54fab2fcd124bfea01a9ad453c0a4a688a5994c479bc14812355c3",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: Wave B2a — `board-tap-router.ts::tryDirectFill` 点击热路径零分配",
           "level": 1,
           "startLine": 1,
-          "endLine": 43,
-          "tokens": 881,
+          "endLine": 44,
+          "tokens": 1037,
           "summary": "关联 Spec：production/specs/beads-refactor-wave-b2a-board-tap-a",
           "keywords": [
             "Tasks",
@@ -164337,9 +164337,9 @@
           "anchor": "§Tasks",
           "level": 2,
           "startLine": 18,
-          "endLine": 35,
-          "tokens": 457,
-          "summary": "[ ] Task 1: tryDirectFill 消除 3 处点击热路径分配",
+          "endLine": 36,
+          "tokens": 613,
+          "summary": "[x] Task 1: tryDirectFill 消除 3 处点击热路径分配",
           "keywords": [
             "Tasks",
             "Task",
@@ -164349,8 +164349,8 @@
         {
           "anchor": "§Task Dependencies",
           "level": 2,
-          "startLine": 36,
-          "endLine": 39,
+          "startLine": 37,
+          "endLine": 40,
           "tokens": 7,
           "summary": "Task 2 depends on Task 1",
           "keywords": [
@@ -164362,8 +164362,8 @@
         {
           "anchor": "§Review Fix Queue",
           "level": 2,
-          "startLine": 40,
-          "endLine": 43,
+          "startLine": 41,
+          "endLine": 44,
           "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
@@ -164379,9 +164379,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-b3-crash-snapshot-io/checklist.md",
-      "tokens": 469,
+      "tokens": 541,
       "lines": 24,
-      "sha256": "dcafbfc4c43ca9bdfd03fcfbc429cc7c9cf755a328fb5853a7244d556fe94879",
+      "sha256": "6a39c21d24929c332c374b39e5dabd7314cb54ded4d1625879b317d9978a717b",
       "tier": "normal",
       "sections": [
         {
@@ -164389,7 +164389,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 25,
-          "tokens": 445,
+          "tokens": 517,
           "summary": "关联：production/specs/beads-refactor-wave-b3-crash-snapshot-io",
           "keywords": [
             "crash-snapshot-io.ts",
@@ -164406,7 +164406,7 @@
           "startLine": 5,
           "endLine": 9,
           "tokens": 94,
-          "summary": "[ ] 全部修改文件严格落在 spec.md §4 白名单内（3 源码 + 3 镜像 + in-level-snapsh",
+          "summary": "[x] 全部修改文件严格落在 spec.md §4 白名单内（3 源码 + 3 镜像 + in-level-snapsh",
           "keywords": [
             "§4",
             "spec",
@@ -164421,7 +164421,7 @@
           "startLine": 10,
           "endLine": 14,
           "tokens": 80,
-          "summary": "[ ] L1–L5：零 .meta 变动、零 cc/DOM/Math.random()",
+          "summary": "[x] L1–L5：零 .meta 变动、零 cc/DOM/Math.random()",
           "keywords": [
             "meta",
             "DOM",
@@ -164435,8 +164435,8 @@
           "level": 2,
           "startLine": 15,
           "endLine": 20,
-          "tokens": 98,
-          "summary": "[ ] tests/in-level-snapshot.test.ts 覆盖正常/空盘/短快照/非法色号/超 48 槽及",
+          "tokens": 154,
+          "summary": "[x] tests/in-level-snapshot.test.ts 覆盖正常/空盘/短快照/非法色号/超 48 槽及",
           "keywords": [
             "tests",
             "level",
@@ -164451,8 +164451,8 @@
           "level": 2,
           "startLine": 21,
           "endLine": 25,
-          "tokens": 101,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "tokens": 117,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -164668,7 +164668,7 @@
       "path": "production/specs/beads-refactor-wave-b3-crash-snapshot-io/tasks.md",
       "tokens": 1005,
       "lines": 46,
-      "sha256": "1e3041a855b738ca5aa4f25578b7f88c3949fee67ba259d36f4c835a57a0cb4d",
+      "sha256": "dbf75b613bf7e867fd55ef6d7979426e5ae41d09421c490ca8e2b61bb9abdc0f",
       "tier": "normal",
       "sections": [
         {
@@ -164709,7 +164709,7 @@
           "startLine": 15,
           "endLine": 38,
           "tokens": 583,
-          "summary": "[ ] Task 1: 在实体层下沉 countFillableCells 与 Tray.restoreSlots",
+          "summary": "[x] Task 1: 在实体层下沉 countFillableCells 与 Tray.restoreSlots",
           "keywords": [
             "Tasks",
             "Task",
@@ -164751,9 +164751,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-b5-state-shards/checklist.md",
-      "tokens": 573,
+      "tokens": 692,
       "lines": 25,
-      "sha256": "eca39ba78f3429cfdff68d6c72a9f7f9015afb32e007b5eae0d83b79b8575f0e",
+      "sha256": "d6c0851442df3e52c6a8beecb487955b779cb374ef6f54d8a68a394782a6fd90",
       "tier": "normal",
       "sections": [
         {
@@ -164761,7 +164761,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 26,
-          "tokens": 554,
+          "tokens": 674,
           "summary": "关联：production/specs/beads-refactor-wave-b5-state-shards/spec",
           "keywords": [
             "game/state.ts",
@@ -164778,7 +164778,7 @@
           "startLine": 5,
           "endLine": 10,
           "tokens": 139,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（5 新分片 + state.ts + 6 自动同步镜",
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（5 新分片 + state.ts + 6 自动同步镜",
           "keywords": [
             "§4",
             "spec",
@@ -164792,7 +164792,7 @@
           "startLine": 11,
           "endLine": 15,
           "tokens": 104,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta（K-255）",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta（K-255）",
           "keywords": [
             "Cocos",
             "scene",
@@ -164807,8 +164807,8 @@
           "level": 2,
           "startLine": 16,
           "endLine": 21,
-          "tokens": 136,
-          "summary": "[ ] analyze-beads-arch.mjs --json 确认 cycles === 0、state.ts 与",
+          "tokens": 239,
+          "summary": "[x] analyze-beads-arch.mjs --json 确认 cycles === 0、state.ts 与",
           "keywords": [
             "analyze",
             "beads",
@@ -164823,8 +164823,8 @@
           "level": 2,
           "startLine": 22,
           "endLine": 26,
-          "tokens": 101,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "tokens": 117,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -165048,17 +165048,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-b5-state-shards/tasks.md",
-      "tokens": 1157,
-      "lines": 49,
-      "sha256": "d18ddee6d21ac91c73151310a9013632857aa270ef6ef594d16125b654f51ddf",
+      "tokens": 1274,
+      "lines": 50,
+      "sha256": "f07fd942ba0337d85dca3a81a8977d0df67a303e993326b9501f011d31a64c53",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: Wave B5 — `game/state.ts` 按五分片拆分瘦身",
           "level": 1,
           "startLine": 1,
-          "endLine": 50,
-          "tokens": 1140,
+          "endLine": 51,
+          "tokens": 1257,
           "summary": "关联 Spec：production/specs/beads-refactor-wave-b5-state-shards",
           "keywords": [
             "game/state.ts",
@@ -165089,9 +165089,9 @@
           "anchor": "§Tasks",
           "level": 2,
           "startLine": 18,
-          "endLine": 41,
-          "tokens": 677,
-          "summary": "[ ] Task 1: 创建 5 个快照分片子文件",
+          "endLine": 42,
+          "tokens": 794,
+          "summary": "[x] Task 1: 创建 5 个快照分片子文件",
           "keywords": [
             "Tasks",
             "Task"
@@ -165100,8 +165100,8 @@
         {
           "anchor": "§Task Dependencies",
           "level": 2,
-          "startLine": 42,
-          "endLine": 46,
+          "startLine": 43,
+          "endLine": 47,
           "tokens": 16,
           "summary": "Task 2 depends on Task 1",
           "keywords": [
@@ -165113,8 +165113,8 @@
         {
           "anchor": "§Review Fix Queue",
           "level": 2,
-          "startLine": 47,
-          "endLine": 50,
+          "startLine": 48,
+          "endLine": 51,
           "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
@@ -165130,9 +165130,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-b6-control-map-parity/checklist.md",
-      "tokens": 598,
+      "tokens": 556,
       "lines": 24,
-      "sha256": "156146ff6a6a9948313815e07566a95955f4df067ceedeb127eb3523c942d460",
+      "sha256": "711305bb65760d0126de9d40fced86c684a271cb059347af1ffc01d26795b5ef",
       "tier": "normal",
       "sections": [
         {
@@ -165140,7 +165140,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 25,
-          "tokens": 574,
+          "tokens": 533,
           "summary": "关联：production/specs/beads-refactor-wave-b6-control-map-parit",
           "keywords": [
             "ControlMap.hitUi",
@@ -165187,7 +165187,7 @@
           "level": 2,
           "startLine": 15,
           "endLine": 20,
-          "tokens": 215,
+          "tokens": 158,
           "summary": "[x] tests/flow-hint-ui.test.ts 断言了 showLocateHint false/true",
           "keywords": [
             "tests",
@@ -165203,8 +165203,8 @@
           "level": 2,
           "startLine": 21,
           "endLine": 25,
-          "tokens": 101,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "tokens": 117,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",

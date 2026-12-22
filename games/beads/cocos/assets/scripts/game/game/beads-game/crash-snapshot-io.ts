@@ -9,7 +9,7 @@
  * ⛔ 位图只收**可填格**（`locked` 与 `void` 由图案重建，防双真源）；`needed[]` 恢复时重算、不从快照读。
  */
 import type { Storage } from '../../../framework/index';
-import { BeadGrid } from '../../entities/grid';
+import { countFillableCells, type BeadGrid } from '../../entities/grid';
 import { Tray, type SlotState } from '../../entities/tray';
 import { PowerupSystem } from '../../systems/powerups';
 import { SprintTracker } from '../../systems/sprint';
@@ -134,7 +134,7 @@ export class CrashSnapshotIO {
   private crashFillableCountFor(index: number): number {
     const level = this._host.levels[index];
     if (!level) return 0;
-    return new BeadGrid(level.pattern).fillableTotal;
+    return countFillableCells(level.pattern);
   }
 
   /**
@@ -143,7 +143,7 @@ export class CrashSnapshotIO {
    */
   private fillableCountFor(mode: GameMode, levelIndex: number, stageIndex: number): number {
     if (mode === 'sprint') {
-      return new BeadGrid(buildStagePattern(stageIndex).pattern).fillableTotal;
+      return countFillableCells(buildStagePattern(stageIndex).pattern);
     }
     return this.crashFillableCountFor(levelIndex);
   }
@@ -293,14 +293,8 @@ export class CrashSnapshotIO {
     // `parseCrashSnapshot` 裁掉）⇒ `colorIdx > 0` = holding、`0` = free；选中态不还原
     // （快照无该信息，恢复后锚 = none，与恢复后锚口径一致）。紧凑性由 capture 侧
     // 归类不变式保证（insertGrouped/takeBead 恒紧凑）。
-    while (h.tray.capacity < snapshot.traySlots.length && h.tray.expand()) { /* 升一档 */ }
-    for (let i = 0; i < snapshot.traySlots.length; i++) {
-      const s = snapshot.traySlots[i]!;
-      const slot = h.tray.slot(i);
-      if (!slot) break;
-      slot.state = s.colorIdx > 0 ? 'holding' : 'free';
-      slot.colorIdx = s.colorIdx;
-    }
+    // 托盘：逐档扩容 + 逐槽还原的唯一写口（含短快照尾槽清零与非法色号降级）。
+    h.tray.restoreSlots(snapshot.traySlots);
     // v1.22（WXG-T-137）：S6 已无托盘镜像（道具目标 = 棋盘错位珠）⇒ 只恢复三计数。
     h.powerups.restoreUses(snapshot.powerupUses);
 

@@ -911,6 +911,7 @@ const ALLOWED_SRC_FILES: string[] = [
     'game/beads-game.ts',
     'game/beads-shell.ts',
     'game/state.ts',
+    'game/state/menu.ts',
     'game/save-schema.ts',
     'config/tuning/bead-style.ts',
     'view/bead-styles/registry.ts',

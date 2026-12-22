@@ -313,6 +313,25 @@ export class Tray {
     return true;
   }
 
+  /**
+   * 快照恢复唯一写口：先扩容至快照所需档位（12→24→48，顶档不越界），再逐槽覆盖；
+   * 有效色号（`> 0`）置 `'holding'`，其余/短快照尾槽/原 `'selected'` 一律复位 `'free' / 0`。
+   */
+  restoreSlots(slots: readonly { readonly colorIdx: number }[]): void {
+    while (this.capacity < slots.length && this.expand()) { /* 升一档 */ }
+    for (let i = 0; i < this._slots.length; i++) {
+      const slot = this._slots[i]!;
+      const s = i < slots.length ? slots[i] : undefined;
+      if (s && s.colorIdx > 0) {
+        slot.state = 'holding';
+        slot.colorIdx = s.colorIdx;
+      } else {
+        slot.state = 'free';
+        slot.colorIdx = 0;
+      }
+    }
+  }
+
   /** Clear specific slots (S6 `powerup:used` exit; name-compatible reserve). */
   clearSlots(slotIndices: readonly number[]): number[] {
     const cleared: number[] = [];
