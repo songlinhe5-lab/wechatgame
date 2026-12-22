@@ -84,6 +84,13 @@ const OPEN_PANEL = argv.includes('--open-panel');
  */
 const DEBUG = argv.includes('--debug') && !argv.includes('--release');
 /**
+ * `[WXG-T-1367]` QA 调试腿档：保持 release 的 minify / 分包 / 引擎分离（主包 ≤4096KB 可真机预览），
+ * 仅把注入的 `buildEnv` 设为 `{ mode:'dev', debugAllowed:true }` 以挂出 `__resetSave` 等 debug 腿。
+ * ⛔ 仅限本机 QA / 验收清档使用，**不得提审或发布**；默认 release 档仍 `debugAllowed:false`。
+ * （`--debug` 包不压缩主包 ~11.5MB，会被微信 4096KB 上限直接拒绝预览。）
+ */
+const QA_DEBUG_LEGS = argv.includes('--qa-debug-legs') && !DEBUG;
+/**
  * 引擎分离（`[WXG-T-582]`）：把引擎代码从主包剥离，改走**微信引擎插件**
  * （产物 `game.json` 多出 `plugins.cocos = { version, provider }`，
  * `cocos-js/cc.js` 从 ~1.3 MB 主体退化成 `plugin:cocos/*` 的 required 壳）。
@@ -251,6 +258,11 @@ if (DEBUG) {
   console.log('  ⚠️  --debug：产物含 sourcemap 且不压缩 ⇒ **会覆盖在册的 release 基线产物**，');
   console.log('     本档包体数字不可作基线（`check:size` 会报「疑似 debug」）；排错完成后不带参数重跑即可恢复基线档。');
 }
+if (QA_DEBUG_LEGS) {
+  console.log('');
+  console.log('  ⚠️  --qa-debug-legs：release 尺寸档 + buildEnv.debugAllowed=true（挂 __resetSave）；');
+  console.log('     ⛔ 仅限 QA / 验收清档，不得提审或发布；用完请不带参数重出 release 基线包。');
+}
 
 if (EXPLICIT_SEPARATE_ENGINE && NO_SEPARATE_ENGINE) {
   console.log('  ⚠️  同时传了 --separate-engine 与 --no-separate-engine：以 --no-separate-engine 为准');
@@ -339,7 +351,7 @@ process.exit(0);
 function bumpAndStampVersion({ game, gameDir, productDir, platform }) {
   if (game !== 'beads') return; // 版本裁定仅 beads 首发（USER 2026-10-28）；其他游戏领到策略后在此加入
   if (platform !== 'wechatgame' && platform !== 'wechat-mini-game') return;
-  if (DEBUG) return;
+  if (DEBUG || QA_DEBUG_LEGS) return;
   const pkgPath = join(gameDir, 'package.json');
   const pkgText = readFileSync(pkgPath, 'utf8');
   const m = /"version":\s*"(\d+)\.(\d+)\.(\d+)"/.exec(pkgText);
@@ -487,7 +499,8 @@ function stagePlatformConfig({ productDir, env }) {
   const adUnitIds = parseJsonMap(merged.WECHAT_AD_UNIT_IDS_JSON);
   const interstitialAdUnitIds = parseJsonMap(merged.WECHAT_INTERSTITIAL_AD_UNIT_IDS_JSON);
   // `[WXG-T-1365]` 环境判据：构建档随产物注入，release ⇒ debugAllowed=false（线上包 debug 腿零挂载）。
-  const buildEnv = DEBUG
+  // `[WXG-T-1367]` `--qa-debug-legs` 例外：release 尺寸档 + debugAllowed=true（仅 QA 清档用）。
+  const buildEnv = DEBUG || QA_DEBUG_LEGS
     ? { mode: 'dev', debugAllowed: true }
     : { mode: 'release', debugAllowed: false };
   const raw = {
@@ -507,7 +520,7 @@ function stagePlatformConfig({ productDir, env }) {
       writeFileSync(gameJs, head + text, 'utf8');
     }
   }
-  console.log(`  🔑 平台配置注入：platform-config.js（buildEnv=${DEBUG ? 'dev' : 'release'}、envId=${envId ? '有' : '无'}、激励位 ${Object.keys(adUnitIds).length} 个、插屏位 ${Object.keys(interstitialAdUnitIds).length} 个）`);
+  console.log(`  🔑 平台配置注入：platform-config.js（buildEnv=${DEBUG || QA_DEBUG_LEGS ? 'dev' : 'release'}${QA_DEBUG_LEGS ? '·qa' : ''}、envId=${envId ? '有' : '无'}、激励位 ${Object.keys(adUnitIds).length} 个、插屏位 ${Object.keys(interstitialAdUnitIds).length} 个）`);
 }
 
 /** 极简 `.env.local` 读取（KEY=VALUE 行；# 注释与空行跳过；不存在 ⇒ {}）。 */
@@ -850,6 +863,8 @@ function printHelp() {
   （默认即 **release** 基线档：minify on / sourcemap off，可直接跑 check:size）
   --debug          debug=true（含 sourcemap、不压缩）——仅供看报错；**会覆盖在册 release 基线产物**，
                    其包体数字不可作基线（旧口径「默认 debug」已于 WXG-T-292 翻面）
+  --qa-debug-legs  release 尺寸档（可真机预览 ≤4096KB）+ 注入 buildEnv.debugAllowed=true（挂 __resetSave）；
+                   ⛔ 仅 QA/验收清档用，不得提审或发布；不递增版本号
   --release        显式 release（与默认同果，仅为兼容旧文书里的 build:cocos -- --release）
   --no-build       只做前置检查，不执行构建
   --open-panel     改经 MCP 打开编辑器构建面板（不执行 CLI 构建）

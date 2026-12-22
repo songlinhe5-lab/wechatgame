@@ -17592,3 +17592,19 @@ tick 18.1  引 3.5  空 16.4 ms
 4. **测试**：gateway `packages/framework/tests/core/cloud-gateway-wechat.test.ts` 新增 `doc.erase`（缺省拒 / flag 开擦除幂等 / 白名单 / 未鉴权 / `NOT_CONFIGURED`）+ 进度守卫（`doc.save` 拦截、`doc.batchSave` 整批零半写入、无进度→无进度放行、dev 关守卫放行、erase 绕过守卫）+ `resolveGatewayRuntimeFlags` 缺省与 env 切换；beads `cloud-sync.test.ts` 新增 erase 优先路径 + 方案 C 联动拒绝路径。
 5. **部署与运维**：需重部署 `game-gateway` 云函数（`node tools/scripts/build-cloud-gateway.mjs --check` 自检）；生产清档时在控制台临时配 `GATEWAY_ALLOW_DOC_ERASE=1`，用完删除；`GATEWAY_PROGRESS_GUARD` 缺省为开，无需为生产配置。
 6. **已知边界**：单调守卫只守「有进度→无进度」整档清零，不做逐字段/星数严格不减（避免关卡退役等合法少量回退被误拒）；`doc.erase` 未做二次确认 token，安全边界 = env flag 缺省关 + 集合白名单。
+
+## WXG-T-1367
+
+**beads·QA 清档包档 `--qa-debug-legs`**（本会话（Trae）·施工轨 · 2026-12-22）
+
+1. **问题**：`--debug` 包不压缩含 sourcemap，主包实测 11.5MB（`assets/main/index.js` 5.4MB + `cocos-js/cc.js` 3.3MB + assets），触发微信预览硬限 4096KB 拒绝，无法真机跑 `__resetSave`。
+2. **改法**：`build-cocos.mjs` 新增 `--qa-debug-legs`（与 `--debug` 互斥，`--debug` 优先）：保持 release 尺寸档（minify/分包/引擎分离），仅把注入 `platform-config.js` 的 `buildEnv` 设为 `{ mode:'dev', debugAllowed:true }` 挂出 `__resetSave`；该档不递增版本号（`bumpAndStampVersion` 跳过），构建打印「⛔ 仅 QA，不得提审/发布」告警；默认 release 仍 `debugAllowed:false` 零挂载。
+3. **用法**：`COCOS_NO_SANDBOX=1 node tools/scripts/build-cocos.mjs --game=beads --qa-debug-legs` 出包 → 真机预览（主包 ≈release 尺寸 ≤4096KB）+ vConsole `await __resetSave()` → 用完不带参数重出 release 基线包。QA 验收卡同步改指该档。
+4. **验证**：`node tools/scripts/build-cocos.mjs --help` 含新选项；全量 `pnpm run verify` 27/27 PASS；未改动网关与客户端源码。
+
+## WXG-T-1368
+
+- **目标与范围**：架构重构 **Phase 0** · 全仓上下文审计、性能基线与 Wave A–E 拆单定案（遵循 `production/plans/2026-12-21-beads-architecture-refactor-plan.md` v2.0；**Base Commit `71aa7f9b94e33ad9fe9e3a12e78addc0e539e220`**；用户拍板 **D1–D4=A**；零触碰 `games/beads/src/**`）。
+- **交接资产**：`production/specs/beads-arch-refactor-phase0/{spec,tasks,checklist}.md`。
+- **锁死交付物（4 新增 + 2 状态更新）**：① `tools/scripts/analyze-beads-arch.mjs`（只读 ESM + TS 5.6 Compiler API + `estimateTokens`；支持 `--json` / `--code-map` / `--commits=<N>` / `--src-dir=<path>`，禁 `--selftest` 避 K-181/K-189，`maxBuffer: 16MB` 守 K-218）；② `tools/scripts/analyze-beads-arch.test.mjs`（`node --test`，含环/同级互引/Token 炸弹/空目录/越界参数断言）；③ `tools/scripts/bench-beads-phase0.mjs`（复用既有 `bench:beads:ux03`，补 `L00016`/`L00029` Node 细分 `[N]` 采样，零 `Math.random`）；④ `production/plans/beads-refactor-baseline.md`（`§1–§8` 完备，严格 `<= 14500` 估算 tok 守 B 门 `<= 16000`）。
+- **边界红线**：D1=A 零业务源码/测试改动；D2=A 暂不落盘 `ctx/code-map.md` 入库（守 K-266）；D3=A 仅标 `[N]` Node 实测（真机留 `[R]`）；D4=A 总规划已回填 `WXG-T-1368` 与最新基线；严守 K-045/K-224 并发隔离。
