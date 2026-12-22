@@ -17,7 +17,7 @@
  */
 
 import type { AudioVoice, AudioVoices } from '@wxgame/framework';
-import { AUDIO_ASSETS } from './audioAssets.js';
+import { AUDIO_ASSETS } from './data-facade.js';
 
 import {
   AUDIO_BUS_GAIN_BGM,

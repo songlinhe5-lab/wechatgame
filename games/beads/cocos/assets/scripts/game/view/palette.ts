@@ -7,8 +7,7 @@
  * art-bible §3.2 十色）。玩法与视图模型只引用索引，hex 仅在本文件与渲染层解析。
  */
 
-import { LEVELS_DATA, type BeadsLevelRaw } from '../config/levels-data';
-import { PALETTES, type BeadsPaletteEntry } from '../config/palettes-data';
+import { LEVELS_DATA, type BeadsLevelRaw, PALETTES, type BeadsPaletteEntry } from '../config/data-facade';
 import { colorIndexOfChar } from '../config/bead-charset';
 
 /** 越界 colorIdx 的中性深色兜底（原炭黑珠色，行为与 v1.39 全局表末位一致）。 */
@@ -73,8 +72,8 @@ export function getBeadPalette(slug: string): BeadsPaletteEntry | null {
  *   其它品牌档（2.6mm→16 / 10mm→64）不随渲染基尺搬家，本句约束照旧成立）。
  *   beads-studio 前端读同批生成的 `apps/beads-studio/public/brands.json` —— 两处同一真源。
  */
-export { BRANDS, getBeadBrand } from '../config/palettes-data';
-export type { BeadBrand } from '../config/palettes-data';
+export { BRANDS, getBeadBrand } from '../config/data-facade';
+export type { BeadBrand } from '../config/data-facade';
 
 // ───────────────────────────────────────────── bead inks（v1.40 关卡色板）──
 

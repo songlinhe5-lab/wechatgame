@@ -9,7 +9,7 @@
 
 export * from './config/tuning.js';
 export * from './config/levels.js';
-export * from './config/levels-data.js';
+export { LEVELS_DATA, type BeadsLevelRaw, type LevelsData } from './config/data-facade.js';
 
 export * from './entities/grid.js';
 export * from './entities/tray.js';

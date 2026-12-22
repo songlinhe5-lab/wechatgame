@@ -23,8 +23,7 @@ import {
     FLOW_CLOSE_DELTA_E_TIMING,
     FLOW_TIER_TARGETS,
 } from '../config/tuning.js';
-import { LEVELS_DATA } from '../config/levels-data.js';
-import { PALETTES } from '../config/palettes-data.js';
+import { LEVELS_DATA, PALETTES } from '../config/data-facade.js';
 import { colorIndexOfChar } from '../config/bead-charset.js';
 import { boardStats } from './level-import.js';
 import { assembleFromMisplaced, type AssembledBoard } from './misplaced-assembler.js';

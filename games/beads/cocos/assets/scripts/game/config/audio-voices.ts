@@ -17,7 +17,7 @@
  */
 
 import type { AudioVoice, AudioVoices } from '../../framework/index';
-import { AUDIO_ASSETS } from './audioAssets';
+import { AUDIO_ASSETS } from './data-facade';
 
 import {
   AUDIO_BUS_GAIN_BGM,

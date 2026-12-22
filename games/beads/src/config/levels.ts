@@ -34,8 +34,7 @@ import {
   isBeadCharsetChar,
 } from './bead-charset.js';
 import { validateSwaps, validateMisplacedGrid } from '../game/misplaced-assembler.js';
-import { LEVELS_DATA, type BeadsLevelRaw } from './levels-data.js';
-import { PALETTES } from './palettes-data.js';
+import { LEVELS_DATA, type BeadsLevelRaw, PALETTES } from './data-facade.js';
 
 export type { BeadsLevelRaw };
 

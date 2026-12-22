@@ -9,7 +9,7 @@
 
 export * from './config/tuning';
 export * from './config/levels';
-export * from './config/levels-data';
+export { LEVELS_DATA, type BeadsLevelRaw, type LevelsData } from './config/data-facade';
 
 export * from './entities/grid';
 export * from './entities/tray';
