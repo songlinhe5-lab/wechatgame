@@ -6,7 +6,11 @@
   // ripgrep / 智能体检索侧的同款规则在仓库根 `.ignore`；Cursor 索引侧在 `.cursorignore`。
   "search.exclude": {
     "**/cocos/assets/scripts/framework/**": true,
-    "**/cocos/assets/scripts/game/**": true
+    "**/cocos/assets/scripts/game/**": true,
+    // WXG-T-1369 · Wave A1：3 个自动生成数据载荷（~208k tok）；逃生舱 `rg -u --no-ignore`
+    "games/beads/src/config/levels-data.ts": true,
+    "games/beads/src/config/audioAssets.ts": true,
+    "games/beads/src/config/palettes-data.ts": true
   },
   "genie.editCode.defaultDiffViewMode": "inline-review"
 }

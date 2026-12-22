@@ -13,6 +13,8 @@
     "test": "pnpm -r run test && node --test tools/scripts/pattern-legibility.test.mjs tools/scripts/version-label.test.mjs tools/scripts/calibrate-level-timing.test.mjs tools/scripts/level-face-review.test.mjs apps/beads-studio/server.telemetry.test.mjs",
     "typecheck": "pnpm -r run typecheck",
     "check:arch": "node tools/scripts/check-architecture.mjs",
+    "arch:analyze": "node tools/scripts/analyze-beads-arch.mjs",
+    "ctx:codemap": "node tools/scripts/analyze-beads-arch.mjs --code-map --out=ctx/code-map.local.md",
     "opendata:protocol": "node tools/scripts/gen-opendata-protocol.mjs",
     "opendata:protocol:check": "node tools/scripts/gen-opendata-protocol.mjs --check",
     "check:contracts": "node tools/scripts/check-core-contracts.mjs",

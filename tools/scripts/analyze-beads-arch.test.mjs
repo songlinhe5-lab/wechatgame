@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -193,4 +193,45 @@ test('CLI：--commits=0 / 非法值 / 不存在 --src-dir 非零退出；--json 
     for (const key of REQUIRED_KEYS) assert.ok(key in parsed, `CLI JSON 缺少 ${key}`);
     assert.equal(parsed.summary.fileCount, 1);
     assert.equal(parsed.files[0].file, 'game/demo.ts');
+});
+
+test('CLI：--code-map --out=<file> 落盘且 stdout 为空；--out= 空值非零退出且不产生文件', () => {
+    const run = (args, cwd = REPO) => spawnSync(process.execPath, [SCRIPT, ...args], {
+        cwd,
+        encoding: 'utf8',
+        maxBuffer: 16 * 1024 * 1024,
+    });
+    const dir = fixture({
+        'src/game/demo.ts': 'export const DEMO = 1;\nexport function run() { return DEMO; }\n',
+    });
+    const outRoot = mkdtempSync(join(tmpdir(), 'beads-arch-out-'));
+    try {
+        const outFile = join(outRoot, 'nested', 'code-map.local.md');
+        const ok = run(['--code-map', `--out=${outFile}`, `--src-dir=${join(dir, 'src')}`]);
+        assert.equal(ok.status, 0, ok.stderr);
+        assert.equal(ok.stdout, '');
+        const written = readFileSync(outFile, 'utf8');
+        assert.ok(written.length > 0);
+        assert.match(written, /game\/demo\.ts/);
+        assert.match(written, /estimateTokens=\d+/);
+        const summaryLines = ok.stderr.trim().split('\n').filter(Boolean);
+        assert.equal(summaryLines.length, 1);
+        assert.ok(summaryLines[0].includes(outFile));
+        assert.match(summaryLines[0], /\d+ 行/);
+        assert.match(summaryLines[0], /~\d+ tok/);
+
+        const emptyCwd = join(outRoot, 'empty-cwd');
+        mkdirSync(emptyCwd, { recursive: true });
+        const bad = run(['--code-map', '--out=', `--src-dir=${join(dir, 'src')}`], emptyCwd);
+        assert.notEqual(bad.status, 0);
+        assert.match(bad.stderr, /--out/);
+        assert.deepEqual(readdirSync(emptyCwd), []);
+
+        const blank = run(['--code-map', '--out=   ', `--src-dir=${join(dir, 'src')}`], emptyCwd);
+        assert.notEqual(blank.status, 0);
+        assert.match(blank.stderr, /--out/);
+        assert.deepEqual(readdirSync(emptyCwd), []);
+    } finally {
+        rmSync(outRoot, { recursive: true, force: true });
+    }
 });

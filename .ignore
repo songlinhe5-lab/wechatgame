@@ -14,3 +14,13 @@
 # ─────────────────────────────────────────────────────────────────────────────
 games/*/cocos/assets/scripts/framework/
 games/*/cocos/assets/scripts/game/
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 检索排除（WXG-T-1369 · Wave A1）：3 个自动生成数据载荷（合计 ~208k tok）。
+#   仅排除**检索面**（ripgrep 等）；⛔ 不影响 Git / tsc / Vitest / Cocos 构建。
+# 逃生舱（显式查生成载荷时）：
+#   rg -u --no-ignore <pattern> games/beads/src/config/levels-data.ts
+# ─────────────────────────────────────────────────────────────────────────────
+games/beads/src/config/levels-data.ts
+games/beads/src/config/audioAssets.ts
+games/beads/src/config/palettes-data.ts

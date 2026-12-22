@@ -5,3 +5,9 @@
 # `.vscode/settings.json`（search.exclude，VS Code 系四 IDE）。
 games/*/cocos/assets/scripts/framework/
 games/*/cocos/assets/scripts/game/
+
+# WXG-T-1369 · Wave A1：排除 3 个自动生成数据载荷的检索/索引（~208k tok）；
+# 逃生舱同 `.ignore`：`rg -u --no-ignore <pattern> games/beads/src/config/levels-data.ts`。
+games/beads/src/config/levels-data.ts
+games/beads/src/config/audioAssets.ts
+games/beads/src/config/palettes-data.ts

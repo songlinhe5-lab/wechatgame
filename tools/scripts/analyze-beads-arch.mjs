@@ -2,17 +2,18 @@
 /**
  * analyze-beads-arch.mjs — WXG-T-1368 Phase 0 只读全仓分析与 `code-map` 原型。
  *
- * 口径：纯读盘，不写任何文件（除调用方重定向 stdout）。估算 token 统一走
+ * 口径：默认纯读盘，不写任何文件（除调用方重定向 stdout）；传 `--out=<path>` 时
+ * 将输出落盘到该路径（自动建父目录），stdout 保持为空、stderr 打 1 行摘要。估算 token 统一走
  * `tools/scripts/lib/context-tokens.mjs::estimateTokens`；`execFileSync` 显式
  * `maxBuffer: 16 * 1024 * 1024`（K-218）。不提供 `--selftest`（避 K-181 / K-189，
  * 单测独立走 `tools/scripts/analyze-beads-arch.test.mjs`）。
  *
  * 用法：
  *   node tools/scripts/analyze-beads-arch.mjs [--json] [--code-map]
- *        [--commits=<N>] [--src-dir=<path>]
+ *        [--commits=<N>] [--src-dir=<path>] [--out=<path>]
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, posix, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
@@ -626,7 +627,7 @@ export function formatBaselineSummaryMarkdown(report) {
 }
 
 function parseCli(args) {
-    const out = { json: false, codeMap: false, commits: 10, srcDir: null };
+    const out = { json: false, codeMap: false, commits: 10, srcDir: null, out: null };
     for (const arg of args) {
         if (arg === '--json') out.json = true;
         else if (arg === '--code-map') out.codeMap = true;
@@ -641,6 +642,12 @@ function parseCli(args) {
             const value = arg.slice('--src-dir='.length);
             if (!value) throw new Error('--src-dir 不能为空');
             out.srcDir = resolve(process.cwd(), value);
+        } else if (arg.startsWith('--out=')) {
+            const value = arg.slice('--out='.length);
+            if (value.trim().length === 0) {
+                throw new Error('--out 需要非空路径，用法：--out=<path>');
+            }
+            out.out = value;
         }
     }
     return out;
@@ -655,12 +662,21 @@ export function main(argv = process.argv.slice(2)) {
             return 1;
         }
         const report = analyzeBeadsSources({ rootDir: ROOT, srcDir, recentCommits: opts.commits });
+        let output;
         if (opts.json) {
-            process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+            output = `${JSON.stringify(report, null, 2)}\n`;
         } else if (opts.codeMap) {
-            process.stdout.write(formatCodeMapMarkdown(report));
+            output = formatCodeMapMarkdown(report);
         } else {
-            process.stdout.write(formatBaselineSummaryMarkdown(report));
+            output = formatBaselineSummaryMarkdown(report);
+        }
+        if (opts.out) {
+            const abs = resolve(process.cwd(), opts.out);
+            mkdirSync(dirname(abs), { recursive: true });
+            writeFileSync(abs, output, 'utf8');
+            console.error(`✅ 已写入 ${abs}（${countLines(output)} 行 / ~${estimateTokens(output)} tok）`);
+        } else {
+            process.stdout.write(output);
         }
         return 0;
     } catch (err) {

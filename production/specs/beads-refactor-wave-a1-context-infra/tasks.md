@@ -14,28 +14,28 @@
 
 ## Tasks
 
-- [ ] Task 1: `analyze-beads-arch.mjs` 支持 `--out=<path>` 与对应单测
-  - [ ] SubTask 1.1: 解析 `--out=<path>` 并实现落盘与空值报错
+- [x] Task 1: `analyze-beads-arch.mjs` 支持 `--out=<path>` 与对应单测
+  - [x] SubTask 1.1: 解析 `--out=<path>` 并实现落盘与空值报错
     - **目标文件**：`tools/scripts/analyze-beads-arch.mjs`
     - **具体改法**：在 CLI 参数解析中识别 `--out=` 前缀；空值或纯空白时向 stderr 打印报错并以非零码退出；有效值使用 `resolve(process.cwd(), val)` → `mkdirSync(dirname(abs), { recursive: true })` → `writeFileSync(abs, output, 'utf8')`，stderr 输出 1 行摘要（路径、行数、估算 tok），stdout 为空；不传 `--out` 时维持纯 stdout；更新顶部用法注释。⛔ 不加 `--selftest`。
     - **验证命令**：`node tools/scripts/analyze-beads-arch.mjs --code-map --out= && echo "SHOULD_FAIL" || echo "OK_NONZERO"`
-  - [ ] SubTask 1.2: 补 `--out=` 正常落盘与空值拒收单测
+  - [x] SubTask 1.2: 补 `--out=` 正常落盘与空值拒收单测
     - **目标文件**：`tools/scripts/analyze-beads-arch.test.mjs`
     - **具体改法**：使用 `os.tmpdir()` 临时目录 + 子进程调用：① `--code-map --out=<tmpFile>` 断言退出码 0、文件存在非空、stdout 为空、stderr 有 1 行摘要；② `--out=` 断言退出码非零且 stderr 含 `--out`。
     - **验证命令**：`node --test tools/scripts/analyze-beads-arch.test.mjs`
 
-- [ ] Task 2: 根 `package.json` 脚本与四端检索排除配置
-  - [ ] SubTask 2.1: 注册 `arch:analyze` 与 `ctx:codemap`
+- [x] Task 2: 根 `package.json` 脚本与四端检索排除配置
+  - [x] SubTask 2.1: 注册 `arch:analyze` 与 `ctx:codemap`
     - **目标文件**：`package.json`
     - **具体改法**：在 `scripts` 添加 `"arch:analyze": "node tools/scripts/analyze-beads-arch.mjs"` 与 `"ctx:codemap": "node tools/scripts/analyze-beads-arch.mjs --code-map --out=ctx/code-map.local.md"`，不改其他脚本与依赖。
     - **验证命令**：`pnpm run ctx:codemap && test -s ctx/code-map.local.md`
-  - [ ] SubTask 2.2: 更新 `.ignore`、`.cursorignore`、`.vscode/settings.json` 与 `.gitignore`
+  - [x] SubTask 2.2: 更新 `.ignore`、`.cursorignore`、`.vscode/settings.json` 与 `.gitignore`
     - **目标文件**：`.ignore`、`.cursorignore`、`.vscode/settings.json`、`.gitignore`
     - **具体改法**：前三者在现有 `cocos/assets/scripts/...` 规则下追加 3 条生成载荷路径（`games/beads/src/config/levels-data.ts`、`games/beads/src/config/audioAssets.ts`、`games/beads/src/config/palettes-data.ts`），`.ignore` 与 `.cursorignore` 标注 `WXG-T-1369` 及 `rg -u --no-ignore` 逃生舱；`.vscode/settings.json` **仅**追加进 `search.exclude`（不动 `files.exclude` 和 `genie.editCode.defaultDiffViewMode`）；`.gitignore` 末尾追加 `ctx/code-map.local.md`（不忽略 3 个生成载荷）。
     - **验证命令**：`git status --short ctx/code-map.local.md && rg -l "LEVELS_DATA" games/beads/src/config/ ; rg -u --no-ignore -l "LEVELS_DATA" games/beads/src/config/levels-data.ts`
 
-- [ ] Task 3: 全量自验与收尾回传
-  - [ ] SubTask 3.1: 跑通 ignore 自测、工具单测与全量门禁
+- [x] Task 3: 全量自验与收尾回传
+  - [x] SubTask 3.1: 跑通 ignore 自测、工具单测与全量门禁
     - **目标文件**：`production/specs/beads-refactor-wave-a1-context-infra/checklist.md`
     - **具体改法**：逐项核验并勾选 `checklist.md` 中已验证项；确认 `git diff --name-only` 严格落在 `spec.md §4` 白名单内（除并发脏件 `games/beads/package.json` 不触碰不暂存）。
     - **验证命令**：`pnpm run ctx:ignore:selftest && node --test tools/scripts/analyze-beads-arch.test.mjs && pnpm run verify`

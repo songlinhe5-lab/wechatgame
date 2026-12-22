@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "1f7dea0609f78bb029301c23e0fbaf9bb5d31875bac3c21a0989301d7f74de08",
+      "sha256": "d773999fc69d32b418993c92033d21f18b4375bb6211e17bcc76312d613b8d40",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 663649 17636 normal",
+          "summary": "1 production/TASKS-DETAIL.md 664036 17636 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "e6fb6c7021e9477e6b1cb5076b9128f3615d8d72ac83b7e6480c40a10b4899b1",
+      "sha256": "cb10fe1b7fbc2978f79bf5aa31804dadf4b39012aae7b312bf2bf40b47a14f95",
       "tier": "normal",
       "sections": [
         {
@@ -849,7 +849,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 644 行 / 207215 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 644 行 / 207288 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1168,7 +1168,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17636 行 / 663649 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17636 行 / 664036 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -84145,9 +84145,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 663649,
+      "tokens": 664036,
       "lines": 17636,
-      "sha256": "7dfdf46d07113d2846c5dc241b61a644eebd64df90ad4c435ff86970682b6411",
+      "sha256": "9b1d0cdcd246a09537b238311407a228c63d7a09e34e216b53d05ea34d13bcfb",
       "tier": "normal",
       "sections": [
         {
@@ -84155,7 +84155,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 17637,
-          "tokens": 663632,
+          "tokens": 664019,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105890,7 +105890,7 @@
           "level": 2,
           "startLine": 17614,
           "endLine": 17621,
-          "tokens": 350,
+          "tokens": 737,
           "summary": "目标与范围：架构重构 Wave A · A1 · 上下文检索隔离与本地 Code Map 工具化（类型：context-",
           "keywords": [
             "WXG",
@@ -105933,9 +105933,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 207215,
+      "tokens": 207288,
       "lines": 644,
-      "sha256": "9246b26dd7c6a69ac2048bfc10c38323bc5b61e8dc51fddafa8add4f4691ac61",
+      "sha256": "93a7a243ca15d5cd6a7e5a42ff650e04c6c54f5eb7b72e5d17e5011db92af4ef",
       "tier": "hot",
       "sections": [
         {
@@ -105943,7 +105943,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 645,
-          "tokens": 207206,
+          "tokens": 207279,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -162337,9 +162337,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-a1-context-infra/checklist.md",
-      "tokens": 617,
+      "tokens": 633,
       "lines": 29,
-      "sha256": "1c347e2a8495ddbf5de70c70de0d911f476cdb82da64bd2b38434347384039e9",
+      "sha256": "c98203025690c9ad6e37d06580f18fda5866833864ff7591a8afe610a2bf4bcd",
       "tier": "normal",
       "sections": [
         {
@@ -162347,7 +162347,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 30,
-          "tokens": 595,
+          "tokens": 611,
           "summary": "关联：production/specs/beads-refactor-wave-a1-context-infra/spe",
           "keywords": [
             "Checklist",
@@ -162364,7 +162364,7 @@
           "startLine": 5,
           "endLine": 10,
           "tokens": 134,
-          "summary": "[ ] 全部修改文件严格落在 spec.md §4 白名单内（7 个目标文件 + tasks.md/checklist.",
+          "summary": "[x] 全部修改文件严格落在 spec.md §4 白名单内（7 个目标文件 + tasks.md/checklist.",
           "keywords": [
             "§4",
             "spec",
@@ -162379,7 +162379,7 @@
           "startLine": 11,
           "endLine": 17,
           "tokens": 125,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -162394,7 +162394,7 @@
           "startLine": 18,
           "endLine": 25,
           "tokens": 160,
-          "summary": "[ ] node --test tools/scripts/analyze-beads-arch.test.mjs 全绿",
+          "summary": "[x] node --test tools/scripts/analyze-beads-arch.test.mjs 全绿",
           "keywords": [
             "node",
             "test",
@@ -162409,8 +162409,8 @@
           "level": 2,
           "startLine": 26,
           "endLine": 30,
-          "tokens": 101,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "tokens": 117,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -162668,7 +162668,7 @@
       "path": "production/specs/beads-refactor-wave-a1-context-infra/tasks.md",
       "tokens": 1388,
       "lines": 50,
-      "sha256": "806b1b956b883593440c5b2a7d03203f006f3f82482d6d683b3871ac26a93a7f",
+      "sha256": "e221549b4ab48e3e0679b5820cf7e15997e353b9f38e6a50300715c163e6bbd5",
       "tier": "normal",
       "sections": [
         {
@@ -162709,7 +162709,7 @@
           "startLine": 15,
           "endLine": 42,
           "tokens": 907,
-          "summary": "[ ] Task 1: analyze-beads-arch.mjs 支持 --out=<path> 与对应单测",
+          "summary": "[x] Task 1: analyze-beads-arch.mjs 支持 --out=<path> 与对应单测",
           "keywords": [
             "Tasks",
             "Task",
