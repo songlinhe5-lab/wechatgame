@@ -22,4 +22,5 @@
 - [x] 回传完整工具调用报告表与 `git diff --stat`
 
 ## `[R]` 人工 / 编辑器待办（未上机前禁止勾选！）
-- [ ] `[R]` Cocos Creator 3.8.8 GUI 自动生成 `games/beads/cocos/assets/scripts/game/game/beads-game/powerup-coordinator.ts.meta`（`K-255`）
+- [x] `[R]` Cocos Creator 3.8.8 GUI 自动生成 `games/beads/cocos/assets/scripts/game/game/beads-game/powerup-coordinator.ts.meta`（`K-255`）
+  - 已上机签发（2026-12-23）：`ver 4.0.24` / `importer typescript` / `uuid 3edaa82d-8ac1-456d-af57-6eb79da997d0`，已登记于 `cocos/library/.assets-info.json` 且全工程唯一；⛔ 非脚本伪造（`sync-framework-to-cocos.mjs` 明确不产 `.meta`）。

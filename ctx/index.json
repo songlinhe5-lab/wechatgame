@@ -167806,17 +167806,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-c5-game-powerups/checklist.md",
-      "tokens": 496,
-      "lines": 25,
-      "sha256": "c617c8ad222946bbb3609c941501cac36f0cc3f6db9a833fc8ad4f1e482ddd2c",
+      "tokens": 571,
+      "lines": 26,
+      "sha256": "fddadb6c084d5147b46b30870dc9fae779b404f6de5973159439e6d6d4ee1a9c",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§自检清单：Wave C5 · `beads-game.ts` 剥离道具协调器 `powerup-coordinator.ts`（`WXG-T-1384`）",
           "level": 1,
           "startLine": 1,
-          "endLine": 26,
-          "tokens": 465,
+          "endLine": 27,
+          "tokens": 541,
           "summary": "Base Commit：8af7e371140eb167962217d1c8e3e8984ba4c6bf",
           "keywords": [
             "beads-game.ts",
@@ -167877,9 +167877,9 @@
           "anchor": "§`[R]` 人工 / 编辑器待办（未上机前禁止勾选！）",
           "level": 2,
           "startLine": 24,
-          "endLine": 26,
-          "tokens": 38,
-          "summary": "[ ] [R] Cocos Creator 3.8.8 GUI 自动生成 games/beads/cocos/asset",
+          "endLine": 27,
+          "tokens": 114,
+          "summary": "[x] [R] Cocos Creator 3.8.8 GUI 自动生成 games/beads/cocos/asset",
           "keywords": [
             "[R]",
             "Cocos",
