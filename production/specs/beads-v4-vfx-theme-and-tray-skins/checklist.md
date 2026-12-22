@@ -73,6 +73,11 @@ pnpm run verify
 | `node tools/scripts/check-frozen-values.mjs --game=beads` | PASS | EXIT 0；`STATUS: OK`（§3 / 落码 / 下游文档三方零不一致；含既有 SKIP 项，非已验） | 未改 `systems-index.md §3` |
 | `node tools/scripts/check-assets.mjs` | PASS | EXIT 0；`STATUS: OK`；beads 投放件 95 件 / 2060.8 KB；装载路径 95；孤儿 0 / 断链 0 / 死登记 0；自检 3 组 PASS | 0 PNG / 0 新音效 |
 | `pnpm run verify` | PASS | **27/27 PASS**（PASS 27 / WARN 0 / SKIP 0 / FAIL 0，EXIT 0）：typecheck PASS；test PASS（framework 69 files / 802 tests；breakout 12 / 239；beads 211 files / 3346 passed + 7 skipped）；`check:cocos-mask` PASS | 首跑曾 25 PASS / 2 FAIL（typecheck 2 处新测试未用符号已删；test 16 条旧 settings 字面量夹具失败经用户授权扩单 3 测试文件后复跑全绿）；未触发 K-243 披露条件 |
+| 返工 `pnpm run framework:sync` | PASS | beads 写入 3 / 未变 304 / 删除 0（`play-page.ts` / `skins-content.ts` / `beads-shell.ts` 镜像）；breakout 写入 0 | T-Fix-01..03 |
+| 返工定向 Vitest 6 套件 | PASS | 6 files / **117 tests passed**：vfx-theme-and-tray-skins 33、beads-shell 32、play-page 16、ui-golden 15、bead-style-seal 12、skins-dual-tab 9 | S3 新增层序断言、S6 新增非重叠几何断言 |
+| 返工定向 Vitest 其余 4 套件 | PASS | 4 files / **75 tests passed**：meta-state 27、stamps-and-daily-prep 21、table-mats 14、cloud-sync 13 | 10 套件合计 192 用例全绿 |
+| 返工 `pnpm run framework:sync:check` | PASS | EXIT 0；beads（framework 128 + game 179）、breakout（framework 128 + game 16）拷贝件与源码一致 | — |
+| 返工 `pnpm run typecheck` | PASS | 3 workspace projects 全通过（framework / beads / breakout） | — |
 
 ## 6. `[R]` 真机目检挂单（待物理机扫码复验）
 - [ ] `[R]` 真机目检装扮馆 3 页签「珠面 / 台面垫 / 光效托盘」宽度、中文换行与 2 页分页器

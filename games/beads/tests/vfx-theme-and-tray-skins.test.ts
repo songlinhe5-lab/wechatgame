@@ -25,6 +25,7 @@ import {
     RenderModelBuilder,
     Viewport,
     createRng,
+    polygonVertices,
     type DrawCommand,
     type EventMap,
     type GameServices,
@@ -541,6 +542,64 @@ describe('WXG-T-1357 S3 —— 非默认 4 套程序化托盘皮肤（0 PNG）�
             );
             expect(trayBlits, `${theme.id} 不应有托盘 9s blit`).toHaveLength(0);
         }
+    });
+
+    it('有珠槽深墨细环层序：圆环位于内槽底矩形之后，且严格早于同一槽位珠体绘制命令', () => {
+        const base = baseSnap();
+        const theme = vfxThemeById('window-sakura')!;
+        const slots: Snap['traySlots'] = [
+            { state: 'holding', colorIdx: 1 },
+            ...freeSlots(Math.max(0, base.traySlots.length - 1)),
+        ];
+        const snap: Snap = {
+            ...base,
+            vfxThemeId: theme.id,
+            traySlots: slots,
+            trayCanExpand: false,
+            trayExpandProgress: 0,
+            trayExpandFromRows: 0,
+            reduceMotion: false,
+        };
+        const model = render(snap);
+        const cmds = model.commands;
+        const rings = cmds
+            .map((c, i) => ({ c, i }))
+            .filter(
+                (e): e is { c: CircleCmd; i: number } => e.c.kind === 'circle'
+                    && e.c.stroke === withAlpha(theme.traySlotRing, 0.28)
+                    && e.c.lineWidth === 1.5
+                    && Math.abs(e.c.r - TRAY_SLOT * 0.46) < 1e-9,
+            );
+        expect(rings).toHaveLength(slots.length);
+        const wellIdx = cmds.findIndex(
+            (c) => c.kind === 'rect'
+                && c.fill === theme.trayInnerWell
+                && c.stroke === theme.trayOuterBorder
+                && c.lineWidth === 2
+                && c.radius === 14,
+        );
+        expect(wellIdx).toBeGreaterThanOrEqual(0);
+
+        let checked = 0;
+        for (const { c: ring, i: ringIdx } of rings) {
+            // facet-4 四枚刻面 polygon 的首顶点 = 该珠中心（原点是格心）⇒ 同槽位珠体命令。
+            const beadIndices: number[] = [];
+            for (let i = 0; i < cmds.length; i += 1) {
+                const cmd = cmds[i]!;
+                if (cmd.kind !== 'polygon') continue;
+                const verts = polygonVertices(model, cmd);
+                if (Math.abs(verts[0]! - ring.x) < 1e-6 && Math.abs(verts[1]! - ring.y) < 1e-6) {
+                    beadIndices.push(i);
+                }
+            }
+            if (beadIndices.length === 0) continue;
+            checked += 1;
+            expect(ringIdx, '槽环应位于内槽底矩形之后').toBeGreaterThan(wellIdx);
+            for (const bi of beadIndices) {
+                expect(ringIdx, '槽环下标应严格小于同一槽位珠体命令下标').toBeLessThan(bi);
+            }
+        }
+        expect(checked, '应定位到恰一个含珠槽位').toBe(1);
     });
 
     it('扩容：24 槽 expandFromRows=1 时 panelH 从 1 行高展开至 2 行高，p=1 槽环 24 枚，中间帧介于两行高之间', () => {
@@ -1215,10 +1274,30 @@ describe('WXG-T-1357 S6 —— S12 良工 9 折券发券 / 三类装扮 9 折核
         openSkins(rBead.shell);
         expect(tapButton(rBead.shell, 'skins', 'skin-tap', 1, 'buy', 'bead-style', 0)).toBe(true);
         expect(rBead.shell.overlay).toBe('skin-confirm');
-        texts = textsOf(settledFrame(rBead.shell));
+        const beadFrame = settledFrame(rBead.shell);
+        texts = textsOf(beadFrame);
         expect(texts).toContain(`原价 ${beadPrice} → 9折实付 ${discountedCosmeticPrice(beadPrice, true)} 豆`);
         expect(texts).toContain('原价 200 → 9折实付 180 豆');
         expect(texts).toContain('已启用良工 9 折券（余 1 张）');
+        // `[T-Fix-02]` 珠面 9 折确认页纵深非重叠几何断言 + 新锚位校验。
+        const beadTextCmds = beadFrame.filter(
+            (c): c is Extract<DrawCommand, { kind: 'text' }> => c.kind === 'text',
+        );
+        const textCmdWith = (needle: string) => {
+            const found = beadTextCmds.find((c) => c.text.includes(needle));
+            if (!found) throw new Error(`未找到确认页文案：${needle}`);
+            return found;
+        };
+        const promptCmd = textCmdWith('9折实付');
+        const discountCmd = textCmdWith('已启用良工 9 折券');
+        const trialCmd = textCmdWith('看视频免费试用 1 局');
+        expect(promptCmd.y - discountCmd.y, '提示行与 9 折副行净空').toBeGreaterThanOrEqual(28);
+        expect(discountCmd.y - trialCmd.y, '9 折副行与试用余量行净空').toBeGreaterThanOrEqual(24);
+        const beadContent = computeDialogLayout('medium', 3, false).content;
+        expect(textCmdWith(beadStyleLabel(beadId)).y).toBeCloseTo(beadContent.y + beadContent.h * 0.51, 6);
+        expect(promptCmd.y).toBeCloseTo(beadContent.y + beadContent.h * 0.35, 6);
+        expect(discountCmd.y).toBeCloseTo(beadContent.y + beadContent.h * 0.21, 6);
+        expect(trialCmd.y).toBeCloseTo(beadContent.y + beadContent.h * (24 / 256), 6);
         expect(tapButton(rBead.shell, 'skin-confirm', 'skin-confirm-ok', undefined, 'buy', 'bead-style')).toBe(true);
         expect(rBead.shell.meta!.coins).toBe(1000 - discountedCosmeticPrice(beadPrice, true));
         expect(rBead.shell.meta!.coins).toBe(820);
@@ -1256,9 +1335,25 @@ describe('WXG-T-1357 S6 —— S12 良工 9 折券发券 / 三类装扮 9 折核
         const rBead = rig({ seedMeta: { ...QUIET_SEED, coins: 1000, stampDiscountTickets: 0 } });
         openSkins(rBead.shell);
         expect(tapButton(rBead.shell, 'skins', 'skin-tap', 1, 'buy', 'bead-style', 0)).toBe(true);
-        const beadTexts = textsOf(settledFrame(rBead.shell));
+        const beadZeroFrame = settledFrame(rBead.shell);
+        const beadTexts = textsOf(beadZeroFrame);
         expect(beadTexts).toContain('确定消耗 200 豆子解锁该豆面吗？');
         expect(beadTexts.some((t) => t.includes('9折') || t.includes('良工') || t.includes('原价'))).toBe(false);
+        // `[T-Fix-02]` 0 券态原锚位不变（0.43 / 0.27 + 试用行旧比例）。
+        const beadIdZero = skinHallStyleIds()[1]!;
+        const beadZeroCmds = beadZeroFrame.filter(
+            (c): c is Extract<DrawCommand, { kind: 'text' }> => c.kind === 'text',
+        );
+        const beadZeroContent = computeDialogLayout('medium', 3, false).content;
+        const zeroNameCmd = beadZeroCmds.find((c) => c.text === beadStyleLabel(beadIdZero));
+        const zeroPromptCmd = beadZeroCmds.find((c) => c.text === '确定消耗 200 豆子解锁该豆面吗？');
+        const zeroTrialCmd = beadZeroCmds.find((c) => c.text.includes('看视频免费试用 1 局'));
+        expect(zeroNameCmd).toBeDefined();
+        expect(zeroPromptCmd).toBeDefined();
+        expect(zeroTrialCmd).toBeDefined();
+        expect(zeroNameCmd!.y).toBeCloseTo(beadZeroContent.y + beadZeroContent.h * 0.43, 6);
+        expect(zeroPromptCmd!.y).toBeCloseTo(beadZeroContent.y + beadZeroContent.h * 0.27, 6);
+        expect(zeroTrialCmd!.y).toBeCloseTo(beadZeroContent.y + beadZeroContent.h * (24 / 256), 6);
         expect(tapButton(rBead.shell, 'skin-confirm', 'skin-confirm-ok', undefined, 'buy', 'bead-style')).toBe(true);
         expect(rBead.shell.meta!.coins).toBe(1000 - 200);
         expect(rBead.shell.meta!.stampDiscountTickets).toBe(0);

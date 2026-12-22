@@ -3234,6 +3234,14 @@ function drawTray(
             // 珠（矢量）与槽沿（rim ≡ 珠轮廓）在容器 Graphics 通道压其上，绘制序不变。
             trayFilledSocketOpts,
         );
+        // `[WXG-T-1357 · spec §2.6]` 非默认主题解锁行槽位深墨细环（随 rowAlpha 渐显）。
+        // `[T-Fix-01]` 层序：内槽之后、珠体与分离影之前（避免槽环压画在珠面上）。
+        if (!theme.isClassic && !dashed) {
+            builder.circle(cx, cy, TRAY_SLOT * 0.46, {
+                stroke: withAlpha(theme.traySlotRing, 0.28),
+                lineWidth: 1.5,
+            });
+        }
         // [WXG-T-242 · 2026-10-04 用户裁「阴影要加深、凸显被选中的效果」] 托盘**补分离影**。
         //
         // ⚠ 病灶：托盘抬起**原本没有任何分离影**（全仓仅盘面一处 `drawLiftBeadShadow` 调用）
@@ -3378,13 +3386,6 @@ function drawTray(
                     lineWidth: 1,
                 });
             }
-        }
-        // `[WXG-T-1357 · spec §2.6]` 非默认主题解锁行槽位深墨细环（随 rowAlpha 渐显）。
-        if (!theme.isClassic && !dashed) {
-            builder.circle(cx, cy, TRAY_SLOT * 0.46, {
-                stroke: withAlpha(theme.traySlotRing, 0.28),
-                lineWidth: 1.5,
-            });
         }
         if (rowFaded) builder.resetAlpha();
     }

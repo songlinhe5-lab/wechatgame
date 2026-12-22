@@ -750,11 +750,23 @@ function drawSkinConfirmContentLeg(
     const cx = content.x + content.w / 2;
     const h = content.h;
 
+    // 豆面 / 台面垫 / 光效托盘名称 + 确认提示文案
+    const price = matSkin !== null
+        ? SKIN_PRICES_COINS[matSkin.id]
+        : vfxTheme !== null ? VFX_THEME_PRICES_COINS[vfxTheme.id] : BEAD_STYLE_PRICES_COINS[styleId];
+    // `[WXG-T-1357]` S12 良工 9 折券：仅 buy 态且券余额 > 0 时展示实付价；余额 0 与现网逐字一致。
+    const tickets = data.stampDiscountTickets ?? 0;
+    const discountEligible = isBuy && price !== undefined && tickets > 0;
+    const net = discountEligible ? discountedCosmeticPrice(price, true) : price;
+
     // `[WXG-T-1191 · T-Fix-03]` buy 态底部多一行试用余量提示 ⇒ 三件内容锚位整体上移避让
     // （比例档 = 旧值逐字，⛔ 不动金样语义）；台面垫 / 光效托盘确认页无试用行 ⇒ 另取居中节奏。
-    const beadsY = content.y + h * (isMat || isVfx ? 0.70 : (isBuy ? 0.72 : 0.64));
-    const nameY = content.y + h * (isMat || isVfx ? 0.39 : (isBuy ? 0.43 : 0.30));
-    const promptY = content.y + h * (isMat || isVfx ? 0.21 : (isBuy ? 0.27 : 0.14));
+    // `[WXG-T-1357 · T-Fix-02]` 仅珠面买断且 9 折券生效（`discountEligible`）分支重排五件锚位，
+    // ⛔ 不动 `discountEligible === false` 的任何坐标（0 券态逐字节零漂移）。
+    const beadDiscount = !isMat && !isVfx && discountEligible;
+    const beadsY = content.y + h * (isMat || isVfx ? 0.70 : (beadDiscount ? 0.77 : (isBuy ? 0.72 : 0.64)));
+    const nameY = content.y + h * (isMat || isVfx ? 0.39 : (beadDiscount ? 0.51 : (isBuy ? 0.43 : 0.30)));
+    const promptY = content.y + h * (isMat || isVfx ? 0.21 : (beadDiscount ? 0.35 : (isBuy ? 0.27 : 0.14)));
 
     if (vfxTheme !== null) {
         // `[WXG-T-1357]` 放大程序化双层光效托盘预览（`content` 已随 `geo` 换算 ⇒ 以已换算坐标直绘）
@@ -799,13 +811,6 @@ function drawSkinConfirmContentLeg(
     }
 
     // 豆面 / 台面垫 / 光效托盘名称 + 确认提示文案
-    const price = matSkin !== null
-        ? SKIN_PRICES_COINS[matSkin.id]
-        : vfxTheme !== null ? VFX_THEME_PRICES_COINS[vfxTheme.id] : BEAD_STYLE_PRICES_COINS[styleId];
-    // `[WXG-T-1357]` S12 良工 9 折券：仅 buy 态且券余额 > 0 时展示实付价；余额 0 与现网逐字一致。
-    const tickets = data.stampDiscountTickets ?? 0;
-    const discountEligible = isBuy && price !== undefined && tickets > 0;
-    const net = discountEligible ? discountedCosmeticPrice(price, true) : price;
     const unlockWord = vfxTheme !== null ? '该光效托盘' : matSkin !== null ? '该台面垫' : '该豆面';
     const prompt = isBuy && price !== undefined
         ? (discountEligible
@@ -833,7 +838,7 @@ function drawSkinConfirmContentLeg(
 
     // `[WXG-T-1357]` 9 折券副行（仅券余额 > 0 的购买态；余额 0 不渲染任何节点）。
     if (discountEligible) {
-        builder.text(cx, content.y + h * (isMat || isVfx ? 0.10 : 0.17), `已启用良工 9 折券（余 ${tickets} 张）`, {
+        builder.text(cx, content.y + h * (isMat || isVfx ? 0.10 : 0.21), `已启用良工 9 折券（余 ${tickets} 张）`, {
             fill: GOLD_ACCENT,
             font: frameFont(geo, UI_FONT.cell),
             align: 'center',

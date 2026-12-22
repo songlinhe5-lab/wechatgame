@@ -89,7 +89,7 @@
 
 ## Review Fix Queue
 
-### T-Fix-01（P1）— 修复非默认主题托盘有珠槽深墨细环层序压珠
+### [x] T-Fix-01（P1）— 修复非默认主题托盘有珠槽深墨细环层序压珠
 - **级别**：P1（违背 `spec.md §2.6` 层序约束，会导致槽环压画在珠面与抬起珠下沿之上）
 - **目标文件**：
   - `games/beads/src/view/play-page.ts`
@@ -104,7 +104,7 @@
   pnpm --filter @wxgame/beads exec vitest run tests/vfx-theme-and-tray-skins.test.ts tests/play-page.test.ts tests/ui-golden.test.ts tests/bead-style-seal.test.ts
   ```
 
-### T-Fix-02（P1）— 修复珠面买断 9 折确认页文字纵向重叠
+### [x] T-Fix-02（P1）— 修复珠面买断 9 折确认页文字纵向重叠
 - **级别**：P1（UI 文本叠字缺陷：`UI_FONT.cell` 9 折券副行与试用余量行纵向重叠 `2.5px`，含阴影 `4.5px`，且距提示行仅 `0.6px`）
 - **目标文件**：
   - `games/beads/src/view/skins-content.ts`
@@ -125,7 +125,7 @@
   pnpm --filter @wxgame/beads exec vitest run tests/vfx-theme-and-tray-skins.test.ts tests/skins-dual-tab.test.ts tests/beads-shell.test.ts
   ```
 
-### T-Fix-03（P2 · 顺收）— 统一 `setVfxThemeOwnedResolver` 缺失 `meta` 回落口径
+### [x] T-Fix-03（P2 · 顺收）— 统一 `setVfxThemeOwnedResolver` 缺失 `meta` 回落口径
 - **级别**：P2（口径不一致：`beads-shell.ts:792` 回落 `?? false`，与同段 `ownsVfxTheme` L789 `?? true`、`setSkinOwnedResolver(ownsBeadStyle)`、`setTableMatOwnedResolver(ownsSkin)` 及 `skin-tap` L2571 `!m || m.ownsVfxTheme(theme.id)` 分叉）
 - **目标文件**：
   - `games/beads/src/game/beads-shell.ts`

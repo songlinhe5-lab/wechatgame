@@ -169505,17 +169505,17 @@
     },
     {
       "path": "production/specs/beads-v4-vfx-theme-and-tray-skins/checklist.md",
-      "tokens": 2275,
-      "lines": 81,
-      "sha256": "67df76d645dc5fa8970253a466be190086f61282076dcdc0fd6fddbee759b4bc",
+      "tokens": 2521,
+      "lines": 86,
+      "sha256": "4ca4848aa04d8f013197b4be56660fa7c8bb72e7351d7dfc90fa768b8fe6ac24",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG-T-1357 验收核对单（Wave 4 · 程序化 `VfxTheme` 与托盘皮肤 + S12 良工 9 折券）",
           "level": 1,
           "startLine": 1,
-          "endLine": 82,
-          "tokens": 2244,
+          "endLine": 87,
+          "tokens": 2491,
           "summary": "Base Commit：a25796d87a3e09314a59351dffde8105c2fe27a7",
           "keywords": [
             "VfxTheme",
@@ -169586,8 +169586,8 @@
           "anchor": "§5 执行端回填：工具调用报告表",
           "level": 2,
           "startLine": 66,
-          "endLine": 76,
-          "tokens": 577,
+          "endLine": 81,
+          "tokens": 823,
           "summary": "pnpm run framework:sync PASS beads 写入 20 / 未变 287 / 删除 0；bre",
           "keywords": [
             "pnpm",
@@ -169601,8 +169601,8 @@
         {
           "anchor": "§6 `[R]` 真机目检挂单（待物理机扫码复验）",
           "level": 2,
-          "startLine": 77,
-          "endLine": 82,
+          "startLine": 82,
+          "endLine": 87,
           "tokens": 154,
           "summary": "[ ] [R] 真机目检装扮馆 3 页签「珠面 / 台面垫 / 光效托盘」宽度、中文换行与 2 页分页器",
           "keywords": [
@@ -169863,9 +169863,9 @@
     },
     {
       "path": "production/specs/beads-v4-vfx-theme-and-tray-skins/tasks.md",
-      "tokens": 3001,
+      "tokens": 3004,
       "lines": 137,
-      "sha256": "bd41517cc484769047c7f3c3a9b7add38ccd06691ba6bae0443d537dcba9f1b2",
+      "sha256": "0fbccdb5f9ea8a1916a03f2473898ac5dce62f7d3dc26495e7ad2af4ee15c1d8",
       "tier": "normal",
       "sections": [
         {
@@ -169873,7 +169873,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 138,
-          "tokens": 2969,
+          "tokens": 2972,
           "summary": "Base Commit：a25796d87a3e09314a59351dffde8105c2fe27a7",
           "keywords": [
             "VfxTheme",
@@ -169971,7 +169971,7 @@
           "level": 2,
           "startLine": 90,
           "endLine": 138,
-          "tokens": 1047,
+          "tokens": 1050,
           "summary": "",
           "keywords": [
             "Review",
@@ -169980,7 +169980,7 @@
           ]
         },
         {
-          "anchor": "§T-Fix-01（P1）— 修复非默认主题托盘有珠槽深墨细环层序压珠",
+          "anchor": "§[x] T-Fix-01（P1）— 修复非默认主题托盘有珠槽深墨细环层序压珠",
           "level": 3,
           "startLine": 92,
           "endLine": 106,
@@ -169996,7 +169996,7 @@
           ]
         },
         {
-          "anchor": "§T-Fix-02（P1）— 修复珠面买断 9 折确认页文字纵向重叠",
+          "anchor": "§[x] T-Fix-02（P1）— 修复珠面买断 9 折确认页文字纵向重叠",
           "level": 3,
           "startLine": 107,
           "endLine": 127,
@@ -170012,7 +170012,7 @@
           ]
         },
         {
-          "anchor": "§T-Fix-03（P2 · 顺收）— 统一 `setVfxThemeOwnedResolver` 缺失 `meta` 回落口径",
+          "anchor": "§[x] T-Fix-03（P2 · 顺收）— 统一 `setVfxThemeOwnedResolver` 缺失 `meta` 回落口径",
           "level": 3,
           "startLine": 128,
           "endLine": 138,

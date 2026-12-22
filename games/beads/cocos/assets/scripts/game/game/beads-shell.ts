@@ -792,7 +792,7 @@ export class BeadsShell implements Game {
         const ownsVfxTheme = (vfxThemeId: string): boolean => this.meta?.ownsVfxTheme(vfxThemeId) ?? true;
         setSkinOwnedResolver(ownsBeadStyle);
         setTableMatOwnedResolver(ownsSkin);
-        setVfxThemeOwnedResolver((vfxThemeId: string) => this.meta?.ownsVfxTheme(vfxThemeId) ?? false);
+        setVfxThemeOwnedResolver(ownsVfxTheme);
         this.play = new BeadsGame({
             // EP12-S8：shell 级 palette 选项真正下传 play（此前只作用于菜单侧的独立副本，
             // 与 play 各持一份；收编单源后默认肤 tokens = DEFAULT_PALETTE，缺省行为不变）。
