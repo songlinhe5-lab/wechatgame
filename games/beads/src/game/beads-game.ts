@@ -40,6 +40,7 @@
  *  - `snapshot-projection.ts`   快照投影：权威态 → `BeadsSnapshot` 原地写回（无状态，`_syncSnapshot` 逐帧委派）。
  *  - `menu-projection.ts`       菜单快照投影（只读投影，无状态）。
  *  - `solver-fx-queue.ts`       解环器表现队列（G2′ 起播 / 逐帧推进 / 落座格登记）。
+ *  - `powerup-coordinator.ts`   道具与解环器协调（老三件 + 定格沙漏的双腿闸门 / S6 输入装配 / 相 B 归位）。
  *  投影之外另有**组装层** `../ui/play-binding.ts`（WXG-T-420 T9）：快照 → `buildBeadsView` 的
  *  绑定在此，`game/` 不再运行时引 `view/`。
  *  留在本类：状态机（`_buildStateMachine`）、托盘锚归位裁决（`_placeSelected`）、
@@ -62,7 +63,7 @@ import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../config/ad-placement
 // `[WXG-T-1222]` 包 3：fail / 购买确认弹窗 Q 弹入场时长（与面板族同源）。
 import { PANEL_IN_MS } from '../config/tuning.js';
 
-import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_DAILY_LIMIT, ASSIST_AD_EXHAUSTED_HINT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_TRAY_LAND, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL, AUDIO_TRAY_LAND_FIRST_RATE, AUDIO_TRAY_LAND_LAST_RATE, AUDIO_TRAY_LAND_MIN_INTERVAL, DEFAULT_TUNING, DESIGN_H, DESIGN_W, ERROR_HINT_BLIND_STREAK, ERROR_HINT_WRONG_STREAK, FLOW_COMBO_BONUS_SEC_LV3, FLOW_COMBO_BONUS_SEC_LV4, FLOW_COMBO_MILESTONE_BONUS_SEC, FLOW_COMBO_MILESTONE_STEP, FLOW_COMBO_RETRIEVE_EXTEND_RATIO, FLOW_COMBO_TIERS, HOURGLASS_THAW_WARN_S, IDLE_HINT_DELAY_MS, IMPACT_TIER_BIG_MIN, IRON_STAGE1_MS, LOCATE_HINT_RECT, PANORAMA_SHOW_DELTA, POWERUP_BUY_DENIED_HINT, POWERUP_CAST_FREEZE_MAX_PER_LEVEL, POWERUP_CAST_FREEZE_S, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SMART_URGENT_FREE_SLOTS, STAGE_BONUS_TIME, TRAY_BASE_SLOTS, TRAY_COLS, URGENT_VISUAL_HYSTERESIS_S, visualUrgentThresholdSec, trayLayout, arcRangeOfLevel, bgmClipForTier, calmSecondsFor, clockTierMultiplier, computeClearStars, computeFlowBeatPoints, computeNormalLevelScore, flowComboMultiplierForTier, flowComboTierForStreak, flowComboWindowForTier, gridLayoutFor, hourglassFreezeSeconds, hitGridCell, isBossLevelId, levelDifficultyMultiplier, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeCadenceForBatch, placeVolumeForRate, reviveBonusFor, stageParamsFor, tierSecondsFor, trayPreviewFits, type AllPowerupType, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupLevel, type PowerupType, validatedSprintTime } from '../config/tuning.js';
+import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_DAILY_LIMIT, ASSIST_AD_EXHAUSTED_HINT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_TRAY_LAND, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL, AUDIO_TRAY_LAND_FIRST_RATE, AUDIO_TRAY_LAND_LAST_RATE, AUDIO_TRAY_LAND_MIN_INTERVAL, DEFAULT_TUNING, DESIGN_H, DESIGN_W, ERROR_HINT_BLIND_STREAK, ERROR_HINT_WRONG_STREAK, FLOW_COMBO_BONUS_SEC_LV3, FLOW_COMBO_BONUS_SEC_LV4, FLOW_COMBO_MILESTONE_BONUS_SEC, FLOW_COMBO_MILESTONE_STEP, FLOW_COMBO_RETRIEVE_EXTEND_RATIO, FLOW_COMBO_TIERS, HOURGLASS_THAW_WARN_S, IDLE_HINT_DELAY_MS, IMPACT_TIER_BIG_MIN, IRON_STAGE1_MS, LOCATE_HINT_RECT, PANORAMA_SHOW_DELTA, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SMART_URGENT_FREE_SLOTS, STAGE_BONUS_TIME, TRAY_BASE_SLOTS, TRAY_COLS, URGENT_VISUAL_HYSTERESIS_S, visualUrgentThresholdSec, trayLayout, arcRangeOfLevel, bgmClipForTier, calmSecondsFor, clockTierMultiplier, computeClearStars, computeFlowBeatPoints, computeNormalLevelScore, flowComboMultiplierForTier, flowComboTierForStreak, flowComboWindowForTier, gridLayoutFor, hitGridCell, isBossLevelId, levelDifficultyMultiplier, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeCadenceForBatch, placeVolumeForRate, reviveBonusFor, stageParamsFor, tierSecondsFor, trayPreviewFits, type AllPowerupType, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupLevel, type PowerupType, validatedSprintTime } from '../config/tuning.js';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices.js';
 import { difficultyOf } from './difficulty.js';
 import {
@@ -84,16 +85,10 @@ import { BeadGrid } from '../entities/grid.js';
 import { Tray } from '../entities/tray.js';
 import {
   PowerupSystem,
-  type AffectedCell,
-  type MisplacedBead,
   type PowerupInputs,
-  type PowerupOutcome,
-  type TrayBead,
-  type TrayMove,
 } from '../systems/powerups.js';
 import {
   defaultPowerupLevels,
-  normalizePowerupLevel,
   normalizePowerupLevels,
   type PowerupLevels,
 } from '../systems/powerup-upgrade.js';
@@ -180,7 +175,8 @@ import { PanelRouter } from './beads-game/panel-router.js';
 import { HudRouter } from './beads-game/hud-router.js';
 import { BoardTapRouter, type BoardAnchor } from './beads-game/board-tap-router.js';
 import { ControlMap } from './beads-game/control-map.js';
-import { SolverFxController, recordSolverLand, type SolverFxQueue } from './beads-game/solver-fx-queue.js';
+import { SolverFxController } from './beads-game/solver-fx-queue.js';
+import { PowerupCoordinator } from './beads-game/powerup-coordinator.js';
 
 // #region module-types-constants 模块级类型与常量
 /**
@@ -491,6 +487,12 @@ export class BeadsGame {
    * `beads-game/solver-fx-queue.ts`（`SolverFxController`），本类仅持控制器引用。
    */
   private readonly _solverFx: SolverFxController;
+  /**
+   * `[WXG-T-1384]` 道具与解环器协调器（老三件 + 定格沙漏双腿闸门 / S6 输入装配 / 相 B 归位）。
+   * 权威状态（`_grid` / `_tray` / `_powerups` / 冻结账 / `_pendingBuy` / `_buyConfirmModal`）仍在本类，
+   * 经构造期一次性注入的 `PowerupCoordinatorHost`（getter 惰性回指）读写；⛔ 子模块不反向引本文件。
+   */
+  private readonly _powerupCoord: PowerupCoordinator;
   /** 庆祝放完后待开的结算面板（避免离场后残留门在别的相位把面板掀开）。 */
   private _clearPanelPending = false;
   /** 珠色守恒哨兵（T-244 二十二批）：状态与比对全在协作类里，见 `./beads-game/bead-conservation.ts`。 */
@@ -1089,7 +1091,7 @@ export class BeadsGame {
       },
       get powerupHint() { return self._powerupHint; },
       get pendingBuy() { return self._pendingBuy; },
-      get buyConfirmAdUsable() { return self._buyConfirmAdUsable(); },
+      get buyConfirmAdUsable() { return self._powerupCoord.buyConfirmAdUsable(); },
       get powerupBalance() { return self._getPowerupBalance?.() ?? 0; },
       get powerupInventory() { return self._getPowerupInventory?.() ?? null; },
       get powerupInventoryMode() { return self._getPowerupInventory !== undefined; },
@@ -1169,7 +1171,7 @@ export class BeadsGame {
     this._solverFx = new SolverFxController({
       get phase() { return self._machine.current; },
       get mode() { return self._mode; },
-      solveMisplaced(row, col, fx, step) { return self._solveMisplaced(row, col, fx, step); },
+      solveMisplaced(row, col, fx, step) { return self._powerupCoord.solveMisplaced(row, col, fx, step); },
       isGridComplete() { return self._grid.isComplete(); },
       completeStage() { self._completeStage(); },
       transitionToClear() { self._machine.transition('level-clear'); },
@@ -1368,7 +1370,7 @@ export class BeadsGame {
       get finishPanel() { return self._finishPanel; },
       get sprintSettle() { return self._sprintSettle; },
       get buyConfirmOpen() { return self._pendingBuy !== null; },
-      get buyConfirmAdUsable() { return self._buyConfirmAdUsable(); },
+      get buyConfirmAdUsable() { return self._powerupCoord.buyConfirmAdUsable(); },
       get hourglassSlotEnabled() { return self._hourglassSlotEnabled; },
       get powerupBarVisible() { return self._powerupBarVisible; },
       // `[WXG-T-1222]` 包 3：放弃确认态（hitUi / pressedButton 走 hitFailConfirm 含右上叉）。
@@ -1428,6 +1430,66 @@ export class BeadsGame {
     this._conservation = new BeadConservation({
       get grid() { return self._grid; },
       get tray() { return self._tray; },
+    });
+    // `[WXG-T-1384]` 道具域协调器：逐字段 getter 回指 `self._X`（换关重建后仍取最新引用），
+    // 写口一律落回本类真源（⛔ 协调器不另持状态）；构造一次、零每帧分配。
+    this._powerupCoord = new PowerupCoordinator({
+      get mode() { return self._mode; },
+      get phase() { return self._machine.current; },
+      get replaySandbox() { return self._replaySandbox; },
+      get grid() { return self._grid; },
+      get tray() { return self._tray; },
+      get boardSelected() { return self._boardSelected; },
+      get powerups() { return self._powerups; },
+      get powerupLevels() { return self._powerupLevels; },
+      get levels() { return self._levels; },
+      get levelIndex() { return self._levelIndex; },
+      get services() { return self._services; },
+      get reduceMotion() { return self._settings.values.reduceMotion; },
+      get fx() { return self._fx; },
+      get conservation() { return self._conservation; },
+      get pendingBuy() { return self._pendingBuy; },
+      get watchingAd() { return self._watchingAd; },
+      get freezeRemainingSec() { return self._freezeRemainingSec; },
+      get castFreezeCountThisLevel() { return self._castFreezeCountThisLevel; },
+      // 三条 shell 腿经 getter 惰性读 ⇒ 测试/壳层后置注入即刻生效。
+      get onConsumePowerupInventory() { return self._onConsumePowerupInventory; },
+      get onPowerupFreeSpent() { return self._onPowerupFreeSpent; },
+      get onPowerupPurchase() { return self._onPowerupPurchase; },
+      get onHourglassPurchase() { return self._onHourglassPurchase; },
+      setPendingBuy(type) { self._pendingBuy = type; },
+      openBuyConfirmModal(durationMs) { self._buyConfirmModal.open(durationMs); },
+      resetBuyConfirmModal() { self._buyConfirmModal.reset(); },
+      setClockArmed() { self._clockArmed = true; }, // [WXG-T-1084] 真正落一步 ⇒ 起跑
+      setFreezeState(durationSec) {
+        self._freezeRemainingSec = durationSec;
+        self._freezeThawWarned = false;
+      },
+      armCastFreeze(durationSec) {
+        self._castFreezeRemainingSec = durationSec;
+        self._castFreezeCountThisLevel += 1;
+      },
+      startPowerupAd(type, placement) {
+        const services = self._services;
+        if (!services) return; // 协调器已过 services 闸门；防御性零副作用
+        self._adKind = 'powerup';
+        self._pendingAdPowerup = type;
+        self._watchingAd = true;
+        self._emit('iaa:click', { placement });
+        requestRewardedAd(services, placement, {
+          onRewarded: () => self._onAdRewarded(),
+          onDismissed: () => self._onAdDismissed(),
+          onError: () => self._onAdError(),
+        });
+      },
+      cancelSmartSelect() { self._cancelSmartSelect(); },
+      showHint(text, ttlMs, tone) { self._showHint(text, ttlMs, tone); },
+      clearHint() { self._clearHint(); },
+      emit(type, payload) { self._emit(type, payload); },
+      reportPowerupCommand(type, effectiveLevel) { self._reportPowerupCommand(type, effectiveLevel); },
+      armSolverFx(cells, type) { self._solverFx.arm(cells, type); },
+      completeStage() { self._completeStage(); },
+      transitionToClear() { self._machine.transition('level-clear'); },
     });
     this._crashIO = new CrashSnapshotIO({
       get phase() { return self._machine.current; },
@@ -2937,165 +2999,29 @@ export class BeadsGame {
   }
   // #endregion
 
-  // #region powerups-solver 道具与解环器
+  // #region powerups-solver 道具与解环器（域实现见 `beads-game/powerup-coordinator.ts`）
   /**
-   * S2 route 2 — 道具卡点击，一次原子结算（powerups §2.3）。
-  /**
-   * v1.22 解环器（§3.6，用户 2026-09-16 裁定）：「**点名归 S6、动手归 S3**」。
-   * S6 只从**当下**的错位珠清单里点名本次要归位的格（`affectedCells`），真正的
-   * grid 归位由本方法经 grid 既有写原语（`retrieve` / `fill` / `setBead`）执行 ——
-   * 沿用旧版「S6 不写、调用方动手」的分层，只是作用对象从**托盘槽**换成**棋盘格**。
-   *
-   * 归位规则（§3.6）：错位珠直移入「其珠色对应的 empty 目标格」；若该目标格被
-   * 另一颗错位珠占据 ⇒ **两格交换**（`setBead` 双向写，`_misplacedCount` 自洽）。
-   * 托盘零读写（tray-spawner v2.0 §2.2 纯缓冲）。
-   *
-   * @returns 仅当效果真的生效时为 true；`exhausted` 另置占位轻提示（§2.6），
-   *          `empty` / `invalid` 为零事件零扣次的静默出口。
+   * S2 route 2 — 道具卡点击，一次原子结算（powerups §2.3；库存优先 → 豆购确认 → 免费腿）。
+   * 域实现见 `beads-game/powerup-coordinator.ts`（WXG-T-1384）。
    */
   usePowerup(type: PowerupType, levelOverride?: PowerupLevel): boolean {
-    if (this._mode === 'zen') return false; // [WXG-T-1189] 禅意禁用道具（Q2=A 双保险 API 腿）
-    if (this._machine.current !== 'playing') return false;
-    this._cancelSmartSelect(); // [WXG-T-1151 · spec §3.4] 道具使用 ⇒ 立即清空挂起槽
-    const pool = this._misplacedBeads();
-    // `[WXG-T-1356 · T-Fix-04]` **库存优先腿**（Wave 3-B 壳层接线契约）：已注入
-    // `onConsumePowerupInventory` ⇒ 先做零扣减非空检查（空盘 / trayRestore 无归位珠
-    // 拒用不扣库存），放行走 `requestAuthorized` 点名生效并发 `source:'inventory'`
-    // 埋点；库存拒绝 ⇒ 落入豆购确认（`confirmPowerupBuy` 生效后补发 `source:'purchase'`）。
-    // ⛔ 影子重演不进本腿；未注入时原 `_powerups.request` 免费腿逐位不变。
-    if (!this._replaySandbox && this._onConsumePowerupInventory) {
-      const inputs = this._powerupInputs(levelOverride, type);
-      // `[WXG-T-1356 · T-Fix-05]` `castable` 补齐 `empties` 腿：托盘空 / 盘面无空格
-      // ⇒ 施放必 no-op ⇒ 拒用且**绝不弹购买确认**（防确认腿静默扣豆）。
-      const castable =
-        pool.length > 0 &&
-        (type !== 'trayRestore' ||
-          ((inputs.tray?.length ?? 0) > 0 && (inputs.empties?.length ?? 0) > 0));
-      if (castable && this._onConsumePowerupInventory(type) === true) {
-        const invOutcome = this._powerups.requestAuthorized(type, pool, inputs);
-        if (invOutcome.kind === 'used') {
-          this._applyPowerupUse(invOutcome, inputs.preferredColors);
-          const invLevel = this._levels[this._levelIndex];
-          this._emit('powerup_inventory_used', {
-            type,
-            levelId: invLevel ? levelIdOf(invLevel) : '',
-            mode: this._mode,
-            source: 'inventory',
-          });
-          this._reportPowerupCommand(type, invOutcome.effectiveLevel);
-          return true;
-        }
-      }
-      // 库存未放行 / 不可施放（含 trayRestore 空托盘）⇒ 购买确认（exhausted 同款闸门口径）。
-      if (!castable || !this._powerups.canPurchase(type)) {
-        this._showHint(POWERUP_BUY_DENIED_HINT, 0, 'warning');
-        return false;
-      }
-      this._clearHint();
-      this._pendingBuy = type;
-      this._buyConfirmModal.open(this._settings.values.reduceMotion ? 0 : PANEL_IN_MS);
-      return false;
-    }
-    // 影子沙箱（ADR-0038 DEC-2-3）：走「已授权」通道——跳过免费额度门槛、不写
-    // `_freeDepleted`、不弹购买确认；仍累计本关使用数（重演内部计数一致）。
-    // `[WXG-T-1358 · spec §2.3]` 等级注入统一走 `_powerupInputs(levelOverride, type)`。
-    const inputs = this._powerupInputs(levelOverride, type);
-    const outcome = this._replaySandbox
-      ? this._powerups.requestAuthorized(type, pool, inputs)
-      : this._powerups.request(type, pool, inputs);
-    if (outcome.kind === 'exhausted') {
-      // 免费次数用尽 ⇒ **豆子购买**（§3.6 v1.80 唯一出口）：先弹确认（`ux-spec §3.7`），
-      // 此刻**零扣豆、零事件**；确定才走 {@link confirmPowerupBuy}。
-      if (pool.length === 0 || !this._powerups.canPurchase(type)) {
-        this._showHint(POWERUP_BUY_DENIED_HINT, 0, 'warning');
-        return false;
-      }
-      this._clearHint();
-      this._pendingBuy = type;
-      // `[WXG-T-1222]` 包 3：确认弹窗 Q 弹时钟起跳（`reduceMotion` ⇒ 时长 0 直通）。
-      this._buyConfirmModal.open(this._settings.values.reduceMotion ? 0 : PANEL_IN_MS);
-      return false;
-    }
-    if (outcome.kind !== 'used') return false;
-    this._applyPowerupUse(outcome, inputs.preferredColors);
-    // 免费腿用掉即落档（§3.6 v1.95「必须入档」；购买腿不经过此路径；影子不落档）。
-    if (!this._replaySandbox) this._onPowerupFreeSpent?.(this._powerups.freeDepleted);
-    this._reportPowerupCommand(type, outcome.effectiveLevel);
-    return true;
+    return this._powerupCoord.usePowerup(type, levelOverride);
   }
 
   /**
-   * `[WXG-T-1356 · spec §2.4-2]` **定格沙漏**发动腿（I-3）：冻结主钟
-   * `hourglassFreezeSeconds(level.time)` 秒——冻结期倒计时不减（保命不判负），
-   * 占秒计入 `_freezeTotalSec` 供结算判星 / 速度奖双补偿（同真实总耗时零误差）。
-   * 禅意禁用（Q2=A 道具同口径）；本关次数 `HOURGLASS_MAX_USES_PER_LEVEL`；
-   * 在途冻结重入直接拒。消耗优先 = 库存腿 → 豆购腿（100 豆 §3.6 v2.37）；
-   * 影子重演（ADR-0038）跳过两条 shell 腿只记账 + 冻结（同 `requestAuthorized` 判例）。
+   * `[WXG-T-1356 · spec §2.4-2]` **定格沙漏**发动腿（I-3）：冻结主钟、消耗优先库存腿 →
+   * 豆购腿；禅意禁用、本关次数与在途冻结重入均在协调器内判。
    */
   useHourglass(): boolean {
-    if (this._mode === 'zen') return false;
-    if (this._machine.current !== 'playing') return false;
-    if (this._freezeRemainingSec > 0) return false;
-    if (!this._powerups.canUseHourglass(this._mode)) return false;
-    const level = this._levels[this._levelIndex];
-    if (!level) return false;
-    let source: 'inventory' | 'purchase' = 'inventory';
-    if (!this._replaySandbox) {
-      if (this._onConsumePowerupInventory?.('hourglass') !== true) {
-        if (this._onHourglassPurchase?.() !== true) {
-          return false; // 两腿均未放行 ⇒ 零记账零事件（同购买闸门口径，豆不足可重试）
-        }
-        source = 'purchase';
-      }
-    }
-    this._activateHourglass(level, source);
-    return true;
+    return this._powerupCoord.useHourglass();
   }
 
   /**
-   * `[WXG-T-1361 · B2=A]` **HUD 点击定格沙漏入口**：库存优先直用；库存未放行则打开
-   * 统一 100 豆购买确认窗（零扣豆、零事件，防误触；`buyConfirmAdUsable` 对沙漏恒 `false`）。
-   * 保留 {@link useHourglass} 既有直调 API 行为一字不动。
+   * `[WXG-T-1361 · B2=A]` **HUD 点击定格沙漏入口**：库存优先直用；库存未放行则打开统一
+   * 100 豆购买确认窗（零扣豆、零事件，防误触）。
    */
   requestHourglassFromHud(): boolean {
-    if (this._mode === 'zen') return false;
-    if (this._machine.current !== 'playing') return false;
-    if (this._freezeRemainingSec > 0) return false;
-    if (!this._powerups.canUseHourglass(this._mode)) return false;
-    const level = this._levels[this._levelIndex];
-    if (!level) return false;
-    if (this._replaySandbox) {
-      this._activateHourglass(level, 'inventory');
-      return true;
-    }
-    if (this._onConsumePowerupInventory?.('hourglass') === true) {
-      this._activateHourglass(level, 'inventory');
-      return true;
-    }
-    this._pendingBuy = 'hourglass';
-    this._buyConfirmModal.open(this._settings.values.reduceMotion ? 0 : PANEL_IN_MS);
-    return true;
-  }
-
-  private _activateHourglass(level: BeadsLevelRaw, source: 'inventory' | 'purchase'): void {
-    this._powerups.recordHourglassUse(); // 调用前均已过 canUseHourglass 同判据闸门
-    this._cancelSmartSelect(); // 老三件同口径：道具生效 ⇒ 清挂起软选槽
-    this._clearHint();
-    const duration = hourglassFreezeSeconds(level.time, this._powerupLevels.hourglass);
-    this._freezeRemainingSec = duration;
-    this._freezeThawWarned = false;
-    this._emit('hourglass:activated', { durationSec: duration, remainingSec: duration, source });
-    this._emit('powerup_inventory_used', {
-      type: 'hourglass',
-      levelId: levelIdOf(level),
-      mode: this._mode,
-      source,
-    });
-  }
-
-  private _buyConfirmAdUsable(): boolean {
-    if (this._pendingBuy === null || this._pendingBuy === 'hourglass') return false;
-    return isPlacementAdUsable(this._services, this._powerupAdPlacement(this._pendingBuy));
+    return this._powerupCoord.requestHourglassFromHud();
   }
 
   /**
@@ -3103,80 +3029,20 @@ export class BeadsGame {
    * 透传 {@link PowerupSystem.setFreeDepleted}（仅收布尔字段，缺省不动）。
    */
   setPowerupFreeDepleted(flags: Partial<Record<PowerupType, boolean>>): void {
-    this._powerups.setFreeDepleted(flags);
+    this._powerupCoord.setPowerupFreeDepleted(flags);
   }
 
   /**
-   * 确认购买（弹窗「豆子购买」）：扣豆**一次** + 生效**一次** + 关窗。
-   * 棋盘已无错位珠 / 未接扣款腿 ⇒ 关窗 + 轻提示（v1.95 删除「达上限」路径）；
-   * **豆子不足 ⇒ 轻提示、零扣款、面板不关闭**（`powerups-v2 §2.6` / §8-20(c)：可改选看视频）。
+   * 确认购买（弹窗「豆子购买」）：扣豆**一次** + 生效**一次** + 关窗；
+   * 豆子不足 ⇒ 轻提示、零扣款、面板不关闭（`powerups-v2 §2.6` / §8-20(c)）。
    */
   confirmPowerupBuy(): boolean {
-    if (this._mode === 'zen') return false; // [WXG-T-1189] 禅意禁用道具购买（Q2=A）
-    const type = this._pendingBuy;
-    if (!type || this._machine.current !== 'playing') {
-      this.cancelPowerupBuy();
-      return false;
-    }
-    if (type === 'hourglass') {
-      const level = this._levels[this._levelIndex];
-      if (!level || this._freezeRemainingSec > 0 || !this._powerups.canUseHourglass(this._mode) || !this._onHourglassPurchase) {
-        this.cancelPowerupBuy();
-        this._showHint(POWERUP_BUY_DENIED_HINT, 0, 'warning');
-        return false;
-      }
-      if (!this._onHourglassPurchase()) {
-        // 余额不足 ⇒ 不关窗 + 轻提示。
-        this._showHint(POWERUP_BUY_DENIED_HINT, 0, 'warning');
-        return false;
-      }
-      this._pendingBuy = null;
-      this._buyConfirmModal.reset();
-      this._activateHourglass(level, 'purchase');
-      return true;
-    }
-    const pool = this._misplacedBeads();
-    // `[WXG-T-1356 · T-Fix-05]` 扣豆前先验 `castable`（与 {@link usePowerup} 库存优先腿
-    // 同口径）：trayRestore 托盘空 / 无落点 ⇒ 关窗零扣豆拒用，⛔ 静默扣豆 no-op。
-    const inputs = this._powerupInputs(undefined, type);
-    const castable =
-      pool.length > 0 &&
-      (type !== 'trayRestore' ||
-        ((inputs.tray?.length ?? 0) > 0 && (inputs.empties?.length ?? 0) > 0));
-    if (!castable || !this._powerups.canPurchase(type) || !this._onPowerupPurchase) {
-      this.cancelPowerupBuy();
-      this._showHint(POWERUP_BUY_DENIED_HINT, 0, 'warning');
-      return false;
-    }
-    if (!this._onPowerupPurchase(type)) {
-      // `[WXG-T-1262]` 余额不足 ⇒ ⛔ 不关窗（双通道出口仍在，玩家可改点「看视频」）。
-      this._showHint(POWERUP_BUY_DENIED_HINT, 0, 'warning');
-      return false;
-    }
-    this._pendingBuy = null;
-    this._buyConfirmModal.reset(); // `[WXG-T-1222]` 包 3：确认腿关窗即硬复位 Q 弹时钟
-    // `[WXG-T-1356 · T-Fix-05]` 复用扣豆前的 `inputs`（同帧快照，⛔ 二次扫描）。
-    const outcome = this._powerups.purchase(type, pool, inputs);
-    if (outcome.kind !== 'used') return false;
-    this._applyPowerupUse(outcome, inputs.preferredColors);
-    // `[WXG-T-1356 · T-Fix-04]` 壳层已接库存能力 ⇒ 豆购生效同发埋点（与沙漏同 schema）。
-    if (this._onConsumePowerupInventory && !this._replaySandbox) {
-      const buyLevel = this._levels[this._levelIndex];
-      this._emit('powerup_inventory_used', {
-        type,
-        levelId: buyLevel ? levelIdOf(buyLevel) : '',
-        mode: this._mode,
-        source: 'purchase',
-      });
-    }
-    this._reportPowerupCommand(type, outcome.effectiveLevel); // 录像只认「已生效」意图（购买腿同口径）
-    return true;
+    return this._powerupCoord.confirmPowerupBuy();
   }
 
   /** 取消购买（弹窗右上叉 / 点板外）：零副作用关窗。 */
   cancelPowerupBuy(): void {
-    this._pendingBuy = null;
-    this._buyConfirmModal.reset(); // `[WXG-T-1222]` 包 3：Q 弹时钟随关窗硬复位
+    this._powerupCoord.cancelPowerupBuy();
   }
 
   /**
@@ -3185,44 +3051,13 @@ export class BeadsGame {
    * 不发奖，保留弹窗以便改走豆子购买或重试。
    */
   watchPowerupAd(): boolean {
-    if (this._mode === 'zen') return false;
-    const type = this._pendingBuy;
-    if (!type || type === 'hourglass' || this._machine.current !== 'playing') return false;
-    if (this._watchingAd) return false;
-    const pool = this._misplacedBeads();
-    if (pool.length === 0 || !this._powerups.canPurchase(type)) {
-      this.cancelPowerupBuy();
-      this._showHint(POWERUP_BUY_DENIED_HINT, 0, 'warning');
-      return false;
-    }
-    const services = this._services;
-    if (!services) return false;
-    const placement = this._powerupAdPlacement(type);
-    if (!isPlacementAdUsable(services, placement)) {
-      this._showHint(AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, 'warning');
-      return false;
-    }
-    this._adKind = 'powerup';
-    this._pendingAdPowerup = type;
-    this._watchingAd = true;
-    this._emit('iaa:click', { placement });
-    requestRewardedAd(services, placement, {
-      onRewarded: () => this._onAdRewarded(),
-      onDismissed: () => this._onAdDismissed(),
-      onError: () => this._onAdError(),
-    });
-    return true;
-  }
-
-  private _powerupAdPlacement(type: PowerupType): string {
-    if (type === 'windowRestore') return BEADS_AD_PLACEMENTS.powerupWindow;
-    if (type === 'randomRestore') return BEADS_AD_PLACEMENTS.powerupRandom;
-    return BEADS_AD_PLACEMENTS.powerupTray;
+    return this._powerupCoord.watchPowerupAd();
   }
 
   /**
    * `[WXG-T-1222]` 包 3：fail 弹窗 Q 弹时钟起跳（`reduceMotion` ⇒ 时长 0 直通）。
    * 重入（已开 / opening）由 `ModalLifecycle.open` 自身 no-op 兜底。
+   * ⚠ 失败弹窗不属道具域（`WXG-T-1384` 边界），故留在本类。
    */
   private _openFailModal(): void {
     this._failModal.open(this._settings.values.reduceMotion ? 0 : PANEL_IN_MS);
@@ -3236,355 +3071,12 @@ export class BeadsGame {
   }
 
   /**
-   * 道具**生效腿**（免费与购买共用，唯一点名落地处）。
-   *
-   * G2′（用户 2026-09-17 裁定「甲」）：本帧**只点名不动手** —— 相 A 200ms 闪环期间棋盘保持原样，
-   * `bead:placed` 与过关判定全部推到相 B 各自到点的那一帧（`SolverFxController.step`）。
-   * 事件载荷 = 点名格（§1.6.2a「affectedCells = 预警高亮的格」）+ `trayRestore` 的
-   * `traySlots`（§2.4 托盘清空信号）；音频派发（S6）零变化。
-   *
-   * ⚠ v1.95 分流（WXG-T-431）：`trayRestore` **同帧动手**（`_execTrayPlan`）——
-   * `powerups-v2 §2.2.5` 伪代码无相 A/相 B，且 plan 与动手同帧 ⇒ 盘面/托盘状态
-   * 与 plan 完全一致（零重算、零重消费 Rng）；另两件照旧走 G2′ 队列。
-   */
-  private _applyPowerupUse(
-    outcome: Extract<PowerupOutcome, { kind: 'used' }>,
-    preferredColors?: readonly number[],
-  ): void {
-    this._clearHint();
-    // `[WXG-T-1358 · spec §2.3]` 仅 outcome 显式带等级时写入 `effectiveLevel`（旧形状不变）。
-    const payload: {
-      type: string;
-      affectedCells: readonly { row: number; col: number }[];
-      traySlots?: readonly number[];
-      effectiveLevel?: PowerupLevel;
-    } = { type: outcome.type, affectedCells: outcome.affectedCells };
-    if (outcome.traySlots) payload.traySlots = outcome.traySlots;
-    if (outcome.effectiveLevel !== undefined) payload.effectiveLevel = outcome.effectiveLevel;
-    this._emit('powerup:used', payload);
-    this._fx.startSweep(); // G3 扫光（表现层，不影响裁决）：与 §1.6.2a 解环器归位同帧启动
-    // `[WXG-T-1290 · spec §3.4]` 同帧起三道具专属手作演出（包 C；表现层，⛔ 不影响玩法裁决）。
-    if (outcome.type === 'windowRestore') {
-      this._fx.startPowerupFx(outcome.type, outcome.windowRect ? { ironRect: outcome.windowRect } : undefined);
-    } else if (outcome.type === 'trayRestore') {
-      const slots = outcome.traySlots;
-      const cells = outcome.affectedCells;
-      let slotSum = 0;
-      if (slots) for (let i = 0; i < slots.length; i++) slotSum += slots[i]!;
-      let rowSum = 0;
-      let colSum = 0;
-      for (let i = 0; i < cells.length; i++) {
-        rowSum += cells[i]!.row;
-        colSum += cells[i]!.col;
-      }
-      const cn = cells.length > 0 ? cells.length : 1;
-      this._fx.startPowerupFx(outcome.type, {
-        brushFromSlot: slots && slots.length > 0 ? Math.round(slotSum / slots.length) : -1,
-        brushToRow: Math.round(rowSum / cn),
-        brushToCol: Math.round(colSum / cn),
-      });
-    } else {
-      this._fx.startPowerupFx(outcome.type);
-    }
-    // `[WXG-T-1358 · T-Fix-02]` `_execTrayPlan` 返回本批是否触发通关/过 stage：冲刺模式
-    // 同步切入下一 Stage 会装入全新未完成棋盘，不能再用 `!this._grid.isComplete()` 判通关。
-    const trayCompleted = outcome.trayPlan ? this._execTrayPlan(outcome.trayPlan) : false;
-    if (!outcome.trayPlan) this._solverFx.arm(outcome.affectedCells, outcome.type);
-    // `[WXG-T-1358 · spec §2.2]` 扫豆刷 Lv2/Lv3 额外直归（⛔ 不塞入 `_execTrayPlan` 破坏守恒）：
-    // 归位批同步完结后再从最新错位珠点名，交既有 G2′ 队列落地；Lv1 零额外调用 / 零 RNG。
-    if (
-      !trayCompleted &&
-      this._machine.current === 'playing' &&
-      outcome.trayBonusCount !== undefined &&
-      outcome.trayBonusCount > 0 &&
-      !this._grid.isComplete()
-    ) {
-      const bonusCells = this._powerups.selectTrayBonusCells(
-        this._misplacedBeads(),
-        outcome.trayBonusCount,
-        preferredColors,
-      );
-      this._solverFx.arm(bonusCells, 'trayRestore');
-    }
-    // `[WXG-T-1356 · spec §2.4-2 I-5]` 演出短冻结：扫豆刷 / 窗口刷生效同帧 ⇒ 0.8s 演出窗
-    // （暂停连击衰减与倒计时显示；⛔ 不停主钟、不进 `_freezeTotalSec` ⇒ 无需判星补偿）；
-    // 每关上限 `POWERUP_CAST_FREEZE_MAX_PER_LEVEL`，任何有效手动操作即止（五刷新点）。
-    if (
-      (outcome.type === 'trayRestore' || outcome.type === 'windowRestore')
-      && this._castFreezeCountThisLevel < POWERUP_CAST_FREEZE_MAX_PER_LEVEL
-    ) {
-      this._castFreezeRemainingSec = POWERUP_CAST_FREEZE_S;
-      this._castFreezeCountThisLevel += 1;
-    }
-  }
-
-  /**
-   * `trayRestore` 动手腿（v1.95，§2.2.5）：按 plan **同帧**执行托盘→盘归位。
-   * plan 即真相（request 与动手同帧 ⇒ 不重算、不重消费 Rng，§2.2.5-⑥ 次数不破）。
-   * 托盘写入真方 = S4（经 `Tray` 写原语清槽，S6 保持只读）；**倒序执行** ——
-   * `takeBead` 左移补位会前移右侧槽号（v2.2 归类不变式），倒序清则 plan 槽号恒有效。
-   * 每颗一份 `bead:placed`（**带来源 slot**，托盘路径必带）+ 组落座队列
-   * （与手动放珠同视觉通道，`step` = 槽序 ⇒ 逐颗错开的「扫过」观感）。
-   */
-  private _execTrayPlan(plan: readonly TrayMove[]): boolean {
-    // [WXG-T-1166 · TODO-AV-03] trayRestore 归位批前开批（`plan.length > 0` 一次；plan 与动手
-    // 同帧、理论必落 ≥1 颗，防御 `continue` 全灭为不可达面）。
-    if (plan.length > 0) this._fx.beginPlaceBatch();
-    for (let i = plan.length - 1; i >= 0; i--) {
-      const m = plan[i]!;
-      this._conservation.mark(); // 哨兵入口（托→盘）
-      const slot = this._tray.slot(m.slot);
-      const bead = slot && slot.state !== 'free' ? slot.colorIdx : 0;
-      if (!bead) continue; // 防御：plan 与动手同帧，理论不可达
-      const target = this._grid.cell(m.targetRow, m.targetCol)!;
-      if (target.state === 'empty') {
-        if (!this._grid.fill(m.targetRow, m.targetCol, bead)) continue;
-      } else if (m.evictRow >= 0) {
-        // 换出：被占珠落 evict 空格（fill），托盘珠进目标格（setBead 改珠色）。
-        const evicted = target.beadColorIdx;
-        if (!this._grid.fill(m.evictRow, m.evictCol, evicted)) continue;
-        this._grid.setBead(m.targetRow, m.targetCol, bead);
-      } else {
-        continue; // 防御：被占且无 evict 位（plan 时已保证不发生）
-      }
-      if (this._tray.takeBead(m.slot)) this._fx.shiftTrayFlightTargets(m.slot, -1);
-      // `[WXG-T-1084]` **真正落下一步**的统一生效点（空位填 / 换出两支都经过）⇒ 起跑。
-      this._clockArmed = true;
-      // [WXG-T-1147] 先 push 后 emit：批量抑制门（`attachAudioCues` 读 `fx.groupLanding`）
-      // 在发事件时必须已见队列 ⇒ 本批发声改由触底拍接管。事件序逐颗不变。
-      this._fx.pushGroupLand(m.targetRow, m.targetCol, i);
-      this._fx.pushTrayToBoard(m.slot, m.targetRow, m.targetCol, bead, plan.length - 1 - i, plan.length);
-      this._emit('bead:placed', { row: m.targetRow, col: m.targetCol, colorIdx: bead, slot: m.slot });
-      this._conservation.check('trayRestore 归位');
-    }
-    // 同帧可能达成零错位 ⇒ cleared-priority（与 SolverFxController.step 序列末同判例）。
-    const completed = this._grid.isComplete();
-    if (completed) {
-      if (this._mode === 'sprint') this._completeStage();
-      else this._machine.transition('level-clear');
-    }
-    return completed;
-  }
-
-  /**
-   * 当下棋盘上的错位珠清单（**行主序**）—— S6 请求那一刻的唯一输入。
-   * v1.22 用它替换旧「托盘只读镜像」：S6 因此无状态、零双真源（连带消解 E3
-   * 移交的 `noteSpawned` 失真 —— 供料关停后主循环恒不喂 `tray:spawned`）。
-   */
-  private _misplacedBeads(): MisplacedBead[] {
-    const out: MisplacedBead[] = [];
-    for (let row = 0; row < this._grid.rows; row++) {
-      for (let col = 0; col < this._grid.cols; col++) {
-        if (!this._grid.isMisplaced(row, col)) continue;
-        out.push({ row, col, colorIdx: this._grid.cell(row, col)!.beadColorIdx });
-      }
-    }
-    return out;
-  }
-
-  /**
-   * 组装 S6 的 `PowerupInputs`（v1.95，WXG-T-431）：
-   *  - `dims`：盘面尺寸（`windowRestore` 算最密集 6×6 贴边收缩窗口）；
-   *  - `tray` / `empties`：`trayRestore` 的托盘珠清单与盘面空格。
-   *
-   * **归宿格 = 按色「消费式」分配**（同色第 k 颗 ⇒ 行主序第 k 个候选格，一格只准一颗）：
-   * `systems/powerups.ts:planTray` 头注写明的前置「目标格互不重复**由调用方保证**」就是本函数
-   * 的职责。旧实现每颗都取「行主序首格」⇒ 同色 N 颗指向同一格，倒序执行时前一颗被 `setBead`
-   * 反复覆盖、被逐出的正是刚放下的那颗托盘珠 ⇒ `traySlots.length < t`、`ΔM < 0`（判据
-   * §8-33(b) / §8-34(a) / §8-26(a) 全红，2026-10-28 QA 登记的 P1）。无候选格的珠**不进清单**
-   * ⇒ 留槽（§6 X-4「该珠 skipped」，结构上不可达，仅镜像漂移/改关时才出现）。
-   * 托盘珠口径 = `state !== 'free'`（含 `selected`，与 `Tray.holdingCount` 同定义）：旧实现只收
-   * `holding` ⇒ 组选期间（点过托盘同色块、尚未落子）点扫豆刷会**整次无效果**。
-   * 锁定 / 已就位格永不是候选（守恒 ⇒ 有珠在托盘就有格缺珠）。全部**读取期**构造，
-   * S6 仍无状态（不持镜像）。
+   * 组装 S6 的 `PowerupInputs`（真源在协调器 {@link PowerupCoordinator.buildInputs}）：
+   * 本私有转发**只服务既有白盒单测**（`tests/powerup-inventory-and-hourglass.test.ts`
+   * 直调 `priv(h)._powerupInputs()`），⛔ 不再另持状态、勿删。
    */
   private _powerupInputs(levelOverride?: PowerupLevel, type?: AllPowerupType): PowerupInputs {
-    const grid = this._grid;
-    // `[WXG-T-1356 · spec §2.4-2]` 老三件提质基准：当前选中色（托盘组选锚优先，次选盘面锚）；
-    // 未选中 = `-1` ⇒ 不注入 `preferredEmpties`，走旧抽取路径（rng 消费序逐位等价）。
-    const selColor =
-      this._tray.selectedSlot >= 0
-        ? this._tray.selectedColor
-        : this._boardSelected !== null
-          ? this._boardSelected.color
-          : -1;
-    // `[WXG-T-1358 · spec §2.2]` 道具生效等级：显式覆盖（I-6 广告锁 `1`）> 玩家当前等级；
-    // 未传且未注入 ⇒ `1`（旧路径逐位等价）。
-    const effectiveLevel: PowerupLevel =
-      levelOverride !== undefined
-        ? normalizePowerupLevel(levelOverride)
-        : type !== undefined
-          ? this._powerupLevels[type]
-          : 1;
-    // 单次行主序扫描：按色收集候选格（下标 = colorIdx）+ 全量空格清单 + 错位珠按色计数。
-    const byColor: AffectedCell[][] = [];
-    const empties: AffectedCell[] = [];
-    const emptyReqs: number[] = [];
-    const preferredEmpties: AffectedCell[] = [];
-    const misCount: number[] = [];
-    for (let row = 0; row < grid.rows; row++) {
-      for (let col = 0; col < grid.cols; col++) {
-        const cell = grid.cell(row, col)!;
-        // ⚠ `CellState` = `'empty' | 'filled' | 'locked'`（`entities/grid.ts:27`）——本行原写
-        // `cell.state === 'void' || …`，那边界值不存在 ⇒ TS2367 卡住 typecheck / cocos:check /
-        // harness:build 三门（2026-10-28，WXG-T-477 代改，见台账）。`locked` 已是唯一「不可填」态。
-        if (cell.state === 'locked') continue;
-        const req = grid.requiredColor(row, col);
-        const misplaced = cell.state === 'filled' && grid.isMisplaced(row, col);
-        if (cell.state === 'empty') {
-          empties.push({ row, col });
-          emptyReqs.push(req);
-          // `trayRestore` 换出落点偏好：避开当前选中色归宿格（取回后可即时落座）。
-          if (selColor >= 0 && req !== selColor) preferredEmpties.push({ row, col });
-        }
-        // `[WXG-T-1356 · T-Fix-03]` 错位珠按**实际珠色**计数（与 `drawRandomPreferred`
-        // 按 `colorIdx` 匹配的契约同源）；⛔ 目标色 `req`（错位珠的珠色≠目标色）。
-        if (misplaced && cell.beadColorIdx >= 0) misCount[cell.beadColorIdx] = (misCount[cell.beadColorIdx] ?? 0) + 1;
-        if (cell.state === 'empty' || misplaced) (byColor[req] ??= []).push({ row, col });
-      }
-    }
-    const tray: TrayBead[] = [];
-    // `randomRestore` 优先色：托盘全部持色（含无归宿留槽珠）+ 盘面最稀缺错位色。
-    const preferredColors: number[] = [];
-    // `[WXG-T-1358 · spec §2.2]` 双避让：托盘原有持色（含无归宿留槽珠）。
-    const heldColors: number[] = [];
-    for (let slot = 0; slot < this._tray.capacity; slot++) {
-      const s = this._tray.slot(slot);
-      if (!s || s.state === 'free') continue;
-      if (preferredColors.indexOf(s.colorIdx) < 0) preferredColors.push(s.colorIdx);
-      if (heldColors.indexOf(s.colorIdx) < 0) heldColors.push(s.colorIdx);
-      const next = byColor[s.colorIdx]?.shift();
-      if (!next) continue; // 无归宿 ⇒ 不进清单 ⇒ 留槽（§6 X-4）
-      tray.push({ colorIdx: s.colorIdx, slot, targetRow: next.row, targetCol: next.col });
-    }
-    // 次级换出池：在避开选中色的基础上再避开托盘原有持色目标格（Lv2/Lv3 才注入）。
-    const preferredEmptiesSecondary: AffectedCell[] = [];
-    for (let i = 0; i < empties.length; i++) {
-      const req = emptyReqs[i]!;
-      if (selColor >= 0 && req === selColor) continue;
-      if (heldColors.indexOf(req) >= 0) continue;
-      preferredEmptiesSecondary.push(empties[i]!);
-    }
-    // 最稀缺错位色：错位数最少者，平票取色号小；无错位珠 ⇒ 不追加。
-    let rarest = -1;
-    for (let c = 0; c < misCount.length; c++) {
-      const n = misCount[c] ?? 0;
-      if (n > 0 && (rarest < 0 || n < (misCount[rarest] ?? 0))) rarest = c;
-    }
-    if (rarest >= 0 && preferredColors.indexOf(rarest) < 0) preferredColors.push(rarest);
-    const inputs: {
-      dims: { rows: number; cols: number };
-      tray: TrayBead[];
-      empties: AffectedCell[];
-      preferredColors?: number[];
-      preferredEmpties?: AffectedCell[];
-      preferredEmptiesSecondary?: AffectedCell[];
-      level?: PowerupLevel;
-      focusColor?: number;
-    } = {
-      dims: { rows: grid.rows, cols: grid.cols },
-      tray,
-      empties,
-    };
-    // 未命中偏好集 ⇒ 不注入（字段缺省 = 旧路径，保既有 seed 断言逐位等价）。
-    if (preferredColors.length > 0) inputs.preferredColors = preferredColors;
-    if (selColor >= 0 && preferredEmpties.length > 0) inputs.preferredEmpties = preferredEmpties;
-    if (effectiveLevel >= 2) {
-      if (selColor >= 0) inputs.focusColor = selColor;
-      if (preferredEmptiesSecondary.length > 0) inputs.preferredEmptiesSecondary = preferredEmptiesSecondary;
-    }
-    // `[WXG-T-1358 · spec §2.3]` 仅显式 override 或玩家等级 > 1 时写 `level`；
-    // 默认 Lv1 保持旧对象形状（outcome 不带 `effectiveLevel`，录像不写 `level`）。
-    if (levelOverride !== undefined || effectiveLevel > 1) inputs.level = effectiveLevel;
-    return inputs;
-  }
-
-  /**
-   * 把 `(row, col)` 上的错位珠**归位**：移到「珠色对应的目标格」。
-   *  - 目标格为 empty ⇒ `retrieve` + `fill`（同一调用栈，与取回→归位同源）；
-   *  - 目标格被另一颗错位珠占据 ⇒ 两格 `setBead` 交换（就位珠 / locked 永不可触）。
-   *
-   * 落座动画的两条路（§1.6.1 vs §1.6.2a）：
-   *  - **手动 / 非 G2′ 调用**（`fx = null`）⇒ 走 `FeedbackFx.armPlace`，受 120ms 连点重启门约束；
-   *  - **解环器相 B**（传 `fx`）⇒ **不碰** `FeedbackFx.armPlace`，只往队列的 `land*` 槽里记录
-   *    「哪一格在第 `step` 颗落座」⇒ 视图按逐颗 80ms 错开自行取包络（每颗一份完整
-   *    120ms，不受手动连点门拑制）。交换场景两格**共享同一 `step`**（一步两格同时落）。
-   *
-   * @returns 是否真的归位（false = 该格不是错位珠 / 无合法目标格）。相 B 里玩家已在
-   *          预警窗口内自行取走该珠 ⇒ false，静默跳过（不警告、不扣次、不回放动画）。
-   */
-  private _solveMisplaced(
-    row: number,
-    col: number,
-    fx: SolverFxQueue | null = null,
-    step = 0,
-  ): boolean {
-    if (!this._grid.isMisplaced(row, col)) return false;
-    this._conservation.mark(); // [T-244 二十二批] 哨兵入口（盘→盘，相 B 逐颗驱动时同样过）
-    const bead = this._grid.cell(row, col)!.beadColorIdx;
-
-    // 1) 首选：珠色的 empty 目标格。2) 退而：被另一颗错位珠占据的同色目标格 ⇒ 交换。
-    let target: { row: number; col: number } | null = null;
-    let swapWith: { row: number; col: number } | null = null;
-    for (let r = 0; r < this._grid.rows; r++) {
-      for (let c = 0; c < this._grid.cols; c++) {
-        if (r === row && c === col) continue;
-        const other = this._grid.cell(r, c)!;
-        if (other.colorIdx !== bead) continue;
-        if (other.state === 'empty') {
-          if (!target) target = { row: r, col: c };
-        } else if (this._grid.isMisplaced(r, c) && !swapWith) {
-          swapWith = { row: r, col: c };
-        }
-      }
-    }
-
-    if (target) {
-      this._grid.retrieve(row, col);
-      this._grid.fill(target.row, target.col, bead);
-      // 解环器路径**不带 slot**（§4 事件表：`bead:placed.slot` 改可选）。
-      this._emit('bead:placed', { row: target.row, col: target.col, colorIdx: bead });
-      this._noteSolverLand(fx, step, target.row, target.col);
-      // `[WXG-T-1290 · spec §3.4]` 归位格补轻冲击环（tier 0，80ms 错峰落座手感；不撞 armPlace 门）。
-      this._fx.registerCellImpact(target.row, target.col, bead);
-      this._conservation.check('解环归位 solve');
-      return true;
-    }
-    if (swapWith) {
-      const otherBead = this._grid.cell(swapWith.row, swapWith.col)!.beadColorIdx;
-      this._grid.setBead(row, col, otherBead);
-      this._grid.setBead(swapWith.row, swapWith.col, bead);
-      this._clockArmed = true; // [WXG-T-1084] 交换生效 ⇒ 起跑
-      this._emit('bead:placed', { row, col, colorIdx: otherBead });
-      this._emit('bead:placed', { row: swapWith.row, col: swapWith.col, colorIdx: bead });
-      // 手动路径：两颗交换仅**首颗**得落座动画（120ms 门拑掉第二颗）——§1.6.1「单颗」口径，
-      // 方注已登记。相 B（有 `fx`）不走门，两格共享 `step` ⇒ 同时落座。
-      this._noteSolverLand(fx, step, row, col);
-      this._noteSolverLand(fx, step, swapWith.row, swapWith.col);
-      // `[WXG-T-1290 · spec §3.4]` 交换两格各补轻冲击环（tier 0）。
-      this._fx.registerCellImpact(row, col, otherBead);
-      this._fx.registerCellImpact(swapWith.row, swapWith.col, bead);
-      this._conservation.check('解环交换 solve');
-      return true;
-    }
-    return false;
-  }
-
-  /**
-   * 相 B 落座格登记（G2′）：`fx` 为空（手动 / 其他调用方）时退回 G1 单槽通道。
-   * 定长数组越界 = 静默丢弃（上界已由 `SOLVER_MAX_CELLS × 2` 保证，不每帧抛错）。
-   */
-  private _noteSolverLand(
-    fx: SolverFxQueue | null,
-    step: number,
-    row: number,
-    col: number,
-  ): void {
-    if (!fx) {
-      this._fx.armPlace(row, col); // G1 落座回弹（表现层，不影响裁决）
-      return;
-    }
-    recordSolverLand(fx, step, row, col);
+    return this._powerupCoord.buildInputs(levelOverride, type);
   }
   // #endregion
 
@@ -5649,7 +5141,7 @@ export class BeadsGame {
     // 看视频 / 豆子购买 / 右上叉取消，点板外零副作用关窗。
     if (this._pendingBuy) {
       this._consumedTap = true;
-      const adUsable = this._buyConfirmAdUsable();
+      const adUsable = this._powerupCoord.buyConfirmAdUsable();
       const act = hitBuyConfirm(x, y, adUsable);
       if (act === 'buy-ad') this.watchPowerupAd();
       else if (act === 'buy-confirm') this.confirmPowerupBuy();
@@ -6138,7 +5630,7 @@ export class BeadsGame {
     if (kind === 'staminaRefill') return BEADS_AD_PLACEMENTS.staminaRefill;
     if (kind === 'trayExpand') return BEADS_AD_PLACEMENTS.trayExpand;
     if (kind === 'bot-assist') return BEADS_AD_PLACEMENTS.botAssist;
-    if (kind === 'powerup') return this._powerupAdPlacement(this._pendingAdPowerup ?? 'windowRestore');
+    if (kind === 'powerup') return this._powerupCoord.powerupAdPlacement(this._pendingAdPowerup ?? 'windowRestore');
     return BEADS_AD_PLACEMENTS.clearDoubleCoins;
   }
 
@@ -6187,7 +5679,7 @@ export class BeadsGame {
       this._pendingBuy = null;
       this._buyConfirmModal.reset();
       if (!type || this._abandoned || this._machine.current !== 'playing' || this._mode === 'zen') return;
-      const pool = this._misplacedBeads();
+      const pool = this._powerupCoord.misplacedBeads();
       if (pool.length === 0 || !this._powerups.canPurchase(type)) {
         this._showHint(POWERUP_BUY_DENIED_HINT, 0, 'warning');
         return;
@@ -6196,9 +5688,9 @@ export class BeadsGame {
       const inputs = this._powerupInputs(1, type);
       const outcome = this._powerups.purchase(type, pool, inputs);
       if (outcome.kind !== 'used') return;
-      this._emit('iaa:rewarded', { placement: this._powerupAdPlacement(type) });
+      this._emit('iaa:rewarded', { placement: this._powerupCoord.powerupAdPlacement(type) });
       this._onAdRewardedAny?.();
-      this._applyPowerupUse(outcome, inputs.preferredColors);
+      this._powerupCoord.applyPowerupUse(outcome, inputs.preferredColors);
       this._reportPowerupCommand(type, outcome.effectiveLevel);
       return;
     }

@@ -167806,9 +167806,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-c5-game-powerups/checklist.md",
-      "tokens": 488,
+      "tokens": 496,
       "lines": 25,
-      "sha256": "74c6912d2653f5746db1eb4e89900c9e8546278c4e032b2a0877a8caffc1bb20",
+      "sha256": "c617c8ad222946bbb3609c941501cac36f0cc3f6db9a833fc8ad4f1e482ddd2c",
       "tier": "normal",
       "sections": [
         {
@@ -167816,7 +167816,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 26,
-          "tokens": 457,
+          "tokens": 465,
           "summary": "Base Commit：8af7e371140eb167962217d1c8e3e8984ba4c6bf",
           "keywords": [
             "beads-game.ts",
@@ -167833,7 +167833,7 @@
           "startLine": 6,
           "endLine": 10,
           "tokens": 112,
-          "summary": "[ ] 仅新增 game/beads-game/powerup-coordinator.ts（+ 镜像）及修改 game",
+          "summary": "[x] 仅新增 game/beads-game/powerup-coordinator.ts（+ 镜像）及修改 game",
           "keywords": [
             "game",
             "beads",
@@ -167847,13 +167847,13 @@
           "level": 2,
           "startLine": 11,
           "endLine": 16,
-          "tokens": 122,
-          "summary": "[ ] powerup-coordinator.ts 行数 <= 700，零引 ../beads-game.js。",
+          "tokens": 126,
+          "summary": "[x] powerup-coordinator.ts 行数 <= 700（实 693L），零引 ../beads-gam",
           "keywords": [
             "powerup",
             "coordinator",
             "beads",
-            "game",
+            "gam",
             "契约与铁律"
           ]
         },
@@ -167862,8 +167862,8 @@
           "level": 2,
           "startLine": 17,
           "endLine": 23,
-          "tokens": 120,
-          "summary": "[ ] analyze-beads-arch.mjs --json：cycles.length === 0 且零 R-1",
+          "tokens": 124,
+          "summary": "[x] analyze-beads-arch.mjs --json：cycles.length === 0 且零 R-1",
           "keywords": [
             "analyze",
             "beads",
@@ -168076,7 +168076,7 @@
       "path": "production/specs/beads-refactor-wave-c5-game-powerups/tasks.md",
       "tokens": 566,
       "lines": 22,
-      "sha256": "1543879148a165f04be398b62bcca4fc7c4b4617c088b812114f112e87817b01",
+      "sha256": "fabfe8de8b9a48843148d8f892374f3a911ab6b346ebaf602010d0d579b52170",
       "tier": "normal",
       "sections": [
         {
@@ -168101,7 +168101,7 @@
           "startLine": 7,
           "endLine": 23,
           "tokens": 419,
-          "summary": "[ ] T1：新增 games/beads/src/game/beads-game/powerup-coordinato",
+          "summary": "[x] T1：新增 games/beads/src/game/beads-game/powerup-coordinato",
           "keywords": [
             "games",
             "beads",
