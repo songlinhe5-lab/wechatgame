@@ -167176,7 +167176,7 @@
       "path": "production/specs/beads-refactor-wave-c3-view-model-clear/checklist.md",
       "tokens": 527,
       "lines": 27,
-      "sha256": "304748d28c70aa0f1fa453ec255e231732dc05c793c398b5040b9d4a5bce679f",
+      "sha256": "409bd8dcaa1b6bd6edc401733af84a41aa1985860d090cd29385e296cbee4f06",
       "tier": "normal",
       "sections": [
         {
@@ -167201,7 +167201,7 @@
           "startLine": 6,
           "endLine": 11,
           "tokens": 128,
-          "summary": "[ ] 仅新增 view/view-model/clear-panel.ts（+ 镜像）及修改 view/view-mo",
+          "summary": "[x] 仅新增 view/view-model/clear-panel.ts（+ 镜像）及修改 view/view-mo",
           "keywords": [
             "view",
             "model",
@@ -167216,7 +167216,7 @@
           "startLine": 12,
           "endLine": 17,
           "tokens": 122,
-          "summary": "[ ] view-model/clear-panel.ts 零引 ../view-model.js、零 dialog-s",
+          "summary": "[x] view-model/clear-panel.ts 零引 ../view-model.js、零 dialog-s",
           "keywords": [
             "view",
             "model",
@@ -167232,7 +167232,7 @@
           "startLine": 18,
           "endLine": 24,
           "tokens": 116,
-          "summary": "[ ] analyze-beads-arch.mjs --json：cycles.length === 0 且零 R-1",
+          "summary": "[x] analyze-beads-arch.mjs --json：cycles.length === 0 且零 R-1",
           "keywords": [
             "analyze",
             "beads",
@@ -167436,7 +167436,7 @@
       "path": "production/specs/beads-refactor-wave-c3-view-model-clear/tasks.md",
       "tokens": 561,
       "lines": 22,
-      "sha256": "f46926007b190bfeee72ed4d751741b9bf2278cd528a63f849076f36e6fe424e",
+      "sha256": "5cd728b39eb7a520d9f60f0949aef8e4f2672347dc598058a8a8859f7edd1745",
       "tier": "normal",
       "sections": [
         {
@@ -167461,7 +167461,7 @@
           "startLine": 7,
           "endLine": 23,
           "tokens": 408,
-          "summary": "[ ] T1：新增 games/beads/src/view/view-model/clear-panel.ts",
+          "summary": "[x] T1：新增 games/beads/src/view/view-model/clear-panel.ts",
           "keywords": [
             "games",
             "beads",
