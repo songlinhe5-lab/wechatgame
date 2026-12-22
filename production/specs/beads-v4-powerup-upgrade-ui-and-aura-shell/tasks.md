@@ -57,3 +57,24 @@
 ## T-Fix 返工区（预留）
 
 > 首轮施工完成后，仅当 `wxgame-handoff-review` 盲审检出问题时由审阅端追加 `T-Fix-*`。
+
+## Review Fix Queue
+
+### T-Fix-01 · 道具升级卡 `LvX` 暖金胶囊与图标位图重叠（真机被 `BlitLayerUI` 压盖）
+- **级别**：P1（阻断）
+- **目标文件**：
+  - `games/beads/src/view/skins-content.ts:132-153`（`drawPowerupUpgradeCard`）
+  - `games/beads/cocos/assets/scripts/game/view/skins-content.ts`（经 `pnpm run framework:sync` 自动镜像同步）
+  - `games/beads/tests/powerup-upgrade-ui-and-aura-shell.test.ts`（场景 2 补非重叠几何断言）
+- **具体修改要求**：
+  1. 根因：`drawPowerupIcon` 位图就绪时调 `builder.blit(iconTex, ...)` 落入同容器 `BlitLayerUI` 通道，而紧随其后的 `LvX` 暖金胶囊 `builder.rect(badgeX, badgeY, ...)` 落入 `Graphics` 通道；当前 `badgeX = iconCx + iconSize / 2 - badgeW`、`badgeY = iconCy + iconSize / 2 - badgeH` 压在 `64×64` 图标右上角内部，Cocos 真机同容器 `BlitLayerUI > Graphics`（判例同 `play-page.ts:3014/4414`）会导致暖金胶囊底框沉在图标位图背后被吞掉，仅文字悬空。
+  2. 卡片宽 `244.5px`、图标宽 `64px`，图标右侧至卡内右边有 `76px` 净空；将 `LvX` 徽章移至图标右侧独立净空位（像素级零重叠、无需新增容器）：
+     ```ts
+     const badgeW = frameLen(geo, 44);
+     const badgeH = frameLen(geo, 24);
+     const badgeX = iconCx + iconSize / 2 + frameLen(geo, 8);
+     const badgeY = iconCy - badgeH / 2;
+     ```
+  3. 在 `games/beads/tests/powerup-upgrade-ui-and-aura-shell.test.ts` 场景 2 补几何非重叠断言：断言 4 张道具卡的 `LvX` 暖金 `rect` 均严格位于对应图标右缘外侧（`badge.x >= iconRight`）且不出卡内右界（`badge.x + badge.w <= card.x + card.w - 14`）。
+  4. 执行 `pnpm run framework:sync` 同步 Cocos 镜像。
+- **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/powerup-upgrade-ui-and-aura-shell.test.ts tests/vfx-theme-and-tray-skins.test.ts tests/skins-dual-tab.test.ts tests/ui-golden.test.ts tests/bead-style-seal.test.ts && pnpm run framework:sync:check`

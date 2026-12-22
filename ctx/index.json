@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "a8d6f4b647e89a0ac4be33d56a2abcdbdab75ef94f41d40edfcd2b8b0f3aeea5",
+      "sha256": "4ef7a3ecf94ed461e99042eee17f2c940aac8abb3a59302a4fc45fde0107ae8d",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 656976 17547 normal",
+          "summary": "1 production/TASKS-DETAIL.md 657387 17548 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "7d90f9f9195764ec24923be8628631ef7981264d3df997e466817dc302ef3d74",
+      "sha256": "6bf0f637559a4faeb2c67efd3b1956a8a0db92a10fa51b74fc60d2cfc3a5261b",
       "tier": "normal",
       "sections": [
         {
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17547 行 / 656976 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17548 行 / 657387 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17548 · §WXG-T-1351=17436+7 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17549 · §WXG-T-1351=17436+7 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84320,17 +84320,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 656976,
-      "lines": 17547,
-      "sha256": "4bbe9911cb3c864b90b45a4e5a0f73ae39073364aef117409374845181229e82",
+      "tokens": 657387,
+      "lines": 17548,
+      "sha256": "dd4411850e3b386e1df96b99908f24344e43e2f3651d7245302df9738628e017",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17548,
-          "tokens": 656959,
+          "endLine": 17549,
+          "tokens": 657370,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105966,8 +105966,8 @@
           "anchor": "§WXG-T-1362",
           "level": 2,
           "startLine": 17540,
-          "endLine": 17548,
-          "tokens": 549,
+          "endLine": 17549,
+          "tokens": 960,
           "summary": "目标与范围：Wave 5-B · 2B 期收官总装（道具 Lv1–Lv3 升级 UI 入口、毕业灵光盘框光韵与 Bead",
           "keywords": [
             "WXG",
@@ -169433,17 +169433,17 @@
     },
     {
       "path": "production/specs/beads-v4-powerup-upgrade-ui-and-aura-shell/tasks.md",
-      "tokens": 1814,
-      "lines": 59,
-      "sha256": "4bc6e9301f6ddedc736ad12ebf5dbd9b4e856e399422714599c2bd5a81d26816",
+      "tokens": 2392,
+      "lines": 80,
+      "sha256": "0116d616a756c916cbe58a98fefe0e221691a9a9d3999b650c10ea0fe565742a",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG-T-1362 · Wave 5-B 执行任务拆解",
           "level": 1,
           "startLine": 1,
-          "endLine": 60,
-          "tokens": 1802,
+          "endLine": 81,
+          "tokens": 2379,
           "summary": "严格遵守 [spec.md](file:///Users/stephenhe/Development/workspace",
           "keywords": [
             "WXG",
@@ -169569,6 +169569,35 @@
             "review",
             "返工区",
             "预留"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 61,
+          "endLine": 81,
+          "tokens": 573,
+          "summary": "",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue"
+          ]
+        },
+        {
+          "anchor": "§T-Fix-01 · 道具升级卡 `LvX` 暖金胶囊与图标位图重叠（真机被 `BlitLayerUI` 压盖）",
+          "level": 3,
+          "startLine": 63,
+          "endLine": 81,
+          "tokens": 540,
+          "summary": "级别：P1（阻断）",
+          "keywords": [
+            "LvX",
+            "BlitLayerUI",
+            "Fix",
+            "道具升级卡",
+            "暖金胶囊与图",
+            "标位图重叠"
           ]
         }
       ]
