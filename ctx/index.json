@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "3e9efe1f72d126f14d65731135e3a5d18ecf59e210a2bb7aa8563be21c29bb1d",
+      "sha256": "f3a593ec23df4399cfb851d2d0ceef5cfe909199930d2c35c313c9ed40394bd8",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 661492 17610 normal",
+          "summary": "1 production/TASKS-DETAIL.md 661778 17612 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "dfb15aa0b0e12b974330020ce34b9e5c637cbbf77f72ecb97af3d0340fa29b3b",
+      "sha256": "565ade0788acbab2cb7e3653185cc018e62a8621fb719c25e2004517dc8f8e7b",
       "tier": "normal",
       "sections": [
         {
@@ -849,7 +849,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 641 行 / 206346 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 641 行 / 206425 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17610 行 / 661492 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17612 行 / 661778 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 129,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17611 · §WXG-T-1357=17488+14 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17613 · §WXG-T-1357=17488+14 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84145,17 +84145,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 661492,
-      "lines": 17610,
-      "sha256": "99538109a58028a781ed46f6c0cada823488f6b08d2dccdb39d8159b879c5f8b",
+      "tokens": 661778,
+      "lines": 17612,
+      "sha256": "ee4fa41f5842830aee98a4bb6fa1dfb9059358f5a9cdb4ad8563ee193b70010b",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17611,
-          "tokens": 661475,
+          "endLine": 17613,
+          "tokens": 661762,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105875,8 +105875,8 @@
           "anchor": "§WXG-T-1368",
           "level": 2,
           "startLine": 17605,
-          "endLine": 17611,
-          "tokens": 390,
+          "endLine": 17613,
+          "tokens": 676,
           "summary": "目标与范围：架构重构 Phase 0 · 全仓上下文审计、性能基线与 Wave A–E 拆单定案（遵循 producti",
           "keywords": [
             "WXG",
@@ -105889,9 +105889,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 206346,
+      "tokens": 206425,
       "lines": 641,
-      "sha256": "21abbfb13dce0aa2bd042288a5c2929ba8e50ef55d2c51b2b438c88e6ca81f78",
+      "sha256": "7ba54e48d7e4af60699a69d84387a44276d65fe1896c3e10b62116d4e78cd5e2",
       "tier": "hot",
       "sections": [
         {
@@ -105899,7 +105899,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 642,
-          "tokens": 206337,
+          "tokens": 206416,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -109664,9 +109664,9 @@
     },
     {
       "path": "production/plans/2026-12-21-beads-architecture-refactor-plan.md",
-      "tokens": 9947,
+      "tokens": 9973,
       "lines": 276,
-      "sha256": "fe80d1af19fade3a69ef0ce47e09def7e7eba603e861db77e6d8d7830858bdff",
+      "sha256": "04d1c99ad7c3cc5be5a63b7ff9f543b3709d7285bde90ff2702f3a6653781c9a",
       "tier": "normal",
       "sections": [
         {
@@ -109674,7 +109674,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 277,
-          "tokens": 9907,
+          "tokens": 9933,
           "summary": "创建日期：2026-12-21",
           "keywords": [
             "Vibe",
@@ -110000,6 +110000,234 @@
             "附录",
             "任务卡标准模",
             "与后续子单通"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/plans/beads-refactor-baseline.md",
+      "tokens": 8751,
+      "lines": 199,
+      "sha256": "ec11afad36cf8597d74fbe5f482eaec2699bc4fa4cb5b2ab064894eb5ac168aa",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§《千面拼豆》架构重构 Phase 0 实证基线与拆单提案",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 200,
+          "tokens": 8729,
+          "summary": "任务：WXG-T-1368 ｜ 规划正本：2026-12-21-beads-architecture-refactor-",
+          "keywords": [
+            "Phase",
+            "WXG",
+            "beads",
+            "architecture",
+            "refactor",
+            "千面拼豆"
+          ]
+        },
+        {
+          "anchor": "§1 基线元信息与双维体量全景",
+          "level": 2,
+          "startLine": 7,
+          "endLine": 62,
+          "tokens": 967,
+          "summary": "",
+          "keywords": [
+            "§1",
+            "基线元信息与",
+            "双维体量全景"
+          ]
+        },
+        {
+          "anchor": "§1.1 全集实测",
+          "level": 3,
+          "startLine": 9,
+          "endLine": 17,
+          "tokens": 182,
+          "summary": "games/beads/src//*.ts 181 93,867 1,211,981 518.6 行 / 6,696 t",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "全集实测"
+          ]
+        },
+        {
+          "anchor": "§1.2 Top 25 双维棘轮表（Token Top25 ∪ 行数 Top25 去重 28 件）",
+          "level": 3,
+          "startLine": 18,
+          "endLine": 52,
+          "tokens": 511,
+          "summary": "建议棘轮上限 = 对存量非生成文件按 ceil(当前×1.03) 锁定行/tok 双维只减不增；生成数据载荷登记白名单豁",
+          "keywords": [
+            "Top",
+            "Token",
+            "Top25",
+            "ceil",
+            "tok",
+            "双维棘轮表"
+          ]
+        },
+        {
+          "anchor": "§1.3 Token 炸弹与 >1000 行巨型测试",
+          "level": 3,
+          "startLine": 53,
+          "endLine": 62,
+          "tokens": 232,
+          "summary": "config/levels-data.ts 19203 171374 8.9 generated&&tok>=50000",
+          "keywords": [
+            "Token",
+            "config",
+            "levels",
+            "data",
+            "generated",
+            "tok"
+          ]
+        },
+        {
+          "anchor": "§2 近 10 笔 WXG 提交工作集 Token 与共变簇审计",
+          "level": 2,
+          "startLine": 63,
+          "endLine": 82,
+          "tokens": 521,
+          "summary": "统计窗口：近 10 笔触及 games/beads/src/ 的非 merge 提交（--commits=10）；top",
+          "keywords": [
+            "§2",
+            "WXG",
+            "Token",
+            "games",
+            "beads",
+            "src"
+          ]
+        },
+        {
+          "anchor": "§3 依赖拓扑与代码隔离缺口",
+          "level": 2,
+          "startLine": 83,
+          "endLine": 108,
+          "tokens": 946,
+          "summary": "环检测：cycles = []（0 环，复用 check:arch 既有 L6-cycle 语义扫描）。",
+          "keywords": [
+            "§3",
+            "cycles",
+            "check",
+            "arch",
+            "cycle",
+            "依赖拓扑与代"
+          ]
+        },
+        {
+          "anchor": "§4 v2.0 §1.4 既有缺陷/分配线索逐条核验表",
+          "level": 2,
+          "startLine": 109,
+          "endLine": 124,
+          "tokens": 995,
+          "summary": "beads-game.ts 滞后注释 确认存在 模块地图 L27–46 列 13 个协作类，实际 game/beads-",
+          "keywords": [
+            "§4",
+            "§1.4",
+            "beads",
+            "game",
+            "L27",
+            "既有缺陷"
+          ]
+        },
+        {
+          "anchor": "§5 工具链与静态源码正则脆性测试清单",
+          "level": 2,
+          "startLine": 125,
+          "endLine": 133,
+          "tokens": 734,
+          "summary": "package.json 真实门禁：test（pnpm -r run test + 5 个 node --test 工具",
+          "keywords": [
+            "§5",
+            "package",
+            "json",
+            "test",
+            "pnpm",
+            "run"
+          ]
+        },
+        {
+          "anchor": "§6 性能基线实测（`[N]` Node 端 · `[R]` 真机留白）",
+          "level": 2,
+          "startLine": 134,
+          "endLine": 164,
+          "tokens": 687,
+          "summary": "口径：[N] = 本机 Node v24.4.1 / Darwin 27.2.0 arm64 / Apple M4 / ",
+          "keywords": [
+            "[N]",
+            "[R]",
+            "§6",
+            "Node",
+            "v24",
+            "Darwin"
+          ]
+        },
+        {
+          "anchor": "§6.1 既有 `pnpm run bench:beads:ux03 -- --json`（warmup=30 frames=120，单位 ms）",
+          "level": 3,
+          "startLine": 138,
+          "endLine": 148,
+          "tokens": 186,
+          "summary": "L00016 .003/.131 .002/.145 .043/.151 .045/.180 .044/.154 .04",
+          "keywords": [
+            "pnpm",
+            "run",
+            "bench",
+            "beads",
+            "ux03",
+            "json"
+          ]
+        },
+        {
+          "anchor": "§6.2 `bench-beads-phase0.mjs --json`（warmup=20 frames=120，p50/p95/max，单位 ms）",
+          "level": 3,
+          "startLine": 149,
+          "endLine": 164,
+          "tokens": 373,
+          "summary": "idle update .003/.008/.037 .003/.010/.028",
+          "keywords": [
+            "bench-beads-phase0.mjs --json",
+            "bench",
+            "beads",
+            "phase0",
+            "mjs",
+            "json"
+          ]
+        },
+        {
+          "anchor": "§7 `code-map` 原型实测与 Wave A 落盘评估",
+          "level": 2,
+          "startLine": 165,
+          "endLine": 170,
+          "tokens": 276,
+          "summary": "命令：node tools/scripts/analyze-beads-arch.mjs --code-map（只读 s",
+          "keywords": [
+            "code-map",
+            "§7",
+            "code",
+            "map",
+            "Wave",
+            "node"
+          ]
+        },
+        {
+          "anchor": "§8 Wave A–E 正式拆单提案表（待人工评审签发）",
+          "level": 2,
+          "startLine": 171,
+          "endLine": 200,
+          "tokens": 3314,
+          "summary": "每单单一类型（context-infra/bugfix/pure-refactor/perf/guardrail）、精确",
+          "keywords": [
+            "§8",
+            "Wave",
+            "context",
+            "infra",
+            "bugfix",
+            "pure"
           ]
         }
       ]
@@ -127207,6 +127435,440 @@
           "startLine": 44,
           "endLine": 52,
           "tokens": 95,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-arch-refactor-phase0/checklist.md",
+      "tokens": 1339,
+      "lines": 49,
+      "sha256": "0d01bceafaf742c739263ef5e3eba273bb70eefcd3b702e5c2464407a15e4716",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: 《千面拼豆》架构重构 Phase 0（WXG-T-1368）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 50,
+          "tokens": 1319,
+          "summary": "关联：[spec.md](./spec.md) ｜ [tasks.md](./tasks.md) ｜ Base Comm",
+          "keywords": [
+            "Checklist",
+            "Phase",
+            "WXG",
+            "spec",
+            "tasks",
+            "Base"
+          ]
+        },
+        {
+          "anchor": "§1 契约与硬白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 13,
+          "tokens": 176,
+          "summary": "[x] 全部新增/修改文件 100% 落在 spec.md §4 白名单内（4 新增 + 2 状态更新）",
+          "keywords": [
+            "§1",
+            "§4",
+            "spec",
+            "契约与硬白名"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与工具链契约）",
+          "level": 2,
+          "startLine": 14,
+          "endLine": 21,
+          "tokens": 120,
+          "summary": "[x] L1：零改动 .scene / .prefab / .meta",
+          "keywords": [
+            "§2",
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与工具链契约"
+          ]
+        },
+        {
+          "anchor": "§3 报告完备性与实证核查",
+          "level": 2,
+          "startLine": 22,
+          "endLine": 28,
+          "tokens": 138,
+          "summary": "[x] beads-refactor-baseline.md 齐备 §1–§8 全部 8 节，数字均来自工具实测 std",
+          "keywords": [
+            "§3",
+            "§1",
+            "§8",
+            "beads",
+            "refactor",
+            "baseline"
+          ]
+        },
+        {
+          "anchor": "§4 实测门禁工具调用报告（执行端回填）",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 44,
+          "tokens": 694,
+          "summary": "分析脚本 JSON node tools/scripts/analyze-beads-arch.mjs --json e",
+          "keywords": [
+            "§4",
+            "JSON",
+            "node",
+            "tools",
+            "scripts",
+            "analyze"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 45,
+          "endLine": 50,
+          "tokens": 89,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "§5",
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-arch-refactor-phase0/spec.md",
+      "tokens": 3252,
+      "lines": 117,
+      "sha256": "e0cb97807baac3f4deaee9bc94f7f506b4e156d464052675a93b4b55757d4b20",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§《千面拼豆》代码架构重构 · Phase 0：全仓上下文审计、性能基线与拆单定案",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 118,
+          "tokens": 3218,
+          "summary": "Feature: beads-arch-refactor-phase0",
+          "keywords": [
+            "Phase",
+            "Feature",
+            "beads",
+            "arch",
+            "refactor",
+            "phase0"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 25,
+          "tokens": 313,
+          "summary": "依据 v2.0 规划 P1（先分析后拆单）、P8（AI 工作集最小化） 与 P9（代码侧读路由与数据隔离），在动手拆分任",
+          "keywords": [
+            "Why"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 33,
+          "tokens": 231,
+          "summary": "tools/scripts/analyze-beads-arch.mjs（新增）：纯只读 ESM 分析与 code-ma",
+          "keywords": [
+            "What",
+            "Changes",
+            "tools",
+            "scripts",
+            "analyze",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 34,
+          "endLine": 77,
+          "tokens": 1606,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 `tools/scripts/analyze-beads-arch.mjs`",
+          "level": 3,
+          "startLine": 36,
+          "endLine": 54,
+          "tokens": 670,
+          "summary": "技术约束：纯只读 ESM Node 脚本（不写磁盘文件，除调用方自行重定向 stdout）；使用 node:fs / n",
+          "keywords": [
+            "tools",
+            "scripts",
+            "analyze",
+            "beads",
+            "arch",
+            "mjs"
+          ]
+        },
+        {
+          "anchor": "§3.2 `tools/scripts/bench-beads-phase0.mjs`",
+          "level": 3,
+          "startLine": 55,
+          "endLine": 64,
+          "tokens": 257,
+          "summary": "运行方式（与 beads-ux03-bench.mjs 同款，零新增 package.json 脚本）：",
+          "keywords": [
+            "tools",
+            "scripts",
+            "bench",
+            "beads",
+            "phase0",
+            "mjs"
+          ]
+        },
+        {
+          "anchor": "§3.3 `production/plans/beads-refactor-baseline.md`",
+          "level": 3,
+          "startLine": 65,
+          "endLine": 77,
+          "tokens": 642,
+          "summary": "体积上限：严格 estimateTokens <= 14500（production/plans/ 属 ledger 档",
+          "keywords": [
+            "production",
+            "plans",
+            "beads",
+            "refactor",
+            "baseline",
+            "estimateTokens"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 78,
+          "endLine": 96,
+          "tokens": 251,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 80,
+          "endLine": 85,
+          "tokens": 44,
+          "summary": "tools/scripts/analyze-beads-arch.mjs",
+          "keywords": [
+            "tools",
+            "scripts",
+            "analyze",
+            "beads",
+            "arch",
+            "mjs"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 86,
+          "endLine": 89,
+          "tokens": 30,
+          "summary": "production/specs/beads-arch-refactor-phase0/tasks.md",
+          "keywords": [
+            "production",
+            "specs",
+            "beads",
+            "arch",
+            "refactor",
+            "phase0"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 90,
+          "endLine": 96,
+          "tokens": 159,
+          "summary": "⛔ games/beads/src/、games/beads/tests/、packages/framework/、ga",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "tests",
+            "packages",
+            "framework"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 97,
+          "endLine": 104,
+          "tokens": 136,
+          "summary": "❌ 不修改任何业务源码或测试文件（零功能/零重构落码）",
+          "keywords": [
+            "Out",
+            "Scope",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 105,
+          "endLine": 118,
+          "tokens": 296,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 正常主路径",
+          "level": 3,
+          "startLine": 107,
+          "endLine": 110,
+          "tokens": 109,
+          "summary": "WHEN 运行 node tools/scripts/analyze-beads-arch.mjs --json、--c",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "node",
+            "tools",
+            "scripts",
+            "analyze"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 边界 / 空状态 / 阳性检测",
+          "level": 3,
+          "startLine": 111,
+          "endLine": 114,
+          "tokens": 94,
+          "summary": "WHEN 单测注入临时夹具（空目录、0 符号 .ts、合成环 A→B→A、合成同级切片互引、低行高 tok 炸弹）",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "tok",
+            "边界",
+            "空状态",
+            "阳性检测"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 异常 / 禁改边界",
+          "level": 3,
+          "startLine": 115,
+          "endLine": 118,
+          "tokens": 60,
+          "summary": "WHEN --src-dir 指向不存在目录，或核查 git diff --name-only -- games/bea",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "src",
+            "dir",
+            "git",
+            "diff"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-arch-refactor-phase0/tasks.md",
+      "tokens": 3142,
+      "lines": 90,
+      "sha256": "e859be687d15d672de216ef7ab7c7cea05caeaabf8b1796c667e3688a3d52993",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: 《千面拼豆》架构重构 Phase 0（全仓上下文审计、性能基线与拆单定案）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 91,
+          "tokens": 3109,
+          "summary": "关联 Spec：[spec.md](./spec.md) ｜ Task ID：WXG-T-1368",
+          "keywords": [
+            "Tasks",
+            "Phase",
+            "Spec",
+            "spec",
+            "Task",
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 341,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 50,
+          "tokens": 1268,
+          "summary": "[x] Task 1: 实现只读全仓分析与 code-map 原型脚本",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "code",
+            "map"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 51,
+          "endLine": 56,
+          "tokens": 25,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 57,
+          "endLine": 91,
+          "tokens": 1423,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

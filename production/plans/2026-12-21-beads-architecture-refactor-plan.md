@@ -2,11 +2,11 @@
 
 - **创建日期**：2026-12-21
 - **修订版本**：**v2.0（2026-12-22 升级：在 v1.0 微信小游戏运行态重构框架之上，正式将「AI / Vibe Coding 上下文读取友好（Context-First Isolation）」确立为一级架构目标；补齐基于实仓扫描的体量/工作集 Token 实证，并将既有 `check:arch` 与 `ctx/` 基础设施纳入复用基线；仍坚持 Phase 0 先行，不修改业务代码）**
-- **关联任务号**：**<Phase 0 分析单：待建单分配>**（唯一当前可执行任务）→ **<Phase 1+ 拆分施工单：Phase 0 评审通过后建单>**
-- **基线提交**：`1f733f1fc65beb33363dfb8178f7a7eec1a0603a`（截至 2026-12-22，`WXG-T-1348~1357`、`WXG-T-1361` 已合入；`WXG-T-1358` 正在工作树推进；Phase 0 开工时须以 `git rev-parse HEAD` 复核并回填）
-- **状态**：规划框架定稿（**仅写文档、未落任何业务代码或测试**；工作树草稿，待领号后入库）
+- **关联任务号**：**`WXG-T-1368`**（Phase 0 分析单，交接包已落盘 [production/specs/beads-arch-refactor-phase0/](../specs/beads-arch-refactor-phase0/spec.md)）→ **<Phase 1+ 拆分施工单：Phase 0 评审通过后建单>**
+- **基线提交**：`71aa7f9b94e33ad9fe9e3a12e78addc0e539e220`（注：`v4.6` Wave 1–5 `WXG-T-1348~1362` 已全部闭合，`check:cocos-mask` 已转绿 `verify 27/27`；Phase 0 开工时须以 `git rev-parse HEAD` 复核并回填）
+- **状态**：规划框架定稿 · Phase 0（`WXG-T-1368`）交接包已落盘（`D1–D4=A` 已拍板，零业务源码改动）
 - **关联在途功能链（协同避让真源）**：
-  - [2026-12-20-beads-progression-hint-powerup-vfx-plan.md](./2026-12-20-beads-progression-hint-powerup-vfx-plan.md)（v4.6：`WXG-T-1348` ✅ → `1349~1357` / `1361` → `1358` 在途）
+  - [2026-12-20-beads-progression-hint-powerup-vfx-plan.md](./2026-12-20-beads-progression-hint-powerup-vfx-plan.md)（v4.6：`WXG-T-1348~1362` ✅ 已全量闭合；`1363~1367` 为真机验收与清档工具链）
 - **关联源码入口与仓内基建**：
   - 核心与组装：[games/beads/src/game/beads-game.ts](../../games/beads/src/game/beads-game.ts) · [beads-shell.ts](../../games/beads/src/game/beads-shell.ts) · [beads-game/](../../games/beads/src/game/beads-game/) · [meta-state.ts](../../games/beads/src/game/meta-state.ts) · [state.ts](../../games/beads/src/game/state.ts) · [snapshot-shards.ts](../../games/beads/src/game/snapshot-shards.ts) · [ui/play-binding.ts](../../games/beads/src/ui/play-binding.ts)
   - 配置、系统与视图：[config/](../../games/beads/src/config/) · [config/tuning.ts](../../games/beads/src/config/tuning.ts) · [entities/](../../games/beads/src/entities/) · [systems/](../../games/beads/src/systems/) · [view/play-page.ts](../../games/beads/src/view/play-page.ts) · [view/view-model.ts](../../games/beads/src/view/view-model.ts)
