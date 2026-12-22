@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "6bf0f637559a4faeb2c67efd3b1956a8a0db92a10fa51b74fc60d2cfc3a5261b",
+      "sha256": "f60615ac803785dabbab9a6ae6e43e420c54fc63cdb01606402cb1114e161c79",
       "tier": "normal",
       "sections": [
         {
@@ -109750,6 +109750,348 @@
             "L09",
             "终审复核防线",
             "清单"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/plans/2026-12-21-beads-architecture-refactor-plan.md",
+      "tokens": 9947,
+      "lines": 276,
+      "sha256": "fe80d1af19fade3a69ef0ce47e09def7e7eba603e861db77e6d8d7830858bdff",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§《千面拼豆》代码架构重构规划与执行治理规范（v2.0 · 运行态与 Vibe Coding 上下文双核定稿）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 277,
+          "tokens": 9907,
+          "summary": "创建日期：2026-12-21",
+          "keywords": [
+            "Vibe",
+            "Coding",
+            "千面拼豆",
+            "代码架构重构",
+            "规划与执行治",
+            "理规范"
+          ]
+        },
+        {
+          "anchor": "§0 核心规划口径汇总（P1–P9）",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 32,
+          "tokens": 806,
+          "summary": "P1 先分析后拆单 本规划不预先写死 Phase 1+ 的具体施工单清单 仅锁定 Phase 0（全仓体检 + 上下文审",
+          "keywords": [
+            "§0",
+            "Phase",
+            "核心规划口径",
+            "汇总"
+          ]
+        },
+        {
+          "anchor": "§1 实仓诊断：Vibe Coding 上下文过载实证与 Phase 0 输入",
+          "level": 2,
+          "startLine": 33,
+          "endLine": 92,
+          "tokens": 2130,
+          "summary": "口径说明：本节体量、Token 与扇入/扇出数据均由 2026-12-22 实仓扫描得出（估算公式对齐本仓 [conte",
+          "keywords": [
+            "§1",
+            "Vibe",
+            "Coding",
+            "Phase",
+            "Token",
+            "conte"
+          ]
+        },
+        {
+          "anchor": "§1.1 全仓体量与 Token 幂律分布（`games/beads/src/`）",
+          "level": 3,
+          "startLine": 37,
+          "endLine": 61,
+          "tokens": 931,
+          "summary": "全集规模：181 个 .ts 文件 / 93,336 行 / ~1,149,273 估算 tokens。",
+          "keywords": [
+            "games/beads/src/",
+            "Token",
+            "games",
+            "beads",
+            "src",
+            "tokens"
+          ]
+        },
+        {
+          "anchor": "§1.2 近期真实功能单的「工作集 Token 成本」实测",
+          "level": 3,
+          "startLine": 62,
+          "endLine": 71,
+          "tokens": 232,
+          "summary": "WXG-T-1356（道具库存 + 定格沙漏） 14 16,950 221,078 tok 61.4%（beads-ga",
+          "keywords": [
+            "Token",
+            "WXG",
+            "tok",
+            "beads",
+            "近期真实功能",
+            "单的"
+          ]
+        },
+        {
+          "anchor": "§1.3 五大上下文读取杀手归因",
+          "level": 3,
+          "startLine": 72,
+          "endLine": 79,
+          "tokens": 326,
+          "summary": "1. 横向巨型聚合器：改 A 域（如道具栏或寻珠按钮）必须打开包含 B–J 域的 4k–7k 行主文件。",
+          "keywords": [
+            "五大上下文读",
+            "取杀手归因"
+          ]
+        },
+        {
+          "anchor": "§1.4 既有优良基线、已生效守卫与 Phase 0 待核验盲区",
+          "level": 3,
+          "startLine": 80,
+          "endLine": 92,
+          "tokens": 476,
+          "summary": "已落地且须直接复用的守卫（[check-architecture.mjs](../../tools/scripts/ch",
+          "keywords": [
+            "Phase",
+            "check",
+            "architecture",
+            "mjs",
+            "tools",
+            "scripts"
+          ]
+        },
+        {
+          "anchor": "§2 面向 Vibe Coding 的目标架构、四大隔离支柱与不变式（R-1 至 R-8）",
+          "level": 2,
+          "startLine": 93,
+          "endLine": 161,
+          "tokens": 2482,
+          "summary": "",
+          "keywords": [
+            "§2",
+            "Vibe",
+            "Coding",
+            "面向",
+            "的目标架构",
+            "四大隔离支柱"
+          ]
+        },
+        {
+          "anchor": "§2.1 目标单向分层与隔离拓扑",
+          "level": 3,
+          "startLine": 95,
+          "endLine": 109,
+          "tokens": 223,
+          "summary": "",
+          "keywords": [
+            "目标单向分层",
+            "与隔离拓扑"
+          ]
+        },
+        {
+          "anchor": "§2.2 代码隔离四大支柱（直接面向 Vibe Coding 上下文减负）",
+          "level": 3,
+          "startLine": 110,
+          "endLine": 134,
+          "tokens": 1284,
+          "summary": "1. 支柱 A · 契约与实现分离（Thin Contracts, Fat-Free Headers）",
+          "keywords": [
+            "Vibe",
+            "Coding",
+            "Thin",
+            "Contracts",
+            "Fat",
+            "Free"
+          ]
+        },
+        {
+          "anchor": "§2.3 文件组织与命名约定",
+          "level": 3,
+          "startLine": 135,
+          "endLine": 146,
+          "tokens": 336,
+          "summary": "延续「主文件 + 同名子目录」范式；禁建内部聚合 index.ts barrel（显式相对路径导入，避免循环初始化、破坏",
+          "keywords": [
+            "index",
+            "barrel",
+            "文件组织与命",
+            "名约定"
+          ]
+        },
+        {
+          "anchor": "§2.4 八条重构不变式（R-1 至 R-8）",
+          "level": 3,
+          "startLine": 147,
+          "endLine": 161,
+          "tokens": 576,
+          "summary": "R-1 零循环依赖 & 单向分层：模块图无环；config/、entities/、systems/ 不反向依赖 game",
+          "keywords": [
+            "config",
+            "entities",
+            "systems",
+            "game",
+            "八条重构不变"
+          ]
+        },
+        {
+          "anchor": "§3 微信小游戏执行规律与性能红线",
+          "level": 2,
+          "startLine": 162,
+          "endLine": 172,
+          "tokens": 467,
+          "summary": "1. 包体与编译兼容红线：保持 ES Module 静态编译合并，不为「代码拆小」引入运行期动态 import()；严格",
+          "keywords": [
+            "§3",
+            "Module",
+            "import",
+            "微信小游戏执",
+            "行规律与性能",
+            "红线"
+          ]
+        },
+        {
+          "anchor": "§4 Phase 0：首单「全仓代码分析、上下文工作集审计与拆单定案」规范",
+          "level": 2,
+          "startLine": 173,
+          "endLine": 192,
+          "tokens": 838,
+          "summary": "本单是当前唯一允许立即开工的任务。只产分析报告、基线数据与正式拆单提案，不修改任何业务代码（仅可新增只读分析/索引脚本草",
+          "keywords": [
+            "§4",
+            "Phase",
+            "首单",
+            "全仓代码分析",
+            "上下文工作集",
+            "审计与拆单定"
+          ]
+        },
+        {
+          "anchor": "§4.1 必查清单",
+          "level": 3,
+          "startLine": 177,
+          "endLine": 185,
+          "tokens": 499,
+          "summary": "1. 双维规模与热点分布：用仓内 [context-tokens.mjs](../../tools/scripts/li",
+          "keywords": [
+            "context",
+            "tokens",
+            "mjs",
+            "tools",
+            "scripts",
+            "必查清单"
+          ]
+        },
+        {
+          "anchor": "§4.2 Phase 0 必须产出的交付物",
+          "level": 3,
+          "startLine": 186,
+          "endLine": 192,
+          "tokens": 255,
+          "summary": "1. production/plans/beads-refactor-baseline.md：双维体量 Top 25 与",
+          "keywords": [
+            "Phase",
+            "production",
+            "plans",
+            "beads",
+            "refactor",
+            "baseline"
+          ]
+        },
+        {
+          "anchor": "§5 Phase 1+ 演进波次（按 Vibe Coding 减负 ROI 排序）与编排框架",
+          "level": 2,
+          "startLine": 193,
+          "endLine": 212,
+          "tokens": 655,
+          "summary": "Phase 0 评审拍板后，按以下低风险高回报梯次拆入 Antigravity（最终子单列表以 Phase 0 数据为准",
+          "keywords": [
+            "§5",
+            "Phase",
+            "Vibe",
+            "Coding",
+            "ROI",
+            "Antigravity"
+          ]
+        },
+        {
+          "anchor": "§6 交付规则与验收门禁（每单必过）",
+          "level": 2,
+          "startLine": 213,
+          "endLine": 237,
+          "tokens": 712,
+          "summary": "",
+          "keywords": [
+            "§6",
+            "交付规则与验",
+            "收门禁",
+            "每单必过"
+          ]
+        },
+        {
+          "anchor": "§6.1 单任务交付包必含 7 项内容",
+          "level": 3,
+          "startLine": 215,
+          "endLine": 228,
+          "tokens": 466,
+          "summary": "1. 改动摘要与边界声明：新增 / 修改 / 删除文件清单，确认未越出白名单、未夹带非本单行为变更。",
+          "keywords": [
+            "单任务交付包",
+            "必含",
+            "项内容"
+          ]
+        },
+        {
+          "anchor": "§6.2 CI 长期防反弹门禁（建议 Wave E 正式转为严格 error）",
+          "level": 3,
+          "startLine": 229,
+          "endLine": 237,
+          "tokens": 209,
+          "summary": "零环 & 单向分层：继承 check-architecture.mjs 既有 L1–L6 / §20 / §21 规则（",
+          "keywords": [
+            "§20",
+            "§21",
+            "Wave",
+            "error",
+            "check",
+            "architecture"
+          ]
+        },
+        {
+          "anchor": "§7 施工注意事项与常见风险防线",
+          "level": 2,
+          "startLine": 238,
+          "endLine": 251,
+          "tokens": 501,
+          "summary": "1. 严防「顺手改逻辑」导致回归失焦：拆分搬迁期间原样搬迁，先过测试与金样；疑似 bug 另开 fix 单处理。",
+          "keywords": [
+            "§7",
+            "bug",
+            "fix",
+            "施工注意事项",
+            "与常见风险防"
+          ]
+        },
+        {
+          "anchor": "§8 附录：Antigravity 任务卡标准模板（Phase 0 与后续子单通用）",
+          "level": 2,
+          "startLine": 252,
+          "endLine": 277,
+          "tokens": 454,
+          "summary": "",
+          "keywords": [
+            "§8",
+            "Antigravity",
+            "Phase",
+            "附录",
+            "任务卡标准模",
+            "与后续子单通"
           ]
         }
       ]
