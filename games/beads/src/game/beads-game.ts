@@ -39,9 +39,9 @@
  *  - `effects-dispatch.ts`      效果派发：音频订阅 / 触觉映射 / 广告点火 / 分享透传（无状态）。
  *  - `snapshot-projection.ts`   快照投影：权威态 → `BeadsSnapshot` 原地写回（无状态，`_syncSnapshot` 逐帧委派）。
  *  - `menu-projection.ts`       菜单快照投影（只读投影，无状态）。
+ *  - `solver-fx-queue.ts`       解环器表现队列（G2′ 起播 / 逐帧推进 / 落座格登记）。
  *  投影之外另有**组装层** `../ui/play-binding.ts`（WXG-T-420 T9）：快照 → `buildBeadsView` 的
  *  绑定在此，`game/` 不再运行时引 `view/`。
- *  - `solver-fx-queue.ts`       解环器表现队列（G2′ 起播 / 逐帧推进 / 落座格登记）。
  *  留在本类：状态机（`_buildStateMachine`）、托盘锚归位裁决（`_placeSelected`）、
  *  BOOT / 订阅 / 装配（`_boot` / `_subscribe` / `_setupLevel`）。
  */
