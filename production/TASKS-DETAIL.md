@@ -17634,3 +17634,38 @@ tick 18.1  引 3.5  空 16.4 ms
 - **关键范围**：仅以 `// #region <kebab-id> <简述>` / `// #endregion` 注释包裹 9 个巨石文件语义块（`beads-game.ts ≥8`、`play-page.ts ≥8`、`beads-shell.ts ≥5`、`feedback-fx.ts ≥4`、`meta-state.ts ≥7`、`view-model.ts ≥6`、`state.ts ≥5`、`bead-render.ts ≥4`、`cloud-sync.ts ≥4`，合计 ≥50），并在 `beads-game.ts` L27–46 模块地图补登记 `menu-projection.ts`；经 `pnpm run framework:sync` 同步 9 镜像，零新增 `.meta`。
 - **验收要点**：`analyze-beads-arch.mjs --json` `codeMapEntries` 全部达标且闭合；去注释与空行后 9/9 文件与 `HEAD` 逐字节相等；注释禁 `[...`、`[].concat(`、裸 `TODO`/`FIXME`/`HACK`；`snapshot-shards` / `game-view-decoupling` / `ui-golden` 全绿。
 - **完成交付（2026-12-22 · 一轮盲审 PASS · 零 P0/P1，2 条非阻断 P2 记注）**：9 巨石实测闭合 `#region` 合计 **92 处**（`beads-game.ts` 17 / `play-page.ts` 9 / `beads-shell.ts` 14 / `feedback-fx.ts` 7 / `meta-state.ts` 12 / `view-model.ts` 9 / `state.ts` 10 / `bead-render.ts` 7 / `cloud-sync.ts` 7，`maxDepth=1`，全符合 `<kebab-id> <简述>` 与 `startLine < endLine <= lines`）；`beads-game.ts:41` 补登记 `menu-projection.ts`；9/9 源文件去注释与 `Base 22979eee6` 逐字节相等（`-0` 删行），9 份 Cocos 镜像 diff 行数 100% 一致，新增行零 `[...`/`[].concat(`/裸 `TODO`/`FIXME`/`HACK`，零 `.meta` 变动；`pnpm run typecheck` 3 包全绿、`framework:sync:check` OK（beads 128+182 / breakout 128+16）、定向 `vitest` **3/3 文件 31/31 全绿**（`snapshot-shards` 9 / `game-view-decoupling` 7 / `ui-golden` 15 零漂移）、`pnpm run verify` **PASS 27 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**（非沙箱复验已解除执行端 `CODEBUDDY_BROKER_DENY` 阻塞）；`kb:sync -- --task=WXG-T-1371`：活跃 267 / 归档 0 / 新补号 0 / nextId 271（无文件写入）。**P2 记注（不阻断，Wave C 拆分时顺手对齐）**：① 5 个类文件（`beads-game.ts:310`/`7067`、`feedback-fx.ts:209`/`1925`、`beads-shell.ts:286`、`cloud-sync.ts:466`/`1321`、`meta-state.ts:513`/`1709`）首/尾 `#region` 跨过 `class {` 或 `}` 边界；② `meta-state.ts:119` `#region` 插在 JSDoc 与 `export type MetaEmit` 之间。**并发隔离**：A1 `WXG-T-1369`（8 文件）、A2 `WXG-T-1370`（12 文件）与 `games/beads/package.json`（K-045/K-224）均未夹带。
+
+## WXG-T-1372
+
+- **目标与范围**：架构重构 **Wave B · Batch 1 · B1** · 超长 `config/tuning` 四子文件分片拆分（类型：`pure-refactor`；**Base Commit `2cc1591f8e4d9e1bd1728442250d686d432ad17b`**；与 B2a/B3/B5/B6 白名单零交集）。
+- **交接资产**：`production/specs/beads-refactor-wave-b1-tuning-split/{spec,tasks,checklist}.md`。
+- **关键范围与防坑**：拆 `config/tuning/{menu,motion,gameplay,board}.ts` 为每片 150–400 行 / ≤5,500 tok 的同目录子片，原 4 文件保薄重导出桶（外部消费者与 `tuning.ts` 零改动）；**防坑**：`DIFFICULTY = Object.freeze(...)` 必须留在 `gameplay.ts` 本体（`tests/difficulty.test.ts:140` 正则强断言）；零环、新子片 `.meta` 留 `[R]`（`K-255`）。
+- **状态**：🔄 交接包已落盘待执行端施工。
+
+## WXG-T-1373
+
+- **目标与范围**：架构重构 **Wave B · Batch 1 · B2a** · `board-tap-router.ts::tryDirectFill` 点击热路径零分配（类型：`perf`；**Base Commit `2cc1591f8e4d9e1bd1728442250d686d432ad17b`**；与 B1/B3/B5/B6 白名单零交集）。
+- **交接资产**：`production/specs/beads-refactor-wave-b2a-board-tap-alloc/{spec,tasks,checklist}.md`。
+- **关键范围与防坑**：用类级预分配复用缓冲消除 `L252 .filter(`、`L267 [{ row, col }]`、`L330 .slice(used)` 三处分配；`_aliveBuf` 与 `_remainOrderBuf` 独立防连续部分直填别名覆盖；不改 `BoardTapRouterHost` 与 `beads-game.ts`（留 Batch 2 `B2b`）；新增 `tests/board-tap-router.test.ts`。
+- **状态**：🔄 交接包已落盘待执行端施工。
+
+## WXG-T-1374
+
+- **目标与范围**：架构重构 **Wave B · Batch 1 · B3** · `crash-snapshot-io.ts` 消除临时 `new BeadGrid` 与 Tray 直写（类型：`bugfix`；**Base Commit `2cc1591f8e4d9e1bd1728442250d686d432ad17b`**；与 B1/B2a/B5/B6 白名单零交集）。
+- **交接资产**：`production/specs/beads-refactor-wave-b3-crash-snapshot-io/{spec,tasks,checklist}.md`。
+- **关键范围与防坑**：`entities/grid.ts` 新增零分配 `countFillableCells`、`entities/tray.ts` 新增唯一写口 `restoreSlots`（处理扩容/短快照尾槽清零/选中态清零/非法色号降级）；`crash-snapshot-io.ts` 替换 L137/L146 与 L296–303；扩展 `tests/in-level-snapshot.test.ts` 含源码门禁；快照 `version: 1` 兼容不变。
+- **状态**：🔄 交接包已落盘待执行端施工。
+
+## WXG-T-1375
+
+- **目标与范围**：架构重构 **Wave B · Batch 1 · B5** · `game/state.ts` 按五分片拆分瘦身（类型：`pure-refactor`；**Base Commit `2cc1591f8e4d9e1bd1728442250d686d432ad17b`**；与 B1/B2a/B3/B6 白名单零交集）。
+- **交接资产**：`production/specs/beads-refactor-wave-b5-state-shards/{spec,tasks,checklist}.md`。
+- **关键范围与防坑**：按 `snapshot-shards.ts` 五清单拆出 `game/state/{play,panel,menu,debug,fx}.ts`，`state.ts` 瘦身为聚合入口（扁平形状与导出全集不变）；`bead-style-settings.test.ts` 仅允许在 `ALLOWED_SRC_FILES` 新增 `'game/state/menu.ts'`；子片间零互引、`import type` 破环、5 新 `.meta` 留 `[R]`（`K-255`）；为 Batch 2 `B7` 解锁前置。
+- **状态**：🔄 交接包已落盘待执行端施工。
+
+## WXG-T-1376
+
+- **目标与范围**：架构重构 **Wave B · Batch 1 · B6** · `ControlMap.hitUi` 两处热区门控/参数漂移修复（类型：`bugfix`；**Base Commit `2cc1591f8e4d9e1bd1728442250d686d432ad17b`**；与 B1/B2a/B3/B5 白名单零交集）。
+- **交接资产**：`production/specs/beads-refactor-wave-b6-control-map-parity/{spec,tasks,checklist}.md`。
+- **关键范围与防坑**：`control-map.ts` 新增可选 `showLocateHint?: boolean`，L124 补门控对齐 `hud-router.ts:80`、L136 补第 4 参 `assistAdUsable ?? true` 对齐 `panel-router.ts:163`；`beads-game.ts` 仅在 `new ControlMap`（约 L1393）补接 1 行 `get showLocateHint()`；更新 `tests/flow-hint-ui.test.ts` 并补 `paused` 托管按钮同门断言。
+- **状态**：🔄 交接包已落盘待执行端施工。
