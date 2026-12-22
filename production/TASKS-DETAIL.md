@@ -17717,3 +17717,27 @@ tick 18.1  引 3.5  空 16.4 ms
 - **交接资产**：`production/specs/beads-refactor-wave-c3-view-model-clear/{spec,tasks,checklist}.md`。
 - **关键范围与防坑**：新增 `view/view-model/clear-panel.ts`（迁 `#region clear-panel` 与 `CALM_SETTLE_HINT`，零引 `../view-model.js` 与 `dialog-shell`，色值取 `WOOD_CONTROL_INK`）；`view-model.ts` re-export `CALM_SETTLE_HINT` 并保持其余面板零改动；严禁改测试文件、`games/beads/package.json` 及既有未跟踪 `.meta`（`K-045`）；2 新 `.meta` 严格留 `[R]` 未勾选（`K-255`）。
 - **完成交付（2026-12-22 · 一轮盲审 PASS · 零缺陷）**：提交 `45de8e77e` + `4cd2b77f2`；`view-model.ts` 1,608L → **1,082L（-526L）**，新增 `view-model/clear-panel.ts`（548L / ~12,402 tok，零引 `../view-model.js`、`dialog-shell`、`drawModalScrim`、零裸 hex），保留 `export { CALM_SETTLE_HINT }`；零修改测试文件；整合 13 套件 **302/302 PASS**、`verify` **27/27 PASS**、`kb:sync` 267/0/0/271；2 处 `[R]` `.meta` 严格保持未勾选。
+
+## WXG-T-1383
+
+- **状态**：🔄 规划就绪（2026-12-23）
+- **目标与范围**：架构重构 **Wave C · Batch 2 · C4** · `game/beads-shell.ts` 剥离回放协调器 `replay-coordinator.ts`（类型：`pure-refactor`；**Base Commit `8af7e371140eb167962217d1c8e3e8984ba4c6bf`**；与 `C5`/`C6` 零重叠可立即并行）。
+- **交接资产**：`production/specs/beads-refactor-wave-c4-shell-replay/{spec,tasks,checklist}.md`。
+- **关键范围与防坑**：新增 `game/beads-shell/replay-coordinator.ts`（≤ 380L，零引 `../beads-shell.js`），迁 11 `_replay*` 字段与回放页全套生命周期；保留 `_tickBotAssist` 在 `beads-shell.ts`；严禁改测试文件及既有 7 份未跟踪 `.meta`（`K-045`）；2 新 `.meta` 严格留 `[R]` 未勾选（`K-255`）。
+- **验证门禁**：`framework:sync`、`analyze-beads-arch.mjs --json`（`cycles=0`、零 `R-1`、`<= 380L`）、`typecheck`、`check:arch`、`check:es5spread`、`framework:sync:check`、6 定向套件（`beads-shell`/`replay-page`/`replay-facility`/`bot-driver`/`meta-menu-wall`/`ui-golden`）、`pnpm run verify` 27/27 PASS。
+
+## WXG-T-1384
+
+- **状态**：🔄 规划就绪（2026-12-23）
+- **目标与范围**：架构重构 **Wave C · Batch 2 · C5** · `game/beads-game.ts` 剥离道具协调器 `powerup-coordinator.ts`（类型：`pure-refactor`；**Base Commit `8af7e371140eb167962217d1c8e3e8984ba4c6bf`**；与 `C4`/`C6` 零重叠可立即并行）。
+- **交接资产**：`production/specs/beads-refactor-wave-c5-game-powerups/{spec,tasks,checklist}.md`。
+- **关键范围与防坑**：新增 `game/beads-game/powerup-coordinator.ts`（≤ 700L，零引 `../beads-game.js`），登记模块地图；保留 `_openFailModal`/`_setFailConfirming`、`_powerups`、`_solverFx` 与 1 行私有转发 `_powerupInputs()`（兼容既有白盒单测）；严禁改测试文件及既有 7 份未跟踪 `.meta`（`K-045`）；1 新 `.meta` 严格留 `[R]` 未勾选（`K-255`）。
+- **验证门禁**：`framework:sync`、`analyze-beads-arch.mjs --json`（`cycles=0`、零 `R-1`、`<= 700L`）、`typecheck`、`check:arch`、`check:es5spread`、`framework:sync:check`、6 定向套件（`powerups`/`powerups-account`/`powerup-inventory-and-hourglass`/`powerup-upgrade-and-flow-aura`/`solver-vfx`/`ui-golden`）、`pnpm run verify` 27/27 PASS。
+
+## WXG-T-1385
+
+- **状态**：🔄 规划就绪（2026-12-23）
+- **目标与范围**：架构重构 **Wave C · Batch 2 · C6** · `game/beads-game/feedback-fx.ts` 剥离飞行与批量落座池 `flight-pool.ts`（类型：`pure-refactor`；**Base Commit `8af7e371140eb167962217d1c8e3e8984ba4c6bf`**；与 `C4`/`C5` 零重叠可立即并行）。
+- **交接资产**：`production/specs/beads-refactor-wave-c6-feedback-fx-flight/{spec,tasks,checklist}.md`。
+- **关键范围与防坑**：新增 `game/beads-game/feedback-fx/flight-pool.ts`（≤ 550L，零引 `../feedback-fx.js` 与 `../../beads-game.js`），封装 10 个字段与定长池；保留 `get _flights()` 白盒兼容探针、`writeSnapshot(s: SnapshotFx)` 与 `systems/combo-vfx.ts` 边；严禁改测试文件及既有 7 份未跟踪 `.meta`（`K-045`）；2 新 `.meta` 严格留 `[R]` 未勾选（`K-255`）。
+- **验证门禁**：`framework:sync`、`analyze-beads-arch.mjs --json`（`cycles=0`、零 `R-1`、`<= 550L`）、`typecheck`、`check:arch`、`check:es5spread`、`framework:sync:check`、6 定向套件（`snapshot-shards`/`flow-audit-regressions`/`group-land-fx`/`game-view-decoupling`/`scene-vfx`/`ui-golden`）、`pnpm run verify` 27/27 PASS。

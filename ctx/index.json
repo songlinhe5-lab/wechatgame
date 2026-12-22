@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "441964a05ec372b4c2b69d315f9e934a8fd5565d0a1dd584f93635c72f760a3a",
+      "sha256": "b2d34a2005bd7a9ea7ffaf7e21d5fc146f30c201f90d67f0e4513c35b6ca02c5",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 668456 17719 normal",
+          "summary": "1 production/TASKS-DETAIL.md 669452 17743 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "d99673bf70f882a6a81442752aacf6c4bb33533b58da1b903cf9ef5bd1de26bc",
+      "sha256": "5fdf30b0a9bc7ef4fe42f02e2a7397e126871ed72c3c81667d86bdf68ec159c6",
       "tier": "normal",
       "sections": [
         {
@@ -849,12 +849,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 655 行 / 209916 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 658 行 / 210427 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+656 · §待排（backlog，无号，立项时领取…=626+31",
+          "summary": "§WXG 任务台账（SSOT）=1+659 · §待排（backlog，无号，立项时领取…=629+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17719 行 / 668456 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17743 行 / 669452 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 127,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17720 · §WXG-T-1371=17630+8 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17744 · §WXG-T-1374=17652+7 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84145,17 +84145,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 668456,
-      "lines": 17719,
-      "sha256": "8c068645198d67ea7225d57a0b6b4e1216ae1bd1e2f8c82845c6e6ef665e36c7",
+      "tokens": 669452,
+      "lines": 17743,
+      "sha256": "bbaec0fba1cd98fa7b836de4e88ba31ce85db0fc141a1bfecbaf472d0aeede8a",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17720,
-          "tokens": 668439,
+          "endLine": 17744,
+          "tokens": 669435,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -106076,22 +106076,55 @@
             "WXG",
             "PASS"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1383",
+          "level": 2,
+          "startLine": 17721,
+          "endLine": 17728,
+          "tokens": 310,
+          "summary": "状态：🔄 规划就绪（2026-12-23）",
+          "keywords": [
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1384",
+          "level": 2,
+          "startLine": 17729,
+          "endLine": 17736,
+          "tokens": 337,
+          "summary": "状态：🔄 规划就绪（2026-12-23）",
+          "keywords": [
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1385",
+          "level": 2,
+          "startLine": 17737,
+          "endLine": 17744,
+          "tokens": 339,
+          "summary": "状态：🔄 规划就绪（2026-12-23）",
+          "keywords": [
+            "WXG"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 209916,
-      "lines": 655,
-      "sha256": "1eddb408a0880b4004614eb4a01ec91576316b55f72d261103736f95b9e833ad",
+      "tokens": 210427,
+      "lines": 658,
+      "sha256": "33886b20b6f20bab0cdc17d4c0d7f6ae738b7b5bfede926d83e5fb6a6a394043",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 656,
-          "tokens": 209908,
+          "endLine": 659,
+          "tokens": 210418,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -106104,8 +106137,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 626,
-          "endLine": 656,
+          "startLine": 629,
+          "endLine": 659,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -167472,6 +167505,920 @@
             "view",
             "model",
             "clear"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-c4-shell-replay/checklist.md",
+      "tokens": 499,
+      "lines": 26,
+      "sha256": "ea79cac29bf8d3df12a49036874f9d425df7748189da67c66cc19cfe101499af",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§自检清单：Wave C4 · `beads-shell.ts` 剥离回放协调器 `replay-coordinator.ts`（`WXG-T-1383`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 27,
+          "tokens": 468,
+          "summary": "Base Commit：8af7e371140eb167962217d1c8e3e8984ba4c6bf",
+          "keywords": [
+            "beads-shell.ts",
+            "replay-coordinator.ts",
+            "WXG-T-1383",
+            "Wave",
+            "beads",
+            "shell"
+          ]
+        },
+        {
+          "anchor": "§白名单与范围",
+          "level": 2,
+          "startLine": 6,
+          "endLine": 10,
+          "tokens": 107,
+          "summary": "[ ] 仅新增 game/beads-shell/replay-coordinator.ts（+ 镜像）及修改 game",
+          "keywords": [
+            "game",
+            "beads",
+            "shell",
+            "replay",
+            "coordinator",
+            "白名单与范围"
+          ]
+        },
+        {
+          "anchor": "§契约与铁律",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 16,
+          "tokens": 114,
+          "summary": "[ ] replay-coordinator.ts 行数 <= 380，零引 ../beads-shell.js。",
+          "keywords": [
+            "replay",
+            "coordinator",
+            "beads",
+            "shell",
+            "契约与铁律"
+          ]
+        },
+        {
+          "anchor": "§验证与证据",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 112,
+          "summary": "[ ] analyze-beads-arch.mjs --json：cycles.length === 0 且零 R-1",
+          "keywords": [
+            "analyze",
+            "beads",
+            "arch",
+            "mjs",
+            "json",
+            "cycles"
+          ]
+        },
+        {
+          "anchor": "§`[R]` 人工 / 编辑器待办（未上机前禁止勾选！）",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 27,
+          "tokens": 71,
+          "summary": "[ ] [R] Cocos Creator 3.8.8 GUI 自动生成 games/beads/cocos/asset",
+          "keywords": [
+            "[R]",
+            "Cocos",
+            "Creator",
+            "GUI",
+            "games",
+            "beads"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-c4-shell-replay/spec.md",
+      "tokens": 1514,
+      "lines": 81,
+      "sha256": "4b8f37bb2c3bc4ba3a00f12e4c00bce75a99aebed1dc531682f6ccf207f27f4b",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§交接规格：Wave C4 · `beads-shell.ts` 剥离回放协调器 `replay-coordinator.ts`",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 82,
+          "tokens": 1488,
+          "summary": "关联任务单：WXG-T-1383",
+          "keywords": [
+            "beads-shell.ts",
+            "replay-coordinator.ts",
+            "Wave",
+            "beads",
+            "shell",
+            "replay"
+          ]
+        },
+        {
+          "anchor": "§1 目标与背景",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 15,
+          "tokens": 202,
+          "summary": "games/beads/src/game/beads-shell.ts（现 4,308L / ~98.7k tok）中的",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "shell",
+            "tok"
+          ]
+        },
+        {
+          "anchor": "§2 精确契约设计",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 49,
+          "tokens": 593,
+          "summary": "",
+          "keywords": [
+            "精确契约设计"
+          ]
+        },
+        {
+          "anchor": "§2.1 新增 `games/beads/src/game/beads-shell/replay-coordinator.ts`（目标 `<= 380` 行）",
+          "level": 3,
+          "startLine": 18,
+          "endLine": 43,
+          "tokens": 381,
+          "summary": "依赖红线：严禁 import ../beads-shell.js（确保 cycles = 0、R-1-child-to-",
+          "keywords": [
+            "<= 380",
+            "games",
+            "beads",
+            "src",
+            "game",
+            "shell"
+          ]
+        },
+        {
+          "anchor": "§2.2 修改 `games/beads/src/game/beads-shell.ts`",
+          "level": 3,
+          "startLine": 44,
+          "endLine": 49,
+          "tokens": 172,
+          "summary": "构造期一次性装配 private readonly _replayCoord: ReplayCoordinator;（零",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "shell",
+            "private"
+          ]
+        },
+        {
+          "anchor": "§3 文件白名单",
+          "level": 2,
+          "startLine": 50,
+          "endLine": 66,
+          "tokens": 219,
+          "summary": "",
+          "keywords": [
+            "文件白名单"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 52,
+          "endLine": 55,
+          "tokens": 48,
+          "summary": "games/beads/src/game/beads-shell/replay-coordinator.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "shell",
+            "replay"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 56,
+          "endLine": 61,
+          "tokens": 72,
+          "summary": "games/beads/src/game/beads-shell.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "shell",
+            "允许修改"
+          ]
+        },
+        {
+          "anchor": "§明确禁止修改",
+          "level": 3,
+          "startLine": 62,
+          "endLine": 66,
+          "tokens": 81,
+          "summary": "任何测试文件（本包零断言迁移需求）",
+          "keywords": [
+            "明确禁止修改"
+          ]
+        },
+        {
+          "anchor": "§4 `[R]` 人工 / 编辑器待办（必须保留 `- [ ]` 未勾选）",
+          "level": 2,
+          "startLine": 67,
+          "endLine": 70,
+          "tokens": 72,
+          "summary": "[R]：games/beads/cocos/assets/scripts/game/game/beads-shell.m",
+          "keywords": [
+            "[R]",
+            "- [ ]",
+            "games",
+            "beads",
+            "cocos",
+            "assets"
+          ]
+        },
+        {
+          "anchor": "§5 验收门禁与验证命令",
+          "level": 2,
+          "startLine": 71,
+          "endLine": 82,
+          "tokens": 146,
+          "summary": "",
+          "keywords": [
+            "验收门禁与验",
+            "证命令"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-c4-shell-replay/tasks.md",
+      "tokens": 545,
+      "lines": 22,
+      "sha256": "1b3374fb927a65fb97883efbf2daced540327f7060101f890474a1d3e81c5d08",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§任务清单：Wave C4 · `beads-shell.ts` 剥离回放协调器 `replay-coordinator.ts`（`WXG-T-1383`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 23,
+          "tokens": 514,
+          "summary": "Base Commit：8af7e371140eb167962217d1c8e3e8984ba4c6bf",
+          "keywords": [
+            "beads-shell.ts",
+            "replay-coordinator.ts",
+            "WXG-T-1383",
+            "Wave",
+            "beads",
+            "shell"
+          ]
+        },
+        {
+          "anchor": "§执行步骤",
+          "level": 2,
+          "startLine": 7,
+          "endLine": 23,
+          "tokens": 410,
+          "summary": "[ ] T1：新增 games/beads/src/game/beads-shell/replay-coordinato",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "shell",
+            "replay"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-c5-game-powerups/checklist.md",
+      "tokens": 488,
+      "lines": 25,
+      "sha256": "74c6912d2653f5746db1eb4e89900c9e8546278c4e032b2a0877a8caffc1bb20",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§自检清单：Wave C5 · `beads-game.ts` 剥离道具协调器 `powerup-coordinator.ts`（`WXG-T-1384`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 26,
+          "tokens": 457,
+          "summary": "Base Commit：8af7e371140eb167962217d1c8e3e8984ba4c6bf",
+          "keywords": [
+            "beads-game.ts",
+            "powerup-coordinator.ts",
+            "WXG-T-1384",
+            "Wave",
+            "beads",
+            "game"
+          ]
+        },
+        {
+          "anchor": "§白名单与范围",
+          "level": 2,
+          "startLine": 6,
+          "endLine": 10,
+          "tokens": 112,
+          "summary": "[ ] 仅新增 game/beads-game/powerup-coordinator.ts（+ 镜像）及修改 game",
+          "keywords": [
+            "game",
+            "beads",
+            "powerup",
+            "coordinator",
+            "白名单与范围"
+          ]
+        },
+        {
+          "anchor": "§契约与铁律",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 16,
+          "tokens": 122,
+          "summary": "[ ] powerup-coordinator.ts 行数 <= 700，零引 ../beads-game.js。",
+          "keywords": [
+            "powerup",
+            "coordinator",
+            "beads",
+            "game",
+            "契约与铁律"
+          ]
+        },
+        {
+          "anchor": "§验证与证据",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 120,
+          "summary": "[ ] analyze-beads-arch.mjs --json：cycles.length === 0 且零 R-1",
+          "keywords": [
+            "analyze",
+            "beads",
+            "arch",
+            "mjs",
+            "json",
+            "cycles"
+          ]
+        },
+        {
+          "anchor": "§`[R]` 人工 / 编辑器待办（未上机前禁止勾选！）",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 26,
+          "tokens": 38,
+          "summary": "[ ] [R] Cocos Creator 3.8.8 GUI 自动生成 games/beads/cocos/asset",
+          "keywords": [
+            "[R]",
+            "Cocos",
+            "Creator",
+            "GUI",
+            "games",
+            "beads"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-c5-game-powerups/spec.md",
+      "tokens": 1764,
+      "lines": 77,
+      "sha256": "bff5d63af432b3f32fce67fade92e524055ec4ae09981ae7f8070c0289d28dbe",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§交接规格：Wave C5 · `beads-game.ts` 剥离道具协调器 `powerup-coordinator.ts`",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 78,
+          "tokens": 1738,
+          "summary": "关联任务单：WXG-T-1384",
+          "keywords": [
+            "beads-game.ts",
+            "powerup-coordinator.ts",
+            "Wave",
+            "beads",
+            "game",
+            "powerup"
+          ]
+        },
+        {
+          "anchor": "§1 目标与背景",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 15,
+          "tokens": 225,
+          "summary": "games/beads/src/game/beads-game.ts（现 7,084L / ~147k tok）中的 #",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "tok",
+            "目标与背景"
+          ]
+        },
+        {
+          "anchor": "§2 关键白盒兼容与防坑（必读）",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 23,
+          "tokens": 225,
+          "summary": "1. 严守 R-1-child-to-host 零反引与零环：powerup-coordinator.ts 严禁 imp",
+          "keywords": [
+            "child",
+            "host",
+            "powerup",
+            "coordinator",
+            "imp",
+            "关键白盒兼容"
+          ]
+        },
+        {
+          "anchor": "§3 精确契约设计",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 44,
+          "tokens": 558,
+          "summary": "",
+          "keywords": [
+            "精确契约设计"
+          ]
+        },
+        {
+          "anchor": "§3.1 新增 `games/beads/src/game/beads-game/powerup-coordinator.ts`（目标 `<= 700` 行）",
+          "level": 3,
+          "startLine": 26,
+          "endLine": 37,
+          "tokens": 352,
+          "summary": "导出 PowerupCoordinatorHost（最小单向宿主接口）：",
+          "keywords": [
+            "<= 700",
+            "games",
+            "beads",
+            "src",
+            "game",
+            "powerup"
+          ]
+        },
+        {
+          "anchor": "§3.2 修改 `games/beads/src/game/beads-game.ts`",
+          "level": 3,
+          "startLine": 38,
+          "endLine": 44,
+          "tokens": 167,
+          "summary": "模块地图（L27–46）新增登记 powerup-coordinator.ts。",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "L27",
+            "powerup"
+          ]
+        },
+        {
+          "anchor": "§4 文件白名单",
+          "level": 2,
+          "startLine": 45,
+          "endLine": 62,
+          "tokens": 239,
+          "summary": "",
+          "keywords": [
+            "文件白名单"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 47,
+          "endLine": 50,
+          "tokens": 48,
+          "summary": "games/beads/src/game/beads-game/powerup-coordinator.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "powerup",
+            "coordinator"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 51,
+          "endLine": 56,
+          "tokens": 72,
+          "summary": "games/beads/src/game/beads-game.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "允许修改"
+          ]
+        },
+        {
+          "anchor": "§明确禁止修改",
+          "level": 3,
+          "startLine": 57,
+          "endLine": 62,
+          "tokens": 101,
+          "summary": "任何测试文件（本包零断言迁移需求）",
+          "keywords": [
+            "明确禁止修改"
+          ]
+        },
+        {
+          "anchor": "§5 `[R]` 人工 / 编辑器待办（必须保留 `- [ ]` 未勾选）",
+          "level": 2,
+          "startLine": 63,
+          "endLine": 66,
+          "tokens": 67,
+          "summary": "[R]：games/beads/cocos/assets/scripts/game/game/beads-game/po",
+          "keywords": [
+            "[R]",
+            "- [ ]",
+            "games",
+            "beads",
+            "cocos",
+            "assets"
+          ]
+        },
+        {
+          "anchor": "§6 验收门禁与验证命令",
+          "level": 2,
+          "startLine": 67,
+          "endLine": 78,
+          "tokens": 154,
+          "summary": "",
+          "keywords": [
+            "验收门禁与验",
+            "证命令"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-c5-game-powerups/tasks.md",
+      "tokens": 566,
+      "lines": 22,
+      "sha256": "1543879148a165f04be398b62bcca4fc7c4b4617c088b812114f112e87817b01",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§任务清单：Wave C5 · `beads-game.ts` 剥离道具协调器 `powerup-coordinator.ts`（`WXG-T-1384`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 23,
+          "tokens": 535,
+          "summary": "Base Commit：8af7e371140eb167962217d1c8e3e8984ba4c6bf",
+          "keywords": [
+            "beads-game.ts",
+            "powerup-coordinator.ts",
+            "WXG-T-1384",
+            "Wave",
+            "beads",
+            "game"
+          ]
+        },
+        {
+          "anchor": "§执行步骤",
+          "level": 2,
+          "startLine": 7,
+          "endLine": 23,
+          "tokens": 419,
+          "summary": "[ ] T1：新增 games/beads/src/game/beads-game/powerup-coordinato",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "powerup",
+            "coordinato"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-c6-feedback-fx-flight/checklist.md",
+      "tokens": 515,
+      "lines": 26,
+      "sha256": "ad07e0581a37515ea7c3997c1578707a7d4a1bcaf9a8d9c6082078f659523b8e",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§自检清单：Wave C6 · `feedback-fx.ts` 剥离飞行与批量落座池 `flight-pool.ts`（`WXG-T-1385`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 27,
+          "tokens": 483,
+          "summary": "Base Commit：8af7e371140eb167962217d1c8e3e8984ba4c6bf",
+          "keywords": [
+            "feedback-fx.ts",
+            "flight-pool.ts",
+            "WXG-T-1385",
+            "Wave",
+            "feedback",
+            "flight"
+          ]
+        },
+        {
+          "anchor": "§白名单与范围",
+          "level": 2,
+          "startLine": 6,
+          "endLine": 10,
+          "tokens": 103,
+          "summary": "[ ] 仅新增 game/beads-game/feedback-fx/flight-pool.ts（+ 镜像）及修改 ",
+          "keywords": [
+            "game",
+            "beads",
+            "feedback",
+            "flight",
+            "pool",
+            "白名单与范围"
+          ]
+        },
+        {
+          "anchor": "§契约与铁律",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 16,
+          "tokens": 124,
+          "summary": "[ ] flight-pool.ts 行数 <= 550，零引 ../feedback-fx.js 与 ../../be",
+          "keywords": [
+            "flight",
+            "pool",
+            "feedback",
+            "契约与铁律"
+          ]
+        },
+        {
+          "anchor": "§验证与证据",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 116,
+          "summary": "[ ] analyze-beads-arch.mjs --json：cycles.length === 0 且零 R-1",
+          "keywords": [
+            "analyze",
+            "beads",
+            "arch",
+            "mjs",
+            "json",
+            "cycles"
+          ]
+        },
+        {
+          "anchor": "§`[R]` 人工 / 编辑器待办（未上机前禁止勾选！）",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 27,
+          "tokens": 75,
+          "summary": "[ ] [R] Cocos Creator 3.8.8 GUI 自动生成 games/beads/cocos/asset",
+          "keywords": [
+            "[R]",
+            "Cocos",
+            "Creator",
+            "GUI",
+            "games",
+            "beads"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-c6-feedback-fx-flight/spec.md",
+      "tokens": 1683,
+      "lines": 74,
+      "sha256": "47749c898a3559cd553d391c70cab493cae4711f6a78f75fdd9c31f97226a7c4",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§交接规格：Wave C6 · `feedback-fx.ts` 剥离飞行与批量落座池 `flight-pool.ts`",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 75,
+          "tokens": 1656,
+          "summary": "关联任务单：WXG-T-1385",
+          "keywords": [
+            "feedback-fx.ts",
+            "flight-pool.ts",
+            "Wave",
+            "feedback",
+            "flight",
+            "pool"
+          ]
+        },
+        {
+          "anchor": "§1 目标与背景",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 15,
+          "tokens": 202,
+          "summary": "games/beads/src/game/beads-game/feedback-fx.ts（现 2,366L / ~4",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "feedback",
+            "目标与背景"
+          ]
+        },
+        {
+          "anchor": "§2 关键白盒兼容与防坑（必读）",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 27,
+          "tokens": 304,
+          "summary": "1. 严守 R-1-child-to-host 零反引与零环：feedback-fx/flight-pool.ts 严禁",
+          "keywords": [
+            "child",
+            "host",
+            "feedback",
+            "flight",
+            "pool",
+            "关键白盒兼容"
+          ]
+        },
+        {
+          "anchor": "§3 精确契约设计",
+          "level": 2,
+          "startLine": 28,
+          "endLine": 42,
+          "tokens": 432,
+          "summary": "",
+          "keywords": [
+            "精确契约设计"
+          ]
+        },
+        {
+          "anchor": "§3.1 新增 `games/beads/src/game/beads-game/feedback-fx/flight-pool.ts`（目标 `<= 550` 行）",
+          "level": 3,
+          "startLine": 30,
+          "endLine": 36,
+          "tokens": 275,
+          "summary": "导出 FlightSlot、GroupLandFx、TrayLandFx、FlightPoolHost（最小单向宿主接口",
+          "keywords": [
+            "<= 550",
+            "games",
+            "beads",
+            "src",
+            "game",
+            "feedback"
+          ]
+        },
+        {
+          "anchor": "§3.2 修改 `games/beads/src/game/beads-game/feedback-fx.ts`",
+          "level": 3,
+          "startLine": 37,
+          "endLine": 42,
+          "tokens": 114,
+          "summary": "构造期一次性装配 private readonly _flightPool: FlightPool;。",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "feedback",
+            "private"
+          ]
+        },
+        {
+          "anchor": "§4 文件白名单",
+          "level": 2,
+          "startLine": 43,
+          "endLine": 59,
+          "tokens": 227,
+          "summary": "",
+          "keywords": [
+            "文件白名单"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 45,
+          "endLine": 48,
+          "tokens": 50,
+          "summary": "games/beads/src/game/beads-game/feedback-fx/flight-pool.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "feedback",
+            "flight"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 49,
+          "endLine": 54,
+          "tokens": 81,
+          "summary": "games/beads/src/game/beads-game/feedback-fx.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "feedback",
+            "允许修改"
+          ]
+        },
+        {
+          "anchor": "§明确禁止修改",
+          "level": 3,
+          "startLine": 55,
+          "endLine": 59,
+          "tokens": 79,
+          "summary": "任何测试文件（本包零断言迁移需求）",
+          "keywords": [
+            "明确禁止修改"
+          ]
+        },
+        {
+          "anchor": "§5 `[R]` 人工 / 编辑器待办（必须保留 `- [ ]` 未勾选）",
+          "level": 2,
+          "startLine": 60,
+          "endLine": 63,
+          "tokens": 73,
+          "summary": "[R]：games/beads/cocos/assets/scripts/game/game/beads-game/fe",
+          "keywords": [
+            "[R]",
+            "- [ ]",
+            "games",
+            "beads",
+            "cocos",
+            "assets"
+          ]
+        },
+        {
+          "anchor": "§6 验收门禁与验证命令",
+          "level": 2,
+          "startLine": 64,
+          "endLine": 75,
+          "tokens": 149,
+          "summary": "",
+          "keywords": [
+            "验收门禁与验",
+            "证命令"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-c6-feedback-fx-flight/tasks.md",
+      "tokens": 598,
+      "lines": 22,
+      "sha256": "9e5f11bfe2f080762f708442f1eefc6a46c899fe44fc480d74a600efe8e15979",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§任务清单：Wave C6 · `feedback-fx.ts` 剥离飞行与批量落座池 `flight-pool.ts`（`WXG-T-1385`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 23,
+          "tokens": 566,
+          "summary": "Base Commit：8af7e371140eb167962217d1c8e3e8984ba4c6bf",
+          "keywords": [
+            "feedback-fx.ts",
+            "flight-pool.ts",
+            "WXG-T-1385",
+            "Wave",
+            "feedback",
+            "flight"
+          ]
+        },
+        {
+          "anchor": "§执行步骤",
+          "level": 2,
+          "startLine": 7,
+          "endLine": 23,
+          "tokens": 439,
+          "summary": "[ ] T1：新增 games/beads/src/game/beads-game/feedback-fx/flight",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "feedback",
+            "flight"
           ]
         }
       ]

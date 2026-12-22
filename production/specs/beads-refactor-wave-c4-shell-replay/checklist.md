@@ -1,0 +1,26 @@
+# 自检清单：Wave C4 · `beads-shell.ts` 剥离回放协调器 `replay-coordinator.ts`（`WXG-T-1383`）
+
+- **Base Commit**：`8af7e371140eb167962217d1c8e3e8984ba4c6bf`
+- **类型**：`pure-refactor`
+
+## 白名单与范围
+- [ ] 仅新增 `game/beads-shell/replay-coordinator.ts`（+ 镜像）及修改 `game/beads-shell.ts`（+ 镜像）与本包 `tasks.md`/`checklist.md`。
+- [ ] 保留 `_tickBotAssist` 在 `beads-shell.ts`，未拆 `daily` / `shop` / `progression`（一单仅 1 域）。
+- [ ] 未修改任何测试文件、未触碰既有 7 份未跟踪 `.meta`（`K-045` / `K-255`）。
+
+## 契约与铁律
+- [ ] `replay-coordinator.ts` 行数 `<= 380`，零引 `../beads-shell.js`。
+- [ ] `BeadsShell` 公开 API（`buildBotDemo` / `enterReplay` / `replayViewModel` / `tapReplay` / `replayRecorder`）100% 兼容。
+- [ ] `tick(dt)` 执行顺序、淡出吞输入、暂停弹窗退场吞输入与 `reduceMotion` 行为 100% 等价。
+- [ ] L2–L5 守住（无 `cc` / DOM / `wx` / `Math.random()` / UI 持态）。
+
+## 验证与证据
+- [ ] `analyze-beads-arch.mjs --json`：`cycles.length === 0` 且零 `R-1-child-to-host`
+- [ ] `typecheck` / `check:arch` / `check:es5spread` / `framework:sync:check` PASS
+- [ ] 定向 6 套件（`beads-shell`、`replay-page`、`replay-facility`、`bot-driver`、`meta-menu-wall`、`ui-golden` 15/15）全绿零漂移
+- [ ] `pnpm run verify` 27/27 PASS
+- [ ] 回传完整工具调用报告表与 `git diff --stat`
+
+## `[R]` 人工 / 编辑器待办（未上机前禁止勾选！）
+- [ ] `[R]` Cocos Creator 3.8.8 GUI 自动生成 `games/beads/cocos/assets/scripts/game/game/beads-shell.meta`（`K-255`）
+- [ ] `[R]` Cocos Creator 3.8.8 GUI 自动生成 `games/beads/cocos/assets/scripts/game/game/beads-shell/replay-coordinator.ts.meta`（`K-255`）
