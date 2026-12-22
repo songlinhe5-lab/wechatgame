@@ -12,7 +12,7 @@
 
 import type { BeadsSnapshot } from '../game/state';
 import type { BeadsLevelRaw } from '../config/levels';
-import type { BeadsTuning, PowerupType } from '../config/tuning';
+import type { BeadsTuning, PowerupLevel, PowerupType } from '../config/tuning';
 import { REPLAY_FIXED_DT_MS, REPLAY_SPEEDS } from '../config/tuning';
 import { applyBotCommand } from '../bot/apply';
 import type { BotCommand } from '../bot/types';
@@ -206,6 +206,15 @@ export class ReplayPlayer {
       const bonus = event.args['bonusSec'];
       if (typeof bonus === 'number' && bonus > 0) sandbox.game.applySandboxRevive(bonus);
       return;
+    }
+    // `[WXG-T-1358 · spec §2.5]` `usePowerup` 可选 `args.level`（1|2|3）：直调带覆盖的公开 API，
+    // 精确复现广告锁 Lv1 与高阶道具行为；缺省（旧录像）照走 `applyBotCommand`，由录像头等级或 `1` 生效。
+    if (event.cmd === 'usePowerup') {
+      const level = event.args['level'];
+      if (level === 1 || level === 2 || level === 3) {
+        sandbox.game.usePowerup(String(event.args['powerup']) as PowerupType, level as PowerupLevel);
+        return;
+      }
     }
     applyBotCommand(sandbox.game, toBotCommand(event));
   }

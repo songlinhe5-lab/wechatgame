@@ -10,7 +10,7 @@
  * 同处，拆开反而割裂内聚（且 `SolverFxQueue` 是 knowledge/lessons/criteria.md 的判例锚点）。
  */
 
-import type { AllPowerupType, BeadsTuning, PowerupType, StageParams } from '../config/tuning';
+import type { AllPowerupType, BeadsTuning, PowerupLevel, PowerupType, StageParams } from '../config/tuning';
 import type { BeadsLevelRaw } from '../config/levels';
 import type { GameMode } from './state';
 import type { ClearCoinGrant } from './meta-state';
@@ -57,6 +57,8 @@ export interface BeadsEvents extends Record<string, unknown> {
       type: string;
       affectedCells: readonly { row: number; col: number }[];
       traySlots?: readonly number[];
+      /** `[WXG-T-1358 · spec §2.3]` 本次施放实际等级（仅显式传等级或玩家等级 > 1 时携带；旧形状兼容）。 */
+      effectiveLevel?: PowerupLevel;
     };
     /**
      * `[WXG-T-1356 · spec §2.4-1]` 定格沙漏生效（I-3）：`durationSec` = 本段冻结总时长

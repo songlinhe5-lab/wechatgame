@@ -162,6 +162,12 @@ export interface BeadsSnapshot {
   hourglassUsedThisLevel: number;
   hourglassSlotEnabled: boolean;
   castFreezeActive: boolean;
+  /**
+   * `[WXG-T-1358 · spec §2.4]` 轨道二【灵光心流 A′】只读投影（真源 = `BeadsGame` ⇒ play 片；
+   * 默认 `false` 保金样零漂移；视图消费归 Wave 5-B `WXG-T-1362`）。
+   */
+  flowAuraActive: boolean;
+  flowAuraGraduated: boolean;
 
   /** Grid dimensions; `cells` is a flat row-major array (row 0 = top row). */
   gridCols: number;
@@ -945,6 +951,9 @@ function createPlayShard(tuning: BeadsTuning): SnapshotPlay {
     hourglassUsedThisLevel: 0,
     hourglassSlotEnabled: false,
     castFreezeActive: false,
+    // `[WXG-T-1358]` 轨道二【灵光心流 A′】中性初值（false ⇒ 金样零漂移）。
+    flowAuraActive: false,
+    flowAuraGraduated: false,
     gridCols: 0,
     gridRows: 0,
     cells: [],

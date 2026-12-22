@@ -157,6 +157,9 @@ export interface SnapshotSource {
     readonly hourglassUsedThisLevel: number;
     readonly hourglassSlotEnabled: boolean;
     readonly castFreezeActive: boolean;
+    /** `[WXG-T-1358 · spec §2.4]` 轨道二【灵光心流 A′】只读投影（真源 = `BeadsGame`，投影只抄 ⇒ L5）。 */
+    readonly flowAuraActive: boolean;
+    readonly flowAuraGraduated: boolean;
     /** 激励入口可用态（WXG-T-470）：宿主无真广告位 ⇒ false ⇒ 复活钮隐藏。 */
     readonly reviveAdUsable: boolean;
     readonly clearCoins: ClearCoinGrant | null;
@@ -338,6 +341,9 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
     s.hourglassUsedThisLevel = src.hourglassUsedThisLevel;
     s.hourglassSlotEnabled = src.hourglassSlotEnabled;
     s.castFreezeActive = src.castFreezeActive;
+    // `[WXG-T-1358 · spec §2.4]` 轨道二【灵光心流 A′】只读标量投影（默认 false，金样零漂移）。
+    s.flowAuraActive = src.flowAuraActive;
+    s.flowAuraGraduated = src.flowAuraGraduated;
 
     // Grid cells (rebuild the flat buffer only when dimensions change).
     const cellsNeeded = src.grid.rows * src.grid.cols;

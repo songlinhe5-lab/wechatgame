@@ -32,12 +32,15 @@ import {
   HOURGLASS_MAX_USES_PER_LEVEL,
   POWERUP_FREE_USES,
   POWERUP_TYPES,
-  RANDOM_RESTORE_COUNT,
-  SIDE,
+  RANDOM_RESTORE_COUNTS,
+  TRAY_RESTORE_BONUS_COUNTS,
+  WINDOW_RESTORE_SIDES,
   type AllPowerupType,
+  type PowerupLevel,
   type PowerupType,
 } from '../config/tuning';
 import type { Rng } from '../../framework/index';
+import { normalizePowerupLevel } from './powerup-upgrade';
 
 /**
  * 一颗错位珠的最小描述（S6 只读这三个字段，**不读整个 grid** ⇒ 系统保持无状态，
@@ -122,6 +125,25 @@ export interface PowerupInputs {
    * **未传 ⇒ 走旧随机腿，逐位等价**。
    */
   readonly preferredEmpties?: readonly AffectedCell[];
+  /**
+   * `[WXG-T-1358 · spec §2.2]` 道具等级（`1..3`）：`windowRestore` 窗边长取
+   * `WINDOW_RESTORE_SIDES`、`randomRestore` 颗数取 `RANDOM_RESTORE_COUNTS`、
+   * `trayRestore` 额外直归颗数取 `TRAY_RESTORE_BONUS_COUNTS` 并启用双避让。
+   * **未传 ⇒ 1（Lv1 逐位等价旧实现）**。
+   */
+  readonly level?: PowerupLevel;
+  /**
+   * `[WXG-T-1358 · spec §2.2]` `windowRestore` Lv2/Lv3 选色加权目标色（`colorIdx`）：
+   * 窗内同色错位珠计 `1.5`（整数化 `+3`）、其余 `+2`。`-1` / 未传 ⇒ 恒等权旧算法；
+   * Lv1 忽略本字段（逐位等价）。
+   */
+  readonly focusColor?: number;
+  /**
+   * `[WXG-T-1358 · spec §2.2]` `trayRestore` Lv2/Lv3 双避让次级换出池（在
+   * `preferredEmpties` 基础上再避开托盘原有持色目标格）。抽取优先级：次级非空 →
+   * `preferredEmpties` 非空 → 全量 `landings`（`Rng` 消费次数不变）。**未传 ⇒ 旧路径**。
+   */
+  readonly preferredEmptiesSecondary?: readonly AffectedCell[];
 }
 
 /** 一次道具请求的判定结果（四种出口互斥；含「无事发生」的两种细分）。 */
@@ -146,6 +168,16 @@ export type PowerupOutcome =
     readonly trayPlan?: readonly TrayMove[];
     /** `trayPlan` 里被清空的托盘槽号（`powerup:used.traySlots` 载荷，§2.4）。 */
     readonly traySlots?: readonly number[];
+    /**
+     * `[WXG-T-1358 · spec §2.2]` 本次施放实际等级（仅当输入显式传 `level` 时携带；
+     * Lv1 旧调用零新增键 ⇒ 对象形状向后兼容）。
+     */
+    readonly effectiveLevel?: PowerupLevel;
+    /**
+     * `[WXG-T-1358 · spec §2.2]` `trayRestore` Lv2/Lv3 额外直归颗数（仅 `> 0` 时携带；
+     * 由调用方在 `_execTrayPlan` 完结后另行点名，⛔ 不塞入 `trayPlan`）。
+     */
+    readonly trayBonusCount?: number;
   }
   /** 无可作用对象（棋盘无错位珠 / 托盘空）⇒ 零事件、**零扣次**（拒用不扣判例）。 */
   | { readonly kind: 'empty' }
@@ -156,6 +188,28 @@ export type PowerupOutcome =
 
 const isPowerupType = (value: unknown): value is PowerupType =>
   typeof value === 'string' && (POWERUP_TYPES as readonly string[]).includes(value);
+
+/** 点名内部结果（`effectiveLevel` / `trayBonusCount` 仅按需携带，保 Lv1 对象形状）。 */
+interface SelectedPowerup {
+  cells: readonly AffectedCell[];
+  trayPlan?: readonly TrayMove[];
+  traySlots?: readonly number[];
+  windowRect?: PowerupWindowRect;
+  effectiveLevel?: PowerupLevel;
+  trayBonusCount?: number;
+}
+
+/** `used` 出口可写形状（条件字段逐项按需赋写，⛔ 对象展开）。 */
+interface UsedOutcomeShape {
+  kind: 'used';
+  type: PowerupType;
+  affectedCells: readonly AffectedCell[];
+  windowRect?: PowerupWindowRect;
+  trayPlan?: readonly TrayMove[];
+  traySlots?: readonly number[];
+  effectiveLevel?: PowerupLevel;
+  trayBonusCount?: number;
+}
 
 /**
  * 卡下方标签文案（**v1.95 三件新道具**；显示名与内部类型名解耦，改名零成本）。
@@ -430,22 +484,22 @@ export class PowerupSystem {
   }
 
   /** used 出口统一组装（免费与购买两条腿同构；`trayRestore` 附带动手计划）。 */
-  private _usedOutcome(    type: PowerupType,
-    selected: { cells: readonly AffectedCell[]; trayPlan?: readonly TrayMove[]; traySlots?: readonly number[]; windowRect?: PowerupWindowRect },
+  private _usedOutcome(
+    type: PowerupType,
+    selected: SelectedPowerup,
   ): PowerupOutcome {
+    const out: UsedOutcomeShape = { kind: 'used', type, affectedCells: selected.cells };
+    if (selected.effectiveLevel !== undefined) out.effectiveLevel = selected.effectiveLevel;
     if (type !== 'trayRestore' || !selected.trayPlan) {
-      if (type === 'windowRestore' && selected.windowRect) {
-        return { kind: 'used', type, affectedCells: selected.cells, windowRect: selected.windowRect };
-      }
-      return { kind: 'used', type, affectedCells: selected.cells };
+      if (type === 'windowRestore' && selected.windowRect) out.windowRect = selected.windowRect;
+      return out;
     }
-    return {
-      kind: 'used',
-      type,
-      affectedCells: selected.cells,
-      trayPlan: selected.trayPlan,
-      traySlots: selected.traySlots ?? [],
-    };
+    out.trayPlan = selected.trayPlan;
+    out.traySlots = selected.traySlots ?? [];
+    if (selected.trayBonusCount !== undefined && selected.trayBonusCount > 0) {
+      out.trayBonusCount = selected.trayBonusCount;
+    }
+    return out;
   }
 
   /** 点名规则唯一实现（免费与购买两条腿共用）；`null` = 缺必需输入。 */
@@ -453,20 +507,28 @@ export class PowerupSystem {
     type: PowerupType,
     pool: readonly MisplacedBead[],
     extra?: PowerupInputs,
-  ): { cells: readonly AffectedCell[]; trayPlan?: readonly TrayMove[]; traySlots?: readonly number[]; windowRect?: PowerupWindowRect } | null {
+  ): SelectedPowerup | null {
+    // `[WXG-T-1358 · spec §2.2]` 等级归一（未传 ⇒ 1，逐位等价旧实现）。
+    const level: PowerupLevel = normalizePowerupLevel(extra?.level);
+    const effectiveLevel: PowerupLevel | undefined = extra?.level !== undefined ? level : undefined;
     if (type === 'randomRestore') {
       const rng = this._rng;
       if (!rng) {
         console.warn('[beads] S6 randomRestore 抽取缺少 Rng 注入（忽略，零事件零扣次）');
         return null;
       }
+      const count = RANDOM_RESTORE_COUNTS[level];
       // `[WXG-T-1356 · spec §2.3-2]` 提质腿：传了优先色 ⇒ 先抽偏好池、不足补其余；
       // 未传 ⇒ 旧随机腿逐位不变（rng 消费序列与旧版一致，保旧 seed 断言）。
       const preferred = extra?.preferredColors;
+      const selected: SelectedPowerup = { cells: [] };
       if (preferred && preferred.length > 0) {
-        return { cells: toCells(drawRandomPreferred(pool, RANDOM_RESTORE_COUNT, rng, preferred)) };
+        selected.cells = toCells(drawRandomPreferred(pool, count, rng, preferred));
+      } else {
+        selected.cells = toCells(drawRandom(pool, count, rng));
       }
-      return { cells: toCells(drawRandom(pool, RANDOM_RESTORE_COUNT, rng)) };
+      if (effectiveLevel !== undefined) selected.effectiveLevel = effectiveLevel;
+      return selected;
     }
     if (type === 'windowRestore') {
       const dims = extra?.dims;
@@ -474,8 +536,15 @@ export class PowerupSystem {
         console.warn('[beads] S6 windowRestore 缺少盘面尺寸 dims（忽略，零事件零扣次）');
         return null;
       }
-      const win = densestWindow(pool, dims, SIDE);
-      return { cells: toCells(win.beads), windowRect: win.rect ?? undefined };
+      const side = WINDOW_RESTORE_SIDES[level];
+      // Lv2/Lv3 选色加权（Lv1 忽略 focusColor ⇒ 逐位等价）。
+      const focus = level >= 2 && typeof extra?.focusColor === 'number' && extra.focusColor >= 0
+        ? extra.focusColor
+        : undefined;
+      const win = densestWindow(pool, dims, side, focus);
+      const selected: SelectedPowerup = { cells: toCells(win.beads), windowRect: win.rect ?? undefined };
+      if (effectiveLevel !== undefined) selected.effectiveLevel = effectiveLevel;
+      return selected;
     }
     // trayRestore
     const rng = this._rng;
@@ -483,7 +552,42 @@ export class PowerupSystem {
       console.warn('[beads] S6 trayRestore 换出珠落格缺少 Rng 注入（忽略，零事件零扣次）');
       return null;
     }
-    return this.planTray(extra?.tray ?? [], extra?.empties ?? [], extra?.preferredEmpties);
+    const secondary = level >= 2 ? extra?.preferredEmptiesSecondary : undefined;
+    const tray = this.planTray(extra?.tray ?? [], extra?.empties ?? [], extra?.preferredEmpties, secondary);
+    const selected: SelectedPowerup = {
+      cells: tray.cells,
+      trayPlan: tray.trayPlan,
+      traySlots: tray.traySlots,
+    };
+    const bonus = TRAY_RESTORE_BONUS_COUNTS[level];
+    if (bonus > 0) selected.trayBonusCount = bonus;
+    if (effectiveLevel !== undefined) selected.effectiveLevel = effectiveLevel;
+    return selected;
+  }
+
+  /**
+   * `[WXG-T-1358 · spec §2.2]` `trayRestore` Lv2/Lv3 额外直归珠点名（纯点名，不动网格）：
+   * 从调用方传入的最新错位珠清单里用注入 `Rng` 无放回抽至多 `count` 颗（传
+   * `preferredColors` 时先抽偏好色池、不足再补其余），返回行主序去重格清单。
+   * `count <= 0` / 池空 ⇒ `[]`（⛔ 零 RNG 消费）；无 Rng ⇒ 警告 + `[]`。
+   */
+  selectTrayBonusCells(
+    pool: readonly MisplacedBead[],
+    count: number,
+    preferredColors?: readonly number[],
+  ): AffectedCell[] {
+    if (!Number.isFinite(count) || count <= 0) return [];
+    const list = Array.isArray(pool) ? pool : [];
+    if (list.length === 0) return [];
+    const rng = this._rng;
+    if (!rng) {
+      console.warn('[beads] S6 selectTrayBonusCells 缺少 Rng 注入（忽略，零点名）');
+      return [];
+    }
+    if (preferredColors && preferredColors.length > 0) {
+      return toCells(drawRandomPreferred(list, count, rng, preferredColors));
+    }
+    return toCells(drawRandom(list, count, rng));
   }
 
   /**
@@ -502,6 +606,7 @@ export class PowerupSystem {
     tray: readonly TrayBead[],
     empties: readonly AffectedCell[],
     preferredEmpties?: readonly AffectedCell[],
+    preferredEmptiesSecondary?: readonly AffectedCell[],
   ): { cells: readonly AffectedCell[]; trayPlan: readonly TrayMove[]; traySlots: readonly number[] } {
     // 【§6 X-9 镜像漂移守卫 · 判据 §8-27(b)】守恒恒等式 `#empty ≡ 托盘占用`（§2.2.5-⑥ /
     // §6 X-2）使「托盘非空 ∧ 无空格」在合法盘面态下**结构不可达** ⇒ 进到这一步就是镜像
@@ -545,7 +650,8 @@ export class PowerupSystem {
       let evictCol = -1;
       // `[WXG-T-1356]` 换出落点抽取池：传了 preferred 且其中有仍在池内的 ⇒ 抽子集，
       // 否则回落全池（rng 消费次数恒 = 1/次换出，总次数 1+换出 不变）。
-      const rest = landingPool(landings, preferredEmpties);
+      // `[WXG-T-1358 · spec §2.2]` Lv2/Lv3 双避让：次级优先（非空）→ preferred → 全池。
+      const rest = landingPool(landings, preferredEmpties, preferredEmptiesSecondary);
       if (rest.length > 0) {
         const pick = this._rng!.int(0, rest.length - 1);
         const key2 = rest[pick]!;
@@ -580,16 +686,27 @@ function drawRandom(pool: readonly MisplacedBead[], count: number, rng: Rng): Mi
 /**
  * `[WXG-T-1356 · spec §2.3-2]` 抽池：优先子集（保序去重、仅取仍在落点池内的）
  * 非空 ⇒ 用之；否则回落全池。未传 `preferred` ⇒ 与 `Array.from(landings)` 逐位一致。
+ * `[WXG-T-1358 · spec §2.2]` 新增次级优先池 `secondary`：优先级 次级非空 → preferred 非空 → 全池。
  */
-function landingPool(landings: ReadonlySet<number>, preferred?: readonly AffectedCell[]): number[] {
-  if (preferred && preferred.length > 0) {
-    const subset: number[] = [];
-    for (const c of preferred) {
-      const key = c.row * 1024 + c.col;
-      if (landings.has(key) && !subset.includes(key)) subset.push(key);
-    }
-    if (subset.length > 0) return subset;
+function landingsSubset(landings: ReadonlySet<number>, candidates?: readonly AffectedCell[]): number[] {
+  if (!candidates || candidates.length === 0) return [];
+  const subset: number[] = [];
+  for (const c of candidates) {
+    const key = c.row * 1024 + c.col;
+    if (landings.has(key) && !subset.includes(key)) subset.push(key);
   }
+  return subset;
+}
+
+function landingPool(
+  landings: ReadonlySet<number>,
+  preferred?: readonly AffectedCell[],
+  secondary?: readonly AffectedCell[],
+): number[] {
+  const sec = landingsSubset(landings, secondary);
+  if (sec.length > 0) return sec;
+  const pref = landingsSubset(landings, preferred);
+  if (pref.length > 0) return pref;
   return Array.from(landings);
 }
 
@@ -632,10 +749,14 @@ function densestWindow(
   pool: readonly MisplacedBead[],
   dims: BoardDims,
   side: number,
+  focusColor?: number,
 ): { beads: MisplacedBead[]; rect: PowerupWindowRect | null } {
   const wh = Math.min(side, dims.rows);
   const ww = Math.min(side, dims.cols);
   if (wh <= 0 || ww <= 0) return { beads: [], rect: null };
+  // `[WXG-T-1358 · spec §2.2]` 选色加权：未传 / <0 ⇒ 恒等权（逐位等价 Lv1）；
+  // 传 focusColor ≥ 0 ⇒ 同色 ×1.5（整数化 +3）、其余 +2（避免浮点误差）。
+  const weighted = typeof focusColor === 'number' && focusColor >= 0;
   let bestR0 = -1;
   let bestC0 = -1;
   let bestCount = 0;
@@ -643,7 +764,10 @@ function densestWindow(
     for (let c0 = 0; c0 + ww <= dims.cols; c0++) {
       let count = 0;
       for (const b of pool) {
-        if (b.row >= r0 && b.row < r0 + wh && b.col >= c0 && b.col < c0 + ww) count += 1;
+        if (b.row >= r0 && b.row < r0 + wh && b.col >= c0 && b.col < c0 + ww) {
+          if (!weighted) count += 1;
+          else count += b.colorIdx === focusColor ? 3 : 2;
+        }
       }
       if (count > bestCount) {
         bestCount = count;

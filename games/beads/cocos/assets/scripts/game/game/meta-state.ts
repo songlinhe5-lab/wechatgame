@@ -60,6 +60,7 @@ import {
     DAILY_PREP_WEEKLY_CHEST_COINS,
     firstClearCoinTable,
     type AllPowerupType,
+    type PowerupLevel,
     type ShopCatStyleSet,
     type DailyPrepTaskKind,
 } from '../config/tuning';
@@ -83,6 +84,19 @@ import {
     type PowerupGrantSource,
     type PowerupInventory,
 } from '../systems/powerup-inventory';
+import {
+    normalizePowerupLevels,
+    powerupUpgradeCost as evalPowerupUpgradeCost,
+    upgradePowerupLevel,
+    type PowerupLevels,
+} from '../systems/powerup-upgrade';
+import {
+    normalizeFlowAuraState,
+    settleFlowAuraOnClear as evalFlowAuraClear,
+    type FlowAuraSettleInput,
+    type FlowAuraSettleOutcome,
+    type FlowAuraState,
+} from '../systems/flow-aura';
 import {
     META_MIGRATIONS,
     META_SAVE_KEY,
@@ -221,6 +235,13 @@ export class MetaState {
     private _teaBreakGranted: boolean;
     /** `[WXG-T-1351]` L09 前暂存的印章判定事实（只记不发；`flushDeferredStamps` 追溯消费）。 */
     private _deferredStampFacts: StampEvalFacts | null = null;
+    /** `[WXG-T-1358]` 四型道具等级镜像（真源 = `BeadsMeta.powerupLevels`；缺省全 1）。 */
+    private _powerupLevels: PowerupLevels;
+    /** `[WXG-T-1358]` 轨道二【灵光心流 A′】四字段镜像（真源 = `BeadsMeta.flowAura*`）。 */
+    private _flowAuraCharge: 0 | 1;
+    private _flowAuraArmed: boolean;
+    private _flowAuraCoinDate: string;
+    private _flowAuraCoinsToday: number;
     /** `[WXG-T-1360]` 学徒阶位 / 引导已见位掩码 / 通知已见位掩码镜像（真源 = `BeadsMeta`）。 */
     private _apprenticeRank: ApprenticeRank | undefined;
     private _seenGuideMask: number;
@@ -288,6 +309,17 @@ export class MetaState {
         this._apprenticeRank = d.apprenticeRank;
         this._seenGuideMask = d.seenGuideMask ?? 0;
         this._seenNoticeMask = d.seenNoticeMask ?? 0;
+        this._powerupLevels = normalizePowerupLevels(d.powerupLevels);
+        const auraInit = normalizeFlowAuraState({
+            charge: d.flowAuraCharge,
+            armed: d.flowAuraArmed,
+            coinDate: d.flowAuraCoinDate,
+            coinsToday: d.flowAuraCoinsToday,
+        });
+        this._flowAuraCharge = auraInit.charge;
+        this._flowAuraArmed = auraInit.armed;
+        this._flowAuraCoinDate = auraInit.coinDate;
+        this._flowAuraCoinsToday = auraInit.coinsToday;
         // 首次装载（anchor=0）以当前时刻起步，避免把「出厂到现在」误算成离线恢复。
         if (this._anchor === 0) this._anchor = this._clock();
     }
@@ -346,6 +378,17 @@ export class MetaState {
         this._apprenticeRank = d.apprenticeRank;
         this._seenGuideMask = d.seenGuideMask ?? 0;
         this._seenNoticeMask = d.seenNoticeMask ?? 0;
+        this._powerupLevels = normalizePowerupLevels(d.powerupLevels);
+        const auraMerged = normalizeFlowAuraState({
+            charge: d.flowAuraCharge,
+            armed: d.flowAuraArmed,
+            coinDate: d.flowAuraCoinDate,
+            coinsToday: d.flowAuraCoinsToday,
+        });
+        this._flowAuraCharge = auraMerged.charge;
+        this._flowAuraArmed = auraMerged.armed;
+        this._flowAuraCoinDate = auraMerged.coinDate;
+        this._flowAuraCoinsToday = auraMerged.coinsToday;
         this._emit('wallet:changed', { coins: this._coins });
         this._emit('stamina:changed', { cur: this._cur, max: STAMINA_MAX });
     }
@@ -499,6 +542,86 @@ export class MetaState {
         this._save.patch({ powerupInventory: res.inventory });
         this._saveAndNotify();
         return true;
+    }
+
+    // ─────────────────── [WXG-T-1358 · spec §2.2] 道具 Lv1–Lv3 升级
+
+    /** 四型道具等级（只读；真源 = `BeadsMeta.powerupLevels`，缺省全 1）。 */
+    get powerupLevels(): PowerupLevels {
+        return this._powerupLevels;
+    }
+
+    /** 某型道具当前等级（1..3）。 */
+    powerupLevel(type: AllPowerupType): PowerupLevel {
+        return this._powerupLevels[type];
+    }
+
+    /** 某型从当前阶升下一阶的豆耗（满阶 ⇒ `null`）。 */
+    powerupUpgradeCost(type: AllPowerupType): number | null {
+        return evalPowerupUpgradeCost(this._powerupLevels[type]);
+    }
+
+    /**
+     * 豆子升阶（Lv1→2 = 400，Lv2→3 = 800）：余额不足 / 满阶 ⇒ `{ ok: false }`
+     * 零写档零扣豆；成功 ⇒ 等级 + 扣豆一次写档并广播 `wallet:changed`。
+     */
+    upgradePowerup(type: AllPowerupType): { ok: boolean; levels: PowerupLevels; coins: number; cost: number } {
+        const res = upgradePowerupLevel(this._powerupLevels, this._coins, type);
+        if (!res.ok) {
+            return { ok: false, levels: this._powerupLevels, coins: this._coins, cost: res.cost };
+        }
+        this._powerupLevels = res.levels;
+        this._coins = res.coins;
+        this._save.patch({ powerupLevels: res.levels, coins: res.coins });
+        this._saveAndNotify();
+        this._emit('wallet:changed', { coins: this._coins });
+        return { ok: true, levels: res.levels, coins: res.coins, cost: res.cost };
+    }
+
+    // ─────────────────── [WXG-T-1358 · spec §2.4] 轨道二【灵光心流 A′】
+
+    /** 当前灵光心流状态（只读快照；真源 = `BeadsMeta.flowAura*`）。 */
+    get flowAuraState(): FlowAuraState {
+        return {
+            charge: this._flowAuraCharge,
+            armed: this._flowAuraArmed,
+            coinDate: this._flowAuraCoinDate,
+            coinsToday: this._flowAuraCoinsToday,
+        };
+    }
+
+    /**
+     * 普通关通关结算灵光状态（状态机 `settleFlowAuraOnClear`）：落档四字段；
+     * 毕业赏豆 `bonusCoins > 0` 时与 `coins` 原子一次写档并广播 `wallet:changed`；
+     * 无变化（非 normal / 零充能零消耗）⇒ 零写档。
+     */
+    settleFlowAuraOnClear(input: FlowAuraSettleInput): FlowAuraSettleOutcome {
+        const outcome = evalFlowAuraClear(this.flowAuraState, input);
+        const next = outcome.state;
+        const changed =
+            next.charge !== this._flowAuraCharge ||
+            next.armed !== this._flowAuraArmed ||
+            next.coinDate !== this._flowAuraCoinDate ||
+            next.coinsToday !== this._flowAuraCoinsToday;
+        if (!changed && outcome.bonusCoins <= 0) return outcome;
+        this._flowAuraCharge = next.charge;
+        this._flowAuraArmed = next.armed;
+        this._flowAuraCoinDate = next.coinDate;
+        this._flowAuraCoinsToday = next.coinsToday;
+        const patch: Partial<BeadsMeta> = {
+            flowAuraCharge: next.charge,
+            flowAuraArmed: next.armed,
+            flowAuraCoinDate: next.coinDate,
+            flowAuraCoinsToday: next.coinsToday,
+        };
+        if (outcome.bonusCoins > 0) {
+            this._coins += outcome.bonusCoins;
+            patch.coins = this._coins;
+        }
+        this._save.patch(patch);
+        this._saveAndNotify();
+        if (outcome.bonusCoins > 0) this._emit('wallet:changed', { coins: this._coins });
+        return outcome;
     }
 
     /**

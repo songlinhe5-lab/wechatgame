@@ -36,6 +36,8 @@ import {
   type PowerupInventory,
   type PowerupWeeklyGrantEntry,
 } from '../systems/powerup-inventory.js';
+import { mergePowerupLevels } from '../systems/powerup-upgrade.js';
+import { mergeFlowAuraState } from '../systems/flow-aura.js';
 import { ANNOUNCEMENTS, type AnnouncementEntry } from '../config/announcements.js';
 
 /**
@@ -388,6 +390,23 @@ export function mergeBeadsMeta(
   const powerupInventory = mergePowerupInventory(local.powerupInventory, remote.powerupInventory);
   const powerupWeeklyGrants = mergeWeeklyGrants(local.powerupWeeklyGrants, remote.powerupWeeklyGrants);
 
+  // `[WXG-T-1358]` 道具等级逐型 `Math.max`；灵光心流按 CRDT 口径合并（防跨日双领/回退）。
+  const powerupLevels = mergePowerupLevels(local.powerupLevels, remote.powerupLevels);
+  const flowAura = mergeFlowAuraState(
+    {
+      charge: local.flowAuraCharge,
+      armed: local.flowAuraArmed,
+      coinDate: local.flowAuraCoinDate,
+      coinsToday: local.flowAuraCoinsToday,
+    },
+    {
+      charge: remote.flowAuraCharge,
+      armed: remote.flowAuraArmed,
+      coinDate: remote.flowAuraCoinDate,
+      coinsToday: remote.flowAuraCoinsToday,
+    },
+  );
+
   const candidate: BeadsMeta = {
     version: 3,
     staminaCur: remoteFresher ? remote.staminaCur : local.staminaCur,
@@ -453,6 +472,12 @@ export function mergeBeadsMeta(
     ownedVfxThemeIds: unionStringLists(local.ownedVfxThemeIds ?? [], remote.ownedVfxThemeIds ?? []),
     stampCraftsmanTierGranted: (local.stampCraftsmanTierGranted ?? false) || (remote.stampCraftsmanTierGranted ?? false),
     stampDiscountTickets: remoteFresher ? (remote.stampDiscountTickets ?? 0) : (local.stampDiscountTickets ?? 0),
+    // `[WXG-T-1358]` 2B 道具等级与灵光心流 5 字段（不升版扁平追加；收尾 normalize 再洗一层）。
+    powerupLevels,
+    flowAuraCharge: flowAura.charge,
+    flowAuraArmed: flowAura.armed,
+    flowAuraCoinDate: flowAura.coinDate,
+    flowAuraCoinsToday: flowAura.coinsToday,
   };
 
   return normalizeBeadsMeta(candidate).meta;

@@ -29,6 +29,7 @@ import {
     ALL_POWERUP_TYPES,
     STAMP_DISCOUNT_TICKET_MAX,
     type AllPowerupType,
+    type PowerupLevel,
     type ShopCatStyleSet,
 } from '../config/tuning';
 import {
@@ -37,6 +38,8 @@ import {
     type PowerupInventory,
     type PowerupWeeklyGrantEntry,
 } from '../systems/powerup-inventory';
+import { defaultPowerupLevels, normalizePowerupLevels, type PowerupLevels } from '../systems/powerup-upgrade';
+import { normalizeFlowAuraState } from '../systems/flow-aura';
 import { DEFAULT_BEAD_STYLE_ID } from '../config/bead-styles/registry';
 import { DEFAULT_SKIN_ID } from '../config/skins/registry';
 import { DEFAULT_VFX_THEME_ID, isRegisteredVfxThemeId } from '../config/vfx-themes';
@@ -229,6 +232,16 @@ export interface BeadsMeta extends SaveDocument {
     stampDiscountTickets?: number;
     /** `[WXG-T-1357]` S12 良工阶发券一次性门（幂等；CRDT 布尔 `||`）。 */
     stampCraftsmanTierGranted?: boolean;
+    /** `[WXG-T-1358]` 四型道具等级（Lv1–3 升级；扁平追加、不升 `META_SAVE_VERSION`；缺省全 1）。 */
+    powerupLevels?: Partial<Record<AllPowerupType, PowerupLevel>>;
+    /** `[WXG-T-1358]` 轨道二【灵光心流 A′】：充能 `0 | 1`（满 `2` 自动转 `armed`）。 */
+    flowAuraCharge?: number;
+    /** `[WXG-T-1358]` 轨道二【灵光心流 A′】：下一普通关待激活。 */
+    flowAuraArmed?: boolean;
+    /** `[WXG-T-1358]` 灵光毕业赏豆所属日键（`YYYY-MM-DD`，跨日归零）。 */
+    flowAuraCoinDate?: string;
+    /** `[WXG-T-1358]` 灵光毕业赏豆当日已领（硬顶 `30`）。 */
+    flowAuraCoinsToday?: number;
 }
 
 /** 昵称最大字符数（`[WXG-T-1265]` spec §3.1；按字符截断，不拆代理对）。 */
@@ -348,6 +361,12 @@ export function defaultBeadsMeta(): BeadsMeta {
         ownedVfxThemeIds: [DEFAULT_VFX_THEME_ID],
         stampDiscountTickets: 0,
         stampCraftsmanTierGranted: false,
+        // `[WXG-T-1358]` 2B 道具等级与轨道二【灵光心流 A′】（扁平追加、不升 `META_SAVE_VERSION`）。
+        powerupLevels: defaultPowerupLevels(),
+        flowAuraCharge: 0,
+        flowAuraArmed: false,
+        flowAuraCoinDate: '',
+        flowAuraCoinsToday: 0,
     };
 }
 
@@ -509,6 +528,17 @@ function sameGrants(raw: unknown, next: readonly PowerupWeeklyGrantEntry[]): boo
     return true;
 }
 
+/** `[WXG-T-1358]` 道具等级逐型对账（载入时 `changed` 用）：非对象 / 任一键不等 ⇒ 需回写。 */
+function samePowerupLevels(raw: unknown, next: PowerupLevels): boolean {
+    if (!isRecord(raw)) return false;
+    return (
+        raw['windowRestore'] === next.windowRestore &&
+        raw['randomRestore'] === next.randomRestore &&
+        raw['trayRestore'] === next.trayRestore &&
+        raw['hourglass'] === next.hourglass
+    );
+}
+
 /** 基本值元组逐位比较（用于三槽数组的 `changed` 对账）。 */
 function sameTuple(raw: unknown, next: readonly (string | number | boolean)[]): boolean {
     if (!Array.isArray(raw) || raw.length !== next.length) return false;
@@ -594,6 +624,19 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
     const stampDiscountTickets = Math.min(STAMP_DISCOUNT_TICKET_MAX, int(raw['stampDiscountTickets'], 0));
     const stampCraftsmanTierGranted = flag(raw['stampCraftsmanTierGranted']);
 
+    // `[WXG-T-1358]` 2B 道具等级与灵光心流 5 字段：老档缺失回落默认，脏值逐字段清洗。
+    const powerupLevels = normalizePowerupLevels(
+        isRecord(raw['powerupLevels'])
+            ? (raw['powerupLevels'] as Partial<Record<AllPowerupType, unknown>>)
+            : undefined,
+    );
+    const flowAura = normalizeFlowAuraState({
+        charge: raw['flowAuraCharge'],
+        armed: raw['flowAuraArmed'],
+        coinDate: raw['flowAuraCoinDate'],
+        coinsToday: raw['flowAuraCoinsToday'],
+    });
+
     const meta: BeadsMeta = {
         version: META_SAVE_VERSION,
         // §3.14 v1.99：广告加心可突破上限 ⇒ 装载上界 = 上限 + 单日理论最大加心量
@@ -657,6 +700,12 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
         ownedVfxThemeIds,
         stampDiscountTickets,
         stampCraftsmanTierGranted,
+        // `[WXG-T-1358]` 2B 道具等级与灵光心流 5 字段（不升 `META_SAVE_VERSION`）。
+        powerupLevels,
+        flowAuraCharge: flowAura.charge,
+        flowAuraArmed: flowAura.armed,
+        flowAuraCoinDate: flowAura.coinDate,
+        flowAuraCoinsToday: flowAura.coinsToday,
     };
 
     const changed =
@@ -713,7 +762,13 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
         // `[WXG-T-1357]` 光效主题 3 字段对账（老档缺省 ⇒ 首次回写落中性默认）。
         !sameIds(raw['ownedVfxThemeIds'], ownedVfxThemeIds) ||
         raw['stampDiscountTickets'] !== meta.stampDiscountTickets ||
-        raw['stampCraftsmanTierGranted'] !== meta.stampCraftsmanTierGranted;
+        raw['stampCraftsmanTierGranted'] !== meta.stampCraftsmanTierGranted ||
+        // `[WXG-T-1358]` 2B 道具等级与灵光心流 5 字段对账（老档缺省 ⇒ 首次回写落中性默认）。
+        !samePowerupLevels(raw['powerupLevels'], powerupLevels) ||
+        raw['flowAuraCharge'] !== meta.flowAuraCharge ||
+        raw['flowAuraArmed'] !== meta.flowAuraArmed ||
+        raw['flowAuraCoinDate'] !== meta.flowAuraCoinDate ||
+        raw['flowAuraCoinsToday'] !== meta.flowAuraCoinsToday;
 
     return { meta, changed };
 }

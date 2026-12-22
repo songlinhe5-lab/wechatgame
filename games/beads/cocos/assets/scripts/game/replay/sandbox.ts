@@ -82,7 +82,7 @@ export interface ReplaySandbox {
  * 注入 `starsBefore`，三档时钟才与录制时一致）。
  */
 export function createReplaySandboxGame(
-  rec: Pick<ReplayRecording, 'seed' | 'context'>,
+  rec: Pick<ReplayRecording, 'seed' | 'context' | 'modifiers'>,
   options: ReplaySandboxOptions,
 ): ReplaySandbox {
   const viewport = new Viewport(options.width ?? 750, options.height ?? 1334);
@@ -111,6 +111,16 @@ export function createReplaySandboxGame(
   });
   game.init(services);
   game.applyReplayContext(rec.context);
+  // `[WXG-T-1358 · spec §2.5]` 录像头修饰器注入（必须在 `goToLevel` 之前，使本局末次
+  // `setFlowModifiers(_flowRaw)` 沿用已合成的 A′ 修饰器与道具等级）。旧录像无 `modifiers` ⇒ 恒默认。
+  const mods = rec.modifiers;
+  if (mods) {
+    if (mods.powerupLevels) game.setPowerupLevels(mods.powerupLevels);
+    if (mods.flowAuraActive !== undefined) game.setFlowAuraActive(mods.flowAuraActive);
+    if (mods.apprenticeRank !== undefined) {
+      game.applyApprenticeFlowModifiers(mods.apprenticeRank, false, mods.apprenticeRank >= 4);
+    }
+  }
   game.goToLevel(rec.context.levelIndex);
   return {
     game,

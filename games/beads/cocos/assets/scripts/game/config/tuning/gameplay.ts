@@ -525,13 +525,20 @@ export const HOURGLASS_THAW_WARN_S = 2;
 /**
  * 定格沙漏单次冻结时长（秒）= `clamp(round(levelTime × 0.12), 12, 24)`
  * （§3.6 v2.37，用户 2026-12-21 拍板 A2=A）。非有限 / ≤0 回落下限 12。
+ * `[WXG-T-1358 · spec §2.1]` 2B 等级叠加：`level` 缺省 1 逐位等价旧实现；
+ * Lv2 [14,26] / Lv3 [16,28]（上下限同加 `HOURGLASS_FREEZE_LEVEL_BONUS_S[level]`）。
  */
-export function hourglassFreezeSeconds(levelTime: number): number {
-  if (!Number.isFinite(levelTime) || levelTime <= 0) return HOURGLASS_FREEZE_MIN_S;
-  return Math.min(
-    HOURGLASS_FREEZE_MAX_S,
-    Math.max(HOURGLASS_FREEZE_MIN_S, Math.round(levelTime * HOURGLASS_FREEZE_RATIO)),
-  );
+export function hourglassFreezeSeconds(levelTime: number, level: PowerupLevel = 1): number {
+  const bonus = HOURGLASS_FREEZE_LEVEL_BONUS_S[level] ?? 0;
+  const minS = HOURGLASS_FREEZE_MIN_S + bonus;
+  const maxS = HOURGLASS_FREEZE_MAX_S + bonus;
+  const base = !Number.isFinite(levelTime) || levelTime <= 0
+    ? HOURGLASS_FREEZE_MIN_S
+    : Math.min(
+      HOURGLASS_FREEZE_MAX_S,
+      Math.max(HOURGLASS_FREEZE_MIN_S, Math.round(levelTime * HOURGLASS_FREEZE_RATIO)),
+    );
+  return Math.min(maxS, Math.max(minS, base + bonus));
 }
 /** I-5 演出短冻结（秒，§3.6 v2.37；⛔ 绝不累加 `_freezeTotalSec`，不参与 I-3 补偿）。 */
 export const POWERUP_CAST_FREEZE_S = 0.8;
@@ -545,6 +552,30 @@ export const POWERUP_INV_CAP_TOTAL = 8;
 export const POWERUP_WEEKLY_BUDGET_COINS = 210;
 /** 常规投放溢出件固定折豆（豆/件，§3.6 v2.37）。 */
 export const POWERUP_OVERFLOW_CONVERT_COINS = 20;
+
+// ──────────────────────────────────────────────────────── §3.6 2B 道具升级与灵光心流
+/** 道具升级等级（Lv1 基础 / Lv2 / Lv3 满阶；`[WXG-T-1358 · spec §2.1]`）。 */
+export type PowerupLevel = 1 | 2 | 3;
+/** 升级最高阶（`[WXG-T-1358 · spec §2.1]`）。 */
+export const POWERUP_MAX_LEVEL = 3;
+/** 升阶豆耗（Lv1→2 = 400，Lv2→3 = 800；四型合计 4800；`[WXG-T-1358 · spec §2.1]`）。 */
+export const POWERUP_UPGRADE_COSTS: Readonly<Record<2 | 3, number>> = Object.freeze({ 2: 400, 3: 800 });
+/** `windowRestore` 各阶取窗边长（Lv1/Lv2 = 6，Lv3 = 7；`[WXG-T-1358 · spec §2.2]`）。 */
+export const WINDOW_RESTORE_SIDES: Readonly<Record<PowerupLevel, number>> = Object.freeze({ 1: SIDE, 2: SIDE, 3: 7 });
+/** `randomRestore` 各阶点名颗数（Lv1 = 12，Lv2 = 15，Lv3 = 18；`[WXG-T-1358 · spec §2.2]`）。 */
+export const RANDOM_RESTORE_COUNTS: Readonly<Record<PowerupLevel, number>> = Object.freeze({ 1: RANDOM_RESTORE_COUNT, 2: 15, 3: 18 });
+/** `trayRestore` 各阶额外直归颗数（Lv1 = 0，Lv2 = 1，Lv3 = 2；`[WXG-T-1358 · spec §2.2]`）。 */
+export const TRAY_RESTORE_BONUS_COUNTS: Readonly<Record<PowerupLevel, number>> = Object.freeze({ 1: 0, 2: 1, 3: 2 });
+/** 沙漏各阶冻结时长加成（秒；Lv1 = 0，Lv2 = +2，Lv3 = +4；`[WXG-T-1358 · spec §2.1]`）。 */
+export const HOURGLASS_FREEZE_LEVEL_BONUS_S: Readonly<Record<PowerupLevel, number>> = Object.freeze({ 1: 0, 2: 2, 3: 4 });
+/** 灵光心流 A′ 充能所需达标通关次数（`[WXG-T-1358 · spec §2.4]`）。 */
+export const FLOW_AURA_CHARGE_REQUIRED = 2;
+/** 灵光心流 A′ 计充能的最低连击档（`[WXG-T-1358 · spec §2.4]`）。 */
+export const FLOW_AURA_MIN_COMBO_TIER = 2;
+/** 灵光心流 A′ 毕业态每次触发赏豆（`[WXG-T-1358 · spec §2.4]`）。 */
+export const FLOW_AURA_GRADUATED_COINS = 10;
+/** 灵光心流 A′ 毕业赏豆每日上限（`[WXG-T-1358 · spec §2.4]`）。 */
+export const FLOW_AURA_DAILY_COIN_CAP = 30;
 
 // ──────────────────────────────────────────────────────── §3.11 fail revive
 /**

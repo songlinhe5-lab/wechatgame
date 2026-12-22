@@ -168620,9 +168620,9 @@
     },
     {
       "path": "production/specs/beads-v4-powerup-upgrade-and-flow-aura/checklist.md",
-      "tokens": 1275,
+      "tokens": 1515,
       "lines": 47,
-      "sha256": "769575b1b3fa0408493ecce3246712ea01dfd9bf025b10621c4f8e35a1e2729a",
+      "sha256": "9d750482ffc24278eeef33295942a154136a0234a7cfea130f2c3304eca87c9e",
       "tier": "normal",
       "sections": [
         {
@@ -168630,7 +168630,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 48,
-          "tokens": 1264,
+          "tokens": 1504,
           "summary": "",
           "keywords": [
             "WXG",
@@ -168644,7 +168644,7 @@
           "startLine": 3,
           "endLine": 12,
           "tokens": 262,
-          "summary": "[ ] L1：零手工编辑 .scene / .prefab / .meta；新同步至 cocos/assets/scri",
+          "summary": "[x] L1：零手工编辑 .scene / .prefab / .meta；新同步至 cocos/assets/scri",
           "keywords": [
             "§1",
             "scene",
@@ -168660,7 +168660,7 @@
           "startLine": 13,
           "endLine": 27,
           "tokens": 481,
-          "summary": "[ ] SOLVER_MAX_CELLS === 64（SIDE === 6 未改）；7×7 = 49 窗口点名零截断",
+          "summary": "[x] SOLVER_MAX_CELLS === 64（SIDE === 6 未改）；7×7 = 49 窗口点名零截断",
           "keywords": [
             "§2",
             "SOLVER_MAX_CELLS",
@@ -168690,7 +168690,7 @@
           "level": 2,
           "startLine": 33,
           "endLine": 48,
-          "tokens": 387,
+          "tokens": 627,
           "summary": "专项单测 pnpm --filter @wxgame/beads exec vitest run tests/power",
           "keywords": [
             "§4",

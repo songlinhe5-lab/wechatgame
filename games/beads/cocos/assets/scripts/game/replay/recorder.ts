@@ -12,6 +12,7 @@
 
 import type { BeadsGame } from '../game/beads-game';
 import type { BeadsLevelRaw } from '../config/levels';
+import type { AllPowerupType, PowerupLevel } from '../config/tuning';
 import {
   REPLAY_EVENT_BYTES_ESTIMATE,
   REPLAY_FIXED_DT_MS,
@@ -70,10 +71,22 @@ export interface ReplayRecording {
   /** 有效对局时长（不含暂停）。 */
   readonly durationMs: number;
   readonly context: ReplayContext;
+  /** `[WXG-T-1358 · spec §2.5]` 录像头修饰器快照（仅非默认态写入；旧 v1 缺省兼容）。 */
+  readonly modifiers?: ReplayModifiersSnapshot;
   readonly events: readonly ReplayEvent[];
   readonly final: ReplayFinal;
   readonly truncated: boolean;
   readonly policyId?: string;
+}
+
+/**
+ * `[WXG-T-1358 · spec §2.5]` 录像头修饰器快照：开局时的道具等级 / 灵光待激活态 /
+ * 学徒阶位。`BeadsGame.getReplayModifiers()` 全默认时返回 `null` ⇒ 不写本字段。
+ */
+export interface ReplayModifiersSnapshot {
+  readonly powerupLevels?: Readonly<Record<AllPowerupType, PowerupLevel>>;
+  readonly flowAuraActive?: boolean;
+  readonly apprenticeRank?: number;
 }
 
 // 内部可变形态（对外只暴露 `ReplayRecording` 的 readonly 类型）。
@@ -86,6 +99,7 @@ interface MutableRecording {
   fixedDtMs: number;
   durationMs: number;
   context: { levelIndex: number; starsBefore: number; revived: boolean };
+  modifiers?: ReplayModifiersSnapshot;
   events: ReplayEvent[];
   final: ReplayFinal;
   truncated: boolean;
@@ -216,7 +230,7 @@ export class ReplayRecorder {
     const level = game.currentLevel;
     const li = game.levelIndex;
     this._revivedSec = game.reviveBonusSec;
-    this._rec = {
+    const rec: MutableRecording = {
       v: 1,
       source: this._source,
       levelId: levelIdOf(level),
@@ -229,6 +243,10 @@ export class ReplayRecorder {
       final: emptyFinal(),
       truncated: false,
     };
+    // `[WXG-T-1358 · spec §2.5]` 仅在存在非默认修饰器时写入录像头（旧局零字段保持兼容）。
+    const modifiers = game.getReplayModifiers?.() ?? null;
+    if (modifiers) rec.modifiers = modifiers;
+    this._rec = rec;
     this._state = 'recording';
   }
 

@@ -21,6 +21,9 @@ export * from './systems/sprint.js';
 export * from './systems/pause-panel.js';
 export * from './systems/fail-panel.js';
 export * from './systems/powerups.js';
+// `[WXG-T-1358]` 2B 道具升级纯函数与轨道二【灵光心流 A′】。
+export * from './systems/powerup-upgrade.js';
+export * from './systems/flow-aura.js';
 export * from './systems/finish-panel.js';
 export * from './systems/sprint-settle.js';
 export * from './systems/arc-ticket.js';
