@@ -12,8 +12,13 @@
   },
   "cocosRelease": {
     "separateEngine": true,
-    "subpackages": ["textures"],
-    "parallelPreload": ["textures", "audio"]
+    "subpackages": [
+      "textures"
+    ],
+    "parallelPreload": [
+      "textures",
+      "audio"
+    ]
   },
   "scripts": {
     "typecheck": "tsc --noEmit && tsc -p opendata/tsconfig.json --noEmit",
