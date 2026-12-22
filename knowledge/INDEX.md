@@ -380,4 +380,5 @@
 | K-267 | 测试变更 | testing-change | 重抓金样夹具只治"当前那条判据"，钉死旧读数的兄弟判据会滞后到下一次全量才集中暴红 | WXG-T-1302 | 2026-12-15 | 0 | active |
 | K-268 | 引擎Cocos | engine-cocos | 长驻离屏画布复用格未清像素 ⇒ source-over 透出旧图（图集溢出自愈后串色） | WXG-T-1316 | 2026-12-15 | 0 | active |
 | K-269 | 引擎Cocos构建 | engine-cocos-build | `check:cocos-mask` 长期红项多半只是「产物陈旧」，一条非沙箱 CLI 重构建即清——⛔ 别按「本机无编辑器」登记成不可修 | WXG-T-1363 | 2026-12-22 | 0 | active |
+| K-270 | 测试变更 | testing-change | 云端多文档回灌下的派生投影，每条回调腿必须各自重算；只有「单腿夹具」能把这种漏刷钉成会红的判据 | WXG-T-1364 | 2026-12-22 | 0 | active |
 <!-- kb:active:end -->

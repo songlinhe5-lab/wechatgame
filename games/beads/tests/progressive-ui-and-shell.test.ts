@@ -10,7 +10,8 @@
  *  6. 结算文案 / 两快捷钮显隐（coins >= 150 严格阈值）/ 分享降级；
  *  7. 学徒晋升：写档 + `sfx_apprentice_rankup` + `apprentice_rank_up` 埋点；
  *  8. 旧开关（默认 `progressiveUnlock: false`）legacyFullUnlock 零漂移；
- *  9. 体力免扣（L01–L03）/ 茶歇 / 道具栏 / 局内引导门注入。
+ *  9. 体力免扣（L01–L03）/ 茶歇 / 道具栏 / 局内引导门注入；
+ * 10. `[WXG-T-1364]` 云 `boot.sync` 回灌**进度文档**后渐进矩阵必须重算（真机 V4-06 缺陷）。
  */
 import { describe, it, expect } from 'vitest';
 import {
@@ -86,6 +87,8 @@ function rig(opts: {
     progressive?: boolean;
     initialScreen?: 'menu' | 'play';
     seedMeta?: Partial<ReturnType<typeof defaultBeadsMeta>>;
+    /** `[WXG-T-1364]` 注入云端口（模拟 `boot.sync` 远端回灌）；缺省 = 无云（离线态）。 */
+    cloud?: unknown;
 } = {}): Rig {
     let now = START;
     const platform = new NodePlatform({ width: 750, height: 1334, pixelRatio: 2 });
@@ -106,6 +109,10 @@ function rig(opts: {
         platform: platform.info,
         rewardedAd: platform.createRewardedAdProvider(),
         share: (payload) => shares.push(payload),
+        // `[WXG-T-1364]` 仅在传入云端口时挂 capabilities（其余夹具零变化）。
+        ...(opts.cloud
+            ? { capabilities: { ads: {}, social: {}, lifecycle: {}, cloud: opts.cloud } as never }
+            : {}),
     };
     storage.set(
         META_KEY,
@@ -737,5 +744,62 @@ describe('WXG-T-1360 Review Fix Queue T-Fix-03/04/05', () => {
             if (n) ids.push(n.id);
         }
         expect(ids).toContain('s12:stamp-banner');
+    });
+});
+
+// ─────────────────── `[WXG-T-1364]` 云回灌进度后矩阵重算（真机 V4-06） ───────────────────
+
+/** 让 fire-and-forget 的 `syncOnBoot()` 回调链落地（同 `cloud-capabilities-wiring` 口径）。 */
+async function flushCloud(): Promise<void> {
+    for (let i = 0; i < 24; i += 1) await Promise.resolve();
+    await new Promise((r) => setTimeout(r, 0));
+    for (let i = 0; i < 24; i += 1) await Promise.resolve();
+}
+
+/**
+ * 最小 `boot.sync` 云端口：远端**只有进度文档**有档（meta 腿返回 `null` ⇒ `remote-missing`
+ * 不触发 `onMetaApplied`），把「进度腿回灌」与「meta 腿回灌」彻底解耦，用于钉住
+ * `[WXG-T-1364]` 的单腿漏刷。
+ */
+function bootSyncCloud(progressCleared: number): unknown {
+    const keys = levelIdentityKeys(LEVELS);
+    const starsByUid: Record<string, number> = {};
+    for (let i = 0; i < Math.min(progressCleared, keys.length); i += 1) starsByUid[keys[i]!] = 1;
+    const session = { uid: 'u-1364', channel: 'wechat', serverTimeMs: START, isGuest: false };
+    const docs = {
+        'player_progress::beads_save': {
+            data: {
+                ...defaultBeadsSave(),
+                starsByUid,
+                maxUnlockedKey: keys[Math.min(progressCleared, keys.length) - 1] ?? '',
+                lastPlayedKey: keys[0] ?? '',
+            },
+            updatedAt: START + 60_000,
+            revision: 'r-remote-1',
+        },
+        'player_meta::beads_meta': null,
+    };
+    return {
+        isAvailable: () => true,
+        ensureSession: async () => session,
+        getServerTime: async () => START,
+        loadDoc: async () => null,
+        saveDoc: async () => true,
+        invoke: async (action: string) =>
+            action === 'boot.sync' ? { ok: true, data: { session, docs } } : { ok: true, data: {} },
+        fetchRemoteConfig: async () => ({}),
+        fetchAnnouncements: async () => [],
+    };
+}
+
+describe('WXG-T-1364 云回灌进度后渐进矩阵重算（真机 V4-06 缺陷）', () => {
+    it('本地空档 + 云端仅进度文档有档 ⇒ 回灌后导航腿随真实进度展开', async () => {
+        const r = rig({ cleared: 0, cloud: bootSyncCloud(5) });
+        r.shell.update(0.25);
+        // 回灌落地前 = 清档 L01：矩阵全收（橱窗展品恒画另案，见 §1363 用例）。
+        expect(viewDataOf(r.shell).unlockFlags?.carouselAndLevels).toBe(false);
+        await flushCloud();
+        // `clearedCount` 唯一真源是进度文档的 `starsByLevelRaw` ⇒ 进度腿落地必须重算。
+        expect(viewDataOf(r.shell).unlockFlags?.carouselAndLevels).toBe(true);
     });
 });

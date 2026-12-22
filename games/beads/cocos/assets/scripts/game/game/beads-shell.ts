@@ -1388,6 +1388,16 @@ export class BeadsShell implements Game {
                 onProgressApplied: (merged) => {
                     if (this._disposed) return;
                     this.play.applyMergedSave(merged);
+                    // `[WXG-T-1364]` 渐进事实的 `clearedCount` / `bestCombo` 唯一真源是**进度文档**
+                    // （`play.starsByLevelRaw`），而 `boot.sync` 晚于 init 的同步首刷落地；两腿到达
+                    // 顺序不定且各自独立（远端只有一档时另一腿走 `remote-missing` 完全不回调）⇒
+                    // 进度腿必须自刷，⛔ 不能搭 meta 腿（`onMetaApplied`）的重算便车。
+                    this._markProgressiveDirty();
+                    if (this._progressiveUnlock) {
+                        this._refreshProgressive();
+                        // 阶位/道具栏可见性等 play 侧副作用随真实进度一并复位（幂等写，⛔ 不弹窗）。
+                        this._applyApprenticeFlow();
+                    }
                 },
                 onMetaApplied: (merged) => {
                     if (this._disposed) return;

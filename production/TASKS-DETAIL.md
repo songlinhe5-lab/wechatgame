@@ -17557,3 +17557,15 @@ tick 18.1  引 3.5  空 16.4 ms
 - **测试**：`games/beads/tests/progressive-ui-and-shell.test.ts` §6-1 新增一条断言（L01 有 `clip` + `polygon > 100` + `ARCS[0].title` + `第 1 关` + 无 `‹/›`；cleared=5 时 `›` 回来），该套件 26 → **27/27**。
 - **门禁实测（2026-12-22）**：`framework:sync`（写入 2 / 未变 307 / 删除 0）+ `framework:sync:check` PASS；`COCOS_NO_SANDBOX=1 pnpm --filter @wxgame/beads run build:cocos` 非沙箱 release·引擎分离（16:48:06 启动 / 31.6s，`assets/main/index.js` mtime `16:48:38`、当日 `cli-build-wechatgame-release.log` 2.9 MB，K-260 双指标达标，产物 `v1.0.308`）；`check:cocos-mask` **OK**（`ui_btn_side_wood_normal` / `ui_btn_dialog_close` 已进包）；`pnpm run verify` **PASS 27｜WARN 0｜SKIP 0｜FAIL 0**。
 - **产物**：`production/qa/beads/device/v4.6-progression-wave-device-acceptance.md`（`V4-01..V4-13` + §2 本地关闭的原 `[R]`）；回填 6 份 checklist（1355 / 1357 / 1358 / 1360 §5 追记 / 1361 / 1362）。
+
+## WXG-T-1364
+
+**beads·真机 V4-06 缺陷：云进度回灌后渐进矩阵不重算**（本会话（Qoder）·施工轨 · 2026-12-22）
+
+1. **触发**：`WXG-T-1363` 真机总卡 `V4-06` 用户回填 —— 删档重装后「看到第一关橱窗、无左右箭头、不能滑动切关、没有二次弹新手引导」（三条符合预期），但「橱窗与入口没有展示真实进度」（❌）。
+2. **根因（代码面确定，不依赖真机日志）**：`beads-shell.ts:1388` `onProgressApplied` 只 `play.applyMergedSave(merged)`，既不 `_markProgressiveDirty()` 也不 `_refreshProgressive()`；而 `_collectProgressiveFacts:3239` 的 `clearedCount` / `bestCombo` 唯一真源正是进度文档（`play.starsByLevelRaw`）。`init` 内 `beads-shell.ts:1535` 的同步首刷发生在异步 `boot.sync` 之前，`syncOnBoot().then()`（`:1447`）只 `meta.refresh()`。
+3. **为何不是「搭 meta 腿便车」能救**：`_applyBootSync` 用 `Promise.all` 并行拉两档，两腿回调顺序不定；且远端只有一档有档时另一档 `remote-missing` 完全不回调（`synced-save-store.ts:253`）⇒ 进度腿必须自刷。
+4. **数据安全核对**：`mergeBeadsSave`（`cloud-sync.ts:166`）对星级取逐关 `Math.max`、对首通取更早者 ⇒ 本地空档**不会**覆写云端进度，用户云档无损失。
+5. **改法**：进度腿镜像 meta 腿三件事 —— 标脏 / 重算 / `_applyApprenticeFlow()`（该方法为纯幂等写 play 侧道具栏可见性与阶位修正，⛔ 不弹窗，故不会引入「二次弹新手引导」）；src 与 `cocos/assets/scripts/game/game/` 镜像同步（镜像 diff 行数保持 104 = 仅 import 腿差异）。
+6. **测试**：`games/beads/tests/progressive-ui-and-shell.test.ts` 夹具新增可选 `cloud` 注入（其余用例零变化），新例 `boot.sync` 只回灌进度档（meta 腿返回 `null`）⇒ 修复前红、修复后绿；专项 27→**28/28**，云侧回归 `cloud-sync` / `cloud-capabilities-wiring` / `cloud-quota-budget` 合计 **80/80**，`typecheck` 干净。
+7. **待办**：重构建 `wechatgame` 后真机重跑 `V4-06`（总卡 §1 A 组）与 `V4-04`；另需复核 `1360 §6` 是否要补「云回灌」用例位（本例已落专项文件，暂不动 spec）。

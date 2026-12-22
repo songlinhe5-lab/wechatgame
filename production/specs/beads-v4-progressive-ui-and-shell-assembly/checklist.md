@@ -38,3 +38,10 @@
 - **兼容**：`progressiveUnlock` 关 / `flags === undefined` ⇒ `withNav = true`，逐字旧行为 ⇒ `ui-golden` **15/15** 零漂移。
 - **专项**：`tests/progressive-ui-and-shell.test.ts` 新增一条断言（L01 有 `clip` + `polygon > 100` + `ARCS[0].title` + `第 1 关` + 无 `‹/›`；cleared=5 时 `›` 回来），该套件 **27/27**。
 - **真机收口**：本波五帧（L01/L02/L03/L05/L09）+ 删档重装恢复已并入 `production/qa/beads/device/v4.6-progression-wave-device-acceptance.md` 的 `V4-01..V4-06`。
+
+## 6. `[WXG-T-1364]` 真机回填追记（2026-12-22 · `V4-06` 一条缺陷）
+
+- **真机结果**：`V4-06` 首帧橱窗有 A00 展品 ✅、无二次新手引导 ✅；**但 `boot.sync` 回灌后入口与导航腿未按真实进度展开** ❌（缺陷 #1，P0）。
+- **根因**：本套件总装的进度腿回调 `beads-shell.ts::onProgressApplied` 只 `applyMergedSave`，不标脏不重算，而 `clearedCount` 真源在进度档——即 §2 矩阵的**事件腿覆盖缺口**（只覆盖了 meta 腿），非 §3 冻结常量偏差。
+- **修法**：进度腿自刷（`_markProgressiveDirty` + `_refreshProgressive` + `_applyApprenticeFlow`，均为幂等写，⛔ 不弹窗）；src + cocos 镜像同步。沉淀 **K-270**。
+- **判据面提醒**：清档态与「回灌未刷」画面同形 ⇒ 本波五帧的「入口不全」不可单独当 L01 正确性证据，须配合 `V4-01`（真无云档）或单测单腿夹具（已落 `progressive-ui-and-shell.test.ts` 末段，28/28）。

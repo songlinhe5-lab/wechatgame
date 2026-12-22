@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "nextId": 270,
+  "nextId": 271,
   "thresholds": {
     "archiveIdleDays": 90,
     "archiveMaxAccess": 1,
@@ -4540,6 +4540,23 @@
       "archivedDate": null,
       "archiveReason": null,
       "reactivatedDate": null
+    },
+    {
+      "id": "K-270",
+      "state": "active",
+      "file": "knowledge/lessons/testing-change.md",
+      "category": "测试变更",
+      "title": "云端多文档回灌下的派生投影，每条回调腿必须各自重算；只有「单腿夹具」能把这种漏刷钉成会红的判据",
+      "contentHash": "84fd71b83bb4dac712c6cc3d9256bc9cb9715e87aff58af31b471ac5776666ea",
+      "sourceTask": "WXG-T-1364",
+      "addedDate": "2026-12-22",
+      "lastAccess": "2026-12-22",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
     }
   ],
   "events": [
@@ -7278,6 +7295,15 @@
       "kind": "added",
       "ids": [
         "K-269"
+      ],
+      "note": null
+    },
+    {
+      "date": "2026-12-22",
+      "taskId": "WXG-T-1364",
+      "kind": "added",
+      "ids": [
+        "K-270"
       ],
       "note": null
     }
