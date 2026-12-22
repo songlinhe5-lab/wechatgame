@@ -9,23 +9,23 @@
 
 ## 执行步骤
 
-- [ ] **T1**：新增 `games/beads/src/game/beads-game/run-flow-coordinator.ts`（`<= 720` 行）
+- [x] **T1**：新增 `games/beads/src/game/beads-game/run-flow-coordinator.ts`（`<= 720` 行）
   - 导出 `RunFlowCoordinatorHost` 与 `RunFlowCoordinator`，等价迁入 `#region run-flow-actions`（除 `unlockAcrossArc` / `importLevel` / `applySettingsAction`）。
   - 验证：无 `import '../beads-game.js'`、无 `import './powerup-coordinator.js'`、无 `import './panels-rank-ad-coordinator.js'`、无运行时 `view/*`、无 `cycle-skin`/`cycle-bead-style` 字面量。
-- [ ] **T2**：新增 `games/beads/src/game/beads-game/panels-rank-ad-coordinator.ts`（`<= 700` 行）
+- [x] **T2**：新增 `games/beads/src/game/beads-game/panels-rank-ad-coordinator.ts`（`<= 700` 行）
   - 导出 `PanelsRankAdCoordinatorHost` 与 `PanelsRankAdCoordinator`，等价迁入 `#region panels-rank-ad`（不含 `_applyPanelAction`）+ `#region debug-skin-panel-api` 调试/装扮切换方法（L6173–6326）。
   - 验证：同 T1 依赖与字面量红线。
-- [ ] **T3**：接线 `games/beads/src/game/beads-game.ts`
+- [x] **T3**：接线 `games/beads/src/game/beads-game.ts`
   - L27–48 模块地图登记两个新文件。
   - 构造期一次性装配 `this._runFlow` 与 `this._panelsRankAd`。
   - 对应公开方法与私有回调改为 1 行委派；保留 `unlockAcrossArc` / `importLevel` / `applySettingsAction` / `_applyPanelAction` / 白盒字段与 getter / `_reviveAvailable()` 1 行转发；清理未用 import。
-- [ ] **T4**：同步镜像与验证门禁
+- [x] **T4**：同步镜像与验证门禁
   - `pnpm run framework:sync`
   - `node tools/scripts/analyze-beads-arch.mjs --json`（核验 `cycles.length === 0`、零 `R-1-child-to-host`、零同级互引、行数达标）
   - `pnpm run typecheck && pnpm run check:arch && pnpm run check:es5spread && pnpm run framework:sync:check`
   - `pnpm --filter @wxgame/beads exec vitest run tests/camera-phase-gate.test.ts tests/save-identity-boot.test.ts tests/save-schema.test.ts tests/skin-system.test.ts tests/bead-style-settings.test.ts tests/game-view-decoupling.test.ts tests/powerup-inventory-and-hourglass.test.ts tests/progressive-ui-and-shell.test.ts tests/run-start-stamina.test.ts tests/ui-golden.test.ts`
   - `pnpm run verify`（须 27/27 PASS）
-- [ ] **T5**：核对 `git diff --name-only` 100% 落在白名单内、排除工作区既有脏文件，填写 `checklist.md`（**`[R]` `.meta` 项务必保持 `- [ ]`**）并回传工具调用报告表。
+- [x] **T5**：核对 `git diff --name-only` 100% 落在白名单内、排除工作区既有脏文件，填写 `checklist.md`（**`[R]` `.meta` 项务必保持 `- [ ]`**）并回传工具调用报告表。
 
 ## Review Fix Queue
 

@@ -168922,9 +168922,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-c5-r2a-game-flow-panels/checklist.md",
-      "tokens": 585,
+      "tokens": 706,
       "lines": 26,
-      "sha256": "ed9416dcf9771723f0827bb15a6ae4727d44c856c433435b55c7707cd2bd06a6",
+      "sha256": "eb7f7eecaee3cd3914e6ed9205303a035159e33c7f63814596efde95ce0b1968",
       "tier": "normal",
       "sections": [
         {
@@ -168932,7 +168932,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 27,
-          "tokens": 555,
+          "tokens": 675,
           "summary": "Base Commit：02124da961afaee72ce514fc9109e6ac6444ca3d",
           "keywords": [
             "beads-game.ts",
@@ -168949,7 +168949,7 @@
           "startLine": 6,
           "endLine": 9,
           "tokens": 105,
-          "summary": "[ ] 仅新增 game/beads-game/run-flow-coordinator.ts、game/beads-g",
+          "summary": "[x] 仅新增 game/beads-game/run-flow-coordinator.ts、game/beads-g",
           "keywords": [
             "game",
             "beads",
@@ -168964,15 +168964,15 @@
           "level": 2,
           "startLine": 10,
           "endLine": 16,
-          "tokens": 211,
-          "summary": "[ ] run-flow-coordinator.ts <= 720 行，panels-rank-ad-coordina",
+          "tokens": 221,
+          "summary": "[x] run-flow-coordinator.ts <= 720 行（实交 581），panels-rank-ad-",
           "keywords": [
             "run",
             "flow",
             "coordinator",
             "panels",
             "rank",
-            "coordina"
+            "契约与铁律"
           ]
         },
         {
@@ -168980,8 +168980,8 @@
           "level": 2,
           "startLine": 17,
           "endLine": 23,
-          "tokens": 96,
-          "summary": "[ ] analyze-beads-arch.mjs --json：cycles.length === 0、零 R-1-",
+          "tokens": 207,
+          "summary": "[x] analyze-beads-arch.mjs --json：cycles.length === 0、零 R-1-",
           "keywords": [
             "analyze",
             "beads",
@@ -169242,7 +169242,7 @@
       "path": "production/specs/beads-refactor-wave-c5-r2a-game-flow-panels/tasks.md",
       "tokens": 988,
       "lines": 32,
-      "sha256": "5dcf46d259fc4403254430bef7dd613866ed1c9eab2573012d972ace821ba6df",
+      "sha256": "e0dd5e18a18dacdcb0c0b5c18479de1de025e314df3e9de0946c766a303e3535",
       "tier": "normal",
       "sections": [
         {
@@ -169267,7 +169267,7 @@
           "startLine": 10,
           "endLine": 29,
           "tokens": 608,
-          "summary": "[ ] T1：新增 games/beads/src/game/beads-game/run-flow-coordinat",
+          "summary": "[x] T1：新增 games/beads/src/game/beads-game/run-flow-coordinat",
           "keywords": [
             "games",
             "beads",
