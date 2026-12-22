@@ -165130,9 +165130,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-b6-control-map-parity/checklist.md",
-      "tokens": 491,
+      "tokens": 598,
       "lines": 24,
-      "sha256": "56dfcb31df1f3904bffa96c9bc1e8b007e364b5f49309084855f43bf4434d21e",
+      "sha256": "156146ff6a6a9948313815e07566a95955f4df067ceedeb127eb3523c942d460",
       "tier": "normal",
       "sections": [
         {
@@ -165140,7 +165140,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 25,
-          "tokens": 468,
+          "tokens": 574,
           "summary": "关联：production/specs/beads-refactor-wave-b6-control-map-parit",
           "keywords": [
             "ControlMap.hitUi",
@@ -165157,7 +165157,7 @@
           "startLine": 5,
           "endLine": 9,
           "tokens": 103,
-          "summary": "[ ] 全部修改文件严格落在 spec.md §4 白名单内（control-map.ts + beads-game.t",
+          "summary": "[x] 全部修改文件严格落在 spec.md §4 白名单内（control-map.ts + beads-game.t",
           "keywords": [
             "§4",
             "spec",
@@ -165173,7 +165173,7 @@
           "startLine": 10,
           "endLine": 14,
           "tokens": 81,
-          "summary": "[ ] L1–L5：零 .meta 变动、零 cc/DOM/Math.random()、热区判断零额外分配",
+          "summary": "[x] L1–L5：零 .meta 变动、零 cc/DOM/Math.random()、热区判断零额外分配",
           "keywords": [
             "meta",
             "DOM",
@@ -165187,8 +165187,8 @@
           "level": 2,
           "startLine": 15,
           "endLine": 20,
-          "tokens": 109,
-          "summary": "[ ] tests/flow-hint-ui.test.ts 断言了 showLocateHint false/true",
+          "tokens": 215,
+          "summary": "[x] tests/flow-hint-ui.test.ts 断言了 showLocateHint false/true",
           "keywords": [
             "tests",
             "flow",
@@ -165439,7 +165439,7 @@
       "path": "production/specs/beads-refactor-wave-b6-control-map-parity/tasks.md",
       "tokens": 906,
       "lines": 39,
-      "sha256": "d76bd7f3dd505ac3c90b9dcf217b391615acf17a3b36ef227315ca7d6a2545f7",
+      "sha256": "8f3c67751c88e7d4602d5f2e5ddacb3513a1923c869eccdb68351ff4a58f418a",
       "tier": "normal",
       "sections": [
         {
@@ -165480,7 +165480,7 @@
           "startLine": 15,
           "endLine": 32,
           "tokens": 481,
-          "summary": "[ ] Task 1: 修复 control-map.ts 与 beads-game.ts 宿主接线",
+          "summary": "[x] Task 1: 修复 control-map.ts 与 beads-game.ts 宿主接线",
           "keywords": [
             "Tasks",
             "Task",

@@ -16,6 +16,8 @@ import {
     AUDIO_CLIP_UI_TAP,
     DESIGN_H,
     DESIGN_W,
+    GEAR_HIT_SIZE,
+    HUD_BAND,
     LOCATE_HINT_HIT_RECT,
     LOCATE_HINT_RECT,
     PANORAMA_RECT,
@@ -27,6 +29,8 @@ import {
     gridLayoutFor,
 } from '../src/config/tuning.js';
 import { hitLocateHintButton } from '../src/game/beads-game/hit-test.js';
+import { ControlMap, type ControlMapHost } from '../src/game/beads-game/control-map.js';
+import { pausePanelLayout } from '../src/systems/pause-panel.js';
 import { createBeadsHarness, simpleTestLevel, type Harness } from './helpers.js';
 import type { BeadsGame } from '../src/game/beads-game.js';
 import { DEFAULT_PALETTE, DEMO_BEAD_INKS, endpointOf, TRAY_DOT_INK, withAlpha } from '../src/view/palette.js';
@@ -47,6 +51,7 @@ interface GameInternals {
     _recomputeLayout(): void;
     _controls: { hitUi(x: number, y: number): string };
     _hud: { route(phase: string, x: number, y: number): string };
+    _panelRouter: { route(phase: string, x: number, y: number): boolean };
 }
 
 function internalsOf(game: BeadsGame): GameInternals {
@@ -264,12 +269,80 @@ describe('WXG-T-1206 · spec §6-2：寻珠钮热区几何与路由同源', () =
         expect(hitLocateHintButton(BTN_CENTER.x, r.y - 1)).toBe(false);
     });
 
-    it('ControlMap.hitUi 仍保底标定，但 HudRouter.route 对左下角已退场按钮返回 pass', () => {
+    it('ControlMap.hitUi 与 HudRouter.route 同门：showLocateHint=false 双臂放行，true 命中', () => {
         const h = mkHarness('wxgame.beads.test.fh-ui-sc2-route');
-        const g = internalsOf(h.game);
-        expect(g._controls.hitUi(BTN_CENTER.x, BTN_CENTER.y)).toBe('locateHint');
+        const game = h.game;
+        const g = internalsOf(game);
+        // 默认流改器 locateEnabled=false ⇒ 寻珠钮隐藏：按下腿与抬起腿均不命中。
+        expect(game.snapshot.showLocateHint).toBe(false);
+        expect(g._controls.hitUi(BTN_CENTER.x, BTN_CENTER.y)).toBe('');
         expect(g._hud.route('playing', BTN_CENTER.x, BTN_CENTER.y)).toBe('pass');
         expect(g._hud.route('paused', BTN_CENTER.x, BTN_CENTER.y)).toBe('pass');
+        // 打开寻珠钮 ⇒ 按下腿同门命中（对比 hud-router.ts:80）。
+        game.setFlowModifiers({ locateEnabled: true });
+        h.advance(1 / 60);
+        expect(game.snapshot.showLocateHint).toBe(true);
+        expect(g._controls.hitUi(BTN_CENTER.x, BTN_CENTER.y)).toBe('locateHint');
+    });
+
+    it('ControlMap.hitUi 与 PanelRouter 在 paused 相位同参：assistAdUsable=false/true 托管热区同门', () => {
+        const h = mkHarness('wxgame.beads.test.fh-ui-sc2-paused-assist');
+        const game = h.game;
+        const g = internalsOf(game);
+        (h.services as { rewardedAdAvailable?: boolean }).rewardedAdAvailable = false;
+        expect(game.tapDesign(GEAR_HIT_SIZE / 2, (HUD_BAND.yMin + HUD_BAND.yMax) / 2)).toBe(true);
+        h.advance(0.3);
+        expect(game.phase).toBe('paused');
+        expect(game.snapshot.assistAdUsable).toBe(false);
+        // 托管广告不可用：暂停面板无托管钮 ⇒ 按下腿（hitUi）与抬起腿（PanelRouter）均不命中。
+        const assistRect = pausePanelLayout('normal', true).buttons.find((b) => b.id === 'toggle-assist')!.rect;
+        const ax = (assistRect.xMin + assistRect.xMax) / 2;
+        const ay = (assistRect.yMin + assistRect.yMax) / 2;
+        expect(g._controls.hitUi(ax, ay)).toBe('');
+        expect(g._panelRouter.route('paused', ax, ay)).toBe(false);
+        // 广告可用 ⇒ 两侧同门命中同一动作 id（对比 panel-router.ts:163）。
+        (h.services as { rewardedAdAvailable?: boolean }).rewardedAdAvailable = true;
+        expect(game.snapshot.assistAdUsable).toBe(true);
+        expect(g._controls.hitUi(ax, ay)).toBe('toggle-assist');
+        expect(g._panelRouter.route('paused', ax, ay)).toBe(true);
+    });
+
+    it('ControlMapHost 缺省兼容：省略 showLocateHint / assistAdUsable 时均按 true 处理', () => {
+        const assistArgs: (boolean | undefined)[] = [];
+        const makeHost = (over: Partial<ControlMapHost>): ControlMapHost => ({
+            phase: 'playing',
+            mode: 'normal',
+            services: null,
+            board: { navigationHit: () => null, zoomHit: () => null },
+            hudDy: 0,
+            trayExpanded: false,
+            trayCanExpand: false,
+            reviveAvailable: false,
+            calmOfferAvailable: false,
+            clearDoubleAvailable: false,
+            replayAvailable: false,
+            levelCount: 1,
+            isLastLevel: false,
+            isArcFinalLevel: false,
+            panel: {
+                hitTest(_x: number, _y: number, _mode: string, assistVisible?: boolean) {
+                    assistArgs.push(assistVisible);
+                    return 'toggle-assist';
+                },
+            },
+            clearPanel: {},
+            finishPanel: {},
+            sprintSettle: {},
+            buyConfirmOpen: false,
+            buyConfirmAdUsable: true,
+            failConfirming: false,
+            hourglassSlotEnabled: false,
+            powerupBarVisible: false,
+            ...over,
+        } as unknown as ControlMapHost);
+        expect(new ControlMap(makeHost({ phase: 'playing' })).hitUi(BTN_CENTER.x, BTN_CENTER.y)).toBe('locateHint');
+        expect(new ControlMap(makeHost({ phase: 'paused' })).hitUi(0, 0)).toBe('toggle-assist');
+        expect(assistArgs[0]).toBe(true);
     });
 
     it('屏外箭头与寻珠胶囊避让：落点恒在盘面带边界（现状几何不相交）+ 避让分支在场（静态门）', () => {

@@ -1391,6 +1391,7 @@ export class BeadsGame {
       // `[WXG-T-1222]` 包 3：放弃确认态（hitUi / pressedButton 走 hitFailConfirm 含右上叉）。
       get failConfirming() { return self._failConfirming; },
       get assistAdUsable() { return isPlacementAdUsable(self._services, BEADS_AD_PLACEMENTS.botAssist); },
+      get showLocateHint() { return self._snapshot.showLocateHint; },
     }, () => self._clearSkinsShortcutVisible, () => self._clearPostcardShareVisible);
     this._panelRouter = new PanelRouter({
       get mode() { return self._mode; },

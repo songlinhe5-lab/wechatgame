@@ -81,6 +81,8 @@ export interface ControlMapHost {
   /** `[WXG-T-1222]` 包 3：退出确认态（失败放弃 / 暂停·结算·通关回主菜单共用确认对话框）。 */
   readonly failConfirming: boolean;
   readonly assistAdUsable?: boolean;
+  /** `[WXG-T-1376 · B6]` 寻珠钮可见门（与 `HudRouterHost` 同源；缺省按 `true` 兼容独立夹具）。 */
+  readonly showLocateHint?: boolean;
   /** `[WXG-T-1361]` 与 `HudRouter` 同源的 4 槽开关与道具栏可见门。 */
   readonly hourglassSlotEnabled: boolean;
   readonly powerupBarVisible: boolean;
@@ -121,7 +123,7 @@ export class ControlMap {
       if (zc) return zc; // 'reset' | 'fit'
       // `[WXG-T-1206]` 免费「寻珠指路」钮：与 `HudRouter.route` 逐条同序（navigationHit 之后、
       // hitGear 之前）；全模式可用（含禅意），⛔ 不进下方禅意让位段。
-      if (hitLocateHintButton(x, y)) return 'locateHint';
+      if ((this._host.showLocateHint ?? true) && hitLocateHintButton(x, y)) return 'locateHint';
       if (hitGear(x, y, this._host.hudDy)) return 'gear';
       // `[WXG-T-1189]` 禅意：道具卡 / 扩槽钮按下腿整段让位（与 `HudRouter.route` 同序同门）。
       if (this._host.mode !== 'zen') {
@@ -133,7 +135,7 @@ export class ControlMap {
       }
       return ''; // 路由 4 托盘 / 5 网格 = 落子与取回目标，非按钮
     }
-    if (phase === 'paused') return this._host.panel.hitTest(x, y, this._host.mode) ?? '';
+    if (phase === 'paused') return this._host.panel.hitTest(x, y, this._host.mode, this._host.assistAdUsable ?? true) ?? '';
     if (phase === 'level-clear') return this._host.clearPanel.hitTest(x, y, this.clearPanelOptions()) ?? '';
     if (phase === 'finish') return this._host.finishPanel.hitTest(x, y) ?? '';
     if (phase === 'game-over') {
