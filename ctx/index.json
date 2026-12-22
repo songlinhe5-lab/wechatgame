@@ -167513,7 +167513,7 @@
       "path": "production/specs/beads-refactor-wave-c4-shell-replay/checklist.md",
       "tokens": 499,
       "lines": 26,
-      "sha256": "ea79cac29bf8d3df12a49036874f9d425df7748189da67c66cc19cfe101499af",
+      "sha256": "6d927bde5cd76bd9a873385d6361d0cf87fcd15d6696b4540df7855dc37f4993",
       "tier": "normal",
       "sections": [
         {
@@ -167538,7 +167538,7 @@
           "startLine": 6,
           "endLine": 10,
           "tokens": 107,
-          "summary": "[ ] 仅新增 game/beads-shell/replay-coordinator.ts（+ 镜像）及修改 game",
+          "summary": "[x] 仅新增 game/beads-shell/replay-coordinator.ts（+ 镜像）及修改 game",
           "keywords": [
             "game",
             "beads",
@@ -167554,7 +167554,7 @@
           "startLine": 11,
           "endLine": 16,
           "tokens": 114,
-          "summary": "[ ] replay-coordinator.ts 行数 <= 380，零引 ../beads-shell.js。",
+          "summary": "[x] replay-coordinator.ts 行数 <= 380，零引 ../beads-shell.js。",
           "keywords": [
             "replay",
             "coordinator",
@@ -167569,7 +167569,7 @@
           "startLine": 17,
           "endLine": 23,
           "tokens": 112,
-          "summary": "[ ] analyze-beads-arch.mjs --json：cycles.length === 0 且零 R-1",
+          "summary": "[x] analyze-beads-arch.mjs --json：cycles.length === 0 且零 R-1",
           "keywords": [
             "analyze",
             "beads",
@@ -167767,7 +167767,7 @@
       "path": "production/specs/beads-refactor-wave-c4-shell-replay/tasks.md",
       "tokens": 545,
       "lines": 22,
-      "sha256": "1b3374fb927a65fb97883efbf2daced540327f7060101f890474a1d3e81c5d08",
+      "sha256": "d11b402444a2de2eec2e909c2d29add46b8e309e6abe6aa32f0baa264b6aaae0",
       "tier": "normal",
       "sections": [
         {
@@ -167792,7 +167792,7 @@
           "startLine": 7,
           "endLine": 23,
           "tokens": 410,
-          "summary": "[ ] T1：新增 games/beads/src/game/beads-shell/replay-coordinato",
+          "summary": "[x] T1：新增 games/beads/src/game/beads-shell/replay-coordinato",
           "keywords": [
             "games",
             "beads",
