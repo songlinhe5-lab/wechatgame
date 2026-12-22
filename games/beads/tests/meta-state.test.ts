@@ -17,9 +17,15 @@ import {
     SKIN_PRICES_COINS,
     STAMINA_MAX,
     STAMINA_REGEN_MIN_MS,
+    firstClearCoinTable,
 } from '../src/config/tuning.js';
 import { DEFAULT_SKIN_ID } from '../src/config/skins/registry.js';
 import { MetaState } from '../src/game/meta-state.js';
+import {
+    StaminaEconomyController,
+    type StaminaEconomyHost,
+} from '../src/game/meta-state/stamina-economy.js';
+import { defaultBeadsMeta, type BeadsMeta } from '../src/game/meta-save-schema.js';
 
 const DAY_MS = 25 * 60 * 60 * 1000; // > 24h ⇒ 必跨本地日（签到跨天用）
 
@@ -466,5 +472,157 @@ describe('§3.7 v1.83 · 皮肤买断（buySkin / ownedSkinIds / grandfather）'
             expect(ids.has(id), `SKIN_PRICES_COINS 的 '${id}' 不在注册表`).toBe(true);
             expect(id !== DEFAULT_SKIN_ID, '默认肤不得进价目表（初始拥有、⛔ 不回收）').toBe(true);
         }
+    });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Wave C2：体力经济域剥离为独立单向协作模块后的直接单测（不经 MetaState）。
+// fake host 验证 syncFromMeta 双锚点水合、自然恢复/广告破上限/买心阶梯/结算发豆/茶歇，
+// 以及 host 的写档与事件顺序（patchSave → saveAndNotify → emit）。
+// ─────────────────────────────────────────────────────────────────────────────
+describe('StaminaEconomyController (§3.14 · Wave C2 独立单元)', () => {
+    const metaWith = (over: Partial<BeadsMeta>): BeadsMeta => ({ ...defaultBeadsMeta(), ...over });
+
+    function ctrl(startMs = 1_700_000_000_000) {
+        let now = startMs;
+        let coins = 0;
+        const saved: Record<string, unknown> = {};
+        const events: { type: string; payload: unknown }[] = [];
+        let saves = 0;
+        const host: StaminaEconomyHost = {
+            clock: () => now,
+            get coins(): number { return coins; },
+            setCoins(n: number) { coins = n; },
+            patchSave(p: Partial<BeadsMeta>) { Object.assign(saved, p); },
+            saveAndNotify() { saves += 1; },
+            emit(type: string, payload: unknown) { events.push({ type, payload }); },
+        };
+        const c = new StaminaEconomyController(host);
+        return {
+            c,
+            saved,
+            events,
+            saves: () => saves,
+            coins: () => coins,
+            advance: (ms: number) => { now += ms; },
+            setCoins: (n: number) => { coins = n; },
+        };
+    }
+
+    it('syncFromMeta 构造期：anchor=0 起步于 clock（后续只跨 1 窗 ⇒ +1 而非钳满）', () => {
+        const r = ctrl(5_000);
+        r.c.syncFromMeta(metaWith({ staminaCur: 1, staminaAnchorMs: 0 }), true);
+        r.advance(STAMINA_REGEN_MIN_MS);
+        r.c.refresh();
+        expect(r.c.stamina).toBe(2); // 若 anchor 仍为 0 会误算成离线钳满 ⇒ 这里必须只 +1
+    });
+
+    it('自然恢复：按 REGEN 窗口逐颗、钳 STAMINA_MAX、幂等（无增益不写档）', () => {
+        const r = ctrl();
+        r.c.syncFromMeta(metaWith({ staminaCur: 1, staminaAnchorMs: 0 }), true);
+        r.advance(STAMINA_REGEN_MIN_MS * 2);
+        r.c.refresh();
+        expect(r.c.stamina).toBe(3);
+        expect(r.saved['staminaCur']).toBe(3);
+        expect(r.events.some((e) => e.type === 'stamina:changed')).toBe(true);
+        r.advance(STAMINA_REGEN_MIN_MS * 9999);
+        r.c.refresh();
+        expect(r.c.stamina).toBe(STAMINA_MAX);
+        const before = r.saves();
+        r.c.refresh(); // 满心 ⇒ 零写档
+        expect(r.saves()).toBe(before);
+    });
+
+    it('广告加心 v1.99：满心仍可看、+GAIN 破上限、计日限、用尽拒绝、跨日复位', () => {
+        const r = ctrl();
+        r.c.syncFromMeta(metaWith({ staminaCur: STAMINA_MAX, staminaAnchorMs: 0, heartAdToday: 0, heartAdDate: '' }), true);
+        expect(r.c.canWatchHeartAd).toBe(true);
+        for (let i = 0; i < HEART_AD_DAILY_LIMIT; i += 1) {
+            expect(r.c.grantAdHearts()).toBe(true);
+        }
+        expect(r.c.stamina).toBe(STAMINA_MAX + HEART_AD_GAIN * HEART_AD_DAILY_LIMIT); // 溢出归玩家（破上限）
+        expect(r.saved['staminaCur']).toBe(STAMINA_MAX + HEART_AD_GAIN * HEART_AD_DAILY_LIMIT);
+        expect(r.saved['heartAdToday']).toBe(HEART_AD_DAILY_LIMIT);
+        expect(r.c.heartAdsLeft).toBe(0);
+        expect(r.c.canWatchHeartAd).toBe(false);
+        const savesAtLimit = r.saves();
+        expect(r.c.grantAdHearts()).toBe(false); // 日限用尽 ⇒ 零副作用
+        expect(r.saves()).toBe(savesAtLimit);
+        r.advance(DAY_MS); // 跨日复位
+        expect(r.c.canWatchHeartAd).toBe(true);
+        expect(r.c.grantAdHearts()).toBe(true);
+    });
+
+    it('买心阶梯：按当日已购档位计价、满心拒买、余额不足零变化', () => {
+        const r = ctrl();
+        r.c.syncFromMeta(metaWith({ staminaCur: 3, staminaAnchorMs: 0, heartBuysToday: 0, heartBuysDate: '' }), true);
+        expect(r.c.heartPrice).toBe(HEART_PRICE_LADDER[0]);
+        r.setCoins(HEART_PRICE_LADDER[0]!);
+        expect(r.c.buyHeart()).toBe(true);
+        expect(r.c.stamina).toBe(4);
+        expect(r.coins()).toBe(0);
+        expect(r.saved['heartBuysToday']).toBe(1);
+        expect(r.events.some((e) => e.type === 'wallet:changed')).toBe(true);
+        expect(r.c.buyHeart()).toBe(false); // 余额不足（下一档更贵，coins=0）
+        expect(r.c.stamina).toBe(4);
+        const rFull = ctrl();
+        rFull.c.syncFromMeta(metaWith({ staminaCur: STAMINA_MAX, staminaAnchorMs: 0 }), true);
+        rFull.setCoins(999999);
+        expect(rFull.c.buyHeart()).toBe(false); // 满心拒买
+        expect(rFull.c.stamina).toBe(STAMINA_MAX);
+    });
+
+    it('结算发豆：首通累计三档 = 直接 3★（与 0→1 再 1→3 总额相同）', () => {
+        const r = ctrl();
+        r.c.syncFromMeta(metaWith({}), true);
+        const table = firstClearCoinTable(undefined, false);
+        const full = table[0]! + table[1]! + table[2]!;
+        const g = r.c.grantClearCoins(3, false, 0);
+        expect(g.coins).toBe(full);
+        expect(g.capped).toBe(false);
+        expect(g.reason).toContain('首通');
+        expect(r.coins()).toBe(full);
+        // 分步：先 1★ 再升 3★ 总额与直接 3★ 相同
+        const r2 = ctrl();
+        r2.c.syncFromMeta(metaWith({}), true);
+        const s1 = r2.c.grantClearCoins(1, false, 0).coins;
+        const s2 = r2.c.grantClearCoins(3, false, 1).coins;
+        expect(s1 + s2).toBe(full);
+    });
+
+    it('结算发豆：复刷腿累计至日上限后降为安慰奖（⛔ 不清零）', () => {
+        const r = ctrl();
+        r.c.syncFromMeta(metaWith({}), true);
+        let sawCap = false;
+        for (let i = 0; i < 60; i += 1) {
+            const g = r.c.grantClearCoins(1, false, 1); // prev==star ⇒ 复刷腿
+            if (g.capped) sawCap = true;
+        }
+        expect(sawCap).toBe(true);
+        const capped = r.c.grantClearCoins(1, false, 1);
+        expect(capped.capped).toBe(true);
+        expect(capped.coins).toBeGreaterThan(0); // 安慰奖非零
+    });
+
+    it('学徒茶歇：仅 inArc0 && !granted && cur<=5 一次性 +2；幂等', () => {
+        const r = ctrl();
+        r.c.syncFromMeta(metaWith({ staminaCur: 4, staminaAnchorMs: 0, teaBreakGranted: false }), true);
+        expect(r.c.tryGrantApprenticeTeaBreak(true)).toBe(true);
+        expect(r.c.stamina).toBe(6);
+        expect(r.saved['teaBreakGranted']).toBe(true);
+        expect(r.c.tryGrantApprenticeTeaBreak(true)).toBe(false); // 已发 ⇒ 不再发
+        const rHigh = ctrl();
+        rHigh.c.syncFromMeta(metaWith({ staminaCur: 6, staminaAnchorMs: 0, teaBreakGranted: false }), true);
+        expect(rHigh.c.tryGrantApprenticeTeaBreak(true)).toBe(false); // cur>5
+        const rOut = ctrl();
+        rOut.c.syncFromMeta(metaWith({ staminaCur: 2, staminaAnchorMs: 0, teaBreakGranted: false }), true);
+        expect(rOut.c.tryGrantApprenticeTeaBreak(false)).toBe(false); // 非 arc0
+        expect(rOut.c.stamina).toBe(2);
+    });
+
+    it('re-export 兼容：meta-state.js 的 dateKey 与 stamina-economy 正本同一引用', async () => {
+        const fromHost = await import('../src/game/meta-state.js');
+        const fromChild = await import('../src/game/meta-state/stamina-economy.js');
+        expect(fromHost.dateKey).toBe(fromChild.dateKey);
     });
 });

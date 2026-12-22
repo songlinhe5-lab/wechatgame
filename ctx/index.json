@@ -166859,7 +166859,7 @@
       "path": "production/specs/beads-refactor-wave-c2-meta-state-stamina/checklist.md",
       "tokens": 530,
       "lines": 27,
-      "sha256": "1b97ef06b305a39ec501e4b92e9b103c9aaa7a0621d77a989e0e3357b7473f3f",
+      "sha256": "dbf69466385d0372e15d07b7ffff2041bd15bcac3928108a982d5a5b2d32a235",
       "tier": "normal",
       "sections": [
         {
@@ -166884,7 +166884,7 @@
           "startLine": 6,
           "endLine": 11,
           "tokens": 144,
-          "summary": "[ ] 仅新增 game/meta-state/stamina-economy.ts（+ 镜像）及修改 game/met",
+          "summary": "[x] 仅新增 game/meta-state/stamina-economy.ts（+ 镜像）及修改 game/met",
           "keywords": [
             "game",
             "meta",
@@ -166900,7 +166900,7 @@
           "startLine": 12,
           "endLine": 17,
           "tokens": 121,
-          "summary": "[ ] stamina-economy.ts 行数 <= 350，零 import ../meta-state.js，零",
+          "summary": "[x] stamina-economy.ts 行数 <= 350，零 import ../meta-state.js，零",
           "keywords": [
             "stamina",
             "economy",
@@ -166916,7 +166916,7 @@
           "startLine": 18,
           "endLine": 24,
           "tokens": 102,
-          "summary": "[ ] analyze-beads-arch.mjs --json：cycles.length === 0 且零 R-1",
+          "summary": "[x] analyze-beads-arch.mjs --json：cycles.length === 0 且零 R-1",
           "keywords": [
             "analyze",
             "beads",
@@ -167135,7 +167135,7 @@
       "path": "production/specs/beads-refactor-wave-c2-meta-state-stamina/tasks.md",
       "tokens": 674,
       "lines": 24,
-      "sha256": "83a8d145747536aad858072579a11f41d20f40a1aba51ae5d6c6e10edddad037",
+      "sha256": "ff3ac645e11a6bbdf8e361b303b2a68641e1f88803dd270b54bca1088536136d",
       "tier": "normal",
       "sections": [
         {
@@ -167160,7 +167160,7 @@
           "startLine": 7,
           "endLine": 25,
           "tokens": 509,
-          "summary": "[ ] T1：新增 games/beads/src/game/meta-state/stamina-economy.ts",
+          "summary": "[x] T1：新增 games/beads/src/game/meta-state/stamina-economy.ts",
           "keywords": [
             "games",
             "beads",

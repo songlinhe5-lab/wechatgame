@@ -24,27 +24,16 @@
 import { SaveManager, type Storage } from '../../framework/index';
 import {
     BEAD_STYLE_PRICES_COINS,
-    CLEAR_COIN_REPLAY_BOSS,
-    CLEAR_COIN_REPLAY_CAPPED_BOSS,
-    CLEAR_COIN_REPLAY_CAPPED_NORMAL,
-    CLEAR_COIN_REPLAY_DAILY_CAP,
-    CLEAR_COIN_REPLAY_NORMAL,
     CLEAR_DOUBLE_AD_DAILY_LIMIT,
     MATERIAL_TRIAL_AD_DAILY_LIMIT,
     ASSIST_AD_DAILY_LIMIT,
     DAILY_STREAK_CYCLE_DAYS,
-    HEART_AD_DAILY_LIMIT,
-    HEART_AD_GAIN,
-    HEART_PRICE_LADDER,
     SIGNIN_REWARDS,
     SKIN_PRICES_COINS,
     VFX_THEME_PRICES_COINS,
     STAMP_CRAFTSMAN_THRESHOLD,
     STAMP_DISCOUNT_TICKET_MAX,
     discountedCosmeticPrice,
-    STAMINA_MAX,
-    STAMINA_REGEN_MIN_MS,
-    STAR_MAX,
     SHOP_CAT_STYLE_SETS,
     SHOP_CAT_PET_REWARD_COINS,
     SHOP_CAT_PRIMARY_POSES,
@@ -58,12 +47,17 @@ import {
     DAILY_PREP_TASK_COUNT,
     DAILY_PREP_WEEKLY_TARGET,
     DAILY_PREP_WEEKLY_CHEST_COINS,
-    firstClearCoinTable,
     type AllPowerupType,
     type PowerupLevel,
     type ShopCatStyleSet,
     type DailyPrepTaskKind,
 } from '../config/tuning';
+import {
+    dateKey,
+    StaminaEconomyController,
+    type ClearCoinGrant,
+    type StaminaEconomyHost,
+} from './meta-state/stamina-economy';
 import {
     buildDailyPrepViewData,
     buildStampsViewData,
@@ -120,20 +114,8 @@ import { DEFAULT_VFX_THEME_ID } from '../config/vfx-themes';
 // #region types-constants 类型与常量
 export type MetaEmit = (type: string, payload: unknown) => void;
 
-/**
- * 结算发豆结果（§3.14 v1.81）。
- *
- * `reason` 是**给玩家看的整句**（结算面板星级下方那一行直接消费）——
- * ⛔ 前端不要自己拼「为什么多 / 为什么少」，否则文案会与上限口径漂开。
- */
-export interface ClearCoinGrant {
-    /** 实发豆数（0 = 本次不发，仍会给 reason 说明）。 */
-    readonly coins: number;
-    /** 一句话原因，例如「首通 ★★★ 奖励」「复刷奖励（今日 23/45）」。 */
-    readonly reason: string;
-    /** 是否因**当日复刷上限**而降档（结算页文案据此加粗/换色）。 */
-    readonly capped: boolean;
-}
+/** 结算发豆结果（Wave C2：正本见 `meta-state/stamina-economy.ts`，此处 re-export 兼容既有 import）。 */
+export type { ClearCoinGrant };
 
 export interface MetaStateOptions {
     readonly storage: Storage;
@@ -153,11 +135,8 @@ export interface SigninReward {
     readonly hearts: number;
 }
 
-/** Local calendar-day key (`YYYY-M-D`) — 防同日二领用本地日，非 UTC。 */
-export function dateKey(ms: number): string {
-    const d = new Date(ms);
-    return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-}
+/** Local calendar-day key（Wave C2：正本见 stamina-economy，此处 re-export 兼容 3 个测试文件既有 import）。 */
+export { dateKey };
 
 /** `[WXG-T-1333]` 在册印章静态查找（非法 id ⇒ `null`）。 */
 function findCraftStamp(id: string) {
@@ -179,20 +158,13 @@ export class MetaState {
     private readonly _clock: () => number;
     private readonly _emit: MetaEmit;
     private readonly _onSaveWritten?: () => void;
+    /** Wave C2：体力/购心/广告加心/茶歇/结算发豆经济域（单向协作，见 `meta-state/stamina-economy.ts`）。 */
+    private readonly _stamina: StaminaEconomyController;
 
     // In-memory mirrors of the persisted doc (fast reads; written through on change).
-    private _cur: number;
-    private _anchor: number;
     private _coins: number;
     private _claims: number;
     private _lastDate: string;
-    private _heartBuys: number;
-    private _heartDate: string;
-    private _heartAds: number;
-    private _heartAdDate: string;
-    /** 当日复刷已发豆（§3.14 v1.81 日上限；跨 `_replayDate` 归零）。 */
-    private _replayCoins: number;
-    private _replayDate: string;
     /** `[WXG-T-1190]` 每日挑战三字段镜像（真源 = `BeadsMeta.daily*`）。 */
     private _dailyDate: string;
     private _dailyStreak: number;
@@ -234,8 +206,6 @@ export class MetaState {
     private _dailyPrepSwappedSlot: number;
     private _dailyPrepWeeklyStep: number;
     private _dailyPrepWeeklyStampedDate: string;
-    /** `[WXG-T-1351]` A00 学徒茶歇是否已发（真源 = `BeadsMeta.teaBreakGranted`）。 */
-    private _teaBreakGranted: boolean;
     /** `[WXG-T-1351]` L09 前暂存的印章判定事实（只记不发；`flushDeferredStamps` 追溯消费）。 */
     private _deferredStampFacts: StampEvalFacts | null = null;
     /** `[WXG-T-1358]` 四型道具等级镜像（真源 = `BeadsMeta.powerupLevels`；缺省全 1）。 */
@@ -268,17 +238,9 @@ export class MetaState {
         if (norm.changed || loaded.wasReset) this._save.save();
 
         const d = this._save.data;
-        this._cur = d.staminaCur;
-        this._anchor = d.staminaAnchorMs;
         this._coins = d.coins;
         this._claims = d.signinClaims;
         this._lastDate = d.signinLastDate;
-        this._heartBuys = d.heartBuysToday;
-        this._heartDate = d.heartBuysDate;
-        this._heartAds = d.heartAdToday;
-        this._heartAdDate = d.heartAdDate;
-        this._replayCoins = d.replayCoinsToday;
-        this._replayDate = d.replayCoinsDate;
         this._dailyDate = d.dailyClearedDate;
         this._dailyStreak = d.dailyStreak;
         this._dailyBest = d.dailyBestScore;
@@ -308,7 +270,6 @@ export class MetaState {
         this._dailyPrepSwappedSlot = d.dailyPrepSwappedSlot;
         this._dailyPrepWeeklyStep = d.dailyPrepWeeklyStep;
         this._dailyPrepWeeklyStampedDate = d.dailyPrepWeeklyStampedDate;
-        this._teaBreakGranted = d.teaBreakGranted ?? false;
         this._apprenticeRank = d.apprenticeRank;
         this._seenGuideMask = d.seenGuideMask ?? 0;
         this._seenNoticeMask = d.seenNoticeMask ?? 0;
@@ -323,8 +284,18 @@ export class MetaState {
         this._flowAuraArmed = auraInit.armed;
         this._flowAuraCoinDate = auraInit.coinDate;
         this._flowAuraCoinsToday = auraInit.coinsToday;
-        // 首次装载（anchor=0）以当前时刻起步，避免把「出厂到现在」误算成离线恢复。
-        if (this._anchor === 0) this._anchor = this._clock();
+        // Wave C2：体力经济域单向装配（host 注入时钟 / 钱包读写 / 落盘 / 事件）；首次装载 anchor=0 以当前时刻起步，避免把「出厂到现在」误算成离线恢复。
+        const self = this;
+        const staminaHost: StaminaEconomyHost = {
+            clock: () => self._clock(),
+            get coins(): number { return self._coins; },
+            setCoins: (next: number): void => { self._coins = next; },
+            patchSave: (patch: Partial<BeadsMeta>): void => { self._save.patch(patch); },
+            saveAndNotify: (): void => { self._saveAndNotify(); },
+            emit: (type: string, payload: unknown): void => { self._emit(type, payload); },
+        };
+        this._stamina = new StaminaEconomyController(staminaHost);
+        this._stamina.syncFromMeta(d, true);
     }
 
     get saveManager(): SaveManager<BeadsMeta> {
@@ -337,17 +308,10 @@ export class MetaState {
         this._save.patch(norm.meta);
         this._save.save();
         const d = this._save.data;
-        this._cur = d.staminaCur;
-        this._anchor = d.staminaAnchorMs > 0 ? d.staminaAnchorMs : this._clock();
+        this._stamina.syncFromMeta(d);
         this._coins = d.coins;
         this._claims = d.signinClaims;
         this._lastDate = d.signinLastDate;
-        this._heartBuys = d.heartBuysToday;
-        this._heartDate = d.heartBuysDate;
-        this._heartAds = d.heartAdToday;
-        this._heartAdDate = d.heartAdDate;
-        this._replayCoins = d.replayCoinsToday;
-        this._replayDate = d.replayCoinsDate;
         this._dailyDate = d.dailyClearedDate;
         this._dailyStreak = d.dailyStreak;
         this._dailyBest = d.dailyBestScore;
@@ -377,7 +341,6 @@ export class MetaState {
         this._dailyPrepSwappedSlot = d.dailyPrepSwappedSlot;
         this._dailyPrepWeeklyStep = d.dailyPrepWeeklyStep;
         this._dailyPrepWeeklyStampedDate = d.dailyPrepWeeklyStampedDate;
-        this._teaBreakGranted = d.teaBreakGranted ?? false;
         this._apprenticeRank = d.apprenticeRank;
         this._seenGuideMask = d.seenGuideMask ?? 0;
         this._seenNoticeMask = d.seenNoticeMask ?? 0;
@@ -393,7 +356,7 @@ export class MetaState {
         this._flowAuraCoinDate = auraMerged.coinDate;
         this._flowAuraCoinsToday = auraMerged.coinsToday;
         this._emit('wallet:changed', { coins: this._coins });
-        this._emit('stamina:changed', { cur: this._cur, max: STAMINA_MAX });
+        this._emit('stamina:changed', { cur: this.stamina, max: this.staminaMax });
     }
     // #endregion
 
@@ -401,11 +364,16 @@ export class MetaState {
     // ───────────────────────────────────────────────────────────── read-only
 
     get stamina(): number {
-        return this._cur;
+        return this._stamina.stamina;
     }
 
     get staminaMax(): number {
-        return STAMINA_MAX;
+        return this._stamina.staminaMax;
+    }
+
+    /** Wave C2 白盒兼容探针：转发 {@link _stamina} 锚点（正本已迁出；公开仅为兼容既有 `meta._anchor` 断言，UI 不得依赖）。 */
+    get _anchor(): number {
+        return this._stamina.anchor;
     }
 
     get coins(): number {
@@ -445,34 +413,28 @@ export class MetaState {
         return SIGNIN_REWARDS[this.signinDay]!;
     }
 
-    /** 下一颗心的阶梯价（按当日已购次数；不写档，只读计算）。 */
+    /** 下一颗心的阶梯价（委派 {@link _stamina}；不写档，只读）。 */
     get heartPrice(): number {
-        const buys = this._heartDate === dateKey(this._clock()) ? this._heartBuys : 0;
-        return HEART_PRICE_LADDER[Math.min(buys, HEART_PRICE_LADDER.length - 1)]!;
+        return this._stamina.heartPrice;
     }
 
     get canBuyHeart(): boolean {
-        return this._cur < STAMINA_MAX && this._coins >= this.heartPrice;
+        return this._stamina.canBuyHeart;
     }
 
-    /** 今日还剩几次「广告加心」（§3.14 v1.80 日限；只读，供 UI 置灰）。 */
+    /** 今日还剩几次「广告加心」（委派 {@link _stamina}）。 */
     get heartAdsLeft(): number {
-        const used = this._heartAdDate === dateKey(this._clock()) ? this._heartAds : 0;
-        return Math.max(0, HEART_AD_DAILY_LIMIT - used);
+        return this._stamina.heartAdsLeft;
     }
 
-    /** 今日广告加心是否还可用（§3.14 **v1.99**：**只看日限** —— 满心也可看、加心可突破上限）。 */
+    /** 今日广告加心是否还可用（§3.14 v1.99：只看日限；委派 {@link _stamina}）。 */
     get canWatchHeartAd(): boolean {
-        // §3.14 **v1.99**（用户 2026-11-07 裁定）：上限只约束**自然恢复**，看广告加心可突破上限
-        // ⇒ 去掉旧 `_cur < STAMINA_MAX` 拦截（旧口径「满心不计次」同步作废），唯一约束 = 日限。
-        return this.heartAdsLeft > 0;
+        return this._stamina.canWatchHeartAd;
     }
 
-    /** 距离下次自然恢复 1 颗心的剩余毫秒数（已满 STAMINA_MAX ⇒ 0）。 */
+    /** 距下次自然恢复 1 颗心的剩余毫秒（委派 {@link _stamina}）。 */
     get nextHeartMs(): number {
-        if (this._cur >= STAMINA_MAX) return 0;
-        const elapsed = Math.max(0, this._clock() - this._anchor);
-        return Math.max(0, STAMINA_REGEN_MIN_MS - (elapsed % STAMINA_REGEN_MIN_MS));
+        return this._stamina.nextHeartMs;
     }
     // #endregion
 
@@ -1280,91 +1242,32 @@ export class MetaState {
     // #region mutation-economy 体力金币变更与众数
     // ───────────────────────────────────────────────────────────── mutation
 
-    /**
-     * Advance offline/idle stamina regen from the wall clock (§3.14:
-     * `gained = floor(Δt / REGEN)`，钳上限）。Idempotent + allocation-free; safe to
-     * call every frame from the shell's `update()`. Only a real integer gain writes.
-     */
+    /** 体力自然恢复推进（委派 {@link _stamina}；shell `update()` 每帧调用）。 */
     refresh(): void {
-        const now = this._clock();
-        if (this._cur >= STAMINA_MAX) {
-            // 满体力：锚点跟随 now（不累积），不写档（clamp 已保证下次装载不会溢出）。
-            this._anchor = now;
-            return;
-        }
-        const elapsed = now - this._anchor;
-        if (elapsed < STAMINA_REGEN_MIN_MS) return;
-        const gained = Math.floor(elapsed / STAMINA_REGEN_MIN_MS);
-        this._anchor += gained * STAMINA_REGEN_MIN_MS;
-        const next = Math.min(STAMINA_MAX, this._cur + gained);
-        if (next === this._cur) return;
-        this._cur = next;
-        if (this._cur >= STAMINA_MAX) this._anchor = now;
-        this._persistStamina();
+        this._stamina.refresh();
     }
 
-    /** 扣心（新局开局/重试由 shell 调用）。足额则扣、写档、发事件；不足返回 false。 */
+    /** 扣心（新局开局/重试由 shell 调用；委派 {@link _stamina}）。 */
     spendStamina(cost: number): boolean {
-        this.refresh();
-        if (cost <= 0) return true;
-        if (this._cur < cost) return false;
-        this._cur -= cost;
-        this._persistStamina();
-        return true;
+        return this._stamina.spendStamina(cost);
     }
 
-    /**
-     * 加心（**签到**等其它来源的赠送）：**溢出即弃**（§3.14，cap 已满 ⇒ 该次赠心无效果）。
-     *
-     * ⚠ **v1.99 修为守卫**：`_cur` 现可因广告加心**突破** `STAMINA_MAX`（如 11/8）⇒ 这里⛔ 不能再
-     * 无条件写 `Math.min(MAX, cur + amount)`（那会把 11 心砍回 8 = 反向扣心）。走广告加心请用
-     * {@link grantAdHearts}（可突破上限）。
-     */
+    /** 加心（签到等来源，溢出即弃；v1.99 守卫见 stamina-economy。委派 {@link _stamina}）。 */
     addStamina(amount: number): void {
-        if (amount <= 0) return;
-        if (this._cur < STAMINA_MAX) this._cur = Math.min(STAMINA_MAX, this._cur + amount);
-        this._anchor = this._clock();
-        this._persistStamina();
+        this._stamina.addStamina(amount);
     }
 
-    /**
-     * 激励视频加心（§3.14 **v1.99** 第二 live 位；**取代「回满」**）：一次 `HEART_AD_GAIN` 颗，
-     * **⛔ 不钳 `STAMINA_MAX`** —— 上限只约束**自然恢复**，「看广告加心」**允许突破上限**
-     * （6/8 ⇒ 11/8，溢出归玩家；旧「溢出即弃」已废）。**满心也可看**（旧「满心即拒」作废）。
-     * **锚点不动**（奖励不吃掉已累积的恢复进度）。
-     * 唯一拒绝判据 = **日限用尽** ⇒ 零副作用返回 false（调用方据此不扣次、不写档、不拉广告）。
-     */
+    /** 激励视频加心（§3.14 v1.99，可破上限；委派 {@link _stamina}）。 */
     grantAdHearts(): boolean {
-        this.refresh();
-        const today = dateKey(this._clock());
-        if (this._heartAdDate !== today) {
-            this._heartAds = 0;
-            this._heartAdDate = today;
-        }
-        if (this._heartAds >= HEART_AD_DAILY_LIMIT) return false;
-        this._heartAds += 1;
-        // §3.14 **v1.99**：可突破 `STAMINA_MAX`（上限只限自然恢复）⇒ 不再 `Math.min` 钳制、
-        // 不再「满心即拒」。溢出保留给玩家（旧口径「溢出即弃」已废）。
-        this._cur = this._cur + HEART_AD_GAIN;
-        this._save.patch({
-            staminaCur: this._cur,
-            staminaAnchorMs: this._anchor,
-            heartAdToday: this._heartAds,
-            heartAdDate: this._heartAdDate,
-        });
-        this._saveAndNotify();
-        this._emit('stamina:changed', { cur: this._cur, max: STAMINA_MAX });
-        return true;
+        return this._stamina.grantAdHearts();
     }
 
     /**
      * @deprecated §3.14 v1.80：`回满` 口径已废，加心统一走 {@link grantAdHearts}。
-     * 保留仅为测试与他处旧调用不炸，**UI 不得接**（同 `buyHeart()` 的处置）。
+     * 保留仅为测试与他处旧调用不炸，**UI 不得接**（委派 {@link _stamina}）。
      */
     refillStamina(): void {
-        this._cur = STAMINA_MAX;
-        this._anchor = this._clock();
-        this._persistStamina();
+        this._stamina.refillStamina();
     }
 
     addCoins(amount: number): void {
@@ -1373,34 +1276,14 @@ export class MetaState {
         this._persistWallet();
     }
 
-    /**
-     * `[WXG-T-1351]` 新手体力护航：普通关 `levelIndex < 3`（L01–L03）返 `false`（免扣体力），
-     * 其余返回 `true`。纯判定、零副作用。
-     */
+    /** 新手体力护航判定（普通关 L01–L03 免扣；委派 {@link _stamina}）。 */
     shouldChargeStartStamina(levelIndex: number): boolean {
-        return levelIndex >= 3;
+        return this._stamina.shouldChargeStartStamina(levelIndex);
     }
 
-    /**
-     * `[WXG-T-1351]` A00 学徒茶歇：仅当 `inArc0 && !teaBreakGranted && stamina <= 5` 时
-     * 一次性赠 **+2 心**（允许软溢出至 `STAMINA_CUR_CEIL`，不吞恢复锚点），置
-     * `teaBreakGranted = true` 落盘并发 `stamina:changed`；其余返回 `false` 零副作用。
-     */
+    /** A00 学徒茶歇（一次性 +2 心；委派 {@link _stamina}）。 */
     tryGrantApprenticeTeaBreak(inArc0: boolean): boolean {
-        // 先结算离线自然恢复：离线期间已回满 >5 时不得误耗一次性茶歇并倒写覆盖。
-        this.refresh();
-        if (!inArc0 || this._teaBreakGranted || this._cur > 5) return false;
-        const ceil = STAMINA_MAX + HEART_AD_DAILY_LIMIT * HEART_AD_GAIN;
-        this._cur = Math.min(ceil, this._cur + 2);
-        this._teaBreakGranted = true;
-        this._save.patch({
-            staminaCur: this._cur,
-            staminaAnchorMs: this._anchor,
-            teaBreakGranted: true,
-        });
-        this._saveAndNotify();
-        this._emit('stamina:changed', { cur: this._cur, max: STAMINA_MAX });
-        return true;
+        return this._stamina.tryGrantApprenticeTeaBreak(inArc0);
     }
 
     // ───────────────────────────── progressive meta mirrors (WXG-T-1360)
@@ -1463,47 +1346,7 @@ export class MetaState {
      * ⛔ 首通腿**不计入**日上限（上限只约束复刷）；跨天归零与签到同口径（{@link dateKey}）。
      */
     grantClearCoins(stars: number, isBoss: boolean, prevStars: number, arcIndex?: number): ClearCoinGrant {
-        const star = Math.max(1, Math.min(STAR_MAX, Math.floor(stars)));
-        const prev = Math.max(0, Math.min(STAR_MAX, Math.floor(prevStars)));
-        // 首通腿：**每档各发一次**（用户 2026-10-26）⇒ 直接 3★ 首通 = ★☆☆+★★☆+★★★ 三档一起发。
-        // 已到过的档不再发；没到过的档逐档补 ⇒ 「1★ 首通、之后 3★」与「直接 3★」总额相同（都是累计 90）。
-        // `[WXG-T-1351]` 前 3 章梯次首通豆：按 `arcIndex` 取 `firstClearCoinTable`（A03+ / 未传回退正篇表）。
-        if (star > prev) {
-            const table = firstClearCoinTable(arcIndex, isBoss);
-            const cum = (n: number): number => {
-                let sum = 0;
-                for (let i = 0; i < n; i += 1) sum += table[i] ?? 0;
-                return sum;
-            };
-            const coins = cum(star) - cum(prev);
-            if (coins > 0) {
-                this._coins += coins;
-                this._persistWallet();
-            }
-            const solid = (n: number): string => '★'.repeat(n) + '☆'.repeat(STAR_MAX - n);
-            const lower = prev === 0 ? star - 1 : star - prev;
-            const reason = prev === 0
-                ? `首通 ${solid(star)} 奖励${lower > 0 ? `（含 ${lower} 档低星）` : ''}`
-                : `${solid(prev)} → ${solid(star)} 补发 ${lower} 档`;
-            return { coins, reason, capped: false };
-        }
-        const today = dateKey(this._clock());
-        if (this._replayDate !== today) {
-            this._replayCoins = 0;
-            this._replayDate = today;
-        }
-        const capped = this._replayCoins >= CLEAR_COIN_REPLAY_DAILY_CAP;
-        const coins = capped
-            ? (isBoss ? CLEAR_COIN_REPLAY_CAPPED_BOSS : CLEAR_COIN_REPLAY_CAPPED_NORMAL)
-            : (isBoss ? CLEAR_COIN_REPLAY_BOSS : CLEAR_COIN_REPLAY_NORMAL);
-        // 超限后不再累加（当日读数封在 cap，⛔ 不让「48/45」这种自相矛盾的数字上屏）。
-        if (!capped) this._replayCoins += coins;
-        this._coins += coins;
-        this._persistClearCoins();
-        const reason = capped
-            ? `今日复刷奖励已达 ${CLEAR_COIN_REPLAY_DAILY_CAP}，仅发安慰奖`
-            : `复刷奖励（今日 ${Math.min(this._replayCoins, CLEAR_COIN_REPLAY_DAILY_CAP)}/${CLEAR_COIN_REPLAY_DAILY_CAP}）`;
-        return { coins, reason, capped };
+        return this._stamina.grantClearCoins(stars, isBoss, prevStars, arcIndex);
     }
 
     /** 扣豆（§3.14 v1.80 豆子出口之一 = 道具超限购买）。足额则扣、写档、发事件；不足 false。 */
@@ -1681,30 +1524,7 @@ export class MetaState {
      * （同 {@link refillStamina} 的处置；阶梯价 `HEART_PRICE_LADDER` 保留不删）。
      */
     buyHeart(): boolean {
-        const now = this._clock();
-        const today = dateKey(now);
-        if (this._heartDate !== today) {
-            this._heartBuys = 0;
-            this._heartDate = today;
-        }
-        this.refresh();
-        if (this._cur >= STAMINA_MAX) return false;
-        const price = HEART_PRICE_LADDER[Math.min(this._heartBuys, HEART_PRICE_LADDER.length - 1)]!;
-        if (this._coins < price) return false;
-        this._coins -= price;
-        this._heartBuys += 1;
-        this._cur += 1; // 上面已保证 < MAX ⇒ 不溢出
-        this._save.patch({
-            coins: this._coins,
-            heartBuysToday: this._heartBuys,
-            heartBuysDate: this._heartDate,
-            staminaCur: this._cur,
-            staminaAnchorMs: this._anchor,
-        });
-        this._saveAndNotify();
-        this._emit('wallet:changed', { coins: this._coins });
-        this._emit('stamina:changed', { cur: this._cur, max: STAMINA_MAX });
-        return true;
+        return this._stamina.buyHeart();
     }
     // #endregion
 
@@ -1722,25 +1542,8 @@ export class MetaState {
         }
     }
 
-    private _persistStamina(): void {
-        this._save.patch({ staminaCur: this._cur, staminaAnchorMs: this._anchor });
-        this._saveAndNotify();
-        this._emit('stamina:changed', { cur: this._cur, max: STAMINA_MAX });
-    }
-
     private _persistWallet(): void {
         this._save.patch({ coins: this._coins });
-        this._saveAndNotify();
-        this._emit('wallet:changed', { coins: this._coins });
-    }
-
-    /** 复刷腿的写档（多带两枚日计次字段；`spendCoins` 仍走 {@link _persistWallet}）。 */
-    private _persistClearCoins(): void {
-        this._save.patch({
-            coins: this._coins,
-            replayCoinsToday: this._replayCoins,
-            replayCoinsDate: this._replayDate,
-        });
         this._saveAndNotify();
         this._emit('wallet:changed', { coins: this._coins });
     }
