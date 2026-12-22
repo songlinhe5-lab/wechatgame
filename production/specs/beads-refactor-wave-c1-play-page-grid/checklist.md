@@ -20,7 +20,7 @@
 - [x] `typecheck` / `check:arch` / `check:es5spread` / `framework:sync:check` PASS
 - [x] 定向 5 套件（`play-page`、`ux03-render-baseline`、`ui-golden` 15/15、`bead-style-seal` 12/12、`vfx-theme-and-tray-skins`）全绿零漂移
 - [x] `pnpm run verify` 27/27 PASS
-- [ ] 回传完整工具调用报告表与 `git diff --stat`
+- [x] 回传完整工具调用报告表与 `git diff --stat`
 
 ## `[R]` 人工 / 编辑器待办（未上机前禁止勾选！）
 - [ ] `[R]` Cocos Creator 3.8.8 GUI 自动生成 `games/beads/cocos/assets/scripts/game/view/play-page.meta`（`K-255`）

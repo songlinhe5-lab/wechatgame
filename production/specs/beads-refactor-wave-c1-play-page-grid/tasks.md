@@ -23,4 +23,4 @@
   - `pnpm run typecheck && pnpm run check:arch && pnpm run check:es5spread && pnpm run framework:sync:check`
   - `pnpm --filter @wxgame/beads exec vitest run tests/play-page.test.ts tests/ux03-render-baseline.test.ts tests/ui-golden.test.ts tests/bead-style-seal.test.ts tests/vfx-theme-and-tray-skins.test.ts`
   - `pnpm run verify`（须 27/27 PASS）
-- [ ] **T6**：核对 `git diff --name-only` 100% 落在白名单内、排除 `games/beads/package.json` 与既有未跟踪 `.meta`，填写 `checklist.md`（**`[R]` `.meta` 项务必保持 `- [ ]`**）并回传工具调用报告表。
+- [x] **T6**：核对 `git diff --name-only` 100% 落在白名单内、排除 `games/beads/package.json` 与既有未跟踪 `.meta`，填写 `checklist.md`（**`[R]` `.meta` 项务必保持 `- [ ]`**）并回传工具调用报告表。
