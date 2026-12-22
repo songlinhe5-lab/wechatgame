@@ -117,6 +117,7 @@ import type { ApprenticeRank } from '../systems/apprentice-track';
 import { DEFAULT_VFX_THEME_ID } from '../config/vfx-themes';
 
 /** Loose emit hook — the shell wires it to the framework EventBus. */
+// #region types-constants 类型与常量
 export type MetaEmit = (type: string, payload: unknown) => void;
 
 /**
@@ -170,7 +171,9 @@ function findCraftStamp(id: string) {
 /** 跨日只读投影复用的空态三槽常量（零分配）。 */
 const ZERO_PREP_PROGRESS: readonly [number, number, number] = [0, 0, 0];
 const ZERO_PREP_CLAIMED: readonly [boolean, boolean, boolean] = [false, false, false];
+// #endregion
 
+// #region state-core 核心字段与构造
 export class MetaState {
     private readonly _save: SaveManager<BeadsMeta>;
     private readonly _clock: () => number;
@@ -392,7 +395,9 @@ export class MetaState {
         this._emit('wallet:changed', { coins: this._coins });
         this._emit('stamina:changed', { cur: this._cur, max: STAMINA_MAX });
     }
+    // #endregion
 
+    // #region stamina-wallet 体力钱包与签到
     // ───────────────────────────────────────────────────────────── read-only
 
     get stamina(): number {
@@ -469,7 +474,9 @@ export class MetaState {
         const elapsed = Math.max(0, this._clock() - this._anchor);
         return Math.max(0, STAMINA_REGEN_MIN_MS - (elapsed % STAMINA_REGEN_MIN_MS));
     }
+    // #endregion
 
+    // #region inventory-powerups 库存与道具升级
     /** 该皮肤是否已拥有（只看落档集合，⛔ 不查星数等派生量，提案 §4.3）。 */
     ownsSkin(id: string): boolean {
         return this._ownedSkins.has(id);
@@ -648,7 +655,9 @@ export class MetaState {
         this._save.patch({ powerupInventory: migrated, powerupInventoryMigrated: true });
         this._saveAndNotify();
     }
+    // #endregion
 
+    // #region cosmetics-pricing 装扮定价与印花券
     /** 该皮肤的可买价（`SKIN_PRICES_COINS` 未在册 ⇒ `null` = 不可购买，供 UI 分态）。 */
     skinPrice(id: string): number | null {
         const price = SKIN_PRICES_COINS[id];
@@ -713,7 +722,9 @@ export class MetaState {
         this._saveAndNotify();
         return true;
     }
+    // #endregion
 
+    // #region daily-ads 每日挑战与广告配额
     // ────────────────────────────────────────── daily challenge read-only (WXG-T-1190)
 
     /** 本地日历日键（与签到同口径 `YYYY-M-D`）。 */
@@ -871,7 +882,9 @@ export class MetaState {
         this._saveAndNotify();
         return true;
     }
+    // #endregion
 
+    // #region cat-pet 店猫互动
     // ───────────────────────────── shop cat「咪豆」 (WXG-T-1332 · P3-C2)
 
     /** 今日是否尚未领过咪豆每日首摸 +5 豆（`catPetRewardDate` 与今日本地日键比对）。 */
@@ -948,7 +961,9 @@ export class MetaState {
         this._save.patch({ catAccessoryId: clean });
         this._saveAndNotify();
     }
+    // #endregion
 
+    // #region stamps-daily-prep 印章与每日备料
     // ───────────────────────────── craft stamps & daily prep (WXG-T-1333 · P3-C3)
 
     /** 已解锁的手艺印章 id（只读引用，真源 = `BeadsMeta.unlockedStampIds`）。 */
@@ -1260,7 +1275,9 @@ export class MetaState {
             filter,
         );
     }
+    // #endregion
 
+    // #region mutation-economy 体力金币变更与众数
     // ───────────────────────────────────────────────────────────── mutation
 
     /**
@@ -1497,7 +1514,9 @@ export class MetaState {
         this._persistWallet();
         return true;
     }
+    // #endregion
 
+    // #region shop-purchases 购买与签到兑换
     /**
      * 买断皮肤（§3.7 v1.83「外观 = 金币买断」；提案 §11-3 判据）。
      *
@@ -1687,7 +1706,9 @@ export class MetaState {
         this._emit('stamina:changed', { cur: this._cur, max: STAMINA_MAX });
         return true;
     }
+    // #endregion
 
+    // #region persistence-sync 持久化落盘
     /** Persist any pending write (shell dispose). */
     dispose(): void {
         this._save.flush();
@@ -1724,7 +1745,9 @@ export class MetaState {
         this._emit('wallet:changed', { coins: this._coins });
     }
 }
+// #endregion
 
+// #region shop-cat-fsm 店猫状态机
 // ────────────────────────── [WXG-T-1332 · P3-C2] 镇店三花猫「咪豆」纯逻辑 FSM
 
 /** 咪豆所在场景阶段（`'play'` / `'pause'` 时挂起，`project()` 恒 `visible: false`）。 */
@@ -1917,3 +1940,4 @@ export class ShopCatController {
         return poses[idx]!;
     }
 }
+// #endregion

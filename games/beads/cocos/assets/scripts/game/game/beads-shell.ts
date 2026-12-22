@@ -201,6 +201,7 @@ import { createReplayViewModel, replayEntryState, writeReplayViewModel, type Rep
 import { hitReplayPage } from '../systems/replay-transport';
 import { renderReplayBinding } from '../ui/replay-binding';
 
+// #region module-constants-types 模块常量与类型
 /**
  * `[WXG-T-440 / ADR-0033 边界②]` 面板路由名 → 相位（`PanelRouter.route` 的入参）。
  * `game-over` 的两副面孔（冲刺结算 / 失败面板）由 `PanelRouter` 自己按 `mode` 再分岔 ⇒ 这里同值。
@@ -364,7 +365,9 @@ export interface BeadsShellOptions {
      */
     readonly powerupUpgradeEnabled?: boolean;
 }
+// #endregion
 
+// #region class-fields BeadsShell 字段声明
 export class BeadsShell implements Game {
     readonly id = 'beads';
     /** The frozen in-run game — public so the harness/tests reach its command API. */
@@ -797,7 +800,9 @@ export class BeadsShell implements Game {
     private readonly _uiRoot: UiRoot;
     /** UI-42：导航唯一真源 —— 屏幕 / 覆盖层 / 选关页大关上下文都由这个栈投影。 */
     private readonly _phase: PhaseRouteBinder;
+    // #endregion
 
+    // #region constructor 构造函数装配
     constructor(options: BeadsShellOptions) {
         this._clock = options.clock;
         this._saveKey = options.play?.saveKey;
@@ -1005,7 +1010,9 @@ export class BeadsShell implements Game {
             return this._uiRoot.hitTest(x, y);
         });
     }
+    // #endregion
 
+    // #region getters-account 只读访问器与账号动作
     /** Clip → 合成配方，转交给宿主（沿 play 的音色库，ADR-0013）。 */
     get audioVoices(): BeadsGame['audioVoices'] {
         return this.play.audioVoices;
@@ -1164,7 +1171,9 @@ export class BeadsShell implements Game {
         if (this._disposed || value === null) return;
         await this.submitNickname(value);
     }
+    // #endregion
 
+    // #region init-lifecycle 初始化与生命周期
     // ───────────────────────────────────────────────────────────── Game contract
 
     init(services: GameServices): void {
@@ -1762,7 +1771,9 @@ export class BeadsShell implements Game {
         this.play.dispose();
         this.meta?.dispose();
     }
+    // #endregion
 
+    // #region replay-system 回放系统
     /** EP15-S3：录制器只读引用（S4 的「回放」入口读 `lastRecording`）。 */
     get replayRecorder(): ReplayRecorder {
         return this._replay;
@@ -2040,9 +2051,11 @@ export class BeadsShell implements Game {
                 return false;
         }
     }
+    // #endregion
 
     // ───────────────────────────────────────────────────────────── routing
 
+    // #region menu-start-stamina 菜单开局与体力门
     /** 暂停次钮「回主菜单」：切菜单、清 overlay（本局弃置 + 收面板链——`play.exitToMenu()`，`[WXG-T-452]`）。 */
     showMenu(): void {
         // `[WXG-T-1189]` 必须在 `exitToMenu()`（还原 mode/游标）**之前**读禅意回展厅标志。
@@ -2431,7 +2444,9 @@ export class BeadsShell implements Game {
                 return false;
         }
     }
+    // #endregion
 
+    // #region meta-action-dispatch 元动作分派与装扮馆
     /** @returns false = 该点未消费任何状态变更（留菜单、不扣心、不发事件）。 */
     private _applyMetaAction(btn: MetaButton): boolean {
         const action: MetaAction = btn.id;
@@ -3280,7 +3295,9 @@ export class BeadsShell implements Game {
         m.unlockStamps(ids);
         this._refreshStamps();
     }
+    // #endregion
 
+    // #region progressive-assembly 渐进装配与通知
     // ───────────────────────────────────── progressive assembly (WXG-T-1360)
 
     /** `[WXG-T-1360]` 标记渐进投影需重算（事件腿调用；热路径只读缓存引用）。 */
@@ -3537,7 +3554,9 @@ export class BeadsShell implements Game {
             postcardShareVisible: isBoss || isNewBest,
         });
     }
+    // #endregion
 
+    // #region share-prep-actions 分享与备料动作
     /** `[WXG-T-1360 · spec §2.6-8]` 结算「去装扮」：回厅并打开 `skins` 覆盖层。 */
     private _openSkinsFromClear(): void {
         this.showMenu();
@@ -3604,7 +3623,9 @@ export class BeadsShell implements Game {
         if (services) emitIaaFunnel(services.events, 'error', { placement: BEADS_AD_PLACEMENTS.dailyPrepSwap });
         this._showShellToast(AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, 'warning');
     }
+    // #endregion
 
+    // #region daily-poster-pages 每日挑战与海报页
     /**
      * `[WXG-T-1190 · TODO-MT-04]` 每日弹窗「开始挑战 / 再刷高分」（spec §6 Scenario 3）：
      * **0 心免体力直进**（⛔ 不检查/不扣体力、不拉广告，判例同 `_startGalleryZen`），
@@ -3730,7 +3751,9 @@ export class BeadsShell implements Game {
         this._viewData.skinConfirmMode = undefined;
         this._viewData.powerupConfirmType = null;
     }
+    // #endregion
 
+    // #region menu-transitions-import 菜单过渡与导入
     /**
      * `[WXG-T-1220]` 菜单弹窗 Q 弹弹入（ux §5 口径 200ms，`ModalLifecycle` 固定步进，⛔ 不用墙钟）：
      * `levels` 与其余 9 个弹窗共用一个时钟；打开站点此处先硬复位再起跳——T-Fix-04 ③
@@ -3856,7 +3879,9 @@ export class BeadsShell implements Game {
             (e: unknown) => done(false, String((e as { message?: string })?.message ?? e)),
         );
     }
+    // #endregion
 
+    // #region menu-input-view 菜单输入与视图数据
     private _readMenuInput(): void {
         const services = this._services;
         if (!services) return;
@@ -4268,8 +4293,10 @@ export class BeadsShell implements Game {
         if (!open) this._menuModal.reset();
         this._services?.events.emit('meta:overlay', { open, name: open ? this._phase.overlay : 'none' });
     }
+    // #endregion
 }
 
+// #region factory 工厂函数
 /**
  * Harness/host factory. `clock` defaults to `Date.now`; production hosts may
  * pass a platform wall clock. This is the host's drop-in `Game` — WXG-T-420 T9
@@ -4278,3 +4305,4 @@ export class BeadsShell implements Game {
 export function createBeadsShell(options: Omit<BeadsShellOptions, 'clock'> & { clock?: () => number } = {}): BeadsShell {
     return new BeadsShell({ ...options, clock: options.clock ?? ((): number => Date.now()) });
 }
+// #endregion

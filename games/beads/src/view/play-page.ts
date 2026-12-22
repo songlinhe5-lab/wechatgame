@@ -269,6 +269,7 @@ import {
     drawOffscreenDirectionBadge,
 } from './locate-vfx.js';
 
+// #region entry-draw 入口渲染与入场帘幕
 /** `[WXG-T-1342]` 对局页渲染选项（回放页复用同一场景，仅关掉对局专属 chrome）。 */
 export interface PlayPageRenderOptions {
     readonly replayMode?: boolean;
@@ -430,6 +431,8 @@ function drawLevelEnterCurtain(builder: RenderModelBuilder, snap: BeadsSnapshot)
         builder.circle(halfW + offset + 5, y, 5, { fill: beadFill });
     }
 }
+// #endregion
+// #region iron-sweep-scratch 烫熨扫光顶点缓存
 // ───────────── 烫熨扫光带 / 星屑顶点 scratch（WXG-T-1164）─────────────────────
 
 /** 四角星 8 顶点 = 16 float（`number[]` 保 double 精度，`starPointsInto` 头注）。 */
@@ -516,7 +519,9 @@ function ironBandQuad(x0: number, y0: number, w: number, h: number, uc: number, 
     const n1 = clipXmY(r, 4, ironBandMid, uc, true);
     return clipXmY(ironBandMid, n1, ironBandOut, uc + bandW, false);
 }
+// #endregion
 
+// #region nav-zoom-controls 全景胶囊与缩放控件
 // ───────────── 全景/返回胶囊 + 屏外方向徽章（WXG-T-1148 S3 / WXG-T-1359）────────
 
 function drawCameraNavigation(
@@ -692,6 +697,8 @@ function drawZoomControls(
         baseline: 'middle',
     });
 }
+// #endregion
+// #region hud HUD 绘制
 // ───────────────────────────────────────────────────────────────────── HUD
 
 /**
@@ -1347,7 +1354,9 @@ export function drawGear(builder: RenderModelBuilder, cx: number, cy: number, pa
     builder.circle(cx, cy, GEAR_HUB_R, { fill: palette.accentPurple });
     builder.circle(cx, cy, GEAR_HOLE_R, { fill: palette.panel });
 }
+// #endregion
 
+// #region flying-beads 飞行珠顶层绘制
 // ────────────────────────────────────────────── TODO-FLOW-04 飞行珠顶层绘制
 
 /** 视图只缓存布局派生物（⛔ 不持游戏状态）；容量不变时复用同一对象与闭包。 */
@@ -1572,7 +1581,9 @@ function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, inks: Bea
   }
   if (toTray) builder.endContainer();
 }
+// #endregion
 
+// #region grid 棋盘网格绘制
 // ────────────────────────────────────────────────────────────────────── grid
 
 /**
@@ -2783,7 +2794,9 @@ function drawImpactEffects(
         }
     }
 }
+// #endregion
 
+// #region tray 托盘与展开钮
 // ──────────────────────────────────────────────────────────────────── tray
 
 /**
@@ -3530,7 +3543,9 @@ function drawExpandButton(
         });
     }
 }
+// #endregion
 
+// #region combo-vfx 连击特效与时间飞字
 // ────────────────────── S7 combo VFX（score-combo §2.5 · WXG-T-1286 spec §3.4 重做）──────────────────────
 
 // ── scratch（K-258：槽位与源类型同形，模块级预分配复用；`polygon()` 建令当刻拷贝值语义）──
@@ -4114,7 +4129,9 @@ function drawTimeBonusFlies(builder: RenderModelBuilder, snap: BeadsSnapshot): v
         }
     }
 }
+// #endregion
 
+// #region powerup-sweep-band 道具扫光与道具带
 // ───────────────────────────── G3 道具生效扫光（assets-spec §1.6.3 · WXG-T-146）
 
 /**
@@ -4567,3 +4584,4 @@ function drawPowerupGlyph(
     builder.rect(cx - outer, cy + u(2), outer - inner, u(6), { fill: ink(POWERUP_INK_CAP), radius: u(2) });
     builder.rect(cx + inner, cy + u(2), outer - inner, u(6), { fill: ink(POWERUP_INK_CAP), radius: u(2) });
 }
+// #endregion

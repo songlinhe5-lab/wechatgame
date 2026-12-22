@@ -103,6 +103,7 @@ import {
   WRONG_FX_RESTART_GATE_MS,
 } from '../../config/tuning.js';
 
+// #region host-types-constants 宿主接口与类型常量
 export interface FeedbackFxHost {
   /** 当前是否 PLAYING（旧托盘/组落座通道在非 PLAYING 相位作废；新飞行池不据此清空）。 */
   readonly playing: boolean;
@@ -258,7 +259,9 @@ type TimeFlySlot = {
   col: number;
   elapsedMs: number;
 };
+// #endregion
 
+// #region state-pools 状态池与构造
 export class FeedbackFx {
   /** S7 连击特效：同时只存在一个（多档重叠只播最高档，避免叠加成闪烁）。 */
   private _comboVfx: ComboFx | null = null;
@@ -530,7 +533,9 @@ export class FeedbackFx {
   private _comboPulseCol = -1;
 
   constructor(private readonly _host: FeedbackFxHost) {}
+  // #endregion
 
+  // #region public-arm-triggers 公开起播入口
   /** S7 连击特效状态（只读）。`null` = 当前无特效。 */
   get comboVfx(): { kind: ComboVfxKind; tier: number; elapsedMs: number } | null {
     const vfx = this._comboVfx;
@@ -1086,7 +1091,9 @@ export class FeedbackFx {
     slot.armedAtMs = now;
     return true;
   }
+  // #endregion
 
+  // #region flight-and-batches 飞行与批量落座
   /** 托盘进珠登记（取回落槽）：push 不覆盖，错峰序 = 落珠序。 */
   pushTrayLand(slot: number): void {
     const tlf = (this._trayLandFx ??= {
@@ -1343,7 +1350,9 @@ export class FeedbackFx {
       }
     }
   }
+  // #endregion
 
+  // #region step-presentation 推进与表现步进
   /**
    * [T-244 十六批] 某色的全部珠子归位（判据在 BeadsGame 的 `_maybeColorCue`）⇒ 锁定位图置位，
    * 并按表达档起播：[WXG-T-1147] `pulse` / `jump` 均记入让位门等落位队列空（声光同在引爆帧）；
@@ -1631,7 +1640,9 @@ export class FeedbackFx {
       }
     }
   }
+  // #endregion
 
+  // #region write-snapshot 快照写出
   /**
    * 写入快照（表现层投影：只给单调进度 / 格坐标 / 定长槽，曲线与几何在 view 侧推导，L5）。
    * 不写 `failHint` / 解环器 / 面板 / 引导——那些归 BeadsGame。
@@ -1911,7 +1922,9 @@ export class FeedbackFx {
     s.trayExpandFromRows =
       reduceMotion || this._trayExpandElapsedMs < 0 ? 0 : this._trayExpandFromRows;
   }
+  // #endregion
 
+  // #region private-step-internals 私有推进内务
   // ─────────────────────────────────────────────── 推进（私有）
 
   private _beginWave(): void {
@@ -2350,3 +2363,4 @@ export class FeedbackFx {
     if (hint.elapsedMs >= TAP_HINT_MS) this._tapHint = null;
   }
 }
+// #endregion

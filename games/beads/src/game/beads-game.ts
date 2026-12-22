@@ -38,6 +38,7 @@
  *  - `hit-test.ts`              无状态命中几何（齿轮 / 道具卡 / 展开 / 托盘槽）。
  *  - `effects-dispatch.ts`      效果派发：音频订阅 / 触觉映射 / 广告点火 / 分享透传（无状态）。
  *  - `snapshot-projection.ts`   快照投影：权威态 → `BeadsSnapshot` 原地写回（无状态，`_syncSnapshot` 逐帧委派）。
+ *  - `menu-projection.ts`       菜单快照投影（只读投影，无状态）。
  *  投影之外另有**组装层** `../ui/play-binding.ts`（WXG-T-420 T9）：快照 → `buildBeadsView` 的
  *  绑定在此，`game/` 不再运行时引 `view/`。
  *  留在本类：状态机（`_buildStateMachine`）、托盘锚归位裁决（`_placeSelected`）、
@@ -180,6 +181,7 @@ import { HudRouter } from './beads-game/hud-router.js';
 import { BoardTapRouter, type BoardAnchor } from './beads-game/board-tap-router.js';
 import { ControlMap } from './beads-game/control-map.js';
 
+// #region module-types-constants 模块级类型与常量
 /**
  * `[WXG-T-1360]` 渐进结算选项扩展：在 `ControlMap.clearPanelOptions()` 冻结表之上叠加
  * `showSkinsShortcut` / `showPostcardShare`（缓存按基选项引用 + 2 bit 掩码懒建 ⇒ 热路径零分配）。
@@ -306,7 +308,9 @@ export interface AssistAdHandlers {
   readonly getAdsLeft: () => number;
   readonly consumeAd: () => boolean;
 }
+// #endregion
 
+// #region class-fields BeadsGame 字段声明
 /**
  * 权威玩法态（WXG-T-420 T9：不再 `implements Game` —— 去掉了 `buildRenderModel` 这条腿，
  * 框架 `Game` 契约由 `BeadsShell` 承担；`createBeadsGame` 因此**不再可直接 drop-in** 给
@@ -966,7 +970,9 @@ export class BeadsGame {
    * 构造期一次性建好，调用时只改字段，⛔ 热路径零分配。
    */
   private readonly _smartBounds = { minRow: 0, maxRow: 0, minCol: 0, maxCol: 0 };
+  // #endregion
 
+  // #region constructor 构造函数与装配
   constructor(options: BeadsGameOptions = {}) {
     this._clock = options.clock ?? (() => Date.now());
     this.tuning = options.tuning ?? DEFAULT_TUNING;
@@ -1475,7 +1481,9 @@ export class BeadsGame {
     });
     this._machine = this._buildStateMachine();
   }
+  // #endregion
 
+  // #region public-progress-api 只读查询与进度接口
   // ─────────────────────────────────────────────────────────────── public API
 
   get phase(): BeadsPhase {
@@ -2035,7 +2043,9 @@ export class BeadsGame {
     this._syncSnapshot();
     return this._snapshot;
   }
+  // #endregion
 
+  // #region lifecycle-loop 生命周期与主循环
   // ─────────────────────────────────────────────────────────────── lifecycle
 
   init(services: GameServices): void {
@@ -2394,7 +2404,9 @@ export class BeadsGame {
     this._save?.flush();
     this._services = null;
   }
+  // #endregion
 
+  // #region board-tray-actions 棋盘与托盘操作
   // ────────────────────────────────────────────────────────── player commands
 
   /**
@@ -2939,7 +2951,9 @@ export class BeadsGame {
       this._armLocateHint(proposal.row, proposal.col, proposal.colorIdx, 3, 3);
     }
   }
+  // #endregion
 
+  // #region powerups-solver 道具与解环器
   /**
    * S2 route 2 — 道具卡点击，一次原子结算（powerups §2.3）。
   /**
@@ -3593,7 +3607,9 @@ export class BeadsGame {
     fx.landSteps[i] = step;
     fx.landCount = i + 1;
   }
+  // #endregion
 
+  // #region run-flow-actions 局内流程动作
   /**
    * 升一档托盘容量（12 → 24 → 48，§3.4 v1.83）。**纯机制**：不发广告、不判相位，
    * 供广告发奖 / 崩溃恢复 / 测试直调。顶档后再调 ⇒ `false`。
@@ -4339,7 +4355,9 @@ export class BeadsGame {
     this._sprintSettle.close(); // 「返回关卡」出口：面板退场（§3.5 左列副钮）
     this.goToLevel(this._levelIndex);
   }
+  // #endregion
 
+  // #region state-machine 状态机构建
   // ─────────────────────────────────────────────────────────────── internals
 
   private readonly _unsubs: (() => void)[] = [];
@@ -4688,7 +4706,9 @@ export class BeadsGame {
 
     return machine;
   }
+  // #endregion
 
+  // #region boot-setup 启动订阅与关卡装配
   /**
    * BOOT routing (S1 §8-1, no menu): first launch → level 1; otherwise resume
    * the **last-played pointer** (already resolved to a 0-based index at the save
@@ -5176,7 +5196,9 @@ export class BeadsGame {
     this._clearDifficultyMul = 1;
     this._clearPanelAgeMs = 0;
   }
+  // #endregion
 
+  // #region step-loops-hints 逐帧推进与提示
   /** One PLAYING frame: combo window → countdown (input is read in `update()`). The feed segment is dead (v2.0). */
   private _stepPlaying(dt: number): void {
     // 输入段已在 `update()` 头部落下（相位无关，WXG-T-100 / BD-34）。此守卫保留
@@ -5751,7 +5773,9 @@ export class BeadsGame {
         return; // boot: taps ignored (panel answers are PAUSED-only)
     }
   }
+  // #endregion
 
+  // #region panels-rank-ad 面板榜单与广告奖励
   // ─────────────────────────────────────── 相位面板（ADR-0033 边界② / WXG-T-440）
 
   /**
@@ -6291,7 +6315,9 @@ export class BeadsGame {
     this._sfx(AUDIO_CLIP_REVIVE_OK);
     this._machine.transition('playing');
   }
+  // #endregion
 
+  // #region place-persist-onboarding 落子结算与引导落盘
   /**
    * The S2 → S3 route: place the selected bead group, then handle every outcome.
    * v2.0 E2：归位前置「锚 = tray」由调用方（`_routeGridEmpty`）保证；本方法收窄为
@@ -6596,7 +6622,9 @@ export class BeadsGame {
     if (placedCount > 0) this._resetSelectedIdle();
     if (placedCount > 0 && !this._onboardDone && this._mode === 'normal') this._completeOnboarding();
   }
+  // #endregion
 
+  // #region hit-testing-tray 命中测试与托盘门控
   // ───────────────────────────────────────────────────────────── hit testing
 
   /** Nearest grid cell within the camera-scaled hit area (ties → smaller row).
@@ -6655,7 +6683,9 @@ export class BeadsGame {
     }
     return hitGridCell(this._layout, this._board.camera.zoom, x, y);
   }
+  // #endregion
 
+  // #region debug-skin-panel-api 调试开关与装扮接口
   /**
    * DEBUG 缩放设定（dev/harness / Console）：直接设相机倍率，**跳过滑杆交互**。
    *
@@ -6895,7 +6925,9 @@ export class BeadsGame {
   get comboVfx(): { kind: ComboVfxKind; tier: number; elapsedMs: number } | null {
     return this._fx.comboVfx;
   }
+  // #endregion
 
+  // #region combo-solver-fx 连击与解环特效
   /**
    * [WXG-T-1286 · 用户授权随迁] 排空本单新增连击表现池（工艺飘字 + 续连微脉冲）——
    * 封箱夹具静态帧回归零漂移前提，见 `FeedbackFx.clearComboPresentations` 头注。
@@ -7033,7 +7065,9 @@ export class BeadsGame {
     // `FeedbackFx` 不起播）。全盘收官已在上方 `isComplete()` 早退 ⇒ 不与其他全场语言叠加。
     this._fx.armColorCompleteRing(row, col, colorIdx);
   }
+  // #endregion
 
+  // #region snapshot-projection 快照投影与事件出口
   /** 每关历史最好星级（`0` = 未通关）—— 通关画面总览的数据源（测试读它）。 */
   get starsByLevel(): readonly number[] {
     // 内部按需写入（稀疏）；对外一律**稠密**（未通关 = 0），与快照同一契约。
@@ -7142,4 +7176,5 @@ export class BeadsGame {
 export function createBeadsGame(options: BeadsGameOptions = {}): BeadsGame {
   return new BeadsGame(options);
 }
+// #endregion
 

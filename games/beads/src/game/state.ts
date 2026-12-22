@@ -48,6 +48,7 @@ import type {
   SnapshotPlay,
 } from './snapshot-shards.js';
 
+// #region phase-types-transitions 相位类型与迁移表
 export type BeadsPhase = 'boot' | 'playing' | 'paused' | 'level-clear' | 'game-over' | 'finish';
 export type GameMode = 'normal' | 'sprint' | 'zen' | 'daily';
 
@@ -75,7 +76,9 @@ export const PHASE_TRANSITIONS: Readonly<Record<BeadsPhase, readonly BeadsPhase[
   'game-over': ['playing'],
   finish: ['playing', 'level-clear'],
 };
+// #endregion
 
+// #region snapshot-structs 快照单元结构
 /** Mutable per-cell view struct — reused, never retained (hot-path rule). */
 export interface SnapshotCell {
   state: CellState;
@@ -96,7 +99,9 @@ export interface SnapshotSlot {
   state: SlotState;
   colorIdx: number;
 }
+// #endregion
 
+// #region snapshot-contract 快照契约接口
 /** Read-only, per-frame view of the world handed to the renderer. */
 export interface BeadsSnapshot {
   phase: BeadsPhase;
@@ -899,7 +904,9 @@ export interface BeadsSnapshot {
 
   tuning: BeadsTuning;
 }
+// #endregion
 
+// #region snapshot-prealloc 快照预分配入口
 /**
  * 逐片预分配（WXG-T-420 T8）：`createSnapshot` = 五片初始值的合并，**运行形状仍是那一份扁平
  * 对象**（消费面零改动 ⇒ 渲染指令逐字节一致）。返回类型取 `snapshot-shards.ts` 的分片面
@@ -918,7 +925,9 @@ export function createSnapshot(tuning: BeadsTuning): BeadsSnapshot {
     ...createFxShard(),
   };
 }
+// #endregion
 
+// #region play-shard 对局分片初值
 /** 片一 · 对局（HUD / 棋盘 / 托盘 / 选择 / 相机 / 道具体 / 首屏引导）。 */
 function createPlayShard(tuning: BeadsTuning): SnapshotPlay {
   return {
@@ -1037,7 +1046,9 @@ function createPlayShard(tuning: BeadsTuning): SnapshotPlay {
     tuning,
   };
 }
+// #endregion
 
+// #region panel-shard 面板分片初值
 /** 片二 · 面板族（暂停 / 购买确认 / 结算 / 通关 / 冲刺结算 / 失败横幅）。 */
 function createPanelShard(): SnapshotPanel {
   return {
@@ -1114,7 +1125,9 @@ function createPanelShard(): SnapshotPanel {
     rankPanel: CLOSED_RANK_VIEW,
   };
 }
+// #endregion
 
+// #region menu-shard 菜单分片初值
 /** 片三 · 菜单 / 设置回显（真源 = `GameSettings` + meta 存档）。 */
 function createMenuShard(): SnapshotMenu {
   return {
@@ -1134,7 +1147,9 @@ function createMenuShard(): SnapshotMenu {
     starsTotal: 0,
   };
 }
+// #endregion
 
+// #region debug-shard 调试分片初值
 /** 片四 · 调试与度量（开关 + 逐机安全区深度，view 只读回显）。 */
 function createDebugShard(): SnapshotDebug {
   return {
@@ -1150,7 +1165,9 @@ function createDebugShard(): SnapshotDebug {
     debugFlags: 0,
   };
 }
+// #endregion
 
+// #region fx-shard 特效分片初值
 /** 片五 · 特效与反馈时序（单调进度 + 定长槽；曲线在 view 侧推导，L5）。 */
 function createFxShard(): SnapshotFx {
   return {
@@ -1292,7 +1309,9 @@ function createFxShard(): SnapshotFx {
     trayExpandFromRows: 0,
   };
 }
+// #endregion
 
+// #region banner-helper 横幅文案辅助
 /** Human-readable banner copy per phase (kept out of the renderer). */
 export function bannerFor(phase: BeadsPhase, isLastLevel: boolean): { banner: string; sub: string } {
   switch (phase) {
@@ -1312,3 +1331,4 @@ export function bannerFor(phase: BeadsPhase, isLastLevel: boolean): { banner: st
       return { banner: '', sub: '' };
   }
 }
+// #endregion

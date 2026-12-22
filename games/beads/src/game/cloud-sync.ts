@@ -42,6 +42,7 @@ import { mergePowerupLevels } from '../systems/powerup-upgrade.js';
 import { mergeFlowAuraState } from '../systems/flow-aura.js';
 import { ANNOUNCEMENTS, type AnnouncementEntry } from '../config/announcements.js';
 
+// #region announcements 公告过滤与展示
 /**
  * 远端公告脏数据过滤（`[WXG-T-1202]` TODO-CLD-04）：仅收 `id/date/title/body`
  * 四字段均为非空字符串的条目；保序不排序（顺序 = 展示顺序，同 `announcements.ts` 纪律）。
@@ -100,7 +101,9 @@ export function visibleAnnouncements(
 ): readonly AnnouncementEntry[] {
   return list.length <= limit ? list : list.slice(0, Math.max(0, limit));
 }
+// #endregion
 
+// #region merge-helpers 存档与元数据合并
 function parseDateKeyMs(key: string): number {
   if (!key) return -1;
   const parts = key.split('-');
@@ -533,7 +536,9 @@ function mergeWeeklyGrants(
   }
   return pruneWeeklyGrants(all, newest);
 }
+// #endregion
 
+// #region quota-policy 配额常量与策略解析
 // ══════════════ `[WXG-T-1267]` WCA-02/04/05/06：省配额同步 + 远端熔断 + 单会话配额护栏
 
 /** 常规写回防抖窗口默认值（ms，spec §3.2）。 */
@@ -646,7 +651,9 @@ export function parseCloudSyncPolicy(
     DEFAULT_CLOUD_MAX_CALLS_PER_SESSION;
   return { mode, debounceMs, minSyncIntervalMs, maxCallsPerSession };
 }
+// #endregion
 
+// #region wire-types 网关线形类型
 // ── 网关聚合协议在引擎侧的最小线形镜像（`cloud/gateway/src/types.ts` §3.1 同构，⛔ 不跨包 import）
 
 interface BootSyncDocWire {
@@ -701,7 +708,9 @@ interface FlushableStore {
   readonly revision: string | undefined;
   flush(force?: boolean): Promise<boolean>;
 }
+// #endregion
 
+// #region options-core 控制器选项与核心
 export interface BeadsCloudSyncOptions {
   readonly cloud: CloudPort;
   readonly storage: Storage;
@@ -1011,7 +1020,9 @@ export class BeadsCloudSyncController {
       ? undefined
       : stableContentHash(this._metaSaveRef.data);
   }
+  // #endregion
 
+  // #region sync-reset-api 启动同步与重置接口
   /** Ensure session/clock calibration and pull+merge both saves cleanly（聚合主路径 + 兼容回退）。 */
   async syncOnBoot(): Promise<void> {
     if (this._bootInFlight !== null) return this._bootInFlight;
@@ -1307,7 +1318,9 @@ export class BeadsCloudSyncController {
     }
     return progressOk && metaOk;
   }
+  // #endregion
 
+  // #region flush-circuit-breaker 写回与熔断护栏
   private async _doFlush(force: boolean): Promise<boolean> {
     // `[T-Fix-01]` 先等待在途冷启：切后台抢跑写档不得绕过本次冷启下发的
     // 'readonly'/'disabled' 熔断开关，且拿到最新 revision 避免无谓 CAS 冲突。
@@ -1543,3 +1556,4 @@ export class BeadsCloudSyncController {
     });
   }
 }
+// #endregion

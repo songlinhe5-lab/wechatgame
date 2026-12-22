@@ -87,6 +87,7 @@ import {
 } from './palette.js';
 import { beadSymbol, emitSymbol } from './symbols.js';
 
+// #region reexport-runtime-cache 再导出与运行时缓存
 /**
  * 珠参数卡 —— 真源已上移 `config/tuning.ts`（v1.57 `TRAY_BEAD_SIZE` 判例 + §12.2 C4
  * 「系数只准住 tuning」；本批直接动因 = `bead-styles/facet-4.ts` 需要 `radius` / `holeRatio`
@@ -268,7 +269,9 @@ export function createDefaultBakeRuntime(
     shrinkTo(targetBytes: number): void { lru.shrinkTo(targetBytes); },
   };
 }
+// #endregion
 
+// #region bead-options-pop 珠选项与弹出包络
 export interface FilledBeadOptions {
   /** Bead edge length; defaults to `BEAD_CELL` (board size). */
   readonly size?: number;
@@ -496,7 +499,9 @@ export function fillPopEnvelope(
   );
   return out;
 }
+// #endregion
 
+// #region target-tile-overlays 目标底图与调试轮廓
 /**
  * **B0 连续目标色底图**（`bead-visual-style-spec` §1 / K8，用户 2026-09-23 拍板）。
  *
@@ -662,8 +667,10 @@ function dashEdge(
     builder.line(x0 + ux * t, y0 + uy * t, x0 + ux * (t + seg), y0 + uy * (t + seg), color, 1.5);
   }
 }
+// #endregion
 
 
+// #region geometry-lift-shadow 几何尺子与抬珠阴影
 /**
  * 逐珠复用的**风格输入槽**（C2 热路径零分配）。
  *
@@ -861,7 +868,9 @@ function drawLiveHole(
   builder.circle(x, y, holeR, { fill: endpointOf(inks, fillIdx).pit });
   builder.circle(x, y, holeR + holeLw, { stroke: endpointOf(inks, ringIdx).hole, lineWidth: holeLw });
 }
+// #endregion
 
+// #region bead-drawing 珠体绘制
 export function drawFilledBead(
   builder: RenderModelBuilder,
   cx: number,
@@ -1090,7 +1099,9 @@ export function drawFilledBead(
     }
   }
 }
+// #endregion
 
+// #region socket-tint-and-ghost 槽底色与幽灵符号
 /**
  * `[WXG-T-226 EP12-S2 / ADR-0029 DEC-5]` `drawEmptySocket` 的 **tint 臂开关**（末位参，缺省 = 全关）。
  *
@@ -1391,7 +1402,9 @@ export function drawEmptySocket(
     Math.max(BEAD_CARD.minStroke, s3 * SOCKET_CARD.litWidth),
   );
 }
+// #endregion
 
+// #region locked-and-state-ring 锁定珠与状态环
 /**
  * 无目标色槽（盘面空格 / 托盘槽）的中性端点：由**中性槽底色 `fill`** 推导（非珠色预烘焙表）。
  * [WXG-T-261] 参数化而非写死 `palette.slot` ⇒ 托盘档只换一个锚，色阶系数不动。
@@ -1468,3 +1481,4 @@ export function drawStateRing(
     alpha,
   });
 }
+// #endregion

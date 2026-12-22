@@ -97,6 +97,7 @@ import { starPoints, starPointsInto } from './shape-utils';
 import { createTimeoutViewModel, updateTimeoutViewModel } from './timeout-view-model';
 import { drawTimeoutView } from './timeout-view';
 
+// #region entry-helpers 入口与辅助函数
 /** 按下态绘制 y 偏移（算法在 `ui-theme::pressOffset`，本包装只取快照字段）。 */
 function pressDy(snap: BeadsSnapshot, id: string): number {
   return pressOffset(snap.pressedButton === id, snap.reduceMotion);
@@ -264,8 +265,10 @@ export function buildBeadsFrame(
   const panel = panelOf(snap);
   if (panel) buildPhasePanel(builder, snap, palette, panel);
 }
+// #endregion
 
 
+// #region pause-panel 暂停面板
 // ───────────────────────────────────────────────── S9 pause panel (ux-spec §3.3)
 
 /**
@@ -550,7 +553,9 @@ function drawPausePlayTriangle(
   const yBot = cy - h / 2;
   b.polygon3(x0, yBot, x0, yTop, x1, cy, { fill });
 }
+// #endregion
 
+// #region buy-confirm 购买确认面板
 // ─────────────────────────────────────── 道具购买确认（ux-spec §3.7）
 
 /**
@@ -637,7 +642,9 @@ function drawBuyConfirm(builder: RenderModelBuilder, snap: BeadsSnapshot, palett
 function usesFailOverlay(snap: BeadsSnapshot): boolean {
   return snap.failOverlayActive;
 }
+// #endregion
 
+// #region sprint-settle 冲刺结算面板
 // ─────────────────────────────────────── sprint settle (ux-spec §3.5 左列)
 
 /** 冲刺结算底双钮复用写槽（`[0]` 再来一局 / `[1]` 返回关卡，与命中同源 `dlg.buttons[0..1]`）。 */
@@ -799,7 +806,9 @@ function drawSprintSettle(
     drawSprintSettleContent,
   );
 }
+// #endregion
 
+// #region fail-panel 失败弹窗
 // ─────────────────────────────── fail overlay（倒计时结束弹窗，ux-spec §3.5 / timeout-panel-spec）
 
 /** 持续型 VM：模块级一张，逐帧覆写（⛔ 每帧不得新建，`ui-architecture-beads §5`）。 */
@@ -829,7 +838,9 @@ function drawExitConfirmPanel(
   updateTimeoutViewModel(TIMEOUT_VM, snap);
   drawTimeoutView(builder, TIMEOUT_VM, palette);
 }
+// #endregion
 
+// #region clear-panel 过关面板与星光
 // ─────────────────────────────────── S7 结算·过关面板（ux-spec §3.4）
 
 /**
@@ -1330,7 +1341,9 @@ function drawClearStarSparks(
     b.polygon(CLEAR_SPARK_POINTS, { fill: withAlpha(STAR_GOLD, alpha) });
   }
 }
+// #endregion
 
+// #region confetti 结算彩带
 // ───────────────────────────── G6 结算彩带（assets-spec §1.6.6 · WXG-T-153）
 
 /** 逐帧复用的标量态槽（只被同步读取，命令不持本对象 ⇒ 热路径零分配）。 */
@@ -1376,7 +1389,9 @@ function drawConfetti(
     });
   }
 }
+// #endregion
 
+// #region finish-screen 通关画面
 // ──────────────────────────────────────────── S7 finish screen (ux-spec §3.6)
 
 /** 通关底双钮复用写槽（与命中同源 `dlg.buttons[0..1]`：主钮 = 门票档 `next-arc|menu` / 次 = share）。
@@ -1545,8 +1560,10 @@ function drawFinishContent(
 
   // 底部 9 小关缩略图陈列架已取消（2026-12-11 用户裁定，同步 Figma P07 · 704:438）。
 }
+// #endregion
 
 
+// #region banners 相位横幅
 // ─────────────────────────────────────────────────────────────────── banners
 
 function drawBanners(
@@ -1587,3 +1604,4 @@ function drawBanners(
   // 冲刺态的结算内容（单局 / 最高梯位 / 最高连击）已由 `drawSprintSettle` 承担：
   // 本函数在结算面板可见时整体早退（见上方守卫），故此处不再画占位行。
 }
+// #endregion

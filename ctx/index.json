@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "e7d9e92067fba802e493edd28853cb602f038476b3922bfd41958e07112ff18d",
+      "sha256": "6f590c4a46f84238ee0da0f4b8901461dcb72c1a9f0a1359fb05e601ac0b7228",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 662824 17636 normal",
+          "summary": "1 production/TASKS-DETAIL.md 663264 17636 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "45da049108cb8fac4ed530bfd2007143bdb107c872e265065ce35cb75be0b7e2",
+      "sha256": "ec343442285dd7aa5e762f6585996d7fb46ad14f6b37a7864a2d9f20b744028c",
       "tier": "normal",
       "sections": [
         {
@@ -849,7 +849,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 644 行 / 207092 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 644 行 / 207147 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1168,7 +1168,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17636 行 / 662824 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17636 行 / 663264 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -84145,9 +84145,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 662824,
+      "tokens": 663264,
       "lines": 17636,
-      "sha256": "1250410d70222780f7489445ce84e99283b0e9a741d94d34e57fcb47d050ae50",
+      "sha256": "00ab41ea514d6014fcc8afd35229774af5db81fd7ffc2aa3d20b5557ace694b8",
       "tier": "normal",
       "sections": [
         {
@@ -84155,7 +84155,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 17637,
-          "tokens": 662807,
+          "tokens": 663247,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105920,7 +105920,7 @@
           "level": 2,
           "startLine": 17630,
           "endLine": 17637,
-          "tokens": 349,
+          "tokens": 789,
           "summary": "目标与范围：架构重构 Wave A · A3 · 9 大巨石文件 #region 结构锚点与模块地图修正（类型：cont",
           "keywords": [
             "WXG",
@@ -105933,9 +105933,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 207092,
+      "tokens": 207147,
       "lines": 644,
-      "sha256": "0527b11c8812c4a97a57f35dc402a7ebd589728443e8a299de7c0d8d2571c101",
+      "sha256": "7e9de6d3fe3eaed5328e9017db09dff02eec672486c79c993befdbadfe965993",
       "tier": "hot",
       "sections": [
         {
@@ -105943,7 +105943,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 645,
-          "tokens": 207083,
+          "tokens": 207139,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -163150,17 +163150,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-a3-region-anchors/checklist.md",
-      "tokens": 586,
-      "lines": 27,
-      "sha256": "ece6606094691f416e7c969f24b01ff57b90abbe0d7aa04a2c367bcacab834e5",
+      "tokens": 680,
+      "lines": 29,
+      "sha256": "568c7b14a38bc2c1194a84ee870fbd667d43d73947147650a993750f8b86991a",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Wave A3 — 9 大巨石文件 `#region` 结构锚点与模块地图修正",
           "level": 1,
           "startLine": 1,
-          "endLine": 28,
-          "tokens": 560,
+          "endLine": 30,
+          "tokens": 655,
           "summary": "关联：production/specs/beads-refactor-wave-a3-region-anchors/sp",
           "keywords": [
             "#region",
@@ -163177,7 +163177,7 @@
           "startLine": 5,
           "endLine": 10,
           "tokens": 121,
-          "summary": "[ ] 全部修改文件严格落在 spec.md §4 白名单内（9 个源巨石 + 9 个自动同步镜像 + tasks.md",
+          "summary": "[x] 全部修改文件严格落在 spec.md §4 白名单内（9 个源巨石 + 9 个自动同步镜像 + tasks.md",
           "keywords": [
             "§4",
             "spec",
@@ -163191,7 +163191,7 @@
           "startLine": 11,
           "endLine": 16,
           "tokens": 124,
-          "summary": "[ ] Node 去注释对比脚本证明 9/9 目标文件与 HEAD 逐字节相等（beads-game.ts 仅允许头注多",
+          "summary": "[x] Node 去注释对比脚本证明 9/9 目标文件与 HEAD 逐字节相等（beads-game.ts 仅允许头注多",
           "keywords": [
             "Node",
             "HEAD",
@@ -163205,9 +163205,9 @@
           "anchor": "§3 测试覆盖与自动化门禁",
           "level": 2,
           "startLine": 17,
-          "endLine": 23,
-          "tokens": 138,
-          "summary": "[ ] analyze-beads-arch.mjs --json codeMapEntries 验证 9 文件各达最低",
+          "endLine": 25,
+          "tokens": 216,
+          "summary": "[x] analyze-beads-arch.mjs --json codeMapEntries 验证 9 文件各达最低",
           "keywords": [
             "analyze",
             "beads",
@@ -163220,10 +163220,10 @@
         {
           "anchor": "§4 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 24,
-          "endLine": 28,
-          "tokens": 101,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "startLine": 26,
+          "endLine": 30,
+          "tokens": 117,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -163456,17 +163456,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-a3-region-anchors/tasks.md",
-      "tokens": 1736,
-      "lines": 56,
-      "sha256": "80479f0de1d97642cf18fa4aef94fd3118de63002c02e97d389bbaa6fe2f5860",
+      "tokens": 1820,
+      "lines": 57,
+      "sha256": "60cf525738231c32012a73e7cf019deec6dfdc38d5307309861e5765e0df24ae",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: Wave A3 — 9 大巨石文件 `#region` 结构锚点与模块地图修正",
           "level": 1,
           "startLine": 1,
-          "endLine": 57,
-          "tokens": 1711,
+          "endLine": 58,
+          "tokens": 1796,
           "summary": "关联 Spec：production/specs/beads-refactor-wave-a3-region-ancho",
           "keywords": [
             "#region",
@@ -163497,9 +163497,9 @@
           "anchor": "§Tasks",
           "level": 2,
           "startLine": 17,
-          "endLine": 48,
-          "tokens": 1208,
-          "summary": "[ ] Task 1: 三大超巨石文件补 #region + beads-game.ts 模块地图修正",
+          "endLine": 49,
+          "tokens": 1293,
+          "summary": "[x] Task 1: 三大超巨石文件补 #region + beads-game.ts 模块地图修正",
           "keywords": [
             "Tasks",
             "Task",
@@ -163511,8 +163511,8 @@
         {
           "anchor": "§Task Dependencies",
           "level": 2,
-          "startLine": 49,
-          "endLine": 53,
+          "startLine": 50,
+          "endLine": 54,
           "tokens": 35,
           "summary": "Task 2 depends on Task 1（可独立编辑，合跑校验前需两步均完成）",
           "keywords": [
@@ -163524,8 +163524,8 @@
         {
           "anchor": "§Review Fix Queue",
           "level": 2,
-          "startLine": 54,
-          "endLine": 57,
+          "startLine": 55,
+          "endLine": 58,
           "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
