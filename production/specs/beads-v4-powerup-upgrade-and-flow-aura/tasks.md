@@ -78,3 +78,45 @@
 ## T-Fix 返工区（预留）
 
 > 首轮施工完成后，仅当 `wxgame-handoff-review` 盲审检出问题时由审阅端追加 `T-Fix-*`。
+
+## Review Fix Queue
+
+### T-Fix-01 · 跨模式切回普通关时轨道二【灵光心流 A′】预览阶位丢失
+- **级别**：P1（阻断）
+- **目标文件**：
+  - `games/beads/src/game/beads-game.ts:4824`（`_setupLevel`）及 `:4914`（`_startSprintRun`）
+  - `games/beads/cocos/assets/scripts/game/game/beads-game.ts`（经 `pnpm run framework:sync` 自动镜像同步）
+  - `games/beads/tests/powerup-upgrade-and-flow-aura.test.ts`
+- **具体修改要求**：
+  1. 根因：`_refreshApprenticeFlow()` 按当前 `this._mode` 计算 `resolveEffectiveApprenticeRankWithAura(this._mode, this._apprenticeRank, this._flowAuraArmed)` 并覆写 `this._flowRaw`；若在 `daily`/`sprint`/`zen` 态调过 `applyApprenticeFlowModifiers` 或 `setFlowAuraActive(true)`，切回 `normal` 执行 `_setupLevel` 时只调了 `this.setFlowModifiers(this._flowRaw)` 而未重调 `this._refreshApprenticeFlow()`，导致 `snapshot.flowAuraActive === true` 但 `_flowModifiers` 漏掉未毕业 `rank + 1` 预览。
+  2. 将 `_setupLevel`（L4824）与 `_startSprintRun`（L4914）的 `this.setFlowModifiers(this._flowRaw);` 改为：
+     ```ts
+     if (this._hasApprenticeFlow) this._refreshApprenticeFlow();
+     else this.setFlowModifiers(this._flowRaw);
+     ```
+  3. 补回归单测：`daily` 态设 `applyApprenticeFlowModifiers(2, false, false)` + `setFlowAuraActive(true)` → `goToLevel(0)` 切回 `normal` ⇒ 断言 `snapshot.flowAuraActive === true` 且 `_flowModifiers` 为 `rank 3`（`idleDelayMs === 5000`、`selectedIdleDelayMs === 5500`、`locateCooldownMs === 5500`）。
+  4. 执行 `pnpm run framework:sync` 同步 Cocos 镜像。
+- **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/powerup-upgrade-and-flow-aura.test.ts tests/flow-modifiers.test.ts tests/apprentice-track.test.ts && pnpm run framework:sync:check`
+
+### T-Fix-02 · 冲刺模式 `trayRestore` Lv2/Lv3 清完 Stage 后误向下一 Stage 偷发额外直归珠
+- **级别**：P1（阻断）
+- **目标文件**：
+  - `games/beads/src/game/beads-game.ts:3290-3301`（`_applyPowerupUse`）及 `:3349-3352`（`_execTrayPlan`）
+  - `games/beads/cocos/assets/scripts/game/game/beads-game.ts`（经 `pnpm run framework:sync` 自动镜像同步）
+  - `games/beads/tests/powerup-upgrade-and-flow-aura.test.ts`
+- **具体修改要求**：
+  1. 根因：`_execTrayPlan` 在 `this._grid.isComplete()` 且 `this._mode === 'sprint'` 时同步调用 `this._completeStage()` → `_loadStage(advance.stageIndex)`，装入**下一 Stage 的全新未完成棋盘**（`this._grid.isComplete()` 立刻变为 `false`）。控制流回到 `_applyPowerupUse` 时 `!this._grid.isComplete()` 误判为 `true`，导致上一 Stage 的扫豆刷把下一 Stage 的 1–2 颗错位珠免费直归并错用上一 Stage 的 `preferredColors`。
+  2. 将 `_execTrayPlan(plan: readonly TrayMove[]): boolean` 改为返回本批是否触发了通关/过 stage：
+     ```ts
+     const completed = this._grid.isComplete();
+     if (completed) {
+       if (this._mode === 'sprint') this._completeStage();
+       else this._machine.transition('level-clear');
+     }
+     return completed;
+     ```
+  3. `_applyPowerupUse` 改为：`const trayCompleted = outcome.trayPlan ? this._execTrayPlan(outcome.trayPlan) : false;`（无 `trayPlan` 分支仍调 `this._armSolverFx(outcome.affectedCells, outcome.type)`），额外直归判定收紧为：
+     `if (!trayCompleted && this._machine.current === 'playing' && outcome.trayBonusCount !== undefined && outcome.trayBonusCount > 0 && !this._grid.isComplete())`。
+  4. 补回归单测：冲刺模式 Stage 1 仅余托盘 1 颗珠时用 Lv3 `trayRestore` 清完同步切入 Stage 2 ⇒ 断言 `stageIndex` 推进、`priv(h)._solverFx === null`，且 Stage 2 错位珠数不被偷消。
+  5. 执行 `pnpm run framework:sync` 同步 Cocos 镜像。
+- **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/powerup-upgrade-and-flow-aura.test.ts tests/powerups.test.ts tests/powerup-inventory-and-hourglass.test.ts && pnpm run framework:sync:check`
