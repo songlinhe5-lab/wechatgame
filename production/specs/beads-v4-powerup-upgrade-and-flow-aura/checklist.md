@@ -49,3 +49,4 @@
 | 返工定向 Vitest 7 套件 | PASS | 7 files / **186 tests passed**：powerup-upgrade-and-flow-aura 29、flow-modifiers 40、apprentice-track 18、powerups 32、powerup-inventory-and-hourglass 40、ui-golden 15、bead-style-seal 12 | 新增 T-Fix-01 跨模式预览回归、T-Fix-02 冲刺 Stage 2 不偷发直归珠回归 |
 | 返工 `pnpm run framework:sync:check` | PASS | EXIT 0；beads（framework 128 + game 181）、breakout（framework 128 + game 16）拷贝件与源码一致 | — |
 | 返工 `pnpm --filter @wxgame/beads run typecheck` | PASS | `tsc --noEmit && tsc -p opendata/tsconfig.json --noEmit` 零错误 | T-Fix-01..02 |
+| 二次盲审复核 | `13 套件 338/338 + sim-2b/2a 0 违例 + verify 26/27 (K-243) + framework:sync:check PASS` | **PASS（零缺陷，`T-Fix-01..02` 全清）** | `kb:sync`：活跃 `265` / 归档 `0` / 新补号 `0` / `nextId` `269`；`WXG-T-1358` 闭合解锁 `WXG-T-1362` |
