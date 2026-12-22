@@ -165062,9 +165062,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-b4a-solver-fx-queue/checklist.md",
-      "tokens": 507,
+      "tokens": 739,
       "lines": 27,
-      "sha256": "d6f2c26891597aab582a017249e63f64c4ca85f48e85a2070d779882ec377183",
+      "sha256": "b7ed4115a4e6ec867154451778759f40a8e1f4c9dfc4f16c01bb6a5d7d10be5c",
       "tier": "normal",
       "sections": [
         {
@@ -165072,7 +165072,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 28,
-          "tokens": 480,
+          "tokens": 712,
           "summary": "Base Commit：1dc99d36731a6589db81547e8b35f74f7a9d644a",
           "keywords": [
             "SolverFxQueue",
@@ -165088,12 +165088,13 @@
           "level": 2,
           "startLine": 6,
           "endLine": 12,
-          "tokens": 138,
-          "summary": "[ ] 已确认与 B2b（WXG-T-1377）串行合并（或独立 worktree 无冲突）。",
+          "tokens": 198,
+          "summary": "[x] 已确认与 B2b（WXG-T-1377）串行合并（或独立 worktree 无冲突）。（develop = or",
           "keywords": [
             "B2b",
             "WXG",
             "worktree",
+            "develop",
             "白名单与范围"
           ]
         },
@@ -165102,8 +165103,8 @@
           "level": 2,
           "startLine": 13,
           "endLine": 18,
-          "tokens": 134,
-          "summary": "[ ] games/beads/src/game/beads-game/solver-fx-queue.ts 行数 <=",
+          "tokens": 155,
+          "summary": "[x] games/beads/src/game/beads-game/solver-fx-queue.ts 行数 <=",
           "keywords": [
             "games",
             "beads",
@@ -165118,8 +165119,8 @@
           "level": 2,
           "startLine": 19,
           "endLine": 25,
-          "tokens": 106,
-          "summary": "[ ] node tools/scripts/analyze-beads-arch.mjs --json：cycles.",
+          "tokens": 256,
+          "summary": "[x] node tools/scripts/analyze-beads-arch.mjs --json：cycles.",
           "keywords": [
             "node",
             "tools",
@@ -165349,17 +165350,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-b4a-solver-fx-queue/tasks.md",
-      "tokens": 789,
-      "lines": 28,
-      "sha256": "43d04e78c1c8ae1967f9a6b81450135916bd9e38bc01c6b652b73db9ce8fafad",
+      "tokens": 1086,
+      "lines": 33,
+      "sha256": "5d40ef0efa8a88c5f88674dcb6f774725fe05c4915428d12619e826fd32bf625",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§任务清单：Wave B4a · 抽出 `SolverFxQueue` 解环器表现队列（`WXG-T-1378`）",
           "level": 1,
           "startLine": 1,
-          "endLine": 29,
-          "tokens": 762,
+          "endLine": 34,
+          "tokens": 1059,
           "summary": "Base Commit：1dc99d36731a6589db81547e8b35f74f7a9d644a",
           "keywords": [
             "SolverFxQueue",
@@ -165374,9 +165375,9 @@
           "anchor": "§执行步骤",
           "level": 2,
           "startLine": 7,
-          "endLine": 29,
-          "tokens": 597,
-          "summary": "[ ] T0：确认工作树已含 B2b 合并提交（或独立 worktree 已隔离）。",
+          "endLine": 34,
+          "tokens": 895,
+          "summary": "[x] T0：确认工作树已含 B2b 合并提交（或独立 worktree 已隔离）。",
           "keywords": [
             "B2b",
             "worktree",

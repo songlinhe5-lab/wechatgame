@@ -41,8 +41,8 @@
  *  - `menu-projection.ts`       菜单快照投影（只读投影，无状态）。
  *  投影之外另有**组装层** `../ui/play-binding.ts`（WXG-T-420 T9）：快照 → `buildBeadsView` 的
  *  绑定在此，`game/` 不再运行时引 `view/`。
+ *  - `solver-fx-queue.ts`       解环器表现队列（G2′ 起播 / 逐帧推进 / 落座格登记）。
  *  留在本类：状态机（`_buildStateMachine`）、托盘锚归位裁决（`_placeSelected`）、
- *  解环器表现（`_armSolverFx` / `_stepSolverFx`）、
  *  BOOT / 订阅 / 装配（`_boot` / `_subscribe` / `_setupLevel`）。
  */
 
@@ -62,7 +62,7 @@ import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../config/ad-placement
 // `[WXG-T-1222]` 包 3：fail / 购买确认弹窗 Q 弹入场时长（与面板族同源）。
 import { PANEL_IN_MS } from '../config/tuning.js';
 
-import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_DAILY_LIMIT, ASSIST_AD_EXHAUSTED_HINT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_TRAY_LAND, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL, AUDIO_TRAY_LAND_FIRST_RATE, AUDIO_TRAY_LAND_LAST_RATE, AUDIO_TRAY_LAND_MIN_INTERVAL, DEFAULT_TUNING, DESIGN_H, DESIGN_W, ERROR_HINT_BLIND_STREAK, ERROR_HINT_WRONG_STREAK, FLOW_COMBO_BONUS_SEC_LV3, FLOW_COMBO_BONUS_SEC_LV4, FLOW_COMBO_MILESTONE_BONUS_SEC, FLOW_COMBO_MILESTONE_STEP, FLOW_COMBO_RETRIEVE_EXTEND_RATIO, FLOW_COMBO_TIERS, HOURGLASS_THAW_WARN_S, IDLE_HINT_DELAY_MS, IMPACT_TIER_BIG_MIN, IRON_STAGE1_MS, LOCATE_HINT_RECT, PANORAMA_SHOW_DELTA, POWERUP_BUY_DENIED_HINT, POWERUP_CAST_FREEZE_MAX_PER_LEVEL, POWERUP_CAST_FREEZE_S, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SMART_URGENT_FREE_SLOTS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_BASE_SLOTS, TRAY_COLS, URGENT_VISUAL_HYSTERESIS_S, visualUrgentThresholdSec, trayLayout, arcRangeOfLevel, bgmClipForTier, calmSecondsFor, clockTierMultiplier, computeClearStars, computeFlowBeatPoints, computeNormalLevelScore, flowComboMultiplierForTier, flowComboTierForStreak, flowComboWindowForTier, gridLayoutFor, hourglassFreezeSeconds, hitGridCell, isBossLevelId, levelDifficultyMultiplier, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeCadenceForBatch, placeVolumeForRate, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type AllPowerupType, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupLevel, type PowerupType, validatedSprintTime } from '../config/tuning.js';
+import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_DAILY_LIMIT, ASSIST_AD_EXHAUSTED_HINT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_TRAY_LAND, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL, AUDIO_TRAY_LAND_FIRST_RATE, AUDIO_TRAY_LAND_LAST_RATE, AUDIO_TRAY_LAND_MIN_INTERVAL, DEFAULT_TUNING, DESIGN_H, DESIGN_W, ERROR_HINT_BLIND_STREAK, ERROR_HINT_WRONG_STREAK, FLOW_COMBO_BONUS_SEC_LV3, FLOW_COMBO_BONUS_SEC_LV4, FLOW_COMBO_MILESTONE_BONUS_SEC, FLOW_COMBO_MILESTONE_STEP, FLOW_COMBO_RETRIEVE_EXTEND_RATIO, FLOW_COMBO_TIERS, HOURGLASS_THAW_WARN_S, IDLE_HINT_DELAY_MS, IMPACT_TIER_BIG_MIN, IRON_STAGE1_MS, LOCATE_HINT_RECT, PANORAMA_SHOW_DELTA, POWERUP_BUY_DENIED_HINT, POWERUP_CAST_FREEZE_MAX_PER_LEVEL, POWERUP_CAST_FREEZE_S, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SMART_URGENT_FREE_SLOTS, STAGE_BONUS_TIME, TRAY_BASE_SLOTS, TRAY_COLS, URGENT_VISUAL_HYSTERESIS_S, visualUrgentThresholdSec, trayLayout, arcRangeOfLevel, bgmClipForTier, calmSecondsFor, clockTierMultiplier, computeClearStars, computeFlowBeatPoints, computeNormalLevelScore, flowComboMultiplierForTier, flowComboTierForStreak, flowComboWindowForTier, gridLayoutFor, hourglassFreezeSeconds, hitGridCell, isBossLevelId, levelDifficultyMultiplier, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeCadenceForBatch, placeVolumeForRate, reviveBonusFor, stageParamsFor, tierSecondsFor, trayPreviewFits, type AllPowerupType, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupLevel, type PowerupType, validatedSprintTime } from '../config/tuning.js';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices.js';
 import { difficultyOf } from './difficulty.js';
 import {
@@ -180,6 +180,7 @@ import { PanelRouter } from './beads-game/panel-router.js';
 import { HudRouter } from './beads-game/hud-router.js';
 import { BoardTapRouter, type BoardAnchor } from './beads-game/board-tap-router.js';
 import { ControlMap } from './beads-game/control-map.js';
+import { SolverFxController, recordSolverLand, type SolverFxQueue } from './beads-game/solver-fx-queue.js';
 
 // #region module-types-constants 模块级类型与常量
 /**
@@ -260,33 +261,6 @@ function warnUnregisteredSkin(id: string): void {
 /** **测试专用**：复位皮肤导入一次性告警门（生产不调）。 */
 export function resetSkinImportWarnings(): void {
   warnedUnregisteredSkin = false;
-}
-
-/**
- * G2′ `vfx_solver_restore` 队列槽（WXG-T-150 / `assets-spec §1.6.2a`）。
- *
- * 命名成单独类型（而非内联）是为了给相 B 的执行入口 `_solveMisplaced` 一个
- * **可空**形参：`null` = 手动路径（走 G1 单槽门），非空 = 解环器路径（进队列）。
- */
-interface SolverFxQueue {
-  /** 序列内已推进的毫秒。 */
-  elapsedMs: number;
-  /** `solverSequenceMs(count)` ⇒ 快照标量的分母（单一真源在 tuning）。 */
-  totalMs: number;
-  /** 点名颗数（= `cellRows` 有效长度）。 */
-  count: number;
-  /** 下一颗待执行的序号（`while` 追帧用）。 */
-  step: number;
-  /** 实际归位成功的颗数（序列末过关判定与零归位警告用）。 */
-  solved: number;
-  readonly cellRows: number[];
-  readonly cellCols: number[];
-  landCount: number;
-  readonly landRows: number[];
-  readonly landCols: number[];
-  readonly landSteps: number[];
-  /** `[WXG-T-1290 · spec §3.4]` 点名道具种（`_armSolverFx` 传入；`randomRestore` 驱动筛豆微晃）。 */
-  kind?: 'windowRestore' | 'randomRestore';
 }
 
 /** 结算面板选项两档常量（命中/按下态每帧查表 ⇒ ⛔ 不逐次造对象）。 */
@@ -513,9 +487,10 @@ export class BeadsGame {
    * 归位延后到相 A 200ms 之后」⇒ `powerup:used` 只点名，`bead:placed` / 过关判定
    * 都推到各自到点的那一帧。
    *
-   * 数组定长预分配（`SOLVER_MAX_CELLS` / ×2），逐帧只写值（热路径零分配）。
+   * 数组定长预分配（`SOLVER_MAX_CELLS` / ×2），逐帧只写值（热路径零分配）——已抽至
+   * `beads-game/solver-fx-queue.ts`（`SolverFxController`），本类仅持控制器引用。
    */
-  private _solverFx: SolverFxQueue | null = null;
+  private readonly _solverFx: SolverFxController;
   /** 庆祝放完后待开的结算面板（避免离场后残留门在别的相位把面板掀开）。 */
   private _clearPanelPending = false;
   /** 珠色守恒哨兵（T-244 二十二批）：状态与比对全在协作类里，见 `./beads-game/bead-conservation.ts`。 */
@@ -1128,7 +1103,7 @@ export class BeadsGame {
       get settings() { return self._settings; },
       get fx() { return self._fx; },
       get input() { return self._input; },
-      get solverFx() { return self._solverFx; },
+      get solverFx() { return self._solverFx.current; },
       get boardSelected() { return self._boardSelected; },
       get clearCoins() { return self._clearCoins; },
       // `[WXG-T-1191]` 2× 领豆钮与试用珠面投影源（真源 getter 回指本类，⛔ 第二份状态）。
@@ -1191,6 +1166,14 @@ export class BeadsGame {
       get flowAuraActive() { return self._mode === 'normal' && self._flowAuraArmed; },
       get flowAuraGraduated() { return self._mode === 'normal' && self._flowAuraArmed && self._apprenticeRank >= 4; },
     };
+    this._solverFx = new SolverFxController({
+      get phase() { return self._machine.current; },
+      get mode() { return self._mode; },
+      solveMisplaced(row, col, fx, step) { return self._solveMisplaced(row, col, fx, step); },
+      isGridComplete() { return self._grid.isComplete(); },
+      completeStage() { self._completeStage(); },
+      transitionToClear() { self._machine.transition('level-clear'); },
+    });
     this._settings = new GameSettings({
       get save() { return self._save; },
       get services() { return self._services; },
@@ -2162,7 +2145,7 @@ export class BeadsGame {
     this._board.step(dt);
     // G2′ 相 B 到点动手：**先于**面板与表现层步进，因为本步会写棋盘并可能达成过关
     // （`cleared-priority`，core-loop §2.2.2 ⇒ 完成判定排在同一帧的事件之后）。
-    this._stepSolverFx(dt);
+    this._solverFx.step(dt);
     this._fx.stepLandings(dt); // [T-244] 组落座 + 托盘进珠：表现层（非 PLAYING 作废）
     // Panel animation is presentation, not gameplay: it keeps running while the
     // world is frozen so the enter/exit ramp never stalls (ux-spec §5).
@@ -2173,7 +2156,7 @@ export class BeadsGame {
     this._rankPanel.update(dt * 1000); // 好友榜面板：表现层，不随相位冻结
     this._failModal.update(dt * 1000); // `[WXG-T-1222]` 包 3：fail 弹窗 Q 弹时钟（表现层）
     this._buyConfirmModal.update(dt * 1000); // `[WXG-T-1222]` 包 3：购买确认 Q 弹时钟（表现层）
-    this._fx.stepPresentation(dt, this._solverFx !== null); // 连击 / 脉冲 / 抬起 / 反馈计时（表现层，不冻结）
+    this._fx.stepPresentation(dt, this._solverFx.active); // 连击 / 脉冲 / 抬起 / 反馈计时（表现层，不冻结）
     // `[WXG-T-994]` 轻提示 TTL（表现层，不冻结；0 = 常驻提示，等待既有清点）。
     if (this._powerupHint !== '') {
       this._hintElapsedMs += dt * 1000;
@@ -3256,7 +3239,7 @@ export class BeadsGame {
    * 道具**生效腿**（免费与购买共用，唯一点名落地处）。
    *
    * G2′（用户 2026-09-17 裁定「甲」）：本帧**只点名不动手** —— 相 A 200ms 闪环期间棋盘保持原样，
-   * `bead:placed` 与过关判定全部推到相 B 各自到点的那一帧（`_stepSolverFx`）。
+   * `bead:placed` 与过关判定全部推到相 B 各自到点的那一帧（`SolverFxController.step`）。
    * 事件载荷 = 点名格（§1.6.2a「affectedCells = 预警高亮的格」）+ `trayRestore` 的
    * `traySlots`（§2.4 托盘清空信号）；音频派发（S6）零变化。
    *
@@ -3306,7 +3289,7 @@ export class BeadsGame {
     // `[WXG-T-1358 · T-Fix-02]` `_execTrayPlan` 返回本批是否触发通关/过 stage：冲刺模式
     // 同步切入下一 Stage 会装入全新未完成棋盘，不能再用 `!this._grid.isComplete()` 判通关。
     const trayCompleted = outcome.trayPlan ? this._execTrayPlan(outcome.trayPlan) : false;
-    if (!outcome.trayPlan) this._armSolverFx(outcome.affectedCells, outcome.type);
+    if (!outcome.trayPlan) this._solverFx.arm(outcome.affectedCells, outcome.type);
     // `[WXG-T-1358 · spec §2.2]` 扫豆刷 Lv2/Lv3 额外直归（⛔ 不塞入 `_execTrayPlan` 破坏守恒）：
     // 归位批同步完结后再从最新错位珠点名，交既有 G2′ 队列落地；Lv1 零额外调用 / 零 RNG。
     if (
@@ -3321,7 +3304,7 @@ export class BeadsGame {
         outcome.trayBonusCount,
         preferredColors,
       );
-      this._armSolverFx(bonusCells, 'trayRestore');
+      this._solverFx.arm(bonusCells, 'trayRestore');
     }
     // `[WXG-T-1356 · spec §2.4-2 I-5]` 演出短冻结：扫豆刷 / 窗口刷生效同帧 ⇒ 0.8s 演出窗
     // （暂停连击衰减与倒计时显示；⛔ 不停主钟、不进 `_freezeTotalSec` ⇒ 无需判星补偿）；
@@ -3374,7 +3357,7 @@ export class BeadsGame {
       this._emit('bead:placed', { row: m.targetRow, col: m.targetCol, colorIdx: bead, slot: m.slot });
       this._conservation.check('trayRestore 归位');
     }
-    // 同帧可能达成零错位 ⇒ cleared-priority（与 _stepSolverFx 序列末同判例）。
+    // 同帧可能达成零错位 ⇒ cleared-priority（与 SolverFxController.step 序列末同判例）。
     const completed = this._grid.isComplete();
     if (completed) {
       if (this._mode === 'sprint') this._completeStage();
@@ -3601,12 +3584,7 @@ export class BeadsGame {
       this._fx.armPlace(row, col); // G1 落座回弹（表现层，不影响裁决）
       return;
     }
-    const i = fx.landCount;
-    if (i >= fx.landRows.length) return;
-    fx.landRows[i] = row;
-    fx.landCols[i] = col;
-    fx.landSteps[i] = step;
-    fx.landCount = i + 1;
+    recordSolverLand(fx, step, row, col);
   }
   // #endregion
 
@@ -4895,7 +4873,7 @@ export class BeadsGame {
     this._beadLod = nextBeadLod(this._layout.cell, this._beadLod);
     this._boardSelected = null; // 换关 ⇒ 旧 board 锚指向的格已不存在
     this._cancelSmartSelect(); // [WXG-T-1151 · spec §3.4] 换关 / 重试 ⇒ 作废挂起软切入
-    this._solverFx = null; // 换关 / 重试 ⇒ 作废在途的 G2′ 队列
+    this._solverFx.reset(); // 换关 / 重试 ⇒ 作废在途的 G2′ 队列
     this._fx.resetForLevel();
     // `[WXG-T-1359 · spec §2.4/§3.1]` 学徒阶（rank >= 1）普通关新局 ⇒ 武装 1.5s 开局轻飘暖木小标。
     // `[WXG-T-1362 · spec §2.3-3]` 灵光激活普通关同样武装（灵光文案优先于学徒阶文案）。
@@ -6952,81 +6930,6 @@ export class BeadsGame {
     const cell = this._grid.cell(row, col);
     if (!cell || cell.void) return; // §1.6.7 非触发集：越界 / `.` 外形格
     if (this._fx.armDenied(row, col)) this._sfx(AUDIO_CLIP_DENIED);
-  }
-
-  /**
-   * G2′ 起播（`assets-spec §1.6.2a`）：`usePowerup` 只点名，本方法建队列。
-   * 数组**一次性定长**分配（`SOLVER_MAX_CELLS` / ×2）⇒ 逐帧只写值。
-   * 非每帧路径（道具点击帧）⇒ 允许分配。
-   */
-  private _armSolverFx(
-    cells: readonly { row: number; col: number }[],
-    type?: PowerupType,
-  ): void {
-    const n = cells.length < SOLVER_MAX_CELLS ? cells.length : SOLVER_MAX_CELLS;
-    if (n === 0) return; // `empty`/`invalid` 已由调用方早退；防御性不建空序列
-    const cellRows = new Array<number>(SOLVER_MAX_CELLS).fill(-1);
-    const cellCols = new Array<number>(SOLVER_MAX_CELLS).fill(-1);
-    for (let i = 0; i < n; i++) {
-      cellRows[i] = cells[i]!.row;
-      cellCols[i] = cells[i]!.col;
-    }
-    this._solverFx = {
-      elapsedMs: 0,
-      totalMs: solverSequenceMs(n),
-      count: n,
-      step: 0,
-      solved: 0,
-      cellRows,
-      cellCols,
-      landCount: 0,
-      landRows: new Array<number>(SOLVER_MAX_CELLS * 2).fill(-1),
-      landCols: new Array<number>(SOLVER_MAX_CELLS * 2).fill(-1),
-      landSteps: new Array<number>(SOLVER_MAX_CELLS * 2).fill(-1),
-      // `[WXG-T-1290 · spec §3.4]` 点名道具种（仅 windowRestore / randomRestore 经本队列；其余 undefined）。
-      kind: type === 'windowRestore' || type === 'randomRestore' ? type : undefined,
-    };
-  }
-
-  /**
-   * G2′ 推进（相 A → 相 B）。**不是表现层步进**（与 `FeedbackFx.stepPresentation` / `FeedbackFx.stepPresentation` 的
-   * 「不被 PAUSED 冻结」判例相反）：
-   *  - `paused` ⇒ **冻结不作废**（道具已扣次，不该因一次暂停丢掉归位）；
-   *  - 其他非 `playing` 相位（过关 / 失败 / 面板）⇒ 作废队列，不再动棋盘；
-   *  - 逐颗执行按到点时刻 `SOLVER_HINT_MS + SOLVER_STAGGER_MS × step`，`while` 追帧
-   *    （大 dt / 后台回前的多帧补齐 ⇒ 不会漏执行）；
-   *  - 过关判定排在**序列末**（整条落座动画放完才进 G4 庆祝，裁定 1 同族）。
-   */
-  private _stepSolverFx(dt: number): void {
-    const fx = this._solverFx;
-    if (!fx) return;
-    const phase = this._machine.current;
-    if (phase === 'paused') return;
-    if (phase !== 'playing') {
-      this._solverFx = null;
-      return;
-    }
-    fx.elapsedMs += Math.max(0, dt) * 1000;
-    while (fx.step < fx.count) {
-      if (fx.elapsedMs < SOLVER_HINT_MS + SOLVER_STAGGER_MS * fx.step) break;
-      // 预警窗口内玩家可能已自行取走该珠 ⇒ 静默跳过（不警告、不补动画）。
-      if (this._solveMisplaced(fx.cellRows[fx.step]!, fx.cellCols[fx.step]!, fx, fx.step)) {
-        fx.solved++;
-      }
-      fx.step++;
-    }
-    if (fx.elapsedMs < fx.totalMs) return;
-    this._solverFx = null;
-    if (fx.solved === 0) {
-      // 点名却无一可归位（几何上不应发生，除非玩家刚好全取走）⇒ 记警告供回归排查。
-      console.warn(`[beads] S6 解环器点名 ${fx.count} 格、实际归位 0 格`);
-      return;
-    }
-    // 归位后可能达成零错位 ⇒ cleared-priority（core-loop §2.2.2）。
-    if (this._grid.isComplete()) {
-      if (this._mode === 'sprint') this._completeStage();
-      else this._machine.transition('level-clear');
-    }
   }
 
   /**

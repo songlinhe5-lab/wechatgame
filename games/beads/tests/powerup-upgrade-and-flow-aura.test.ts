@@ -82,7 +82,7 @@ interface GamePrivates {
     openingHintDelayMs: number | null;
     hintStyleTier: string;
   };
-  _solverFx: { readonly count: number } | null;
+  _solverFx: { readonly current: { readonly count: number } | null };
   _powerups: PowerupSystem;
 }
 const priv = (h: Harness): GamePrivates => h.game as unknown as GamePrivates;
@@ -505,7 +505,7 @@ describe('S4 trayRestore：Lv1 零额外 RNG + Lv2/Lv3 双避让与额外直归 
     setupTrayBoard(h1);
     const rngBefore = h1.services.rng.state;
     expect(h1.game.usePowerup('trayRestore')).toBe(true);
-    expect(priv(h1)._solverFx).toBeNull();
+    expect(priv(h1)._solverFx.current).toBeNull();
     expect(h1.services.rng.state).toBe(rngBefore);
     expect(h1.game.grid.misplacedCount).toBe(4);
     expect(h1.game.phase).toBe('playing');
@@ -515,7 +515,7 @@ describe('S4 trayRestore：Lv1 零额外 RNG + Lv2/Lv3 双避让与额外直归 
     setupTrayBoard(h2);
     h2.game.setPowerupLevels({ trayRestore: 2 });
     expect(h2.game.usePowerup('trayRestore')).toBe(true);
-    expect(priv(h2)._solverFx?.count).toBe(1);
+    expect(priv(h2)._solverFx.current?.count).toBe(1);
     advancePastSolver(h2, 1);
     expect(h2.game.grid.misplacedCount).toBeLessThan(4);
 
@@ -524,7 +524,7 @@ describe('S4 trayRestore：Lv1 零额外 RNG + Lv2/Lv3 双避让与额外直归 
     setupTrayBoard(h3);
     h3.game.setPowerupLevels({ trayRestore: 3 });
     expect(h3.game.usePowerup('trayRestore')).toBe(true);
-    expect(priv(h3)._solverFx?.count).toBe(2);
+    expect(priv(h3)._solverFx.current?.count).toBe(2);
   });
 
   it('托盘清完即通关 ⇒ 不额外调 bonus（Lv3 亦零 _armSolverFx）', () => {
@@ -534,7 +534,7 @@ describe('S4 trayRestore：Lv1 零额外 RNG + Lv2/Lv3 双避让与额外直归 
     const rngBefore = h.services.rng.state;
     expect(h.game.usePowerup('trayRestore')).toBe(true);
     expect(h.game.phase).toBe('level-clear');
-    expect(priv(h)._solverFx).toBeNull();
+    expect(priv(h)._solverFx.current).toBeNull();
     expect(h.services.rng.state).toBe(rngBefore);
   });
 
@@ -587,7 +587,7 @@ describe('S4 trayRestore：Lv1 零额外 RNG + Lv2/Lv3 双避让与额外直归 
     expect(h.game.usePowerup('trayRestore')).toBe(true);
     expect(seeded).toBe(true);
     expect(h.game.stageIndex).toBe(1);
-    expect(priv(h)._solverFx).toBeNull();
+    expect(priv(h)._solverFx.current).toBeNull();
     expect(h.game.grid.misplacedCount).toBe(2);
 
     advancePastSolver(h, 2);

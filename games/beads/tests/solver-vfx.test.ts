@@ -11,7 +11,7 @@
  *   ③ 观感 = 命令层（相 A 状态环、T-148 白环的 clamp 几何与点名期退让）。
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { RenderModelBuilder, type DrawCommand, type RectCommand } from '@wxgame/framework';
 import {
   BEAD_CELL,
@@ -34,7 +34,12 @@ import {
   type Harness,
 } from './helpers.js';
 import { pausePanelLayout } from '../src/systems/pause-panel.js';
-import type { BeadsSnapshot } from '../src/game/state.js';
+import type { BeadsPhase, BeadsSnapshot, GameMode } from '../src/game/state.js';
+import {
+  SolverFxController,
+  recordSolverLand,
+  type SolverFxHost,
+} from '../src/game/beads-game/solver-fx-queue.js';
 
 /** 暂停面板「继续」按钮中点（同 `in-level-snapshot.test.ts` 判例：走真链退出 PAUSED）。 */
 function tapResume(h: Harness): void {
@@ -303,5 +308,181 @@ describe('G2′ 观感 · 相 A 状态环（T-148 白环已随 WXG-T-165 真机�
     expect(strokesAt(without, snap, row, col).filter((c) => c.stroke === DEFAULT_PALETTE.slotBorder))
       .toHaveLength(1);
     expect(countRects(withMotion)).toBe(countRects(without)); // 相 A 期 D1 零增减
+  });
+});
+
+// ─────────────────────────────── ④ SolverFxController 独立单测（Wave B4a）
+
+function makeSolverHost(opts: {
+  phase?: BeadsPhase;
+  mode?: GameMode;
+  gridComplete?: boolean;
+  solveResult?: boolean;
+} = {}) {
+  const state = {
+    phase: (opts.phase ?? 'playing') as BeadsPhase,
+    mode: (opts.mode ?? 'normal') as GameMode,
+    gridComplete: opts.gridComplete ?? false,
+    solveResult: opts.solveResult ?? true,
+    calls: [] as { row: number; col: number; step: number }[],
+    completeStage: 0,
+    transitionToClear: 0,
+  };
+  const host: SolverFxHost = {
+    get phase() { return state.phase; },
+    get mode() { return state.mode; },
+    solveMisplaced(row, col, _fx, step) {
+      state.calls.push({ row, col, step });
+      return state.solveResult;
+    },
+    isGridComplete() { return state.gridComplete; },
+    completeStage() { state.completeStage += 1; },
+    transitionToClear() { state.transitionToClear += 1; },
+  };
+  return { state, ctrl: new SolverFxController(host) };
+}
+
+describe('SolverFxController 独立单测（Wave B4a · WXG-T-1378）', () => {
+  it('arm 空列表早退：不建队列、不激活', () => {
+    const { ctrl } = makeSolverHost();
+    ctrl.arm([]);
+    expect(ctrl.current).toBeNull();
+    expect(ctrl.active).toBe(false);
+  });
+
+  it('arm 定长缓冲：截断到 SOLVER_MAX_CELLS、未用槽为 -1、kind 仅透传 windowRestore/randomRestore', () => {
+    const { ctrl } = makeSolverHost();
+    const many = Array.from({ length: SOLVER_MAX_CELLS + 5 }, (_, i) => ({ row: 0, col: i }));
+    ctrl.arm(many, 'windowRestore');
+    const fx = ctrl.current!;
+    expect(fx.count).toBe(SOLVER_MAX_CELLS);
+    expect(fx.totalMs).toBe(solverSequenceMs(SOLVER_MAX_CELLS));
+    expect(fx.cellRows).toHaveLength(SOLVER_MAX_CELLS);
+    expect(fx.cellCols).toHaveLength(SOLVER_MAX_CELLS);
+    expect(fx.cellRows[SOLVER_MAX_CELLS - 1]).toBe(0);
+    expect(fx.cellCols[SOLVER_MAX_CELLS - 1]).toBe(SOLVER_MAX_CELLS - 1);
+    expect(fx.landRows).toHaveLength(SOLVER_MAX_CELLS * 2);
+    expect(fx.landRows.every((v) => v === -1)).toBe(true);
+    expect(fx.kind).toBe('windowRestore');
+
+    ctrl.arm([{ row: 1, col: 2 }, { row: 3, col: 4 }]);
+    expect(ctrl.current!.cellRows[0]).toBe(1);
+    expect(ctrl.current!.cellRows[1]).toBe(3);
+    expect(ctrl.current!.cellRows[2]).toBe(-1);
+    expect(ctrl.current!.cellCols[2]).toBe(-1);
+    expect(ctrl.current!.kind).toBeUndefined();
+
+    ctrl.arm([{ row: 0, col: 0 }], 'randomRestore');
+    expect(ctrl.current!.kind).toBe('randomRestore');
+    ctrl.arm([{ row: 0, col: 0 }], 'trayRestore');
+    expect(ctrl.current!.kind).toBeUndefined();
+  });
+
+  it('paused 冻结不作废：不推进、仍 active，恢复 playing 后继续推进', () => {
+    const { ctrl, state } = makeSolverHost();
+    ctrl.arm([{ row: 0, col: 0 }]);
+    state.phase = 'paused';
+    ctrl.step(1);
+    expect(ctrl.active).toBe(true);
+    expect(ctrl.current!.elapsedMs).toBe(0);
+    expect(state.calls).toHaveLength(0);
+    state.phase = 'playing';
+    ctrl.step(s(SOLVER_HINT_MS + EPS_MS));
+    expect(state.calls).toHaveLength(1);
+  });
+
+  it('非 playing 相位作废队列：不动棋盘、不发告警', () => {
+    for (const phase of ['boot', 'level-clear', 'game-over', 'finish'] as BeadsPhase[]) {
+      const { ctrl, state } = makeSolverHost();
+      ctrl.arm([{ row: 0, col: 0 }], 'randomRestore');
+      state.phase = phase;
+      const warn = vi.spyOn(console, 'warn');
+      ctrl.step(10);
+      expect(ctrl.active).toBe(false);
+      expect(ctrl.current).toBeNull();
+      expect(state.calls).toHaveLength(0);
+      expect(warn).not.toHaveBeenCalled();
+      warn.mockRestore();
+    }
+  });
+
+  it('大 dt while 追帧：一帧内按到点顺序执行全部点名格', () => {
+    const { ctrl, state } = makeSolverHost();
+    ctrl.arm([{ row: 1, col: 2 }, { row: 3, col: 4 }, { row: 5, col: 6 }]);
+    ctrl.step(10);
+    expect(state.calls).toEqual([
+      { row: 1, col: 2, step: 0 },
+      { row: 3, col: 4, step: 1 },
+      { row: 5, col: 6, step: 2 },
+    ]);
+    expect(ctrl.active).toBe(false);
+  });
+
+  it('solved === 0 ⇒ 序列末 console.warn 原文并保持不作废过关', () => {
+    const { ctrl, state } = makeSolverHost({ solveResult: false, gridComplete: true });
+    ctrl.arm([{ row: 0, col: 0 }, { row: 1, col: 1 }], 'randomRestore');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    ctrl.step(10);
+    expect(warn).toHaveBeenCalledWith('[beads] S6 解环器点名 2 格、实际归位 0 格');
+    expect(ctrl.active).toBe(false);
+    expect(state.completeStage).toBe(0);
+    expect(state.transitionToClear).toBe(0);
+    warn.mockRestore();
+  });
+
+  it('序列末过关：sprint ⇒ completeStage，normal ⇒ transitionToClear；未完成不触发', () => {
+    const sprint = makeSolverHost({ mode: 'sprint', gridComplete: true });
+    sprint.ctrl.arm([{ row: 0, col: 0 }]);
+    sprint.ctrl.step(10);
+    expect(sprint.state.completeStage).toBe(1);
+    expect(sprint.state.transitionToClear).toBe(0);
+
+    const normal = makeSolverHost({ mode: 'normal', gridComplete: true });
+    normal.ctrl.arm([{ row: 0, col: 0 }]);
+    normal.ctrl.step(10);
+    expect(normal.state.completeStage).toBe(0);
+    expect(normal.state.transitionToClear).toBe(1);
+
+    const notComplete = makeSolverHost({ gridComplete: false });
+    notComplete.ctrl.arm([{ row: 0, col: 0 }]);
+    notComplete.ctrl.step(10);
+    expect(notComplete.state.completeStage).toBe(0);
+    expect(notComplete.state.transitionToClear).toBe(0);
+    expect(notComplete.ctrl.active).toBe(false);
+  });
+
+  it('reset 清空队列，之后 step 无操作', () => {
+    const { ctrl, state } = makeSolverHost();
+    ctrl.arm([{ row: 0, col: 0 }]);
+    expect(ctrl.active).toBe(true);
+    ctrl.reset();
+    expect(ctrl.current).toBeNull();
+    expect(ctrl.active).toBe(false);
+    ctrl.step(10);
+    expect(state.calls).toHaveLength(0);
+  });
+
+  it('recordSolverLand 写入 land* 并在越界时静默丢弃', () => {
+    const { ctrl } = makeSolverHost();
+    ctrl.arm([{ row: 0, col: 0 }]);
+    const fx = ctrl.current!;
+    const cap = fx.landRows.length;
+    recordSolverLand(fx, 0, 2, 3);
+    recordSolverLand(fx, 1, 4, 5);
+    expect(fx.landCount).toBe(2);
+    expect(fx.landRows[0]).toBe(2);
+    expect(fx.landCols[0]).toBe(3);
+    expect(fx.landSteps[0]).toBe(0);
+    expect(fx.landRows[1]).toBe(4);
+    expect(fx.landCols[1]).toBe(5);
+    expect(fx.landSteps[1]).toBe(1);
+
+    for (let i = fx.landCount; i < cap; i++) recordSolverLand(fx, i, 8, 9);
+    expect(fx.landCount).toBe(cap);
+    expect(fx.landRows[cap - 1]).toBe(8);
+    expect(() => recordSolverLand(fx, 99, 7, 7)).not.toThrow();
+    expect(fx.landCount).toBe(cap);
+    expect(fx.landRows[cap - 1]).toBe(8);
+    expect(fx.landRows[cap - 2]).toBe(8);
   });
 });
