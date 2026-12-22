@@ -10,6 +10,7 @@ import { SKINS_CARD_H, TOUCH_MIN } from '../config/tuning.js';
 import { computeDialogLayout } from '../config/tuning/dialog.js';
 import { skinHallStyleIds } from '../config/bead-styles/registry.js';
 import { registeredSkins } from '../config/skins/registry.js';
+import { registeredVfxThemes } from '../config/vfx-themes.js';
 import type { SkinsTabKind } from './meta-types.js';
 import type { SettingsBox } from './settings-content.js';
 
@@ -46,6 +47,7 @@ export function skinConfirmPlate(): SettingsBox {
 
 /** 当前页签的条目总数。 */
 function skinsItemCount(tab: SkinsTabKind): number {
+    if (tab === 'vfx-tray') return registeredVfxThemes().length;
     return tab === 'table-mat' ? registeredSkins().length : skinHallStyleIds().length;
 }
 
@@ -61,6 +63,18 @@ export function skinsTabBoxes(content: SettingsBox): readonly [SettingsBox, Sett
     return [
         { x: content.x, y, w, h: SKINS_TAB_H },
         { x: content.x + w + SKINS_TAB_GAP, y, w, h: SKINS_TAB_H },
+    ];
+}
+
+/** `[WXG-T-1357]` 内容区顶部三页签盒（等宽 gap=10，topPad 8 / tabH 56；`skinsTabBoxes` 保持 2-tuple 不动）。 */
+export function skins3TabBoxes(content: SettingsBox): readonly [SettingsBox, SettingsBox, SettingsBox] {
+    const gap = 10;
+    const w = (content.w - gap * 2) / 3;
+    const y = content.y + content.h - SKINS_TAB_TOP_PAD - SKINS_TAB_H;
+    return [
+        { x: content.x, y, w, h: SKINS_TAB_H },
+        { x: content.x + w + gap, y, w, h: SKINS_TAB_H },
+        { x: content.x + (w + gap) * 2, y, w, h: SKINS_TAB_H },
     ];
 }
 

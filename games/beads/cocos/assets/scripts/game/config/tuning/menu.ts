@@ -1262,3 +1262,29 @@ export const SHOP_CAT_SCENE_BOXES = Object.freeze({
   galleryEmpty: { w: 144, h: 144, insetRight: 8, insetBottom: 12 },
   poster: { x: 486, y: 24, w: 120, h: 120 }, // 640×512 y-up: 512 - 368 - 120 = 24
 } as const);
+
+// ─────────── [WXG-T-1357 · spec §2.2] 光效主题买断价与 S12 良工 9 折券常量
+/**
+ * Wave 4 程序化光效主题与托盘皮肤买断价（[非冻结·playtest 可调参位]，同 `SKIN_PRICES_COINS` 先例）。
+ * 总池 = 350 + 500 + 700 + 900 = 2450 豆；默认档 `classic` 走存档初值免费拥有。
+ */
+export const VFX_THEME_PRICES_COINS: Readonly<Record<string, number>> = Object.freeze({
+    'warm-wood-origin': 350,
+    'window-sakura': 500,
+    'celadon-ripple': 700,
+    'gold-stardust': 900,
+});
+
+/** S12 良工阶门槛：累计解锁手艺印章数 ≥ 8 自动幂等发放 1 张装扮 9 折券。 */
+export const STAMP_CRAFTSMAN_THRESHOLD = 8;
+/** S12 良工装扮 9 折券折率（实付 = Math.floor(price * 0.90)）。 */
+export const STAMP_DISCOUNT_RATE = 0.9;
+/** S12 装扮 9 折券持有上限（防异常存档溢出）。 */
+export const STAMP_DISCOUNT_TICKET_MAX = 99;
+
+/** 纯函数：计算装扮买断实付豆数（不适用/非正数时安全回落）。 */
+export function discountedCosmeticPrice(price: number, useTicket: boolean): number {
+    if (!Number.isFinite(price) || price <= 0) return 0;
+    const base = Math.floor(price);
+    return useTicket ? Math.floor(base * STAMP_DISCOUNT_RATE) : base;
+}

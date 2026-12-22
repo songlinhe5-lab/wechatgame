@@ -369,6 +369,8 @@ describe('S9 pause & settings', () => {
       beadSize: 'full',
       // EP12-S8：本腿未触 cycle-skin ⇒ 皮肤 id 保持默认肤（逐字段降级同判例）。
       skinId: 'warm-paper',
+      // [WXG-T-1357] 本腿未触光效托盘 ⇒ 主题 id 保持经典原木默认。
+      vfxThemeId: 'classic',
     });
 
     // Relaunch on the same storage → both toggles echo back.

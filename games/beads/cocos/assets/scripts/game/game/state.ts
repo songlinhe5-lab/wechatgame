@@ -35,6 +35,7 @@ import {
   type PowerupType,
 } from '../config/tuning';
 import { DEFAULT_SKIN_ID } from '../config/skins/registry';
+import { DEFAULT_VFX_THEME_ID } from '../config/vfx-themes';
 import type { BeadsLevelRaw } from '../config/levels-data';
 import { CLOSED_RANK_VIEW, type RankPanelView } from '../systems/rank-panel';
 import type { OnboardingStep } from '../systems/onboarding';
@@ -282,6 +283,8 @@ export interface BeadsSnapshot {
    * `save-schema::normalizeSettings` 降级为默认肤 ⇒ view 可直接消费。
    */
   skinId: string;
+  /** `[WXG-T-1357]` 整套光效主题与托盘皮肤 id（view 查 `config/vfx-themes` 渲染）。 */
+  vfxThemeId: string;
 
   /**
    * 主界面总星数 = **Σ 各关历史最高星**（`star-collect-rule.md` R6/R8，EP14-S2）。
@@ -1108,6 +1111,7 @@ function createMenuShard(): SnapshotMenu {
     beadSize: BEAD_SIZE_DEFAULT,
     // 默认肤与存档层同一真源（`registry.DEFAULT_SKIN_ID`），⛔ 不得另写字面量。
     skinId: DEFAULT_SKIN_ID,
+    vfxThemeId: DEFAULT_VFX_THEME_ID,
     starsTotal: 0,
   };
 }

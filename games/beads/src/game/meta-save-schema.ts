@@ -27,6 +27,7 @@ import {
     CRAFT_STAMPS,
     DAILY_PREP_WEEKLY_TARGET,
     ALL_POWERUP_TYPES,
+    STAMP_DISCOUNT_TICKET_MAX,
     type AllPowerupType,
     type ShopCatStyleSet,
 } from '../config/tuning.js';
@@ -38,6 +39,7 @@ import {
 } from '../systems/powerup-inventory.js';
 import { DEFAULT_BEAD_STYLE_ID } from '../config/bead-styles/registry.js';
 import { DEFAULT_SKIN_ID } from '../config/skins/registry.js';
+import { DEFAULT_VFX_THEME_ID, isRegisteredVfxThemeId } from '../config/vfx-themes.js';
 
 /**
  * 体力可持久化上界（§3.14 **v1.99** 派生式，⛔ 不进 §3 冻结表）：自然恢复永不超过
@@ -221,6 +223,12 @@ export interface BeadsMeta extends SaveDocument {
     powerupMilestoneGiftMask?: number;
     /** `[WXG-T-1356]` 老档免费额度一次性迁移门（`true` 后永不重跑；CRDT 布尔 `||`）。 */
     powerupInventoryMigrated?: boolean;
+    /** `[WXG-T-1357]` 已拥有光效主题 id（仅注册值、去重保序，强制含默认并居首；CRDT 并集）。 */
+    ownedVfxThemeIds?: string[];
+    /** `[WXG-T-1357]` S12 良工 9 折券余额（钳 `[0, STAMP_DISCOUNT_TICKET_MAX]`；CRDT LWW）。 */
+    stampDiscountTickets?: number;
+    /** `[WXG-T-1357]` S12 良工阶发券一次性门（幂等；CRDT 布尔 `||`）。 */
+    stampCraftsmanTierGranted?: boolean;
 }
 
 /** 昵称最大字符数（`[WXG-T-1265]` spec §3.1；按字符截断，不拆代理对）。 */
@@ -336,6 +344,10 @@ export function defaultBeadsMeta(): BeadsMeta {
         powerupWeeklyGrants: [],
         powerupMilestoneGiftMask: 0,
         powerupInventoryMigrated: false,
+        // `[WXG-T-1357]` 光效主题与 S12 良工 9 折券（扁平追加、不升 `META_SAVE_VERSION`）。
+        ownedVfxThemeIds: [DEFAULT_VFX_THEME_ID],
+        stampDiscountTickets: 0,
+        stampCraftsmanTierGranted: false,
     };
 }
 
@@ -389,6 +401,22 @@ function ownedIds(value: unknown, defaultId: string): string[] {
     const set = new Set(list);
     set.add(defaultId);
     return Array.from(set);
+}
+
+/**
+ * `[WXG-T-1357]` 已拥有光效主题集合：仅收已注册 `VfxThemeId`、按出现序去重保序，
+ * 并**强制 `DEFAULT_VFX_THEME_ID` 恒在首位且必在集合**（⛔ 不回收）。
+ * 仅在载入时跑（非热路径），⛔ 不得放进 `update` / `buildRenderModel`。
+ */
+function cleanOwnedVfxThemeIds(value: unknown): string[] {
+    const out: string[] = [DEFAULT_VFX_THEME_ID];
+    if (!Array.isArray(value)) return out;
+    for (const v of value) {
+        if (typeof v !== 'string' || !isRegisteredVfxThemeId(v)) continue;
+        if (v === DEFAULT_VFX_THEME_ID || out.indexOf(v) >= 0) continue;
+        out.push(v);
+    }
+    return out;
 }
 
 /** `[WXG-T-1332]` 咪豆外观双套清洗：仅认 `SHOP_CAT_STYLE_SETS` 枚举值，其余降级默认档。 */
@@ -561,6 +589,11 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
     );
     const powerupWeeklyGrants = cleanWeeklyGrants(raw['powerupWeeklyGrants']);
 
+    // `[WXG-T-1357]` 光效主题 3 字段：老档缺失回落默认，脏值逐字段降级清洗。
+    const ownedVfxThemeIds = cleanOwnedVfxThemeIds(raw['ownedVfxThemeIds']);
+    const stampDiscountTickets = Math.min(STAMP_DISCOUNT_TICKET_MAX, int(raw['stampDiscountTickets'], 0));
+    const stampCraftsmanTierGranted = flag(raw['stampCraftsmanTierGranted']);
+
     const meta: BeadsMeta = {
         version: META_SAVE_VERSION,
         // §3.14 v1.99：广告加心可突破上限 ⇒ 装载上界 = 上限 + 单日理论最大加心量
@@ -620,6 +653,10 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
         powerupWeeklyGrants,
         powerupMilestoneGiftMask: int(raw['powerupMilestoneGiftMask'], 0),
         powerupInventoryMigrated: flag(raw['powerupInventoryMigrated']),
+        // `[WXG-T-1357]` 光效主题 3 字段（不升 `META_SAVE_VERSION`）。
+        ownedVfxThemeIds,
+        stampDiscountTickets,
+        stampCraftsmanTierGranted,
     };
 
     const changed =
@@ -672,7 +709,11 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
         !sameInventory(raw['powerupInventory'], powerupInventory) ||
         !sameGrants(raw['powerupWeeklyGrants'], powerupWeeklyGrants) ||
         raw['powerupMilestoneGiftMask'] !== meta.powerupMilestoneGiftMask ||
-        raw['powerupInventoryMigrated'] !== meta.powerupInventoryMigrated;
+        raw['powerupInventoryMigrated'] !== meta.powerupInventoryMigrated ||
+        // `[WXG-T-1357]` 光效主题 3 字段对账（老档缺省 ⇒ 首次回写落中性默认）。
+        !sameIds(raw['ownedVfxThemeIds'], ownedVfxThemeIds) ||
+        raw['stampDiscountTickets'] !== meta.stampDiscountTickets ||
+        raw['stampCraftsmanTierGranted'] !== meta.stampCraftsmanTierGranted;
 
     return { meta, changed };
 }

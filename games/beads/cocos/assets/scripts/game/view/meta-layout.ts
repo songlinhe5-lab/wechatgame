@@ -11,7 +11,7 @@ import { ANNOUNCEMENTS_MENU_BTN, DAILY_MENU_BTN, DESIGN_H, DESIGN_W, GALLERY_GEO
 import { computeDialogLayout, type DialogBox, type DialogButtonCount } from '../config/tuning/dialog';
 import { settingsContentButtons, settingsContentHeight, settingsContentViewport, isSettingsAction, isToggleAction, settingsToggleHitBox } from './settings-content';
 import { SIGNIN_CALENDAR_GEO, dailyPrepCardBoxes, dailyPrepChestBox, signinCellLayout } from './signin-content';
-import { SKINS_PAGE_SIZE, skinsPagerBoxes, skinsTabBoxes, skinsTotalPages, skinCardBoxesFor } from './skins-geometry';
+import { SKINS_PAGE_SIZE, skins3TabBoxes, skinsPagerBoxes, skinsTabBoxes, skinsTotalPages, skinCardBoxesFor } from './skins-geometry';
 import { GALLERY_TAB_OFFSET, stampsPagerBoxes, stampsTotalPages } from './gallery-view';
 import type { Box, GalleryModalTab, MetaAction, MetaButton, MetaLayout, MetaOverlay, SigninModalTab, SkinConfirmMode, SkinsTabKind } from './meta-types';
 export function box(x: number, y: number, w: number, h: number): Box {
@@ -332,10 +332,11 @@ function skinsLayout(tab: SkinsTabKind = 'bead-style', page = 0): MetaLayout {
     const total = skinsTotalPages(tab);
     const p = Math.max(0, Math.min(total - 1, page | 0));
     const buttons: MetaButton[] = [];
-    const tabBoxes = skinsTabBoxes(content);
+    const tabBoxes = skins3TabBoxes(content);
     buttons.push(
         { id: 'skins-tab-bead', box: tabBoxes[0] },
         { id: 'skins-tab-mat', box: tabBoxes[1] },
+        { id: 'skins-tab-vfx', box: tabBoxes[2] },
     );
     const cards = skinCardBoxesFor(content, tab, p);
     for (let i = 0; i < cards.length; i++) {
@@ -400,9 +401,10 @@ const SKIN_CONFIRM_MODE: Record<SkinConfirmMode, { readonly count: DialogButtonC
     buy: { count: 3, ids: ['skin-confirm-cancel', 'skin-confirm-trial', 'skin-confirm-ok'] },
     equip: { count: 2, ids: ['skin-confirm-cancel', 'skin-confirm-ok'] },
     'buy-mat': { count: 2, ids: ['skin-confirm-cancel', 'skin-confirm-ok'] },
+    'buy-vfx': { count: 2, ids: ['skin-confirm-cancel', 'skin-confirm-ok'] },
 };
 /** 档位→缓存键索引（变参行数腿的数值键成分，⛔ 字符串拼接）。 */
-const SKIN_CONFIRM_MODE_INDEX: Record<SkinConfirmMode, 0 | 1 | 2> = { buy: 0, equip: 1, 'buy-mat': 2 };
+const SKIN_CONFIRM_MODE_INDEX: Record<SkinConfirmMode, 0 | 1 | 2 | 3> = { buy: 0, equip: 1, 'buy-mat': 2, 'buy-vfx': 3 };
 
 /**
  * 布局缓存数值键（装扮模式 × 页签 × 页码 × 签页签 × 换任务 × 展厅页签 × 印章页/总数；⛔ 字符串拼接，热路径零分配）。
@@ -413,7 +415,7 @@ const STAMPS_KEY_STRIDE = 4096;
 const SIGNIN_TAB_KEY_DIM = 3;
 const SIGNIN_SWAP_KEY_DIM = 9;
 const GALLERY_TAB_KEY_DIM = 3;
-const LAYOUT_KEY_SPAN = 3 * 2 * SKINS_PAGE_KEY_STRIDE
+const LAYOUT_KEY_SPAN = 4 * 3 * SKINS_PAGE_KEY_STRIDE
     * SIGNIN_TAB_KEY_DIM * SIGNIN_SWAP_KEY_DIM * GALLERY_TAB_KEY_DIM
     * STAMPS_KEY_STRIDE * STAMPS_KEY_STRIDE;
 
@@ -449,9 +451,9 @@ function layoutCacheKey(
     stampsTotalCount: number,
 ): number {
     const modeIdx = SKIN_CONFIRM_MODE_INDEX[mode];
-    const tabIdx = tab === 'table-mat' ? 1 : 0;
+    const tabIdx = tab === 'vfx-tray' ? 2 : tab === 'table-mat' ? 1 : 0;
     const p = clampKeyIndex(page, SKINS_PAGE_KEY_STRIDE - 1);
-    const skinsPart = (modeIdx * 2 + tabIdx) * SKINS_PAGE_KEY_STRIDE + p;
+    const skinsPart = (modeIdx * 3 + tabIdx) * SKINS_PAGE_KEY_STRIDE + p;
     const swapIdx = dailyPrepCanSwap ? clampSwapMask(dailyPrepSwapMask) + 1 : 0;
     const sPage = clampKeyIndex(stampsPage, STAMPS_KEY_STRIDE - 1);
     const sTotal = clampKeyIndex(stampsTotalCount, STAMPS_KEY_STRIDE - 1);

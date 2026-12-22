@@ -33,6 +33,7 @@ import {
 import { DEFAULT_SKIN, DEFAULT_SKIN_ID, registeredSkins, skinById } from '../../config/skins/registry.js';
 import type { PausePanelAction } from '../../systems/pause-panel.js';
 import { DEFAULT_BEAD_STYLE_ID, isRegisteredStyleId, registeredStyleIds } from '../../config/bead-styles/registry.js';
+import { DEFAULT_VFX_THEME_ID, isRegisteredVfxThemeId } from '../../config/vfx-themes.js';
 import type { BeadsPalette } from '../../view/palette.js';
 import type { BeadsSave, BeadsSettings } from '../save-schema.js';
 
@@ -75,6 +76,8 @@ export interface GameSettingsHost {
    * ⇒ **不设门**，行为逐字回到注入前。
    */
   ownsSkin?(skinId: string): boolean;
+  /** `[WXG-T-1357]` 光效主题买断拥有态（真源 = `MetaState.ownsVfxTheme`，缺省不设门）。 */
+  ownsVfxTheme?(vfxThemeId: string): boolean;
   onSaveWritten?(): void;
 }
 
@@ -94,6 +97,7 @@ export class GameSettings {
     beadStyle: DEFAULT_BEAD_STYLE_ID,
     beadSize: BEAD_SIZE_DEFAULT,
     skinId: DEFAULT_SKIN_ID,
+    vfxThemeId: DEFAULT_VFX_THEME_ID,
   };
 
   constructor(private readonly _host: GameSettingsHost) {}
@@ -109,6 +113,7 @@ export class GameSettings {
     // EP12-S8：皮肤 id 同批装载并换 tokens 引用（未注册 id 的读档层降级 + 渲染侧
     // `?? DEFAULT_SKIN` 最后防线双保险，T-267 mvp A4）。
     this.applySkin(s.skinId);
+    this.applyVfxTheme(s.vfxThemeId);
     this.applyAudioChannels();
   }
 
@@ -217,6 +222,22 @@ export class GameSettings {
     if (this._v.skinId === id) return;
     if (this._host.ownsSkin && !this._host.ownsSkin(id)) return;
     this.applySkin(id);
+    this.persist();
+  }
+
+  /** `[WXG-T-1357]` 光效主题 id 镜像（未注册回落默认档；纯值写入，不碰渲染状态）。 */
+  applyVfxTheme(id: string): void {
+    this._v.vfxThemeId = isRegisteredVfxThemeId(id) ? id : DEFAULT_VFX_THEME_ID;
+  }
+
+  /**
+   * `[WXG-T-1357]` 定向穿戴光效主题（同 `wearSkin` 买断门口径）：
+   * 已是当前档 / 未注册 / 未拥有（宿主给了拥有态查询）⇒ 零写档；否则写入并 `persist()` 恰 1 次。
+   */
+  wearVfxTheme(id: string): void {
+    if (this._v.vfxThemeId === id || !isRegisteredVfxThemeId(id)) return;
+    if (this._host.ownsVfxTheme && !this._host.ownsVfxTheme(id)) return;
+    this._v.vfxThemeId = id;
     this.persist();
   }
 

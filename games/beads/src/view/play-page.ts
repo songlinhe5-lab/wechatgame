@@ -253,6 +253,13 @@ import { menuBitmapReady } from './meta-widgets.js';
 import { DIALOG_CONTENT_TEXTURES } from '../config/tuning/dialog.js';
 import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../config/wood-palette.js';
 import { resolveBeadIronGlazeAlpha, resolveBeadMaterialImpact, resolveBeadSettleGlint } from '../config/bead-material-feedback.js';
+// `[WXG-T-1357 · spec §2.6]` 程序化光效主题 / 托盘皮肤注册表（只读数据表，0 PNG）。
+import {
+    DEFAULT_VFX_THEME,
+    GOLD_STARDUST_FLASH_MAX_MS,
+    vfxThemeById,
+    type VfxTheme,
+} from '../config/vfx-themes.js';
 // `[WXG-T-1359 · spec §2.2]` 对局侧表现件（纯绘制，零状态）。
 import {
     drawEndgameMultiGlow,
@@ -314,7 +321,14 @@ export function drawPlayPage(
     // ⛔ **不裁剪盘面**：上一版用 `clip(PUZZLE_BAND)` 把盘面限死在自己带内去实现「底槽压珠」，
     // 代价是盘面上下被切出一条硬直线（用户实帧一眼看出）。盘面必须完整绘制、可越出屏幕，
     // 「底槽背景盖在珠面上面」改由**绘制顺序**承担（托盘面板与槽画在盘面之后，见 `drawTray` 段）。
-    drawGrid(builder, snap, palette, inks);
+    // `[WXG-T-1357 · spec §2.6]` 只读主题取档（未注册 id 回落 classic；热路径零分配）。
+    // 经典态走既有 4 参调用（缺省 = `DEFAULT_VFX_THEME`，静态门锚定逐字不变）；非默认主题才传 `theme`。
+    const theme = vfxThemeById(snap.vfxThemeId) ?? DEFAULT_VFX_THEME;
+    if (theme.isClassic) {
+        drawGrid(builder, snap, palette, inks);
+    } else {
+        drawGrid(builder, snap, palette, inks, theme);
+    }
     // `[WXG-T-1169 · 用户 2026-12-04 裁定]` 飞行层序按**目的地**拆两路：飞进珠面的槽
     //（tray→board / board→board）画在托盘面板**之前** ⇒ 越过托盘区被面板遮住（⛔ 不得骑在底槽上）；
     // 飞进托盘的槽（board→tray）画在托盘**之后** ⇒ 骑在面板上落进坑（见下方 `flightsTray`）。
@@ -329,7 +343,11 @@ export function drawPlayPage(
     // 飞入盘面格：托盘之下（调试开关不得让已隐藏目标失去可见性 ⇒ 门在 hudOff 之外）。
     drawFlights(builder, snap, inks, false);
     if (!hudOff && (dbg & DBG_HIDE_TRAY) === 0) {
-        drawTray(builder, snap, palette, inks);
+        if (theme.isClassic) {
+            drawTray(builder, snap, palette, inks);
+        } else {
+            drawTray(builder, snap, palette, inks, theme);
+        }
         if (!replayMode) drawExpandButton(builder, snap, palette);
     }
     // [WXG-T-1149] 飞入托盘槽：盘/托之上、HUD 之下；空池直接早退 ⇒ 静态封箱零增量。
@@ -338,7 +356,11 @@ export function drawPlayPage(
         // [WXG-T-1189] 禅意局隐藏道具带（Q2=A：禁用 + 不画，防误触额度/豆）。
         if (!replayMode && (dbg & DBG_HIDE_CARDS) === 0 && snap.mode !== 'zen') drawPowerupBand(builder, snap, palette);
         drawSweep(builder, snap); // G3 道具生效扫光（§1.6.3）：叠在珠面上、面板与 HUD 之下
-        drawComboVfx(builder, snap);
+        if (theme.isClassic) {
+            drawComboVfx(builder, snap);
+        } else {
+            drawComboVfx(builder, snap, theme);
+        }
         drawTimeBonusFlies(builder, snap);
         if (!replayMode && (dbg & DBG_HIDE_TOPBAR) === 0) {
             drawHud(builder, snap, palette); // `[WXG-T-1086]` 常驻 UI 恒在最上层（压在盘面珠 / 特效之上）
@@ -412,6 +434,9 @@ function drawLevelEnterCurtain(builder: RenderModelBuilder, snap: BeadsSnapshot)
 
 /** 四角星 8 顶点 = 16 float（`number[]` 保 double 精度，`starPointsInto` 头注）。 */
 const ironStarPts: number[] = new Array(16).fill(0);
+// `[WXG-T-1357 · spec §2.6]` `gold-stardust` 金箔星尘 6 枚四角星顶点 scratch（模块级复用零分配）。
+const goldStardustStarPts: number[] = new Array(16).fill(0);
+const GOLD_STARDUST_SPARK_COUNT = 6;
 const ironBandRect: number[] = new Array(8).fill(0);
 const ironBandMid: number[] = new Array(20).fill(0);
 const ironBandOut: number[] = new Array(20).fill(0);
@@ -1581,6 +1606,7 @@ function drawGrid(
     snap: BeadsSnapshot,
     palette: BeadsPalette,
     inks: BeadInks,
+    theme: VfxTheme = DEFAULT_VFX_THEME,
 ): void {
     // G1 `vfx_fill_pop`（WXG-T-128）：包络槽在**循环外**建一次（整帧共用，同一时刻至多一颗珠在落座）。
     const pop: FillPopEnvelope = {
@@ -2641,11 +2667,11 @@ function drawGrid(
                 4,
                 k * CONFETTI_GOLDEN_ANGLE,
             );
-            builder.polygon(
-                ironStarPts,
-                { fill: withAlpha(k % 2 === 0 ? palette.clearRewardInk : palette.woodSheen, sparkleA) },
-                16,
-            );
+            // `[WXG-T-1357 · spec §2.6]` `gold-stardust` 专属窗口①：拍 4 星屑改主题色染色（经典/其余套原色）。
+            const starInk = theme.stardustFlashOnly
+                ? (k % 2 === 0 ? theme.vfxAccent : theme.vfxGlow)
+                : (k % 2 === 0 ? palette.clearRewardInk : palette.woodSheen);
+            builder.polygon(ironStarPts, { fill: withAlpha(starInk, sparkleA) }, 16);
         }
     }
     // `[WXG-T-927 / T-928 → T-1106]` 珠面描边已上移到格循环**之前**（与底图同层、珠槽/珠面之下）；
@@ -2664,7 +2690,36 @@ function drawGrid(
     }
     // `[WXG-T-1285 · spec §3.5]` J1-1/J1-2 冲击环与黄金角微星屑（格循环外 O(池) 一次）：
     // `impactCount <= 0 || reduceMotion` 早退 ⇒ 静态默认帧零新增图元（封箱零漂移红线）。
-    drawImpactEffects(builder, snap, inks, impactRingGold);
+    drawImpactEffects(builder, snap, inks, impactRingGold, theme);
+    // `[WXG-T-1357 · spec §2.6]` `gold-stardust` 专属窗口②：单色齐备光带前 `GOLD_STARDUST_FLASH_MAX_MS`（300ms）
+    // 绕盘面中心散出 6 枚确定性黄金角菱形星芒（单峰 `sin(πu)` 零往复）；`>300ms` / D1 立即 0 命令。
+    if (theme.stardustFlashOnly && !snap.reduceMotion && cwT > 0 && cwT <= GOLD_STARDUST_FLASH_MAX_MS) {
+        const flashA = Math.sin(Math.PI * (cwT / GOLD_STARDUST_FLASH_MAX_MS));
+        if (flashA > 0.005) {
+            comboBoardRectInto(snap, comboBoardRect);
+            const bcx = (comboBoardRect[0]! + comboBoardRect[2]!) / 2;
+            const bcy = (comboBoardRect[1]! + comboBoardRect[3]!) / 2;
+            const reachX = (comboBoardRect[2]! - comboBoardRect[0]!) * 0.42;
+            const reachY = (comboBoardRect[3]! - comboBoardRect[1]!) * 0.42;
+            const starR = Math.max(4, snap.gridCell * 0.34);
+            for (let k = 0; k < GOLD_STARDUST_SPARK_COUNT; k++) {
+                const ang = (k * CONFETTI_GOLDEN_ANGLE * Math.PI) / 180;
+                starPointsInto(
+                    goldStardustStarPts,
+                    bcx + Math.cos(ang) * reachX,
+                    bcy + Math.sin(ang) * reachY,
+                    starR * (0.75 + 0.35 * flashA),
+                    4,
+                    k * CONFETTI_GOLDEN_ANGLE,
+                );
+                builder.polygon(
+                    goldStardustStarPts,
+                    { fill: withAlpha(k % 2 === 0 ? theme.vfxAccent : theme.vfxGlow, flashA) },
+                    16,
+                );
+            }
+        }
+    }
 }
 
 /**
@@ -2682,8 +2737,11 @@ function drawImpactEffects(
     snap: BeadsSnapshot,
     inks: BeadInks,
     ringGoldTint: boolean,
+    theme: VfxTheme,
 ): void {
     if (snap.impactCount <= 0 || snap.reduceMotion) return;
+    // `[WXG-T-1357 · spec §2.6]` 经典态 100% 原路径；非默认主题染色（`gold-stardust` α 上限 0.45，其余 ≤ 0.65）。
+    const ringAlphaCap = theme.stardustFlashOnly ? 0.45 : 0.65;
     for (let k = 0; k < snap.impactRows.length; k++) {
         const p = snap.impactProgress[k]!;
         if (p <= 0 || p >= 1) continue;
@@ -2696,16 +2754,22 @@ function drawImpactEffects(
         const ringR = snap.gridCell * impactRingScratch.radiusRatio;
         const colorIdx = snap.impactColors[k]!;
         if (ringR > 0.5) {
-            const ringInk = ringGoldTint ? WOOD_CONTROL_INK.goldAccent : endpointOf(inks, colorIdx).lit;
+            const ringInk = theme.isClassic
+                ? (ringGoldTint ? WOOD_CONTROL_INK.goldAccent : endpointOf(inks, colorIdx).lit)
+                : (ringGoldTint ? theme.vfxGlow : theme.vfxAccent);
+            const ringA = theme.isClassic
+                ? impactRingScratch.alpha
+                : Math.min(impactRingScratch.alpha, ringAlphaCap);
             builder.circle(cx, cy, ringR, {
-                stroke: withAlpha(ringInk, impactRingScratch.alpha),
+                stroke: withAlpha(ringInk, ringA),
                 lineWidth: 2,
             });
         }
         const tier = snap.impactTiers[k]!;
-        if (tier >= 1) {
+        // `gold-stardust` 不额外喷射星屑（保持 ≤300ms 专属星尘克制语汇）。
+        if (tier >= 1 && !theme.stardustFlashOnly) {
             const sparkCount = tier >= 2 ? IMPACT_SPARK_BIG_COUNT : IMPACT_SPARK_MED_COUNT;
-            const sparkInk = endpointOf(inks, colorIdx).lit;
+            const sparkInk = theme.isClassic ? endpointOf(inks, colorIdx).lit : theme.vfxSecondary;
             for (let s = 0; s < sparkCount; s++) {
                 const ang = (s * CONFETTI_GOLDEN_ANGLE * Math.PI) / 180 + p * 0.4;
                 const dist = snap.gridCell * (0.55 + 0.45 * p);
@@ -2835,6 +2899,7 @@ function drawTray(
     snap: BeadsSnapshot,
     palette: BeadsPalette,
     inks: BeadInks,
+    theme: VfxTheme = DEFAULT_VFX_THEME,
 ): void {
     // 已解锁行数 = 当前容量 / 12（三档 12/24/48 ⇒ 1/2/4 行，§3.4 v1.83）。
     const unlockedRows = Math.ceil(snap.traySlots.length / TRAY_COLS);
@@ -2880,39 +2945,64 @@ function drawTray(
     // 改由**相机平移边界**承担（盘面底缘不得下探到托盘带；零图元，见 `drawPlayPage` 那段注）。
     // 方案 D：底槽外框 9s（实底暖木）+ 底槽内框 9s（纯色深胡桃凹槽 #5E3619），
     // 优先走 9-slice 位图 blit，缺图腿保留程序化矢量回退。
-    if (menuBitmapReady(MENU_TEXTURES.trayOuter9s)) {
-        builder.blit(MENU_TEXTURES.trayOuter9s, lay.panelX, panelBottom, lay.panelW, panelH, { fx: TRAY_OUTER_SLICE });
+    if (theme.isClassic) {
+        // 经典原木零漂移硬门：100% 现网原路径与原颜色，零新增指令。
+        if (menuBitmapReady(MENU_TEXTURES.trayOuter9s)) {
+            builder.blit(MENU_TEXTURES.trayOuter9s, lay.panelX, panelBottom, lay.panelW, panelH, { fx: TRAY_OUTER_SLICE });
+        } else {
+            drawWoodFrame9s(
+                builder,
+                lay.panelX,
+                panelBottom,
+                lay.panelW,
+                panelH,
+                UI_CONTAINER.radiusPanel,
+                3,
+                12,
+                10,
+                0.35,
+            );
+        }
     } else {
-        drawWoodFrame9s(
-            builder,
-            lay.panelX,
-            panelBottom,
-            lay.panelW,
-            panelH,
-            UI_CONTAINER.radiusPanel,
-            3,
-            12,
-            10,
-            0.35,
-        );
+        // 非默认 4 套：程序化外框出彩 + 顶部 3px 细高光条（0 PNG，不遮内容）。
+        builder.rect(lay.panelX, panelBottom, lay.panelW, panelH, {
+            fill: theme.trayOuterFrame,
+            stroke: theme.trayOuterBorder,
+            lineWidth: 2.5,
+            radius: UI_CONTAINER.radiusPanel,
+        });
+        builder.rect(lay.panelX + 8, panelBottom + panelH - 3, lay.panelW - 16, 3, {
+            fill: withAlpha(theme.trayOuterHighlight, 0.45),
+            radius: 1.5,
+        });
     }
     const innerPadX = 10;
     const innerPadTop = 10;
     const innerPadBot = 10;
     const innerH = Math.max(40, panelH - innerPadTop - innerPadBot);
-    if (menuBitmapReady(MENU_TEXTURES.trayInner9s)) {
-        builder.blit(
-            MENU_TEXTURES.trayInner9s,
-            lay.panelX + innerPadX,
-            panelBottom + innerPadBot,
-            lay.panelW - innerPadX * 2,
-            innerH,
-            { fx: TRAY_INNER_SLICE },
-        );
+    if (theme.isClassic) {
+        if (menuBitmapReady(MENU_TEXTURES.trayInner9s)) {
+            builder.blit(
+                MENU_TEXTURES.trayInner9s,
+                lay.panelX + innerPadX,
+                panelBottom + innerPadBot,
+                lay.panelW - innerPadX * 2,
+                innerH,
+                { fx: TRAY_INNER_SLICE },
+            );
+        } else {
+            builder.rect(lay.panelX + innerPadX, panelBottom + innerPadBot, lay.panelW - innerPadX * 2, innerH, {
+                fill: PLAN_D_TRAY_INNER_BG,
+                stroke: WOOD_CONTROL_INK.confirmShadow,
+                lineWidth: 2,
+                radius: 14,
+            });
+        }
     } else {
+        // 非默认 4 套：内槽哑光素底（0 PNG，无 blit）。
         builder.rect(lay.panelX + innerPadX, panelBottom + innerPadBot, lay.panelW - innerPadX * 2, innerH, {
-            fill: PLAN_D_TRAY_INNER_BG,
-            stroke: WOOD_CONTROL_INK.confirmShadow,
+            fill: theme.trayInnerWell,
+            stroke: theme.trayOuterBorder,
             lineWidth: 2,
             radius: 14,
         });
@@ -3045,6 +3135,13 @@ function drawTray(
                     //（容器内矢量 rect 会落 Graphics 通道盖住自己的 mask，见容器开 lazy 处注）。
                     trayEmptySocketOpts,
                 );
+            }
+            // `[WXG-T-1357 · spec §2.6]` 非默认主题解锁行槽位深墨细环（随 rowAlpha 渐显）。
+            if (!theme.isClassic && !dashed) {
+                builder.circle(cx, cy, TRAY_SLOT * 0.46, {
+                    stroke: withAlpha(theme.traySlotRing, 0.28),
+                    lineWidth: 1.5,
+                });
             }
             // [WXG-T-1153 · TODO-FLOW-06] Step 1 取回落点 = 最前**空槽**：呼吸蓝环
             //（[WXG-T-1173 划线] 外扩脉冲示意环已删）。
@@ -3282,6 +3379,13 @@ function drawTray(
                 });
             }
         }
+        // `[WXG-T-1357 · spec §2.6]` 非默认主题解锁行槽位深墨细环（随 rowAlpha 渐显）。
+        if (!theme.isClassic && !dashed) {
+            builder.circle(cx, cy, TRAY_SLOT * 0.46, {
+                stroke: withAlpha(theme.traySlotRing, 0.28),
+                lineWidth: 1.5,
+            });
+        }
         if (rowFaded) builder.resetAlpha();
     }
     if (rows > unlockedRows) {
@@ -3516,12 +3620,13 @@ function drawGoldStar(
     radius: number,
     alpha: number,
     rot: number,
+    accent: string = WOOD_CONTROL_INK.goldAccent,
 ): void {
     if (alpha <= 0 || radius <= 0) return;
     diamondVertsInto(comboStarVerts, cx, cy, radius, rot);
     builder.polygon(comboStarVerts, {
         fill: withAlpha(BEAD_HIGHLIGHT_HEX, alpha),
-        stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.85 * alpha),
+        stroke: withAlpha(accent, 0.85 * alpha),
         lineWidth: 2,
     });
 }
@@ -3554,6 +3659,7 @@ function drawBoardHalo(
     alpha: number,
     outset: number,
     w: number,
+    accent: string = WOOD_CONTROL_INK.goldAccent,
 ): void {
     if (alpha <= 0) return;
     comboBoardRectInto(snap, comboBoardRect);
@@ -3561,7 +3667,7 @@ function drawBoardHalo(
     const x1 = comboBoardRect[2]! + outset;
     const yB = comboBoardRect[1]! - outset;
     const yT = comboBoardRect[3]! + outset;
-    const fill = withAlpha(WOOD_CONTROL_INK.goldAccent, alpha);
+    const fill = withAlpha(accent, alpha);
     builder.rect(x0, yB - w, (x1 - x0) + w, w, { fill }); // 下（板外）
     builder.rect(x0, yT, (x1 - x0) + w, w, { fill }); // 上（板外）
     builder.rect(x0, yB, w, yT - yB, { fill }); // 左
@@ -3637,8 +3743,12 @@ function drawCeladonUTopRim(builder: RenderModelBuilder, alpha: number): void {
  * 红线：全部单次循环单峰包络 ⇒ 无 >3Hz 闪烁来源（`§3.8`）；热路径零分配（星芒/飘字
  * 采样与顶点 scratch 模块级复用）；静态默认帧三段全 0 命令（金样本 / 封箱零漂移）。
  */
-function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
+function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot, theme: VfxTheme = DEFAULT_VFX_THEME): void {
     const rm = snap.reduceMotion;
+    // `[WXG-T-1357 · spec §2.6]` 非默认主题染色（经典态直传既有 `goldAccent` ⇒ 逐字节零漂移）；
+    // ⛔ 盘缘优先级栈（M2 > U1 > Lv4 > Lv3）不变：主题色只进已让位后的灯晕与星芒。
+    const starAccent = theme.isClassic ? WOOD_CONTROL_INK.goldAccent : theme.vfxAccent;
+    const haloGlow = theme.isClassic ? WOOD_CONTROL_INK.goldAccent : theme.vfxGlow;
     // ⓪ 盘缘唯一优先级栈（`WXG-T-1350 · U1 / T-Fix-04`）：M2 预留 > U1 告急珊瑚红 > Lv4 Fever 熔金 > Lv3 Burst 灯晕
     //（单通道互斥，低级让位盘缘、保留顶栏胶囊与星芒；四级显式标量，M2/告急/Fever 任一命中均屏蔽低级）。
     const m2RimOn = snap.hourglassFreezeRemainingSec > 0;
@@ -3659,8 +3769,8 @@ function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
             ? FLOW_FEVER_RIM_ALPHA_STATIC
             : FLOW_FEVER_RIM_ALPHA_MID
               + FLOW_FEVER_RIM_ALPHA_AMP * Math.sin((snap.phaseElapsed * 1000 / FLOW_FEVER_RIM_PERIOD_MS) * Math.PI * 2);
-        drawBoardHalo(builder, snap, feverAlpha, 0, COMBO_HALO_W);
-        drawBoardHalo(builder, snap, feverAlpha * 0.6, COMBO_HALO_W + 2, COMBO_HALO_W);
+        drawBoardHalo(builder, snap, feverAlpha, 0, COMBO_HALO_W, haloGlow);
+        drawBoardHalo(builder, snap, feverAlpha * 0.6, COMBO_HALO_W + 2, COMBO_HALO_W, haloGlow);
     }
     // ① 三档主特效（同帧互斥单档；kind 空或未播 ⇒ 0 命令）。
     if (snap.comboVfxKind && snap.comboVfxProgress > 0) {
@@ -3682,6 +3792,7 @@ function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
                     comboStarSample.radius,
                     amul * fade,
                     comboStarSample.rot,
+                    starAccent,
                 );
             }
         } else if (snap.comboVfxKind === 'pseudoShake' && anchored && !rm) {
@@ -3698,16 +3809,17 @@ function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
                     comboStarSample.radius,
                     comboStarSample.alpha,
                     comboStarSample.rot,
+                    starAccent,
                 );
             }
             // 双层暖金细环：半径随 p 扩张，α 单峰（0 → 峰 → 0）。
             const bump = p <= 0.5 ? p * 2 : (1 - p) * 2;
             builder.circle(cx, cy, (0.7 + 0.5 * p) * snap.gridCell, {
-                stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.4 * bump),
+                stroke: withAlpha(starAccent, 0.4 * bump),
                 lineWidth: 2,
             });
             builder.circle(cx, cy, (1.05 + 0.5 * p) * snap.gridCell, {
-                stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.24 * bump),
+                stroke: withAlpha(starAccent, 0.24 * bump),
                 lineWidth: 2,
             });
         } else if (snap.comboVfxKind === 'burst') {
@@ -3721,6 +3833,7 @@ function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
                         COMBO_HALO_ALPHAS[layer]! * burst.radial * (rm ? 0.5 : 1),
                         layer * COMBO_HALO_W,
                         COMBO_HALO_W,
+                        haloGlow,
                     );
                 }
             }
@@ -3737,6 +3850,7 @@ function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
                         comboStarSample.radius,
                         comboStarSample.alpha,
                         comboStarSample.rot,
+                        starAccent,
                     );
                 }
             }
@@ -3759,7 +3873,7 @@ function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
                 comboSweepVerts[6] = cx - half + rise;
                 comboSweepVerts[7] = yT;
                 builder.polygon(comboSweepVerts, {
-                    fill: withAlpha(WOOD_CONTROL_INK.goldAccent, COMBO_SWEEP_ALPHA_MAX * glow),
+                    fill: withAlpha(haloGlow, COMBO_SWEEP_ALPHA_MAX * glow),
                 });
             }
         }
@@ -3772,21 +3886,21 @@ function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
             const cx = comboCellCenterX(snap, snap.comboPulseCol);
             const cy = comboCellCenterY(snap, snap.comboPulseRow);
             builder.circle(cx, cy, (0.55 + 0.45 * snap.comboPulseProgress) * snap.gridCell, {
-                stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.35 * pe),
+                stroke: withAlpha(starAccent, 0.35 * pe),
                 lineWidth: 2,
             });
             if (!rm) {
                 // 4 枚微星：四象限固定偏移（星距 = 0.62·cell）。
                 const d = snap.gridCell * 0.62 * 0.7071;
                 const r = snap.gridCell * 0.14;
-                drawGoldStar(builder, cx + d, cy + d, r, pe, Math.PI / 4);
-                drawGoldStar(builder, cx - d, cy + d, r, pe, Math.PI / 4);
-                drawGoldStar(builder, cx + d, cy - d, r, pe, Math.PI / 4);
-                drawGoldStar(builder, cx - d, cy - d, r, pe, Math.PI / 4);
+                drawGoldStar(builder, cx + d, cy + d, r, pe, Math.PI / 4, starAccent);
+                drawGoldStar(builder, cx - d, cy + d, r, pe, Math.PI / 4, starAccent);
+                drawGoldStar(builder, cx + d, cy - d, r, pe, Math.PI / 4, starAccent);
+                drawGoldStar(builder, cx - d, cy - d, r, pe, Math.PI / 4, starAccent);
             }
         }
         if (snap.comboPulseTier >= 3 && !rm && burstRimAllowed) {
-            drawBoardHalo(builder, snap, 0.14 * pe, 0, COMBO_HALO_W);
+            drawBoardHalo(builder, snap, 0.14 * pe, 0, COMBO_HALO_W, haloGlow);
         }
     }
     // ③ 短瞬暖木飘字（`[WXG-T-1291 · spec §3.5-4]` 四阶升级：Lv1 暖金浮字 / Lv2 胡桃木铜牌 /
@@ -3825,7 +3939,7 @@ function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
                     for (let l = FLOW_TOAST_LV4_HALO_ALPHAS.length - 1; l >= 0; l--) {
                         const grow = (l + 1) * 9 * sc;
                         builder.rect(plateX - grow, plateY - grow, plateW + grow * 2, plateH + grow * 2, {
-                            fill: withAlpha(WOOD_CONTROL_INK.goldAccent, FLOW_TOAST_LV4_HALO_ALPHAS[l]! * a),
+                            fill: withAlpha(haloGlow, FLOW_TOAST_LV4_HALO_ALPHAS[l]! * a),
                             radius: 16 * sc + grow,
                         });
                     }
@@ -3833,7 +3947,7 @@ function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
                     for (let l = FLOW_TOAST_LV3_HALO_ALPHAS.length - 1; l >= 0; l--) {
                         const grow = (l + 1) * 8 * sc;
                         builder.rect(plateX - grow, plateY - grow, plateW + grow * 2, plateH + grow * 2, {
-                            fill: withAlpha(WOOD_CONTROL_INK.goldAccent, FLOW_TOAST_LV3_HALO_ALPHAS[l]! * a),
+                            fill: withAlpha(haloGlow, FLOW_TOAST_LV3_HALO_ALPHAS[l]! * a),
                             radius: 16 * sc + grow,
                         });
                     }
@@ -3896,24 +4010,24 @@ function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
                 const sr = 7 * sc;
                 if (tier === 2) {
                     // Lv2 铜牌 4 枚微星。
-                    drawGoldStar(builder, tx - 92 * sc, ty + 8 * sc, sr * 0.8, a, Math.PI / 4);
-                    drawGoldStar(builder, tx + 92 * sc, ty + 8 * sc, sr * 0.8, a, Math.PI / 4);
-                    drawGoldStar(builder, tx - 70 * sc, ty - 34 * sc, sr * 0.7, a, Math.PI / 4);
-                    drawGoldStar(builder, tx + 70 * sc, ty - 34 * sc, sr * 0.7, a, Math.PI / 4);
+                    drawGoldStar(builder, tx - 92 * sc, ty + 8 * sc, sr * 0.8, a, Math.PI / 4, starAccent);
+                    drawGoldStar(builder, tx + 92 * sc, ty + 8 * sc, sr * 0.8, a, Math.PI / 4, starAccent);
+                    drawGoldStar(builder, tx - 70 * sc, ty - 34 * sc, sr * 0.7, a, Math.PI / 4, starAccent);
+                    drawGoldStar(builder, tx + 70 * sc, ty - 34 * sc, sr * 0.7, a, Math.PI / 4, starAccent);
                 } else if (tier === 3) {
                     // Lv3 拖尾 3 枚微星。
-                    drawGoldStar(builder, tx - 70 * sc, ty - 30 * sc, sr, a, Math.PI / 4);
-                    drawGoldStar(builder, tx - 88 * sc, ty - 42 * sc, sr * 0.8, a, Math.PI / 4);
-                    drawGoldStar(builder, tx + 70 * sc, ty - 30 * sc, sr * 0.9, a, Math.PI / 4);
+                    drawGoldStar(builder, tx - 70 * sc, ty - 30 * sc, sr, a, Math.PI / 4, starAccent);
+                    drawGoldStar(builder, tx - 88 * sc, ty - 42 * sc, sr * 0.8, a, Math.PI / 4, starAccent);
+                    drawGoldStar(builder, tx + 70 * sc, ty - 30 * sc, sr * 0.9, a, Math.PI / 4, starAccent);
                 } else if (tier >= 4) {
                     // Lv4 弧线流金星尾（5 枚沿弧线渐小）。
                     for (let k = 0; k < 5; k++) {
                         const u = (k + 1) / 5;
                         const sx = tx - 110 * sc - u * 70 * sc;
                         const sy = ty - 18 * sc - u * 32 * sc + u * u * 26 * sc;
-                        drawGoldStar(builder, sx, sy, sr * (1 - 0.12 * k), a * (1 - 0.12 * k), Math.PI / 4 + u * 0.6);
+                        drawGoldStar(builder, sx, sy, sr * (1 - 0.12 * k), a * (1 - 0.12 * k), Math.PI / 4 + u * 0.6, starAccent);
                     }
-                    drawGoldStar(builder, tx + 118 * sc, ty - 8 * sc, sr, a, Math.PI / 4);
+                    drawGoldStar(builder, tx + 118 * sc, ty - 8 * sc, sr, a, Math.PI / 4, starAccent);
                 }
             }
         }

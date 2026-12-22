@@ -169505,17 +169505,17 @@
     },
     {
       "path": "production/specs/beads-v4-vfx-theme-and-tray-skins/checklist.md",
-      "tokens": 1528,
-      "lines": 76,
-      "sha256": "63c8ea7507d1a2473fd73ba3a6baf9c70dd7337f19c8d6235b2f3012ce31445c",
+      "tokens": 2275,
+      "lines": 81,
+      "sha256": "67df76d645dc5fa8970253a466be190086f61282076dcdc0fd6fddbee759b4bc",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG-T-1357 验收核对单（Wave 4 · 程序化 `VfxTheme` 与托盘皮肤 + S12 良工 9 折券）",
           "level": 1,
           "startLine": 1,
-          "endLine": 77,
-          "tokens": 1497,
+          "endLine": 82,
+          "tokens": 2244,
           "summary": "Base Commit：a25796d87a3e09314a59351dffde8105c2fe27a7",
           "keywords": [
             "VfxTheme",
@@ -169530,9 +169530,9 @@
           "anchor": "§1 文件白名单核验",
           "level": 2,
           "startLine": 10,
-          "endLine": 20,
-          "tokens": 266,
-          "summary": "[ ] 新建 games/beads/src/config/vfx-themes.ts",
+          "endLine": 24,
+          "tokens": 458,
+          "summary": "[x] 新建 games/beads/src/config/vfx-themes.ts",
           "keywords": [
             "games",
             "beads",
@@ -169545,10 +169545,10 @@
         {
           "anchor": "§2 铁律与静态红线",
           "level": 2,
-          "startLine": 21,
-          "endLine": 31,
-          "tokens": 191,
-          "summary": "[ ] L1：无手工编辑 .scene / .prefab / .meta",
+          "startLine": 25,
+          "endLine": 35,
+          "tokens": 270,
+          "summary": "[x] L1：无手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -169559,10 +169559,10 @@
         {
           "anchor": "§3 8 组验收场景逐条核对",
           "level": 2,
-          "startLine": 32,
-          "endLine": 41,
-          "tokens": 461,
-          "summary": "[ ] S1：5 档注册表齐全；4 套内槽 S_hsv ≤ 0.12、vfxAccent S_hsv ≤ 0.60、CR",
+          "startLine": 36,
+          "endLine": 45,
+          "tokens": 476,
+          "summary": "[x] S1：5 档注册表齐全；4 套内槽 S_hsv ≤ 0.12、vfxAccent S_hsv ≤ 0.60、CR",
           "keywords": [
             "S_hsv",
             "vfxAccent",
@@ -169573,8 +169573,8 @@
         {
           "anchor": "§4 建议执行验证命令",
           "level": 2,
-          "startLine": 42,
-          "endLine": 61,
+          "startLine": 46,
+          "endLine": 65,
           "tokens": 136,
           "summary": "",
           "keywords": [
@@ -169585,24 +169585,24 @@
         {
           "anchor": "§5 执行端回填：工具调用报告表",
           "level": 2,
-          "startLine": 62,
-          "endLine": 71,
-          "tokens": 115,
-          "summary": "pnpm run framework:sync 待填 — —",
+          "startLine": 66,
+          "endLine": 76,
+          "tokens": 577,
+          "summary": "pnpm run framework:sync PASS beads 写入 20 / 未变 287 / 删除 0；bre",
           "keywords": [
             "pnpm",
             "run",
             "framework",
             "sync",
-            "执行端回填",
-            "工具调用报告"
+            "PASS",
+            "beads"
           ]
         },
         {
           "anchor": "§6 `[R]` 真机目检挂单（待物理机扫码复验）",
           "level": 2,
-          "startLine": 72,
-          "endLine": 77,
+          "startLine": 77,
+          "endLine": 82,
           "tokens": 154,
           "summary": "[ ] [R] 真机目检装扮馆 3 页签「珠面 / 台面垫 / 光效托盘」宽度、中文换行与 2 页分页器",
           "keywords": [

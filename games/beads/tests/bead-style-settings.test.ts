@@ -866,6 +866,8 @@ describe('TC-SAVE-13 运行时腿 · S8 §8-13：不含两字段的存量档 ⇒
         complete.settings['ghostSymbol'] = false;
         // [WXG-T-1151 DEC-2] 智能续选同族：对照臂齐备（默认开），否则两臂都补写、差值归零。
         complete.settings['smartAutoSelect'] = true;
+        // [WXG-T-1357] 光效托盘主题同族：对照臂齐备（默认 classic），否则两臂都补写、差值归零。
+        complete.settings['vfxThemeId'] = 'classic';
         controlStore.set(SAVE_KEY, JSON.stringify(complete));
         const ctl = spyStorage(controlStore);
         createBeadsHarness({ noAssemble: true, levels: [levelOf(5)], saveKey: SAVE_KEY, storage: ctl.storage });

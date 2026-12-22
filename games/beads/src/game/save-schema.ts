@@ -29,6 +29,7 @@ import {
 // `'warm-paper'` 字面量。
 import { DEFAULT_BEAD_STYLE_ID, isRegisteredStyleId } from '../config/bead-styles/registry.js';
 import { DEFAULT_SKIN_ID, skinById } from '../config/skins/registry.js';
+import { DEFAULT_VFX_THEME_ID, isRegisteredVfxThemeId } from '../config/vfx-themes.js';
 
 /**
  * Persisted toggles (save-progress §2.2 + accessibility D1/E2, WXG-T-088): four
@@ -95,6 +96,11 @@ export interface BeadsSettings {
    * ⛔ **SAVE_VERSION 不 bump**（同上判例）。
    */
   readonly skinId: string;
+  /**
+   * `[WXG-T-1357]` 整套光效主题与托盘皮肤 id（默认 `DEFAULT_VFX_THEME_ID`；
+   * 非法值逐字段回落默认，⛔ `SAVE_VERSION` 不 bump）。
+   */
+  readonly vfxThemeId: string;
 }
 
 /** [WXG-T-1186] 首次通关纪念（只写一次，复刷不覆写）。 */
@@ -284,6 +290,7 @@ export function defaultBeadsSave(): BeadsSave {
       beadStyle: DEFAULT_BEAD_STYLE_ID,
       beadSize: BEAD_SIZE_DEFAULT,
       skinId: DEFAULT_SKIN_ID,
+      vfxThemeId: DEFAULT_VFX_THEME_ID,
     },
   };
 }
@@ -315,6 +322,7 @@ export function normalizeSettings(raw: unknown): BeadsSettings {
   const styleRaw = isRecord(raw) ? raw['beadStyle'] : undefined;
   const sizeRaw = isRecord(raw) ? raw['beadSize'] : undefined;
   const skinRaw = isRecord(raw) ? raw['skinId'] : undefined;
+  const vfxRaw = isRecord(raw) ? raw['vfxThemeId'] : undefined;
   return {
     bgmMuted: boolField(raw, 'bgmMuted', false),
     sfxMuted: boolField(raw, 'sfxMuted', false),
@@ -338,6 +346,10 @@ export function normalizeSettings(raw: unknown): BeadsSettings {
       typeof skinRaw === 'string' && skinRaw !== '' && skinById(skinRaw) !== undefined
         ? skinRaw
         : DEFAULT_SKIN_ID,
+    vfxThemeId:
+      typeof vfxRaw === 'string' && isRegisteredVfxThemeId(vfxRaw)
+        ? vfxRaw
+        : DEFAULT_VFX_THEME_ID,
   };
 }
 
@@ -646,7 +658,8 @@ function settingsEqual(a: BeadsSettings, b: BeadsSettings): boolean {
     a.smartAutoSelect === b.smartAutoSelect &&
     a.beadStyle === b.beadStyle &&
     a.beadSize === b.beadSize &&
-    a.skinId === b.skinId
+    a.skinId === b.skinId &&
+    a.vfxThemeId === b.vfxThemeId
   );
 }
 

@@ -55,6 +55,7 @@ import {
     REPLAY_FX_SHIFT,
     BEAD_STYLE_PRICES_COINS,
     SKIN_PRICES_COINS,
+    VFX_THEME_PRICES_COINS,
     beadStyleLabel,
     menuAnchors,
     isBossLevelId,
@@ -149,6 +150,7 @@ import {
 } from '../systems/progressive-unlock';
 import type { RankPanelAction, RankPanelView } from '../systems/rank-panel';
 import { DEFAULT_SKIN_ID, registeredSkins } from '../config/skins/registry';
+import { DEFAULT_VFX_THEME_ID, registeredVfxThemes } from '../config/vfx-themes';
 import { isRegisteredStyleId, skinHallStyleIds } from '../config/bead-styles/registry';
 import { MainMenuPresenter } from '../ui/main-menu-presenter';
 import type { BeadsPalette } from '../view/palette';
@@ -171,6 +173,7 @@ import {
     inBox,
     setSkinOwnedResolver,
     setTableMatOwnedResolver,
+    setVfxThemeOwnedResolver,
     settingsScrollLimit,
     settingsViewport,
     shrinkBeadBakeCache,
@@ -516,6 +519,9 @@ export class BeadsShell implements Game {
         beadSize: BEAD_SIZE_DEFAULT,
         // EP12-S8 行4 第三钮（初值 = 默认肤，真实值每帧从 play getter 覆盖）。
         skinId: DEFAULT_SKIN_ID,
+        /** `[WXG-T-1357]` 光效托盘主题与 S12 良工 9 折券余额投影（每帧从 play / meta 覆写）。 */
+        vfxThemeId: DEFAULT_VFX_THEME_ID as string,
+        stampDiscountTickets: 0,
         /** `[WXG-T-314]` 选关页转场不透明度（`[WXG-T-1220]` 退役：恒 undefined，动效改走 `modalState`/`modalProgress`）。 */
         pageFade: undefined as number | undefined,
         /** `[WXG-T-1220]` 菜单弹窗 Q 弹相位/进度投影（每帧由 `_metaViewData` 覆写；无弹窗 = undefined）。 */
@@ -783,8 +789,10 @@ export class BeadsShell implements Game {
         // 卡面标签与穿/循两道门读**同一条腿** ⇒ ⛔ 出现「显示解锁价、点击却白穿」的不一致。
         const ownsSkin = (skinId: string): boolean => this.meta?.ownsSkin(skinId) ?? true;
         const ownsBeadStyle = (styleId: string): boolean => this.meta?.ownsBeadStyle(styleId) ?? true;
+        const ownsVfxTheme = (vfxThemeId: string): boolean => this.meta?.ownsVfxTheme(vfxThemeId) ?? true;
         setSkinOwnedResolver(ownsBeadStyle);
         setTableMatOwnedResolver(ownsSkin);
+        setVfxThemeOwnedResolver((vfxThemeId: string) => this.meta?.ownsVfxTheme(vfxThemeId) ?? false);
         this.play = new BeadsGame({
             // EP12-S8：shell 级 palette 选项真正下传 play（此前只作用于菜单侧的独立副本，
             // 与 play 各持一份；收编单源后默认肤 tokens = DEFAULT_PALETTE，缺省行为不变）。
@@ -860,6 +868,7 @@ export class BeadsShell implements Game {
             canAdvanceAcrossArc: (fromIndex, toIndex) => this._proj.canAdvanceAcrossArc(fromIndex, toIndex),
             // `[WXG-T-363]` 买断门：暂停面板换肤循环与装扮馆 `wearSkin` 共用此腿（§3.7 v1.83）。
             ownsSkin,
+            ownsVfxTheme,
             // §3.14 v1.81 结算按星发豆（用户 2026-10-26 拍板）：首通按星级一次性（普通 20/30/40、
             // Boss 40/60/80）；复刷普通 5 / Boss 10，跨日上限 45 后降 1 / 2（⛔ 不清零）。
             // 返回的原因整句直接上结算面板「星级下方一行」——⛔ 面板侧不另行拼文案。
@@ -1297,6 +1306,9 @@ export class BeadsShell implements Game {
         // ⛔ 不补扣、⛔ 不降级。幂等且只在此一处调（`play.skinId` 已由存档层降级保证已注册）。
         this.meta.ensureSkinOwnership(this.play.skinId);
         this.meta.ensureBeadStyleOwnership(this.play.beadStyle);
+        this.meta.ensureVfxThemeOwnership(this.play.vfxThemeId);
+        // `[WXG-T-1357]` S12 良工 9 折券：老档 ≥8 枚印章启动幂等补发。
+        this.meta.ensureCraftsmanDiscountTicket();
         // `[WXG-T-1361 · B3=A]` 幂等迁移老档未用永久免费额度。
         if (this._hourglassSlotEnabled) {
             this.meta.migrateLegacyPowerupFreeOnce();
@@ -1360,6 +1372,8 @@ export class BeadsShell implements Game {
                             trayRestore: updatedFree.tray,
                         });
                     }
+                    // `[WXG-T-1357]` 云合并后重评：若云端带来 ≥8 枚印章且未发券 ⇒ 幂等补发。
+                    this.meta?.ensureCraftsmanDiscountTicket();
                 },
                 // [WXG-T-1202] 远端公告/开关消费口（TODO-CLD-04/05）：dispose 后到达的回调丢弃。
                 onAnnouncementsUpdated: (list) => {
@@ -2521,8 +2535,11 @@ export class BeadsShell implements Game {
                 this._beginMenuEnter();
                 return true;
             case 'skins-tab-bead':
-            case 'skins-tab-mat': {
-                const tab: SkinsTabKind = action === 'skins-tab-mat' ? 'table-mat' : 'bead-style';
+            case 'skins-tab-mat':
+            case 'skins-tab-vfx': {
+                const tab: SkinsTabKind = action === 'skins-tab-vfx'
+                    ? 'vfx-tray'
+                    : action === 'skins-tab-mat' ? 'table-mat' : 'bead-style';
                 this._skinsTab = tab;
                 this._skinsPage = 0;
                 this._viewData.skinsTab = tab;
@@ -2548,6 +2565,21 @@ export class BeadsShell implements Game {
             case 'skin-tap': {
                 const slot = btn.slot ?? -1;
                 const m = this.meta;
+                if (this._skinsTab === 'vfx-tray') {
+                    // `[WXG-T-1357]` 光效托盘页签：已穿戴零弹窗，已拥有弹 `'equip'`、
+                    // 未拥有弹 `'buy-vfx'`（二钮零试用钮），⛔ 不发试用曝光。
+                    const theme = registeredVfxThemes()[slot];
+                    if (!theme) return false;
+                    if (theme.id === this.play.vfxThemeId) return true;
+                    const ownedVfx = !m || m.ownsVfxTheme(theme.id);
+                    if (!ownedVfx && VFX_THEME_PRICES_COINS[theme.id] === undefined) return false;
+                    this._viewData.skinConfirmIndex = slot;
+                    this._viewData.skinConfirmMode = ownedVfx ? 'equip' : 'buy-vfx';
+                    this._phase.openModal('skin-confirm');
+                    this._emitOverlay(true);
+                    this._beginMenuEnter();
+                    return true;
+                }
                 if (this._skinsTab === 'table-mat') {
                     // `[WXG-T-1331]` 台面垫页签：注册序下标读 `registeredSkins()`；已穿戴零弹窗，
                     // 已拥有弹 `'equip'`、未拥有弹 `'buy-mat'`（⛔ 不发试用曝光）。
@@ -2585,6 +2617,29 @@ export class BeadsShell implements Game {
                 return true;
             }
             case 'skin-confirm-ok': {
+                if (this._skinsTab === 'vfx-tray') {
+                    // `[WXG-T-1357]` 光效托盘确认：`'buy-vfx'` 失败留弹窗，成功 / `'equip'` 后穿主题并收弹窗。
+                    const theme = registeredVfxThemes()[this._viewData.skinConfirmIndex ?? -1];
+                    const mode = this._viewData.skinConfirmMode;
+                    if (!theme) {
+                        this._clearSkinConfirm();
+                        this._phase.close();
+                        this._emitOverlay(false);
+                        return false;
+                    }
+                    const m = this.meta;
+                    const useTicket = m ? m.stampDiscountTickets > 0 : false;
+                    if (mode === 'buy-vfx' && m && !m.ownsVfxTheme(theme.id) && !m.buyVfxTheme(theme.id, useTicket)) {
+                        return false;
+                    }
+                    this.play.wearVfxTheme(theme.id);
+                    this._clearSkinConfirm();
+                    this._phase.close();
+                    this._emitOverlay(false);
+                    this._markProgressiveDirty();
+                    this._evaluateAndUnlockStamps();
+                    return true;
+                }
                 if (this._skinsTab === 'table-mat') {
                     // `[WXG-T-1331]` 台面垫确认：`'buy-mat'` 余额不足返 false（零扣款、保留弹窗可取消），
                     // 成功 / `'equip'` 后穿肤并收弹窗。
@@ -2597,7 +2652,8 @@ export class BeadsShell implements Game {
                         return false;
                     }
                     const m = this.meta;
-                    if (mode === 'buy-mat' && m && !m.ownsSkin(skin.id) && !m.buySkin(skin.id)) {
+                    const useTicket = m ? m.stampDiscountTickets > 0 : false;
+                    if (mode === 'buy-mat' && m && !m.ownsSkin(skin.id) && !m.buySkin(skin.id, useTicket)) {
                         return false;
                     }
                     this.play.wearSkin(skin.id);
@@ -2618,7 +2674,8 @@ export class BeadsShell implements Game {
                     return false;
                 }
                 const m = this.meta;
-                if (mode === 'buy' && m && !m.ownsBeadStyle(styleId) && !m.buyBeadStyle(styleId)) {
+                const useTicket = m ? m.stampDiscountTickets > 0 : false;
+                if (mode === 'buy' && m && !m.ownsBeadStyle(styleId) && !m.buyBeadStyle(styleId, useTicket)) {
                     return false;
                 }
                 this.play.wearBeadStyle(styleId);
@@ -3919,6 +3976,9 @@ export class BeadsShell implements Game {
         v.beadSize = this.play.beadSize;
         // EP12-S8 皮肤钮回显（同一 getter 单源）。
         v.skinId = this.play.skinId;
+        // `[WXG-T-1357]` 光效托盘主题与 S12 良工 9 折券余额投影（每帧只读，零分配）。
+        v.vfxThemeId = this.play.vfxThemeId;
+        v.stampDiscountTickets = m ? m.stampDiscountTickets : 0;
         // 选关屏数据（均只读引用，零分配）。
         v.levelCount = this.play.levelCount;
         // `[WXG-T-912]` 选关高亮 = **解锁范围内第一个 0 星关**（用户令，2026-11-12 由 T-911「最高解锁关」改口径）。

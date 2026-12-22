@@ -677,6 +677,8 @@ function projectMenuShard(s: SnapshotMenu, src: SnapshotSource): void {
     s.beadSize = src.settings.values.beadSize;
     // EP12-S8：皮肤 id 回显（钮文案单源 = `skin.label`；渲染走 palette 实例，不经本值查表）。
     s.skinId = src.settings.values.skinId;
+    // `[WXG-T-1357]` 光效主题 id 回显（`play-page` 查 `config/vfx-themes` 取托盘皮肤/光效染色）。
+    s.vfxThemeId = src.settings.values.vfxThemeId;
 }
 
 /** 片四 · 调试与度量：开关回显 + 逐机安全区 / 胶囊深度（只服务标定线与性能覆层）。 */

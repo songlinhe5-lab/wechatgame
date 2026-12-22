@@ -46,7 +46,7 @@ export type MetaOverlay =
  * `equip` = 二钮（取消 / 确认穿戴）。绘制（`drawSkinConfirmPage`）与命中（`metaLayout` /
  * `hitTestMeta` 末参）**必须同读此档** ⇒ ⛔ 不留幽灵热区（§20-4）。
  */
-export type SkinConfirmMode = 'buy' | 'equip' | 'buy-mat';
+export type SkinConfirmMode = 'buy' | 'equip' | 'buy-mat' | 'buy-vfx';
 
 /**
  * `[WXG-T-1231]` 关卡详情木牌**只读**匠人订单胶囊的数据（shell 开详情时按当关派单投影）。
@@ -128,6 +128,9 @@ export interface MetaViewData {
     readonly beadSize: BeadSizeKind;
     /** EP12-S8 行4 第三钮回显（与暂停面板共读同一 game getter ⇒ 两入口恒一致）。 */
     readonly skinId: string;
+    /** `[WXG-T-1357]` 光效托盘主题 id 与 S12 良工 9 折券余额（壳层每帧只读投影）。 */
+    readonly vfxThemeId?: string;
+    readonly stampDiscountTickets?: number;
     // levels overlay + 主菜单作品墙（选关，#1 · WXG-T-180；EP12-S6 上提进主菜单）——均每帧只读引用，不分配。
     readonly levelCount: number;
     /**
@@ -569,6 +572,8 @@ export type MetaAction =
     /** `[WXG-T-1331]` 装扮馆双页签切换与分页翻页。 */
     | 'skins-tab-bead'
     | 'skins-tab-mat'
+    /** `[WXG-T-1357]` 装扮馆第三页签「光效托盘」。 */
+    | 'skins-tab-vfx'
     | 'skins-page-prev'
     | 'skins-page-next'
     /** `[WXG-T-601]` 关卡详情弹窗「开始」CTA → 进 `detailLevelIndex` 指向的关。 */
@@ -661,7 +666,7 @@ export type MetaBossState = 'locked' | 'pushing' | 'cleared' | 'fullstar';
 
 // ─────────────── [WXG-T-1330 · Beads Phase 3] 四组只读 ViewModel 契约 ───────────────
 
-export type SkinsTabKind = 'bead-style' | 'table-mat';
+export type SkinsTabKind = 'bead-style' | 'table-mat' | 'vfx-tray';
 export type SigninModalTab = 'calendar' | 'daily-prep';
 export type GalleryModalTab = 'wall' | 'stamps';
 

@@ -38,6 +38,10 @@ import {
     HEART_PRICE_LADDER,
     SIGNIN_REWARDS,
     SKIN_PRICES_COINS,
+    VFX_THEME_PRICES_COINS,
+    STAMP_CRAFTSMAN_THRESHOLD,
+    STAMP_DISCOUNT_TICKET_MAX,
+    discountedCosmeticPrice,
     STAMINA_MAX,
     STAMINA_REGEN_MIN_MS,
     STAR_MAX,
@@ -96,6 +100,7 @@ import type {
     StampsViewData,
 } from '../view/meta-types';
 import type { ApprenticeRank } from '../systems/apprentice-track';
+import { DEFAULT_VFX_THEME_ID } from '../config/vfx-themes';
 
 /** Loose emit hook — the shell wires it to the framework EventBus. */
 export type MetaEmit = (type: string, payload: unknown) => void;
@@ -189,6 +194,11 @@ export class MetaState {
     private _ownedSkins: Set<string>;
     /** 已买断/初始拥有的珠面风格（真源 = `BeadsMeta.ownedBeadStyleIds`）。 */
     private _ownedBeadStyles: Set<string>;
+    /** `[WXG-T-1357]` 已买断/初始拥有的光效主题（真源 = `BeadsMeta.ownedVfxThemeIds`）。 */
+    private _ownedVfxThemes: Set<string>;
+    /** `[WXG-T-1357]` S12 良工 9 折券余额与一次性发券门（真源 = `BeadsMeta.stamp*`）。 */
+    private _stampDiscountTickets: number;
+    private _stampCraftsmanTierGranted: boolean;
     /** `[WXG-T-1231]` 已达成匠人订单的关卡 uid（真源 = `BeadsMeta.artisanOrderUids`；D-5 零发豆）。 */
     private _artisanOrderUids: Set<string>;
     /** `[WXG-T-1332]` 咪豆 4 字段镜像（真源 = `BeadsMeta.cat*`）。 */
@@ -257,6 +267,9 @@ export class MetaState {
         this._nickname = d.nickname;
         this._ownedSkins = new Set(d.ownedSkinIds);
         this._ownedBeadStyles = new Set(d.ownedBeadStyleIds);
+        this._ownedVfxThemes = new Set(d.ownedVfxThemeIds ?? [DEFAULT_VFX_THEME_ID]);
+        this._stampDiscountTickets = d.stampDiscountTickets ?? 0;
+        this._stampCraftsmanTierGranted = d.stampCraftsmanTierGranted ?? false;
         this._artisanOrderUids = new Set(d.artisanOrderUids);
         this._catPetDate = d.catPetRewardDate;
         this._catPetDays = d.catPetTotalDays;
@@ -312,6 +325,9 @@ export class MetaState {
         this._nickname = d.nickname;
         this._ownedSkins = new Set(d.ownedSkinIds);
         this._ownedBeadStyles = new Set(d.ownedBeadStyleIds);
+        this._ownedVfxThemes = new Set(d.ownedVfxThemeIds ?? [DEFAULT_VFX_THEME_ID]);
+        this._stampDiscountTickets = d.stampDiscountTickets ?? 0;
+        this._stampCraftsmanTierGranted = d.stampCraftsmanTierGranted ?? false;
         this._artisanOrderUids = new Set(d.artisanOrderUids);
         this._catPetDate = d.catPetRewardDate;
         this._catPetDays = d.catPetTotalDays;
@@ -525,6 +541,27 @@ export class MetaState {
     beadStylePrice(id: string): number | null {
         const price = BEAD_STYLE_PRICES_COINS[id];
         return price === undefined ? null : price;
+    }
+
+    /** `[WXG-T-1357]` 是否已拥有该光效主题（只看落档集合）。 */
+    ownsVfxTheme(id: string): boolean {
+        return this._ownedVfxThemes.has(id);
+    }
+
+    /** `[WXG-T-1357]` 该光效主题的可买价（`VFX_THEME_PRICES_COINS` 未在册 ⇒ `null` = 不可购买）。 */
+    vfxThemePrice(id: string): number | null {
+        const price = VFX_THEME_PRICES_COINS[id];
+        return price === undefined ? null : price;
+    }
+
+    /** `[WXG-T-1357]` S12 良工 9 折券余额（只读）。 */
+    get stampDiscountTickets(): number {
+        return this._stampDiscountTickets;
+    }
+
+    /** `[WXG-T-1357]` S12 良工阶发券一次性门是否已置位（只读）。 */
+    get stampCraftsmanTierGranted(): boolean {
+        return this._stampCraftsmanTierGranted;
     }
 
     // ─────────────────────────────── artisan orders（WXG-T-1231 · D-5 只记徽记零发豆）
@@ -824,11 +861,25 @@ export class MetaState {
             rewardCoins += def.rewardCoins;
         }
         if (newlyUnlocked.length === 0) return { newlyUnlocked: [], rewardCoins: 0 };
+        // `[WXG-T-1357]` S12 良工阶：第 8 枚及以后发 1 张装扮 9 折券，与解锁写盘**同一次 patch**
+        // 原子落盘（避免既有单测 `writes() === 1` 回归）。
+        let grantTicket = false;
+        if (!this._stampCraftsmanTierGranted && this._unlockedStamps.size >= STAMP_CRAFTSMAN_THRESHOLD) {
+            this._stampCraftsmanTierGranted = true;
+            this._stampDiscountTickets = Math.min(STAMP_DISCOUNT_TICKET_MAX, this._stampDiscountTickets + 1);
+            grantTicket = true;
+        }
         this._coins += rewardCoins;
         this._save.patch({
             coins: this._coins,
             unlockedStampIds: Array.from(this._unlockedStamps),
             unreadStampIds: Array.from(this._unreadStamps),
+            ...(grantTicket
+                ? {
+                    stampCraftsmanTierGranted: true,
+                    stampDiscountTickets: this._stampDiscountTickets,
+                }
+                : {}),
         });
         this._saveAndNotify();
         this._emit('wallet:changed', { coins: this._coins });
@@ -1334,14 +1385,25 @@ export class MetaState {
      *
      * 成功：扣款 + 入档 **同一次 patch** 写入（原子，不出现「钱扣了皮肤没到手」的中间态）。
      */
-    buySkin(id: string): boolean {
+    buySkin(id: string, useDiscountTicket = false): boolean {
         if (this._ownedSkins.has(id)) return true;
         const price = this.skinPrice(id);
         if (price === null) return false;
-        if (this._coins < price) return false;
-        this._coins -= price;
+        const consumeTicket = useDiscountTicket && this._stampDiscountTickets > 0;
+        const netPrice = discountedCosmeticPrice(price, consumeTicket);
+        if (this._coins < netPrice) return false;
+        this._coins -= netPrice;
         this._ownedSkins.add(id);
-        this._save.patch({ coins: this._coins, ownedSkinIds: Array.from(this._ownedSkins) });
+        if (consumeTicket) {
+            this._stampDiscountTickets -= 1;
+            this._save.patch({
+                coins: this._coins,
+                ownedSkinIds: Array.from(this._ownedSkins),
+                stampDiscountTickets: this._stampDiscountTickets,
+            });
+        } else {
+            this._save.patch({ coins: this._coins, ownedSkinIds: Array.from(this._ownedSkins) });
+        }
         this._saveAndNotify();
         this._emit('wallet:changed', { coins: this._coins });
         return true;
@@ -1360,15 +1422,26 @@ export class MetaState {
         this._saveAndNotify();
     }
 
-    /** 买断珠面风格（与 {@link buySkin} 同口径：原子扣款 + 入档）。 */
-    buyBeadStyle(id: string): boolean {
+    /** 买断珠面风格（与 {@link buySkin} 同口径：原子扣款 + 入档；可选 9 折券）。 */
+    buyBeadStyle(id: string, useDiscountTicket = false): boolean {
         if (this._ownedBeadStyles.has(id)) return true;
         const price = this.beadStylePrice(id);
         if (price === null) return false;
-        if (this._coins < price) return false;
-        this._coins -= price;
+        const consumeTicket = useDiscountTicket && this._stampDiscountTickets > 0;
+        const netPrice = discountedCosmeticPrice(price, consumeTicket);
+        if (this._coins < netPrice) return false;
+        this._coins -= netPrice;
         this._ownedBeadStyles.add(id);
-        this._save.patch({ coins: this._coins, ownedBeadStyleIds: Array.from(this._ownedBeadStyles) });
+        if (consumeTicket) {
+            this._stampDiscountTickets -= 1;
+            this._save.patch({
+                coins: this._coins,
+                ownedBeadStyleIds: Array.from(this._ownedBeadStyles),
+                stampDiscountTickets: this._stampDiscountTickets,
+            });
+        } else {
+            this._save.patch({ coins: this._coins, ownedBeadStyleIds: Array.from(this._ownedBeadStyles) });
+        }
         this._saveAndNotify();
         this._emit('wallet:changed', { coins: this._coins });
         return true;
@@ -1380,6 +1453,63 @@ export class MetaState {
         this._ownedBeadStyles.add(id);
         this._save.patch({ ownedBeadStyleIds: Array.from(this._ownedBeadStyles) });
         this._saveAndNotify();
+    }
+
+    /**
+     * `[WXG-T-1357]` 买断光效主题（与 {@link buySkin} 同口径）：已拥有 ⇒ true 零写盘；
+     * 价目未在册 ⇒ false；余额不足 ⇒ false 零扣豆零扣券；成功扣豆（可选扣 1 张 9 折券）
+     * + 入拥有集 **同一次 patch** 原子写入。
+     */
+    buyVfxTheme(id: string, useDiscountTicket = false): boolean {
+        if (this._ownedVfxThemes.has(id)) return true;
+        const price = this.vfxThemePrice(id);
+        if (price === null) return false;
+        const consumeTicket = useDiscountTicket && this._stampDiscountTickets > 0;
+        const netPrice = discountedCosmeticPrice(price, consumeTicket);
+        if (this._coins < netPrice) return false;
+        this._coins -= netPrice;
+        this._ownedVfxThemes.add(id);
+        if (consumeTicket) {
+            this._stampDiscountTickets -= 1;
+            this._save.patch({
+                coins: this._coins,
+                ownedVfxThemeIds: Array.from(this._ownedVfxThemes),
+                stampDiscountTickets: this._stampDiscountTickets,
+            });
+        } else {
+            this._save.patch({ coins: this._coins, ownedVfxThemeIds: Array.from(this._ownedVfxThemes) });
+        }
+        this._saveAndNotify();
+        this._emit('wallet:changed', { coins: this._coins });
+        return true;
+    }
+
+    /** `[WXG-T-1357]` 启动期 grandfather 已选中的光效主题（空串 / 已拥有零写盘）。 */
+    ensureVfxThemeOwnership(id: string): void {
+        if (id === '' || this._ownedVfxThemes.has(id)) return;
+        this._ownedVfxThemes.add(id);
+        this._save.patch({ ownedVfxThemeIds: Array.from(this._ownedVfxThemes) });
+        this._saveAndNotify();
+    }
+
+    /**
+     * `[WXG-T-1357]` S12 良工 9 折券发放（幂等）：累计解锁印章 ≥ `STAMP_CRAFTSMAN_THRESHOLD (8)`
+     * 且 `stampCraftsmanTierGranted` 未置位 ⇒ 置位 + 余额 +1（钐 `STAMP_DISCOUNT_TICKET_MAX`）
+     * 同一次 patch 原子写盘并返回 `true`；否则零写盘返回 `false`。
+     * 启动期与 `onMetaApplied` 后各补评一次，兼容老档已 ≥8 章。
+     */
+    ensureCraftsmanDiscountTicket(): boolean {
+        if (this._stampCraftsmanTierGranted || this._unlockedStamps.size < STAMP_CRAFTSMAN_THRESHOLD) {
+            return false;
+        }
+        this._stampCraftsmanTierGranted = true;
+        this._stampDiscountTickets = Math.min(STAMP_DISCOUNT_TICKET_MAX, this._stampDiscountTickets + 1);
+        this._save.patch({
+            stampCraftsmanTierGranted: true,
+            stampDiscountTickets: this._stampDiscountTickets,
+        });
+        this._saveAndNotify();
+        return true;
     }
 
     /**

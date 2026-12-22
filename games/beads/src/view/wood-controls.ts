@@ -83,6 +83,28 @@ export function drawWoodDualTabs(
 }
 
 /**
+ * `[WXG-T-1357]` 通用三页签原语（装扮馆三页签专用）：复用 {@link drawWoodTabSide}，
+ * 全坐标 / 字号走 `frame*`（K-186），零裸 hex，零状态零分配。
+ */
+export function drawWoodTripleTabs(
+    builder: RenderModelBuilder,
+    b0: { x: number; y: number; w: number; h: number },
+    b1: { x: number; y: number; w: number; h: number },
+    b2: { x: number; y: number; w: number; h: number },
+    l0: string,
+    l1: string,
+    l2: string,
+    activeIdx: 0 | 1 | 2,
+    pressedIdx: 0 | 1 | 2 | null,
+    reduceMotion: boolean,
+    geo: ModalFrameGeometry = WOOD_IDENTITY_GEO,
+): void {
+    drawWoodTabSide(builder, b0, l0, activeIdx === 0, pressedIdx === 0, reduceMotion, geo);
+    drawWoodTabSide(builder, b1, l1, activeIdx === 1, pressedIdx === 1, reduceMotion, geo);
+    drawWoodTabSide(builder, b2, l2, activeIdx === 2, pressedIdx === 2, reduceMotion, geo);
+}
+
+/**
  * 通用分页器原语：`◀` / `${pageIndex + 1}/${totalPages}` / `▶`，首末页禁翻态。
  * 全坐标 / 字号走 `frame*`（K-186），零裸 hex，零状态零分配。
  */

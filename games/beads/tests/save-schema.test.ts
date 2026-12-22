@@ -67,6 +67,8 @@ const SETTINGS_DEFAULTS = {
   ghostSymbol: false,
   // [WXG-T-1151 DEC-2] 智能续选默认开。
   smartAutoSelect: true,
+  // [WXG-T-1357] 光效托盘主题默认经典原木（逐字段降级回落）。
+  vfxThemeId: 'classic',
 };
 
 /** 有星的前三关（其余槽由 `starsLedger` 稠密补 0 ⇒ 完好档可自证 `changed = false`）。 */
@@ -90,7 +92,7 @@ const validSave = () => ({
   // `[WXG-T-1291]` 每关历史最高连击账（稀疏，缺省 `{}`）。
   bestComboByUid: {},
   firstClearByUid: { [KEYS[0]]: { elapsedMs: 84320, stars: 2, clearedAtMs: 1796524800000 } },
-  settings: { bgmMuted: true, sfxMuted: false, reduceMotion: false, largeText: false, vibrate: true, debugInfo: false, debugGuides: false, ghostSymbol: false, smartAutoSelect: true, beadStyle: 'facet-4', beadSize: 'full', skinId: 'warm-paper' },
+  settings: { bgmMuted: true, sfxMuted: false, reduceMotion: false, largeText: false, vibrate: true, debugInfo: false, debugGuides: false, ghostSymbol: false, smartAutoSelect: true, beadStyle: 'facet-4', beadSize: 'full', skinId: 'warm-paper', vfxThemeId: 'classic' },
 });
 
 /** **v4 形态**文档（只有位置轴、无身份账）：一次性入口专用夹具（§8-21 / §8-14）。 */

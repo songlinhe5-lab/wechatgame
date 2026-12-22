@@ -863,6 +863,8 @@ export class BeadsGame {
    * 穿/循腿行为逐字回到注入前。受理单点仍在 `GameSettings`（本类只负引用转交）。
    */
   private readonly _ownsSkin?: (skinId: string) => boolean;
+  /** `[WXG-T-1357]` 光效主题买断拥有态（options.ownsVfxTheme；无 shell 时 undefined ⇒ 不设门）。 */
+  private readonly _ownsVfxTheme?: (vfxThemeId: string) => boolean;
   private readonly _onSaveWritten?: () => void;
   /** 回放影子沙箱（options.replaySandbox；缺省 false）。见 `beads-game-types.ts`。 */
   private readonly _replaySandbox: boolean;
@@ -989,6 +991,7 @@ export class BeadsGame {
     this._onShareClearPostcard = options.onShareClearPostcard;
     this._canAdvanceAcrossArc = options.canAdvanceAcrossArc;
     this._ownsSkin = options.ownsSkin;
+    this._ownsVfxTheme = options.ownsVfxTheme;
     this._onSaveWritten = options.onSaveWritten;
     this._replaySandbox = options.replaySandbox ?? false;
     this._onCommandApplied = options.onCommandApplied;
@@ -1166,6 +1169,7 @@ export class BeadsGame {
       emitVibrate(on) { self._emit('settings:vibrate', { on }); },
       // `[WXG-T-363]` 买断门：拥有态只经本口子读 shell 的 `MetaState`（⛔ 本类不存副本）。
       ownsSkin: this._ownsSkin,
+      ownsVfxTheme: this._ownsVfxTheme,
       onSaveWritten: this._onSaveWritten,
     });
     this._fx = new FeedbackFx({
@@ -1922,6 +1926,11 @@ export class BeadsGame {
   /** 当前整套皮肤 id（EP12-S8；shell 菜单回显与暂停面板共用同一 getter ⇒ 两入口恒一致）。 */
   get skinId(): string {
     return this._settings.values.skinId;
+  }
+
+  /** `[WXG-T-1357]` 当前光效主题与托盘皮肤 id（shell 回显与 `play-page` 渲染共用）。 */
+  get vfxThemeId(): string {
+    return this._settings.values.vfxThemeId;
   }
 
   /** BOOT validation failures ('' when the level data is clean). */
@@ -6570,6 +6579,11 @@ export class BeadsGame {
   /** 装扮馆定向穿戴珠面风格（生效 = 下一帧、零过渡）。 */
   wearBeadStyle(styleId: string): void {
     this._settings.wearBeadStyle(styleId);
+  }
+
+  /** `[WXG-T-1357]` 装扮馆定向穿戴光效主题（买断门在 `GameSettings`，生效 = 下一帧、零过渡）。 */
+  wearVfxTheme(id: string): void {
+    this._settings.wearVfxTheme(id);
   }
 
   /**

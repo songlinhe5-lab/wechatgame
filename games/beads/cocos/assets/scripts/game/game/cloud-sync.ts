@@ -448,6 +448,11 @@ export function mergeBeadsMeta(
     powerupWeeklyGrants,
     powerupMilestoneGiftMask: (local.powerupMilestoneGiftMask ?? 0) | (remote.powerupMilestoneGiftMask ?? 0),
     powerupInventoryMigrated: (local.powerupInventoryMigrated ?? false) || (remote.powerupInventoryMigrated ?? false),
+    // `[WXG-T-1357]` 光效主题 3 字段 CRDT：拥有集并集（收尾 normalize 保底默认居首）、
+    // 发券门单调 `||`、券余额 LWW（较新侧胜出）。
+    ownedVfxThemeIds: unionStringLists(local.ownedVfxThemeIds ?? [], remote.ownedVfxThemeIds ?? []),
+    stampCraftsmanTierGranted: (local.stampCraftsmanTierGranted ?? false) || (remote.stampCraftsmanTierGranted ?? false),
+    stampDiscountTickets: remoteFresher ? (remote.stampDiscountTickets ?? 0) : (local.stampDiscountTickets ?? 0),
   };
 
   return normalizeBeadsMeta(candidate).meta;

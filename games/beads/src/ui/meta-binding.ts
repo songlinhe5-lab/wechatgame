@@ -12,7 +12,7 @@ export {
   settingsScrollLimit,
   settingsViewport,
 } from '../view/meta-view.js';
-export { setSkinOwnedResolver, setTableMatOwnedResolver } from '../view/skins-content.js';
+export { setSkinOwnedResolver, setTableMatOwnedResolver, setVfxThemeOwnedResolver } from '../view/skins-content.js';
 export { skinsTotalPages } from '../view/skins-geometry.js';
 
 /**

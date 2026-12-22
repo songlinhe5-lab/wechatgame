@@ -307,6 +307,11 @@ export interface BeadsGameOptions {
      */
     readonly ownsSkin?: (skinId: string) => boolean;
     /**
+     * `[WXG-T-1357]` 光效主题买断拥有态：真源 = `MetaState.ownsVfxTheme`，由 shell 下传；
+     * 缺省（无经济层的独立 `BeadsGame`）⇒ **不设门**，行为逐字不变（同 `ownsSkin` 判例）。
+     */
+    readonly ownsVfxTheme?: (vfxThemeId: string) => boolean;
+    /**
      * `[WXG-T-1360]` 结算面板「去装扮」快捷钮回调（壳层负责打开装扮馆 overlay；缺省 = 零事件）。
      */
     readonly onOpenSkinsFromClear?: () => void;
