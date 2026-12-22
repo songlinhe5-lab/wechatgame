@@ -84,3 +84,54 @@
   3. `pnpm run framework:sync:check && node tools/scripts/check-frozen-values.mjs --game=beads && node tools/scripts/check-assets.mjs`
   4. `pnpm run verify`（如遇主仓既有陈旧 `build/wechatgame` 导致的 `check:cocos-mask` FAIL，按 K-243 如实披露，禁止伪造全绿）
   5. 回填 `checklist.md` 工具调用报告表与 `[R]` 挂单，精准提交并推送（绝不触碰并发脏件）。
+
+---
+
+## Review Fix Queue
+
+### T-Fix-01（P1）— 修复非默认主题托盘有珠槽深墨细环层序压珠
+- **级别**：P1（违背 `spec.md §2.6` 层序约束，会导致槽环压画在珠面与抬起珠下沿之上）
+- **目标文件**：
+  - `games/beads/src/view/play-page.ts`
+  - `games/beads/tests/vfx-theme-and-tray-skins.test.ts`
+  - （及 `pnpm run framework:sync` 自动同步的 Cocos 镜像）
+- **具体修改要求**：
+  1. `play-page.ts:3383-3388` 目前将非默认主题有珠槽的深墨细环画在 `drawLiftShadowOn`（L3293）、`drawFilledBead`（L3324）、`drawStateRing` / `drawIdleHintRing` 及组首微光点（L3352–3381）**之后**；请将 L3383–3388 整段前移至 L3236 `drawEmptySocket(...)` 之后、`drawLiftShadowOn` 与 `drawFilledBead` **之前**（同时保留 `!theme.isClassic && !dashed` 与 `rowAlpha` 渐显门控）。
+  2. 在 `tests/vfx-theme-and-tray-skins.test.ts` S3 中新增有珠槽渲染层序断言：构造含非空珠槽的快照，断言同一槽位内 `traySlotRing` 圆环命令下标严格小于对应珠体绘制命令下标（且位于内槽底矩形之后）。
+- **验证命令**：
+  ```bash
+  pnpm run framework:sync
+  pnpm --filter @wxgame/beads exec vitest run tests/vfx-theme-and-tray-skins.test.ts tests/play-page.test.ts tests/ui-golden.test.ts tests/bead-style-seal.test.ts
+  ```
+
+### T-Fix-02（P1）— 修复珠面买断 9 折确认页文字纵向重叠
+- **级别**：P1（UI 文本叠字缺陷：`UI_FONT.cell` 9 折券副行与试用余量行纵向重叠 `2.5px`，含阴影 `4.5px`，且距提示行仅 `0.6px`）
+- **目标文件**：
+  - `games/beads/src/view/skins-content.ts`
+  - `games/beads/tests/vfx-theme-and-tray-skins.test.ts`
+  - （及 `pnpm run framework:sync` 自动同步的 Cocos 镜像）
+- **具体修改要求**：
+  1. `skins-content.ts:747-845`：`drawSkinConfirmContentLeg` 在珠面买断且 `discountEligible === true`（`!isMat && !isVfx`）时，仅在该分支调整五件纵坐标锚位（⛔ **绝不动 `discountEligible === false` 的任何坐标**，保证 0 券态逐字节零漂移）：
+     - `beadsY = content.y + h * 0.77`
+     - `nameY = content.y + h * 0.51`
+     - `promptY = content.y + h * 0.35`
+     - 9 折券副行：`content.y + h * 0.21`
+     - 试用余量行：保持 `content.y + h * CONFIRM_TRIAL_HINT_FRAC`
+     （相邻净空均 `≥ 7.8px`，顶部余量 `≥ 30px`）。
+  2. 在 `tests/vfx-theme-and-tray-skins.test.ts` S6 珠面 9 折确认页用例补齐纵坐标非重叠几何断言：`promptY - discountY >= 28` 且 `discountY - trialY >= 24`（同时核验 0 券态无 9 折文案且原锚位不变）。
+- **验证命令**：
+  ```bash
+  pnpm run framework:sync
+  pnpm --filter @wxgame/beads exec vitest run tests/vfx-theme-and-tray-skins.test.ts tests/skins-dual-tab.test.ts tests/beads-shell.test.ts
+  ```
+
+### T-Fix-03（P2 · 顺收）— 统一 `setVfxThemeOwnedResolver` 缺失 `meta` 回落口径
+- **级别**：P2（口径不一致：`beads-shell.ts:792` 回落 `?? false`，与同段 `ownsVfxTheme` L789 `?? true`、`setSkinOwnedResolver(ownsBeadStyle)`、`setTableMatOwnedResolver(ownsSkin)` 及 `skin-tap` L2571 `!m || m.ownsVfxTheme(theme.id)` 分叉）
+- **目标文件**：
+  - `games/beads/src/game/beads-shell.ts`
+  - （及 `pnpm run framework:sync` 自动同步的 Cocos 镜像）
+- **具体修改要求**：将 `beads-shell.ts:792` 改为 `setVfxThemeOwnedResolver(ownsVfxTheme);`，保持「卡面文案与点击门同一条腿」零分叉。
+- **验证命令**：
+  ```bash
+  pnpm run framework:sync && pnpm run framework:sync:check && pnpm --filter @wxgame/beads exec vitest run tests/vfx-theme-and-tray-skins.test.ts tests/beads-shell.test.ts
+  ```

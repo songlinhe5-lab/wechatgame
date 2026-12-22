@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "ecbb84e9aed53ec4f79ff06cf3bebf2e76673ae8446fc1ceba77ec161b7e4345",
+      "sha256": "084da1bad767b07d01fecfa0750f906a38c05ccb011d38af47c89bb8a0fe7c74",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 653678 17526 normal",
+          "summary": "1 production/TASKS-DETAIL.md 654100 17527 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "da3df35a531f16b708bf342b55b4fa8190b3989447bf45e4fc5708e4f10bb9e5",
+      "sha256": "e2602b4d6a21b91bc7eb79d565f7619407dba6d0d0eced379824ca6a9b727d3a",
       "tier": "normal",
       "sections": [
         {
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17526 行 / 653678 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17527 行 / 654100 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17527 · §WXG-T-1350=17429+7 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17528 · §WXG-T-1350=17429+7 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84320,17 +84320,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 653678,
-      "lines": 17526,
-      "sha256": "b2b5a08c0c2d8b1a4f78f059c71f1f0b6f65307e6fb5d2ef52949b6ff078aa2b",
+      "tokens": 654100,
+      "lines": 17527,
+      "sha256": "a031bb183fd4c2f0e2873c09f4111a80a13e9652fca5a9a18fef98836d0768c3",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17527,
-          "tokens": 653661,
+          "endLine": 17528,
+          "tokens": 654083,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105904,8 +105904,8 @@
           "anchor": "§WXG-T-1357",
           "level": 2,
           "startLine": 17488,
-          "endLine": 17499,
-          "tokens": 696,
+          "endLine": 17500,
+          "tokens": 1118,
           "summary": "目标与范围：Wave 4 · 3 期纯工程代码（前置 WXG-T-1361 已闭合 Wave 3，Base Commit",
           "keywords": [
             "WXG",
@@ -105917,8 +105917,8 @@
         {
           "anchor": "§WXG-T-1358",
           "level": 2,
-          "startLine": 17500,
-          "endLine": 17504,
+          "startLine": 17501,
+          "endLine": 17505,
           "tokens": 144,
           "summary": "目标与范围：Wave 5 · 2B 期纯工程代码（依赖 WXG-T-1356 经济读数；0 Figma / 0 新音效；",
           "keywords": [
@@ -105930,8 +105930,8 @@
         {
           "anchor": "§WXG-T-1359",
           "level": 2,
-          "startLine": 17505,
-          "endLine": 17511,
+          "startLine": 17506,
+          "endLine": 17512,
           "tokens": 952,
           "summary": "目标与范围：Wave 2-B1 · 对局侧 E4–E6 寻珠三拍并发提速、局内 6 引导泡与道具栏显隐（用户 2026-",
           "keywords": [
@@ -105942,8 +105942,8 @@
         {
           "anchor": "§WXG-T-1360",
           "level": 2,
-          "startLine": 17512,
-          "endLine": 17519,
+          "startLine": 17513,
+          "endLine": 17520,
           "tokens": 1312,
           "summary": "目标与范围：Wave 2-B2 · 主界面渐进显隐、展厅双页签、结算升级与壳层总装（用户 2026-12-21 拍板 Q",
           "keywords": [
@@ -105954,8 +105954,8 @@
         {
           "anchor": "§WXG-T-1361",
           "level": 2,
-          "startLine": 17520,
-          "endLine": 17527,
+          "startLine": 17521,
+          "endLine": 17528,
           "tokens": 1623,
           "summary": "目标与范围：Wave 3-B · 4 槽道具栏 UI、M2 青瓷冻结态、WXG-T-1354 图标双端接线与壳层总装（用",
           "keywords": [
@@ -169863,17 +169863,17 @@
     },
     {
       "path": "production/specs/beads-v4-vfx-theme-and-tray-skins/tasks.md",
-      "tokens": 1948,
-      "lines": 86,
-      "sha256": "5aa0151ffb5d886a962d7ca6c4fece676cebda4cf19ef3a58c6716da278e8e1f",
+      "tokens": 3001,
+      "lines": 137,
+      "sha256": "bd41517cc484769047c7f3c3a9b7add38ccd06691ba6bae0443d537dcba9f1b2",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG-T-1357 任务拆分清单（Wave 4 · 程序化 `VfxTheme` 与托盘皮肤 + S12 良工 9 折券）",
           "level": 1,
           "startLine": 1,
-          "endLine": 87,
-          "tokens": 1916,
+          "endLine": 138,
+          "tokens": 2969,
           "summary": "Base Commit：a25796d87a3e09314a59351dffde8105c2fe27a7",
           "keywords": [
             "VfxTheme",
@@ -169958,12 +169958,73 @@
           "anchor": "§T6 — 镜像同步与全仓门禁自证",
           "level": 2,
           "startLine": 80,
-          "endLine": 87,
-          "tokens": 186,
+          "endLine": 89,
+          "tokens": 187,
           "summary": "运行：",
           "keywords": [
             "镜像同步与全",
             "仓门禁自证"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 90,
+          "endLine": 138,
+          "tokens": 1047,
+          "summary": "",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue"
+          ]
+        },
+        {
+          "anchor": "§T-Fix-01（P1）— 修复非默认主题托盘有珠槽深墨细环层序压珠",
+          "level": 3,
+          "startLine": 92,
+          "endLine": 106,
+          "tokens": 360,
+          "summary": "级别：P1（违背 spec.md §2.6 层序约束，会导致槽环压画在珠面与抬起珠下沿之上）",
+          "keywords": [
+            "§2.6",
+            "Fix",
+            "spec",
+            "修复非默认主",
+            "题托盘有珠槽",
+            "深墨细环层序"
+          ]
+        },
+        {
+          "anchor": "§T-Fix-02（P1）— 修复珠面买断 9 折确认页文字纵向重叠",
+          "level": 3,
+          "startLine": 107,
+          "endLine": 127,
+          "tokens": 400,
+          "summary": "级别：P1（UI 文本叠字缺陷：UI_FONT.cell 9 折券副行与试用余量行纵向重叠 2.5px，含阴影 4.5p",
+          "keywords": [
+            "Fix",
+            "UI_FONT",
+            "cell",
+            "修复珠面买断",
+            "折确认页文字",
+            "纵向重叠"
+          ]
+        },
+        {
+          "anchor": "§T-Fix-03（P2 · 顺收）— 统一 `setVfxThemeOwnedResolver` 缺失 `meta` 回落口径",
+          "level": 3,
+          "startLine": 128,
+          "endLine": 138,
+          "tokens": 211,
+          "summary": "级别：P2（口径不一致：beads-shell.ts:792 回落 ?? false，与同段 ownsVfxTheme ",
+          "keywords": [
+            "setVfxThemeOwnedResolver",
+            "meta",
+            "Fix",
+            "beads",
+            "shell",
+            "false"
           ]
         }
       ]
