@@ -17693,3 +17693,27 @@ tick 18.1  引 3.5  空 16.4 ms
 - **交接资产**：`production/specs/beads-refactor-wave-b7-data-contract/{spec,tasks,checklist}.md`。
 - **关键范围与防坑**：新增 `config/data-contract.ts`（≤ 150L，零 runtime 导出、**严禁** `export type { ... } from './levels-data.js'`），直接声明结构等价的 `BeadsLevelRaw` 与 `LevelsData`；精确迁移 11 处 `type-only` `levels-data.js` → `data-contract.js`（`menu-projection` / `beads-shell` / `level-import` / `state/panel` / `step-bounds` / `play-binding` / `bead-outline` / `level-select-view-model` / `menu-signage` / `meta-menu` / `meta-types`）；禁改 `levels-data.ts` / `data-facade.ts` / `games/beads/package.json`（`K-045`）；新增 `.meta` 严格留 `[R]` 未勾选（`K-255`）。
 - **完成交付（2026-12-22 · 一轮盲审 PASS · 零缺陷）**：提交 `c5082bfc6`；新增 `config/data-contract.ts`（50L / ~874 tok，零 runtime、零 import 生成载荷），11 处 `type-only` 精确切换至 `data-contract.js`；`analyze-beads-arch.mjs --json` 实证 `typeOnly = 0`（**11→0**）、`runtime = 3`（全在 `config/data-facade.ts`）、`cycles = 0`；整合 8 套件 **148 passed | 4 skipped**、`verify` **27/27 PASS**、`kb:sync` 267/0/0/271；`[R]` `data-contract.ts.meta` 严格保持未勾选。
+
+## WXG-T-1380
+
+- **状态**：🔄 规划就绪（2026-12-22）
+- **目标与范围**：架构重构 **Wave C · Batch 1 · C1** · `view/play-page.ts` 剥离棋盘绘制 `draw-grid.ts`（类型：`pure-refactor`；**Base Commit `145a3134730c7b53b1a292f134f7ba6eb0bc9767`**；与 `C2`/`C3` 零重叠可立即并行）。
+- **交接资产**：`production/specs/beads-refactor-wave-c1-play-page-grid/{spec,tasks,checklist}.md`。
+- **关键范围与防坑**：新增 `view/play-page/shared.ts`（≤ 250L）与 `view/play-page/draw-grid.ts`（仅剥 `#region grid` 一域），严格零反引 `../play-page.js`；保留 `drawPlayPage` 绘制调用序与 `drawGear` 导出；随迁 `tests/ux03-render-baseline.test.ts`（仅 L538–555）的 `drawGrid` 读取路径；严禁改 `games/beads/package.json` 及既有未跟踪 `.meta`（`K-045`）；3 新 `.meta` 严格留 `[R]` 未勾选（`K-255`）。
+- **验证门禁**：`framework:sync`、`analyze-beads-arch.mjs --json`（`cycles=0`、零 `R-1`）、`typecheck`、`check:arch`、`check:es5spread`、`framework:sync:check`、5 定向套件（`play-page`/`ux03-render-baseline`/`ui-golden`/`bead-style-seal`/`vfx-theme-and-tray-skins`）、`pnpm run verify` 27/27 PASS。
+
+## WXG-T-1381
+
+- **状态**：🔄 规划就绪（2026-12-22）
+- **目标与范围**：架构重构 **Wave C · Batch 1 · C2** · `game/meta-state.ts` 剥离体力与结算发豆经济域（类型：`pure-refactor`；**Base Commit `145a3134730c7b53b1a292f134f7ba6eb0bc9767`**；与 `C1`/`C3` 零重叠可立即并行）。
+- **交接资产**：`production/specs/beads-refactor-wave-c2-meta-state-stamina/{spec,tasks,checklist}.md`。
+- **关键范围与防坑**：新增 `game/meta-state/stamina-economy.ts`（≤ 350L，零引 `../meta-state.js` 与 `SaveManager`），`MetaState` 薄转发并保留 `ClearCoinGrant` / `dateKey` 兼容导出；不动 `ShopCatController`/印章/道具库存/装扮买断；扩 `tests/meta-state.test.ts` 独立单测；严禁改 `meta-save-schema.ts`、`games/beads/package.json` 及既有未跟踪 `.meta`（`K-045`）；2 新 `.meta` 严格留 `[R]` 未勾选（`K-255`）。
+- **验证门禁**：`framework:sync`、`analyze-beads-arch.mjs --json`（`cycles=0`、零 `R-1`、`<= 350L`）、`typecheck`、`check:arch`、`check:es5spread`、`framework:sync:check`、4 定向套件（`meta-state`/`beads-shell`/`apprentice-track`/`vfx-theme-and-tray-skins`）、`pnpm run verify` 27/27 PASS。
+
+## WXG-T-1382
+
+- **状态**：🔄 规划就绪（2026-12-22）
+- **目标与范围**：架构重构 **Wave C · Batch 1 · C3** · `view/view-model.ts` 剥离过关面板 `clear-panel.ts`（类型：`pure-refactor`；**Base Commit `145a3134730c7b53b1a292f134f7ba6eb0bc9767`**；与 `C1`/`C2` 零重叠可立即并行）。
+- **交接资产**：`production/specs/beads-refactor-wave-c3-view-model-clear/{spec,tasks,checklist}.md`。
+- **关键范围与防坑**：新增 `view/view-model/clear-panel.ts`（迁 `#region clear-panel` 与 `CALM_SETTLE_HINT`，零引 `../view-model.js` 与 `dialog-shell`，色值取 `WOOD_CONTROL_INK`）；`view-model.ts` re-export `CALM_SETTLE_HINT` 并保持其余面板零改动；严禁改测试文件、`games/beads/package.json` 及既有未跟踪 `.meta`（`K-045`）；2 新 `.meta` 严格留 `[R]` 未勾选（`K-255`）。
+- **验证门禁**：`framework:sync`、`analyze-beads-arch.mjs --json`（`cycles=0`、零 `R-1`）、`typecheck`、`check:arch`、`check:es5spread`、`framework:sync:check`、6 定向套件（`view-model`/`dialog-template-play`/`artisan-orders`/`bead-style-settings`/`bead-style-pool`/`ui-golden`）、`pnpm run verify` 27/27 PASS。
