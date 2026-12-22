@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "f3a593ec23df4399cfb851d2d0ceef5cfe909199930d2c35c313c9ed40394bd8",
+      "sha256": "e7d9e92067fba802e493edd28853cb602f038476b3922bfd41958e07112ff18d",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 661778 17612 normal",
+          "summary": "1 production/TASKS-DETAIL.md 662824 17636 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -763,9 +763,9 @@
     },
     {
       "path": "ctx/hot-files.md",
-      "tokens": 5222,
+      "tokens": 5221,
       "lines": 159,
-      "sha256": "565ade0788acbab2cb7e3653185cc018e62a8621fb719c25e2004517dc8f8e7b",
+      "sha256": "45da049108cb8fac4ed530bfd2007143bdb107c872e265065ce35cb75be0b7e2",
       "tier": "normal",
       "sections": [
         {
@@ -773,7 +773,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 160,
-          "tokens": 5194,
+          "tokens": 5193,
           "summary": "协议第二跳：ctx/ROUTES.md 给「意图 → 文件#锚点」，本表把锚点换算成可直接用的 offset / lim",
           "keywords": [
             "pnpm run ctx:build",
@@ -849,12 +849,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 641 行 / 206425 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 644 行 / 207092 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+642 · §待排（backlog，无号，立项时领取…=612+31",
+          "summary": "§WXG 任务台账（SSOT）=1+645 · §待排（backlog，无号，立项时领取…=615+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17612 行 / 661778 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17636 行 / 662824 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 129,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17613 · §WXG-T-1357=17488+14 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17637 · §WXG-T-1360=17524+8 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84145,17 +84145,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 661778,
-      "lines": 17612,
-      "sha256": "ee4fa41f5842830aee98a4bb6fa1dfb9059358f5a9cdb4ad8563ee193b70010b",
+      "tokens": 662824,
+      "lines": 17636,
+      "sha256": "1250410d70222780f7489445ce84e99283b0e9a741d94d34e57fcb47d050ae50",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17613,
-          "tokens": 661762,
+          "endLine": 17637,
+          "tokens": 662807,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105884,22 +105884,66 @@
             "Wave",
             "producti"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1369",
+          "level": 2,
+          "startLine": 17614,
+          "endLine": 17621,
+          "tokens": 350,
+          "summary": "目标与范围：架构重构 Wave A · A1 · 上下文检索隔离与本地 Code Map 工具化（类型：context-",
+          "keywords": [
+            "WXG",
+            "Wave",
+            "Code",
+            "Map",
+            "context"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1370",
+          "level": 2,
+          "startLine": 17622,
+          "endLine": 17629,
+          "tokens": 336,
+          "summary": "目标与范围：架构重构 Wave A · A2 · 生成数据载荷单点 Facade 收口（类型：pure-refactor",
+          "keywords": [
+            "WXG",
+            "Wave",
+            "Facade",
+            "pure",
+            "refactor"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1371",
+          "level": 2,
+          "startLine": 17630,
+          "endLine": 17637,
+          "tokens": 349,
+          "summary": "目标与范围：架构重构 Wave A · A3 · 9 大巨石文件 #region 结构锚点与模块地图修正（类型：cont",
+          "keywords": [
+            "WXG",
+            "Wave",
+            "region",
+            "cont"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 206425,
-      "lines": 641,
-      "sha256": "7ba54e48d7e4af60699a69d84387a44276d65fe1896c3e10b62116d4e78cd5e2",
+      "tokens": 207092,
+      "lines": 644,
+      "sha256": "0527b11c8812c4a97a57f35dc402a7ebd589728443e8a299de7c0d8d2571c101",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 642,
-          "tokens": 206416,
+          "endLine": 645,
+          "tokens": 207083,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -105912,8 +105956,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 612,
-          "endLine": 642,
+          "startLine": 615,
+          "endLine": 645,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -162287,6 +162331,1210 @@
             "run",
             "verify",
             "收口"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-a1-context-infra/checklist.md",
+      "tokens": 617,
+      "lines": 29,
+      "sha256": "1c347e2a8495ddbf5de70c70de0d911f476cdb82da64bd2b38434347384039e9",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: Wave A1 — 上下文检索隔离与本地 Code Map 工具化",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 30,
+          "tokens": 595,
+          "summary": "关联：production/specs/beads-refactor-wave-a1-context-infra/spe",
+          "keywords": [
+            "Checklist",
+            "Wave",
+            "Code",
+            "Map",
+            "production",
+            "specs"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 10,
+          "tokens": 134,
+          "summary": "[ ] 全部修改文件严格落在 spec.md §4 白名单内（7 个目标文件 + tasks.md/checklist.",
+          "keywords": [
+            "§4",
+            "spec",
+            "tasks",
+            "checklist",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线与工具契约",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 17,
+          "tokens": 125,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线与工",
+            "具契约"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 25,
+          "tokens": 160,
+          "summary": "[ ] node --test tools/scripts/analyze-beads-arch.test.mjs 全绿",
+          "keywords": [
+            "node",
+            "test",
+            "tools",
+            "scripts",
+            "analyze",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§4 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 30,
+          "tokens": 101,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-a1-context-infra/spec.md",
+      "tokens": 2334,
+      "lines": 120,
+      "sha256": "5b68c02d7e015ae47ce9210d4357ad27038ea310ed0b80f55036a617c007d2c6",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Wave A1: 上下文检索隔离与本地 Code Map 工具化 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 121,
+          "tokens": 2314,
+          "summary": "Feature: beads-refactor-wave-a1-context-infra",
+          "keywords": [
+            "Wave",
+            "Code",
+            "Map",
+            "Spec",
+            "Feature",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 21,
+          "tokens": 234,
+          "summary": "WXG-T-1368 实证显示：3 个自动生成数据载荷合计 208,548 估算 tok（levels-data.ts ",
+          "keywords": [
+            "Why",
+            "WXG",
+            "tok",
+            "levels",
+            "data"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 22,
+          "endLine": 46,
+          "tokens": 550,
+          "summary": "tools/scripts/analyze-beads-arch.mjs:",
+          "keywords": [
+            "What",
+            "Changes",
+            "tools",
+            "scripts",
+            "analyze",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 47,
+          "endLine": 64,
+          "tokens": 329,
+          "summary": "CLI 参数契约（tools/scripts/analyze-beads-arch.mjs）：",
+          "keywords": [
+            "CLI",
+            "tools",
+            "scripts",
+            "analyze",
+            "beads",
+            "arch"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 65,
+          "endLine": 90,
+          "tokens": 316,
+          "summary": "执行端仅允许修改以下列明路径；任何未列入文件均视为越界。",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 69,
+          "endLine": 71,
+          "tokens": 30,
+          "summary": "无（运行时本地生成的 ctx/code-map.local.md 被 .gitignore 忽略，不得入库）",
+          "keywords": [
+            "ctx",
+            "code",
+            "map",
+            "local",
+            "gitignore",
+            "允许新增"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 72,
+          "endLine": 82,
+          "tokens": 79,
+          "summary": "tools/scripts/analyze-beads-arch.mjs",
+          "keywords": [
+            "tools",
+            "scripts",
+            "analyze",
+            "beads",
+            "arch",
+            "mjs"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 83,
+          "endLine": 90,
+          "tokens": 161,
+          "summary": "⛔ games/beads/src/、games/beads/tests/、packages/framework/（含 ",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "tests",
+            "packages",
+            "framework"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 91,
+          "endLine": 99,
+          "tokens": 152,
+          "summary": "❌ 不改任何业务代码或 data-facade.ts（归 A2 WXG-T-1370）",
+          "keywords": [
+            "Out",
+            "Scope",
+            "data",
+            "facade",
+            "WXG",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 100,
+          "endLine": 121,
+          "tokens": 398,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 正常主路径（按需生成本地 code-map）",
+          "level": 3,
+          "startLine": 102,
+          "endLine": 105,
+          "tokens": 74,
+          "summary": "WHEN 执行 pnpm run ctx:codemap",
+          "keywords": [
+            "Scenario",
+            "code",
+            "map",
+            "WHEN",
+            "pnpm",
+            "run"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 正常主路径（检索默认排除生成载荷 + 逃生舱可达）",
+          "level": 3,
+          "startLine": 106,
+          "endLine": 109,
+          "tokens": 68,
+          "summary": "WHEN 执行 rg -l \"LEVELS_DATA\" games/beads/src/config/ 与 rg -u ",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "LEVELS_DATA",
+            "games",
+            "beads",
+            "src"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 边界 / 空值参数",
+          "level": 3,
+          "startLine": 110,
+          "endLine": 113,
+          "tokens": 52,
+          "summary": "WHEN 执行 node tools/scripts/analyze-beads-arch.mjs --code-map",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "node",
+            "tools",
+            "scripts",
+            "analyze"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 无 `--out` 向后兼容",
+          "level": 3,
+          "startLine": 114,
+          "endLine": 117,
+          "tokens": 52,
+          "summary": "WHEN 执行 node tools/scripts/analyze-beads-arch.mjs --json 或 -",
+          "keywords": [
+            "--out",
+            "Scenario",
+            "out",
+            "WHEN",
+            "node",
+            "tools"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 现有 ignore 自测与全量门禁",
+          "level": 3,
+          "startLine": 118,
+          "endLine": 121,
+          "tokens": 71,
+          "summary": "WHEN 执行 node --test tools/scripts/analyze-beads-arch.test.mj",
+          "keywords": [
+            "Scenario",
+            "ignore",
+            "WHEN",
+            "node",
+            "test",
+            "tools"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-a1-context-infra/tasks.md",
+      "tokens": 1388,
+      "lines": 50,
+      "sha256": "806b1b956b883593440c5b2a7d03203f006f3f82482d6d683b3871ac26a93a7f",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: Wave A1 — 上下文检索隔离与本地 Code Map 工具化",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 51,
+          "tokens": 1367,
+          "summary": "关联 Spec：production/specs/beads-refactor-wave-a1-context-infr",
+          "keywords": [
+            "Tasks",
+            "Wave",
+            "Code",
+            "Map",
+            "Spec",
+            "production"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 328,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 42,
+          "tokens": 907,
+          "summary": "[ ] Task 1: analyze-beads-arch.mjs 支持 --out=<path> 与对应单测",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "analyze",
+            "beads",
+            "arch",
+            "mjs"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 43,
+          "endLine": 47,
+          "tokens": 16,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 48,
+          "endLine": 51,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-a2-data-facade/checklist.md",
+      "tokens": 591,
+      "lines": 28,
+      "sha256": "271b95157323880b4ea3f312c9e762d3c5de045b975a399024eea02a9fe455ab",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: Wave A2 — 生成数据载荷单点 Facade 收口",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 29,
+          "tokens": 573,
+          "summary": "关联：production/specs/beads-refactor-wave-a2-data-facade/spec.",
+          "keywords": [
+            "Checklist",
+            "Wave",
+            "Facade",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 11,
+          "tokens": 167,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（含自动同步的 6 个 Cocos 镜像文件）",
+          "keywords": [
+            "§4",
+            "spec",
+            "Cocos",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线与 Cocos 边界",
+          "level": 2,
+          "startLine": 12,
+          "endLine": 16,
+          "tokens": 89,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta（K-255）",
+          "keywords": [
+            "Cocos",
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线与",
+            "边界"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 24,
+          "tokens": 142,
+          "summary": "[ ] analyze-beads-arch.mjs --json 实证 runtime 生成载荷直引边 = 3 且全部",
+          "keywords": [
+            "analyze",
+            "beads",
+            "arch",
+            "mjs",
+            "json",
+            "runtime"
+          ]
+        },
+        {
+          "anchor": "§4 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 29,
+          "tokens": 101,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-a2-data-facade/spec.md",
+      "tokens": 2166,
+      "lines": 109,
+      "sha256": "5cb1dd86c7aa4252f3bb7b024069ca6307181ead94f17fa80654fb742af5d8a3",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Wave A2: 生成数据载荷单点 Facade 收口 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 110,
+          "tokens": 2150,
+          "summary": "Feature: beads-refactor-wave-a2-data-facade",
+          "keywords": [
+            "Wave",
+            "Facade",
+            "Spec",
+            "Feature",
+            "beads",
+            "refactor"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 18,
+          "tokens": 174,
+          "summary": "WXG-T-1368 实证显示：3 个巨型生成载荷（levels-data.ts 171,374 tok、audioAs",
+          "keywords": [
+            "Why",
+            "WXG",
+            "levels",
+            "data",
+            "tok",
+            "audioAs"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 29,
+          "tokens": 423,
+          "summary": "新增 games/beads/src/config/data-facade.ts（≤35 行纯转发，零业务逻辑、零 im",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "src",
+            "config"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 58,
+          "tokens": 355,
+          "summary": "新增文件完整转发面 games/beads/src/config/data-facade.ts（≤35 行）：",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "data",
+            "facade"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 59,
+          "endLine": 84,
+          "tokens": 470,
+          "summary": "执行端仅允许新增或修改以下列明路径；任何未列入文件均视为越界。",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 63,
+          "endLine": 66,
+          "tokens": 45,
+          "summary": "games/beads/src/config/data-facade.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "data",
+            "facade"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 67,
+          "endLine": 76,
+          "tokens": 164,
+          "summary": "games/beads/src/config/audio-voices.ts（仅 L20 import 行）",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "audio",
+            "voices"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 77,
+          "endLine": 84,
+          "tokens": 211,
+          "summary": "⛔ 3 个生成载荷本体：config/levels-data.ts、config/palettes-data.ts、co",
+          "keywords": [
+            "config",
+            "levels",
+            "data",
+            "palettes",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 85,
+          "endLine": 92,
+          "tokens": 115,
+          "summary": "❌ 不迁移 12 条 type-only 生成载荷引用（归 Wave B B7）",
+          "keywords": [
+            "Out",
+            "Scope",
+            "type",
+            "only",
+            "Wave",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 93,
+          "endLine": 110,
+          "tokens": 318,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 正常主路径（runtime 直引边 9 → 3 且 0 环）",
+          "level": 3,
+          "startLine": 95,
+          "endLine": 98,
+          "tokens": 62,
+          "summary": "WHEN 运行 node tools/scripts/analyze-beads-arch.mjs --json",
+          "keywords": [
+            "Scenario",
+            "runtime",
+            "WHEN",
+            "node",
+            "tools",
+            "scripts"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 正常主路径（导出面零碰撞 & 类型检查通过）",
+          "level": 3,
+          "startLine": 99,
+          "endLine": 102,
+          "tokens": 64,
+          "summary": "WHEN 运行 pnpm run typecheck && pnpm run levels:check && pnpm ",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "pnpm",
+            "run",
+            "typecheck",
+            "levels"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 边界 / 运行时与金样零漂移",
+          "level": 3,
+          "startLine": 103,
+          "endLine": 106,
+          "tokens": 65,
+          "summary": "WHEN 运行 pnpm --filter @wxgame/beads exec vitest run tests/le",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "pnpm",
+            "filter",
+            "wxgame",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 异常 / 回归防范",
+          "level": 3,
+          "startLine": 107,
+          "endLine": 110,
+          "tokens": 57,
+          "summary": "WHEN 检查 git diff --name-only",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "git",
+            "diff",
+            "name",
+            "only"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-a2-data-facade/tasks.md",
+      "tokens": 1373,
+      "lines": 52,
+      "sha256": "ce4462f8737945300dffd8a3de74fe2ce39c6d152a62010e047d5cfa983c66af",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: Wave A2 — 生成数据载荷单点 Facade 收口",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 53,
+          "tokens": 1356,
+          "summary": "关联 Spec：production/specs/beads-refactor-wave-a2-data-facade/",
+          "keywords": [
+            "Tasks",
+            "Wave",
+            "Facade",
+            "Spec",
+            "production",
+            "specs"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 16,
+          "tokens": 341,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 44,
+          "tokens": 883,
+          "summary": "[ ] Task 1: 新建 config/data-facade.ts 纯转发门面",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "config",
+            "data",
+            "facade"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 45,
+          "endLine": 49,
+          "tokens": 16,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 50,
+          "endLine": 53,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-a3-region-anchors/checklist.md",
+      "tokens": 586,
+      "lines": 27,
+      "sha256": "ece6606094691f416e7c969f24b01ff57b90abbe0d7aa04a2c367bcacab834e5",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: Wave A3 — 9 大巨石文件 `#region` 结构锚点与模块地图修正",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 28,
+          "tokens": 560,
+          "summary": "关联：production/specs/beads-refactor-wave-a3-region-anchors/sp",
+          "keywords": [
+            "#region",
+            "Checklist",
+            "Wave",
+            "region",
+            "production",
+            "specs"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 10,
+          "tokens": 121,
+          "summary": "[ ] 全部修改文件严格落在 spec.md §4 白名单内（9 个源巨石 + 9 个自动同步镜像 + tasks.md",
+          "keywords": [
+            "§4",
+            "spec",
+            "tasks",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 纯注释等价与工程红线",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 16,
+          "tokens": 124,
+          "summary": "[ ] Node 去注释对比脚本证明 9/9 目标文件与 HEAD 逐字节相等（beads-game.ts 仅允许头注多",
+          "keywords": [
+            "Node",
+            "HEAD",
+            "beads",
+            "game",
+            "纯注释等价与",
+            "工程红线"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 138,
+          "summary": "[ ] analyze-beads-arch.mjs --json codeMapEntries 验证 9 文件各达最低",
+          "keywords": [
+            "analyze",
+            "beads",
+            "arch",
+            "mjs",
+            "json",
+            "codeMapEntries"
+          ]
+        },
+        {
+          "anchor": "§4 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 28,
+          "tokens": 101,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-a3-region-anchors/spec.md",
+      "tokens": 2366,
+      "lines": 102,
+      "sha256": "c73978046be86e5884fba4396ffe7c144fd342062bc2a9faee3b478571b4a067",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Wave A3: 9 大巨石文件 `#region` 结构锚点与模块地图修正 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 103,
+          "tokens": 2343,
+          "summary": "Feature: beads-refactor-wave-a3-region-anchors",
+          "keywords": [
+            "#region",
+            "Wave",
+            "region",
+            "Spec",
+            "Feature",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 18,
+          "tokens": 172,
+          "summary": "WXG-T-1368 实证显示：games/beads/src/ 当前 0 处 // #region 锚点，Top 巨石",
+          "keywords": [
+            "Why",
+            "WXG",
+            "games",
+            "beads",
+            "src",
+            "region"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 36,
+          "tokens": 555,
+          "summary": "仅添加/成对闭合 // #region <kebab-id> <简述> 与 // #endregion 注释（以及 be",
+          "keywords": [
+            "What",
+            "Changes",
+            "region",
+            "kebab",
+            "endregion"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 37,
+          "endLine": 51,
+          "tokens": 409,
+          "summary": "锚点语法契约（与 tools/scripts/analyze-beads-arch.mjs:124-137 解析正则精确",
+          "keywords": [
+            "tools",
+            "scripts",
+            "analyze",
+            "beads",
+            "arch",
+            "mjs"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 52,
+          "endLine": 78,
+          "tokens": 448,
+          "summary": "执行端仅允许修改以下列明路径；任何未列入文件均视为越界。",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 56,
+          "endLine": 58,
+          "tokens": 2,
+          "summary": "无",
+          "keywords": [
+            "允许新增"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 59,
+          "endLine": 72,
+          "tokens": 277,
+          "summary": "games/beads/src/game/beads-game.ts（仅 // #region / // #endreg",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "region",
+            "endreg"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 73,
+          "endLine": 78,
+          "tokens": 122,
+          "summary": "⛔ 任何其他 games/beads/src/（含 A2 涉及的 audio-voices.ts / levels.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "audio",
+            "voices",
+            "levels"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 79,
+          "endLine": 85,
+          "tokens": 102,
+          "summary": "❌ 不拆分任何文件、不抽函数、不移动代码行（归 Wave B / C）",
+          "keywords": [
+            "Out",
+            "Scope",
+            "Wave",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 86,
+          "endLine": 103,
+          "tokens": 354,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 正常主路径（9 文件锚点全覆盖）",
+          "level": 3,
+          "startLine": 88,
+          "endLine": 91,
+          "tokens": 82,
+          "summary": "WHEN 运行 node tools/scripts/analyze-beads-arch.mjs --json 并读取",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "node",
+            "tools",
+            "scripts",
+            "analyze"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 边界 / 纯注释字节级等价",
+          "level": 3,
+          "startLine": 92,
+          "endLine": 95,
+          "tokens": 91,
+          "summary": "WHEN 用 Node 校验脚本剥离 9 个文件的 // ... 单行注释（以及 beads-game.ts 头注新增的",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "Node",
+            "beads",
+            "game",
+            "边界"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 源码正则测试与镜像同步零回退",
+          "level": 3,
+          "startLine": 96,
+          "endLine": 99,
+          "tokens": 77,
+          "summary": "WHEN 运行 pnpm run framework:sync:check 与 pnpm --filter @wxgam",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "pnpm",
+            "run",
+            "framework",
+            "sync"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 异常 / 注释卫生防范",
+          "level": 3,
+          "startLine": 100,
+          "endLine": 103,
+          "tokens": 42,
+          "summary": "WHEN 检索 git diff 新增行",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "git",
+            "diff",
+            "异常",
+            "注释卫生防范"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-a3-region-anchors/tasks.md",
+      "tokens": 1736,
+      "lines": 56,
+      "sha256": "80479f0de1d97642cf18fa4aef94fd3118de63002c02e97d389bbaa6fe2f5860",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: Wave A3 — 9 大巨石文件 `#region` 结构锚点与模块地图修正",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 57,
+          "tokens": 1711,
+          "summary": "关联 Spec：production/specs/beads-refactor-wave-a3-region-ancho",
+          "keywords": [
+            "#region",
+            "Tasks",
+            "Wave",
+            "region",
+            "Spec",
+            "production"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 16,
+          "tokens": 352,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 48,
+          "tokens": 1208,
+          "summary": "[ ] Task 1: 三大超巨石文件补 #region + beads-game.ts 模块地图修正",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "region",
+            "beads",
+            "game"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 49,
+          "endLine": 53,
+          "tokens": 35,
+          "summary": "Task 2 depends on Task 1（可独立编辑，合跑校验前需两步均完成）",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 54,
+          "endLine": 57,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
           ]
         }
       ]

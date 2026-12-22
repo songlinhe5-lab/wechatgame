@@ -17610,3 +17610,27 @@ tick 18.1  引 3.5  空 16.4 ms
 - **边界红线**：D1=A 零业务源码/测试改动；D2=A 暂不落盘 `ctx/code-map.md` 入库（守 K-266）；D3=A 仅标 `[N]` Node 实测（真机留 `[R]`）；D4=A 总规划已回填 `WXG-T-1368` 与最新基线；严守 K-045/K-224 并发隔离。
 - **一轮盲审（2026-12-22 · FAIL · 0 P0 / 3 P1 / 1 P2）**：追加 `T-Fix-01..04`（修正 `control-map.ts::hitUi` 两处漂移误判并补 Wave B `B6`、`over500Tokens→over5000Tokens`、`§8` 补 `B5 state.ts` 五分片/对齐 `A2` 与 `B7`/拆 `B2a·B2b` 与 `B4a·D3`/改真实定向命令、修正两处实证行号/文案笔误与同级互引定性）。
 - **完成交付（2026-12-22 · 二次盲审 PASS · 零缺陷）**：`T-Fix-01..04` 全清；`analyze-beads-arch.test.mjs` **4/4**、`over5000Tokens=51`、`--code-map` 2,904 行/28,393 tok（D2=A 仅 stdout 不入盘）、`bench-beads-phase0.mjs` 与 `bench:beads:ux03` `[N]` 实测入表（`[R]` 留白）、`beads-refactor-baseline.md` **8,751 tok** ≤ 14,500、零业务源码改动（`games/beads/src` 与 `packages/framework` diff 为空）；`pnpm run verify` **27/27 PASS**；`kb:sync -- --task=WXG-T-1368`：活跃 267 / 归档 0 / 新补号 0 / nextId 271；正式解锁 Wave A（待人工评审 `§8` 拆单表后签发）。
+
+## WXG-T-1369
+
+- **目标与范围**：架构重构 **Wave A · A1** · 上下文检索隔离与本地 Code Map 工具化（类型：`context-infra`；**Base Commit `22979eee6427ab2f6c01f68ae00990c09b62c751`**；与 A2 `WXG-T-1370` / A3 `WXG-T-1371` 白名单完全不相交，可 3 IDE 并行施工）。
+- **交接资产**：`production/specs/beads-refactor-wave-a1-context-infra/{spec,tasks,checklist}.md`。
+- **关键范围**：① `tools/scripts/analyze-beads-arch.mjs` 增 `--out=<path>`（空值非零退出、stderr 1 行摘要、无 `--out` 维持 stdout、禁 `--selftest` 避 K-181/K-189）+ `analyze-beads-arch.test.mjs` 增 2 组断言；② 根 `package.json` 增 `arch:analyze` 与 `ctx:codemap`（写入 `ctx/code-map.local.md`）；③ `.ignore`、`.cursorignore`、`.vscode/settings.json`（仅 `search.exclude`，不动 `files.exclude` 与 `genie.editCode.defaultDiffViewMode`）排除 3 个生成载荷（208,548 tok），保留 `rg -u --no-ignore` 逃生舱；④ `.gitignore` 仅追加 `ctx/code-map.local.md`（守 K-266）。
+- **隔离红线**：严禁触碰 `games/beads/src/**`、`games/beads/tests/**`、`packages/framework/**`、`games/beads/package.json`（K-045/K-224）。
+- **状态**：🔄 交接包已落盘待执行端施工。
+
+## WXG-T-1370
+
+- **目标与范围**：架构重构 **Wave A · A2** · 生成数据载荷单点 Facade 收口（类型：`pure-refactor`；**Base Commit `22979eee6427ab2f6c01f68ae00990c09b62c751`**；与 A1 `WXG-T-1369` / A3 `WXG-T-1371` 白名单完全不相交，可 3 IDE 并行施工）。
+- **交接资产**：`production/specs/beads-refactor-wave-a2-data-facade/{spec,tasks,checklist}.md`。
+- **关键范围**：① 新增 `games/beads/src/config/data-facade.ts`（≤35 行纯转发 3 个生成载荷全部导出）；② 改写 5 个 runtime 直引方（`audio-voices.ts:20`、`levels.ts:37-38`、`difficulty.ts:26-27`、`palette.ts:10-11,76-77`、`index.ts:12`）；**防碰撞**：`index.ts:12` 禁写 `export *`，须显式导出 `LEVELS_DATA, type BeadsLevelRaw, type LevelsData`（避与 L44 `palette.js` 冲突）；③ `pnpm run framework:sync` 自动同步镜像，严禁手造 `data-facade.ts.meta`（留 `[R]`，K-255）。
+- **验收要点**：runtime 直引边 `9 → 3`（全在 `data-facade.ts`）、0 环、`levels`/`palettes`/`difficulty`/`audio-asmr-assets`/`ui-golden` 全绿、12 条 type-only 边留 Wave B `B7`。
+- **状态**：🔄 交接包已落盘待执行端施工。
+
+## WXG-T-1371
+
+- **目标与范围**：架构重构 **Wave A · A3** · 9 大巨石文件 `#region` 结构锚点与模块地图修正（类型：`context-infra`；**Base Commit `22979eee6427ab2f6c01f68ae00990c09b62c751`**；与 A1 `WXG-T-1369` / A2 `WXG-T-1370` 白名单完全不相交，可 3 IDE 并行施工）。
+- **交接资产**：`production/specs/beads-refactor-wave-a3-region-anchors/{spec,tasks,checklist}.md`。
+- **关键范围**：仅以 `// #region <kebab-id> <简述>` / `// #endregion` 注释包裹 9 个巨石文件语义块（`beads-game.ts ≥8`、`play-page.ts ≥8`、`beads-shell.ts ≥5`、`feedback-fx.ts ≥4`、`meta-state.ts ≥7`、`view-model.ts ≥6`、`state.ts ≥5`、`bead-render.ts ≥4`、`cloud-sync.ts ≥4`，合计 ≥50），并在 `beads-game.ts` L27–46 模块地图补登记 `menu-projection.ts`；经 `pnpm run framework:sync` 同步 9 镜像，零新增 `.meta`。
+- **验收要点**：`analyze-beads-arch.mjs --json` `codeMapEntries` 全部达标且闭合；去注释与空行后 9/9 文件与 `HEAD` 逐字节相等；注释禁 `[...`、`[].concat(`、裸 `TODO`/`FIXME`/`HACK`；`snapshot-shards` / `game-view-decoupling` / `ui-golden` 全绿。
+- **状态**：🔄 交接包已落盘待执行端施工。
