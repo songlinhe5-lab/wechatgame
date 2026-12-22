@@ -166513,7 +166513,7 @@
       "path": "production/specs/beads-refactor-wave-c1-play-page-grid/checklist.md",
       "tokens": 559,
       "lines": 28,
-      "sha256": "58c4cdba2ca940b8da7c31db1bcad4f42cebcc45818b00ee4d9cf69599914b12",
+      "sha256": "4e0dd65c7014dd06af89fc5defacdf2b592a9723d67f55e09dfdce0a3f59197b",
       "tier": "normal",
       "sections": [
         {
@@ -166538,7 +166538,7 @@
           "startLine": 6,
           "endLine": 11,
           "tokens": 141,
-          "summary": "[ ] 仅新增 view/play-page/{shared,draw-grid}.ts（+ 镜像）及修改 view/p",
+          "summary": "[x] 仅新增 view/play-page/{shared,draw-grid}.ts（+ 镜像）及修改 view/p",
           "keywords": [
             "view",
             "play",
@@ -166554,7 +166554,7 @@
           "startLine": 12,
           "endLine": 17,
           "tokens": 110,
-          "summary": "[ ] play-page/shared.ts <= 250 行，零引 ../play-page.js 与 ./draw",
+          "summary": "[x] play-page/shared.ts <= 250 行，零引 ../play-page.js 与 ./draw",
           "keywords": [
             "play",
             "page",
@@ -166569,7 +166569,7 @@
           "startLine": 18,
           "endLine": 24,
           "tokens": 113,
-          "summary": "[ ] analyze-beads-arch.mjs --json：cycles.length === 0 且零 R-1",
+          "summary": "[x] analyze-beads-arch.mjs --json：cycles.length === 0 且零 R-1",
           "keywords": [
             "analyze",
             "beads",
@@ -166818,7 +166818,7 @@
       "path": "production/specs/beads-refactor-wave-c1-play-page-grid/tasks.md",
       "tokens": 704,
       "lines": 26,
-      "sha256": "670af45eecaf5b9090f83e359f23cfa93abe9963a9418d3fe8ee39219c49c38e",
+      "sha256": "081e3daaa9fdac1c1c3a1a4112b5b61ac33fa76d66b58a23bcaf3eeba39df357",
       "tier": "normal",
       "sections": [
         {
@@ -166843,7 +166843,7 @@
           "startLine": 7,
           "endLine": 27,
           "tokens": 556,
-          "summary": "[ ] T1：新增 games/beads/src/view/play-page/shared.ts（<= 250 行）",
+          "summary": "[x] T1：新增 games/beads/src/view/play-page/shared.ts（<= 250 行）",
           "keywords": [
             "games",
             "beads",

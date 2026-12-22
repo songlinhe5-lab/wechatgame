@@ -537,22 +537,25 @@ describe('UX03-S5 · 真关默认帧零 alpha 键、零 dim 键', () => {
 // ── S6 · 热路径静态守卫（源码级零字面量回流，带定位前置腿） ──────────────────
 describe('UX03-S6 · 源码级热路径零 per-cell/per-slot 字面量分配', () => {
     const src = readFileSync(resolve(SRC_ROOT, 'src/view/play-page.ts'), 'utf8');
-    function bodyOf(fnHeader: string, nextHeader: string): string {
-        const start = src.indexOf(fnHeader);
+    // `[WXG-T-1380 · Wave C1]` drawGrid 域已随宿主拆分逐字搬入 play-page/draw-grid.ts；
+    // 守卫只换读取路径（锚点语义不变，断言强度不削）。
+    const gridSrc = readFileSync(resolve(SRC_ROOT, 'src/view/play-page/draw-grid.ts'), 'utf8');
+    function bodyOf(target: string, fnHeader: string, nextHeader: string): string {
+        const start = target.indexOf(fnHeader);
         expect(start, `前置定位腿：源码须含 ${fnHeader}`).toBeGreaterThan(-1);
-        const end = src.indexOf(nextHeader, start);
+        const end = target.indexOf(nextHeader, start);
         expect(end, `前置定位腿：${fnHeader} 之后须见 ${nextHeader}`).toBeGreaterThan(start);
-        return src.slice(start, end);
+        return target.slice(start, end);
     }
     it('drawGrid 格循环内无 `const draft = {` / `const draft: ... = {` 字面量回流', () => {
         // `[WXG-T-1261]` 后继锚随迁：`drawTrayPlateShading` 已随方案 D 重构退场，
         // drawGrid 现止于 `solverIsNamed`（锚点语义不变：切出 drawGrid 全函数体）。
-        const grid = bodyOf('function drawGrid(', 'function solverIsNamed(');
+        const grid = bodyOf(gridSrc, 'function drawGrid(', 'function solverIsNamed(');
         expect(grid).not.toMatch(/const\s+draft\s*[:=][^=]*\{/);
         expect(grid).toContain('const draft = beadDraft;');
     });
     it('drawTray 槽循环内无 socket/bead/tp 字面量回流，改用循环外草稿', () => {
-        const tray = bodyOf('function drawTray(', 'function drawExpandButton(');
+        const tray = bodyOf(src, 'function drawTray(', 'function drawExpandButton(');
         expect(tray).not.toMatch(/const\s+tp:\s*FillPopEnvelope\s*=/);
         expect(tray).toContain('trayEmptySocketOpts');
         expect(tray).toContain('trayFilledSocketOpts');

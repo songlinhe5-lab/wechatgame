@@ -6,18 +6,18 @@
 
 ## 执行步骤
 
-- [ ] **T1**：新增 `games/beads/src/view/play-page/shared.ts`（`<= 250` 行）
+- [x] **T1**：新增 `games/beads/src/view/play-page/shared.ts`（`<= 250` 行）
   - 沉淀跨 `drawGrid` 与 `play-page.ts` 共用的 11 个纯工具（`PLAN_D_URGENT_GLOW`、`breathe`、`hintAlpha`、`drawIdleHintRing`、`solverLandStep`、`selectLiftScale`、`drawLiftShadowOn`、`celadonRimAlpha`、`urgentRimAlpha`、`comboBoardRect`、`comboBoardRectInto`，及共用时的 `clipXmY` / `ironBandOut`）。
   - 零 import `../play-page.js` 与 `./draw-grid.js`。
-- [ ] **T2**：新增 `games/beads/src/view/play-page/draw-grid.ts`
+- [x] **T2**：新增 `games/beads/src/view/play-page/draw-grid.ts`
   - 迁入 `drawGrid`（导出）、`drawDashedLine`、`drawImpactEffects` 与独占辅助/scratch（保持热路径零分配、零裸 hex）。
   - 零 import `../play-page.js`。
-- [ ] **T3**：修改 `games/beads/src/view/play-page.ts`
+- [x] **T3**：修改 `games/beads/src/view/play-page.ts`
   - 接入 `./play-page/draw-grid.js` 与 `./play-page/shared.js`，清理已迁出定义与未用 import。
   - 保持 `drawPlayPage` 内调用序与 `drawGear` 导出不变（保障 `tests/play-page.test.ts` 零改动通过）。
-- [ ] **T4**：更新 `games/beads/tests/ux03-render-baseline.test.ts`（仅限 L538–555）
+- [x] **T4**：更新 `games/beads/tests/ux03-render-baseline.test.ts`（仅限 L538–555）
   - 将 `drawGrid` 守卫读取目标切至 `src/view/play-page/draw-grid.ts`（`drawTray` 保持 `src/view/play-page.ts`），断言不削弱。
-- [ ] **T5**：同步镜像与验证门禁
+- [x] **T5**：同步镜像与验证门禁
   - `pnpm run framework:sync`
   - `node tools/scripts/analyze-beads-arch.mjs --json`（核验 `cycles.length === 0`、无 `R-1-child-to-host`）
   - `pnpm run typecheck && pnpm run check:arch && pnpm run check:es5spread && pnpm run framework:sync:check`
