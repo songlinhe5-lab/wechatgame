@@ -55,3 +55,4 @@
 | 镜像同步 | `pnpm run framework:sync` + `pnpm run framework:sync:check` | sync：写入 **1** / 未变 **308** / 删除 **0**；sync:check **PASS** | 仅 `cocos/.../view/skins-content.ts` 镜像变更；未造 `.meta` |
 | 全仓门禁复跑 | `pnpm run verify` | **26 PASS / 1 FAIL**（与首轮逐项一致） | 唯一红项仍为 `check:cocos-mask` 同一存量两项不进包（K-243 只报不修）；`test` 项 39s PASS |
 | typecheck | `pnpm run typecheck` | 3 projects Done | — |
+| 二次盲审复核 | `10 套件 203/203` + `check:assets 95/95` + `check-frozen-values OK` + `framework:sync:check PASS` + `verify 26/27 (K-243)` | **PASS（零缺陷，T-Fix-01 清结）** | 审阅 `ed2560614..6f81b31bf`；`kb:sync`：活跃 `265` / 归档 `0` / 本次新补号 `0` / `nextId` `269`；`§3` `[R]` 4 项留空待真机/编辑器；正式闭合 **Wave 5 / v4.6 全量工程交付** |

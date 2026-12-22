@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "4ef7a3ecf94ed461e99042eee17f2c940aac8abb3a59302a4fc45fde0107ae8d",
+      "sha256": "3d779286ab7d16663b3b9aca23aad9a3fde493bf3cdc3d693d11420ae5f6b504",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 657387 17548 normal",
+          "summary": "1 production/TASKS-DETAIL.md 657895 17549 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "f60615ac803785dabbab9a6ae6e43e420c54fc63cdb01606402cb1114e161c79",
+      "sha256": "1defc0f00812e5593bdeb6d50daa2acf1f1ea9fbf95f0338129b0087728735c0",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 635 行 / 204613 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 635 行 / 204706 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17548 行 / 657387 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17549 行 / 657895 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17549 · §WXG-T-1351=17436+7 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17550 · §WXG-T-1351=17436+7 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84320,17 +84320,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 657387,
-      "lines": 17548,
-      "sha256": "dd4411850e3b386e1df96b99908f24344e43e2f3651d7245302df9738628e017",
+      "tokens": 657895,
+      "lines": 17549,
+      "sha256": "c9c8cce924689d2b734a15eeda1fd0634bf601f4deb3e632a75d2bd873f21627",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17549,
-          "tokens": 657370,
+          "endLine": 17550,
+          "tokens": 657878,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105966,8 +105966,8 @@
           "anchor": "§WXG-T-1362",
           "level": 2,
           "startLine": 17540,
-          "endLine": 17549,
-          "tokens": 960,
+          "endLine": 17550,
+          "tokens": 1469,
           "summary": "目标与范围：Wave 5-B · 2B 期收官总装（道具 Lv1–Lv3 升级 UI 入口、毕业灵光盘框光韵与 Bead",
           "keywords": [
             "WXG",
@@ -105981,9 +105981,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 204613,
+      "tokens": 204706,
       "lines": 635,
-      "sha256": "b869d87ffaf2d78aec595101bc8a3f5b76cf4d8697fb9fb4340d8ec6ff7bed88",
+      "sha256": "61efab31864de7138991f6664e2edafb46293a021b2737463752e8ab7b622b81",
       "tier": "hot",
       "sections": [
         {
@@ -105991,7 +105991,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 636,
-          "tokens": 204605,
+          "tokens": 204697,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -169486,17 +169486,17 @@
     },
     {
       "path": "production/specs/beads-v4-powerup-upgrade-ui-and-aura-shell/checklist.md",
-      "tokens": 1807,
-      "lines": 57,
-      "sha256": "759e5305e1cd1be3a594db25ad8c87388f9ed29abeef9693d1ca81addad91ff2",
+      "tokens": 1920,
+      "lines": 58,
+      "sha256": "b4f60e0a8b22ea57f67b9c215578f1c2373a1b6f0817cba3015dd2b1f5492927",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG-T-1362 · Wave 5-B 验收清单",
           "level": 1,
           "startLine": 1,
-          "endLine": 58,
-          "tokens": 1796,
+          "endLine": 59,
+          "tokens": 1909,
           "summary": "",
           "keywords": [
             "WXG",
@@ -169556,8 +169556,8 @@
           "anchor": "§4 实测门禁工具调用报告（执行端回填）",
           "level": 2,
           "startLine": 36,
-          "endLine": 58,
-          "tokens": 843,
+          "endLine": 59,
+          "tokens": 956,
           "summary": "专项单测 pnpm --filter @wxgame/beads exec vitest run tests/power",
           "keywords": [
             "§4",
@@ -169572,8 +169572,8 @@
           "anchor": "§4.1 一轮盲审返工（T-Fix-01）实测回填",
           "level": 3,
           "startLine": 50,
-          "endLine": 58,
-          "tokens": 270,
+          "endLine": 59,
+          "tokens": 383,
           "summary": "返工专项 pnpm --filter @wxgame/beads exec vitest run tests/power",
           "keywords": [
             "§4.1",
