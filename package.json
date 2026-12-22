@@ -48,6 +48,7 @@
     "check:cocos-mask": "node tools/scripts/check-cocos-mask.mjs",
     "check:bead-style-pool": "node --import=./tools/scripts/lib/ts-js-resolve.mjs tools/scripts/check-bead-style-pool.mjs",
     "check:board-seam": "node tools/scripts/check-board-seam.mjs",
+    "check:split-candidates": "node tools/scripts/check-split-candidates.mjs",
     "check:bead-style-pool:fixtures": "node --import=./tools/scripts/lib/ts-js-resolve.mjs tools/scripts/check-bead-style-pool.mjs --fixtures",
     "ctx:build": "node tools/scripts/build-context-index.mjs",
     "ctx:check": "node tools/scripts/check-context-budget.mjs",

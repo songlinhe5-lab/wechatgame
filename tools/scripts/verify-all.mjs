@@ -101,6 +101,10 @@ const STEPS = Object.freeze([
   // `工具链Cocos构建`（落错片）却一路绿着入库——因为本表此前没有 kb:check 这一项，而
   // `knowledge/INDEX.md §2` 的「必跑三步」只靠人工纪律。实测 0.6s，恒跑无产物依赖。
   'kb:check',
+  // `[WXG-T-1389]` 巨石文件 × 改动热度 拆分候选登记（Wave C 六连单的立单判据机械化）。
+  // 只报告不阻断：有候选自报 `STATUS: WARN`（观察项契约 WXG-T-110，不伪装 PASS、不改退出码）；
+  // 供规划端排队立单，⛔ 不催拆（超阈值但低频改动只登记，YAGNI）。
+  'check:split-candidates',
 ]);
 
 const STATUS_RE = /^STATUS:\s*(OK|WARN|SKIP|FAIL)\b/m;

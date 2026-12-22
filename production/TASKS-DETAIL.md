@@ -17765,3 +17765,11 @@ tick 18.1  引 3.5  空 16.4 ms
 - **交接资产**：`production/specs/beads-refactor-wave-c1-r2-play-page-full/{spec,tasks,checklist}.md`。
 - **关键范围与防坑**：`shared.ts`（`<= 330L`）下沉 `drawWoodFrame9s`/`hudTimerCy`/`drawGear`；5 个 `draw-*.ts` 零反引 `../play-page.js`、彼此零同级互引；`play-page.ts` 保留 exact 6 条调用序、`export function drawGear(` 函数声明形式包装与 `hudTimerCy`/`drawHollowOutlinedText` 透传；仅随迁 `tests/ux03-render-baseline.test.ts` L538–560 的 `drawTray` 守卫读取路径（`K-183`）；禁动 `draw-grid.ts`；4 新 `.meta` 严格留 `[R]` 未勾选（`K-255`）。
 - **总路线图定位**：方案 C 三批 9 包之 Batch 1（`play-page.ts` 在本批一次收口）。
+
+## WXG-T-1389
+
+- **状态**：✅ 完成（2026-12-23 · Qoder 会话直施工，用户批准「检测实时、执行排队」方案）
+- **目标与范围**：工具链门禁——把 Wave C 六连单的立单判据（**单文件超阈值 × 近期改动高频**才值得拆）机械化：新增 `tools/scripts/check-split-candidates.mjs`，扫各游戏 `src/{game,view,systems,features}` 逻辑域，`>1000L ∧ 近60天改动≥2次` ⇒ 拆分候选（`STATUS: WARN`），超阈值但低频 ⇒ 仅登记不催拆（YAGNI）；恒退 0，挂入 `verify-all` STEPS 第 28 项走 WXG-T-110 观察项契约（不伪装 PASS、不影响退出码）。
+- **产出与证据**：`package.json` 新 script `check:split-candidates`；首跑登记候选 12 件（含 1386/1387/1388 在拆的 beads-game/beads-shell/play-page）、冷登 2 件（刚拆完的 `draw-grid.ts` ×1、零改动的 `breakout-game.ts` ×0）——双条件判据将「刚落地/无人碰」正确排除出催拆面。
+- **接线与守门**：除 `package.json` + `verify-all` STEPS 外，`docs/agent/commands.md` 同批补 `check:split-candidates` 命令行——首跑 `selftest:fast` 即被 WXG-T-1316 后续批的「verify 步骤表 ⇔ 命令表」对账腿当场拦红（守卫第 4 类线索现场兑现），补行后转绿；本单未改该守卫一行代码即受益，是该守门的正向判例。
+- **验证**：`pnpm run verify` **PASS 27 ｜ WARN 1（即本观察项本身） ｜ FAIL 0**；`selftest:fast` 19/19 OK；`check:tasks` / `check:links` 随 verify 同跑均绿。

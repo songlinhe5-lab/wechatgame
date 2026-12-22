@@ -25,9 +25,9 @@
 
 §wechatgame 项目长期笔记=1+87 · §日志蒸馏规程（R2 · WXG-T-0…=7+6 · §项目约定=13+25 · §常用脚本=38+11 · §SubAgent=49+4 · §Rules=53+4 · §Hooks=57+7 · §Headless / CI=64+8 · §已知限制=72+16
 
-## `production/TASKS.md` — 661 行 / 211323 tok / 实测读 4 次
+## `production/TASKS.md` — 662 行 / 211485 tok / 实测读 4 次
 
-§WXG 任务台账（SSOT）=1+662 · §待排（backlog，无号，立项时领取…=632+31
+§WXG 任务台账（SSOT）=1+663 · §待排（backlog，无号，立项时领取…=633+31
 
 ## `production/qa/beads/test-cases.md` — 67 行 / 4029 tok / 实测读 15 次
 
@@ -75,13 +75,13 @@
 
 §默认路由细节（docs/agent/r…=1+64 · §Hooks / 提交门禁 / Head…=7+5 · §Skill 优先级（冲突时高者胜）=12+6 · §Skill 正本与 IDE 链接（五 …=18+8 · §SubAgent IDE 路径（五 I…=26+5 · §跨域先交编排=31+8 · §规则件与 MEMORY 件的四 IDE…=39+26
 
-## `docs/agent/commands.md` — 49 行 / 5333 tok
-
-§验证与常用命令（docs/agent/…=1+50 · §验证与常用命令=6+45
-
 ## `production/qa/beads/test-cases-b-f.md` — 124 行 / 5359 tok
 
 §B 派生用例（来源 systems-i…=6+19 · §C 冲刺模式判据用例（11 条，判据 …=25+49 · §D 道具系统判据用例（10 条 = 判…=74+19 · §E 帧内执行序用例（4 条；基准条款，…=93+15 · §F 结算·过关面板用例（**8 条**…=108+18
+
+## `docs/agent/commands.md` — 50 行 / 5484 tok
+
+§验证与常用命令（docs/agent/…=1+51 · §验证与常用命令=6+46
 
 ## `docs/agent/cocos-setup.md` — 373 行 / 7739 tok
 
@@ -117,10 +117,10 @@
 
 §UX 规格变更记录与版本链（CHANG…=1+102 · §版本链（头注外移 · 逐字）=7+4 · §变更记录（文末外移 · 逐字）=11+92
 
-## `production/TASKS-DETAIL.md` — 17767 行 / 670806 tok
+## `production/TASKS-DETAIL.md` — 17775 行 / 671268 tok
 
-§WXG 任务台账 · 详情（标题制正文…=1+17768 · §WXG-T-1377=17673+8 · §WXG-T-1378=17681+8 · §WXG-T-1379=17689+8 · §WXG-T-1380=17697+8 · §WXG-T-1381=17705+8 · §WXG-T-1382=17713+8 · §WXG-T-1383=17721+8 · §WXG-T-1384=17729+8 · §WXG-T-1385=17737+8 · §WXG-T-1386=17745+8 · §WXG-T-1387=17753+8 · §WXG-T-1388=17761+8
-> 本表只列 13 / 1608 节：其余 1595 节 → ctx/index.json（按 path 取 `sections[].anchor` / `startLine`，勿整读）。
+§WXG 任务台账 · 详情（标题制正文…=1+17776 · §WXG-T-1378=17681+8 · §WXG-T-1379=17689+8 · §WXG-T-1380=17697+8 · §WXG-T-1381=17705+8 · §WXG-T-1382=17713+8 · §WXG-T-1383=17721+8 · §WXG-T-1384=17729+8 · §WXG-T-1385=17737+8 · §WXG-T-1386=17745+8 · §WXG-T-1387=17753+8 · §WXG-T-1388=17761+8 · §WXG-T-1389=17769+8
+> 本表只列 13 / 1609 节：其余 1596 节 → ctx/index.json（按 path 取 `sections[].anchor` / `startLine`，勿整读）。
 
 ## `games/breakout/design/concept.md` — 143 行 / 3113 tok / 实测读 217 次
 
