@@ -17539,5 +17539,9 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1362
 
-- **目标与范围**：Wave 5-B · 道具 `Lv1–Lv3` 升级 UI 入口、毕业灵光盘框光韵与 `BeadsShell` 兼容门总装（强依赖 `WXG-T-1358` 合入；用户 2026-12-22 拍板 **D1=A** 从原 Wave 5 拆出；待 `WXG-T-1358` 闭合后落交接包）。
-- **预留范围**：① 道具 `Lv1–Lv3` 升级 UI 入口（显示当前等级、下阶效果与 `400/800` 豆升级确认，余额不足不关窗）；② `play-page.ts` 轨道二【灵光心流 A′】毕业盘框光韵渲染（排位严格低于 `M2 > U1 > Lv4 Fever > Lv3 Burst`，兼容 `reduceMotion`）；③ `beads-shell.ts` 总装 `powerupLevels` 注入/升级扣豆、`flowAuraState` 激活与通关结算发豆（含兼容门保金样零漂移）；④ 真机/编辑器验收 `WXG-T-1358` 新增镜像 `.meta`（L1）。
+- **目标与范围**：Wave 5-B · 2B 期收官总装（道具 `Lv1–Lv3` 升级 UI 入口、毕业灵光盘框光韵与 `BeadsShell` 兼容门总装；前置 `WXG-T-1358` 已二次盲审 PASS 闭合于 `07095042b`；`Base Commit: 07095042b1c44ed80333e6caf13ffb6a20545e7d`；0 Figma / 0 PNG / 0 新音效；用户 2026-12-22 拍板 **E1=A / E2=A / E3=A**）。
+- **交接资产**：`production/specs/beads-v4-powerup-upgrade-ui-and-aura-shell/{spec,tasks,checklist}.md`。
+- **锁定契约（E1–E3=A）**：
+  1. **E1=A 装扮馆 4 页签「道具」**：保留 `skinsTabBoxes` / `skins3TabBoxes` 不动，新增 `skins4TabBoxes`（`gap=8`）与 `drawWoodQuadTabs`；第 4 页签 2×2 陈列 4 道具零翻页，复用 `skin-confirm` 二钮 `'upgrade-powerup'` 展示 `LvX → LvY` 效果与 `400/800` 豆扣款（余额不足不关窗、满阶拒弹轻提示；**S12 良工 9 折券严格不适用**）；`layoutCacheKey` 收敛 `SKINS_PAGE_KEY_STRIDE=64`、`STAMPS_KEY_STRIDE=256`（最大键 `≈1.36e10 << 2^53`）。
+  2. **E2=A 全套轻量程序化反馈**：① `play-page.ts` `drawComboVfx` 盘缘 5 级单通道互斥栈 `M2 > U1 > Lv4 Fever > Lv3 Burst > 毕业灵光光韵`（`2400ms` 呼吸 `α ∈ [0.10, 0.22]`，`rm` 静态 `0.14`，色取 `haloGlow`）；② `BeadsSnapshot` 预分配零分配 `powerupLevels`，`drawPowerupBand` 对 `Lv2/Lv3` 在左上角经 `beginContainer('powerupBadge') ... endContainer()` 绘暖金角标（`Lv1` 零绘制）；③ 复用 `openingTag`（`灵光心流 · 手感升阶` / `灵光心流 · 赏豆加持`）与结算轻 Toast（`灵光心流 +10 豆` / `灵光充能满 · 下局生效`）。
+  3. **E3=A 壳层兼容门**：`BeadsShellOptions.powerupUpgradeEnabled?: boolean` 默认 `false` 保全部存量测试与 `ui-golden` **15/15** / `bead-style-seal` **12/12** 零漂移；仅 `BeadsBootstrap.ts`、`dev/harness/main.ts` 与专项单测显式传 `true`。
