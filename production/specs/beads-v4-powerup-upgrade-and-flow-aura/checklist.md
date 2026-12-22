@@ -27,7 +27,9 @@
 
 ## §3 `[R]` 真机 / 编辑器待测项
 
-- [ ] `[R]` Cocos Creator 3.8.8 GUI 打开项目自动签发 `cocos/assets/scripts/game/systems/{powerup-upgrade,flow-aura}.ts.meta`（L1）
+> `[WXG-T-1363]` 2026-12-22：真机项已并入统一总卡 `production/qa/beads/device/v4.6-progression-wave-device-acceptance.md`（对应 `V4-11`），后续以总卡为准。
+
+- [x] `[R]` Cocos Creator 3.8.8 GUI 打开项目自动签发 `cocos/assets/scripts/game/systems/{powerup-upgrade,flow-aura}.ts.meta`（L1）——已入库并核：`importer: typescript` · `ver: 4.0.24` · uuid `d4e9d5b5…` / `50c9953b…`（非真机项，就地关闭）。
 - [ ] `[R]` 道具升级 UI 入口与毕业灵光盘框光韵真机目检留待 `WXG-T-1362`（Wave 5-B）合入后统一验收
 
 ## §4 实测门禁工具调用报告（执行端回填）

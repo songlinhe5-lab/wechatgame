@@ -53,7 +53,8 @@ function drawStillLife(builder: RenderModelBuilder, palette: BeadsPalette, box: 
 
 /**
  * 主菜单隐藏入口处的低饱和暖木静物占位（`!openGallery` / `!openSignin` / `!openSkins` /
- * `!botDemo` / `!openRank` / `!openDaily` / `!carouselAndLevels`）。
+ * `!botDemo` / `!openRank` / `!openDaily`）。`[WXG-T-1363]` 橱窗不再是占位位：用户裁定
+ * 初始态也要画 A00 boss 展品 ⇒ `carouselAndLevels` 只收导航腿，静物不再叠在豆面之下。
  */
 export function drawMenuTableStillLifeProps(
     builder: RenderModelBuilder,
@@ -67,7 +68,6 @@ export function drawMenuTableStillLifeProps(
     if (!state.botDemo) drawStillLife(builder, palette, anchors.demoBox);
     if (!state.openRank) drawStillLife(builder, palette, anchors.rankHit);
     if (!state.openDaily) drawStillLife(builder, palette, anchors.dailyBox);
-    if (!state.carouselAndLevels) drawStillLife(builder, palette, anchors.clipBox);
 }
 
 /**

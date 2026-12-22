@@ -32,6 +32,7 @@ import { createBeadsShell, type BeadsShell } from '../src/game/beads-shell.js';
 import { defaultBeadsMeta } from '../src/game/meta-save-schema.js';
 import { defaultBeadsSave } from '../src/game/save-schema.js';
 import { LEVELS, levelIdentityKeys } from '../src/config/levels.js';
+import { ARCS } from '../src/config/arcs.js';
 import { COPY_TOKENS } from '../src/config/copy-tokens.js';
 import { DESIGN_H, DESIGN_W, STAMINA_MAX, STAMINA_START_COST, WALL_ROWS } from '../src/config/tuning.js';
 import { metaLayout, type MetaAction, type MetaOverlay } from '../src/view/meta-view.js';
@@ -236,6 +237,33 @@ describe('WXG-T-1360 §6-1 渐进开启矩阵与五帧命令流', () => {
             return Math.abs(cx - (g.x + g.w / 2)) <= g.w / 2 && Math.abs(cy - (g.y + g.h / 2)) <= g.h / 2;
         });
         expect(hit).toBe(true);
+    });
+
+    it('`[WXG-T-1363]` L01 橱窗恒有 A00 boss 展品与木牌，◀▶ 导航腿仍随 `carouselAndLevels` 收', () => {
+        const frame = (cleared: number): { kinds: Record<string, number>; texts: string[] } => {
+            const builder = new RenderModelBuilder(DESIGN_W, DESIGN_H);
+            builder.begin();
+            rig({ cleared }).shell.buildRenderModel(builder);
+            const kinds: Record<string, number> = {};
+            const texts: string[] = [];
+            for (const cmd of builder.end().commands) {
+                kinds[cmd.kind] = (kinds[cmd.kind] ?? 0) + 1;
+                if (cmd.kind === 'text') texts.push(cmd.text);
+            }
+            return { kinds, texts };
+        };
+        const l01 = frame(0);
+        // 展品腿：玻璃裁切（静物占位从不发 `clip`）+ 珠面本体（`polygon` = 珠体与底块）。
+        expect(l01.kinds.clip ?? 0).toBeGreaterThan(0);
+        expect(l01.kinds.polygon ?? 0).toBeGreaterThan(100);
+        // 木牌腿：A00 大关名 + 陈列关关序（只由 `drawPlateTitle` 产出）。
+        expect(l01.texts).toContain(ARCS[0]!.title);
+        expect(l01.texts).toContain('第 1 关');
+        // 导航腿仍收：箭头位图缺省 ⇒ 文字腿 `‹` / `›` 不得出现。
+        expect(l01.texts).not.toContain('›');
+        expect(l01.texts).not.toContain('‹');
+        // 门开（`cleared ≥ 4` ⇒ `carouselAndLevels`）同一帧箭头回来。
+        expect(frame(5).texts).toContain('›');
     });
 });
 

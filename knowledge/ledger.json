@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "nextId": 269,
+  "nextId": 270,
   "thresholds": {
     "archiveIdleDays": 90,
     "archiveMaxAccess": 1,
@@ -4523,6 +4523,23 @@
       "archivedDate": null,
       "archiveReason": null,
       "reactivatedDate": null
+    },
+    {
+      "id": "K-269",
+      "state": "active",
+      "file": "knowledge/lessons/engine-cocos-build.md",
+      "category": "引擎Cocos构建",
+      "title": "`check:cocos-mask` 长期红项多半只是「产物陈旧」，一条非沙箱 CLI 重构建即清——⛔ 别按「本机无编辑器」登记成不可修",
+      "contentHash": "3b0f47f35e8a9068191adda4b78ae39d0a00e24e58a635747df9e792381da364",
+      "sourceTask": "WXG-T-1363",
+      "addedDate": "2026-12-22",
+      "lastAccess": "2026-12-22",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
     }
   ],
   "events": [
@@ -7252,6 +7269,15 @@
       "kind": "updated",
       "ids": [
         "K-264"
+      ],
+      "note": null
+    },
+    {
+      "date": "2026-12-22",
+      "taskId": "WXG-T-1363",
+      "kind": "added",
+      "ids": [
+        "K-269"
       ],
       "note": null
     }

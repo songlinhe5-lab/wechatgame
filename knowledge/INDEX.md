@@ -379,4 +379,5 @@
 | K-266 | 工具链上下文 | toolchain-context | `ctx/index.json` 每提交重建 ⇒ 全历史体积大头（单文件 1980 版 / 6.18GB 原始累计）：用户 2026-12-14 裁定保持现状，纪律 = push 前先 fetch | WXG-T-1270 | 2026-12-14 | 0 | active |
 | K-267 | 测试变更 | testing-change | 重抓金样夹具只治"当前那条判据"，钉死旧读数的兄弟判据会滞后到下一次全量才集中暴红 | WXG-T-1302 | 2026-12-15 | 0 | active |
 | K-268 | 引擎Cocos | engine-cocos | 长驻离屏画布复用格未清像素 ⇒ source-over 透出旧图（图集溢出自愈后串色） | WXG-T-1316 | 2026-12-15 | 0 | active |
+| K-269 | 引擎Cocos构建 | engine-cocos-build | `check:cocos-mask` 长期红项多半只是「产物陈旧」，一条非沙箱 CLI 重构建即清——⛔ 别按「本机无编辑器」登记成不可修 | WXG-T-1363 | 2026-12-22 | 0 | active |
 <!-- kb:active:end -->

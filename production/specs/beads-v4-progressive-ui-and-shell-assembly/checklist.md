@@ -29,3 +29,12 @@
 - [x] `pnpm run verify` 结果如实披露（若仅 `check:cocos-mask` 因既有旧构建产物失败，按 K-243 如实记为 `26/27 PASS` 并列明缺失资源名）。
 - [x] `node tools/scripts/check-tasks.mjs` 与 `node tools/scripts/check-ide-links.mjs` PASS。
 - [x] `git status -s` 核对干净提交，无 `--no-verify`、无强推。
+
+## 5. `[WXG-T-1363]` 裁定追记（2026-12-22 · 真机首启）
+
+- **用户裁定**：删除小程序重装（本地档清空）后主界面橱窗空屏不可接受——“即使初始状态也需要有 A00 关的 boss 图案在橱窗里”。
+- **改法**（只动视图腿，零壳层 / 零新资产）：`meta-menu.ts` 的渐进门控由**整块走马灯**收窄为**只导航腿**（`withNav`）——展品（豆面 + 木牌两行）在 L01–L03 恒画，`carouselAndLevels` 为假时只撤 ◀▶ 翻页与相邻页滑动；`progressive-ui.ts` 删除 `clipBox` 内的静物占位腿（0.14 暖木静物不再叠在豆面之下）。入口槽位的静物陈设（场景 1 所述）**不变**。
+- **点击腿同源**：橱窗 → 选关的热区仍由 `beads-shell.ts::_hiddenByProgressive` 在命中层吞（`meta-menu.ts` 热区同样受门控）⇒ “看得见但进不去”属预期。
+- **兼容**：`progressiveUnlock` 关 / `flags === undefined` ⇒ `withNav = true`，逐字旧行为 ⇒ `ui-golden` **15/15** 零漂移。
+- **专项**：`tests/progressive-ui-and-shell.test.ts` 新增一条断言（L01 有 `clip` + `polygon > 100` + `ARCS[0].title` + `第 1 关` + 无 `‹/›`；cleared=5 时 `›` 回来），该套件 **27/27**。
+- **真机收口**：本波五帧（L01/L02/L03/L05/L09）+ 删档重装恢复已并入 `production/qa/beads/device/v4.6-progression-wave-device-acceptance.md` 的 `V4-01..V4-06`。

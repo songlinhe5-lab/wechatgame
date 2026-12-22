@@ -27,11 +27,12 @@
 ## §3 `[R]` 真机 / 编辑器待测项
 
 > 本批无编辑器/真机环境（无 Cocos Creator GUI、无 AppID+密钥），4 项均留空待人工复核。
+> `[WXG-T-1363]` 2026-12-22：本节真机项已并入统一总卡 `production/qa/beads/device/v4.6-progression-wave-device-acceptance.md`（对应 `V4-07` / `V4-08` / `V4-11`），后续真机回测以总卡为准。
 
 - [ ] `[R]` 真机目检装扮馆 4 页签「珠面｜台面垫｜光效｜道具」字号清晰度与 2×2 卡片排布
 - [ ] `[R]` 真机目检 4 槽道具卡 `Lv2/Lv3` 左上角标与 `powerupCard9s` 木牌层序（无遮挡）
 - [ ] `[R]` 真机目检毕业灵光盘框 `2400ms` 呼吸观感及与 `M2 / U1 / Fever / Burst` 的让位切换
-- [ ] `[R]` 核对 Cocos Creator 3.8.8 GUI 已自动签发 `flow-aura.ts.meta`、`powerup-upgrade.ts.meta`、`vfx-themes.ts.meta`（L1）
+- [x] `[R]` 核对 Cocos Creator 3.8.8 GUI 已自动签发 `flow-aura.ts.meta`、`powerup-upgrade.ts.meta`、`vfx-themes.ts.meta`（L1）——`[WXG-T-1363]` 2026-12-22 已入库并核：三份均 `importer: typescript` · `ver: 4.0.24` · uuid `50c9953b…` / `d4e9d5b5…` / `69326bc4…`，`cocos:check` + `check:assets` 绿（非真机项，就地关闭）。
 
 ## §4 实测门禁工具调用报告（执行端回填）
 
@@ -56,3 +57,5 @@
 | 全仓门禁复跑 | `pnpm run verify` | **26 PASS / 1 FAIL**（与首轮逐项一致） | 唯一红项仍为 `check:cocos-mask` 同一存量两项不进包（K-243 只报不修）；`test` 项 39s PASS |
 | typecheck | `pnpm run typecheck` | 3 projects Done | — |
 | 二次盲审复核 | `10 套件 203/203` + `check:assets 95/95` + `check-frozen-values OK` + `framework:sync:check PASS` + `verify 26/27 (K-243)` | **PASS（零缺陷，T-Fix-01 清结）** | 审阅 `ed2560614..6f81b31bf`；`kb:sync`：活跃 `265` / 归档 `0` / 本次新补号 `0` / `nextId` `269`；`§3` `[R]` 4 项留空待真机/编辑器；正式闭合 **Wave 5 / v4.6 全量工程交付** |
+
+> `[WXG-T-1363]` 2026-12-22 追记：上表的 `verify 26/27` 为当时快照（不改写历史）。唯一红项 `check:cocos-mask` 已按用户令**实际修复**——非沙箱 `build:cocos` 重构建（release · 引擎分离，产物 `v1.0.308`）后现 **PASS 27｜WARN 0｜SKIP 0｜FAIL 0**。
