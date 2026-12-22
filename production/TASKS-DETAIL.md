@@ -17487,8 +17487,15 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1357
 
-- **目标与范围**：Wave 4 · 3 期纯工程代码（依赖 `WXG-T-1361`，紧接 2A 提前回收早期豆子；程序化 0 PNG / 0 新音效，可参考 `WXG-T-1354` 配色参考板；待 `1361` 完结后落交接包）。
-- **核心契约**：装扮馆 4 套 `VfxTheme` 光效主题与托盘皮肤（暖木原韵 / 晴窗樱落 / 青瓷水韵 / 金箔星尘），饱和度低于珠面 20–30%、托盘「外框出彩，内槽哑光素底」16 色对比度 `≥4.5:1`，定价 **`350/500/700/900` 豆**（总池 ~2,450 豆），支持 S12 良工「装扮 9 折券」核销。
+- **目标与范围**：Wave 4 · 3 期纯工程代码（前置 `WXG-T-1361` 已闭合 Wave 3，`Base Commit: a25796d87a3e09314a59351dffde8105c2fe27a7`；紧接 2A 提前回收早期豆子；严格 **0 PNG / 0 新音效 / 0 Figma**，参考 `WXG-T-1354` 4 套配色参考板；用户 2026-12-22 拍板 **C1=A / C2=A / C3=A**）。
+- **交接资产**：`production/specs/beads-v4-vfx-theme-and-tray-skins/{spec,tasks,checklist}.md`。
+- **锁定契约（C1/C2/C3=A）**：
+  1. 新建 `config/vfx-themes.ts`：保留现役 `classic`（0 豆，`isClassic: true` 100% 走现网分支保 `ui-golden` 15/15 与 `bead-style-seal` 12/12 零漂移）+ 新增 4 套可购程序化主题（`warm-wood-origin` 350 / `window-sakura` 500 / `celadon-ripple` 700 / `gold-stardust` 900 豆，总池 2,450 豆）；
+  2. 色板与对比度双门禁：4 套低饱和浅哑光内槽 `S_hsv ≤ 0.12`、`vfxAccent S_hsv ≤ 0.60`、`WCAG CR(ink, trayInnerWell) ≥ 4.5:1`，非默认主题托盘解锁行槽位绘制主题 `ink` 细槽环（`alpha 0.28`）兜住纯白/浅珠边界；
+  3. 对局渲染：`play-page.ts` 实现 4 套程序化托盘外框/哑光内槽/槽环与 `VfxTheme` 冲击环/连击星芒/盘缘晕染色（绝不覆盖 `M2 青瓷 > U1 告急红` 优先级）；`gold-stardust` 专属星尘严格仅在过关烫熨拍 4（`270ms`）与单色齐备光带前 `300ms` 闪耀；
+  4. 装扮馆 3 页签与 2 页 5 卡分页：保留 `skinsTabBoxes` 2-tuple 一字不动，新增 `skins3TabBoxes` + `drawWoodTripleTabs` + `skins-tab-vfx` + `buy-vfx` 2 钮确认页（`layoutCacheKey` 扩为 `4×3` 维纯数值无碰撞键）；
+  5. S12 良工「装扮 9 折券」闭环：累计解锁 `≥ 8` 枚手艺印章自动幂等发放 1 张 9 折券（含老档启动/云同步补发），`skin-confirm` 购买确认弹窗覆盖 **珠面 / 台面垫 / 光效托盘** 全三类装扮核销（`Math.floor(price * 0.90)`，余额 `0` 完全隐藏）；`buySkin` / `buyBeadStyle` / `buyVfxTheme` 可选 `useDiscountTicket = false` 默认不消费保既有单测兼容；
+  6. 零升版存档与 CRDT：`SAVE_VERSION` 维持 `7`、`META_SAVE_VERSION` 维持 `3`；`BeadsSettings.vfxThemeId` + `BeadsMeta` 扁平追加 `ownedVfxThemeIds?` / `stampDiscountTickets?` / `stampCraftsmanTierGranted?`；严格不改 `packages/framework/**`、`view/palette.ts`、`systems-index.md §3` 与并发脏件（K-045）。
 
 ## WXG-T-1358
 

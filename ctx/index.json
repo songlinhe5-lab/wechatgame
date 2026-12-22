@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "b94713afd569b86e8c7b531817de7782f5aee284a42ad55fa8f2d514b51089aa",
+      "sha256": "ecbb84e9aed53ec4f79ff06cf3bebf2e76673ae8446fc1ceba77ec161b7e4345",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 653163 17519 normal",
+          "summary": "1 production/TASKS-DETAIL.md 653678 17526 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -747,9 +747,9 @@
     },
     {
       "path": "ctx/hot-files.md",
-      "tokens": 5220,
+      "tokens": 5221,
       "lines": 159,
-      "sha256": "0118d2f75b3c2b66754260c67477107855c4080f4c4208a48e162d7af210c4ad",
+      "sha256": "da3df35a531f16b708bf342b55b4fa8190b3989447bf45e4fc5708e4f10bb9e5",
       "tier": "normal",
       "sections": [
         {
@@ -757,7 +757,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 160,
-          "tokens": 5192,
+          "tokens": 5193,
           "summary": "协议第二跳：ctx/ROUTES.md 给「意图 → 文件#锚点」，本表把锚点换算成可直接用的 offset / lim",
           "keywords": [
             "pnpm run ctx:build",
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 634 行 / 204044 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 634 行 / 204136 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17519 行 / 653163 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17526 行 / 653678 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17520 · §WXG-T-1350=17429+7 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17527 · §WXG-T-1350=17429+7 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84320,17 +84320,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 653163,
-      "lines": 17519,
-      "sha256": "7868435137fc5660cd97a8122b734225e96c54e2df2c789de0581899f252b7ef",
+      "tokens": 653678,
+      "lines": 17526,
+      "sha256": "b2b5a08c0c2d8b1a4f78f059c71f1f0b6f65307e6fb5d2ef52949b6ff078aa2b",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17520,
-          "tokens": 653146,
+          "endLine": 17527,
+          "tokens": 653661,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105904,19 +105904,21 @@
           "anchor": "§WXG-T-1357",
           "level": 2,
           "startLine": 17488,
-          "endLine": 17492,
-          "tokens": 181,
-          "summary": "目标与范围：Wave 4 · 3 期纯工程代码（依赖 WXG-T-1361，紧接 2A 提前回收早期豆子；程序化 0 P",
+          "endLine": 17499,
+          "tokens": 696,
+          "summary": "目标与范围：Wave 4 · 3 期纯工程代码（前置 WXG-T-1361 已闭合 Wave 3，Base Commit",
           "keywords": [
             "WXG",
-            "Wave"
+            "Wave",
+            "Base",
+            "Commit"
           ]
         },
         {
           "anchor": "§WXG-T-1358",
           "level": 2,
-          "startLine": 17493,
-          "endLine": 17497,
+          "startLine": 17500,
+          "endLine": 17504,
           "tokens": 144,
           "summary": "目标与范围：Wave 5 · 2B 期纯工程代码（依赖 WXG-T-1356 经济读数；0 Figma / 0 新音效；",
           "keywords": [
@@ -105928,8 +105930,8 @@
         {
           "anchor": "§WXG-T-1359",
           "level": 2,
-          "startLine": 17498,
-          "endLine": 17504,
+          "startLine": 17505,
+          "endLine": 17511,
           "tokens": 952,
           "summary": "目标与范围：Wave 2-B1 · 对局侧 E4–E6 寻珠三拍并发提速、局内 6 引导泡与道具栏显隐（用户 2026-",
           "keywords": [
@@ -105940,8 +105942,8 @@
         {
           "anchor": "§WXG-T-1360",
           "level": 2,
-          "startLine": 17505,
-          "endLine": 17512,
+          "startLine": 17512,
+          "endLine": 17519,
           "tokens": 1312,
           "summary": "目标与范围：Wave 2-B2 · 主界面渐进显隐、展厅双页签、结算升级与壳层总装（用户 2026-12-21 拍板 Q",
           "keywords": [
@@ -105952,8 +105954,8 @@
         {
           "anchor": "§WXG-T-1361",
           "level": 2,
-          "startLine": 17513,
-          "endLine": 17520,
+          "startLine": 17520,
+          "endLine": 17527,
           "tokens": 1623,
           "summary": "目标与范围：Wave 3-B · 4 槽道具栏 UI、M2 青瓷冻结态、WXG-T-1354 图标双端接线与壳层总装（用",
           "keywords": [
@@ -105965,9 +105967,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 204044,
+      "tokens": 204136,
       "lines": 634,
-      "sha256": "6f44317901a530b16e8ac45150a3626014befd4e077065722322f14a8b25e04d",
+      "sha256": "801dc028de794195a35a24bdf52f188333ca98808a4d7c219d340fb6bb63df20",
       "tier": "hot",
       "sections": [
         {
@@ -105975,7 +105977,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 635,
-          "tokens": 204036,
+          "tokens": 204127,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -169497,6 +169499,471 @@
             "wxgame",
             "handoff",
             "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-v4-vfx-theme-and-tray-skins/checklist.md",
+      "tokens": 1528,
+      "lines": 76,
+      "sha256": "63c8ea7507d1a2473fd73ba3a6baf9c70dd7337f19c8d6235b2f3012ce31445c",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§WXG-T-1357 验收核对单（Wave 4 · 程序化 `VfxTheme` 与托盘皮肤 + S12 良工 9 折券）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 77,
+          "tokens": 1497,
+          "summary": "Base Commit：a25796d87a3e09314a59351dffde8105c2fe27a7",
+          "keywords": [
+            "VfxTheme",
+            "WXG",
+            "Wave",
+            "S12",
+            "Base",
+            "Commit"
+          ]
+        },
+        {
+          "anchor": "§1 文件白名单核验",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 20,
+          "tokens": 266,
+          "summary": "[ ] 新建 games/beads/src/config/vfx-themes.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "vfx",
+            "themes"
+          ]
+        },
+        {
+          "anchor": "§2 铁律与静态红线",
+          "level": 2,
+          "startLine": 21,
+          "endLine": 31,
+          "tokens": 191,
+          "summary": "[ ] L1：无手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "铁律与静态红"
+          ]
+        },
+        {
+          "anchor": "§3 8 组验收场景逐条核对",
+          "level": 2,
+          "startLine": 32,
+          "endLine": 41,
+          "tokens": 461,
+          "summary": "[ ] S1：5 档注册表齐全；4 套内槽 S_hsv ≤ 0.12、vfxAccent S_hsv ≤ 0.60、CR",
+          "keywords": [
+            "S_hsv",
+            "vfxAccent",
+            "组验收场景逐",
+            "条核对"
+          ]
+        },
+        {
+          "anchor": "§4 建议执行验证命令",
+          "level": 2,
+          "startLine": 42,
+          "endLine": 61,
+          "tokens": 136,
+          "summary": "",
+          "keywords": [
+            "建议执行验证",
+            "命令"
+          ]
+        },
+        {
+          "anchor": "§5 执行端回填：工具调用报告表",
+          "level": 2,
+          "startLine": 62,
+          "endLine": 71,
+          "tokens": 115,
+          "summary": "pnpm run framework:sync 待填 — —",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "执行端回填",
+            "工具调用报告"
+          ]
+        },
+        {
+          "anchor": "§6 `[R]` 真机目检挂单（待物理机扫码复验）",
+          "level": 2,
+          "startLine": 72,
+          "endLine": 77,
+          "tokens": 154,
+          "summary": "[ ] [R] 真机目检装扮馆 3 页签「珠面 / 台面垫 / 光效托盘」宽度、中文换行与 2 页分页器",
+          "keywords": [
+            "[R]",
+            "真机目检挂单",
+            "待物理机扫码",
+            "复验"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-v4-vfx-theme-and-tray-skins/spec.md",
+      "tokens": 7690,
+      "lines": 312,
+      "sha256": "bcd9c4e261bb1637d94d7c51f74fbe98b0b57e176b00230ca4f113de00be8bdd",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§WXG-T-1357 交接规格书：Wave 4 · 程序化 `VfxTheme` 光效主题与托盘皮肤 + S12 良工 9 折券",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 313,
+          "tokens": 7656,
+          "summary": "Task ID：WXG-T-1357",
+          "keywords": [
+            "VfxTheme",
+            "WXG",
+            "Wave",
+            "S12",
+            "Task",
+            "交接规格书"
+          ]
+        },
+        {
+          "anchor": "§1 目标与边界",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 42,
+          "tokens": 698,
+          "summary": "",
+          "keywords": [
+            "§1",
+            "目标与边界"
+          ]
+        },
+        {
+          "anchor": "§1.1 纳入范围",
+          "level": 3,
+          "startLine": 20,
+          "endLine": 31,
+          "tokens": 494,
+          "summary": "1. 新建程序化光效与托盘主题注册表 games/beads/src/config/vfx-themes.ts（clas",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "vfx",
+            "themes"
+          ]
+        },
+        {
+          "anchor": "§1.2 明确不做",
+          "level": 3,
+          "startLine": 32,
+          "endLine": 42,
+          "tokens": 191,
+          "summary": "⛔ 0 PNG / 0 新音频 / 0 Figma：不新增、不修改任何贴图或音频资产及 provenance.json。",
+          "keywords": [
+            "PNG",
+            "Figma",
+            "provenance",
+            "json",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§2 核心数据与接口契约",
+          "level": 2,
+          "startLine": 43,
+          "endLine": 250,
+          "tokens": 4945,
+          "summary": "",
+          "keywords": [
+            "§2",
+            "核心数据与接",
+            "口契约"
+          ]
+        },
+        {
+          "anchor": "§2.1 `games/beads/src/config/vfx-themes.ts`（新建）",
+          "level": 3,
+          "startLine": 45,
+          "endLine": 98,
+          "tokens": 815,
+          "summary": "",
+          "keywords": [
+            "§2.1",
+            "games",
+            "beads",
+            "src",
+            "config",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§2.2 定价与 S12 良工 9 折券常量（`games/beads/src/config/tuning/menu.ts` + `tuning.ts`）",
+          "level": 3,
+          "startLine": 99,
+          "endLine": 127,
+          "tokens": 328,
+          "summary": "",
+          "keywords": [
+            "tuning.ts",
+            "§2.2",
+            "S12",
+            "games",
+            "beads",
+            "src"
+          ]
+        },
+        {
+          "anchor": "§2.3 存档与 CRDT（零升版）",
+          "level": 3,
+          "startLine": 128,
+          "endLine": 146,
+          "tokens": 428,
+          "summary": "1. games/beads/src/game/save-schema.ts（SAVE_VERSION 维持 7）：",
+          "keywords": [
+            "§2.3",
+            "CRDT",
+            "games",
+            "beads",
+            "src",
+            "game"
+          ]
+        },
+        {
+          "anchor": "§2.4 `MetaState` / `GameSettings` / `BeadsGame` / `BeadsSnapshot` 契约",
+          "level": 3,
+          "startLine": 147,
+          "endLine": 183,
+          "tokens": 880,
+          "summary": "1. games/beads/src/game/meta-state.ts：",
+          "keywords": [
+            "MetaState",
+            "GameSettings",
+            "BeadsGame",
+            "BeadsSnapshot",
+            "§2.4",
+            "games"
+          ]
+        },
+        {
+          "anchor": "§2.5 装扮馆 3 页签、9 折确认弹窗与壳层接线",
+          "level": 3,
+          "startLine": 184,
+          "endLine": 228,
+          "tokens": 1515,
+          "summary": "1. games/beads/src/view/meta-types.ts：",
+          "keywords": [
+            "§2.5",
+            "games",
+            "beads",
+            "src",
+            "view",
+            "meta"
+          ]
+        },
+        {
+          "anchor": "§2.6 对局程序化托盘皮肤与 `VfxTheme` 渲染契约（`games/beads/src/view/play-page.ts`）",
+          "level": 3,
+          "startLine": 229,
+          "endLine": 250,
+          "tokens": 852,
+          "summary": "在 drawPlayPage（及子函数传入只读 theme: VfxTheme 形参，热路径零分配）取：",
+          "keywords": [
+            "VfxTheme",
+            "§2.6",
+            "games",
+            "beads",
+            "src",
+            "view"
+          ]
+        },
+        {
+          "anchor": "§3 铁律与文件白名单（硬约束）",
+          "level": 2,
+          "startLine": 251,
+          "endLine": 300,
+          "tokens": 750,
+          "summary": "",
+          "keywords": [
+            "§3",
+            "铁律与文件白",
+            "名单",
+            "硬约束"
+          ]
+        },
+        {
+          "anchor": "§3.1 允许新建 / 修改的白名单",
+          "level": 3,
+          "startLine": 253,
+          "endLine": 280,
+          "tokens": 313,
+          "summary": "新建（2 件）：",
+          "keywords": [
+            "允许新建",
+            "修改的白名单"
+          ]
+        },
+        {
+          "anchor": "§3.2 工程铁律（L1–L5 + 性能/冻结红线）",
+          "level": 3,
+          "startLine": 281,
+          "endLine": 290,
+          "tokens": 272,
+          "summary": "L1：禁止手工编辑 .scene / .prefab / .meta。",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程铁律",
+            "性能",
+            "冻结红线"
+          ]
+        },
+        {
+          "anchor": "§3.3 并发工作树隔离（K-045）",
+          "level": 3,
+          "startLine": 291,
+          "endLine": 300,
+          "tokens": 123,
+          "summary": "执行端提交时 严禁触碰、暂存或还原 主仓既有脏件与未跟踪 .meta：",
+          "keywords": [
+            "meta",
+            "并发工作树隔"
+          ]
+        },
+        {
+          "anchor": "§4 验收场景（8 组）与门禁",
+          "level": 2,
+          "startLine": 301,
+          "endLine": 313,
+          "tokens": 647,
+          "summary": "S1 色板 / 饱和度 / WCAG 对比度机械门 5 档齐全；classic.isClassic === true；4",
+          "keywords": [
+            "§4",
+            "WCAG",
+            "classic",
+            "isClassic",
+            "true",
+            "验收场景"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-v4-vfx-theme-and-tray-skins/tasks.md",
+      "tokens": 1948,
+      "lines": 86,
+      "sha256": "5aa0151ffb5d886a962d7ca6c4fece676cebda4cf19ef3a58c6716da278e8e1f",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§WXG-T-1357 任务拆分清单（Wave 4 · 程序化 `VfxTheme` 与托盘皮肤 + S12 良工 9 折券）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 87,
+          "tokens": 1916,
+          "summary": "Base Commit：a25796d87a3e09314a59351dffde8105c2fe27a7",
+          "keywords": [
+            "VfxTheme",
+            "WXG",
+            "Wave",
+            "S12",
+            "Base",
+            "Commit"
+          ]
+        },
+        {
+          "anchor": "§T1 — `VfxTheme` 注册表、定价与 S12 9 折券常量",
+          "level": 2,
+          "startLine": 9,
+          "endLine": 21,
+          "tokens": 269,
+          "summary": "文件：",
+          "keywords": [
+            "VfxTheme",
+            "S12",
+            "注册表",
+            "定价与",
+            "折券常量"
+          ]
+        },
+        {
+          "anchor": "§T2 — 零升版存档、CRDT 与状态/快照闭环",
+          "level": 2,
+          "startLine": 22,
+          "endLine": 43,
+          "tokens": 422,
+          "summary": "文件：",
+          "keywords": [
+            "CRDT",
+            "零升版存档",
+            "与状态",
+            "快照闭环"
+          ]
+        },
+        {
+          "anchor": "§T3 — 装扮馆 3 页签、9 折确认弹窗与壳层接线",
+          "level": 2,
+          "startLine": 44,
+          "endLine": 61,
+          "tokens": 435,
+          "summary": "文件：",
+          "keywords": [
+            "装扮馆",
+            "页签",
+            "折确认弹窗与",
+            "壳层接线"
+          ]
+        },
+        {
+          "anchor": "§T4 — 对局程序化托盘皮肤与 `VfxTheme` 光效染色（`play-page.ts`）",
+          "level": 2,
+          "startLine": 62,
+          "endLine": 74,
+          "tokens": 278,
+          "summary": "文件：",
+          "keywords": [
+            "VfxTheme",
+            "play-page.ts",
+            "play",
+            "page",
+            "对局程序化托",
+            "盘皮肤与"
+          ]
+        },
+        {
+          "anchor": "§T5 — 专项验收单测",
+          "level": 2,
+          "startLine": 75,
+          "endLine": 79,
+          "tokens": 128,
+          "summary": "文件：",
+          "keywords": [
+            "专项验收单测"
+          ]
+        },
+        {
+          "anchor": "§T6 — 镜像同步与全仓门禁自证",
+          "level": 2,
+          "startLine": 80,
+          "endLine": 87,
+          "tokens": 186,
+          "summary": "运行：",
+          "keywords": [
+            "镜像同步与全",
+            "仓门禁自证"
           ]
         }
       ]
