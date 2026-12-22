@@ -17741,3 +17741,27 @@ tick 18.1  引 3.5  空 16.4 ms
 - **交接资产**：`production/specs/beads-refactor-wave-c6-feedback-fx-flight/{spec,tasks,checklist}.md`。
 - **关键范围与防坑**：新增 `game/beads-game/feedback-fx/flight-pool.ts`（≤ 550L，零引 `../feedback-fx.js` 与 `../../beads-game.js`），封装 10 个字段与定长池；保留 `get _flights()` 白盒兼容探针、`writeSnapshot(s: SnapshotFx)` 与 `systems/combo-vfx.ts` 边；严禁改测试文件及既有 7 份未跟踪 `.meta`（`K-045`）；2 新 `.meta` 严格留 `[R]` 未勾选（`K-255`）。
 - **完成交付（2026-12-23 · 一轮盲审 PASS · 零缺陷）**：提交 `33b2ce710`；`feedback-fx.ts` 2,366L → **1,982L（-384L）**，新增 `flight-pool.ts`（512L / ~10,560 tok，零引 `../feedback-fx.js` 与 `../../beads-game.js`、定长池构造期预分配、热路径零分配）；`FeedbackFx` 保留 `get _flights()` 白盒探针、`writeSnapshot(s: SnapshotFx)` 与 `systems/combo-vfx.ts` 运行时边；零修改测试文件；整合 16 套件 **352/352 PASS**、`verify` **27/27 PASS**、`kb:sync` 267/0/0/271；2 处 `[R]` `.meta` 严格保持未勾选。**波次收口**：**Wave C 全 6/6 包（`1380–1385`）零缺陷 PASS 闭合，正式解锁 Wave D（`D1`/`D2`/`D3`）**。
+
+## WXG-T-1386
+
+- **状态**：🔄 规划就绪（2026-12-23 · Wave C-R2 Batch 1 · 方案 C 全量拆透）
+- **目标与范围**：架构重构 **Wave C-R2 · Batch 1 · C5-R2a** · `game/beads-game.ts` 剥离 `run-flow-coordinator.ts`（`<= 720L`）与 `panels-rank-ad-coordinator.ts`（`<= 700L`）（类型：`pure-refactor`；**Base Commit `02124da961afaee72ce514fc9109e6ac6444ca3d`**；与 `1387`/`1388` 零重叠可立即并行）。预期 `beads-game.ts` 由 `6,576L / 95.6k tok` 降至 `~5,250L / ~76k tok`。
+- **交接资产**：`production/specs/beads-refactor-wave-c5-r2a-game-flow-panels/{spec,tasks,checklist}.md`。
+- **关键范围与防坑**：保留 `unlockAcrossArc` / `importLevel` / `applySettingsAction` / `_applyPanelAction` / `_lastStars`+`_clear*` 白盒字段与 getter / `_reviveAvailable()` 1 行转发；两新文件（含注释）禁含 `cycle-skin`/`cycle-bead-style`；零引 `../beads-game.js`、零同级互引、零运行时 `view/*`；模块地图登记 2 新文件；零改测试文件；2 新 `.meta` 严格留 `[R]` 未勾选（`K-255`）。
+- **总路线图定位**：方案 C（全量拆透 6 个巨石至 ≤5k–25k tok，再进 Wave D + Wave E）三批 9 包之 Batch 1（后续：Batch 2 `C5-R2b`/`C4-R2b`/`C2-R2` → Batch 3 `C5-R2c`/`C6-R2`/`C3-R2`）。
+
+## WXG-T-1387
+
+- **状态**：🔄 规划就绪（2026-12-23 · Wave C-R2 Batch 1 · 方案 C 全量拆透）
+- **目标与范围**：架构重构 **Wave C-R2 · Batch 1 · C4-R2a** · `game/beads-shell.ts` 剥离 `meta-action-coordinator.ts`（`<= 620L`）与 `gallery-daily-coordinator.ts`（`<= 500L`）（类型：`pure-refactor`；**Base Commit `02124da961afaee72ce514fc9109e6ac6444ca3d`**；与 `1386`/`1388` 零重叠可立即并行）。预期 `beads-shell.ts` 由 `4,071L / 60.1k tok` 降至 `~3,050L / ~45k tok`。
+- **交接资产**：`production/specs/beads-refactor-wave-c4-r2a-shell-meta-actions/{spec,tasks,checklist}.md`。
+- **关键范围与防坑**：`beads-shell.ts` 保留 `btn.slot` 入口（不含 `btn.levelIndex`）、唯一 1 处 `applySettingsAction(`（经 `Host.forwardSettingsAction`）及 `_refreshDailyPrep()`/`_evaluateAndUnlockStamps()` 1 行白盒转发；两新文件（含注释）禁含 `cycle-skin`/`cycle-bead-style`；零引 `../beads-shell.js`、零同级互引（含 `replay-coordinator.ts`）、零 `.sort(`、零 RNG；零改测试文件；2 新 `.meta` 严格留 `[R]` 未勾选（`K-255`）。
+- **总路线图定位**：方案 C 三批 9 包之 Batch 1（其余 `menu-transitions-import`/`init-lifecycle`/`progressive-assembly`/`menu-start-stamina`/`menu-input-view` 留待 Batch 2 `C4-R2b`）。
+
+## WXG-T-1388
+
+- **状态**：🔄 规划就绪（2026-12-23 · Wave C-R2 Batch 1 · 方案 C 全量拆透）
+- **目标与范围**：架构重构 **Wave C-R2 · Batch 1 · C1-R2** · `view/play-page.ts` 一次性全量剥离 `draw-hud.ts` / `draw-tray.ts` / `draw-combo-vfx.ts` / `draw-powerup-band.ts` 并扩展 `shared.ts`（类型：`pure-refactor`；**Base Commit `02124da961afaee72ce514fc9109e6ac6444ca3d`**；与 `1386`/`1387` 零重叠可立即并行）。目标将 `play-page.ts` 从 `2,946L / 42.0k tok` 瘦身至 **`<= 480L / <= 8k tok`** 彻底收口。
+- **交接资产**：`production/specs/beads-refactor-wave-c1-r2-play-page-full/{spec,tasks,checklist}.md`。
+- **关键范围与防坑**：`shared.ts`（`<= 330L`）下沉 `drawWoodFrame9s`/`hudTimerCy`/`drawGear`；5 个 `draw-*.ts` 零反引 `../play-page.js`、彼此零同级互引；`play-page.ts` 保留 exact 6 条调用序、`export function drawGear(` 函数声明形式包装与 `hudTimerCy`/`drawHollowOutlinedText` 透传；仅随迁 `tests/ux03-render-baseline.test.ts` L538–560 的 `drawTray` 守卫读取路径（`K-183`）；禁动 `draw-grid.ts`；4 新 `.meta` 严格留 `[R]` 未勾选（`K-255`）。
+- **总路线图定位**：方案 C 三批 9 包之 Batch 1（`play-page.ts` 在本批一次收口）。
