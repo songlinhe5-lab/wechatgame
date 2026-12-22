@@ -10,7 +10,11 @@ import {
   type WechatCloudDatabaseLike,
   type WechatCloudGetResult,
 } from '../../../../cloud/gateway/src/stores/wechat-clouddb-store.js';
-import { createWechatMain, createWxSdkMsgSecChecker } from '../../../../cloud/gateway/src/wechat-entry.js';
+import {
+  createWechatMain,
+  createWxSdkMsgSecChecker,
+  resolveGatewayRuntimeFlags,
+} from '../../../../cloud/gateway/src/wechat-entry.js';
 import { handleGatewayRequest } from '../../../../cloud/gateway/src/router.js';
 import { GatewayWarmCache, stableJsonHash } from '../../../../cloud/gateway/src/warm-cache.js';
 import {
@@ -60,6 +64,10 @@ class FakeCollection implements WechatCloudCollectionLike {
         }
         rows.set(id, { ...rows.get(id), ...options.data, _id: id });
         return { stats: { writes: 1 } };
+      },
+      remove: async (): Promise<unknown> => {
+        const existed = rows.delete(id);
+        return { stats: { removed: existed ? 1 : 0 } };
       },
     };
   }
@@ -725,5 +733,281 @@ describe('doc.batchSave + 64 KB guard (WXG-T-1267 WCA-05/06)', () => {
     await plain({ action: 'config.get' });
     await plain({ action: 'config.get' });
     expect(cs2.counts.getConfig).toBe(2);
+  });
+});
+
+// ══════════════ [WXG-T-1366] 方案 B：doc.erase（env flag 门） + 方案 C：进度单调性硬校验
+
+describe('doc.erase gateway route (WXG-T-1366 B)', () => {
+  it('缺省关闭（env flag 未配）：返回 FORBIDDEN，文档不动', async () => {
+    const { db, table } = makeFakeDb();
+    const closed = makeMain('o-e0', db);
+    const saved = await closed({
+      action: 'doc.save',
+      payload: { collection: 'player_progress', key: 'beads_save', data: { runs: 1 } },
+    });
+    expect(saved.ok).toBe(true);
+    const res = await closed({
+      action: 'doc.erase',
+      payload: { collection: 'player_progress', key: 'beads_save' },
+    });
+    expect(res).toMatchObject({ ok: false, code: 'FORBIDDEN' });
+    expect(table('saves').has('wx:o-e0::beads_save')).toBe(true);
+  });
+
+  it('flag 开启：擦除现有多文档幂等 + 白名单外集合拒绝 + 未鉴权拒绝', async () => {
+    const { db, table } = makeFakeDb();
+    const target = createWechatMain({
+      getOpenId: () => 'o-e1',
+      store: new WechatCloudDbStore(db),
+      clock: () => 5_000,
+      allowDocErase: true,
+    });
+    const anon = createWechatMain({
+      getOpenId: () => null,
+      store: new WechatCloudDbStore(db),
+      clock: () => 5_000,
+      allowDocErase: true,
+    });
+    await target({
+      action: 'doc.save',
+      payload: { collection: 'player_progress', key: 'beads_save', data: { runs: 9 } },
+    });
+    await target({
+      action: 'doc.save',
+      payload: { collection: 'player_meta', key: 'beads_meta', data: { coins: 88 } },
+    });
+
+    const unauthorized = await anon({
+      action: 'doc.erase',
+      payload: { collection: 'player_progress', key: 'beads_save' },
+    });
+    expect(unauthorized).toMatchObject({ ok: false, code: 'UNAUTHORIZED' });
+
+    const forbiddenCol = await target({
+      action: 'doc.erase',
+      payload: { collection: 'config', key: 'global' },
+    });
+    expect(forbiddenCol).toMatchObject({ ok: false, code: 'FORBIDDEN' });
+
+    const first = await target({
+      action: 'doc.erase',
+      payload: { collection: 'player_progress', key: 'beads_save' },
+    });
+    expect(first).toEqual({ ok: true, data: { erased: true } });
+    expect(table('saves').has('wx:o-e1::beads_save')).toBe(false);
+
+    const repeat = await target({
+      action: 'doc.erase',
+      payload: { collection: 'player_progress', key: 'beads_save' },
+    });
+    expect(repeat).toEqual({ ok: true, data: { erased: false } });
+
+    const meta = await target({
+      action: 'doc.erase',
+      payload: { collection: 'player_meta', key: 'beads_meta' },
+    });
+    expect(meta).toEqual({ ok: true, data: { erased: true } });
+    expect(table('meta').size).toBe(0);
+  });
+
+  it('MemoryGatewayStore 支持 eraseDoc；未实现 eraseDoc 的 store 返回 NOT_CONFIGURED', async () => {
+    const { MemoryGatewayStore } = await import('../../../../cloud/gateway/src/memory-store.js');
+    const store = new MemoryGatewayStore();
+    await store.saveDoc('u-1', 'player_progress', 'beads_save', { runs: 2 }, undefined, 1);
+    const ext = { allowDocErase: true };
+    const erased = await handleGatewayRequest(
+      { action: 'doc.erase', payload: { collection: 'player_progress', key: 'beads_save' } },
+      { uid: 'u-1', channel: 'node', isGuest: false },
+      store,
+      () => 1,
+      ext,
+    );
+    expect(erased).toEqual({ ok: true, data: { erased: true } });
+
+    const noErase = {} as GatewayStore;
+    const res = await handleGatewayRequest(
+      { action: 'doc.erase', payload: { collection: 'player_progress', key: 'beads_save' } },
+      { uid: 'u-1', channel: 'node', isGuest: false },
+      noErase,
+      () => 1,
+      ext,
+    );
+    expect(res).toMatchObject({ ok: false, code: 'NOT_CONFIGURED' });
+  });
+});
+
+describe('progress monotonic guard (WXG-T-1366 C)', () => {
+  const progressed = {
+    runs: 12,
+    onboarded: true,
+    starsByUid: { L00001: 3, L00002: 2 },
+    settleBestByUid: { L00001: 1800 },
+  };
+  const empty = {
+    runs: 0,
+    onboarded: false,
+    starsByUid: { L00001: 0, L00002: 0 },
+    settleBestByUid: {},
+  };
+
+  function makeGuarded(openId: string | null, db: WechatCloudDatabaseLike, progressGuard = true) {
+    return createWechatMain({
+      getOpenId: () => openId,
+      store: new WechatCloudDbStore(db),
+      clock: () => 5_000,
+      progressGuard,
+    });
+  }
+
+  it('prod 守卫开：doc.save「有进度 → 无进度」拒绝 PROGRESS_REGRESSION，原档不变', async () => {
+    const { db, table } = makeFakeDb();
+    const main = makeGuarded('o-g1', db);
+    const first = await main({
+      action: 'doc.save',
+      payload: { collection: 'player_progress', key: 'beads_save', data: progressed },
+    });
+    expect(first.ok).toBe(true);
+    const before = table('saves').get('wx:o-g1::beads_save');
+
+    const wipe = await main({
+      action: 'doc.save',
+      payload: {
+        collection: 'player_progress',
+        key: 'beads_save',
+        data: empty,
+        expectedRevision: first.revision,
+      },
+    });
+    expect(wipe).toMatchObject({ ok: false, code: 'PROGRESS_REGRESSION' });
+    expect(table('saves').get('wx:o-g1::beads_save')).toEqual(before);
+
+    // 有进度 → 有进度：正常保存（CAS 走通）
+    const progressedNext = { ...progressed, runs: 13, starsByUid: { L00001: 3, L00002: 3 } };
+    const ok = await main({
+      action: 'doc.save',
+      payload: {
+        collection: 'player_progress',
+        key: 'beads_save',
+        data: progressedNext,
+        expectedRevision: first.revision,
+      },
+    });
+    expect(ok.ok).toBe(true);
+  });
+
+  it('prod 守卫开：doc.batchSave 命中 wipe ⇒ 整批拒绝零半写入（meta 也不写）', async () => {
+    const { db, table } = makeFakeDb();
+    const main = makeGuarded('o-g2', db);
+    const first = await main({
+      action: 'doc.save',
+      payload: { collection: 'player_progress', key: 'beads_save', data: progressed },
+    });
+    const res = await main({
+      action: 'doc.batchSave',
+      payload: {
+        items: [
+          {
+            collection: 'player_progress',
+            key: 'beads_save',
+            data: empty,
+            expectedRevision: first.revision,
+          },
+          { collection: 'player_meta', key: 'beads_meta', data: { coins: 0 } },
+        ],
+      },
+    });
+    expect(res).toMatchObject({ ok: false, code: 'PROGRESS_REGRESSION' });
+    expect(table('saves').get('wx:o-g2::beads_save')?.data).toEqual(progressed);
+    expect(table('meta').has('wx:o-g2::beads_meta')).toBe(false);
+  });
+
+  it('无进度 → 无进度不拦；守卫关闭（dev）允许清零；erase 不受守卫限制', async () => {
+    const { db } = makeFakeDb();
+    const main = makeGuarded('o-g3', db);
+    const fresh1 = await main({
+      action: 'doc.save',
+      payload: { collection: 'player_progress', key: 'beads_save', data: empty },
+    });
+    expect(fresh1.ok).toBe(true);
+    const fresh2 = await main({
+      action: 'doc.save',
+      payload: {
+        collection: 'player_progress',
+        key: 'beads_save',
+        data: { ...empty, runs: 1 },
+        expectedRevision: fresh1.revision,
+      },
+    });
+    expect(fresh2.ok).toBe(true);
+
+    const dev = makeGuarded('o-g4', db, false);
+    const seeded = await dev({
+      action: 'doc.save',
+      payload: { collection: 'player_progress', key: 'beads_save', data: progressed },
+    });
+    expect(seeded.ok).toBe(true);
+    const wipe = await dev({
+      action: 'doc.save',
+      payload: {
+        collection: 'player_progress',
+        key: 'beads_save',
+        data: empty,
+        expectedRevision: seeded.revision,
+      },
+    });
+    expect(wipe.ok).toBe(true);
+
+    const eraser = createWechatMain({
+      getOpenId: () => 'o-g5',
+      store: new WechatCloudDbStore(db),
+      clock: () => 5_000,
+      progressGuard: true,
+      allowDocErase: true,
+    });
+    await eraser({
+      action: 'doc.save',
+      payload: { collection: 'player_progress', key: 'beads_save', data: progressed },
+    });
+    const erased = await eraser({
+      action: 'doc.erase',
+      payload: { collection: 'player_progress', key: 'beads_save' },
+    });
+    expect(erased).toEqual({ ok: true, data: { erased: true } });
+    const freshAfterErase = await eraser({
+      action: 'doc.save',
+      payload: { collection: 'player_progress', key: 'beads_save', data: empty },
+    });
+    expect(freshAfterErase.ok).toBe(true);
+  });
+});
+
+describe('resolveGatewayRuntimeFlags (WXG-T-1366)', () => {
+  it('缺省：erase 关、progressGuard 开；env 显式配值才切换', () => {
+    expect(resolveGatewayRuntimeFlags({})).toEqual({ allowDocErase: false, progressGuard: true });
+    expect(resolveGatewayRuntimeFlags({ GATEWAY_ALLOW_DOC_ERASE: '1' })).toEqual({
+      allowDocErase: true,
+      progressGuard: true,
+    });
+    expect(resolveGatewayRuntimeFlags({ GATEWAY_ALLOW_DOC_ERASE: 'true' })).toEqual({
+      allowDocErase: true,
+      progressGuard: true,
+    });
+    expect(resolveGatewayRuntimeFlags({ GATEWAY_ALLOW_DOC_ERASE: '0' })).toEqual({
+      allowDocErase: false,
+      progressGuard: true,
+    });
+    expect(resolveGatewayRuntimeFlags({ GATEWAY_PROGRESS_GUARD: '0' })).toEqual({
+      allowDocErase: false,
+      progressGuard: false,
+    });
+    expect(resolveGatewayRuntimeFlags({ GATEWAY_PROGRESS_GUARD: 'false' })).toEqual({
+      allowDocErase: false,
+      progressGuard: false,
+    });
+    expect(resolveGatewayRuntimeFlags({ GATEWAY_PROGRESS_GUARD: '1' })).toEqual({
+      allowDocErase: false,
+      progressGuard: true,
+    });
   });
 });

@@ -9,7 +9,8 @@ Pure TypeScript single-gateway backend sharing one RPC router (`src/router.ts`) 
 - `session`: authenticate caller (`wx:OPENID` / `tt:OPENID` / JWT), return `{ uid, channel, token?, serverTimeMs, isGuest }`
 - `time`: return `{ serverTimeMs }` for anti-tamper stamina/daily-cap clock calibration
 - `doc.load`: load `{ data, updatedAt, revision }` by `{ collection, key }`
-- `doc.save`: CAS save by `{ collection, key, data, expectedRevision? }` — UTF-8 payload > 64 KB rejected with `PAYLOAD_TOO_LARGE` (`WXG-T-1267`)
+- `doc.erase` (`WXG-T-1366` 方案 B, authenticated + env flag gate): 受控擦除单文档 `{ collection, key }`（仅 `player_progress` / `player_meta` 白名单；幂等返回 `{ erased }`）——缺省关闭（返回 `FORBIDDEN`），云函数控制台配置 `GATEWAY_ALLOW_DOC_ERASE=1` 临时开启
+- `doc.save`: CAS save by `{ collection, key, data, expectedRevision? }` — UTF-8 payload > 64 KB rejected with `PAYLOAD_TOO_LARGE` (`WXG-T-1267`)；`[WXG-T-1366]` 方案 C 生产默认开进度单调性硬校验：`player_progress` 文档「有进度 → 无进度」覆写返回 `PROGRESS_REGRESSION`（`doc.batchSave` 命中即整批拒绝零半写入）；`GATEWAY_PROGRESS_GUARD=0` 仅限非生产显式关闭
 - `boot.sync` (`WXG-T-1267` WCA-04, authenticated): cold-boot five-in-one aggregate — one call returns `session` + `serverTimeMs` + batched `docs` (≤ 8 specs, keyed `` `${collection}::${key}` ``) + `config`/`announcements` via the container warm cache with `stableJsonHash` fingerprints; client-supplied `configHash`/`announcementsHash` matching the server ⇒ `configNotModified`/`announcementsNotModified: true` and the payload field is omitted (zero repeat downlink)
 - `doc.batchSave` (`WXG-T-1267` WCA-05, authenticated): batch dual-doc commit `{ items: [{ collection, key, data, expectedRevision? }] }` (1..8 items) — whole-batch 64 KB pre-check (any oversized item ⇒ `PAYLOAD_TOO_LARGE`, zero partial writes), per-item CAS results returned in original order `{ results: [{ collection, key, ok, revision?, conflict?, serverDoc?, error? }] }`
 - `config.get` / `announcements.list`: served through `extensions.warmCache` (`GatewayWarmCache`, TTL 120 s, max 64 entries, in-flight dedup) when injected; `wechat-entry.ts::buildRuntimeMain()` creates the container-level singleton reused across warm starts
@@ -50,3 +51,9 @@ node tools/scripts/build-cloud-gateway.mjs --stage
    `cloudfunction path not found`；本地 `npm i` 后整包上传又超包限（node_modules ≈80MB）。
    **唯一可靠通道 = 微信开发者工具 GUI：右键 `cloudfunctions/game-gateway` →「上传并部署：云端安装依赖（不上传 node_modules）」**。
 3. 客户端 `backend.envId` 经构建期注入（`tools/scripts/build-cocos.mjs` 读 `.env.local`，⛔ 仓内零真实值）。
+
+### 云函数控制台环境变量（`[WXG-T-1366]`）
+
+- `GATEWAY_ALLOW_DOC_ERASE=1`：临时开启 `doc.erase`（缺省关；清档 debug 腿优先走它，用完即删变量，多一次云函数配置变更）。
+- `GATEWAY_PROGRESS_GUARD=0`：仅非生产环境显式关闭进度单调性硬校验（生产缺省开启，防「有进度 → 无进度」误清覆写）。
+- 生产清档链路：先配 `GATEWAY_ALLOW_DOC_ERASE=1` → 真机 `await __resetSave()` 擦除云档 → 删变量，避免残留。

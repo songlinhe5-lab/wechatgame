@@ -22,6 +22,8 @@ export interface WechatCloudDocHandleLike {
   get(): Promise<{ readonly data?: Record<string, unknown> }>;
   set(options: { readonly data: Record<string, unknown> }): Promise<unknown>;
   update(options: { readonly data: Record<string, unknown> }): Promise<unknown>;
+  /** `[WXG-T-1366]` 方案 B：`doc.erase` 删除单文档。 */
+  remove?(): Promise<unknown>;
 }
 
 export interface WechatCloudQueryHandleLike {
@@ -174,6 +176,19 @@ export class WechatCloudDbStore implements GatewayStore {
     const stored: StoredDoc<T> = { data, updatedAt: nowMs, revision };
     await col.doc(docId).set({ data: stored as unknown as Record<string, unknown> });
     return { ok: true, revision };
+  }
+
+  async eraseDoc(uid: string, collection: string, key: string): Promise<boolean> {
+    const col = this._collection(collection);
+    const docId = `${uid}::${key}`;
+    const row = await this._row(col, docId);
+    if (!row) return false;
+    const handle = col.doc(docId);
+    if (typeof handle.remove !== 'function') {
+      throw new Error('wx-server-sdk document.remove unavailable');
+    }
+    await handle.remove();
+    return true;
   }
 
   async getConfig(): Promise<Readonly<Record<string, unknown>>> {

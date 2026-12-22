@@ -10,6 +10,8 @@ import type { GatewayWarmCache } from './warm-cache.js';
 export const GATEWAY_MAX_DOC_BYTES = 65_536;
 /** `[WXG-T-1267]` WCA-04/05：`boot.sync` 批量读与 `doc.batchSave` 批量写的单批条数上限。 */
 export const GATEWAY_MAX_BATCH_ITEMS = 8;
+/** `[WXG-T-1366]` 方案 B：`doc.erase` 仅允许擦除的存档集合（config/announcements/ledger 不可擦除）。 */
+export const GATEWAY_ERASABLE_COLLECTIONS: readonly string[] = ['player_progress', 'player_meta'];
 
 export type GatewayChannel =
   | 'wechat'
@@ -77,6 +79,8 @@ export interface GatewayStore {
     expectedRevision: string | undefined,
     nowMs: number,
   ): Promise<SaveDocResultEnvelope<T>>;
+  /** `[WXG-T-1366]` 方案 B：删除单文档（幂等）；返回删除前是否存在。缺省 ⇒ 不支持 `doc.erase`。 */
+  eraseDoc?(uid: string, collection: string, key: string): Promise<boolean>;
   getConfig(): Promise<Readonly<Record<string, unknown>>>;
   listAnnouncements(): Promise<readonly GatewayAnnouncement[]>;
   commitLedger(uid: string, entry: LedgerEntry, nowMs: number): Promise<LedgerResult>;
@@ -122,6 +126,10 @@ export interface GatewayExtensions {
   readonly checkWechatContentSecurity?: WechatMsgSecChecker;
   /** `[WXG-T-1267]` WCA-06：容器级热缓存（缺省 ⇒ `config.get`/`announcements.list` 直调 store）。 */
   readonly warmCache?: GatewayWarmCache;
+  /** `[WXG-T-1366]` 方案 B：`doc.erase` 开关（环境变量 `GATEWAY_ALLOW_DOC_ERASE=1`，缺省关）。 */
+  readonly allowDocErase?: boolean;
+  /** `[WXG-T-1366]` 方案 C：进度单调性硬校验（生产入口默认开，`GATEWAY_PROGRESS_GUARD=0` 显式关）。 */
+  readonly progressGuard?: boolean;
 }
 
 // ══════════════ `[WXG-T-1267]` 冷启聚合与批量写协议（WCA-04 / WCA-05）

@@ -88,6 +88,10 @@ export class MemoryGatewayStore implements GatewayStore {
     return { ok: true, revision };
   }
 
+  async eraseDoc(uid: string, collection: string, key: string): Promise<boolean> {
+    return this._docs.delete(this._docId(uid, collection, key));
+  }
+
   async getConfig(): Promise<Readonly<Record<string, unknown>>> {
     return this._config;
   }

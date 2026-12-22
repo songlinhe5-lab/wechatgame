@@ -1695,9 +1695,10 @@ export class BeadsShell implements Game {
     }
 
     /**
-     * `[WXG-T-1365]` 真机清档 debug 腿（仅 `debugAllowed` 调用）：先用现成 `doc.batchSave`
-     * 把云端两文档写回默认空档，成功后停云同步并清本地存档键（含 sync 标记 / 崩溃快照），
-     * 下次冷启即 L01 清档首启帧。云端失败/超时 ⇒ 不清本地（返回 `ok:false`）。
+     * `[WXG-T-1365/1366]` 真机清档 debug 腿（仅 `debugAllowed` 调用）：优先网关 `doc.erase`
+     * （env flag 门）；未开/老网关回退 `doc.batchSave` 写回默认空档。成功后停云同步并清本地
+     * 存档键（含 sync 标记 / 崩溃快照），下次冷启即 L01 清档首启帧。
+     * 云端失败/超时 ⇒ 不清本地（返回 `ok:false`）。
      */
     private async _debugResetSave(): Promise<ResetSaveResult> {
         if (!this._debugAllowed) return { ok: false, cloud: false, cleared: [] };

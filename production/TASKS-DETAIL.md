@@ -17581,3 +17581,14 @@ tick 18.1  引 3.5  空 16.4 ms
 5. **测试**：`games/beads/tests/cloud-sync.test.ts` 17→**20/20**：buildEnv 白名单透传；debug 句柄端到端（云端文档回默认空档 + 本地清键 + 停同步）；release `debugAllowed=false` 零挂载守卫；云端失败不清本地。`architecture-features` 4/4、beads `tsc --noEmit`、`check:arch` 全绿。
 6. **真机用法**：`COCOS_NO_SANDBOX=1 node tools/scripts/build-cocos.mjs --game=beads --debug` 出 debug 包 → 真机 vConsole 执行 `await __resetSave()` → 重进小程序（或随后重出 release 基线包再测）；release 包无 `__resetSave`。
 7. **未做（已知边界）**：未做字节级死代码剔除（release 仅运行时零挂载 + 守卫测试）；未做网关 `doc.erase` 与进度单调性硬校验（B/C 档，待需要真·无云档或玩家自助清档时再开）。
+
+## WXG-T-1366
+
+**beads·真机清档网关腿（方案 B：`doc.erase` env flag 门 + 方案 C：进度单调性硬校验）**（本会话（Trae）·施工轨 · 2026-12-22）
+
+1. **方案 B · `doc.erase`**：`GatewayStore` 增可选 `eraseDoc(uid, collection, key)`（`MemoryGatewayStore` / `WechatCloudDbStore` 实现；未实现 store ⇒ `NOT_CONFIGURED`）；`router.ts` 新增 `doc.erase` 路由：鉴权后先查 `extensions.allowDocErase`，缺省返回 `FORBIDDEN`；集合白名单 `GATEWAY_ERASABLE_COLLECTIONS = ['player_progress','player_meta']`；幂等返回 `{ ok:true, data:{ erased } }`。环境开关 `GATEWAY_ALLOW_DOC_ERASE=1|true`（`resolveGatewayRuntimeFlags` 解析，`wechat-entry.ts::buildRuntimeMain` 从 `process.env` 注入）。
+2. **方案 C · 进度单调性硬校验**：新增 `progress-guard.ts`（`hasProgress` / `isProgressWipe` / `PROGRESS_GUARD_COLLECTION='player_progress'`）：有进度 = 星数>0 / settleBest·bestCombo·firstClear 非空 / sprintBest 非零 / `runs>0` / `onboarded`。`doc.save` 对 `player_progress` 的「incoming 无进度」先读 existing，命中 `isProgressWipe` ⇒ 返回 `PROGRESS_REGRESSION` 零写入；`doc.batchSave` 整批预检命中 ⇒ 顶层 `PROGRESS_REGRESSION` 整批拒绝零半写入。生产入口缺省**开启**，仅 `GATEWAY_PROGRESS_GUARD=0|false` 显式关闭（非生产用）。
+3. **客户端联动**：`debugResetCloudSaves` 先调 `doc.erase`（进度+元数据两文档，幂等）；返回 `FORBIDDEN`/`NOT_CONFIGURED`/`UNKNOWN_ACTION` ⇒ 回退 A 腿 `doc.batchSave` 写回默认空档；超时/传输错误 ⇒ 直接失败不清本地。生产守卫开 + erase 关时，A 腿回退被 `PROGRESS_REGRESSION` 整批拒绝 ⇒ 返回 `false`，本地不被清（方案 C 兜住未来 bug 误清）。
+4. **测试**：gateway `packages/framework/tests/core/cloud-gateway-wechat.test.ts` 新增 `doc.erase`（缺省拒 / flag 开擦除幂等 / 白名单 / 未鉴权 / `NOT_CONFIGURED`）+ 进度守卫（`doc.save` 拦截、`doc.batchSave` 整批零半写入、无进度→无进度放行、dev 关守卫放行、erase 绕过守卫）+ `resolveGatewayRuntimeFlags` 缺省与 env 切换；beads `cloud-sync.test.ts` 新增 erase 优先路径 + 方案 C 联动拒绝路径。
+5. **部署与运维**：需重部署 `game-gateway` 云函数（`node tools/scripts/build-cloud-gateway.mjs --check` 自检）；生产清档时在控制台临时配 `GATEWAY_ALLOW_DOC_ERASE=1`，用完删除；`GATEWAY_PROGRESS_GUARD` 缺省为开，无需为生产配置。
+6. **已知边界**：单调守卫只守「有进度→无进度」整档清零，不做逐字段/星数严格不减（避免关卡退役等合法少量回退被误拒）；`doc.erase` 未做二次确认 token，安全边界 = env flag 缺省关 + 集合白名单。

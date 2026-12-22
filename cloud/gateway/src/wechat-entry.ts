@@ -28,6 +28,32 @@ export interface WechatMainDeps {
   readonly checkWechatContentSecurity?: WechatMsgSecChecker;
   /** `[WXG-T-1267]` WCA-06：热缓存注入位（生产入口由容器级单例提供；缺省 ⇒ 不启用热缓存）。 */
   readonly warmCache?: GatewayWarmCache;
+  /** `[WXG-T-1366]` 方案 B：`doc.erase` 环境开关（`GATEWAY_ALLOW_DOC_ERASE=1`）。 */
+  readonly allowDocErase?: boolean;
+  /** `[WXG-T-1366]` 方案 C：进度单调性硬校验（生产入口默认开，`GATEWAY_PROGRESS_GUARD=0` 关）。 */
+  readonly progressGuard?: boolean;
+}
+
+/** `[WXG-T-1366]` 云函数运行时环境变量判据（纯函数，可单测）。 */
+export interface GatewayRuntimeFlags {
+  readonly allowDocErase: boolean;
+  readonly progressGuard: boolean;
+}
+
+/**
+ * 解析网关运行时开关：
+ * - `GATEWAY_ALLOW_DOC_ERASE`：`1`/`true` 才开启 `doc.erase`（缺省关，配一次控制台变量即可临时开）；
+ * - `GATEWAY_PROGRESS_GUARD`：缺省**开**（prod 永拒进度覆写清零），仅显式 `0`/`false` 关闭。
+ */
+export function resolveGatewayRuntimeFlags(
+  env: Readonly<Record<string, string | undefined>>,
+): GatewayRuntimeFlags {
+  const erase = (env['GATEWAY_ALLOW_DOC_ERASE'] ?? '').trim().toLowerCase();
+  const guard = (env['GATEWAY_PROGRESS_GUARD'] ?? '').trim().toLowerCase();
+  return {
+    allowDocErase: erase === '1' || erase === 'true',
+    progressGuard: guard !== '0' && guard !== 'false',
+  };
 }
 
 export function createWechatMain(
@@ -107,11 +133,14 @@ function buildRuntimeMain(): (event: WechatCloudFunctionEvent) => Promise<Gatewa
   }
   const sdk = require('wx-server-sdk') as WxServerSdkLike;
   sdk.init({ env: sdk.DYNAMIC_CURRENT_ENV });
+  const flags = resolveGatewayRuntimeFlags(process.env);
   return createWechatMain({
     getOpenId: () => sdk.getWXContext()?.OPENID ?? null,
     store: new WechatCloudDbStore(sdk.database()),
     checkWechatContentSecurity: createWxSdkMsgSecChecker(sdk),
     warmCache: getContainerWarmCache(),
+    allowDocErase: flags.allowDocErase,
+    progressGuard: flags.progressGuard,
   });
 }
 

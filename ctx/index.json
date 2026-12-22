@@ -366,17 +366,17 @@
     },
     {
       "path": "cloud/gateway/README.md",
-      "tokens": 1342,
-      "lines": 52,
-      "sha256": "cf237a9298a7d805ccfcf2b2e2be80188962b523e2c1cce68ecddeeedef81205",
+      "tokens": 1664,
+      "lines": 59,
+      "sha256": "083acaac36024871a9106075d1203ed9c2b64a01e3684f04ea29b2fa05b8e65e",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Unified Cloud Gateway Template (`cloud/gateway`)",
           "level": 1,
           "startLine": 1,
-          "endLine": 53,
-          "tokens": 1329,
+          "endLine": 60,
+          "tokens": 1652,
           "summary": "Pure TypeScript single-gateway backend sharing one RPC route",
           "keywords": [
             "cloud/gateway",
@@ -391,8 +391,8 @@
           "anchor": "§Supported Actions",
           "level": 2,
           "startLine": 8,
-          "endLine": 18,
-          "tokens": 503,
+          "endLine": 19,
+          "tokens": 669,
           "summary": "session: authenticate caller (wx:OPENID / tt:OPENID / JWT), ",
           "keywords": [
             "Supported",
@@ -406,8 +406,8 @@
         {
           "anchor": "§Client Configuration (`PlatformConfig.backend`)",
           "level": 2,
-          "startLine": 19,
-          "endLine": 31,
+          "startLine": 20,
+          "endLine": 32,
           "tokens": 114,
           "summary": "",
           "keywords": [
@@ -421,9 +421,9 @@
         {
           "anchor": "§WeChat Cloud Function packaging (`WXG-T-1202`)",
           "level": 2,
-          "startLine": 32,
-          "endLine": 53,
-          "tokens": 549,
+          "startLine": 33,
+          "endLine": 60,
+          "tokens": 705,
           "summary": "",
           "keywords": [
             "WXG-T-1202",
@@ -433,6 +433,22 @@
             "packaging",
             "WXG"
           ]
+        },
+        {
+          "anchor": "§云函数控制台环境变量（`[WXG-T-1366]`）",
+          "level": 3,
+          "startLine": 55,
+          "endLine": 60,
+          "tokens": 140,
+          "summary": "GATEWAY_ALLOW_DOC_ERASE=1：临时开启 doc.erase（缺省关；清档 debug 腿优先走它，",
+          "keywords": [
+            "[WXG-T-1366]",
+            "WXG",
+            "GATEWAY_ALLOW_DOC_ERASE",
+            "doc",
+            "erase",
+            "debug"
+          ]
         }
       ]
     },
@@ -440,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "400287558ac0aed3de9a63a3300145deaf36d4020905c34fa2f7485a3ae83a2a",
+      "sha256": "efed95b32f2d515f0d6a673bf1b65f3e736b9ef238a285a2c3bcbcaa4071f968",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 659934 17583 normal",
+          "summary": "1 production/TASKS-DETAIL.md 660751 17594 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "0313d7c3bd9c13776aa2a6ca2f1d76dd0fd80c309bdd404c3512256732184bb4",
+      "sha256": "18d4ff6c6d9a95e861e24667aa4c95c7bd33540bbcd7461a212c2f5ed453674b",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +849,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 638 行 / 205625 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 639 行 / 205911 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+639 · §待排（backlog，无号，立项时领取…=609+31",
+          "summary": "§WXG 任务台账（SSOT）=1+640 · §待排（backlog，无号，立项时领取…=610+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17583 行 / 659934 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17594 行 / 660751 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 129,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17584 · §WXG-T-1354=17457+7 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17595 · §WXG-T-1355=17464+15 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84129,17 +84145,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 659934,
-      "lines": 17583,
-      "sha256": "f0ebcf766b215fa230e3072133db1e2ba4c8e5986fc14719d054a27da14e89cb",
+      "tokens": 660751,
+      "lines": 17594,
+      "sha256": "d624dfb690f649f270aa9f0060f11cbaf0a7466ae3e91d0a76c831ca0dc81263",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17584,
-          "tokens": 659917,
+          "endLine": 17595,
+          "tokens": 660734,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105823,22 +105839,38 @@
             "debug",
             "Trae"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1366",
+          "level": 2,
+          "startLine": 17585,
+          "endLine": 17595,
+          "tokens": 814,
+          "summary": "beads·真机清档网关腿（方案 B：doc.erase env flag 门 + 方案 C：进度单调性硬校验）（本会话",
+          "keywords": [
+            "WXG",
+            "beads",
+            "doc",
+            "erase",
+            "env",
+            "flag"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 205625,
-      "lines": 638,
-      "sha256": "7408f32365b9627923a4bb57eba51e158604e19295ed2f3bdbe8ea07fda4d40d",
+      "tokens": 205911,
+      "lines": 639,
+      "sha256": "063fd9c80b66de7dc2af4d8065263936060dc02e0362f23cb6610d9399226a4c",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 639,
-          "tokens": 205616,
+          "endLine": 640,
+          "tokens": 205902,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -105851,8 +105883,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 609,
-          "endLine": 639,
+          "startLine": 610,
+          "endLine": 640,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -111856,9 +111888,9 @@
     },
     {
       "path": "production/qa/beads/device/v4.6-progression-wave-device-acceptance.md",
-      "tokens": 2772,
+      "tokens": 2871,
       "lines": 85,
-      "sha256": "f3f132437271d8c9b3c376e14ef10f6d552697cc8cf8a519e8ef49a884970ab2",
+      "sha256": "1554efa63ff792630366b161f094979f70f4f2c20a07f5ee10afcc25c4d0fe71",
       "tier": "normal",
       "sections": [
         {
@@ -111866,7 +111898,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 86,
-          "tokens": 2747,
+          "tokens": 2846,
           "summary": "用途：把 WXG-T-1355 / 1357 / 1358 / 1360 / 1361 / 1362 各 checkli",
           "keywords": [
             "WXG-T-1363",
@@ -111898,7 +111930,7 @@
           "level": 2,
           "startLine": 23,
           "endLine": 65,
-          "tokens": 1521,
+          "tokens": 1619,
           "summary": "证据落 production/qa/beads/device/<YYYY-MM-DD>/<V4-ID>_<机型档>_<序",
           "keywords": [
             "§1",
@@ -111914,7 +111946,7 @@
           "level": 3,
           "startLine": 27,
           "endLine": 41,
-          "tokens": 852,
+          "tokens": 951,
           "summary": "⚠ 缺陷 #1（WXG-T-1364）与本组强相关：清档重装后「看不到 ◀▶、入口不全」既可能是预期的 L01 收窄，也",
           "keywords": [
             "WXG-T-1360",

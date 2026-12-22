@@ -1213,12 +1213,50 @@ export class BeadsCloudSyncController {
   }
 
   /**
-   * `[WXG-T-1365]` 真机清档 debug 腿（仅 `debugAllowed` 宿主调用）：用现成 `doc.batchSave`
-   * 把进度/元数据两文档写回默认空档（带 CAS 期望版本）。零新增网关接口；
+   * `[WXG-T-1366]` 方案 B：试走网关 `doc.erase`（env flag 门）。
+   * - 成功（含已不存在）⇒ `'erased'`；env flag 未开 / 老网关无此动作 ⇒ `'disabled'`；
+   * - 超时 / 传输 / 鉴权 / 服务端异常 ⇒ `'failed'`。
+   */
+  private async _tryEraseDoc(collection: string, key: string): Promise<'erased' | 'disabled' | 'failed'> {
+    this._sessionCallCount += 1;
+    let res: { ok: boolean; data?: { erased?: boolean }; code?: string } | null = null;
+    try {
+      res = await this._invokeWithTimeout(
+        () =>
+          this._cloudRaw.invoke!<{ collection: string; key: string }, { erased?: boolean }>(
+            'doc.erase',
+            { collection, key },
+          ),
+        this._flushTimeoutMs,
+      );
+    } catch {
+      res = null;
+    }
+    if (!res) return 'failed';
+    if (res.ok) return 'erased';
+    const code = res.code ?? '';
+    if (code === 'FORBIDDEN' || code === 'NOT_CONFIGURED' || code === 'UNKNOWN_ACTION') {
+      return 'disabled';
+    }
+    return 'failed';
+  }
+
+  /**
+   * `[WXG-T-1365/1366]` 真机清档 debug 腿（仅 `debugAllowed` 宿主调用）：
+   * 1. 优先 `doc.erase`（方案 B，网关 env flag `GATEWAY_ALLOW_DOC_ERASE=1` 时开；真·无云档，
+   *    不走 saveDoc 故不受方案 C 进度单调守卫限制）；
+   * 2. env flag 未开 / 老网关 ⇒ 回退 `doc.batchSave` 写回默认空档（方案 A，带 CAS 期望版本；
+   *    生产已开进度守卫时会被 `PROGRESS_REGRESSION` 整批拒绝 ⇒ 返回 `false`）。
    * 云端不可用 / 失败 / 结果缺项 ⇒ 返回 `false`（调用方不得清本地）。
    */
   async debugResetCloudSaves(): Promise<boolean> {
     if (typeof this._cloudRaw.invoke !== 'function' || !this._cloudRaw.isAvailable()) return false;
+    const progressErase = await this._tryEraseDoc(PROGRESS_COLLECTION, PROGRESS_DOC_KEY);
+    if (progressErase === 'failed') return false;
+    if (progressErase === 'erased') {
+      const metaErase = await this._tryEraseDoc(META_COLLECTION, META_DOC_KEY);
+      return metaErase === 'erased';
+    }
     const defaultProgress = normalizeBeadsSave(
       defaultBeadsSave(),
       Math.max(1, this._opts.levelKeys.length),

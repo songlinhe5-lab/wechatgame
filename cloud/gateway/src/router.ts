@@ -1,5 +1,7 @@
+import { hasProgress, isProgressWipe, PROGRESS_GUARD_COLLECTION } from './progress-guard.js';
 import { stableJsonHash } from './warm-cache.js';
 import {
+  GATEWAY_ERASABLE_COLLECTIONS,
   GATEWAY_MAX_BATCH_ITEMS,
   GATEWAY_MAX_DOC_BYTES,
   type BatchSaveItem,
@@ -220,6 +222,33 @@ export async function handleGatewayRequest(
     return { ok: true, data: doc };
   }
 
+  // `[WXG-T-1366]` 方案 B：受控擦除单文档（env flag 门 + 可擦除集合白名单，幂等）。
+  if (req.action === 'doc.erase') {
+    if (extensions?.allowDocErase !== true) {
+      return { ok: false, code: 'FORBIDDEN', error: 'doc.erase disabled' };
+    }
+    if (!isRecord(req.payload)) {
+      return { ok: false, code: 'BAD_REQUEST', error: 'invalid doc.erase payload' };
+    }
+    const collection = typeof req.payload['collection'] === 'string' ? req.payload['collection'] : '';
+    const key = typeof req.payload['key'] === 'string' ? req.payload['key'] : '';
+    if (!collection || !key) {
+      return { ok: false, code: 'BAD_REQUEST', error: 'collection and key required' };
+    }
+    if (GATEWAY_ERASABLE_COLLECTIONS.indexOf(collection) < 0) {
+      return { ok: false, code: 'FORBIDDEN', error: 'collection not erasable' };
+    }
+    if (typeof store.eraseDoc !== 'function') {
+      return { ok: false, code: 'NOT_CONFIGURED', error: 'doc.erase unsupported by store' };
+    }
+    try {
+      const erased = await store.eraseDoc(user.uid, collection, key);
+      return { ok: true, data: { erased } };
+    } catch (e) {
+      return { ok: false, code: 'ERASE_FAILED', error: e instanceof Error ? e.message : String(e) };
+    }
+  }
+
   if (req.action === 'doc.save') {
     if (!isRecord(req.payload)) {
       return { ok: false, code: 'BAD_REQUEST', error: 'invalid doc.save payload' };
@@ -236,6 +265,21 @@ export async function handleGatewayRequest(
     // `[WXG-T-1267]` WCA-06：64 KB 包体硬拦（零触达 store）。
     if (jsonUtf8ByteSize(req.payload['data']) > GATEWAY_MAX_DOC_BYTES) {
       return { ok: false, code: 'PAYLOAD_TOO_LARGE', error: 'document exceeds 64KB limit' };
+    }
+    // `[WXG-T-1366]` 方案 C：进度单调性硬校验（仅 incoming 无进度时才多读一次 existing）。
+    if (
+      extensions?.progressGuard === true &&
+      collection === PROGRESS_GUARD_COLLECTION &&
+      !hasProgress(req.payload['data'])
+    ) {
+      const existing = await store.loadDoc(user.uid, collection, key);
+      if (existing && isProgressWipe(existing.data, req.payload['data'])) {
+        return {
+          ok: false,
+          code: 'PROGRESS_REGRESSION',
+          error: 'progress wipe rejected (existing has progress, incoming has none)',
+        };
+      }
     }
     const saved = await store.saveDoc(
       user.uid,
@@ -316,6 +360,21 @@ export async function handleGatewayRequest(
     for (let i = 0; i < items.length; i += 1) {
       if (jsonUtf8ByteSize(items[i]!.data) > GATEWAY_MAX_DOC_BYTES) {
         return { ok: false, code: 'PAYLOAD_TOO_LARGE', error: 'document exceeds 64KB limit' };
+      }
+    }
+    // `[WXG-T-1366]` 方案 C：整批进度单调性预检（命中即整批拒绝，零半写入）。
+    if (extensions?.progressGuard === true) {
+      for (let i = 0; i < items.length; i += 1) {
+        const item = items[i]!;
+        if (item.collection !== PROGRESS_GUARD_COLLECTION || hasProgress(item.data)) continue;
+        const existing = await store.loadDoc(user.uid, item.collection, item.key);
+        if (existing && isProgressWipe(existing.data, item.data)) {
+          return {
+            ok: false,
+            code: 'PROGRESS_REGRESSION',
+            error: 'progress wipe rejected (existing has progress, incoming has none)',
+          };
+        }
       }
     }
     const results: BatchSaveItemResult[] = [];

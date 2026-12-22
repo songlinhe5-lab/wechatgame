@@ -5,6 +5,7 @@
 import { handleGatewayRequest } from '../router.js';
 import type {
   GatewayChannel,
+  GatewayExtensions,
   GatewayResponse,
   GatewayStore,
   GatewayUser,
@@ -26,6 +27,7 @@ export async function handleNodeHttpRpc(
   store: GatewayStore,
   auth: NodeAuthVerifier,
   clock?: () => number,
+  extensions?: GatewayExtensions,
 ): Promise<GatewayResponse> {
   const cleanPath = (req.path.split('?')[0] ?? '').replace(/^\/rpc\//, '');
 
@@ -35,12 +37,12 @@ export async function handleNodeHttpRpc(
       code?: string | null;
     };
     const user = await auth.exchangeLogin(body.channel ?? 'unknown', body.code ?? null);
-    return handleGatewayRequest({ action: 'session', payload: req.body }, user, store, clock);
+    return handleGatewayRequest({ action: 'session', payload: req.body }, user, store, clock, extensions);
   }
 
   const authHeader = req.headers['authorization'] ?? req.headers['Authorization'] ?? '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
   const user = token ? await auth.verifyBearerToken(token) : null;
 
-  return handleGatewayRequest({ action: cleanPath, payload: req.body }, user, store, clock);
+  return handleGatewayRequest({ action: cleanPath, payload: req.body }, user, store, clock, extensions);
 }

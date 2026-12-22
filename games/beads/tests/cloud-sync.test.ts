@@ -31,6 +31,7 @@ import { defaultBeadsMeta } from '../src/game/meta-save-schema.js';
 import { defaultBeadsSave } from '../src/game/save-schema.js';
 import { MemoryGatewayStore } from '../../../cloud/gateway/src/memory-store.js';
 import { handleNodeHttpRpc, type NodeAuthVerifier } from '../../../cloud/gateway/src/adapters/node-http.js';
+import type { GatewayExtensions } from '../../../cloud/gateway/src/types.js';
 
 function makeStorage(): Storage {
   const map = new Map<string, string>();
@@ -47,7 +48,11 @@ function makeStorage(): Storage {
   };
 }
 
-function makeGatewayCloud(store: MemoryGatewayStore, serverClock: () => number): PrivateHttpBackendProvider {
+function makeGatewayCloud(
+  store: MemoryGatewayStore,
+  serverClock: () => number,
+  extensions?: GatewayExtensions,
+): PrivateHttpBackendProvider {
   const auth: NodeAuthVerifier = {
     async exchangeLogin(channel, _code) {
       return {
@@ -79,6 +84,7 @@ function makeGatewayCloud(store: MemoryGatewayStore, serverClock: () => number):
         store,
         auth,
         serverClock,
+        extensions,
       );
     },
   });
@@ -809,6 +815,76 @@ describe('debug reset save (WXG-T-1365)', () => {
     shell.init(makeServices(storage, resolveBuildEnv({ mode: 'release', debugAllowed: false })));
     expect((globalThis as { __resetSave?: unknown }).__resetSave).toBeUndefined();
     expect(shell.cloudSync).toBeNull();
+    shell.dispose();
+  });
+
+  it('方案 B：网关开 doc.erase（env flag 门）⇒ 真·擦除两文档（非写回空档）', async () => {
+    const keys = levelIdentityKeys(LEVELS);
+    const store = new MemoryGatewayStore();
+    await store.saveDoc(
+      'u-beads-1',
+      'player_progress',
+      'beads_save',
+      { ...defaultBeadsSave(), runs: 12, starsByUid: { [keys[0]!]: 3 }, maxUnlockedKey: keys[1]! },
+      undefined,
+      1000,
+    );
+    await store.saveDoc(
+      'u-beads-1',
+      'player_meta',
+      'beads_meta',
+      { ...defaultBeadsMeta(), coins: 777 },
+      undefined,
+      1000,
+    );
+    const cloud = makeGatewayCloud(store, () => 1_060_000, { allowDocErase: true, progressGuard: true });
+    const storage = makeStorage();
+    const shell = new BeadsShell({ clock: () => 1_000_000, initialScreen: 'menu' });
+    shell.init(makeServices(storage, resolveBuildEnv({ mode: 'dev', debugAllowed: true }), cloud));
+    await vi.waitFor(() => {
+      expect(shell.meta?.coins).toBe(777);
+      expect(shell.play.starsByLevelRaw[0]).toBe(3);
+    });
+    const handle = (globalThis as { __resetSave?: () => Promise<{ ok: boolean; cloud: boolean; cleared: readonly string[] }> })
+      .__resetSave;
+    const result = await handle!();
+    expect(result.ok).toBe(true);
+    expect(result.cloud).toBe(true);
+    // 真·无云档（loadDoc 返回 null），而非写回默认空档
+    expect(await store.loadDoc('u-beads-1', 'player_progress', 'beads_save')).toBeNull();
+    expect(await store.loadDoc('u-beads-1', 'player_meta', 'beads_meta')).toBeNull();
+    for (const key of result.cleared) expect(storage.get(key)).toBeNull();
+    expect(shell.cloudSync).toBeNull();
+    shell.dispose();
+  });
+
+  it('方案 C 联动：生产守卫开 + erase 关 ⇒ 回退写回被拒，返回 ok:false 且不动本地', async () => {
+    const keys = levelIdentityKeys(LEVELS);
+    const store = new MemoryGatewayStore();
+    await store.saveDoc(
+      'u-beads-1',
+      'player_progress',
+      'beads_save',
+      { ...defaultBeadsSave(), runs: 12, starsByUid: { [keys[0]!]: 3 } },
+      undefined,
+      1000,
+    );
+    // erase 未开（FORBIDDEN）⇒ 回退 batchSave 空档；progressGuard=true ⇒ 整批 PROGRESS_REGRESSION
+    const cloud = makeGatewayCloud(store, () => 1_060_000, { allowDocErase: false, progressGuard: true });
+    const storage = makeStorage();
+    const shell = new BeadsShell({ clock: () => 1_000_000, initialScreen: 'menu' });
+    shell.init(makeServices(storage, resolveBuildEnv({ mode: 'dev', debugAllowed: true }), cloud));
+    await vi.waitFor(() => {
+      expect(shell.play.starsByLevelRaw[0]).toBe(3);
+    });
+    storage.set('wxgame.beads.save.v1.__sync', '{"revision":"r"}');
+    const handle = (globalThis as { __resetSave?: () => Promise<{ ok: boolean; cloud: boolean; cleared: readonly string[] }> })
+      .__resetSave;
+    const result = await handle!();
+    expect(result.ok).toBe(false);
+    expect(result.cloud).toBe(true);
+    expect(storage.get('wxgame.beads.save.v1.__sync')).toBe('{"revision":"r"}');
+    expect(await store.loadDoc('u-beads-1', 'player_progress', 'beads_save')).not.toBeNull();
     shell.dispose();
   });
 

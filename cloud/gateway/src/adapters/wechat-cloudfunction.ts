@@ -20,6 +20,10 @@ export interface WechatCloudFunctionDeps {
   readonly checkWechatContentSecurity?: WechatMsgSecChecker;
   /** `[WXG-T-1267]` WCA-06：容器级热缓存注入位（透传给 `handleGatewayRequest`）。 */
   readonly warmCache?: GatewayWarmCache;
+  /** `[WXG-T-1366]` 方案 B：`doc.erase` 环境开关（缺省关）。 */
+  readonly allowDocErase?: boolean;
+  /** `[WXG-T-1366]` 方案 C：进度单调性硬校验开关（生产入口默认开）。 */
+  readonly progressGuard?: boolean;
 }
 
 export interface WechatCloudFunctionEvent {
@@ -48,6 +52,11 @@ export async function handleWechatCloudFunction(
     user,
     deps.store,
     deps.clock,
-    { checkWechatContentSecurity: deps.checkWechatContentSecurity, warmCache: deps.warmCache },
+    {
+      checkWechatContentSecurity: deps.checkWechatContentSecurity,
+      warmCache: deps.warmCache,
+      allowDocErase: deps.allowDocErase,
+      progressGuard: deps.progressGuard,
+    },
   );
 }
