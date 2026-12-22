@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "ea0740dba462b08d1c2e119ecd9b6b172b785b3628dc7e340d4de1245e2e1a9e",
+      "sha256": "400287558ac0aed3de9a63a3300145deaf36d4020905c34fa2f7485a3ae83a2a",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 659274 17571 normal",
+          "summary": "1 production/TASKS-DETAIL.md 659934 17583 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "b58f8eb4085797205261b7e772f2547cd28f6d7230c21e6f2ed2f2b7c34112b8",
+      "sha256": "0313d7c3bd9c13776aa2a6ca2f1d76dd0fd80c309bdd404c3512256732184bb4",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 637 行 / 205378 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 638 行 / 205625 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+638 · §待排（backlog，无号，立项时领取…=608+31",
+          "summary": "§WXG 任务台账（SSOT）=1+639 · §待排（backlog，无号，立项时领取…=609+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17571 行 / 659274 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17583 行 / 659934 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 129,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17572 · §WXG-T-1353=17450+7 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17584 · §WXG-T-1354=17457+7 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84129,17 +84129,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 659274,
-      "lines": 17571,
-      "sha256": "acf2d8b1a31051c6e8f2007328cdf9fd85ff1fc05459f9a1530e65d08bab059a",
+      "tokens": 659934,
+      "lines": 17583,
+      "sha256": "f0ebcf766b215fa230e3072133db1e2ba4c8e5986fc14719d054a27da14e89cb",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17572,
-          "tokens": 659258,
+          "endLine": 17584,
+          "tokens": 659917,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105809,22 +105809,36 @@
             "beads",
             "Qoder"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1365",
+          "level": 2,
+          "startLine": 17573,
+          "endLine": 17584,
+          "tokens": 656,
+          "summary": "beads·真机清档 debug 腿（方案 A：零网关、零部署）（本会话（Trae）·施工轨 · 2026-12-22）",
+          "keywords": [
+            "WXG",
+            "beads",
+            "debug",
+            "Trae"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 205378,
-      "lines": 637,
-      "sha256": "a725b8afce73e0fc749991b1a907d5a423173f2ada1518b29a3e4d070091565c",
+      "tokens": 205625,
+      "lines": 638,
+      "sha256": "7408f32365b9627923a4bb57eba51e158604e19295ed2f3bdbe8ea07fda4d40d",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 638,
-          "tokens": 205370,
+          "endLine": 639,
+          "tokens": 205616,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -105837,8 +105851,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 608,
-          "endLine": 638,
+          "startLine": 609,
+          "endLine": 639,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -111842,17 +111856,17 @@
     },
     {
       "path": "production/qa/beads/device/v4.6-progression-wave-device-acceptance.md",
-      "tokens": 2649,
-      "lines": 83,
-      "sha256": "03840c36eae16973756f8debd496d29f9c62cc80a97b23cc0981319737914358",
+      "tokens": 2772,
+      "lines": 85,
+      "sha256": "f3f132437271d8c9b3c376e14ef10f6d552697cc8cf8a519e8ef49a884970ab2",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§v4.6 进程与装扮波次 · 统一真机验收总卡（beads · `WXG-T-1363`）",
           "level": 1,
           "startLine": 1,
-          "endLine": 84,
-          "tokens": 2624,
+          "endLine": 86,
+          "tokens": 2747,
           "summary": "用途：把 WXG-T-1355 / 1357 / 1358 / 1360 / 1361 / 1362 各 checkli",
           "keywords": [
             "WXG-T-1363",
@@ -111883,8 +111897,8 @@
           "anchor": "§1 真机清单（V4-01 ~ V4-13）",
           "level": 2,
           "startLine": 23,
-          "endLine": 63,
-          "tokens": 1398,
+          "endLine": 65,
+          "tokens": 1521,
           "summary": "证据落 production/qa/beads/device/<YYYY-MM-DD>/<V4-ID>_<机型档>_<序",
           "keywords": [
             "§1",
@@ -111899,8 +111913,8 @@
           "anchor": "§A 组 · 渐进开启五帧（`WXG-T-1360` + 本次 `WXG-T-1363` 裁定 · 需清档态）",
           "level": 3,
           "startLine": 27,
-          "endLine": 39,
-          "tokens": 729,
+          "endLine": 41,
+          "tokens": 852,
           "summary": "⚠ 缺陷 #1（WXG-T-1364）与本组强相关：清档重装后「看不到 ◀▶、入口不全」既可能是预期的 L01 收窄，也",
           "keywords": [
             "WXG-T-1360",
@@ -111914,8 +111928,8 @@
         {
           "anchor": "§B 组 · 装扮馆与皮肤（1362 §3-1/2 · 1357 §6-1/2/4）",
           "level": 3,
-          "startLine": 40,
-          "endLine": 48,
+          "startLine": 42,
+          "endLine": 50,
           "tokens": 294,
           "summary": "V4-07 装扮馆 4 页签「珠面 \\ 台面垫 \\ 光效 \\ 道具」：页签宽度与中文换行、2 页分页器、字号清晰度（含 ",
           "keywords": [
@@ -111927,8 +111941,8 @@
         {
           "anchor": "§C 组 · 光效演出（1362 §3-3 · 1357 §6-3）",
           "level": 3,
-          "startLine": 49,
-          "endLine": 55,
+          "startLine": 51,
+          "endLine": 57,
           "tokens": 142,
           "summary": "V4-11 毕业灵光盘框 2400ms 呼吸观感，及与 M2 > U1 > Fever > Burst 的让位切换 呼吸",
           "keywords": [
@@ -111942,8 +111956,8 @@
         {
           "anchor": "§D 组 · 音频外放（1355 `[R]` 听检）",
           "level": 3,
-          "startLine": 56,
-          "endLine": 63,
+          "startLine": 58,
+          "endLine": 65,
           "tokens": 118,
           "summary": "V4-13 小喇叭外放逐条 ≥2 次：sfx_powerup_hourglass（定格沙漏启动）· sfx_hourgl",
           "keywords": [
@@ -111957,8 +111971,8 @@
         {
           "anchor": "§2 已在本卡内**本地关闭**的原 `[R]` 项（编辑器签发类，非真机项）",
           "level": 2,
-          "startLine": 64,
-          "endLine": 73,
+          "startLine": 66,
+          "endLine": 75,
           "tokens": 263,
           "summary": "1362 §3-4 / 1358 §3-1 Cocos GUI 签发 flow-aura.ts.meta、powerup",
           "keywords": [
@@ -111973,8 +111987,8 @@
         {
           "anchor": "§3 缺陷登记",
           "level": 2,
-          "startLine": 74,
-          "endLine": 84,
+          "startLine": 76,
+          "endLine": 86,
           "tokens": 288,
           "summary": "模板同 phase1-rc-master-acceptance.md §3：[P0 P1 P2] 一句话现象 + 复现步",
           "keywords": [

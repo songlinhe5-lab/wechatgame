@@ -20,11 +20,13 @@ import {
 } from '@wxgame/framework';
 import {
   META_SAVE_KEY,
+  defaultBeadsMeta,
   normalizeBeadsMeta,
   type BeadsMeta,
 } from './meta-save-schema.js';
 import {
   SAVE_KEY,
+  defaultBeadsSave,
   normalizeBeadsSave,
   type BeadsSave,
   type FirstClearRecord,
@@ -1208,6 +1210,64 @@ export class BeadsCloudSyncController {
     });
     this._flushInFlight = task;
     return task;
+  }
+
+  /**
+   * `[WXG-T-1365]` 真机清档 debug 腿（仅 `debugAllowed` 宿主调用）：用现成 `doc.batchSave`
+   * 把进度/元数据两文档写回默认空档（带 CAS 期望版本）。零新增网关接口；
+   * 云端不可用 / 失败 / 结果缺项 ⇒ 返回 `false`（调用方不得清本地）。
+   */
+  async debugResetCloudSaves(): Promise<boolean> {
+    if (typeof this._cloudRaw.invoke !== 'function' || !this._cloudRaw.isAvailable()) return false;
+    const defaultProgress = normalizeBeadsSave(
+      defaultBeadsSave(),
+      Math.max(1, this._opts.levelKeys.length),
+      this._opts.levelKeys,
+    ).save;
+    const defaultMeta = normalizeBeadsMeta(defaultBeadsMeta()).meta;
+    const items: BatchSaveItemWire[] = [
+      {
+        collection: PROGRESS_COLLECTION,
+        key: PROGRESS_DOC_KEY,
+        data: defaultProgress,
+        ...(this.progressStore.revision !== undefined
+          ? { expectedRevision: this.progressStore.revision }
+          : {}),
+      },
+      {
+        collection: META_COLLECTION,
+        key: META_DOC_KEY,
+        data: defaultMeta,
+        ...(this.metaStore.revision !== undefined
+          ? { expectedRevision: this.metaStore.revision }
+          : {}),
+      },
+    ];
+    this._sessionCallCount += 1;
+    let res: { ok: boolean; data?: { results?: unknown }; code?: string } | null = null;
+    try {
+      res = await this._invokeWithTimeout(
+        () =>
+          this._cloudRaw.invoke!<{ items: BatchSaveItemWire[] }, { results?: unknown }>(
+            'doc.batchSave',
+            { items },
+          ),
+        this._flushTimeoutMs,
+      );
+    } catch {
+      res = null;
+    }
+    if (!res || !res.ok || !res.data || !Array.isArray(res.data.results)) return false;
+    const results = res.data.results as BatchSaveItemResultWire[];
+    let progressOk = false;
+    let metaOk = false;
+    for (let i = 0; i < results.length; i += 1) {
+      const r = results[i]!;
+      if (r.ok !== true) return false;
+      if (r.collection === PROGRESS_COLLECTION && r.key === PROGRESS_DOC_KEY) progressOk = true;
+      if (r.collection === META_COLLECTION && r.key === META_DOC_KEY) metaOk = true;
+    }
+    return progressOk && metaOk;
   }
 
   private async _doFlush(force: boolean): Promise<boolean> {

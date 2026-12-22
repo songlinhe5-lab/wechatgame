@@ -506,6 +506,19 @@ describe('resolveBeadsPlatformConfig (spec §6 S2)', () => {
     expect(resolveBeadsPlatformConfig({ cloudEnvId: '  ', adUnitIds: { 'fail-continue': '' } })).toEqual({});
     expect(resolveBeadsPlatformConfig({ adUnitIds: ['not-a-map'] as never })).toEqual({});
   });
+
+  it('[WXG-T-1365] buildEnv 白名单透传：release/debug 档判据；脏值忽略', () => {
+    expect(resolveBeadsPlatformConfig({ buildEnv: { mode: 'release', debugAllowed: false } }).buildEnv).toEqual({
+      mode: 'release',
+      debugAllowed: false,
+    });
+    expect(resolveBeadsPlatformConfig({ buildEnv: { mode: 'dev', debugAllowed: true } }).buildEnv).toEqual({
+      mode: 'dev',
+      debugAllowed: true,
+    });
+    expect(resolveBeadsPlatformConfig({ buildEnv: { mode: 'bogus', debugAllowed: 'yes' } as never })).toEqual({});
+    expect(resolveBeadsPlatformConfig({ buildEnv: ['release'] as never })).toEqual({});
+  });
 });
 
 describe('remote announcements / remote config consumption (spec §6 S3)', () => {
@@ -672,6 +685,163 @@ describe('remote announcements / remote config consumption (spec §6 S3)', () =>
     });
     expect(shell.announcements).toEqual(ANNOUNCEMENTS); // 静默回退本地表
     expect(shell.remoteConfig).toEqual({});
+    shell.dispose();
+  });
+});
+
+// ══════════════ [WXG-T-1365] 真机清档 debug 腿（方案 A：零网关 + doc.batchSave 写回默认空档）
+
+describe('debug reset save (WXG-T-1365)', () => {
+  function makeServices(
+    storage: Storage,
+    env: ReturnType<typeof resolveBuildEnv> = resolveBuildEnv({ mode: 'dev' }),
+    cloud?: PrivateHttpBackendProvider,
+  ): GameServices {
+    return {
+      events: new EventBus<EventMap>(),
+      input: new InputManager(),
+      audio: new AudioScheduler(new NullAudioBackend()),
+      storage,
+      rng: createRng(1365),
+      viewport: new Viewport(750, 1334),
+      assets: new NullAssetProvider(),
+      platform: {
+        name: 'node',
+        isMiniGame: false,
+        channel: 'node',
+        safeAreaTop: 0,
+        safeAreaBottom: 0,
+        capsuleBottomDp: null,
+        capsuleRectDp: null,
+      },
+      env,
+      ...(cloud
+        ? {
+            capabilities: {
+              ads: new ProviderBackedAdService(new NoopRewardedAdProvider(), false),
+              analytics: { track: () => {}, reportError: () => {} },
+              cloud,
+              social: { share: () => {}, setPassiveShare: () => {} },
+              lifecycle: {
+                onUpdateReady: () => () => {},
+                applyUpdate: () => {},
+                onMemoryWarning: () => () => {},
+                setPreferredFps: () => {},
+                getLaunchQuery: () => ({}),
+                onError: () => () => {},
+              },
+            },
+          }
+        : {}),
+      rewardedAd: new NoopRewardedAdProvider(),
+    };
+  }
+
+  it('debugAllowed：云端写回默认空档（CAS）+ 本地存档键清零 + 停同步', async () => {
+    const keys = levelIdentityKeys(LEVELS);
+    const store = new MemoryGatewayStore();
+    await store.saveDoc(
+      'u-beads-1',
+      'player_progress',
+      'beads_save',
+      { ...defaultBeadsSave(), runs: 12, starsByUid: { [keys[0]!]: 3 }, maxUnlockedKey: keys[1]! },
+      undefined,
+      1000,
+    );
+    await store.saveDoc(
+      'u-beads-1',
+      'player_meta',
+      'beads_meta',
+      { ...defaultBeadsMeta(), coins: 777, staminaCur: 1 },
+      undefined,
+      1000,
+    );
+    const cloud = makeGatewayCloud(store, () => 1_060_000);
+    const storage = makeStorage();
+    const shell = new BeadsShell({ clock: () => 1_000_000, initialScreen: 'menu' });
+    shell.init(makeServices(storage, resolveBuildEnv({ mode: 'dev', debugAllowed: true }), cloud));
+    await vi.waitFor(() => {
+      expect(shell.meta?.coins).toBe(777);
+      expect(shell.play.starsByLevelRaw[0]).toBe(3);
+    });
+    expect(shell.cloudSync?.progressStore.revision).toBeDefined();
+
+    // 本地几类键齐备（存档 / 同步标记 / 崩溃快照 / 备份）
+    storage.set('wxgame.beads.save.v1', '{"legacy":1}');
+    storage.set('wxgame.beads.save.v1.bak', 'dead');
+    storage.set('wxgame.beads.save.v1.__sync', '{"revision":"r"}');
+    storage.set('wxgame.beads.meta.v1', '{"legacy":1}');
+    storage.set('wxgame.beads.meta.v1.__sync', '{"revision":"r"}');
+    storage.set('wxgame.beads.crash.v1', 'crash');
+
+    const handle = (globalThis as { __resetSave?: () => Promise<{ ok: boolean; cloud: boolean; cleared: readonly string[] }> })
+      .__resetSave;
+    expect(typeof handle).toBe('function');
+    const result = await handle!();
+    expect(result.ok).toBe(true);
+    expect(result.cloud).toBe(true);
+    for (const key of result.cleared) expect(storage.get(key)).toBeNull();
+    expect(shell.cloudSync).toBeNull();
+
+    const progressDoc = await store.loadDoc<ReturnType<typeof defaultBeadsSave>>(
+      'u-beads-1',
+      'player_progress',
+      'beads_save',
+    );
+    const metaDoc = await store.loadDoc<ReturnType<typeof defaultBeadsMeta>>(
+      'u-beads-1',
+      'player_meta',
+      'beads_meta',
+    );
+    expect(progressDoc?.data.runs).toBe(0);
+    expect(progressDoc?.data.starsByUid[keys[0]!] ?? 0).toBe(0);
+    expect(progressDoc?.data.maxUnlockedKey).toBe(keys[0]);
+    expect(metaDoc?.data.coins).toBe(defaultBeadsMeta().coins);
+    expect(metaDoc?.data.staminaCur).toBe(defaultBeadsMeta().staminaCur);
+
+    shell.dispose();
+    expect((globalThis as { __resetSave?: unknown }).__resetSave).toBeUndefined();
+  });
+
+  it('守卫：release（debugAllowed=false）零挂载 __resetSave', () => {
+    const storage = makeStorage();
+    const shell = new BeadsShell({ clock: () => 1_000_000, initialScreen: 'menu' });
+    shell.init(makeServices(storage, resolveBuildEnv({ mode: 'release', debugAllowed: false })));
+    expect((globalThis as { __resetSave?: unknown }).__resetSave).toBeUndefined();
+    expect(shell.cloudSync).toBeNull();
+    shell.dispose();
+  });
+
+  it('云端写回失败 ⇒ 返回 ok:false 且不动本地存档', async () => {
+    const store = new MemoryGatewayStore();
+    await store.saveDoc('u-beads-1', 'player_progress', 'beads_save', { ...defaultBeadsSave(), runs: 5 }, undefined, 1000);
+    const inner = makeGatewayCloud(store, () => 1_060_000);
+    const failingCloud = {
+      ...inner,
+      isAvailable: () => true,
+      ensureSession: inner.ensureSession.bind(inner),
+      loadDoc: inner.loadDoc.bind(inner),
+      saveDoc: inner.saveDoc.bind(inner),
+      saveDocWithResult: inner.saveDocWithResult.bind(inner),
+      invoke: async (action: string, payload?: unknown) => {
+        if (action === 'doc.batchSave') return { ok: false, code: 'SAVE_FAILED', error: 'boom' };
+        return inner.invoke(action, payload as never);
+      },
+    } as typeof inner;
+    const storage = makeStorage();
+    const shell = new BeadsShell({ clock: () => 1_000_000, initialScreen: 'menu' });
+    shell.init(makeServices(storage, resolveBuildEnv({ mode: 'dev', debugAllowed: true }), failingCloud));
+    await vi.waitFor(() => {
+      expect(shell.play.starsByLevelRaw.length).toBeGreaterThan(0);
+      expect(shell.cloudSync?.progressStore.revision).toBeDefined();
+    });
+    storage.set('wxgame.beads.save.v1.__sync', '{"revision":"r"}');
+    const handle = (globalThis as { __resetSave?: () => Promise<{ ok: boolean; cloud: boolean; cleared: readonly string[] }> })
+      .__resetSave;
+    const result = await handle!();
+    expect(result.ok).toBe(false);
+    expect(result.cloud).toBe(true);
+    expect(storage.get('wxgame.beads.save.v1.__sync')).toBe('{"revision":"r"}');
     shell.dispose();
   });
 });

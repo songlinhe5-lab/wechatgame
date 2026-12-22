@@ -114,7 +114,9 @@ import {
     resolveEffectiveAnnouncements,
     visibleAnnouncements,
 } from './cloud-sync.js';
-import { PLAYER_NICKNAME_MAX_LEN, sanitizeNickname } from './meta-save-schema.js';
+import { META_SAVE_KEY, PLAYER_NICKNAME_MAX_LEN, sanitizeNickname } from './meta-save-schema.js';
+import { SAVE_KEY } from './save-schema.js';
+import { CRASH_KEY } from './crash-snapshot.js';
 import type { AnnouncementEntry } from '../config/announcements.js';
 import type {
     ApprenticeStudyView,
@@ -278,6 +280,16 @@ export interface Lv04Handle {
     count(): number;
     clear(): void;
 }
+
+/** `[WXG-T-1365]` 真机清档 debug 腿结果（调用后需重启小程序进入 L01 清档首启帧）。 */
+export interface ResetSaveResult {
+    readonly ok: boolean;
+    readonly cloud: boolean;
+    readonly cleared: readonly string[];
+}
+
+/** `[WXG-T-1365]` 真机清档控制柄（`globalThis.__resetSave`，仅 `debugAllowed` 挂载）。 */
+export type ResetSaveHandle = () => Promise<ResetSaveResult>;
 
 /** UI-42：屏幕相位 / 覆盖层改由 {@link PhaseRouteBinder} 的 Navigator 栈投影（本文件不持标志位）。 */
 export type { ShellScreen };
@@ -473,6 +485,8 @@ export class BeadsShell implements Game {
     private _ux04: Ux04Handle | null = null;
     /** `[WXG-T-1180]` LV-04 样本抄录柄（同 `__ux04` 判例：仅调试许可挂载，dispose 对称清除）。 */
     private _lv04: Lv04Handle | null = null;
+    /** `[WXG-T-1365]` 真机清档 debug 柄（仅 `debugAllowed` 挂载；dispose 对称清除）。 */
+    private _resetSave: ResetSaveHandle | null = null;
     private readonly _features = new FeatureRegistry<BeadsFeatureContext>();
     /**
      * 陈列序基准表引用：与 {@link BeadsGame} 构造式 `options.levels ?? LEVELS` **逐字同表达式**
@@ -1539,6 +1553,9 @@ export class BeadsShell implements Game {
             };
             this._lv04 = lv04;
             (globalThis as Record<string, unknown>).__lv04 = lv04;
+            // `[WXG-T-1365]` 真机清档 debug 腿：release 包（debugAllowed=false）零挂载。
+            this._resetSave = () => shell._debugResetSave();
+            (globalThis as Record<string, unknown>).__resetSave = this._resetSave;
         }
         // `[WXG-T-1360]` 首屏若在主菜单 ⇒ 入队并弹出首条未读通知（单槽最多 1 条）。
         if (this._phase.screen === 'menu') {
@@ -1677,6 +1694,37 @@ export class BeadsShell implements Game {
         return this._services?.env?.debugAllowed ?? true;
     }
 
+    /**
+     * `[WXG-T-1365]` 真机清档 debug 腿（仅 `debugAllowed` 调用）：先用现成 `doc.batchSave`
+     * 把云端两文档写回默认空档，成功后停云同步并清本地存档键（含 sync 标记 / 崩溃快照），
+     * 下次冷启即 L01 清档首启帧。云端失败/超时 ⇒ 不清本地（返回 `ok:false`）。
+     */
+    private async _debugResetSave(): Promise<ResetSaveResult> {
+        if (!this._debugAllowed) return { ok: false, cloud: false, cleared: [] };
+        const cloud = this._cloudSync;
+        let cloudWrote = false;
+        if (cloud) {
+            const ok = await cloud.debugResetCloudSaves();
+            if (!ok) return { ok: false, cloud: true, cleared: [] };
+            cloudWrote = true;
+        }
+        // 旧内存档不得在重启前被再次写回（tick / onPause / dispose 均不再触云）。
+        this._cloudSync = null;
+        const cleared = this._localResetKeys();
+        const storage = this._services?.storage;
+        if (storage) {
+            for (let i = 0; i < cleared.length; i += 1) storage.remove(cleared[i]!);
+        }
+        return { ok: true, cloud: cloudWrote, cleared };
+    }
+
+    /** 清档需删的本地键：进度/元数据/备份/崩溃快照 + 两个同步标记（`SyncedSaveStore._metaKey`）。 */
+    private _localResetKeys(): string[] {
+        const saveKey = this._saveKey ?? SAVE_KEY;
+        const metaKey = this._metaKey ?? META_SAVE_KEY;
+        return [saveKey, `${saveKey}.bak`, `${saveKey}.__sync`, metaKey, `${metaKey}.__sync`, CRASH_KEY];
+    }
+
     dispose(): void {
         this._disposed = true;
         this._features.disposeAll();
@@ -1693,6 +1741,12 @@ export class BeadsShell implements Game {
             const g = globalThis as Record<string, unknown>;
             if (g.__lv04 === this._lv04) delete g.__lv04;
             this._lv04 = null;
+        }
+        // `[WXG-T-1365]` 真机清档 debug 柄清理（同 __ux04：仅当全局柄仍指向本实例才删）。
+        if (this._resetSave) {
+            const g = globalThis as Record<string, unknown>;
+            if (g.__resetSave === this._resetSave) delete g.__resetSave;
+            this._resetSave = null;
         }
         for (const off of this._adOffs) off();
         for (const off of this._eventOffs) off();

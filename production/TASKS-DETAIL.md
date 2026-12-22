@@ -17569,3 +17569,15 @@ tick 18.1  引 3.5  空 16.4 ms
 5. **改法**：进度腿镜像 meta 腿三件事 —— 标脏 / 重算 / `_applyApprenticeFlow()`（该方法为纯幂等写 play 侧道具栏可见性与阶位修正，⛔ 不弹窗，故不会引入「二次弹新手引导」）；src 与 `cocos/assets/scripts/game/game/` 镜像同步（镜像 diff 行数保持 104 = 仅 import 腿差异）。
 6. **测试**：`games/beads/tests/progressive-ui-and-shell.test.ts` 夹具新增可选 `cloud` 注入（其余用例零变化），新例 `boot.sync` 只回灌进度档（meta 腿返回 `null`）⇒ 修复前红、修复后绿；专项 27→**28/28**，云侧回归 `cloud-sync` / `cloud-capabilities-wiring` / `cloud-quota-budget` 合计 **80/80**，`typecheck` 干净。
 7. **待办**：重构建 `wechatgame` 后真机重跑 `V4-06`（总卡 §1 A 组）与 `V4-04`；另需复核 `1360 §6` 是否要补「云回灌」用例位（本例已落专项文件，暂不动 spec）。
+
+## WXG-T-1365
+
+**beads·真机清档 debug 腿（方案 A：零网关、零部署）**（本会话（Trae）·施工轨 · 2026-12-22）
+
+1. **目标**：真机复现「清档态」（`V4-01..V4-06` 验收前置）——云上有档时「删除小程序」只清本地，冷启会被 `boot.sync` 回灌；本轮走方案 A，不新增网关接口、不重新部署云函数。
+2. **环境判据**：`build-cocos.mjs::stagePlatformConfig` 恒注入 `buildEnv`（debug 档 `{mode:'dev',debugAllowed:true}` / release 档 `{mode:'release',debugAllowed:false}`）→ `platform-config.js`；`ad-placements.ts::resolveBeadsPlatformConfig` 白名单解析 `buildEnv` 透传 `PlatformConfig`。正式包 `debugAllowed=false`，与既有 `__ux04` / `__lv04` 同判例：debug 腿零挂载。
+3. **云端 debug 腿**：`cloud-sync.ts::BeadsCloudSyncController.debugResetCloudSaves()` 用现成 `doc.batchSave` 把 `player_progress/beads_save` 与 `player_meta/beads_meta` 写回 `defaultBeadsSave()` / `defaultBeadsMeta()`（带当前 `expectedRevision` CAS）；超时竞速复用 `_invokeWithTimeout`，失败/缺项返 `false`。
+4. **本地清档**：`beads-shell.ts` 仅 `debugAllowed` 挂 `globalThis.__resetSave()`：先云端写回成功 → `_cloudSync = null` 停同步（防旧内存档在重启前回写）→ 删 6 键（save / save.bak / save.__sync / meta / meta.__sync / crash）→ 重启进 L01 首启帧；`dispose()` 对称删全局柄。
+5. **测试**：`games/beads/tests/cloud-sync.test.ts` 17→**20/20**：buildEnv 白名单透传；debug 句柄端到端（云端文档回默认空档 + 本地清键 + 停同步）；release `debugAllowed=false` 零挂载守卫；云端失败不清本地。`architecture-features` 4/4、beads `tsc --noEmit`、`check:arch` 全绿。
+6. **真机用法**：`COCOS_NO_SANDBOX=1 node tools/scripts/build-cocos.mjs --game=beads --debug` 出 debug 包 → 真机 vConsole 执行 `await __resetSave()` → 重进小程序（或随后重出 release 基线包再测）；release 包无 `__resetSave`。
+7. **未做（已知边界）**：未做字节级死代码剔除（release 仅运行时零挂载 + 守卫测试）；未做网关 `doc.erase` 与进度单调性硬校验（B/C 档，待需要真·无云档或玩家自助清档时再开）。

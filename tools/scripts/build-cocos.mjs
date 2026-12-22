@@ -457,10 +457,11 @@ function stageShareAssets({ gameDir, productDir }) {
  * 构建期宿主生产配置注入（WXG-T-1202 / TODO-CLD-03 + TODO-AD-04）。
  *
  * 真值（云 `envId`、流量主 `adUnitId`）**只住本机** `.env.local`（不入仓）或 CI 环境变量；
- * 有任一有效值时：
+ * 构建档判据 `buildEnv` 恒注入（release ⇒ `debugAllowed:false`，debug ⇒ `dev/true`）；
+ * 有任一有效值时同写：
  *   1. 产物根写 `platform-config.js`（`globalThis.__WXGAME_PLATFORM_CONFIG__ = {...}`）；
  *   2. 产物 `game.js` 首部幂等插 `require('./platform-config.js');`。
- * 全空 ⇒ 完全跳过（既有构建产物零变化）。`BeadsBootstrap.createPlatformConfig()` 读该
+ * `BeadsBootstrap.createPlatformConfig()` 读该
  * 全局并走 `resolveBeadsPlatformConfig` 白名单解析（脏键/空串安全忽略）。
  */
 function stagePlatformConfig({ productDir, env }) {
@@ -485,10 +486,12 @@ function stagePlatformConfig({ productDir, env }) {
   const gatewayFn = (merged.WECHAT_CLOUD_GATEWAY_FN ?? '').trim();
   const adUnitIds = parseJsonMap(merged.WECHAT_AD_UNIT_IDS_JSON);
   const interstitialAdUnitIds = parseJsonMap(merged.WECHAT_INTERSTITIAL_AD_UNIT_IDS_JSON);
-  if (!envId && !gatewayFn && Object.keys(adUnitIds).length === 0 && Object.keys(interstitialAdUnitIds).length === 0) {
-    return; // 全空 ⇒ 零产物变化
-  }
+  // `[WXG-T-1365]` 环境判据：构建档随产物注入，release ⇒ debugAllowed=false（线上包 debug 腿零挂载）。
+  const buildEnv = DEBUG
+    ? { mode: 'dev', debugAllowed: true }
+    : { mode: 'release', debugAllowed: false };
   const raw = {
+    buildEnv,
     ...(envId ? { cloudEnvId: envId } : {}),
     ...(gatewayFn ? { cloudGatewayFunction: gatewayFn } : {}),
     ...(Object.keys(adUnitIds).length > 0 ? { adUnitIds } : {}),
@@ -504,7 +507,7 @@ function stagePlatformConfig({ productDir, env }) {
       writeFileSync(gameJs, head + text, 'utf8');
     }
   }
-  console.log(`  🔑 平台配置注入：platform-config.js（envId=${envId ? '有' : '无'}、激励位 ${Object.keys(adUnitIds).length} 个、插屏位 ${Object.keys(interstitialAdUnitIds).length} 个）`);
+  console.log(`  🔑 平台配置注入：platform-config.js（buildEnv=${DEBUG ? 'dev' : 'release'}、envId=${envId ? '有' : '无'}、激励位 ${Object.keys(adUnitIds).length} 个、插屏位 ${Object.keys(interstitialAdUnitIds).length} 个）`);
 }
 
 /** 极简 `.env.local` 读取（KEY=VALUE 行；# 注释与空行跳过；不存在 ⇒ {}）。 */

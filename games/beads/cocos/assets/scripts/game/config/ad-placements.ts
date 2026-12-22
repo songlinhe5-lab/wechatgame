@@ -58,6 +58,11 @@ export interface RawPlatformRuntimeConfig {
   readonly cloudGatewayFunction?: string;
   readonly adUnitIds?: Readonly<Record<string, string>>;
   readonly interstitialAdUnitIds?: Readonly<Record<string, string>>;
+  /** `[WXG-T-1365]` 构建档位判据（release ⇒ `debugAllowed:false`，真机清档等 debug 腿零挂载）。 */
+  readonly buildEnv?: {
+    readonly mode?: string;
+    readonly debugAllowed?: boolean;
+  };
 }
 
 /** 白名单过滤：只收 `allowed` 内且值 trim 非空的字符串项；脏类型/原型链键安全忽略。 */
@@ -96,11 +101,26 @@ export function resolveBeadsPlatformConfig(
     backend?: PlatformConfig['backend'];
     adUnitIds?: Record<string, string>;
     interstitialAdUnitIds?: Record<string, string>;
+    buildEnv?: PlatformConfig['buildEnv'];
   } = {};
   if (defaultShare) {
     config.defaultShare = { title: defaultShare.title, imageUrl: defaultShare.imageUrl };
   }
   if (raw && typeof raw === 'object') {
+    const rawEnv = raw.buildEnv;
+    if (rawEnv && typeof rawEnv === 'object' && !Array.isArray(rawEnv)) {
+      const modeRaw = (rawEnv as Record<string, unknown>)['mode'];
+      const mode =
+        modeRaw === 'dev' || modeRaw === 'staging' || modeRaw === 'release' ? modeRaw : undefined;
+      const debugRaw = (rawEnv as Record<string, unknown>)['debugAllowed'];
+      const debugAllowed = typeof debugRaw === 'boolean' ? debugRaw : undefined;
+      if (mode !== undefined || debugAllowed !== undefined) {
+        config.buildEnv = {
+          ...(mode !== undefined ? { mode } : {}),
+          ...(debugAllowed !== undefined ? { debugAllowed } : {}),
+        };
+      }
+    }
     const envId = typeof raw.cloudEnvId === 'string' ? raw.cloudEnvId.trim() : '';
     if (envId) {
       const fn = typeof raw.cloudGatewayFunction === 'string' ? raw.cloudGatewayFunction.trim() : '';
