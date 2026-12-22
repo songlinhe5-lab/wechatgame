@@ -50,6 +50,7 @@ import { isPickInBand, type IdleHintPick } from '../../systems/idle-hint.js';
 import type { BeadGrid } from '../../entities/grid.js';
 import type { Tray } from '../../entities/tray.js';
 import type { PowerupSystem } from '../../systems/powerups.js';
+import type { PowerupLevels } from '../../systems/powerup-upgrade.js';
 import type { GameTimer } from '../../systems/timer.js';
 import type { SprintTracker } from '../../systems/sprint.js';
 import type { PausePanel } from '../../systems/pause-panel.js';
@@ -121,6 +122,8 @@ export interface SnapshotSource {
     /** `[WXG-T-1361]` 四型库存读数与库存模式开关（投影原地覆写，热路径零分配）。 */
     readonly powerupInventory: Readonly<Record<AllPowerupType, number>> | null;
     readonly powerupInventoryMode: boolean;
+    /** `[WXG-T-1362]` 四型道具 Lv1–Lv3 等级（投影逐 4 键写标量，热路径零分配）。 */
+    readonly powerupLevels: PowerupLevels;
     readonly clearPanel: ClearPanel;
     readonly finishPanel: FinishPanel;
     readonly sprintSettle: SprintSettlePanel;
@@ -413,6 +416,12 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
     s.powerupInventory.trayRestore = inv ? (inv.trayRestore ?? 0) : 0;
     s.powerupInventory.hourglass = inv ? (inv.hourglass ?? 0) : 0;
     s.powerupInventoryMode = src.powerupInventoryMode;
+    // `[WXG-T-1362]` 逐 4 键写标量（预分配对象原地覆写，热路径零分配）。
+    const lv = src.powerupLevels;
+    s.powerupLevels.windowRestore = lv.windowRestore;
+    s.powerupLevels.randomRestore = lv.randomRestore;
+    s.powerupLevels.trayRestore = lv.trayRestore;
+    s.powerupLevels.hourglass = lv.hourglass;
     s.powerupAdUsable = src.powerupAdUsable;
     s.powerupHint = src.powerupHint;
 

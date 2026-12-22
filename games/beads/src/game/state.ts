@@ -32,6 +32,7 @@ import {
   type BeadsTuning,
   type BeadSizeKind,
   type HintStyleTier,
+  type PowerupLevel,
   type PowerupType,
 } from '../config/tuning.js';
 import { DEFAULT_SKIN_ID } from '../config/skins/registry.js';
@@ -402,6 +403,8 @@ export interface BeadsSnapshot {
   powerupInventory: Record<AllPowerupType, number>;
   /** `[WXG-T-1361]` 是否已启用库存读数模式（注入 `getPowerupInventory` 时为 `true`）。 */
   powerupInventoryMode: boolean;
+  /** `[WXG-T-1362]` 四型道具 Lv1–Lv3 等级只读投影（预分配对象原地覆写，默认全 1）。 */
+  powerupLevels: Record<AllPowerupType, PowerupLevel>;
   /** 道具广告位是否可用（未配位 / 无激励 API ⇒ false ⇒ 隐藏道具视频角标）。 */
   powerupAdUsable: boolean;
   /** One-shot light hint under the powerup band (over-limit tap only, §2.6). */
@@ -1006,6 +1009,13 @@ function createPlayShard(tuning: BeadsTuning): SnapshotPlay {
       hourglass: 0,
     },
     powerupInventoryMode: false,
+    // `[WXG-T-1362]` 四型道具等级初值（全 1 ⇒ 金样零漂移）。
+    powerupLevels: {
+      windowRestore: 1,
+      randomRestore: 1,
+      trayRestore: 1,
+      hourglass: 1,
+    },
     powerupAdUsable: true,
     powerupHint: '',
     score: 0,

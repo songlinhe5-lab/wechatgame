@@ -11,7 +11,7 @@ import { ANNOUNCEMENTS_MENU_BTN, DAILY_MENU_BTN, DESIGN_H, DESIGN_W, GALLERY_GEO
 import { computeDialogLayout, type DialogBox, type DialogButtonCount } from '../config/tuning/dialog';
 import { settingsContentButtons, settingsContentHeight, settingsContentViewport, isSettingsAction, isToggleAction, settingsToggleHitBox } from './settings-content';
 import { SIGNIN_CALENDAR_GEO, dailyPrepCardBoxes, dailyPrepChestBox, signinCellLayout } from './signin-content';
-import { SKINS_PAGE_SIZE, skins3TabBoxes, skinsPagerBoxes, skinsTabBoxes, skinsTotalPages, skinCardBoxesFor } from './skins-geometry';
+import { SKINS_PAGE_SIZE, skins3TabBoxes, skins4TabBoxes, skinsPagerBoxes, skinsTabBoxes, skinsTotalPages, skinCardBoxesFor } from './skins-geometry';
 import { GALLERY_TAB_OFFSET, stampsPagerBoxes, stampsTotalPages } from './gallery-view';
 import type { Box, GalleryModalTab, MetaAction, MetaButton, MetaLayout, MetaOverlay, SigninModalTab, SkinConfirmMode, SkinsTabKind } from './meta-types';
 export function box(x: number, y: number, w: number, h: number): Box {
@@ -324,21 +324,33 @@ function settingsLayout(includeDebug = true): MetaLayout {
  * `[WXG-T-363 · ux v1.57]` 装扮馆弹窗：复用关卡详情木牌 `levelDetailPlate()` + 卡区热区 +
  * 右上角凹槽 ✕（`close-skins`）+ 牌外四条贴边带关闭（`dismiss-skins`）。
  */
-function skinsLayout(tab: SkinsTabKind = 'bead-style', page = 0): MetaLayout {
+function skinsLayout(tab: SkinsTabKind = 'bead-style', page = 0, powerupUpgradeEnabled = false): MetaLayout {
     // `[WXG-T-1220 §3.2-1]` 卡区 / ✕ / 牌外四带全读 tall 模版单源；卡列锚定 `content`
     // （顶缘不再越出模版内容带 ⇒ `clipContent` 下零裁切）。
     const dlg = computeDialogLayout('tall', 0, true);
     const content = dlg.content;
-    const total = skinsTotalPages(tab);
+    // `[WXG-T-1362]` 门关时强制回落旧 3 页签口径（保旧测试与金样零漂移）。
+    const effectiveTab: SkinsTabKind = !powerupUpgradeEnabled && tab === 'powerup-upgrade' ? 'bead-style' : tab;
+    const total = skinsTotalPages(effectiveTab);
     const p = Math.max(0, Math.min(total - 1, page | 0));
     const buttons: MetaButton[] = [];
-    const tabBoxes = skins3TabBoxes(content);
-    buttons.push(
-        { id: 'skins-tab-bead', box: tabBoxes[0] },
-        { id: 'skins-tab-mat', box: tabBoxes[1] },
-        { id: 'skins-tab-vfx', box: tabBoxes[2] },
-    );
-    const cards = skinCardBoxesFor(content, tab, p);
+    if (powerupUpgradeEnabled) {
+        const tabBoxes = skins4TabBoxes(content);
+        buttons.push(
+            { id: 'skins-tab-bead', box: tabBoxes[0] },
+            { id: 'skins-tab-mat', box: tabBoxes[1] },
+            { id: 'skins-tab-vfx', box: tabBoxes[2] },
+            { id: 'skins-tab-powerup', box: tabBoxes[3] },
+        );
+    } else {
+        const tabBoxes = skins3TabBoxes(content);
+        buttons.push(
+            { id: 'skins-tab-bead', box: tabBoxes[0] },
+            { id: 'skins-tab-mat', box: tabBoxes[1] },
+            { id: 'skins-tab-vfx', box: tabBoxes[2] },
+        );
+    }
+    const cards = skinCardBoxesFor(content, effectiveTab, p);
     for (let i = 0; i < cards.length; i++) {
         buttons.push({ id: 'skin-tap', slot: p * SKINS_PAGE_SIZE + i, box: cards[i]! });
     }
@@ -402,21 +414,25 @@ const SKIN_CONFIRM_MODE: Record<SkinConfirmMode, { readonly count: DialogButtonC
     equip: { count: 2, ids: ['skin-confirm-cancel', 'skin-confirm-ok'] },
     'buy-mat': { count: 2, ids: ['skin-confirm-cancel', 'skin-confirm-ok'] },
     'buy-vfx': { count: 2, ids: ['skin-confirm-cancel', 'skin-confirm-ok'] },
+    'upgrade-powerup': { count: 2, ids: ['skin-confirm-cancel', 'skin-confirm-ok'] },
 };
 /** 档位→缓存键索引（变参行数腿的数值键成分，⛔ 字符串拼接）。 */
-const SKIN_CONFIRM_MODE_INDEX: Record<SkinConfirmMode, 0 | 1 | 2 | 3> = { buy: 0, equip: 1, 'buy-mat': 2, 'buy-vfx': 3 };
+const SKIN_CONFIRM_MODE_INDEX: Record<SkinConfirmMode, 0 | 1 | 2 | 3 | 4> = { buy: 0, equip: 1, 'buy-mat': 2, 'buy-vfx': 3, 'upgrade-powerup': 4 };
 
 /**
- * 布局缓存数值键（装扮模式 × 页签 × 页码 × 签页签 × 换任务 × 展厅页签 × 印章页/总数；⛔ 字符串拼接，热路径零分配）。
- * 混合基数展开：各维度互不碰撞且总和 < 2^53（`LAYOUT_KEY_SPAN ≈ 7.42e12`）。
+ * 布局缓存数值键（道具门 × 装扮档位 × 页签 × 页码 × 签页签 × 换任务 × 展厅页签 × 印章页/总数；⛔ 字符串拼接，热路径零分配）。
+ * 混合基数展开：各维度互不碰撞且总和 < 2^53（维度积 = 2×5×4×64×3×9×3×256×256 = 13,589,544,960）。
  */
-const SKINS_PAGE_KEY_STRIDE = 4096;
-const STAMPS_KEY_STRIDE = 4096;
+const SKINS_PAGE_KEY_STRIDE = 64;
+const STAMPS_KEY_STRIDE = 256;
+const POWERUP_UPGRADE_KEY_DIM = 2;
+const SKIN_CONFIRM_MODE_KEY_DIM = 5;
+const SKINS_TAB_KEY_DIM = 4;
 const SIGNIN_TAB_KEY_DIM = 3;
 const SIGNIN_SWAP_KEY_DIM = 9;
 const GALLERY_TAB_KEY_DIM = 3;
-const LAYOUT_KEY_SPAN = 4 * 3 * SKINS_PAGE_KEY_STRIDE
-    * SIGNIN_TAB_KEY_DIM * SIGNIN_SWAP_KEY_DIM * GALLERY_TAB_KEY_DIM
+export const LAYOUT_KEY_SPAN = POWERUP_UPGRADE_KEY_DIM * SKIN_CONFIRM_MODE_KEY_DIM * SKINS_TAB_KEY_DIM
+    * SKINS_PAGE_KEY_STRIDE * SIGNIN_TAB_KEY_DIM * SIGNIN_SWAP_KEY_DIM * GALLERY_TAB_KEY_DIM
     * STAMPS_KEY_STRIDE * STAMPS_KEY_STRIDE;
 
 function clampKeyIndex(value: number, max: number): number {
@@ -439,7 +455,7 @@ function galleryTabKeyIndex(tab: GalleryModalTab | undefined): number {
     return tab === 'wall' ? 1 : tab === 'stamps' ? 2 : 0;
 }
 
-function layoutCacheKey(
+export function layoutCacheKey(
     mode: SkinConfirmMode,
     tab: SkinsTabKind,
     page: number,
@@ -449,11 +465,14 @@ function layoutCacheKey(
     galleryTab: GalleryModalTab | undefined,
     stampsPage: number,
     stampsTotalCount: number,
+    powerupUpgradeEnabled = false,
 ): number {
     const modeIdx = SKIN_CONFIRM_MODE_INDEX[mode];
-    const tabIdx = tab === 'vfx-tray' ? 2 : tab === 'table-mat' ? 1 : 0;
+    const tabIdx = tab === 'powerup-upgrade' ? 3 : tab === 'vfx-tray' ? 2 : tab === 'table-mat' ? 1 : 0;
     const p = clampKeyIndex(page, SKINS_PAGE_KEY_STRIDE - 1);
-    const skinsPart = (modeIdx * 3 + tabIdx) * SKINS_PAGE_KEY_STRIDE + p;
+    const powerupIdx = powerupUpgradeEnabled ? 1 : 0;
+    const skinsPart = (((powerupIdx * SKIN_CONFIRM_MODE_KEY_DIM + modeIdx) * SKINS_TAB_KEY_DIM + tabIdx)
+        * SKINS_PAGE_KEY_STRIDE + p);
     const swapIdx = dailyPrepCanSwap ? clampSwapMask(dailyPrepSwapMask) + 1 : 0;
     const sPage = clampKeyIndex(stampsPage, STAMPS_KEY_STRIDE - 1);
     const sTotal = clampKeyIndex(stampsTotalCount, STAMPS_KEY_STRIDE - 1);
@@ -695,12 +714,13 @@ const LAYOUT_BUILDERS: Record<MetaOverlay, (
     stampsPage: number,
     stampsTotalCount: number,
     dailyPrepSwapMask: number,
+    powerupUpgradeEnabled: boolean,
 ) => MetaLayout> = {
     none: (_rows, a) => menuLayoutAnchored(a),
     signin: (_rows, _a, _dbg, _mode, _tab, _page, signinTab, dailyPrepCanSwap, _galleryTab, _stampsPage, _stampsTotal, dailyPrepSwapMask) => signinLayout(signinTab, dailyPrepCanSwap, dailyPrepSwapMask),
     settings: (_rows, _a, includeDebug) => settingsLayout(includeDebug),
     levels: (rows) => levelsLayout(rows),
-    skins: (_rows, _a, _dbg, _mode, tab, page) => skinsLayout(tab, page),
+    skins: (_rows, _a, _dbg, _mode, tab, page, _sTab, _swap, _gTab, _sPage, _sTotal, _swapMask, powerupUpgradeEnabled) => skinsLayout(tab, page, powerupUpgradeEnabled),
     'skin-confirm': (_rows, _a, _includeDebug, skinConfirmMode) => skinConfirmLayout(skinConfirmMode),
     // `[WXG-T-601]` 关卡详情弹窗（选关卡卡 → 详情 → 开始）。
     'level-detail': () => levelDetailLayout(),
@@ -991,6 +1011,7 @@ export function metaLayout(
     stampsPage = 0,
     stampsTotalCount = 16,
     dailyPrepSwapMask = 7,
+    powerupUpgradeEnabled = false,
 ): MetaLayout {
     syncDesignHeightCache();
     // 锚定档（shell 实链路传逐机 anchors；直调缺省 ⇒ 模块级兜底档，⛔ 不存在第二套菜单几何）。
@@ -998,6 +1019,7 @@ export function metaLayout(
     const cacheKey = layoutCacheKey(
         skinConfirmMode, skinsTab, skinsPage,
         signinTab, dailyPrepCanSwap, dailyPrepSwapMask, galleryTab, stampsPage, stampsTotalCount,
+        powerupUpgradeEnabled,
     );
     if (rows === WALL_ROWS) {
         const cache = includeDebug ? _layoutsByAnchors : _layoutsByAnchorsNoDebug;
@@ -1016,6 +1038,7 @@ export function metaLayout(
             layout = LAYOUT_BUILDERS[overlay](
                 rows, a, includeDebug, skinConfirmMode, skinsTab, skinsPage,
                 signinTab, dailyPrepCanSwap, galleryTab, stampsPage, stampsTotalCount, dailyPrepSwapMask,
+                powerupUpgradeEnabled,
             );
             byMode.set(cacheKey, layout);
         }
@@ -1034,6 +1057,7 @@ export function metaLayout(
     const layout = LAYOUT_BUILDERS[overlay](
         rows, DEFAULT_MENU_ANCHORS, includeDebug, skinConfirmMode, skinsTab, skinsPage,
         signinTab, dailyPrepCanSwap, galleryTab, stampsPage, stampsTotalCount, dailyPrepSwapMask,
+        powerupUpgradeEnabled,
     );
     if (includeDebug) byRows.set(rowKey, layout);
     return layout;
@@ -1072,10 +1096,12 @@ export function hitTestMeta(
     stampsPage = 0,
     stampsTotalCount = 16,
     dailyPrepSwapMask = 7,
+    powerupUpgradeEnabled = false,
 ): MetaButton | null {
     const buttons = metaLayout(
         overlay, WALL_ROWS, anchors, includeDebug, skinConfirmMode, skinsTab, skinsPage,
         signinTab, dailyPrepCanSwap, galleryTab, stampsPage, stampsTotalCount, dailyPrepSwapMask,
+        powerupUpgradeEnabled,
     ).buttons;
     // `[WXG-T-935]` 设置内容 = 中间可视窗内的滚动列表：命中点先换算回内容坐标（−scroll，与绘制 +scroll 互逆），
     // 且必须落在窗内；返回 / 在线导入固定不滚（窗外的点照旧按原位判）。

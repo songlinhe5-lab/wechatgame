@@ -169144,17 +169144,17 @@
     },
     {
       "path": "production/specs/beads-v4-powerup-upgrade-ui-and-aura-shell/checklist.md",
-      "tokens": 1131,
-      "lines": 45,
-      "sha256": "290fb8b1c23ab7e9284f3006d29d916e251df3db34b38485c6c81dc116e08a55",
+      "tokens": 1439,
+      "lines": 47,
+      "sha256": "222429a921f8317b7ad4a4b7073b59fe8d8fcc24993c1c6e8a30b03fdb3d881a",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG-T-1362 · Wave 5-B 验收清单",
           "level": 1,
           "startLine": 1,
-          "endLine": 46,
-          "tokens": 1120,
+          "endLine": 48,
+          "tokens": 1428,
           "summary": "",
           "keywords": [
             "WXG",
@@ -169167,15 +169167,15 @@
           "level": 2,
           "startLine": 3,
           "endLine": 12,
-          "tokens": 203,
-          "summary": "[ ] L1：零手工编辑 .scene / .prefab / .meta",
+          "tokens": 241,
+          "summary": "[x] L1：零手工编辑 .scene / .prefab / .meta（未跟踪 .meta 9 个一律不 add，留",
           "keywords": [
             "§1",
             "scene",
             "prefab",
             "meta",
-            "机械红线核查",
-            "仓规"
+            "add",
+            "机械红线核查"
           ]
         },
         {
@@ -169183,8 +169183,8 @@
           "level": 2,
           "startLine": 13,
           "endLine": 25,
-          "tokens": 381,
-          "summary": "[ ] 兼容门 powerupUpgradeEnabled 默认 false；仅 BeadsBootstrap.ts、d",
+          "tokens": 404,
+          "summary": "[x] 兼容门 powerupUpgradeEnabled 默认 false；仅 BeadsBootstrap.ts、d",
           "keywords": [
             "§2",
             "powerupUpgradeEnabled",
@@ -169198,22 +169198,24 @@
           "anchor": "§3 `[R]` 真机 / 编辑器待测项",
           "level": 2,
           "startLine": 26,
-          "endLine": 32,
-          "tokens": 143,
-          "summary": "[ ] [R] 真机目检装扮馆 4 页签「珠面｜台面垫｜光效｜道具」字号清晰度与 2×2 卡片排布",
+          "endLine": 34,
+          "tokens": 179,
+          "summary": "本批无编辑器/真机环境（无 Cocos Creator GUI、无 AppID+密钥），4 项均留空待人工复核。",
           "keywords": [
             "[R]",
             "§3",
-            "真机",
-            "编辑器待测项"
+            "Cocos",
+            "Creator",
+            "GUI",
+            "AppID"
           ]
         },
         {
           "anchor": "§4 实测门禁工具调用报告（执行端回填）",
           "level": 2,
-          "startLine": 33,
-          "endLine": 46,
-          "tokens": 337,
+          "startLine": 35,
+          "endLine": 48,
+          "tokens": 548,
           "summary": "专项单测 pnpm --filter @wxgame/beads exec vitest run tests/power",
           "keywords": [
             "§4",

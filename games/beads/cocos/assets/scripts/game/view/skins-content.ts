@@ -14,17 +14,23 @@
  */
 import { type RenderModelBuilder } from '../../framework/index';
 import {
+    ALL_POWERUP_TILE_TEXTURES,
+    ALL_POWERUP_TYPES,
     BEAD_STYLE_PRICES_COINS,
     HEART_AD_DAILY_LIMIT,
     HEART_AD_GAIN,
     MATERIAL_TRIAL_AD_DAILY_LIMIT,
+    POWERUP_MAX_LEVEL,
     SKIN_PRICES_COINS,
     STAMINA_START_COST,
     UI_CONTAINER,
     VFX_THEME_PRICES_COINS,
     beadStyleLabel,
     discountedCosmeticPrice,
+    type AllPowerupType,
 } from '../config/tuning';
+import { ALL_POWERUP_LABELS } from '../systems/powerups';
+import { powerupUpgradeCost, type PowerupLevels } from '../systems/powerup-upgrade';
 import { DEFAULT_BEAD_STYLE_ID, skinHallStyleIds } from '../config/bead-styles/registry';
 import { registeredSkins, type BeadsSkin } from '../config/skins/registry';
 import { DEFAULT_VFX_THEME_ID, registeredVfxThemes, type VfxTheme } from '../config/vfx-themes';
@@ -59,6 +65,7 @@ import {
     drawWoodActionButton as drawSkinActionButton,
     drawWoodContentFrame as drawSkinContentFrame,
     drawWoodPager,
+    drawWoodQuadTabs,
     drawWoodTripleTabs,
 } from './wood-controls';
 
@@ -85,6 +92,146 @@ const CONFIRM_MAT_TRAY_H = 116;
 const CONFIRM_MAT_BEAD = 30;
 /** 4 颗不同颜色的固定色槽索引（红 / 黄 / 蓝 / 绿，模块级零分配）。 */
 const PREVIEW_COLOR_INDICES: readonly number[] = [0, 1, 2, 3];
+
+/** `[WXG-T-1362]` 四型道具 Lv1–Lv3 效果短句（单源：卡片与确认页共用；⛔ 视图外另写）。 */
+const POWERUP_EFFECT_SHORT: Readonly<Record<AllPowerupType, readonly [string, string, string]>> = {
+    windowRestore: ['6×6 密集窗', '6×6 选色加权', '7×7 选色加权'],
+    randomRestore: ['随机归 12 颗', '随机归 15 颗', '随机归 18 颗'],
+    trayRestore: ['清托盘+避选色', '双避让+直归1珠', '双避让+直归2珠'],
+    hourglass: ['冻结 12–24 秒', '冻结 14–26 秒', '冻结 16–28 秒'],
+};
+
+/** `[WXG-T-1362]` 取某型道具某等级的短句（越界等级按 1 / 满阶钳制）。 */
+function powerupEffectShort(type: AllPowerupType, level: number): string {
+    const row = POWERUP_EFFECT_SHORT[type];
+    if (!row) return '';
+    return level >= POWERUP_MAX_LEVEL ? row[2] : level >= 2 ? row[1] : row[0];
+}
+
+/** `[WXG-T-1362]` 道具图标绘制（位图就绪 blit / 缺图暖木矢量兜底，0 PNG 新增）。 */
+function drawPowerupIcon(
+    builder: RenderModelBuilder,
+    type: AllPowerupType,
+    cx: number,
+    cy: number,
+    size: number,
+    geo: ModalFrameGeometry,
+): void {
+    const iconTex = ALL_POWERUP_TILE_TEXTURES[type];
+    if (menuBitmapReady(iconTex)) {
+        builder.blit(iconTex, cx - size / 2, cy - size / 2, size, size);
+        return;
+    }
+    builder.rect(cx - size / 2, cy - size / 2, size, size, {
+        fill: WOOD_CONTROL_INK.walnutInset,
+        stroke: WOOD_CONTROL_INK.contentBorder,
+        lineWidth: frameLen(geo, 3),
+        radius: frameLen(geo, UI_CONTAINER.radiusCard),
+    });
+    builder.text(cx, cy, ALL_POWERUP_LABELS[type].slice(0, 1), {
+        fill: WOOD_CONTENT_TEXT,
+        font: frameFont(geo, UI_FONT.body),
+        align: 'center',
+        baseline: 'middle',
+    });
+}
+
+/**
+ * `[WXG-T-1362]` 画一张道具升级卡（2×2 陈列；与台面垫/光效卡同卡槽几何）：
+ * 名称 + 图标 + 当前等级徽章 + 当前效果短句 + 底部状态钮（`升级 400 豆` / `升级 800 豆` / `已满阶`）。
+ */
+export function drawPowerupUpgradeCard(
+    builder: RenderModelBuilder,
+    card: SettingsBox,
+    powerupIndex: number,
+    levels: PowerupLevels | undefined,
+    pressed: boolean,
+    reduceMotion: boolean,
+    geo: ModalFrameGeometry = IDENTITY_GEO,
+): void {
+    const type = ALL_POWERUP_TYPES[powerupIndex];
+    if (!type) return;
+    const level = levels?.[type] ?? 1;
+    const full = level >= POWERUP_MAX_LEVEL;
+    const cost = powerupUpgradeCost(level);
+    const dy = pressOffset(pressed, reduceMotion);
+    const top = card.y + card.h;
+    const cx = card.x + card.w / 2;
+
+    drawSkinContentFrame(
+        builder,
+        frameX(geo, card.x), frameY(geo, card.y + dy),
+        frameLen(geo, card.w), frameLen(geo, card.h),
+        full,
+    );
+
+    builder.text(
+        frameX(geo, cx),
+        frameY(geo, top - CARD_PAD - CARD_TITLE_H / 2 + dy),
+        ALL_POWERUP_LABELS[type],
+        {
+            fill: WOOD_CONTENT_TEXT,
+            font: frameFont(geo, UI_FONT.body),
+            align: 'center',
+            baseline: 'middle',
+            shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+        },
+    );
+
+    const midTop = top - CARD_PAD - CARD_TITLE_H;
+    const midBottom = card.y + CARD_PAD + CARD_BTN_H;
+    const midH = midTop - midBottom;
+    const iconSize = frameLen(geo, 64);
+    const iconCx = frameX(geo, cx);
+    const iconCy = frameY(geo, midBottom + midH * 0.66 + dy);
+    drawPowerupIcon(builder, type, iconCx, iconCy, iconSize, geo);
+
+    // 当前等级徽章（暖金胶囊，贴图标右上角且不越中带）。
+    const badgeW = frameLen(geo, 44);
+    const badgeH = frameLen(geo, 24);
+    const badgeX = iconCx + iconSize / 2 - badgeW;
+    const badgeY = iconCy + iconSize / 2 - badgeH;
+    builder.rect(badgeX, badgeY, badgeW, badgeH, {
+        fill: GOLD_ACCENT,
+        stroke: WOOD_CONTROL_INK.contentBorder,
+        lineWidth: frameLen(geo, 2),
+        radius: badgeH / 2,
+    });
+    builder.text(badgeX + badgeW / 2, badgeY + badgeH / 2, `Lv${level}`, {
+        fill: WALNUT_INSET,
+        font: frameFont(geo, UI_FONT.badge),
+        align: 'center',
+        baseline: 'middle',
+    });
+
+    builder.text(
+        frameX(geo, cx),
+        frameY(geo, midBottom + midH * 0.17 + dy),
+        powerupEffectShort(type, level),
+        {
+            fill: WARM_CREAM_SUB,
+            font: frameFont(geo, UI_FONT.cell),
+            align: 'center',
+            baseline: 'middle',
+            shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+        },
+    );
+
+    drawSkinActionButton(
+        builder,
+        frameX(geo, card.x + CARD_PAD),
+        frameY(geo, card.y + CARD_PAD + dy),
+        frameLen(geo, card.w - CARD_PAD * 2),
+        frameLen(geo, CARD_BTN_H),
+        full ? '已满阶' : `升级 ${cost ?? 0} 豆`,
+        frameFont(geo, UI_FONT.label),
+        'confirm',
+        false,
+        pressed,
+        reduceMotion,
+        full,
+    );
+}
 
 /**
  * 拥有态查询（宿主注入：`BeadsShell` → `MetaState.ownsSkin`）。
@@ -535,18 +682,23 @@ let _skinsLayout: MetaLayout | null = null;
 function drawSkinsContentLeg(builder: RenderModelBuilder, _content: DialogBox, geo: ModalFrameGeometry): void {
     const data = _skinsData as MetaViewData;
     const layout = _skinsLayout as MetaLayout;
-    const tab: SkinsTabKind = data.skinsTab === 'vfx-tray'
-        ? 'vfx-tray'
-        : data.skinsTab === 'table-mat' ? 'table-mat' : 'bead-style';
+    const gateOn = data.powerupUpgradeEnabled === true;
+    const tab: SkinsTabKind = gateOn && data.skinsTab === 'powerup-upgrade'
+        ? 'powerup-upgrade'
+        : data.skinsTab === 'vfx-tray'
+            ? 'vfx-tray'
+            : data.skinsTab === 'table-mat' ? 'table-mat' : 'bead-style';
     const page = data.skinsPage ?? 0;
     const currentStyleId = data.beadStyle ?? DEFAULT_BEAD_STYLE_ID;
     const currentVfxThemeId = data.vfxThemeId ?? DEFAULT_VFX_THEME_ID;
     let tabBead: MetaButton | undefined;
     let tabMat: MetaButton | undefined;
     let tabVfx: MetaButton | undefined;
+    let tabPowerup: MetaButton | undefined;
     let pagerPrev: MetaButton | undefined;
     let pagerNext: MetaButton | undefined;
     let pressedTab: 0 | 1 | 2 | null = null;
+    let pressedTabQuad: 0 | 1 | 2 | 3 | null = null;
     let pressedPager: 'prev' | 'next' | null = null;
     // `[WXG-T-1331 优化]` 直接复用布局缓存钮的 box（严格零分配：⛔ 再调 `skinsTabBoxes` /
     // `skinsPagerBoxes` 生成短命临时盒对象）。
@@ -554,13 +706,25 @@ function drawSkinsContentLeg(builder: RenderModelBuilder, _content: DialogBox, g
         const b = layout.buttons[i]!;
         if (b.id === 'skins-tab-bead') {
             tabBead = b;
-            if (data.pressed === b) pressedTab = 0;
+            if (data.pressed === b) {
+                pressedTab = 0;
+                pressedTabQuad = 0;
+            }
         } else if (b.id === 'skins-tab-mat') {
             tabMat = b;
-            if (data.pressed === b) pressedTab = 1;
+            if (data.pressed === b) {
+                pressedTab = 1;
+                pressedTabQuad = 1;
+            }
         } else if (b.id === 'skins-tab-vfx') {
             tabVfx = b;
-            if (data.pressed === b) pressedTab = 2;
+            if (data.pressed === b) {
+                pressedTab = 2;
+                pressedTabQuad = 2;
+            }
+        } else if (b.id === 'skins-tab-powerup') {
+            tabPowerup = b;
+            if (data.pressed === b) pressedTabQuad = 3;
         } else if (b.id === 'skins-page-prev') {
             pagerPrev = b;
             if (data.pressed === b) pressedPager = 'prev';
@@ -569,7 +733,26 @@ function drawSkinsContentLeg(builder: RenderModelBuilder, _content: DialogBox, g
             if (data.pressed === b) pressedPager = 'next';
         }
     }
-    if (tabBead !== undefined && tabMat !== undefined && tabVfx !== undefined) {
+    if (gateOn && tabPowerup !== undefined && tabBead !== undefined && tabMat !== undefined && tabVfx !== undefined) {
+        const activeIdx: 0 | 1 | 2 | 3 = tab === 'powerup-upgrade'
+            ? 3
+            : tab === 'vfx-tray' ? 2 : tab === 'table-mat' ? 1 : 0;
+        drawWoodQuadTabs(
+            builder,
+            tabBead.box,
+            tabMat.box,
+            tabVfx.box,
+            tabPowerup.box,
+            '珠面',
+            '台面垫',
+            '光效',
+            '道具',
+            activeIdx,
+            pressedTabQuad,
+            data.reduceMotion,
+            geo,
+        );
+    } else if (tabBead !== undefined && tabMat !== undefined && tabVfx !== undefined) {
         drawWoodTripleTabs(
             builder,
             tabBead.box,
@@ -587,7 +770,17 @@ function drawSkinsContentLeg(builder: RenderModelBuilder, _content: DialogBox, g
     for (let i = 0; i < layout.buttons.length; i += 1) {
         const b = layout.buttons[i]!;
         if (b.id !== 'skin-tap') continue;
-        if (tab === 'vfx-tray') {
+        if (tab === 'powerup-upgrade') {
+            drawPowerupUpgradeCard(
+                builder,
+                b.box,
+                b.slot ?? -1,
+                data.powerupLevels,
+                data.pressed === b,
+                data.reduceMotion,
+                geo,
+            );
+        } else if (tab === 'vfx-tray') {
             drawVfxThemeCard(
                 builder,
                 b.box,
@@ -675,6 +868,8 @@ let _confirmStyleId = '';
 let _confirmMatSkin: BeadsSkin | null = null;
 /** `[WXG-T-1357]` 光效托盘确认态（`'vfx-tray'` 页签专用；非空 = 走光效托盘分流）。 */
 let _confirmVfxTheme: VfxTheme | null = null;
+/** `[WXG-T-1362]` 道具升级确认态（`'upgrade-powerup'` 档位专用；非空 = 走道具升级分流）。 */
+let _confirmPowerupType: AllPowerupType | null = null;
 let _staminaData: MetaViewData | null = null;
 const _confirmBtns: MutableDialogButtonSpec[] = [
     { label: '取消', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.label, disabled: false },
@@ -733,6 +928,63 @@ const WALNUT_INSET = WOOD_CONTROL_INK.walnutInset;
 const WALNUT_INSET_BORDER = WOOD_CONTROL_INK.walnutInsetBorder;
 const WALNUT_DIVIDER_STRONG = withAlpha(WOOD_CONTROL_INK.walnutDivider, 0.5);
 
+/**
+ * `[WXG-T-1362]` 道具升级确认页内容：纵向非重叠五分带（图标 → 名称与 `LvX → LvY` →
+ * 当前/下阶效果对比两行 → `消耗 400/800 豆（余额 N 豆）`）；⛔ 零 S12 9 折券行、零试用行。
+ */
+function drawPowerupConfirmBody(
+    builder: RenderModelBuilder,
+    content: DialogBox,
+    geo: ModalFrameGeometry,
+    data: MetaViewData,
+    type: AllPowerupType,
+): void {
+    const cx = content.x + content.w / 2;
+    const h = content.h;
+    const level = data.powerupLevels?.[type] ?? 1;
+    const nextLevel = level >= POWERUP_MAX_LEVEL ? POWERUP_MAX_LEVEL : level + 1;
+    const cost = powerupUpgradeCost(level) ?? 0;
+
+    // 1. 道具图标（顶带 0.82）
+    const iconSize = frameLen(geo, 72);
+    const iconCy = content.y + h * 0.82;
+    drawPowerupIcon(builder, type, cx, iconCy, iconSize, geo);
+
+    // 2. 道具名与等级迁移 `LvX → LvY`（0.62）
+    builder.text(cx, content.y + h * 0.62, `${ALL_POWERUP_LABELS[type]} Lv${level} → Lv${nextLevel}`, {
+        fill: WOOD_CONTENT_TEXT,
+        font: frameFont(geo, UI_FONT.body),
+        align: 'center',
+        baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+    });
+
+    // 3. 当前 / 下阶效果对比两行（0.46 / 0.34）
+    builder.text(cx, content.y + h * 0.46, `当前：${powerupEffectShort(type, level)}`, {
+        fill: WARM_CREAM_SUB,
+        font: frameFont(geo, UI_FONT.label),
+        align: 'center',
+        baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+    });
+    builder.text(cx, content.y + h * 0.34, `下阶：${powerupEffectShort(type, nextLevel)}`, {
+        fill: GOLD_ACCENT,
+        font: frameFont(geo, UI_FONT.label),
+        align: 'center',
+        baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+    });
+
+    // 4. 消耗与余额（0.14；余额不足用 `dangerText` 提示，但不关窗）
+    builder.text(cx, content.y + h * 0.14, `消耗 ${cost} 豆（余额 ${data.coins} 豆）`, {
+        fill: data.coins >= cost ? WOOD_CONTENT_TEXT : DANGER_TEXT,
+        font: frameFont(geo, UI_FONT.label),
+        align: 'center',
+        baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+    });
+}
+
 /** 内容腿（模版 `content` 盒内，已随缩放换算）：4 颗预览珠 + 豆面名 + 提示 +（buy 态）试用余量行。 */
 function drawSkinConfirmContentLeg(
     builder: RenderModelBuilder,
@@ -746,7 +998,14 @@ function drawSkinConfirmContentLeg(
     const isMat = matSkin !== null;
     const isVfx = vfxTheme !== null;
     const mode = data.skinConfirmMode ?? 'buy';
-    const isBuy = mode !== 'equip';
+    if (mode === 'upgrade-powerup') {
+        const powerupType = _confirmPowerupType;
+        if (powerupType !== null) {
+            drawPowerupConfirmBody(builder, content, geo, data, powerupType);
+            return;
+        }
+    }
+    const isBuy = mode !== 'equip' && mode !== 'upgrade-powerup';
     const cx = content.x + content.w / 2;
     const h = content.h;
 
@@ -872,13 +1131,20 @@ export function drawSkinConfirmPage(
     palette: BeadsPalette,
     layout: MetaLayout,
 ): void {
-    const isMat = data.skinsTab === 'table-mat';
-    const isVfx = data.skinsTab === 'vfx-tray';
     const mode = data.skinConfirmMode ?? 'buy';
+    const isUpgrade = mode === 'upgrade-powerup';
+    const isMat = !isUpgrade && data.skinsTab === 'table-mat';
+    const isVfx = !isUpgrade && data.skinsTab === 'vfx-tray';
     let styleId: string;
     let matSkin: BeadsSkin | null = null;
     let vfxTheme: VfxTheme | null = null;
-    if (isVfx) {
+    let powerupType: AllPowerupType | null = null;
+    if (isUpgrade) {
+        const t = data.powerupConfirmType;
+        if (t === null || t === undefined || !(ALL_POWERUP_TYPES as readonly string[]).includes(t)) return;
+        powerupType = t;
+        styleId = data.beadStyle ?? DEFAULT_BEAD_STYLE_ID;
+    } else if (isVfx) {
         vfxTheme = registeredVfxThemes()[data.skinConfirmIndex ?? -1] ?? null;
         if (vfxTheme === null) return;
         styleId = data.beadStyle ?? DEFAULT_BEAD_STYLE_ID;
@@ -892,13 +1158,18 @@ export function drawSkinConfirmPage(
         styleId = resolved;
     }
     // 缺省档与 `metaLayout` 末参同值（⛔ 两腿各写一套 ⇒ 画/撞错档）。
-    const isBuy = mode !== 'equip';
+    const isBuy = mode !== 'equip' && !isUpgrade;
 
     // `[WXG-T-1191 · TODO-MT-05]` buy 态三钮「取消 / 试用1局 / 确认购买」（spec §3.4.2）：
     // 余量 0 ⇒ 禁用态文案「今日已试」；已选同款 ⇒ 「已选试用」；禁用走 `disabled` 腿（弱化浅面、零新色）。
     // equip 态只写前二槽（模版按 `layout.buttons.length` 取钮 ⇒ 中槽零绘制零热区）。
     setBtnSpec(_confirmBtns[0]!, '取消', 'cancel', false, layout.buttons[0], data);
-    if (isVfx) {
+    if (isUpgrade) {
+        // `[WXG-T-1362]` 道具升级：二钮「取消 / 升级」（零试用钮）。
+        setBtnSpec(_confirmBtns[1]!, '升级', 'confirm', false, layout.buttons[1], data);
+        _confirmBtns[1]!.leadingIcon = undefined;
+        _confirmBtns[1]!.leadingIconSize = undefined;
+    } else if (isVfx) {
         // `[WXG-T-1357]` 光效托盘：`'buy-vfx'` = 取消 / 确认购买，`'equip'` = 取消 / 确认穿戴（均二钮，零试用钮）。
         setBtnSpec(
             _confirmBtns[1]!,
@@ -954,10 +1225,11 @@ export function drawSkinConfirmPage(
     _confirmStyleId = styleId;
     _confirmMatSkin = matSkin;
     _confirmVfxTheme = vfxTheme;
-    const buttonCount = isMat || isVfx ? 2 : (isBuy ? 3 : 2);
+    _confirmPowerupType = powerupType;
+    const buttonCount = isMat || isVfx || isUpgrade ? 2 : (isBuy ? 3 : 2);
     drawDialogTemplate(builder, palette, computeDialogLayout('medium', buttonCount, false), {
-        titleKey: isBuy ? 'skinConfirmBuy' : 'skinConfirmEquip',
-        title: isBuy ? '确认解锁' : '确认穿戴',
+        titleKey: isUpgrade || isBuy ? 'skinConfirmBuy' : 'skinConfirmEquip',
+        title: isUpgrade ? '确认升级' : isBuy ? '确认解锁' : '确认穿戴',
         closePressed: false,
         buttons: _confirmBtns,
         contentFrame: true,

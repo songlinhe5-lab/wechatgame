@@ -63,7 +63,10 @@ export const PLAY_SHARD_FIELDS = [
     'flowAuraActive', 'flowAuraGraduated',
     // `[WXG-T-1173]` 闲置选珠提示（选锚区同源 ⇒ play 片）。
     'idleHintCount', 'idleHintRows', 'idleHintCols', 'idleHintSlots',
-    'powerupFreeUses', 'powerupInventory', 'powerupInventoryMode', 'powerupAdUsable', 'powerupHint',
+    'powerupFreeUses', 'powerupInventory', 'powerupInventoryMode',
+    // `[WXG-T-1362]` 四型道具 Lv1–Lv3 等级只读投影（真源 = `BeadsGame._powerupLevels` ⇒ play 片；默认全 1 ⇒ 金样零漂移）。
+    'powerupLevels',
+    'powerupAdUsable', 'powerupHint',
     'score', 'multiplier', 'streak', 'stageIndex', 'sprintBestScore', 'isNewBest',
     // `[WXG-T-1291 · spec §3.4]` 普通关心流四阶连击只读投影（真源 = `BeadsGame` ⇒ play 片）。
     'flowComboStreak', 'flowComboTier', 'flowComboMultiplier', 'flowComboWindowRatio',

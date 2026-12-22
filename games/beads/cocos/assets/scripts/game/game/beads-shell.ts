@@ -61,6 +61,8 @@ import {
     isBossLevelId,
     POWERUP_BUY_PRICE_HOURGLASS,
     powerupBuyPrice,
+    ALL_POWERUP_TYPES,
+    POWERUP_MAX_LEVEL,
     setLiveDesignHeight,
     AUDIO_CLIP_BGM,
     AD_UNAVAILABLE_HINT,
@@ -101,6 +103,7 @@ import type { BeadsLevelRaw } from '../config/levels-data';
 import { difficultyOf } from './difficulty';
 import { defaultPowerupInventory } from '../systems/powerup-inventory';
 import { MetaState, ShopCatController, type ShopCatScenePhase } from './meta-state';
+import type { PowerupLevels } from '../systems/powerup-upgrade';
 
 /** `[WXG-T-1361 · T-Fix-02]` 模块级冻结空库存兜底（热路径零分配）。 */
 const EMPTY_POWERUP_INVENTORY = Object.freeze(defaultPowerupInventory());
@@ -343,6 +346,11 @@ export interface BeadsShellOptions {
      * （保既有壳层单测与 3 槽金样零漂移）；仅 `BeadsBootstrap.ts`、`dev/harness/main.ts` 与专项测试显式传 `true`。
      */
     readonly hourglassSlotEnabled?: boolean;
+    /**
+     * `[WXG-T-1362 · spec §2.4]` 道具 Lv1–Lv3 升级 UI + 毕业灵光盘框光韵开关：**默认 `false`**
+     * （保存量壳层单测、3 页签装扮馆与金样零漂移）；仅 `BeadsBootstrap.ts`、`dev/harness/main.ts` 与专项测试显式传 `true`。
+     */
+    readonly powerupUpgradeEnabled?: boolean;
 }
 
 export class BeadsShell implements Game {
@@ -399,6 +407,8 @@ export class BeadsShell implements Game {
     private readonly _progressiveUnlock: boolean;
     /** `[WXG-T-1361 · B3=A]` 4 槽道具栏与库存总装开关（默认 `false`）。 */
     private readonly _hourglassSlotEnabled: boolean;
+    /** `[WXG-T-1362 · spec §2.4]` 道具升级 UI + 毕业灵光光韵总装开关（默认 `false`）。 */
+    private readonly _powerupUpgradeEnabled: boolean;
     /** `[WXG-T-1360]` 回厅全局单槽通知队列（每次回厅最多出队 1 条）。 */
     private readonly _noticeQueue = new MetaNoticeQueue<MetaNotice>();
     /** `[WXG-T-1360]` 当前展示中的通知气泡（`null` = 无）。 */
@@ -606,6 +616,10 @@ export class BeadsShell implements Game {
         /** `[WXG-T-1331]` 装扮馆当前页签 / 页码（纯 UI 瞬态投影，缺省 `'bead-style'` / 0）。 */
         skinsTab: 'bead-style' as SkinsTabKind,
         skinsPage: 0,
+        // `[WXG-T-1362]` 道具升级兼容门投影槽（缺省 `false` ⇒ 旧 3 页签零漂移）。
+        powerupUpgradeEnabled: false,
+        powerupLevels: undefined as PowerupLevels | undefined,
+        powerupConfirmType: null as AllPowerupType | null,
         // `[WXG-T-1191]` 材质试用钮投影槽（`_metaViewData` 每帧就地覆写，零分配）。
         materialTrialAdsLeft: 0,
         trialBeadStyle: null as string | null,
@@ -777,6 +791,7 @@ export class BeadsShell implements Game {
         // `[WXG-T-1360 · spec §2.1 Q2=A]` 默认 `false`（legacyFullUnlock 全开）。
         this._progressiveUnlock = options.progressiveUnlock === true;
         this._hourglassSlotEnabled = options.hourglassSlotEnabled === true;
+        this._powerupUpgradeEnabled = options.powerupUpgradeEnabled === true;
         this._studio = options.studio;
         this._createOffscreenCanvas = options.createOffscreenCanvas;
         this._onPosterExported = options.onPosterExported;
@@ -1246,6 +1261,23 @@ export class BeadsShell implements Game {
                         meta.grantPowerup('hourglass', 1, 'boss_first_clear');
                     }
                 }
+                // `[WXG-T-1362 · spec §2.4]` 普通关灵光心流结算：同步待激活态 + 赏豆/充满轻 Toast。
+                if (this._powerupUpgradeEnabled) {
+                    const outcome = meta.settleFlowAuraOnClear({
+                        mode: this.play.mode,
+                        maxComboTier: p?.maxComboTier ?? 0,
+                        wasAuraActive: this.play.flowAuraActive,
+                        isGraduated: this.play.apprenticeRank >= 4,
+                        today: meta.todayDateKey,
+                    });
+                    this.play.setFlowAuraActive(outcome.state.armed);
+                    if (outcome.bonusCoins > 0) {
+                        this._showShellToast(`灵光心流 +${outcome.bonusCoins} 豆`, 2000, 'success');
+                    }
+                    if (outcome.armedNow === true) {
+                        this._showShellToast('灵光充能满 · 下局生效', 2000, 'info');
+                    }
+                }
                 this._catCtrl?.notifyEvent('celebrate');
                 this._onProgressiveClear();
                 this._evaluateAndUnlockStamps();
@@ -1313,6 +1345,11 @@ export class BeadsShell implements Game {
         if (this._hourglassSlotEnabled) {
             this.meta.migrateLegacyPowerupFreeOnce();
         }
+        // `[WXG-T-1362 · spec §2.4]` 门开：冷启注入道具等级与灵光激活态（门关零影响）。
+        if (this._powerupUpgradeEnabled) {
+            this.play.setPowerupLevels(this.meta.powerupLevels);
+            this.play.setFlowAuraActive(this.meta.flowAuraState.armed);
+        }
         // `[WXG-T-1360 · spec §2.6]` 渐进总装：学徒流 / 道具栏 / 局内引导 / 已见掩码。
         this._markProgressiveDirty();
         this._refreshProgressive();
@@ -1363,6 +1400,10 @@ export class BeadsShell implements Game {
                     }
                     if (this._hourglassSlotEnabled) {
                         this.meta?.migrateLegacyPowerupFreeOnce();
+                    }
+                    if (this._powerupUpgradeEnabled && this.meta) {
+                        this.play.setPowerupLevels(this.meta.powerupLevels);
+                        this.play.setFlowAuraActive(this.meta.flowAuraState.armed);
                     }
                     const updatedFree = this.meta?.powerupFreeUsed;
                     if (updatedFree) {
@@ -2291,6 +2332,7 @@ export class BeadsShell implements Game {
             this._stampsPage,
             hitStampsTotal,
             prepSwapMask,
+            this._powerupUpgradeEnabled,
         );
         if (btn !== null && btn.id === 'open-announcements' && !this.announcementsVisible) return null;
         // `[WXG-T-1360 · spec §2.6-2]` 渐进开启隐藏入口 ⇒ 吞点击（零路由 / 零音效 / 零事件）。
@@ -2536,10 +2578,14 @@ export class BeadsShell implements Game {
                 return true;
             case 'skins-tab-bead':
             case 'skins-tab-mat':
-            case 'skins-tab-vfx': {
-                const tab: SkinsTabKind = action === 'skins-tab-vfx'
-                    ? 'vfx-tray'
-                    : action === 'skins-tab-mat' ? 'table-mat' : 'bead-style';
+            case 'skins-tab-vfx':
+            case 'skins-tab-powerup': {
+                if (action === 'skins-tab-powerup' && !this._powerupUpgradeEnabled) return false;
+                const tab: SkinsTabKind = action === 'skins-tab-powerup'
+                    ? 'powerup-upgrade'
+                    : action === 'skins-tab-vfx'
+                        ? 'vfx-tray'
+                        : action === 'skins-tab-mat' ? 'table-mat' : 'bead-style';
                 this._skinsTab = tab;
                 this._skinsPage = 0;
                 this._viewData.skinsTab = tab;
@@ -2565,6 +2611,23 @@ export class BeadsShell implements Game {
             case 'skin-tap': {
                 const slot = btn.slot ?? -1;
                 const m = this.meta;
+                if (this._skinsTab === 'powerup-upgrade') {
+                    // `[WXG-T-1362 · spec §2.2]` 道具升级卡：满阶拒弹 + 轻 Toast；否则开二钮升级确认页。
+                    if (!this._powerupUpgradeEnabled || !m) return false;
+                    const type = ALL_POWERUP_TYPES[slot];
+                    if (!type) return false;
+                    if (m.powerupLevel(type) >= POWERUP_MAX_LEVEL) {
+                        this._showShellToast('已升至满阶', 2000, 'info');
+                        return true;
+                    }
+                    this._viewData.skinConfirmIndex = slot;
+                    this._viewData.powerupConfirmType = type;
+                    this._viewData.skinConfirmMode = 'upgrade-powerup';
+                    this._phase.openModal('skin-confirm');
+                    this._emitOverlay(true);
+                    this._beginMenuEnter();
+                    return true;
+                }
                 if (this._skinsTab === 'vfx-tray') {
                     // `[WXG-T-1357]` 光效托盘页签：已穿戴零弹窗，已拥有弹 `'equip'`、
                     // 未拥有弹 `'buy-vfx'`（二钮零试用钮），⛔ 不发试用曝光。
@@ -2617,6 +2680,29 @@ export class BeadsShell implements Game {
                 return true;
             }
             case 'skin-confirm-ok': {
+                if (this._skinsTab === 'powerup-upgrade') {
+                    // `[WXG-T-1362 · spec §2.2]` 道具升级确认：余额不足不关窗 + 轻 Toast；成功同步等级并关窗。
+                    const type = this._viewData.powerupConfirmType;
+                    if (!type) {
+                        this._clearSkinConfirm();
+                        this._phase.close();
+                        this._emitOverlay(false);
+                        return false;
+                    }
+                    const m = this.meta;
+                    if (!m) return false;
+                    const res = m.upgradePowerup(type);
+                    if (!res.ok) {
+                        this._showShellToast('豆子不足，暂无法升级', 2000, 'warning');
+                        return false;
+                    }
+                    this.play.setPowerupLevels(m.powerupLevels);
+                    this._clearSkinConfirm();
+                    this._phase.close();
+                    this._emitOverlay(false);
+                    this._showShellToast(`已升至 Lv${m.powerupLevel(type)}`, 2000, 'success');
+                    return true;
+                }
                 if (this._skinsTab === 'vfx-tray') {
                     // `[WXG-T-1357]` 光效托盘确认：`'buy-vfx'` 失败留弹窗，成功 / `'equip'` 后穿主题并收弹窗。
                     const theme = registeredVfxThemes()[this._viewData.skinConfirmIndex ?? -1];
@@ -3577,6 +3663,7 @@ export class BeadsShell implements Game {
     private _clearSkinConfirm(): void {
         this._viewData.skinConfirmIndex = -1;
         this._viewData.skinConfirmMode = undefined;
+        this._viewData.powerupConfirmType = null;
     }
 
     /**
@@ -3936,6 +4023,9 @@ export class BeadsShell implements Game {
         // `[WXG-T-1331]` 装扮馆双页签 / 页码（纯 UI 瞬态只读投影）。
         v.skinsTab = this._skinsTab;
         v.skinsPage = this._skinsPage;
+        // `[WXG-T-1362]` 道具升级兼容门只读投影（门关恒 false；等级直读 meta 预分配引用）。
+        v.powerupUpgradeEnabled = this._powerupUpgradeEnabled;
+        v.powerupLevels = this._powerupUpgradeEnabled && m ? m.powerupLevels : undefined;
         // UI-42 前置（WXG-T-314）：选关页不透明度（淡入 ease-out、淡出 ease-in；静息 = undefined）。
         // `[WXG-T-1220]` 退役：动效投影改走 `modalState`/`modalProgress`（绘制与遮罩单源）。
         // 测试后门绕过 `_beginMenuEnter` 直压栈（`phase === 'closed'`）⇒ 回退 `'open'/1` 稳态（不画空）。

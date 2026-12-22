@@ -6,7 +6,7 @@
  * 本件只依赖 tuning / skin registry / 类型，不引任何 view 页面 ⇒ 两条依赖都指向本件、无环。
  */
 
-import { SKINS_CARD_H, TOUCH_MIN } from '../config/tuning.js';
+import { ALL_POWERUP_TYPES, SKINS_CARD_H, TOUCH_MIN } from '../config/tuning.js';
 import { computeDialogLayout } from '../config/tuning/dialog.js';
 import { skinHallStyleIds } from '../config/bead-styles/registry.js';
 import { registeredSkins } from '../config/skins/registry.js';
@@ -47,6 +47,7 @@ export function skinConfirmPlate(): SettingsBox {
 
 /** 当前页签的条目总数。 */
 function skinsItemCount(tab: SkinsTabKind): number {
+    if (tab === 'powerup-upgrade') return ALL_POWERUP_TYPES.length;
     if (tab === 'vfx-tray') return registeredVfxThemes().length;
     return tab === 'table-mat' ? registeredSkins().length : skinHallStyleIds().length;
 }
@@ -75,6 +76,19 @@ export function skins3TabBoxes(content: SettingsBox): readonly [SettingsBox, Set
         { x: content.x, y, w, h: SKINS_TAB_H },
         { x: content.x + w + gap, y, w, h: SKINS_TAB_H },
         { x: content.x + (w + gap) * 2, y, w, h: SKINS_TAB_H },
+    ];
+}
+
+/** `[WXG-T-1362]` 内容区顶部四页签盒（等宽 gap=8，topPad 8 / tabH 56；旧 2/3 页签盒逐字不动）。 */
+export function skins4TabBoxes(content: SettingsBox): readonly [SettingsBox, SettingsBox, SettingsBox, SettingsBox] {
+    const gap = 8;
+    const w = (content.w - gap * 3) / 4;
+    const y = content.y + content.h - SKINS_TAB_TOP_PAD - SKINS_TAB_H;
+    return [
+        { x: content.x, y, w, h: SKINS_TAB_H },
+        { x: content.x + w + gap, y, w, h: SKINS_TAB_H },
+        { x: content.x + (w + gap) * 2, y, w, h: SKINS_TAB_H },
+        { x: content.x + (w + gap) * 3, y, w, h: SKINS_TAB_H },
     ];
 }
 

@@ -3550,6 +3550,11 @@ const URGENT_RIM_ALPHA_STATIC = 0.25;
 const CELADON_RIM_ALPHA_STATIC = 0.28;
 const CELADON_RIM_WARN_MID = 0.30;
 const CELADON_RIM_WARN_AMP = 0.14;
+// `[WXG-T-1362]` 毕业灵光光韵盘缘呼吸参数（2400ms / 0.417Hz ≤ 3Hz §3.8，α ∈ [0.10, 0.22]）。
+const FLOW_AURA_RIM_PERIOD_MS = 2400;
+const FLOW_AURA_RIM_ALPHA_MID = 0.16;
+const FLOW_AURA_RIM_ALPHA_AMP = 0.06;
+const FLOW_AURA_RIM_ALPHA_STATIC = 0.14;
 function celadonRimAlpha(snap: BeadsSnapshot): number {
     const rem = snap.hourglassFreezeRemainingSec;
     if (snap.reduceMotion || rem <= 0 || rem > HOURGLASS_THAW_WARN_S) return CELADON_RIM_ALPHA_STATIC;
@@ -3750,12 +3755,14 @@ function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot, theme: V
     // ⛔ 盘缘优先级栈（M2 > U1 > Lv4 > Lv3）不变：主题色只进已让位后的灯晕与星芒。
     const starAccent = theme.isClassic ? WOOD_CONTROL_INK.goldAccent : theme.vfxAccent;
     const haloGlow = theme.isClassic ? WOOD_CONTROL_INK.goldAccent : theme.vfxGlow;
-    // ⓪ 盘缘唯一优先级栈（`WXG-T-1350 · U1 / T-Fix-04`）：M2 预留 > U1 告急珊瑚红 > Lv4 Fever 熔金 > Lv3 Burst 灯晕
-    //（单通道互斥，低级让位盘缘、保留顶栏胶囊与星芒；四级显式标量，M2/告急/Fever 任一命中均屏蔽低级）。
+    // ⓪ 盘缘唯一优先级栈（`WXG-T-1350 · U1 / T-Fix-04`）：M2 预留 > U1 告 急珊瑚红 > Lv4 Fever 熔金 > Lv3 Burst 灯晕 > 毕业灵光光韵
+    //（单通道互斥，低级让位盘缘、保留顶栏胶囊与星芒；五级显式标量，M2/告急/Fever/Burst 任一命中均屏蔽低级）。
     const m2RimOn = snap.hourglassFreezeRemainingSec > 0;
     const urgentRimOn = !m2RimOn && snap.urgentVisual;
     const feverRimOn = !m2RimOn && !urgentRimOn && snap.flowComboTier >= 4 && snap.flowComboWindowRatio > 0;
     const burstRimAllowed = !m2RimOn && !urgentRimOn && !feverRimOn;
+    const burstRimOn = snap.comboVfxKind === 'burst' && snap.comboVfxProgress > 0;
+    const auraRimOn = burstRimAllowed && !burstRimOn && snap.flowAuraGraduated;
     // 非放大态的 M2/U1 双层宽光晕已在 `drawGrid`（`drawBoardOutline` 之前）发出；
     // 这里只负责放大态贴 `PUZZLE_BAND` 三边的 U 型边缘框。
     if (m2RimOn && snap.panoramaMode !== 0) {
@@ -3772,6 +3779,16 @@ function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot, theme: V
               + FLOW_FEVER_RIM_ALPHA_AMP * Math.sin((snap.phaseElapsed * 1000 / FLOW_FEVER_RIM_PERIOD_MS) * Math.PI * 2);
         drawBoardHalo(builder, snap, feverAlpha, 0, COMBO_HALO_W, haloGlow);
         drawBoardHalo(builder, snap, feverAlpha * 0.6, COMBO_HALO_W + 2, COMBO_HALO_W, haloGlow);
+    }
+    // ⓪ `[WXG-T-1362 · spec §2.3-1]` 毕业灵光光韵（第 5 位）：2400ms 柔呼吸（0.417Hz ≤ 3Hz §3.8，
+    // α ∈ [0.10, 0.22]），reduceMotion 静态 0.14；未毕业或高优先级命中时零额外命令。
+    if (auraRimOn) {
+        const auraAlpha = rm
+            ? FLOW_AURA_RIM_ALPHA_STATIC
+            : FLOW_AURA_RIM_ALPHA_MID
+              + FLOW_AURA_RIM_ALPHA_AMP * Math.sin((snap.phaseElapsed * 1000 / FLOW_AURA_RIM_PERIOD_MS) * Math.PI * 2);
+        drawBoardHalo(builder, snap, auraAlpha, 0, COMBO_HALO_W, haloGlow);
+        drawBoardHalo(builder, snap, auraAlpha * 0.6, COMBO_HALO_W + 2, COMBO_HALO_W, haloGlow);
     }
     // ① 三档主特效（同帧互斥单档；kind 空或未播 ⇒ 0 命令）。
     if (snap.comboVfxKind && snap.comboVfxProgress > 0) {
@@ -4387,6 +4404,30 @@ function drawPowerupBand(
             builder.text(badgeX + badgeSize / 2, badgeY + badgeSize / 2, '0', {
                 fill: WOOD_CONTROL_INK.confirmText,
                 font: UI_FONT.cell,
+                align: 'center',
+                baseline: 'middle',
+            });
+            builder.endContainer();
+        }
+
+        // `[WXG-T-1362 · spec §2.3-2]` 4 槽道具卡 Lv2/Lv3 左上角标（Lv1 零绘制）：对称右上角库存角标内缩
+        // `POWERUP_BADGE_INSET + 4`，必须包入 `powerupBadge` 容器（Cocos 真机压过 `powerupCard9s` 木牌层）。
+        const lv = snap.powerupLevels[type] ?? 1;
+        if (lv >= 2) {
+            const lvBadgeW = 44;
+            const lvBadgeH = POWERUP_BADGE_SIZE;
+            const lvBadgeX = x + POWERUP_BADGE_INSET + 4;
+            const lvBadgeY = bottom + h - POWERUP_BADGE_INSET - 4 - lvBadgeH;
+            builder.beginContainer('powerupBadge');
+            builder.rect(lvBadgeX, lvBadgeY, lvBadgeW, lvBadgeH, {
+                fill: WOOD_CONTROL_INK.goldAccent,
+                stroke: WOOD_CONTROL_INK.contentBorder,
+                lineWidth: 2,
+                radius: POWERUP_BADGE_RADIUS + 2,
+            });
+            builder.text(lvBadgeX + lvBadgeW / 2, lvBadgeY + lvBadgeH / 2, `Lv${lv}`, {
+                fill: WOOD_CONTROL_INK.walnutInset,
+                font: UI_FONT.badge,
                 align: 'center',
                 baseline: 'middle',
             });

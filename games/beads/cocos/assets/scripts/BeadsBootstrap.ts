@@ -144,6 +144,8 @@ export class BeadsBootstrap extends Bootstrap {
       progressiveUnlock: true,
       // `[WXG-T-1361 · B3=A]` 生产入口显式开启 4 槽道具栏与库存总装（默认 false）。
       hourglassSlotEnabled: true,
+      // `[WXG-T-1362 · spec §2.4]` 生产入口显式开启道具升级 UI + 毕业灵光光韵（默认 false）。
+      powerupUpgradeEnabled: true,
       // [WXG-T-1187] 海报离屏画布：宿主 `createOffscreenCanvas` 直通（微信侧宽高补丁在 `ui/poster-export.ts`）。
       createOffscreenCanvas: (w: number, h: number) => hostEnv.createOffscreenCanvas(w, h),
       // [WXG-T-1265] 宿主文本输入注入：微信原生键盘 / 桌面 prompt 回落（设置「玩家昵称」行拉起）。

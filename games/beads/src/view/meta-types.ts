@@ -7,7 +7,7 @@
  * `meta-levels-page.ts`，装配门面 = `meta-view.ts`。
  */
 
-import { type BeadSizeKind, type MenuAnchors, type ShopCatStyleSet } from '../config/tuning.js';
+import { type AllPowerupType, type BeadSizeKind, type MenuAnchors, type ShopCatStyleSet } from '../config/tuning.js';
 import type { ModalPhase } from '@wxgame/framework';
 import { type BeadsLevelRaw } from '../config/levels-data.js';
 import type { RankPanelView } from '../systems/rank-panel.js';
@@ -16,6 +16,7 @@ import type { AnnouncementEntry } from '../config/announcements.js';
 // `[WXG-T-1360 · spec §2.3]` 渐进 UI 只读投影契约（类型仅引用，⛔ 视图持状态）。
 import type { GalleryRightTab, MetaNoticeKind, ProgressiveUnlockState } from '../systems/progressive-unlock.js';
 import type { ApprenticeRank } from '../systems/apprentice-track.js';
+import type { PowerupLevels } from '../systems/powerup-upgrade.js';
 /**
  * 菜单侧呈现态。`skins`（**WXG-T-363**）= 装扮馆弹窗（与 `signin` / `settings` 同一
  * {@link overlayPlate} 容器）；入口 = 顶栏中档 `open-skins`（ux-spec §3.8 · 提案 P4-甲，
@@ -46,7 +47,7 @@ export type MetaOverlay =
  * `equip` = 二钮（取消 / 确认穿戴）。绘制（`drawSkinConfirmPage`）与命中（`metaLayout` /
  * `hitTestMeta` 末参）**必须同读此档** ⇒ ⛔ 不留幽灵热区（§20-4）。
  */
-export type SkinConfirmMode = 'buy' | 'equip' | 'buy-mat' | 'buy-vfx';
+export type SkinConfirmMode = 'buy' | 'equip' | 'buy-mat' | 'buy-vfx' | 'upgrade-powerup';
 
 /**
  * `[WXG-T-1231]` 关卡详情木牌**只读**匠人订单胶囊的数据（shell 开详情时按当关派单投影）。
@@ -337,6 +338,12 @@ export interface MetaViewData {
     /** `[ux v1.57]` 装扮馆二次确认弹窗（`skin-confirm`）：目标皮肤下标与确认模式（购买解锁 / 切换穿戴）。 */
     readonly skinConfirmIndex?: number;
     readonly skinConfirmMode?: SkinConfirmMode;
+    /** `[WXG-T-1362]` 装扮馆「道具」页签兼容门（缺省 `false` ⇒ 旧 3 页签 / 金样零漂移）。 */
+    readonly powerupUpgradeEnabled?: boolean;
+    /** `[WXG-T-1362]` 四型道具 Lv1–Lv3 等级只读投影（缺省视同全 1）。 */
+    readonly powerupLevels?: PowerupLevels;
+    /** `[WXG-T-1362]` 升级确认弹窗当前道具型（仅 `'upgrade-powerup'` 档位读）。 */
+    readonly powerupConfirmType?: AllPowerupType | null;
     /** `[WXG-T-1331]` 装扮馆当前页签 / 页码（缺省 `'bead-style'` / `0`）。 */
     readonly skinsTab?: SkinsTabKind;
     readonly skinsPage?: number;
@@ -574,6 +581,8 @@ export type MetaAction =
     | 'skins-tab-mat'
     /** `[WXG-T-1357]` 装扮馆第三页签「光效托盘」。 */
     | 'skins-tab-vfx'
+    /** `[WXG-T-1362]` 装扮馆第四页签「道具」（仅 `powerupUpgradeEnabled === true` 时注册）。 */
+    | 'skins-tab-powerup'
     | 'skins-page-prev'
     | 'skins-page-next'
     /** `[WXG-T-601]` 关卡详情弹窗「开始」CTA → 进 `detailLevelIndex` 指向的关。 */
@@ -666,7 +675,7 @@ export type MetaBossState = 'locked' | 'pushing' | 'cleared' | 'fullstar';
 
 // ─────────────── [WXG-T-1330 · Beads Phase 3] 四组只读 ViewModel 契约 ───────────────
 
-export type SkinsTabKind = 'bead-style' | 'table-mat' | 'vfx-tray';
+export type SkinsTabKind = 'bead-style' | 'table-mat' | 'vfx-tray' | 'powerup-upgrade';
 export type SigninModalTab = 'calendar' | 'daily-prep';
 export type GalleryModalTab = 'wall' | 'stamps';
 

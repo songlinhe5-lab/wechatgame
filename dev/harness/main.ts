@@ -107,6 +107,8 @@ const game = isBeads
     progressiveUnlock: true,
     // `[WXG-T-1361 · B3=A]` harness 入口显式开启 4 槽道具栏与库存总装（默认 false）。
     hourglassSlotEnabled: true,
+    // `[WXG-T-1362 · spec §2.4]` harness 入口显式开启道具升级 UI + 毕业灵光光韵（默认 false）。
+    powerupUpgradeEnabled: true,
     initialScreen: harnessParams.get('meta') === 'menu' ? 'menu' : 'play',
     // ?studio=http://localhost:8787 ⇒ 主菜单设置页出「导入」钮（WXG-T-179 beads-studio 在线导入）。
     ...(harnessParams.get('studio') ? { studio: { baseUrl: harnessParams.get('studio')! } } : {}),

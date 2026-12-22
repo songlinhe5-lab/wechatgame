@@ -1112,6 +1112,8 @@ export class BeadsGame {
       get powerupBalance() { return self._getPowerupBalance?.() ?? 0; },
       get powerupInventory() { return self._getPowerupInventory?.() ?? null; },
       get powerupInventoryMode() { return self._getPowerupInventory !== undefined; },
+      // `[WXG-T-1362]` 四型道具等级只读投影源（真源 = 本类 `_powerupLevels`）。
+      get powerupLevels() { return self._powerupLevels; },
       get clearPanel() { return self._clearPanel; },
       get finishPanel() { return self._finishPanel; },
       get sprintSettle() { return self._sprintSettle; },
@@ -1790,7 +1792,7 @@ export class BeadsGame {
     this._refreshApprenticeFlow();
     // `[WXG-T-1359 · spec §2.4]` rank >= 1 且正在普通关新局 ⇒ 武装 1.5s 开局轻飘暖木小标
     // （切关新局另由 `_setupLevel` 武装）。
-    if (this._apprenticeRank >= 1 && this._mode === 'normal' && this._machine.current === 'playing') {
+    if ((this._apprenticeRank >= 1 || this._flowAuraArmed) && this._mode === 'normal' && this._machine.current === 'playing') {
       this._fx.armOpeningTag(this._openingTagText());
     }
   }
@@ -1821,8 +1823,12 @@ export class BeadsGame {
     this._hourglassSlotEnabled = enabled === true;
   }
 
-  /** `[WXG-T-1359 · spec §2.4]` 学徒阶开局轻飘暖木小标文案（按阶给能力名；无阶 ⇒ ''）。 */
+  /** `[WXG-T-1359 · spec §2.4]` 学徒阶开局轻飘暖木小标文案（按阶给能力名；无阶 ⇒ ''）。
+   *  `[WXG-T-1362 · spec §2.3-3]` 普通关且灵光激活时优先展示灵光短句（未毕业 / 毕业两档）。 */
   private _openingTagText(): string {
+    if (this._mode === 'normal' && this._flowAuraArmed) {
+      return this._apprenticeRank < 4 ? '灵光心流 · 手感升阶' : '灵光心流 · 赏豆加持';
+    }
     switch (this._apprenticeRank) {
       case 1:
         return '学徒 1 阶 · 残局提示已生效';
@@ -4871,7 +4877,8 @@ export class BeadsGame {
     this._solverFx = null; // 换关 / 重试 ⇒ 作废在途的 G2′ 队列
     this._fx.resetForLevel();
     // `[WXG-T-1359 · spec §2.4/§3.1]` 学徒阶（rank >= 1）普通关新局 ⇒ 武装 1.5s 开局轻飘暖木小标。
-    if (this._mode === 'normal' && this._apprenticeRank >= 1) {
+    // `[WXG-T-1362 · spec §2.3-3]` 灵光激活普通关同样武装（灵光文案优先于学徒阶文案）。
+    if (this._mode === 'normal' && (this._apprenticeRank >= 1 || this._flowAuraArmed)) {
       this._fx.armOpeningTag(this._openingTagText());
     }
     this._tray.reset();
