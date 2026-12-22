@@ -1,0 +1,174 @@
+// [WXG-T-1372] Wave B1 拆分片：§3.6 道具、售价、沙漏与升级（原 `config/tuning/gameplay.ts`，由 barrel 重导出）。
+
+// ─────────────────────────────────────────────────────────── §3.6 powerups
+/**
+ * v1.22（WXG-T-137，用户裁定）：三道具从「清托盘珠」反转为**解环器 = 自动归位棋盘
+ * 错位珠**，次序即卡片左 → 右（§3.6）。
+ *
+ *  `solver`        — 归位**行主序第 1 颗**错位珠；
+ *  `solverPlus`    — 归位前 `SOLVER_PLUS_COUNT` 颗错位珠（不足不补）；
+ *  `solverRandom`  — 用注入 `Rng` 抽 `SOLVER_RANDOM_COUNT` 颗错位珠（不足不补）。
+ *
+ * 道具目标 = 棋盘错位珠；托盘**零读写**（错位珠在 grid 内直移 / 交换闭环）。
+ */
+export const POWERUP_TYPES = ['windowRestore', 'randomRestore', 'trayRestore'] as const;
+/**
+ * ~~`solverPlus`：一次最多归位的错位珠数~~ ⛔ v1.95 作废（WXG-T-419 道具体系
+ * 换版，systems-index §3.6；判例 K-053 死值留档）。
+ */
+export const SOLVER_PLUS_COUNT = 3;
+/** ~~`solverRandom`：一次抽取归位的错位珠数~~ ⛔ v1.95 作废，死值留档，同上。 */
+export const SOLVER_RANDOM_COUNT = 1;
+/**
+ * `windowRestore`（熨贴片）：作用窗口边长（§3.6 v1.95，WXG-T-419；用户拍板）。
+ * 盘面任一边小于 6 时窗口贴边收缩为整盘（`min(SIDE, rows/cols)`）。
+ */
+export const SIDE = 6;
+/** `randomRestore`（抖豆筛）：一次随机归位的错位珠数（§3.6 v1.95；不足不补）。 */
+export const RANDOM_RESTORE_COUNT = 12;
+/**
+ * ⛔ v1.22 作废（WXG-T-137 解环器反转，systems-index §3.6）：「清**槽**」语义随道具
+ * 目标改换而整体消失 ⇒ 窗口长度与随机抽珠数失去消费方。**死值保留**（§3.2 / §3.4
+ * 同款口径：清槽玩法复活零成本；删除需先复活 `regionWindow` 与其调用面）。
+ */
+/** ~~`region`：清连续这么多槽。~~ ⛔ 作废死值，见上。 */
+export const REGION_CLEAR_SLOTS = 6;
+/** ~~`random`：等概率抽至多这么多颗持有珠。~~ ⛔ 作废死值，见上。 */
+export const RANDOM_CLEAR_COUNT = 5;
+/**
+ * Free uses of *each* powerup — three independent counters (§3.6, A5).
+ *
+ * ⚠ **v1.95 语义变更**（WXG-T-419，用户 2026-10-26 拍板）：值仍为 1，但寿命从
+ * 「**每关**重置」改为「**账号级永久**每型 1 次」——用掉即永久耗尽（入档
+ * `powerupFreeUsedWindow/Random/Tray` 三布尔，新关 / 失败重试 / 暂停重玩 /
+ * 换关**均不恢复**）。新手引导演示不消耗该额度（明示例外）。
+ */
+export const POWERUP_FREE_USES = 1;
+/**
+ * In-level rewarded-video placements: 3 powerup cards + tray expansion (§3.6).
+ * Layout A (WXG-T-057): all four are `ad_badge` placeholders this round — the
+ * only live placement is the fail-page continue (§3.11).
+ */
+export const AD_PLACEMENTS = 4;
+/**
+ * 豆子购买单价（§3.6，用户拍板）。
+ *
+ * ~~v1.80 定标「最低档消耗品 ≤ 0.5 天免费产出」（20/30/45）~~ ⛔ 已作废（K-053 划线留档）。
+ * ~~**v1.95 三件统一 100**（WXG-T-419）~~ ⛔ **v2.23 划线退役**（WXG-T-1270，用户 2026-12-10
+ * 拍板 D-3 选甲恢复三档梯度 150 / 80 / 60，systems-index §3.6；单值常量按 K-053 划线退役、
+ * ⛔ 不保留两套并行价格真源）。判据 = 普通关「免费 1 次 + 全部必要购买」总成本 > 首通 90 豆
+ *（不许首通赚豆，207 关复跑 0 违例见 `phase1-p0-bot-sim-20261210.md §1`）。
+ * 购买**不设次数上限**，价格是唯一门槛（v2.1 裁定 C）。
+ */
+/** 熨贴片（`windowRestore`）豆子购买单价（§3.6 v2.23 原子行，WXG-T-1270）。 */
+export const POWERUP_BUY_PRICE_WINDOW = 150;
+/** 抖豆筛（`randomRestore`）豆子购买单价（§3.6 v2.23 原子行）。 */
+export const POWERUP_BUY_PRICE_RANDOM = 80;
+/** 扫豆刷（`trayRestore`）豆子购买单价（§3.6 v2.23 原子行）。 */
+export const POWERUP_BUY_PRICE_TRAY = 60;
+/**
+ * ~~每关豆子购买合计上限~~ / ~~每型每关子限~~ ⛔ v1.95 作废（WXG-T-429 冻结表
+ * 已划线）：「不设上限、只靠价格」为用户明示取舍。死值删除（无复用前景），
+ * 引用面随本批一并清理。
+ */
+/** 豆子不足 / 达上限时的轻提示（`powerups §2.6` 占位轻提示同族，非广告文案）。 */
+export const POWERUP_BUY_DENIED_HINT = '豆子不足或已购满';
+/**
+ * `[WXG-T-994]` EP15 §8-10 托管轻提示（`bot-replay-spec §3.4/§5`）——复用同一「轻提示」通道
+ * （`snapshot.powerupHint` ⇒ 道具带下方一行字），⛔ 不新造 toast / 弹窗。
+ * - 接管：托管中玩家点棋盘 / 托盘 / 道具卡 ⇒「已接管」，停留 ≤400ms（ux §5 表）；
+ * - 停机：无合法动作 / 动作触顶 ⇒「托管已停止」+ 自动暂停，文字可读更久。
+ */
+export const ASSIST_TAKEOVER_HINT = '已接管';
+export const ASSIST_TAKEOVER_HINT_MS = 400;
+export const ASSIST_STOPPED_HINT = '托管已停止';
+export const ASSIST_STOPPED_HINT_MS = 2000;
+/** A powerup identity — the frozen tuple's element type. */
+export type PowerupType = (typeof POWERUP_TYPES)[number];
+
+/**
+ * 冻结价格查表（§3.6 v2.23，WXG-T-1270）：三型梯度 150 / 80 / 60。
+ * 梯度真源只在上方三原子行，本表纯派生（K-174：能派生不另写第二份数值）。
+ */
+export const POWERUP_BUY_PRICES: Readonly<Record<PowerupType, number>> = Object.freeze({ windowRestore: POWERUP_BUY_PRICE_WINDOW, randomRestore: POWERUP_BUY_PRICE_RANDOM, trayRestore: POWERUP_BUY_PRICE_TRAY });
+
+/** 某型道具的豆子购买单价（唯一取价点：logic 与 view 都读这里）。v2.23：查表返回三档梯度；v2.37：扩签全 4 型查表（旧 3 型调用面全兼容）。 */
+export function powerupBuyPrice(type: AllPowerupType): number {
+  return ALL_POWERUP_BUY_PRICES[type];
+}
+
+// ─────────────────── §3.6 v2.37（WXG-T-1356 · Wave 3-A）道具库存化 + 定格沙漏 ───────────────────
+/** 全 4 型枚举（§3.6 v2.37）：老三件一字不动 + 新增 `hourglass`（定格沙漏）。 */
+export const ALL_POWERUP_TYPES = ['windowRestore', 'randomRestore', 'trayRestore', 'hourglass'] as const;
+/** 全 4 型联合（§3.6 v2.37 派生类型）。 */
+export type AllPowerupType = (typeof ALL_POWERUP_TYPES)[number];
+/** 定格沙漏（`hourglass`）豆子购买单价（§3.6 v2.37 四档 60/80/100/150，用户拍板 A2=A）。 */
+export const POWERUP_BUY_PRICE_HOURGLASS = 100;
+/**
+ * 全 4 型冻结价表（§3.6 v2.37）：纯派生，数值真源只在上方四原子行（K-174）。
+ */
+export const ALL_POWERUP_BUY_PRICES: Readonly<Record<AllPowerupType, number>> = Object.freeze({ windowRestore: POWERUP_BUY_PRICE_WINDOW, randomRestore: POWERUP_BUY_PRICE_RANDOM, trayRestore: POWERUP_BUY_PRICE_TRAY, hourglass: POWERUP_BUY_PRICE_HOURGLASS });
+/** 沙漏单次冻结时长比例系数（§3.6 v2.37）。 */
+export const HOURGLASS_FREEZE_RATIO = 0.12;
+/** 沙漏冻结时长下限（秒，§3.6 v2.37）。 */
+export const HOURGLASS_FREEZE_MIN_S = 12;
+/** 沙漏冻结时长上限（秒，§3.6 v2.37）。 */
+export const HOURGLASS_FREEZE_MAX_S = 24;
+/** 沙漏每关使用上限（§3.6 v2.37；计数随换关 / 重试 / 开冲刺清零，禅意禁用）。 */
+export const HOURGLASS_MAX_USES_PER_LEVEL = 1;
+/** 解冻前提醒阈值（秒，§3.6 v2.37；剩余 ≤ 本值恰发一次 `hourglass:thaw-warn`）。 */
+export const HOURGLASS_THAW_WARN_S = 2;
+/**
+ * 定格沙漏单次冻结时长（秒）= `clamp(round(levelTime × 0.12), 12, 24)`
+ * （§3.6 v2.37，用户 2026-12-21 拍板 A2=A）。非有限 / ≤0 回落下限 12。
+ * `[WXG-T-1358 · spec §2.1]` 2B 等级叠加：`level` 缺省 1 逐位等价旧实现；
+ * Lv2 [14,26] / Lv3 [16,28]（上下限同加 `HOURGLASS_FREEZE_LEVEL_BONUS_S[level]`）。
+ */
+export function hourglassFreezeSeconds(levelTime: number, level: PowerupLevel = 1): number {
+  const bonus = HOURGLASS_FREEZE_LEVEL_BONUS_S[level] ?? 0;
+  const minS = HOURGLASS_FREEZE_MIN_S + bonus;
+  const maxS = HOURGLASS_FREEZE_MAX_S + bonus;
+  const base = !Number.isFinite(levelTime) || levelTime <= 0
+    ? HOURGLASS_FREEZE_MIN_S
+    : Math.min(
+      HOURGLASS_FREEZE_MAX_S,
+      Math.max(HOURGLASS_FREEZE_MIN_S, Math.round(levelTime * HOURGLASS_FREEZE_RATIO)),
+    );
+  return Math.min(maxS, Math.max(minS, base + bonus));
+}
+/** I-5 演出短冻结（秒，§3.6 v2.37；⛔ 绝不累加 `_freezeTotalSec`，不参与 I-3 补偿）。 */
+export const POWERUP_CAST_FREEZE_S = 0.8;
+/** I-5 演出短冻结每关触发上限（§3.6 v2.37）。 */
+export const POWERUP_CAST_FREEZE_MAX_PER_LEVEL = 2;
+/** 单型常规库存上限（§3.6 v2.37；Soft Cap 源绕过）。 */
+export const POWERUP_INV_CAP_PER_TYPE = 3;
+/** 常规库存总上限（§3.6 v2.37；四型合计，Soft Cap 源绕过）。 */
+export const POWERUP_INV_CAP_TOTAL = 8;
+/** 近 7 自然日滚动周预算（豆/周，§3.6 v2.37；仅 `daily_drop` 计入并拦截）。 */
+export const POWERUP_WEEKLY_BUDGET_COINS = 210;
+/** 常规投放溢出件固定折豆（豆/件，§3.6 v2.37）。 */
+export const POWERUP_OVERFLOW_CONVERT_COINS = 20;
+
+// ──────────────────────────────────────────────────────── §3.6 2B 道具升级与灵光心流
+/** 道具升级等级（Lv1 基础 / Lv2 / Lv3 满阶；`[WXG-T-1358 · spec §2.1]`）。 */
+export type PowerupLevel = 1 | 2 | 3;
+/** 升级最高阶（`[WXG-T-1358 · spec §2.1]`）。 */
+export const POWERUP_MAX_LEVEL = 3;
+/** 升阶豆耗（Lv1→2 = 400，Lv2→3 = 800；四型合计 4800；`[WXG-T-1358 · spec §2.1]`）。 */
+export const POWERUP_UPGRADE_COSTS: Readonly<Record<2 | 3, number>> = Object.freeze({ 2: 400, 3: 800 });
+/** `windowRestore` 各阶取窗边长（Lv1/Lv2 = 6，Lv3 = 7；`[WXG-T-1358 · spec §2.2]`）。 */
+export const WINDOW_RESTORE_SIDES: Readonly<Record<PowerupLevel, number>> = Object.freeze({ 1: SIDE, 2: SIDE, 3: 7 });
+/** `randomRestore` 各阶点名颗数（Lv1 = 12，Lv2 = 15，Lv3 = 18；`[WXG-T-1358 · spec §2.2]`）。 */
+export const RANDOM_RESTORE_COUNTS: Readonly<Record<PowerupLevel, number>> = Object.freeze({ 1: RANDOM_RESTORE_COUNT, 2: 15, 3: 18 });
+/** `trayRestore` 各阶额外直归颗数（Lv1 = 0，Lv2 = 1，Lv3 = 2；`[WXG-T-1358 · spec §2.2]`）。 */
+export const TRAY_RESTORE_BONUS_COUNTS: Readonly<Record<PowerupLevel, number>> = Object.freeze({ 1: 0, 2: 1, 3: 2 });
+/** 沙漏各阶冻结时长加成（秒；Lv1 = 0，Lv2 = +2，Lv3 = +4；`[WXG-T-1358 · spec §2.1]`）。 */
+export const HOURGLASS_FREEZE_LEVEL_BONUS_S: Readonly<Record<PowerupLevel, number>> = Object.freeze({ 1: 0, 2: 2, 3: 4 });
+/** 灵光心流 A′ 充能所需达标通关次数（`[WXG-T-1358 · spec §2.4]`）。 */
+export const FLOW_AURA_CHARGE_REQUIRED = 2;
+/** 灵光心流 A′ 计充能的最低连击档（`[WXG-T-1358 · spec §2.4]`）。 */
+export const FLOW_AURA_MIN_COMBO_TIER = 2;
+/** 灵光心流 A′ 毕业态每次触发赏豆（`[WXG-T-1358 · spec §2.4]`）。 */
+export const FLOW_AURA_GRADUATED_COINS = 10;
+/** 灵光心流 A′ 毕业赏豆每日上限（`[WXG-T-1358 · spec §2.4]`）。 */
+export const FLOW_AURA_DAILY_COIN_CAP = 30;

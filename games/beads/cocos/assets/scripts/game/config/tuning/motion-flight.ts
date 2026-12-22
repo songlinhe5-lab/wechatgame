@@ -1,0 +1,245 @@
+// [WXG-T-1372] Wave B1 拆分片：飞行弧、智能续选与阶段 2 动效常量（原 `config/tuning/motion.ts`，由 barrel 重导出）。
+
+/* ─────────────────────────────────────────────────────────────────────
+ * [WXG-T-1149 · TODO-FLOW-04] 非阻塞分路径轻抛微弧飞入。
+ * 规格正本 = Task 4 brief（玩法优化计划 §3.7 / §3.4 / §3.6 / §3.8）。
+ * 这些时长决定「真实触底帧」⇒ 属玩法时序，不只是观感参数（K-052）。
+ */
+
+/** 定长零分配飞行槽容量；第 33 颗起原地落座。 */
+export const FLIGHT_POOL_MAX = 32;
+/** 路径 id（快照只读整数）。 */
+export const FLIGHT_KIND_BOARD_TO_TRAY = 1;
+export const FLIGHT_KIND_TRAY_TO_BOARD = 2;
+export const FLIGHT_KIND_BOARD_TO_BOARD = 3;
+
+/** 盘→托：单颗 160–190ms；多颗总错峰 ≤60ms、整批 ≤220ms。 */
+export const FLIGHT_BOARD_TO_TRAY_MS_MIN = 160;
+export const FLIGHT_BOARD_TO_TRAY_MS_MAX = 190;
+export const FLIGHT_BOARD_TO_TRAY_MS = 175;
+export const FLIGHT_BOARD_TO_TRAY_STAGGER_MS = 10;
+export const FLIGHT_BOARD_TO_TRAY_SPREAD_MAX_MS = 45;
+
+/** 托→盘：单颗 140–170ms；N>6 时整串错峰 70–90ms。 */
+export const FLIGHT_TRAY_TO_BOARD_MS_MIN = 140;
+export const FLIGHT_TRAY_TO_BOARD_MS_MAX = 170;
+export const FLIGHT_TRAY_TO_BOARD_MS = 155;
+export const FLIGHT_TRAY_TO_BOARD_LARGE_N = 6;
+export const FLIGHT_TRAY_TO_BOARD_SPREAD_MIN_MS = 70;
+export const FLIGHT_TRAY_TO_BOARD_SPREAD_MAX_MS = 90;
+export const FLIGHT_TRAY_TO_BOARD_SPREAD_MS = 80;
+
+/** 盘→盘：单颗 140–180ms；低拱弧高度 clamp(dist×0.18,18,64)。 */
+export const FLIGHT_BOARD_TO_BOARD_MS_MIN = 140;
+export const FLIGHT_BOARD_TO_BOARD_MS_MAX = 180;
+export const FLIGHT_BOARD_TO_BOARD_MS = 160;
+export const FLIGHT_ARC_DIST_RATIO = 0.18;
+export const FLIGHT_ARC_MIN_PX = 18;
+export const FLIGHT_ARC_MAX_PX = 64;
+
+/**
+ * `[WXG-T-1151 · TODO-FLOW-05 DEC-2]` 智能续选软切入延迟（计划 §3.1 / §3.2-1）。
+ *
+ * 落子 / 取回收齐清空锚后**延迟本值再软预选**，等本批飞行与落座队列排空
+ * （防 Focus Dim 第 0 帧闪切）。取 `160–200` 区间中值、与 `FLIGHT_BOARD_TO_TRAY_MS`
+ * （175）同拍 ⇒ 入槽飞行结束瞬间软切入（黄金连招口径）。属玩法时序（K-052）。
+ */
+export const SMART_AUTO_SELECT_DELAY_MS = 180;
+
+/** `[WXG-T-1151 · TODO-FLOW-05 DEC-1 2C]` 满槽呼吸告警时长（计划 §3.1；对齐 audio-events 500ms 呼吸口径）。 */
+export const TRAY_FULL_ALERT_MS = 500;
+
+/** `[WXG-T-1151 · TODO-FLOW-05 DEC-1 2C]` 直填引导闪烁时长（计划 §3.1；`2C` 存在同色空格时闪烁引导直填格）。 */
+export const DIRECT_FILL_FLASH_MS = 900;
+
+/** `[WXG-T-1151 · TODO-FLOW-05 DEC-2]` 智能续选默认开关（计划 §3.1；默认开 = 新玩家即得）。 */
+export const SMART_AUTO_SELECT_DEFAULT = true;
+
+/* ─────────────────────────────────────────────────────────────────────
+ * [WXG-T-1205 · beads-flow-hint-core] 心流提示核心（spec §3.1）。
+ * 同 `IDLE_HINT_*` / `SMART_AUTO_SELECT_DELAY_MS` 判例（K-052）：这组毫秒只决定
+ * **提示/脉冲何时出现**，不决定 `bead:placed` 在哪一帧 ⇒ 属表现层动效参数，
+ * 落 `tuning`，⛔ 不进 `systems-index §3`（§3 只承载玩法数值）。
+ */
+
+/** 托盘剩余空槽 ≤ 本值时，多色续选优先「可腾空槽数」最多者（濒满槽腾位择优）。 */
+export const SMART_URGENT_FREE_SLOTS = 2;
+/** 已选中珠连续无有效落子/取回达本时长 ⇒ 单次定位脉冲（防卡壳兜底，非罚时）。 */
+export const IDLE_HINT_SELECTED_DELAY_MS = 4500;
+/** 残局加速判据：全盘未归位（盘面错位珠 + 托盘持豆）`1..6` 颗时无选中首轮等待加速
+ * （[WXG-T-1349 · spec §3.4] 口径由「仅盘面错位」统一为全盘未归位，与箭头/告急同源；
+ * 不动 §3 `OFFSCREEN_ENDGAME_MAX_MISPLACED = 5`）。 */
+export const IDLE_HINT_ENDGAME_MAX_MISPLACED = 6;
+/** 残局无选中首轮闲置等待时长（替代 10000ms；[WXG-T-1349] 废 20s 退避后点空不再改档）。 */
+export const IDLE_HINT_ENDGAME_DELAY_MS = 3500;
+/** 定位收拢脉冲单次时长（0→1 到点归零，非持续往复）。 */
+export const LOCATE_PULSE_MS = 700;
+
+/** 免费「寻珠指路」钮冷却时长（[WXG-T-1206 · beads-flow-hint-ui §3.1]；只决定钮何时恢复可点，非玩法提交时序 ⇒ 不进 §3）。 */
+export const LOCATE_HINT_COOLDOWN_MS = 4000;
+
+/* ─────────────────────────────────────────────────────────────────────
+ * [WXG-T-1349 · beads-v4-flow-modifiers-and-hint-core spec §3.3] 寻珠驻留、告急
+ * 声景与出错轻提示表现常量。判例同 `WRONG_FX_MS` / `LOCATE_PULSE_MS`（K-052）：
+ * 本组只决定**表现反馈何时出现/多响**，不决定 `bead:placed` 在哪一帧 ⇒ 落 `tuning`，
+ * ⛔ 不进 `systems-index §3`。纯追加，零覆写既有常量。
+ */
+
+/** 寻珠脉冲收拢（`LOCATE_PULSE_MS`）后的驻留时长（驻留期内有效操作清零）。 */
+export const LOCATE_HOLD_MS = 1200;
+
+/* ─────────────────────────────────────────────────────────────────────
+ * `[WXG-T-1359 · beads-v4-play-locate-and-guide-ui spec §3.1]` 主动寻珠独立三拍时间轴
+ * 与学徒阶开局轻飘小标表现常量。判例同 `LOCATE_PULSE_MS`（K-052）：只决定表现反馈
+ * 何时出现，不决定玩法提交时序 ⇒ 落 `tuning`，⛔ 不进 `systems-index §3`。
+ * ⛔ 不改 `LOCATE_PULSE_MS = 700` / `LOCATE_HOLD_MS = 1200`（兜底/轻提示/智能续选口径不变）。
+ */
+/** 主动寻珠（`source === 1`）独立三拍时间轴总长（ms）。 */
+export const LOCATE_ACTIVE_TOTAL_MS = 1500;
+/** 主动寻珠飞萤飞行时长下限 / 上限（ms；基准 = `clamp(dist / 2.0, MIN, MAX)`）。 */
+export const LOCATE_ACTIVE_FIREFLY_MIN_MS = 220;
+export const LOCATE_ACTIVE_FIREFLY_MAX_MS = 320;
+/** 主动寻珠 4 矩形抠窗暗罩起始 / 结束（ms；`t < 120` 无暗罩，`t ≥ 780` 暗罩散尽）。 */
+export const LOCATE_ACTIVE_CUTOUT_START_MS = 120;
+export const LOCATE_ACTIVE_CUTOUT_END_MS = 780;
+/** 抠窗边长倍率（× 格径）与暗罩峰值 alpha。 */
+export const LOCATE_CUTOUT_SCALE = 1.35;
+export const LOCATE_CUTOUT_MAX_ALPHA = 0.15;
+/** 主动寻珠夹心环收拢结束 / 驻留锁框起始（ms）。 */
+export const LOCATE_ACTIVE_HOLD_START_MS = 780;
+/** 学徒阶开局轻飘暖木小标时长（ms）。 */
+export const OPENING_TAG_MS = 1500;
+/** 告急视觉阈值 = 关长比例（钳 `[MIN, MAX]` 秒，四舍五入）。 */
+export const URGENT_VISUAL_RATIO = 0.10;
+export const URGENT_VISUAL_MIN_S = 10;
+export const URGENT_VISUAL_MAX_S = 20;
+/** `urgentVisual` 退出迟滞（防抖：剩余回到阈值 + 本值秒才解除，⛔ 加时跳档闪烁）。 */
+export const URGENT_VISUAL_HYSTERESIS_S = 2;
+/** `urgentSprint` 门槛（告急段内剩余 ≤ 本值秒 ⇒ 冲刺态视觉）。 */
+export const URGENT_SPRINT_S = 5;
+/** 选中态连错本次数 ⇒ 当场轻环同色最近空格（废 20s 退避后的直给提示）。 */
+export const ERROR_HINT_WRONG_STREAK = 2;
+/** 无选中态连点已就位珠/空槽本次数 ⇒ 轻亮 1 颗可动错位珠。 */
+export const ERROR_HINT_BLIND_STREAK = 3;
+/** 收官期判据：`remainingUnplaced` ≤ 本值 ⇒ 落子音阶基调 +1 档（钳数组尾）。 */
+export const ENDGAME_AUDIO_UNPLACED_MAX = 10;
+/** 告急段 BGM 退让音量（`setBgmDuck(true)` 目标；解除回 1）。 */
+export const URGENT_BGM_DUCK_VOLUME = 0.85;
+/** 单色齐备深红烫环时长（`armColorCompleteRing` 单峰 0→1）。 */
+export const COLOR_COMPLETE_RING_MS = 380;
+
+/**
+ * 告急视觉阈值秒（纯函数）：`clamp(round(timeTotal × 0.10), 10, 20)`；
+ * 负输入钳 0 后参与（返地板 10s）。调用方：`snapshot-projection` 告急腿。
+ */
+export function visualUrgentThresholdSec(timeTotal: number): number {
+  return Math.min(URGENT_VISUAL_MAX_S, Math.max(URGENT_VISUAL_MIN_S, Math.round(Math.max(0, timeTotal) * URGENT_VISUAL_RATIO)));
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+ * [WXG-T-1285 · beads-phase2-impact-and-flight-feel] 阶段 2 感官升级包 A 表现层动效常量
+ * （spec §3.1）。判例同 `WRONG_FX_MS` / `LOCATE_PULSE_MS`（K-052）：这组毫秒只决定
+ * **表现反馈何时出现**，不决定 `bead:placed` 在哪一帧 ⇒ 落 `tuning`，
+ * ⛔ 不进 `systems-index §3`（§3 只承载玩法数值；改冻结常量须走变更单）。
+ * ⛔ 不改既有 `FILL_POP_*` / `WRONG_FX_*` / `FLIGHT_*`（本块零覆写，纯追加）。
+ */
+
+/* J1-1 挤压回弹与冲击环池（不改 FILL_POP_MS = 120） */
+/** 冲击环定长池容量（spec §3.4 预分配；溢出覆写最老槽）。 */
+export const IMPACT_POOL_MAX = 16;
+/** 冲击环扩散时长（单峰 0 往复，≤3Hz 红线内）。 */
+export const IMPACT_RING_MS = 180;
+/** 暖白高光闪 α 峰值上限（材质 `flashMul` 叠乘后仍钳在此档）。 */
+export const IMPACT_FLASH_ALPHA_MAX = 0.32;
+/** 冲击环 α 峰值（随 progress 单调衰减到 0）。 */
+export const IMPACT_RING_ALPHA_MAX = 0.55;
+/** 冲击环起始半径比（× `gridCell`）。 */
+export const IMPACT_RING_RADIUS_START = 0.55;
+/** 冲击环终止半径比（× `gridCell`；单峰不越格心外接圈）。 */
+export const IMPACT_RING_RADIUS_END = 0.98;
+/** 挤压段占包络进度的比例（`[0, 0.32]` 压至 `(squashX, squashY)`）。 */
+export const IMPACT_SQUASH_PRESS_RATIO = 0.32;
+/** 回弹段结束比例（`(0.32, 0.72]` 弹至 `(reboundX, reboundY)`，`(0.72, 1]` 收定）。 */
+export const IMPACT_SQUASH_REBOUND_RATIO = 0.72;
+
+/* J1-2 分级批量冲击、零位移轻缩脉冲与 1 圈邻珠涟漪 */
+/** 中批门槛（≥ 颗 ⇒ 整盘轻缩脉冲 + 4 枚微星屑）。 */
+export const IMPACT_TIER_MED_MIN = 4;
+/** 大批门槛（≥ 颗 ⇒ 高档脉冲 + 6 枚微星屑 + 邻珠涟漪 + `medium` 短震）。 */
+export const IMPACT_TIER_BIG_MIN = 9;
+/** 中批微星屑枚数（黄金角确定性布点，零 RNG）。 */
+export const IMPACT_SPARK_MED_COUNT = 4;
+/** 大批微星屑枚数。 */
+export const IMPACT_SPARK_BIG_COUNT = 6;
+/** 中批整盘轻缩脉冲峰值（零 dx/dy，§3.8 零位移震屏）。 */
+export const BATCH_PULSE_MED_SCALE = 1.008;
+/** 中批脉冲时长（单峰三角 1→peak→1）。 */
+export const BATCH_PULSE_MED_MS = 110;
+/** 大批整盘轻缩脉冲峰值。 */
+export const BATCH_PULSE_BIG_SCALE = 1.016;
+/** 大批脉冲时长。 */
+export const BATCH_PULSE_BIG_MS = 140;
+/** 邻珠涟漪起弹延迟（末珠触底后缓一拍再弹邻珠）。 */
+export const NEIGHBOR_RIPPLE_DELAY_MS = 30;
+/** 邻珠涟漪时长（单峰 `1 + 0.05·sin(πp)`）。 */
+export const NEIGHBOR_RIPPLE_MS = 160;
+/** 邻珠涟漪峰值放大比。 */
+export const NEIGHBOR_RIPPLE_SCALE_PEAK = 1.05;
+
+/* J4-1 飞行透视缩放与定长光尾 */
+/** 飞行弧线高度透视缩放峰值（`1 + 0.12·sin(πp)`，中心坐标逐像素不变）。 */
+export const FLIGHT_ARC_SCALE_PEAK = 0.12;
+/** 中长距飞行光尾节数。 */
+export const FLIGHT_TRAIL_STEPS = 3;
+/** 光尾相邻节的时间滞后步长（progress 域）。 */
+export const FLIGHT_TRAIL_LAG_STEP = 0.06;
+/** 光尾可见的最小飞行距离（× `gridCell`；短距零尾迹）。 */
+export const FLIGHT_TRAIL_MIN_DIST_CELLS = 2.5;
+/** 光尾 3 节半径比（由近及远递减）。 */
+export const FLIGHT_TRAIL_RADIUS_RATIOS: readonly number[] = Object.freeze([0.32, 0.22, 0.14]);
+/** 光尾 3 节 α（由近及远递减）。 */
+export const FLIGHT_TRAIL_ALPHAS: readonly number[] = Object.freeze([0.28, 0.16, 0.08]);
+
+/* ─────────────────────────────────────────────────────────────────────
+ * [WXG-T-1291 · spec §3.3] 阶段 2 包 D1 表现层动效常量（心流四阶 / 通用飞钟 / 结算滚动
+ * 与星屑 / Fever 盘缘）。判例同 `WRONG_FX_MS` / `LOCATE_PULSE_MS`（K-052）：纯表现层参数，
+ * 落 `tuning`，⛔ 不进 `systems-index §3`（§3 只承载玩法数值）。
+ */
+/** Lv4 飘字时长（ms）。 */
+export const COMBO_TOAST_LV4_MS = 850;
+/** Lv4 落点星芒枚数。 */
+export const COMBO_STAR_COUNT_LV4 = 10;
+/** Lv4 特效时长（ms；形态沿用 `'burst'`）。 */
+export const COMBO_VFX_LV4_MS = 420;
+/** 通用 `+Xs` 飞钟定长池槽位上限（预分配）。 */
+export const TIME_FLY_POOL_MAX = 4;
+/** 飞钟弧飞时长（ms）。 */
+export const TIME_FLY_MS = 550;
+/** 倒计时胶囊弹跳时长（ms）。 */
+export const TIMER_BOUNCE_MS = 260;
+/** 倒计时胶囊弹跳峰值缩放。 */
+export const TIMER_BOUNCE_SCALE_MAX = 1.14;
+/** 结算总分 / 发豆数字滚动时长（ms）。 */
+export const CLEAR_ROLL_MS = 360;
+/** 结算逐星落定星屑枚数。 */
+export const CLEAR_STAR_SPARK_COUNT = 6;
+/** 结算逐星星屑时长（ms）。 */
+export const CLEAR_STAR_SPARK_MS = 360;
+/** Lv4 Fever 盘缘流动温光周期（ms；1.11Hz ≤ 1.5Hz < 3Hz 红线）。 */
+export const FLOW_FEVER_RIM_PERIOD_MS = 900;
+
+/* ─────────────────────────────────────────────────────────────────────
+ * [WXG-T-1294 · spec §3.1] 阶段 2 包 D2 表现层动效常量（进关亚麻卷帘 / 取消选中缓落 /
+ * 托盘扩容抽屉展开）。判例同 `WRONG_FX_MS` / `LOCATE_PULSE_MS`（K-052）：只决定表现反馈
+ * 何时出现，不决定 `bead:placed` 在哪一帧 ⇒ 落 `tuning`，⛔ 不进 `systems-index §3`。
+ */
+/** 进关亚麻卷帘闭幕驻留时长（ms，确保首帧及驻留期内完全合拢可见后再开启对开）。 */
+export const LEVEL_ENTER_CURTAIN_HOLD_MS = 120;
+/** 进关亚麻卷帘单步推进上限（ms，防首帧切关耗时尖峰直接跳过闭幕期）。 */
+export const LEVEL_ENTER_CURTAIN_STEP_CAP_MS = 50;
+/** 进关亚麻卷帘对开时长（ms，单峰 ease-in-out smoothstep，起势缓、零往复）。 */
+export const LEVEL_ENTER_CURTAIN_MS = 300;
+/** 取消选中缓落归位时长（ms，ease-out 衰减至 0）。 */
+export const DESELECT_DROP_MS = 110;
+/** 托盘扩容抽屉展开时长（ms，底板 easeOutBack 伸展 + 新增行错峰淡入）。 */
+export const TRAY_EXPAND_MS = 220;

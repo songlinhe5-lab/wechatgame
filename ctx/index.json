@@ -163617,9 +163617,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-b1-tuning-split/checklist.md",
-      "tokens": 558,
+      "tokens": 903,
       "lines": 26,
-      "sha256": "eeafaaedeeabdaaf10b3c668faf0ec013f41b94306beb73e10b71201e0076743",
+      "sha256": "1e8d5631a2c2d80e7c775f8ec9c15262e3fd2a7c6337d35f41a30ad489a4ac86",
       "tier": "normal",
       "sections": [
         {
@@ -163627,7 +163627,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 27,
-          "tokens": 538,
+          "tokens": 883,
           "summary": "关联：production/specs/beads-refactor-wave-b1-tuning-split/spec",
           "keywords": [
             "config/tuning",
@@ -163643,8 +163643,8 @@
           "level": 2,
           "startLine": 5,
           "endLine": 11,
-          "tokens": 155,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（tuning/{menu,motion,gamepl",
+          "tokens": 317,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（tuning/{menu,motion,gamepl",
           "keywords": [
             "§4",
             "spec",
@@ -163660,7 +163660,7 @@
           "startLine": 12,
           "endLine": 16,
           "tokens": 93,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta（K-255）",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta（K-255）",
           "keywords": [
             "Cocos",
             "scene",
@@ -163675,8 +163675,8 @@
           "level": 2,
           "startLine": 17,
           "endLine": 22,
-          "tokens": 114,
-          "summary": "[ ] analyze-beads-arch.mjs --json 实证新增子片全部 estTokens <= 5500",
+          "tokens": 297,
+          "summary": "[x] analyze-beads-arch.mjs --json 实证新增子片全部 estTokens <= 5500",
           "keywords": [
             "analyze",
             "beads",
@@ -163916,7 +163916,7 @@
       "path": "production/specs/beads-refactor-wave-b1-tuning-split/tasks.md",
       "tokens": 1299,
       "lines": 52,
-      "sha256": "fea6c4fac4d234fcf2a7291b09680db64c01d18545730a07e1d5ef1422a1d1b8",
+      "sha256": "1af35c2b009e3df286c8b562fdcae799afd1dea4813ebfb7bb01d9a74be30402",
       "tier": "normal",
       "sections": [
         {
@@ -163957,7 +163957,7 @@
           "startLine": 17,
           "endLine": 44,
           "tokens": 800,
-          "summary": "[ ] Task 1: 拆分 menu.ts 与 motion.ts",
+          "summary": "[x] Task 1: 拆分 menu.ts 与 motion.ts",
           "keywords": [
             "Tasks",
             "Task",
