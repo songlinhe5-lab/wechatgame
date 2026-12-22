@@ -164414,7 +164414,7 @@
       "path": "production/specs/beads-refactor-wave-b2b-board-tap-host/checklist.md",
       "tokens": 413,
       "lines": 25,
-      "sha256": "ec9d1eee72ac4284cbd45a0d73ef9de3a9a198e274021e5d7838f29d104e6cf4",
+      "sha256": "1c3ea41f82083c62d01eb3712743756a3fc66f012c3a9e93afe586793f717656",
       "tier": "normal",
       "sections": [
         {
@@ -164439,7 +164439,7 @@
           "startLine": 6,
           "endLine": 12,
           "tokens": 124,
-          "summary": "[ ] 仅修改白名单内 5 份业务/镜像/测试文件及本包 tasks.md / checklist.md。",
+          "summary": "[x] 仅修改白名单内 5 份业务/镜像/测试文件及本包 tasks.md / checklist.md。",
           "keywords": [
             "tasks",
             "checklist",
@@ -164452,7 +164452,7 @@
           "startLine": 13,
           "endLine": 18,
           "tokens": 119,
-          "summary": "[ ] BoardTapRouterHost 声明 readonly boardSelected: BoardAncho",
+          "summary": "[x] BoardTapRouterHost 声明 readonly boardSelected: BoardAncho",
           "keywords": [
             "BoardTapRouterHost",
             "readonly",
@@ -164467,7 +164467,7 @@
           "startLine": 19,
           "endLine": 26,
           "tokens": 99,
-          "summary": "[ ] pnpm run typecheck PASS",
+          "summary": "[x] pnpm run typecheck PASS",
           "keywords": [
             "pnpm",
             "run",
@@ -164651,7 +164651,7 @@
       "path": "production/specs/beads-refactor-wave-b2b-board-tap-host/tasks.md",
       "tokens": 601,
       "lines": 25,
-      "sha256": "fd207d227cbbc0535892015cc7858b7c047a84397aa0f5f7c39cc6b062cc3168",
+      "sha256": "ac73eea3b1430ed506c9ec410430703349d2d4f097b493b773171f0eaabc714e",
       "tier": "normal",
       "sections": [
         {
@@ -164676,7 +164676,7 @@
           "startLine": 7,
           "endLine": 26,
           "tokens": 460,
-          "summary": "[ ] T1：修改 games/beads/src/game/beads-game/board-tap-router.t",
+          "summary": "[x] T1：修改 games/beads/src/game/beads-game/board-tap-router.t",
           "keywords": [
             "games",
             "beads",

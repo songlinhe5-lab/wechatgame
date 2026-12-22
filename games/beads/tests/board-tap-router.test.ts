@@ -34,6 +34,7 @@ interface HostLog {
   blindTaps: number;
   countActionCalls: number;
   reportCommands: number;
+  setBoardCalls: (BoardAnchor | null)[];
 }
 
 function makeHost(grid: BeadGrid, anchor: BoardAnchor | null) {
@@ -49,6 +50,7 @@ function makeHost(grid: BeadGrid, anchor: BoardAnchor | null) {
     blindTaps: 0,
     countActionCalls: 0,
     reportCommands: 0,
+    setBoardCalls: [],
   };
   const fx = {
     armWrong(row: number, col: number) {
@@ -60,10 +62,17 @@ function makeHost(grid: BeadGrid, anchor: BoardAnchor | null) {
       return false;
     },
   } as unknown as FeedbackFx;
+  let selected: BoardAnchor | null = anchor;
   const host: BoardTapRouterHost = {
     grid,
     tray,
-    boardSelected: anchor,
+    get boardSelected() {
+      return selected;
+    },
+    setBoardSelected(next: BoardAnchor | null) {
+      selected = next;
+      log.setBoardCalls.push(next);
+    },
     fx,
     mode: 'normal',
     emit(type, payload) {
@@ -448,5 +457,51 @@ describe('WXG-T-1373 · 源码静态门', () => {
     expect(body).toContain('this._aliveBuf');
     expect(body).toContain('this._targetsBuf');
     expect(body).toContain('this._remainOrderBuf');
+  });
+
+  it('BoardTapRouterHost 声明只读 boardSelected 与 setBoardSelected 写口，且无直接写回残留', () => {
+    const src = readFileSync(new URL('../src/game/beads-game/board-tap-router.ts', import.meta.url), 'utf8');
+    expect(src).toContain('readonly boardSelected: BoardAnchor | null;');
+    expect(src).toContain('setBoardSelected(anchor: BoardAnchor | null): void;');
+    expect(src).not.toContain('this._host.boardSelected =');
+  });
+});
+
+describe('WXG-T-1377 · setBoardSelected 写口', () => {
+  it('alive 为空 ⇒ 收到 null', () => {
+    const grid = new BeadGrid(['11']);
+    const anchor = anchorOf(1, [{ row: 0, col: 0 }], 0, 0);
+    const { router, log } = makeHost(grid, anchor);
+
+    expect(router.routeGridEmpty(0, 1)).toBe(false);
+    expect(log.setBoardCalls).toEqual([null]);
+  });
+
+  it('完整直填清空锚 ⇒ 收到 null', () => {
+    const grid = gridWithBeads(['21', '21'], [[1, 0, 1]]);
+    const anchor = anchorOf(1, [{ row: 1, col: 0 }], 1, 0);
+    const { router, log } = makeHost(grid, anchor);
+
+    expect(router.routeGridEmpty(0, 1)).toBe(true);
+    expect(log.setBoardCalls).toEqual([null]);
+  });
+
+  it('部分消费余锚 ⇒ 收到更新后的 BoardAnchor（next）', () => {
+    const grid = gridWithBeads(['1122', '2222', '2221'], [
+      [1, 0, 1],
+      [1, 1, 1],
+      [1, 2, 1],
+    ]);
+    const order = [
+      { row: 1, col: 0 },
+      { row: 1, col: 1 },
+      { row: 1, col: 2 },
+    ];
+    const anchor = anchorOf(1, order, 1, 0);
+    const { router, log } = makeHost(grid, anchor);
+
+    expect(router.routeGridEmpty(0, 0)).toBe(true);
+    expect(log.setBoardCalls).toHaveLength(1);
+    expect(log.setBoardCalls[0]).toMatchObject({ row: 1, col: 2, anchorRow: 1, anchorCol: 0, color: 1 });
   });
 });

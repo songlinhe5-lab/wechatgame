@@ -33,7 +33,8 @@ export interface BoardAnchor {
 export interface BoardTapRouterHost {
   readonly grid: BeadGrid;
   readonly tray: Tray;
-  boardSelected: BoardAnchor | null;
+  readonly boardSelected: BoardAnchor | null;
+  setBoardSelected(anchor: BoardAnchor | null): void;
   readonly fx: FeedbackFx;
   readonly mode: GameMode;
   emit<K extends keyof BeadsEvents>(type: K, payload: BeadsEvents[K]): void;
@@ -275,7 +276,7 @@ export class BoardTapRouter {
       }
     }
     if (alive.length === 0) {
-      this._host.boardSelected = null;
+      this._host.setBoardSelected(null);
       return null;
     }
     const target = this._host.grid.cell(row, col);
@@ -340,7 +341,7 @@ export class BoardTapRouter {
     // 锚更新：组空 ⇒ 清；否则**头珠**（row/col，展示用）改指剩余组首（消费序），
     // 选豆点 anchorRow/Col 恒不变（用户裁定 2026-09-20）。
     if (used >= consumption.length) {
-      this._host.boardSelected = null;
+      this._host.setBoardSelected(null);
       // [WXG-T-1151 · TODO-FLOW-05 DEC-2 路径 A] 直填清空锚 ⇒ 挂起软预选
       //（参照点 = 末颗直填格；同色残余支 = 锚未清，不挂）。
       const last = targets[Math.min(used, targets.length) - 1]!;
@@ -359,7 +360,7 @@ export class BoardTapRouter {
       next.anchorCol = ac;
       next.color = color;
       next.order = remain;
-      this._host.boardSelected = next;
+      this._host.setBoardSelected(next);
     }
     // 归位后可能达成零错位 ⇒ cleared-priority（core-loop §2.2.2）
     if (this._host.grid.isComplete()) {

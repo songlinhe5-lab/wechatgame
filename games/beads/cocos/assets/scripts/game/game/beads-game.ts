@@ -1321,7 +1321,7 @@ export class BeadsGame {
       get grid() { return self._grid; },
       get tray() { return self._tray; },
       get boardSelected() { return self._boardSelected; },
-      set boardSelected(v: BoardAnchor | null) { self._boardSelected = v; },
+      setBoardSelected(anchor: BoardAnchor | null) { self._boardSelected = anchor; },
       get fx() { return self._fx; },
       get mode() { return self._mode; },
       emit(type, payload) { self._emit(type, payload); },
