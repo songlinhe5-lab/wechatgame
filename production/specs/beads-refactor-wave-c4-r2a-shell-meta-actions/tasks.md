@@ -9,23 +9,23 @@
 
 ## 执行步骤
 
-- [ ] **T1**：新增 `games/beads/src/game/beads-shell/meta-action-coordinator.ts`（`<= 620` 行）
+- [x] **T1**：新增 `games/beads/src/game/beads-shell/meta-action-coordinator.ts`（`<= 620` 行）
   - 导出 `MetaActionCoordinatorHost` 与 `MetaActionCoordinator`（含 `pickLevelSlot` 与 `applyMetaAction`）。
   - 原 L2789 注释改写为“设置页选项动作”，确保全文件（含注释）不含 `cycle-skin`/`cycle-bead-style`；严禁导入 `../beads-shell.js`、同级协调器或调用 `.sort(`。
-- [ ] **T2**：新增 `games/beads/src/game/beads-shell/gallery-daily-coordinator.ts`（`<= 500` 行）
+- [x] **T2**：新增 `games/beads/src/game/beads-shell/gallery-daily-coordinator.ts`（`<= 500` 行）
   - 导出 `GalleryDailyCoordinatorHost` 与 `GalleryDailyCoordinator`，迁入展厅 8 方法 + 每日/备料/印章刷新 4 方法 + `#region share-prep-actions` + `#region daily-poster-pages`。
   - 严禁导入 `../beads-shell.js`、同级协调器，零 `.sort(`、零裸 hex、零 RNG。
-- [ ] **T3**：接线 `games/beads/src/game/beads-shell.ts`
+- [x] **T3**：接线 `games/beads/src/game/beads-shell.ts`
   - 构造期一次性装配 `this._metaActions` 与 `this._galleryDaily`。
   - `_applyMetaAction` 保留 `if (btn.id === 'pick-level') return this._metaActions.pickLevelSlot(btn.slot);` 与唯一 `forwardSettingsAction: (action) => this.play.applySettingsAction(action)`。
   - 保留 `_refreshDailyPrep()` 与 `_evaluateAndUnlockStamps()` 1 行私有转发；清理旧实现与未用 import。
-- [ ] **T4**：同步镜像与验证门禁
+- [ ] **T4**：同步镜像与验证门禁（环境阻塞：`selftest:fast` 的 `check:secrets:selftest` 沙箱禁止写临时文件；`test` 214/214、其余门禁通过）
   - `pnpm run framework:sync`
   - `node tools/scripts/analyze-beads-arch.mjs --json`（核验 `cycles.length === 0`、零 `R-1-child-to-host`、零同级互引、行数达标）
   - `pnpm run typecheck && pnpm run check:arch && pnpm run check:es5spread && pnpm run framework:sync:check`
   - `pnpm --filter @wxgame/beads exec vitest run tests/beads-shell.test.ts tests/meta-menu-wall.test.ts tests/bead-style-settings.test.ts tests/skin-system.test.ts tests/phase3-final-assembly.test.ts tests/progressive-ui-and-shell.test.ts tests/cat-stamps-prep-ui.test.ts tests/ui-golden.test.ts`
   - `pnpm run verify`（须 27/27 PASS）
-- [ ] **T5**：核对 `git diff --name-only` 100% 落在白名单内、排除工作区既有脏文件，填写 `checklist.md`（**`[R]` `.meta` 项务必保持 `- [ ]`**）并回传工具调用报告表。
+- [x] **T5**：核对 `git diff --name-only` 100% 落在白名单内、排除工作区既有脏文件，填写 `checklist.md`（**`[R]` `.meta` 项务必保持 `- [ ]`**）并回传工具调用报告表。
 
 ## Review Fix Queue
 

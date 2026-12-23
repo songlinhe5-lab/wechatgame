@@ -167942,9 +167942,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-c4-r2a-shell-meta-actions/checklist.md",
-      "tokens": 529,
+      "tokens": 603,
       "lines": 25,
-      "sha256": "cd18ebbd7c271acadfda86e2821fb7204c478e4c946168ca1707b5ea58be141d",
+      "sha256": "99dcb4b97c9d7a5e8d5e71868869afe64726aa77aab4a485e27c52200cc8857d",
       "tier": "normal",
       "sections": [
         {
@@ -167952,7 +167952,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 26,
-          "tokens": 497,
+          "tokens": 571,
           "summary": "Base Commit：02124da961afaee72ce514fc9109e6ac6444ca3d",
           "keywords": [
             "beads-shell.ts",
@@ -167969,7 +167969,7 @@
           "startLine": 6,
           "endLine": 9,
           "tokens": 107,
-          "summary": "[ ] 仅新增 game/beads-shell/meta-action-coordinator.ts、game/bea",
+          "summary": "[x] 仅新增 game/beads-shell/meta-action-coordinator.ts、game/bea",
           "keywords": [
             "game",
             "beads",
@@ -167984,8 +167984,8 @@
           "level": 2,
           "startLine": 10,
           "endLine": 15,
-          "tokens": 151,
-          "summary": "[ ] meta-action-coordinator.ts <= 620 行，gallery-daily-coordi",
+          "tokens": 157,
+          "summary": "[x] meta-action-coordinator.ts <= 620 行，gallery-daily-coordi",
           "keywords": [
             "meta",
             "action",
@@ -168000,8 +168000,8 @@
           "level": 2,
           "startLine": 16,
           "endLine": 22,
-          "tokens": 96,
-          "summary": "[ ] analyze-beads-arch.mjs --json：cycles.length === 0、零 R-1-",
+          "tokens": 163,
+          "summary": "[x] analyze-beads-arch.mjs --json：cycles.length === 0、零 R-1-",
           "keywords": [
             "analyze",
             "beads",
@@ -168261,9 +168261,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-c4-r2a-shell-meta-actions/tasks.md",
-      "tokens": 985,
+      "tokens": 1024,
       "lines": 32,
-      "sha256": "ab45a140248c4f1a66b85c73d3c3132aeac85c40562dfa44902a7f286a446b59",
+      "sha256": "794644b4ab7fe0ed4ee0ee5e5b484a998e734606b9eab1a4699e13488c6a6f79",
       "tier": "normal",
       "sections": [
         {
@@ -168271,7 +168271,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 33,
-          "tokens": 953,
+          "tokens": 992,
           "summary": "执行端启动指令（直接复制给 Trae / Qoder / Cursor / CodeBuddy）：",
           "keywords": [
             "beads-shell.ts",
@@ -168287,8 +168287,8 @@
           "level": 2,
           "startLine": 10,
           "endLine": 29,
-          "tokens": 590,
-          "summary": "[ ] T1：新增 games/beads/src/game/beads-shell/meta-action-coord",
+          "tokens": 629,
+          "summary": "[x] T1：新增 games/beads/src/game/beads-shell/meta-action-coord",
           "keywords": [
             "games",
             "beads",

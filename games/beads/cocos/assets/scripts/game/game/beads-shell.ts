@@ -45,16 +45,10 @@ import {
     STAR_MAX,
     STAMINA_START_COST,
     TAP_SLOP_CSS,
-    BEAD_STYLE_PRICES_COINS,
-    SKIN_PRICES_COINS,
-    VFX_THEME_PRICES_COINS,
-    beadStyleLabel,
     menuAnchors,
     isBossLevelId,
     POWERUP_BUY_PRICE_HOURGLASS,
     powerupBuyPrice,
-    ALL_POWERUP_TYPES,
-    POWERUP_MAX_LEVEL,
     setLiveDesignHeight,
     AUDIO_CLIP_BGM,
     AD_UNAVAILABLE_HINT,
@@ -66,7 +60,7 @@ import {
     type PowerupType,
     type ShopCatStyleSet,
 } from '../config/tuning';
-import { ARC_OPEN_MAX, ARCS, OPEN_ARCS } from '../config/arcs';
+import { ARC_OPEN_MAX, ARCS } from '../config/arcs';
 import {
     BEADS_AD_PLACEMENTS,
     BEADS_INTERSTITIAL_PLACEMENTS,
@@ -74,25 +68,21 @@ import {
 } from '../config/ad-placements';
 import {
   requestRewardedAd,
-  fireShare,
   InterstitialPacer,
   emitIaaFunnel,
   emitIaaInterstitial,
   requestInterstitialAd,
 } from './beads-game/effects-dispatch';
 // `[WXG-T-1190 · TODO-MT-04]` 每日选图纯内核（壳层按日期键缓存投影，热路径零每帧重算）。
-import { parseDateKeyYmd, pickDailyLevelIndex, evaluateStampUnlockIds, type StampEvalFacts } from '../systems/daily-challenge';
 import {
     arcIndexOfLevel,
     MenuProjection,
 } from './beads-game/menu-projection';
 import { BeadsGame, type BeadsGameOptions } from './beads-game';
 import { LEVELS, levelIdOf } from '../config/levels';
-import { LEVEL_DETAIL_TIPS } from '../config/detail-tips';
 import type { BeadsLevelRaw } from '../config/data-contract';
 // 2026-10-10 #2：墙序改配置文件顺序（恒等），本文件不再按 DI 排序。
 // `[WXG-T-1135]` 详情「双标签」只取 label：difficultyOf 不参与排序 / 分带。
-import { difficultyOf } from './difficulty';
 import { defaultPowerupInventory } from '../systems/powerup-inventory';
 import { MetaState, ShopCatController, type ShopCatScenePhase } from './meta-state';
 import type { PowerupLevels } from '../systems/powerup-upgrade';
@@ -127,7 +117,6 @@ import type {
     StampsViewData,
 } from '../view/meta-types';
 import {
-    artisanOrderForLevel,
     clearApprenticeUnlockText,
     clearNextTeaserText,
 } from '../systems/clear-panel';
@@ -146,9 +135,8 @@ import {
     type ProgressiveUnlockState,
 } from '../systems/progressive-unlock';
 import type { RankPanelAction, RankPanelView } from '../systems/rank-panel';
-import { DEFAULT_SKIN_ID, registeredSkins } from '../config/skins/registry';
-import { DEFAULT_VFX_THEME_ID, registeredVfxThemes } from '../config/vfx-themes';
-import { isRegisteredStyleId, skinHallStyleIds } from '../config/bead-styles/registry';
+import { DEFAULT_SKIN_ID } from '../config/skins/registry';
+import { DEFAULT_VFX_THEME_ID } from '../config/vfx-themes';
 import { MainMenuPresenter } from '../ui/main-menu-presenter';
 import type { BeadsPalette } from '../view/palette';
 import type { PausePanelAction } from '../systems/pause-panel';
@@ -174,13 +162,10 @@ import {
     settingsScrollLimit,
     settingsViewport,
     shrinkBeadBakeCache,
-    skinsTotalPages,
 } from '../ui/meta-binding';
 import { ReplayRecorder } from '../replay/recorder';
 // [WXG-T-1187] 海报导出管线（L6：`game/ → ui/ → view/` 单向；view 只取类型）。
 import {
-    exportPosterImage,
-    sharePoster,
     type OffscreenCanvasFactory,
     type PosterExportResult,
 } from '../ui/poster-export';
@@ -190,6 +175,8 @@ import type { ReplayPlayer } from '../replay/player';
 import { BotDriver } from '../bot/driver';
 import { replayEntryState, type ReplayViewModel } from '../replay/view-model';
 import { ReplayCoordinator, type ReplayCoordinatorHost } from './beads-shell/replay-coordinator';
+import { MetaActionCoordinator, type MetaActionCoordinatorHost } from './beads-shell/meta-action-coordinator';
+import { GalleryDailyCoordinator, type GalleryDailyCoordinatorHost } from './beads-shell/gallery-daily-coordinator';
 
 // #region module-constants-types 模块常量与类型
 /**
@@ -662,31 +649,13 @@ export class BeadsShell implements Game {
         showL09StampsTransitionBubble: false,
         apprenticeSummaryBadge: '',
     };
-    /**
-     * `[WXG-T-1190 · TODO-MT-04]` 每日投影缓存（spec §3.5：壳层按日期键缓存，热路径零每帧
-     * `pickDailyLevelIndex` / `difficultyOf`）。只在**跨日 / 重开菜单 / 开弹窗**时重算，
-     * 平时每帧仅一次字符串比较；`_viewData.daily` 恒指本对象（就地覆写 ⇒ 零分配）。
-     */
-    private _dailyKey = '';
-    private readonly _dailyCache = {
-        dateKey: '',
-        dateLabel: '',
-        levelIndex: 0,
-        level: undefined as BeadsLevelRaw | undefined,
-        difficultyLabel: '',
-        clearedToday: false,
-        streak: 0,
-        cycleDay: 0,
-        bestScore: 0,
-    };
-    /** [WXG-T-1186] 展厅本地展示态与预分配缓冲（绝不写回游戏设置）。 */
+    /** `[WXG-T-1186]` 展厅本地展示态（壳持有；协调器经宿主读写）。 */
     private _galleryArc = 0;
     /** `[WXG-T-1189 · TODO-MT-03]` 由展厅纪念卡进入的禅意局 ⇒ 退出时无缝回展厅（保留章节下标）。 */
     private _zenReturnToGallery = false;
-    private _galleryPreviewStyle = FACET4_STYLE_ID;
-    private readonly _gallerySlots = new Array<number>(9).fill(-1);
-    private readonly _galleryLevels = new Array<BeadsLevelRaw | undefined>(9).fill(undefined);
-    private readonly _galleryOwnedStyles = new Array<boolean>(4).fill(false);
+    /** `[WXG-T-1387]` Wave C4-R2a：元动作分发与展厅/每日/分享/海报域单向协作模块（构造期一次性装配）。 */
+    private readonly _metaActions: MetaActionCoordinator;
+    private readonly _galleryDaily: GalleryDailyCoordinator;
     /** UI-40：走马灯页位 / 位移 / 吸附 / 玻璃手势全在 Presenter（本壳零走马灯字段）。 */
     private readonly _menu = new MainMenuPresenter();
     /**
@@ -818,7 +787,7 @@ export class BeadsShell implements Game {
             // 暂停面板「回主菜单」次钮 → 切到菜单（真机反馈裁定：弃本局棋盘——下次「开始游戏」= 全新开当前关）。
             onMenuRequest: () => this.showMenu(),
             // [WXG-T-1187] 通关页「炫耀」→ 动态海报导出管线（越界回退 fireShare 在壳内裁决）。
-            onShareRequest: () => this._shareFinishPoster(),
+            onShareRequest: () => this._galleryDaily.shareFinishPoster(),
             // 新局开局体力闸门（§3.14）：retry/restart 前扣 1 心；0 心返回 false（play 转广告加心位）。
             // `[WXG-T-1360 · spec §2.6-5]` 渐进开启时 L01–L03 免扣 + A00 低体力一次性茶歇。
             canStartRun: () => {
@@ -883,7 +852,7 @@ export class BeadsShell implements Game {
                     this._progressiveUnlock ? arcIndexOfLevel(this.play.levelIndex) : undefined,
                 ),
             // `[WXG-T-1360 · spec §2.6-8]` 结算直达装扮 / 明信片轻分享回调（缺省无操作不抛错）。
-            onOpenSkinsFromClear: () => this._openSkinsFromClear(),
+            onOpenSkinsFromClear: () => this._galleryDaily.openSkinsFromClear(),
             onShareClearPostcard: () => this._shareClearPostcard(),
             // `[WXG-T-1231]` 匠人徽记落账（D-5：只记 `artisanOrderUids`，⛔ 零发豆零道具）；
             // 返回 true = 首次达成（结算木牌「匠人订单达成」vs「匠人徽记」文案分档）。
@@ -998,6 +967,140 @@ export class BeadsShell implements Game {
             cancelPageFx: () => { self._cancelPageFx(); },
         };
         this._replayCoord = new ReplayCoordinator(replayHost);
+        // `[WXG-T-1387]` Wave C4-R2a：展厅/每日/分享/海报域与元动作分发域单向装配（构造期一次性，零每帧分配）。
+        const galleryDailyHost: GalleryDailyCoordinatorHost = {
+            get viewData() { return self._viewData; },
+            get play() { return self.play; },
+            get meta() { return self.meta; },
+            get services() { return self._services; },
+            get phase() { return self._phase; },
+            get wallBaseLevels() { return self._wallBaseLevels; },
+            get progressiveUnlock() { return self._progressiveUnlock; },
+            get galleryArc() { return self._galleryArc; }, set galleryArc(v) { self._galleryArc = v; },
+            get unlockFlags() { return self._unlockFlags; },
+            get unlockDirty() { return self._unlockDirty; },
+            get stampsUnlocked() { return self._stampsUnlocked; },
+            get apprenticeRank() { return self._apprenticeRank; },
+            get maxComboTierReached() { return self._maxComboTierReached; },
+            get menuOffset() { return self._menu.offset; },
+            get createOffscreenCanvas() { return self._createOffscreenCanvas; },
+            get onPosterExported() { return self._onPosterExported; },
+            get dailyPrepCache() { return self._dailyPrepCache; },
+            set dailyPrepCache(v) { self._dailyPrepCache = v; },
+            get stampsCache() { return self._stampsCache; },
+            set stampsCache(v) { self._stampsCache = v; },
+            get prepSwapPendingSlot() { return self._prepSwapPendingSlot; },
+            set prepSwapPendingSlot(v) { self._prepSwapPendingSlot = v; },
+            get apprenticeSummaryBadge() { return self._apprenticeSummaryBadge; },
+            set apprenticeSummaryBadge(v) { self._apprenticeSummaryBadge = v; },
+            get zenReturnToGallery() { return self._zenReturnToGallery; },
+            set zenReturnToGallery(v) { self._zenReturnToGallery = v; },
+            get galleryTab() { return self._galleryTab; },
+            set galleryTab(v) { self._galleryTab = v; },
+            get stampsPage() { return self._stampsPage; },
+            set stampsPage(v) { self._stampsPage = v; },
+            get showL09Bubble() { return self._showL09Bubble; },
+            set showL09Bubble(v) { self._showL09Bubble = v; },
+            get skinsTab() { return self._skinsTab; },
+            set skinsTab(v) { self._skinsTab = v; },
+            get skinsPage() { return self._skinsPage; },
+            set skinsPage(v) { self._skinsPage = v; },
+            threeStarCount: () => self._threeStarCount(),
+            refreshProgressive: () => { self._refreshProgressive(); },
+            markProgressiveDirty: () => { self._markProgressiveDirty(); },
+            emitOverlay: (open) => { self._emitOverlay(open); },
+            beginMenuEnter: () => { self._beginMenuEnter(); },
+            showMenu: () => { self.showMenu(); },
+            dismissMetaNotice: () => { self._dismissMetaNotice(); },
+            cancelPageFx: () => { self._cancelPageFx(); },
+            recordRewardedAd: () => { self._pacer.recordRewardedAd(); },
+            showShellToast: (text, ttlMs, tone) => { self._showShellToast(text, ttlMs, tone); },
+        };
+        this._galleryDaily = new GalleryDailyCoordinator(galleryDailyHost);
+        const metaActionsHost: MetaActionCoordinatorHost = {
+            get viewData() { return self._viewData; },
+            get play() { return self.play; },
+            get meta() { return self.meta; },
+            get proj() { return self._proj; },
+            get phase() { return self._phase; },
+            get services() { return self._services; },
+            get wallBaseLevels() { return self._wallBaseLevels; },
+            get levelsPurpose() { return self._levelsPurpose; },
+            get progressiveUnlock() { return self._progressiveUnlock; },
+            get powerupUpgradeEnabled() { return self._powerupUpgradeEnabled; },
+            get debugInfiniteStamina() { return self._debugInfiniteStamina; },
+            get announcementsVisible() { return self.announcementsVisible; },
+            get catCtrl() { return self._catCtrl; },
+            get dailyDateKey() { return self._galleryDaily.dailyDateKey; },
+            get stampsCache() { return self._stampsCache; },
+            get unlockFlags() { return self._unlockFlags; },
+            get l09TransitionNoticeBit() { return NOTICE_BIT.l09Transition; },
+            get signinTab() { return self._signinTab; },
+            set signinTab(v) { self._signinTab = v; },
+            get skinsTab() { return self._skinsTab; },
+            set skinsTab(v) { self._skinsTab = v; },
+            get skinsPage() { return self._skinsPage; },
+            set skinsPage(v) { self._skinsPage = v; },
+            get settingsScroll() { return self._settingsScroll; },
+            set settingsScroll(v) { self._settingsScroll = v; },
+            get settingsPressInView() { return self._settingsPressInView; },
+            set settingsPressInView(v) { self._settingsPressInView = v; },
+            get settingsDragging() { return self._settingsDragging; },
+            set settingsDragging(v) { self._settingsDragging = v; },
+            get galleryTab() { return self._galleryTab; },
+            set galleryTab(v) { self._galleryTab = v; },
+            get stampsPage() { return self._stampsPage; },
+            set stampsPage(v) { self._stampsPage = v; },
+            get showL09Bubble() { return self._showL09Bubble; },
+            set showL09Bubble(v) { self._showL09Bubble = v; },
+            get materialTrialPending() { return self._materialTrialPending; },
+            set materialTrialPending(v) { self._materialTrialPending = v; },
+            get materialTrialStyleId() { return self._materialTrialStyleId; },
+            set materialTrialStyleId(v) { self._materialTrialStyleId = v; },
+            get zenReturnToGallery() { return self._zenReturnToGallery; },
+            set zenReturnToGallery(v) { self._zenReturnToGallery = v; },
+            hiddenByProgressive: (action) => self._hiddenByProgressive(action),
+            startGame: () => self.startGame(),
+            openLevelsFromMenu: (purpose) => self._openLevelsFromMenu(purpose),
+            nudgeMenu: (direction) => { self._menu.nudge(direction, self._clock()); },
+            wallSlotsFor: () => self._wallSlotsFor(),
+            promptNickname: () => { void self._promptNickname(); },
+            importFromStudio: () => { self._importFromStudio(); },
+            enterBotDemo: (levelIndex) => self._replayCoord.enter('bot-demo', levelIndex),
+            startLevel: (index) => self._startLevel(index),
+            shouldChargeStartStamina: (levelIndex) => self._shouldChargeStartStamina(levelIndex),
+            tryApprenticeTeaBreak: (levelIndex) => { self._tryApprenticeTeaBreak(levelIndex); },
+            materialTrialAdUsable: (services) => self._materialTrialAdUsable(services),
+            finishMaterialTrialRewarded: () => { self._finishMaterialTrialRewarded(); },
+            finishMaterialTrialDismissed: () => { self._finishMaterialTrialDismissed(); },
+            finishMaterialTrialError: () => { self._finishMaterialTrialError(); },
+            requestStaminaRefill: () => { self._requestStaminaRefill(); },
+            markProgressiveDirty: () => { self._markProgressiveDirty(); },
+            refreshProgressive: () => { self._refreshProgressive(); },
+            emitOverlay: (open) => { self._emitOverlay(open); },
+            beginMenuEnter: () => { self._beginMenuEnter(); },
+            beginLevelsExit: () => { self._beginLevelsExit(); },
+            cancelPageFx: () => { self._cancelPageFx(); },
+            showShellToast: (text, ttlMs, tone) => { self._showShellToast(text, ttlMs, tone); },
+            forwardSettingsAction: (action) => self.play.applySettingsAction(action as PausePanelAction),
+            openGallery: (preserveArc) => { self._galleryDaily.openGallery(preserveArc); },
+            stepGalleryArc: (delta) => { self._galleryDaily.stepGalleryArc(delta); },
+            openGalleryCard: (slot) => self._galleryDaily.openGalleryCard(slot),
+            closeGalleryCard: () => { self._galleryDaily.closeGalleryCard(); },
+            closeGallery: () => { self._galleryDaily.closeGallery(); },
+            selectGalleryStyle: (slot) => { self._galleryDaily.selectGalleryStyle(slot); },
+            shareGalleryPoster: () => self._galleryDaily.shareGalleryPoster(),
+            startGalleryZen: () => self._galleryDaily.startGalleryZen(),
+            refreshDaily: (force) => { self._galleryDaily.refreshDaily(force); },
+            refreshDailyPrep: () => { self._refreshDailyPrep(); },
+            refreshStamps: () => { self._galleryDaily.refreshStamps(); },
+            evaluateAndUnlockStamps: () => { self._evaluateAndUnlockStamps(); },
+            requestPrepSwap: (slot) => { self._galleryDaily.requestPrepSwap(slot); },
+            startDaily: () => self._galleryDaily.startDaily(),
+            clearDetailLevel: () => { self._galleryDaily.clearDetailLevel(); },
+            clearSkinConfirm: () => { self._galleryDaily.clearSkinConfirm(); },
+        };
+        this._metaActions = new MetaActionCoordinator(metaActionsHost);
     }
     // #endregion
 
@@ -1200,7 +1303,7 @@ export class BeadsShell implements Game {
             ad.onRewarded(() => {
                 // `[WXG-T-1335 · P3-C4]` 备料单换单腿（单飞槽位守卫，口径同材质试用）。
                 if (this._prepSwapPendingSlot !== -1) {
-                    this._finishPrepSwapRewarded();
+                    this._galleryDaily.finishPrepSwapRewarded();
                     return;
                 }
                 if (this._materialTrialPending) {
@@ -1215,7 +1318,7 @@ export class BeadsShell implements Game {
             }),
             ad.onClose(() => {
                 if (this._prepSwapPendingSlot !== -1) {
-                    this._finishPrepSwapDismissed();
+                    this._galleryDaily.finishPrepSwapDismissed();
                     return;
                 }
                 if (this._materialTrialPending) {
@@ -1228,7 +1331,7 @@ export class BeadsShell implements Game {
             }),
             ad.onError(() => {
                 if (this._prepSwapPendingSlot !== -1) {
-                    this._finishPrepSwapError();
+                    this._galleryDaily.finishPrepSwapError();
                     return;
                 }
                 if (this._materialTrialPending) {
@@ -1366,7 +1469,7 @@ export class BeadsShell implements Game {
         this._markProgressiveDirty();
         this._refreshProgressive();
         this._applyApprenticeFlow();
-        // `[WXG-T-1335 · P3-C4]` 咪豆 FSM（spec §3.6）：rng 注入 `services.rng`（L4 无 Math.random）；
+        // `[WXG-T-1335 · P3-C4]` 咪豆 FSM（spec §3.6）：rng 注入 `services.rng`（L4 零随机裸调）；
         // 冷启离线时数 = 存档唯一持久壁钟戳 `staminaAnchorMs` 与当前壁钟差推导（⛔ 无戳 ⇒ 0）。
         const catAnchorMs = this.meta.saveManager.data.staminaAnchorMs ?? 0;
         const catNowMs = this._clock() + this._serverClockOffsetMs;
@@ -1833,7 +1936,7 @@ export class BeadsShell implements Game {
         this.play.switchBgmClip(AUDIO_CLIP_BGM); // [WXG-T-1201 · v2.20] 回主菜单 ⇒ 曲1 菜单主题曲
         this._cancelPageFx();
         // `[WXG-T-1190]` 回菜单强制刷一次每日投影（每日首通后红点 / 弹窗状态须即时消隐）。
-        this._refreshDaily(true);
+        this._galleryDaily.refreshDaily(true);
         // `[WXG-T-1360 · spec §2.6-3]` 回厅渐进刷新 + 单槽通知出队（每次回厅最多 1 条）。
         this._markProgressiveDirty();
         this._refreshProgressive();
@@ -1843,7 +1946,7 @@ export class BeadsShell implements Game {
         this._menu.seek(this._proj.startArcPage());
         // `[WXG-T-1189 · TODO-MT-03]` 展厅禅意局完工/暂停「回展厅」⇒ 无缝回展厅并保留章节下标。
         if (returnToGallery) {
-            this._openGallery(true);
+            this._galleryDaily.openGallery(true);
             return;
         }
         this._emitOverlay(true);
@@ -2034,7 +2137,7 @@ export class BeadsShell implements Game {
             emitIaaFunnel(services.events, 'rewarded', { placement: BEADS_AD_PLACEMENTS.materialTrial, styleId });
         }
         if (this._phase.overlay === 'skin-confirm') {
-            this._clearSkinConfirm();
+            this._galleryDaily.clearSkinConfirm();
             this._phase.close();
             this._emitOverlay(false);
         }
@@ -2209,854 +2312,21 @@ export class BeadsShell implements Game {
     }
     // #endregion
 
-    // #region meta-action-dispatch 元动作分派与装扮馆
+    // #region meta-action-dispatch 元动作分派与展厅每日协调器
     /** @returns false = 该点未消费任何状态变更（留菜单、不扣心、不发事件）。 */
     private _applyMetaAction(btn: MetaButton): boolean {
-        const action: MetaAction = btn.id;
-        if (this._hiddenByProgressive(action)) return false;
-        switch (action) {
-            case 'start':
-                this.startGame();
-                return true;
-            // `[WXG-T-993]` EP15 演示入口；`[WXG-T-1343]` 起先开选关弹窗（demo 用途）：
-            // 选已开通关卡 → 关卡详情 → 详情 CTA「看演示」⇒ 该关 `bot-demo` 回放。
-            case 'bot-demo':
-                return this._openLevelsFromMenu('demo');
-            case 'open-gallery':
-                this._openGallery();
-                return true;
-            case 'gallery-prev-arc':
-            case 'gallery-next-arc':
-                this._stepGalleryArc(action === 'gallery-prev-arc' ? -1 : 1);
-                return true;
-            case 'gallery-pick':
-                return this._openGalleryCard(btn.slot ?? -1);
-            case 'close-gallery':
-            case 'dismiss-gallery':
-                this._closeGallery();
-                return true;
-            case 'gallery-select-style':
-                this._selectGalleryStyle(btn.slot ?? -1);
-                return true;
-            // [WXG-T-1187] 纪念卡「分享海报」：动态海报导出 + 分享派发（零玩法副作用）。
-            case 'gallery-share-poster':
-                return this._shareGalleryPoster();
-            // [WXG-T-1189 · TODO-MT-03] 纪念卡「禅意重拼」：已通关画作免体力进 zen 模式（Q1/Q2=A）。
-            case 'gallery-start-zen':
-                return this._startGalleryZen();
-            case 'close-gallery-card':
-            case 'dismiss-gallery-card':
-                this._closeGalleryCard();
-                return true;
-            // `[WXG-T-1190 · TODO-MT-04]` 每日入口（Q2=A）：开弹窗前强制刷新一次投影
-            // （跨日 / 同日首通后重开都拿到最新态），并把当日键同步给 play（`daily` 榜查询 key）。
-            case 'open-daily':
-                this._refreshDaily(true);
-                this._phase.openModal('daily');
-                this._emitOverlay(true);
-                this._beginMenuEnter();
-                return true;
-            case 'daily-start':
-                return this._startDaily();
-            // 先关每日弹窗再开今日好友榜（spec §6 Scenario 6：防遮挡；榜画在菜单底页容器）。
-            case 'daily-open-rank':
-                this._phase.close();
-                this._emitOverlay(false);
-                this.play.openRank('daily', this._dailyCache.dateKey);
-                return true;
-            case 'close-daily':
-            case 'dismiss-daily':
-                this._phase.close();
-                this._emitOverlay(false);
-                return true;
-            // `[WXG-T-1265]` 公告入口：隐藏态（开关关 / 空表）点击完全无响应（spec §3.4 门控）。
-            case 'open-announcements':
-                if (!this.announcementsVisible) return false;
-                this._phase.openModal('announcements');
-                this._emitOverlay(true);
-                this._beginMenuEnter();
-                return true;
-            case 'close-announcements':
-            case 'dismiss-announcements':
-                this._phase.close();
-                this._emitOverlay(false);
-                return true;
-            // `[WXG-T-1265]` 通用提示弹窗关闭（reject 落库失败后的「知道了」/ ✕ / 牌外）。
-            case 'close-notice-alert':
-            case 'dismiss-notice-alert':
-                this._phase.close();
-                this._emitOverlay(false);
-                return true;
-            // `[WXG-T-1265]` 设置弹窗「玩家昵称」行：拉起宿主输入，未注入 ⇒ 无操作不抛错。
-            case 'edit-nickname':
-                void this._promptNickname();
-                return true;
-            case 'open-levels':
-                // menu-architecture §1.3 第五轮：主菜单走马灯卡 = 菜单唯一选关入口（点卡 → 开 `levels` overlay）。
-                // EP13-S4 · R13：末页空橱窗无大关实体 ⇒ 零事件；`[WXG-T-919]` 锁态章 ⇒ 零事件（见 `_openLevelsFromMenu`）。
-                return this._openLevelsFromMenu();
-            // `[WXG-T-280]` 橱窗 ◀▶：只在锚定档热区表里存在 ⇒ 静态档零影响；语义 = 已通序翻页（集合归本 shell）。
-            case 'carousel-prev':
-                this._menu.nudge(-1, this._clock());
-                return true;
-            case 'carousel-next':
-                this._menu.nudge(1, this._clock());
-                return true;
-            case 'pick-level': {
-                const slot = btn.slot;
-                // 陈列序 = 配置文件顺序（恒等，槽位 = 关索引）；映射仍经 `_wallSlotsFor()`（保留 slot 间接层，视图契约不变）。
-                const levelIdx = slot === undefined ? undefined : this._wallSlotsFor()[slot];
-                if (levelIdx === undefined) return false;
-                // `[WXG-T-601]` 选关卡卡 → **关卡详情弹窗**（2026-11-08 用户令）：
-                // 闸门判据与原直进路径同源，只是放行产物从 `_startLevel` 换成「置详情态 + 开
-                // `level-detail` 弹窗」；真正进关挪到详情的 `start-detail`（取消/返回零副作用）。
-                // `[WXG-T-920]` 解锁 = `_unlockedFrontier`（**唯一判据**）：门票成立 ⇒ 章首关必已解锁，
-                // 旧「线性 + slot===0 门票」两腿合并到本函数；章首之外仍越不过。
-                if (levelIdx + 1 > this._proj.unlockedFrontier(this._phase.levelsArc)) return false;
-                this._viewData.detailLevelIndex = levelIdx;
-                this._viewData.detailLevel = this._wallBaseLevels[levelIdx];
-                this._viewData.detailDemo = this._levelsPurpose === 'demo';
-                // `[WXG-T-602]` 副标题「大关名·第 N 关」：页内大关固定 ⇒ 直接投影 `ARCS[levelsArc].title`。
-                this._viewData.detailChapterTitle = ARCS[this._phase.levelsArc]?.title;
-                // `[WXG-T-1135]` 双标签：难度只取 `difficultyOf().label`（色数口径），视图不自查关表。
-                // `[WXG-T-1179]` 同一次 `difficultyOf` 结果顺带投影 `.c/.n` 给橱窗说明行（零重复计算）。
-                const diff = this._viewData.detailLevel ? difficultyOf(this._viewData.detailLevel) : undefined;
-                this._viewData.detailTierLabel = diff?.label;
-                this._viewData.detailColorCount = diff?.c;
-                this._viewData.detailBeadCount = diff?.n;
-                // `[WXG-T-1344]` 教学提示：每次开详情（含演示入口）用注入 rng 抽一行（L4，禁
-                // Math.random）；池空 ⇒ undefined（视图不画）。投影自生成后本次打开内恒定。
-                const tipCount = LEVEL_DETAIL_TIPS.length;
-                if (tipCount > 0) {
-                    const raw = this._services ? this._services.rng.next() : 0;
-                    const tipIdx = Math.min(tipCount - 1, Math.floor(Math.max(0, raw) * tipCount));
-                    this._viewData.detailTip = LEVEL_DETAIL_TIPS[tipIdx];
-                } else {
-                    this._viewData.detailTip = undefined;
-                }
-                // `[WXG-T-1231]` 匠人订单胶囊：仅**正常打关**详情且该关**已 3★** 时投影（未满 3★ 恒
-                // undefined ⇒ 零图元、金样本零漂移）。`[WXG-T-1344]` 用户令：提示性质信息，演示入口
-                // 详情页不显示 ⇒ `_levelsPurpose === 'demo'` 一律不投。派单走生产
-                // `artisanOrderForLevel`（同关恒定），完成态读 meta 徽记真源。
-                if (this._levelsPurpose !== 'demo' && (this.play.starsByLevel[levelIdx] ?? 0) >= 3 && this._viewData.detailLevel) {
-                    const uid = levelIdOf(this._viewData.detailLevel);
-                    const order = artisanOrderForLevel(
-                        uid,
-                        this._viewData.detailLevel.time,
-                        this._viewData.detailLevel.starTierK,
-                        diff?.n,
-                    );
-                    this._viewData.detailArtisanOrder = {
-                        title: order.title,
-                        desc: order.desc,
-                        completed: this.meta?.hasArtisanOrder(uid) ?? false,
-                    };
-                } else {
-                    this._viewData.detailArtisanOrder = undefined;
-                }
-                this._phase.openModal('level-detail');
-                this._emitOverlay(true);
-                this._beginMenuEnter();
-                return true;
-            }
-            // `[WXG-T-601]` 关卡详情「开始」CTA：复核闸门（与 `pick-level` 同一 `_unlockedFrontier` 判据
-            // ⇒ 详情停留期间进度推进不会越权开锁），然后走原直进腿。
-            // 续玩位棘轮已收拢进 `_startLevel`（恒调 `unlockAcrossArc`）：门票放行的章首关
-            // 同样在扣心后把推进位棘轮到章首（`[WXG-T-920]` 判据收拢后口径不变）。
-            case 'start-detail': {
-                const levelIdx = this._viewData.detailLevelIndex;
-                if (levelIdx < 0) return false;
-                if (levelIdx + 1 > this._proj.unlockedFrontier(this._phase.levelsArc)) return false;
-                // `[WXG-T-1343]` 演示态：不扣心 / 不走体力闸门；预计算失败 ⇒ 留详情弹窗零事件。
-                if (this._levelsPurpose === 'demo') {
-                    if (!this._replayCoord.enter('bot-demo', levelIdx)) return false;
-                    this._clearDetailLevel();
-                    return true;
-                }
-                if (!this._debugInfiniteStamina && this.meta && this._shouldChargeStartStamina(levelIdx)) {
-                    this._tryApprenticeTeaBreak(levelIdx);
-                    if (this.meta.stamina < STAMINA_START_COST) {
-                        this._phase.openModal('stamina-empty');
-                        this._emitOverlay(true);
-                        this._beginMenuEnter();
-                        return true;
-                    }
-                }
-                this._clearDetailLevel();
-                this._startLevel(levelIdx);
-                return true;
-            }
-            case 'studio-import':
-                this._importFromStudio();
-                return true;
-            case 'open-signin':
-                // `[WXG-T-1335 · P3-C4]` 重开签到复位日历页签 + 强刷备料单投影（当日进度即时可见）。
-                this._signinTab = 'calendar';
-                this._markProgressiveDirty();
-                this._refreshProgressive();
-                this._refreshDailyPrep();
-                this._phase.openModal('signin');
-                this._emitOverlay(true);
-                this._beginMenuEnter();
-                return true;
-            case 'open-settings':
-                // `[WXG-T-935]` 每次打开回到顶部（重开不闪上次滚位）。
-                this._settingsScroll = 0;
-                this._settingsPressInView = false;
-                this._settingsDragging = false;
-                this._phase.openModal('settings');
-                this._emitOverlay(true);
-                this._beginMenuEnter();
-                return true;
-            // `[WXG-T-363]` 装扮馆入口（设置弹窗行5 左格，钮面与原换肤循环钮同串）。
-            case 'open-skins':
-                // `[WXG-T-1331]` 重开装扮馆复位到「珠面」第 0 页。
-                this._skinsTab = 'bead-style';
-                this._skinsPage = 0;
-                this._viewData.skinsTab = 'bead-style';
-                this._viewData.skinsPage = 0;
-                this._phase.openModal('skins');
-                this._emitOverlay(true);
-                this._beginMenuEnter();
-                return true;
-            case 'skins-tab-bead':
-            case 'skins-tab-mat':
-            case 'skins-tab-vfx':
-            case 'skins-tab-powerup': {
-                if (action === 'skins-tab-powerup' && !this._powerupUpgradeEnabled) return false;
-                const tab: SkinsTabKind = action === 'skins-tab-powerup'
-                    ? 'powerup-upgrade'
-                    : action === 'skins-tab-vfx'
-                        ? 'vfx-tray'
-                        : action === 'skins-tab-mat' ? 'table-mat' : 'bead-style';
-                this._skinsTab = tab;
-                this._skinsPage = 0;
-                this._viewData.skinsTab = tab;
-                this._viewData.skinsPage = 0;
-                return true;
-            }
-            case 'skins-page-prev':
-            case 'skins-page-next': {
-                const total = skinsTotalPages(this._skinsTab);
-                const next = this._skinsPage + (action === 'skins-page-next' ? 1 : -1);
-                this._skinsPage = next < 0 ? 0 : next > total - 1 ? total - 1 : next;
-                this._viewData.skinsPage = this._skinsPage;
-                return true;
-            }
-            // `[WXG-T-432]` 主菜单好友榜：榜页唯一总榜 `settle-total`（ADR-0035 §3.2 Q1=B）。
-            case 'open-rank':
-                // [T-Fix-03] 先同步当日键（首帧前/跨午夜直点榜再切 `tab-daily` ⇒ ⛔ 空或旧 key）。
-                this._refreshDaily(false);
-                this.play.openRank('settle-total', '');
-                return true;
-            // `[WXG-T-363 · ux v1.59]` 装扮馆点卡（珠面风格）：已穿戴 = 恒等零操作；
-            // 未拥有 / 已拥有未穿戴 = 弹出二次确认对话框（`skin-confirm`），确认后再执行买断/穿戴。
-            case 'skin-tap': {
-                const slot = btn.slot ?? -1;
-                const m = this.meta;
-                if (this._skinsTab === 'powerup-upgrade') {
-                    // `[WXG-T-1362 · spec §2.2]` 道具升级卡：满阶拒弹 + 轻 Toast；否则开二钮升级确认页。
-                    if (!this._powerupUpgradeEnabled || !m) return false;
-                    const type = ALL_POWERUP_TYPES[slot];
-                    if (!type) return false;
-                    if (m.powerupLevel(type) >= POWERUP_MAX_LEVEL) {
-                        this._showShellToast('已升至满阶', 2000, 'info');
-                        return true;
-                    }
-                    this._viewData.skinConfirmIndex = slot;
-                    this._viewData.powerupConfirmType = type;
-                    this._viewData.skinConfirmMode = 'upgrade-powerup';
-                    this._phase.openModal('skin-confirm');
-                    this._emitOverlay(true);
-                    this._beginMenuEnter();
-                    return true;
-                }
-                if (this._skinsTab === 'vfx-tray') {
-                    // `[WXG-T-1357]` 光效托盘页签：已穿戴零弹窗，已拥有弹 `'equip'`、
-                    // 未拥有弹 `'buy-vfx'`（二钮零试用钮），⛔ 不发试用曝光。
-                    const theme = registeredVfxThemes()[slot];
-                    if (!theme) return false;
-                    if (theme.id === this.play.vfxThemeId) return true;
-                    const ownedVfx = !m || m.ownsVfxTheme(theme.id);
-                    if (!ownedVfx && VFX_THEME_PRICES_COINS[theme.id] === undefined) return false;
-                    this._viewData.skinConfirmIndex = slot;
-                    this._viewData.skinConfirmMode = ownedVfx ? 'equip' : 'buy-vfx';
-                    this._phase.openModal('skin-confirm');
-                    this._emitOverlay(true);
-                    this._beginMenuEnter();
-                    return true;
-                }
-                if (this._skinsTab === 'table-mat') {
-                    // `[WXG-T-1331]` 台面垫页签：注册序下标读 `registeredSkins()`；已穿戴零弹窗，
-                    // 已拥有弹 `'equip'`、未拥有弹 `'buy-mat'`（⛔ 不发试用曝光）。
-                    const skin = registeredSkins()[slot];
-                    if (!skin) return false;
-                    if (skin.id === this.play.skinId) return true;
-                    const ownedMat = !m || m.ownsSkin(skin.id);
-                    if (!ownedMat && SKIN_PRICES_COINS[skin.id] === undefined) return false;
-                    this._viewData.skinConfirmIndex = slot;
-                    this._viewData.skinConfirmMode = ownedMat ? 'equip' : 'buy-mat';
-                    this._phase.openModal('skin-confirm');
-                    this._emitOverlay(true);
-                    this._beginMenuEnter();
-                    return true;
-                }
-                const styleId = skinHallStyleIds()[slot];
-                if (!styleId) return false;
-                if (styleId === this.play.beadStyle) return true;
-                const owned = !m || m.ownsBeadStyle(styleId);
-                if (!owned && BEAD_STYLE_PRICES_COINS[styleId] === undefined) return false;
-                this._viewData.skinConfirmIndex = slot;
-                this._viewData.skinConfirmMode = owned ? 'equip' : 'buy';
-                this._phase.openModal('skin-confirm');
-                this._emitOverlay(true);
-                this._beginMenuEnter();
-                // `[WXG-T-1191]` buy 态且试用可用 ⇒ 发 1 次试用曝光（漏斗分母，spec §3.5.4）。
-                // `[WXG-T-1191 · T-Fix-04]` 补广告位能力守卫（与点击门同口径 ⇒ 无位不发假曝光）。
-                if (
-                    !owned && m && this._services && m.canWatchMaterialTrialAd
-                    && this.play.trialBeadStyle !== styleId
-                    && this._materialTrialAdUsable(this._services)
-                ) {
-                    emitIaaFunnel(this._services.events, 'offer', { placement: BEADS_AD_PLACEMENTS.materialTrial, styleId });
-                }
-                return true;
-            }
-            case 'skin-confirm-ok': {
-                if (this._skinsTab === 'powerup-upgrade') {
-                    // `[WXG-T-1362 · spec §2.2]` 道具升级确认：余额不足不关窗 + 轻 Toast；成功同步等级并关窗。
-                    const type = this._viewData.powerupConfirmType;
-                    if (!type) {
-                        this._clearSkinConfirm();
-                        this._phase.close();
-                        this._emitOverlay(false);
-                        return false;
-                    }
-                    const m = this.meta;
-                    if (!m) return false;
-                    const res = m.upgradePowerup(type);
-                    if (!res.ok) {
-                        this._showShellToast('豆子不足，暂无法升级', 2000, 'warning');
-                        return false;
-                    }
-                    this.play.setPowerupLevels(m.powerupLevels);
-                    this._clearSkinConfirm();
-                    this._phase.close();
-                    this._emitOverlay(false);
-                    this._showShellToast(`已升至 Lv${m.powerupLevel(type)}`, 2000, 'success');
-                    return true;
-                }
-                if (this._skinsTab === 'vfx-tray') {
-                    // `[WXG-T-1357]` 光效托盘确认：`'buy-vfx'` 失败留弹窗，成功 / `'equip'` 后穿主题并收弹窗。
-                    const theme = registeredVfxThemes()[this._viewData.skinConfirmIndex ?? -1];
-                    const mode = this._viewData.skinConfirmMode;
-                    if (!theme) {
-                        this._clearSkinConfirm();
-                        this._phase.close();
-                        this._emitOverlay(false);
-                        return false;
-                    }
-                    const m = this.meta;
-                    const useTicket = m ? m.stampDiscountTickets > 0 : false;
-                    if (mode === 'buy-vfx' && m && !m.ownsVfxTheme(theme.id) && !m.buyVfxTheme(theme.id, useTicket)) {
-                        return false;
-                    }
-                    this.play.wearVfxTheme(theme.id);
-                    this._clearSkinConfirm();
-                    this._phase.close();
-                    this._emitOverlay(false);
-                    this._markProgressiveDirty();
-                    this._evaluateAndUnlockStamps();
-                    return true;
-                }
-                if (this._skinsTab === 'table-mat') {
-                    // `[WXG-T-1331]` 台面垫确认：`'buy-mat'` 余额不足返 false（零扣款、保留弹窗可取消），
-                    // 成功 / `'equip'` 后穿肤并收弹窗。
-                    const skin = registeredSkins()[this._viewData.skinConfirmIndex ?? -1];
-                    const mode = this._viewData.skinConfirmMode;
-                    if (!skin) {
-                        this._clearSkinConfirm();
-                        this._phase.close();
-                        this._emitOverlay(false);
-                        return false;
-                    }
-                    const m = this.meta;
-                    const useTicket = m ? m.stampDiscountTickets > 0 : false;
-                    if (mode === 'buy-mat' && m && !m.ownsSkin(skin.id) && !m.buySkin(skin.id, useTicket)) {
-                        return false;
-                    }
-                    this.play.wearSkin(skin.id);
-                    this._clearSkinConfirm();
-                    this._phase.close();
-                    this._emitOverlay(false);
-                    // `[WXG-T-1335 · P3-C4]` 购买/穿戴后印章事实可能变化（`ownedMatCount`）⇒ 评估。
-                    this._markProgressiveDirty();
-                    this._evaluateAndUnlockStamps();
-                    return true;
-                }
-                const styleId = skinHallStyleIds()[this._viewData.skinConfirmIndex ?? -1];
-                const mode = this._viewData.skinConfirmMode;
-                if (!styleId) {
-                    this._clearSkinConfirm();
-                    this._phase.close();
-                    this._emitOverlay(false);
-                    return false;
-                }
-                const m = this.meta;
-                const useTicket = m ? m.stampDiscountTickets > 0 : false;
-                if (mode === 'buy' && m && !m.ownsBeadStyle(styleId) && !m.buyBeadStyle(styleId, useTicket)) {
-                    return false;
-                }
-                this.play.wearBeadStyle(styleId);
-                this._clearSkinConfirm();
-                this._phase.close();
-                this._emitOverlay(false);
-                // `[WXG-T-1335 · P3-C4]` 购买新珠面后 `ownedBeadStyleCount` 事实变化 ⇒ 印章评估。
-                this._markProgressiveDirty();
-                this._evaluateAndUnlockStamps();
-                return true;
-            }
-            // `[WXG-T-1191 · TODO-MT-05]` 装扮馆「试用1局」（spec §3.4.2 壳腿）：激励看完 →
-            // `consumeMaterialTrialAd` 扣日额 → `setTrialBeadStyle` 纯内存体验态 → 收弹窗。
-            // 门：buy 态 + 合法未拥有珠面 + 日限余量 + 非同款在试 + 非在飞 + 真广告位；
-            // 关闭/报错 ⇒ 零扣次、零设态、弹窗保留（可重试）。
-            case 'skin-confirm-trial': {
-                const services = this._services;
-                const m = this.meta;
-                const styleId = skinHallStyleIds()[this._viewData.skinConfirmIndex ?? -1];
-                if (!services || !m || !styleId || this._materialTrialPending) return false;
-                if (this._viewData.skinConfirmMode !== 'buy') return false;
-                if (!isRegisteredStyleId(styleId) || m.ownsBeadStyle(styleId)) return false;
-                if (!m.canWatchMaterialTrialAd || this.play.trialBeadStyle === styleId) return false;
-                // [WXG-T-1191 · T-Fix-04] 能力守卫收拢 `_materialTrialAdUsable`（与 skin-tap 曝光同口径）。
-                if (!this._materialTrialAdUsable(services)) return false;
-                this._materialTrialPending = true;
-                this._materialTrialStyleId = styleId; // [WXG-T-1191 · T-Fix-02] 广播腿共用收口 ⇒ id 落字段不只活闭包
-                emitIaaFunnel(services.events, 'click', { placement: BEADS_AD_PLACEMENTS.materialTrial, styleId });
-                requestRewardedAd(services, BEADS_AD_PLACEMENTS.materialTrial, {
-                    onRewarded: () => this._finishMaterialTrialRewarded(),
-                    onDismissed: () => this._finishMaterialTrialDismissed(),
-                    onError: () => this._finishMaterialTrialError(),
-                });
-                return true;
-            }
-            case 'stamina-refill-ok':
-                this._requestStaminaRefill();
-                this._phase.close();
-                this._emitOverlay(false);
-                return true;
-            case 'stamina-refill-cancel':
-            case 'close-stamina-empty':
-            case 'dismiss-stamina-empty':
-                this._phase.close();
-                this._emitOverlay(false);
-                return true;
-            case 'skin-confirm-cancel':
-            case 'close-skin-confirm':
-            case 'dismiss-skin-confirm':
-                this._clearSkinConfirm();
-                this._phase.close();
-                this._emitOverlay(false);
-                return true;
-            // `[WXG-T-604]` 关卡详情关闭：右上 ✕ / 点木牌外空白 ⇒ 与「返回」同语义（回选关页、清详情态）。
-            // `[WXG-T-605]` 选关弹窗同款凹槽 ✕ / 牌外点击 ⇒ 同「返回」（回主菜单，详情态本就为空）。
-            case 'close-detail':
-            case 'dismiss-detail':
-            case 'close-levels':
-            case 'dismiss-levels':
-            // `[WXG-T-936]` 设置弹窗：右上 ✕ / 点木牌外空白 ⇒ 同「返回」关设置。
-            case 'close-settings':
-            case 'dismiss-settings':
-            case 'close-skins':
-            case 'dismiss-skins':
-            // `[WXG-T-1220]` 签到右上 ✕ / 牌外四边带 ⇒ 与既有组同语义（同步出栈，`_emitOverlay(false)` 收口时钟）。
-            case 'close-signin':
-            case 'dismiss-signin':
-            case 'back':
-                // `[WXG-T-1220]`（原 WXG-T-314 口径）：**仅选关页**播 150ms Q 弹弹出（其余 9 弹窗仍即时关）。
-                // 弹出期间 overlay 仍归页（命中路径不变）⇒ 终点才置 `none` 并发关闭事件。
-                if (this._phase.overlay === 'levels') {
-                    this._beginLevelsExit();
-                } else {
-                    // `[WXG-T-601]` 关卡详情返回 ⇒ 清详情态（防「重开弹窗闪旧关」）。
-                    this._clearDetailLevel();
-                    this._clearSkinConfirm();
-                    this._phase.close();
-                    this._emitOverlay(false);
-                }
-                return true;
-            case 'claim':
-                this.meta?.claimSignin();
-                // `[WXG-T-1335 · P3-C4]` 签到领取改变 `signinClaims` 事实 ⇒ 印章评估（spec §3.6）。
-                this._markProgressiveDirty();
-                this._evaluateAndUnlockStamps();
-                return true;
-            // `[WXG-T-1335 · P3-C4]` 签到双页签（spec §3.6）：纯 UI 瞬态，⛔ 零写档；
-            // 切入备料单页签时重算投影（当日事件可能已在局内推进）。
-            case 'signin-tab-calendar':
-            case 'signin-tab-prep': {
-                const tab: SigninModalTab = action === 'signin-tab-prep' ? 'daily-prep' : 'calendar';
-                // `[WXG-T-1360 · spec §2.3-4]` 渐进开启且备料单未解锁 ⇒ 忽略切页（单页日历）。
-                if (tab === 'daily-prep' && this._progressiveUnlock && this._unlockFlags?.dailyPrepTabVisible !== true) {
-                    return false;
-                }
-                this._signinTab = tab;
-                if (tab === 'daily-prep') this._refreshDailyPrep();
-                return true;
-            }
-            case 'daily-prep-claim': {
-                const slot = btn.slot ?? -1;
-                if (slot < 0 || (this.meta?.claimDailyPrepTask(slot) ?? 0) === 0) return false;
-                this._refreshDailyPrep();
-                this._markProgressiveDirty();
-                this._evaluateAndUnlockStamps();
-                return true;
-            }
-            case 'daily-prep-chest': {
-                if ((this.meta?.claimDailyPrepWeeklyChest() ?? 0) === 0) return false;
-                this._refreshDailyPrep();
-                this._markProgressiveDirty();
-                this._evaluateAndUnlockStamps();
-                return true;
-            }
-            // `[WXG-T-1335 · P3-C4]` 看广告换任务（日限 1 次）：守卫收拢 `_requestPrepSwap`。
-            case 'daily-prep-swap':
-                this._requestPrepSwap(btn.slot ?? -1);
-                return true;
-            // `[WXG-T-1335 · P3-C4]` 展厅双页签 + 印章册翻页（Q1=甲，spec §3.6）。
-            case 'gallery-tab-wall':
-                this._galleryTab = 'wall';
-                this._showL09Bubble = false;
-                return true;
-            case 'gallery-tab-stamps':
-                this._galleryTab = 'stamps';
-                this._stampsPage = 0;
-                // 先固定本轮 `isNew` 投影再清持久未读态（⛔ 红点本轮闪退）。
-                this._refreshStamps();
-                this.meta?.markStampsRead();
-                // `[WXG-T-1360 · spec §2.6-9]` L09 首次开启手艺印章页签 ⇒ 一次性过渡泡（阅后置位）。
-                if (this._progressiveUnlock && this.meta && this._unlockFlags?.stampsUnlocked === true) {
-                    const mask = this.meta.seenNoticeMask;
-                    if ((mask & NOTICE_BIT.l09Transition) === 0) {
-                        this._showL09Bubble = true;
-                        this.meta.setSeenNoticeMask(mask | NOTICE_BIT.l09Transition);
-                    }
-                }
-                return true;
-            case 'stamps-page-prev':
-            case 'stamps-page-next': {
-                // 页数公式与 `view/gallery-view.ts::stampsTotalPages` 同源内联（L6：壳层不引 view 常量）。
-                const total = Math.max(1, Math.ceil((this._stampsCache?.totalCount ?? 16) / 8));
-                const next = this._stampsPage + (action === 'stamps-page-next' ? 1 : -1);
-                this._stampsPage = next < 0 ? 0 : next > total - 1 ? total - 1 : next;
-                return true;
-            }
-            // `[WXG-T-1335 · P3-C4]` 主菜单摸猫（spec §3.6）：领豆→FSM 反馈→备料单 `pet_cat`→印章。
-            case 'cat-pet': {
-                const m = this.meta;
-                const ctrl = this._catCtrl;
-                if (!m || !ctrl) return false;
-                const rewarded = m.claimCatPetReward();
-                ctrl.onPet(rewarded);
-                m.recordDailyPrepEvent('pet_cat', 1);
-                this._refreshDailyPrep();
-                this._markProgressiveDirty();
-                this._evaluateAndUnlockStamps();
-                if (rewarded > 0) this._showShellToast(`摸了摸咪豆，获得 +${rewarded} 豆`, 2000, 'success');
-                return true;
-            }
-            // `[WXG-T-1335 · P3-C4]` 设置页咪豆双套循环切换（Q2=甲）。
-            case 'cycle-cat-style': {
-                const m = this.meta;
-                if (!m) return false;
-                m.setCatStyleSet(m.catStyleSet === 'style5' ? 'style2' : 'style5');
-                return true;
-            }
-            case 'resume-ok':
-                this.play.restoreCrashSnapshot(true);
-                this._zenReturnToGallery = false;
-                this._phase.resetTo('play');
-                this._cancelPageFx();
-                this._emitOverlay(false);
-                return true;
-            case 'resume-cancel':
-                this.play.discardCrashSnapshot();
-                this._phase.close();
-                this._emitOverlay(false);
-                return true;
-            default:
-                // toggle-* 与 PausePanelAction 同串值：复用 play 的设置 setter（两入口一致）。
-                // EP11-S5 行4 的 cycle-bead-style / cycle-bead-size 同样走本 default 分支
-                // （⛔ 不新造动作名、不在 shell 里重定向）。
-                this.play.applySettingsAction(action as PausePanelAction);
-                return true;
-        }
+        if (btn.id === 'pick-level') return this._metaActions.pickLevelSlot(btn.slot);
+        return this._metaActions.applyMetaAction(btn);
     }
 
-    /** [WXG-T-1186] 打开展厅：落当前走马灯大关与当前全局材质（仅局部预览）。 */
-    /** `[WXG-T-1189]` `preserveArc = true` = 禅意回展厅腿：保留当前 `_galleryArc`，不回落走马灯页位。 */
-    private _openGallery(preserveArc = false): void {
-        // `[WXG-T-1220]` T-Fix-04 ③ 口径收拢：`_beginMenuEnter` 先硬复位时钟 ⇒ 不再泄漏选关页弹出残余。
-        if (!preserveArc) {
-            this._galleryArc = Math.max(0, Math.min(OPEN_ARCS.length - 1, this._menu.offset));
-        }
-        this._galleryPreviewStyle = this.play.beadStyle;
-        this._syncGalleryOwnership();
-        this._viewData.galleryLockedHint = '';
-        this._viewData.galleryShareHint = '';
-        // `[WXG-T-1335 · P3-C4]` 重开展厅复位到展墙页 + 刷新印章投影（spec §3.6）。
-        this._galleryTab = 'wall';
-        this._stampsPage = 0;
-        this._showL09Bubble = false;
-        this._markProgressiveDirty();
-        this._refreshProgressive();
-        this._refreshStamps();
-        this._refreshGallery();
-        this._phase.openModal('gallery');
-        this._emitOverlay(true);
-        this._beginMenuEnter();
-    }
-
-    private _syncGalleryOwnership(): void {
-        const ids = skinHallStyleIds();
-        for (let i = 0; i < this._galleryOwnedStyles.length; i += 1) {
-            const id = ids[i];
-            this._galleryOwnedStyles[i] = id !== undefined && (!this.meta || this.meta.ownsBeadStyle(id));
-        }
-        this._viewData.galleryOwnedStyles = this._galleryOwnedStyles;
-        this._viewData.galleryPreviewStyle = this._galleryPreviewStyle;
-    }
-
-    private _stepGalleryArc(delta: number): void {
-        const next = Math.max(0, Math.min(OPEN_ARCS.length - 1, this._galleryArc + delta));
-        if (next === this._galleryArc) return;
-        this._galleryArc = next;
-        this._refreshGallery();
-    }
-
-    /** 只在打开 / 翻章时重建预分配槽位；普通绘制帧零分配。 */
-    private _refreshGallery(): void {
-        // T-Fix-04 ②：展厅章节真源 = `OPEN_ARCS`（开放章），与走马灯装载同源。
-        const arc = OPEN_ARCS[this._galleryArc];
-        const stars = this.play.starsByLevelRaw;
-        let totalCleared = 0;
-        let totalStars = 0;
-        for (let i = 0; i < stars.length; i += 1) {
-            const s = stars[i] ?? 0;
-            totalCleared += s > 0 ? 1 : 0;
-            totalStars += s;
-        }
-        // T-Fix-03：`arc.levelRefs` 是 1-based 闭区间数组（非单关），必须双层展开逐关填槽
-        // （口径同 `_prepareArcPrev`）；先清缓冲再填，热路径零分配。
-        const slots = this._gallerySlots;
-        const levels = this._galleryLevels;
-        for (let i = 0; i < slots.length; i += 1) {
-            slots[i] = -1;
-            levels[i] = undefined;
-        }
-        let cleared = 0;
-        let total = 0;
-        let slot = 0;
-        const refs = arc?.levelRefs;
-        if (refs) {
-            for (let r = 0; r < refs.length && slot < slots.length; r += 1) {
-                const range = refs[r]!;
-                for (let lv = range[0]; lv <= range[1] && slot < slots.length; lv += 1) {
-                    const index = lv - 1;
-                    if (index < 0 || index >= this._wallBaseLevels.length) break;
-                    slots[slot] = index;
-                    levels[slot] = this._wallBaseLevels[index];
-                    total += 1;
-                    if ((stars[index] ?? 0) > 0) cleared += 1;
-                    slot += 1;
-                }
-            }
-        }
-        const v = this._viewData;
-        v.galleryArcIndex = this._galleryArc;
-        v.galleryArcCount = OPEN_ARCS.length;
-        v.galleryArcTitle = arc?.title;
-        v.galleryArcCleared = cleared;
-        v.galleryArcTotal = total;
-        v.galleryTotalCleared = totalCleared;
-        v.galleryTotalLevels = stars.length;
-        v.galleryTotalStars = totalStars;
-        v.galleryMaxStars = stars.length * STAR_MAX;
-        v.gallerySlots = this._gallerySlots;
-        v.galleryLevels = this._galleryLevels;
-    }
-
-    private _openGalleryCard(slot: number): boolean {
-        const index = this._gallerySlots[slot];
-        if (index === undefined || index < 0 || (this.play.starsByLevelRaw[index] ?? 0) <= 0) return false;
-        const level = this._wallBaseLevels[index];
-        if (!level) return false;
-        const diff = difficultyOf(level);
-        const arc = OPEN_ARCS[this._galleryArc];
-        const v = this._viewData;
-        v.galleryCardLevelIndex = index;
-        v.galleryCardLevel = level;
-        v.galleryCardChapterTitle = arc?.title;
-        // T-Fix-04 ①：馆藏号 = 1-based **全局**关号（`index + 1`），非章内槽号（§3.3 / §6 Scenario 4）。
-        v.galleryCardSeq = index + 1;
-        v.galleryCardTierLabel = diff.label;
-        v.galleryCardColorCount = diff.c;
-        v.galleryCardBeadCount = diff.n;
-        v.galleryCardBestStars = this.play.starsByLevelRaw[index] ?? 0;
-        v.galleryCardBestSettle = this.play.settleBestForLevel(index);
-        v.galleryCardFirstClear = this.play.firstClearForLevel(index);
-        v.galleryPreviewStyle = this._galleryPreviewStyle;
-        v.galleryLockedHint = '';
-        v.galleryShareHint = '';
-        this._phase.openModal('gallery-card');
-        this._emitOverlay(true);
-        this._beginMenuEnter();
-        return true;
-    }
-
-    private _selectGalleryStyle(slot: number): void {
-        const styleId = skinHallStyleIds()[slot];
-        if (!styleId) return;
-        const v = this._viewData;
-        const has = v.galleryOwnedStyles[slot] === true;
-        if (!has) {
-            v.galleryLockedHint = `「${beadStyleLabel(styleId)}」需在装扮馆解锁`;
-            v.galleryShareHint = '';
-            return;
-        }
-        this._galleryPreviewStyle = styleId;
-        v.galleryPreviewStyle = styleId;
-        v.galleryLockedHint = '';
-        v.galleryShareHint = '';
-    }
-
-    private _closeGalleryCard(): void {
-        this._viewData.galleryCardLevelIndex = -1;
-        this._viewData.galleryCardLevel = undefined;
-        this._viewData.galleryCardFirstClear = undefined;
-        this._viewData.galleryLockedHint = '';
-        this._viewData.galleryShareHint = '';
-        this._phase.close();
-        this._emitOverlay(false);
-    }
-
-    private _closeGallery(): void {
-        this._showL09Bubble = false;
-        this._phase.close();
-        this._emitOverlay(false);
-    }
-
-    /**
-     * `[WXG-T-1190 · TODO-MT-04]` 每日投影重算（spec §3.5）：只在**跨日**（`force = false` 时
-     * 由每帧一次日期键比较触发）或**重开菜单 / 开弹窗**（`force = true`）时跑一次
-     * `pickDailyLevelIndex` + `difficultyOf`；同批把当日键同步给 play（`daily` 榜 / 结算入账）。
-     * 无 meta 宿主 ⇒ `daily = null`（弹窗只画木牌 / 标题 / ✕）。
-     */
-    private _refreshDaily(force: boolean): void {
-        const m = this.meta;
-        if (!m) {
-            this._viewData.daily = null;
-            return;
-        }
-        const today = m.todayDateKey;
-        if (!force && today === this._dailyKey) return;
-        this._dailyKey = today;
-        const index = pickDailyLevelIndex(today, this._wallBaseLevels);
-        const level = this._wallBaseLevels[index];
-        const diff = level === undefined ? undefined : difficultyOf(level);
-        const ymd = parseDateKeyYmd(today);
-        const p = this._dailyCache;
-        p.dateKey = today;
-        p.dateLabel = ymd === null ? today : `${ymd.year}年${ymd.month}月${ymd.day}日`;
-        p.levelIndex = index;
-        p.level = level;
-        p.difficultyLabel = diff?.label ?? '';
-        p.clearedToday = m.dailyClearedToday;
-        p.streak = m.dailyStreak;
-        p.cycleDay = m.dailyCycleDay;
-        p.bestScore = m.dailyBestScoreToday;
-        this._viewData.daily = p;
-        this.play.syncDailyDateKey(today);
-    }
-
-    /**
-     * `[WXG-T-1335 · P3-C4]` 备料单投影刷新（spec §3.6）：只在事件/进页签腿调（⛔ 非每帧）；
-     * `canSwapTaskAd` 入参 = 广告位能力门（槽位/日限内判已由 `getDailyPrepViewData` 内置）。
-     */
+    /** `[WXG-T-1335 · P3-C4]` 备料单投影刷新（白盒测试直调探针；实现见协调器）。 */
     private _refreshDailyPrep(): void {
-        const services = this._services;
-        const m = this.meta;
-        if (!m) {
-            this._dailyPrepCache = null;
-            return;
-        }
-        // `[WXG-T-1360 · spec §2.6-7]` 渐进开启：透传 DailyPrepUnlockFilter（未开每日 / 3★ 关数过滤）。
-        if (this._progressiveUnlock && this._unlockDirty) this._refreshProgressive();
-        const filter = this._progressiveUnlock && this._unlockFlags !== undefined
-            ? { dailyUnlocked: this._unlockFlags.openDaily, threeStarCount: this._threeStarCount() }
-            : undefined;
-        this._dailyPrepCache = m.getDailyPrepViewData(
-            services !== undefined && isPlacementAdUsable(services, BEADS_AD_PLACEMENTS.dailyPrepSwap),
-            filter,
-        );
+        this._galleryDaily.refreshDailyPrep();
     }
 
-    /** `[WXG-T-1335 · P3-C4]` 印章投影刷新（解锁/开厅/进页签腿；每帧只读引用赋值）。 */
-    private _refreshStamps(): void {
-        this._stampsCache = this.meta?.getStampsViewData() ?? null;
-        if (this._progressiveUnlock) {
-            this._apprenticeSummaryBadge = this._stampsUnlocked ? `学徒 ${this._apprenticeRank} 阶` : '';
-        }
-    }
-
-    /**
-     * `[WXG-T-1335 · P3-C4]` 16 枚印章自动评估闭环（spec §3.6）：存档 + 星账 + 会话字段聚合
-     * `StampEvalFacts` → `evaluateStampUnlockIds` → `meta.unlockStamps`（无新增 ⇒ 零写档零事件）
-     * → 刷新投影。只在成就变更腿调（⛔ 非每帧），集合分配可接受。
-     * `[WXG-T-1360 · spec §2.6-7]` 渐进开启时改走 `evaluateStampsWithGate`（L09 前暂存 / 开启追溯）。
-     */
+    /** `[WXG-T-1335 · P3-C4]` 印章评估闭环（白盒测试直调探针；实现见协调器）。 */
     private _evaluateAndUnlockStamps(): void {
-        const m = this.meta;
-        if (!m) return;
-        const save = m.saveManager.data;
-        const stars = this.play.starsByLevelRaw;
-        let cleared = 0;
-        let total = 0;
-        for (let i = 0; i < stars.length; i += 1) {
-            const s = stars[i] ?? 0;
-            if (s > 0) cleared += 1;
-            total += s;
-        }
-        const facts: StampEvalFacts = {
-            clearedLevels: cleared,
-            totalStars: total,
-            ownedMatCount: save.ownedSkinIds.length,
-            ownedBeadStyleCount: save.ownedBeadStyleIds.length,
-            maxComboTierReached: this._maxComboTierReached,
-            artisanOrderCount: save.artisanOrderUids.length,
-            // 印章判据 = 「曾完成每日挑战」（desc：完成 1 次），⛔ 当日口径：
-            // 跨午夜通关与阶段 3 上线前已通关的老玩家不得被要求再通一次（盲审 P2-1）。
-            hasDailyClear: m.dailyClearedDate !== '',
-            catPetTotalDays: m.catPetTotalDays,
-            signinClaims: save.signinClaims,
-            weeklyChestClaims: save.weeklyChestClaims,
-        };
-        if (this._progressiveUnlock) {
-            this._refreshProgressive();
-            const stampsUnlocked = this._unlockFlags?.stampsUnlocked === true;
-            m.evaluateStampsWithGate(facts, stampsUnlocked);
-            // L09 已开 ⇒ 追溯消费暂存事实（`evaluateStampsWithGate` 已含 flush，此处幂等兜底）。
-            if (stampsUnlocked) m.flushDeferredStamps(facts);
-            this._markProgressiveDirty();
-            this._refreshProgressive();
-            // `[WXG-T-1360 · T-Fix-05]` 去冗余双刷：单次刷新投影（新章 / 解锁 / 徽章一并同步）。
-            this._refreshStamps();
-            return;
-        }
-        const ids = evaluateStampUnlockIds(facts, new Set(m.unlockedStampIds));
-        if (ids.length === 0) return;
-        m.unlockStamps(ids);
-        this._refreshStamps();
+        this._galleryDaily.evaluateAndUnlockStamps();
     }
     // #endregion
 
@@ -3319,200 +2589,15 @@ export class BeadsShell implements Game {
     }
     // #endregion
 
-    // #region share-prep-actions 分享与备料动作
-    /** `[WXG-T-1360 · spec §2.6-8]` 结算「去装扮」：回厅并打开 `skins` 覆盖层。 */
-    private _openSkinsFromClear(): void {
-        this.showMenu();
-        this._skinsTab = 'bead-style';
-        this._skinsPage = 0;
-        this._viewData.skinsTab = 'bead-style';
-        this._viewData.skinsPage = 0;
-        this._phase.openModal('skins');
-        this._emitOverlay(true);
-        this._beginMenuEnter();
-    }
-
-    /** `[WXG-T-1360 · spec §2.6-8]` 结算「寄明信片」：复用既有海报导出 + 分享（安全降级）。 */
+    // #region coordinator-forwarders 白盒探针转发
+    /** `[WXG-T-1360 · spec §2.6-8]` 寄明信片（白盒测试直调探针；实现见协调器）。 */
     private _shareClearPostcard(): void {
-        this._shareFinishPoster();
+        this._galleryDaily.shareClearPostcard();
     }
 
-    /**
-     * `[WXG-T-1335 · P3-C4]` 看广告换任务（spec §3.6 P2 硬收口）：四门——广告位可用 +
-     * 投影 `canSwapTaskAd` + 目标槽「未领且未完成」+ 单飞；全过 ⇒ 记在途槽 + click 漏斗 + 拉广告。
-     * 收口经 handlers 腿与 init 广播腿双路共用 `_finishPrepSwap*`（口径同材质试用 T-Fix-02）。
-     */
-    private _requestPrepSwap(slot: number): void {
-        const services = this._services;
-        const m = this.meta;
-        const prep = this._dailyPrepCache;
-        if (!services || !m || !prep || this._prepSwapPendingSlot !== -1) return;
-        if (slot < 0 || slot > 2 || !prep.canSwapTaskAd) return;
-        const task = prep.tasks[slot];
-        if (!task || task.claimed || task.completed) return;
-        if (!isPlacementAdUsable(services, BEADS_AD_PLACEMENTS.dailyPrepSwap)) return;
-        this._prepSwapPendingSlot = slot;
-        emitIaaFunnel(services.events, 'click', { placement: BEADS_AD_PLACEMENTS.dailyPrepSwap });
-        requestRewardedAd(services, BEADS_AD_PLACEMENTS.dailyPrepSwap, {
-            onRewarded: () => this._finishPrepSwapRewarded(),
-            onDismissed: () => this._finishPrepSwapDismissed(),
-            onError: () => this._finishPrepSwapError(),
-        });
-    }
-
-    /** `[WXG-T-1335 · P3-C4]` 换单发奖收口：⛔ 不靠闭包（广播腿可达）；看完即重置插屏冷却。 */
-    private _finishPrepSwapRewarded(): void {
-        const slot = this._prepSwapPendingSlot;
-        if (slot === -1) return;
-        this._prepSwapPendingSlot = -1;
-        const services = this._services;
-        if (services) emitIaaFunnel(services.events, 'rewarded', { placement: BEADS_AD_PLACEMENTS.dailyPrepSwap });
-        this.meta?.swapDailyPrepTask(slot);
-        this._pacer.recordRewardedAd(); // §3.11 v2.16：任意激励看完 ⇒ 重置插屏冷却
-        this._refreshDailyPrep();
-    }
-
-    private _finishPrepSwapDismissed(): void {
-        if (this._prepSwapPendingSlot === -1) return;
-        this._prepSwapPendingSlot = -1;
-        const services = this._services;
-        if (services) emitIaaFunnel(services.events, 'dismissed', { placement: BEADS_AD_PLACEMENTS.dailyPrepSwap });
-    }
-
-    private _finishPrepSwapError(): void {
-        if (this._prepSwapPendingSlot === -1) return;
-        this._prepSwapPendingSlot = -1;
-        const services = this._services;
-        if (services) emitIaaFunnel(services.events, 'error', { placement: BEADS_AD_PLACEMENTS.dailyPrepSwap });
-        this._showShellToast(AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, 'warning');
-    }
-    // #endregion
-
-    // #region daily-poster-pages 每日挑战与海报页
-    /**
-     * `[WXG-T-1190 · TODO-MT-04]` 每日弹窗「开始挑战 / 再刷高分」（spec §6 Scenario 3）：
-     * **0 心免体力直进**（⛔ 不检查/不扣体力、不拉广告，判例同 `_startGalleryZen`），
-     * 关弹窗 → 切 `play` → `startDailyLevel(缓存关, 开局日期键)`。无投影 ⇒ `false` 零切屏。
-     */
-    private _startDaily(): boolean {
-        this._refreshDaily(false);
-        const p = this._dailyCache;
-        if (this._viewData.daily === null || p.level === undefined) return false;
-        this._dismissMetaNotice();
-        this._cancelPageFx();
-        this._phase.resetTo('play');
-        this._emitOverlay(false);
-        this.play.startDailyLevel(p.levelIndex, p.dateKey);
-        this.play.armLevelEnterCurtain(); // `[WXG-T-1294 · spec §3.3]` 进关亚麻卷帘轻转场
-        return true;
-    }
-
-    /**
-     * `[WXG-T-1189 · TODO-MT-03]` 纪念卡「禅意重拼」入口（Q1=A 单入口、Q2=A 免体力）：
-     * 只认**已通关**画作（`starsByLevelRaw > 0`），0 心亦放行（⛔ 不检查/不扣体力、不拉广告）；
-     * 置回展厅标志 → 切 `play` → `startZenLevel(index)`。校验不过 ⇒ `false` 零切屏。
-     */
-    private _startGalleryZen(): boolean {
-        const index = this._viewData.galleryCardLevelIndex;
-        const level = this._wallBaseLevels[index];
-        if (!level) return false;
-        if ((this.play.starsByLevelRaw[index] ?? 0) <= 0) return false;
-        this._zenReturnToGallery = true;
-        this._dismissMetaNotice();
-        this._viewData.galleryLockedHint = '';
-        this._viewData.galleryShareHint = '';
-        this._cancelPageFx(); // 同 `_openGallery` 口径：硬复位在途时钟，清弹出残余
-        this._phase.resetTo('play');
-        this._emitOverlay(false);
-        this.play.startZenLevel(index);
-        this.play.armLevelEnterCurtain(); // `[WXG-T-1294 · spec §3.3]` 进关亚麻卷帘轻转场
-        return true;
-    }
-
-    /**
-     * [WXG-T-1187] 海报数据切片（纪念卡 / 通关页共用）：星账 / 品质 / 首通读 `play` 同一腿，
-     * 难度三读数走 `difficultyOf`（与纪念卡打开时同源）；材质由调用侧传入（所见即所得）。
-     */
-    private _posterModel(level: BeadsLevelRaw, index: number, chapterTitle: string, beadStyle: string): PosterCardModel {
-        const diff = difficultyOf(level);
-        return {
-            level,
-            levelSeq: index + 1,
-            chapterTitle,
-            beadStyle,
-            beadSize: this.play.beadSize,
-            stars: this.play.starsByLevelRaw[index] ?? 0,
-            bestSettle: this.play.settleBestForLevel(index),
-            firstClear: this.play.firstClearForLevel(index),
-            colorCount: diff.c,
-            beadCount: diff.n,
-            tierLabel: diff.label,
-            // `[WXG-T-1335 · P3-C4]` 海报出镜咪豆：静态庆祝姿（⛔ 不依赖 FSM 瞬态；装扮/双套随档）。
-            shopCat: {
-                visible: true,
-                pose: 'celebrate',
-                frameIndex: 0,
-                accessoryId: this.meta?.catAccessoryId ?? null,
-                bubbleText: null,
-                canPetRewardToday: false,
-                styleSet: this.meta?.catStyleSet ?? SHOP_CAT_DEFAULT_STYLE_SET,
-            },
-        };
-    }
-
-    /** 纪念卡「分享海报」：当前局部预览材质 → 导出 → 派发 → 非侵入提示（零玩法副作用）。 */
-    private _shareGalleryPoster(): boolean {
-        const v = this._viewData;
-        const level = v.galleryCardLevel;
-        const index = v.galleryCardLevelIndex;
-        if (level === undefined || index < 0) return false;
-        const model = this._posterModel(level, index, v.galleryCardChapterTitle ?? '', this._galleryPreviewStyle);
-        const result = exportPosterImage(model, this.palette, this._createOffscreenCanvas);
-        sharePoster(this._services, result);
-        this._onPosterExported?.(result);
-        v.galleryLockedHint = '';
-        v.galleryShareHint = result.kind === 'wx-temp'
-            ? '海报已生成，正在分享'
-            : result.kind === 'data-url'
-              ? '已导出海报 PNG'
-              : '已发起分享';
-        return true;
-    }
-
-    /** 通关页「炫耀」：正式穿戴材质走同一海报管线；越界 / 无服务回退静态 `fireShare`。 */
-    private _shareFinishPoster(): void {
-        const index = this.play.levelIndex;
-        const level = this._wallBaseLevels[index];
-        if (level === undefined || this._services === undefined) {
-            if (this._services) fireShare(this._services);
-            return;
-        }
-        const arc = arcIndexOfLevel(index);
-        const chapterTitle = arc >= 0 ? ARCS[arc]?.title ?? '' : '';
-        const model = this._posterModel(level, index, chapterTitle, this.play.beadStyle);
-        const result = exportPosterImage(model, this.palette, this._createOffscreenCanvas);
-        sharePoster(this._services, result);
-        this._onPosterExported?.(result);
-    }
-
-    /** `[WXG-T-601]` 清关卡详情态（back / start-detail 后调用；`-1` = 未开）。 */
-    private _clearDetailLevel(): void {
-        this._viewData.detailLevelIndex = -1;
-        this._viewData.detailLevel = undefined;
-        this._viewData.detailChapterTitle = undefined;
-        this._viewData.detailTierLabel = undefined;
-        this._viewData.detailColorCount = undefined;
-        this._viewData.detailBeadCount = undefined;
-        this._viewData.detailDemo = false;
-        this._viewData.detailArtisanOrder = undefined; // [WXG-T-1231] 关详情 ⇒ 订单胶囊一并清
-        this._viewData.detailTip = undefined; // [WXG-T-1344] 教学提示随详情一并清
-    }
-
-    /** `[ux v1.57]` 清装扮馆二次确认态。 */
-    private _clearSkinConfirm(): void {
-        this._viewData.skinConfirmIndex = -1;
-        this._viewData.skinConfirmMode = undefined;
-        this._viewData.powerupConfirmType = null;
+    /** `[WXG-T-1187]` 海报数据切片（白盒测试直调探针；实现见协调器）。 */
+    _posterModel(level: BeadsLevelRaw, index: number, chapterTitle: string, beadStyle: string): PosterCardModel {
+        return this._galleryDaily.posterModel(level, index, chapterTitle, beadStyle);
     }
     // #endregion
 
@@ -3850,7 +2935,7 @@ export class BeadsShell implements Game {
         const v = this._viewData;
         const m = this.meta;
         // `[WXG-T-1190]` 每日投影：每帧只比一次日期键（跨日才重算选图/难度，热路径零重算）。
-        this._refreshDaily(false);
+        this._galleryDaily.refreshDaily(false);
         // `[WXG-T-1360]` 渐进投影仅在事件腿置脏后重算（热路径只读引用）。
         if (this._progressiveUnlock && this._unlockDirty) this._refreshProgressive();
         // `[WXG-T-1265]` 公告 / 昵称投影：只读缓存引用与快照 getter，每帧零分配（⛔ 不 slice/重算）。
