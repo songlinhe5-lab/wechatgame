@@ -54,7 +54,7 @@
 
 - **代码零改动**：三处现状逐行核实与盲审描述一致（细分件 276L/282L 均 ≤ 新件门；构造调用序现位 beads-shell.ts L369–372：`new MenuProjection(buildProjectionConfig(w))` → `applyPowerupFreeUsed(w)`（L371）→ `new UiRoot(buildUiRootConfig(w))`，原序不变；`void [...]` 在 `_shellInit.init(services)` 之后、纯属性读取无方法调用，`_pacer` 实为 `_menuStart.pacer` 转发 getter）。
 - **spec 正文已追记**：§3.1 play-wiring 行补 L681–712 三体与 `applyPowerupFreeUsed` 启动副作用口径；§3.1 细分句补实测拆二结果；§3.3 新增第 6 条接线自证锚（含 init 末位置约束与 positive-iaa 判红实证）。登记面与 F5a P2-1 同型处理。
-- **追认口径不变**（`K-051`）：本记录不自行销项，追认权归盲审端；无源码变更 ⇒ 无需重跑定向套件（沿二轮实测 270/270 + verify 27 PASS）。
+- **追认口径不变**（`K-051`—— 引用不对口，更正见 §10）：本记录不自行销项，追认权归盲审端；无源码变更 ⇒ 无需重跑定向套件（沿二轮实测 270/270 + verify 27 PASS）。
 
 ## 9. 盲审结论（2026-12-24 · 三轮）
 - **总体结论**：CONCERNS（零 P0/P1）。P2-1、P2-2、P2-3 **全部销项**。另记 1 条治理 P2，不阻断。
@@ -66,3 +66,11 @@
 - **复测**：宿主 897L。定向 17 套件 **389 passed / 1 skipped**，含 `positive-iaa`。`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**。
 - **新 P2-C（治理口径）**：执行端返工提交 `ca2eedb6d` 改了 `spec.md`，而本单 §4 白名单只列 `tasks/checklist.md`。改动是纯文档追记，用来回应二轮 P2，并且自标「追认权归盲审端」。代码、测试、§3 契约数值都没动，所以按先例判 P2，不按 P0 越界处理。本轮盲审已逐条核实内容并**追认**。以后同类 spec 追记应交规划端落笔，执行端只在 checklist 登记。另外，§8 里的 `K-051` 引用不对口，同 F5a P2-B。
 - **`.meta`（`c50b1e54c`）**：`beads-shell/` 下 4 件 `.ts.meta`，编辑器签发，L1 不破。
+
+## 10. 规划端追认与治理口径（2026-12-24 · Qoder）
+
+- **P2-C 定性裁定：按 P2 收口，不翻 P0**（用户 2026-12-24 拍板）。三条理由：① 仓内已有同型先例闭环（`1b639596c` 执行端追记 → `c2e98bc6f` 规划端正式落笔）；② 硬白名单守的是代码与契约数值的可审计面，本笔零代码、零 §3 数值变动；③ 按 P0 出的返工单只能要求「revert 后由规划端重打同一段文字」，一次跨 IDE 往返换回相同 HEAD，信息零增益。
+- **P2-C 销项**：`ca2eedb6d` 追记入 spec 的三处（§3.1 play-wiring 行 / §3.1 细分句 / §3.3-6）已由规划端逐条对照代码核实，于 `edbc168b4` 在 **spec §3.3 末** 写入「追记追认 + 正文维护权」；追记正文不改写，保留 `[P2-x 追记 · 2026-12-24]` 标记作溯源。
+- **治理口径落规**：执行端 ⛔ 不再追记 `spec.md`；发现 spec 自身疏漏时在 `checklist §8` 登记并自标待追认，由规划端在下一个签发或追认提交里落笔。已写入 `my-skills/wxgame-handoff-exec/SKILL.md` Step 2（返工轮同样适用）。
+- **K-051 引用更正（同 F5a P2-B）**：`K-051` 原意是「纸面推论与规格数值落码后必须差分复算、⛔ 反向改夹具」（`knowledge/lessons/criteria-measure.md:81-82`），与「裁定原话只有单侧会话登记、无法独立核对」不同义。后者本仓最贴近 **`K-046`**（状态与裁定认工作树与落档，⛔ 认口头）；后续登记请改用 `K-046` 或不引号，直接写明出处面。
+- **P2-A 去向（不在本单动）**：`beads-game.ts` `__f5aWiringAnchor` 本轮逐名回声明面复算：去重 238 条引用 = **201 条 `private`** + **37 条非 private**（8 个显式 public `get` 转发 + 29 个无修饰符 public 成员，如 `palette` / `requestRevive` / `openLevelRank` / `hitBoardCellAt`）⇒ 后 37 条不触发 TS6133，属冗余（与三轮盲审「30 多个公共成员」口径一致）。另记一条口径：`locateSelectedTrayTarget` 是 private 但不带下划线，`_adKind` / `_clockArmed` / `_pendingBuy` 均为 private 字段 ⇒ ⛔ 命名前缀不能当可见性判据。精简属宿主改写，已挂 `production/BACKLOG.md` **WXG-T-1412**（含三条验收判据）。

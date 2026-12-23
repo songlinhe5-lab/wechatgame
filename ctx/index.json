@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "8427b83f5f4a5943cd6081b5ed342535657633754befe058e8c3f17d3f530c46",
+      "sha256": "71cab082cc9b253e2b1e003ed5954da4ffd7b9107eadfcf8381055b16b56309b",
       "tier": "normal",
       "sections": [
         {
@@ -178248,17 +178248,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f5b-beads-shell-wiring-split/checklist.md",
-      "tokens": 2539,
-      "lines": 68,
-      "sha256": "1679f8bd63c8948dcbd8e1263889a754cf5d57c61a957968f3549c002d3f031a",
+      "tokens": 3244,
+      "lines": 76,
+      "sha256": "c0a3243455299693e74bcea8f480533aa8933bda65077caed61637eb3f076623",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Wave F5b · `game/beads-shell.ts` 构造装配与视图数据切片",
           "level": 1,
           "startLine": 1,
-          "endLine": 69,
-          "tokens": 2516,
+          "endLine": 77,
+          "tokens": 3221,
           "summary": "关联：production/specs/beads-refactor-wave-f5b-beads-shell-wiri",
           "keywords": [
             "game/beads-shell.ts",
@@ -178373,7 +178373,7 @@
           "level": 2,
           "startLine": 53,
           "endLine": 58,
-          "tokens": 275,
+          "tokens": 287,
           "summary": "代码零改动：三处现状逐行核实与盲审描述一致（细分件 276L/282L 均 ≤ 新件门；构造调用序现位 beads-sh",
           "keywords": [
             "Qoder",
@@ -178392,6 +178392,19 @@
             "CONCERNS",
             "盲审结论",
             "三轮"
+          ]
+        },
+        {
+          "anchor": "§10 规划端追认与治理口径（2026-12-24 · Qoder）",
+          "level": 2,
+          "startLine": 70,
+          "endLine": 77,
+          "tokens": 675,
+          "summary": "P2-C 定性裁定：按 P2 收口，不翻 P0（用户 2026-12-24 拍板）。三条理由：① 仓内已有同型先例闭环（",
+          "keywords": [
+            "Qoder",
+            "规划端追认与",
+            "治理口径"
           ]
         }
       ]
