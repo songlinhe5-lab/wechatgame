@@ -21,5 +21,5 @@
 - [x] 回传完整工具调用报告表与 `git diff --stat`
 
 ## `[R]` 人工 / 编辑器待办（未上机前禁止勾选！）
-- [ ] `[R]` Cocos Creator 3.8.8 GUI 自动生成 `games/beads/cocos/assets/scripts/game/game/beads-game/board-interaction-coordinator.ts.meta`（`K-255`）
-- [ ] `[R]` Cocos Creator 3.8.8 GUI 自动生成 `games/beads/cocos/assets/scripts/game/game/beads-game/step-hint-coordinator.ts.meta`（`K-255`）
+- [x] `[R]` Cocos Creator 3.8.8 GUI 自动生成 `games/beads/cocos/assets/scripts/game/game/beads-game/board-interaction-coordinator.ts.meta`（`K-255`）（编辑器重导入签发 2026-12-23 10:05，`ver 4.0.24` / `typescript`，uuid `d63edd36-eb94-4fd8-a05a-032050eb840c` 全库唯一，随本单入库）
+- [x] `[R]` Cocos Creator 3.8.8 GUI 自动生成 `games/beads/cocos/assets/scripts/game/game/beads-game/step-hint-coordinator.ts.meta`（`K-255`）（编辑器重导入签发 2026-12-23 10:05，uuid `e4f4805e-abb6-44aa-a010-b311232d4af2` 全库唯一，随本单入库）
