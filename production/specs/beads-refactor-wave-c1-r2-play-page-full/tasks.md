@@ -21,7 +21,7 @@
   - 保留 `export function drawGear(...)` 薄包装函数，透传 `hudTimerCy` 与 `drawHollowOutlinedText`；清理迁出定义与未用 import。
 - [x] **T4**：精准随迁 `games/beads/tests/ux03-render-baseline.test.ts`（**仅限 L538–560**）
   - 将 `drawTray` 源码守卫读取路径切至 `src/view/play-page/draw-tray.ts`（锚点与断言强度不变）。
-- [ ] **T5**：同步镜像与验证门禁（除 `pnpm run verify` 的 `selftest:fast → check:secrets:selftest` 因沙箱拦截 `/var/folders` 临时文件写入 exit 1 外，其余全部 PASS；待沙箱外重跑）
+- [x] **T5**：同步镜像与验证门禁（用户本机终端复跑 `pnpm run verify`：PASS 27 ｜ WARN 1（观察项 `check:split-candidates`）｜ FAIL 0）
   - `pnpm run framework:sync`
   - `node tools/scripts/analyze-beads-arch.mjs --json`（核验 `cycles.length === 0`、零 `R-1-child-to-host`、零同级互引、`play-page.ts <= 480L`）
   - `pnpm run typecheck && pnpm run check:arch && pnpm run check:es5spread && pnpm run framework:sync:check`

@@ -17,7 +17,7 @@
 - [x] `analyze-beads-arch.mjs --json`：`cycles.length === 0`、零 `R-1-child-to-host`、零同级互引
 - [x] `typecheck` / `check:arch` / `check:es5spread` / `framework:sync:check` PASS
 - [x] 定向 8 套件（`ui-golden` 15/15、`bead-style-seal` 12/12）逐字节零漂移全绿
-- [ ] `pnpm run verify` 27/27 PASS（实跑 28 项：26 PASS + 1 WARN `check:split-candidates`（观察项）+ 1 FAIL `selftest:fast → check:secrets:selftest`：沙箱拦截 `/var/folders/.../T/.../dropped.key` 写入 exit 1，非代码改动所致，待沙箱外重跑）
+- [x] `pnpm run verify` 27/27 PASS（用户本机终端复跑：PASS 27 ｜ WARN 1（观察项 `check:split-candidates`）｜ SKIP 0 ｜ FAIL 0）
 - [x] 回传完整工具调用报告表与 `git diff --stat`
 
 ## `[R]` 人工 / 编辑器待办（未上机前禁止勾选！）

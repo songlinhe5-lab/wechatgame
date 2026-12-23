@@ -166947,9 +166947,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-c1-r2-play-page-full/checklist.md",
-      "tokens": 682,
+      "tokens": 646,
       "lines": 27,
-      "sha256": "ef6046e458047bbd5ffbc4ee2a080f26f4c3741ce3c09b2188029f34c53abcca",
+      "sha256": "cd44f2b5535e923312afef899f2bf942633f9e7ca0cda1d831f9ae0dc60cf3ae",
       "tier": "normal",
       "sections": [
         {
@@ -166957,7 +166957,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 28,
-          "tokens": 656,
+          "tokens": 620,
           "summary": "Base Commit：02124da961afaee72ce514fc9109e6ac6444ca3d",
           "keywords": [
             "play-page.ts",
@@ -167005,7 +167005,7 @@
           "level": 2,
           "startLine": 16,
           "endLine": 22,
-          "tokens": 172,
+          "tokens": 137,
           "summary": "[x] analyze-beads-arch.mjs --json：cycles.length === 0、零 R-1-",
           "keywords": [
             "analyze",
@@ -167267,9 +167267,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-c1-r2-play-page-full/tasks.md",
-      "tokens": 996,
+      "tokens": 980,
       "lines": 34,
-      "sha256": "3ec63df95b48f24f404d361eb3683a3d6770ebd2139793b4b524004b9ef9f95f",
+      "sha256": "dd05f835512256192f99d63d20d91c0dfb821d0284cbad151ca5f2e2cfa8c080",
       "tier": "normal",
       "sections": [
         {
@@ -167277,7 +167277,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 35,
-          "tokens": 970,
+          "tokens": 954,
           "summary": "执行端启动指令（直接复制给 Trae / Qoder / Cursor / CodeBuddy）：",
           "keywords": [
             "play-page.ts",
@@ -167293,7 +167293,7 @@
           "level": 2,
           "startLine": 10,
           "endLine": 31,
-          "tokens": 622,
+          "tokens": 605,
           "summary": "[x] T1：扩展 games/beads/src/view/play-page/shared.ts（<= 330 行）",
           "keywords": [
             "games",
