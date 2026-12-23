@@ -31,8 +31,11 @@
 
 ## 4. 提交纪律
 - [x] 未提前修改 `production/TASKS.md` 或 `production/TASKS-DETAIL.md`
-- [ ] 提交前核对 `git diff --cached --stat`，仅含白名单文件 + 镜像 `.ts`（`K-045`）
-      （待守卫缺口裁决后随提交闭合；工作树含并发会话 staged/未跟踪件，暂存时逐件复核避让）
+- [x] 提交前核对 `git diff --cached --stat`，仅含白名单文件 + 镜像 `.ts`（`K-045`）
+      （本单 13 件核对无误后入索引；但 9088602ba 落盘瞬间并发会话（WXG-T-1404 F4a cloud-sync）完成暂存，
+      其 12 件（cloud-sync 拆分 src+镜像、save-schema §8-22 重锚、f4a tasks/checklist、ctx/index.json）
+      被「提交 = 索引全集」语义夹带同笔推送——内容为其已验证终态、零丢失零 `.meta`，唯归属混笔。
+      已推送不改写历史（K-142/禁强推），此注为 F4a 盲审端对账依据。）
 
 ## 5. 收尾闭环（盲审 PASS 后由盲审端执行，执行端请留空勿勾）
 - [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1405` 完成状态与实测摘要

@@ -175878,17 +175878,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f4b-bead-render-split/checklist.md",
-      "tokens": 1032,
-      "lines": 40,
-      "sha256": "adee59f9d67d7d4474427df99377b2004bd3a66a4e723079e2fa82c26745b017",
+      "tokens": 1138,
+      "lines": 43,
+      "sha256": "edda8937007bd23a13f3d715f2b2737a542928d1ec686a874c9bf3268fe21a1a",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Wave F4b · `view/bead-render.ts` 按类型契约、基元、填充珠与空槽切片",
           "level": 1,
           "startLine": 1,
-          "endLine": 41,
-          "tokens": 1003,
+          "endLine": 44,
+          "tokens": 1109,
           "summary": "关联：production/specs/beads-refactor-wave-f4b-bead-render-spli",
           "keywords": [
             "view/bead-render.ts",
@@ -175949,8 +175949,8 @@
           "anchor": "§4 提交纪律",
           "level": 2,
           "startLine": 32,
-          "endLine": 36,
-          "tokens": 92,
+          "endLine": 39,
+          "tokens": 198,
           "summary": "[x] 未提前修改 production/TASKS.md 或 production/TASKS-DETAIL.md",
           "keywords": [
             "production",
@@ -175962,8 +175962,8 @@
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后由盲审端执行，执行端请留空勿勾）",
           "level": 2,
-          "startLine": 37,
-          "endLine": 41,
+          "startLine": 40,
+          "endLine": 44,
           "tokens": 89,
           "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
