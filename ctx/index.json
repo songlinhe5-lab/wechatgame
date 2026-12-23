@@ -167677,9 +167677,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-c2-r2-meta-state-full/checklist.md",
-      "tokens": 630,
+      "tokens": 661,
       "lines": 27,
-      "sha256": "71d2f506da779fa24de518e51534a667016cb0d46cafdd00b92c953d7f5a7e08",
+      "sha256": "c31c41da502e38603f66329c43b822c56b4de5dd0e41f630ada8bb5002fbecf6",
       "tier": "normal",
       "sections": [
         {
@@ -167687,7 +167687,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 28,
-          "tokens": 603,
+          "tokens": 634,
           "summary": "Base Commit：6ea7e53f1477f966033876396db647010ac6a223",
           "keywords": [
             "meta-state.ts",
@@ -167751,8 +167751,8 @@
           "level": 2,
           "startLine": 23,
           "endLine": 28,
-          "tokens": 145,
-          "summary": "[ ] [R] Cocos Creator 3.8.8 GUI 自动生成 games/beads/cocos/asset",
+          "tokens": 176,
+          "summary": "[x] [R] Cocos Creator 3.8.8 GUI 自动生成 games/beads/cocos/asset",
           "keywords": [
             "[R]",
             "Cocos",
