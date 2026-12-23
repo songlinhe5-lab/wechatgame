@@ -36,23 +36,15 @@
  */
 
 import type { Game, GameServices, ModalPhase, RenderModelBuilder } from '../../framework/index';
-import { FeatureRegistry, LOW_MEMORY_BAKE_BUDGET_BYTES, ModalLifecycle } from '../../framework/index';
-import { createBeadsFeatures, type BeadsFeatureContext } from '../features/index';
-import { ShellPerfProbe, TimingSampleRing, motionLine, formatStressLine, type StressSummary } from '../diagnostics/shell-perf-probe';
+import { FeatureRegistry, ModalLifecycle } from '../../framework/index';
+import { type BeadsFeatureContext } from '../features/index';
+import { ShellPerfProbe, motionLine, type StressSummary } from '../diagnostics/shell-perf-probe';
 import {
     FACET4_STYLE_ID,
     BEAD_SIZE_DEFAULT,
-    STAR_MAX,
     STAMINA_START_COST,
-    TAP_SLOP_CSS,
-    menuAnchors,
-    isBossLevelId,
     POWERUP_BUY_PRICE_HOURGLASS,
-    powerupBuyPrice,
-    setLiveDesignHeight,
     AUDIO_CLIP_BGM,
-    AD_UNAVAILABLE_HINT,
-    AD_UNAVAILABLE_HINT_MS,
     // `[WXG-T-1335 P3-C4]` 咪豆双套缺省档（壳层投影/海报出镜兜底）。
     SHOP_CAT_DEFAULT_STYLE_SET,
     type AllPowerupType,
@@ -60,18 +52,8 @@ import {
     type PowerupType,
     type ShopCatStyleSet,
 } from '../config/tuning';
-import { ARC_OPEN_MAX, ARCS } from '../config/arcs';
 import {
-    BEADS_AD_PLACEMENTS,
-    BEADS_INTERSTITIAL_PLACEMENTS,
-    isPlacementAdUsable,
-} from '../config/ad-placements';
-import {
-  requestRewardedAd,
-  InterstitialPacer,
-  emitIaaFunnel,
-  emitIaaInterstitial,
-  requestInterstitialAd,
+  type InterstitialPacer,
 } from './beads-game/effects-dispatch';
 // `[WXG-T-1190 · TODO-MT-04]` 每日选图纯内核（壳层按日期键缓存投影，热路径零每帧重算）。
 import {
@@ -79,7 +61,7 @@ import {
     MenuProjection,
 } from './beads-game/menu-projection';
 import { BeadsGame, type BeadsGameOptions } from './beads-game';
-import { LEVELS, levelIdOf } from '../config/levels';
+import { LEVELS } from '../config/levels';
 import type { BeadsLevelRaw } from '../config/data-contract';
 // 2026-10-10 #2：墙序改配置文件顺序（恒等），本文件不再按 DI 排序。
 // `[WXG-T-1135]` 详情「双标签」只取 label：difficultyOf 不参与排序 / 分带。
@@ -94,11 +76,8 @@ import {
     BeadsCloudSyncController,
     isRemoteAnnouncementsEnabled,
     resolveEffectiveAnnouncements,
-    visibleAnnouncements,
 } from './cloud-sync';
-import { META_SAVE_KEY, PLAYER_NICKNAME_MAX_LEN, sanitizeNickname } from './meta-save-schema';
-import { SAVE_KEY } from './save-schema';
-import { CRASH_KEY } from './crash-snapshot';
+import { PLAYER_NICKNAME_MAX_LEN, sanitizeNickname } from './meta-save-schema';
 import type { AnnouncementEntry } from '../config/announcements';
 import type {
     ApprenticeStudyView,
@@ -116,52 +95,37 @@ import type {
     SkinsTabKind,
     StampsViewData,
 } from '../view/meta-types';
-import {
-    clearApprenticeUnlockText,
-    clearNextTeaserText,
-} from '../systems/clear-panel';
 // `[WXG-T-1360]` 学徒成长轨 + 渐进开启纯函数 / 单槽通知队列（零引擎 / 零 DOM）。
 import {
-    resolveApprenticeRank,
-    type ApprenticeFacts,
     type ApprenticeRank,
 } from '../systems/apprentice-track';
 import {
     MetaNoticeQueue,
-    resolveProgressiveUnlock,
     type GalleryRightTab,
     type MetaNotice,
-    type ProgressiveUnlockFacts,
     type ProgressiveUnlockState,
 } from '../systems/progressive-unlock';
-import type { RankPanelAction, RankPanelView } from '../systems/rank-panel';
+import type { RankPanelView } from '../systems/rank-panel';
 import { DEFAULT_SKIN_ID } from '../config/skins/registry';
 import { DEFAULT_VFX_THEME_ID } from '../config/vfx-themes';
 import { MainMenuPresenter } from '../ui/main-menu-presenter';
 import type { BeadsPalette } from '../view/palette';
 import type { PausePanelAction } from '../systems/pause-panel';
-import { importLatest, type HttpGet } from './level-import';
+import { type HttpGet } from './level-import';
 import { UiRoot } from '../ui/ui-root';
 import type { UiDebugState, UiToastState } from '../ui/ui-host';
 import type { ToastTone } from '../view/toast-view';
 import type { PlayPanelName } from '../view/view-model';
 import type { BeadsPhase } from './state';
 import { PhaseRouteBinder, type PhaseModal, type ShellScreen } from '../ui/phase-route-binder';
-// `[T-Fix-01]`：动效采样单源已下沉 `config/tuning/dialog`，避免 `game → view` 运行时依赖（`L6-direction`）。
-import { DIALOG_MOTION, sampleDialogMotion, type MutableDialogMotionSample } from '../config/tuning/dialog';
 // WXG-T-420 T9：对局页的视图绑定上移到组装层（Game 只出快照）。
 import { renderPlayPage, renderPlayPanel } from '../ui/play-binding';
 import {
     buildMetaModal,
     buildMetaView,
-    hitTestMeta,
-    inBox,
     setSkinOwnedResolver,
     setTableMatOwnedResolver,
     setVfxThemeOwnedResolver,
-    settingsScrollLimit,
-    settingsViewport,
-    shrinkBeadBakeCache,
 } from '../ui/meta-binding';
 import { ReplayRecorder } from '../replay/recorder';
 // [WXG-T-1187] 海报导出管线（L6：`game/ → ui/ → view/` 单向；view 只取类型）。
@@ -176,6 +140,10 @@ import { BotDriver } from '../bot/driver';
 import { replayEntryState, type ReplayViewModel } from '../replay/view-model';
 import { ReplayCoordinator, type ReplayCoordinatorHost } from './beads-shell/replay-coordinator';
 import { MetaActionCoordinator, type MetaActionCoordinatorHost } from './beads-shell/meta-action-coordinator';
+import { MenuStartCoordinator, type MenuStartCoordinatorHost } from './beads-shell/menu-start-coordinator';
+import { MenuInputViewCoordinator, type MenuInputViewCoordinatorHost } from './beads-shell/menu-input-view-coordinator';
+import { ProgressiveTransitionCoordinator, type ProgressiveTransitionCoordinatorHost } from './beads-shell/progressive-transition-coordinator';
+import { ShellInitCoordinator, type ShellInitCoordinatorHost } from './beads-shell/shell-init-coordinator';
 import { GalleryDailyCoordinator, type GalleryDailyCoordinatorHost } from './beads-shell/gallery-daily-coordinator';
 
 // #region module-constants-types 模块常量与类型
@@ -203,40 +171,6 @@ const PANEL_PHASE: Readonly<Record<Exclude<PlayPanelName, 'rank'>, BeadsPhase>> 
  */
 /** `[WXG-T-1109]` 诊断输出格式化已下沉 `diagnostics/shell-perf-probe.ts`，此处再导出保单测兼容。 */
 export { motionLine };
-
-/**
- * `[WXG-T-1360 · spec §2.6]` 回厅单槽通知已见位掩码（持久化 `BeadsMeta.seenNoticeMask`）：
- * bit 0..5 = 各功能开启；bit 6 = S12 印章横幅；bit 7 = 道具首赠；bit 8 = L09 展厅过渡泡。
- */
-const NOTICE_BIT = Object.freeze({
-    openGallery: 1 << 0,
-    openSignin: 1 << 1,
-    openSkins: 1 << 2,
-    botDemo: 1 << 3,
-    openRank: 1 << 4,
-    openDaily: 1 << 5,
-    s12Banner: 1 << 6,
-    powerupFirstGift: 1 << 7,
-    l09Transition: 1 << 8,
-});
-
-/** 学徒五阶「下一阶条件」文案（下标 = `ApprenticeRank` 0..4）。 */
-const APPRENTICE_NEXT_GOAL: readonly string[] = Object.freeze([
-    '下一阶：通关 L01',
-    '下一阶：通关 L05 或 12★',
-    '下一阶：通关 L13 或 32★',
-    '下一阶：通关 L27 或 58★+Lv2',
-    '已出师 · 定心印已交棒',
-]);
-
-/** 学徒各阶已享能力清单（与 `apprenticeFlowModifiers` 口径一致；下标 = 阶位）。 */
-const APPRENTICE_PERKS_BY_RANK: readonly (readonly string[])[] = Object.freeze([
-    Object.freeze(['基础提示陪伴']),
-    Object.freeze(['基础提示陪伴', '残局提示延长至 6 颗']),
-    Object.freeze(['基础提示陪伴', '残局提示延长至 6 颗', '寻珠指路已开启']),
-    Object.freeze(['基础提示陪伴', '残局提示延长至 6 颗', '寻珠指路已开启', '寻珠更快 · 中盘更从容']),
-    Object.freeze(['基础提示陪伴', '残局提示延长至 6 颗', '寻珠指路已开启', '寻珠更快 · 中盘更从容', '出师满配已开启']),
-]);
 
 /**
  * `[WXG-T-1163]` 真机压测抄录控制柄（`globalThis.__ux04`，仅 `debugAllowed` 挂载）：
@@ -384,20 +318,6 @@ export class BeadsShell implements Game {
     private readonly _noticeQueue = new MetaNoticeQueue<MetaNotice>();
     /** `[WXG-T-1360]` 当前展示中的通知气泡（`null` = 无）。 */
     private _noticeActive: MetaNoticeBubbleView | null = null;
-    /** `[WXG-T-1360]` 渐进开启矩阵缓存（事件腿重算；热路径只读引用）。 */
-    private _unlockFlags: ProgressiveUnlockState | undefined;
-    private _unlockDirty = true;
-    /** `[WXG-T-1360]` 学徒阶位 / 研习投影 / 展厅右页签 / L09 过渡泡。 */
-    private _apprenticeRank: ApprenticeRank = 0;
-    private _s12HandedOff = false;
-    private _apprenticeStudy: ApprenticeStudyView | null = null;
-    private _galleryRightTab: GalleryRightTab = 'stamps';
-    private _stampsUnlocked = false;
-    private _showL09Bubble = false;
-    private _apprenticeSummaryBadge = '';
-    /** `[WXG-T-1360]` 会话级渐进事实累计（道具使用 / A00 开局失败）。 */
-    private _usedPowerupCount = 0;
-    private _failedInArc0Opening = false;
     private _serverClockOffsetMs = 0;
     private _cloudSync: BeadsCloudSyncController | null = null;
     /** `[WXG-T-1202]` 远端公告/开关快照（`onAnnouncementsUpdated`/`onRemoteConfigUpdated` 写入）。 */
@@ -424,14 +344,6 @@ export class BeadsShell implements Game {
      * ⛔ 不用墙钟 ⇒ 固定步进可测、金样本恒等（旧口径保留）。
      */
     private readonly _menuModal = new ModalLifecycle();
-    /** `levels` 弹出在途门标：退场终点才 `_phase.close()` + 发关闭事件（期间命中仍归页）。 */
-    private _closingLevels = false;
-    /** `[WXG-T-1343]` 选关弹窗用途：`'play'` = 选关进玩法（常态）；`'demo'` = 看演示选关（详情 CTA「看演示」→ 该关机器人演示）。 */
-    private _levelsPurpose: 'play' | 'demo' = 'play';
-    /** 遮罩渐变采样复用写槽（热路径零分配）。 */
-    private readonly _menuMotionBuf: MutableDialogMotionSample = { scale: 1, alpha: 1, scrimAlphaMul: 1 };
-    /** `[WXG-T-1222]` 包 3：对局 modal 路由遮罩采样复用写槽（热路径零分配）。 */
-    private readonly _phaseMotionBuf: MutableDialogMotionSample = { scale: 1, alpha: 1, scrimAlphaMul: 1 };
     private readonly _studio?: StudioImportOptions;
     /** [WXG-T-1187] 海报离屏画布工厂与导出回调（宿主注入；缺省 = 兜底轨 / 无回调）。 */
     private readonly _createOffscreenCanvas?: OffscreenCanvasFactory;
@@ -461,8 +373,6 @@ export class BeadsShell implements Game {
     private readonly _proj: MenuProjection;
     /** Scratch pointer for screen→design (never retained), same as BeadsGame. */
     private readonly _pointer = { x: 0, y: 0 };
-    /** `[WXG-T-445]` Debug 触点探针：最近一次**按下帧**的判定点与命中的钮 id（仅 Debug 开时外发）。 */
-    private _tapTrace: { x: number; y: number; label: string } | undefined;
     /** Reused view-data object — buildRenderModel must not allocate (热路径零分配). */
     private readonly _viewData = {
         stamina: 0,
@@ -656,18 +566,13 @@ export class BeadsShell implements Game {
     /** `[WXG-T-1387]` Wave C4-R2a：元动作分发与展厅/每日/分享/海报域单向协作模块（构造期一次性装配）。 */
     private readonly _metaActions: MetaActionCoordinator;
     private readonly _galleryDaily: GalleryDailyCoordinator;
+    /** `[WXG-T-1391]` Wave C4-R2b：菜单开局 / 输入视图 / 渐进过渡 / 初始化装配四域单向协作模块。 */
+    private readonly _menuStart: MenuStartCoordinator;
+    private readonly _menuInputView: MenuInputViewCoordinator;
+    private readonly _progressiveTransition: ProgressiveTransitionCoordinator;
+    private readonly _shellInit: ShellInitCoordinator;
     /** UI-40：走马灯页位 / 位移 / 吸附 / 玻璃手势全在 Presenter（本壳零走马灯字段）。 */
     private readonly _menu = new MainMenuPresenter();
-    /**
-     * **抬起提交门**（WXG-T-295 · `input-control §2.1` v2.13）：菜单 / overlay 上的按钮按下**只登记**
-     * 命中的缓存钮（`metaLayout` 产出的同一对象引用），抬起帧重测热区、**id + slot 同者**才派发
-     * ⇒ 拖出按钮 / 拖到别的钮上 / 从外面拖进来一律零响应。`null` = 无登记。
-     * 比较走 id + slot 而非引用全等 ⇒ 就算布局表在按住期间重建（关表变长）也不会把钮吞掉。
-     * 玻璃（走马灯卡）不登本门：它自己就是「按下→拖动→抬起」的手势体（`MainMenuPresenter`）。
-     */
-    private _menuPress: MetaButton | null = null;
-    /** `[WXG-T-935]` 设置弹窗中间可视窗的已滚量（设计 px）；打开设置时归零，关闭后保留但不可见。 */
-    private _settingsScroll = 0;
     /** `[WXG-T-1331]` 装扮馆纯 UI 瞬态：当前页签与页码（每帧投影至 `_viewData.skinsTab/skinsPage`）。 */
     private _skinsTab: SkinsTabKind = 'bead-style';
     private _skinsPage = 0;
@@ -697,37 +602,12 @@ export class BeadsShell implements Game {
     private _prepSwapPendingSlot = -1;
     /** `[WXG-T-1335 · P3-C4]` 本会话历史最高 Combo 档位（印章事实聚合用；评估即时 ⇒ 无需持久）。 */
     private _maxComboTierReached = 0;
-    /** 设置内容拖拽起点（按下帧记录；`pressInView` = 起点在可视窗内，否则不接管手势）。 */
-    private _settingsPressInView = false;
-    private _settingsDragging = false;
-    private _settingsDragStartY = 0;
-    private _settingsDragStartScroll = 0;
-    /** `[WXG-T-432]` 好友榜面板的按下登记（抬起同点才派发，口径同 `_menuPress`）。 */
-    private _rankPress: RankPanelAction | null = null;
-    /** 菜单侧广告加心位在途标（EP13-S3）：防连点重复 show；`onClose`/`onError` 清。 */
-    private _refillPending = false;
-    /** `[WXG-T-1191]` 材质单局试用激励在途标（壳侧）：防连点；发奖/关闭/报错清（§3.4.2）。 */
-    private _materialTrialPending = false;
-    /**
-     * `[WXG-T-1191 · T-Fix-02]` 在飞试用的珠面 id（单飞收口用）：`!isMiniGame` 宿主下
-     * `requestRewardedAd` 只发 `services.rewardedAd` 广播、handlers 被丢 ⇒ 广播腿须能自行
-     * 还原「扣次 + 设体验态 + 漏斗」，styleId 不能只活在闭包里。
-     */
-    private _materialTrialStyleId: string | null = null;
-    /** `[WXG-T-1191]` 自然断点插屏频控（懒建：`totalClears` 以账号星账初始化，见 {@link _pacer}）。 */
-    private _iaaPacer: InterstitialPacer | null = null;
     /** 广告订阅退订器（`init` 登记、`dispose` 释放）。 */
     private readonly _adOffs: Array<() => void> = [];
     /** 事件总线订阅退订器（WXG-T-403 haptic:trigger 等；`init` 登记、`dispose` 释放）。 */
     private readonly _eventOffs: Array<() => void> = [];
     /** UI-25：UiRoot 的调试投影复用对象（与 `BeadsGame.debugState` 同口径）。 */
     private readonly _uiDebug: UiDebugState = { enabled: false, frameMs: 0, drawMs: 0, paintCalls: 0, commands: 0, phase: '', level: '', detail: '', tickMs: 0, engineDrawMs: 0, idleMs: 0, expanded: false, debugFlags: 0, breakdown: { vectorMs: 0, blitMs: 0, textMs: 0, scopeMs: 0, vectorCalls: 0, blitCalls: 0, textCalls: 0 } };
-    private readonly _uiToast: UiToastState = { text: '', tone: 'info', alpha: 0, dy: 0, largeText: false };
-    private _shellToastText = '';
-    private _shellToastTone: ToastTone = 'info';
-    private _shellToastTtlMs = 0;
-    private _shellToastElapsedMs = 0;
-    private _shellToastTotalMs = 0;
     /**
      * `[WXG-T-1108]` 上一渲染帧的壁钟（ms）。`0` = 尚无基准（首帧不采样）。
      * 只在 `buildRenderModel` 里推进 —— 那里每个渲染 tick 恰好被调一次。
@@ -1034,7 +914,7 @@ export class BeadsShell implements Game {
             get dailyDateKey() { return self._galleryDaily.dailyDateKey; },
             get stampsCache() { return self._stampsCache; },
             get unlockFlags() { return self._unlockFlags; },
-            get l09TransitionNoticeBit() { return NOTICE_BIT.l09Transition; },
+            get l09TransitionNoticeBit() { return self._progressiveTransition.l09TransitionNoticeBit; },
             get signinTab() { return self._signinTab; },
             set signinTab(v) { self._signinTab = v; },
             get skinsTab() { return self._skinsTab; },
@@ -1101,6 +981,127 @@ export class BeadsShell implements Game {
             clearSkinConfirm: () => { self._galleryDaily.clearSkinConfirm(); },
         };
         this._metaActions = new MetaActionCoordinator(metaActionsHost);
+        // `[WXG-T-1391]` Wave C4-R2b：菜单开局 / 输入视图 / 渐进过渡 / 初始化装配四域单向装配
+        // （构造期一次性完成，零每帧分配；跨协调器交互一律经 Host 回调，⛔ 同级互引）。
+        const menuStartHost: MenuStartCoordinatorHost = {
+            play: self.play, get meta() { return self.meta; }, get services() { return self._services; },
+            phase: self._phase, proj: self._proj, menu: self._menu, viewData: self._viewData,
+            clock: () => self._clock(), get debugAllowed() { return self._debugAllowed; },
+            get progressiveUnlock() { return self._progressiveUnlock; },
+            get announcementsVisible() { return self.announcementsVisible; },
+            get debugInfiniteStamina() { return self._debugInfiniteStamina; },
+            get galleryRightTab() { return self._galleryRightTab; },
+            get unlockFlags() { return self._unlockFlags; }, get noticeActive() { return self._noticeActive; },
+            get stampsCache() { return self._stampsCache; }, get dailyPrepCache() { return self._dailyPrepCache; },
+            get signinTab() { return self._signinTab; }, get galleryTab() { return self._galleryTab; },
+            get stampsPage() { return self._stampsPage; }, get skinsTab() { return self._skinsTab; },
+            get skinsPage() { return self._skinsPage; }, get powerupUpgradeEnabled() { return self._powerupUpgradeEnabled; },
+            get settingsScroll() { return self._settingsScroll; }, set settingsScroll(v) { self._settingsScroll = v; },
+            get zenReturnToGallery() { return self._zenReturnToGallery; }, set zenReturnToGallery(v) { self._zenReturnToGallery = v; },
+            get materialTrialPending() { return self._materialTrialPending; }, set materialTrialPending(v) { self._materialTrialPending = v; },
+            get materialTrialStyleId() { return self._materialTrialStyleId; }, set materialTrialStyleId(v) { self._materialTrialStyleId = v; },
+            discardReplay: () => { self._replay.discard(); },
+            refreshDaily: (force) => { self._galleryDaily.refreshDaily(force); },
+            openGallery: (preserveArc) => { self._galleryDaily.openGallery(preserveArc); },
+            clearSkinConfirm: () => { self._galleryDaily.clearSkinConfirm(); },
+            applyMetaAction: (btn) => self._applyMetaAction(btn),
+            dismissMetaNotice: () => { self._dismissMetaNotice(); },
+            markProgressiveDirty: () => { self._markProgressiveDirty(); },
+            refreshProgressive: () => { self._refreshProgressive(); },
+            pumpMetaNotice: () => { self._pumpMetaNotice(); },
+            applyApprenticeFlow: () => { self._applyApprenticeFlow(); },
+            cancelPageFx: () => { self._cancelPageFx(); },
+            shouldChargeStartStamina: (i) => self._shouldChargeStartStamina(i),
+            tryApprenticeTeaBreak: (i) => { self._tryApprenticeTeaBreak(i); },
+            emitOverlay: (open) => { self._emitOverlay(open); },
+        };
+        this._menuStart = new MenuStartCoordinator(menuStartHost);
+        const inputViewHost: MenuInputViewCoordinatorHost = {
+            play: self.play, get meta() { return self.meta; }, get services() { return self._services; },
+            phase: self._phase, proj: self._proj, menu: self._menu, viewData: self._viewData,
+            clock: () => self._clock(), get debugAllowed() { return self._debugAllowed; },
+            get progressiveUnlock() { return self._progressiveUnlock; },
+            get announcementsVisible() { return self.announcementsVisible; },
+            get studio() { return self._studio; }, menuModal: self._menuModal,
+            get unlockFlags() { return self._unlockFlags; }, get unlockDirty() { return self._unlockDirty; },
+            get noticeActive() { return self._noticeActive; }, get galleryRightTab() { return self._galleryRightTab; },
+            get apprenticeStudy() { return self._apprenticeStudy; }, get apprenticeSummaryBadge() { return self._apprenticeSummaryBadge; },
+            get showL09Bubble() { return self._showL09Bubble; }, get signinTab() { return self._signinTab; },
+            get galleryTab() { return self._galleryTab; }, get stampsPage() { return self._stampsPage; },
+            get skinsTab() { return self._skinsTab; }, get skinsPage() { return self._skinsPage; },
+            get powerupUpgradeEnabled() { return self._powerupUpgradeEnabled; },
+            get dailyPrepCache() { return self._dailyPrepCache; }, get stampsCache() { return self._stampsCache; },
+            get cachedVisibleAnnouncements() { return self._cachedVisibleAnnouncements; },
+            get catCtrl() { return self._catCtrl; }, catProjArg: self._catProjArg,
+            get catTimeSec() { return self._catTimeSec; },
+            refreshDaily: (force) => { self._galleryDaily.refreshDaily(force); },
+            refreshProgressive: () => { self._refreshProgressive(); },
+            dismissMetaNotice: () => { self._dismissMetaNotice(); },
+            beginMenuEnter: () => { self._beginMenuEnter(); },
+            hitMetaGated: (x, y) => self._hitMetaGated(x, y),
+            applyMetaAction: (btn) => self._applyMetaAction(btn),
+        };
+        this._menuInputView = new MenuInputViewCoordinator(inputViewHost);
+        const progressiveHost: ProgressiveTransitionCoordinatorHost = {
+            play: self.play, get meta() { return self.meta; }, get services() { return self._services; },
+            phase: self._phase, clock: () => self._clock(),
+            get progressiveUnlock() { return self._progressiveUnlock; },
+            menuModal: self._menuModal, noticeQueue: self._noticeQueue,
+            get noticeActive() { return self._noticeActive; }, set noticeActive(v) { self._noticeActive = v; },
+            get studio() { return self._studio; },
+            get studioBusy() { return self._studioBusy; }, set studioBusy(v) { self._studioBusy = v; },
+            get levelsPurpose() { return self._levelsPurpose; }, set levelsPurpose(v) { self._levelsPurpose = v; },
+            emitOverlay: (open) => { self._emitOverlay(open); },
+        };
+        this._progressiveTransition = new ProgressiveTransitionCoordinator(progressiveHost);
+        const shellInitHost: ShellInitCoordinatorHost = {
+            get services() { return self._services; }, set services(v) { self._services = v; },
+            get disposed() { return self._disposed; }, set disposed(v) { self._disposed = v; },
+            play: self.play, get meta() { return self.meta; }, set meta(v) { self.meta = v; },
+            phase: self._phase, proj: self._proj, menu: self._menu, viewData: self._viewData,
+            clock: () => self._clock(), get saveKey() { return self._saveKey; }, get metaKey() { return self._metaKey; },
+            get progressiveUnlock() { return self._progressiveUnlock; },
+            get hourglassSlotEnabled() { return self._hourglassSlotEnabled; },
+            get powerupUpgradeEnabled() { return self._powerupUpgradeEnabled; },
+            get debugAllowed() { return self._debugAllowed; }, get announcementsEnabled() { return self.announcementsEnabled; },
+            get wallBaseLevels() { return self._wallBaseLevels; }, features: self._features,
+            adOffs: self._adOffs, eventOffs: self._eventOffs,
+            get cloudSync() { return self._cloudSync; }, set cloudSync(v) { self._cloudSync = v; },
+            get serverClockOffsetMs() { return self._serverClockOffsetMs; }, set serverClockOffsetMs(v) { self._serverClockOffsetMs = v; },
+            get remoteAnnouncements() { return self._remoteAnnouncements; }, set remoteAnnouncements(v) { self._remoteAnnouncements = v; },
+            get remoteConfig() { return self._remoteConfig; }, set remoteConfig(v) { self._remoteConfig = v; },
+            get cachedVisibleAnnouncements() { return self._cachedVisibleAnnouncements; }, set cachedVisibleAnnouncements(v) { self._cachedVisibleAnnouncements = v; },
+            get maxComboTierReached() { return self._maxComboTierReached; }, set maxComboTierReached(v) { self._maxComboTierReached = v; },
+            get catCtrl() { return self._catCtrl; }, set catCtrl(v) { self._catCtrl = v; },
+            get perfProbe() { return self._perfProbe; }, set perfProbe(v) { self._perfProbe = v; },
+            get ux04() { return self._ux04; }, set ux04(v) { self._ux04 = v; },
+            get lv04() { return self._lv04; }, set lv04(v) { self._lv04 = v; },
+            get resetSave() { return self._resetSave; }, set resetSave(v) { self._resetSave = v; },
+            get pacer() { return self._pacer; }, get materialTrialPending() { return self._materialTrialPending; },
+            get debugInfiniteStamina() { return self._debugInfiniteStamina; },
+            ux04MoveCount: () => self._ux04MoveCount(),
+            showShellToast: (t, ms, tone) => { self._showShellToast(t, ms, tone); },
+            finishMaterialTrialRewarded: () => { self._finishMaterialTrialRewarded(); },
+            finishMaterialTrialDismissed: () => { self._finishMaterialTrialDismissed(); },
+            finishMaterialTrialError: () => { self._finishMaterialTrialError(); },
+            refillPending: () => self._menuStart.refillPending, setRefillPending: (v) => { self._menuStart.refillPending = v; },
+            prepSwapActive: () => self._prepSwapPendingSlot !== -1,
+            finishPrepSwapRewarded: () => { self._galleryDaily.finishPrepSwapRewarded(); },
+            finishPrepSwapDismissed: () => { self._galleryDaily.finishPrepSwapDismissed(); },
+            finishPrepSwapError: () => { self._galleryDaily.finishPrepSwapError(); },
+            evaluateAndUnlockStamps: () => { self._evaluateAndUnlockStamps(); },
+            emitOverlay: (open) => { self._emitOverlay(open); },
+            markProgressiveDirty: () => { self._markProgressiveDirty(); },
+            refreshProgressive: () => { self._refreshProgressive(); },
+            applyApprenticeFlow: () => { self._applyApprenticeFlow(); },
+            pumpMetaNotice: () => { self._pumpMetaNotice(); },
+            onProgressiveClear: () => { self._onProgressiveClear(); },
+            shouldChargeStartStamina: (i) => self._shouldChargeStartStamina(i),
+            tryApprenticeTeaBreak: (i) => { self._tryApprenticeTeaBreak(i); },
+            setFailedInArc0Opening: (v) => { self._progressiveTransition.failedInArc0Opening = v; },
+            bumpUsedPowerupCount: () => { self._progressiveTransition.usedPowerupCount += 1; },
+        };
+        this._shellInit = new ShellInitCoordinator(shellInitHost);
     }
     // #endregion
 
@@ -1269,400 +1270,7 @@ export class BeadsShell implements Game {
     // ───────────────────────────────────────────────────────────── Game contract
 
     init(services: GameServices): void {
-        this._disposed = false;
-        this._services = services;
-        // `[WXG-T-280]` 菜单链锚：接口值算定一次（顶栏避让 `bt` 已在链内）。⚠ 小游戏宿主下传接口实值；
-        // 非小游戏宿主（浏览器 harness / node）无硬件刘海/Home 条 ⇒ **真值 0**（[WXG-T-281] 排障：旧档传 null
-        // 走 120/68 悲观兜底，1334 屏即落退化态 ⇒ 橱窗压 CTA / slogan 骑资源条）。null 兜底档仅留「未知宿主」直调。
-        const plat = services.platform;
-        // `[WXG-T-323]` 对话框居中基准与菜单链锚同源一次算定（裁定 = 面板中心对齐手机中心）；
-        // 必须早于 `play.init` ⇒ 任何面板几何首次构造前就位。
-        setLiveDesignHeight(services.viewport.designHeight);
-        this._viewData.anchors = menuAnchors({
-            safeTopDp: plat.isMiniGame ? plat.safeAreaTop : 0,
-            capsuleBottomDp: plat.capsuleBottomDp,
-            safeBottomDp: plat.isMiniGame ? plat.safeAreaBottom : 0,
-            windowWidthDp: services.viewport.fit.screenWidth,
-            designHeight: services.viewport.designHeight,
-        });
-        this.play.init(services);
-        // `[WXG-T-1191]` 插屏频控器按 spec §3.5.1「实例化」口径启动预建：此刻星账已随
-        // `play.init` 载入且**不含本局** ⇒ ⛔ 留到首个 `level:cleared` 懒建（该刻本关星已先
-        // 写账 ⇒ 同一关双计，`INTERSTITIAL_MIN_CLEARS` 新手门槛少 1 关）。
-        void this._pacer;
-        // `[WXG-T-490]` 橱窗启动定位（甲，`menu-architecture §5.4` 条 4）：载档后（`play.init` 内 `_boot`
-        // 才解出续玩位）无动画落到起点页 ⇒ 开机「看到的」与「开始游戏要打的」同主题。
-        // 旧行为 = 恒停第 1 页（T-334 真机报障「默认图」残留半边）。
-        this._menu.seek(this._proj.startArcPage());
-        // 菜单侧广告加心发奖（EP13-S3）：**广播**订阅，只认自己的在途标 ⇒ 不误接续时/加心腿。
-        const ad = services.rewardedAd;
-        this._adOffs.push(
-            // `[WXG-T-1191 · T-Fix-02]` 广播腿 = `!isMiniGame` 宿主（Web harness / Node）唯一收口：
-            // 先认材质试用腿（与 handlers 腿共用 `_finishMaterialTrial*` 单飞），再认加心腿；
-            // 加心三腿补在途守卫（防材质试用广播误续加心）与 `iaa:*` 漏斗（小游戏腿走 handlers，互不双计）。
-            ad.onRewarded(() => {
-                // `[WXG-T-1335 · P3-C4]` 备料单换单腿（单飞槽位守卫，口径同材质试用）。
-                if (this._prepSwapPendingSlot !== -1) {
-                    this._galleryDaily.finishPrepSwapRewarded();
-                    return;
-                }
-                if (this._materialTrialPending) {
-                    this._finishMaterialTrialRewarded();
-                    return;
-                }
-                if (!this._refillPending) return;
-                this._refillPending = false;
-                this.meta?.grantAdHearts(); // §3.14 v1.99：固定 +HEART_AD_GAIN（可突破上限、满心也计次）
-                this._pacer.recordRewardedAd(); // [WXG-T-1191] 广播腿发奖同样重置插屏冷却
-                emitIaaFunnel(services.events, 'rewarded', { placement: BEADS_AD_PLACEMENTS.staminaRefill });
-            }),
-            ad.onClose(() => {
-                if (this._prepSwapPendingSlot !== -1) {
-                    this._galleryDaily.finishPrepSwapDismissed();
-                    return;
-                }
-                if (this._materialTrialPending) {
-                    this._finishMaterialTrialDismissed();
-                    return;
-                }
-                if (!this._refillPending) return;
-                this._refillPending = false;
-                emitIaaFunnel(services.events, 'dismissed', { placement: BEADS_AD_PLACEMENTS.staminaRefill });
-            }),
-            ad.onError(() => {
-                if (this._prepSwapPendingSlot !== -1) {
-                    this._galleryDaily.finishPrepSwapError();
-                    return;
-                }
-                if (this._materialTrialPending) {
-                    this._finishMaterialTrialError();
-                    return;
-                }
-                if (!this._refillPending) return;
-                this._refillPending = false;
-                emitIaaFunnel(services.events, 'error', { placement: BEADS_AD_PLACEMENTS.staminaRefill });
-                this._showShellToast(AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, 'warning');
-            }),
-        );
-        // WXG-T-403 触觉反馈：订阅 game 衍生的 haptic:trigger 意图，gated by vibrateOn setting。
-        // 不设置 vibrateOn 时（老玩家存档无此字段）默认 true（VIBRATE_DEFAULT）。
-        const haptic = services.haptic;
-        const events = services.events;
-        this._eventOffs.push(
-            // `[WXG-T-1191]` 普通过关记账（插屏频控 `totalClears`/`clearsSinceLast`，§3.5.1）：
-            // zen/daily/sprint 不发 `level:cleared`（spec 独占腿），仍加 mode 门双保险。
-            events.on('level:cleared' as string, (payload: unknown) => {
-                if (this.play.mode !== 'normal') return;
-                this._pacer.recordNormalClear();
-                // `[WXG-T-1335 · P3-C4]` 普通过关备料单/印章腿（spec §3.6）：同 payload 取数，
-                // 达标才写对应事件；顺带推进会话最高 Combo 档与咪豆庆祝气泡。
-                const p = payload as { stars?: number; maxComboTier?: number; artisanOrderKind?: string; firstClear?: boolean } | undefined;
-                const meta = this.meta;
-                if (!meta) return;
-                meta.recordDailyPrepEvent('clear_level', 1);
-                if ((p?.stars ?? 0) >= STAR_MAX) meta.recordDailyPrepEvent('clear_3star', 1);
-                const tier = p?.maxComboTier ?? 0;
-                if (tier >= 2) meta.recordDailyPrepEvent('combo_lv2', 1);
-                if (tier > this._maxComboTierReached) this._maxComboTierReached = tier;
-                if (p?.artisanOrderKind) meta.recordDailyPrepEvent('artisan_order', 1);
-                // `[WXG-T-1361 · B3=A]` 里程碑首赠与 A03+ Boss 首通 Soft Cap（幂等防重发）。
-                if (this._hourglassSlotEnabled) {
-                    const levelNum = this.play.levelIndex + 1;
-                    if (levelNum >= 4) meta.claimMilestonePowerupGift(1 << 0, 'trayRestore');
-                    if (levelNum >= 9) meta.claimMilestonePowerupGift(1 << 1, 'randomRestore');
-                    if (levelNum >= 18) meta.claimMilestonePowerupGift(1 << 2, 'windowRestore');
-                    if (levelNum >= 27) meta.claimMilestonePowerupGift(1 << 3, 'hourglass');
-                    if (isBossLevelId(levelNum) && p?.firstClear === true && levelNum > 27) {
-                        meta.grantPowerup('hourglass', 1, 'boss_first_clear');
-                    }
-                }
-                // `[WXG-T-1362 · spec §2.4]` 普通关灵光心流结算：同步待激活态 + 赏豆/充满轻 Toast。
-                if (this._powerupUpgradeEnabled) {
-                    const outcome = meta.settleFlowAuraOnClear({
-                        mode: this.play.mode,
-                        maxComboTier: p?.maxComboTier ?? 0,
-                        wasAuraActive: this.play.flowAuraActive,
-                        isGraduated: this.play.apprenticeRank >= 4,
-                        today: meta.todayDateKey,
-                    });
-                    this.play.setFlowAuraActive(outcome.state.armed);
-                    if (outcome.bonusCoins > 0) {
-                        this._showShellToast(`灵光心流 +${outcome.bonusCoins} 豆`, 2000, 'success');
-                    }
-                    if (outcome.armedNow === true) {
-                        this._showShellToast('灵光充能满 · 下局生效', 2000, 'info');
-                    }
-                }
-                this._catCtrl?.notifyEvent('celebrate');
-                this._onProgressiveClear();
-                this._evaluateAndUnlockStamps();
-            }),
-            // `[WXG-T-1360 · spec §2.6-4]` 局内首次引导已见位掩码回写存档。
-            events.on('in_run_guide' as string, () => {
-                const m = this.meta;
-                if (m) m.setSeenGuideMask(this.play.seenGuideMask);
-            }),
-            // `[WXG-T-1360]` 渐进事实：A00 开局失败 ⇒ 提前开看演示；道具使用计数 ⇒ 道具栏常显。
-            events.on('level:failed' as string, () => {
-                if (!this._progressiveUnlock || this.play.mode !== 'normal') return;
-                const lv = this.play.levelIndex;
-                if (arcIndexOfLevel(lv) === 0 && lv < 4) {
-                    this._failedInArc0Opening = true;
-                    this._markProgressiveDirty();
-                }
-            }),
-            events.on('powerup:used' as string, () => {
-                if (!this._progressiveUnlock) return;
-                this._usedPowerupCount += 1;
-                this._markProgressiveDirty();
-            }),
-            // `[WXG-T-1335 · P3-C4]` 落豆计数（仅回放展示屏不计入；回放沙箱在 play 内部不发事件）。
-            events.on('bead:placed' as string, () => {
-                if (this._phase.screen === 'replay') return;
-                this.meta?.recordDailyPrepEvent('place_beads', 1);
-            }),
-            events.on('haptic:trigger' as string, (payload: unknown) => {
-                const p = payload as { kind?: string };
-                if (!p?.kind || !this.play.vibrateOn) return;
-                // `[WXG-T-1163]` 压测会话内只观测计数，⛔ 不改任何震动派发与节流逻辑。
-                if (this.play.debugInfo && this._perfProbe?.stressActive) {
-                    this._perfProbe.recordHaptic(this._clock());
-                }
-                haptic?.(p.kind as never);
-            }),
-        );
-        // 可拔插运行时特性（A3）：遥测转发、OTA 热更提示、低内存 LRU 收缩、性能快照采样。
-        if (this._features.size === 0) {
-            const features = createBeadsFeatures();
-            for (let i = 0; i < features.length; i += 1) {
-                this._features.register(features[i]!);
-            }
-        }
-        this._features.initAll({
-            services,
-            shrinkBakeCache: () => shrinkBeadBakeCache(LOW_MEMORY_BAKE_BUDGET_BYTES),
-        });
-        this.meta = new MetaState({
-            storage: services.storage,
-            clock: () => this._clock() + this._serverClockOffsetMs,
-            emit: (type, payload) => services.events.emit(type, payload),
-            metaKey: this._metaKey,
-            onSaveWritten: () => this._cloudSync?.markMetaDirty(),
-        });
-        // §3.7 v1.83 grandfather（提案 §4.3）：改判前「皮肤免费循环」时代选中的肤计入已拥有，
-        // ⛔ 不补扣、⛔ 不降级。幂等且只在此一处调（`play.skinId` 已由存档层降级保证已注册）。
-        this.meta.ensureSkinOwnership(this.play.skinId);
-        this.meta.ensureBeadStyleOwnership(this.play.beadStyle);
-        this.meta.ensureVfxThemeOwnership(this.play.vfxThemeId);
-        // `[WXG-T-1357]` S12 良工 9 折券：老档 ≥8 枚印章启动幂等补发。
-        this.meta.ensureCraftsmanDiscountTicket();
-        // `[WXG-T-1361 · B3=A]` 幂等迁移老档未用永久免费额度。
-        if (this._hourglassSlotEnabled) {
-            this.meta.migrateLegacyPowerupFreeOnce();
-        }
-        // `[WXG-T-1362 · spec §2.4]` 门开：冷启注入道具等级与灵光激活态（门关零影响）。
-        if (this._powerupUpgradeEnabled) {
-            this.play.setPowerupLevels(this.meta.powerupLevels);
-            this.play.setFlowAuraActive(this.meta.flowAuraState.armed);
-        }
-        // `[WXG-T-1360 · spec §2.6]` 渐进总装：学徒流 / 道具栏 / 局内引导 / 已见掩码。
-        this._markProgressiveDirty();
-        this._refreshProgressive();
-        this._applyApprenticeFlow();
-        // `[WXG-T-1335 · P3-C4]` 咪豆 FSM（spec §3.6）：rng 注入 `services.rng`（L4 零随机裸调）；
-        // 冷启离线时数 = 存档唯一持久壁钟戳 `staminaAnchorMs` 与当前壁钟差推导（⛔ 无戳 ⇒ 0）。
-        const catAnchorMs = this.meta.saveManager.data.staminaAnchorMs ?? 0;
-        const catNowMs = this._clock() + this._serverClockOffsetMs;
-        this._catCtrl = new ShopCatController({
-            rng: () => services.rng.next(),
-            offlineHours: catAnchorMs > 0 ? Math.max(0, (catNowMs - catAnchorMs) / 3_600_000) : 0,
-        });
-        // `[WXG-T-1248]` 托管激励日限句柄：MetaState 日计数桥接进 play。⛔ 必须在 meta 载入
-        // **之后**注入（构造期 `this.meta` 尚未建 ⇒ 恒 null = 免费开关兼容腿，广告门永不生效）；
-        // 无 meta 宿主 ⇒ 注入 null = play 侧免费开关兼容腿；有 meta ⇒ 点托管走 `bot-assist`
-        // 激励视频门（lambda 惰性读 ⇒ 跨日归零 / 云合并后即时生效）。
-        this.play.setAssistAdHandlers(this.meta
-            ? {
-                getAdsLeft: () => this.meta?.assistAdsLeft ?? 0,
-                consumeAd: () => this.meta?.consumeAssistAd() ?? false,
-            }
-            : null);
-        // Optional cloud sync + server clock calibration (zero overhead when offline / NullCloudPort).
-        const cloud = services.capabilities?.cloud;
-        const progressSave = this.play.saveManager;
-        if (cloud && cloud.isAvailable() && progressSave) {
-            this._cloudSync = new BeadsCloudSyncController({
-                cloud,
-                storage: services.storage,
-                clock: this._clock,
-                progressSave,
-                progressKey: this._saveKey,
-                levelKeys: this.play.levelKeys,
-                metaSave: this.meta.saveManager,
-                metaKey: this._metaKey,
-                onProgressApplied: (merged) => {
-                    if (this._disposed) return;
-                    this.play.applyMergedSave(merged);
-                    // `[WXG-T-1364]` 渐进事实的 `clearedCount` / `bestCombo` 唯一真源是**进度文档**
-                    // （`play.starsByLevelRaw`），而 `boot.sync` 晚于 init 的同步首刷落地；两腿到达
-                    // 顺序不定且各自独立（远端只有一档时另一腿走 `remote-missing` 完全不回调）⇒
-                    // 进度腿必须自刷，⛔ 不能搭 meta 腿（`onMetaApplied`）的重算便车。
-                    this._markProgressiveDirty();
-                    if (this._progressiveUnlock) {
-                        this._refreshProgressive();
-                        // 阶位/道具栏可见性等 play 侧副作用随真实进度一并复位（幂等写，⛔ 不弹窗）。
-                        this._applyApprenticeFlow();
-                    }
-                },
-                onMetaApplied: (merged) => {
-                    if (this._disposed) return;
-                    this.meta?.applyMergedMeta(merged);
-                    this._markProgressiveDirty();
-                    // `[WXG-T-1360 · T-Fix-05]` 云合并同步的 apprenticeRank / seenGuideMask 即刻生效。
-                    if (this._progressiveUnlock) {
-                        this._refreshProgressive();
-                        this._applyApprenticeFlow();
-                    }
-                    if (this._hourglassSlotEnabled) {
-                        this.meta?.migrateLegacyPowerupFreeOnce();
-                    }
-                    if (this._powerupUpgradeEnabled && this.meta) {
-                        this.play.setPowerupLevels(this.meta.powerupLevels);
-                        this.play.setFlowAuraActive(this.meta.flowAuraState.armed);
-                    }
-                    const updatedFree = this.meta?.powerupFreeUsed;
-                    if (updatedFree) {
-                        this.play.setPowerupFreeDepleted({
-                            windowRestore: updatedFree.window,
-                            randomRestore: updatedFree.random,
-                            trayRestore: updatedFree.tray,
-                        });
-                    }
-                    // `[WXG-T-1357]` 云合并后重评：若云端带来 ≥8 枚印章且未发券 ⇒ 幂等补发。
-                    this.meta?.ensureCraftsmanDiscountTicket();
-                },
-                // [WXG-T-1202] 远端公告/开关消费口（TODO-CLD-04/05）：dispose 后到达的回调丢弃。
-                onAnnouncementsUpdated: (list) => {
-                    if (this._disposed) return;
-                    this._remoteAnnouncements = list;
-                    // `[WXG-T-1265]` 公告快照到达 ⇒ 就地刷新裁剪缓存（⛔ 每帧重算）。
-                    this._cachedVisibleAnnouncements = visibleAnnouncements(
-                        resolveEffectiveAnnouncements(list),
-                    );
-                },
-                onRemoteConfigUpdated: (cfg) => {
-                    if (this._disposed) return;
-                    this._remoteConfig = cfg;
-                    // `[WXG-T-1265]` 开关热切为关 ⇒ 公告弹窗正打开则自动关闭（spec §3.3）。
-                    if (!this.announcementsEnabled && this._phase.overlay === 'announcements') {
-                        this._phase.close();
-                        this._emitOverlay(false);
-                    }
-                },
-                // `[WXG-T-1267]` 单会话配额护栏触发（每会话至多 1 次）⇒ 埋点上报。
-                onQuotaGuardTriggered: (info) => {
-                    if (this._disposed) return;
-                    this._services?.capabilities?.analytics?.track('cloud_quota_guard_hit', {
-                        calls: info.sessionCalls,
-                        limit: info.limit,
-                        mode: info.mode,
-                    });
-                },
-            });
-            void this._cloudSync.syncOnBoot().then(() => {
-                if (this._disposed || !this._cloudSync) return;
-                this._serverClockOffsetMs = this._cloudSync.clockOffsetMs;
-                this.meta?.refresh();
-            });
-        }
-        // `[WXG-T-1265]` init 初刷公告裁剪缓存（离线态 = 本地随包表；远端到达后由回调覆写）。
-        this._cachedVisibleAnnouncements = visibleAnnouncements(
-            resolveEffectiveAnnouncements(this._remoteAnnouncements),
-        );
-        // 启动路由（ux-spec v1.7 §6.3：直进玩法；0 心老玩家落菜单——体力系统生效，非违约）。
-        if (this._phase.screen === 'play' && !this._debugInfiniteStamina) {
-            const startIdx = this.play.levelIndex;
-            this._tryApprenticeTeaBreak(startIdx);
-            if (this._shouldChargeStartStamina(startIdx)) {
-                if (this.meta.stamina < STAMINA_START_COST) {
-                    this._phase.resetTo('menu');
-                    this.play.switchBgmClip(AUDIO_CLIP_BGM); // [WXG-T-1201 · v2.20] 落菜单 ⇒ 曲1
-                } else {
-                    this.meta.spendStamina(STAMINA_START_COST); // 首局开局扣心（§3.14）
-                }
-            }
-        }
-        // `[2026-12-15]` 杀进程/掉线冷启残局承接：停留在主菜单时若检测到有效崩溃快照，
-        // 弹出 B 类确认窗「继续上一局 / 放弃」（不重复扣心；放弃则清档不退体力）。
-        if (this._phase.screen === 'menu') {
-            const pendingCrash = this.play.peekCrashSnapshot();
-            if (pendingCrash !== null) {
-                const v = this._viewData;
-                v.resumeIsSprint = pendingCrash.mode === 'sprint';
-                v.resumeRemainingSec = pendingCrash.remaining;
-                const lv = this._wallBaseLevels[pendingCrash.levelIndex];
-                v.resumeLevelName = lv?.name ?? `第 ${pendingCrash.levelIndex + 1} 关`;
-                this._phase.openModal('resume-confirm');
-                this._emitOverlay(true);
-            }
-        }
-        // `[WXG-T-1163]` 真机压测抄录柄：仅调试许可环境挂载，线上包（debugAllowed=false）零挂载。
-        if (this._debugAllowed) {
-            const shell = this;
-            const handle: Ux04Handle = {
-                start: (tag?: string): void => {
-                    shell.play.setDebugInfo(true);
-                    const probe = (shell._perfProbe ??= new ShellPerfProbe());
-                    probe.startStress(tag ?? 'default', shell._ux04MoveCount());
-                },
-                stop: (): StressSummary | null => shell._perfProbe?.stopStress() ?? null,
-                report: (): StressSummary | null => shell._perfProbe?.lastStressSummary() ?? null,
-                line: (): string => {
-                    const s = shell._perfProbe?.lastStressSummary() ?? null;
-                    return s ? formatStressLine(s) : '';
-                },
-            };
-            this._ux04 = handle;
-            (globalThis as Record<string, unknown>).__ux04 = handle;
-            // `[WXG-T-1180]` LV-04 样本环 + 抄录柄：ring 住此闭包（release 零创建零订阅）；
-            // push 仅过关/失败事件驱动，非热路径。旧形状 payload（无新字段）经兜底不崩。
-            const ring = new TimingSampleRing();
-            const pushSample = (outcome: 'cleared' | 'failed') => (payload: unknown): void => {
-                const p = (payload ?? {}) as {
-                    levelId?: string; elapsedMs?: number; taps?: number;
-                    actions?: number; timeTotal?: number; firstClear?: boolean;
-                };
-                ring.push({
-                    uid: p.levelId ?? '',
-                    outcome,
-                    elapsedMs: p.elapsedMs ?? 0,
-                    taps: p.taps ?? 0,
-                    actions: p.actions ?? 0,
-                    timeTotal: p.timeTotal ?? 0,
-                    firstClear: p.firstClear ?? false,
-                    ts: this._clock(),
-                });
-            };
-            this._eventOffs.push(
-                events.on('level:cleared', pushSample('cleared')),
-                events.on('level:failed', pushSample('failed')),
-            );
-            const lv04: Lv04Handle = {
-                rows: (): string => ring.rows(),
-                count: (): number => ring.count(),
-                clear: (): void => ring.clear(),
-            };
-            this._lv04 = lv04;
-            (globalThis as Record<string, unknown>).__lv04 = lv04;
-            // `[WXG-T-1365]` 真机清档 debug 腿：release 包（debugAllowed=false）零挂载。
-            this._resetSave = () => shell._debugResetSave();
-            (globalThis as Record<string, unknown>).__resetSave = this._resetSave;
-        }
-        // `[WXG-T-1360]` 首屏若在主菜单 ⇒ 入队并弹出首条未读通知（单槽最多 1 条）。
-        if (this._phase.screen === 'menu') {
-            this._refreshProgressive();
-            this._pumpMetaNotice();
-        }
+        this._shellInit.init(services);
     }
 
     /** `[WXG-T-1163]` 读原生触控计数器（框架 `InputManager.moveEventCount`，旧契约对象无此字段时回 0）。 */
@@ -1695,32 +1303,22 @@ export class BeadsShell implements Game {
         }
         // UI-50：路由栈是唯一导航真源，每帧推进栈顶。
         this._uiRoot.update(dt);
-        if (this._shellToastText !== '') {
-            this._shellToastElapsedMs += dt * 1000;
-            if (this._shellToastTtlMs > 0) {
-                this._shellToastTtlMs = Math.max(0, this._shellToastTtlMs - dt * 1000);
-                if (this._shellToastTtlMs === 0) {
-                    this._shellToastText = '';
-                    this._shellToastElapsedMs = 0;
-                    this._shellToastTotalMs = 0;
-                }
-            }
-        }
+        this._menuStart.tickToast(dt); // 壳层 Toast 时钟推进（⛔ 不用墙钟 ⇒ 金样本可复现）。
         if (this._phase.screen === 'replay') {
             // EP15-S4：回放腿 —— 只推进影子时钟与传输带输入；play 冻结。
             this._replayCoord.tick(dt);
             return;
         }
         if (this._phase.screen === 'play') {
-            this._menuPress = null; // 进玩法后不得残留菜单按压（否则回菜单时会补发一次 phantom tap）
+            this._menuInputView.clearMenuPress(); // 进玩法后不得残留菜单按压（否则回菜单时会补发一次 phantom tap）
             this.play.update(dt);
             this._replay.tick(this.play); // EP15-S3：录制起止 / 续时事件（无在录 = 早退）
             this._tickBotAssist(dt);
             return;
         }
         this.play.updateRank(dt); // 好友榜面板：菜单腿推进开合动画（play.update 在菜单不跑）
-        this._stepPageFx(dt);
-        this._readMenuInput();
+        this._progressiveTransition.stepPageFx(dt);
+        this._menuInputView.readMenuInput();
         this._menu.step(this._clock());
         this._proj.refreshArcGateOnMenuPage(this._menu.offset, this._phase.overlay === 'none');
         // `[WXG-T-1335 · P3-C4]` 咪豆仅菜单腿推进（菜单停留秒数 = 待机/气泡时序输入）。
@@ -1785,38 +1383,6 @@ export class BeadsShell implements Game {
 
     private get _debugAllowed(): boolean {
         return this._services?.env?.debugAllowed ?? true;
-    }
-
-    /**
-     * `[WXG-T-1365/1366]` 真机清档 debug 腿（仅 `debugAllowed` 调用）：优先网关 `doc.erase`
-     * （env flag 门）；未开/老网关回退 `doc.batchSave` 写回默认空档。成功后停云同步并清本地
-     * 存档键（含 sync 标记 / 崩溃快照），下次冷启即 L01 清档首启帧。
-     * 云端失败/超时 ⇒ 不清本地（返回 `ok:false`）。
-     */
-    private async _debugResetSave(): Promise<ResetSaveResult> {
-        if (!this._debugAllowed) return { ok: false, cloud: false, cleared: [] };
-        const cloud = this._cloudSync;
-        let cloudWrote = false;
-        if (cloud) {
-            const ok = await cloud.debugResetCloudSaves();
-            if (!ok) return { ok: false, cloud: true, cleared: [] };
-            cloudWrote = true;
-        }
-        // 旧内存档不得在重启前被再次写回（tick / onPause / dispose 均不再触云）。
-        this._cloudSync = null;
-        const cleared = this._localResetKeys();
-        const storage = this._services?.storage;
-        if (storage) {
-            for (let i = 0; i < cleared.length; i += 1) storage.remove(cleared[i]!);
-        }
-        return { ok: true, cloud: cloudWrote, cleared };
-    }
-
-    /** 清档需删的本地键：进度/元数据/备份/崩溃快照 + 两个同步标记（`SyncedSaveStore._metaKey`）。 */
-    private _localResetKeys(): string[] {
-        const saveKey = this._saveKey ?? SAVE_KEY;
-        const metaKey = this._metaKey ?? META_SAVE_KEY;
-        return [saveKey, `${saveKey}.bak`, `${saveKey}.__sync`, metaKey, `${metaKey}.__sync`, CRASH_KEY];
     }
 
     dispose(): void {
@@ -1921,395 +1487,39 @@ export class BeadsShell implements Game {
 
     // ───────────────────────────────────────────────────────────── routing
 
-    // #region menu-start-stamina 菜单开局与体力门
-    /** 暂停次钮「回主菜单」：切菜单、清 overlay（本局弃置 + 收面板链——`play.exitToMenu()`，`[WXG-T-452]`）。 */
-    showMenu(): void {
-        // `[WXG-T-1189]` 必须在 `exitToMenu()`（还原 mode/游标）**之前**读禅意回展厅标志。
-        const returnToGallery = this._zenReturnToGallery && this.play.mode === 'zen';
-        // `[WXG-T-1191]` 结算页「回主界面」= 自然断点（spec §3.5.3）；同须先读相位再切态。
-        const breakFromClear = this.play.mode === 'normal' && this.play.phase === 'level-clear';
-        this._zenReturnToGallery = false;
-        this.play.exitToMenu();
-        this._replay.discard(); // EP15-S3：弃局 ⇒ 在录录像作废（已完成的「上一局」保留）
-        this._phase.resetTo('menu');
-        this.meta?.refresh(); // 回首页首帧即读最新体力（本局期间自然恢复已按壁钟结算）
-        this.play.switchBgmClip(AUDIO_CLIP_BGM); // [WXG-T-1201 · v2.20] 回主菜单 ⇒ 曲1 菜单主题曲
-        this._cancelPageFx();
-        // `[WXG-T-1190]` 回菜单强制刷一次每日投影（每日首通后红点 / 弹窗状态须即时消隐）。
-        this._galleryDaily.refreshDaily(true);
-        // `[WXG-T-1360 · spec §2.6-3]` 回厅渐进刷新 + 单槽通知出队（每次回厅最多 1 条）。
-        this._markProgressiveDirty();
-        this._refreshProgressive();
-        this._pumpMetaNotice();
-        // `[WXG-T-1039 → T-1043 甲]` 回主菜单重走起点定位腿（与 init 同源）：
-        // 门票未达 ⇒ 停上一章推关页看预告知；门票已达成 ⇒ 落下一章页；同页 seek = 无感。
-        this._menu.seek(this._proj.startArcPage());
-        // `[WXG-T-1189 · TODO-MT-03]` 展厅禅意局完工/暂停「回展厅」⇒ 无缝回展厅并保留章节下标。
-        if (returnToGallery) {
-            this._galleryDaily.openGallery(true);
-            return;
-        }
-        this._emitOverlay(true);
-        // [WXG-T-1191] 先完成切态再静默评估插屏（非阻断，§3.5.3「先切换后展示」口径）。
-        if (breakFromClear) this._maybeTriggerNaturalBreakInterstitial('menu-from-clear');
-    }
-
-    /**
-     * 主菜单主钮「开始游戏」：`[WXG-T-1288]` 用户令「不是开始最新的没有通关的小关，而是当前
-     * 打过的进度，这个不对」⇒ 目标取 {@link _nextStartIndex}（纯星账 + 解锁前沿推导，与
-     * `lastPlayedIndex` 无关），⛔ 不读 `lastPlayedIndex`——回放旧关会把续玩位带回已通关旧关。
-     * 过关由 `_persistProgress` 推进续玩位、`_startLevel` 内 `unlockAcrossArc` 仍棘轮跟随。
-     * 真机反馈裁定（WXG-T-165）——「回主菜单」弃本局棋盘、关卡解锁进度留。
-     * @returns true 当且仅当已进入玩法（0 心 ⇒ false，留在菜单走广告加心激励位）。
-     */
-    startGame(): boolean {
-        return this._startLevel(this._nextStartIndex());
-    }
-
-    /**
-     * `[WXG-T-1288]` 主钮目标关（星账只读引用、整数比较，零分配；与 `lastPlayedIndex` 无关）：
-     * ① 推进到**解锁范围内第一个 0 星关**（T-912 高亮 / T-913 陈列同口径；真实档
-     *    「前沿之前必有星」⇒ 即最新未通关小关）；
-     * ② 全推到前沿且下一章门票成立（T-920 `unlockedFrontier` 同判据）⇒ 取下一章章首；
-     * ③ 本章全通但下一章未开（门票差星 / 敬请期待）⇒ 取本章章末 boss（`levelRefs` 末关＝最新解锁关）；
-     * ④ 无归属（dev 导入关等）⇒ 回落解锁范围内最新解锁关（钳位不越界）。
-     */
-    private _nextStartIndex(): number {
-        const stars = this.play.starsByLevelRaw;
-        const count = this.play.levelCount;
-        const max = Math.max(0, Math.min(this.play.maxUnlockedLevel, count));
-        for (let i = 0; i < max; i += 1) {
-            if ((stars[i] ?? 0) === 0) return i;
-        }
-        const arc = arcIndexOfLevel(max - 1);
-        if (arc >= 0) {
-            const f = this._proj.unlockedFrontier(arc + 1);
-            if (f > max && f <= count) return f - 1;
-            const refs = ARCS[arc]?.levelRefs;
-            const lastRange = refs?.[refs.length - 1];
-            if (lastRange !== undefined) {
-                return Math.max(0, Math.min(lastRange[1] - 1, max - 1, count - 1));
-            }
-        }
-        return Math.max(0, Math.min(max - 1, count - 1));
-    }
-
-    /**
-     * 进玩法统一下入口：扣心→推续玩位→切屏→`goToLevel(index)` 装配该局。0 心不切屏：
-     * 留本页 + 拉起**既有**广告加心激励位（EP13-S3 · `tls §4-R7`，零新数值）。
-     *
-     * 扣心**之后**恒调 `unlockAcrossArc(index)` 把两根进度指针棘轮到该关——三条入口同源：
-     * 主钮重进续玩位（幂等早退零写盘）、墙格改关跟随（EP12-S6 §5.4 口径①）、
-     * 门票放行的章首关棘轮到章首；试玩全开在其内部早退不污染存档。
-     * （真机反馈 2026-12-14：过关回菜单后主钮直推新解锁关。）
-     */
-    private _startLevel(index: number): boolean {
-        if (!this.meta) return false;
-        // `[WXG-T-1360 · spec §2.6-5]` 渐进开启：L01–L03 免扣体力；A00 低体力先发一次性茶歇。
-        this._tryApprenticeTeaBreak(index);
-        const needsStamina = this._shouldChargeStartStamina(index);
-        if (!this._debugInfiniteStamina && needsStamina && !this.meta.spendStamina(STAMINA_START_COST)) {
-            if (isPlacementAdUsable(this._services, BEADS_AD_PLACEMENTS.staminaRefill)) {
-                this._requestStaminaRefill();
-            } else {
-                // 空位（WXG-T-1268）⇒ 弹既有体力不足弹窗反馈（加心钮投影禁用态 + 等恢复），
-                // ⛔ 无假广告腿、⛔ 无声死点击；体力量足后照常进入。
-                this._phase.openModal('stamina-empty');
-                this._emitOverlay(true);
-            }
-            return false;
-        }
-        // `[WXG-T-1360]` 开新局前清当前通知（已写 seenNoticeMask），并按最新阶位注入修饰器。
-        this._dismissMetaNotice();
-        if (this._progressiveUnlock) {
-            this._refreshProgressive();
-            this._applyApprenticeFlow();
-        }
-        this.play.unlockAcrossArc(index);
-        this._zenReturnToGallery = false; // [WXG-T-1189] 普通进关 ⇒ 禅意回展厅标志复位
-        this._phase.resetTo('play');
-        this._cancelPageFx();
-        this._emitOverlay(false);
-        this.play.goToLevel(index); // 棋盘复位到该关初始（关卡指针/解锁进度不变）
-        this.play.armLevelEnterCurtain(); // `[WXG-T-1294 · spec §3.3]` 进关亚麻卷帘轻转场
-        return true;
-    }
-
-    /**
-     * `[WXG-T-1191]` 插屏频控器（spec §3.5.1）：`init` 启动预建（见 {@link init} 注释），本 getter
-     * 仅作无 `init` 直调兜底。`totalClears` 初始化 = 账号星账（≥1 星关数），防新 session 重置
-     * 新手保护；标量循环零分配，仅建一次。
-     */
-    private get _pacer(): InterstitialPacer {
-        if (!this._iaaPacer) {
-            let cleared = 0;
-            for (const s of this.play.starsByLevelRaw) if (s > 0) cleared++;
-            this._iaaPacer = new InterstitialPacer({ clock: this._clock, totalClears: cleared });
-        }
-        return this._iaaPacer;
-    }
-
-    /**
-     * `[WXG-T-1191 · TODO-MT-05]` 自然断点插屏（spec §3.5.3）：三门频控评估后静默点火；
-     * 无论是否展示、成功失败 ⇒ ⛔ 永不阻断界面流转；每次评估恰发 1 条 `iaa:interstitial`。
-     */
-    private _maybeTriggerNaturalBreakInterstitial(trigger: string): void {
-        const services = this._services;
-        if (!services) return;
-        const placement = BEADS_INTERSTITIAL_PLACEMENTS.naturalBreak;
-        const verdict = this._pacer.evaluate();
-        // `=== false` 而非 `!`：Cocos 镜像 tsc 跑 `strict:false`（strictNullChecks 关），
-        // 布尔判别式在 `!x.allowed` 形态下不收窄 ⇒ `verdict.reason` 报 TS2339。
-        if (verdict.allowed === false) {
-            emitIaaInterstitial(services.events, { placement, trigger, shown: false, reason: verdict.reason });
-            return;
-        }
-        requestInterstitialAd(services, placement, (shown) => {
-            if (shown) this._pacer.markShown();
-            emitIaaInterstitial(services.events, {
-                placement,
-                trigger,
-                shown,
-                reason: shown ? 'shown' : 'unavailable',
-            });
-        });
-    }
-
-    /**
-     * 菜单侧 0 心广告加心位（§3.11 第二 live 位；§3.14 v1.99 固定加心、可突破上限）。
-     * 无广告服务/无 meta/已有在飞/日限用尽 ⇒ 零副作用（被拒即停在本页，可再点）。
-     * `[WXG-T-1191]` 补全 `iaa:*` 漏斗与冷却重置（发奖腿只认在途标，防广播腿双计）。
-     */
-    private _requestStaminaRefill(): void {
-        const services = this._services;
-        if (!services || !this.meta || this._refillPending) return;
-        if (!this.meta.canWatchHeartAd) return; // 日限用尽 ⇒ 不拉广告（满心也可看，§3.14 v1.99）
-        // 未配位 ⇒ 零假请求零漏斗噪音（WXG-T-1268）；菜单反馈腿见 `_startLevel` 0 心分支。
-        if (!isPlacementAdUsable(services, BEADS_AD_PLACEMENTS.staminaRefill)) return;
-        this._refillPending = true;
-        emitIaaFunnel(services.events, 'click', { placement: BEADS_AD_PLACEMENTS.staminaRefill });
-        requestRewardedAd(services, BEADS_AD_PLACEMENTS.staminaRefill, {
-            onRewarded: () => {
-                if (!this._refillPending) return;
-                this._refillPending = false;
-                this.meta?.grantAdHearts();
-                this._pacer.recordRewardedAd();
-                emitIaaFunnel(services.events, 'rewarded', { placement: BEADS_AD_PLACEMENTS.staminaRefill });
-            },
-            onDismissed: () => {
-                if (!this._refillPending) return;
-                this._refillPending = false;
-                emitIaaFunnel(services.events, 'dismissed', { placement: BEADS_AD_PLACEMENTS.staminaRefill });
-            },
-            onError: () => {
-                if (!this._refillPending) return;
-                this._refillPending = false;
-                emitIaaFunnel(services.events, 'error', { placement: BEADS_AD_PLACEMENTS.staminaRefill });
-            },
-        });
-    }
-
-    /**
-     * `[WXG-T-1191 · T-Fix-04]` 材质试用广告位能力守卫（与 `BeadsGame._reviveAdUsable` /
-     * `clearDoubleAvailable` 同口径）：未声明广告能力的宿主（web/node/harness）`?? true` 保演示语义；
-     * 小游戏宿主且 `capabilities.ads` 显式关闭该位 ⇒ 不可用。`skin-tap` 曝光（`iaa:offer`）与
-     * `skin-confirm-trial` 点击门两处共用 ⇒ 无广告位不出假入口、不发假曝光。
-     */
-    private _materialTrialAdUsable(services: GameServices): boolean {
-        return isPlacementAdUsable(services, BEADS_AD_PLACEMENTS.materialTrial);
-    }
-
-    /**
-     * `[WXG-T-1191 · T-Fix-02]` 材质试用发奖收口（handlers 腿与 init 广播腿共用，单飞守卫）。
-     * 扣次成功才设体验态 + 记漏斗；⛔ 不写 settings/存档（§3.4.1 零污染）。
-     * 收弹窗前守卫 `overlay === 'skin-confirm'`：广告在飞期间用户已关确认页 ⇒ 不误关底层 skins。
-     */
-    private _finishMaterialTrialRewarded(): void {
-        if (!this._materialTrialPending) return;
-        this._materialTrialPending = false;
-        const services = this._services;
-        const styleId = this._materialTrialStyleId;
-        this._materialTrialStyleId = null;
-        if (!services || styleId === null) return;
-        if (this.meta?.consumeMaterialTrialAd()) {
-            this.play.setTrialBeadStyle(styleId);
-            this._pacer.recordRewardedAd();
-            emitIaaFunnel(services.events, 'rewarded', { placement: BEADS_AD_PLACEMENTS.materialTrial, styleId });
-        }
-        if (this._phase.overlay === 'skin-confirm') {
-            this._galleryDaily.clearSkinConfirm();
-            this._phase.close();
-            this._emitOverlay(false);
-        }
-    }
-
-    /** 未看完关闭 ⇒ 零扣次零设态、弹窗保留可重试（§3.4.2），只清在途标 + 记漏斗。 */
-    private _finishMaterialTrialDismissed(): void {
-        if (!this._materialTrialPending) return;
-        this._materialTrialPending = false;
-        const services = this._services;
-        const styleId = this._materialTrialStyleId;
-        this._materialTrialStyleId = null;
-        if (services && styleId !== null) {
-            emitIaaFunnel(services.events, 'dismissed', { placement: BEADS_AD_PLACEMENTS.materialTrial, styleId });
-        }
-    }
-
-    /** 广告报错 ⇒ 同关闭腿（零扣次、可重试），漏斗记 error。 */
-    private _finishMaterialTrialError(): void {
-        if (!this._materialTrialPending) return;
-        this._materialTrialPending = false;
-        const services = this._services;
-        const styleId = this._materialTrialStyleId;
-        this._materialTrialStyleId = null;
-        if (services && styleId !== null) {
-            emitIaaFunnel(services.events, 'error', { placement: BEADS_AD_PLACEMENTS.materialTrial, styleId });
-        }
-        this._showShellToast(AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, 'warning');
-    }
-
-    private _showShellToast(text: string, ttlMs: number, tone: ToastTone = 'info'): void {
-        this._shellToastText = text;
-        this._shellToastTone = tone;
-        this._shellToastTtlMs = ttlMs;
-        this._shellToastElapsedMs = 0;
-        this._shellToastTotalMs = ttlMs;
-    }
-
-    private _readToastState(): UiToastState {
-        if (this._shellToastText !== '') {
-            const out = this._uiToast;
-            out.text = this._shellToastText;
-            out.tone = this._shellToastTone;
-            out.largeText = this.play.largeText;
-            const enterT = this._shellToastElapsedMs >= 180 ? 1 : this._shellToastElapsedMs / 180;
-            const exitT = this._shellToastTotalMs > 0 && this._shellToastTtlMs < 220
-                ? Math.max(0, this._shellToastTtlMs / 220)
-                : 1;
-            out.alpha = enterT < exitT ? enterT : exitT;
-            out.dy = this.play.reduceMotion ? 0 : -6 * (1 - enterT) * (1 - enterT);
-            return out;
-        }
-        return this.play.toastState(this._uiToast);
-    }
-
-    /** 道具超限购买扣款（§3.6 v1.80）：豆子够则扣并放行，否则 false（play 侧只落轻提示）。 */
-    private _buyPowerup(type: PowerupType): boolean {
-        const meta = this.meta;
-        if (!meta) return false;
-        return meta.spendCoins(powerupBuyPrice(type));
-    }
-
-    /**
-     * Drive a menu tap in design space (tests/harness without faking pointer
-     * events — mirrors `BeadsGame.tapDesign`). @returns true when consumed.
-     * ⚠ **未解锁作品格 / 越界槽 = `false`**（零热区零事件口径的机械可证面：不被任何控件消费，
-     * 与真输入通道 `_readMenuInput` 走同一个 {@link _dispatchMetaTap}）。
-     */
-    tapMeta(x: number, y: number): boolean {
-        return this._dispatchMetaTap(x, y);
-    }
-
-    /**
-     * 测试 / harness：设置可视窗滚动量（钳位 `[0, settingsScrollLimit()]`，与拖拽路径同口径）。
-     * 滚到底部之后的行（第 6 行起）只有滚动后才在窗内，单测靠它点中这些行。
-     */
-    setSettingsScroll(y: number): void {
-        const max = settingsScrollLimit(this._debugAllowed);
-        this._settingsScroll = y < 0 ? 0 : y > max ? max : y;
-    }
-
-    /** 命中 + 派发的唯一腿（菜单 / overlay 共用）；返回是否被控件消费。 */
-    private _dispatchMetaTap(x: number, y: number): boolean {
-        // `[WXG-T-1116]` 调试面板画在 UiRoot 最后（恒置顶）：菜单腿 tap 先判它，命中即吞。
-        if (this.play.tapDebugPanel(x, y)) return true;
-        // `[WXG-T-1360 · spec §2.6-3]` 任意菜单点击关闭当前通知气泡并写回 seenNoticeMask。
-        if (this._noticeActive !== null) this._dismissMetaNotice();
-        // `[WXG-T-1265]` 命中走门控封装（隐藏态吞公告入口；档位透传 ⇒ 与绘制同表，⛔ 幽灵热区）。
-        const btn = this._hitMetaGated(x, y);
-        if (!btn) return false;
-        return this._applyMetaAction(btn);
-    }
-
-    /**
-     * `[WXG-T-1265]` 命中腿封装（spec §3.4 门控）：与 `hitTestMeta` 同参同缓存，
-     * 唯一差异 = 公告入口隐藏态（开关关 / 空表）时**吞掉** `'open-announcements'` 命中
-     * ⇒ 不登记按下态、不派发、不发事件（绘制腿 `meta-menu` 同闸门 ⇒ 零绘制命令，金样本零漂移）。
-     */
-    private _hitMetaGated(x: number, y: number): MetaButton | null {
-        // `[WXG-T-1335 · P3-C4]` 备料单隐藏腿（spec §3.6）：与 `meta-view.ts` 绘制腿同式——
-        // 逐槽「未领且未完成」位掩码 + `canSwapTaskAd` 总门。
-        const prep = this._dailyPrepCache;
-        const prepCanSwap = prep?.canSwapTaskAd === true;
-        let prepSwapMask = 0;
-        if (prepCanSwap && prep !== null) {
-            const tasks = prep.tasks;
-            for (let i = 0; i < tasks.length && i < 3; i += 1) {
-                const task = tasks[i];
-                if (task !== undefined && !task.claimed && !task.completed) prepSwapMask |= 1 << i;
-            }
-        }
-        // `[WXG-T-1360 · T-Fix-01]` 签到单页兼容门与 `_metaViewData` 同源：未开备料单时
-        // `signinTab = undefined`（视图画 `medium` 单页日历），命中腿必须同参 ⇒ 否则按
-        // `tall` 双页签算热区，L02–L06 玩家点不到「领取 / ✕」且留幽灵热区。
-        const hitSigninTab = !this._progressiveUnlock || this._unlockFlags?.dailyPrepTabVisible === true
-            ? this._signinTab
-            : undefined;
-        // `[WXG-T-1360 · T-Fix-02]` 「工坊研习」页无印章分页器（`stampsTotal = 0` ⇒ totalPages=1）
-        // 与绘制同源，清 `stamps-page-*` 幽灵热区。
-        const hitStampsTotal = this._progressiveUnlock && this._galleryRightTab === 'apprentice'
-            ? 0
-            : (this._stampsCache?.totalCount ?? 16);
-        const btn = hitTestMeta(
-            this._phase.overlay,
-            x,
-            y,
-            this._viewData.anchors,
-            this._settingsScroll,
-            this._debugAllowed,
-            this._viewData.skinConfirmMode ?? 'buy',
-            this._skinsTab,
-            this._skinsPage,
-            hitSigninTab,
-            prepCanSwap,
-            this._galleryTab,
-            this._stampsPage,
-            hitStampsTotal,
-            prepSwapMask,
-            this._powerupUpgradeEnabled,
-        );
-        if (btn !== null && btn.id === 'open-announcements' && !this.announcementsVisible) return null;
-        // `[WXG-T-1360 · spec §2.6-2]` 渐进开启隐藏入口 ⇒ 吞点击（零路由 / 零音效 / 零事件）。
-        if (btn !== null && this._hiddenByProgressive(btn.id)) return null;
-        return btn;
-    }
-
-    /** `[WXG-T-1360]` 当前渐进矩阵下该菜单钮是否隐藏（非渐进 / 未刷新 ⇒ 恒 `false`）。 */
-    private _hiddenByProgressive(id: MetaAction): boolean {
-        if (!this._progressiveUnlock) return false;
-        // `[WXG-T-1360 · T-Fix-02]` 「工坊研习」页无分页器 ⇒ 吞印章翻页幽灵热区。
-        if ((id === 'stamps-page-prev' || id === 'stamps-page-next') && this._galleryRightTab === 'apprentice') {
-            return true;
-        }
-        const f = this._unlockFlags;
-        if (f === undefined) return false;
-        switch (id) {
-            case 'open-gallery': return !f.openGallery;
-            case 'open-signin': return !f.openSignin;
-            case 'open-skins': return !f.openSkins;
-            case 'open-rank': return !f.openRank;
-            case 'open-daily': return !f.openDaily;
-            case 'bot-demo': return !f.botDemo;
-            case 'cat-pet': return !f.catPet;
-            case 'open-levels':
-            case 'carousel-prev':
-            case 'carousel-next':
-            case 'pick-level':
-                return !f.carouselAndLevels;
-            default:
-                return false;
-        }
-    }
+    // #region menu-start-stamina 菜单开局与体力门（委派 beads-shell/menu-start-coordinator.ts；
+    // 下列均为 1 行委派 / 字段透传口，语义与注释见协调器正本）
+    showMenu(): void { this._menuStart.showMenu(); }
+    startGame(): boolean { return this._menuStart.startGame(); }
+    /** 进玩法统一下入口（白盒测试直调探针）。 */
+    private _startLevel(index: number): boolean { return this._menuStart.startLevel(index); }
+    tapMeta(x: number, y: number): boolean { return this._menuStart.tapMeta(x, y); }
+    setSettingsScroll(y: number): void { this._menuStart.setSettingsScroll(y); }
+    private _requestStaminaRefill(): void { this._menuStart.requestStaminaRefill(); }
+    private _materialTrialAdUsable(services: GameServices): boolean { return this._menuStart.materialTrialAdUsable(services); }
+    private _finishMaterialTrialRewarded(): void { this._menuStart.finishMaterialTrialRewarded(); }
+    private _finishMaterialTrialDismissed(): void { this._menuStart.finishMaterialTrialDismissed(); }
+    private _finishMaterialTrialError(): void { this._menuStart.finishMaterialTrialError(); }
+    private _showShellToast(text: string, ttlMs: number, tone: ToastTone): void { this._menuStart.showShellToast(text, ttlMs, tone); }
+    private _readToastState(): UiToastState { return this._menuStart.readToastState(); }
+    private _buyPowerup(type: PowerupType): boolean { return this._menuStart.buyPowerup(type); }
+    private _maybeTriggerNaturalBreakInterstitial(trigger: string): void { this._menuStart.maybeTriggerNaturalBreakInterstitial(trigger); }
+    private get _pacer(): InterstitialPacer { return this._menuStart.pacer; }
+    private _hitMetaGated(x: number, y: number): MetaButton | null { return this._menuStart.hitMetaGated(x, y); }
+    private _hiddenByProgressive(id: MetaAction): boolean { return this._menuStart.hiddenByProgressive(id); }
+    private get _settingsScroll(): number { return this._menuInputView.settingsScroll; }
+    private set _settingsScroll(v: number) { this._menuInputView.settingsScroll = v; }
+    private get _settingsPressInView(): boolean { return this._menuInputView.settingsPressInView; }
+    private set _settingsPressInView(v: boolean) { this._menuInputView.settingsPressInView = v; }
+    private get _settingsDragging(): boolean { return this._menuInputView.settingsDragging; }
+    private set _settingsDragging(v: boolean) { this._menuInputView.settingsDragging = v; }
+    private get _levelsPurpose(): 'play' | 'demo' { return this._menuInputView.levelsPurpose; }
+    private set _levelsPurpose(v: 'play' | 'demo') { this._menuInputView.levelsPurpose = v; }
+    private get _debugUnlockAll(): boolean { return this._menuInputView.debugUnlockAll; }
+    private get _debugInfiniteStamina(): boolean { return this._menuInputView.debugInfiniteStamina; }
+    private _openLevelsFromMenu(purpose?: 'play' | 'demo'): boolean { return this._menuInputView.openLevelsFromMenu(purpose); }
+    private _wallSlotsFor(): readonly number[] { return this._menuInputView.wallSlotsFor(); }
+    private _emitOverlay(open: boolean): void { this._menuInputView.emitOverlay(open); }
     // #endregion
 
     // #region meta-action-dispatch 元动作分派与展厅每日协调器
@@ -2330,263 +1540,39 @@ export class BeadsShell implements Game {
     }
     // #endregion
 
-    // #region progressive-assembly 渐进装配与通知
-    // ───────────────────────────────────── progressive assembly (WXG-T-1360)
-
-    /** `[WXG-T-1360]` 标记渐进投影需重算（事件腿调用；热路径只读缓存引用）。 */
-    private _markProgressiveDirty(): void {
-        this._unlockDirty = true;
-    }
-
-    /** `[WXG-T-1360]` 统计 3★ 关数（备料单 `prep_artisan_1` 解锁过滤输入）。 */
-    private _threeStarCount(): number {
-        const stars = this.play.starsByLevelRaw;
-        let n = 0;
-        for (let i = 0; i < stars.length; i += 1) {
-            if ((stars[i] ?? 0) >= STAR_MAX) n += 1;
-        }
-        return n;
-    }
-
-    /** `[WXG-T-1360]` 只读投影学徒 / 渐进事实（星账 + meta + 会话累计）。 */
-    private _collectProgressiveFacts(): { unlock: ProgressiveUnlockFacts; apprentice: ApprenticeFacts } {
-        const m = this.meta;
-        const stars = this.play.starsByLevelRaw;
-        let cleared = 0;
-        let firstThree = 0;
-        for (let i = 0; i < stars.length; i += 1) {
-            const s = stars[i] ?? 0;
-            if (s > 0) cleared += 1;
-            if (i < 27) firstThree += s;
-        }
-        let bestCombo = 0;
-        const levelCount = this.play.levelCount;
-        for (let i = 0; i < levelCount; i += 1) {
-            const c = this.play.bestComboForLevel(i);
-            if (c > bestCombo) bestCombo = c;
-        }
-        const arc0Boss = (stars[8] ?? 0) > 0;
-        const arc1Boss = (stars[17] ?? 0) > 0;
-        const arc2Boss = (stars[26] ?? 0) > 0;
-        const lastSignin = m?.saveManager.data.signinLastDate ?? '';
-        const today = m?.todayDateKey ?? '';
-        const nextDay = lastSignin !== '' && today !== '' && lastSignin !== today;
-        const unlock: ProgressiveUnlockFacts = {
-            clearedCount: cleared,
-            firstThreeArcsStars: firstThree,
-            coins: m?.coins ?? 0,
-            hasFailedInArc0Opening: this._failedInArc0Opening,
-            usedPowerupCount: this._usedPowerupCount,
-            isNextDayLogin: nextDay,
-            clearedArc0Boss: arc0Boss,
-            clearedArc2Boss: arc2Boss,
-            legacyFullUnlock: !this._progressiveUnlock,
-        };
-        const apprentice: ApprenticeFacts = {
-            clearedCount: cleared,
-            firstThreeArcsStars: firstThree,
-            bestNormalComboStreak: bestCombo,
-            clearedArc0Boss: arc0Boss,
-            clearedArc1Boss: arc1Boss,
-            clearedArc2Boss: arc2Boss,
-            storedRank: m?.apprenticeRank,
-        };
-        return { unlock, apprentice };
-    }
-
-    /** `[WXG-T-1360]` 组装学徒研习只读投影（复用模块级常量，零额外文案分配）。 */
-    private _buildApprenticeStudy(rank: ApprenticeRank, s12HandedOff: boolean): ApprenticeStudyView {
-        return {
-            rank,
-            nextGoal: APPRENTICE_NEXT_GOAL[rank] ?? '',
-            unlockedPerks: APPRENTICE_PERKS_BY_RANK[rank] ?? APPRENTICE_PERKS_BY_RANK[0]!,
-            s12HandedOff,
-        };
-    }
-
-    /** `[WXG-T-1360]` 重算渐进矩阵 / 学徒阶位 / 通知入队（仅事件腿，热路径不调）。 */
-    private _refreshProgressive(): void {
-        const m = this.meta;
-        const facts = this._collectProgressiveFacts();
-        const unlock = resolveProgressiveUnlock(facts.unlock);
-        const transition = resolveApprenticeRank(facts.apprentice);
-        this._unlockFlags = unlock;
-        this._unlockDirty = false;
-        this._apprenticeRank = transition.rank;
-        this._s12HandedOff = transition.s12HandedOff;
-        this._galleryRightTab = unlock.galleryRightTab;
-        this._stampsUnlocked = unlock.stampsUnlocked;
-        this._apprenticeStudy = this._progressiveUnlock
-            ? this._buildApprenticeStudy(transition.rank, transition.s12HandedOff)
-            : null;
-        this._apprenticeSummaryBadge = this._progressiveUnlock && unlock.stampsUnlocked
-            ? `学徒 ${transition.rank} 阶`
-            : '';
-        if (this._progressiveUnlock && m) this._enqueueProgressiveNotices(unlock);
-    }
-
-    /** `[WXG-T-1360 · spec §2.6-3]` 未读功能开启 / S12 横幅 / 道具首赠入队（同 id 幂等去重）。 */
-    private _enqueueProgressiveNotices(unlock: ProgressiveUnlockState): void {
-        const m = this.meta;
-        if (!m) return;
-        const seen = m.seenNoticeMask;
-        if (unlock.openGallery && (seen & NOTICE_BIT.openGallery) === 0) {
-            this._noticeQueue.enqueue({ id: 'unlock:open-gallery', kind: 'feature_unlock', text: '展厅已开启', anchorBtnId: 'open-gallery' });
-        }
-        if (unlock.openSignin && (seen & NOTICE_BIT.openSignin) === 0) {
-            this._noticeQueue.enqueue({ id: 'unlock:open-signin', kind: 'feature_unlock', text: '签到已开启', anchorBtnId: 'open-signin' });
-        }
-        if (unlock.openSkins && (seen & NOTICE_BIT.openSkins) === 0) {
-            this._noticeQueue.enqueue({ id: 'unlock:open-skins', kind: 'feature_unlock', text: '装扮馆已开启', anchorBtnId: 'open-skins' });
-        }
-        if (unlock.botDemo && (seen & NOTICE_BIT.botDemo) === 0) {
-            this._noticeQueue.enqueue({ id: 'unlock:bot-demo', kind: 'feature_unlock', text: '看演示已开启', anchorBtnId: 'bot-demo' });
-        }
-        if (unlock.openRank && (seen & NOTICE_BIT.openRank) === 0) {
-            this._noticeQueue.enqueue({ id: 'unlock:open-rank', kind: 'feature_unlock', text: '好友榜已开启', anchorBtnId: 'open-rank' });
-        }
-        if (unlock.openDaily && (seen & NOTICE_BIT.openDaily) === 0) {
-            this._noticeQueue.enqueue({ id: 'unlock:open-daily', kind: 'feature_unlock', text: '每日挑战已开启', anchorBtnId: 'open-daily' });
-        }
-        if (unlock.stampsUnlocked && (seen & NOTICE_BIT.s12Banner) === 0) {
-            this._noticeQueue.enqueue({ id: 's12:stamp-banner', kind: 's12_stamp_banner', text: '手艺印章开张啦', anchorBtnId: 'open-gallery' });
-        }
-        if (unlock.powerupBarVisible && (seen & NOTICE_BIT.powerupFirstGift) === 0) {
-            this._noticeQueue.enqueue({ id: 'powerup:first-gift', kind: 'powerup_first_gift', text: '道具首赠已到', anchorBtnId: 'start' });
-        }
-    }
-
-    /** `[WXG-T-1360 · spec §2.6-3]` 从单槽队列取 1 条投影为当前气泡（已展示则保持同条）。 */
-    private _pumpMetaNotice(): void {
-        if (!this._progressiveUnlock || !this.meta) {
-            this._noticeActive = null;
-            return;
-        }
-        if (this._noticeActive !== null) return;
-        const next = this._noticeQueue.dequeue();
-        if (next === null) {
-            this._noticeActive = null;
-            return;
-        }
-        const text = typeof next.text === 'string' ? next.text : '';
-        const anchorBtnId = typeof next.anchorBtnId === 'string' ? next.anchorBtnId : '';
-        if (text === '' || anchorBtnId === '') {
-            this._noticeActive = null;
-            return;
-        }
-        this._noticeActive = { id: next.id, kind: next.kind, text, anchorBtnId };
-    }
-
-    /** `[WXG-T-1360 · spec §2.6-3]` 关闭当前通知并写回 `seenNoticeMask`（幂等）。 */
-    private _dismissMetaNotice(): void {
-        const active = this._noticeActive;
-        if (active === null) return;
-        this._noticeActive = null;
-        let bit = 0;
-        switch (active.id) {
-            case 'unlock:open-gallery': bit = NOTICE_BIT.openGallery; break;
-            case 'unlock:open-signin': bit = NOTICE_BIT.openSignin; break;
-            case 'unlock:open-skins': bit = NOTICE_BIT.openSkins; break;
-            case 'unlock:bot-demo': bit = NOTICE_BIT.botDemo; break;
-            case 'unlock:open-rank': bit = NOTICE_BIT.openRank; break;
-            case 'unlock:open-daily': bit = NOTICE_BIT.openDaily; break;
-            case 's12:stamp-banner': bit = NOTICE_BIT.s12Banner; break;
-            case 'powerup:first-gift': bit = NOTICE_BIT.powerupFirstGift; break;
-            default: break;
-        }
-        const m = this.meta;
-        if (bit !== 0 && m) m.setSeenNoticeMask(m.seenNoticeMask | bit);
-    }
-
-    /** `[WXG-T-1360 · spec §2.6-4]` 向对局注入学徒修饰器 / 道具栏 / 引导门 / 已见掩码。 */
-    private _applyApprenticeFlow(): void {
-        const m = this.meta;
-        if (!this._progressiveUnlock || !m) return;
-        const rank = this._apprenticeRank;
-        const handed = this._s12HandedOff;
-        this.play.applyApprenticeFlowModifiers(rank, handed, handed);
-        this.play.setPowerupBarVisible(this._unlockFlags?.powerupBarVisible ?? true);
-        this.play.setInRunGuidesEnabled(true);
-        this.play.setSeenGuideMask(m.seenGuideMask);
-    }
-
-    /** `[WXG-T-1360 · spec §2.6-5]` 渐进开启时 L01–L03 免扣体力（非渐进恒扣）。 */
-    private _shouldChargeStartStamina(levelIndex: number): boolean {
-        if (!this._progressiveUnlock || !this.meta) return true;
-        return this.meta.shouldChargeStartStamina(levelIndex);
-    }
-
-    /** `[WXG-T-1360 · spec §2.6-5]` A00 内低体力一次性茶歇（+2 心，由 MetaState 判门）。 */
-    private _tryApprenticeTeaBreak(levelIndex: number): void {
-        if (!this._progressiveUnlock || !this.meta) return;
-        if (arcIndexOfLevel(levelIndex) === 0) this.meta.tryGrantApprenticeTeaBreak(true);
-    }
-
-    /**
-     * `[WXG-T-1360 · spec §2.6-6]` 结算渐进投影：阶位晋升写盘 + 音效/埋点事件 + 结算四字段。
-     */
-    private _onProgressiveClear(): void {
-        const m = this.meta;
-        if (!m) return;
-        if (!this._progressiveUnlock) {
-            this.play.setClearProgressiveMeta({
-                apprenticeUnlockLine: '',
-                nextTeaserLine: '',
-                skinsShortcutVisible: false,
-                postcardShareVisible: false,
-            });
-            return;
-        }
-        const prevStored = m.apprenticeRank ?? 0;
-        const facts = this._collectProgressiveFacts();
-        const transition = resolveApprenticeRank(facts.apprentice);
-        const unlock = resolveProgressiveUnlock(facts.unlock);
-        this._unlockFlags = unlock;
-        this._unlockDirty = false;
-        this._apprenticeRank = transition.rank;
-        this._s12HandedOff = transition.s12HandedOff;
-        this._galleryRightTab = unlock.galleryRightTab;
-        this._stampsUnlocked = unlock.stampsUnlocked;
-        this._apprenticeStudy = this._buildApprenticeStudy(transition.rank, transition.s12HandedOff);
-        this._apprenticeSummaryBadge = unlock.stampsUnlocked ? `学徒 ${transition.rank} 阶` : '';
-        this._enqueueProgressiveNotices(unlock);
-        const arcIdx = arcIndexOfLevel(this.play.levelIndex);
-        const levelId = this.play.currentLevel ? levelIdOf(this.play.currentLevel) : '';
-        if (transition.promoted) {
-            m.setApprenticeRank(transition.rank);
-            this._services?.events.emit('apprentice:rankup', {
-                fromRank: prevStored,
-                toRank: transition.rank,
-                level: this.play.levelIndex + 1,
-            });
-            this._services?.events.emit('apprentice_rank_up', {
-                fromRank: prevStored,
-                toRank: transition.rank,
-                levelId,
-                early: transition.earlyGraduated,
-            });
-            this._applyApprenticeFlow();
-        }
-        const isBoss = isBossLevelId(this.play.levelIndex + 1);
-        // `[WXG-T-1360 · T-Fix-04]` 与结算「新纪录」印章同源：仅 3★ 且得分 > 0 且破纪录才算新纪录
-        // （禁非 Boss 1★/2★ 首通 `prevBest === 0` 误弹明信片）。
-        const isNewBest =
-            this.play.lastStars >= STAR_MAX
-            && this.play.lastSettleScore > 0
-            && this.play.lastSettleScore > this.play.clearScorePrevBest;
-        this.play.setClearProgressiveMeta({
-            apprenticeUnlockLine: clearApprenticeUnlockText(
-                prevStored,
-                transition.rank,
-                transition.s12HandedOff,
-                arcIdx,
-            ),
-            nextTeaserLine: clearNextTeaserText(facts.apprentice.clearedCount, facts.apprentice.clearedArc0Boss),
-            // 严格仅 `coins >= 150`（与 `unlock.clearSkinsBannerEligible` 同源）。
-            skinsShortcutVisible: m.coins >= 150,
-            postcardShareVisible: isBoss || isNewBest,
-        });
-    }
+    // #region progressive-assembly 渐进装配与过渡（委派 beads-shell/progressive-transition-coordinator.ts；
+    // 下列均为 1 行委派 / 字段透传口，语义与注释见协调器正本）
+    private _markProgressiveDirty(): void { this._progressiveTransition.markProgressiveDirty(); }
+    private _threeStarCount(): number { return this._progressiveTransition.threeStarCount(); }
+    private _refreshProgressive(): void { this._progressiveTransition.refreshProgressive(); }
+    private _pumpMetaNotice(): void { this._progressiveTransition.pumpMetaNotice(); }
+    private _dismissMetaNotice(): void { this._progressiveTransition.dismissMetaNotice(); }
+    private _applyApprenticeFlow(): void { this._progressiveTransition.applyApprenticeFlow(); }
+    private _shouldChargeStartStamina(levelIndex: number): boolean { return this._progressiveTransition.shouldChargeStartStamina(levelIndex); }
+    private _tryApprenticeTeaBreak(levelIndex: number): void { this._progressiveTransition.tryApprenticeTeaBreak(levelIndex); }
+    /** `[WXG-T-1360 · spec §2.6-6]` 结算渐进投影（白盒测试直调探针；实现见协调器）。 */
+    private _onProgressiveClear(): void { this._progressiveTransition.onProgressiveClear(); }
+    private _beginMenuEnter(): void { this._progressiveTransition.beginMenuEnter(); }
+    private _beginLevelsExit(): void { this._progressiveTransition.beginLevelsExit(); }
+    private _cancelPageFx(): void { this._progressiveTransition.cancelPageFx(); }
+    private _menuScrimProgress(): number { return this._progressiveTransition.menuScrimProgress(); }
+    private _phaseScrimProgress(name: PhaseModal): number { return this._progressiveTransition.phaseScrimProgress(name); }
+    private _importFromStudio(): void { this._progressiveTransition.importFromStudio(); }
+    // 以下只读/读写口透传协调器字段（壳层 host 接线与白盒测试零改动）。
+    private get _unlockFlags(): ProgressiveUnlockState | undefined { return this._progressiveTransition.unlockFlags; }
+    private get _unlockDirty(): boolean { return this._progressiveTransition.unlockDirty; }
+    private get _apprenticeRank(): ApprenticeRank { return this._progressiveTransition.apprenticeRank; }
+    private get _galleryRightTab(): GalleryRightTab { return this._progressiveTransition.galleryRightTab; }
+    private get _stampsUnlocked(): boolean { return this._progressiveTransition.stampsUnlocked; }
+    private get _apprenticeStudy(): ApprenticeStudyView | null { return this._progressiveTransition.apprenticeStudy; }
+    private get _apprenticeSummaryBadge(): string { return this._progressiveTransition.apprenticeSummaryBadge; }
+    private set _apprenticeSummaryBadge(v: string) { this._progressiveTransition.apprenticeSummaryBadge = v; }
+    private get _showL09Bubble(): boolean { return this._progressiveTransition.showL09Bubble; }
+    private set _showL09Bubble(v: boolean) { this._progressiveTransition.showL09Bubble = v; }
+    private get _materialTrialPending(): boolean { return this._menuStart.materialTrialPending; }
+    private set _materialTrialPending(v: boolean) { this._menuStart.materialTrialPending = v; }
+    private get _materialTrialStyleId(): string | null { return this._menuStart.materialTrialStyleId; }
+    private set _materialTrialStyleId(v: string | null) { this._menuStart.materialTrialStyleId = v; }
     // #endregion
 
     // #region coordinator-forwarders 白盒探针转发
@@ -2601,546 +1587,9 @@ export class BeadsShell implements Game {
     }
     // #endregion
 
-    // #region menu-transitions-import 菜单过渡与导入
-    /**
-     * `[WXG-T-1220]` 菜单弹窗 Q 弹弹入（ux §5 口径 200ms，`ModalLifecycle` 固定步进，⛔ 不用墙钟）：
-     * `levels` 与其余 9 个弹窗共用一个时钟；打开站点此处先硬复位再起跳——T-Fix-04 ③
-     * 「清选关页淡出残余」口径并入本方法（旧 `_cancelPageFx` 前置调用不再需要）。
-     * D1（reduceMotion）⇒ `open(0)` 同帧完成到 `open` 静息（零缩放纯淡变仍由采样腿兜底）。
-     */
-    private _beginMenuEnter(): void {
-        this._closingLevels = false;
-        this._menuModal.reset();
-        this._menuModal.open(this.play.reduceMotion ? 0 : DIALOG_MOTION.enterMs);
-    }
-
-    /**
-     * `[WXG-T-1220]` 选关页 Q 弹弹出（150ms）：退场终点才离页 + 发关闭事件（期间 overlay
-     * 仍归页、命中路径不变，沿 WXG-T-314 口径）；重按 back 不自套（零副作用）。
-     * reduceMotion 或时钟已静息 ⇒ 同帧 `_finishLevelsClose` 离页。
-     */
-    private _beginLevelsExit(): void {
-        if (this._closingLevels) return;
-        this._closingLevels = true;
-        this._menuModal.close(this.play.reduceMotion ? 0 : DIALOG_MOTION.exitMs);
-        if (this._menuModal.phase === 'closed') this._finishLevelsClose();
-    }
-
-    /** levels 退场终点：真正离页并发关闭事件（唯一允许携带 `closing` 态的 `_emitOverlay(false)` 调用方）。 */
-    private _finishLevelsClose(): void {
-        this._closingLevels = false;
-        this._levelsPurpose = 'play';
-        this._phase.close();
-        this._emitOverlay(false);
-    }
-
-    /**
-     * `[WXG-T-1220]` 菜单遮罩渐变乘子（`PhasePageDrawers.modalScrimProgress` 消费，与面板动效同源）：
-     * 无弹窗 / 后门直压栈未起跳（`phase === 'closed'`）⇒ 恒 1（满浓度，不画空）；
-     * 否则取 Q 弹采样 `scrimAlphaMul`（写 `_menuMotionBuf` 复用槽，热路径零分配）。
-     */
-    private _menuScrimProgress(): number {
-        if (this._phase.overlay === 'none') return 1;
-        if (this._menuModal.phase === 'closed') return 1;
-        return sampleDialogMotion(this._menuModal.phase, this._menuModal.progress,
-            this.play.reduceMotion, this._menuMotionBuf).scrimAlphaMul;
-    }
-
-    /**
-     * `[WXG-T-1222]` 包 3：对局 modal 路由遮罩渐变乘子（`PhasePageDrawers.phaseScrimProgress`
-     * 消费；L6 守卫：只读 `this.play` 快照投影，零反向依赖 `view/` 之外的状态）。
-     * 写 `_phaseMotionBuf` 复用槽，热路径零分配。
-     */
-    private _phaseScrimProgress(name: PhaseModal): number {
-        const s = this.play.snapshot;
-        switch (name) {
-            case 'pause':
-                return sampleDialogMotion(s.panelModalState, s.panelProgress,
-                    s.reduceMotion, this._phaseMotionBuf).scrimAlphaMul;
-            case 'clear':
-                return sampleDialogMotion(s.clearPanelModalState, s.clearPanelProgress,
-                    s.reduceMotion, this._phaseMotionBuf).scrimAlphaMul;
-            case 'fail':
-                return sampleDialogMotion(s.failModalState, s.failProgress,
-                    s.reduceMotion, this._phaseMotionBuf).scrimAlphaMul;
-            case 'sprint-settle':
-                return sampleDialogMotion(s.sprintSettleModalState, s.sprintSettleProgress,
-                    s.reduceMotion, this._phaseMotionBuf).scrimAlphaMul;
-            case 'finish':
-                return sampleDialogMotion(s.finishPanelModalState, s.finishPanelProgress,
-                    s.reduceMotion, this._phaseMotionBuf).scrimAlphaMul;
-            case 'rank':
-                if (s.rankPanel === undefined || s.rankPanel.modalState === 'closed') return 0;
-                return sampleDialogMotion(s.rankPanel.modalState, s.rankPanel.progress,
-                    s.reduceMotion, this._phaseMotionBuf).scrimAlphaMul;
-        }
-    }
-
-    /** 切屏 / 回菜单 / 直进关卡 ⇒ 时钟硬复位静息、清弹出门标（其余 9 弹窗同步出栈口径）。 */
-    private _cancelPageFx(): void {
-        this._closingLevels = false;
-        this._levelsPurpose = 'play';
-        this._menuModal.reset();
-    }
-
-    /**
-     * 推进 Q 弹时钟（`dt` 固定步进秒，⛔ 不用墙钟 ⇒ 金样本可复现）：弹出终点才离页发
-     * 关闭事件；弹入终点不改任何状态（页/弹窗在入口处就已可交互）。
-     */
-    private _stepPageFx(dt: number): void {
-        this._menuModal.update(dt * 1000);
-        if (this._closingLevels && this._menuModal.phase === 'closed') {
-            this._finishLevelsClose();
-        }
-    }
-
-    /**
-     * 一键导入（WXG-T-179 调试）：拉取服务最新一条结果 → 校验转形 → 追加进关表并直接入局。
-     * 不走扣心闸门（调试通道，不污染 §3.14 体力语义）；结果经 `meta:studio-import` 事件回报告知 UI。
-     */
-    private _importFromStudio(): void {
-        const studio = this._studio;
-        if (!studio || this._studioBusy) return;
-        this._studioBusy = true;
-        const events = this._services?.events;
-        const done = (ok: boolean, detail: string): void => {
-            this._studioBusy = false;
-            // 失败不得只进事件（无 UI 监听 ⇒ 静默）；console 是调试通道的最低反馈（WXG-T-179）。
-            console.info(`[studio] ${ok ? '导入成功' : '导入失败'}：${detail}`);
-            events?.emit('meta:studio-import', { ok, detail });
-        };
-        const get: HttpGet =
-            this._services?.httpGet ??
-            studio.get ??
-            ((url: string): Promise<unknown> =>
-                (globalThis as unknown as { fetch: (u: string) => Promise<{ json(): Promise<unknown> }> }).fetch(url).then((r) => r.json()));
-        importLatest(studio.baseUrl, get).then(
-            (outcome) => {
-                if (!outcome.ok || !outcome.level) return done(false, outcome.errors[0] ?? '导入失败');
-                const errs = this.play.importLevel(outcome.level);
-                if (errs.length) return done(false, errs[0] ?? '校验失败');
-                this._phase.resetTo('play');
-                this._cancelPageFx();
-                this._emitOverlay(false);
-                done(true, outcome.level.name);
-            },
-            (e: unknown) => done(false, String((e as { message?: string })?.message ?? e)),
-        );
-    }
-    // #endregion
-
-    // #region menu-input-view 菜单输入与视图数据
-    private _readMenuInput(): void {
-        const services = this._services;
-        if (!services) return;
-        const snap = services.input.snapshot;
-        services.viewport.screenToDesign(this._pointer, snap.x, snap.y);
-        // `[WXG-T-1116]` 调试面板 = 恒置顶 UI：菜单真输入通道也要先判它（与 `_dispatchMetaTap`
-        // 同语义，命中即吞）——否则面板矩形不在 `hitTestMeta` 按钮表内 ⇒ 按下登记 null、
-        // 抬起提交门（`_commitMenuPress` 无登记早退）零派发，菜单相位点击面板永无反应。
-        if (snap.justDown && this.play.tapDebugPanel(this._pointer.x, this._pointer.y)) return;
-        // `[WXG-T-432]` 好友榜面板 = 模态：占用期菜单输入全拦，只处理面板按钮的按下/抬起同点派发。
-        // `[WXG-T-442]` 占用判据不能只看 `visible`：退场那 150ms（`PANEL_OUT_MS`）里面板仍可见、
-        // 但已 `!interactive` ⇒ 旧判据把整屏输入一起吞，「返回」后立刻点「好友榜」有概率点不上
-        // （要等退场走完重按）。现改成「接受点击 **或** 落在面板静态边界内」：板外的连点放行
-        // （入口可重开，`ModalLifecycle.open` 从 closing 反向续走），板内的余震仍吞 —— 否则
-        // 「返回」位置连点会穿到下方橱窗 = 误进选关页。
-        if (
-            this.play.rankOpen &&
-            (this.play.rankInteractive || this.play.rankContains(this._pointer.x, this._pointer.y))
-        ) {
-            if (snap.justDown) {
-                this._rankPress = this.play.hitRank(this._pointer.x, this._pointer.y);
-                if (this._rankPress === null && this.play.rankInteractive && !this.play.rankContains(this._pointer.x, this._pointer.y)) {
-                    this._rankPress = 'close';
-                }
-                // `[WXG-T-445]` 面板打开期同样留探针（看「点在哪 / 有没有被面板吃掉」）。
-                this._tapTrace = {
-                    x: this._pointer.x,
-                    y: this._pointer.y,
-                    label: this._rankPress ? `rank:${this._rankPress}` : 'rank:MISS',
-                };
-            }
-            this._menuPress = null;
-            this._viewData.pressed = null;
-            if (!snap.isDown) {
-                const press = this._rankPress;
-                this._rankPress = null;
-                const hit = this.play.hitRank(this._pointer.x, this._pointer.y);
-                if (press && (hit === press || (press === 'close' && !this.play.rankContains(this._pointer.x, this._pointer.y)))) {
-                    this.play.tapRank(press);
-                }
-            }
-            return;
-        }
-        this._rankPress = null;
-        // `[WXG-T-935]` 设置可视窗拖拽滚动：按下只登记起点，纵向位移超 tap-slop 才接管
-        // （→ 取消按钮提交门）；松手结束手势、不派发按钮。
-        if (this._phase.overlay === 'settings') {
-            if (snap.justDown) {
-                const vp = settingsViewport();
-                this._settingsPressInView = inBox(vp, this._pointer.x, this._pointer.y);
-                this._settingsDragStartY = this._pointer.y;
-                this._settingsDragStartScroll = this._settingsScroll;
-                this._settingsDragging = false;
-            } else if (this._settingsPressInView && snap.isDown) {
-                const scale = this._services?.viewport.fit.scale ?? 1;
-                const slop = Math.round(TAP_SLOP_CSS / scale);
-                const dy = this._pointer.y - this._settingsDragStartY;
-                if (!this._settingsDragging && Math.abs(dy) > slop) {
-                    this._settingsDragging = true;
-                    this._menuPress = null;
-                    this._viewData.pressed = null;
-                }
-                if (this._settingsDragging) {
-                    const max = settingsScrollLimit(this._debugAllowed);
-                    const next = this._settingsDragStartScroll + dy;
-                    this._settingsScroll = next < 0 ? 0 : next > max ? max : next;
-                }
-            }
-            if (!snap.isDown) {
-                this._settingsPressInView = false;
-                if (this._settingsDragging) {
-                    this._settingsDragging = false;
-                    this._menuPress = null;
-                    this._viewData.pressed = null;
-                    // `[ADR-0037]` 不吸附整行：滚动停在手指停下的位置，半露行由裁切渲染
-                    // （`settings-content` 只跳过完全在窗外的行）。
-                    return;
-                }
-            }
-        } else {
-            this._settingsPressInView = false;
-            this._settingsDragging = false;
-        }
-        if (snap.justDown) {
-            // `[WXG-T-1360 · T-Fix-02]` 生产真输入链同口径关闭回厅通知气泡并写回 seenNoticeMask
-            // （K-038：测试钩子 `_dispatchMetaTap` 之外，真机/Harness 也必须能关掉猫爪气泡）。
-            if (this._noticeActive !== null) this._dismissMetaNotice();
-            const btn = this._hitMetaGated(this._pointer.x, this._pointer.y);
-            // `[WXG-T-445]` 记下「判定到的点 + 吃这颗点的钮」，Debug 开时画成十字探针。
-            this._tapTrace = { x: this._pointer.x, y: this._pointer.y, label: btn ? btn.id : 'MISS' };
-            if (btn?.id === 'open-levels' && this._phase.overlay === 'none') {
-                // 点在玻璃上先记下来，松手再决定是点按还是翻页。
-                this._menu.press(this._pointer.x, this._pointer.y, this._clock());
-            } else {
-                this._menuPress = btn; // 抬起提交门：按下不派发，只登记（未命中任何钮 = null）
-            }
-        } else if (this._menu.glass && snap.isDown) {
-            this._menu.move(this._pointer.x, this._pointer.y, this._clock());
-        }
-        if (!snap.isDown) {
-            // 抬起帧：先结玻璃手势，再结按钮提交门（旧写法在此提前 return ⇒ 一固定步内的
-            // down+up（WXG-T-170 真机亚帧快点击）被整段吞掉，本序顺带补上）。
-            if (this._menu.glass) this._releaseGlass();
-            this._commitMenuPress();
-            this._viewData.pressed = null;
-            return;
-        }
-        // 拖玻璃时不点亮滑过的别的钮。
-        this._viewData.pressed = this._menu.dragging
-            ? null
-            : this._hitMetaGated(this._pointer.x, this._pointer.y);
-    }
-
-    /**
-     * 抬起提交门的抬起腿（WXG-T-295）：抬起点仍命中**同一颗钮**（id + slot）才按旧腿派发；
-     * 拖出热区 / 换钮 ⇒ 静默取消（零事件、零扣心、不发 `meta:overlay`）。无论提交或取消都清登记。
-     */
-    private _commitMenuPress(): void {
-        const press = this._menuPress;
-        this._menuPress = null;
-        if (!press) return;
-        const hit = this._hitMetaGated(this._pointer.x, this._pointer.y);
-        if (hit && hit.id === press.id && hit.slot === press.slot) {
-            this._applyMetaAction(hit);
-            return;
-        }
-        // `[WXG-T-443]` 抬起容差：手指在按下→抬起间下飘出框（88 高钮 ≡ 44 css px）时，旧口径
-        // 静默取消 ⇒ 用户「向下点一点就不响应」。只对**已登记的那颗钮**外扩容差再判一次；
-        // `[WXG-T-450]` 容差改**屏幕尺度**（`TAP_SLOP_CSS` css px）：真机手感按手指实际位移量定，
-        // 各档屏宽恒定 —— design = css / fit.scale（`screenToDesign` 同式），375 宽机 12 css ⇒ 24 设计。
-        // ⛔ 不跨钮命中（换了钮 / 拖到别的钮上仍取消，零事件零扣心）。
-        const scale = this._services?.viewport.fit.scale ?? 1;
-        const slop = Math.round(TAP_SLOP_CSS / scale);
-        if (inBox(press.box, this._pointer.x, this._pointer.y, slop)) this._applyMetaAction(press);
-    }
-
-    /** 松手：点按 ⇒ 进选关；拖动 ⇒ 翻页 / 回弹已在 Presenter 内启动。 */
-    private _releaseGlass(): void {
-        if (this._menu.release(this._clock()) !== 'open') return;
-        this._openLevelsFromMenu(); // EP13-S2：与 `open-levels` 两入口同源同闸
-    }
-
-    /**
-     * `[WXG-T-919]` 菜单 → 选关页的**唯一闸门**（钮提交门 / 玻璃手势两入口共用）。
-     * 用户 2026-11-12 令「首页锁状态是不能点击进入选关页面的」⇒ 在 R13（空橱窗零事件）之外，
-     * 再挡**章门票未达成**（`arcTicketOpen === false`，即木牌仍挂 N/M 只读件的那一态）：
-     * 锁态已由锁图占位 + 木牌「未开启」+ 常驻进度件完整告知，⛔ 为「浏览」开放一个什么都做不了的页
-     * （改判 R14；旧口径「浏览合法」划线留档于 `arc-level-select-spec §4`）。
-     * ⚠ 选关页内格级闸门（R15 / `pick-level`）保留 = **第二层防御**（页内进度可能随时推进）。
-     * @returns false = 零事件（不切 overlay、不发事件、零扣心、不翻页）。
-     */
-    private _openLevelsFromMenu(purpose: 'play' | 'demo' = 'play'): boolean {
-        // EP13-S4 · R13：末页空橱窗无大关实体 ⇒ 零事件。
-        if (this._menu.offset >= ARC_OPEN_MAX) return false;
-        // S-4：入口闸门 = 门票成立 ∨ 推进位已越过章首（首章恒真）；⛔ 每帧算，只在此刻算。
-        this._proj.refreshArcGate(this._menu.offset);
-        if (!this._viewData.arcTicketOpen) {
-            // `[WXG-T-1349 · spec §3.5]` 门票拦截归因埋点（零事件闸门不变 ⇒ 仍不切 overlay）；
-            // `arcStarGot/Need` = `refreshArcGate` 刚刷的只读告知值（未开告知态 ⇒ 0）。
-            this._services?.events.emit('arc_gate_blocked', {
-                arc: this._menu.offset,
-                purpose,
-                starGot: this._viewData.arcStarGot ?? 0,
-                starNeed: this._viewData.arcStarNeed ?? 0,
-            });
-            return false;
-        }
-        this._levelsPurpose = purpose;
-        this._phase.openLevels(this._menu.offset);
-        this._emitOverlay(true);
-        this._beginMenuEnter();
-        return true;
-    }
-
-    /**
-     * 作品墙陈列序（`[WXG-T-1193]` 缓存与重建已下沉 {@link MenuProjection.wallSlotsFor}）：
-     * 本壳只算门票重算口径页（菜单态 = 橱窗当前页，选关态 = `levelsArc`，WXG-T-490 裁定）。
-     */
-    private _wallSlotsFor(): readonly number[] {
-        return this._proj.wallSlotsFor(this._phase.levelsArc,
-            this._phase.overlay === 'none' ? this._menu.offset : this._phase.levelsArc);
-    }
-
-    /** `slot → 关卡引用`（先走 {@link _wallSlotsFor} 的同批重建，再取缓存引用 ⇒ 每帧零分配）。 */
-    private _wallLevelsFor(): readonly (BeadsLevelRaw | undefined)[] {
-        return this._proj.wallLevelsFor(this._phase.levelsArc,
-            this._phase.overlay === 'none' ? this._menu.offset : this._phase.levelsArc);
-    }
-
-    /**
-     * `[WXG-T-920]` **有效解锁前沿 = 「解锁」的唯一判据**已下沉
-     * {@link MenuProjection.unlockedFrontier}（入口闸 / 三态 / 陈列 / 高亮 / 选关格全读那一处）。
-     */
-    private get _debugUnlockAll(): boolean {
-        return this._debugAllowed && this.play.debugPlaytest;
-    }
-
-    private get _debugInfiniteStamina(): boolean {
-        return this._debugAllowed && this.play.debugPlaytest;
-    }
-
-    private _metaViewData(): MetaViewData {
-        const v = this._viewData;
-        const m = this.meta;
-        // `[WXG-T-1190]` 每日投影：每帧只比一次日期键（跨日才重算选图/难度，热路径零重算）。
-        this._galleryDaily.refreshDaily(false);
-        // `[WXG-T-1360]` 渐进投影仅在事件腿置脏后重算（热路径只读引用）。
-        if (this._progressiveUnlock && this._unlockDirty) this._refreshProgressive();
-        // `[WXG-T-1265]` 公告 / 昵称投影：只读缓存引用与快照 getter，每帧零分配（⛔ 不 slice/重算）。
-        v.announcements = this._cachedVisibleAnnouncements;
-        v.announcementsVisible = this.announcementsVisible;
-        v.nickname = m ? m.nickname : '';
-        v.stamina = m ? m.stamina : 0;
-        v.staminaMax = m ? m.staminaMax : 0;
-        // `[WXG-T-1268]` 空位（未配 stamina-refill）⇒ 弹窗屏蔽看视频提示与广告入口（`heartAdUsable=false`），
-        // 玩家只看到恢复倒计时；真位回填后自动恢复广告行与可领钮。
-        const heartAdUsable = isPlacementAdUsable(this._services, BEADS_AD_PLACEMENTS.staminaRefill);
-        v.heartAdUsable = heartAdUsable;
-        // §3.14 v1.99：心条只出 `cur/max`（旧「未满心时追 ▶N 日限尾段」已废）；本字段仅留作只读快照。
-        v.heartAdsLeft = m && heartAdUsable ? m.heartAdsLeft : 0;
-        v.staminaNextRegenSec = m ? Math.ceil(m.nextHeartMs / 1000) : 0;
-        // `[WXG-T-1191]` 装扮馆试用钮投影（日限余量 + 现役试用珠面 ⇒ 禁用态判据，§3.4.2）。
-        v.materialTrialAdsLeft = m ? m.materialTrialAdsLeft : 0;
-        v.trialBeadStyle = this.play.trialBeadStyle;
-        v.coins = m ? m.coins : 0;
-        v.overlay = this._phase.overlay;
-        // `[WXG-T-935]` 设置可视窗滚动量（绘制与命中同读本字段）。
-        v.settingsScroll = this._settingsScroll;
-        // `[WXG-T-1331]` 装扮馆双页签 / 页码（纯 UI 瞬态只读投影）。
-        v.skinsTab = this._skinsTab;
-        v.skinsPage = this._skinsPage;
-        // `[WXG-T-1362]` 道具升级兼容门只读投影（门关恒 false；等级直读 meta 预分配引用）。
-        v.powerupUpgradeEnabled = this._powerupUpgradeEnabled;
-        v.powerupLevels = this._powerupUpgradeEnabled && m ? m.powerupLevels : undefined;
-        // UI-42 前置（WXG-T-314）：选关页不透明度（淡入 ease-out、淡出 ease-in；静息 = undefined）。
-        // `[WXG-T-1220]` 退役：动效投影改走 `modalState`/`modalProgress`（绘制与遮罩单源）。
-        // 测试后门绕过 `_beginMenuEnter` 直压栈（`phase === 'closed'`）⇒ 回退 `'open'/1` 稳态（不画空）。
-        if (this._phase.overlay === 'none') {
-            v.modalState = undefined;
-            v.modalProgress = undefined;
-        } else if (this._menuModal.phase === 'closed') {
-            v.modalState = 'open';
-            v.modalProgress = 1;
-        } else {
-            v.modalState = this._menuModal.phase;
-            v.modalProgress = this._menuModal.progress;
-        }
-        // `[WXG-T-340]` 选关页空带大关名（§11.4：与墙同源 = `levelsArc` 的大关 title；⛔ 不借 boss 关派生 title）。
-        v.chapterTitle = ARCS[this._phase.levelsArc]?.title;
-        v.signinDay = m ? m.signinDay : 0;
-        v.canClaim = m ? m.canClaim : false;
-        v.bgmMuted = this.play.bgmMuted;
-        v.sfxMuted = this.play.sfxMuted;
-        v.reduceMotion = this.play.reduceMotion;
-        v.largeText = this.play.largeText;
-        v.vibrate = this.play.vibrateOn;
-        if (v.debugPlaytest !== this.play.debugPlaytest) {
-            this._proj.refreshArcGate(this._menu.offset);
-        }
-        v.debugInfo = this.play.debugInfo;
-        v.debugGuides = this.play.debugGuides;
-        v.debugPlaytest = this.play.debugPlaytest;
-        v.debugAllowed = this._debugAllowed;
-        // `[WXG-T-445]` 触点探针只在 Debug 开时外发（关 ⇒ 字段缺省 ⇒ 渲染层零指令）。
-        v.tapTrace = this.play.debugGuides ? this._tapTrace : undefined;
-        // [WXG-T-434] E4 幽灵符号开关回显（暂停面板行5 与盘面渲染共读同一 getter）。
-        v.ghostSymbol = this.play.ghostSymbol;
-        // [WXG-T-1151 DEC-2] 智能续选开关回显（设置弹窗行共读同一 getter）。
-        v.smartAutoSelect = this.play.smartAutoSelect;
-        // EP11-S5 行4 两钮回显（与暂停面板共读同一对 getter ⇒ 两入口恒一致）。
-        v.beadStyle = this.play.beadStyle;
-        v.beadSize = this.play.beadSize;
-        // EP12-S8 皮肤钮回显（同一 getter 单源）。
-        v.skinId = this.play.skinId;
-        // `[WXG-T-1357]` 光效托盘主题与 S12 良工 9 折券余额投影（每帧只读，零分配）。
-        v.vfxThemeId = this.play.vfxThemeId;
-        v.stampDiscountTickets = m ? m.stampDiscountTickets : 0;
-        // 选关屏数据（均只读引用，零分配）。
-        v.levelCount = this.play.levelCount;
-        // `[WXG-T-912]` 选关高亮 = **解锁范围内第一个 0 星关**（用户令，2026-11-12 由 T-911「最高解锁关」改口径）。
-        // 判例（用户截图）：「L1/L2 已得星、L3 未打 ⇒ 应高亮第三关」；⛔ 不跟最后载入关（`play.levelIndex`）
-        // ——玩家回放旧关后回菜单时载入关会停在旧关，高亮若跟它走就漂回已通关。
-        // 全通（解锁范围内均 ≥1 星）⇒ 回落最高解锁关（进度前沿），保证全通态仍有高亮。
-        // 只读星账原始引用 + 解锁位，≤关卡数整数比较、零分配（热路径）。
-        const stars = this.play.starsByLevelRaw;
-        // `[WXG-T-920]` 解锁 = `_unlockedFrontier`（门票成立 ⇒ 章首必已解锁）：高亮/墙格同源。
-        const unlocked = Math.max(0, Math.min(this._proj.unlockedFrontier(this._phase.levelsArc), this.play.levelCount));
-        let current = unlocked > 0 ? unlocked - 1 : 0;
-        for (let i = 0; i < unlocked; i += 1) {
-            if ((stars[i] ?? 0) === 0) {
-                current = i;
-                break;
-            }
-        }
-        v.currentLevelIndex = current;
-        v.maxUnlockedLevel = this._proj.unlockedFrontier(this._phase.levelsArc);
-        v.starsByLevel = stars;
-        // 陈列序映射：只读引用缓存表（每帧零分配）。
-        v.wallSlots = this._wallSlotsFor();
-        // 槽位 → 关卡引用（同一缓存批，T-2B 缩略聚合的只读入口）。
-        v.wallLevels = this._wallLevelsFor();
-        // `[WXG-T-1179]` 槽位 → 难/超难角标（同一缓存批，按引用投影）。
-        v.wallTierBadges = this._proj.wallTierBadges;
-        // 走马灯 = **大关页**（EP13-S4，C-2 ③⑤；Q16 = 甲）：展品 = 该大关收尾关（boss）的
-        // **珠面缩略**（`_arcBossLevel`，2026-11-20 用户令取消 boss 纹理展示），
-        // 三态 = `ARCS[页].levelRefs` 归约（判据见 {@link _arcState}）。
-        // 末页 `ARC_OPEN_MAX` = 空橱窗（无大关实体 ⇒ 点图零事件，R13）。
-        const off = this._menu.offset;
-        const soon = off >= ARC_OPEN_MAX;
-        v.carouselComingSoon = soon;
-        // `[BD-62]` 边界可见性：与 `nudge` 的 clamp 同语义（首张无上一可翻、末张无下一可翻）。
-        // ⇒ 视图不再画越界那一侧的箭头（旧行为 = 两端一直画，点了无反应）。
-        v.carouselFirst = off <= 0;
-        v.carouselLast = off >= this._menu.pages - 1;
-        // `[WXG-T-490]` 起点页投影（条 4）：离开起点页 ⇒ 主钮文案走浏览态、艺术字切图让位文字腿。
-        // 每次两 int 比较（零分配）；关号直读 `currentLevel.id`（装配下标 + 1，与关序显示同轴）。
-        v.carouselOnStartPage = off === this._proj.startArcPage();
-        v.startLevelSeq = this.play.currentLevel.id;
-        // `[WXG-T-913]` 陈列关 = 本大关解锁内第一个 0 星关（推关态展示「正在推的那一关」）；
-        // 大关全通 / 未解锁 ⇒ 回落 boss。橱窗展品 = 本大关 boss 关珠面缩略（`[2026-11-20]`
-        // 用户令：取消 boss 纹理展示），与木牌陈列关解耦；陈列 boss 时木牌回落 `lv.title`。
-        const showcase = soon ? undefined : this._proj.arcShowcaseLevel(off);
-        v.carouselLevel = showcase;
-        v.carouselTitle = showcase !== undefined && showcase !== this._proj.arcBossLevel(off)
-            ? ARCS[off]?.title
-            : undefined;
-        // `[WXG-T-914]` 没有在推的关（陈列回落 boss）⇒ 第二行改状态词（已通关 / 未开启）。
-        v.carouselSeqLabel = soon ? undefined : this._proj.arcSeqLabel(off, 0);
-        v.carouselState = soon ? undefined : this._proj.arcState(off);
-        v.carouselArtLevel = soon ? undefined : this._proj.arcBossLevel(off);
-        v.carouselProgress = soon ? 0 : this._proj.arcProgress(off);
-        v.carouselDx = this._menu.dx;
-        v.carouselT = this._menu.t;
-        const sign = this._menu.peerSign();
-        const pi = off + sign;
-        const peerSoon = sign !== 0 && pi === ARC_OPEN_MAX;
-        const peerPage = sign !== 0 && pi >= 0 && pi < ARC_OPEN_MAX ? pi : -1;
-        v.carouselPeerComingSoon = peerSoon;
-        v.carouselPeerSign = sign === 0 ? undefined : sign;
-        if (peerPage < 0) {
-            v.carouselPeer = undefined;
-            v.carouselPeerTitle = undefined;
-            v.carouselPeerSeqLabel = undefined;
-            v.carouselPeerState = undefined;
-            v.carouselPeerArtLevel = undefined;
-            v.carouselPeerProgress = 0;
-        } else {
-            const peerShowcase = this._proj.arcShowcaseLevel(peerPage);
-            v.carouselPeer = peerShowcase;
-            v.carouselPeerTitle = peerShowcase !== undefined && peerShowcase !== this._proj.arcBossLevel(peerPage)
-                ? ARCS[peerPage]?.title
-                : undefined;
-            v.carouselPeerSeqLabel = this._proj.arcSeqLabel(peerPage, 1);
-            v.carouselPeerState = this._proj.arcState(peerPage);
-            v.carouselPeerArtLevel = this._proj.arcBossLevel(peerPage);
-            v.carouselPeerProgress = this._proj.arcProgress(peerPage);
-        }
-        v.studioEnabled = this._studio !== undefined;
-        // `[WXG-T-432]` 好友榜面板（复用视图对象，零分配）。
-        v.rank = this.play.rankOpen ? this.play.rankView() : undefined;
-        // `[WXG-T-470/471/472]` 批 1 派生投影：遍历 starsByLevel（只读引用，零分配），
-        // 返回 number，不改数组 —— 热路径零分配纪律。
-        let ts = 0;
-        let cc = 0;
-        for (let i = 0; i < v.starsByLevel.length; i++) {
-            const s = v.starsByLevel[i] ?? 0;
-            ts += s;
-            if (s > 0) cc++;
-        }
-        v.totalStars = ts;
-        v.clearedCount = cc;
-        // `[WXG-T-1335 · P3-C4]` 咪豆每帧就地投影（复用写槽零分配；⛔ 无控制器 ⇒ 字段缺省，
-        // 绘制腿 `shopCat === undefined` 零指令）+ 双页签瞬态只读引用赋值。
-        const catCtrl = this._catCtrl;
-        if (catCtrl) {
-            const arg = this._catProjArg;
-            arg.canPetRewardToday = m ? m.canPetCatRewardToday : true;
-            arg.accessoryId = m?.catAccessoryId ?? null;
-            arg.styleSet = m?.catStyleSet ?? SHOP_CAT_DEFAULT_STYLE_SET;
-            v.shopCat = catCtrl.project(arg);
-            v.shopCatTimeSec = this._catTimeSec;
-            v.catStyleSet = arg.styleSet;
-        } else {
-            v.shopCat = undefined;
-            v.catStyleSet = undefined;
-        }
-        // `[WXG-T-1360 · spec §2.3-4]` 渐进开启且备料单未解锁 ⇒ 保持 undefined（单页日历兼容门）。
-        const showPrep = !this._progressiveUnlock || this._unlockFlags?.dailyPrepTabVisible === true;
-        v.signinTab = showPrep ? this._signinTab : undefined;
-        v.dailyPrep = showPrep ? (this._dailyPrepCache ?? undefined) : undefined;
-        v.galleryTab = this._galleryTab;
-        v.stamps = this._stampsCache ?? undefined;
-        v.stampsPage = this._stampsPage;
-        // `[WXG-T-1360 · spec §2.3]` 渐进 UI 只读投影（缺省 / 关闭 ⇒ 逐指令保持旧版）。
-        v.progressiveUnlock = this._progressiveUnlock;
-        v.unlockFlags = this._progressiveUnlock ? this._unlockFlags : undefined;
-        v.activeMetaNotice = this._progressiveUnlock ? this._noticeActive : null;
-        v.galleryRightTab = this._progressiveUnlock ? this._galleryRightTab : 'stamps';
-        v.apprenticeStudy = this._progressiveUnlock ? this._apprenticeStudy : null;
-        v.showL09StampsTransitionBubble = this._progressiveUnlock
-            && this._showL09Bubble
-            && this._galleryTab === 'stamps';
-        v.apprenticeSummaryBadge = this._progressiveUnlock ? this._apprenticeSummaryBadge : '';
-        return v;
-    }
-
-    private _emitOverlay(open: boolean): void {
-        // `[WXG-T-1220]` 关闭事件 = 弹窗出栈 ⇒ 时钟同帧收口（9 弹窗同步关契约；levels 弹出终点经此幂等复位）。
-        if (!open) this._menuModal.reset();
-        this._services?.events.emit('meta:overlay', { open, name: open ? this._phase.overlay : 'none' });
-    }
+    // #region menu-input-view 输入与视图（委派 beads-shell/menu-input-view-coordinator.ts）
+    /** 菜单视图数据组装（白盒测试直调探针；实现见协调器）。 */
+    private _metaViewData(): MetaViewData { return this._menuInputView.metaViewData(); }
     // #endregion
 }
 

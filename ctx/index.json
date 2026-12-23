@@ -168709,7 +168709,7 @@
       "path": "production/specs/beads-refactor-wave-c4-r2b-shell-menu-lifecycle/checklist.md",
       "tokens": 661,
       "lines": 27,
-      "sha256": "6a52656a2c206a6d58bbd63d3b0770de14fb85ce1b792b0b361becbadfa6afc2",
+      "sha256": "cd1bff569ee40b7bd9f7bcaf6916cea5236a0c0e30232b92e3c87f53ff74e07b",
       "tier": "normal",
       "sections": [
         {
@@ -168734,7 +168734,7 @@
           "startLine": 6,
           "endLine": 9,
           "tokens": 142,
-          "summary": "[ ] 仅新增 game/beads-shell/{menu-start-coordinator,menu-input-",
+          "summary": "[x] 仅新增 game/beads-shell/{menu-start-coordinator,menu-input-",
           "keywords": [
             "game",
             "beads",
@@ -168750,7 +168750,7 @@
           "startLine": 10,
           "endLine": 15,
           "tokens": 160,
-          "summary": "[ ] beads-shell.ts <= 1,750L、menu-start <= 460L、menu-input-v",
+          "summary": "[x] beads-shell.ts <= 1,750L、menu-start <= 460L、menu-input-v",
           "keywords": [
             "beads",
             "shell",
@@ -168766,7 +168766,7 @@
           "startLine": 16,
           "endLine": 22,
           "tokens": 105,
-          "summary": "[ ] analyze-beads-arch.mjs --json：cycles.length === 0、零 R-1-",
+          "summary": "[x] analyze-beads-arch.mjs --json：cycles.length === 0、零 R-1-",
           "keywords": [
             "analyze",
             "beads",
@@ -169029,7 +169029,7 @@
       "path": "production/specs/beads-refactor-wave-c4-r2b-shell-menu-lifecycle/tasks.md",
       "tokens": 964,
       "lines": 32,
-      "sha256": "6643acefe4093241aac66b58b5b33a9f56caec4057a144ea0b25374f6cf23198",
+      "sha256": "39f089a0125df376ddc32e0c71b4bea26fb308880ddd79c181ba2dc56ed2fd6c",
       "tier": "normal",
       "sections": [
         {
@@ -169054,7 +169054,7 @@
           "startLine": 10,
           "endLine": 29,
           "tokens": 584,
-          "summary": "[ ] T1：新增 4 个单向协调模块（均零反引、零同级互引、零 .sort(、零 RNG、零禁词）",
+          "summary": "[x] T1：新增 4 个单向协调模块（均零反引、零同级互引、零 .sort(、零 RNG、零禁词）",
           "keywords": [
             "sort",
             "RNG",

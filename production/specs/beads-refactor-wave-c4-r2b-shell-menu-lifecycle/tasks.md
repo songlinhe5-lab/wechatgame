@@ -9,23 +9,23 @@
 
 ## 执行步骤
 
-- [ ] **T1**：新增 4 个单向协调模块（均零反引、零同级互引、零 `.sort(`、零 RNG、零禁词）
+- [x] **T1**：新增 4 个单向协调模块（均零反引、零同级互引、零 `.sort(`、零 RNG、零禁词）
   - `games/beads/src/game/beads-shell/menu-start-coordinator.ts`（`<= 460` 行）
   - `games/beads/src/game/beads-shell/menu-input-view-coordinator.ts`（`<= 480` 行）
   - `games/beads/src/game/beads-shell/progressive-transition-coordinator.ts`（`<= 450` 行）
   - `games/beads/src/game/beads-shell/shell-init-coordinator.ts`（`<= 430` 行）
-- [ ] **T2**：清理 `WXG-T-1387` P2-1
+- [x] **T2**：清理 `WXG-T-1387` P2-1
   - 删除 `games/beads/src/game/beads-shell/meta-action-coordinator.ts` L41–42 重复声明的 `finishMaterialTrialRewarded/Dismissed/Error` 行（仅此 1 行）。
-- [ ] **T3**：瘦身接线 `games/beads/src/game/beads-shell.ts`（目标 `<= 1,750L`）
+- [x] **T3**：瘦身接线 `games/beads/src/game/beads-shell.ts`（目标 `<= 1,750L`）
   - 构造期一次性装配 4 个新协调器；`init(services)` 与对应方法改 1 行委派。
   - 保留 `PhaseRouteBinder` / 唯一 `buildMetaView(` / 唯一 `renderPlayPage(` / `_uiRoot.draw` / `btn.slot` / 唯一 `applySettingsAction(` / `_metaViewData` / `_onProgressiveClear` / `_refreshDailyPrep` / `_evaluateAndUnlockStamps` 及既有白盒字段。
-- [ ] **T4**：同步镜像与验证门禁
+- [x] **T4**：同步镜像与验证门禁
   - `pnpm run framework:sync`
   - `node tools/scripts/analyze-beads-arch.mjs --json`（核验 `cycles.length === 0`、零 `R-1-child-to-host`、零同级互引、行数达标）
   - `pnpm run typecheck && pnpm run check:arch && pnpm run check:es5spread && pnpm run framework:sync:check`
   - `pnpm --filter @wxgame/beads exec vitest run tests/beads-shell.test.ts tests/meta-menu-wall.test.ts tests/bead-style-settings.test.ts tests/skin-system.test.ts tests/phase3-final-assembly.test.ts tests/progressive-ui-and-shell.test.ts tests/poster-share.test.ts tests/arc-ticket-gate.test.ts tests/arc-stamina-refill.test.ts tests/dialog-template-menu.test.ts tests/powerup-upgrade-ui-and-aura-shell.test.ts tests/ux04-stress-probe.test.ts tests/ui-golden.test.ts`
   - `pnpm run verify`
-- [ ] **T5**：核对 `git diff --name-only` 100% 落在白名单内、排除工作区既有脏文件，填写 `checklist.md`（**`[R]` `.meta` 项务必保持 `- [ ]`**）并回传工具调用报告表。
+- [x] **T5**：核对 `git diff --name-only` 100% 落在白名单内、排除工作区既有脏文件，填写 `checklist.md`（**`[R]` `.meta` 项务必保持 `- [ ]`**）并回传工具调用报告表。
 
 ## Review Fix Queue
 

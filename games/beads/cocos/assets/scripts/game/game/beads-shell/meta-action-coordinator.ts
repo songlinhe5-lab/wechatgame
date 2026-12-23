@@ -39,7 +39,6 @@ export interface MetaActionCoordinatorHost {
     wallSlotsFor(): readonly number[]; promptNickname(): void; importFromStudio(): void; enterBotDemo(levelIndex: number): boolean; startLevel(index: number): boolean;
     shouldChargeStartStamina(levelIndex: number): boolean; tryApprenticeTeaBreak(levelIndex: number): void; materialTrialAdUsable(services: GameServices): boolean;
     finishMaterialTrialRewarded(): void; finishMaterialTrialDismissed(): void; finishMaterialTrialError(): void;
-    finishMaterialTrialRewarded(): void; finishMaterialTrialDismissed(): void; finishMaterialTrialError(): void;
     requestStaminaRefill(): void; markProgressiveDirty(): void; refreshProgressive(): void;
     emitOverlay(open: boolean): void; beginMenuEnter(): void; beginLevelsExit(): void; cancelPageFx(): void;
     showShellToast(text: string, ttlMs: number, tone: ToastTone): void; forwardSettingsAction(action: MetaAction): void;
