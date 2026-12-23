@@ -171507,7 +171507,7 @@
       "path": "production/specs/beads-refactor-wave-c6-r2-feedback-fx-full/checklist.md",
       "tokens": 580,
       "lines": 26,
-      "sha256": "1c81433de6c0ad4805909f607da37bc857b63922186a5f37574785be2588c41b",
+      "sha256": "13a06c21e3ac785edb2e749984ed00ba659e930926cf49a4927701a821b8a628",
       "tier": "normal",
       "sections": [
         {
@@ -171532,7 +171532,7 @@
           "startLine": 6,
           "endLine": 9,
           "tokens": 92,
-          "summary": "[ ] 仅新增 game/beads-game/feedback-fx/{wave-celebration-fx,com",
+          "summary": "[x] 仅新增 game/beads-game/feedback-fx/{wave-celebration-fx,com",
           "keywords": [
             "game",
             "beads",
@@ -171548,7 +171548,7 @@
           "startLine": 10,
           "endLine": 15,
           "tokens": 169,
-          "summary": "[ ] feedback-fx.ts <= 850L、wave-celebration-fx <= 420L、combo",
+          "summary": "[x] feedback-fx.ts <= 850L、wave-celebration-fx <= 420L、combo",
           "keywords": [
             "feedback",
             "wave",
@@ -171563,7 +171563,7 @@
           "startLine": 16,
           "endLine": 22,
           "tokens": 105,
-          "summary": "[ ] analyze-beads-arch.mjs --json：cycles.length === 0、零 R-1-",
+          "summary": "[x] analyze-beads-arch.mjs --json：cycles.length === 0、零 R-1-",
           "keywords": [
             "analyze",
             "beads",
@@ -171808,7 +171808,7 @@
       "path": "production/specs/beads-refactor-wave-c6-r2-feedback-fx-full/tasks.md",
       "tokens": 853,
       "lines": 29,
-      "sha256": "a86c3e0598da43afb44601e4e6ea5acd10c323d3b8debcb0486ce393f8a8ac08",
+      "sha256": "54a82a4d9373e126d4256bbfa8cef238f01e3bc7443b2dd00317f8b62ec86585",
       "tier": "normal",
       "sections": [
         {
@@ -171833,7 +171833,7 @@
           "startLine": 10,
           "endLine": 26,
           "tokens": 473,
-          "summary": "[ ] T1：新增 3 个单向表现池子模块（零反引、零同级互引、零运行时 view/*、热路径零新增分配）",
+          "summary": "[x] T1：新增 3 个单向表现池子模块（零反引、零同级互引、零运行时 view/*、热路径零新增分配）",
           "keywords": [
             "view",
             "执行步骤"

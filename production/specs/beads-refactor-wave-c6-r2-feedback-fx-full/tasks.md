@@ -9,20 +9,20 @@
 
 ## 执行步骤
 
-- [ ] **T1**：新增 3 个单向表现池子模块（零反引、零同级互引、零运行时 `view/*`、热路径零新增分配）
+- [x] **T1**：新增 3 个单向表现池子模块（零反引、零同级互引、零运行时 `view/*`、热路径零新增分配）
   - `games/beads/src/game/beads-game/feedback-fx/wave-celebration-fx.ts`（`<= 420` 行）
   - `games/beads/src/game/beads-game/feedback-fx/combo-impact-pool.ts`（`<= 480` 行）
   - `games/beads/src/game/beads-game/feedback-fx/powerup-locate-fx.ts`（`<= 380` 行）
-- [ ] **T2**：瘦身接线 `games/beads/src/game/beads-game/feedback-fx.ts`（目标 `<= 850L`）
+- [x] **T2**：瘦身接线 `games/beads/src/game/beads-game/feedback-fx.ts`（目标 `<= 850L`）
   - 构造期一次性装配 3 新子池；`resetForLevel` / `stepPresentation` / `writeSnapshot` 统一委派 4 子池。
   - 保留 `systems/combo-vfx.ts` 运行时边、`_comboVfx`/`armCombo`/`_stepCombo`、`writeSnapshot(s: SnapshotFx)` 及全部白盒兼容探针/宿主标量字段；清理迁出字段与未用 import。
-- [ ] **T3**：同步镜像与验证门禁
+- [x] **T3**：同步镜像与验证门禁
   - `pnpm run framework:sync`
   - `node tools/scripts/analyze-beads-arch.mjs --json`（核验 `cycles.length === 0`、零 `R-1-child-to-host`、零同级互引、`feedback-fx.ts <= 850L`）
   - `pnpm run typecheck && pnpm run check:arch && pnpm run check:es5spread && pnpm run framework:sync:check`
   - `pnpm --filter @wxgame/beads exec vitest run tests/snapshot-shards.test.ts tests/flow-audit-regressions.test.ts tests/group-land-fx.test.ts tests/game-view-decoupling.test.ts tests/scene-vfx.test.ts tests/idle-hint.test.ts tests/bead-material-feedback.test.ts tests/flow-modifiers.test.ts tests/e4-e6-locate-and-guide-ui.test.ts tests/ui-golden.test.ts`
   - `pnpm run verify`
-- [ ] **T4**：核对 `git diff --name-only` 100% 落在白名单内，填写 `checklist.md`（**`[R]` `.meta` 项务必保持 `- [ ]`**）并回传工具调用报告表。
+- [x] **T4**：核对 `git diff --name-only` 100% 落在白名单内，填写 `checklist.md`（**`[R]` `.meta` 项务必保持 `- [ ]`**）并回传工具调用报告表。
 
 ## Review Fix Queue
 
