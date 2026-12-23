@@ -176328,9 +176328,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f4c-board-camera-split/checklist.md",
-      "tokens": 1254,
+      "tokens": 1393,
       "lines": 31,
-      "sha256": "de497ce7e01bf11bb7d1cb907475219af704a7f7659057da4f8f7509dc47c92d",
+      "sha256": "e30ada9193aab0fd1756564b336635c3fb9106a1e972d8598027d4ad263e0f6d",
       "tier": "normal",
       "sections": [
         {
@@ -176338,7 +176338,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 32,
-          "tokens": 1223,
+          "tokens": 1362,
           "summary": "关联：production/specs/beads-refactor-wave-f4c-board-camera-spl",
           "keywords": [
             "board-camera-controller.ts",
@@ -176384,7 +176384,7 @@
           "level": 2,
           "startLine": 18,
           "endLine": 23,
-          "tokens": 461,
+          "tokens": 600,
           "summary": "[x] 定向 10 套件全绿，ui-golden 15/15 零漂移（2026-12-23 18:31 本机实测：10 ",
           "keywords": [
             "golden",

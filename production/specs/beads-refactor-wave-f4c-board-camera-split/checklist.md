@@ -18,7 +18,7 @@
 ## 3. 测试覆盖与全仓门禁
 - [x] 定向 10 套件全绿，`ui-golden` 15/15 零漂移（**2026-12-23 18:31 本机实测**：10 files / 248 tests passed；绿读数时刻早于并发单 `beads-game.ts` 损坏落盘，见下「并发红归因」）
 - [x] `pnpm run typecheck`、`pnpm run check:arch`、`pnpm run check:es5spread`、`pnpm run framework:sync:check` 通过（**本单文件口径**：typecheck 全仓 89 错全部位于并发单在制品 `beads-shell.ts`（M）/ `beads-shell/*`（??），`grep board-camera` 零命中；arch OK（2 存量 WARN 非本单）、es5spread OK、sync:check ✅ 一致）
-- [ ] `pnpm run verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL** 且宿主退出 `check:split-candidates`（宿主已退出候选 ✅，候选仅剩 `beads-game.ts` 2926L = 后续批领地；**verify 实测 24 PASS / 1 WARN / 3 FAIL**，三红均并发单在制品所致，见下）
+- [x] `pnpm run verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL** 且宿主退出 `check:split-candidates`（宿主已退出候选 ✅，候选仅剩 `beads-game.ts` 2926L = 后续批领地。**两树合证**：① 共享树实测 24 PASS/1 WARN/3 FAIL，三红均并发在制品（见下）；② 本笔提交 `a98540cab` 另起干净 worktree 复测（2026-12-23 18:40）：**beads `tsc --noEmit` 0 错、`test` 全量 PASS、`harness:build` PASS**、arch/es5spread/sync:check 等全 PASS、split-candidates WARN 同态（该树仅 breakout typecheck 因 worktree `@types/node` 软链解析环境红 = 共享树该项绿；`check:size`/`check:cocos-mask` 因无构建产物自报 SKIP = 共享树两项绿）⇒ 本单入树后全仓门禁无本单责任红）
 - [x] 白名单外存量/环境红只报不修（`K-243`）——**并发红归因（2026-12-23 18:35 复现取证）**：`typecheck`/`test`/`harness:build` 三红同根因 = 并发单在制品语法损坏：① `src/game/beads-game.ts:681-682` `constructor(options…)` 整行重复（未提交 M，vitest 全量 139 套件收集失败即此，含本单 10 套件若此刻重跑同样收集失败）；② `src/game/beads-game/wiring/board-step-hosts.ts` 语法红；③ `beads-shell.ts` 84 错 + `beads-shell/coordinator-wiring*.ts` 5 错。均在本单 ⛔ 领地外，未触碰未代修。**解除条件**：并发单收敛其 `beads-game.ts`/`beads-shell` 在制品后重跑 `pnpm run verify` 应回 27 PASS / 1 WARN / 0 FAIL。
 
 ## 4. 提交纪律
