@@ -24,7 +24,7 @@
 
 ## 4. 提交纪律
 - [x] 未提前修改 `production/TASKS.md` 或 `production/TASKS-DETAIL.md`
-- [ ] 提交前核对 `git diff --cached --stat`，仅含白名单文件（无并发 WIP 混入，`K-045`）
+- [x] 提交前核对 `git diff --cached --stat`，仅含白名单文件（无并发 WIP 混入，`K-045`）
 
 ## 5. 收尾闭环（盲审 PASS 后由盲审端执行，执行端请留空勿勾）
 - [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1399` 完成状态与实测摘要
