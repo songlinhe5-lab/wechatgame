@@ -2,9 +2,9 @@
 
 - **创建日期**：2026-12-21
 - **修订版本**：**v3.0（2026-12-23 升级：一期 Phase 0 + Wave A–E 全 31 包盲审 PASS 闭合；新增二期 Wave F 路线图清零 5 项收口缺口与全部 `check:split-candidates` 千行热点，全清后正式归档并移交真机 `[R]` 腿至 Track 5）**
-- **关联任务号**：一期 **`WXG-T-1368..1388`、`1390..1399`（✅ 全量闭合）** → 二期 Wave F **`WXG-T-1400..1409`（✅ Batch 1–3 闭合）+ Batch 4**
+- **关联任务号**：一期 **`WXG-T-1368..1388`、`1390..1399`（✅ 全量闭合）** → 二期 Wave F **`WXG-T-1400..1409`（✅ Batch 1–3 闭合）+ Batch 4 `WXG-T-1410` F1 / `WXG-T-1411` F6（已签发，F1→F6 串行）**
 - **基线提交**：一期 `71aa7f9b94e33ad9fe9e3a12e78addc0e539e220` ｜ 二期 Wave F `1e0cdf6794a639616604bd87be2bdcdb3b927cc8`（Batch 2 `db469e3ef`）
-- **状态**：v3.0 执行中 · 一期全量闭合 · Wave F Batch 1–3（`WXG-T-1400..1409`）✅ 全量盲审闭合（Batch 3 二轮：F4d PASS，F4c/F5a/F5b CONCERNS 零 P0/P1；F5a 一轮行数口径 P2 已闭合）
+- **状态**：v3.0 执行中 · 一期全量闭合 · Wave F Batch 1–3（`WXG-T-1400..1409`）✅ 全量盲审闭合 · Batch 4 已签发 F1/F6（2026-12-24 拍板：F5a 编译期锚追认现状；`beads-game.ts` `<1,000L` 与规划归档推迟）
 - **关联在途功能链（协同避让真源）**：
   - [2026-12-20-beads-progression-hint-powerup-vfx-plan.md](./2026-12-20-beads-progression-hint-powerup-vfx-plan.md)（v4.6：`WXG-T-1348~1362` ✅ 已全量闭合；`1363~1367` 为真机验收与清档工具链）
 - **关联源码入口与仓内基建**：
@@ -217,8 +217,8 @@ Phase 0 评审拍板后，按以下低风险高回报梯次拆入 Antigravity（
 - **一期实绩（31 包全部盲审 PASS，`4f7b62dfb` + P2 收口 `1e0cdf679`）**：`games/beads/src` `181→242` 文件；`>1,000L` 文件 **`17→10`**（Token 占比 **`53.7%→29.2%`**）；六大巨石全面瘦身（`play-page` 208L、`view-model` 346L、`meta-state` 467L、`feedback-fx` 851L、`beads-shell` 1,484L、`beads-game` 2,926L）；生成载荷直引 `21→3`（门面外清零）；`cycles=0`；`R-8`/`R-1×3`/`R-7` 严格 error 门禁与 42 棘轮已上线（`check:arch:selftest` `81/81`）；Wave D Node `[N]` `snapshot p50` `-65%~-83%`、`ops maxOpMs` `-48%~-54%`、`SolverFx` 定长池零分配。
 - **二期 5 项清账目标**：
   1. `§6.2` 第 5 条 **`>120L` 超长函数汇总 `WARN`** 接入 `check-architecture.mjs`（不阻断 CI）；
-  2. `config/tuning.ts` barrel 扇入 **`144→≤40`**，清理 `beads-game.ts:72` 超长单行 import 并加 `tuningBarrelMaxFanIn` 棘轮；
-  3. 清零 `check:split-candidates` 全部 **8 个 beads 高频千行热点** + `view/play-page/draw-grid.ts`（1,536L / 1,120L 函数）；
+  2. `config/tuning.ts` barrel 扇入降到 **`≤40`**（立项旧测 144；2026-12-24 签发复测官方口径 **140**），清理 `beads-game.ts` L71/L73 并加 `tuningBarrelMaxFanIn` 棘轮；
+  3. 清零 `check:split-candidates` 全部 **8 个 beads 高频千行热点** + `view/play-page/draw-grid.ts`（1,536L / 1,120L 函数）。**2026-12-24 拍板**：Batch 3 闭合后仅剩 `beads-game.ts`；本波不启动 `<1,000L` 非纯搬迁，该项推迟；
   4. 补齐 `beads-shell.ts` 头部模块地图（`R-6`），并将工作集预算声明 / 新增单测 ≤400L / 直连 `config/tuning/<subfile>.js` 固化进 `wxgame-handoff-plan` 与 `production/specs/_template/`；
   5. 全部清零后，将本规划与 `beads-refactor-baseline.md` 移入 `production/archive/`，并按 `WXG-T-1263` 先例将真机 `[R]` 腿（Wave D1–D3 帧率/GC 复验）移交 [2026-12-01-minigame-platform-capabilities-plan.md](./2026-12-01-minigame-platform-capabilities-plan.md) Track 5 接账。
 
@@ -236,8 +236,8 @@ Phase 0 评审拍板后，按以下低风险高回报梯次拆入 Antigravity（
 | **Batch 3** | **F4d** | `WXG-T-1407` | `pure-refactor` | `view/scene-vfx.ts`（1,102L）→ 门面 `≤140L`（规划原 `≤480L`） | ✅ 已闭合（`4f7a46fdc`） |
 | **Batch 3** | **F5a** | `WXG-T-1408` | `pure-refactor` | `game/beads-game.ts`（2,926L / 51.5k tok，构造 935L）纯迁出构造装配 → `≤2,120L`；`<1,000L` 交 Batch 4（2026-12-23 拍板） | ✅ 已闭合（`5eb793ccf`） |
 | **Batch 3** | **F5b** | `WXG-T-1409` | `pure-refactor` | `game/beads-shell.ts`（1,493L / 25.2k tok，构造 482L + `_viewData` 182L）→ `≤899L` | ✅ 已闭合（`39d938cc7`） |
-| **Batch 4** | **F1** | 待领号 | `pure-refactor` | `config/tuning.ts` barrel 去耦（扇入 `144→≤40`）+ 清理 `beads-game.ts:72` + `tuningBarrelMaxFanIn` 棘轮 | Batch 3 后串行 |
-| **Batch 4** | **F6** | 待领号 | `guardrail` | 收紧 `arch-baseline.json` 与 `--selftest` 快照计数 + 扩编 `BEADS_SLICE_DIRS`/`BEADS_SLICE_HOSTS` + 核验 `check:split-candidates` beads 清零 + **本规划与基线归档 `production/archive/` & 真机 `[R]` 腿移交 Track 5** | F1 后收官 |
+| **Batch 4** | **F1** | `WXG-T-1410` | `pure-refactor` | `config/tuning.ts` barrel 去耦（签发复测官方扇入 `140→≤40`，规划旧值 144 作废）+ 清理 `beads-game.ts` L71/L73 + `tuningBarrelMaxFanIn` 棘轮 | 🔄 已签发；Batch 3 后串行，先于 F6 |
+| **Batch 4** | **F6** | `WXG-T-1411` | `guardrail` | 收紧 `arch-baseline.json` 与 `--selftest` 快照计数 + 扩编 `BEADS_SLICE_DIRS`/`BEADS_SLICE_HOSTS`；**核验并登记** `beads-game.ts` 仍为 beads 拆分候选。规划归档与 Track 5 移交按 2026-12-24 拍板推迟 | 🔄 已签发；F1 闭合后串行 |
 
 ### 5.5.3 Wave F 四条硬纪律
 
@@ -311,4 +311,4 @@ Phase 0 评审拍板后，按以下低风险高回报梯次拆入 Antigravity（
   - 交付 §6.1 七项说明（含前后行数/tok 与工作集变化；`perf` 单附同场景基准对比）
 ```
 
-> **下一步动作**：Wave F Batch 3 四包已二次盲审闭合（`WXG-T-1406` F4c / `1407` F4d / `1408` F5a / `1409` F5b）；下一步签发 Batch 4（`F1`/`F6`）。全 12 包清零后按 `WXG-T-1263` 先例正式归档至 `production/archive/` 并将真机 `[R]` 腿移交 Track 5。
+> **下一步动作**：Batch 4 已签发 `WXG-T-1410` F1 与 `WXG-T-1411` F6，须串行施工（先 F1 后 F6）。2026-12-24 拍板：F5a 编译期引用锚追认现状；本波不启动 `beads-game.ts` `<1,000L` 非纯搬迁。F6 不宣称 beads 千行候选清零，也不归档本规划。`<1,000L`、规划归档与 Track 5 移交留待后续波。

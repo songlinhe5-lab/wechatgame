@@ -17933,7 +17933,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1408
 
-- **状态**：✅ 完成（2026-12-23 · 二轮盲审 CONCERNS · 零 P0/P1、1 条非阻断 P2 记注 · Wave F Batch 3）
+- **状态**：✅ 完成（2026-12-23 · 二轮盲审 CONCERNS · 零 P0/P1、1 条非阻断 P2 记注 · Wave F Batch 3；2026-12-24 规划端追认编译期引用锚现状）
 - **目标与范围**：将 `games/beads/src/game/beads-game.ts`（2,926L / 51,518 tok，构造 935L / 21,384 tok）的构造装配迁入 `wiring/` 7 装配器。用户 2026-12-23 拍板：本单纯搬迁，宿主 ≤2,120L / ≤35,000 tok；`<1,000L` 交 Batch 4。装配器自声明窄接口，构造内只允许一处新增类型擦除。**零改测试**（**Base Commit `5ab6a85f9d0159aa00b7610db8bb155e575c2fcf`**）。
 - **交接资产**：`production/specs/beads-refactor-wave-f5a-beads-game-wiring-split/{spec,tasks,checklist}.md`。
 - **关键防坑**：去掉构造后宿主仍余 1,991L / 30,134 tok，故不能把规划 `<1,000L` 当本单门禁；既有 `_emit` 的 `as unknown as` 保留；静态门字符串不得迁入装配器；禁改 `board-camera-controller.ts`（F4c）。
@@ -17948,3 +17948,18 @@ tick 18.1  引 3.5  空 16.4 ms
 - **关键防坑**：只迁构造不够退出千行门；`buildMetaView(` / `renderPlayPage(this.play, b)` / `applySettingsAction(` / `btn.slot` / `this._uiRoot.draw(builder, this.play.palette);` 必须留宿主；`new PhaseRouteBinder` 须位于 `buildMetaView(` 之前。
 - **完成交付（2026-12-23 · 一轮盲审 CONCERNS）**：提交 `39d938cc7`（checklist 补注 `1b669c6bd` / `214a97106`），零 P0/P1、3 条 P2（P2-1 超限细分件 `coordinator-wiring-init.ts`；P2-2 `play-wiring.ts` 额外迁出原构造 L681–712 含 `applyPowerupFreeUsed`；P2-3 `init()` 末 `void [...]` 接线自证）；宿主 **897L / 14,997 tok** 退出拆分候选，静态门字符串留宿主，定向 10 套件 270/270、`ui-golden` 15/15，`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**、`kb:sync` 267/0/0/271（写入：无）。**波次收口**：**正式闭合 Wave F Batch 3 全 4/4 包（`WXG-T-1406..1409`），解锁 Batch 4（`F1`/`F6`）**。
 - **二次盲审（2026-12-23）**：相对一轮无源码改动；复测宿主 897L / 14,997 tok、定向 270/270、`verify` 27/1/0/0；结论仍为 CONCERNS，3 条 P2 维持。
+
+## WXG-T-1410
+
+- **状态**：🔄 规划就绪（2026-12-24 · Wave F Batch 4 · 先于 F6 串行）
+- **目标与范围**：将 `games/beads/src` 对 `config/tuning.ts` barrel 的官方扇入从签发复测 **140** 降到 **≤40**（规划旧值 144 作废，`K-051`）；`beads-game.ts` L71/L73 必须退出 barrel；新增 `tuningBarrelMaxFanIn: 40` 守卫。测试与工具脚本可继续走 barrel。**零改测试**（**Base Commit `c50b1e54c2f1375f3711d5a6f327fa2031ddfc44`**）。
+- **交接资产**：`production/specs/beads-refactor-wave-f1-tuning-barrel-decouple/{spec,tasks,checklist}.md`。
+- **关键防坑**：计数只认 `analyze-beads-arch --json` 的 `tuningBarrelFanIn.count`；符号必须落到声明叶子文件；直连若会突破既有 `fileRatchets` 可留在剩余 ≤40 名额，禁止放宽棘轮；不改 `BEADS_SLICE_*`（属 F6）；不启动 `beads-game.ts` `<1,000L`。
+
+## WXG-T-1411
+
+- **状态**：🔄 规划就绪（2026-12-24 · Wave F Batch 4 · F1 闭合后串行）
+- **目标与范围**：扩编 `BEADS_SLICE_DIRS`/`BEADS_SLICE_HOSTS`（9→17 目录）并收紧 42 条体量棘轮到开工实测；同步 `--selftest` 精确计数。2026-12-24 拍板：**不**宣称 beads 千行候选清零，**不**归档规划，**不**移交 Track 5。**零改业务源码**（签发 Base Commit `c50b1e54c2f1375f3711d5a6f327fa2031ddfc44`；开工以 F1 闭合后 HEAD 复测）。
+- **交接资产**：`production/specs/beads-refactor-wave-f6-slice-guardrail-closeout/{spec,tasks,checklist}.md`。
+- **关键防坑**：必须等 F1 闭合；棘轮不得抄签发快照（F1 可能增加 import 行）；`beads-game.ts` 仍留拆分候选属预期；发现反引宿主则停工，不改业务源码。
+

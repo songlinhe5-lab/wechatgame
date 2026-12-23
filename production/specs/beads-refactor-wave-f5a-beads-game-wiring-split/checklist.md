@@ -11,7 +11,7 @@
 - [x] 各装配器自声明窄接口；构造内唯一新增 `as unknown as`（宿主 L688 `const w = this as unknown as BeadsGameWiring;`）；既有 `_emit` 的 `as unknown as` 原样保留（宿主 L2039，未改）
 - [x] 装配器只返回对象、零互引、零反引宿主、零新增 barrel、零 view runtime 边；tuning 全部直连 `../../../config/tuning/<子件>.js`
 - [x] §3.3 静态门字符串仍只在宿主原位置（`levelIdentityKeys(` 2 处、`lastPlayedKey:` 2 处；wiring 内零命中）
-- [x] **偏差登记（待规划端追认）**：构造装配体迁出后，仅被 wiring 窄接口引用的私有成员类内读点归零，触发 `noUnusedLocals` 226 处 TS6133；执行端于 2026-12-23 Trae 会话 `AskUserQuestion` 提问「宿主 226 个 TS6133（私有成员仅被 wiring 窄接口引用）如何解？」，用户选择「编译期锚点方法（推荐）」（选项说明：新增仅编译期引用锚、永不调用、零运行时足迹、保 `private`、不碰 §5，需在 checklist §1 登记理由供盲审）。据此在宿主新增 `private static __f5aWiringAnchor(g: BeadsGame)`（`#region f5a-wiring-anchor`，238 个成员，永不调用；锚声明前置 `// @ts-ignore TS6133` 抑制本锚自身零调用告警）。构造函数仅保留规格允许的唯一 `as unknown as`，无其他新增语句。未改字段可见性（保 `private`）、未改 tsconfig。spec §3.2 正文已追记为第 5 条（2026-12-23 返工轮，见 §8）；裁定原话仍待盲审端追认（Cursor 转录与 `memory/` 本轮无法独立核对，`K-051`）
+- [x] **偏差登记（规划端已追认 · 2026-12-24）**：构造装配体迁出后，仅被 wiring 窄接口引用的私有成员类内读点归零，触发 `noUnusedLocals` 226 处 TS6133；执行端于 2026-12-23 Trae 会话 `AskUserQuestion` 提问「宿主 226 个 TS6133（私有成员仅被 wiring 窄接口引用）如何解？」，用户选择「编译期锚点方法（推荐）」（选项说明：新增仅编译期引用锚、永不调用、零运行时足迹、保 `private`、不碰 §5，需在 checklist §1 登记理由供盲审）。据此在宿主新增 `private static __f5aWiringAnchor(g: BeadsGame)`（`#region f5a-wiring-anchor`，238 个成员，永不调用；锚声明前置 `// @ts-ignore TS6133` 抑制本锚自身零调用告警）。构造函数仅保留规格允许的唯一 `as unknown as`，无其他新增语句。未改字段可见性（保 `private`）、未改 tsconfig。spec §3.2 正文已追记为第 5 条（2026-12-23 返工轮，见 §8）。**2026-12-24 规划端追认现状**：保留锚与 `@ts-ignore`，公共面不变，字段继续 `private`（spec §3.2 第 6 条）。
 
 ## 2. 工程红线（L1–L5 与热路径零分配）
 - [x] L1：未手工编辑、伪造或暂存 `.scene` / `.prefab` / `.meta`
@@ -50,4 +50,10 @@
 - **spec §3.2 正文已追记第 5 条**：编译期引用锚的缘起（226 处 TS6133）、形态（`private static`、永不调用、零运行时足迹、无 `void` 引用）、`// @ts-ignore TS6133` 前置的抑制范围（仅本锚自身零调用告警），并写明与 §3.2-2 擦除禁令、§5 可见性约束的不冲突关系。
 - **代码零改动**：锚本体、`@ts-ignore`、字段可见性、构造函数均维持二轮收敛提交 `3a1fd0607` 现状（P2 描述属实且非阻断，用户裁定方案不变）。
 - **原话核对口径不变**（`K-051`）：裁定出处仍只有执行端 Trae 会话登记，Cursor 转录与 `memory/`（当日无日记文件）本轮仍无法独立核对；追认权维持归盲审端，本记录不自行销项。
+
+## 9. 规划端追认（2026-12-24）
+
+- 用户拍板选项：追认现状，保留编译期引用锚与 `@ts-ignore TS6133`。
+- spec §3.2 已补第 6 条；§1 偏差登记改为「规划端已追认」。
+- 代码零改动。`<1,000L` 非纯搬迁推迟出 Batch 4。
 
