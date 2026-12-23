@@ -15,22 +15,22 @@
 
 ## Tasks
 
-- [ ] Task 1: 迁出视图数据与构造装配并瘦身宿主
-  - [ ] SubTask 1.1: 新建 `view-data.ts`（≤240L / ≤3,800 tok）
+- [x] Task 1: 迁出视图数据与构造装配并瘦身宿主
+  - [x] SubTask 1.1: 新建 `view-data.ts`（≤240L / ≤3,800 tok）
     - **目标文件**：`games/beads/src/game/beads-shell/view-data.ts`
     - **具体改法**：原样搬迁 `_viewData` 字面量；导出类型与 `createBeadsShellViewData()`；宿主改为一次调用。
     - **验证命令**：`pnpm run typecheck`
-  - [ ] SubTask 1.2: 新建 `play-wiring.ts` 与 `coordinator-wiring.ts`
+  - [x] SubTask 1.2: 新建 `play-wiring.ts` 与 `coordinator-wiring.ts`
     - **目标文件**：`games/beads/src/game/beads-shell/play-wiring.ts`、`games/beads/src/game/beads-shell/coordinator-wiring.ts`
     - **具体改法**：按 spec §3.1 搬迁；窄接口；不包含 `PhaseRouteBinder` / `buildMetaView(` / `renderPlayPage(this.play, b)` / `applySettingsAction(`。
     - **验证命令**：`pnpm run typecheck`
-  - [ ] SubTask 1.3: 瘦身 `beads-shell.ts` 至 ≤899L / ≤15,000 tok
+  - [x] SubTask 1.3: 瘦身 `beads-shell.ts` 至 ≤899L / ≤15,000 tok
     - **目标文件**：`games/beads/src/game/beads-shell.ts`
     - **具体改法**：宿主保留选项落字段、一处类型擦除、字段赋值、`_bindPlayRoutes()`（含静态门字符串）与 `btn.slot` / `_uiRoot.draw`；补模块地图；`pnpm run framework:sync`。
     - **验证命令**：`pnpm run check:arch && pnpm run typecheck && grep -c "renderPlayPage(this.play, b)" games/beads/src/game/beads-shell.ts`
 
-- [ ] Task 2: 零改测试回归与全量门禁
-  - [ ] SubTask 2.1: 跑定向 10 套件与 `pnpm run verify`，确认宿主退出 `check:split-candidates`，勾选 `checklist.md` §1–§4（留空 §5）
+- [x] Task 2: 零改测试回归与全量门禁
+  - [x] SubTask 2.1: 跑定向 10 套件与 `pnpm run verify`，确认宿主退出 `check:split-candidates`，勾选 `checklist.md` §1–§4（留空 §5）
     - **目标文件**：`production/specs/beads-refactor-wave-f5b-beads-shell-wiring-split/checklist.md`
     - **具体改法**：记录宿主与子片实测行数/tok；提交前核 `git diff --cached --stat`。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/bead-style-settings.test.ts tests/meta-menu-wall.test.ts tests/game-view-decoupling.test.ts tests/save-schema.test.ts tests/vfx-theme-and-tray-skins.test.ts tests/play-page.test.ts tests/pause-settings.test.ts tests/progressive-unlock.test.ts tests/stamps-and-daily-prep.test.ts tests/ui-golden.test.ts && pnpm run verify`

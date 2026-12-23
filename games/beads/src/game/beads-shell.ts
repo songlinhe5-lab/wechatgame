@@ -17,22 +17,20 @@
  *   - menu-input-view-coordinator.ts        菜单输入与视图数据域（原 `#region menu-input-view`）。
  *   - menu-start-coordinator.ts             菜单开局与体力门域（原 `#region menu-start-stamina`）。
  *   - progressive-transition-coordinator.ts 渐进装配 / 回厅通知 / 菜单过渡与导入域。
- *   - shell-init-coordinator.ts             初始化装配域（原 `init(services)` 装配体 + 调试重置）。
+ *   - view-data.ts                      壳层 `_viewData` 工厂（`[WXG-T-1409]` 剥离）。
+ *   - play-wiring.ts                    对局侧构造装配（resolver + `BeadsGame` 选项 + 投影/UiRoot 配置）。
+ *   - coordinator-wiring.ts             回放 / 展厅每日 / 元动作协调器 host 字面量装配。
+ *   - coordinator-wiring-init.ts        菜单开局 / 输入视图 / 渐进 / 初始化协调器 host 字面量装配（超限细分）。
  */
 
-import type { Game, GameServices, ModalPhase, RenderModelBuilder } from '@wxgame/framework';
+import type { Game, GameServices, RenderModelBuilder } from '@wxgame/framework';
 import { FeatureRegistry, ModalLifecycle } from '@wxgame/framework';
 import { type BeadsFeatureContext } from '../features/index.js';
 import { ShellPerfProbe, motionLine, type StressSummary } from '../diagnostics/shell-perf-probe.js';
 import {
-    FACET4_STYLE_ID,
-    BEAD_SIZE_DEFAULT,
-    STAMINA_START_COST,
-    POWERUP_BUY_PRICE_HOURGLASS,
     AUDIO_CLIP_BGM,
     // `[WXG-T-1335 P3-C4]` 咪豆双套缺省档（壳层投影/海报出镜兜底）。
     SHOP_CAT_DEFAULT_STYLE_SET,
-    type AllPowerupType,
     type MenuAnchors,
     type PowerupType,
     type ShopCatStyleSet,
@@ -42,7 +40,6 @@ import {
 } from './beads-game/effects-dispatch.js';
 // `[WXG-T-1190 · TODO-MT-04]` 每日选图纯内核（壳层按日期键缓存投影，热路径零每帧重算）。
 import {
-    arcIndexOfLevel,
     MenuProjection,
 } from './beads-game/menu-projection.js';
 import { BeadsGame, type BeadsGameOptions } from './beads-game.js';
@@ -50,12 +47,8 @@ import { LEVELS } from '../config/levels.js';
 import type { BeadsLevelRaw } from '../config/data-contract.js';
 // 2026-10-10 #2：墙序改配置文件顺序（恒等），本文件不再按 DI 排序。
 // `[WXG-T-1135]` 详情「双标签」只取 label：difficultyOf 不参与排序 / 分带。
-import { defaultPowerupInventory } from '../systems/powerup-inventory.js';
 import { MetaState, ShopCatController, type ShopCatScenePhase } from './meta-state.js';
-import type { PowerupLevels } from '../systems/powerup-upgrade.js';
 
-/** `[WXG-T-1361 · T-Fix-02]` 模块级冻结空库存兜底（热路径零分配）。 */
-const EMPTY_POWERUP_INVENTORY = Object.freeze(defaultPowerupInventory());
 // `[WXG-T-1265]` 公告裁剪 / 远端开关纯函数 + 昵称清洗与长度上限。
 import {
     BeadsCloudSyncController,
@@ -67,16 +60,13 @@ import type { AnnouncementEntry } from '../config/announcements.js';
 import type {
     ApprenticeStudyView,
     DailyPrepViewData,
-    DetailArtisanOrderView,
     GalleryModalTab,
     MetaAction,
-    MetaBossState,
     MetaButton,
     MetaNoticeBubbleView,
     MetaOverlay,
     MetaViewData,
     SigninModalTab,
-    SkinConfirmMode,
     SkinsTabKind,
     StampsViewData,
 } from '../view/meta-types.js';
@@ -90,9 +80,6 @@ import {
     type MetaNotice,
     type ProgressiveUnlockState,
 } from '../systems/progressive-unlock.js';
-import type { RankPanelView } from '../systems/rank-panel.js';
-import { DEFAULT_SKIN_ID } from '../config/skins/registry.js';
-import { DEFAULT_VFX_THEME_ID } from '../config/vfx-themes.js';
 import { MainMenuPresenter } from '../ui/main-menu-presenter.js';
 import type { BeadsPalette } from '../view/palette.js';
 import type { PausePanelAction } from '../systems/pause-panel.js';
@@ -107,10 +94,7 @@ import { PhaseRouteBinder, type PhaseModal, type ShellScreen } from '../ui/phase
 import { renderPlayPage, renderPlayPanel } from '../ui/play-binding.js';
 import {
     buildMetaModal,
-    buildMetaView,
-    setSkinOwnedResolver,
-    setTableMatOwnedResolver,
-    setVfxThemeOwnedResolver,
+    buildMetaView
 } from '../ui/meta-binding.js';
 import { ReplayRecorder } from '../replay/recorder.js';
 // [WXG-T-1187] 海报导出管线（L6：`game/ → ui/ → view/` 单向；view 只取类型）。
@@ -122,15 +106,21 @@ import type { PosterCardModel } from '../view/poster-view.js';
 import type { ReplayRecording } from '../replay/recorder.js';
 import type { ReplayPlayer } from '../replay/player.js';
 import { BotDriver } from '../bot/driver.js';
-import { replayEntryState, type ReplayViewModel } from '../replay/view-model.js';
-import { ReplayCoordinator, type ReplayCoordinatorHost } from './beads-shell/replay-coordinator.js';
-import { MetaActionCoordinator, type MetaActionCoordinatorHost } from './beads-shell/meta-action-coordinator.js';
-import { MenuStartCoordinator, type MenuStartCoordinatorHost } from './beads-shell/menu-start-coordinator.js';
-import { MenuInputViewCoordinator, type MenuInputViewCoordinatorHost } from './beads-shell/menu-input-view-coordinator.js';
-import { ProgressiveTransitionCoordinator, type ProgressiveTransitionCoordinatorHost } from './beads-shell/progressive-transition-coordinator.js';
-import { ShellInitCoordinator, type ShellInitCoordinatorHost } from './beads-shell/shell-init-coordinator.js';
-import { GalleryDailyCoordinator, type GalleryDailyCoordinatorHost } from './beads-shell/gallery-daily-coordinator.js';
+import type { ReplayViewModel } from '../replay/view-model.js';
+import { ReplayCoordinator } from './beads-shell/replay-coordinator.js';
+import { MetaActionCoordinator } from './beads-shell/meta-action-coordinator.js';
+import { MenuStartCoordinator } from './beads-shell/menu-start-coordinator.js';
+import { MenuInputViewCoordinator } from './beads-shell/menu-input-view-coordinator.js';
+import { ProgressiveTransitionCoordinator } from './beads-shell/progressive-transition-coordinator.js';
+import { ShellInitCoordinator } from './beads-shell/shell-init-coordinator.js';
+import { GalleryDailyCoordinator } from './beads-shell/gallery-daily-coordinator.js';
+import { createBeadsShellViewData } from './beads-shell/view-data.js'; // `[WXG-T-1409]` Wave F5b 构造装配与视图数据切片（spec §3.1）。
+import { applyPowerupFreeUsed, buildPlayGameOptions, buildProjectionConfig, buildUiRootConfig, type PlayWiringTarget } from './beads-shell/play-wiring.js';
+import { buildGalleryDailyHost, buildMetaActionsHost, buildReplayHost, type CoordinatorWiringTarget } from './beads-shell/coordinator-wiring.js';
+import { buildInputViewHost, buildMenuStartHost, buildProgressiveHost, buildShellInitHost, type CoordinatorInitWiringTarget } from './beads-shell/coordinator-wiring-init.js';
 
+/** `[WXG-T-1409]` 三装配器窄接口交集 ⇒ 构造内单点擦除（spec §3.3.2）。 */
+type BeadsShellWiring = PlayWiringTarget & CoordinatorWiringTarget & CoordinatorInitWiringTarget;
 // #region module-constants-types 模块常量与类型
 /** `[WXG-T-440 / ADR-0033 边界②]` 面板路由名 → 相位；`game-over` 双面孔由 PanelRouter 按 mode 分岔。
  *  `[WXG-T-1222]` 包 3：`'rank'` 不走相位分派（命中腿 = `BeadsGame.tapRankPanel`）。 */
@@ -301,187 +291,7 @@ export class BeadsShell implements Game {
     /** Scratch pointer for screen→design (never retained), same as BeadsGame. */
     private readonly _pointer = { x: 0, y: 0 };
     /** Reused view-data object — buildRenderModel must not allocate (热路径零分配). */
-    private readonly _viewData = {
-        stamina: 0,
-        staminaMax: 0,
-        heartAdsLeft: 0,
-        heartAdUsable: true,
-        staminaNextRegenSec: 0,
-        coins: 0,
-        overlay: 'none' as MetaOverlay,
-        signinDay: 0,
-        /** `[WXG-T-280]` 逐机菜单锚：init 算定一次全程不改；绘制/命中双腿共读同一引用；未 init ⇒ 兜底锚定档（⛔ 无第二套几何）。 */
-        anchors: undefined as MenuAnchors | undefined,
-        canClaim: false,
-        bgmMuted: false,
-        debugInfo: false,
-        debugGuides: false,
-        debugPlaytest: false,
-        debugAllowed: true,
-        // `[WXG-T-445]` Debug 触点探针（缺省无 ⇒ 渲染层零指令）。
-        tapTrace: undefined as { x: number; y: number; label: string } | undefined,
-        ghostSymbol: false,
-        // [WXG-T-1151 DEC-2] 智能续选回显（默认开；运行期由 _metaViewData 从 getter 刷）。
-        smartAutoSelect: true,
-        sfxMuted: false,
-        // `[WXG-T-470/471/472]` 批 1 派生投影字段（初始化占位，_metaViewData 运行期赋值）。
-        totalStars: 0,
-        clearedCount: 0,
-        reduceMotion: false,
-        largeText: false,
-        vibrate: true,
-        // EP11-S5 行4 两钮（初值 = 默认档，真实值每帧从 play getter 覆盖）。
-        beadStyle: FACET4_STYLE_ID,
-        beadSize: BEAD_SIZE_DEFAULT,
-        // EP12-S8 行4 第三钮（初值 = 默认肤，真实值每帧从 play getter 覆盖）。
-        skinId: DEFAULT_SKIN_ID,
-        /** `[WXG-T-1357]` 光效托盘主题与 S12 良工 9 折券余额投影（每帧从 play / meta 覆写）。 */
-        vfxThemeId: DEFAULT_VFX_THEME_ID as string,
-        stampDiscountTickets: 0,
-        /** `[WXG-T-314]` 选关页转场不透明度（`[WXG-T-1220]` 退役：恒 undefined，动效改走 `modalState`/`modalProgress`）。 */
-        pageFade: undefined as number | undefined,
-        /** `[WXG-T-1220]` 菜单弹窗 Q 弹相位/进度投影（每帧由 `_metaViewData` 覆写；无弹窗 = undefined）。 */
-        modalState: undefined as ModalPhase | undefined,
-        modalProgress: undefined as number | undefined,
-        /** `[WXG-T-340]` 选关页空带大关名（每帧由 `_metaViewData` 按 `ARCS[页].title` 覆写）。 */
-        chapterTitle: undefined as string | undefined,
-        resumeLevelName: undefined as string | undefined,
-        resumeRemainingSec: undefined as number | undefined,
-        resumeIsSprint: false,
-        levelCount: 0,
-        currentLevelIndex: 0,
-        maxUnlockedLevel: 1,
-        starsByLevel: [] as readonly number[],
-        // 陈列序映射（每帧只读引用；表由 _wallSlotsFor() 一次性缓存）。
-        wallSlots: [] as readonly number[],
-        // 槽位 → 关卡引用（T-2B 缩略聚合的 pattern 入口；与 wallSlots 同批缓存，每帧只读）。
-        wallLevels: [] as readonly (BeadsLevelRaw | undefined)[],
-        // `[WXG-T-1179]` 槽位 → 难/超难角标（与 wallSlots 同批缓存，每帧只读）。
-        wallTierBadges: [] as readonly (string | undefined)[],
-        // `[WXG-T-345]` S-4 只读告知件（由 `_refreshArcGate` 在非帧事件里写；⛔ 每帧算）。
-        // 默认 = 首章口径（无阻断 ⇒ 章开、不建进度件）；⛔ 造 `0/0`。
-        arcTicketOpen: true,
-        // C 拍定「不创建」= `undefined`（⛔ 存 0/0）：门槛有值才表示该页有进度件。
-        arcStarGot: undefined as number | undefined,
-        arcStarNeed: undefined as number | undefined,
-        // 走马灯 = 大关页（EP13-S4）：代表关 = 该大关解锁内第一个 0 星关（`[WXG-T-913]`，全通回落 boss），
-        // 图 = `ARCS[页].textureId`；木牌关名 = 大关名（`carouselTitle`）。
-        carouselLevel: undefined as BeadsLevelRaw | undefined,
-        carouselTitle: undefined as string | undefined,
-        carouselSeqLabel: undefined as string | undefined,
-        carouselState: undefined as MetaBossState | undefined,
-        // `[2026-11-20]` 橱窗展品 = 本大关 boss 关珠面缩略（纹理腿退场；空页 = undefined）。
-        carouselArtLevel: undefined as BeadsLevelRaw | undefined,
-        carouselPeerArtLevel: undefined as BeadsLevelRaw | undefined,
-        // `[WXG-T-1006]` 展品上色进度（0..1，已通关小关 / 总小关；视图自下而上置灰）。
-        carouselProgress: 0,
-        carouselPeerProgress: 0,
-        carouselDx: 0,
-        carouselT: 0,
-        carouselPeer: undefined as BeadsLevelRaw | undefined,
-        carouselPeerTitle: undefined as string | undefined,
-        carouselPeerSeqLabel: undefined as string | undefined,
-        carouselPeerState: undefined as MetaBossState | undefined,
-        carouselPeerSign: undefined as (-1 | 1) | undefined,
-        carouselComingSoon: false,
-        carouselPeerComingSoon: false,
-        // [BD-62] 边界可见性（每帧由 `_metaViewData` 覆盖）。
-        carouselFirst: false,
-        carouselLast: false,
-        // `[WXG-T-490]` 起点页口径（每帧由 `_metaViewData` 覆盖）：初值 = 起点页 ⇒ 主钮文案逐字不变。
-        carouselOnStartPage: true,
-        startLevelSeq: 0,
-        studioEnabled: false,
-        /** 按下态：`hitTestMeta` 返回的缓存钮引用（每帧由 `_readMenuInput` 覆盖，零分配）。 */
-        pressed: null as MetaButton | null,
-        /** `[WXG-T-935]` 设置可视窗滚动量（每帧由 `_metaViewData` 从同名字段投影）。 */
-        settingsScroll: 0,
-        /** `[WXG-T-432]` 好友榜面板视图（每帧由 `_metaViewData` 覆盖；关档 = undefined）。 */
-        rank: undefined as RankPanelView | undefined,
-        // `[WXG-T-601]` 关卡详情弹窗（选关卡卡 → 详情 → 开始）：详情目标关（-1 = 未开，
-        // `pick-level` 置位 / `back`·`start-detail` 清零；level 引用每次置位时从
-        // `_wallBaseLevels` 解析 —— 视图 ⛔ 自查关表）。
-        detailLevelIndex: -1,
-        detailLevel: undefined as BeadsLevelRaw | undefined,
-        /** `[WXG-T-602]` 详情副标题用大关名（`pick-level` 时按 `ARCS[levelsArc].title` 投影）。 */
-        detailChapterTitle: undefined as string | undefined,
-        /** `[WXG-T-1135]` 详情双标签的难度文案（`difficultyOf().label`，色数口径）。 */
-        detailTierLabel: undefined as string | undefined,
-        /** `[WXG-T-1179]` 详情橱窗说明行的精确色数/总豆数（`difficultyOf().c/.n`，同批投影）。 */
-        detailColorCount: undefined as number | undefined,
-        detailBeadCount: undefined as number | undefined,
-        /** `[WXG-T-1343]` 演示选关态（`pick-level` 时按 `_levelsPurpose` 投影；视图据此把 CTA 改「看演示」）。 */
-        detailDemo: false,
-        // `[WXG-T-1231]` 详情木牌匠人订单胶囊（仅该关已 3★ 且非演示入口时投影；零热区只读）。
-        detailArtisanOrder: undefined as DetailArtisanOrderView | undefined,
-        // `[WXG-T-1344]` 详情最底行随机教学提示（每次 `pick-level` 用 services.rng 抽一行投影）。
-        detailTip: undefined as string | undefined,
-        /** `[ux v1.57]` 装扮馆二次确认弹窗目标下标与模式。 */
-        skinConfirmIndex: -1,
-        skinConfirmMode: undefined as SkinConfirmMode | undefined,
-        /** `[WXG-T-1331]` 装扮馆当前页签 / 页码（纯 UI 瞬态投影，缺省 `'bead-style'` / 0）。 */
-        skinsTab: 'bead-style' as SkinsTabKind,
-        skinsPage: 0,
-        // `[WXG-T-1362]` 道具升级兼容门投影槽（缺省 `false` ⇒ 旧 3 页签零漂移）。
-        powerupUpgradeEnabled: false,
-        powerupLevels: undefined as PowerupLevels | undefined,
-        powerupConfirmType: null as AllPowerupType | null,
-        // `[WXG-T-1191]` 材质试用钮投影槽（`_metaViewData` 每帧就地覆写，零分配）。
-        materialTrialAdsLeft: 0,
-        trialBeadStyle: null as string | null,
-        galleryArcIndex: 0,
-        galleryArcCount: 0,
-        galleryArcTitle: undefined as string | undefined,
-        galleryArcCleared: 0,
-        galleryArcTotal: 0,
-        galleryTotalCleared: 0,
-        galleryTotalLevels: 0,
-        galleryTotalStars: 0,
-        galleryMaxStars: 0,
-        gallerySlots: [] as readonly number[],
-        galleryLevels: [] as readonly (BeadsLevelRaw | undefined)[],
-        galleryCardLevelIndex: -1,
-        galleryCardLevel: undefined as BeadsLevelRaw | undefined,
-        galleryCardChapterTitle: undefined as string | undefined,
-        galleryCardSeq: 0,
-        galleryCardTierLabel: undefined as string | undefined,
-        galleryCardColorCount: 0,
-        galleryCardBeadCount: 0,
-        galleryCardBestStars: 0,
-        galleryCardBestSettle: 0,
-        galleryCardFirstClear: undefined as MetaViewData['galleryCardFirstClear'],
-        galleryPreviewStyle: FACET4_STYLE_ID,
-        galleryOwnedStyles: [] as readonly boolean[],
-        galleryLockedHint: '',
-        galleryShareHint: '',
-        // `[WXG-T-1190]` 每日投影（初值 `null` = 无 meta；`_refreshDaily` 就地覆写缓存对象引用）。
-        daily: null as MetaViewData['daily'],
-        // `[WXG-T-1265]` 公告投影（`_cachedVisibleAnnouncements` 引用，每帧只读赋值，零分配）。
-        announcements: [] as readonly AnnouncementEntry[],
-        announcementsVisible: false,
-        // `[WXG-T-1265]` 玩家昵称（每帧从 `meta.nickname` 投影；无 meta ⇒ 空串）。
-        nickname: '',
-        // `[WXG-T-1265]` 通用提示弹窗（reject 时一次性写入，视图只读）。
-        noticeAlertTitle: '' as string,
-        noticeAlertMessage: '' as string,
-        // `[WXG-T-1335 · P3-C4]` 阶段 3 终装投影槽（`_metaViewData` 每帧就地覆写，零分配）。
-        shopCat: undefined as MetaViewData['shopCat'],
-        shopCatTimeSec: 0,
-        catStyleSet: undefined as MetaViewData['catStyleSet'],
-        signinTab: 'calendar' as SigninModalTab | undefined,
-        dailyPrep: undefined as MetaViewData['dailyPrep'],
-        galleryTab: 'wall' as GalleryModalTab,
-        stamps: undefined as MetaViewData['stamps'],
-        stampsPage: 0,
-        // `[WXG-T-1360 · spec §2.3]` 渐进 UI 只读投影槽（缺省与旧版逐指令一致）。
-        progressiveUnlock: false,
-        unlockFlags: undefined as ProgressiveUnlockState | undefined,
-        activeMetaNotice: null as MetaNoticeBubbleView | null,
-        galleryRightTab: 'stamps' as GalleryRightTab,
-        apprenticeStudy: null as ApprenticeStudyView | null,
-        showL09StampsTransitionBubble: false,
-        apprenticeSummaryBadge: '',
-    };
+    private readonly _viewData = createBeadsShellViewData();
     /** `[WXG-T-1186]` 展厅本地展示态（壳持有；协调器经宿主读写）。 */
     private _galleryArc = 0;
     /** `[WXG-T-1189 · TODO-MT-03]` 由展厅纪念卡进入的禅意局 ⇒ 退出时无缝回展厅（保留章节下标）。 */
@@ -554,167 +364,27 @@ export class BeadsShell implements Game {
         this._promptTextInput = options.promptTextInput;
         const secMs = options.secCheckTimeoutMs;
         this._secCheckTimeoutMs = typeof secMs === 'number' && Number.isFinite(secMs) && secMs > 0 ? secMs : 3000;
-        // `[WXG-T-363]` 拥有态单源（惰性读 `this.meta`，`init()` 前 / 无 meta 的宿主 ⇒ 不设门）：
-        // 卡面标签与穿/循两道门读**同一条腿** ⇒ ⛔ 出现「显示解锁价、点击却白穿」的不一致。
-        const ownsSkin = (skinId: string): boolean => this.meta?.ownsSkin(skinId) ?? true;
-        const ownsBeadStyle = (styleId: string): boolean => this.meta?.ownsBeadStyle(styleId) ?? true;
-        const ownsVfxTheme = (vfxThemeId: string): boolean => this.meta?.ownsVfxTheme(vfxThemeId) ?? true;
-        setSkinOwnedResolver(ownsBeadStyle);
-        setTableMatOwnedResolver(ownsSkin);
-        setVfxThemeOwnedResolver(ownsVfxTheme);
-        this.play = new BeadsGame({
-            // EP12-S8：shell 级 palette 选项真正下传 play（此前只作用于菜单侧的独立副本，
-            // 与 play 各持一份；收编单源后默认肤 tokens = DEFAULT_PALETTE，缺省行为不变）。
-            ...(options.palette !== undefined ? { palette: options.palette } : {}),
-            ...(options.play ?? {}),
-            clock: this._clock,
-            // EP15-S3：公开命令成功后入录（录制器自驱相位起止，见 `_replay.tick`）。
-            // [WXG-T-1189] 禅意局命令零入录（不覆盖普通关 lastRecording，spec §3.1）。
-            // [WXG-T-1190] 每日局同早退（spec §3.4：零回放污染，判例同 zen）。
-            onCommandApplied: (type, args, elapsedMs) => {
-                if (this.play.mode === 'zen' || this.play.mode === 'daily') return;
-                this._replay.record(elapsedMs, type, args);
-            },
-            // EP15-S4：结算面板「回放」钮 —— 显隐与点击都归壳（游戏侧零录像真源）。
-            isReplayAvailable: () => {
-                const rec = this._replay.lastRecording;
-                return rec !== null && replayEntryState(rec, this._wallBaseLevels).available;
-            },
-            onReplayRequest: () => this._replayCoord.enter('own-last'),
-            // 暂停面板「回主菜单」次钮 → 切到菜单（真机反馈裁定：弃本局棋盘——下次「开始游戏」= 全新开当前关）。
-            onMenuRequest: () => this.showMenu(),
-            // [WXG-T-1187] 通关页「炫耀」→ 动态海报导出管线（越界回退 fireShare 在壳内裁决）。
-            onShareRequest: () => this._galleryDaily.shareFinishPoster(),
-            // 新局开局体力闸门（§3.14）：retry/restart 前扣 1 心；0 心返回 false（play 转广告加心位）。
-            // `[WXG-T-1360 · spec §2.6-5]` 渐进开启时 L01–L03 免扣 + A00 低体力一次性茶歇。
-            canStartRun: () => {
-                if (this._debugInfiniteStamina) return true;
-                const m = this.meta;
-                if (!m) return true;
-                const lv = this.play.levelIndex;
-                if (!this._shouldChargeStartStamina(lv)) return true;
-                this._tryApprenticeTeaBreak(lv);
-                return m.spendStamina(STAMINA_START_COST);
-            },
-            // 广告加心发奖（§3.11 第二 live 位；§3.14 v1.99 固定 HEART_AD_GAIN，可突破上限）。
-            onStaminaRefill: () => this.meta?.grantAdHearts(),
-            // §3.14 v1.99 闸门 = 仅日限（满心也可看）：不可加心时不拉广告。
-            canWatchStaminaAd: () => this.meta?.canWatchHeartAd ?? false,
-            // `[WXG-T-1191 · TODO-MT-05]` 结算 2× 领豆（spec §3.3）：日限闸门 + 发豆腿（走
-            // `grantDoubleClearCoins`，⛔ 不计复刷日上限）。无 meta ⇒ 闸门关死（无假入口）。
-            canWatchDoubleCoinAd: () => this.meta?.canWatchDoubleCoinAd ?? false,
-            onDoubleClearCoins: (extra) => this.meta?.grantDoubleClearCoins(extra) ?? false,
-            // 任意激励看完发奖 ⇒ 重置插屏冷却（§3.11 v2.16 协同注；play 侧四腿统一回调）。
-            onAdRewardedAny: () => {
-                this._pacer.recordRewardedAd();
-            },
-            // 结算推进腿（下一关/通关）后的自然断点评估（非阻断，§3.5.3）。
-            onAfterClearAdvance: () => {
-                this._maybeTriggerNaturalBreakInterstitial('after-clear');
-            },
-            // §3.6 v1.80 唯一豆子出口：道具超限购买的扣款腿（限额由 play 侧 PowerupSystem 判）。
-            onPowerupPurchase: (type) => this._buyPowerup(type),
-            // `[WXG-T-1262]` 余额读数腿（powerups-v2 §2.6：面板须显示单价与余额）。
-            getPowerupBalance: () => this.meta?.coins ?? 0,
-            ...(this._hourglassSlotEnabled
-                ? {
-                    hourglassSlotEnabled: true,
-                    onConsumePowerupInventory: (type) => this.meta?.consumePowerup(type) ?? false,
-                    onHourglassPurchase: () => this.meta?.spendCoins(POWERUP_BUY_PRICE_HOURGLASS) ?? false,
-                    getPowerupInventory: () =>
-                        (this.meta?.saveManager.data.powerupInventory as Readonly<Record<AllPowerupType, number>> | undefined)
-                        ?? EMPTY_POWERUP_INVENTORY,
-                }
-                : {}),
-            // §3.6 v1.95：免费腿用掉即落档（账号级永久每型 1 次；载荷 = 全量耗尽标志）。
-            onPowerupFreeSpent: (depleted) =>
-                this.meta?.setPowerupFreeUsed({
-                    window: depleted.windowRestore,
-                    random: depleted.randomRestore,
-                    tray: depleted.trayRestore,
-                }),
-            // `[WXG-T-345]` S-4：跨章推进闸门（门票只在章界那一刻参与解锁位推进；I7 棘轮）。
-            canAdvanceAcrossArc: (fromIndex, toIndex) => this._proj.canAdvanceAcrossArc(fromIndex, toIndex),
-            // `[WXG-T-363]` 买断门：暂停面板换肤循环与装扮馆 `wearSkin` 共用此腿（§3.7 v1.83）。
-            ownsSkin,
-            ownsVfxTheme,
-            // §3.14 v1.81 结算按星发豆（用户 2026-10-26 拍板）：首通按星级一次性（普通 20/30/40、
-            // Boss 40/60/80）；复刷普通 5 / Boss 10，跨日上限 45 后降 1 / 2（⛔ 不清零）。
-            // 返回的原因整句直接上结算面板「星级下方一行」——⛔ 面板侧不另行拼文案。
-            onClearCoins: (stars, isBoss, prevStars) =>
-                this.meta?.grantClearCoins(
-                    stars,
-                    isBoss,
-                    prevStars,
-                    this._progressiveUnlock ? arcIndexOfLevel(this.play.levelIndex) : undefined,
-                ),
-            // `[WXG-T-1360 · spec §2.6-8]` 结算直达装扮 / 明信片轻分享回调（缺省无操作不抛错）。
-            onOpenSkinsFromClear: () => this._galleryDaily.openSkinsFromClear(),
-            onShareClearPostcard: () => this._shareClearPostcard(),
-            // `[WXG-T-1231]` 匠人徽记落账（D-5：只记 `artisanOrderUids`，⛔ 零发豆零道具）；
-            // 返回 true = 首次达成（结算木牌「匠人订单达成」vs「匠人徽记」文案分档）。
-            onArtisanOrderComplete: (levelId) => this.meta?.recordArtisanOrder(levelId) ?? false,
-            // `[WXG-T-1190 · TODO-MT-04]` 每日通关落账（spec §3.5）：`recordDailyClear` 写档 +
-            // 发豆；当日新高才单键上报 `daily` 好友榜（ADR-0035 Q4=A，取法同 play 侧
-            // `capabilities.social.submitRankScore` 调用点）；同日复刷 `0` 豆 ⇒ 返 `null` 不上奖励行。
-            onDailyClear: (dateKeyStr, score, _stars) => {
-                const outcome = this.meta?.recordDailyClear(dateKeyStr, score);
-                if (outcome === undefined) return null;
-                // `[WXG-T-1335 · P3-C4]` 每日通关 ⇒ 备料单 `daily_clear` + 咪豆新机传闻 + 印章评估。
-                this.meta?.recordDailyPrepEvent('daily_clear', 1);
-                this._catCtrl?.notifyEvent('new-work');
-                this._evaluateAndUnlockStamps();
-                if (outcome.isNewBest) {
-                    void this._services?.capabilities?.social?.submitRankScore?.('daily', dateKeyStr, score);
-                }
-                return outcome.totalCoins > 0
-                    ? { coins: outcome.totalCoins, reason: '每日挑战奖励', capped: false }
-                    : null;
-            },
-            // `[WXG-T-1335 · P3-C4]` 禅意完工 ⇒ 备料单 `zen_clear` + 印章评估（零发豆零写档，spec §3.4）。
-            onZenClear: () => {
-                this.meta?.recordDailyPrepEvent('zen_clear', 1);
-                this._evaluateAndUnlockStamps();
-            },
-            onSaveWritten: () => this._cloudSync?.markProgressDirty(),
-        });
-        // `[WXG-T-1193]` 菜单投影服务对象（墙表/门票/走马灯三组缓存下沉；`view` = `_viewData`
-        // 的门票三 primitive，写入时序与旧壳内私有方法一致）。
-        this._proj = new MenuProjection({
-            baseLevels: this._wallBaseLevels,
-            play: this.play,
-            view: this._viewData,
-            isDebugUnlockAll: () => this._debugUnlockAll,
-        });
-        // §3.6 v1.95：meta 载档后把三布尔注入 PowerupSystem（账号级永久额度，启动一次）。
-        // 无 meta 的宿主（部分测试 harness）⇒ 缺省全 false = 额度未用，行为不变。
-        const freeUsed = this.meta?.powerupFreeUsed;
-        if (freeUsed) {
-            this.play.setPowerupFreeDepleted({
-                windowRestore: freeUsed.window,
-                randomRestore: freeUsed.random,
-                trayRestore: freeUsed.tray,
-            });
-        }
-        // UI-25：宿主只提供调试投影（L5）；意图面随 P3 Presenter 落地。
-        this._uiRoot = new UiRoot({
-            debugState: () => {
-                this.play.debugState(this._uiDebug, this._phase.screen !== 'play');
-                if (this._perfProbe) {
-                    this._perfProbe.applyToDebugState(this._uiDebug, this.play.debugInfo);
-                } else {
-                    this._uiDebug.heapUsedBytes = 0;
-                    this._uiDebug.heapTotalBytes = 0;
-                }
-                return this._uiDebug;
-            },
-            toastState: () => this._readToastState(),
-        });
-        // UI-50：路由栈与 UiRoot 共用同一 Navigator，栈即绘制源 —— 基础页路由的 `draw`
-        // 闭包绑到两个视图入口（菜单腿消费 `play.palette`，换肤后两屏同帧一致）。
-        // WXG-T-420 T9：对局腿不再走 `play.buildRenderModel`（上移到 `ui/play-binding.ts`），
-        // 菜单腿仍在壳内直调（绘制腿与命中腿 `hitTestMeta` 同源 ⇒ 收敛另开）。层序逐字不变。
-        this._phase = new PhaseRouteBinder(this._uiRoot.nav, {
+        // `[WXG-T-1409]` 单点类型擦除（全文唯一一处，spec §3.3.2）；字段赋值与路由绑定留宿主。
+        const w = this as unknown as BeadsShellWiring;
+        this.play = new BeadsGame(buildPlayGameOptions(w, options));
+        this._proj = new MenuProjection(buildProjectionConfig(w));
+        applyPowerupFreeUsed(w);
+        this._uiRoot = new UiRoot(buildUiRootConfig(w));
+        this._phase = this._bindPlayRoutes(options);
+        // `[WXG-T-1383/1387/1391]` Wave C4 七协调器 host 字面量迁出 `beads-shell/coordinator-wiring*.ts`（构造期一次装配）。
+        this._replayCoord = new ReplayCoordinator(buildReplayHost(w));
+        this._galleryDaily = new GalleryDailyCoordinator(buildGalleryDailyHost(w));
+        this._metaActions = new MetaActionCoordinator(buildMetaActionsHost(w));
+        this._menuStart = new MenuStartCoordinator(buildMenuStartHost(w));
+        this._menuInputView = new MenuInputViewCoordinator(buildInputViewHost(w));
+        this._progressiveTransition = new ProgressiveTransitionCoordinator(buildProgressiveHost(w));
+        this._shellInit = new ShellInitCoordinator(buildShellInitHost(w));
+    }
+
+    /** UI-50：路由栈与基础页 `draw` 闭包绑到两个视图入口（WXG-T-420 T9，层序逐字不变）。`[WXG-T-1409]` spec §3.2：
+     *  静态门字符串（binder 构造 + 菜单/对局两视图入口）留本文件 ⇒ 本方法 ⛔ 迁出。 */
+    private _bindPlayRoutes(options: BeadsShellOptions): PhaseRouteBinder {
+        const binder = new PhaseRouteBinder(this._uiRoot.nav, {
             menu: (b) => buildMetaView(b, this._metaViewData(), this.play.palette),
             play: (b) => renderPlayPage(this.play, b),
             replay: (b) => this._replayCoord.render(b),
@@ -734,291 +404,22 @@ export class BeadsShell implements Game {
             phaseScrimProgress: (name) => this._phaseScrimProgress(name),
         }, options.initialScreen ?? 'menu');
         // [WXG-T-1201 · v2.20] 首屏落主菜单 ⇒ 切曲1 菜单主题曲（BOOT 默认曲2 垫底仍适用 'play' 直进档）。
-        if (this._phase.screen === 'menu') this.play.switchBgmClip(AUDIO_CLIP_BGM);
+        if (binder.screen === 'menu') this.play.switchBgmClip(AUDIO_CLIP_BGM);
         // `[WXG-T-440]` 命中链改走路由栈：先对账（相位已稳定）再问栈顶 presenter。
         // ⛔ 不注入则 `BeadsGame` 自有 `PanelRouter` 兜底 ⇒ Node 侧直调用例零改动。
         this.play.setPanelPresenter((phase, x, y) => {
             // [WXG-T-1164] 演出期木牌未开 ⇒ 不压 `clear` 容器（`clear:scrim` 不得提前压暗盘面）。
             // `[WXG-T-1222]` 包 3：好友榜开 ⇒ 压顶 `'rank'` 独立路由（关榜弹回原相位面板）。
-            this._phase.syncPhase(phase, this.play.mode, this.play.clearPanel.visible,
+            binder.syncPhase(phase, this.play.mode, this.play.clearPanel.visible,
                 this.play.rankPanel.visible);
             return this._uiRoot.hitTest(x, y);
         });
-        // `[WXG-T-1383]` Wave C4：回放页域单向装配（host 注入屏幕 / 关卡墙 / play / services / 指针 / 录制器 /
-        // 切屏动作），构造期一次性完成，零每帧分配；`buildBotDemo` 走宿主公开方法腿 ⇒ 保既有测试
-        // `vi.spyOn(shell, 'buildBotDemo')` 白盒拦截零漂移。
-        const self = this;
-        const replayHost: ReplayCoordinatorHost = {
-            get screen(): ShellScreen { return self._phase.screen; },
-            get wallBaseLevels(): readonly BeadsLevelRaw[] { return self._wallBaseLevels; },
-            play: self.play,
-            get services(): GameServices | null { return self._services ?? null; },
-            pointer: self._pointer,
-            get replayRecorder(): ReplayRecorder { return self._replay; },
-            buildBotDemo: (levelIndex) => self.buildBotDemo(levelIndex),
-            resetPhaseTo: (screen) => { self._phase.resetTo(screen); },
-            syncPlayPhase: (): void => {
-                self._phase.syncPhase(self.play.phase, self.play.mode, self.play.clearPanel.visible,
-                    self.play.rankPanel.visible);
-            },
-            cancelPageFx: () => { self._cancelPageFx(); },
-        };
-        this._replayCoord = new ReplayCoordinator(replayHost);
-        // `[WXG-T-1387]` Wave C4-R2a：展厅/每日/分享/海报域与元动作分发域单向装配（构造期一次性，零每帧分配）。
-        const galleryDailyHost: GalleryDailyCoordinatorHost = {
-            get viewData() { return self._viewData; },
-            get play() { return self.play; },
-            get meta() { return self.meta; },
-            get services() { return self._services; },
-            get phase() { return self._phase; },
-            get wallBaseLevels() { return self._wallBaseLevels; },
-            get progressiveUnlock() { return self._progressiveUnlock; },
-            get galleryArc() { return self._galleryArc; }, set galleryArc(v) { self._galleryArc = v; },
-            get unlockFlags() { return self._unlockFlags; },
-            get unlockDirty() { return self._unlockDirty; },
-            get stampsUnlocked() { return self._stampsUnlocked; },
-            get apprenticeRank() { return self._apprenticeRank; },
-            get maxComboTierReached() { return self._maxComboTierReached; },
-            get menuOffset() { return self._menu.offset; },
-            get createOffscreenCanvas() { return self._createOffscreenCanvas; },
-            get onPosterExported() { return self._onPosterExported; },
-            get dailyPrepCache() { return self._dailyPrepCache; },
-            set dailyPrepCache(v) { self._dailyPrepCache = v; },
-            get stampsCache() { return self._stampsCache; },
-            set stampsCache(v) { self._stampsCache = v; },
-            get prepSwapPendingSlot() { return self._prepSwapPendingSlot; },
-            set prepSwapPendingSlot(v) { self._prepSwapPendingSlot = v; },
-            get apprenticeSummaryBadge() { return self._apprenticeSummaryBadge; },
-            set apprenticeSummaryBadge(v) { self._apprenticeSummaryBadge = v; },
-            get zenReturnToGallery() { return self._zenReturnToGallery; },
-            set zenReturnToGallery(v) { self._zenReturnToGallery = v; },
-            get galleryTab() { return self._galleryTab; },
-            set galleryTab(v) { self._galleryTab = v; },
-            get stampsPage() { return self._stampsPage; },
-            set stampsPage(v) { self._stampsPage = v; },
-            get showL09Bubble() { return self._showL09Bubble; },
-            set showL09Bubble(v) { self._showL09Bubble = v; },
-            get skinsTab() { return self._skinsTab; },
-            set skinsTab(v) { self._skinsTab = v; },
-            get skinsPage() { return self._skinsPage; },
-            set skinsPage(v) { self._skinsPage = v; },
-            threeStarCount: () => self._threeStarCount(),
-            refreshProgressive: () => { self._refreshProgressive(); },
-            markProgressiveDirty: () => { self._markProgressiveDirty(); },
-            emitOverlay: (open) => { self._emitOverlay(open); },
-            beginMenuEnter: () => { self._beginMenuEnter(); },
-            showMenu: () => { self.showMenu(); },
-            dismissMetaNotice: () => { self._dismissMetaNotice(); },
-            cancelPageFx: () => { self._cancelPageFx(); },
-            recordRewardedAd: () => { self._pacer.recordRewardedAd(); },
-            showShellToast: (text, ttlMs, tone) => { self._showShellToast(text, ttlMs, tone); },
-        };
-        this._galleryDaily = new GalleryDailyCoordinator(galleryDailyHost);
-        const metaActionsHost: MetaActionCoordinatorHost = {
-            get viewData() { return self._viewData; },
-            get play() { return self.play; },
-            get meta() { return self.meta; },
-            get proj() { return self._proj; },
-            get phase() { return self._phase; },
-            get services() { return self._services; },
-            get wallBaseLevels() { return self._wallBaseLevels; },
-            get levelsPurpose() { return self._levelsPurpose; },
-            get progressiveUnlock() { return self._progressiveUnlock; },
-            get powerupUpgradeEnabled() { return self._powerupUpgradeEnabled; },
-            get debugInfiniteStamina() { return self._debugInfiniteStamina; },
-            get announcementsVisible() { return self.announcementsVisible; },
-            get catCtrl() { return self._catCtrl; },
-            get dailyDateKey() { return self._galleryDaily.dailyDateKey; },
-            get stampsCache() { return self._stampsCache; },
-            get unlockFlags() { return self._unlockFlags; },
-            get l09TransitionNoticeBit() { return self._progressiveTransition.l09TransitionNoticeBit; },
-            get signinTab() { return self._signinTab; },
-            set signinTab(v) { self._signinTab = v; },
-            get skinsTab() { return self._skinsTab; },
-            set skinsTab(v) { self._skinsTab = v; },
-            get skinsPage() { return self._skinsPage; },
-            set skinsPage(v) { self._skinsPage = v; },
-            get settingsScroll() { return self._settingsScroll; },
-            set settingsScroll(v) { self._settingsScroll = v; },
-            get settingsPressInView() { return self._settingsPressInView; },
-            set settingsPressInView(v) { self._settingsPressInView = v; },
-            get settingsDragging() { return self._settingsDragging; },
-            set settingsDragging(v) { self._settingsDragging = v; },
-            get galleryTab() { return self._galleryTab; },
-            set galleryTab(v) { self._galleryTab = v; },
-            get stampsPage() { return self._stampsPage; },
-            set stampsPage(v) { self._stampsPage = v; },
-            get showL09Bubble() { return self._showL09Bubble; },
-            set showL09Bubble(v) { self._showL09Bubble = v; },
-            get materialTrialPending() { return self._materialTrialPending; },
-            set materialTrialPending(v) { self._materialTrialPending = v; },
-            get materialTrialStyleId() { return self._materialTrialStyleId; },
-            set materialTrialStyleId(v) { self._materialTrialStyleId = v; },
-            get zenReturnToGallery() { return self._zenReturnToGallery; },
-            set zenReturnToGallery(v) { self._zenReturnToGallery = v; },
-            hiddenByProgressive: (action) => self._hiddenByProgressive(action),
-            startGame: () => self.startGame(),
-            openLevelsFromMenu: (purpose) => self._openLevelsFromMenu(purpose),
-            nudgeMenu: (direction) => { self._menu.nudge(direction, self._clock()); },
-            wallSlotsFor: () => self._wallSlotsFor(),
-            promptNickname: () => { void self._promptNickname(); },
-            importFromStudio: () => { self._importFromStudio(); },
-            enterBotDemo: (levelIndex) => self._replayCoord.enter('bot-demo', levelIndex),
-            startLevel: (index) => self._startLevel(index),
-            shouldChargeStartStamina: (levelIndex) => self._shouldChargeStartStamina(levelIndex),
-            tryApprenticeTeaBreak: (levelIndex) => { self._tryApprenticeTeaBreak(levelIndex); },
-            materialTrialAdUsable: (services) => self._materialTrialAdUsable(services),
-            finishMaterialTrialRewarded: () => { self._finishMaterialTrialRewarded(); },
-            finishMaterialTrialDismissed: () => { self._finishMaterialTrialDismissed(); },
-            finishMaterialTrialError: () => { self._finishMaterialTrialError(); },
-            requestStaminaRefill: () => { self._requestStaminaRefill(); },
-            markProgressiveDirty: () => { self._markProgressiveDirty(); },
-            refreshProgressive: () => { self._refreshProgressive(); },
-            emitOverlay: (open) => { self._emitOverlay(open); },
-            beginMenuEnter: () => { self._beginMenuEnter(); },
-            beginLevelsExit: () => { self._beginLevelsExit(); },
-            cancelPageFx: () => { self._cancelPageFx(); },
-            showShellToast: (text, ttlMs, tone) => { self._showShellToast(text, ttlMs, tone); },
-            forwardSettingsAction: (action) => self.play.applySettingsAction(action as PausePanelAction),
-            openGallery: (preserveArc) => { self._galleryDaily.openGallery(preserveArc); },
-            stepGalleryArc: (delta) => { self._galleryDaily.stepGalleryArc(delta); },
-            openGalleryCard: (slot) => self._galleryDaily.openGalleryCard(slot),
-            closeGalleryCard: () => { self._galleryDaily.closeGalleryCard(); },
-            closeGallery: () => { self._galleryDaily.closeGallery(); },
-            selectGalleryStyle: (slot) => { self._galleryDaily.selectGalleryStyle(slot); },
-            shareGalleryPoster: () => self._galleryDaily.shareGalleryPoster(),
-            startGalleryZen: () => self._galleryDaily.startGalleryZen(),
-            refreshDaily: (force) => { self._galleryDaily.refreshDaily(force); },
-            refreshDailyPrep: () => { self._refreshDailyPrep(); },
-            refreshStamps: () => { self._galleryDaily.refreshStamps(); },
-            evaluateAndUnlockStamps: () => { self._evaluateAndUnlockStamps(); },
-            requestPrepSwap: (slot) => { self._galleryDaily.requestPrepSwap(slot); },
-            startDaily: () => self._galleryDaily.startDaily(),
-            clearDetailLevel: () => { self._galleryDaily.clearDetailLevel(); },
-            clearSkinConfirm: () => { self._galleryDaily.clearSkinConfirm(); },
-        };
-        this._metaActions = new MetaActionCoordinator(metaActionsHost);
-        // `[WXG-T-1391]` Wave C4-R2b：菜单开局 / 输入视图 / 渐进过渡 / 初始化装配四域单向装配
-        // （构造期一次性完成，零每帧分配；跨协调器交互一律经 Host 回调，⛔ 同级互引）。
-        const menuStartHost: MenuStartCoordinatorHost = {
-            play: self.play, get meta() { return self.meta; }, get services() { return self._services; },
-            phase: self._phase, proj: self._proj, menu: self._menu, viewData: self._viewData,
-            clock: () => self._clock(), get debugAllowed() { return self._debugAllowed; },
-            get progressiveUnlock() { return self._progressiveUnlock; },
-            get announcementsVisible() { return self.announcementsVisible; },
-            get debugInfiniteStamina() { return self._debugInfiniteStamina; },
-            get galleryRightTab() { return self._galleryRightTab; },
-            get unlockFlags() { return self._unlockFlags; }, get noticeActive() { return self._noticeActive; },
-            get stampsCache() { return self._stampsCache; }, get dailyPrepCache() { return self._dailyPrepCache; },
-            get signinTab() { return self._signinTab; }, get galleryTab() { return self._galleryTab; },
-            get stampsPage() { return self._stampsPage; }, get skinsTab() { return self._skinsTab; },
-            get skinsPage() { return self._skinsPage; }, get powerupUpgradeEnabled() { return self._powerupUpgradeEnabled; },
-            get settingsScroll() { return self._settingsScroll; }, set settingsScroll(v) { self._settingsScroll = v; },
-            get zenReturnToGallery() { return self._zenReturnToGallery; }, set zenReturnToGallery(v) { self._zenReturnToGallery = v; },
-            get materialTrialPending() { return self._materialTrialPending; }, set materialTrialPending(v) { self._materialTrialPending = v; },
-            get materialTrialStyleId() { return self._materialTrialStyleId; }, set materialTrialStyleId(v) { self._materialTrialStyleId = v; },
-            discardReplay: () => { self._replay.discard(); },
-            refreshDaily: (force) => { self._galleryDaily.refreshDaily(force); },
-            openGallery: (preserveArc) => { self._galleryDaily.openGallery(preserveArc); },
-            clearSkinConfirm: () => { self._galleryDaily.clearSkinConfirm(); },
-            applyMetaAction: (btn) => self._applyMetaAction(btn),
-            dismissMetaNotice: () => { self._dismissMetaNotice(); },
-            markProgressiveDirty: () => { self._markProgressiveDirty(); },
-            refreshProgressive: () => { self._refreshProgressive(); },
-            pumpMetaNotice: () => { self._pumpMetaNotice(); },
-            applyApprenticeFlow: () => { self._applyApprenticeFlow(); },
-            cancelPageFx: () => { self._cancelPageFx(); },
-            shouldChargeStartStamina: (i) => self._shouldChargeStartStamina(i),
-            tryApprenticeTeaBreak: (i) => { self._tryApprenticeTeaBreak(i); },
-            emitOverlay: (open) => { self._emitOverlay(open); },
-        };
-        this._menuStart = new MenuStartCoordinator(menuStartHost);
-        const inputViewHost: MenuInputViewCoordinatorHost = {
-            play: self.play, get meta() { return self.meta; }, get services() { return self._services; },
-            phase: self._phase, proj: self._proj, menu: self._menu, viewData: self._viewData,
-            clock: () => self._clock(), get debugAllowed() { return self._debugAllowed; },
-            get progressiveUnlock() { return self._progressiveUnlock; },
-            get announcementsVisible() { return self.announcementsVisible; },
-            get studio() { return self._studio; }, menuModal: self._menuModal,
-            get unlockFlags() { return self._unlockFlags; }, get unlockDirty() { return self._unlockDirty; },
-            get noticeActive() { return self._noticeActive; }, get galleryRightTab() { return self._galleryRightTab; },
-            get apprenticeStudy() { return self._apprenticeStudy; }, get apprenticeSummaryBadge() { return self._apprenticeSummaryBadge; },
-            get showL09Bubble() { return self._showL09Bubble; }, get signinTab() { return self._signinTab; },
-            get galleryTab() { return self._galleryTab; }, get stampsPage() { return self._stampsPage; },
-            get skinsTab() { return self._skinsTab; }, get skinsPage() { return self._skinsPage; },
-            get powerupUpgradeEnabled() { return self._powerupUpgradeEnabled; },
-            get dailyPrepCache() { return self._dailyPrepCache; }, get stampsCache() { return self._stampsCache; },
-            get cachedVisibleAnnouncements() { return self._cachedVisibleAnnouncements; },
-            get catCtrl() { return self._catCtrl; }, catProjArg: self._catProjArg,
-            get catTimeSec() { return self._catTimeSec; },
-            refreshDaily: (force) => { self._galleryDaily.refreshDaily(force); },
-            refreshProgressive: () => { self._refreshProgressive(); },
-            dismissMetaNotice: () => { self._dismissMetaNotice(); },
-            beginMenuEnter: () => { self._beginMenuEnter(); },
-            hitMetaGated: (x, y) => self._hitMetaGated(x, y),
-            applyMetaAction: (btn) => self._applyMetaAction(btn),
-        };
-        this._menuInputView = new MenuInputViewCoordinator(inputViewHost);
-        const progressiveHost: ProgressiveTransitionCoordinatorHost = {
-            play: self.play, get meta() { return self.meta; }, get services() { return self._services; },
-            phase: self._phase, clock: () => self._clock(),
-            get progressiveUnlock() { return self._progressiveUnlock; },
-            menuModal: self._menuModal, noticeQueue: self._noticeQueue,
-            get noticeActive() { return self._noticeActive; }, set noticeActive(v) { self._noticeActive = v; },
-            get studio() { return self._studio; },
-            get studioBusy() { return self._studioBusy; }, set studioBusy(v) { self._studioBusy = v; },
-            get levelsPurpose() { return self._levelsPurpose; }, set levelsPurpose(v) { self._levelsPurpose = v; },
-            emitOverlay: (open) => { self._emitOverlay(open); },
-        };
-        this._progressiveTransition = new ProgressiveTransitionCoordinator(progressiveHost);
-        const shellInitHost: ShellInitCoordinatorHost = {
-            get services() { return self._services; }, set services(v) { self._services = v; },
-            get disposed() { return self._disposed; }, set disposed(v) { self._disposed = v; },
-            play: self.play, get meta() { return self.meta; }, set meta(v) { self.meta = v; },
-            phase: self._phase, proj: self._proj, menu: self._menu, viewData: self._viewData,
-            clock: () => self._clock(), get saveKey() { return self._saveKey; }, get metaKey() { return self._metaKey; },
-            get progressiveUnlock() { return self._progressiveUnlock; },
-            get hourglassSlotEnabled() { return self._hourglassSlotEnabled; },
-            get powerupUpgradeEnabled() { return self._powerupUpgradeEnabled; },
-            get debugAllowed() { return self._debugAllowed; }, get announcementsEnabled() { return self.announcementsEnabled; },
-            get wallBaseLevels() { return self._wallBaseLevels; }, features: self._features,
-            adOffs: self._adOffs, eventOffs: self._eventOffs,
-            get cloudSync() { return self._cloudSync; }, set cloudSync(v) { self._cloudSync = v; },
-            get serverClockOffsetMs() { return self._serverClockOffsetMs; }, set serverClockOffsetMs(v) { self._serverClockOffsetMs = v; },
-            get remoteAnnouncements() { return self._remoteAnnouncements; }, set remoteAnnouncements(v) { self._remoteAnnouncements = v; },
-            get remoteConfig() { return self._remoteConfig; }, set remoteConfig(v) { self._remoteConfig = v; },
-            get cachedVisibleAnnouncements() { return self._cachedVisibleAnnouncements; }, set cachedVisibleAnnouncements(v) { self._cachedVisibleAnnouncements = v; },
-            get maxComboTierReached() { return self._maxComboTierReached; }, set maxComboTierReached(v) { self._maxComboTierReached = v; },
-            get catCtrl() { return self._catCtrl; }, set catCtrl(v) { self._catCtrl = v; },
-            get perfProbe() { return self._perfProbe; }, set perfProbe(v) { self._perfProbe = v; },
-            get ux04() { return self._ux04; }, set ux04(v) { self._ux04 = v; },
-            get lv04() { return self._lv04; }, set lv04(v) { self._lv04 = v; },
-            get resetSave() { return self._resetSave; }, set resetSave(v) { self._resetSave = v; },
-            get pacer() { return self._pacer; }, get materialTrialPending() { return self._materialTrialPending; },
-            get debugInfiniteStamina() { return self._debugInfiniteStamina; },
-            ux04MoveCount: () => self._ux04MoveCount(),
-            showShellToast: (t, ms, tone) => { self._showShellToast(t, ms, tone); },
-            finishMaterialTrialRewarded: () => { self._finishMaterialTrialRewarded(); },
-            finishMaterialTrialDismissed: () => { self._finishMaterialTrialDismissed(); },
-            finishMaterialTrialError: () => { self._finishMaterialTrialError(); },
-            refillPending: () => self._menuStart.refillPending, setRefillPending: (v) => { self._menuStart.refillPending = v; },
-            prepSwapActive: () => self._prepSwapPendingSlot !== -1,
-            finishPrepSwapRewarded: () => { self._galleryDaily.finishPrepSwapRewarded(); },
-            finishPrepSwapDismissed: () => { self._galleryDaily.finishPrepSwapDismissed(); },
-            finishPrepSwapError: () => { self._galleryDaily.finishPrepSwapError(); },
-            evaluateAndUnlockStamps: () => { self._evaluateAndUnlockStamps(); },
-            emitOverlay: (open) => { self._emitOverlay(open); },
-            markProgressiveDirty: () => { self._markProgressiveDirty(); },
-            refreshProgressive: () => { self._refreshProgressive(); },
-            applyApprenticeFlow: () => { self._applyApprenticeFlow(); },
-            pumpMetaNotice: () => { self._pumpMetaNotice(); },
-            onProgressiveClear: () => { self._onProgressiveClear(); },
-            shouldChargeStartStamina: (i) => self._shouldChargeStartStamina(i),
-            tryApprenticeTeaBreak: (i) => { self._tryApprenticeTeaBreak(i); },
-            setFailedInArc0Opening: (v) => { self._progressiveTransition.failedInArc0Opening = v; },
-            bumpUsedPowerupCount: () => { self._progressiveTransition.usedPowerupCount += 1; },
-        };
-        this._shellInit = new ShellInitCoordinator(shellInitHost);
+        return binder;
+    }
+
+    /** `[WXG-T-1409]` 设置动作唯一转发腿（spec §3.2 静态门）。 */
+    private _forwardSettingsAction(action: MetaAction): void {
+        this.play.applySettingsAction(action as PausePanelAction);
     }
     // #endregion
 
@@ -1170,6 +571,10 @@ export class BeadsShell implements Game {
 
     init(services: GameServices): void {
         this._shellInit.init(services);
+        // `[WXG-T-1409]` 接线自证：下列成员仅由装配切片读写（tsc 不可见），init 末求值；⛔ 删成员同步删引用。
+        void [this._saveKey,this._metaKey,this._progressiveUnlock,this._hourglassSlotEnabled,this._powerupUpgradeEnabled,this._noticeActive,this._cachedVisibleAnnouncements,this._menuModal,this._studio,this._createOffscreenCanvas,this._onPosterExported,this._studioBusy,this._wallBaseLevels,this._pointer,this._galleryArc,this._zenReturnToGallery,this._skinsTab,this._skinsPage,this._catProjArg,this._signinTab,this._dailyPrepCache,this._galleryTab,this._stampsPage,this._stampsCache,this._prepSwapPendingSlot,this._maxComboTierReached,this._uiDebug,this._forwardSettingsAction,this._promptNickname,this._debugAllowed,this._startLevel,this._requestStaminaRefill,this._materialTrialAdUsable,this._finishMaterialTrialRewarded,this._finishMaterialTrialDismissed,this._finishMaterialTrialError,this._showShellToast,this._readToastState
+             ,this._buyPowerup,this._maybeTriggerNaturalBreakInterstitial,this._pacer,this._hitMetaGated,this._hiddenByProgressive,this._settingsScroll,this._settingsPressInView,this._settingsDragging,this._levelsPurpose,this._debugUnlockAll,this._debugInfiniteStamina,this._openLevelsFromMenu,this._wallSlotsFor,this._applyMetaAction,this._refreshDailyPrep,this._evaluateAndUnlockStamps,this._markProgressiveDirty,this._threeStarCount,this._refreshProgressive,this._pumpMetaNotice,this._dismissMetaNotice,this._applyApprenticeFlow,this._shouldChargeStartStamina,this._tryApprenticeTeaBreak,this._onProgressiveClear,this._beginLevelsExit,this._cancelPageFx,this._importFromStudio,this._unlockFlags,this._unlockDirty,this._apprenticeRank,this._galleryRightTab,this._stampsUnlocked,this._apprenticeStudy,this._apprenticeSummaryBadge
+             ,this._showL09Bubble,this._materialTrialPending,this._materialTrialStyleId,this._shareClearPostcard];
     }
 
     /** `[WXG-T-1163]` 读原生触控计数器（框架 `InputManager.moveEventCount`，旧契约对象无此字段时回 0）。 */
