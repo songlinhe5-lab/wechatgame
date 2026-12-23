@@ -17841,8 +17841,9 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1397
 
-- **状态**：🔄 规划就绪（2026-12-23 · Wave D · perf · 并行 3 包之 D2）
+- **状态**：✅ 完成（2026-12-23 · 提交 `be849bafb` · 待盲审）
 - **目标与范围**：架构重构 **Wave D2** · `systems/consume-order.ts`（紧凑 scratch + 邻接表消 `Map` 与 `O(n×size)` 清零）、`systems/placement.ts`（`planGroupFill` 扁平 `DR`/`DC` + `visitStamp` + `bfsQueue`）、`game/beads-game/board-interaction-coordinator.ts`（L276 `cells.some(...)` 去闭包）（类型：`perf`；**Base Commit `4f4f909470d85495510142a4917c829d1b8b5c26`**；与 `1396`/`1398` 文件白名单零重叠、零新增 `.ts`/`.meta` 可三路并行）。
+- **完成交付（2026-12-23）**：提交 `be849bafb`；`bench-beads-phase0.mjs --json` 实测 `[N]`：`L00016` `highFreqOps.frame.p95` 2.806→1.497 ms（−46.6%）/ `maxOpMs` 6.340→2.906 ms（−54.2%），`L00029` 1.679→0.820 ms（−51.2%）/ 4.743→2.231 ms（−53.0%），`attempts`/`ok` 六项逐项一致；`bench:beads:ux03` logic p50 同步下降（`[R]` 真机留白）；3 份 Cocos 镜像已同步；定向 vitest 67/67（含 `ui-golden` 15/15）、`pnpm run verify` 27 PASS / 1 WARN（`check:split-candidates` 观察项）/ 0 SKIP / 0 FAIL；并发 D1/D3 WIP 未夹带。
 - **交接资产**：`production/specs/beads-refactor-wave-d2-ops-hotspot-perf/{spec,tasks,checklist}.md`。
 - **实测基线与目标**：`planConsumeOrder` 占选珠总耗时 95%–97%（`L00016` 35 次 `17.362 ms`、`L00029` 77 次 `12.681 ms`）；`L00016` `highFreqOps.frame p95 = 2.519 ms / maxOpMs = 7.148 ms`、`L00029` `1.423 / 4.195 ms`；目标 `p95` 与 `maxOpMs` 均降 **≥ 30%** 且 `attempts`/`ok` 六项计数逐项一致。
 - **关键防坑**：`try ... finally` 仅清理 `memberCellIdx[0..n-1]` 对应 `cellToLocal` 槽与 `memberCells[0..n-1]`；`precedes` 与 `fl === 0` 兜底严格按 `memberCellIdx` 升序；`stampCounter` 溢出保护；同步 3 份 Cocos 镜像，`ui-golden` 15/15 零漂移。
