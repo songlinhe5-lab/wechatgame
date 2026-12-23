@@ -15,22 +15,22 @@
 
 ## Tasks
 
-- [ ] Task 1: 拆出 4 个纯函数子片并把宿主改为门面
-  - [ ] SubTask 1.1: 新建 `board-and-wave.ts` 与 `finale-and-confetti.ts`（各 ≤330/360L、≤4,000 tok）
+- [x] Task 1: 拆出 4 个纯函数子片并把宿主改为门面
+  - [x] SubTask 1.1: 新建 `board-and-wave.ts` 与 `finale-and-confetti.ts`（各 ≤330/360L、≤4,000 tok）
     - **目标文件**：`games/beads/src/view/scene-vfx/board-and-wave.ts`、`games/beads/src/view/scene-vfx/finale-and-confetti.ts`
     - **具体改法**：按 spec §3.1 原样搬迁符号与 JSDoc；按需带 `ease*`/`clamp01` 私有副本；tuning 常量按符号直连子件。
     - **验证命令**：`pnpm run typecheck`
-  - [ ] SubTask 1.2: 新建 `impact-and-powerups.ts` 与 `ui-motion-and-hints.ts`（各 ≤360L、≤4,000 tok）
+  - [x] SubTask 1.2: 新建 `impact-and-powerups.ts` 与 `ui-motion-and-hints.ts`（各 ≤360L、≤4,000 tok）
     - **目标文件**：`games/beads/src/view/scene-vfx/impact-and-powerups.ts`、`games/beads/src/view/scene-vfx/ui-motion-and-hints.ts`
     - **具体改法**：`TIME_FLY_ARC_OFFSET` 与 `timeFlyPointInto` 同落 `ui-motion-and-hints.ts`；模块级输出槽随唯一写函数落位。
     - **验证命令**：`pnpm run typecheck`
-  - [ ] SubTask 1.3: 宿主改为纯 re-export 门面（≤140L / ≤2,000 tok）
+  - [x] SubTask 1.3: 宿主改为纯 re-export 门面（≤140L / ≤2,000 tok）
     - **目标文件**：`games/beads/src/view/scene-vfx.ts`
     - **具体改法**：保留头注释模块地图（列 4 子片职责），其余仅 `export { … } from` / `export type { … } from`；对照改前导出清单逐项核 54 项；`pnpm run framework:sync` 同步镜像。
     - **验证命令**：`pnpm run check:arch && pnpm run typecheck`
 
-- [ ] Task 2: 零改测试回归与全量门禁
-  - [ ] SubTask 2.1: 跑定向 10 套件与 `pnpm run verify`，确认宿主退出 `check:split-candidates`，勾选 `checklist.md` §1–§4（留空 §5）
+- [x] Task 2: 零改测试回归与全量门禁
+  - [x] SubTask 2.1: 跑定向 10 套件与 `pnpm run verify`，确认宿主退出 `check:split-candidates`，勾选 `checklist.md` §1–§4（留空 §5）
     - **目标文件**：`production/specs/beads-refactor-wave-f4d-scene-vfx-split/checklist.md`
     - **具体改法**：记录门面与 4 子片实测行数/tok、导出计数；提交前核 `git diff --cached --stat`。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/scene-vfx.test.ts tests/confetti.test.ts tests/iron-finale.test.ts tests/impact-and-flight-feel.test.ts tests/denied-press.test.ts tests/group-land-fx.test.ts tests/solver-vfx.test.ts tests/flight-fx.test.ts tests/phase2-transition-polish-and-perf.test.ts tests/ui-golden.test.ts && pnpm run verify`

@@ -176755,9 +176755,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f4d-scene-vfx-split/checklist.md",
-      "tokens": 628,
+      "tokens": 859,
       "lines": 31,
-      "sha256": "f89a112fb128e49757df5d840d241bad3f591b536c565e500ffefe616d36ea06",
+      "sha256": "b0ba308da48e22d1cb3f5f5e8926cfc61a9693c15952e4a3bcaa48f36a592afe",
       "tier": "normal",
       "sections": [
         {
@@ -176765,7 +176765,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 32,
-          "tokens": 608,
+          "tokens": 838,
           "summary": "关联：production/specs/beads-refactor-wave-f4d-scene-vfx-split/",
           "keywords": [
             "view/scene-vfx.ts",
@@ -176781,8 +176781,8 @@
           "level": 2,
           "startLine": 5,
           "endLine": 12,
-          "tokens": 202,
-          "summary": "[ ] 全部新增与修改严格落在 spec.md §4 硬白名单内（4 子片 + 门面 + 镜像 .ts + tasks/",
+          "tokens": 282,
+          "summary": "[x] 全部新增与修改严格落在 spec.md §4 硬白名单内（4 子片 + 门面 + 镜像 .ts + tasks/",
           "keywords": [
             "§4",
             "spec",
@@ -176795,14 +176795,15 @@
           "level": 2,
           "startLine": 13,
           "endLine": 17,
-          "tokens": 64,
-          "summary": "[ ] L1：未手工编辑、伪造或暂存 .scene / .prefab / .meta",
+          "tokens": 133,
+          "summary": "[x] L1：未手工编辑、伪造或暂存 .scene / .prefab / .meta（framework:sync 自",
           "keywords": [
             "scene",
             "prefab",
             "meta",
-            "工程红线",
-            "与热路径零分"
+            "framework",
+            "sync",
+            "工程红线"
           ]
         },
         {
@@ -176810,10 +176811,13 @@
           "level": 2,
           "startLine": 18,
           "endLine": 23,
-          "tokens": 97,
-          "summary": "[ ] 定向 10 套件全绿，ui-golden 15/15 零漂移",
+          "tokens": 179,
+          "summary": "[x] 定向 10 套件全绿，ui-golden 15/15 零漂移（10 files / 211 tests pass",
           "keywords": [
             "golden",
+            "files",
+            "tests",
+            "pass",
             "测试覆盖与全",
             "仓门禁"
           ]
@@ -176824,7 +176828,7 @@
           "startLine": 24,
           "endLine": 27,
           "tokens": 57,
-          "summary": "[ ] 未提前修改 production/TASKS.md 或 production/TASKS-DETAIL.md",
+          "summary": "[x] 未提前修改 production/TASKS.md 或 production/TASKS-DETAIL.md",
           "keywords": [
             "production",
             "TASKS",
@@ -177098,7 +177102,7 @@
       "path": "production/specs/beads-refactor-wave-f4d-scene-vfx-split/tasks.md",
       "tokens": 1139,
       "lines": 45,
-      "sha256": "cedee63a74903b356e37d9fa749fba1595f3c6189a6c5060652865784f5dbad5",
+      "sha256": "8edd0d22c61e12a92080f9bd95ea096b0d117b9963297d885352cd5715f624ec",
       "tier": "normal",
       "sections": [
         {
@@ -177139,7 +177143,7 @@
           "startLine": 16,
           "endLine": 37,
           "tokens": 609,
-          "summary": "[ ] Task 1: 拆出 4 个纯函数子片并把宿主改为门面",
+          "summary": "[x] Task 1: 拆出 4 个纯函数子片并把宿主改为门面",
           "keywords": [
             "Tasks",
             "Task"
