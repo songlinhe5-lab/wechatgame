@@ -24,6 +24,6 @@
 - [x] 已执行 `pnpm run framework:sync` 且 `pnpm run framework:sync:check` 通过（1 份对应镜像已同步）
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1398` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1398` 已执行并记录沉淀统计
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1398` 完成状态与实测摘要
+- [x] `pnpm run kb:sync -- --task=WXG-T-1398` 已执行并记录沉淀统计（活跃 267 / 归档 0 / nextId 271，本轮写入：无）
 - [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证

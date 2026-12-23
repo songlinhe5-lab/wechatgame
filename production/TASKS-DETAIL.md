@@ -17850,7 +17850,8 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1398
 
-- **状态**：🔄 规划就绪（2026-12-23 · Wave D · perf · 并行 3 包之 D3）
+- **状态**：✅ 完成（2026-12-23 · 执行端施工完成 + 全量门禁通过，提交 `b6dbdb1c7`；待独立盲审）
 - **目标与范围**：架构重构 **Wave D3** · `game/beads-game/solver-fx-queue.ts`（构造期预分配 `_slot` + `_active` 标志，`arm()` 原地复用并清残留尾槽，消除 1 对象 + 5 数组分配）（类型：`perf`；**Base Commit `4f4f909470d85495510142a4917c829d1b8b5c26`**；与 `1396`/`1397` 文件白名单零重叠、零新增 `.ts`/`.meta` 可三路并行）。
 - **交接资产**：`production/specs/beads-refactor-wave-d3-solver-fx-pool/{spec,tasks,checklist}.md`。
 - **关键防坑**：公开类型/签名零改动；`arm([])` 早退不改 `_active`/`_slot`；短 `arm()` 必须把 `cellRows/Cols[n..prevCount-1]` 与 `landRows/Cols/Steps[0..prevLandCount-1]` 归 `-1`；保留 `paused` 冻结、`while` 追帧、`solved === 0` 原文 `console.warn` 与过关分流；同步 1 份 Cocos 镜像，`ui-golden` 15/15 零漂移。
+- **完成交付（2026-12-23 · 执行端施工完成）**：提交 `b6dbdb1c7`；`SolverFxController` 改为构造期预分配 `readonly _slot` + `_active`，`arm()` 先清上轮 `cellRows/Cols[n..prevCount-1]` 与 `landRows/Cols/Steps[0..prevLandCount-1]` 残留再原地覆写（`arm()` 内零 `new Array` / 零对象字面量分配），`arm([])` 早退不改状态，`reset()` / 非 `playing` / 序列完成仅置 `_active = false`；公开类型与签名零改动；`solver-vfx` 新增 3 条断言（连续/重臂引用 `toBe` 复用、满→短残留全归 `-1`、`arm([])` 守卫）；定向 `solver-vfx` 24 + `powerup-upgrade-and-flow-aura` 29 + `ui-golden` 15 = **68/68**；`verify` **27 PASS / 1 WARN（`check:split-candidates`）/ 0 SKIP / 0 FAIL**；`bench:beads:ux03 -- --json` L00016/C4 view p50=0.212ms logic p50=0.039ms、L00029/C4 view p50=0.377ms logic p50=0.017ms、SYN-32/C4 0.424ms、SYN-48/C4 0.488ms；`kb:sync --task=WXG-T-1398` 活跃 267 / 归档 0 / nextId 271，本轮写入：无（无知识变更）。
