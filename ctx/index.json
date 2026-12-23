@@ -178754,17 +178754,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f6-slice-guardrail-closeout/checklist.md",
-      "tokens": 557,
-      "lines": 34,
-      "sha256": "dcfffbf18bc4b76d77f0dcaea5924f05a82cb31c0896a34b0ca835d10f0beefd",
+      "tokens": 2323,
+      "lines": 104,
+      "sha256": "7fc16aa3c90653117fea65bc14de656b6c10fb76d34f554ea18f42e3bf3d85c6",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Wave F6 · 切片目录扩编与体量棘轮收紧",
           "level": 1,
           "startLine": 1,
-          "endLine": 35,
-          "tokens": 538,
+          "endLine": 105,
+          "tokens": 2304,
           "summary": "关联：production/specs/beads-refactor-wave-f6-slice-guardrail-c",
           "keywords": [
             "Checklist",
@@ -178779,9 +178779,9 @@
           "anchor": "§1 契约与白名单",
           "level": 2,
           "startLine": 5,
-          "endLine": 14,
-          "tokens": 167,
-          "summary": "[ ] 仅修改 check-architecture.mjs、arch-baseline.json 与本包 tasks.",
+          "endLine": 72,
+          "tokens": 1305,
+          "summary": "[x] 仅修改 check-architecture.mjs、arch-baseline.json 与本包 tasks.",
           "keywords": [
             "check",
             "architecture",
@@ -178792,12 +178792,44 @@
           ]
         },
         {
+          "anchor": "§1.1 开工基线（K-051 / K-183）",
+          "level": 3,
+          "startLine": 15,
+          "endLine": 26,
+          "tokens": 327,
+          "summary": "开工 HEAD：bef774b9e（F1 提交 010b82f68 之上另落两笔 docs 提交 146b3065c、b",
+          "keywords": [
+            "HEAD",
+            "bef774b9e",
+            "b82f68",
+            "docs",
+            "b3065c",
+            "开工基线"
+          ]
+        },
+        {
+          "anchor": "§1.2 42 条棘轮实测（`lines / tokens` · 全部 ≤ 原基线，无放宽）",
+          "level": 3,
+          "startLine": 27,
+          "endLine": 72,
+          "tokens": 776,
+          "summary": "config/audio-voices.ts 657 / 7427 716 / 7668 -59 / -241",
+          "keywords": [
+            "lines / tokens",
+            "lines",
+            "tokens",
+            "config",
+            "audio",
+            "voices"
+          ]
+        },
+        {
           "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
           "level": 2,
-          "startLine": 15,
-          "endLine": 19,
+          "startLine": 73,
+          "endLine": 77,
           "tokens": 44,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -178810,26 +178842,42 @@
         {
           "anchor": "§3 测试覆盖与自动化门禁",
           "level": 2,
-          "startLine": 20,
-          "endLine": 27,
-          "tokens": 118,
-          "summary": "[ ] pnpm run check:arch 通过（0 violation）",
+          "startLine": 78,
+          "endLine": 91,
+          "tokens": 443,
+          "summary": "[x] pnpm run check:arch 通过（0 violation，2 WARN 属既存观察项：R-7-lon",
           "keywords": [
             "pnpm",
             "run",
             "check",
             "arch",
             "violation",
-            "测试覆盖与自"
+            "WARN"
+          ]
+        },
+        {
+          "anchor": "§3.6 定向门禁复跑摘要",
+          "level": 3,
+          "startLine": 86,
+          "endLine": 91,
+          "tokens": 124,
+          "summary": "pnpm run check:arch：beads guardrails: 280 files (42 ratchete",
+          "keywords": [
+            "pnpm",
+            "run",
+            "check",
+            "arch",
+            "beads",
+            "guardrails"
           ]
         },
         {
           "anchor": "§4 视觉 / 金样本 / 框架镜像（如涉及）",
           "level": 2,
-          "startLine": 28,
-          "endLine": 30,
+          "startLine": 92,
+          "endLine": 94,
           "tokens": 18,
-          "summary": "[ ] 不适用（本单零业务与零渲染改动）",
+          "summary": "[x] 不适用（本单零业务与零渲染改动）",
           "keywords": [
             "视觉",
             "金样本",
@@ -178840,8 +178888,8 @@
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 31,
-          "endLine": 35,
+          "startLine": 95,
+          "endLine": 99,
           "tokens": 89,
           "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
@@ -178851,6 +178899,22 @@
             "DETAIL",
             "WXG",
             "收尾闭环"
+          ]
+        },
+        {
+          "anchor": "§8 施工登记（供盲审 / 规划端追认）",
+          "level": 2,
+          "startLine": 100,
+          "endLine": 105,
+          "tokens": 286,
+          "summary": "白名单外只报不修（K-243）：开工前工作树曾见 ctx/BUDGET.md、ctx/hot-files.md、ctx/",
+          "keywords": [
+            "ctx",
+            "BUDGET",
+            "hot",
+            "files",
+            "施工登记",
+            "供盲审"
           ]
         }
       ]
@@ -179118,17 +179182,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f6-slice-guardrail-closeout/tasks.md",
-      "tokens": 1193,
-      "lines": 58,
-      "sha256": "f2c93d710eee109c6a6fc65cc4d934faccfc7cff265ce26e07af06eb5227a7f9",
+      "tokens": 760,
+      "lines": 40,
+      "sha256": "ab5b27956f0134fa5b49886ae09208faef13c5e3509a7d5e150a779f07afee63",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: Wave F6 · 切片目录扩编与体量棘轮收紧",
           "level": 1,
           "startLine": 1,
-          "endLine": 59,
-          "tokens": 1175,
+          "endLine": 41,
+          "tokens": 742,
           "summary": "关联 Spec：production/specs/beads-refactor-wave-f6-slice-guardr",
           "keywords": [
             "Tasks",
@@ -179159,9 +179223,9 @@
           "anchor": "§Tasks",
           "level": 2,
           "startLine": 16,
-          "endLine": 49,
-          "tokens": 698,
-          "summary": "[ ] Task 1: 确认 F1 闭合后复测切片边与棘轮现值",
+          "endLine": 31,
+          "tokens": 265,
+          "summary": "[x] Task 1: 确认 F1 闭合后复测切片边与棘轮现值",
           "keywords": [
             "Tasks",
             "Task"
@@ -179170,8 +179234,8 @@
         {
           "anchor": "§Task Dependencies",
           "level": 2,
-          "startLine": 50,
-          "endLine": 55,
+          "startLine": 32,
+          "endLine": 37,
           "tokens": 23,
           "summary": "Task 2 depends on Task 1",
           "keywords": [
@@ -179183,8 +179247,8 @@
         {
           "anchor": "§Review Fix Queue",
           "level": 2,
-          "startLine": 56,
-          "endLine": 59,
+          "startLine": 38,
+          "endLine": 41,
           "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [

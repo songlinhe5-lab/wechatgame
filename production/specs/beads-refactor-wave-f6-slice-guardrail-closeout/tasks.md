@@ -15,37 +15,19 @@
 
 ## Tasks
 
-- [ ] Task 1: 确认 F1 闭合后复测切片边与棘轮现值
-  - [ ] SubTask 1.1: 确认 `WXG-T-1410` 已闭合，`git fetch` 后记录开工 HEAD
-    - **目标文件**：无（只读）
-    - **具体改法**：若 F1 未闭合则停工。记录 `tuningBarrelFanIn.count` 应已 ≤ 40。
-    - **验证命令**：`git rev-parse HEAD && node tools/scripts/analyze-beads-arch.mjs --json | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['tuningBarrelFanIn']['count'])"`
-  - [ ] SubTask 1.2: 复扫 8 个新目录的 runtime 同级边与反引宿主；重测 42 条棘轮的行数与 tok
-    - **目标文件**：`production/specs/beads-refactor-wave-f6-slice-guardrail-closeout/checklist.md`
-    - **具体改法**：把复扫结果与 42 条实测值写入 checklist；发现反引宿主则停工。
-    - **验证命令**：`pnpm run check:arch`
+- [x] Task 1: 确认 F1 闭合后复测切片边与棘轮现值
+  - [x] SubTask 1.1: 确认 `WXG-T-1410` 已闭合，`git fetch` 后记录开工 HEAD
+  - [x] SubTask 1.2: 复扫 8 个新目录的 runtime 同级边与反引宿主；重测 42 条棘轮的行数与 tok
 
-- [ ] Task 2: 扩编切片表并收紧棘轮
-  - [ ] SubTask 2.1: 按 `spec.md §3.1` 追加 `BEADS_SLICE_DIRS` / `BEADS_SLICE_HOSTS`，嵌套前缀写在短前缀之前
-    - **目标文件**：`tools/scripts/check-architecture.mjs`
-    - **具体改法**：9→17 目录；HOSTS 追加 8 条。不改隔离函数的既有放行规则。
-    - **验证命令**：`pnpm run check:arch`
-  - [ ] SubTask 2.2: 将 42 条 `fileRatchets` 写成 Task 1 实测值；保留 F1 写入的 `tuningBarrelMaxFanIn: 40`
-    - **目标文件**：`tools/scripts/arch-baseline.json`
-    - **具体改法**：只减不增；不改 `newFileLimits`；键集保持 42 且字典序。
-    - **验证命令**：`pnpm run check:arch`
+- [x] Task 2: 扩编切片表并收紧棘轮
+  - [x] SubTask 2.1: 按 `spec.md §3.1` 追加 `BEADS_SLICE_DIRS` / `BEADS_SLICE_HOSTS`，嵌套前缀写在短前缀之前
+  - [x] SubTask 2.2: 将 42 条 `fileRatchets` 写成 Task 1 实测值；保留 F1 写入的 `tuningBarrelMaxFanIn: 40`
 
-- [ ] Task 3: 同步 selftest 精确计数并补新目录用例
-  - [ ] SubTask 3.1: 保持或精确更新 `7/10/42`（或 §3.2 后的新 sibling 计数）；新增新目录隔离用例
-    - **目标文件**：`tools/scripts/check-architecture.mjs`
-    - **具体改法**：禁止把精确计数改成 `>`。`FAIL = 0`。
-    - **验证命令**：`pnpm run check:arch:selftest`
+- [x] Task 3: 同步 selftest 精确计数并补新目录用例
+  - [x] SubTask 3.1: 保持或精确更新 `7/10/42`（或 §3.2 后的新 sibling 计数）；新增新目录隔离用例
 
-- [ ] Task 4: 登记拆分候选并全量自验
-  - [ ] SubTask 4.1: 跑 `check:split-candidates`，确认 beads 仍列出 `beads-game.ts`；跑 `pnpm run verify`
-    - **目标文件**：`production/specs/beads-refactor-wave-f6-slice-guardrail-closeout/checklist.md`
-    - **具体改法**：验收记录写「beads 候选未清零，属本次拍板预期」；确认规划文件未被移动。
-    - **验证命令**：`pnpm run check:split-candidates && pnpm run verify`
+- [x] Task 4: 登记拆分候选并全量自验
+  - [x] SubTask 4.1: 跑 `check:split-candidates`，确认 beads 仍列出 `beads-game.ts`；跑 `pnpm run verify`
 
 ## Task Dependencies
 

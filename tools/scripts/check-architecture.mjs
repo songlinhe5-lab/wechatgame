@@ -525,25 +525,42 @@ function frameworkLayerViolations(files) {
 // ── Wave E1 双维棘轮与切片/载荷隔离（WXG-T-1399；spec beads-refactor-wave-e1-arch-guardrail §3.2）
 // 4 个纯函数供生产扫描与 `--selftest` 共用（K-089 / K-144），基线真源 = tools/scripts/arch-baseline.json。
 
-/** 实现切片目录 → 宿主主文件：目录内（含嵌套子目录）任何导入形态都禁止反引宿主。 */
+/** 实现切片目录 → 宿主主文件：目录内（含嵌套子目录）任何导入形态都禁止反引宿主。
+ *  Wave F6（WXG-T-1411）追加 8 条对应 §3.1 新目录；更长前缀写在更短前缀之前，避免嵌套目录被上层抢先匹配。 */
 const BEADS_SLICE_HOSTS = [
+  ['game/beads-game/board-camera/', 'game/beads-game/board-camera-controller.ts'],
   ['game/beads-game/feedback-fx/', 'game/beads-game/feedback-fx.ts'],
+  ['game/beads-game/wiring/', 'game/beads-game.ts'],
   ['game/beads-game/', 'game/beads-game.ts'],
   ['game/beads-shell/', 'game/beads-shell.ts'],
+  ['game/cloud-sync/', 'game/cloud-sync.ts'],
   ['game/meta-state/', 'game/meta-state.ts'],
+  ['view/bead-render/', 'view/bead-render.ts'],
+  ['view/meta-layout/', 'view/meta-layout.ts'],
+  ['view/play-page/draw-grid/', 'view/play-page/draw-grid.ts'],
   ['view/play-page/', 'view/play-page.ts'],
+  ['view/scene-vfx/', 'view/scene-vfx.ts'],
+  ['view/skins-content/', 'view/skins-content.ts'],
   ['view/view-model/', 'view/view-model.ts'],
 ];
 /** 纯契约切片：仅禁 runtime 反引，放行既有 `import type` 契约回引。 */
 const BEADS_CONTRACT_SLICE = ['game/state/', 'game/state.ts'];
-/** R-1-slice-isolation 保护的 9 个业务切片目录（显式排除 config/tuning）。 */
+/** R-1-slice-isolation 保护的 17 个业务切片目录（Wave F6 · WXG-T-1411 扩编 8；显式排除 config/tuning）。 */
 const BEADS_SLICE_DIRS = new Set([
   'game/beads-game',
+  'game/beads-game/board-camera',
   'game/beads-game/feedback-fx',
+  'game/beads-game/wiring',
   'game/beads-shell',
+  'game/cloud-sync',
   'game/meta-state',
   'game/state',
+  'view/bead-render',
+  'view/meta-layout',
   'view/play-page',
+  'view/play-page/draw-grid',
+  'view/scene-vfx',
+  'view/skins-content',
   'view/view-model',
   'view/bead-styles',
   'config/skins',
@@ -1017,6 +1034,18 @@ function runSelftest() {
     { fn: sliceBoundaryViolations, name: 'R-1 登记 legacy 同级边放行', files: [{ file: 'game/beads-game/control-map.ts', src: "import { h } from './hit-test.js';" }], want: null },
     { fn: sliceBoundaryViolations, name: 'R-1 config/tuning 排除保护放行', files: [{ file: 'config/tuning/board.ts', src: "import { l } from './layout.js';" }], want: null },
     { fn: sliceBoundaryViolations, name: 'R-1 同级 type-only 互引放行', files: [{ file: 'game/meta-state/alpha.ts', src: "import type { B } from './beta.js';" }], want: null },
+    // Wave F6（WXG-T-1411 · spec §3.4）：8 个新目录各补 1 条同级 runtime 互引被拦 + 3 个嵌套目录各补 1 条反引对应宿主被拦。
+    { fn: sliceBoundaryViolations, name: 'R-1 F6 · game/beads-game/board-camera 同级 runtime 被拦', files: [{ file: 'game/beads-game/board-camera/alpha.ts', src: "import { b } from './beta.js';" }], want: 'R-1-slice-isolation' },
+    { fn: sliceBoundaryViolations, name: 'R-1 F6 · game/beads-game/wiring 同级 runtime 被拦', files: [{ file: 'game/beads-game/wiring/alpha.ts', src: "import { b } from './beta.js';" }], want: 'R-1-slice-isolation' },
+    { fn: sliceBoundaryViolations, name: 'R-1 F6 · game/cloud-sync 同级 runtime 被拦', files: [{ file: 'game/cloud-sync/alpha.ts', src: "import { b } from './beta.js';" }], want: 'R-1-slice-isolation' },
+    { fn: sliceBoundaryViolations, name: 'R-1 F6 · view/bead-render 同级 runtime 被拦', files: [{ file: 'view/bead-render/alpha.ts', src: "import { b } from './beta.js';" }], want: 'R-1-slice-isolation' },
+    { fn: sliceBoundaryViolations, name: 'R-1 F6 · view/meta-layout 同级 runtime 被拦', files: [{ file: 'view/meta-layout/alpha.ts', src: "import { b } from './beta.js';" }], want: 'R-1-slice-isolation' },
+    { fn: sliceBoundaryViolations, name: 'R-1 F6 · view/play-page/draw-grid 同级 runtime 被拦', files: [{ file: 'view/play-page/draw-grid/alpha.ts', src: "import { b } from './beta.js';" }], want: 'R-1-slice-isolation' },
+    { fn: sliceBoundaryViolations, name: 'R-1 F6 · view/scene-vfx 同级 runtime 被拦', files: [{ file: 'view/scene-vfx/alpha.ts', src: "import { b } from './beta.js';" }], want: 'R-1-slice-isolation' },
+    { fn: sliceBoundaryViolations, name: 'R-1 F6 · view/skins-content 同级 runtime 被拦', files: [{ file: 'view/skins-content/alpha.ts', src: "import { b } from './beta.js';" }], want: 'R-1-slice-isolation' },
+    { fn: sliceBoundaryViolations, name: 'R-1 F6 · game/beads-game/board-camera 反引对应宿主 board-camera-controller.ts 被拦', files: [{ file: 'game/beads-game/board-camera/probe.ts', src: "import { c } from '../board-camera-controller.js';" }], want: 'R-1-child-to-host' },
+    { fn: sliceBoundaryViolations, name: 'R-1 F6 · game/beads-game/wiring 反引对应宿主 beads-game.ts 被拦', files: [{ file: 'game/beads-game/wiring/probe.ts', src: "import { g } from '../../beads-game.js';" }], want: 'R-1-child-to-host' },
+    { fn: sliceBoundaryViolations, name: 'R-1 F6 · view/play-page/draw-grid 反引对应宿主 draw-grid.ts 被拦', files: [{ file: 'view/play-page/draw-grid/probe.ts', src: "import { d } from '../draw-grid.js';" }], want: 'R-1-child-to-host' },
     // R-1-backward
     { fn: backwardLayerViolations, name: 'R-1 systems 引 game（type-only）被拦', files: [{ file: 'systems/probe.ts', src: "import type { S } from '../game/state.js';" }], want: 'R-1-backward' },
     { fn: backwardLayerViolations, name: 'R-1 config 引 view 未登记被拦', files: [{ file: 'config/probe.ts', src: "import { p } from '../view/palette.js';" }], want: 'R-1-backward' },
