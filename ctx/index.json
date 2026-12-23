@@ -174599,17 +174599,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f3a-meta-layout-split/checklist.md",
-      "tokens": 504,
-      "lines": 28,
-      "sha256": "1f304f80b165c735a00f790a2a37f7d931cceddff985456594ef2b3d9fb3654f",
+      "tokens": 926,
+      "lines": 32,
+      "sha256": "b74ccf04374ae514d73bc9556dd06ddf864fe7327a2423adfab25e5e2773cd18",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Wave F3a · `view/meta-layout.ts` 按锚定菜单与二级弹窗切片",
           "level": 1,
           "startLine": 1,
-          "endLine": 29,
-          "tokens": 480,
+          "endLine": 33,
+          "tokens": 902,
           "summary": "关联：production/specs/beads-refactor-wave-f3a-meta-layout-spli",
           "keywords": [
             "view/meta-layout.ts",
@@ -174624,9 +174624,9 @@
           "anchor": "§1 契约与白名单",
           "level": 2,
           "startLine": 5,
-          "endLine": 11,
-          "tokens": 137,
-          "summary": "[ ] 全部新增与修改严格落在 spec.md §4 硬白名单内（2 个新子片 + meta-layout.ts + t",
+          "endLine": 14,
+          "tokens": 418,
+          "summary": "[x] 全部新增与修改严格落在 spec.md §4 硬白名单内（2 个新子片 + meta-layout.ts + t",
           "keywords": [
             "§4",
             "spec",
@@ -174638,24 +174638,25 @@
         {
           "anchor": "§2 工程红线（L1–L5）",
           "level": 2,
-          "startLine": 12,
-          "endLine": 15,
-          "tokens": 40,
-          "summary": "[ ] L1：未手工编辑或伪造 .scene / .prefab / .meta",
+          "startLine": 15,
+          "endLine": 18,
+          "tokens": 69,
+          "summary": "[x] L1：未手工编辑或伪造 .scene / .prefab / .meta（镜像 .ts 由 framework:",
           "keywords": [
             "scene",
             "prefab",
             "meta",
+            "framework",
             "工程红线"
           ]
         },
         {
           "anchor": "§3 测试覆盖与全仓门禁",
           "level": 2,
-          "startLine": 16,
-          "endLine": 20,
-          "tokens": 74,
-          "summary": "[ ] 定向 10 套件全绿且 ui-golden 15/15 零漂移",
+          "startLine": 19,
+          "endLine": 24,
+          "tokens": 186,
+          "summary": "[x] 定向 10 套件全绿（146/146）且 ui-golden 15/15 零漂移",
           "keywords": [
             "golden",
             "测试覆盖与全",
@@ -174665,10 +174666,10 @@
         {
           "anchor": "§4 提交纪律",
           "level": 2,
-          "startLine": 21,
-          "endLine": 24,
+          "startLine": 25,
+          "endLine": 28,
           "tokens": 46,
-          "summary": "[ ] 未提前修改 production/TASKS.md 或 production/TASKS-DETAIL.md",
+          "summary": "[x] 未提前修改 production/TASKS.md 或 production/TASKS-DETAIL.md",
           "keywords": [
             "production",
             "TASKS",
@@ -174679,8 +174680,8 @@
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后由盲审端执行，执行端请留空勿勾）",
           "level": 2,
-          "startLine": 25,
-          "endLine": 29,
+          "startLine": 29,
+          "endLine": 33,
           "tokens": 89,
           "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
@@ -174916,7 +174917,7 @@
       "path": "production/specs/beads-refactor-wave-f3a-meta-layout-split/tasks.md",
       "tokens": 1062,
       "lines": 44,
-      "sha256": "e399f70c6564749ad0eed9f2c93eb19fd3f2fd955ba8e49c4462e3e13104394f",
+      "sha256": "86b3855cd44492c3e36561f265eb81ba6f7c7eb124ba2fba030a63a6dd6e4516",
       "tier": "normal",
       "sections": [
         {
@@ -174957,7 +174958,7 @@
           "startLine": 15,
           "endLine": 36,
           "tokens": 639,
-          "summary": "[ ] Task 1: 拆出 2 个正交子模块并瘦身 meta-layout.ts",
+          "summary": "[x] Task 1: 拆出 2 个正交子模块并瘦身 meta-layout.ts",
           "keywords": [
             "Tasks",
             "Task",

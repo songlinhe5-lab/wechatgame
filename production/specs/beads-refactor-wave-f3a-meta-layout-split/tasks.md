@@ -14,22 +14,22 @@
 
 ## Tasks
 
-- [ ] Task 1: 拆出 2 个正交子模块并瘦身 `meta-layout.ts`
-  - [ ] SubTask 1.1: 新建 `games/beads/src/view/meta-layout/menu-anchored.ts`（≤320L），迁出锚定菜单几何与 `menuLayoutAnchored`
+- [x] Task 1: 拆出 2 个正交子模块并瘦身 `meta-layout.ts`
+  - [x] SubTask 1.1: 新建 `games/beads/src/view/meta-layout/menu-anchored.ts`（≤320L），迁出锚定菜单几何与 `menuLayoutAnchored`
     - **目标文件**：`games/beads/src/view/meta-layout/menu-anchored.ts`
     - **具体改法**：自含 1 行 `mkBox` 避免依赖宿主；直连 `../../config/tuning/<subfile>.js`；零裸 hex / L3 / L4。
     - **验证命令**：`pnpm run typecheck`
-  - [ ] SubTask 1.2: 新建 `games/beads/src/view/meta-layout/secondary-overlays.ts`（≤380L），迁出缓存键计算与二级/确认/展厅/每日/公告布局函数
+  - [x] SubTask 1.2: 新建 `games/beads/src/view/meta-layout/secondary-overlays.ts`（≤380L），迁出缓存键计算与二级/确认/展厅/每日/公告布局函数
     - **目标文件**：`games/beads/src/view/meta-layout/secondary-overlays.ts`
     - **具体改法**：`levelDetailLayout(band)` 经参数接收 `DetailBand`，零反引宿主、零同级互引、直连 `../../config/tuning/<subfile>.js`；保留 `LAYOUT_KEY_SPAN` 与 `layoutCacheKey` 数值逐位不变。
     - **验证命令**：`pnpm run typecheck`
-  - [ ] SubTask 1.3: 瘦身 `games/beads/src/view/meta-layout.ts` 至 ≤500L / ≤7,000 tok，显式重导出全集兼容符号并将 `signinLayout` 留在宿主
+  - [x] SubTask 1.3: 瘦身 `games/beads/src/view/meta-layout.ts` 至 ≤500L / ≤7,000 tok，显式重导出全集兼容符号并将 `signinLayout` 留在宿主
     - **目标文件**：`games/beads/src/view/meta-layout.ts`
     - **具体改法**：核对 `signinCellLayout(` 仍在 `meta-layout.ts` 内；保留全部 19 项既有导出符号。
     - **验证命令**：`pnpm run check:arch && pnpm run typecheck`
 
-- [ ] Task 2: 零改测试回归与全量门禁
-  - [ ] SubTask 2.1: 运行 10 个定向套件与 `pnpm run verify`，确认 `meta-layout.ts` 退出 `check:split-candidates`、`ui-golden` 15/15 零漂移，更新 `checklist.md` §1–§4（留空 §5）
+- [x] Task 2: 零改测试回归与全量门禁
+  - [x] SubTask 2.1: 运行 10 个定向套件与 `pnpm run verify`，确认 `meta-layout.ts` 退出 `check:split-candidates`、`ui-golden` 15/15 零漂移，更新 `checklist.md` §1–§4（留空 §5）
     - **目标文件**：`production/specs/beads-refactor-wave-f3a-meta-layout-split/checklist.md`
     - **具体改法**：提交前核 `git diff --cached --stat`（确认零测试文件被修改、`K-045`）。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/signin-content.test.ts tests/vfx-theme-and-tray-skins.test.ts tests/menu-anchors.test.ts tests/meta-level-detail.test.ts tests/arc-level-select-page.test.ts tests/dialog-center.test.ts tests/cat-stamps-prep-ui.test.ts tests/powerup-upgrade-ui-and-aura-shell.test.ts tests/architecture-features.test.ts tests/ui-golden.test.ts && pnpm run verify`
