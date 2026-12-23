@@ -17803,3 +17803,27 @@ tick 18.1  引 3.5  空 16.4 ms
 - **关键范围与防坑**：5 子模块（含 `stamina-economy.ts`）零引 `../meta-state.js`、零引 `SaveManager`、彼此零同级互引（当日键统一经 `Host.todayKey()` 注入）；保留全部原公开导出（`ShopCatController*`、`dateKey`、`ClearCoinGrant`）与 `get _anchor()` 白盒探针；`reloadFromStorage()`/`applyMergedMeta()` 统一水合 5 控制器；零改测试/`stamina-economy.ts`/`meta-save-schema.ts`；4 新 `.meta` 严格留 `[R]` 未勾选（`K-255`）。
 - **总路线图定位**：方案 C 三批 9 包之 Batch 2（`meta-state.ts` 在本批彻底收口）。
 - **完成交付（2026-12-23 · 一轮盲审 PASS · 零缺陷）**：提交 `c2144c576` + `bd74324d0`（编辑器签发 4 真 `.ts.meta` 已入库，`ver 4.0.24`，原 P2-1 同步闭合）；`meta-state.ts` 1,746L/19.8k → **466L/7.3k tok（-73%，退出 `check:split-candidates`）**，新增 `shop-cat.ts`（290L / 3.3k tok）、`stamps-daily-prep.ts`（356L / 4.5k tok）、`daily-ads.ts`（196L / 2.3k tok）、`shop-inventory.ts`（443L / 5.8k tok）；`cycles=0`、零 `R-1-child-to-host`、零 `SaveManager`、零同级互引、零裸 hex、零 RNG；保留全部 re-export、`buyHeart()` 委派与 `get _anchor()` 白盒探针、零改测试文件；30 套件 **718/718 PASS（1 skip）**、`verify` **27 PASS / 1 WARN（`check:split-candidates`）/ 0 SKIP / 0 FAIL**、`kb:sync` 267/0/0/271。**波次收口**：**Wave C-R2 Batch 2 全 3/3 包（`1390–1392`）一轮盲审 PASS 闭合，解锁收官批 Batch 3（`C5-R2c` / `C6-R2` / `C3-R2`，领号 `WXG-T-1393..1395`）**。
+
+## WXG-T-1393
+
+- **状态**：🔄 规划就绪（2026-12-23 · Wave C-R2 Batch 3 收官批 · 方案 C 全量拆透）
+- **目标与范围**：架构重构 **Wave C-R2 · Batch 3 · C5-R2c** · `game/beads-game.ts` 终拆 `state-machine-builder.ts`（`<= 420L`）、`boot-setup-coordinator.ts`（`<= 560L`）、`lifecycle-debug-coordinator.ts`（`<= 420L`）、`progression-guide-coordinator.ts`（`<= 380L`）并顺收 `WXG-T-1390` P2-1（类型：`pure-refactor`；**Base Commit `a938037837304f0a6a905458e714c7a69f03339c`**；与 `1394`/`1395` 零重叠可立即并行）。目标将 `beads-game.ts` 由 `4,464L / 68.7k` 压至 **`<= 2,600L / <= 36k tok`**（较最初 `7,145L` 累计 -65%–70%）。
+- **交接资产**：`production/specs/beads-refactor-wave-c5-r2c-game-final-slice/{spec,tasks,checklist}.md`。
+- **关键范围与防坑**：保留 2 处 `levelIdentityKeys(`（含 `init` 内）、2 处 `lastPlayedKey:`、`_persistProgress()` + `hit testing` 注释锚、`applySettingsAction`、`_applyPanelAction` 及全部白盒字段；`step-hint-coordinator.ts` 移除 `PowerupCoordinator` 同级类型引改 Host 回调；4 新文件零引宿主、零同级互引、零运行时 `view/*`、零禁词；模块地图登记 4 新文件；零改测试文件；4 新 `.meta` 严格留 `[R]` 未勾选（`K-255`）。
+- **总路线图定位**：方案 C 收官批（闭合后正式进入 **Wave D + Wave E**）。
+
+## WXG-T-1394
+
+- **状态**：🔄 规划就绪（2026-12-23 · Wave C-R2 Batch 3 收官批 · 方案 C 全量拆透）
+- **目标与范围**：架构重构 **Wave C-R2 · Batch 3 · C6-R2** · `game/beads-game/feedback-fx.ts` 一次性剥离 `wave-celebration-fx.ts`（`<= 420L`）、`combo-impact-pool.ts`（`<= 480L`）、`powerup-locate-fx.ts`（`<= 380L`）（类型：`pure-refactor`；**Base Commit `a938037837304f0a6a905458e714c7a69f03339c`**；与 `1393`/`1395` 零重叠可立即并行）。目标将 `feedback-fx.ts` 由 `1,982L / 24.9k` 瘦身至 **`<= 850L / <= 11k tok`** 并退出 `check:split-candidates`。
+- **交接资产**：`production/specs/beads-refactor-wave-c6-r2-feedback-fx-full/{spec,tasks,checklist}.md`。
+- **关键范围与防坑**：保留 `systems/combo-vfx.ts` 运行时边、`writeSnapshot(s: SnapshotFx)`、`_flights`/`_host`/`_waveElapsedMs`/`_colorWaveElapsedMs`/`_colorWavePendingIdx`/`_deselectDrop*`/`_endgameAudioOffset` 白盒探针与字段；4 子模块（含 `flight-pool.ts`）零引宿主、零同级互引、零运行时 `view/*`、定长池构造期预分配零每帧新增分配；零改测试文件与 `flight-pool.ts`；3 新 `.meta` 严格留 `[R]` 未勾选（`K-255`）。
+- **总路线图定位**：方案 C 收官批（`feedback-fx.ts` 在本批彻底收口）。
+
+## WXG-T-1395
+
+- **状态**：🔄 规划就绪（2026-12-23 · Wave C-R2 Batch 3 收官批 · 方案 C 全量拆透）
+- **目标与范围**：架构重构 **Wave C-R2 · Batch 3 · C3-R2** · `view/view-model.ts` 一次性剥离 `pause-panel.ts`（`<= 320L`）、`sprint-settle.ts`（`<= 200L`）、`finish-screen.ts`（`<= 240L`，含 `drawConfetti`）（类型：`pure-refactor`；**Base Commit `a938037837304f0a6a905458e714c7a69f03339c`**；与 `1393`/`1394` 零重叠可立即并行）。目标将 `view-model.ts` 由 `1,081L / 13.6k` 瘦身至 **`<= 400L / <= 5.5k tok`** 并退出 `check:split-candidates`。
+- **交接资产**：`production/specs/beads-refactor-wave-c3-r2-view-model-full/{spec,tasks,checklist}.md`。
+- **关键范围与防坑**：保留 `buy-confirm`（`'buy:scrim'`、`snap.buyConfirmPrice > 0`）、`fail-panel`、`banners`、`entry-helpers` 及全部公开 re-export；4 子模块（含 `clear-panel.ts`）零引宿主、零同级互引、零 `dialog-shell`、零 `drawModalScrim`/`drawModalFrame`、零裸 hex、零禁词；热路径复用槽全随迁；零改测试文件与 `clear-panel.ts`；3 新 `.meta` 严格留 `[R]` 未勾选（`K-255`）。
+- **总路线图定位**：方案 C 收官批（`view-model.ts` 在本批彻底收口）。
