@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "8b3756c86157a91050718b83253a35d41376a95a9deddb526b1b24e18a1e08ad",
+      "sha256": "a39aaf84077a306972951bbc71484916721e6e6d90e0de284e0adb251313e912",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 671268 17775 normal",
+          "summary": "1 production/TASKS-DETAIL.md 672056 17778 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "72a944cd13155e8d9d168bbc58ee665ad41a7c1c1f7913ab72bf10a89d92605b",
+      "sha256": "67ac965c5c95593e9c61526b922ee4d25973a9b5c904152af73f083f147f8e76",
       "tier": "normal",
       "sections": [
         {
@@ -849,7 +849,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 662 行 / 211485 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 662 行 / 211771 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17775 行 / 671268 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17778 行 / 672056 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 127,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17776 · §WXG-T-1378=17681+8 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17779 · §WXG-T-1378=17681+8 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84145,17 +84145,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 671268,
-      "lines": 17775,
-      "sha256": "c1f55332096dbb7314af09990045897c74cbf899a74af14a9d4011f9919b81a2",
+      "tokens": 672056,
+      "lines": 17778,
+      "sha256": "877fda181cc8136f7d72a9fd36eda3325df0bb60407406689cb789dfdceb0a8f",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17776,
-          "tokens": 671251,
+          "endLine": 17779,
+          "tokens": 672039,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -106117,46 +106117,43 @@
           "anchor": "§WXG-T-1386",
           "level": 2,
           "startLine": 17745,
-          "endLine": 17752,
-          "tokens": 363,
-          "summary": "状态：🔄 规划就绪（2026-12-23 · Wave C-R2 Batch 1 · 方案 C 全量拆透）",
+          "endLine": 17753,
+          "tokens": 580,
+          "summary": "状态：✅ 完成（2026-12-23 · 一轮盲审 PASS · 零缺陷）",
           "keywords": [
             "WXG",
-            "Wave",
-            "Batch"
+            "PASS"
           ]
         },
         {
           "anchor": "§WXG-T-1387",
           "level": 2,
-          "startLine": 17753,
-          "endLine": 17760,
-          "tokens": 372,
-          "summary": "状态：🔄 规划就绪（2026-12-23 · Wave C-R2 Batch 1 · 方案 C 全量拆透）",
+          "startLine": 17754,
+          "endLine": 17762,
+          "tokens": 638,
+          "summary": "状态：✅ 完成（2026-12-23 · 一轮盲审 PASS · 零 P0/P1、1 条非阻断 P2 记注）",
           "keywords": [
             "WXG",
-            "Wave",
-            "Batch"
+            "PASS"
           ]
         },
         {
           "anchor": "§WXG-T-1388",
           "level": 2,
-          "startLine": 17761,
-          "endLine": 17768,
-          "tokens": 361,
-          "summary": "状态：🔄 规划就绪（2026-12-23 · Wave C-R2 Batch 1 · 方案 C 全量拆透）",
+          "startLine": 17763,
+          "endLine": 17771,
+          "tokens": 665,
+          "summary": "状态：✅ 完成（2026-12-23 · 一轮盲审 PASS · 零缺陷）",
           "keywords": [
             "WXG",
-            "Wave",
-            "Batch"
+            "PASS"
           ]
         },
         {
           "anchor": "§WXG-T-1389",
           "level": 2,
-          "startLine": 17769,
-          "endLine": 17776,
+          "startLine": 17772,
+          "endLine": 17779,
           "tokens": 458,
           "summary": "状态：✅ 完成（2026-12-23 · Qoder 会话直施工，用户批准「检测实时、执行排队」方案）",
           "keywords": [
@@ -106168,9 +106165,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 211485,
+      "tokens": 211771,
       "lines": 662,
-      "sha256": "71090e66c0555aa69514c64c072cb521bcbc935af7d8b151b3134c3bef8d4fc9",
+      "sha256": "47642abc3285fab2484656bdff928df7cd73d8e01c17bacc33c49baea9b8ad7a",
       "tier": "hot",
       "sections": [
         {
@@ -106178,7 +106175,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 663,
-          "tokens": 211476,
+          "tokens": 211762,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
