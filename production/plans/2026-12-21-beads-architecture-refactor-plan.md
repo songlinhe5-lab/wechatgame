@@ -2,9 +2,9 @@
 
 - **创建日期**：2026-12-21
 - **修订版本**：**v3.0（2026-12-23 升级：一期 Phase 0 + Wave A–E 全 31 包盲审 PASS 闭合；新增二期 Wave F 路线图清零 5 项收口缺口与全部 `check:split-candidates` 千行热点，全清后正式归档并移交真机 `[R]` 腿至 Track 5）**
-- **关联任务号**：一期 **`WXG-T-1368..1388`、`1390..1399`（✅ 全量闭合）** → 二期 Wave F **`WXG-T-1400..1402`（Batch 1 已签发）+ Batch 2–4**
-- **基线提交**：一期 `71aa7f9b94e33ad9fe9e3a12e78addc0e539e220` ｜ 二期 Wave F `1e0cdf6794a639616604bd87be2bdcdb3b927cc8`
-- **状态**：v3.0 执行中 · 一期全量闭合 · Wave F Batch 1（`WXG-T-1400..1402`）✅ 全量盲审 PASS，待签发 Batch 2
+- **关联任务号**：一期 **`WXG-T-1368..1388`、`1390..1399`（✅ 全量闭合）** → 二期 Wave F **`WXG-T-1400..1402`（✅ Batch 1 闭合）、`WXG-T-1403..1405`（Batch 2 已签发）+ Batch 3–4**
+- **基线提交**：一期 `71aa7f9b94e33ad9fe9e3a12e78addc0e539e220` ｜ 二期 Wave F `1e0cdf6794a639616604bd87be2bdcdb3b927cc8`（Batch 2 `db469e3ef`）
+- **状态**：v3.0 执行中 · 一期全量闭合 · Wave F Batch 1（`WXG-T-1400..1402`）✅ 闭合 · Batch 2（`WXG-T-1403..1405`）交接包已落盘
 - **关联在途功能链（协同避让真源）**：
   - [2026-12-20-beads-progression-hint-powerup-vfx-plan.md](./2026-12-20-beads-progression-hint-powerup-vfx-plan.md)（v4.6：`WXG-T-1348~1362` ✅ 已全量闭合；`1363~1367` 为真机验收与清档工具链）
 - **关联源码入口与仓内基建**：
@@ -229,9 +229,9 @@ Phase 0 评审拍板后，按以下低风险高回报梯次拆入 Antigravity（
 | **Batch 1** | **F0** | `WXG-T-1400` | `guardrail` | `check-architecture.mjs` 补 `R-7-long-function`（>120L 汇总 WARN）+ `beads-shell.ts` 模块地图 + `wxgame-handoff-plan` & `_template` 固化工作集预算与去 barrel 纪律 | ✅ 已闭合（`b2a6836ee`） |
 | **Batch 1** | **F2** | `WXG-T-1401` | `pure-refactor` | `view/play-page/draw-grid.ts`（1,535L / 25.6k tok）→ `≤320L` + 6 子片（`base-helpers` / `cell-empty-locked` / `cell-filled-draft` / `cell-filled-render` / `overlays-locate` / `overlays-finale`，v1.1 改单），`ux03` 路径随迁 | ✅ 已闭合（`7c9c8d012`） |
 | **Batch 1** | **F3a** | `WXG-T-1402` | `pure-refactor` | `view/meta-layout.ts`（1,129L / 15.0k tok）→ `≤500L` + 2 子片（`menu-anchored` / `secondary-overlays`），`signinLayout` 留宿主保零改测试 | ✅ 已闭合（`afd693dd6`） |
-| **Batch 2** | **F3b** | 待领号 | `pure-refactor` | `view/skins-content.ts`（1,372L / 14.7k tok）→ `≤350L`（按页签/确认页/体力弹窗切片） | Batch 1 后；并行 |
-| **Batch 2** | **F4a** | 待领号 | `pure-refactor` | `game/cloud-sync.ts`（1,560L / 16.2k tok）→ `≤500L`（按合并规则 / 序列化 / 控制器会话切片） | Batch 1 后；并行 |
-| **Batch 2** | **F4b** | 待领号 | `pure-refactor` | `view/bead-render.ts`（1,485L / 23.3k tok）→ `≤480L`（按填充珠 / 空槽 / 阴影与包络切片） | Batch 1 后；并行 |
+| **Batch 2** | **F3b** | `WXG-T-1403` | `pure-refactor` | `view/skins-content.ts`（1,372L / 14.7k tok）→ `≤320L` + 4 子片（`powerup-cards` / `theme-cards` / `confirm-page` / `stamina-page`），零改测试 | 已签发；与 F4a/F4b 并行 |
+| **Batch 2** | **F4a** | `WXG-T-1404` | `pure-refactor` | `game/cloud-sync.ts`（1,560L / 16.2k tok）→ `≤500L` + 3 子片（`announcements-and-policy` / `crdt-merge` / `sync-ops`），零改测试 | 已签发；与 F3b/F4b 并行 |
+| **Batch 2** | **F4b** | `WXG-T-1405` | `pure-refactor` | `view/bead-render.ts`（1,485L / 23.3k tok）→ `≤320L` + 4 子片（`types` / `primitives` / `filled-bead` / `empty-socket`），零改测试 | 已签发；与 F3b/F4a 并行 |
 | **Batch 3** | **F4c** | 待领号 | `pure-refactor` | `game/beads-game/board-camera-controller.ts`（1,187L）→ `≤490L` | Batch 2 后；并行 |
 | **Batch 3** | **F4d** | 待领号 | `pure-refactor` | `view/scene-vfx.ts`（1,102L）→ `≤480L` | Batch 2 后；并行 |
 | **Batch 3** | **F5a** | 待领号 | `pure-refactor` | `game/beads-game.ts`（2,926L / 51.5k tok，构造 935L）剥离构造装配体 → `<1,000L` | Batch 2 后；并行 |
@@ -311,4 +311,4 @@ Phase 0 评审拍板后，按以下低风险高回报梯次拆入 Antigravity（
   - 交付 §6.1 七项说明（含前后行数/tok 与工作集变化；`perf` 单附同场景基准对比）
 ```
 
-> **下一步动作**：Wave F Batch 1（`WXG-T-1400..1402`）已全部盲审 PASS 闭合，可立即签发 **Wave F Batch 2** 并行交接包（`F3b` `skins-content.ts`、`F4a` `cloud-sync.ts`、`F4b` `bead-render.ts`）；全 12 包清零后按 `WXG-T-1263` 先例正式归档至 `production/archive/` 并将真机 `[R]` 腿移交 Track 5。
+> **下一步动作**：推进二期 **Wave F Batch 2** 三份零冲突并行交接包（`F3b` `WXG-T-1403`、`F4a` `WXG-T-1404`、`F4b` `WXG-T-1405`，Base Commit `db469e3ef`），盲审 PASS 后依次签发 Batch 3–4；全 12 包清零后按 `WXG-T-1263` 先例正式归档至 `production/archive/` 并将真机 `[R]` 腿移交 Track 5。

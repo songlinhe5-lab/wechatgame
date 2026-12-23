@@ -17888,3 +17888,24 @@ tick 18.1  引 3.5  空 16.4 ms
 - **交接资产**：`production/specs/beads-refactor-wave-f3a-meta-layout-split/{spec,tasks,checklist}.md`。
 - **关键防坑**：`signinLayout`（含 `signinCellLayout(` 调用）须留在 `meta-layout.ts` 保 `signin-content.test.ts:157` 零改通过；2 子片零同级互引、零反引宿主、直连 `../../config/tuning/<subfile>.js`（禁新增 barrel 导入）；严守零裸 hex / L3 / L4 与禁手造 `.meta`（L1）。
 - **完成交付（2026-12-23 · 一轮盲审 PASS）**：提交 `afd693dd6`，零 P0/P1、1 条 P2 记注（P2-1 `secondary-overlays.ts` 433L/5,694 tok 略超 §3.1 描述软线 380L，但满足 §6 硬验收 ≤450L/≤6,500 tok）；`meta-layout.ts` 1,129L/15.0k→**490L/6,325 tok（退出 `check:split-candidates`）**，2 子片（`menu-anchored` 279L/4,340 tok、`secondary-overlays` 433L/5,694 tok）零 barrel/零互引/零反引宿主，19 项导出 AST 对拍零缺漏，`signinLayout` 留宿主保零改测试，2 份 Cocos 镜像同步，`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**、`kb:sync` 267/0/0/271（写入：无）。工作树 3 个 `meta-layout` Cocos Creator 4.0.24 真 `.meta` 未入库，留待独立确认。**波次收口**：**正式闭合 Wave F Batch 1 全 3/3 包（`WXG-T-1400..1402`），解锁 Batch 2（`F3b`/`F4a`/`F4b`）**。
+
+## WXG-T-1403
+
+- **状态**：🔄 规划就绪（2026-12-23 · Wave F Batch 2 · pure-refactor）
+- **目标与范围**：二期架构重构 **Wave F3b**（与 `F4a`/`F4b` 并行）· 将 `games/beads/src/view/skins-content.ts`（1,372L / 14.7k tok，`check:split-candidates` ×25 次改动）拆为宿主（≤320L / ≤4,000 tok，退出 `check:split-candidates`）+ 4 个正交子模块（`powerup-cards.ts` ≤200L / `theme-cards.ts` ≤420L / `confirm-page.ts` ≤440L / `stamina-page.ts` ≤220L），保留全部 11 项既有导出与已有 re-export，**零改测试**（**Base Commit `db469e3ef598792c3217a4d5504a1d512b8fc283`**）。
+- **交接资产**：`production/specs/beads-refactor-wave-f3b-skins-content-split/{spec,tasks,checklist}.md`。
+- **关键防坑**：`confirm-page.ts` 经只读 `ConfirmPageDeps` 接收预览绘制函数（零同级 runtime 互引）；`stamina-page.ts` 内置局部 `setBtnSpec`；4 子片直连 `../../config/tuning/<subfile>.js`（禁新增 barrel 导入）、零裸 hex/L3/L4、禁手造或暂存工作树既有 `.meta`。
+
+## WXG-T-1404
+
+- **状态**：🔄 规划就绪（2026-12-23 · Wave F Batch 2 · pure-refactor）
+- **目标与范围**：二期架构重构 **Wave F4a**（与 `F3b`/`F4b` 并行）· 将 `games/beads/src/game/cloud-sync.ts`（1,560L / 16.2k tok，`check:split-candidates` ×21 次改动）拆为薄宿主控制器（≤500L / ≤6,200 tok，退出 `check:split-candidates`）+ 3 个正交子模块（`announcements-and-policy.ts` ≤280L / `crdt-merge.ts` ≤470L / `sync-ops.ts` ≤480L），保留全部 18 项既有导出，**零改测试**（**Base Commit `db469e3ef598792c3217a4d5504a1d512b8fc283`**）。
+- **交接资产**：`production/specs/beads-refactor-wave-f4a-cloud-sync-split/{spec,tasks,checklist}.md`。
+- **关键防坑**：`sync-ops.ts` 经窄接口 `CloudSyncOpsHost` 接收状态读写及纯函数引用（零同级 runtime 互引、零反引宿主）；零新增 barrel 导入、零裸 hex/L3/L4、禁手造或暂存 `.meta`；配额熔断/去抖/并发锁语义逐位等价。
+
+## WXG-T-1405
+
+- **状态**：🔄 规划就绪（2026-12-23 · Wave F Batch 2 · pure-refactor）
+- **目标与范围**：二期架构重构 **Wave F4b**（与 `F3b`/`F4a` 并行）· 将 `games/beads/src/view/bead-render.ts`（1,485L / 23.3k tok，`check:split-candidates` ×15 次改动）拆为薄宿主（≤320L / ≤4,800 tok，退出 `check:split-candidates`）+ 4 个正交子模块（`types.ts` ≤280L 纯类型 / `primitives.ts` ≤340L / `filled-bead.ts` ≤340L / `empty-socket.ts` ≤320L），保留全部 24 项既有导出及 L97/L108 re-export，**零改测试**（**Base Commit `db469e3ef598792c3217a4d5504a1d512b8fc283`**）。
+- **交接资产**：`production/specs/beads-refactor-wave-f4b-bead-render-split/{spec,tasks,checklist}.md`。
+- **关键防坑**：宿主持有模块级 `runtimeState`/`tintBlitOpts`/`runtimeCtx`（预分配零每格分配），4 子片仅允许 `import type` 自 `./types.js`（零同级 runtime 互引、零反引宿主），直连 `../../config/tuning/<subfile>.js`（禁新增 barrel 导入）；`ui-golden` 15/15 与 `bead-style-seal` 12/12 须零漂移；禁手造或暂存 `.meta`。
