@@ -17856,3 +17856,10 @@ tick 18.1  引 3.5  空 16.4 ms
 - **交接资产**：`production/specs/beads-refactor-wave-d3-solver-fx-pool/{spec,tasks,checklist}.md`。
 - **关键防坑**：公开类型/签名零改动；`arm([])` 早退不改 `_active`/`_slot`；短 `arm()` 必须把 `cellRows/Cols[n..prevCount-1]` 与 `landRows/Cols/Steps[0..prevLandCount-1]` 归 `-1`；保留 `paused` 冻结、`while` 追帧、`solved === 0` 原文 `console.warn` 与过关分流；同步 1 份 Cocos 镜像，`ui-golden` 15/15 零漂移。
 - **完成交付（2026-12-23 · 一轮盲审 PASS · 零 P0/P1、1 条非阻断 P2 流程记注）**：提交 `b6dbdb1c7` + `9665d2a2a`；1 份源码 + 1 份 Cocos 镜像 100% 白名单内，零删改旧断言，零新增 `.ts`/`.meta`；`SolverFxController` 构造期预分配 `readonly _slot` + `_active`，`arm()` 先清残留尾槽再原地覆写（`arm()` 内零 `new Array` / 零对象字面量分配），`arm([])` 早退不改状态，`reset()` / 非 `playing` / 序列完成仅置 `_active = false`；公开类型与签名零改动；`solver-vfx` 新增 3 条引用复用/残留清零/`arm([])` 断言；10 套件 **213/213 PASS**（含 `ui-golden` 15/15、`bead-style-seal` 12/12）、`verify` **27 PASS / 1 WARN（`check:split-candidates`）/ 0 SKIP / 0 FAIL**、`kb:sync` 267/0/0/271（写入：无）。P2-1（流程）：`9665d2a2a` 提前执行 `checklist §5` 收尾与 `kb:sync`，后续执行端须待盲审 PASS 后再闭合 §5。**波次收口**：**Wave D 全 3/3 包（`1396–1398`）一轮盲审 PASS 闭合，正式解锁最后收官波 Wave E（`E1` 架构守卫棘轮，领号 `WXG-T-1399`）**。
+
+## WXG-T-1399
+
+- **状态**：🔄 规划就绪（2026-12-23 · Wave E 收官波 · guardrail）
+- **目标与范围**：架构重构 **Wave E1（全系列最终收官包）** · 新增 `tools/scripts/arch-baseline.json`（锁定新文件 `500L/7,500 tok`、3 生成载荷/1 允许门面、7 存量同级边、10 存量跨层边与 42 个超标文件 `ceil(×1.03)` 双维棘轮）并升级 `tools/scripts/check-architecture.mjs`（固化 `R-8-generated-payload`、`R-1-child-to-host`、`R-1-slice-isolation`、`R-1-backward`、`R-7-size-ratchet` 严格 FAIL + 覆盖自证 + ≥16 条正/负 selftest）（类型：`guardrail`；**Base Commit `e6ff53213fcb416624c6537de7ca9a2620b3f548`**；零业务源码改动）。
+- **交接资产**：`production/specs/beads-refactor-wave-e1-arch-guardrail/{spec,tasks,checklist}.md`。
+- **关键防坑**：统一复用 `./lib/context-tokens.mjs::estimateTokens`（`K-003`）；`game/state/` 仅禁 runtime 回引 `game/state.ts`（放行 `import type` 契约回引）；`config/tuning` 排除出 `R-1-slice-isolation`，放行 `registry.ts`/`index.ts` 与 `types.ts`/`view/play-page/shared.ts`；陈旧 legacy 边仅 `WARN` 不 `FAIL`；非 JSON 打印覆盖计数（`K-106`），保持 `--json` 兼容；**执行端严禁触碰 `games/**`/`packages/**`/`TASKS.md`/`TASKS-DETAIL.md` 或提前闭合 `checklist §5`**。

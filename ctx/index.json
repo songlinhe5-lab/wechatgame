@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "ff817230212c861316facd306c549b6ee964abfc125884f142d6cf46e94287d2",
+      "sha256": "5c7d1f4ecd2090407e421c94f29a497de5f223f41a71e3a4a8b6362dbd8b1850",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 678148 17858 normal",
+          "summary": "1 production/TASKS-DETAIL.md 678532 17865 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "5450c3653c9719a4d3172c4e1dcca1d704b8fddd480c6761d3791a7789b24077",
+      "sha256": "26056b20b868e8e08bfda2046d7fda6d7bb7c943233d37b8717ed48c562b78ef",
       "tier": "normal",
       "sections": [
         {
@@ -849,12 +849,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 671 行 / 214829 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 672 行 / 215060 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+672 · §待排（backlog，无号，立项时领取…=642+31",
+          "summary": "§WXG 任务台账（SSOT）=1+673 · §待排（backlog，无号，立项时领取…=643+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17858 行 / 678148 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17865 行 / 678532 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 127,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17859 · §WXG-T-1387=17754+9 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17866 · §WXG-T-1388=17763+9 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84081,17 +84081,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 678148,
-      "lines": 17858,
-      "sha256": "2657673514416b366e7b20cc7d2c7e86e3200a1a31ef6c344db6ec03ddd871d7",
+      "tokens": 678532,
+      "lines": 17865,
+      "sha256": "33128259e99a47a9dcb8515e0d48b2317e06558a4b13b634b29878bb63e784db",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17859,
-          "tokens": 678131,
+          "endLine": 17866,
+          "tokens": 678516,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -106204,22 +106204,35 @@
             "WXG",
             "PASS"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1399",
+          "level": 2,
+          "startLine": 17860,
+          "endLine": 17866,
+          "tokens": 381,
+          "summary": "状态：🔄 规划就绪（2026-12-23 · Wave E 收官波 · guardrail）",
+          "keywords": [
+            "WXG",
+            "Wave",
+            "guardrail"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 214829,
-      "lines": 671,
-      "sha256": "7a920ff538695bd63bced0865f9431def1dbb20e7cb4594a0f0de043230c2f4c",
+      "tokens": 215060,
+      "lines": 672,
+      "sha256": "9af419d2b4b6cf9f48572a16089863cb490ce69973b0b008f9186e47045bdaeb",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 672,
-          "tokens": 214820,
+          "endLine": 673,
+          "tokens": 215052,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -106232,8 +106245,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 642,
-          "endLine": 672,
+          "startLine": 643,
+          "endLine": 673,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -173124,6 +173137,476 @@
           "level": 2,
           "startLine": 43,
           "endLine": 46,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-e1-arch-guardrail/checklist.md",
+      "tokens": 673,
+      "lines": 32,
+      "sha256": "8d62f841920403ec27bd5b4a8dfd8609e870f7e00baa0d1b6a042eac9445e105",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: Wave E1 · 双维体量棘轮与切片/载荷隔离门禁固化",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 33,
+          "tokens": 649,
+          "summary": "关联：production/specs/beads-refactor-wave-e1-arch-guardrail/sp",
+          "keywords": [
+            "Checklist",
+            "Wave",
+            "production",
+            "specs",
+            "beads",
+            "refactor"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 10,
+          "tokens": 157,
+          "summary": "[ ] 全部新增与修改严格落在 spec.md §4 硬白名单内（仅 arch-baseline.json + chec",
+          "keywords": [
+            "§4",
+            "spec",
+            "arch",
+            "baseline",
+            "json",
+            "chec"
+          ]
+        },
+        {
+          "anchor": "§2 守卫实现与红线（`K-003` / `K-089` / `K-106` / `K-144`）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 17,
+          "tokens": 150,
+          "summary": "[ ] 复用 ./lib/context-tokens.mjs::estimateTokens（未另写第二套估算公式）",
+          "keywords": [
+            "K-003",
+            "K-089",
+            "K-106",
+            "K-144",
+            "lib",
+            "context"
+          ]
+        },
+        {
+          "anchor": "§3 自测与全仓门禁",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 24,
+          "tokens": 99,
+          "summary": "[ ] pnpm run check:arch EXIT 0（0 违例）",
+          "keywords": [
+            "pnpm",
+            "run",
+            "check",
+            "arch",
+            "EXIT",
+            "自测与全仓门"
+          ]
+        },
+        {
+          "anchor": "§4 提交纪律",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 28,
+          "tokens": 54,
+          "summary": "[ ] 未提前修改 production/TASKS.md 或 production/TASKS-DETAIL.md",
+          "keywords": [
+            "production",
+            "TASKS",
+            "DETAIL",
+            "提交纪律"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后由盲审端执行，执行端请留空勿勾）",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 33,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-e1-arch-guardrail/spec.md",
+      "tokens": 3049,
+      "lines": 148,
+      "sha256": "5ea68777afc5fd26e851438d78f47e60b79053e6729d07e6c0ca05ca20ba0501",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Wave E1 · 双维体量棘轮与切片/载荷隔离门禁固化 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 149,
+          "tokens": 3027,
+          "summary": "Feature: beads-refactor-wave-e1-arch-guardrail",
+          "keywords": [
+            "Wave",
+            "Spec",
+            "Feature",
+            "beads",
+            "refactor",
+            "wave"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 18,
+          "tokens": 165,
+          "summary": "Wave A–D（Phase 0 + A1–A3 + B1–B7 + C1–C6 + C1-R2–C6-R2 + D1–",
+          "keywords": [
+            "Why",
+            "Wave",
+            "Phase"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 23,
+          "tokens": 197,
+          "summary": "tools/scripts/arch-baseline.json（新增）: 锁定当前 HEAD e6ff53213 下的",
+          "keywords": [
+            "What",
+            "Changes",
+            "tools",
+            "scripts",
+            "arch",
+            "baseline"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与守卫契约",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 109,
+          "tokens": 1824,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与守卫契"
+          ]
+        },
+        {
+          "anchor": "§3.1 `tools/scripts/arch-baseline.json`（单一棘轮真源，键序稳定）",
+          "level": 3,
+          "startLine": 26,
+          "endLine": 65,
+          "tokens": 538,
+          "summary": "",
+          "keywords": [
+            "tools/scripts/arch-baseline.json",
+            "tools",
+            "scripts",
+            "arch",
+            "baseline",
+            "json"
+          ]
+        },
+        {
+          "anchor": "§3.2 `tools/scripts/check-architecture.mjs` 新增 4 个纯函数与 5 条规则码",
+          "level": 3,
+          "startLine": 66,
+          "endLine": 95,
+          "tokens": 816,
+          "summary": "统一复用 import { estimateTokens } from './lib/context-tokens.mj",
+          "keywords": [
+            "tools",
+            "scripts",
+            "check",
+            "architecture",
+            "mjs",
+            "import"
+          ]
+        },
+        {
+          "anchor": "§3.3 覆盖自证（`K-106`）",
+          "level": 3,
+          "startLine": 96,
+          "endLine": 100,
+          "tokens": 118,
+          "summary": "非 --json 输出在 check-architecture: OK 行前/附注打印受守卫 beads 文件数、棘轮数",
+          "keywords": [
+            "K-106",
+            "json",
+            "check",
+            "architecture",
+            "beads",
+            "覆盖自证"
+          ]
+        },
+        {
+          "anchor": "§3.4 `--selftest` 扩展（自动接入 `selftest:fast` 与 `verify`）",
+          "level": 3,
+          "startLine": 101,
+          "endLine": 109,
+          "tokens": 273,
+          "summary": "新增 ≥ 16 条正/负用例，覆盖全部 5 条规则码：",
+          "keywords": [
+            "--selftest",
+            "selftest:fast",
+            "verify",
+            "selftest",
+            "fast",
+            "扩展"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 110,
+          "endLine": 124,
+          "tokens": 186,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 112,
+          "endLine": 114,
+          "tokens": 10,
+          "summary": "tools/scripts/arch-baseline.json",
+          "keywords": [
+            "tools",
+            "scripts",
+            "arch",
+            "baseline",
+            "json",
+            "允许新增"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 115,
+          "endLine": 119,
+          "tokens": 46,
+          "summary": "tools/scripts/check-architecture.mjs",
+          "keywords": [
+            "tools",
+            "scripts",
+            "check",
+            "architecture",
+            "mjs",
+            "允许修改"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 120,
+          "endLine": 124,
+          "tokens": 113,
+          "summary": "⛔ games/、packages/（零业务源码改动、零测试改动、零 .scene/.prefab/.meta）",
+          "keywords": [
+            "games",
+            "packages",
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 125,
+          "endLine": 131,
+          "tokens": 79,
+          "summary": "❌ 不修改任何游戏源码或单元测试",
+          "keywords": [
+            "Out",
+            "Scope",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 132,
+          "endLine": 149,
+          "tokens": 314,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 正常主路径（实仓全绿 + 覆盖自证）",
+          "level": 3,
+          "startLine": 134,
+          "endLine": 137,
+          "tokens": 77,
+          "summary": "WHEN 运行 pnpm run check:arch 与 pnpm run check:arch -- --json",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "pnpm",
+            "run",
+            "check",
+            "arch"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 5 条新规负样本必红 & 正样本/豁免放行",
+          "level": 3,
+          "startLine": 138,
+          "endLine": 141,
+          "tokens": 45,
+          "summary": "WHEN 运行 pnpm run check:arch:selftest",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "pnpm",
+            "run",
+            "check",
+            "arch"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 陈旧 legacy 边降级提示",
+          "level": 3,
+          "startLine": 142,
+          "endLine": 145,
+          "tokens": 62,
+          "summary": "WHEN legacySiblingEdges 或 legacyBackwardEdges 中某条边在实仓已消除",
+          "keywords": [
+            "Scenario",
+            "legacy",
+            "WHEN",
+            "legacySiblingEdges",
+            "legacyBackwardEdges",
+            "陈旧"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 全仓门禁与零业务改动",
+          "level": 3,
+          "startLine": 146,
+          "endLine": 149,
+          "tokens": 64,
+          "summary": "WHEN 运行 pnpm run selftest:fast 与 pnpm run verify",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "pnpm",
+            "run",
+            "selftest",
+            "fast"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-e1-arch-guardrail/tasks.md",
+      "tokens": 1183,
+      "lines": 42,
+      "sha256": "068f23c3f667098717690e1bedadf11e59c7f8b7a459b8144e3720a1f9d3697b",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: Wave E1 · 双维体量棘轮与切片/载荷隔离门禁固化",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 43,
+          "tokens": 1161,
+          "summary": "关联 Spec：production/specs/beads-refactor-wave-e1-arch-guardra",
+          "keywords": [
+            "Tasks",
+            "Wave",
+            "Spec",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 293,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 34,
+          "tokens": 753,
+          "summary": "[ ] Task 1: 生成并固化 tools/scripts/arch-baseline.json",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "tools",
+            "scripts",
+            "arch",
+            "baseline"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 35,
+          "endLine": 39,
+          "tokens": 14,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 40,
+          "endLine": 43,
           "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
