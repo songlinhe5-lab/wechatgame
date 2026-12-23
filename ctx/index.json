@@ -170824,9 +170824,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-c5-r2c-game-final-slice/checklist.md",
-      "tokens": 652,
+      "tokens": 781,
       "lines": 27,
-      "sha256": "57f0f177541658ce65ea3db222bfc0a23a850b960c06ad919dd4bd7f668a07d9",
+      "sha256": "de40abfe96dc58337b80c0e824303112699ea10771ee422c3b689be73b87f020",
       "tier": "normal",
       "sections": [
         {
@@ -170834,7 +170834,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 28,
-          "tokens": 623,
+          "tokens": 751,
           "summary": "Base Commit：a938037837304f0a6a905458e714c7a69f03339c",
           "keywords": [
             "beads-game.ts",
@@ -170851,7 +170851,7 @@
           "startLine": 6,
           "endLine": 9,
           "tokens": 115,
-          "summary": "[ ] 仅新增 game/beads-game/{state-machine-builder,boot-setup-co",
+          "summary": "[x] 仅新增 game/beads-game/{state-machine-builder,boot-setup-co",
           "keywords": [
             "game",
             "beads",
@@ -170866,14 +170866,12 @@
           "level": 2,
           "startLine": 10,
           "endLine": 15,
-          "tokens": 180,
-          "summary": "[ ] beads-game.ts <= 2,600L、state-machine-builder <= 420L、bo",
+          "tokens": 283,
+          "summary": "[ ] ⚠ 未达：beads-game.ts 实收 2925L / 51.5k tok（目标 <= 2,600L / <",
           "keywords": [
             "beads",
             "game",
-            "state",
-            "machine",
-            "builder",
+            "tok",
             "契约与铁律"
           ]
         },
@@ -170882,8 +170880,8 @@
           "level": 2,
           "startLine": 16,
           "endLine": 22,
-          "tokens": 105,
-          "summary": "[ ] analyze-beads-arch.mjs --json：cycles.length === 0、零 R-1-",
+          "tokens": 130,
+          "summary": "[x] analyze-beads-arch.mjs --json：cycles.length === 0、零 R-1-",
           "keywords": [
             "analyze",
             "beads",
@@ -171144,9 +171142,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-c5-r2c-game-final-slice/tasks.md",
-      "tokens": 1008,
+      "tokens": 1231,
       "lines": 32,
-      "sha256": "46e875c12b8480064fecb3f168a1b3ef6e3fa5f3959f9c702e1e03cff68928e6",
+      "sha256": "8334a4f1ef068f72484e08f264c5fa5fba854cbda9328de5fd748103b3f76f6d",
       "tier": "normal",
       "sections": [
         {
@@ -171154,7 +171152,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 33,
-          "tokens": 978,
+          "tokens": 1202,
           "summary": "执行端启动指令（直接复制给 Trae / Qoder / Cursor / CodeBuddy）：",
           "keywords": [
             "beads-game.ts",
@@ -171170,8 +171168,8 @@
           "level": 2,
           "startLine": 10,
           "endLine": 29,
-          "tokens": 620,
-          "summary": "[ ] T1：新增 4 个单向协调模块（零反引、零同级互引、零运行时 view/*、零禁词、热路径零新增分配）",
+          "tokens": 843,
+          "summary": "[x] T1：新增 4 个单向协调模块（零反引、零同级互引、零运行时 view/*、零禁词、热路径零新增分配）✅ 实测 ",
           "keywords": [
             "view",
             "执行步骤"

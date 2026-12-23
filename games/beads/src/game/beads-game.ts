@@ -45,10 +45,13 @@
  *  - `panels-rank-ad-coordinator.ts`  面板·好友榜·广告发奖与调试装扮 API 域。
  *  - `board-interaction-coordinator.ts` 棋盘 / 托盘交互与落子结算域（选珠 / 取回 / 归位 / 直填 / 智能连选 / 寻珠 / 阶段与引导退场）。
  *  - `step-hint-coordinator.ts`    逐帧步进与提示域（PLAYING 心跳 / 闲置提示 / 错盲计数 / 布局折叠 / tap 总线）。
+ *  - `state-machine-builder.ts`    相位状态机构建（Wave C5-R2c；`buildBeadsStateMachine(host)`）。
+ *  - `boot-setup-coordinator.ts`   启动订阅与关卡装配域（BOOT 路由 / 订阅 / 复位 / 装配 / 连击动作拍）。
+ *  - `lifecycle-debug-coordinator.ts` 生命周期与调试域（init / update / 采样 / 调试投影 / 前后台 / dispose）。
+ *  - `progression-guide-coordinator.ts` 进度与引导域（云合并注水 / 心流注入 / 局内引导门 / 试用珠面）。
  *  投影之外另有**组装层** `../ui/play-binding.ts`（WXG-T-420 T9）：快照 → `buildBeadsView` 的
- *  绑定在此，`game/` 不再运行时引 `view/`。
- *  留在本类：状态机（`_buildStateMachine`）、落子持久化（`_persistProgress`）、
- *  BOOT / 订阅 / 装配（`_boot` / `_subscribe` / `_setupLevel`）。
+ *  绑定在此，`game/` 不再运行时引 `view/`。留在本类：落子持久化（`_persistProgress`）、
+ *  命中几何与组合派发、身份账镜像注水（`_hydrateLedgerMirrors`，静态门约束）。
  */
 
 import {
@@ -66,19 +69,11 @@ import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../config/ad-placement
 // `[WXG-T-1222]` 包 3：fail / 购买确认弹窗 Q 弹入场时长（与面板族同源）。
 import { PANEL_IN_MS } from '../config/tuning.js';
 
-import { ASSIST_AD_DAILY_LIMIT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_TRAY_LAND, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL, AUDIO_TRAY_LAND_FIRST_RATE, AUDIO_TRAY_LAND_LAST_RATE, AUDIO_TRAY_LAND_MIN_INTERVAL, DEFAULT_TUNING, DESIGN_W, FLOW_COMBO_BONUS_SEC_LV3, FLOW_COMBO_BONUS_SEC_LV4, FLOW_COMBO_MILESTONE_BONUS_SEC, FLOW_COMBO_MILESTONE_STEP, FLOW_COMBO_TIERS, IDLE_HINT_DELAY_MS, IMPACT_TIER_BIG_MIN, IRON_STAGE1_MS, SMART_URGENT_FREE_SLOTS, TRAY_BASE_SLOTS, TRAY_COLS, trayLayout, bgmClipForTier, clockTierMultiplier, computeClearStars, computeFlowBeatPoints, computeNormalLevelScore, flowComboMultiplierForTier, flowComboTierForStreak, flowComboWindowForTier, gridLayoutFor, hitGridCell, isBossLevelId, levelDifficultyMultiplier, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeCadenceForBatch, placeVolumeForRate, stageParamsFor, tierSecondsFor, trayPreviewFits, type AllPowerupType, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupLevel, type PowerupType, validatedSprintTime } from '../config/tuning.js';
+import { ASSIST_AD_DAILY_LIMIT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_TRAY_LAND, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL, AUDIO_TRAY_LAND_FIRST_RATE, AUDIO_TRAY_LAND_LAST_RATE, AUDIO_TRAY_LAND_MIN_INTERVAL, DEFAULT_TUNING, DESIGN_W, IDLE_HINT_DELAY_MS, IMPACT_TIER_BIG_MIN, IRON_STAGE1_MS, SMART_URGENT_FREE_SLOTS, TRAY_BASE_SLOTS, TRAY_COLS, trayLayout, flowComboMultiplierForTier, flowComboTierForStreak, gridLayoutFor, hitGridCell, liveDesignHeight, placeCadenceForBatch, placeVolumeForRate, trayPreviewFits, type AllPowerupType, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupLevel, type PowerupType, validatedSprintTime } from '../config/tuning.js';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices.js';
-import { difficultyOf } from './difficulty.js';
-import {
-  LEVELS,
-  buildStagePattern,
-  decoyColorIndices,
-  levelIdOf,
-  levelIdentityKeys,
-  validateBeadsLevel,
-  type BeadsLevelRaw,
-} from '../config/levels.js';
-import { applyMisplacedToGrid } from './misplaced-assembler.js';
+
+import { LEVELS, levelIdentityKeys, validateBeadsLevel, type BeadsLevelRaw } from '../config/levels.js';
+
 import { BeadGrid } from '../entities/grid.js';
 import { Tray } from '../entities/tray.js';
 import {
@@ -86,29 +81,15 @@ import {
   type PowerupInputs,
   type PowerupOutcome,
 } from '../systems/powerups.js';
-import {
-  defaultPowerupLevels,
-  normalizePowerupLevels,
-  type PowerupLevels,
-} from '../systems/powerup-upgrade.js';
-import { resolveEffectiveApprenticeRankWithAura } from '../systems/flow-aura.js';
+import { defaultPowerupLevels, type PowerupLevels } from '../systems/powerup-upgrade.js';
+
 import { FinishPanel, } from '../systems/finish-panel.js';
 import { SprintSettlePanel, } from '../systems/sprint-settle.js';
-import { comboVfxSpec, type ComboVfxKind } from '../systems/combo-vfx.js';
-import {
-  ClearPanel,
-  artisanOrderForLevel,
-  evaluateArtisanOrder,
-  type ArtisanOrderKind,
-  type ClearPanelOptions,
-} from '../systems/clear-panel.js';
+import { type ComboVfxKind } from '../systems/combo-vfx.js';
+import { ClearPanel, type ArtisanOrderKind, type ClearPanelOptions } from '../systems/clear-panel.js';
 import type { IdleHintPick, LocateTarget } from '../systems/idle-hint.js';
-import {
-  DEFAULT_RUN_FLOW_MODIFIERS,
-  resolveRunFlowModifiers,
-  type RunFlowModifiers,
-} from '../systems/flow-modifiers.js';
-import { apprenticeFlowModifiers, type ApprenticeRank } from '../systems/apprentice-track.js';
+import { DEFAULT_RUN_FLOW_MODIFIERS, type RunFlowModifiers } from '../systems/flow-modifiers.js';
+import { type ApprenticeRank } from '../systems/apprentice-track.js';
 import { InRunGuideGate, type InRunGuideName } from '../systems/progressive-unlock.js';
 import { Spawner } from '../systems/spawner.js';
 import { GameTimer } from '../systems/timer.js';
@@ -120,35 +101,15 @@ import {
     type RankPanelAction,
     type RankPanelView,
 } from '../systems/rank-panel.js';
-import {
-  PHASE_TRANSITIONS,
-  createSnapshot,
-  type BeadsPhase,
-  type BeadsSnapshot,
-  type ColorCueMode,
-  type GameMode,
-} from './state.js';
-import {
-  BEADS_MIGRATIONS,
-  SAVE_KEY,
-  SAVE_VERSION,
-  bootLevel,
-  collapseStars,
-  defaultBeadsSave,
-  flattenStars,
-  normalizeBeadsSave,
-  preserveCorruptBackup,
-  toBeadsSavePatch,
-  type BeadsSave,
-  type FirstClearRecord,
-} from './save-schema.js';
+import { createSnapshot, type BeadsPhase, type BeadsSnapshot, type ColorCueMode, type GameMode } from './state.js';
+import { SAVE_KEY, collapseStars, flattenStars, type BeadsSave, type FirstClearRecord } from './save-schema.js';
 import type { BeadsPalette } from '../view/palette.js'; // WXG-T-420 T9：只取类型作字段面，渲染绑定已上移
-import { dbgChipAt, perfPanelHit } from '../config/perf-panel.js'; // `[WXG-T-1116/1119]` 面板与 chip 命中（与绘制同源；T9 门 ⇒ 不经 view）
-import { PERF_UI_REFRESH_FRAMES } from '../config/perf-panel.js'; // `[WXG-T-1120]` 覆层数值降频周期
-import { DBG_CHIP_BITS } from '../config/debug-flags.js'; // `[WXG-T-1119]` 归因位（视图只读同一张表）
+ // `[WXG-T-1116/1119]` 面板与 chip 命中（与绘制同源；T9 门 ⇒ 不经 view）
+ // `[WXG-T-1120]` 覆层数值降频周期
+ // `[WXG-T-1119]` 归因位（视图只读同一张表）
 // **EP12-S8**：整套皮肤的注册真源（注册序即循环序；`DEFAULT_SKIN_ID` = 默认肤，⛔ 不另写字面量）。
 import { DEFAULT_SKIN, DEFAULT_SKIN_ID, skinById } from '../config/skins/registry.js';
-import { isRegisteredStyleId } from '../config/bead-styles/registry.js'; // `[WXG-T-1191]` 试用珠面合法性校验（同 normalizeSettings 门）
+ // `[WXG-T-1191]` 试用珠面合法性校验（同 normalizeSettings 门）
 import type { UiDebugState, UiToastState } from '../ui/ui-host.js';
 import type { ToastTone } from '../view/toast-view.js';
 import type { BeadsEvents, BeadsGameOptions, ClearProgressiveMeta, ReplayCommandArgs, ReplayCommandType } from './beads-game-types.js';
@@ -167,6 +128,10 @@ import { BoardTapRouter, type BoardAnchor } from './beads-game/board-tap-router.
 import { ControlMap } from './beads-game/control-map.js';
 import { SolverFxController } from './beads-game/solver-fx-queue.js';
 import { PowerupCoordinator } from './beads-game/powerup-coordinator.js';
+import { BootSetupCoordinator, type BootSetupCoordinatorHost } from './beads-game/boot-setup-coordinator.js';
+import { LifecycleDebugCoordinator, type LifecycleDebugCoordinatorHost } from './beads-game/lifecycle-debug-coordinator.js';
+import { ProgressionGuideCoordinator, type ProgressionGuideCoordinatorHost } from './beads-game/progression-guide-coordinator.js';
+import { buildBeadsStateMachine, type StateMachineBuilderHost } from './beads-game/state-machine-builder.js';
 import { RunFlowCoordinator, type FlowAdKind } from './beads-game/run-flow-coordinator.js';
 import { PanelsRankAdCoordinator, type AdFlowKind } from './beads-game/panels-rank-ad-coordinator.js';
 import { BoardInteractionCoordinator } from './beads-game/board-interaction-coordinator.js';
@@ -217,11 +182,7 @@ class ProgressiveControlMap extends ControlMap {
     return merged;
   }
 }
-import {
-  attachAudioCues,
-  hapticKindForMaterial,
-  requestRewardedAd,
-} from './beads-game/effects-dispatch.js';
+import { attachAudioCues, hapticKindForMaterial, requestRewardedAd } from './beads-game/effects-dispatch.js';
 import {
   applyMaterialAudioRate,
   applyMaterialVolume,
@@ -273,91 +234,50 @@ export interface AssistAdHandlers {
 // #endregion
 
 // #region class-fields BeadsGame 字段声明
-/**
- * 权威玩法态（WXG-T-420 T9：不再 `implements Game` —— 去掉了 `buildRenderModel` 这条腿，
- * 框架 `Game` 契约由 `BeadsShell` 承担；`createBeadsGame` 因此**不再可直接 drop-in** 给
- * `App`，须经壳或自行接上 `ui/play-binding.ts` 的渲染腿）。
- */
+/** 权威玩法态（WXG-T-420 T9：不再 `implements Game` —— 去掉了 `buildRenderModel` 这条腿， */
 export class BeadsGame {
   readonly id = 'beads';
   readonly tuning: BeadsTuning;
-  /**
-   * UI 令牌实例（渲染链唯一消费面：`buildBeadsView` 逐参传递，下游零改动）。
-   * **EP12-S8**：不再是构造期常量——换肤 = **换引用**（arch.md D2：`this.palette =
-   * skin.tokens`，⛔ 禁 `Object.assign` 全局突变），下一帧生效、零过渡。
-   * 初值 = `options.palette ?? DEFAULT_SKIN.tokens`（默认肤 tokens 直引
-   * `DEFAULT_PALETTE` ⇒ 不传时渲染逐字节不变，T-267 mvp A1）。
-   */
+  /** UI 令牌实例（渲染链唯一消费面：`buildBeadsView` 逐参传递，下游零改动）。 */
   palette: BeadsPalette;
-  /**
-   * clip → 合成配方（数值全为**工程占位**，见 `config/audio-voices.ts` 头注）。
-   * App 把它转交给 `Platform.createAudioBackend()`，框架不持有玩法音色库（ADR-0013）。
-   */
+  /** clip → 合成配方（数值全为**工程占位**，见 `config/audio-voices.ts` 头注）。 */
   readonly audioVoices: AudioVoices = BEADS_AUDIO_VOICES;
 
   private _levels: readonly BeadsLevelRaw[];
   private readonly _saveKey: string;
   /** 测试专用开关：见 {@link BeadsGameOptions.noBootAssembly}。 */
   private readonly _noBootAssembly: boolean;
-  private readonly _machine: StateMachine<BeadsGame, BeadsPhase>;
+  private readonly _machine: StateMachine<StateMachineBuilderHost, BeadsPhase>;
+  private readonly _bootSetup: BootSetupCoordinator;
+  private readonly _lifecycle: LifecycleDebugCoordinator;
+  private readonly _progression: ProgressionGuideCoordinator;
   private readonly _snapshot: BeadsSnapshot;
-  /**
-   * 快照投影的读访问宿主（WXG-T-420 T6）：构造期一次性装配的 getter 对象，逐帧交
-   * `projectSnapshot` 只读 ⇒ 既授予私有读访问又不公开成员，且宿主本身零分配。
-   */
+  /** 快照投影的读访问宿主（WXG-T-420 T6）：构造期一次性装配的 getter 对象，逐帧交 */
   private readonly _snapshotSource: SnapshotSource;
   private readonly _tray = new Tray();
-  /**
-   * ⛔ 供料死路径（v2.0 定时供料关停，WXG-T-136）：主循环不再 tick 供料（错位珠是
-   * 唯一供给，tray-spawner v2.0 §2.2）。实例保留仅为：① 重置/续时清单的字段保留
-   * （timer-gameover v1.3 §2.4 第 2 项注记）；② 崩溃快照 `spawnAcc` / `spawnInterval`
-   * / `spawnFullReported` 的往返一致性；③ 供料复活零成本重启。
-   */
+  /** ⛔ 供料死路径（v2.0 定时供料关停，WXG-T-136）：主循环不再 tick 供料（错位珠是 */
   private readonly _spawner = new Spawner(4.0);
   private readonly _timer = new GameTimer(300);
-  /**
-   * `[WXG-T-1081]` 计时起跑闸：**首次有效选中/放置之前不计时**（用户 2026-11-25 令
-   * 「游戏未有任何点击变化时候，倒计时不要开始计时」）。
-   *
-   * 旧口径 = 进关即起跑（`GameTimer.tick` 每帧无条件递减，T-1071 曾据此钉过一条「进关即走」的
-   * 回归门）；用户实机体验后裁定改为**等玩家动第一下**。置位点 = 选中生效处（棋盘 `board:selected`
-   * / 托盘 `tray:selected`）——那是所有清除/放置/交换路径的共同前置，一处收口即覆盖全部操作。
-   * 开局（`startLevel` / `sprint` 重置）回 false。
-   */
+  /** `[WXG-T-1081]` 计时起跑闸：**首次有效选中/放置之前不计时**（用户 2026-11-25 令 */
   private _clockArmed = false;
   /** `[WXG-T-1081]` 见 {@link BeadsGameOptions.armClockOnStart}（测试专用，生产恒 false）。 */
   private readonly _armClockOnStart: boolean = false;
   private readonly _sprint = new SprintTracker();
   /** S9 pause panel: geometry + hit testing only; never gameplay state. */
   private readonly _panel = new PausePanel();
-  /**
-   * S6 道具系统（`powerups.md`）。持有**只读镜像**与三计数；清槽仍由 `_tray`
-   * 执行（§2.4），网格与时钟零接触（§2.2 明确边界）。
-   */
+  /** S6 道具系统（`powerups.md`）。持有**只读镜像**与三计数；清槽仍由 `_tray` */
   private readonly _powerups = new PowerupSystem();
-  /**
-   * 轻提示通道（`§2.6` 占位 / EP15 §8-10 托管接管・停机同通道）：成功使用 / 换关即清。
-   * `_hintTtlMs` > 0 = 限时提示（到期自动清），0 = 常驻到下一个清点（旧道具提示口径）。
-   */
+  /** 轻提示通道（`§2.6` 占位 / EP15 §8-10 托管接管・停机同通道）：成功使用 / 换关即清。 */
   private _powerupHint = '';
   private _hintTtlMs = 0;
   private _hintTone: ToastTone = 'info';
   private _hintElapsedMs = 0;
   private _hintTotalMs = 0;
-  /**
-   * 待确认的豆子购买（`ux-spec §3.7`，§3.6 v1.80 出口）：非 null ⇒ 确认弹窗打开，
-   * 期间**全控件不响应**（模态）；确定才扣豆，取消/板外/换关/重试即清。
-   */
+  /** 待确认的豆子购买（`ux-spec §3.7`，§3.6 v1.80 出口）：非 null ⇒ 确认弹窗打开， */
   private _pendingBuy: AllPowerupType | null = null;
-  /**
-   * `[WXG-T-1222]` 包 3：购买确认弹窗 Q 弹动效时钟（开 `_pendingBuy` 时 open、
-   * 确认 / 取消 / 换关 reset；`reduceMotion` ⇒ 时长 0 直通）。表现层，不随相位冻结。
-   */
+  /** `[WXG-T-1222]` 包 3：购买确认弹窗 Q 弹动效时钟（开 `_pendingBuy` 时 open、 */
   private readonly _buyConfirmModal = new ModalLifecycle();
-  /**
-   * S7 结算·过关面板（WXG-T-063）。`LEVEL_CLEAR` 由它**等按钮**推进
-   * （`ux-spec §4` 流转表），取代此前的「1.4s 自动进下一关」占位。
-   */
+  /** S7 结算·过关面板（WXG-T-063）。`LEVEL_CLEAR` 由它**等按钮**推进 */
   private readonly _clearPanel = new ClearPanel();
   /** 本关结算分（C7，局内不显示；面板与测试读它）。 */
   private _lastSettleScore = 0;
@@ -371,23 +291,11 @@ export class BeadsGame {
   private _clearPanelAgeMs = 0;
   /** 已触发过入场音效的星数（每星一次，ux-spec §5）。 */
   private _clearStarsAnnounced = 0;
-  /**
-   * S7 通关画面（FINISH，WXG-T-066）：`ux-spec §3.6` 全屏庆祝 + 星级总览 + 双钮
-   * （去冲刺 / 重玩第 1 关）。进入条件与出口见 `core-loop §4` 与判据 `§8-8`。
-   */
+  /** S7 通关画面（FINISH，WXG-T-066）：`ux-spec §3.6` 全屏庆祝 + 星级总览 + 双钮 */
   private readonly _finishPanel = new FinishPanel();
-  /**
-   * 每关**历史最好**星级（`0` = 未通关），下标 = `levelIndex`；通关画面总览的数据源。
-   * **权威在存档**（S8 GDD §2.2 的 `stars`，WXG-T-071 落码）：BOOT 装载、过关时随
-   * `_persistProgress()` 写回；本字段是内存**镜像**（与 `_sprintBestScore` 同判例）。
-   */
+  /** 每关**历史最好**星级（`0` = 未通关），下标 = `levelIndex`；通关画面总览的数据源。 */
   private _starsByLevel: number[] = [];
-  /**
-   * 每关**历史最佳品质分**（C7 结算分，ADR-0035 §3.2.1 ①；Q1 = B 品质分单榜）。
-   * 权威在存档 `settleBestByUid`，本字段是内存镜像（同 `_starsByLevel` 判例）：
-   * BOOT 装载、通关帧取 `max(旧, 新)`、随 `_persistProgress()` 写回。
-   * 键 = 关卡稳定身份 token（同一根 `_levelKeys` 轴）；稀疏 ⇒ 无条目 = 未通关。
-   */
+  /** 每关**历史最佳品质分**（C7 结算分，ADR-0035 §3.2.1 ①；Q1 = B 品质分单榜）。 */
   private _settleBestByUid: Record<string, number> = {};
   /** `[WXG-T-1291 · spec §3.4]` 每关历史最高连击账内存镜像（存档 `bestComboByUid`）。 */
   private _bestComboByUid: Record<string, number> = {};
@@ -395,31 +303,15 @@ export class BeadsGame {
   private _firstClearByUid: Record<string, FirstClearRecord> = {};
   /** [WXG-T-1186] 墙钟注入；默认 Date.now。 */
   private readonly _clock: () => number;
-  /**
-   * 关表的**稳定身份轴**只读镜像（ADR-0034 **DEC-3**）：第 i 项 = 第 i 关的存档记账 token，
-   * 与 `_levels` 同生命周期。星账的 uid↔index 换算只发生在**既有两个边界点**
-   * （BOOT 读档展平 / `_persistProgress` 收拢），各恰一次；本镜像**只在关表装配处**构造
-   * （下方 BOOT 与 `importLevel` 两处）。⛔ 视图 / 结算 / 每帧路径不得再构造——那会
-   * 重新开出一条「按存档长度反推关身份」的第二条读取路径（`save-progress v1.3 §8-22-④` 静态臂）。
-   * L5：它是关表的派生只读镜像，**不是游戏状态**；无身份槽取 `''`（dev 导入草案，不入档）。
-   */
+  /** 关表的**稳定身份轴**只读镜像（ADR-0034 **DEC-3**）：第 i 项 = 第 i 关的存档记账 token， */
   private _levelKeys: readonly string[] = [];
-  /**
-   * 本局所打档位（§3.7 v1.50）。**选档即定星**：过关星级 = 本值，与剩余时间占比无关。
-   * 由 `_setupLevel` 按双条件闸门推导（(a) 本关前一档已过 ∧ (b) 上一关同档已过，首关豁免 (b)）。
-   * 冲刺模式不走关卡档位 ⇒ 本值不影响 sprint 结算（sprint 无星）。
-   */
+  /** 本局所打档位（§3.7 v1.50）。**选档即定星**：过关星级 = 本值，与剩余时间占比无关。 */
   private _tierThisLevel = 1;
   /** 本局档位（1/2/3）。view / 测试只读。 */
   get tierThisLevel(): number {
     return this._tierThisLevel;
   }
-  /**
-   * §3.5/§3.7 v2.23（从容一局，WXG-T-1270）连败记账 + 本局从容标记（**纯内存**，
-   * ⛔ 不入长期存档 `save-schema.ts`，也不入回放镜像）。记账仅普通模式、非回放沙箱
-   * 进 `game-over` 时更新（`game-over` onEnter）；过关（`level-clear`）清零；
-   * `_setupLevel` 装配换关（key 不同）清零、同关重试保留。
-   */
+  /** §3.5/§3.7 v2.23（从容一局，WXG-T-1270）连败记账 + 本局从容标记（**纯内存**， */
   private _failStreakLevelKey = '';
   private _failStreakCount = 0;
   /** 本局是否从容一局（`retryLevel(true)` 且达阈值时开启；普通局 / 换关一律 `false`）。 */
@@ -428,10 +320,7 @@ export class BeadsGame {
   get calmMode(): boolean {
     return this._calmMode;
   }
-  /**
-   * 失败面板「从容一局」可选钮的资格门（`WXG-T-1310` 已下掉入口：恒返回 `false`，
-   * 时间到无广告时仅留「重玩本关 / 回主菜单」）。
-   */
+  /** 失败面板「从容一局」可选钮的资格门（`WXG-T-1310` 已下掉入口：恒返回 `false`， */
   get calmOfferAvailable(): boolean {
     return false;
   }
@@ -441,49 +330,24 @@ export class BeadsGame {
   }
   /** 已触发过入场音效的**关数**（每关一次，逐关 150ms）。 */
   private _finishRowsAnnounced = 0;
-  /**
-   * P0-1 本章收尾：FINISH 总览展示到哪一关（0-based，含）。`-1` = 未进本章结算
-   * ⇒ 退回全表长度（旧口径）。章界真源 = `arcs.ts::ARCS[].levelRefs` ⇒ `isBossLevelId`。
-   */
+  /** P0-1 本章收尾：FINISH 总览展示到哪一关（0-based，含）。`-1` = 未进本章结算 */
   private _finishEndIndex = -1;
   /** `[WXG-T-923]` 通关画面总览首行下标（0-based）；`-1` = 未进章末结算（退回全表口径）。 */
   private _finishStartIndex = -1;
   /** `[WXG-T-923]` 本次 FINISH 是否 = 全部开放内容通关（标题分档：全部通关 / 本章通关）。 */
   private _finishAllClear = false;
   private _finishReturnToClear = false;
-  /**
-   * S7 冲刺结算面板（`ux-spec §3.5` **左列**，WXG-T-067）：冲刺归零时复用 `GAME_OVER`
-   * 相位展示「单局 / 最高梯位 / 最高连击」+ 双钮（再来一局 / 返回关卡），且**不出现**
-   * 续时主钮（§3.5 明文）。
-   */
+  /** S7 冲刺结算面板（`ux-spec §3.5` **左列**，WXG-T-067）：冲刺归零时复用 `GAME_OVER` */
   private readonly _sprintSettle = new SprintSettlePanel();
-  /**
-   * 好友榜面板占位（ADR-0035 §5.2 S-3）。theme 在构造期由 palette 派生；
-   * 宿主 Provider 由 `init(services)` attach。
-   */
+  /** 好友榜面板占位（ADR-0035 §5.2 S-3）。theme 在构造期由 palette 派生； */
   private readonly _rankPanel: RankPanel;
   private _openDataProvider: OpenDataProvider | null = null;
   private _lastReportedRankTotal = 0;
   /** 反馈特效时钟（协作类，见 beads-game/feedback-fx.ts）：连击 / 脉冲 / 抬起 / 各反馈计时全归其内。 */
   private readonly _fx: FeedbackFx;
-  /**
-   * G2′ `vfx_solver_restore` 解环器归位队列（WXG-T-150 / `assets-spec §1.6.2a`）。
-   *
-   * ⚠️ **与 `_placeFx` / `_sweepElapsedMs` 不同类**：本槽的推进**会改棋盘**（相 B 到点才真
-   * 正 `_solveMisplaced`）⇒ 它是玩法提交时序的一部分，必须走 `playing` 相位守卫，
-   * **不能**放进 `_update` 尾部的「表现层不冻结」那一串。用户 2026-09-17 裁定「甲：
-   * 归位延后到相 A 200ms 之后」⇒ `powerup:used` 只点名，`bead:placed` / 过关判定
-   * 都推到各自到点的那一帧。
-   *
-   * 数组定长预分配（`SOLVER_MAX_CELLS` / ×2），逐帧只写值（热路径零分配）——已抽至
-   * `beads-game/solver-fx-queue.ts`（`SolverFxController`），本类仅持控制器引用。
-   */
+  /** G2′ `vfx_solver_restore` 解环器归位队列（WXG-T-150 / `assets-spec §1.6.2a`）。 */
   private readonly _solverFx: SolverFxController;
-  /**
-   * `[WXG-T-1384]` 道具与解环器协调器（老三件 + 定格沙漏双腿闸门 / S6 输入装配 / 相 B 归位）。
-   * 权威状态（`_grid` / `_tray` / `_powerups` / 冻结账 / `_pendingBuy` / `_buyConfirmModal`）仍在本类，
-   * 经构造期一次性注入的 `PowerupCoordinatorHost`（getter 惰性回指）读写；⛔ 子模块不反向引本文件。
-   */
+  /** `[WXG-T-1384]` 道具与解环器协调器（老三件 + 定格沙漏双腿闸门 / S6 输入装配 / 相 B 归位）。 */
   private readonly _powerupCoord: PowerupCoordinator;
   /** `[WXG-T-1386]` 局内流程协调器（Wave C5-R2a）：状态真源仍在本类，host 经 getter 惰性回指。 */
   private readonly _runFlow: RunFlowCoordinator;
@@ -498,21 +362,7 @@ export class BeadsGame {
   /** 珠色守恒哨兵（T-244 二十二批）：状态与比对全在协作类里，见 `./beads-game/bead-conservation.ts`。 */
   private readonly _conservation: BeadConservation;
   /** 首屏引导已完成（老玩家 BOOT 即 true；首次玩家首次落子后置 true）。一置不再重现。 */
-  /**
-   * **[WXG-T-239 · 2026-10-04 用户裁「先把新手引导留档，实现上先屏蔽掉，后期统一调整」]**
-   * ~~GAP-03/04 首屏引导总开关 —— 当前 = `false`（屏蔽显示，设计与规格全部留档）~~
-   * ⇒ **[WXG-T-1153 · TODO-FLOW-06 恢复 = `true`]**：引导按「首关 15 秒零文字 3 步软引导」
-   * 重做后重新开启（正本 = `production/specs/beads-flow-06-onboarding/spec.md`）。
-   *
-   * ## 恢复后的口径（WXG-T-1153 逐条核销上方历史注记）
-   * - 触发门收窄：**首关**（`levelIndex === 0 && levels[0]?.id === 1`）+ 普通模式 PLAYING
-   *   + `!_onboardDone`（见 `snapshot-projection.ts` 激活公式）⇒ 测试关（id 90/91）零受扰。
-   * - 退场门改写：首次**盘内直填**（`onDirectFillCompleted`）或自主落子累计
-   *   `≥ 3 组且 ≥ 6 颗`（`isAutonomousOnboardingComplete`）或普通模式过关
-   *   `_persistProgress` 兜底 ⇒ 才写 `onboarded: true`；旧「首次单颗落子即置位」腿已移除。
-   * - 旧缺陷「无存档默认 `true` 不引导」**按本单契约保留**（`save = null` 单测路径零拦断，
-   *   spec §3）；重看演示走引擎 API `resetOnboarding()`（设置弹窗入口 = 后续单）。
-   */
+  /** **[WXG-T-239 · 2026-10-04 用户裁「先把新手引导留档，实现上先屏蔽掉，后期统一调整」]** */
   private static readonly ONBOARDING_ENABLED = true;
 
   private _onboardDone = true;
@@ -520,18 +370,9 @@ export class BeadsGame {
   private _onboardPlacedGroups = 0;
   /** `[WXG-T-1153]` 自主退场计数：本关经托盘成功落子的**颗数**（`_setupLevel` 复位）。 */
   private _onboardPlacedBeads = 0;
-  /**
-   * 载体④（ux-spec v1.30 · `forensics/wxg-t-182-g3-derangement-deadlock.md` §3 Q1）：
-   * 托盘**已满**且选中态点洞被色拒 ⇒ 置真，由快照投影把 `hint` 指回该色可直填的错位格。
-   * 复位 = 本类托盘落子成功（`_placeSelected` 的 `placed` 分支）；显示另受
-   * `tray.freeCount === 0` 每帧重算 ⇒ 托盘一有空位自动撤。⛔ 不走 wrong-fx 腿（其时长
-   * `WRONG_FX_MS = 200` 不足以完成「发现」），也不新增计时器 / 时长值。
-   */
+  /** 载体④（ux-spec v1.30 · `forensics/wxg-t-182-g3-derangement-deadlock.md` §3 Q1）： */
   private _trayFullRejected = false;
-  /**
-   * `[WXG-T-1173]` 闲置选珠提示（spec §3.2）：累加器 ms。飞行 / 扫光 / 烫熨 / 首关引导
-   * 进行中只冻结不归零；离开 playing 或出现选中全清。
-   */
+  /** `[WXG-T-1173]` 闲置选珠提示（spec §3.2）：累加器 ms。飞行 / 扫光 / 烫熨 / 首关引导 */
   private _idleMs = 0;
   /** `[WXG-T-1173]` 下一轮阈值 ms：[WXG-T-1349] 废 20s 退避 ⇒ 永远等于本局 `modifiers.idleDelayMs`
    *（字段保留作默认档/残局档判据与调试读数）。 */
@@ -546,11 +387,7 @@ export class BeadsGame {
     { row: -1, col: -1, slot: -1, colorIdx: 0 },
     { row: -1, col: -1, slot: -1, colorIdx: 0 },
   ];
-  /**
-   * `[WXG-T-1205 · spec §3.6]` 选中态防卡壳时钟（零分配标量）：累计 ms、单次触发旗、
-   * 选中键（无选中 `0`；托盘选中 = 色号；盘面选中 = `(1<<16)|(row<<8)|col`）。
-   * 离开 playing / 选中结束（成功落子/取回锚清空的第一帧）一律归零。
-   */
+  /** `[WXG-T-1205 · spec §3.6]` 选中态防卡壳时钟（零分配标量）：累计 ms、单次触发旗、 */
   private _selectedIdleMs = 0;
   private _selectedIdleFired = false;
   private _lastSelectedKey = 0;
@@ -558,11 +395,7 @@ export class BeadsGame {
   private readonly _locateScratch: LocateTarget = { kind: 'empty', row: -1, col: -1, slot: -1, colorIdx: 0 };
   /** `[WXG-T-1206 · beads-flow-hint-ui §3.2]` 寻珠钮冷却剩余 ms（0 = 可点；离开 playing / 换关 / 重试归零）。 */
   private _locateCooldownMs = 0;
-  /**
-   * `[WXG-T-1349 · spec §3.1/§3.4]` 本局心流修饰器（投影源腿）：默认 = 钳位后
-   * `DEFAULT_RUN_FLOW_MODIFIERS`（`locateEnabled:false` 保金样零漂移）；{@link setFlowModifiers}
-   * 注入个人档（学徒阶 / S12 `定心印`）后按 `FLOW_MODE_POLICY` 逐模式收口，⛔ 越过硬地板。
-   */
+  /** `[WXG-T-1349 · spec §3.1/§3.4]` 本局心流修饰器（投影源腿）：默认 = 钳位后 */
   private _flowModifiers: RunFlowModifiers = DEFAULT_RUN_FLOW_MODIFIERS;
   /** `[WXG-T-1349]` 注入的个人原始档（换关按当前模式重解析；未注入 = 默认基线）。 */
   private _flowRaw: Partial<RunFlowModifiers> = {};
@@ -580,10 +413,7 @@ export class BeadsGame {
   private _inRunGuidesEnabled = false;
   /** `[WXG-T-1359 · spec §2.4]` 沙漏库存（默认 `0`；供 `WXG-T-1356` 注入）。 */
   private _hourglassInventoryCount = 0;
-  /**
-   * `[WXG-T-1356 · spec §2.4-2]` 定格沙漏 / 演出短冻结 5 私有态（真源在本类，快照只抄 ⇒ L5；
-   * 复位统一走 `_resetPowerups` 共享重建入口，判例 K-幂等门闩）。
-   */
+  /** `[WXG-T-1356 · spec §2.4-2]` 定格沙漏 / 演出短冻结 5 私有态（真源在本类，快照只抄 ⇒ L5； */
   private _freezeRemainingSec = 0;
   /** `[WXG-T-1356 · I-3]` 本关冻结占秒累计（判星与速度奖双补偿真源；⛔ 不含 I-5 演出短冻结）。 */
   private _freezeTotalSec = 0;
@@ -597,10 +427,7 @@ export class BeadsGame {
   private _hourglassSlotEnabled = false;
   /** `[WXG-T-1351]` 道具栏可见门（默认 `true`；Wave 2-B 壳层按渐进开启注入）。 */
   private _powerupBarVisible = true;
-  /**
-   * `[WXG-T-1358 · spec §2.2]` 四型道具等级（账号级；默认全 `1` 保存量单测与金样零漂移）。
-   * 由壳层经 {@link setPowerupLevels} 注入；局内 `_resetPowerups` ⛔ 不重置本表。
-   */
+  /** `[WXG-T-1358 · spec §2.2]` 四型道具等级（账号级；默认全 `1` 保存量单测与金样零漂移）。 */
   private _powerupLevels: PowerupLevels = defaultPowerupLevels();
   /** `[WXG-T-1358 · spec §2.4]` 轨道二【灵光心流 A′】本局待激活标记（仅 `normal` 生效；默认 `false`）。 */
   private _flowAuraArmed = false;
@@ -614,27 +441,15 @@ export class BeadsGame {
   private _blindStreak = 0;
   /** `[WXG-T-1349 · spec §3.6]` S12 `定心印` 开局提示倒计时 ms（`-1` = 未启用/已撤；首次有效点击即撤）。 */
   private _openingHintMs = -1;
-  /**
-   * `[WXG-T-1349 · spec §3.4]` 告急视觉闩锁（`+2s` 迟滞防抖：进入 `remaining <= T_vis`、
-   * 退出 `remaining > T_vis + 2` ⇒ 加时不跳档闪烁）。真源在本类，投影只抄 ⇒ L5；
-   * BGM 退让联动与 `urgentSprint` 消费面归 SubTask 3.2。
-   */
+  /** `[WXG-T-1349 · spec §3.4]` 告急视觉闩锁（`+2s` 迟滞防抖：进入 `remaining <= T_vis`、 */
   private _urgentVisual = false;
-  /**
-   * Why we entered PAUSED (WXG-T-055 D-04). `null` outside PAUSED.
-   * Gear → `'manual'`; WeChat `onHide` → `'system'`. Both stay on the
-   * panel until 继续 — `onResume` (foreground) never exits PAUSED.
-   */
+  /** Why we entered PAUSED (WXG-T-055 D-04). `null` outside PAUSED. */
   private _pauseIntent: 'manual' | 'system' | null = null;
   /** Successful fail-page revives this attempt (reset on full level restart). */
   private _reviveCount = 0;
   /** Seconds of fail-page bonus still attached to the playable clock. */
   private _reviveBonusSec = 0;
-  /**
-   * 心流 combo 加时实际到账累计（`[WXG-T-1317]`；清色奖秒已删除，本账只记 combo 加时）。
-   * D-4 口径 = **只加倒计时、不动判星** ⇒ 结算 elapsed / `computeClearStars` 的 total
-   * 同步加回本值，判星与「无加时局」恒等（Boss 关同口径计账）。每关/冲刺局清零。
-   */
+  /** 心流 combo 加时实际到账累计（`[WXG-T-1317]`；清色奖秒已删除，本账只记 combo 加时）。 */
   private _starJudgeBonusSec = 0;
   /** True while `rewardedAd.show()` for fail-continue is in flight. */
   private _watchingAd = false;
@@ -644,11 +459,7 @@ export class BeadsGame {
   private _failConfirming = false;
   /** 退出确认态确定后执行的动作：回主菜单 或 暂停重玩本关。 */
   private _confirmAction: 'menu' | 'restart' = 'menu';
-  /**
-   * `[WXG-T-1222]` 包 3：fail 弹窗（时间到，放弃确认共用同一时钟）Q 弹动效生命周期
-   * （进非冲刺 `game-over` 或切 `failConfirming` 时 open、离相位 reset；
-   * `reduceMotion` ⇒ 时长 0 直通）。表现层，不随相位冻结。
-   */
+  /** `[WXG-T-1222]` 包 3：fail 弹窗（时间到，放弃确认共用同一时钟）Q 弹动效生命周期 */
   private readonly _failModal = new ModalLifecycle();
 
   private _grid: BeadGrid = new BeadGrid(['..11..', '.1111.', '111111', '.1111.', '..11..']);
@@ -658,10 +469,7 @@ export class BeadsGame {
   private readonly _input: InputRouter;
   /** 面板相位的点击路由（协作类，见 beads-game/panel-router.ts）。 */
   private readonly _panelRouter: PanelRouter;
-  /**
-   * `[WXG-T-440 / ADR-0033 边界②]` 面板命中委托（壳在 `init` 后注入 = `UiRoot` 栈顶 presenter）。
-   * 未注入（Node 侧直调 `tapDesign` 的用例）⇒ 回落自带 {@link _panelRouter}，行为逐字不变。
-   */
+  /** `[WXG-T-440 / ADR-0033 边界②]` 面板命中委托（壳在 `init` 后注入 = `UiRoot` 栈顶 presenter）。 */
   private _panelHit: ((phase: BeadsPhase, x: number, y: number) => boolean) | null = null;
   /** UI 控件映射（命中 / 按下态 / 面板选项；协作类，见 beads-game/control-map.ts）。 */
   private readonly _controls: ControlMap;
@@ -681,40 +489,21 @@ export class BeadsGame {
 
   private _services: GameServices | null = null;
   private _save: SaveManager<BeadsSave> | null = null;
-  /**
-   * 解锁位 / 续玩位的 **0-based 下标镜像**（S-2b / DEC-7）：身份 token 只住档内，
-   * 运行时一律吃下标（视图契约 L5 零改动）。两值只由两处写：BOOT 归一、
-   * `_persistProgress` 推进（后者只增不减，I7 棘轮）。
-   */
+  /** 解锁位 / 续玩位的 **0-based 下标镜像**（S-2b / DEC-7）：身份 token 只住档内， */
   private _maxUnlockedIndex = 0;
   private _lastPlayedIndex = 0;
   /** D-03 崩溃恢复档 IO（另键 sidecar，WXG-T-059；与 S8 常规档物理隔离）。协作类见 beads-game/crash-snapshot-io.ts。 */
   private readonly _crashIO: CrashSnapshotIO;
 
   private _mode: GameMode = 'normal';
-  /**
-   * `[WXG-T-1189 · TODO-MT-03]` 主线游标保护：进入禅意前缓存普通关 `levelIndex`，
-   * `exitToMenu()` 退出禅意时还原（`goToLevel` / `_startSprintRun` / `restartRun` 清空）。
-   */
+  /** `[WXG-T-1189 · TODO-MT-03]` 主线游标保护：进入禅意前缓存普通关 `levelIndex`， */
   private _zenSavedLevelIndex: number | null = null;
-  /**
-   * `[WXG-T-1190 · TODO-MT-04]` 每日挑战：主线游标缓存（同禅意判例）与**开局日期快照**
-   * （跨午夜仍按开局键入账，spec §6 Scenario 5）。`exitToMenu()` 还原并清空。
-   */
+  /** `[WXG-T-1190 · TODO-MT-04]` 每日挑战：主线游标缓存（同禅意判例）与**开局日期快照** */
   private _dailySavedLevelIndex: number | null = null;
   private _dailyDateKey = '';
   /** `[WXG-T-1190]` 壳层同步的当日键（非每日局内切 `daily` Tab 的查询 key）。 */
   private _menuDailyDateKey: string | null = null;
-  /**
-   * **[WXG-T-434] 归位连击（普通模式 · 纯感官）** — MVP 验收线项，`concept §7` /
-   * changelog v1.23「MVP 追加归位连击（纯感官 streak，零 HUD 数字）」。
-   *
-   * 与冲刺连击**共用阈值、不共用计分**：窗口 `COMBO_WINDOW_S` 与档位
-   * `COMBO_STREAK_TIERS`（§3.10 C2/C3）经 {@link tierForStreak} 复用 ⇒ **零新常量**；
-   * ⛔ 但不算分、不乘倍率、不上 HUD（`play-page` 的 `×M COMBO n` 恒为冲刺专属）。
-   * 表现走既有三档特效（`comboVfxSpec`）+ 既有 combo 音（`effects-dispatch` 监听
-   * `combo:up` / `combo:break`）。普通模式 `combo:up.multiplier` 恒发 1。
-   */
+  /** **[WXG-T-434] 归位连击（普通模式 · 纯感官）** — MVP 验收线项，`concept §7` / */
   private _placeStreak = 0;
   /** 归位连击窗口剩余秒（0 = 无活跃 streak）。 */
   private _placeWindow = 0;
@@ -732,14 +521,7 @@ export class BeadsGame {
   private _comboBonusSec = 0;
   /** 归位连击当前档位（0 = 无）；只在**升档**那一颗触发特效（与冲刺 `tierUp` 同门）。 */
   private _placeTier = 0;
-  /**
-   * [WXG-T-1286 · spec §3.3] **定长 4 槽待点火连击队列**（构造期预分配，热路径零分配）：
-   * 动作拍判定后若本批有飞行在途 ⇒ 写入本队列，待 `onPlaceBatchLanded(batchId, row, col)`
-   * 末珠**真实触底帧**同拍引爆（点击第 0 帧不再抢跑，spec §1 ①）。
-   * `kind`：1 = tierUp（升档 VFX + `combo:up`）、2 = milestone（Lv3 `+3` 同 tierUp + 飘字）、
-   * 3 = pulse（高档续连微脉冲 + 飘字，不发 `combo:up`）、4 = toastOnly（仅飘字）。
-   * `_breakPlaceCombo` / `_resetPlaceCombo` 全槽作废（断连 / 换关绝不迟发过时连击）。
-   */
+  /** [WXG-T-1286 · spec §3.3] **定长 4 槽待点火连击队列**（构造期预分配，热路径零分配）： */
   private readonly _pendingCombos: {
     active: boolean;
     batchId: number;
@@ -761,17 +543,9 @@ export class BeadsGame {
     beatPoints: 0,
     bonusSec: 0,
   }));
-  /**
-   * **[WXG-T-1230] 本局（普通关）最高归位连击峰值** — 结算木牌连击小字与 `level:cleared`
-   * `maxCombo` 钩子的真源。`_armPlaceCombo` 推进后只增不减；`_breakPlaceCombo` 断连**不清**
-   *（峰值属整局），仅 `_resetPlaceCombo()`（换关/重开/开冲刺）归零；续时（revive）同局保留。
-   */
+  /** **[WXG-T-1230] 本局（普通关）最高归位连击峰值** — 结算木牌连击小字与 `level:cleared` */
   private _maxPlaceCombo = 0;
-  /**
-   * 帧序号（`update()` 每次 ++）。归位连击用它做**同帧只响一次**的守卫：
-   * 一帧内连升 3 档对听觉无意义，却会各占一个 `AudioScheduler` 名额（`maxPerFrame` = 6）
-   * ⇒ 把同帧的 `sfx_panel_in` 挤出预算（A05-18 判据实测）。
-   */
+  /** 帧序号（`update()` 每次 ++）。归位连击用它做**同帧只响一次**的守卫： */
   private _frameSeq = 0;
   /** 上一次真正发出 `combo:up` 的帧序号（-1 = 从未）。 */
   private _placeUpFrame = -1;
@@ -790,23 +564,14 @@ export class BeadsGame {
   private _debugPlaytest = false;
   /** DEBUG：帧耗时 EMA（ms，α=0.1）；覆层关闭不更新、恒 0，view 派生 fps。 */
   private _frameMs = 0;
-  /**
-   * `[WXG-T-1116]` 性能面板展开态（运行时内存态，⛔ 不入 settings 存档）：
-   * **默认收起**，点面板矩形切换。重开 debugInfo / 重启游戏都回到收起。
-   */
+  /** `[WXG-T-1116]` 性能面板展开态（运行时内存态，⛔ 不入 settings 存档）： */
   private _debugExpanded = false;
-  /**
-   * `[WXG-T-1119]` 性能归因开关位掩码（`config/debug-flags.ts`；⛔ 不入存档）。
-   * 只由覆层 chip 点击翻转；`debugInfo` 关掉即清零并复位帧率上限。
-   */
+  /** `[WXG-T-1119]` 性能归因开关位掩码（`config/debug-flags.ts`；⛔ 不入存档）。 */
   private _debugFlags = 0;
   /** `[WXG-T-1116]` 上一帧 `debugState` 投影的分段 / 探针行在场标记（tap 命中矩形同源用）。 */
   private _dbgSegmented = false;
   private _dbgProbed = false;
-  /**
-   * `[WXG-T-1120]` 覆层数值降频投影的帧计数（见 `debugState` 与 `PERF_UI_REFRESH_FRAMES`）。
-   * ⛔ 不入存档、不参与玩法；覆层关时不推进。
-   */
+  /** `[WXG-T-1120]` 覆层数值降频投影的帧计数（见 `debugState` 与 `PERF_UI_REFRESH_FRAMES`）。 */
   private _uiTick = 0;
   /** 暂停面板「回主菜单」回调（options.onMenuRequest；无 shell 时 undefined）。 */
   private readonly _onMenuRequest?: () => void;
@@ -850,17 +615,11 @@ export class BeadsGame {
   private readonly _onOpenSkinsFromClear?: () => void;
   /** `[WXG-T-1360]` 结算「寄明信片」分享钮回调（options.onShareClearPostcard）。 */
   private readonly _onShareClearPostcard?: () => void;
-  /**
-   * 跨章推进闸门（options.canAdvanceAcrossArc；无 shell 时 undefined ⇒ 不设门、行为逐字不变）。
-   * S-4：只在**章界那一刻**参与解锁位推进（I7 棘轮），⛔ 参与门票归约本体。
-   */
+  /** 跨章推进闸门（options.canAdvanceAcrossArc；无 shell 时 undefined ⇒ 不设门、行为逐字不变）。 */
   private readonly _canAdvanceAcrossArc?: (fromIndex: number, toIndex: number) => boolean;
   /** `[WXG-T-1321]` FINISH 主钮门票档（进 FINISH 时按 S-4 同闸门判定；快照 + `FinishPanel.setNextArcOpen` 双消费）。 */
   private _finishNextArcOpen = false;
-  /**
-   * 皮肤买断拥有态（options.ownsSkin；WXG-T-363）：无 shell 时 `undefined` ⇒ **不设门**，
-   * 穿/循腿行为逐字回到注入前。受理单点仍在 `GameSettings`（本类只负引用转交）。
-   */
+  /** 皮肤买断拥有态（options.ownsSkin；WXG-T-363）：无 shell 时 `undefined` ⇒ **不设门**， */
   private readonly _ownsSkin?: (skinId: string) => boolean;
   /** `[WXG-T-1357]` 光效主题买断拥有态（options.ownsVfxTheme；无 shell 时 undefined ⇒ 不设门）。 */
   private readonly _ownsVfxTheme?: (vfxThemeId: string) => boolean;
@@ -882,10 +641,7 @@ export class BeadsGame {
   private _adKind: 'revive' | 'staminaRefill' | 'trayExpand' | 'double-coins' | 'bot-assist' | 'powerup' | null = null;
   /** 在飞道具激励视频对应的道具类型（`powerups-v2 §2.6` 双通道）。 */
   private _pendingAdPowerup: PowerupType | null = null;
-  /**
-   * `[WXG-T-1248]` 托管激励日限句柄（壳层注入 `MetaState` 日计数）。`null` = 未注入
-   * （独立 `BeadsGame` 单测实例 / 旧宿主）⇒ 点托管保留免费开关兼容腿。
-   */
+  /** `[WXG-T-1248]` 托管激励日限句柄（壳层注入 `MetaState` 日计数）。`null` = 未注入 */
   private _assistAdHandlers: AssistAdHandlers | null = null;
   /** `[WXG-T-1191]` 本次结算是否已 2× 领豆（`level-clear` onEnter 复位；防同局二次翻倍，§3.3.3）。 */
   private _clearDoubled = false;
@@ -893,11 +649,7 @@ export class BeadsGame {
   private _trialBeadStyle: string | null = null;
   /** `[WXG-T-1191]` 试用是否已随本局进入 `playing`（离局腿据此回退；菜单刚设未进局 ⇒ 不清，§3.4.1）。 */
   private _trialArmedInRun = false;
-  /**
-   * 弃局标（EP13-S3）：`showMenu`（暂停次钮回主菜单）置真，新局装配（两装配入口共经
-   * {@link _clearReviveBookkeeping}）清假。广告发奖是**广播**，续时腿只认机器状态；
-   * 无此标 ⇒ 「上局失败 → 回菜单 → 看体力广告」会被拉回旧失败盘白得加时。
-   */
+  /** 弃局标（EP13-S3）：`showMenu`（暂停次钮回主菜单）置真，新局装配（两装配入口共经 */
   private _abandoned = false;
   /** 0 心被拒时挂起的 run-start 续体（广告加心后重放 retry/restart）。 */
   private _pendingRunStart: (() => boolean) | null = null;
@@ -906,32 +658,11 @@ export class BeadsGame {
 
   /** 手指按住处的面板钮 id（无 ⇒ null）；每帧由 {@link _pressedButtonNow} 刷新。 */
   private _pressedButton: string | null = null;
-  /**
-   * 统一选择锚 · board 侧（input-control §2.1 v2.0，Epic T-133 E2）。`null` = 无
-   * board 锚。与托盘的 `selected` 槽位态（S4）**三值互斥**：`selection ∈ {tray,
-   * board, none}` 至多一侧非空——建立一侧时必须清除另一侧（换选即转移，不叠选）。
-   * 生命周期 = PLAYING 局内态：`_setupLevel` / `_loadStage` 重置；不在崩溃快照里
-   * （恢复后锚 = tray-or-none，与 traySelected 同批管理，E5 扩错位珠色时再议）。
-   */
-  /**
-   * board 锚：起点 + 错位珠组的**消费序**缓存（拾取时一次算好）。
-   * 【WXG-T-157 用户裁定】组 = 8 向两步（切比雪夫 ≤2）**同色**错位珠（原 WXG-T-148 ③
-   * 「8 邻接 flood fill 不限色不限距」作废）；规则 2 直填后**组保持**（逐颗续填）：
-   * 被填珠移出 `order`，锚珠被填 ⇒ 头珠（`row/col`）静默转移到剩余序首（快照坐标下一帧跟随）。
-   * 【用户裁定 2026-09-20 · 选豆点固定】`anchorRow/anchorCol` = **拾取那一下的坐标**，
-   * 填珠/收纳全程不改——它是消费序的 BFS 根，序本身只在拾取时算一次；`row/col` 只是展示用
-   * 「当前头珠」，可随转移漂移，**不参与**排序。
-   * 【WXG-T-186 用户裁定】`order` = `planConsumeOrder` 剥皮序（沿组连通的图上距离 ⇒
-   * 不吃割点 ⇒ 同层押后引路珠），**直填与取回落槽共用同一份序**；推翻 v2.4（WXG-T-183）
-   * 的「距选豆点切比雪夫」几何口径。
-   */
+  /** 统一选择锚 · board 侧（input-control §2.1 v2.0，Epic T-133 E2）。`null` = 无 */
+  /** board 锚：起点 + 错位珠组的**消费序**缓存（拾取时一次算好）。 */
   private _boardSelected: BoardAnchor | null = null;
 
-  /**
-   * `[WXG-T-1151 · TODO-FLOW-05 DEC-2]` 智能续选软切入剩余毫秒（0 = 无在途）。
-   * 落子 / 取回收齐清空锚时由 `_armSmartSelect` 挂起 `SMART_AUTO_SELECT_DELAY_MS`，
-   * `update()` 排空后跑 4 级决策树（计划 §3.2-1）。纯标量，⛔ 不建对象（热路径零分配）。
-   */
+  /** `[WXG-T-1151 · TODO-FLOW-05 DEC-2]` 智能续选软切入剩余毫秒（0 = 无在途）。 */
   private _smartMs = 0;
   /** 软切入路径：0 = 无；1 = 路径 A（落子清空锚）；2 = 路径 B（取回收齐，黄金连招优先）。 */
   private _smartPath = 0;
@@ -942,10 +673,7 @@ export class BeadsGame {
   private _smartRefCol = -1;
   /** 路径 B 的本次取回**新露空格底色位图**（bit = colorIdx；spec §3.4 黄金连招入参）。 */
   private _smartMask = 0;
-  /**
-   * `[WXG-T-1151 · T-Fix-01]` 决策树③可视窗格范围 scratch（spec §3.2-③ / §6-5）：
-   * 构造期一次性建好，调用时只改字段，⛔ 热路径零分配。
-   */
+  /** `[WXG-T-1151 · T-Fix-01]` 决策树③可视窗格范围 scratch（spec §3.2-③ / §6-5）： */
   private readonly _smartBounds = { minRow: 0, maxRow: 0, minCol: 0, maxCol: 0 };
   // #endregion
 
@@ -1754,7 +1482,7 @@ export class BeadsGame {
       get sprint() { return self._sprint; },
       get placeStreak() { return self._placeStreak; },
       get boardTaps() { return self._boardTaps; },
-      get powerupCoord() { return self._powerupCoord; },
+      buyConfirmAdUsable() { return self._powerupCoord.buyConfirmAdUsable(); },
       get hud() { return self._hud; },
       get rankPanel() { return self._rankPanel; },
       get pendingBuy() { return self._pendingBuy; },
@@ -1815,7 +1543,75 @@ export class BeadsGame {
     this._panelsRankAd = new PanelsRankAdCoordinator(panelsRankAdHost);
     this._boardInteraction = new BoardInteractionCoordinator(boardInteractionHost);
     this._stepHint = new StepHintCoordinator(stepHintHost);
-    this._machine = this._buildStateMachine();
+    // [WXG-T-1393] 状态机构建宿主面（getter 惰性回指；回调形参 `game` 即本对象）。
+    const stateMachineHost: StateMachineBuilderHost = {
+      get _panel() { return self._panel; }, get _clearPanel() { return self._clearPanel; }, get _finishPanel() { return self._finishPanel; }, get _sprintSettle() { return self._sprintSettle; }, get _failModal() { return self._failModal; }, get _fx() { return self._fx; }, get _crashIO() { return self._crashIO; }, get _tray() { return self._tray; }, get _grid() { return self._grid; }, get _timer() { return self._timer; },
+      get _powerups() { return self._powerups; }, get _levels() { return self._levels; }, get _levelIndex() { return self._levelIndex; }, get _mode() { return self._mode; }, get _levelKeys() { return self._levelKeys; }, get _starsByLevel() { return self._starsByLevel; }, get _settleBestByUid() { return self._settleBestByUid; }, get _bestComboByUid() { return self._bestComboByUid; }, get _firstClearByUid() { return self._firstClearByUid; }, get _clock() { return self._clock; },
+      get _services() { return self._services; }, get _replaySandbox() { return self._replaySandbox; }, get _dailyDateKey() { return self._dailyDateKey; }, get _calmMode() { return self._calmMode; }, get _tierThisLevel() { return self._tierThisLevel; }, get _reviveBonusSec() { return self._reviveBonusSec; }, get _freezeTotalSec() { return self._freezeTotalSec; }, get _starJudgeBonusSec() { return self._starJudgeBonusSec; }, get _maxPlaceCombo() { return self._maxPlaceCombo; }, get _runFlowScore() { return self._runFlowScore; },
+      get _onZenClear() { return self._onZenClear; }, get _onDailyClear() { return self._onDailyClear; }, get _onClearCoins() { return self._onClearCoins; }, get _onArtisanOrderComplete() { return self._onArtisanOrderComplete; },
+      get revived() { return self.revived; }, get elapsedPlayingMs() { return self.elapsedPlayingMs; },
+      get tapsThisLevel() { return self.tapsThisLevel; }, get actionsThisLevel() { return self.actionsThisLevel; },
+      get clearDoubleAvailable() { return self.clearDoubleAvailable; },
+      get _pauseIntent() { return self._pauseIntent; }, set _pauseIntent(v) { self._pauseIntent = v; }, get _lastReportedRankTotal() { return self._lastReportedRankTotal; }, set _lastReportedRankTotal(v) { self._lastReportedRankTotal = v; }, get _failConfirming() { return self._failConfirming; }, set _failConfirming(v) { self._failConfirming = v; }, get _finishReturnToClear() { return self._finishReturnToClear; }, set _finishReturnToClear(v) { self._finishReturnToClear = v; }, get _clearDoubled() { return self._clearDoubled; }, set _clearDoubled(v) { self._clearDoubled = v; }, get _failStreakCount() { return self._failStreakCount; }, set _failStreakCount(v) { self._failStreakCount = v; }, get _failStreakLevelKey() { return self._failStreakLevelKey; }, set _failStreakLevelKey(v) { self._failStreakLevelKey = v; }, get _boardSelected() { return self._boardSelected; }, set _boardSelected(v) { self._boardSelected = v; },
+      get _clearPanelPending() { return self._clearPanelPending; }, set _clearPanelPending(v) { self._clearPanelPending = v; }, get _clearStarsAnnounced() { return self._clearStarsAnnounced; }, set _clearStarsAnnounced(v) { self._clearStarsAnnounced = v; }, get _clearElapsed() { return self._clearElapsed; }, set _clearElapsed(v) { self._clearElapsed = v; }, get _lastStars() { return self._lastStars; }, set _lastStars(v) { self._lastStars = v; }, get _clearCoins() { return self._clearCoins; }, set _clearCoins(v) { self._clearCoins = v; }, get _clearIsNewBest() { return self._clearIsNewBest; }, set _clearIsNewBest(v) { self._clearIsNewBest = v; }, get _clearScorePrevBest() { return self._clearScorePrevBest; }, set _clearScorePrevBest(v) { self._clearScorePrevBest = v; }, get _clearDifficultyMul() { return self._clearDifficultyMul; }, set _clearDifficultyMul(v) { self._clearDifficultyMul = v; },
+      get _clearPanelAgeMs() { return self._clearPanelAgeMs; }, set _clearPanelAgeMs(v) { self._clearPanelAgeMs = v; }, get _lastSettleScore() { return self._lastSettleScore; }, set _lastSettleScore(v) { self._lastSettleScore = v; }, get _clearArtisanOrderTitle() { return self._clearArtisanOrderTitle; }, set _clearArtisanOrderTitle(v) { self._clearArtisanOrderTitle = v; }, get _clearArtisanOrderFirst() { return self._clearArtisanOrderFirst; }, set _clearArtisanOrderFirst(v) { self._clearArtisanOrderFirst = v; }, get _finishRowsAnnounced() { return self._finishRowsAnnounced; }, set _finishRowsAnnounced(v) { self._finishRowsAnnounced = v; },
+      _emit(type, payload) { self._emit(type, payload); }, _sfx(clipId) { self._sfx(clipId); },
+      _stepPlaying(dt) { self._stepPlaying(dt); }, _stepLevelClear(dt) { self._stepLevelClear(dt); }, _stepFinish(dt) { self._stepFinish(dt); },
+      _persistProgress() { self._persistProgress(); }, _unplacedTotal() { return self._unplacedTotal(); },
+      _recordSprintEnd() { self._recordSprintEnd(); }, _openFailModal() { self._openFailModal(); },
+    };
+    this._machine = buildBeadsStateMachine(stateMachineHost);
+
+    // [WXG-T-1393] 启动装配协调器宿主面（跨协调器腿：progression / step-hint / panels / board 经本类既有委派点）。
+    const bootSetupHost: BootSetupCoordinatorHost = {
+      get _save() { return self._save; }, get _levels() { return self._levels; }, get _lastPlayedIndex() { return self._lastPlayedIndex; }, get _mode() { return self._mode; }, get _services() { return self._services; }, get _unsubs() { return self._unsubs; }, get _tray() { return self._tray; }, get _board() { return self._board; }, get _input() { return self._input; }, get _fx() { return self._fx; }, get _settings() { return self._settings; }, get _timer() { return self._timer; }, get _sprint() { return self._sprint; }, get _spawner() { return self._spawner; }, get _powerups() { return self._powerups; }, get _solverFx() { return self._solverFx; }, get _conservation() { return self._conservation; }, get _crashIO() { return self._crashIO; }, get _buyConfirmModal() { return self._buyConfirmModal; }, get _inRunGuideGate() { return self._inRunGuideGate; }, get _starsByLevel() { return self._starsByLevel; }, get _pendingCombos() { return self._pendingCombos; }, get _flowModifiers() { return self._flowModifiers; }, get _flowRaw() { return self._flowRaw; }, get _hasApprenticeFlow() { return self._hasApprenticeFlow; }, get _apprenticeRank() { return self._apprenticeRank; }, get _flowAuraArmed() { return self._flowAuraArmed; }, get _armClockOnStart() { return self._armClockOnStart; }, get _noBootAssembly() { return self._noBootAssembly; }, get _replaySandbox() { return self._replaySandbox; }, get _replayRevived() { return self._replayRevived; }, get _trialBeadStyle() { return self._trialBeadStyle; }, get _debugPlaytest() { return self._debugPlaytest; }, get _frameSeq() { return self._frameSeq; }, get _machine() { return self._machine; },
+      get tuning() { return self.tuning; }, get activeBeadStyle() { return self.activeBeadStyle; },
+      get _bootErrors() { return self._bootErrors; }, set _bootErrors(v) { self._bootErrors = v; }, get _levelIndex() { return self._levelIndex; }, set _levelIndex(v) { self._levelIndex = v; }, get _grid() { return self._grid; }, set _grid(v) { self._grid = v; }, get _trialArmedInRun() { return self._trialArmedInRun; }, set _trialArmedInRun(v) { self._trialArmedInRun = v; }, get _onboardDone() { return self._onboardDone; }, set _onboardDone(v) { self._onboardDone = v; }, get _calmMode() { return self._calmMode; }, set _calmMode(v) { self._calmMode = v; }, get _failStreakLevelKey() { return self._failStreakLevelKey; }, set _failStreakLevelKey(v) { self._failStreakLevelKey = v; }, get _failStreakCount() { return self._failStreakCount; }, set _failStreakCount(v) { self._failStreakCount = v; }, get _finishEndIndex() { return self._finishEndIndex; }, set _finishEndIndex(v) { self._finishEndIndex = v; }, get _clearArtisanOrderTitle() { return self._clearArtisanOrderTitle; }, set _clearArtisanOrderTitle(v) { self._clearArtisanOrderTitle = v; }, get _clearArtisanOrderFirst() { return self._clearArtisanOrderFirst; }, set _clearArtisanOrderFirst(v) { self._clearArtisanOrderFirst = v; }, get _clearApprenticeUnlockLine() { return self._clearApprenticeUnlockLine; }, set _clearApprenticeUnlockLine(v) { self._clearApprenticeUnlockLine = v; }, get _clearNextTeaserLine() { return self._clearNextTeaserLine; }, set _clearNextTeaserLine(v) { self._clearNextTeaserLine = v; }, get _clearSkinsShortcutVisible() { return self._clearSkinsShortcutVisible; }, set _clearSkinsShortcutVisible(v) { self._clearSkinsShortcutVisible = v; }, get _clearPostcardShareVisible() { return self._clearPostcardShareVisible; }, set _clearPostcardShareVisible(v) { self._clearPostcardShareVisible = v; }, get _locateCooldownMs() { return self._locateCooldownMs; }, set _locateCooldownMs(v) { self._locateCooldownMs = v; }, get _urgentVisual() { return self._urgentVisual; }, set _urgentVisual(v) { self._urgentVisual = v; }, get _openingHintMs() { return self._openingHintMs; }, set _openingHintMs(v) { self._openingHintMs = v; }, get _runClockMs() { return self._runClockMs; }, set _runClockMs(v) { self._runClockMs = v; }, get _lastValidActionMs() { return self._lastValidActionMs; }, set _lastValidActionMs(v) { self._lastValidActionMs = v; }, get _lastAnyHintMs() { return self._lastAnyHintMs; }, set _lastAnyHintMs(v) { self._lastAnyHintMs = v; }, get _actionsPlaying() { return self._actionsPlaying; }, set _actionsPlaying(v) { self._actionsPlaying = v; }, get _playingMs() { return self._playingMs; }, set _playingMs(v) { self._playingMs = v; }, get _assist() { return self._assist; }, set _assist(v) { self._assist = v; }, get _layout() { return self._layout; }, set _layout(v) { self._layout = v; }, get _lastLayoutZoom() { return self._lastLayoutZoom; }, set _lastLayoutZoom(v) { self._lastLayoutZoom = v; }, get _beadLod() { return self._beadLod; }, set _beadLod(v) { self._beadLod = v; }, get _boardSelected() { return self._boardSelected; }, set _boardSelected(v) { self._boardSelected = v; }, get _stageIndex() { return self._stageIndex; }, set _stageIndex(v) { self._stageIndex = v; }, get _tierThisLevel() { return self._tierThisLevel; }, set _tierThisLevel(v) { self._tierThisLevel = v; }, get _clockArmed() { return self._clockArmed; }, set _clockArmed(v) { self._clockArmed = v; }, get _sprintCap() { return self._sprintCap; }, set _sprintCap(v) { self._sprintCap = v; }, get _starJudgeBonusSec() { return self._starJudgeBonusSec; }, set _starJudgeBonusSec(v) { self._starJudgeBonusSec = v; }, get _isNewBest() { return self._isNewBest; }, set _isNewBest(v) { self._isNewBest = v; }, get _onboardPlacedGroups() { return self._onboardPlacedGroups; }, set _onboardPlacedGroups(v) { self._onboardPlacedGroups = v; }, get _onboardPlacedBeads() { return self._onboardPlacedBeads; }, set _onboardPlacedBeads(v) { self._onboardPlacedBeads = v; }, get _reviveCount() { return self._reviveCount; }, set _reviveCount(v) { self._reviveCount = v; }, get _freezeRemainingSec() { return self._freezeRemainingSec; }, set _freezeRemainingSec(v) { self._freezeRemainingSec = v; }, get _freezeTotalSec() { return self._freezeTotalSec; }, set _freezeTotalSec(v) { self._freezeTotalSec = v; }, get _freezeThawWarned() { return self._freezeThawWarned; }, set _freezeThawWarned(v) { self._freezeThawWarned = v; }, get _castFreezeRemainingSec() { return self._castFreezeRemainingSec; }, set _castFreezeRemainingSec(v) { self._castFreezeRemainingSec = v; }, get _castFreezeCountThisLevel() { return self._castFreezeCountThisLevel; }, set _castFreezeCountThisLevel(v) { self._castFreezeCountThisLevel = v; }, get _pendingBuy() { return self._pendingBuy; }, set _pendingBuy(v) { self._pendingBuy = v; }, get _watchingAd() { return self._watchingAd; }, set _watchingAd(v) { self._watchingAd = v; }, get _placeStreak() { return self._placeStreak; }, set _placeStreak(v) { self._placeStreak = v; }, get _placeWindow() { return self._placeWindow; }, set _placeWindow(v) { self._placeWindow = v; }, get _placeWindowMax() { return self._placeWindowMax; }, set _placeWindowMax(v) { self._placeWindowMax = v; }, get _retrieveExtendedSincePlace() { return self._retrieveExtendedSincePlace; }, set _retrieveExtendedSincePlace(v) { self._retrieveExtendedSincePlace = v; }, get _placeTier() { return self._placeTier; }, set _placeTier(v) { self._placeTier = v; }, get _maxPlaceCombo() { return self._maxPlaceCombo; }, set _maxPlaceCombo(v) { self._maxPlaceCombo = v; }, get _runFlowScore() { return self._runFlowScore; }, set _runFlowScore(v) { self._runFlowScore = v; }, get _comboBonusTimeGivenMask() { return self._comboBonusTimeGivenMask; }, set _comboBonusTimeGivenMask(v) { self._comboBonusTimeGivenMask = v; }, get _comboBonusMilestoneCount() { return self._comboBonusMilestoneCount; }, set _comboBonusMilestoneCount(v) { self._comboBonusMilestoneCount = v; }, get _comboBonusSec() { return self._comboBonusSec; }, set _comboBonusSec(v) { self._comboBonusSec = v; }, get _clearIsNewBest() { return self._clearIsNewBest; }, set _clearIsNewBest(v) { self._clearIsNewBest = v; }, get _clearScorePrevBest() { return self._clearScorePrevBest; }, set _clearScorePrevBest(v) { self._clearScorePrevBest = v; }, get _clearDifficultyMul() { return self._clearDifficultyMul; }, set _clearDifficultyMul(v) { self._clearDifficultyMul = v; }, get _clearPanelAgeMs() { return self._clearPanelAgeMs; }, set _clearPanelAgeMs(v) { self._clearPanelAgeMs = v; }, get _placeUpFrame() { return self._placeUpFrame; }, set _placeUpFrame(v) { self._placeUpFrame = v; },
+      _emit(type, payload) { self._emit(type, payload); },
+      _sfx(clipId, opts) { self._sfx(clipId, opts); },
+      _maybeColorCue(colorIdx, row, col) { self._maybeColorCue(colorIdx, row, col); },
+      _onAdRewarded() { self._onAdRewarded(); }, _onAdError() { self._onAdError(); }, _clearHint() { self._clearHint(); },
+      // [WXG-T-1393] 音频派发腿：boot-setup ⛔ 不直引 effects-dispatch（同级协调器互引红线），经本类回接。
+      _attachAudioCues() {
+        if (!self._services) return [];
+        // [WXG-T-1166 · TODO-AV-03] 第四参 = 普通模式门：`combo:break(timeout)` 音效静默。
+        // [WXG-T-1167 · TODO-AV-04] 第五参 = 实时材质门：物理接触双音按 `beadStyle` 调制。
+        // [WXG-T-1189] 门口径改 `!== 'sprint'` ⇒ 禅意局保留普通关 ASMR 五声音阶与材质触觉。
+        return attachAudioCues(
+          self._services.events,
+          (clipId, opts) => self._sfx(clipId, opts),
+          () => self._fx.groupLanding,
+          () => self._mode !== 'sprint',
+          () => self.activeBeadStyle, // [WXG-T-1191] 试用面生效时 ASMR 材质随体验态（无试用 ⇒ 恒等旧值）
+        );
+      },
+      _resetIdleHint() { self._resetIdleHint(); }, _resetSelectedIdle(resetKey) { self._resetSelectedIdle(resetKey); },
+      _refreshApprenticeFlow() { self._refreshApprenticeFlow(); }, setFlowModifiers(raw) { self._progression.setFlowModifiers(raw); },
+      _tryShowInRunGuide(id) { self._tryShowInRunGuide(id); }, _openingTagText() { return self._openingTagText(); },
+      _cancelSmartSelect() { self._cancelSmartSelect(); }, _clearReviveBookkeeping() { self._clearReviveBookkeeping(); },
+    };
+    this._bootSetup = new BootSetupCoordinator(bootSetupHost);
+
+    // [WXG-T-1393] 生命周期协调器宿主面。
+    const lifecycleHost: LifecycleDebugCoordinatorHost = {
+      get _powerups() { return self._powerups; }, get _settings() { return self._settings; }, get _saveKey() { return self._saveKey; }, get _crashIO() { return self._crashIO; }, get _levels() { return self._levels; }, get _levelKeys() { return self._levelKeys; }, get _debugPlaytest() { return self._debugPlaytest; }, get _input() { return self._input; }, get _controls() { return self._controls; }, get _machine() { return self._machine; }, get _board() { return self._board; }, get _solverFx() { return self._solverFx; }, get _fx() { return self._fx; }, get _panel() { return self._panel; }, get _clearPanel() { return self._clearPanel; }, get _finishPanel() { return self._finishPanel; }, get _sprintSettle() { return self._sprintSettle; }, get _failModal() { return self._failModal; }, get _buyConfirmModal() { return self._buyConfirmModal; }, get _rankPanel() { return self._rankPanel; }, get _idleHintCount() { return self._idleHintCount; }, get _idleMs() { return self._idleMs; }, get _idleAvoidMask() { return self._idleAvoidMask; }, get _lastSelectedKey() { return self._lastSelectedKey; }, get _selectedIdleMs() { return self._selectedIdleMs; }, get _snapshot() { return self._snapshot; }, get _debugFlags() { return self._debugFlags; }, get _hintTone() { return self._hintTone; }, get _unsubs() { return self._unsubs; },
+      get _services() { return self._services; }, set _services(v) { self._services = v; }, get _openDataProvider() { return self._openDataProvider; }, set _openDataProvider(v) { self._openDataProvider = v; }, get _save() { return self._save; }, set _save(v) { self._save = v; }, get _bootErrors() { return self._bootErrors; }, set _bootErrors(v) { self._bootErrors = v; }, get _maxUnlockedIndex() { return self._maxUnlockedIndex; }, set _maxUnlockedIndex(v) { self._maxUnlockedIndex = v; }, get _lastPlayedIndex() { return self._lastPlayedIndex; }, set _lastPlayedIndex(v) { self._lastPlayedIndex = v; }, get _sprintBestScore() { return self._sprintBestScore; }, set _sprintBestScore(v) { self._sprintBestScore = v; }, get _sprintBestStage() { return self._sprintBestStage; }, set _sprintBestStage(v) { self._sprintBestStage = v; }, get _frameSeq() { return self._frameSeq; }, set _frameSeq(v) { self._frameSeq = v; }, get _runClockMs() { return self._runClockMs; }, set _runClockMs(v) { self._runClockMs = v; }, get _pressedButton() { return self._pressedButton; }, set _pressedButton(v) { self._pressedButton = v; }, get _powerupHint() { return self._powerupHint; }, set _powerupHint(v) { self._powerupHint = v; }, get _hintElapsedMs() { return self._hintElapsedMs; }, set _hintElapsedMs(v) { self._hintElapsedMs = v; }, get _hintTtlMs() { return self._hintTtlMs; }, set _hintTtlMs(v) { self._hintTtlMs = v; }, get _hintTotalMs() { return self._hintTotalMs; }, set _hintTotalMs(v) { self._hintTotalMs = v; }, get _smartMs() { return self._smartMs; }, set _smartMs(v) { self._smartMs = v; }, get _selectedIdleFired() { return self._selectedIdleFired; }, set _selectedIdleFired(v) { self._selectedIdleFired = v; }, get _locateCooldownMs() { return self._locateCooldownMs; }, set _locateCooldownMs(v) { self._locateCooldownMs = v; }, get _urgentVisual() { return self._urgentVisual; }, set _urgentVisual(v) { self._urgentVisual = v; }, get _uiTick() { return self._uiTick; }, set _uiTick(v) { self._uiTick = v; }, get _frameMs() { return self._frameMs; }, set _frameMs(v) { self._frameMs = v; }, get _grid() { return self._grid; }, set _grid(v) { self._grid = v; }, get _debugExpanded() { return self._debugExpanded; }, set _debugExpanded(v) { self._debugExpanded = v; }, get _dbgSegmented() { return self._dbgSegmented; }, set _dbgSegmented(v) { self._dbgSegmented = v; }, get _dbgProbed() { return self._dbgProbed; }, set _dbgProbed(v) { self._dbgProbed = v; }, get _safeTop() { return self._safeTop; }, set _safeTop(v) { self._safeTop = v; }, get _capsuleBottom() { return self._capsuleBottom; }, set _capsuleBottom(v) { self._capsuleBottom = v; }, get _safeBottom() { return self._safeBottom; }, set _safeBottom(v) { self._safeBottom = v; },
+      _subscribe() { self._bootSetup._subscribe(); }, _boot() { self._bootSetup._boot(); },
+      _hydrateLedgerMirrors(save) { self._hydrateLedgerMirrors(save); },
+      _cancelSmartSelect() { self._cancelSmartSelect(); }, _runSmartSelect() { self._runSmartSelect(); },
+      _resetIdleHint() { self._resetIdleHint(); }, _resetSelectedIdle(resetKey) { self._resetSelectedIdle(resetKey); },
+      toggleDebugFlag(bit) { return self.toggleDebugFlag(bit); }, _requestPause(intent) { self._requestPause(intent); },
+    };
+    this._lifecycle = new LifecycleDebugCoordinator(lifecycleHost);
+
+    // [WXG-T-1393] 进度·引导协调器宿主面。
+    const progressionHost: ProgressionGuideCoordinatorHost = {
+      get _save() { return self._save; }, get _levels() { return self._levels; }, get _levelKeys() { return self._levelKeys; }, get _mode() { return self._mode; }, get _settings() { return self._settings; }, get _fx() { return self._fx; }, get _tray() { return self._tray; }, get _inRunGuideGate() { return self._inRunGuideGate; }, get _machine() { return self._machine; }, get _runClockMs() { return self._runClockMs; },
+      get _flowRaw() { return self._flowRaw; }, set _flowRaw(v) { self._flowRaw = v; }, get _flowModifiers() { return self._flowModifiers; }, set _flowModifiers(v) { self._flowModifiers = v; }, get _idleNeedMs() { return self._idleNeedMs; }, set _idleNeedMs(v) { self._idleNeedMs = v; }, get _apprenticeRank() { return self._apprenticeRank; }, set _apprenticeRank(v) { self._apprenticeRank = v; }, get _powerupLevels() { return self._powerupLevels; }, set _powerupLevels(v) { self._powerupLevels = v; }, get _flowAuraArmed() { return self._flowAuraArmed; }, set _flowAuraArmed(v) { self._flowAuraArmed = v; }, get _hasApprenticeFlow() { return self._hasApprenticeFlow; }, set _hasApprenticeFlow(v) { self._hasApprenticeFlow = v; }, get _apprenticeFlowSeal() { return self._apprenticeFlowSeal; }, set _apprenticeFlowSeal(v) { self._apprenticeFlowSeal = v; }, get _apprenticeFlowHandedOff() { return self._apprenticeFlowHandedOff; }, set _apprenticeFlowHandedOff(v) { self._apprenticeFlowHandedOff = v; }, get _inRunGuidesEnabled() { return self._inRunGuidesEnabled; }, set _inRunGuidesEnabled(v) { self._inRunGuidesEnabled = v; }, get _hourglassInventoryCount() { return self._hourglassInventoryCount; }, set _hourglassInventoryCount(v) { self._hourglassInventoryCount = v; }, get _hourglassSlotEnabled() { return self._hourglassSlotEnabled; }, set _hourglassSlotEnabled(v) { self._hourglassSlotEnabled = v; }, get _trialBeadStyle() { return self._trialBeadStyle; }, set _trialBeadStyle(v) { self._trialBeadStyle = v; }, get _sprintBestScore() { return self._sprintBestScore; }, set _sprintBestScore(v) { self._sprintBestScore = v; }, get _sprintBestStage() { return self._sprintBestStage; }, set _sprintBestStage(v) { self._sprintBestStage = v; }, get _maxUnlockedIndex() { return self._maxUnlockedIndex; }, set _maxUnlockedIndex(v) { self._maxUnlockedIndex = v; }, get _lastPlayedIndex() { return self._lastPlayedIndex; }, set _lastPlayedIndex(v) { self._lastPlayedIndex = v; }, get _onboardDone() { return self._onboardDone; }, set _onboardDone(v) { self._onboardDone = v; },
+      _hydrateLedgerMirrors(save) { self._hydrateLedgerMirrors(save); }, _hasEmptyOfColor(color) { return self._hasEmptyOfColor(color); },
+      _emit(type, payload) { self._emit(type, payload); },
+    };
+    this._progression = new ProgressionGuideCoordinator(progressionHost);
   }
   // #endregion
 
@@ -1981,25 +1777,7 @@ export class BeadsGame {
     return this._levelKeys;
   }
 
-  /** Hydrate local save and memory mirrors from a merged cloud save document. */
-  applyMergedSave(doc: BeadsSave): void {
-    const save = this._save;
-    if (!save || this._levels.length === 0) return;
-    const normalized = normalizeBeadsSave(doc, this._levels.length, this._levelKeys);
-    save.patch(toBeadsSavePatch(normalized.save, normalized.staleKeys));
-    save.save();
-    this._sprintBestScore = normalized.save.sprintBestScore;
-    this._sprintBestStage = normalized.save.sprintBestStage;
-    this._starsByLevel = flattenStars(normalized.save.starsByUid, this._levelKeys);
-    this._settleBestByUid = normalized.save.settleBestByUid;
-    this._bestComboByUid = normalized.save.bestComboByUid ?? {};
-    this._firstClearByUid = normalized.save.firstClearByUid;
-    this._lastReportedRankTotal = settleTotalOf(this._settleBestByUid);
-    this._maxUnlockedIndex = normalized.maxUnlockedIndex;
-    this._lastPlayedIndex = normalized.lastPlayedIndex;
-    this._onboardDone = normalized.save.onboarded;
-    this._settings.load(normalized.save.settings);
-  }
+  applyMergedSave(doc: BeadsSave): void { this._progression.applyMergedSave(doc); }
 
   get isNewBest(): boolean {
     return this._isNewBest;
@@ -2040,120 +1818,36 @@ export class BeadsGame {
     this._settings.switchBgm(clipId);
   }
 
-  /**
-   * `[WXG-T-1349 · spec §3.1]` 注入本局心流修饰器的**唯一公开面**（学徒阶 / S12 `定心印` 的
-   * 数据源归 `WXG-T-1351`，本单只提供注入口）：原始档存 `_flowRaw` 后一律经
-   * `resolveRunFlowModifiers` 按当前模式收口（每日/冲刺 → 0 阶固定基准，⛔ 个人满配）。
-   * 换关 / 重试经 `_setupLevel` 用同一原始档按新模式重解析。`raw` 省略 ⇒ 回默认基线。
-   */
-  setFlowModifiers(raw?: Partial<RunFlowModifiers>): void {
-    this._flowRaw = raw ?? {};
-    this._flowModifiers = resolveRunFlowModifiers(this._mode, this._flowRaw);
-    // 中盘/残局阈值随钳位档归位（`_idleNeedMs` = 默认档读数，废 20s 退避后恒等于本局档）。
-    this._idleNeedMs = this._flowModifiers.idleDelayMs;
-  }
+  setFlowModifiers(raw?: Partial<RunFlowModifiers>): void { this._progression.setFlowModifiers(raw); }
 
-  /** `[WXG-T-1351]` 注入学徒阶（钳 `0..4`；供错点双闸门冷却与快照投影）。 */
-  setApprenticeRank(rank: number): void {
-    this._apprenticeRank = (Number.isFinite(rank) ? Math.max(0, Math.min(4, Math.trunc(rank))) : 0) as ApprenticeRank;
-  }
+  setApprenticeRank(rank: number): void { this._progression.setApprenticeRank(rank); }
 
   get apprenticeRank(): number {
     return this._apprenticeRank;
   }
 
-  /**
-   * `[WXG-T-1358 · spec §2.2]` 注入四型道具等级（清洗归一：非法/越界回 `1`，钳 `[1, 3]`）。
-   * 账号级状态，⛔ 不经 `_resetPowerups` 重置。
-   */
-  setPowerupLevels(levels: Partial<Record<AllPowerupType, PowerupLevel>>): void {
-    this._powerupLevels = normalizePowerupLevels(levels);
-  }
+  setPowerupLevels(levels: Partial<Record<AllPowerupType, PowerupLevel>>): void { this._progression.setPowerupLevels(levels); }
 
   get powerupLevels(): PowerupLevels {
     return this._powerupLevels;
   }
 
-  /**
-   * `[WXG-T-1358 · spec §2.4]` 注入轨道二【灵光心流 A′】待激活态（仅 `normal` 生效；
-   * 未毕业临时 `rank + 1`、毕业呈现 `graduated` 光韵标记）。切换即按 A′ 重算本局
-   * 心流修饰器（若已注入学徒档），并同步快照只读投影。
-   */
-  setFlowAuraActive(armed: boolean): void {
-    const next = armed === true;
-    if (this._flowAuraArmed === next) return;
-    this._flowAuraArmed = next;
-    if (this._hasApprenticeFlow) this._refreshApprenticeFlow();
-  }
+  setFlowAuraActive(armed: boolean): void { this._progression.setFlowAuraActive(armed); }
 
   /** `[WXG-T-1358 · spec §2.4]` 本局灵光是否生效（仅 `normal` 且待激活）。 */
   get flowAuraActive(): boolean {
     return this._mode === 'normal' && this._flowAuraArmed;
   }
 
-  /**
-   * `[WXG-T-1358 · spec §2.5]` 录像头修饰器快照：全默认 ⇒ `null`（旧录像不写 `modifiers`，
-   * 保既有 `replay-*` 测试零破坏）。不 import `replay/**`（ADR-0038 分层），返回结构型。
-   */
-  getReplayModifiers(): {
-    readonly powerupLevels: PowerupLevels;
-    readonly flowAuraActive: boolean;
-    readonly apprenticeRank: number;
-  } | null {
-    const lv = this._powerupLevels;
-    const auraActive = this._mode === 'normal' && this._flowAuraArmed;
-    const allDefault =
-      lv.windowRestore === 1 &&
-      lv.randomRestore === 1 &&
-      lv.trayRestore === 1 &&
-      lv.hourglass === 1;
-    if (allDefault && !auraActive && this._apprenticeRank === 0) return null;
-    return {
-      powerupLevels: lv,
-      flowAuraActive: auraActive,
-      apprenticeRank: this._apprenticeRank,
-    };
-  }
+  getReplayModifiers(): ReturnType<ProgressionGuideCoordinator['getReplayModifiers']> { return this._progression.getReplayModifiers(); }
 
-  /** `[WXG-T-1358 · spec §2.4]` 按 A′ 有效阶位重算学徒心流修饰器（⛔ 绝不提前交棒定心印）。 */
-  private _refreshApprenticeFlow(): void {
-    const resolved = resolveEffectiveApprenticeRankWithAura(this._mode, this._apprenticeRank, this._flowAuraArmed);
-    this.setFlowModifiers(
-      apprenticeFlowModifiers(resolved.effectiveRank, this._apprenticeFlowSeal, this._apprenticeFlowHandedOff),
-    );
-  }
+  private _refreshApprenticeFlow(): void { this._progression._refreshApprenticeFlow(); }
 
-  /**
-   * `[WXG-T-1351 · spec §2.1]` 学徒阶 + S12 `定心印` → 心流修饰器并直喂本局（`setApprenticeRank`
-   * + `setFlowModifiers`；每日/冲刺由 `resolveRunFlowModifiers` 模式策略固定 0 阶）。
-   * `[WXG-T-1358 · spec §2.4]` 叠加轨道二 A′：`s12HandedOff` 只认真实阶位，预览 `rank + 1` 绝不提前交棒。
-   */
-  applyApprenticeFlowModifiers(rank: number, hasDingXinSeal: boolean, s12HandedOff = rank >= 4): void {
-    this.setApprenticeRank(rank);
-    this._hasApprenticeFlow = true;
-    this._apprenticeFlowSeal = hasDingXinSeal === true;
-    this._apprenticeFlowHandedOff = s12HandedOff === true;
-    this._refreshApprenticeFlow();
-    // `[WXG-T-1359 · spec §2.4]` rank >= 1 且正在普通关新局 ⇒ 武装 1.5s 开局轻飘暖木小标
-    // （切关新局另由 `_setupLevel` 武装）。
-    if ((this._apprenticeRank >= 1 || this._flowAuraArmed) && this._mode === 'normal' && this._machine.current === 'playing') {
-      this._fx.armOpeningTag(this._openingTagText());
-    }
-  }
+  applyApprenticeFlowModifiers(rank: number, hasDingXinSeal: boolean, s12HandedOff = rank >= 4): void { this._progression.applyApprenticeFlowModifiers(rank, hasDingXinSeal, s12HandedOff); }
 
-  /**
-   * `[WXG-T-1359 · spec §2.4]` 局内 6 类首次引导总开关（**默认 `false`** 保既有单测与
-   * `ui-golden` 零漂移；`WXG-T-1360` 在 `progressiveUnlock: true` 时开启）。关闭 ⇒ 撤当前泡。
-   */
-  setInRunGuidesEnabled(enabled: boolean): void {
-    this._inRunGuidesEnabled = enabled === true;
-    if (!this._inRunGuidesEnabled) this._inRunGuideGate.dismiss();
-  }
+  setInRunGuidesEnabled(enabled: boolean): void { this._progression.setInRunGuidesEnabled(enabled); }
 
-  /** `[WXG-T-1359 · spec §2.4]` 沙漏库存注入（默认 `0`；供 `WXG-T-1356` 接库存）。 */
-  setHourglassInventoryCount(count: number): void {
-    this._hourglassInventoryCount = Number.isFinite(count) ? Math.max(0, Math.trunc(count)) : 0;
-  }
+  setHourglassInventoryCount(count: number): void { this._progression.setHourglassInventoryCount(count); }
 
   /**
    * `[WXG-T-1356 · spec §2.4-2 A3=A]` 沙漏槽位兼容门（**默认 `false`** ⇒ 4 槽视图不接线，
@@ -2163,34 +1857,13 @@ export class BeadsGame {
     return this._hourglassSlotEnabled;
   }
 
-  setHourglassSlotEnabled(enabled: boolean): void {
-    this._hourglassSlotEnabled = enabled === true;
-  }
+  setHourglassSlotEnabled(enabled: boolean): void { this._progression.setHourglassSlotEnabled(enabled); }
 
   /** `[WXG-T-1359 · spec §2.4]` 学徒阶开局轻飘暖木小标文案（按阶给能力名；无阶 ⇒ ''）。
    *  `[WXG-T-1362 · spec §2.3-3]` 普通关且灵光激活时优先展示灵光短句（未毕业 / 毕业两档）。 */
-  private _openingTagText(): string {
-    if (this._mode === 'normal' && this._flowAuraArmed) {
-      return this._apprenticeRank < 4 ? '灵光心流 · 手感升阶' : '灵光心流 · 赏豆加持';
-    }
-    switch (this._apprenticeRank) {
-      case 1:
-        return '学徒 1 阶 · 残局提示已生效';
-      case 2:
-        return '学徒 2 阶 · 寻珠指路已开启';
-      case 3:
-        return '学徒 3 阶 · 中盘提示升级';
-      case 4:
-        return '学徒 4 阶 · 满配能力生效';
-      default:
-        return '';
-    }
-  }
+  private _openingTagText(): string { return this._progression._openingTagText(); }
 
-  /** `[WXG-T-1351]` 同步账号已见引导位掩码（读档 / 云合并后注入）。 */
-  setSeenGuideMask(mask: number): void {
-    this._inRunGuideGate.setSeenGuideMask(mask);
-  }
+  setSeenGuideMask(mask: number): void { this._progression.setSeenGuideMask(mask); }
 
   get seenGuideMask(): number {
     return this._inRunGuideGate.seenGuideMask;
@@ -2201,62 +1874,15 @@ export class BeadsGame {
     return this._inRunGuideGate.activeGuideId;
   }
 
-  /**
-   * `[WXG-T-1351]` 尝试触发一条局内首次引导（确定性运行钟 `_runClockMs` 入参）：
-   * 通过互斥/节流/幂等门 ⇒ 置位 `seenGuideMask` 并广播 `in_run_guide`，返回 `true`。
-   */
-  tryInRunGuide(id: number | InRunGuideName): boolean {
-    if (!this._inRunGuideGate.tryTrigger(id, this._runClockMs)) return false;
-    this._emit('in_run_guide', {
-      guideId: this._inRunGuideGate.activeGuideId,
-      level: this._inRunGuideGate.activeLevel ?? 'normal',
-      mode: this._mode,
-    });
-    return true;
-  }
+  tryInRunGuide(id: number | InRunGuideName): boolean { return this._progression.tryInRunGuide(id); }
 
-  /** 结束当前同屏局内引导（无在屏 ⇒ `false`）。 */
-  dismissInRunGuide(): boolean {
-    return this._inRunGuideGate.dismiss();
-  }
+  dismissInRunGuide(): boolean { return this._progression.dismissInRunGuide(); }
 
-  /**
-   * `[WXG-T-1359 · spec §2.4]` 6 类真实玩法事件 → 首次引导统一入口：仅总开关开且
-   * `mode === 'normal'` 时走 `InRunGuideGate`（互斥/节流/幂等仍由门管）。
-   */
-  private _tryShowInRunGuide(id: InRunGuideName | number): void {
-    if (!this._inRunGuidesEnabled || this._mode !== 'normal') return;
-    this.tryInRunGuide(id);
-  }
+  private _tryShowInRunGuide(id: InRunGuideName | number): void { this._progression._tryShowInRunGuide(id); }
 
-  /** `[WXG-T-1359 · spec §2.4]` 选中珠色在盘面 0 空格 ⇒ 命中挡路豆提示事件。 */
-  private _maybeGuideBlockedZeroEmpty(color: number): void {
-    if (color <= 0) return;
-    if (this._hasEmptyOfColor(color)) return;
-    this._tryShowInRunGuide('blocked_zero_empty');
-  }
+  private _maybeGuideBlockedZeroEmpty(color: number): void { this._progression._maybeGuideBlockedZeroEmpty(color); }
 
-  /** `[WXG-T-1359 · spec §2.4]` 托盘入珠后 2 类引导：同色 ≥2 普通 / 空槽 ≤2 急救。 */
-  private _afterTrayInsert(): void {
-    if (!this._inRunGuidesEnabled || this._mode !== 'normal') return;
-    if (this._hasTraySameColorPair()) this._tryShowInRunGuide('tray_batch_pair');
-    if (this._tray.freeCount <= 2) this._tryShowInRunGuide('tray_near_full');
-  }
-
-  /** `[WXG-T-1359 · spec §2.4]` 托盘是否已有任一同色 ≥2 颗（O(槽²) 扫描零分配）。 */
-  private _hasTraySameColorPair(): boolean {
-    const cap = this._tray.capacity;
-    for (let i = 0; i < cap; i++) {
-      const a = this._tray.slot(i);
-      if (!a || a.state === 'free' || a.colorIdx <= 0) continue;
-      for (let j = i + 1; j < cap; j++) {
-        const b = this._tray.slot(j);
-        if (!b || b.state === 'free') continue;
-        if (b.colorIdx === a.colorIdx) return true;
-      }
-    }
-    return false;
-  }
+  private _afterTrayInsert(): void { this._progression._afterTrayInsert(); }
 
   /** `[WXG-T-1351]` 注入道具栏可见门（默认 `true`；快照与 `HudRouterHost` 唯一真源）。 */
   setPowerupBarVisible(visible: boolean): void {
@@ -2328,23 +1954,9 @@ export class BeadsGame {
     return this._trialBeadStyle;
   }
 
-  /**
-   * `[WXG-T-1191]` 设置单局试用珠面（spec §3.4.1：非空时校验 `isRegisteredStyleId`，
-   * 非法忽略；`null` = 清空）。写入口仅 shell 的 material-trial 发奖腿。
-   */
-  setTrialBeadStyle(styleId: string | null): void {
-    if (styleId === null) {
-      this._trialBeadStyle = null;
-      return;
-    }
-    if (!isRegisteredStyleId(styleId)) return; // 非法 id ⇒ 忽略（同 normalizeSettings 降级门）
-    this._trialBeadStyle = styleId;
-  }
+  setTrialBeadStyle(styleId: string | null): void { this._progression.setTrialBeadStyle(styleId); }
 
-  /** `[WXG-T-1191]` 清空单局试用珠面（本局结束/离局自动回退腿，§3.4.1）。 */
-  clearTrialBeadStyle(): void {
-    this._trialBeadStyle = null;
-  }
+  clearTrialBeadStyle(): void { this._progression.clearTrialBeadStyle(); }
 
   /** 当前豆径档（EP11-S5 / S9 §2.2 行4 右格；仅网格珠读，托盘珠恒满幅不读本值）。 */
   get beadSize(): BeadSizeKind {
@@ -2381,364 +1993,41 @@ export class BeadsGame {
   }
   // #endregion
 
-  // #region lifecycle-loop 生命周期与主循环
-  // ─────────────────────────────────────────────────────────────── lifecycle
-
+  // #region lifecycle-loop 生命周期与主循环（域实现见 `beads-game/lifecycle-debug-coordinator.ts`，Wave C5-R2c）
   init(services: GameServices): void {
-    this._services = services;
-    // `[WXG-T-295 续]` 对局 HUD 顶部避让：与主菜单 `menuAnchors` 同一套接口值/换算，
-    // 只在小游戏宿主启用（harness / node 无刘海与胶囊 ⇒ 全部 0，旧版面逐字节不变）。
-    const plat = services.platform;
-    if (plat.isMiniGame) {
-      const vp = services.viewport;
-      const anchors = menuAnchors({
-        safeTopDp: plat.safeAreaTop,
-        capsuleBottomDp: plat.capsuleBottomDp,
-        safeBottomDp: plat.safeAreaBottom,
-        windowWidthDp: vp.fit.screenWidth,
-        designHeight: vp.designHeight,
-      });
-      this._safeTop = anchors.st;
-      this._capsuleBottom = anchors.H - anchors.btTopY;
-      this._safeBottom = anchors.sb;
-    }
-    // ⛔ 供料死路径（WXG-T-136）：`_spawner.tick` 已摘除，游戏级 Rng 缓存随之移除；
-    // S6 `random` 直接 attach 注入 Rng（铁律 L4；§8-4 有架构守卫）。供料复活时
-    // 恢复 tick 调用即可（直接用 `services.rng`，无需重建字段）。
-    // S6 的 `random` 只能抽自注入的 Rng（铁律 L4；§8-4 有架构守卫）。
-    this._powerups.attach(services.rng);
-    // 好友榜（ADR-0035 S-3/S-5）：宿主有能力才订阅；Node / web / 旧宿主传 null ⇒ 打开落 unsupported。
-    this._openDataProvider = services.openData ?? null;
-    this._rankPanel.attach(this._openDataProvider);
-
-    // Preserve an unreadable document before SaveManager discards it — best effort.
-    // 影子沙箱（ADR-0038 DEC-2-1）：拿到的是**影子私有内存 storage**（不传真实键、
-    // 不共享真实 storage）⇒ 读写不出实例；`_persistProgress` 另有短路（DEC-2-2）。
-    preserveCorruptBackup(services.storage, this._saveKey);
-
-    this._save = new SaveManager<BeadsSave>(services.storage, {
-      key: this._saveKey,
-      version: SAVE_VERSION,
-      defaults: defaultBeadsSave,
-      // v1→v2（WXG-T-088 可访问性开关）：只升版本号，新字段交由 normalizeSettings
-      // 逐字段降级——不注册则 SaveManager 会把旧档判为待迁移而重置丢进度。
-      // v4→v5（ADR-0034 **DEC-4**）同一判例形状：**只做版本标记**，⛔ 不在迁移里做 uid
-      // 换算（`Migration` 签名拿不到关表轴），真正的对位换算住 `normalizeBeadsSave`。
-      // **S-7 改严**：链 = `BEADS_MIGRATIONS`（单一真源，每级返回 n+1）；此前四条都返回
-      // `SAVE_VERSION` ⇒ 一条跳到底、后续迁移被静默跳过（ADR §6 S-7 / M-13）。
-      migrations: BEADS_MIGRATIONS,
-    });
-
-    // D-03：崩溃恢复档是**另键** sidecar（提案 §5 方案 A）——S8 的键 / version /
-    // `normalizeBeadsSave` 零改动，`save-schema.ts` 一字未动。
-    // 影子沙箱只拿到内存 storage ⇒ 读写不出实例（DEC-2 零副作用清单）。
-    this._crashIO.attach(services.storage);
-
-    // BOOT static validation of every level: broken data must fail at boot,
-    // never mid-run (core-loop §2.1 — no entering PLAYING with bad data).
-    this._bootErrors = [];
-    for (const level of this._levels) {
-      for (const error of validateBeadsLevel(level)) {
-        this._bootErrors.push(error);
-      }
-    }
-
+    this._lifecycle.initPre(services);
     // ADR-0034 **DEC-3** 的轴装配点（两处之一，另一处 = `importLevel`）：身份镜像与
     // `this._levels` 同生命周期，此处**恰构造一次**；读档与写档两个边界均只读它。
     this._levelKeys = Object.freeze(levelIdentityKeys(this._levels));
+    this._lifecycle.initLoad();
+  }
 
-    const loaded = this._save.load();
-    const normalized = normalizeBeadsSave(loaded.data, this._levels.length, this._levelKeys);
-    // `toBeadsSavePatch`：框架 `patch` 浅合并不删键 ⇒ 旧位置型数组需显式置 undefined 才能
-    // 从档里物理消失（DEC-1「⛔ 双轨并存」的执行腿；写档频次不变，仍只下一次）。
-    this._save.patch(toBeadsSavePatch(normalized.save, normalized.staleKeys));
-    if (normalized.changed || loaded.wasReset) this._save.save();
+  update(dt: number): void { this._lifecycle.update(dt); }
+  sampleDrawFrame(frameMs: number): void { this._lifecycle.sampleDrawFrame(frameMs); }
+  readCostForDrag(): DrawCostReading | null { return this._lifecycle.readCostForDrag(); }
+  debugState(out: UiDebugState, onMenu = false): UiDebugState { return this._lifecycle.debugState(out, onMenu); }
+  toastState(out: UiToastState): UiToastState { return this._lifecycle.toastState(out); }
+  tapDebugPanel(x: number, y: number): boolean { return this._lifecycle.tapDebugPanel(x, y); }
+  onPause(): void { this._lifecycle.onPause(); }
+  peekCrashSnapshot(): CrashSnapshot | null { return this._lifecycle.peekCrashSnapshot(); }
+  restoreCrashSnapshot(autoPlay = false): boolean { return this._lifecycle.restoreCrashSnapshot(autoPlay); }
+  discardCrashSnapshot(): void { this._lifecycle.discardCrashSnapshot(); }
+  onResume(): void { /* 状态机按设计空操作（WXG-T-055 D-04），保留壳层钩子。 */ }
+  dispose(): void { this._lifecycle.dispose(); }
 
-    this._sprintBestScore = normalized.save.sprintBestScore;
-    this._sprintBestStage = normalized.save.sprintBestStage;
+  /**
+   * 身份账镜像注水（`applyMergedSave` / BOOT 读档共用）。starsByUid 字面量受
+   * save-schema.test.ts ① 静态门约束 ⇒ 这五行只许住本文件（Wave C5-R2c）。
+   */
+  private _hydrateLedgerMirrors(save: BeadsSave): void {
     // S8 §2.2 `stars`：**边界换算恰一次**（uid 账 → 下标稠密数组，长度 = `levelKeys`）。
     // 运行时与视图继续吃下标数组（7 处取数位点零改动，ADR-0034 §4.2）⇒ 身份不进热路径。
-    this._starsByLevel = flattenStars(normalized.save.starsByUid, this._levelKeys);
+    this._starsByLevel = flattenStars(save.starsByUid, this._levelKeys);
     // v6 品质分最佳账：归一产物本身就是新对象（稀疏），直接作内存镜像（同星账边界）。
-    this._settleBestByUid = normalized.save.settleBestByUid;
-    this._bestComboByUid = normalized.save.bestComboByUid ?? {};
-    this._firstClearByUid = normalized.save.firstClearByUid;
+    this._settleBestByUid = save.settleBestByUid;
+    this._bestComboByUid = save.bestComboByUid ?? {};
+    this._firstClearByUid = save.firstClearByUid;
     this._lastReportedRankTotal = settleTotalOf(this._settleBestByUid);
-    // 两根进度指针的身份 → 下标镜像（S-2b：这是**唯一**换算处，DEC-3）。
-    this._maxUnlockedIndex = normalized.maxUnlockedIndex;
-    this._lastPlayedIndex = normalized.lastPlayedIndex;
-    // 十个设置值整对象装载（非法值已由 `normalizeSettings` 逐字段降级为默认）；
-    // 同批换皮肤 tokens 引用、按 bgm 静音态启停背景乐。
-    this._settings.load(normalized.save.settings);
-
-    this._subscribe();
-    this._boot();
-  }
-
-  update(dt: number): void {
-    if (!this._services) return;
-    this._frameSeq += 1;
-    // `[WXG-T-1351]` 确定性运行钟（随 update 累加；⛔ Date.now()）。
-    this._runClockMs += Math.max(0, dt) * 1000;
-    // ── 输入段（相位无关，WXG-T-100 / BD-34）────────────────────────────────
-    // `InputRouter.handleTap` 的相位路由表已写全四相位（`input-control §2.3 状态门禁`：
-    // PAUSED 仅暂停面板按钮；LEVEL_CLEAR / GAME_OVER / FINISH 仅各自面板按钮；
-    // BOOT 全部忽略），此前唯一缺口是 `InputRouter.readFrame()` 只被 `_stepPlaying()` 调用
-    // ⇒ 面板四相位收不到真链点击、面板按钮沦为空壳（真人永久卡死在暂停面板）。
-    // 读输入必须**先于** `machine.update()`：帧内序为
-    //   输入（段内序：状态指令 → 玩法事件）→ 连击窗 → 供料 → 计时
-    // （`core-loop §2.2.2` / `pause-settings §6`）；放到 `machine.update()` 之后
-    // 会把输入挤到计时之后，破坏该序。热路径零分配：`InputRouter.readFrame` 只写复用指针。
-    this._input.readFrame();
-    this._pressedButton = this._controls.pressedButton();
-    this._machine.update(dt);
-    // `[WXG-T-1148]` 相机手势步进（惯性滑行 Gliding 推进 + pan 速度采样排空）：紧随输入段，
-    // 与非 playing 相位自守（面板期间清速，防回 playing 后无人驾驶起飞）。
-    this._board.step(dt);
-    // G2′ 相 B 到点动手：**先于**面板与表现层步进，因为本步会写棋盘并可能达成过关
-    // （`cleared-priority`，core-loop §2.2.2 ⇒ 完成判定排在同一帧的事件之后）。
-    this._solverFx.step(dt);
-    this._fx.stepLandings(dt); // [T-244] 组落座 + 托盘进珠：表现层（非 PLAYING 作废）
-    // Panel animation is presentation, not gameplay: it keeps running while the
-    // world is frozen so the enter/exit ramp never stalls (ux-spec §5).
-    this._panel.update(dt * 1000);
-    this._clearPanel.update(dt * 1000); // 结算面板同理：退出淡出要在离开 LEVEL_CLEAR 后跑完
-    this._finishPanel.update(dt * 1000); // 通关画面同理
-    this._sprintSettle.update(dt * 1000); // 冲刺结算面板同理
-    this._rankPanel.update(dt * 1000); // 好友榜面板：表现层，不随相位冻结
-    this._failModal.update(dt * 1000); // `[WXG-T-1222]` 包 3：fail 弹窗 Q 弹时钟（表现层）
-    this._buyConfirmModal.update(dt * 1000); // `[WXG-T-1222]` 包 3：购买确认 Q 弹时钟（表现层）
-    this._fx.stepPresentation(dt, this._solverFx.active); // 连击 / 脉冲 / 抬起 / 反馈计时（表现层，不冻结）
-    // `[WXG-T-994]` 轻提示 TTL（表现层，不冻结；0 = 常驻提示，等待既有清点）。
-    if (this._powerupHint !== '') {
-      this._hintElapsedMs += dt * 1000;
-    }
-    if (this._hintTtlMs > 0) {
-      this._hintTtlMs = Math.max(0, this._hintTtlMs - dt * 1000);
-      if (this._hintTtlMs === 0) {
-        this._powerupHint = '';
-        this._hintElapsedMs = 0;
-        this._hintTotalMs = 0;
-      }
-    }
-    // `[WXG-T-1151 · TODO-FLOW-05 DEC-2]` 智能续选延迟腿：待本批飞行/落座收尾后软切入；
-    // 离开 playing ⇒ 立即清空挂起槽（spec §3.4 取消护栏）。
-    if (this._smartMs > 0) {
-      if (this._machine.current !== 'playing') this._cancelSmartSelect();
-      else {
-        this._smartMs -= dt * 1000;
-        if (this._smartMs <= 0) this._runSmartSelect();
-      }
-    }
-    // `[WXG-T-1173]` 离开 playing（暂停 / 面板 / 过关 / 失败）⇒ 闲置提示全清（spec §3.2：
-    // 环清、累加器归零、间隔回 10 秒、避开位图清零）。守卫先行 ⇒ 稳态帧零开销。
-    if (this._machine.current !== 'playing') {
-      if (this._idleHintCount > 0 || this._idleMs > 0 || this._idleAvoidMask !== 0) {
-        this._resetIdleHint();
-      }
-      // [WXG-T-1205 · spec §3.6] 离开 playing ⇒ 选中停顿态一并归零（定位脉冲由
-      // `FeedbackFx.stepPresentation` 的 `!playing` 腿自清）。
-      if (this._lastSelectedKey !== 0 || this._selectedIdleFired || this._selectedIdleMs > 0) {
-        this._resetSelectedIdle(true); // [T-Fix-02] 连键一并清（下局新锚重新计时）
-      }
-      // [WXG-T-1206 · beads-flow-hint-ui §3.2] 离开 playing ⇒ 寻珠冷却归零。
-      this._locateCooldownMs = 0;
-      // [WXG-T-1349] 离开 playing ⇒ 告急视觉闩锁归位（下局重新进档）。
-      // [T-Fix-02 · spec §3.5] 同腿恢复 BGM 常态音量（暂停/过关/失败/退菜单均经此，幂等零开销）。
-      this._urgentVisual = false;
-      this._settings.setBgmDuck(false);
-    }
-  }
-
-  /**
-   * 性能采样（UI-24）：**渲染帧间隔**（壁钟 ms）EMA（α=0.1 ≈ 十帧平滑）。
-   *
-   * `[WXG-T-1108]` 旧口径吃 `update(dt)` 的入参 —— 那是**固定步长**恒 1/60，折算恒 16.7 ms
-   * ⇒ 覆层 fps 恒显示 60，拖动期真掉帧根本读不出来（K-225 的「帧间隔」这一列在真机上
-   * 一直是假的）。现口径由宿主在 `buildRenderModel` 里按壁钟差值喂（每个渲染 tick 一次，
-   * 脏帧门只拦 `onRender`、拦不到那里）。开关关时首行早退 ⇒ 零开销。
-   *
-   * 关→开从 0 重起步（`setDebugInfo` 置 0）；> 250 ms 的档视为后台/挂起不采样
-   * （同 `FixedStepLoop.maxFrameTime` 口径，避免回前台时把 EMA 拉爆）。
-   */
-  sampleDrawFrame(frameMs: number): void {
-    if (!this._settings.values.debugInfo || !(frameMs > 0) || frameMs > 250) return;
-    this._frameMs = this._frameMs === 0 ? frameMs : this._frameMs * 0.9 + frameMs * 0.1;
-  }
-
-  /**
-   * `[WXG-T-1122]` 拖动窗口逐帧成本读取（供壳累积拖动期均值，抬手后钉在覆层三行上）。
-   *
-   * 两处与 `debugState` 同一口径：① 覆层关 ⇒ 返回 `null` 且**一个字段都不读**
-   * （`readDrawCost()` 会打开 App 的逐帧计时分支，见 `debugState` 的告警）；
-   * ② 未接线宿主 ⇒ `null`，调用方据此跳过累积（面板照旧不画那几行）。
-   */
-  readCostForDrag(): DrawCostReading | null {
-    if (!this._settings.values.debugInfo) return null;
-    return this._services?.readDrawCost?.() ?? null;
-  }
-
-  /**
-   * 调试层数据投影（UI-25 / UI-50）：文案与开关的**唯一出处**，由 `UiRoot` 的宿主
-   * 实现逐帧调用（旧的 `drawDebugLayer` 直调已在 UI-50 退役）。写入调用方对象并返回，
-   * 热路径零分配。
-   */
-  debugState(out: UiDebugState, onMenu = false): UiDebugState {
-    const s = this._snapshot;
-    out.enabled = this._settings.values.debugInfo;
-    // `[WXG-T-1120]` 数值段**降频**投影（覆层自身 5.7ms 的根因，见 `PERF_UI_REFRESH_FRAMES`）：
-    // 覆层关 ⇒ 每帧都清 0（必须立刻归零，不能等窗口）；覆层开 ⇒ 每 N 帧才采纳一次 EMA。
-    // 窗口内复用同一批数字 ⇒ 覆层拼出的字符串逐字不变 ⇒ 池化 label 脏门全命中（0 次重排）。
-    const refresh = out.enabled && this._uiTick++ % PERF_UI_REFRESH_FRAMES === 0;
-    if (refresh) {
-      out.frameMs = this._frameMs;
-      // `[WXG-T-1110]` 绘制成本由 App 在 `onRender` 里量（游戏量不到宿主几何重建那段）；
-      // 读的是**上一渲染帧**的 EMA —— 覆层晚一帧不影响判定，但能直接分开「帧变慢」
-      // 与「我们画得慢」。未接线 / 首帧前 ⇒ drawMs = 0，覆层不出这一行。
-      // ⚠ **必须只在覆层开着时才读**：`readDrawCost()` 会打开 App 的逐帧计时/计数分支，
-      //   release 路径读一次就关不回去了（关掉的腿走下面的清零分支，一个字段都不读）。
-      const cost = this._services?.readDrawCost?.();
-      out.drawMs = cost ? cost.drawMs : 0;
-      out.paintCalls = cost ? cost.paintCalls : 0;
-      out.commands = cost ? cost.commands : 0;
-      // `[WXG-T-1111]` 逐字段拷进复用对象（零分配）；宿主未回投时清成全 0。
-      const b = out.breakdown;
-      const src = cost?.breakdown;
-      b.vectorMs = src ? src.vectorMs : 0;
-      b.blitMs = src ? src.blitMs : 0;
-      b.textMs = src ? src.textMs : 0;
-      b.scopeMs = src ? src.scopeMs : 0;
-      b.vectorCalls = src ? src.vectorCalls : 0;
-      b.blitCalls = src ? src.blitCalls : 0;
-      b.textCalls = src ? src.textCalls : 0;
-      // `[WXG-T-1113]` tick 段 / 引擎渲染段 EMA（未接线 / 未量过时为 0，覆层不画探针行）。
-      out.tickMs = cost ? cost.tickMs : 0;
-      out.engineDrawMs = cost ? cost.engineDrawMs : 0;
-      // `[WXG-T-1114]` 帧间空档 EMA（GPU/present 反压 / 调度推迟的指纹）。
-      out.idleMs = cost ? cost.idleMs : 0;
-    } else if (!out.enabled) {
-      out.frameMs = 0;
-      out.drawMs = 0;
-      out.paintCalls = 0;
-      out.commands = 0;
-      out.tickMs = 0;
-      out.engineDrawMs = 0;
-      out.idleMs = 0;
-      const b = out.breakdown;
-      b.vectorMs = 0; b.blitMs = 0; b.textMs = 0; b.scopeMs = 0;
-      b.vectorCalls = 0; b.blitCalls = 0; b.textCalls = 0;
-    }
-    out.phase = onMenu ? 'menu' : s.phase;
-    out.level = onMenu ? '' : s.mode === 'sprint' ? '冲刺' : s.mode === 'zen' ? `禅L${s.levelIndex + 1}` : `L${s.levelIndex + 1}`;
-    // [WXG-T-1101] 权威盘面珠数：数变 ⇒ 查逻辑/守恒；数不变但视觉缺珠 ⇒ 查渲染/宿主载体（K-095/K-216）。
-    out.detail = onMenu ? '' : `pitch ${s.gridPitch.toFixed(1)} · LOD ${s.beadLodLayers} · beads ${this._grid.filledCount}`;
-    // `[WXG-T-1116]` 展开态随帧投影；tap 命中矩形要与绘制同行数 ⇒ 顺带记下行是否存在标记。
-    out.expanded = this._debugExpanded;
-    // `[WXG-T-1119]` 归因 chip 的选中态（chip 行随 `expanded` 一起出现；关覆层时清零）。
-    out.debugFlags = out.enabled ? this._debugFlags : 0;
-    this._dbgSegmented = out.enabled && out.drawMs > 0
-      && out.breakdown.vectorMs + out.breakdown.blitMs + out.breakdown.textMs + out.breakdown.scopeMs > 0;
-    this._dbgProbed = out.enabled && (out.tickMs > 0 || out.engineDrawMs > 0);
-    return out;
-  }
-
-  /**
-   * 通用悬浮提示投影（`UiRoot` 置顶容器消费）：写入调用方复用写槽，零分配。
-   */
-  toastState(out: UiToastState): UiToastState {
-    out.text = this._powerupHint;
-    out.tone = this._hintTone;
-    out.largeText = this._settings.values.largeText;
-    if (this._powerupHint === '') {
-      out.alpha = 0;
-      out.dy = 0;
-      return out;
-    }
-    const reduce = this._settings.values.reduceMotion;
-    const enterT = this._hintElapsedMs >= 180 ? 1 : this._hintElapsedMs / 180;
-    const exitT = this._hintTotalMs > 0 && this._hintTtlMs < 220 ? Math.max(0, this._hintTtlMs / 220) : 1;
-    out.alpha = enterT < exitT ? enterT : exitT;
-    out.dy = reduce ? 0 : -6 * (1 - enterT) * (1 - enterT);
-    return out;
-  }
-
-  /**
-   * `[WXG-T-1116]` 调试面板点击：开关关 ⇒ 不判定（返回 false，零开销）；面板矩形内
-   * ⇒ 切换展开/收起并**吞掉**本次点击（调用方不得再派发）。命中矩形与绘制同源
-   * （`perfPanelHit`，行数公式同一出处）⇒ 「画在哪、点哪生效」永不脱节。
-   */
-  tapDebugPanel(x: number, y: number): boolean {
-    if (!this._settings.values.debugInfo) return false;
-    const designH = liveDesignHeight();
-    if (!perfPanelHit(x, y, designH, this._dbgSegmented, this._dbgProbed, this._debugExpanded)) return false;
-    // `[WXG-T-1119]` 展开态最下一行是 4 个归因 chip：命中即翻转该位并吞掉点击（面板保持展开）。
-    if (this._debugExpanded) {
-        const chip = dbgChipAt(x, y, designH, this._dbgSegmented, this._dbgProbed);
-        if (chip >= 0) return this.toggleDebugFlag(DBG_CHIP_BITS[chip]!);
-    }
-    this._debugExpanded = !this._debugExpanded;
-    return true;
-  }
-
-  /**
-   * App moved to the background (WeChat `onHide`). PLAYING → PAUSED as a
-   * system pause; already-PAUSED (manual gear) stays put — no re-enter,
-   * no second `game:paused`. D-03 crash snapshot will hook this path and
-   * must still run when already paused (see `design/proposals/in-level-snapshot.md`).
-   */
-  onPause(): void {
-    this._requestPause('system');
-    // D-03（WXG-T-059）：写崩溃快照。**必须在 `_requestPause` 之后**——那时 phase 已是
-    // PAUSED、倒计时已冻结；而「手动暂停后再 onHide」时 `_requestPause` 会早退，
-    // 写盘仍必须执行（提案 §3：已 PAUSED 的 hide 也要覆盖写）。
-    this._crashIO.write();
-  }
-
-  /**
-   * 壳层冷启查询：是否存在有效局内崩溃快照（不装配、不改态；坏档/过期自动清）。
-   */
-  peekCrashSnapshot(): CrashSnapshot | null {
-    return this._crashIO.peek();
-  }
-
-  /**
-   * 壳层确认「继续上一局」：从崩溃快照装配局内态（不重复扣心）。
-   * `autoPlay = true` 时直接进入 `'playing'`（不再二次弹出暂停弹窗）；缺省 `false` 停在 `'paused'`。
-   */
-  restoreCrashSnapshot(autoPlay = false): boolean {
-    const ok = this._crashIO.restore();
-    if (ok && autoPlay && this._machine.current === 'paused') {
-      this._machine.reset('playing');
-    }
-    return ok;
-  }
-
-  /**
-   * 壳层选择「放弃残局」：清除崩溃快照。
-   */
-  discardCrashSnapshot(): void {
-    this._crashIO.clear();
-  }
-
-  /**
-   * App returned to the foreground (WeChat `onShow`).
-   *
-   * Pause-settings §6: panel buttons are the **only** exit from PAUSED.
-   * Both system hide and manual gear therefore stay on the pause panel
-   * until the player taps 继续. `App` still calls `loop.reset()` then
-   * this hook — we do not split that framework wiring.
-   */
-  onResume(): void {
-    // State-machine no-op by design (WXG-T-055 D-04).
-  }
-
-  dispose(): void {
-    for (const unsub of this._unsubs) unsub();
-    this._unsubs.length = 0;
-    this._rankPanel.detach();
-    this._openDataProvider = null;
-    this._save?.flush();
-    this._services = null;
   }
   // #endregion
 
@@ -3114,845 +2403,17 @@ export class BeadsGame {
   startNormal(): void { this._runFlow.startNormal(); }
   // #endregion
 
-  // #region state-machine 状态机构建
-  // ─────────────────────────────────────────────────────────────── internals
-
+  // #region state-machine 状态机构建（域实现见 `beads-game/state-machine-builder.ts`，Wave C5-R2c）
   private readonly _unsubs: (() => void)[] = [];
-
-  private _buildStateMachine(): StateMachine<BeadsGame, BeadsPhase> {
-    const machine = new StateMachine<BeadsGame, BeadsPhase>(this, 'boot', {
-      transitions: PHASE_TRANSITIONS,
-    });
-
-    machine
-      .addState('boot', {})
-      .addState('playing', {
-        onEnter: (game, from) => {
-          // [WXG-T-1171 · AV-05] 「面板出」抽屉音退出播放（K-053：`sfx_panel_out` clip 表项
-          // 保留不删）：恢复 / 下一关 / 重试 / 续时 / 重玩 / 去冲刺 的出场动效照常（A05-18 作废）。
-          if (from === 'paused') {
-            game._pauseIntent = null;
-            game._panel.close();
-            game._emit('game:resumed', {});
-          }
-          // 离开结算面板两出口（下一关 / 去冲刺）都经本状态 ⇒ 在此收起面板，
-          // 淡出由 `update()` 的 `_clearPanel.update()` 跑完（与 S9 面板同判例）。
-          if (from === 'level-clear') {
-            game._clearPanel.close();
-            // 离场即弃庆祝门与波浪（否则残留 pending 可能在别的相位掀开面板）。
-            game._fx.cancelWave();
-            game._clearPanelPending = false;
-          }
-          // `[WXG-T-1004]` 离开面板相位（retry / restore / 下一关 / 恢复等全部入口）必清退出确认态，
-          // 否则确认弹窗残留到下一局（失败放弃 / 暂停·结算·通关回主菜单共用同一确认态）。
-          game._failConfirming = false;
-          game._failModal.reset(); // `[WXG-T-1222]` 包 3：离相位硬复位 fail Q 弹时钟
-        },
-        onUpdate: (game, dt) => {
-          game._stepPlaying(dt);
-        },
-      })
-      .addState('paused', {
-        onEnter: (game) => {
-          game._failConfirming = false;
-          game._failModal.reset();
-          game._panel.open();
-          // [WXG-T-1171 · AV-05] 面板入场抽屉音退出播放（开关视觉与 `game:paused` 照常）。
-          game._emit('game:paused', {});
-        },
-      })
-      .addState('level-clear', {
-        onEnter: (game) => {
-          game._failConfirming = false;
-          game._failModal.reset();
-          if (game._finishReturnToClear) {
-            game._finishReturnToClear = false;
-            return;
-          }
-          // `[WXG-T-1154 · P1-6]` 末珠同帧齐色 ⇒ 作废单色让位门：`combo_t3` 和弦与
-          // medium 触觉不得泄漏到通关面板期（引爆通道让位给 G4 过关波浪）。
-          game._fx.clearColorWavePending();
-          game._clearDoubled = false; // [WXG-T-1191] 2× 领豆防重刷标志随每次结算复位（§3.3.3，含 zen/daily 腿）
-          // §3.5 v2.23（从容一局，WXG-T-1270）：过关清零连败记账（§3 冻结口径，不限模式）。
-          game._failStreakCount = 0;
-          game._failStreakLevelKey = '';
-          // `[WXG-T-1189 · TODO-MT-03]` 禅意过关独占分支（spec §3.1 Q2/Q3=A）：完整走
-          // 1400ms 烫熨演出 + 面板，但⛔ 发豆 / 写星 / 首通 / 品质分 / 解锁 / 写档 /
-          // 榜单 / 清崩溃快照 / `level:cleared`（LV-04 样本与 analytics 零污染）。
-          if (game._mode === 'zen') {
-            game._clearElapsed = Math.max(0, game.elapsedPlayingMs / 1000);
-            game._lastStars = 0;
-            game._clearCoins = null;
-            game._clearIsNewBest = false;
-            game._clearScorePrevBest = 0;
-            game._clearDifficultyMul = 1;
-            game._clearPanelAgeMs = 0;
-            game._tray.deselectAll();
-            game._boardSelected = null;
-            game._clearStarsAnnounced = 0;
-            game._fx.startWave();
-            game._clearPanelPending = true;
-            // `[WXG-T-1335 P3-C4]` 禅意通关轻量回调（⛔ 回放沙箱不触；spec §3.4 零发豆/零写档）。
-            if (!game._replaySandbox) game._onZenClear?.();
-            return;
-          }
-          // `[WXG-T-1190 · TODO-MT-04]` 每日通关独占分支（spec §3.4 Q1=A）：tier=1 公平
-          // 时钟算星与品质分 ⇒ `onDailyClear` 落账（壳层内当日新高才单键上报好友榜）；
-          // 走 1400ms 烫熨 + 「每日通关」三钮面板。⛔ 主线星/首通/品质分/解锁/写档、
-          // ⛔ `level:cleared`（LV-04/analytics 零污染）、不清崩溃快照。
-          if (game._mode === 'daily') {
-            const dLevel = game._levels[game._levelIndex]!;
-            const dRemaining = game._timer.remaining;
-            // `[WXG-T-1356 · T-Fix-01]` 每日榜同口径 I-3 双补偿：沙漏在每日模式放行
-            //（⛔ 仅禅意禁用）⇒ 判星入参回拨 Σ占秒，elapsed 补回真实流逝（防白赚 +12..24s）。
-            const dJudgeRemaining = Math.max(0, dRemaining - game._freezeTotalSec);
-            game._clearElapsed = Math.max(0, game._timer.total + game._reviveBonusSec - dRemaining + game._freezeTotalSec);
-            const dClear = computeClearStars(
-              dJudgeRemaining,
-              game._timer.total,
-              dLevel.time,
-              1,
-              game.revived,
-              dLevel.starTierK,
-            );
-            game._lastStars = dClear.stars;
-            game._lastSettleScore = normalSettleScore(
-              dClear.stars,
-              dClear.ratio,
-              game._powerups.usedCount,
-              game._tray.expanded,
-            );
-            game._clearIsNewBest = false;
-            game._clearScorePrevBest = 0;
-            game._clearDifficultyMul = 1;
-            game._clearPanelAgeMs = 0;
-            game._clearCoins = game._onDailyClear?.(game._dailyDateKey, game._lastSettleScore, dClear.stars) ?? null;
-            game._tray.deselectAll();
-            game._boardSelected = null;
-            game._clearStarsAnnounced = 0;
-            game._fx.startWave();
-            game._clearPanelPending = true;
-            return;
-          }
-          const level = game._levels[game._levelIndex]!;
-          const levelId = levelIdOf(level);
-          const remaining = game._timer.remaining;
-          // `[WXG-T-1356 · I-3]` 冻结局双补偿：主钟少走了 `_freezeTotalSec` 秒 ⇒ 判星入参
-          // 回拨 `judgeRemaining = remaining - freeze`，elapsed 与 ratio 同时回到「同真实
-          // 总耗时无冻结局」的等价输入（星级误差 === 0，速度奖 ratio 同源零误差）；
-          // `_clearElapsed` 同式回补真实用时。
-          const judgeRemaining = Math.max(0, remaining - game._freezeTotalSec);
-          // `[WXG-T-945]` 实际用时 = 本局时钟 + 续时加时 − 剩余（当刻冻结）。
-          // ⛔ 不用 `level.time − remaining`：2★/3★ 档的本局时钟是 `level.time × 0.85 / 0.70`，
-          // 旧式会把面板「用时 / 再快N秒」一起算大（续时局还会漏掉加时）。
-          // `[WXG-T-1317]` 心流 combo 加时同口径补偿（D-4：只加倒计时不动判星
-          // ⇒ elapsed / 判星 total 同步加回 `_starJudgeBonusSec`，与「无加时局」恒等；
-          // Boss 关同口径补偿，消除旧 Boss 不补偿导致的判星放宽）。
-          // `[WXG-T-1356 · T-Fix-01]` elapsed 用**未钳位的 remaining** 补 +Σ占秒（保命态
-          // `remaining < freeze` 时 `judgeRemaining` 被钳 0 ⇒ 旧式少算真实用时，污染匠人 speed-master）。
-          game._clearElapsed = Math.max(0, game._timer.total + game._reviveBonusSec + game._starJudgeBonusSec - remaining + game._freezeTotalSec);
-          const { ratio, stars } = computeClearStars(
-            judgeRemaining,
-            game._timer.total + game._starJudgeBonusSec,
-            level.time,
-            game._tierThisLevel,
-            game.revived,
-            level.starTierK, // §3.7 v1.86 单关三档系数（如 boss 关 3★ 必须开 48 槽）
-            game._calmMode, // §3.7 v2.23（WXG-T-1270）：从容一局星级硬封顶 1★
-          );
-          // §3.14 v1.90：`prevStars` 必须在**写星之前**取（下面写星是 `Math.max`，写后就恒 ≥1）。
-          const li = game._levelIndex;
-          const prevStars = game._starsByLevel[li] ?? 0;
-          // `[WXG-T-1231]` 匠人订单被动判定（D-5：只记徽记，⛔ 零发豆）：普通关、非回放沙箱、
-          // 进场前已 3★（此刻 `prevStars` 仍为写星前历史星）才判；从容/续时准入门在
-          // `evaluateArtisanOrder` 内。判定上下文为**一次性结算量**（非热路径，允许分配）。
-          let artisanKind: ArtisanOrderKind | undefined;
-          let artisanFirst = false;
-          if (game._mode === 'normal' && !game._replaySandbox && prevStars >= 3) {
-            const order = artisanOrderForLevel(levelId, level.time, level.starTierK, game._grid.fillableTotal);
-            const orderMet = evaluateArtisanOrder(order, {
-              mode: game._mode,
-              prevStars,
-              calmMode: game._calmMode,
-              revived: game.revived,
-              powerupsUsed: game._powerups.usedCount, // `[WXG-T-1356]` `usedCount` 已含沙漏 ⇒ no-powerup 判定覆盖四型
-              trayExpanded: game._tray.expanded,
-              clearElapsed: game._clearElapsed,
-              maxPlaceCombo: game._maxPlaceCombo,
-            });
-            if (orderMet) {
-              artisanKind = order.kind;
-              artisanFirst = game._onArtisanOrderComplete?.(levelId, order.kind) ?? false;
-              game._clearArtisanOrderTitle = order.title;
-              game._clearArtisanOrderFirst = artisanFirst;
-            }
-          }
-          game._lastStars = stars;
-          // 结算发豆：首通/升星按档累进（每档各发一次）/ 复刷走日上限（经济全在 shell+meta，本类只透传）。
-          game._clearCoins = game._onClearCoins?.(stars, isBossLevelId(level.id), prevStars) ?? null;
-          // `[WXG-T-1191 · TODO-MT-05]` 2× 领豆曝光：钮可见当刻发 1 次 offer（漏斗分母，§3.5）。
-          if (game.clearDoubleAvailable) {
-            game._emit('iaa:offer', {
-              placement: BEADS_AD_PLACEMENTS.clearDoubleCoins,
-              levelId,
-              coins: game._clearCoins?.coins ?? 0,
-            });
-          }
-          // 通关画面总览：取**历史最好**（重玩不降级，与 `maxUnlockedLevel` 同语义）。
-          game._starsByLevel[li] = Math.max(game._starsByLevel[li] ?? 0, stars);
-          // `[WXG-T-1291 · v2.26]` 普通关新版 C7「关卡工坊分」：连击落珠分 + 速度奖 +
-          // 技艺无瑕奖，乘难度系数 × 进场选档乘区（从容一局另有 0.5 系数）。
-          const levelIsBoss = isBossLevelId(level.id);
-          const levelTierValue = difficultyOf(level).tier;
-          game._lastSettleScore = computeNormalLevelScore({
-            runPoints: game._runFlowScore,
-            stars,
-            ratio,
-            powerupsUsed: game._powerups.usedCount,
-            expandUsed: game._tray.expanded,
-            levelTier: levelTierValue,
-            isBoss: levelIsBoss,
-            entryTier: game._tierThisLevel,
-            calmMode: game._calmMode,
-          });
-          game._clearDifficultyMul =
-            levelDifficultyMultiplier(levelTierValue, levelIsBoss) * clockTierMultiplier(game._tierThisLevel);
-          game._clearPanelAgeMs = 0;
-          // 每关历史最佳（max 在过关记分处取，⛔ 在存档层；同星账 §8-2 判例）。
-          // 无身份槽（`''` = dev 导入草案）不入账，⛔ 不发明 token。
-          const settleKey = game._levelKeys[li] ?? '';
-          const clearPrevBest = settleKey !== '' ? game._settleBestByUid[settleKey] ?? 0 : 0;
-          game._clearScorePrevBest = clearPrevBest;
-          game._clearIsNewBest = game._lastSettleScore > clearPrevBest;
-          if (
-            settleKey !== '' &&
-            prevStars === 0 &&
-            !game._replaySandbox &&
-            game._firstClearByUid[settleKey] === undefined
-          ) {
-            game._firstClearByUid[settleKey] = {
-              elapsedMs: Math.max(0, Math.round(game.elapsedPlayingMs)),
-              stars,
-              clearedAtMs: Math.max(0, Math.floor(game._clock())),
-            };
-          }
-          if (settleKey !== '') {
-            const prevBest = clearPrevBest;
-            if (game._lastSettleScore > prevBest) {
-              game._settleBestByUid[settleKey] = game._lastSettleScore;
-              // 一期只上总榜（ADR-0035 §5.2，2026-12-01）：总分变化才写 1 个 KV。
-              const total = settleTotalOf(game._settleBestByUid);
-              if (total > 0 && total !== game._lastReportedRankTotal) {
-                game._lastReportedRankTotal = total;
-                void game._services?.capabilities?.social?.submitRankScore?.(
-                  'settle-total',
-                  '',
-                  total,
-                );
-              }
-            }
-            const prevComboBest = game._bestComboByUid[settleKey] ?? 0;
-            if (game._maxPlaceCombo > prevComboBest) {
-              game._bestComboByUid[settleKey] = game._maxPlaceCombo;
-            }
-          }
-          // `[WXG-T-1180]` t_act 样本通道：只增不改既有键；`elapsedPlayingMs` 比 `T−remaining`
-          // 更权威（不含暂停/后台）；`firstClear` 用写星前的 `prevStars`（§3.14 同口径）。
-          const clearedPayload: BeadsEvents['level:cleared'] = {
-            levelId,
-            remaining,
-            ratio,
-            stars,
-            elapsedMs: game.elapsedPlayingMs,
-            taps: game.tapsThisLevel,
-            actions: game.actionsThisLevel,
-            timeTotal: level.time,
-            firstClear: prevStars === 0,
-            // `[WXG-T-1230]` 只读钩子（只增不改既有键）：峰值 + 档位（心流四阶，与结算小字同源）。
-            maxCombo: game._maxPlaceCombo,
-            maxComboTier: flowComboTierForStreak(game._maxPlaceCombo),
-          };
-          // `[WXG-T-1231]` 印章册订阅钩子（WXG-T-1236）：仅达成时携带，未达成零键（零破坏既有监听）。
-          if (artisanKind !== undefined) {
-            clearedPayload.artisanOrderKind = artisanKind;
-            clearedPayload.artisanOrderFirstComplete = artisanFirst;
-          }
-          game._emit('level:cleared', clearedPayload);
-          game._persistProgress();
-          game._crashIO.clear(); // D-03（提案 §3）：过关即删，避免残局覆盖下次启动
-          // 结算面板开：`ux-spec §4` 要求 LEVEL_CLEAR **等按钮**（下一关 / 去冲刺）。
-          game._clearStarsAnnounced = 0;
-          // 裁定 1（T-128）+ [WXG-T-1164]：面板**延迟 `CLEAR_PANEL_DELAY_MS`（= `IRON_FINALE_MS`）开**
-          // —— 3 段式烫熨演出先行放完再落遮罩。D1 不再直开面板：走 400ms 退化窗
-          //（静态暖光晕 + 均匀去缝，随时可点击跳过 ⇒ 无「空等」惩罚）。
-          // 进相当帧清选区/锚 ⇒ Focus Dim 与状态环即刻消隐（段1 判据，ux-spec §5）。
-          game._tray.deselectAll();
-          game._boardSelected = null;
-          game._fx.startWave();
-          game._clearPanelPending = true;
-        },
-        onUpdate: (game, dt) => {
-          game._stepLevelClear(dt);
-        },
-      })
-      .addState('game-over', {
-        onEnter: (game) => {
-          game._failConfirming = false;
-          // `[WXG-T-1190]` 每日超时独占分支（spec §3.4）：只播 `sfx_timeup` + warning 触觉，
-          // ⛔ `level:failed`（LV-04 截尾样本零污染）、不清崩溃快照（普通关残局归普通关）。
-          if (game._mode === 'daily') {
-            game._sfx(AUDIO_CLIP_TIMEUP);
-            game._emit('haptic:trigger', { kind: 'warning' });
-            return;
-          }
-          const levelId = game._mode === 'sprint' ? 'sprint' : levelIdOf(game._levels[game._levelIndex]!);
-          // §3.5 v2.23（从容一局连败记账，WXG-T-1270）：仅普通模式、非回放沙箱；同关递增、异关重置。
-          // `currentKey` = `levelIdOf`（关表稳定身份，与 `_levelKeys` 镜像同源；纯内存不入存档）。
-          if (game._mode === 'normal' && !game._replaySandbox) {
-            if (game._failStreakLevelKey === levelId) game._failStreakCount += 1;
-            else {
-              game._failStreakLevelKey = levelId;
-              game._failStreakCount = 1;
-            }
-          }
-          // `[WXG-T-1180]` 失败 = 截尾样本（校准要用）；sprint 无常规关表 ⇒ timeTotal 回 0。
-          game._emit('level:failed', {
-            levelId,
-            elapsedMs: game.elapsedPlayingMs,
-            taps: game.tapsThisLevel,
-            actions: game.actionsThisLevel,
-            timeTotal: game._levels[game._levelIndex]?.time ?? 0,
-          });
-          // `[WXG-T-1349 · spec §3.5]` 失败归因埋点（与 `level:failed` 同 choke point）：
-          // 现行唯一转相入口 = 计时归零 ⇒ `timeout`（弃局/回菜单腿不走本态，不入本漏斗）。
-          // 字段均扁平基元，经 `AnalyticsFeature` 透传 `AnalyticsPort`。
-          game._emit('level_fail_reason', {
-            reason: 'timeout',
-            mode: game._mode,
-            levelId,
-            remainingUnplaced: game._unplacedTotal(),
-            trayHolding: game._tray.holdingCount,
-            trayFull: game._tray.freeCount === 0,
-          });
-          if (game._mode === 'sprint') {
-            game._recordSprintEnd(); // 先结算（NEW BEST 与写盘），再开面板（§8-11 的显示依据）
-            game._sprintSettle.open();
-          }
-          // `[WXG-T-1222]` 包 3：普通局失败 ⇒ fail 弹窗 Q 弹时钟起跳（daily 早退无弹窗；
-          // `reduceMotion` ⇒ 时长 0 直通，见 `_openFailModal`）。
-          if (game._mode === 'normal') game._openFailModal();
-          game._crashIO.clear(); // D-03（提案 §3）：失败即删
-          // [WXG-T-1171 · AV-05] 失败面板抽屉音退出播放（面板/结算流程逐字不动）。
-        },
-      })
-      .addState('finish', {
-        onEnter: (game) => {
-          game._failConfirming = false;
-          game._failModal.reset();
-          game._finishRowsAnnounced = 0;
-          // [WXG-T-1164] 离开 `level-clear` 即弃烫熨通道（含 `ironFused` 定型位）⇒
-          // 通关画面盘底回到常规态（金样 finish 帧零漂移；旧契约波浪在此早已归零）。
-          game._fx.cancelWave();
-          game._finishPanel.open();
-          // [WXG-T-1171 · AV-05] 通关画面抽屉音退出播放（逐关星"叮"在 `_stepFinish` 照常）。
-        },
-        onUpdate: (game, dt) => {
-          game._stepFinish(dt);
-        },
-      });
-
-    return machine;
-  }
   // #endregion
 
-  // #region boot-setup 启动订阅与关卡装配
-  /**
-   * BOOT routing (S1 §8-1, no menu): first launch → level 1; otherwise resume
-   * the **last-played pointer** (already resolved to a 0-based index at the save
-   * boundary). Invalid level data keeps the game in BOOT forever.
-   */
-  private _boot(): void {
-    if (this._bootErrors.length > 0) {
-      console.warn(`[beads] level validation failed — refusing PLAYING:\n  ${this._bootErrors.join('\n  ')}`);
-      return;
-    }
-    const save = this._save;
-    const target = save ? bootLevel(save.data, this._lastPlayedIndex) : 1;
-
-    this._levelIndex = Math.max(0, Math.min(target - 1, this._levels.length - 1));
-    this._setupLevel(this._levelIndex);
-
-    // GAP-03 首屏引导（ux-spec §6.3）+ **BD-32（T-097）**：判定改显式 `onboarded`
-    // 标记 —— `runs` 每次 BOOT 自增，作真源会在「首玩落子前杀进程」时永久失引导
-    // （BOOT#1 runs 0→1 落盘 ⇒ BOOT#2 判老玩家）。v2 存量档的迁移在
-    // `normalizeBeadsSave`（runs>0 一次性判 true），此处只信字段。
-    this._onboardDone = save ? save.data.onboarded : true;
-
-    if (save) {
-      save.patch({ runs: save.data.runs + 1 });
-      save.save();
-    }
-
-    // D-03（提案 §4）：校验通过的崩溃档优先——装配局内态并**停在 PAUSED**。
-    // 校验失败/缺失 → `read()` 已清掉坏档，走常规新局 PLAYING。
-    if (this._crashIO.restore()) return;
-
-    this._machine.reset('playing');
-  }
-
-  /** Event subscription assembly — the only place that touches the bus (§5). */
-  private _subscribe(): void {
-    const services = this._services;
-    if (!services) return;
-    const bus = services.events;
-
-    this._unsubs.push(
-      // Architecture §2 note ①: the needed-colour projection consumes placed
-      // beads — a data flow piggybacking on the notification, no S3→S4 call.
-      bus.on('bead:placed', (payload) => {
-        // `[T-Fix-03 · spec §3.4/§3.5]` 单色齐备烫环与落子同坐标（`bead:placed` 是全库唯一
-        // 「由缺变齐」的边 ⇒ 齐色那一帧的触发珠即代表格），供 Wave 1-B 只读消费。
-        const p = payload as { colorIdx: number; row: number; col: number };
-        this._tray.consumeNeeded(p.colorIdx);
-        this._maybeColorCue(p.colorIdx, p.row, p.col);
-      }),
-      // Cross-mode injection defence (score-combo §6): level:cleared is a
-      // normal-mode-only event; hearing it during sprint means someone
-      // injected it — ignore + warn (the state machine never acts on it).
-      bus.on('level:cleared', () => {
-        if (this._mode === 'sprint') {
-          console.warn('[beads] level:cleared received in sprint mode — ignored (cross-mode defence)');
-        }
-      }),
-    );
-
-    const ad = services.rewardedAd;
-    this._unsubs.push(
-      ad.onRewarded(() => this._onAdRewarded()),
-      ad.onClose((event) => {
-        // A05-20：未看完（`reason !== 'completed'`）⇒ 温和否定音，受**同一** 0.5s
-        // 限流（连点主钮不产生 >2 次/秒）。已发奖路径上 `_watchingAd` 已先被
-        // `onRewarded` 清掉 ⇒ 不会与 `sfx_revive_ok` 同时发。
-        if (this._watchingAd && event?.reason !== 'completed') this._sfx(AUDIO_CLIP_REJECT);
-        this._watchingAd = false;
-      }),
-      ad.onError(() => {
-        this._onAdError();
-      }),
-    );
-
-    // ── 音频派发（WXG-T-096 / BD-05）：整块迁至 `effects-dispatch.ts::attachAudioCues`
-    // （T5 效果派发协作模块）。注册序、clip 映射、限流口径与 tray:full 死路径注释逐条随迁；
-    // 返回的 unsub 并入 `_unsubs`，`dispose()` 统一解绑。调用点仍在数据投影订阅之后
-    // ⇒「同一 bead:placed 上投影先于发声」的既有先后不变。
-    this._unsubs.push(
-      // [WXG-T-1166 · TODO-AV-03] 第四参 = 普通模式门：`combo:break(timeout)` 音效静默。
-      // [WXG-T-1167 · TODO-AV-04] 第五参 = 实时材质门：物理接触双音按 `beadStyle` 调制。
-      // [WXG-T-1189] 门口径改 `!== 'sprint'` ⇒ 禅意局保留普通关 ASMR 五声音阶与材质触觉。
-      ...attachAudioCues(
-        bus,
-        (clipId, opts) => this._sfx(clipId, opts),
-        () => this._fx.groupLanding,
-        () => this._mode !== 'sprint',
-        () => this.activeBeadStyle, // [WXG-T-1191] 试用面生效时 ASMR 材质随体验态（无试用 ⇒ 恒等旧值）
-      ),
-    );
-  }
-
-  /** Load a normal level: fresh grid/tray/rhythm/timer (S5 §2.4 reset list). */
-  /**
-   * S6 复位（§3.5 整关重置第 5 项 + §2.5）：三计数回 `POWERUP_FREE_USES`、镜像
-   * 随托盘一并清空、容量回基线，并丢掉超限占位提示。
-   */
-  private _resetPowerups(): void {
-    this._powerups.reset();
-    // `[WXG-T-1356 · spec §2.4-2]` 换关 / 重试 / 冲刺换 stage 一律清沙漏与演出冻结 5 态
-    // （共享重建入口复位，同 `PowerupSystem.reset` 判例；⛔ 不进 `_hourglassSlotEnabled` 账号门）。
-    this._freezeRemainingSec = 0;
-    this._freezeTotalSec = 0;
-    this._freezeThawWarned = false;
-    this._castFreezeRemainingSec = 0;
-    this._castFreezeCountThisLevel = 0;
-    this._clearHint();
-    this._pendingBuy = null; // 换关 / 重试 / 新局一律关掉购买确认（ux-spec §3.7 闸门）
-    this._buyConfirmModal.reset(); // `[WXG-T-1222]` 包 3：Q 弹时钟随关窗硬复位
-  }
-
-  private _setupLevel(index: number): void {
-    const level = this._levels[index];
-    if (!level) throw new Error(`Beads: no level at index ${index}`);
-    // §3.5 v2.23（从容一局，WXG-T-1270）：装配即普通局（从容覆写只发生在 `retryLevel(useCalm)` 腿）；
-    // 连败记账随换关清零、同关重试保留（key 真源 = `levelIdOf`，与 `game-over` 记账同源）。
-    this._calmMode = false;
-    if (levelIdOf(level) !== this._failStreakLevelKey) {
-      this._failStreakLevelKey = '';
-      this._failStreakCount = 0;
-    }
-    // [WXG-T-1201 · v2.20] 场景 BGM 调度（bgm-remake spec §2 v0.3，`bgmClipForTier` 冻结映射）：
-    // 普通关 = 按结构难度 tier 切曲（boss 关强制曲3）；禅意 = 曲2 温和垫底；每日 = 同 tier 口径。
-    // 同 clip 零作用（幂等不跳针 A05-22）；无 services（Node 单测/harness 合成档）只记不播。
-    this._settings.switchBgm(
-      this._mode === 'zen'
-        ? AUDIO_CLIP_BGM_EASY
-        : isBossLevelId(this._levelIndex + 1)
-          ? AUDIO_CLIP_BGM_HARD
-          : bgmClipForTier(difficultyOf(level).tier),
-    );
-    this._finishEndIndex = -1; // 装配新关 ⇒ 总览口径退回全表，直到下次章末结算
-    this._input.resetTapCount(); // 换关/重试/新局共用复位点（同 F3 甲裁「装配即复位」）
-    this._resetPlaceCombo(); // [WXG-T-434] 换关/重试/新局 ⇒ 归位连击清零（不跨局携带）
-    this._clearArtisanOrderTitle = ''; // [WXG-T-1231] 换关/重试 ⇒ 匠人订单结算态随局复位
-    this._clearArtisanOrderFirst = false;
-    this._clearApprenticeUnlockLine = ''; // [WXG-T-1360] 渐进结算扩展随局复位
-    this._clearNextTeaserLine = '';
-    this._clearSkinsShortcutVisible = false;
-    this._clearPostcardShareVisible = false;
-    this._resetIdleHint(); // [WXG-T-1173] 换关/重试/新局 ⇒ 闲置提示全清（复位点同上）
-    this._resetSelectedIdle(true); // [T-Fix-02 · spec §3.6] 换关 ⇒ 选中停顿态连键一并清
-    this._locateCooldownMs = 0; // [WXG-T-1206] 换关/重试 ⇒ 寻珠冷却归零
-    this._urgentVisual = false; // [WXG-T-1349] 换关/重试 ⇒ 告急视觉闩锁归零
-    this._settings.setBgmDuck(false); // [T-Fix-02] 同曲早退的换关/重试也须恢复 BGM 常态音量
-    // `[WXG-T-1349 · spec §3.1]` 换关按当前模式重解析修饰器（`_mode` 在本函数所有调用点
-    // 之前已置好）；`定心印` 开局腿随局重算（未注入印记档 = `-1` 关闭）。
-    // `[WXG-T-1358 · T-Fix-01]` 已注入学徒档须按当前模式重算 A′ 有效阶位（跨模式切回普通关
-    // 不得沿用旧 `_flowRaw` 丢失 `rank + 1` 预览）。
-    if (this._hasApprenticeFlow) this._refreshApprenticeFlow();
-    else this.setFlowModifiers(this._flowRaw);
-    this._openingHintMs = this._flowModifiers.openingHintDelayMs ?? -1;
-    // `[WXG-T-1351]` 新局复位确定性运行钟 / 有效操作与任意提示时间戳 / 局内引导门。
-    this._runClockMs = 0;
-    this._lastValidActionMs = 0;
-    this._lastAnyHintMs = Number.NEGATIVE_INFINITY;
-    this._inRunGuideGate.resetRun(0);
-    this._actionsPlaying = 0;
-    this._playingMs = 0; // EP15-S3：录像时间轴随新局归零
-    this._assist = 'off'; // EP15-S2：托管不跨局（通关 / 失败 / 重试都归位）
-    this._grid = new BeadGrid(level.pattern);
-    // `[WXG-T-1359 · spec §2.4]` 新局首次进入 ≥30×30 大盘 ⇒ 双指缩放/拖动首次引导。
-    if (this._grid.rows >= 30 || this._grid.cols >= 30) {
-      this._tryShowInRunGuide('large_board_zoom');
-    }
-    // v2.0 BOOT 装配（levels-spec v1.2 §2.1 / v1.3 §2.2，WXG-T-139 装配器）：
-    // 初盘真源二选一——`level.misplaced`（全错位初盘，直读）优先，否则 `swaps`
-    // 两两交换。装配发生在玩法状态机接管之前（bead-grid §2.1），绕过 retrieve/place
-    // 边合法；重试经本函数重装配 = 恢复初始错位（timer-gameover v1.3 重置清单）。
-    // 合法性已由 BOOT validateBeadsLevel 静态校验。
-    if (!this._noBootAssembly) {
-      applyMisplacedToGrid(this._grid, level.pattern, level.swaps, level.misplaced);
-    }
-    // WXG-T-172 · F3 甲裁：本行 = 复位点①（换关 / 新局 / 重试 / 跳关共用）。复位档 =
-    // fit 初始（[WXG-T-262] 小盘 fit > 1 = 整盘放大档，旧「与恒等逐位相同」口径已推翻）；
-    // 回菜单 / 后台隐藏当帧不复位，由下次装配复位（ADR-0015 §3.4）。
-    this._board.resetForAssembly();
-    this._input.cancelPress(); // 抬起提交门不得跨装配存活（在途按压到新盘上会指向不存在的控件）
-    this._layout = gridLayoutFor(this._grid.cols, this._grid.rows, this._board.camera);
-    this._lastLayoutZoom = this._board.camera.zoom;
-    // ADR-0017 甲案：布局变（= 珠屏幕径变）即重算 LOD 档，带滞回（阈值附近不跳变闪烁）。
-    this._beadLod = nextBeadLod(this._layout.cell, this._beadLod);
-    this._boardSelected = null; // 换关 ⇒ 旧 board 锚指向的格已不存在
-    this._cancelSmartSelect(); // [WXG-T-1151 · spec §3.4] 换关 / 重试 ⇒ 作废挂起软切入
-    this._solverFx.reset(); // 换关 / 重试 ⇒ 作废在途的 G2′ 队列
-    this._fx.resetForLevel();
-    // `[WXG-T-1359 · spec §2.4/§3.1]` 学徒阶（rank >= 1）普通关新局 ⇒ 武装 1.5s 开局轻飘暖木小标。
-    // `[WXG-T-1362 · spec §2.3-3]` 灵光激活普通关同样武装（灵光文案优先于学徒阶文案）。
-    if (this._mode === 'normal' && (this._apprenticeRank >= 1 || this._flowAuraArmed)) {
-      this._fx.armOpeningTag(this._openingTagText());
-    }
-    this._tray.reset();
-    this._resetPowerups();
-    this._tray.initNeeded(this._grid.neededColorCounts());
-    this._spawner.reset();
-    this._spawner.interval = 4.0; // ⛔ 死路径缺省（供料关停，关卡字段已删）
-    this._spawner.setDecoys(decoyColorIndices(level));
-    // §3.7 v1.78 三档时钟：关卡 `time` = **1★ 档时钟**；本局档 = 本关历史最高 +1（封顶 3★，
-    // 单条件闸门 R5），时钟按档缩放。**必须在写 `_starsByLevel` 之前算**（否则刚通的星会当场推高本局档）。
-    // `[WXG-T-1190]` 每日局公平时钟：全员恒 1★ 档（`1.00× level.time`），⛔ 不吃主线星级。
-    this._tierThisLevel = this._mode === 'daily' ? 1 : nextTierFor(this._starsByLevel[index] ?? 0);
-    const baseSec = tierSecondsFor(level.time, this._tierThisLevel, level.starTierK);
-    const debugAllowed = this._services?.env?.debugAllowed ?? true;
-    const clockSec = debugAllowed && this._debugPlaytest ? Math.max(300, baseSec * 5) : baseSec;
-    this._timer.reset(clockSec);
-    this._clockArmed = this._armClockOnStart;
-    this._sprint.reset();
-    this._stageIndex = 0;
-    this._starJudgeBonusSec = 0;
-    this._isNewBest = false;
-    // [WXG-T-1153 · TODO-FLOW-06] 自主退场计数随开/切关复位（引导只数**本关**归位）。
-    this._onboardPlacedGroups = 0;
-    this._onboardPlacedBeads = 0;
-    this._clearReviveBookkeeping();
-    // `[WXG-T-1191]` 试用入局臂（spec §3.4.1）：进普通关且有试用面 ⇒ 标记「本局已进 playing」，
-    // 之后离局腿才据此回退（菜单看完试用尚未进局 ⇒ 不受离局误清）。zen/daily/sprint 不激活。
-    this._trialArmedInRun = this._mode === 'normal' && this._trialBeadStyle !== null;
-    // EP15-S3 影子上下文（DEC-2-6）：仅内存镜像，⛔ 写档 / ⛔ 影响真实账号星账。
-    if (this._replaySandbox && this._replayRevived) this._reviveCount = 1;
-    // [T-244 二十二批] 装配即算守恒基准并体检一次（图案每色目标 vs 初盘每色实数）。
-    // `noAssemble` 夹具盘故意不装配（全盘 empty）⇒ 只算基准不体检，避免假红。
-    this._conservation.resetBaseline(!this._noBootAssembly);
-  }
-
-  /** Fresh sprint run: stage 0 + full countdown. */
-  private _setupSprintRun(): void {
-    this._calmMode = false; // §3.5 v2.23：冲刺恒非从容局（`startSprintRun` / 冲刺重开共用复位点）
-    this._resetPlaceCombo(); // `[WXG-T-1230]` 开冲刺 = 离普通局 ⇒ 归位连击与峰值一并清零（`_startSprintRun` / 冲刺重开共用复位点，防跨模式残留）
-    this._clearArtisanOrderTitle = ''; // [WXG-T-1231] 开冲刺 = 离普通局 ⇒ 匠人订单结算态一并清零
-    this._clearArtisanOrderFirst = false;
-    this._clearApprenticeUnlockLine = '';
-    this._clearNextTeaserLine = '';
-    this._clearSkinsShortcutVisible = false;
-    this._clearPostcardShareVisible = false;
-    // `[T-Fix-01 · spec §3.1 / §6 I-1]` 开冲刺 = 离普通局 ⇒ 心流修饰器按 `sprint` 重解析
-    // （`FLOW_MODE_POLICY` 恒 `TIER0`），⛔ 继承普通关个人满配（寻珠/定心印/加速闲置）；
-    // 告急闩锁、BGM 退让、寻珠冷却、闲置与选中停顿一并随局复位（复位点与 `_setupLevel` 同式）。
-    this._urgentVisual = false;
-    this._locateCooldownMs = 0;
-    this._resetIdleHint();
-    this._resetSelectedIdle(true);
-    if (this._hasApprenticeFlow) this._refreshApprenticeFlow();
-    else this.setFlowModifiers(this._flowRaw);
-    this._openingHintMs = this._flowModifiers.openingHintDelayMs ?? -1;
-    // `[WXG-T-1351]` 新局复位确定性运行钟 / 有效操作与任意提示时间戳 / 局内引导门。
-    this._runClockMs = 0;
-    this._lastValidActionMs = 0;
-    this._lastAnyHintMs = Number.NEGATIVE_INFINITY;
-    this._inRunGuideGate.resetRun(0);
-    this._sprint.reset();
-    this._settings.switchBgm(AUDIO_CLIP_BGM_HARD); // [WXG-T-1201 · v2.20] 冲刺 = 曲3 凝神推进（spec §2）
-    this._settings.setBgmDuck(false); // [T-Fix-02] 曲未变（重开同一冲刺曲）时恢复常态音量；已变曲 = 幂等早退
-    this._sprintCap = this.tuning.sprintTime;
-    this._starJudgeBonusSec = 0;
-    this._isNewBest = false;
-    this._loadStage(0);
-    this._timer.reset(this._sprintCap);
-    this._clockArmed = this._armClockOnStart;
-    this._clearReviveBookkeeping();
-    this._emit('sprint:stage', { stageIndex: 0, nextParams: stageParamsFor(0) });
-  }
-
-  /** Load sprint stage `n`: pool pattern + C6 params (streak untouched, C8). */
-  private _loadStage(n: number): void {
-    this._input.resetTapCount(); // 冲刺换 stage = 换关语义 ⇒ 计量同步归零
-    this._actionsPlaying = 0;
-    const { pattern } = buildStagePattern(n);
-    this._grid = new BeadGrid(pattern);
-    // WXG-T-172 · F3 甲裁：本行 = 复位点②（冲刺换 stage）。与 _setupLevel 那处合计 2 点，
-    // 不变式 = 装配即复位；fit 按新棋盘尺寸重算（ADR-0015 §3.4）。
-    this._board.resetForAssembly();
-    this._input.cancelPress(); // 抬起提交门不得跨装配存活（在途按压到新盘上会指向不存在的控件）
-    this._layout = gridLayoutFor(this._grid.cols, this._grid.rows, this._board.camera);
-    this._lastLayoutZoom = this._board.camera.zoom;
-    // ADR-0017 甲案：布局变（= 珠屏幕径变）即重算 LOD 档，带滞回（阈值附近不跳变闪烁）。
-    this._beadLod = nextBeadLod(this._layout.cell, this._beadLod);
-    this._boardSelected = null; // 换 stage ⇒ 旧 board 锚指向的格已不存在
-    this._tray.reset();
-    this._resetPowerups(); // 冲刺换 stage = 换关语义，三计数一并复位（§2.5）
-    this._tray.initNeeded(this._grid.neededColorCounts());
-    this._spawner.reset();
-    this._spawner.interval = stageParamsFor(n).interval;
-    this._spawner.setDecoys([]);
-    this._stageIndex = n;
-    // [T-244 二十二批] 换 stage ⇒ 棋盘已换且故意是空盘 ⇒ 只重算基准，不体检。
-    this._conservation.resetBaseline(false);
-    // `[WXG-T-1154 · P0-3/P0-4]` 冲刺换 stage = 换关语义 ⇒ 清在途飞行/触底拍/音阶窗，
-    // 上一关残留飞行不得渗进新关（与 `_setupLevel` 那处合计 2 点，复位点判例同 F3 甲）。
-    this._fx.resetForLevel();
-  }
-
-  /**
-   * **[WXG-T-1286 · spec §3.3 / WXG-T-1317 计数改造] 归位连击动作拍：
-   * 一批有效落子（含托盘批量落子与盘内直填）= `+placedCount`（逐颗正确归位珠计数，不再按批 `+1`）。**
-   *
-   * 第 0 帧只**判定动作拍类型**并写入待点火队列（或无飞行退化时当帧点火），
-   * 连击特效 / 工艺飘字 / `combo:up` 严格在**末珠真实触底帧**同步点火（K-052：触底时刻属玩法时序）。
-   * 纯感官：⛔ 不算分、不乘倍率、⛔ 不上 HUD（`combo:up.multiplier` 恒发 1，D6）；
-   * 峰值 `_maxPlaceCombo` 第 0 帧即得真实值（`level:cleared` / `clearMaxCombo` / 崩溃快照直读）。
-   * 仅普通模式（冲刺按颗计分零改动，走 `_sprint.onPlaced()` 原腿）。
-   */
-  private _armPlaceActionBeat(
-    row: number,
-    col: number,
-    batchId: number,
-    pushedFlight: boolean,
-    placedCount: number,
-    isDirectFill: boolean,
-  ): void {
-    if (this._mode !== 'normal') return;
-    const nextStreak = this._placeStreak + Math.max(0, placedCount);
-    const tier = flowComboTierForStreak(nextStreak);
-    // `[WXG-T-1359 · spec §2.4]` 单局连击首次达到 Lv2（streak >= 32）⇒ 心流首次引导。
-    if (tier >= 2 && this._placeTier < 2) this._tryShowInRunGuide('flow_combo_lv2');
-    const windowS = flowComboWindowForTier(tier);
-    this._placeStreak = nextStreak;
-    this._placeWindow = windowS;
-    this._placeWindowMax = windowS;
-    this._retrieveExtendedSincePlace = false;
-    // `[WXG-T-1230]` 峰值只增不减（断连 / 清 streak 都不动它，见 `_breakPlaceCombo`）。
-    if (this._placeStreak > this._maxPlaceCombo) this._maxPlaceCombo = this._placeStreak;
-    // `[WXG-T-1291 · spec §3.4]` 心流落珠分累计（直填 ×1.2 精准加成）。
-    const beatPoints = computeFlowBeatPoints(placedCount, tier, isDirectFill);
-    this._runFlowScore += beatPoints;
-    // `[WXG-T-1291 · spec §3.4 / WXG-T-1317 计数与判星口径]` 仅高阶奖励时间：
-    // Lv3 首达 +4s / Lv4 首达 +6s / Lv4 后每 +15 颗里程碑 +3s（每关封顶 6 次）；
-    // 按 D-4 累计实际到账（普通 + Boss 关同口径补偿判星）；清色奖秒已删除。
-    let bonusSec = 0;
-    if (tier === 3 && (this._comboBonusTimeGivenMask & 1) === 0) {
-      this._comboBonusTimeGivenMask |= 1;
-      bonusSec += FLOW_COMBO_BONUS_SEC_LV3;
-    }
-    if (tier === 4 && (this._comboBonusTimeGivenMask & 2) === 0) {
-      this._comboBonusTimeGivenMask |= 2;
-      bonusSec += FLOW_COMBO_BONUS_SEC_LV4;
-    }
-    if (
-      nextStreak > FLOW_COMBO_TIERS[3]! &&
-      (nextStreak - FLOW_COMBO_TIERS[3]!) % FLOW_COMBO_MILESTONE_STEP === 0 &&
-      this._comboBonusMilestoneCount < 6
-    ) {
-      this._comboBonusMilestoneCount += 1;
-      bonusSec += FLOW_COMBO_MILESTONE_BONUS_SEC;
-    }
-    if (bonusSec > 0) {
-      const before = this._timer.remaining;
-      const after = this._timer.addTime(bonusSec, this._timer.total);
-      // `[WXG-T-1315]` 结算汇总只认实际到账；`[WXG-T-1317]` D-4 判星补偿同样只认实际到账。
-      this._comboBonusSec += after - before;
-      this._starJudgeBonusSec += after - before;
-    }
-    // 判定动作拍类型（Q1=A）：升档 > 四阶后每 +5 拍里程碑 > 高档续连脉冲 > Lv1 仅飘字 > streak 1/2 不入队。
-    let kind = 0;
-    if (tier > this._placeTier) {
-      this._placeTier = tier;
-      kind = 1; // tierUp
-    } else if (
-      nextStreak > FLOW_COMBO_TIERS[3]! &&
-      (nextStreak - FLOW_COMBO_TIERS[3]!) % FLOW_COMBO_MILESTONE_STEP === 0
-    ) {
-      kind = 2; // milestone（每 Lv4 后 +5 拍）
-    } else if (tier >= 2) {
-      kind = 3; // pulse（Lv2..Lv4 续连微光 + 飘字，不重发 combo:up）
-    } else if (tier === 1) {
-      kind = 4; // toastOnly（如 `×3` 仅弹飘字）
-    }
-    if (kind <= 0 || this._machine.current !== 'playing') return;
-    if (pushedFlight) {
-      // 写入待点火队列（末珠触底帧引爆）：空槽优先；满槽（理论上单帧多批并发才可能）
-      // 覆写 0 号槽（保守最旧，K-249 判例同型）。
-      let slot = this._pendingCombos[0]!;
-      for (let i = 0; i < this._pendingCombos.length; i++) {
-        const s = this._pendingCombos[i]!;
-        if (!s.active) {
-          slot = s;
-          break;
-        }
-      }
-      slot.active = true;
-      slot.batchId = batchId;
-      slot.streak = this._placeStreak;
-      slot.tier = tier;
-      slot.kind = kind;
-      slot.row = row;
-      slot.col = col;
-      slot.beatPoints = beatPoints;
-      slot.bonusSec = bonusSec;
-    } else {
-      // 池满退化无飞行（`pushedFlight === false`）⇒ 当帧立即点火。
-      this._fireComboBeat(kind, this._placeStreak, tier, row, col, beatPoints, bonusSec);
-    }
-  }
-
-  /**
-   * **[WXG-T-1286 · spec §3.3] 触底帧点火**（`onPlaceBatchLanded` / 无飞行退化共调）：
-   * 必调工艺飘字（`[WXG-T-1291]` 带本拍跳分）；tierUp / milestone 加四档 VFX + 同帧防重的
-   * `combo:up`；pulse 只弹微脉冲；`[WXG-T-1291]` 高阶加时同帧飞钟 + `timer:bonus`。
-   */
-  private _fireComboBeat(
-    kind: number,
-    streak: number,
-    tier: number,
-    row: number,
-    col: number,
-    beatPoints: number,
-    bonusSec: number,
-  ): void {
-    this._fx.armComboToast(streak, tier, row, col, beatPoints);
-    if (kind === 1 || kind === 2) {
-      const spec = comboVfxSpec(tier);
-      if (spec) this._fx.armCombo(spec, row, col);
-      // 同帧只响一次（`_placeUpFrame` 判例沿用：A05-18 同帧音频预算）。
-      if (this._placeUpFrame !== this._frameSeq) {
-        this._placeUpFrame = this._frameSeq;
-        this._emit('combo:up', { streak, multiplier: 1, tier });
-      }
-    } else if (kind === 3) {
-      this._fx.armComboPulse(tier, row, col);
-    }
-    // kind === 4：仅飘字（toastOnly）。
-    if (bonusSec > 0) {
-      this._fx.armTimeBonusFly(bonusSec, 1, row, col);
-      this._emit('timer:bonus', {
-        seconds: bonusSec,
-        reason: 'combo-bonus',
-        colorIdx: 0,
-        remaining: Math.ceil(this._timer.remaining - 1e-9),
-      });
-    }
-  }
-
-  /**
-   * **[WXG-T-1286 · spec §3.3] 末珠真实触底帧引爆**（`FeedbackFxHost.onPlaceBatchLanded`）：
-   * 按 `batchId` 配对取出待点火槽并作废；非 `playing`（过关 / 失败 / 换关同帧竞态）直接丢弃
-   * ⛔ 不补发过时连击。
-   */
-  private _onPlaceBatchLanded(batchId: number, row: number, col: number): void {
-    for (let i = 0; i < this._pendingCombos.length; i++) {
-      const slot = this._pendingCombos[i]!;
-      if (!slot.active || slot.batchId !== batchId) continue;
-      slot.active = false;
-      if (this._machine.current !== 'playing') continue;
-      this._fireComboBeat(slot.kind, slot.streak, slot.tier, row, col, slot.beatPoints, slot.bonusSec);
-    }
-  }
-
-  /**
-   * **[WXG-T-434] 归位连击断连**：`wrong` = 错色落子 / `timeout` = 超窗。
-   * 无活跃 streak ⇒ 零动作零事件（与冲刺 `SprintTracker._break` 同门）。
-   */
-  private _breakPlaceCombo(reason: 'wrong' | 'timeout'): void {
-    const live = this._placeStreak > 0;
-    this._placeStreak = 0;
-    this._placeWindow = 0;
-    this._placeWindowMax = 0;
-    this._retrieveExtendedSincePlace = false;
-    this._placeTier = 0;
-    // [WXG-T-1286 · spec §3.3] 断连 ⇒ 待点火队列全槽作废（绝不迟发过时连击）。
-    for (let i = 0; i < this._pendingCombos.length; i++) this._pendingCombos[i]!.active = false;
-    if (live) this._emit('combo:break', { reason });
-  }
-
-  /**
-   * **[WXG-T-434] 归位连击清零**（换关 / 重开 / 新局）：⛔ 不发 `combo:break`
-   * —— 重开不是「断连」，发事件会让提示音每次换关响一次。
-   */
-  private _resetPlaceCombo(): void {
-    this._placeStreak = 0;
-    this._placeWindow = 0;
-    this._placeWindowMax = 0;
-    this._retrieveExtendedSincePlace = false;
-    this._placeTier = 0;
-    // [WXG-T-1286 · spec §3.3] 换关 ⇒ 待点火队列全槽作废（旧盘连击不得渗入新盘）。
-    for (let i = 0; i < this._pendingCombos.length; i++) this._pendingCombos[i]!.active = false;
-    // `[WXG-T-1230]` 峰值属**单局**：换关 / 重开 / 开冲刺整体归零（断连不清，唯此处清）。
-    this._maxPlaceCombo = 0;
-    // `[WXG-T-1291 · spec §3.4]` 换关/重试清零：局内流分、加时防重账、结算展示态。
-    this._runFlowScore = 0;
-    this._comboBonusTimeGivenMask = 0;
-    this._comboBonusMilestoneCount = 0;
-    this._comboBonusSec = 0;
-    this._clearIsNewBest = false;
-    this._clearScorePrevBest = 0;
-    this._clearDifficultyMul = 1;
-    this._clearPanelAgeMs = 0;
-  }
+  // #region boot-setup 启动订阅与关卡装配（域实现见 `beads-game/boot-setup-coordinator.ts`，Wave C5-R2c）
+  private _setupLevel(index: number): void { this._bootSetup._setupLevel(index); }
+  private _setupSprintRun(): void { this._bootSetup._setupSprintRun(); }
+  private _loadStage(n: number): void { this._bootSetup._loadStage(n); }
+  private _armPlaceActionBeat(row: number, col: number, batchId: number, pushedFlight: boolean, placedCount: number, isDirectFill: boolean): void { this._bootSetup._armPlaceActionBeat(row, col, batchId, pushedFlight, placedCount, isDirectFill); }
+  private _onPlaceBatchLanded(batchId: number, row: number, col: number): void { this._bootSetup._onPlaceBatchLanded(batchId, row, col); }
+  private _breakPlaceCombo(reason: 'wrong' | 'timeout'): void { this._bootSetup._breakPlaceCombo(reason); }
   // #endregion
 
   // #region step-loops-hints 逐帧推进与提示（域实现见 `beads-game/step-hint-coordinator.ts`，Wave C5-R2b）

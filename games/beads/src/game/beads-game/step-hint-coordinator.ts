@@ -25,7 +25,6 @@ import type { BoardTapRouter, BoardAnchor } from './board-tap-router.js';
 import type { HudRouter } from './hud-router.js';
 import type { FeedbackFx } from './feedback-fx.js';
 import type { GameSettings } from './game-settings.js';
-import type { PowerupCoordinator } from './powerup-coordinator.js';
 import type { RankPanel } from '../../systems/rank-panel.js';
 import type { BeadsEvents } from '../beads-game-types.js';
 import type { BeadsPhase, GameMode } from '../state.js';
@@ -37,7 +36,7 @@ export interface StepHintCoordinatorHost {
   readonly locateScratch: LocateTarget; readonly idlePicks: IdleHintPick[]; readonly flowModifiers: RunFlowModifiers;
   readonly levels: readonly BeadsLevelRaw[]; readonly levelIndex: number; readonly mode: GameMode;
   readonly tuning: BeadsTuning; readonly timer: GameTimer; readonly sprint: SprintTracker;
-  readonly placeStreak: number; readonly boardTaps: BoardTapRouter; readonly powerupCoord: PowerupCoordinator;
+  readonly placeStreak: number; readonly boardTaps: BoardTapRouter;
   readonly hud: HudRouter; readonly rankPanel: RankPanel; readonly pendingBuy: AllPowerupType | null;
   readonly assist: 'off' | 'bot'; readonly apprenticeRank: ApprenticeRank; readonly hourglassInventoryCount: number;
   readonly runClockMs: number; readonly lastValidActionMs: number; readonly onboardingEnabled: boolean; readonly onboardDone: boolean;
@@ -52,6 +51,7 @@ export interface StepHintCoordinatorHost {
   breakPlaceCombo(reason: 'wrong' | 'timeout'): void; tryShowInRunGuide(id: InRunGuideName | number): void;
   dismissInRunGuide(): void; trayDrawRows(): number; hitGridCell(x: number, y: number): { row: number; col: number } | null;
   takeOverFromBot(): boolean; watchPowerupAd(): boolean; confirmPowerupBuy(): boolean; cancelPowerupBuy(): void;
+  buyConfirmAdUsable(): boolean;
   tapDebugPanel(x: number, y: number): boolean; routePanelTap(phase: BeadsPhase, x: number, y: number): boolean;
   openClearPanel(): void;
   // 跨协调器（board-interaction 域）腿（⛔ 同级互引，一律经宿主回调）。
@@ -534,7 +534,7 @@ export class StepHintCoordinator {
     // 看视频 / 豆子购买 / 右上叉取消，点板外零副作用关窗。
     if (this._host.pendingBuy) {
       this._host.consumedTap = true;
-      const adUsable = this._host.powerupCoord.buyConfirmAdUsable();
+      const adUsable = this._host.buyConfirmAdUsable();
       const act = hitBuyConfirm(x, y, adUsable);
       if (act === 'buy-ad') this._host.watchPowerupAd();
       else if (act === 'buy-confirm') this._host.confirmPowerupBuy();
