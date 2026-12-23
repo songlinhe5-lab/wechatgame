@@ -171895,9 +171895,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-d1-snapshot-nav-perf/checklist.md",
-      "tokens": 661,
+      "tokens": 734,
       "lines": 31,
-      "sha256": "d9f859aff9fc75d701ad50ab24a9f13e5685dabc40ec34c62341ed867bfdb923",
+      "sha256": "734a491c5f816ad7e1cf8fa6f62264793cb69981c4b80fa9d3ac820df0ca8c89",
       "tier": "normal",
       "sections": [
         {
@@ -171905,7 +171905,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 32,
-          "tokens": 640,
+          "tokens": 713,
           "summary": "关联：production/specs/beads-refactor-wave-d1-snapshot-nav-perf",
           "keywords": [
             "Checklist",
@@ -171922,7 +171922,7 @@
           "startLine": 5,
           "endLine": 10,
           "tokens": 136,
-          "summary": "[ ] 全部修改严格落在 spec.md §4 硬白名单内（零新增 .ts、零越界文件、零并发 WIP 夹带）",
+          "summary": "[x] 全部修改严格落在 spec.md §4 硬白名单内（零新增 .ts、零越界文件、零并发 WIP 夹带）",
           "keywords": [
             "§4",
             "spec",
@@ -171936,7 +171936,7 @@
           "startLine": 11,
           "endLine": 16,
           "tokens": 91,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -171950,8 +171950,8 @@
           "level": 2,
           "startLine": 17,
           "endLine": 24,
-          "tokens": 199,
-          "summary": "[ ] grid.version 写递增/失败不递增、快照缓存命中/失效、单遍箭头三态优先级（含「带内挡路豆 + 屏外空",
+          "tokens": 272,
+          "summary": "[x] grid.version 写递增/失败不递增、快照缓存命中/失效、单遍箭头三态优先级（含「带内挡路豆 + 屏外空",
           "keywords": [
             "grid",
             "version",
@@ -171966,7 +171966,7 @@
           "startLine": 25,
           "endLine": 27,
           "tokens": 34,
-          "summary": "[ ] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "summary": "[x] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
           "keywords": [
             "pnpm",
             "run",
@@ -172276,7 +172276,7 @@
       "path": "production/specs/beads-refactor-wave-d1-snapshot-nav-perf/tasks.md",
       "tokens": 1412,
       "lines": 57,
-      "sha256": "b4c6a45835a3cf3455f71c8bdfd1b1a9d24a079241592fb3ddb64de18f0e0f49",
+      "sha256": "e496826930c7553d6a9656ffe42ad5178dcb68c1bfb962115bc55e775c3ed7ba",
       "tier": "normal",
       "sections": [
         {
@@ -172317,7 +172317,7 @@
           "startLine": 15,
           "endLine": 48,
           "tokens": 989,
-          "summary": "[ ] Task 1: BeadGrid 写版本号与扁平索引读口",
+          "summary": "[x] Task 1: BeadGrid 写版本号与扁平索引读口",
           "keywords": [
             "Tasks",
             "Task",

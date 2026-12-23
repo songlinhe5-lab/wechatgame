@@ -14,34 +14,34 @@
 
 ## Tasks
 
-- [ ] Task 1: `BeadGrid` 写版本号与扁平索引读口
-  - [ ] SubTask 1.1: 为 `BeadGrid` 添加 `_version`、`get version()`、`cellAt(flatIndex)`
+- [x] Task 1: `BeadGrid` 写版本号与扁平索引读口
+  - [x] SubTask 1.1: 为 `BeadGrid` 添加 `_version`、`get version()`、`cellAt(flatIndex)`
     - **目标文件**：`games/beads/src/entities/grid.ts`
     - **具体改法**：构造期 `_version = 1`；仅在 `fill()`、`retrieve()`、`setBead()`（值真变）、`clearCell()` 实际改盘分支执行 `this._version++`；新增 `cellAt(flatIndex: number): GridCell | undefined { return this._cells[flatIndex]; }`；不动 `collectMisplacedGroup`。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/snapshot-shards.test.ts tests/board-camera.test.ts`
 
-- [ ] Task 2: `projectPlayShard` 网格脏标缓存
-  - [ ] SubTask 2.1: 按 `WeakMap<SnapshotPlay, GridCacheEntry>` 实现未脏跳过全盘拷贝
+- [x] Task 2: `projectPlayShard` 网格脏标缓存
+  - [x] SubTask 2.1: 按 `WeakMap<SnapshotPlay, GridCacheEntry>` 实现未脏跳过全盘拷贝
     - **目标文件**：`games/beads/src/game/beads-game/snapshot-projection.ts`
     - **具体改法**：保持 `projectPlayShard` **单行签名且行末 `{`**；未脏时复用 `prev.emptyColorMask` 并跳过 `cellsNeeded` 循环；脏时用 `src.grid.cellAt(i)!` 更新 `s.cells[i]` 并原地覆写缓存槽；`s.emptyColorMask = emptyColorMask;` 保持在分支外无条件写出。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/snapshot-shards.test.ts tests/ui-golden.test.ts`
 
-- [ ] Task 3: `BoardCameraController` 单遍离屏箭头与导航脏键缓存
-  - [ ] SubTask 3.1: 合并 `_refreshOffscreenArrow` 双遍扫描为单遍，保留空格优先于挡路豆语义
+- [x] Task 3: `BoardCameraController` 单遍离屏箭头与导航脏键缓存
+  - [x] SubTask 3.1: 合并 `_refreshOffscreenArrow` 双遍扫描为单遍，保留空格优先于挡路豆语义
     - **目标文件**：`games/beads/src/game/beads-game/board-camera-controller.ts`
     - **具体改法**：带内遇 `empty` 立即 `return`；带内遇 `blocker` 仅置 `blockerInBand = true`（严禁提前 `return`）；循环后优先指向 `empty`，其次在 `!blockerInBand` 时指向 `blocker`。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/board-camera.test.ts`
-  - [ ] SubTask 3.2: 在 `refreshNavigation()` 增加 11 项标量脏键早退缓存
+  - [x] SubTask 3.2: 在 `refreshNavigation()` 增加 11 项标量脏键早退缓存
     - **目标文件**：`games/beads/src/game/beads-game/board-camera-controller.ts`
     - **具体改法**：`grid.version === undefined` 或 `idleCount > 0` 视为脏；`!playing` 与 `resetForLevel()` 复位 `_navValid = false`。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/board-camera.test.ts`
 
-- [ ] Task 4: 回归测试、镜像同步与性能前后对照
-  - [ ] SubTask 4.1: 补齐 `grid.version`、快照缓存命中/失效、单遍箭头三态（含「带内挡路豆 + 屏外空格」）与 mock 兼容单测
+- [x] Task 4: 回归测试、镜像同步与性能前后对照
+  - [x] SubTask 4.1: 补齐 `grid.version`、快照缓存命中/失效、单遍箭头三态（含「带内挡路豆 + 屏外空格」）与 mock 兼容单测
     - **目标文件**：`games/beads/tests/snapshot-shards.test.ts`、`games/beads/tests/board-camera.test.ts`
     - **具体改法**：严禁削弱既有断言。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/snapshot-shards.test.ts tests/board-camera.test.ts tests/ui-golden.test.ts`
-  - [ ] SubTask 4.2: 同步 Cocos 镜像、跑基准前后对照与全仓门禁
+  - [x] SubTask 4.2: 同步 Cocos 镜像、跑基准前后对照与全仓门禁
     - **目标文件**：3 份 Cocos 镜像（由 `framework:sync` 自动生成）
     - **具体改法**：执行 `pnpm run framework:sync`；运行基准并确认 `idle.snapshot p50` 降 ≥ 50%、`cameraNav.snapshot p50` 降 ≥ 40%；将实测 JSON 关键行贴入交付报告。
     - **验证命令**：`pnpm run framework:sync && pnpm run typecheck && pnpm run check:arch && pnpm run check:es5spread && node --expose-gc --experimental-transform-types --import=./tools/scripts/lib/ts-js-resolve.mjs tools/scripts/bench-beads-phase0.mjs --json && pnpm run bench:beads:ux03 -- --json && pnpm run verify`

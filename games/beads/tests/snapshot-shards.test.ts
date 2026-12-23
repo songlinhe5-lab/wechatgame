@@ -15,11 +15,12 @@
  * 等 20+ 读 `game.snapshot` 的用例集体守 ⇒ 本单只补「分片」这一新契约的机械证据。
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { BeadGrid } from '../src/entities/grid.js';
 import { createSnapshot } from '../src/game/state.js';
 import {
     inspectShardCoverage,
@@ -187,5 +188,113 @@ describe('WXG-T-420 T8 · 快照分片契约（同构 / 纯度 / 完备性 / 零
         expect(a.boardGroupRows.length).toBe(64);
         expect(a.solverLandRows.length).toBeGreaterThan(a.solverCellRows.length); // 定长槽按片预分配
         expect(a.trayLandSlots).not.toBe(b.trayLandSlots); // 实例之间不共用缓冲
+    });
+});
+
+describe('WXG-T-1396 · BeadGrid 写版本号与快照网格脏标缓存', () => {
+    it('version：构造 = 1；仅实际改盘自增（失败/无变化分支不增）；cellAt 扁平索引同源', () => {
+        const grid = new BeadGrid(['12', '21']);
+        expect(grid.version).toBe(1);
+        expect(grid.cellAt(0)).toBe(grid.cell(0, 0));
+        expect(grid.cellAt(3)).toBe(grid.cell(1, 1));
+        expect(grid.cellAt(4)).toBeUndefined();
+
+        // fill：越界 / 非空失败不自增；成功自增
+        expect(grid.fill(9, 9)).toBe(false);
+        expect(grid.fill(0, 0)).toBe(true); // 就位（bead = 底色 1）
+        expect(grid.version).toBe(2);
+        expect(grid.fill(0, 0)).toBe(false);
+        expect(grid.version).toBe(2);
+
+        // retrieve：就位珠拒绝（不自增）；错位珠成功自增
+        expect(grid.retrieve(0, 0)).toBe(0);
+        expect(grid.version).toBe(2);
+
+        // setBead：换色自增；同色/非法格不自增
+        expect(grid.setBead(0, 0, 2)).toBe(true);
+        expect(grid.version).toBe(3);
+        expect(grid.setBead(0, 0, 2)).toBe(true);
+        expect(grid.version).toBe(3);
+        expect(grid.setBead(1, 1, 1)).toBe(false);
+        expect(grid.version).toBe(3);
+
+        expect(grid.retrieve(0, 0)).toBe(2);
+        expect(grid.version).toBe(4);
+        expect(grid.retrieve(0, 0)).toBe(0);
+        expect(grid.version).toBe(4);
+
+        // clearCell：成功自增；空/越界拒绝不自增
+        expect(grid.fill(0, 1)).toBe(true);
+        expect(grid.version).toBe(5);
+        expect(grid.clearCell(0, 1)).toBe(true);
+        expect(grid.version).toBe(6);
+        expect(grid.clearCell(0, 1)).toBe(false);
+        expect(grid.version).toBe(6);
+        expect(grid.clearCell(9, 9)).toBe(false);
+        expect(grid.version).toBe(6);
+    });
+
+    it('缓存命中：棋盘未改盘 ⇒ 跳过全格拷贝（cellAt 零调用），复用同一快照实例（K-245）', () => {
+        const h = booted();
+        const grid = h.game.grid;
+        const first = h.game.snapshot;
+        expect(first.gridRows).toBe(5);
+        expect(first.gridCols).toBe(6);
+        const spy = vi.spyOn(grid, 'cellAt');
+        const second = h.game.snapshot;
+        expect(second).toBe(first);
+        expect(spy).not.toHaveBeenCalled();
+        spy.mockRestore();
+    });
+
+    it('缓存失效：fill / setBead / clearCell 改盘后立即重建并刷新快照', () => {
+        const h = booted();
+        const grid = h.game.grid;
+        const snap = h.game.snapshot;
+        const spy = vi.spyOn(grid, 'cellAt');
+
+        expect(grid.fill(0, 0, 2)).toBe(true); // 底色 1，珠色 2 ⇒ 错位
+        const afterFill = h.game.snapshot;
+        expect(afterFill).toBe(snap);
+        expect(spy).toHaveBeenCalledTimes(30);
+        expect(afterFill.cells[0]!.state).toBe('filled');
+        expect(afterFill.cells[0]!.beadColorIdx).toBe(2);
+
+        spy.mockClear();
+        expect(grid.setBead(0, 0, 1)).toBe(true);
+        expect(h.game.snapshot.cells[0]!.beadColorIdx).toBe(1);
+        expect(spy).toHaveBeenCalledTimes(30);
+
+        spy.mockClear();
+        expect(grid.clearCell(0, 0)).toBe(true);
+        expect(h.game.snapshot.cells[0]!.state).toBe('empty');
+        expect(spy).toHaveBeenCalledTimes(30);
+        spy.mockRestore();
+    });
+
+    it('缓存失效：切换棋盘实例 / 尺寸 ⇒ 重建 cells 缓冲（不沿用旧维度）', () => {
+        const mkPattern = (c: number, r: number): string[] =>
+            Array.from({ length: r }, (_, i) =>
+                Array.from({ length: c }, (_, j) => String(((i + j) % 3) + 1)).join(''),
+            );
+        const small = simpleTestLevel({ id: 91, cols: 6, rows: 5, pattern: mkPattern(6, 5) });
+        const big = simpleTestLevel({ id: 92, cols: 7, rows: 6, pattern: mkPattern(7, 6) });
+        const h = createBeadsHarness({
+            noAssemble: true,
+            levels: [small, big],
+            saveKey: 'wxgame.beads.test.d1-cache-switch',
+        });
+        const first = h.game.snapshot;
+        expect(first.gridRows).toBe(5);
+        expect(first.gridCols).toBe(6);
+        expect(first.cells.length).toBe(30);
+        const oldCells = first.cells;
+        h.game.goToLevel(1);
+        const second = h.game.snapshot;
+        expect(second).toBe(first);
+        expect(second.gridRows).toBe(6);
+        expect(second.gridCols).toBe(7);
+        expect(second.cells.length).toBe(42);
+        expect(second.cells).not.toBe(oldCells);
     });
 });

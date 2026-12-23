@@ -54,6 +54,8 @@ export class BeadGrid {
   private _filledCount = 0;
   /** Misplaced (`filled` with bead ≠ 底色) counter, maintained incrementally. */
   private _misplacedCount = 0;
+  /** `[WXG-T-1396]` 单调写版本号：仅实际改盘时自增（快照/导航脏标缓存读它）。 */
+  private _version = 1;
 
   constructor(pattern: readonly string[]) {
     this.rows = pattern.length;
@@ -100,9 +102,19 @@ export class BeadGrid {
     return this._contentCols;
   }
 
+  /** `[WXG-T-1396]` 写版本号（构造为 1，每次实际改盘 +1；只读）。 */
+  get version(): number {
+    return this._version;
+  }
+
   cell(row: number, col: number): GridCell | undefined {
     if (row < 0 || row >= this.rows || col < 0 || col >= this.cols) return undefined;
     return this._cells[row * this.cols + col];
+  }
+
+  /** `[WXG-T-1396]` 扁平索引只读访问（投影全格拷贝免行/列除法）。 */
+  cellAt(flatIndex: number): GridCell | undefined {
+    return this._cells[flatIndex];
   }
 
   /** The 底色 the pattern requires at (row, col); 0 for locked/void cells. */
@@ -138,6 +150,7 @@ export class BeadGrid {
     cell.beadColorIdx = bead;
     this._filledCount++;
     if (bead !== cell.colorIdx) this._misplacedCount++;
+    this._version++;
     return true;
   }
 
@@ -154,6 +167,7 @@ export class BeadGrid {
     cell.beadColorIdx = 0;
     this._filledCount--;
     this._misplacedCount--;
+    this._version++;
     return bead;
   }
 
@@ -171,6 +185,7 @@ export class BeadGrid {
     if (cell.beadColorIdx !== cell.colorIdx) this._misplacedCount--;
     cell.beadColorIdx = beadColorIdx;
     if (beadColorIdx !== cell.colorIdx) this._misplacedCount++;
+    this._version++;
     return true;
   }
 
@@ -188,6 +203,7 @@ export class BeadGrid {
     cell.state = 'empty';
     cell.beadColorIdx = 0;
     this._filledCount--;
+    this._version++;
     return true;
   }
 

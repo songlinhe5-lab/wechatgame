@@ -8,7 +8,7 @@
  *   ④ **WXG-T-172 · F3 甲裁**（以实现为准）后的复位**落点**：复位档 = `fit` 初始，实际复位点
  *      只有 `_setupLevel` / `_loadStage` 两处；回菜单 / 后台隐藏当帧**不**复位（ADR-0015 §3.4）。
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   applyPinch,
   applyPan,
@@ -54,6 +54,8 @@ import {
   liveDesignHeight,
 } from '../src/config/tuning.js';
 import { countEmptyColorRun } from '../src/systems/placement.js';
+import { BoardCameraController, type BoardCameraHost } from '../src/game/beads-game/board-camera-controller.js';
+import type { BeadGrid } from '../src/entities/grid.js';
 import { STAGE_PATTERN_POOL } from '../src/config/levels.js';
 import { pausePanelLayout, rectContains } from '../src/systems/pause-panel.js';
 
@@ -1461,5 +1463,225 @@ describe('[WXG-T-1148 S3] 屏外方向箭头', () => {
     // `[WXG-T-1154 · P1-8]` 居中基准 = 盘面带中心（⛔ 整屏高）。
     expect(layout.rowCenterY(target.row)).toBeCloseTo((PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2, 4);
     expect(h.game.snapshot.offscreenArrowVisible, '目标居中后箭头隐藏').toBe(false);
+  });
+});
+
+describe('[WXG-T-1396] 单遍离屏箭头三态与导航脏键缓存', () => {
+  const cols = 30;
+  const rows = 30;
+  const pattern = Array.from({ length: rows }, (_, r) =>
+    Array.from({ length: cols }, (_, c) => String(((r + c) % 3) + 1)).join(''),
+  );
+  const mkH = (key: string): Harness =>
+    createBeadsHarness({
+      noAssemble: true,
+      levels: [simpleTestLevel({ cols, rows, pattern })],
+      saveKey: `wxgame.beads.test.${key}`,
+    });
+  const selectColor1 = (h: Harness): void => {
+    const slot = h.game.giveTrayBead(1);
+    expect(slot).toBeGreaterThanOrEqual(0);
+    expect(h.game.selectTraySlot(slot)).toBe(true);
+  };
+  const setCam = (h: Harness, zoom: number, ox: number, oy: number): void => {
+    const c = cameraOf(h.game);
+    c.zoom = zoom;
+    c.offsetX = ox;
+    c.offsetY = oy;
+    (h.game as unknown as { _board: { setZoom(z: number): void } })._board.setZoom(zoom);
+  };
+
+  it('① 带内有同色 empty ⇒ 箭头不亮', () => {
+    const h = mkH('d1-arrow-inband-empty');
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (r === 15 && c === 15) continue;
+        h.game.grid.fill(r, c, 1);
+      }
+    }
+    selectColor1(h);
+    setCam(h, 2, 0, 0); // 盘心在带内 ⇒ 唯一同色空格 (15,15) 在带内
+    expect(h.game.snapshot.offscreenArrowVisible).toBe(false);
+  });
+
+  it('② 0 空格 + 屏外挡路豆 ⇒ 指向最近挡路豆（颜色用选中色）', () => {
+    const h = mkH('d1-arrow-blocker');
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        h.game.grid.fill(r, c, 1);
+      }
+    }
+    expect(h.game.grid.setBead(15, 15, 2)).toBe(true); // 底色 1、珠色 2 ⇒ 错位挡路豆
+    selectColor1(h);
+    setCam(h, 2, 1000, -1000);
+    const snap = h.game.snapshot;
+    expect(snap.offscreenArrowVisible).toBe(true);
+    expect(snap.offscreenArrowColorIdx).toBe(1);
+  });
+
+  it('③ 带内挡路豆 + 屏外同色空格 ⇒ 仍指向屏外最近 empty 空格（不被带内挡路豆误短路）', () => {
+    const h = mkH('d1-arrow-blocker-vs-empty');
+    setCam(h, 2, 1000, -1000);
+    const c = cameraOf(h.game);
+    const layout = gridLayoutFor(cols, rows, c);
+    const cx = DESIGN_W / 2;
+    const cy = (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2;
+    const targetX = layout.colCenterX(15);
+    const targetY = layout.rowCenterY(15);
+    const targetAngle = Math.atan2(targetY - cy, targetX - cx);
+    // 带内找一个与目标方向差异最大的 1 色格作挡路豆（几何一律从 gridLayoutFor 取数，K-085）
+    let pick = { row: -1, col: -1 };
+    let bestDiff = -1;
+    for (let r = 0; r < rows; r++) {
+      for (let cc = 0; cc < cols; cc++) {
+        if (r === 15 && cc === 15) continue;
+        if (((r + cc) % 3) + 1 !== 1) continue;
+        const x = layout.colCenterX(cc);
+        const y = layout.rowCenterY(r);
+        if (!(x >= 0 && x <= DESIGN_W && y >= PUZZLE_BAND.yMin && y <= PUZZLE_BAND.yMax)) continue;
+        const ang = Math.atan2(y - cy, x - cx);
+        let diff = Math.abs(ang - targetAngle);
+        if (diff > Math.PI) diff = 2 * Math.PI - diff;
+        if (diff > bestDiff) {
+          bestDiff = diff;
+          pick = { row: r, col: cc };
+        }
+      }
+    }
+    expect(pick.row, '前置：带内存在可作挡路豆的 1 色格').toBeGreaterThanOrEqual(0);
+    for (let r = 0; r < rows; r++) {
+      for (let cc = 0; cc < cols; cc++) {
+        if (r === 15 && cc === 15) continue; // 屏外同色空格（底色 1）
+        h.game.grid.fill(r, cc, 1);
+      }
+    }
+    expect(h.game.grid.setBead(pick.row, pick.col, 2)).toBe(true); // 带内挡路豆
+    selectColor1(h);
+    const snap = h.game.snapshot;
+    expect(snap.offscreenArrowVisible).toBe(true);
+    expect(snap.offscreenArrowColorIdx).toBe(1);
+    // 方向 = 指向屏外空格（而非带内挡路豆）
+    expect(Math.cos(snap.offscreenArrowAngle - targetAngle)).toBeCloseTo(1, 6);
+  });
+
+  it('导航脏键缓存：稳态连续取快照 O(1) 早退（不扫盘），改盘后立即重算', () => {
+    const h = mkH('d1-nav-cache');
+    setCam(h, 2, 1000, -1000);
+    void h.game.snapshot;
+    const spy = vi.spyOn(h.game.grid, 'cell');
+    const again = h.game.snapshot;
+    expect(spy).not.toHaveBeenCalled(); // 脏键全等 ⇒ 导航早退
+    expect(again).toBe(h.game.snapshot);
+    h.game.grid.fill(0, 0, 1); // 版本自增 ⇒ 缓存失效
+    h.game.snapshot;
+    expect(spy).toHaveBeenCalled();
+    spy.mockRestore();
+  });
+
+  it('mock 兼容：grid 未提供 version / idleHintCount > 0 / !playing / 换盘 / resetForAssembly 均穿透重算', () => {
+    const mcols = 6;
+    const mrows = 5;
+    const cells = Array.from({ length: mrows * mcols }, (_, i) => ({
+      state: 'filled' as const,
+      colorIdx: (i % 3) + 1,
+      beadColorIdx: (i % 3) + 1,
+      void: false,
+    }));
+    cells[0]!.beadColorIdx = (cells[0]!.colorIdx % 3) + 1; // 唯一错位珠（残局扫描门开）
+    const mkGrid = (withVersion: boolean, version: number) => {
+      let cellCalls = 0;
+      const grid = {
+        rows: mrows,
+        cols: mcols,
+        misplacedCount: 1,
+        contentColSpan: () => mcols,
+        cell: (r: number, cc: number) => {
+          cellCalls++;
+          return cells[r * mcols + cc];
+        },
+        ...(withVersion ? { version } : {}),
+      };
+      return { grid, cellCalls: () => cellCalls };
+    };
+    const cam: BoardCamera = { zoom: 3, offsetX: 0, offsetY: 0 };
+    let current = mkGrid(true, 1);
+    let playing = true;
+    let idleCount = 0;
+    const host: BoardCameraHost = {
+      get grid() {
+        return current.grid as unknown as BeadGrid;
+      },
+      get playing() {
+        return playing;
+      },
+      get layout() {
+        return gridLayoutFor(mcols, mrows, cam);
+      },
+      reduceMotion: false,
+      selectedColor: () => -1,
+      idleHintCount: () => idleCount,
+      idleHintPick: () => ({ row: 2, col: 2, colorIdx: 1, slot: -1 }) as never,
+      trayHoldingCount: () => 0,
+      handleTap: () => {},
+      layoutChanged: () => {},
+    };
+    const board = new BoardCameraController(host);
+    const bc = board.camera as BoardCamera;
+    bc.zoom = 3;
+    bc.offsetX = 0;
+    bc.offsetY = 0;
+
+    // 有 version 且输入不变 ⇒ 第二次早退不扫盘
+    board.refreshNavigation();
+    const first = current.cellCalls();
+    expect(first).toBeGreaterThan(0);
+    board.refreshNavigation();
+    expect(current.cellCalls()).toBe(first);
+
+    // 版本变化 ⇒ 立即重算
+    current = mkGrid(true, 2);
+    board.refreshNavigation();
+    expect(current.cellCalls()).toBeGreaterThan(0);
+
+    // idleHintCount > 0 ⇒ 视为脏（不早退）
+    current = mkGrid(true, 2);
+    idleCount = 1;
+    board.refreshNavigation();
+    const idleFirst = current.cellCalls();
+    board.refreshNavigation();
+    expect(current.cellCalls()).toBeGreaterThan(idleFirst);
+    idleCount = 0;
+
+    // !playing ⇒ 复位缓存；回到 playing 后重算
+    current = mkGrid(true, 2);
+    playing = false;
+    board.refreshNavigation();
+    playing = true;
+    board.refreshNavigation();
+    expect(current.cellCalls()).toBeGreaterThan(0);
+
+    // 换盘实例（同版本号）⇒ 重算
+    current = mkGrid(true, 2);
+    board.refreshNavigation();
+    expect(current.cellCalls()).toBeGreaterThan(0);
+
+    // resetForAssembly 复位缓存
+    current = mkGrid(true, 2);
+    board.refreshNavigation();
+    const beforeReset = current.cellCalls();
+    board.resetForAssembly();
+    bc.zoom = 3;
+    bc.offsetX = 0;
+    bc.offsetY = 0;
+    board.refreshNavigation();
+    expect(current.cellCalls()).toBeGreaterThan(beforeReset);
+
+    // grid.version === undefined（mock 兼容）⇒ 每帧穿透重算、不崩溃
+    current = mkGrid(false, 1);
+    board.refreshNavigation();
+    const mockFirst = current.cellCalls();
+    expect(mockFirst).toBeGreaterThan(0);
+    board.refreshNavigation();
+    expect(current.cellCalls()).toBeGreaterThan(mockFirst);
   });
 });

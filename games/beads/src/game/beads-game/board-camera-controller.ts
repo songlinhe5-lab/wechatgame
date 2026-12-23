@@ -174,6 +174,22 @@ export class BoardCameraController {
   private _targetRow = -1;
   private _targetCol = -1;
   /**
+   * `[WXG-T-1396]` 导航输入标量脏键缓存（11 项标量 + 有效性位，热路径零分配）：
+   * 棋盘版本 / 相机 / 选中色 / 托盘持豆 / 全景记忆 / 布局全等且无闲置提示 ⇒ O(1) 早退。
+   */
+  private _navValid = false;
+  private _navGrid: BeadGrid | null = null;
+  private _navGridVer = -1;
+  private _navZoom = NaN;
+  private _navOx = NaN;
+  private _navOy = NaN;
+  private _navSel = -999;
+  private _navTrayHold = -1;
+  private _navMemory = false;
+  private _navLayoutLeft = NaN;
+  private _navLayoutTop = NaN;
+  private _navLayoutPitch = NaN;
+  /**
    * 调试专用逐帧累计（`debugGestureState` 读）：pan 分支跑了多少帧、pan 总位移、
    * 进 drag 态的帧数。预分配常量字段，热路径**零分配**，不影响行为。
    */
@@ -256,6 +272,8 @@ export class BoardCameraController {
     this._memoryActive = false;
     this._returnTtl = 0;
     this._hideOffscreenArrow();
+    this._navValid = false;
+    this._navGrid = null;
   }
 
   /** 缩放控件命中（热区各 88×88）：`reset`「1:1」/ `fit` 适配 / `track` slider。
@@ -293,14 +311,51 @@ export class BoardCameraController {
    */
   refreshNavigation(): void {
     if (!this._host.playing) {
+      this._navValid = false;
       this._hideOffscreenArrow();
       return;
     }
-    const fit = computeFitZoom(this._host.grid.cols, this._host.grid.rows, this._host.grid.contentColSpan());
+    const grid = this._host.grid;
+    const ver: number | undefined = grid.version;
+    const idleCount = this._host.idleHintCount();
+    const layout = this._host.layout;
+    const sel = this._host.selectedColor();
+    const trayHold = this._host.trayHoldingCount();
+    if (
+      ver !== undefined &&
+      idleCount === 0 &&
+      this._navValid &&
+      this._navGrid === grid &&
+      this._navGridVer === ver &&
+      this._navZoom === this._cam.zoom &&
+      this._navOx === this._cam.offsetX &&
+      this._navOy === this._cam.offsetY &&
+      this._navSel === sel &&
+      this._navTrayHold === trayHold &&
+      this._navMemory === this._memoryActive &&
+      this._navLayoutLeft === layout.left &&
+      this._navLayoutTop === layout.top &&
+      this._navLayoutPitch === layout.pitch
+    ) {
+      return;
+    }
+    const fit = computeFitZoom(grid.cols, grid.rows, grid.contentColSpan());
     if (!this._memoryActive) {
       this._panoramaMode = this._cam.zoom > fit + PANORAMA_SHOW_DELTA - 1e-9 ? 1 : 0;
     }
     this._refreshOffscreenArrow(fit);
+    this._navGrid = grid;
+    this._navGridVer = ver !== undefined ? ver : -1;
+    this._navZoom = this._cam.zoom;
+    this._navOx = this._cam.offsetX;
+    this._navOy = this._cam.offsetY;
+    this._navSel = sel;
+    this._navTrayHold = trayHold;
+    this._navMemory = this._memoryActive;
+    this._navLayoutLeft = layout.left;
+    this._navLayoutTop = layout.top;
+    this._navLayoutPitch = layout.pitch;
+    this._navValid = ver !== undefined && idleCount === 0;
   }
 
   /** `[WXG-T-1148 S3]` 胶囊动作：进入全景 / 返回记忆点。 */
@@ -979,13 +1034,37 @@ export class BoardCameraController {
     let nearestCol = -1;
     let nearestColor = -1;
     let foundEmpty = false;
+    // `[WXG-T-1396]` 单遍合并：挡路豆（`[WXG-T-1205 · spec §3.4]`）与空格同一循环扫描。
+    // ⛔ 带内挡路豆只置位不早退：屏外若仍有同色空格，空格优先级更高（照常指向空格）。
+    let blockerInBand = false;
+    let nearestBlocker = Infinity;
+    let nearestBlockerRow = -1;
+    let nearestBlockerCol = -1;
     for (let row = 0; row < grid.rows; row++) {
       for (let col = 0; col < grid.cols; col++) {
         const cell = grid.cell(row, col);
         if (!cell || cell.void) continue;
         let color = -1;
         if (selected >= 0) {
-          if (cell.state !== 'empty' || cell.colorIdx !== selected) continue;
+          if (cell.state !== 'empty' || cell.colorIdx !== selected) {
+            if (cell.state === 'filled' && cell.colorIdx === selected && cell.beadColorIdx !== selected) {
+              const bx = layout.colCenterX(col);
+              const by = layout.rowCenterY(row);
+              if (bx >= 0 && bx <= DESIGN_W && by >= bandYMin && by <= bandYMax) {
+                blockerInBand = true;
+                continue;
+              }
+              const bdx = bx - cx;
+              const bdy = by - cy;
+              const bd2 = bdx * bdx + bdy * bdy;
+              if (bd2 < nearestBlocker) {
+                nearestBlocker = bd2;
+                nearestBlockerRow = row;
+                nearestBlockerCol = col;
+              }
+            }
+            continue;
+          }
           color = selected;
           foundEmpty = true;
         } else {
@@ -1006,31 +1085,13 @@ export class BoardCameraController {
         }
       }
     }
-    // `[WXG-T-1205 · spec §3.4]` 选中色盘面 **0 空格** ⇒ 改扫挡路豆：任一在带内即早退
-    // 不亮箭头；全在带外 ⇒ 指向最近挡路豆（颜色用 `selected`）。
-    if (selected >= 0 && !foundEmpty && nearestRow < 0) {
-      for (let row = 0; row < grid.rows; row++) {
-        for (let col = 0; col < grid.cols; col++) {
-          const cell = grid.cell(row, col);
-          if (!cell || cell.void || cell.state !== 'filled') continue;
-          if (cell.colorIdx !== selected || cell.beadColorIdx === selected) continue;
-          const x = layout.colCenterX(col);
-          const y = layout.rowCenterY(row);
-          if (x >= 0 && x <= DESIGN_W && y >= bandYMin && y <= bandYMax) return; // 带内挡路豆 ⇒ 不亮箭头
-          const dx = x - cx;
-          const dy = y - cy;
-          const d2 = dx * dx + dy * dy;
-          if (d2 < nearest) {
-            nearest = d2;
-            nearestRow = row;
-            nearestCol = col;
-            nearestColor = selected;
-          }
-        }
-      }
+    // 单遍收口：空格（或 `selected < 0` 终局错位珠）优先；否则选中色无空格且无带内挡路豆时
+    // 才指向最近挡路豆（颜色用 `selected`）。
+    if ((foundEmpty || selected < 0) && nearestRow >= 0) {
+      this._armArrowAt(layout, nearestRow, nearestCol, nearestColor);
+    } else if (selected >= 0 && !foundEmpty && !blockerInBand && nearestBlockerRow >= 0) {
+      this._armArrowAt(layout, nearestBlockerRow, nearestBlockerCol, selected);
     }
-    if (nearestRow < 0) return;
-    this._armArrowAt(layout, nearestRow, nearestCol, nearestColor);
   }
 
   /**

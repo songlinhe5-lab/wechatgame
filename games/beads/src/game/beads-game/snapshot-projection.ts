@@ -290,6 +290,18 @@ function aimHintAtFirstFillable(s: SnapshotPlay, colorIdx: number): void {
  */
 const _onboardingOut: OnboardingGuideResult = { step: -1, hintRow: -1, hintCol: -1, guideSlot: -1 };
 
+/**
+ * `[WXG-T-1396]` 网格投影脏标缓存（WeakMap ⇒ 多实例 / 多测试隔离、GC 安全）：
+ * 未脏（同一盘实例 + 版本未变 + 维度未变）⇒ 跳过全格拷贝并复用 `emptyColorMask`；
+ * 脏时原地覆写三字段（热路径零分配）。
+ */
+interface GridCacheEntry {
+    grid: BeadGrid;
+    version: number;
+    emptyColorMask: number;
+}
+const _gridCache = new WeakMap<SnapshotPlay, GridCacheEntry>();
+
 /** 片一 · 对局：相位 / 关卡 / 计时 / 棋盘 / 托盘 / 选择锚 / 相机 / 道具体 / 首屏引导。 */
 /**
  * `debugLog` `[WXG-T-1130]`：只影响本片末尾那条 `[slotdbg]` 计数日志（生产恒 false）；
@@ -350,7 +362,8 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
 
     // Grid cells (rebuild the flat buffer only when dimensions change).
     const cellsNeeded = src.grid.rows * src.grid.cols;
-    if (s.gridCols !== src.grid.cols || s.gridRows !== src.grid.rows) {
+    const dimChanged = s.gridCols !== src.grid.cols || s.gridRows !== src.grid.rows;
+    if (dimChanged) {
         s.gridCols = src.grid.cols;
         s.gridRows = src.grid.rows;
         s.cells = [];
@@ -358,33 +371,44 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
             s.cells.push({ state: 'empty', colorIdx: 0, beadColorIdx: 0, void: false });
         }
     }
-    let appeared = 0;
-    let disappeared = 0;
     // [WXG-T-1146 TODO-FLOW-01 · 计划 §3.3] 双向视觉桥的两个颜色位图（bit = colorIdx，
     // 局部整型累加 ⇒ 逐帧零新数组、零 Set、零分配）。
     let emptyColorMask = 0;
     let trayColorMask = 0;
-    for (let i = 0; i < cellsNeeded; i++) {
-        const row = Math.floor(i / src.grid.cols);
-        const col = i % src.grid.cols;
-        const cell = src.grid.cell(row, col)!;
-        const out = s.cells[i]!;
-        if (out.state !== cell.state) {
-            if (cell.state === 'filled') appeared++;
-            else if (out.state === 'filled') disappeared++;
+    const prevGrid = _gridCache.get(s);
+    if (!dimChanged && prevGrid !== undefined && prevGrid.grid === src.grid && prevGrid.version === src.grid.version) {
+        // `[WXG-T-1396]` 未脏：跳过全格拷贝循环，复用上帧掩码（稳态帧 O(1)）。
+        emptyColorMask = prevGrid.emptyColorMask;
+    } else {
+        let appeared = 0;
+        let disappeared = 0;
+        for (let i = 0; i < cellsNeeded; i++) {
+            const cell = src.grid.cellAt(i)!;
+            const out = s.cells[i]!;
+            if (out.state !== cell.state) {
+                if (cell.state === 'filled') appeared++;
+                else if (out.state === 'filled') disappeared++;
+            }
+            out.state = cell.state;
+            out.colorIdx = cell.colorIdx;
+            out.beadColorIdx = cell.beadColorIdx;
+            out.void = cell.void;
+            // 盘面存在 ≥1 个同色可填空格（locked/void/无色不入位；口径同 `aimHintAtFirstFillable`）。
+            if (cell.state === 'empty' && !cell.void && cell.colorIdx > 0) {
+                emptyColorMask |= 1 << cell.colorIdx;
+            }
         }
-        out.state = cell.state;
-        out.colorIdx = cell.colorIdx;
-        out.beadColorIdx = cell.beadColorIdx;
-        out.void = cell.void;
-        // 盘面存在 ≥1 个同色可填空格（locked/void/无色不入位；口径同 `aimHintAtFirstFillable`）。
-        if (cell.state === 'empty' && !cell.void && cell.colorIdx > 0) {
-            emptyColorMask |= 1 << cell.colorIdx;
+        // `[WXG-T-1130]` ⛔ 生产不写：这条只在 `debugInfo` 开时才有意义（计数照算，成本是两个 int）。
+        if (debugLog && (appeared !== 0 || disappeared !== 0)) {
+            console.warn(`[slotdbg] +${appeared} -${disappeared} changed=${appeared + disappeared} beads=${src.grid.filledCount}`);
         }
-    }
-    // `[WXG-T-1130]` ⛔ 生产不写：这条只在 `debugInfo` 开时才有意义（计数照算，成本是两个 int）。
-    if (debugLog && (appeared !== 0 || disappeared !== 0)) {
-        console.warn(`[slotdbg] +${appeared} -${disappeared} changed=${appeared + disappeared} beads=${src.grid.filledCount}`);
+        if (prevGrid !== undefined) {
+            prevGrid.grid = src.grid;
+            prevGrid.version = src.grid.version;
+            prevGrid.emptyColorMask = emptyColorMask;
+        } else {
+            _gridCache.set(s, { grid: src.grid, version: src.grid.version, emptyColorMask });
+        }
     }
     s.gridLeft = src.layout.left;
     s.gridTop = src.layout.top;
