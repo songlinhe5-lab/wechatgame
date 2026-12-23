@@ -28,12 +28,18 @@ import type { SprintTracker } from '../../../systems/sprint.js';
 import type { GameTimer } from '../../../systems/timer.js';
 import type { Tray } from '../../../entities/tray.js';
 import type { AllPowerupType, PowerupLevel, PowerupType } from '../../../config/tuning/gameplay-powerups.js';
+import type { RunStatePlay } from '../run-state-play.js';
+import type { RunStateProgress } from '../run-state-progress.js';
+import type { RunStateSession } from '../run-state-session.js';
 
 /**
  * InputPowerupCrashWiringTarget（F5a 窄宿主接口）：只列本文件装配器真实读 / 写 / 调用的
  * `BeadsGame` 成员，名称与类型逐一对齐宿主字段 / 方法（⛔ 全集）。
  */
 export interface InputPowerupCrashWiringTarget {
+  _play: RunStatePlay;
+  _progress: RunStateProgress;
+  _session: RunStateSession;
   _adKind: 'revive' | 'staminaRefill' | 'trayExpand' | 'double-coins' | 'bot-assist' | 'powerup' | null;
   _board: BoardCameraController;
   _boardSelected: BoardAnchor | null;
@@ -108,34 +114,34 @@ export function buildInputRouterHost(t: InputPowerupCrashWiringTarget): InputRou
 export function buildBeadConservationHost(t: InputPowerupCrashWiringTarget): BeadConservationHost {
   return {
     get grid() { return t._grid; },
-    get tray() { return t._tray; },
+    get tray() { return t._play._tray; },
   };
 }
 
 /** `[WXG-T-1384]` 道具域协调器：逐字段 getter 回指 `self._X`（换关重建后仍取最新引用）， 写口一律落回本类真源（⛔ 协调器不另持状态）；构造一次、零每帧分配。 */
 export function buildPowerupCoordinatorHost(t: InputPowerupCrashWiringTarget): PowerupCoordinatorHost {
   return {
-    get mode() { return t._mode; },
+    get mode() { return t._play._mode; },
     get phase() { return t._machine.current; },
-    get replaySandbox() { return t._replaySandbox; },
+    get replaySandbox() { return t._progress._replaySandbox; },
     get grid() { return t._grid; },
-    get tray() { return t._tray; },
-    get boardSelected() { return t._boardSelected; },
+    get tray() { return t._play._tray; },
+    get boardSelected() { return t._play._boardSelected; },
     get powerups() { return t._powerups; },
-    get powerupLevels() { return t._powerupLevels; },
+    get powerupLevels() { return t._play._powerupLevels; },
     get levels() { return t._levels; },
-    get levelIndex() { return t._levelIndex; },
+    get levelIndex() { return t._play._levelIndex; },
     get services() { return t._services; },
     get reduceMotion() { return t._settings.values.reduceMotion; },
     get fx() { return t._fx; },
     get conservation() { return t._conservation; },
     get pendingBuy() { return t._pendingBuy; },
-    get watchingAd() { return t._watchingAd; },
-    get freezeRemainingSec() { return t._freezeRemainingSec; },
+    get watchingAd() { return t._session._watchingAd; },
+    get freezeRemainingSec() { return t._play._freezeRemainingSec; },
     get castFreezeCountThisLevel() { return t._castFreezeCountThisLevel; },
     // 三条 shell 腿经 getter 惰性读 ⇒ 测试/壳层后置注入即刻生效。
     get onConsumePowerupInventory() { return t._onConsumePowerupInventory; },
-    get onPowerupFreeSpent() { return t._onPowerupFreeSpent; },
+    get onPowerupFreeSpent() { return t._progress._onPowerupFreeSpent; },
     get onPowerupPurchase() { return t._onPowerupPurchase; },
     get onHourglassPurchase() { return t._onHourglassPurchase; },
     setPendingBuy(type) { t._pendingBuy = type; },
@@ -143,8 +149,8 @@ export function buildPowerupCoordinatorHost(t: InputPowerupCrashWiringTarget): P
     resetBuyConfirmModal() { t._buyConfirmModal.reset(); },
     setClockArmed() { t._clockArmed = true; }, // [WXG-T-1084] 真正落一步 ⇒ 起跑
     setFreezeState(durationSec) {
-      t._freezeRemainingSec = durationSec;
-      t._freezeThawWarned = false;
+      t._play._freezeRemainingSec = durationSec;
+      t._play._freezeThawWarned = false;
     },
     armCastFreeze(durationSec) {
       t._castFreezeRemainingSec = durationSec;
@@ -153,9 +159,9 @@ export function buildPowerupCoordinatorHost(t: InputPowerupCrashWiringTarget): P
     startPowerupAd(type, placement) {
       const services = t._services;
       if (!services) return; // 协调器已过 services 闸门；防御性零副作用
-      t._adKind = 'powerup';
-      t._pendingAdPowerup = type;
-      t._watchingAd = true;
+      t._session._adKind = 'powerup';
+      t._session._pendingAdPowerup = type;
+      t._session._watchingAd = true;
       t._emit('iaa:click', { placement });
       requestRewardedAd(services, placement, {
         onRewarded: () => t._onAdRewarded(),
@@ -179,32 +185,32 @@ export function buildCrashSnapshotHost(t: InputPowerupCrashWiringTarget): CrashS
     get phase() { return t._machine.current; },
     get levels() { return t._levels; },
     get grid() { return t._grid; },
-    get tray() { return t._tray; },
-    get sprint() { return t._sprint; },
+    get tray() { return t._play._tray; },
+    get sprint() { return t._play._sprint; },
     get timer() { return t._timer; },
-    get spawner() { return t._spawner; },
+    get spawner() { return t._play._spawner; },
     get powerups() { return t._powerups; },
-    get mode() { return t._mode; },
-    set mode(v: GameMode) { t._mode = v; },
+    get mode() { return t._play._mode; },
+    set mode(v: GameMode) { t._play._mode = v; },
     // §3.5/§3.7 v2.23（从容一局，WXG-T-1270）：崩溃快照保真（capture 写 / apply 置 `setupLevel` 后写回）。
     get calmMode() { return t._calmMode; },
     set calmMode(v: boolean) { t._calmMode = v; },
     // `[WXG-T-1230]` 连击峰值崩溃保值：capture 读 / apply 置 `setupLevel` 后写回（同 `calmMode` 判例）。
-    get maxPlaceCombo() { return t._maxPlaceCombo; },
-    set maxPlaceCombo(v: number) { t._maxPlaceCombo = v; },
+    get maxPlaceCombo() { return t._play._maxPlaceCombo; },
+    set maxPlaceCombo(v: number) { t._play._maxPlaceCombo = v; },
     // `[WXG-T-1294 · spec §3.5 P2-2]` 心流落珠分崩溃保值：capture 读 / apply 置 `setupLevel` 后写回。
-    get runFlowScore() { return t._runFlowScore; },
-    set runFlowScore(v: number) { t._runFlowScore = v; },
-    get levelIndex() { return t._levelIndex; },
-    set levelIndex(v: number) { t._levelIndex = v; },
-    get pauseIntent() { return t._pauseIntent; },
-    set pauseIntent(v: 'manual' | 'system' | null) { t._pauseIntent = v; },
+    get runFlowScore() { return t._play._runFlowScore; },
+    set runFlowScore(v: number) { t._play._runFlowScore = v; },
+    get levelIndex() { return t._play._levelIndex; },
+    set levelIndex(v: number) { t._play._levelIndex = v; },
+    get pauseIntent() { return t._progress._pauseIntent; },
+    set pauseIntent(v: 'manual' | 'system' | null) { t._progress._pauseIntent = v; },
     get reviveCount() { return t._reviveCount; },
     set reviveCount(v: number) { t._reviveCount = v; },
-    get reviveBonusSec() { return t._reviveBonusSec; },
-    set reviveBonusSec(v: number) { t._reviveBonusSec = v; },
-    get isNewBest() { return t._isNewBest; },
-    set isNewBest(v: boolean) { t._isNewBest = v; },
+    get reviveBonusSec() { return t._progress._reviveBonusSec; },
+    set reviveBonusSec(v: number) { t._progress._reviveBonusSec = v; },
+    get isNewBest() { return t._progress._isNewBest; },
+    set isNewBest(v: boolean) { t._progress._isNewBest = v; },
     loadStage(stageIndex: number) { t._loadStage(stageIndex); },
     setupLevel(index: number) { t._setupLevel(index); },
     resetToPaused() { t._machine.reset('paused'); },

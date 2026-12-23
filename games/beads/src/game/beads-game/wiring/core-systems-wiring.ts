@@ -37,12 +37,18 @@ import type { Tray } from '../../../entities/tray.js';
 import type { BeadsPalette } from '../../../view/palette.js';
 import type { AllPowerupType, PowerupLevel, PowerupType } from '../../../config/tuning/gameplay-powerups.js';
 import type { GridLayout } from '../../../config/tuning/board-camera.js';
+import type { RunStatePlay } from '../run-state-play.js';
+import type { RunStateProgress } from '../run-state-progress.js';
+import type { RunStateSession } from '../run-state-session.js';
 
 /**
  * CoreSystemsWiringTarget（F5a 窄宿主接口）：只列本文件装配器真实读 / 写 / 调用的
  * `BeadsGame` 成员，名称与类型逐一对齐宿主字段 / 方法（⛔ 全集）。
  */
 export interface CoreSystemsWiringTarget {
+  _play: RunStatePlay;
+  _progress: RunStateProgress;
+  _session: RunStateSession;
   _advanceAfterClear(): void;
   _applyPanelAction(action: PausePanelAction): void;
   _armDeniedFx(row: number, col: number): void;
@@ -137,7 +143,7 @@ export interface CoreSystemsWiringTarget {
 export function buildSolverFxHost(t: CoreSystemsWiringTarget): SolverFxHost {
   return {
     get phase() { return t._machine.current; },
-    get mode() { return t._mode; },
+    get mode() { return t._play._mode; },
     solveMisplaced(row, col, fx, step) { return t._powerupCoord.solveMisplaced(row, col, fx, step); },
     isGridComplete() { return t._grid.isComplete(); },
     completeStage() { t._completeStage(); },
@@ -147,14 +153,14 @@ export function buildSolverFxHost(t: CoreSystemsWiringTarget): SolverFxHost {
 
 export function buildGameSettingsHost(t: CoreSystemsWiringTarget): GameSettingsHost {
   return {
-    get save() { return t._save; },
+    get save() { return t._progress._save; },
     get services() { return t._services; },
     applyPalette(tokens) { t.palette = tokens; },
     emitVibrate(on) { t._emit('settings:vibrate', { on }); },
     // `[WXG-T-363]` 买断门：拥有态只经本口子读 shell 的 `MetaState`（⛔ 本类不存副本）。
-    ownsSkin: t._ownsSkin,
-    ownsVfxTheme: t._ownsVfxTheme,
-    onSaveWritten: t._onSaveWritten,
+    ownsSkin: t._progress._ownsSkin,
+    ownsVfxTheme: t._progress._ownsVfxTheme,
+    onSaveWritten: t._progress._onSaveWritten,
   };
 }
 
@@ -239,22 +245,22 @@ export function buildFeedbackFxHost(t: CoreSystemsWiringTarget): FeedbackFxHost 
 export function buildBoardCameraHost(t: CoreSystemsWiringTarget): BoardCameraHost {
   return {
     get grid() { return t._grid; },
-    get layout() { return t._layout; },
+    get layout() { return t._play._layout; },
     get reduceMotion() { return t._settings.values.reduceMotion; },
     get playing() { return t._machine.current === 'playing'; },
     selectedColor() {
       // `[WXG-T-1148 S2]` 低倍智能门读当前选中色：优先托盘组色，其次 board 锚色。⛔ 与路由侧选色取同一判据。
-      if (t._tray.selectedSlot >= 0) return t._tray.selectedColor;
-      const a = t._boardSelected;
+      if (t._play._tray.selectedSlot >= 0) return t._play._tray.selectedColor;
+      const a = t._play._boardSelected;
       return a ? a.color : -1;
     },
     handleTap(x, y) { t._input.handleTap(x, y); },
     layoutChanged() { t._recomputeLayout(); },
     // [WXG-T-1173 · spec §3.6] 箭头腿直读锁存 picks（快照只写在带那几颗）。
-    idleHintCount() { return t._idleHintCount; },
+    idleHintCount() { return t._play._idleHintCount; },
     idleHintPick(i) { return t._idlePicks[i]!; },
     // `[WXG-T-1349 · spec §3.4]` 残局统一口径：全盘未归位需计入托盘持豆。
-    trayHoldingCount() { return t._tray.holdingCount; },
+    trayHoldingCount() { return t._play._tray.holdingCount; },
   };
 }
 
@@ -262,8 +268,8 @@ export function buildHudRouterHost(t: CoreSystemsWiringTarget): HudRouterHost {
   return {
     get board() { return t._board; },
     get hudDy() { return t._hudDy(); },
-    get mode() { return t._mode; }, // [WXG-T-1189] 禅意跳过道具卡/扩槽钮命中
-    get trayExpanded() { return t._tray.expanded; },
+    get mode() { return t._play._mode; }, // [WXG-T-1189] 禅意跳过道具卡/扩槽钮命中
+    get trayExpanded() { return t._play._tray.expanded; },
     // [WXG-T-1189] 禅意锁 12 槽 / 未配扩槽广告位 ⇒ 扩槽钮不可见/不可点（Q2=A 双保险触摸腿）。
     get trayCanExpand() { return t._trayCanExpand(); },
     sfx(clipId: string) { t._sfx(clipId); },
@@ -277,8 +283,8 @@ export function buildHudRouterHost(t: CoreSystemsWiringTarget): HudRouterHost {
     // 默认 `false` ⇒ 分支不可达）。⛔ 不在路由内重跑投影。
     get showLocateHint() { return t._snapshot.showLocateHint; },
     // `[WXG-T-1359 · spec §2.5/§3.1]` 道具栏可见门（真源 = `_powerupBarVisible`；隐藏期道具卡零误触）。
-    get powerupBarVisible() { return t._powerupBarVisible; },
-    get hourglassSlotEnabled() { return t._hourglassSlotEnabled; },
+    get powerupBarVisible() { return t._play._powerupBarVisible; },
+    get hourglassSlotEnabled() { return t._play._hourglassSlotEnabled; },
     requestHourglassFromHud() { t.requestHourglassFromHud(); },
   };
 }
@@ -286,11 +292,11 @@ export function buildHudRouterHost(t: CoreSystemsWiringTarget): HudRouterHost {
 export function buildBoardTapRouterHost(t: CoreSystemsWiringTarget): BoardTapRouterHost {
   return {
     get grid() { return t._grid; },
-    get tray() { return t._tray; },
-    get boardSelected() { return t._boardSelected; },
-    setBoardSelected(anchor: BoardAnchor | null) { t._boardSelected = anchor; },
+    get tray() { return t._play._tray; },
+    get boardSelected() { return t._play._boardSelected; },
+    setBoardSelected(anchor: BoardAnchor | null) { t._play._boardSelected = anchor; },
     get fx() { return t._fx; },
-    get mode() { return t._mode; },
+    get mode() { return t._play._mode; },
     emit(type, payload) { t._emit(type, payload); },
     checkConservation(op: string) { t._conservation.check(op); },
     completeStage() { t._completeStage(); },
@@ -303,7 +309,7 @@ export function buildBoardTapRouterHost(t: CoreSystemsWiringTarget): BoardTapRou
     retrieveSelectedGroup() { return t.retrieveSelectedGroup(); },
     // [WXG-T-1205 · spec §3.5] 已选中托盘槽再点 ⇒ 雷达定位（零玩法写入/计量/录制）。
     locateSelectedTrayTarget() { t.locateSelectedTrayTarget(); },
-    markConsumed() { t._consumedTap = true; },
+    markConsumed() { t._play._consumedTap = true; },
     armDenied(row: number, col: number) { t._armDeniedFx(row, col); },
     armSmartSelect(path: number, refRow: number, refCol: number, color: number) {
       t._armSmartSelect(path, refRow, refCol, color);
@@ -320,10 +326,10 @@ export function buildBoardTapRouterHost(t: CoreSystemsWiringTarget): BoardTapRou
     // `[WXG-T-1153 · TODO-FLOW-06]` 盘内直填退场门（直填 = 首次「体验盘内整片直填」完成）。
     // [WXG-T-1286 · spec §3.3] 同批回传动作拍锚点（末落格坐标 + 是否有飞行在途）。
     onDirectFillCompleted(placedCount: number, lastRow?: number, lastCol?: number, pushedFlight?: boolean) {
-      if (placedCount > 0) t._lastValidActionMs = t._runClockMs; // `[WXG-T-1351]` 盘内直填有效操作刷新
+      if (placedCount > 0) t._play._lastValidActionMs = t._play._runClockMs; // `[WXG-T-1351]` 盘内直填有效操作刷新
       if (placedCount > 0) t._castFreezeRemainingSec = 0; // `[WXG-T-1356 · I-5]` 有效操作即止短冻结
       t._onOnboardingDirectFill(placedCount);
-      if (placedCount > 0 && t._mode === 'normal' && lastRow !== undefined && lastCol !== undefined) {
+      if (placedCount > 0 && t._play._mode === 'normal' && lastRow !== undefined && lastCol !== undefined) {
         t._armPlaceActionBeat(lastRow, lastCol, t._fx.activeBatchId, pushedFlight === true, placedCount, true);
       }
     },
@@ -333,11 +339,11 @@ export function buildBoardTapRouterHost(t: CoreSystemsWiringTarget): BoardTapRou
 export function buildControlMapHost(t: CoreSystemsWiringTarget): ControlMapHost {
   return {
     get phase() { return t._machine.current; },
-    get mode() { return t._mode; },
+    get mode() { return t._play._mode; },
     get services() { return t._services; },
     get board() { return t._board; },
     get hudDy() { return t._hudDy(); },
-    get trayExpanded() { return t._tray.expanded; },
+    get trayExpanded() { return t._play._tray.expanded; },
     // [WXG-T-1189] 同 HudRouter 口径：禅意或未配广告位下扩槽钮热区与显隐一并失效。
     get trayCanExpand() { return t._trayCanExpand(); },
     get reviveAvailable() { return t._reviveAvailable(); },
@@ -345,10 +351,10 @@ export function buildControlMapHost(t: CoreSystemsWiringTarget): ControlMapHost 
     get calmOfferAvailable() { return t.calmOfferAvailable; },
     // `[WXG-T-1191]` 结算 2× 钮与回放钮的命中门（与视图 `clearReplayAvailable` 同口径，冻结表索引位）。
     get clearDoubleAvailable() { return t.clearDoubleAvailable; },
-    get replayAvailable() { return t._isReplayAvailable?.() ?? false; },
+    get replayAvailable() { return t._progress._isReplayAvailable?.() ?? false; },
     get levelCount() { return t._levels.length; },
-    get isLastLevel() { return t._levelIndex >= t._levels.length - 1; },
-    get isArcFinalLevel() { return t._isArcFinalIndex(t._levelIndex); },
+    get isLastLevel() { return t._play._levelIndex >= t._levels.length - 1; },
+    get isArcFinalLevel() { return t._isArcFinalIndex(t._play._levelIndex); },
     // `[WXG-T-923]` 命中已不依赖布局（按钮固定几何）⇒ 本层不再需要 finish 范围字段。
     get panel() { return t._panel; },
     get clearPanel() { return t._clearPanel; },
@@ -356,10 +362,10 @@ export function buildControlMapHost(t: CoreSystemsWiringTarget): ControlMapHost 
     get sprintSettle() { return t._sprintSettle; },
     get buyConfirmOpen() { return t._pendingBuy !== null; },
     get buyConfirmAdUsable() { return t._powerupCoord.buyConfirmAdUsable(); },
-    get hourglassSlotEnabled() { return t._hourglassSlotEnabled; },
-    get powerupBarVisible() { return t._powerupBarVisible; },
+    get hourglassSlotEnabled() { return t._play._hourglassSlotEnabled; },
+    get powerupBarVisible() { return t._play._powerupBarVisible; },
     // `[WXG-T-1222]` 包 3：放弃确认态（hitUi / pressedButton 走 hitFailConfirm 含右上叉）。
-    get failConfirming() { return t._failConfirming; },
+    get failConfirming() { return t._session._failConfirming; },
     get assistAdUsable() { return isPlacementAdUsable(t._services, BEADS_AD_PLACEMENTS.botAssist); },
     get showLocateHint() { return t._snapshot.showLocateHint; },
   };
@@ -367,12 +373,12 @@ export function buildControlMapHost(t: CoreSystemsWiringTarget): ControlMapHost 
 
 export function buildPanelRouterHost(t: CoreSystemsWiringTarget): PanelRouterHost {
   return {
-    get mode() { return t._mode; },
+    get mode() { return t._play._mode; },
     get reviveAvailable() { return t._reviveAvailable(); },
     // §3.5 v2.23（从容一局，WXG-T-1270）：失败面板透传资格门 + calm-retry 路由入口。
     get calmOfferAvailable() { return t.calmOfferAvailable; },
     retryLevelCalm() { t.retryLevel(true); },
-    get failConfirming() { return t._failConfirming; },
+    get failConfirming() { return t._session._failConfirming; },
     get assistAdUsable() { return isPlacementAdUsable(t._services, BEADS_AD_PLACEMENTS.botAssist); },
     get levelCount() { return t._levels.length; },
     // `[WXG-T-923]` 命中已不依赖布局（按钮固定几何）⇒ 本层不再需要 finish 范围字段。
@@ -389,14 +395,14 @@ export function buildPanelRouterHost(t: CoreSystemsWiringTarget): PanelRouterHos
     advanceAfterClear() { t._advanceAfterClear(); },
     startSprintRun() { t._startSprintRun(); },
     restartRun() { t.restartRun(); },
-    openMenu() { t._onMenuRequest?.(); }, // core-loop v2.3：go-menu 同通道（pause-settings §2.2 判例）
+    openMenu() { t._progress._onMenuRequest?.(); }, // core-loop v2.3：go-menu 同通道（pause-settings §2.2 判例）
     confirmExit() {
-      if (t._confirmAction === 'restart') t._resetLevelForArtifact();
-      else t._onMenuRequest?.();
+      if (t._session._confirmAction === 'restart') t._resetLevelForArtifact();
+      else t._progress._onMenuRequest?.();
     },
     closeFinish() { return t.closeFinish(); },
     enterNextArc() { return t.enterNextArc(); }, // [WXG-T-1321] FINISH 主钮「进入下一章」
-    openReplay() { t._onReplayRequest?.(); }, // EP15-S4：结算「回放」钮 → 壳层回放页
+    openReplay() { t._progress._onReplayRequest?.(); }, // EP15-S4：结算「回放」钮 → 壳层回放页
     applyPanelAction(action: PausePanelAction) { t._applyPanelAction(action); },
     share() { t._share(); },
     openLevelRank() { t.openLevelRank(); },
