@@ -177185,17 +177185,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f5a-beads-game-wiring-split/checklist.md",
-      "tokens": 672,
-      "lines": 33,
-      "sha256": "8593dd5df34754c36815f9b4ca9dfef8d6f424c04700abf7776f513d3246fd15",
+      "tokens": 1107,
+      "lines": 34,
+      "sha256": "c904fb81543ea5cb6c6b9c11401a1fa7a75873e2093e5a593b0093e4578a5d5f",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Wave F5a · `game/beads-game.ts` 构造装配体迁出 `wiring/` 装配器",
           "level": 1,
           "startLine": 1,
-          "endLine": 34,
-          "tokens": 647,
+          "endLine": 35,
+          "tokens": 1082,
           "summary": "关联：production/specs/beads-refactor-wave-f5a-beads-game-wirin",
           "keywords": [
             "game/beads-game.ts",
@@ -177210,9 +177210,9 @@
           "anchor": "§1 契约与白名单",
           "level": 2,
           "startLine": 5,
-          "endLine": 14,
-          "tokens": 242,
-          "summary": "[ ] 全部新增与修改严格落在 spec.md §4 硬白名单内（7 装配器 + 宿主 + 镜像 .ts + tasks",
+          "endLine": 15,
+          "tokens": 608,
+          "summary": "[x] 全部新增与修改严格落在 spec.md §4 硬白名单内（7 装配器 + 宿主 + 镜像 .ts + tasks",
           "keywords": [
             "§4",
             "spec",
@@ -177223,10 +177223,10 @@
         {
           "anchor": "§2 工程红线（L1–L5 与热路径零分配）",
           "level": 2,
-          "startLine": 15,
-          "endLine": 19,
+          "startLine": 16,
+          "endLine": 20,
           "tokens": 59,
-          "summary": "[ ] L1：未手工编辑、伪造或暂存 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑、伪造或暂存 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -177238,12 +177238,15 @@
         {
           "anchor": "§3 测试覆盖与全仓门禁",
           "level": 2,
-          "startLine": 20,
-          "endLine": 25,
-          "tokens": 100,
-          "summary": "[ ] 定向 10 套件全绿，ui-golden 15/15 零漂移",
+          "startLine": 21,
+          "endLine": 26,
+          "tokens": 169,
+          "summary": "[x] 定向 10 套件全绿（10 files / 211 passed / 1 存量 skipped），ui-gold",
           "keywords": [
-            "golden",
+            "files",
+            "passed",
+            "skipped",
+            "gold",
             "测试覆盖与全",
             "仓门禁"
           ]
@@ -177251,10 +177254,10 @@
         {
           "anchor": "§4 提交纪律",
           "level": 2,
-          "startLine": 26,
-          "endLine": 29,
+          "startLine": 27,
+          "endLine": 30,
           "tokens": 57,
-          "summary": "[ ] 未提前修改 production/TASKS.md 或 production/TASKS-DETAIL.md",
+          "summary": "[x] 未提前修改 production/TASKS.md 或 production/TASKS-DETAIL.md",
           "keywords": [
             "production",
             "TASKS",
@@ -177265,8 +177268,8 @@
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后由盲审端执行，执行端请留空勿勾）",
           "level": 2,
-          "startLine": 30,
-          "endLine": 34,
+          "startLine": 31,
+          "endLine": 35,
           "tokens": 89,
           "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
@@ -177545,7 +177548,7 @@
       "path": "production/specs/beads-refactor-wave-f5a-beads-game-wiring-split/tasks.md",
       "tokens": 1192,
       "lines": 45,
-      "sha256": "51e28b1b37f86d5a1210713336d5f32bacfec84f1a89ef301a9eccb0ddcb1213",
+      "sha256": "50a673e683f166faadcd640dbfb3d7ca9ebb4329b1f88005ff95f9a46168b431",
       "tier": "normal",
       "sections": [
         {
@@ -177586,7 +177589,7 @@
           "startLine": 16,
           "endLine": 37,
           "tokens": 574,
-          "summary": "[ ] Task 1: 拆出 7 个装配器并瘦身构造函数",
+          "summary": "[x] Task 1: 拆出 7 个装配器并瘦身构造函数",
           "keywords": [
             "Tasks",
             "Task"

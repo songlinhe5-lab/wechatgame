@@ -15,22 +15,22 @@
 
 ## Tasks
 
-- [ ] Task 1: 拆出 7 个装配器并瘦身构造函数
-  - [ ] SubTask 1.1: 新建前 3 个依赖对象装配器
+- [x] Task 1: 拆出 7 个装配器并瘦身构造函数
+  - [x] SubTask 1.1: 新建前 3 个依赖对象装配器
     - **目标文件**：`games/beads/src/game/beads-game/wiring/rank-snapshot-wiring.ts`、`core-systems-wiring.ts`、`input-powerup-crash-wiring.ts`
     - **具体改法**：按 spec §3.1 原区间搬迁；各文件自声明窄 `XxxWiringTarget`；`self.`/`this.` 改为 `t.`；只返回对象。
     - **验证命令**：`pnpm run typecheck`
-  - [ ] SubTask 1.2: 新建后 4 个协调器宿主面装配器
+  - [x] SubTask 1.2: 新建后 4 个协调器宿主面装配器
     - **目标文件**：`wiring/flow-panels-hosts.ts`、`board-step-hosts.ts`、`boot-state-hosts.ts`、`lifecycle-progression-hosts.ts`
     - **具体改法**：按 spec §3.1 原区间搬迁宿主面字面量；超限则再细分并登记。
     - **验证命令**：`pnpm run typecheck`
-  - [ ] SubTask 1.3: 瘦身 `beads-game.ts` 构造函数至 ≤120L，宿主 ≤2,120L / ≤35,000 tok
+  - [x] SubTask 1.3: 瘦身 `beads-game.ts` 构造函数至 ≤120L，宿主 ≤2,120L / ≤35,000 tok
     - **目标文件**：`games/beads/src/game/beads-game.ts`
     - **具体改法**：保留 L681–685 字段赋值；构造内一处 `const w = this as unknown as BeadsGameWiring`；按原顺序调用装配器并保留全部 `new Xxx` 赋值；补模块地图；`pnpm run framework:sync`。
     - **验证命令**：`pnpm run check:arch && pnpm run typecheck`
 
-- [ ] Task 2: 零改测试回归与全量门禁
-  - [ ] SubTask 2.1: 跑定向 10 套件与 `pnpm run verify`，勾选 `checklist.md` §1–§4（留空 §5）
+- [x] Task 2: 零改测试回归与全量门禁
+  - [x] SubTask 2.1: 跑定向 10 套件与 `pnpm run verify`，勾选 `checklist.md` §1–§4（留空 §5）
     - **目标文件**：`production/specs/beads-refactor-wave-f5a-beads-game-wiring-split/checklist.md`
     - **具体改法**：记录宿主/构造/7 装配器实测行数与 tok；提交前核 `git diff --cached --stat`。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/save-schema.test.ts tests/save-identity-boot.test.ts tests/bead-style-settings.test.ts tests/game-view-decoupling.test.ts tests/snapshot-shards.test.ts tests/skin-system.test.ts tests/in-level-snapshot.test.ts tests/board-tap-router.test.ts tests/flow-hint-ui.test.ts tests/ui-golden.test.ts && pnpm run verify`

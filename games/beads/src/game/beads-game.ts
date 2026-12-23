@@ -49,6 +49,7 @@
  *  - `boot-setup-coordinator.ts`   启动订阅与关卡装配域（BOOT 路由 / 订阅 / 复位 / 装配 / 连击动作拍）。
  *  - `lifecycle-debug-coordinator.ts` 生命周期与调试域（init / update / 采样 / 调试投影 / 前后台 / dispose）。
  *  - `progression-guide-coordinator.ts` 进度与引导域（云合并注水 / 心流注入 / 局内引导门 / 试用珠面）。
+ *  - `wiring/`                   构造装配体（WXG-T-1408 F5a：7 个装配器 + 各自窄宿主接口，⛔ 反引宿主）。
  *  投影之外另有**组装层** `../ui/play-binding.ts`（WXG-T-420 T9）：快照 → `buildBeadsView` 的
  *  绑定在此，`game/` 不再运行时引 `view/`。留在本类：落子持久化（`_persistProgress`）、
  *  命中几何与组合派发、身份账镜像注水（`_hydrateLedgerMirrors`，静态门约束）。
@@ -69,7 +70,7 @@ import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../config/ad-placement
 // `[WXG-T-1222]` 包 3：fail / 购买确认弹窗 Q 弹入场时长（与面板族同源）。
 import { PANEL_IN_MS } from '../config/tuning.js';
 
-import { ASSIST_AD_DAILY_LIMIT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_TRAY_LAND, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL, AUDIO_TRAY_LAND_FIRST_RATE, AUDIO_TRAY_LAND_LAST_RATE, AUDIO_TRAY_LAND_MIN_INTERVAL, DEFAULT_TUNING, DESIGN_W, IDLE_HINT_DELAY_MS, IMPACT_TIER_BIG_MIN, IRON_STAGE1_MS, SMART_URGENT_FREE_SLOTS, TRAY_BASE_SLOTS, TRAY_COLS, trayLayout, flowComboMultiplierForTier, flowComboTierForStreak, gridLayoutFor, hitGridCell, liveDesignHeight, placeCadenceForBatch, placeVolumeForRate, trayPreviewFits, type AllPowerupType, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupLevel, type PowerupType, validatedSprintTime } from '../config/tuning.js';
+import { ASSIST_AD_DAILY_LIMIT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_DENIED, AUDIO_CLIP_UI_TAP, DEFAULT_TUNING, DESIGN_W, IDLE_HINT_DELAY_MS, TRAY_BASE_SLOTS, TRAY_COLS, trayLayout, gridLayoutFor, hitGridCell, liveDesignHeight, trayPreviewFits, type AllPowerupType, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupLevel, type PowerupType, validatedSprintTime } from '../config/tuning.js';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices.js';
 
 import { LEVELS, levelIdentityKeys, validateBeadsLevel, type BeadsLevelRaw } from '../config/levels.js';
@@ -79,7 +80,6 @@ import { Tray } from '../entities/tray.js';
 import {
   PowerupSystem,
   type PowerupInputs,
-  type PowerupOutcome,
 } from '../systems/powerups.js';
 import { defaultPowerupLevels, type PowerupLevels } from '../systems/powerup-upgrade.js';
 
@@ -97,7 +97,6 @@ import { SprintTracker } from '../systems/sprint.js';
 import { PausePanel, type PausePanelAction } from '../systems/pause-panel.js';
 import {
     RankPanel,
-    rankTheme,
     type RankPanelAction,
     type RankPanelView,
 } from '../systems/rank-panel.js';
@@ -128,11 +127,11 @@ import { BoardTapRouter, type BoardAnchor } from './beads-game/board-tap-router.
 import { ControlMap } from './beads-game/control-map.js';
 import { SolverFxController } from './beads-game/solver-fx-queue.js';
 import { PowerupCoordinator } from './beads-game/powerup-coordinator.js';
-import { BootSetupCoordinator, type BootSetupCoordinatorHost } from './beads-game/boot-setup-coordinator.js';
-import { LifecycleDebugCoordinator, type LifecycleDebugCoordinatorHost } from './beads-game/lifecycle-debug-coordinator.js';
-import { ProgressionGuideCoordinator, type ProgressionGuideCoordinatorHost } from './beads-game/progression-guide-coordinator.js';
+import { BootSetupCoordinator } from './beads-game/boot-setup-coordinator.js';
+import { LifecycleDebugCoordinator } from './beads-game/lifecycle-debug-coordinator.js';
+import { ProgressionGuideCoordinator } from './beads-game/progression-guide-coordinator.js';
 import { buildBeadsStateMachine, type StateMachineBuilderHost } from './beads-game/state-machine-builder.js';
-import { RunFlowCoordinator, type FlowAdKind } from './beads-game/run-flow-coordinator.js';
+import { RunFlowCoordinator } from './beads-game/run-flow-coordinator.js';
 import { PanelsRankAdCoordinator, type AdFlowKind } from './beads-game/panels-rank-ad-coordinator.js';
 import { BoardInteractionCoordinator } from './beads-game/board-interaction-coordinator.js';
 import { StepHintCoordinator } from './beads-game/step-hint-coordinator.js';
@@ -182,14 +181,16 @@ class ProgressiveControlMap extends ControlMap {
     return merged;
   }
 }
-import { attachAudioCues, hapticKindForMaterial, requestRewardedAd } from './beads-game/effects-dispatch.js';
-import {
-  applyMaterialAudioRate,
-  applyMaterialVolume,
-  hapticForBatchImpact,
-  resolveBeadMaterialFeedback,
-} from '../config/bead-material-feedback.js';
+import { hapticKindForMaterial } from './beads-game/effects-dispatch.js';
 import { projectSnapshot, type SnapshotSource } from './beads-game/snapshot-projection.js';
+import { buildRankPanelOptions, buildSnapshotSource, type RankSnapshotWiringTarget } from './beads-game/wiring/rank-snapshot-wiring.js';
+import { buildSolverFxHost, buildGameSettingsHost, buildFeedbackFxHost, buildBoardCameraHost, buildHudRouterHost, buildBoardTapRouterHost, buildControlMapHost, buildPanelRouterHost, type CoreSystemsWiringTarget } from './beads-game/wiring/core-systems-wiring.js';
+import { buildInputRouterHost, buildBeadConservationHost, buildPowerupCoordinatorHost, buildCrashSnapshotHost, type InputPowerupCrashWiringTarget } from './beads-game/wiring/input-powerup-crash-wiring.js';
+import { buildRunFlowHost, buildPanelsRankAdHost, type FlowPanelsWiringTarget } from './beads-game/wiring/flow-panels-hosts.js';
+import { buildBoardInteractionHost, buildStepHintHost, type BoardStepWiringTarget } from './beads-game/wiring/board-step-hosts.js';
+import { buildStateMachineHost, buildBootSetupHost, type BootStateWiringTarget } from './beads-game/wiring/boot-state-hosts.js';
+import { buildLifecycleHost, buildProgressionHost, type LifecycleProgressionWiringTarget } from './beads-game/wiring/lifecycle-progression-hosts.js';
+type BeadsGameWiring = RankSnapshotWiringTarget & CoreSystemsWiringTarget & InputPowerupCrashWiringTarget & FlowPanelsWiringTarget & BoardStepWiringTarget & BootStateWiringTarget & LifecycleProgressionWiringTarget;
 
 /**
  * 公共契约类型（事件表 `BeadsEvents` + 构造选项 `BeadsGameOptions`）已抽至
@@ -683,16 +684,10 @@ export class BeadsGame {
     this.tuning = options.tuning ?? DEFAULT_TUNING;
     // EP12-S8：默认肤 tokens 直引 DEFAULT_PALETTE ⇒ 不传 options.palette 时渲染逐字节不变。
     this.palette = options.palette ?? DEFAULT_SKIN.tokens;
-    this._rankPanel = new RankPanel({
-      theme: rankTheme(this.palette),
-      openSettings: () => {
-        void this._openRankSettings();
-      },
-      // `[WXG-T-1190]` 注入每日能力 ⇒ 总榜/今日挑战双 Tab（key = 当日键，弹窗/结算共用）。
-      // `[T-Fix-03]` 每日局内优先开局快照 `_dailyDateKey`（跨午夜不变），局外回落壳层同步键。
-      dailyDateKey: () =>
-        this._dailyDateKey !== '' ? this._dailyDateKey : (this._menuDailyDateKey ?? ''),
-    });
+    // F5a：构造装配体已迁出 `beads-game/wiring/`；唯一一处类型擦除（窄接口交集）。
+    void BeadsGame.__f5aWiringAnchor; // 仅编译期引用锚，零调用
+    const w = this as unknown as BeadsGameWiring;
+    this._rankPanel = new RankPanel(buildRankPanelOptions(w));
     this._saveKey = options.saveKey ?? SAVE_KEY;
     this._levels = options.levels ?? LEVELS;
     this._noBootAssembly = options.noBootAssembly ?? false;
@@ -740,878 +735,33 @@ export class BeadsGame {
 
     this._snapshot = createSnapshot(this.tuning);
     // 协作类的只读宿主视图：getter 惰性读，换关重建 grid/tray 后仍取到最新引用。
-    const self = this;
-    // 快照投影宿主（WXG-T-420 T6）：逐字段 getter 回指 `self._X`，构造一次、逐帧只读不建。
-    // `hudDy` / `onboardingEnabled` 分别桥接方法 `self._hudDy()` 与静态 `BeadsGame.ONBOARDING_ENABLED`。
-    this._snapshotSource = {
-      get machine() { return self._machine; },
-      // `[WXG-T-1206 · beads-flow-hint-ui §3.3]` 寻珠钮冷却剩余 ms（投影归一 0..1）。
-      get locateHintCooldownMs() { return self._locateCooldownMs; },
-      // `[WXG-T-1349 · spec §3.4]` 流改器寻珠腿 + 告急闩锁 + 提示强度档（只读投影源）。
-      get flowLocateEnabled() { return self._flowModifiers.locateEnabled; },
-      get flowLocateCooldownMs() { return self._flowModifiers.locateCooldownMs; },
-      // `[WXG-T-1351]` Wave 2-B 视图只读投影源（学徒阶 / 当前局内引导位 / 道具栏可见门）。
-      get apprenticeRank() { return self._apprenticeRank; },
-      get activeInRunGuideId() { return self._inRunGuideGate.activeGuideId; },
-      get powerupBarVisible() { return self._powerupBarVisible; },
-      get urgentVisual() { return self._urgentVisual; },
-      get hintStyleTier() {
-        // `[T-Fix-04 · spec §3.4]` 个人档为 `'B'` 或 **告急 / 濒满槽 / 残局** 任一命中 ⇒ 动态升 `'B'`；
-        // 残局口径同 `remainingUnplaced`（`grid.misplacedCount + tray.holdingCount`）。标量比较零分配。
-        const unplaced = self._unplacedTotal();
-        return self._flowModifiers.hintStyleTier === 'B'
-          || self._urgentVisual
-          || self._tray.freeCount <= SMART_URGENT_FREE_SLOTS
-          || (unplaced > 0 && unplaced <= self._flowModifiers.idleEndgameMaxUnplaced)
-          ? 'B'
-          : 'A';
-      },
-      get mode() { return self._mode; },
-      // §3.5/§3.7 v2.23（从容一局，WXG-T-1270）：本局从容标 + 失败面板资格门（只读投影源）。
-      get calmMode() { return self._calmMode; },
-      // `[WXG-T-1230]` 归位连击峰值（只读投影源；panel 片按模式收口后写 `clearMaxCombo`）。
-      get maxPlaceCombo() { return self._maxPlaceCombo; },
-      // `[WXG-T-1315]` 连击奖励总加时（只读投影源；panel 片按模式收口后写 `clearComboBonusSec`）。
-      get comboBonusSec() { return self._comboBonusSec; },
-      get calmOfferAvailable() { return self.calmOfferAvailable; },
-      get assist() { return self._assist; },
-      // `[WXG-T-1248]` 托管激励日限余量（getter 惰性读，句柄注入后即生效）。
-      get assistAdsLeft() { return self.assistAdsLeft; },
-      get assistAdUsable() { return isPlacementAdUsable(self._services, BEADS_AD_PLACEMENTS.botAssist); },
-      get replayAvailable() { return self._isReplayAvailable?.() ?? false; },
-      get lastSettleScore() { return self._lastSettleScore; }, // [WXG-T-1190] daily 品质分投影源
-      // `[WXG-T-1291 · spec §3.4]` 普通关心流四阶连击（mode 收口投影源；非 normal 中性值）。
-      get flowComboStreak() { return self._mode === 'normal' ? self._placeStreak : 0; },
-      get flowComboTier() {
-        return self._mode === 'normal' ? flowComboTierForStreak(self._placeStreak) : 0;
-      },
-      get flowComboMultiplier() {
-        return self._mode === 'normal' ? flowComboMultiplierForTier(flowComboTierForStreak(self._placeStreak)) : 1;
-      },
-      get flowComboWindowRatio() {
-        return self._mode === 'normal' && self._placeWindowMax > 0
-          ? Math.max(0, Math.min(1, self._placeWindow / self._placeWindowMax))
-          : 0;
-      },
-      get clearIsNewBest() { return self._clearIsNewBest; },
-      get clearDifficultyMul() { return self._clearDifficultyMul; },
-      get clearPanelAgeMs() { return self._clearPanelAgeMs; },
-      get reviveAdUsable() { return self._reviveAdUsable(); },
-      get levelIndex() { return self._levelIndex; },
-      get levels() { return self._levels; },
-      get stageIndex() { return self._stageIndex; },
-      get starsByLevel() { return self._starsByLevel; },
-      // `[WXG-T-1320]` 每关历史最好得分（通关画面得分列投影源；读存档 getter 直透）。
-      settleBestForLevel(index: number) { return self.settleBestForLevel(index); },
-      get finishNextArcOpen() { return self._finishNextArcOpen; }, // [WXG-T-1321] FINISH 主钮门票档
-      get timer() { return self._timer; },
-      get grid() { return self._grid; },
-      get layout() { return self._layout; },
-      get board() { return self._board; },
-      get tray() { return self._tray; },
-      get trayCanExpand() { return self._trayCanExpand(); },
-      get trayExpandFree() { return self._trayExpandFree(); },
-      get powerups() { return self._powerups; },
-      get powerupAdUsable() {
-        return isPlacementAdUsable(self._services, BEADS_AD_PLACEMENTS.powerupWindow)
-          || isPlacementAdUsable(self._services, BEADS_AD_PLACEMENTS.powerupRandom)
-          || isPlacementAdUsable(self._services, BEADS_AD_PLACEMENTS.powerupTray);
-      },
-      get powerupHint() { return self._powerupHint; },
-      get pendingBuy() { return self._pendingBuy; },
-      get buyConfirmAdUsable() { return self._powerupCoord.buyConfirmAdUsable(); },
-      get powerupBalance() { return self._getPowerupBalance?.() ?? 0; },
-      get powerupInventory() { return self._getPowerupInventory?.() ?? null; },
-      get powerupInventoryMode() { return self._getPowerupInventory !== undefined; },
-      // `[WXG-T-1362]` 四型道具等级只读投影源（真源 = 本类 `_powerupLevels`）。
-      get powerupLevels() { return self._powerupLevels; },
-      get clearPanel() { return self._clearPanel; },
-      get finishPanel() { return self._finishPanel; },
-      get sprintSettle() { return self._sprintSettle; },
-      get sprint() { return self._sprint; },
-      get panel() { return self._panel; },
-      get settings() { return self._settings; },
-      get fx() { return self._fx; },
-      get input() { return self._input; },
-      get solverFx() { return self._solverFx.current; },
-      get boardSelected() { return self._boardSelected; },
-      get clearCoins() { return self._clearCoins; },
-      // `[WXG-T-1191]` 2× 领豆钮与试用珠面投影源（真源 getter 回指本类，⛔ 第二份状态）。
-      get clearDoubleAvailable() { return self.clearDoubleAvailable; },
-      get clearDoubled() { return self._clearDoubled; },
-      get activeBeadStyle() { return self.activeBeadStyle; },
-      get clearElapsed() { return self._clearElapsed; },
-      // `[WXG-T-1231]` 匠人订单结算态投影源（真源字段回指本类，⛔ 第二份状态）。
-      get clearArtisanOrderTitle() { return self._clearArtisanOrderTitle; },
-      get clearArtisanOrderFirst() { return self._clearArtisanOrderFirst; },
-      get clearApprenticeUnlockLine() { return self._clearApprenticeUnlockLine; },
-      get clearNextTeaserLine() { return self._clearNextTeaserLine; },
-      get clearSkinsShortcutVisible() { return self._clearSkinsShortcutVisible; },
-      get clearPostcardShareVisible() { return self._clearPostcardShareVisible; },
-      get lastStars() { return self._lastStars; },
-      get pressedButton() { return self._pressedButton; },
-      get sprintBestScore() { return self._sprintBestScore; },
-      get isNewBest() { return self._isNewBest; },
-      get debugOutlines() { return self._debugOutlines; },
-      get debugPlaytest() { return self._debugPlaytest; },
-      // `[WXG-T-1119]` 双保险：即使 `_debugFlags` 因故残留，覆层关掉时快照也恒 0（release 零分支）。
-      get debugFlags() { return self._settings.values.debugInfo ? self._debugFlags : 0; },
-      get frameMs() { return self._frameMs; },
-      get hudDy() { return self._hudDy(); },
-      get safeTop() { return self._safeTop; },
-      get capsuleBottom() { return self._capsuleBottom; },
-      get safeBottom() { return self._safeBottom; },
-      get bootErrors() { return self._bootErrors; },
-      get reviveCount() { return self._reviveCount; },
-      get watchingAd() { return self._watchingAd; },
-      get failHint() { return self._failHint; },
-      get failConfirming() { return self._failConfirming; },
-      get beadLod() { return self._beadLod; },
-      get onboardDone() { return self._onboardDone; },
-      // `[WXG-T-1153 · TODO-FLOW-06]` 首关触发门：严格限定第 1 关（生产 `id === 1`），
-      // 使 `simpleTestLevel()`（id 90/91）等测试关默认零受扰。
-      get onboardingLevelEligible() { return self._levelIndex === 0 && (self._levels[0]?.id === 1); },
-      get trayFullRejected() { return self._trayFullRejected; },
-      // `[WXG-T-1173]` 闲置提示锁存只读面（持有在本类；投影逐帧只抄「在带」结果）。
-      get idleHintCount() { return self._idleHintCount; },
-      get idleHintPicks() { return self._idlePicks; },
-      get onboardingEnabled() { return BeadsGame.ONBOARDING_ENABLED; },
-      get finishLevelCount() { return self._finishRowCount(); },
-      // `[WXG-T-923]` 通关画面范围分档：首行关号 + 是否全部通关（标题/总览口径同源）。
-      get finishFirstLevel() { return self._finishFirstLevel(); },
-      get finishAllClear() { return self._finishAllClear; },
-      get isArcFinalLevel() { return self._isArcFinalIndex(self._levelIndex); },
-      // `[WXG-T-432]` 好友榜面板只读视图（投影入口落 `snapshot-projection`）。
-      get rankPanel() { return self._rankPanel; },
-      // `[WXG-T-1222]` 包 3：fail / 购买确认 Q 弹时钟（模版动效相位投影源）。
-      get failModal() { return self._failModal; },
-      get buyConfirmModal() { return self._buyConfirmModal; },
-      // `[WXG-T-1356 · spec §2.4-6]` 沙漏 / 演出短冻结只读投影源（真源在本类；视图消费归 Wave 3-B）。
-      get hourglassFreezeRemainingSec() { return self._freezeRemainingSec; },
-      get hourglassFreezeTotalSec() { return self._freezeTotalSec; },
-      get hourglassUsedThisLevel() { return self._powerups.hourglassUsedThisLevel; },
-      get hourglassSlotEnabled() { return self._hourglassSlotEnabled; },
-      get castFreezeActive() { return self._castFreezeRemainingSec > 0; },
-      // `[WXG-T-1358 · spec §2.4]` 轨道二【灵光心流 A′】只读投影源（daily/sprint/zen 恒 false 收口）。
-      get flowAuraActive() { return self._mode === 'normal' && self._flowAuraArmed; },
-      get flowAuraGraduated() { return self._mode === 'normal' && self._flowAuraArmed && self._apprenticeRank >= 4; },
-    };
-    this._solverFx = new SolverFxController({
-      get phase() { return self._machine.current; },
-      get mode() { return self._mode; },
-      solveMisplaced(row, col, fx, step) { return self._powerupCoord.solveMisplaced(row, col, fx, step); },
-      isGridComplete() { return self._grid.isComplete(); },
-      completeStage() { self._completeStage(); },
-      transitionToClear() { self._machine.transition('level-clear'); },
-    });
-    this._settings = new GameSettings({
-      get save() { return self._save; },
-      get services() { return self._services; },
-      applyPalette(tokens) { self.palette = tokens; },
-      emitVibrate(on) { self._emit('settings:vibrate', { on }); },
-      // `[WXG-T-363]` 买断门：拥有态只经本口子读 shell 的 `MetaState`（⛔ 本类不存副本）。
-      ownsSkin: this._ownsSkin,
-      ownsVfxTheme: this._ownsVfxTheme,
-      onSaveWritten: this._onSaveWritten,
-    });
-    this._fx = new FeedbackFx({
-      get playing() { return self._machine.current === 'playing'; },
-      get reduceMotion() { return self._settings.values.reduceMotion; },
-      // [WXG-T-1147 · TODO-FLOW-02] 触底拍：声跟真实触底帧（五声音阶变调 + 0.035 抽稀地板），
-      // 触觉跟节拍（首拍 / 每 2 颗 / 末拍 light）。
-      // `[WXG-T-1154 · P0-3]` 末珠拍 `minInterval: 0` 强制放行 ⇒ 末音严格卡在末珠触底帧。
-      // `[WXG-T-1167 · TODO-AV-04]` 实时读 `beadStyle`：倍频/音量按材质表调制（同局切换
-      // 下一拍即生效）；触觉改由 `hapticForBatchImpact` 按批规模阶梯升格（大批末拍 `medium`，
-      // ⛔ 绝不 `heavy`）与材质步幅驱动（`facet-4` 小/中批 ⇒ 逐字等价旧 `vibrate` 节拍，S4①）。
-      // ⛔ 禁对象 spread 构造 opts（check:es5spread）。
-      placeBeat(rate, _vibrate, lastInBatch, order, batchSize) {
-        const profile = resolveBeadMaterialFeedback(self._settings.values.beadStyle);
-        // [WXG-T-1194 · v2.17] 高音等响度微减益：随 rate 升高 volume 单调不增
-        // （`placeVolumeForRate(finalRate)`），材质音量乘子叠乘后经 `applyMaterialVolume` 钳位。
-        // [WXG-T-1286 · v2.24] 大批末拍叠 `AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL`（1.12）重音，
-        // 经 `applyMaterialVolume` 钳 `[0.5, 1.0]` 防爆音；抽稀地板改自适应
-        // `placeCadenceForBatch(batchSize).minIntervalSec`（末拍仍 `0` 强制放行）。
-        const finalRate = applyMaterialAudioRate(rate, profile.place.rateMul);
-        const size = batchSize ?? 1;
-        const lastAccent =
-          lastInBatch === true && size >= IMPACT_TIER_BIG_MIN ? AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL : 1;
-        self._sfx(AUDIO_CLIP_PLACE, {
-          rate: finalRate,
-          minInterval: lastInBatch ? 0 : placeCadenceForBatch(size).minIntervalSec,
-          volume: applyMaterialVolume(
-            profile.place.volumeMul * placeVolumeForRate(finalRate) * lastAccent,
-          ),
-        });
-        const kind = hapticForBatchImpact(order ?? 0, lastInBatch === true, batchSize ?? 1, profile);
-        if (kind !== null) self._emit('haptic:trigger', { kind });
-      },
-      // [WXG-T-1165 · TODO-AV-02] 单色齐备引爆帧：专属 `sfx_color_complete`（Fmaj9 马林巴，
-      // ⛔ 不再复用 `combo_t3`）+ medium 触觉。
-      colorCueClimax() {
-        self._sfx(AUDIO_CLIP_COLOR_COMPLETE);
-        self._emit('haptic:trigger', { kind: 'medium' });
-      },
-      // [WXG-T-1164 · TODO-AV-01] 烫熨三段落点：段1 起播 = 相机复位补间；段2 起点 = 热烫音；
-      // 段2 终点/快进 = "叮" + success 震动。
-      // [WXG-T-1165 · TODO-AV-02] 热烫音转正 = 专用 `sfx_iron_steam` 原速（旧借
-      // `sfx_dissolve@0.65` 在 200ms 上限下仅 ≈308ms 提前断尾，已撤）。
-      onWaveBegin() {
-        self._board.tweenToFit(IRON_STAGE1_MS);
-      },
-      onIronSteam() {
-        self._sfx(AUDIO_CLIP_IRON_STEAM);
-      },
-      onIronDing() {
-        self._sfx(AUDIO_CLIP_CLEAR);
-        self._emit('haptic:trigger', { kind: 'success' });
-      },
-      // [WXG-T-1286 · spec §3.3] 末珠真实触底帧引爆待点火动作拍连击（与触底拍/冲击环同帧）。
-      onPlaceBatchLanded(batchId, row, col) {
-        self._onPlaceBatchLanded(batchId, row, col);
-      },
-      // `[WXG-T-1290 · spec §3.3]` 取回触槽拍 `sfx_tray_land`（与落子音阶 `placeBeat` 硬隔离，
-      // ⛔ 不碰音阶基准）。首颗 `AUDIO_TRAY_LAND_FIRST_RATE`（0.98）允许 40ms 地板限流，
-      // 末颗 `AUDIO_TRAY_LAND_LAST_RATE`（1.04）透传 `minInterval: 0` 强放行卡末珠触底帧。
-      // ⛔ 禁对象 spread 构造 opts（check:es5spread）。
-      trayLandBeat(lastInBatch) {
-        const profile = resolveBeadMaterialFeedback(self._settings.values.beadStyle);
-        self._sfx(AUDIO_CLIP_TRAY_LAND, {
-          rate: applyMaterialAudioRate(
-            lastInBatch ? AUDIO_TRAY_LAND_LAST_RATE : AUDIO_TRAY_LAND_FIRST_RATE,
-            profile.place.rateMul,
-          ),
-          volume: applyMaterialVolume(profile.place.volumeMul),
-          minInterval: lastInBatch ? 0 : AUDIO_TRAY_LAND_MIN_INTERVAL,
-        });
-      },
-      // `[WXG-T-1291 · spec §3.5-7]` 飞钟到达闹钟帧：广播到达事件（effects-dispatch 派发真采样 + light 触觉）。
-      onTimeBonusFlyArrived() {
-        self._emit('timer:bonus-arrived', {});
-      },
-    });
-    this._board = new BoardCameraController({
-      get grid() { return self._grid; },
-      get layout() { return self._layout; },
-      get reduceMotion() { return self._settings.values.reduceMotion; },
-      get playing() { return self._machine.current === 'playing'; },
-      selectedColor() {
-        // `[WXG-T-1148 S2]` 低倍智能门读当前选中色：优先托盘组色，其次 board 锚色。⛔ 与路由侧选色取同一判据。
-        if (self._tray.selectedSlot >= 0) return self._tray.selectedColor;
-        const a = self._boardSelected;
-        return a ? a.color : -1;
-      },
-      handleTap(x, y) { self._input.handleTap(x, y); },
-      layoutChanged() { self._recomputeLayout(); },
-      // [WXG-T-1173 · spec §3.6] 箭头腿直读锁存 picks（快照只写在带那几颗）。
-      idleHintCount() { return self._idleHintCount; },
-      idleHintPick(i) { return self._idlePicks[i]!; },
-      // `[WXG-T-1349 · spec §3.4]` 残局统一口径：全盘未归位需计入托盘持豆。
-      trayHoldingCount() { return self._tray.holdingCount; },
-    });
-    this._hud = new HudRouter({
-      get board() { return self._board; },
-      get hudDy() { return self._hudDy(); },
-      get mode() { return self._mode; }, // [WXG-T-1189] 禅意跳过道具卡/扩槽钮命中
-      get trayExpanded() { return self._tray.expanded; },
-      // [WXG-T-1189] 禅意锁 12 槽 / 未配扩槽广告位 ⇒ 扩槽钮不可见/不可点（Q2=A 双保险触摸腿）。
-      get trayCanExpand() { return self._trayCanExpand(); },
-      sfx(clipId: string) { self._sfx(clipId); },
-      pauseManual() { self._requestPause('manual'); },
-      takeOverFromBot() { return self.takeOverFromBot(); },
-      usePowerup(type: PowerupType) { self.usePowerup(type); },
-      requestExpand() { self.requestTrayExpand(); },
-      // `[WXG-T-1206]` 免费「寻珠指路」：托管接管已在 route 内先行判定。
-      triggerLocateHint() { return self.triggerLocateHint(); },
-      // `[WXG-T-1349 · spec §3.5]` 钮可见门直读快照常驻面（同帧 `_syncSnapshot` 已投影；
-      // 默认 `false` ⇒ 分支不可达）。⛔ 不在路由内重跑投影。
-      get showLocateHint() { return self._snapshot.showLocateHint; },
-      // `[WXG-T-1359 · spec §2.5/§3.1]` 道具栏可见门（真源 = `_powerupBarVisible`；隐藏期道具卡零误触）。
-      get powerupBarVisible() { return self._powerupBarVisible; },
-      get hourglassSlotEnabled() { return self._hourglassSlotEnabled; },
-      requestHourglassFromHud() { self.requestHourglassFromHud(); },
-    });
-    this._boardTaps = new BoardTapRouter({
-      get grid() { return self._grid; },
-      get tray() { return self._tray; },
-      get boardSelected() { return self._boardSelected; },
-      setBoardSelected(anchor: BoardAnchor | null) { self._boardSelected = anchor; },
-      get fx() { return self._fx; },
-      get mode() { return self._mode; },
-      emit(type, payload) { self._emit(type, payload); },
-      checkConservation(op: string) { self._conservation.check(op); },
-      completeStage() { self._completeStage(); },
-      requestLevelClear() { self._machine.transition('level-clear'); },
-      countAction(ok: boolean) { return self._countAction(ok); },
-      reportCommand(type, args) { self._reportCommand(type, args); },
-      placeSelected(row: number, col: number) { return self._placeSelected(row, col); },
-      selectTraySlot(slot: number) { return self.selectTraySlot(slot); },
-      selectBoardBead(row: number, col: number) { return self.selectBoardBead(row, col); },
-      retrieveSelectedGroup() { return self.retrieveSelectedGroup(); },
-      // [WXG-T-1205 · spec §3.5] 已选中托盘槽再点 ⇒ 雷达定位（零玩法写入/计量/录制）。
-      locateSelectedTrayTarget() { self.locateSelectedTrayTarget(); },
-      markConsumed() { self._consumedTap = true; },
-      armDenied(row: number, col: number) { self._armDeniedFx(row, col); },
-      armSmartSelect(path: number, refRow: number, refCol: number, color: number) {
-        self._armSmartSelect(path, refRow, refCol, color);
-      },
-      hasEmptyOfColor(color: number) { return self._hasEmptyOfColor(color); },
-      armDirectFillHintForColor(color: number, row: number, col: number) {
-        self._armDirectFillHintForColor(color, row, col);
-      },
-      triggerTrayFullAlert() { self._triggerTrayFullAlert(); },
-      // `[WXG-T-1349 · spec §3.6]` 出错/盲点轻提示计数腿 + 点 `void` 空白取消选中（宿主侧唯一实现）。
-      noteWrongTap() { self._noteWrongTap(); },
-      noteBlindTap() { self._noteBlindTap(); },
-      cancelSelectionOnVoid(tapX?: number, tapY?: number) { return self._cancelSelectionOnVoid(tapX, tapY); },
-      // `[WXG-T-1153 · TODO-FLOW-06]` 盘内直填退场门（直填 = 首次「体验盘内整片直填」完成）。
-      // [WXG-T-1286 · spec §3.3] 同批回传动作拍锚点（末落格坐标 + 是否有飞行在途）。
-      onDirectFillCompleted(placedCount: number, lastRow?: number, lastCol?: number, pushedFlight?: boolean) {
-        if (placedCount > 0) self._lastValidActionMs = self._runClockMs; // `[WXG-T-1351]` 盘内直填有效操作刷新
-        if (placedCount > 0) self._castFreezeRemainingSec = 0; // `[WXG-T-1356 · I-5]` 有效操作即止短冻结
-        self._onOnboardingDirectFill(placedCount);
-        if (placedCount > 0 && self._mode === 'normal' && lastRow !== undefined && lastCol !== undefined) {
-          self._armPlaceActionBeat(lastRow, lastCol, self._fx.activeBatchId, pushedFlight === true, placedCount, true);
-        }
-      },
-    });
-    this._controls = new ProgressiveControlMap({
-      get phase() { return self._machine.current; },
-      get mode() { return self._mode; },
-      get services() { return self._services; },
-      get board() { return self._board; },
-      get hudDy() { return self._hudDy(); },
-      get trayExpanded() { return self._tray.expanded; },
-      // [WXG-T-1189] 同 HudRouter 口径：禅意或未配广告位下扩槽钮热区与显隐一并失效。
-      get trayCanExpand() { return self._trayCanExpand(); },
-      get reviveAvailable() { return self._reviveAvailable(); },
-      // §3.5 v2.23（从容一局，WXG-T-1270）：失败面板「从容一局」钮命中门（与视图同源）。
-      get calmOfferAvailable() { return self.calmOfferAvailable; },
-      // `[WXG-T-1191]` 结算 2× 钮与回放钮的命中门（与视图 `clearReplayAvailable` 同口径，冻结表索引位）。
-      get clearDoubleAvailable() { return self.clearDoubleAvailable; },
-      get replayAvailable() { return self._isReplayAvailable?.() ?? false; },
-      get levelCount() { return self._levels.length; },
-      get isLastLevel() { return self._levelIndex >= self._levels.length - 1; },
-      get isArcFinalLevel() { return self._isArcFinalIndex(self._levelIndex); },
-      // `[WXG-T-923]` 命中已不依赖布局（按钮固定几何）⇒ 本层不再需要 finish 范围字段。
-      get panel() { return self._panel; },
-      get clearPanel() { return self._clearPanel; },
-      get finishPanel() { return self._finishPanel; },
-      get sprintSettle() { return self._sprintSettle; },
-      get buyConfirmOpen() { return self._pendingBuy !== null; },
-      get buyConfirmAdUsable() { return self._powerupCoord.buyConfirmAdUsable(); },
-      get hourglassSlotEnabled() { return self._hourglassSlotEnabled; },
-      get powerupBarVisible() { return self._powerupBarVisible; },
-      // `[WXG-T-1222]` 包 3：放弃确认态（hitUi / pressedButton 走 hitFailConfirm 含右上叉）。
-      get failConfirming() { return self._failConfirming; },
-      get assistAdUsable() { return isPlacementAdUsable(self._services, BEADS_AD_PLACEMENTS.botAssist); },
-      get showLocateHint() { return self._snapshot.showLocateHint; },
-    }, () => self._clearSkinsShortcutVisible, () => self._clearPostcardShareVisible);
-    this._panelRouter = new PanelRouter({
-      get mode() { return self._mode; },
-      get reviveAvailable() { return self._reviveAvailable(); },
-      // §3.5 v2.23（从容一局，WXG-T-1270）：失败面板透传资格门 + calm-retry 路由入口。
-      get calmOfferAvailable() { return self.calmOfferAvailable; },
-      retryLevelCalm() { self.retryLevel(true); },
-      get failConfirming() { return self._failConfirming; },
-      get assistAdUsable() { return isPlacementAdUsable(self._services, BEADS_AD_PLACEMENTS.botAssist); },
-      get levelCount() { return self._levels.length; },
-      // `[WXG-T-923]` 命中已不依赖布局（按钮固定几何）⇒ 本层不再需要 finish 范围字段。
-      get panel() { return self._panel; },
-      get clearPanel() { return self._clearPanel; },
-      get finishPanel() { return self._finishPanel; },
-      get sprintSettle() { return self._sprintSettle; },
-      clearPanelOptions() { return self._controls.clearPanelOptions(); },
-      sfx(clipId: string) { self._sfx(clipId); },
-      startNormal() { self.startNormal(); },
-      retryLevel() { self.retryLevel(); },
-      requestRevive() { self.requestRevive(); },
-      requestDoubleCoins() { self.requestDoubleCoins(); }, // [WXG-T-1191] 结算「▶ 2× 领豆」：不关面板
-      advanceAfterClear() { self._advanceAfterClear(); },
-      startSprintRun() { self._startSprintRun(); },
-      restartRun() { self.restartRun(); },
-      openMenu() { self._onMenuRequest?.(); }, // core-loop v2.3：go-menu 同通道（pause-settings §2.2 判例）
-      confirmExit() {
-        if (self._confirmAction === 'restart') self._resetLevelForArtifact();
-        else self._onMenuRequest?.();
-      },
-      closeFinish() { return self.closeFinish(); },
-      enterNextArc() { return self.enterNextArc(); }, // [WXG-T-1321] FINISH 主钮「进入下一章」
-      openReplay() { self._onReplayRequest?.(); }, // EP15-S4：结算「回放」钮 → 壳层回放页
-      applyPanelAction(action: PausePanelAction) { self._applyPanelAction(action); },
-      share() { self._share(); },
-      openLevelRank() { self.openLevelRank(); },
-      openDailyRank() { self.openDailyRank(); },
-      setFailConfirming(yes: boolean) { self._setFailConfirming(yes); },
-    });
-    this._input = new InputRouter({
-      get phase() { return self._machine.current; },
-      get services() { return self._services; },
-      get board() { return self._board; },
-      // `[WXG-T-1154 · P1-11]` 购买确认弹窗在屏 ⇒ `navigationHit` 让位（⛔ 弹窗钮与
-      // 底部导航条带重叠时误触切走关卡）。
-      get buyConfirmOpen() { return self._pendingBuy !== null; },
-      hitUiControl(x: number, y: number) { return self._controls.hitUi(x, y); },
-      // `[WXG-T-1089]` 起手域扩展：带外命中盘面格也算棋盘腿（抬起提交 + 可拖动）。
-      hitBoardCellAt(x: number, y: number) { return self.hitBoardCellAt(x, y); },
-      dispatchTap(x: number, y: number) { self._routeTap(x, y); },
-    });
-    this._conservation = new BeadConservation({
-      get grid() { return self._grid; },
-      get tray() { return self._tray; },
-    });
-    // `[WXG-T-1384]` 道具域协调器：逐字段 getter 回指 `self._X`（换关重建后仍取最新引用），
-    // 写口一律落回本类真源（⛔ 协调器不另持状态）；构造一次、零每帧分配。
-    this._powerupCoord = new PowerupCoordinator({
-      get mode() { return self._mode; },
-      get phase() { return self._machine.current; },
-      get replaySandbox() { return self._replaySandbox; },
-      get grid() { return self._grid; },
-      get tray() { return self._tray; },
-      get boardSelected() { return self._boardSelected; },
-      get powerups() { return self._powerups; },
-      get powerupLevels() { return self._powerupLevels; },
-      get levels() { return self._levels; },
-      get levelIndex() { return self._levelIndex; },
-      get services() { return self._services; },
-      get reduceMotion() { return self._settings.values.reduceMotion; },
-      get fx() { return self._fx; },
-      get conservation() { return self._conservation; },
-      get pendingBuy() { return self._pendingBuy; },
-      get watchingAd() { return self._watchingAd; },
-      get freezeRemainingSec() { return self._freezeRemainingSec; },
-      get castFreezeCountThisLevel() { return self._castFreezeCountThisLevel; },
-      // 三条 shell 腿经 getter 惰性读 ⇒ 测试/壳层后置注入即刻生效。
-      get onConsumePowerupInventory() { return self._onConsumePowerupInventory; },
-      get onPowerupFreeSpent() { return self._onPowerupFreeSpent; },
-      get onPowerupPurchase() { return self._onPowerupPurchase; },
-      get onHourglassPurchase() { return self._onHourglassPurchase; },
-      setPendingBuy(type) { self._pendingBuy = type; },
-      openBuyConfirmModal(durationMs) { self._buyConfirmModal.open(durationMs); },
-      resetBuyConfirmModal() { self._buyConfirmModal.reset(); },
-      setClockArmed() { self._clockArmed = true; }, // [WXG-T-1084] 真正落一步 ⇒ 起跑
-      setFreezeState(durationSec) {
-        self._freezeRemainingSec = durationSec;
-        self._freezeThawWarned = false;
-      },
-      armCastFreeze(durationSec) {
-        self._castFreezeRemainingSec = durationSec;
-        self._castFreezeCountThisLevel += 1;
-      },
-      startPowerupAd(type, placement) {
-        const services = self._services;
-        if (!services) return; // 协调器已过 services 闸门；防御性零副作用
-        self._adKind = 'powerup';
-        self._pendingAdPowerup = type;
-        self._watchingAd = true;
-        self._emit('iaa:click', { placement });
-        requestRewardedAd(services, placement, {
-          onRewarded: () => self._onAdRewarded(),
-          onDismissed: () => self._onAdDismissed(),
-          onError: () => self._onAdError(),
-        });
-      },
-      cancelSmartSelect() { self._cancelSmartSelect(); },
-      showHint(text, ttlMs, tone) { self._showHint(text, ttlMs, tone); },
-      clearHint() { self._clearHint(); },
-      emit(type, payload) { self._emit(type, payload); },
-      reportPowerupCommand(type, effectiveLevel) { self._reportPowerupCommand(type, effectiveLevel); },
-      armSolverFx(cells, type) { self._solverFx.arm(cells, type); },
-      completeStage() { self._completeStage(); },
-      transitionToClear() { self._machine.transition('level-clear'); },
-    });
-    this._crashIO = new CrashSnapshotIO({
-      get phase() { return self._machine.current; },
-      get levels() { return self._levels; },
-      get grid() { return self._grid; },
-      get tray() { return self._tray; },
-      get sprint() { return self._sprint; },
-      get timer() { return self._timer; },
-      get spawner() { return self._spawner; },
-      get powerups() { return self._powerups; },
-      get mode() { return self._mode; },
-      set mode(v: GameMode) { self._mode = v; },
-      // §3.5/§3.7 v2.23（从容一局，WXG-T-1270）：崩溃快照保真（capture 写 / apply 置 `setupLevel` 后写回）。
-      get calmMode() { return self._calmMode; },
-      set calmMode(v: boolean) { self._calmMode = v; },
-      // `[WXG-T-1230]` 连击峰值崩溃保值：capture 读 / apply 置 `setupLevel` 后写回（同 `calmMode` 判例）。
-      get maxPlaceCombo() { return self._maxPlaceCombo; },
-      set maxPlaceCombo(v: number) { self._maxPlaceCombo = v; },
-      // `[WXG-T-1294 · spec §3.5 P2-2]` 心流落珠分崩溃保值：capture 读 / apply 置 `setupLevel` 后写回。
-      get runFlowScore() { return self._runFlowScore; },
-      set runFlowScore(v: number) { self._runFlowScore = v; },
-      get levelIndex() { return self._levelIndex; },
-      set levelIndex(v: number) { self._levelIndex = v; },
-      get pauseIntent() { return self._pauseIntent; },
-      set pauseIntent(v: 'manual' | 'system' | null) { self._pauseIntent = v; },
-      get reviveCount() { return self._reviveCount; },
-      set reviveCount(v: number) { self._reviveCount = v; },
-      get reviveBonusSec() { return self._reviveBonusSec; },
-      set reviveBonusSec(v: number) { self._reviveBonusSec = v; },
-      get isNewBest() { return self._isNewBest; },
-      set isNewBest(v: boolean) { self._isNewBest = v; },
-      loadStage(stageIndex: number) { self._loadStage(stageIndex); },
-      setupLevel(index: number) { self._setupLevel(index); },
-      resetToPaused() { self._machine.reset('paused'); },
-    });
-    const runFlowHost = {
-      get phase() { return self._machine.current; },
-      get tray() { return self._tray; },
-      get input() { return self._input; },
-      get fx() { return self._fx; },
-      get settings() { return self._settings; },
-      get timer() { return self._timer; },
-      get crashIO() { return self._crashIO; },
-      get sprintSettle() { return self._sprintSettle; },
-      get clearPanel() { return self._clearPanel; },
-      get finishPanel() { return self._finishPanel; },
-      get services() { return self._services; },
-      get levels() { return self._levels; },
-      get starsByLevel() { return self._starsByLevel; },
-      get consumedTap() { return self._consumedTap; },
-      get replaySandbox() { return self._replaySandbox; },
-      get assistAdHandlers() { return self._assistAdHandlers; },
-      get clearCoins() { return self._clearCoins; },
-      get clearDoubled() { return self._clearDoubled; },
-      get calmOfferAvailable() { return self.calmOfferAvailable; },
-      get canStartRun() { return self._canStartRun; },
-      get onStaminaRefill() { return self._onStaminaRefill; },
-      get canWatchStaminaAd() { return self._canWatchStaminaAd; },
-      get canWatchDoubleCoinAd() { return self._canWatchDoubleCoinAd; },
-      get onDoubleClearCoins() { return self._onDoubleClearCoins; },
-      get onShareRequest() { return self._onShareRequest; },
-      get onAfterClearAdvance() { return self._onAfterClearAdvance; },
-      get mode() { return self._mode; }, set mode(v: GameMode) { self._mode = v; },
-      get levelIndex() { return self._levelIndex; }, set levelIndex(v: number) { self._levelIndex = v; },
-      get watchingAd() { return self._watchingAd; }, set watchingAd(v: boolean) { self._watchingAd = v; },
-      get adKind() { return self._adKind; }, set adKind(v: FlowAdKind | null) { self._adKind = v; },
-      get failHint() { return self._failHint; }, set failHint(v: string) { self._failHint = v; },
-      get pendingRunStart() { return self._pendingRunStart; }, set pendingRunStart(v: (() => boolean) | null) { self._pendingRunStart = v; },
-      get reviveCount() { return self._reviveCount; }, set reviveCount(v: number) { self._reviveCount = v; },
-      get reviveBonusSec() { return self._reviveBonusSec; }, set reviveBonusSec(v: number) { self._reviveBonusSec = v; },
-      get calmMode() { return self._calmMode; }, set calmMode(v: boolean) { self._calmMode = v; },
-      get tierThisLevel() { return self._tierThisLevel; }, set tierThisLevel(v: number) { self._tierThisLevel = v; },
-      get replayRevived() { return self._replayRevived; }, set replayRevived(v: boolean) { self._replayRevived = v; },
-      get dailyDateKey() { return self._dailyDateKey; }, set dailyDateKey(v: string) { self._dailyDateKey = v; },
-      get menuDailyDateKey() { return self._menuDailyDateKey; }, set menuDailyDateKey(v: string | null) { self._menuDailyDateKey = v; },
-      get zenSavedLevelIndex() { return self._zenSavedLevelIndex; }, set zenSavedLevelIndex(v: number | null) { self._zenSavedLevelIndex = v; },
-      get dailySavedLevelIndex() { return self._dailySavedLevelIndex; }, set dailySavedLevelIndex(v: number | null) { self._dailySavedLevelIndex = v; },
-      get abandoned() { return self._abandoned; }, set abandoned(v: boolean) { self._abandoned = v; },
-      get trialArmedInRun() { return self._trialArmedInRun; }, set trialArmedInRun(v: boolean) { self._trialArmedInRun = v; },
-      get finishReturnToClear() { return self._finishReturnToClear; }, set finishReturnToClear(v: boolean) { self._finishReturnToClear = v; },
-      get finishNextArcOpen() { return self._finishNextArcOpen; }, set finishNextArcOpen(v: boolean) { self._finishNextArcOpen = v; },
-      get debugPlaytest() { return self._debugPlaytest; }, set debugPlaytest(v: boolean) { self._debugPlaytest = v; },
-      get assist() { return self._assist; },
-      transitionTo(phase: 'playing' | 'paused' | 'level-clear' | 'game-over' | 'finish') { self._machine.transition(phase); },
-      resetMachine(phase: 'playing' | 'paused' | 'level-clear' | 'game-over' | 'finish') { self._machine.reset(phase); },
-      emit<K extends keyof BeadsEvents>(type: K, payload: BeadsEvents[K]) { self._emit(type, payload); },
-      reportCommand(type: ReplayCommandType, args: ReplayCommandArgs) { self._reportCommand(type, args); },
-      showHint(text: string, ttlMs = 0, tone: ToastTone = 'info') { self._showHint(text, ttlMs, tone); },
-      setupLevel(index: number) { self._setupLevel(index); },
-      setupSprintRun() { self._setupSprintRun(); },
-      clearTrialBeadStyle() { self.clearTrialBeadStyle(); },
-      setAssist(mode: 'off' | 'bot') { self.setAssist(mode); },
-      onAdRewarded() { self._panelsRankAd._onAdRewarded(); },
-      onAdDismissed() { self._panelsRankAd._onAdDismissed(); },
-      onAdError() { self._panelsRankAd._onAdError(); },
-    };
-    const panelsRankAdHost = {
-      get phase() { return self._machine.current; },
-      get mode() { return self._mode; }, set mode(v: GameMode) { self._mode = v; },
-      get levelIndex() { return self._levelIndex; }, set levelIndex(v: number) { self._levelIndex = v; },
-      get services() { return self._services; },
-      get settings() { return self._settings; },
-      get fx() { return self._fx; },
-      get timer() { return self._timer; },
-      get grid() { return self._grid; },
-      get layout() { return self._layout; },
-      get board() { return self._board; },
-      get capsuleBottom() { return self._capsuleBottom; },
-      get lastStars() { return self._lastStars; },
-      get clearIsNewBest() { return self._clearIsNewBest; },
-      get levels() { return self._levels; },
-      get levelKeys() { return self._levelKeys; },
-      get rankPanel() { return self._rankPanel; },
-      get clearPanel() { return self._clearPanel; },
-      get finishPanel() { return self._finishPanel; },
-      get controls() { return self._controls; },
-      get crashIO() { return self._crashIO; },
-      get openDataProvider() { return self._openDataProvider; },
-      get powerups() { return self._powerups; },
-      get buyConfirmModal() { return self._buyConfirmModal; },
-      get clearCoins() { return self._clearCoins; }, set clearCoins(v: ClearCoinGrant | null) { self._clearCoins = v; },
-      get assistAdHandlers() { return self._assistAdHandlers; },
-      get onAdRewardedAny() { return self._onAdRewardedAny; },
-      get onAfterClearAdvance() { return self._onAfterClearAdvance; },
-      get onOpenSkinsFromClear() { return self._onOpenSkinsFromClear; },
-      get onShareClearPostcard() { return self._onShareClearPostcard; },
-      get canAdvanceAcrossArc() { return self._canAdvanceAcrossArc; },
-      get onStaminaRefill() { return self._onStaminaRefill; },
-      get onDoubleClearCoins() { return self._onDoubleClearCoins; },
-      get adKind() { return self._adKind; }, set adKind(v: AdFlowKind | null) { self._adKind = v; },
-      get pendingAdPowerup() { return self._pendingAdPowerup; }, set pendingAdPowerup(v: PowerupType | null) { self._pendingAdPowerup = v; },
-      get pendingBuy() { return self._pendingBuy; }, set pendingBuy(v: AllPowerupType | null) { self._pendingBuy = v; },
-      get pendingRunStart() { return self._pendingRunStart; }, set pendingRunStart(v: (() => boolean) | null) { self._pendingRunStart = v; },
-      get watchingAd() { return self._watchingAd; }, set watchingAd(v: boolean) { self._watchingAd = v; },
-      get failHint() { return self._failHint; }, set failHint(v: string) { self._failHint = v; },
-      get abandoned() { return self._abandoned; }, set abandoned(v: boolean) { self._abandoned = v; },
-      get reviveCount() { return self._reviveCount; }, set reviveCount(v: number) { self._reviveCount = v; },
-      get reviveBonusSec() { return self._reviveBonusSec; }, set reviveBonusSec(v: number) { self._reviveBonusSec = v; },
-      get clearDoubled() { return self._clearDoubled; }, set clearDoubled(v: boolean) { self._clearDoubled = v; },
-      get pauseIntent() { return self._pauseIntent; }, set pauseIntent(v: 'manual' | 'system' | null) { self._pauseIntent = v; },
-      get clearPanelPending() { return self._clearPanelPending; }, set clearPanelPending(v: boolean) { self._clearPanelPending = v; },
-      get clearStarsAnnounced() { return self._clearStarsAnnounced; }, set clearStarsAnnounced(v: number) { self._clearStarsAnnounced = v; },
-      get clearPanelAgeMs() { return self._clearPanelAgeMs; }, set clearPanelAgeMs(v: number) { self._clearPanelAgeMs = v; },
-      get finishStartIndex() { return self._finishStartIndex; }, set finishStartIndex(v: number) { self._finishStartIndex = v; },
-      get finishEndIndex() { return self._finishEndIndex; }, set finishEndIndex(v: number) { self._finishEndIndex = v; },
-      get finishAllClear() { return self._finishAllClear; }, set finishAllClear(v: boolean) { self._finishAllClear = v; },
-      get finishNextArcOpen() { return self._finishNextArcOpen; }, set finishNextArcOpen(v: boolean) { self._finishNextArcOpen = v; },
-      get finishRowsAnnounced() { return self._finishRowsAnnounced; }, set finishRowsAnnounced(v: number) { self._finishRowsAnnounced = v; },
-      get trialArmedInRun() { return self._trialArmedInRun; }, set trialArmedInRun(v: boolean) { self._trialArmedInRun = v; },
-      get dailyDateKey() { return self._dailyDateKey; }, set dailyDateKey(v: string) { self._dailyDateKey = v; },
-      get zenSavedLevelIndex() { return self._zenSavedLevelIndex; }, set zenSavedLevelIndex(v: number | null) { self._zenSavedLevelIndex = v; },
-      get dailySavedLevelIndex() { return self._dailySavedLevelIndex; }, set dailySavedLevelIndex(v: number | null) { self._dailySavedLevelIndex = v; },
-      get debugFlags() { return self._debugFlags; }, set debugFlags(v: number) { self._debugFlags = v; },
-      get debugOutlines() { return self._debugOutlines; }, set debugOutlines(v: boolean) { self._debugOutlines = v; },
-      get debugPlaytest() { return self._debugPlaytest; }, set debugPlaytest(v: boolean) { self._debugPlaytest = v; },
-      get frameMs() { return self._frameMs; }, set frameMs(v: number) { self._frameMs = v; },
-      get uiTick() { return self._uiTick; }, set uiTick(v: number) { self._uiTick = v; },
-      transitionTo(phase: 'playing' | 'paused' | 'level-clear' | 'game-over' | 'finish') { self._machine.transition(phase); },
-      resetMachine(phase: 'playing' | 'paused' | 'level-clear' | 'game-over' | 'finish') { self._machine.reset(phase); },
-      emit<K extends keyof BeadsEvents>(type: K, payload: BeadsEvents[K]) { self._emit(type, payload); },
-      showHint(text: string, ttlMs = 0, tone: ToastTone = 'info') { self._showHint(text, ttlMs, tone); },
-      sfx(clipId: string) { self._sfx(clipId); },
-      setupLevel(index: number) { self._setupLevel(index); },
-      setupSprintRun() { self._setupSprintRun(); },
-      clearTrialBeadStyle() { self.clearTrialBeadStyle(); },
-      setAssist(mode: 'off' | 'bot') { self.setAssist(mode); },
-      armLevelEnterCurtain() { self._runFlow.armLevelEnterCurtain(); },
-      expandTray() { return self._runFlow.expandTray(); },
-      panelRoute(phase: BeadsPhase, x: number, y: number) { return self._panelRouter.route(phase, x, y); },
-      hitGridCell(x: number, y: number) { return self._hitGridCell(x, y); },
-      powerupMisplacedBeads() { return self._powerupCoord.misplacedBeads(); },
-      powerupAdPlacement(type: PowerupType) { return self._powerupCoord.powerupAdPlacement(type); },
-      powerupInputs(levelOverride?: PowerupLevel, type?: AllPowerupType) { return self._powerupInputs(levelOverride, type); },
-      powerupApplyUse(outcome: Extract<PowerupOutcome, { kind: 'used' }>, preferredColors?: readonly number[]) { self._powerupCoord.applyPowerupUse(outcome, preferredColors); },
-      reportPowerupCommand(type: PowerupType, effectiveLevel?: PowerupLevel) { self._reportPowerupCommand(type, effectiveLevel); },
-    };
-    // `[WXG-T-1390]` 棋盘/托盘交互与落子协调器 host：逐字段 getter 惰性回指 `self._X`（换关重建后
-    // 仍取最新引用），写口一律落回本类真源（⛔ 协调器不另持状态）；构造一次、零每帧分配。
-    // 跨协调器（步进/提示域）腿经本类委派 `_stepHint`（⛔ 同级互引）。
-    const boardInteractionHost = {
-      get phase() { return self._machine.current; },
-      get tray() { return self._tray; },
-      get fx() { return self._fx; },
-      get grid() { return self._grid; },
-      get layout() { return self._layout; },
-      get board() { return self._board; },
-      get settings() { return self._settings; },
-      get conservation() { return self._conservation; },
-      get locateScratch() { return self._locateScratch; },
-      get smartBounds() { return self._smartBounds; },
-      get flowModifiers() { return self._flowModifiers; },
-      get levels() { return self._levels; },
-      get levelIndex() { return self._levelIndex; },
-      get mode() { return self._mode; },
-      get tuning() { return self.tuning; },
-      get save() { return self._save; },
-      get sprint() { return self._sprint; },
-      get sprintCap() { return self._sprintCap; },
-      get timer() { return self._timer; },
-      get boardTaps() { return self._boardTaps; },
-      get runClockMs() { return self._runClockMs; },
-      get placeStreak() { return self._placeStreak; },
-      get onSaveWritten() { return self._onSaveWritten; },
-      get assist() { return self._assist; },
-      get boardSelected() { return self._boardSelected; }, set boardSelected(v: BoardAnchor | null) { self._boardSelected = v; },
-      get lastValidActionMs() { return self._lastValidActionMs; }, set lastValidActionMs(v: number) { self._lastValidActionMs = v; },
-      get castFreezeRemainingSec() { return self._castFreezeRemainingSec; }, set castFreezeRemainingSec(v: number) { self._castFreezeRemainingSec = v; },
-      get clockArmed() { return self._clockArmed; }, set clockArmed(v: boolean) { self._clockArmed = v; },
-      get smartMs() { return self._smartMs; }, set smartMs(v: number) { self._smartMs = v; },
-      get smartPath() { return self._smartPath; }, set smartPath(v: number) { self._smartPath = v; },
-      get smartColor() { return self._smartColor; }, set smartColor(v: number) { self._smartColor = v; },
-      get smartRefRow() { return self._smartRefRow; }, set smartRefRow(v: number) { self._smartRefRow = v; },
-      get smartRefCol() { return self._smartRefCol; }, set smartRefCol(v: number) { self._smartRefCol = v; },
-      get smartMask() { return self._smartMask; }, set smartMask(v: number) { self._smartMask = v; },
-      get selectedIdleMs() { return self._selectedIdleMs; }, set selectedIdleMs(v: number) { self._selectedIdleMs = v; },
-      get selectedIdleFired() { return self._selectedIdleFired; }, set selectedIdleFired(v: boolean) { self._selectedIdleFired = v; },
-      get locateCooldownMs() { return self._locateCooldownMs; }, set locateCooldownMs(v: number) { self._locateCooldownMs = v; },
-      get placeWindow() { return self._placeWindow; }, set placeWindow(v: number) { self._placeWindow = v; },
-      get retrieveExtendedSincePlace() { return self._retrieveExtendedSincePlace; }, set retrieveExtendedSincePlace(v: boolean) { self._retrieveExtendedSincePlace = v; },
-      get onboardDone() { return self._onboardDone; }, set onboardDone(v: boolean) { self._onboardDone = v; },
-      get onboardPlacedGroups() { return self._onboardPlacedGroups; }, set onboardPlacedGroups(v: number) { self._onboardPlacedGroups = v; },
-      get onboardPlacedBeads() { return self._onboardPlacedBeads; }, set onboardPlacedBeads(v: number) { self._onboardPlacedBeads = v; },
-      get trayFullRejected() { return self._trayFullRejected; }, set trayFullRejected(v: boolean) { self._trayFullRejected = v; },
-      get isNewBest() { return self._isNewBest; }, set isNewBest(v: boolean) { self._isNewBest = v; },
-      get sprintBestScore() { return self._sprintBestScore; }, set sprintBestScore(v: number) { self._sprintBestScore = v; },
-      get sprintBestStage() { return self._sprintBestStage; }, set sprintBestStage(v: number) { self._sprintBestStage = v; },
-      transitionTo(phase: BeadsPhase) { self._machine.transition(phase); },
-      emit<K extends keyof BeadsEvents>(type: K, payload: BeadsEvents[K]) { self._emit(type, payload); },
-      reportCommand(type: ReplayCommandType, args: ReplayCommandArgs) { self._reportCommand(type, args); },
-      countAction(ok: boolean) { return self._countAction(ok); },
-      sfx(clipId: string) { self._sfx(clipId); },
-      dismissInRunGuide() { self.dismissInRunGuide(); },
-      maybeGuideBlockedZeroEmpty(color: number) { self._maybeGuideBlockedZeroEmpty(color); },
-      afterTrayInsert() { self._afterTrayInsert(); },
-      armDeniedFx(row: number, col: number) { self._armDeniedFx(row, col); },
-      breakPlaceCombo(reason: 'wrong' | 'timeout') { self._breakPlaceCombo(reason); },
-      armPlaceActionBeat(row: number, col: number, batchId: number, pushedFlight: boolean, placedCount: number, isDirectFill: boolean) { self._armPlaceActionBeat(row, col, batchId, pushedFlight, placedCount, isDirectFill); },
-      loadStage(n: number) { self._loadStage(n); },
-      trayDrawRows() { return self._trayDrawRows(); },
-      armLocateHint(row: number, col: number, colorIdx: number, source: 1 | 2 | 3, kind: 1 | 2 | 3, originX = 0, originY = 0) { self._stepHint._armLocateHint(row, col, colorIdx, source, kind, originX, originY); },
-      resetSelectedIdle(resetKey = false) { self._stepHint._resetSelectedIdle(resetKey); },
-      noteWrongTap() { self._stepHint._noteWrongTap(); },
-      hintBestNext(source: 1 | 2 | 3, originX = 0, originY = 0) { return self._stepHint._hintBestNext(source, originX, originY); },
-    };
-    // `[WXG-T-1390]` 步进/提示协调器 host：同上口径；跨协调器（棋盘交互域）腿经本类委派 `_boardInteraction`。
-    const stepHintHost = {
-      get phase() { return self._machine.current; },
-      get tray() { return self._tray; },
-      get fx() { return self._fx; },
-      get grid() { return self._grid; },
-      get layout() { return self._layout; }, set layout(v: GridLayout) { self._layout = v; },
-      get board() { return self._board; },
-      get settings() { return self._settings; },
-      get locateScratch() { return self._locateScratch; },
-      get idlePicks() { return self._idlePicks; },
-      get flowModifiers() { return self._flowModifiers; },
-      get levels() { return self._levels; },
-      get levelIndex() { return self._levelIndex; },
-      get mode() { return self._mode; },
-      get tuning() { return self.tuning; },
-      get timer() { return self._timer; },
-      get sprint() { return self._sprint; },
-      get placeStreak() { return self._placeStreak; },
-      get boardTaps() { return self._boardTaps; },
-      buyConfirmAdUsable() { return self._powerupCoord.buyConfirmAdUsable(); },
-      get hud() { return self._hud; },
-      get rankPanel() { return self._rankPanel; },
-      get pendingBuy() { return self._pendingBuy; },
-      get assist() { return self._assist; },
-      get apprenticeRank() { return self._apprenticeRank; },
-      get hourglassInventoryCount() { return self._hourglassInventoryCount; },
-      get runClockMs() { return self._runClockMs; },
-      get lastValidActionMs() { return self._lastValidActionMs; },
-      get onboardingEnabled() { return BeadsGame.ONBOARDING_ENABLED; },
-      get panelHit() { return self._panelHit; },
-      get onboardDone() { return self._onboardDone; },
-      get boardSelected() { return self._boardSelected; }, set boardSelected(v: BoardAnchor | null) { self._boardSelected = v; },
-      get idleHintCount() { return self._idleHintCount; }, set idleHintCount(v: number) { self._idleHintCount = v; },
-      get idleMs() { return self._idleMs; }, set idleMs(v: number) { self._idleMs = v; },
-      get idleAvoidMask() { return self._idleAvoidMask; }, set idleAvoidMask(v: number) { self._idleAvoidMask = v; },
-      get idleNeedMs() { return self._idleNeedMs; }, set idleNeedMs(v: number) { self._idleNeedMs = v; },
-      get lastSelectedKey() { return self._lastSelectedKey; }, set lastSelectedKey(v: number) { self._lastSelectedKey = v; },
-      get selectedIdleMs() { return self._selectedIdleMs; }, set selectedIdleMs(v: number) { self._selectedIdleMs = v; },
-      get selectedIdleFired() { return self._selectedIdleFired; }, set selectedIdleFired(v: boolean) { self._selectedIdleFired = v; },
-      get wrongStreak() { return self._wrongStreak; }, set wrongStreak(v: number) { self._wrongStreak = v; },
-      get blindStreak() { return self._blindStreak; }, set blindStreak(v: number) { self._blindStreak = v; },
-      get lastAnyHintMs() { return self._lastAnyHintMs; }, set lastAnyHintMs(v: number) { self._lastAnyHintMs = v; },
-      get urgentVisual() { return self._urgentVisual; }, set urgentVisual(v: boolean) { self._urgentVisual = v; },
-      get openingHintMs() { return self._openingHintMs; }, set openingHintMs(v: number) { self._openingHintMs = v; },
-      get freezeRemainingSec() { return self._freezeRemainingSec; }, set freezeRemainingSec(v: number) { self._freezeRemainingSec = v; },
-      get freezeTotalSec() { return self._freezeTotalSec; }, set freezeTotalSec(v: number) { self._freezeTotalSec = v; },
-      get freezeThawWarned() { return self._freezeThawWarned; }, set freezeThawWarned(v: boolean) { self._freezeThawWarned = v; },
-      get castFreezeRemainingSec() { return self._castFreezeRemainingSec; }, set castFreezeRemainingSec(v: number) { self._castFreezeRemainingSec = v; },
-      get clockArmed() { return self._clockArmed; }, set clockArmed(v: boolean) { self._clockArmed = v; },
-      get playingMs() { return self._playingMs; }, set playingMs(v: number) { self._playingMs = v; },
-      get locateCooldownMs() { return self._locateCooldownMs; }, set locateCooldownMs(v: number) { self._locateCooldownMs = v; },
-      get placeWindow() { return self._placeWindow; }, set placeWindow(v: number) { self._placeWindow = v; },
-      get lastLayoutZoom() { return self._lastLayoutZoom; }, set lastLayoutZoom(v: number) { self._lastLayoutZoom = v; },
-      get beadLod() { return self._beadLod; }, set beadLod(v: boolean) { self._beadLod = v; },
-      get consumedTap() { return self._consumedTap; }, set consumedTap(v: boolean) { self._consumedTap = v; },
-      get clearPanelPending() { return self._clearPanelPending; }, set clearPanelPending(v: boolean) { self._clearPanelPending = v; },
-      transitionTo(phase: BeadsPhase) { self._machine.transition(phase); },
-      emit<K extends keyof BeadsEvents>(type: K, payload: BeadsEvents[K]) { self._emit(type, payload); },
-      breakPlaceCombo(reason: 'wrong' | 'timeout') { self._breakPlaceCombo(reason); },
-      tryShowInRunGuide(id: InRunGuideName | number) { self._tryShowInRunGuide(id); },
-      dismissInRunGuide() { self.dismissInRunGuide(); },
-      trayDrawRows() { return self._trayDrawRows(); },
-      hitGridCell(x: number, y: number) { return self._hitGridCell(x, y); },
-      takeOverFromBot() { return self.takeOverFromBot(); },
-      watchPowerupAd() { return self.watchPowerupAd(); },
-      confirmPowerupBuy() { return self.confirmPowerupBuy(); },
-      cancelPowerupBuy() { self.cancelPowerupBuy(); },
-      tapDebugPanel(x: number, y: number) { return self.tapDebugPanel(x, y); },
-      routePanelTap(phase: BeadsPhase, x: number, y: number) { return self.routePanelTap(phase, x, y); },
-      openClearPanel() { self._openClearPanel(); },
-      selectTraySlot(slot: number, soft = false) { return self._boardInteraction.selectTraySlot(slot, soft); },
-      selectBoardBead(row: number, col: number, soft = false) { return self._boardInteraction.selectBoardBead(row, col, soft); },
-      retrieveSelectedGroup() { return self._boardInteraction.retrieveSelectedGroup(); },
-      triggerTrayFullAlert() { self._boardInteraction._triggerTrayFullAlert(); },
-      focusLocateCellIfZoomedOut(row: number, col: number) { self._boardInteraction._focusLocateCellIfZoomedOut(row, col); },
-    };
-    this._runFlow = new RunFlowCoordinator(runFlowHost);
-    this._panelsRankAd = new PanelsRankAdCoordinator(panelsRankAdHost);
-    this._boardInteraction = new BoardInteractionCoordinator(boardInteractionHost);
-    this._stepHint = new StepHintCoordinator(stepHintHost);
-    // [WXG-T-1393] 状态机构建宿主面（getter 惰性回指；回调形参 `game` 即本对象）。
-    const stateMachineHost: StateMachineBuilderHost = {
-      get _panel() { return self._panel; }, get _clearPanel() { return self._clearPanel; }, get _finishPanel() { return self._finishPanel; }, get _sprintSettle() { return self._sprintSettle; }, get _failModal() { return self._failModal; }, get _fx() { return self._fx; }, get _crashIO() { return self._crashIO; }, get _tray() { return self._tray; }, get _grid() { return self._grid; }, get _timer() { return self._timer; },
-      get _powerups() { return self._powerups; }, get _levels() { return self._levels; }, get _levelIndex() { return self._levelIndex; }, get _mode() { return self._mode; }, get _levelKeys() { return self._levelKeys; }, get _starsByLevel() { return self._starsByLevel; }, get _settleBestByUid() { return self._settleBestByUid; }, get _bestComboByUid() { return self._bestComboByUid; }, get _firstClearByUid() { return self._firstClearByUid; }, get _clock() { return self._clock; },
-      get _services() { return self._services; }, get _replaySandbox() { return self._replaySandbox; }, get _dailyDateKey() { return self._dailyDateKey; }, get _calmMode() { return self._calmMode; }, get _tierThisLevel() { return self._tierThisLevel; }, get _reviveBonusSec() { return self._reviveBonusSec; }, get _freezeTotalSec() { return self._freezeTotalSec; }, get _starJudgeBonusSec() { return self._starJudgeBonusSec; }, get _maxPlaceCombo() { return self._maxPlaceCombo; }, get _runFlowScore() { return self._runFlowScore; },
-      get _onZenClear() { return self._onZenClear; }, get _onDailyClear() { return self._onDailyClear; }, get _onClearCoins() { return self._onClearCoins; }, get _onArtisanOrderComplete() { return self._onArtisanOrderComplete; },
-      get revived() { return self.revived; }, get elapsedPlayingMs() { return self.elapsedPlayingMs; },
-      get tapsThisLevel() { return self.tapsThisLevel; }, get actionsThisLevel() { return self.actionsThisLevel; },
-      get clearDoubleAvailable() { return self.clearDoubleAvailable; },
-      get _pauseIntent() { return self._pauseIntent; }, set _pauseIntent(v) { self._pauseIntent = v; }, get _lastReportedRankTotal() { return self._lastReportedRankTotal; }, set _lastReportedRankTotal(v) { self._lastReportedRankTotal = v; }, get _failConfirming() { return self._failConfirming; }, set _failConfirming(v) { self._failConfirming = v; }, get _finishReturnToClear() { return self._finishReturnToClear; }, set _finishReturnToClear(v) { self._finishReturnToClear = v; }, get _clearDoubled() { return self._clearDoubled; }, set _clearDoubled(v) { self._clearDoubled = v; }, get _failStreakCount() { return self._failStreakCount; }, set _failStreakCount(v) { self._failStreakCount = v; }, get _failStreakLevelKey() { return self._failStreakLevelKey; }, set _failStreakLevelKey(v) { self._failStreakLevelKey = v; }, get _boardSelected() { return self._boardSelected; }, set _boardSelected(v) { self._boardSelected = v; },
-      get _clearPanelPending() { return self._clearPanelPending; }, set _clearPanelPending(v) { self._clearPanelPending = v; }, get _clearStarsAnnounced() { return self._clearStarsAnnounced; }, set _clearStarsAnnounced(v) { self._clearStarsAnnounced = v; }, get _clearElapsed() { return self._clearElapsed; }, set _clearElapsed(v) { self._clearElapsed = v; }, get _lastStars() { return self._lastStars; }, set _lastStars(v) { self._lastStars = v; }, get _clearCoins() { return self._clearCoins; }, set _clearCoins(v) { self._clearCoins = v; }, get _clearIsNewBest() { return self._clearIsNewBest; }, set _clearIsNewBest(v) { self._clearIsNewBest = v; }, get _clearScorePrevBest() { return self._clearScorePrevBest; }, set _clearScorePrevBest(v) { self._clearScorePrevBest = v; }, get _clearDifficultyMul() { return self._clearDifficultyMul; }, set _clearDifficultyMul(v) { self._clearDifficultyMul = v; },
-      get _clearPanelAgeMs() { return self._clearPanelAgeMs; }, set _clearPanelAgeMs(v) { self._clearPanelAgeMs = v; }, get _lastSettleScore() { return self._lastSettleScore; }, set _lastSettleScore(v) { self._lastSettleScore = v; }, get _clearArtisanOrderTitle() { return self._clearArtisanOrderTitle; }, set _clearArtisanOrderTitle(v) { self._clearArtisanOrderTitle = v; }, get _clearArtisanOrderFirst() { return self._clearArtisanOrderFirst; }, set _clearArtisanOrderFirst(v) { self._clearArtisanOrderFirst = v; }, get _finishRowsAnnounced() { return self._finishRowsAnnounced; }, set _finishRowsAnnounced(v) { self._finishRowsAnnounced = v; },
-      _emit(type, payload) { self._emit(type, payload); }, _sfx(clipId) { self._sfx(clipId); },
-      _stepPlaying(dt) { self._stepPlaying(dt); }, _stepLevelClear(dt) { self._stepLevelClear(dt); }, _stepFinish(dt) { self._stepFinish(dt); },
-      _persistProgress() { self._persistProgress(); }, _unplacedTotal() { return self._unplacedTotal(); },
-      _recordSprintEnd() { self._recordSprintEnd(); }, _openFailModal() { self._openFailModal(); },
-    };
-    this._machine = buildBeadsStateMachine(stateMachineHost);
-
-    // [WXG-T-1393] 启动装配协调器宿主面（跨协调器腿：progression / step-hint / panels / board 经本类既有委派点）。
-    const bootSetupHost: BootSetupCoordinatorHost = {
-      get _save() { return self._save; }, get _levels() { return self._levels; }, get _lastPlayedIndex() { return self._lastPlayedIndex; }, get _mode() { return self._mode; }, get _services() { return self._services; }, get _unsubs() { return self._unsubs; }, get _tray() { return self._tray; }, get _board() { return self._board; }, get _input() { return self._input; }, get _fx() { return self._fx; }, get _settings() { return self._settings; }, get _timer() { return self._timer; }, get _sprint() { return self._sprint; }, get _spawner() { return self._spawner; }, get _powerups() { return self._powerups; }, get _solverFx() { return self._solverFx; }, get _conservation() { return self._conservation; }, get _crashIO() { return self._crashIO; }, get _buyConfirmModal() { return self._buyConfirmModal; }, get _inRunGuideGate() { return self._inRunGuideGate; }, get _starsByLevel() { return self._starsByLevel; }, get _pendingCombos() { return self._pendingCombos; }, get _flowModifiers() { return self._flowModifiers; }, get _flowRaw() { return self._flowRaw; }, get _hasApprenticeFlow() { return self._hasApprenticeFlow; }, get _apprenticeRank() { return self._apprenticeRank; }, get _flowAuraArmed() { return self._flowAuraArmed; }, get _armClockOnStart() { return self._armClockOnStart; }, get _noBootAssembly() { return self._noBootAssembly; }, get _replaySandbox() { return self._replaySandbox; }, get _replayRevived() { return self._replayRevived; }, get _trialBeadStyle() { return self._trialBeadStyle; }, get _debugPlaytest() { return self._debugPlaytest; }, get _frameSeq() { return self._frameSeq; }, get _machine() { return self._machine; },
-      get tuning() { return self.tuning; }, get activeBeadStyle() { return self.activeBeadStyle; },
-      get _bootErrors() { return self._bootErrors; }, set _bootErrors(v) { self._bootErrors = v; }, get _levelIndex() { return self._levelIndex; }, set _levelIndex(v) { self._levelIndex = v; }, get _grid() { return self._grid; }, set _grid(v) { self._grid = v; }, get _trialArmedInRun() { return self._trialArmedInRun; }, set _trialArmedInRun(v) { self._trialArmedInRun = v; }, get _onboardDone() { return self._onboardDone; }, set _onboardDone(v) { self._onboardDone = v; }, get _calmMode() { return self._calmMode; }, set _calmMode(v) { self._calmMode = v; }, get _failStreakLevelKey() { return self._failStreakLevelKey; }, set _failStreakLevelKey(v) { self._failStreakLevelKey = v; }, get _failStreakCount() { return self._failStreakCount; }, set _failStreakCount(v) { self._failStreakCount = v; }, get _finishEndIndex() { return self._finishEndIndex; }, set _finishEndIndex(v) { self._finishEndIndex = v; }, get _clearArtisanOrderTitle() { return self._clearArtisanOrderTitle; }, set _clearArtisanOrderTitle(v) { self._clearArtisanOrderTitle = v; }, get _clearArtisanOrderFirst() { return self._clearArtisanOrderFirst; }, set _clearArtisanOrderFirst(v) { self._clearArtisanOrderFirst = v; }, get _clearApprenticeUnlockLine() { return self._clearApprenticeUnlockLine; }, set _clearApprenticeUnlockLine(v) { self._clearApprenticeUnlockLine = v; }, get _clearNextTeaserLine() { return self._clearNextTeaserLine; }, set _clearNextTeaserLine(v) { self._clearNextTeaserLine = v; }, get _clearSkinsShortcutVisible() { return self._clearSkinsShortcutVisible; }, set _clearSkinsShortcutVisible(v) { self._clearSkinsShortcutVisible = v; }, get _clearPostcardShareVisible() { return self._clearPostcardShareVisible; }, set _clearPostcardShareVisible(v) { self._clearPostcardShareVisible = v; }, get _locateCooldownMs() { return self._locateCooldownMs; }, set _locateCooldownMs(v) { self._locateCooldownMs = v; }, get _urgentVisual() { return self._urgentVisual; }, set _urgentVisual(v) { self._urgentVisual = v; }, get _openingHintMs() { return self._openingHintMs; }, set _openingHintMs(v) { self._openingHintMs = v; }, get _runClockMs() { return self._runClockMs; }, set _runClockMs(v) { self._runClockMs = v; }, get _lastValidActionMs() { return self._lastValidActionMs; }, set _lastValidActionMs(v) { self._lastValidActionMs = v; }, get _lastAnyHintMs() { return self._lastAnyHintMs; }, set _lastAnyHintMs(v) { self._lastAnyHintMs = v; }, get _actionsPlaying() { return self._actionsPlaying; }, set _actionsPlaying(v) { self._actionsPlaying = v; }, get _playingMs() { return self._playingMs; }, set _playingMs(v) { self._playingMs = v; }, get _assist() { return self._assist; }, set _assist(v) { self._assist = v; }, get _layout() { return self._layout; }, set _layout(v) { self._layout = v; }, get _lastLayoutZoom() { return self._lastLayoutZoom; }, set _lastLayoutZoom(v) { self._lastLayoutZoom = v; }, get _beadLod() { return self._beadLod; }, set _beadLod(v) { self._beadLod = v; }, get _boardSelected() { return self._boardSelected; }, set _boardSelected(v) { self._boardSelected = v; }, get _stageIndex() { return self._stageIndex; }, set _stageIndex(v) { self._stageIndex = v; }, get _tierThisLevel() { return self._tierThisLevel; }, set _tierThisLevel(v) { self._tierThisLevel = v; }, get _clockArmed() { return self._clockArmed; }, set _clockArmed(v) { self._clockArmed = v; }, get _sprintCap() { return self._sprintCap; }, set _sprintCap(v) { self._sprintCap = v; }, get _starJudgeBonusSec() { return self._starJudgeBonusSec; }, set _starJudgeBonusSec(v) { self._starJudgeBonusSec = v; }, get _isNewBest() { return self._isNewBest; }, set _isNewBest(v) { self._isNewBest = v; }, get _onboardPlacedGroups() { return self._onboardPlacedGroups; }, set _onboardPlacedGroups(v) { self._onboardPlacedGroups = v; }, get _onboardPlacedBeads() { return self._onboardPlacedBeads; }, set _onboardPlacedBeads(v) { self._onboardPlacedBeads = v; }, get _reviveCount() { return self._reviveCount; }, set _reviveCount(v) { self._reviveCount = v; }, get _freezeRemainingSec() { return self._freezeRemainingSec; }, set _freezeRemainingSec(v) { self._freezeRemainingSec = v; }, get _freezeTotalSec() { return self._freezeTotalSec; }, set _freezeTotalSec(v) { self._freezeTotalSec = v; }, get _freezeThawWarned() { return self._freezeThawWarned; }, set _freezeThawWarned(v) { self._freezeThawWarned = v; }, get _castFreezeRemainingSec() { return self._castFreezeRemainingSec; }, set _castFreezeRemainingSec(v) { self._castFreezeRemainingSec = v; }, get _castFreezeCountThisLevel() { return self._castFreezeCountThisLevel; }, set _castFreezeCountThisLevel(v) { self._castFreezeCountThisLevel = v; }, get _pendingBuy() { return self._pendingBuy; }, set _pendingBuy(v) { self._pendingBuy = v; }, get _watchingAd() { return self._watchingAd; }, set _watchingAd(v) { self._watchingAd = v; }, get _placeStreak() { return self._placeStreak; }, set _placeStreak(v) { self._placeStreak = v; }, get _placeWindow() { return self._placeWindow; }, set _placeWindow(v) { self._placeWindow = v; }, get _placeWindowMax() { return self._placeWindowMax; }, set _placeWindowMax(v) { self._placeWindowMax = v; }, get _retrieveExtendedSincePlace() { return self._retrieveExtendedSincePlace; }, set _retrieveExtendedSincePlace(v) { self._retrieveExtendedSincePlace = v; }, get _placeTier() { return self._placeTier; }, set _placeTier(v) { self._placeTier = v; }, get _maxPlaceCombo() { return self._maxPlaceCombo; }, set _maxPlaceCombo(v) { self._maxPlaceCombo = v; }, get _runFlowScore() { return self._runFlowScore; }, set _runFlowScore(v) { self._runFlowScore = v; }, get _comboBonusTimeGivenMask() { return self._comboBonusTimeGivenMask; }, set _comboBonusTimeGivenMask(v) { self._comboBonusTimeGivenMask = v; }, get _comboBonusMilestoneCount() { return self._comboBonusMilestoneCount; }, set _comboBonusMilestoneCount(v) { self._comboBonusMilestoneCount = v; }, get _comboBonusSec() { return self._comboBonusSec; }, set _comboBonusSec(v) { self._comboBonusSec = v; }, get _clearIsNewBest() { return self._clearIsNewBest; }, set _clearIsNewBest(v) { self._clearIsNewBest = v; }, get _clearScorePrevBest() { return self._clearScorePrevBest; }, set _clearScorePrevBest(v) { self._clearScorePrevBest = v; }, get _clearDifficultyMul() { return self._clearDifficultyMul; }, set _clearDifficultyMul(v) { self._clearDifficultyMul = v; }, get _clearPanelAgeMs() { return self._clearPanelAgeMs; }, set _clearPanelAgeMs(v) { self._clearPanelAgeMs = v; }, get _placeUpFrame() { return self._placeUpFrame; }, set _placeUpFrame(v) { self._placeUpFrame = v; },
-      _emit(type, payload) { self._emit(type, payload); },
-      _sfx(clipId, opts) { self._sfx(clipId, opts); },
-      _maybeColorCue(colorIdx, row, col) { self._maybeColorCue(colorIdx, row, col); },
-      _onAdRewarded() { self._onAdRewarded(); }, _onAdError() { self._onAdError(); }, _clearHint() { self._clearHint(); },
-      // [WXG-T-1393] 音频派发腿：boot-setup ⛔ 不直引 effects-dispatch（同级协调器互引红线），经本类回接。
-      _attachAudioCues() {
-        if (!self._services) return [];
-        // [WXG-T-1166 · TODO-AV-03] 第四参 = 普通模式门：`combo:break(timeout)` 音效静默。
-        // [WXG-T-1167 · TODO-AV-04] 第五参 = 实时材质门：物理接触双音按 `beadStyle` 调制。
-        // [WXG-T-1189] 门口径改 `!== 'sprint'` ⇒ 禅意局保留普通关 ASMR 五声音阶与材质触觉。
-        return attachAudioCues(
-          self._services.events,
-          (clipId, opts) => self._sfx(clipId, opts),
-          () => self._fx.groupLanding,
-          () => self._mode !== 'sprint',
-          () => self.activeBeadStyle, // [WXG-T-1191] 试用面生效时 ASMR 材质随体验态（无试用 ⇒ 恒等旧值）
-        );
-      },
-      _resetIdleHint() { self._resetIdleHint(); }, _resetSelectedIdle(resetKey) { self._resetSelectedIdle(resetKey); },
-      _refreshApprenticeFlow() { self._refreshApprenticeFlow(); }, setFlowModifiers(raw) { self._progression.setFlowModifiers(raw); },
-      _tryShowInRunGuide(id) { self._tryShowInRunGuide(id); }, _openingTagText() { return self._openingTagText(); },
-      _cancelSmartSelect() { self._cancelSmartSelect(); }, _clearReviveBookkeeping() { self._clearReviveBookkeeping(); },
-    };
-    this._bootSetup = new BootSetupCoordinator(bootSetupHost);
-
-    // [WXG-T-1393] 生命周期协调器宿主面。
-    const lifecycleHost: LifecycleDebugCoordinatorHost = {
-      get _powerups() { return self._powerups; }, get _settings() { return self._settings; }, get _saveKey() { return self._saveKey; }, get _crashIO() { return self._crashIO; }, get _levels() { return self._levels; }, get _levelKeys() { return self._levelKeys; }, get _debugPlaytest() { return self._debugPlaytest; }, get _input() { return self._input; }, get _controls() { return self._controls; }, get _machine() { return self._machine; }, get _board() { return self._board; }, get _solverFx() { return self._solverFx; }, get _fx() { return self._fx; }, get _panel() { return self._panel; }, get _clearPanel() { return self._clearPanel; }, get _finishPanel() { return self._finishPanel; }, get _sprintSettle() { return self._sprintSettle; }, get _failModal() { return self._failModal; }, get _buyConfirmModal() { return self._buyConfirmModal; }, get _rankPanel() { return self._rankPanel; }, get _idleHintCount() { return self._idleHintCount; }, get _idleMs() { return self._idleMs; }, get _idleAvoidMask() { return self._idleAvoidMask; }, get _lastSelectedKey() { return self._lastSelectedKey; }, get _selectedIdleMs() { return self._selectedIdleMs; }, get _snapshot() { return self._snapshot; }, get _debugFlags() { return self._debugFlags; }, get _hintTone() { return self._hintTone; }, get _unsubs() { return self._unsubs; },
-      get _services() { return self._services; }, set _services(v) { self._services = v; }, get _openDataProvider() { return self._openDataProvider; }, set _openDataProvider(v) { self._openDataProvider = v; }, get _save() { return self._save; }, set _save(v) { self._save = v; }, get _bootErrors() { return self._bootErrors; }, set _bootErrors(v) { self._bootErrors = v; }, get _maxUnlockedIndex() { return self._maxUnlockedIndex; }, set _maxUnlockedIndex(v) { self._maxUnlockedIndex = v; }, get _lastPlayedIndex() { return self._lastPlayedIndex; }, set _lastPlayedIndex(v) { self._lastPlayedIndex = v; }, get _sprintBestScore() { return self._sprintBestScore; }, set _sprintBestScore(v) { self._sprintBestScore = v; }, get _sprintBestStage() { return self._sprintBestStage; }, set _sprintBestStage(v) { self._sprintBestStage = v; }, get _frameSeq() { return self._frameSeq; }, set _frameSeq(v) { self._frameSeq = v; }, get _runClockMs() { return self._runClockMs; }, set _runClockMs(v) { self._runClockMs = v; }, get _pressedButton() { return self._pressedButton; }, set _pressedButton(v) { self._pressedButton = v; }, get _powerupHint() { return self._powerupHint; }, set _powerupHint(v) { self._powerupHint = v; }, get _hintElapsedMs() { return self._hintElapsedMs; }, set _hintElapsedMs(v) { self._hintElapsedMs = v; }, get _hintTtlMs() { return self._hintTtlMs; }, set _hintTtlMs(v) { self._hintTtlMs = v; }, get _hintTotalMs() { return self._hintTotalMs; }, set _hintTotalMs(v) { self._hintTotalMs = v; }, get _smartMs() { return self._smartMs; }, set _smartMs(v) { self._smartMs = v; }, get _selectedIdleFired() { return self._selectedIdleFired; }, set _selectedIdleFired(v) { self._selectedIdleFired = v; }, get _locateCooldownMs() { return self._locateCooldownMs; }, set _locateCooldownMs(v) { self._locateCooldownMs = v; }, get _urgentVisual() { return self._urgentVisual; }, set _urgentVisual(v) { self._urgentVisual = v; }, get _uiTick() { return self._uiTick; }, set _uiTick(v) { self._uiTick = v; }, get _frameMs() { return self._frameMs; }, set _frameMs(v) { self._frameMs = v; }, get _grid() { return self._grid; }, set _grid(v) { self._grid = v; }, get _debugExpanded() { return self._debugExpanded; }, set _debugExpanded(v) { self._debugExpanded = v; }, get _dbgSegmented() { return self._dbgSegmented; }, set _dbgSegmented(v) { self._dbgSegmented = v; }, get _dbgProbed() { return self._dbgProbed; }, set _dbgProbed(v) { self._dbgProbed = v; }, get _safeTop() { return self._safeTop; }, set _safeTop(v) { self._safeTop = v; }, get _capsuleBottom() { return self._capsuleBottom; }, set _capsuleBottom(v) { self._capsuleBottom = v; }, get _safeBottom() { return self._safeBottom; }, set _safeBottom(v) { self._safeBottom = v; },
-      _subscribe() { self._bootSetup._subscribe(); }, _boot() { self._bootSetup._boot(); },
-      _hydrateLedgerMirrors(save) { self._hydrateLedgerMirrors(save); },
-      _cancelSmartSelect() { self._cancelSmartSelect(); }, _runSmartSelect() { self._runSmartSelect(); },
-      _resetIdleHint() { self._resetIdleHint(); }, _resetSelectedIdle(resetKey) { self._resetSelectedIdle(resetKey); },
-      toggleDebugFlag(bit) { return self.toggleDebugFlag(bit); }, _requestPause(intent) { self._requestPause(intent); },
-    };
-    this._lifecycle = new LifecycleDebugCoordinator(lifecycleHost);
-
-    // [WXG-T-1393] 进度·引导协调器宿主面。
-    const progressionHost: ProgressionGuideCoordinatorHost = {
-      get _save() { return self._save; }, get _levels() { return self._levels; }, get _levelKeys() { return self._levelKeys; }, get _mode() { return self._mode; }, get _settings() { return self._settings; }, get _fx() { return self._fx; }, get _tray() { return self._tray; }, get _inRunGuideGate() { return self._inRunGuideGate; }, get _machine() { return self._machine; }, get _runClockMs() { return self._runClockMs; },
-      get _flowRaw() { return self._flowRaw; }, set _flowRaw(v) { self._flowRaw = v; }, get _flowModifiers() { return self._flowModifiers; }, set _flowModifiers(v) { self._flowModifiers = v; }, get _idleNeedMs() { return self._idleNeedMs; }, set _idleNeedMs(v) { self._idleNeedMs = v; }, get _apprenticeRank() { return self._apprenticeRank; }, set _apprenticeRank(v) { self._apprenticeRank = v; }, get _powerupLevels() { return self._powerupLevels; }, set _powerupLevels(v) { self._powerupLevels = v; }, get _flowAuraArmed() { return self._flowAuraArmed; }, set _flowAuraArmed(v) { self._flowAuraArmed = v; }, get _hasApprenticeFlow() { return self._hasApprenticeFlow; }, set _hasApprenticeFlow(v) { self._hasApprenticeFlow = v; }, get _apprenticeFlowSeal() { return self._apprenticeFlowSeal; }, set _apprenticeFlowSeal(v) { self._apprenticeFlowSeal = v; }, get _apprenticeFlowHandedOff() { return self._apprenticeFlowHandedOff; }, set _apprenticeFlowHandedOff(v) { self._apprenticeFlowHandedOff = v; }, get _inRunGuidesEnabled() { return self._inRunGuidesEnabled; }, set _inRunGuidesEnabled(v) { self._inRunGuidesEnabled = v; }, get _hourglassInventoryCount() { return self._hourglassInventoryCount; }, set _hourglassInventoryCount(v) { self._hourglassInventoryCount = v; }, get _hourglassSlotEnabled() { return self._hourglassSlotEnabled; }, set _hourglassSlotEnabled(v) { self._hourglassSlotEnabled = v; }, get _trialBeadStyle() { return self._trialBeadStyle; }, set _trialBeadStyle(v) { self._trialBeadStyle = v; }, get _sprintBestScore() { return self._sprintBestScore; }, set _sprintBestScore(v) { self._sprintBestScore = v; }, get _sprintBestStage() { return self._sprintBestStage; }, set _sprintBestStage(v) { self._sprintBestStage = v; }, get _maxUnlockedIndex() { return self._maxUnlockedIndex; }, set _maxUnlockedIndex(v) { self._maxUnlockedIndex = v; }, get _lastPlayedIndex() { return self._lastPlayedIndex; }, set _lastPlayedIndex(v) { self._lastPlayedIndex = v; }, get _onboardDone() { return self._onboardDone; }, set _onboardDone(v) { self._onboardDone = v; },
-      _hydrateLedgerMirrors(save) { self._hydrateLedgerMirrors(save); }, _hasEmptyOfColor(color) { return self._hasEmptyOfColor(color); },
-      _emit(type, payload) { self._emit(type, payload); },
-    };
-    this._progression = new ProgressionGuideCoordinator(progressionHost);
+    this._snapshotSource = buildSnapshotSource(w, { onboardingEnabled: () => BeadsGame.ONBOARDING_ENABLED });
+    this._solverFx = new SolverFxController(buildSolverFxHost(w));
+    this._settings = new GameSettings(buildGameSettingsHost(w));
+    this._fx = new FeedbackFx(buildFeedbackFxHost(w));
+    this._board = new BoardCameraController(buildBoardCameraHost(w));
+    this._hud = new HudRouter(buildHudRouterHost(w));
+    this._boardTaps = new BoardTapRouter(buildBoardTapRouterHost(w));
+    this._controls = new ProgressiveControlMap(
+      buildControlMapHost(w),
+      () => this._clearSkinsShortcutVisible,
+      () => this._clearPostcardShareVisible,
+    );
+    this._panelRouter = new PanelRouter(buildPanelRouterHost(w));
+    this._input = new InputRouter(buildInputRouterHost(w));
+    this._conservation = new BeadConservation(buildBeadConservationHost(w));
+    this._powerupCoord = new PowerupCoordinator(buildPowerupCoordinatorHost(w));
+    this._crashIO = new CrashSnapshotIO(buildCrashSnapshotHost(w));
+    this._runFlow = new RunFlowCoordinator(buildRunFlowHost(w));
+    this._panelsRankAd = new PanelsRankAdCoordinator(buildPanelsRankAdHost(w));
+    this._boardInteraction = new BoardInteractionCoordinator(buildBoardInteractionHost(w));
+    this._stepHint = new StepHintCoordinator(
+      buildStepHintHost(w, { onboardingEnabled: () => BeadsGame.ONBOARDING_ENABLED }),
+    );
+    this._machine = buildBeadsStateMachine(buildStateMachineHost(w));
+    this._bootSetup = new BootSetupCoordinator(buildBootSetupHost(w));
+    this._lifecycle = new LifecycleDebugCoordinator(buildLifecycleHost(w));
+    this._progression = new ProgressionGuideCoordinator(buildProgressionHost(w));
   }
   // #endregion
 
@@ -2915,6 +2065,46 @@ export class BeadsGame {
       bus.emit('haptic:trigger', { kind });
     }
   }
+
+  // #region f5a-wiring-anchor F5a 编译期引用锚（WXG-T-1408）
+  // 锚永不调用：构造装配体迁出 `beads-game/wiring/` 后，仅被窄宿主接口引用的私有成员
+  // 类内读点归零 ⇒ noUnusedLocals 误报；本锚补编译期读点，纯属性 / 函数引用零副作用
+  //（⛔ 不执行任何方法体）。由构造函数 `void BeadsGame.__f5aWiringAnchor;` 标记已用。
+  private static __f5aWiringAnchor(g: BeadsGame): readonly unknown[] {
+    return [
+      g._abandoned, g._adKind, g._advanceAfterClear, g._applyPanelAction, g._apprenticeFlowHandedOff, g._apprenticeFlowSeal, g._armDeniedFx, g._armDirectFillHintForColor,
+      g._armPlaceActionBeat, g._armSmartSelect, g._beadLod, g._blindStreak, g._boardTaps, g._breakPlaceCombo, g._buyConfirmModal, g._canStartRun,
+      g._canWatchDoubleCoinAd, g._canWatchStaminaAd, g._cancelSelectionOnVoid, g._cancelSmartSelect, g._capsuleBottom, g._castFreezeCountThisLevel, g._castFreezeRemainingSec, g._clearApprenticeUnlockLine,
+      g._clearCoins, g._clearDifficultyMul, g._clearDoubled, g._clearElapsed, g._clearHint, g._clearIsNewBest, g._clearNextTeaserLine, g._clearPanelAgeMs,
+      g._clearPanelPending, g._clearReviveBookkeeping, g._clearStarsAnnounced, g._clock, g._clockArmed, g._comboBonusMilestoneCount, g._comboBonusSec, g._comboBonusTimeGivenMask,
+      g._completeStage, g._confirmAction, g._consumedTap, g._controls, g._countAction, g._crashIO, g._dailyDateKey, g._dailySavedLevelIndex,
+      g._dbgProbed, g._dbgSegmented, g._debugExpanded, g._debugFlags, g._debugOutlines, g._failConfirming, g._failHint, g._failStreakCount,
+      g._failStreakLevelKey, g._finishAllClear, g._finishEndIndex, g._finishFirstLevel, g._finishNextArcOpen, g._finishReturnToClear, g._finishRowCount, g._finishRowsAnnounced,
+      g._finishStartIndex, g._flowModifiers, g._flowRaw, g._frameMs, g._frameSeq, g._freezeRemainingSec, g._freezeThawWarned, g._freezeTotalSec,
+      g._getPowerupBalance, g._getPowerupInventory, g._hasApprenticeFlow, g._hasEmptyOfColor, g._hintElapsedMs, g._hintTone, g._hintTotalMs, g._hintTtlMs,
+      g._hourglassInventoryCount, g._hud, g._hudDy, g._hydrateLedgerMirrors, g._idleAvoidMask, g._idleHintCount, g._idleMs, g._idleNeedMs,
+      g._idlePicks, g._inRunGuidesEnabled, g._isArcFinalIndex, g._isReplayAvailable, g._lastAnyHintMs, g._lastLayoutZoom, g._lastReportedRankTotal, g._lastSelectedKey,
+      g._lastValidActionMs, g._loadStage, g._locateCooldownMs, g._locateScratch, g._maybeColorCue, g._maybeGuideBlockedZeroEmpty, g._menuDailyDateKey, g._noBootAssembly,
+      g._noteBlindTap, g._noteWrongTap, g._onAdDismissed, g._onAdError, g._onAdRewarded, g._onAdRewardedAny, g._onAfterClearAdvance, g._onArtisanOrderComplete,
+      g._onClearCoins, g._onConsumePowerupInventory, g._onDailyClear, g._onDoubleClearCoins, g._onHourglassPurchase, g._onMenuRequest, g._onOnboardingDirectFill, g._onOpenSkinsFromClear,
+      g._onPlaceBatchLanded, g._onPowerupFreeSpent, g._onPowerupPurchase, g._onReplayRequest, g._onShareClearPostcard, g._onShareRequest, g._onStaminaRefill, g._onZenClear,
+      g._onboardPlacedBeads, g._onboardPlacedGroups, g._openClearPanel, g._openDataProvider, g._openRankSettings, g._openingHintMs, g._openingTagText, g._ownsSkin,
+      g._ownsVfxTheme, g._panelHit, g._panelRouter, g._pendingAdPowerup, g._pendingCombos, g._pendingRunStart, g._persistProgress, g._placeSelected,
+      g._placeStreak, g._placeTier, g._placeUpFrame, g._placeWindow, g._placeWindowMax, g._powerupBarVisible, g._powerupInputs, g._pressedButton,
+      g._recomputeLayout, g._recordSprintEnd, g._refreshApprenticeFlow, g._replayRevived, g._reportPowerupCommand, g._resetIdleHint, g._resetLevelForArtifact, g._resetSelectedIdle,
+      g._retrieveExtendedSincePlace, g._reviveAdUsable, g._reviveAvailable, g._routeTap, g._runClockMs, g._runFlowScore, g._runSmartSelect, g._safeBottom,
+      g._safeTop, g._saveKey, g._selectedIdleFired, g._selectedIdleMs, g._setupLevel, g._share, g._smartBounds, g._smartColor,
+      g._smartMask, g._smartMs, g._smartPath, g._smartRefCol, g._smartRefRow, g._solverFx, g._spawner, g._sprintBestStage,
+      g._starJudgeBonusSec, g._startSprintRun, g._stepFinish, g._stepLevelClear, g._stepPlaying, g._trayExpandFree, g._trayFullRejected, g._trialArmedInRun,
+      g._triggerTrayFullAlert, g._tryShowInRunGuide, g._uiTick, g._unplacedTotal, g._unsubs, g._urgentVisual, g._wrongStreak, g._zenSavedLevelIndex,
+      g.actionsThisLevel, g.activeBeadStyle, g.assistAdsLeft, g.calmOfferAvailable, g.cancelPowerupBuy, g.clearDoubleAvailable, g.clearTrialBeadStyle, g.closeFinish,
+      g.confirmPowerupBuy, g.dismissInRunGuide, g.elapsedPlayingMs, g.enterNextArc, g.hitBoardCellAt, g.locateSelectedTrayTarget, g.openDailyRank, g.openLevelRank,
+      g.palette, g.requestDoubleCoins, g.requestHourglassFromHud, g.requestRevive, g.requestTrayExpand, g.restartRun, g.retrieveSelectedGroup, g.retryLevel,
+      g.revived, g.routePanelTap, g.selectBoardBead, g.selectTraySlot, g.setAssist, g.settleBestForLevel, g.startNormal, g.takeOverFromBot,
+      g.tapDebugPanel, g.tapsThisLevel, g.toggleDebugFlag, g.triggerLocateHint, g.usePowerup, g.watchPowerupAd,
+    ];
+  }
+  // #endregion
 }
 
 /** Convenience factory used by the dev harness and tests. */

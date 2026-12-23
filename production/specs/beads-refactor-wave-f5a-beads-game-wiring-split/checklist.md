@@ -3,29 +3,30 @@
 > 关联：`production/specs/beads-refactor-wave-f5a-beads-game-wiring-split/spec.md` ｜ `tasks.md` ｜ Task ID：`WXG-T-1408`
 
 ## 1. 契约与白名单
-- [ ] 全部新增与修改严格落在 `spec.md §4` 硬白名单内（7 装配器 + 宿主 + 镜像 `.ts` + `tasks/checklist.md`）
-- [ ] **上下文读取预算声明**已列明（≈ 28k tok，分段读构造区）
-- [ ] **零修改 `games/beads/tests/**`**；`BeadsGame` 公共成员与构造签名 100% 向后兼容
-- [ ] 宿主 ≤2,120L / ≤35,000 tok；构造函数 ≤120L（填实测：____）；未把 `<1,000L` 当作本单门禁
-- [ ] 7 装配器均 ≤ §3.1 上限（填实测：____）；超限细分已登记理由
-- [ ] 各装配器自声明窄接口；构造内唯一新增 `as unknown as`；既有 `_emit` 擦除未改
-- [ ] 装配器只返回对象、零互引、零反引宿主、零新增 barrel、零 view runtime 边
-- [ ] §3.3 静态门字符串仍只在宿主原位置
+- [x] 全部新增与修改严格落在 `spec.md §4` 硬白名单内（7 装配器 + 宿主 + 镜像 `.ts` + `tasks/checklist.md`）；未生成 / 暂存任何 `.meta`（`cocos/assets/.../wiring/*.meta` 为编辑器自动产生，未入库）
+- [x] **上下文读取预算声明**已列明（≈ 28k tok，分段读构造区）
+- [x] **零修改 `games/beads/tests/**`**；`BeadsGame` 公共成员与构造签名 100% 向后兼容
+- [x] 宿主 **2,116L / 32,889 tok**（≤2,120L / ≤35,000 tok）；构造函数 **84L**（L682–L765，≤120L）；未把 `<1,000L` 当作本单门禁
+- [x] 7 装配器均 ≤ §3.1 上限（实测行 / tok）：`rank-snapshot-wiring.ts` 324L / 4,347（限 430 / 6,300）；`core-systems-wiring.ts` 407L / 5,714（限 430 / 6,300）；`input-powerup-crash-wiring.ts` 213L / 2,586（限 260 / 3,600）；`flow-panels-hosts.ts` 284L / 4,320（限 330 / 5,200）；`board-step-hosts.ts` 285L / 4,380（限 340 / 5,400）；`boot-state-hosts.ts` 249L / 5,668（限 300 / 6,800）；`lifecycle-progression-hosts.ts` 149L / 3,075（限 200 / 3,800）；**无超限细分**
+- [x] 各装配器自声明窄接口；构造内唯一新增 `as unknown as`（宿主 L689 `const w = this as unknown as BeadsGameWiring;`）；既有 `_emit` 的 `as unknown as` 原样保留（宿主 L2040，未改）
+- [x] 装配器只返回对象、零互引、零反引宿主、零新增 barrel、零 view runtime 边；tuning 全部直连 `../../../config/tuning/<子件>.js`
+- [x] §3.3 静态门字符串仍只在宿主原位置（`levelIdentityKeys(` 2 处、`lastPlayedKey:` 2 处；wiring 内零命中）
+- [x] **偏差登记（用户 2026-12-23 拍板）**：构造装配体迁出后，仅被 wiring 窄接口引用的私有成员类内读点归零，触发 `noUnusedLocals` 226 处 TS6133；按用户裁定于宿主新增编译期引用锚 `private static __f5aWiringAnchor(g: BeadsGame)`（`#region f5a-wiring-anchor`，238 个成员，永不调用；构造内 `void BeadsGame.__f5aWiringAnchor;` 仅作已用标记）。未改字段可见性（保 `private`）、未改 tsconfig
 
 ## 2. 工程红线（L1–L5 与热路径零分配）
-- [ ] L1：未手工编辑、伪造或暂存 `.scene` / `.prefab` / `.meta`
-- [ ] L3/L4：无 `import 'cc'`、无 `Math.random()`、无裸 hex
-- [ ] 构造期一次性分配；零每帧分配变化
+- [x] L1：未手工编辑、伪造或暂存 `.scene` / `.prefab` / `.meta`
+- [x] L3/L4：无 `import 'cc'`、无 `Math.random()`、无裸 hex
+- [x] 构造期一次性分配；零每帧分配变化
 
 ## 3. 测试覆盖与全仓门禁
-- [ ] 定向 10 套件全绿，`ui-golden` 15/15 零漂移
-- [ ] `pnpm run typecheck`、`pnpm run check:arch`、`pnpm run check:es5spread`、`pnpm run framework:sync:check` 通过
-- [ ] `pnpm run verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**；`BeadsGame.constructor` 退出 `R-7-long-function` 汇总
-- [ ] 白名单外存量/环境红只报不修（`K-243`）
+- [x] 定向 10 套件全绿（**10 files / 211 passed / 1 存量 skipped**），`ui-golden` 15/15 零漂移
+- [x] `pnpm run typecheck`（0 error）、`pnpm run check:arch`（OK，2 WARN）、`pnpm run check:es5spread`（OK）、`pnpm run framework:sync:check`（一致）通过；`cocos:check` 通过
+- [x] `pnpm run verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**；`BeadsGame.constructor` 退出 `R-7-long-function` 观察汇总（R-7 计数 50 → 51，因 `buildSnapshotSource` 按原区间原样迁出为 155L；观察项不阻断）
+- [x] 白名单外存量/环境红只报不修（`K-243`）
 
 ## 4. 提交纪律
-- [ ] 未提前修改 `production/TASKS.md` 或 `production/TASKS-DETAIL.md`
-- [ ] 提交前核对 `git diff --cached --stat`，仅含白名单文件 + 镜像 `.ts`（`K-045`，零他单文件）
+- [x] 未提前修改 `production/TASKS.md` 或 `production/TASKS-DETAIL.md`
+- [x] 提交前核对 `git diff --cached --stat`，仅含白名单文件 + 镜像 `.ts`（`K-045`，零他单文件）
 
 ## 5. 收尾闭环（盲审 PASS 后由盲审端执行，执行端请留空勿勾）
 - [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1408` 完成状态与实测摘要
