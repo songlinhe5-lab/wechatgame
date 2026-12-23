@@ -89,14 +89,24 @@ export function judgePlacement(
     : { outcome: 'placed', row, col, colorIdx, slot };
 }
 
+/** 邻域固定序 = 行主序（上→下、左→右），保证同层确定性。 */
+const DR = new Int8Array([-1, -1, -1, 0, 0, 1, 1, 1]);
+const DC = new Int8Array([-1, 0, 1, -1, 1, -1, 0, 1]);
+
+// ── 模块级 scratch（按需扩容）：visitStamp 访问标记 + FIFO bfsQueue ──────────
+let visitStamp = new Int32Array(0);
+let stampCap = 0;
+let stampCounter = 0;
+let bfsQueue = new Int32Array(0);
+
 /**
  * v2.1 组批量填充规划（bead-grid §2.3 路径 B 第 3 步，WXG-T-158 用户裁定③④）：
  * 被点格匹配并已填入（`judgePlacement` placed）后，从被点格起 **8 向 BFS、不限
  * 步数**（区别于盘侧组选 T-157 的 ≤2 收窄），沿「`empty` 且底色 = 组色」的连通
  * 空格逐层蔓延，至多再报 `beadCount` 格（按 BFS 距层就近，同层行主序）。
  * 调用时被点格已 `filled` ⇒ 它不再入选，仅作为 BFS 源不参与计数。
- * 输入路径调用（一次点击一次），非每帧热路径 ⇒ 队列/集合分配可接受（
- * `collectMisplacedGroup` 同判例）。
+ * 输入路径调用（一次点击一次）⇒ 模块级 `visitStamp` + `bfsQueue` 复用，
+ * 消除 `Set`、`DELTAS` 嵌套数组与分层 `frontier`/`next` 对象分配。
  */
 export function planGroupFill(
   grid: BeadGrid,
@@ -107,33 +117,47 @@ export function planGroupFill(
 ): { row: number; col: number }[] {
   const out: { row: number; col: number }[] = [];
   if (beadCount <= 0) return out;
-  const seen = new Set<number>();
-  seen.add(fromRow * grid.cols + fromCol);
-  // 邻域固定序 = 行主序（上→下、左→右），保证同层确定性。
-  const DELTAS = [
-    [-1, -1], [-1, 0], [-1, 1],
-    [0, -1], [0, 1],
-    [1, -1], [1, 0], [1, 1],
-  ];
-  let frontier: { row: number; col: number }[] = [{ row: fromRow, col: fromCol }];
-  while (frontier.length > 0 && out.length < beadCount) {
-    const next: { row: number; col: number }[] = [];
-    for (const cellPos of frontier) {
-      for (const [dr, dc] of DELTAS) {
-        const r = cellPos.row + dr;
-        const c = cellPos.col + dc;
-        const key = r * grid.cols + c;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        const cell = grid.cell(r, c);
-        if (!cell || cell.state !== 'empty' || cell.colorIdx !== colorIdx) continue;
-        out.push({ row: r, col: c });
-        next.push({ row: r, col: c });
-        if (out.length >= beadCount) break;
+  const rows = grid.rows;
+  const cols = grid.cols;
+  if (rows <= 0 || cols <= 0) return out;
+  if (fromRow < 0 || fromRow >= rows || fromCol < 0 || fromCol >= cols) return out;
+  const size = rows * cols;
+  if (stampCap < size) {
+    visitStamp = new Int32Array(size);
+    bfsQueue = new Int32Array(size);
+    stampCap = size;
+    stampCounter = 0;
+  }
+  stampCounter++;
+  if (stampCounter >= 0x7fffffff) {
+    visitStamp.fill(0);
+    stampCounter = 1;
+  }
+  const stamp = stampCounter;
+  const source = fromRow * cols + fromCol;
+  visitStamp[source] = stamp;
+  let head = 0;
+  let tail = 0;
+  bfsQueue[tail++] = source;
+  while (head < tail && out.length < beadCount) {
+    const cur = bfsQueue[head++]!;
+    const cr = (cur / cols) | 0;
+    const cc = cur % cols;
+    for (let d = 0; d < 8; d++) {
+      const r = cr + DR[d]!;
+      const c = cc + DC[d]!;
+      const key = r * cols + c;
+      if (key >= 0 && key < size) {
+        if (visitStamp[key] === stamp) continue;
+        visitStamp[key] = stamp;
       }
+      if (r < 0 || r >= rows || c < 0 || c >= cols) continue;
+      const cell = grid.cell(r, c);
+      if (!cell || cell.state !== 'empty' || cell.colorIdx !== colorIdx) continue;
+      out.push({ row: r, col: c });
+      bfsQueue[tail++] = key;
       if (out.length >= beadCount) break;
     }
-    frontier = next;
   }
   return out;
 }

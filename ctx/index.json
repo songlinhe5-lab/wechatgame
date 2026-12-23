@@ -172359,7 +172359,7 @@
       "path": "production/specs/beads-refactor-wave-d2-ops-hotspot-perf/checklist.md",
       "tokens": 654,
       "lines": 30,
-      "sha256": "48c14bded851ad6a8e13a8e6b717cf3438642046858d42772c580172bbc7b0e3",
+      "sha256": "6bb0a79c07aa7ec14bc72723091bed69355589920fc907a8a5b33086e05d4dda",
       "tier": "normal",
       "sections": [
         {
@@ -172384,7 +172384,7 @@
           "startLine": 5,
           "endLine": 9,
           "tokens": 111,
-          "summary": "[ ] 全部修改严格落在 spec.md §4 硬白名单内（零新增 .ts、零越界文件、零并发 WIP 夹带）",
+          "summary": "[x] 全部修改严格落在 spec.md §4 硬白名单内（零新增 .ts、零越界文件、零并发 WIP 夹带）",
           "keywords": [
             "§4",
             "spec",
@@ -172398,7 +172398,7 @@
           "startLine": 10,
           "endLine": 15,
           "tokens": 101,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -172413,7 +172413,7 @@
           "startLine": 16,
           "endLine": 23,
           "tokens": 205,
-          "summary": "[ ] 已覆盖 80+ 格不规则大块、大小组交替、重复坐标、anchor 不在 cells、断联残块与 planGrou",
+          "summary": "[x] 已覆盖 80+ 格不规则大块、大小组交替、重复坐标、anchor 不在 cells、断联残块与 planGrou",
           "keywords": [
             "anchor",
             "cells",
@@ -172429,7 +172429,7 @@
           "startLine": 24,
           "endLine": 26,
           "tokens": 34,
-          "summary": "[ ] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "summary": "[x] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
           "keywords": [
             "pnpm",
             "run",
@@ -172718,17 +172718,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-d2-ops-hotspot-perf/tasks.md",
-      "tokens": 1207,
-      "lines": 49,
-      "sha256": "4e83a2099fba71c34c4b8156824b72be103dc2b5c9b8a09eeb55ff4785c85371",
+      "tokens": 1497,
+      "lines": 69,
+      "sha256": "cca52f7ff18da0dfa1d47a49ed73427813697958bc25d46c471a214ccf88b558",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: Wave D2 · 选珠剥皮序与批量落子热点去分配/降阶",
           "level": 1,
           "startLine": 1,
-          "endLine": 50,
-          "tokens": 1185,
+          "endLine": 70,
+          "tokens": 1475,
           "summary": "关联 Spec：production/specs/beads-refactor-wave-d2-ops-hotspot-",
           "keywords": [
             "Tasks",
@@ -172761,7 +172761,7 @@
           "startLine": 15,
           "endLine": 42,
           "tokens": 808,
-          "summary": "[ ] Task 1: planConsumeOrder 紧凑 scratch 与邻接表重构",
+          "summary": "[x] Task 1: planConsumeOrder 紧凑 scratch 与邻接表重构",
           "keywords": [
             "Tasks",
             "Task",
@@ -172783,10 +172783,26 @@
           ]
         },
         {
-          "anchor": "§Review Fix Queue",
+          "anchor": "§性能前后对照（`[N]` Node 端 · `[R]` 真机/开发者工具留白）",
           "level": 2,
           "startLine": 47,
-          "endLine": 50,
+          "endLine": 66,
+          "tokens": 266,
+          "summary": "bench-beads-phase0.mjs --json（warmup=20 frames=120，单位 ms；同机同",
+          "keywords": [
+            "[N]",
+            "[R]",
+            "Node",
+            "bench",
+            "beads",
+            "phase0"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 67,
+          "endLine": 70,
           "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [

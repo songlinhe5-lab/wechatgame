@@ -270,10 +270,16 @@ export class BoardInteractionCoordinator {
     // 判据（两条同时成立才**不**复位）：(1) 组**已完全抬起**（时钟到位）；
     // (2) 新锚**仍属当前已抬起的组**（`cells` 含旧锚）=> 只是换锚，视觉高度不变 => 不该重播。
     // ⛔ 越界不静默：新锚不在旧组内（换组）或组未抬完（时钟未到位）=> 仍旧复位（= 原行为）。
-    const stillRaised =
-      this._host.fx.liftElapsedMs >= SELECT_LIFT_MS
-      && prev !== null
-      && cells.some((c) => c.row === prev.row && c.col === prev.col);
+    let stillRaised = false;
+    if (this._host.fx.liftElapsedMs >= SELECT_LIFT_MS && prev !== null) {
+      for (let i = 0; i < cells.length; i++) {
+        const c = cells[i]!;
+        if (c.row === prev.row && c.col === prev.col) {
+          stillRaised = true;
+          break;
+        }
+      }
+    }
     // `[WXG-T-1294 · spec §3.3]` 盘面锚取消/换选（未伴随取回/直填消费）⇒ 旧锚按当前抬起量缓落。
     const liftRatio = Math.min(1, this._host.fx.liftElapsedMs / SELECT_LIFT_MS);
     if (!stillRaised && prev !== null && liftRatio > 0 && !this._host.settings.values.reduceMotion) {

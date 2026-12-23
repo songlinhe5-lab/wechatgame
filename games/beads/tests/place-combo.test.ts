@@ -14,6 +14,8 @@
 import { describe, it, expect } from 'vitest';
 import { FLOW_COMBO_MILESTONE_STEP, FLOW_COMBO_TIERS, FLOW_COMBO_WINDOWS_S } from '../src/config/tuning.js';
 import { createBeadsHarness, placeColor, simpleTestLevel } from './helpers.js';
+import { BeadGrid } from '../src/entities/grid.js';
+import { countEmptyColorRun, planGroupFill } from '../src/systems/placement.js';
 
 /**
  * 12×10 可填盘（120 格）：够逐颗归位跨满四阶并触达 Lv4 后里程碑。
@@ -156,3 +158,124 @@ describe('归位连击（普通模式 · 纯感官）', () => {
     expect(h.count('combo:up')).toBe(ups + 1);
   });
 });
+
+const fmtCells = (cells: readonly { row: number; col: number }[]): string =>
+  cells.map((c) => `(${c.row},${c.col})`).join(' ');
+
+describe('planGroupFill · 模块级 scratch 复用零串扰', () => {
+  it('不同尺寸棋盘/源格/组色/珠数交替调用与参考实现逐颗一致', () => {
+    const small = new BeadGrid(['111111', '111111', '111111', '111111', '111111', '111111']);
+    const wide = new BeadGrid([
+      '111111111111',
+      '111111111111',
+      '111111111111',
+      '111111111111',
+      '111111111111',
+      '111111111111',
+      '111111111111',
+      '111111111111',
+      '111111111111',
+      '111111111111',
+    ]);
+    const mixed = new BeadGrid([
+      '112211',
+      '121211',
+      '112211',
+      '221122',
+      '212121',
+    ]);
+    const calls: {
+      g: BeadGrid;
+      r: number;
+      c: number;
+      color: number;
+      n: number;
+    }[] = [
+      { g: small, r: 0, c: 0, color: 1, n: 40 },
+      { g: wide, r: 5, c: 6, color: 1, n: 200 },
+      { g: small, r: 3, c: 3, color: 1, n: 1 },
+      { g: mixed, r: 0, c: 0, color: 1, n: 12 },
+      { g: wide, r: 0, c: 11, color: 1, n: 5 },
+      { g: mixed, r: 4, c: 5, color: 2, n: 20 },
+      { g: small, r: 5, c: 5, color: 1, n: 100 },
+      { g: wide, r: 9, c: 0, color: 1, n: 1000 },
+    ];
+    for (let round = 0; round < 3; round++) {
+      for (const call of calls) {
+        const got = planGroupFill(call.g, call.r, call.c, call.color, call.n);
+        const want = referencePlanGroupFill(call.g, call.r, call.c, call.color, call.n);
+        expect(fmtCells(got)).toBe(fmtCells(want));
+      }
+    }
+  });
+
+  it('边界守卫：beadCount<=0 / 源坐标越界 / 空盘均安全返回 []', () => {
+    const g = new BeadGrid(['111', '111', '111']);
+    expect(planGroupFill(g, 1, 1, 1, 0)).toEqual([]);
+    expect(planGroupFill(g, 1, 1, 1, -3)).toEqual([]);
+    expect(planGroupFill(g, -1, 0, 1, 4)).toEqual([]);
+    expect(planGroupFill(g, 0, 3, 1, 4)).toEqual([]);
+    expect(planGroupFill(g, 3, 0, 1, 4)).toEqual([]);
+    expect(planGroupFill(new BeadGrid([]), 0, 0, 1, 4)).toEqual([]);
+  });
+
+  it('与 countEmptyColorRun 交替调用互不串扰', () => {
+    const g1 = new BeadGrid(['111111', '111111', '111111']);
+    const g2 = new BeadGrid(['121212', '212121']);
+    expect(countEmptyColorRun(g1, 0, 0, 1, 100)).toBe(15);
+    expect(countEmptyColorRun(g2, 0, 0, 1, 100)).toBe(6);
+    expect(planGroupFill(g1, 0, 0, 1, 5)).toEqual([
+      { row: 0, col: 1 },
+      { row: 1, col: 0 },
+      { row: 1, col: 1 },
+      { row: 0, col: 2 },
+      { row: 1, col: 2 },
+    ]);
+    expect(countEmptyColorRun(g1, 0, 0, 1, 4)).toBe(4);
+    expect(countEmptyColorRun(g2, 0, 1, 2, 100)).toBe(5);
+    expect(planGroupFill(g2, 0, 0, 1, 2)).toEqual([
+      { row: 1, col: 1 },
+      { row: 0, col: 2 },
+    ]);
+  });
+});
+
+/** 参考实现（旧版 Set + 分层 frontier 口径），用于逐颗等价对拍。 */
+function referencePlanGroupFill(
+  grid: BeadGrid,
+  fromRow: number,
+  fromCol: number,
+  colorIdx: number,
+  beadCount: number,
+): { row: number; col: number }[] {
+  const out: { row: number; col: number }[] = [];
+  if (beadCount <= 0) return out;
+  const seen = new Set<number>();
+  seen.add(fromRow * grid.cols + fromCol);
+  const DELTAS = [
+    [-1, -1], [-1, 0], [-1, 1],
+    [0, -1], [0, 1],
+    [1, -1], [1, 0], [1, 1],
+  ];
+  let frontier: { row: number; col: number }[] = [{ row: fromRow, col: fromCol }];
+  while (frontier.length > 0 && out.length < beadCount) {
+    const next: { row: number; col: number }[] = [];
+    for (const cellPos of frontier) {
+      for (const [dr, dc] of DELTAS) {
+        const r = cellPos.row + dr;
+        const c = cellPos.col + dc;
+        const key = r * grid.cols + c;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const cell = grid.cell(r, c);
+        if (!cell || cell.state !== 'empty' || cell.colorIdx !== colorIdx) continue;
+        out.push({ row: r, col: c });
+        next.push({ row: r, col: c });
+        if (out.length >= beadCount) break;
+      }
+      if (out.length >= beadCount) break;
+    }
+    frontier = next;
+  }
+  return out;
+}

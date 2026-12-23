@@ -116,7 +116,274 @@ describe('WXG-T-186 · 组珠消费序（剥皮序）', () => {
         const g = gridOf(3, 3);
         expect(fmt(planConsumeOrder(g, 0, 0, cells))).toBe(fmt(planConsumeOrder(g, 0, 0, cells)));
     });
+
+    it('scratch 复用零串扰：大块/单格/双格/重复坐标/anchor 缺失/断联残块交替调用与参考实现逐颗一致', () => {
+        const ref = referenceConsumeOrder;
+        const calls: { rows: number; cols: number; ar: number; ac: number; cells: GroupCell[] }[] = [];
+
+        // 80+ 格不规则大块（带洞、带缺口；12×9 盘）
+        const big: GroupCell[] = [];
+        for (let r = 0; r < 12; r++) {
+            for (let c = 0; c < 9; c++) {
+                if (r === 0 && c === 8) continue;
+                if (r === 5 && c >= 3 && c <= 6) continue;
+                if (r === 6 && c === 3) continue;
+                if (r === 11 && c < 2) continue;
+                big.push(at(r, c));
+            }
+        }
+        expect(big.length).toBeGreaterThan(80);
+        calls.push({ rows: 12, cols: 9, ar: 6, ac: 4, cells: big });
+        calls.push({ rows: 12, cols: 9, ar: 6, ac: 4, cells: [at(6, 4)] });
+        calls.push({ rows: 12, cols: 9, ar: 3, ac: 3, cells: [at(3, 3), at(3, 4)] });
+        // 重复坐标（首尾重复、含锚重复）
+        calls.push({ rows: 12, cols: 9, ar: 1, ac: 1, cells: [at(1, 1), at(1, 2), at(1, 1), at(2, 2), at(1, 2)] });
+        // anchor 不在 cells
+        calls.push({ rows: 12, cols: 9, ar: 9, ac: 8, cells: [at(9, 7), at(10, 7), at(10, 6)] });
+        // 断联残块（多岛）
+        calls.push({ rows: 12, cols: 9, ar: 0, ac: 0, cells: [at(0, 0), at(0, 1), at(0, 2), at(2, 4), at(3, 4), at(3, 5)] });
+        // 换尺寸棋盘交替
+        calls.push({ rows: 5, cols: 7, ar: 4, ac: 0, cells: [at(4, 0), at(4, 1), at(3, 0), at(3, 1), at(3, 2)] });
+        calls.push({ rows: 12, cols: 9, ar: 11, ac: 8, cells: [at(11, 8), at(11, 7), at(10, 7), at(10, 8)] });
+
+        for (let round = 0; round < 3; round++) {
+            for (const call of calls) {
+                const g = gridOf(call.rows, call.cols);
+                const got = planConsumeOrder(g, call.ar, call.ac, call.cells);
+                const want = ref(g, call.ar, call.ac, call.cells);
+                expect(fmt(got)).toBe(fmt(want));
+            }
+        }
+    });
+
+    it('确定性伪随机不规则块：40 组输入与参考实现逐颗一致且零抛错', () => {
+        let seed = 0x1234567;
+        const next = (): number => {
+            seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+            return seed;
+        };
+        const rows = 10;
+        const cols = 9;
+        const g = gridOf(rows, cols);
+        for (let t = 0; t < 40; t++) {
+            const cells: GroupCell[] = [];
+            const used = new Set<number>();
+            const count = 3 + (next() % 30);
+            for (let k = 0; k < count; k++) {
+                const r = next() % rows;
+                const c = next() % cols;
+                const key = r * cols + c;
+                if (used.has(key)) continue;
+                used.add(key);
+                cells.push(at(r, c));
+            }
+            if (cells.length === 0) cells.push(at(0, 0));
+            const anchor = cells[next() % cells.length]!;
+            const got = planConsumeOrder(g, anchor.row, anchor.col, cells);
+            const want = referenceConsumeOrder(g, anchor.row, anchor.col, cells);
+            expect(fmt(got)).toBe(fmt(want));
+        }
+    });
 });
+
+/** 参考实现（旧版 Map + 全盘 TypedArray 口径），用于逐颗等价对拍。 */
+function referenceConsumeOrder(
+    grid: BeadGrid,
+    anchorRow: number,
+    anchorCol: number,
+    cells: readonly GroupCell[],
+): GroupCell[] {
+    const rows = grid.rows;
+    const cols = grid.cols;
+    const size = rows * cols;
+    const anchor = anchorRow * cols + anchorCol;
+    const byIdx = new Map<number, GroupCell>();
+    const alive = new Uint8Array(size);
+    for (const c of cells) {
+        const i = c.row * cols + c.col;
+        byIdx.set(i, c);
+        alive[i] = 1;
+    }
+    alive[anchor] = 1;
+    byIdx.set(anchor, byIdx.get(anchor) ?? { row: anchorRow, col: anchorCol });
+    const DELTAS: readonly (readonly [number, number])[] = [
+        [-1, -1], [-1, 0], [-1, 1],
+        [0, -1], [0, 1],
+        [1, -1], [1, 0], [1, 1],
+    ];
+    const layer = new Int32Array(size).fill(-1);
+    const bfsQ = new Int32Array(size);
+    let head = 0;
+    let tail = 0;
+    layer[anchor] = 0;
+    bfsQ[tail++] = anchor;
+    while (head < tail) {
+        const v = bfsQ[head++]!;
+        const vr = (v / cols) | 0;
+        const vc = v % cols;
+        for (const [dr, dc] of DELTAS) {
+            const r = vr + dr;
+            const c = vc + dc;
+            if (r < 0 || r >= rows || c < 0 || c >= cols) continue;
+            const m = r * cols + c;
+            if (!alive[m] || layer[m] !== -1) continue;
+            layer[m] = layer[v]! + 1;
+            bfsQ[tail++] = m;
+        }
+    }
+    const far = cells.length;
+    for (let i = 0; i < size; i++) if (alive[i] && layer[i] === -1) layer[i] = far;
+    const front = new Int32Array(size);
+    const inFront = new Uint8Array(size);
+    let fl = 0;
+    const precedes = (a: number, b: number): boolean =>
+        layer[a]! !== layer[b]! ? layer[a]! < layer[b]! : a < b;
+    const insert = (v: number): void => {
+        if (inFront[v]) return;
+        inFront[v] = 1;
+        let lo = 0;
+        let hi = fl;
+        while (lo < hi) {
+            const mid = (lo + hi) >> 1;
+            if (precedes(front[mid]!, v)) lo = mid + 1;
+            else hi = mid;
+        }
+        front.copyWithin(lo + 1, lo, fl);
+        front[lo] = v;
+        fl++;
+    };
+    const remove = (v: number): void => {
+        let i = 0;
+        while (i < fl && front[i] !== v) i++;
+        if (i < fl) {
+            front.copyWithin(i, i + 1, fl);
+            fl--;
+        }
+        inFront[v] = 0;
+    };
+    const disc = new Int32Array(size);
+    const low = new Int32Array(size);
+    const par = new Int32Array(size);
+    const cursor = new Int32Array(size);
+    const stack = new Int32Array(size);
+    const cut = new Uint8Array(size);
+    const cutAll = (): boolean => {
+        let timer = 0;
+        let comps = 0;
+        for (const i of byIdx.keys()) {
+            if (!alive[i] || disc[i]) continue;
+            comps++;
+            let sp = 0;
+            let rootChildren = 0;
+            disc[i] = ++timer;
+            low[i] = timer;
+            par[i] = -1;
+            cursor[i] = 0;
+            stack[sp++] = i;
+            while (sp > 0) {
+                const v = stack[sp - 1]!;
+                const vr = (v / cols) | 0;
+                const vc = v % cols;
+                let descended = false;
+                while (cursor[v]! < 8) {
+                    const [dr, dc] = DELTAS[cursor[v]!]!;
+                    cursor[v]!++;
+                    const r = vr + dr;
+                    const c = vc + dc;
+                    if (r < 0 || r >= rows || c < 0 || c >= cols) continue;
+                    const m = r * cols + c;
+                    if (!alive[m]) continue;
+                    if (!disc[m]) {
+                        par[m] = v;
+                        if (v === i) rootChildren++;
+                        disc[m] = ++timer;
+                        low[m] = timer;
+                        cursor[m] = 0;
+                        cut[m] = 0;
+                        stack[sp++] = m;
+                        descended = true;
+                        break;
+                    } else if (m !== par[v]) {
+                        if (disc[m]! < low[v]!) low[v] = disc[m];
+                    }
+                }
+                if (descended) continue;
+                sp--;
+                if (sp > 0) {
+                    const p = stack[sp - 1]!;
+                    if (low[v]! < low[p]!) low[p] = low[v];
+                    if (p !== i && low[v]! >= disc[p]!) cut[p] = 1;
+                } else if (rootChildren > 1) {
+                    cut[i] = 1;
+                }
+            }
+        }
+        return comps === 1;
+    };
+    const feedsDeeper = (v: number): boolean => {
+        const vr = (v / cols) | 0;
+        const vc = v % cols;
+        for (const [dr, dc] of DELTAS) {
+            const r = vr + dr;
+            const c = vc + dc;
+            if (r < 0 || r >= rows || c < 0 || c >= cols) continue;
+            const m = r * cols + c;
+            if (alive[m] && layer[m] === layer[v]! + 1) return true;
+        }
+        return false;
+    };
+    const out: GroupCell[] = [];
+    let remaining = 0;
+    for (let i = 0; i < size; i++) if (alive[i]) remaining++;
+    if (remaining === 0) return out;
+    let whole = true;
+    const take = (v: number): void => {
+        remove(v);
+        alive[v] = 0;
+        remaining--;
+        out.push(byIdx.get(v)!);
+        const vr = (v / cols) | 0;
+        const vc = v % cols;
+        for (const [dr, dc] of DELTAS) {
+            const r = vr + dr;
+            const c = vc + dc;
+            if (r < 0 || r >= rows || c < 0 || c >= cols) continue;
+            const m = r * cols + c;
+            if (alive[m]) insert(m);
+        }
+    };
+    take(anchor);
+    while (remaining > 0) {
+        let pick = -1;
+        if (fl === 0) {
+            for (let i = 0; i < size && pick < 0; i++) if (alive[i]) pick = i;
+            whole = false;
+        } else if (!whole) {
+            pick = front[0]!;
+        } else {
+            for (let i = 0; i < size; i++) {
+                disc[i] = 0;
+                cut[i] = 0;
+            }
+            if (!cutAll()) {
+                pick = front[0]!;
+                whole = false;
+            } else {
+                let firstSafe = -1;
+                for (let i = 0; i < fl; i++) {
+                    const v = front[i]!;
+                    if (cut[v]) continue;
+                    if (firstSafe < 0) firstSafe = v;
+                    if (!feedsDeeper(v)) { pick = v; break; }
+                }
+                if (pick < 0) pick = firstSafe >= 0 ? firstSafe : front[0]!;
+                if (firstSafe < 0) whole = false;
+            }
+        }
+        take(pick);
+    }
+    return out;
+}
 
 /** 网格格心（§3.8 单一真源；tapDesign 直吃设计坐标）。 */
 function gridPoint(game: BeadsGame, row: number, col: number): { x: number; y: number } {
