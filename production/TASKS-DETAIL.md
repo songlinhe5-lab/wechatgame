@@ -17874,10 +17874,10 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1401
 
-- **状态**：🔄 规划就绪（2026-12-23 · Wave F Batch 1 · pure-refactor）
-- **目标与范围**：二期架构重构 **Wave F2**（与 `F0`/`F3a` 并行）· 将 `games/beads/src/view/play-page/draw-grid.ts`（1,536L / 25.6k tok，含全仓最长单函数 `drawGrid` 1,120L）按绘制层拆为 Thin Orchestrator（≤320L / ≤5,500 tok，退出 `check:split-candidates`）+ 4 个正交子模块（`base-helpers.ts` / `cell-empty-locked.ts` / `cell-filled.ts` / `overlays.ts`，各 ≤500L 且 ≤7,500 tok）；仅随迁 `tests/ux03-render-baseline.test.ts` L540–556 热路径静态守卫路径（**Base Commit `1e0cdf6794a639616604bd87be2bdcdb3b927cc8`**）。
+- **状态**：🔄 规划就绪（2026-12-23 · Wave F Batch 1 · spec v1.1 改单 · pure-refactor）
+- **目标与范围**：二期架构重构 **Wave F2**（与 `F0`/`F3a` 并行）· 将 `games/beads/src/view/play-page/draw-grid.ts`（1,535L / 25.6k tok，含全仓最长单函数 `drawGrid` 1,120L）按绘制层拆为 Thin Orchestrator（≤320L / ≤5,500 tok，退出 `check:split-candidates`）+ **6 个正交子模块**（`base-helpers.ts` / `cell-empty-locked.ts` / `cell-filled-draft.ts` / `cell-filled-render.ts` / `overlays-locate.ts` / `overlays-finale.ts`，各 ≤500L 且 ≤7,500 tok，响应 `d8e65b37d` 缺口回报于 L911 与 L1255 双点切分，消除 7.5k tok 贴线）；仅随迁 `tests/ux03-render-baseline.test.ts` L540–556 热路径静态守卫路径至 `cell-filled-draft.ts`（**Base Commit `1e0cdf6794a639616604bd87be2bdcdb3b927cc8`**）。
 - **交接资产**：`production/specs/beads-refactor-wave-f2-draw-grid-split/{spec,tasks,checklist}.md`。
-- **关键防坑**：`cell-filled.ts` 须保留模块级 `beadDraft` 与 `const draft = beadDraft;` 零分配草稿写法；4 子片零同级互引、零反引宿主、直连 `../../../config/tuning/<subfile>.js`（禁新增 barrel 导入）；禁手造 `.meta`（L1）；`ui-golden` 15/15 与 `bead-style-seal` 12/12 须零漂移。
+- **关键防坑**：`cell-filled-draft.ts` 须保留模块级 `beadDraft` 与 `const draft = beadDraft;` 零分配草稿写法；6 子片零同级 runtime 互引（仅允许 `import type`）、零反引宿主、直连 `../../../config/tuning/<subfile>.js`（禁新增 barrel 导入）；禁手造 `.meta`（L1）；`ui-golden` 15/15 与 `bead-style-seal` 12/12 须零漂移。
 
 ## WXG-T-1402
 

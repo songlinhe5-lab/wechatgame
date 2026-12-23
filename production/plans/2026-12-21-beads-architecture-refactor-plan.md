@@ -227,7 +227,7 @@ Phase 0 评审拍板后，按以下低风险高回报梯次拆入 Antigravity（
 | 批次 | 代号 | 任务号 | 类型 | 目标模块与收口指标 | 前置 / 并行性 |
 |---|---|---|---|---|---|
 | **Batch 1** | **F0** | `WXG-T-1400` | `guardrail` | `check-architecture.mjs` 补 `R-7-long-function`（>120L 汇总 WARN）+ `beads-shell.ts` 模块地图 + `wxgame-handoff-plan` & `_template` 固化工作集预算与去 barrel 纪律 | 已签发；与 F2/F3a 并行 |
-| **Batch 1** | **F2** | `WXG-T-1401` | `pure-refactor` | `view/play-page/draw-grid.ts`（1,536L / 25.6k tok）→ `≤320L` + 4 子片（`base-helpers` / `cell-empty-locked` / `cell-filled` / `overlays`），`ux03` 路径随迁 | 已签发；与 F0/F3a 并行 |
+| **Batch 1** | **F2** | `WXG-T-1401` | `pure-refactor` | `view/play-page/draw-grid.ts`（1,535L / 25.6k tok）→ `≤320L` + 6 子片（`base-helpers` / `cell-empty-locked` / `cell-filled-draft` / `cell-filled-render` / `overlays-locate` / `overlays-finale`，v1.1 改单），`ux03` 路径随迁 | 已签发；与 F0/F3a 并行 |
 | **Batch 1** | **F3a** | `WXG-T-1402` | `pure-refactor` | `view/meta-layout.ts`（1,129L / 15.0k tok）→ `≤500L` + 2 子片（`menu-anchored` / `secondary-overlays`），`signinLayout` 留宿主保零改测试 | 已签发；与 F0/F2 并行 |
 | **Batch 2** | **F3b** | 待领号 | `pure-refactor` | `view/skins-content.ts`（1,372L / 14.7k tok）→ `≤350L`（按页签/确认页/体力弹窗切片） | Batch 1 后；并行 |
 | **Batch 2** | **F4a** | 待领号 | `pure-refactor` | `game/cloud-sync.ts`（1,560L / 16.2k tok）→ `≤500L`（按合并规则 / 序列化 / 控制器会话切片） | Batch 1 后；并行 |

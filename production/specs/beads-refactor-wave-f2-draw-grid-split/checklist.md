@@ -1,17 +1,17 @@
-# Checklist: Wave F2 · `view/play-page/draw-grid.ts` 按绘制层正交切片
+# Checklist: Wave F2 · `view/play-page/draw-grid.ts` 按绘制层正交切片（v1.1 · 6 子片）
 
-> 关联：`production/specs/beads-refactor-wave-f2-draw-grid-split/spec.md` ｜ `tasks.md` ｜ Task ID：`WXG-T-1401`
+> 关联：`production/specs/beads-refactor-wave-f2-draw-grid-split/spec.md`（v1.1）｜ `tasks.md` ｜ Task ID：`WXG-T-1401`
 
 ## 1. 契约与白名单
-- [ ] 全部新增与修改严格落在 `spec.md §4` 硬白名单内（4 个新子片 + `draw-grid.ts` + `ux03-render-baseline.test.ts` L540–556 + `tasks/checklist.md`）
-- [ ] `draw-grid.ts` ≤320L / ≤5,500 tok，4 个新子片均 ≤500L 且 ≤7,500 tok
-- [ ] 4 个新子片零同级互引、零反引 `../draw-grid.js`、零新增 `config/tuning.js` barrel 导入
+- [ ] 全部新增与修改严格落在 `spec.md §4` 硬白名单内（6 个新子片 + `draw-grid.ts` + `ux03-render-baseline.test.ts` L540–556 + `tasks/checklist.md`）
+- [ ] `draw-grid.ts` ≤320L / ≤5,500 tok，6 个新子片均 ≤500L 且 ≤7,500 tok（留安全余量）
+- [ ] 6 个新子片零同级 runtime 互引（仅允许 `import type`）、零反引 `../draw-grid.js`、零新增 `config/tuning.js` barrel 导入
 - [ ] `drawGrid` 签名与渲染命令序 100% 不变，未触碰 `spec.md §5` Out of Scope
 
 ## 2. 工程红线（L1–L5 与热路径零分配）
 - [ ] L1：未手工编辑或伪造 `.scene` / `.prefab` / `.meta`
 - [ ] L3/L4：无 `import 'cc'`、无 `Math.random()`、无裸 hex 色值
-- [ ] 格循环内零新增对象/数组分配，保留模块级 `beadDraft` 与 `const draft = beadDraft;`
+- [ ] 格循环内零新增对象/数组分配，`cell-filled-draft.ts` 保留模块级 `beadDraft` 与 `const draft = beadDraft;`
 
 ## 3. 测试覆盖与全仓门禁
 - [ ] 定向 6 套件（`ux03-render-baseline`、`play-page`、`ui-golden` 15/15、`bead-style-seal` 12/12、`iron-finale`、`v4-urgent-hint-vfx-ui`）全绿且零漂移
