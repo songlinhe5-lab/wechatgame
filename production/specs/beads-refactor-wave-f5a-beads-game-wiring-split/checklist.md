@@ -30,7 +30,7 @@
 
 ## 5. 收尾闭环（盲审 PASS 后由盲审端执行，执行端请留空勿勾）
 - [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1408` 完成状态与实测摘要
-- [x] `pnpm run kb:sync -- --task=WXG-T-1408` 已执行并记录沉淀统计（活跃 267 / 新补号 0 / 归档 0 / nextId 271；写入：无）
+- [x] `pnpm run kb:sync -- --task=WXG-T-1408` 已执行并记录沉淀统计（一轮与二轮均为：活跃 267 / 新补号 0 / 归档 0 / nextId 271；写入：无）
 - [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
 
 ## 6. 盲审结论（2026-12-23 · 一轮）
@@ -38,3 +38,9 @@
 - 宿主实测 **2,115L / 32,889 tok**（`check:split-candidates` 计 2,116L，仍 ≤2,120）；构造 **84L**；7 装配器均在上限内；构造内唯一新增 `as unknown as`；定向 10 套件 **211 passed / 1 skipped**，`ui-golden` 15/15；`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**；`beads-game.ts` 仍留拆分候选属本单预期。
 - P2-1：宿主新增永不调用的 `private static __f5aWiringAnchor` 与构造内 `void BeadsGame.__f5aWiringAnchor`。规格正文未列该编译期引用锚；checklist 自称用户拍板，本轮 Cursor 转录未见对应原话。字段仍为 `private`，公共面未改。
 - P2-2：checklist 写宿主 2,116L，`wc -l` 实测 2,115L；两口径均未越门。
+
+## 7. 盲审结论（2026-12-23 · 二轮）
+- **总体结论**：CONCERNS（零 P0/P1，1 条非阻断 P2）
+- 收敛提交 `3a1fd0607`：构造已去掉 `void BeadsGame.__f5aWiringAnchor`，现仅保留规格允许的唯一 `as unknown as`（L688）；构造复测 **83L**（L682–L764）；宿主 **2,115L（`wc -l`）/ 2,116L（`check:split-candidates`）/ 32,911 tok**。定向 10 套件 **211 passed / 1 skipped**，`ui-golden` 15/15；`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**。
+- 一轮 P2-2（行数口径）已闭合：checklist 现记双口径，与本轮实测一致。
+- P2-1（维持并扩记）：`private static __f5aWiringAnchor` 仍在宿主，规格 §3.2 正文未追记；锚声明前新增 `// @ts-ignore TS6133`。checklist 改记 Trae `AskUserQuestion` 原话并自标「待规划端追认」；本轮 Cursor 转录与 `memory/` 仍无法独立核对该原话。字段仍为 `private`，公共面未改。

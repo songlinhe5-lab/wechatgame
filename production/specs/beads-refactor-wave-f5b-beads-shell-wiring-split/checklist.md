@@ -33,7 +33,7 @@
 
 ## 5. 收尾闭环（盲审 PASS 后由盲审端执行，执行端请留空勿勾）
 - [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1409` 完成状态与实测摘要
-- [x] `pnpm run kb:sync -- --task=WXG-T-1409` 已执行并记录沉淀统计（活跃 267 / 新补号 0 / 归档 0 / nextId 271；写入：无）
+- [x] `pnpm run kb:sync -- --task=WXG-T-1409` 已执行并记录沉淀统计（一轮与二轮均为：活跃 267 / 新补号 0 / 归档 0 / nextId 271；写入：无）
 - [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
 
 ## 6. 盲审结论（2026-12-23 · 一轮）
@@ -42,3 +42,8 @@
 - P2-1：`coordinator-wiring.ts` 超限后按 spec §4 追加 `coordinator-wiring-init.ts`（已登记）。
 - P2-2：`play-wiring.ts` 额外迁出原构造 L681–712，其中 `applyPowerupFreeUsed` 带一次启动副作用；宿主仍在原顺序调用。
 - P2-3：`init()` 末新增 `void [...]` 读取仅被装配切片引用的 private 成员（含懒构造 `_pacer`）；放在 `_shellInit.init` 之后，避免构造期预建频控器。
+
+## 7. 盲审结论（2026-12-23 · 二轮）
+- **总体结论**：CONCERNS（零 P0/P1，3 条非阻断 P2 维持）
+- 相对一轮无源码改动。宿主复测 **897L / 14,997 tok**，已退出拆分候选；静态门字符串仍在宿主；定向 10 套件 **270/270**，`ui-golden` 15/15；`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**。
+- P2-1 / P2-2 / P2-3 与一轮相同，不阻断。

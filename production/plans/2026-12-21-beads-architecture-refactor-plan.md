@@ -4,7 +4,7 @@
 - **修订版本**：**v3.0（2026-12-23 升级：一期 Phase 0 + Wave A–E 全 31 包盲审 PASS 闭合；新增二期 Wave F 路线图清零 5 项收口缺口与全部 `check:split-candidates` 千行热点，全清后正式归档并移交真机 `[R]` 腿至 Track 5）**
 - **关联任务号**：一期 **`WXG-T-1368..1388`、`1390..1399`（✅ 全量闭合）** → 二期 Wave F **`WXG-T-1400..1409`（✅ Batch 1–3 闭合）+ Batch 4**
 - **基线提交**：一期 `71aa7f9b94e33ad9fe9e3a12e78addc0e539e220` ｜ 二期 Wave F `1e0cdf6794a639616604bd87be2bdcdb3b927cc8`（Batch 2 `db469e3ef`）
-- **状态**：v3.0 执行中 · 一期全量闭合 · Wave F Batch 1–3（`WXG-T-1400..1409`）✅ 全量盲审闭合（Batch 3：F4d PASS，F4c/F5a/F5b CONCERNS 零 P0/P1）
+- **状态**：v3.0 执行中 · 一期全量闭合 · Wave F Batch 1–3（`WXG-T-1400..1409`）✅ 全量盲审闭合（Batch 3 二轮：F4d PASS，F4c/F5a/F5b CONCERNS 零 P0/P1；F5a 一轮行数口径 P2 已闭合）
 - **关联在途功能链（协同避让真源）**：
   - [2026-12-20-beads-progression-hint-powerup-vfx-plan.md](./2026-12-20-beads-progression-hint-powerup-vfx-plan.md)（v4.6：`WXG-T-1348~1362` ✅ 已全量闭合；`1363~1367` 为真机验收与清档工具链）
 - **关联源码入口与仓内基建**：
@@ -311,4 +311,4 @@ Phase 0 评审拍板后，按以下低风险高回报梯次拆入 Antigravity（
   - 交付 §6.1 七项说明（含前后行数/tok 与工作集变化；`perf` 单附同场景基准对比）
 ```
 
-> **下一步动作**：Wave F Batch 3 四包已盲审闭合（`WXG-T-1406` F4c / `1407` F4d / `1408` F5a / `1409` F5b）；下一步签发 Batch 4（`F1`/`F6`）。全 12 包清零后按 `WXG-T-1263` 先例正式归档至 `production/archive/` 并将真机 `[R]` 腿移交 Track 5。
+> **下一步动作**：Wave F Batch 3 四包已二次盲审闭合（`WXG-T-1406` F4c / `1407` F4d / `1408` F5a / `1409` F5b）；下一步签发 Batch 4（`F1`/`F6`）。全 12 包清零后按 `WXG-T-1263` 先例正式归档至 `production/archive/` 并将真机 `[R]` 腿移交 Track 5。

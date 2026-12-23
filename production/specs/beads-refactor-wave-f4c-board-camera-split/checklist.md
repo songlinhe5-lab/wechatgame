@@ -27,7 +27,7 @@
 
 ## 5. 收尾闭环（盲审 PASS 后由盲审端执行，执行端请留空勿勾）
 - [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1406` 完成状态与实测摘要
-- [x] `pnpm run kb:sync -- --task=WXG-T-1406` 已执行并记录沉淀统计（活跃 267 / 新补号 0 / 归档 0 / nextId 271；写入：无）
+- [x] `pnpm run kb:sync -- --task=WXG-T-1406` 已执行并记录沉淀统计（一轮与二轮均为：活跃 267 / 新补号 0 / 归档 0 / nextId 271；写入：无）
 - [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
 
 ## 6. 盲审结论（2026-12-23 · 一轮）
@@ -35,3 +35,8 @@
 - 宿主实测 **431L / 4,680 tok**；4 子片均在上限内；`_armArrowAt` 与两行静态门原文留宿主；定向 10 套件 **248/248**，`ui-golden` 15/15；`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**；宿主已退出拆分候选。
 - P2-1：`BoardGestureState` 定义迁入 `state.ts`，宿主 re-export 保住导入路径。
 - P2-2：宿主新增 8 个测试直读私有面代理访问器（`_focusActive` 等），存储入袋、实例面等价。
+
+## 7. 盲审结论（2026-12-23 · 二轮）
+- **总体结论**：CONCERNS（零 P0/P1，2 条非阻断 P2 维持）
+- 相对一轮无源码改动。宿主复测 **431L / 4,680 tok**；静态门两行仍在宿主；定向 10 套件 **248/248**，`ui-golden` 15/15；`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**。
+- P2-1 / P2-2 与一轮相同，不阻断。

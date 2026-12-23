@@ -17915,32 +17915,36 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1406
 
-- **状态**：✅ 完成（2026-12-23 · 一轮盲审 CONCERNS · 零 P0/P1、2 条非阻断 P2 记注 · Wave F Batch 3）
+- **状态**：✅ 完成（2026-12-23 · 二轮盲审 CONCERNS · 零 P0/P1、2 条非阻断 P2 维持 · Wave F Batch 3）
 - **目标与范围**：将 `games/beads/src/game/beads-game/board-camera-controller.ts`（1,187L / 13,405 tok）拆为宿主（≤490L / ≤6,500 tok，退出 `check:split-candidates`）+ 4 子片（`state` / `gesture-ops` / `tween-ops` / `nav-search`），**零改测试**（**Base Commit `5ab6a85f9d0159aa00b7610db8bb155e575c2fcf`**）。与 `WXG-T-1407..1409` 并行，零白名单交集。
 - **交接资产**：`production/specs/beads-refactor-wave-f4c-board-camera-split/{spec,tasks,checklist}.md`。
 - **关键防坑**：`_armArrowAt` 与 `const lr = LOCATE_HINT_RECT;` / `this._offscreenArrowY += lr.h + 12;` 必须留宿主（`flow-hint-ui.test.ts:370-372`）；4 子片仅允许 `import type` 自 `./state.js`；禁新增 barrel；禁手造 `.meta`。
 - **完成交付（2026-12-23 · 一轮盲审 CONCERNS）**：提交 `a98540cab`（checklist 补注 `bd1b8a09f`），零 P0/P1、2 条 P2（P2-1 `BoardGestureState` 定义迁 `state.ts`、宿主 re-export；P2-2 宿主新增 8 个测试直读私有面代理访问器）；宿主 **431L / 4,680 tok** 退出拆分候选，4 子片（`state` 196L/2,234、`gesture-ops` 408L/4,159、`tween-ops` 313L/3,391、`nav-search` 202L/2,148）均达标，定向 10 套件 248/248、`ui-golden` 15/15，`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**、`kb:sync` 267/0/0/271（写入：无）。
+- **二次盲审（2026-12-23）**：相对一轮无源码改动；复测宿主 431L / 4,680 tok、定向 248/248、`verify` 27/1/0/0；结论仍为 CONCERNS，2 条 P2 维持。
 
 ## WXG-T-1407
 
-- **状态**：✅ 完成（2026-12-23 · 一轮盲审 PASS · 零缺陷 · Wave F Batch 3）
+- **状态**：✅ 完成（2026-12-23 · 二轮盲审 PASS · 零缺陷 · Wave F Batch 3）
 - **目标与范围**：将 `games/beads/src/view/scene-vfx.ts`（1,102L / 12,568 tok）改为纯 re-export 门面（≤140L / ≤2,000 tok）+ 4 子片，**54 项**既有导出 100% 经门面转出，**零改测试**（**Base Commit `5ab6a85f9d0159aa00b7610db8bb155e575c2fcf`**）。与 `WXG-T-1406`/`1408`/`1409` 并行。
 - **交接资产**：`production/specs/beads-refactor-wave-f4d-scene-vfx-split/{spec,tasks,checklist}.md`。
 - **关键防坑**：`TIME_FLY_ARC_OFFSET` 与 `timeFlyPointInto` 同落 `ui-motion-and-hints.ts`；`ease*`/`clamp`/`clamp01` 用子片内同构私有副本；调用方 import 路径不改。
 - **完成交付（2026-12-23 · 一轮盲审 PASS）**：提交 `4f7a46fdc`，零缺陷；门面 **100L / 991 tok** 退出拆分候选，4 子片（`board-and-wave` 277L/3,574、`finale-and-confetti` 304L/3,343、`impact-and-powerups` 315L/3,418、`ui-motion-and-hints` 280L/3,324）均达标，导出 54/54 零缺漏，定向 10 套件 211/211、`ui-golden` 15/15，`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**、`kb:sync` 267/0/0/271（写入：无）。
+- **二次盲审（2026-12-23）**：相对一轮无源码改动；复测门面 100L / 991 tok、导出 54/54、定向 211/211、`verify` 27/1/0/0；结论仍为 PASS，零缺陷。
 
 ## WXG-T-1408
 
-- **状态**：✅ 完成（2026-12-23 · 一轮盲审 CONCERNS · 零 P0/P1、2 条非阻断 P2 记注 · Wave F Batch 3）
+- **状态**：✅ 完成（2026-12-23 · 二轮盲审 CONCERNS · 零 P0/P1、1 条非阻断 P2 记注 · Wave F Batch 3）
 - **目标与范围**：将 `games/beads/src/game/beads-game.ts`（2,926L / 51,518 tok，构造 935L / 21,384 tok）的构造装配迁入 `wiring/` 7 装配器。用户 2026-12-23 拍板：本单纯搬迁，宿主 ≤2,120L / ≤35,000 tok；`<1,000L` 交 Batch 4。装配器自声明窄接口，构造内只允许一处新增类型擦除。**零改测试**（**Base Commit `5ab6a85f9d0159aa00b7610db8bb155e575c2fcf`**）。
 - **交接资产**：`production/specs/beads-refactor-wave-f5a-beads-game-wiring-split/{spec,tasks,checklist}.md`。
 - **关键防坑**：去掉构造后宿主仍余 1,991L / 30,134 tok，故不能把规划 `<1,000L` 当本单门禁；既有 `_emit` 的 `as unknown as` 保留；静态门字符串不得迁入装配器；禁改 `board-camera-controller.ts`（F4c）。
 - **完成交付（2026-12-23 · 一轮盲审 CONCERNS）**：提交 `5eb793ccf`，零 P0/P1、2 条 P2（P2-1 宿主新增永不调用的 `__f5aWiringAnchor` 编译期引用锚，规格正文未列、本轮转录未见对应拍板原话；P2-2 checklist 写 2,116L、`wc -l` 实测 2,115L，两口径均未越门）；宿主 **2,115L / 32,889 tok**，构造 **84L**，7 装配器均达标，定向 10 套件 211 passed / 1 skipped、`ui-golden` 15/15，`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**（`beads-game.ts` 仍留拆分候选属预期）、`kb:sync` 267/0/0/271（写入：无）。
+- **二次盲审（2026-12-23）**：收敛提交 `3a1fd0607` 去掉构造内 `void BeadsGame.__f5aWiringAnchor`，构造复测 **83L**、仅留唯一 `as unknown as`；宿主 **2,115L / 32,911 tok**。一轮 P2-2 行数双口径已闭合。仍余 P2-1：编译期锚与新增 `@ts-ignore TS6133` 未写入规格正文，Trae 拍板原话本轮仍无法在 Cursor/`memory/` 独立核验。定向 211 passed / 1 skipped，`verify` 27/1/0/0。
 
 ## WXG-T-1409
 
-- **状态**：✅ 完成（2026-12-23 · 一轮盲审 CONCERNS · 零 P0/P1、3 条非阻断 P2 记注 · Wave F Batch 3）
+- **状态**：✅ 完成（2026-12-23 · 二轮盲审 CONCERNS · 零 P0/P1、3 条非阻断 P2 维持 · Wave F Batch 3）
 - **目标与范围**：将 `games/beads/src/game/beads-shell.ts`（1,493L / 25,197 tok）的 `_viewData`（182L）与构造装配（482L）迁出，宿主 ≤899L / ≤15,000 tok 并退出 `check:split-candidates`。**零改测试**（**Base Commit `5ab6a85f9d0159aa00b7610db8bb155e575c2fcf`**）。与 `WXG-T-1406..1408` 并行。
 - **交接资产**：`production/specs/beads-refactor-wave-f5b-beads-shell-wiring-split/{spec,tasks,checklist}.md`。
 - **关键防坑**：只迁构造不够退出千行门；`buildMetaView(` / `renderPlayPage(this.play, b)` / `applySettingsAction(` / `btn.slot` / `this._uiRoot.draw(builder, this.play.palette);` 必须留宿主；`new PhaseRouteBinder` 须位于 `buildMetaView(` 之前。
 - **完成交付（2026-12-23 · 一轮盲审 CONCERNS）**：提交 `39d938cc7`（checklist 补注 `1b669c6bd` / `214a97106`），零 P0/P1、3 条 P2（P2-1 超限细分件 `coordinator-wiring-init.ts`；P2-2 `play-wiring.ts` 额外迁出原构造 L681–712 含 `applyPowerupFreeUsed`；P2-3 `init()` 末 `void [...]` 接线自证）；宿主 **897L / 14,997 tok** 退出拆分候选，静态门字符串留宿主，定向 10 套件 270/270、`ui-golden` 15/15，`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**、`kb:sync` 267/0/0/271（写入：无）。**波次收口**：**正式闭合 Wave F Batch 3 全 4/4 包（`WXG-T-1406..1409`），解锁 Batch 4（`F1`/`F6`）**。
+- **二次盲审（2026-12-23）**：相对一轮无源码改动；复测宿主 897L / 14,997 tok、定向 270/270、`verify` 27/1/0/0；结论仍为 CONCERNS，3 条 P2 维持。
