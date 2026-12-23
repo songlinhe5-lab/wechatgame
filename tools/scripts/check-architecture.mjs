@@ -970,6 +970,9 @@ function runSelftest() {
   }
 
   // arch-baseline.json 结构自检（真实基线件；K-089：基线与实仓脱钩必须红）。
+  // P2-1（盲审 WXG-T-1399）维护义务：7/10/42 为精确相等断言 —— 这是 spec §3.1/§3.4
+  // 有意锁定的「签发基线快照」，非动态上限。后续还债删边或棘轮缩表时，必须在同一笔
+  // 提交里同步改小这里的基准数（⛔ 放宽为 `>`，否则结构自检失去咬合力）。
   const e1BaselinePath = join(ROOT, 'tools/scripts/arch-baseline.json');
   let e1Baseline = null;
   try {
@@ -1137,11 +1140,24 @@ if (existsDir(beadsSrc)) {
       report(v.rule, join(beadsSrc, v.file), v.line, v.message);
     }
     // 陈旧豁免边：先减债后删表合法 ⇒ 只 WARN 提示清理，不 FAIL。
+    // P2-2（盲审 WXG-T-1399）：同级豁免只咬 runtime 边（R-1-slice-isolation 不扫 type-only），
+    // 故 stale 判据分双集 —— sibling 腿只看 runtime，改 type 即视为债已还；
+    // backward 腿规则本身含 type-only，看全集。
+    const liveRuntimeEdges = new Set();
     const liveEdges = new Set();
     for (const entry of dependencyFiles) {
-      for (const edge of beadImports(entry.file, entry.src)) liveEdges.add(e1EdgeKey(entry.file, edge.target));
+      for (const edge of beadImports(entry.file, entry.src)) {
+        const key = e1EdgeKey(entry.file, edge.target);
+        liveEdges.add(key);
+        if (!edge.typeOnly) liveRuntimeEdges.add(key);
+      }
     }
-    for (const key of [...e1Baseline.legacySiblingEdges, ...e1Baseline.legacyBackwardEdges]) {
+    for (const key of e1Baseline.legacySiblingEdges) {
+      if (!liveRuntimeEdges.has(key)) {
+        warn('R-1-legacy-stale', join(beadsSrc, key.split(' -> ')[0]), 0, `存量豁免边已消失：${key} —— 请从 arch-baseline.json 删除该条`);
+      }
+    }
+    for (const key of e1Baseline.legacyBackwardEdges) {
       if (!liveEdges.has(key)) {
         warn('R-1-legacy-stale', join(beadsSrc, key.split(' -> ')[0]), 0, `存量豁免边已消失：${key} —— 请从 arch-baseline.json 删除该条`);
       }
