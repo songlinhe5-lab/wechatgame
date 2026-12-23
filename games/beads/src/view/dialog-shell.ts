@@ -11,7 +11,8 @@
  * ⚠ 迁移期落点 = `src/view/`（`ui-architecture-beads.md §4/§7`；⛔ 不提前建 `src/ui/kit/`）。
  */
 import type { BlitFx, RenderModelBuilder } from '@wxgame/framework';
-import { MENU_TEXTURES, UI_CONTAINER, UI_PRESS_SINK } from '../config/tuning/menu.js';
+import { MENU_TEXTURES, UI_PRESS_SINK } from '../config/tuning/menu-textures.js';
+import { UI_CONTAINER } from '../config/tuning/menu-shop-cat.js';
 import { LEVEL_DETAIL_TITLE_SHADOW } from '../config/tuning/level-detail.js';
 import { DIALOG_CLOSE, DIALOG_TITLE_TEXTURES, DIALOG_TITLE_BOX } from '../config/tuning/dialog.js';
 import type { DialogTitleKey } from '../config/tuning/dialog.js';

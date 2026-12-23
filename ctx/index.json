@@ -179836,9 +179836,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f7-thin-barrel-leaf-rewire/checklist.md",
-      "tokens": 580,
+      "tokens": 726,
       "lines": 39,
-      "sha256": "64b182c3c9fe782646cae7f0b43ac56cf5b0e0e8ff49e071a6f064fc866fb7d2",
+      "sha256": "02fd02ccb4b1e36550a769b8af0b5bfeea16c9f978cf690d5ebb57bd5263dae9",
       "tier": "normal",
       "sections": [
         {
@@ -179846,7 +179846,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 40,
-          "tokens": 561,
+          "tokens": 707,
           "summary": "关联：production/specs/beads-refactor-wave-f7-thin-barrel-leaf-",
           "keywords": [
             "Checklist",
@@ -179862,8 +179862,8 @@
           "level": 2,
           "startLine": 5,
           "endLine": 17,
-          "tokens": 194,
-          "summary": "[ ] 仅修改 spec.md §4 列出的三份 src、对应镜像与本包 tasks.md / checklist.md",
+          "tokens": 227,
+          "summary": "[x] 仅修改 spec.md §4 列出的三份 src、对应镜像与本包 tasks.md / checklist.md",
           "keywords": [
             "§4",
             "spec",
@@ -179878,15 +179878,15 @@
           "level": 3,
           "startLine": 12,
           "endLine": 17,
-          "tokens": 98,
-          "summary": "[ ] flow-modifiers.ts：GridLayout ← board-camera.js",
+          "tokens": 125,
+          "summary": "[x] flow-modifiers.ts：GridLayout ← board-camera.js（L20，保持 im",
           "keywords": [
             "flow",
             "modifiers",
             "GridLayout",
             "board",
             "camera",
-            "三处改写核对"
+            "L20"
           ]
         },
         {
@@ -179894,15 +179894,15 @@
           "level": 2,
           "startLine": 18,
           "endLine": 24,
-          "tokens": 64,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "tokens": 91,
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta（framework:sync 报告「.met",
           "keywords": [
             "scene",
             "prefab",
             "meta",
-            "工程红线",
-            "与微信小游戏",
-            "性能"
+            "framework",
+            "sync",
+            "met"
           ]
         },
         {
@@ -179910,14 +179910,15 @@
           "level": 2,
           "startLine": 25,
           "endLine": 31,
-          "tokens": 92,
-          "summary": "[ ] pnpm run typecheck 通过",
+          "tokens": 153,
+          "summary": "[x] pnpm run typecheck 通过（beads + breakout Done）",
           "keywords": [
             "pnpm",
             "run",
             "typecheck",
-            "测试覆盖与自",
-            "动化门禁"
+            "beads",
+            "breakout",
+            "Done"
           ]
         },
         {
@@ -179925,14 +179926,14 @@
           "level": 2,
           "startLine": 32,
           "endLine": 35,
-          "tokens": 39,
-          "summary": "[ ] 已执行 pnpm run framework:sync 且 framework:sync:check 通过",
+          "tokens": 64,
+          "summary": "[x] 已执行 pnpm run framework:sync（写入恰为本单 3 镜像，未变 405）且 framewo",
           "keywords": [
             "pnpm",
             "run",
             "framework",
             "sync",
-            "check",
+            "framewo",
             "视觉"
           ]
         },
@@ -180194,7 +180195,7 @@
       "path": "production/specs/beads-refactor-wave-f7-thin-barrel-leaf-rewire/tasks.md",
       "tokens": 1241,
       "lines": 59,
-      "sha256": "87adddf533f638f9a474dde7c12eb7ea164c9503131d4a19965578960a0914fe",
+      "sha256": "8588d6d8a416a95da6ed2b01efb5632e91031ace69f664fe9626d5eb651f3148",
       "tier": "normal",
       "sections": [
         {
@@ -180235,7 +180236,7 @@
           "startLine": 16,
           "endLine": 51,
           "tokens": 744,
-          "summary": "[ ] Task 1: 复测三处错位与声明叶子",
+          "summary": "[x] Task 1: 复测三处错位与声明叶子",
           "keywords": [
             "Tasks",
             "Task"

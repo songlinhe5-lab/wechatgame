@@ -11,7 +11,8 @@
  * ⚠ 迁移期落点 = `src/view/`（`ui-architecture-beads.md §4/§7`；⛔ 不提前建 `src/ui/kit/`）。
  */
 import type { BlitFx, RenderModelBuilder } from '../../framework/index';
-import { MENU_TEXTURES, UI_CONTAINER, UI_PRESS_SINK } from '../config/tuning/menu';
+import { MENU_TEXTURES, UI_PRESS_SINK } from '../config/tuning/menu-textures';
+import { UI_CONTAINER } from '../config/tuning/menu-shop-cat';
 import { LEVEL_DETAIL_TITLE_SHADOW } from '../config/tuning/level-detail';
 import { DIALOG_CLOSE, DIALOG_TITLE_TEXTURES, DIALOG_TITLE_BOX } from '../config/tuning/dialog';
 import type { DialogTitleKey } from '../config/tuning/dialog';

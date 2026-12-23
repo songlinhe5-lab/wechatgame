@@ -32,7 +32,9 @@
  */
 
 import type { RenderModelBuilder } from '@wxgame/framework';
-import { BEAD_CELL, BEAD_PITCH, gridLayoutFor, TILE_BLEED } from '../config/tuning/board.js';
+import { BEAD_CELL, BEAD_PITCH } from '../config/tuning/board-grid.js';
+import { gridLayoutFor } from '../config/tuning/board-camera.js';
+import { TILE_BLEED } from '../config/tuning/board.js';
 import type { BeadsLevelRaw } from '../config/data-contract.js';
 import type { BeadsSnapshot } from '../game/state.js';
 
