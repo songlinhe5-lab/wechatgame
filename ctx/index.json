@@ -173154,7 +173154,7 @@
       "path": "production/specs/beads-refactor-wave-e1-arch-guardrail/checklist.md",
       "tokens": 673,
       "lines": 32,
-      "sha256": "8d62f841920403ec27bd5b4a8dfd8609e870f7e00baa0d1b6a042eac9445e105",
+      "sha256": "6edbcf190c4ba61723ff7f6315c3f545a1d95cd065a685e353ffc26c1ad7c0d9",
       "tier": "normal",
       "sections": [
         {
@@ -173179,7 +173179,7 @@
           "startLine": 5,
           "endLine": 10,
           "tokens": 157,
-          "summary": "[ ] 全部新增与修改严格落在 spec.md §4 硬白名单内（仅 arch-baseline.json + chec",
+          "summary": "[x] 全部新增与修改严格落在 spec.md §4 硬白名单内（仅 arch-baseline.json + chec",
           "keywords": [
             "§4",
             "spec",
@@ -173195,7 +173195,7 @@
           "startLine": 11,
           "endLine": 17,
           "tokens": 150,
-          "summary": "[ ] 复用 ./lib/context-tokens.mjs::estimateTokens（未另写第二套估算公式）",
+          "summary": "[x] 复用 ./lib/context-tokens.mjs::estimateTokens（未另写第二套估算公式）",
           "keywords": [
             "K-003",
             "K-089",
@@ -173211,7 +173211,7 @@
           "startLine": 18,
           "endLine": 24,
           "tokens": 99,
-          "summary": "[ ] pnpm run check:arch EXIT 0（0 违例）",
+          "summary": "[x] pnpm run check:arch EXIT 0（0 违例）",
           "keywords": [
             "pnpm",
             "run",
@@ -173227,7 +173227,7 @@
           "startLine": 25,
           "endLine": 28,
           "tokens": 54,
-          "summary": "[ ] 未提前修改 production/TASKS.md 或 production/TASKS-DETAIL.md",
+          "summary": "[x] 未提前修改 production/TASKS.md 或 production/TASKS-DETAIL.md",
           "keywords": [
             "production",
             "TASKS",
@@ -173538,7 +173538,7 @@
       "path": "production/specs/beads-refactor-wave-e1-arch-guardrail/tasks.md",
       "tokens": 1183,
       "lines": 42,
-      "sha256": "068f23c3f667098717690e1bedadf11e59c7f8b7a459b8144e3720a1f9d3697b",
+      "sha256": "df9b2bbcf1f4a77a414b98033ead095ae77b5e2e1ebb62466a07cb92acd2f8b2",
       "tier": "normal",
       "sections": [
         {
@@ -173579,7 +173579,7 @@
           "startLine": 15,
           "endLine": 34,
           "tokens": 753,
-          "summary": "[ ] Task 1: 生成并固化 tools/scripts/arch-baseline.json",
+          "summary": "[x] Task 1: 生成并固化 tools/scripts/arch-baseline.json",
           "keywords": [
             "Tasks",
             "Task",

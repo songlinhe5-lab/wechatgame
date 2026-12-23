@@ -18,6 +18,12 @@
  *       -3 no screen/overlay/phase comparisons in view/** (registered exceptions aside)
  *       -4 a panel's hit*() must reuse that panel's *Layout()
  *       -5 no _screen / _overlay flags — navigation only through Navigator
+ *   Wave E1 (WXG-T-1399; beads only, ratchet source = tools/scripts/arch-baseline.json):
+ *       R-8  generated payload files importable only through the registered facade
+ *       R-1  child slices must not import their host (runtime or type; game/state/ type-only exempt)
+ *       R-1  same-directory sibling imports forbidden beyond registered legacy edges
+ *       R-1  config/entities/systems must not reach game/ui/view beyond registered legacy edges
+ *       R-7  dual-dimension size ratchet (lines + estimated tokens, shrink-only)
  *
  * Usage:
  *   node tools/scripts/check-architecture.mjs [--json] [--strict-scenes] [--selftest]
@@ -31,6 +37,8 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, basename, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
+// `K-003` 同口径：体量棘轮的 token 维度必须复用常驻上下文估算器，⛔ 另写第二套公式。
+import { estimateTokens } from './lib/context-tokens.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const SKIP_DIRS = new Set(['node_modules', '.git', 'coverage', 'dist', 'build', 'library', 'temp', 'local', '.workbuddy']);
@@ -508,6 +516,146 @@ function frameworkLayerViolations(files) {
   return out;
 }
 
+// ── Wave E1 双维棘轮与切片/载荷隔离（WXG-T-1399；spec beads-refactor-wave-e1-arch-guardrail §3.2）
+// 4 个纯函数供生产扫描与 `--selftest` 共用（K-089 / K-144），基线真源 = tools/scripts/arch-baseline.json。
+
+/** 实现切片目录 → 宿主主文件：目录内（含嵌套子目录）任何导入形态都禁止反引宿主。 */
+const BEADS_SLICE_HOSTS = [
+  ['game/beads-game/feedback-fx/', 'game/beads-game/feedback-fx.ts'],
+  ['game/beads-game/', 'game/beads-game.ts'],
+  ['game/beads-shell/', 'game/beads-shell.ts'],
+  ['game/meta-state/', 'game/meta-state.ts'],
+  ['view/play-page/', 'view/play-page.ts'],
+  ['view/view-model/', 'view/view-model.ts'],
+];
+/** 纯契约切片：仅禁 runtime 反引，放行既有 `import type` 契约回引。 */
+const BEADS_CONTRACT_SLICE = ['game/state/', 'game/state.ts'];
+/** R-1-slice-isolation 保护的 9 个业务切片目录（显式排除 config/tuning）。 */
+const BEADS_SLICE_DIRS = new Set([
+  'game/beads-game',
+  'game/beads-game/feedback-fx',
+  'game/beads-shell',
+  'game/meta-state',
+  'game/state',
+  'view/play-page',
+  'view/view-model',
+  'view/bead-styles',
+  'config/skins',
+]);
+/** R-1-backward 分层编号：config=0、entities=1、systems=2、game=3、ui=4、view=5。 */
+const BEADS_BACKWARD_SOURCES = ['config', 'entities', 'systems'];
+const BEADS_BACKWARD_TARGETS = ['game', 'ui', 'view'];
+
+const e1EdgeKey = (from, to) => `${from} -> ${to}`;
+const e1DirOf = (rel) => (rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/')) : '');
+
+/** R-8：生成载荷只允许登记门面直引（含 runtime 与 import type / export...from）。 */
+function generatedPayloadViolations(files, baseline) {
+  const out = [];
+  const gen = new Set(baseline.generatedPayloads.files);
+  const allowed = new Set(baseline.generatedPayloads.allowedImporters);
+  for (const entry of files) {
+    if (allowed.has(entry.file)) continue;
+    for (const edge of beadImports(entry.file, entry.src)) {
+      if (!gen.has(edge.target)) continue;
+      out.push({
+        rule: 'R-8-generated-payload',
+        file: entry.file,
+        line: edge.line,
+        message: `生成载荷 ${edge.target} 禁止门面外直引 —— 只允许 ${baseline.generatedPayloads.allowedImporters.join(' / ')} 收口`,
+      });
+    }
+  }
+  return out;
+}
+
+/** R-1-child-to-host + R-1-slice-isolation：同一遍边扫描产出两类违例。 */
+function sliceBoundaryViolations(files, baseline) {
+  const out = [];
+  const legacy = new Set(baseline.legacySiblingEdges);
+  for (const entry of files) {
+    const dir = e1DirOf(entry.file);
+    const hosts = BEADS_SLICE_HOSTS.filter(([d]) => entry.file.startsWith(d)).map(([, h]) => h);
+    const contractHost = entry.file.startsWith(BEADS_CONTRACT_SLICE[0]) ? BEADS_CONTRACT_SLICE[1] : null;
+    const protectedDir = BEADS_SLICE_DIRS.has(dir);
+    if (hosts.length === 0 && contractHost === null && !protectedDir) continue;
+    for (const edge of beadImports(entry.file, entry.src)) {
+      if (hosts.includes(edge.target)) {
+        out.push({
+          rule: 'R-1-child-to-host',
+          file: entry.file,
+          line: edge.line,
+          message: `切片 ${dir}/ 反引宿主 ${edge.target}（${edge.typeOnly ? 'type' : 'runtime'}）—— 宿主只能聚合切片，⛔ 子切片回引`,
+        });
+      } else if (contractHost !== null && edge.target === contractHost && !edge.typeOnly) {
+        out.push({
+          rule: 'R-1-child-to-host',
+          file: entry.file,
+          line: edge.line,
+          message: 'game/state/ 运行时反引契约宿主 game/state.ts —— 仅允许 import type 契约回引',
+        });
+      } else if (protectedDir && e1DirOf(edge.target) === dir && !edge.typeOnly) {
+        const self = basename(entry.file);
+        const peer = basename(edge.target);
+        if (self === 'registry.ts' || self === 'index.ts') continue; // ① 聚合入口
+        if (peer === 'types.ts' || edge.target === 'view/play-page/shared.ts') continue; // ② 共享叶模块
+        if (legacy.has(e1EdgeKey(entry.file, edge.target))) continue; // ③ 存量登记边（只减不增）
+        out.push({
+          rule: 'R-1-slice-isolation',
+          file: entry.file,
+          line: edge.line,
+          message: `同级切片横向互引 ${e1EdgeKey(entry.file, edge.target)} —— 新边禁止，存量豁免只减不增`,
+        });
+      }
+    }
+  }
+  return out;
+}
+
+/** R-1-backward：config/entities/systems 禁引 game/ui/view（含 type-only），登记存量边放行。 */
+function backwardLayerViolations(files, baseline) {
+  const out = [];
+  const legacy = new Set(baseline.legacyBackwardEdges);
+  for (const entry of files) {
+    const srcLayer = entry.file.split('/')[0];
+    if (!BEADS_BACKWARD_SOURCES.includes(srcLayer)) continue;
+    for (const edge of beadImports(entry.file, entry.src)) {
+      const tgtLayer = edge.target.split('/')[0];
+      if (!BEADS_BACKWARD_TARGETS.includes(tgtLayer)) continue;
+      if (legacy.has(e1EdgeKey(entry.file, edge.target))) continue;
+      out.push({
+        rule: 'R-1-backward',
+        file: entry.file,
+        line: edge.line,
+        message: `${srcLayer}/ 反向依赖 ${tgtLayer}/（${e1EdgeKey(entry.file, edge.target)}，${edge.typeOnly ? 'type' : 'runtime'}）—— 低层禁止引高层，存量边只减不增`,
+      });
+    }
+  }
+  return out;
+}
+
+/** R-7：双维体量棘轮（行数 + 估算 tok）；生成载荷跳过，未登记文件吃 newFileLimits。 */
+function sizeRatchetViolations(files, baseline) {
+  const out = [];
+  const gen = new Set(baseline.generatedPayloads.files);
+  for (const entry of files) {
+    if (gen.has(entry.file)) continue;
+    const src = entry.src;
+    const lines = src === '' ? 0 : src.replace(/\r\n/g, '\n').split('\n').length;
+    const tokens = estimateTokens(src);
+    const limit = baseline.fileRatchets[entry.file] ?? baseline.newFileLimits;
+    if (lines > limit.maxLines || tokens > limit.maxTokens) {
+      out.push({
+        rule: 'R-7-size-ratchet',
+        file: entry.file,
+        line: 1,
+        message: `双维体量超棘轮：实测 ${lines} 行 / ${tokens} tok > 上限 ${limit.maxLines} 行 / ${limit.maxTokens} tok —— 只减不增（新文件硬上限 500 行 / 7,500 tok）`,
+      });
+    }
+  }
+  return out;
+}
+
 /** §20/L6 negative samples: every rule must fire, every registered exception must pass. */
 function runSelftest() {
   const cases = [
@@ -770,6 +918,100 @@ function runSelftest() {
   else fail += 1;
   console.log(`  ${lineOk ? '✅' : '❌'} 多行注释后违规行号精确保留${lineOk ? '' : ` —— got line=${lineHits[0]?.line}`}`);
 
+  // ── Wave E1 R-8 / R-1 / R-7 用例（WXG-T-1399 · spec §3.4）
+  // 合成基线跑规则腿；真实 arch-baseline.json 只用于结构自检腿（K-144：两机制各证各的）。
+  const e1b = {
+    newFileLimits: { maxLines: 500, maxTokens: 7500 },
+    generatedPayloads: {
+      files: ['config/levels-data.ts', 'config/palettes-data.ts', 'config/audioAssets.ts'],
+      allowedImporters: ['config/data-facade.ts'],
+    },
+    legacySiblingEdges: ['game/beads-game/control-map.ts -> game/beads-game/hit-test.ts'],
+    legacyBackwardEdges: ['config/levels.ts -> game/misplaced-assembler.ts'],
+    fileRatchets: { 'game/__probe__.ts': { maxLines: 10, maxTokens: 20 } },
+  };
+  const e1Cases = [
+    // R-8-generated-payload
+    { fn: generatedPayloadViolations, name: 'R-8 非门面 runtime 直引生成载荷被拦', files: [{ file: 'game/probe.ts', src: "import { L } from '../config/levels-data.js';" }], want: 'R-8-generated-payload' },
+    { fn: generatedPayloadViolations, name: 'R-8 非门面 import type 直引被拦', files: [{ file: 'view/probe.ts', src: "import type { P } from '../config/palettes-data.js';" }], want: 'R-8-generated-payload' },
+    { fn: generatedPayloadViolations, name: 'R-8 非门面 export...from 转发被拦', files: [{ file: 'config/probe.ts', src: "export { A } from './audioAssets.js';" }], want: 'R-8-generated-payload' },
+    { fn: generatedPayloadViolations, name: 'R-8 门面 config/data-facade.ts 放行', files: [{ file: 'config/data-facade.ts', src: "import { LEVELS } from './levels-data.js';" }], want: null },
+    // R-1-child-to-host
+    { fn: sliceBoundaryViolations, name: 'R-1 实现切片 runtime 反引宿主被拦', files: [{ file: 'game/beads-game/probe.ts', src: "import { g } from '../beads-game.js';" }], want: 'R-1-child-to-host' },
+    { fn: sliceBoundaryViolations, name: 'R-1 实现切片 type 反引宿主被拦', files: [{ file: 'view/view-model/probe.ts', src: "import type { VM } from '../view-model.js';" }], want: 'R-1-child-to-host' },
+    { fn: sliceBoundaryViolations, name: 'R-1 嵌套切片反引上层宿主被拦', files: [{ file: 'game/beads-game/feedback-fx/probe.ts', src: "import { g } from '../../beads-game.js';" }], want: 'R-1-child-to-host' },
+    { fn: sliceBoundaryViolations, name: 'R-1 game/state/ runtime 反引契约宿主被拦', files: [{ file: 'game/state/probe.ts', src: "import { s } from '../state.js';" }], want: 'R-1-child-to-host' },
+    { fn: sliceBoundaryViolations, name: 'R-1 game/state/ type-only 契约回引放行', files: [{ file: 'game/state/fx.ts', src: "import type { PlaySnapshot } from '../state.js';" }], want: null },
+    // R-1-slice-isolation
+    { fn: sliceBoundaryViolations, name: 'R-1 新增同级 runtime 互引被拦', files: [{ file: 'game/beads-game/alpha.ts', src: "import { b } from './beta.js';" }], want: 'R-1-slice-isolation' },
+    { fn: sliceBoundaryViolations, name: 'R-1 registry.ts 聚合入口放行', files: [{ file: 'config/skins/registry.ts', src: "import { cv } from './cool-violet.js';" }], want: null },
+    { fn: sliceBoundaryViolations, name: 'R-1 types.ts 共享叶放行', files: [{ file: 'view/bead-styles/alpha.ts', src: "import { T } from './types.js';" }], want: null },
+    { fn: sliceBoundaryViolations, name: 'R-1 play-page shared.ts 放行', files: [{ file: 'view/play-page/alpha.ts', src: "import { S } from './shared.js';" }], want: null },
+    { fn: sliceBoundaryViolations, name: 'R-1 登记 legacy 同级边放行', files: [{ file: 'game/beads-game/control-map.ts', src: "import { h } from './hit-test.js';" }], want: null },
+    { fn: sliceBoundaryViolations, name: 'R-1 config/tuning 排除保护放行', files: [{ file: 'config/tuning/board.ts', src: "import { l } from './layout.js';" }], want: null },
+    { fn: sliceBoundaryViolations, name: 'R-1 同级 type-only 互引放行', files: [{ file: 'game/meta-state/alpha.ts', src: "import type { B } from './beta.js';" }], want: null },
+    // R-1-backward
+    { fn: backwardLayerViolations, name: 'R-1 systems 引 game（type-only）被拦', files: [{ file: 'systems/probe.ts', src: "import type { S } from '../game/state.js';" }], want: 'R-1-backward' },
+    { fn: backwardLayerViolations, name: 'R-1 config 引 view 未登记被拦', files: [{ file: 'config/probe.ts', src: "import { p } from '../view/palette.js';" }], want: 'R-1-backward' },
+    { fn: backwardLayerViolations, name: 'R-1 登记 legacy 反向边放行', files: [{ file: 'config/levels.ts', src: "import { a } from '../game/misplaced-assembler.js';" }], want: null },
+    // R-7-size-ratchet
+    { fn: sizeRatchetViolations, name: 'R-7 新文件超 500 行被拦', files: [{ file: 'game/fresh.ts', src: Array.from({ length: 501 }, () => 'const a = 1;').join('\n') }], want: 'R-7-size-ratchet' },
+    { fn: sizeRatchetViolations, name: 'R-7 新文件单行高密度超 7,500 tok 被拦', files: [{ file: 'game/fresh2.ts', src: `const d = '${'A'.repeat(30001)}';` }], want: 'R-7-size-ratchet' },
+    { fn: sizeRatchetViolations, name: 'R-7 棘轮内文件放行', files: [{ file: 'game/__probe__.ts', src: 'x\n'.repeat(5) }], want: null },
+    { fn: sizeRatchetViolations, name: 'R-7 超棘轮上限被拦', files: [{ file: 'game/__probe__.ts', src: 'x\n'.repeat(11) }], want: 'R-7-size-ratchet' },
+    { fn: sizeRatchetViolations, name: 'R-7 生成载荷跳过体量棘轮', files: [{ file: 'config/levels-data.ts', src: Array.from({ length: 20000 }, () => 'const l = 1;').join('\n') }], want: null },
+  ];
+  for (const c of e1Cases) {
+    const got = c.fn(c.files, e1b).map((v) => v.rule);
+    const ok = c.want === null ? got.length === 0 : got.includes(c.want);
+    if (ok) pass += 1;
+    else fail += 1;
+    console.log(`  ${ok ? '✅' : '❌'} ${c.name}${ok ? '' : ` —— got [${got.join(', ')}]`}`);
+  }
+
+  // arch-baseline.json 结构自检（真实基线件；K-089：基线与实仓脱钩必须红）。
+  const e1BaselinePath = join(ROOT, 'tools/scripts/arch-baseline.json');
+  let e1Baseline = null;
+  try {
+    e1Baseline = JSON.parse(readFileSync(e1BaselinePath, 'utf8'));
+  } catch {
+    e1Baseline = null;
+  }
+  const beadsSrcForCheck = join(ROOT, 'games/beads/src');
+  const structProblems = [];
+  if (e1Baseline === null) {
+    structProblems.push('基线缺失或不可解析');
+  } else {
+    const b = e1Baseline;
+    if (b.version !== 1) structProblems.push(`version=${b.version}`);
+    if (b.newFileLimits?.maxLines !== 500 || b.newFileLimits?.maxTokens !== 7500) structProblems.push('newFileLimits ≠ 500/7500');
+    if (b.generatedPayloads?.files?.length !== 3) structProblems.push('generatedPayloads.files ≠ 3');
+    if (JSON.stringify(b.generatedPayloads?.allowedImporters) !== JSON.stringify(['config/data-facade.ts'])) structProblems.push('allowedImporters ≠ [config/data-facade.ts]');
+    if (b.legacySiblingEdges?.length !== 7) structProblems.push(`legacySiblingEdges=${b.legacySiblingEdges?.length}`);
+    if (b.legacyBackwardEdges?.length !== 10) structProblems.push(`legacyBackwardEdges=${b.legacyBackwardEdges?.length}`);
+    const ratchetKeys = Object.keys(b.fileRatchets ?? {});
+    if (ratchetKeys.length !== 42) structProblems.push(`fileRatchets=${ratchetKeys.length}`);
+    if (JSON.stringify(ratchetKeys) !== JSON.stringify([...ratchetKeys].sort())) structProblems.push('fileRatchets 键未字典序');
+    const genSet = new Set(b.generatedPayloads?.files ?? []);
+    if (ratchetKeys.some((k) => genSet.has(k))) structProblems.push('fileRatchets 混入生成载荷');
+    if (new Set(ratchetKeys).size !== ratchetKeys.length) structProblems.push('fileRatchets 键重复');
+    for (const k of ratchetKeys) {
+      try {
+        if (!statSync(join(beadsSrcForCheck, k)).isFile()) structProblems.push(`棘轮键非文件：${k}`);
+      } catch {
+        structProblems.push(`棘轮键不在磁盘：${k}`);
+      }
+      const r = b.fileRatchets[k];
+      if (!Number.isInteger(r?.maxLines) || r.maxLines <= 0 || !Number.isInteger(r?.maxTokens) || r.maxTokens <= 0) {
+        structProblems.push(`棘轮值非法：${k}`);
+      }
+    }
+  }
+  const structOk = structProblems.length === 0;
+  if (structOk) pass += 1;
+  else fail += 1;
+  console.log(`  ${structOk ? '✅' : '❌'} arch-baseline.json 结构自检${structOk ? '' : ` —— ${structProblems.join('；')}`}`);
+
   console.log(`\ncheck-architecture --selftest: PASS=${pass} FAIL=${fail}`);
   process.exit(fail === 0 ? 0 : 1);
 }
@@ -859,6 +1101,8 @@ for (const gameName of safeReaddir(gamesDir)) {
 
 // beads UI: §20 五条守则（ADR-0032 §8 / control-manifest §20）
 const beadsSrc = join(gamesDir, 'beads', 'src');
+/** 覆盖自证计数（K-106）：守卫必须报告它看到了多少文件、锁了多少棘轮。 */
+let beadsGuardrailSummary = null;
 if (existsDir(beadsSrc)) {
   const dependencyFiles = [];
   for (const file of walk(beadsSrc, isTs)) {
@@ -870,6 +1114,43 @@ if (existsDir(beadsSrc)) {
   }
   for (const v of beadsDependencyViolations(dependencyFiles)) {
     report(v.rule, join(beadsSrc, v.file), v.line, v.message);
+  }
+
+  // Wave E1（WXG-T-1399）：R-8 / R-1×3 / R-7 严格门禁，棘轮真源 = arch-baseline.json。
+  const e1BaselinePath = join(ROOT, 'tools/scripts/arch-baseline.json');
+  let e1Baseline = null;
+  try {
+    e1Baseline = JSON.parse(readFileSync(e1BaselinePath, 'utf8'));
+  } catch {
+    e1Baseline = null;
+  }
+  if (e1Baseline === null) {
+    // 基线缺失/损坏 ⇒ 守卫失去判据，必须红而不是静默放行（K-089）。
+    report('R-7-size-ratchet', e1BaselinePath, 0, 'arch-baseline.json 缺失或不可解析 —— Wave E1 守卫无法执行');
+  } else {
+    for (const v of [
+      ...generatedPayloadViolations(dependencyFiles, e1Baseline),
+      ...sliceBoundaryViolations(dependencyFiles, e1Baseline),
+      ...backwardLayerViolations(dependencyFiles, e1Baseline),
+      ...sizeRatchetViolations(dependencyFiles, e1Baseline),
+    ]) {
+      report(v.rule, join(beadsSrc, v.file), v.line, v.message);
+    }
+    // 陈旧豁免边：先减债后删表合法 ⇒ 只 WARN 提示清理，不 FAIL。
+    const liveEdges = new Set();
+    for (const entry of dependencyFiles) {
+      for (const edge of beadImports(entry.file, entry.src)) liveEdges.add(e1EdgeKey(entry.file, edge.target));
+    }
+    for (const key of [...e1Baseline.legacySiblingEdges, ...e1Baseline.legacyBackwardEdges]) {
+      if (!liveEdges.has(key)) {
+        warn('R-1-legacy-stale', join(beadsSrc, key.split(' -> ')[0]), 0, `存量豁免边已消失：${key} —— 请从 arch-baseline.json 删除该条`);
+      }
+    }
+    beadsGuardrailSummary = {
+      files: dependencyFiles.length,
+      ratchets: Object.keys(e1Baseline.fileRatchets).length,
+      exempt: e1Baseline.generatedPayloads.files.length,
+    };
   }
 }
 
@@ -933,6 +1214,10 @@ if (AS_JSON) {
   for (const v of violations) {
     console.log(`FAIL  [${v.rule}] ${v.file}:${v.line}\n        ${v.message}`);
   }
+  if (beadsGuardrailSummary !== null) {
+    const s = beadsGuardrailSummary;
+    console.log(`beads guardrails: ${s.files} files (${s.ratchets} ratcheted, ${s.exempt} generated-exempt)`);
+  }
   if (violations.length === 0) {
     console.log(
       `check-architecture: OK — no violations` +
@@ -943,4 +1228,6 @@ if (AS_JSON) {
   }
 }
 
-process.exit(violations.length === 0 ? 0 : 1);
+// 用 exitCode 而非 process.exit()：--json 输出 >64KB 时管道写入是异步的，
+// 强退会截断未刷新的 stdout（下游 JSON.parse 得到半截件）。
+process.exitCode = violations.length === 0 ? 0 : 1;

@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "generatedFromCommit": "e6ff53213fcb416624c6537de7ca9a2620b3f548",
+  "newFileLimits": {
+    "maxLines": 500,
+    "maxTokens": 7500
+  },
+  "generatedPayloads": {
+    "files": [
+      "config/levels-data.ts",
+      "config/palettes-data.ts",
+      "config/audioAssets.ts"
+    ],
+    "allowedImporters": [
+      "config/data-facade.ts"
+    ]
+  },
+  "legacySiblingEdges": [
+    "game/beads-game/control-map.ts -> game/beads-game/hit-test.ts",
+    "game/beads-game/hud-router.ts -> game/beads-game/hit-test.ts",
+    "game/beads-game/step-hint-coordinator.ts -> game/beads-game/hit-test.ts",
+    "game/beads-game/powerup-coordinator.ts -> game/beads-game/solver-fx-queue.ts",
+    "game/beads-game/run-flow-coordinator.ts -> game/beads-game/effects-dispatch.ts",
+    "game/beads-game/snapshot-projection.ts -> game/beads-game/menu-projection.ts",
+    "view/bead-styles/diagonal-facet.ts -> view/bead-styles/facet-4.ts"
+  ],
+  "legacyBackwardEdges": [
+    "config/levels.ts -> game/misplaced-assembler.ts",
+    "config/skins/cool-violet.ts -> view/palette.ts",
+    "config/skins/registry.ts -> view/palette.ts",
+    "config/skins/warm-paper.ts -> view/palette.ts",
+    "config/tuning/daily-challenge.ts -> view/meta-types.ts",
+    "systems/clear-panel.ts -> game/state.ts",
+    "systems/daily-challenge.ts -> game/difficulty.ts",
+    "systems/daily-challenge.ts -> view/meta-types.ts",
+    "systems/flow-modifiers.ts -> game/state.ts",
+    "systems/pause-panel.ts -> game/state.ts"
+  ],
+  "fileRatchets": {
+    "config/audio-voices.ts": {
+      "maxLines": 716,
+      "maxTokens": 7668
+    },
+    "config/tuning/bead-style.ts": {
+      "maxLines": 472,
+      "maxTokens": 9928
+    },
+    "game/beads-game.ts": {
+      "maxLines": 3014,
+      "maxTokens": 53064
+    },
+    "game/beads-game/board-camera-controller.ts": {
+      "maxLines": 1223,
+      "maxTokens": 13808
+    },
+    "game/beads-game/board-interaction-coordinator.ts": {
+      "maxLines": 904,
+      "maxTokens": 14671
+    },
+    "game/beads-game/boot-setup-coordinator.ts": {
+      "maxLines": 571,
+      "maxTokens": 9539
+    },
+    "game/beads-game/feedback-fx.ts": {
+      "maxLines": 877,
+      "maxTokens": 12858
+    },
+    "game/beads-game/feedback-fx/flight-pool.ts": {
+      "maxLines": 529,
+      "maxTokens": 7390
+    },
+    "game/beads-game/panels-rank-ad-coordinator.ts": {
+      "maxLines": 651,
+      "maxTokens": 8500
+    },
+    "game/beads-game/powerup-coordinator.ts": {
+      "maxLines": 715,
+      "maxTokens": 10735
+    },
+    "game/beads-game/run-flow-coordinator.ts": {
+      "maxLines": 599,
+      "maxTokens": 8240
+    },
+    "game/beads-game/snapshot-projection.ts": {
+      "maxLines": 781,
+      "maxTokens": 12626
+    },
+    "game/beads-game/step-hint-coordinator.ts": {
+      "maxLines": 661,
+      "maxTokens": 10252
+    },
+    "game/beads-shell.ts": {
+      "maxLines": 1529,
+      "maxTokens": 25663
+    },
+    "game/beads-shell/meta-action-coordinator.ts": {
+      "maxLines": 639,
+      "maxTokens": 9780
+    },
+    "game/cloud-sync.ts": {
+      "maxLines": 1607,
+      "maxTokens": 16684
+    },
+    "game/meta-save-schema.ts": {
+      "maxLines": 799,
+      "maxTokens": 10626
+    },
+    "game/misplaced-assembler.ts": {
+      "maxLines": 590,
+      "maxTokens": 6199
+    },
+    "game/save-schema.ts": {
+      "maxLines": 919,
+      "maxTokens": 12396
+    },
+    "systems/clear-panel.ts": {
+      "maxLines": 561,
+      "maxTokens": 6776
+    },
+    "systems/idle-hint.ts": {
+      "maxLines": 557,
+      "maxTokens": 5683
+    },
+    "systems/powerups.ts": {
+      "maxLines": 822,
+      "maxTokens": 10436
+    },
+    "systems/rank-panel.ts": {
+      "maxLines": 568,
+      "maxTokens": 5481
+    },
+    "view/bead-render.ts": {
+      "maxLines": 1530,
+      "maxTokens": 24015
+    },
+    "view/bead-tint-mask.ts": {
+      "maxLines": 561,
+      "maxTokens": 7014
+    },
+    "view/gallery-view.ts": {
+      "maxLines": 651,
+      "maxTokens": 8162
+    },
+    "view/menu-signage.ts": {
+      "maxLines": 748,
+      "maxTokens": 12203
+    },
+    "view/meta-layout.ts": {
+      "maxLines": 1163,
+      "maxTokens": 15498
+    },
+    "view/meta-menu.ts": {
+      "maxLines": 858,
+      "maxTokens": 13381
+    },
+    "view/meta-types.ts": {
+      "maxLines": 762,
+      "maxTokens": 11787
+    },
+    "view/palette.ts": {
+      "maxLines": 808,
+      "maxTokens": 12385
+    },
+    "view/play-page/draw-combo-vfx.ts": {
+      "maxLines": 830,
+      "maxTokens": 11240
+    },
+    "view/play-page/draw-grid.ts": {
+      "maxLines": 1583,
+      "maxTokens": 26393
+    },
+    "view/play-page/draw-hud.ts": {
+      "maxLines": 671,
+      "maxTokens": 8135
+    },
+    "view/play-page/draw-tray.ts": {
+      "maxLines": 714,
+      "maxTokens": 13319
+    },
+    "view/replay-page.ts": {
+      "maxLines": 562,
+      "maxTokens": 6107
+    },
+    "view/scene-vfx.ts": {
+      "maxLines": 1136,
+      "maxTokens": 12946
+    },
+    "view/settings-content.ts": {
+      "maxLines": 587,
+      "maxTokens": 7523
+    },
+    "view/signin-content.ts": {
+      "maxLines": 816,
+      "maxTokens": 9605
+    },
+    "view/skins-content.ts": {
+      "maxLines": 1414,
+      "maxTokens": 15125
+    },
+    "view/view-model/clear-panel.ts": {
+      "maxLines": 566,
+      "maxTokens": 7783
+    },
+    "view/wood-controls.ts": {
+      "maxLines": 662,
+      "maxTokens": 7900
+    }
+  }
+}

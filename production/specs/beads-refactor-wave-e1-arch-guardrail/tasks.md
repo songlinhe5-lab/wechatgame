@@ -14,20 +14,20 @@
 
 ## Tasks
 
-- [ ] Task 1: 生成并固化 `tools/scripts/arch-baseline.json`
-  - [ ] SubTask 1.1: 基于当前 `HEAD` 实仓扫描生成唯一棘轮基线 JSON
+- [x] Task 1: 生成并固化 `tools/scripts/arch-baseline.json`
+  - [x] SubTask 1.1: 基于当前 `HEAD` 实仓扫描生成唯一棘轮基线 JSON
     - **目标文件**：`tools/scripts/arch-baseline.json`（新增）
     - **具体改法**：按 `spec.md §3.1` 锁定 `version: 1`、`generatedFromCommit`、`newFileLimits: { maxLines: 500, maxTokens: 7500 }`、`generatedPayloads`（3 文件 / 1 门面）、`legacySiblingEdges`（恰好 7 条）、`legacyBackwardEdges`（恰好 10 条）与字典序排列的 `fileRatchets`（恰好 42 个超标非生成文件，`Math.ceil(val * 1.03)`，严禁混入 3 个生成载荷或未超标文件）。口径统一使用 `tools/scripts/lib/context-tokens.mjs::estimateTokens` 与 `lines = src === '' ? 0 : src.replace(/\r\n/g, '\n').split('\n').length`。
     - **验证命令**：`node -e "const b=require('./tools/scripts/arch-baseline.json'); console.log({ver:b.version,gen:b.generatedPayloads.files.length,sib:b.legacySiblingEdges.length,back:b.legacyBackwardEdges.length,ratchets:Object.keys(b.fileRatchets).length});"`
 
-- [ ] Task 2: 升级 `tools/scripts/check-architecture.mjs` 固化 5 条严格规则码
-  - [ ] SubTask 2.1: 引入 `estimateTokens` 并实现 4 个纯函数（`generatedPayloadViolations`、`sliceBoundaryViolations`、`backwardLayerViolations`、`sizeRatchetViolations`）
+- [x] Task 2: 升级 `tools/scripts/check-architecture.mjs` 固化 5 条严格规则码
+  - [x] SubTask 2.1: 引入 `estimateTokens` 并实现 4 个纯函数（`generatedPayloadViolations`、`sliceBoundaryViolations`、`backwardLayerViolations`、`sizeRatchetViolations`）
     - **目标文件**：`tools/scripts/check-architecture.mjs`
     - **具体改法**：严格按 `spec.md §3.2` 实现 `R-8-generated-payload`、`R-1-child-to-host`、`R-1-slice-isolation`、`R-1-backward`、`R-7-size-ratchet`；在 `beads` 实仓扫描主流程中加载 `tools/scripts/arch-baseline.json`，输出陈旧 legacy 边 `WARN`；非 JSON 模式打印覆盖计数 `beads guardrails: <N> files (<M> ratcheted, <K> generated-exempt)`（`K-106`）；保持 `--json` 输出 `{ violations, warnings, sceneFiles }` 兼容。
     - **验证命令**：`pnpm run check:arch && node tools/scripts/check-architecture.mjs --json | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8')); console.log({violations:d.violations.length,warnings:d.warnings.length});"`
 
-- [ ] Task 3: 扩充 `--selftest` 与全仓门禁自验
-  - [ ] SubTask 3.1: 在 `runSelftest()` 中新增 ≥16 条正/负用例与基线结构自检
+- [x] Task 3: 扩充 `--selftest` 与全仓门禁自验
+  - [x] SubTask 3.1: 在 `runSelftest()` 中新增 ≥16 条正/负用例与基线结构自检
     - **目标文件**：`tools/scripts/check-architecture.mjs`
     - **具体改法**：按 `spec.md §3.4` 覆盖全部 5 条新规的负样本（必红）与正样本/豁免（必绿），并自检 `arch-baseline.json`（`newFileLimits` 为 `500/7500`、与 `generatedPayloads.files` 零交集、全部 42 棘轮键在磁盘真实存在）。
     - **验证命令**：`pnpm run check:arch:selftest && pnpm run selftest:fast && pnpm run verify`
