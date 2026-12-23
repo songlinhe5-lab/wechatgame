@@ -1,10 +1,10 @@
-# 《千面拼豆》代码架构重构规划与执行治理规范（v2.0 · 运行态与 Vibe Coding 上下文双核定稿）
+# 《千面拼豆》代码架构重构规划与执行治理规范（v3.0 · 一期全量闭合与 Wave F 收官路线图）
 
 - **创建日期**：2026-12-21
-- **修订版本**：**v2.0（2026-12-22 升级：在 v1.0 微信小游戏运行态重构框架之上，正式将「AI / Vibe Coding 上下文读取友好（Context-First Isolation）」确立为一级架构目标；补齐基于实仓扫描的体量/工作集 Token 实证，并将既有 `check:arch` 与 `ctx/` 基础设施纳入复用基线；仍坚持 Phase 0 先行，不修改业务代码）**
-- **关联任务号**：**`WXG-T-1368`**（Phase 0 分析单，交接包已落盘 [production/specs/beads-arch-refactor-phase0/](../specs/beads-arch-refactor-phase0/spec.md)）→ **<Phase 1+ 拆分施工单：Phase 0 评审通过后建单>**
-- **基线提交**：`71aa7f9b94e33ad9fe9e3a12e78addc0e539e220`（注：`v4.6` Wave 1–5 `WXG-T-1348~1362` 已全部闭合，`check:cocos-mask` 已转绿 `verify 27/27`；Phase 0 开工时须以 `git rev-parse HEAD` 复核并回填）
-- **状态**：规划框架定稿 · Phase 0（`WXG-T-1368`）交接包已落盘（`D1–D4=A` 已拍板，零业务源码改动）
+- **修订版本**：**v3.0（2026-12-23 升级：一期 Phase 0 + Wave A–E 全 31 包盲审 PASS 闭合；新增二期 Wave F 路线图清零 5 项收口缺口与全部 `check:split-candidates` 千行热点，全清后正式归档并移交真机 `[R]` 腿至 Track 5）**
+- **关联任务号**：一期 **`WXG-T-1368..1388`、`1390..1399`（✅ 全量闭合）** → 二期 Wave F **`WXG-T-1400..1402`（Batch 1 已签发）+ Batch 2–4**
+- **基线提交**：一期 `71aa7f9b94e33ad9fe9e3a12e78addc0e539e220` ｜ 二期 Wave F `1e0cdf6794a639616604bd87be2bdcdb3b927cc8`
+- **状态**：v3.0 执行中 · 一期 Phase 0–Wave E 全量闭合 · 二期 Wave F Batch 1（`WXG-T-1400..1402`）交接包已落盘
 - **关联在途功能链（协同避让真源）**：
   - [2026-12-20-beads-progression-hint-powerup-vfx-plan.md](./2026-12-20-beads-progression-hint-powerup-vfx-plan.md)（v4.6：`WXG-T-1348~1362` ✅ 已全量闭合；`1363~1367` 为真机验收与清档工具链）
 - **关联源码入口与仓内基建**：
@@ -210,6 +210,44 @@ Phase 0 评审拍板后，按以下低风险高回报梯次拆入 Antigravity（
 
 ---
 
+## §5.5 二期 Wave F 路线图（v3.0 新增 · 清零收口缺口与全部千行热点）
+
+### 5.5.1 一期（Phase 0 + Wave A–E）收官实绩与 5 项遗留缺口
+
+- **一期实绩（31 包全部盲审 PASS，`4f7b62dfb` + P2 收口 `1e0cdf679`）**：`games/beads/src` `181→242` 文件；`>1,000L` 文件 **`17→10`**（Token 占比 **`53.7%→29.2%`**）；六大巨石全面瘦身（`play-page` 208L、`view-model` 346L、`meta-state` 467L、`feedback-fx` 851L、`beads-shell` 1,484L、`beads-game` 2,926L）；生成载荷直引 `21→3`（门面外清零）；`cycles=0`；`R-8`/`R-1×3`/`R-7` 严格 error 门禁与 42 棘轮已上线（`check:arch:selftest` `81/81`）；Wave D Node `[N]` `snapshot p50` `-65%~-83%`、`ops maxOpMs` `-48%~-54%`、`SolverFx` 定长池零分配。
+- **二期 5 项清账目标**：
+  1. `§6.2` 第 5 条 **`>120L` 超长函数汇总 `WARN`** 接入 `check-architecture.mjs`（不阻断 CI）；
+  2. `config/tuning.ts` barrel 扇入 **`144→≤40`**，清理 `beads-game.ts:72` 超长单行 import 并加 `tuningBarrelMaxFanIn` 棘轮；
+  3. 清零 `check:split-candidates` 全部 **8 个 beads 高频千行热点** + `view/play-page/draw-grid.ts`（1,536L / 1,120L 函数）；
+  4. 补齐 `beads-shell.ts` 头部模块地图（`R-6`），并将工作集预算声明 / 新增单测 ≤400L / 直连 `config/tuning/<subfile>.js` 固化进 `wxgame-handoff-plan` 与 `production/specs/_template/`；
+  5. 全部清零后，将本规划与 `beads-refactor-baseline.md` 移入 `production/archive/`，并按 `WXG-T-1263` 先例将真机 `[R]` 腿（Wave D1–D3 帧率/GC 复验）移交 [2026-12-01-minigame-platform-capabilities-plan.md](./2026-12-01-minigame-platform-capabilities-plan.md) Track 5 接账。
+
+### 5.5.2 Wave F 四批次 12 包总表
+
+| 批次 | 代号 | 任务号 | 类型 | 目标模块与收口指标 | 前置 / 并行性 |
+|---|---|---|---|---|---|
+| **Batch 1** | **F0** | `WXG-T-1400` | `guardrail` | `check-architecture.mjs` 补 `R-7-long-function`（>120L 汇总 WARN）+ `beads-shell.ts` 模块地图 + `wxgame-handoff-plan` & `_template` 固化工作集预算与去 barrel 纪律 | 已签发；与 F2/F3a 并行 |
+| **Batch 1** | **F2** | `WXG-T-1401` | `pure-refactor` | `view/play-page/draw-grid.ts`（1,536L / 25.6k tok）→ `≤320L` + 4 子片（`base-helpers` / `cell-empty-locked` / `cell-filled` / `overlays`），`ux03` 路径随迁 | 已签发；与 F0/F3a 并行 |
+| **Batch 1** | **F3a** | `WXG-T-1402` | `pure-refactor` | `view/meta-layout.ts`（1,129L / 15.0k tok）→ `≤500L` + 2 子片（`menu-anchored` / `secondary-overlays`），`signinLayout` 留宿主保零改测试 | 已签发；与 F0/F2 并行 |
+| **Batch 2** | **F3b** | 待领号 | `pure-refactor` | `view/skins-content.ts`（1,372L / 14.7k tok）→ `≤350L`（按页签/确认页/体力弹窗切片） | Batch 1 后；并行 |
+| **Batch 2** | **F4a** | 待领号 | `pure-refactor` | `game/cloud-sync.ts`（1,560L / 16.2k tok）→ `≤500L`（按合并规则 / 序列化 / 控制器会话切片） | Batch 1 后；并行 |
+| **Batch 2** | **F4b** | 待领号 | `pure-refactor` | `view/bead-render.ts`（1,485L / 23.3k tok）→ `≤480L`（按填充珠 / 空槽 / 阴影与包络切片） | Batch 1 后；并行 |
+| **Batch 3** | **F4c** | 待领号 | `pure-refactor` | `game/beads-game/board-camera-controller.ts`（1,187L）→ `≤490L` | Batch 2 后；并行 |
+| **Batch 3** | **F4d** | 待领号 | `pure-refactor` | `view/scene-vfx.ts`（1,102L）→ `≤480L` | Batch 2 后；并行 |
+| **Batch 3** | **F5a** | 待领号 | `pure-refactor` | `game/beads-game.ts`（2,926L / 51.5k tok，构造 935L）剥离构造装配体 → `<1,000L` | Batch 2 后；并行 |
+| **Batch 3** | **F5b** | 待领号 | `pure-refactor` | `game/beads-shell.ts`（1,484L / 24.9k tok，构造 482L + `_viewData` 181L）→ `<900L` | Batch 2 后；并行 |
+| **Batch 4** | **F1** | 待领号 | `pure-refactor` | `config/tuning.ts` barrel 去耦（扇入 `144→≤40`）+ 清理 `beads-game.ts:72` + `tuningBarrelMaxFanIn` 棘轮 | Batch 3 后串行 |
+| **Batch 4** | **F6** | 待领号 | `guardrail` | 收紧 `arch-baseline.json` 与 `--selftest` 快照计数 + 扩编 `BEADS_SLICE_DIRS`/`BEADS_SLICE_HOSTS` + 核验 `check:split-candidates` beads 清零 + **本规划与基线归档 `production/archive/` & 真机 `[R]` 腿移交 Track 5** | F1 后收官 |
+
+### 5.5.3 Wave F 四条硬纪律
+
+1. **新切片体量**：所有新增子模块严守 `R-7`（**≤500L 且 ≤7,500 tok**），直接受 `arch-baseline.json` 的 `newFileLimits` 约束。
+2. **禁止新增 barrel 依赖**：所有新增/迁出切片文件一律直连 `config/tuning/<subfile>.js`，**严禁**新增 `config/tuning.js` barrel 导入。
+3. **切片隔离**：嵌套切片目录严守零同级 runtime 互引、零反引宿主；严禁手造 `.meta`（L1）。
+4. **精确快照维护（`1e0cdf679` 裁定）**：后续收紧 `arch-baseline.json` 时，必须在同一提交同步更新 `check-architecture.mjs --selftest` 的精确快照计数（`!== 7 / 10 / 42`），**禁止**放宽为 `>`。
+
+---
+
 ## §6 交付规则与验收门禁（每单必过）
 
 ### 6.1 单任务交付包必含 7 项内容
@@ -273,4 +311,4 @@ Phase 0 评审拍板后，按以下低风险高回报梯次拆入 Antigravity（
   - 交付 §6.1 七项说明（含前后行数/tok 与工作集变化；`perf` 单附同场景基准对比）
 ```
 
-> **下一步动作**：直接在 Antigravity 中按以上模板签发 **Phase 0（全仓代码分析、上下文工作集审计与拆单定案）**，完成后把 `beads-refactor-baseline.md` 与正式拆单表贴回评审，再锁定 Wave A–E 任务列表与波次排期。
+> **下一步动作**：推进二期 **Wave F Batch 1** 三份零冲突并行交接包（`F0` `WXG-T-1400`、`F2` `WXG-T-1401`、`F3a` `WXG-T-1402`，Base Commit `1e0cdf679`），盲审 PASS 后依次签发 Batch 2–4；全 12 包清零后，按 `WXG-T-1263` 先例正式归档至 `production/archive/` 并将真机 `[R]` 腿移交 Track 5。

@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "ef285c1cfe4892aedb8c5efed3186bdd814249f95ad3df32210c7e6581970c19",
+      "sha256": "86651e05f1171d597168ae46d73dc3b02c87ee15c5e3c096ac626318798255f9",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 679057 17866 normal",
+          "summary": "1 production/TASKS-DETAIL.md 680006 17887 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "1825ad68a7a09be4cd01a94d1e5d5ad8a200c895697e086ac3743b76ec0ae40e",
+      "sha256": "6911cb2eb7b7e50079bde825a5ae041c082ab1f174db593b81b64a137309d3e5",
       "tier": "normal",
       "sections": [
         {
@@ -849,12 +849,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 672 行 / 215167 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 675 行 / 215763 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+673 · §待排（backlog，无号，立项时领取…=643+31",
+          "summary": "§WXG 任务台账（SSOT）=1+676 · §待排（backlog，无号，立项时领取…=646+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17866 行 / 679057 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17887 行 / 680006 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 127,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17867 · §WXG-T-1388=17763+9 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17888 · §WXG-T-1391=17789+9 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84081,17 +84081,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 679057,
-      "lines": 17866,
-      "sha256": "4c475f2fe24af9398fec67c510d57d4f045177b6aea0da0176d4dff67b842b19",
+      "tokens": 680006,
+      "lines": 17887,
+      "sha256": "c800901f872e00128abdbc886f5da64a1eaccf033e29dba8b1f4f98ea02759b4",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17867,
-          "tokens": 679040,
+          "endLine": 17888,
+          "tokens": 679990,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -106217,22 +106217,66 @@
             "PASS",
             "Wave"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1400",
+          "level": 2,
+          "startLine": 17868,
+          "endLine": 17874,
+          "tokens": 341,
+          "summary": "状态：🔄 规划就绪（2026-12-23 · Wave F Batch 1 · guardrail）",
+          "keywords": [
+            "WXG",
+            "Wave",
+            "Batch",
+            "guardrail"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1401",
+          "level": 2,
+          "startLine": 17875,
+          "endLine": 17881,
+          "tokens": 313,
+          "summary": "状态：🔄 规划就绪（2026-12-23 · Wave F Batch 1 · pure-refactor）",
+          "keywords": [
+            "WXG",
+            "Wave",
+            "Batch",
+            "pure",
+            "refactor"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1402",
+          "level": 2,
+          "startLine": 17882,
+          "endLine": 17888,
+          "tokens": 285,
+          "summary": "状态：🔄 规划就绪（2026-12-23 · Wave F Batch 1 · pure-refactor）",
+          "keywords": [
+            "WXG",
+            "Wave",
+            "Batch",
+            "pure",
+            "refactor"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 215167,
-      "lines": 672,
-      "sha256": "ec194523c539363137136c2924cc7cc9ac82fb1014c7e8d04d48b20a9d7ccd4d",
+      "tokens": 215763,
+      "lines": 675,
+      "sha256": "4062060c829759139e2dbdef9cd076819b3b7608e65f15611feda3daf9a677ed",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 673,
-          "tokens": 215158,
+          "endLine": 676,
+          "tokens": 215755,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -106245,8 +106289,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 643,
-          "endLine": 673,
+          "startLine": 646,
+          "endLine": 676,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -109997,25 +110041,25 @@
     },
     {
       "path": "production/plans/2026-12-21-beads-architecture-refactor-plan.md",
-      "tokens": 9973,
-      "lines": 276,
-      "sha256": "04d1c99ad7c3cc5be5a63b7ff9f543b3709d7285bde90ff2702f3a6653781c9a",
+      "tokens": 11323,
+      "lines": 314,
+      "sha256": "8fa72ad74e17693ab9e8e7669cb280df332196edeff6cd9898589ef5b99142a3",
       "tier": "normal",
       "sections": [
         {
-          "anchor": "§《千面拼豆》代码架构重构规划与执行治理规范（v2.0 · 运行态与 Vibe Coding 上下文双核定稿）",
+          "anchor": "§《千面拼豆》代码架构重构规划与执行治理规范（v3.0 · 一期全量闭合与 Wave F 收官路线图）",
           "level": 1,
           "startLine": 1,
-          "endLine": 277,
-          "tokens": 9933,
+          "endLine": 315,
+          "tokens": 11283,
           "summary": "创建日期：2026-12-21",
           "keywords": [
-            "Vibe",
-            "Coding",
+            "Wave",
             "千面拼豆",
             "代码架构重构",
             "规划与执行治",
-            "理规范"
+            "理规范",
+            "一期全量闭合"
           ]
         },
         {
@@ -110262,10 +110306,73 @@
           ]
         },
         {
-          "anchor": "§6 交付规则与验收门禁（每单必过）",
+          "anchor": "§5.5 二期 Wave F 路线图（v3.0 新增 · 清零收口缺口与全部千行热点）",
           "level": 2,
           "startLine": 213,
-          "endLine": 237,
+          "endLine": 250,
+          "tokens": 1402,
+          "summary": "",
+          "keywords": [
+            "§5.5",
+            "Wave",
+            "二期",
+            "路线图",
+            "新增",
+            "清零收口缺口"
+          ]
+        },
+        {
+          "anchor": "§5.5.1 一期（Phase 0 + Wave A–E）收官实绩与 5 项遗留缺口",
+          "level": 3,
+          "startLine": 215,
+          "endLine": 224,
+          "tokens": 444,
+          "summary": "一期实绩（31 包全部盲审 PASS，4f7b62dfb + P2 收口 1e0cdf679）：games/beads/",
+          "keywords": [
+            "Phase",
+            "Wave",
+            "PASS",
+            "f7b62dfb",
+            "e0cdf679",
+            "games"
+          ]
+        },
+        {
+          "anchor": "§5.5.2 Wave F 四批次 12 包总表",
+          "level": 3,
+          "startLine": 225,
+          "endLine": 241,
+          "tokens": 711,
+          "summary": "Batch 1 F0 WXG-T-1400 guardrail check-architecture.mjs 补 R-7",
+          "keywords": [
+            "Wave",
+            "Batch",
+            "WXG",
+            "guardrail",
+            "check",
+            "architecture"
+          ]
+        },
+        {
+          "anchor": "§5.5.3 Wave F 四条硬纪律",
+          "level": 3,
+          "startLine": 242,
+          "endLine": 250,
+          "tokens": 204,
+          "summary": "1. 新切片体量：所有新增子模块严守 R-7（≤500L 且 ≤7,500 tok），直接受 arch-baseline",
+          "keywords": [
+            "Wave",
+            "tok",
+            "arch",
+            "baseline",
+            "四条硬纪律"
+          ]
+        },
+        {
+          "anchor": "§6 交付规则与验收门禁（每单必过）",
+          "level": 2,
+          "startLine": 251,
+          "endLine": 275,
           "tokens": 712,
           "summary": "",
           "keywords": [
@@ -110278,8 +110385,8 @@
         {
           "anchor": "§6.1 单任务交付包必含 7 项内容",
           "level": 3,
-          "startLine": 215,
-          "endLine": 228,
+          "startLine": 253,
+          "endLine": 266,
           "tokens": 466,
           "summary": "1. 改动摘要与边界声明：新增 / 修改 / 删除文件清单，确认未越出白名单、未夹带非本单行为变更。",
           "keywords": [
@@ -110291,8 +110398,8 @@
         {
           "anchor": "§6.2 CI 长期防反弹门禁（建议 Wave E 正式转为严格 error）",
           "level": 3,
-          "startLine": 229,
-          "endLine": 237,
+          "startLine": 267,
+          "endLine": 275,
           "tokens": 209,
           "summary": "零环 & 单向分层：继承 check-architecture.mjs 既有 L1–L6 / §20 / §21 规则（",
           "keywords": [
@@ -110307,8 +110414,8 @@
         {
           "anchor": "§7 施工注意事项与常见风险防线",
           "level": 2,
-          "startLine": 238,
-          "endLine": 251,
+          "startLine": 276,
+          "endLine": 289,
           "tokens": 501,
           "summary": "1. 严防「顺手改逻辑」导致回归失焦：拆分搬迁期间原样搬迁，先过测试与金样；疑似 bug 另开 fix 单处理。",
           "keywords": [
@@ -110322,9 +110429,9 @@
         {
           "anchor": "§8 附录：Antigravity 任务卡标准模板（Phase 0 与后续子单通用）",
           "level": 2,
-          "startLine": 252,
-          "endLine": 277,
-          "tokens": 454,
+          "startLine": 290,
+          "endLine": 315,
+          "tokens": 468,
           "summary": "",
           "keywords": [
             "§8",
@@ -173607,6 +173714,1261 @@
           "level": 2,
           "startLine": 40,
           "endLine": 43,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-f0-governance-and-long-fn-warn/checklist.md",
+      "tokens": 562,
+      "lines": 30,
+      "sha256": "0cf1e29b8b88f835cc11c1d0a3a25f1f66b1ef3a2d40ae597a2c49d8acd060a7",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: Wave F0 · 超长函数 WARN 门禁、壳层模块地图与规划模板固化",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 31,
+          "tokens": 534,
+          "summary": "关联：production/specs/beads-refactor-wave-f0-governance-and-lo",
+          "keywords": [
+            "Checklist",
+            "Wave",
+            "WARN",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 10,
+          "tokens": 94,
+          "summary": "[ ] 全部修改严格落在 spec.md §4 硬白名单内（无新增文件）",
+          "keywords": [
+            "§4",
+            "spec",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 守卫与规范红线（`K-089` / `K-106` / `K-144`）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 16,
+          "tokens": 136,
+          "summary": "[ ] longFunctionViolations 纯函数供生产与 --selftest 共用，跳过生成载荷",
+          "keywords": [
+            "K-089",
+            "K-106",
+            "K-144",
+            "longFunctionViolations",
+            "selftest",
+            "守卫与规范红"
+          ]
+        },
+        {
+          "anchor": "§3 自测与全仓门禁",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 22,
+          "tokens": 68,
+          "summary": "[ ] pnpm run check:arch EXIT 0（0 违例）",
+          "keywords": [
+            "pnpm",
+            "run",
+            "check",
+            "arch",
+            "EXIT",
+            "自测与全仓门"
+          ]
+        },
+        {
+          "anchor": "§4 提交纪律",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 26,
+          "tokens": 46,
+          "summary": "[ ] 未提前修改 production/TASKS.md 或 production/TASKS-DETAIL.md",
+          "keywords": [
+            "production",
+            "TASKS",
+            "DETAIL",
+            "提交纪律"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后由盲审端执行，执行端请留空勿勾）",
+          "level": 2,
+          "startLine": 27,
+          "endLine": 31,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-f0-governance-and-long-fn-warn/spec.md",
+      "tokens": 2042,
+      "lines": 100,
+      "sha256": "ef2434745534f8194a40f3d1282fb010eced09299cfca1989f31339862869750",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Wave F0 · 超长函数 WARN 门禁、壳层模块地图与规划模板固化 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 101,
+          "tokens": 2016,
+          "summary": "Feature: beads-refactor-wave-f0-governance-and-long-fn-warn",
+          "keywords": [
+            "Wave",
+            "WARN",
+            "Spec",
+            "Feature",
+            "beads",
+            "refactor"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 18,
+          "tokens": 154,
+          "summary": "Wave F 二期启动前，先把一期 v2.0 留下的 3 项低风险治理缺口一次性收口：① §6.2 第 5 条「>120",
+          "keywords": [
+            "§6.2",
+            "Why",
+            "Wave"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 24,
+          "tokens": 184,
+          "summary": "tools/scripts/check-architecture.mjs: 新增纯函数 longFunctionViol",
+          "keywords": [
+            "What",
+            "Changes",
+            "tools",
+            "scripts",
+            "check",
+            "architecture"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与守卫契约",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 60,
+          "tokens": 782,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与守卫契"
+          ]
+        },
+        {
+          "anchor": "§3.1 `tools/scripts/check-architecture.mjs`",
+          "level": 3,
+          "startLine": 27,
+          "endLine": 44,
+          "tokens": 473,
+          "summary": "引入 import ts from 'typescript';（全量 242 文件实测约 228ms，不拖慢 verif",
+          "keywords": [
+            "tools",
+            "scripts",
+            "check",
+            "architecture",
+            "mjs",
+            "import"
+          ]
+        },
+        {
+          "anchor": "§3.2 `games/beads/src/game/beads-shell.ts` 模块地图（纯注释）",
+          "level": 3,
+          "startLine": 45,
+          "endLine": 54,
+          "tokens": 92,
+          "summary": "仅在文件头注释内补齐以下 7 个现有 beads-shell/ 协作器（零改任何 import 或逻辑）：",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "shell",
+            "import"
+          ]
+        },
+        {
+          "anchor": "§3.3 规划模板与 Skill 固化",
+          "level": 3,
+          "startLine": 55,
+          "endLine": 60,
+          "tokens": 173,
+          "summary": "在 my-skills/wxgame-handoff-plan/SKILL.md、production/specs/_t",
+          "keywords": [
+            "Skill",
+            "skills",
+            "wxgame",
+            "handoff",
+            "plan",
+            "SKILL"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 61,
+          "endLine": 80,
+          "tokens": 221,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 63,
+          "endLine": 65,
+          "tokens": 2,
+          "summary": "无",
+          "keywords": [
+            "允许新增"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 66,
+          "endLine": 74,
+          "tokens": 104,
+          "summary": "tools/scripts/check-architecture.mjs",
+          "keywords": [
+            "tools",
+            "scripts",
+            "check",
+            "architecture",
+            "mjs",
+            "允许修改"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 75,
+          "endLine": 80,
+          "tokens": 98,
+          "summary": "⛔ tools/scripts/arch-baseline.json（本单不改任何基线数值）",
+          "keywords": [
+            "tools",
+            "scripts",
+            "arch",
+            "baseline",
+            "json",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 81,
+          "endLine": 87,
+          "tokens": 80,
+          "summary": "❌ 不拆分任何 >120L 函数（由 F2–F5 负责）",
+          "keywords": [
+            "Out",
+            "Scope",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 88,
+          "endLine": 101,
+          "tokens": 248,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 正常主路径（实仓汇总 WARN 不阻断）",
+          "level": 3,
+          "startLine": 90,
+          "endLine": 93,
+          "tokens": 77,
+          "summary": "WHEN 运行 pnpm run check:arch 与 pnpm run check:arch -- --json",
+          "keywords": [
+            "Scenario",
+            "WARN",
+            "WHEN",
+            "pnpm",
+            "run",
+            "check"
+          ]
+        },
+        {
+          "anchor": "§Scenario: `--selftest` 正/负/豁免全绿",
+          "level": 3,
+          "startLine": 94,
+          "endLine": 97,
+          "tokens": 44,
+          "summary": "WHEN 运行 pnpm run check:arch:selftest",
+          "keywords": [
+            "--selftest",
+            "Scenario",
+            "selftest",
+            "WHEN",
+            "pnpm",
+            "run"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 零逻辑变更与门禁全绿",
+          "level": 3,
+          "startLine": 98,
+          "endLine": 101,
+          "tokens": 80,
+          "summary": "WHEN 对比 beads-shell.ts 去注释前后文本，并运行 pnpm run check:links && p",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "beads",
+            "shell",
+            "pnpm",
+            "run"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-f0-governance-and-long-fn-warn/tasks.md",
+      "tokens": 1296,
+      "lines": 49,
+      "sha256": "f9441b53fc2fde2f6a6557f3a7f9eaa253089129b69c28e8693a8d9c1dd45626",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: Wave F0 · 超长函数 WARN 门禁、壳层模块地图与规划模板固化",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 50,
+          "tokens": 1269,
+          "summary": "关联 Spec：production/specs/beads-refactor-wave-f0-governance-a",
+          "keywords": [
+            "Tasks",
+            "Wave",
+            "WARN",
+            "Spec",
+            "production",
+            "specs"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 265,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 42,
+          "tokens": 882,
+          "summary": "[ ] Task 1: check-architecture.mjs 接入 R-7-long-function 汇总 W",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "check",
+            "architecture",
+            "mjs",
+            "long"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 43,
+          "endLine": 46,
+          "tokens": 19,
+          "summary": "Task 1 与 Task 2 相互独立；Task 3 depends on Task 1, Task 2",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 47,
+          "endLine": 50,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-f2-draw-grid-split/checklist.md",
+      "tokens": 563,
+      "lines": 28,
+      "sha256": "1661e991885d86481da58cd5e3d6d1406497f7fd73019b51683909725590df4b",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: Wave F2 · `view/play-page/draw-grid.ts` 按绘制层正交切片",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 29,
+          "tokens": 541,
+          "summary": "关联：production/specs/beads-refactor-wave-f2-draw-grid-split/s",
+          "keywords": [
+            "view/play-page/draw-grid.ts",
+            "Checklist",
+            "Wave",
+            "view",
+            "play",
+            "page"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 10,
+          "tokens": 131,
+          "summary": "[ ] 全部新增与修改严格落在 spec.md §4 硬白名单内（4 个新子片 + draw-grid.ts + ux0",
+          "keywords": [
+            "§4",
+            "spec",
+            "draw",
+            "grid",
+            "ux0",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与热路径零分配）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 15,
+          "tokens": 72,
+          "summary": "[ ] L1：未手工编辑或伪造 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与热路径零分"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与全仓门禁",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 20,
+          "tokens": 103,
+          "summary": "[ ] 定向 6 套件（ux03-render-baseline、play-page、ui-golden 15/15、b",
+          "keywords": [
+            "ux03",
+            "render",
+            "baseline",
+            "play",
+            "page",
+            "golden"
+          ]
+        },
+        {
+          "anchor": "§4 提交纪律",
+          "level": 2,
+          "startLine": 21,
+          "endLine": 24,
+          "tokens": 46,
+          "summary": "[ ] 未提前修改 production/TASKS.md 或 production/TASKS-DETAIL.md",
+          "keywords": [
+            "production",
+            "TASKS",
+            "DETAIL",
+            "提交纪律"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后由盲审端执行，执行端请留空勿勾）",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 29,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-f2-draw-grid-split/spec.md",
+      "tokens": 1791,
+      "lines": 76,
+      "sha256": "8b8fbe25eb292a9035d4330158982b98e78ec245e56b2dd12e7e03200fc53aee",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Wave F2 · `view/play-page/draw-grid.ts` 按绘制层正交切片 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 77,
+          "tokens": 1771,
+          "summary": "Feature: beads-refactor-wave-f2-draw-grid-split",
+          "keywords": [
+            "view/play-page/draw-grid.ts",
+            "Wave",
+            "view",
+            "play",
+            "page",
+            "draw"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 18,
+          "tokens": 96,
+          "summary": "view/play-page/draw-grid.ts（1,536L / 25,624 tok）内含全仓最长单函数 dr",
+          "keywords": [
+            "Why",
+            "view",
+            "play",
+            "page",
+            "draw",
+            "grid"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 24,
+          "tokens": 152,
+          "summary": "games/beads/src/view/play-page/draw-grid.ts: 保留唯一公开导出 export",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "src",
+            "view"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与守卫契约",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 38,
+          "tokens": 656,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与守卫契"
+          ]
+        },
+        {
+          "anchor": "§3.1 4 个正交子模块分工（严格满足 `R-7`、`R-1` 与去 barrel 纪律）",
+          "level": 3,
+          "startLine": 27,
+          "endLine": 32,
+          "tokens": 305,
+          "summary": "1. draw-grid/base-helpers.ts（≤ 350L）：迁出全部小工具函数（drawApprentic",
+          "keywords": [
+            "R-7",
+            "R-1",
+            "barrel",
+            "draw",
+            "grid",
+            "base"
+          ]
+        },
+        {
+          "anchor": "§3.2 硬约束",
+          "level": 3,
+          "startLine": 33,
+          "endLine": 38,
+          "tokens": 319,
+          "summary": "公开导出与命令流零变化：draw-grid.ts 的 export function drawGrid(...) 签名与",
+          "keywords": [
+            "draw",
+            "grid",
+            "export",
+            "function",
+            "drawGrid",
+            "硬约束"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 39,
+          "endLine": 57,
+          "tokens": 240,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 41,
+          "endLine": 46,
+          "tokens": 61,
+          "summary": "games/beads/src/view/play-page/draw-grid/base-helpers.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "play",
+            "page"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 47,
+          "endLine": 52,
+          "tokens": 75,
+          "summary": "games/beads/src/view/play-page/draw-grid.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "play",
+            "page"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 53,
+          "endLine": 57,
+          "tokens": 86,
+          "summary": "⛔ 其他 games/beads/src/view/play-page/*.ts、games/beads/src/gam",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "play",
+            "page"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 58,
+          "endLine": 63,
+          "tokens": 62,
+          "summary": "❌ 不改任何渲染几何、配色、动效曲线或热路径算法逻辑",
+          "keywords": [
+            "Out",
+            "Scope",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 64,
+          "endLine": 77,
+          "tokens": 262,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 正常主路径（体量达标 + 零漂移）",
+          "level": 3,
+          "startLine": 66,
+          "endLine": 69,
+          "tokens": 105,
+          "summary": "WHEN 运行 pnpm run check:arch 与 ux03-render-baseline、play-page",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "pnpm",
+            "run",
+            "check",
+            "arch"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 热路径静态守卫与边界",
+          "level": 3,
+          "startLine": 70,
+          "endLine": 73,
+          "tokens": 58,
+          "summary": "WHEN 运行 ux03-render-baseline.test.ts 中的 UX03-S6",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "ux03",
+            "render",
+            "baseline",
+            "test"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 全仓门禁",
+          "level": 3,
+          "startLine": 74,
+          "endLine": 77,
+          "tokens": 59,
+          "summary": "WHEN 运行 pnpm run typecheck && pnpm run verify",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "pnpm",
+            "run",
+            "typecheck",
+            "verify"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-f2-draw-grid-split/tasks.md",
+      "tokens": 1285,
+      "lines": 55,
+      "sha256": "8e7741d52ed61c6191be1467e2279d88d394590eb0a0a2b614c00b3a765c2243",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: Wave F2 · `view/play-page/draw-grid.ts` 按绘制层正交切片",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 56,
+          "tokens": 1265,
+          "summary": "关联 Spec：production/specs/beads-refactor-wave-f2-draw-grid-sp",
+          "keywords": [
+            "view/play-page/draw-grid.ts",
+            "Tasks",
+            "Wave",
+            "view",
+            "play",
+            "page"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 263,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 46,
+          "tokens": 873,
+          "summary": "[ ] Task 1: 拆出 4 个正交绘制子片并瘦身 draw-grid.ts",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "draw",
+            "grid"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 47,
+          "endLine": 52,
+          "tokens": 28,
+          "summary": "SubTask 1.4 depends on SubTasks 1.1–1.3",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "SubTask",
+            "depends",
+            "SubTasks"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 53,
+          "endLine": 56,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-f3a-meta-layout-split/checklist.md",
+      "tokens": 504,
+      "lines": 28,
+      "sha256": "1f304f80b165c735a00f790a2a37f7d931cceddff985456594ef2b3d9fb3654f",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: Wave F3a · `view/meta-layout.ts` 按锚定菜单与二级弹窗切片",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 29,
+          "tokens": 480,
+          "summary": "关联：production/specs/beads-refactor-wave-f3a-meta-layout-spli",
+          "keywords": [
+            "view/meta-layout.ts",
+            "Checklist",
+            "Wave",
+            "F3a",
+            "view",
+            "meta"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 11,
+          "tokens": 137,
+          "summary": "[ ] 全部新增与修改严格落在 spec.md §4 硬白名单内（2 个新子片 + meta-layout.ts + t",
+          "keywords": [
+            "§4",
+            "spec",
+            "meta",
+            "layout",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5）",
+          "level": 2,
+          "startLine": 12,
+          "endLine": 15,
+          "tokens": 40,
+          "summary": "[ ] L1：未手工编辑或伪造 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与全仓门禁",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 20,
+          "tokens": 74,
+          "summary": "[ ] 定向 10 套件全绿且 ui-golden 15/15 零漂移",
+          "keywords": [
+            "golden",
+            "测试覆盖与全",
+            "仓门禁"
+          ]
+        },
+        {
+          "anchor": "§4 提交纪律",
+          "level": 2,
+          "startLine": 21,
+          "endLine": 24,
+          "tokens": 46,
+          "summary": "[ ] 未提前修改 production/TASKS.md 或 production/TASKS-DETAIL.md",
+          "keywords": [
+            "production",
+            "TASKS",
+            "DETAIL",
+            "提交纪律"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后由盲审端执行，执行端请留空勿勾）",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 29,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-f3a-meta-layout-split/spec.md",
+      "tokens": 1451,
+      "lines": 66,
+      "sha256": "8271a723531cb32821ddbc1beafab452f1570a683a451a691910d8ad6edab0f5",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Wave F3a · `view/meta-layout.ts` 按锚定菜单与二级弹窗切片 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 67,
+          "tokens": 1428,
+          "summary": "Feature: beads-refactor-wave-f3a-meta-layout-split",
+          "keywords": [
+            "view/meta-layout.ts",
+            "Wave",
+            "F3a",
+            "view",
+            "meta",
+            "layout"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 18,
+          "tokens": 107,
+          "summary": "view/meta-layout.ts 是 check:split-candidates 中除两核心宿主外改动热度最高的",
+          "keywords": [
+            "Why",
+            "view",
+            "meta",
+            "layout",
+            "check",
+            "split"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 24,
+          "tokens": 98,
+          "summary": "games/beads/src/view/meta-layout.ts: 保持全部既有导出符号 100% 向后兼容，瘦身",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "src",
+            "view"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与守卫契约",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 35,
+          "tokens": 478,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与守卫契"
+          ]
+        },
+        {
+          "anchor": "§3.1 2 个正交子模块分工（严格满足 `R-7`、`R-1` 与去 barrel 纪律）",
+          "level": 3,
+          "startLine": 27,
+          "endLine": 30,
+          "tokens": 186,
+          "summary": "1. meta-layout/menu-anchored.ts（≤ 320L）：迁出 DEFAULT_MENU_ANCH",
+          "keywords": [
+            "R-7",
+            "R-1",
+            "barrel",
+            "meta",
+            "layout",
+            "menu"
+          ]
+        },
+        {
+          "anchor": "§3.2 关键防坑（零改测试 + 零 barrel + 零裸 hex）",
+          "level": 3,
+          "startLine": 31,
+          "endLine": 35,
+          "tokens": 245,
+          "summary": "signinLayout（含 signinCellLayout( 调用）必须留在 games/beads/src/vie",
+          "keywords": [
+            "barrel",
+            "hex",
+            "signinLayout",
+            "signinCellLayout",
+            "games",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 36,
+          "endLine": 52,
+          "tokens": 186,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 38,
+          "endLine": 41,
+          "tokens": 29,
+          "summary": "games/beads/src/view/meta-layout/menu-anchored.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "meta",
+            "layout"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 42,
+          "endLine": 46,
+          "tokens": 47,
+          "summary": "games/beads/src/view/meta-layout.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "meta",
+            "layout"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 47,
+          "endLine": 52,
+          "tokens": 92,
+          "summary": "⛔ 所有 games/beads/tests/（零改测试）",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 53,
+          "endLine": 57,
+          "tokens": 52,
+          "summary": "❌ 不调整任何按钮坐标、热区尺寸、缓存键跨度公式或弹窗几何",
+          "keywords": [
+            "Out",
+            "Scope",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 58,
+          "endLine": 67,
+          "tokens": 241,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 正常主路径（零改测试 + 退出拆分候选）",
+          "level": 3,
+          "startLine": 60,
+          "endLine": 63,
+          "tokens": 138,
+          "summary": "WHEN 运行 pnpm run check:arch 与全部 10 个定向测试套件（含 signin-content、",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "pnpm",
+            "run",
+            "check",
+            "arch"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 静态约束与向后兼容",
+          "level": 3,
+          "startLine": 64,
+          "endLine": 67,
+          "tokens": 69,
+          "summary": "WHEN 全仓 pnpm run typecheck 与 pnpm run verify 运行",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "pnpm",
+            "run",
+            "typecheck",
+            "verify"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-f3a-meta-layout-split/tasks.md",
+      "tokens": 1062,
+      "lines": 44,
+      "sha256": "e399f70c6564749ad0eed9f2c93eb19fd3f2fd955ba8e49c4462e3e13104394f",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: Wave F3a · `view/meta-layout.ts` 按锚定菜单与二级弹窗切片",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 45,
+          "tokens": 1039,
+          "summary": "关联 Spec：production/specs/beads-refactor-wave-f3a-meta-layout",
+          "keywords": [
+            "view/meta-layout.ts",
+            "Tasks",
+            "Wave",
+            "F3a",
+            "view",
+            "meta"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 281,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 36,
+          "tokens": 639,
+          "summary": "[ ] Task 1: 拆出 2 个正交子模块并瘦身 meta-layout.ts",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "meta",
+            "layout"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 37,
+          "endLine": 41,
+          "tokens": 18,
+          "summary": "SubTask 1.3 depends on SubTasks 1.1, 1.2",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "SubTask",
+            "depends",
+            "SubTasks"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 42,
+          "endLine": 45,
           "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [

@@ -17864,3 +17864,24 @@ tick 18.1  引 3.5  空 16.4 ms
 - **交接资产**：`production/specs/beads-refactor-wave-e1-arch-guardrail/{spec,tasks,checklist}.md`。
 - **关键防坑**：统一复用 `./lib/context-tokens.mjs::estimateTokens`（`K-003`）；`game/state/` 仅禁 runtime 回引 `game/state.ts`（放行 `import type` 契约回引）；`config/tuning` 排除出 `R-1-slice-isolation`，放行 `registry.ts`/`index.ts` 与 `types.ts`/`view/play-page/shared.ts`；陈旧 legacy 边仅 `WARN` 不 `FAIL`；非 JSON 打印覆盖计数（`K-106`），保持 `--json` 兼容；**执行端严禁触碰 `games/**`/`packages/**`/`TASKS.md`/`TASKS-DETAIL.md` 或提前闭合 `checklist §5`**。
 - **完成交付（2026-12-23 · 一轮盲审 PASS）**：提交 `1e935c844` + `e6736c3a9`；`43413cef2..e6736c3a9` 100% 落在 `spec.md §4` 硬白名单内（仅 `arch-baseline.json`、`check-architecture.mjs`、`tasks.md`、`checklist.md` 及 pre-commit 自动刷新的 `ctx/index.json`），零改动 `games/**`/`packages/**`。`arch-baseline.json` 覆盖 242 个文件，42 个超标非生成文件全部精确匹配 `ceil(×1.03)` 双维棘轮（字典序、零重复、零混入生成载荷、零漏标/多标）+ 3 生成载荷/1 允许门面 + 7 同级/10 跨层存量边；`check-architecture.mjs` 复用 `./lib/context-tokens.mjs::estimateTokens`（`K-003`）与 4 个纯函数实现 5 条严格规则码，输出覆盖自证 `beads guardrails: 242 files (42 ratcheted, 3 generated-exempt)`（`K-106`），并修复 `process.exit` → `process.exitCode` 避免 `--json >64KB` 管道输出截断。实测：`check:arch` EXIT 0（0 违例 / 1 L1 WARN）、`check:arch:selftest` **81/81 PASS**（原有 56 + 新增 25，含基线结构自检）、`verify` **27 PASS / 1 WARN（`check:split-candidates`）/ 0 SKIP / 0 FAIL**、`kb:sync` 267/0/0/271（写入：无）。**P2 记注**：① P2-1 `--selftest` 基线结构自检对 `legacySiblingEdges`/`legacyBackwardEdges`/`fileRatchets` 断言精确相等（`!== 7 / 10 / 42`），后续还债删边/降棘轮时须同步放宽为 `> 7 / 10 / 42` 或更新断言；② P2-2 实仓扫描 `liveEdges` 同时收录 `import type` 与 runtime 边，若某 `legacySiblingEdges` 从 runtime 改为 `import type`，会延迟提示 `R-1-legacy-stale` WARN。**全系列收官**：至此 **《千面拼豆》架构重构全系列（Phase 0 + Wave A–E，`WXG-T-1368..1388`、`1390..1399`，共 31 个任务包）全量收官**。
+
+## WXG-T-1400
+
+- **状态**：🔄 规划就绪（2026-12-23 · Wave F Batch 1 · guardrail）
+- **目标与范围**：二期架构重构 **Wave F0**（与 `F2`/`F3a` 并行）· 在 `tools/scripts/check-architecture.mjs` 新增基于 TS AST 的纯函数 `longFunctionViolations` 并发出 1 条 `R-7-long-function` 汇总 `WARN`（>120L，不阻断 CI，selftest 新增 ≥3 条且保留 `7/10/42` 精确断言）；在 `games/beads/src/game/beads-shell.ts` 文件头纯注释补齐 7 个协作器模块地图；在 `my-skills/wxgame-handoff-plan/SKILL.md` 与 `production/specs/_template/{spec,checklist}.md` 固化工作集估算 tok 预算声明、新增单测 ≤400L 聚焦切片及 beads 新切片禁新增 `config/tuning.js` barrel 导入（**Base Commit `1e0cdf6794a639616604bd87be2bdcdb3b927cc8`**；零业务代码改动）。
+- **交接资产**：`production/specs/beads-refactor-wave-f0-governance-and-long-fn-warn/{spec,tasks,checklist}.md`。
+- **关键防坑**：`beads-shell.ts` 去注释前后须逐字节一致；禁止修改 `arch-baseline.json` 或放宽 `7/10/42` 精确快照断言（`1e0cdf679`）；执行端严禁触碰 `TASKS.md`/`TASKS-DETAIL.md` 或提前勾选 `checklist §5`。
+
+## WXG-T-1401
+
+- **状态**：🔄 规划就绪（2026-12-23 · Wave F Batch 1 · pure-refactor）
+- **目标与范围**：二期架构重构 **Wave F2**（与 `F0`/`F3a` 并行）· 将 `games/beads/src/view/play-page/draw-grid.ts`（1,536L / 25.6k tok，含全仓最长单函数 `drawGrid` 1,120L）按绘制层拆为 Thin Orchestrator（≤320L / ≤5,500 tok，退出 `check:split-candidates`）+ 4 个正交子模块（`base-helpers.ts` / `cell-empty-locked.ts` / `cell-filled.ts` / `overlays.ts`，各 ≤500L 且 ≤7,500 tok）；仅随迁 `tests/ux03-render-baseline.test.ts` L540–556 热路径静态守卫路径（**Base Commit `1e0cdf6794a639616604bd87be2bdcdb3b927cc8`**）。
+- **交接资产**：`production/specs/beads-refactor-wave-f2-draw-grid-split/{spec,tasks,checklist}.md`。
+- **关键防坑**：`cell-filled.ts` 须保留模块级 `beadDraft` 与 `const draft = beadDraft;` 零分配草稿写法；4 子片零同级互引、零反引宿主、直连 `../../../config/tuning/<subfile>.js`（禁新增 barrel 导入）；禁手造 `.meta`（L1）；`ui-golden` 15/15 与 `bead-style-seal` 12/12 须零漂移。
+
+## WXG-T-1402
+
+- **状态**：🔄 规划就绪（2026-12-23 · Wave F Batch 1 · pure-refactor）
+- **目标与范围**：二期架构重构 **Wave F3a**（与 `F0`/`F2` 并行）· 将 `games/beads/src/view/meta-layout.ts`（1,129L / 15.0k tok，`check:split-candidates` 高频热点 ×68 改）拆为宿主（≤500L / ≤7,000 tok，退出 `check:split-candidates`）+ 2 个正交子模块（`menu-anchored.ts` ≤320L / `secondary-overlays.ts` ≤380L），保留全部 19 项既有导出向后兼容，**零改测试**（**Base Commit `1e0cdf6794a639616604bd87be2bdcdb3b927cc8`**）。
+- **交接资产**：`production/specs/beads-refactor-wave-f3a-meta-layout-split/{spec,tasks,checklist}.md`。
+- **关键防坑**：`signinLayout`（含 `signinCellLayout(` 调用）须留在 `meta-layout.ts` 保 `signin-content.test.ts:157` 零改通过；2 子片零同级互引、零反引宿主、直连 `../../config/tuning/<subfile>.js`（禁新增 barrel 导入）；严守零裸 hex / L3 / L4 与禁手造 `.meta`（L1）。
