@@ -23,6 +23,6 @@
 - [x] 提交前核对 `git diff --cached --stat`，仅含白名单文件 + `framework:sync` 镜像 `.ts`（Wave C1 `619eb095c` 先例；`K-045`）
 
 ## 5. 收尾闭环（盲审 PASS 后由盲审端执行，执行端请留空勿勾）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1401` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1401` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1401` 完成状态与实测摘要
+- [x] `pnpm run kb:sync -- --task=WXG-T-1401` 已执行并记录沉淀统计
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证

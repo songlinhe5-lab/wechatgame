@@ -17867,21 +17867,24 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1400
 
-- **状态**：🔄 规划就绪（2026-12-23 · Wave F Batch 1 · guardrail）
+- **状态**：✅ 完成（2026-12-23 · 一轮盲审 PASS · 零缺陷 · Wave F Batch 1）
 - **目标与范围**：二期架构重构 **Wave F0**（与 `F2`/`F3a` 并行）· 在 `tools/scripts/check-architecture.mjs` 新增基于 TS AST 的纯函数 `longFunctionViolations` 并发出 1 条 `R-7-long-function` 汇总 `WARN`（>120L，不阻断 CI，selftest 新增 ≥3 条且保留 `7/10/42` 精确断言）；在 `games/beads/src/game/beads-shell.ts` 文件头纯注释补齐 7 个协作器模块地图；在 `my-skills/wxgame-handoff-plan/SKILL.md` 与 `production/specs/_template/{spec,checklist}.md` 固化工作集估算 tok 预算声明、新增单测 ≤400L 聚焦切片及 beads 新切片禁新增 `config/tuning.js` barrel 导入（**Base Commit `1e0cdf6794a639616604bd87be2bdcdb3b927cc8`**；零业务代码改动）。
 - **交接资产**：`production/specs/beads-refactor-wave-f0-governance-and-long-fn-warn/{spec,tasks,checklist}.md`。
 - **关键防坑**：`beads-shell.ts` 去注释前后须逐字节一致；禁止修改 `arch-baseline.json` 或放宽 `7/10/42` 精确快照断言（`1e0cdf679`）；执行端严禁触碰 `TASKS.md`/`TASKS-DETAIL.md` 或提前勾选 `checklist §5`。
+- **完成交付（2026-12-23 · 一轮盲审 PASS）**：提交 `b2a6836ee`，零缺陷；`longFunctionViolations` AST 纯函数 + 1 条 `R-7-long-function` 汇总 WARN（当前检出 51 个 >120L 函数）+ 4 条 selftest（`PASS=85 FAIL=0`），`arch-baseline.json` 与 `7/10/42` 精确断言未动，`beads-shell.ts` 去注释逐字节等价 + Cocos 镜像同步，`SKILL.md` 与 `_template/{spec,checklist}.md` 三规则固化，`verify` **27 PASS / 1 WARN（`check:split-candidates`）/ 0 SKIP / 0 FAIL**、`kb:sync` 267/0/0/271（写入：无）。
 
 ## WXG-T-1401
 
-- **状态**：🔄 规划就绪（2026-12-23 · Wave F Batch 1 · spec v1.1 改单 · pure-refactor）
+- **状态**：✅ 完成（2026-12-23 · 一轮盲审 PASS · 零 P0/P1、2 条非阻断 P2 记注 · Wave F Batch 1）
 - **目标与范围**：二期架构重构 **Wave F2**（与 `F0`/`F3a` 并行）· 将 `games/beads/src/view/play-page/draw-grid.ts`（1,535L / 25.6k tok，含全仓最长单函数 `drawGrid` 1,120L）按绘制层拆为 Thin Orchestrator（≤320L / ≤5,500 tok，退出 `check:split-candidates`）+ **6 个正交子模块**（`base-helpers.ts` / `cell-empty-locked.ts` / `cell-filled-draft.ts` / `cell-filled-render.ts` / `overlays-locate.ts` / `overlays-finale.ts`，各 ≤500L 且 ≤7,500 tok，响应 `d8e65b37d` 缺口回报于 L911 与 L1255 双点切分，消除 7.5k tok 贴线）；仅随迁 `tests/ux03-render-baseline.test.ts` L540–556 热路径静态守卫路径至 `cell-filled-draft.ts`（**Base Commit `1e0cdf6794a639616604bd87be2bdcdb3b927cc8`**）。
 - **交接资产**：`production/specs/beads-refactor-wave-f2-draw-grid-split/{spec,tasks,checklist}.md`。
 - **关键防坑**：`cell-filled-draft.ts` 须保留模块级 `beadDraft` 与 `const draft = beadDraft;` 零分配草稿写法；6 子片零同级 runtime 互引（仅允许 `import type`）、零反引宿主、直连 `../../../config/tuning/<subfile>.js`（禁新增 barrel 导入）；禁手造 `.meta`（L1）；`ui-golden` 15/15 与 `bead-style-seal` 12/12 须零漂移。
+- **完成交付（2026-12-23 · 一轮盲审 PASS）**：提交 `7c9c8d012`（并追认 `5f6d6515b` 撤销 2 条陈旧 `ctx/budget-exempt.json` 豁免），零 P0/P1、2 条 P2 记注（P2-1 `5f6d6515b` 属白名单外顺手清旧豁免，已确认内容正确并追认；P2-2 `cell-filled-draft.ts` 428L/6,451 tok 略超 §3.1 软线 ≤400L，但远低于硬顶 500L/7,500 tok）；`draw-grid.ts` 1,535L/25.6k→**241L/4,650 tok（退出 `check:split-candidates`）**，6 子片（`base-helpers` 230L/`cell-empty-locked` 208L/`cell-filled-draft` 428L/`cell-filled-render` 209L/`overlays-locate` 234L/`overlays-finale` 277L，3,201–6,451 tok）全零 barrel/零同级 runtime 互引/零反引宿主，6 份 Cocos 镜像同步，`ux03` 路径随迁至 `cell-filled-draft.ts` 断言不削，`ui-golden` 15/15 与 `bead-style-seal` 12/12 零漂移，`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**、`kb:sync` 267/0/0/271（写入：无）。工作树 7 个 `draw-grid` Cocos Creator 4.0.24 真 `.meta` 未入库，留待独立确认。
 
 ## WXG-T-1402
 
-- **状态**：🔄 规划就绪（2026-12-23 · Wave F Batch 1 · pure-refactor）
+- **状态**：✅ 完成（2026-12-23 · 一轮盲审 PASS · 零 P0/P1、1 条非阻断 P2 记注 · Wave F Batch 1）
 - **目标与范围**：二期架构重构 **Wave F3a**（与 `F0`/`F2` 并行）· 将 `games/beads/src/view/meta-layout.ts`（1,129L / 15.0k tok，`check:split-candidates` 高频热点 ×68 改）拆为宿主（≤500L / ≤7,000 tok，退出 `check:split-candidates`）+ 2 个正交子模块（`menu-anchored.ts` ≤320L / `secondary-overlays.ts` ≤380L），保留全部 19 项既有导出向后兼容，**零改测试**（**Base Commit `1e0cdf6794a639616604bd87be2bdcdb3b927cc8`**）。
 - **交接资产**：`production/specs/beads-refactor-wave-f3a-meta-layout-split/{spec,tasks,checklist}.md`。
 - **关键防坑**：`signinLayout`（含 `signinCellLayout(` 调用）须留在 `meta-layout.ts` 保 `signin-content.test.ts:157` 零改通过；2 子片零同级互引、零反引宿主、直连 `../../config/tuning/<subfile>.js`（禁新增 barrel 导入）；严守零裸 hex / L3 / L4 与禁手造 `.meta`（L1）。
+- **完成交付（2026-12-23 · 一轮盲审 PASS）**：提交 `afd693dd6`，零 P0/P1、1 条 P2 记注（P2-1 `secondary-overlays.ts` 433L/5,694 tok 略超 §3.1 描述软线 380L，但满足 §6 硬验收 ≤450L/≤6,500 tok）；`meta-layout.ts` 1,129L/15.0k→**490L/6,325 tok（退出 `check:split-candidates`）**，2 子片（`menu-anchored` 279L/4,340 tok、`secondary-overlays` 433L/5,694 tok）零 barrel/零互引/零反引宿主，19 项导出 AST 对拍零缺漏，`signinLayout` 留宿主保零改测试，2 份 Cocos 镜像同步，`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**、`kb:sync` 267/0/0/271（写入：无）。工作树 3 个 `meta-layout` Cocos Creator 4.0.24 真 `.meta` 未入库，留待独立确认。**波次收口**：**正式闭合 Wave F Batch 1 全 3/3 包（`WXG-T-1400..1402`），解锁 Batch 2（`F3b`/`F4a`/`F4b`）**。
