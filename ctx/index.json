@@ -174159,9 +174159,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f2-draw-grid-split/checklist.md",
-      "tokens": 595,
+      "tokens": 720,
       "lines": 28,
-      "sha256": "a01baee92da5142c3ecc3c4a4ddf4f1866fcdbb4f30044cfcc942c9882c4c1b1",
+      "sha256": "8810ea2e0427b81db6ebbc813eb009d9cab3ee9d3f3d1eecd7d9cb5d2d972bf1",
       "tier": "normal",
       "sections": [
         {
@@ -174169,7 +174169,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 29,
-          "tokens": 567,
+          "tokens": 691,
           "summary": "关联：production/specs/beads-refactor-wave-f2-draw-grid-split/s",
           "keywords": [
             "view/play-page/draw-grid.ts",
@@ -174185,8 +174185,8 @@
           "level": 2,
           "startLine": 5,
           "endLine": 10,
-          "tokens": 149,
-          "summary": "[ ] 全部新增与修改严格落在 spec.md §4 硬白名单内（6 个新子片 + draw-grid.ts + ux0",
+          "tokens": 214,
+          "summary": "[x] 全部新增与修改严格落在 spec.md §4 硬白名单内（6 个新子片 + draw-grid.ts + ux0",
           "keywords": [
             "§4",
             "spec",
@@ -174201,12 +174201,13 @@
           "level": 2,
           "startLine": 11,
           "endLine": 15,
-          "tokens": 78,
-          "summary": "[ ] L1：未手工编辑或伪造 .scene / .prefab / .meta",
+          "tokens": 111,
+          "summary": "[x] L1：未手工编辑或伪造 .scene / .prefab / .meta（镜像 .ts 由 framework:",
           "keywords": [
             "scene",
             "prefab",
             "meta",
+            "framework",
             "工程红线",
             "与热路径零分"
           ]
@@ -174216,8 +174217,8 @@
           "level": 2,
           "startLine": 16,
           "endLine": 20,
-          "tokens": 103,
-          "summary": "[ ] 定向 6 套件（ux03-render-baseline、play-page、ui-golden 15/15、b",
+          "tokens": 113,
+          "summary": "[x] 定向 6 套件（ux03-render-baseline、play-page、ui-golden 15/15、b",
           "keywords": [
             "ux03",
             "render",
@@ -174232,8 +174233,8 @@
           "level": 2,
           "startLine": 21,
           "endLine": 24,
-          "tokens": 46,
-          "summary": "[ ] 未提前修改 production/TASKS.md 或 production/TASKS-DETAIL.md",
+          "tokens": 63,
+          "summary": "[x] 未提前修改 production/TASKS.md 或 production/TASKS-DETAIL.md",
           "keywords": [
             "production",
             "TASKS",
@@ -174497,17 +174498,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f2-draw-grid-split/tasks.md",
-      "tokens": 2251,
-      "lines": 79,
-      "sha256": "2617bbb147f0e1996f961f896e87e8cfb7ddf513093a68fdfadb736b997ceab6",
+      "tokens": 2662,
+      "lines": 87,
+      "sha256": "2a7d46996d283b2919ba2b0e9ac73f8c1c133e20aff80ba01877ae597240c36d",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: Wave F2 · `view/play-page/draw-grid.ts` 按绘制层正交切片（v1.1 · 6 子片）",
           "level": 1,
           "startLine": 1,
-          "endLine": 80,
-          "tokens": 2223,
+          "endLine": 88,
+          "tokens": 2635,
           "summary": "关联 Spec：production/specs/beads-refactor-wave-f2-draw-grid-sp",
           "keywords": [
             "view/play-page/draw-grid.ts",
@@ -174538,9 +174539,9 @@
           "anchor": "§Tasks",
           "level": 2,
           "startLine": 15,
-          "endLine": 50,
-          "tokens": 1157,
-          "summary": "[ ] Task 1: 按 v1.1 拆出 6 个正交绘制子片并瘦身 draw-grid.ts",
+          "endLine": 47,
+          "tokens": 1030,
+          "summary": "[x] Task 1: 按 v1.1 拆出 6 个正交绘制子片并瘦身 draw-grid.ts",
           "keywords": [
             "Tasks",
             "Task",
@@ -174549,10 +174550,26 @@
           ]
         },
         {
+          "anchor": "§执行端施工回报（2026-12-23 · Trae · v1.1 全量落地）",
+          "level": 2,
+          "startLine": 48,
+          "endLine": 58,
+          "tokens": 517,
+          "summary": "实测读数（estimateTokens 同 check:arch R-7 口径，K-051 落码差分）：宿主 draw-",
+          "keywords": [
+            "Trae",
+            "estimateTokens",
+            "check",
+            "arch",
+            "draw",
+            "执行端施工回"
+          ]
+        },
+        {
           "anchor": "§Task Dependencies",
           "level": 2,
-          "startLine": 51,
-          "endLine": 56,
+          "startLine": 59,
+          "endLine": 64,
           "tokens": 28,
           "summary": "SubTask 1.5 depends on SubTasks 1.1–1.4",
           "keywords": [
@@ -174566,8 +174583,8 @@
         {
           "anchor": "§Review Fix Queue",
           "level": 2,
-          "startLine": 57,
-          "endLine": 60,
+          "startLine": 65,
+          "endLine": 68,
           "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
@@ -174582,8 +174599,8 @@
         {
           "anchor": "§执行端缺口回报（2026-12-23 · Trae · 未施工，待规划端改单）",
           "level": 2,
-          "startLine": 61,
-          "endLine": 80,
+          "startLine": 69,
+          "endLine": 88,
           "tokens": 604,
           "summary": "按 wxgame-handoff-exec SOP Step 2 停止施工：spec §3.1 的切片分工在 §4 白名",
           "keywords": [

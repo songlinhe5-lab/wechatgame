@@ -538,8 +538,9 @@ describe('UX03-S5 · 真关默认帧零 alpha 键、零 dim 键', () => {
 describe('UX03-S6 · 源码级热路径零 per-cell/per-slot 字面量分配', () => {
     const src = readFileSync(resolve(SRC_ROOT, 'src/view/play-page/draw-tray.ts'), 'utf8');
     // `[WXG-T-1380 · Wave C1]` drawGrid 域已随宿主拆分逐字搬入 play-page/draw-grid.ts；
+    // `[WXG-T-1401 · Wave F2 v1.1]` filled 格分支前半再随切片迁入 draw-grid/cell-filled-draft.ts；
     // 守卫只换读取路径（锚点语义不变，断言强度不削）。
-    const gridSrc = readFileSync(resolve(SRC_ROOT, 'src/view/play-page/draw-grid.ts'), 'utf8');
+    const gridSrc = readFileSync(resolve(SRC_ROOT, 'src/view/play-page/draw-grid/cell-filled-draft.ts'), 'utf8');
     function bodyOf(target: string, fnHeader: string, nextHeader: string): string {
         const start = target.indexOf(fnHeader);
         expect(start, `前置定位腿：源码须含 ${fnHeader}`).toBeGreaterThan(-1);
@@ -548,9 +549,10 @@ describe('UX03-S6 · 源码级热路径零 per-cell/per-slot 字面量分配', (
         return target.slice(start, end);
     }
     it('drawGrid 格循环内无 `const draft = {` / `const draft: ... = {` 字面量回流', () => {
-        // `[WXG-T-1261]` 后继锚随迁：`drawTrayPlateShading` 已随方案 D 重构退场，
-        // drawGrid 现止于 `solverIsNamed`（锚点语义不变：切出 drawGrid 全函数体）。
-        const grid = bodyOf(gridSrc, 'function drawGrid(', 'function solverIsNamed(');
+        // `[WXG-T-1261]` 后继锚随迁：`drawTrayPlateShading` 已随方案 D 重构退场；
+        // `[WXG-T-1401]` 锚点随 F2 切片改钉 `evalFilledCell`（filled 前半，含 `const draft =
+        // beadDraft;`）止于其后继 `flightIndexForBoard`（锚点语义不变：切出该函数全函数体）。
+        const grid = bodyOf(gridSrc, 'function evalFilledCell(', 'function flightIndexForBoard(');
         expect(grid).not.toMatch(/const\s+draft\s*[:=][^=]*\{/);
         expect(grid).toContain('const draft = beadDraft;');
     });

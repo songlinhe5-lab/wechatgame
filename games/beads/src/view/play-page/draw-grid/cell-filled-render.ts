@@ -1,0 +1,208 @@
+/**
+ * 棋盘绘制切片 4/6（[WXG-T-1401 · Wave F2 v1.1] spec §3.1）：`filled` 格绘制与尾态环组
+ * （原宿主 L911–1078 逐字搬入）：底图 tile、坑底、抬起分离影、`drawFilledBead`、
+ * M1 落座微光、J1 暖白高光、M4 融釉罩、挡路豆折角、`cwFlash`、`lock`、相 A `named`、
+ * G7 `denied`、引导蓝环、闲置提示环。学徒 1 阶角标按 spec 由宿主 `draw-grid.ts` 在
+ * `idleBoard && snap.apprenticeRank === 1` 时统一调 `base-helpers`（本格命令序末位，等价）。
+ *
+ * 依赖红线（spec §3.2）：⛔ 零同级 runtime 互引（仅 `import type` base-helpers 契约类型）、
+ * ⛔ 严禁反引 `../draw-grid.js`；tuning 直连 `../../../config/tuning/<subfile>.js`（禁 barrel）。
+ */
+import type { RenderModelBuilder } from '@wxgame/framework';
+import { COLOR_WAVE_GLAZE_ALPHA, COLOR_WAVE_LOCK_RING_ALPHA, COLOR_WAVE_RING_ALPHA, COLOR_WAVE_RING_LINEWIDTH } from '../../../config/tuning/motion-wave.js';
+import { DENIED_RING_LINEWIDTH, FOCUS_RING_LINEWIDTH } from '../../../config/tuning/motion-hint.js';
+import { TILE_BLEED } from '../../../config/tuning/board.js';
+import type { BeadsSnapshot } from '../../../game/state.js';
+import { drawEmptySocket, drawFilledBead, drawStateRing, drawTargetTile } from '../../bead-render.js';
+import { BEAD_HIGHLIGHT_HEX, cueInkOf, withAlpha, type BeadInks, type BeadsPalette } from '../../palette.js';
+import { drawIdleHintRing, drawLiftShadowOn, hintAlpha } from '../shared.js';
+import type { FilledCellEval, GridFrameCtx } from './base-helpers.js';
+
+/** `[WXG-T-1350 · M1]` 落座 `surface-sheen` 斜掠高光四边形 scratch（8 float，热路径零分配）。 */
+const glintSheenPts: number[] = new Array(8).fill(0);
+
+/** `filled` 格分支后半（原宿主 L911–1078）：只读 `ev` / `ctx` 发射绘制命令，零新增分配。 */
+export function renderFilledCell(
+    builder: RenderModelBuilder,
+    snap: BeadsSnapshot,
+    palette: BeadsPalette,
+    inks: BeadInks,
+    ctx: GridFrameCtx,
+    ev: FilledCellEval,
+    i: number,
+    j: number,
+    cell: BeadsSnapshot['cells'][number],
+    bx: number,
+    cy: number,
+    idleBoard: boolean,
+): void {
+    const {
+        tileOpts, hideBoard, hideBeads, dimMix, activeColor, beadDrawInset,
+        boardScale, ironGlazeMax, settleGlint, focusInk, blockCueOn, blockRingA, cue, solverHintA,
+    } = ctx;
+    const { popProgress, cwFlash, named, deniedP, fuseP, sx, sy, groupLift, dropLift, glHidden, flightHidden, impactFlashA, beadColor } = ev;
+    const opts = ev.opts;
+    // B0 连续目标色底图：与 empty 分支同图元同色档 ⇒ 整片谜面一张图（v1.5-r8）。
+    // ⛔ 锁格心、不吃 lift / scale / pop 包络（§1.6.1 P0 陷阱 #2）。
+    // 边长同上：= 缩放后格距，与 `opts.size`（`snap.gridCell`）同尺（ADR-0020 甲案）。
+    tileOpts.dimMix = dimMix > 0 && cell.colorIdx !== activeColor ? dimMix : 0;
+    // [WXG-T-1164] 抬升期底 tile 中心与边长同乘 `boardScale`（与珠体同步，不露格缝）。
+    const tileMergedFilled = hideBoard ? false : drawTargetTile(builder, sx, sy, cell.colorIdx, inks, snap.gridPitch * boardScale, tileOpts);
+    // §5 分离影（仅选中组）：珠抬起来 ⇒ 影留在格面。默认皮肤 `facet-4` 无阴影层，
+    // 本层是盘面**唯一**随高度变化的通道（= 斜俯视的立体感载体）。函数内注释含口径。
+    if (groupLift > 0) {
+        // [WXG-T-236 · 用户 2026-10-03 二轮反馈「槽还是看不到」] **抬起格也画坑底**。
+        //
+        // 之前只有 empty 分支画坑（`drawEmptySocket`），抬起格 ⇒ 坑底被珠体盖住 ⇒ 抬起后
+        // **看不到槽**，用户报「格图上的槽还是看不到」。
+        //
+        // 复用口径（⛔ 不新造部件、不新造墨色）：
+        // · `tilePainted = true` ⇒ 跳过本函数自带的亮 `base` 外块（B0 已由 `drawTargetTile` 画过）
+        // · `colorIdx` 传本格目标色 ⇒ 坑底/暗缘/受光线的墨档与同色空格**同源**
+        // · ⛔ **只在 `lift > 0` 时画** ⇒ 静息帧（无选中）命令流**逐字节不变**（封箱基线不受影响）
+        //
+        // ⚠ **D1 未核销**（`assets-spec §7.11.7`）：现有坑底套在**近白底图**上读作凹陷，落到生产 B0
+        // （`endpoints.edge −0.30` 暗底）上有可能读作凸起。本批按用户要求先做**工程暂定**版，
+        // 观感由用户判；美术定标仍挂 WXG-T-236 ⇒ 若读作凸起，改的是**明暗关系**而非结构。
+    }
+    // [WXG-T-236 八轮 · 2026-10-03 用户裁定「有珠 / 无珠的格底不是一张图 ⇒ 都按无珠的格底实现」]
+    // **有珠格也画坑底**（⛔ 不再只在 `lift > 0` 时画）⇒ 与空格**同图元同色档**（`tilePainted = true`
+    // 跳过自带亮底，因 B0 已由 `drawTargetTile` 铺过；`colorIdx` 传目标色 ⇒ 墨档与空格**同源**）。
+    // ⛔ 绘制序不变式：**坑底 → 影 → 珠**（影夹在两者之间，见下）。
+    // ⛔⛔ `maskGauge` **必须与空格分支逐字同参**（见下方空格调用）：漏传 ⇒
+    // `drawEmptySocket` 的 tint 臂命中条件 `options.maskGauge !== undefined` 不成立
+    // ⇒ **格面 mask 从不使用**、静默回退矢量臂 ⇒ 坑底取 `endpoints.pit`（mix(base,−0.44) = 0.56×base）
+    // 而非 `grid-hole-tint-128-mask.png` 的 **0.698**（规格判据 I-5/I-6 要求 0.70）
+    // ⇒ **珠孔内露出 0.56 而不是 B0 的 0.70**（实测 (120,57,80) vs (150,71,99)）
+    // ⇒ 这正是「有珠 / 无珠的格底不是一张图」的**根因**：空格走 mask、有珠格走矢量。
+    // [WXG-T-254] 底 tile 命中 ⇒ 槽已在图里 ⇒ 跳过本调用（⛔ 与空格分支共用 `tileOpts`，
+    // 上面那段「两分支同参」的约束由同一个对象字面量结构性保证，不再靠两处抄写）。
+    // [WXG-T-1164] 融合过半或整体抬升 ⇒ 珠体已盖过槽缘，跳过坑底防未融合底框露边。
+    if (!hideBoard && !tileMergedFilled && !(boardScale > 1 || fuseP >= 0.5)) {
+        drawEmptySocket(builder, sx, sy, palette, snap.gridCell, cell.colorIdx, inks, true, beadDrawInset, tileOpts);
+    }
+    // `[WXG-T-1119]` 隐珠：珠体与珠影（同一 blit 通道）一起跳过，⛔ 不动坑/环（那是盘的语义）。
+    const boardLift = groupLift > 0 ? groupLift : dropLift;
+    if (boardLift > 0 && !hideBeads) {
+        // [WXG-T-236 定标 · 用户裁「抬起态要影」+ 选型 C-3，后续裁「影跟珠轮廓」] 珠底投影。
+        // ⛔ 绘制序钉死：**坑底之后、珠之前** —— 在坑底后 ⇒ 影压在内阴影阶梯与 S4 受光亮线之上（物理正确）；
+        // 在珠前 ⇒ 珠体自然遮住影的上半，只露下弧 ⇒ 读作「圆珠投在槽里」而非「半个圆饼」。
+        // 半径**跟珠轮廓**、⛔ 不跟槽（推导见 `bead-render::drawLiftBeadShadow` 头注）。
+        // [T-244 十二批] 口径入 `drawLiftShadowOn`（与托盘共用一处，参该函数注）。
+        // [T-244 十三批 · 用户裁「托盘直接用盘面的代码复用」] 影墨由 `cell.colorIdx`（格**目标色**）
+        // 改为**与下一行珠体逐字同参**（`beadColorIdx || colorIdx` = 珠色）⇒ 错位珠不再「灰珠投红影」。
+        // 物理口径：影由**投出它的物体**决定，与格面要求什么色无关（托盘侧本就是这个口径）。
+        drawLiftShadowOn(builder, bx, cy, cell.beadColorIdx || cell.colorIdx, inks, snap.gridCell, beadDrawInset, boardLift);
+    }
+    // [T-244] 组落座「出现」语义：相位未到 ⇒ 本格**不画珠**（B0/坑/状态环正常）⇒
+    // 视觉 = 从被点格起逐颗浮现。数据同帧已在盘（规则读取不受表现影响）。
+    if (!glHidden && !flightHidden && !hideBeads) {
+        drawFilledBead(builder, sx, sy, beadColor, opts);
+        // `[WXG-T-1350 · M1]` 落座 120ms 材质分流微光（1–2 图元零分配；D1 / 静态帧跳过）。
+        // `hole-seal`：珠心暖白点 r 0.22→0 / α 0.75→0 急速闭合；`surface-sheen`：左上斜阳极细釉面斜掠高光 α 0.55→0。
+        if (popProgress > 0 && !snap.reduceMotion) {
+            const glintT = 1 - popProgress;
+            if (settleGlint === 'hole-seal') {
+                const gr = snap.gridCell * 0.22 * glintT;
+                if (gr > 0.01) {
+                    builder.circle(sx, sy, gr, { fill: withAlpha(BEAD_HIGHLIGHT_HEX, 0.75 * glintT) });
+                }
+            } else {
+                const gc = snap.gridCell;
+                glintSheenPts[0] = sx - gc * 0.34;
+                glintSheenPts[1] = sy + gc * 0.10;
+                glintSheenPts[2] = sx - gc * 0.06;
+                glintSheenPts[3] = sy + gc * 0.34;
+                glintSheenPts[4] = sx + gc * 0.02;
+                glintSheenPts[5] = sy + gc * 0.32;
+                glintSheenPts[6] = sx - gc * 0.26;
+                glintSheenPts[7] = sy + gc * 0.08;
+                builder.polygon(glintSheenPts, { fill: withAlpha(BEAD_HIGHLIGHT_HEX, 0.55 * glintT) }, 8);
+            }
+        }
+        // `[WXG-T-1285 · spec §3.5]` J1-1 触底暖白高光闪（单峰 0 往复；墨复用
+        // `BEAD_HIGHLIGHT_HEX` 既有色档，⛔ 零裸 hex）。`<= 0.005` 不画 ⇒
+        // 静态默认帧零新增图元（封箱零漂移红线）。
+        if (impactFlashA > 0.005) {
+            const flashHalf = (opts.size ?? snap.gridCell) * 0.35;
+            builder.rect(sx - flashHalf, sy - flashHalf, flashHalf * 2, flashHalf * 2, {
+                fill: withAlpha(BEAD_HIGHLIGHT_HEX, impactFlashA),
+                radius: flashHalf * 0.8,
+            });
+        }
+        if (fuseP > 0) {
+            // `[WXG-T-1353 · M4]` 保留 `holeless` 珠面材质（严禁纯色死方块覆盖），
+            // 仅叠轻量材质分流融釉罩（facet-4/matte 0.22，光泽/器物 0.10）。
+            const glazeA = ironGlazeMax * fuseP;
+            if (glazeA > 0.005) {
+                const glazeSize = opts.size ?? (snap.gridPitch + TILE_BLEED * 2) * boardScale;
+                builder.rect(sx - glazeSize / 2, sy - glazeSize / 2, glazeSize, glazeSize, {
+                    fill: withAlpha(palette.panel, glazeA),
+                    radius: 0,
+                });
+            }
+        }
+    }
+    // [WXG-T-1146 §3.3] tray 锚选中色在盘面已无可填空格 ⇒ 对占据目标色格的异色「挡路豆」
+    // 给极轻外沿脉冲（搬开即露洞读数）；环在珠体之上，与状态环同层。
+    if (
+        blockCueOn &&
+        cell.colorIdx === activeColor &&
+        (cell.beadColorIdx || cell.colorIdx) !== activeColor
+    ) {
+        // [用户 2026-12-10 裁「挡路豆圈与可落圈同形有歧义」· 方案 1] 挡路豆改**四角折角**
+        // （非闭合圈）⇒ 与「可落空格」的闭合呼吸环图形语言分开：闭合圈 = 能落，折角 = 先搬开。
+        const half = snap.gridCell / 2;
+        const arm = snap.gridCell * 0.28;
+        const ink = withAlpha(focusInk, blockRingA);
+        for (let sxn = -1; sxn <= 1; sxn += 2) {
+            for (let syn = -1; syn <= 1; syn += 2) {
+                const px = bx + sxn * half;
+                const py = cy + syn * half;
+                builder.line(px, py, px - sxn * arm, py, ink, FOCUS_RING_LINEWIDTH);
+                builder.line(px, py, px, py - syn * arm, ink, FOCUS_RING_LINEWIDTH);
+            }
+        }
+    }
+    // [T-244 十八批] `pulse` 档只走**亮度通道** ⇒ 罩层打底光 + 锁边环给轮廓（环几何与
+    // `wrong`/`named`/`denied` 同一个 `drawStateRing` ⇒ 「这格有话说」是既有语言）。
+    // ⛔ 零位移零缩放 ⇒ 与落位动画结构性正交。绘制序：珠体**之上**（与其余状态环同层），⛔ 不吃 lift/scale ⇒ 锁格心。
+    // [WXG-T-1211 二十一批] 墨 = 本格**目标色**的宣告墨 `cueInkOf`（齐备时恒 == 珠色；
+    // 浅珠 `shadeMid` / 中暗珠 `TRAY_DOT_INK`，烘焙期派生逐帧只查表）——旧 `endpoints.lit`
+    // 对浅珠近乎零对比（R1/R2），划线留档 K-053；环线宽显式 3（`COLOR_WAVE_RING_LINEWIDTH`）。
+    if (cwFlash > 0) {
+        const cueInk = cueInkOf(inks, cell.colorIdx);
+        builder.rect(bx - snap.gridPitch / 2, cy - snap.gridPitch / 2, snap.gridPitch, snap.gridPitch, {
+            fill: withAlpha(cueInk, cwFlash * COLOR_WAVE_GLAZE_ALPHA),
+            radius: 0,
+        });
+        drawStateRing(builder, bx, cy, snap.gridCell, cueInk, cwFlash * COLOR_WAVE_RING_ALPHA, COLOR_WAVE_RING_LINEWIDTH);
+    }
+    // [T-244 十八批] `lock` 档：该色已齐 ⇒ 常驻弱环（无任何往复、无时长；齐了就一直在）。
+    // [WXG-T-1211] 墨同批改 `cueInkOf`；α 0.5 与线宽默认 2 不动（常驻不能抢读感）。
+    if (cue === 'lock' && ((snap.colorLockedMask >> (cell.beadColorIdx || cell.colorIdx)) & 1) !== 0) {
+        drawStateRing(builder, bx, cy, snap.gridCell, cueInkOf(inks, cell.colorIdx), COLOR_WAVE_LOCK_RING_ALPHA);
+    }
+    // 相 A 状态环：叠在珠体之上（同 `wrong` / `hint` 判例，最顶层）。
+    // 候选 I 墨 = `palette.slotBorder`（§1.6.2a）⇒ 非 danger/hint 色，不抢玩法语义。
+    if (named) {
+        drawStateRing(builder, bx, cy, snap.gridCell, palette.slotBorder, solverHintA);
+    }
+    // G7 D1 退化环：同墨同线宽（§1.6.7 候选甲：size 50、α 恒 1、0 往复）。
+    if (deniedP > 0 && snap.reduceMotion) {
+        drawStateRing(builder, bx, cy, snap.gridCell, palette.slotBorder, 1, DENIED_RING_LINEWIDTH);
+    }
+    // [WXG-T-1153 · TODO-FLOW-06] Step 0 / Step 2a 目标 = **盘面错位珠**（有珠格）：
+    // `hint` 蓝环（[WXG-T-1173 划线] 外扩脉冲示意环已删，呼吸蓝环保留）。
+    // ⛔ 门 `snap.onboarding` ⇒ 非引导帧零新增图元（金样默认帧逐字节不变）。
+    if (snap.onboarding && i === snap.hintRow && j === snap.hintCol) {
+        drawStateRing(builder, bx, cy, snap.gridCell, palette.hintBlue, hintAlpha(snap.pulseClock, snap.reduceMotion));
+    }
+    // [WXG-T-1173 · spec §3.5] 闲置代表珠（错位珠）：[2026-12-20] 双档 A/B 闲置提示环
+    // 叠在珠体之上，与其余状态环同层；⛔ 不改 `dimMix` / `lift`。
+    // 学徒 1 阶四角角标由宿主在本函数返回后按 `idleBoard && apprenticeRank === 1` 补发
+    // （本格命令序末位，发射序不变，spec §3.1 切片 4 分工）。
+    if (idleBoard) {
+        drawIdleHintRing(builder, bx, cy, snap.gridCell, palette, snap.pulseClock, snap.reduceMotion, snap.hintStyleTier);
+    }
+}

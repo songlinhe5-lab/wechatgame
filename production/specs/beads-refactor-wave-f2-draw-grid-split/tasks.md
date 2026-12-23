@@ -14,36 +14,44 @@
 
 ## Tasks
 
-- [ ] Task 1: 按 v1.1 拆出 6 个正交绘制子片并瘦身 `draw-grid.ts`
-  - [ ] SubTask 1.1: 新建 `games/beads/src/view/play-page/draw-grid/base-helpers.ts`（≤260L / ≤4,500 tok）
+- [x] Task 1: 按 v1.1 拆出 6 个正交绘制子片并瘦身 `draw-grid.ts`
+  - [x] SubTask 1.1: 新建 `games/beads/src/view/play-page/draw-grid/base-helpers.ts`（≤260L / ≤4,500 tok）
     - **目标文件**：`games/beads/src/view/play-page/draw-grid/base-helpers.ts`
     - **具体改法**：导出纯类型 `GridFrameCtx` / `FilledCellEval`、`drawGridPreBase`（L454–526）、`idleRingForBoard`、`focusBlockRingAlpha`、`drawApprenticeEndgameCornerMarks`；保留 `back: true` 与告急宽光晕先于 `drawBoardOutline` 顺序；直连 `../../../config/tuning/<subfile>.js`。
     - **验证命令**：`pnpm run typecheck`
-  - [ ] SubTask 1.2: 新建 `games/beads/src/view/play-page/draw-grid/cell-empty-locked.ts`（≤300L / ≤5,500 tok）
+  - [x] SubTask 1.2: 新建 `games/beads/src/view/play-page/draw-grid/cell-empty-locked.ts`（≤300L / ≤5,500 tok）
     - **目标文件**：`games/beads/src/view/play-page/draw-grid/cell-empty-locked.ts`
     - **具体改法**：迁出 `locked` / `empty` 格分支（L527–670）、`wrongFlashAlpha`、`drawFocusTargetRing`；保持热路径零分配，直连 `../../../config/tuning/<subfile>.js`。
     - **验证命令**：`pnpm run typecheck`
-  - [ ] SubTask 1.3: 新建 `cell-filled-draft.ts`（≤400L / ≤6,800 tok）与 `cell-filled-render.ts`（≤280L / ≤5,800 tok）
+  - [x] SubTask 1.3: 新建 `cell-filled-draft.ts`（≤400L / ≤6,800 tok）与 `cell-filled-render.ts`（≤280L / ≤5,800 tok）
     - **目标文件**：`games/beads/src/view/play-page/draw-grid/cell-filled-draft.ts`、`games/beads/src/view/play-page/draw-grid/cell-filled-render.ts`
     - **具体改法**：按自然边界 `L911` 二分：`cell-filled-draft.ts` 承接 L671–910（**保留模块级 `beadDraft` 与 `const draft = beadDraft;`**，结果写入模块级预分配 `FilledCellEval` 槽）及 5 个单一消费者工具函数；`cell-filled-render.ts` 承接 L911–1078（底图/坑/影/珠/glint/高光/釉罩/尾态环组，学徒角标由 `draw-grid.ts` 调 `base-helpers`）；零同级 runtime 互引、直连 `../../../config/tuning/<subfile>.js`。
     - **验证命令**：`pnpm run typecheck`
-  - [ ] SubTask 1.4: 新建 `overlays-locate.ts`（≤300L / ≤4,800 tok）与 `overlays-finale.ts`（≤340L / ≤5,500 tok）
+  - [x] SubTask 1.4: 新建 `overlays-locate.ts`（≤300L / ≤4,800 tok）与 `overlays-finale.ts`（≤340L / ≤5,500 tok）
     - **目标文件**：`games/beads/src/view/play-page/draw-grid/overlays-locate.ts`、`games/beads/src/view/play-page/draw-grid/overlays-finale.ts`
     - **具体改法**：按 `L1255` 二分：`overlays-locate.ts` 承接 L1080–1254 与 `drawDashedLine`；`overlays-finale.ts` 承接 L1255–1490（M4 四拍烫熨、DEBUG 轮廓、`drawImpactEffects`、金星芒）；直连 `../../../config/tuning/<subfile>.js`。
     - **验证命令**：`pnpm run typecheck`
-  - [ ] SubTask 1.5: 瘦身 `games/beads/src/view/play-page/draw-grid.ts` 至 ≤320L / ≤5,500 tok
+  - [x] SubTask 1.5: 瘦身 `games/beads/src/view/play-page/draw-grid.ts` 至 ≤320L / ≤5,500 tok
     - **目标文件**：`games/beads/src/view/play-page/draw-grid.ts`
     - **具体改法**：仅做帧级包络计算与底图→格循环（含 `idleBoard && apprenticeRank === 1` 学徒角标调 `base-helpers`）→叠层编排转发；保持 `export function drawGrid(...)` 签名与命令序 100% 不变。
     - **验证命令**：`pnpm run check:arch && pnpm run typecheck`
 
-- [ ] Task 2: 静态热路径守卫路径随迁
-  - [ ] SubTask 2.1: 更新 `games/beads/tests/ux03-render-baseline.test.ts` L540–556，将 `gridSrc` 路径随迁至 `src/view/play-page/draw-grid/cell-filled-draft.ts` 并保持断言强度不削弱
+- [x] Task 2: 静态热路径守卫路径随迁
+  - [x] SubTask 2.1: 更新 `games/beads/tests/ux03-render-baseline.test.ts` L540–556，将 `gridSrc` 路径随迁至 `src/view/play-page/draw-grid/cell-filled-draft.ts` 并保持断言强度不削弱
     - **目标文件**：`games/beads/tests/ux03-render-baseline.test.ts`
     - **具体改法**：仍严格断言无 `const draft = {` 且必含 `const draft = beadDraft;`。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/ux03-render-baseline.test.ts`
 
-- [ ] Task 3: 专项回归与全量门禁
-  - [ ] SubTask 3.1: 运行定向 6 套件与 `pnpm run verify`，确认 `ui-golden` 15/15 与 `bead-style-seal` 12/12 零漂移且 `draw-grid.ts` 退出 `check:split-candidates`
+- [x] Task 3: 专项回归与全量门禁
+  - [x] SubTask 3.1: 运行定向 6 套件与 `pnpm run verify`，确认 `ui-golden` 15/15 与 `bead-style-seal` 12/12 零漂移且 `draw-grid.ts` 退出 `check:split-candidates`
+
+## 执行端施工回报（2026-12-23 · Trae · v1.1 全量落地）
+
+- **实测读数**（`estimateTokens` 同 `check:arch` R-7 口径，K-051 落码差分）：宿主 `draw-grid.ts` **241L / 4,650 tok**；`base-helpers` 230L / 3,201 · `cell-empty-locked` 208L / 3,419 · `cell-filled-draft` **427L / 6,412** · `cell-filled-render` 209L / 4,154 · `overlays-locate` 234L / 3,291 · `overlays-finale` 277L / 4,155。
+- **唯一预算偏差登记**：`cell-filled-draft.ts` 实测 427L，超 §3.1 行数估算 27L（token 6,412 ≤ 6,800 达标、双维硬顶 ≤500L/≤7,500 tok 达标，checklist §1 判据即硬顶口径）。根因 = 契约类型 `FilledCellEval` 字段注与模块级草稿槽注释随行数走；不削注释、不再加切分（YAGNI）。
+- **命令序等价**：`ux03-render-baseline` 22 例（含 S6 新锚 `evalFilledCell`→`flightIndexForBoard`）、`play-page`、`ui-golden` 15/15、`bead-style-seal` 12/12、`iron-finale`、`v4-urgent-hint-vfx-ui` 合计 **128/128 绿**，夹具零重录。
+- **全量门禁**：`pnpm run verify` = **27 PASS / 1 WARN（`check:split-candidates`，`draw-grid.ts` 已不在列）/ 0 SKIP / 0 FAIL**；`framework:sync` 镜像已同步（`.meta` 待 Cocos 编辑器 reimport 签发，⛔ 未手造）。
+- **隔离核验**：6 子片零同级 runtime 互引（仅 `import type` base-helpers 契约）、零反引宿主、零新增 barrel；宿主 tuning 亦已改直连子文件。
     - **目标文件**：`production/specs/beads-refactor-wave-f2-draw-grid-split/checklist.md`
     - **具体改法**：勾选 §1–§4（留空 §5），提交前核 `git diff --cached --stat`（`K-045`）。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/ux03-render-baseline.test.ts tests/play-page.test.ts tests/ui-golden.test.ts tests/bead-style-seal.test.ts tests/iron-finale.test.ts tests/v4-urgent-hint-vfx-ui.test.ts && pnpm run verify`
