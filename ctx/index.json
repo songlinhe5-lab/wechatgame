@@ -174268,17 +174268,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f1-tuning-barrel-decouple/checklist.md",
-      "tokens": 1587,
-      "lines": 52,
-      "sha256": "1025988fe20b9d5eb3cdd6800d0604da83b3994500f9cd05cac08019c89f9b04",
+      "tokens": 1966,
+      "lines": 60,
+      "sha256": "27b9322805dcb0f691fb8abfdb6a2c418ce5921ab4ff34074f4263d4a1d12d19",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Wave F1 · `config/tuning.ts` barrel 去耦与扇入棘轮",
           "level": 1,
           "startLine": 1,
-          "endLine": 53,
-          "tokens": 1567,
+          "endLine": 61,
+          "tokens": 1946,
           "summary": "关联：production/specs/beads-refactor-wave-f1-tuning-barrel-dec",
           "keywords": [
             "config/tuning.ts",
@@ -174366,7 +174366,7 @@
           ]
         },
         {
-          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "anchor": "§5 收尾闭环（盲审 PASS 后已执行）",
           "level": 2,
           "startLine": 43,
           "endLine": 47,
@@ -174391,6 +174391,20 @@
           "keywords": [
             "CONCERNS",
             "盲审结论"
+          ]
+        },
+        {
+          "anchor": "§7 存量披露（执行端补扫，只报不修 K-243；待规划端裁定）",
+          "level": 2,
+          "startLine": 54,
+          "endLine": 61,
+          "tokens": 352,
+          "summary": "收到 P2-1 后全仓复扫同类（「符号经薄桶再导出引用、声明实在子叶子」的 F1 前存量接线）共 3 处；均为薄桶直连，",
+          "keywords": [
+            "存量披露",
+            "执行端补扫",
+            "只报不修",
+            "待规划端裁定"
           ]
         }
       ]
