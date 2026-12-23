@@ -175776,17 +175776,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f4a-cloud-sync-split/tasks.md",
-      "tokens": 1342,
-      "lines": 55,
-      "sha256": "89dc0a2e68c7c007561631dc4f5f2a6faf72fd476b55b3c0003a0a4af8252d18",
+      "tokens": 1543,
+      "lines": 61,
+      "sha256": "7270f372c7023efc787cba4c89370aecb98149c5295bbc567bba03de3e77d484",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: Wave F4a · `game/cloud-sync.ts` 按公告策略、CRDT 合并与同步会话切片",
           "level": 1,
           "startLine": 1,
-          "endLine": 56,
-          "tokens": 1315,
+          "endLine": 62,
+          "tokens": 1516,
           "summary": "关联 Spec：production/specs/beads-refactor-wave-f4a-cloud-sync-",
           "keywords": [
             "game/cloud-sync.ts",
@@ -175862,8 +175862,8 @@
           "anchor": "§执行端缺口裁定（2026-12-23，用户拍板「授权重锚 ① 一行」）",
           "level": 2,
           "startLine": 46,
-          "endLine": 56,
-          "tokens": 251,
+          "endLine": 62,
+          "tokens": 452,
           "summary": "缺口：tests/save-schema.test.ts §8-22 静态臂① 对 starsByUid 命中文件做精确",
           "keywords": [
             "§8",

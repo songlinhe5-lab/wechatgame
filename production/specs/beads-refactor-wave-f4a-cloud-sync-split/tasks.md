@@ -53,3 +53,9 @@
 - **旁证红（只报不修，K-045/K-137）**：`check:board-seam` 红源于同批并行单
   `F4b-bead-render-split` 在共享工作树的未提交 WIP（`M view/bead-render.ts` + 新建 `view/bead-render/`），
   与本单白名单零交集。
+- **提交归因事故（K-045 实损，2026-12-23 16:53）**：执行端 `git add` 本单 11 件后、提交前，
+  并行 F4b 会话（WXG-T-1405）以全索引抢先提交 `9088602ba`，本单全部产物（3 子片 + 宿主 +
+  镜像 4 件 + `save-schema.test.ts` 重锚行 + 本三件套勾选）被整体裹入该笔并已推送 origin/develop。
+  **内容零丢失、门禁全绿结论仍成立**（verify 27 PASS 于同一工作树状态实测）；
+  盲审端核销时请以 `9088602ba` 中的 F4a 文件集为本单交付面，`production/TASKS.md` 回填时
+  将 WXG-T-1404 归因到该笔（同笔双单），⛔ 不改写已推送历史。
