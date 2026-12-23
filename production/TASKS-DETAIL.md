@@ -17779,24 +17779,27 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1390
 
-- **状态**：🔄 规划就绪（2026-12-23 · Wave C-R2 Batch 2 · 方案 C 全量拆透）
+- **状态**：✅ 完成（2026-12-23 · 一轮盲审 PASS · 零 P0/P1、2 条非阻断 P2 记注）
 - **目标与范围**：架构重构 **Wave C-R2 · Batch 2 · C5-R2b** · `game/beads-game.ts` 剥离 `board-interaction-coordinator.ts`（`<= 780L`）与 `step-hint-coordinator.ts`（`<= 640L`）（类型：`pure-refactor`；**Base Commit `6ea7e53f1477f966033876396db647010ac6a223`**；与 `1391`/`1392` 零重叠可立即并行）。预期 `beads-game.ts` 由 `5,661L / 85.7k tok` 降至 `~4,200L / ~62k tok`。
 - **交接资产**：`production/specs/beads-refactor-wave-c5-r2b-game-board-step/{spec,tasks,checklist}.md`。
 - **关键范围与防坑**：保留 `_persistProgress()` 与 `// ───... hit testing` 注释锚（`collapseStars` 在内、`levelIdentityKeys(` 为 0）、全部既有静态门与白盒权威字段；两新文件零引 `../beads-game.js`、零同级互引、零运行时 `view/*`、零禁词；热路径零新增每帧分配；模块地图登记 2 新文件；零改测试文件；2 新 `.meta` 严格留 `[R]` 未勾选（`K-255`）。
 - **总路线图定位**：方案 C 三批 9 包之 Batch 2（`lifecycle-loop`/`boot-setup`/`state-machine`/`public-progress-api`/`constructor` 留待 Batch 3 `C5-R2c`）。
+- **完成交付（2026-12-23 · 一轮盲审 PASS · 零 P0/P1、2 条非阻断 P2 记注）**：提交 `31dccd4f3` + `1ac50709c`（编辑器签发 2 真 `.ts.meta` 已入库，`ver 4.0.24`）；`beads-game.ts` 5,661L/85.7k → **4,464L/68.7k tok（-1,197L）**，新增 `board-interaction-coordinator.ts`（870L / 14.2k tok）与 `step-hint-coordinator.ts`（640L / 10.0k tok）；`cycles=0`、零 `R-1-child-to-host`、零运行时 `view/*`、零禁词；`_persistProgress()` + `hit testing` 注释锚、`lastPlayedKey:` 2、`levelIdentityKeys(` 2、模块地图已登记、零改测试文件；30 套件 **718/718 PASS（1 skip）**、`verify` **27 PASS / 1 WARN（`check:split-candidates`）/ 0 SKIP / 0 FAIL**、`kb:sync` 267/0/0/271。P2-1：`step-hint-coordinator.ts:28` 仍 `import type { PowerupCoordinator }`（纯类型零运行时边，待 `C5-R2c` 改为 Host 回调面）；P2-2：`board-interaction-coordinator.ts` 870L 较估算上限 780L 高 90L（系逐字迁入+完整 Host 接口无冗余），`board-interaction-coordinator.ts` 内 3 处 `console.warn` 均为既有越界告警原样迁入。
 
 ## WXG-T-1391
 
-- **状态**：🔄 规划就绪（2026-12-23 · Wave C-R2 Batch 2 · 方案 C 全量拆透）
+- **状态**：✅ 完成（2026-12-23 · 一轮盲审 PASS · 零缺陷）
 - **目标与范围**：架构重构 **Wave C-R2 · Batch 2 · C4-R2b** · `game/beads-shell.ts` 剥离 `menu-start-coordinator.ts`（`<= 460L`）、`menu-input-view-coordinator.ts`（`<= 480L`）、`progressive-transition-coordinator.ts`（`<= 450L`）、`shell-init-coordinator.ts`（`<= 430L`）并顺收 `WXG-T-1387` P2-1（类型：`pure-refactor`；**Base Commit `6ea7e53f1477f966033876396db647010ac6a223`**；与 `1390`/`1392` 零重叠可立即并行）。目标将 `beads-shell.ts` 从 `3,156L / 48.2k tok` 瘦身至 **`<= 1,750L / <= 25k tok`** 彻底收口。
 - **交接资产**：`production/specs/beads-refactor-wave-c4-r2b-shell-menu-lifecycle/{spec,tasks,checklist}.md`。
 - **关键范围与防坑**：保留 `PhaseRouteBinder`/唯一 `buildMetaView(`/唯一 `renderPlayPage(`/`_uiRoot.draw`/`btn.slot`/唯一 `applySettingsAction(`/白盒转发（`_metaViewData`/`_onProgressiveClear`/`_refreshDailyPrep`/`_evaluateAndUnlockStamps`）与字段；7 个协调器零引宿主、零同级互引、零 `.sort(`、零 RNG、零禁词；`meta-action-coordinator.ts` 仅 L41–42 去重；零改测试文件；4 新 `.meta` 严格留 `[R]` 未勾选（`K-255`）。
 - **总路线图定位**：方案 C 三批 9 包之 Batch 2（`beads-shell.ts` 在本批彻底收口）。
+- **完成交付（2026-12-23 · 一轮盲审 PASS · 零缺陷）**：提交 `0e152e340` + `e9bd0e18b`（纯注释压缩零非注释代码改动）+ `24db19131`（编辑器签发 4 真 `.ts.meta` 已入库）；`beads-shell.ts` 3,156L/48.2k → **1,483L/24.9k tok（≤1,750L & ≤25k 收口）**，新增 `menu-start-coordinator.ts`（453L / 6.5k tok）、`menu-input-view-coordinator.ts`（474L / 7.4k tok）、`progressive-transition-coordinator.ts`（427L / 6.3k tok）、`shell-init-coordinator.ts`（412L / 7.2k tok）；顺收 `WXG-T-1387` P2-1（删 `meta-action-coordinator.ts` 重复声明 1 行）；`cycles=0`、零 `R-1-child-to-host`、零同级互引、零 `.sort(`、零 RNG、零禁词；全部静态门与白盒转发保留、零改测试文件；30 套件 **718/718 PASS（1 skip）**、`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**、`kb:sync` 267/0/0/271。
 
 ## WXG-T-1392
 
-- **状态**：🔄 规划就绪（2026-12-23 · Wave C-R2 Batch 2 · 方案 C 全量拆透）
+- **状态**：✅ 完成（2026-12-23 · 一轮盲审 PASS · 零缺陷）
 - **目标与范围**：架构重构 **Wave C-R2 · Batch 2 · C2-R2** · `game/meta-state.ts` 一次性剥离 `shop-cat.ts`（`<= 290L`）、`stamps-daily-prep.ts`（`<= 360L`）、`daily-ads.ts`（`<= 210L`）、`shop-inventory.ts`（`<= 450L`，不含 `buyHeart()`）（类型：`pure-refactor`；**Base Commit `6ea7e53f1477f966033876396db647010ac6a223`**；与 `1390`/`1391` 零重叠可立即并行）。目标将 `meta-state.ts` 从 `1,746L / 19.8k tok` 瘦身至 **`<= 650L / <= 8.5k tok`** 并退出 `check:split-candidates`。
 - **交接资产**：`production/specs/beads-refactor-wave-c2-r2-meta-state-full/{spec,tasks,checklist}.md`。
 - **关键范围与防坑**：5 子模块（含 `stamina-economy.ts`）零引 `../meta-state.js`、零引 `SaveManager`、彼此零同级互引（当日键统一经 `Host.todayKey()` 注入）；保留全部原公开导出（`ShopCatController*`、`dateKey`、`ClearCoinGrant`）与 `get _anchor()` 白盒探针；`reloadFromStorage()`/`applyMergedMeta()` 统一水合 5 控制器；零改测试/`stamina-economy.ts`/`meta-save-schema.ts`；4 新 `.meta` 严格留 `[R]` 未勾选（`K-255`）。
 - **总路线图定位**：方案 C 三批 9 包之 Batch 2（`meta-state.ts` 在本批彻底收口）。
+- **完成交付（2026-12-23 · 一轮盲审 PASS · 零缺陷）**：提交 `c2144c576` + `bd74324d0`（编辑器签发 4 真 `.ts.meta` 已入库，`ver 4.0.24`，原 P2-1 同步闭合）；`meta-state.ts` 1,746L/19.8k → **466L/7.3k tok（-73%，退出 `check:split-candidates`）**，新增 `shop-cat.ts`（290L / 3.3k tok）、`stamps-daily-prep.ts`（356L / 4.5k tok）、`daily-ads.ts`（196L / 2.3k tok）、`shop-inventory.ts`（443L / 5.8k tok）；`cycles=0`、零 `R-1-child-to-host`、零 `SaveManager`、零同级互引、零裸 hex、零 RNG；保留全部 re-export、`buyHeart()` 委派与 `get _anchor()` 白盒探针、零改测试文件；30 套件 **718/718 PASS（1 skip）**、`verify` **27 PASS / 1 WARN（`check:split-candidates`）/ 0 SKIP / 0 FAIL**、`kb:sync` 267/0/0/271。**波次收口**：**Wave C-R2 Batch 2 全 3/3 包（`1390–1392`）一轮盲审 PASS 闭合，解锁收官批 Batch 3（`C5-R2c` / `C6-R2` / `C3-R2`，领号 `WXG-T-1393..1395`）**。
