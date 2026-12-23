@@ -462,6 +462,92 @@ describe('SolverFxController 独立单测（Wave B4a · WXG-T-1378）', () => {
     expect(state.calls).toHaveLength(0);
   });
 
+  it('定长池复用：连续 arm 与完成后重臂均复用同一槽与 5 数组引用', () => {
+    const { ctrl } = makeSolverHost();
+    ctrl.arm([{ row: 1, col: 2 }, { row: 3, col: 4 }], 'windowRestore');
+    const first = ctrl.current!;
+    const refs = [
+      first.cellRows,
+      first.cellCols,
+      first.landRows,
+      first.landCols,
+      first.landSteps,
+    ] as const;
+    ctrl.step(10); // 序列完成 ⇒ active=false
+    expect(ctrl.active).toBe(false);
+    expect(ctrl.current).toBeNull();
+
+    ctrl.arm([{ row: 5, col: 6 }], 'randomRestore');
+    const second = ctrl.current!;
+    expect(second).toBe(first);
+    expect(second.cellRows).toBe(refs[0]);
+    expect(second.cellCols).toBe(refs[1]);
+    expect(second.landRows).toBe(refs[2]);
+    expect(second.landCols).toBe(refs[3]);
+    expect(second.landSteps).toBe(refs[4]);
+    expect(second.count).toBe(1);
+    expect(second.cellRows[0]).toBe(5);
+    expect(second.cellCols[0]).toBe(6);
+    expect(second.cellRows[1]).toBe(-1);
+    expect(second.cellCols[1]).toBe(-1);
+    expect(second.kind).toBe('randomRestore');
+  });
+
+  it('满容量 + recordSolverLand 后短 arm：尾槽与 land* 残留全归 -1、标量复位', () => {
+    const { ctrl } = makeSolverHost();
+    const many = Array.from({ length: SOLVER_MAX_CELLS }, (_, i) => ({ row: 1, col: i }));
+    ctrl.arm(many, 'windowRestore');
+    const fx = ctrl.current!;
+    fx.elapsedMs = 123;
+    fx.step = 7;
+    fx.solved = 3;
+    recordSolverLand(fx, 0, 2, 3);
+    recordSolverLand(fx, 1, 4, 5);
+    recordSolverLand(fx, 2, 6, 7);
+    expect(fx.landCount).toBe(3);
+
+    ctrl.arm([{ row: 8, col: 9 }, { row: 10, col: 11 }]);
+    expect(ctrl.current).toBe(fx);
+    expect(fx.count).toBe(2);
+    expect(fx.elapsedMs).toBe(0);
+    expect(fx.totalMs).toBe(solverSequenceMs(2));
+    expect(fx.step).toBe(0);
+    expect(fx.solved).toBe(0);
+    expect(fx.landCount).toBe(0);
+    expect(fx.kind).toBeUndefined();
+    expect(fx.cellRows[0]).toBe(8);
+    expect(fx.cellCols[0]).toBe(9);
+    expect(fx.cellRows[1]).toBe(10);
+    expect(fx.cellCols[1]).toBe(11);
+    expect(fx.cellRows.slice(2).every((v) => v === -1)).toBe(true);
+    expect(fx.cellCols.slice(2).every((v) => v === -1)).toBe(true);
+    expect(fx.landRows.every((v) => v === -1)).toBe(true);
+    expect(fx.landCols.every((v) => v === -1)).toBe(true);
+    expect(fx.landSteps.every((v) => v === -1)).toBe(true);
+  });
+
+  it('arm([]) 早退：不破坏既有 _active 与槽内容', () => {
+    const { ctrl } = makeSolverHost();
+    ctrl.arm([{ row: 1, col: 2 }, { row: 3, col: 4 }], 'randomRestore');
+    const fx = ctrl.current!;
+    ctrl.step(s(SOLVER_HINT_MS + EPS_MS));
+    const elapsed = fx.elapsedMs;
+    const step = fx.step;
+    expect(ctrl.active).toBe(true);
+
+    ctrl.arm([]);
+    expect(ctrl.active).toBe(true);
+    expect(ctrl.current).toBe(fx);
+    expect(fx.count).toBe(2);
+    expect(fx.elapsedMs).toBe(elapsed);
+    expect(fx.step).toBe(step);
+    expect(fx.cellRows[0]).toBe(1);
+    expect(fx.cellRows[1]).toBe(3);
+    expect(fx.cellCols[0]).toBe(2);
+    expect(fx.cellCols[1]).toBe(4);
+    expect(fx.kind).toBe('randomRestore');
+  });
+
   it('recordSolverLand 写入 land* 并在越界时静默丢弃', () => {
     const { ctrl } = makeSolverHost();
     ctrl.arm([{ row: 0, col: 0 }]);

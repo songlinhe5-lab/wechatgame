@@ -14,20 +14,23 @@
 
 ## Tasks
 
-- [ ] Task 1: `SolverFxController` 定长池原地复用改造
-  - [ ] SubTask 1.1: 将 `_queue` 替换为构造期预分配 `_slot` + `_active` 标志
+- [x] Task 1: `SolverFxController` 定长池原地复用改造
+  - [x] SubTask 1.1: 将 `_queue` 替换为构造期预分配 `_slot` + `_active` 标志
     - **目标文件**：`games/beads/src/game/beads-game/solver-fx-queue.ts`
     - **具体改法**：5 个数组构造期一次性 `.fill(-1)`；`arm()` 清上轮 `cellRows/Cols[n..prevCount-1]` 与 `landRows/Cols/Steps[0..prevLandCount-1]` 残留后原地覆写并置 `_active = true`；`arm([])` 早退不改状态；`reset()` / 非 `playing` / 完成仅置 `_active = false`。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/solver-vfx.test.ts tests/powerup-upgrade-and-flow-aura.test.ts`
 
-- [ ] Task 2: 池复用与残留清零单测补齐
-  - [ ] SubTask 2.1: 新增引用复用、满→短残留清理与 `arm([])` 守卫断言
+- [x] Task 2: 池复用与残留清零单测补齐
+  - [x] SubTask 2.1: 新增引用复用、满→短残留清理与 `arm([])` 守卫断言
     - **目标文件**：`games/beads/tests/solver-vfx.test.ts`
     - **具体改法**：断言连续 `arm()` 复用同一 `SolverFxQueue` 与 5 数组引用（`toBe`），满容量 + `recordSolverLand` 后短 `arm()` 尾槽与 `land*` 全归 `-1`，`arm([])` 不破坏既有 `_active`/`_slot`。禁削弱既有断言。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/solver-vfx.test.ts tests/powerup-upgrade-and-flow-aura.test.ts tests/ui-golden.test.ts`
 
-- [ ] Task 3: 镜像同步与全仓自验
-  - [ ] SubTask 3.1: 同步 Cocos 镜像、跑 `bench:beads:ux03` 与全仓门禁
+- [x] Task 3: 镜像同步与全仓自验
+  - [x] SubTask 3.1: 同步 Cocos 镜像、跑 `bench:beads:ux03` 与全仓门禁
+    - 实测：`framework:sync` 写入 2（本单 `solver-fx-queue.ts` 镜像 + 并发会话 D1 的 `entities/grid.ts` 镜像）、未变 368；`framework:sync:check` 复跑通过。
+    - 实测：`bench:beads:ux03 -- --json`（warmup=30 frames=120）L00016/C4 view p50=0.212ms logic p50=0.039ms；L00029/C4 view p50=0.377ms logic p50=0.017ms；SYN-32/C4 view p50=0.424ms；SYN-48/C4 view p50=0.488ms。
+    - 实测：`verify` 复跑 27 PASS / 1 WARN（`check:split-candidates` 观察项）/ 0 FAIL / 0 SKIP；本单定向 3 文件 68/68 全绿。
     - **目标文件**：`games/beads/cocos/assets/scripts/game/game/beads-game/solver-fx-queue.ts`（`framework:sync` 自动同步）
     - **具体改法**：确认零 `new Array` 残留在 `arm()` 内并记录基准数据。
     - **验证命令**：`pnpm run framework:sync && pnpm run typecheck && pnpm run check:arch && pnpm run check:es5spread && pnpm run bench:beads:ux03 -- --json && pnpm run verify`

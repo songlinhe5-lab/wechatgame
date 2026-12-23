@@ -172802,9 +172802,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-d3-solver-fx-pool/checklist.md",
-      "tokens": 546,
+      "tokens": 570,
       "lines": 29,
-      "sha256": "88da563ec1065c167f749d621a698a060584c394c4185ade213fd7bd58240346",
+      "sha256": "3891321bc97142eeeba25c67f9214139178c0ce004046f0b3431e6518e0dd75c",
       "tier": "normal",
       "sections": [
         {
@@ -172812,7 +172812,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 30,
-          "tokens": 527,
+          "tokens": 551,
           "summary": "关联：production/specs/beads-refactor-wave-d3-solver-fx-pool/sp",
           "keywords": [
             "Checklist",
@@ -172829,7 +172829,7 @@
           "startLine": 5,
           "endLine": 9,
           "tokens": 89,
-          "summary": "[ ] 全部修改严格落在 spec.md §4 硬白名单内（零新增 .ts、零越界文件、零并发 WIP 夹带）",
+          "summary": "[x] 全部修改严格落在 spec.md §4 硬白名单内（零新增 .ts、零越界文件、零并发 WIP 夹带）",
           "keywords": [
             "§4",
             "spec",
@@ -172843,7 +172843,7 @@
           "startLine": 10,
           "endLine": 15,
           "tokens": 97,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -172857,8 +172857,8 @@
           "level": 2,
           "startLine": 16,
           "endLine": 22,
-          "tokens": 133,
-          "summary": "[ ] 已覆盖引用复用（toBe）、满→短残留尾槽/land* 全归 -1、arm([]) 早退不破坏既有态",
+          "tokens": 157,
+          "summary": "[x] 已覆盖引用复用（toBe）、满→短残留尾槽/land* 全归 -1、arm([]) 早退不破坏既有态",
           "keywords": [
             "toBe",
             "land",
@@ -172873,7 +172873,7 @@
           "startLine": 23,
           "endLine": 25,
           "tokens": 34,
-          "summary": "[ ] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "summary": "[x] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
           "keywords": [
             "pnpm",
             "run",
@@ -173107,17 +173107,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-d3-solver-fx-pool/tasks.md",
-      "tokens": 880,
-      "lines": 42,
-      "sha256": "2657760ab077478686d28ebee1832e495c0ef46609ea2e9111d9e6ce7be77c8a",
+      "tokens": 1031,
+      "lines": 45,
+      "sha256": "7325669607aaf2210d4f93ede69ca242e090778f4477ca4c5cae2be50b659b0e",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: Wave D3 · 解环器队列定长池零分配改造",
           "level": 1,
           "startLine": 1,
-          "endLine": 43,
-          "tokens": 862,
+          "endLine": 46,
+          "tokens": 1013,
           "summary": "关联 Spec：production/specs/beads-refactor-wave-d3-solver-fx-po",
           "keywords": [
             "Tasks",
@@ -173148,9 +173148,9 @@
           "anchor": "§Tasks",
           "level": 2,
           "startLine": 15,
-          "endLine": 34,
-          "tokens": 513,
-          "summary": "[ ] Task 1: SolverFxController 定长池原地复用改造",
+          "endLine": 37,
+          "tokens": 665,
+          "summary": "[x] Task 1: SolverFxController 定长池原地复用改造",
           "keywords": [
             "Tasks",
             "Task",
@@ -173160,8 +173160,8 @@
         {
           "anchor": "§Task Dependencies",
           "level": 2,
-          "startLine": 35,
-          "endLine": 39,
+          "startLine": 38,
+          "endLine": 42,
           "tokens": 14,
           "summary": "Task 2 depends on Task 1",
           "keywords": [
@@ -173173,8 +173173,8 @@
         {
           "anchor": "§Review Fix Queue",
           "level": 2,
-          "startLine": 40,
-          "endLine": 43,
+          "startLine": 43,
+          "endLine": 46,
           "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [

@@ -72,64 +72,88 @@ export function recordSolverLand(
 /**
  * G2′ 起播 / 逐帧推进控制器。
  *
- * - `arm()`：`usePowerup` 只点名，本方法建队列；数组一次性定长分配（`SOLVER_MAX_CELLS` / ×2）
- *   ⇒ 逐帧只写值。非每帧路径（道具点击帧）⇒ 允许分配。
+ * - `arm()`：`usePowerup` 只点名，本方法原地覆写构造期预分配的定长槽（`SOLVER_MAX_CELLS` / ×2）
+ *   ⇒ 点击帧零对象 / 零数组分配，只写值。
  * - `step()`：**不是表现层步进** —— `paused` 冻结不作废；其他非 `playing` 相位作废队列；
  *   逐颗按 `SOLVER_HINT_MS + SOLVER_STAGGER_MS × step` 到点，`while` 追帧；过关判定排在序列末。
  */
 export class SolverFxController {
-  private _queue: SolverFxQueue | null = null;
+  private readonly _slot: SolverFxQueue;
+  private _active = false;
 
-  constructor(private readonly _host: SolverFxHost) {}
+  constructor(private readonly _host: SolverFxHost) {
+    this._slot = {
+      elapsedMs: 0,
+      totalMs: 0,
+      count: 0,
+      step: 0,
+      solved: 0,
+      cellRows: new Array<number>(SOLVER_MAX_CELLS).fill(-1),
+      cellCols: new Array<number>(SOLVER_MAX_CELLS).fill(-1),
+      landCount: 0,
+      landRows: new Array<number>(SOLVER_MAX_CELLS * 2).fill(-1),
+      landCols: new Array<number>(SOLVER_MAX_CELLS * 2).fill(-1),
+      landSteps: new Array<number>(SOLVER_MAX_CELLS * 2).fill(-1),
+      kind: undefined,
+    };
+  }
 
   /** 当前在途队列（快照投影只读源）。 */
   get current(): SolverFxQueue | null {
-    return this._queue;
+    return this._active ? this._slot : null;
   }
 
   /** 是否处于在途序列（`FeedbackFx.stepPresentation` 的表现层互斥门用）。 */
   get active(): boolean {
-    return this._queue !== null;
+    return this._active;
   }
 
   /** 换关 / 重试 ⇒ 作废在途队列。 */
   reset(): void {
-    this._queue = null;
+    this._active = false;
   }
 
   arm(cells: readonly { row: number; col: number }[], type?: PowerupType): void {
     const n = cells.length < SOLVER_MAX_CELLS ? cells.length : SOLVER_MAX_CELLS;
     if (n === 0) return; // `empty`/`invalid` 已由调用方早退；防御性不建空序列
-    const cellRows = new Array<number>(SOLVER_MAX_CELLS).fill(-1);
-    const cellCols = new Array<number>(SOLVER_MAX_CELLS).fill(-1);
+    const slot = this._slot;
+    const cellRows = slot.cellRows;
+    const cellCols = slot.cellCols;
+    const landRows = slot.landRows;
+    const landCols = slot.landCols;
+    const landSteps = slot.landSteps;
+    // 清上轮残留尾槽：点名区 [n..prevCount) 与已写落座区 [0..prevLandCount)。
+    for (let i = n; i < slot.count; i++) {
+      cellRows[i] = -1;
+      cellCols[i] = -1;
+    }
+    for (let i = 0; i < slot.landCount; i++) {
+      landRows[i] = -1;
+      landCols[i] = -1;
+      landSteps[i] = -1;
+    }
     for (let i = 0; i < n; i++) {
       cellRows[i] = cells[i]!.row;
       cellCols[i] = cells[i]!.col;
     }
-    this._queue = {
-      elapsedMs: 0,
-      totalMs: solverSequenceMs(n),
-      count: n,
-      step: 0,
-      solved: 0,
-      cellRows,
-      cellCols,
-      landCount: 0,
-      landRows: new Array<number>(SOLVER_MAX_CELLS * 2).fill(-1),
-      landCols: new Array<number>(SOLVER_MAX_CELLS * 2).fill(-1),
-      landSteps: new Array<number>(SOLVER_MAX_CELLS * 2).fill(-1),
-      // `[WXG-T-1290 · spec §3.4]` 点名道具种（仅 windowRestore / randomRestore 经本队列；其余 undefined）。
-      kind: type === 'windowRestore' || type === 'randomRestore' ? type : undefined,
-    };
+    slot.elapsedMs = 0;
+    slot.totalMs = solverSequenceMs(n);
+    slot.count = n;
+    slot.step = 0;
+    slot.solved = 0;
+    slot.landCount = 0;
+    // `[WXG-T-1290 · spec §3.4]` 点名道具种（仅 windowRestore / randomRestore 经本队列；其余 undefined）。
+    slot.kind = type === 'windowRestore' || type === 'randomRestore' ? type : undefined;
+    this._active = true;
   }
 
   step(dt: number): void {
-    const fx = this._queue;
-    if (!fx) return;
+    if (!this._active) return;
+    const fx = this._slot;
     const phase = this._host.phase;
     if (phase === 'paused') return;
     if (phase !== 'playing') {
-      this._queue = null;
+      this._active = false;
       return;
     }
     fx.elapsedMs += Math.max(0, dt) * 1000;
@@ -142,7 +166,7 @@ export class SolverFxController {
       fx.step++;
     }
     if (fx.elapsedMs < fx.totalMs) return;
-    this._queue = null;
+    this._active = false;
     if (fx.solved === 0) {
       // 点名却无一可归位（几何上不应发生，除非玩家刚好全取走）⇒ 记警告供回归排查。
       console.warn(`[beads] S6 解环器点名 ${fx.count} 格、实际归位 0 格`);
