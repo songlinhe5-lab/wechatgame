@@ -9,21 +9,21 @@
 
 ## 执行步骤
 
-- [ ] **T1**：新增 4 个单向业务子模块（零反引、零 `SaveManager`、零同级互引、零裸 hex、L2–L5）
+- [x] **T1**：新增 4 个单向业务子模块（零反引、零 `SaveManager`、零同级互引、零裸 hex、L2–L5）
   - `games/beads/src/game/meta-state/shop-cat.ts`（`<= 290` 行）
   - `games/beads/src/game/meta-state/stamps-daily-prep.ts`（`<= 360` 行）
   - `games/beads/src/game/meta-state/daily-ads.ts`（`<= 210` 行）
   - `games/beads/src/game/meta-state/shop-inventory.ts`（`<= 450` 行，不含 `buyHeart()`）
-- [ ] **T2**：瘦身接线 `games/beads/src/game/meta-state.ts`（目标 `<= 650L`）
+- [x] **T2**：瘦身接线 `games/beads/src/game/meta-state.ts`（目标 `<= 650L`）
   - 保留 `SaveManager` 唯一落盘出口与钱包余额；`reloadFromStorage()` / `applyMergedMeta()` 统一水合 5 个控制器。
   - 保留 `ShopCatController` / `dateKey` / `ClearCoinGrant` 等全部 re-export 与 `get _anchor()` 白盒兼容探针；`buyHeart()` 委派 `_stamina.buyHeart()`；清理迁出字段与未用 import。
-- [ ] **T3**：同步镜像与验证门禁
+- [x] **T3**：同步镜像与验证门禁
   - `pnpm run framework:sync`
   - `node tools/scripts/analyze-beads-arch.mjs --json`（核验 `cycles.length === 0`、零 `R-1-child-to-host`、零同级互引、`meta-state.ts <= 650L`）
   - `pnpm run typecheck && pnpm run check:arch && pnpm run check:es5spread && pnpm run framework:sync:check`
   - `pnpm --filter @wxgame/beads exec vitest run tests/meta-state.test.ts tests/shop-cat-core.test.ts tests/stamps-and-daily-prep.test.ts tests/table-mats.test.ts tests/apprentice-track.test.ts tests/progressive-unlock.test.ts tests/powerup-inventory-and-hourglass.test.ts tests/powerup-upgrade-and-flow-aura.test.ts tests/vfx-theme-and-tray-skins.test.ts tests/beads-shell.test.ts`
   - `pnpm run verify`
-- [ ] **T4**：核对 `git diff --name-only` 100% 落在白名单内、排除工作区既有脏文件，填写 `checklist.md`（**`[R]` `.meta` 项务必保持 `- [ ]`**）并回传工具调用报告表。
+- [x] **T4**：核对 `git diff --name-only` 100% 落在白名单内、排除工作区既有脏文件，填写 `checklist.md`（**`[R]` `.meta` 项务必保持 `- [ ]`**）并回传工具调用报告表。
 
 ## Review Fix Queue
 

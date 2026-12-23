@@ -167677,9 +167677,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-c2-r2-meta-state-full/checklist.md",
-      "tokens": 589,
+      "tokens": 630,
       "lines": 27,
-      "sha256": "61ea422e9ffc29e52a272d99e8b0ad486c19fa6d5720b301201427fdcc6cb3e1",
+      "sha256": "71d2f506da779fa24de518e51534a667016cb0d46cafdd00b92c953d7f5a7e08",
       "tier": "normal",
       "sections": [
         {
@@ -167687,7 +167687,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 28,
-          "tokens": 563,
+          "tokens": 603,
           "summary": "Base Commit：6ea7e53f1477f966033876396db647010ac6a223",
           "keywords": [
             "meta-state.ts",
@@ -167704,7 +167704,7 @@
           "startLine": 6,
           "endLine": 9,
           "tokens": 105,
-          "summary": "[ ] 仅新增 game/meta-state/{shop-cat,stamps-daily-prep,daily-ad",
+          "summary": "[x] 仅新增 game/meta-state/{shop-cat,stamps-daily-prep,daily-ad",
           "keywords": [
             "game",
             "meta",
@@ -167719,8 +167719,8 @@
           "level": 2,
           "startLine": 10,
           "endLine": 15,
-          "tokens": 154,
-          "summary": "[ ] meta-state.ts <= 650L、shop-cat <= 290L、stamps-daily-prep",
+          "tokens": 191,
+          "summary": "[x] meta-state.ts <= 650L、shop-cat <= 290L、stamps-daily-prep",
           "keywords": [
             "meta",
             "state",
@@ -167735,8 +167735,8 @@
           "level": 2,
           "startLine": 16,
           "endLine": 22,
-          "tokens": 94,
-          "summary": "[ ] analyze-beads-arch.mjs --json：cycles.length === 0、零 R-1-",
+          "tokens": 98,
+          "summary": "[x] analyze-beads-arch.mjs --json：cycles.length === 0、零 R-1-",
           "keywords": [
             "analyze",
             "beads",
@@ -167978,7 +167978,7 @@
       "path": "production/specs/beads-refactor-wave-c2-r2-meta-state-full/tasks.md",
       "tokens": 870,
       "lines": 30,
-      "sha256": "bae4a0dba41046e633ad9d4b19804cb3c79477caa6c189f32c1dff9f7b6d5bc0",
+      "sha256": "ee9a76a4a92675bc214754993e36a49332c5e7a7c49940d5c713f8ab4fe4a2b8",
       "tier": "normal",
       "sections": [
         {
@@ -168003,7 +168003,7 @@
           "startLine": 10,
           "endLine": 27,
           "tokens": 495,
-          "summary": "[ ] T1：新增 4 个单向业务子模块（零反引、零 SaveManager、零同级互引、零裸 hex、L2–L5）",
+          "summary": "[x] T1：新增 4 个单向业务子模块（零反引、零 SaveManager、零同级互引、零裸 hex、L2–L5）",
           "keywords": [
             "SaveManager",
             "hex",
