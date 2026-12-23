@@ -14,22 +14,22 @@
 
 ## Tasks
 
-- [ ] Task 1: 拆出 4 个正交子模块并瘦身 `bead-render.ts`
-  - [ ] SubTask 1.1: 新建 `types.ts`（≤280L，纯类型零运行时）与 `primitives.ts`（≤340L）
+- [x] Task 1: 拆出 4 个正交子模块并瘦身 `bead-render.ts`
+  - [x] SubTask 1.1: 新建 `types.ts`（≤280L，纯类型零运行时）与 `primitives.ts`（≤340L）
     - **目标文件**：`games/beads/src/view/bead-render/types.ts`、`games/beads/src/view/bead-render/primitives.ts`
     - **具体改法**：`types.ts` 定义全部导出接口与 `BeadRenderRuntimeCtx`；`primitives.ts` 迁出 `fillPopEnvelope`/`drawTargetTileImpl`/`drawDebugCellOutline`/`drawLiftBeadShadow`/`drawLockedBead`/`SELECTED_SHADOW_ALPHA`/`drawStateRing`；直连 `../../config/tuning/<subfile>.js`。
     - **验证命令**：`pnpm run typecheck`
-  - [ ] SubTask 1.2: 新建 `filled-bead.ts`（≤340L）与 `empty-socket.ts`（≤320L）
+  - [x] SubTask 1.2: 新建 `filled-bead.ts`（≤340L）与 `empty-socket.ts`（≤320L）
     - **目标文件**：`games/beads/src/view/bead-render/filled-bead.ts`、`games/beads/src/view/bead-render/empty-socket.ts`
     - **具体改法**：保持 `styleInput`/`polyWorld` 模块级复用零分配；`empty-socket.ts` 经 `runtimeCtx` 调 `drawTargetTile`（零同级 runtime 互引）；直连 `../../config/tuning/<subfile>.js`。
     - **验证命令**：`pnpm run typecheck`
-  - [ ] SubTask 1.3: 瘦身 `games/beads/src/view/bead-render.ts` 至 ≤320L / ≤4,800 tok
+  - [x] SubTask 1.3: 瘦身 `games/beads/src/view/bead-render.ts` 至 ≤320L / ≤4,800 tok
     - **目标文件**：`games/beads/src/view/bead-render.ts`
     - **具体改法**：宿主持有模块级 `runtimeState`/`tintBlitOpts`/`runtimeCtx`（预分配零每格分配）与运行时句柄工厂，显式转发全部 24 项既有导出与 L97/L108 既有 re-export。
     - **验证命令**：`pnpm run check:arch && pnpm run typecheck`
 
-- [ ] Task 2: 零改测试回归与全量门禁
-  - [ ] SubTask 2.1: 运行定向 8 套件与 `pnpm run verify`，确认 `ui-golden` 15/15 与 `bead-style-seal` 12/12 零漂移、`bead-render.ts` 退出 `check:split-candidates`，勾选 `checklist.md` §1–§4（留空 §5）
+- [x] Task 2: 零改测试回归与全量门禁
+  - [x] SubTask 2.1: 运行定向 8 套件与 `pnpm run verify`，确认 `ui-golden` 15/15 与 `bead-style-seal` 12/12 零漂移、`bead-render.ts` 退出 `check:split-candidates`，勾选 `checklist.md` §1–§4（留空 §5）
     - **目标文件**：`production/specs/beads-refactor-wave-f4b-bead-render-split/checklist.md`
     - **具体改法**：同步 Cocos 镜像后跑通全门禁；提交前核 `git diff --cached --stat`（零测试文件、零 `.meta`、`K-045`）。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/bead-render.test.ts tests/bead-render-baked.test.ts tests/bead-tint-arm.test.ts tests/bead-style-seal.test.ts tests/bead-style-ledger.test.ts tests/fill-pop.test.ts tests/ghost-symbol.test.ts tests/ui-golden.test.ts && pnpm run verify`

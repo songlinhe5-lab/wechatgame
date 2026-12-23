@@ -175460,9 +175460,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f4a-cloud-sync-split/checklist.md",
-      "tokens": 521,
+      "tokens": 675,
       "lines": 28,
-      "sha256": "9147e16b9a1bcbec2538ea5b1ded9a84ffea92f79ab05c61c1c173691ddc91be",
+      "sha256": "8db099fcfe522cfc5fad37f1a2bda7a980e3a565fcef3055cf019091b87ff085",
       "tier": "normal",
       "sections": [
         {
@@ -175470,7 +175470,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 29,
-          "tokens": 493,
+          "tokens": 647,
           "summary": "关联：production/specs/beads-refactor-wave-f4a-cloud-sync-split",
           "keywords": [
             "game/cloud-sync.ts",
@@ -175486,8 +175486,8 @@
           "level": 2,
           "startLine": 5,
           "endLine": 11,
-          "tokens": 144,
-          "summary": "[ ] 全部新增与修改严格落在 spec.md §4 硬白名单内（3 个新子片 + cloud-sync.ts + ta",
+          "tokens": 224,
+          "summary": "[x] 全部新增与修改严格落在 spec.md §4 硬白名单内（3 个新子片 + cloud-sync.ts + ta",
           "keywords": [
             "§4",
             "spec",
@@ -175501,12 +175501,13 @@
           "level": 2,
           "startLine": 12,
           "endLine": 15,
-          "tokens": 43,
-          "summary": "[ ] L1：未手工编辑、伪造或暂存 .scene / .prefab / .meta",
+          "tokens": 74,
+          "summary": "[x] L1：未手工编辑、伪造或暂存 .scene / .prefab / .meta（编辑器自动签发的 cloud-s",
           "keywords": [
             "scene",
             "prefab",
             "meta",
+            "cloud",
             "工程红线"
           ]
         },
@@ -175515,9 +175516,11 @@
           "level": 2,
           "startLine": 16,
           "endLine": 20,
-          "tokens": 74,
-          "summary": "[ ] 定向 10 套件全绿",
+          "tokens": 103,
+          "summary": "[x] 定向 10 套件全绿（246 tests passed）",
           "keywords": [
+            "tests",
+            "passed",
             "测试覆盖与全",
             "仓门禁"
           ]
@@ -175527,8 +175530,8 @@
           "level": 2,
           "startLine": 21,
           "endLine": 24,
-          "tokens": 51,
-          "summary": "[ ] 未提前修改 production/TASKS.md 或 production/TASKS-DETAIL.md",
+          "tokens": 64,
+          "summary": "[x] 未提前修改 production/TASKS.md 或 production/TASKS-DETAIL.md",
           "keywords": [
             "production",
             "TASKS",
@@ -175773,17 +175776,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f4a-cloud-sync-split/tasks.md",
-      "tokens": 1064,
-      "lines": 44,
-      "sha256": "0476cd7a2f2208122b16aced62a1d7d078e59b3acffb0d67141c5371e7abcc3f",
+      "tokens": 1342,
+      "lines": 55,
+      "sha256": "89dc0a2e68c7c007561631dc4f5f2a6faf72fd476b55b3c0003a0a4af8252d18",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: Wave F4a · `game/cloud-sync.ts` 按公告策略、CRDT 合并与同步会话切片",
           "level": 1,
           "startLine": 1,
-          "endLine": 45,
-          "tokens": 1037,
+          "endLine": 56,
+          "tokens": 1315,
           "summary": "关联 Spec：production/specs/beads-refactor-wave-f4a-cloud-sync-",
           "keywords": [
             "game/cloud-sync.ts",
@@ -175816,7 +175819,7 @@
           "startLine": 15,
           "endLine": 36,
           "tokens": 646,
-          "summary": "[ ] Task 1: 拆出 3 个正交子模块并瘦身 cloud-sync.ts",
+          "summary": "[x] Task 1: 拆出 3 个正交子模块并瘦身 cloud-sync.ts",
           "keywords": [
             "Tasks",
             "Task",
@@ -175854,22 +175857,38 @@
             "handoff",
             "review"
           ]
+        },
+        {
+          "anchor": "§执行端缺口裁定（2026-12-23，用户拍板「授权重锚 ① 一行」）",
+          "level": 2,
+          "startLine": 46,
+          "endLine": 56,
+          "tokens": 251,
+          "summary": "缺口：tests/save-schema.test.ts §8-22 静态臂① 对 starsByUid 命中文件做精确",
+          "keywords": [
+            "§8",
+            "tests",
+            "save",
+            "schema",
+            "test",
+            "starsByUid"
+          ]
         }
       ]
     },
     {
       "path": "production/specs/beads-refactor-wave-f4b-bead-render-split/checklist.md",
-      "tokens": 595,
-      "lines": 29,
-      "sha256": "dc921ef23c8583ab23ac1891f743d2cda63bf55601c614105bcaa8f56291f4c6",
+      "tokens": 1032,
+      "lines": 40,
+      "sha256": "adee59f9d67d7d4474427df99377b2004bd3a66a4e723079e2fa82c26745b017",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Wave F4b · `view/bead-render.ts` 按类型契约、基元、填充珠与空槽切片",
           "level": 1,
           "startLine": 1,
-          "endLine": 30,
-          "tokens": 566,
+          "endLine": 41,
+          "tokens": 1003,
           "summary": "关联：production/specs/beads-refactor-wave-f4b-bead-render-spli",
           "keywords": [
             "view/bead-render.ts",
@@ -175884,9 +175903,9 @@
           "anchor": "§1 契约与白名单",
           "level": 2,
           "startLine": 5,
-          "endLine": 11,
-          "tokens": 169,
-          "summary": "[ ] 全部新增与修改严格落在 spec.md §4 硬白名单内（4 个新子片 + bead-render.ts + t",
+          "endLine": 17,
+          "tokens": 406,
+          "summary": "[x] 全部新增与修改严格落在 spec.md §4 硬白名单内（4 个新子片 + bead-render.ts + t",
           "keywords": [
             "§4",
             "spec",
@@ -175898,10 +175917,10 @@
         {
           "anchor": "§2 工程红线（L1–L5 与热路径零分配）",
           "level": 2,
-          "startLine": 12,
-          "endLine": 16,
+          "startLine": 18,
+          "endLine": 22,
           "tokens": 68,
-          "summary": "[ ] L1：未手工编辑、伪造或暂存 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑、伪造或暂存 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -175913,10 +175932,10 @@
         {
           "anchor": "§3 测试覆盖与全仓门禁",
           "level": 2,
-          "startLine": 17,
-          "endLine": 21,
-          "tokens": 89,
-          "summary": "[ ] 定向 8 套件全绿且 ui-golden 15/15、bead-style-seal 12/12 零漂移",
+          "startLine": 23,
+          "endLine": 31,
+          "tokens": 247,
+          "summary": "[x] 定向 8 套件全绿且 ui-golden 15/15、bead-style-seal 12/12 零漂移（149",
           "keywords": [
             "golden",
             "bead",
@@ -175929,10 +175948,10 @@
         {
           "anchor": "§4 提交纪律",
           "level": 2,
-          "startLine": 22,
-          "endLine": 25,
-          "tokens": 51,
-          "summary": "[ ] 未提前修改 production/TASKS.md 或 production/TASKS-DETAIL.md",
+          "startLine": 32,
+          "endLine": 36,
+          "tokens": 92,
+          "summary": "[x] 未提前修改 production/TASKS.md 或 production/TASKS-DETAIL.md",
           "keywords": [
             "production",
             "TASKS",
@@ -175943,8 +175962,8 @@
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后由盲审端执行，执行端请留空勿勾）",
           "level": 2,
-          "startLine": 26,
-          "endLine": 30,
+          "startLine": 37,
+          "endLine": 41,
           "tokens": 89,
           "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
@@ -176181,7 +176200,7 @@
       "path": "production/specs/beads-refactor-wave-f4b-bead-render-split/tasks.md",
       "tokens": 1101,
       "lines": 44,
-      "sha256": "2d35cac6877a904a435077645e5222fd4fb93e19b0f36d65a779ac7b47d8e5c0",
+      "sha256": "55722a986b5e83e758b06b83da375013b5d7059ee62b608788ad128e6ed32781",
       "tier": "normal",
       "sections": [
         {
@@ -176222,7 +176241,7 @@
           "startLine": 15,
           "endLine": 36,
           "tokens": 661,
-          "summary": "[ ] Task 1: 拆出 4 个正交子模块并瘦身 bead-render.ts",
+          "summary": "[x] Task 1: 拆出 4 个正交子模块并瘦身 bead-render.ts",
           "keywords": [
             "Tasks",
             "Task",

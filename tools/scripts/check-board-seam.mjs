@@ -40,6 +40,9 @@ const optNum = (name) => {
 
 const TUNING = 'games/beads/src/config/tuning/board.ts';
 const RENDER = 'games/beads/src/view/bead-render.ts';
+// [WXG-T-1405 · Wave F4b] drawTargetTile 实现体已随切片迁至子片；守卫语义不变
+//（外扩表达式 + 常量同源仍逐条核），仅扫描目标随实现落位：子片存在则扫子片，否则回落宿主。
+const RENDER_IMPL = 'games/beads/src/view/bead-render/primitives.ts';
 const TESTS = 'games/beads/tests';
 const D_MARGIN = 20;   // 像素判据：超过 B0 底色中位多少算「亮」
 const F_MIN = 0.5;     // 像素判据：亮行占比下限（缝贯穿全高 => 约 1.0；珠子高光远小于此）
@@ -62,9 +65,12 @@ function checkBleedPositive() {
 
 /** C2 · `drawTargetTile` 真用了外扩 + 常量同源导入（防「常量在、函数不用」）。 */
 function checkDrawUsesBleed() {
-  const src = readFileSync(join(ROOT, RENDER), 'utf8');
+  // [WXG-T-1405] Wave F4b 后实现体在子片（宿主仅剩转发 wrapper）⇒ 优先扫实现所在文件。
+  const implAbs = join(ROOT, RENDER_IMPL);
+  const scanFile = existsSync(implAbs) ? RENDER_IMPL : RENDER;
+  const src = readFileSync(join(ROOT, scanFile), 'utf8');
   const i = src.indexOf('export function drawTargetTile');
-  if (i < 0) { fail('C2', `${RENDER} 找不到 drawTargetTile`); return; }
+  if (i < 0) { fail('C2', `${scanFile} 找不到 drawTargetTile`); return; }
   const body = src.slice(i, src.indexOf('\n}', i));
   const code = body.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
   // ⚠ 乘法顺序无关：实现写的是 `size + TILE_BLEED * 2`，早先只匹配 `2 * TILE_BLEED`
@@ -73,11 +79,12 @@ function checkDrawUsesBleed() {
     fail('C2', 'drawTargetTile 未按 `size + 2 * TILE_BLEED` 外扩（绘制宽 = 格距 => 修前行为）');
     return;
   }
-  if (!/from '\.\.\/config\/tuning\.js'/.test(src)) {
-    fail('C2', 'bead-render.ts 未从 config/tuning.js 导入（TILE_BLEED 来源须同源）');
+  // 常量同源：barrel（拆分前形态）或 `config/tuning/board.js` 子件直连（去 barrel 后形态）皆认可。
+  if (!/from '\.\.(?:\/\.\.)?\/config\/tuning(?:\/board)?\.js'/.test(src)) {
+    fail('C2', `${scanFile} 未从 config/tuning(.js|/board.js) 导入（TILE_BLEED 来源须同源）`);
     return;
   }
-  notes.push('C2 OK  drawTargetTile 按 `size + 2 * TILE_BLEED` 外扩，且常量同源导入');
+  notes.push(`C2 OK  ${scanFile} drawTargetTile 按 \`size + 2 * TILE_BLEED\` 外扩，且常量同源导入`);
 }
 
 /** C3 · 相邻重叠 = 2 x TILE_BLEED >= 1 **设计px**。

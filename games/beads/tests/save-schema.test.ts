@@ -951,7 +951,7 @@ describe('§8-22 静态臂：内容身份只有一条消费链（判据正文住
   const hitsOf = (needle: RegExp) => files.filter((f) => needle.test(readFileSync(f, 'utf8'))).map(rel);
 
   it('① `starsByUid` 只许出现在存档层（save-schema / cloud-sync 合并）与 beads-game 边界（⛔ 视图 / 渲染 / shell 不得持有身份账）', () => {
-    expect(hitsOf(/starsByUid/).sort()).toEqual(['game/beads-game.ts', 'game/cloud-sync.ts', 'game/save-schema.ts']);
+    expect(hitsOf(/starsByUid/).sort()).toEqual(['game/beads-game.ts', 'game/cloud-sync/crdt-merge.ts', 'game/save-schema.ts']);
   });
 
   it('② 身份表构造式 `levelIdentityKeys(` 在 `beads-game.ts` 恰两处（BOOT 装配 + 导入追加），⛔ 第三处 = 第二真源', () => {
