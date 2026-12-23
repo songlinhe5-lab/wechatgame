@@ -17830,3 +17830,26 @@ tick 18.1  引 3.5  空 16.4 ms
 - **关键范围与防坑**：保留 `buy-confirm`（`'buy:scrim'`、`snap.buyConfirmPrice > 0`）、`fail-panel`、`banners`、`entry-helpers` 及全部公开 re-export；4 子模块（含 `clear-panel.ts`）零引宿主、零同级互引、零 `dialog-shell`、零 `drawModalScrim`/`drawModalFrame`、零裸 hex、零禁词；热路径复用槽全随迁；零改测试文件与 `clear-panel.ts`；3 新 `.meta` 严格留 `[R]` 未勾选（`K-255`）。
 - **总路线图定位**：方案 C 收官批（`view-model.ts` 在本批彻底收口）。
 - **完成交付（2026-12-23 · 一轮盲审 PASS · 零缺陷）**：提交 `66fb90b1e` + `6d3bb7f28`（编辑器签发 3 真 `.ts.meta` 已入库并勾选 `[R]`）；`view-model.ts` 1,081L/13.6k → **345L/4,300 tok（降破 1,000L，已正式退出 `check:split-candidates`）**；新增 `pause-panel.ts`（320L / 3,692 tok）、`sprint-settle.ts`（181L / 2,272 tok）、`finish-screen.ts`（239L / 2,951 tok），3 新模块全达标；`cycles=0`、零 `R-1-child-to-host`、零同级互引、零 `dialog-shell`/`drawModalScrim`/`drawModalFrame`、零裸 hex、零禁词；`'buy:scrim'`、`snap.buyConfirmPrice > 0` 与全部公开 re-export（`CALM_SETTLE_HINT`/`drawPauseResumePill`/`pauseAssistSubLabel`）完整保留、零改测试文件；定向 26 套件 **578 passed / 1 skipped / 0 failed**、`pnpm run verify` **27 PASS / 1 WARN（`check:split-candidates`）/ 0 SKIP / 0 FAIL**、`kb:sync` 267/0/0/271。**波次收口**：**Wave C-R2 全 9/9 包（`1386–1388` / `1390–1392` / `1393–1395`）全部一轮盲审 PASS 闭合，方案 C 6 巨石全量拆透，正式解锁 Wave D（`D1`/`D2`/`D3` 性能优化）+ Wave E（`E1` 架构守卫棘轮）**。
+
+## WXG-T-1396
+
+- **状态**：🔄 规划就绪（2026-12-23 · Wave D · perf · 并行 3 包之 D1）
+- **目标与范围**：架构重构 **Wave D1** · `entities/grid.ts`（`version` 单调写版本号 + `cellAt`）、`game/beads-game/snapshot-projection.ts`（`WeakMap` 网格脏标复用）、`game/beads-game/board-camera-controller.ts`（单遍离屏箭头合并 + `refreshNavigation` 11 项标量脏键缓存）（类型：`perf`；**Base Commit `4f4f909470d85495510142a4917c829d1b8b5c26`**；与 `1397`/`1398` 文件白名单零重叠、零新增 `.ts`/`.meta` 可三路并行）。
+- **交接资产**：`production/specs/beads-refactor-wave-d1-snapshot-nav-perf/{spec,tasks,checklist}.md`。
+- **实测基线与目标**：`L00016` `idle.snapshot p50 = 0.040 ms` / `cameraNav.snapshot p50 = 0.040 ms`，`L00029` `idle.snapshot p50 = 0.076 ms` / `cameraNav.snapshot p50 = 0.064 ms`；目标 `idle.snapshot p50` 降 **≥ 50%**、`cameraNav.snapshot p50` 降 **≥ 40%**；`[R]` 真机留白。
+- **关键防坑**：`projectPlayShard` 保持单行签名且行末 `{`、`s.emptyColorMask` 放分支外无条件写出（守 `snapshot-shards.test.ts`）；单遍箭头遇带内 `blocker` 仅置标志严禁提前 `return`（保空格优先级）；`grid.version === undefined` 或 `idleHintCount() > 0` 视为脏（保 mock 兼容）；同步 3 份 Cocos 镜像，`ui-golden` 15/15 零漂移。
+
+## WXG-T-1397
+
+- **状态**：🔄 规划就绪（2026-12-23 · Wave D · perf · 并行 3 包之 D2）
+- **目标与范围**：架构重构 **Wave D2** · `systems/consume-order.ts`（紧凑 scratch + 邻接表消 `Map` 与 `O(n×size)` 清零）、`systems/placement.ts`（`planGroupFill` 扁平 `DR`/`DC` + `visitStamp` + `bfsQueue`）、`game/beads-game/board-interaction-coordinator.ts`（L276 `cells.some(...)` 去闭包）（类型：`perf`；**Base Commit `4f4f909470d85495510142a4917c829d1b8b5c26`**；与 `1396`/`1398` 文件白名单零重叠、零新增 `.ts`/`.meta` 可三路并行）。
+- **交接资产**：`production/specs/beads-refactor-wave-d2-ops-hotspot-perf/{spec,tasks,checklist}.md`。
+- **实测基线与目标**：`planConsumeOrder` 占选珠总耗时 95%–97%（`L00016` 35 次 `17.362 ms`、`L00029` 77 次 `12.681 ms`）；`L00016` `highFreqOps.frame p95 = 2.519 ms / maxOpMs = 7.148 ms`、`L00029` `1.423 / 4.195 ms`；目标 `p95` 与 `maxOpMs` 均降 **≥ 30%** 且 `attempts`/`ok` 六项计数逐项一致。
+- **关键防坑**：`try ... finally` 仅清理 `memberCellIdx[0..n-1]` 对应 `cellToLocal` 槽与 `memberCells[0..n-1]`；`precedes` 与 `fl === 0` 兜底严格按 `memberCellIdx` 升序；`stampCounter` 溢出保护；同步 3 份 Cocos 镜像，`ui-golden` 15/15 零漂移。
+
+## WXG-T-1398
+
+- **状态**：🔄 规划就绪（2026-12-23 · Wave D · perf · 并行 3 包之 D3）
+- **目标与范围**：架构重构 **Wave D3** · `game/beads-game/solver-fx-queue.ts`（构造期预分配 `_slot` + `_active` 标志，`arm()` 原地复用并清残留尾槽，消除 1 对象 + 5 数组分配）（类型：`perf`；**Base Commit `4f4f909470d85495510142a4917c829d1b8b5c26`**；与 `1396`/`1397` 文件白名单零重叠、零新增 `.ts`/`.meta` 可三路并行）。
+- **交接资产**：`production/specs/beads-refactor-wave-d3-solver-fx-pool/{spec,tasks,checklist}.md`。
+- **关键防坑**：公开类型/签名零改动；`arm([])` 早退不改 `_active`/`_slot`；短 `arm()` 必须把 `cellRows/Cols[n..prevCount-1]` 与 `landRows/Cols/Steps[0..prevLandCount-1]` 归 `-1`；保留 `paused` 冻结、`while` 追帧、`solved === 0` 原文 `console.warn` 与过关分流；同步 1 份 Cocos 镜像，`ui-golden` 15/15 零漂移。

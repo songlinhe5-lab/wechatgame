@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "872e930a1639f8fa18440455f62a5fbc0590ebf3e78ec1f4d7a813b3662ec8f8",
+      "sha256": "9a3ab9b207c1a574429db15aa9c59291fb1922ec01ed48616005e4668aec15b2",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 676173 17832 normal",
+          "summary": "1 production/TASKS-DETAIL.md 677211 17855 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "9ff324032a5c216884b9048c2b7c13555af8b6dc9227a25404cb924311e1cdfb",
+      "sha256": "58c4eb17190f637521f52503da6907e447d0d4f6ab87e432be4250fbda80345b",
       "tier": "normal",
       "sections": [
         {
@@ -849,12 +849,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 668 行 / 213799 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 671 行 / 214419 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+669 · §待排（backlog，无号，立项时领取…=639+31",
+          "summary": "§WXG 任务台账（SSOT）=1+672 · §待排（backlog，无号，立项时领取…=642+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17832 行 / 676173 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17855 行 / 677211 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 127,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17833 · §WXG-T-1384=17729+8 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17856 · §WXG-T-1387=17754+9 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84145,17 +84145,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 676173,
-      "lines": 17832,
-      "sha256": "f76200c899cb8523ddc7982f09f4ee3609bc06ee77f4bd8b5a66834bc3052e62",
+      "tokens": 677211,
+      "lines": 17855,
+      "sha256": "176ca1830b1f31224432fda4e84a1757cd44a9cebb27b2bd6f1a1ecb78f324e5",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17833,
-          "tokens": 676156,
+          "endLine": 17856,
+          "tokens": 677194,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -106232,22 +106232,61 @@
             "WXG",
             "PASS"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1396",
+          "level": 2,
+          "startLine": 17834,
+          "endLine": 17841,
+          "tokens": 392,
+          "summary": "状态：🔄 规划就绪（2026-12-23 · Wave D · perf · 并行 3 包之 D1）",
+          "keywords": [
+            "WXG",
+            "Wave",
+            "perf"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1397",
+          "level": 2,
+          "startLine": 17842,
+          "endLine": 17849,
+          "tokens": 365,
+          "summary": "状态：🔄 规划就绪（2026-12-23 · Wave D · perf · 并行 3 包之 D2）",
+          "keywords": [
+            "WXG",
+            "Wave",
+            "perf"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1398",
+          "level": 2,
+          "startLine": 17850,
+          "endLine": 17856,
+          "tokens": 271,
+          "summary": "状态：🔄 规划就绪（2026-12-23 · Wave D · perf · 并行 3 包之 D3）",
+          "keywords": [
+            "WXG",
+            "Wave",
+            "perf"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 213799,
-      "lines": 668,
-      "sha256": "e82ad661b3a005a619af149e3c0f4a1cd678c0b331fcbe633b8481982ce24921",
+      "tokens": 214419,
+      "lines": 671,
+      "sha256": "ea20ddcfbf0b77b8fb5d05266cfc4b2f371821e4b00539a4f587b27189f359bc",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 669,
-          "tokens": 213790,
+          "endLine": 672,
+          "tokens": 214410,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -106260,8 +106299,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 639,
-          "endLine": 669,
+          "startLine": 642,
+          "endLine": 672,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -171843,6 +171882,1301 @@
           "endLine": 30,
           "tokens": 24,
           "summary": "占位节：供盲审端 wxgame-handoff-review 按需追加 T-Fix-01..N。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-d1-snapshot-nav-perf/checklist.md",
+      "tokens": 661,
+      "lines": 31,
+      "sha256": "d9f859aff9fc75d701ad50ab24a9f13e5685dabc40ec34c62341ed867bfdb923",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: Wave D1 · 快照网格脏标与相机单遍导航缓存",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 32,
+          "tokens": 640,
+          "summary": "关联：production/specs/beads-refactor-wave-d1-snapshot-nav-perf",
+          "keywords": [
+            "Checklist",
+            "Wave",
+            "production",
+            "specs",
+            "beads",
+            "refactor"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 10,
+          "tokens": 136,
+          "summary": "[ ] 全部修改严格落在 spec.md §4 硬白名单内（零新增 .ts、零越界文件、零并发 WIP 夹带）",
+          "keywords": [
+            "§4",
+            "spec",
+            "WIP",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与性能纪律）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 16,
+          "tokens": 91,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与性能纪律"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖、基准证据与自动化门禁",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 24,
+          "tokens": 199,
+          "summary": "[ ] grid.version 写递增/失败不递增、快照缓存命中/失效、单遍箭头三态优先级（含「带内挡路豆 + 屏外空",
+          "keywords": [
+            "grid",
+            "version",
+            "测试覆盖",
+            "基准证据与自",
+            "动化门禁"
+          ]
+        },
+        {
+          "anchor": "§4 镜像同步",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 27,
+          "tokens": 34,
+          "summary": "[ ] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "镜像同步"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 28,
+          "endLine": 32,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-d1-snapshot-nav-perf/spec.md",
+      "tokens": 2840,
+      "lines": 130,
+      "sha256": "a8b44cf4b2a18a20441521ddb2b1d460191af3ebdc643d1253980c58c2450015",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Wave D1 · 快照网格脏标与相机单遍导航缓存 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 131,
+          "tokens": 2820,
+          "summary": "Feature: beads-refactor-wave-d1-snapshot-nav-perf",
+          "keywords": [
+            "Wave",
+            "Spec",
+            "Feature",
+            "beads",
+            "refactor",
+            "wave"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 14,
+          "endLine": 26,
+          "tokens": 318,
+          "summary": "Wave C 全量闭合后，在 HEAD 4f4f90947 实测 [N] Node 端 基线（bench-beads-p",
+          "keywords": [
+            "Why",
+            "Wave",
+            "HEAD",
+            "f4f90947",
+            "Node",
+            "bench"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 27,
+          "endLine": 33,
+          "tokens": 221,
+          "summary": "games/beads/src/entities/grid.ts: 新增单调写版本计数器 version 与扁平索引只读",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "src",
+            "entities"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 34,
+          "endLine": 82,
+          "tokens": 1249,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 `games/beads/src/entities/grid.ts`",
+          "level": 3,
+          "startLine": 36,
+          "endLine": 47,
+          "tokens": 180,
+          "summary": "新增私有字段与只读访问器：",
+          "keywords": [
+            "games/beads/src/entities/grid.ts",
+            "games",
+            "beads",
+            "src",
+            "entities",
+            "grid"
+          ]
+        },
+        {
+          "anchor": "§3.2 `games/beads/src/game/beads-game/snapshot-projection.ts`",
+          "level": 3,
+          "startLine": 48,
+          "endLine": 66,
+          "tokens": 437,
+          "summary": "新增模块级缓存（多实例 / 多测试隔离、GC 安全；脏时原地覆写，热路径零分配）：",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "snapshot",
+            "projection"
+          ]
+        },
+        {
+          "anchor": "§3.3 `games/beads/src/game/beads-game/board-camera-controller.ts`",
+          "level": 3,
+          "startLine": 67,
+          "endLine": 79,
+          "tokens": 550,
+          "summary": "_refreshOffscreenArrow(fit) 单遍合并：",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "board",
+            "camera"
+          ]
+        },
+        {
+          "anchor": "§3.4 数值与色板真源",
+          "level": 3,
+          "startLine": 80,
+          "endLine": 82,
+          "tokens": 29,
+          "summary": "零新增魔法数字、零新增颜色、零改动 systems-index.md §3 冻结常量。",
+          "keywords": [
+            "§3",
+            "systems",
+            "index",
+            "数值与色板真"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 83,
+          "endLine": 106,
+          "tokens": 308,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 85,
+          "endLine": 87,
+          "tokens": 15,
+          "summary": "无（零新增 .ts、零新增 .meta）",
+          "keywords": [
+            "meta",
+            "允许新增"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 88,
+          "endLine": 100,
+          "tokens": 175,
+          "summary": "games/beads/src/entities/grid.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "entities",
+            "grid",
+            "允许修改"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 101,
+          "endLine": 106,
+          "tokens": 100,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 107,
+          "endLine": 113,
+          "tokens": 80,
+          "summary": "❌ 不改 beads-game.ts 或 collectMisplacedGroup",
+          "keywords": [
+            "Out",
+            "Scope",
+            "beads",
+            "game",
+            "collectMisplacedGroup",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 114,
+          "endLine": 131,
+          "tokens": 418,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 正常主路径（缓存命中与收益）",
+          "level": 3,
+          "startLine": 116,
+          "endLine": 119,
+          "tokens": 102,
+          "summary": "WHEN 棋盘未发生写操作时连续调用 game.snapshot（L00016 / L00029）",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "game",
+            "snapshot",
+            "L00016",
+            "L00029"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 单遍箭头优先级等价",
+          "level": 3,
+          "startLine": 120,
+          "endLine": 123,
+          "tokens": 100,
+          "summary": "WHEN 相机放大且 selected >= 0 时，分别处于：① 带内有同色 empty；② 0 空格有屏外挡路豆；③",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "selected",
+            "empty",
+            "单遍箭头优先",
+            "级等价"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 边界 / 失效 / Mock 兼容",
+          "level": 3,
+          "startLine": 124,
+          "endLine": 127,
+          "tokens": 101,
+          "summary": "WHEN 执行 fill / retrieve / setBead（换色）/ clearCell、切换棋盘实例或尺寸、r",
+          "keywords": [
+            "Scenario",
+            "Mock",
+            "WHEN",
+            "fill",
+            "retrieve",
+            "setBead"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 契约与异常回归",
+          "level": 3,
+          "startLine": 128,
+          "endLine": 131,
+          "tokens": 61,
+          "summary": "WHEN 运行 snapshot-shards.test.ts、board-camera.test.ts、ui-gold",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "snapshot",
+            "shards",
+            "test",
+            "board"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-d1-snapshot-nav-perf/tasks.md",
+      "tokens": 1412,
+      "lines": 57,
+      "sha256": "b4c6a45835a3cf3455f71c8bdfd1b1a9d24a079241592fb3ddb64de18f0e0f49",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: Wave D1 · 快照网格脏标与相机单遍导航缓存",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 58,
+          "tokens": 1392,
+          "summary": "关联 Spec：production/specs/beads-refactor-wave-d1-snapshot-nav",
+          "keywords": [
+            "Tasks",
+            "Wave",
+            "Spec",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 279,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 48,
+          "tokens": 989,
+          "summary": "[ ] Task 1: BeadGrid 写版本号与扁平索引读口",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "BeadGrid"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 49,
+          "endLine": 54,
+          "tokens": 23,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 55,
+          "endLine": 58,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-d2-ops-hotspot-perf/checklist.md",
+      "tokens": 654,
+      "lines": 30,
+      "sha256": "48c14bded851ad6a8e13a8e6b717cf3438642046858d42772c580172bbc7b0e3",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: Wave D2 · 选珠剥皮序与批量落子热点去分配/降阶",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 31,
+          "tokens": 630,
+          "summary": "关联：production/specs/beads-refactor-wave-d2-ops-hotspot-perf/",
+          "keywords": [
+            "Checklist",
+            "Wave",
+            "production",
+            "specs",
+            "beads",
+            "refactor"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 9,
+          "tokens": 111,
+          "summary": "[ ] 全部修改严格落在 spec.md §4 硬白名单内（零新增 .ts、零越界文件、零并发 WIP 夹带）",
+          "keywords": [
+            "§4",
+            "spec",
+            "WIP",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与性能纪律）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 15,
+          "tokens": 101,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与性能纪律"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖、基准证据与自动化门禁",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 23,
+          "tokens": 205,
+          "summary": "[ ] 已覆盖 80+ 格不规则大块、大小组交替、重复坐标、anchor 不在 cells、断联残块与 planGrou",
+          "keywords": [
+            "anchor",
+            "cells",
+            "planGrou",
+            "测试覆盖",
+            "基准证据与自",
+            "动化门禁"
+          ]
+        },
+        {
+          "anchor": "§4 镜像同步",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 26,
+          "tokens": 34,
+          "summary": "[ ] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "镜像同步"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 27,
+          "endLine": 31,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-d2-ops-hotspot-perf/spec.md",
+      "tokens": 2488,
+      "lines": 108,
+      "sha256": "f421cb86688e17e248a5d92fa3b1a7c9b731b93a689851cd87b6039b2cd94c33",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Wave D2 · 选珠剥皮序与批量落子热点去分配/降阶 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 109,
+          "tokens": 2466,
+          "summary": "Feature: beads-refactor-wave-d2-ops-hotspot-perf",
+          "keywords": [
+            "Wave",
+            "Spec",
+            "Feature",
+            "beads",
+            "refactor",
+            "wave"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 14,
+          "endLine": 25,
+          "tokens": 396,
+          "summary": "在 HEAD 4f4f90947 实测 [N] Node 端 基线（bench-beads-phase0.mjs --j",
+          "keywords": [
+            "Why",
+            "HEAD",
+            "f4f90947",
+            "Node",
+            "bench",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 32,
+          "tokens": 202,
+          "summary": "games/beads/src/systems/consume-order.ts: 改为模块级 scratch 缓冲 +",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "src",
+            "systems"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 33,
+          "endLine": 64,
+          "tokens": 977,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 `games/beads/src/systems/consume-order.ts`",
+          "level": 3,
+          "startLine": 35,
+          "endLine": 49,
+          "tokens": 618,
+          "summary": "导出签名不变：export interface GroupCell、export function planConsum",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "systems",
+            "consume",
+            "order"
+          ]
+        },
+        {
+          "anchor": "§3.2 `games/beads/src/systems/placement.ts`",
+          "level": 3,
+          "startLine": 50,
+          "endLine": 57,
+          "tokens": 220,
+          "summary": "导出签名不变：judgePlacement、planGroupFill、countEmptyColorRun 签名与返回",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "systems",
+            "placement",
+            "judgePlacement"
+          ]
+        },
+        {
+          "anchor": "§3.3 `games/beads/src/game/beads-game/board-interaction-coordinator.ts`",
+          "level": 3,
+          "startLine": 58,
+          "endLine": 61,
+          "tokens": 65,
+          "summary": "仅在 selectBoardBead（约 L276）：将 cells.some((c) => c.row === pre",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "board",
+            "interaction"
+          ]
+        },
+        {
+          "anchor": "§3.4 数值与色板真源",
+          "level": 3,
+          "startLine": 62,
+          "endLine": 64,
+          "tokens": 21,
+          "summary": "零新增冻结常量、零新增颜色、零规则变动。",
+          "keywords": [
+            "数值与色板真"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 65,
+          "endLine": 88,
+          "tokens": 302,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 67,
+          "endLine": 69,
+          "tokens": 15,
+          "summary": "无（零新增 .ts、零新增 .meta）",
+          "keywords": [
+            "meta",
+            "允许新增"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 70,
+          "endLine": 82,
+          "tokens": 172,
+          "summary": "games/beads/src/systems/consume-order.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "systems",
+            "consume",
+            "order"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 83,
+          "endLine": 88,
+          "tokens": 97,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 89,
+          "endLine": 95,
+          "tokens": 85,
+          "summary": "❌ 不改 entities/grid.ts 或 collectMisplacedGroup（避免与 D1 冲突，且剖析仅",
+          "keywords": [
+            "Out",
+            "Scope",
+            "entities",
+            "grid",
+            "collectMisplacedGroup",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 96,
+          "endLine": 109,
+          "tokens": 286,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 正常主路径（量化提速与零行为变化）",
+          "level": 3,
+          "startLine": 98,
+          "endLine": 101,
+          "tokens": 78,
+          "summary": "WHEN 在 L00016 / L00029 重跑 bench-beads-phase0.mjs --json",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "L00016",
+            "L00029",
+            "bench",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 边界 / scratch 复用零串扰",
+          "level": 3,
+          "startLine": 102,
+          "endLine": 105,
+          "tokens": 113,
+          "summary": "WHEN planConsumeOrder 连续交替调用 80+ 格不规则大块、单格、双格、含重复坐标列表、anchor",
+          "keywords": [
+            "Scenario",
+            "scratch",
+            "WHEN",
+            "planConsumeOrder",
+            "anchor",
+            "边界"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 回归",
+          "level": 3,
+          "startLine": 106,
+          "endLine": 109,
+          "tokens": 55,
+          "summary": "WHEN 运行 consume-order、place-combo、flight-fx、board-tap-router",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "consume",
+            "order",
+            "place",
+            "combo"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-d2-ops-hotspot-perf/tasks.md",
+      "tokens": 1207,
+      "lines": 49,
+      "sha256": "4e83a2099fba71c34c4b8156824b72be103dc2b5c9b8a09eeb55ff4785c85371",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: Wave D2 · 选珠剥皮序与批量落子热点去分配/降阶",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 50,
+          "tokens": 1185,
+          "summary": "关联 Spec：production/specs/beads-refactor-wave-d2-ops-hotspot-",
+          "keywords": [
+            "Tasks",
+            "Wave",
+            "Spec",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 267,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 42,
+          "tokens": 808,
+          "summary": "[ ] Task 1: planConsumeOrder 紧凑 scratch 与邻接表重构",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "planConsumeOrder",
+            "scratch"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 43,
+          "endLine": 46,
+          "tokens": 9,
+          "summary": "Task 3 depends on Task 1, Task 2",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 47,
+          "endLine": 50,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-d3-solver-fx-pool/checklist.md",
+      "tokens": 546,
+      "lines": 29,
+      "sha256": "88da563ec1065c167f749d621a698a060584c394c4185ade213fd7bd58240346",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: Wave D3 · 解环器队列定长池零分配改造",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 30,
+          "tokens": 527,
+          "summary": "关联：production/specs/beads-refactor-wave-d3-solver-fx-pool/sp",
+          "keywords": [
+            "Checklist",
+            "Wave",
+            "production",
+            "specs",
+            "beads",
+            "refactor"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 9,
+          "tokens": 89,
+          "summary": "[ ] 全部修改严格落在 spec.md §4 硬白名单内（零新增 .ts、零越界文件、零并发 WIP 夹带）",
+          "keywords": [
+            "§4",
+            "spec",
+            "WIP",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与性能纪律）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 15,
+          "tokens": 97,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与性能纪律"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 22,
+          "tokens": 133,
+          "summary": "[ ] 已覆盖引用复用（toBe）、满→短残留尾槽/land* 全归 -1、arm([]) 早退不破坏既有态",
+          "keywords": [
+            "toBe",
+            "land",
+            "arm",
+            "测试覆盖与自",
+            "动化门禁"
+          ]
+        },
+        {
+          "anchor": "§4 镜像同步",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 25,
+          "tokens": 34,
+          "summary": "[ ] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "镜像同步"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 30,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-d3-solver-fx-pool/spec.md",
+      "tokens": 1588,
+      "lines": 78,
+      "sha256": "437468982eabf916a26b67060c097d76ba53c8e3a734bdba4906547878fcd737",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Wave D3 · 解环器队列定长池零分配改造 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 79,
+          "tokens": 1571,
+          "summary": "Feature: beads-refactor-wave-d3-solver-fx-pool",
+          "keywords": [
+            "Wave",
+            "Spec",
+            "Feature",
+            "beads",
+            "refactor",
+            "wave"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 14,
+          "endLine": 17,
+          "tokens": 142,
+          "summary": "Wave B4a（WXG-T-1378）已将解环器表现队列抽出至 games/beads/src/game/beads-",
+          "keywords": [
+            "Why",
+            "Wave",
+            "B4a",
+            "WXG",
+            "games",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 22,
+          "tokens": 113,
+          "summary": "games/beads/src/game/beads-game/solver-fx-queue.ts: 构造期预分配 _",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "src",
+            "game"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 40,
+          "tokens": 497,
+          "summary": "公开导出与签名零改动：SolverFxQueue、SolverFxHost、recordSolverLand、Solve",
+          "keywords": [
+            "SolverFxQueue",
+            "SolverFxHost",
+            "recordSolverLand",
+            "Solve",
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 41,
+          "endLine": 59,
+          "tokens": 243,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 43,
+          "endLine": 45,
+          "tokens": 15,
+          "summary": "无（零新增 .ts、零新增 .meta）",
+          "keywords": [
+            "meta",
+            "允许新增"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 46,
+          "endLine": 53,
+          "tokens": 98,
+          "summary": "games/beads/src/game/beads-game/solver-fx-queue.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "solver",
+            "queue"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 54,
+          "endLine": 59,
+          "tokens": 112,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 60,
+          "endLine": 65,
+          "tokens": 46,
+          "summary": "❌ 不改 powerup-coordinator.ts 或 feedback-fx.ts",
+          "keywords": [
+            "Out",
+            "Scope",
+            "powerup",
+            "coordinator",
+            "feedback",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 66,
+          "endLine": 79,
+          "tokens": 321,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 正常主路径（零重分配复用）",
+          "level": 3,
+          "startLine": 68,
+          "endLine": 71,
+          "tokens": 89,
+          "summary": "WHEN 连续多次调用 ctrl.arm(...) 并推进完成",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "ctrl",
+            "arm",
+            "正常主路径",
+            "零重分配复用"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 边界 / 残留清零",
+          "level": 3,
+          "startLine": 72,
+          "endLine": 75,
+          "tokens": 108,
+          "summary": "WHEN 先以满容量 SOLVER_MAX_CELLS 臂化并多次调用 recordSolverLand，再以短列表（如",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "SOLVER_MAX_CELLS",
+            "recordSolverLand",
+            "边界",
+            "残留清零"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 异常 / 作废与回归",
+          "level": 3,
+          "startLine": 76,
+          "endLine": 79,
+          "tokens": 86,
+          "summary": "WHEN 调用 reset() 或在 step() 时处于非 playing 相位，并运行 solver-vfx、pow",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "reset",
+            "step",
+            "playing",
+            "solver"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-d3-solver-fx-pool/tasks.md",
+      "tokens": 880,
+      "lines": 42,
+      "sha256": "2657760ab077478686d28ebee1832e495c0ef46609ea2e9111d9e6ce7be77c8a",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: Wave D3 · 解环器队列定长池零分配改造",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 43,
+          "tokens": 862,
+          "summary": "关联 Spec：production/specs/beads-refactor-wave-d3-solver-fx-po",
+          "keywords": [
+            "Tasks",
+            "Wave",
+            "Spec",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 234,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 34,
+          "tokens": 513,
+          "summary": "[ ] Task 1: SolverFxController 定长池原地复用改造",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "SolverFxController"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 35,
+          "endLine": 39,
+          "tokens": 14,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 40,
+          "endLine": 43,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
             "Fix",
