@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "c8b96c393df68bd65653f0f6cb30df0dfc43d613150d31b8b4739ff24db7255b",
+      "sha256": "ededf143ea57f9ce18dbbe45407a68f2627556358546108b5baa0d409ed34598",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 685243 17967 normal",
+          "summary": "1 production/TASKS-DETAIL.md 685556 17969 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "71cab082cc9b253e2b1e003ed5954da4ffd7b9107eadfcf8381055b16b56309b",
+      "sha256": "a2ad392f6e66ad4164ba3a8dfe01c2b17814f19a1865392721e4403faf6affad",
       "tier": "normal",
       "sections": [
         {
@@ -849,7 +849,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 684 行 / 218166 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 684 行 / 218225 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17967 行 / 685243 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17969 行 / 685556 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17968 · §WXG-T-1400=17868+8 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17970 · §WXG-T-1400=17868+8 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84081,17 +84081,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 685243,
-      "lines": 17967,
-      "sha256": "e9bc5539dab815a0d9566278b69812a382069fe4199d58322a4a4ad6b2b8226e",
+      "tokens": 685556,
+      "lines": 17969,
+      "sha256": "25141a0978bc7ab5c717b47f8271b5f0ce106e07531dd0c3042cd95446567a66",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17968,
-          "tokens": 685227,
+          "endLine": 17970,
+          "tokens": 685539,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -106349,35 +106349,35 @@
           "anchor": "§WXG-T-1410",
           "level": 2,
           "startLine": 17954,
-          "endLine": 17960,
-          "tokens": 256,
-          "summary": "状态：🔄 规划就绪（2026-12-24 · Wave F Batch 4 · 先于 F6 串行）",
+          "endLine": 17961,
+          "tokens": 419,
+          "summary": "状态：✅ 完成（2026-12-24 · 盲审 CONCERNS · 零 P0/P1、1 P2 · 010b82f68 ",
           "keywords": [
             "WXG",
-            "Wave",
-            "Batch"
+            "CONCERNS",
+            "b82f68"
           ]
         },
         {
           "anchor": "§WXG-T-1411",
           "level": 2,
-          "startLine": 17961,
-          "endLine": 17968,
-          "tokens": 242,
-          "summary": "状态：🔄 规划就绪（2026-12-24 · Wave F Batch 4 · F1 闭合后串行）",
+          "startLine": 17962,
+          "endLine": 17970,
+          "tokens": 391,
+          "summary": "状态：✅ 完成（2026-12-24 · 盲审 CONCERNS · 零 P0/P1、1 P2 · b9e5601bf ",
           "keywords": [
             "WXG",
-            "Wave",
-            "Batch"
+            "CONCERNS",
+            "b9e5601bf"
           ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 218166,
+      "tokens": 218225,
       "lines": 684,
-      "sha256": "c8c19f652cbe9717d5e4de1bff5cfcaf2dab798eb922a83f4c96436f99c0293d",
+      "sha256": "60f9192cb8e241df5d4e5a2a2bd812835a272229fea7e1477fdc2eda2b5496b9",
       "tier": "hot",
       "sections": [
         {
@@ -106385,7 +106385,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 685,
-          "tokens": 218158,
+          "tokens": 218216,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -110150,9 +110150,9 @@
     },
     {
       "path": "production/plans/2026-12-21-beads-architecture-refactor-plan.md",
-      "tokens": 11558,
+      "tokens": 11560,
       "lines": 314,
-      "sha256": "7b30426944ee5e179b856ae80946dafaba4bd6b2e866d1b0d815979548f9fb98",
+      "sha256": "172b8734d06af5e2c0269f893f8d1cb018daf618487baa55c5abe7742cce4c42",
       "tier": "normal",
       "sections": [
         {
@@ -110160,7 +110160,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 315,
-          "tokens": 11518,
+          "tokens": 11520,
           "summary": "创建日期：2026-12-21",
           "keywords": [
             "Wave",
@@ -110419,7 +110419,7 @@
           "level": 2,
           "startLine": 213,
           "endLine": 250,
-          "tokens": 1571,
+          "tokens": 1592,
           "summary": "",
           "keywords": [
             "§5.5",
@@ -110451,7 +110451,7 @@
           "level": 3,
           "startLine": 225,
           "endLine": 241,
-          "tokens": 826,
+          "tokens": 848,
           "summary": "Batch 1 F0 WXG-T-1400 guardrail check-architecture.mjs 补 R-7",
           "keywords": [
             "Wave",
@@ -110540,7 +110540,7 @@
           "level": 2,
           "startLine": 290,
           "endLine": 315,
-          "tokens": 476,
+          "tokens": 463,
           "summary": "",
           "keywords": [
             "§8",
@@ -174268,17 +174268,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f1-tuning-barrel-decouple/checklist.md",
-      "tokens": 1303,
-      "lines": 46,
-      "sha256": "3a44c9dee2d7bdf29beb37655d539ea8764c1d85d699b6b3642ece5ccf3bf0cd",
+      "tokens": 1587,
+      "lines": 52,
+      "sha256": "1025988fe20b9d5eb3cdd6800d0604da83b3994500f9cd05cac08019c89f9b04",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Wave F1 · `config/tuning.ts` barrel 去耦与扇入棘轮",
           "level": 1,
           "startLine": 1,
-          "endLine": 47,
-          "tokens": 1283,
+          "endLine": 53,
+          "tokens": 1567,
           "summary": "关联：production/specs/beads-refactor-wave-f1-tuning-barrel-dec",
           "keywords": [
             "config/tuning.ts",
@@ -174371,7 +174371,7 @@
           "startLine": 43,
           "endLine": 47,
           "tokens": 89,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -174379,6 +174379,18 @@
             "DETAIL",
             "WXG",
             "收尾闭环"
+          ]
+        },
+        {
+          "anchor": "§6 盲审结论（2026-12-24）",
+          "level": 2,
+          "startLine": 48,
+          "endLine": 53,
+          "tokens": 274,
+          "summary": "总体结论：CONCERNS（零 P0/P1）。",
+          "keywords": [
+            "CONCERNS",
+            "盲审结论"
           ]
         }
       ]
@@ -178754,17 +178766,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f6-slice-guardrail-closeout/checklist.md",
-      "tokens": 2323,
-      "lines": 104,
-      "sha256": "7fc16aa3c90653117fea65bc14de656b6c10fb76d34f554ea18f42e3bf3d85c6",
+      "tokens": 2587,
+      "lines": 110,
+      "sha256": "905b625cb97cb7034b03dd22eb5df18b5141ef4f5ae10eaf057f6972cc54a5fb",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Wave F6 · 切片目录扩编与体量棘轮收紧",
           "level": 1,
           "startLine": 1,
-          "endLine": 105,
-          "tokens": 2304,
+          "endLine": 111,
+          "tokens": 2568,
           "summary": "关联：production/specs/beads-refactor-wave-f6-slice-guardrail-c",
           "keywords": [
             "Checklist",
@@ -178891,7 +178903,7 @@
           "startLine": 95,
           "endLine": 99,
           "tokens": 89,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -178915,6 +178927,18 @@
             "files",
             "施工登记",
             "供盲审"
+          ]
+        },
+        {
+          "anchor": "§9 盲审结论（2026-12-24）",
+          "level": 2,
+          "startLine": 106,
+          "endLine": 111,
+          "tokens": 254,
+          "summary": "总体结论：CONCERNS（零 P0/P1）。",
+          "keywords": [
+            "CONCERNS",
+            "盲审结论"
           ]
         }
       ]

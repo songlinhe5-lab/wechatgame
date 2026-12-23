@@ -41,6 +41,12 @@
 - [x] 未改 UI 几何/颜色；`ui-golden` 零漂移（由全量门禁 `test` / `harness:smoke` 覆盖，全绿）
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1410` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1410` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1410` 完成状态与实测摘要
+- [x] `pnpm run kb:sync -- --task=WXG-T-1410` 已执行并记录沉淀统计
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
+
+## 6. 盲审结论（2026-12-24）
+- **总体结论**：CONCERNS（零 P0/P1）。
+- **审阅范围**：施工提交 `010b82f68`；对照签发 Base `c50b1e54c`。工作树干净。
+- **复测**：官方 `tuningBarrelFanIn.count = 2`、`runtimeCount = 2`；剩余 importer 为 `index.ts` 与 `view/play-page/draw-powerup-band.ts`。宿主已退出 barrel。`draw-powerup-band.ts` 官方行数 498 / 6,513 tok；直连需 7 个叶子、净增 6 行会到 504，超过未登记文件的 500 行上限，保留 barrel 符合边界条款。`arch-baseline.json` 仅新增 `tuningBarrelMaxFanIn: 40`。`--selftest` **PASS=89** 起算后现树 **PASS=100 FAIL=0**（含 F6 新增用例）。`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**。
+- **P2-1**：`systems/flow-modifiers.ts` 仍 `import type { GridLayout } from '../config/tuning/board.js'`。`GridLayout` 声明在 `board-camera.ts`。该行在 F1 开工前已存在，本单只改写 barrel 行，未把它改到叶子。不阻断。

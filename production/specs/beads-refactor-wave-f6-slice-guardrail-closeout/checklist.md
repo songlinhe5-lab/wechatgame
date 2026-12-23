@@ -93,12 +93,18 @@
 - [x] 不适用（本单零业务与零渲染改动）
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1411` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1411` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1411` 完成状态与实测摘要
+- [x] `pnpm run kb:sync -- --task=WXG-T-1411` 已执行并记录沉淀统计
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
 
 ## 8. 施工登记（供盲审 / 规划端追认）
 - **白名单外只报不修（K-243）**：开工前工作树曾见 `ctx/BUDGET.md`、`ctx/hot-files.md`、`ctx/index.json`、`production/BACKLOG.md`、`production/TASKS.md`、`production/specs/beads-refactor-wave-f5b-beads-shell-wiring-split/checklist.md` 处于暂存或未暂存状态；期间他轨落 `146b3065c` + `bef774b9e` 两笔 docs 提交后工作树自然干净。本单最终提交仅含 §4 白名单四件，`git diff --cached --stat` 已核对（K-045）。
 - **规划文件与 Track 5**：`production/plans/2026-12-21-beads-architecture-refactor-plan.md` 未移动；未新建 `production/archive/` 条目；未把 `[R]` 腿移交 Track 5（对应 §5 用户拍板 3、4）。
 - **`tuningBarrelMaxFanIn`**：F1 已写入 `40`，本单保持原值（对应 §3.3 尾）。
 - **selftest 结构断言**：`7 / 10 / 42 / 40 / 500/7500 / version=1` 六个精确相等断言全部维持；未改成 `>`；新增 11 条 F6 用例（8 同级 + 3 反引宿主），FAIL=0。
+
+## 9. 盲审结论（2026-12-24）
+- **总体结论**：CONCERNS（零 P0/P1）。
+- **审阅范围**：施工提交 `b9e5601bf`。白名单四件 + 钩子 `ctx/index.json`。`games/**` 零改动。
+- **复测**：`BEADS_SLICE_DIRS` 17 项；`BEADS_SLICE_HOSTS` 14 条，嵌套前缀在短前缀之前。8 个新目录复扫仅 type-only 同级边，零 runtime 同级、零反引宿主。42 条棘轮与现树官方行数/tok **逐键相等、零余量、零超限**。`tuningBarrelMaxFanIn` 仍为 40。`beads-game.ts` 官方 2,125L / 33,017 tok，仍留拆分候选。规划文件未移动。`--selftest` **PASS=100 FAIL=0**。`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**。
+- **P2-1**：开工时 `WXG-T-1410` 台账仍写「规划就绪」，F1 盲审尚未落笔。代码提交顺序已是先 `010b82f68` 后 `b9e5601bf`，共享守卫文件没有并行改写。不阻断。

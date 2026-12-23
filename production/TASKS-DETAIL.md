@@ -17953,15 +17953,17 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1410
 
-- **状态**：🔄 规划就绪（2026-12-24 · Wave F Batch 4 · 先于 F6 串行）
+- **状态**：✅ 完成（2026-12-24 · 盲审 CONCERNS · 零 P0/P1、1 P2 · `010b82f68` · Wave F Batch 4）
 - **目标与范围**：将 `games/beads/src` 对 `config/tuning.ts` barrel 的官方扇入从签发复测 **140** 降到 **≤40**（规划旧值 144 作废，`K-051`）；`beads-game.ts` L71/L73 必须退出 barrel；新增 `tuningBarrelMaxFanIn: 40` 守卫。测试与工具脚本可继续走 barrel。**零改测试**（**Base Commit `c50b1e54c2f1375f3711d5a6f327fa2031ddfc44`**）。
 - **交接资产**：`production/specs/beads-refactor-wave-f1-tuning-barrel-decouple/{spec,tasks,checklist}.md`。
 - **关键防坑**：计数只认 `analyze-beads-arch --json` 的 `tuningBarrelFanIn.count`；符号必须落到声明叶子文件；直连若会突破既有 `fileRatchets` 可留在剩余 ≤40 名额，禁止放宽棘轮；不改 `BEADS_SLICE_*`（属 F6）；不启动 `beads-game.ts` `<1,000L`。
+- **完成交付（2026-12-24 · 盲审 CONCERNS）**：施工 `010b82f68`。官方扇入 **140→2**（`index.ts` + `draw-powerup-band.ts`）；宿主已退出 barrel；基线仅新增 `tuningBarrelMaxFanIn: 40`。`draw-powerup-band.ts` 498L，直连会到 504L 超过 500 上限，保留 barrel 符合边界条款。P2-1：`flow-modifiers.ts` 开工前已有的 `GridLayout` 仍从 `board.js` 引入。零改测试，`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**。`kb:sync` 活跃 267 / 新补号 0 / 归档 0 / nextId 271；写入：无。
 
 ## WXG-T-1411
 
-- **状态**：🔄 规划就绪（2026-12-24 · Wave F Batch 4 · F1 闭合后串行）
+- **状态**：✅ 完成（2026-12-24 · 盲审 CONCERNS · 零 P0/P1、1 P2 · `b9e5601bf` · Wave F Batch 4）
 - **目标与范围**：扩编 `BEADS_SLICE_DIRS`/`BEADS_SLICE_HOSTS`（9→17 目录）并收紧 42 条体量棘轮到开工实测；同步 `--selftest` 精确计数。2026-12-24 拍板：**不**宣称 beads 千行候选清零，**不**归档规划，**不**移交 Track 5。**零改业务源码**（签发 Base Commit `c50b1e54c2f1375f3711d5a6f327fa2031ddfc44`；开工以 F1 闭合后 HEAD 复测）。
 - **交接资产**：`production/specs/beads-refactor-wave-f6-slice-guardrail-closeout/{spec,tasks,checklist}.md`。
 - **关键防坑**：必须等 F1 闭合；棘轮不得抄签发快照（F1 可能增加 import 行）；`beads-game.ts` 仍留拆分候选属预期；发现反引宿主则停工，不改业务源码。
+- **完成交付（2026-12-24 · 盲审 CONCERNS）**：施工 `b9e5601bf`。切片目录 **9→17**，HOSTS 补 8 条且嵌套前缀在前。42 条棘轮与现树实测逐键相等。`beads-game.ts` 官方 **2,125L / 33,017 tok**，仍留拆分候选。规划未归档。P2-1：F6 开工时 F1 台账尚未盲审闭合，但代码提交已先 F1 后 F6。`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**。`kb:sync` 活跃 267 / 新补号 0 / 归档 0 / nextId 271；写入：无。
 
