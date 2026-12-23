@@ -6,12 +6,12 @@
 - [x] 全部新增与修改严格落在 `spec.md §4` 硬白名单内（7 装配器 + 宿主 + 镜像 `.ts` + `tasks/checklist.md`）；未生成 / 暂存任何 `.meta`（`cocos/assets/.../wiring/*.meta` 为编辑器自动产生，未入库）
 - [x] **上下文读取预算声明**已列明（≈ 28k tok，分段读构造区）
 - [x] **零修改 `games/beads/tests/**`**；`BeadsGame` 公共成员与构造签名 100% 向后兼容
-- [x] 宿主 **2,116L / 32,889 tok**（≤2,120L / ≤35,000 tok）；构造函数 **84L**（L682–L765，≤120L）；未把 `<1,000L` 当作本单门禁
+- [x] 宿主 **2,115L（`wc -l`）/ 2,116L（`check:split-candidates` 计法，含末尾空行）/ 32,911 tok**（两口径均 ≤2,120L / ≤35,000 tok）；构造函数 **83L**（L682–L764，≤120L）；未把 `<1,000L` 当作本单门禁
 - [x] 7 装配器均 ≤ §3.1 上限（实测行 / tok）：`rank-snapshot-wiring.ts` 324L / 4,347（限 430 / 6,300）；`core-systems-wiring.ts` 407L / 5,714（限 430 / 6,300）；`input-powerup-crash-wiring.ts` 213L / 2,586（限 260 / 3,600）；`flow-panels-hosts.ts` 284L / 4,320（限 330 / 5,200）；`board-step-hosts.ts` 285L / 4,380（限 340 / 5,400）；`boot-state-hosts.ts` 249L / 5,668（限 300 / 6,800）；`lifecycle-progression-hosts.ts` 149L / 3,075（限 200 / 3,800）；**无超限细分**
-- [x] 各装配器自声明窄接口；构造内唯一新增 `as unknown as`（宿主 L689 `const w = this as unknown as BeadsGameWiring;`）；既有 `_emit` 的 `as unknown as` 原样保留（宿主 L2040，未改）
+- [x] 各装配器自声明窄接口；构造内唯一新增 `as unknown as`（宿主 L688 `const w = this as unknown as BeadsGameWiring;`）；既有 `_emit` 的 `as unknown as` 原样保留（宿主 L2039，未改）
 - [x] 装配器只返回对象、零互引、零反引宿主、零新增 barrel、零 view runtime 边；tuning 全部直连 `../../../config/tuning/<子件>.js`
 - [x] §3.3 静态门字符串仍只在宿主原位置（`levelIdentityKeys(` 2 处、`lastPlayedKey:` 2 处；wiring 内零命中）
-- [x] **偏差登记（用户 2026-12-23 拍板）**：构造装配体迁出后，仅被 wiring 窄接口引用的私有成员类内读点归零，触发 `noUnusedLocals` 226 处 TS6133；按用户裁定于宿主新增编译期引用锚 `private static __f5aWiringAnchor(g: BeadsGame)`（`#region f5a-wiring-anchor`，238 个成员，永不调用；构造内 `void BeadsGame.__f5aWiringAnchor;` 仅作已用标记）。未改字段可见性（保 `private`）、未改 tsconfig
+- [x] **偏差登记（待规划端追认）**：构造装配体迁出后，仅被 wiring 窄接口引用的私有成员类内读点归零，触发 `noUnusedLocals` 226 处 TS6133；执行端于 2026-12-23 Trae 会话 `AskUserQuestion` 提问「宿主 226 个 TS6133（私有成员仅被 wiring 窄接口引用）如何解？」，用户选择「编译期锚点方法（推荐）」（选项说明：新增仅编译期引用锚、永不调用、零运行时足迹、保 `private`、不碰 §5，需在 checklist §1 登记理由供盲审）。据此在宿主新增 `private static __f5aWiringAnchor(g: BeadsGame)`（`#region f5a-wiring-anchor`，238 个成员，永不调用；锚声明前置 `// @ts-ignore TS6133` 抑制本锚自身零调用告警）。构造函数仅保留规格允许的唯一 `as unknown as`，无其他新增语句。未改字段可见性（保 `private`）、未改 tsconfig。spec §3.2 正文尚未追记本锚，待规划端/盲审追认
 
 ## 2. 工程红线（L1–L5 与热路径零分配）
 - [x] L1：未手工编辑、伪造或暂存 `.scene` / `.prefab` / `.meta`

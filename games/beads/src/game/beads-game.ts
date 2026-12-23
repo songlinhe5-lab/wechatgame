@@ -685,7 +685,6 @@ export class BeadsGame {
     // EP12-S8：默认肤 tokens 直引 DEFAULT_PALETTE ⇒ 不传 options.palette 时渲染逐字节不变。
     this.palette = options.palette ?? DEFAULT_SKIN.tokens;
     // F5a：构造装配体已迁出 `beads-game/wiring/`；唯一一处类型擦除（窄接口交集）。
-    void BeadsGame.__f5aWiringAnchor; // 仅编译期引用锚，零调用
     const w = this as unknown as BeadsGameWiring;
     this._rankPanel = new RankPanel(buildRankPanelOptions(w));
     this._saveKey = options.saveKey ?? SAVE_KEY;
@@ -2069,7 +2068,8 @@ export class BeadsGame {
   // #region f5a-wiring-anchor F5a 编译期引用锚（WXG-T-1408）
   // 锚永不调用：构造装配体迁出 `beads-game/wiring/` 后，仅被窄宿主接口引用的私有成员
   // 类内读点归零 ⇒ noUnusedLocals 误报；本锚补编译期读点，纯属性 / 函数引用零副作用
-  //（⛔ 不执行任何方法体）。由构造函数 `void BeadsGame.__f5aWiringAnchor;` 标记已用。
+  //（⛔ 不执行任何方法体）。下一行抑制本锚自身的「私有静态成员本类零调用」告警。
+  // @ts-ignore TS6133 —— 仅编译期锚，无运行时调用（Cocos strict:false 下该抑制为无害空操作）
   private static __f5aWiringAnchor(g: BeadsGame): readonly unknown[] {
     return [
       g._abandoned, g._adKind, g._advanceAfterClear, g._applyPanelAction, g._apprenticeFlowHandedOff, g._apprenticeFlowSeal, g._armDeniedFx, g._armDirectFillHintForColor,

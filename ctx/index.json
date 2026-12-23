@@ -177209,9 +177209,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f5a-beads-game-wiring-split/checklist.md",
-      "tokens": 1371,
+      "tokens": 1552,
       "lines": 40,
-      "sha256": "1b40b653a44f7a60823e7b65b1b79547cf7cd1e859260f1a59091cd21f265a90",
+      "sha256": "36088ca9d73b0559cfbc5a93fdc10ff990bdf264c6063b10b31719c845ce9f9d",
       "tier": "normal",
       "sections": [
         {
@@ -177219,7 +177219,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 41,
-          "tokens": 1346,
+          "tokens": 1527,
           "summary": "关联：production/specs/beads-refactor-wave-f5a-beads-game-wirin",
           "keywords": [
             "game/beads-game.ts",
@@ -177235,7 +177235,7 @@
           "level": 2,
           "startLine": 5,
           "endLine": 15,
-          "tokens": 608,
+          "tokens": 789,
           "summary": "[x] 全部新增与修改严格落在 spec.md §4 硬白名单内（7 装配器 + 宿主 + 镜像 .ts + tasks",
           "keywords": [
             "§4",
