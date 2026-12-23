@@ -4,6 +4,7 @@
 
 ## 1. 契约与白名单
 - [ ] 全部新增与修改文件严格落在 `spec.md §4` 白名单内（无越界修改、无夹带并发未提交改动）
+- [ ] `spec.md` 文首含「上下文读取预算声明」（必读文件 tok 估算；>60k 已标 `#region` / 行区间分段读）
 - [ ] 导出类、函数签名、枚举、常量与 `spec.md §3` 完全一致
 - [ ] 未触碰 `spec.md §5` 列明的任何 Out of Scope 事项
 
@@ -15,6 +16,8 @@
 
 ## 3. 测试覆盖与自动化门禁
 - [ ] 测试文件真实断言了正常路径、空状态、越界索引/极端数据与异常态（未削弱既有断言）
+- [ ] 新增单测遵循「1 域模块 ↔ 1 聚焦测试文件（≤400L）」，未向千行大测堆砌
+- [ ] `games/beads/src` 新增/迁出切片文件直连 `config/tuning/<subfile>.js`，无新增 `config/tuning.js` barrel 导入
 - [ ] `pnpm run typecheck` 通过
 - [ ] `pnpm run check:arch` 与 `pnpm run check:es5spread` 通过
 - [ ] `pnpm run check:frozen-values`、`pnpm run check:links`、`pnpm run check:tasks` 通过

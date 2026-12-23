@@ -9,6 +9,15 @@
  * clock 注入：`GameServices.platform` 只有 `PlatformInfo`（无 wallClock），framework 不动。
  * 扣心（systems-index §3.14）三处：{@link init} 开局 / {@link startGame} / play 的
  *   `canStartRun` 闸门；0 心拒绝 → 广告位（§3.11）→ `grantAdHearts` 后重放；冲刺不设门。
+ * 模块地图（WXG-T-1400 · Wave F0；`beads-shell/` 七个协作器，Wave C4 自本壳剥离，宿主一律经
+ *   `*CoordinatorHost` 接口单向注入，各模块⛔反引宿主、⛔同级互引，保 `cycles = 0`）：
+ *   - replay-coordinator.ts                 回放页域（`tick(dt)` 五步顺序对齐原 `update()` 回放段）。
+ *   - meta-action-coordinator.ts            元动作分发域。
+ *   - gallery-daily-coordinator.ts          展厅 / 每日挑战 / 备料单 / 印章 / 分享与海报页域。
+ *   - menu-input-view-coordinator.ts        菜单输入与视图数据域（原 `#region menu-input-view`）。
+ *   - menu-start-coordinator.ts             菜单开局与体力门域（原 `#region menu-start-stamina`）。
+ *   - progressive-transition-coordinator.ts 渐进装配 / 回厅通知 / 菜单过渡与导入域。
+ *   - shell-init-coordinator.ts             初始化装配域（原 `init(services)` 装配体 + 调试重置）。
  */
 
 import type { Game, GameServices, ModalPhase, RenderModelBuilder } from '@wxgame/framework';

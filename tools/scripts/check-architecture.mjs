@@ -24,6 +24,10 @@
  *       R-1  same-directory sibling imports forbidden beyond registered legacy edges
  *       R-1  config/entities/systems must not reach game/ui/view beyond registered legacy edges
  *       R-7  dual-dimension size ratchet (lines + estimated tokens, shrink-only)
+ *   Wave F0 (WXG-T-1400; beads only):
+ *       R-7-long-function  functions/methods/constructors spanning > 120 lines are reported as
+ *                          ONE aggregate WARN (observe-only, never FAIL, never enters violations);
+ *                          generated payload files are exempt. Splitting itself is Wave F2–F5 work.
  *
  * Usage:
  *   node tools/scripts/check-architecture.mjs [--json] [--strict-scenes] [--selftest]
@@ -39,6 +43,8 @@ import { join, relative, basename, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 // `K-003` 同口径：体量棘轮的 token 维度必须复用常驻上下文估算器，⛔ 另写第二套公式。
 import { estimateTokens } from './lib/context-tokens.mjs';
+// Wave F0（WXG-T-1400）：R-7-long-function 需按 AST 判定函数行跨度（全量 242 文件实测 ≈228ms，不拖慢 verify）。
+import ts from 'typescript';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const SKIP_DIRS = new Set(['node_modules', '.git', 'coverage', 'dist', 'build', 'library', 'temp', 'local', '.workbuddy']);
@@ -656,6 +662,38 @@ function sizeRatchetViolations(files, baseline) {
   return out;
 }
 
+/**
+ * R-7-long-function（Wave F0 · WXG-T-1400，spec §3.1）：AST 判定带体函数的行跨度 > maxLines。
+ * 纯函数供生产扫描与 `--selftest` 共用（K-089：判据与被测面同源，⛔ 两套逻辑各写各的）；
+ * 生成载荷（baseline.generatedPayloads.files）整体跳过 —— 豆面数据文件天然超长。
+ * 返回值只喂 1 条汇总 WARN（仅观察不阻断），⛔ 不得进 violations。
+ */
+function longFunctionViolations(files, baseline, maxLines = 120) {
+  const out = [];
+  const gen = new Set(baseline.generatedPayloads.files);
+  for (const entry of files) {
+    if (gen.has(entry.file)) continue;
+    const sf = ts.createSourceFile(entry.file, entry.src, ts.ScriptTarget.Latest, false);
+    const visit = (node) => {
+      if (
+        (ts.isFunctionDeclaration(node) || ts.isMethodDeclaration(node) || ts.isConstructorDeclaration(node)) &&
+        node.body
+      ) {
+        const startLine = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
+        const endLine = sf.getLineAndCharacterOfPosition(node.getEnd()).line + 1;
+        const lines = endLine - startLine + 1;
+        if (lines > maxLines) {
+          const name = ts.isConstructorDeclaration(node) ? 'constructor' : (node.name?.getText(sf) ?? '(anon)');
+          out.push({ rule: 'R-7-long-function', file: entry.file, line: startLine, name, lines });
+        }
+      }
+      node.forEachChild(visit);
+    };
+    visit(sf);
+  }
+  return out;
+}
+
 /** §20/L6 negative samples: every rule must fire, every registered exception must pass. */
 function runSelftest() {
   const cases = [
@@ -960,6 +998,12 @@ function runSelftest() {
     { fn: sizeRatchetViolations, name: 'R-7 棘轮内文件放行', files: [{ file: 'game/__probe__.ts', src: 'x\n'.repeat(5) }], want: null },
     { fn: sizeRatchetViolations, name: 'R-7 超棘轮上限被拦', files: [{ file: 'game/__probe__.ts', src: 'x\n'.repeat(11) }], want: 'R-7-size-ratchet' },
     { fn: sizeRatchetViolations, name: 'R-7 生成载荷跳过体量棘轮', files: [{ file: 'config/levels-data.ts', src: Array.from({ length: 20000 }, () => 'const l = 1;').join('\n') }], want: null },
+    // R-7-long-function（Wave F0 · WXG-T-1400 · spec §3.1）：边界放行 / 函数命中 / 方法+构造器命中 / 生成载荷豁免。
+    // K-144：函数声明与方法·构造器是两条不同 AST 判定腿，各配一例；120/121 成对锁 `>` 边界（K-089 反事实敏感）。
+    { fn: longFunctionViolations, name: 'R-7-long 恰 120L 函数放行', files: [{ file: 'game/edge.ts', src: ['function f() {', ...Array.from({ length: 118 }, () => '  const a = 1;'), '}'].join('\n') }], want: null },
+    { fn: longFunctionViolations, name: 'R-7-long 121L 函数命中', files: [{ file: 'game/over.ts', src: ['function f() {', ...Array.from({ length: 119 }, () => '  const a = 1;'), '}'].join('\n') }], want: 'R-7-long-function' },
+    { fn: longFunctionViolations, name: 'R-7-long 方法/构造器 >120L 命中', files: [{ file: 'game/klass.ts', src: ['class K {', '  constructor() {', ...Array.from({ length: 120 }, () => '    const a = 1;'), '  }', '  m() {', ...Array.from({ length: 120 }, () => '    const a = 1;'), '  }', '}'].join('\n') }], want: 'R-7-long-function' },
+    { fn: longFunctionViolations, name: 'R-7-long 生成载荷即使超长亦跳过', files: [{ file: 'config/levels-data.ts', src: ['function f() {', ...Array.from({ length: 300 }, () => '  const a = 1;'), '}'].join('\n') }], want: null },
   ];
   for (const c of e1Cases) {
     const got = c.fn(c.files, e1b).map((v) => v.rule);
@@ -1161,6 +1205,17 @@ if (existsDir(beadsSrc)) {
       if (!liveEdges.has(key)) {
         warn('R-1-legacy-stale', join(beadsSrc, key.split(' -> ')[0]), 0, `存量豁免边已消失：${key} —— 请从 arch-baseline.json 删除该条`);
       }
+    }
+    // Wave F0（WXG-T-1400 · 重构规划 §6.2 第 5 条）：>120 行函数仅汇总 1 条 WARN（仿 L1 风格，
+    // 不刷屏 verify）；⛔ 不报 FAIL、⛔ 不进 violations —— 拆分由 F2–F5 负责，--json 结构不变。
+    const longFnHits = longFunctionViolations(dependencyFiles, e1Baseline);
+    if (longFnHits.length > 0) {
+      const top5 = [...longFnHits]
+        .sort((a, b) => b.lines - a.lines)
+        .slice(0, 5)
+        .map((h) => `${h.file}:${h.line} ${h.name}(${h.lines}L)`)
+        .join(' | ');
+      warn('R-7-long-function', beadsSrc, 0, `检测到 ${longFnHits.length} 个 >120 行函数（仅观察不阻断）；Top 5: ${top5}`);
     }
     beadsGuardrailSummary = {
       files: dependencyFiles.length,

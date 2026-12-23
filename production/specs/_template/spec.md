@@ -9,6 +9,7 @@
   - `games/<game>/design/gdd/systems-index.md §3`（冻结常量唯一真源）
   - `docs/architecture/...`（相关 ADR / 控制清单）
   - `knowledge/lessons/<tag>.md`（命中条目：`K-0NN`）
+- **上下文读取预算声明**：`<文件>`（≈ Nk tok）+ … ≈ **总 Nk tok**（必读文件逐项估算；>60k 须标 `#region` / 行区间分段读）
 
 ## 1. Why
 
@@ -28,6 +29,7 @@
 - **数值与色板真源**：
   - 常量引用：`<CONST_NAME>`（来源：`systems-index.md §3` / `config/tuning/...`）
   - 色板引用：`<PALETTE_KEY>`（来源：`view/palette.ts`，禁止新增裸 hex）
+- **测试与切片契约**（`WXG-T-1400` 固化）：新增单测遵循「1 域模块 ↔ 1 聚焦测试文件（≤400L）」；`games/beads/src` 新增/迁出切片文件直连 `config/tuning/<subfile>.js`，⛔ 新增 `config/tuning.js` barrel 导入。
 
 ## 4. 文件变更白名单（Hard Whitelist）
 

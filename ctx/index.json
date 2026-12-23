@@ -82385,17 +82385,17 @@
     },
     {
       "path": "my-skills/wxgame-handoff-plan/SKILL.md",
-      "tokens": 1366,
-      "lines": 53,
-      "sha256": "be4342166cef416148b711843e54d33cf2faa587f1555ead04813447853d4c09",
+      "tokens": 1505,
+      "lines": 55,
+      "sha256": "5f243bfea1eef3d61a2a5512159a4006a68aebf979a4b27fbae2d1b8a9658ed1",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§跨 IDE 协同规划法（Plan · Neon）",
           "level": 1,
           "startLine": 6,
-          "endLine": 54,
-          "tokens": 1256,
+          "endLine": 56,
+          "tokens": 1396,
           "summary": "身份定位：只规划与锁定契约，不越界写业务代码。把模糊需求收敛成可验证、带硬白名单与基线锚点的 production/sp",
           "keywords": [
             "IDE",
@@ -82453,8 +82453,8 @@
           "anchor": "§Step 3: 落盘交接包（`production/specs/<feature>/`）",
           "level": 2,
           "startLine": 31,
-          "endLine": 47,
-          "tokens": 544,
+          "endLine": 49,
+          "tokens": 683,
           "summary": "以 production/specs/_template/{spec,tasks,checklist}.md 为模板创建",
           "keywords": [
             "production/specs/<feature>/",
@@ -82468,8 +82468,8 @@
         {
           "anchor": "§Step 4: 输出交接卡",
           "level": 2,
-          "startLine": 48,
-          "endLine": 54,
+          "startLine": 50,
+          "endLine": 56,
           "tokens": 71,
           "summary": "向用户汇报：",
           "keywords": [
@@ -127522,17 +127522,17 @@
     },
     {
       "path": "production/specs/_template/checklist.md",
-      "tokens": 617,
-      "lines": 31,
-      "sha256": "81655d097eae07dbca4f7274c67e4a558a9c7b6d293bdf04b2e02af2b7a40077",
+      "tokens": 728,
+      "lines": 34,
+      "sha256": "1770646049c4c2b268b62a60dd71ce9bf1ec5b072a404b93e628e49af3b62061",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: <Feature Title>",
           "level": 1,
           "startLine": 1,
-          "endLine": 32,
-          "tokens": 610,
+          "endLine": 35,
+          "tokens": 721,
           "summary": "关联：production/specs/<feature>/spec.md ｜ tasks.md ｜ Task ID：W",
           "keywords": [
             "Checklist",
@@ -127547,8 +127547,8 @@
           "anchor": "§1 契约与白名单",
           "level": 2,
           "startLine": 5,
-          "endLine": 9,
-          "tokens": 84,
+          "endLine": 10,
+          "tokens": 125,
           "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带并发未提交改动）",
           "keywords": [
             "§4",
@@ -127559,8 +127559,8 @@
         {
           "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
           "level": 2,
-          "startLine": 10,
-          "endLine": 15,
+          "startLine": 11,
+          "endLine": 16,
           "tokens": 139,
           "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
@@ -127575,9 +127575,9 @@
         {
           "anchor": "§3 测试覆盖与自动化门禁",
           "level": 2,
-          "startLine": 16,
-          "endLine": 23,
-          "tokens": 137,
+          "startLine": 17,
+          "endLine": 26,
+          "tokens": 207,
           "summary": "[ ] 测试文件真实断言了正常路径、空状态、越界索引/极端数据与异常态（未削弱既有断言）",
           "keywords": [
             "测试覆盖与自",
@@ -127587,8 +127587,8 @@
         {
           "anchor": "§4 视觉 / 金样本 / 框架镜像（如涉及）",
           "level": 2,
-          "startLine": 24,
-          "endLine": 27,
+          "startLine": 27,
+          "endLine": 30,
           "tokens": 68,
           "summary": "[ ] 若改动 packages/framework/src/：已执行 pnpm run framework:sync ",
           "keywords": [
@@ -127603,8 +127603,8 @@
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 28,
-          "endLine": 32,
+          "startLine": 31,
+          "endLine": 35,
           "tokens": 89,
           "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
@@ -127620,17 +127620,17 @@
     },
     {
       "path": "production/specs/_template/spec.md",
-      "tokens": 724,
-      "lines": 68,
-      "sha256": "e980aa3b4d5e49e9571e10076e4e0d40037bf9909e9f4331cbc653cd093c7171",
+      "tokens": 848,
+      "lines": 70,
+      "sha256": "d0215e86d27192162da01023b977020adeb5beb7c3e870fde6e9eaee118113ea",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§<Feature Title> Spec",
           "level": 1,
           "startLine": 1,
-          "endLine": 69,
-          "tokens": 718,
+          "endLine": 71,
+          "tokens": 842,
           "summary": "Feature: <feature-slug>",
           "keywords": [
             "Feature",
@@ -127643,8 +127643,8 @@
         {
           "anchor": "§1 Why",
           "level": 2,
-          "startLine": 13,
-          "endLine": 16,
+          "startLine": 14,
+          "endLine": 17,
           "tokens": 19,
           "summary": "<一句话说明背景、问题与本次交付目标。>",
           "keywords": [
@@ -127654,8 +127654,8 @@
         {
           "anchor": "§2 What Changes",
           "level": 2,
-          "startLine": 17,
-          "endLine": 21,
+          "startLine": 18,
+          "endLine": 22,
           "tokens": 37,
           "summary": "<file-or-module>: <简述变更内容与职责>",
           "keywords": [
@@ -127668,9 +127668,9 @@
         {
           "anchor": "§3 接口、数据与数值契约",
           "level": 2,
-          "startLine": 22,
-          "endLine": 31,
-          "tokens": 140,
+          "startLine": 23,
+          "endLine": 33,
+          "tokens": 216,
           "summary": "所有导出类型、函数签名、枚举值与常量须在此锁定；数值一律引用 systems-index.md §3 或配置真源，禁止引",
           "keywords": [
             "§3",
@@ -127683,8 +127683,8 @@
         {
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
-          "startLine": 32,
-          "endLine": 48,
+          "startLine": 34,
+          "endLine": 50,
           "tokens": 167,
           "summary": "执行端仅允许新增或修改以下列明路径；任何未列入文件均视为越界。",
           "keywords": [
@@ -127696,8 +127696,8 @@
         {
           "anchor": "§允许新增",
           "level": 3,
-          "startLine": 36,
-          "endLine": 38,
+          "startLine": 38,
+          "endLine": 40,
           "tokens": 7,
           "summary": "<path/to/new-file.ts>",
           "keywords": [
@@ -127710,8 +127710,8 @@
         {
           "anchor": "§允许修改",
           "level": 3,
-          "startLine": 39,
-          "endLine": 43,
+          "startLine": 41,
+          "endLine": 45,
           "tokens": 29,
           "summary": "<path/to/existing-file.ts>",
           "keywords": [
@@ -127724,8 +127724,8 @@
         {
           "anchor": "§明确禁止触碰",
           "level": 3,
-          "startLine": 44,
-          "endLine": 48,
+          "startLine": 46,
+          "endLine": 50,
           "tokens": 82,
           "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
           "keywords": [
@@ -127738,8 +127738,8 @@
         {
           "anchor": "§5 Out of Scope（明确不做）",
           "level": 2,
-          "startLine": 49,
-          "endLine": 53,
+          "startLine": 51,
+          "endLine": 55,
           "tokens": 16,
           "summary": "❌ <明确排除项 1>",
           "keywords": [
@@ -127751,8 +127751,8 @@
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 54,
-          "endLine": 69,
+          "startLine": 56,
+          "endLine": 71,
           "tokens": 164,
           "summary": "必须同时覆盖正常路径与边界/空状态/异常场景。",
           "keywords": [
@@ -127764,8 +127764,8 @@
         {
           "anchor": "§Scenario: 正常主路径",
           "level": 3,
-          "startLine": 58,
-          "endLine": 61,
+          "startLine": 60,
+          "endLine": 63,
           "tokens": 25,
           "summary": "WHEN <触发条件与输入>",
           "keywords": [
@@ -127777,8 +127777,8 @@
         {
           "anchor": "§Scenario: 边界 / 空状态 / 越界输入",
           "level": 3,
-          "startLine": 62,
-          "endLine": 65,
+          "startLine": 64,
+          "endLine": 67,
           "tokens": 47,
           "summary": "WHEN <空集合、越界索引、缺失服务或极端数值>",
           "keywords": [
@@ -127792,8 +127792,8 @@
         {
           "anchor": "§Scenario: 异常 / 不兼容状态",
           "level": 3,
-          "startLine": 66,
-          "endLine": 69,
+          "startLine": 68,
+          "endLine": 71,
           "tokens": 34,
           "summary": "WHEN <错误码、版本不匹配或非法状态迁移>",
           "keywords": [
@@ -173729,17 +173729,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f0-governance-and-long-fn-warn/checklist.md",
-      "tokens": 562,
-      "lines": 30,
-      "sha256": "0cf1e29b8b88f835cc11c1d0a3a25f1f66b1ef3a2d40ae597a2c49d8acd060a7",
+      "tokens": 765,
+      "lines": 31,
+      "sha256": "c6cbd5f0d89bdd4b905bd558eeb1296d2dd7ef7b60c35b105aa1a7e48a74af06",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Wave F0 · 超长函数 WARN 门禁、壳层模块地图与规划模板固化",
           "level": 1,
           "startLine": 1,
-          "endLine": 31,
-          "tokens": 534,
+          "endLine": 32,
+          "tokens": 737,
           "summary": "关联：production/specs/beads-refactor-wave-f0-governance-and-lo",
           "keywords": [
             "Checklist",
@@ -173754,9 +173754,9 @@
           "anchor": "§1 契约与白名单",
           "level": 2,
           "startLine": 5,
-          "endLine": 10,
-          "tokens": 94,
-          "summary": "[ ] 全部修改严格落在 spec.md §4 硬白名单内（无新增文件）",
+          "endLine": 11,
+          "tokens": 201,
+          "summary": "[x] 全部修改严格落在 spec.md §4 硬白名单内（无新增文件）",
           "keywords": [
             "§4",
             "spec",
@@ -173766,10 +173766,10 @@
         {
           "anchor": "§2 守卫与规范红线（`K-089` / `K-106` / `K-144`）",
           "level": 2,
-          "startLine": 11,
-          "endLine": 16,
+          "startLine": 12,
+          "endLine": 17,
           "tokens": 136,
-          "summary": "[ ] longFunctionViolations 纯函数供生产与 --selftest 共用，跳过生成载荷",
+          "summary": "[x] longFunctionViolations 纯函数供生产与 --selftest 共用，跳过生成载荷",
           "keywords": [
             "K-089",
             "K-106",
@@ -173782,10 +173782,10 @@
         {
           "anchor": "§3 自测与全仓门禁",
           "level": 2,
-          "startLine": 17,
-          "endLine": 22,
-          "tokens": 68,
-          "summary": "[ ] pnpm run check:arch EXIT 0（0 违例）",
+          "startLine": 18,
+          "endLine": 23,
+          "tokens": 157,
+          "summary": "[x] pnpm run check:arch EXIT 0（0 违例）",
           "keywords": [
             "pnpm",
             "run",
@@ -173798,10 +173798,10 @@
         {
           "anchor": "§4 提交纪律",
           "level": 2,
-          "startLine": 23,
-          "endLine": 26,
-          "tokens": 46,
-          "summary": "[ ] 未提前修改 production/TASKS.md 或 production/TASKS-DETAIL.md",
+          "startLine": 24,
+          "endLine": 27,
+          "tokens": 53,
+          "summary": "[x] 未提前修改 production/TASKS.md 或 production/TASKS-DETAIL.md",
           "keywords": [
             "production",
             "TASKS",
@@ -173812,8 +173812,8 @@
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后由盲审端执行，执行端请留空勿勾）",
           "level": 2,
-          "startLine": 27,
-          "endLine": 31,
+          "startLine": 28,
+          "endLine": 32,
           "tokens": 89,
           "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
@@ -174075,7 +174075,7 @@
       "path": "production/specs/beads-refactor-wave-f0-governance-and-long-fn-warn/tasks.md",
       "tokens": 1296,
       "lines": 49,
-      "sha256": "f9441b53fc2fde2f6a6557f3a7f9eaa253089129b69c28e8693a8d9c1dd45626",
+      "sha256": "0539ce759eabe3bffc328658a261ec49396faa191d471cb3409b91fc486c5092",
       "tier": "normal",
       "sections": [
         {
@@ -174116,7 +174116,7 @@
           "startLine": 15,
           "endLine": 42,
           "tokens": 882,
-          "summary": "[ ] Task 1: check-architecture.mjs 接入 R-7-long-function 汇总 W",
+          "summary": "[x] Task 1: check-architecture.mjs 接入 R-7-long-function 汇总 W",
           "keywords": [
             "Tasks",
             "Task",
