@@ -166598,9 +166598,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-c1-play-page-grid/checklist.md",
-      "tokens": 559,
+      "tokens": 622,
       "lines": 28,
-      "sha256": "a06c85485dbe2f3410565469308aef949483a580875d73c8ce9eed330f7e75d8",
+      "sha256": "18a6366e27e23fda745b3f779b52d98ef0f0e2408f4e7bac0dcacf3d8b0114d9",
       "tier": "normal",
       "sections": [
         {
@@ -166608,7 +166608,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 29,
-          "tokens": 532,
+          "tokens": 595,
           "summary": "Base Commit：145a3134730c7b53b1a292f134f7ba6eb0bc9767",
           "keywords": [
             "play-page.ts",
@@ -166671,8 +166671,8 @@
           "level": 2,
           "startLine": 25,
           "endLine": 29,
-          "tokens": 102,
-          "summary": "[ ] [R] Cocos Creator 3.8.8 GUI 自动生成 games/beads/cocos/asset",
+          "tokens": 166,
+          "summary": "[x] [R] Cocos Creator 3.8.8 GUI 自动生成 games/beads/cocos/asset",
           "keywords": [
             "[R]",
             "Cocos",
@@ -167321,9 +167321,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-c2-meta-state-stamina/checklist.md",
-      "tokens": 530,
+      "tokens": 573,
       "lines": 27,
-      "sha256": "dbf69466385d0372e15d07b7ffff2041bd15bcac3928108a982d5a5b2d32a235",
+      "sha256": "988d9e8210104e4cd13baccefa1606ab45f8aaf97e906e88e557d20b27910a8a",
       "tier": "normal",
       "sections": [
         {
@@ -167331,7 +167331,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 28,
-          "tokens": 501,
+          "tokens": 543,
           "summary": "Base Commit：145a3134730c7b53b1a292f134f7ba6eb0bc9767",
           "keywords": [
             "meta-state.ts",
@@ -167395,8 +167395,8 @@
           "level": 2,
           "startLine": 25,
           "endLine": 28,
-          "tokens": 70,
-          "summary": "[ ] [R] Cocos Creator 3.8.8 GUI 自动生成 games/beads/cocos/asset",
+          "tokens": 112,
+          "summary": "[x] [R] Cocos Creator 3.8.8 GUI 自动生成 games/beads/cocos/asset",
           "keywords": [
             "[R]",
             "Cocos",
@@ -167638,9 +167638,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-c3-view-model-clear/checklist.md",
-      "tokens": 527,
+      "tokens": 570,
       "lines": 27,
-      "sha256": "409bd8dcaa1b6bd6edc401733af84a41aa1985860d090cd29385e296cbee4f06",
+      "sha256": "e7be02d509c7255ed214fa1088aa0d84e410ffc95a4381ab25dcd8d1b6a020e9",
       "tier": "normal",
       "sections": [
         {
@@ -167648,7 +167648,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 28,
-          "tokens": 500,
+          "tokens": 542,
           "summary": "Base Commit：145a3134730c7b53b1a292f134f7ba6eb0bc9767",
           "keywords": [
             "view-model.ts",
@@ -167711,8 +167711,8 @@
           "level": 2,
           "startLine": 25,
           "endLine": 28,
-          "tokens": 69,
-          "summary": "[ ] [R] Cocos Creator 3.8.8 GUI 自动生成 games/beads/cocos/asset",
+          "tokens": 111,
+          "summary": "[x] [R] Cocos Creator 3.8.8 GUI 自动生成 games/beads/cocos/asset",
           "keywords": [
             "[R]",
             "Cocos",
@@ -168315,9 +168315,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-c4-shell-replay/checklist.md",
-      "tokens": 499,
+      "tokens": 541,
       "lines": 26,
-      "sha256": "6d927bde5cd76bd9a873385d6361d0cf87fcd15d6696b4540df7855dc37f4993",
+      "sha256": "be74d6c3ad0aec921427828a7c8010cfed56bda5bda1dc076fa23f8eee914fcc",
       "tier": "normal",
       "sections": [
         {
@@ -168325,7 +168325,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 27,
-          "tokens": 468,
+          "tokens": 511,
           "summary": "Base Commit：8af7e371140eb167962217d1c8e3e8984ba4c6bf",
           "keywords": [
             "beads-shell.ts",
@@ -168388,8 +168388,8 @@
           "level": 2,
           "startLine": 24,
           "endLine": 27,
-          "tokens": 71,
-          "summary": "[ ] [R] Cocos Creator 3.8.8 GUI 自动生成 games/beads/cocos/asset",
+          "tokens": 113,
+          "summary": "[x] [R] Cocos Creator 3.8.8 GUI 自动生成 games/beads/cocos/asset",
           "keywords": [
             "[R]",
             "Cocos",
