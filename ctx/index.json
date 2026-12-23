@@ -174497,17 +174497,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f2-draw-grid-split/tasks.md",
-      "tokens": 1285,
-      "lines": 55,
-      "sha256": "8e7741d52ed61c6191be1467e2279d88d394590eb0a0a2b614c00b3a765c2243",
+      "tokens": 1850,
+      "lines": 73,
+      "sha256": "bdcd9c5bce762b4d91918f6083c8038fce0120ed1959688a7cb72c5494065059",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: Wave F2 · `view/play-page/draw-grid.ts` 按绘制层正交切片",
           "level": 1,
           "startLine": 1,
-          "endLine": 56,
-          "tokens": 1265,
+          "endLine": 74,
+          "tokens": 1829,
           "summary": "关联 Spec：production/specs/beads-refactor-wave-f2-draw-grid-sp",
           "keywords": [
             "view/play-page/draw-grid.ts",
@@ -174577,6 +174577,22 @@
             "wxgame",
             "handoff",
             "review"
+          ]
+        },
+        {
+          "anchor": "§执行端缺口回报（2026-12-23 · Trae · 未施工，待规划端改单）",
+          "level": 2,
+          "startLine": 57,
+          "endLine": 74,
+          "tokens": 539,
+          "summary": "按 wxgame-handoff-exec SOP Step 2 停止施工：spec §3.1 的切片分工在 §4 白名",
+          "keywords": [
+            "§3.1",
+            "§4",
+            "Trae",
+            "wxgame",
+            "handoff",
+            "exec"
           ]
         }
       ]

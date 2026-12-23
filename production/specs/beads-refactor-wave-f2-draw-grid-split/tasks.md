@@ -53,3 +53,21 @@
 ## Review Fix Queue
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
+
+## 执行端缺口回报（2026-12-23 · Trae · 未施工，待规划端改单）
+
+按 `wxgame-handoff-exec` SOP Step 2 停止施工：spec §3.1 的切片分工在 §4 白名单内**机械性不可行**，`cell-filled.ts` 无法落进新文件硬顶（`tools/scripts/arch-baseline.json` `newFileLimits: 500L / 7,500 tok`，判据同 `check:arch` R-7 的 `estimateTokens` 口径）。
+
+**实测证据**（对 Base 态 `draw-grid.ts` 1,535L / 25,624 tok 分段复算，K-051 差分）：
+
+| 迁出段 | 行号 | 实测 | 预算 | 判定 |
+|---|---|---|---|---|
+| filled 分支主体 | L671–1078 | 408L / **8,716 tok** | ≤450L / ≤7,500 tok | **超 ~3,800 tok**（未含 beadDraft 草稿槽 ~700 tok、imports、ctx 接口等 ~2,600 tok 固定开销） |
+| 格后叠层 + drawImpactEffects | L1080–1427 + L1429–1490 | 410L / 6,083 tok | ≤450L / ≤7,500 tok | 加开销后 ~7,300 tok，贴线高风险 |
+| 小工具 + 底图层 / locked+empty / preloop | 其余 | 均 <3,000 tok | — | ✓ |
+
+根因：filled 分支中文注释密度 ~21 tok/行（全文件均值 16.7），§3.1「≤450L」按行数立项推论失真。白名单内唯一绕行（尾态环组 L1014–1077 + glint 段 L969–1012 挪入 `base-helpers.ts`、宿主逐格 scratch 转接）实测后 `cell-filled.ts` 仍 ~7,100 tok 贴线，且违反 §3.1「filled 格分支绘制」整段分工与零互引转接纪律 ⇒ 执行端不采纳。
+
+**请规划端裁决（用户 2026-12-23 已选「回规划端改单」）**：
+1. 建议 §4 白名单新增第 5 子片（如 `draw-grid/cell-filled-rings.ts`），filled 按「落珠主体（L671–1013，含 glint/impact/釉罩）+ 尾态环组（L1014–1077）」二分，并同步复核 `overlays.ts` 贴线（可考虑 `drawImpactEffects` 独立成片）；
+2. 或调整 §3.1 分工边界后重发交接三件套。执行端待更新后按新白名单接续，本轮零代码改动、零勾选。
