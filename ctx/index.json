@@ -167942,9 +167942,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-c4-r2a-shell-meta-actions/checklist.md",
-      "tokens": 603,
+      "tokens": 621,
       "lines": 25,
-      "sha256": "99dcb4b97c9d7a5e8d5e71868869afe64726aa77aab4a485e27c52200cc8857d",
+      "sha256": "442ecf0d515e0df8cbc1c592c69d6e44a0dc7388ba3dced4b0c31a44b0dd684b",
       "tier": "normal",
       "sections": [
         {
@@ -167952,7 +167952,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 26,
-          "tokens": 571,
+          "tokens": 590,
           "summary": "Base Commit：02124da961afaee72ce514fc9109e6ac6444ca3d",
           "keywords": [
             "beads-shell.ts",
@@ -168000,7 +168000,7 @@
           "level": 2,
           "startLine": 16,
           "endLine": 22,
-          "tokens": 163,
+          "tokens": 151,
           "summary": "[x] analyze-beads-arch.mjs --json：cycles.length === 0、零 R-1-",
           "keywords": [
             "analyze",
@@ -168016,8 +168016,8 @@
           "level": 2,
           "startLine": 23,
           "endLine": 26,
-          "tokens": 79,
-          "summary": "[ ] [R] Cocos Creator 3.8.8 GUI 自动生成 games/beads/cocos/asset",
+          "tokens": 110,
+          "summary": "[x] [R] Cocos Creator 3.8.8 GUI 自动生成 games/beads/cocos/asset",
           "keywords": [
             "[R]",
             "Cocos",
@@ -168261,9 +168261,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-c4-r2a-shell-meta-actions/tasks.md",
-      "tokens": 1024,
+      "tokens": 1031,
       "lines": 32,
-      "sha256": "794644b4ab7fe0ed4ee0ee5e5b484a998e734606b9eab1a4699e13488c6a6f79",
+      "sha256": "39890f9f326657a4fb57a6ce0d9793ca928f1731f68c45443ae54ce2fa1bd3fd",
       "tier": "normal",
       "sections": [
         {
@@ -168271,7 +168271,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 33,
-          "tokens": 992,
+          "tokens": 1000,
           "summary": "执行端启动指令（直接复制给 Trae / Qoder / Cursor / CodeBuddy）：",
           "keywords": [
             "beads-shell.ts",
@@ -168287,7 +168287,7 @@
           "level": 2,
           "startLine": 10,
           "endLine": 29,
-          "tokens": 629,
+          "tokens": 636,
           "summary": "[x] T1：新增 games/beads/src/game/beads-shell/meta-action-coord",
           "keywords": [
             "games",

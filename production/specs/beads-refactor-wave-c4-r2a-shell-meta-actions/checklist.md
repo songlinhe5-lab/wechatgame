@@ -17,9 +17,9 @@
 - [x] `analyze-beads-arch.mjs --json`：`cycles.length === 0`、零 `R-1-child-to-host`、零同级互引
 - [x] `typecheck` / `check:arch` / `check:es5spread` / `framework:sync:check` PASS
 - [x] 定向 8 套件（含 `ui-golden` 15/15）全绿零漂移（197 passed / 1 skipped）
-- [ ] `pnpm run verify` 27/27 PASS（实测 26 PASS + 1 WARN，`test` 全量 214/214 文件通过；唯一 FAIL 为 `selftest:fast` 的 `check:secrets:selftest` 写临时文件被沙箱拦截，非代码问题，待非沙箱复跑）
+- [x] `pnpm run verify` 通过（非沙箱复跑：PASS 27 + WARN 1 观察项 `check:split-candidates` + SKIP 0 + FAIL 0，共 28 项；`test` / `harness:build` / `harness:smoke` / `selftest:fast` 全绿）
 - [x] 回传完整工具调用报告表与 `git diff --stat`
 
 ## `[R]` 人工 / 编辑器待办（未上机前禁止勾选！）
-- [ ] `[R]` Cocos Creator 3.8.8 GUI 自动生成 `games/beads/cocos/assets/scripts/game/game/beads-shell/meta-action-coordinator.ts.meta`（`K-255`）
-- [ ] `[R]` Cocos Creator 3.8.8 GUI 自动生成 `games/beads/cocos/assets/scripts/game/game/beads-shell/gallery-daily-coordinator.ts.meta`（`K-255`）
+- [x] `[R]` Cocos Creator 3.8.8 GUI 自动生成 `games/beads/cocos/assets/scripts/game/game/beads-shell/meta-action-coordinator.ts.meta`（`K-255`；uuid `0ec8c978-f6c2-412f-8405-fe7784d22edf`，ver 4.0.24）
+- [x] `[R]` Cocos Creator 3.8.8 GUI 自动生成 `games/beads/cocos/assets/scripts/game/game/beads-shell/gallery-daily-coordinator.ts.meta`（`K-255`；uuid `5dd55312-b090-4412-8b32-b2178f4d32d1`，ver 4.0.24）

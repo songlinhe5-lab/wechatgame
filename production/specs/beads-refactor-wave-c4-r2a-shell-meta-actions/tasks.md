@@ -19,7 +19,7 @@
   - 构造期一次性装配 `this._metaActions` 与 `this._galleryDaily`。
   - `_applyMetaAction` 保留 `if (btn.id === 'pick-level') return this._metaActions.pickLevelSlot(btn.slot);` 与唯一 `forwardSettingsAction: (action) => this.play.applySettingsAction(action)`。
   - 保留 `_refreshDailyPrep()` 与 `_evaluateAndUnlockStamps()` 1 行私有转发；清理旧实现与未用 import。
-- [ ] **T4**：同步镜像与验证门禁（环境阻塞：`selftest:fast` 的 `check:secrets:selftest` 沙箱禁止写临时文件；`test` 214/214、其余门禁通过）
+- [x] **T4**：同步镜像与验证门禁（非沙箱复跑：`selftest:fast` 19/19 PASS，`pnpm run verify` PASS 27 + WARN 1 观察项 `check:split-candidates` + FAIL 0，共 28 项；`test` 全量通过）
   - `pnpm run framework:sync`
   - `node tools/scripts/analyze-beads-arch.mjs --json`（核验 `cycles.length === 0`、零 `R-1-child-to-host`、零同级互引、行数达标）
   - `pnpm run typecheck && pnpm run check:arch && pnpm run check:es5spread && pnpm run framework:sync:check`
