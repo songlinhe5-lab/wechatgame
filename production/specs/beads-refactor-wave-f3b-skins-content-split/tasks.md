@@ -14,22 +14,26 @@
 
 ## Tasks
 
-- [ ] Task 1: 拆出 4 个正交子模块并瘦身 `skins-content.ts`
-  - [ ] SubTask 1.1: 新建 `powerup-cards.ts`（≤200L）与 `theme-cards.ts`（≤420L）
+- [x] Task 1: 拆出 4 个正交子模块并瘦身 `skins-content.ts`
+  - [x] SubTask 1.1: 新建 `powerup-cards.ts`（≤200L）与 `theme-cards.ts`（≤420L）
     - **目标文件**：`games/beads/src/view/skins-content/powerup-cards.ts`、`games/beads/src/view/skins-content/theme-cards.ts`
     - **具体改法**：逐字迁出道具升级卡与珠面/台面垫/光效主题卡片及 3 个 resolver；直连 `../../config/tuning/<subfile>.js`，零裸 hex。
     - **验证命令**：`pnpm run typecheck`
-  - [ ] SubTask 1.2: 新建 `confirm-page.ts`（≤440L）与 `stamina-page.ts`（≤220L）
+  - [x] SubTask 1.2: 新建 `confirm-page.ts`（≤440L）与 `stamina-page.ts`（≤220L）
     - **目标文件**：`games/beads/src/view/skins-content/confirm-page.ts`、`games/beads/src/view/skins-content/stamina-page.ts`
     - **具体改法**：`confirm-page.ts` 经只读 `ConfirmPageDeps` 接收预览绘制函数（零同级 runtime 互引）；`stamina-page.ts` 内置局部 `setBtnSpec`；直连 `../../config/tuning/<subfile>.js`，零裸 hex。
     - **验证命令**：`pnpm run typecheck`
-  - [ ] SubTask 1.3: 瘦身 `games/beads/src/view/skins-content.ts` 至 ≤320L / ≤4,000 tok
+  - [x] SubTask 1.3: 瘦身 `games/beads/src/view/skins-content.ts` 至 ≤320L / ≤4,000 tok
     - **目标文件**：`games/beads/src/view/skins-content.ts`
     - **具体改法**：保留 `SKINS_TITLE`、`drawSkinsContentLeg`、`drawSkinsPage`、模块级静态 `CONFIRM_DEPS` 表，显式重导出全部 11 项既有导出与已有 re-export（如 `SKIN_CARD_GRID`）。
     - **验证命令**：`pnpm run check:arch && pnpm run typecheck`
 
-- [ ] Task 2: 零改测试回归与全量门禁
-  - [ ] SubTask 2.1: 运行定向 6 套件与 `pnpm run verify`，确认 `skins-content.ts` 退出 `check:split-candidates`、`ui-golden` 15/15 零漂移，勾选 `checklist.md` §1–§4（留空 §5）
+- [x] Task 2: 零改测试回归与全量门禁
+  - [x] SubTask 2.1: 运行定向 6 套件与 `pnpm run verify`，确认 `skins-content.ts` 退出 `check:split-candidates`、`ui-golden` 15/15 零漂移，勾选 `checklist.md` §1–§4（留空 §5）
+    - 执行注记（WXG-T-1403 施工端，K-051 复算）：定向 6 套件 132/132 全绿；`verify` 本单面 25 PASS / 1 WARN / 0 SKIP，
+      另 2 红（`test` = `save-schema.test.ts §8-22` 静态臂、`check:board-seam` C2）经复算均系并发单
+      WXG-T-1404（F4a `cloud-sync/` 拆分、F4b `bead-render/` 拆分）WIP 的字面量迁移重锚债，非本单文件；
+      `skins-content.ts` 已退出 `check:split-candidates` 候选列表。
     - **目标文件**：`production/specs/beads-refactor-wave-f3b-skins-content-split/checklist.md`
     - **具体改法**：同步 Cocos 镜像后跑通全门禁；提交前核 `git diff --cached --stat`（零测试文件、零 `.meta`、`K-045`）。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/skins-dual-tab.test.ts tests/vfx-theme-and-tray-skins.test.ts tests/dialog-btn-variant.test.ts tests/beads-shell.test.ts tests/powerup-upgrade-ui-and-aura-shell.test.ts tests/ui-golden.test.ts && pnpm run verify`

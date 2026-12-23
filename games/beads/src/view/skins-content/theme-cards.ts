@@ -1,0 +1,326 @@
+/**
+ * `skins-content` 切片 2/4（[WXG-T-1403 · Wave F3b] spec §3.1）：珠面 / 台面垫 / 光效主题
+ * 三类卡片与拥有态 resolver（原宿主 L238–675 搬入，仅排版压缩、零行为/几何/色值变化）。
+ *
+ * 依赖红线（spec §3.2）：⛔ 零同级 runtime 互引、⛔ 严禁反引 `../skins-content.js`；
+ * tuning 直连 `../../config/tuning/<subfile>.js`（禁 barrel）。`drawTableMatTrayRaw` /
+ * `drawVfxThemeTrayRaw` / `drawFourPreviewBeads` 升格为导出，由宿主注入确认页
+ * `ConfirmPageDeps`（确认页内容腿拿到的 `content` 已随 `geo` 换算 ⇒ 必须走 Raw 腿，
+ * 包装腿会二次换算，K-186）。
+ */
+import { type RenderModelBuilder } from '@wxgame/framework';
+import { BEAD_STYLE_PRICES_COINS, beadStyleLabel } from '../../config/tuning/bead-style.js';
+import { SKIN_PRICES_COINS } from '../../config/tuning/menu-meta.js';
+import { UI_CONTAINER, VFX_THEME_PRICES_COINS } from '../../config/tuning/menu-shop-cat.js';
+import { skinHallStyleIds } from '../../config/bead-styles/registry.js';
+import { registeredSkins, type BeadsSkin } from '../../config/skins/registry.js';
+import { registeredVfxThemes, type VfxTheme } from '../../config/vfx-themes.js';
+import { drawFilledBead } from '../bead-render.js';
+import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from '../modal-frame.js';
+import { withAlpha } from '../palette.js';
+import type { SettingsBox } from '../settings-content.js';
+import { starPointsInto } from '../shape-utils.js';
+import { UI_FONT, pressOffset } from '../ui-theme.js';
+import {
+    TEXT_SHADOW_DARK,
+    WOOD_CONTENT_TEXT,
+    drawWoodActionButton as drawSkinActionButton,
+    drawWoodContentFrame as drawSkinContentFrame,
+} from '../wood-controls.js';
+
+/** `geo` 缺省的恒等几何帧（同宿主 `IDENTITY_GEO`，`scale === 1` ⇒ 恒等腿零漂移零分配）。 */
+const IDENTITY_GEO: ModalFrameGeometry = Object.freeze({ cx: 0, cy: 0, x: 0, y: 0, w: 0, h: 0, scale: 1 });
+
+/** 卡内节奏（三段布局：名称 / 单行 4 颗放大珠子 / 底部共用操作按钮）。 */
+const CARD_PAD = 14;
+const CARD_TITLE_H = 34;
+const CARD_BTN_H = 48;
+const CARD_BEAD_SIZE = 40;
+const CARD_BEAD_GAP = 6;
+/** 台面垫卡托盘高度 / 托盘内默认彩豆尺寸（设计 px）。 */
+const TABLE_MAT_CARD_TRAY_H = 96;
+const TABLE_MAT_CARD_BEAD = 24;
+/** 4 颗不同颜色的固定色槽索引（红 / 黄 / 蓝 / 绿，模块级零分配）。 */
+const PREVIEW_COLOR_INDICES: readonly number[] = [0, 1, 2, 3];
+
+/**
+ * 拥有态查询（宿主注入：`BeadsShell` → `MetaState.ownsSkin`）。
+ * 缺省全 `false` ⇒ 未买断态显示解锁价、⛔ 视图不自言「已拥有」（同位图腿的保守口径）。
+ */
+let _skinOwned: (skinId: string) => boolean = () => false;
+export function setSkinOwnedResolver(fn?: (skinId: string) => boolean): void {
+    _skinOwned = fn ?? (() => false);
+}
+
+/** `[WXG-T-1331]` 台面垫拥有态查询（独立槽位，不影响 `setSkinOwnedResolver`）。 */
+let _tableMatOwned: (skinId: string) => boolean = () => false;
+export function setTableMatOwnedResolver(fn?: (skinId: string) => boolean): void {
+    _tableMatOwned = fn ?? (() => false);
+}
+
+/** `[WXG-T-1357]` 光效托盘拥有态查询（独立槽位，不影响另两槽）。 */
+let _vfxThemeOwned: (vfxThemeId: string) => boolean = () => false;
+export function setVfxThemeOwnedResolver(fn?: (vfxThemeId: string) => boolean): void {
+    _vfxThemeOwned = fn ?? (() => false);
+}
+
+/** `[WXG-T-1357]` 光效托盘卡按钮文案四态（同珠面/台面垫口径，价目读 `VFX_THEME_PRICES_COINS`）。 */
+function vfxThemeStatusText(theme: VfxTheme, currentVfxThemeId: string): string {
+    if (theme.id === currentVfxThemeId) return '穿戴中';
+    if (_vfxThemeOwned(theme.id)) return '穿戴';
+    const price = VFX_THEME_PRICES_COINS[theme.id];
+    return price === undefined ? '不可购买' : `解锁 ${price}`;
+}
+
+/** 台面垫卡按钮文案四态（同珠面卡口径，价目读 `SKIN_PRICES_COINS`）。 */
+function tableMatStatusText(skin: BeadsSkin, currentSkinId: string): string {
+    if (skin.id === currentSkinId) return '穿戴中';
+    if (_tableMatOwned(skin.id)) return '穿戴';
+    const price = SKIN_PRICES_COINS[skin.id];
+    return price === undefined ? '不可购买' : `解锁 ${price}`;
+}
+
+/** 台面垫托盘色板预览（低饱和底 + 框线 + 2×2 迷你槽格 + 1 颗默认彩豆；零裸 hex）。
+ * 入参为已按 `geo` 换算后的屏幕坐标与尺寸（规避动画帧重复换算）。 */
+export function drawTableMatTrayRaw(
+    builder: RenderModelBuilder, x: number, y: number, sw: number, sh: number,
+    skin: BeadsSkin, beadStyleId: string, beadSizePx: number, geo: ModalFrameGeometry,
+): void {
+    const pad = frameLen(geo, 10);
+    const gap = frameLen(geo, 6);
+    const cellW = (sw - pad * 2 - gap) / 2;
+    const cellH = (sh - pad * 2 - gap) / 2;
+    const tokens = skin.tokens;
+    builder.rect(x, y, sw, sh, {
+        fill: tokens.background, stroke: tokens.panelBorder,
+        lineWidth: frameLen(geo, 3), radius: frameLen(geo, UI_CONTAINER.radiusCard),
+    });
+    for (let r = 0; r < 2; r += 1) {
+        for (let c = 0; c < 2; c += 1) {
+            builder.rect(x + pad + c * (cellW + gap), y + pad + (1 - r) * (cellH + gap), cellW, cellH, {
+                fill: tokens.slot, stroke: tokens.slotBorder,
+                lineWidth: frameLen(geo, 2), radius: frameLen(geo, UI_CONTAINER.radiusChip),
+            });
+        }
+    }
+    drawFilledBead(builder, x + sw / 2, y + sh / 2, 0, { size: beadSizePx, styleId: beadStyleId });
+}
+
+function drawTableMatTray(
+    builder: RenderModelBuilder, cx: number, cy: number, w: number, h: number,
+    skin: BeadsSkin, beadStyleId: string, beadSize: number, geo: ModalFrameGeometry,
+): void {
+    const sw = frameLen(geo, w);
+    const sh = frameLen(geo, h);
+    drawTableMatTrayRaw(builder, frameX(geo, cx) - sw / 2, frameY(geo, cy) - sh / 2, sw, sh,
+        skin, beadStyleId, frameLen(geo, beadSize), geo);
+}
+
+/** 画一张台面垫卡（与珠面卡同卡槽几何：名称 + 低饱和色板托盘 + 底部状态钮）。 */
+export function drawTableMatCard(
+    builder: RenderModelBuilder,
+    card: SettingsBox,
+    skinIndex: number,
+    currentSkinId: string,
+    beadStyleId: string,
+    pressed: boolean,
+    reduceMotion: boolean,
+    geo: ModalFrameGeometry = IDENTITY_GEO,
+): void {
+    const skin = registeredSkins()[skinIndex];
+    if (!skin) return;
+    const equipped = skin.id === currentSkinId;
+    const dy = pressOffset(pressed, reduceMotion);
+    const top = card.y + card.h;
+
+    drawSkinContentFrame(builder, frameX(geo, card.x), frameY(geo, card.y + dy),
+        frameLen(geo, card.w), frameLen(geo, card.h), equipped);
+
+    builder.text(frameX(geo, card.x + card.w / 2), frameY(geo, top - CARD_PAD - CARD_TITLE_H / 2 + dy), skin.label, {
+        fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.body), align: 'center', baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+    });
+
+    const midTop = top - CARD_PAD - CARD_TITLE_H;
+    const midBottom = card.y + CARD_PAD + CARD_BTN_H;
+    const trayW = card.w - CARD_PAD * 2;
+    const trayH = Math.min(TABLE_MAT_CARD_TRAY_H, midTop - midBottom - 8);
+    drawTableMatTray(builder, card.x + card.w / 2, (midTop + midBottom) / 2 + dy, trayW, trayH,
+        skin, beadStyleId, TABLE_MAT_CARD_BEAD, geo);
+
+    drawSkinActionButton(builder, frameX(geo, card.x + CARD_PAD), frameY(geo, card.y + CARD_PAD + dy),
+        frameLen(geo, card.w - CARD_PAD * 2), frameLen(geo, CARD_BTN_H),
+        tableMatStatusText(skin, currentSkinId), frameFont(geo, UI_FONT.label),
+        'confirm', equipped, pressed, reduceMotion);
+}
+
+/** `[WXG-T-1357]` 菱形微星写槽（4 角星 = 8 顶点 = 16 浮点，模块级复用零分配）。 */
+const VFX_SPARK_POINTS: number[] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+
+/**
+ * `[WXG-T-1357]` 程序化双层迷你光效托盘预览（0 PNG）：出彩外框 + 哑光素底内槽 +
+ * 2×2 深墨细槽环（`alpha 0.28`）+ 2 颗默认预览彩豆 + 右上角 1 枚菱形微星。
+ * 入参为已按 `geo` 换算后的屏幕坐标与尺寸（热路径零分配，零裸 hex）。
+ */
+export function drawVfxThemeTrayRaw(
+    builder: RenderModelBuilder, x: number, y: number, sw: number, sh: number,
+    theme: VfxTheme, beadStyleId: string, beadSizePx: number, geo: ModalFrameGeometry,
+): void {
+    const pad = frameLen(geo, 10);
+    const gap = frameLen(geo, 6);
+    const innerX = x + pad;
+    const innerY = y + pad;
+    const innerW = sw - pad * 2;
+    const innerH = sh - pad * 2;
+    builder.rect(x, y, sw, sh, {
+        fill: theme.trayOuterFrame, stroke: theme.trayOuterBorder,
+        lineWidth: frameLen(geo, 3), radius: frameLen(geo, UI_CONTAINER.radiusCard),
+    });
+    builder.rect(innerX, innerY, innerW, innerH, {
+        fill: theme.trayInnerWell, stroke: theme.trayOuterBorder,
+        lineWidth: frameLen(geo, 2), radius: frameLen(geo, 12),
+    });
+    const cellW = (innerW - gap) / 2;
+    const cellH = (innerH - gap) / 2;
+    const ringR = Math.min(cellW, cellH) * 0.34;
+    const ringStroke = withAlpha(theme.traySlotRing, 0.28);
+    for (let r = 0; r < 2; r += 1) {
+        for (let c = 0; c < 2; c += 1) {
+            const cellX = innerX + c * (cellW + gap);
+            const cellY = innerY + (1 - r) * (cellH + gap);
+            builder.circle(cellX + cellW / 2, cellY + cellH / 2, ringR, {
+                stroke: ringStroke,
+                lineWidth: frameLen(geo, 1.5),
+            });
+            if ((r === 0 && c === 0) || (r === 1 && c === 1)) {
+                drawFilledBead(builder, cellX + cellW / 2, cellY + cellH / 2,
+                    r === 0 ? PREVIEW_COLOR_INDICES[0]! : PREVIEW_COLOR_INDICES[1]!,
+                    { size: beadSizePx, styleId: beadStyleId });
+            }
+        }
+    }
+    const sparkR = Math.max(frameLen(geo, 5), Math.min(sw, sh) * 0.09);
+    const sx = x + sw - pad - sparkR;
+    const sy = y + sh - pad - sparkR;
+    starPointsInto(VFX_SPARK_POINTS, sx, sy, sparkR, 4, 45);
+    builder.polygon(VFX_SPARK_POINTS, { fill: theme.vfxAccent }, 16);
+}
+
+function drawVfxThemeTray(
+    builder: RenderModelBuilder, cx: number, cy: number, w: number, h: number,
+    theme: VfxTheme, beadStyleId: string, beadSize: number, geo: ModalFrameGeometry,
+): void {
+    const sw = frameLen(geo, w);
+    const sh = frameLen(geo, h);
+    drawVfxThemeTrayRaw(builder, frameX(geo, cx) - sw / 2, frameY(geo, cy) - sh / 2, sw, sh,
+        theme, beadStyleId, frameLen(geo, beadSize), geo);
+}
+
+/** `[WXG-T-1357]` 画一张光效托盘卡（与台面垫卡同卡槽几何：名称 + 程序化迷你托盘 + 底部状态钮）。 */
+export function drawVfxThemeCard(
+    builder: RenderModelBuilder,
+    card: SettingsBox,
+    themeIndex: number,
+    currentVfxThemeId: string,
+    beadStyleId: string,
+    pressed: boolean,
+    reduceMotion: boolean,
+    geo: ModalFrameGeometry = IDENTITY_GEO,
+): void {
+    const theme = registeredVfxThemes()[themeIndex];
+    if (!theme) return;
+    const equipped = theme.id === currentVfxThemeId;
+    const dy = pressOffset(pressed, reduceMotion);
+    const top = card.y + card.h;
+
+    drawSkinContentFrame(builder, frameX(geo, card.x), frameY(geo, card.y + dy),
+        frameLen(geo, card.w), frameLen(geo, card.h), equipped);
+
+    builder.text(frameX(geo, card.x + card.w / 2), frameY(geo, top - CARD_PAD - CARD_TITLE_H / 2 + dy), theme.label, {
+        fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.body), align: 'center', baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+    });
+
+    const midTop = top - CARD_PAD - CARD_TITLE_H;
+    const midBottom = card.y + CARD_PAD + CARD_BTN_H;
+    const trayW = card.w - CARD_PAD * 2;
+    const trayH = Math.min(TABLE_MAT_CARD_TRAY_H, midTop - midBottom - 8);
+    drawVfxThemeTray(builder, card.x + card.w / 2, (midTop + midBottom) / 2 + dy, trayW, trayH,
+        theme, beadStyleId, TABLE_MAT_CARD_BEAD, geo);
+
+    drawSkinActionButton(builder, frameX(geo, card.x + CARD_PAD), frameY(geo, card.y + CARD_PAD + dy),
+        frameLen(geo, card.w - CARD_PAD * 2), frameLen(geo, CARD_BTN_H),
+        vfxThemeStatusText(theme, currentVfxThemeId), frameFont(geo, UI_FONT.label),
+        'confirm', equipped, pressed, reduceMotion);
+}
+
+/**
+ * 状态按钮文案四态（ux v1.58 §3.8）：`穿戴中` / `穿戴` / `解锁 {价}` / `不可购买`。
+ */
+function statusText(styleId: string, currentStyleId: string): string {
+    if (styleId === currentStyleId) return '穿戴中';
+    if (_skinOwned(styleId)) return '穿戴';
+    const price = BEAD_STYLE_PRICES_COINS[styleId];
+    return price === undefined ? '不可购买' : `解锁 ${price}`;
+}
+
+/**
+ * 在 `(cx, cy)` 水平居中绘制单行并排 4 颗不同颜色、同豆面风格的放大珠子。
+ */
+export function drawFourPreviewBeads(
+    builder: RenderModelBuilder,
+    cx: number,
+    cy: number,
+    beadSize: number,
+    beadGap: number,
+    styleId: string,
+): void {
+    const totalW = PREVIEW_COLOR_INDICES.length * beadSize + (PREVIEW_COLOR_INDICES.length - 1) * beadGap;
+    const startX = cx - totalW / 2 + beadSize / 2;
+    for (let i = 0; i < PREVIEW_COLOR_INDICES.length; i++) {
+        drawFilledBead(builder, startX + i * (beadSize + beadGap), cy, PREVIEW_COLOR_INDICES[i]!, { size: beadSize, styleId });
+    }
+}
+
+/**
+ * 画一张珠面卡（`card` 来自 `skinCardBoxes`，与热区同一盒子）。
+ * `[WXG-T-1220]` `card` 为**静止态设计坐标**；传入动效帧 `geo` ⇒ 落笔前全点经 `frame*`
+ * 同比换算（K-186）；缺省恒等帧 ⇒ 命令流与旧实现逐字一致。
+ */
+export function drawSkinCard(
+    builder: RenderModelBuilder,
+    card: SettingsBox,
+    styleIndex: number,
+    currentStyleId: string,
+    pressed: boolean,
+    reduceMotion: boolean,
+    geo: ModalFrameGeometry = IDENTITY_GEO,
+): void {
+    const styleId = skinHallStyleIds()[styleIndex];
+    if (!styleId) return;
+    const equipped = styleId === currentStyleId;
+    const dy = pressOffset(pressed, reduceMotion);
+    const top = card.y + card.h;
+
+    // 共用带黄色边框内容背景框
+    drawSkinContentFrame(builder, frameX(geo, card.x), frameY(geo, card.y + dy),
+        frameLen(geo, card.w), frameLen(geo, card.h), equipped);
+
+    // 1. 顶部居中：珠面名称
+    builder.text(frameX(geo, card.x + card.w / 2), frameY(geo, top - CARD_PAD - CARD_TITLE_H / 2 + dy), beadStyleLabel(styleId), {
+        fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.body), align: 'center', baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+    });
+
+    // 2. 中间居中：单行并排 4 颗不同颜色的对应珠面放大珠子
+    const midTop = top - CARD_PAD - CARD_TITLE_H;
+    const midBottom = card.y + CARD_PAD + CARD_BTN_H;
+    drawFourPreviewBeads(builder, frameX(geo, card.x + card.w / 2), frameY(geo, (midTop + midBottom) / 2 + dy),
+        frameLen(geo, CARD_BEAD_SIZE), frameLen(geo, CARD_BEAD_GAP), styleId);
+
+    // 3. 底部共用操作按钮（穿戴中 = Normal + 程序化黄色 Highlight 态）
+    drawSkinActionButton(builder, frameX(geo, card.x + CARD_PAD), frameY(geo, card.y + CARD_PAD + dy),
+        frameLen(geo, card.w - CARD_PAD * 2), frameLen(geo, CARD_BTN_H),
+        statusText(styleId, currentStyleId), frameFont(geo, UI_FONT.label),
+        'confirm', equipped, pressed, reduceMotion);
+}
