@@ -1,38 +1,14 @@
 /**
- * BeadsShell — the framework `Game` that the host actually drives (WXG-T-164
- * 批0，用户 2026-09-18 拍板①「B 壳双对象」). It composes two objects:
- *
- *   - `play` = {@link BeadsGame}  — the frozen in-run simulation, **unchanged**
- *     contract; the shell only wires its `onMenuRequest` hook and forwards frames.
- *   - `meta` = {@link MetaState}  — the out-of-run economy (stamina / signin /
- *     wallet), created at `init` from the injected storage + wall clock.
- *
- * Routing (ux-spec v1.7 §2 / §6.3；#1 · WXG-T-180 反转；EP12-S6 · WXG-T-269-S6 T-2A):
- *   - **首屏停主菜单**（原「启动直进玩法」红线已反转）：`initialScreen` 默认 `'menu'`；
- *     主菜单即「木框橱窗**作品墙**」（`menu-architecture.md §5.1/§5.4` 三条硬口径）：
- *     ① 主钮 = **当前关**；② 墙格 = **指定关**；③ **无第三入口**（`open-levels` 钮已从
- *     菜单布局摘除 = Q5①「入口隐藏、代码保留」⇒ `levels` overlay 仍在册，只是无菜单腿）。
- *   - 菜单入口 = 暂停面板次钮「回主菜单」→ `play` 的 `onMenuRequest` → {@link showMenu}；
- *   - 主菜单主钮「开始游戏」/ 选关点格：**开对应关**并扣 1 心（systems-index §3.14）。
- *     旧口径「有在途（`play.phase==='paused'`）→ 恢复、不扣心」**已随 WXG-T-165 反转作废**
- *     （v1.29：回主菜单 = 弃本局棋盘，关卡解锁进度保留）。
- *
- * 陈列序（2026-10-10 用户裁定 #2 · **退役 EP12-S6 DI 升序陈列**）：墙槽 `i` = 关卡索引 `i`（**配置文件
- * 顺序** = manifest `order` 升序 = 关号序），**不再按 DI 重排** ⇒ 陈列序 = 解锁序 = id 序，消除
- * 「首屏第一格（DI 最易但 id 靠后）被锁」的反直觉。难度递增改由**生成期门禁⑦**约束（新关按序追加、boss 殿后）。
- * `menu-projection.ts::rebuildWallSlots` 产出 **`slot → levelIndex` 恒等映射**（截断到 `WALL_CAPACITY`），绘制与命中
- * 两条腿仍只经映射取关索引；视图侧 `MetaButton` 只携带 `slot`。表是**一次性缓存**（失效键 = `play.levelCount`），
- * 每帧 `buildRenderModel` 只读引用 ⇒ 热路径零 sort / 零分配（`control-manifest §2`）。
- *
- * The wall clock is injected (`options.clock`) because `GameServices.platform`
- * exposes only `PlatformInfo` (no wallClock) — the framework stays untouched.
- *
- * 扣心语义（systems-index §3.14）：扣心时机 = 新局开局 / 重试。本 shell 在三处扣心——
- * 启动入玩法（{@link init}）、菜单→玩法（{@link startGame}）、以及玩法内 retry/restart
- * （经注入 play 的 `canStartRun` 闸门）。0 心重试被拒 → play 触发广告加心激励位
- * （§3.11 第二 live 位），发奖经 `onStaminaRefill` → {@link MetaState.grantAdHearts}
- * （§3.14 v1.80：固定 +`HEART_AD_GAIN`、日限 `HEART_AD_DAILY_LIMIT`）后重放。
- * 冲刺消耗不冻结（§3.14），故 sprint 重开不设门。
+ * BeadsShell — 宿主驱动的框架 `Game`（WXG-T-164 批0 拍板①「B 壳双对象」）：
+ *   `play` = {@link BeadsGame}（局内模拟，契约冻结，壳只接 `onMenuRequest` + 转发帧）；
+ *   `meta` = {@link MetaState}（局外经济，init 时由注入 storage + clock 创建）。
+ * 路由（WXG-T-180 反转：**首屏停主菜单** `initialScreen='menu'`；菜单=作品墙，三条硬口径
+ *   主钮=当前关 / 墙格=指定关 / 无第三入口；回主菜单=弃本局棋盘，WXG-T-165）。
+ * 陈列序（2026-10-10 裁定 #2：墙槽=关卡索引=配置文件顺序，退役 DI 重排；`rebuildWallSlots`
+ *   恒等映射一次性缓存 ⇒ 热路径零 sort / 零分配，`control-manifest §2`）。
+ * clock 注入：`GameServices.platform` 只有 `PlatformInfo`（无 wallClock），framework 不动。
+ * 扣心（systems-index §3.14）三处：{@link init} 开局 / {@link startGame} / play 的
+ *   `canStartRun` 闸门；0 心拒绝 → 广告位（§3.11）→ `grantAdHearts` 后重放；冲刺不设门。
  */
 
 import type { Game, GameServices, ModalPhase, RenderModelBuilder } from '@wxgame/framework';
@@ -147,11 +123,8 @@ import { ShellInitCoordinator, type ShellInitCoordinatorHost } from './beads-she
 import { GalleryDailyCoordinator, type GalleryDailyCoordinatorHost } from './beads-shell/gallery-daily-coordinator.js';
 
 // #region module-constants-types 模块常量与类型
-/**
- * `[WXG-T-440 / ADR-0033 边界②]` 面板路由名 → 相位（`PanelRouter.route` 的入参）。
- * `game-over` 的两副面孔（冲刺结算 / 失败面板）由 `PanelRouter` 自己按 `mode` 再分岔 ⇒ 这里同值。
- * `[WXG-T-1222]` 包 3：`'rank'` 不走相位分派（模态命中腿 = `BeadsGame.tapRankPanel`，见 panelTap）。
- */
+/** `[WXG-T-440 / ADR-0033 边界②]` 面板路由名 → 相位；`game-over` 双面孔由 PanelRouter 按 mode 分岔。
+ *  `[WXG-T-1222]` 包 3：`'rank'` 不走相位分派（命中腿 = `BeadsGame.tapRankPanel`）。 */
 const PANEL_PHASE: Readonly<Record<Exclude<PlayPanelName, 'rank'>, BeadsPhase>> = {
     pause: 'paused',
     clear: 'level-clear',
@@ -160,22 +133,10 @@ const PANEL_PHASE: Readonly<Record<Exclude<PlayPanelName, 'rank'>, BeadsPhase>> 
     finish: 'finish',
 };
 
-/**
- * `[WXG-T-1109 / 1122]` 抬手后拖动读数在性能覆层上停留的渲染帧数（1800 帧 ≈ 60Hz 下 30 s）。
- *
- * 原为 600 帧（10 s）。T-1122 的真机实验需要「收起面板 → 拖动 → 再展开读那行」，10 s 连
- * 「抬手、点面板、抬头看」都不够一次（用户实测展开后那行已过期）⇒ 放宽到 30 s。
- * 结论行只在展开态可见，收起态拖得再对也读不到，所以留够时窗比省屏幕更重要。
- *
- * 仍不会永久顶掉 `pitch / LOD / beads` 那行 —— 30 s 后照旧让回。
- */
 /** `[WXG-T-1109]` 诊断输出格式化已下沉 `diagnostics/shell-perf-probe.ts`，此处再导出保单测兼容。 */
 export { motionLine };
 
-/**
- * `[WXG-T-1163]` 真机压测抄录控制柄（`globalThis.__ux04`，仅 `debugAllowed` 挂载）：
- * 无日志通道时用 Console/注入面板直接 start/stop 并抄单行读数。
- */
+/** `[WXG-T-1163]` 真机压测抄录柄（`__ux04`，仅 debugAllowed）：无日志通道时 Console 直接 start/stop 抄读数。 */
 export interface Ux04Handle {
     start(tag?: string): void;
     stop(): StressSummary | null;
@@ -183,10 +144,7 @@ export interface Ux04Handle {
     line(): string;
 }
 
-/**
- * `[WXG-T-1180]` LV-04 倒计时校准样本抄录柄（`globalThis.__lv04`，仅 `debugAllowed` 挂载）：
- * `rows()` 输出 JSONL 供真机采集规程逐行回填 `production/qa/beads/timing-samples.jsonl`。
- */
+/** `[WXG-T-1180]` LV-04 校准样本抄录柄（`__lv04`，仅 debugAllowed）：`rows()` 出 JSONL 回填 timing-samples。 */
 export interface Lv04Handle {
     rows(): string;
     count(): number;
@@ -214,10 +172,7 @@ export interface StudioImportOptions {
     readonly get?: HttpGet;
 }
 
-/**
- * `[WXG-T-1265]` 宿主文本输入入参（spec §3.3）：壳 ⛔ 直用 `wx`/`window`（L2/L3），
- * 键盘 / 输入框由宿主注入的回调承载；未注入 ⇒ 昵称行点击无操作不抛错。
- */
+/** `[WXG-T-1265]` 宿主文本输入入参（spec §3.3）：壳 ⛔ 直用 `wx`/`window`（L2/L3），键盘由宿主回调承载。 */
 export interface TextInputPromptOptions {
     readonly title: string;
     readonly defaultValue: string;
@@ -249,31 +204,15 @@ export interface BeadsShellOptions {
     readonly createOffscreenCanvas?: OffscreenCanvasFactory;
     /** [WXG-T-1187] 海报导出结果回调（harness 下载 / 日志；壳层不解释载荷）。 */
     readonly onPosterExported?: (result: PosterExportResult) => void;
-    /**
-     * `[WXG-T-1265]` 宿主文本输入注入（微信 `wx.showKeyboard` 薄封装 / 浏览器 `window.prompt`）；
-     * 缺省 ⇒ 设置弹窗「玩家昵称」行点击无操作（不抛错）。
-     */
+    /** `[WXG-T-1265]` 宿主文本输入注入（wx.showKeyboard / window.prompt）；缺省 ⇒ 昵称行点击无操作。 */
     readonly promptTextInput?: TextInputPrompt;
-    /**
-     * `[WXG-T-1265]` `wechat.msgSecCheck` 超时竞速毫秒（默认 `3000`；仅正有限数生效，
-     * 其余取值 ⇒ 回落默认，fail-open 纪律见 `submitNickname`）。
-     */
+    /** `[WXG-T-1265]` `msgSecCheck` 超时竞速毫秒（默认 3000，仅正有限数生效；fail-open 见 `submitNickname`）。 */
     readonly secCheckTimeoutMs?: number;
-    /**
-     * `[WXG-T-1360 · spec §2.1 Q2=A]` 渐进 UI 总开关：**默认 `false`**（走 `legacyFullUnlock: true`，
-     * 主界面 12 钮全开 / 展厅右页签恒 `'stamps'` / 道具栏可见 / 局内引导关闭 / L01–L03 照旧扣体力），
-     * 仅 `BeadsBootstrap.ts`、`dev/harness/main.ts` 与专项测试显式传 `true`。
-     */
+    /** `[WXG-T-1360 · Q2=A]` 渐进 UI 总开关：**默认 `false`**（legacyFullUnlock：12 钮全开等旧口径）；仅 Bootstrap / harness / 专项测试传 `true`。 */
     readonly progressiveUnlock?: boolean;
-    /**
-     * `[WXG-T-1361 · B3=A]` 4 槽道具栏 + 库存消费/迁移/首赠开关：**默认 `false`**
-     * （保既有壳层单测与 3 槽金样零漂移）；仅 `BeadsBootstrap.ts`、`dev/harness/main.ts` 与专项测试显式传 `true`。
-     */
+    /** `[WXG-T-1361 · B3=A]` 4 槽道具栏开关：**默认 `false`**（保 3 槽金样零漂移）；仅 Bootstrap / harness / 专项测试传 `true`。 */
     readonly hourglassSlotEnabled?: boolean;
-    /**
-     * `[WXG-T-1362 · spec §2.4]` 道具 Lv1–Lv3 升级 UI + 毕业灵光盘框光韵开关：**默认 `false`**
-     * （保存量壳层单测、3 页签装扮馆与金样零漂移）；仅 `BeadsBootstrap.ts`、`dev/harness/main.ts` 与专项测试显式传 `true`。
-     */
+    /** `[WXG-T-1362 · §2.4]` 道具升级 UI + 毕业光韵开关：**默认 `false`**（金样零漂移）；仅 Bootstrap / harness / 专项测试传 `true`。 */
     readonly powerupUpgradeEnabled?: boolean;
 }
 // #endregion
@@ -283,10 +222,7 @@ export class BeadsShell implements Game {
     readonly id = 'beads';
     /** The frozen in-run game — public so the harness/tests reach its command API. */
     readonly play: BeadsGame;
-    /**
-     * UI 令牌实例（EP12-S8 起为 **getter**：直读 `play.palette` ⇒ 换肤后两屏同帧一致；
-     * 此前是构造期独立常量，菜单与玩法侧可能各持一份——换肤会暴露该漂移，故收编单源）。
-     */
+    /** UI 令牌（EP12-S8 起 getter 直读 `play.palette` ⇒ 换肤后两屏同帧一致，单源防漂移）。 */
     get palette(): BeadsPalette {
         return this.play.palette;
     }
@@ -294,10 +230,7 @@ export class BeadsShell implements Game {
     meta?: MetaState;
 
     private _services?: GameServices;
-    /**
-     * EP15-S3 录制器（ADR-0038 DEC-3）：壳层持有生命周期；种子 = 开局时
-     * `services.rng.state` 快照（DEC-6）。回放入口在 S4 消费 `lastRecording`。
-     */
+    /** EP15-S3 录制器（ADR-0038 DEC-3）：壳层持生命周期；种子 = 开局 `rng.state` 快照（DEC-6）。 */
     private readonly _replay = new ReplayRecorder({ seed: () => this._services?.rng.state ?? 0 });
     /** EP15-S2 托管驱动（仅壳层持有；内核 ⛔ 不依赖 bot）。 */
     // `[WXG-T-1248]` 活托管 = 保星档（`starGuarantee: true` 动态压缩步间稳过当前星级截止线；
@@ -324,10 +257,7 @@ export class BeadsShell implements Game {
     private _remoteAnnouncements: readonly AnnouncementEntry[] = [];
     private _remoteConfig: Readonly<Record<string, unknown>> = {};
     private _disposed = false;
-    /**
-     * `[WXG-T-1265]` 公告裁剪缓存（spec §3.3）：仅在 `init` 与 `onAnnouncementsUpdated` 回调
-     * 经 `visibleAnnouncements(...)` 刷新一次；`_metaViewData` 每帧只赋值引用（热路径零分配）。
-     */
+    /** `[WXG-T-1265]` 公告裁剪缓存：仅 init / `onAnnouncementsUpdated` 刷新；每帧只赋引用（热路径零分配）。 */
     private _cachedVisibleAnnouncements: readonly AnnouncementEntry[] = [];
     /** `[WXG-T-1265]` 宿主文本输入回调（缺省 ⇒ 昵称行点击无操作）。 */
     private readonly _promptTextInput?: TextInputPrompt;
@@ -337,12 +267,8 @@ export class BeadsShell implements Game {
     private _nicknameBusy = false;
     /** `[T-Fix-03]` 昵称编辑腿防重入（prompt 在途时再点 ⇒ 不拉第二把键盘）。 */
     private _nicknamePrompting = false;
-    /**
-     * `[WXG-T-1220]` 包 2：菜单侧弹窗共享的 **Q 弹开合时钟**（取代 WXG-T-314 仅驱选关页的
-     * `_pageFxDir/_pageFxT`）：10 个菜单弹窗打开同播 200ms 弹入，`levels` 关闭播 150ms 弹出，
-     * 其余 9 个弹窗仍同帧出栈（业务单测同步关闭契约零回归）。遮罩渐变乘子与面板动效同源。
-     * ⛔ 不用墙钟 ⇒ 固定步进可测、金样本恒等（旧口径保留）。
-     */
+    /** `[WXG-T-1220]` 菜单弹窗共享 Q 弹开合时钟（打开 200ms 弹入 / `levels` 关闭 150ms 弹出，其余同帧出栈）。
+     *  ⛔ 不用墙钟 ⇒ 固定步进可测、金样本恒等。 */
     private readonly _menuModal = new ModalLifecycle();
     private readonly _studio?: StudioImportOptions;
     /** [WXG-T-1187] 海报离屏画布工厂与导出回调（宿主注入；缺省 = 兜底轨 / 无回调）。 */
@@ -359,17 +285,9 @@ export class BeadsShell implements Game {
     /** `[WXG-T-1365]` 真机清档 debug 柄（仅 `debugAllowed` 挂载；dispose 对称清除）。 */
     private _resetSave: ResetSaveHandle | null = null;
     private readonly _features = new FeatureRegistry<BeadsFeatureContext>();
-    /**
-     * 陈列序基准表引用：与 {@link BeadsGame} 构造式 `options.levels ?? LEVELS` **逐字同表达式**
-     * ⇒ shell 与 play 读同一张关表（宿主传自定义关表时也不漂移），且**只在构造期取一次**。
-     * ⛔ 不向 play 要关表（`_levels` 是 play 私有面，本批不扩其契约）。
-     */
+    /** 陈列序基准表：与 play 构造式 `options.levels ?? LEVELS` 同表达式（只取一次）；⛔ 不向 play 私有 `_levels` 要表。 */
     private readonly _wallBaseLevels: readonly BeadsLevelRaw[];
-    /**
-     * `[WXG-T-1193 · TODO-11]` 菜单投影服务对象（墙表/门票/走马灯三组缓存与归约下沉
-     * `beads-game/menu-projection.ts::MenuProjection`）；构造期接 `play`/`_viewData`，
-     * 壳内只留路由与扣心闸门消费其返回值。
-     */
+    /** `[WXG-T-1193 · TODO-11]` 菜单投影服务（墙表/门票/走马灯缓存下沉 `menu-projection.ts`），壳内只消费其返回值。 */
     private readonly _proj: MenuProjection;
     /** Scratch pointer for screen→design (never retained), same as BeadsGame. */
     private readonly _pointer = { x: 0, y: 0 };
@@ -383,11 +301,7 @@ export class BeadsShell implements Game {
         coins: 0,
         overlay: 'none' as MetaOverlay,
         signinDay: 0,
-        /**
-         * `[WXG-T-280]` 逐机菜单锚（落地单 §2）：**init 算定一次 ⇒ 全程不改**（顶栏避让已并入链内 `bt`）；
-         * 绘制腿（`buildMetaView`）与命中腿（`_dispatchMetaTap`）**共读同一引用**（几何缓存键）。
-         * 未 `init`（单测直构 shell）⇒ `undefined` ⇒ 视图走模块级兜底锚定档（锚定档唯一，⛔ 无第二套几何）。
-         */
+        /** `[WXG-T-280]` 逐机菜单锚：init 算定一次全程不改；绘制/命中双腿共读同一引用；未 init ⇒ 兜底锚定档（⛔ 无第二套几何）。 */
         anchors: undefined as MenuAnchors | undefined,
         canClaim: false,
         bgmMuted: false,
@@ -576,10 +490,7 @@ export class BeadsShell implements Game {
     /** `[WXG-T-1331]` 装扮馆纯 UI 瞬态：当前页签与页码（每帧投影至 `_viewData.skinsTab/skinsPage`）。 */
     private _skinsTab: SkinsTabKind = 'bead-style';
     private _skinsPage = 0;
-    /**
-     * `[WXG-T-1335 · P3-C4]` 咪豆控制器（spec §3.4）：`init` 建 meta 后实例化（rng 注入
-     * `services.rng`，冷启离线时数由 `staminaAnchorMs` 推导）；⛔ 对局期不 tick（场景相位门）。
-     */
+    /** `[WXG-T-1335 · P3-C4]` 咪豆控制器：init 建 meta 后实例化；⛔ 对局期不 tick（场景相位门）。 */
     private _catCtrl: ShopCatController | null = null;
     /** `[WXG-T-1335 · P3-C4]` 菜单停留秒数（咪豆待机/气泡时序输入；进菜单腿不重置，纯相位驱动）。 */
     private _catTimeSec = 0;
@@ -608,10 +519,7 @@ export class BeadsShell implements Game {
     private readonly _eventOffs: Array<() => void> = [];
     /** UI-25：UiRoot 的调试投影复用对象（与 `BeadsGame.debugState` 同口径）。 */
     private readonly _uiDebug: UiDebugState = { enabled: false, frameMs: 0, drawMs: 0, paintCalls: 0, commands: 0, phase: '', level: '', detail: '', tickMs: 0, engineDrawMs: 0, idleMs: 0, expanded: false, debugFlags: 0, breakdown: { vectorMs: 0, blitMs: 0, textMs: 0, scopeMs: 0, vectorCalls: 0, blitCalls: 0, textCalls: 0 } };
-    /**
-     * `[WXG-T-1108]` 上一渲染帧的壁钟（ms）。`0` = 尚无基准（首帧不采样）。
-     * 只在 `buildRenderModel` 里推进 —— 那里每个渲染 tick 恰好被调一次。
-     */
+    /** `[WXG-T-1108]` 上一渲染帧壁钟 ms（0=首帧不采样）；只在 `buildRenderModel` 推进（每 tick 恰一次）。 */
     private _lastDrawAt = 0;
     private _stepsSinceDraw = 0;
     /** UI-25：组合根（开关关闭时不参与绘制/推进）。 */
@@ -1134,26 +1042,17 @@ export class BeadsShell implements Game {
         return this._cloudSync;
     }
 
-    /**
-     * `[WXG-T-1202]` 生效公告（TODO-CLD-04）：远端非空优先，否则回退本地随包 `ANNOUNCEMENTS`。
-     * 只读数据消费口，⛔ 面板渲染归独立批（`announcements.ts` 头注裁定）。
-     */
+    /** `[WXG-T-1202]` 生效公告：远端非空优先，否则回退本地 `ANNOUNCEMENTS`；⛔ 面板渲染归独立批。 */
     get announcements(): readonly AnnouncementEntry[] {
         return resolveEffectiveAnnouncements(this._remoteAnnouncements);
     }
 
-    /**
-     * `[WXG-T-1265]` 远端公告开关（spec §3.3）：纯快照读 `isRemoteAnnouncementsEnabled`，
-     * 仅 `features.announcements === false` 为关，缺省/脏值/`true` 均为开（fail-open）。
-     */
+    /** `[WXG-T-1265]` 远端公告开关：仅 `features.announcements === false` 为关，缺省/脏值均开（fail-open）。 */
     get announcementsEnabled(): boolean {
         return isRemoteAnnouncementsEnabled(this._remoteConfig);
     }
 
-    /**
-     * `[WXG-T-1265]` 公告入口可见性闸门（spec §3.3）：开关开 **且** 生效公告非空。
-     * 绘制（`meta-menu` 纸钮）与命中（shell 派发）同读本值 ⇒ 隐藏态零绘制、零事件。
-     */
+    /** `[WXG-T-1265]` 公告入口闸门：开关开且公告非空；绘制/命中双腿同读本值 ⇒ 隐藏态零绘制零事件。 */
     get announcementsVisible(): boolean {
         return this.announcementsEnabled && this.announcements.length > 0;
     }
@@ -1163,14 +1062,9 @@ export class BeadsShell implements Game {
         return this._remoteConfig;
     }
 
-    /**
-     * `[WXG-T-1265]` 昵称提交状态机（spec §3.3，W1 fail-open）：
-     * 1. 在途 ⇒ `busy`；2. 清洗后空串 ⇒ `empty`（不调云）；3. 云不可用 / 超时 / 异常 /
-     * `res.ok === false` / `pass` 非布尔 ⇒ **fail-open** 落库 + `cloud:sec_check_fallback` 事件 +
-     * `analytics.track`；4. `pass === true` ⇒ 落库 + `cloud:sec_check_pass`；
-     * 5. `pass === false` ⇒ **不落库** + 打开 `'notice-alert'` 弹窗 + `cloud:sec_check_rejected`。
-     * ⚠ 超时竞速 `finally` 必 `clearTimeout`（防测试残留计时器）；`await` 后查 `_disposed` 防销毁后写态。
-     */
+    /** `[WXG-T-1265]` 昵称提交状态机（spec §3.3，W1 fail-open）：busy → empty（不调云）→ 云不可用/超时/异常
+     *  ⇒ fail-open 落库 + `sec_check_fallback`；pass 落库；reject 不落库 + `'notice-alert'`。
+     *  ⚠ `finally` 必 clearTimeout；`await` 后查 `_disposed`。 */
     async submitNickname(raw: string): Promise<NicknameSubmitResult> {
         if (this._nicknameBusy) return { status: 'busy', nickname: this.meta?.nickname ?? '' };
         const clean = sanitizeNickname(raw);
@@ -1239,12 +1133,8 @@ export class BeadsShell implements Game {
         this._beginMenuEnter();
     }
 
-    /**
-     * `[WXG-T-1265]` 昵称编辑腿（spec §3.3）：未注入 `promptTextInput` ⇒ 无操作不抛错；
-     * 返回 `null` ⇒ 取消（无写档）；返回字符串 ⇒ 调 `submitNickname`。
-     * `[T-Fix-03]` `_nicknamePrompting` 门标防双击拉双键盘；`prompt` reject ⇒ `catch` 视同取消
-     * （⛔ 冒泡未处理拒绝），`finally` 必撤门标。
-     */
+    /** `[WXG-T-1265]` 昵称编辑腿：未注入 prompt ⇒ 无操作；`null` ⇒ 取消；字符串 ⇒ `submitNickname`。
+     *  `[T-Fix-03]` 门标防双击双键盘；reject 视同取消，`finally` 必撤门标。 */
     private async _promptNickname(): Promise<void> {
         const prompt = this._promptTextInput;
         if (!prompt || this._nicknameBusy || this._nicknamePrompting) return;
@@ -1428,10 +1318,7 @@ export class BeadsShell implements Game {
         return this._replay;
     }
 
-    /**
-     * EP15-S2 托管驱动：`PLAYING` 且 `assist='bot'` 时按 450ms 节拍出手；
-     * 卡死 / 触顶 ⇒ 自动暂停 + 关闭托管（轻提示归 S4 UI）。
-     */
+    /** EP15-S2 托管：PLAYING 且 assist='bot' 按 450ms 节拍出手；卡死/触顶自动暂停关托管。 */
     private _tickBotAssist(dt: number): void {
         if (this.play.assist !== 'bot') {
             this._driver.reset();
@@ -1474,12 +1361,7 @@ export class BeadsShell implements Game {
         return this._replayCoord.tap(x, y);
     }
 
-    /**
-     * `[WXG-T-1383]` 白盒兼容探针（等价原私有字段 `_replayPlayer`）：既有测试直取该字段调
-     * `.pause()/.tick()`（见 `replay-page.test.ts` / `bot-driver.test.ts`）；字段本体已迁
-     * `beads-shell/replay-coordinator.ts`，这里只保留只读转发，⛔ 不回写（同 C2 `meta-state.ts`
-     * 的 `_anchor` 探针先例）。
-     */
+    /** `[WXG-T-1383]` 白盒兼容探针：本体已迁 replay-coordinator，此处只读转发 ⛔ 不回写（既有测试直调 `.pause()/.tick()`）。 */
     get _replayPlayer(): ReplayPlayer | null {
         return this._replayCoord.player;
     }
@@ -1594,11 +1476,7 @@ export class BeadsShell implements Game {
 }
 
 // #region factory 工厂函数
-/**
- * Harness/host factory. `clock` defaults to `Date.now`; production hosts may
- * pass a platform wall clock. This is the host's drop-in `Game` — WXG-T-420 T9
- * moved the play render leg here, so `createBeadsGame` alone no longer draws.
- */
+/** 宿主工厂：`clock` 缺省 `Date.now`；WXG-T-420 T9 后玩法渲染腿在壳，`createBeadsGame` 单独不再出图。 */
 export function createBeadsShell(options: Omit<BeadsShellOptions, 'clock'> & { clock?: () => number } = {}): BeadsShell {
     return new BeadsShell({ ...options, clock: options.clock ?? ((): number => Date.now()) });
 }
