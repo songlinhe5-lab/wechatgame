@@ -168068,7 +168068,7 @@
       "path": "production/specs/beads-refactor-wave-c3-r2-view-model-full/checklist.md",
       "tokens": 539,
       "lines": 26,
-      "sha256": "9773d6c415637fb68be6e0ea7e834fa2dc3848c6f41b2adc1f76895b5e8c7abf",
+      "sha256": "b010f0bf251271b5d24fc6a8e5cc23415b408553a57d30566983df65093fb72a",
       "tier": "normal",
       "sections": [
         {
@@ -168093,7 +168093,7 @@
           "startLine": 6,
           "endLine": 9,
           "tokens": 83,
-          "summary": "[ ] 仅新增 view/view-model/{pause-panel,sprint-settle,finish-sc",
+          "summary": "[x] 仅新增 view/view-model/{pause-panel,sprint-settle,finish-sc",
           "keywords": [
             "view",
             "model",
@@ -168109,7 +168109,7 @@
           "startLine": 10,
           "endLine": 15,
           "tokens": 142,
-          "summary": "[ ] view-model.ts <= 400L、pause-panel <= 320L、sprint-settle ",
+          "summary": "[x] view-model.ts <= 400L、pause-panel <= 320L、sprint-settle ",
           "keywords": [
             "view",
             "model",
@@ -168125,7 +168125,7 @@
           "startLine": 16,
           "endLine": 22,
           "tokens": 113,
-          "summary": "[ ] analyze-beads-arch.mjs --json：cycles.length === 0、零 R-1-",
+          "summary": "[x] analyze-beads-arch.mjs --json：cycles.length === 0、零 R-1-",
           "keywords": [
             "analyze",
             "beads",
@@ -168368,7 +168368,7 @@
       "path": "production/specs/beads-refactor-wave-c3-r2-view-model-full/tasks.md",
       "tokens": 801,
       "lines": 29,
-      "sha256": "46cd84f366ef5341b46f2d10afdd9310846139ddd57f65170e1d483fa57b2c72",
+      "sha256": "ef86eb04a749e2797f3b56c4d04807b4be2dd924ec8c6554bf88a6616175015c",
       "tier": "normal",
       "sections": [
         {
@@ -168393,7 +168393,7 @@
           "startLine": 10,
           "endLine": 26,
           "tokens": 464,
-          "summary": "[ ] T1：新增 3 个单向面板模块（零反引、零同级互引、零 dialog-shell、零裸 hex、热路径复用槽随迁",
+          "summary": "[x] T1：新增 3 个单向面板模块（零反引、零同级互引、零 dialog-shell、零裸 hex、热路径复用槽随迁",
           "keywords": [
             "dialog",
             "shell",
