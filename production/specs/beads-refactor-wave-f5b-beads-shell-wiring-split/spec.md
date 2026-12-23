@@ -53,6 +53,10 @@
 5. `_viewData` 仍为构造期一次分配的可变单实例；`buildRenderModel` 热路径零新增分配。
 6. `[P2-3 追记 · 2026-12-24]` **接线自证锚（宿主 `init()` 末）**：77 个仅被装配切片经窄接口读写的 private 成员对 tsc `noUnusedLocals` 不可见（跨文件引用）⇒ 误报 TS6133；宿主 `init()` 末新增 `void [...]` 纯属性读取清单（含懒构造 getter `_pacer`）。⚠️ 位置约束：必须留 `_shellInit.init(services)` 之后的 init 末，⛔ 不得放构造内——构造期求值 `_pacer` 会以空星账预建频控器（positive-iaa 判红实证）；init 末 shellInit 已预建 pacer ⇒ 读缓存零副作用。非调用（方法仅作引用）、零公共面变化（§3.4 兼容不破）；⛔ 删成员须同步删引用。
 
+> **追记追认（规划端 · 2026-12-24）**：上标 `[P2-1 / P2-2 / P2-3 追记 · 2026-12-24]` 三处已由规划端逐条对照代码核实（`play-wiring.ts` L179/L191/L204、`coordinator-wiring.ts` 276L + `coordinator-wiring-init.ts` 282L、`beads-shell.ts` L575–577 位于 L573 `_shellInit.init(services)` 之后且零调用表达式），**确认为规范正文**，非待核草稿。出处：返工提交 `ca2eedb6d`（执行端落笔）→ 本笔规划端追认。
+>
+> **正文维护权**：此后 `spec.md` 正文归**规划端**落笔。执行端发现 spec 疏漏或与实测不符（含本包这类纯文档偏差），只在 `checklist.md §8` 登记并自标待追认，⛔ 不自行追记 spec 正文。口径正本见 `my-skills/wxgame-handoff-exec/SKILL.md` Step 2。
+
 ### 3.4 硬约束
 - `BeadsShell` 公共成员、`BeadsShellOptions`、构造签名零改动。
 - 保留 `// #region constructor` 与模块地图；模块地图补登 3 新件。

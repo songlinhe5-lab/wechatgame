@@ -82307,17 +82307,17 @@
     },
     {
       "path": "my-skills/wxgame-handoff-exec/SKILL.md",
-      "tokens": 1164,
-      "lines": 50,
-      "sha256": "5dbea830dc5b712cfc46579bcce709bde05b66e8c1399e9d9c7862d8ea269d86",
+      "tokens": 1290,
+      "lines": 51,
+      "sha256": "1331e319c4e290cacc764f46a5f04ecf4696510f4c78d5e175f9cbc09179ae6a",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§跨 IDE 执行端施工法（Execute）",
           "level": 1,
           "startLine": 6,
-          "endLine": 51,
-          "tokens": 1059,
+          "endLine": 52,
+          "tokens": 1185,
           "summary": "身份定位：按契约精确施工、不越界、不假绿。你正在执行由规划端锁定契约的交接单，完成后将交由独立盲审端（wxgame-ha",
           "keywords": [
             "IDE",
@@ -82343,8 +82343,8 @@
           "anchor": "§Step 2: 严守硬白名单与工程红线",
           "level": 2,
           "startLine": 20,
-          "endLine": 32,
-          "tokens": 396,
+          "endLine": 33,
+          "tokens": 523,
           "summary": "施工全过程必须同时满足以下硬约束：",
           "keywords": [
             "Step",
@@ -82355,8 +82355,8 @@
         {
           "anchor": "§Step 3: 按序施工与单步自证",
           "level": 2,
-          "startLine": 33,
-          "endLine": 38,
+          "startLine": 34,
+          "endLine": 39,
           "tokens": 116,
           "summary": "1. 按 tasks.md 中 ## Task Dependencies 顺序实现每个 Task / SubTask。",
           "keywords": [
@@ -82371,8 +82371,8 @@
         {
           "anchor": "§Step 4: 全量门禁自验与回传",
           "level": 2,
-          "startLine": 39,
-          "endLine": 51,
+          "startLine": 40,
+          "endLine": 52,
           "tokens": 248,
           "summary": "全部任务（或当前轮返工项）完成后，依次执行：",
           "keywords": [
@@ -178382,17 +178382,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f5b-beads-shell-wiring-split/spec.md",
-      "tokens": 2601,
-      "lines": 99,
-      "sha256": "037c891651ef19194b7b5c9739bbadcbd940c3a6173ff266bf6d5107afc36c7d",
+      "tokens": 2836,
+      "lines": 103,
+      "sha256": "5c3f35e90594b8c459fd6a9d748b068a5a435af0afd7ab3634af3576a64fc4ef",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Wave F5b · `game/beads-shell.ts` 构造装配与视图数据切片 Spec",
           "level": 1,
           "startLine": 1,
-          "endLine": 100,
-          "tokens": 2580,
+          "endLine": 104,
+          "tokens": 2815,
           "summary": "Feature: beads-refactor-wave-f5b-beads-shell-wiring-split",
           "keywords": [
             "game/beads-shell.ts",
@@ -178439,8 +178439,8 @@
           "anchor": "§3 接口、数据与守卫契约",
           "level": 2,
           "startLine": 26,
-          "endLine": 60,
-          "tokens": 1335,
+          "endLine": 64,
+          "tokens": 1570,
           "summary": "",
           "keywords": [
             "接口",
@@ -178483,8 +178483,8 @@
           "anchor": "§3.3 装配模式（与 F5a 同口径）",
           "level": 3,
           "startLine": 48,
-          "endLine": 55,
-          "tokens": 424,
+          "endLine": 59,
+          "tokens": 659,
           "summary": "1. 每个装配器自声明窄接口，只列本装配器真实读写的壳成员。",
           "keywords": [
             "F5a",
@@ -178495,8 +178495,8 @@
         {
           "anchor": "§3.4 硬约束",
           "level": 3,
-          "startLine": 56,
-          "endLine": 60,
+          "startLine": 60,
+          "endLine": 64,
           "tokens": 83,
           "summary": "BeadsShell 公共成员、BeadsShellOptions、构造签名零改动。",
           "keywords": [
@@ -178508,8 +178508,8 @@
         {
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
-          "startLine": 61,
-          "endLine": 80,
+          "startLine": 65,
+          "endLine": 84,
           "tokens": 244,
           "summary": "",
           "keywords": [
@@ -178521,8 +178521,8 @@
         {
           "anchor": "§允许新增",
           "level": 3,
-          "startLine": 63,
-          "endLine": 69,
+          "startLine": 67,
+          "endLine": 73,
           "tokens": 92,
           "summary": "games/beads/src/game/beads-shell/view-data.ts",
           "keywords": [
@@ -178537,8 +178537,8 @@
         {
           "anchor": "§允许修改",
           "level": 3,
-          "startLine": 70,
-          "endLine": 74,
+          "startLine": 74,
+          "endLine": 78,
           "tokens": 60,
           "summary": "games/beads/src/game/beads-shell.ts（及其 Cocos 镜像 .ts）",
           "keywords": [
@@ -178553,8 +178553,8 @@
         {
           "anchor": "§明确禁止触碰",
           "level": 3,
-          "startLine": 75,
-          "endLine": 80,
+          "startLine": 79,
+          "endLine": 84,
           "tokens": 74,
           "summary": "⛔ 所有 games/beads/tests/",
           "keywords": [
@@ -178567,8 +178567,8 @@
         {
           "anchor": "§5 Out of Scope",
           "level": 2,
-          "startLine": 81,
-          "endLine": 86,
+          "startLine": 85,
+          "endLine": 90,
           "tokens": 55,
           "summary": "❌ 不改 7 个既有协调器实现",
           "keywords": [
@@ -178579,8 +178579,8 @@
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 87,
-          "endLine": 100,
+          "startLine": 91,
+          "endLine": 104,
           "tokens": 343,
           "summary": "",
           "keywords": [
@@ -178592,8 +178592,8 @@
         {
           "anchor": "§Scenario: 正常主路径（零改测试）",
           "level": 3,
-          "startLine": 89,
-          "endLine": 92,
+          "startLine": 93,
+          "endLine": 96,
           "tokens": 130,
           "summary": "WHEN 运行 pnpm run check:arch 与定向 10 套件（bead-style-settings、me",
           "keywords": [
@@ -178608,8 +178608,8 @@
         {
           "anchor": "§Scenario: 边界 / 静态门字符串",
           "level": 3,
-          "startLine": 93,
-          "endLine": 96,
+          "startLine": 97,
+          "endLine": 100,
           "tokens": 84,
           "summary": "WHEN 静态测试读取 game/beads-shell.ts",
           "keywords": [
@@ -178624,8 +178624,8 @@
         {
           "anchor": "§Scenario: 异常 / 存量红与全仓门禁",
           "level": 3,
-          "startLine": 97,
-          "endLine": 100,
+          "startLine": 101,
+          "endLine": 104,
           "tokens": 87,
           "summary": "WHEN 运行 pnpm run typecheck && pnpm run framework:sync:check ",
           "keywords": [

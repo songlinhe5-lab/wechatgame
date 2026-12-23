@@ -22,6 +22,7 @@ description: 跨 IDE 执行端（Trae / Qoder / Cursor / CodeBuddy / WorkBuddy�
 施工全过程必须同时满足以下硬约束：
 1. **文件白名单硬约束**：只允许新增或修改 `spec.md §4` 明确列出的文件。
    - **若实现过程中发现必须修改白名单之外的文件**：⛔ 禁止擅自改写或扩单；立即停止相关修改并向用户回报缺口与理由，等待规划端更新 `spec.md` 白名单。
+   - **`spec.md` 正文归规划端**（判例：F5a `1b639596c` → `c2e98bc6f`；F5b `ca2eedb6d` 按治理 P2 收口）：发现 spec 自身疏漏或与实测不符（含纯文档偏差），只在 `checklist.md §8` 登记事实与理由并自标「待规划端追认」，⛔ 不自行追记 spec 正文——返工轮处理 P2 时同样适用；返工提交允许改 `tasks.md` / `checklist.md`，不改 `spec.md`。
    - **禁止触碰 Out of Scope**：严格避开 `spec.md §5` 列出的排除项，禁止顺手重构无关模块。
 2. **不可违反的工程铁律（`AGENTS.md §3`）**：
    - **L1**：禁止手工编辑 `.scene` / `.prefab` / `.meta`。
