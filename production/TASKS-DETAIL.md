@@ -17891,21 +17891,24 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1403
 
-- **状态**：🔄 规划就绪（2026-12-23 · Wave F Batch 2 · pure-refactor）
+- **状态**：✅ 完成（2026-12-23 · 一轮盲审 PASS · 零 P0/P1、1 条非阻断 P2 记注 · Wave F Batch 2）
 - **目标与范围**：二期架构重构 **Wave F3b**（与 `F4a`/`F4b` 并行）· 将 `games/beads/src/view/skins-content.ts`（1,372L / 14.7k tok，`check:split-candidates` ×25 次改动）拆为宿主（≤320L / ≤4,000 tok，退出 `check:split-candidates`）+ 4 个正交子模块（`powerup-cards.ts` ≤200L / `theme-cards.ts` ≤420L / `confirm-page.ts` ≤440L / `stamina-page.ts` ≤220L），保留全部 11 项既有导出与已有 re-export，**零改测试**（**Base Commit `db469e3ef598792c3217a4d5504a1d512b8fc283`**）。
 - **交接资产**：`production/specs/beads-refactor-wave-f3b-skins-content-split/{spec,tasks,checklist}.md`。
 - **关键防坑**：`confirm-page.ts` 经只读 `ConfirmPageDeps` 接收预览绘制函数（零同级 runtime 互引）；`stamina-page.ts` 内置局部 `setBtnSpec`；4 子片直连 `../../config/tuning/<subfile>.js`（禁新增 barrel 导入）、零裸 hex/L3/L4、禁手造或暂存工作树既有 `.meta`。
+- **完成交付（2026-12-23 · 一轮盲审 PASS）**：提交 `c0ecdae12`，零 P0/P1、1 条 P2 记注（P2-1：`theme-cards.ts` 保留 `import { ... } from '../bead-render.js'` 跨模块正常绘制依赖，非反引宿主 `skins-content.js`）；`skins-content.ts` 1,372L/14.7k→**289L/2,979 tok（退出 `check:split-candidates`）**，4 子片（`powerup-cards` 181L/1,968 tok、`theme-cards` 327L/4,086 tok、`confirm-page` 359L/5,366 tok、`stamina-page` 200L/2,970 tok）全零 barrel/零同级 runtime 互引/零裸 hex，15/15 导出零缺漏、零改测试，4 份 Cocos 镜像同步，`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**、`kb:sync` 267/0/0/271（写入：无）。工作树 5 个 `skins-content` 真 `.meta` 未入库，留待独立确认。
 
 ## WXG-T-1404
 
-- **状态**：🔄 规划就绪（2026-12-23 · Wave F Batch 2 · pure-refactor）
+- **状态**：✅ 完成（2026-12-23 · 一轮盲审 PASS · 零 P0/P1、2 条非阻断 P2 记注/追认 · Wave F Batch 2）
 - **目标与范围**：二期架构重构 **Wave F4a**（与 `F3b`/`F4b` 并行）· 将 `games/beads/src/game/cloud-sync.ts`（1,560L / 16.2k tok，`check:split-candidates` ×21 次改动）拆为薄宿主控制器（≤500L / ≤6,200 tok，退出 `check:split-candidates`）+ 3 个正交子模块（`announcements-and-policy.ts` ≤280L / `crdt-merge.ts` ≤470L / `sync-ops.ts` ≤480L），保留全部 18 项既有导出，**零改测试**（**Base Commit `db469e3ef598792c3217a4d5504a1d512b8fc283`**）。
 - **交接资产**：`production/specs/beads-refactor-wave-f4a-cloud-sync-split/{spec,tasks,checklist}.md`。
 - **关键防坑**：`sync-ops.ts` 经窄接口 `CloudSyncOpsHost` 接收状态读写及纯函数引用（零同级 runtime 互引、零反引宿主）；零新增 barrel 导入、零裸 hex/L3/L4、禁手造或暂存 `.meta`；配额熔断/去抖/并发锁语义逐位等价。
+- **完成交付（2026-12-23 · 一轮盲审 PASS）**：交付面同笔裹入 `9088602ba`（对账注 `4a44468e3`），零 P0/P1、2 条 P2（P2-1 并发全索引抢提归因事故 `K-045` 已登记对账，内容零丢失不改写历史；P2-2 追认 `tests/save-schema.test.ts:954` 一行 `cloud-sync.ts → cloud-sync/crdt-merge.ts` 静态锚随迁，断言强度不削）；`cloud-sync.ts` 1,560L/16.2k→**455L/4,614 tok（退出 `check:split-candidates`）**，3 子片（`announcements-and-policy` 237L/2,437 tok、`crdt-merge` 460L/5,019 tok、`sync-ops` 466L/5,702 tok）全零 barrel/零同级 runtime 互引/零裸 hex，18/18 导出零缺漏，3 份 Cocos 镜像同步，`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**、`kb:sync` 267/0/0/271（写入：无）。工作树 4 个 `cloud-sync` 真 `.meta` 未入库，留待独立确认。
 
 ## WXG-T-1405
 
-- **状态**：🔄 规划就绪（2026-12-23 · Wave F Batch 2 · pure-refactor）
+- **状态**：✅ 完成（2026-12-23 · 一轮盲审 PASS · 零 P0/P1、2 条非阻断 P2 记注/追认 · Wave F Batch 2）
 - **目标与范围**：二期架构重构 **Wave F4b**（与 `F3b`/`F4a` 并行）· 将 `games/beads/src/view/bead-render.ts`（1,485L / 23.3k tok，`check:split-candidates` ×15 次改动）拆为薄宿主（≤320L / ≤4,800 tok，退出 `check:split-candidates`）+ 4 个正交子模块（`types.ts` ≤280L 纯类型 / `primitives.ts` ≤340L / `filled-bead.ts` ≤340L / `empty-socket.ts` ≤320L），保留全部 24 项既有导出及 L97/L108 re-export，**零改测试**（**Base Commit `db469e3ef598792c3217a4d5504a1d512b8fc283`**）。
 - **交接资产**：`production/specs/beads-refactor-wave-f4b-bead-render-split/{spec,tasks,checklist}.md`。
 - **关键防坑**：宿主持有模块级 `runtimeState`/`tintBlitOpts`/`runtimeCtx`（预分配零每格分配），4 子片仅允许 `import type` 自 `./types.js`（零同级 runtime 互引、零反引宿主），直连 `../../config/tuning/<subfile>.js`（禁新增 barrel 导入）；`ui-golden` 15/15 与 `bead-style-seal` 12/12 须零漂移；禁手造或暂存 `.meta`。
+- **完成交付（2026-12-23 · 一轮盲审 PASS）**：提交 `9088602ba`（对账注 `351618c7b`），零 P0/P1、2 条 P2（P2-1 同笔夹带 `F4a` 并发已暂存件已对账不改写历史；P2-2 追认 `tools/scripts/check-board-seam.mjs` 随迁扫 `primitives.ts` 与接受 `config/tuning/board.js` 子件直连，另 `primitives.ts` 380L/4,690 tok 压线达标）；`bead-render.ts` 1,485L/23.3k→**248L/3,008 tok（退出 `check:split-candidates`）**，4 子片（`types` 301L/5,190 tok、`primitives` 380L/4,690 tok、`filled-bead` 326L/5,627 tok、`empty-socket` 305L/4,485 tok）全零 barrel/零同级 runtime 互引/零裸 hex，26/27 导出零缺漏（增 `BeadRenderRuntimeCtx` 纯类型导出），4 份 Cocos 镜像同步，`ui-golden` 15/15 与 `bead-style-seal` 12/12 零漂移，`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**、`kb:sync` 267/0/0/271（写入：无）。工作树 5 个 `bead-render` 真 `.meta` 未入库，留待独立确认。**波次收口**：**正式闭合 Wave F Batch 2 全 3/3 包（`WXG-T-1403..1405`），beads 拆分候选 `7→4`，解锁 Batch 3（`F4c`/`F4d`/`F5a`/`F5b`）**。
