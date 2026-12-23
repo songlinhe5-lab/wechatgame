@@ -22,5 +22,5 @@
 - [x] 回传完整工具调用报告表与 `git diff --stat`
 
 ## `[R]` 人工 / 编辑器待办（未上机前禁止勾选！）
-- [ ] `[R]` Cocos Creator 3.8.8 GUI 自动生成 `games/beads/cocos/assets/scripts/game/game/beads-game/run-flow-coordinator.ts.meta`（`K-255`）
-- [ ] `[R]` Cocos Creator 3.8.8 GUI 自动生成 `games/beads/cocos/assets/scripts/game/game/beads-game/panels-rank-ad-coordinator.ts.meta`（`K-255`）
+- [x] `[R]` Cocos Creator 3.8.8 GUI 自动生成 `games/beads/cocos/assets/scripts/game/game/beads-game/run-flow-coordinator.ts.meta`（`K-255`）
+- [x] `[R]` Cocos Creator 3.8.8 GUI 自动生成 `games/beads/cocos/assets/scripts/game/game/beads-game/panels-rank-ad-coordinator.ts.meta`（`K-255`）
