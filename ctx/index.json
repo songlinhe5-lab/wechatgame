@@ -177722,17 +177722,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f5b-beads-shell-wiring-split/checklist.md",
-      "tokens": 1666,
-      "lines": 49,
-      "sha256": "d4b42971e52dd7d5d09937af0b3ee290a279aa05500f584fb4dfab200dd41cd4",
+      "tokens": 2000,
+      "lines": 57,
+      "sha256": "69858eeba19b83e142c768c50cb9ed1b768cf032382b662eb38f47349de0eb06",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Wave F5b · `game/beads-shell.ts` 构造装配与视图数据切片",
           "level": 1,
           "startLine": 1,
-          "endLine": 50,
-          "tokens": 1643,
+          "endLine": 58,
+          "tokens": 1977,
           "summary": "关联：production/specs/beads-refactor-wave-f5b-beads-shell-wiri",
           "keywords": [
             "game/beads-shell.ts",
@@ -177747,8 +177747,8 @@
           "anchor": "§1 契约与白名单",
           "level": 2,
           "startLine": 5,
-          "endLine": 18,
-          "tokens": 635,
+          "endLine": 20,
+          "tokens": 678,
           "summary": "[x] 全部新增与修改严格落在 spec.md §4 硬白名单内（3 子片 + 宿主 + 镜像 .ts + tasks/",
           "keywords": [
             "§4",
@@ -177760,8 +177760,8 @@
         {
           "anchor": "§2 工程红线（L1–L5 与热路径零分配）",
           "level": 2,
-          "startLine": 19,
-          "endLine": 23,
+          "startLine": 21,
+          "endLine": 25,
           "tokens": 72,
           "summary": "[x] L1：未手工编辑、伪造或暂存 .scene / .prefab / .meta",
           "keywords": [
@@ -177775,8 +177775,8 @@
         {
           "anchor": "§3 测试覆盖与全仓门禁",
           "level": 2,
-          "startLine": 24,
-          "endLine": 29,
+          "startLine": 26,
+          "endLine": 31,
           "tokens": 284,
           "summary": "[x] 定向 10 套件全绿（270/270，ui-golden 15/15 零漂移）；beads 全包 214 套件亦",
           "keywords": [
@@ -177789,8 +177789,8 @@
         {
           "anchor": "§4 提交纪律",
           "level": 2,
-          "startLine": 30,
-          "endLine": 33,
+          "startLine": 32,
+          "endLine": 35,
           "tokens": 92,
           "summary": "[x] 未提前修改 production/TASKS.md 或 production/TASKS-DETAIL.md",
           "keywords": [
@@ -177803,8 +177803,8 @@
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后由盲审端执行，执行端请留空勿勾）",
           "level": 2,
-          "startLine": 34,
-          "endLine": 38,
+          "startLine": 36,
+          "endLine": 40,
           "tokens": 118,
           "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
@@ -177819,8 +177819,8 @@
         {
           "anchor": "§6 盲审结论（2026-12-23 · 一轮）",
           "level": 2,
-          "startLine": 39,
-          "endLine": 45,
+          "startLine": 41,
+          "endLine": 47,
           "tokens": 209,
           "summary": "总体结论：CONCERNS（零 P0/P1，3 条非阻断 P2）",
           "keywords": [
@@ -177832,8 +177832,8 @@
         {
           "anchor": "§7 盲审结论（2026-12-23 · 二轮）",
           "level": 2,
-          "startLine": 46,
-          "endLine": 50,
+          "startLine": 48,
+          "endLine": 52,
           "tokens": 105,
           "summary": "总体结论：CONCERNS（零 P0/P1，3 条非阻断 P2 维持）",
           "keywords": [
@@ -177841,22 +177841,35 @@
             "盲审结论",
             "二轮"
           ]
+        },
+        {
+          "anchor": "§8 P2 执行端返工记录（2026-12-24 · Qoder）",
+          "level": 2,
+          "startLine": 53,
+          "endLine": 58,
+          "tokens": 275,
+          "summary": "代码零改动：三处现状逐行核实与盲审描述一致（细分件 276L/282L 均 ≤ 新件门；构造调用序现位 beads-sh",
+          "keywords": [
+            "Qoder",
+            "beads",
+            "执行端返工记"
+          ]
         }
       ]
     },
     {
       "path": "production/specs/beads-refactor-wave-f5b-beads-shell-wiring-split/spec.md",
-      "tokens": 2227,
-      "lines": 98,
-      "sha256": "3eeb167b7b18f5cda267ab672da3a12a7d4948c123f91d3b714730694be26d00",
+      "tokens": 2601,
+      "lines": 99,
+      "sha256": "037c891651ef19194b7b5c9739bbadcbd940c3a6173ff266bf6d5107afc36c7d",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Wave F5b · `game/beads-shell.ts` 构造装配与视图数据切片 Spec",
           "level": 1,
           "startLine": 1,
-          "endLine": 99,
-          "tokens": 2206,
+          "endLine": 100,
+          "tokens": 2580,
           "summary": "Feature: beads-refactor-wave-f5b-beads-shell-wiring-split",
           "keywords": [
             "game/beads-shell.ts",
@@ -177903,8 +177916,8 @@
           "anchor": "§3 接口、数据与守卫契约",
           "level": 2,
           "startLine": 26,
-          "endLine": 59,
-          "tokens": 961,
+          "endLine": 60,
+          "tokens": 1335,
           "summary": "",
           "keywords": [
             "接口",
@@ -177916,7 +177929,7 @@
           "level": 3,
           "startLine": 28,
           "endLine": 37,
-          "tokens": 240,
+          "tokens": 406,
           "summary": "beads-shell/view-data.ts ≤ 240L / ≤ 3,800 tok 原 L304–485 _vi",
           "keywords": [
             "beads",
@@ -177947,8 +177960,8 @@
           "anchor": "§3.3 装配模式（与 F5a 同口径）",
           "level": 3,
           "startLine": 48,
-          "endLine": 54,
-          "tokens": 217,
+          "endLine": 55,
+          "tokens": 424,
           "summary": "1. 每个装配器自声明窄接口，只列本装配器真实读写的壳成员。",
           "keywords": [
             "F5a",
@@ -177959,8 +177972,8 @@
         {
           "anchor": "§3.4 硬约束",
           "level": 3,
-          "startLine": 55,
-          "endLine": 59,
+          "startLine": 56,
+          "endLine": 60,
           "tokens": 83,
           "summary": "BeadsShell 公共成员、BeadsShellOptions、构造签名零改动。",
           "keywords": [
@@ -177972,8 +177985,8 @@
         {
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
-          "startLine": 60,
-          "endLine": 79,
+          "startLine": 61,
+          "endLine": 80,
           "tokens": 244,
           "summary": "",
           "keywords": [
@@ -177985,8 +177998,8 @@
         {
           "anchor": "§允许新增",
           "level": 3,
-          "startLine": 62,
-          "endLine": 68,
+          "startLine": 63,
+          "endLine": 69,
           "tokens": 92,
           "summary": "games/beads/src/game/beads-shell/view-data.ts",
           "keywords": [
@@ -178001,8 +178014,8 @@
         {
           "anchor": "§允许修改",
           "level": 3,
-          "startLine": 69,
-          "endLine": 73,
+          "startLine": 70,
+          "endLine": 74,
           "tokens": 60,
           "summary": "games/beads/src/game/beads-shell.ts（及其 Cocos 镜像 .ts）",
           "keywords": [
@@ -178017,8 +178030,8 @@
         {
           "anchor": "§明确禁止触碰",
           "level": 3,
-          "startLine": 74,
-          "endLine": 79,
+          "startLine": 75,
+          "endLine": 80,
           "tokens": 74,
           "summary": "⛔ 所有 games/beads/tests/",
           "keywords": [
@@ -178031,8 +178044,8 @@
         {
           "anchor": "§5 Out of Scope",
           "level": 2,
-          "startLine": 80,
-          "endLine": 85,
+          "startLine": 81,
+          "endLine": 86,
           "tokens": 55,
           "summary": "❌ 不改 7 个既有协调器实现",
           "keywords": [
@@ -178043,8 +178056,8 @@
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 86,
-          "endLine": 99,
+          "startLine": 87,
+          "endLine": 100,
           "tokens": 343,
           "summary": "",
           "keywords": [
@@ -178056,8 +178069,8 @@
         {
           "anchor": "§Scenario: 正常主路径（零改测试）",
           "level": 3,
-          "startLine": 88,
-          "endLine": 91,
+          "startLine": 89,
+          "endLine": 92,
           "tokens": 130,
           "summary": "WHEN 运行 pnpm run check:arch 与定向 10 套件（bead-style-settings、me",
           "keywords": [
@@ -178072,8 +178085,8 @@
         {
           "anchor": "§Scenario: 边界 / 静态门字符串",
           "level": 3,
-          "startLine": 92,
-          "endLine": 95,
+          "startLine": 93,
+          "endLine": 96,
           "tokens": 84,
           "summary": "WHEN 静态测试读取 game/beads-shell.ts",
           "keywords": [
@@ -178088,8 +178101,8 @@
         {
           "anchor": "§Scenario: 异常 / 存量红与全仓门禁",
           "level": 3,
-          "startLine": 96,
-          "endLine": 99,
+          "startLine": 97,
+          "endLine": 100,
           "tokens": 87,
           "summary": "WHEN 运行 pnpm run typecheck && pnpm run framework:sync:check ",
           "keywords": [

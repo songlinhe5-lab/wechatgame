@@ -16,6 +16,8 @@
 2. `coordinator-wiring.ts` 按 spec §4「超限细分」追加同目录件 `coordinator-wiring-init.ts`（原 L901–1021 四域 host 字面量）：单件 563L 超 spec §3.1 coordinator-wiring 420L 上限与新件 500L 门，故拆二。
 3. 宿主 `init()` 末新增 `void [...]` 接线自证（77 个仅被装配切片经窄接口读写的 private 成员，tsc `noUnusedLocals` 不可见其跨文件引用 ⇒ 误报 TS6133）：⚠️ 必须留 init 末而非构造内——`_pacer` 为懒构造 getter，构造期求值会以空星账预建频控器（positive-iaa 判红实证）；init 末 shellInit 已预建 pacer ⇒ 读缓存零副作用、零公共面变化（§3.4 兼容不破）。
 
+以上 1–3 均已于 2026-12-24 返工轮追记入 spec 正文（1 → §3.1 play-wiring 行；2 → §3.1 细分句；3 → §3.3-6），见 §8。
+
 ## 2. 工程红线（L1–L5 与热路径零分配）
 - [x] L1：未手工编辑、伪造或暂存 `.scene` / `.prefab` / `.meta`
 - [x] L3/L4：无 `import 'cc'`、无 `Math.random()`、无裸 hex
@@ -47,3 +49,9 @@
 - **总体结论**：CONCERNS（零 P0/P1，3 条非阻断 P2 维持）
 - 相对一轮无源码改动。宿主复测 **897L / 14,997 tok**，已退出拆分候选；静态门字符串仍在宿主；定向 10 套件 **270/270**，`ui-golden` 15/15；`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**。
 - P2-1 / P2-2 / P2-3 与一轮相同，不阻断。
+
+## 8. P2 执行端返工记录（2026-12-24 · Qoder）
+
+- **代码零改动**：三处现状逐行核实与盲审描述一致（细分件 276L/282L 均 ≤ 新件门；构造调用序现位 beads-shell.ts L369–372：`new MenuProjection(buildProjectionConfig(w))` → `applyPowerupFreeUsed(w)`（L371）→ `new UiRoot(buildUiRootConfig(w))`，原序不变；`void [...]` 在 `_shellInit.init(services)` 之后、纯属性读取无方法调用，`_pacer` 实为 `_menuStart.pacer` 转发 getter）。
+- **spec 正文已追记**：§3.1 play-wiring 行补 L681–712 三体与 `applyPowerupFreeUsed` 启动副作用口径；§3.1 细分句补实测拆二结果；§3.3 新增第 6 条接线自证锚（含 init 末位置约束与 positive-iaa 判红实证）。登记面与 F5a P2-1 同型处理。
+- **追认口径不变**（`K-051`）：本记录不自行销项，追认权归盲审端；无源码变更 ⇒ 无需重跑定向套件（沿二轮实测 270/270 + verify 27 PASS）。

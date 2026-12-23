@@ -30,10 +30,10 @@
 | 子片 | 上限（行 / tok） | 迁出内容 |
 |---|---|---|
 | `beads-shell/view-data.ts` | ≤ 240L / ≤ 3,800 tok | 原 L304–485 `_viewData` 对象字面量；导出 `BeadsShellViewData` 与 `createBeadsShellViewData()`。字段初值、注释与单实例语义不变 |
-| `beads-shell/play-wiring.ts` | ≤ 220L / ≤ 4,200 tok | 原 L557–680：拥有态 resolver 装配 + `BeadsGame` 选项对象。导出窄接口 `PlayWiringTarget` 与 `buildPlayGameOptions(...)` |
+| `beads-shell/play-wiring.ts` | ≤ 220L / ≤ 4,200 tok | 原 L557–680：拥有态 resolver 装配 + `BeadsGame` 选项对象；`[P2-2 追记 · 2026-12-24]` 另含原 L681–712 三体 `buildProjectionConfig` / `applyPowerupFreeUsed` / `buildUiRootConfig`（宿主 ≤899L 预算要求构造区整体离开；`new` 赋值仍留宿主且按原顺序调用，见 checklist §1-1）。其中 `applyPowerupFreeUsed` 为本包唯一带一次启动副作用的迁出体（meta 载档后 `setPowerupFreeDepleted` 注入，非装配对象） |
 | `beads-shell/coordinator-wiring.ts` | ≤ 420L / ≤ 6,800 tok | 原构造内协调器 host 字面量（回放/元动作/菜单/渐进/初始化等）。导出窄接口 `CoordinatorWiringTarget` 与 `buildXxxHost(...)`。**不含** `PhaseRouteBinder` 与 §3.2 静态门字符串 |
 
-超限则把 `coordinator-wiring.ts` 再拆为同目录追加件，⛔ 放宽 `R-7`。
+超限则把 `coordinator-wiring.ts` 再拆为同目录追加件，⛔ 放宽 `R-7`。`[P2-1 追记 · 2026-12-24]` 实测执行：单件 563L 超 420L 上限 ⇒ 按本条拆二为 `coordinator-wiring.ts` 276L + `coordinator-wiring-init.ts` 282L（均 ≤ 新件门 500L / 7,500 tok），已在 checklist §1-2 登记。
 
 ### 3.2 必须留在 `beads-shell.ts` 的静态门（零改测试，⛔ 违反即 FAIL）
 - `bead-style-settings.test.ts:1288-1293`：宿主含逐字 `this._uiRoot.draw(builder, this.play.palette);`；`buildMetaView(` **恰 1 处**；`renderPlayPage(this.play, b)` **恰 1 处**；`new PhaseRouteBinder` 出现在 `buildMetaView(` 之前。
@@ -51,6 +51,7 @@
 3. 装配器只返回对象；`this.play = new BeadsGame(...)`、`this._phase = ...`、`this._metaActions = new ...` 等字段赋值留宿主。
 4. 子片之间零 runtime 互引（`game/beads-shell` 已在 `BEADS_SLICE_DIRS`）；仅允许 `import type`；严禁反引 `../beads-shell.js`；直连 `../../config/tuning/<subfile>.js`，严禁新增 barrel。
 5. `_viewData` 仍为构造期一次分配的可变单实例；`buildRenderModel` 热路径零新增分配。
+6. `[P2-3 追记 · 2026-12-24]` **接线自证锚（宿主 `init()` 末）**：77 个仅被装配切片经窄接口读写的 private 成员对 tsc `noUnusedLocals` 不可见（跨文件引用）⇒ 误报 TS6133；宿主 `init()` 末新增 `void [...]` 纯属性读取清单（含懒构造 getter `_pacer`）。⚠️ 位置约束：必须留 `_shellInit.init(services)` 之后的 init 末，⛔ 不得放构造内——构造期求值 `_pacer` 会以空星账预建频控器（positive-iaa 判红实证）；init 末 shellInit 已预建 pacer ⇒ 读缓存零副作用。非调用（方法仅作引用）、零公共面变化（§3.4 兼容不破）；⛔ 删成员须同步删引用。
 
 ### 3.4 硬约束
 - `BeadsShell` 公共成员、`BeadsShellOptions`、构造签名零改动。
