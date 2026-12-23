@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "05f72a2bc0d4557ad24a5281d45657433a69797264b39a95b9b2f1ee4d439062",
+      "sha256": "b15732def1f96e52bd6dd5a19bb4bbc6860cd2a0d196fa52a48574916bbd1669",
       "tier": "normal",
       "sections": [
         {
@@ -465,7 +465,7 @@
           "startLine": 1,
           "endLine": 150,
           "tokens": 4582,
-          "summary": "生成：2026-12-23 · 由 tools/scripts/build-context-index.mjs 自动生成",
+          "summary": "生成：2026-12-24 · 由 tools/scripts/build-context-index.mjs 自动生成",
           "keywords": [
             "ctx",
             "BUDGET",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "789e2ac8e8d7622cbf69be07472e31d9a3ac368aece09c49121f678b607cee4c",
+      "sha256": "c59977a5413da86c7ed223673885a87cdd784ca9c4f7805335693ab7749acf74",
       "tier": "normal",
       "sections": [
         {
@@ -177235,17 +177235,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f5a-beads-game-wiring-split/checklist.md",
-      "tokens": 1835,
-      "lines": 46,
-      "sha256": "d8017785e219f0e3686615404bcb8933f16648dd0770e59174e582d1c2d2cbed",
+      "tokens": 2130,
+      "lines": 53,
+      "sha256": "ea6411e65bc0365c0e4e809296abe80552de1f66473c31f178788db2779a38fb",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Wave F5a · `game/beads-game.ts` 构造装配体迁出 `wiring/` 装配器",
           "level": 1,
           "startLine": 1,
-          "endLine": 47,
-          "tokens": 1811,
+          "endLine": 54,
+          "tokens": 2106,
           "summary": "关联：production/specs/beads-refactor-wave-f5a-beads-game-wirin",
           "keywords": [
             "game/beads-game.ts",
@@ -177261,7 +177261,7 @@
           "level": 2,
           "startLine": 5,
           "endLine": 15,
-          "tokens": 789,
+          "tokens": 823,
           "summary": "[x] 全部新增与修改严格落在 spec.md §4 硬白名单内（7 装配器 + 宿主 + 镜像 .ts + tasks",
           "keywords": [
             "§4",
@@ -177356,22 +177356,38 @@
             "盲审结论",
             "二轮"
           ]
+        },
+        {
+          "anchor": "§8 P2-1 执行端返工记录（2026-12-23 · Qoder）",
+          "level": 2,
+          "startLine": 48,
+          "endLine": 54,
+          "tokens": 244,
+          "summary": "spec §3.2 正文已追记第 5 条：编译期引用锚的缘起（226 处 TS6133）、形态（private stat",
+          "keywords": [
+            "§3.2",
+            "Qoder",
+            "spec",
+            "TS6133",
+            "private",
+            "stat"
+          ]
         }
       ]
     },
     {
       "path": "production/specs/beads-refactor-wave-f5a-beads-game-wiring-split/spec.md",
-      "tokens": 2713,
-      "lines": 101,
-      "sha256": "973b2c901abf720e3e8dffebf7ef5da19647eac004ac23806229c6845f70c64b",
+      "tokens": 3031,
+      "lines": 102,
+      "sha256": "f86301902ab29f1e691ce8b213b6c4c4af3fcfbeb5c0bbfc4abac630ccd7f5a7",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Wave F5a · `game/beads-game.ts` 构造装配体迁出 `wiring/` 装配器 Spec",
           "level": 1,
           "startLine": 1,
-          "endLine": 102,
-          "tokens": 2690,
+          "endLine": 103,
+          "tokens": 3008,
           "summary": "Feature: beads-refactor-wave-f5a-beads-game-wiring-split",
           "keywords": [
             "game/beads-game.ts",
@@ -177417,8 +177433,8 @@
           "anchor": "§3 接口、数据与守卫契约",
           "level": 2,
           "startLine": 26,
-          "endLine": 60,
-          "tokens": 1254,
+          "endLine": 61,
+          "tokens": 1572,
           "summary": "",
           "keywords": [
             "接口",
@@ -177445,8 +177461,8 @@
           "anchor": "§3.2 装配模式（拍板，硬性）",
           "level": 3,
           "startLine": 42,
-          "endLine": 47,
-          "tokens": 379,
+          "endLine": 48,
+          "tokens": 697,
           "summary": "1. 每个装配器导出 interface XxxWiringTarget（只列本装配器真实读/写/调用的 BeadsGa",
           "keywords": [
             "interface",
@@ -177460,8 +177476,8 @@
         {
           "anchor": "§3.3 静态守卫（零改测试前提，⛔ 违反即 FAIL）",
           "level": 3,
-          "startLine": 48,
-          "endLine": 55,
+          "startLine": 49,
+          "endLine": 56,
           "tokens": 314,
           "summary": "以下文本当前均在构造函数之外，本单不得移动或改写，且装配器内不得出现：",
           "keywords": [
@@ -177474,8 +177490,8 @@
         {
           "anchor": "§3.4 硬约束",
           "level": 3,
-          "startLine": 56,
-          "endLine": 60,
+          "startLine": 57,
+          "endLine": 61,
           "tokens": 104,
           "summary": "BeadsGame 全部公共成员、BeadsGameOptions 与构造签名零改动；构造期一次性分配，零每帧分配变化。",
           "keywords": [
@@ -177487,8 +177503,8 @@
         {
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
-          "startLine": 61,
-          "endLine": 82,
+          "startLine": 62,
+          "endLine": 83,
           "tokens": 317,
           "summary": "",
           "keywords": [
@@ -177500,8 +177516,8 @@
         {
           "anchor": "§允许新增",
           "level": 3,
-          "startLine": 63,
-          "endLine": 73,
+          "startLine": 64,
+          "endLine": 74,
           "tokens": 169,
           "summary": "games/beads/src/game/beads-game/wiring/rank-snapshot-wiring.",
           "keywords": [
@@ -177516,8 +177532,8 @@
         {
           "anchor": "§允许修改",
           "level": 3,
-          "startLine": 74,
-          "endLine": 77,
+          "startLine": 75,
+          "endLine": 78,
           "tokens": 43,
           "summary": "games/beads/src/game/beads-game.ts（及其 Cocos 镜像 .ts）",
           "keywords": [
@@ -177532,8 +177548,8 @@
         {
           "anchor": "§明确禁止触碰",
           "level": 3,
-          "startLine": 78,
-          "endLine": 82,
+          "startLine": 79,
+          "endLine": 83,
           "tokens": 86,
           "summary": "⛔ 所有 games/beads/tests/；game/beads-game/*.ts 既有协调器（含 board-c",
           "keywords": [
@@ -177548,8 +177564,8 @@
         {
           "anchor": "§5 Out of Scope",
           "level": 2,
-          "startLine": 83,
-          "endLine": 88,
+          "startLine": 84,
+          "endLine": 89,
           "tokens": 81,
           "summary": "❌ 不改字段可见性、不做状态容器化、不合并/删除公共转发方法（Batch 4 另议）",
           "keywords": [
@@ -177561,8 +177577,8 @@
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 89,
-          "endLine": 102,
+          "startLine": 90,
+          "endLine": 103,
           "tokens": 345,
           "summary": "",
           "keywords": [
@@ -177574,8 +177590,8 @@
         {
           "anchor": "§Scenario: 正常主路径（零改测试）",
           "level": 3,
-          "startLine": 91,
-          "endLine": 94,
+          "startLine": 92,
+          "endLine": 95,
           "tokens": 146,
           "summary": "WHEN 运行 pnpm run check:arch 与定向 10 套件（save-schema、save-ident",
           "keywords": [
@@ -177590,8 +177606,8 @@
         {
           "anchor": "§Scenario: 边界 / 装配器超限",
           "level": 3,
-          "startLine": 95,
-          "endLine": 98,
+          "startLine": 96,
+          "endLine": 99,
           "tokens": 57,
           "summary": "WHEN 任一装配器实测超过 §3.1 上限",
           "keywords": [
@@ -177605,8 +177621,8 @@
         {
           "anchor": "§Scenario: 异常 / 存量红与全仓门禁",
           "level": 3,
-          "startLine": 99,
-          "endLine": 102,
+          "startLine": 100,
+          "endLine": 103,
           "tokens": 101,
           "summary": "WHEN 运行 pnpm run typecheck && pnpm run framework:sync:check ",
           "keywords": [

@@ -44,6 +44,7 @@
 2. 宿主内定义 `type BeadsGameWiring = A & B & … & G`（各 `import type`），构造函数内**唯一一处新增** `const w = this as unknown as BeadsGameWiring;`。⛔ 构造函数或其他新增代码再出现 `as unknown as` / `any` 擦除。既有 `_emit` 内 L2890 的 `as unknown as` **原样保留、不得借本单清理**。
 3. **装配器只返回对象、不写宿主字段**：所有 `this._x = …` 赋值（含 `readonly` 字段）留构造函数；装配器调用顺序与原构造顺序**逐段一致**。
 4. 装配器之间**零互引（含 `import type`）**；允许 `import type`/runtime 自 `../<既有协调器>.js` 与其他非宿主模块；⛔ 反引 `../../beads-game.js`（`R-1-child-to-host`）；直连 `../../../config/tuning/<subfile>.js`，**严禁**新增 `config/tuning.js` barrel 导入。宿主 L72 barrel 行**仅允许删除迁出后不再使用的名字**（整体去耦属 Batch 4 `F1`）。
+5. `[P2-1 追记 · 2026-12-23]` **编译期引用锚（用户裁定）**：构造装配体迁出后，仅被 wiring 窄接口引用的私有成员类内读点归零 ⇒ `noUnusedLocals` 报 226 处 TS6133。据此允许宿主尾部新增 `private static __f5aWiringAnchor(g: BeadsGame)`（`#region f5a-wiring-anchor`）：纯属性/函数引用清单、**永不调用**（构造函数不留 `void` 引用 ⇒ 零运行时足迹）；不改任何字段可见性、不改 tsconfig；声明前置 `// @ts-ignore TS6133` 仅抑制本锚自身的零调用告警（Cocos `strict:false` 下为无害空操作）。本锚不触碰 §3.2-2 的擦除禁令（无 `as unknown as` / `any`），亦不与 §5「不改字段可见性」冲突（锚不改任何既有成员）。裁定出处：执行端 2026-12-23 Trae 会话 `AskUserQuestion`（选项「编译期锚点方法（推荐）」）；该原话 Cursor 转录与 `memory/` 本轮无法独立核对（`K-051` 诚实口径），维持 checklist §1 偏差登记，最终追认权在盲审端。
 
 ### 3.3 静态守卫（零改测试前提，⛔ 违反即 FAIL）
 以下文本当前均在构造函数**之外**，本单不得移动或改写，且**装配器内不得出现**：
