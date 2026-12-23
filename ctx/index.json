@@ -171507,7 +171507,7 @@
       "path": "production/specs/beads-refactor-wave-c6-r2-feedback-fx-full/checklist.md",
       "tokens": 580,
       "lines": 26,
-      "sha256": "13a06c21e3ac785edb2e749984ed00ba659e930926cf49a4927701a821b8a628",
+      "sha256": "12344b64e98224728da5f0ce9c7e99e654d666348c86eaef7211be6854abf534",
       "tier": "normal",
       "sections": [
         {
@@ -171579,7 +171579,7 @@
           "startLine": 23,
           "endLine": 27,
           "tokens": 122,
-          "summary": "[ ] [R] Cocos Creator 3.8.8 GUI 自动生成 games/beads/cocos/asset",
+          "summary": "[x] [R] Cocos Creator 3.8.8 GUI 自动生成 games/beads/cocos/asset",
           "keywords": [
             "[R]",
             "Cocos",
