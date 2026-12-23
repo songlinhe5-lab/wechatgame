@@ -15,26 +15,26 @@
 
 ## Tasks
 
-- [ ] Task 1: 拆出 4 个子片并瘦身宿主
-  - [ ] SubTask 1.1: 新建 `board-camera/state.ts`（≤200L / ≤2,800 tok）
+- [x] Task 1: 拆出 4 个子片并瘦身宿主
+  - [x] SubTask 1.1: 新建 `board-camera/state.ts`（≤200L / ≤2,800 tok）
     - **目标文件**：`games/beads/src/game/beads-game/board-camera/state.ts`
     - **具体改法**：定义 `BoardCameraState`（原私有可变字段，`_offscreenArrow*` 除外）+ `createBoardCameraState()` + `BoardCameraOps` 回调接口 + `OffscreenArrowPick` 槽类型；零 runtime import 兄弟子片。
     - **验证命令**：`pnpm run typecheck`
-  - [ ] SubTask 1.2: 新建 `gesture-ops.ts`（≤420L / ≤5,800 tok）与 `tween-ops.ts`（≤320L / ≤4,200 tok）
+  - [x] SubTask 1.2: 新建 `gesture-ops.ts`（≤420L / ≤5,800 tok）与 `tween-ops.ts`（≤320L / ≤4,200 tok）
     - **目标文件**：`games/beads/src/game/beads-game/board-camera/gesture-ops.ts`、`games/beads/src/game/beads-game/board-camera/tween-ops.ts`
     - **具体改法**：按 spec §3.1 原行区间原样搬迁为 `fn(st, ops, ...)` 纯操作；`this._x` → `st.x`，跨子片调用改走 `ops.*`；常量直连 tuning 子件。
     - **验证命令**：`pnpm run typecheck`
-  - [ ] SubTask 1.3: 新建 `nav-search.ts`（≤280L / ≤3,600 tok）
+  - [x] SubTask 1.3: 新建 `nav-search.ts`（≤280L / ≤3,600 tok）
     - **目标文件**：`games/beads/src/game/beads-game/board-camera/nav-search.ts`
     - **具体改法**：迁出 `refreshNavigation` 判定 + 单遍离屏搜索 + `_idleArrowPick`，结果写 `OffscreenArrowPick` 槽；**不含** `_armArrowAt` 与 `LOCATE_HINT_RECT` 避让两行。
     - **验证命令**：`pnpm run typecheck`
-  - [ ] SubTask 1.4: 瘦身 `board-camera-controller.ts` 至 ≤490L / ≤6,500 tok
+  - [x] SubTask 1.4: 瘦身 `board-camera-controller.ts` 至 ≤490L / ≤6,500 tok
     - **目标文件**：`games/beads/src/game/beads-game/board-camera-controller.ts`
     - **具体改法**：构造期一次性创建 `st` 与 `ops`；公共 getter/方法改转发；保留 5 项导出、`_armArrowAt`/`_hideOffscreenArrow`/`_changed` 与 `_offscreenArrow*` 字段；`pnpm run framework:sync` 同步镜像。
     - **验证命令**：`pnpm run check:arch && pnpm run typecheck && grep -c "this._offscreenArrowY += lr.h + 12;" games/beads/src/game/beads-game/board-camera-controller.ts`
 
-- [ ] Task 2: 零改测试回归与全量门禁
-  - [ ] SubTask 2.1: 跑定向 10 套件与 `pnpm run verify`，确认宿主退出 `check:split-candidates`，勾选 `checklist.md` §1–§4（留空 §5）
+- [x] Task 2: 零改测试回归与全量门禁
+  - [x] SubTask 2.1: 跑定向 10 套件与 `pnpm run verify`，确认宿主退出 `check:split-candidates`，勾选 `checklist.md` §1–§4（留空 §5）
     - **目标文件**：`production/specs/beads-refactor-wave-f4c-board-camera-split/checklist.md`
     - **具体改法**：记录宿主与 4 子片实测行数/tok；提交前核 `git diff --cached --stat`（零测试、零 `.meta`、零他单文件）。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/board-camera.test.ts tests/camera-feel.test.ts tests/camera-glide-panorama-fixes.test.ts tests/flow-hint-ui.test.ts tests/flow-hint-core.test.ts tests/e4-e6-locate-and-guide-ui.test.ts tests/flow-audit-regressions.test.ts tests/v4-urgent-hint-vfx-ui.test.ts tests/play-page.test.ts tests/ui-golden.test.ts && pnpm run verify`

@@ -176328,9 +176328,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f4c-board-camera-split/checklist.md",
-      "tokens": 651,
+      "tokens": 1254,
       "lines": 31,
-      "sha256": "23c5088915236fb951b6313ca66d319aafc89e29859a310f7bae1b0cca161c4f",
+      "sha256": "de497ce7e01bf11bb7d1cb907475219af704a7f7659057da4f8f7509dc47c92d",
       "tier": "normal",
       "sections": [
         {
@@ -176338,7 +176338,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 32,
-          "tokens": 620,
+          "tokens": 1223,
           "summary": "关联：production/specs/beads-refactor-wave-f4c-board-camera-spl",
           "keywords": [
             "board-camera-controller.ts",
@@ -176354,8 +176354,8 @@
           "level": 2,
           "startLine": 5,
           "endLine": 12,
-          "tokens": 206,
-          "summary": "[ ] 全部新增与修改严格落在 spec.md §4 硬白名单内（4 子片 + 宿主 + 镜像 .ts + tasks/",
+          "tokens": 333,
+          "summary": "[x] 全部新增与修改严格落在 spec.md §4 硬白名单内（4 子片 + 宿主 + 镜像 .ts + tasks/",
           "keywords": [
             "§4",
             "spec",
@@ -176368,14 +176368,15 @@
           "level": 2,
           "startLine": 13,
           "endLine": 17,
-          "tokens": 73,
-          "summary": "[ ] L1：未手工编辑、伪造或暂存 .scene / .prefab / .meta",
+          "tokens": 135,
+          "summary": "[x] L1：未手工编辑、伪造或暂存 .scene / .prefab / .meta（framework:sync 只",
           "keywords": [
             "scene",
             "prefab",
             "meta",
-            "工程红线",
-            "与热路径零分"
+            "framework",
+            "sync",
+            "工程红线"
           ]
         },
         {
@@ -176383,8 +176384,8 @@
           "level": 2,
           "startLine": 18,
           "endLine": 23,
-          "tokens": 95,
-          "summary": "[ ] 定向 10 套件全绿，ui-golden 15/15 零漂移",
+          "tokens": 461,
+          "summary": "[x] 定向 10 套件全绿，ui-golden 15/15 零漂移（2026-12-23 18:31 本机实测：10 ",
           "keywords": [
             "golden",
             "测试覆盖与全",
@@ -176396,8 +176397,8 @@
           "level": 2,
           "startLine": 24,
           "endLine": 27,
-          "tokens": 57,
-          "summary": "[ ] 未提前修改 production/TASKS.md 或 production/TASKS-DETAIL.md",
+          "tokens": 105,
+          "summary": "[x] 未提前修改 production/TASKS.md 或 production/TASKS-DETAIL.md",
           "keywords": [
             "production",
             "TASKS",
@@ -176673,7 +176674,7 @@
       "path": "production/specs/beads-refactor-wave-f4c-board-camera-split/tasks.md",
       "tokens": 1335,
       "lines": 50,
-      "sha256": "a09badd75ebbe1f7565621a9bdeb7fb96877df25bc1a6ac2251ee7a8880310c1",
+      "sha256": "963bc8003d5d1f199b6dcea6bbb01b98478a1228720ea617247843bc4e6f2439",
       "tier": "normal",
       "sections": [
         {
@@ -176714,7 +176715,7 @@
           "startLine": 16,
           "endLine": 41,
           "tokens": 780,
-          "summary": "[ ] Task 1: 拆出 4 个子片并瘦身宿主",
+          "summary": "[x] Task 1: 拆出 4 个子片并瘦身宿主",
           "keywords": [
             "Tasks",
             "Task"
