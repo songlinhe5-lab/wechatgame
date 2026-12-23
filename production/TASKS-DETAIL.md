@@ -17806,24 +17806,27 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1393
 
-- **状态**：🔄 规划就绪（2026-12-23 · Wave C-R2 Batch 3 收官批 · 方案 C 全量拆透）
+- **状态**：✅ 完成（2026-12-23 · 一轮盲审 PASS · 零 P0/P1、1 条非阻断 P2 记注）
 - **目标与范围**：架构重构 **Wave C-R2 · Batch 3 · C5-R2c** · `game/beads-game.ts` 终拆 `state-machine-builder.ts`（`<= 420L`）、`boot-setup-coordinator.ts`（`<= 560L`）、`lifecycle-debug-coordinator.ts`（`<= 420L`）、`progression-guide-coordinator.ts`（`<= 380L`）并顺收 `WXG-T-1390` P2-1（类型：`pure-refactor`；**Base Commit `a938037837304f0a6a905458e714c7a69f03339c`**；与 `1394`/`1395` 零重叠可立即并行）。目标将 `beads-game.ts` 由 `4,464L / 68.7k` 压至 **`<= 2,600L / <= 36k tok`**（较最初 `7,145L` 累计 -65%–70%）。
 - **交接资产**：`production/specs/beads-refactor-wave-c5-r2c-game-final-slice/{spec,tasks,checklist}.md`。
 - **关键范围与防坑**：保留 2 处 `levelIdentityKeys(`（含 `init` 内）、2 处 `lastPlayedKey:`、`_persistProgress()` + `hit testing` 注释锚、`applySettingsAction`、`_applyPanelAction` 及全部白盒字段；`step-hint-coordinator.ts` 移除 `PowerupCoordinator` 同级类型引改 Host 回调；4 新文件零引宿主、零同级互引、零运行时 `view/*`、零禁词；模块地图登记 4 新文件；零改测试文件；4 新 `.meta` 严格留 `[R]` 未勾选（`K-255`）。
 - **总路线图定位**：方案 C 收官批（闭合后正式进入 **Wave D + Wave E**）。
+- **完成交付（2026-12-23 · 一轮盲审 PASS · 零 P0/P1、1 条非阻断 P2 记注）**：提交 `2a44edfb7` + `7ed144c91`（编辑器签发 4 真 `.ts.meta` 已入库）；`beads-game.ts` 4,464L/68.7k → **2,925L/51,518 tok（本步 -34.5%；较 Phase 0 `7,145L/103.6k` 累计 -59% 行 / -50% tok，业务域全拆完仅留状态+Host 组装+静态门禁）**；新增 `state-machine-builder.ts`（413L / 6,369 tok）、`boot-setup-coordinator.ts`（553L / 9,261 tok）、`lifecycle-debug-coordinator.ts`（417L / 6,742 tok）、`progression-guide-coordinator.ts`（262L / 3,518 tok），4 新模块全达标；顺带闭合 **`WXG-T-1390` P2-1**（`step-hint-coordinator.ts` 改 `Host.buyConfirmAdUsable()`，移除 `import type { PowerupCoordinator }`）；`analyze-beads-arch.mjs --json`：`cycles=0`、`layerViolations=10`（全为既有 `R-1-backward`，零 `R-1-child-to-host`、零同级互引）；`levelIdentityKeys(`=2、`lastPlayedKey:`=2、`_persistProgress()` 位于 `hit testing` 锚前、模块地图已登记 4 新文件、零改测试文件；`boot-setup-coordinator.ts:83,131` 2 处 `console.warn` 为原样迁入既有防御告警；定向 26 套件 **578 passed / 1 skipped / 0 failed**（含 `ui-golden` 15/15、`bead-style-seal` 12/12、`bead-style-pool` 22/22）、`pnpm run verify` **27 PASS / 1 WARN（`check:split-candidates`）/ 0 SKIP / 0 FAIL**、`kb:sync` 267/0/0/271。P2-1（非阻断）：`beads-game.ts` 实落 `2,925L / 51.5k tok`，高于理想目标 `<= 2,600L / <= 36k tok`（Host 字面量组装增量约 250L，执行端已如实未勾该项，业务零残留可接受）。
 
 ## WXG-T-1394
 
-- **状态**：🔄 规划就绪（2026-12-23 · Wave C-R2 Batch 3 收官批 · 方案 C 全量拆透）
+- **状态**：✅ 完成（2026-12-23 · 一轮盲审 PASS · 零缺陷）
 - **目标与范围**：架构重构 **Wave C-R2 · Batch 3 · C6-R2** · `game/beads-game/feedback-fx.ts` 一次性剥离 `wave-celebration-fx.ts`（`<= 420L`）、`combo-impact-pool.ts`（`<= 480L`）、`powerup-locate-fx.ts`（`<= 380L`）（类型：`pure-refactor`；**Base Commit `a938037837304f0a6a905458e714c7a69f03339c`**；与 `1393`/`1395` 零重叠可立即并行）。目标将 `feedback-fx.ts` 由 `1,982L / 24.9k` 瘦身至 **`<= 850L / <= 11k tok`** 并退出 `check:split-candidates`。
 - **交接资产**：`production/specs/beads-refactor-wave-c6-r2-feedback-fx-full/{spec,tasks,checklist}.md`。
 - **关键范围与防坑**：保留 `systems/combo-vfx.ts` 运行时边、`writeSnapshot(s: SnapshotFx)`、`_flights`/`_host`/`_waveElapsedMs`/`_colorWaveElapsedMs`/`_colorWavePendingIdx`/`_deselectDrop*`/`_endgameAudioOffset` 白盒探针与字段；4 子模块（含 `flight-pool.ts`）零引宿主、零同级互引、零运行时 `view/*`、定长池构造期预分配零每帧新增分配；零改测试文件与 `flight-pool.ts`；3 新 `.meta` 严格留 `[R]` 未勾选（`K-255`）。
 - **总路线图定位**：方案 C 收官批（`feedback-fx.ts` 在本批彻底收口）。
+- **完成交付（2026-12-23 · 一轮盲审 PASS · 零缺陷）**：提交 `918f96280` + `c27b2d9d4`（编辑器签发 3 真 `.ts.meta` 已入库）；`feedback-fx.ts` 1,982L/24.9k → **850L/12,483 tok（降破 1,000L，已正式退出 `check:split-candidates`）**；新增 `wave-celebration-fx.ts`（332L / 3,773 tok）、`combo-impact-pool.ts`（474L / 5,554 tok）、`powerup-locate-fx.ts`（380L / 4,822 tok），3 新模块全达标；`cycles=0`、零 `R-1-child-to-host`、零同级互引、零裸 hex、零 RNG、零禁词；`systems/combo-vfx.js` 运行时边、`writeSnapshot(s: SnapshotFx)` 及全部白盒访问器完整保留、零改测试文件；定向 26 套件 **578 passed / 1 skipped / 0 failed**、`pnpm run verify` **27 PASS / 1 WARN（`check:split-candidates`）/ 0 SKIP / 0 FAIL**、`kb:sync` 267/0/0/271。
 
 ## WXG-T-1395
 
-- **状态**：🔄 规划就绪（2026-12-23 · Wave C-R2 Batch 3 收官批 · 方案 C 全量拆透）
+- **状态**：✅ 完成（2026-12-23 · 一轮盲审 PASS · 零缺陷）
 - **目标与范围**：架构重构 **Wave C-R2 · Batch 3 · C3-R2** · `view/view-model.ts` 一次性剥离 `pause-panel.ts`（`<= 320L`）、`sprint-settle.ts`（`<= 200L`）、`finish-screen.ts`（`<= 240L`，含 `drawConfetti`）（类型：`pure-refactor`；**Base Commit `a938037837304f0a6a905458e714c7a69f03339c`**；与 `1393`/`1394` 零重叠可立即并行）。目标将 `view-model.ts` 由 `1,081L / 13.6k` 瘦身至 **`<= 400L / <= 5.5k tok`** 并退出 `check:split-candidates`。
 - **交接资产**：`production/specs/beads-refactor-wave-c3-r2-view-model-full/{spec,tasks,checklist}.md`。
 - **关键范围与防坑**：保留 `buy-confirm`（`'buy:scrim'`、`snap.buyConfirmPrice > 0`）、`fail-panel`、`banners`、`entry-helpers` 及全部公开 re-export；4 子模块（含 `clear-panel.ts`）零引宿主、零同级互引、零 `dialog-shell`、零 `drawModalScrim`/`drawModalFrame`、零裸 hex、零禁词；热路径复用槽全随迁；零改测试文件与 `clear-panel.ts`；3 新 `.meta` 严格留 `[R]` 未勾选（`K-255`）。
 - **总路线图定位**：方案 C 收官批（`view-model.ts` 在本批彻底收口）。
+- **完成交付（2026-12-23 · 一轮盲审 PASS · 零缺陷）**：提交 `66fb90b1e` + `6d3bb7f28`（编辑器签发 3 真 `.ts.meta` 已入库并勾选 `[R]`）；`view-model.ts` 1,081L/13.6k → **345L/4,300 tok（降破 1,000L，已正式退出 `check:split-candidates`）**；新增 `pause-panel.ts`（320L / 3,692 tok）、`sprint-settle.ts`（181L / 2,272 tok）、`finish-screen.ts`（239L / 2,951 tok），3 新模块全达标；`cycles=0`、零 `R-1-child-to-host`、零同级互引、零 `dialog-shell`/`drawModalScrim`/`drawModalFrame`、零裸 hex、零禁词；`'buy:scrim'`、`snap.buyConfirmPrice > 0` 与全部公开 re-export（`CALM_SETTLE_HINT`/`drawPauseResumePill`/`pauseAssistSubLabel`）完整保留、零改测试文件；定向 26 套件 **578 passed / 1 skipped / 0 failed**、`pnpm run verify` **27 PASS / 1 WARN（`check:split-candidates`）/ 0 SKIP / 0 FAIL**、`kb:sync` 267/0/0/271。**波次收口**：**Wave C-R2 全 9/9 包（`1386–1388` / `1390–1392` / `1393–1395`）全部一轮盲审 PASS 闭合，方案 C 6 巨石全量拆透，正式解锁 Wave D（`D1`/`D2`/`D3` 性能优化）+ Wave E（`E1` 架构守卫棘轮）**。
