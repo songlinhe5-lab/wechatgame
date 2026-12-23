@@ -170060,9 +170060,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-c5-r2b-game-board-step/checklist.md",
-      "tokens": 545,
+      "tokens": 604,
       "lines": 25,
-      "sha256": "92b9a562338c817f70cf0c49802e0948e4891b03e8a94f23d076b774e217b67c",
+      "sha256": "2543053acb22c525daf36c85572d0089bdbbc274c8e82c390bdad627945b00fc",
       "tier": "normal",
       "sections": [
         {
@@ -170070,7 +170070,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 26,
-          "tokens": 513,
+          "tokens": 572,
           "summary": "Base Commit：6ea7e53f1477f966033876396db647010ac6a223",
           "keywords": [
             "beads-game.ts",
@@ -170087,7 +170087,7 @@
           "startLine": 6,
           "endLine": 9,
           "tokens": 98,
-          "summary": "[ ] 仅新增 game/beads-game/{board-interaction-coordinator,step-",
+          "summary": "[x] 仅新增 game/beads-game/{board-interaction-coordinator,step-",
           "keywords": [
             "game",
             "beads",
@@ -170102,15 +170102,13 @@
           "level": 2,
           "startLine": 10,
           "endLine": 15,
-          "tokens": 166,
-          "summary": "[ ] board-interaction-coordinator.ts <= 780 行，step-hint-coor",
+          "tokens": 218,
+          "summary": "[x] board-interaction-coordinator.ts <= 780 行（⚠️ 用户裁定 2026-1",
           "keywords": [
             "board",
             "interaction",
             "coordinator",
-            "step",
-            "hint",
-            "coor"
+            "契约与铁律"
           ]
         },
         {
@@ -170118,8 +170116,8 @@
           "level": 2,
           "startLine": 16,
           "endLine": 22,
-          "tokens": 105,
-          "summary": "[ ] analyze-beads-arch.mjs --json：cycles.length === 0、零 R-1-",
+          "tokens": 112,
+          "summary": "[x] analyze-beads-arch.mjs --json：cycles.length === 0、零 R-1-",
           "keywords": [
             "analyze",
             "beads",
@@ -170378,17 +170376,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-c5-r2b-game-board-step/tasks.md",
-      "tokens": 959,
-      "lines": 32,
-      "sha256": "2e94198bb368d1093e91428f33740a9dff2401e53a7616bac916fffa26e75a7a",
+      "tokens": 1269,
+      "lines": 39,
+      "sha256": "3acfc0b71490462b0b64e29b9993f5075643b043f84b7415c791f74c8cc3d8d1",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§任务清单：Wave C5-R2b · `beads-game.ts` 剥离棋盘交互与逐帧步进协调器（`WXG-T-1390`）",
           "level": 1,
           "startLine": 1,
-          "endLine": 33,
-          "tokens": 927,
+          "endLine": 40,
+          "tokens": 1236,
           "summary": "执行端启动指令（直接复制给 Trae / Qoder / Cursor / CodeBuddy）：",
           "keywords": [
             "beads-game.ts",
@@ -170403,9 +170401,9 @@
           "anchor": "§执行步骤",
           "level": 2,
           "startLine": 10,
-          "endLine": 29,
-          "tokens": 571,
-          "summary": "[ ] T1：新增 games/beads/src/game/beads-game/board-interaction-",
+          "endLine": 36,
+          "tokens": 880,
+          "summary": "[x] T1：新增 games/beads/src/game/beads-game/board-interaction-",
           "keywords": [
             "games",
             "beads",
@@ -170418,8 +170416,8 @@
         {
           "anchor": "§Review Fix Queue",
           "level": 2,
-          "startLine": 30,
-          "endLine": 33,
+          "startLine": 37,
+          "endLine": 40,
           "tokens": 24,
           "summary": "占位节：供盲审端 wxgame-handoff-review 按需追加 T-Fix-01..N。",
           "keywords": [

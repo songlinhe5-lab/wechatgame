@@ -43,9 +43,11 @@
  *  - `powerup-coordinator.ts`   道具与解环器协调（老三件 + 定格沙漏的双腿闸门 / S6 输入装配 / 相 B 归位）。
  *  - `run-flow-coordinator.ts`  局内流程动作域（开局 / 重开 / 复活 / 加心 / 翻倍 / 跳关 / 托管闸门）。
  *  - `panels-rank-ad-coordinator.ts`  面板·好友榜·广告发奖与调试装扮 API 域。
+ *  - `board-interaction-coordinator.ts` 棋盘 / 托盘交互与落子结算域（选珠 / 取回 / 归位 / 直填 / 智能连选 / 寻珠 / 阶段与引导退场）。
+ *  - `step-hint-coordinator.ts`    逐帧步进与提示域（PLAYING 心跳 / 闲置提示 / 错盲计数 / 布局折叠 / tap 总线）。
  *  投影之外另有**组装层** `../ui/play-binding.ts`（WXG-T-420 T9）：快照 → `buildBeadsView` 的
  *  绑定在此，`game/` 不再运行时引 `view/`。
- *  留在本类：状态机（`_buildStateMachine`）、托盘锚归位裁决（`_placeSelected`）、
+ *  留在本类：状态机（`_buildStateMachine`）、落子持久化（`_persistProgress`）、
  *  BOOT / 订阅 / 装配（`_boot` / `_subscribe` / `_setupLevel`）。
  */
 
@@ -64,7 +66,7 @@ import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../config/ad-placement
 // `[WXG-T-1222]` 包 3：fail / 购买确认弹窗 Q 弹入场时长（与面板族同源）。
 import { PANEL_IN_MS } from '../config/tuning';
 
-import { ASSIST_AD_DAILY_LIMIT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_TRAY_LAND, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL, AUDIO_TRAY_LAND_FIRST_RATE, AUDIO_TRAY_LAND_LAST_RATE, AUDIO_TRAY_LAND_MIN_INTERVAL, DEFAULT_TUNING, DESIGN_W, ERROR_HINT_BLIND_STREAK, ERROR_HINT_WRONG_STREAK, FLOW_COMBO_BONUS_SEC_LV3, FLOW_COMBO_BONUS_SEC_LV4, FLOW_COMBO_MILESTONE_BONUS_SEC, FLOW_COMBO_MILESTONE_STEP, FLOW_COMBO_RETRIEVE_EXTEND_RATIO, FLOW_COMBO_TIERS, HOURGLASS_THAW_WARN_S, IDLE_HINT_DELAY_MS, IMPACT_TIER_BIG_MIN, IRON_STAGE1_MS, LOCATE_HINT_RECT, PANORAMA_SHOW_DELTA, PUZZLE_BAND, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SMART_URGENT_FREE_SLOTS, STAGE_BONUS_TIME, TRAY_BASE_SLOTS, TRAY_COLS, URGENT_VISUAL_HYSTERESIS_S, visualUrgentThresholdSec, trayLayout, bgmClipForTier, clockTierMultiplier, computeClearStars, computeFlowBeatPoints, computeNormalLevelScore, flowComboMultiplierForTier, flowComboTierForStreak, flowComboWindowForTier, gridLayoutFor, hitGridCell, isBossLevelId, levelDifficultyMultiplier, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeCadenceForBatch, placeVolumeForRate, stageParamsFor, tierSecondsFor, trayPreviewFits, type AllPowerupType, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupLevel, type PowerupType, validatedSprintTime } from '../config/tuning';
+import { ASSIST_AD_DAILY_LIMIT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_TRAY_LAND, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL, AUDIO_TRAY_LAND_FIRST_RATE, AUDIO_TRAY_LAND_LAST_RATE, AUDIO_TRAY_LAND_MIN_INTERVAL, DEFAULT_TUNING, DESIGN_W, FLOW_COMBO_BONUS_SEC_LV3, FLOW_COMBO_BONUS_SEC_LV4, FLOW_COMBO_MILESTONE_BONUS_SEC, FLOW_COMBO_MILESTONE_STEP, FLOW_COMBO_TIERS, IDLE_HINT_DELAY_MS, IMPACT_TIER_BIG_MIN, IRON_STAGE1_MS, SMART_URGENT_FREE_SLOTS, TRAY_BASE_SLOTS, TRAY_COLS, trayLayout, bgmClipForTier, clockTierMultiplier, computeClearStars, computeFlowBeatPoints, computeNormalLevelScore, flowComboMultiplierForTier, flowComboTierForStreak, flowComboWindowForTier, gridLayoutFor, hitGridCell, isBossLevelId, levelDifficultyMultiplier, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeCadenceForBatch, placeVolumeForRate, stageParamsFor, tierSecondsFor, trayPreviewFits, type AllPowerupType, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupLevel, type PowerupType, validatedSprintTime } from '../config/tuning';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices';
 import { difficultyOf } from './difficulty';
 import {
@@ -77,11 +79,6 @@ import {
   type BeadsLevelRaw,
 } from '../config/levels';
 import { applyMisplacedToGrid } from './misplaced-assembler';
-import { collectMisplacedGroup } from '../entities/grid';
-import {
-  decideSmartAutoSelectAfterPlace,
-  decideSmartAutoSelectAfterRetrieve,
-} from '../systems/smart-select';
 import { BeadGrid } from '../entities/grid';
 import { Tray } from '../entities/tray';
 import {
@@ -95,7 +92,6 @@ import {
   type PowerupLevels,
 } from '../systems/powerup-upgrade';
 import { resolveEffectiveApprenticeRankWithAura } from '../systems/flow-aura';
-import { hitBuyConfirm } from '../systems/buy-confirm-panel';
 import { FinishPanel, } from '../systems/finish-panel';
 import { SprintSettlePanel, } from '../systems/sprint-settle';
 import { comboVfxSpec, type ComboVfxKind } from '../systems/combo-vfx';
@@ -106,22 +102,15 @@ import {
   type ArtisanOrderKind,
   type ClearPanelOptions,
 } from '../systems/clear-panel';
-import { judgeRetrieve } from '../systems/retrieve';
-import { judgePlacement, planGroupFill } from '../systems/placement';
-import { isAutonomousOnboardingComplete } from '../systems/onboarding';
-import { isPickInBand, pickActiveLocateTarget, pickBestNextHint, pickIdleHints, type IdleHintPick, type LocateTarget } from '../systems/idle-hint';
-import { planConsumeOrder } from '../systems/consume-order';
+import type { IdleHintPick, LocateTarget } from '../systems/idle-hint';
 import {
   DEFAULT_RUN_FLOW_MODIFIERS,
-  canTriggerErrorHint,
-  isVoidTapBeyondGuardBand,
   resolveRunFlowModifiers,
   type RunFlowModifiers,
 } from '../systems/flow-modifiers';
 import { apprenticeFlowModifiers, type ApprenticeRank } from '../systems/apprentice-track';
 import { InRunGuideGate, type InRunGuideName } from '../systems/progressive-unlock';
 import { Spawner } from '../systems/spawner';
-import { computeFitZoom } from '../systems/board-camera';
 import { GameTimer } from '../systems/timer';
 import { SprintTracker } from '../systems/sprint';
 import { PausePanel, type PausePanelAction } from '../systems/pause-panel';
@@ -180,6 +169,8 @@ import { SolverFxController } from './beads-game/solver-fx-queue';
 import { PowerupCoordinator } from './beads-game/powerup-coordinator';
 import { RunFlowCoordinator, type FlowAdKind } from './beads-game/run-flow-coordinator';
 import { PanelsRankAdCoordinator, type AdFlowKind } from './beads-game/panels-rank-ad-coordinator';
+import { BoardInteractionCoordinator } from './beads-game/board-interaction-coordinator';
+import { StepHintCoordinator } from './beads-game/step-hint-coordinator';
 
 // #region module-types-constants 模块级类型与常量
 /**
@@ -226,7 +217,6 @@ class ProgressiveControlMap extends ControlMap {
     return merged;
   }
 }
-import { hitTrayPanel, hitTraySlot } from './beads-game/hit-test';
 import {
   attachAudioCues,
   hapticKindForMaterial,
@@ -499,6 +489,10 @@ export class BeadsGame {
   private readonly _runFlow: RunFlowCoordinator;
   /** `[WXG-T-1386]` 面板 / 好友榜 / 广告发奖 / 调试装扮协调器（Wave C5-R2a）：同上。 */
   private readonly _panelsRankAd: PanelsRankAdCoordinator;
+  /** `[WXG-T-1390]` 棋盘 / 托盘交互与落子结算协调器（Wave C5-R2b）：状态真源仍在本类，host 经 getter 惰性回指。 */
+  private readonly _boardInteraction: BoardInteractionCoordinator;
+  /** `[WXG-T-1390]` 逐帧步进与闲置提示协调器（Wave C5-R2b）：同上。 */
+  private readonly _stepHint: StepHintCoordinator;
   /** 庆祝放完后待开的结算面板（避免离场后残留门在别的相位把面板掀开）。 */
   private _clearPanelPending = false;
   /** 珠色守恒哨兵（T-244 二十二批）：状态与比对全在协作类里，见 `./beads-game/bead-conservation.ts`。 */
@@ -1672,8 +1666,155 @@ export class BeadsGame {
       powerupApplyUse(outcome: Extract<PowerupOutcome, { kind: 'used' }>, preferredColors?: readonly number[]) { self._powerupCoord.applyPowerupUse(outcome, preferredColors); },
       reportPowerupCommand(type: PowerupType, effectiveLevel?: PowerupLevel) { self._reportPowerupCommand(type, effectiveLevel); },
     };
+    // `[WXG-T-1390]` 棋盘/托盘交互与落子协调器 host：逐字段 getter 惰性回指 `self._X`（换关重建后
+    // 仍取最新引用），写口一律落回本类真源（⛔ 协调器不另持状态）；构造一次、零每帧分配。
+    // 跨协调器（步进/提示域）腿经本类委派 `_stepHint`（⛔ 同级互引）。
+    const boardInteractionHost = {
+      get phase() { return self._machine.current; },
+      get tray() { return self._tray; },
+      get fx() { return self._fx; },
+      get grid() { return self._grid; },
+      get layout() { return self._layout; },
+      get board() { return self._board; },
+      get settings() { return self._settings; },
+      get conservation() { return self._conservation; },
+      get locateScratch() { return self._locateScratch; },
+      get smartBounds() { return self._smartBounds; },
+      get flowModifiers() { return self._flowModifiers; },
+      get levels() { return self._levels; },
+      get levelIndex() { return self._levelIndex; },
+      get mode() { return self._mode; },
+      get tuning() { return self.tuning; },
+      get save() { return self._save; },
+      get sprint() { return self._sprint; },
+      get sprintCap() { return self._sprintCap; },
+      get timer() { return self._timer; },
+      get boardTaps() { return self._boardTaps; },
+      get runClockMs() { return self._runClockMs; },
+      get placeStreak() { return self._placeStreak; },
+      get onSaveWritten() { return self._onSaveWritten; },
+      get assist() { return self._assist; },
+      get boardSelected() { return self._boardSelected; }, set boardSelected(v: BoardAnchor | null) { self._boardSelected = v; },
+      get lastValidActionMs() { return self._lastValidActionMs; }, set lastValidActionMs(v: number) { self._lastValidActionMs = v; },
+      get castFreezeRemainingSec() { return self._castFreezeRemainingSec; }, set castFreezeRemainingSec(v: number) { self._castFreezeRemainingSec = v; },
+      get clockArmed() { return self._clockArmed; }, set clockArmed(v: boolean) { self._clockArmed = v; },
+      get smartMs() { return self._smartMs; }, set smartMs(v: number) { self._smartMs = v; },
+      get smartPath() { return self._smartPath; }, set smartPath(v: number) { self._smartPath = v; },
+      get smartColor() { return self._smartColor; }, set smartColor(v: number) { self._smartColor = v; },
+      get smartRefRow() { return self._smartRefRow; }, set smartRefRow(v: number) { self._smartRefRow = v; },
+      get smartRefCol() { return self._smartRefCol; }, set smartRefCol(v: number) { self._smartRefCol = v; },
+      get smartMask() { return self._smartMask; }, set smartMask(v: number) { self._smartMask = v; },
+      get selectedIdleMs() { return self._selectedIdleMs; }, set selectedIdleMs(v: number) { self._selectedIdleMs = v; },
+      get selectedIdleFired() { return self._selectedIdleFired; }, set selectedIdleFired(v: boolean) { self._selectedIdleFired = v; },
+      get locateCooldownMs() { return self._locateCooldownMs; }, set locateCooldownMs(v: number) { self._locateCooldownMs = v; },
+      get placeWindow() { return self._placeWindow; }, set placeWindow(v: number) { self._placeWindow = v; },
+      get retrieveExtendedSincePlace() { return self._retrieveExtendedSincePlace; }, set retrieveExtendedSincePlace(v: boolean) { self._retrieveExtendedSincePlace = v; },
+      get onboardDone() { return self._onboardDone; }, set onboardDone(v: boolean) { self._onboardDone = v; },
+      get onboardPlacedGroups() { return self._onboardPlacedGroups; }, set onboardPlacedGroups(v: number) { self._onboardPlacedGroups = v; },
+      get onboardPlacedBeads() { return self._onboardPlacedBeads; }, set onboardPlacedBeads(v: number) { self._onboardPlacedBeads = v; },
+      get trayFullRejected() { return self._trayFullRejected; }, set trayFullRejected(v: boolean) { self._trayFullRejected = v; },
+      get isNewBest() { return self._isNewBest; }, set isNewBest(v: boolean) { self._isNewBest = v; },
+      get sprintBestScore() { return self._sprintBestScore; }, set sprintBestScore(v: number) { self._sprintBestScore = v; },
+      get sprintBestStage() { return self._sprintBestStage; }, set sprintBestStage(v: number) { self._sprintBestStage = v; },
+      transitionTo(phase: BeadsPhase) { self._machine.transition(phase); },
+      emit<K extends keyof BeadsEvents>(type: K, payload: BeadsEvents[K]) { self._emit(type, payload); },
+      reportCommand(type: ReplayCommandType, args: ReplayCommandArgs) { self._reportCommand(type, args); },
+      countAction(ok: boolean) { return self._countAction(ok); },
+      sfx(clipId: string) { self._sfx(clipId); },
+      dismissInRunGuide() { self.dismissInRunGuide(); },
+      maybeGuideBlockedZeroEmpty(color: number) { self._maybeGuideBlockedZeroEmpty(color); },
+      afterTrayInsert() { self._afterTrayInsert(); },
+      armDeniedFx(row: number, col: number) { self._armDeniedFx(row, col); },
+      breakPlaceCombo(reason: 'wrong' | 'timeout') { self._breakPlaceCombo(reason); },
+      armPlaceActionBeat(row: number, col: number, batchId: number, pushedFlight: boolean, placedCount: number, isDirectFill: boolean) { self._armPlaceActionBeat(row, col, batchId, pushedFlight, placedCount, isDirectFill); },
+      loadStage(n: number) { self._loadStage(n); },
+      trayDrawRows() { return self._trayDrawRows(); },
+      armLocateHint(row: number, col: number, colorIdx: number, source: 1 | 2 | 3, kind: 1 | 2 | 3, originX = 0, originY = 0) { self._stepHint._armLocateHint(row, col, colorIdx, source, kind, originX, originY); },
+      resetSelectedIdle(resetKey = false) { self._stepHint._resetSelectedIdle(resetKey); },
+      noteWrongTap() { self._stepHint._noteWrongTap(); },
+      hintBestNext(source: 1 | 2 | 3, originX = 0, originY = 0) { return self._stepHint._hintBestNext(source, originX, originY); },
+    };
+    // `[WXG-T-1390]` 步进/提示协调器 host：同上口径；跨协调器（棋盘交互域）腿经本类委派 `_boardInteraction`。
+    const stepHintHost = {
+      get phase() { return self._machine.current; },
+      get tray() { return self._tray; },
+      get fx() { return self._fx; },
+      get grid() { return self._grid; },
+      get layout() { return self._layout; }, set layout(v: GridLayout) { self._layout = v; },
+      get board() { return self._board; },
+      get settings() { return self._settings; },
+      get locateScratch() { return self._locateScratch; },
+      get idlePicks() { return self._idlePicks; },
+      get flowModifiers() { return self._flowModifiers; },
+      get levels() { return self._levels; },
+      get levelIndex() { return self._levelIndex; },
+      get mode() { return self._mode; },
+      get tuning() { return self.tuning; },
+      get timer() { return self._timer; },
+      get sprint() { return self._sprint; },
+      get placeStreak() { return self._placeStreak; },
+      get boardTaps() { return self._boardTaps; },
+      get powerupCoord() { return self._powerupCoord; },
+      get hud() { return self._hud; },
+      get rankPanel() { return self._rankPanel; },
+      get pendingBuy() { return self._pendingBuy; },
+      get assist() { return self._assist; },
+      get apprenticeRank() { return self._apprenticeRank; },
+      get hourglassInventoryCount() { return self._hourglassInventoryCount; },
+      get runClockMs() { return self._runClockMs; },
+      get lastValidActionMs() { return self._lastValidActionMs; },
+      get onboardingEnabled() { return BeadsGame.ONBOARDING_ENABLED; },
+      get panelHit() { return self._panelHit; },
+      get onboardDone() { return self._onboardDone; },
+      get boardSelected() { return self._boardSelected; }, set boardSelected(v: BoardAnchor | null) { self._boardSelected = v; },
+      get idleHintCount() { return self._idleHintCount; }, set idleHintCount(v: number) { self._idleHintCount = v; },
+      get idleMs() { return self._idleMs; }, set idleMs(v: number) { self._idleMs = v; },
+      get idleAvoidMask() { return self._idleAvoidMask; }, set idleAvoidMask(v: number) { self._idleAvoidMask = v; },
+      get idleNeedMs() { return self._idleNeedMs; }, set idleNeedMs(v: number) { self._idleNeedMs = v; },
+      get lastSelectedKey() { return self._lastSelectedKey; }, set lastSelectedKey(v: number) { self._lastSelectedKey = v; },
+      get selectedIdleMs() { return self._selectedIdleMs; }, set selectedIdleMs(v: number) { self._selectedIdleMs = v; },
+      get selectedIdleFired() { return self._selectedIdleFired; }, set selectedIdleFired(v: boolean) { self._selectedIdleFired = v; },
+      get wrongStreak() { return self._wrongStreak; }, set wrongStreak(v: number) { self._wrongStreak = v; },
+      get blindStreak() { return self._blindStreak; }, set blindStreak(v: number) { self._blindStreak = v; },
+      get lastAnyHintMs() { return self._lastAnyHintMs; }, set lastAnyHintMs(v: number) { self._lastAnyHintMs = v; },
+      get urgentVisual() { return self._urgentVisual; }, set urgentVisual(v: boolean) { self._urgentVisual = v; },
+      get openingHintMs() { return self._openingHintMs; }, set openingHintMs(v: number) { self._openingHintMs = v; },
+      get freezeRemainingSec() { return self._freezeRemainingSec; }, set freezeRemainingSec(v: number) { self._freezeRemainingSec = v; },
+      get freezeTotalSec() { return self._freezeTotalSec; }, set freezeTotalSec(v: number) { self._freezeTotalSec = v; },
+      get freezeThawWarned() { return self._freezeThawWarned; }, set freezeThawWarned(v: boolean) { self._freezeThawWarned = v; },
+      get castFreezeRemainingSec() { return self._castFreezeRemainingSec; }, set castFreezeRemainingSec(v: number) { self._castFreezeRemainingSec = v; },
+      get clockArmed() { return self._clockArmed; }, set clockArmed(v: boolean) { self._clockArmed = v; },
+      get playingMs() { return self._playingMs; }, set playingMs(v: number) { self._playingMs = v; },
+      get locateCooldownMs() { return self._locateCooldownMs; }, set locateCooldownMs(v: number) { self._locateCooldownMs = v; },
+      get placeWindow() { return self._placeWindow; }, set placeWindow(v: number) { self._placeWindow = v; },
+      get lastLayoutZoom() { return self._lastLayoutZoom; }, set lastLayoutZoom(v: number) { self._lastLayoutZoom = v; },
+      get beadLod() { return self._beadLod; }, set beadLod(v: boolean) { self._beadLod = v; },
+      get consumedTap() { return self._consumedTap; }, set consumedTap(v: boolean) { self._consumedTap = v; },
+      get clearPanelPending() { return self._clearPanelPending; }, set clearPanelPending(v: boolean) { self._clearPanelPending = v; },
+      transitionTo(phase: BeadsPhase) { self._machine.transition(phase); },
+      emit<K extends keyof BeadsEvents>(type: K, payload: BeadsEvents[K]) { self._emit(type, payload); },
+      breakPlaceCombo(reason: 'wrong' | 'timeout') { self._breakPlaceCombo(reason); },
+      tryShowInRunGuide(id: InRunGuideName | number) { self._tryShowInRunGuide(id); },
+      dismissInRunGuide() { self.dismissInRunGuide(); },
+      trayDrawRows() { return self._trayDrawRows(); },
+      hitGridCell(x: number, y: number) { return self._hitGridCell(x, y); },
+      takeOverFromBot() { return self.takeOverFromBot(); },
+      watchPowerupAd() { return self.watchPowerupAd(); },
+      confirmPowerupBuy() { return self.confirmPowerupBuy(); },
+      cancelPowerupBuy() { self.cancelPowerupBuy(); },
+      tapDebugPanel(x: number, y: number) { return self.tapDebugPanel(x, y); },
+      routePanelTap(phase: BeadsPhase, x: number, y: number) { return self.routePanelTap(phase, x, y); },
+      openClearPanel() { self._openClearPanel(); },
+      selectTraySlot(slot: number, soft = false) { return self._boardInteraction.selectTraySlot(slot, soft); },
+      selectBoardBead(row: number, col: number, soft = false) { return self._boardInteraction.selectBoardBead(row, col, soft); },
+      retrieveSelectedGroup() { return self._boardInteraction.retrieveSelectedGroup(); },
+      triggerTrayFullAlert() { self._boardInteraction._triggerTrayFullAlert(); },
+      focusLocateCellIfZoomedOut(row: number, col: number) { self._boardInteraction._focusLocateCellIfZoomedOut(row, col); },
+    };
     this._runFlow = new RunFlowCoordinator(runFlowHost);
     this._panelsRankAd = new PanelsRankAdCoordinator(panelsRankAdHost);
+    this._boardInteraction = new BoardInteractionCoordinator(boardInteractionHost);
+    this._stepHint = new StepHintCoordinator(stepHintHost);
     this._machine = this._buildStateMachine();
   }
   // #endregion
@@ -2601,551 +2742,21 @@ export class BeadsGame {
   }
   // #endregion
 
-  // #region board-tray-actions 棋盘与托盘操作
-  // ────────────────────────────────────────────────────────── player commands
-
-  /**
-   * Select a tray slot (S2 route 4a). **v2.2 组选（tray-spawner §2.1 裁定②）**：
-   * 点任一 holding 珠 = 同色全组选中（发 `tray:selected {slot,colorIdx,count}`，
-   * 锚置 tray）；再点已选组任一颗 = **整组静默取消**（零事件，锚回 none）。
-   * v2.0：成功组选即建立 tray 锚并**清除 board 锚**（互斥换选，input-control §2.1）。
-   */
-  selectTraySlot(slot: number, soft = false): boolean {
-    if (this._machine.current !== 'playing') return false;
-    const prevSlot = this._tray.selectedSlot;
-    const result = this._tray.select(slot);
-    if (result === 'invalid') return false;
-    // `[WXG-T-1351]` 有效选中刷新有效操作时间戳（错点双闸门冷却）；系统软选不计玩家动作。
-    if (!soft) this._lastValidActionMs = this._runClockMs;
-    if (!soft) this._castFreezeRemainingSec = 0; // `[WXG-T-1356 · I-5]` 有效选槽即止短冻结
-    // [WXG-T-1151 · spec §3.4] 手动选槽 ⇒ 立即清空智能续选挂起槽（软选腿自身不清）。
-    if (!soft) this._cancelSmartSelect();
-    // [WXG-T-240] 同色再点 = **幂等保持选中**：零事件、锚不动（「再点击能取消」是错误行为）。
-    // 口径与 `selectBoardBead` 的「同一颗幂等（§8-6）」同构。
-    if (result === 'unchanged') {
-      if (!soft) this._reportCommand('selectTraySlot', { slot });
-      return this._countAction(true);
-    }
-    if (result === 'deselected') {
-      if (!soft) this._reportCommand('selectTraySlot', { slot });
-      return this._countAction(true); // 兜底：select 已不再产生该值
-    }
-    // `[WXG-T-1294 · spec §3.3]` 换选前旧锚取消缓落：盘面/托盘旧选中各自按其当前抬起量起播。
-    const prevLift = this._fx.liftElapsedMs;
-    if (!this._settings.values.reduceMotion) {
-      const prevBoard = this._boardSelected;
-      if (prevBoard !== null && prevLift > 0) {
-        this._fx.armDeselectDrop(1, prevBoard.row, prevBoard.col, Math.min(1, prevLift / SELECT_LIFT_MS));
-      }
-      if (prevSlot >= 0 && prevSlot !== slot && prevLift > 0) {
-        this._fx.armDeselectDrop(2, prevSlot, -1, Math.min(1, prevLift / SELECT_LIFT_MS));
-      }
-    }
-    this._boardSelected = null; // 互斥换选：tray 锚建立 ⇒ board 锚清除（零事件）
-    const color = this._tray.slot(slot)!.colorIdx;
-    this._fx.resetLift(); // §5：托盘选中同样走斜坡（与板锚共用一个时钟）
-    this._emit('tray:selected', { slot, colorIdx: color, count: this._tray.selectedCount });
-    // [WXG-T-1151 DEC-2] 软预选腿：锚与事件照发（视觉/声音齐拍），⛔ 不计玩家动作、不进录制。
-    if (soft) return true;
-    // `[WXG-T-1359 · spec §2.4]` 有效选槽 ⇒ 消隐定位三拍与当前引导泡；0 空格 ⇒ 挡路豆引导。
-    this._fx.dismissLocateSpotlight();
-    this.dismissInRunGuide();
-    this._maybeGuideBlockedZeroEmpty(color);
-    this._reportCommand('selectTraySlot', { slot });
-    return this._countAction(true);
-  }
-
-  /**
-   * `[WXG-T-1205 · spec §3.5]` 已选中托盘槽再次轻点 ⇒ 零按钮雷达定位（触摸路由 4a′ 手势腿）。
-   * 零网格/托盘写入、不增动作计数、不上报录制命令（低层 `selectTraySlot` 幂等保持，
-   * bot/replay 不受影响）。命中目标：脉冲 → 放大且带外才推镜头 → UI tap 音 → 停顿重计。
-   */
-  private locateSelectedTrayTarget(): void {
-    if (this._machine.current !== 'playing' || this._tray.selectedSlot < 0) return;
-    const color = this._tray.slot(this._tray.selectedSlot)!.colorIdx;
-    const bandCx = DESIGN_W / 2;
-    const bandCy = (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2;
-    if (!pickActiveLocateTarget(this._grid, this._tray, color, bandCx, bandCy, this._layout, this._locateScratch)) {
-      return;
-    }
-    const t = this._locateScratch;
-    // `[WXG-T-1359 · spec §2.1/§2.2]` 主动寻珠飞萤起点 = 已选托盘槽心（设计坐标）。
-    const lay = trayLayout(this._trayDrawRows(), this.tuning.width);
-    const originX = lay.slotCenterX(this._tray.selectedSlot % TRAY_COLS);
-    const originY = lay.slotCenterY(Math.floor(this._tray.selectedSlot / TRAY_COLS));
-    // `[WXG-T-1349 · spec §3.4/§3.5]` 主动定位腿 source=1，`kind` 按目标类型（1=空格 2=挡路豆）。
-    this._armLocateHint(t.row, t.col, color, 1, t.kind === 'empty' ? 1 : 2, originX, originY);
-    // 放大态且目标带外 ⇒ 相机平滑聚焦（fit 档 / 目标在带内不推镜头，防视角抢动）。
-    const fit = computeFitZoom(this._grid.cols, this._grid.rows, this._grid.contentColSpan());
-    if (this._board.camera.zoom > fit + PANORAMA_SHOW_DELTA && !isPickInBand(this._layout, t.row, t.col)) {
-      this._board.focusCell(t.row, t.col);
-    }
-    this._sfx(AUDIO_CLIP_UI_TAP);
-    // 玩家已主动定位 ⇒ 选中停顿重新计时（含触发旗复位，4.5s 后可再次兜底）。
-    this._selectedIdleMs = 0;
-    this._selectedIdleFired = false;
-  }
-
-  /**
-   * `[WXG-T-1206 · beads-flow-hint-ui §3.2]` 免费「寻珠指路」钮（4s 短冷却，纯定位/软选，
-   * **绝不代落珠**）：零网格/托盘写入、不消耗道具/豆子、不上报录制指令（软选腿同
-   * `selectTraySlot` / `selectBoardBead` 既有判例，bot/replay 不受影响）。
-   * 执行门：非 playing / `grid.isComplete()` / 冷却期 / 烫熨演出期 ⇒ `false`（零副作用）。
-   * 优先级（复用包 1 决策器）：
-   *  ① 已有选中（托盘锚色 / 盘面锚珠色）⇒ `pickActiveLocateTarget`（空格或挡路豆）；
-   *  ② 无选中（或 ① 未命中）⇒ `pickBestNextHint`：`tray` 提案 = 软选组首槽后指向该色
-   *     空格；`board` 提案 = 软选该错位珠。
-   * 成功 ⇒ 进入冷却 + UI tap 音 + 选中停顿重计；无解 ⇒ `false`（不进冷却）。
-   */
-  triggerLocateHint(): boolean {
-    if (this._machine.current !== 'playing' || this._grid.isComplete()) return false;
-    if (this._locateCooldownMs > 0 || this._fx.waveActive) return false;
-    const bandCx = DESIGN_W / 2;
-    const bandCy = (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2;
-    const activeColor =
-      this._tray.selectedSlot >= 0
-        ? this._tray.selectedColor
-        : this._boardSelected
-          ? this._boardSelected.color
-          : 0;
-    // `[WXG-T-1359 · spec §2.1/§2.2]` 主动寻珠飞萤起点：已选托盘槽心 > 已选盘面珠心 >
-    // 寻珠指路胶囊中心（无选中直接点按钮 ⇒ 从按钮起飞）。
-    let originX = LOCATE_HINT_RECT.x + LOCATE_HINT_RECT.w / 2;
-    let originY = LOCATE_HINT_RECT.y + LOCATE_HINT_RECT.h / 2;
-    if (this._tray.selectedSlot >= 0) {
-      const lay = trayLayout(this._trayDrawRows(), this.tuning.width);
-      originX = lay.slotCenterX(this._tray.selectedSlot % TRAY_COLS);
-      originY = lay.slotCenterY(Math.floor(this._tray.selectedSlot / TRAY_COLS));
-    } else if (this._boardSelected !== null) {
-      originX = this._layout.colCenterX(this._boardSelected.col);
-      originY = this._layout.rowCenterY(this._boardSelected.row);
-    }
-    let done = false;
-    if (activeColor > 0 && pickActiveLocateTarget(this._grid, this._tray, activeColor, bandCx, bandCy, this._layout, this._locateScratch)) {
-      const t = this._locateScratch;
-      const blocking = t.kind !== 'empty';
-      // `[WXG-T-1349 · spec §6]` 挡路豆 + 托盘满槽 ⇒ 取回无路，绕行回落全局最优下一步（指可直清组）。
-      if (blocking && this._tray.freeCount === 0) {
-        done = this._hintBestNext(1, originX, originY);
-      } else {
-        this._armLocateHint(t.row, t.col, activeColor, 1, blocking ? 2 : 1, originX, originY);
-        this._focusLocateCellIfZoomedOut(t.row, t.col);
-        done = true;
-      }
-    } else {
-      // ② 无选中（或 ① 未命中）⇒ 全局最优下一步（`[WXG-T-1349]` 传 `layout` + 带心⇒ 视口内优先）。
-      done = this._hintBestNext(1, originX, originY);
-    }
-    if (!done) return false; // 无解：不进冷却（零副作用）
-    // `[WXG-T-1349 · spec §3.4]` 冷却写值与投影分母同读流改器（钳位后 >= 4500）⇒ 归一恒 ≤1。
-    this._locateCooldownMs = this._flowModifiers.locateCooldownMs;
-    this._sfx(AUDIO_CLIP_UI_TAP);
-    this._selectedIdleMs = 0;
-    this._selectedIdleFired = false;
-    return true;
-  }
-
-  /**
-   * `[WXG-T-1206]` 定位目标的相机聚焦门（与 `locateSelectedTrayTarget` 同口径）：
-   * 放大态（> fit + `PANORAMA_SHOW_DELTA`）且目标带外 ⇒ `focusCell` 平滑居中；
-   * fit 档 / 目标在带内不推镜头（防视角抢动）。
-   */
-  private _focusLocateCellIfZoomedOut(row: number, col: number): void {
-    const fit = computeFitZoom(this._grid.cols, this._grid.rows, this._grid.contentColSpan());
-    if (this._board.camera.zoom > fit + PANORAMA_SHOW_DELTA && !isPickInBand(this._layout, row, col)) {
-      this._board.focusCell(row, col);
-    }
-  }
-
-  /**
-   * v2.0 选错位珠命令（S2 route 5a 的公开形态，Epic T-133 E2；与 `selectTraySlot`
-   * / `retrieveBead` 同判例——测试与 harness 不伪造触摸）。仅 `filled(错位)` 可选中
-   * （判定直接用 grid 派生谓词 `isMisplaced`，不在路由层复制逻辑）；同颗再点
-   * **保持低层幂等**（§8-6 双击零新事件，bot/replay 与既有 API 单测不受影响；
-   * [WXG-T-1151 2C] 取回减税三分支落在**触摸路由层** `BoardTapRouter.routeGridCell`，
-   * ⛔ 不污染本命令语义）。换选别的错位珠即转移锚。成功时清除托盘选中
-   * （互斥，静默零事件）并广播 `board:selected {row, col, colorIdx}`
-   * （systems-index §4；`colorIdx` = 珠色 `beadColorIdx`，与 `tray:selected` 的
-   * 「珠色」语义对称）。
-   *
-   * @param soft [WXG-T-1151 DEC-2] 软预选腿（智能续选内部调用）：锚与事件照发，
-   *   ⛔ 不计玩家动作、不进录制。
-   * @returns true only when the anchor was established (or already on this bead).
-   */
-  selectBoardBead(row: number, col: number, soft = false): boolean {
-    if (this._machine.current !== 'playing') return false;
-    if (!this._grid.isMisplaced(row, col)) return false;
-    if (!soft) this._lastValidActionMs = this._runClockMs; // `[WXG-T-1351]` 有效选中刷新（软选不计）
-    if (!soft) this._castFreezeRemainingSec = 0; // `[WXG-T-1356 · I-5]` 有效选珠即止短冻结
-    // [WXG-T-1151 · spec §3.4] 手动选珠 ⇒ 立即清空智能续选挂起槽（软选腿自身不清）。
-    if (!soft) this._cancelSmartSelect();
-    const prev = this._boardSelected;
-    if (prev && prev.row === row && prev.col === col) {
-      // §8-6 同颗幂等：零事件、锚不动（2C 触摸三分支在 `routeGridCell`，不经本分支出口）。
-      if (!soft) this._reportCommand('selectBoardBead', { row, col }); // 幂等：不重发
-      return this._countAction(true);
-    }
-    // WXG-T-148 ③ → 【WXG-T-157 裁定改写】：组 = 8 向两步（切比雪夫 ≤2）**同色**错位珠
-    // （collectMisplacedGroup 内部筛色）；组色 = 锚珠色（规则 2 直填的对应色基准）。
-    // 【WXG-T-186】组成员随即转成剥皮消费序（含锚，锚恒在序首）——直填与取回落槽共用。
-    const cells = collectMisplacedGroup(this._grid, row, col);
-    // [WXG-T-236 · 用户 2026-10-03 裁定「甲」] **已完全抬起的组内换锚不再重播斜坡**。
-    //
-    // 缺陷（用户报「已抬起的珠子点击还会走一遍抬起动画」）：抬起量是**一个全局时钟**
-    // （`_liftElapsedMs` / `SELECT_LIFT_MS`）=> 整组共用一个 `liftProgress`；原写法在此**无条件**
-    // 归零 => 点组内**另一颗已抬起**的珠时，整组**掉回地面再抬起一遍** => 观感是「闪了一下」。
-    //
-    // 判据（两条同时成立才**不**复位）：(1) 组**已完全抬起**（时钟到位）；
-    // (2) 新锚**仍属当前已抬起的组**（`cells` 含旧锚）=> 只是换锚，视觉高度不变 => 不该重播。
-    // ⛔ 越界不静默：新锚不在旧组内（换组）或组未抬完（时钟未到位）=> 仍旧复位（= 原行为）。
-    const stillRaised =
-      this._fx.liftElapsedMs >= SELECT_LIFT_MS
-      && prev !== null
-      && cells.some((c) => c.row === prev.row && c.col === prev.col);
-    // `[WXG-T-1294 · spec §3.3]` 盘面锚取消/换选（未伴随取回/直填消费）⇒ 旧锚按当前抬起量缓落。
-    const liftRatio = Math.min(1, this._fx.liftElapsedMs / SELECT_LIFT_MS);
-    if (!stillRaised && prev !== null && liftRatio > 0 && !this._settings.values.reduceMotion) {
-      this._fx.armDeselectDrop(1, prev.row, prev.col, liftRatio);
-    }
-    this._clearTraySelection(); // 互斥换选：board 锚建立 => tray 锚清除
-    if (!stillRaised) this._fx.resetLift(); // §5：新锚建起 => 抬起斜坡重来（组内珠一同从底面抬起来）
-    const order = planConsumeOrder(this._grid, row, col, cells);
-    this._boardSelected = {
-      row,
-      col,
-      anchorRow: row, // 选豆点 = 拾取那一下的坐标，此后恒定（用户裁定 2026-09-20）
-      anchorCol: col,
-      color: this._grid.cell(row, col)!.beadColorIdx,
-      order,
-    };
-    this._emit('board:selected', {
-      row,
-      col,
-      colorIdx: this._grid.cell(row, col)!.beadColorIdx,
-      count: cells.length,
-      // [WXG-T-1188] 已抬起组内换锚 ⇒ 视觉不重播斜坡（WXG-T-236），选音同步不重播（用户 12-06 裁定）。
-      reanchor: stillRaised,
-    });
-    if (soft) return true; // [WXG-T-1151 DEC-2] 软预选腿：不计动作、不进录制
-    // `[WXG-T-1359 · spec §2.4]` 有效选珠 ⇒ 消隐定位三拍与当前引导泡；0 空格 ⇒ 挡路豆引导。
-    this._fx.dismissLocateSpotlight();
-    this.dismissInRunGuide();
-    this._maybeGuideBlockedZeroEmpty(this._boardSelected.color);
-    this._reportCommand('selectBoardBead', { row, col });
-    return this._countAction(true);
-  }
-
-  /**
-   * 静默清除托盘选中（锚互斥的 S4 侧半边，input-control §2.1「换选即转移」）。
-   * **v2.2 组选改写**：清除的是整个 `selected` 组（旧版单槽直写随 Tray.deselectAll
-   * 收拢）。`selected → holding` 零事件；S6 镜像无反向通知需求不变。
-   */
-  private _clearTraySelection(): void {
-    const prevSlot = this._tray.selectedSlot;
-    if (prevSlot >= 0 && !this._settings.values.reduceMotion) {
-      const liftRatio = Math.min(1, this._fx.liftElapsedMs / SELECT_LIFT_MS);
-      if (liftRatio > 0) this._fx.armDeselectDrop(2, prevSlot, -1, liftRatio);
-    }
-    this._tray.deselectAll();
-  }
-
-  // ────────────────────────────────────────────────── 珠色守恒哨兵（T-244 二十二批）
-
-  /**
-   * **手动体检**（公开）：拿「盘 + 托」实际每色数与**图案每色目标**（另加夹具凭空量）比对。
-   * 抓盘场景专用：抓到一张怪盘时在控制台敲
-   * `__beads.game.checkBeadConservation()` ⇒ 红 = **数据面**被写坏（某色多/少），
-   * 绿 = 数对得上 ⇒ 问题在渲染层，不用再来一轮守恒排查。
-   * 命令级哨兵只管「一次搬运内不增不减」，本函数管「整张盘对不对得起图案」。
-   */
-  checkBeadConservation(op = '手动体检'): boolean {
-    return this._conservation.audit(op);
-  }
-
-  /**
-   * Attempt to place the currently selected bead at (row, col) — the S2 → S3
-   * route as a public command so tests and the harness never fake touch events.
-   * v2.0：与真链路由 5b 共用 `_routeGridEmpty`——「无托盘选中」的前置缺口轻提示
-   * （BD-16，§8-7）在路由层统一表达，旁路与真链同口径。
-   * @returns true only when the placement was accepted.
-   */
-  tapGridCell(row: number, col: number): boolean {
-    if (this._machine.current !== 'playing') return false;
-    // 计量在 `_routeGridEmpty` 里做（真链 `_routeTap` 直调该函数、不经本入口），
-    // 在此再计一次会双计。
-    return this._boardTaps.routeGridEmpty(row, col);
-  }
-
-  /**
-   * v2.0 取回命令（Epic T-133 E1）— the S2 route 4b → S3/S4 pair-write as a
-   * public command. Takes the explicit misplaced cell `(row, col)`. **v2.4
-   * (WXG-T-204 用户裁定，推翻 WXG-T-168) 落槽 = 自动归类**：珠落到同色块尾 /
-   * 最左可用空格（`insertGrouped`），玩家点击的空槽仅作 4b 触发、不参与定位。
-   *
-   * On success: grid `filled(错位)` → `empty` + 入槽 in the same call
-   * stack, then `tray:stored {slot, colorIdx, fromRow, fromCol}` — `slot` =
-   * 实际落位. Every refusal branch is ZERO-EVENT (满槽禁取珠 §3.13; locked/就位
-   * taps get their 极轻反馈 from the S2/view layer, never from here).
-   *
-   * @returns true only when the retrieval was stored.
-   */
-  retrieveBead(row: number, col: number, flightOrder = 0, flightCount = 1): boolean {
-    if (this._machine.current !== 'playing') return false;
-    this._conservation.mark(); // [T-244 二十二批] 哨兵入口（盘→托）
-    const verdict = judgeRetrieve(this._grid, this._tray, row, col);
-    if (verdict.outcome === 'stored') {
-      // `[WXG-T-1359 · spec §2.4]` 取回有效操作 ⇒ 消隐定位三拍与当前局内引导泡。
-      this._fx.dismissLocateSpotlight();
-      this.dismissInRunGuide();
-      // [WXG-T-1149] insertGrouped 可能把既有珠右移；先重映射旧飞行，再登记新目标。
-      this._fx.shiftTrayFlightTargets(verdict.slot, 1);
-      // [T-244 九批] 旧托盘队列保留作快照/单测兼容；Task 4 的可见飞行另走定长池。
-      this._fx.pushTrayLand(verdict.slot);
-      this._fx.pushBoardToTray(row, col, verdict.slot, verdict.colorIdx, flightOrder, flightCount);
-      this._clockArmed = true; // [WXG-T-1084] 取回生效（盘面减少 = 走了一步）⇒ 起跑
-      // `[WXG-T-1286 · spec §3.3 Q1=A]` 盘→托取回在**活跃连击期**内续窗：首颗（单颗取回
-      // 与整组取回 `flightOrder === 0`；整组只续一次）且普通模式有活跃 streak ⇒
-      // `_placeWindow = min(当前档满窗, _placeWindow + 当前档满窗 × 0.4)`；同一落子间隙
-      // 仅续 1 次（`_retrieveExtendedSincePlace`），下次有效落子复位续窗权。零增 streak、零发事件。
-      if (
-        flightOrder === 0 &&
-        this._mode === 'normal' &&
-        this._placeStreak > 0 &&
-        this._placeWindow > 0 &&
-        !this._retrieveExtendedSincePlace
-      ) {
-        const fullWindow = flowComboWindowForTier(flowComboTierForStreak(this._placeStreak));
-        this._placeWindow = Math.min(
-          fullWindow,
-          this._placeWindow + fullWindow * FLOW_COMBO_RETRIEVE_EXTEND_RATIO,
-        );
-        this._retrieveExtendedSincePlace = true;
-      }
-      this._emit('tray:stored', {
-        slot: verdict.slot,
-        colorIdx: verdict.colorIdx,
-        fromRow: verdict.fromRow,
-        fromCol: verdict.fromCol,
-      });
-      this._conservation.check('取回落槽 retrieve'); // 珠离格必入槽，一处漏写即报
-      // `[WXG-T-1359 · spec §2.4]` 托盘入珠后首次场景引导（同色 ≥2 / 空槽 ≤2）。
-      this._afterTrayInsert();
-      return true;
-    }
-    // All refusals are silent by design; only impossible coordinates log.
-    if (verdict.reason === 'out-of-bounds') {
-      console.warn(`[beads] retrieve out of bounds (${row},${col}) — ignored`);
-    }
-    return false;
-  }
-
-  /**
-   * 整组取回（WXG-T-148 裁定③④；**v2.4 WXG-T-204 落槽回退自动归类**）：把 board
-   * 锚的错位珠组**一次**收进托盘，落位 = `insertGrouped` 逐颗自动归类（同色成块、
-   * 紧凑无洞），点击空槽仅作 4b 触发、不参与定位（推翻 WXG-T-168 点槽定落位）。
-   *
-   * **容量口径（WXG-T-204）**：可收数 `count = min(组大小, tray.freeCount)` ——
-   * 有多少空槽收多少颗；所收 = 组珠**消费序的前 `count` 颗**（【WXG-T-186】序 =
-   * 拾取时算好的 `planConsumeOrder` 剥皮序，与直填共用）。收满 ⇒ 锚清；未收满 ⇒
-   * 余珠留 board、**锚改指剩余首颗**（可续点，锚变更不发事件）。`freeCount = 0`
-   * ⇒ 拒绝（零事件零状态写，满槽禁取珠 §3.13 的组化推广）。
-   *
-   * 逐颗复用 `retrieveBead`（judgeRetrieve 逐颗原子 + 逐颗 `tray:stored`）。
-   *
-   * @returns 至少收进 1 颗即 true。
-   */
-  retrieveSelectedGroup(): boolean {
-    if (this._machine.current !== 'playing') return false;
-    const anchor = this._boardSelected;
-    if (!anchor) return false;
-    if (this._tray.freeCount === 0) return false; // 满槽：无任何空槽
-    // EP15-S3：录像 `slot` = 调用时首个空槽（重演侧 `applyBotCommand` 同口径校验）。
-    const slot = this._tray.firstFree();
-    // 消费序已在拾取那一下算好（`anchor.order` 剥皮序，与直填共用）⇒ 逐颗从消费序首部归类收进。
-    const ordered = anchor.order;
-    const count = Math.min(ordered.length, this._tray.freeCount);
-    for (let i = 0; i < count; i++) {
-      const c = ordered[i]!;
-      if (!this.retrieveBead(c.row, c.col, i, count)) break; // 保守中断（理论不可达：freeCount 已足）
-    }
-    // [T-Fix-02 · spec §3.6] 成功取回（≥1 颗入槽）⇒ 选中停顿态复位（整组清锚 /
-    // 部分收纳改指余首两条腿都算新操作；resetKey = false，锚键变化腿自会重计时）。
-    this._resetSelectedIdle();
-    if (count >= ordered.length) {
-      this._boardSelected = null; // 整组离格 ⇒ 锚失效
-      // [WXG-T-1151 · TODO-FLOW-05 DEC-2 路径 B] 黄金连招挂起（spec §3.4）：本次取回
-      // **新露空格底色位图** + 首格底色 ⇒ 延迟到入槽飞行收尾软预选托盘同色。
-      let exposedMask = 0;
-      for (let i = 0; i < ordered.length; i++) {
-        const c = ordered[i]!;
-        const cell = this._grid.cell(c.row, c.col);
-        if (cell && cell.state === 'empty' && cell.colorIdx > 0) exposedMask |= 1 << cell.colorIdx;
-      }
-      const hole = ordered[0]!;
-      const holeCell = this._grid.cell(hole.row, hole.col);
-      this._armSmartSelect(2, hole.row, hole.col, holeCell ? holeCell.colorIdx : -1, exposedMask);
-    } else {
-      // 部分收纳：剩余珠仍在格上 ⇒ 头珠改指剩余序首（消费序下颗 = 下一个该揭的珠）；
-      // 选豆点 anchorRow/Col 恒不变（用户裁定 2026-09-20）。
-      const rest = ordered.slice(count);
-      const head = rest[0]!;
-      this._boardSelected = {
-        row: head.row,
-        col: head.col,
-        anchorRow: anchor.anchorRow,
-        anchorCol: anchor.anchorCol,
-        color: anchor.color,
-        order: rest,
-      };
-    }
-    this._lastValidActionMs = this._runClockMs; // `[WXG-T-1351]` 有效取回刷新
-    this._castFreezeRemainingSec = 0; // `[WXG-T-1356 · I-5]` 有效取回即止短冻结
-    this._reportCommand('retrieveSelectedGroup', { slot });
-    return this._countAction(true);
-  }
-
-  /**
-   * `[WXG-T-1151 · TODO-FLOW-05 DEC-1 2C]` 盘面是否存在该色 `empty` 空格
-   * （= 直填可行域，与快照 `emptyColorMask` 同判据源；纯扫格零分配，仅点击帧调用）。
-   */
-  private _hasEmptyOfColor(color: number): boolean {
-    for (let row = 0; row < this._grid.rows; row++) {
-      for (let col = 0; col < this._grid.cols; col++) {
-        const cell = this._grid.cell(row, col)!;
-        if (cell.state === 'empty' && !cell.void && cell.colorIdx === color) return true;
-      }
-    }
-    return false;
-  }
-
-  /**
-   * `[WXG-T-1151 · TODO-FLOW-05 DEC-1 2C]` 闪烁引导**最近同色空格**直填（spec §3.3）：
-   * 单遍扫格取距被点锚格切比雪夫最近（并列行主序）的该色 `empty` 格，交
-   * `FeedbackFx.armDirectFillHint` 起 `DIRECT_FILL_FLASH_MS` 定时；零状态写、零事件。
-   */
-  private _armDirectFillHintForColor(color: number, fromRow: number, fromCol: number): void {
-    let bestRow = -1;
-    let bestCol = -1;
-    let bestDist = Infinity;
-    for (let row = 0; row < this._grid.rows; row++) {
-      for (let col = 0; col < this._grid.cols; col++) {
-        const cell = this._grid.cell(row, col)!;
-        if (cell.state !== 'empty' || cell.void || cell.colorIdx !== color) continue;
-        const d = Math.max(Math.abs(row - fromRow), Math.abs(col - fromCol));
-        if (d < bestDist) {
-          bestDist = d;
-          bestRow = row;
-          bestCol = col;
-        }
-      }
-    }
-    if (bestRow >= 0) this._fx.armDirectFillHint(bestRow, bestCol);
-  }
-
-  /**
-   * `[WXG-T-1151 · TODO-FLOW-05 DEC-1 2C/2A]` 满槽告警闭环（spec §3.3 / §6-4）：
-   * FX 呼吸描边计时（`TRAY_FULL_ALERT_MS`）+ `tray:full` 事件（A05-14 恰 1 次
-   * `sfx_tray_full`）；**零状态写**，锚保留可续点。
-   */
-  private _triggerTrayFullAlert(): void {
-    this._fx.armTrayFullAlert();
-    this._emit('tray:full', {});
-  }
-
-  /**
-   * `[WXG-T-1151 · TODO-FLOW-05 DEC-2]` 挂起智能续选软切入（计划 §3.2-1）。
-   *
-   * 三道门任一命中即**不挂**：设置关 / 非 playing 相位 / 单色齐备光带在臂（让位门）。
-   * ⛔ 绝不代执行不可逆写入——本函数只挂**预选**（锚 + 事件），落子/取回仍由玩家点击触发。
-   */
-  private _armSmartSelect(path: number, refRow: number, refCol: number, color: number, mask = 0): void {
-    if (!this._settings.values.smartAutoSelect) return;
-    if (this._machine.current !== 'playing') return;
-    this._smartPath = path;
-    this._smartRefRow = refRow;
-    this._smartRefCol = refCol;
-    this._smartColor = color;
-    this._smartMask = mask;
-    this._smartMs = SMART_AUTO_SELECT_DELAY_MS;
-  }
-
-  /** 清空智能续选挂起槽（手动换选 / 道具 / 换关 / 离 playing ⇒ 立即作废，spec §3.4 取消护栏）。 */
-  private _cancelSmartSelect(): void {
-    this._smartMs = 0;
-    this._smartPath = 0;
-    this._smartColor = -1;
-    this._smartMask = 0;
-  }
-
-  /**
-   * `[WXG-T-1151 · T-Fix-01]` 把当前可视设计矩形（x: `0..tuning.width`；
-   * y: `PUZZLE_BAND.yMin..yMax`）按 `hitGridCell` 同款无缝网格口径换算成格范围，
-   * 写入 `_smartBounds` scratch 返回（⛔ 零分配）。`_layout` 已折叠相机
-   * （left/top 含 pan、pitch 含 zoom，丁-3「布局即相机」），无需再读 zoom/offset。
-   * 整盘越出视口时夹后得到 `min > max` 空区间 ⇒ 树③天然不触发。
-   */
-  private _computeSmartBounds(): { minRow: number; maxRow: number; minCol: number; maxCol: number } {
-    const lay = this._layout;
-    const b = this._smartBounds;
-    b.minCol = Math.max(0, Math.floor((0 - lay.left) / lay.pitch));
-    b.maxCol = Math.min(lay.cols - 1, Math.floor((this.tuning.width - lay.left) / lay.pitch));
-    b.minRow = Math.max(0, Math.floor((lay.top - PUZZLE_BAND.yMax) / lay.pitch));
-    b.maxRow = Math.min(lay.rows - 1, Math.floor((lay.top - PUZZLE_BAND.yMin) / lay.pitch));
-    return b;
-  }
-
-  /**
-   * 智能续选排空腿（`update` 每帧至多一次；到点即消费，无论成败）。
-   * 执行门（spec §3.4）：倒计时归零 + `!fx.hasActiveFlights && !fx.isColorWaveActive
-   * && phase==='playing' && !grid.isComplete() && settings.smartAutoSelect && assist!=='bot'
-   * && 无当前锚（boardSelected===null && tray.selectedSlot<0）`。
-   * 光带 / 飞行未收尾 ⇒ 保持挂起延后重试（100ms 后再查）。
-   */
-  private _runSmartSelect(): void {
-    const path = this._smartPath;
-    if (path === 0) { this._smartMs = 0; return; }
-    if (this._fx.hasActiveFlights || this._fx.isColorWaveActive) {
-      // 飞行 / 光带未收尾 ⇒ ⛔ 不闪切抢焦点：**保持挂起延后重试**（100ms 后再查，
-      // 收尾即软切；计划 §3.2-1「光带期间禁止预选」的落地口径 = 让位等待，非永久作废）。
-      this._smartMs = 100;
-      return;
-    }
-    // 以下一律**消费挂起槽**（无论成败）；先取快照标量再清空。
-    const color = this._smartColor;
-    const mask = this._smartMask;
-    const refRow = this._smartRefRow;
-    const refCol = this._smartRefCol;
-    this._cancelSmartSelect();
-    if (!this._settings.values.smartAutoSelect) return;
-    if (this._machine.current !== 'playing') return; // 过关/面板期间禁用门
-    if (this._assist === 'bot') return; // 托管不代打（spec §3.4 执行门）
-    if (this._grid.isComplete()) return; // 已过关 ⇒ 交过关流程
-    // 玩家已 0 成本互斥换选（或同色残余锚仍在）⇒ 软预选让位，⛔ 不得抢锚。
-    if (this._boardSelected !== null || this._tray.selectedSlot >= 0) return;
-    // 提案 = 纯函数决策器（spec §3.2；Path B 严格连招，⛔ 不回落 Path A 树）。
-    // Path A 传可视窗格范围（T-Fix-01）：树③软提示仅在残组至少 1 颗落在视口内才触发。
-    const proposal = path === 2
-      ? decideSmartAutoSelectAfterRetrieve(this._tray, mask, color)
-      : decideSmartAutoSelectAfterPlace(this._grid, this._tray, refRow, refCol, this._computeSmartBounds());
-    if (proposal === null) return; // 树④ 无确定下家 ⇒ 锚回 none（本已 none，零动作）
-    if (proposal.kind === 'tray') {
-      this.selectTraySlot(proposal.slot, true);
-      // [WXG-T-1205 · spec §3.6] 续选切色防失焦：命中同色空格 ⇒ 顺手挂 1 次定位脉冲
-      //（纯表现，不推镜头、不发声、不写存档）。
-      const bandCx = DESIGN_W / 2;
-      const bandCy = (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2;
-      if (
-        pickActiveLocateTarget(this._grid, this._tray, proposal.colorIdx, bandCx, bandCy, this._layout, this._locateScratch)
-        && this._locateScratch.kind === 'empty'
-      ) {
-        this._armLocateHint(this._locateScratch.row, this._locateScratch.col, proposal.colorIdx, 3, 1);
-      }
-    } else {
-      this.selectBoardBead(proposal.row, proposal.col, true);
-      // [WXG-T-1205 · spec §3.6] board 提案 ⇒ 直接指向该错位珠（防切色失焦同判例）。
-      this._armLocateHint(proposal.row, proposal.col, proposal.colorIdx, 3, 3);
-    }
-  }
+  // #region board-tray-actions 棋盘与托盘操作（域实现见 `beads-game/board-interaction-coordinator.ts`，Wave C5-R2b）
+  selectTraySlot(slot: number, soft = false): boolean { return this._boardInteraction.selectTraySlot(slot, soft); }
+  private locateSelectedTrayTarget(): void { this._boardInteraction.locateSelectedTrayTarget(); }
+  triggerLocateHint(): boolean { return this._boardInteraction.triggerLocateHint(); }
+  selectBoardBead(row: number, col: number, soft = false): boolean { return this._boardInteraction.selectBoardBead(row, col, soft); }
+  checkBeadConservation(op = '手动体检'): boolean { return this._boardInteraction.checkBeadConservation(op); }
+  tapGridCell(row: number, col: number): boolean { return this._boardInteraction.tapGridCell(row, col); }
+  retrieveBead(row: number, col: number, flightOrder = 0, flightCount = 1): boolean { return this._boardInteraction.retrieveBead(row, col, flightOrder, flightCount); }
+  retrieveSelectedGroup(): boolean { return this._boardInteraction.retrieveSelectedGroup(); }
+  private _hasEmptyOfColor(color: number): boolean { return this._boardInteraction._hasEmptyOfColor(color); }
+  private _armDirectFillHintForColor(color: number, fromRow: number, fromCol: number): void { this._boardInteraction._armDirectFillHintForColor(color, fromRow, fromCol); }
+  private _triggerTrayFullAlert(): void { this._boardInteraction._triggerTrayFullAlert(); }
+  private _armSmartSelect(path: number, refRow: number, refCol: number, color: number, mask = 0): void { this._boardInteraction._armSmartSelect(path, refRow, refCol, color, mask); }
+  private _cancelSmartSelect(): void { this._boardInteraction._cancelSmartSelect(); }
+  private _runSmartSelect(): void { this._boardInteraction._runSmartSelect(); }
   // #endregion
 
   // #region powerups-solver 道具与解环器（域实现见 `beads-game/powerup-coordinator.ts`）
@@ -4344,581 +3955,16 @@ export class BeadsGame {
   }
   // #endregion
 
-  // #region step-loops-hints 逐帧推进与提示
-  /** One PLAYING frame: combo window → countdown (input is read in `update()`). The feed segment is dead (v2.0). */
-  private _stepPlaying(dt: number): void {
-    // 输入段已在 `update()` 头部落下（相位无关，WXG-T-100 / BD-34）。此守卫保留
-    // 原语义——「读输入后若已离开 PLAYING（放置/阶段完成可在输入段内切相位：
-    // cleared-priority / C8 stage-first）⇒ 本帧不再跑供料 / 连击窗 / 倒计时」。
-    // 上提后该语义由**调用点**结构性地保证：`InputRouter.readFrame()` 若切走相位，
-    // `machine.update()` 会直接派发新相位的 `onUpdate` ⇒ 本函数根本不会被调用。
-    // 保留显式守卫作为该语义的锚点，并防未来新增调用点（如直接从别处驱动）时静默破约。
-    if (this._machine.current !== 'playing') return;
-
-    // EP15-S3：有效对局时间轴（不含暂停 / 后台）。录像 `step` 的唯一时基；
-    // 命令在输入段（本函数之前）落 stamp ⇒ 与重演「注事件 → 步进」同序。
-    this._playingMs += Math.max(0, dt) * 1000;
-
-    // `[WXG-T-1356 · spec §2.4-2]` 冻结腿（标量零分配）：I-3 沙漏冻结从主钟占秒
-    // 并累加 `_freezeTotalSec`（保命不判负；结算双补偿真源 = Σ 占秒，逐帧拆分保
-    // 同真实总耗时局输入恒等）；I-5 演出短冻结只停连击衰减与倒计时显示
-    //（⛔ 不停主钟、⛔ 不进 `_freezeTotalSec` ⇒ 无需判星补偿）。
-    const stepDt = Math.max(0, dt);
-    let clockDt = stepDt;
-    // `[WXG-T-1356 · T-Fix-02]` 冻结腿与主钟腿同闸 `_clockArmed`（首次有效操作前不推进
-    // 时钟，WXG-T-1081）：未起跑时发沙漏 ⇒ ⛔ 提前空耗并白记 `_freezeTotalSec`。
-    if (this._clockArmed && this._freezeRemainingSec > 0) {
-      const held = Math.min(stepDt, this._freezeRemainingSec);
-      this._freezeRemainingSec -= held;
-      this._freezeTotalSec += held;
-      clockDt -= held;
-      if (this._freezeRemainingSec <= HOURGLASS_THAW_WARN_S && !this._freezeThawWarned) {
-        this._freezeThawWarned = true;
-        this._emit('hourglass:thaw-warn', { remainingSec: this._freezeRemainingSec });
-      }
-    }
-    let comboDt = stepDt;
-    if (this._castFreezeRemainingSec > 0) {
-      const castHeld = Math.min(stepDt, this._castFreezeRemainingSec);
-      this._castFreezeRemainingSec -= castHeld;
-      comboDt = stepDt - castHeld;
-    }
-
-    // Combo window (sprint only): placement already reset the window this
-    // frame, so a same-frame placement never times out (score-combo §6).
-    if (this._mode === 'sprint') {
-      const broke = this._sprint.windowTick(comboDt);
-      if (broke) this._emit('combo:break', { reason: broke });
-    } else if (this._placeStreak > 0) {
-      // [WXG-T-434] 归位连击窗口（普通模式）：同 `COMBO_WINDOW_S`、同「同帧落子先重置窗口」
-      // 判例 ⇒ 同帧落子永不会被本帧 tick 判超时。超窗 = `timeout` 断连。
-      this._placeWindow = Math.max(0, this._placeWindow - comboDt);
-      if (this._placeWindow <= 0) this._breakPlaceCombo('timeout');
-    }
-
-    // `[WXG-T-1173]` 闲置选珠提示时钟（spec §3.2）：只在无选中且无冻结源时累加。
-    this._stepIdleHint(dt);
-
-    // `[WXG-T-1206 · beads-flow-hint-ui §3.2]` 寻珠钮冷却步进（仅 playing 递减；ms 标量零分配）。
-    if (this._locateCooldownMs > 0) {
-      this._locateCooldownMs = Math.max(0, this._locateCooldownMs - Math.max(0, dt) * 1000);
-    }
-
-    // `[WXG-T-1349 · spec §3.4]` 告急视觉迟滞防抖（仅 playing；阈值 = clamp(round(total*0.10),
-    // 10, 20)：进入 `remaining <= T_vis`、退出 `remaining > T_vis + 2` ⇒ 加时跳档不闪烁）。
-    // 标量比较零分配；BGM 退让/收官音阶联动腿归 SubTask 3.2。
-    if (this._machine.current === 'playing') {
-      if (this._mode === 'zen') {
-        // `[T-Fix-02 · spec §3.4/§3.5]` 禅意局无倒计时（永不误入告急档）⇒ 闩锁与 BGM 退让恒关，
-        // ⛔ 读 `_timer.remaining` 进迟滞判据（会污染 `hint_triggered.urgent`）。
-        this._urgentVisual = false;
-        this._settings.setBgmDuck(false);
-      } else {
-        const urgentVisT = visualUrgentThresholdSec(this._timer.total);
-        if (this._urgentVisual) {
-          if (this._timer.remaining > urgentVisT + URGENT_VISUAL_HYSTERESIS_S) this._urgentVisual = false;
-        } else if (this._timer.remaining <= urgentVisT) {
-          this._urgentVisual = true;
-          // `[WXG-T-1359 · spec §2.4]` 首次倒计时告急且持有沙漏库存 ⇒ 沙漏急救引导。
-          if (this._hourglassInventoryCount > 0) this._tryShowInRunGuide('urgent_with_hourglass');
-        }
-        // `[WXG-T-1349 · spec §3.5]` 告急声景联动：`setBgmDuck` 幂等（翻档才重放），
-        // 收官音阶 `+1` 档由全盘未归位数幂等标量赋值（非每帧新建）。
-        this._settings.setBgmDuck(this._urgentVisual);
-        this._fx.setEndgameAudio(this._unplacedTotal());
-      }
-    }
-
-    // `[WXG-T-1349 · spec §3.6]` S12 `定心印` 开局提示倒计时（`-1` = 未启用/已撤；
-    // 首次有效落点腿 `_settleIdleTap` 即撤）。到点轻亮一次可动错位珠，⛔ 不软选抢锚。
-    if (this._openingHintMs > 0) {
-      this._openingHintMs -= Math.max(0, dt) * 1000;
-      if (this._openingHintMs <= 0) {
-        this._openingHintMs = -1;
-        this._lightMisplaced(2);
-      }
-    }
-
-    // ⛔ 供料段（v2.0 定时供料关停，WXG-T-136 / 用户 2026-09-16 裁定案 A）：
-    // 错位珠是珠子唯一供给，托盘为纯解谜缓冲（tray-spawner v2.0 §2.2 全节作废、
-    // core-loop §2.2.2「供料段恒空」）⇒ PLAYING 心跳里本段**恒空**。`tray:spawned`
-    // 与 `tray:full` 随之零发射（systems-index v1.22 §4 作废标注）。死路径保留：
-    // `Spawner` 类 / `Tray.spawnInto` / `giveTrayBead()` 调试钩子与快照字段不动，
-    // 供料复活（需走 tray-spawner §6 变更 + 主理人确认）时恢复本段即可。
-    // S6 `noteSpawned` 镜像（§2.4）同步失去主循环喂入口，仅为死路径/快照恢复保留。
-
-    // `[WXG-T-1081]` 首次有效操作前**不推进时钟**（用户令）。未起跑时连 `timer:tick` 都不发，
-    // 避免 HUD 出现「秒数在跳但没动棋子」的错觉。
-    // `[WXG-T-1189]` 禅意局永不推进倒计时（零 `timer:tick` / `timer:urgent` / 超时失败）。
-    if (this._mode !== 'zen' && this._clockArmed) {
-      const tick = this._timer.tick(clockDt);
-      if (tick.displayTick !== null) this._emit('timer:tick', { remaining: tick.displayTick });
-      if (tick.urgent !== null) this._emit('timer:urgent', { remaining: tick.urgent });
-      if (tick.expired) {
-        this._machine.transition('game-over');
-      }
-    }
-  }
-
-  /**
-   * `[WXG-T-1173]` 闲置提示时钟步进（spec §3.2；只在 playing 被调）。
-   * 选中（含智能续选）⇒ 全清回本局 `modifiers.idleDelayMs` 档；飞行/扫光/烫熨/首关引导 ⇒ 冻结不归零；
-   * 锁存期不再累加；越阈值帧调一次 `pickIdleHints` 并锁存（⛔ 平移不重跑）。
-   * `[WXG-T-1205 · spec §3.6]` 选中态新增防卡壳兜底（单次定位脉冲，不推镜头/
-   * 不发声）；无选中残局少量错位珠首轮加速。
-   * `[WXG-T-1349 · spec §3.1/§3.6]` 三项阈值与残局判据一律改读本局心流修饰器（钳位后生效）；
-   * 残局口径统一 = 盘面错位 + 托盘持豆；**废除 20s 退避**（点空只并色避开，不再改档）。
-   * `[WXG-T-1319 修订]` 取消两级渐强：默认档到点直接出强档蓝环（α 0.85）。
-   */
-  private _stepIdleHint(dt: number): void {
-    if (this._boardSelected !== null || this._tray.selectedSlot >= 0) {
-      // 出现选中：只在有现场时清（稳态帧零开销）。
-      if (this._idleHintCount > 0 || this._idleMs > 0 || this._idleAvoidMask !== 0) {
-        this._resetIdleHint();
-      }
-      // [WXG-T-1205 · spec §3.6] 选中键变化 ⇒ 重新计时（换选 / 新锚 / 软预选都算新操作）。
-      const traySel = this._tray.selectedSlot >= 0;
-      const key = traySel
-        ? this._tray.selectedColor
-        : (1 << 16) | (this._boardSelected!.row << 8) | this._boardSelected!.col;
-      if (key !== this._lastSelectedKey) {
-        this._lastSelectedKey = key;
-        this._resetSelectedIdle(); // [WXG-T-1349 · spec §3.6] 新操作 ⇒ 错连/盲点计数一并清零
-      }
-      if (
-        this._fx.hasActiveFlights
-        || this._fx.isColorWaveActive
-        || this._fx.waveActive
-        || this._isOnboardingActive()
-      ) {
-        return; // 冻结：累加器原样保留（同无选中判例），结束后接着加。
-      }
-      if (this._selectedIdleFired) return; // 单次兜底：脉冲后保持静止，不反复骚扰。
-      this._selectedIdleMs += Math.max(0, dt) * 1000;
-      if (this._selectedIdleMs < this._flowModifiers.selectedIdleDelayMs) return;
-      const color = traySel ? this._tray.selectedColor : this._boardSelected!.color;
-      const bandCx = DESIGN_W / 2;
-      const bandCy = (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2;
-      if (pickActiveLocateTarget(this._grid, this._tray, color, bandCx, bandCy, this._layout, this._locateScratch)) {
-        const t = this._locateScratch;
-        // `[WXG-T-1349 · spec §3.4]` 兜底腿 source=2（idle），kind 按目标类型（1=空格 2=挡路豆）。
-        // 不推镜头、不发声、不写存档。
-        this._armLocateHint(t.row, t.col, color, 2, t.kind === 'empty' ? 1 : 2);
-      }
-      // 无论是否命中：本轮只尝试一次（无目标时避免逐帧重扫）。
-      this._selectedIdleFired = true;
-      this._selectedIdleMs = 0;
-      return;
-    }
-    // [WXG-T-1205 · spec §3.6] 选中态离场（成功落子/取回锚清空的第一帧）⇒ 归零。
-    if (this._lastSelectedKey !== 0 || this._selectedIdleFired || this._selectedIdleMs > 0) {
-      this._resetSelectedIdle(true); // [T-Fix-02] 锚已不在 ⇒ 连键一并清
-    }
-    if (
-      this._fx.hasActiveFlights
-      || this._fx.isColorWaveActive
-      || this._fx.waveActive
-      || this._isOnboardingActive()
-    ) {
-      return; // 冻结：累加器与锁存组原样保留，结束后接着加。
-    }
-    if (this._idleHintCount > 0) return; // 锁存期间不再累加，等本轮被点掉。
-    this._idleMs += Math.max(0, dt) * 1000;
-    // `[WXG-T-1349 · spec §3.6]` 残局加速改读修饰器（默认 6 颗 / 3.5s，0 阶 4 颗 / 8s），
-    // 口径 = 盘面错位 + 托盘持豆；废退避后点空不再改档 ⇒ 加速仍生效。
-    const mods = this._flowModifiers;
-    const unplaced = this._unplacedTotal();
-    const need =
-      unplaced > 0 && unplaced <= mods.idleEndgameMaxUnplaced
-        ? mods.idleEndgameDelayMs
-        : this._idleNeedMs;
-    if (this._idleMs < need) return;
-    // 越过当前间隔帧：调一次并锁存；无可提示组 ⇒ 累加器归零按间隔重试（不逐帧连成组）。
-    this._idleHintCount = pickIdleHints(this._grid, this._tray, this._idleAvoidMask, this._idlePicks);
-    if (this._idleHintCount > 0) this._lastAnyHintMs = this._runClockMs; // `[WXG-T-1351]` 兜底弹环刷新
-    this._idleMs = 0;
-  }
-
-  /** `[WXG-T-1173]` 全清（spec §3.2 离开 playing / 出现选中）：环清、累加归零、间隔回本局默认档、避开位图清零。 */
-  private _resetIdleHint(): void {
-    this._idleHintCount = 0;
-    this._idleMs = 0;
-    this._idleNeedMs = this._flowModifiers.idleDelayMs;
-    this._idleAvoidMask = 0;
-  }
-
-  /**
-   * `[WXG-T-1205 · T-Fix-02 · spec §3.6]` 选中停顿态复位：成功落子 / 取回 / 直填 ⇒
-   * 计时与单次旗归零——同色残余锚保留（键不变）时也**重新计时**，防「刚落子 0.3s
-   * 误弹脉冲」与「已触发过一次 ⇒ 残余组永久失去 4.5s 兜底」。
-   * `resetKey` = 换关 / 离开 playing ⇒ 连选中键一并清（下个新锚必走「新操作」腿）。
-   */
-  private _resetSelectedIdle(resetKey = false): void {
-    this._selectedIdleMs = 0;
-    this._selectedIdleFired = false;
-    // `[WXG-T-1349 · spec §3.6]` 有效选中/落子/取回 ⇒ 错连与盲点计数一并清零（废退避后的计数腿）。
-    this._wrongStreak = 0;
-    this._blindStreak = 0;
-    if (resetKey) this._lastSelectedKey = 0;
-  }
-
-  /**
-   * `[WXG-T-1173]` 盘面格 / 托盘点击后的分档（spec §3.3；只认这两类落点，
-   * 全景 / 箭头 / 顶栏 / 平移不进）。点后有选中 ⇒ 全清回默认档；没选中 ⇒
-   * 本轮颜色并入避开位图（锁存在时才并；读环后再清）。
-   * `[WXG-T-1349 · spec §3.6]` **废除 20s 退避**：下一轮仍走本局 `idleDelayMs` 档。
-   */
-  private _settleIdleTap(): void {
-    // `[WXG-T-1349 · spec §3.4/§3.6]` 有效落点操作 ⇒ 清定位驻留段；`定心印` 开局提示首点即撤。
-    // `[WXG-T-1359 · T-Fix-01]` 定位三拍/引导泡的消隐已前移至 `_routeTap` 派发之前（避免当帧
-    // 清掉本次操作新触发的引导泡 / 新武装的主动寻珠三拍）；本函数只留驻留段与提示结算。
-    this._fx.clearLocateHold();
-    if (this._openingHintMs >= 0) this._openingHintMs = -1;
-    if (this._boardSelected !== null || this._tray.selectedSlot >= 0) {
-      this._resetIdleHint();
-      return;
-    }
-    for (let i = 0; i < this._idleHintCount; i++) {
-      const c = this._idlePicks[i]!.colorIdx;
-      if (c >= 1 && c <= 30) this._idleAvoidMask |= 1 << c;
-    }
-    this._idleHintCount = 0;
-    this._idleMs = 0;
-    this._idleNeedMs = this._flowModifiers.idleDelayMs;
-  }
-
-  /**
-   * `[WXG-T-1349 · spec §3.4/§3.5/§3.6]` 定位脉冲唯一出口：登记表现（三源分级 + 目标类型）
-   * 并广播 `hint_triggered` 埋点（扁平基元字段经 `AnalyticsFeature` 透传）。
-   * `source` 1=主动寻珠 2=兜底/轻提示 3=智能续选；`kind` 1=空格 2=挡路豆 3=错位珠。
-   */
-  private _armLocateHint(
-    row: number,
-    col: number,
-    colorIdx: number,
-    source: 1 | 2 | 3,
-    kind: 1 | 2 | 3,
-    originX = 0,
-    originY = 0,
-  ): void {
-    // `[WXG-T-1359 · spec §2.1/§2.2]` 主动寻珠（source=1）追加飞萤起点；其余源零改动。
-    this._fx.armLocatePulse(row, col, colorIdx, source, kind, originX, originY);
-    this._lastAnyHintMs = this._runClockMs; // `[WXG-T-1351]` 任意提示发射刷新
-    this._emit('hint_triggered', {
-      source,
-      kind,
-      mode: this._mode,
-      levelId: this._levels[this._levelIndex]?.id ?? 0,
-      remainingUnplaced: this._unplacedTotal(),
-      urgent: this._urgentVisual,
-    });
-  }
-
-  /** `[WXG-T-1349 · spec §3.4]` 残局统一口径：全盘未归位 = 盘面错位 + 托盘持豆。 */
-  private _unplacedTotal(): number {
-    return this._grid.misplacedCount + this._tray.holdingCount;
-  }
-
-  /** `[WXG-T-1349]` 当前锚色（托盘组色优先，其次盘面锚珠色；无锚 = 0）。 */
-  private _anchorColor(): number {
-    if (this._tray.selectedSlot >= 0) return this._tray.selectedColor;
-    const a = this._boardSelected;
-    return a ? a.color : 0;
-  }
-
-  /**
-   * `[WXG-T-1349 · spec §3.6]` 选中态错色拒填计数：连 `ERROR_HINT_WRONG_STREAK` 次 ⇒ 当场
-   * 轻环 1 个同色最近空格（0 空格标挡路豆；挡路且满槽无路 ⇒ 绕行指托盘可直清组）。
-   * ⛔ 不推镜头、不发声、零状态写（废 20s 退避后的直给轻提示）。
-   */
-  private _noteWrongTap(): void {
-    this._blindStreak = 0;
-    this._wrongStreak += 1;
-    if (this._wrongStreak < ERROR_HINT_WRONG_STREAK) return;
-    this._wrongStreak = 0;
-    // `[WXG-T-1351 · spec §2.5 Delta-1]` 双闸门冷却未过 ⇒ 只留常规错位轻抖、不弹 `'idle'` 环。
-    // 每日 / 冲刺模式屏蔽学徒阶（恒 0 阶，竞技公平）。
-    const effectiveRank = this._mode === 'daily' || this._mode === 'sprint' ? 0 : this._apprenticeRank;
-    if (
-      !canTriggerErrorHint(
-        this._runClockMs,
-        this._lastValidActionMs,
-        this._lastAnyHintMs,
-        effectiveRank,
-        this._flowModifiers.locateCooldownMs,
-      )
-    ) {
-      return;
-    }
-    const color = this._anchorColor();
-    if (color <= 0) return;
-    const bandCx = DESIGN_W / 2;
-    const bandCy = (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2;
-    if (pickActiveLocateTarget(this._grid, this._tray, color, bandCx, bandCy, this._layout, this._locateScratch)) {
-      const kind = this._locateScratch.kind === 'empty' ? 1 : 2;
-      const row = this._locateScratch.row;
-      const col = this._locateScratch.col;
-      // 挡路豆 + 满槽 ⇒ 取回无路，先试全局最优下一步（spec §6：绕行指托盘可直清组）。
-      if (kind === 2 && this._tray.freeCount === 0 && this._hintBestNext(2)) return;
-      this._armLocateHint(row, col, color, 2, kind);
-      return;
-    }
-    this._hintBestNext(2);
-  }
-
-  /**
-   * `[WXG-T-1349 · spec §3.6]` 无选中态盲点计数：连 `ERROR_HINT_BLIND_STREAK` 次点已就位珠 /
-   * 无锚空格 ⇒ 当场轻亮 1 颗可动错位珠（计数互相互斥：错色拒填腿清盲点计数）。
-   */
-  private _noteBlindTap(): void {
-    this._wrongStreak = 0;
-    this._blindStreak += 1;
-    if (this._blindStreak < ERROR_HINT_BLIND_STREAK) return;
-    this._blindStreak = 0;
-    // `[WXG-T-1351 · spec §2.5 Delta-1]` 双闸门冷却未过 ⇒ 不弹环。
-    const effectiveRank = this._mode === 'daily' || this._mode === 'sprint' ? 0 : this._apprenticeRank;
-    if (
-      !canTriggerErrorHint(
-        this._runClockMs,
-        this._lastValidActionMs,
-        this._lastAnyHintMs,
-        effectiveRank,
-        this._flowModifiers.locateCooldownMs,
-      )
-    ) {
-      return;
-    }
-    this._lightMisplaced(2);
-  }
-
-  /**
-   * `[WXG-T-1349 · spec §3.6]` 轻亮 1 颗**可动**错位珠（盲点计数腿 / S12 `定心印` 开局腿）：
-   * 只用 `pickBestNextHint` 的盘面提案；托盘提案与无盘面提案一律静默（⛔ 轻提示不代软选、不抢锚）。
-   */
-  private _lightMisplaced(source: 2 | 3): void {
-    const bandCx = DESIGN_W / 2;
-    const bandCy = (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2;
-    if (!pickBestNextHint(this._grid, this._tray, 0, this._locateScratch, this._layout, bandCx, bandCy)) return;
-    if (this._locateScratch.kind !== 'board') return;
-    this._armLocateHint(this._locateScratch.row, this._locateScratch.col, this._locateScratch.colorIdx, source, 3);
-  }
-
-  /**
-   * `[WXG-T-1349 · spec §3.6]` 全局最优下一步（满槽绕行 / 主动寻珠 ② 档共用出口）：
-   * 盘面提案 ⇒ 轻亮可动错位珠（`source=1` 才软选该珠，兜底腿 ⛔ 不抢锚）；
-   * 托盘提案 ⇒ 先软选组首槽（不计动作 / 不进录像）再指该色空格（挡路豆不代指）。
-   */
-  private _hintBestNext(source: 1 | 2 | 3, originX = 0, originY = 0): boolean {
-    const bandCx = DESIGN_W / 2;
-    const bandCy = (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2;
-    if (!pickBestNextHint(this._grid, this._tray, 0, this._locateScratch, this._layout, bandCx, bandCy)) return false;
-    const t = this._locateScratch;
-    const kind = t.kind;
-    const row = t.row;
-    const col = t.col;
-    const color = t.colorIdx;
-    if (kind === 'board') {
-      if (source === 1) this.selectBoardBead(row, col, true); // 软选：不计动作、不进录像
-      this._armLocateHint(row, col, color, source, 3, originX, originY);
-      if (source === 1) this._focusLocateCellIfZoomedOut(row, col);
-      return true;
-    }
-    if (kind !== 'tray') return false;
-    this.selectTraySlot(t.slot, true); // 软选：不计动作、不进录像
-    // 组首槽只指「托盘 → 盘面该色空格」这一步：命中空格才挂脉冲（挡路豆不代指）。
-    if (
-      !pickActiveLocateTarget(this._grid, this._tray, color, bandCx, bandCy, this._layout, this._locateScratch)
-      || this._locateScratch.kind !== 'empty'
-    ) {
-      return false;
-    }
-    this._armLocateHint(this._locateScratch.row, this._locateScratch.col, color, source, 1, originX, originY);
-    if (source === 1) this._focusLocateCellIfZoomedOut(this._locateScratch.row, this._locateScratch.col);
-    return true;
-  }
-
-  /**
-   * `[WXG-T-1349 · spec §3.6]` 点 `PUZZLE_BAND` 内 `void` 空白底面 ⇒ **静默取消选中**：
-   * 旧锚按当前抬起量起 `DESELECT_DROP_MS`（110ms）缓落，零事件 / 零音效 / 零动作计量。
-   * @returns false = 无锚（本次不算有效操作，调用方续走既有口径）
-   */
-  private _cancelSelectionOnVoid(tapX?: number, tapY?: number): boolean {
-    // `[WXG-T-1351 · spec §2.5 Delta-2]` 收到坐标时先校验异形边缘保护带：带内静默吸收、绝不误卸锚珠。
-    // `[T-Fix-05]` 带内命中直接安全吸收（含无锚：不计盲点、不播错音）。
-    if (
-      tapX !== undefined
-      && tapY !== undefined
-      && !isVoidTapBeyondGuardBand(tapX, tapY, this._grid, this._layout)
-    ) {
-      return true;
-    }
-    const prevSlot = this._tray.selectedSlot;
-    const prevBoard = this._boardSelected;
-    if (prevSlot < 0 && prevBoard === null) return false;
-    const prevLift = this._fx.liftElapsedMs;
-    if (!this._settings.values.reduceMotion && prevLift > 0) {
-      if (prevBoard !== null) {
-        this._fx.armDeselectDrop(1, prevBoard.row, prevBoard.col, Math.min(1, prevLift / SELECT_LIFT_MS));
-      }
-      if (prevSlot >= 0) {
-        this._fx.armDeselectDrop(2, prevSlot, -1, Math.min(1, prevLift / SELECT_LIFT_MS));
-      }
-    }
-    this._tray.deselectAll();
-    this._boardSelected = null;
-    this._resetIdleHint();
-    this._resetSelectedIdle(true);
-    return true;
-  }
-
-  /** `[WXG-T-1173]` 首关引导是否占画面（与 `snapshot-projection` 的 `s.onboarding` 激活门同式）。 */
-  private _isOnboardingActive(): boolean {
-    return BeadsGame.ONBOARDING_ENABLED
-      && this._levelIndex === 0 && (this._levels[0]?.id === 1)
-      && this._mode === 'normal'
-      && !this._onboardDone;
-  }
-
-  /** Fold `_board.camera` into the grid layout (丁-3). Only called while a gesture is
-   *  active — steady frames allocate nothing. ponytail: transient per-frame
-   *  layout object during an active pinch/drag; pool-mutate it if profiling says so. */
-  private _recomputeLayout(): void {
-    // `[WXG-T-1359 · spec §2.1]` 拖动/缩放手势起步 ⇒ 主动寻珠三拍即刻消隐（聚焦缓动只平移
-    // 不改 zoom，不误清）；稳态零开销。
-    const zoom = this._board.camera.zoom;
-    const zoomChanged = zoom !== this._lastLayoutZoom;
-    this._lastLayoutZoom = zoom;
-    if (this._board.tapMoved || this._board.pinched || zoomChanged) {
-      this._fx.dismissLocateSpotlight();
-      this.dismissInRunGuide();
-    }
-    this._layout = gridLayoutFor(this._grid.cols, this._grid.rows, this._board.camera);
-    // ADR-0017 甲案：布局变（= 珠屏幕径变）即重算 LOD 档，带滞回（阈值附近不跳变闪烁）。
-    this._beadLod = nextBeadLod(this._layout.cell, this._beadLod);
-  }
-
-  private _routeTap(x: number, y: number): void {
-    this._consumedTap = false;
-    // `[WXG-T-1116]` 调试面板 = 恒置顶层 UI（`UI_DEBUG_SCOPE` 容器画在一切路由之上）：
-    // tap 最前判定，命中即切换展开并吞掉——不漏给榜面 / 购买弹窗 / HUD / 棋盘。
-    if (this.tapDebugPanel(x, y)) {
-      this._consumedTap = true;
-      return;
-    }
-    // 好友榜面板 = 模态（ADR-0035 §5.2 S-3）：可见期吞掉一切其它点击，只派发面板按钮。
-    if (this._rankPanel.visible) {
-      this._consumedTap = true;
-      const rankAction = this._rankPanel.hitTest(x, y);
-      if (rankAction) this._rankPanel.tap(rankAction);
-      return;
-    }
-    // 双通道道具弹窗 = **模态**（`ux-spec §3.7` / `powerups-v2 §2.6`）：开窗期间其余控件全部不响应，
-    // 看视频 / 豆子购买 / 右上叉取消，点板外零副作用关窗。
-    if (this._pendingBuy) {
-      this._consumedTap = true;
-      const adUsable = this._powerupCoord.buyConfirmAdUsable();
-      const act = hitBuyConfirm(x, y, adUsable);
-      if (act === 'buy-ad') this.watchPowerupAd();
-      else if (act === 'buy-confirm') this.confirmPowerupBuy();
-      else this.cancelPowerupBuy();
-      return;
-    }
-    // S2 route 0–3（HUD 控件：缩放 / 齿轮 / 道具卡 / 展开按钮）—— 见 `HudRouter`。
-    // 三态：放行（pass）⇒ 继续相位分派；消费（consumed）⇒ 计入 `_consumedTap`；吞掉（swallowed）⇒ 不计消费、不进任何分支。
-    const hud = this._hud.route(this._machine.current, x, y);
-    if (hud !== 'pass') {
-      this._consumedTap = hud === 'consumed';
-      return;
-    }
-    switch (this._machine.current) {
-      case 'playing': {
-        // `[WXG-T-1359 · T-Fix-01]` 派发前先清上一轮残留引导泡与主动寻珠暗罩（覆盖托盘/盘面/
-        // PUZZLE_BAND 空白点击）；随后本次操作新触发的引导 / 新武装三拍不被当帧误清。
-        this._fx.dismissLocateSpotlight();
-        this.dismissInRunGuide();
-        // EP15-S2 玩家接管（bot §8-10）：托管中点棋盘 / 托盘 ⇒ 取消托管并**吞掉**本次点击
-        // （零玩法事件、零动作计数）。道具卡 / 展开钮的接管在 `HudRouter`（同样吞点击）。
-        if (this._assist === 'bot') {
-          const takeoverSlot = hitTraySlot(x, y, this._tray.capacity, this.tuning.width, this._trayDrawRows());
-          if (takeoverSlot >= 0 || this._hitGridCell(x, y)) {
-            this.takeOverFromBot();
-            this._consumedTap = true;
-            return;
-          }
-        }
-        // 4. Tray band (`TRAY_HIT_SIZE`² hit area = 60²，§3.8 v1.57 公式化；旧字面 62) — v2.0 内部分支
-        //    4a holding / 4b 空槽，见 `_routeTraySlot`（带级次序不变）。
-        const slot = hitTraySlot(x, y, this._tray.capacity, this.tuning.width, this._trayDrawRows());
-        if (slot >= 0) {
-          this._boardTaps.routeTraySlot(slot);
-          this._settleIdleTap(); // [WXG-T-1173] 托盘落点结算（spec §3.3）。
-          return;
-        }
-        // [WXG-T-1151 · TODO-FLOW-05 DEC-1 2A] 托盘面板**空白背景**等价 4b 空槽触发：
-        // board 锚激活 + 点面板矩形内未命中任何槽 ⇒ 直接走取回链（免「精准点 30px 空槽」
-        // 双重操作税）。holding 槽仍走上方 4a 互斥换选（`hitTraySlot` 先手，⛔ 不截胡）；
-        // 锚 ∈ {tray, none} 时本分支不进（空白背景不新增托盘选组/取消语义，YAGNI）。
-        if (
-          this._boardSelected !== null
-          && hitTrayPanel(x, y, this._trayDrawRows(), this.tuning.width)
-        ) {
-          // [WXG-T-1151 · spec §3.3] 2A 出口：有空槽 ⇒ 取回（4b 同链，`insertGrouped` 自动
-          // 归类不读 slot）；满槽 ⇒ 告警闭环（零 `tray:stored` + 呼吸描边 + `sfx_tray_full`）。
-          // 面板空白 tap 恒被消费（等价 4b 槽 tap）。
-          if (this._tray.freeCount > 0) this.retrieveSelectedGroup();
-          else this._triggerTrayFullAlert();
-          this._settleIdleTap(); // [WXG-T-1173] 托盘面板落点同托盘结算。
-          this._consumedTap = true;
-          return;
-        }
-        // 5. Grid cell (66² hit area, nearest cell centre wins) — v2.0 内部分支
-        //    5a 错位珠 / 5b 空格 / 5c locked・就位，见 `_routeGridCell`。
-        const cell = this._hitGridCell(x, y);
-        if (cell) {
-          this._boardTaps.routeGridCell(cell.row, cell.col, x, y);
-          this._settleIdleTap(); // [WXG-T-1173] 盘面格落点结算（盘外空白不进 ⇒ 不结束本轮）。
-        } else if (y >= PUZZLE_BAND.yMin && y <= PUZZLE_BAND.yMax) {
-          // `[T-Fix-05 · spec §3.6]` 命中格外的 `PUZZLE_BAND` 空白底面（无 `.` 格的矩形盘、
-          // 小/中盘四周带内空白）同口径静默取消选中：仅清锚 + 110ms 缓落，
-          // ⛔ 不走 `_settleIdleTap` / 盲点计量 / 拒填告警（无锚时 `_cancelSelectionOnVoid` 自然 false）。
-          this._cancelSelectionOnVoid(x, y);
-        }
-        return;
-      }
-      case 'level-clear': {
-        // [WXG-T-1164] 烫熨演出期（面板未开）：任意点击 = 快进尝试，**直接 return**，
-        // ⛔ 绝不穿透 `ClearPanel` 按钮热区（S2 防穿透判据）。300ms 解锁点前 = 忽略。
-        if (this._clearPanelPending) {
-          if (this._fx.skipWave()) {
-            this._board.snapFinale(); // 相机补间在途 ⇒ 即刻吸附 fit 目标
-            this._clearPanelPending = false;
-            this._openClearPanel();
-            if (!this._settings.values.reduceMotion) this._fx.startConfetti();
-            // [WXG-T-1171 · AV-05] 快进开门的抽屉音退出播放（防穿透 `_consumedTap` 语义不变）。
-            this._consumedTap = true;
-          } else {
-            this._consumedTap = false; // 段1 未锁 ⇒ 演出继续（不跳、不穿透）
-          }
-          return;
-        }
-        const phase = this._machine.current;
-        this._consumedTap = this._panelHit ? this._panelHit(phase, x, y) : this.routePanelTap(phase, x, y);
-        return;
-      }
-      case 'game-over':
-      case 'finish':
-      case 'paused': {
-        // 面板相位（PAUSED / GAME_OVER / FINISH）：面板外点击零响应。
-        // `[WXG-T-440]` 命中已搬上路由栈：壳注入 `_panelHit`（= `UiRoot` 栈顶 presenter）时走它，
-        // 未注入（Node 侧直调）回落 `PanelRouter` ⇒ 生产走栈、测试零改动。
-        const phase = this._machine.current;
-        this._consumedTap = this._panelHit ? this._panelHit(phase, x, y) : this.routePanelTap(phase, x, y);
-        return;
-      }
-      default:
-        return; // boot: taps ignored (panel answers are PAUSED-only)
-    }
-  }
+  // #region step-loops-hints 逐帧推进与提示（域实现见 `beads-game/step-hint-coordinator.ts`，Wave C5-R2b）
+  private _stepPlaying(dt: number): void { this._stepHint._stepPlaying(dt); }
+  private _resetIdleHint(): void { this._stepHint._resetIdleHint(); }
+  private _resetSelectedIdle(resetKey = false): void { this._stepHint._resetSelectedIdle(resetKey); }
+  private _unplacedTotal(): number { return this._stepHint._unplacedTotal(); }
+  private _noteWrongTap(): void { this._stepHint._noteWrongTap(); }
+  private _noteBlindTap(): void { this._stepHint._noteBlindTap(); }
+  private _cancelSelectionOnVoid(tapX?: number, tapY?: number): boolean { return this._stepHint._cancelSelectionOnVoid(tapX, tapY); }
+  private _recomputeLayout(): void { this._stepHint._recomputeLayout(); }
+  private _routeTap(x: number, y: number): void { this._stepHint._routeTap(x, y); }
   // #endregion
 
   // #region panels-rank-ad 面板榜单与广告奖励（域实现见 beads-game/panels-rank-ad-coordinator.ts）
@@ -5023,233 +4069,10 @@ export class BeadsGame {
   _continueFromReward(): void { this._panelsRankAd._continueFromReward(); }
   // #endregion
 
-  // #region place-persist-onboarding 落子结算与引导落盘
-  /**
-   * The S2 → S3 route: place the selected bead group, then handle every outcome.
-   * v2.0 E2：归位前置「锚 = tray」由调用方（`_routeGridEmpty`）保证；本方法收窄为
-   * 纯裁决应用——原 `slot<0` 轻提示分支已迁到路由层（`_routeGridEmpty` 方法头注），
-   * 这里只保留旁路防御（无选中零事件拒绝，不再提示）。
-   *
-   * **v2.1 组批量填充（bead-grid §2.3 路径 B 第 3 步，WXG-T-158 裁定③④）**：
-   * 被点格匹配 ⇒ 从被点格起 8 向 BFS、不限步数，沿「`empty` 且底色 = 组色」的
-   * 连通空格蔓延，至多填 `min(组珠数, 连通格数)` 格（被点格必最先填，其余按 BFS
-   * 距层就近）；每格一份逐颗 `bead:placed`（同调用栈串行发完，每颗携各自来源槽
-   * = 组块尾部倒序取珠，保持归类紧凑不变式）。**部分填充（裁定③）**：珠不够 ⇒
-   * 点到珠为止；珠有余 ⇒ 剩余珠保持 `selected`（锚不变可续点）；组清空 ⇒ 锚自然
-   * 回 none。不匹配/不可填目标 = 既有 rejected/ignored 单格口径不变（整组留托盘）。
-   */
-  private _placeSelected(row: number, col: number): boolean {
-    const slotHead = this._tray.selectedSlot;
-    if (slotHead < 0) return false; // 防御：无锚不该到达（路由层已拦截并提示）
-    this._conservation.mark(); // [T-244 二十二批] 哨兵入口（托→盘）
-    const colorIdx = this._tray.selectedColor;
-    const groupSize = this._tray.selectedCount;
-    const verdict = judgePlacement(this._grid, row, col, colorIdx, slotHead);
-
-    switch (verdict.outcome) {
-      case 'placed': {
-        // `[WXG-T-1359 · spec §2.4]` 有效落子 ⇒ 消隐定位三拍与当前引导泡（零吞输入）。
-        this._fx.dismissLocateSpotlight();
-        this.dismissInRunGuide();
-        // [WXG-T-1166 · TODO-AV-03] 落子批前开批（本分支 `judgePlacement` 已写入被点格 ⇒
-        // 必落 ≥1 颗；rejected/ignored 分支不经此处，⛔ 被拒不误推进音阶基准）。
-        this._fx.beginPlaceBatch();
-        // 填充序：被点格最先，其余 = planGroupFill（BFS 距层，至多组珠数 −1）。
-        const cells: { row: number; col: number }[] = [
-          { row: verdict.row, col: verdict.col },
-        ];
-        if (groupSize > 1) {
-          const rest = planGroupFill(
-            this._grid,
-            verdict.row,
-            verdict.col,
-            colorIdx,
-            groupSize - 1,
-          );
-          for (let i = 0; i < rest.length; i++) cells.push(rest[i]!);
-        }
-        // [WXG-T-1153 · TODO-FLOW-06] 本批实际落格数（自主退场门计数口径）。
-        let placedCount = 0;
-        // [WXG-T-1286 · spec §3.3] 动作拍锚点：整批结束只判一次（末落格 + 是否有飞行在途）。
-        let lastRow = -1;
-        let lastCol = -1;
-        let pushedAnyFlight = false;
-        // [WXG-T-1291 · spec §3.4] 过关结算须在动作拍记账之后（末拍落珠分/加时进本局分）。
-        let levelCleared = false;
-        for (let i = 0; i < cells.length; i++) {
-          const c = cells[i]!;
-          // 逐颗：从组块尾部取珠（块尾离格 ⇒ 紧凑不变式保持）。
-          const slot = this._tray.selectedLastSlot;
-          if (slot < 0) break; // 防御：珠与格严格配对，理论不可达
-          // 首格 = 被点格，已由 `judgePlacement` 写入；后续 BFS 格在此落子。
-          if (i > 0 && !this._grid.fill(c.row, c.col, colorIdx)) break; // 防御：格已被占
-          if (this._tray.takeBead(slot)) this._fx.shiftTrayFlightTargets(slot, -1);
-          // [WXG-T-1147 · TODO-FLOW-02] 先 push 后 emit：`bead:placed` 总线即时声的批量抑制门
-          // 读得到已建队列 ⇒ 本批发声改由触底拍接管（事件序逐颗不变）。
-          // [T-244 修正 · 2026-10-04 用户报「没有错峰落子/没有下压/顺序不由近及远」]
-          // 病灶：本循环每颗调 `FeedbackFx.armPlace`（**G1 单槽**）⟹ 逐颗互相覆盖，只有**最后一颗**
-          // 有落座动画 ⟹ 组批量时：无错峰、无下压、顺序无从谈起（**首版挂错了路径**——
-          // 只挂了 board 锚直填 `_tryDirectFillFromBoard`，而游戏主流程是本托盘锚路径）。
-          // 修法：走 `_groupLandFx` 队列（step = 与**点击落珠位置**的距离）。
-          //
-          // [T-244 修正三批 · 2026-10-04 用户裁定「**所有落珠的空格**都播动画，延迟按与点击位置的
-          // 距离决定，由近及远」] ⟹ **取消「组批量才播」的限制**：单颗（`groupSize === 1`）也走队列。
-          // ⛔ 单颗时只有环 0 ⟹ 偏移 0 ⟹ 立即起播（与原 G1 单槽同帧起播等价，**无额外延迟**），
-          //   观感连续性不断；`placeProgress` 不再被 arm（G1 单槽仅保留给 `_placeSelected` 之外的
-          //   单格路径，如解环器相 A），故直喂 snapshot 的既有测试仍零感知。
-          // [T-244 修正三批] 取消「组批量才播」限制：单颗也走队列；单颗 = 序号 0 ⟹ 零延迟起播。
-          // `placeProgress` 不再被 arm（G1 单槽仅留给解环器相 A）⟹ 直喂 snapshot 的测试零感知。
-          // [T-244 修正四批 · 用户裁「乙」] step = **落珠序号**（`i` = 填充序）⟹ 每颗都错峰（蛇形）。
-          // ⛔ 撤销修正二批的「环号 + 同环同时」：用户明确改口径为**按落珠顺序**逐颗延迟。
-          // 「由近及远」仍成立 —— `planGroupFill` 的填充序本身 = 被点格 + BFS 由近及远。
-          this._fx.pushGroupLand(c.row, c.col, i);
-          if (this._fx.pushTrayToBoard(slot, c.row, c.col, colorIdx, i, cells.length)) {
-            pushedAnyFlight = true;
-          }
-          lastRow = c.row;
-          lastCol = c.col;
-          this._emit('bead:placed', { row: c.row, col: c.col, colorIdx, slot });
-          placedCount++;
-
-          if (this._mode === 'sprint') {
-            const score = this._sprint.onPlaced();
-            if (score.tierUp !== null) {
-              // §2.5 特效三档随倍率档触发；派生项：重叠时只播**最高档**。
-              const spec = comboVfxSpec(score.tierUp);
-              if (spec) this._fx.armCombo(spec, c.row, c.col);
-              this._emit('combo:up', {
-                streak: score.streak,
-                multiplier: score.multiplier,
-                tier: score.tierUp,
-              });
-            }
-            // Stage full → immediate switch (≤1 frame), bonus time applied
-            // BEFORE this frame's timer tick (C8: stage first).
-            if (this._grid.isComplete()) {
-              this._completeStage(); // ⚠️ 换关会重置托盘 ⇒ 必须终止本批剩余格
-              break;
-            }
-          } else if (this._grid.isComplete()) {
-            // Cleared-priority: the same frame can never also judge a failure —
-            // the machine leaves PLAYING before the timer ticks again (S1 §8-5).
-            // `[WXG-T-1291 · spec §3.4]` 先记完成并在批尾动作拍记账后转相，避免末拍落珠分漏结算。
-            levelCleared = true;
-            break; // 过关已判 ⇒ 不再续填（同帧口径与单珠版一致）
-          }
-        }
-        // [WXG-T-1286 · spec §3.3] 整批结束判一次动作拍（替代旧逐颗 `_armPlaceCombo` +
-        // `_flushPlaceCombo`）：待末珠触底帧引爆；池满退化（无飞行）当帧立即点火。
-        // `[WXG-T-1291 · spec §3.4]` 必须早于 `level-clear` 转相（结算读 `_runFlowScore` / D-4 账）。
-        if (placedCount > 0 && this._mode === 'normal') {
-          this._armPlaceActionBeat(lastRow, lastCol, this._fx.activeBatchId, pushedAnyFlight, placedCount, false);
-        }
-        if (levelCleared) this._machine.transition('level-clear');
-        // [WXG-T-1153 · TODO-FLOW-06] 自主落子退场门（替代旧「首次单颗落子即写 onboarded」腿）：
-        // 本组有实际落格 ⇒ 组数 +1、颗数 +placedCount；双门（≥3 组且 ≥6 颗）同满才落盘。
-        // 计数不受首关触发门约束（老玩家在任何关自主玩够即视为已会，退场防反复写档）。
-        if (placedCount > 0 && !this._onboardDone && this._mode === 'normal') {
-          this._onboardPlacedGroups += 1;
-          this._onboardPlacedBeads += placedCount;
-          if (isAutonomousOnboardingComplete(this._onboardPlacedGroups, this._onboardPlacedBeads)) {
-            this._completeOnboarding();
-          }
-        }
-        // 载体④：落子成功 ⇒ 逃生路已走通，闩锁复位。
-        this._trayFullRejected = false;
-        // [T-Fix-02 · spec §3.6] 成功落子 ⇒ 选中停顿态复位（同色残余锚键不变、
-        // 重新计时 4.5s；已触发过的旗复位 ⇒ 残余组不丢兜底）。
-        this._resetSelectedIdle();
-        // [WXG-T-1151 · TODO-FLOW-05 DEC-2 路径 A] 本批清空托盘组锚（无同色残余）⇒
-        // 挂起软预选（决策树②③④，参照点 = 本批末颗落子格）。组未清 ⇒ 树①「同色残余
-        // 保持」天然成立（锚还在，`_runSmartSelect` 首行即弃）。
-        if (this._tray.selectedSlot < 0 && cells.length > 0) {
-          const last = cells[cells.length - 1]!;
-          this._armSmartSelect(1, last.row, last.col, -1);
-        }
-        // `[WXG-T-1291 · spec §3.4]` 动作拍已在本批落子后、转相前记账（见上）。
-        this._lastValidActionMs = this._runClockMs; // `[WXG-T-1351]` 有效落子刷新
-        this._castFreezeRemainingSec = 0; // `[WXG-T-1356 · I-5]` 有效落子即止短冻结
-        this._conservation.check('托盘落子 place'); // 每填一格必少一珠，混色重排写坏即报
-        return true;
-      }
-      case 'rejected': {
-        if (verdict.reason === 'invalid-color') {
-          console.warn(
-            `[beads] invalid colorIdx ${verdict.colorIdx} at (${verdict.row},${verdict.col}) — rejected`,
-          );
-        }
-        this._emit('bead:rejected', {
-          row: verdict.row,
-          col: verdict.col,
-          colorIdx: verdict.colorIdx,
-        });
-        // GAP-04 `wrong` 态：仅颜色不匹配（mismatch）触发拖动+danger 描边；
-        // `invalid-color`（越界编程错）只 console.warn，不给玩家反馈。
-        if (verdict.reason === 'mismatch') {
-          this._fx.armWrong(verdict.row, verdict.col);
-          // `[WXG-T-1349 · spec §3.6]` 选中态错色拒填计数（连 2 次 ⇒ 当场轻环，废 20s 退避）。
-          this._noteWrongTap();
-          // 载体④：满槽 + 色拒 ⇒ 闩锁置真（投影据此把 hint 指回可直填格）。
-          if (this._tray.freeCount === 0) this._trayFullRejected = true;
-        }
-        if (this._mode === 'sprint') {
-          const reason = this._sprint.onRejected();
-          this._emit('combo:break', { reason });
-        } else {
-          // [WXG-T-434] 普通模式：错色落子 = 立即断连（与冲刺 `wrong` 同语义）。
-          // `ignored` 分支（占用 / 锁定）**不断连** —— 那是无效点击而非失误。
-          this._breakPlaceCombo('wrong');
-        }
-        return false;
-      }
-      case 'ignored': {
-        // Locked/occupied are silent (zero events, zero noise); only truly
-        // invalid coordinates deserve a warning (bead-grid §6).
-        if (verdict.reason === 'out-of-bounds') {
-          console.warn(`[beads] placement out of bounds (${verdict.row},${verdict.col}) — ignored`);
-        }
-        // G7（WXG-T-152 / §1.6.7）：触发口径 = 裁决 `ignored` 且 reason ∈
-        // {occupied, locked} ⇒ 极轻非惩罚反馈（仍零事件，只起表现层计时槽）。
-        // out-of-bounds / no-color 不触发；真链 5c 与同格 250ms 门天然去重。
-        if (verdict.reason === 'occupied' || verdict.reason === 'locked') {
-          this._armDeniedFx(verdict.row, verdict.col);
-        }
-        return false;
-      }
-      default:
-        return false;
-    }
-  }
-
-  /** Stage completed: score bonus + time bonus (C8: before the frame's timer tick). */
-  private _completeStage(): void {
-    const advance = this._sprint.onStageComplete();
-    this._timer.addTime(STAGE_BONUS_TIME, this._sprintCap);
-    this._loadStage(advance.stageIndex);
-    this._emit('sprint:stage', {
-      stageIndex: advance.stageIndex,
-      nextParams: advance.nextParams,
-    });
-  }
-
-  /** Sprint run over: persist records and broadcast the settlement. */
-  private _recordSprintEnd(): void {
-    const score = this._sprint.score;
-    const bestStage = this._sprint.bestStage;
-    this._isNewBest = score > this._sprintBestScore;
-    const save = this._save;
-    if (save && this._isNewBest) {
-      save.patch({
-        sprintBestScore: score,
-        sprintBestStage: Math.max(this._sprintBestStage, bestStage),
-      });
-      if (save.save()) this._onSaveWritten?.();
-      this._sprintBestScore = score;
-      this._sprintBestStage = Math.max(this._sprintBestStage, bestStage);
-    }
-    // settleScore: for a sprint run the leaderboard value IS the run score.
-    this._emit('sprint:ended', { score, bestStage, settleScore: score });
-  }
+  // #region place-persist-onboarding 落子结算与引导落盘（落子/阶段/冲刺/引导域实现见 `beads-game/board-interaction-coordinator.ts`，Wave C5-R2b）
+  private _placeSelected(row: number, col: number): boolean { return this._boardInteraction._placeSelected(row, col); }
+  private _completeStage(): void { this._boardInteraction._completeStage(); }
+  private _recordSprintEnd(): void { this._boardInteraction._recordSprintEnd(); }
 
   // ──────────────────────────────────────────────── S9 settings & audio channels
 
@@ -5307,27 +4130,7 @@ export class BeadsGame {
     if (save.save()) this._onSaveWritten?.();
   }
 
-  /**
-   * `[WXG-T-1153 · TODO-FLOW-06]` 引导退场统一落点：置内存标记 + 显式落盘（BD-32 判例：
-   * patch 只置 dirty，杀进程 flush 前丢写 ⇒ 低频一次性直接 `save()`）。幂等：调用方已守
-   * `!_onboardDone`，后续落子零 S8 写（守 §8-11「放置不触存档」）。
-   */
-  private _completeOnboarding(): void {
-    this._onboardDone = true;
-    this._save?.patch({ onboarded: true });
-    if (this._save?.save()) this._onSaveWritten?.();
-  }
-
-  /**
-   * `[WXG-T-1153 · TODO-FLOW-06]` 盘内直填退场门（`BoardTapRouterHost.onDirectFillCompleted`
-   * 接线）：首次盘内直填落地（`placedCount > 0`）即完成引导 —— 三步闭环的「体验直填」达成。
-   */
-  private _onOnboardingDirectFill(placedCount: number): void {
-    // [T-Fix-02 · spec §3.6] 直填落盘（BoardTapRouterHost.onDirectFillCompleted 回调）
-    // = 一次成功玩家操作 ⇒ 选中停顿态复位（与落子/取回同判例）。
-    if (placedCount > 0) this._resetSelectedIdle();
-    if (placedCount > 0 && !this._onboardDone && this._mode === 'normal') this._completeOnboarding();
-  }
+  private _onOnboardingDirectFill(placedCount: number): void { this._boardInteraction._onOnboardingDirectFill(placedCount); }
   // #endregion
 
   // #region hit-testing-tray 命中测试与托盘门控
