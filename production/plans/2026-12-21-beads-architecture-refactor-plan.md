@@ -2,9 +2,9 @@
 
 - **创建日期**：2026-12-21
 - **修订版本**：**v3.0（2026-12-23 升级：一期 Phase 0 + Wave A–E 全 31 包盲审 PASS 闭合；新增二期 Wave F 路线图清零 5 项收口缺口与全部 `check:split-candidates` 千行热点，全清后正式归档并移交真机 `[R]` 腿至 Track 5）**
-- **关联任务号**：一期 **`WXG-T-1368..1388`、`1390..1399`（✅ 全量闭合）** → 二期 Wave F **`WXG-T-1400..1405`（✅ Batch 1–2 闭合）+ `WXG-T-1406..1409`（Batch 3 已签发）+ Batch 4**
+- **关联任务号**：一期 **`WXG-T-1368..1388`、`1390..1399`（✅ 全量闭合）** → 二期 Wave F **`WXG-T-1400..1409`（✅ Batch 1–3 闭合）+ Batch 4**
 - **基线提交**：一期 `71aa7f9b94e33ad9fe9e3a12e78addc0e539e220` ｜ 二期 Wave F `1e0cdf6794a639616604bd87be2bdcdb3b927cc8`（Batch 2 `db469e3ef`）
-- **状态**：v3.0 执行中 · 一期全量闭合 · Wave F Batch 1–2（`WXG-T-1400..1405`）✅ 全量盲审 PASS · Batch 3（`WXG-T-1406..1409`）已签发待施工
+- **状态**：v3.0 执行中 · 一期全量闭合 · Wave F Batch 1–3（`WXG-T-1400..1409`）✅ 全量盲审闭合（Batch 3：F4d PASS，F4c/F5a/F5b CONCERNS 零 P0/P1）
 - **关联在途功能链（协同避让真源）**：
   - [2026-12-20-beads-progression-hint-powerup-vfx-plan.md](./2026-12-20-beads-progression-hint-powerup-vfx-plan.md)（v4.6：`WXG-T-1348~1362` ✅ 已全量闭合；`1363~1367` 为真机验收与清档工具链）
 - **关联源码入口与仓内基建**：
@@ -232,10 +232,10 @@ Phase 0 评审拍板后，按以下低风险高回报梯次拆入 Antigravity（
 | **Batch 2** | **F3b** | `WXG-T-1403` | `pure-refactor` | `view/skins-content.ts`（1,372L / 14.7k tok）→ `≤320L` + 4 子片（`powerup-cards` / `theme-cards` / `confirm-page` / `stamina-page`），零改测试 | ✅ 已闭合（`c0ecdae12`） |
 | **Batch 2** | **F4a** | `WXG-T-1404` | `pure-refactor` | `game/cloud-sync.ts`（1,560L / 16.2k tok）→ `≤500L` + 3 子片（`announcements-and-policy` / `crdt-merge` / `sync-ops`），零改测试 | ✅ 已闭合（`9088602ba` 同笔） |
 | **Batch 2** | **F4b** | `WXG-T-1405` | `pure-refactor` | `view/bead-render.ts`（1,485L / 23.3k tok）→ `≤320L` + 4 子片（`types` / `primitives` / `filled-bead` / `empty-socket`），零改测试 | ✅ 已闭合（`9088602ba`） |
-| **Batch 3** | **F4c** | `WXG-T-1406` | `pure-refactor` | `game/beads-game/board-camera-controller.ts`（1,187L）→ `≤490L` | 已签发；并行 |
-| **Batch 3** | **F4d** | `WXG-T-1407` | `pure-refactor` | `view/scene-vfx.ts`（1,102L）→ 门面 `≤140L`（规划原 `≤480L`） | 已签发；并行 |
-| **Batch 3** | **F5a** | `WXG-T-1408` | `pure-refactor` | `game/beads-game.ts`（2,926L / 51.5k tok，构造 935L）纯迁出构造装配 → `≤2,120L`；`<1,000L` 交 Batch 4（2026-12-23 拍板） | 已签发；并行 |
-| **Batch 3** | **F5b** | `WXG-T-1409` | `pure-refactor` | `game/beads-shell.ts`（1,493L / 25.2k tok，构造 482L + `_viewData` 182L）→ `≤899L` | 已签发；并行 |
+| **Batch 3** | **F4c** | `WXG-T-1406` | `pure-refactor` | `game/beads-game/board-camera-controller.ts`（1,187L）→ `≤490L` | ✅ 已闭合（`a98540cab`） |
+| **Batch 3** | **F4d** | `WXG-T-1407` | `pure-refactor` | `view/scene-vfx.ts`（1,102L）→ 门面 `≤140L`（规划原 `≤480L`） | ✅ 已闭合（`4f7a46fdc`） |
+| **Batch 3** | **F5a** | `WXG-T-1408` | `pure-refactor` | `game/beads-game.ts`（2,926L / 51.5k tok，构造 935L）纯迁出构造装配 → `≤2,120L`；`<1,000L` 交 Batch 4（2026-12-23 拍板） | ✅ 已闭合（`5eb793ccf`） |
+| **Batch 3** | **F5b** | `WXG-T-1409` | `pure-refactor` | `game/beads-shell.ts`（1,493L / 25.2k tok，构造 482L + `_viewData` 182L）→ `≤899L` | ✅ 已闭合（`39d938cc7`） |
 | **Batch 4** | **F1** | 待领号 | `pure-refactor` | `config/tuning.ts` barrel 去耦（扇入 `144→≤40`）+ 清理 `beads-game.ts:72` + `tuningBarrelMaxFanIn` 棘轮 | Batch 3 后串行 |
 | **Batch 4** | **F6** | 待领号 | `guardrail` | 收紧 `arch-baseline.json` 与 `--selftest` 快照计数 + 扩编 `BEADS_SLICE_DIRS`/`BEADS_SLICE_HOSTS` + 核验 `check:split-candidates` beads 清零 + **本规划与基线归档 `production/archive/` & 真机 `[R]` 腿移交 Track 5** | F1 后收官 |
 
@@ -311,4 +311,4 @@ Phase 0 评审拍板后，按以下低风险高回报梯次拆入 Antigravity（
   - 交付 §6.1 七项说明（含前后行数/tok 与工作集变化；`perf` 单附同场景基准对比）
 ```
 
-> **下一步动作**：Wave F Batch 3 四包已签发（`WXG-T-1406` F4c / `1407` F4d / `1408` F5a / `1409` F5b），执行端按各包 `tasks.md` 启动指令并行施工；四包盲审 PASS 后再签发 Batch 4（`F1`/`F6`）。全 12 包清零后按 `WXG-T-1263` 先例正式归档至 `production/archive/` 并将真机 `[R]` 腿移交 Track 5。
+> **下一步动作**：Wave F Batch 3 四包已盲审闭合（`WXG-T-1406` F4c / `1407` F4d / `1408` F5a / `1409` F5b）；下一步签发 Batch 4（`F1`/`F6`）。全 12 包清零后按 `WXG-T-1263` 先例正式归档至 `production/archive/` 并将真机 `[R]` 腿移交 Track 5。

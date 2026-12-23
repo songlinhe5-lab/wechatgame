@@ -29,6 +29,12 @@
 - [x] 提交前核对 `git diff --cached --stat`，仅含白名单文件 + 镜像 `.ts`（`K-045`，零他单文件）
 
 ## 5. 收尾闭环（盲审 PASS 后由盲审端执行，执行端请留空勿勾）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1408` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1408` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1408` 完成状态与实测摘要
+- [x] `pnpm run kb:sync -- --task=WXG-T-1408` 已执行并记录沉淀统计（活跃 267 / 新补号 0 / 归档 0 / nextId 271；写入：无）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
+
+## 6. 盲审结论（2026-12-23 · 一轮）
+- **总体结论**：CONCERNS（零 P0/P1，2 条非阻断 P2）
+- 宿主实测 **2,115L / 32,889 tok**（`check:split-candidates` 计 2,116L，仍 ≤2,120）；构造 **84L**；7 装配器均在上限内；构造内唯一新增 `as unknown as`；定向 10 套件 **211 passed / 1 skipped**，`ui-golden` 15/15；`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**；`beads-game.ts` 仍留拆分候选属本单预期。
+- P2-1：宿主新增永不调用的 `private static __f5aWiringAnchor` 与构造内 `void BeadsGame.__f5aWiringAnchor`。规格正文未列该编译期引用锚；checklist 自称用户拍板，本轮 Cursor 转录未见对应原话。字段仍为 `private`，公共面未改。
+- P2-2：checklist 写宿主 2,116L，`wc -l` 实测 2,115L；两口径均未越门。
