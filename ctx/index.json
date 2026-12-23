@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "e0b2ccc0e9e15e1304bc770738ae34cfcd7e9c325e58da9867003e0074aac9ae",
+      "sha256": "c8b96c393df68bd65653f0f6cb30df0dfc43d613150d31b8b4739ff24db7255b",
       "tier": "normal",
       "sections": [
         {
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "d2e017c886e7b7e75798361a9feb349a19de1d6d8b9c7d7cd8e1b6e0de75260a",
+      "sha256": "8427b83f5f4a5943cd6081b5ed342535657633754befe058e8c3f17d3f530c46",
       "tier": "normal",
       "sections": [
         {
@@ -849,7 +849,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 684 行 / 218114 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 684 行 / 218166 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -84056,17 +84056,17 @@
     },
     {
       "path": "production/BACKLOG.md",
-      "tokens": 12068,
-      "lines": 49,
-      "sha256": "81665ac5ec2896884b3ea67611577484a76368c227ebec38511b3f1ca89eb6be",
+      "tokens": 12455,
+      "lines": 50,
+      "sha256": "2fde7d4739a9701cb0189a974bb556e3bda9b4325ba00ef9130862ef93807265",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§未排期提案与留档（BACKLOG）",
           "level": 1,
           "startLine": 1,
-          "endLine": 50,
-          "tokens": 12056,
+          "endLine": 51,
+          "tokens": 12442,
           "summary": "从 production/TASKS.md 拆出（WXG-T-407，2026-10-26 用户裁「拆 BACKLOG ",
           "keywords": [
             "BACKLOG",
@@ -106375,9 +106375,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 218114,
+      "tokens": 218166,
       "lines": 684,
-      "sha256": "b7be8703c882ec728173c16c872453cf3e919975a162d6066913d290ef696a2b",
+      "sha256": "c8c19f652cbe9717d5e4de1bff5cfcaf2dab798eb922a83f4c96436f99c0293d",
       "tier": "hot",
       "sections": [
         {
@@ -106385,7 +106385,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 685,
-          "tokens": 218105,
+          "tokens": 218158,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",

@@ -25,7 +25,7 @@
 
 §wechatgame 项目长期笔记=1+87 · §日志蒸馏规程（R2 · WXG-T-0…=7+6 · §项目约定=13+25 · §常用脚本=38+11 · §SubAgent=49+4 · §Rules=53+4 · §Hooks=57+7 · §Headless / CI=64+8 · §已知限制=72+16
 
-## `production/TASKS.md` — 684 行 / 218114 tok / 实测读 4 次
+## `production/TASKS.md` — 684 行 / 218166 tok / 实测读 4 次
 
 §WXG 任务台账（SSOT）=1+685 · §待排（backlog，无号，立项时领取…=655+31
 
