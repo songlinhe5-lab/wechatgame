@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "a39aaf84077a306972951bbc71484916721e6e6d90e0de284e0adb251313e912",
+      "sha256": "6b3253bac2f58dbd54034e293269c606aca856c21709aa320b57d410aa05b11b",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 672056 17778 normal",
+          "summary": "1 production/TASKS-DETAIL.md 673187 17802 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "67ac965c5c95593e9c61526b922ee4d25973a9b5c904152af73f083f147f8e76",
+      "sha256": "48fd1739d6d27ba5bba5274f752d6f683bebe532e9877cea86df14047c1ba308",
       "tier": "normal",
       "sections": [
         {
@@ -849,12 +849,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 662 行 / 211771 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 665 行 / 212434 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+663 · §待排（backlog，无号，立项时领取…=633+31",
+          "summary": "§WXG 任务台账（SSOT）=1+666 · §待排（backlog，无号，立项时领取…=636+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17778 行 / 672056 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17802 行 / 673187 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 127,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17779 · §WXG-T-1378=17681+8 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17803 · §WXG-T-1381=17705+8 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84145,17 +84145,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 672056,
-      "lines": 17778,
-      "sha256": "877fda181cc8136f7d72a9fd36eda3325df0bb60407406689cb789dfdceb0a8f",
+      "tokens": 673187,
+      "lines": 17802,
+      "sha256": "77de4b3eaf12b86f2615b92d4bf680a268d9b92135996f8539b094c9a951c3a2",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17779,
-          "tokens": 672039,
+          "endLine": 17803,
+          "tokens": 673170,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -106160,22 +106160,61 @@
             "WXG",
             "Qoder"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1390",
+          "level": 2,
+          "startLine": 17780,
+          "endLine": 17787,
+          "tokens": 353,
+          "summary": "状态：🔄 规划就绪（2026-12-23 · Wave C-R2 Batch 2 · 方案 C 全量拆透）",
+          "keywords": [
+            "WXG",
+            "Wave",
+            "Batch"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1391",
+          "level": 2,
+          "startLine": 17788,
+          "endLine": 17795,
+          "tokens": 386,
+          "summary": "状态：🔄 规划就绪（2026-12-23 · Wave C-R2 Batch 2 · 方案 C 全量拆透）",
+          "keywords": [
+            "WXG",
+            "Wave",
+            "Batch"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1392",
+          "level": 2,
+          "startLine": 17796,
+          "endLine": 17803,
+          "tokens": 382,
+          "summary": "状态：🔄 规划就绪（2026-12-23 · Wave C-R2 Batch 2 · 方案 C 全量拆透）",
+          "keywords": [
+            "WXG",
+            "Wave",
+            "Batch"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 211771,
-      "lines": 662,
-      "sha256": "47642abc3285fab2484656bdff928df7cd73d8e01c17bacc33c49baea9b8ad7a",
+      "tokens": 212434,
+      "lines": 665,
+      "sha256": "7e56938d42e0a5fa40363072d20cf93753c4fc8d0468e11d9dfb6f9ea7b9db9a",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 663,
-          "tokens": 211762,
+          "endLine": 666,
+          "tokens": 212425,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -106188,8 +106227,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 633,
-          "endLine": 663,
+          "startLine": 636,
+          "endLine": 666,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -167637,6 +167676,359 @@
       ]
     },
     {
+      "path": "production/specs/beads-refactor-wave-c2-r2-meta-state-full/checklist.md",
+      "tokens": 589,
+      "lines": 27,
+      "sha256": "61ea422e9ffc29e52a272d99e8b0ad486c19fa6d5720b301201427fdcc6cb3e1",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§自检清单：Wave C2-R2 · `meta-state.ts` 全量深拆四业务域（`WXG-T-1392`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 28,
+          "tokens": 563,
+          "summary": "Base Commit：6ea7e53f1477f966033876396db647010ac6a223",
+          "keywords": [
+            "meta-state.ts",
+            "WXG-T-1392",
+            "Wave",
+            "meta",
+            "state",
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§白名单与范围",
+          "level": 2,
+          "startLine": 6,
+          "endLine": 9,
+          "tokens": 105,
+          "summary": "[ ] 仅新增 game/meta-state/{shop-cat,stamps-daily-prep,daily-ad",
+          "keywords": [
+            "game",
+            "meta",
+            "state",
+            "shop",
+            "cat",
+            "stamps"
+          ]
+        },
+        {
+          "anchor": "§契约与铁律",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 15,
+          "tokens": 154,
+          "summary": "[ ] meta-state.ts <= 650L、shop-cat <= 290L、stamps-daily-prep",
+          "keywords": [
+            "meta",
+            "state",
+            "shop",
+            "cat",
+            "stamps",
+            "daily"
+          ]
+        },
+        {
+          "anchor": "§验证与证据",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 22,
+          "tokens": 94,
+          "summary": "[ ] analyze-beads-arch.mjs --json：cycles.length === 0、零 R-1-",
+          "keywords": [
+            "analyze",
+            "beads",
+            "arch",
+            "mjs",
+            "json",
+            "cycles"
+          ]
+        },
+        {
+          "anchor": "§`[R]` 人工 / 编辑器待办（未上机前禁止勾选！）",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 28,
+          "tokens": 145,
+          "summary": "[ ] [R] Cocos Creator 3.8.8 GUI 自动生成 games/beads/cocos/asset",
+          "keywords": [
+            "[R]",
+            "Cocos",
+            "Creator",
+            "GUI",
+            "games",
+            "beads"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-c2-r2-meta-state-full/spec.md",
+      "tokens": 2334,
+      "lines": 102,
+      "sha256": "c0ba18d453055d94d88fa9b9b2213f4f2ed5b0c85abe16fae7f14d2b6ce33b08",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§交接规格：Wave C2-R2 · `meta-state.ts` 全量深拆四业务域",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 103,
+          "tokens": 2312,
+          "summary": "Feature：beads-refactor-wave-c2-r2-meta-state-full",
+          "keywords": [
+            "meta-state.ts",
+            "Wave",
+            "meta",
+            "state",
+            "Feature",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§1 目标与背景",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 24,
+          "tokens": 185,
+          "summary": "继 C2 剥离 stamina-economy.ts 后，games/beads/src/game/meta-state",
+          "keywords": [
+            "stamina",
+            "economy",
+            "games",
+            "beads",
+            "src",
+            "game"
+          ]
+        },
+        {
+          "anchor": "§2 关键架构与白盒防坑（零改测试文件！）",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 37,
+          "tokens": 362,
+          "summary": "1. 严禁反向引用与同级互引：",
+          "keywords": [
+            "关键架构与白",
+            "盒防坑",
+            "零改测试文件"
+          ]
+        },
+        {
+          "anchor": "§3 精确拆分清单",
+          "level": 2,
+          "startLine": 38,
+          "endLine": 56,
+          "tokens": 506,
+          "summary": "",
+          "keywords": [
+            "精确拆分清单"
+          ]
+        },
+        {
+          "anchor": "§3.1 新增 4 个子模块",
+          "level": 3,
+          "startLine": 40,
+          "endLine": 51,
+          "tokens": 385,
+          "summary": "1. games/beads/src/game/meta-state/shop-cat.ts（<= 290 行）：",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "meta",
+            "state"
+          ]
+        },
+        {
+          "anchor": "§3.2 修改 `games/beads/src/game/meta-state.ts`（目标 `<= 650L / <= 8.5k tok`）",
+          "level": 3,
+          "startLine": 52,
+          "endLine": 56,
+          "tokens": 89,
+          "summary": "构造期一次性装配 4 个新控制器（与既有 _stamina 共 5 个），reloadFromStorage() / a",
+          "keywords": [
+            "<= 650L / <= 8.5k tok",
+            "games",
+            "beads",
+            "src",
+            "game",
+            "meta"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 57,
+          "endLine": 77,
+          "tokens": 297,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 59,
+          "endLine": 65,
+          "tokens": 94,
+          "summary": "games/beads/src/game/meta-state/shop-cat.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "meta",
+            "state"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 66,
+          "endLine": 71,
+          "tokens": 75,
+          "summary": "games/beads/src/game/meta-state.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "meta",
+            "state"
+          ]
+        },
+        {
+          "anchor": "§明确禁止修改",
+          "level": 3,
+          "startLine": 72,
+          "endLine": 77,
+          "tokens": 111,
+          "summary": "任何测试文件（本包零断言迁移需求）",
+          "keywords": [
+            "明确禁止修改"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope",
+          "level": 2,
+          "startLine": 78,
+          "endLine": 81,
+          "tokens": 37,
+          "summary": "不改存档字段或 CRDT 合并规则；不改 stamina-economy.ts；不改任何经济数值或事件载荷。",
+          "keywords": [
+            "Out",
+            "Scope",
+            "CRDT",
+            "stamina",
+            "economy"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 82,
+          "endLine": 87,
+          "tokens": 230,
+          "summary": "1. 正常主路径：WHEN 触发店猫 FSM/摸猫领豆、印章解锁/延迟冲刷、每日备料单领取/周宝箱/换任务、每日挑战与广",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "FSM",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§7 `[R]` 人工 / 编辑器待办（必须保留 `- [ ]` 未勾选）",
+          "level": 2,
+          "startLine": 88,
+          "endLine": 91,
+          "tokens": 85,
+          "summary": "[R]：games/beads/cocos/assets/scripts/game/game/meta-state/sh",
+          "keywords": [
+            "[R]",
+            "- [ ]",
+            "games",
+            "beads",
+            "cocos",
+            "assets"
+          ]
+        },
+        {
+          "anchor": "§8 验收门禁与验证命令",
+          "level": 2,
+          "startLine": 92,
+          "endLine": 103,
+          "tokens": 211,
+          "summary": "",
+          "keywords": [
+            "验收门禁与验",
+            "证命令"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-c2-r2-meta-state-full/tasks.md",
+      "tokens": 870,
+      "lines": 30,
+      "sha256": "bae4a0dba41046e633ad9d4b19804cb3c79477caa6c189f32c1dff9f7b6d5bc0",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§任务清单：Wave C2-R2 · `meta-state.ts` 全量深拆四业务域（`WXG-T-1392`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 31,
+          "tokens": 844,
+          "summary": "执行端启动指令（直接复制给 Trae / Qoder / Cursor / CodeBuddy）：",
+          "keywords": [
+            "meta-state.ts",
+            "WXG-T-1392",
+            "Wave",
+            "meta",
+            "state",
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§执行步骤",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 27,
+          "tokens": 495,
+          "summary": "[ ] T1：新增 4 个单向业务子模块（零反引、零 SaveManager、零同级互引、零裸 hex、L2–L5）",
+          "keywords": [
+            "SaveManager",
+            "hex",
+            "执行步骤"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 28,
+          "endLine": 31,
+          "tokens": 24,
+          "summary": "占位节：供盲审端 wxgame-handoff-review 按需追加 T-Fix-01..N。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
       "path": "production/specs/beads-refactor-wave-c3-view-model-clear/checklist.md",
       "tokens": 570,
       "lines": 27,
@@ -168293,6 +168685,380 @@
             "game",
             "shell",
             "meta"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 33,
+          "tokens": 24,
+          "summary": "占位节：供盲审端 wxgame-handoff-review 按需追加 T-Fix-01..N。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-c4-r2b-shell-menu-lifecycle/checklist.md",
+      "tokens": 661,
+      "lines": 27,
+      "sha256": "6a52656a2c206a6d58bbd63d3b0770de14fb85ce1b792b0b361becbadfa6afc2",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§自检清单：Wave C4-R2b · `beads-shell.ts` 终拆菜单流与渐进过渡域（`WXG-T-1391`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 28,
+          "tokens": 632,
+          "summary": "Base Commit：6ea7e53f1477f966033876396db647010ac6a223",
+          "keywords": [
+            "beads-shell.ts",
+            "WXG-T-1391",
+            "Wave",
+            "R2b",
+            "beads",
+            "shell"
+          ]
+        },
+        {
+          "anchor": "§白名单与范围",
+          "level": 2,
+          "startLine": 6,
+          "endLine": 9,
+          "tokens": 142,
+          "summary": "[ ] 仅新增 game/beads-shell/{menu-start-coordinator,menu-input-",
+          "keywords": [
+            "game",
+            "beads",
+            "shell",
+            "menu",
+            "start",
+            "coordinator"
+          ]
+        },
+        {
+          "anchor": "§契约与铁律",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 15,
+          "tokens": 160,
+          "summary": "[ ] beads-shell.ts <= 1,750L、menu-start <= 460L、menu-input-v",
+          "keywords": [
+            "beads",
+            "shell",
+            "menu",
+            "start",
+            "input",
+            "契约与铁律"
+          ]
+        },
+        {
+          "anchor": "§验证与证据",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 22,
+          "tokens": 105,
+          "summary": "[ ] analyze-beads-arch.mjs --json：cycles.length === 0、零 R-1-",
+          "keywords": [
+            "analyze",
+            "beads",
+            "arch",
+            "mjs",
+            "json",
+            "cycles"
+          ]
+        },
+        {
+          "anchor": "§`[R]` 人工 / 编辑器待办（未上机前禁止勾选！）",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 28,
+          "tokens": 161,
+          "summary": "[ ] [R] Cocos Creator 3.8.8 GUI 自动生成 games/beads/cocos/asset",
+          "keywords": [
+            "[R]",
+            "Cocos",
+            "Creator",
+            "GUI",
+            "games",
+            "beads"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-c4-r2b-shell-menu-lifecycle/spec.md",
+      "tokens": 2620,
+      "lines": 107,
+      "sha256": "ac43a76ff957491d3525d6b1ab950c6b90f117266a6e641313138ace31b0ee10",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§交接规格：Wave C4-R2b · `beads-shell.ts` 终拆菜单流与渐进过渡域",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 108,
+          "tokens": 2595,
+          "summary": "Feature：beads-refactor-wave-c4-r2b-shell-menu-lifecycle",
+          "keywords": [
+            "beads-shell.ts",
+            "Wave",
+            "R2b",
+            "beads",
+            "shell",
+            "Feature"
+          ]
+        },
+        {
+          "anchor": "§1 目标与背景",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 24,
+          "tokens": 258,
+          "summary": "继 C4 与 C4-R2a 后，games/beads/src/game/beads-shell.ts 现 3,156L",
+          "keywords": [
+            "R2a",
+            "games",
+            "beads",
+            "src",
+            "game",
+            "shell"
+          ]
+        },
+        {
+          "anchor": "§2 关键静态门与白盒防坑（零改测试文件！）",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 42,
+          "tokens": 456,
+          "summary": "1. 保留 bead-style-settings.test.ts:1285-1294 静态门：",
+          "keywords": [
+            "bead",
+            "style",
+            "settings",
+            "test",
+            "关键静态门与",
+            "白盒防坑"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 43,
+          "endLine": 60,
+          "tokens": 533,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 新增 4 个协调模块",
+          "level": 3,
+          "startLine": 45,
+          "endLine": 51,
+          "tokens": 368,
+          "summary": "1. games/beads/src/game/beads-shell/menu-start-coordinator.t",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "shell",
+            "menu"
+          ]
+        },
+        {
+          "anchor": "§3.2 顺收 Batch 1 P2 债",
+          "level": 3,
+          "startLine": 52,
+          "endLine": 55,
+          "tokens": 59,
+          "summary": "修改 games/beads/src/game/beads-shell/meta-action-coordinator.",
+          "keywords": [
+            "Batch",
+            "games",
+            "beads",
+            "src",
+            "game",
+            "shell"
+          ]
+        },
+        {
+          "anchor": "§3.3 修改 `games/beads/src/game/beads-shell.ts`（目标 `<= 1,750L / <= 25k tok`）",
+          "level": 3,
+          "startLine": 56,
+          "endLine": 60,
+          "tokens": 64,
+          "summary": "构造期一次性装配 4 个新协调器（零每帧分配）。",
+          "keywords": [
+            "<= 1,750L / <= 25k tok",
+            "games",
+            "beads",
+            "src",
+            "game",
+            "shell"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 61,
+          "endLine": 82,
+          "tokens": 346,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 63,
+          "endLine": 69,
+          "tokens": 123,
+          "summary": "games/beads/src/game/beads-shell/menu-start-coordinator.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "shell",
+            "menu"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 70,
+          "endLine": 77,
+          "tokens": 125,
+          "summary": "games/beads/src/game/beads-shell.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "shell",
+            "允许修改"
+          ]
+        },
+        {
+          "anchor": "§明确禁止修改",
+          "level": 3,
+          "startLine": 78,
+          "endLine": 82,
+          "tokens": 80,
+          "summary": "任何测试文件（本包零断言迁移需求）",
+          "keywords": [
+            "明确禁止修改"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope",
+          "level": 2,
+          "startLine": 83,
+          "endLine": 86,
+          "tokens": 41,
+          "summary": "不改 update(dt) / buildRenderModel(builder) / onPause() / disp",
+          "keywords": [
+            "Out",
+            "Scope",
+            "update",
+            "buildRenderModel",
+            "builder",
+            "onPause"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 87,
+          "endLine": 92,
+          "tokens": 219,
+          "summary": "1. 正常主路径：WHEN 完成 init、菜单翻页/开局/体力闸门/输入点击/渐进提示/弹窗过渡/导入 THEN 状态",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "init",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§7 `[R]` 人工 / 编辑器待办（必须保留 `- [ ]` 未勾选）",
+          "level": 2,
+          "startLine": 93,
+          "endLine": 96,
+          "tokens": 99,
+          "summary": "[R]：games/beads/cocos/assets/scripts/game/game/beads-shell/m",
+          "keywords": [
+            "[R]",
+            "- [ ]",
+            "games",
+            "beads",
+            "cocos",
+            "assets"
+          ]
+        },
+        {
+          "anchor": "§8 验收门禁与验证命令",
+          "level": 2,
+          "startLine": 97,
+          "endLine": 108,
+          "tokens": 234,
+          "summary": "",
+          "keywords": [
+            "验收门禁与验",
+            "证命令"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-c4-r2b-shell-menu-lifecycle/tasks.md",
+      "tokens": 964,
+      "lines": 32,
+      "sha256": "6643acefe4093241aac66b58b5b33a9f56caec4057a144ea0b25374f6cf23198",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§任务清单：Wave C4-R2b · `beads-shell.ts` 终拆菜单流与渐进过渡域（`WXG-T-1391`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 33,
+          "tokens": 934,
+          "summary": "执行端启动指令（直接复制给 Trae / Qoder / Cursor / CodeBuddy）：",
+          "keywords": [
+            "beads-shell.ts",
+            "WXG-T-1391",
+            "Wave",
+            "R2b",
+            "beads",
+            "shell"
+          ]
+        },
+        {
+          "anchor": "§执行步骤",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 29,
+          "tokens": 584,
+          "summary": "[ ] T1：新增 4 个单向协调模块（均零反引、零同级互引、零 .sort(、零 RNG、零禁词）",
+          "keywords": [
+            "sort",
+            "RNG",
+            "执行步骤"
           ]
         },
         {
@@ -169272,6 +170038,381 @@
             "game",
             "run",
             "flow"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 33,
+          "tokens": 24,
+          "summary": "占位节：供盲审端 wxgame-handoff-review 按需追加 T-Fix-01..N。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-c5-r2b-game-board-step/checklist.md",
+      "tokens": 545,
+      "lines": 25,
+      "sha256": "92b9a562338c817f70cf0c49802e0948e4891b03e8a94f23d076b774e217b67c",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§自检清单：Wave C5-R2b · `beads-game.ts` 剥离棋盘交互与逐帧步进协调器（`WXG-T-1390`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 26,
+          "tokens": 513,
+          "summary": "Base Commit：6ea7e53f1477f966033876396db647010ac6a223",
+          "keywords": [
+            "beads-game.ts",
+            "WXG-T-1390",
+            "Wave",
+            "R2b",
+            "beads",
+            "game"
+          ]
+        },
+        {
+          "anchor": "§白名单与范围",
+          "level": 2,
+          "startLine": 6,
+          "endLine": 9,
+          "tokens": 98,
+          "summary": "[ ] 仅新增 game/beads-game/{board-interaction-coordinator,step-",
+          "keywords": [
+            "game",
+            "beads",
+            "board",
+            "interaction",
+            "coordinator",
+            "step"
+          ]
+        },
+        {
+          "anchor": "§契约与铁律",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 15,
+          "tokens": 166,
+          "summary": "[ ] board-interaction-coordinator.ts <= 780 行，step-hint-coor",
+          "keywords": [
+            "board",
+            "interaction",
+            "coordinator",
+            "step",
+            "hint",
+            "coor"
+          ]
+        },
+        {
+          "anchor": "§验证与证据",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 22,
+          "tokens": 105,
+          "summary": "[ ] analyze-beads-arch.mjs --json：cycles.length === 0、零 R-1-",
+          "keywords": [
+            "analyze",
+            "beads",
+            "arch",
+            "mjs",
+            "json",
+            "cycles"
+          ]
+        },
+        {
+          "anchor": "§`[R]` 人工 / 编辑器待办（未上机前禁止勾选！）",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 26,
+          "tokens": 79,
+          "summary": "[ ] [R] Cocos Creator 3.8.8 GUI 自动生成 games/beads/cocos/asset",
+          "keywords": [
+            "[R]",
+            "Cocos",
+            "Creator",
+            "GUI",
+            "games",
+            "beads"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-c5-r2b-game-board-step/spec.md",
+      "tokens": 2580,
+      "lines": 103,
+      "sha256": "7fae45c55a38f96b004c12f579fb637492e0901f7e88223cb6e4cf8ee0817b70",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§交接规格：Wave C5-R2b · `beads-game.ts` 剥离棋盘交互与逐帧步进协调器",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 104,
+          "tokens": 2552,
+          "summary": "Feature：beads-refactor-wave-c5-r2b-game-board-step",
+          "keywords": [
+            "beads-game.ts",
+            "Wave",
+            "R2b",
+            "beads",
+            "game",
+            "Feature"
+          ]
+        },
+        {
+          "anchor": "§1 目标与背景",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 22,
+          "tokens": 184,
+          "summary": "继 C5 与 C5-R2a 后，games/beads/src/game/beads-game.ts 现 5,661L ",
+          "keywords": [
+            "R2a",
+            "games",
+            "beads",
+            "src",
+            "game",
+            "目标与背景"
+          ]
+        },
+        {
+          "anchor": "§2 关键静态门、白盒与热路径防坑（零改测试文件！）",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 37,
+          "tokens": 531,
+          "summary": "1. 严禁迁出 _persistProgress() 与其后继注释锚（守 tests/save-identity-boo",
+          "keywords": [
+            "persistProgress",
+            "tests",
+            "save",
+            "identity",
+            "boo",
+            "关键静态门"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 38,
+          "endLine": 57,
+          "tokens": 479,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 新增 `games/beads/src/game/beads-game/board-interaction-coordinator.ts`（`<= 780` 行）",
+          "level": 3,
+          "startLine": 40,
+          "endLine": 46,
+          "tokens": 207,
+          "summary": "导出 BoardInteractionCoordinatorHost 与 BoardInteractionCoordin",
+          "keywords": [
+            "<= 780",
+            "games",
+            "beads",
+            "src",
+            "game",
+            "board"
+          ]
+        },
+        {
+          "anchor": "§3.2 新增 `games/beads/src/game/beads-game/step-hint-coordinator.ts`（`<= 640` 行）",
+          "level": 3,
+          "startLine": 47,
+          "endLine": 51,
+          "tokens": 119,
+          "summary": "导出 StepHintCoordinatorHost 与 StepHintCoordinator。",
+          "keywords": [
+            "<= 640",
+            "games",
+            "beads",
+            "src",
+            "game",
+            "step"
+          ]
+        },
+        {
+          "anchor": "§3.3 修改 `games/beads/src/game/beads-game.ts`",
+          "level": 3,
+          "startLine": 52,
+          "endLine": 57,
+          "tokens": 89,
+          "summary": "L27–50 模块地图登记 2 个新文件。",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "L27",
+            "修改"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 58,
+          "endLine": 77,
+          "tokens": 327,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 60,
+          "endLine": 65,
+          "tokens": 101,
+          "summary": "games/beads/src/game/beads-game/board-interaction-coordinato",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "board",
+            "interaction"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 66,
+          "endLine": 71,
+          "tokens": 75,
+          "summary": "games/beads/src/game/beads-game.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "允许修改"
+          ]
+        },
+        {
+          "anchor": "§明确禁止修改",
+          "level": 3,
+          "startLine": 72,
+          "endLine": 77,
+          "tokens": 133,
+          "summary": "任何测试文件（本包零断言迁移需求）",
+          "keywords": [
+            "明确禁止修改"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope",
+          "level": 2,
+          "startLine": 78,
+          "endLine": 82,
+          "tokens": 72,
+          "summary": "不拆 lifecycle-loop、boot-setup、state-machine、public-progress-a",
+          "keywords": [
+            "Out",
+            "Scope",
+            "lifecycle",
+            "loop",
+            "boot",
+            "setup"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 83,
+          "endLine": 88,
+          "tokens": 233,
+          "summary": "1. 正常主路径：WHEN 触发选珠/取回/归位/直填/智能连选/寻珠指路/闲置提示/逐帧推进 THEN 行为、事件序列",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§7 `[R]` 人工 / 编辑器待办（必须保留 `- [ ]` 未勾选）",
+          "level": 2,
+          "startLine": 89,
+          "endLine": 92,
+          "tokens": 78,
+          "summary": "[R]：games/beads/cocos/assets/scripts/game/game/beads-game/bo",
+          "keywords": [
+            "[R]",
+            "- [ ]",
+            "games",
+            "beads",
+            "cocos",
+            "assets"
+          ]
+        },
+        {
+          "anchor": "§8 验收门禁与验证命令",
+          "level": 2,
+          "startLine": 93,
+          "endLine": 104,
+          "tokens": 232,
+          "summary": "",
+          "keywords": [
+            "验收门禁与验",
+            "证命令"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-c5-r2b-game-board-step/tasks.md",
+      "tokens": 959,
+      "lines": 32,
+      "sha256": "2e94198bb368d1093e91428f33740a9dff2401e53a7616bac916fffa26e75a7a",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§任务清单：Wave C5-R2b · `beads-game.ts` 剥离棋盘交互与逐帧步进协调器（`WXG-T-1390`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 33,
+          "tokens": 927,
+          "summary": "执行端启动指令（直接复制给 Trae / Qoder / Cursor / CodeBuddy）：",
+          "keywords": [
+            "beads-game.ts",
+            "WXG-T-1390",
+            "Wave",
+            "R2b",
+            "beads",
+            "game"
+          ]
+        },
+        {
+          "anchor": "§执行步骤",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 29,
+          "tokens": 571,
+          "summary": "[ ] T1：新增 games/beads/src/game/beads-game/board-interaction-",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "board",
+            "interaction"
           ]
         },
         {
