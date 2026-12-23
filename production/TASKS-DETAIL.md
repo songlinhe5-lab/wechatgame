@@ -17912,3 +17912,31 @@ tick 18.1  引 3.5  空 16.4 ms
 - **交接资产**：`production/specs/beads-refactor-wave-f4b-bead-render-split/{spec,tasks,checklist}.md`。
 - **关键防坑**：宿主持有模块级 `runtimeState`/`tintBlitOpts`/`runtimeCtx`（预分配零每格分配），4 子片仅允许 `import type` 自 `./types.js`（零同级 runtime 互引、零反引宿主），直连 `../../config/tuning/<subfile>.js`（禁新增 barrel 导入）；`ui-golden` 15/15 与 `bead-style-seal` 12/12 须零漂移；禁手造或暂存 `.meta`。
 - **完成交付（2026-12-23 · 一轮盲审 PASS）**：提交 `9088602ba`（对账注 `351618c7b`），零 P0/P1、2 条 P2（P2-1 同笔夹带 `F4a` 并发已暂存件已对账不改写历史；P2-2 追认 `tools/scripts/check-board-seam.mjs` 随迁扫 `primitives.ts` 与接受 `config/tuning/board.js` 子件直连，另 `primitives.ts` 380L/4,690 tok 压线达标）；`bead-render.ts` 1,485L/23.3k→**248L/3,008 tok（退出 `check:split-candidates`）**，4 子片（`types` 301L/5,190 tok、`primitives` 380L/4,690 tok、`filled-bead` 326L/5,627 tok、`empty-socket` 305L/4,485 tok）全零 barrel/零同级 runtime 互引/零裸 hex，26/27 导出零缺漏（增 `BeadRenderRuntimeCtx` 纯类型导出），4 份 Cocos 镜像同步，`ui-golden` 15/15 与 `bead-style-seal` 12/12 零漂移，`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**、`kb:sync` 267/0/0/271（写入：无）。工作树 5 个 `bead-render` 真 `.meta` 未入库，留待独立确认。**波次收口**：**正式闭合 Wave F Batch 2 全 3/3 包（`WXG-T-1403..1405`），beads 拆分候选 `7→4`，解锁 Batch 3（`F4c`/`F4d`/`F5a`/`F5b`）**。
+
+## WXG-T-1406
+
+- **状态**：🔄 规划就绪（2026-12-23 · Wave F Batch 3 并行签发）
+- **目标与范围**：将 `games/beads/src/game/beads-game/board-camera-controller.ts`（1,187L / 13,405 tok）拆为宿主（≤490L / ≤6,500 tok，退出 `check:split-candidates`）+ 4 子片（`state` / `gesture-ops` / `tween-ops` / `nav-search`），**零改测试**（**Base Commit `5ab6a85f9d0159aa00b7610db8bb155e575c2fcf`**）。与 `WXG-T-1407..1409` 并行，零白名单交集。
+- **交接资产**：`production/specs/beads-refactor-wave-f4c-board-camera-split/{spec,tasks,checklist}.md`。
+- **关键防坑**：`_armArrowAt` 与 `const lr = LOCATE_HINT_RECT;` / `this._offscreenArrowY += lr.h + 12;` 必须留宿主（`flow-hint-ui.test.ts:370-372`）；4 子片仅允许 `import type` 自 `./state.js`；禁新增 barrel；禁手造 `.meta`。
+
+## WXG-T-1407
+
+- **状态**：🔄 规划就绪（2026-12-23 · Wave F Batch 3 并行签发）
+- **目标与范围**：将 `games/beads/src/view/scene-vfx.ts`（1,102L / 12,568 tok）改为纯 re-export 门面（≤140L / ≤2,000 tok）+ 4 子片，**54 项**既有导出 100% 经门面转出，**零改测试**（**Base Commit `5ab6a85f9d0159aa00b7610db8bb155e575c2fcf`**）。与 `WXG-T-1406`/`1408`/`1409` 并行。
+- **交接资产**：`production/specs/beads-refactor-wave-f4d-scene-vfx-split/{spec,tasks,checklist}.md`。
+- **关键防坑**：`TIME_FLY_ARC_OFFSET` 与 `timeFlyPointInto` 同落 `ui-motion-and-hints.ts`；`ease*`/`clamp`/`clamp01` 用子片内同构私有副本；调用方 import 路径不改。
+
+## WXG-T-1408
+
+- **状态**：🔄 规划就绪（2026-12-23 · Wave F Batch 3 并行签发 · 用户拍板纯搬迁）
+- **目标与范围**：将 `games/beads/src/game/beads-game.ts`（2,926L / 51,518 tok，构造 935L / 21,384 tok）的构造装配迁入 `wiring/` 7 装配器。用户 2026-12-23 拍板：本单纯搬迁，宿主 ≤2,120L / ≤35,000 tok；`<1,000L` 交 Batch 4。装配器自声明窄接口，构造内只允许一处新增类型擦除。**零改测试**（**Base Commit `5ab6a85f9d0159aa00b7610db8bb155e575c2fcf`**）。
+- **交接资产**：`production/specs/beads-refactor-wave-f5a-beads-game-wiring-split/{spec,tasks,checklist}.md`。
+- **关键防坑**：去掉构造后宿主仍余 1,991L / 30,134 tok，故不能把规划 `<1,000L` 当本单门禁；既有 `_emit` 的 `as unknown as` 保留；静态门字符串不得迁入装配器；禁改 `board-camera-controller.ts`（F4c）。
+
+## WXG-T-1409
+
+- **状态**：🔄 规划就绪（2026-12-23 · Wave F Batch 3 并行签发）
+- **目标与范围**：将 `games/beads/src/game/beads-shell.ts`（1,493L / 25,197 tok）的 `_viewData`（182L）与构造装配（482L）迁出，宿主 ≤899L / ≤15,000 tok 并退出 `check:split-candidates`。**零改测试**（**Base Commit `5ab6a85f9d0159aa00b7610db8bb155e575c2fcf`**）。与 `WXG-T-1406..1408` 并行。
+- **交接资产**：`production/specs/beads-refactor-wave-f5b-beads-shell-wiring-split/{spec,tasks,checklist}.md`。
+- **关键防坑**：只迁构造不够退出千行门；`buildMetaView(` / `renderPlayPage(this.play, b)` / `applySettingsAction(` / `btn.slot` / `this._uiRoot.draw(builder, this.play.palette);` 必须留宿主；`new PhaseRouteBinder` 须位于 `buildMetaView(` 之前。
