@@ -17967,3 +17967,17 @@ tick 18.1  引 3.5  空 16.4 ms
 - **关键防坑**：必须等 F1 闭合；棘轮不得抄签发快照（F1 可能增加 import 行）；`beads-game.ts` 仍留拆分候选属预期；发现反引宿主则停工，不改业务源码。
 - **完成交付（2026-12-24 · 盲审 CONCERNS）**：施工 `b9e5601bf`。切片目录 **9→17**，HOSTS 补 8 条且嵌套前缀在前。42 条棘轮与现树实测逐键相等。`beads-game.ts` 官方 **2,125L / 33,017 tok**，仍留拆分候选。规划未归档。P2-1：F6 开工时 F1 台账尚未盲审闭合，但代码提交已先 F1 后 F6。`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**。`kb:sync` 活跃 267 / 新补号 0 / 归档 0 / nextId 271；写入：无。
 
+## WXG-T-1413
+
+- **状态**：🔄 规划就绪（2026-12-24 · 待执行端施工 · Wave F Batch 5）
+- **目标与范围**：将 `games/beads/src/game/beads-game.ts`（签发官方 2,125L / 33,017 tok）做状态容器化，剩余方法体迁入协调器或同目录新文件；宿主保留公共签名作转发，官方行数收到 `<1,000L` 并退出 `check:split-candidates`。允许静态门测试改路径/锚点；玩法不变。顺做收编 `WXG-T-1412` 引用锚精简（**Base Commit `3db2434330fc86528e7b0078d82c0bbc8d3a883d`**）。与 `WXG-T-1414` 并行，白名单零交集。
+- **交接资产**：`production/specs/beads-refactor-wave-f5c-beads-game-container-thin/{spec,tasks,checklist}.md`。
+- **关键防坑**：字段袋 443L / 8,682 tok 超新文件 7,500 tok 上限，必须拆袋；新文件只许平铺在已保护的 `game/beads-game/`；禁止放宽棘轮；静态门字符串优先留宿主；禁止改 1414 的三处薄桶文件；不归档规划、不移交 Track 5。
+
+## WXG-T-1414
+
+- **状态**：🔄 规划就绪（2026-12-24 · 待执行端施工 · Wave F Batch 5）
+- **目标与范围**：把 F1 披露未修的三处薄桶错位改到声明叶子：`flow-modifiers.ts` 的 `GridLayout` → `board-camera.js`；`bead-outline.ts` 的 `BEAD_CELL`/`BEAD_PITCH` → `board-grid.js`、`gridLayoutFor` → `board-camera.js`，`TILE_BLEED` 仍留 `board.js`；`dialog-shell.ts` 的 `MENU_TEXTURES`/`UI_PRESS_SINK` → `menu-textures.js`、`UI_CONTAINER` → `menu-shop-cat.js`。零逻辑、零测试（**Base Commit `3db2434330fc86528e7b0078d82c0bbc8d3a883d`**）。与 `WXG-T-1413` 并行。
+- **交接资产**：`production/specs/beads-refactor-wave-f7-thin-barrel-leaf-rewire/{spec,tasks,checklist}.md`。
+- **关键防坑**：合法薄桶 `TILE_BLEED` 不得误改；测试可继续走 barrel/薄桶；禁止改 tuning 本体与宿主瘦身文件。
+

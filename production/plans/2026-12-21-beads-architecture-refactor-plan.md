@@ -2,9 +2,9 @@
 
 - **创建日期**：2026-12-21
 - **修订版本**：**v3.0（2026-12-23 升级：一期 Phase 0 + Wave A–E 全 31 包盲审 PASS 闭合；新增二期 Wave F 路线图清零 5 项收口缺口与全部 `check:split-candidates` 千行热点，全清后正式归档并移交真机 `[R]` 腿至 Track 5）**
-- **关联任务号**：一期 **`WXG-T-1368..1388`、`1390..1399`（✅ 全量闭合）** → 二期 Wave F **`WXG-T-1400..1409`（✅ Batch 1–3 闭合）+ Batch 4 `WXG-T-1410` F1 / `WXG-T-1411` F6（✅ 盲审 CONCERNS 闭合）**
+- **关联任务号**：一期 **`WXG-T-1368..1388`、`1390..1399`（✅ 全量闭合）** → 二期 Wave F **`WXG-T-1400..1409`（✅ Batch 1–3 闭合）+ Batch 4 `WXG-T-1410` F1 / `WXG-T-1411` F6（✅ 盲审 CONCERNS 闭合）+ Batch 5 `WXG-T-1413` F5c / `WXG-T-1414` F7（🔄 规划就绪）**
 - **基线提交**：一期 `71aa7f9b94e33ad9fe9e3a12e78addc0e539e220` ｜ 二期 Wave F `1e0cdf6794a639616604bd87be2bdcdb3b927cc8`（Batch 2 `db469e3ef`）
-- **状态**：v3.0 执行中 · 一期全量闭合 · Wave F Batch 1–3（`WXG-T-1400..1409`）✅ 全量盲审闭合 · Batch 4 F1/F6 ✅ 盲审 CONCERNS 闭合（2026-12-24；`beads-game.ts` `<1,000L` 与规划归档仍推迟）
+- **状态**：v3.0 执行中 · 一期全量闭合 · Wave F Batch 1–4 ✅ 盲审闭合 · Batch 5 F5c/F7 🔄 规划就绪（2026-12-24；宿主 `<1,000L` 由 F5c 施工；规划归档与 Track 5 仍等拆分候选清零）
 - **关联在途功能链（协同避让真源）**：
   - [2026-12-20-beads-progression-hint-powerup-vfx-plan.md](./2026-12-20-beads-progression-hint-powerup-vfx-plan.md)（v4.6：`WXG-T-1348~1362` ✅ 已全量闭合；`1363~1367` 为真机验收与清档工具链）
 - **关联源码入口与仓内基建**：
@@ -218,7 +218,7 @@ Phase 0 评审拍板后，按以下低风险高回报梯次拆入 Antigravity（
 - **二期 5 项清账目标**：
   1. `§6.2` 第 5 条 **`>120L` 超长函数汇总 `WARN`** 接入 `check-architecture.mjs`（不阻断 CI）；
   2. `config/tuning.ts` barrel 扇入降到 **`≤40`**（立项旧测 144；2026-12-24 签发复测官方口径 **140**），清理 `beads-game.ts` L71/L73 并加 `tuningBarrelMaxFanIn` 棘轮；
-  3. 清零 `check:split-candidates` 全部 **8 个 beads 高频千行热点** + `view/play-page/draw-grid.ts`（1,536L / 1,120L 函数）。**2026-12-24 拍板**：Batch 3 闭合后仅剩 `beads-game.ts`；本波不启动 `<1,000L` 非纯搬迁，该项推迟；
+  3. 清零 `check:split-candidates` 全部 **8 个 beads 高频千行热点** + `view/play-page/draw-grid.ts`（1,536L / 1,120L 函数）。**2026-12-24 再拍板**：Batch 4 闭合后启动 F5c（`WXG-T-1413`）把 `beads-game.ts` 容器化收到 `<1,000L`；
   4. 补齐 `beads-shell.ts` 头部模块地图（`R-6`），并将工作集预算声明 / 新增单测 ≤400L / 直连 `config/tuning/<subfile>.js` 固化进 `wxgame-handoff-plan` 与 `production/specs/_template/`；
   5. 全部清零后，将本规划与 `beads-refactor-baseline.md` 移入 `production/archive/`，并按 `WXG-T-1263` 先例将真机 `[R]` 腿（Wave D1–D3 帧率/GC 复验）移交 [2026-12-01-minigame-platform-capabilities-plan.md](./2026-12-01-minigame-platform-capabilities-plan.md) Track 5 接账。
 
@@ -238,6 +238,8 @@ Phase 0 评审拍板后，按以下低风险高回报梯次拆入 Antigravity（
 | **Batch 3** | **F5b** | `WXG-T-1409` | `pure-refactor` | `game/beads-shell.ts`（1,493L / 25.2k tok，构造 482L + `_viewData` 182L）→ `≤899L` | ✅ 已闭合（`39d938cc7`） |
 | **Batch 4** | **F1** | `WXG-T-1410` | `pure-refactor` | `config/tuning.ts` barrel 去耦（签发复测官方扇入 `140→≤40`，规划旧值 144 作废）+ 清理 `beads-game.ts` L71/L73 + `tuningBarrelMaxFanIn` 棘轮 | ✅ 已闭合（`010b82f68` · 盲审 CONCERNS；官方扇入 140→2） |
 | **Batch 4** | **F6** | `WXG-T-1411` | `guardrail` | 收紧 `arch-baseline.json` 与 `--selftest` 快照计数 + 扩编 `BEADS_SLICE_DIRS`/`BEADS_SLICE_HOSTS`；**核验并登记** `beads-game.ts` 仍为 beads 拆分候选。规划归档与 Track 5 移交按 2026-12-24 拍板推迟 | ✅ 已闭合（`b9e5601bf` · 盲审 CONCERNS；切片 9→17，棘轮收到实测） |
+| **Batch 5** | **F5c** | `WXG-T-1413` | `non-pure-refactor` | `game/beads-game.ts` 状态容器化 + 公共签名转发，官方行数 `<1,000L` 并退出拆分候选；收编 `WXG-T-1412` 引用锚精简 | 🔄 规划就绪（与 F7 并行） |
+| **Batch 5** | **F7** | `WXG-T-1414` | `pure-refactor` | 三处薄桶错位改引到声明叶子：`flow-modifiers.ts` / `bead-outline.ts` / `dialog-shell.ts`；`TILE_BLEED` 仍留 `board.js` | 🔄 规划就绪（与 F5c 并行） |
 
 ### 5.5.3 Wave F 四条硬纪律
 
@@ -311,4 +313,4 @@ Phase 0 评审拍板后，按以下低风险高回报梯次拆入 Antigravity（
   - 交付 §6.1 七项说明（含前后行数/tok 与工作集变化；`perf` 单附同场景基准对比）
 ```
 
-> **下一步动作**：Batch 4 F1/F6 已盲审闭合（`WXG-T-1410` / `WXG-T-1411`，结论 CONCERNS，零 P0/P1）。2026-12-24 拍板仍有效：本波不启动 `beads-game.ts` `<1,000L` 非纯搬迁。`beads-game.ts` 仍留拆分候选（官方 2,125L）。`<1,000L`、规划归档与 Track 5 移交留待后续波。
+> **下一步动作**：Batch 5 两包已签发、可并行开工：F5c `WXG-T-1413`（`production/specs/beads-refactor-wave-f5c-beads-game-container-thin/`）把 `beads-game.ts` 容器化收到 `<1,000L` 并收编 `WXG-T-1412`；F7 `WXG-T-1414`（`production/specs/beads-refactor-wave-f7-thin-barrel-leaf-rewire/`）改三处薄桶错位。规划归档与 Track 5 移交仍等宿主真正退出拆分候选后再开。
