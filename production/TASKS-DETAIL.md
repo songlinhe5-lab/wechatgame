@@ -17939,6 +17939,7 @@ tick 18.1  引 3.5  空 16.4 ms
 - **关键防坑**：去掉构造后宿主仍余 1,991L / 30,134 tok，故不能把规划 `<1,000L` 当本单门禁；既有 `_emit` 的 `as unknown as` 保留；静态门字符串不得迁入装配器；禁改 `board-camera-controller.ts`（F4c）。
 - **完成交付（2026-12-23 · 一轮盲审 CONCERNS）**：提交 `5eb793ccf`，零 P0/P1、2 条 P2（P2-1 宿主新增永不调用的 `__f5aWiringAnchor` 编译期引用锚，规格正文未列、本轮转录未见对应拍板原话；P2-2 checklist 写 2,116L、`wc -l` 实测 2,115L，两口径均未越门）；宿主 **2,115L / 32,889 tok**，构造 **84L**，7 装配器均达标，定向 10 套件 211 passed / 1 skipped、`ui-golden` 15/15，`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**（`beads-game.ts` 仍留拆分候选属预期）、`kb:sync` 267/0/0/271（写入：无）。
 - **二次盲审（2026-12-23）**：收敛提交 `3a1fd0607` 去掉构造内 `void BeadsGame.__f5aWiringAnchor`，构造复测 **83L**、仅留唯一 `as unknown as`；宿主 **2,115L / 32,911 tok**。一轮 P2-2 行数双口径已闭合。仍余 P2-1：编译期锚与新增 `@ts-ignore TS6133` 未写入规格正文，Trae 拍板原话本轮仍无法在 Cursor/`memory/` 独立核验。定向 211 passed / 1 skipped，`verify` 27/1/0/0。
+- **三次盲审（2026-12-24）**：CONCERNS，零 P0/P1。审阅 `033a1fb7a..c2e98bc6f`，源码零改动。P2-1 销项：spec §3.2-5 与锚形态相符，规划端 `c2e98bc6f` 已写 §3.2-6 追认，盲审端同意。新记 2 条 P2：P2-A 锚里混入 30 多个公共成员，冗余但无运行时影响；P2-B `K-051` 引用不对口。定向 17 套件 389 passed / 1 skipped，`verify` 27/1/0/0，`kb:sync` 267/0/0/271（写入：无）。
 
 ## WXG-T-1409
 
@@ -17948,6 +17949,7 @@ tick 18.1  引 3.5  空 16.4 ms
 - **关键防坑**：只迁构造不够退出千行门；`buildMetaView(` / `renderPlayPage(this.play, b)` / `applySettingsAction(` / `btn.slot` / `this._uiRoot.draw(builder, this.play.palette);` 必须留宿主；`new PhaseRouteBinder` 须位于 `buildMetaView(` 之前。
 - **完成交付（2026-12-23 · 一轮盲审 CONCERNS）**：提交 `39d938cc7`（checklist 补注 `1b669c6bd` / `214a97106`），零 P0/P1、3 条 P2（P2-1 超限细分件 `coordinator-wiring-init.ts`；P2-2 `play-wiring.ts` 额外迁出原构造 L681–712 含 `applyPowerupFreeUsed`；P2-3 `init()` 末 `void [...]` 接线自证）；宿主 **897L / 14,997 tok** 退出拆分候选，静态门字符串留宿主，定向 10 套件 270/270、`ui-golden` 15/15，`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**、`kb:sync` 267/0/0/271（写入：无）。**波次收口**：**正式闭合 Wave F Batch 3 全 4/4 包（`WXG-T-1406..1409`），解锁 Batch 4（`F1`/`F6`）**。
 - **二次盲审（2026-12-23）**：相对一轮无源码改动；复测宿主 897L / 14,997 tok、定向 270/270、`verify` 27/1/0/0；结论仍为 CONCERNS，3 条 P2 维持。
+- **三次盲审（2026-12-24）**：CONCERNS，零 P0/P1。返工 `ca2eedb6d` 只追记 spec 正文，逐条对照代码均相符，P2-1..3 全部销项。新记 P2-C：执行端改了白名单外的 `spec.md`，属纯文档追记，盲审端已追认，以后应交规划端落笔。`.meta` 入库 `c50b1e54c` 共 43 件，机械核验通过，L1 不破。定向 17 套件 389 passed / 1 skipped，`verify` 27/1/0/0，`kb:sync` 267/0/0/271（写入：无）。
 
 ## WXG-T-1410
 

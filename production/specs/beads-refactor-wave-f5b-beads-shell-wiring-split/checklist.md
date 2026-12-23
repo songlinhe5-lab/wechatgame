@@ -55,3 +55,14 @@
 - **代码零改动**：三处现状逐行核实与盲审描述一致（细分件 276L/282L 均 ≤ 新件门；构造调用序现位 beads-shell.ts L369–372：`new MenuProjection(buildProjectionConfig(w))` → `applyPowerupFreeUsed(w)`（L371）→ `new UiRoot(buildUiRootConfig(w))`，原序不变；`void [...]` 在 `_shellInit.init(services)` 之后、纯属性读取无方法调用，`_pacer` 实为 `_menuStart.pacer` 转发 getter）。
 - **spec 正文已追记**：§3.1 play-wiring 行补 L681–712 三体与 `applyPowerupFreeUsed` 启动副作用口径；§3.1 细分句补实测拆二结果；§3.3 新增第 6 条接线自证锚（含 init 末位置约束与 positive-iaa 判红实证）。登记面与 F5a P2-1 同型处理。
 - **追认口径不变**（`K-051`）：本记录不自行销项，追认权归盲审端；无源码变更 ⇒ 无需重跑定向套件（沿二轮实测 270/270 + verify 27 PASS）。
+
+## 9. 盲审结论（2026-12-24 · 三轮）
+- **总体结论**：CONCERNS（零 P0/P1）。P2-1、P2-2、P2-3 **全部销项**。另记 1 条治理 P2，不阻断。
+- **审阅范围**：`033a1fb7a..c2e98bc6f`，含返工 `ca2eedb6d` 与 `.meta` 入库 `c50b1e54c`。源码零改动。
+- **追记与代码逐项对照**：
+  - §3.1 play-wiring 行：`buildProjectionConfig`、`applyPowerupFreeUsed`、`buildUiRootConfig` 分别在 `play-wiring.ts` L179、L191、L204。宿主 L370–372 按原顺序调用，文件 218L，没超 220L。
+  - §3.1 细分句：`coordinator-wiring.ts` 276L，`coordinator-wiring-init.ts` 282L。
+  - §3.3-6：`void [...]` 在 L575–577，位于 L573 `_shellInit.init(services)` 之后。清单共 77 个成员，没有调用表达式。清单里的 getter 逐个核过，都是纯转发：`_pacer` 走 `menuStart.pacer`，懒建，shellInit L89 已经预建；`_debugAllowed` 只读 env；progressiveTransition 那组 getter 直接返回字段。所以读取没有副作用，构造内也没有这组引用。
+- **复测**：宿主 897L。定向 17 套件 **389 passed / 1 skipped**，含 `positive-iaa`。`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**。
+- **新 P2-C（治理口径）**：执行端返工提交 `ca2eedb6d` 改了 `spec.md`，而本单 §4 白名单只列 `tasks/checklist.md`。改动是纯文档追记，用来回应二轮 P2，并且自标「追认权归盲审端」。代码、测试、§3 契约数值都没动，所以按先例判 P2，不按 P0 越界处理。本轮盲审已逐条核实内容并**追认**。以后同类 spec 追记应交规划端落笔，执行端只在 checklist 登记。另外，§8 里的 `K-051` 引用不对口，同 F5a P2-B。
+- **`.meta`（`c50b1e54c`）**：`beads-shell/` 下 4 件 `.ts.meta`，编辑器签发，L1 不破。

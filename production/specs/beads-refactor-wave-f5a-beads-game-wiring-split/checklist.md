@@ -57,3 +57,12 @@
 - spec §3.2 已补第 6 条；§1 偏差登记改为「规划端已追认」。
 - 代码零改动。`<1,000L` 非纯搬迁推迟出 Batch 4。
 
+
+## 10. 盲审结论（2026-12-24 · 三轮）
+- **总体结论**：CONCERNS（零 P0/P1）。P2-1 **销项**。另记 2 条新 P2，均不阻断。
+- **审阅范围**：`033a1fb7a..c2e98bc6f`，含返工 `1b639596c`、`.meta` 入库 `c50b1e54c`、规划端追认 `c2e98bc6f`。`games/` `packages/` `tools/` 下非 `.meta` 源码 diff 为空，相对二轮收敛提交 `3a1fd0607` 零代码改动。
+- **复测**：宿主 2,115L。构造仍只有 L688 一处新增 `as unknown as`，`_emit` L2039 原样。锚 `private static __f5aWiringAnchor` 在 L2073–2107，引用 238 个成员，零调用点。构造内没有 `void` 引用。`@ts-ignore TS6133` 在 L2072。定向 17 套件（F5a 10 + F5b 10 + `positive-iaa`，去重）**389 passed / 1 skipped**，`ui-golden` 15/15。`verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**，WARN 是 `check:split-candidates` 的 `beads-game.ts` 2116L，属预期。
+- **P2-1 销项**：spec §3.2-5 与锚的实际形态逐项相符。规划端已在 `c2e98bc6f` 写入 §3.2-6，记录 2026-12-24 用户拍板追认现状。盲审端确认锚零运行时足迹、字段仍为 `private`、没有新增擦除，**同意追认**。
+- **新 P2-A**：spec §3.2-5 写锚只收「仅被 wiring 引用的私有成员」。抽检发现锚里还有 30 多个公共成员，例如 `palette`、`requestRevive`、`openLevelRank`、`hitBoardCellAt`。公共成员不会触发 TS6133，这些条目没有作用。238 个条目也多于 226 处告警。不影响运行时，建议后续改宿主时精简到私有成员。
+- **新 P2-B**：本单 checklist/spec 用 `K-051` 指代「原话无法独立核对」。`K-051` 的原意是「规格数值落码后必须差分复算」，引用不对口。后续登记时应改用正确条目或不引用。
+- **`.meta`（`c50b1e54c`）**：`wiring/` 下 7 件 + 目录 1 件，属编辑器签发后单独入库，先例见 `f1be243bd`、`6d3bb7f28`。不算手造 `.meta`，L1 不破。
