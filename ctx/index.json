@@ -177627,9 +177627,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f5b-beads-shell-wiring-split/checklist.md",
-      "tokens": 1300,
+      "tokens": 1335,
       "lines": 37,
-      "sha256": "1747604eab499f732a49825c7919cfde99f631bb0cc84edd6f08a1eadfc2ef33",
+      "sha256": "598eae39056f665e21379224cc524d5f811b65a3df2fd7a853662e8974d9caa5",
       "tier": "normal",
       "sections": [
         {
@@ -177637,7 +177637,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 38,
-          "tokens": 1277,
+          "tokens": 1312,
           "summary": "关联：production/specs/beads-refactor-wave-f5b-beads-shell-wiri",
           "keywords": [
             "game/beads-shell.ts",
@@ -177696,7 +177696,7 @@
           "level": 2,
           "startLine": 30,
           "endLine": 33,
-          "tokens": 57,
+          "tokens": 92,
           "summary": "[x] 未提前修改 production/TASKS.md 或 production/TASKS-DETAIL.md",
           "keywords": [
             "production",
