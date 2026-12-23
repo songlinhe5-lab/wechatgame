@@ -84056,9 +84056,9 @@
     },
     {
       "path": "production/BACKLOG.md",
-      "tokens": 12455,
+      "tokens": 12627,
       "lines": 50,
-      "sha256": "2fde7d4739a9701cb0189a974bb556e3bda9b4325ba00ef9130862ef93807265",
+      "sha256": "f90a025f81a7ee691f71a03d35508b02b7882db0d56162ea4c77da5712bab837",
       "tier": "normal",
       "sections": [
         {
@@ -84066,7 +84066,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 51,
-          "tokens": 12442,
+          "tokens": 12615,
           "summary": "从 production/TASKS.md 拆出（WXG-T-407，2026-10-26 用户裁「拆 BACKLOG ",
           "keywords": [
             "BACKLOG",
