@@ -11,18 +11,12 @@
  */
 
 import type { ModalPhase, RenderModelBuilder } from '@wxgame/framework';
-import {
-  DESIGN_W,
-  liveDesignHeight,
-  MENU_TEXTURES,
-  MENU_TOPBAR_ICON_D,
-  MENU_TOPBAR_VISUAL_D,
-  TIMER_CAPSULE,
-  TIMER_CAPSULE_SHADOW_DY,
-  replayChromeLayout,
-  type ReplayChromeLayout,
-  type ReplaySafeMetrics,
-} from '../config/tuning.js';
+import { DESIGN_W, liveDesignHeight, MENU_TOPBAR_VISUAL_D } from '../config/tuning/layout.js';
+import { TIMER_CAPSULE, TIMER_CAPSULE_SHADOW_DY } from '../config/tuning/menu-shop-cat.js';
+import { MENU_TOPBAR_ICON_D } from '../config/tuning/menu-showcase.js';
+import { MENU_TEXTURES } from '../config/tuning/menu-textures.js';
+import { replayChromeLayout, type ReplayChromeLayout, type ReplaySafeMetrics } from '../config/tuning/replay-ui.js';
+
 import type { BeadsLevelRaw } from '../config/levels.js';
 import type { BeadsSnapshot } from '../game/state.js';
 import type { ReplayViewModel } from '../replay/view-model.js';

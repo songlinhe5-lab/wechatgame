@@ -174268,17 +174268,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f1-tuning-barrel-decouple/checklist.md",
-      "tokens": 625,
-      "lines": 35,
-      "sha256": "8f51d30efd267854abdfc9a00e7a68cba3dff5dc5ee57193af99b115cf9da949",
+      "tokens": 1303,
+      "lines": 46,
+      "sha256": "3a44c9dee2d7bdf29beb37655d539ea8764c1d85d699b6b3642ece5ccf3bf0cd",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Wave F1 · `config/tuning.ts` barrel 去耦与扇入棘轮",
           "level": 1,
           "startLine": 1,
-          "endLine": 36,
-          "tokens": 605,
+          "endLine": 47,
+          "tokens": 1283,
           "summary": "关联：production/specs/beads-refactor-wave-f1-tuning-barrel-dec",
           "keywords": [
             "config/tuning.ts",
@@ -174293,9 +174293,9 @@
           "anchor": "§1 契约与白名单",
           "level": 2,
           "startLine": 5,
-          "endLine": 12,
-          "tokens": 151,
-          "summary": "[ ] 全部修改落在 spec.md §4 白名单内（140 个签发 importer + 守卫两件 + 本包 task",
+          "endLine": 22,
+          "tokens": 736,
+          "summary": "[x] 全部修改落在 spec.md §4 白名单内（140 个签发 importer + 守卫两件 + 本包 task",
           "keywords": [
             "§4",
             "spec",
@@ -174305,28 +174305,44 @@
           ]
         },
         {
+          "anchor": "§符号 → 声明叶子文件对账表（SubTask 1.2 产物）",
+          "level": 3,
+          "startLine": 16,
+          "endLine": 22,
+          "tokens": 388,
+          "summary": "解析法：TS AST 沿 barrel export * 链把每个被引符号解析到声明它的叶子文件（薄桶仅再导出时不作落点",
+          "keywords": [
+            "SubTask",
+            "AST",
+            "barrel",
+            "export",
+            "符号",
+            "声明叶子文件"
+          ]
+        },
+        {
           "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
           "level": 2,
-          "startLine": 13,
-          "endLine": 18,
-          "tokens": 73,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "startLine": 23,
+          "endLine": 29,
+          "tokens": 136,
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta（git status 复核：.meta 改动",
           "keywords": [
             "scene",
             "prefab",
             "meta",
-            "工程红线",
-            "与微信小游戏",
-            "性能"
+            "git",
+            "status",
+            "工程红线"
           ]
         },
         {
           "anchor": "§3 测试覆盖与自动化门禁",
           "level": 2,
-          "startLine": 19,
-          "endLine": 27,
-          "tokens": 143,
-          "summary": "[ ] 零改测试；既有 vitest 全绿（无跳过/假绿）",
+          "startLine": 30,
+          "endLine": 38,
+          "tokens": 159,
+          "summary": "[x] 零改测试；既有 vitest 全绿（无跳过/假绿）",
           "keywords": [
             "vitest",
             "测试覆盖与自",
@@ -174336,10 +174352,10 @@
         {
           "anchor": "§4 视觉 / 金样本 / 框架镜像（如涉及）",
           "level": 2,
-          "startLine": 28,
-          "endLine": 31,
-          "tokens": 48,
-          "summary": "[ ] 已执行 pnpm run framework:sync，镜像仅为 .ts，无 .meta",
+          "startLine": 39,
+          "endLine": 42,
+          "tokens": 61,
+          "summary": "[x] 已执行 pnpm run framework:sync，镜像仅为 .ts（138 个），无 .meta",
           "keywords": [
             "pnpm",
             "run",
@@ -174352,8 +174368,8 @@
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 32,
-          "endLine": 36,
+          "startLine": 43,
+          "endLine": 47,
           "tokens": 89,
           "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
@@ -174633,7 +174649,7 @@
       "path": "production/specs/beads-refactor-wave-f1-tuning-barrel-decouple/tasks.md",
       "tokens": 1316,
       "lines": 58,
-      "sha256": "919abcda916632e27164dc5c07b47bd627ca6a00e8507338d8605adb97626250",
+      "sha256": "a7e0e78af90d847033e1c0d65c859a6f0ffdeb4e610b4570519463c46d458253",
       "tier": "normal",
       "sections": [
         {
@@ -174674,7 +174690,7 @@
           "startLine": 16,
           "endLine": 49,
           "tokens": 770,
-          "summary": "[ ] Task 1: 复测官方扇入并建立符号→叶子文件映射",
+          "summary": "[x] Task 1: 复测官方扇入并建立符号→叶子文件映射",
           "keywords": [
             "Tasks",
             "Task"

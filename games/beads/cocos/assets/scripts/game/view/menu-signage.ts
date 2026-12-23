@@ -41,26 +41,13 @@
 
 import type { RenderModelBuilder } from '../../framework/index';
 import { TILE_BLEED } from '../config/tuning/board';
-import {
-    BEAD_COLOR_MAX,
-    BEAD_GAP,
-    BEAD_SIZE_SMALL,
-    DESIGN_W,
-    SIGN_BEAD_PITCH,
-    SIGN_FACE_FLOOR,
-    SIGN_GLYPH_GAP_RATIO,
-    SIGN_INK_IDX,
-    SIGN_MATRIX_N,
-    MENU_SHOWCASE_BREATH,
-    THUMB_AREA,
-    THUMB_BEAD_SHAPE,
-    THUMB_MATRIX_N,
-    THUMB_TOP_INSET,
-    signFaceB,
-    GALLERY_IRONED_EDGE_RATIO,
-    thumbPitchFor,
-    type BeadSizeKind,
-} from '../config/tuning';
+import { BEAD_SIZE_SMALL, type BeadSizeKind } from '../config/tuning/bead-style';
+import { BEAD_COLOR_MAX, BEAD_GAP, THUMB_BEAD_SHAPE } from '../config/tuning/board-grid';
+import { GALLERY_IRONED_EDGE_RATIO } from '../config/tuning/gallery';
+import { DESIGN_W } from '../config/tuning/layout';
+import { MENU_SHOWCASE_BREATH } from '../config/tuning/menu-meta';
+import { SIGN_BEAD_PITCH, SIGN_FACE_FLOOR, SIGN_GLYPH_GAP_RATIO, SIGN_INK_IDX, SIGN_MATRIX_N, signFaceB, THUMB_AREA, THUMB_MATRIX_N, THUMB_TOP_INSET, thumbPitchFor } from '../config/tuning/menu-wall';
+
 import { signGlyphOf } from '../config/sign-glyphs';
 import { DEFAULT_BEAD_STYLE_ID } from '../config/bead-styles/registry';
 import { colorIndexOfChar } from '../config/bead-charset';

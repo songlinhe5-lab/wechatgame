@@ -11,18 +11,12 @@
  */
 
 import type { ModalPhase, RenderModelBuilder } from '../../framework/index';
-import {
-  DESIGN_W,
-  liveDesignHeight,
-  MENU_TEXTURES,
-  MENU_TOPBAR_ICON_D,
-  MENU_TOPBAR_VISUAL_D,
-  TIMER_CAPSULE,
-  TIMER_CAPSULE_SHADOW_DY,
-  replayChromeLayout,
-  type ReplayChromeLayout,
-  type ReplaySafeMetrics,
-} from '../config/tuning';
+import { DESIGN_W, liveDesignHeight, MENU_TOPBAR_VISUAL_D } from '../config/tuning/layout';
+import { TIMER_CAPSULE, TIMER_CAPSULE_SHADOW_DY } from '../config/tuning/menu-shop-cat';
+import { MENU_TOPBAR_ICON_D } from '../config/tuning/menu-showcase';
+import { MENU_TEXTURES } from '../config/tuning/menu-textures';
+import { replayChromeLayout, type ReplayChromeLayout, type ReplaySafeMetrics } from '../config/tuning/replay-ui';
+
 import type { BeadsLevelRaw } from '../config/levels';
 import type { BeadsSnapshot } from '../game/state';
 import type { ReplayViewModel } from '../replay/view-model';

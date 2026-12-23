@@ -33,17 +33,13 @@ import { bannerFor } from '../state.js';
 import { levelIdOf, type BeadsLevelRaw } from '../../config/levels.js';
 import { ARCS } from '../../config/arcs.js';
 import { arcIndexOfLevel } from './menu-projection.js';
-import {
-    IDLE_HINT_MAX_COLORS,
-    powerupBuyPrice,
-    REVIVE_MAX_PER_LEVEL,
-    TIMER_URGENT_T,
-    URGENT_SPRINT_S,
-    ZOOM_LOD_LAYERS,
-    type AllPowerupType,
-    type GridLayout,
-    type HintStyleTier,
-} from '../../config/tuning.js';
+import type { GridLayout } from '../../config/tuning/board-camera.js';
+import { powerupBuyPrice, type AllPowerupType } from '../../config/tuning/gameplay-powerups.js';
+import { REVIVE_MAX_PER_LEVEL, TIMER_URGENT_T } from '../../config/tuning/gameplay-timer.js';
+import { URGENT_SPRINT_S } from '../../config/tuning/motion-flight.js';
+import { IDLE_HINT_MAX_COLORS, type HintStyleTier } from '../../config/tuning/motion-hint.js';
+import { ZOOM_LOD_LAYERS } from '../../config/tuning/motion-wave.js';
+
 import { sliderTFromZoom } from '../../systems/board-camera.js';
 import { resolveOnboardingGuide, type OnboardingGuideResult } from '../../systems/onboarding.js';
 import { isPickInBand, type IdleHintPick } from '../../systems/idle-hint.js';

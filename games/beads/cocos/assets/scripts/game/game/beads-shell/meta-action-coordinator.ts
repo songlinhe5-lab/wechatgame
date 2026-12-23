@@ -4,7 +4,11 @@
  * 路由与跨域回调；本模块⛔不引宿主或同级协调器（保 `cycles = 0`、零 `R-1-child-to-host`、零同级互引）；pure-refactor：零行为/视觉/存档变更。
  */
 import type { GameServices } from '../../../framework/index';
-import { ALL_POWERUP_TYPES, POWERUP_MAX_LEVEL, STAMINA_START_COST, BEAD_STYLE_PRICES_COINS, SKIN_PRICES_COINS, VFX_THEME_PRICES_COINS } from '../../config/tuning';
+import { BEAD_STYLE_PRICES_COINS } from '../../config/tuning/bead-style';
+import { ALL_POWERUP_TYPES, POWERUP_MAX_LEVEL } from '../../config/tuning/gameplay-powerups';
+import { SKIN_PRICES_COINS, STAMINA_START_COST } from '../../config/tuning/menu-meta';
+import { VFX_THEME_PRICES_COINS } from '../../config/tuning/menu-shop-cat';
+
 import { ARCS } from '../../config/arcs';
 import { BEADS_AD_PLACEMENTS } from '../../config/ad-placements';
 import { LEVEL_DETAIL_TIPS } from '../../config/detail-tips';

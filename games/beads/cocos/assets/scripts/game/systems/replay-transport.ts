@@ -10,7 +10,8 @@
  * 与 `drawReplayEndBar` 的模版钮行同源）。
  */
 
-import { replayChromeLayout, type ReplayChromeLayout } from '../config/tuning';
+import { replayChromeLayout, type ReplayChromeLayout } from '../config/tuning/replay-ui';
+
 import { computeDialogLayout, type DialogBox } from '../config/tuning/dialog';
 import { pausePanelLayout } from './pause-panel';
 

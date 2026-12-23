@@ -27,14 +27,11 @@ import type { Game, GameServices, RenderModelBuilder } from '@wxgame/framework';
 import { FeatureRegistry, ModalLifecycle } from '@wxgame/framework';
 import { type BeadsFeatureContext } from '../features/index.js';
 import { ShellPerfProbe, motionLine, type StressSummary } from '../diagnostics/shell-perf-probe.js';
-import {
-    AUDIO_CLIP_BGM,
-    // `[WXG-T-1335 P3-C4]` 咪豆双套缺省档（壳层投影/海报出镜兜底）。
-    SHOP_CAT_DEFAULT_STYLE_SET,
-    type MenuAnchors,
-    type PowerupType,
-    type ShopCatStyleSet,
-} from '../config/tuning.js';
+import { AUDIO_CLIP_BGM } from '../config/tuning/audio.js';
+// `[WXG-T-1335 P3-C4]` 咪豆双套缺省档（壳层投影/海报出镜兜底）。
+import { SHOP_CAT_DEFAULT_STYLE_SET, type ShopCatStyleSet } from '../config/tuning/menu-shop-cat.js';
+import type { MenuAnchors } from '../config/tuning/menu-wall.js';
+import type { PowerupType } from '../config/tuning/gameplay-powerups.js';
 import {
   type InterstitialPacer,
 } from './beads-game/effects-dispatch.js';

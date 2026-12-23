@@ -17,19 +17,10 @@
  */
 
 import { MASK_CANONICAL_SIZE, MASK_SCHEMA_VERSION, MASK_TILE_SUFFIX, type BeadMaskGauge, type BeadMaskKind } from '../../framework/index';
-import {
-    BEAD_PITCH,
-    AMBER_BEESWAX_STYLE_ID,
-    CELADON_CRACKLE_STYLE_ID,
-    CERAMIC_GLAZE_STYLE_ID,
-    JELLY_STYLE_ID,
-    MATTE_STYLE_ID,
-    PEARL_STYLE_ID,
-    WOOD_LACQUER_STYLE_ID,
-    TILE_BLEED,
-    TINT_LOD_MAX_UPSCALE,
-    TINT_MASK_GAUGE_PIN,
-} from '../config/tuning';
+import { AMBER_BEESWAX_STYLE_ID, CELADON_CRACKLE_STYLE_ID, CERAMIC_GLAZE_STYLE_ID, JELLY_STYLE_ID, MATTE_STYLE_ID, PEARL_STYLE_ID, WOOD_LACQUER_STYLE_ID } from '../config/tuning/bead-style';
+import { BEAD_PITCH, TINT_LOD_MAX_UPSCALE } from '../config/tuning/board-grid';
+import { TILE_BLEED, TINT_MASK_GAUGE_PIN } from '../config/tuning/board';
+
 
 /** 默认已定稿的风格（= 默认皮肤 `facet-4`）。 */
 export const TINT_MASK_STYLE_ID = 'facet-4';

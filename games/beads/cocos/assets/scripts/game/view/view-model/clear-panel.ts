@@ -8,17 +8,13 @@
  */
 
 import type { RenderModelBuilder } from '../../../framework/index';
-import {
-  CLEAR_CONTENT_BAND,
-  CLEAR_ROLL_MS,
-  CLEAR_STAR_SPARK_COUNT,
-  CLEAR_STAR_STEP_MS,
-  DESIGN_W,
-  MENU_TEXTURES,
-  DAILY_CHALLENGE_BASE_COINS,
-  DAILY_STREAK_MILESTONES,
-  tierSecondsFor,
-} from '../../config/tuning';
+import { DAILY_CHALLENGE_BASE_COINS, DAILY_STREAK_MILESTONES } from '../../config/tuning/daily-challenge';
+import { tierSecondsFor } from '../../config/tuning/gameplay';
+import { DESIGN_W } from '../../config/tuning/layout';
+import { CLEAR_CONTENT_BAND, CLEAR_STAR_STEP_MS } from '../../config/tuning/menu-clear';
+import { MENU_TEXTURES } from '../../config/tuning/menu-textures';
+import { CLEAR_ROLL_MS, CLEAR_STAR_SPARK_COUNT } from '../../config/tuning/motion-flight';
+
 import type { BeadsSnapshot } from '../../game/state';
 import {
   CLEAR_PANEL_TITLE,

@@ -11,16 +11,10 @@
  */
 
 import { validateBeadsLevel } from '../config/levels.js';
-import {
-    FLOW_TIMING_WEIGHTS,
-    LEVEL_TIME_MAX,
-    LEVEL_TIME_MIN,
-    MIN_SEC_PER_BEAD_BY_TIER,
-    SEC_PER_STEP,
-    SEC_PER_TAP_BY_TIER,
-    STAR_TIER_K,
-    tierSecondsFor,
-} from '../config/tuning.js';
+import { FLOW_TIMING_WEIGHTS } from '../config/tuning/gameplay-tiers.js';
+import { LEVEL_TIME_MIN, MIN_SEC_PER_BEAD_BY_TIER, SEC_PER_STEP } from '../config/tuning/gameplay-timer.js';
+import { LEVEL_TIME_MAX, SEC_PER_TAP_BY_TIER, STAR_TIER_K, tierSecondsFor } from '../config/tuning/gameplay.js';
+
 import { assembleFromMisplaced, fillableCells } from './misplaced-assembler.js';
 import type { BeadsLevelRaw } from '../config/data-contract.js';
 

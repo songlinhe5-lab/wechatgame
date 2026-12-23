@@ -24,7 +24,8 @@ import {
 import { createBeadsGame } from '../game/beads-game';
 import type { BeadsGame } from '../game/beads-game';
 import type { BeadsLevelRaw } from '../config/levels';
-import type { BeadsTuning } from '../config/tuning';
+import type { BeadsTuning } from '../config/tuning/gameplay-scoring';
+
 import type { ReplayContext, ReplayRecording } from './recorder';
 
 /** 影子宿主平台事实（无刘海 / 无胶囊 / 无广告位 ⇒ 零主机分支）。 */

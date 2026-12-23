@@ -16,7 +16,9 @@
  * 数据腿：`MetaViewData.detailLevelIndex` / `detailLevel` / `detailChapterTitle` / `starsByLevel` / `detailTierLabel` / `detailColorCount` / `detailBeadCount`（L5；道具存量不再消费）。
  */
 
-import { BEAD_GAP, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXT_ALPHA, LEVEL_DETAIL_TEXTURES } from '../config/tuning';
+import { BEAD_GAP } from '../config/tuning/board-grid';
+import { LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXT_ALPHA, LEVEL_DETAIL_TEXTURES } from '../config/tuning/level-detail';
+
 import { DIALOG_BUTTON_ROW } from '../config/tuning/dialog';
 import { WOOD_CONTROL_INK } from '../config/wood-palette';
 import { type RenderModelBuilder } from '../../framework/index';

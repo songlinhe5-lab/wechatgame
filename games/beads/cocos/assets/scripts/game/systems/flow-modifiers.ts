@@ -18,14 +18,9 @@
 import type { GameMode } from '../game/state';
 import type { BeadGrid } from '../entities/grid';
 import type { GridLayout } from '../config/tuning/board';
-import {
-  IDLE_HINT_DELAY_MS,
-  IDLE_HINT_ENDGAME_DELAY_MS,
-  IDLE_HINT_ENDGAME_MAX_MISPLACED,
-  IDLE_HINT_SELECTED_DELAY_MS,
-  LOCATE_HINT_COOLDOWN_MS,
-  type HintStyleTier,
-} from '../config/tuning';
+import { IDLE_HINT_ENDGAME_DELAY_MS, IDLE_HINT_ENDGAME_MAX_MISPLACED, IDLE_HINT_SELECTED_DELAY_MS, LOCATE_HINT_COOLDOWN_MS } from '../config/tuning/motion-flight';
+import { IDLE_HINT_DELAY_MS, type HintStyleTier } from '../config/tuning/motion-hint';
+
 
 /** 一局生效的心流修饰器（只读扁平；构造后 ⛔ 就地改）。 */
 export interface RunFlowModifiers {

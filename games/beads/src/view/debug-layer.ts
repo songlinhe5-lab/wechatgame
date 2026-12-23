@@ -14,7 +14,8 @@
  * ⚠ 迁移期落点 = `src/view/`；UI-25 随风格层搬 `src/ui/kit/`。
  */
 import type { DrawCostBreakdown, RenderModelBuilder } from '@wxgame/framework';
-import { DESIGN_W } from '../config/tuning.js';
+import { DESIGN_W } from '../config/tuning/layout.js';
+
 import {
     DBG_CHIP,
     PERF_PANEL,

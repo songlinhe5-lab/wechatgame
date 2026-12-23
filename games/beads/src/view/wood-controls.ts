@@ -6,7 +6,9 @@
  * 纯绘制、无状态、零分配（模块级常量）。
  */
 import { nineSliceFx, nineSliceGrayFx, type RenderModelBuilder } from '@wxgame/framework';
-import { MENU_TEXTURES, SHOP_CAT_TEXTURES, UI_CONTAINER, type ShopCatStyleSet } from '../config/tuning.js';
+import { SHOP_CAT_TEXTURES, UI_CONTAINER, type ShopCatStyleSet } from '../config/tuning/menu-shop-cat.js';
+import { MENU_TEXTURES } from '../config/tuning/menu-textures.js';
+
 import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
 import { menuBitmapReady } from './bitmap-ready.js';
 import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame.js';

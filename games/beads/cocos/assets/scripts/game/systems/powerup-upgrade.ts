@@ -12,13 +12,8 @@
  * 本模块只定义形状与规则。
  */
 
-import {
-  ALL_POWERUP_TYPES,
-  POWERUP_MAX_LEVEL,
-  POWERUP_UPGRADE_COSTS,
-  type AllPowerupType,
-  type PowerupLevel,
-} from '../config/tuning';
+import { ALL_POWERUP_TYPES, POWERUP_MAX_LEVEL, POWERUP_UPGRADE_COSTS, type AllPowerupType, type PowerupLevel } from '../config/tuning/gameplay-powerups';
+
 
 /** 四型道具等级（只读形状；写入一律经本模块函数返回新对象）。 */
 export type PowerupLevels = Readonly<Record<AllPowerupType, PowerupLevel>>;

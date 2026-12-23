@@ -21,7 +21,9 @@
  */
 
 import type { BeadsGame } from '../game/beads-game';
-import { BOT_MAX_MOVES, BOT_STEP_INTERVAL_MS, BOT_STUCK_LIMIT, tierSecondsFor } from '../config/tuning';
+import { tierSecondsFor } from '../config/tuning/gameplay';
+import { BOT_MAX_MOVES, BOT_STEP_INTERVAL_MS, BOT_STUCK_LIMIT } from '../config/tuning/replay';
+
 import { applyBotCommand } from './apply';
 import { observeGame } from './observe';
 import { createBotPolicy } from './registry';

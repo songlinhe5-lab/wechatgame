@@ -10,8 +10,9 @@
  *
  * 返回 `'pass'` 时由 `BeadsGame` 继续相位分派（托盘 / 网格 / 面板）。
  */
-import { AUDIO_CLIP_UI_TAP } from '../../config/tuning.js';
-import type { PowerupType } from '../../config/tuning.js';
+import { AUDIO_CLIP_UI_TAP } from '../../config/tuning/audio.js';
+import type { PowerupType } from '../../config/tuning/gameplay-powerups.js';
+
 import type { BeadsPhase, GameMode } from '../state.js';
 import type { BoardCameraController } from './board-camera-controller.js';
 import { hitExpandButton, hitGear, hitLocateHintButton, hitPowerupCard } from './hit-test.js';

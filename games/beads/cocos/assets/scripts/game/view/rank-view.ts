@@ -20,11 +20,9 @@
  * 最小隐私面：主域拿不到明细），主域只留出列表区 `layout.list`。
  */
 import type { RenderModelBuilder } from '../../framework/index';
-import {
-    RANK_PANEL_GEO,
-    RANK_RULE_LINES,
-    UI_CONTAINER,
-} from '../config/tuning';
+import { UI_CONTAINER } from '../config/tuning/menu-shop-cat';
+import { RANK_PANEL_GEO, RANK_RULE_LINES } from '../config/tuning/rank-panel';
+
 import type { RankButton, RankPanelLayout, RankPanelView } from '../systems/rank-panel';
 import {
     RANK_BUTTON_BACK,

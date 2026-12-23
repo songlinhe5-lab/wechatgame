@@ -8,7 +8,8 @@
  * while PAUSED (ADR-0007 decision B).
  */
 
-import { TIMER_TICK, TIMER_URGENT_T } from '../config/tuning.js';
+import { TIMER_TICK, TIMER_URGENT_T } from '../config/tuning/gameplay-timer.js';
+
 
 export interface TimerTickResult {
   /** Display-granularity remaining (s) when a `timer:tick` should fire, else null. */

@@ -16,16 +16,10 @@
 
 import { createRngFromState, hashSeed } from '../../framework/index';
 import type { BeadsLevelRaw } from '../config/levels';
-import type { BeadsTuning } from '../config/tuning';
-import {
-  BOT_DEMO_FINISH_MARGIN_MS,
-  BOT_DEMO_PACE_SPREAD,
-  BOT_MAX_MOVES,
-  BOT_STEP_INTERVAL_MS,
-  REPLAY_DEMO_SEED_SALT,
-  REPLAY_FIXED_DT_MS,
-  tierSecondsFor,
-} from '../config/tuning';
+import type { BeadsTuning } from '../config/tuning/gameplay-scoring';
+import { tierSecondsFor } from '../config/tuning/gameplay';
+import { BOT_DEMO_FINISH_MARGIN_MS, BOT_DEMO_PACE_SPREAD, BOT_MAX_MOVES, BOT_STEP_INTERVAL_MS, REPLAY_DEMO_SEED_SALT, REPLAY_FIXED_DT_MS } from '../config/tuning/replay';
+
 import { BotDriver } from '../bot/driver';
 import { levelIdOf } from './level-hash';
 import { ReplayRecorder, type ReplayRecording } from './recorder';

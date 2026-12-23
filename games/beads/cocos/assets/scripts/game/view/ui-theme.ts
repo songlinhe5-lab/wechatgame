@@ -10,14 +10,11 @@
  * 菜单 overlay 侧 = 历史硬编黑（0,0,0）；洗色即 ux ①「RGB 零改动」违例。
  */
 import type { RenderModelBuilder } from '../../framework/index';
-import {
-    PANEL_SCRIM_ALPHA,
-    PANEL_SCRIM_RGB,
-    SETTINGS_SCRIM_ALPHA,
-    UI_CONTAINER,
-    UI_PRESS_SINK,
-    tierSecondsFor,
-} from '../config/tuning';
+import { tierSecondsFor } from '../config/tuning/gameplay';
+import { PANEL_SCRIM_ALPHA, PANEL_SCRIM_RGB, SETTINGS_SCRIM_ALPHA } from '../config/tuning/menu-clear';
+import { UI_CONTAINER } from '../config/tuning/menu-shop-cat';
+import { UI_PRESS_SINK } from '../config/tuning/menu-textures';
+
 import { withAlpha } from './palette';
 import type { BeadsPalette } from './palette';
 

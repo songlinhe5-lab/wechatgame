@@ -16,7 +16,8 @@
 
 import type { SlotState } from '../entities/tray';
 import type { CellState } from '../entities/grid';
-import type { BeadsTuning } from '../config/tuning';
+import type { BeadsTuning } from '../config/tuning/gameplay-scoring';
+
 import { createPlayShard, type PlaySnapshotFields } from './state/play';
 import { createPanelShard, type PanelSnapshotFields } from './state/panel';
 import { createMenuShard, type MenuSnapshotFields } from './state/menu';

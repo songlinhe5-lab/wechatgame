@@ -22,15 +22,11 @@
  * ⇒ **面板必须等按钮**，自动推进已删除（`LEVEL_CLEAR_DELAY_S` 随之退休）。
  */
 
-import {
-  CLEAR_BUTTON_WIDTHS,
-  CLEAR_CONTENT_BAND,
-  CLEAR_STAR_STEP_MS,
-  FLOW_COMBO_TIERS,
-  flowComboTierForStreak,
-  liveDesignHeight,
-  tierSecondsFor,
-} from '../config/tuning.js';
+import { FLOW_COMBO_TIERS, flowComboTierForStreak } from '../config/tuning/gameplay-scoring.js';
+import { tierSecondsFor } from '../config/tuning/gameplay.js';
+import { liveDesignHeight } from '../config/tuning/layout.js';
+import { CLEAR_BUTTON_WIDTHS, CLEAR_CONTENT_BAND, CLEAR_STAR_STEP_MS } from '../config/tuning/menu-clear.js';
+
 import { computeCustomRowDialogLayout, type DialogBox, type DialogLayout } from '../config/tuning/dialog.js';
 import type { GameMode } from '../game/state.js';
 import { rectContains, type PanelRect } from './pause-panel.js';

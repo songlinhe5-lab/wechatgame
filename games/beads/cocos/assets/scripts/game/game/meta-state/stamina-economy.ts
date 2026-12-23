@@ -5,20 +5,9 @@
  * getter 只读（L5）；每帧变更入口 = {@link refresh}。数值真源 §3.14；pure-refactor：与原实现逐行等价。
  */
 
-import {
-    CLEAR_COIN_REPLAY_BOSS,
-    CLEAR_COIN_REPLAY_CAPPED_BOSS,
-    CLEAR_COIN_REPLAY_CAPPED_NORMAL,
-    CLEAR_COIN_REPLAY_DAILY_CAP,
-    CLEAR_COIN_REPLAY_NORMAL,
-    HEART_AD_DAILY_LIMIT,
-    HEART_AD_GAIN,
-    HEART_PRICE_LADDER,
-    STAMINA_MAX,
-    STAMINA_REGEN_MIN_MS,
-    STAR_MAX,
-    firstClearCoinTable,
-} from '../../config/tuning';
+import { STAR_MAX } from '../../config/tuning/gameplay-scoring';
+import { CLEAR_COIN_REPLAY_BOSS, CLEAR_COIN_REPLAY_CAPPED_BOSS, CLEAR_COIN_REPLAY_CAPPED_NORMAL, CLEAR_COIN_REPLAY_DAILY_CAP, CLEAR_COIN_REPLAY_NORMAL, firstClearCoinTable, HEART_AD_DAILY_LIMIT, HEART_AD_GAIN, HEART_PRICE_LADDER, STAMINA_MAX, STAMINA_REGEN_MIN_MS } from '../../config/tuning/menu-meta';
+
 import type { BeadsMeta } from '../meta-save-schema';
 
 /** 结算发豆结果（§3.14 v1.81）：`reason` 是给玩家看的整句（结算面板直接消费），⛔ 前端不要自拼。 */

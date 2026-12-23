@@ -28,17 +28,8 @@
  * 随机性唯一来源 = 注入的 `Rng`（铁律 L4，禁 `Math.random`；§8-4 有架构守卫）。
  */
 
-import {
-  HOURGLASS_MAX_USES_PER_LEVEL,
-  POWERUP_FREE_USES,
-  POWERUP_TYPES,
-  RANDOM_RESTORE_COUNTS,
-  TRAY_RESTORE_BONUS_COUNTS,
-  WINDOW_RESTORE_SIDES,
-  type AllPowerupType,
-  type PowerupLevel,
-  type PowerupType,
-} from '../config/tuning.js';
+import { HOURGLASS_MAX_USES_PER_LEVEL, POWERUP_FREE_USES, POWERUP_TYPES, RANDOM_RESTORE_COUNTS, TRAY_RESTORE_BONUS_COUNTS, WINDOW_RESTORE_SIDES, type AllPowerupType, type PowerupLevel, type PowerupType } from '../config/tuning/gameplay-powerups.js';
+
 import type { Rng } from '@wxgame/framework';
 import { normalizePowerupLevel } from './powerup-upgrade.js';
 

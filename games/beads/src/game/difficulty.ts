@@ -15,14 +15,9 @@
  * 消费方：EP12-S6 陈列序 · `sync-levels-data.mjs` 门禁⑥（G6 生成期无退化）。
  */
 
-import {
-    DIFFICULTY,
-    DIFFICULTY_TIERS,
-    FLOW_CLOSE_DELTA_E_GATE,
-    FLOW_CLOSE_DELTA_E_HARD_FLOOR,
-    FLOW_CLOSE_DELTA_E_TIMING,
-    FLOW_TIER_TARGETS,
-} from '../config/tuning.js';
+import { DIFFICULTY_TIERS, FLOW_CLOSE_DELTA_E_GATE, FLOW_CLOSE_DELTA_E_HARD_FLOOR, FLOW_CLOSE_DELTA_E_TIMING, FLOW_TIER_TARGETS } from '../config/tuning/gameplay-tiers.js';
+import { DIFFICULTY } from '../config/tuning/gameplay.js';
+
 import { LEVELS_DATA, PALETTES } from '../config/data-facade.js';
 import { colorIndexOfChar } from '../config/bead-charset.js';
 import { boardStats } from './level-import.js';

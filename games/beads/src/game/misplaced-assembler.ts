@@ -31,13 +31,9 @@
  * 不构成环；判据 X1）。
  */
 
-import {
-  CYCLE_LEN_LONG,
-  CYCLE_LEN_MIXED,
-  CYCLE_LEN_SHORT,
-  MISPLACED_PAIRS_MAX,
-  MISPLACED_PAIRS_MIN,
-} from '../config/tuning.js';
+import { CYCLE_LEN_LONG, CYCLE_LEN_MIXED, CYCLE_LEN_SHORT } from '../config/tuning/gameplay-tiers.js';
+import { MISPLACED_PAIRS_MAX, MISPLACED_PAIRS_MIN } from '../config/tuning/gameplay-timer.js';
+
 import { colorIndexOfChar, isBeadCharsetChar } from '../config/bead-charset.js';
 import type { BeadGrid } from '../entities/grid.js';
 import type { Rng } from '@wxgame/framework';

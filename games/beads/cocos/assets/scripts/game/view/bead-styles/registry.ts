@@ -33,15 +33,8 @@
  *   `tests/bead-style-pool.test.ts::TC-STY-11` 腿 A 已从「无钮」**翻转**为「有钮 + 精确文案」。
  *   ⛔ 循环序真源是 config 的 id 注册序；新增风格须同时挂绘制器，钮与循环自动跟随。
  */
-import {
-  AMBER_BEESWAX_STYLE_ID,
-  CELADON_CRACKLE_STYLE_ID,
-  CERAMIC_GLAZE_STYLE_ID,
-  JELLY_STYLE_ID,
-  MATTE_STYLE_ID,
-  PEARL_STYLE_ID,
-  WOOD_LACQUER_STYLE_ID,
-} from '../../config/tuning';
+import { AMBER_BEESWAX_STYLE_ID, CELADON_CRACKLE_STYLE_ID, CERAMIC_GLAZE_STYLE_ID, JELLY_STYLE_ID, MATTE_STYLE_ID, PEARL_STYLE_ID, WOOD_LACQUER_STYLE_ID } from '../../config/tuning/bead-style';
+
 import { registeredStyleIds } from '../../config/bead-styles/registry';
 export { DEFAULT_BEAD_STYLE_ID, registeredStyleIds } from '../../config/bead-styles/registry';
 import { DIAGONAL_FACET } from './diagonal-facet';

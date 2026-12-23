@@ -7,11 +7,14 @@
  * 逐行等价搬移：事件与埋点载荷、RNG 消费序、守恒检查时序零变化。
  */
 import type { SaveManager } from '@wxgame/framework';
-import {
-  AUDIO_CLIP_UI_TAP, DESIGN_W, FLOW_COMBO_RETRIEVE_EXTEND_RATIO, LOCATE_HINT_RECT, PANORAMA_SHOW_DELTA,
-  PUZZLE_BAND, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, STAGE_BONUS_TIME, TRAY_COLS,
-  flowComboTierForStreak, flowComboWindowForTier, trayLayout, type BeadsTuning, type GridLayout,
-} from '../../config/tuning.js';
+import { AUDIO_CLIP_UI_TAP } from '../../config/tuning/audio.js';
+import { LOCATE_HINT_RECT, PANORAMA_SHOW_DELTA, type GridLayout } from '../../config/tuning/board-camera.js';
+import { TRAY_COLS, trayLayout } from '../../config/tuning/board-tray.js';
+import { FLOW_COMBO_RETRIEVE_EXTEND_RATIO, flowComboTierForStreak, flowComboWindowForTier, STAGE_BONUS_TIME, type BeadsTuning } from '../../config/tuning/gameplay-scoring.js';
+import { DESIGN_W, PUZZLE_BAND } from '../../config/tuning/layout.js';
+import { SELECT_LIFT_MS } from '../../config/tuning/motion-feedback.js';
+import { SMART_AUTO_SELECT_DELAY_MS } from '../../config/tuning/motion-flight.js';
+
 import type { BeadsLevelRaw } from '../../config/levels.js';
 import type { BeadGrid } from '../../entities/grid.js';
 import { collectMisplacedGroup } from '../../entities/grid.js';

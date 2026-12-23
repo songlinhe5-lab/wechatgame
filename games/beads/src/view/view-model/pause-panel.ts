@@ -8,7 +8,8 @@
  */
 
 import type { RenderModelBuilder } from '@wxgame/framework';
-import { PAUSE_BTN } from '../../config/tuning.js';
+import { PAUSE_BTN } from '../../config/tuning/menu-clear.js';
+
 import type { BeadsSnapshot } from '../../game/state.js';
 import { pausePanelLayout, type PanelButton } from '../../systems/pause-panel.js';
 import { mixWith, type BeadsPalette } from '../palette.js';

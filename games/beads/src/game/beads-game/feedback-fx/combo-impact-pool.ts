@@ -7,26 +7,9 @@
  * 飞钟到达与封箱 D2 清理经 `ComboImpactPoolHost` 反向触达。
  * 热路径零分配：所有定长池构造期一次预分配，逐帧只写值。
  */
-import {
-  BATCH_PULSE_BIG_MS,
-  BATCH_PULSE_MED_MS,
-  COLOR_COMPLETE_RING_MS,
-  COMBO_PULSE_MS,
-  COMBO_TOAST_LV1_MS,
-  COMBO_TOAST_LV2_MS,
-  COMBO_TOAST_LV3_MS,
-  COMBO_TOAST_LV4_MS,
-  COMBO_TOAST_POOL_MAX,
-  IMPACT_POOL_MAX,
-  IMPACT_RING_MS,
-  IMPACT_TIER_BIG_MIN,
-  IMPACT_TIER_MED_MIN,
-  NEIGHBOR_RIPPLE_DELAY_MS,
-  NEIGHBOR_RIPPLE_MS,
-  TIME_FLY_MS,
-  TIME_FLY_POOL_MAX,
-  TIMER_BOUNCE_MS,
-} from '../../../config/tuning.js';
+import { COMBO_PULSE_MS, COMBO_TOAST_LV1_MS, COMBO_TOAST_LV2_MS, COMBO_TOAST_LV3_MS, COMBO_TOAST_POOL_MAX } from '../../../config/tuning/motion-feedback.js';
+import { BATCH_PULSE_BIG_MS, BATCH_PULSE_MED_MS, COLOR_COMPLETE_RING_MS, COMBO_TOAST_LV4_MS, IMPACT_POOL_MAX, IMPACT_RING_MS, IMPACT_TIER_BIG_MIN, IMPACT_TIER_MED_MIN, NEIGHBOR_RIPPLE_DELAY_MS, NEIGHBOR_RIPPLE_MS, TIME_FLY_MS, TIME_FLY_POOL_MAX, TIMER_BOUNCE_MS } from '../../../config/tuning/motion-flight.js';
+
 
 // ───────────────────────────────── 类型（自宿主原样迁出） ─────────────────────────────────
 

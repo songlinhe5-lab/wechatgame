@@ -5,7 +5,8 @@
  * 口径：一次搬运命令里珠**只能移动**（盘→托 / 托→盘 / 盘→盘），任一侧凭空增减即写坏。
  * 采样缓冲为实例字段复用 ⇒ **命令边界零分配**（承热路径铁律；明细串只在失败分支拼）。
  */
-import { BEAD_COLOR_MAX } from '../../config/tuning.js';
+import { BEAD_COLOR_MAX } from '../../config/tuning/board-grid.js';
+
 import type { BeadGrid } from '../../entities/grid.js';
 import type { Tray } from '../../entities/tray.js';
 

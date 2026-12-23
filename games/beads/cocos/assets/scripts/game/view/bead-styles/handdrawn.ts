@@ -32,16 +32,8 @@
  * 热路径零分配（C2）：层对象、`points` 数组与四角中间表 = 模块级 scratch 原地改写；
  * 本模块无加载期预计算表依赖（四角基准 = 常量表只读）。⛔ L3 禁 cc。
  */
-import {
-    BEAD_CARD,
-    HANDDRAWN_CHAMFER,
-    HANDDRAWN_FACE_RATIO,
-    HANDDRAWN_OUTLINE_W,
-    HANDDRAWN_RING_RATIO,
-    HANDDRAWN_RING_W,
-    HANDDRAWN_STYLE_ID,
-    HANDDRAWN_WOBBLE,
-} from '../../config/tuning';
+import { BEAD_CARD, HANDDRAWN_CHAMFER, HANDDRAWN_FACE_RATIO, HANDDRAWN_OUTLINE_W, HANDDRAWN_RING_RATIO, HANDDRAWN_RING_W, HANDDRAWN_STYLE_ID, HANDDRAWN_WOBBLE } from '../../config/tuning/bead-style';
+
 import { endpointOf } from '../palette';
 import type {
     BeadStyle,

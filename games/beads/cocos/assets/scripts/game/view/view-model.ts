@@ -13,7 +13,8 @@
  */
 
 import type { RenderModelBuilder } from '../../framework/index';
-import { DESIGN_W, liveDesignHeight } from '../config/tuning';
+import { DESIGN_W, liveDesignHeight } from '../config/tuning/layout';
+
 import type { BeadsSnapshot } from '../game/state';
 import { COPY_TOKENS } from '../config/copy-tokens';
 import { withAlpha, type BeadInks, type BeadsPalette } from './palette';

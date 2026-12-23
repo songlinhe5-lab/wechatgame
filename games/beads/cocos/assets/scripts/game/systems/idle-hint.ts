@@ -23,13 +23,10 @@
  */
 import { collectMisplacedGroup, type BeadGrid } from '../entities/grid';
 import type { Tray } from '../entities/tray';
-import {
-  DESIGN_W,
-  IDLE_HINT_MAX_COLORS,
-  PUZZLE_BAND,
-  gridLayoutFor,
-  type GridLayout,
-} from '../config/tuning';
+import { gridLayoutFor, type GridLayout } from '../config/tuning/board-camera';
+import { DESIGN_W, PUZZLE_BAND } from '../config/tuning/layout';
+import { IDLE_HINT_MAX_COLORS } from '../config/tuning/motion-hint';
+
 
 /** 一条提示：盘面珠（`slot = -1`，带 `row/col`）或托盘代表（`row/col = -1`，带 `slot`）。 */
 export interface IdleHintPick {

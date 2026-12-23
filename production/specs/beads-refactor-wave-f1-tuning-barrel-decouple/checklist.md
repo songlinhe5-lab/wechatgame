@@ -3,31 +3,42 @@
 > 关联：`production/specs/beads-refactor-wave-f1-tuning-barrel-decouple/spec.md` ｜ `tasks.md` ｜ Task ID：`WXG-T-1410`
 
 ## 1. 契约与白名单
-- [ ] 全部修改落在 `spec.md §4` 白名单内（140 个签发 importer + 守卫两件 + 本包 tasks/checklist + 镜像 `.ts`）
-- [ ] `spec.md` 文首含「上下文读取预算声明」
-- [ ] 官方 `tuningBarrelFanIn.count ≤ 40` 且 `runtimeCount ≤ 40`；`beads-game.ts` 已退出 barrel
-- [ ] 未改任何测试；未删 `config/tuning.ts` barrel；未放宽 `fileRatchets`；未改 `BEADS_SLICE_*`
-- [ ] 留在剩余名额的 importer 已逐条登记路径与理由
-- [ ] 未触碰 `spec.md §5` Out of Scope
+- [x] 全部修改落在 `spec.md §4` 白名单内（140 个签发 importer + 守卫两件 + 本包 tasks/checklist + 镜像 `.ts`）
+- [x] `spec.md` 文首含「上下文读取预算声明」
+- [x] 官方 `tuningBarrelFanIn.count ≤ 40` 且 `runtimeCount ≤ 40`；`beads-game.ts` 已退出 barrel
+  - 实测（2026-12-24 施工 HEAD）：`count = 2`、`runtimeCount = 2`；`importers = [index.ts, view/play-page/draw-powerup-band.ts]`，宿主 L71/L73 两处 barrel 导入已改为 10 条 tuning 叶子直连。
+- [x] 未改任何测试；未删 `config/tuning.ts` barrel；未放宽 `fileRatchets`；未改 `BEADS_SLICE_*`
+- [x] 留在剩余名额的 importer 已逐条登记路径与理由
+  - `games/beads/src/index.ts`：`export * from './config/tuning.js'` 公共入口兼容门面，spec §3.2 规则 6 明示保留。
+  - `games/beads/src/view/play-page/draw-powerup-band.ts`：棘轮 498/500 行（headroom 2 行），barrel 一行直连需拆 7 个叶子文件（7 行，超出 headroom；tok 6513/7500 亦仅余 987）——按 spec §6 Scenario「边界」保留 barrel，⛔ 未放宽棘轮。
+- [x] 未触碰 `spec.md §5` Out of Scope
+
+### 符号 → 声明叶子文件对账表（SubTask 1.2 产物）
+- 解析法：TS AST 沿 barrel `export *` 链把每个被引符号解析到**声明它的叶子文件**（薄桶仅再导出时不作落点）；barrel 全量 952 符号中**零多处导出冲突**（spec §3.2 规则 2 通过，未触发停工）。
+- 改写终态接线 = **37 个叶子文件 / 584 个去重符号引用**；完整表可从仓内机械复现：
+  `grep -rn "config/tuning/[a-z-]*\.js'" games/beads/src --include='*.ts'`（每条 import 行即「符号 → 叶子」记录）。
+- 叶子分布（叶子 → 被用符号数）：audio 35｜bead-style 47｜board 6｜board-camera 14｜board-grid 9｜board-tray 16｜daily-challenge 10｜dialog 16｜gallery 3｜gameplay 7｜gameplay-powerups 31｜gameplay-scoring 31｜gameplay-tiers 9｜gameplay-timer 16｜layout 17｜level-detail 5｜level-select 2｜menu 3｜menu-clear 19｜menu-meta 21｜menu-shop-cat 26｜menu-showcase 9｜menu-textures 4｜menu-wall 19｜motion-feedback 27｜motion-flight 72｜motion-hint 30｜motion-solver 14｜motion-wave 30｜poster 9｜powerup-layout 2｜rank-panel 2｜replay 11｜replay-ui 6｜signin-panel 1｜timeout-panel 2｜visual 3。
+- 特殊形态处置：`effects-dispatch.ts` / `beads-shell.ts` 的花括号内注释行随符号迁入对应叶子行（人工改写，注释零丢失）；其余 136 文件由幂等脚本改写。
 
 ## 2. 工程红线（L1–L5 与微信小游戏性能）
-- [ ] L1：未手工编辑 `.scene` / `.prefab` / `.meta`
-- [ ] L2/L3：无新增 `cc` / DOM / `wx` 依赖
-- [ ] L4/L5：未使用 `Math.random()`；未改渲染状态所有权
-- [ ] 只改 import，无逻辑/数值漂移；无新增替代 barrel
+- [x] L1：未手工编辑 `.scene` / `.prefab` / `.meta`（`git status` 复核：`.meta` 改动数 = 0）
+- [x] L2/L3：无新增 `cc` / DOM / `wx` 依赖
+- [x] L4/L5：未使用 `Math.random()`；未改渲染状态所有权
+- [x] 只改 import，无逻辑/数值漂移；无新增替代 barrel
+  - 证据：`git diff -U0 -- games/beads/src` 全部 hunk 起始行 ≤ 40（文件头部 import 区）；净 −334 行（多行 barrel 折成单行叶子直连）。
 
 ## 3. 测试覆盖与自动化门禁
-- [ ] 零改测试；既有 vitest 全绿（无跳过/假绿）
-- [ ] `pnpm run typecheck` 通过
-- [ ] `pnpm run check:arch` 与 `pnpm run check:es5spread` 通过
-- [ ] `pnpm run check:arch:selftest`：`FAIL = 0`，`7/10/42` 精确相等，且 `tuningBarrelMaxFanIn === 40`
-- [ ] `pnpm run check:frozen-values`、`pnpm run check:links`、`pnpm run check:tasks` 通过
-- [ ] `pnpm run framework:sync:check` 通过
-- [ ] `pnpm run verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**（`beads-game.ts` 仍留拆分候选属预期）
+- [x] 零改测试；既有 vitest 全绿（无跳过/假绿）
+- [x] `pnpm run typecheck` 通过
+- [x] `pnpm run check:arch` 与 `pnpm run check:es5spread` 通过
+- [x] `pnpm run check:arch:selftest`：`FAIL = 0`，`7/10/42` 精确相等，且 `tuningBarrelMaxFanIn === 40`（PASS=85→**89**，新增 R-9 四条口径用例）
+- [x] `pnpm run check:frozen-values`、`pnpm run check:links`、`pnpm run check:tasks` 通过
+- [x] `pnpm run framework:sync:check` 通过
+- [x] `pnpm run verify` **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**（`beads-game.ts` 仍留拆分候选属预期）
 
 ## 4. 视觉 / 金样本 / 框架镜像（如涉及）
-- [ ] 已执行 `pnpm run framework:sync`，镜像仅为 `.ts`，无 `.meta`
-- [ ] 未改 UI 几何/颜色；`ui-golden` 若被全量门禁覆盖则须零漂移
+- [x] 已执行 `pnpm run framework:sync`，镜像仅为 `.ts`（138 个），无 `.meta`
+- [x] 未改 UI 几何/颜色；`ui-golden` 零漂移（由全量门禁 `test` / `harness:smoke` 覆盖，全绿）
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
 - [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1410` 完成状态与实测摘要

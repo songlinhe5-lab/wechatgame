@@ -6,7 +6,9 @@
  */
 import { SaveManager, type GameServices, type DrawCostReading, type OpenDataProvider } from '@wxgame/framework';
 import { validateBeadsLevel, type BeadsLevelRaw } from '../../config/levels.js';
-import { menuAnchors, liveDesignHeight } from '../../config/tuning.js';
+import { liveDesignHeight } from '../../config/tuning/layout.js';
+import { menuAnchors } from '../../config/tuning/menu-wall.js';
+
 import { dbgChipAt, perfPanelHit, PERF_UI_REFRESH_FRAMES } from '../../config/perf-panel.js';
 import { DBG_CHIP_BITS } from '../../config/debug-flags.js';
 import {

@@ -14,12 +14,8 @@ import {
   type GameServices,
   type ShareOptions,
 } from '@wxgame/framework';
-import {
-  POSTER_H,
-  POSTER_SHARE_TITLE_MAX,
-  POSTER_W,
-  SHARE_IMAGE_REL,
-} from '../config/tuning.js';
+import { POSTER_H, POSTER_SHARE_TITLE_MAX, POSTER_W, SHARE_IMAGE_REL } from '../config/tuning/poster.js';
+
 import { COPY_TOKENS } from '../config/copy-tokens.js';
 import { buildPosterRenderModel, posterArtName, type PosterCardModel } from '../view/poster-view.js';
 import { formatDurationMmSs } from '../view/gallery-view.js';

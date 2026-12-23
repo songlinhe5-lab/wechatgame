@@ -5,15 +5,9 @@
  * pure-refactor：逻辑与原实现逐行等价。
  */
 
-import {
-    CRAFT_STAMPS,
-    STAMP_CRAFTSMAN_THRESHOLD,
-    STAMP_DISCOUNT_TICKET_MAX,
-    DAILY_PREP_TASK_COUNT,
-    DAILY_PREP_WEEKLY_TARGET,
-    DAILY_PREP_WEEKLY_CHEST_COINS,
-    type DailyPrepTaskKind,
-} from '../../config/tuning.js';
+import { CRAFT_STAMPS, DAILY_PREP_TASK_COUNT, DAILY_PREP_WEEKLY_CHEST_COINS, DAILY_PREP_WEEKLY_TARGET, type DailyPrepTaskKind } from '../../config/tuning/daily-challenge.js';
+import { STAMP_CRAFTSMAN_THRESHOLD, STAMP_DISCOUNT_TICKET_MAX } from '../../config/tuning/menu-shop-cat.js';
+
 import {
     buildDailyPrepViewData,
     buildStampsViewData,

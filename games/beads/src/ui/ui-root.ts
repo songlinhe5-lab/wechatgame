@@ -10,7 +10,8 @@
  */
 import { Navigator, UI_DEBUG_SCOPE_ID, clamp01, type Route } from '@wxgame/framework';
 import type { RenderModelBuilder } from '@wxgame/framework';
-import { DESIGN_W, liveDesignHeight } from '../config/tuning.js';
+import { DESIGN_W, liveDesignHeight } from '../config/tuning/layout.js';
+
 import { drawPerfOverlay } from '../view/debug-layer.js';
 import { drawToast } from '../view/toast-view.js';
 import { UI_SCRIM, scrimFill, type UiScrimRgb } from '../view/ui-theme.js';

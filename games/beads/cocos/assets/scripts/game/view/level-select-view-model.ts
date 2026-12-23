@@ -12,7 +12,8 @@ import type { ModalPhase } from '../../framework/index';
 import type { BeadsLevelRaw } from '../config/data-contract';
 import { COPY_TOKENS } from '../config/copy-tokens';
 import { DEFAULT_BEAD_STYLE_ID } from '../config/bead-styles/registry';
-import { BEAD_SIZE_DEFAULT, type BeadSizeKind } from '../config/tuning';
+import { BEAD_SIZE_DEFAULT, type BeadSizeKind } from '../config/tuning/bead-style';
+
 import type { Box, MetaButton, MetaViewData } from './meta-types';
 import { levelDetailPlate } from './meta-layout';
 import { pressOffset } from './ui-theme';

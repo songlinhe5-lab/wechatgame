@@ -10,7 +10,8 @@
  */
 import type { BeadsSnapshot } from '../game/state.js';
 import type { ModalPhase } from '@wxgame/framework';
-import { reviveBonusFor } from '../config/tuning.js';
+import { reviveBonusFor } from '../config/tuning/gameplay-timer.js';
+
 import {
     FAIL_CALM_BTN_HINT,
     FAIL_CONFIRM_NO,

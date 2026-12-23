@@ -16,10 +16,8 @@
  * 同比换算。逐机位移只动牌框，内容不撕裂。
  */
 import type { RenderModelBuilder } from '../../framework/index';
-import {
-    TIMEOUT_GEO,
-    TIMEOUT_TEXTURES,
-} from '../config/tuning';
+import { TIMEOUT_GEO, TIMEOUT_TEXTURES } from '../config/tuning/timeout-panel';
+
 import { computeDialogLayout, drawDialogTemplate, type DialogBox, type MutableDialogButtonSpec } from './dialog-template';
 import { STAR_GOLD, withAlpha, type BeadsPalette } from './palette';
 import { UI_FONT, bodyFont } from './ui-theme';

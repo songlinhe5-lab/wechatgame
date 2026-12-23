@@ -10,12 +10,14 @@ import {
   type OpenDataProvider, type RankBoard,
 } from '../../../framework/index';
 import { BEADS_AD_PLACEMENTS } from '../../config/ad-placements';
-import {
-  AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_EXHAUSTED_HINT, AUDIO_CLIP_REJECT,
-  AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_UI_TAP, DESIGN_H, isBossLevelId,
-  POWERUP_BUY_DENIED_HINT, REVIVE_MAX_PER_LEVEL, arcRangeOfLevel, reviveBonusFor,
-  type AllPowerupType, type GridLayout, type PowerupLevel, type PowerupType,
-} from '../../config/tuning';
+import { AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_UI_TAP } from '../../config/tuning/audio';
+import type { GridLayout } from '../../config/tuning/board-camera';
+import { POWERUP_BUY_DENIED_HINT, type AllPowerupType, type PowerupLevel, type PowerupType } from '../../config/tuning/gameplay-powerups';
+import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_EXHAUSTED_HINT } from '../../config/tuning/gameplay-scoring';
+import { REVIVE_MAX_PER_LEVEL, reviveBonusFor } from '../../config/tuning/gameplay-timer';
+import { DESIGN_H } from '../../config/tuning/layout';
+import { arcRangeOfLevel, isBossLevelId } from '../../config/tuning/menu-wall';
+
 import { levelIdOf, type BeadsLevelRaw } from '../../config/levels';
 import type { BeadGrid } from '../../entities/grid';
 import { hitClearPanel } from '../../systems/clear-panel';

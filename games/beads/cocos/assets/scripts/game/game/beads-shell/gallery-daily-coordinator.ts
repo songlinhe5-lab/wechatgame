@@ -5,7 +5,10 @@
  * pure-refactor：零行为变化 / 零视觉变化 / 零存档变更。
  */
 import type { GameServices } from '../../../framework/index';
-import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, FACET4_STYLE_ID, SHOP_CAT_DEFAULT_STYLE_SET, STAR_MAX, beadStyleLabel } from '../../config/tuning';
+import { beadStyleLabel, FACET4_STYLE_ID } from '../../config/tuning/bead-style';
+import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, STAR_MAX } from '../../config/tuning/gameplay-scoring';
+import { SHOP_CAT_DEFAULT_STYLE_SET } from '../../config/tuning/menu-shop-cat';
+
 import { ARCS, OPEN_ARCS } from '../../config/arcs';
 import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../../config/ad-placements';
 import { parseDateKeyYmd, pickDailyLevelIndex, evaluateStampUnlockIds, type StampEvalFacts } from '../../systems/daily-challenge';

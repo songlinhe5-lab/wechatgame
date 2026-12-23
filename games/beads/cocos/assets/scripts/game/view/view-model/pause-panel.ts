@@ -8,7 +8,8 @@
  */
 
 import type { RenderModelBuilder } from '../../../framework/index';
-import { PAUSE_BTN } from '../../config/tuning';
+import { PAUSE_BTN } from '../../config/tuning/menu-clear';
+
 import type { BeadsSnapshot } from '../../game/state';
 import { pausePanelLayout, type PanelButton } from '../../systems/pause-panel';
 import { mixWith, type BeadsPalette } from '../palette';

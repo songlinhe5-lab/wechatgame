@@ -7,10 +7,11 @@
  */
 import { type GameServices } from '../../../framework/index';
 import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../../config/ad-placements';
-import {
-  AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_EXHAUSTED_HINT, calmSecondsFor,
-  REVIVE_MAX_PER_LEVEL, TRAY_BASE_SLOTS, TRAY_COLS,
-} from '../../config/tuning';
+import { TRAY_BASE_SLOTS, TRAY_COLS } from '../../config/tuning/board-tray';
+import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_EXHAUSTED_HINT } from '../../config/tuning/gameplay-scoring';
+import { REVIVE_MAX_PER_LEVEL } from '../../config/tuning/gameplay-timer';
+import { calmSecondsFor } from '../../config/tuning/gameplay';
+
 import { levelIdOf, type BeadsLevelRaw } from '../../config/levels';
 import type { Tray } from '../../entities/tray';
 import type { GameTimer } from '../../systems/timer';

@@ -4,7 +4,8 @@
  */
 
 import type { ModalPhase } from '@wxgame/framework';
-import { ASSIST_AD_DAILY_LIMIT } from '../../config/tuning.js';
+import { ASSIST_AD_DAILY_LIMIT } from '../../config/tuning/gameplay-timer.js';
+
 import type { BeadsLevelRaw } from '../../config/data-contract.js';
 import { CLOSED_RANK_VIEW, type RankPanelView } from '../../systems/rank-panel.js';
 

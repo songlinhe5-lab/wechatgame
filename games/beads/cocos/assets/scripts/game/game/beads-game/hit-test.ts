@@ -8,22 +8,14 @@
  * ⚠ `_hitUiControl`（抬起提交门的按下腿）与 `_routeTap`（路由分派）必须共用这里的同一批
  * 函数，否则「按下判 A、抬起判 B」会造成热区漂移。
  */
-import {
-  ALL_POWERUP_TYPES,
-  DESIGN_H,
-  GEAR_HIT_SIZE,
-  LOCATE_HINT_HIT_RECT,
-  MENU_PLACEMENT,
-  MENU_TOPBAR_X,
-  POWERUP_TYPES,
-  TOUCH_MIN,
-  TRAY_COLS,
-  expandButtonLayout,
-  powerupCardRects,
-  trayLayout,
-  type AllPowerupType,
-  type PowerupType,
-} from '../../config/tuning';
+import { LOCATE_HINT_HIT_RECT } from '../../config/tuning/board-camera';
+import { expandButtonLayout, TOUCH_MIN, TRAY_COLS, trayLayout } from '../../config/tuning/board-tray';
+import { ALL_POWERUP_TYPES, POWERUP_TYPES, type AllPowerupType, type PowerupType } from '../../config/tuning/gameplay-powerups';
+import { DESIGN_H, MENU_TOPBAR_X } from '../../config/tuning/layout';
+import { GEAR_HIT_SIZE } from '../../config/tuning/menu-clear';
+import { MENU_PLACEMENT } from '../../config/tuning/menu-showcase';
+import { powerupCardRects } from '../../config/tuning/powerup-layout';
+
 
 /**
  * 齿轮热区：与主界面左上角设置钮位置规则一致（`MENU_TOPBAR_X.settings = 14`，

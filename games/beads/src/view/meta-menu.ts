@@ -3,9 +3,15 @@
  * 几何一律取自 `meta-layout.ts` 的锚定档，控件画法取自 `meta-widgets.ts` ⇒ 页面只编排、不另算。
  */
 
-import { DESIGN_H, DESIGN_W, type MenuAnchors, MENU_BAR_BAKED_LABEL_INSET, MENU_FULLSTAR_FRAME, MENU_LOCKED_ICON, MENU_MOUNT, MENU_PLACEMENT, MENU_PLATE_PILL, MENU_SIGNIN_DOT_R, MENU_TEXTURES, MENU_TOPBAR_ICON_D, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_X, MENU_V2_BG_EXPAND, MENU_V2_BG_H,
-    SIGN_BEAD_PITCH, menuBackdropTopPad, SIGN_MATRIX_N, TOUCH_MIN, UI_CONTAINER, WALL_SLOT_DASH, WALL_SLOT_DASH_GAP,
-    type BeadSizeKind } from '../config/tuning.js';
+import type { BeadSizeKind } from '../config/tuning/bead-style.js';
+import { TOUCH_MIN } from '../config/tuning/board-tray.js';
+import { DESIGN_H, DESIGN_W, MENU_SIGNIN_DOT_R, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_X } from '../config/tuning/layout.js';
+import { MENU_FULLSTAR_FRAME, MENU_LOCKED_ICON } from '../config/tuning/menu-meta.js';
+import { UI_CONTAINER } from '../config/tuning/menu-shop-cat.js';
+import { MENU_BAR_BAKED_LABEL_INSET, MENU_MOUNT, MENU_PLACEMENT, MENU_PLATE_PILL, MENU_TOPBAR_ICON_D, MENU_V2_BG_EXPAND, MENU_V2_BG_H, menuBackdropTopPad } from '../config/tuning/menu-showcase.js';
+import { MENU_TEXTURES } from '../config/tuning/menu-textures.js';
+import { SIGN_BEAD_PITCH, SIGN_MATRIX_N, WALL_SLOT_DASH, WALL_SLOT_DASH_GAP, type MenuAnchors } from '../config/tuning/menu-wall.js';
+
 import { COPY_TOKENS } from '../config/copy-tokens.js';
 import { ARC_COMING_SOON } from '../config/arcs.js';
 import { plateFade } from '../config/menu-carousel.js';

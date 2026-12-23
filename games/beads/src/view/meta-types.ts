@@ -7,7 +7,11 @@
  * `meta-levels-page.ts`，装配门面 = `meta-view.ts`。
  */
 
-import { type AllPowerupType, type BeadSizeKind, type MenuAnchors, type ShopCatStyleSet } from '../config/tuning.js';
+import type { BeadSizeKind } from '../config/tuning/bead-style.js';
+import type { AllPowerupType } from '../config/tuning/gameplay-powerups.js';
+import type { ShopCatStyleSet } from '../config/tuning/menu-shop-cat.js';
+import type { MenuAnchors } from '../config/tuning/menu-wall.js';
+
 import type { ModalPhase } from '@wxgame/framework';
 import { type BeadsLevelRaw } from '../config/data-contract.js';
 import type { RankPanelView } from '../systems/rank-panel.js';

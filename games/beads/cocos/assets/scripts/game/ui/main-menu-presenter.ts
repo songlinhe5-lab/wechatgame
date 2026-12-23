@@ -12,7 +12,8 @@
  */
 import { ARC_OPEN_MAX } from '../config/arcs';
 import { carouselDamp, carouselPage } from '../config/menu-carousel';
-import { MENU_CAROUSEL, MENU_V2 } from '../config/tuning';
+import { MENU_CAROUSEL, MENU_V2 } from '../config/tuning/menu-meta';
+
 
 /** 玻璃松手结果：`open` = 点按（壳去开选关）；`page` = 已启动翻页 / 回弹；`none` = 空橱窗零事件。 */
 export type GlassRelease = 'open' | 'page' | 'none';

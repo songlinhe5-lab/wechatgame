@@ -26,7 +26,8 @@
  * `total === 0`（⛔ 造 `0/0` 只读字段）。
  */
 
-import { STAR_MAX } from '../config/tuning.js';
+import { STAR_MAX } from '../config/tuning/gameplay-scoring.js';
+
 
 /** 门票归约出参（调用方持有并复用；字段含义见 {@link arcTicket}）。 */
 export interface ArcTicketResult {

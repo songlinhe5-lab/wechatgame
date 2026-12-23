@@ -5,10 +5,12 @@
  * `R-1-child-to-host`、零同级互引）。pure-refactor：零行为/视觉/存档变更。
  */
 import { LOW_MEMORY_BAKE_BUDGET_BYTES, type FeatureRegistry, type GameServices } from '../../../framework/index';
-import {
-    AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, AUDIO_CLIP_BGM, STAR_MAX, STAMINA_START_COST,
-    isBossLevelId, menuAnchors, setLiveDesignHeight,
-} from '../../config/tuning';
+import { AUDIO_CLIP_BGM } from '../../config/tuning/audio';
+import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, STAR_MAX } from '../../config/tuning/gameplay-scoring';
+import { setLiveDesignHeight } from '../../config/tuning/layout';
+import { STAMINA_START_COST } from '../../config/tuning/menu-meta';
+import { isBossLevelId, menuAnchors } from '../../config/tuning/menu-wall';
+
 import { BEADS_AD_PLACEMENTS } from '../../config/ad-placements';
 import { emitIaaFunnel, type InterstitialPacer } from '../beads-game/effects-dispatch';
 import { arcIndexOfLevel, type MenuProjection } from '../beads-game/menu-projection';

@@ -5,10 +5,11 @@
  * pure-refactor：零行为变化 / 零视觉变化 / 零存档变更。
  */
 import type { GameServices } from '../../../framework/index';
-import {
-    AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, AUDIO_CLIP_BGM, STAMINA_START_COST,
-    powerupBuyPrice, type PowerupType,
-} from '../../config/tuning';
+import { AUDIO_CLIP_BGM } from '../../config/tuning/audio';
+import { powerupBuyPrice, type PowerupType } from '../../config/tuning/gameplay-powerups';
+import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS } from '../../config/tuning/gameplay-scoring';
+import { STAMINA_START_COST } from '../../config/tuning/menu-meta';
+
 import { ARCS } from '../../config/arcs';
 import { BEADS_AD_PLACEMENTS, BEADS_INTERSTITIAL_PLACEMENTS, isPlacementAdUsable } from '../../config/ad-placements';
 import {

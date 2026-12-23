@@ -5,28 +5,16 @@
  * 热路径零分配、零裸 hex（色值走 palette / token / withAlpha）；命令流与 Base 逐字节等价。
  */
 import { nineSliceFx, type RenderModelBuilder } from '../../../framework/index';
-import {
-    ASSIST_BADGE,
-    DANGER_PULSE_MS,
-    DESIGN_H,
-    DESIGN_W,
-    LOCATE_HINT_RECT,
-    MENU_PLACEMENT,
-    MENU_TEXTURES,
-    MENU_TOPBAR_ICON_D,
-    MENU_TOPBAR_VISUAL_D,
-    MENU_TOPBAR_X,
-    PANORAMA_RECT,
-    PUZZLE_BAND,
-    SAFE_EDGE_MARGIN,
-    TIMER_BOUNCE_SCALE_MAX,
-    TIMER_CAPSULE,
-    TIMER_CAPSULE_SHADOW_DY,
-    TOUCH_MIN,
-    UI_CONTAINER,
-    ZOOM_CONTROLS_VISIBLE,
-    zoomControlLayout,
-} from '../../config/tuning';
+import { LOCATE_HINT_RECT, PANORAMA_RECT, ZOOM_CONTROLS_VISIBLE, zoomControlLayout } from '../../config/tuning/board-camera';
+import { TOUCH_MIN } from '../../config/tuning/board-tray';
+import { DESIGN_H, DESIGN_W, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_X, PUZZLE_BAND, SAFE_EDGE_MARGIN } from '../../config/tuning/layout';
+import { TIMER_CAPSULE, TIMER_CAPSULE_SHADOW_DY, UI_CONTAINER } from '../../config/tuning/menu-shop-cat';
+import { MENU_PLACEMENT, MENU_TOPBAR_ICON_D } from '../../config/tuning/menu-showcase';
+import { MENU_TEXTURES } from '../../config/tuning/menu-textures';
+import { TIMER_BOUNCE_SCALE_MAX } from '../../config/tuning/motion-flight';
+import { DANGER_PULSE_MS } from '../../config/tuning/motion-hint';
+import { ASSIST_BADGE } from '../../config/tuning/replay-ui';
+
 import type { BeadsSnapshot } from '../../game/state';
 import { DIALOG_CONTENT_TEXTURES } from '../../config/tuning/dialog';
 import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../config/wood-palette';

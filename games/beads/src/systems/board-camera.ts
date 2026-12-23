@@ -25,20 +25,11 @@
  *    过操作心）；[七续裁 v1.69] Y 操作边界 = 「菜单下 ~ 托盘上」（非盘带沿），上下限不对称；
  *    X 仍整幅对称。至少半盘恒在操作区内 ⇒ 不丢盘）
  */
-import {
-  DESIGN_W,
-  PUZZLE_BAND,
-  BEAD_PITCH,
-  BEAD_GAP,
-  TRAY_PANEL_WIDTH,
-  CAMERA_ZOOM_MIN,
-  CAMERA_ZOOM_MAX,
-  IDENTITY_CAMERA,
-  gridLayoutFor,
-  hitGridCell,
-  liveDesignHeight,
-  type BoardCamera,
-} from '../config/tuning.js';
+import { CAMERA_ZOOM_MAX, CAMERA_ZOOM_MIN, gridLayoutFor, hitGridCell, IDENTITY_CAMERA, type BoardCamera } from '../config/tuning/board-camera.js';
+import { BEAD_GAP, BEAD_PITCH } from '../config/tuning/board-grid.js';
+import { TRAY_PANEL_WIDTH } from '../config/tuning/board-tray.js';
+import { DESIGN_W, liveDesignHeight, PUZZLE_BAND } from '../config/tuning/layout.js';
+
 
 /**
  * 拖动/缩放的**可见窗口**（设计 px）：横向 = 屏宽整幅；纵向 = 屏高整幅

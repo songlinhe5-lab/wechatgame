@@ -13,9 +13,8 @@
  * `btn_confirm_label` / `btn_cancel_label`）。
  */
 
-import {
-  liveDesignHeight,
-} from '../config/tuning';
+import { liveDesignHeight } from '../config/tuning/layout';
+
 import { computeDialogLayout, type DialogBox } from '../config/tuning/dialog';
 
 /** 弹窗可请求的动作：看视频 / 豆子购买 / 右上叉取消。 */

@@ -6,7 +6,9 @@
  * 纯绘制、无状态、零分配（模块级常量）。
  */
 import { nineSliceFx, nineSliceGrayFx, type RenderModelBuilder } from '../../framework/index';
-import { MENU_TEXTURES, SHOP_CAT_TEXTURES, UI_CONTAINER, type ShopCatStyleSet } from '../config/tuning';
+import { SHOP_CAT_TEXTURES, UI_CONTAINER, type ShopCatStyleSet } from '../config/tuning/menu-shop-cat';
+import { MENU_TEXTURES } from '../config/tuning/menu-textures';
+
 import { WOOD_CONTROL_INK } from '../config/wood-palette';
 import { menuBitmapReady } from './bitmap-ready';
 import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame';

@@ -14,15 +14,8 @@
  * 本模块只定义形状与规则（快照/存档层直接复用 {@link PowerupWeeklyGrantEntry}）。
  */
 
-import {
-  ALL_POWERUP_TYPES,
-  POWERUP_INV_CAP_PER_TYPE,
-  POWERUP_INV_CAP_TOTAL,
-  POWERUP_OVERFLOW_CONVERT_COINS,
-  POWERUP_WEEKLY_BUDGET_COINS,
-  powerupBuyPrice,
-  type AllPowerupType,
-} from '../config/tuning.js';
+import { ALL_POWERUP_TYPES, POWERUP_INV_CAP_PER_TYPE, POWERUP_INV_CAP_TOTAL, POWERUP_OVERFLOW_CONVERT_COINS, POWERUP_WEEKLY_BUDGET_COINS, powerupBuyPrice, type AllPowerupType } from '../config/tuning/gameplay-powerups.js';
+
 
 /** 各型持有件数（只读快照形状；写入一律经本模块函数返回新对象）。 */
 export type PowerupInventory = Readonly<Record<AllPowerupType, number>>;

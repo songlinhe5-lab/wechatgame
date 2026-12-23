@@ -14,24 +14,13 @@
  */
 
 import type { SaveDocument } from '@wxgame/framework';
-import {
-    STAMINA_MAX,
-    HEART_AD_GAIN,
-    HEART_AD_DAILY_LIMIT,
-    SETTLE_SCORE_MAX,
-    CLEAR_DOUBLE_AD_DAILY_LIMIT,
-    MATERIAL_TRIAL_AD_DAILY_LIMIT,
-    ASSIST_AD_DAILY_LIMIT,
-    SHOP_CAT_STYLE_SETS,
-    SHOP_CAT_DEFAULT_STYLE_SET,
-    CRAFT_STAMPS,
-    DAILY_PREP_WEEKLY_TARGET,
-    ALL_POWERUP_TYPES,
-    STAMP_DISCOUNT_TICKET_MAX,
-    type AllPowerupType,
-    type PowerupLevel,
-    type ShopCatStyleSet,
-} from '../config/tuning.js';
+import { CRAFT_STAMPS, DAILY_PREP_WEEKLY_TARGET } from '../config/tuning/daily-challenge.js';
+import { ALL_POWERUP_TYPES, type AllPowerupType, type PowerupLevel } from '../config/tuning/gameplay-powerups.js';
+import { SETTLE_SCORE_MAX } from '../config/tuning/gameplay-scoring.js';
+import { ASSIST_AD_DAILY_LIMIT, CLEAR_DOUBLE_AD_DAILY_LIMIT, MATERIAL_TRIAL_AD_DAILY_LIMIT } from '../config/tuning/gameplay-timer.js';
+import { HEART_AD_DAILY_LIMIT, HEART_AD_GAIN, STAMINA_MAX } from '../config/tuning/menu-meta.js';
+import { SHOP_CAT_DEFAULT_STYLE_SET, SHOP_CAT_STYLE_SETS, STAMP_DISCOUNT_TICKET_MAX, type ShopCatStyleSet } from '../config/tuning/menu-shop-cat.js';
+
 import {
     defaultPowerupInventory,
     normalizePowerupInventory,

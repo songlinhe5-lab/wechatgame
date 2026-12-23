@@ -5,8 +5,17 @@
  * 保留 `drawTray` → `drawExpandButton` 源码函数声明锚点（ux03 守卫）；热路径零分配、零裸 hex。
  */
 import { nineSliceFx, type RenderModelBuilder } from '@wxgame/framework';
-import { MENU_TEXTURES } from '../../config/tuning.js';
-import { AD_HINT_TEXT_Y, BEAD_CELL, BEAD_DRAW_INSET, BEAD_DRAW_INSET_SMALL, BEAD_SIZE_SMALL, DESIGN_W, EXPAND_BTN_GLYPH_EDGE, EXPAND_BTN_LABEL, EXPAND_BTN_LABEL_W, EXPAND_BTN_RADIUS, EXPAND_FREE_BTN_LABEL, GROUP_LAND_DROP_PX, SELECT_LIFT_ANGLE, SELECT_LIFT_PX, TRAY_COLS, TRAY_DOT_ALPHA_MAX, TRAY_DOT_ALPHA_STATIC, TRAY_DOT_RADIUS_PX, TRAY_FULL_PULSE_MS, TRAY_SLOT, UI_CONTAINER, expandButtonLayout, trayLayout, trayPreviewFits } from '../../config/tuning.js';
+import { BEAD_SIZE_SMALL } from '../../config/tuning/bead-style.js';
+import { BEAD_CELL } from '../../config/tuning/board-grid.js';
+import { AD_HINT_TEXT_Y, EXPAND_BTN_GLYPH_EDGE, EXPAND_BTN_LABEL, EXPAND_BTN_LABEL_W, EXPAND_BTN_RADIUS, EXPAND_FREE_BTN_LABEL, expandButtonLayout, TRAY_COLS, TRAY_SLOT, trayLayout, trayPreviewFits } from '../../config/tuning/board-tray.js';
+import { DESIGN_W } from '../../config/tuning/layout.js';
+import { UI_CONTAINER } from '../../config/tuning/menu-shop-cat.js';
+import { MENU_TEXTURES } from '../../config/tuning/menu-textures.js';
+import { SELECT_LIFT_ANGLE, SELECT_LIFT_PX } from '../../config/tuning/motion-feedback.js';
+import { TRAY_DOT_ALPHA_MAX, TRAY_DOT_ALPHA_STATIC, TRAY_DOT_RADIUS_PX, TRAY_FULL_PULSE_MS } from '../../config/tuning/motion-hint.js';
+import { GROUP_LAND_DROP_PX } from '../../config/tuning/motion-solver.js';
+import { BEAD_DRAW_INSET, BEAD_DRAW_INSET_SMALL } from '../../config/tuning/visual.js';
+
 import type { BeadsSnapshot } from '../../game/state.js';
 import { DIALOG_CONTENT_TEXTURES } from '../../config/tuning/dialog.js';
 import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../config/wood-palette.js';

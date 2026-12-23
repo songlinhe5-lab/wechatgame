@@ -8,7 +8,8 @@
  * ⚠ 音效口径与拆分前逐字一致：冲刺结算 / 结算面板 / 完成面板 / 失败面板由本类先播 `UI_TAP`；
  * PAUSED 的面板动作由 `BeadsGame._applyPanelAction` 自行播放（本类不重复播）。
  */
-import { AUDIO_CLIP_UI_TAP } from '../../config/tuning';
+import { AUDIO_CLIP_UI_TAP } from '../../config/tuning/audio';
+
 import { hitFailConfirm, hitFailPanel } from '../../systems/fail-panel';
 import type { ClearPanel, ClearPanelAction, ClearPanelOptions } from '../../systems/clear-panel';
 import type { FinishPanel, FinishPanelAction } from '../../systems/finish-panel';

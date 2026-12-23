@@ -20,13 +20,8 @@
  *  - C2 热路径零分配：层对象与 `points` 数组 = 模块级 scratch，逐帧原地改写；
  *  - L3 禁 cc；`writeFan` 从 `facet-4.ts` 复用（唯一几何真源，不另写弧采样）。
  */
-import {
-  BEAD_CARD,
-  DIAGONAL_FACET_STYLE_ID,
-  FACET4_EDGE_INSET_PX,
-  FACET4_PLATE_MIX,
-  FACET4_SEAM_STROKE_PX,
-} from '../../config/tuning.js';
+import { BEAD_CARD, DIAGONAL_FACET_STYLE_ID, FACET4_EDGE_INSET_PX, FACET4_PLATE_MIX, FACET4_SEAM_STROKE_PX } from '../../config/tuning/bead-style.js';
+
 import { endpointOf, mix } from '../palette.js';
 import { writeFan } from './facet-4.js';
 import type {

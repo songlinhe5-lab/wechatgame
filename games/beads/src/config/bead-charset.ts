@@ -29,7 +29,8 @@
  * tables character by character.
  */
 
-import { BEAD_CHARSET, BEAD_COLOR_MAX } from './tuning.js';
+import { BEAD_CHARSET, BEAD_COLOR_MAX } from './tuning/board-grid.js';
+
 
 /** The empty slot character (outside the pattern shape; not fillable). */
 export const EMPTY_CHAR = '.';

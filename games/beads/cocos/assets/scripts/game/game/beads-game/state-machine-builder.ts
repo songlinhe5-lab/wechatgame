@@ -6,10 +6,11 @@
  */
 import { ModalLifecycle, StateMachine, type GameServices } from '../../../framework/index';
 import { BEADS_AD_PLACEMENTS } from '../../config/ad-placements';
-import {
-  AUDIO_CLIP_TIMEUP, clockTierMultiplier, computeClearStars, computeNormalLevelScore, flowComboTierForStreak,
-  isBossLevelId, levelDifficultyMultiplier, normalSettleScore,
-} from '../../config/tuning';
+import { AUDIO_CLIP_TIMEUP } from '../../config/tuning/audio';
+import { clockTierMultiplier, computeNormalLevelScore, flowComboTierForStreak, levelDifficultyMultiplier, normalSettleScore } from '../../config/tuning/gameplay-scoring';
+import { computeClearStars } from '../../config/tuning/gameplay';
+import { isBossLevelId } from '../../config/tuning/menu-wall';
+
 import { levelIdOf, type BeadsLevelRaw } from '../../config/levels';
 import { difficultyOf } from '../difficulty';
 import { artisanOrderForLevel, evaluateArtisanOrder, type ArtisanOrderKind, type ClearPanel } from '../../systems/clear-panel';

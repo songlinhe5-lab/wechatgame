@@ -9,14 +9,11 @@
  * ⛔ 不持有任何状态：数据由宿主每帧投影（L5）；可视窗 / 行盒由模版 `content` 派生。
  */
 import { nineSliceFx, type RenderModelBuilder } from '../../framework/index';
-import {
-    BEAD_SIZE_LABELS,
-    MENU_TEXTURES,
-    SETTINGS_BTN_SLICE,
-    beadStyleLabel,
-    type BeadSizeKind,
-    type ShopCatStyleSet,
-} from '../config/tuning';
+import { BEAD_SIZE_LABELS, beadStyleLabel, type BeadSizeKind } from '../config/tuning/bead-style';
+import { SETTINGS_BTN_SLICE } from '../config/tuning/menu-clear';
+import type { ShopCatStyleSet } from '../config/tuning/menu-shop-cat';
+import { MENU_TEXTURES } from '../config/tuning/menu-textures';
+
 // `[WXG-T-1220 §3.2-4]` 可视窗基准 = tall 模版 `content`（纯几何件，无 view 依赖 ⇒ L6 无环）。
 import { computeDialogLayout } from '../config/tuning/dialog';
 import { skinLabel } from '../config/skins/registry';

@@ -22,7 +22,10 @@
  *   提案 §2 的其余字段**原样采用**；`writtenAtMs` 按提案默认**不设 TTL**。
  */
 
-import { POWERUP_FREE_USES, SETTLE_SCORE_MAX, TRAY_BASE_SLOTS, TRAY_TIER_SLOTS } from '../config/tuning';
+import { TRAY_BASE_SLOTS, TRAY_TIER_SLOTS } from '../config/tuning/board-tray';
+import { POWERUP_FREE_USES } from '../config/tuning/gameplay-powerups';
+import { SETTLE_SCORE_MAX } from '../config/tuning/gameplay-scoring';
+
 import type { Storage } from '../../framework/index';
 
 /** 另键（提案 §5 方案 A）。终稿归代码，此处为落码值。 */

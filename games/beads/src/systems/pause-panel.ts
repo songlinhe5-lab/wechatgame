@@ -25,12 +25,9 @@
 
 import { ModalLifecycle } from '@wxgame/framework';
 import type { ModalPhase } from '@wxgame/framework';
-import {
-  PANEL_IN_MS,
-  PANEL_OUT_MS,
-  PAUSE_BTN,
-  liveDesignHeight,
-} from '../config/tuning.js';
+import { liveDesignHeight } from '../config/tuning/layout.js';
+import { PANEL_IN_MS, PANEL_OUT_MS, PAUSE_BTN } from '../config/tuning/menu-clear.js';
+
 import { computeDialogLayout, type DialogBox } from '../config/tuning/dialog.js';
 import type { GameMode } from '../game/state.js';
 

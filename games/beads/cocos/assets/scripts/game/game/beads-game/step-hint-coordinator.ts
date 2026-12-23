@@ -4,11 +4,14 @@
  * 迟滞）、闲置提示状态机、错点盲点计数、定位脉冲出口、布局折叠与 tap 总线分派。权威状态仍留
  * 宿主，经 `StepHintCoordinatorHost` 单向注入（getter 惰性回指）；跨协调器交互一律经宿主回调。
  */
-import {
-  DESIGN_W, ERROR_HINT_BLIND_STREAK, ERROR_HINT_WRONG_STREAK, HOURGLASS_THAW_WARN_S, PUZZLE_BAND,
-  SELECT_LIFT_MS, URGENT_VISUAL_HYSTERESIS_S, gridLayoutFor, nextBeadLod, visualUrgentThresholdSec,
-  type AllPowerupType, type BeadsTuning, type GridLayout,
-} from '../../config/tuning';
+import { gridLayoutFor, type GridLayout } from '../../config/tuning/board-camera';
+import { HOURGLASS_THAW_WARN_S, type AllPowerupType } from '../../config/tuning/gameplay-powerups';
+import type { BeadsTuning } from '../../config/tuning/gameplay-scoring';
+import { DESIGN_W, PUZZLE_BAND } from '../../config/tuning/layout';
+import { SELECT_LIFT_MS } from '../../config/tuning/motion-feedback';
+import { ERROR_HINT_BLIND_STREAK, ERROR_HINT_WRONG_STREAK, URGENT_VISUAL_HYSTERESIS_S, visualUrgentThresholdSec } from '../../config/tuning/motion-flight';
+import { nextBeadLod } from '../../config/tuning/motion-wave';
+
 import type { BeadsLevelRaw } from '../../config/levels';
 import type { BeadGrid } from '../../entities/grid';
 import type { Tray } from '../../entities/tray';

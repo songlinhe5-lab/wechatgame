@@ -15,7 +15,8 @@
  */
 import { ModalLifecycle } from '@wxgame/framework';
 import type { ModalPhase } from '@wxgame/framework';
-import { PANEL_IN_MS, PANEL_OUT_MS } from '../config/tuning.js';
+import { PANEL_IN_MS, PANEL_OUT_MS } from '../config/tuning/menu-clear.js';
+
 
 export class ResultPanelClock {
     private readonly _modal = new ModalLifecycle();

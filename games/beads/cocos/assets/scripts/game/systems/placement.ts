@@ -24,7 +24,8 @@
  * adjudicator still judges the TAPPED cell only; the batch lives in the caller.
  */
 
-import { BEAD_COLOR_MAX } from '../config/tuning';
+import { BEAD_COLOR_MAX } from '../config/tuning/board-grid';
+
 import type { BeadGrid } from '../entities/grid';
 
 export type PlacementOutcome = 'placed' | 'rejected' | 'ignored';

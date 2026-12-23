@@ -6,10 +6,11 @@
  */
 import { ModalLifecycle, StateMachine, type GameServices } from '@wxgame/framework';
 import { BEADS_AD_PLACEMENTS } from '../../config/ad-placements.js';
-import {
-  AUDIO_CLIP_TIMEUP, clockTierMultiplier, computeClearStars, computeNormalLevelScore, flowComboTierForStreak,
-  isBossLevelId, levelDifficultyMultiplier, normalSettleScore,
-} from '../../config/tuning.js';
+import { AUDIO_CLIP_TIMEUP } from '../../config/tuning/audio.js';
+import { clockTierMultiplier, computeNormalLevelScore, flowComboTierForStreak, levelDifficultyMultiplier, normalSettleScore } from '../../config/tuning/gameplay-scoring.js';
+import { computeClearStars } from '../../config/tuning/gameplay.js';
+import { isBossLevelId } from '../../config/tuning/menu-wall.js';
+
 import { levelIdOf, type BeadsLevelRaw } from '../../config/levels.js';
 import { difficultyOf } from '../difficulty.js';
 import { artisanOrderForLevel, evaluateArtisanOrder, type ArtisanOrderKind, type ClearPanel } from '../../systems/clear-panel.js';

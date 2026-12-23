@@ -3,7 +3,10 @@
  * 位图可用性注入（`setMenuBitmapResolver`）。主菜单与选关页共用 ⇒ 位于二者之下、⛔ 不反依赖页面。
  */
 
-import { LEVEL_DETAIL_TEXTURES, LEVEL_SELECT_GEO, LEVEL_SELECT_TEXTURES, UI_CONTAINER } from '../config/tuning';
+import { LEVEL_DETAIL_TEXTURES } from '../config/tuning/level-detail';
+import { LEVEL_SELECT_GEO, LEVEL_SELECT_TEXTURES } from '../config/tuning/level-select';
+import { UI_CONTAINER } from '../config/tuning/menu-shop-cat';
+
 import { COPY_TOKENS } from '../config/copy-tokens';
 import { grayFx, nineSliceFx, type RenderModelBuilder } from '../../framework/index';
 import { beadFadedInksFor, withAlpha, type BeadsPalette } from './palette';

@@ -16,16 +16,10 @@
 
 import { createRngFromState, hashSeed } from '@wxgame/framework';
 import type { BeadsLevelRaw } from '../config/levels.js';
-import type { BeadsTuning } from '../config/tuning.js';
-import {
-  BOT_DEMO_FINISH_MARGIN_MS,
-  BOT_DEMO_PACE_SPREAD,
-  BOT_MAX_MOVES,
-  BOT_STEP_INTERVAL_MS,
-  REPLAY_DEMO_SEED_SALT,
-  REPLAY_FIXED_DT_MS,
-  tierSecondsFor,
-} from '../config/tuning.js';
+import type { BeadsTuning } from '../config/tuning/gameplay-scoring.js';
+import { tierSecondsFor } from '../config/tuning/gameplay.js';
+import { BOT_DEMO_FINISH_MARGIN_MS, BOT_DEMO_PACE_SPREAD, BOT_MAX_MOVES, BOT_STEP_INTERVAL_MS, REPLAY_DEMO_SEED_SALT, REPLAY_FIXED_DT_MS } from '../config/tuning/replay.js';
+
 import { BotDriver } from '../bot/driver.js';
 import { levelIdOf } from './level-hash.js';
 import { ReplayRecorder, type ReplayRecording } from './recorder.js';

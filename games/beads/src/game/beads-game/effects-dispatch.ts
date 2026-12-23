@@ -26,10 +26,8 @@ import type {
   RewardedAdPlacement,
   RewardedAdProvider,
 } from '@wxgame/framework';
+import { INTERSTITIAL_COOLDOWN_SEC, INTERSTITIAL_LEVEL_INTERVAL, INTERSTITIAL_MIN_CLEARS, TIMER_URGENT_T } from '../../config/tuning/gameplay-timer.js';
 import {
-  INTERSTITIAL_COOLDOWN_SEC,
-  INTERSTITIAL_LEVEL_INTERVAL,
-  INTERSTITIAL_MIN_CLEARS,
   AUDIO_BOARD_SELECT_RATE,
   AUDIO_CLIP_COMBO_BREAK,
   AUDIO_CLIP_COMBO_T1,
@@ -56,10 +54,9 @@ import {
   AUDIO_NORMAL_COMBO_VOL_T1,
   AUDIO_NORMAL_COMBO_VOL_T2,
   AUDIO_NORMAL_COMBO_VOL_T3,
-  COMBO_STREAK_TIERS,
-  TIMER_URGENT_T,
-  SHARE_IMAGE_REL,
-} from '../../config/tuning.js';
+} from '../../config/tuning/audio.js';
+import { COMBO_STREAK_TIERS } from '../../config/tuning/gameplay-scoring.js';
+import { SHARE_IMAGE_REL } from '../../config/tuning/poster.js';
 import { COPY_TOKENS } from '../../config/copy-tokens.js';
 import {
   applyMaterialAudioRate,

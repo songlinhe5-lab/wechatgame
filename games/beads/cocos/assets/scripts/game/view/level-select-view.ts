@@ -14,7 +14,8 @@
  *
  * 位图未注册 ⇒ 逐元素同几何程序化回退（⛔ 不做第二套版式）。
  */
-import { LEVEL_SELECT_GEO, LEVEL_SELECT_TEXTURES } from '../config/tuning';
+import { LEVEL_SELECT_GEO, LEVEL_SELECT_TEXTURES } from '../config/tuning/level-select';
+
 import { type RenderModelBuilder } from '../../framework/index';
 import { type BeadsPalette } from './palette';
 import { bodyFont } from './ui-theme';

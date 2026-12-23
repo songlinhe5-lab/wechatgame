@@ -5,7 +5,8 @@
  * `BeadsPalette`）、热路径零不必要分配（预派生色串 / 预分配 shadow 常量）。
  */
 import type { RenderModelBuilder } from '../../framework/index';
-import { DESIGN_H, DESIGN_W } from '../config/tuning';
+import { DESIGN_H, DESIGN_W } from '../config/tuning/layout';
+
 import { WOOD_CONTROL_INK } from '../config/wood-palette';
 import { withAlpha } from './palette';
 import type { BeadsPalette } from './palette';

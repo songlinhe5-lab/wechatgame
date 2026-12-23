@@ -9,29 +9,16 @@
  */
 
 import { nineSliceFx, type RenderModelBuilder } from '../../../framework/index';
-import {
-    BEAD_CELL,
-    DESIGN_H,
-    FLIGHT_KIND_BOARD_TO_TRAY,
-    FLIGHT_POOL_MAX,
-    FLOW_FEVER_RIM_PERIOD_MS,
-    GEAR_HOLE_R,
-    GEAR_HUB_R,
-    GEAR_TEETH,
-    GEAR_TEETH_R0,
-    GEAR_TEETH_R1,
-    GEAR_TEETH_W,
-    HINT_PULSE_MS,
-    HINT_STYLE_TIER,
-    HOURGLASS_THAW_WARN_S,
-    IDLE_HINT_STYLES,
-    MENU_PLACEMENT,
-    SELECT_LIFT_ANGLE,
-    TIMER_CAPSULE,
-    TOUCH_MIN,
-    trayLayout,
-    type HintStyleTier,
-} from '../../config/tuning';
+import { BEAD_CELL } from '../../config/tuning/board-grid';
+import { TOUCH_MIN, trayLayout } from '../../config/tuning/board-tray';
+import { HOURGLASS_THAW_WARN_S } from '../../config/tuning/gameplay-powerups';
+import { DESIGN_H } from '../../config/tuning/layout';
+import { GEAR_HOLE_R, GEAR_HUB_R, GEAR_TEETH, GEAR_TEETH_R0, GEAR_TEETH_R1, GEAR_TEETH_W, TIMER_CAPSULE } from '../../config/tuning/menu-shop-cat';
+import { MENU_PLACEMENT } from '../../config/tuning/menu-showcase';
+import { SELECT_LIFT_ANGLE } from '../../config/tuning/motion-feedback';
+import { FLIGHT_KIND_BOARD_TO_TRAY, FLIGHT_POOL_MAX, FLOW_FEVER_RIM_PERIOD_MS } from '../../config/tuning/motion-flight';
+import { HINT_PULSE_MS, HINT_STYLE_TIER, IDLE_HINT_STYLES, type HintStyleTier } from '../../config/tuning/motion-hint';
+
 import type { BeadsSnapshot } from '../../game/state';
 import { drawLiftBeadShadow, drawStateRing, type FillPopEnvelope } from '../bead-render';
 import { withAlpha, type BeadInks, type BeadsPalette } from '../palette';

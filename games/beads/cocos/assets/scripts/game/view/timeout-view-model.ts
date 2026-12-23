@@ -10,7 +10,8 @@
  */
 import type { BeadsSnapshot } from '../game/state';
 import type { ModalPhase } from '../../framework/index';
-import { reviveBonusFor } from '../config/tuning';
+import { reviveBonusFor } from '../config/tuning/gameplay-timer';
+
 import {
     FAIL_CALM_BTN_HINT,
     FAIL_CONFIRM_NO,

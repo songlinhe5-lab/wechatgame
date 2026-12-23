@@ -29,17 +29,8 @@
  * ⛔ **C4 零裸系数**（几何与 mix 档全部经 `tuning.ts` 命名常量注入；机械锚 =
  *   `tests/bead-style-pool.test.ts` 的「C4 裸系数扫描」判据）。本文件**零字面量系数、零 hex**。
  */
-import {
-  BEAD_CARD,
-  FACET4_ARC_STEP_DEG,
-  FACET4_EDGE_INSET_PX,
-  FACET4_FACET_BOTTOM_MIX,
-  FACET4_FACET_LEFT_MIX,
-  FACET4_FACET_RIGHT_MIX,
-  FACET4_PLATE_MIX,
-  FACET4_SEAM_STROKE_PX,
-  FACET4_STYLE_ID,
-} from '../../config/tuning.js';
+import { BEAD_CARD, FACET4_ARC_STEP_DEG, FACET4_EDGE_INSET_PX, FACET4_FACET_BOTTOM_MIX, FACET4_FACET_LEFT_MIX, FACET4_FACET_RIGHT_MIX, FACET4_PLATE_MIX, FACET4_SEAM_STROKE_PX, FACET4_STYLE_ID } from '../../config/tuning/bead-style.js';
+
 import { endpointOf, mix } from '../palette.js';
 import type {
   BeadStyle,

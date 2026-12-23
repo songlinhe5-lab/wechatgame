@@ -5,7 +5,8 @@
  * 纯绘制、无状态、零分配（估宽复用 `estimateLabelWidth`）。
  */
 import type { RenderModelBuilder } from '@wxgame/framework';
-import { DESIGN_W } from '../config/tuning.js';
+import { DESIGN_W } from '../config/tuning/layout.js';
+
 import { WOOD_TOAST_INK } from '../config/wood-palette.js';
 import { withAlpha } from './palette.js';
 import { UI_FONT } from './ui-theme.js';

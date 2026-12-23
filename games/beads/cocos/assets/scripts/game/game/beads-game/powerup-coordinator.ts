@@ -11,11 +11,10 @@
  */
 import { type GameServices } from '../../../framework/index';
 import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../../config/ad-placements';
-import {
-  AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, PANEL_IN_MS, POWERUP_BUY_DENIED_HINT,
-  POWERUP_CAST_FREEZE_MAX_PER_LEVEL, POWERUP_CAST_FREEZE_S, hourglassFreezeSeconds,
-  type AllPowerupType, type PowerupLevel, type PowerupType,
-} from '../../config/tuning';
+import { hourglassFreezeSeconds, POWERUP_BUY_DENIED_HINT, POWERUP_CAST_FREEZE_MAX_PER_LEVEL, POWERUP_CAST_FREEZE_S, type AllPowerupType, type PowerupLevel, type PowerupType } from '../../config/tuning/gameplay-powerups';
+import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS } from '../../config/tuning/gameplay-scoring';
+import { PANEL_IN_MS } from '../../config/tuning/menu-clear';
+
 import { levelIdOf, type BeadsLevelRaw } from '../../config/levels';
 import { BeadGrid } from '../../entities/grid';
 import { Tray } from '../../entities/tray';

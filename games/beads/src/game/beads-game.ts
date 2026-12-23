@@ -68,9 +68,18 @@ import {
 } from '@wxgame/framework';
 import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../config/ad-placements.js';
 // `[WXG-T-1222]` 包 3：fail / 购买确认弹窗 Q 弹入场时长（与面板族同源）。
-import { PANEL_IN_MS } from '../config/tuning.js';
+import { AUDIO_CLIP_DENIED, AUDIO_CLIP_UI_TAP } from '../config/tuning/audio.js';
+import type { BeadSizeKind } from '../config/tuning/bead-style.js';
+import { gridLayoutFor, hitGridCell, type GridLayout } from '../config/tuning/board-camera.js';
+import { TRAY_BASE_SLOTS, TRAY_COLS, trayLayout, trayPreviewFits } from '../config/tuning/board-tray.js';
+import { ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, type AllPowerupType, type PowerupLevel, type PowerupType } from '../config/tuning/gameplay-powerups.js';
+import { DEFAULT_TUNING, validatedSprintTime, type BeadsTuning } from '../config/tuning/gameplay-scoring.js';
+import { ASSIST_AD_DAILY_LIMIT } from '../config/tuning/gameplay-timer.js';
+import { DESIGN_W, liveDesignHeight } from '../config/tuning/layout.js';
+import { PANEL_IN_MS } from '../config/tuning/menu-clear.js';
+import { IDLE_HINT_DELAY_MS } from '../config/tuning/motion-hint.js';
 
-import { ASSIST_AD_DAILY_LIMIT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_DENIED, AUDIO_CLIP_UI_TAP, DEFAULT_TUNING, DESIGN_W, IDLE_HINT_DELAY_MS, TRAY_BASE_SLOTS, TRAY_COLS, trayLayout, gridLayoutFor, hitGridCell, liveDesignHeight, trayPreviewFits, type AllPowerupType, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupLevel, type PowerupType, validatedSprintTime } from '../config/tuning.js';
+
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices.js';
 
 import { LEVELS, levelIdentityKeys, validateBeadsLevel, type BeadsLevelRaw } from '../config/levels.js';

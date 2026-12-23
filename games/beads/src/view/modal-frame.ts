@@ -11,7 +11,9 @@
  *   `src/ui/kit/`，本批不提前建半迁移目录。
  */
 import type { RenderModelBuilder } from '@wxgame/framework';
-import { DESIGN_W, PANEL_SCALE_FROM } from '../config/tuning.js';
+import { DESIGN_W } from '../config/tuning/layout.js';
+import { PANEL_SCALE_FROM } from '../config/tuning/menu-clear.js';
+
 import type { BeadsPalette } from './palette.js';
 import { drawPaperPanel, scrimFill } from './ui-theme.js';
 import type { UiScrimRgb } from './ui-theme.js';

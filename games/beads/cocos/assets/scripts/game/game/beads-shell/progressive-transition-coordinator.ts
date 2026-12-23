@@ -5,7 +5,9 @@
  * （保 `cycles = 0`、零 `R-1-child-to-host`、零同级互引）。pure-refactor：零行为/视觉/存档变更。
  */
 import type { GameServices, ModalLifecycle } from '../../../framework/index';
-import { STAR_MAX, isBossLevelId } from '../../config/tuning';
+import { STAR_MAX } from '../../config/tuning/gameplay-scoring';
+import { isBossLevelId } from '../../config/tuning/menu-wall';
+
 import { levelIdOf } from '../../config/levels';
 import { clearApprenticeUnlockText, clearNextTeaserText } from '../../systems/clear-panel';
 import { resolveApprenticeRank, type ApprenticeFacts, type ApprenticeRank } from '../../systems/apprentice-track';

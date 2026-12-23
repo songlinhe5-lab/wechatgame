@@ -5,10 +5,11 @@
  * pure-refactor：零行为变化 / 零视觉变化 / 零存档变更。
  */
 import type { GameServices } from '@wxgame/framework';
-import {
-    AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, AUDIO_CLIP_BGM, STAMINA_START_COST,
-    powerupBuyPrice, type PowerupType,
-} from '../../config/tuning.js';
+import { AUDIO_CLIP_BGM } from '../../config/tuning/audio.js';
+import { powerupBuyPrice, type PowerupType } from '../../config/tuning/gameplay-powerups.js';
+import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS } from '../../config/tuning/gameplay-scoring.js';
+import { STAMINA_START_COST } from '../../config/tuning/menu-meta.js';
+
 import { ARCS } from '../../config/arcs.js';
 import { BEADS_AD_PLACEMENTS, BEADS_INTERSTITIAL_PLACEMENTS, isPlacementAdUsable } from '../../config/ad-placements.js';
 import {

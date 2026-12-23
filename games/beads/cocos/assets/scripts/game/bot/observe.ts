@@ -5,7 +5,8 @@
  * 每次 `decide()` 前拍一次（托管 450ms/次、演示离线预计算）⇒ 非逐帧热路径，允许分配。
  */
 
-import { POWERUP_TYPES } from '../config/tuning';
+import { POWERUP_TYPES } from '../config/tuning/gameplay-powerups';
+
 import type { BeadsGame } from '../game/beads-game';
 import type { BotObservation } from './types';
 

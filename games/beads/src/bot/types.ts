@@ -7,7 +7,8 @@
  * 策略可无头运行：Node 单测与回放影子共用同一份实现。
  */
 
-import type { PowerupType } from '../config/tuning.js';
+import type { PowerupType } from '../config/tuning/gameplay-powerups.js';
+
 
 export interface BotObservation {
   readonly levelId: string;

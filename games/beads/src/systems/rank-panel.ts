@@ -14,12 +14,10 @@
  * `ResultPanelClock`（UI-33）。板面 = 关卡详情木牌 581×1044（2026-11-30 Figma `501:40` 定稿）。
  */
 
-import {
-  RANK_PANEL_GEO,
-  RANK_RULE_LINES,
-  TOUCH_MIN,
-  liveDesignHeight,
-} from '../config/tuning.js';
+import { TOUCH_MIN } from '../config/tuning/board-tray.js';
+import { liveDesignHeight } from '../config/tuning/layout.js';
+import { RANK_PANEL_GEO, RANK_RULE_LINES } from '../config/tuning/rank-panel.js';
+
 // `[WXG-T-1220 §3.2-8]` 板 / ✕ / 底钮行几何单源（纯几何件在 tuning 层 ⇒ `systems → config/tuning` 正向依赖，L6 无环）。
 import { computeDialogLayout, type DialogBox } from '../config/tuning/dialog.js';
 import { OPEN_DATA_VERSION, canAuthorizeOpenData, isCanvasBackedOpenData } from '@wxgame/framework';

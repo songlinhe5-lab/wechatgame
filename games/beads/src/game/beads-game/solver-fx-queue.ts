@@ -6,13 +6,9 @@
  * `paused` 冻结不作废、非 `playing` 作废、`while` 追帧、零归位告警均逐行等价搬移。
  */
 import type { BeadsPhase, GameMode } from '../state.js';
-import {
-  SOLVER_HINT_MS,
-  SOLVER_MAX_CELLS,
-  SOLVER_STAGGER_MS,
-  solverSequenceMs,
-  type PowerupType,
-} from '../../config/tuning.js';
+import type { PowerupType } from '../../config/tuning/gameplay-powerups.js';
+import { SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, solverSequenceMs } from '../../config/tuning/motion-solver.js';
+
 
 /**
  * G2′ `vfx_solver_restore` 队列槽（WXG-T-150 / `assets-spec §1.6.2a`）。

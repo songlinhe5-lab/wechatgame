@@ -20,16 +20,13 @@ import { FlightPool, type FlightSlot, type GroupLandFx, type TrayLandFx } from '
 import { WaveCelebrationFx } from './feedback-fx/wave-celebration-fx';
 import { ComboImpactPool } from './feedback-fx/combo-impact-pool';
 import { PowerupLocateFx } from './feedback-fx/powerup-locate-fx';
-import {
-  AUDIO_PLACE_PENTATONIC_RATES, AUDIO_TRAY_LAND_DUAL_MIN_COUNT, AUDIO_TRAY_LAND_MIN_INTERVAL,
-  BATCH_PULSE_BIG_MS, BATCH_PULSE_MED_MS, COLOR_COMPLETE_RING_MS, COMBO_PULSE_MS, CONFETTI_MS,
-  DENIED_MAX_CELLS, DENIED_PRESS_MS, DESELECT_DROP_MS, ENDGAME_AUDIO_UNPLACED_MAX, FILL_POP_MS,
-  FOCUS_DIM_MS, IMPACT_RING_MS, LEVEL_ENTER_CURTAIN_HOLD_MS, LEVEL_ENTER_CURTAIN_MS,
-  LEVEL_ENTER_CURTAIN_STEP_CAP_MS, LOCATE_ACTIVE_CUTOUT_END_MS, LOCATE_ACTIVE_CUTOUT_START_MS,
-  LOCATE_ACTIVE_HOLD_START_MS, LOCATE_ACTIVE_TOTAL_MS, LOCATE_HOLD_MS, LOCATE_PULSE_MS, OPENING_TAG_MS,
-  SELECT_LIFT_MS, SWEEP_MS, TIME_FLY_MS, TIMER_BOUNCE_MS, TRAY_EXPAND_MS, WRONG_FX_MS,
-  placeCadenceForBatch, samplePentatonicRate, type PowerupType,
-} from '../../config/tuning';
+import { AUDIO_PLACE_PENTATONIC_RATES, AUDIO_TRAY_LAND_DUAL_MIN_COUNT, AUDIO_TRAY_LAND_MIN_INTERVAL, placeCadenceForBatch, samplePentatonicRate } from '../../config/tuning/audio';
+import type { PowerupType } from '../../config/tuning/gameplay-powerups';
+import { COMBO_PULSE_MS, FILL_POP_MS, SELECT_LIFT_MS, WRONG_FX_MS } from '../../config/tuning/motion-feedback';
+import { BATCH_PULSE_BIG_MS, BATCH_PULSE_MED_MS, COLOR_COMPLETE_RING_MS, DESELECT_DROP_MS, ENDGAME_AUDIO_UNPLACED_MAX, IMPACT_RING_MS, LEVEL_ENTER_CURTAIN_HOLD_MS, LEVEL_ENTER_CURTAIN_MS, LEVEL_ENTER_CURTAIN_STEP_CAP_MS, LOCATE_ACTIVE_CUTOUT_END_MS, LOCATE_ACTIVE_CUTOUT_START_MS, LOCATE_ACTIVE_HOLD_START_MS, LOCATE_ACTIVE_TOTAL_MS, LOCATE_HOLD_MS, LOCATE_PULSE_MS, OPENING_TAG_MS, TIME_FLY_MS, TIMER_BOUNCE_MS, TRAY_EXPAND_MS } from '../../config/tuning/motion-flight';
+import { CONFETTI_MS, DENIED_MAX_CELLS, DENIED_PRESS_MS, FOCUS_DIM_MS } from '../../config/tuning/motion-hint';
+import { SWEEP_MS } from '../../config/tuning/motion-solver';
+
 
 export interface FeedbackFxHost {
   /** 当前是否 PLAYING（旧托盘/组落座通道在非 PLAYING 相位作废；新飞行池不据此清空）。 */

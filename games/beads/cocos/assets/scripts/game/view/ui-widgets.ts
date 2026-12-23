@@ -13,7 +13,8 @@
  * ⛔ 迁移期落 `src/view/`；UI-25 总装时随 `ui-theme` / `modal-frame` 一起搬 `src/ui/kit/`。
  */
 import type { RenderModelBuilder } from '../../framework/index';
-import { UI_CONTAINER } from '../config/tuning';
+import { UI_CONTAINER } from '../config/tuning/menu-shop-cat';
+
 import { WOOD_CONTROL_INK } from '../config/wood-palette';
 import { menuBitmapReady } from './bitmap-ready';
 import type { BeadsPalette } from './palette';

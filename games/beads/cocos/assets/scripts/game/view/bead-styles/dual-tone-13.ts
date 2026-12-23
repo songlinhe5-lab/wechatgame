@@ -26,11 +26,8 @@
  *   依据 = `§7.11.6` 把四棱与 `13` 的刻面内缩列为**同一行**）。机械锚 =
  *   `tests/bead-style-pool.test.ts` 的「C4 裸系数扫描 · 风格模块静态门」（扫目录 ⇒ 本文件自动受门）。
  */
-import {
-    BEAD_CARD,
-    DUAL13_STYLE_ID,
-    FACET4_FACET_INSET,
-} from '../../config/tuning';
+import { BEAD_CARD, DUAL13_STYLE_ID, FACET4_FACET_INSET } from '../../config/tuning/bead-style';
+
 import { endpointOf } from '../palette';
 import type {
     BeadStyle,

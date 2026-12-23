@@ -6,7 +6,9 @@
  */
 import { SaveManager, type GameServices, type DrawCostReading, type OpenDataProvider } from '../../../framework/index';
 import { validateBeadsLevel, type BeadsLevelRaw } from '../../config/levels';
-import { menuAnchors, liveDesignHeight } from '../../config/tuning';
+import { liveDesignHeight } from '../../config/tuning/layout';
+import { menuAnchors } from '../../config/tuning/menu-wall';
+
 import { dbgChipAt, perfPanelHit, PERF_UI_REFRESH_FRAMES } from '../../config/perf-panel';
 import { DBG_CHIP_BITS } from '../../config/debug-flags';
 import {

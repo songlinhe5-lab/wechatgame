@@ -28,11 +28,9 @@
  *  3. `§8-11` 只说「显示 / 不显示」，未给角标位置 ⇒ 角标贴标题行右侧（同 `ad_badge` 的角标语汇）。
  */
 
-import {
-  DESIGN_W,
-  SPRINT_SETTLE_BAND,
-  liveDesignHeight,
-} from '../config/tuning.js';
+import { DESIGN_W, liveDesignHeight } from '../config/tuning/layout.js';
+import { SPRINT_SETTLE_BAND } from '../config/tuning/menu-clear.js';
+
 import { computeDialogLayout, type DialogBox } from '../config/tuning/dialog.js';
 import { rectContains, type PanelRect } from './pause-panel.js';
 import { ResultPanelClock } from './result-panel.js';

@@ -39,23 +39,8 @@
  * ⛔ **C4 零裸系数**（全部比率/α 经 `tuning.ts` 命名常量注入）。机械锚 =
  *   `tests/bead-style-pool.test.ts` 的 C4 扫描（扫目录 ⇒ 本文件自动受门）。
  */
-import {
-    BEAD_CARD,
-    LINEART_BAND_H,
-    LINEART_BAND_RADIUS,
-    LINEART_BAND_W,
-    LINEART_BAND_Y,
-    LINEART_EDGE_H,
-    LINEART_EDGE_RADIUS,
-    LINEART_EDGE_W,
-    LINEART_HOLE_STROKE_SCALE,
-    LINEART_MIN_STROKE,
-    LINEART_SHADOW_ALPHA,
-    LINEART_SHADOW_DX,
-    LINEART_SHADOW_DY,
-    LINEART_STROKE_RATIO,
-    LINEART18_STYLE_ID,
-} from '../../config/tuning.js';
+import { BEAD_CARD, LINEART_BAND_H, LINEART_BAND_RADIUS, LINEART_BAND_W, LINEART_BAND_Y, LINEART_EDGE_H, LINEART_EDGE_RADIUS, LINEART_EDGE_W, LINEART_HOLE_STROKE_SCALE, LINEART_MIN_STROKE, LINEART_SHADOW_ALPHA, LINEART_SHADOW_DX, LINEART_SHADOW_DY, LINEART_STROKE_RATIO, LINEART18_STYLE_ID } from '../../config/tuning/bead-style.js';
+
 import { BEAD_SHADOW_HEX, endpointOf } from '../palette.js';
 import type {
     BeadStyle,

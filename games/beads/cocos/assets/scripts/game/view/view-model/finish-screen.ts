@@ -5,14 +5,10 @@
  */
 
 import type { RenderModelBuilder } from '../../../framework/index';
-import {
-  CONFETTI_COUNT,
-  CONFETTI_NOFLY_YMIN,
-  CONFETTI_NOFLY_YMAX,
-  FINISH_CONTENT_BAND,
-  FINISH_STAR_SIZE,
-  dialogShiftY,
-} from '../../config/tuning';
+import { dialogShiftY } from '../../config/tuning/layout';
+import { FINISH_CONTENT_BAND, FINISH_STAR_SIZE } from '../../config/tuning/menu-clear';
+import { CONFETTI_COUNT, CONFETTI_NOFLY_YMAX, CONFETTI_NOFLY_YMIN } from '../../config/tuning/motion-hint';
+
 import type { BeadsSnapshot } from '../../game/state';
 import {
   FINISH_MAX_STARS_PER_LEVEL,

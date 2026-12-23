@@ -6,17 +6,11 @@
  * pure-refactor：逻辑与原实现等价（三件装扮买断同口径，收敛为共享私有腿）。
  */
 
-import {
-    BEAD_STYLE_PRICES_COINS,
-    SKIN_PRICES_COINS,
-    VFX_THEME_PRICES_COINS,
-    SIGNIN_REWARDS,
-    STAMP_CRAFTSMAN_THRESHOLD,
-    STAMP_DISCOUNT_TICKET_MAX,
-    discountedCosmeticPrice,
-    type AllPowerupType,
-    type PowerupLevel,
-} from '../../config/tuning.js';
+import { BEAD_STYLE_PRICES_COINS } from '../../config/tuning/bead-style.js';
+import type { AllPowerupType, PowerupLevel } from '../../config/tuning/gameplay-powerups.js';
+import { SIGNIN_REWARDS, SKIN_PRICES_COINS } from '../../config/tuning/menu-meta.js';
+import { discountedCosmeticPrice, STAMP_CRAFTSMAN_THRESHOLD, STAMP_DISCOUNT_TICKET_MAX, VFX_THEME_PRICES_COINS } from '../../config/tuning/menu-shop-cat.js';
+
 import {
     consumePowerupItem,
     grantPowerupItem,

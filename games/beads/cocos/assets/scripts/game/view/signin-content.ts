@@ -12,7 +12,11 @@
  * （绘制与命中同引用 §20-4）；内容腿经模块级槽位同帧消费（热路径零分配）。
  */
 import type { RenderModelBuilder } from '../../framework/index';
-import { ANNOUNCEMENTS_PANEL, SHOP_CAT_SCENE_BOXES, SIGNIN_GEO, SIGNIN_REWARDS, UI_CONTAINER } from '../config/tuning';
+import { SIGNIN_REWARDS } from '../config/tuning/menu-meta';
+import { SHOP_CAT_SCENE_BOXES, UI_CONTAINER } from '../config/tuning/menu-shop-cat';
+import { ANNOUNCEMENTS_PANEL } from '../config/tuning/menu-textures';
+import { SIGNIN_GEO } from '../config/tuning/signin-panel';
+
 import { COPY_TOKENS } from '../config/copy-tokens';
 import { WOOD_CONTROL_INK } from '../config/wood-palette';
 import type { AnnouncementEntry } from '../config/announcements';

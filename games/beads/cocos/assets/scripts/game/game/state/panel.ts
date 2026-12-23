@@ -4,7 +4,8 @@
  */
 
 import type { ModalPhase } from '../../../framework/index';
-import { ASSIST_AD_DAILY_LIMIT } from '../../config/tuning';
+import { ASSIST_AD_DAILY_LIMIT } from '../../config/tuning/gameplay-timer';
+
 import type { BeadsLevelRaw } from '../../config/data-contract';
 import { CLOSED_RANK_VIEW, type RankPanelView } from '../../systems/rank-panel';
 

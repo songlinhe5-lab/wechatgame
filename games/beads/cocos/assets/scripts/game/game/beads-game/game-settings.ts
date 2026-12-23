@@ -6,30 +6,12 @@
  * 宿主只交出存档 / 服务 / 换 `palette` 引用 / 发震动事件四个口子（均惰性读：`init()` 后才有 save 与 services）。
  */
 import type { GameServices, SaveManager } from '../../../framework/index';
-import {
-  AUDIO_CLIP_BGM_EASY,
-  AUDIO_CLIP_DENIED,
-  AUDIO_CLIP_PLACE,
-  AUDIO_CLIP_REJECT,
-  AUDIO_CLIP_SELECT,
-  AUDIO_CLIP_TRAY_FULL,
-  AUDIO_CLIP_TRAY_LAND,
-  AUDIO_CLIP_UI_TAP,
-  AUDIO_CLIP_URGENT_BEAT,
-  AUDIO_REJECT_MIN_INTERVAL,
-  AUDIO_SELECT_MIN_INTERVAL,
-  AUDIO_SFX_MIN_INTERVAL,
-  AUDIO_TRAYFULL_MIN_INTERVAL,
-  AUDIO_TRAY_LAND_MIN_INTERVAL,
-  AUDIO_UI_TAP_MIN_INTERVAL,
-  AUDIO_URGENT_MIN_INTERVAL,
-  BEAD_SIZE_DEFAULT,
-  BEAD_SIZE_ORDER,
-  DENIED_PRESS_RESTART_GATE_MS,
-  SMART_AUTO_SELECT_DEFAULT,
-  URGENT_BGM_DUCK_VOLUME,
-  VIBRATE_DEFAULT,
-} from '../../config/tuning';
+import { AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_DENIED, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_SELECT, AUDIO_CLIP_TRAY_FULL, AUDIO_CLIP_TRAY_LAND, AUDIO_CLIP_UI_TAP, AUDIO_CLIP_URGENT_BEAT, AUDIO_REJECT_MIN_INTERVAL, AUDIO_SELECT_MIN_INTERVAL, AUDIO_SFX_MIN_INTERVAL, AUDIO_TRAY_LAND_MIN_INTERVAL, AUDIO_TRAYFULL_MIN_INTERVAL, AUDIO_UI_TAP_MIN_INTERVAL, AUDIO_URGENT_MIN_INTERVAL } from '../../config/tuning/audio';
+import { BEAD_SIZE_DEFAULT, BEAD_SIZE_ORDER } from '../../config/tuning/bead-style';
+import { VIBRATE_DEFAULT } from '../../config/tuning/menu-meta';
+import { SMART_AUTO_SELECT_DEFAULT, URGENT_BGM_DUCK_VOLUME } from '../../config/tuning/motion-flight';
+import { DENIED_PRESS_RESTART_GATE_MS } from '../../config/tuning/motion-hint';
+
 import { DEFAULT_SKIN, DEFAULT_SKIN_ID, registeredSkins, skinById } from '../../config/skins/registry';
 import type { PausePanelAction } from '../../systems/pause-panel';
 import { DEFAULT_BEAD_STYLE_ID, isRegisteredStyleId, registeredStyleIds } from '../../config/bead-styles/registry';

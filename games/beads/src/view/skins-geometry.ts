@@ -6,7 +6,10 @@
  * 本件只依赖 tuning / skin registry / 类型，不引任何 view 页面 ⇒ 两条依赖都指向本件、无环。
  */
 
-import { ALL_POWERUP_TYPES, SKINS_CARD_H, TOUCH_MIN } from '../config/tuning.js';
+import { TOUCH_MIN } from '../config/tuning/board-tray.js';
+import { ALL_POWERUP_TYPES } from '../config/tuning/gameplay-powerups.js';
+import { SKINS_CARD_H } from '../config/tuning/menu-meta.js';
+
 import { computeDialogLayout } from '../config/tuning/dialog.js';
 import { skinHallStyleIds } from '../config/bead-styles/registry.js';
 import { registeredSkins } from '../config/skins/registry.js';

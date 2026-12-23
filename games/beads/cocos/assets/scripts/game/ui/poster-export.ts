@@ -14,12 +14,8 @@ import {
   type GameServices,
   type ShareOptions,
 } from '../../framework/index';
-import {
-  POSTER_H,
-  POSTER_SHARE_TITLE_MAX,
-  POSTER_W,
-  SHARE_IMAGE_REL,
-} from '../config/tuning';
+import { POSTER_H, POSTER_SHARE_TITLE_MAX, POSTER_W, SHARE_IMAGE_REL } from '../config/tuning/poster';
+
 import { COPY_TOKENS } from '../config/copy-tokens';
 import { buildPosterRenderModel, posterArtName, type PosterCardModel } from '../view/poster-view';
 import { formatDurationMmSs } from '../view/gallery-view';

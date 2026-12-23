@@ -14,11 +14,10 @@
  * height so hit-testing and drawing share one object.
  */
 
-import {
-  REVIVE_BONUS_SEC,
-  TIMEOUT_GEO,
-  liveDesignHeight,
-} from '../config/tuning';
+import { REVIVE_BONUS_SEC } from '../config/tuning/gameplay-timer';
+import { liveDesignHeight } from '../config/tuning/layout';
+import { TIMEOUT_GEO } from '../config/tuning/timeout-panel';
+
 import { computeDialogLayout, type DialogBox } from '../config/tuning/dialog';
 import { rectContains, type PanelRect } from './pause-panel';
 

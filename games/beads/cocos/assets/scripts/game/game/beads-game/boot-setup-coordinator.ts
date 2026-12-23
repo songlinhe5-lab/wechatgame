@@ -5,12 +5,14 @@
  * 惰性回指，⛔ 反向引宿主、⛔ 同级协调器互引，跨协调器腿一律走 Host 回调）。逐行等价搬移。
  */
 import { levelIdOf, buildStagePattern, decoyColorIndices, type BeadsLevelRaw } from '../../config/levels';
-import {
-  isBossLevelId, bgmClipForTier, gridLayoutFor, nextBeadLod, nextTierFor, stageParamsFor, tierSecondsFor,
-  computeFlowBeatPoints, flowComboTierForStreak, flowComboWindowForTier, FLOW_COMBO_BONUS_SEC_LV3,
-  FLOW_COMBO_BONUS_SEC_LV4, FLOW_COMBO_MILESTONE_BONUS_SEC, FLOW_COMBO_MILESTONE_STEP, FLOW_COMBO_TIERS,
-  AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_REJECT, type AllPowerupType, type BeadsTuning, type GridLayout,
-} from '../../config/tuning';
+import { AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_REJECT, bgmClipForTier } from '../../config/tuning/audio';
+import { gridLayoutFor, type GridLayout } from '../../config/tuning/board-camera';
+import type { AllPowerupType } from '../../config/tuning/gameplay-powerups';
+import { computeFlowBeatPoints, FLOW_COMBO_BONUS_SEC_LV3, FLOW_COMBO_BONUS_SEC_LV4, FLOW_COMBO_MILESTONE_BONUS_SEC, FLOW_COMBO_MILESTONE_STEP, FLOW_COMBO_TIERS, flowComboTierForStreak, flowComboWindowForTier, nextTierFor, stageParamsFor, type BeadsTuning } from '../../config/tuning/gameplay-scoring';
+import { tierSecondsFor } from '../../config/tuning/gameplay';
+import { isBossLevelId } from '../../config/tuning/menu-wall';
+import { nextBeadLod } from '../../config/tuning/motion-wave';
+
 import { difficultyOf } from '../difficulty';
 import { applyMisplacedToGrid } from '../misplaced-assembler';
 import { BeadGrid } from '../../entities/grid';

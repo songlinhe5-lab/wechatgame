@@ -7,7 +7,9 @@
 import type { GameServices, ModalLifecycle } from '@wxgame/framework';
 import { ARC_OPEN_MAX, ARCS } from '../../config/arcs.js';
 import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../../config/ad-placements.js';
-import { TAP_SLOP_CSS, SHOP_CAT_DEFAULT_STYLE_SET } from '../../config/tuning.js';
+import { TAP_SLOP_CSS } from '../../config/tuning/menu-clear.js';
+import { SHOP_CAT_DEFAULT_STYLE_SET, type ShopCatStyleSet } from '../../config/tuning/menu-shop-cat.js';
+
 import type { BeadsLevelRaw } from '../../config/data-contract.js';
 import { inBox, settingsScrollLimit, settingsViewport } from '../../ui/meta-binding.js';
 import type { MainMenuPresenter } from '../../ui/main-menu-presenter.js';
@@ -20,7 +22,6 @@ import type { GalleryRightTab, ProgressiveUnlockState } from '../../systems/prog
 import type { DailyPrepViewData, GalleryModalTab, SigninModalTab, SkinsTabKind, StampsViewData } from '../../view/meta-types.js';
 import type { AnnouncementEntry } from '../../config/announcements.js';
 import type { RankPanelAction } from '../../systems/rank-panel.js';
-import type { ShopCatStyleSet } from '../../config/tuning.js';
 
 type MutableMetaViewData = { -readonly [K in keyof MetaViewData]: MetaViewData[K] };
 type CatProjArg = { canPetRewardToday: boolean; accessoryId: string | null; styleSet: ShopCatStyleSet };

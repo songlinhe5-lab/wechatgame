@@ -5,12 +5,9 @@
  * 本片自持字段声明与初值工厂；⛔ 互引其他分片；引 `state.ts` 类型一律 `import type`。
  */
 
-import {
-  BEAD_SIZE_DEFAULT,
-  FACET4_STYLE_ID,
-  VIBRATE_DEFAULT,
-  type BeadSizeKind,
-} from '../../config/tuning';
+import { BEAD_SIZE_DEFAULT, FACET4_STYLE_ID, type BeadSizeKind } from '../../config/tuning/bead-style';
+import { VIBRATE_DEFAULT } from '../../config/tuning/menu-meta';
+
 import { DEFAULT_SKIN_ID } from '../../config/skins/registry';
 import { DEFAULT_VFX_THEME_ID } from '../../config/vfx-themes';
 

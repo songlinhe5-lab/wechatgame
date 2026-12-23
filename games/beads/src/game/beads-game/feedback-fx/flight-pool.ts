@@ -8,14 +8,11 @@
  * 经 `FlightPoolHost` 最小回调面反向触达。
  * 热路径零分配：槽池构造期一次预分配，逐帧只写值；满池回收与即时落座退化逻辑逐行等价。
  */
-import {
-  advancePlaceScaleBase, FILL_POP_MS, NORMAL_AUDIO_CADENCE, samplePentatonicRate,
-  FLIGHT_BOARD_TO_BOARD_MS, FLIGHT_BOARD_TO_TRAY_MS, FLIGHT_BOARD_TO_TRAY_SPREAD_MAX_MS,
-  FLIGHT_BOARD_TO_TRAY_STAGGER_MS, FLIGHT_KIND_BOARD_TO_BOARD, FLIGHT_KIND_BOARD_TO_TRAY,
-  FLIGHT_KIND_TRAY_TO_BOARD, FLIGHT_POOL_MAX, FLIGHT_TRAY_TO_BOARD_LARGE_N,
-  FLIGHT_TRAY_TO_BOARD_MS, FLIGHT_TRAY_TO_BOARD_SPREAD_MS,
-  GROUP_LAND_MAX, GROUP_LAND_MIN_GAP_MS, GROUP_LAND_SPREAD_MS, GROUP_LAND_TOTAL_MS,
-} from '../../../config/tuning.js';
+import { advancePlaceScaleBase, NORMAL_AUDIO_CADENCE, samplePentatonicRate } from '../../../config/tuning/audio.js';
+import { FILL_POP_MS } from '../../../config/tuning/motion-feedback.js';
+import { FLIGHT_BOARD_TO_BOARD_MS, FLIGHT_BOARD_TO_TRAY_MS, FLIGHT_BOARD_TO_TRAY_SPREAD_MAX_MS, FLIGHT_BOARD_TO_TRAY_STAGGER_MS, FLIGHT_KIND_BOARD_TO_BOARD, FLIGHT_KIND_BOARD_TO_TRAY, FLIGHT_KIND_TRAY_TO_BOARD, FLIGHT_POOL_MAX, FLIGHT_TRAY_TO_BOARD_LARGE_N, FLIGHT_TRAY_TO_BOARD_MS, FLIGHT_TRAY_TO_BOARD_SPREAD_MS } from '../../../config/tuning/motion-flight.js';
+import { GROUP_LAND_MAX, GROUP_LAND_MIN_GAP_MS, GROUP_LAND_SPREAD_MS, GROUP_LAND_TOTAL_MS } from '../../../config/tuning/motion-solver.js';
+
 
 // ───────────────────────────────── 类型（自宿主原样迁出） ─────────────────────────────────
 

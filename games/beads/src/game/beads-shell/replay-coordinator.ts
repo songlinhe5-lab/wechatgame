@@ -8,16 +8,10 @@
 
 import type { GameServices, RenderModelBuilder } from '@wxgame/framework';
 import { ModalLifecycle } from '@wxgame/framework';
-import {
-    PANEL_IN_MS,
-    PANEL_OUT_MS,
-    REPLAY_SPEEDS,
-    replayChromeLayout,
-    type ReplayChromeLayout,
-    type ReplaySafeMetrics,
-    REPLAY_SEEK_HINT_MS,
-    REPLAY_FX_SHIFT,
-} from '../../config/tuning.js';
+import { PANEL_IN_MS, PANEL_OUT_MS } from '../../config/tuning/menu-clear.js';
+import { REPLAY_FX_SHIFT, REPLAY_SEEK_HINT_MS, replayChromeLayout, type ReplayChromeLayout, type ReplaySafeMetrics } from '../../config/tuning/replay-ui.js';
+import { REPLAY_SPEEDS } from '../../config/tuning/replay.js';
+
 import type { BeadsLevelRaw } from '../../config/data-contract.js';
 import type { BeadsGame } from '../beads-game.js';
 import type { ShellScreen } from '../../ui/phase-route-binder.js';

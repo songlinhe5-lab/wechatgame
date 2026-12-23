@@ -10,16 +10,12 @@
  */
 
 import type { Migration, SaveDocument, Storage } from '@wxgame/framework';
-import {
-  BEAD_SIZE_DEFAULT,
-  BEAD_SIZE_ORDER,
-  type BeadSizeKind,
-  LEVEL_TIME_MAX,
-  SETTLE_SCORE_MAX,
-  SMART_AUTO_SELECT_DEFAULT,
-  STAR_MAX,
-  VIBRATE_DEFAULT,
-} from '../config/tuning.js';
+import { BEAD_SIZE_DEFAULT, BEAD_SIZE_ORDER, type BeadSizeKind } from '../config/tuning/bead-style.js';
+import { SETTLE_SCORE_MAX, STAR_MAX } from '../config/tuning/gameplay-scoring.js';
+import { LEVEL_TIME_MAX } from '../config/tuning/gameplay.js';
+import { VIBRATE_DEFAULT } from '../config/tuning/menu-meta.js';
+import { SMART_AUTO_SELECT_DEFAULT } from '../config/tuning/motion-flight.js';
+
 // **换肤三字段的注册真源**：珠体风格 id = `config/bead-styles/registry.ts`；
 // **整套皮肤 = skins registry**（EP12-S8：`config/skins/registry.ts`，用户 2026-10-07 裁定 1
 // 「暖纸即默认 + 冷紫灰收编可选肤」）。S8 §8-12 构造 ③ 「字符串合法但未注册 ⇒ 单独回落

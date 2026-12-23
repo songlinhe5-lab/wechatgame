@@ -3,16 +3,12 @@
  * WXG-T-1375：按 `FX_SHARD_FIELDS` 自 `game/state.ts` 拆出；子片零互引，引 state 类型用 `import type`。
  */
 
-import {
-  COMBO_TOAST_POOL_MAX,
-  DENIED_MAX_CELLS,
-  FLIGHT_POOL_MAX,
-  GROUP_LAND_MAX,
-  IMPACT_POOL_MAX,
-  SOLVER_MAX_CELLS,
-  TIME_FLY_POOL_MAX,
-  type PowerupType,
-} from '../../config/tuning';
+import type { PowerupType } from '../../config/tuning/gameplay-powerups';
+import { COMBO_TOAST_POOL_MAX } from '../../config/tuning/motion-feedback';
+import { FLIGHT_POOL_MAX, IMPACT_POOL_MAX, TIME_FLY_POOL_MAX } from '../../config/tuning/motion-flight';
+import { DENIED_MAX_CELLS } from '../../config/tuning/motion-hint';
+import { GROUP_LAND_MAX, SOLVER_MAX_CELLS } from '../../config/tuning/motion-solver';
+
 import type { ColorCueMode } from '../state';
 
 export interface FxSnapshotFields {

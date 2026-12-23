@@ -20,11 +20,8 @@
  * is de-duplicated while the tray stays full and re-arms after recovery.
  */
 
-import {
-  BEAD_COLOR_MAX,
-  DECOY_WEIGHT,
-  NEEDED_WEIGHT,
-} from '../config/tuning.js';
+import { BEAD_COLOR_MAX, DECOY_WEIGHT, NEEDED_WEIGHT } from '../config/tuning/board-grid.js';
+
 import type { Tray } from '../entities/tray.js';
 import type { Rng } from '@wxgame/framework';
 

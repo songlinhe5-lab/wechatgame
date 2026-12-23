@@ -3,7 +3,10 @@
  * 位图可用性注入（`setMenuBitmapResolver`）。主菜单与选关页共用 ⇒ 位于二者之下、⛔ 不反依赖页面。
  */
 
-import { LEVEL_DETAIL_TEXTURES, LEVEL_SELECT_GEO, LEVEL_SELECT_TEXTURES, UI_CONTAINER } from '../config/tuning.js';
+import { LEVEL_DETAIL_TEXTURES } from '../config/tuning/level-detail.js';
+import { LEVEL_SELECT_GEO, LEVEL_SELECT_TEXTURES } from '../config/tuning/level-select.js';
+import { UI_CONTAINER } from '../config/tuning/menu-shop-cat.js';
+
 import { COPY_TOKENS } from '../config/copy-tokens.js';
 import { grayFx, nineSliceFx, type RenderModelBuilder } from '@wxgame/framework';
 import { beadFadedInksFor, withAlpha, type BeadsPalette } from './palette.js';

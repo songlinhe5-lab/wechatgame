@@ -6,19 +6,11 @@
  * 木纹内容框 + `drawBeadFace(..., ironed = true)` 无孔闭缝烫熨态。
  */
 import type { RenderModelBuilder } from '@wxgame/framework';
-import {
-  POSTER_BRAND_TITLE,
-  POSTER_FALLBACK_NAME,
-  POSTER_GEO,
-  POSTER_H,
-  POSTER_LEGACY_BADGE,
-  POSTER_TAGLINE,
-  POSTER_W,
-  SHOP_CAT_SCENE_BOXES,
-  beadStyleLabel,
-} from '../config/tuning.js';
+import { beadStyleLabel, type BeadSizeKind } from '../config/tuning/bead-style.js';
+import { SHOP_CAT_SCENE_BOXES } from '../config/tuning/menu-shop-cat.js';
+import { POSTER_BRAND_TITLE, POSTER_FALLBACK_NAME, POSTER_GEO, POSTER_H, POSTER_LEGACY_BADGE, POSTER_TAGLINE, POSTER_W } from '../config/tuning/poster.js';
+
 import type { BeadsLevelRaw } from '../config/levels.js';
-import type { BeadSizeKind } from '../config/tuning.js';
 import type { FirstClearRecord } from '../game/save-schema.js';
 import type { BeadsPalette } from './palette.js';
 import type { ShopCatViewData } from './meta-types.js';

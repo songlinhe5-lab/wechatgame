@@ -5,15 +5,9 @@
  * `Float32Array(6)` 指针缓冲），颜色一律取 `palette.ts`（⛔ 裸 hex）。
  */
 import type { RenderModelBuilder } from '@wxgame/framework';
-import {
-    DESIGN_W,
-    LOCATE_ACTIVE_FIREFLY_MAX_MS,
-    LOCATE_ACTIVE_FIREFLY_MIN_MS,
-    LOCATE_CUTOUT_MAX_ALPHA,
-    LOCATE_CUTOUT_SCALE,
-    PUZZLE_BAND,
-    TRAY_BAND,
-} from '../config/tuning.js';
+import { DESIGN_W, PUZZLE_BAND, TRAY_BAND } from '../config/tuning/layout.js';
+import { LOCATE_ACTIVE_FIREFLY_MAX_MS, LOCATE_ACTIVE_FIREFLY_MIN_MS, LOCATE_CUTOUT_MAX_ALPHA, LOCATE_CUTOUT_SCALE } from '../config/tuning/motion-flight.js';
+
 import { drawGhostSymbol } from './bead-render.js';
 import { endpointOf, withAlpha, type BeadInks, type BeadsPalette } from './palette.js';
 import { UI_FONT } from './ui-theme.js';

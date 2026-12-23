@@ -12,12 +12,8 @@
  * 数值真源：`config/tuning/gameplay.ts` §3.6 2B 非冻结调参块（本文件零魔法数字）。
  */
 
-import {
-  FLOW_AURA_CHARGE_REQUIRED,
-  FLOW_AURA_DAILY_COIN_CAP,
-  FLOW_AURA_GRADUATED_COINS,
-  FLOW_AURA_MIN_COMBO_TIER,
-} from '../config/tuning.js';
+import { FLOW_AURA_CHARGE_REQUIRED, FLOW_AURA_DAILY_COIN_CAP, FLOW_AURA_GRADUATED_COINS, FLOW_AURA_MIN_COMBO_TIER } from '../config/tuning/gameplay-powerups.js';
+
 import type { ApprenticeRank } from './apprentice-track.js';
 import { dateKeyDayIndex } from './powerup-inventory.js';
 

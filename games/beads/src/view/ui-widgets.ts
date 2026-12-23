@@ -13,7 +13,8 @@
  * ⛔ 迁移期落 `src/view/`；UI-25 总装时随 `ui-theme` / `modal-frame` 一起搬 `src/ui/kit/`。
  */
 import type { RenderModelBuilder } from '@wxgame/framework';
-import { UI_CONTAINER } from '../config/tuning.js';
+import { UI_CONTAINER } from '../config/tuning/menu-shop-cat.js';
+
 import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
 import { menuBitmapReady } from './bitmap-ready.js';
 import type { BeadsPalette } from './palette.js';

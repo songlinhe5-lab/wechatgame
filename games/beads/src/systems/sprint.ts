@@ -16,15 +16,8 @@
  *   - the normal mode never enters this system (mode flag lives on the Game).
  */
 
-import {
-  COMBO_STREAK_TIERS,
-  COMBO_TIER_MULTIPLIERS,
-  COMBO_WINDOW_S,
-  SCORE_PER_BEAD,
-  stageClearBonus,
-  stageParamsFor,
-  type StageParams,
-} from '../config/tuning.js';
+import { COMBO_STREAK_TIERS, COMBO_TIER_MULTIPLIERS, COMBO_WINDOW_S, SCORE_PER_BEAD, stageClearBonus, stageParamsFor, type StageParams } from '../config/tuning/gameplay-scoring.js';
+
 
 export type ComboBreakReason = 'wrong' | 'timeout';
 

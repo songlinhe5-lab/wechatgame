@@ -12,19 +12,11 @@
  * Validation errors use the levels-spec §8 format: `L{id} row{i} col{j}: ...`.
  */
 
-import {
-  BEAD_CHARSET,
-  BEAD_COLOR_MAX,
-  DECOY_COLORS_MAX,
-  GRID_MAX_COLS,
-  GRID_MAX_ROWS,
-  GRID_MIN_COLS,
-  GRID_MIN_ROWS,
-  LEVEL_TIME_MAX,
-  LEVEL_TIME_MIN,
-  stageParamsFor,
-  type StageParams,
-} from './tuning';
+import { BEAD_CHARSET, BEAD_COLOR_MAX, DECOY_COLORS_MAX, GRID_MAX_COLS, GRID_MAX_ROWS, GRID_MIN_COLS, GRID_MIN_ROWS } from './tuning/board-grid';
+import { stageParamsFor, type StageParams } from './tuning/gameplay-scoring';
+import { LEVEL_TIME_MIN } from './tuning/gameplay-timer';
+import { LEVEL_TIME_MAX } from './tuning/gameplay';
+
 import {
   BEAD_COLOR_CHARS,
   EMPTY_CHAR,

@@ -10,7 +10,8 @@
  * ⚠ 提交门的按下腿与抬起腿必须用同一套 `hitUiControl`（同帧 down+up = 即时 tap 也走此口径）。
  */
 import type { GameServices } from '@wxgame/framework';
-import { PUZZLE_BAND } from '../../config/tuning.js';
+import { PUZZLE_BAND } from '../../config/tuning/layout.js';
+
 import type { BeadsPhase } from '../state.js';
 import type { BoardCameraController } from './board-camera-controller.js';
 

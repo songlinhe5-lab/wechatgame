@@ -33,17 +33,13 @@ import { bannerFor } from '../state';
 import { levelIdOf, type BeadsLevelRaw } from '../../config/levels';
 import { ARCS } from '../../config/arcs';
 import { arcIndexOfLevel } from './menu-projection';
-import {
-    IDLE_HINT_MAX_COLORS,
-    powerupBuyPrice,
-    REVIVE_MAX_PER_LEVEL,
-    TIMER_URGENT_T,
-    URGENT_SPRINT_S,
-    ZOOM_LOD_LAYERS,
-    type AllPowerupType,
-    type GridLayout,
-    type HintStyleTier,
-} from '../../config/tuning';
+import type { GridLayout } from '../../config/tuning/board-camera';
+import { powerupBuyPrice, type AllPowerupType } from '../../config/tuning/gameplay-powerups';
+import { REVIVE_MAX_PER_LEVEL, TIMER_URGENT_T } from '../../config/tuning/gameplay-timer';
+import { URGENT_SPRINT_S } from '../../config/tuning/motion-flight';
+import { IDLE_HINT_MAX_COLORS, type HintStyleTier } from '../../config/tuning/motion-hint';
+import { ZOOM_LOD_LAYERS } from '../../config/tuning/motion-wave';
+
 import { sliderTFromZoom } from '../../systems/board-camera';
 import { resolveOnboardingGuide, type OnboardingGuideResult } from '../../systems/onboarding';
 import { isPickInBand, type IdleHintPick } from '../../systems/idle-hint';

@@ -7,7 +7,9 @@
 import type { GameServices, ModalLifecycle } from '../../../framework/index';
 import { ARC_OPEN_MAX, ARCS } from '../../config/arcs';
 import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../../config/ad-placements';
-import { TAP_SLOP_CSS, SHOP_CAT_DEFAULT_STYLE_SET } from '../../config/tuning';
+import { TAP_SLOP_CSS } from '../../config/tuning/menu-clear';
+import { SHOP_CAT_DEFAULT_STYLE_SET, type ShopCatStyleSet } from '../../config/tuning/menu-shop-cat';
+
 import type { BeadsLevelRaw } from '../../config/data-contract';
 import { inBox, settingsScrollLimit, settingsViewport } from '../../ui/meta-binding';
 import type { MainMenuPresenter } from '../../ui/main-menu-presenter';
@@ -20,7 +22,6 @@ import type { GalleryRightTab, ProgressiveUnlockState } from '../../systems/prog
 import type { DailyPrepViewData, GalleryModalTab, SigninModalTab, SkinsTabKind, StampsViewData } from '../../view/meta-types';
 import type { AnnouncementEntry } from '../../config/announcements';
 import type { RankPanelAction } from '../../systems/rank-panel';
-import type { ShopCatStyleSet } from '../../config/tuning';
 
 type MutableMetaViewData = { -readonly [K in keyof MetaViewData]: MetaViewData[K] };
 type CatProjArg = { canPetRewardToday: boolean; accessoryId: string | null; styleSet: ShopCatStyleSet };

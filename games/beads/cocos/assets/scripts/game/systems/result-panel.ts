@@ -15,7 +15,8 @@
  */
 import { ModalLifecycle } from '../../framework/index';
 import type { ModalPhase } from '../../framework/index';
-import { PANEL_IN_MS, PANEL_OUT_MS } from '../config/tuning';
+import { PANEL_IN_MS, PANEL_OUT_MS } from '../config/tuning/menu-clear';
+
 
 export class ResultPanelClock {
     private readonly _modal = new ModalLifecycle();

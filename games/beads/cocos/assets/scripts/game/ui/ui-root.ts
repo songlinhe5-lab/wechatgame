@@ -10,7 +10,8 @@
  */
 import { Navigator, UI_DEBUG_SCOPE_ID, clamp01, type Route } from '../../framework/index';
 import type { RenderModelBuilder } from '../../framework/index';
-import { DESIGN_W, liveDesignHeight } from '../config/tuning';
+import { DESIGN_W, liveDesignHeight } from '../config/tuning/layout';
+
 import { drawPerfOverlay } from '../view/debug-layer';
 import { drawToast } from '../view/toast-view';
 import { UI_SCRIM, scrimFill, type UiScrimRgb } from '../view/ui-theme';

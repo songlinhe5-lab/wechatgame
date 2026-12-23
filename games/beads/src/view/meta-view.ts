@@ -26,13 +26,9 @@
  * 私有符号不外泄，对外形状与切片前逐字一致。
  */
 
-import {
-    DESIGN_W,
-    SHOW_SAFE_GUIDES,
-    THUMB_MATRIX_N,
-    type MenuAnchors,
-    WALL_ROWS,
-} from '../config/tuning.js';
+import { DESIGN_W, SHOW_SAFE_GUIDES } from '../config/tuning/layout.js';
+import { THUMB_MATRIX_N, WALL_ROWS, type MenuAnchors } from '../config/tuning/menu-wall.js';
+
 import { UI_DEBUG_SCOPE_ID, type RenderModelBuilder } from '@wxgame/framework';
 import { DEBUG_OUTLINE_TILE_HEX, type BeadsPalette } from './palette.js';
 import { drawHitBox, drawSafeGuideLines, drawTapTrace } from './debug-layer.js';

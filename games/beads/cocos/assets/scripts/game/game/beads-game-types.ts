@@ -10,7 +10,9 @@
  * 同处，拆开反而割裂内聚（且 `SolverFxQueue` 是 knowledge/lessons/criteria.md 的判例锚点）。
  */
 
-import type { AllPowerupType, BeadsTuning, PowerupLevel, PowerupType, StageParams } from '../config/tuning';
+import type { AllPowerupType, PowerupLevel, PowerupType } from '../config/tuning/gameplay-powerups';
+import type { BeadsTuning, StageParams } from '../config/tuning/gameplay-scoring';
+
 import type { BeadsLevelRaw } from '../config/levels';
 import type { GameMode } from './state';
 import type { ClearCoinGrant } from './meta-state';

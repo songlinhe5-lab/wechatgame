@@ -28,7 +28,10 @@
  * 那些几何与通道在本臂里仍然真实存在，因此判据不删、只改述为「legacy-ten 臂 + 新基线负向防复活」。
  */
 import type { RenderModelBuilder } from '@wxgame/framework';
-import { BEAD_CARD, BEAD_CELL, BEAD_DRAW_INSET } from '../../config/tuning.js';
+import { BEAD_CARD } from '../../config/tuning/bead-style.js';
+import { BEAD_CELL } from '../../config/tuning/board-grid.js';
+import { BEAD_DRAW_INSET } from '../../config/tuning/visual.js';
+
 import {
   BEAD_BEVEL_DARK_MIX,
   BEAD_BEVEL_LIGHT_MIX,

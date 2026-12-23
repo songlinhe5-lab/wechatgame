@@ -12,13 +12,9 @@
 
 import type { BeadsGame } from '../game/beads-game';
 import type { BeadsLevelRaw } from '../config/levels';
-import type { AllPowerupType, PowerupLevel } from '../config/tuning';
-import {
-  REPLAY_EVENT_BYTES_ESTIMATE,
-  REPLAY_FIXED_DT_MS,
-  REPLAY_MAX_BYTES,
-  REPLAY_MAX_EVENTS,
-} from '../config/tuning';
+import type { AllPowerupType, PowerupLevel } from '../config/tuning/gameplay-powerups';
+import { REPLAY_EVENT_BYTES_ESTIMATE, REPLAY_FIXED_DT_MS, REPLAY_MAX_BYTES, REPLAY_MAX_EVENTS } from '../config/tuning/replay';
+
 import { levelHash, levelIdOf } from './level-hash';
 
 export type ReplaySource = 'own-last' | 'bot-demo';

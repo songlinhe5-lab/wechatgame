@@ -1,7 +1,8 @@
 /**
  * 主菜单走马灯的纯计算（落地单 §8）。状态由 `MainMenuPresenter` 持有，视图只读偏移。
  */
-import { MENU_CAROUSEL, MENU_V2 } from './tuning';
+import { MENU_CAROUSEL, MENU_V2 } from './tuning/menu-meta';
+
 
 /**
  * `[WXG-T-602]` 槽宽 = **v2 玻璃裁切宽**（视图 `g.clipBox.w` 同源）。⛔ 旧用 v1 白卡

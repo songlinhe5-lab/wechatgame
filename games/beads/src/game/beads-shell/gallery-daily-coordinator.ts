@@ -5,7 +5,10 @@
  * pure-refactor：零行为变化 / 零视觉变化 / 零存档变更。
  */
 import type { GameServices } from '@wxgame/framework';
-import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, FACET4_STYLE_ID, SHOP_CAT_DEFAULT_STYLE_SET, STAR_MAX, beadStyleLabel } from '../../config/tuning.js';
+import { beadStyleLabel, FACET4_STYLE_ID } from '../../config/tuning/bead-style.js';
+import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, STAR_MAX } from '../../config/tuning/gameplay-scoring.js';
+import { SHOP_CAT_DEFAULT_STYLE_SET } from '../../config/tuning/menu-shop-cat.js';
+
 import { ARCS, OPEN_ARCS } from '../../config/arcs.js';
 import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../../config/ad-placements.js';
 import { parseDateKeyYmd, pickDailyLevelIndex, evaluateStampUnlockIds, type StampEvalFacts } from '../../systems/daily-challenge.js';

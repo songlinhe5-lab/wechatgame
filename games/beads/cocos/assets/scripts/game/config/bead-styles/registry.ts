@@ -11,16 +11,8 @@
  * `wood-lacquer / ceramic-glaze / celadon-crackle / amber-beeswax`（共 8 款），
  * 退出池的历史参考实现（`lineart-18` 等）保持池外不变。
  */
-import {
-  AMBER_BEESWAX_STYLE_ID,
-  CELADON_CRACKLE_STYLE_ID,
-  CERAMIC_GLAZE_STYLE_ID,
-  FACET4_STYLE_ID,
-  JELLY_STYLE_ID,
-  MATTE_STYLE_ID,
-  PEARL_STYLE_ID,
-  WOOD_LACQUER_STYLE_ID,
-} from '../tuning';
+import { AMBER_BEESWAX_STYLE_ID, CELADON_CRACKLE_STYLE_ID, CERAMIC_GLAZE_STYLE_ID, FACET4_STYLE_ID, JELLY_STYLE_ID, MATTE_STYLE_ID, PEARL_STYLE_ID, WOOD_LACQUER_STYLE_ID } from '../tuning/bead-style';
+
 
 const STYLE_IDS: readonly string[] = Object.freeze([
   FACET4_STYLE_ID,

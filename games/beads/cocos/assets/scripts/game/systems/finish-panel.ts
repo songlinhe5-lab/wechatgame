@@ -30,16 +30,10 @@
  *     （S8 GDD §2.2 的 `stars`，WXG-T-071 落码 —— 此前为局内累计，冷启动丢失）。
  */
 
-import {
-  DESIGN_W,
-  FINISH_CONTENT_BAND,
-  FINISH_LEVEL_STEP_MS,
-  FINISH_SHELF,
-  FINISH_STAR_GAP,
-  FINISH_STAR_SIZE,
-  liveDesignHeight,
-  STAR_MAX,
-} from '../config/tuning';
+import { STAR_MAX } from '../config/tuning/gameplay-scoring';
+import { DESIGN_W, liveDesignHeight } from '../config/tuning/layout';
+import { FINISH_CONTENT_BAND, FINISH_LEVEL_STEP_MS, FINISH_SHELF, FINISH_STAR_GAP, FINISH_STAR_SIZE } from '../config/tuning/menu-clear';
+
 import { computeDialogLayout, type DialogBox } from '../config/tuning/dialog';
 import { rectContains, type PanelRect } from './pause-panel';
 import { ResultPanelClock } from './result-panel';

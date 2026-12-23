@@ -7,7 +7,11 @@
  * `meta-levels-page.ts`，装配门面 = `meta-view.ts`。
  */
 
-import { type AllPowerupType, type BeadSizeKind, type MenuAnchors, type ShopCatStyleSet } from '../config/tuning';
+import type { BeadSizeKind } from '../config/tuning/bead-style';
+import type { AllPowerupType } from '../config/tuning/gameplay-powerups';
+import type { ShopCatStyleSet } from '../config/tuning/menu-shop-cat';
+import type { MenuAnchors } from '../config/tuning/menu-wall';
+
 import type { ModalPhase } from '../../framework/index';
 import { type BeadsLevelRaw } from '../config/data-contract';
 import type { RankPanelView } from '../systems/rank-panel';

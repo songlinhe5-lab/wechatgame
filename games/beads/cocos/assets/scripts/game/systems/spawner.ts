@@ -20,11 +20,8 @@
  * is de-duplicated while the tray stays full and re-arms after recovery.
  */
 
-import {
-  BEAD_COLOR_MAX,
-  DECOY_WEIGHT,
-  NEEDED_WEIGHT,
-} from '../config/tuning';
+import { BEAD_COLOR_MAX, DECOY_WEIGHT, NEEDED_WEIGHT } from '../config/tuning/board-grid';
+
 import type { Tray } from '../entities/tray';
 import type { Rng } from '../../framework/index';
 

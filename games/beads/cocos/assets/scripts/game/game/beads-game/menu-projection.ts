@@ -6,7 +6,10 @@
  */
 import { ARC_OPEN_MAX, ARCS } from '../../config/arcs';
 import { COPY_TOKENS } from '../../config/copy-tokens';
-import { DIFFICULTY_TIERS, STAR_MAX, WALL_CAPACITY } from '../../config/tuning';
+import { STAR_MAX } from '../../config/tuning/gameplay-scoring';
+import { DIFFICULTY_TIERS } from '../../config/tuning/gameplay-tiers';
+import { WALL_CAPACITY } from '../../config/tuning/menu-wall';
+
 import type { BeadsLevelRaw } from '../../config/data-contract';
 import type { MetaBossState } from '../../view/meta-types';
 import { arcEntryTicket, emptyArcTicketResult, type ArcTicketResult } from '../../systems/arc-ticket';

@@ -17,7 +17,8 @@
  * call each other).
  */
 
-import { TRAY_BASE_SLOTS, TRAY_TIER_SLOTS } from '../config/tuning.js';
+import { TRAY_BASE_SLOTS, TRAY_TIER_SLOTS } from '../config/tuning/board-tray.js';
+
 
 export type SlotState = 'free' | 'holding' | 'selected';
 

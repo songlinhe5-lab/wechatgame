@@ -16,10 +16,8 @@
  * 同比换算。逐机位移只动牌框，内容不撕裂。
  */
 import type { RenderModelBuilder } from '@wxgame/framework';
-import {
-    TIMEOUT_GEO,
-    TIMEOUT_TEXTURES,
-} from '../config/tuning.js';
+import { TIMEOUT_GEO, TIMEOUT_TEXTURES } from '../config/tuning/timeout-panel.js';
+
 import { computeDialogLayout, drawDialogTemplate, type DialogBox, type MutableDialogButtonSpec } from './dialog-template.js';
 import { STAR_GOLD, withAlpha, type BeadsPalette } from './palette.js';
 import { UI_FONT, bodyFont } from './ui-theme.js';

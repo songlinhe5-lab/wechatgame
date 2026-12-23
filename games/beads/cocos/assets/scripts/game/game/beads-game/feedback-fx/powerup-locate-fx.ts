@@ -7,12 +7,12 @@
  * 热路径零分配：定长槽构造期一次预分配，其余全为标量计时，逐帧只写值。
  */
 import type { PowerupWindowRect } from '../../../systems/powerups';
-import {
-  DENIED_MAX_CELLS, DENIED_PRESS_MS, DENIED_PRESS_RESTART_GATE_MS, DIRECT_FILL_FLASH_MS,
-  FILL_POP_MS, FILL_POP_RESTART_GATE_MS, LOCATE_ACTIVE_TOTAL_MS, LOCATE_HOLD_MS, LOCATE_PULSE_MS, OPENING_TAG_MS,
-  POWERUP_FX_BRUSH_MS, POWERUP_FX_IRON_MS, POWERUP_FX_SIEVE_MS, SWEEP_MS, TAP_HINT_MS,
-  TRAY_FULL_ALERT_MS, WRONG_FX_MS, WRONG_FX_RESTART_GATE_MS, type PowerupType,
-} from '../../../config/tuning';
+import type { PowerupType } from '../../../config/tuning/gameplay-powerups';
+import { FILL_POP_MS, FILL_POP_RESTART_GATE_MS, WRONG_FX_MS, WRONG_FX_RESTART_GATE_MS } from '../../../config/tuning/motion-feedback';
+import { DIRECT_FILL_FLASH_MS, LOCATE_ACTIVE_TOTAL_MS, LOCATE_HOLD_MS, LOCATE_PULSE_MS, OPENING_TAG_MS, TRAY_FULL_ALERT_MS } from '../../../config/tuning/motion-flight';
+import { DENIED_MAX_CELLS, DENIED_PRESS_MS, DENIED_PRESS_RESTART_GATE_MS, TAP_HINT_MS } from '../../../config/tuning/motion-hint';
+import { POWERUP_FX_BRUSH_MS, POWERUP_FX_IRON_MS, POWERUP_FX_SIEVE_MS, SWEEP_MS } from '../../../config/tuning/motion-solver';
+
 
 // ───────────────────────────────── 类型（自宿主原样迁出） ─────────────────────────────────
 

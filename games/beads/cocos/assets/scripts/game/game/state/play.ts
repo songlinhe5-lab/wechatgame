@@ -5,14 +5,10 @@
  * 本片自持字段声明与初值工厂；⛔ 互引其他分片；引 `state.ts` 类型一律 `import type`。
  */
 
-import {
-  POWERUP_FREE_USES,
-  type AllPowerupType,
-  type BeadsTuning,
-  type HintStyleTier,
-  type PowerupLevel,
-  type PowerupType,
-} from '../../config/tuning';
+import { POWERUP_FREE_USES, type AllPowerupType, type PowerupLevel, type PowerupType } from '../../config/tuning/gameplay-powerups';
+import type { BeadsTuning } from '../../config/tuning/gameplay-scoring';
+import type { HintStyleTier } from '../../config/tuning/motion-hint';
+
 import type { OnboardingStep } from '../../systems/onboarding';
 import type { BeadsPhase, GameMode, SnapshotCell, SnapshotSlot } from '../state';
 

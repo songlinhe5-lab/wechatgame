@@ -12,7 +12,12 @@
  * `MetaLayout`（与 `hitTestMeta` 同引用，§20-4）。
  */
 import type { RenderModelBuilder } from '@wxgame/framework';
-import { beadStyleLabel, GALLERY_GEO, MENU_SIGNIN_DOT_R, SHOP_CAT_SCENE_BOXES, TOUCH_MIN, UI_CONTAINER } from '../config/tuning.js';
+import { beadStyleLabel } from '../config/tuning/bead-style.js';
+import { TOUCH_MIN } from '../config/tuning/board-tray.js';
+import { GALLERY_GEO } from '../config/tuning/gallery.js';
+import { MENU_SIGNIN_DOT_R } from '../config/tuning/layout.js';
+import { SHOP_CAT_SCENE_BOXES, UI_CONTAINER } from '../config/tuning/menu-shop-cat.js';
+
 import { DIALOG_CONTENT_TEXTURES } from '../config/tuning/dialog.js';
 import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
 import { computeDialogLayout, drawDialogTemplate } from './dialog-template.js';

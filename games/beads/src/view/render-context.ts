@@ -5,7 +5,8 @@
  * and live design height) while remaining compatible with legacy module setters.
  */
 
-import { liveDesignHeight as defaultLiveDesignHeight } from '../config/tuning.js';
+import { liveDesignHeight as defaultLiveDesignHeight } from '../config/tuning/layout.js';
+
 import {
   getBeadBakeRuntime as defaultGetBeadBakeRuntime,
   getBeadTintRuntime as defaultGetBeadTintRuntime,

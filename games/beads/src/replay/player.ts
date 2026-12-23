@@ -12,8 +12,10 @@
 
 import type { BeadsSnapshot } from '../game/state.js';
 import type { BeadsLevelRaw } from '../config/levels.js';
-import type { BeadsTuning, PowerupLevel, PowerupType } from '../config/tuning.js';
-import { REPLAY_FIXED_DT_MS, REPLAY_SPEEDS } from '../config/tuning.js';
+import type { PowerupLevel, PowerupType } from '../config/tuning/gameplay-powerups.js';
+import type { BeadsTuning } from '../config/tuning/gameplay-scoring.js';
+import { REPLAY_FIXED_DT_MS, REPLAY_SPEEDS } from '../config/tuning/replay.js';
+
 import { applyBotCommand } from '../bot/apply.js';
 import type { BotCommand } from '../bot/types.js';
 import {

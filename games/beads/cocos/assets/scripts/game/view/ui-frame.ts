@@ -13,7 +13,8 @@
  */
 import type { CapsuleRect, SafeInsets } from '../../framework/index';
 import type { SafeBand } from '../../framework/index';
-import { NAV_BAR_GAP, NAV_BAR_ICON, SAFE_EDGE_MARGIN } from '../config/tuning';
+import { NAV_BAR_GAP, NAV_BAR_ICON, SAFE_EDGE_MARGIN } from '../config/tuning/layout';
+
 
 /** 设计坐标矩形（y-up，底边 y），与 RenderModel 的 `rect` 同参。 */
 export interface FrameRect {

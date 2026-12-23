@@ -5,6 +5,7 @@
     "maxLines": 500,
     "maxTokens": 7500
   },
+  "tuningBarrelMaxFanIn": 40,
   "generatedPayloads": {
     "files": [
       "config/levels-data.ts",

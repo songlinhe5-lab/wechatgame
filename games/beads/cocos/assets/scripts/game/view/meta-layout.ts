@@ -8,7 +8,11 @@
  * 基础板框 / 内容带单源 / 签到与表查总装；全部导出符号经显式转发 100% 向后兼容）。
  */
 
-import { DESIGN_H, DESIGN_W, LEVEL_DETAIL_CONTENT_BAND, LEVEL_DETAIL_GEO, LEVEL_SELECT_GEO, WALL_COLS, WALL_ROWS, dialogShiftY, liveDesignHeight, type MenuAnchors } from '../config/tuning';
+import { DESIGN_H, DESIGN_W, dialogShiftY, liveDesignHeight } from '../config/tuning/layout';
+import { LEVEL_DETAIL_CONTENT_BAND, LEVEL_DETAIL_GEO } from '../config/tuning/level-detail';
+import { LEVEL_SELECT_GEO } from '../config/tuning/level-select';
+import { WALL_COLS, WALL_ROWS, type MenuAnchors } from '../config/tuning/menu-wall';
+
 // `[WXG-T-1220 §3.2-1]` 菜单弹窗底板 / 叉 / 钮行几何单源（纯几何件，tuning 层无 view 依赖 ⇒ L6 无环）。
 import { computeDialogLayout } from '../config/tuning/dialog';
 import { settingsContentHeight, settingsContentViewport, isSettingsAction, isToggleAction, settingsToggleHitBox } from './settings-content';

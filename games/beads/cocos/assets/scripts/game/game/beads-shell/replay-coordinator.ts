@@ -8,16 +8,10 @@
 
 import type { GameServices, RenderModelBuilder } from '../../../framework/index';
 import { ModalLifecycle } from '../../../framework/index';
-import {
-    PANEL_IN_MS,
-    PANEL_OUT_MS,
-    REPLAY_SPEEDS,
-    replayChromeLayout,
-    type ReplayChromeLayout,
-    type ReplaySafeMetrics,
-    REPLAY_SEEK_HINT_MS,
-    REPLAY_FX_SHIFT,
-} from '../../config/tuning';
+import { PANEL_IN_MS, PANEL_OUT_MS } from '../../config/tuning/menu-clear';
+import { REPLAY_FX_SHIFT, REPLAY_SEEK_HINT_MS, replayChromeLayout, type ReplayChromeLayout, type ReplaySafeMetrics } from '../../config/tuning/replay-ui';
+import { REPLAY_SPEEDS } from '../../config/tuning/replay';
+
 import type { BeadsLevelRaw } from '../../config/data-contract';
 import type { BeadsGame } from '../beads-game';
 import type { ShellScreen } from '../../ui/phase-route-binder';

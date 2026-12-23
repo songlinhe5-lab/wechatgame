@@ -5,12 +5,9 @@
  * pure-refactor：逻辑与原实现逐行等价。
  */
 
-import {
-    CLEAR_DOUBLE_AD_DAILY_LIMIT,
-    MATERIAL_TRIAL_AD_DAILY_LIMIT,
-    ASSIST_AD_DAILY_LIMIT,
-    DAILY_STREAK_CYCLE_DAYS,
-} from '../../config/tuning.js';
+import { DAILY_STREAK_CYCLE_DAYS } from '../../config/tuning/daily-challenge.js';
+import { ASSIST_AD_DAILY_LIMIT, CLEAR_DOUBLE_AD_DAILY_LIMIT, MATERIAL_TRIAL_AD_DAILY_LIMIT } from '../../config/tuning/gameplay-timer.js';
+
 import {
     computeDailyClearProgress,
     effectiveDailyStreak,

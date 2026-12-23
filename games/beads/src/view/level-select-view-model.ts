@@ -12,7 +12,8 @@ import type { ModalPhase } from '@wxgame/framework';
 import type { BeadsLevelRaw } from '../config/data-contract.js';
 import { COPY_TOKENS } from '../config/copy-tokens.js';
 import { DEFAULT_BEAD_STYLE_ID } from '../config/bead-styles/registry.js';
-import { BEAD_SIZE_DEFAULT, type BeadSizeKind } from '../config/tuning.js';
+import { BEAD_SIZE_DEFAULT, type BeadSizeKind } from '../config/tuning/bead-style.js';
+
 import type { Box, MetaButton, MetaViewData } from './meta-types.js';
 import { levelDetailPlate } from './meta-layout.js';
 import { pressOffset } from './ui-theme.js';

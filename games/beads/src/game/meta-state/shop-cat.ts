@@ -5,18 +5,8 @@
  * 严禁持有 `SaveManager`、严禁与 `meta-state/` 同级互引。pure-refactor：逻辑与原实现逐行等价。
  */
 
-import {
-    SHOP_CAT_STYLE_SETS,
-    SHOP_CAT_PET_REWARD_COINS,
-    SHOP_CAT_PRIMARY_POSES,
-    SHOP_CAT_MAX_BUBBLES_PER_SESSION,
-    SHOP_CAT_IDLE_MIN_SEC,
-    SHOP_CAT_IDLE_MAX_SEC,
-    SHOP_CAT_EVENT_HOLD_SEC,
-    SHOP_CAT_WAIT_DOOR_HOURS,
-    SHOP_CAT_BUBBLES,
-    type ShopCatStyleSet,
-} from '../../config/tuning.js';
+import { SHOP_CAT_BUBBLES, SHOP_CAT_EVENT_HOLD_SEC, SHOP_CAT_IDLE_MAX_SEC, SHOP_CAT_IDLE_MIN_SEC, SHOP_CAT_MAX_BUBBLES_PER_SESSION, SHOP_CAT_PET_REWARD_COINS, SHOP_CAT_PRIMARY_POSES, SHOP_CAT_STYLE_SETS, SHOP_CAT_WAIT_DOOR_HOURS, type ShopCatStyleSet } from '../../config/tuning/menu-shop-cat.js';
+
 import { sanitizeCatAccessoryId, type BeadsMeta } from '../meta-save-schema.js';
 import type { ShopCatPose, ShopCatViewData } from '../../view/meta-types.js';
 

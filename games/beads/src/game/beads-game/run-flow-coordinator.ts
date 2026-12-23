@@ -7,10 +7,11 @@
  */
 import { type GameServices } from '@wxgame/framework';
 import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../../config/ad-placements.js';
-import {
-  AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_EXHAUSTED_HINT, calmSecondsFor,
-  REVIVE_MAX_PER_LEVEL, TRAY_BASE_SLOTS, TRAY_COLS,
-} from '../../config/tuning.js';
+import { TRAY_BASE_SLOTS, TRAY_COLS } from '../../config/tuning/board-tray.js';
+import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_EXHAUSTED_HINT } from '../../config/tuning/gameplay-scoring.js';
+import { REVIVE_MAX_PER_LEVEL } from '../../config/tuning/gameplay-timer.js';
+import { calmSecondsFor } from '../../config/tuning/gameplay.js';
+
 import { levelIdOf, type BeadsLevelRaw } from '../../config/levels.js';
 import type { Tray } from '../../entities/tray.js';
 import type { GameTimer } from '../../systems/timer.js';

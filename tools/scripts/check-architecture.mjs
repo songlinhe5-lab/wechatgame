@@ -663,6 +663,35 @@ function sizeRatchetViolations(files, baseline) {
 }
 
 /**
+ * R-9-tuning-barrel-fan-in（Wave F1 · WXG-T-1410，spec §3.3）：`config/tuning.ts` barrel 的
+ * src 侧唯一 importer 文件数棘轮。计数口径与 `analyze-beads-arch.mjs::tuningBarrelFanIn` 对齐：
+ * 含 `import type` / `export ... from`，同一文件多行只计 1，barrel 自身不计。
+ * 纯函数供生产扫描与 `--selftest` 共用（K-089）。
+ */
+function tuningBarrelFanInViolations(files, baseline) {
+  const importers = new Set();
+  for (const entry of files) {
+    if (entry.file === 'config/tuning.ts') continue;
+    if (importers.has(entry.file)) continue;
+    for (const edge of beadImports(entry.file, entry.src)) {
+      if (edge.target === 'config/tuning.ts') {
+        importers.add(entry.file);
+        break;
+      }
+    }
+  }
+  const count = importers.size;
+  const limit = baseline.tuningBarrelMaxFanIn;
+  if (count <= limit) return [];
+  return [{
+    rule: 'R-9-tuning-barrel-fan-in',
+    file: 'config/tuning.ts',
+    line: 1,
+    message: `tuning barrel 扇入 ${count} > 上限 ${limit}（官方口径 analyze-beads-arch --json tuningBarrelFanIn.count）—— src 侧引用须改到声明符号的 config/tuning/ 叶子文件，名额只减不增`,
+  }];
+}
+
+/**
  * R-7-long-function（Wave F0 · WXG-T-1400，spec §3.1）：AST 判定带体函数的行跨度 > maxLines。
  * 纯函数供生产扫描与 `--selftest` 共用（K-089：判据与被测面同源，⛔ 两套逻辑各写各的）；
  * 生成载荷（baseline.generatedPayloads.files）整体跳过 —— 豆面数据文件天然超长。
@@ -1004,9 +1033,15 @@ function runSelftest() {
     { fn: longFunctionViolations, name: 'R-7-long 121L 函数命中', files: [{ file: 'game/over.ts', src: ['function f() {', ...Array.from({ length: 119 }, () => '  const a = 1;'), '}'].join('\n') }], want: 'R-7-long-function' },
     { fn: longFunctionViolations, name: 'R-7-long 方法/构造器 >120L 命中', files: [{ file: 'game/klass.ts', src: ['class K {', '  constructor() {', ...Array.from({ length: 120 }, () => '    const a = 1;'), '  }', '  m() {', ...Array.from({ length: 120 }, () => '    const a = 1;'), '  }', '}'].join('\n') }], want: 'R-7-long-function' },
     { fn: longFunctionViolations, name: 'R-7-long 生成载荷即使超长亦跳过', files: [{ file: 'config/levels-data.ts', src: ['function f() {', ...Array.from({ length: 300 }, () => '  const a = 1;'), '}'].join('\n') }], want: null },
+    // R-9-tuning-barrel-fan-in（Wave F1 · WXG-T-1410 · spec §3.3）：低于上限放行 / 超限命中 /
+    // import type 计入 / 同文件多行只计 1（K-144：每条口径各配一例，反事实敏感）。
+    { fn: tuningBarrelFanInViolations, baseline: { tuningBarrelMaxFanIn: 2 }, name: 'R-9 扇入低于上限放行', files: [{ file: 'systems/a.ts', src: "import { X } from '../config/tuning.js';" }, { file: 'view/b.ts', src: "import { Y } from '../config/tuning.js';" }], want: null },
+    { fn: tuningBarrelFanInViolations, baseline: { tuningBarrelMaxFanIn: 2 }, name: 'R-9 扇入超过上限命中', files: [{ file: 'systems/a.ts', src: "import { X } from '../config/tuning.js';" }, { file: 'view/b.ts', src: "import { Y } from '../config/tuning.js';" }, { file: 'game/c.ts', src: "import { Z } from '../config/tuning.js';" }], want: 'R-9-tuning-barrel-fan-in' },
+    { fn: tuningBarrelFanInViolations, baseline: { tuningBarrelMaxFanIn: 1 }, name: 'R-9 import type 计入扇入', files: [{ file: 'systems/a.ts', src: "import { X } from '../config/tuning.js';" }, { file: 'view/b.ts', src: "import type { Y } from '../config/tuning.js';" }], want: 'R-9-tuning-barrel-fan-in' },
+    { fn: tuningBarrelFanInViolations, baseline: { tuningBarrelMaxFanIn: 1 }, name: 'R-9 同文件多条 barrel 语句只计 1', files: [{ file: 'systems/a.ts', src: "import { X } from '../config/tuning.js';\nimport type { Y } from '../config/tuning.js';" }], want: null },
   ];
   for (const c of e1Cases) {
-    const got = c.fn(c.files, e1b).map((v) => v.rule);
+    const got = c.fn(c.files, c.baseline ?? e1b).map((v) => v.rule);
     const ok = c.want === null ? got.length === 0 : got.includes(c.want);
     if (ok) pass += 1;
     else fail += 1;
@@ -1036,6 +1071,7 @@ function runSelftest() {
     if (JSON.stringify(b.generatedPayloads?.allowedImporters) !== JSON.stringify(['config/data-facade.ts'])) structProblems.push('allowedImporters ≠ [config/data-facade.ts]');
     if (b.legacySiblingEdges?.length !== 7) structProblems.push(`legacySiblingEdges=${b.legacySiblingEdges?.length}`);
     if (b.legacyBackwardEdges?.length !== 10) structProblems.push(`legacyBackwardEdges=${b.legacyBackwardEdges?.length}`);
+    if (b.tuningBarrelMaxFanIn !== 40) structProblems.push(`tuningBarrelMaxFanIn=${b.tuningBarrelMaxFanIn}`);
     const ratchetKeys = Object.keys(b.fileRatchets ?? {});
     if (ratchetKeys.length !== 42) structProblems.push(`fileRatchets=${ratchetKeys.length}`);
     if (JSON.stringify(ratchetKeys) !== JSON.stringify([...ratchetKeys].sort())) structProblems.push('fileRatchets 键未字典序');
@@ -1180,6 +1216,7 @@ if (existsDir(beadsSrc)) {
       ...sliceBoundaryViolations(dependencyFiles, e1Baseline),
       ...backwardLayerViolations(dependencyFiles, e1Baseline),
       ...sizeRatchetViolations(dependencyFiles, e1Baseline),
+      ...tuningBarrelFanInViolations(dependencyFiles, e1Baseline),
     ]) {
       report(v.rule, join(beadsSrc, v.file), v.line, v.message);
     }

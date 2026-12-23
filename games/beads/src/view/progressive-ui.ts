@@ -5,7 +5,8 @@
  * `BeadsPalette`）、热路径零不必要分配（预派生色串 / 预分配 shadow 常量）。
  */
 import type { RenderModelBuilder } from '@wxgame/framework';
-import { DESIGN_H, DESIGN_W } from '../config/tuning.js';
+import { DESIGN_H, DESIGN_W } from '../config/tuning/layout.js';
+
 import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
 import { withAlpha } from './palette.js';
 import type { BeadsPalette } from './palette.js';

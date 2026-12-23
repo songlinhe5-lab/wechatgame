@@ -10,7 +10,8 @@ import { resolveRunFlowModifiers, type RunFlowModifiers } from '../../systems/fl
 import { apprenticeFlowModifiers, type ApprenticeRank } from '../../systems/apprentice-track.js';
 import type { InRunGuideGate, InRunGuideName } from '../../systems/progressive-unlock.js';
 import { isRegisteredStyleId } from '../../config/bead-styles/registry.js';
-import type { AllPowerupType, PowerupLevel } from '../../config/tuning.js';
+import type { AllPowerupType, PowerupLevel } from '../../config/tuning/gameplay-powerups.js';
+
 import type { BeadsLevelRaw } from '../../config/levels.js';
 import type { Tray } from '../../entities/tray.js';
 import type { GameSettings } from './game-settings.js';

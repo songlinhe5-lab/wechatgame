@@ -25,12 +25,9 @@
 
 import { ModalLifecycle } from '../../framework/index';
 import type { ModalPhase } from '../../framework/index';
-import {
-  PANEL_IN_MS,
-  PANEL_OUT_MS,
-  PAUSE_BTN,
-  liveDesignHeight,
-} from '../config/tuning';
+import { liveDesignHeight } from '../config/tuning/layout';
+import { PANEL_IN_MS, PANEL_OUT_MS, PAUSE_BTN } from '../config/tuning/menu-clear';
+
 import { computeDialogLayout, type DialogBox } from '../config/tuning/dialog';
 import type { GameMode } from '../game/state';
 

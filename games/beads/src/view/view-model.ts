@@ -13,7 +13,8 @@
  */
 
 import type { RenderModelBuilder } from '@wxgame/framework';
-import { DESIGN_W, liveDesignHeight } from '../config/tuning.js';
+import { DESIGN_W, liveDesignHeight } from '../config/tuning/layout.js';
+
 import type { BeadsSnapshot } from '../game/state.js';
 import { COPY_TOKENS } from '../config/copy-tokens.js';
 import { withAlpha, type BeadInks, type BeadsPalette } from './palette.js';

@@ -16,7 +16,8 @@
  * 零 `Math.random()` / `Date.now()` / 引擎 / DOM / 存档依赖。
  */
 
-import type { HintStyleTier } from '../config/tuning.js';
+import type { HintStyleTier } from '../config/tuning/motion-hint.js';
+
 import type { RunFlowModifiers } from './flow-modifiers.js';
 
 export type ApprenticeRank = 0 | 1 | 2 | 3 | 4;

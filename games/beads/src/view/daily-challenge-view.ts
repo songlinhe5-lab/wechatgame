@@ -11,7 +11,8 @@
  * frameFont` 同比换算（K-186）。
  */
 import type { RenderModelBuilder } from '@wxgame/framework';
-import { DAILY_GEO, DAILY_STREAK_CYCLE_DAYS, DAILY_STREAK_MILESTONES } from '../config/tuning.js';
+import { DAILY_GEO, DAILY_STREAK_CYCLE_DAYS, DAILY_STREAK_MILESTONES } from '../config/tuning/daily-challenge.js';
+
 import { DIALOG_CONTENT_TEXTURES } from '../config/tuning/dialog.js';
 import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
 import { computeDialogLayout, drawDialogTemplate } from './dialog-template.js';

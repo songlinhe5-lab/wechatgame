@@ -5,34 +5,14 @@
  * 热路径零分配（scratch 全模块级）、零裸 hex；命令流与 Base 逐字节等价。
  */
 import type { RenderModelBuilder } from '../../../framework/index';
-import {
-    BEAD_CELL,
-    BEAD_DRAW_INSET,
-    BEAD_DRAW_INSET_SMALL,
-    BEAD_SIZE_SMALL,
-    COMBO_SWEEP_ALPHA_MAX,
-    COMBO_TOAST_OFFSET_Y,
-    DESIGN_W,
-    FLIGHT_ARC_DIST_RATIO,
-    FLIGHT_ARC_MAX_PX,
-    FLIGHT_ARC_MIN_PX,
-    FLIGHT_KIND_BOARD_TO_BOARD,
-    FLIGHT_KIND_BOARD_TO_TRAY,
-    FLIGHT_KIND_TRAY_TO_BOARD,
-    FLIGHT_POOL_MAX,
-    FLIGHT_TRAIL_ALPHAS,
-    FLIGHT_TRAIL_LAG_STEP,
-    FLIGHT_TRAIL_MIN_DIST_CELLS,
-    FLIGHT_TRAIL_RADIUS_RATIOS,
-    FLIGHT_TRAIL_STEPS,
-    FLOW_FEVER_RIM_PERIOD_MS,
-    HUD_BAND,
-    PUZZLE_BAND,
-    TRAY_BAND,
-    TRAY_COLS,
-    TRAY_SLOT,
-    trayPreviewFits,
-} from '../../config/tuning';
+import { BEAD_SIZE_SMALL } from '../../config/tuning/bead-style';
+import { BEAD_CELL } from '../../config/tuning/board-grid';
+import { TRAY_COLS, TRAY_SLOT, trayPreviewFits } from '../../config/tuning/board-tray';
+import { DESIGN_W, HUD_BAND, PUZZLE_BAND, TRAY_BAND } from '../../config/tuning/layout';
+import { COMBO_SWEEP_ALPHA_MAX, COMBO_TOAST_OFFSET_Y } from '../../config/tuning/motion-feedback';
+import { FLIGHT_ARC_DIST_RATIO, FLIGHT_ARC_MAX_PX, FLIGHT_ARC_MIN_PX, FLIGHT_KIND_BOARD_TO_BOARD, FLIGHT_KIND_BOARD_TO_TRAY, FLIGHT_KIND_TRAY_TO_BOARD, FLIGHT_POOL_MAX, FLIGHT_TRAIL_ALPHAS, FLIGHT_TRAIL_LAG_STEP, FLIGHT_TRAIL_MIN_DIST_CELLS, FLIGHT_TRAIL_RADIUS_RATIOS, FLIGHT_TRAIL_STEPS, FLOW_FEVER_RIM_PERIOD_MS } from '../../config/tuning/motion-flight';
+import { BEAD_DRAW_INSET, BEAD_DRAW_INSET_SMALL } from '../../config/tuning/visual';
+
 import type { BeadsSnapshot } from '../../game/state';
 import { DIALOG_CONTENT_TEXTURES } from '../../config/tuning/dialog';
 import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../config/wood-palette';

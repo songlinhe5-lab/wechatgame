@@ -34,12 +34,10 @@ import {
     sanitizeNickname,
     type BeadsMeta,
 } from './meta-save-schema.js';
-import type {
-    AllPowerupType,
-    DailyPrepTaskKind,
-    PowerupLevel,
-    ShopCatStyleSet,
-} from '../config/tuning.js';
+import type { DailyPrepTaskKind } from '../config/tuning/daily-challenge.js';
+import type { AllPowerupType, PowerupLevel } from '../config/tuning/gameplay-powerups.js';
+import type { ShopCatStyleSet } from '../config/tuning/menu-shop-cat.js';
+
 import type {
     DailyClearOutcome,
     DailyPrepUnlockFilter,

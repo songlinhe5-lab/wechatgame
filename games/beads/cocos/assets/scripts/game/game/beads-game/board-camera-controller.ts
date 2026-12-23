@@ -23,18 +23,10 @@
  * 热路径零分配：屏幕→设计坐标用状态袋自带的 `pt` scratch；所有 tap / 手势字段均预分配。
  */
 import type { InputSnapshot, Viewport } from '../../../framework/index';
-import {
-  DESIGN_W,
-  LOCATE_HINT_RECT,
-  OFFSCREEN_ARROW_INSET,
-  PANORAMA_RECT,
-  PUZZLE_BAND,
-  TOUCH_MIN,
-  ZOOM_CONTROLS_VISIBLE,
-  gridLayoutFor,
-  zoomControlLayout,
-  type BoardCamera,
-} from '../../config/tuning';
+import { gridLayoutFor, LOCATE_HINT_RECT, OFFSCREEN_ARROW_INSET, PANORAMA_RECT, ZOOM_CONTROLS_VISIBLE, zoomControlLayout, type BoardCamera } from '../../config/tuning/board-camera';
+import { TOUCH_MIN } from '../../config/tuning/board-tray';
+import { DESIGN_W, PUZZLE_BAND } from '../../config/tuning/layout';
+
 import type { BeadGrid } from '../../entities/grid';
 import { fitCamera, resetGesture } from '../../systems/board-camera';
 import type { IdleHintPick } from '../../systems/idle-hint';

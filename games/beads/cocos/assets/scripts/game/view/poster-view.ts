@@ -6,19 +6,11 @@
  * 木纹内容框 + `drawBeadFace(..., ironed = true)` 无孔闭缝烫熨态。
  */
 import type { RenderModelBuilder } from '../../framework/index';
-import {
-  POSTER_BRAND_TITLE,
-  POSTER_FALLBACK_NAME,
-  POSTER_GEO,
-  POSTER_H,
-  POSTER_LEGACY_BADGE,
-  POSTER_TAGLINE,
-  POSTER_W,
-  SHOP_CAT_SCENE_BOXES,
-  beadStyleLabel,
-} from '../config/tuning';
+import { beadStyleLabel, type BeadSizeKind } from '../config/tuning/bead-style';
+import { SHOP_CAT_SCENE_BOXES } from '../config/tuning/menu-shop-cat';
+import { POSTER_BRAND_TITLE, POSTER_FALLBACK_NAME, POSTER_GEO, POSTER_H, POSTER_LEGACY_BADGE, POSTER_TAGLINE, POSTER_W } from '../config/tuning/poster';
+
 import type { BeadsLevelRaw } from '../config/levels';
-import type { BeadSizeKind } from '../config/tuning';
 import type { FirstClearRecord } from '../game/save-schema';
 import type { BeadsPalette } from './palette';
 import type { ShopCatViewData } from './meta-types';

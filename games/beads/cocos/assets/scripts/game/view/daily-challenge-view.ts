@@ -11,7 +11,8 @@
  * frameFont` 同比换算（K-186）。
  */
 import type { RenderModelBuilder } from '../../framework/index';
-import { DAILY_GEO, DAILY_STREAK_CYCLE_DAYS, DAILY_STREAK_MILESTONES } from '../config/tuning';
+import { DAILY_GEO, DAILY_STREAK_CYCLE_DAYS, DAILY_STREAK_MILESTONES } from '../config/tuning/daily-challenge';
+
 import { DIALOG_CONTENT_TEXTURES } from '../config/tuning/dialog';
 import { WOOD_CONTROL_INK } from '../config/wood-palette';
 import { computeDialogLayout, drawDialogTemplate } from './dialog-template';

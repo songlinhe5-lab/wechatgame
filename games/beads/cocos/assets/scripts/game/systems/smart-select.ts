@@ -10,7 +10,8 @@
  */
 import { collectMisplacedGroup, type BeadGrid } from '../entities/grid';
 import type { Tray } from '../entities/tray';
-import { SMART_URGENT_FREE_SLOTS } from '../config/tuning';
+import { SMART_URGENT_FREE_SLOTS } from '../config/tuning/motion-flight';
+
 
 /** 软预选提案：托盘槽 / 盘面组头珠 / 无下家（null = 树④保持 none）。 */
 export type SmartSelectProposal =

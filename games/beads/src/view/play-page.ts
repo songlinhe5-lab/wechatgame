@@ -13,7 +13,8 @@
  * 颜色取 `palette.ts`；本文件不持状态（L5）。
  */
 import type { RenderModelBuilder } from '@wxgame/framework';
-import { DESIGN_W } from '../config/tuning.js';
+import { DESIGN_W } from '../config/tuning/layout.js';
+
 import {
     DBG_HIDE_CARDS,
     DBG_HIDE_HUD,

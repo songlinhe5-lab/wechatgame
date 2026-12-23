@@ -11,7 +11,9 @@
  *   `src/ui/kit/`，本批不提前建半迁移目录。
  */
 import type { RenderModelBuilder } from '../../framework/index';
-import { DESIGN_W, PANEL_SCALE_FROM } from '../config/tuning';
+import { DESIGN_W } from '../config/tuning/layout';
+import { PANEL_SCALE_FROM } from '../config/tuning/menu-clear';
+
 import type { BeadsPalette } from './palette';
 import { drawPaperPanel, scrimFill } from './ui-theme';
 import type { UiScrimRgb } from './ui-theme';

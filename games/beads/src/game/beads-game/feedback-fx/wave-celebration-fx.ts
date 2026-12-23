@@ -8,17 +8,9 @@
  * 热路径零分配：全部为标量计时/标志位，逐帧只写值。
  */
 import type { ColorCueMode } from '../../state.js';
-import {
-  COLOR_WAVE_MS,
-  COLOR_WAVE_SWEEP_MS,
-  CONFETTI_MS,
-  IRON_DING_MS,
-  IRON_FINALE_MS,
-  IRON_REDUCE_MOTION_MS,
-  IRON_SKIP_UNLOCK_MS,
-  IRON_STAGE2_END_MS,
-  IRON_STAGE2_START_MS,
-} from '../../../config/tuning.js';
+import { CONFETTI_MS } from '../../../config/tuning/motion-hint.js';
+import { COLOR_WAVE_MS, COLOR_WAVE_SWEEP_MS, IRON_DING_MS, IRON_FINALE_MS, IRON_REDUCE_MOTION_MS, IRON_SKIP_UNLOCK_MS, IRON_STAGE2_END_MS, IRON_STAGE2_START_MS } from '../../../config/tuning/motion-wave.js';
+
 
 /** `WaveCelebrationFx` 宿主接口（⛔ 反向 import `feedback-fx.js`，全部经回调触达）。 */
 export interface WaveCelebrationFxHost {

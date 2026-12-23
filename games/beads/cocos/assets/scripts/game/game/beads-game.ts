@@ -68,9 +68,18 @@ import {
 } from '../../framework/index';
 import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../config/ad-placements';
 // `[WXG-T-1222]` 包 3：fail / 购买确认弹窗 Q 弹入场时长（与面板族同源）。
-import { PANEL_IN_MS } from '../config/tuning';
+import { AUDIO_CLIP_DENIED, AUDIO_CLIP_UI_TAP } from '../config/tuning/audio';
+import type { BeadSizeKind } from '../config/tuning/bead-style';
+import { gridLayoutFor, hitGridCell, type GridLayout } from '../config/tuning/board-camera';
+import { TRAY_BASE_SLOTS, TRAY_COLS, trayLayout, trayPreviewFits } from '../config/tuning/board-tray';
+import { ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, type AllPowerupType, type PowerupLevel, type PowerupType } from '../config/tuning/gameplay-powerups';
+import { DEFAULT_TUNING, validatedSprintTime, type BeadsTuning } from '../config/tuning/gameplay-scoring';
+import { ASSIST_AD_DAILY_LIMIT } from '../config/tuning/gameplay-timer';
+import { DESIGN_W, liveDesignHeight } from '../config/tuning/layout';
+import { PANEL_IN_MS } from '../config/tuning/menu-clear';
+import { IDLE_HINT_DELAY_MS } from '../config/tuning/motion-hint';
 
-import { ASSIST_AD_DAILY_LIMIT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_DENIED, AUDIO_CLIP_UI_TAP, DEFAULT_TUNING, DESIGN_W, IDLE_HINT_DELAY_MS, TRAY_BASE_SLOTS, TRAY_COLS, trayLayout, gridLayoutFor, hitGridCell, liveDesignHeight, trayPreviewFits, type AllPowerupType, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupLevel, type PowerupType, validatedSprintTime } from '../config/tuning';
+
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices';
 
 import { LEVELS, levelIdentityKeys, validateBeadsLevel, type BeadsLevelRaw } from '../config/levels';

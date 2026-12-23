@@ -5,7 +5,8 @@
  * 纯绘制、无状态、零分配（估宽复用 `estimateLabelWidth`）。
  */
 import type { RenderModelBuilder } from '../../framework/index';
-import { DESIGN_W } from '../config/tuning';
+import { DESIGN_W } from '../config/tuning/layout';
+
 import { WOOD_TOAST_INK } from '../config/wood-palette';
 import { withAlpha } from './palette';
 import { UI_FONT } from './ui-theme';
