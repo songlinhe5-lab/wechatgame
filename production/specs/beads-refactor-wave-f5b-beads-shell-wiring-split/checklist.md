@@ -22,10 +22,10 @@
 - [x] `_viewData` 仍为构造期一次分配的单实例；`buildRenderModel` 热路径零新增分配
 
 ## 3. 测试覆盖与全仓门禁
-- [x] 定向 10 套件全绿（270/270，`ui-golden` 15/15 零漂移）；beads 全包 214 套件亦全绿（3460 passed / 7 skipped / 0 failed）——均在 `HEAD 基 a98540cab + 白名单` 隔离快照（`/tmp/f5b-snap`）执行，未受 F5a 在途 `beads-game*` 污染
-- [x] `typecheck`、`check:arch`、`check:es5spread`、`framework:sync:check` 通过（快照全绿）
-- [x] `check:split-candidates`：`beads-shell.ts` 已退出候选（897L < 1000L 门）。主树 `pnpm run verify` = 21 PASS / 1 WARN / 6 FAIL：6 FAIL（typecheck、framework:sync:check、cocos:check、test、harness:build、harness:smoke）全部由 F5a 在途 `beads-game*`/`beads-game/wiring/*` 中间态引入（tsc 报错文件与 sync 漂移文件均落在该族）；余 WARN = `beads-game.ts` 2075L（F5a 目标）+ breakout 登记不动，与本包无关
-- [x] 白名单外存量/环境红只报不修（`K-243`）：① F5a 在途 `beads-game*` 红；② 本机数据卷 100% 满（<2Gi 余）致 `git worktree add` 检出失败，验证改走 `git archive` 快照；盲审端复跑 `pnpm run verify` 需待 F5a 落定且磁盘释放
+- [x] 定向 10 套件全绿（270/270，`ui-golden` 15/15 零漂移）；beads 全包 214 套件亦全绿（3460 passed / 7 skipped / 0 failed）——执行期在 `HEAD 基 a98540cab + 白名单` 隔离快照（`/tmp/f5b-snap`）取证，F5a 落定（`5eb793ccf`）后在主树复跑亦全绿
+- [x] `typecheck`、`check:arch`、`check:es5spread`、`framework:sync:check` 通过（快照与主树均绿）
+- [x] 主树 `pnpm run verify`（F5a 落定后复跑）= **27 PASS / 1 WARN / 0 SKIP / 0 FAIL**；余 WARN = `check:split-candidates`（`beads-game.ts` 2116L 属 F5a 目标 + breakout 登记不动，与本包无关）；`beads-shell.ts` 已退出候选（897L < 1000L 门）
+- [x] 白名单外存量/环境红只报不修（`K-243`）：执行期两项已随环境解除——① F5a 在途 `beads-game*` 红（`5eb793ccf` 落定后主树 tsc 0 错）；② 本机数据卷满致 `git worktree add` 失败（快照已删，现余 5.9Gi，`/tmp/f5b-wt` 注册项已清）
 
 ## 4. 提交纪律
 - [x] 未提前修改 `production/TASKS.md` 或 `production/TASKS-DETAIL.md`
