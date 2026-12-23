@@ -8,22 +8,36 @@
  * 方向恒为 `play-page.ts` → `play-page/draw-grid.ts` → 本文件。热路径零分配、零裸 hex。
  */
 
-import type { RenderModelBuilder } from '@wxgame/framework';
+import { nineSliceFx, type RenderModelBuilder } from '@wxgame/framework';
 import {
     BEAD_CELL,
+    DESIGN_H,
+    FLIGHT_KIND_BOARD_TO_TRAY,
+    FLIGHT_POOL_MAX,
     FLOW_FEVER_RIM_PERIOD_MS,
+    GEAR_HOLE_R,
+    GEAR_HUB_R,
+    GEAR_TEETH,
+    GEAR_TEETH_R0,
+    GEAR_TEETH_R1,
+    GEAR_TEETH_W,
     HINT_PULSE_MS,
     HINT_STYLE_TIER,
     HOURGLASS_THAW_WARN_S,
     IDLE_HINT_STYLES,
+    MENU_PLACEMENT,
     SELECT_LIFT_ANGLE,
+    TIMER_CAPSULE,
+    TOUCH_MIN,
+    trayLayout,
     type HintStyleTier,
 } from '../../config/tuning.js';
 import type { BeadsSnapshot } from '../../game/state.js';
-import { drawLiftBeadShadow, drawStateRing } from '../bead-render.js';
-import { type BeadInks, type BeadsPalette } from '../palette.js';
-import { PLAY_PLAN_D_TOKENS } from '../../config/wood-palette.js';
+import { drawLiftBeadShadow, drawStateRing, type FillPopEnvelope } from '../bead-render.js';
+import { withAlpha, type BeadInks, type BeadsPalette } from '../palette.js';
+import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../config/wood-palette.js';
 export const PLAN_D_URGENT_GLOW = PLAY_PLAN_D_TOKENS.urgentGlow;
+export const PLAN_D_BRASS_RIVET = PLAY_PLAN_D_TOKENS.brassRivet;
 
 /**
  * 三角波呼吸：以 `clock` 为单调时基、`period` 为周期，在 `[lo, hi]` 间往返。
@@ -214,3 +228,103 @@ export function ironBandQuad(x0: number, y0: number, w: number, h: number, uc: n
     return clipXmY(ironBandMid, n1, ironBandOut, uc + bandW, false);
 }
 
+
+/** 方案 D 9-slice 实底暖木外框：渐变/双层暖木底 + 顶高光 + 深胡桃描边 + 四角固定黄铜铆钉。 */
+export function drawWoodFrame9s(
+    builder: RenderModelBuilder,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    radius: number,
+    strokeWidth: number,
+    rivetSize: number,
+    rivetInset: number,
+    shadowAlpha: number,
+): void {
+    builder.rect(x, y - 3, w, h, {
+        fill: withAlpha(WOOD_CONTROL_INK.btnDropShadow, shadowAlpha),
+        radius,
+    });
+    builder.rect(x, y, w, h, {
+        fill: WOOD_CONTROL_INK.confirmBg,
+        stroke: WOOD_CONTROL_INK.confirmStroke,
+        lineWidth: strokeWidth,
+        radius,
+    });
+    builder.rect(x + 14, y + h - 7, Math.max(0, w - 28), 3, {
+        fill: withAlpha(WOOD_CONTROL_INK.confirmHighlight, 0.55),
+        radius: 1.5,
+    });
+    const r = rivetSize / 2;
+    const cxL = x + rivetInset + r;
+    const cxR = x + w - rivetInset - r;
+    const cyB = y + rivetInset + r;
+    const cyT = y + h - rivetInset - r;
+    builder.circle(cxL, cyT, r, { fill: PLAN_D_BRASS_RIVET, stroke: WOOD_CONTROL_INK.confirmStroke, lineWidth: 1 });
+    builder.circle(cxR, cyT, r, { fill: PLAN_D_BRASS_RIVET, stroke: WOOD_CONTROL_INK.confirmStroke, lineWidth: 1 });
+    builder.circle(cxL, cyB, r, { fill: PLAN_D_BRASS_RIVET, stroke: WOOD_CONTROL_INK.confirmStroke, lineWidth: 1 });
+    builder.circle(cxR, cyB, r, { fill: PLAN_D_BRASS_RIVET, stroke: WOOD_CONTROL_INK.confirmStroke, lineWidth: 1 });
+}
+
+/** 顶部闹钟胶囊垂直中心：小游戏真机有 safeTop/capsuleBottom 时紧贴安全区域 top 下方，静态基线回落齿轮同高。 */
+export function hudTimerCy(snap: BeadsSnapshot): number {
+    const gearCy = DESIGN_H + snap.hudDy - MENU_PLACEMENT.safeGap - TOUCH_MIN / 2;
+    if (!(snap.safeTop > 0 || snap.capsuleBottom > 0)) return gearCy;
+    const screenH = DESIGN_H + snap.hudDy + snap.capsuleBottom;
+    const safeTopLimit = screenH - (snap.safeTop > 0 ? snap.safeTop : 0) - MENU_PLACEMENT.safeGap;
+    return safeTopLimit - TIMER_CAPSULE.h / 2;
+}
+
+/** F7② 8 齿齿轮（accent_purple，Ø48）：hub + 均匀齿线 + 中心孔（程序化，零资产）。
+ * ⚙ 导出口径（2026-10-13 顶栏实装）：主菜单左上设置钮共用本函数 ⇒ 两屏齿轮画法单源（入口语义仍不合并，§5.1b 收口 ③）。 */
+export function drawGear(builder: RenderModelBuilder, cx: number, cy: number, palette: BeadsPalette): void {
+    for (let i = 0; i < GEAR_TEETH; i++) {
+        const deg = ((i * 360) / GEAR_TEETH + 22.5) * (Math.PI / 180); // 半齿偏移避免针朝正上
+        const cos = Math.cos(deg);
+        const sin = Math.sin(deg);
+        builder.line(cx + GEAR_TEETH_R0 * cos, cy + GEAR_TEETH_R0 * sin, cx + GEAR_TEETH_R1 * cos, cy + GEAR_TEETH_R1 * sin, palette.accentPurple, GEAR_TEETH_W);
+    }
+    builder.circle(cx, cy, GEAR_HUB_R, { fill: palette.accentPurple });
+    builder.circle(cx, cy, GEAR_HOLE_R, { fill: palette.panel });
+}
+
+/** `[WXG-T-1291 · spec §3.5-8]` 3 张暖木铜牌 / 锻金匾 / 新纪录切图的九宫格端点帽（源纹 px）。 */
+export const FLOW_PLAQUE_WOOD_SLICE = nineSliceFx(60, 50);
+export const FLOW_PLAQUE_GOLD_SLICE = nineSliceFx(70, 53);
+
+/** 视图只缓存布局派生物（⛔ 不持游戏状态）；容量不变时复用同一对象与闭包。 */
+let flightTrayRows = -1;
+let flightTrayLayout = trayLayout(1);
+
+export function flightTrayLayoutFor(rows: number): typeof flightTrayLayout {
+  if (rows !== flightTrayRows) {
+    flightTrayRows = rows;
+    flightTrayLayout = trayLayout(rows);
+  }
+  return flightTrayLayout;
+}
+
+export function boardCenterX(snap: BeadsSnapshot, col: number): number {
+  return snap.gridLeft + snap.gridCell / 2 + snap.gridPitch * col;
+}
+
+export function boardCenterY(snap: BeadsSnapshot, row: number): number {
+  return snap.gridTop - snap.gridCell / 2 - snap.gridPitch * row;
+}
+
+export function flightIndexForTray(snap: BeadsSnapshot, slot: number): number {
+  if (snap.flightCount <= 0) return -1;
+  for (let i = 0; i < FLIGHT_POOL_MAX; i++) {
+    if (snap.flightKinds[i] === FLIGHT_KIND_BOARD_TO_TRAY && snap.flightSlots[i] === slot) return i;
+  }
+  return -1;
+}
+
+export const flightPopScratch: FillPopEnvelope = {
+  scale: 1,
+  contactAlpha: 0,
+  contactWidth: 0,
+  shadowAlpha: 0,
+  shadowDy: 0,
+};

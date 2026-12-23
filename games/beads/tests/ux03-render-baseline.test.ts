@@ -536,7 +536,7 @@ describe('UX03-S5 · 真关默认帧零 alpha 键、零 dim 键', () => {
 
 // ── S6 · 热路径静态守卫（源码级零字面量回流，带定位前置腿） ──────────────────
 describe('UX03-S6 · 源码级热路径零 per-cell/per-slot 字面量分配', () => {
-    const src = readFileSync(resolve(SRC_ROOT, 'src/view/play-page.ts'), 'utf8');
+    const src = readFileSync(resolve(SRC_ROOT, 'src/view/play-page/draw-tray.ts'), 'utf8');
     // `[WXG-T-1380 · Wave C1]` drawGrid 域已随宿主拆分逐字搬入 play-page/draw-grid.ts；
     // 守卫只换读取路径（锚点语义不变，断言强度不削）。
     const gridSrc = readFileSync(resolve(SRC_ROOT, 'src/view/play-page/draw-grid.ts'), 'utf8');

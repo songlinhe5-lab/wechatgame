@@ -9,25 +9,25 @@
 
 ## 执行步骤
 
-- [ ] **T1**：扩展 `games/beads/src/view/play-page/shared.ts`（`<= 330` 行）
+- [x] **T1**：扩展 `games/beads/src/view/play-page/shared.ts`（`<= 330` 行）
   - 下沉 `drawWoodFrame9s`、`hudTimerCy`、`drawGear`（严禁引 `../play-page.js` 或任何 `draw-*.ts`）。
-- [ ] **T2**：新增 4 个渲染子模块（均零反引、零同级互引、全量 scratch 随迁）
+- [x] **T2**：新增 4 个渲染子模块（均零反引、零同级互引、全量 scratch 随迁）
   - `games/beads/src/view/play-page/draw-hud.ts`（`<= 650` 行）
   - `games/beads/src/view/play-page/draw-tray.ts`（`<= 700` 行，保留 `function drawTray(` → `function drawExpandButton(` 锚点）
   - `games/beads/src/view/play-page/draw-combo-vfx.ts`（`<= 820` 行）
   - `games/beads/src/view/play-page/draw-powerup-band.ts`（`<= 520` 行）
-- [ ] **T3**：瘦身 `games/beads/src/view/play-page.ts`（`<= 480` 行）
+- [x] **T3**：瘦身 `games/beads/src/view/play-page.ts`（`<= 480` 行）
   - 保留 `drawPlayPage`（含 `drawLevelEnterCurtain`）与 exact 6 条调用序。
   - 保留 `export function drawGear(...)` 薄包装函数，透传 `hudTimerCy` 与 `drawHollowOutlinedText`；清理迁出定义与未用 import。
-- [ ] **T4**：精准随迁 `games/beads/tests/ux03-render-baseline.test.ts`（**仅限 L538–560**）
+- [x] **T4**：精准随迁 `games/beads/tests/ux03-render-baseline.test.ts`（**仅限 L538–560**）
   - 将 `drawTray` 源码守卫读取路径切至 `src/view/play-page/draw-tray.ts`（锚点与断言强度不变）。
-- [ ] **T5**：同步镜像与验证门禁
+- [ ] **T5**：同步镜像与验证门禁（除 `pnpm run verify` 的 `selftest:fast → check:secrets:selftest` 因沙箱拦截 `/var/folders` 临时文件写入 exit 1 外，其余全部 PASS；待沙箱外重跑）
   - `pnpm run framework:sync`
   - `node tools/scripts/analyze-beads-arch.mjs --json`（核验 `cycles.length === 0`、零 `R-1-child-to-host`、零同级互引、`play-page.ts <= 480L`）
   - `pnpm run typecheck && pnpm run check:arch && pnpm run check:es5spread && pnpm run framework:sync:check`
   - `pnpm --filter @wxgame/beads exec vitest run tests/play-page.test.ts tests/ux03-render-baseline.test.ts tests/ui-golden.test.ts tests/bead-style-seal.test.ts tests/vfx-theme-and-tray-skins.test.ts tests/v4-urgent-hint-vfx-ui.test.ts tests/stars-total-hud.test.ts tests/flow-audit-regressions.test.ts`
   - `pnpm run verify`（须 27/27 PASS）
-- [ ] **T6**：核对 `git diff --name-only` 100% 落在白名单内、排除工作区既有脏文件，填写 `checklist.md`（**`[R]` `.meta` 项务必保持 `- [ ]`**）并回传工具调用报告表。
+- [x] **T6**：核对 `git diff --name-only` 100% 落在白名单内、排除工作区既有脏文件，填写 `checklist.md`（**`[R]` `.meta` 项务必保持 `- [ ]`**）并回传工具调用报告表。
 
 ## Review Fix Queue
 
