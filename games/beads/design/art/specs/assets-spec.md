@@ -2089,6 +2089,17 @@ TRAY_PLATE_SHADOW_A_R   = 0.02   // 右缘单段 α（3px；光源左上故弱�
 
 > 共 11 件新增，Cocos pal-256 投放总增量 **148.7 KB ≤ 150 KB**（菜单含 `ui_icon_ad` 5 件 69.0 KB + 对局 3 件 47.9 KB + 暂停方案 A 3 件 32.0 KB；另 `ui_timeout_continue.png` 原位替换为新广告标 23.0 KB 零新增 `.meta`）。所有 11 件均经 `menuBitmapReady(DIALOG_CONTENT_TEXTURES.xxx)` 门控，缺图宿主（单测 / `ui-golden` / 未导入 `.meta` 前）走同几何程序化降级腿，零功能回归。
 
+### 4.3 提示体系 Wave 2 切图（`[WXG-T-1423]`，Figma `hint-wave2-20261224` `944:71`）
+
+| 件（`final/assets/`） | 设计尺寸（@2x 源） | 9-slice inset（设计 px） | 用途与状态 | 来源账 |
+|---|---|---|---|---|
+| `play/play_hint_bubble_9s@2x.png` | 222×72（实测 `444×144`，`65.4 KiB`） | `L/R=36, T/B=24` | `#13` 局内引导泡（木框 + 奶油平滑底，`#452408` 字 `≥28px` 光学居中） | Figma AI Flare `947:71` |
+| `play/play_opening_tag_9s@2x.png` | 188×60（实测 `376×120`，`45.0 KiB`） | `L/R=32, T/B=20` | `#14` 开局小标（暖纸底 + 枫木边，深胡桃字 `≥28px`） | Figma AI Flare `947:72` |
+| `play/play_assist_badge_9s@2x.png` | 160.5×56（实测 `321×112`，`38.9 KiB`） | `L/R=30, T/B=18` | `#17` 托管中徽标（暖琥珀纸底，循环呼吸 `≤0.83Hz`） | Figma AI Flare `947:73` |
+| `menu/ui_locked_capsule_9s@2x.png` | 160.5×56（实测 `321×112`，`37.8 KiB`） | `L/R=30, T/B=18` | `#29/#30` 锁定/未收藏胶囊（深木底 + 金边，字 `≥28px` / 对比 `>11:1`） | Figma AI Flare `947:74` |
+
+> 本批为设计端交付正本，**未改业务代码、未投 Cocos `.meta`**；接线与重抓金样归下游执行包（建议号 `WXG-T-1424+`）。`#23` 过关→结算仪式切图位 `play_clear_seal_*@2x.png` 预留待 Wave 4 定稿后登记。详情见 [`hint-feedback-art-spec.md`](hint-feedback-art-spec.md)。
+
 ---
 
 ## 5. 包体预算表（微信红线 vs 内部目标，**分清两条线**）

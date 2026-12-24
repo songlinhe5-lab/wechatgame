@@ -18055,3 +18055,15 @@ tick 18.1  引 3.5  空 16.4 ms
 - **白名单与边界**：仅允许新增 `games/beads/design/art/proposals/hint-wave2-20261224/**`、`final/assets/play|menu/` 新切图、`art/specs/hint-feedback-art-spec.md`、`ux/hint-feedback-ux-spec.md`，允许修改 `assets-spec.md` / `accessibility.md` / `ux-spec.md` / `production/specs/beads-v4-urgent-hint-vfx-ui/spec.md`（§3.3/§6 纯动效改写）；⛔ 不动 `src/**`、测试夹具、Cocos 资源、`.meta`、`systems-index §3`。业务代码施工、金样/封箱重抓与 `framework:sync` 留给下游执行包（建议号 `WXG-T-1424+`）。
 - **交接卡**：三件套路径 `production/specs/beads-hint-art-ux-wave2/{spec,tasks,checklist}.md`；Base Commit = `78efe22a5d876617484a9ae21ca4daa8a3418c12`；Design 启动指令见 `tasks.md` 文首（指向 `wxgame-ux-spec` / `wxgame-art-spec-programmatic` / `wxgame-figma` / `wxgame-handoff-exec`）；设计页 `hint-wave2-20261224`；已完成 Wave 1 图册对齐：`temp/prompt-gallery/gen.mjs` 真实快照几何 `{gridLeft:280,gridTop:919,gridCell:30,gridPitch:32,6×5}`，重拍 27 张卡（删 `tapHint*` 两死通道卡）。
 - **裁定补记（2026-12-24 · 用户选 B）**：环重叠剩余缺口（Wave 1 `ringFitSize` 只接 idle/focus 环；`overlays-locate.ts:99/104-106/120-124/128-146` 的 `source=0/3`、E2 夹心环与驻留锁框，`cell-filled-render.ts:179/184/189/193/199`、`cell-empty-locked.ts:101/176/191`、`draw-powerup-band.ts:192` 仍未钳位）**不单独开 hotfix**，随本包定稿后的下游代码执行包 `WXG-T-1424+` 一并落码；已写回 `spec.md §3.2/§5`。harness 核查无漏同步：harness 直编 `games/beads/src`，`dev/harness/dist` 与 Cocos 镜像均已含 Wave 1；Wave 2 切图尚未接线属预期。
+
+## WXG-T-1425
+
+- **状态**：✅ 完成（2026-12-24 · 用户授权 CodeBuddy 代收口提交）
+- **目标与范围**：主界面边侧按钮按渐进开启序重排（`MENU_TOPBAR_ROW2_DY 88→114`：左列设置/好友榜/公告、右列展厅/签到/装扮馆/每日），撤除主界面常驻 `bot-demo`（保留协调器入口）并移除 `progressive-ui.ts` 静物占位；关卡详情页新增 `demo-detail`「看演示」辅助钮（`96×56`，常态 cancel / 卡关高亮 confirm，点击零体力进演示回放，协调器/类型/布局同步）。
+- **完成交付**：`src/**` 与 Cocos 镜像 8 件 + 12 档测试同步；`docs/architecture/ui-architecture-beads.md §12` 已登记（视觉变更登记 + 判据复核）。官方复取器按锚 `025134055` 重抓金样：`main-menu 2049→2045`、`level-select 9054→9050`、`level-select-mid 9054→9050`、`settings 2103→2099`、`signin 2116→2112`（各净减 4 命令 = `-1 bot-demo 钮 rect+line×2+text`），其余 8 态零漂移；封箱未变。`pnpm run typecheck` 通过；beads 全量 vitest **217 档 3474 passed / 7 skipped / 0 failed**。
+
+## WXG-T-1424
+
+- **状态**：🔄 进行中（2026-12-24）
+- **目标与范围**：承接 `WXG-T-1423` 设计交付（`games/beads/design/art/specs/hint-feedback-art-spec.md`、`games/beads/design/ux/hint-feedback-ux-spec.md`）与确认清单(1) 17 opt：D1=B 挡路豆纯动效、定位环家族重设计 + 裁定 B 全通道环钳位、#11/#12 9-slice 气泡/开局小标动态宽 28px、#13 连击木牌排版、#15 托管徽标 9-slice + 轮廓 + 点击解除、#16 心流胶囊尺寸、#21 相位横幅重设计、#22 猫爪箭头、#27/#28 锁定胶囊与展厅提示、#30 结算重排、Toast 动态时长公式与 D2=C 触发频率；测试、金样/封箱重抓、`framework:sync`、§12 登记。
+- **环境限制**：4 张新 9-slice PNG（`play_hint_bubble_9s/play_opening_tag_9s/play_assist_badge_9s/ui_locked_capsule_9s`）的 Cocos `.meta` 需编辑器导入（无编辑器不伪造），harness 先接、Cocos 缺图走降级腿并在交付说明标注解除条件。

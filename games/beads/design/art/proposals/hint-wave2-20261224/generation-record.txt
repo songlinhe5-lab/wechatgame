@@ -1,0 +1,40 @@
+# generation-record.txt — hint-wave2-20261224 (WXG-T-1423)
+
+日期：2026-12-24
+技能路由：`wxgame-image-gen §2.5`（Figma AI 三模型协同 · 阶段 1 抽卡/探索必用 Flare）
+Figma 文件：`PBIK3RbfGlfzFsAnd97ZsP` · 页面 `hint-wave2-20261224` (`944:71`)
+计费通道：Figma AI credits（`gpt-image-2.5-flare` × 4 次调用，出图 4 张，浪费 0 张；⛔ 未调用 Sunburst）
+
+## 逐件生成记录
+
+1. `play_hint_bubble_9s-flare.png`
+   - 节点：`947:71`（`1536×864` PNG）
+   - 模型：`gpt-image-2.5-flare`
+   - 用途：`#13` 局内引导泡 9-slice 候选（木框 + 暖奶油平滑底 + 两端黄铜铆钉）
+   - Prompt: `A single horizontal rounded pill-shaped 9-slice UI bubble panel for a cozy handcrafted perler bead workshop mobile game. Front-facing flat 2D game UI asset, centered. Warm walnut wood frame (#9C612B top to #6B3D1B bottom) with subtle fine wood grain, beveled warm dark border (#47260D), soft cream inner top highlight (#F2C78F), tiny antique brass corner rivets (#D9A24E) only near the left and right rounded ends, completely flat clean smooth uniform center area for dynamic text. Soft subtle drop shadow underneath. NO text, NO letters, NO numbers, NO icons. Transparent background.`
+
+2. `play_opening_tag_9s-flare.png`
+   - 节点：`947:72`（`1536×864` PNG）
+   - 模型：`gpt-image-2.5-flare`
+   - 用途：`#14` 开局小标 9-slice 候选（暖奶油纸面 + 细枫木边）
+   - Prompt: `A single horizontal rounded capsule-shaped 9-slice UI opening banner tag for a cozy handcrafted perler bead workshop mobile game. Front-facing flat 2D game UI asset, centered. Warm cream parchment surface (#FFF6E8 top to #EFE2C9 bottom) framed by a thin warm maple wood rim (#8D5B2B) with crisp soft top white sheen and subtle warm drop shadow underneath. Smooth clean uniform center region suitable for 9-slice horizontal stretching and dynamic Chinese text. Minimalist cozy craft aesthetic. NO text, NO letters, NO numbers, NO icons. Transparent background.`
+
+3. `play_assist_badge_9s-flare.png`
+   - 节点：`947:73`（`1536×864` PNG）
+   - 模型：`gpt-image-2.5-flare`
+   - 用途：`#17` 托管中徽标 9-slice 候选（暖纸微光 + 琥珀内边）
+   - Prompt: `A single horizontal pill-shaped 9-slice status badge background for an auto-assist mode indicator in a cozy handcrafted perler bead workshop mobile game. Front-facing flat 2D game UI asset, centered. Soft glowing cream-amber parchment body (#FFF4DC top to #E8D098 bottom) with warm bronze-wood outline (#8D5B2B), subtle inner gold highlight rim (#F5C759), very clean uniform flat center for crisp dark text. Soft subtle drop shadow underneath. NO text, NO letters, NO numbers, NO icons. Transparent background.`
+
+4. `ui_locked_capsule_9s-flare.png`
+   - 节点：`947:74`（`1536×864` PNG）
+   - 模型：`gpt-image-2.5-flare`
+   - 用途：`#29/#30` 锁定/未收藏胶囊 9-slice 候选（深胡桃木 + 金色金属斜边）
+   - Prompt: `A single horizontal rounded capsule-shaped 9-slice locked-state label badge for a cozy handcrafted perler bead workshop mobile game. Front-facing flat 2D game UI asset, centered. Deep rich dark walnut wood body (#5E3619 top to #3A1D0A bottom) with crisp warm gold beveled metallic border (#F5C759) and thin cream top inner highlight (#F2C78F). Clean uniform flat dark center designed for high-contrast cream text overlay. Soft subtle drop shadow underneath. NO text, NO letters, NO numbers, NO lock icon. Transparent background.`
+
+## 转正状态（2026-12-24 用户拍板选项 1）
+- 已将上述 4 张 Flare 原图执行紧裁（`alpha>=8` + `8px` 余量）、缩放前/后 `alpha` 归整（`<=6 -> 0`, `>=250 -> 255`）与 `Image.LANCZOS` 等比缩放至 `@2x` 目标高，覆盖写入 `games/beads/design/art/final/assets/`：
+  - `play/play_hint_bubble_9s@2x.png`: `crop=(1417x460) -> (444x144)` · `65.4 KiB` · `alpha==0: 9.2%` / `alpha==255: 79.5%` / `min=0, max=255`
+  - `play/play_opening_tag_9s@2x.png`: `crop=(1457x465) -> (376x120)` · `45.0 KiB` · `alpha==0: 10.6%` / `alpha==255: 76.0%` / `min=0, max=255`
+  - `play/play_assist_badge_9s@2x.png`: `crop=(1282x447) -> (321x112)` · `38.9 KiB` · `alpha==0: 11.7%` / `alpha==255: 75.3%` / `min=0, max=255`
+  - `menu/ui_locked_capsule_9s@2x.png`: `crop=(1415x493) -> (321x112)` · `37.8 KiB` · `alpha==0: 11.1%` / `alpha==255: 78.1%` / `min=0, max=255`
+- 原始未裁 PNG（`1536×864`）继续留档于本目录 `*-flare.png`。
