@@ -53,6 +53,14 @@ function memoizeLabel(
   let sibling = Number.NaN;
   let labelEpoch = -1;
   let bold: boolean | null = null;
+  let shadowOn: boolean | null = null;
+  let sR = Number.NaN;
+  let sG = Number.NaN;
+  let sB = Number.NaN;
+  let sA = Number.NaN;
+  let sX = Number.NaN;
+  let sY = Number.NaN;
+  let sBlur = Number.NaN;
 
   const memo: CocosLabelLike = {
     setText(next: string): void {
@@ -97,6 +105,31 @@ function memoizeLabel(
       if (bold === next) return;
       bold = next;
       setBold.call(label, next);
+    };
+  }
+  const setShadow = label.setShadow;
+  if (setShadow) {
+    // `[WXG-T-1419]` 原生阴影走同款脏门；`enableShadow` 变更会重建网格，同值不穿透。
+    memo.setShadow = (next): void => {
+      if (next === null) {
+        if (shadowOn === false) return;
+        shadowOn = false;
+        setShadow.call(label, null);
+        return;
+      }
+      if (shadowOn === true
+        && sR === next.color.r && sG === next.color.g
+        && sB === next.color.b && sA === next.color.a
+        && sX === next.offsetX && sY === next.offsetY && sBlur === next.blur) return;
+      shadowOn = true;
+      sR = next.color.r;
+      sG = next.color.g;
+      sB = next.color.b;
+      sA = next.color.a;
+      sX = next.offsetX;
+      sY = next.offsetY;
+      sBlur = next.blur;
+      setShadow.call(label, next);
     };
   }
   const setSiblingIndex = label.setSiblingIndex;

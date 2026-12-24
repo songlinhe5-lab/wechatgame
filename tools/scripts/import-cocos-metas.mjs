@@ -102,7 +102,11 @@ if (!existsSync(cocosApp)) {
 
 console.log(`\n🔨 触发编辑器资产导入：${platform} / debug（产物落 cocos/build/${platform}/，gitignored）`);
 const buildConfig = [`platform=${platform}`, 'debug=true'].join(';');
-const res = spawnSync(cocosApp, ['--project', cocosDir, '--build', buildConfig], {
+const res = spawnSync(cocosApp, [
+    // 同 `build-cocos.mjs`：受限会话下 Electron sandbox 初始化失败 ⇒ 显式 `--no-sandbox`。
+    ...(process.env.COCOS_NO_SANDBOX === '1' ? ['--no-sandbox'] : []),
+    '--project', cocosDir, '--build', buildConfig,
+], {
     cwd: ROOT,
     stdio: 'inherit',
     timeout: timeoutMs,

@@ -54,7 +54,7 @@ import {
 import type { Platform } from '../../platform/platform.js';
 import { RenderPipeline } from '../../render/render-pipeline.js';
 import { CocosRenderModelRenderer, createColorFactory } from './cocos-renderer.js';
-import type { CocosBlitCarrierLike, CocosClipHostLike } from './cocos-renderer.js';
+import type { CocosBlitCarrierLike, CocosClipHostLike, CocosTextShadow } from './cocos-renderer.js';
 import { createEngineHostEnv, type EngineHostEnv } from './host-env.js';
 import { CocosInputBridge } from './input-bridge.js';
 import { CocosLoopBridge } from './loop-bridge.js';
@@ -841,7 +841,8 @@ function readTouch(
  *
  * 旧值 `max(1, round(size×0.03))`：居中描边 ⇒ 字轮廓两侧各外扩 w/2，视觉笔画 +w，
  * 比 CSS `bold` 重（64px 标题吃 2px）；小字又受下限驱动恒 +1px（28px 正文 = 笔画 +33%）
- * ⇒ 真机满屏「莫名加粗」，再叠加本引擎**忽略 `shadow.blur`** 的硬阴影就并笔发糊。
+ * ⇒ 真机满屏「莫名加粗」。文字阴影已由 `cc.Label` 原生 `enableShadow` / `shadowBlur`
+ * 接管（`WXG-T-1419`），不再存在硬影并笔发糊。
  * 现：`< 50px` 不伪粗（宽 0 ⇒ `enableOutline` 关），仅牌面大标题（`detailTitle` 64 / `banner` 62 /
  * `clearReward` 56）吃 1px。理由：本仓绝大多数 UI 档（`timer` 44 / `pauseResume` 48 / `hud`
  * 30 / `panelButton` 30）在稿上是 Bold，但真机自 `parseFontSize` 时代以来**从未真的粗过**
@@ -862,6 +863,7 @@ function wrapLabel(label: Label) {
   let lastBucket = -1;
   let lastScale = -1;
   let lastLogicalSize = -1;
+  let lastShadowKey = '';
   const apply = (): void => {
     const w = outlineWidthFor(lastLogicalSize);
     const on = requested && w > 0;
@@ -886,6 +888,8 @@ function wrapLabel(label: Label) {
       if (Math.abs(nodeScale - lastScale) > 1e-4) {
         label.node.setScale(nodeScale, nodeScale, 1);
         lastScale = nodeScale;
+        // 阴影偏移/模糊在字桶纹理空间里按 `1/nodeScale` 存 ⇒ 缩放档变了必须重写。
+        lastShadowKey = '';
       }
       // 描边随字号重算（同一标签可被不同字号/缩放档复用；降到门槛下 ⇒ 连开关一起关）。
       apply();
@@ -901,6 +905,31 @@ function wrapLabel(label: Label) {
       label.color = color;
       // 描边色 ≡ 字色 ⇒ 读作加粗而非勾边（`setBold` 可能早于本行，故无条件同步）。
       label.outlineColor = color;
+    },
+    /**
+     * `[WXG-T-1419]` Cocos 3.8.8 `cc.Label` 原生 TTF 阴影（底层 Canvas `shadowBlur`），
+     * 与 canvas2d 渲染器同口径。字桶 8px 分桶使 `label.node.scale = nodeScale`，
+     * 故纹理空间的 `shadowOffset` / `shadowBlur` 需除以 `nodeScale` 才能还原设计值；
+     * `shadowOffsetY` 的符号与引擎一致（`text-processing.ts::_setupShadow` 内部取负）。
+     * 脏门跳过同值写入（`enableShadow` 变更会 `_markForUpdateRenderData()` 重建网格）。
+     */
+    setShadow: (s: CocosTextShadow | null) => {
+      if (!s) {
+        if (label.enableShadow) label.enableShadow = false;
+        lastShadowKey = '';
+        return;
+      }
+      const scale = lastScale > 0 ? lastScale : 1;
+      const key = [
+        s.color.r, s.color.g, s.color.b, s.color.a,
+        s.offsetX.toFixed(2), s.offsetY.toFixed(2), s.blur.toFixed(2), scale.toFixed(4),
+      ].join('|');
+      if (key === lastShadowKey) return;
+      lastShadowKey = key;
+      label.enableShadow = true;
+      label.shadowColor = new Color(s.color.r, s.color.g, s.color.b, s.color.a);
+      label.shadowOffset.set(s.offsetX / scale, s.offsetY / scale);
+      label.shadowBlur = Math.max(0, s.blur / scale);
     },
     setAlign: (align: 'left' | 'center' | 'right') => {
       // [G3 · WXG-T-077 编辑器半落码] 接入 cc.Label 真实对齐枚举

@@ -333,6 +333,52 @@ describe('CocosRenderModelRenderer', () => {
     expect(created[0]!.color).not.toEqual(created[1]!.color);
   });
 
+  it('[WXG-T-1419] 原生阴影：单标签 + setShadow 透传设计空间 blur/offset，无影时清零', () => {
+    const { g } = fakeGraphics();
+    const shadows: ({ color: { r: number; g: number; b: number; a: number };
+      offsetX: number; offsetY: number; blur: number } | null)[] = [];
+    let created = 0;
+    const source = new PooledLabelSource({
+      initial: 0,
+      create: () => {
+        created += 1;
+        return {
+          setText: () => {},
+          setPosition: () => {},
+          setFontSize: () => {},
+          setColor: () => {},
+          setAlign: () => {},
+          setVisible: () => {},
+          setBold: () => {},
+          setShadow: (s: (typeof shadows)[number]) => { shadows.push(s); },
+        };
+      },
+    });
+    const viewport = new Viewport(200, 400);
+    viewport.resize(200, 400);
+    const renderer = new CocosRenderModelRenderer(g, source, colors, viewport);
+    const b = new RenderModelBuilder(200, 400);
+    b.begin();
+    b.text(20, 30, 'S', {
+      fill: '#ffffff',
+      font: '20px sans',
+      align: 'center',
+      shadow: { color: '#000000', offsetX: 9, offsetY: -7, blur: 3 },
+    });
+    b.text(20, 60, 'T', { fill: '#ffffff', font: '20px sans', align: 'center' });
+    renderer.draw(b.end());
+    expect(renderer.lastLabelCount).toBe(2);
+    expect(shadows).toHaveLength(2);
+    expect(shadows[0]).toEqual({
+      color: { r: 0, g: 0, b: 0, a: 255 },
+      offsetX: 9,
+      offsetY: -7,
+      blur: 3,
+    });
+    expect(shadows[1]).toBeNull();
+    expect(created).toBe(2);
+  });
+
   it('reuses pooled labels across frames (no unbounded growth)', () => {
     const { renderer, created } = makeSetup();
     for (let frame = 0; frame < 5; frame++) {

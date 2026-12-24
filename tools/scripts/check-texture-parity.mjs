@@ -41,13 +41,10 @@ const CARRIER = 'games/beads/cocos/assets/scripts/host/beads-blit-carrier.ts';
 const COCOS_ASSETS = 'games/beads/cocos/assets';
 const RUNTIME_HELPER = 'tools/scripts/lib/texture-parity-runtime.mjs';
 
-/** harness 登记但 Cocos 有意暂不注册的项（理由写死，新增须显式登记并说明）。 */
-const ALLOWED_HARNESS_ONLY = Object.freeze({
-  bitmap__ui_pause_board: '暂停面板位图待 Cocos 编辑器签发 .meta（L1），当前真机走同几何缺图腿',
-  bitmap__ui_btn_pause_resume: '同上：暂停主钮位图待 .meta 签发',
-  bitmap__ui_btn_pause_assist: '同上：暂停托管钮位图待 .meta 签发',
-  bitmap__ui_btn_pause_small: '同上：暂停小钮位图待 .meta 签发',
-});
+/** harness 登记但 Cocos 有意暂不注册的项（理由写死，新增须显式登记并说明）。
+ *  2026-12-24：暂停面板四件已由编辑器签发 `sprite-frame` `.meta` 并登记到 `BITMAP_ASSETS`，
+ *  豁免表清空；任何新的 harness-only 缺口都会立刻判红，不再允许静默程序化回退。 */
+const ALLOWED_HARNESS_ONLY = Object.freeze({});
 
 /** 常量符号表达式 → 运行时 textureId 字面值（替代 new Function，零代码执行面）。 */
 const CONST_TABLES = {

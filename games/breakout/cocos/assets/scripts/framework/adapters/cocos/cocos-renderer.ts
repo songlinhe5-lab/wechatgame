@@ -72,6 +72,17 @@ export interface CocosOutlineLayerLike extends CocosGraphicsLike {
   };
 }
 
+/**
+ * 设计空间文字阴影（与 `TextCommand.shadow` 同口径）。
+ * `color` 已含 `alpha` 乘算（由 `CocosColorFactory.fromHex` 产出，与 canvas2d `globalAlpha` 对齐）。
+ */
+export interface CocosTextShadow {
+  readonly color: ColorLike;
+  readonly offsetX: number;
+  readonly offsetY: number;
+  readonly blur: number;
+}
+
 /** Structural view of a pooled `cc.Label`. */
 export interface CocosLabelLike {
   setText(text: string): void;
@@ -94,6 +105,12 @@ export interface CocosLabelLike {
    * 标称粗体实为常规字重）。宿主实现 = 同色细描边伪粗；不提供 ⇒ 行为与旧一致。
    */
   setBold?(bold: boolean): void;
+  /**
+   * `[WXG-T-1419]` 原生文字阴影（Cocos 3.8.8 `cc.Label.enableShadow` + `shadowBlur`）。
+   * 宿主实现需按 8px 字桶 `nodeScale` 反向补偿偏移与模糊，使屏幕读数仍等于设计值；
+   * `null` 表示关闭，池标签复用时必调以防残留。不提供 ⇒ 渲染器退回「偏移副本硬影」旧腿。
+   */
+  setShadow?(shadow: CocosTextShadow | null): void;
   /**
    * 可选的文本测量出口。正道是由宿主（`bindings.ts` 用真实 `cc.Label` /
    * `UITransform`）实现，返回文本在当前字号下的**真实像素宽**（G3·待编辑器半）。
@@ -860,27 +877,30 @@ export class CocosRenderModelRenderer implements Renderer {
     const fontSize = parseFontSize(cmd.font);
     // 字重：`bold` / `700`…`900` 视为粗体（`500` medium 不算，`ui-theme.ts::settingsHint`）。
     const bold = parseFontBold(cmd.font);
-    // `[WXG-T-604]` 文字投影：`cc.Label` 没有阴影 API ⇒ 用第二枚标签画偏移副本。
-    // 先借影子标签（sibling 序更小 = 先绘制 = 在底层）；`blur` 在 Cocos 端忽略。
+    // `[WXG-T-604 / WXG-T-1419]` 文字投影：
+    // · 宿主提供 `setShadow`（Cocos 3.8.8 原生 `cc.Label.enableShadow` + `shadowBlur`）
+    //   ⇒ 单标签模糊影，与 canvas2d 同口径，省去偏移副本标签；
+    // · 否则退回旧腿：多借一枚标签画偏移硬影（`blur` 忽略，影子不伪粗防字糊）。
     const shadow = cmd.shadow;
-    if (shadow) {
-      const sh = labels.acquire();
-      this._labelsUsed++;
-      if (sh.setSiblingIndex) sh.setSiblingIndex(this._labelSeq);
-      this._labelSeq += 1;
-      sh.setFontSize(fontSize);
-      // 影子不伪粗（`[WXG-T-1222 后续 · 真机 R]`）：canvas2d 的影靠 `blur` 柔化（本就比正文轻），
-      // 而 `cc.Label` 无阴影 API 且**忽略 blur** ⇒ 同宽描边的硬影紧贴字身 = 字糊。
-      sh.setBold?.(false);
-      sh.setText(cmd.text);
-      const p = this._anchorForText(cmd, sh);
-      sh.setPosition(p.x + ox + shadow.offsetX, p.y + oy + shadow.offsetY);
-      sh.setColor(this._colors.fromHex(shadow.color, cmd.alpha ?? 1));
-      sh.setAlign(cmd.align ?? 'left');
-      sh.setVisible(true);
-    }
-    const label = labels.acquire();
+    // 先借一枚：宿主支持原生阴影 ⇒ 它就是正文标签（单标签）；
+    // 否则它是影子副本，再借正文标签（sibling 序更小 = 先绘制 = 在底层，旧腿顺序不变）。
+    const first = labels.acquire();
     this._labelsUsed++;
+    const nativeShadow = typeof first.setShadow === 'function';
+    const label = shadow && !nativeShadow ? labels.acquire() : first;
+    if (label !== first) {
+      this._labelsUsed++;
+      if (first.setSiblingIndex) first.setSiblingIndex(this._labelSeq);
+      this._labelSeq += 1;
+      first.setFontSize(fontSize);
+      first.setBold?.(false);
+      first.setText(cmd.text);
+      const p = this._anchorForText(cmd, first);
+      first.setPosition(p.x + ox + shadow!.offsetX, p.y + oy + shadow!.offsetY);
+      first.setColor(this._colors.fromHex(shadow!.color, cmd.alpha ?? 1));
+      first.setAlign(cmd.align ?? 'left');
+      first.setVisible(true);
+    }
     // `[UI-60 P0 / ADR-0033 DEC-5]` 同作用域内的 sibling 序由帧内计数定，⛔ 不得依赖
     // 池节点创建史（旧行为下同层文字叠序随上帧借用多少 Label 而变）。
     if (label.setSiblingIndex) label.setSiblingIndex(this._labelSeq);
@@ -893,6 +913,16 @@ export class CocosRenderModelRenderer implements Renderer {
     label.setColor(this._colors.fromHex(cmd.fill ?? '#ffffff', cmd.alpha ?? 1));
     label.setAlign(cmd.align ?? 'left');
     label.setVisible(true);
+    if (nativeShadow) {
+      label.setShadow?.(shadow
+        ? {
+            color: this._colors.fromHex(shadow.color, cmd.alpha ?? 1),
+            offsetX: shadow.offsetX,
+            offsetY: shadow.offsetY,
+            blur: shadow.blur ?? 0,
+          }
+        : null);
+    }
   }
 
   /**
