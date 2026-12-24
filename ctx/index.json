@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "726a8a22241a448da4542bcf8ea9798d2f609aea71ef2004aaa46fc077cbd37c",
+      "sha256": "6bec60f19da1542ce4ca9db3b3a4aba8534fe3b362286efc1b18808d947fdde4",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 689029 18013 normal",
+          "summary": "1 production/TASKS-DETAIL.md 689453 18020 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "8baf6109fe3add610712113537e262a4cad920fdc1890051e171e670f20679a1",
+      "sha256": "d7137fb63380767a39b79379305998313da723bbfef199526894bd6bc5d2ddb9",
       "tier": "normal",
       "sections": [
         {
@@ -849,12 +849,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 689 行 / 219274 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 690 行 / 219490 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+690 · §待排（backlog，无号，立项时领取…=660+31",
+          "summary": "§WXG 任务台账（SSOT）=1+691 · §待排（backlog，无号，立项时领取…=661+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 18013 行 / 689029 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 18020 行 / 689453 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18014 · §WXG-T-1405=17908+8 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18021 · §WXG-T-1406=17916+9 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84053,17 +84053,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 689029,
-      "lines": 18013,
-      "sha256": "c92f63a48fd9b9507cc2ce27f7142c276c19577b82c019e3e846b18ba08901be",
+      "tokens": 689453,
+      "lines": 18020,
+      "sha256": "528327581aba4761063f1ed6c6d2d51645f6f4bc6ecaa2b686dda7e821dc71e9",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18014,
-          "tokens": 689012,
+          "endLine": 18021,
+          "tokens": 689437,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -106406,22 +106406,33 @@
             "WXG",
             "CONCERNS"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1418",
+          "level": 2,
+          "startLine": 18015,
+          "endLine": 18021,
+          "tokens": 421,
+          "summary": "状态：🔄 规划就绪/待执行端施工（2026-12-24 · 选项 A 续包）",
+          "keywords": [
+            "WXG"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 219274,
-      "lines": 689,
-      "sha256": "3d074de463c7b8e5db806ac2c113c1dc9a845137940ca2675da127501e80dde6",
+      "tokens": 219490,
+      "lines": 690,
+      "sha256": "1b5aad6646bcc02f48b02b3191f826ffcd5fda8691982be0d8ed312755a28d16",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 690,
-          "tokens": 219265,
+          "endLine": 691,
+          "tokens": 219481,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -106434,8 +106445,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 660,
-          "endLine": 690,
+          "startLine": 661,
+          "endLine": 691,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -161607,6 +161618,475 @@
           "level": 2,
           "startLine": 61,
           "endLine": 64,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-prelaunch-rc2-build-and-release-docs/checklist.md",
+      "tokens": 914,
+      "lines": 36,
+      "sha256": "5c49f38e74ac687d312ee803dcc23eb3ed4c6b28e4858f146033da425212a94e",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: RC2 真机封版构建、预览码与提审文书刷新",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 37,
+          "tokens": 893,
+          "summary": "关联：production/specs/beads-prelaunch-rc2-build-and-release-do",
+          "keywords": [
+            "Checklist",
+            "RC2",
+            "production",
+            "specs",
+            "beads",
+            "prelaunch"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 10,
+          "tokens": 134,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（新增仅 label-font-bucket.ts.m",
+          "keywords": [
+            "§4",
+            "spec",
+            "label",
+            "font",
+            "bucket",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 构建真新鲜、L1 与上传安全红线（`K-035` / `K-111` / `K-251` / `K-260` / `§15`）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 19,
+          "tokens": 287,
+          "summary": "[ ] L1：label-font-bucket.ts.meta 由 Cocos Creator 3.8.8 CLI 自",
+          "keywords": [
+            "K-035",
+            "K-111",
+            "K-251",
+            "K-260",
+            "§15",
+            "label"
+          ]
+        },
+        {
+          "anchor": "§3 文书同步核对",
+          "level": 2,
+          "startLine": 20,
+          "endLine": 26,
+          "tokens": 171,
+          "summary": "[ ] self-audit-report-draft.md 正文 L21、L71 与核查表版本号行已覆写为新 buil",
+          "keywords": [
+            "self",
+            "audit",
+            "report",
+            "draft",
+            "L21",
+            "L71"
+          ]
+        },
+        {
+          "anchor": "§4 自动化门禁",
+          "level": 2,
+          "startLine": 27,
+          "endLine": 32,
+          "tokens": 114,
+          "summary": "[ ] pnpm run verify 全绿（若沙箱阻塞须如实注明并补验）",
+          "keywords": [
+            "pnpm",
+            "run",
+            "verify",
+            "自动化门禁"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 33,
+          "endLine": 37,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-prelaunch-rc2-build-and-release-docs/spec.md",
+      "tokens": 3390,
+      "lines": 127,
+      "sha256": "91cedaf7cbb351cd579232a2bb4665c367339657c630c41a54d1c30ed1f5bd51",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Spec: RC2 真机封版构建、预览码与提审文书刷新",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 128,
+          "tokens": 3370,
+          "summary": "Feature: beads-prelaunch-rc2-build-and-release-docs",
+          "keywords": [
+            "Spec",
+            "RC2",
+            "Feature",
+            "beads",
+            "prelaunch",
+            "rc2"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 33,
+          "tokens": 279,
+          "summary": "当前磁盘 release 产物（v1.0.313）早于已盲审闭合的 WXG-T-1416（动效与渲染热路径 P0/P1 ",
+          "keywords": [
+            "Why",
+            "release",
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 34,
+          "endLine": 40,
+          "tokens": 152,
+          "summary": "games/beads/cocos/assets/scripts/framework/adapters/cocos/la",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "cocos",
+            "assets"
+          ]
+        },
+        {
+          "anchor": "§3 执行契约与红线",
+          "level": 2,
+          "startLine": 41,
+          "endLine": 81,
+          "tokens": 1410,
+          "summary": "",
+          "keywords": [
+            "执行契约与红"
+          ]
+        },
+        {
+          "anchor": "§3.1 非沙箱构建与 `K-260` 双指标判真",
+          "level": 3,
+          "startLine": 43,
+          "endLine": 56,
+          "tokens": 414,
+          "summary": "1. 前置核查：确认 git status -s 干净，依次跑通：",
+          "keywords": [
+            "K-260",
+            "git",
+            "status",
+            "非沙箱构建与",
+            "双指标判真"
+          ]
+        },
+        {
+          "anchor": "§3.2 `label-font-bucket.ts.meta` L1 自动签发核验",
+          "level": 3,
+          "startLine": 57,
+          "endLine": 61,
+          "tokens": 129,
+          "summary": "构建完成后检查 games/beads/cocos/assets/scripts/framework/adapters/",
+          "keywords": [
+            "label-font-bucket.ts.meta",
+            "label",
+            "font",
+            "bucket",
+            "meta",
+            "games"
+          ]
+        },
+        {
+          "anchor": "§3.3 真机扫码预览码与 `cli upload` 人工确认闸（`control-manifest §15`）",
+          "level": 3,
+          "startLine": 62,
+          "endLine": 73,
+          "tokens": 268,
+          "summary": "预览码（无需密钥，可直接执行）：使用绝对路径调用微信开发者工具 CLI：",
+          "keywords": [
+            "cli upload",
+            "control-manifest §15",
+            "§15",
+            "cli",
+            "upload",
+            "control"
+          ]
+        },
+        {
+          "anchor": "§3.4 五份提审/验收文书与总控计划同步契约",
+          "level": 3,
+          "startLine": 74,
+          "endLine": 81,
+          "tokens": 522,
+          "summary": "1. production/release/beads/self-audit-report-draft.md：将报告正文",
+          "keywords": [
+            "production",
+            "release",
+            "beads",
+            "self",
+            "audit",
+            "report"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 82,
+          "endLine": 103,
+          "tokens": 382,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增（1 件，CLI 自动签发）",
+          "level": 3,
+          "startLine": 84,
+          "endLine": 86,
+          "tokens": 38,
+          "summary": "games/beads/cocos/assets/scripts/framework/adapters/cocos/la",
+          "keywords": [
+            "CLI",
+            "games",
+            "beads",
+            "cocos",
+            "assets",
+            "scripts"
+          ]
+        },
+        {
+          "anchor": "§允许修改（9 件）",
+          "level": 3,
+          "startLine": 87,
+          "endLine": 97,
+          "tokens": 164,
+          "summary": "games/beads/package.json（仅限 build-cocos.mjs 单调递增 version 字段）",
+          "keywords": [
+            "games",
+            "beads",
+            "package",
+            "json",
+            "build",
+            "cocos"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 98,
+          "endLine": 103,
+          "tokens": 149,
+          "summary": "⛔ 任何业务源码、测试、关卡或设计文档（games/beads/src/、games/beads/tests/、game",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "tests",
+            "game",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 104,
+          "endLine": 110,
+          "tokens": 112,
+          "summary": "❌ 不改动任何业务逻辑、动效代码或 systems-index.md §3 冻结常量。",
+          "keywords": [
+            "§3",
+            "Out",
+            "Scope",
+            "systems",
+            "index",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 111,
+          "endLine": 128,
+          "tokens": 433,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario 1: 正常 RC2 真构建 + `.meta` 自动签发 + 预览码 + 文书同步",
+          "level": 3,
+          "startLine": 113,
+          "endLine": 116,
+          "tokens": 158,
+          "summary": "WHEN 非沙箱完成 build:cocos、cli preview 与 6 份文档同步",
+          "keywords": [
+            ".meta",
+            "Scenario",
+            "RC2",
+            "meta",
+            "WHEN",
+            "build"
+          ]
+        },
+        {
+          "anchor": "§Scenario 2: 沙箱 EACCES 假绿拦截（`K-260`）",
+          "level": 3,
+          "startLine": 117,
+          "endLine": 120,
+          "tokens": 83,
+          "summary": "WHEN build:cocos 返回 0 但 assets/main/index.js mtime 未更新或当日日志体",
+          "keywords": [
+            "K-260",
+            "Scenario",
+            "EACCES",
+            "WHEN",
+            "build",
+            "cocos"
+          ]
+        },
+        {
+          "anchor": "§Scenario 3: `cli upload` 人工确认闸停步",
+          "level": 3,
+          "startLine": 121,
+          "endLine": 124,
+          "tokens": 51,
+          "summary": "WHEN 未收到用户明确确认「版本号 / 开发版号 / 描述 / 上传指令」",
+          "keywords": [
+            "cli upload",
+            "Scenario",
+            "cli",
+            "upload",
+            "WHEN",
+            "人工确认闸停"
+          ]
+        },
+        {
+          "anchor": "§Scenario 4: 零凭证泄漏、零越界与零预填真机项",
+          "level": 3,
+          "startLine": 125,
+          "endLine": 128,
+          "tokens": 65,
+          "summary": "WHEN 核对 git status -s、git diff 与工具输出",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "git",
+            "status",
+            "diff",
+            "零凭证泄漏"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-prelaunch-rc2-build-and-release-docs/tasks.md",
+      "tokens": 2064,
+      "lines": 66,
+      "sha256": "ff04a34ee7712918748cf332151587f0d55d3017638cab596101b9b25930592e",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: RC2 真机封版构建、预览码与提审文书刷新",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 67,
+          "tokens": 2043,
+          "summary": "关联 Spec：production/specs/beads-prelaunch-rc2-build-and-relea",
+          "keywords": [
+            "Tasks",
+            "RC2",
+            "Spec",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到非沙箱执行端 IDE：Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 15,
+          "tokens": 406,
+          "summary": "",
+          "keywords": [
+            "IDE",
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 57,
+          "tokens": 1481,
+          "summary": "[ ] Task 1: 前置核对、非沙箱 RC2 真构建与 .meta 自动签发核验",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "RC2",
+            "meta"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 58,
+          "endLine": 63,
+          "tokens": 47,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 64,
+          "endLine": 67,
           "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
