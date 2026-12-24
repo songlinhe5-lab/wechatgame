@@ -3,7 +3,7 @@
 - **创建日期**：2026-12-14 · **关联任务号**：**WXG-T-1270**
 - **当前工程基线（2026-12-19 刷新 · WXG-T-1338）**：`games/beads` 工作树 `v1.0.295`（本批不改包，K-243）；2026-12-19 现包实测主包 `3165.4 KB / 4096 KB`（余量 `930.6 KB`）｜分包 `textures` 1559.0 KB + `audio` 1407.7 KB = `2966.7 KB`｜总包 `6132.1 KB / 20480 KB`；`pnpm run verify` 27/27 全绿；`check:assets` 94/94 零孤儿/断链/死登记；23 大关 / 207 关；方案 A 无广告首发形态（`preflight:wechat --strict --scheme-a` 全 PASS）。
 - **协同边界（防重账）**：
-  - 玩法缺口与核心策略详情见 [2026-12-10-beads-phase1-gameplay-gap-and-strategy.md](2026-12-10-beads-phase1-gameplay-gap-and-strategy.md)；
+  - 玩法缺口与核心策略详情见 [2026-12-10-beads-phase1-gameplay-gap-and-strategy.md](../archive/2026-12-10-beads-phase1-gameplay-gap-and-strategy.md)（一期范围已全闭合 · 2026-12-24 归档）；
   - 玩法感官与爽感升级 v2（打击 / 连击 / 声音 / 动画）详情见 [2026-12-14-beads-gameplay-juice-upgrade.md](../archive/2026-12-14-beads-gameplay-juice-upgrade.md)（`WXG-T-1273`，Track J 12 项 · 已全闭合归档）；
   - 微信平台能力与真机性能接账见 [2026-12-01-minigame-platform-capabilities-plan.md](2026-12-01-minigame-platform-capabilities-plan.md)；
   - 云开发省配额与演进路线见 [2026-12-13-wechat-cloud-architecture-plan.md](2026-12-13-wechat-cloud-architecture-plan.md)；

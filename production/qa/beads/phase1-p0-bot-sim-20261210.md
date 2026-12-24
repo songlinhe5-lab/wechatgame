@@ -1,7 +1,7 @@
 # 《千面拼豆》一期 P0 核心策略 207 关全池 Bot 仿真对照报告（WXG-T-1242）
 
 - 任务号：**WXG-T-1242**（`TODO-P1-V1`，前置支撑 `WXG-T-1228` / `WXG-T-1229` / `WXG-T-1232`）· 日期：**2026-12-10**
-- 上游规划：[2026-12-10-beads-phase1-gameplay-gap-and-strategy.md](../../../production/plans/2026-12-10-beads-phase1-gameplay-gap-and-strategy.md)（`WXG-T-1223`，用户已拍板 D-3 / D-6 / D-4 / D-7）
+- 上游规划：[2026-12-10-beads-phase1-gameplay-gap-and-strategy.md](../../../production/archive/2026-12-10-beads-phase1-gameplay-gap-and-strategy.md)（`WXG-T-1223`，用户已拍板 D-3 / D-6 / D-4 / D-7）
 - 引擎口径：全部走生产引擎原语（`createBeadsHarness` / `BeadsGame` / `PowerupSystem` / `runBot` `ACB` 12 槽基线），**零复制判定逻辑**；覆盖全库 **23 大关 / 207 关**（普通 184 关：T0 68 · T1 71 · T2 45；BOSS 23 关：T2 1 · T3 22），bot 全池通关 **207/207（100%）**，仿真耗时 117.11 s。
 
 ---

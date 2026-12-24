@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "e843555d54ccdaacede4986cb220123c9508c0d6834dd9b6fb1d6ea946877ed3",
+      "sha256": "01de1cd84c9d97d225821b22d143ef30ac56dd03b347250e5f4e431c77facef1",
       "tier": "normal",
       "sections": [
         {
@@ -108721,428 +108721,6 @@
       ]
     },
     {
-      "path": "production/plans/2026-12-10-beads-phase1-gameplay-gap-and-strategy.md",
-      "tokens": 9191,
-      "lines": 357,
-      "sha256": "117c62a2fdfc4d5bcd825d3f1d344cae0e76a7cd86fa428c3bb52aadc59d83b2",
-      "tier": "normal",
-      "sections": [
-        {
-          "anchor": "§《千面拼豆》一期玩法缺口与核心策略增强提案",
-          "level": 1,
-          "startLine": 1,
-          "endLine": 358,
-          "tokens": 9170,
-          "summary": "项目：games/beads · 性质：一期规划与拍板记录（§3 冻结常量仍须走变更单） · 日期：2026-12-10",
-          "keywords": [
-            "§3",
-            "games",
-            "beads",
-            "千面拼豆",
-            "一期玩法缺口",
-            "与核心策略增"
-          ]
-        },
-        {
-          "anchor": "§0 一页纸结论",
-          "level": 2,
-          "startLine": 10,
-          "endLine": 22,
-          "tokens": 411,
-          "summary": "世界观落地缺口 世界观 §7 列了 8 个延伸系统，已落 6 个；情感核心「镇店三花猫」代码里一处都没有，「印章册」「每",
-          "keywords": [
-            "§7",
-            "一页纸结论"
-          ]
-        },
-        {
-          "anchor": "§1 现状盘点：世界观 §7 延伸表 × 实装",
-          "level": 2,
-          "startLine": 23,
-          "endLine": 45,
-          "tokens": 472,
-          "summary": "我的展厅 / 图鉴 工坊作品墙 ✅ 已落 WXG-T-1186（MT-01）",
-          "keywords": [
-            "§7",
-            "WXG",
-            "现状盘点",
-            "世界观",
-            "延伸表",
-            "实装"
-          ]
-        },
-        {
-          "anchor": "§2 「抓住人心」诊断：五个时间点的断点",
-          "level": 2,
-          "startLine": 46,
-          "endLine": 68,
-          "tokens": 473,
-          "summary": "首 10 秒 「这是个什么地方？」 暖木工坊主界面 + 3 步零文字引导（FLOW-06）✅ 场景很美但是静的——没有可",
-          "keywords": [
-            "FLOW",
-            "抓住人心",
-            "诊断",
-            "五个时间点的",
-            "断点"
-          ]
-        },
-        {
-          "anchor": "§3 一期必补玩法（Must）",
-          "level": 2,
-          "startLine": 69,
-          "endLine": 153,
-          "tokens": 2007,
-          "summary": "",
-          "keywords": [
-            "Must",
-            "一期必补玩法"
-          ]
-        },
-        {
-          "anchor": "§M1 · 镇店三花猫「轻陪伴」系统（P0）",
-          "level": 3,
-          "startLine": 71,
-          "endLine": 110,
-          "tokens": 936,
-          "summary": "为什么排第一：世界观里唯一的「角色」，也是成本最低的情感锚。它不改玩法，却能把「一款拼图」变成「我的工坊」。",
-          "keywords": [
-            "镇店三花猫",
-            "轻陪伴",
-            "系统"
-          ]
-        },
-        {
-          "anchor": "§M2 · 工坊手艺印章册（成就系统，P1）",
-          "level": 3,
-          "startLine": 111,
-          "endLine": 129,
-          "tokens": 442,
-          "summary": "为什么：世界观 §7 已定包装（木刻 / 烫金 / 红泥印章，与「通关」章同源）。它是把 §4 的策略引导给玩家的最佳载",
-          "keywords": [
-            "§7",
-            "§4",
-            "工坊手艺印章",
-            "成就系统"
-          ]
-        },
-        {
-          "anchor": "§M3 · 每日备料单（每日 3 件小事 + 周宝箱，P1）",
-          "level": 3,
-          "startLine": 130,
-          "endLine": 140,
-          "tokens": 239,
-          "summary": "为什么：补「首日 → 次日」的收尾。原 star-economy §5.2 已有 P1 草案，一期落最小版。",
-          "keywords": [
-            "§5.2",
-            "star",
-            "economy",
-            "每日备料单",
-            "每日",
-            "件小事"
-          ]
-        },
-        {
-          "anchor": "§M4 · 豆币出口扩容：台面垫页签 + 橱窗画框（P0，数值平衡前置）",
-          "level": 3,
-          "startLine": 141,
-          "endLine": 153,
-          "tokens": 306,
-          "summary": "为什么是 P0：§5 算出外观出口一周内就会被清空。这一项不补，M2 / M3 / 每日挑战 / 2× 领豆发出去的豆子",
-          "keywords": [
-            "§5",
-            "豆币出口扩容",
-            "台面垫页签",
-            "橱窗画框",
-            "数值平衡前置"
-          ]
-        },
-        {
-          "anchor": "§4 围绕核心玩法的策略增强（为了数值平衡）",
-          "level": 2,
-          "startLine": 154,
-          "endLine": 213,
-          "tokens": 1398,
-          "summary": "总纪律：⛔ 不做格间直换（D11）· ⛔ 不加实时分数与倍率（D6）· ⛔ 不发免费道具（POWERUP_FREE_US",
-          "keywords": [
-            "D11",
-            "POWERUP_FREE_US",
-            "围绕核心玩法",
-            "的策略增强",
-            "为了数值平衡"
-          ]
-        },
-        {
-          "anchor": "§S1 · 道具定位修复：恢复价格梯度（P0 · 平衡）",
-          "level": 3,
-          "startLine": 158,
-          "endLine": 175,
-          "tokens": 417,
-          "summary": "问题：三件同价 100 后，熨贴片在「单次归位量 / 每颗豆价 / 清盘成本」三个维度上严格支配另两件（powerups",
-          "keywords": [
-            "powerups",
-            "道具定位修复",
-            "恢复价格梯度",
-            "平衡"
-          ]
-        },
-        {
-          "anchor": "§S2 · 「单色匠心」：清色奖励全关化（P1 · 核心策略）",
-          "level": 3,
-          "startLine": 176,
-          "endLine": 185,
-          "tokens": 244,
-          "summary": "现状：只有 Boss 关在「某色首次全部归位」时 +8 秒（BOSS_COLOR_CLEAR_BONUS_SEC）。",
-          "keywords": [
-            "Boss",
-            "BOSS_COLOR_CLEAR_BONUS_SEC",
-            "单色匠心",
-            "清色奖励全关",
-            "核心策略"
-          ]
-        },
-        {
-          "anchor": "§S3 · 「一气呵成」：连击进入印章与结算展示（P1）",
-          "level": 3,
-          "startLine": 186,
-          "endLine": 192,
-          "tokens": 146,
-          "summary": "现状：普通模式的连击是纯感官渐强（零 HUD 数字，D6）。",
-          "keywords": [
-            "HUD",
-            "一气呵成",
-            "连击进入印章",
-            "与结算展示"
-          ]
-        },
-        {
-          "anchor": "§S4 · 「匠人订单」：已通关关卡的可选附加约束（P1 · 满星后的再玩理由）",
-          "level": 3,
-          "startLine": 193,
-          "endLine": 204,
-          "tokens": 224,
-          "summary": "世界观包装：熟客来下的定制单——「这幅画，请别用工具」。",
-          "keywords": [
-            "匠人订单",
-            "已通关关卡的",
-            "可选附加约束",
-            "满星后的再玩",
-            "理由"
-          ]
-        },
-        {
-          "anchor": "§S5 · 难关温柔兜底：连败后的「从容一局」（P1 · 防流失）",
-          "level": 3,
-          "startLine": 205,
-          "endLine": 213,
-          "tokens": 141,
-          "summary": "问题：难度断点是休闲游戏最大的流失点；但冻结规则禁止发免费道具。",
-          "keywords": [
-            "难关温柔兜底",
-            "连败后的",
-            "从容一局",
-            "防流失"
-          ]
-        },
-        {
-          "anchor": "§5 经济再平衡模型",
-          "level": 2,
-          "startLine": 214,
-          "endLine": 256,
-          "tokens": 735,
-          "summary": "",
-          "keywords": [
-            "经济再平衡模"
-          ]
-        },
-        {
-          "anchor": "§5.1 收支现状（全部取自现役常量）",
-          "level": 3,
-          "startLine": 216,
-          "endLine": 227,
-          "tokens": 179,
-          "summary": "首通 普通关 3★ 合计 90、Boss 180；标准章（8+1）≈ 900 CLEAR_COIN_FIRST / _B",
-          "keywords": [
-            "Boss",
-            "CLEAR_COIN_FIRST",
-            "收支现状",
-            "全部取自现役",
-            "常量"
-          ]
-        },
-        {
-          "anchor": "§5.2 「买穿日」估算",
-          "level": 3,
-          "startLine": 228,
-          "endLine": 235,
-          "tokens": 148,
-          "summary": "按 star-economy §14.3 的主流玩家口径（每天约 2 关、平均 2★ ≈ 50 豆 / 关）：",
-          "keywords": [
-            "§14.3",
-            "star",
-            "economy",
-            "买穿日",
-            "估算"
-          ]
-        },
-        {
-          "anchor": "§5.3 一期目标出口梯度 `[提案·待 playtest]`",
-          "level": 3,
-          "startLine": 236,
-          "endLine": 250,
-          "tokens": 280,
-          "summary": "目标：主流玩家前 30 天，任何时候都有「下一件想要的东西」，且价格在 3–7 天产出之间。",
-          "keywords": [
-            "[提案·待 playtest]",
-            "playtest",
-            "一期目标出口",
-            "梯度",
-            "提案"
-          ]
-        },
-        {
-          "anchor": "§5.4 上线监控（复用 AnalyticsPort）",
-          "level": 3,
-          "startLine": 251,
-          "endLine": 256,
-          "tokens": 73,
-          "summary": "必须埋的三个读数：D7 / D14 / D30 豆子存量中位数、外观首购日分布、2× 领豆按钮点击率随天数的变化。点击率",
-          "keywords": [
-            "AnalyticsPort",
-            "D14",
-            "D30",
-            "上线监控",
-            "复用"
-          ]
-        },
-        {
-          "anchor": "§6 首发季节节奏（冬 → 春节）",
-          "level": 2,
-          "startLine": 257,
-          "endLine": 269,
-          "tokens": 262,
-          "summary": "一期如果在 2026-12 至 2027-01 上线，正好赶上冬至、元旦、春节、元宵。第一个季节包就是「工坊在呼吸」的第",
-          "keywords": [
-            "首发季节节奏",
-            "春节"
-          ]
-        },
-        {
-          "anchor": "§7 任务列表",
-          "level": 2,
-          "startLine": 270,
-          "endLine": 324,
-          "tokens": 1971,
-          "summary": "编号采用 TODO-P1-*（与 2026-12-01 规划同风格），并已一一对应登记至 production/BACK",
-          "keywords": [
-            "TODO",
-            "production",
-            "BACK",
-            "任务列表"
-          ]
-        },
-        {
-          "anchor": "§Track W · 世界观陪伴",
-          "level": 3,
-          "startLine": 275,
-          "endLine": 283,
-          "tokens": 274,
-          "summary": "TODO-P1-W1 WXG-T-1224 店猫美术规格：6 姿态 × 帧数 / 锚点 / 配饰挂点 / 分包预算（wx",
-          "keywords": [
-            "Track",
-            "TODO",
-            "WXG",
-            "世界观陪伴"
-          ]
-        },
-        {
-          "anchor": "§Track S · 核心策略",
-          "level": 3,
-          "startLine": 284,
-          "endLine": 293,
-          "tokens": 687,
-          "summary": "TODO-P1-S1 WXG-T-1228 道具价格梯度：bot 复跑 powerups-v2 §5.3 逐关「不赚豆」",
-          "keywords": [
-            "§5.3",
-            "Track",
-            "TODO",
-            "WXG",
-            "bot",
-            "powerups"
-          ]
-        },
-        {
-          "anchor": "§Track E · 经济与收集",
-          "level": 3,
-          "startLine": 294,
-          "endLine": 304,
-          "tokens": 415,
-          "summary": "TODO-P1-E1 WXG-T-1233 经济再平衡提案落盘（本文 §5 → star-economy §17）+ 出",
-          "keywords": [
-            "§5",
-            "§17",
-            "Track",
-            "TODO",
-            "WXG",
-            "star"
-          ]
-        },
-        {
-          "anchor": "§Track L · 活动节奏（2026-12-14 拍板 D-10：上线后推）",
-          "level": 3,
-          "startLine": 305,
-          "endLine": 312,
-          "tokens": 176,
-          "summary": "TODO-P1-L1 WXG-T-1239 季节包数据结构 season.ts（窗景 / 配饰 / 限定珠面 / 台垫 ",
-          "keywords": [
-            "Track",
-            "TODO",
-            "WXG",
-            "season",
-            "活动节奏",
-            "拍板"
-          ]
-        },
-        {
-          "anchor": "§Track V · 验证",
-          "level": 3,
-          "startLine": 313,
-          "endLine": 324,
-          "tokens": 256,
-          "summary": "TODO-P1-V1 WXG-T-1242 bot 全池仿真报告：S1 / S2 / S4 / S5 改动前后的失败率、",
-          "keywords": [
-            "Track",
-            "TODO",
-            "WXG",
-            "bot",
-            "验证"
-          ]
-        },
-        {
-          "anchor": "§8 拍板状态清单",
-          "level": 2,
-          "startLine": 325,
-          "endLine": 345,
-          "tokens": 861,
-          "summary": "D-1 店猫正式爱称 豆花 / 橘团 / 咪豆 / 暂不命名（只叫「店猫」） ✅ 已拍板（2026-12-14）：定名 ",
-          "keywords": [
-            "拍板状态清单"
-          ]
-        },
-        {
-          "anchor": "§9 红线自查",
-          "level": 2,
-          "startLine": 346,
-          "endLine": 358,
-          "tokens": 198,
-          "summary": "D11 格间直换 否",
-          "keywords": [
-            "D11",
-            "红线自查"
-          ]
-        }
-      ]
-    },
-    {
       "path": "production/plans/2026-12-13-wechat-cloud-architecture-plan.md",
       "tokens": 5806,
       "lines": 179,
@@ -109316,9 +108894,9 @@
     },
     {
       "path": "production/plans/2026-12-14-beads-phase1-launch-roadmap.md",
-      "tokens": 4928,
+      "tokens": 4947,
       "lines": 103,
-      "sha256": "cf24eff826305227d4a3fd5064f20e1fc4a6490d39c825e2869f31c2843bf38e",
+      "sha256": "eed3f94fdde1b1aacd21c3f90a5fc4e023014dca1e6200fe53051d0f87235151",
       "tier": "normal",
       "sections": [
         {
@@ -109326,7 +108904,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 104,
-          "tokens": 4906,
+          "tokens": 4924,
           "summary": "创建日期：2026-12-14 · 关联任务号：WXG-T-1270",
           "keywords": [
             "Master",
@@ -115590,7 +115168,7 @@
       "path": "production/qa/beads/phase1-p0-bot-sim-20261210.md",
       "tokens": 2997,
       "lines": 109,
-      "sha256": "a522cbc8cdee91ab6d557fca8de96cb13a8d174da27c198549d3cee0fa1b09ba",
+      "sha256": "984e53143f759682d93b8f9ea0f057354c7f562585b50137f5a690757c7e5b4e",
       "tier": "normal",
       "sections": [
         {
@@ -115598,7 +115176,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 110,
-          "tokens": 2967,
+          "tokens": 2968,
           "summary": "任务号：WXG-T-1242（TODO-P1-V1，前置支撑 WXG-T-1228 / WXG-T-1229 / WXG",
           "keywords": [
             "Bot",
