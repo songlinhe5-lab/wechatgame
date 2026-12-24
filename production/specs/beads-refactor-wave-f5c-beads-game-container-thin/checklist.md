@@ -62,3 +62,11 @@
 - **P2-1 维持**：原 `private` 成员升为 public 仍在。独立复算：签发基线无修饰符下划线成员 **5** 个；现树含 get/set 去重后 **62** 个，不含 accessor 则为 **29** 个。另有显式 `public` 的 `_openFailModal` / `_showHint` / `_clearHint` / `_reportCommand` 由 private 翻出。`_grid` / `_services` / `_placeStreak` / `_placeWindow` / `_assist` 现为可写 public 字段。
 - **P2-2 维持**：`7e32023d9` 知识沉淀仍不在 §4 白名单；零代码、零 §3 数值。
 - **新 P2-3**：执行端 `b4c5588d8` 复测注写「无修饰符下划线成员 4→60（翻转 52 + 新增 8）」且「探针类为纯 get 只读」。独立复算对不上：同口径基线是 **5** 不是 4；含 accessor 现树是 **62** 不是 60。宿主现有 **12** 个 `set _*`（如 `games/beads/src/game/beads-game.ts` L163 `_clearScorePrevBest`、L171 `_idleHintCount`、L180 `_levelIndex`），探针并非只读。不阻断，也不改代码。
+
+## 8. 三次盲审结论（2026-12-24）
+- **总体结论**：CONCERNS（零 P0/P1）。P2-1、P2-2 维持。P2-3 部分已正：执行端 `4ff198540` 复测注 rev.2 已改到 **5 / 62 / 29 / 12**，并承认探针并非只读；但仍写「基线无此名新增 **8**」。独立复算基线无此名新增是 **4**（`_hapticKindFor` / `_play` / `_progress` / `_session`），5+53+4=62。不阻断，也不改代码。
+- **审阅范围**：签发 Base `3db243433`；施工 `8b6d2a624` + `fe258ea16`；一轮闭合 `45c0abab0`；执行端旧注 `b4c5588d8`；二轮闭合 `2e9dca643`；执行端 rev.2 注 `4ff198540`。对照 HEAD `4ff198540`。工作树干净。相对二轮闭合，业务源码零改动。
+- **复测**：宿主官方 **976L / 20,183 tok**；棘轮 976/20183，键集 42，`tuningBarrelMaxFanIn` 仍 40。既有公共 getter/方法签名 **80 + 104**，相对 Base 零缺失、零改动。静态门硬句全留宿主，测试零改。`__f5aWiringAnchor` 独立整删回升：**80** 条 TS6133，与锚集合及顺序完全一致，且全部 `private`（含无下划线的 `locateSelectedTrayTarget`）。`check:split-candidates` 不再列出 `beads-game.ts`。定向静态门 6 文件全绿；`typecheck` 0 错；`check:arch` 0 violations / 2 WARN；`--selftest` PASS=100；`verify` **28 PASS / 0 WARN / 0 SKIP / 0 FAIL**。
+- **P2-1 维持**：原 `private` 成员升为 public 仍在。独立复算：签发基线无修饰符下划线成员 **5** 个；现树含 get/set 去重后 **62** 个，不含 accessor 则为 **29** 个。另有显式 `public` 的 `_openFailModal` / `_showHint` / `_clearHint` / `_reportCommand` 由 private 翻出。`_grid` / `_services` / `_placeStreak` / `_placeWindow` / `_assist` 现为可写 public 字段。
+- **P2-2 维持**：`7e32023d9` 知识沉淀仍不在 §4 白名单；零代码、零 §3 数值。
+- **P2-3 余项**：`checklist.md` L54 rev.2 注「新增 **8**」与独立复算 **4** 不符。5/62/29/12 与「探针并非只读」已对齐。不阻断。

@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "c55444895485286f727fcbd4f755852fdafdf88643263028e422c3167d0fcb7a",
+      "sha256": "f3b8c9dbe81dec76c81d54aba4372dd008455296cc6e4cee68d435ef5423947d",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 686623 17987 normal",
+          "summary": "1 production/TASKS-DETAIL.md 686832 17989 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "4178193d4672865b3b7cea04260a00bf2c2f0c012f4806649d554116584fa1f0",
+      "sha256": "259013c5bc97ffcbc3eb1671b3b5709c718ca24a62985f23512c3df50497ce67",
       "tier": "normal",
       "sections": [
         {
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17987 行 / 686623 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17989 行 / 686832 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17988 · §WXG-T-1402=17884+8 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17990 · §WXG-T-1402=17884+8 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84053,17 +84053,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 686623,
-      "lines": 17987,
-      "sha256": "c987a04be39f1e5b3a4edffd9e736d781a7eac47892964345154f8a96d39df22",
+      "tokens": 686832,
+      "lines": 17989,
+      "sha256": "9c5fdea00da53c958b3662e00548a6c4feaa9c62e1770d566b155c38f3c3a391",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17988,
-          "tokens": 686607,
+          "endLine": 17990,
+          "tokens": 686815,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -106347,9 +106347,9 @@
           "anchor": "§WXG-T-1413",
           "level": 2,
           "startLine": 17970,
-          "endLine": 17978,
-          "tokens": 638,
-          "summary": "状态：✅ 完成（2026-12-24 · 二次盲审 CONCERNS · 零 P0/P1、3 P2 · fe258ea1",
+          "endLine": 17979,
+          "tokens": 774,
+          "summary": "状态：✅ 完成（2026-12-24 · 三次盲审 CONCERNS · 零 P0/P1、3 P2 · fe258ea1",
           "keywords": [
             "WXG",
             "CONCERNS",
@@ -106359,10 +106359,10 @@
         {
           "anchor": "§WXG-T-1414",
           "level": 2,
-          "startLine": 17979,
-          "endLine": 17988,
-          "tokens": 423,
-          "summary": "状态：✅ 完成（2026-12-24 · 二次盲审 PASS · 零缺陷 · 8da70a876 · Wave F Ba",
+          "startLine": 17980,
+          "endLine": 17990,
+          "tokens": 495,
+          "summary": "状态：✅ 完成（2026-12-24 · 三次盲审 PASS · 零缺陷 · 8da70a876 · Wave F Ba",
           "keywords": [
             "WXG",
             "PASS",
@@ -106376,7 +106376,7 @@
       "path": "production/TASKS.md",
       "tokens": 218579,
       "lines": 686,
-      "sha256": "250bbe7642431cd677729af3e9019c06c72fd39ee253baa202ccd64d8b1c2eb9",
+      "sha256": "30381a5adbdba715b6bf593499ae6a24b39072e4f5e50f5f0009c832b739ec92",
       "tier": "hot",
       "sections": [
         {
@@ -178779,17 +178779,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f5c-beads-game-container-thin/checklist.md",
-      "tokens": 2542,
-      "lines": 64,
-      "sha256": "36388ef2d84b1b0426d54dfe57592515b61d67f5996ffbc41348c26ec009622a",
+      "tokens": 3138,
+      "lines": 72,
+      "sha256": "bd1303b8cd346c98867fbea529c07c89d789101bfdd06330f3cc5aee981b1dc2",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Wave F5c · `game/beads-game.ts` 状态容器化收到千行内",
           "level": 1,
           "startLine": 1,
-          "endLine": 65,
-          "tokens": 2520,
+          "endLine": 73,
+          "tokens": 3116,
           "summary": "关联：production/specs/beads-refactor-wave-f5c-beads-game-conta",
           "keywords": [
             "game/beads-game.ts",
@@ -178924,6 +178924,19 @@
           "keywords": [
             "CONCERNS",
             "二次盲审结论"
+          ]
+        },
+        {
+          "anchor": "§8 三次盲审结论（2026-12-24）",
+          "level": 2,
+          "startLine": 66,
+          "endLine": 73,
+          "tokens": 584,
+          "summary": "总体结论：CONCERNS（零 P0/P1）。P2-1、P2-2 维持。P2-3 部分已正：执行端 4ff198540 ",
+          "keywords": [
+            "CONCERNS",
+            "ff198540",
+            "三次盲审结论"
           ]
         }
       ]
@@ -179838,17 +179851,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f7-thin-barrel-leaf-rewire/checklist.md",
-      "tokens": 1143,
-      "lines": 49,
-      "sha256": "0dab2ca7afed38795188ac674e8b7112c6d2243e9e0ba7d8c93d9ff1afdd69ff",
+      "tokens": 1432,
+      "lines": 54,
+      "sha256": "1b68f2d000a5b4fddd290ee1b16726d85c2b7b5021d979528ae1d4d3acbdb393",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Wave F7 · 薄桶错位三处改引到声明叶子",
           "level": 1,
           "startLine": 1,
-          "endLine": 50,
-          "tokens": 1124,
+          "endLine": 55,
+          "tokens": 1413,
           "summary": "关联：production/specs/beads-refactor-wave-f7-thin-barrel-leaf-",
           "keywords": [
             "Checklist",
@@ -179977,6 +179990,18 @@
           "keywords": [
             "PASS",
             "二次盲审结论"
+          ]
+        },
+        {
+          "anchor": "§8 三次盲审结论（2026-12-24）",
+          "level": 2,
+          "startLine": 51,
+          "endLine": 55,
+          "tokens": 277,
+          "summary": "总体结论：PASS（零缺陷）。",
+          "keywords": [
+            "PASS",
+            "三次盲审结论"
           ]
         }
       ]
