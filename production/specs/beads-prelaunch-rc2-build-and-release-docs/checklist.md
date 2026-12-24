@@ -37,7 +37,7 @@
 
 ## 8. 实测记录与待确认项（WXG-T-1418）
 
-- **版本号实测递增两档（待规划端知悉）**：`games/beads/package.json` 本轮由 `1.0.313` 连续递增至 **`1.0.315`**（`spec.md §2` 预计 `1.0.313 → 1.0.314`）；`games/beads/cocos/temp/builder/log/` 存在 `wechatgame12-24-2026 13-51.log`（13:51:36–13:52:05）与 `wechatgame12-24-2026 13-52.log`（13:52:15–13:52:58）两次 release 构建日志，最终产物与 `version_label` 取后一次 **`v1.0.315`**。仅 `version` 字段由脚本递增，未手改、未倒退。
+- **版本号实测递增两档（已追认）**：`games/beads/package.json` 本轮由 `1.0.313` 连续递增至 **`1.0.315`**（`spec.md §2` 预计 `1.0.313 → 1.0.314`）；`games/beads/cocos/temp/builder/log/` 存在 `wechatgame12-24-2026 13-51.log`（13:51:36–13:52:05）与 `wechatgame12-24-2026 13-52.log`（13:52:15–13:52:58）两次 release 构建日志，最终产物与 `version_label` 取后一次 **`v1.0.315`**。仅 `version` 字段由脚本递增，未手改、未倒退。〔2026-12-24 盲审 P2-2 予以追认，不回改〕
 - **`.meta` 自动签发记录**：`games/beads/cocos/assets/scripts/framework/adapters/cocos/label-font-bucket.ts.meta` 在开工时（13:45:23）已由残留 Cocos 进程自动签发（`ver: 4.0.24` / `importer: typescript` / UUID `16f227cf-…` 唯一）；按 spec 清理残留编辑器进程后执行 release 构建，构建保留该 CLI 产物；全 `cocos/assets/` 扫描 419 个 `.ts` 缺失 `.meta` = 0，全程未手写 `.meta`。
 - **预览二维码格式**：`temp/wxg-t-1418-rc2-preview-qr.png` 为微信开发者工具 CLI 输出（470×470 JPEG 数据、47,316 B；后缀 `.png` 沿用 spec 路径），非空可用。
 - **`cli preview` 输出**：`✔ preview`；使用正式 AppID（已脱敏 `wxc4****c916`）；平台包体读数 TOTAL `6,595,986 B`（6.3 MB）/ main `3,541,036 B`（3.4 MB）/ textures `1,613,621 B`（1.5 MB）/ audio `1,441,329 B`（1.4 MB）。
@@ -47,7 +47,7 @@
 - **总体结论**：`CONCERNS`（零 P0 / 零 P1，2 项不阻断 P2 记注），予以闭合。
 - **审阅范围**：`c77e4d131..HEAD`（空）+ 工作树 10 件（9 修改 + 1 未追踪 `.meta`），严格 10/10 吻合 `spec.md §4` 硬白名单，零源码/测试/关卡/设计越界。
 - **专项核查**：`K-260` 双指标真新鲜（`assets/main/index.js` mtime `2026-12-24 13:52:58`、`2,299,926 B`；`cli-build-wechatgame-release.log` `313,948 B` ≥ 100 KB）、`version_label = v1.0.315`、「演示版」0 次；`label-font-bucket.ts.meta` 为合法 CLI 产物（`ver: 4.0.24` / `importer: typescript` / UUID `16f227cf-fb9b-4624-8e7b-3f686a642fd5`），全 `games/beads/cocos/assets/` 599 `.meta` UUID 零重复、419 `.ts` 缺失 `.meta` = 0；预览码 `temp/wxg-t-1418-rc2-preview-qr.png`（47,316 B）与 `info.json`（TOTAL `6,595,986 B` / main `3,541,036 B` / textures `1,613,621 B` / audio `1,441,329 B`）完好；`cli upload` 严守人工确认闸未静默执行；双总卡 `[待实测]` 零预填。
-- **P2-1（文档措辞）**：`production/release/beads/release-checklist.md:16,202` 仍沿用旧文句「合规 P0 / P1 未清零（归 `P4-A`）」，而 `P4-A`（`WXG-T-1244`）早已 0 P0 / 0 P1 收口且 `WXG-T-1417` 已清零唯一 P2 `R-05`；另 `§7` 未闭项未同步列明 `WCA-01` 云保底待控制台确认。
+- **P2-1（文档措辞）**：`production/release/beads/release-checklist.md:16,202` 仍沿用旧文句「合规 P0 / P1 未清零（归 `P4-A`）」，而 `P4-A`（`WXG-T-1244`）早已 0 P0 / 0 P1 收口且 `WXG-T-1417` 已清零唯一 P2 `R-05`；另 `§7` 未闭项未同步列明 `WCA-01` 云保底待控制台确认。〔2026-12-24 已处理：`release-checklist.md` 升 **v1.21**（前置声明 #2 与 §7 措辞更正、§7 补列 `WCA-01` 云保底并记 `P4-A` 合规收口），随同批提交入库〕
 - **P2-2（追认）**：`games/beads/package.json:3` 版本号由 `1.0.313` 递增两档至 `1.0.315`（`spec.md §2` 预计 `1.0.314`），系 13:51/13:52 两次 release 构建单调递增，与最终产物 `version_label = v1.0.315` 一致且已在 `§8` 如实披露，予以追认。
 - **门禁复核**：`pnpm run verify`（沙箱）27/28 PASS、0 WARN、0 SKIP、1 FAIL（仅 `test` 因沙箱 `ENOTFOUND localhost`；关键项 `selftest:fast` PASS 18.5s）；`pnpm run test`（非沙箱全量补验）EXIT 0：`packages/framework` 70/70（813/813）、`games/breakout` 12/12（239/239）、`games/beads` 217/217（3473 passed | 7 skipped）、`node --test` 45/45。合并等效 **28/28 全绿**。`build-cloud-gateway --check`（29.4 KB）、`preflight:wechat -- --strict --scheme-a --check-dist`（7/7 PASS）、`check:size`（主包 3521.9 KB / 总包 6505.9 KB）、`check:assets`（95 件 0/0/0）、`check:cocos-mask`（18/18 OK）、`framework:sync:check`、`check:tasks`、`check:links`、`check:secrets`（OK，19 处历史 WARN）全绿。
 - **`kb:sync` 沉淀统计**：活跃条目 269（本次新补号 0），归档条目 0，nextId 273，写入：无。

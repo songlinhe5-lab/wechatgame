@@ -124417,17 +124417,17 @@
     },
     {
       "path": "production/release/beads/release-checklist.md",
-      "tokens": 14699,
-      "lines": 310,
-      "sha256": "4e5d97da08e56f9742c4ff0a41ea09332db65dd018362163c09b9b3e382da626",
+      "tokens": 15066,
+      "lines": 312,
+      "sha256": "58e4ecba0d8c297f49340b95bb6ed0f11388f0fbde1d833694e7123f76d45dfe",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§发布清单（Release Checklist）· beads「千面拼豆」",
           "level": 1,
           "startLine": 1,
-          "endLine": 311,
-          "tokens": 14680,
+          "endLine": 313,
+          "tokens": 15047,
           "summary": "⚠ 称名沿革：本清单 2026-10 创建至 2026-11-05 期间标题为「拼豆小铺」；因该名称在微信注册页被判重 ",
           "keywords": [
             "Release",
@@ -124442,7 +124442,7 @@
           "level": 2,
           "startLine": 12,
           "endLine": 21,
-          "tokens": 670,
+          "tokens": 687,
           "summary": "1. 平台红线 ≠ 内部目标，且两条已合流：红线 = 微信主包 ≤ 4096 KB、主包+分包 ≤ 20480 KB（现",
           "keywords": [
             "前置声明",
@@ -124632,8 +124632,8 @@
           "anchor": "§7 门控汇总（Go / No-Go）",
           "level": 2,
           "startLine": 196,
-          "endLine": 220,
-          "tokens": 1120,
+          "endLine": 221,
+          "tokens": 1294,
           "summary": "进入提审的硬门控（全绿才 go）：§1.1 版本一致 · §1.2 主包红线 + 总包红线 + 守卫有牙（内部目标已与红",
           "keywords": [
             "§1.1",
@@ -124644,8 +124644,8 @@
         {
           "anchor": "§8 分包 / 远程包选型（**发布批拍板，本清单不代裁**）",
           "level": 2,
-          "startLine": 221,
-          "endLine": 286,
+          "startLine": 222,
+          "endLine": 287,
           "tokens": 3603,
           "summary": "⚠ 2026-12-19 订正（v1.19）：本节为 2026-10 拍板时点留档；现包已含 subpackages/t",
           "keywords": [
@@ -124659,8 +124659,8 @@
         {
           "anchor": "§8.1 决策点（v1.2 收口，给 USER 拍板用）",
           "level": 3,
-          "startLine": 265,
-          "endLine": 286,
+          "startLine": 266,
+          "endLine": 287,
           "tokens": 933,
           "summary": "包体已达标 ⇒ 本表只剩一个真问题：低端机首屏要下多少字节，愿意为它付多少复杂度。按「改动量 / 下载收益」排序：",
           "keywords": [
@@ -124673,9 +124673,9 @@
         {
           "anchor": "§9 变更记录",
           "level": 2,
-          "startLine": 287,
-          "endLine": 311,
-          "tokens": 3099,
+          "startLine": 288,
+          "endLine": 313,
+          "tokens": 3241,
           "summary": "v1.0 2026-10-15 初稿（P4）：beads 六阶段清单 + 实测包体基线 + AppID / 产物现状 +",
           "keywords": [
             "beads",
@@ -161634,9 +161634,9 @@
     },
     {
       "path": "production/specs/beads-prelaunch-rc2-build-and-release-docs/checklist.md",
-      "tokens": 2391,
+      "tokens": 2461,
       "lines": 53,
-      "sha256": "90eae30834b57f9e5e22940fcd850f364234b9d7ffcef798623441c46cd14080",
+      "sha256": "d08437b9b31502dce0808ec05e4270dc8b9cb5c2c796e40efba0a3ff9c74cdd8",
       "tier": "normal",
       "sections": [
         {
@@ -161644,7 +161644,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 54,
-          "tokens": 2370,
+          "tokens": 2440,
           "summary": "关联：production/specs/beads-prelaunch-rc2-build-and-release-do",
           "keywords": [
             "Checklist",
@@ -161740,8 +161740,8 @@
           "level": 2,
           "startLine": 38,
           "endLine": 45,
-          "tokens": 477,
-          "summary": "版本号实测递增两档（待规划端知悉）：games/beads/package.json 本轮由 1.0.313 连续递增至",
+          "tokens": 491,
+          "summary": "版本号实测递增两档（已追认）：games/beads/package.json 本轮由 1.0.313 连续递增至 1.",
           "keywords": [
             "WXG",
             "games",
@@ -161756,7 +161756,7 @@
           "level": 2,
           "startLine": 46,
           "endLine": 54,
-          "tokens": 720,
+          "tokens": 776,
           "summary": "总体结论：CONCERNS（零 P0 / 零 P1，2 项不阻断 P2 记注），予以闭合。",
           "keywords": [
             "CONCERNS",
