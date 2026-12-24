@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "b8eb3be55de251bb849a548434ffb7529d830a78de9e94386a52a702c755a602",
+      "sha256": "0d2a04aff3093b055cc3878555b3e9996f8cdaee0a279b9b7ad6626210cc6855",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 692336 18049 normal",
+          "summary": "1 production/TASKS-DETAIL.md 693157 18056 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "4837da243aa7b1f31125554be03ddf9448f2acf9c8104566103a2b59dd9f8a8f",
+      "sha256": "33212a8bc6da1d13402a92b71578a14019e4ea35a8e8a471e244f9d357b2ea28",
       "tier": "normal",
       "sections": [
         {
@@ -849,12 +849,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 694 行 / 220410 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 695 行 / 220675 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+695 · §待排（backlog，无号，立项时领取…=665+31",
+          "summary": "§WXG 任务台账（SSOT）=1+696 · §待排（backlog，无号，立项时领取…=666+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 18049 行 / 692336 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 18056 行 / 693157 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18050 · §WXG-T-1410=17954+8 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18057 · §WXG-T-1411=17962+8 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84053,17 +84053,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 692336,
-      "lines": 18049,
-      "sha256": "f7356b0a25f2446593302ff39d64f1d6ae3845b52be74d9214bc8403fdebca07",
+      "tokens": 693157,
+      "lines": 18056,
+      "sha256": "430194831a15558a40e05a920cf909cb7ea642bf54eaefcf35b276263c492d8f",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18050,
-          "tokens": 692319,
+          "endLine": 18057,
+          "tokens": 693140,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -106457,27 +106457,39 @@
           "level": 2,
           "startLine": 18044,
           "endLine": 18050,
-          "tokens": 456,
-          "summary": "状态：🔄 施工中（2026-12-24）",
+          "tokens": 672,
+          "summary": "状态：✅ 完成（2026-12-24）",
           "keywords": [
             "WXG"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1423",
+          "level": 2,
+          "startLine": 18051,
+          "endLine": 18057,
+          "tokens": 602,
+          "summary": "状态：🔄 规划就绪/待 Figma 设计（2026-12-24）",
+          "keywords": [
+            "WXG",
+            "Figma"
           ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 220410,
-      "lines": 694,
-      "sha256": "c947e6a9dd345bc4e5b50c503a6e61bb48d9b8bf9836ef1fd60402468d37c7ee",
+      "tokens": 220675,
+      "lines": 695,
+      "sha256": "ea66cc73ba3cc4e1d4e35b41ed53d5581a34200f6f8f34ca764cab86632b9af7",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 695,
-          "tokens": 220402,
+          "endLine": 696,
+          "tokens": 220666,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -106490,8 +106502,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 665,
-          "endLine": 695,
+          "startLine": 666,
+          "endLine": 696,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -143252,6 +143264,474 @@
           "startLine": 58,
           "endLine": 65,
           "tokens": 94,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-hint-art-ux-wave2/checklist.md",
+      "tokens": 1130,
+      "lines": 45,
+      "sha256": "6d5faad76809329f3a1f3b74cd4575995d109095c0f58eb0f2f0e7febca692c3",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: 提示体系美术/UX 重设计（Wave 2）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 46,
+          "tokens": 1113,
+          "summary": "关联：production/specs/beads-hint-art-ux-wave2/spec.md ｜ tasks.",
+          "keywords": [
+            "Checklist",
+            "Wave",
+            "production",
+            "specs",
+            "beads",
+            "hint"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 10,
+          "tokens": 165,
+          "summary": "[ ] 全部新增/修改文件严格落在 spec.md §4 白名单内（无业务代码、无测试夹具、无 Cocos 资源改动）",
+          "keywords": [
+            "§4",
+            "spec",
+            "Cocos",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程与美术红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 17,
+          "tokens": 188,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程与美术红",
+            "与微信小游戏",
+            "性能"
+          ]
+        },
+        {
+          "anchor": "§3 设计交付覆盖",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 29,
+          "tokens": 291,
+          "summary": "[ ] #1/#4 挡路豆纯动效分镜（轻抬预演/上浮/光迹/双折光符 + 静态帧），文字与胶囊撤除",
+          "keywords": [
+            "设计交付覆盖"
+          ]
+        },
+        {
+          "anchor": "§4 文档回写与自动化门禁",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 36,
+          "tokens": 108,
+          "summary": "[ ] ux-spec.md 原则 3、accessibility.md、assets-spec.md、beads-v4",
+          "keywords": [
+            "spec",
+            "accessibility",
+            "assets",
+            "beads",
+            "文档回写与自",
+            "动化门禁"
+          ]
+        },
+        {
+          "anchor": "§5 下游执行包交接（另开任务，本包不代勾）",
+          "level": 2,
+          "startLine": 37,
+          "endLine": 41,
+          "tokens": 161,
+          "summary": "[ ] 在 spec.md 下游接口清单中给出代码落点与验收：overlays-locate.ts / locate-v",
+          "keywords": [
+            "spec",
+            "overlays",
+            "locate",
+            "下游执行包交",
+            "另开任务",
+            "本包不代勾"
+          ]
+        },
+        {
+          "anchor": "§6 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 42,
+          "endLine": 46,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-hint-art-ux-wave2/spec.md",
+      "tokens": 3757,
+      "lines": 122,
+      "sha256": "30619858e68f4e349db56f255b0d73c902e0af23c3c7c96fc562e5c3383a3639",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§提示体系美术/UX 重设计（Wave 2）Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 123,
+          "tokens": 3742,
+          "summary": "Feature: beads-hint-art-ux-wave2",
+          "keywords": [
+            "Wave",
+            "Spec",
+            "Feature",
+            "beads",
+            "hint",
+            "art"
+          ]
+        },
+        {
+          "anchor": "§1 Why & Scope",
+          "level": 2,
+          "startLine": 20,
+          "endLine": 23,
+          "tokens": 204,
+          "summary": "WXG-T-1422（Wave 1）已落 4 组纯代码快速修正（#2 环钳位 / #3·#11·#12 扩展钮 / #9",
+          "keywords": [
+            "Why",
+            "Scope",
+            "WXG",
+            "Wave"
+          ]
+        },
+        {
+          "anchor": "§2 确认清单诉求 → 交付映射",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 41,
+          "tokens": 643,
+          "summary": "1 / 4 挡路豆「先移开露洞」与全局风格格格不入；不要文字，用动画表达「先移开露洞」 纯动效分镜（轻抬预演 / 上浮拒",
+          "keywords": [
+            "确认清单诉求",
+            "交付映射"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约（设计端）",
+          "level": 2,
+          "startLine": 42,
+          "endLine": 80,
+          "tokens": 1460,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契",
+            "设计端"
+          ]
+        },
+        {
+          "anchor": "§3.1 坐标系与层级",
+          "level": 3,
+          "startLine": 44,
+          "endLine": 48,
+          "tokens": 173,
+          "summary": "设计画布 750×1334；代码 RenderModel 为 y-up（原点左下），Figma 为 y-down ⇒ 换",
+          "keywords": [
+            "RenderModel",
+            "Figma",
+            "down",
+            "坐标系与层级"
+          ]
+        },
+        {
+          "anchor": "§3.2 已拍板决策（Hard Locked）",
+          "level": 3,
+          "startLine": 49,
+          "endLine": 57,
+          "tokens": 432,
+          "summary": "D1=B：仅棋盘/局内操作提示去文字（#1/#4 挡路豆、#5–#8 定位提示家族）；局内引导泡 #13 与开局小标 #",
+          "keywords": [
+            "Hard",
+            "Locked",
+            "已拍板决策"
+          ]
+        },
+        {
+          "anchor": "§3.3 字号、对比度与色彩",
+          "level": 3,
+          "startLine": 58,
+          "endLine": 64,
+          "tokens": 274,
+          "summary": "常驻/教学信息字号 ≥28px（accessibility.md E1 地板）：#13/#14 由 22px→28px；",
+          "keywords": [
+            "accessibility",
+            "字号",
+            "对比度与色彩"
+          ]
+        },
+        {
+          "anchor": "§3.4 切图与命名契约",
+          "level": 3,
+          "startLine": 65,
+          "endLine": 74,
+          "tokens": 308,
+          "summary": "文件名：{域}_{实体}_{变体}_{状态}@2x.png（全小写+下划线，@2x 紧贴扩展名），落 games/bea",
+          "keywords": [
+            "png",
+            "games",
+            "bea",
+            "切图与命名契"
+          ]
+        },
+        {
+          "anchor": "§3.5 触发条件现状（UX 规格必须向玩家讲清）",
+          "level": 3,
+          "startLine": 75,
+          "endLine": 80,
+          "tokens": 213,
+          "summary": "闲置定位：选中颜色后闲置 5–10s 弹一次（game/systems/apprentice-track.ts:123-",
+          "keywords": [
+            "game",
+            "systems",
+            "apprentice",
+            "track",
+            "触发条件现状",
+            "规格必须向玩"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 81,
+          "endLine": 104,
+          "tokens": 406,
+          "summary": "执行端仅允许新增/修改以下路径；本包不改业务代码，任何 src/ 改动视为越界，须另开执行包。",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "src",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 85,
+          "endLine": 91,
+          "tokens": 113,
+          "summary": "games/beads/design/art/proposals/hint-wave2-20261224/",
+          "keywords": [
+            "games",
+            "beads",
+            "design",
+            "art",
+            "proposals",
+            "hint"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 92,
+          "endLine": 98,
+          "tokens": 124,
+          "summary": "games/beads/design/art/specs/assets-spec.md（登记新切件卡与来源）",
+          "keywords": [
+            "games",
+            "beads",
+            "design",
+            "art",
+            "specs",
+            "assets"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 99,
+          "endLine": 104,
+          "tokens": 106,
+          "summary": "⛔ games/beads/src/、packages/framework/src/、dev/harness/、game",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "packages",
+            "framework",
+            "dev"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 105,
+          "endLine": 109,
+          "tokens": 120,
+          "summary": "❌ 不写业务代码、不改 tuning 实际数值、不改测试、不重抓金样本/封箱基准、不同步 Cocos 镜像（另开下游执行",
+          "keywords": [
+            "Out",
+            "Scope",
+            "tuning",
+            "Cocos",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 110,
+          "endLine": 123,
+          "tokens": 373,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 正常主路径",
+          "level": 3,
+          "startLine": 112,
+          "endLine": 115,
+          "tokens": 124,
+          "summary": "WHEN 设计端在 Figma 完成 hint-wave2-20261224 组件集并导出白名单内 PNG + 三份规格",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "Figma",
+            "hint",
+            "wave2",
+            "PNG"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 边界 / 空状态 / 越界输入",
+          "level": 3,
+          "startLine": 116,
+          "endLine": 119,
+          "tokens": 113,
+          "summary": "WHEN 动态文案极短（1 字）或极长（≥20 字）进入 #13/#14 气泡，或 Toast 文本超 TOAST_MA",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "Toast",
+            "TOAST_MA",
+            "边界",
+            "空状态"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 异常 / 不兼容状态",
+          "level": 3,
+          "startLine": 120,
+          "endLine": 123,
+          "tokens": 101,
+          "summary": "WHEN 低对比背景（深木/米白珠面）、reduceMotion 开启、或旧 source=0 兼容分支仍有调用。",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "reduceMotion",
+            "source",
+            "异常",
+            "不兼容状态"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-hint-art-ux-wave2/tasks.md",
+      "tokens": 3316,
+      "lines": 111,
+      "sha256": "ca27ca2b7aace0f0bb154ea14cc00271c5c38fdad3f2f90c8b1a2971e8280428",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: 提示体系美术/UX 重设计（Wave 2）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 112,
+          "tokens": 3300,
+          "summary": "关联 Spec：production/specs/beads-hint-art-ux-wave2/spec.md ｜ T",
+          "keywords": [
+            "Tasks",
+            "Wave",
+            "Spec",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到另一 IDE / Figma 会话）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 250,
+          "summary": "",
+          "keywords": [
+            "IDE",
+            "Figma",
+            "执行端启动指",
+            "复制到另一",
+            "会话"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 102,
+          "tokens": 2899,
+          "summary": "[ ] Task 1: 提示视觉语法基线与 Figma 组件库（Wave 2 总底座）",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "Figma",
+            "Wave"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 103,
+          "endLine": 108,
+          "tokens": 56,
+          "summary": "Task 2–6 均依赖 Task 1（视觉语法与令牌基线）",
+          "keywords": [
+            "Task",
+            "Dependencies"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 109,
+          "endLine": 112,
+          "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

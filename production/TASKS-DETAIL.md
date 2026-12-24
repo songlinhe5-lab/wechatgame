@@ -18043,7 +18043,14 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1422
 
-- **状态**：🔄 施工中（2026-12-24）
+- **状态**：✅ 完成（2026-12-24）
 - **目标与范围**：用户 2026-12-24 确认清单拍板 `D1=B / D2=C / D3=A / D4=A` 后先执行 **Wave 1 快速修正**（⛔ 不动美术气质、不重设计，美术/UX 项另单 `WXG-T-1423`）：#2 提示环外缘越界邻格；#3/#11/#12 扩展钮文字/图标光学居中与广告图标尺寸；#9/#10 删 `tapHint` 纯文字轻提示死通道；#27 签到规则提示行降权次级墨。
 - **关键实现**：① `shared.ts` 新增 `ringFitSize(desired, lineWidth, gridPitch)`（上限 `gridPitch − lineWidth − 2`），`drawIdleHintRing` / `drawFocusTargetRing` 增 `gridPitch` 形参（默认 `size`），`drawTray` 传 `TRAY_SLOT + TRAY_GAP` ⇒ A/B 档主环与 B 档脉冲环外缘半径恒 ≤ 半格距 − 2px；② `drawExpandButton` 以 `EXPAND_BTN_DECK_CY_OFFSET=3` 对木钮台面中心、`EXPAND_BTN_TEXT_INK_DY=1.5` 补偿 28px 中文墨迹中心，广告图标 `24→32`、字宽改 `estimateLabelWidth(EXPAND_BTN_LABEL, UI_FONT.sub)` 并整组居中（删 `EXPAND_BTN_LABEL_W` / `DESIGN_W` 依赖）；③ 全链删除 `tapHintText/tapHintRow/tapHintCol/tapHintAnchor`（`state/fx.ts`、`snapshot-shards.ts`、`powerup-locate-fx.ts`、`feedback-fx.ts`）及 `TAP_HINT_MS` / `AD_PLACEHOLDER_HINT_TEXT` / `AD_HINT_TEXT_Y`；④ `signin-content.ts` 两处 `SIGNIN_HINT` 填充色 `WOOD_CONTENT_TEXT → WOOD_CONTROL_INK.warmCreamSub`。
-- **完成交付**：待重抓金样 / 封箱基准与全量校验后回填（金样 7 态 + 封箱 2 帧漂移由官方复取器在干净锚重取；⛔ 不手改夹具）。
+- **完成交付**：定向 + beads 全量 vitest **217 档 3473 passed / 7 skipped / 0 failed**（`bead-style-settings.test.ts` 凹槽直方图识别子补「须有 fill」以排除纯描边提示环）；`pnpm run typecheck`、`pnpm run check:arch` 通过；`pnpm run framework:sync` 同步 Cocos 镜像 12 件。官方复取器在干净锚 `ee8df395d` 重抓：金样 13 态中 7 态 sha 变（`signin`/`play`/`pause`/`clear`/`fail`/`sprint-settle`/`finish`，total 与 kinds 全等）、封箱 `s3.frame0 200f53ad→14270b5f` / `s3.frame78 e57d457f→99ee1a68`（total 1410/1956 零变更，唯一流级差分 hunk = 扩展钮缺图腿 ▶ y+3 与「扩展」文案 x 363→367/y 260→261.5，未解释 0 条；legacyFlow 96/96 与 facet 45+45 全等）；`provenance.s3_frame_recheck_t1422` 与 `recheck-32-t1422-extend-btn-center` 入账、`docs/architecture/ui-architecture-beads.md §12` 登记（含判据复核）。下游美术/UX 项另单 `WXG-T-1423`。
+
+## WXG-T-1423
+
+- **状态**：🔄 规划就绪/待 Figma 设计（2026-12-24）
+- **目标与范围**：用户 2026-12-24 拍板「美术/UX任务要单独提单，我需要在别的ide用figma处理」后，按 `wxgame-handoff-plan` 将确认清单（27 opt / 5 keep）中除 Wave 1 已落项（`WXG-T-1422`）外的全部美术/UX 需求独立成包 `production/specs/beads-hint-art-ux-wave2/{spec,tasks,checklist}.md`：D1=B 棋盘/局内操作提示零文字纯动效（#1/#4/#5–#8，含撤 `WXG-T-1421` 胶囊）；D2=C 主动寻珠/引导触发频率提升与常驻可视化；D3=A Toast 固定底部居中 `y=236`（Figma y=1098）+ 字数×tone 时长公式；#13/#14 保留文字但重做为 9-slice 切图 + 动态宽 + 28px 字；#16 飞钟降速放大；#17 托管徽标背景+循环动效；#18 心流胶囊暴击/粒子；#23 过关与结算统一分镜；#24 猫爪指向/首次引导；#29/#30 锁定字与展厅提示放大/调对比；#32 结算页重排。
+- **白名单与边界**：仅允许新增 `games/beads/design/art/proposals/hint-wave2-20261224/**`、`final/assets/play|menu/` 新切图、`art/specs/hint-feedback-art-spec.md`、`ux/hint-feedback-ux-spec.md`，允许修改 `assets-spec.md` / `accessibility.md` / `ux-spec.md` / `production/specs/beads-v4-urgent-hint-vfx-ui/spec.md`（§3.3/§6 纯动效改写）；⛔ 不动 `src/**`、测试夹具、Cocos 资源、`.meta`、`systems-index §3`。业务代码施工、金样/封箱重抓与 `framework:sync` 留给下游执行包（建议号 `WXG-T-1424+`）。
+- **交接卡**：三件套路径 `production/specs/beads-hint-art-ux-wave2/{spec,tasks,checklist}.md`；Base Commit = `78efe22a5d876617484a9ae21ca4daa8a3418c12`；Design 启动指令见 `tasks.md` 文首（指向 `wxgame-ux-spec` / `wxgame-art-spec-programmatic` / `wxgame-figma` / `wxgame-handoff-exec`）；设计页 `hint-wave2-20261224`；已完成 Wave 1 图册对齐：`temp/prompt-gallery/gen.mjs` 真实快照几何 `{gridLeft:280,gridTop:919,gridCell:30,gridPitch:32,6×5}`，重拍 27 张卡（删 `tapHint*` 两死通道卡）。
