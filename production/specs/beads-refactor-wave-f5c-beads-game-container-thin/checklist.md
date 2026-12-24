@@ -54,3 +54,11 @@
   - 执行端复测注（基线 `8da70a876` ↔ `fe258ea16` 同名比对）：宿主无修饰符下划线成员 4→**60**（同名翻转 **52** + 基线无此名的新增 **8**：三袋句柄 `_play/_progress/_session`、中转 `_hapticKindFor`、探针 accessor 等），与「约 72」量级一致、口径略小。写面边界：三袋句柄与 `_conservation/_failModal/_settings` 均 `readonly`（引用不可换，袋内字段可经 `g._play._x=…` 直写）；探针类为纯 `get` 只读。升降是 R-1 绕边方案（K-271）的配套前提：TS 私有名义性 ⇒ ops 窄结构接口无法声明宿主 private 成员。
 - **P2-2**：执行端在盲审前自行提交 `7e32023d9`（`knowledge/*` 沉淀 K-271/K-272）。这些文件不在 `spec.md §4` 白名单；零代码、零 §3 数值。按 F5b 文档越界先例记 P2，不翻 P0。不阻断。
 - **规划归档 / Track 5**：本轮只闭合施工与台账，不移动规划文件，不移交 Track 5。宿主已退出拆分候选，这两项等用户另令再开。
+
+## 7. 二次盲审结论（2026-12-24）
+- **总体结论**：CONCERNS（零 P0/P1）。P2-1、P2-2 维持。另记 1 条新 P2，不阻断。
+- **审阅范围**：签发 Base `3db243433`；施工 `8b6d2a624` + `fe258ea16`；一轮闭合 `45c0abab0`；执行端复测注 `b4c5588d8`。对照 HEAD `b4c5588d8`。工作树干净。相对一轮闭合，业务源码零改动。
+- **复测**：宿主官方 **976L / 20,183 tok**；棘轮 976/20183，键集 42，`tuningBarrelMaxFanIn` 仍 40。既有公共 getter/方法签名零改、零缺失。静态门硬句全留宿主，测试零改。`__f5aWiringAnchor` 独立整删回升：**80** 条 TS6133，与锚集合及顺序完全一致，且全部 `private`。`check:split-candidates` 不再列出 `beads-game.ts`。定向静态门 6 文件全绿；`typecheck` 0 错；`check:arch` 0 violations / 2 WARN；`--selftest` PASS=100；`verify` **28 PASS / 0 WARN / 0 SKIP / 0 FAIL**。
+- **P2-1 维持**：原 `private` 成员升为 public 仍在。独立复算：签发基线无修饰符下划线成员 **5** 个；现树含 get/set 去重后 **62** 个，不含 accessor 则为 **29** 个。另有显式 `public` 的 `_openFailModal` / `_showHint` / `_clearHint` / `_reportCommand` 由 private 翻出。`_grid` / `_services` / `_placeStreak` / `_placeWindow` / `_assist` 现为可写 public 字段。
+- **P2-2 维持**：`7e32023d9` 知识沉淀仍不在 §4 白名单；零代码、零 §3 数值。
+- **新 P2-3**：执行端 `b4c5588d8` 复测注写「无修饰符下划线成员 4→60（翻转 52 + 新增 8）」且「探针类为纯 get 只读」。独立复算对不上：同口径基线是 **5** 不是 4；含 accessor 现树是 **62** 不是 60。宿主现有 **12** 个 `set _*`（如 `games/beads/src/game/beads-game.ts` L163 `_clearScorePrevBest`、L171 `_idleHintCount`、L180 `_levelIndex`），探针并非只读。不阻断，也不改代码。

@@ -17969,17 +17969,19 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1413
 
-- **状态**：✅ 完成（2026-12-24 · 盲审 CONCERNS · 零 P0/P1、2 P2 · `fe258ea16` · Wave F Batch 5）
+- **状态**：✅ 完成（2026-12-24 · 二次盲审 CONCERNS · 零 P0/P1、3 P2 · `fe258ea16` · Wave F Batch 5）
 - **目标与范围**：将 `games/beads/src/game/beads-game.ts`（签发官方 2,125L / 33,017 tok）做状态容器化，剩余方法体迁入协调器或同目录新文件；宿主保留公共签名作转发，官方行数收到 `<1,000L` 并退出 `check:split-candidates`。允许静态门测试改路径/锚点；玩法不变。顺做收编 `WXG-T-1412` 引用锚精简（**Base Commit `3db2434330fc86528e7b0078d82c0bbc8d3a883d`**）。与 `WXG-T-1414` 并行，白名单零交集。
 - **交接资产**：`production/specs/beads-refactor-wave-f5c-beads-game-container-thin/{spec,tasks,checklist}.md`。
 - **关键防坑**：字段袋 443L / 8,682 tok 超新文件 7,500 tok 上限，必须拆袋；新文件只许平铺在已保护的 `game/beads-game/`；禁止放宽棘轮；静态门字符串优先留宿主；禁止改 1414 的三处薄桶文件；不归档规划、不移交 Track 5。
 - **完成交付（2026-12-24 · 盲审 CONCERNS）**：施工 `8b6d2a624` + `fe258ea16`。宿主官方 **2,125L / 33,017 tok → 976L / 20,183 tok**，退出拆分候选。三袋 + `run-flow-ops.ts` / `snapshot-ops.ts` 均 ≤500L / 7,500 tok。既有公共签名零改。静态门测试零改。`WXG-T-1412` 锚独立复算 238→**80**，与 TS6133 最小集一致。棘轮收到 976/20183，键集 42。P2-1：约 72 个原 private 成员升为 public。P2-2：盲审前知识沉淀提交 `7e32023d9` 不在白名单。`verify` **28 PASS / 0 WARN / 0 SKIP / 0 FAIL**。`kb:sync` 活跃 269 / 新补号 0 / 归档 0 / nextId 273；写入：无。规划未归档，Track 5 未移交。
+- **二次盲审（2026-12-24 · CONCERNS）**：对照 HEAD `b4c5588d8`，业务源码相对一轮闭合零改动。宿主仍 976L / 20,183 tok；锚仍 80 条且与 TS6133 最小集一致。P2-1、P2-2 维持。新 P2-3：执行端复测注「4→60 / 52+8 / 探针纯 get 只读」与源码不符（独立复算 5→62，且有 12 个 setter）。`verify` 仍 **28/0/0/0**。`kb:sync` 活跃 269 / 新补号 0 / 归档 0 / nextId 273；写入：无。
 
 ## WXG-T-1414
 
-- **状态**：✅ 完成（2026-12-24 · 盲审 PASS · 零缺陷 · `8da70a876` · Wave F Batch 5）
+- **状态**：✅ 完成（2026-12-24 · 二次盲审 PASS · 零缺陷 · `8da70a876` · Wave F Batch 5）
 - **目标与范围**：把 F1 披露未修的三处薄桶错位改到声明叶子：`flow-modifiers.ts` 的 `GridLayout` → `board-camera.js`；`bead-outline.ts` 的 `BEAD_CELL`/`BEAD_PITCH` → `board-grid.js`、`gridLayoutFor` → `board-camera.js`，`TILE_BLEED` 仍留 `board.js`；`dialog-shell.ts` 的 `MENU_TEXTURES`/`UI_PRESS_SINK` → `menu-textures.js`、`UI_CONTAINER` → `menu-shop-cat.js`。零逻辑、零测试（**Base Commit `3db2434330fc86528e7b0078d82c0bbc8d3a883d`**）。与 `WXG-T-1413` 并行。
 - **交接资产**：`production/specs/beads-refactor-wave-f7-thin-barrel-leaf-rewire/{spec,tasks,checklist}.md`。
 - **关键防坑**：合法薄桶 `TILE_BLEED` 不得误改；测试可继续走 barrel/薄桶；禁止改 tuning 本体与宿主瘦身文件。
 - **完成交付（2026-12-24 · 盲审 PASS）**：施工 `8da70a876`。三处 import 落到声明叶子；`TILE_BLEED` 仍留 `board.js`；函数体与数值零 diff；测试零改。`bead-outline.ts` 357L。`verify` 本轮复跑 **28 PASS / 0 WARN / 0 SKIP / 0 FAIL**。`kb:sync` 活跃 269 / 新补号 0 / 归档 0 / nextId 273；写入：无。
+- **二次盲审（2026-12-24 · PASS）**：对照 HEAD `b4c5588d8`，三处 import 仍落声明叶子，函数体零 diff，测试零改。`verify` 仍 **28/0/0/0**。`kb:sync` 活跃 269 / 新补号 0 / 归档 0 / nextId 273；写入：无。
 
