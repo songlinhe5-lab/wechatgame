@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "3211b513e681968d7b7c52c19de123f1e42963ac64bc972ce957bc5f9c68e900",
+      "sha256": "404fb90bce35906a3477815ee7fce96367c7dea4adb667e796faa9a1bba0574e",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 688285 18011 normal",
+          "summary": "1 production/TASKS-DETAIL.md 689029 18013 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "aefc379add1bf08942f190c873aad7efaa2c5cfda5718d3ad9d9be84abdb3db7",
+      "sha256": "8baf6109fe3add610712113537e262a4cad920fdc1890051e171e670f20679a1",
       "tier": "normal",
       "sections": [
         {
@@ -849,7 +849,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 689 行 / 219129 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 689 行 / 219274 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 18011 行 / 688285 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 18013 行 / 689029 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18012 · §WXG-T-1405=17908+8 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18014 · §WXG-T-1405=17908+8 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84053,17 +84053,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 688285,
-      "lines": 18011,
-      "sha256": "ba85c074f685718924254356fb9e058095a498835faeb59d149f88791f94798f",
+      "tokens": 689029,
+      "lines": 18013,
+      "sha256": "c92f63a48fd9b9507cc2ce27f7142c276c19577b82c019e3e846b18ba08901be",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18012,
-          "tokens": 688268,
+          "endLine": 18014,
+          "tokens": 689012,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -106387,31 +106387,33 @@
           "anchor": "§WXG-T-1416",
           "level": 2,
           "startLine": 17999,
-          "endLine": 18005,
-          "tokens": 386,
-          "summary": "状态：🔄 规划就绪/待执行端施工（2026-12-24 · 选项 A 并行包 1）",
+          "endLine": 18006,
+          "tokens": 743,
+          "summary": "状态：✅ 完成（2026-12-24 · 盲审 CONCERNS · 零 P0/P1、1 P2 追认）",
           "keywords": [
-            "WXG"
+            "WXG",
+            "CONCERNS"
           ]
         },
         {
           "anchor": "§WXG-T-1417",
           "level": 2,
-          "startLine": 18006,
-          "endLine": 18012,
-          "tokens": 377,
-          "summary": "状态：🔄 规划就绪/待执行端施工（2026-12-24 · 选项 A 并行包 2）",
+          "startLine": 18007,
+          "endLine": 18014,
+          "tokens": 763,
+          "summary": "状态：✅ 完成（2026-12-24 · 盲审 CONCERNS · 零 P0/P1、1 P2）",
           "keywords": [
-            "WXG"
+            "WXG",
+            "CONCERNS"
           ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 219129,
+      "tokens": 219274,
       "lines": 689,
-      "sha256": "5656539545fe891586181263b818d2bcd5c7947b787f7ed0231ad5dad007dd0c",
+      "sha256": "3d074de463c7b8e5db806ac2c113c1dc9a845137940ca2675da127501e80dde6",
       "tier": "hot",
       "sections": [
         {
@@ -106419,7 +106421,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 690,
-          "tokens": 219120,
+          "tokens": 219265,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -161163,17 +161165,17 @@
     },
     {
       "path": "production/specs/beads-prelaunch-content-and-a00-polish/checklist.md",
-      "tokens": 1305,
-      "lines": 39,
-      "sha256": "fde6e6257e3bf69a6cdea495807ad0a8355198f988e4f488dbe6b7e9f2497f8e",
+      "tokens": 1799,
+      "lines": 47,
+      "sha256": "9de6fede3721a76b6b4931020319f44b10dc9418bd33d465ce6c97240509cbcf",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 一期上线前内容品控、重名合规与 A00 首章顺滑",
           "level": 1,
           "startLine": 1,
-          "endLine": 40,
-          "tokens": 1282,
+          "endLine": 48,
+          "tokens": 1775,
           "summary": "关联：production/specs/beads-prelaunch-content-and-a00-polish/s",
           "keywords": [
             "Checklist",
@@ -161250,7 +161252,7 @@
           "startLine": 26,
           "endLine": 30,
           "tokens": 84,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -161274,6 +161276,18 @@
             "json",
             "sing",
             "规格缺口与待"
+          ]
+        },
+        {
+          "anchor": "§9 盲审结论（2026-12-24）",
+          "level": 2,
+          "startLine": 41,
+          "endLine": 48,
+          "tokens": 483,
+          "summary": "总体结论：CONCERNS（零 P0 / 零 P1，1 项不阻断 P2 文档措辞记注），予以闭合。",
+          "keywords": [
+            "CONCERNS",
+            "盲审结论"
           ]
         }
       ]
@@ -161608,17 +161622,17 @@
     },
     {
       "path": "production/specs/beads-prelaunch-vfx-motion-fixes/checklist.md",
-      "tokens": 1444,
-      "lines": 46,
-      "sha256": "1603661fc6bce55532fc9b335c82f6ad12ea7e9247b6d34668543bd71ee381ce",
+      "tokens": 1916,
+      "lines": 55,
+      "sha256": "afafd9d8d4c5e10ccc4a7b2b578b0e2b890cd52c7ba42e3d8d9e6fa6ec0d84b5",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 一期上线前动效与渲染热路径 P0/P1 修复",
           "level": 1,
           "startLine": 1,
-          "endLine": 47,
-          "tokens": 1423,
+          "endLine": 56,
+          "tokens": 1895,
           "summary": "关联：production/specs/beads-prelaunch-vfx-motion-fixes/spec.md",
           "keywords": [
             "Checklist",
@@ -161697,7 +161711,7 @@
           "startLine": 28,
           "endLine": 32,
           "tokens": 84,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -161737,6 +161751,18 @@
             "framework",
             "sync",
             "beads"
+          ]
+        },
+        {
+          "anchor": "§8 盲审结论（2026-12-24）",
+          "level": 2,
+          "startLine": 48,
+          "endLine": 56,
+          "tokens": 462,
+          "summary": "总体结论：CONCERNS（零 P0 / 零 P1，1 项不阻断 P2 追认），予以闭合。",
+          "keywords": [
+            "CONCERNS",
+            "盲审结论"
           ]
         }
       ]

@@ -24,9 +24,9 @@
 - [x] 已执行 `pnpm run framework:sync` 且 `pnpm run framework:sync:check` 通过（`levels-data.ts` 镜像同步）
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1417` 完成状态
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1417` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1417` 完成状态
+- [x] `pnpm run kb:sync -- --task=WXG-T-1417` 已执行并记录沉淀统计
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
 
 ## 8. 规格缺口与待规划端追认（WXG-T-1417）
 
@@ -37,3 +37,11 @@
 - **环境记录（K-243 只报不修）**：
   - 开工 `git fetch` 因沙箱 SSH 公钥访问被拒（`Permission denied (publickey)`）未能执行；本轮基于本仓 HEAD `76899be35`（规划端更新已在本地）施工。
   - `pnpm run verify` 27 PASS / 1 FAIL：唯一 FAIL 为 `selftest:fast` 内 `check:secrets:selftest`（`check-secrets.mjs --selftest` 写 `/var/folders/.../T/wxg-secrets-selftest-*/dropped.key` 被沙箱宿主策略拒绝：`CODEBUDDY_BROKER_DENY`），与本次改动无关，待非沙箱环境复核。
+
+## 9. 盲审结论（2026-12-24）
+- **总体结论**：`CONCERNS`（零 P0 / 零 P1，1 项不阻断 P2 文档措辞记注），予以闭合。
+- **审阅范围**：`76899be35..bf282574b`（23 件，白名单零越界、零 `.meta` / `packages/**` / `view/**` / `game/**`、`arcs.ts` 零 diff）。
+- **逐项复核**：D1 两处同章重名清零（`L00052` → 绿叶瓢虫、`L00163` → 彩纹陀螺），`L00088` 改名彩窗钟楼并重塑塔尖（37×37、359 豆、6 色、`'3'`=20 守恒，`time=241` 未变）；D2 三源同换 `L00004`↔`L00003`，A00 档位 `[0,0,0,1,1,1,1,1,1]`；`wxg-t-298-ui-golden.json` 先登后采，仅 `level-select`（`cf94ac94→226139a6`）与 `level-select-mid`（`42ac5fb6→c908acbb`）2 态 sha 变动（`total 9054` 不变），其余 11 态零字节漂移。
+- **P2-1（文档措辞）**：`docs/architecture/ui-architecture-beads.md:626` 视觉变更登记正文仍写作「其余 13 态 sha/total 逐字节零漂移」（沿用 spec 将 15 用例混同为 15 态的措辞）；实际夹具共 13 态，除选关 2 态变动外实为**其余 11 态**零漂移（`checklist.md §8` 已正确注记）。
+- **门禁复核**：`pnpm run verify`（沙箱）27/28 PASS、0 WARN、0 SKIP、1 FAIL（仅 `test` 因沙箱 `ENOTFOUND localhost`；关键项 `selftest:fast` PASS 18.1s）；`pnpm run test`（非沙箱全量补验）EXIT 0：`packages/framework` 70/70（813/813）、`games/breakout` 12/12（239/239）、`games/beads` 217/217（3473 passed | 7 skipped）、`node --test` 45/45。合并等效 **28/28 全绿**。
+- **`kb:sync` 沉淀统计**：活跃条目 269（本次新补号 0），归档条目 0，nextId 273，写入：无。

@@ -26,9 +26,9 @@
 - [ ] `[R]` 真机复测留待 `RC-04` / `V4-07`（弹窗与连击飘字帧率、托盘落珠弹跳、4 匠艺珠面切换）
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1416` 完成状态
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1416` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1416` 完成状态
+- [x] `pnpm run kb:sync -- --task=WXG-T-1416` 已执行并记录沉淀统计
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
 
 ## 6. 施工端偏离登记（待规划端 / 盲审追认）
 - **偏差 1（数据类型）**：`spec.md §3.3` 写作 `Float32Array`，实作 `primitives.ts::LIFT_SHADOW_PTS` 与 `finish-screen.ts::FINISH_STAR_PTS` 采用 `number[]`（仅 `CONFETTI_QUAD` 用 `Float32Array`）。原因：`drawLiftBeadShadow` 既有测试按 6 位小数断言且封箱 sha 对精度敏感，`Float32Array` 会引入 f32 漂移；仍为模块级复用、零每帧分配。已在源码注释注明。
@@ -44,3 +44,12 @@
 - `pnpm run verify`：28 项逐项执行，PASS 27 ｜ FAIL 1（见 §3 注，沙箱环境限制）。
 - 并发隔离：工作树内 `WXG-T-1417` 未提交文件（`levels-data.ts`、`levels/**`、`systems-index.md`、`production/specs/beads-prelaunch-content-and-a00-polish/*`）未纳入本次提交。
 - 棘轮余量：`draw-grid.ts` 227/241 行、4262/4650 tok；`draw-tray.ts` 695/702 行、13039/13043 tok；`draw-hud.ts` 639/639 行、7981/7987 tok；`board-camera-controller.ts` 424/424 行、4702/4703 tok。
+
+## 8. 盲审结论（2026-12-24）
+- **总体结论**：`CONCERNS`（零 P0 / 零 P1，1 项不阻断 P2 追认），予以闭合。
+- **审阅范围**：`9dde88221..ca001fdc8`（34 件，白名单零越界、零 `.meta` / `contracts/**` / `arch-baseline.json`、与 `WXG-T-1417` 零交集）。
+- **逐项复核**：8 枚匠艺 `.meta` UUID 逐一核对一致；`label-font-bucket.ts` 未进框架 barrel；模块级复用槽（`draw-tray` / `draw-grid` / `primitives` / `finish-screen` / `draw-powerup-band`）每帧全字段复位，零跨帧污染；`endGesture` 透传 `reduceMotion`、`drawOpeningTag` 末尾柔淡出。
+- **P2-1（追认）**：`games/beads/src/view/bead-render/primitives.ts:116` 与 `games/beads/src/view-model/finish-screen.ts:27` 的 `LIFT_SHADOW_PTS` / `FINISH_STAR_PTS` 使用模块级 `number[]` 而非 `spec.md §3.3` 所写 `Float32Array`；因既有 6 位小数精度断言与封箱 sha 对 f32 敏感而必须保留双精度，且保持零每帧分配，予以追认。
+- **门禁复核**：`pnpm run verify`（沙箱）27/28 PASS、0 WARN、0 SKIP、1 FAIL（仅 `test` 因沙箱 `ENOTFOUND localhost`；关键项 `selftest:fast` PASS 18.1s）；`pnpm run test`（非沙箱全量补验）EXIT 0：`packages/framework` 70/70（813/813）、`games/breakout` 12/12（239/239）、`games/beads` 217/217（3473 passed | 7 skipped）、`node --test` 45/45。合并等效 **28/28 全绿**。
+- **`kb:sync` 沉淀统计**：活跃条目 269（本次新补号 0），归档条目 0，nextId 273，写入：无。
+- **遗留项**：`## 4` 的 `[R]` 真机复测保持未勾选，留待 `RC-04` / `V4-07`。
