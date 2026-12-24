@@ -59810,7 +59810,7 @@
       "path": "memory/INDEX.md",
       "tokens": 15712,
       "lines": 374,
-      "sha256": "7acd34fd743915912e6e55fac58e3da0ab494e14e1137685e522f6af12ea7b77",
+      "sha256": "c6e3cbfaff189295f32b23479fc9308153da454792be021afaa7fdcb0c79ff71",
       "tier": "normal",
       "sections": [
         {
@@ -59901,7 +59901,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-12-18.md` — 321 tok｜1 节｜**蒸馏到期 2027-01-17**（剩 25 天）",
+          "anchor": "§`memory/2026-12-18.md` — 321 tok｜1 节｜**蒸馏到期 2027-01-17**（剩 24 天）",
           "level": 3,
           "startLine": 73,
           "endLine": 78,
@@ -59917,7 +59917,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-12-13.md` — 2,022 tok｜5 节｜**蒸馏到期 2027-01-12**（剩 20 天）",
+          "anchor": "§`memory/2026-12-13.md` — 2,022 tok｜5 节｜**蒸馏到期 2027-01-12**（剩 19 天）",
           "level": 3,
           "startLine": 79,
           "endLine": 88,
@@ -59933,7 +59933,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-22.md` — 398 tok｜0 节｜**蒸馏已到期（2026-11-21，已过期 32 天）**",
+          "anchor": "§`memory/2026-10-22.md` — 398 tok｜0 节｜**蒸馏已到期（2026-11-21，已过期 33 天）**",
           "level": 3,
           "startLine": 89,
           "endLine": 93,
@@ -59948,7 +59948,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-21.md` — 5,478 tok｜10 节｜**蒸馏已到期（2026-11-20，已过期 33 天）**",
+          "anchor": "§`memory/2026-10-21.md` — 5,478 tok｜10 节｜**蒸馏已到期（2026-11-20，已过期 34 天）**",
           "level": 3,
           "startLine": 94,
           "endLine": 108,
@@ -59964,7 +59964,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-20.md` — 1,785 tok｜4 节｜**蒸馏已到期（2026-11-19，已过期 34 天）**",
+          "anchor": "§`memory/2026-10-20.md` — 1,785 tok｜4 节｜**蒸馏已到期（2026-11-19，已过期 35 天）**",
           "level": 3,
           "startLine": 109,
           "endLine": 117,
@@ -59980,7 +59980,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-14.md` — 142 tok｜2 节｜2 节已外移｜**蒸馏已到期（2026-11-13，已过期 40 天）**",
+          "anchor": "§`memory/2026-10-14.md` — 142 tok｜2 节｜2 节已外移｜**蒸馏已到期（2026-11-13，已过期 41 天）**",
           "level": 3,
           "startLine": 118,
           "endLine": 124,
@@ -59996,7 +59996,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-13.md` — 4,542 tok｜8 节｜5 节已外移｜**蒸馏已到期（2026-11-12，已过期 41 天）**",
+          "anchor": "§`memory/2026-10-13.md` — 4,542 tok｜8 节｜5 节已外移｜**蒸馏已到期（2026-11-12，已过期 42 天）**",
           "level": 3,
           "startLine": 125,
           "endLine": 137,
@@ -60012,7 +60012,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-12.md` — 6,315 tok｜7 节｜**蒸馏已到期（2026-11-11，已过期 42 天）**",
+          "anchor": "§`memory/2026-10-12.md` — 6,315 tok｜7 节｜**蒸馏已到期（2026-11-11，已过期 43 天）**",
           "level": 3,
           "startLine": 138,
           "endLine": 149,
@@ -60028,7 +60028,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-10.md` — 2,825 tok｜2 节｜**蒸馏已到期（2026-11-09，已过期 44 天）**",
+          "anchor": "§`memory/2026-10-10.md` — 2,825 tok｜2 节｜**蒸馏已到期（2026-11-09，已过期 45 天）**",
           "level": 3,
           "startLine": 150,
           "endLine": 156,
@@ -60043,7 +60043,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-09.md` — 358 tok｜0 节｜**蒸馏已到期（2026-11-08，已过期 45 天）**",
+          "anchor": "§`memory/2026-10-09.md` — 358 tok｜0 节｜**蒸馏已到期（2026-11-08，已过期 46 天）**",
           "level": 3,
           "startLine": 157,
           "endLine": 161,
@@ -60058,7 +60058,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-07.md` — 5,905 tok｜4 节｜**蒸馏已到期（2026-11-06，已过期 47 天）**",
+          "anchor": "§`memory/2026-10-07.md` — 5,905 tok｜4 节｜**蒸馏已到期（2026-11-06，已过期 48 天）**",
           "level": 3,
           "startLine": 162,
           "endLine": 170,
@@ -60074,7 +60074,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-06.md` — 2,680 tok｜2 节｜**蒸馏已到期（2026-11-05，已过期 48 天）**",
+          "anchor": "§`memory/2026-10-06.md` — 2,680 tok｜2 节｜**蒸馏已到期（2026-11-05，已过期 49 天）**",
           "level": 3,
           "startLine": 171,
           "endLine": 177,
@@ -60090,7 +60090,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-05.md` — 4,344 tok｜0 节｜**蒸馏已到期（2026-11-04，已过期 49 天）**",
+          "anchor": "§`memory/2026-10-05.md` — 4,344 tok｜0 节｜**蒸馏已到期（2026-11-04，已过期 50 天）**",
           "level": 3,
           "startLine": 178,
           "endLine": 182,
@@ -60105,7 +60105,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-04.md` — 28,255 tok｜14 节｜14 节已外移｜**蒸馏已到期（2026-11-03，已过期 50 天）**",
+          "anchor": "§`memory/2026-10-04.md` — 28,255 tok｜14 节｜14 节已外移｜**蒸馏已到期（2026-11-03，已过期 51 天）**",
           "level": 3,
           "startLine": 183,
           "endLine": 201,
@@ -60121,7 +60121,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-03.md` — 79 tok｜1 节｜1 节已外移｜**蒸馏已到期（2026-11-02，已过期 51 天）**",
+          "anchor": "§`memory/2026-10-03.md` — 79 tok｜1 节｜1 节已外移｜**蒸馏已到期（2026-11-02，已过期 52 天）**",
           "level": 3,
           "startLine": 202,
           "endLine": 207,
@@ -60137,7 +60137,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-29.md` — 7,239 tok｜0 节｜**蒸馏已到期（2026-10-29，已过期 55 天）**",
+          "anchor": "§`memory/2026-09-29.md` — 7,239 tok｜0 节｜**蒸馏已到期（2026-10-29，已过期 56 天）**",
           "level": 3,
           "startLine": 208,
           "endLine": 212,
@@ -60152,7 +60152,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-28.md` — 1,352 tok｜10 节｜9 节已外移｜**蒸馏已到期（2026-10-28，已过期 56 天）**",
+          "anchor": "§`memory/2026-09-28.md` — 1,352 tok｜10 节｜9 节已外移｜**蒸馏已到期（2026-10-28，已过期 57 天）**",
           "level": 3,
           "startLine": 213,
           "endLine": 227,
@@ -60168,7 +60168,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-27.md` — 6,212 tok｜3 节｜**蒸馏已到期（2026-10-27，已过期 57 天）**",
+          "anchor": "§`memory/2026-09-27.md` — 6,212 tok｜3 节｜**蒸馏已到期（2026-10-27，已过期 58 天）**",
           "level": 3,
           "startLine": 228,
           "endLine": 235,
@@ -60184,7 +60184,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-22.md` — 1,263 tok｜1 节｜**蒸馏已到期（2026-10-22，已过期 62 天）**",
+          "anchor": "§`memory/2026-09-22.md` — 1,263 tok｜1 节｜**蒸馏已到期（2026-10-22，已过期 63 天）**",
           "level": 3,
           "startLine": 236,
           "endLine": 241,
@@ -60200,7 +60200,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-17.md` — 6,817 tok｜12 节｜**蒸馏已到期（2026-10-17，已过期 67 天）**",
+          "anchor": "§`memory/2026-09-17.md` — 6,817 tok｜12 节｜**蒸馏已到期（2026-10-17，已过期 68 天）**",
           "level": 3,
           "startLine": 242,
           "endLine": 258,
@@ -60216,7 +60216,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-16.md` — 4,236 tok｜7 节｜1 节已外移｜**蒸馏已到期（2026-10-16，已过期 68 天）**",
+          "anchor": "§`memory/2026-09-16.md` — 4,236 tok｜7 节｜1 节已外移｜**蒸馏已到期（2026-10-16，已过期 69 天）**",
           "level": 3,
           "startLine": 259,
           "endLine": 270,
@@ -60232,7 +60232,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-15.md` — 3,449 tok｜12 节｜6 节已外移｜**蒸馏已到期（2026-10-15，已过期 69 天）**",
+          "anchor": "§`memory/2026-09-15.md` — 3,449 tok｜12 节｜6 节已外移｜**蒸馏已到期（2026-10-15，已过期 70 天）**",
           "level": 3,
           "startLine": 271,
           "endLine": 287,
@@ -60248,7 +60248,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-14.md` — 6,911 tok｜23 节｜7 节已外移｜**蒸馏已到期（2026-10-14，已过期 70 天）**",
+          "anchor": "§`memory/2026-09-14.md` — 6,911 tok｜23 节｜7 节已外移｜**蒸馏已到期（2026-10-14，已过期 71 天）**",
           "level": 3,
           "startLine": 288,
           "endLine": 315,
@@ -60264,7 +60264,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-13.md` — 6,645 tok｜16 节｜**蒸馏已到期（2026-10-13，已过期 71 天）**",
+          "anchor": "§`memory/2026-09-13.md` — 6,645 tok｜16 节｜**蒸馏已到期（2026-10-13，已过期 72 天）**",
           "level": 3,
           "startLine": 316,
           "endLine": 336,
@@ -60280,7 +60280,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-12.md` — 3,132 tok｜13 节｜4 节已外移｜**蒸馏已到期（2026-10-12，已过期 72 天）**",
+          "anchor": "§`memory/2026-09-12.md` — 3,132 tok｜13 节｜4 节已外移｜**蒸馏已到期（2026-10-12，已过期 73 天）**",
           "level": 3,
           "startLine": 337,
           "endLine": 354,
@@ -60296,7 +60296,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-11.md` — 5,617 tok｜11 节｜**蒸馏已到期（2026-10-11，已过期 73 天）**",
+          "anchor": "§`memory/2026-09-11.md` — 5,617 tok｜11 节｜**蒸馏已到期（2026-10-11，已过期 74 天）**",
           "level": 3,
           "startLine": 355,
           "endLine": 375,
@@ -178806,9 +178806,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f5c-beads-game-container-thin/checklist.md",
-      "tokens": 772,
+      "tokens": 1105,
       "lines": 47,
-      "sha256": "877b55bbc00f9c79fa18846c2a0ef70c085fe17b2b2589d27fcca5991cf83a27",
+      "sha256": "bf6b3cf56bad3a651635a1baaf06feb6c6efa2ed68912152cb92310fb94c72b7",
       "tier": "normal",
       "sections": [
         {
@@ -178816,7 +178816,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 48,
-          "tokens": 750,
+          "tokens": 1083,
           "summary": "关联：production/specs/beads-refactor-wave-f5c-beads-game-conta",
           "keywords": [
             "game/beads-game.ts",
@@ -178832,8 +178832,8 @@
           "level": 2,
           "startLine": 5,
           "endLine": 23,
-          "tokens": 267,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内",
+          "tokens": 529,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内",
           "keywords": [
             "§4",
             "spec",
@@ -178845,11 +178845,15 @@
           "level": 3,
           "startLine": 14,
           "endLine": 18,
-          "tokens": 30,
-          "summary": "开工 HEAD：",
+          "tokens": 84,
+          "summary": "开工 HEAD：8da70a876（develop，已 git fetch；WXG-T-1414 已在库）",
           "keywords": [
             "HEAD",
-            "开工基线"
+            "da70a876",
+            "develop",
+            "git",
+            "fetch",
+            "WXG"
           ]
         },
         {
@@ -178857,8 +178861,8 @@
           "level": 3,
           "startLine": 19,
           "endLine": 23,
-          "tokens": 39,
-          "summary": "宿主官方行数 / tok：",
+          "tokens": 174,
+          "summary": "宿主官方行数 / tok：976L / 20,183 tok（< 1,000L 验收达标）",
           "keywords": [
             "tok",
             "完工体量"
@@ -178870,7 +178874,7 @@
           "startLine": 24,
           "endLine": 29,
           "tokens": 84,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -178885,9 +178889,10 @@
           "level": 2,
           "startLine": 30,
           "endLine": 39,
-          "tokens": 163,
-          "summary": "[ ] 静态门断言未削弱；若改路径，新文件已进入对应白名单",
+          "tokens": 211,
+          "summary": "[x] 静态门断言未削弱；六件套硬句全留宿主，测试文件零改（165 pass）",
           "keywords": [
+            "pass",
             "测试覆盖与自",
             "动化门禁"
           ]
@@ -178897,15 +178902,15 @@
           "level": 2,
           "startLine": 40,
           "endLine": 43,
-          "tokens": 53,
-          "summary": "[ ] 已执行 pnpm run framework:sync 且 framework:sync:check 通过",
+          "tokens": 76,
+          "summary": "[x] 已执行 pnpm run framework:sync（写入 4 镜像：宿主 + control-map + r",
           "keywords": [
             "pnpm",
             "run",
             "framework",
             "sync",
-            "check",
-            "视觉"
+            "control",
+            "map"
           ]
         },
         {
@@ -179232,9 +179237,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f5c-beads-game-container-thin/tasks.md",
-      "tokens": 1832,
+      "tokens": 1910,
       "lines": 81,
-      "sha256": "e578b11781d40a376faed066d4d76b0a93d4a2668c4548eb738f1b55619d360e",
+      "sha256": "808e8c2a1df17002bfde8827e3edf4ff3e30140ed7b319bcc0a3a74b796f12a3",
       "tier": "normal",
       "sections": [
         {
@@ -179242,7 +179247,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 82,
-          "tokens": 1811,
+          "tokens": 1889,
           "summary": "关联 Spec：production/specs/beads-refactor-wave-f5c-beads-game-",
           "keywords": [
             "game/beads-game.ts",
@@ -179274,8 +179279,8 @@
           "level": 2,
           "startLine": 16,
           "endLine": 71,
-          "tokens": 1270,
-          "summary": "[ ] Task 1: 复测宿主基线并锁定静态门",
+          "tokens": 1347,
+          "summary": "[x] Task 1: 复测宿主基线并锁定静态门",
           "keywords": [
             "Tasks",
             "Task"

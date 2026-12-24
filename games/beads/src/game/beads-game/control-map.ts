@@ -217,3 +217,48 @@ export class ControlMap {
     return null;
   }
 }
+
+/**
+ * `[WXG-T-1360]` 渐进结算选项扩展：在 `ControlMap.clearPanelOptions()` 冻结表之上叠加
+ * `showSkinsShortcut` / `showPostcardShare`（缓存按基选项引用 + 2 bit 掩码懒建 ⇒ 热路径零分配）。
+ * F5c（WXG-T-1413）自宿主 `beads-game.ts` 并入本文件（避免同级新文件 runtime 引父类破 R-1）。
+ */
+export class ProgressiveControlMap extends ControlMap {
+  private readonly _getSkins: () => boolean;
+  private readonly _getPostcard: () => boolean;
+  private readonly _cache = new Map<ClearPanelOptions, (ClearPanelOptions | undefined)[]>();
+
+  constructor(
+    host: ConstructorParameters<typeof ControlMap>[0],
+    getSkins: () => boolean,
+    getPostcard: () => boolean,
+  ) {
+    super(host);
+    this._getSkins = getSkins;
+    this._getPostcard = getPostcard;
+  }
+
+  override clearPanelOptions(): ClearPanelOptions {
+    const base = super.clearPanelOptions();
+    const mask = (this._getSkins() ? 1 : 0) | (this._getPostcard() ? 2 : 0);
+    if (mask === 0) return base;
+    let slots = this._cache.get(base);
+    if (slots === undefined) {
+      slots = [undefined, undefined, undefined, undefined];
+      this._cache.set(base, slots);
+    }
+    let merged = slots[mask];
+    if (merged === undefined) {
+      merged = Object.freeze({
+        lastLevel: base.lastLevel,
+        showReplay: base.showReplay,
+        mode: base.mode,
+        showDoubleCoins: base.showDoubleCoins,
+        showSkinsShortcut: (mask & 1) !== 0,
+        showPostcardShare: (mask & 2) !== 0,
+      });
+      slots[mask] = merged;
+    }
+    return merged;
+  }
+}
