@@ -9,6 +9,7 @@ import { AUDIO_CLIP_BGM } from '../../config/tuning/audio';
 import { powerupBuyPrice, type PowerupType } from '../../config/tuning/gameplay-powerups';
 import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS } from '../../config/tuning/gameplay-scoring';
 import { STAMINA_START_COST } from '../../config/tuning/menu-meta';
+import { toastTtlMs } from '../../config/tuning/motion-feedback';
 
 import { ARCS } from '../../config/arcs';
 import { BEADS_AD_PLACEMENTS, BEADS_INTERSTITIAL_PLACEMENTS, isPlacementAdUsable } from '../../config/ad-placements';
@@ -309,11 +310,13 @@ export class MenuStartCoordinator {
     }
 
     showShellToast(text: string, ttlMs: number, tone: ToastTone = 'info'): void {
+        // `[WXG-T-1424 · D3=A / #19–#22]` 缺省时长（0）走字数 × tone 公式；显式传入以调用方为准。
+        const ttl = ttlMs > 0 ? ttlMs : toastTtlMs(text, tone);
         this._shellToastText = text;
         this._shellToastTone = tone;
-        this._shellToastTtlMs = ttlMs;
+        this._shellToastTtlMs = ttl;
         this._shellToastElapsedMs = 0;
-        this._shellToastTotalMs = ttlMs;
+        this._shellToastTotalMs = ttl;
     }
 
     /** 壳层 Toast 时钟推进（原 `update()` toast 段逐行等价，⛔ 不用墙钟 ⇒ 金样本可复现）。 */

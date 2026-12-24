@@ -11,6 +11,7 @@ import { hitGridCell } from '../../config/tuning/board-camera';
 import { TRAY_BASE_SLOTS, TRAY_COLS, trayLayout, trayPreviewFits } from '../../config/tuning/board-tray';
 import { ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, type PowerupType, type PowerupLevel } from '../../config/tuning/gameplay-powerups';
 import { PANEL_IN_MS } from '../../config/tuning/menu-clear';
+import { toastTtlMs } from '../../config/tuning/motion-feedback';
 import type { PausePanelAction } from '../../systems/pause-panel';
 import type { GameSettings } from './game-settings';
 import type { BeadConservation } from './bead-conservation';
@@ -53,11 +54,13 @@ export interface RunFlowOpsHost {
 
 // ── 轻提示（原宿主 `_showHint` / `_clearHint`）───────────────────────────
 export function showHint(g: RunFlowOpsHost, text: string, ttlMs = 0, tone: ToastTone = 'info'): void {
+  // `[WXG-T-1424 · D3=A]` 缺省时长（0）改由字数 × tone 公式决定（显式传入仍以调用方为准）。
+  const ttl = ttlMs > 0 ? ttlMs : toastTtlMs(text, tone);
   g._play._powerupHint = text;
-  g._play._hintTtlMs = ttlMs;
+  g._play._hintTtlMs = ttl;
   g._play._hintTone = tone;
   g._play._hintElapsedMs = 0;
-  g._play._hintTotalMs = ttlMs;
+  g._play._hintTotalMs = ttl;
 }
 
 export function clearHint(g: RunFlowOpsHost): void {

@@ -32,6 +32,10 @@ const STILL_SHADOW = withAlpha(WALNUT_INSET, 0.2);
 
 const NOTICE_SHADOW = Object.freeze({ color: WOOD_CONTROL_INK.contentTextShadow, offsetX: 1, offsetY: -1, blur: 2 });
 const STUDY_SHADOW = Object.freeze({ color: WOOD_CONTROL_INK.contentTextShadow, offsetX: 1, offsetY: -1, blur: 2 });
+/** `[WXG-T-1424 · #24 方案 A]` 猫爪通知泡指向尾针：半宽 / 高（设计 px）与模块级 3 点池（零分配）。 */
+const PAW_ARROW_HALF_W = 9;
+const PAW_ARROW_H = 9;
+const _pawArrowPts = new Float32Array(6);
 
 /** 学徒五阶称号（`ApprenticeRank` 0..4 下标）。 */
 const APPRENTICE_RANK_TITLES = ['见习学徒', '入门学徒', '巧手学徒', '匠心学徒', '出师学徒'] as const;
@@ -99,6 +103,24 @@ export function drawCatPawSpotlightBubble(
         builder.rect(x, y - 3, w, h, { fill: STILL_SHADOW, radius: h / 2 });
     }
     builder.rect(x, y, w, h, { fill: WALNUT_INSET, stroke: AMBER_BORDER, lineWidth: 2, radius: h / 2 });
+    // `[WXG-T-1424 · #24 方案 A]` 指向尾针（零全屏遮罩）：气泡在锚上方 ⇒ 底缘下指；翻到锚下方 ⇒ 顶缘上指。
+    const tipX = Math.max(x + h / 2 + 6, Math.min(x + w - h / 2 - 6, anchor.x + anchor.w / 2));
+    if (y > anchor.y) {
+        _pawArrowPts[0] = tipX - PAW_ARROW_HALF_W;
+        _pawArrowPts[1] = y + 1;
+        _pawArrowPts[2] = tipX + PAW_ARROW_HALF_W;
+        _pawArrowPts[3] = y + 1;
+        _pawArrowPts[4] = tipX;
+        _pawArrowPts[5] = y - PAW_ARROW_H;
+    } else {
+        _pawArrowPts[0] = tipX - PAW_ARROW_HALF_W;
+        _pawArrowPts[1] = y + h - 1;
+        _pawArrowPts[2] = tipX + PAW_ARROW_HALF_W;
+        _pawArrowPts[3] = y + h - 1;
+        _pawArrowPts[4] = tipX;
+        _pawArrowPts[5] = y + h + PAW_ARROW_H;
+    }
+    builder.polygon(_pawArrowPts, { fill: WALNUT_INSET, stroke: AMBER_BORDER, lineWidth: 2 }, 6);
     const pawCx = x + padX + 11;
     const pawCy = y + h / 2;
     const pawColor = palette.slotBorder;

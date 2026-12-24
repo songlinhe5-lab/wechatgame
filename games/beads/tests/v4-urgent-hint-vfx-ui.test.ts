@@ -64,6 +64,16 @@ const fitRing = (desired: number, lineWidth: number, pitch: number): number => {
     const max = pitch - lineWidth - 2;
     return max > 0 && desired > max ? max : desired;
 };
+/** 圆环中线半径同尺（`ringFitRadius`，外缘 ≤ pitch/2 − 1）。 */
+const fitRingRadius = (desired: number, lineWidth: number, pitch: number): number =>
+    fitRing(desired * 2, lineWidth, pitch) / 2;
+/** `[WXG-T-1424 · 裁定 B]` E2 夹心环等比适配（与 `overlays-locate.ts::fitSandwich` 同式）。 */
+function sandwichFit(cell: number, pitch: number, outer: number) {
+    const raw = { ...sandwichRingWidths(cell) };
+    const maxOuter = pitch / 2 - 1;
+    const k = maxOuter > 0 && outer > maxOuter ? maxOuter / outer : 1;
+    return { k, haloW: raw.haloW * k, inkW: raw.inkW * k, mainW: raw.mainW * k };
+}
 type CircleCmd = Extract<Cmd, { kind: 'circle' }>;
 type LineCmd = Extract<Cmd, { kind: 'line' }>;
 type PolyCmd = Extract<Cmd, { kind: 'polygon' }>;
@@ -658,7 +668,8 @@ describe('WXG-T-1350 · spec §6-2：E1–E3 三层夹心环双钳位与色盲�
         const half = snap.gridCell / 2;
         const m = render(snap);
         const smartWindow = 320 / LOCATE_PULSE_MS;
-        const rings = circlesAt(m, c.x, c.y).filter((k) => Math.abs(k.r - locatePulseScreenRadius(snap.gridCell, 0.2)) < 1e-6);
+        const smartR = fitRingRadius(locatePulseScreenRadius(snap.gridCell, 0.2), 1.6, snap.gridPitch);
+        const rings = circlesAt(m, c.x, c.y).filter((k) => Math.abs(k.r - smartR) < 1e-6);
         expect(rings).toHaveLength(1);
         expect(rings[0]!.lineWidth).toBeCloseTo(1.6, 6);
         expect(rings[0]!.stroke).toBe(
@@ -696,10 +707,11 @@ describe('WXG-T-1350 · spec §6-2：E1–E3 三层夹心环双钳位与色盲�
             });
             const c = cellCenter(snap, 0, 3);
             const m = render(snap);
-            const widths = { ...sandwichRingWidths(gridCell) };
-            const wInk = widths.mainW + 2 * widths.inkW;
-            const wHalo = wInk + 2 * widths.haloW;
-            const r = locatePulseScreenRadius(gridCell, 0.5);
+            const raw = { ...sandwichRingWidths(gridCell) };
+            const fit = sandwichFit(gridCell, snap.gridPitch, locatePulseScreenRadius(gridCell, 0) + raw.haloW / 2);
+            const wInk = fit.mainW + 2 * fit.inkW;
+            const wHalo = wInk + 2 * fit.haloW;
+            const r = locatePulseScreenRadius(gridCell, 0.5) * fit.k;
             const circles = circlesAt(m, c.x, c.y);
             const expectRing = (stroke: string, lw: number) => {
                 const hits = circles.filter((k) => k.stroke === stroke);
@@ -709,16 +721,18 @@ describe('WXG-T-1350 · spec §6-2：E1–E3 三层夹心环双钳位与色盲�
             };
             expectRing(withAlpha(DEFAULT_PALETTE.panel, 1), wHalo);
             expectRing(withAlpha(DEFAULT_PALETTE.shadowInk, 1), wInk);
-            expectRing(withAlpha(DEFAULT_PALETTE.hintBlue, 1), widths.mainW);
+            expectRing(withAlpha(DEFAULT_PALETTE.hintBlue, 1), fit.mainW);
+            // 外缘钳位：r + 最大线宽/2 ≤ 格距/2 − 1（裁定 B 全通道环钳位）
+            expect(r + wHalo / 2).toBeLessThanOrEqual(snap.gridPitch / 2 - 1 + 1e-9);
             // 禁金靠近珠面
             expect(circles.some((k) => isGold(k.stroke) || isGold(k.fill))).toBe(false);
             // 双钳位区间
-            expect(widths.haloW).toBeGreaterThanOrEqual(2.8);
-            expect(widths.haloW).toBeLessThanOrEqual(6.5);
-            expect(widths.inkW).toBeGreaterThanOrEqual(1.0);
-            expect(widths.inkW).toBeLessThanOrEqual(1.5);
-            expect(widths.mainW).toBeGreaterThanOrEqual(1.8);
-            expect(widths.mainW).toBeLessThanOrEqual(3.5);
+            expect(raw.haloW).toBeGreaterThanOrEqual(2.8);
+            expect(raw.haloW).toBeLessThanOrEqual(6.5);
+            expect(raw.inkW).toBeGreaterThanOrEqual(1.0);
+            expect(raw.inkW).toBeLessThanOrEqual(1.5);
+            expect(raw.mainW).toBeGreaterThanOrEqual(1.8);
+            expect(raw.mainW).toBeLessThanOrEqual(3.5);
         }
     });
 
@@ -730,10 +744,13 @@ describe('WXG-T-1350 · spec §6-2：E1–E3 三层夹心环双钳位与色盲�
             locateHoldProgress: 0.4,
         });
         const c = cellCenter(snap, 0, 3);
-        const half = snap.gridCell / 2;
-        const widths = { ...sandwichRingWidths(snap.gridCell) };
-        const wInk = widths.mainW + 2 * widths.inkW;
-        const wHalo = wInk + 2 * widths.haloW;
+        const raw = { ...sandwichRingWidths(snap.gridCell) };
+        const rawHaloTotal = raw.mainW + 2 * raw.inkW + 2 * raw.haloW;
+        const fit = sandwichFit(snap.gridCell, snap.gridPitch, snap.gridCell / 2 + rawHaloTotal / 2);
+        const frameSize = snap.gridCell * fit.k;
+        const half = frameSize / 2;
+        const wInk = fit.mainW + 2 * fit.inkW;
+        const wHalo = wInk + 2 * fit.haloW;
         const m = render(snap);
         const frames = m.commands.filter(
             (k): k is RectCmd =>
@@ -741,8 +758,8 @@ describe('WXG-T-1350 · spec §6-2：E1–E3 三层夹心环双钳位与色盲�
                 typeof k.stroke === 'string' &&
                 Math.abs(k.x - (c.x - half)) < 1e-6 &&
                 Math.abs(k.y - (c.y - half)) < 1e-6 &&
-                Math.abs(k.w - snap.gridCell) < 1e-6 &&
-                Math.abs(k.h - snap.gridCell) < 1e-6,
+                Math.abs(k.w - frameSize) < 1e-6 &&
+                Math.abs(k.h - frameSize) < 1e-6,
         );
         expect(frames).toHaveLength(3);
         const byStroke = (stroke: string) => frames.find((f) => f.stroke === stroke);
@@ -754,9 +771,9 @@ describe('WXG-T-1350 · spec §6-2：E1–E3 三层夹心环双钳位与色盲�
         expect(fMain).toBeDefined();
         expect(fHalo.lineWidth).toBeCloseTo(wHalo, 6);
         expect(fInk.lineWidth).toBeCloseTo(wInk, 6);
-        expect(fMain.lineWidth).toBeCloseTo(widths.mainW, 6);
+        expect(fMain.lineWidth).toBeCloseTo(fit.mainW, 6);
         for (const f of [fHalo, fInk, fMain]) {
-            expect(f.radius).toBeCloseTo(snap.gridCell * 0.18, 6);
+            expect(f.radius).toBeCloseTo(snap.gridCell * 0.18 * fit.k, 6);
         }
         // hold 期不叠画同心环
         const ringAtCenter = circlesAt(m, c.x, c.y).filter(
@@ -779,21 +796,25 @@ describe('WXG-T-1350 · spec §6-2：E1–E3 三层夹心环双钳位与色盲�
             pulseClock: 0,
         });
         const c = cellCenter(base, 0, 3);
-        const half = base.gridCell / 2;
-        const widths = { ...sandwichRingWidths(base.gridCell) };
+        const raw = { ...sandwichRingWidths(base.gridCell) };
+        const rawHaloTotal = raw.mainW + 2 * raw.inkW + 2 * raw.haloW;
+        const fit = sandwichFit(base.gridCell, base.gridPitch, base.gridCell / 2 + rawHaloTotal / 2);
+        const frameSize = base.gridCell * fit.k;
+        const half = frameSize / 2;
+        const widths = raw;
         const m0 = render(base);
-        // 实线圆角框（3 层）
+        // 实线圆角框（3 层，按格距等比钳位）
         const frames = m0.commands.filter(
             (k): k is RectCmd =>
                 k.kind === 'rect' &&
                 typeof k.stroke === 'string' &&
                 Math.abs(k.x - (c.x - half)) < 1e-6 &&
                 Math.abs(k.y - (c.y - half)) < 1e-6 &&
-                Math.abs(k.w - base.gridCell) < 1e-6 &&
-                Math.abs(k.h - base.gridCell) < 1e-6,
+                Math.abs(k.w - frameSize) < 1e-6 &&
+                Math.abs(k.h - frameSize) < 1e-6,
         );
         expect(frames).toHaveLength(3);
-        for (const f of frames) expect(f.radius).toBeCloseTo(base.gridCell * 0.18, 6);
+        for (const f of frames) expect(f.radius).toBeCloseTo(base.gridCell * 0.18 * fit.k, 6);
 
         // 孔虚影：pulseClock 0 ⇒ α 0.33；峰 250ms ⇒ α 0.42；D1 恒 0.33（α 数值比较，避浮点串脆性）
         const holeAt = (m: RenderModel, alpha: number) =>
@@ -831,7 +852,7 @@ describe('WXG-T-1350 · spec §6-2：E1–E3 三层夹心环双钳位与色盲�
         expect(ghostHitsOff).toHaveLength(0);
     });
 
-    it('E3 挡路豆（kind=2）：shadowInk 底衬 + 目标色虚线四角折线 + 上折符 + 深胡桃木胶囊「先移开露洞」', () => {
+    it('E3 挡路豆（kind=2）：D1=B 纯动效（撤「先移开露洞」文字/胶囊）——5 帧轻抬/折角/光迹/双折符 + reduceMotion 静态帧', () => {
         const snap = pulseSnap({
             locatePulseSource: 1,
             locatePulseKind: 2,
@@ -843,57 +864,67 @@ describe('WXG-T-1350 · spec §6-2：E1–E3 三层夹心环双钳位与色盲�
         const half = snap.gridCell / 2;
         const arm = snap.gridCell * 0.34;
         const cueInk = cueInkOf(DEMO_BEAD_INKS, 1);
-        const m = render(snap);
+        const dashSegs = 8 * Math.ceil(arm / 7);
         const inCell = (k: LineCmd): boolean =>
             Math.abs(k.x1 - c.x) <= half + 1 &&
             Math.abs(k.x2 - c.x) <= half + 1 &&
             Math.abs(k.y1 - c.y) <= half + 1 &&
             Math.abs(k.y2 - c.y) <= half + 1;
-        const lines = m.commands.filter((k): k is LineCmd => k.kind === 'line' && inCell(k));
-        const backs = lines.filter(
-            (k) => k.stroke === withAlpha(DEFAULT_PALETTE.shadowInk, 0.9) && k.lineWidth === 7,
-        );
-        expect(backs).toHaveLength(8); // 4 角 × 2 边底衬
-        const dashSegs = 8 * Math.ceil(arm / 7);
-        const dashed = lines.filter((k) => k.stroke === cueInk && k.lineWidth === 3);
-        expect(dashed).toHaveLength(dashSegs);
-        const chevrons = lines.filter(
-            (k) => k.stroke === withAlpha(DEFAULT_PALETTE.panel, 0.45) && k.lineWidth === 2.5,
-        );
-        expect(chevrons).toHaveLength(2);
-        // 禁金靠近珠面
-        expect(lines.some((k) => isGold(k.stroke))).toBe(false);
-        expect(circlesAt(m, c.x, c.y).some((k) => isGold(k.stroke) || isGold(k.fill))).toBe(false);
+        const countLines = (m: RenderModel, match: (k: LineCmd) => boolean): number =>
+            m.commands.filter((k): k is LineCmd => k.kind === 'line' && inCell(k) && match(k)).length;
+        const isBack = (k: LineCmd) => k.stroke === withAlpha(DEFAULT_PALETTE.shadowInk, 0.9) && k.lineWidth === 7;
+        const isDashed = (k: LineCmd) => k.stroke === cueInk && k.lineWidth === 3;
+        const isPanel25 = (k: LineCmd) => k.stroke.startsWith(prefixOf(DEFAULT_PALETTE.panel)) && k.lineWidth === 2.5;
 
-        const txt = m.commands.find((k): k is TextCmd => k.kind === 'text' && k.text === '先移开露洞');
-        expect(txt).toBeDefined();
-        const pillCy = c.y - snap.gridCell / 2 - 2 - 20;
-        expect(txt!.x).toBeCloseTo(c.x, 6);
-        expect(txt!.y).toBeCloseTo(pillCy, 6);
-        expect(txt!.fill).toBe(WOOD_TOAST_INK.text);
-        expect(txt!.font).toBe(UI_FONT.hudSmall);
-        expect(txt!.align).toBe('center');
-        expect(txt!.baseline).toBe('middle');
-        expect(txt!.shadow?.color).toBe(withAlpha(WOOD_TOAST_INK.textShadow, 0.75));
-        // 深胡桃木胶囊底（与 Toast 同族，任意棋盘底 ≥12:1）+ 暖纸细描边
-        const pills = m.commands.filter(
-            (k): k is RectCmd =>
-                k.kind === 'rect' &&
-                k.fill === withAlpha(WOOD_TOAST_INK.bgMid, 0.95) &&
-                k.stroke === withAlpha(DEFAULT_PALETTE.panel, 0.85) &&
-                k.lineWidth === 2,
-        );
-        expect(pills).toHaveLength(1);
-        expect(pills[0]!.radius).toBe(20);
-        expect(pills[0]!.y + pills[0]!.h / 2).toBeCloseTo(pillCy, 6);
-        expect(pills[0]!.x).toBeCloseTo(c.x - pills[0]!.w / 2, 6);
+        // 任何帧：零「先移开露洞」文字、零深胡桃胶囊、禁金
+        for (const clock of [0, 150, 300, 500]) {
+            const m = render({ ...snap, pulseClock: clock });
+            expect(m.commands.some((k) => k.kind === 'text' && k.text === '先移开露洞')).toBe(false);
+            expect(m.commands.some((k) => k.kind === 'rect' && k.fill === withAlpha(WOOD_TOAST_INK.bgMid, 0.95))).toBe(false);
+            const allLines = m.commands.filter((k): k is LineCmd => k.kind === 'line');
+            expect(allLines.some((k) => isGold(k.stroke))).toBe(false);
+            expect(circlesAt(m, c.x, c.y).some((k) => isGold(k.stroke) || isGold(k.fill))).toBe(false);
+        }
 
-        // D1 仅去过往复：虚线折角与轻字计数不变
+        // 帧1（0–140ms）：仅投影轻抬，无折角无光迹无折符
+        const m1 = render({ ...snap, pulseClock: 0 });
+        expect(countLines(m1, isBack)).toBe(0);
+        expect(countLines(m1, isDashed)).toBe(0);
+        expect(countLines(m1, isPanel25)).toBe(0);
+
+        // 帧2（140–280ms）：四角折角亮起（shadowInk 底衬 8 + 目标色虚线 dashSegs）
+        const m2 = render({ ...snap, pulseClock: 150 });
+        expect(countLines(m2, isBack)).toBe(8);
+        expect(countLines(m2, isDashed)).toBe(dashSegs);
+        expect(countLines(m2, isPanel25)).toBe(0);
+
+        // 帧3（280–440ms）：暖纸白光迹上引（1 段 2.5px 主弧 + 1 段 2px 收尾，无折符）
+        const m3 = render({ ...snap, pulseClock: 300 });
+        expect(countLines(m3, isBack)).toBe(8);
+        const trail = m3.commands.filter((k): k is LineCmd => k.kind === 'line' && isPanel25(k));
+        expect(trail).toHaveLength(1);
+
+        // 帧4（440–600ms）：格顶双折符 `⌃⌃`（4 条 2.5px 线，α 0.45→0.90 单闪）
+        const m4 = render({ ...snap, pulseClock: 500 });
+        const caret = m4.commands.filter(
+            (k): k is LineCmd =>
+                k.kind === 'line' && k.stroke.startsWith(prefixOf(DEFAULT_PALETTE.panel)) && k.lineWidth === 2.5 && k.y1 > c.y + half,
+        );
+        expect(caret).toHaveLength(4);
+        const caretA = alphaOf(caret[0]!.stroke);
+        expect(caretA).toBeGreaterThan(0.45);
+        expect(caretA).toBeLessThanOrEqual(0.9);
+
+        // 静态帧 5（reduceMotion）：折角 + 静态双折符（α 0.90），无光迹
         const mD1 = render({ ...snap, reduceMotion: true });
-        const linesD1 = mD1.commands.filter((k): k is LineCmd => k.kind === 'line' && inCell(k));
-        expect(linesD1.filter((k) => k.stroke === cueInk && k.lineWidth === 3)).toHaveLength(dashSegs);
-        expect(linesD1.filter((k) => k.stroke === withAlpha(DEFAULT_PALETTE.shadowInk, 0.9) && k.lineWidth === 7)).toHaveLength(8);
-        expect(mD1.commands.some((k) => k.kind === 'text' && k.text === '先移开露洞')).toBe(true);
+        expect(countLines(mD1, isBack)).toBe(8);
+        expect(countLines(mD1, isDashed)).toBe(dashSegs);
+        expect(
+            mD1.commands.filter(
+                (k): k is LineCmd => k.kind === 'line' && isPanel25(k) && k.stroke === withAlpha(DEFAULT_PALETTE.panel, 0.9),
+            ),
+        ).toHaveLength(4);
+        expect(mD1.commands.some((k) => k.kind === 'text' && k.text === '先移开露洞')).toBe(false);
     });
 });
 
@@ -1044,16 +1075,16 @@ describe('WXG-T-1350 · spec §6-4：M5 3px 完成度进度条', () => {
         expect(fillRectOf(urgent)).toEqual(fillRectOf(calm));
     });
 
-    it('`[WXG-T-1353 · E3]` 密盘 <14px LOD：跳过格内上折符与 ghostSymbol；>=14px 恢复全量细节', () => {
+    it('`[WXG-T-1353 · E3 / WXG-T-1424]` 密盘 <14px LOD：挡路豆帧 4 双折符跳过、ghostSymbol 跳过；>=14px 恢复全量细节', () => {
         const cellCenter = (snap: Snap, r: number, c: number) => ({
             x: snap.gridLeft + snap.gridCell / 2 + snap.gridPitch * c,
             y: snap.gridTop - snap.gridCell / 2 - snap.gridPitch * r,
         });
         const chevronCount = (m: RenderModel): number =>
             m.commands.filter(
-                (c) => c.kind === 'line' && c.stroke === withAlpha(DEFAULT_PALETTE.panel, 0.45) && c.lineWidth === 2.5,
+                (c) => c.kind === 'line' && c.stroke.startsWith(prefixOf(DEFAULT_PALETTE.panel)) && c.lineWidth === 2.5,
             ).length;
-        // 挡路豆（kind=2）
+        // 挡路豆（kind=2）· 帧 4（双折符轻闪窗口）
         const mkBlock = (cell: number): Snap => ({
             ...baseSnap(),
             gridCell: cell,
@@ -1065,11 +1096,12 @@ describe('WXG-T-1350 · spec §6-4：M5 3px 完成度进度条', () => {
             locateHoldProgress: 0,
             locatePulseSource: 1,
             locatePulseKind: 2,
+            pulseClock: 500,
         });
         expect(chevronCount(render(mkBlock(10)))).toBe(0);
         expect(chevronCount(render(mkBlock(13.9)))).toBe(0);
-        expect(chevronCount(render(mkBlock(14)))).toBe(2);
-        expect(chevronCount(render(mkBlock(20)))).toBe(2);
+        expect(chevronCount(render(mkBlock(14)))).toBe(4);
+        expect(chevronCount(render(mkBlock(20)))).toBe(4);
         // 空落点（kind=1）+ ghostSymbol=true vs false：10px 跳过、20px 恢复
         const mkEmpty = (cell: number, ghostSymbol: boolean): Snap => ({
             ...baseSnap(),

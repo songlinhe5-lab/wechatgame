@@ -981,6 +981,7 @@ describe('豆径档作用域 · §8-16 + S9 + 2026-11-17 用户裁：网格珠�
     it('满豆 → 小豆：盘面与托盘各少孔并收窄；B0 底图逐命令不变；凹槽随档收窄且恒小于珠体', () => {
         const harness = boot(newStorage());
         const game = ensurePlaying(harness);
+        game.setFlowModifiers({ locateEnabled: false }); // `[WXG-T-1424 · D2=C]` 关选中自动脉冲，防脉冲环污染半径取样
         expect(fillRow(game, 26)).toBe(26);
         expect(game.giveTrayBead(1)).toBeGreaterThanOrEqual(0);
         // [WXG-T-1149] 豆径对比取静态空池帧；飞行 155ms + fillPop 120ms ⇒ 先推进 300ms，避免目标隐藏期被取样。

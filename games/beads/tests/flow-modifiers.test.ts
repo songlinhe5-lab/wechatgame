@@ -65,24 +65,24 @@ describe('clampRunFlowModifiers · 三项地板（spec §6 I-1）', () => {
 });
 
 describe('基线常量（spec §3.1）', () => {
-  it('TIER0 = 慢兜底 10s/10s + 残局 4 颗/8s + 关寻珠 7s 冷却 + null 印记 + A 档', () => {
+  it('TIER0 = 慢兜底 10s/10s + 残局 4 颗/8s + 寻珠常驻 7s 冷却 + null 印记 + A 档', () => {
     expect(TIER0_FLOW_MODIFIERS).toEqual({
       idleDelayMs: 10000,
       selectedIdleDelayMs: 10000,
       idleEndgameMaxUnplaced: 4,
       idleEndgameDelayMs: 8000,
-      locateEnabled: false,
+      locateEnabled: true,
       locateCooldownMs: 7000,
       openingHintDelayMs: null,
       hintStyleTier: 'A',
     });
   });
 
-  it('DEFAULT 全项经钳位（>=4500）且 locateEnabled:false（保现网金样）', () => {
+  it('DEFAULT 全项经钳位（>=4500）且 locateEnabled:true（D2=C 寻珠常驻）', () => {
     expect(DEFAULT_RUN_FLOW_MODIFIERS.idleDelayMs).toBeGreaterThanOrEqual(4500);
     expect(DEFAULT_RUN_FLOW_MODIFIERS.selectedIdleDelayMs).toBeGreaterThanOrEqual(4500);
     expect(DEFAULT_RUN_FLOW_MODIFIERS.locateCooldownMs).toBeGreaterThanOrEqual(4500);
-    expect(DEFAULT_RUN_FLOW_MODIFIERS.locateEnabled).toBe(false);
+    expect(DEFAULT_RUN_FLOW_MODIFIERS.locateEnabled).toBe(true);
     expect(DEFAULT_RUN_FLOW_MODIFIERS.openingHintDelayMs).toBeNull();
   });
 
@@ -386,7 +386,7 @@ describe('[WXG-T-1349 · spec §6] 出错/盲点轻提示与点空白取消', ()
   it('选中态连错 2 次 ⇒ 当场轻标同色空格（第 1 次静默）；计数即清', () => {
     const { h, g } = mkGame('fm-wrong');
     const game = h.game;
-    game.setFlowModifiers({ selectedIdleDelayMs: 10000 }); // 防 4.5s 选中兜底在等待冷却期间抢发
+    game.setFlowModifiers({ selectedIdleDelayMs: 10000, locateEnabled: false }); // 防选中自动脉冲在等待冷却期间抢发
     game.giveTrayBead(2);
     game.giveTrayBead(2);
     expect(game.selectTraySlot(0)).toBe(true); // 锚 = 色 2（t≈0 刷新有效操作时间戳）
@@ -409,7 +409,7 @@ describe('[WXG-T-1349 · spec §6] 出错/盲点轻提示与点空白取消', ()
     // ① 距有效操作 < 2500ms（即使提示冷却已远超 6000ms）⇒ 不弹
     const a = mkGame('fm-gate-valid');
     const ga = a.h.game;
-    ga.setFlowModifiers({ selectedIdleDelayMs: 10000 });
+    ga.setFlowModifiers({ selectedIdleDelayMs: 10000, locateEnabled: false });
     ga.giveTrayBead(2);
     ga.giveTrayBead(2);
     expect(ga.selectTraySlot(0)).toBe(true);
@@ -426,7 +426,7 @@ describe('[WXG-T-1349 · spec §6] 出错/盲点轻提示与点空白取消', ()
     // ② 距上次提示 < 6000ms（rank 0）⇒ 拦截；有效操作早已过 2500ms
     const b = mkGame('fm-gate-hint');
     const gb = b.h.game;
-    gb.setFlowModifiers({ selectedIdleDelayMs: 10000 });
+    gb.setFlowModifiers({ selectedIdleDelayMs: 10000, locateEnabled: false });
     gb.giveTrayBead(2);
     gb.giveTrayBead(2);
     expect(gb.selectTraySlot(0)).toBe(true);
@@ -445,7 +445,7 @@ describe('[WXG-T-1349 · spec §6] 出错/盲点轻提示与点空白取消', ()
     const c = mkGame('fm-gate-rank2');
     const gc = c.h.game;
     gc.setApprenticeRank(2);
-    gc.setFlowModifiers({ selectedIdleDelayMs: 10000 });
+    gc.setFlowModifiers({ selectedIdleDelayMs: 10000, locateEnabled: false });
     gc.giveTrayBead(2);
     gc.giveTrayBead(2);
     expect(gc.selectTraySlot(0)).toBe(true);
@@ -463,7 +463,7 @@ describe('[WXG-T-1349 · spec §6] 出错/盲点轻提示与点空白取消', ()
   it('点 `void` 空白 ⇒ 保护带内吸收不卸锚；带外静默取消 + 110ms 缓落零命令；无锚盲点 3 次轻亮', () => {
     const { h, g, commands } = mkGame('fm-void', PATTERN_VOID);
     const game = h.game;
-    game.setFlowModifiers({ idleDelayMs: 10000, selectedIdleDelayMs: 10000, idleEndgameMaxUnplaced: 0 }); // 等冷却期间不弹兜底
+    game.setFlowModifiers({ idleDelayMs: 10000, selectedIdleDelayMs: 10000, idleEndgameMaxUnplaced: 0, locateEnabled: false }); // 等冷却期间不弹兜底
     game.grid.fill(0, 0, 2); // 错位可动珠（(0,1) base2 空格 = 其家）
     expect(game.selectBoardBead(0, 0)).toBe(true);
     h.advance(1 / 60);
@@ -528,7 +528,7 @@ describe('[WXG-T-1349 · spec §6] 告急迟滞、声景联动与失败归因', 
     const orig = audio.play.bind(audio);
     audio.play = (c, o) => { volumes.push(o?.volume); orig(c, o); };
     g._timer._total = 150;
-    expect(game.snapshot.showLocateHint).toBe(false); // 默认关 ⇒ 金样零漂移
+    expect(game.snapshot.showLocateHint).toBe(true); // D2=C 寻珠常驻默认开
     g._timer._remaining = 15;
     h.advance(1 / 60);
     expect(g._urgentVisual).toBe(true);
@@ -611,7 +611,7 @@ describe('[WXG-T-1349 · T-Fix] 返工队列（盲审 5 项 P1）', () => {
     expect(g._idleMs).toBe(0);
     expect(g._idleHintCount).toBe(0);
     h.advance(1 / 60);
-    expect(h.game.snapshot.showLocateHint).toBe(false); // 寻珠钮随档关闭
+    expect(h.game.snapshot.showLocateHint).toBe(true); // D2=C：冲刺 0 阶基准也默认开启
   });
 
   it('T-Fix-02 离开 playing（超时失败）⇒ 同帧恢复 BGM 常态音量并清告急闩锁', () => {
@@ -787,7 +787,7 @@ describe('[WXG-T-1351 · T-Fix-02] 错点双闸门冷却运行期缺陷回归', 
     const { h, g } = mkGame('fix1351-new-run');
     const game = h.game;
     expect(g._lastAnyHintMs).toBe(Number.NEGATIVE_INFINITY);
-    game.setFlowModifiers({ selectedIdleDelayMs: 10000 });
+    game.setFlowModifiers({ selectedIdleDelayMs: 10000, locateEnabled: false });
     game.giveTrayBead(2);
     game.giveTrayBead(2);
     expect(game.selectTraySlot(0)).toBe(true); // t≈0 刷新有效操作
@@ -807,7 +807,7 @@ describe('[WXG-T-1351 · T-Fix-02] 错点双闸门冷却运行期缺陷回归', 
     const game = h.game;
     const hintEvents: unknown[] = [];
     h.services.events.on('hint_triggered', (p) => { hintEvents.push(p); });
-    game.setFlowModifiers({ idleDelayMs: 4500, selectedIdleDelayMs: 10000, idleEndgameMaxUnplaced: 0 });
+    game.setFlowModifiers({ idleDelayMs: 4500, selectedIdleDelayMs: 10000, idleEndgameMaxUnplaced: 0, locateEnabled: false });
     game.grid.fill(0, 0, 2);
     game.grid.fill(0, 1, 3);
     game.grid.fill(0, 2, 4);

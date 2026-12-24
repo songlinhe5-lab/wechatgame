@@ -361,6 +361,11 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   [MENU_TEXTURES.powerupCard9s]: '/detail-assets/ui_powerup_card_9s@2x.png',
   [MENU_TEXTURES.hudTimerWood]: '/detail-assets/ui_hud_timer_wood@2x.png',
   [MENU_TEXTURES.hudTimerUrgent]: '/detail-assets/ui_hud_timer_urgent@2x.png',
+  // `[WXG-T-1424 · Wave2 9-slice]` 提示体系四件（harness 先接；Cocos 缺 `.meta` 时走程序化降级腿）。
+  [MENU_TEXTURES.hintBubble9s]: '/play-assets/play_hint_bubble_9s@2x.png',
+  [MENU_TEXTURES.openingTag9s]: '/play-assets/play_opening_tag_9s@2x.png',
+  [MENU_TEXTURES.assistBadge9s]: '/play-assets/play_assist_badge_9s@2x.png',
+  [MENU_TEXTURES.lockedCapsule9s]: '/menu-assets/ui_locked_capsule_9s@2x.png',
   // `[WXG-T-1334 · P3-B2]` 咪豆双套 3 姿态（spec `beads-phase3-cat-stamps-prep-ui §3.1`）。
   [SHOP_CAT_TEXTURES.style2Sunbathe]: '/cat-assets/style2/cat_midou_sunbathe.png',
   [SHOP_CAT_TEXTURES.style2Nap]: '/cat-assets/style2/cat_midou_nap.png',

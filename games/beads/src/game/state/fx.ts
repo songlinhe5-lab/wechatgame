@@ -147,6 +147,8 @@ export interface FxSnapshotFields {
   comboPulseTier: number;
   comboPulseRow: number;
   comboPulseCol: number;
+  /** `[WXG-T-1424 · #18]` 心流连击胶囊暴击弹跳 + 粒子进度 0..1（0 = 无）。 */
+  flowComboCritProgress: number;
   /** `[WXG-T-1291]` +Xs 飞钟池（`TIME_FLY_POOL_MAX` = 4；`reason` 0 清色奖秒 / 1 心流加时）。 */
   timeFlyCount: number;
   timeFlySeconds: number[];
@@ -284,6 +286,7 @@ export function createFxShard(): FxSnapshotFields {
     comboPulseTier: 0,
     comboPulseRow: -1,
     comboPulseCol: -1,
+    flowComboCritProgress: 0,
     // 通用 +Xs 飞钟池（定长 4 槽）+ 胶囊弹跳（初始全空）。
     timeFlyCount: 0,
     timeFlySeconds: new Array<number>(TIME_FLY_POOL_MAX).fill(0),

@@ -49,13 +49,13 @@ export const FLOW_MODIFIER_CLAMPS = Object.freeze({
   minLocateCooldownMs: 4500,
 });
 
-/** 0 阶双态防退坑保底（每日/冲刺统一基准；spec §3.1）。 */
+/** 0 阶双态防退坑保底（每日/冲刺统一基准；spec §3.1；`[WXG-T-1424 · D2=C]` 主动寻珠常驻默认开启）。 */
 export const TIER0_FLOW_MODIFIERS: RunFlowModifiers = Object.freeze({
   idleDelayMs: 10000,
   selectedIdleDelayMs: 10000,
   idleEndgameMaxUnplaced: 4,
   idleEndgameDelayMs: 8000,
-  locateEnabled: false,
+  locateEnabled: true,
   locateCooldownMs: 7000,
   openingHintDelayMs: null,
   hintStyleTier: 'A',
@@ -64,7 +64,8 @@ export const TIER0_FLOW_MODIFIERS: RunFlowModifiers = Object.freeze({
 /**
  * 向后兼容既有测试的默认基线：现网 `motion.ts` 常量经 {@link clampRunFlowModifiers}
  * 钳制（`IDLE_HINT_DELAY_MS` 已同数上调为 4500 基线、`LOCATE_HINT_COOLDOWN_MS 4000 → 4500`），
- * `locateEnabled: false` 与 WXG-T-1309 现网金样一致（⛔ 默认点亮寻珠钮）。
+ * `[WXG-T-1424 · D2=C / hint-feedback-ux-spec §2]` `locateEnabled` 默认 `true`（主动寻珠钮常驻，
+ * 受冷却控制，不打断点击 / 不代落子）。
  */
 export const DEFAULT_RUN_FLOW_MODIFIERS: RunFlowModifiers = Object.freeze(
   clampRunFlowModifiers({
@@ -72,7 +73,7 @@ export const DEFAULT_RUN_FLOW_MODIFIERS: RunFlowModifiers = Object.freeze(
     selectedIdleDelayMs: IDLE_HINT_SELECTED_DELAY_MS,
     idleEndgameMaxUnplaced: IDLE_HINT_ENDGAME_MAX_MISPLACED,
     idleEndgameDelayMs: IDLE_HINT_ENDGAME_DELAY_MS,
-    locateEnabled: false,
+    locateEnabled: true,
     locateCooldownMs: LOCATE_HINT_COOLDOWN_MS,
     openingHintDelayMs: null,
     hintStyleTier: 'A',

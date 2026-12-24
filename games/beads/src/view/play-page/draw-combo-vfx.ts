@@ -257,10 +257,10 @@ const FLOW_TOAST_POINTS_FONT_SIZE = 20;
 /** `[WXG-T-1291]` 暖木飘字光晕叠层 α（Lv3 2 层 / Lv4 3 层 = 0.18 / 0.11 / 0.06）。 */
 const FLOW_TOAST_LV3_HALO_ALPHAS = [0.16, 0.09] as const;
 const FLOW_TOAST_LV4_HALO_ALPHAS = [0.18, 0.11, 0.06] as const;
-/** `[WXG-T-1291]` 飞钟微牌与随行微星规格（design px）。 */
-const TIME_FLY_PLATE_W = 46;
-const TIME_FLY_PLATE_H = 26;
-const TIME_FLY_LABEL_FONT = 'bold 18px sans-serif';
+/** `[WXG-T-1291]` 飞钟微牌与随行微星规格（design px）；`[WXG-T-1424 · #16]` 微牌 46×26 → 76×42，字号 18 → 28px。 */
+const TIME_FLY_PLATE_W = 76;
+const TIME_FLY_PLATE_H = 42;
+const TIME_FLY_LABEL_FONT = 'bold 28px sans-serif';
 /** 菱形星芒 4 顶点 = 8 float。 */
 const comboStarVerts: number[] = new Array(8).fill(0);
 /** Lv3 45° 斜扫平行四边形 4 顶点 = 8 float。 */

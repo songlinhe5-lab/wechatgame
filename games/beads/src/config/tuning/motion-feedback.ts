@@ -237,3 +237,45 @@ export const SELECT_LIFT_REBOUND = 0.12;
    后它**零消费者**（仓内纪律：不留无消费者常量，判例 = `FACET4_HOLE_RADIUS` 退役）。
    新曲线与逐珠相位住在 `view/scene-vfx.ts`（`liftEase` / `liftStaggerPhase`），与本模块
    `sweepCenterX` 共用已有的 smoothstep，⛔ 不另开一份缓动函数。 */
+
+// ──────────────────────────────── D3=A 全局 Toast 动态时长（WXG-T-1424 · #19–#22）
+/** 通用 Toast 语义档（与 `view/toast-view.ts::ToastTone` 同值域）。 */
+export type ToastToneKey = 'info' | 'success' | 'warning' | 'error';
+/** 时长基数 `charsBase[tone]`（ms）。 */
+export const TOAST_TTL_CHARS_BASE: Readonly<Record<ToastToneKey, number>> = {
+    info: 1600,
+    success: 1600,
+    warning: 2000,
+    error: 2400,
+};
+/** 时长下限 `minTtl[tone]`（ms）。 */
+export const TOAST_TTL_MIN_MS: Readonly<Record<ToastToneKey, number>> = {
+    info: 1800,
+    success: 1800,
+    warning: 2200,
+    error: 2600,
+};
+/** 时长上限 `maxTtl[tone]`（ms）。 */
+export const TOAST_TTL_MAX_MS: Readonly<Record<ToastToneKey, number>> = {
+    info: 3200,
+    success: 3000,
+    warning: 3600,
+    error: 4200,
+};
+/** 每 Unicode 码点增量（ms/字）。 */
+export const TOAST_TTL_PER_CHAR_MS = 45;
+
+/**
+ * `[WXG-T-1424 · D3=A / hint-feedback-ux-spec §3]` 动态时长公式：
+ * `ttl(text, tone) = clamp(charsBase[tone] + 45 × chars(text), minTtl[tone], maxTtl[tone])`，
+ * `chars` 按 Unicode 码点计数，单位 ms。`ttlMs > 0` 的显式调用仍以调用方为准。
+ */
+export function toastTtlMs(text: string, tone: ToastToneKey): number {
+    const base = TOAST_TTL_CHARS_BASE[tone] ?? TOAST_TTL_CHARS_BASE.info;
+    const min = TOAST_TTL_MIN_MS[tone] ?? TOAST_TTL_MIN_MS.info;
+    const max = TOAST_TTL_MAX_MS[tone] ?? TOAST_TTL_MAX_MS.info;
+    let chars = 0;
+    for (const _ of text) chars++;
+    const raw = base + TOAST_TTL_PER_CHAR_MS * chars;
+    return raw < min ? min : raw > max ? max : raw;
+}

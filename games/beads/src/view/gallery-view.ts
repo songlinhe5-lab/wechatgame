@@ -11,7 +11,8 @@
  * `frameX/frameY/frameLen/frameFont` 同比换算（K-186）；格 / pill 热区直读宿主传入的
  * `MetaLayout`（与 `hitTestMeta` 同引用，§20-4）。
  */
-import type { RenderModelBuilder } from '@wxgame/framework';
+import { nineSliceFx, type RenderModelBuilder } from '@wxgame/framework';
+import { MENU_TEXTURES } from '../config/tuning/menu-textures.js';
 import { beadStyleLabel } from '../config/tuning/bead-style.js';
 import { TOUCH_MIN } from '../config/tuning/board-tray.js';
 import { GALLERY_GEO } from '../config/tuning/gallery.js';
@@ -19,7 +20,7 @@ import { MENU_SIGNIN_DOT_R } from '../config/tuning/layout.js';
 import { SHOP_CAT_SCENE_BOXES, UI_CONTAINER } from '../config/tuning/menu-shop-cat.js';
 
 import { DIALOG_CONTENT_TEXTURES } from '../config/tuning/dialog.js';
-import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
+import { WOOD_CONTROL_INK, WOOD_TOAST_INK } from '../config/wood-palette.js';
 import { computeDialogLayout, drawDialogTemplate } from './dialog-template.js';
 import type { DialogBox, MutableDialogButtonSpec } from './dialog-template.js';
 import { skinHallStyleIds as hallStyles } from '../config/bead-styles/registry.js';
@@ -47,8 +48,8 @@ const GOLD_ACCENT = WOOD_CONTROL_INK.goldAccent;
 const WARM_CREAM_SUB = WOOD_CONTROL_INK.warmCreamSub;
 const EMPTY_CELL_TEXT = withAlpha(WOOD_CONTROL_INK.warmCreamSub, 0.65);
 const EMPTY_SLOT_STROKE = withAlpha(WOOD_CONTROL_INK.walnutInsetBorder, 0.5);
-const PILL_LOCKED_BG = withAlpha(WOOD_CONTROL_INK.walnutInset, 0.65);
-const PILL_LOCKED_TEXT = withAlpha(WOOD_CONTROL_INK.warmCreamSub, 0.6);
+/** `[WXG-T-1424 · #29/#30]` 锁定材质胶囊 9-slice（`ui_locked_capsule_9s@2x.png` inset 30/18 ⇒ 源端帽 60/36）。 */
+const LOCKED_CAPSULE_SLICE = nineSliceFx(60, 36);
 const SEAL_FALLBACK_OUTER = withAlpha(WOOD_CONTROL_INK.goldAccent, 0.9);
 const SEAL_FALLBACK_INNER = withAlpha(WOOD_CONTROL_INK.dangerText, 0.85);
 
@@ -521,16 +522,20 @@ function drawCardContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
         lineWidth: frameLen(geo, 1.5),
         radius: pillRadius,
       });
+    } else if (menuBitmapReady(MENU_TEXTURES.lockedCapsule9s)) {
+      // `[WXG-T-1424 · #29/#30]` 锁定/未收藏胶囊：深胡桃底 + 金边 9-slice 切图（`#FFFAED` 字 >11:1）。
+      builder.blit(MENU_TEXTURES.lockedCapsule9s, x, visualY, w, visualH, { fx: LOCKED_CAPSULE_SLICE });
     } else {
+      // 降级腿（缺 `.meta` / 纹理未就绪）：同语义深胡桃底 + 金边（替代旧 65% α 凹槽，对比度修复）。
       builder.rect(x, visualY, w, visualH, {
-        fill: PILL_LOCKED_BG,
-        stroke: EMPTY_SLOT_STROKE,
-        lineWidth: frameLen(geo, 1),
+        fill: WOOD_TOAST_INK.bgMid,
+        stroke: WOOD_TOAST_INK.borderDefault,
+        lineWidth: frameLen(geo, 1.5),
         radius: pillRadius,
       });
     }
     builder.text(x + w / 2, visualY + visualH / 2, `${beadStyleLabel(styleId)}${has ? '' : ' · 锁'}`, {
-      fill: selected || has ? WOOD_CONTENT_TEXT : PILL_LOCKED_TEXT,
+      fill: selected || has ? WOOD_CONTENT_TEXT : WOOD_TOAST_INK.text,
       font: frameFont(geo, UI_FONT.cell), align: 'center', baseline: 'middle',
     });
   }

@@ -223,22 +223,22 @@ function drawSigninContentLeg(builder: RenderModelBuilder, content: DialogBox, g
     const cx = content.x + content.w / 2;
     const top = content.y + content.h;
 
+    // `[WXG-T-1424 · P0 对比度]` 暖纸稿面底（`#FFFCF6`）上的副标题/提示改深胡桃墨 `cancelText`（>11:1），
+    // 原 `#FDF6E2`（1.05:1）/ `#E6CFA8`（1.48:1）对比不足；深字不再压深色投影。
     builder.text(cx, top - frameLen(geo, SIGNIN_GEO.band.subtitleCyDown), signinSubtitle(data.signinDay, data.canClaim), {
-        fill: WOOD_CONTENT_TEXT,
+        fill: WOOD_CONTROL_INK.cancelText,
         font: frameFont(geo, UI_FONT.plateSub),
         align: 'center',
         baseline: 'middle',
-        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
     });
 
     drawSigninContent(builder, _signinCells, data.signinDay, data.canClaim, geo);
 
     builder.text(cx, top - frameLen(geo, SIGNIN_GEO.band.hintCyDown), SIGNIN_HINT, {
-        fill: WOOD_CONTROL_INK.warmCreamSub,
+        fill: WOOD_CONTROL_INK.cancelText,
         font: frameFont(geo, UI_FONT.plateSub),
         align: 'center',
         baseline: 'middle',
-        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
     });
 }
 
@@ -268,19 +268,17 @@ function drawSigninCalendarLeg(builder: RenderModelBuilder, _content: DialogBox,
     const cx = frameX(geo, dc.x + dc.w / 2);
     const top = dc.y + dc.h;
     builder.text(cx, frameY(geo, top - SIGNIN_CALENDAR_GEO.subtitleCyDown), signinSubtitle(data.signinDay, data.canClaim), {
-        fill: WOOD_CONTENT_TEXT,
+        fill: WOOD_CONTROL_INK.cancelText,
         font: frameFont(geo, UI_FONT.plateSub),
         align: 'center',
         baseline: 'middle',
-        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
     });
     drawSigninContent(builder, _signinCells, data.signinDay, data.canClaim, geo);
     builder.text(cx, frameY(geo, top - SIGNIN_CALENDAR_GEO.hintCyDown), SIGNIN_HINT, {
-        fill: WOOD_CONTROL_INK.warmCreamSub,
+        fill: WOOD_CONTROL_INK.cancelText,
         font: frameFont(geo, UI_FONT.plateSub),
         align: 'center',
         baseline: 'middle',
-        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
     });
     drawSigninCat(builder, dc, geo);
 }

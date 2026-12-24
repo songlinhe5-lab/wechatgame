@@ -87,6 +87,13 @@ export const LOCATE_HINT_COOLDOWN_MS = 4000;
 
 /** 寻珠脉冲收拢（`LOCATE_PULSE_MS`）后的驻留时长（驻留期内有效操作清零）。 */
 export const LOCATE_HOLD_MS = 1200;
+/* `[WXG-T-1424 · D2=C / hint-feedback-ux-spec §2]` 定位提示触发频率（表现层动效参数，K-052 ⇒ 落 `tuning`）。 */
+/** 首次选中后首次定位脉冲延迟（ms；≤2s 展示一次）。 */
+export const LOCATE_FIRST_SELECT_MS = 2000;
+/** 选中态连续无有效落子重复定位脉冲间隔（ms）。 */
+export const LOCATE_SELECTED_REPEAT_MS = 3000;
+/** 同色连续顺畅操作（距上次有效操作 < 本值 ms）抑制自动兜底脉冲。 */
+export const LOCATE_AUTO_SUPPRESS_GAP_MS = 1500;
 
 /* ─────────────────────────────────────────────────────────────────────
  * `[WXG-T-1359 · beads-v4-play-locate-and-guide-ui spec §3.1]` 主动寻珠独立三拍时间轴
@@ -213,12 +220,12 @@ export const COMBO_STAR_COUNT_LV4 = 10;
 export const COMBO_VFX_LV4_MS = 420;
 /** 通用 `+Xs` 飞钟定长池槽位上限（预分配）。 */
 export const TIME_FLY_POOL_MAX = 4;
-/** 飞钟弧飞时长（ms）。 */
-export const TIME_FLY_MS = 550;
+/** 飞钟弧飞时长（ms）。`[WXG-T-1424 · #16]` 450/550 → 900（小幅微牌放大后降速可读）。 */
+export const TIME_FLY_MS = 900;
 /** 倒计时胶囊弹跳时长（ms）。 */
 export const TIMER_BOUNCE_MS = 260;
-/** 倒计时胶囊弹跳峰值缩放。 */
-export const TIMER_BOUNCE_SCALE_MAX = 1.14;
+/** 倒计时胶囊弹跳峰值缩放。`[WXG-T-1424 · #16]` 1.0→1.16→1.0（落钟弹跳）。 */
+export const TIMER_BOUNCE_SCALE_MAX = 1.16;
 /** 结算总分 / 发豆数字滚动时长（ms）。 */
 export const CLEAR_ROLL_MS = 360;
 /** 结算逐星落定星屑枚数。 */
@@ -227,6 +234,28 @@ export const CLEAR_STAR_SPARK_COUNT = 6;
 export const CLEAR_STAR_SPARK_MS = 360;
 /** Lv4 Fever 盘缘流动温光周期（ms；1.11Hz ≤ 1.5Hz < 3Hz 红线）。 */
 export const FLOW_FEVER_RIM_PERIOD_MS = 900;
+/* `[WXG-T-1424 · #18]` 心流连击胶囊暴击增量动效（`hint-feedback-art-spec §5`）：弹跳 + 进度条粒子；
+ * 属表现层动效参数（K-052）⇒ 落 `tuning`，⛔ 不进 `systems-index §3`。 */
+/** 暴击弹跳段时长（ms，ease-out 1.00→1.18→1.00；占 360ms 总窗的前半段 `q ∈ [0,1]`）。 */
+export const FLOW_COMBO_CRIT_BOUNCE_MS = 180;
+/** 暴击弹跳峰值缩放（1.00→1.18→1.00）。 */
+export const FLOW_COMBO_CRIT_SCALE_MAX = 1.18;
+/** 暴击粒子总窗 / 单粒子寿命（ms）。 */
+export const FLOW_COMBO_CRIT_PARTICLE_MS = 360;
+/** 暴击弹跳 + 粒子总窗（ms；= max(弹跳, 粒子) = 单槽计时长度）。 */
+export const FLOW_COMBO_CRIT_TOTAL_MS = FLOW_COMBO_CRIT_PARTICLE_MS;
+/** 进度条头喷出暖金粒子总数（6–8 枚，定长 8 槽模块池零分配）。 */
+export const FLOW_COMBO_CRIT_PARTICLE_COUNT = 8;
+/** 粒子喷射半角（度，沿条头外法向 ±35° 扇形）。 */
+export const FLOW_COMBO_CRIT_PARTICLE_SPREAD_DEG = 35;
+/** 粒子基准射程（px）与末径（px；随进度线性收拢）。 */
+export const FLOW_COMBO_CRIT_PARTICLE_REACH_PX = 46;
+export const FLOW_COMBO_CRIT_PARTICLE_R0_PX = 3.2;
+export const FLOW_COMBO_CRIT_PARTICLE_R1_PX = 1.1;
+/** `reduceMotion` 静态瞬跳高亮时长（ms；不弹跳不喷粒，仅描边高亮）。 */
+export const FLOW_COMBO_CRIT_REDUCE_HIGHLIGHT_MS = 200;
+/** 粒子扇形方向（弧度；y-up 正上略偏左 = 沿进度条头外法向）。 */
+export const FLOW_COMBO_CRIT_PARTICLE_BASE_RAD = Math.PI * 0.62;
 
 /* ─────────────────────────────────────────────────────────────────────
  * [WXG-T-1294 · spec §3.1] 阶段 2 包 D2 表现层动效常量（进关亚麻卷帘 / 取消选中缓落 /

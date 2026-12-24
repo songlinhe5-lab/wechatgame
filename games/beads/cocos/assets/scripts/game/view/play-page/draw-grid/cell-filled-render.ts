@@ -15,7 +15,7 @@ import { TILE_BLEED } from '../../../config/tuning/board';
 import type { BeadsSnapshot } from '../../../game/state';
 import { drawEmptySocket, drawFilledBead, drawStateRing, drawTargetTile } from '../../bead-render';
 import { BEAD_HIGHLIGHT_HEX, cueInkOf, withAlpha, type BeadInks, type BeadsPalette } from '../../palette';
-import { drawIdleHintRing, drawLiftShadowOn, hintAlpha } from '../shared';
+import { drawIdleHintRing, drawLiftShadowOn, hintAlpha, ringFitSize } from '../shared';
 import type { FilledCellEval, GridFrameCtx } from './base-helpers';
 
 /** `[WXG-T-1350 · M1]` 落座 `surface-sheen` 斜掠高光四边形 scratch（8 float，热路径零分配）。 */
@@ -176,27 +176,28 @@ export function renderFilledCell(
             fill: withAlpha(cueInk, cwFlash * COLOR_WAVE_GLAZE_ALPHA),
             radius: 0,
         });
-        drawStateRing(builder, bx, cy, snap.gridCell, cueInk, cwFlash * COLOR_WAVE_RING_ALPHA, COLOR_WAVE_RING_LINEWIDTH);
+        drawStateRing(builder, bx, cy, ringFitSize(snap.gridCell, COLOR_WAVE_RING_LINEWIDTH, snap.gridPitch), cueInk, cwFlash * COLOR_WAVE_RING_ALPHA, COLOR_WAVE_RING_LINEWIDTH);
     }
     // [T-244 十八批] `lock` 档：该色已齐 ⇒ 常驻弱环（无任何往复、无时长；齐了就一直在）。
     // [WXG-T-1211] 墨同批改 `cueInkOf`；α 0.5 与线宽默认 2 不动（常驻不能抢读感）。
+    // `[WXG-T-1424 · 裁定 B]` 外缘按格距钳位（邻格留 2px 槽隙）。
     if (cue === 'lock' && ((snap.colorLockedMask >> (cell.beadColorIdx || cell.colorIdx)) & 1) !== 0) {
-        drawStateRing(builder, bx, cy, snap.gridCell, cueInkOf(inks, cell.colorIdx), COLOR_WAVE_LOCK_RING_ALPHA);
+        drawStateRing(builder, bx, cy, ringFitSize(snap.gridCell, 2, snap.gridPitch), cueInkOf(inks, cell.colorIdx), COLOR_WAVE_LOCK_RING_ALPHA);
     }
     // 相 A 状态环：叠在珠体之上（同 `wrong` / `hint` 判例，最顶层）。
     // 候选 I 墨 = `palette.slotBorder`（§1.6.2a）⇒ 非 danger/hint 色，不抢玩法语义。
     if (named) {
-        drawStateRing(builder, bx, cy, snap.gridCell, palette.slotBorder, solverHintA);
+        drawStateRing(builder, bx, cy, ringFitSize(snap.gridCell, 2, snap.gridPitch), palette.slotBorder, solverHintA);
     }
     // G7 D1 退化环：同墨同线宽（§1.6.7 候选甲：size 50、α 恒 1、0 往复）。
     if (deniedP > 0 && snap.reduceMotion) {
-        drawStateRing(builder, bx, cy, snap.gridCell, palette.slotBorder, 1, DENIED_RING_LINEWIDTH);
+        drawStateRing(builder, bx, cy, ringFitSize(snap.gridCell, DENIED_RING_LINEWIDTH, snap.gridPitch), palette.slotBorder, 1, DENIED_RING_LINEWIDTH);
     }
     // [WXG-T-1153 · TODO-FLOW-06] Step 0 / Step 2a 目标 = **盘面错位珠**（有珠格）：
     // `hint` 蓝环（[WXG-T-1173 划线] 外扩脉冲示意环已删，呼吸蓝环保留）。
     // ⛔ 门 `snap.onboarding` ⇒ 非引导帧零新增图元（金样默认帧逐字节不变）。
     if (snap.onboarding && i === snap.hintRow && j === snap.hintCol) {
-        drawStateRing(builder, bx, cy, snap.gridCell, palette.hintBlue, hintAlpha(snap.pulseClock, snap.reduceMotion));
+        drawStateRing(builder, bx, cy, ringFitSize(snap.gridCell, 2, snap.gridPitch), palette.hintBlue, hintAlpha(snap.pulseClock, snap.reduceMotion));
     }
     // [WXG-T-1173 · spec §3.5] 闲置代表珠（错位珠）：[2026-12-20] 双档 A/B 闲置提示环
     // 叠在珠体之上，与其余状态环同层；⛔ 不改 `dimMix` / `lift`。

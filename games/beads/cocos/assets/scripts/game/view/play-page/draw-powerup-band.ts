@@ -16,7 +16,10 @@ import { BEAD_HIGHLIGHT_HEX, POWERUP_BADGE_GLYPH, POWERUP_INK_CAP, POWERUP_INK_M
 import { SWEEP_LAYER_COUNT, brushStreamlinePointInto, ironPowerupEnvelopeInto, sweepCenterX, sweepQuad, type IronPowerupEnvelope } from '../scene-vfx';
 import { arcPoints, starPoints, starPointsInto } from '../shape-utils';
 import { UI_FONT, bodyFont } from '../ui-theme';
-import { boardCenterX, boardCenterY, clipXmY, drawWoodFrame9s, flightTrayLayoutFor } from './shared';
+import { boardCenterX, boardCenterY, clipXmY, drawWoodFrame9s, flightTrayLayoutFor, ringFitSize } from './shared';
+
+/** `[WXG-T-1424 · 裁定 B]` 道具演出柔金环线宽（设计 px；环尺寸经 `ringFitSize` 按格距钳位）。 */
+const POWERUP_FX_RING_LINEWIDTH = 3;
 
 // #region iron-sweep-scratch 烫熨扫光顶点缓存
 // ───────────── 烫熨扫光带 / 星屑顶点 scratch（WXG-T-1164）─────────────────────
@@ -154,10 +157,10 @@ function drawSievePowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p:
             builder,
             boardCenterX(snap, snap.solverCellCols[k]!),
             boardCenterY(snap, snap.solverCellRows[k]!),
-            snap.gridCell * 1.06,
+            ringFitSize(snap.gridCell * 1.06, POWERUP_FX_RING_LINEWIDTH, snap.gridPitch),
             WOOD_CONTROL_INK.goldAccent,
             env,
-            3,
+            POWERUP_FX_RING_LINEWIDTH,
         );
     }
     if (rm) return;
@@ -189,7 +192,7 @@ function drawBrushPowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p:
     const x1 = boardCenterX(snap, toCol);
     const y1 = boardCenterY(snap, toRow);
     if (rm) {
-        drawStateRing(builder, x1, y1, snap.gridCell * 1.06, WOOD_CONTROL_INK.goldAccent, 1, 3);
+        drawStateRing(builder, x1, y1, ringFitSize(snap.gridCell * 1.06, POWERUP_FX_RING_LINEWIDTH, snap.gridPitch), WOOD_CONTROL_INK.goldAccent, 1, POWERUP_FX_RING_LINEWIDTH);
         return;
     }
     const unlockedRows = Math.ceil(snap.traySlots.length / TRAY_COLS);

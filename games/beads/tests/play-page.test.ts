@@ -444,9 +444,9 @@ describe('方案 D · 对局页暖木作坊 UI 与安全区规则', () => {
         expect(timer.y).toBeGreaterThan(gearCy);
     });
 
-    it('右侧「全景/返回」按钮走纹理图 blit（不走纯矢量底），左侧提示钮已退场（showLocateHint=false）', () => {
+    it('右侧「全景/返回」按钮走纹理图 blit（不走纯矢量底），左侧寻珠钮常驻开启（D2=C）', () => {
         const h = harness();
-        expect(h.game.snapshot.showLocateHint).toBe(false);
+        expect(h.game.snapshot.showLocateHint).toBe(true);
         setMenuBitmapResolver(() => true);
         try {
             const m = modelOf((b) =>

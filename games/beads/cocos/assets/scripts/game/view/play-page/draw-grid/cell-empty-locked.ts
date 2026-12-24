@@ -98,7 +98,7 @@ export function drawCellLocked(
         );
     }
     if (deniedP > 0 && snap.reduceMotion) {
-        drawStateRing(builder, bx, cy, snap.gridCell, palette.slotBorder, 1, DENIED_RING_LINEWIDTH);
+        drawStateRing(builder, bx, cy, ringFitSize(snap.gridCell, DENIED_RING_LINEWIDTH, snap.gridPitch), palette.slotBorder, 1, DENIED_RING_LINEWIDTH);
     }
 }
 
@@ -173,7 +173,7 @@ export function drawCellEmpty(
         i === snap.hintRow && j === snap.hintCol &&
         !(dimOn && cell.colorIdx === activeColor)
     ) {
-        drawStateRing(builder, bx, cy, snap.gridCell, palette.hintBlue, hintAlpha(snap.pulseClock, snap.reduceMotion));
+        drawStateRing(builder, bx, cy, ringFitSize(snap.gridCell, 2, snap.gridPitch), palette.hintBlue, hintAlpha(snap.pulseClock, snap.reduceMotion));
     }
     // [WXG-T-1146 §3.3] 选中锚同色的可填空格呼吸环（[2026-12-20] 双档 A/B 增强）；
     // 与 `hint` 蓝环**并行不互掉**（前者说「能落」，后者说「先落这」）；无选中不画。
@@ -188,6 +188,6 @@ export function drawCellEmpty(
     if (isWrong) {
         // D1 减弱动效：单次脉冲 → 静态红描边（α 恒 1，**0 往复**；200ms 由 game 侧清除）。
         const flash = snap.reduceMotion ? 1 : wrongFlashAlpha(snap.wrongProgress);
-        drawStateRing(builder, bx, cy, snap.gridCell, palette.danger, flash);
+        drawStateRing(builder, bx, cy, ringFitSize(snap.gridCell, 2, snap.gridPitch), palette.danger, flash);
     }
 }

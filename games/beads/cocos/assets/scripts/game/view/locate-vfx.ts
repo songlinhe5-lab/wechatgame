@@ -4,13 +4,17 @@
  * 局内首次引导轻气泡 / 学徒阶暂停能力摘要。零状态、热路径零分配（仅复用模块级
  * `Float32Array(6)` 指针缓冲），颜色一律取 `palette.ts`（⛔ 裸 hex）。
  */
-import type { RenderModelBuilder } from '../../framework/index';
+import { nineSliceFx, type RenderModelBuilder } from '../../framework/index';
 import { DESIGN_W, PUZZLE_BAND, TRAY_BAND } from '../config/tuning/layout';
 import { LOCATE_ACTIVE_FIREFLY_MAX_MS, LOCATE_ACTIVE_FIREFLY_MIN_MS, LOCATE_CUTOUT_MAX_ALPHA, LOCATE_CUTOUT_SCALE } from '../config/tuning/motion-flight';
+import { MENU_TEXTURES } from '../config/tuning/menu-textures';
+import { WOOD_CONTROL_INK } from '../config/wood-palette';
 
 import { drawGhostSymbol } from './bead-render';
+import { menuBitmapReady } from './bitmap-ready';
 import { endpointOf, withAlpha, type BeadInks, type BeadsPalette } from './palette';
 import { UI_FONT } from './ui-theme';
+import { estimateLabelWidth } from './wood-controls';
 
 /** 屏外方向徽章外缘指针顶点缓冲（模块级复用 ⇒ 零分配）。 */
 const offscreenBadgePointer = new Float32Array(6);
@@ -18,6 +22,21 @@ const offscreenBadgePointer = new Float32Array(6);
 /** 屏外方向徽章圆径（设计 px）与目标色圆点半径。 */
 const OFFSCREEN_BADGE_RADIUS = 22;
 const OFFSCREEN_BADGE_DOT_RADIUS = 8;
+/** `[WXG-T-1424 · #13]` 局内引导泡 9-slice 规格：`play_hint_bubble_9s@2x.png`（444×144，inset 36/24 ⇒ 端帽源 px 72/48）。 */
+const GUIDE_BUBBLE_MIN_W = 220;
+const GUIDE_BUBBLE_MAX_W = 620;
+const GUIDE_BUBBLE_PAD_X = 72;
+const GUIDE_BUBBLE_H = 72;
+const GUIDE_BUBBLE_SLICE = nineSliceFx(72, 48);
+const GUIDE_LINE_OFFSET = 18;
+
+/** 单行超宽时末尾省略号截断（仅超长文案帧调用；正常 ≤16 字零调用）。 */
+function fitGuideLine(text: string, font: string, maxW: number): string {
+    if (estimateLabelWidth(text, font) <= maxW) return text;
+    let end = text.length;
+    while (end > 1 && estimateLabelWidth(text.slice(0, end) + '…', font) > maxW) end--;
+    return text.slice(0, end) + '…';
+}
 
 /** 局内首次引导 6 条短句（`IN_RUN_GUIDE_IDS` `0..5` 逐位对应；≤16 字、温润无店猫元素）。 */
 const IN_RUN_GUIDE_COPY: readonly string[] = Object.freeze([
@@ -210,10 +229,16 @@ export function drawInRunGuideBubble(
 ): void {
     if (!Number.isInteger(guideId) || guideId < 0 || guideId >= IN_RUN_GUIDE_COPY.length) return;
     const text = IN_RUN_GUIDE_COPY[guideId]!;
-    const bw = 520;
-    const bh = 52;
+    const font = UI_FONT.body; // ≥28px 字号地板（E1）
+    const textW = estimateLabelWidth(text, font);
+    // `[WXG-T-1424 · #13]` 动态宽 = clamp(内容宽 + 左右留白 36×2, MIN 220, MAX 620)。
+    const rawW = textW + GUIDE_BUBBLE_PAD_X;
+    const bw = rawW < GUIDE_BUBBLE_MIN_W ? GUIDE_BUBBLE_MIN_W : rawW > GUIDE_BUBBLE_MAX_W ? GUIDE_BUBBLE_MAX_W : rawW;
+    const bh = GUIDE_BUBBLE_H;
     const bx = (DESIGN_W - bw) / 2;
     const by = TRAY_BAND.yMax + 18;
+    const cx = DESIGN_W / 2;
+    const cy = by + bh / 2;
     if (!reduceMotion) {
         builder.rect(bx - 6, by - 6, bw + 12, bh + 12, {
             fill: withAlpha(palette.woodSheen, 0.18),
@@ -224,6 +249,38 @@ export function drawInRunGuideBubble(
         fill: withAlpha(palette.shadowInk, 0.28),
         radius: bh / 2,
     });
+    // 超 MAX_W 时最多 2 行（行高 1.25 折 gap），仍超则省略号截断（9-slice 内容带仍居中）。
+    const maxTextW = GUIDE_BUBBLE_MAX_W - GUIDE_BUBBLE_PAD_X;
+    const wrap = rawW > GUIDE_BUBBLE_MAX_W && textW > maxTextW;
+    if (menuBitmapReady(MENU_TEXTURES.hintBubble9s)) {
+        builder.blit(MENU_TEXTURES.hintBubble9s, bx, by, bw, bh, { fx: GUIDE_BUBBLE_SLICE });
+        if (wrap) {
+            const half = Math.ceil(text.length / 2);
+            const line1 = fitGuideLine(text.slice(0, half), font, maxTextW);
+            const line2 = fitGuideLine(text.slice(half), font, maxTextW);
+            builder.text(cx, cy + GUIDE_LINE_OFFSET, line1, {
+                fill: WOOD_CONTROL_INK.cancelText,
+                font,
+                align: 'center',
+                baseline: 'middle',
+            });
+            builder.text(cx, cy - GUIDE_LINE_OFFSET, line2, {
+                fill: WOOD_CONTROL_INK.cancelText,
+                font,
+                align: 'center',
+                baseline: 'middle',
+            });
+        } else {
+            builder.text(cx, cy, text, {
+                fill: WOOD_CONTROL_INK.cancelText,
+                font,
+                align: 'center',
+                baseline: 'middle',
+            });
+        }
+        return;
+    }
+    // 程序化降级腿（Cocos 缺 `.meta` / 纹理未就绪）：同几何暖木圆角泡 + 暖纸字。
     builder.rect(bx, by, bw, bh, {
         fill: palette.woodFace,
         stroke: palette.woodEdge,
@@ -234,9 +291,9 @@ export function drawInRunGuideBubble(
         fill: withAlpha(palette.woodSheen, 0.55),
         radius: 1.5,
     });
-    builder.text(DESIGN_W / 2, by + bh / 2 + 1, text, {
+    builder.text(cx, cy + 1, text, {
         fill: palette.woodText,
-        font: UI_FONT.body,
+        font,
         align: 'center',
         baseline: 'middle',
     });

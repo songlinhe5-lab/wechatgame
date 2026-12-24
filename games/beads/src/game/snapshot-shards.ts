@@ -180,6 +180,8 @@ export const FX_SHARD_FIELDS = [
     'timeFlyCount', 'timeFlySeconds', 'timeFlyReason', 'timeFlyRows', 'timeFlyCols', 'timeFlyProgress',
     'timerBounceProgress',
     'comboPulseProgress', 'comboPulseTier', 'comboPulseRow', 'comboPulseCol',
+    // `[WXG-T-1424 · #18]` 心流连击胶囊暴击弹跳 + 粒子进度（`FeedbackFx` 计时写出 ⇒ 特效片）。
+    'flowComboCritProgress',
     // `[WXG-T-1290 · spec §3.4]` 三道具专属演出轻量标量（`FeedbackFx` 计时写出 ⇒ 特效片）：
     // 演出种类/进度 + 烫熨窗口锚 + 扫豆刷起终点 + 解环器点名道具种（防串档）。
     'powerupFxKind', 'powerupFxProgress',

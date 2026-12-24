@@ -278,6 +278,19 @@ const T1309_LOCATE_HINT_RETIRE_CIRCLES = 1;
  */
 const T1350_M5_RECTS = 2;
 /**
+ * **[WXG-T-1424 · 第三十六次复评]** 已登记的 **D2=C 寻珠钮默认常开**插入段。
+ *
+ * 提示体系 Wave 2（用户 2026-12-24 全量 Wave 2 令）：`locateEnabled` 默认改 `true`
+ * （`TIER0_FLOW_MODIFIERS` / `DEFAULT_RUN_FLOW_MODIFIERS` / 学徒 0/1 档）⇒ `showLocateHint`
+ * 默认命中、对局 playing 帧尾重新绘制 `LOCATE_HINT_RECT` 寻珠钮 6 条（rect +5 / circle +1）⇒
+ * 封箱两帧各 **+6**（frame0 1410→1416 / frame78 1956→1962）；其余 Wave 2 项不在封箱两帧或零指令漂移。
+ * 归因正本 = provenance `s3_frame_recheck_t1424`（复取锚 `037e2c4b1` + 本单改动 · 两遍确定性自证 PASS ·
+ * 珠体族 legacyFlow 96/96 + facet 45+45 全等）。⛔ 与其他段独立登记。
+ */
+const T1424_LOCATE_HINT_DEFAULT = 6;
+const T1424_LOCATE_HINT_RECTS = 5;
+const T1424_LOCATE_HINT_CIRCLES = 1;
+/**
  * **[WXG-T-1261 · 第三十一次复评]** 已登记的**方案 D 对局 HUD 改版批链**插入段（K.5.1-补22）。
  *
  * 用户拍板方案 D（批链 WXG-T-1246..1254 / 1260）对局 HUD 暖木控件语言 ⇒ 复取锚 `7665d11b` 官方复取器
@@ -566,12 +579,12 @@ describe('WXG-T-211-S3 封箱基准（§K.5.1 ④ 零视觉自证 + §11.2 差�
         expect(emptyFlow.length - SEAL.head.frame0.total).toBe(
             HUD_ZOOM_CTRL_TOTAL + SOCKET_INNER_SHADE_FRAME0 - PLATE_BG_RETIRE_FRAME0 + EP12_S2S3_FRAME_DRIFT + EP14_S2_STAR_HUD
             - T394_TRAY_TIER_FRAME_DRIFT - T462_ZOOM_CTRL_HIDE + T927_BOARD_OUTLINE + T929_BAND_SHAPE
-            + T1096_TRAY_CONTAINER + T1206_LOCATE_HINT_BUTTON + T1261_PLAN_D_HUD_FRAME - T1309_LOCATE_HINT_RETIRE + T1350_M5_RECTS,
+            + T1096_TRAY_CONTAINER + T1206_LOCATE_HINT_BUTTON + T1261_PLAN_D_HUD_FRAME - T1309_LOCATE_HINT_RETIRE + T1350_M5_RECTS + T1424_LOCATE_HINT_DEFAULT,
         );
         expect(SEAL.s3.frame0.total - SEAL.head.frame0.total).toBe(
             HUD_ZOOM_CTRL_TOTAL + SOCKET_INNER_SHADE_FRAME0 - PLATE_BG_RETIRE_FRAME0 + EP12_S2S3_FRAME_DRIFT + EP14_S2_STAR_HUD
             - T394_TRAY_TIER_FRAME_DRIFT - T462_ZOOM_CTRL_HIDE + T927_BOARD_OUTLINE + T929_BAND_SHAPE
-            + T1096_TRAY_CONTAINER + T1206_LOCATE_HINT_BUTTON + T1261_PLAN_D_HUD_FRAME - T1309_LOCATE_HINT_RETIRE + T1350_M5_RECTS,
+            + T1096_TRAY_CONTAINER + T1206_LOCATE_HINT_BUTTON + T1261_PLAN_D_HUD_FRAME - T1309_LOCATE_HINT_RETIRE + T1350_M5_RECTS + T1424_LOCATE_HINT_DEFAULT,
         );
         // 归因登记必须在案（⛔ 无登记的基准追改视为红）。
         expect(SEAL.provenance.s3_frame_recheck_6, '第六次复评无归因登记').toContain('第六次复评');
@@ -700,10 +713,10 @@ describe('WXG-T-211-S3 封箱基准（§K.5.1 ④ 零视觉自证 + §11.2 差�
         const pre = SEAL.s3_pre_tray_261;
         expect(pre, '第十五次复评前态史证缺失 ⇒ 本批基准追改无锚').toBeDefined();
         expect(pre!.frame0.total, '前态 frame0 计数须 ≡ 现役 − 后续登记插入段（第十八批 +3、第十九批 +1、第廿二批 +46、第卅三批 +2）+ 第二十批削减 84').toBe(
-            SEAL.s3.frame0.total - EP12_S2S3_FRAME_DRIFT - EP14_S2_STAR_HUD + T394_TRAY_TIER_FRAME_DRIFT + T462_ZOOM_CTRL_HIDE - T927_BOARD_OUTLINE - T929_BAND_SHAPE - T1096_TRAY_CONTAINER - T1206_LOCATE_HINT_BUTTON - T1261_PLAN_D_HUD_FRAME + T1309_LOCATE_HINT_RETIRE - T1350_M5_RECTS,
+            SEAL.s3.frame0.total - EP12_S2S3_FRAME_DRIFT - EP14_S2_STAR_HUD + T394_TRAY_TIER_FRAME_DRIFT + T462_ZOOM_CTRL_HIDE - T927_BOARD_OUTLINE - T929_BAND_SHAPE - T1096_TRAY_CONTAINER - T1206_LOCATE_HINT_BUTTON - T1261_PLAN_D_HUD_FRAME + T1309_LOCATE_HINT_RETIRE - T1424_LOCATE_HINT_DEFAULT - T1350_M5_RECTS,
         );
         expect(pre!.frame78.total, '前态 frame78 计数须 ≡ 现役 − 登记插入段（含第廿二批 +46、第卅三批 +2）+ 第二十批削减 84').toBe(
-            SEAL.s3.frame78.total - EP12_S2S3_FRAME_DRIFT - EP14_S2_STAR_HUD + T394_TRAY_TIER_FRAME_DRIFT + T462_ZOOM_CTRL_HIDE - T927_BOARD_OUTLINE - T929_BAND_SHAPE - T1096_TRAY_CONTAINER - T1206_LOCATE_HINT_BUTTON - T1261_PLAN_D_HUD_FRAME + T1309_LOCATE_HINT_RETIRE - T1350_M5_RECTS,
+            SEAL.s3.frame78.total - EP12_S2S3_FRAME_DRIFT - EP14_S2_STAR_HUD + T394_TRAY_TIER_FRAME_DRIFT + T462_ZOOM_CTRL_HIDE - T927_BOARD_OUTLINE - T929_BAND_SHAPE - T1096_TRAY_CONTAINER - T1206_LOCATE_HINT_BUTTON - T1261_PLAN_D_HUD_FRAME + T1309_LOCATE_HINT_RETIRE - T1424_LOCATE_HINT_DEFAULT - T1350_M5_RECTS,
         );
         expect(pre!.frame0.sha, '前态 sha 不得被刷回现役（改写必须可见）').not.toBe(SEAL.s3.frame0.sha);
         expect(pre!.frame78.sha).not.toBe(SEAL.s3.frame78.sha);
@@ -711,10 +724,10 @@ describe('WXG-T-211-S3 封箱基准（§K.5.1 ④ 零视觉自证 + §11.2 差�
         const preB = SEAL.s3_pre_tray_261b;
         expect(preB, '二批前态史证缺失 ⇒ 本批基准追改无锚').toBeDefined();
         expect(preB!.frame0.total, '二批前态 frame0 计数须 ≡ 现役 − 登记插入段（第十八批 +3、第十九批 +1、第廿二批 +46、第卅三批 +2）+ 第二十批削减 84').toBe(
-            SEAL.s3.frame0.total - EP12_S2S3_FRAME_DRIFT - EP14_S2_STAR_HUD + T394_TRAY_TIER_FRAME_DRIFT + T462_ZOOM_CTRL_HIDE - T927_BOARD_OUTLINE - T929_BAND_SHAPE - T1096_TRAY_CONTAINER - T1206_LOCATE_HINT_BUTTON - T1261_PLAN_D_HUD_FRAME + T1309_LOCATE_HINT_RETIRE - T1350_M5_RECTS,
+            SEAL.s3.frame0.total - EP12_S2S3_FRAME_DRIFT - EP14_S2_STAR_HUD + T394_TRAY_TIER_FRAME_DRIFT + T462_ZOOM_CTRL_HIDE - T927_BOARD_OUTLINE - T929_BAND_SHAPE - T1096_TRAY_CONTAINER - T1206_LOCATE_HINT_BUTTON - T1261_PLAN_D_HUD_FRAME + T1309_LOCATE_HINT_RETIRE - T1424_LOCATE_HINT_DEFAULT - T1350_M5_RECTS,
         );
         expect(preB!.frame78.total, '二批前态 frame78 计数须 ≡ 现役 − 登记插入段（含第廿二批 +46、第卅三批 +2）+ 第二十批削减 84').toBe(
-            SEAL.s3.frame78.total - EP12_S2S3_FRAME_DRIFT - EP14_S2_STAR_HUD + T394_TRAY_TIER_FRAME_DRIFT + T462_ZOOM_CTRL_HIDE - T927_BOARD_OUTLINE - T929_BAND_SHAPE - T1096_TRAY_CONTAINER - T1206_LOCATE_HINT_BUTTON - T1261_PLAN_D_HUD_FRAME + T1309_LOCATE_HINT_RETIRE - T1350_M5_RECTS,
+            SEAL.s3.frame78.total - EP12_S2S3_FRAME_DRIFT - EP14_S2_STAR_HUD + T394_TRAY_TIER_FRAME_DRIFT + T462_ZOOM_CTRL_HIDE - T927_BOARD_OUTLINE - T929_BAND_SHAPE - T1096_TRAY_CONTAINER - T1206_LOCATE_HINT_BUTTON - T1261_PLAN_D_HUD_FRAME + T1309_LOCATE_HINT_RETIRE - T1424_LOCATE_HINT_DEFAULT - T1350_M5_RECTS,
         );
         expect(preB!.frame0.sha, '⛔ 一批收口锁不得被刷回现役（二批墨改写必须可见）').not.toBe(SEAL.s3.frame0.sha);
         expect(preB!.frame78.sha).not.toBe(SEAL.s3.frame78.sha);
@@ -722,10 +735,10 @@ describe('WXG-T-211-S3 封箱基准（§K.5.1 ④ 零视觉自证 + §11.2 差�
         const pre268 = SEAL.s3_pre_ui_268;
         expect(pre268, '第十七次复评前态史证缺失 ⇒ 本批基准追改无锚').toBeDefined();
         expect(pre268!.frame0.total, '前态 frame0 计数须 ≡ 现役 − 第十八/十九/廿二批登记漂移（插入型批次）+ 第二十批削减 84 + 第卅三批 m5 段').toBe(
-            SEAL.s3.frame0.total - EP12_S2S3_FRAME_DRIFT - EP14_S2_STAR_HUD + T394_TRAY_TIER_FRAME_DRIFT + T462_ZOOM_CTRL_HIDE - T927_BOARD_OUTLINE - T929_BAND_SHAPE - T1096_TRAY_CONTAINER - T1206_LOCATE_HINT_BUTTON - T1261_PLAN_D_HUD_FRAME + T1309_LOCATE_HINT_RETIRE - T1350_M5_RECTS,
+            SEAL.s3.frame0.total - EP12_S2S3_FRAME_DRIFT - EP14_S2_STAR_HUD + T394_TRAY_TIER_FRAME_DRIFT + T462_ZOOM_CTRL_HIDE - T927_BOARD_OUTLINE - T929_BAND_SHAPE - T1096_TRAY_CONTAINER - T1206_LOCATE_HINT_BUTTON - T1261_PLAN_D_HUD_FRAME + T1309_LOCATE_HINT_RETIRE - T1424_LOCATE_HINT_DEFAULT - T1350_M5_RECTS,
         );
         expect(pre268!.frame78.total, '前态 frame78 计数须 ≡ 现役 − 登记漂移（含第廿二批 +46、第卅三批 m5 段）+ 第二十批削减 84').toBe(
-            SEAL.s3.frame78.total - EP12_S2S3_FRAME_DRIFT - EP14_S2_STAR_HUD + T394_TRAY_TIER_FRAME_DRIFT + T462_ZOOM_CTRL_HIDE - T927_BOARD_OUTLINE - T929_BAND_SHAPE - T1096_TRAY_CONTAINER - T1206_LOCATE_HINT_BUTTON - T1261_PLAN_D_HUD_FRAME + T1309_LOCATE_HINT_RETIRE - T1350_M5_RECTS,
+            SEAL.s3.frame78.total - EP12_S2S3_FRAME_DRIFT - EP14_S2_STAR_HUD + T394_TRAY_TIER_FRAME_DRIFT + T462_ZOOM_CTRL_HIDE - T927_BOARD_OUTLINE - T929_BAND_SHAPE - T1096_TRAY_CONTAINER - T1206_LOCATE_HINT_BUTTON - T1261_PLAN_D_HUD_FRAME + T1309_LOCATE_HINT_RETIRE - T1424_LOCATE_HINT_DEFAULT - T1350_M5_RECTS,
         );
         expect(pre268!.frame0.sha, '⛔ 换值前收口锁不得被刷回现役（暖纸墨改写必须可见）').not.toBe(SEAL.s3.frame0.sha);
         expect(pre268!.frame78.sha).not.toBe(SEAL.s3.frame78.sha);
@@ -748,8 +761,10 @@ describe('WXG-T-211-S3 封箱基准（§K.5.1 ④ 零视觉自证 + §11.2 差�
         //   ⇒ `inZoomStrip` 在结构上无法区分「退役遗留」与「登记在册现役段」，反演丢弃 = **恰为寻珠钮段
         //   6 条**（rect 5 / circle 1）。未登记漂移仍由腿 4a 字节锁兑住，本腿不作放行依据。
         const r = reconcileToHead(emptyBoardFlow(), BOARD_BAND_SHIFT_Y);
-        expect(r.dropped).toBe(0);
-        expect(r.droppedKinds).toEqual({});
+        // [WXG-T-1424 第三十六次复评 · D2=C] 寻珠钮默认常开复出（`showLocateHint` 默认 true）⇒
+        // 画面帧尾重新出现 `LOCATE_HINT_RECT` 的 6 条（rect 5 / circle 1），反演丢弃同 T-1206 口径 = 6。
+        expect(r.dropped).toBe(T1424_LOCATE_HINT_DEFAULT);
+        expect(r.droppedKinds).toEqual({ rect: T1424_LOCATE_HINT_RECTS, circle: T1424_LOCATE_HINT_CIRCLES });
         // 两笔登记差都须有 provenance 归因（⛔ 无登记基准追改视为红）。
         expect(SEAL.provenance.s3_frame_recheck, '控件段无归因登记').toContain('缩放控件');
         expect(SEAL.provenance.s3_frame_recheck_3, '换尺/墨值/底图重推无归因登记').toContain('盘带换尺');
@@ -788,12 +803,13 @@ describe('WXG-T-211-S3 封箱基准（§K.5.1 ④ 零视觉自证 + §11.2 差�
             + T1206_LOCATE_HINT_RECTS // [WXG-T-1206] 寻珠钮纸底 1 + 刻度 4（第三十次复评实测）
             + T1261_PLAN_D_HUD_RECT // [WXG-T-1261] 方案 D HUD 批链 rect（第三十一次复评实测）
             - T1309_LOCATE_HINT_RETIRE_RECTS // [WXG-T-1309] 寻珠钮退场（rect −5）
-            + T1350_M5_RECTS, // [WXG-T-1350] M5 3px 完成度进度条（轨道 + 填充 rect 各 1，第三十三次复评实测）
+            + T1350_M5_RECTS // [WXG-T-1350] M5 3px 完成度进度条（轨道 + 填充 rect 各 1，第三十三次复评实测）
+            + T1424_LOCATE_HINT_RECTS, // [WXG-T-1424] 寻珠钮默认常开复出（rect +5，第三十六次复评实测）
         );
         expect(delta.line).toBe(
             78 * -5 + 78 * 2 + EP12_S2S3_LINE - T394_TRAY_TIER_LINE + T1261_PLAN_D_HUD_LINE, // +2 = 补画坑底 S3/S4 两线；+1 = expand 底缘；−24 = 12 空槽 × 2 缘线；+21 = 方案 D 托盘/底槽线
         );
-        expect(delta.circle).toBe(78 * 0 + T1206_LOCATE_HINT_CIRCLES + T1261_PLAN_D_HUD_CIRCLE - T1309_LOCATE_HINT_RETIRE_CIRCLES); // **孔贡献 = 0**：单孔 → 环+底两枚（六裁，用户拍板）+ 方案 D 铆钉/胶囊/钟面 19（第三十一次）
+        expect(delta.circle).toBe(78 * 0 + T1206_LOCATE_HINT_CIRCLES + T1261_PLAN_D_HUD_CIRCLE - T1309_LOCATE_HINT_RETIRE_CIRCLES + T1424_LOCATE_HINT_CIRCLES); // **孔贡献 = 0**：单孔 → 环+底两枚（六裁，用户拍板）+ 方案 D 铆钉/胶囊/钟面 19（第三十一次）+ 寻珠钮准星复出 +1（第三十六次）
         expect(delta.polygon).toBe(78 * 4 + T927_BOARD_OUTLINE + T929_BAND_SHAPE + T1261_PLAN_D_HUD_POLYGON); // **刻面 kind 化** + 第廿二批盘面轮廓 46 + 第廿四批骑线带净增 8 − 方案 D 角标/expand 三角退役 4（第卅一批）
         expect(delta.text).toBe(EP14_S2_STAR_HUD + T1261_PLAN_D_HUD_TEXT); // [EP14-S2 十九批] 顶栏新增 `★n` 一条 text；[WXG-T-1261 第卅一批] 镂空关标 +3（★0/LV 退役净入）
         // [WXG-T-1096 第二十七次] 托盘容器段：container / containerEnd 各 +1（S3 矢量臂同样容器化）；
@@ -806,7 +822,7 @@ describe('WXG-T-211-S3 封箱基准（§K.5.1 ④ 零视觉自证 + §11.2 差�
             78 * (-4 - 5 - 0 + 4) + HUD_ZOOM_CTRL_TOTAL + SOCKET_INNER_SHADE_FRAME78
             + FILLED_SOCKET_FRAME78 - PLATE_BG_RETIRE_FRAME78 + EP12_S2S3_FRAME_DRIFT + EP14_S2_STAR_HUD
             - T394_TRAY_TIER_FRAME_DRIFT - T462_ZOOM_CTRL_HIDE + T927_BOARD_OUTLINE + T929_BAND_SHAPE
-            + T1096_TRAY_CONTAINER + T1206_LOCATE_HINT_BUTTON + T1261_PLAN_D_HUD_FRAME - T1309_LOCATE_HINT_RETIRE + T1350_M5_RECTS,
+            + T1096_TRAY_CONTAINER + T1206_LOCATE_HINT_BUTTON + T1261_PLAN_D_HUD_FRAME - T1309_LOCATE_HINT_RETIRE + T1350_M5_RECTS + T1424_LOCATE_HINT_DEFAULT,
         );
         // ⛔ 禁止「纸面推算的新基线整帧数」入册（K-051）：以下均**复评登记实测值**自洽核对。
         // 1877 = 1409（recheck_7 态）+ 468（WXG-T-236 八轮「有珠格补画坑底」，第九次复评登记）；
@@ -821,9 +837,10 @@ describe('WXG-T-211-S3 封箱基准（§K.5.1 ④ 零视觉自证 + §11.2 差�
         // 1960 = 1842 + 118（WXG-T-1261 方案 D 对局 HUD 改版批链：托盘暖木 +3 / 底槽预览行+蒙版 +88 / 道具卡 ×3 +21 / expand −2 / 底部 HUD +10，第三十一次复评，K.5.1-补22）。
         // 1954 = 1960 − 6（WXG-T-1309 寻珠钮退场：rect −5 / circle −1）。
         // 1956 = 1954 + 2（WXG-T-1350 M5 3px 完成度进度条：轨道 rect + 嵌金填充 rect，第三十三次复评，rect +2）。
-        expect(SEAL.s3.frame78.total).toBe(1956);
-        expect(SEAL.s3.frame78.kinds.rect).toBe(1009); // = 1007 + 2（M5 进度条，T-1350）
-        expect(SEAL.s3.frame78.kinds.circle).toBe(178); // = 82 + 78（每颗填格珠 +1 HOLE_RING）− 1（控件段 circle 退役，T-462）+ 1（寻珠钮准星，T-1206）+ 19（方案 D 铆钉/胶囊/钟面，T-1261）− 1（寻珠钮退场，T-1309）
+        // 1962 = 1956 + 6（WXG-T-1424 D2=C 寻珠钮默认常开复出：rect +5 / circle +1，第三十六次复评）。
+        expect(SEAL.s3.frame78.total).toBe(1962);
+        expect(SEAL.s3.frame78.kinds.rect).toBe(1014); // = 1007 + 2（M5 进度条，T-1350）+ 5（寻珠钮复出，T-1424）
+        expect(SEAL.s3.frame78.kinds.circle).toBe(179); // = 82 + 78（每颗填格珠 +1 HOLE_RING）− 1（控件段 circle 退役，T-462）+ 1（寻珠钮准星，T-1206）+ 19（方案 D 铆钉/胶囊/钟面，T-1261）− 1（寻珠钮退场，T-1309）+ 1（寻珠钮复出，T-1424）
         expect(SEAL.s3AtFormalization!.frame78.total).toBe(1119); // 转正时刻史证（不随复评漂移）
         expect(SEAL.head.frame78.total).toBe(1587); // 旧值仅作历史档案（§K.5.0 作废登记）
     });
@@ -981,6 +998,9 @@ describe('WXG-T-230-B · 整帧漂移复评登记哨兵（未走复评通道的�
         // [WXG-T-1350] M5 3px 完成度进度条（插入型批次，两帧各 +2）。
         expect(byId.get('recheck-30-t1350-m5-progress')!.frame0).toBe(T1350_M5_RECTS);
         expect(byId.get('recheck-30-t1350-m5-progress')!.frame78).toBe(T1350_M5_RECTS);
+        // [WXG-T-1424] D2=C 寻珠钮默认常开复出（插入型批次，两帧各 +6）。
+        expect(byId.get('recheck-33-t1424-locate-hint-default')!.frame0).toBe(T1424_LOCATE_HINT_DEFAULT);
+        expect(byId.get('recheck-33-t1424-locate-hint-default')!.frame78).toBe(T1424_LOCATE_HINT_DEFAULT);
         // 差分自洽腿的珠体族项（每颗填格 78×(−5)）必须同源入账（少一笔 = Σ 对不上帧差）。
         expect(byId.get('s3-formalization-bead-family')!.frame78).toBe(78 * -5);
     });

@@ -10,18 +10,56 @@ import type { RenderModelBuilder } from '../../../../framework/index';
 import { LOCATE_ACTIVE_CUTOUT_END_MS, LOCATE_ACTIVE_CUTOUT_START_MS, LOCATE_CUTOUT_MAX_ALPHA, LOCATE_PULSE_MS } from '../../../config/tuning/motion-flight';
 import { DESIGN_W, PUZZLE_BAND } from '../../../config/tuning/layout';
 import { DANGER_PULSE_MS } from '../../../config/tuning/motion-hint';
-import { WOOD_TOAST_INK } from '../../../config/wood-palette';
 import type { BeadsSnapshot } from '../../../game/state';
 import { drawGhostSymbol } from '../../bead-render';
 import { beadColorOf, cueInkOf, withAlpha, type BeadInks, type BeadsPalette } from '../../palette';
 import { locatePulseScreenRadius, sandwichRingWidths } from '../../scene-vfx';
 import { drawLocateCutoutOverlay, drawLocateFirefly } from '../../locate-vfx';
-import { UI_FONT } from '../../ui-theme';
-import { estimateLabelWidth } from '../../wood-controls';
+import { ringFitRadius } from '../shared';
 import type { GridFrameCtx } from './base-helpers';
 
 /** `[WXG-T-1350 · E1]` smart 源轻细环闪过窗（320ms，`locatePulseProgress` 归一后 ≤ 320/700）。 */
 const LOCATE_SMART_RING_MS = 320;
+/** `[WXG-T-1424 · 裁定 B]` `source=0` 旧兼容单环 / `source=3` smart 细环线宽（设计 px）。 */
+const SOURCE0_RING_LINEWIDTH = 2.5;
+const SMART_RING_LINEWIDTH = 1.6;
+/** `[WXG-T-1424 · D1=B]` 挡路豆纯动效 5 帧周期（600ms ≈ 1.67Hz ≤ 3Hz）与帧界（ms）。 */
+const BLOCKER_PULSE_MS = 600;
+const BLOCKER_F1_END_MS = 140;
+const BLOCKER_F2_END_MS = 280;
+const BLOCKER_F3_END_MS = 440;
+/** `[WXG-T-1424 · D1=B]` 轻抬位移（px）/ 投影扩量 / 光迹与双折符几何（设计 px）。 */
+const BLOCKER_LIFT_F1_PX = 4;
+const BLOCKER_LIFT_F2_PX = 10;
+const BLOCKER_TRAIL_LEN_PX = 16;
+const BLOCKER_CARET_STEP_PX = 7;
+const BLOCKER_CARET_ALPHA_MIN = 0.45;
+const BLOCKER_CARET_ALPHA_MAX = 0.9;
+
+/** 夹心环等比适配出参（模块级复用 ⇒ 热路径零分配）。 */
+interface SandwichFit {
+    k: number;
+    haloW: number;
+    inkW: number;
+    mainW: number;
+}
+const _sandwichFit: SandwichFit = { k: 1, haloW: 0, inkW: 0, mainW: 0 };
+
+/**
+ * `[WXG-T-1424 · 裁定 B 全通道环钳位]` E2 三层夹心环 / 驻留锁框的等比适配：
+ * 外缘（`desiredOuter`）越 `gridPitch/2 − 1px`（与 `ringFitSize` 同一把尺）时，
+ * 半径/边长与三层线宽按同一比例 `k` 等比缩小 ⇒ 三层比例与收拢动画保留、绝不越格。
+ */
+function fitSandwich(desiredOuter: number, gridPitch: number, gridCell: number): SandwichFit {
+    const sw = sandwichRingWidths(gridCell);
+    const maxOuter = gridPitch / 2 - 1;
+    const k = maxOuter > 0 && desiredOuter > maxOuter ? maxOuter / desiredOuter : 1;
+    _sandwichFit.k = k;
+    _sandwichFit.haloW = sw.haloW * k;
+    _sandwichFit.inkW = sw.inkW * k;
+    _sandwichFit.mainW = sw.mainW * k;
+    return _sandwichFit;
+}
 
 /**
  * `[WXG-T-1350 · E3]` 折线虚线段（RenderModel 无 dash 描边 ⇒ 沿线按 4 长 / 3 隙切段发 `line`；零分配）。
@@ -91,54 +129,83 @@ export function drawGridOverlaysLocate(
             const kind = snap.locatePulseKind;
             const hold = snap.locateHoldProgress;
             if (source === 0) {
+                // `[WXG-T-1424 · 裁定 B]` 旧单环兼容：外缘按格距钳位（`ringFitRadius`）。
                 if (p > 0) {
-                    const pr = snap.reduceMotion
-                        ? snap.gridCell * 0.58
-                        : snap.gridCell * (1.15 - 0.59 * (1 - (1 - p) * (1 - p))); // ease-out 收拢（1.15 → 0.56 格）
+                    // ease-out 收拢（1.15 → 0.56 格）；整条曲线按起点外缘等比缩进格距（`[WXG-T-1424 · 裁定 B]`），
+                    // 既守外缘 ≤ 格距/2 − 1px 又保留单调收拢（不逐帧截顶压成定值）。
+                    const cell = snap.gridCell;
+                    const rawStart = cell * 1.15;
+                    const raw = snap.reduceMotion
+                        ? cell * 0.58
+                        : cell * (1.15 - 0.59 * (1 - (1 - p) * (1 - p)));
+                    const fitStart = ringFitRadius(rawStart, SOURCE0_RING_LINEWIDTH, snap.gridPitch);
+                    const k = fitStart < rawStart ? fitStart / rawStart : 1;
+                    const pr = raw * k;
                     const pa = snap.reduceMotion ? 0.9 : 0.9 * Math.sin(p * Math.PI); // 单峰非往复
-                    builder.circle(lx, ly, pr, { stroke: withAlpha(palette.hintBlue, pa), lineWidth: 2.5 });
+                    builder.circle(lx, ly, pr, { stroke: withAlpha(palette.hintBlue, pa), lineWidth: SOURCE0_RING_LINEWIDTH });
                 }
             } else if (source === 3) {
                 const smartWindow = LOCATE_SMART_RING_MS / LOCATE_PULSE_MS;
                 if (p > 0 && p <= smartWindow) {
-                    const sr = locatePulseScreenRadius(snap.gridCell, p);
+                    const sr = ringFitRadius(
+                        locatePulseScreenRadius(snap.gridCell, p),
+                        SMART_RING_LINEWIDTH,
+                        snap.gridPitch,
+                    );
                     const sa = snap.reduceMotion ? 0.7 : 0.7 * Math.sin((p / smartWindow) * Math.PI);
-                    builder.circle(lx, ly, sr, { stroke: withAlpha(palette.hintBlue, sa), lineWidth: 1.6 });
+                    builder.circle(lx, ly, sr, { stroke: withAlpha(palette.hintBlue, sa), lineWidth: SMART_RING_LINEWIDTH });
                 }
             } else {
-                // E2 双钳位夹心环线宽（模块级出参 ⇒ 立即取标量）
+                // E2 夹心环基础线宽（模块级出参 ⇒ 立即取标量）；`[WXG-T-1424 · 裁定 B]` 全通道外缘按格距钳位。
                 const sw = sandwichRingWidths(snap.gridCell);
-                const haloW = sw.haloW;
-                const inkW = sw.inkW;
-                const mainW = sw.mainW;
-                const wInk = mainW + 2 * inkW;
-                const wHalo = wInk + 2 * haloW;
-                const half = snap.gridCell / 2;
-                const squareR = snap.gridCell * 0.18;
+                const rawHaloW = sw.haloW;
+                const rawInkW = sw.inkW;
+                const rawMainW = sw.mainW;
+                const rawHaloTotal = rawMainW + 2 * rawInkW + 2 * rawHaloW;
+                const cellHalf = snap.gridCell / 2;
                 if (hold <= 0 && p > 0) {
-                    // E2 三层高反差夹心环：暖纸厚白衬 + 可可深墨分界 + hintBlue 主环（零新增色、禁金）
-                    const r = locatePulseScreenRadius(snap.gridCell, p);
+                    // 收拢环：以起点外缘等比适配进格距（半径与三层线宽同比例 k；外缘 ≤ 格距/2 − 1px）
+                    const rStart = locatePulseScreenRadius(snap.gridCell, 0);
+                    const fit = fitSandwich(rStart + rawHaloW / 2, snap.gridPitch, snap.gridCell);
+                    const k = fit.k;
+                    const fitHaloW = fit.haloW;
+                    const fitInkW = fit.inkW;
+                    const fitMainW = fit.mainW;
+                    const wInk = fitMainW + 2 * fitInkW;
+                    const wHalo = wInk + 2 * fitHaloW;
+                    const r = locatePulseScreenRadius(snap.gridCell, p) * k;
                     const pa = snap.reduceMotion ? 1 : Math.sin(p * Math.PI);
+                    // E2 三层高反差夹心环：暖纸厚白衬 + 可可深墨分界 + hintBlue 主环（零新增色、禁金）
                     builder.circle(lx, ly, r, { stroke: withAlpha(palette.panel, pa), lineWidth: wHalo });
                     builder.circle(lx, ly, r, { stroke: withAlpha(palette.shadowInk, pa), lineWidth: wInk });
-                    builder.circle(lx, ly, r, { stroke: withAlpha(palette.hintBlue, pa), lineWidth: mainW });
+                    builder.circle(lx, ly, r, { stroke: withAlpha(palette.hintBlue, pa), lineWidth: fitMainW });
                 }
                 // E1 1.2s 驻留锁框（kind=1 由 E3 实线圆角框承担，避免叠画）：D1 静态双层锁框（panel 衬 + hintBlue 主）。
                 if ((hold > 0 && kind !== 1) || (kind === 1 && (hold > 0 || p > 0))) {
+                    const fit = fitSandwich(cellHalf + rawHaloTotal / 2, snap.gridPitch, snap.gridCell);
+                    const k = fit.k;
+                    const fitHaloW = fit.haloW;
+                    const fitInkW = fit.inkW;
+                    const fitMainW = fit.mainW;
+                    const wInk = fitMainW + 2 * fitInkW;
+                    const wHalo = wInk + 2 * fitHaloW;
+                    const frameSize = snap.gridCell * k;
+                    const half = frameSize / 2;
+                    const squareR = snap.gridCell * 0.18 * k;
                     const frameA = snap.reduceMotion || hold > 0 ? 1 : Math.sin(p * Math.PI);
-                    builder.rect(lx - half, ly - half, snap.gridCell, snap.gridCell, {
+                    builder.rect(lx - half, ly - half, frameSize, frameSize, {
                         stroke: withAlpha(palette.panel, frameA),
                         lineWidth: wHalo,
                         radius: squareR,
                     });
-                    builder.rect(lx - half, ly - half, snap.gridCell, snap.gridCell, {
+                    builder.rect(lx - half, ly - half, frameSize, frameSize, {
                         stroke: withAlpha(palette.shadowInk, frameA),
                         lineWidth: wInk,
                         radius: squareR,
                     });
-                    builder.rect(lx - half, ly - half, snap.gridCell, snap.gridCell, {
+                    builder.rect(lx - half, ly - half, frameSize, frameSize, {
                         stroke: withAlpha(palette.hintBlue, frameA),
-                        lineWidth: mainW,
+                        lineWidth: fitMainW,
                         radius: squareR,
                     });
                 }
@@ -150,65 +217,74 @@ export function drawGridOverlaysLocate(
                     const holeA = snap.reduceMotion ? 0.33 : 0.33 + 0.09 * breathe;
                     builder.circle(lx, ly, snap.gridCell * 0.16, {
                         stroke: withAlpha(palette.shadowInk, holeA),
-                        lineWidth: inkW,
+                        lineWidth: rawInkW,
                     });
                     if (snap.ghostSymbol && !e3DenseLod) {
                         drawGhostSymbol(builder, lx, ly, snap.gridCell, snap.locatePulseColorIdx, inks);
                     }
                 } else if (kind === 2) {
-                    // E3 挡路豆：+2px shadowInk 深可可底衬 + 3px 目标色虚线四角折线 + 格心轻移出上折符（<14px 跳过）+ 轻字
+                    // `[WXG-T-1424 · D1=B]` 挡路豆纯动效（零文字、零深胡桃胶囊）：5 帧 600ms 循环（≈1.67Hz ≤ 3Hz）——
+                    // 帧1 轻抬 + 投影扩；帧2 再抬 + 四角虚线折角亮起；帧3 暖纸白光迹上引；帧4 格顶双折符 `⌃⌃` 轻闪；
+                    // `reduceMotion` 走静态帧 5（折角 + 静态双折符，零位移零脉冲）。色只取 hintBlue/shadowInk/panel/cueInkOf。
                     const arm = snap.gridCell * 0.34;
                     const dashW = 3;
                     const backW = dashW + 2 * 2;
                     const cueInk = cueInkOf(inks, snap.locatePulseColorIdx);
-                    for (let sxn = -1; sxn <= 1; sxn += 2) {
-                        for (let syn = -1; syn <= 1; syn += 2) {
-                            const px = lx + sxn * half;
-                            const py = ly + syn * half;
-                            builder.line(px, py, px - sxn * arm, py, withAlpha(palette.shadowInk, 0.9), backW);
-                            builder.line(px, py, px, py - syn * arm, withAlpha(palette.shadowInk, 0.9), backW);
-                            drawDashedLine(builder, px, py, px - sxn * arm, py, cueInk, dashW);
-                            drawDashedLine(builder, px, py, px, py - syn * arm, cueInk, dashW);
+                    const rm = snap.reduceMotion;
+                    const cycMs = rm ? 0 : ((snap.pulseClock % BLOCKER_PULSE_MS) + BLOCKER_PULSE_MS) % BLOCKER_PULSE_MS;
+                    const frame1 = !rm && cycMs < BLOCKER_F1_END_MS;
+                    const frame3 = !rm && cycMs >= BLOCKER_F2_END_MS && cycMs < BLOCKER_F3_END_MS;
+                    const frame4 = !rm && cycMs >= BLOCKER_F3_END_MS;
+                    // 投影（帧 1/2 随轻抬扩 2px；帧 3+ 保持抬升终值）
+                    const liftPx = rm
+                        ? BLOCKER_LIFT_F2_PX
+                        : frame1
+                            ? (BLOCKER_LIFT_F1_PX * cycMs) / BLOCKER_F1_END_MS
+                            : BLOCKER_LIFT_F2_PX;
+                    builder.rect(lx - cellHalf + 3, ly - cellHalf - 4, snap.gridCell - 6, 4 + liftPx * 0.12, {
+                        fill: withAlpha(palette.shadowInk, frame1 ? 0.24 : 0.3),
+                        radius: 3,
+                    });
+                    // 帧 2–4（及静态帧）：四角折角（shadowInk 底衬 + 目标色虚线）
+                    if (rm || !frame1) {
+                        for (let sxn = -1; sxn <= 1; sxn += 2) {
+                            for (let syn = -1; syn <= 1; syn += 2) {
+                                const px = lx + sxn * cellHalf;
+                                const py = ly + syn * cellHalf;
+                                builder.line(px, py, px - sxn * arm, py, withAlpha(palette.shadowInk, 0.9), backW);
+                                builder.line(px, py, px, py - syn * arm, withAlpha(palette.shadowInk, 0.9), backW);
+                                drawDashedLine(builder, px, py, px - sxn * arm, py, cueInk, dashW);
+                                drawDashedLine(builder, px, py, px, py - syn * arm, cueInk, dashW);
+                            }
                         }
                     }
-                    // 格心轻移出上折符（^，α 0.45；<14px 密盘 LOD 跳过）
-                    if (!e3DenseLod) {
-                        const ch = snap.gridCell * 0.24;
-                        const upInk = withAlpha(palette.panel, 0.45);
-                        builder.line(lx - ch, ly - ch * 0.3, lx, ly + ch * 0.7, upInk, 2.5);
-                        builder.line(lx, ly + ch * 0.7, lx + ch, ly - ch * 0.3, upInk, 2.5);
+                    // 帧 3：暖纸白短弧光迹自格内向上轻引（指向移出方向）
+                    if (frame3) {
+                        const t = (cycMs - BLOCKER_F2_END_MS) / (BLOCKER_F3_END_MS - BLOCKER_F2_END_MS);
+                        const env = Math.sin(Math.PI * t);
+                        const y0 = ly + cellHalf * 0.25;
+                        const y1 = ly + cellHalf + BLOCKER_TRAIL_LEN_PX;
+                        const midY = (y0 + y1) / 2;
+                        const arcX = lx + 5;
+                        builder.line(lx, y0, arcX, midY, withAlpha(palette.panel, 0.78 * env), 2.5);
+                        builder.line(arcX, midY, lx, y1, withAlpha(palette.panel, 0.55 * env), 2);
                     }
-                    // 深胡桃木胶囊「先移开露洞」：与全局 Toast 同族 `WOOD_TOAST_INK`（奶白字压深胡桃 ≈12.5:1），
-                    // 不再用裸暖纸白字随棋盘底色浮动（米白底仅 1.15:1）；胶囊落在格底下方 2px，不盖格内折线。
-                    const hintLabel = '先移开露洞';
-                    const hintFont = UI_FONT.hudSmall;
-                    const pillH = 40;
-                    const pillW = estimateLabelWidth(hintLabel, hintFont) + 32;
-                    const pillCy = ly - snap.gridCell / 2 - 2 - pillH / 2;
-                    const pillX = lx - pillW / 2;
-                    const pillY = pillCy - pillH / 2;
-                    builder.rect(pillX, pillY - 2, pillW, pillH, {
-                        fill: withAlpha(WOOD_TOAST_INK.shadow, 0.4),
-                        radius: pillH / 2,
-                    });
-                    builder.rect(pillX, pillY, pillW, pillH, {
-                        fill: withAlpha(WOOD_TOAST_INK.bgMid, 0.95),
-                        stroke: withAlpha(palette.panel, 0.85),
-                        lineWidth: 2,
-                        radius: pillH / 2,
-                    });
-                    builder.text(lx, pillCy, hintLabel, {
-                        fill: WOOD_TOAST_INK.text,
-                        font: hintFont,
-                        align: 'center',
-                        baseline: 'middle',
-                        shadow: {
-                            color: withAlpha(WOOD_TOAST_INK.textShadow, 0.75),
-                            offsetX: 0,
-                            offsetY: -2,
-                            blur: 2,
-                        },
-                    });
+                    // 帧 4：格顶双折光符 `⌃⌃` 轻闪（α 0.45→0.90）；静态帧保留静态双折符（<14px 密盘 LOD 跳过）
+                    if ((rm || frame4) && !e3DenseLod) {
+                        const caretA = rm
+                            ? BLOCKER_CARET_ALPHA_MAX
+                            : BLOCKER_CARET_ALPHA_MIN
+                                + (BLOCKER_CARET_ALPHA_MAX - BLOCKER_CARET_ALPHA_MIN)
+                                    * ((cycMs - BLOCKER_F3_END_MS) / (BLOCKER_PULSE_MS - BLOCKER_F3_END_MS));
+                        const ch = snap.gridCell * 0.2;
+                        const caretInk = withAlpha(palette.panel, caretA);
+                        const caretBaseY = ly + cellHalf + 4;
+                        for (let n = 0; n < 2; n++) {
+                            const cy0 = caretBaseY + n * BLOCKER_CARET_STEP_PX;
+                            builder.line(lx - ch, cy0, lx, cy0 + ch, caretInk, 2.5);
+                            builder.line(lx, cy0 + ch, lx + ch, cy0, caretInk, 2.5);
+                        }
+                    }
                 }
             }
         }

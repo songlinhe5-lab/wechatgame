@@ -9,7 +9,7 @@ import { HOURGLASS_THAW_WARN_S, type AllPowerupType } from '../../config/tuning/
 import type { BeadsTuning } from '../../config/tuning/gameplay-scoring';
 import { DESIGN_W, PUZZLE_BAND } from '../../config/tuning/layout';
 import { SELECT_LIFT_MS } from '../../config/tuning/motion-feedback';
-import { ERROR_HINT_BLIND_STREAK, ERROR_HINT_WRONG_STREAK, URGENT_VISUAL_HYSTERESIS_S, visualUrgentThresholdSec } from '../../config/tuning/motion-flight';
+import { ERROR_HINT_BLIND_STREAK, ERROR_HINT_WRONG_STREAK, LOCATE_AUTO_SUPPRESS_GAP_MS, LOCATE_FIRST_SELECT_MS, LOCATE_SELECTED_REPEAT_MS, URGENT_VISUAL_HYSTERESIS_S, visualUrgentThresholdSec } from '../../config/tuning/motion-flight';
 import { nextBeadLod } from '../../config/tuning/motion-wave';
 
 import type { BeadsLevelRaw } from '../../config/levels';
@@ -214,9 +214,19 @@ export class StepHintCoordinator {
       ) {
         return; // 冻结：累加器原样保留（同无选中判例），结束后接着加。
       }
-      if (this._host.selectedIdleFired) return; // 单次兜底：脉冲后保持静止，不反复骚扰。
+      // `[WXG-T-1424 · D2=C]` 定位提示体系整体关闭（locateEnabled=false）⇒ 不出选中态自动脉冲。
+      if (!this._host.flowModifiers.locateEnabled) return;
+      // `[WXG-T-1424 · D2=C / hint-feedback-ux-spec §2]` 首次选中后 ≤2s 展示一次定位脉冲；
+      // 连续无有效落子每 3s 重复；同色顺畅操作（距上次有效操作 <1.5s）抑制自动脉冲。
+      const needMs = this._host.selectedIdleFired
+        ? LOCATE_SELECTED_REPEAT_MS
+        : Math.min(this._host.flowModifiers.selectedIdleDelayMs, LOCATE_FIRST_SELECT_MS);
       this._host.selectedIdleMs += Math.max(0, dt) * 1000;
-      if (this._host.selectedIdleMs < this._host.flowModifiers.selectedIdleDelayMs) return;
+      if (this._host.selectedIdleMs < needMs) return;
+      // 本轮到点：无论是否命中/被抑制都只尝试一次并重新计时（避免逐帧重扫）。
+      this._host.selectedIdleMs = 0;
+      this._host.selectedIdleFired = true;
+      if (this._host.runClockMs - this._host.lastValidActionMs < LOCATE_AUTO_SUPPRESS_GAP_MS) return;
       const color = traySel ? this._host.tray.selectedColor : this._host.boardSelected!.color;
       const bandCx = DESIGN_W / 2;
       const bandCy = (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2;
@@ -226,9 +236,6 @@ export class StepHintCoordinator {
         // 不推镜头、不发声、不写存档。
         this._armLocateHint(t.row, t.col, color, 2, t.kind === 'empty' ? 1 : 2);
       }
-      // 无论是否命中：本轮只尝试一次（无目标时避免逐帧重扫）。
-      this._host.selectedIdleFired = true;
-      this._host.selectedIdleMs = 0;
       return;
     }
     // [WXG-T-1205 · spec §3.6] 选中态离场（成功落子/取回锚清空的第一帧）⇒ 归零。

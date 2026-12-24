@@ -136,13 +136,13 @@ describe('[WXG-T-1351 · spec §6-1] resolveApprenticeRank 0→4 阶门槛', () 
 });
 
 describe('[WXG-T-1351 · spec §2.1] apprenticeFlowModifiers 阶位参数表', () => {
-  it('0 阶：双态防退坑保底（10s/10s + 残局 4 颗/8s + 关寻珠 CD 7s + A 档）', () => {
+  it('0 阶：双态防退坑保底（10s/10s + 残局 4 颗/8s + D2=C 寻珠常驻 CD 7s + A 档）', () => {
     expect(apprenticeFlowModifiers(0, false)).toEqual({
       idleDelayMs: 10000,
       selectedIdleDelayMs: 10000,
       idleEndgameMaxUnplaced: 4,
       idleEndgameDelayMs: 8000,
-      locateEnabled: false,
+      locateEnabled: true,
       locateCooldownMs: 7000,
       openingHintDelayMs: null,
       hintStyleTier: 'A',
@@ -155,7 +155,7 @@ describe('[WXG-T-1351 · spec §2.1] apprenticeFlowModifiers 阶位参数表', (
       selectedIdleDelayMs: 10000,
       idleEndgameMaxUnplaced: 6,
       idleEndgameDelayMs: 4500,
-      locateEnabled: false,
+      locateEnabled: true,
       locateCooldownMs: 7000,
       openingHintDelayMs: null,
       hintStyleTier: 'A',
@@ -242,6 +242,6 @@ describe('[WXG-T-1351 · spec §6-1] 直喂 resolveRunFlowModifiers 与模式公
     const r = resolveRunFlowModifiers('zen', apprenticeFlowModifiers(4, true, true));
     expect(r).toStrictEqual(DEFAULT_RUN_FLOW_MODIFIERS);
     expect(r.openingHintDelayMs).toBeNull();
-    expect(r.locateEnabled).toBe(false);
+    expect(r.locateEnabled).toBe(true); // `[WXG-T-1424 · D2=C]` 常驻默认开启
   });
 });

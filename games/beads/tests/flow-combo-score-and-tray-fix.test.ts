@@ -700,7 +700,7 @@ describe('S5 静态默认帧零新增图元、Lv1–Lv4 胶囊/飘字/盘缘/飞
     expect(out.alpha).toBe(0);
 
     expect(timerBounceScale(0, false)).toBe(1);
-    expect(timerBounceScale(0.5, false)).toBeCloseTo(1.14, 6);
+    expect(timerBounceScale(0.5, false)).toBeCloseTo(1.16, 6);
     expect(timerBounceScale(1, false)).toBe(1);
     expect(timerBounceScale(0.5, true)).toBe(1);
 
@@ -713,7 +713,7 @@ describe('S5 静态默认帧零新增图元、Lv1–Lv4 胶囊/飘字/盘缘/飞
     expect(FLOW_FEVER_RIM_PERIOD_MS).toBe(900);
     expect(1000 / FLOW_FEVER_RIM_PERIOD_MS).toBeLessThanOrEqual(1.5);
 
-    expect(TIME_FLY_MS).toBe(550);
+    expect(TIME_FLY_MS).toBe(900);
     expect(FLOW_COMBO_MILESTONE_STEP).toBe(15);
   });
 

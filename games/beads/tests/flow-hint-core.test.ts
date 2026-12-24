@@ -17,7 +17,8 @@ import {
   AUDIO_CLIP_UI_TAP,
   IDLE_HINT_DELAY_MS,
   IDLE_HINT_ENDGAME_DELAY_MS,
-  IDLE_HINT_SELECTED_DELAY_MS,
+  LOCATE_FIRST_SELECT_MS,
+  LOCATE_SELECTED_REPEAT_MS,
   TRAY_COLS,
   trayLayout,
   trayPreviewFits,
@@ -317,8 +318,8 @@ describe('WXG-T-1205 · spec §6-3：已选中托盘槽再点 = 雷达定位（�
 
 // ────────────────────────────── Scenario 4: 选中态 4.5s 防卡壳兜底（不反复骚扰）
 
-describe('WXG-T-1205 · spec §6-4：选中态 4.5s 单次定位脉冲', () => {
-  it('托盘选中色静止 4.5s ⇒ 触发一次脉冲；脉冲后不重复，换选后重新计时', () => {
+describe('WXG-T-1424 · D2=C / spec §6-4：选中态 2s 首拍 + 3s 重复定位脉冲', () => {
+  it('托盘选中色静止 2s ⇒ 首拍脉冲；之后每 3s 重复；换选后重新计时', () => {
     const h = mkHarness('wxgame.beads.test.fh-sc4');
     const game = h.game;
     fillBoardInPlace(game);
@@ -331,9 +332,9 @@ describe('WXG-T-1205 · spec §6-4：选中态 4.5s 单次定位脉冲', () => {
     expect(game.selectTraySlot(s1)).toBe(true);
     const camBefore = { ...internalsOf(game)._board.camera };
 
-    h.advance(IDLE_HINT_SELECTED_DELAY_MS / 1000 - 0.1);
-    expect(game.snapshot.locatePulseRow).toBe(-1); // 未达 4.5s
-    h.advance(0.3); // 越过 4.5s
+    h.advance(LOCATE_FIRST_SELECT_MS / 1000 - 0.1);
+    expect(game.snapshot.locatePulseRow).toBe(-1); // 未达 2s 首拍
+    h.advance(0.3); // 越过 2s 首拍
     expect([game.snapshot.locatePulseRow, game.snapshot.locatePulseCol]).toEqual([0, 0]);
     expect(game.snapshot.locatePulseProgress).toBeGreaterThan(0);
     expect(h.audio.played).not.toContain(AUDIO_CLIP_UI_TAP); // 不发声
@@ -346,15 +347,19 @@ describe('WXG-T-1205 · spec §6-4：选中态 4.5s 单次定位脉冲', () => {
     h.advance(1.5); // 驻留到点自然归零（总计 1900ms）
     expect(game.snapshot.locatePulseRow).toBe(-1);
     expect(game.snapshot.locateHoldProgress).toBe(0);
-    h.advance(5.0); // 保持静止 ⇒ 不重复触发
+    h.advance(0.6); // 静止未到 3s 重复档（首拍 2.0s 起算，重复点 5.0s）
+    expect(game.snapshot.locatePulseRow).toBe(-1);
+    h.advance(0.3); // 越过 5.0s ⇒ D2=C 重复档再次触发
+    expect([game.snapshot.locatePulseRow, game.snapshot.locatePulseCol]).toEqual([0, 0]);
+    h.advance(2.0); // 收拢 + 驻留到点归零
     expect(game.snapshot.locatePulseRow).toBe(-1);
 
     expect(game.selectTraySlot(s2)).toBe(true); // 换选 ⇒ 重新计时
-    h.advance(IDLE_HINT_SELECTED_DELAY_MS / 1000 + 0.2);
+    h.advance(LOCATE_FIRST_SELECT_MS / 1000 + 0.2);
     expect([game.snapshot.locatePulseRow, game.snapshot.locatePulseCol]).toEqual([1, 1]);
   });
 
-  it('盘面选中色静止 4.5s ⇒ 脉冲指向最近同色空格', () => {
+  it('盘面选中色静止 2s ⇒ 脉冲指向最近同色空格', () => {
     const h = mkHarness('wxgame.beads.test.fh-sc4-board');
     const game = h.game;
     fillBoardInPlace(game);
@@ -362,12 +367,12 @@ describe('WXG-T-1205 · spec §6-4：选中态 4.5s 单次定位脉冲', () => {
     expect(game.retrieveBead(0, 0)).toBe(true); // 洞 (0,0) base1
     game.grid.setBead(3, 2, 1); // 错位珠色 1 压 base3（col2）⇒ 可被 5a 选中
     expect(game.selectBoardBead(3, 2)).toBe(true);
-    h.advance(IDLE_HINT_SELECTED_DELAY_MS / 1000 + 0.2);
+    h.advance(LOCATE_FIRST_SELECT_MS / 1000 + 0.2);
     expect([game.snapshot.locatePulseRow, game.snapshot.locatePulseCol]).toEqual([0, 0]);
     expect(game.snapshot.locatePulseColorIdx).toBe(1);
   });
 
-  it('[T-Fix-02] 同色部分落子（残余锚保持）⇒ 选中停顿重新计时 4.5s 且能再次触发脉冲', () => {
+  it('[T-Fix-02] 同色部分落子（残余锚保持）⇒ 选中停顿重新计时 2s 且能再次触发脉冲', () => {
     const h = mkHarness('wxgame.beads.test.fh-sc4-fix02');
     const game = h.game;
     fillBoardInPlace(game);
@@ -383,9 +388,9 @@ describe('WXG-T-1205 · spec §6-4：选中态 4.5s 单次定位脉冲', () => {
     game.giveTrayBead(1);
     expect(game.selectTraySlot(firstTraySlotOfColor(game, 1))).toBe(true);
 
-    // 第一轮：静止 4.5s ⇒ 脉冲指向 (1,0)（两个 base1 洞中距带中心最近者：
+    // 第一轮：静止 2s ⇒ 脉冲指向 (1,0)（两个 base1 洞中距带中心最近者：
     // 行 0 位于带顶、行 1 更靠带中心；取回飞行冻结 ~0.2s ⇒ 墙钟多给 0.4s）。
-    h.advance(IDLE_HINT_SELECTED_DELAY_MS / 1000 + 0.4);
+    h.advance(LOCATE_FIRST_SELECT_MS / 1000 + 0.4);
     expect([game.snapshot.locatePulseRow, game.snapshot.locatePulseCol]).toEqual([1, 0]);
     // [WXG-T-1349] 收拢 700ms 后接 1200ms 驻留 ⇒ 读数钳 1 坐标保持，驻留到点才归零。
     h.advance(0.8);
@@ -400,8 +405,8 @@ describe('WXG-T-1205 · spec §6-4：选中态 4.5s 单次定位脉冲', () => {
     expect(game.tray.selectedSlot).toBe(firstTraySlotOfColor(game, 1)); // 残余锚仍在
     expect(game.grid.misplacedCount).toBe(1); // 只剩挡路豆 bead7（base1 未齐备 ⇒ 无光带）
 
-    // [T-Fix-02] 落子复位计时 ⇒ 推进 4.4s 不提前触发；越过 4.5s 后再次触发新脉冲。
-    h.advance(4.4);
+    // [T-Fix-02] 落子复位计时 ⇒ 推进 1.6s 不提前触发；越过 2s 首拍后再次触发新脉冲。
+    h.advance(1.6);
     expect(game.snapshot.locatePulseRow).toBe(-1); // 未提前（旧实现此处已被 fired 旗永久压制）
     // 越过 4.5s（批落 2 颗飞行冻结 ~0.3s ⇒ 轮询窗口给足余量）；脉冲 700ms 自清
     // ⇒ 逐帧捕获触发窗口，不能用一次大步进后断言（会错过自清后的静默帧）。

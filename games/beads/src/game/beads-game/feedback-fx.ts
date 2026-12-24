@@ -23,7 +23,7 @@ import { PowerupLocateFx } from './feedback-fx/powerup-locate-fx.js';
 import { AUDIO_PLACE_PENTATONIC_RATES, AUDIO_TRAY_LAND_DUAL_MIN_COUNT, AUDIO_TRAY_LAND_MIN_INTERVAL, placeCadenceForBatch, samplePentatonicRate } from '../../config/tuning/audio.js';
 import type { PowerupType } from '../../config/tuning/gameplay-powerups.js';
 import { COMBO_PULSE_MS, FILL_POP_MS, SELECT_LIFT_MS, WRONG_FX_MS } from '../../config/tuning/motion-feedback.js';
-import { BATCH_PULSE_BIG_MS, BATCH_PULSE_MED_MS, COLOR_COMPLETE_RING_MS, DESELECT_DROP_MS, ENDGAME_AUDIO_UNPLACED_MAX, IMPACT_RING_MS, LEVEL_ENTER_CURTAIN_HOLD_MS, LEVEL_ENTER_CURTAIN_MS, LEVEL_ENTER_CURTAIN_STEP_CAP_MS, LOCATE_ACTIVE_CUTOUT_END_MS, LOCATE_ACTIVE_CUTOUT_START_MS, LOCATE_ACTIVE_HOLD_START_MS, LOCATE_ACTIVE_TOTAL_MS, LOCATE_HOLD_MS, LOCATE_PULSE_MS, OPENING_TAG_MS, TIME_FLY_MS, TIMER_BOUNCE_MS, TRAY_EXPAND_MS } from '../../config/tuning/motion-flight.js';
+import { BATCH_PULSE_BIG_MS, BATCH_PULSE_MED_MS, COLOR_COMPLETE_RING_MS, DESELECT_DROP_MS, ENDGAME_AUDIO_UNPLACED_MAX, FLOW_COMBO_CRIT_TOTAL_MS, IMPACT_RING_MS, LEVEL_ENTER_CURTAIN_HOLD_MS, LEVEL_ENTER_CURTAIN_MS, LEVEL_ENTER_CURTAIN_STEP_CAP_MS, LOCATE_ACTIVE_CUTOUT_END_MS, LOCATE_ACTIVE_CUTOUT_START_MS, LOCATE_ACTIVE_HOLD_START_MS, LOCATE_ACTIVE_TOTAL_MS, LOCATE_HOLD_MS, LOCATE_PULSE_MS, OPENING_TAG_MS, TIME_FLY_MS, TIMER_BOUNCE_MS, TRAY_EXPAND_MS } from '../../config/tuning/motion-flight.js';
 import { CONFETTI_MS, DENIED_MAX_CELLS, DENIED_PRESS_MS, FOCUS_DIM_MS } from '../../config/tuning/motion-hint.js';
 import { SWEEP_MS } from '../../config/tuning/motion-solver.js';
 
@@ -107,6 +107,8 @@ export class FeedbackFx {
   /** `[WXG-T-1294]` 托盘扩容抽屉展开计时与展开前旧行数（`-1` = 空闲）。 */
   private _trayExpandElapsedMs = -1;
   private _trayExpandFromRows = 0;
+  /** `[WXG-T-1424 · #18]` 心流连击胶囊暴击弹跳 + 粒子计时（`-1` = 空闲；`armCombo` 点火）。 */
+  private _flowComboCritElapsedMs = -1;
 
   constructor(private readonly _host: FeedbackFxHost) {
     // `[WXG-T-1385]` 飞行域子模块装配（构造期一次；回调与剥离前同一实现，⛔ 子模块不反引宿主）。
@@ -211,6 +213,17 @@ export class FeedbackFx {
    * `source`：`1=active | 2=idle | 3=smart`；`kind`：`1=empty | 2=blocking | 3=misplaced`。
    */
   armLocatePulse(row: number, col: number, colorIdx: number, source = 1, kind = 1, originX = 0, originY = 0): void {
+    const curSource = this._powerupLocate.locatePulseSource;
+    const curElapsed = this._powerupLocate.locatePulseElapsedMs;
+    // `[WXG-T-1424 · D2=C]` 单一时刻只允许 1 组活跃夹心环（高优 active > idle > smart）：低优让位。
+    if (curSource > 0 && curElapsed >= 0) {
+      const curTotal = curSource === 1 ? LOCATE_ACTIVE_TOTAL_MS : LOCATE_PULSE_MS + LOCATE_HOLD_MS;
+      if (curElapsed < curTotal) {
+        const curPrio = curSource === 1 ? 3 : curSource === 3 ? 1 : 2;
+        const nextPrio = source === 1 ? 3 : source === 3 ? 1 : 2;
+        if (nextPrio < curPrio) return;
+      }
+    }
     this._powerupLocate.armLocatePulse(row, col, colorIdx, source, kind, originX, originY);
   }
 
@@ -335,6 +348,8 @@ export class FeedbackFx {
     if (!this._comboVfx || spec.tier >= this._comboVfx.spec.tier) {
       this._comboVfx = { spec, elapsedMs: 0, row, col };
     }
+    // `[WXG-T-1424 · #18]` 暴击拍（升档 / 里程碑）同步心流胶囊弹跳 + 进度条粒子。
+    this._flowComboCritElapsedMs = 0;
   }
 
   /** GAP-04 `wrong` 态起播：500ms 重启门内同格静默、跨格改调 `armDenied`（`[WXG-T-1285]`）。 */
@@ -403,6 +418,7 @@ export class FeedbackFx {
     this._powerupLocate.resetForLevel();
     this._endgameAudioOffset = 0;
     this._comboImpact.resetForLevel();
+    this._flowComboCritElapsedMs = -1;
     this._resetTransitionPolish();
   }
 
@@ -445,6 +461,10 @@ export class FeedbackFx {
     this._comboImpact._stepComboPulse(impactStepMs);
     this._comboImpact._stepTimeFlies(impactStepMs);
     this._comboImpact._stepTimerBounce(impactStepMs);
+    if (this._flowComboCritElapsedMs >= 0) {
+      this._flowComboCritElapsedMs += impactStepMs;
+      if (this._flowComboCritElapsedMs >= FLOW_COMBO_CRIT_TOTAL_MS) this._flowComboCritElapsedMs = -1;
+    }
     // `[WXG-T-1294]` 包 D2 三项呈现计时（进关卷帘 / 取消缓落 / 托盘抽屉）：到点归 -1 自清。
     if (this._curtainElapsedMs >= 0) {
       const curtainStepMs = impactStepMs < LEVEL_ENTER_CURTAIN_STEP_CAP_MS ? impactStepMs : LEVEL_ENTER_CURTAIN_STEP_CAP_MS;
@@ -683,6 +703,10 @@ export class FeedbackFx {
     s.comboPulseTier = pulseLive ? this._comboImpact.comboPulseTier : 0;
     s.comboPulseRow = pulseLive ? this._comboImpact.comboPulseRow : -1;
     s.comboPulseCol = pulseLive ? this._comboImpact.comboPulseCol : -1;
+    // `[WXG-T-1424 · #18]` 心流连击胶囊暴击弹跳 + 粒子进度（`-1` 空闲 ⇒ 0；≤3Hz 单峰）。
+    s.flowComboCritProgress = this._flowComboCritElapsedMs < 0
+      ? 0
+      : Math.min(1, this._flowComboCritElapsedMs / FLOW_COMBO_CRIT_TOTAL_MS);
     // `[WXG-T-1291]` 通用 +Xs 飞钟池：活跃槽紧凑前置，尾槽归零（静态默认帧零漂移）。
     let flyActive = 0;
     const timeFlies = this._comboImpact.timeFlies;

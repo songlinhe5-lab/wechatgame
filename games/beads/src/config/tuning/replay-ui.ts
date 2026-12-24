@@ -140,8 +140,8 @@ export const REPLAY_END_PANEL = rect(95, 420, 560, 240);
 export const REPLAY_END_PRIMARY = rect(143, 470, 220, 92);
 export const REPLAY_END_SECONDARY = rect(387, 470, 220, 92);
 
-/** 托管徽标 132×56，x∈[309,441]、y∈[1150,1206]（非按钮、零热区）。 */
-export const ASSIST_BADGE = rect(309, 1150, 132, 56);
+/** `[WXG-T-1424 · #17]` 托管徽标 180×56，x∈[285,465]、y∈[1150,1206]（9-slice 专属底图 ≥28px 字最小内容框；非按钮、零热区）。 */
+export const ASSIST_BADGE = rect(285, 1150, 180, 56);
 
 /**
  * `[WXG-T-996]` seek 提交后的静态提示「定位中…」停留时长（`ux §5` 原 `[TODO]`）。

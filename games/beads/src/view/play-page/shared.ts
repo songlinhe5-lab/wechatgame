@@ -52,6 +52,14 @@ export function ringFitSize(desired: number, lineWidth: number, gridPitch: numbe
 }
 
 /**
+ * `[WXG-T-1424 · 裁定 B 全通道环钳位]` 圆形描边环外缘钳位：`builder.circle` 的 `r` 为中线半径，
+ * 外缘 = `r + lineWidth / 2` ⇒ 与 `ringFitSize` 同一把尺（外缘 ≤ 格距/2 − 1px，邻格留 2px 槽隙）。
+ */
+export function ringFitRadius(desired: number, lineWidth: number, gridPitch: number): number {
+    return ringFitSize(desired * 2, lineWidth, gridPitch) / 2;
+}
+
+/**
  * [2026-12-20 用户裁定] 闲置提示环（双档实现，默认 `'A'`，一键切 `'B'`）：
  * - 白衬（`palette.panel`）+ 加粗 `palette.hintBlue` 主环 + 柔和呼吸（D1 退静态）。
  * - `'B'` 档额外叠一圈单向淡出外扩脉冲框（≤3Hz，零分配）。

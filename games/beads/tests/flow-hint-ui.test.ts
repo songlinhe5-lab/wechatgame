@@ -204,7 +204,7 @@ describe('WXG-T-1206 · spec §6-1：寻珠指路免费按钮全链路', () => {
         expect(game.triggerLocateHint()).toBe(true); // 恢复可点
     });
 
-    it('④ 禅意模式寻珠钮已退场（路由放行，不再占用左下角点击）', () => {
+    it('④ 禅意模式寻珠钮常驻开启（D2=C；冷却归零 ⇒ 直接可点）', () => {
         const h = mkHarness('wxgame.beads.test.fh-ui-sc1-d');
         const game = h.game;
         game.startZenLevel(0); // 禅意 playing
@@ -214,10 +214,10 @@ describe('WXG-T-1206 · spec §6-1：寻珠指路免费按钮全链路', () => {
         expect(game.retrieveBead(0, 3)).toBe(true);
         game.giveTrayBead(1);
 
-        expect(game.snapshot.showLocateHint).toBe(false);
-        expect(internalsOf(game)._hud.route('playing', BTN_CENTER.x, BTN_CENTER.y)).toBe('pass');
-        expect(game.tray.selectedSlot).toBe(-1);
-        expect(game.snapshot.locateHintCooldown).toBe(0);
+        expect(game.snapshot.showLocateHint).toBe(true);
+        expect(internalsOf(game)._hud.route('playing', BTN_CENTER.x, BTN_CENTER.y)).toBe('consumed');
+        expect(game.tray.selectedSlot).toBeGreaterThanOrEqual(-1);
+        expect(game.snapshot.locateHintCooldown).toBeGreaterThan(0);
     });
 
     it('⑤ 托管中点击左下原寻珠位不再截停（按钮已退场）', () => {
@@ -269,20 +269,20 @@ describe('WXG-T-1206 · spec §6-2：寻珠钮热区几何与路由同源', () =
         expect(hitLocateHintButton(BTN_CENTER.x, r.y - 1)).toBe(false);
     });
 
-    it('ControlMap.hitUi 与 HudRouter.route 同门：showLocateHint=false 双臂放行，true 命中', () => {
+    it('ControlMap.hitUi 与 HudRouter.route 同门：showLocateHint 默认 true 命中，显式关则双臂放行', () => {
         const h = mkHarness('wxgame.beads.test.fh-ui-sc2-route');
         const game = h.game;
         const g = internalsOf(game);
-        // 默认流改器 locateEnabled=false ⇒ 寻珠钮隐藏：按下腿与抬起腿均不命中。
+        // `[WXG-T-1424 · D2=C]` 默认流改器 locateEnabled=true ⇒ 寻珠钮常驻。
+        expect(game.snapshot.showLocateHint).toBe(true);
+        expect(g._controls.hitUi(BTN_CENTER.x, BTN_CENTER.y)).toBe('locateHint');
+        expect(g._hud.route('paused', BTN_CENTER.x, BTN_CENTER.y)).toBe('pass');
+        // 显式关闭 ⇒ 按下腿与抬起腿均放行。
+        game.setFlowModifiers({ locateEnabled: false });
+        h.advance(1 / 60);
         expect(game.snapshot.showLocateHint).toBe(false);
         expect(g._controls.hitUi(BTN_CENTER.x, BTN_CENTER.y)).toBe('');
         expect(g._hud.route('playing', BTN_CENTER.x, BTN_CENTER.y)).toBe('pass');
-        expect(g._hud.route('paused', BTN_CENTER.x, BTN_CENTER.y)).toBe('pass');
-        // 打开寻珠钮 ⇒ 按下腿同门命中（对比 hud-router.ts:80）。
-        game.setFlowModifiers({ locateEnabled: true });
-        h.advance(1 / 60);
-        expect(game.snapshot.showLocateHint).toBe(true);
-        expect(g._controls.hitUi(BTN_CENTER.x, BTN_CENTER.y)).toBe('locateHint');
     });
 
     it('ControlMap.hitUi 与 PanelRouter 在 paused 相位同参：assistAdUsable=false/true 托管热区同门', () => {

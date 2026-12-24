@@ -359,6 +359,12 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     [MENU_TEXTURES.powerupCard9s]: { path: 'detail/ui_powerup_card_9s' },
     [MENU_TEXTURES.hudTimerWood]: { path: 'detail/ui_hud_timer_wood' },
     [MENU_TEXTURES.hudTimerUrgent]: { path: 'detail/ui_hud_timer_urgent' },
+    // `[WXG-T-1424 · Wave2 9-slice]` 提示体系四件（投放件 = `textures/play_*_9s.png` / `ui_locked_capsule_9s.png`；
+    // `.meta` 已由编辑器 asset-db 签发随单入库，缺图 / 未就绪时走程序化降级腿）。
+    [MENU_TEXTURES.hintBubble9s]: { path: 'play_hint_bubble_9s' },
+    [MENU_TEXTURES.openingTag9s]: { path: 'play_opening_tag_9s' },
+    [MENU_TEXTURES.assistBadge9s]: { path: 'play_assist_badge_9s' },
+    [MENU_TEXTURES.lockedCapsule9s]: { path: 'ui_locked_capsule_9s' },
 
     // `[2026-11-21]` v2 结算整张木牌 + 金星入包（sharp 调色板量化，`.meta` 由编辑器 asset-db 签发）。
     // 配套投放金星：木牌挂容器 `BlitLayerUI`，程序化五角星（`Graphics`）会被整片不透明木牌盖住。

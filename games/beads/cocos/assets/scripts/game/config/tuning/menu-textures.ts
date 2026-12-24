@@ -131,6 +131,15 @@ export const MENU_TEXTURES = {
   powerupCard9s: 'bitmap__ui_powerup_card_9s',
   hudTimerWood: 'bitmap__ui_hud_timer_wood',
   hudTimerUrgent: 'bitmap__ui_hud_timer_urgent',
+  /**
+   * `[WXG-T-1424 · Wave2 9-slice 提示切图]` `final/assets/play|menu/` 四件：
+   * #13 局内引导泡 / #14 开局小标 / #17 托管中徽标 / #29-#30 锁定胶囊。
+   * 端帽（源纹 px）= inset×2：`72×48 / 64×40 / 60×36 / 60×36`；缺 Cocos `.meta` ⇒ 程序化降级腿。
+   */
+  hintBubble9s: 'bitmap__play_hint_bubble_9s',
+  openingTag9s: 'bitmap__play_opening_tag_9s',
+  assistBadge9s: 'bitmap__play_assist_badge_9s',
+  lockedCapsule9s: 'bitmap__ui_locked_capsule_9s',
 } as const;
 
 /**
