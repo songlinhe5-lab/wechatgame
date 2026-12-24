@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "nextId": 271,
+  "nextId": 273,
   "thresholds": {
     "archiveIdleDays": 90,
     "archiveMaxAccess": 1,
@@ -4557,6 +4557,40 @@
       "archivedDate": null,
       "archiveReason": null,
       "reactivatedDate": null
+    },
+    {
+      "id": "K-271",
+      "state": "active",
+      "file": "knowledge/lessons/toolchain-gate.md",
+      "category": "工具链门禁",
+      "title": "R-1 同级切片隔离的新边合规通道只有三条改引路，⛔ 动 `legacySiblingEdges` 是本末倒置",
+      "contentHash": "c076a922a06b28b22e517da2ff62c0446a2017e254c001a129be6b803c950e9b",
+      "sourceTask": "WXG-T-1413",
+      "addedDate": "2026-12-24",
+      "lastAccess": "2026-12-24",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
+    },
+    {
+      "id": "K-272",
+      "state": "active",
+      "file": "knowledge/lessons/process.md",
+      "category": "流程",
+      "title": "编译期引用锚重算用「整删→TS6133 报错回升法」机械取最小集，⛔ 逐名人工判读点",
+      "contentHash": "796f387f94b15959579558e16037ffd9bcbf095258efb07bdd448e9fc7acf198",
+      "sourceTask": "WXG-T-1413",
+      "addedDate": "2026-12-24",
+      "lastAccess": "2026-12-24",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
     }
   ],
   "events": [
@@ -7304,6 +7338,16 @@
       "kind": "added",
       "ids": [
         "K-270"
+      ],
+      "note": null
+    },
+    {
+      "date": "2026-12-24",
+      "taskId": "WXG-T-1413",
+      "kind": "added",
+      "ids": [
+        "K-271",
+        "K-272"
       ],
       "note": null
     }

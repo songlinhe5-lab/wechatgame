@@ -381,4 +381,6 @@
 | K-268 | 引擎Cocos | engine-cocos | 长驻离屏画布复用格未清像素 ⇒ source-over 透出旧图（图集溢出自愈后串色） | WXG-T-1316 | 2026-12-15 | 0 | active |
 | K-269 | 引擎Cocos构建 | engine-cocos-build | `check:cocos-mask` 长期红项多半只是「产物陈旧」，一条非沙箱 CLI 重构建即清——⛔ 别按「本机无编辑器」登记成不可修 | WXG-T-1363 | 2026-12-22 | 0 | active |
 | K-270 | 测试变更 | testing-change | 云端多文档回灌下的派生投影，每条回调腿必须各自重算；只有「单腿夹具」能把这种漏刷钉成会红的判据 | WXG-T-1364 | 2026-12-22 | 0 | active |
+| K-271 | 工具链门禁 | toolchain-gate | R-1 同级切片隔离的新边合规通道只有三条改引路，⛔ 动 `legacySiblingEdges` 是本末倒置 | WXG-T-1413 | 2026-12-24 | 0 | active |
+| K-272 | 流程 | process | 编译期引用锚重算用「整删→TS6133 报错回升法」机械取最小集，⛔ 逐名人工判读点 | WXG-T-1413 | 2026-12-24 | 0 | active |
 <!-- kb:active:end -->

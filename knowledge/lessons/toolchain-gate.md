@@ -51,3 +51,8 @@
   根因：`selftests.mjs::guardCoverage()` 只枚举两类线索——`package.json` 里以 `:selftest` 结尾的脚本名、`tools/scripts/*-selftest.sh` 文件名；**脚本内的 `--selftest` 选项不在枚举面**。⇒ BD-39 那一族「有门、但没人跑自测」在 `*.mjs` 上换了形态复现（`.sh` 形态反被守得住，因为它有文件名线索）。
   规避/做法：① 新写 `*.mjs --selftest` 时**同批**补 package.json 入口 + `TIERS` 档位项，两者名字须一字不差（守卫按脚本名比对）；② 盘点未挂档的自测用差集而非印象：`grep -l "selftest" tools/scripts/*.mjs` 减去 package.json `*:selftest` 指向的脚本 —— 本仓实测三件命中：`check-secrets.mjs`（本单已挂档）、`build-mcp-configs.mjs`、`check-plugin-anchor.mjs`（后两件于 WXG-T-416 挂档；同批给 `guardCoverage()` 补了第三类线索——脚本内 `--selftest` 模式，含 `<名>-selftest.sh` 包装器认领——差集从此由机制归零）。
   判例引用：K-025（豁免一旦存在，真实问题会被一起放过）、K-036（短路后的 ✅ 不构成证据）、K-168（同一问题换第二条口径）；正本 `production/TASKS-DETAIL.md` `## WXG-T-415` §2/§4。
+
+- **[工具链门禁][K-271] R-1 同级切片隔离的新边合规通道只有三条改引路，⛔ 动 `legacySiblingEdges` 是本末倒置**（来源 WXG-T-1413 / commit `fe258ea16`，2026-12-24）
+  现象：F5c 从宿主迁出 snapshot/run-flow 方法体时，`check:arch` 一次报出三条 R-1-slice-isolation 新边 FAIL（如 snapshot-ops → effects-dispatch）；而豁免面只有 ① registry.ts/index.ts 聚合入口 ② types.ts 共享叶 ③ `legacySiblingEdges`（存量登记，只减不增），`import type` 边合法不计。
+  根因：`BEADS_SLICE_DIRS` 受保护目录内**同级 runtime 互引即新边**（`check-architecture.mjs` 判据：`protectedDir ∧ 同目录 ∧ !typeOnly`）；重构把本来经宿主中转的调用改成切片直连，边就长在受保护目录内部；宿主自身（dir=`game`）不在同级限制内，可自由引 `beads-game/*`。
+  规避/做法：新边按代价升序选路——① 小函数体内联回宿主（两行级最优，如 `_syncSnapshot`）；② 被引类并入既有协调器父类文件（不新建独立文件即不产生新边，前提是协调器在本单允许面内，如 ProgressiveControlMap 并入 control-map.ts）；③ 经宿主窄接口成员中转（ops 接口声明一个宿主 public 方法一行调真源，如 `_hapticKindFor`，适合函数体留 ops 的场景）；④ 改 `import type` 仅适用于类型边。⛔ 不得为过门往 `legacySiblingEdges` 写新边或改门判定；同批宿主可见性须允许新增 public（§3.1 只锁既有公共面）。同族 K-025（豁免通道精神）、K-183（开工先基线复测）。
