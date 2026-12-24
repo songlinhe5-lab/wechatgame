@@ -347,7 +347,8 @@ describe('WXG-T-1424 · D2=C / spec §6-4：选中态 2s 首拍 + 3s 重复定�
     h.advance(1.5); // 驻留到点自然归零（总计 1900ms）
     expect(game.snapshot.locatePulseRow).toBe(-1);
     expect(game.snapshot.locateHoldProgress).toBe(0);
-    h.advance(0.6); // 静止未到 3s 重复档（首拍 2.0s 起算，重复点 5.0s）
+    const repeatS = LOCATE_SELECTED_REPEAT_MS / 1000;
+    h.advance(repeatS - 2.4); // 静止未到 3s 重复档（首拍 2.0s 起算，重复点 5.0s）
     expect(game.snapshot.locatePulseRow).toBe(-1);
     h.advance(0.3); // 越过 5.0s ⇒ D2=C 重复档再次触发
     expect([game.snapshot.locatePulseRow, game.snapshot.locatePulseCol]).toEqual([0, 0]);

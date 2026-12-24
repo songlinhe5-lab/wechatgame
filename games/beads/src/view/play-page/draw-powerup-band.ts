@@ -17,9 +17,7 @@ import { SWEEP_LAYER_COUNT, brushStreamlinePointInto, ironPowerupEnvelopeInto, s
 import { arcPoints, starPoints, starPointsInto } from '../shape-utils.js';
 import { UI_FONT, bodyFont } from '../ui-theme.js';
 import { boardCenterX, boardCenterY, clipXmY, drawWoodFrame9s, flightTrayLayoutFor, ringFitSize } from './shared.js';
-
-/** `[WXG-T-1424 · 裁定 B]` 道具演出柔金环线宽（设计 px；环尺寸经 `ringFitSize` 按格距钳位）。 */
-const POWERUP_FX_RING_LINEWIDTH = 3;
+const POWERUP_FX_RING_LINEWIDTH = 3; // [WXG-T-1424 · 裁定 B] 道具演出柔金环线宽（环尺寸经 ringFitSize 钳位）
 
 // #region iron-sweep-scratch 烫熨扫光顶点缓存
 // ───────────── 烫熨扫光带 / 星屑顶点 scratch（WXG-T-1164）─────────────────────

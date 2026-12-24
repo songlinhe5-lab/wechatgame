@@ -257,7 +257,7 @@ const FLOW_TOAST_POINTS_FONT_SIZE = 20;
 /** `[WXG-T-1291]` 暖木飘字光晕叠层 α（Lv3 2 层 / Lv4 3 层 = 0.18 / 0.11 / 0.06）。 */
 const FLOW_TOAST_LV3_HALO_ALPHAS = [0.16, 0.09] as const;
 const FLOW_TOAST_LV4_HALO_ALPHAS = [0.18, 0.11, 0.06] as const;
-/** `[WXG-T-1291]` 飞钟微牌与随行微星规格（design px）；`[WXG-T-1424 · #16]` 微牌 46×26 → 76×42，字号 18 → 28px。 */
+/** `[WXG-T-1291]` 飞钟微牌规格：76×42 / 28px。 */
 const TIME_FLY_PLATE_W = 76;
 const TIME_FLY_PLATE_H = 42;
 const TIME_FLY_LABEL_FONT = 'bold 28px sans-serif';

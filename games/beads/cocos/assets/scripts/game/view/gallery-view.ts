@@ -35,7 +35,6 @@ import { STAR_LABELS, isPressed } from './meta-widgets';
 import { drawShopCat, drawWoodActionButton, drawWoodContentFrame, drawWoodDualTabs, drawWoodPager, TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT } from './wood-controls';
 import { UI_FONT } from './ui-theme';
 import { drawApprenticeStudyLeg, drawL09StampsTransitionBubble } from './progressive-ui';
-
 export const GALLERY_TITLE = '拼豆展厅';
 export const GALLERY_CARD_TITLE = '完成纪念卡';
 
@@ -48,7 +47,6 @@ const GOLD_ACCENT = WOOD_CONTROL_INK.goldAccent;
 const WARM_CREAM_SUB = WOOD_CONTROL_INK.warmCreamSub;
 const EMPTY_CELL_TEXT = withAlpha(WOOD_CONTROL_INK.warmCreamSub, 0.65);
 const EMPTY_SLOT_STROKE = withAlpha(WOOD_CONTROL_INK.walnutInsetBorder, 0.5);
-/** `[WXG-T-1424 · #29/#30]` 锁定材质胶囊 9-slice（`ui_locked_capsule_9s@2x.png` inset 30/18 ⇒ 源端帽 60/36）。 */
 const LOCKED_CAPSULE_SLICE = nineSliceFx(60, 36);
 const SEAL_FALLBACK_OUTER = withAlpha(WOOD_CONTROL_INK.goldAccent, 0.9);
 const SEAL_FALLBACK_INNER = withAlpha(WOOD_CONTROL_INK.dangerText, 0.85);
@@ -507,7 +505,6 @@ function drawCardContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
     const visualH = frameLen(geo, st.visualH);
     const visualY = frameY(geo, b.y + (b.h - st.visualH) / 2);
     const pillRadius = frameLen(geo, st.visualRadius);
-    // [WXG-T-1246] 材质胶囊木质三档（spec §3.3-2）：选中 = 琥珀底 + 暖金描边；未选已拥有 = 胡桃凹槽；未解锁 = 凹槽弱化档。
     if (selected) {
       builder.rect(x, visualY, w, visualH, {
         fill: WOOD_CONTROL_INK.amberTabTop,
@@ -523,10 +520,8 @@ function drawCardContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
         radius: pillRadius,
       });
     } else if (menuBitmapReady(MENU_TEXTURES.lockedCapsule9s)) {
-      // `[WXG-T-1424 · #29/#30]` 锁定/未收藏胶囊：深胡桃底 + 金边 9-slice 切图（`#FFFAED` 字 >11:1）。
       builder.blit(MENU_TEXTURES.lockedCapsule9s, x, visualY, w, visualH, { fx: LOCKED_CAPSULE_SLICE });
     } else {
-      // 降级腿（缺 `.meta` / 纹理未就绪）：同语义深胡桃底 + 金边（替代旧 65% α 凹槽，对比度修复）。
       builder.rect(x, visualY, w, visualH, {
         fill: WOOD_TOAST_INK.bgMid,
         stroke: WOOD_TOAST_INK.borderDefault,

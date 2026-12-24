@@ -12,15 +12,17 @@ import { nineSliceFx, type RenderModelBuilder } from '../../../framework/index';
 import { BEAD_CELL } from '../../config/tuning/board-grid';
 import { TOUCH_MIN, trayLayout } from '../../config/tuning/board-tray';
 import { HOURGLASS_THAW_WARN_S } from '../../config/tuning/gameplay-powerups';
-import { DESIGN_H } from '../../config/tuning/layout';
+import { DESIGN_H, DESIGN_W } from '../../config/tuning/layout';
 import { GEAR_HOLE_R, GEAR_HUB_R, GEAR_TEETH, GEAR_TEETH_R0, GEAR_TEETH_R1, GEAR_TEETH_W, TIMER_CAPSULE } from '../../config/tuning/menu-shop-cat';
 import { MENU_PLACEMENT } from '../../config/tuning/menu-showcase';
 import { SELECT_LIFT_ANGLE } from '../../config/tuning/motion-feedback';
-import { FLIGHT_KIND_BOARD_TO_TRAY, FLIGHT_POOL_MAX, FLOW_FEVER_RIM_PERIOD_MS } from '../../config/tuning/motion-flight';
+import { FLIGHT_KIND_BOARD_TO_TRAY, FLIGHT_POOL_MAX, FLOW_COMBO_CRIT_BOUNCE_MS, FLOW_COMBO_CRIT_PARTICLE_BASE_RAD, FLOW_COMBO_CRIT_PARTICLE_COUNT, FLOW_COMBO_CRIT_PARTICLE_R0_PX, FLOW_COMBO_CRIT_PARTICLE_R1_PX, FLOW_COMBO_CRIT_PARTICLE_REACH_PX, FLOW_COMBO_CRIT_PARTICLE_SPREAD_DEG, FLOW_COMBO_CRIT_REDUCE_HIGHLIGHT_MS, FLOW_COMBO_CRIT_SCALE_MAX, FLOW_COMBO_CRIT_TOTAL_MS, FLOW_FEVER_RIM_PERIOD_MS } from '../../config/tuning/motion-flight';
+import { DIALOG_CONTENT_TEXTURES } from '../../config/tuning/dialog';
 import { HINT_PULSE_MS, HINT_STYLE_TIER, IDLE_HINT_STYLES, type HintStyleTier } from '../../config/tuning/motion-hint';
 
 import type { BeadsSnapshot } from '../../game/state';
 import { drawLiftBeadShadow, drawStateRing, type FillPopEnvelope } from '../bead-render';
+import { menuBitmapReady } from '../bitmap-ready';
 import { withAlpha, type BeadInks, type BeadsPalette } from '../palette';
 import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../config/wood-palette';
 export const PLAN_D_URGENT_GLOW = PLAY_PLAN_D_TOKENS.urgentGlow;
@@ -335,3 +337,136 @@ export const flightPopScratch: FillPopEnvelope = {
   shadowAlpha: 0,
   shadowDy: 0,
 };
+
+/** `[WXG-T-1291 · spec §3.5-2]` 暖木心流胶囊几何（188×34，锚在闹钟胶囊正下方 10px 净空）。 */
+const FLOW_CAPSULE_W = 188;
+const FLOW_CAPSULE_H = 34;
+const FLOW_CAPSULE_GAP = 10;
+const FLOW_CAPSULE_BADGE_W = 54;
+const FLOW_CAPSULE_BAR_H = 5;
+const FLOW_CAPSULE_FONT = 'bold 18px sans-serif';
+const FLOW_CAPSULE_BADGE_FONT = 'bold 17px sans-serif';
+const FLOW_CAPSULE_FONT_CRIT = 'bold 21px sans-serif';
+const FLOW_CAPSULE_BADGE_FONT_CRIT = 'bold 20px sans-serif';
+const FLOW_CAPSULE_BADGE_TEXT_X_OFFSET = 12;
+/** `[WXG-T-1424 · #18]` 暴击暖金粒子模块级定长池（`x,y` 交错；⚠ 立即消费，热路径零分配）。 */
+const _critParticleXY = new Float32Array(FLOW_COMBO_CRIT_PARTICLE_COUNT * 2);
+const CRIT_SPREAD_RAD = (FLOW_COMBO_CRIT_PARTICLE_SPREAD_DEG * Math.PI) / 180;
+
+/**
+ * `[WXG-T-1291 · spec §3.5-2]` 暖木心流胶囊：暗胡桃木底 + 锻金描边 + 左侧倍率徽标
+ * （×1.5 / ×2.5 / ×4 / ×5）+ 右侧「连击 ×N」+ 底部 5px 实时收缩熔金进度条。
+ * `[WXG-T-1424 · #18]` 暴击增量动效：`scale 1.00→1.18→1.00`（180ms 单峰）+ 进度条头
+ * ±35° 喷 8 枚暖金粒子（360ms，模块级 `Float32Array` 池零分配）；`reduceMotion` 走静态
+ * 瞬跳描边高亮 200ms（不弹跳不喷粒）。`flowComboCritProgress = 0` 时几何与旧版逐字节一致。
+ * 仅 `mode === 'normal' && flowComboTier >= 1 && flowComboWindowRatio > 0` 绘制，
+ * 其余（静态默认帧 / 冲刺 / 禅意 / 每日）**零图元**；`reduceMotion` 静态无闪动。
+ */
+export function drawFlowComboCapsule(builder: RenderModelBuilder, snap: BeadsSnapshot, timerCy: number): void {
+    if (snap.mode !== 'normal' || snap.flowComboTier < 1 || snap.flowComboWindowRatio <= 0) return;
+    const ratio = Math.max(0, Math.min(1, snap.flowComboWindowRatio));
+    const critP = snap.flowComboCritProgress > 0 && snap.flowComboCritProgress < 1 ? snap.flowComboCritProgress : 0;
+    const critElapsedMs = critP * FLOW_COMBO_CRIT_TOTAL_MS;
+    let cs = 1;
+    let critFlash = false;
+    if (critP > 0) {
+        if (snap.reduceMotion) {
+            critFlash = critElapsedMs < FLOW_COMBO_CRIT_REDUCE_HIGHLIGHT_MS;
+        } else if (critElapsedMs < FLOW_COMBO_CRIT_BOUNCE_MS) {
+            cs = 1 + (FLOW_COMBO_CRIT_SCALE_MAX - 1) * Math.sin((Math.PI * critElapsedMs) / FLOW_COMBO_CRIT_BOUNCE_MS);
+        }
+    }
+    const critFont = cs > 1.09;
+    const x0 = DESIGN_W / 2 - FLOW_CAPSULE_W / 2;
+    const y0 = timerCy - TIMER_CAPSULE.h / 2 - FLOW_CAPSULE_GAP - FLOW_CAPSULE_H;
+    const cy0 = y0 + FLOW_CAPSULE_H / 2;
+    const w = FLOW_CAPSULE_W * cs;
+    const h = FLOW_CAPSULE_H * cs;
+    const x = cs === 1 ? x0 : DESIGN_W / 2 - w / 2;
+    const y = cs === 1 ? y0 : cy0 - h / 2;
+    const cy = cy0;
+    // 暗胡桃木底 + 锻金描边（`[WXG-T-1291 · spec §3.5-8]` K-253 双腿：Lv1–Lv2 暖木 9-slice /
+    // Lv3–Lv4 锻金 9-slice；缺图走程序化暗胡桃木圆角）。
+    const capsuleTex = snap.flowComboTier >= 3
+        ? DIALOG_CONTENT_TEXTURES.comboPlaqueGold
+        : DIALOG_CONTENT_TEXTURES.comboPlaqueWood;
+    if (menuBitmapReady(capsuleTex)) {
+        builder.blit(capsuleTex, x, y, w, h, {
+            fx: snap.flowComboTier >= 3 ? FLOW_PLAQUE_GOLD_SLICE : FLOW_PLAQUE_WOOD_SLICE,
+        });
+    } else {
+        builder.rect(x, y, w, h, {
+            fill: withAlpha(WOOD_CONTROL_INK.walnutInset, 0.94),
+            stroke: WOOD_CONTROL_INK.goldAccent,
+            lineWidth: 2,
+            radius: h / 2,
+        });
+    }
+    // 左侧倍率徽标（×1.5 / ×2.5 / ×4 / ×5，零字符串分配查档）。
+    const badgeX = x + 7 * cs;
+    const badgeY = y + (h - 22 * cs) / 2;
+    builder.rect(badgeX, badgeY, FLOW_CAPSULE_BADGE_W * cs, 22 * cs, {
+        fill: WOOD_CONTROL_INK.confirmBg,
+        stroke: WOOD_CONTROL_INK.amberTabBorder,
+        lineWidth: 1.5,
+        radius: 11 * cs,
+    });
+    const mult = snap.flowComboMultiplier;
+    const multLabel = mult >= 5 ? '×5' : mult >= 4 ? '×4' : mult >= 2.5 ? '×2.5' : '×1.5';
+    builder.text(badgeX + (FLOW_CAPSULE_BADGE_W * cs) / 2, cy, multLabel, {
+        fill: WOOD_CONTROL_INK.goldAccent,
+        font: critFont ? FLOW_CAPSULE_BADGE_FONT_CRIT : FLOW_CAPSULE_BADGE_FONT,
+        align: 'center',
+        baseline: 'middle',
+    });
+    // 右侧「连击 ×N」。
+    builder.text(x + w - FLOW_CAPSULE_BADGE_TEXT_X_OFFSET * cs, cy + cs, `连击 ×${snap.flowComboStreak}`, {
+        fill: WOOD_CONTROL_INK.contentText,
+        font: critFont ? FLOW_CAPSULE_FONT_CRIT : FLOW_CAPSULE_FONT,
+        align: 'right',
+        baseline: 'middle',
+    });
+    // 底部 5px 实时收缩熔金进度条（reduceMotion 静态同终值）。
+    const trackW = w - 20 * cs;
+    const trackX = x + 10 * cs;
+    const trackY = y + 4 * cs;
+    const barH = FLOW_CAPSULE_BAR_H * cs;
+    builder.rect(trackX, trackY, trackW, barH, {
+        fill: withAlpha(WOOD_CONTROL_INK.walnutInsetBorder, 0.45),
+        radius: barH / 2,
+    });
+    const fillW = trackW * ratio;
+    if (fillW > 0) {
+        builder.rect(trackX, trackY, fillW, barH, {
+            fill: WOOD_CONTROL_INK.goldAccent,
+            radius: barH / 2,
+        });
+    }
+    if (critFlash) {
+        // reduceMotion 静态瞬跳高亮：零位移零缩放，只叠外描边 200ms。
+        builder.rect(x, y, w, h, {
+            stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.9),
+            lineWidth: 3,
+            radius: h / 2,
+        });
+    } else if (critP > 0 && !snap.reduceMotion) {
+        // 进度条头沿 ±35° 扇形喷 8 枚暖金粒子（360ms ease-out；池写后立即消费 ⇒ 零分配）。
+        const ease = 1 - (1 - critP) * (1 - critP);
+        const headX = trackX + fillW;
+        const headY = trackY + barH / 2;
+        for (let i = 0; i < FLOW_COMBO_CRIT_PARTICLE_COUNT; i += 1) {
+            const f = (i / (FLOW_COMBO_CRIT_PARTICLE_COUNT - 1)) * 2 - 1;
+            const ang = FLOW_COMBO_CRIT_PARTICLE_BASE_RAD + f * CRIT_SPREAD_RAD;
+            const dist = FLOW_COMBO_CRIT_PARTICLE_REACH_PX * ((i & 1) === 0 ? 1 : 0.72) * ease;
+            _critParticleXY[i * 2] = headX + Math.cos(ang) * dist;
+            _critParticleXY[i * 2 + 1] = headY + Math.sin(ang) * dist;
+        }
+        const a = 1 - critP;
+        const pr = FLOW_COMBO_CRIT_PARTICLE_R0_PX + (FLOW_COMBO_CRIT_PARTICLE_R1_PX - FLOW_COMBO_CRIT_PARTICLE_R0_PX) * critP;
+        for (let i = 0; i < FLOW_COMBO_CRIT_PARTICLE_COUNT; i += 1) {
+            builder.circle(_critParticleXY[i * 2]!, _critParticleXY[i * 2 + 1]!, pr, {
+                fill: withAlpha(i % 3 === 0 ? WOOD_CONTROL_INK.contentText : WOOD_CONTROL_INK.goldAccent, a),
+            });
+        }
+    }
+}

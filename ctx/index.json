@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "e1c6588bfbc2cb31aaef22cc152df33b3082c8743038880ed596ee9a44e472ef",
+      "sha256": "7e1c3b259a2f965e5ae3c6831274eabf0b1548695b9a4651a370786b0fc6ab27",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 694765 18077 normal",
+          "summary": "1 production/TASKS-DETAIL.md 695619 18091 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "c44c79adf4686336f6d12ac6decdfd9ee6da18b57f9bebaa3dde43caa7afe9f0",
+      "sha256": "97509c5af0123240b04a36ba07ca460fc1e06ab8a8b979f300806e70bc12194b",
       "tier": "normal",
       "sections": [
         {
@@ -849,7 +849,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 698 行 / 221245 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 698 行 / 221373 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 18077 行 / 694765 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 18091 行 / 695619 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
-          "tokens": 127,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18078 · §WXG-T-1415=17991+8 · §WXG-T",
+          "tokens": 128,
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18092 · §WXG-T-1415=17991+8 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84347,17 +84347,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 694765,
-      "lines": 18077,
-      "sha256": "b6ddd8b929c921f306dd0eff7e3a5609372f04c664483313a2798f0adec5fe39",
+      "tokens": 695619,
+      "lines": 18091,
+      "sha256": "74ad4533b74f7d62db7dd7026bb098942b322c1695848efd960c3b556bfe98db",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18078,
-          "tokens": 694748,
+          "endLine": 18092,
+          "tokens": 695602,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -106785,18 +106785,20 @@
           "anchor": "§WXG-T-1424",
           "level": 2,
           "startLine": 18065,
-          "endLine": 18070,
-          "tokens": 291,
-          "summary": "状态：🔄 进行中（2026-12-24）",
+          "endLine": 18084,
+          "tokens": 1145,
+          "summary": "状态：✅ 完成（2026-12-24 · 用户授权 CodeBuddy 全量 Wave 2 落码并提交）",
           "keywords": [
-            "WXG"
+            "WXG",
+            "CodeBuddy",
+            "Wave"
           ]
         },
         {
           "anchor": "§WXG-T-1426",
           "level": 2,
-          "startLine": 18071,
-          "endLine": 18078,
+          "startLine": 18085,
+          "endLine": 18092,
           "tokens": 716,
           "summary": "状态：✅ 完成（2026-12-25 · 用户令「在设置面板里增加一个重置游戏的按钮，让所有状态清零，从头再来」；三问拍",
           "keywords": [
@@ -106807,9 +106809,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 221245,
+      "tokens": 221373,
       "lines": 698,
-      "sha256": "6c2c303507326052c4b0549b0efdd3ea4bba6cff3e55a96851fe271da4628c82",
+      "sha256": "9c9042acbfb3693d1bdf1082ad5928ccd6c0db78333c8678f2713f256d04b9bb",
       "tier": "hot",
       "sections": [
         {
@@ -106817,7 +106819,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 699,
-          "tokens": 221236,
+          "tokens": 221364,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",

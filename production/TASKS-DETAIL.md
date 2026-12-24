@@ -18064,9 +18064,23 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1424
 
-- **状态**：🔄 进行中（2026-12-24）
+- **状态**：✅ 完成（2026-12-24 · 用户授权 CodeBuddy 全量 Wave 2 落码并提交）
 - **目标与范围**：承接 `WXG-T-1423` 设计交付（`games/beads/design/art/specs/hint-feedback-art-spec.md`、`games/beads/design/ux/hint-feedback-ux-spec.md`）与确认清单(1) 17 opt：D1=B 挡路豆纯动效、定位环家族重设计 + 裁定 B 全通道环钳位、#11/#12 9-slice 气泡/开局小标动态宽 28px、#13 连击木牌排版、#15 托管徽标 9-slice + 轮廓 + 点击解除、#16 心流胶囊尺寸、#21 相位横幅重设计、#22 猫爪箭头、#27/#28 锁定胶囊与展厅提示、#30 结算重排、Toast 动态时长公式与 D2=C 触发频率；测试、金样/封箱重抓、`framework:sync`、§12 登记。
-- **环境限制**：4 张新 9-slice PNG（`play_hint_bubble_9s/play_opening_tag_9s/play_assist_badge_9s/ui_locked_capsule_9s`）的 Cocos `.meta` 需编辑器导入（无编辑器不伪造），harness 先接、Cocos 缺图走降级腿并在交付说明标注解除条件。
+- **完成交付（代码 `900de516c` · 金样与 §12 `1d7e9907b`）**：
+  - D1=B 挡板豆 `overlays-locate.ts` 5 帧纯动效（去胶囊文字）；
+  - 裁定 B 全通道环钳位：`shared.ts::ringFitRadius` + `overlays-locate.ts` / `cell-filled-render.ts` / `cell-empty-locked.ts` / `draw-powerup-band.ts`，外缘恒 ≤ `gridPitch/2 − 1px`；
+  - #13/#14 `locate-vfx.ts` 引导泡 + `draw-hud.ts` 开局小标 9-slice 动态宽（min/max、≥28px 字号、超宽省略、缺图程序化降级腿）；
+  - #16 `draw-combo-vfx.ts` 时间飞字 76×42 / 28px / `TIME_FLY_MS=900` + 计时器弹跳 1.16；
+  - #17 `ASSIST_BADGE` 180×56 9-slice + 呼吸 ≤0.83Hz；
+  - #18 `draw-hud.ts` 连击胶囊暴击 1.00→1.18→1.00（180ms）+ 8 粒子（`Float32Array` 零分配池，reduceMotion 金色描边高亮 200ms）+ 快照 `flowComboCritProgress`（`snapshot-shards.ts` / `state/fx.ts` / `feedback-fx.ts`）；
+  - #19–#22 `motion-feedback.ts::toastTtlMs` 接入 `run-flow-ops.ts::showHint` 与 `menu-start-coordinator.ts::showShellToast`（缺省 0 走公式）；
+  - #24 `progressive-ui.ts` 猫爪气泡指向箭头 polygon（方案 A，零全屏遮罩）；
+  - #29/#30 `gallery-view.ts` 锁定胶囊 9-slice + 对比度、`signin-content.ts` 暖纸底副标题/提示改深胡桃墨；
+  - D2=C 寻珠提示默认常开（`flow-modifiers.ts` / `apprentice-track.ts`），`step-hint-coordinator.ts` 选中态 2s 首拍 + 3s 重复 + 1.5s 顺畅操作抑制，`feedback-fx.ts::armLocatePulse` 单一时刻只保留 1 组活跃环（active > idle > smart），`locateEnabled=false` 关闭全部自动脉冲；
+  - 9-slice 四件 PNG + 编辑器签发 `.meta` 入库（`menu-textures.ts` 注册 + `beads-blit-carrier.ts` 位图表 + `dev/harness/main.ts` harness 路径）。
+- **延后项**：#23 清关印章 / #32 结算重构 —— spec 标注「Wave 4 定稿后再列细目」⇒ 维持硬锁定，本单零改动，留待 Wave 4。
+- **取证**：金样官方 `ui-golden-capture.ts` 在干净 `git worktree`（锚 `900de516c`）两遍确定性 PASS：`play 710→716`（rect +5 / circle +1，D2=C 寻珠钮复出）、`signin` 仅 sha 变（对比度墨色），其余 11 态零漂移；封箱 `bead-style-seal-recapture.ts`（`WXG211_CAPTURE=s3 WXG211_DUMP_FLOW=1`，锚 `037e2c4b1 + 本单改动`）两遍 PASS：`s3.frame0 1410→1416` / `s3.frame78 1956→1962`（两帧各 +6 = 寻珠钮 rect 5 + circle 1），入台账 `recheck-33-t1424-locate-hint-default`（+6/+6）与 provenance `s3_frame_recheck_t1424`，珠体族 legacyFlow 96/96 + facet 45+45 零变更；`docs/architecture/ui-architecture-beads.md §12` 已登记；`pnpm run typecheck` 通过；定向 10 档 209 passed（seal 12 / seal-fixture-consistency 1 / flow-hint-core 17 / flow-hint-ui 19 / flow-modifiers 40 / apprentice-track 18 / play-page 16 / v4-urgent-hint-vfx-ui 30 / flow-combo-score-and-tray-fix 16 / bead-style-settings 40）与 `ui-golden.test.ts` 15 passed。
+- **环境限制解除**：4 张 9-slice（`play_hint_bubble_9s` / `play_opening_tag_9s` / `play_assist_badge_9s` / `ui_locked_capsule_9s`）的 Cocos `.meta` 已由编辑器 asset-db 签发并随 `900de516c` 入库，原「无编辑器不伪造」限制说明作废；缺图仍保留程序化降级腿
 
 ## WXG-T-1426
 

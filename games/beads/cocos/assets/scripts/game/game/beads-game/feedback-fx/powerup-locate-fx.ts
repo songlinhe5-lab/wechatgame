@@ -362,3 +362,13 @@ export class PowerupLocateFx {
     this._lastWrongCol = -1;
   }
 }
+
+/** `[WXG-T-1424 · D2=C]` 单活跃环优先门：高优 `active(1) > idle(2) > smart(3)`，低优让位。 */
+export function shouldDeferLocatePulse(curSource: number, curElapsedMs: number, nextSource: number): boolean {
+    if (curSource <= 0 || curElapsedMs < 0) return false;
+    const curTotal = curSource === 1 ? LOCATE_ACTIVE_TOTAL_MS : LOCATE_PULSE_MS + LOCATE_HOLD_MS;
+    if (curElapsedMs >= curTotal) return false;
+    const curPrio = curSource === 1 ? 3 : curSource === 3 ? 1 : 2;
+    const nextPrio = nextSource === 1 ? 3 : nextSource === 3 ? 1 : 2;
+    return nextPrio < curPrio;
+}

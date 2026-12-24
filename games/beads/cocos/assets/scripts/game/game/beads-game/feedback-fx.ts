@@ -19,7 +19,7 @@ import type { PowerupWindowRect } from '../../systems/powerups';
 import { FlightPool, type FlightSlot, type GroupLandFx, type TrayLandFx } from './feedback-fx/flight-pool';
 import { WaveCelebrationFx } from './feedback-fx/wave-celebration-fx';
 import { ComboImpactPool } from './feedback-fx/combo-impact-pool';
-import { PowerupLocateFx } from './feedback-fx/powerup-locate-fx';
+import { PowerupLocateFx, shouldDeferLocatePulse } from './feedback-fx/powerup-locate-fx';
 import { AUDIO_PLACE_PENTATONIC_RATES, AUDIO_TRAY_LAND_DUAL_MIN_COUNT, AUDIO_TRAY_LAND_MIN_INTERVAL, placeCadenceForBatch, samplePentatonicRate } from '../../config/tuning/audio';
 import type { PowerupType } from '../../config/tuning/gameplay-powerups';
 import { COMBO_PULSE_MS, FILL_POP_MS, SELECT_LIFT_MS, WRONG_FX_MS } from '../../config/tuning/motion-feedback';
@@ -107,7 +107,6 @@ export class FeedbackFx {
   /** `[WXG-T-1294]` 托盘扩容抽屉展开计时与展开前旧行数（`-1` = 空闲）。 */
   private _trayExpandElapsedMs = -1;
   private _trayExpandFromRows = 0;
-  /** `[WXG-T-1424 · #18]` 心流连击胶囊暴击弹跳 + 粒子计时（`-1` = 空闲；`armCombo` 点火）。 */
   private _flowComboCritElapsedMs = -1;
 
   constructor(private readonly _host: FeedbackFxHost) {
@@ -208,22 +207,9 @@ export class FeedbackFx {
   /** 直填引导目标格列（非提示期 `-1`）。 */
   get directFillHintCol(): number { return this._powerupLocate.directFillHintCol; }
 
-  /**
-   * `[WXG-T-1205]` 定位脉冲起播（单次 0→1 到点归零；重复起播 = 从头重放，无重启门）。
-   * `source`：`1=active | 2=idle | 3=smart`；`kind`：`1=empty | 2=blocking | 3=misplaced`。
-   */
+  /** `[WXG-T-1205]` 定位脉冲起播；`source` 1=active|2=idle|3=smart，`kind` 1=empty|2=blocking|3=misplaced。 */
   armLocatePulse(row: number, col: number, colorIdx: number, source = 1, kind = 1, originX = 0, originY = 0): void {
-    const curSource = this._powerupLocate.locatePulseSource;
-    const curElapsed = this._powerupLocate.locatePulseElapsedMs;
-    // `[WXG-T-1424 · D2=C]` 单一时刻只允许 1 组活跃夹心环（高优 active > idle > smart）：低优让位。
-    if (curSource > 0 && curElapsed >= 0) {
-      const curTotal = curSource === 1 ? LOCATE_ACTIVE_TOTAL_MS : LOCATE_PULSE_MS + LOCATE_HOLD_MS;
-      if (curElapsed < curTotal) {
-        const curPrio = curSource === 1 ? 3 : curSource === 3 ? 1 : 2;
-        const nextPrio = source === 1 ? 3 : source === 3 ? 1 : 2;
-        if (nextPrio < curPrio) return;
-      }
-    }
+    if (shouldDeferLocatePulse(this._powerupLocate.locatePulseSource, this._powerupLocate.locatePulseElapsedMs, source)) return;
     this._powerupLocate.armLocatePulse(row, col, colorIdx, source, kind, originX, originY);
   }
 
@@ -348,7 +334,6 @@ export class FeedbackFx {
     if (!this._comboVfx || spec.tier >= this._comboVfx.spec.tier) {
       this._comboVfx = { spec, elapsedMs: 0, row, col };
     }
-    // `[WXG-T-1424 · #18]` 暴击拍（升档 / 里程碑）同步心流胶囊弹跳 + 进度条粒子。
     this._flowComboCritElapsedMs = 0;
   }
 
@@ -703,7 +688,6 @@ export class FeedbackFx {
     s.comboPulseTier = pulseLive ? this._comboImpact.comboPulseTier : 0;
     s.comboPulseRow = pulseLive ? this._comboImpact.comboPulseRow : -1;
     s.comboPulseCol = pulseLive ? this._comboImpact.comboPulseCol : -1;
-    // `[WXG-T-1424 · #18]` 心流连击胶囊暴击弹跳 + 粒子进度（`-1` 空闲 ⇒ 0；≤3Hz 单峰）。
     s.flowComboCritProgress = this._flowComboCritElapsedMs < 0
       ? 0
       : Math.min(1, this._flowComboCritElapsedMs / FLOW_COMBO_CRIT_TOTAL_MS);
