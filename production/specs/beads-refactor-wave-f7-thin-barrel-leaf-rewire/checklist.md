@@ -33,7 +33,12 @@
 - [x] 已执行 `pnpm run framework:sync`（写入恰为本单 3 镜像，未变 405）且 `framework:sync:check` 通过
 - [x] 本单不改绘制逻辑；金样本零漂移（verify `test` 腿含 ui-golden 全绿）
 
-## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1414`
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1414` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`，并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+## 5. 收尾闭环（盲审 PASS 后已执行）
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1414`
+- [x] `pnpm run kb:sync -- --task=WXG-T-1414` 已执行并记录沉淀统计
+- [x] 已 `commit` + `push`，并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+
+## 6. 盲审结论（2026-12-24）
+- **总体结论**：PASS（零缺陷）。
+- **审阅范围**：签发 Base `3db243433`；施工 `8da70a876`。工作树干净。
+- **复测**：`flow-modifiers.ts:20` 的 `GridLayout` 来自 `board-camera.js` 且保持 `import type`；`bead-outline.ts:35-37` 的 `BEAD_CELL`/`BEAD_PITCH` 来自 `board-grid.js`，`gridLayoutFor` 来自 `board-camera.js`，`TILE_BLEED` 仍来自 `board.js`；`dialog-shell.ts:14-15` 的 `MENU_TEXTURES`/`UI_PRESS_SINK` 来自 `menu-textures.js`，`UI_CONTAINER` 来自 `menu-shop-cat.js`。三文件相对 Base 的函数体与数值零 diff。`bead-outline.ts` 官方 357L。`games/beads/tests` 相对施工区间零改；`thumb-outline.test.ts` 仍从 `board.js` 取符号。声明叶子与 spec §2 一致。定向 `flow-modifiers`(40) / `dialog-shell`(36) / `thumb-outline`(16) 全绿。本轮复跑 `verify` **28 PASS / 0 WARN / 0 SKIP / 0 FAIL**（1413 已使拆分候选 WARN 消失）。

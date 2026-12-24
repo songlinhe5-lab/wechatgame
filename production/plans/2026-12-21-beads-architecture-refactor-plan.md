@@ -238,8 +238,8 @@ Phase 0 评审拍板后，按以下低风险高回报梯次拆入 Antigravity（
 | **Batch 3** | **F5b** | `WXG-T-1409` | `pure-refactor` | `game/beads-shell.ts`（1,493L / 25.2k tok，构造 482L + `_viewData` 182L）→ `≤899L` | ✅ 已闭合（`39d938cc7`） |
 | **Batch 4** | **F1** | `WXG-T-1410` | `pure-refactor` | `config/tuning.ts` barrel 去耦（签发复测官方扇入 `140→≤40`，规划旧值 144 作废）+ 清理 `beads-game.ts` L71/L73 + `tuningBarrelMaxFanIn` 棘轮 | ✅ 已闭合（`010b82f68` · 盲审 CONCERNS；官方扇入 140→2） |
 | **Batch 4** | **F6** | `WXG-T-1411` | `guardrail` | 收紧 `arch-baseline.json` 与 `--selftest` 快照计数 + 扩编 `BEADS_SLICE_DIRS`/`BEADS_SLICE_HOSTS`；**核验并登记** `beads-game.ts` 仍为 beads 拆分候选。规划归档与 Track 5 移交按 2026-12-24 拍板推迟 | ✅ 已闭合（`b9e5601bf` · 盲审 CONCERNS；切片 9→17，棘轮收到实测） |
-| **Batch 5** | **F5c** | `WXG-T-1413` | `non-pure-refactor` | `game/beads-game.ts` 状态容器化 + 公共签名转发，官方行数 `<1,000L` 并退出拆分候选；收编 `WXG-T-1412` 引用锚精简 | 🔄 规划就绪（与 F7 并行） |
-| **Batch 5** | **F7** | `WXG-T-1414` | `pure-refactor` | 三处薄桶错位改引到声明叶子：`flow-modifiers.ts` / `bead-outline.ts` / `dialog-shell.ts`；`TILE_BLEED` 仍留 `board.js` | 🔄 规划就绪（与 F5c 并行） |
+| **Batch 5** | **F5c** | `WXG-T-1413` | `non-pure-refactor` | `game/beads-game.ts` 状态容器化 + 公共签名转发，官方行数 `<1,000L` 并退出拆分候选；收编 `WXG-T-1412` 引用锚精简 | ✅ 已闭合（`fe258ea16` · 盲审 CONCERNS；宿主 976L，锚 80 条） |
+| **Batch 5** | **F7** | `WXG-T-1414` | `pure-refactor` | 三处薄桶错位改引到声明叶子：`flow-modifiers.ts` / `bead-outline.ts` / `dialog-shell.ts`；`TILE_BLEED` 仍留 `board.js` | ✅ 已闭合（`8da70a876` · 盲审 PASS；三处落到声明叶子） |
 
 ### 5.5.3 Wave F 四条硬纪律
 
@@ -313,4 +313,4 @@ Phase 0 评审拍板后，按以下低风险高回报梯次拆入 Antigravity（
   - 交付 §6.1 七项说明（含前后行数/tok 与工作集变化；`perf` 单附同场景基准对比）
 ```
 
-> **下一步动作**：Batch 5 两包已签发、可并行开工：F5c `WXG-T-1413`（`production/specs/beads-refactor-wave-f5c-beads-game-container-thin/`）把 `beads-game.ts` 容器化收到 `<1,000L` 并收编 `WXG-T-1412`；F7 `WXG-T-1414`（`production/specs/beads-refactor-wave-f7-thin-barrel-leaf-rewire/`）改三处薄桶错位。规划归档与 Track 5 移交仍等宿主真正退出拆分候选后再开。
+> **下一步动作**：Batch 5 两包已盲审闭合：F5c `WXG-T-1413` 宿主收到 976L 并退出拆分候选，F7 `WXG-T-1414` 三处薄桶已改到声明叶子。规划归档与 Track 5 移交的前置（宿主 `<1,000L` 且拆分候选清零）现已满足，但仍等用户另令再开。

@@ -41,7 +41,15 @@
 - [x] 已执行 `pnpm run framework:sync`（写入 4 镜像：宿主 + control-map + run-flow-ops + snapshot-ops）且 `framework:sync:check` 通过
 - [x] 本单不改 UI 几何/颜色/渲染流；金样本零漂移（harness:smoke / mask:diff 在 verify 内绿）
 
-## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1413`；`WXG-T-1412` 已随本单闭合
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1413` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`，并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+## 5. 收尾闭环（盲审 PASS 后已执行）
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1413`；`WXG-T-1412` 已随本单闭合
+- [x] `pnpm run kb:sync -- --task=WXG-T-1413` 已执行并记录沉淀统计
+- [x] 已 `commit` + `push`，并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+
+## 6. 盲审结论（2026-12-24）
+- **总体结论**：CONCERNS（零 P0/P1）。
+- **审阅范围**：签发 Base `3db243433`；施工 `8b6d2a624` + `fe258ea16`；对照 HEAD `7e32023d9`。工作树干净。
+- **复测**：宿主官方 **976L / 20,183 tok**；`fileRatchets["game/beads-game.ts"]` 收到 976/20183，键集 42，`tuningBarrelMaxFanIn` 仍 40。新文件：`run-state-play.ts` 210L / 2,566 tok、`run-state-progress.ts` 229L / 2,998 tok、`run-state-session.ts` 106L / 1,356 tok、`run-flow-ops.ts` 288L / 3,942 tok、`snapshot-ops.ts` 100L / 1,560 tok；`control-map.ts` 265L / 3,870 tok。既有公共 getter/方法签名零改、零缺失。静态门硬句全留宿主，测试零改。`__f5aWiringAnchor` 独立整删回升：**80** 条 TS6133，与锚集合及顺序完全一致，且全部 `private`（含无下划线的 `locateSelectedTrayTarget`）。`check:split-candidates` 不再列出 `beads-game.ts`。定向静态门 6 文件全绿；`typecheck` 0 错；`check:arch` 0 violations / 2 WARN；`--selftest` PASS=100；`verify` **28 PASS / 0 WARN / 0 SKIP / 0 FAIL**。
+- **P2-1**：为满足切片窄接口结构满足，宿主把约 72 个原 `private` 成员升为 public（含 `_play` / `_grid` / `_emit` 等）。`spec.md §3.1` 锁定的既有公共签名未改，但外部现在可以直写这些内部面。不阻断。
+- **P2-2**：执行端在盲审前自行提交 `7e32023d9`（`knowledge/*` 沉淀 K-271/K-272）。这些文件不在 `spec.md §4` 白名单；零代码、零 §3 数值。按 F5b 文档越界先例记 P2，不翻 P0。不阻断。
+- **规划归档 / Track 5**：本轮只闭合施工与台账，不移动规划文件，不移交 Track 5。宿主已退出拆分候选，这两项等用户另令再开。
