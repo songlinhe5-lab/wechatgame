@@ -31,7 +31,7 @@
 - [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
 
 ## 6. 施工端偏离登记（待规划端 / 盲审追认）
-- **偏差 1（数据类型）**：`spec.md §3.3` 写作 `Float32Array`，实作 `primitives.ts::LIFT_SHADOW_PTS` 与 `finish-screen.ts::FINISH_STAR_PTS` 采用 `number[]`（仅 `CONFETTI_QUAD` 用 `Float32Array`）。原因：`drawLiftBeadShadow` 既有测试按 6 位小数断言且封箱 sha 对精度敏感，`Float32Array` 会引入 f32 漂移；仍为模块级复用、零每帧分配。已在源码注释注明。
+- **偏差 1（数据类型）**：`spec.md §3.3` 写作 `Float32Array`，实作 `primitives.ts::LIFT_SHADOW_PTS` 与 `finish-screen.ts::FINISH_STAR_PTS` 采用 `number[]`（仅 `CONFETTI_QUAD` 用 `Float32Array`）。原因：`drawLiftBeadShadow` 既有测试按 6 位小数断言且封箱 sha 对精度敏感，`Float32Array` 会引入 f32 漂移；仍为模块级复用、零每帧分配。已在源码注释注明。**状态：✅ 规划端已追认（P2，2026-12-24）**。
 - **偏差 2（缺失测试文件）**：`tasks.md` SubTask 2.1 引用的 `tests/tray-view.test.ts` 与 SubTask 2.2 引用的 `tests/finish-screen.test.ts` 在仓库中不存在；已用实际存在测试替代并全绿：`tray-batch-fill` / `tray-panel-btn` / `tray-spawner` / `bead-tint-arm`（替代 tray-view）、`scene-vfx` / `confetti` / `finish-panel` / `arc-chapter-finish`（替代 finish-screen）。
 - **偏差 3（文档口径）**：`assets-spec.md §1.6.8` 表 §1.6.4 行时长列由 3 拍改为 1650（4 拍烫熨，WXG-T-1353），与 `ux-spec.md §5` 对齐。
 - **偏差 4（棘轮回收）**：为守住 `arch-baseline.json` 的 `fileRatchets`（行/token 双维只减不增），对 `draw-grid.ts` 等新增代码的旧注释做了精简以回收 token 余量，未改行为。

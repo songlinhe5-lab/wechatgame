@@ -161622,9 +161622,9 @@
     },
     {
       "path": "production/specs/beads-prelaunch-vfx-motion-fixes/checklist.md",
-      "tokens": 1916,
+      "tokens": 1933,
       "lines": 55,
-      "sha256": "afafd9d8d4c5e10ccc4a7b2b578b0e2b890cd52c7ba42e3d8d9e6fa6ec0d84b5",
+      "sha256": "3f2c1623e596b3463a919f35bae751644dfe47df80f148e62f296238b2c08af8",
       "tier": "normal",
       "sections": [
         {
@@ -161632,7 +161632,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 56,
-          "tokens": 1895,
+          "tokens": 1913,
           "summary": "关联：production/specs/beads-prelaunch-vfx-motion-fixes/spec.md",
           "keywords": [
             "Checklist",
@@ -161726,7 +161726,7 @@
           "level": 2,
           "startLine": 33,
           "endLine": 38,
-          "tokens": 356,
+          "tokens": 374,
           "summary": "偏差 1（数据类型）：spec.md §3.3 写作 Float32Array，实作 primitives.ts::LI",
           "keywords": [
             "§3.3",
