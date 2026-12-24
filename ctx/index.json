@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "2f19806d9642cedf56ca28a73b22baf69eaaeecb510e77cd7527a83dbd91ea3f",
+      "sha256": "3211b513e681968d7b7c52c19de123f1e42963ac64bc972ce957bc5f9c68e900",
       "tier": "normal",
       "sections": [
         {
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "f7bbbef3a9b8e7dc5fdfea353dfc6bc43bb1518dc50c5781f7b6623f1aeed81a",
+      "sha256": "aefc379add1bf08942f190c873aad7efaa2c5cfda5718d3ad9d9be84abdb3db7",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/gdd/systems-index.md` — 437 行 / 63835 tok / 实测读 170 次",
+          "anchor": "§`games/beads/design/gdd/systems-index.md` — 437 行 / 63833 tok / 实测读 170 次",
           "level": 2,
           "startLine": 20,
           "endLine": 23,
@@ -15286,17 +15286,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 109810,
-      "lines": 628,
-      "sha256": "b31e646fc2e4b656b8bf33b8c5887928a05cb7099dbe860c54eafeb9c1d6ea0f",
+      "tokens": 110190,
+      "lines": 630,
+      "sha256": "86536b3e55faf7a4f2686b363c48ce0d99bf593b84dd8be32bf134cb9d2ce19b",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 629,
-          "tokens": 109791,
+          "endLine": 631,
+          "tokens": 110171,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15466,8 +15466,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 625,
-          "tokens": 104019,
+          "endLine": 627,
+          "tokens": 104399,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15478,8 +15478,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 626,
-          "endLine": 629,
+          "startLine": 628,
+          "endLine": 631,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -35466,9 +35466,9 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index.md",
-      "tokens": 63835,
+      "tokens": 63833,
       "lines": 437,
-      "sha256": "d02eec451ce314f9af985dd919f8c63e4ddd0fe069ccb4861a271764ebb55296",
+      "sha256": "b06aabe487111316b3e803abb6bb5279412d41f7af69536fcc02fd62653ead5c",
       "tier": "hot",
       "sections": [
         {
@@ -35476,7 +35476,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 438,
-          "tokens": 63818,
+          "tokens": 63816,
           "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.37 · 任务号 WXG-T-1356（v2.37 = §3",
           "keywords": [
             "§3",
@@ -35519,7 +35519,7 @@
           "level": 2,
           "startLine": 56,
           "endLine": 384,
-          "tokens": 41759,
+          "tokens": 41757,
           "summary": "本项目唯一真源（Single Source of Truth）——适用范围：游戏数值与常量（分辨率 / 安全区 / 网格",
           "keywords": [
             "Global",
@@ -35594,7 +35594,7 @@
           "level": 3,
           "startLine": 134,
           "endLine": 149,
-          "tokens": 3483,
+          "tokens": 3494,
           "summary": "v1.86 现行定价（本表头牌） need = ceil(taps × SEC_PER_TAP_BY_TIER[tier",
           "keywords": [
             "need",
@@ -35626,7 +35626,7 @@
           "level": 3,
           "startLine": 196,
           "endLine": 209,
-          "tokens": 4027,
+          "tokens": 4014,
           "summary": "STAR_TIER_K [1.00, 0.80, 0.60] 全局默认（单关可覆盖，见下）。v2.13 追平落码值（K-",
           "keywords": [
             "STAR_TIER_K",
@@ -161163,17 +161163,17 @@
     },
     {
       "path": "production/specs/beads-prelaunch-content-and-a00-polish/checklist.md",
-      "tokens": 510,
-      "lines": 29,
-      "sha256": "a25f37695449c58e7070de4a75758acdae8432fef4a3035b17d69548beae0cb3",
+      "tokens": 1305,
+      "lines": 39,
+      "sha256": "fde6e6257e3bf69a6cdea495807ad0a8355198f988e4f488dbe6b7e9f2497f8e",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 一期上线前内容品控、重名合规与 A00 首章顺滑",
           "level": 1,
           "startLine": 1,
-          "endLine": 30,
-          "tokens": 486,
+          "endLine": 40,
+          "tokens": 1282,
           "summary": "关联：production/specs/beads-prelaunch-content-and-a00-polish/s",
           "keywords": [
             "Checklist",
@@ -161190,7 +161190,7 @@
           "startLine": 5,
           "endLine": 10,
           "tokens": 91,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界、无夹带 WXG-T-1416 或并发改动）",
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界、无夹带 WXG-T-1416 或并发改动）",
           "keywords": [
             "§4",
             "spec",
@@ -161203,8 +161203,8 @@
           "level": 2,
           "startLine": 11,
           "endLine": 16,
-          "tokens": 110,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "tokens": 130,
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -161218,8 +161218,8 @@
           "level": 2,
           "startLine": 17,
           "endLine": 22,
-          "tokens": 82,
-          "summary": "[ ] level-content-quality.test.ts 已新增并全绿",
+          "tokens": 161,
+          "summary": "[x] level-content-quality.test.ts 已新增并全绿（4/4）",
           "keywords": [
             "level",
             "content",
@@ -161235,7 +161235,7 @@
           "startLine": 23,
           "endLine": 25,
           "tokens": 33,
-          "summary": "[ ] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "summary": "[x] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
           "keywords": [
             "pnpm",
             "run",
@@ -161258,6 +161258,22 @@
             "DETAIL",
             "WXG",
             "收尾闭环"
+          ]
+        },
+        {
+          "anchor": "§8 规格缺口与待规划端追认（WXG-T-1417）",
+          "level": 2,
+          "startLine": 31,
+          "endLine": 40,
+          "tokens": 680,
+          "summary": "[已缓解 · 规划端 76899be35 补齐白名单] D2 三源同换：规划端已将 manifest.json、sing",
+          "keywords": [
+            "WXG",
+            "be35",
+            "manifest",
+            "json",
+            "sing",
+            "规格缺口与待"
           ]
         }
       ]
@@ -161510,9 +161526,9 @@
     },
     {
       "path": "production/specs/beads-prelaunch-content-and-a00-polish/tasks.md",
-      "tokens": 1274,
+      "tokens": 1539,
       "lines": 63,
-      "sha256": "b0977acfbfb0493b529c24d9fc5d44006b67fbb034d4745e92ea86a49af2da64",
+      "sha256": "e3e70c9e3f363abef3baaf33d0bd1970d3ae3eeb5a014784bca88ca7efd6dcc9",
       "tier": "normal",
       "sections": [
         {
@@ -161520,7 +161536,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 64,
-          "tokens": 1251,
+          "tokens": 1516,
           "summary": "关联 Spec：production/specs/beads-prelaunch-content-and-a00-pol",
           "keywords": [
             "Tasks",
@@ -161552,8 +161568,8 @@
           "level": 2,
           "startLine": 16,
           "endLine": 55,
-          "tokens": 806,
-          "summary": "[ ] Task 1: D1 同章重名修复、R-05 去十字架与文档注记修正",
+          "tokens": 1070,
+          "summary": "[x] Task 1: D1 同章重名修复、R-05 去十字架与文档注记修正",
           "keywords": [
             "Tasks",
             "Task"

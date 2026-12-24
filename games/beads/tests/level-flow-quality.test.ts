@@ -167,7 +167,7 @@ describe('S3 全 22 章心流跃迁收敛与双轴完整（WXG-T-1168）', () =>
         const mandala = ARCS.find((a) => a.id === 'mandala')!;
         const a01 = ARCS.find((a) => a.id === 'A01')!;
         expect(LEVELS_DATA.levels.slice(mandala.levelRefs[0][0] - 1, mandala.levelRefs[0][1]).map((l) => l.uid))
-            .toEqual(['L00001', 'L00002', 'L00003', 'L00004', 'L00005', 'L00006', 'L00007', 'L00008', 'L00009']);
+            .toEqual(['L00001', 'L00002', 'L00004', 'L00003', 'L00005', 'L00006', 'L00007', 'L00008', 'L00009']);
         expect(LEVELS_DATA.levels.slice(a01.levelRefs[0][0] - 1, a01.levelRefs[0][1]).map((l) => l.uid))
             .toEqual(['L00012', 'L00013', 'L00014', 'L00015', 'L00016', 'L00017', 'L00018', 'L00019', 'L00020']);
     });

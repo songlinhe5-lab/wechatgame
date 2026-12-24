@@ -359,7 +359,7 @@ describe('[T-613] 完整豆面档（盘面真实 rows×cols 逐珠，用户令�
     });
 
     it('`[WXG-T-623]` 底块 + 珠/块命令流与参照流逐字节对撞（L3 14×14 方盘）', () => {
-        const level = LEVELS[2]!;
+        const level = LEVELS[3]!;
         const cells = levelThumbFullCells(level);
         const n = cells.length / 3;
         const cmds = paintFull(level).filter((c) => c.kind === 'rect');
