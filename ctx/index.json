@@ -110963,9 +110963,9 @@
     },
     {
       "path": "production/qa/beads/device/phase1-rc-master-acceptance.md",
-      "tokens": 3686,
+      "tokens": 3685,
       "lines": 89,
-      "sha256": "5081aaaaca48a3da825295b17dd89d6aeb081168908ca48c7cc439a4e494dbf6",
+      "sha256": "89c44694bd5acce16f94152fa96be8ddc666b4c56d42ec6c0655c80fc5b06c73",
       "tier": "normal",
       "sections": [
         {
@@ -110973,7 +110973,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 90,
-          "tokens": 3667,
+          "tokens": 3666,
           "summary": "用途：按玩家动线把阶段 1–3 全量 [R] 真机项串成 约 30 分钟一次扫码跑完的验收总卡（RC-01..RC-10",
           "keywords": [
             "WXG-T-1339",
@@ -110988,8 +110988,8 @@
           "level": 2,
           "startLine": 11,
           "endLine": 22,
-          "tokens": 655,
-          "summary": "1 全量门禁 pnpm run verify FAIL 0 全绿（SKIP 须记原因） ✅ PASS — PASS 27",
+          "tokens": 654,
+          "summary": "1 全量门禁 pnpm run verify FAIL 0 全绿（SKIP 须记原因） ✅ PASS — PASS 28",
           "keywords": [
             "§0",
             "pnpm",

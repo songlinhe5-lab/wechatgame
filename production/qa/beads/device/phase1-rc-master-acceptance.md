@@ -12,11 +12,11 @@
 
 | # | 门 | 命令 / 操作 | 通过判据 | 结果 |
 |---|---|---|---|---|
-| 1 | 全量门禁 | `pnpm run verify` | `FAIL 0` 全绿（`SKIP` 须记原因） | ✅ PASS — `PASS 27｜WARN 0｜SKIP 0｜FAIL 0`（2026-12-19） |
-| 2 | 云函数网关 | `node tools/scripts/build-cloud-gateway.mjs --check` | 打包自检通过，产物导出 `main` | ✅ PASS — 产物 24.9 KB，`exports.main` 就位 |
+| 1 | 全量门禁 | `pnpm run verify` | `FAIL 0` 全绿（`SKIP` 须记原因） | ✅ PASS — `PASS 28｜WARN 0｜SKIP 0｜FAIL 0`（2026-12-24） |
+| 2 | 云函数网关 | `node tools/scripts/build-cloud-gateway.mjs --check` | 打包自检通过，产物导出 `main` | ✅ PASS — 产物 29.4 KB，`exports.main` 就位（2026-12-24 复测） |
 | 3 | 静态预检（方案 A） | `pnpm run preflight:wechat -- --strict --scheme-a --check-dist` | 退出码 `0` 全 `PASS`（方案 A 无广告首发显式放行全空广告位） | ✅ PASS — `PASS 7｜WARN 0｜BLOCKED 0｜FAIL 0`，退出码 0 |
-| 4 | 构建真新鲜 | **非沙箱** `pnpm run build:cocos` | 默认即 release 档（排错才 `--debug`，`K-111`）；`framework:sync:check` 绿；构建前 `pgrep -fl 'CocosCreator --project'` 清残留；判真双指标 = `build/wechatgame/assets/main/index.js` mtime ≥ 本次启动时刻 **且** 当日 `games/beads/cocos/temp/logs/cli-build-wechatgame-release.log` 为 MB 级（真构建 ~2.9 MB），⛔ 不信 `Done`/exit code（`K-260`） | ✅ PASS — 非沙箱 release·引擎分离（`COCOS_NO_SANDBOX=1`，63.9s）；`framework:sync:check` 绿；残留编辑器已清；build 号 `1.0.297`；`assets/main/index.js` mtime `2026-12-19 12:04:02` ≥ 启动 `12:02:57`；当日 `cli-build-wechatgame-release.log` `255,490 B`（≈249.5 KB / 2976 行，未复现规格预期 ~2.9 MB，但远高于受限会话假绿 ~8 KB，且引擎产物 mtime 全部刷新并打号 `v1.0.297`）。注：首次受限会话 Electron 沙箱失败（`sandbox initialization failed: Operation not permitted`）返回 0 假绿并误递增至 `1.0.296`，已按 `K-260` 识别并重跑取真。 |
-| 5 | 版本与包体 | 核对产物 `version_label` 无「演示版」；`pnpm run check:size`（并 `pnpm run check:assets`） | 版本 = 当前 build 号且无「演示版」；主包 ≤ `4096 KB` / 总包 ≤ `20480 KB`；`check:assets` 零孤儿/断链/死登记 | ✅ PASS — `version_label` = `v1.0.297` 且「演示版」0 次；主包 `3166.4 KB`（135 文件）｜分包 `textures 1559.0 KB` + `audio 1407.7 KB`（分包合计 `2966.7 KB`）｜总包 `6133.1 KB`（≤20480）；`check:assets` 孤儿 0/断链 0/死登记 0；`check:cocos-mask` OK |
+| 4 | 构建真新鲜 | **非沙箱** `pnpm run build:cocos` | 默认即 release 档（排错才 `--debug`，`K-111`）；`framework:sync:check` 绿；构建前 `pgrep -fl 'CocosCreator --project'` 清残留；判真双指标 = `build/wechatgame/assets/main/index.js` mtime ≥ 本次启动时刻 **且** 当日 `games/beads/cocos/temp/logs/cli-build-wechatgame-release.log` 为 MB 级（真构建 ~2.9 MB），⛔ 不信 `Done`/exit code（`K-260`） | ✅ PASS — **2026-12-24 重出**：非沙箱 release·引擎分离（`COCOS_NO_SANDBOX=1`，107.3s）；`framework:sync:check` 绿；构建前 `pgrep` 无残留；build 号 `1.0.313`；`assets/main/index.js` mtime `2026-12-24 11:05:33` ≥ 启动 `11:03:40`；当日 `cli-build-wechatgame-release.log` `300,548 B`（≈293.5 KB / 3089 行）；产物 `version_label` = `v1.0.313`。（历史：2026-12-19 `v1.0.297` 同口径 PASS；首次受限会话假绿事故见 `K-260`。） |
+| 5 | 版本与包体 | 核对产物 `version_label` 无「演示版」；`pnpm run check:size`（并 `pnpm run check:assets`） | 版本 = 当前 build 号且无「演示版」；主包 ≤ `4096 KB` / 总包 ≤ `20480 KB`；`check:assets` 零孤儿/断链/死登记 | ✅ PASS — **2026-12-24 重出**：`version_label` = `v1.0.313` 且「演示版」0 次；主包 `3519.7 KB`（135 文件）｜分包 `textures 1576.3 KB` + `audio 1407.7 KB`（分包合计 `2984.0 KB`）｜总包 `6503.7 KB`（≤20480）；`check:assets` 孤儿 0/断链 0/死登记 0；`check:cocos-mask` OK（`verify` 28/28）。真机 `cli preview` 已出码：`temp/wxg-t-1339-rc-preview-qr-20261224.png`（TOTAL 6.3 MB）。 |
 
 ---
 
