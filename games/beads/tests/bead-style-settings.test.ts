@@ -1040,7 +1040,10 @@ describe('豆径档作用域 · §8-16 + S9 + 2026-11-17 用户裁：网格珠�
                 const r = c as unknown as { w: number; h: number };
                 // 凹槽 4 层是正方形图元（w === h）；`[WXG-T-1291]` Lv4 心流 Fever 盘缘温光为
                 // 高瘦竖条（w=14 / h≈160–190）也落盘面带，按方形口径排除（正面口径不放松）。
-                return inPuzzle(c) && r.w !== pitch && r.w === r.h;
+                // [WXG-T-1422] 状态提示环（`drawStateRing`）同为正方形 rect 但**纯描边无 fill**
+                // （环钳位后半径落进 20–26 窄档）⇒ 按「有 fill」排除，⛔ 不算凹槽档。
+                const filled = (c as unknown as { fill?: string }).fill !== undefined;
+                return inPuzzle(c) && r.w !== pitch && r.w === r.h && filled;
             })) {
                 map.set(w, (map.get(w) ?? 0) + 1);
             }
