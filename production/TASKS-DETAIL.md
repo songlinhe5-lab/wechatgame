@@ -17987,3 +17987,10 @@ tick 18.1  引 3.5  空 16.4 ms
 - **二次盲审（2026-12-24 · PASS）**：对照 HEAD `b4c5588d8`，三处 import 仍落声明叶子，函数体零 diff，测试零改。`verify` 仍 **28/0/0/0**。`kb:sync` 活跃 269 / 新补号 0 / 归档 0 / nextId 273；写入：无。
 - **三次盲审（2026-12-24 · PASS）**：对照 HEAD `4ff198540`，三处 import 仍落声明叶子，函数体零 diff，测试零改。`verify` 仍 **28/0/0/0**。`kb:sync` 活跃 269 / 新补号 0 / 归档 0 / nextId 273；写入：无。
 
+
+## WXG-T-1415
+
+- **状态**：🔄 规划就绪/待执行端施工（2026-12-24 · 用户拍板 protected+单点擦除）
+- **目标与范围**：收回 F5c 翻出的对局宿主下划线外直面。签发复测：无修饰符 62 + 显式 public 4；其中基线存量 5 名保持公开，其余 61 名改 `protected`。构造仍只留一处 `as unknown as`；22 处操作调用改吃保存下来的擦除句柄；33 个测试文件只改访问方式。**Base Commit `20194c084490309bc1b4363b6eea5a99d3aed16e`**。
+- **交接资产**：`production/specs/beads-refactor-wave-f5d-host-visibility-shrink/{spec,tasks,checklist}.md`。
+- **关键防坑**：本仓未开 `stripInternal`，只加 `@internal` 拦不住外部访问；`protected` 不能赋给 public 窄接口，所以 22 处 `this` 传参必须改吃擦除句柄。禁止改成 `private`。禁止代填工作树里他人未提交的规划归档改动。

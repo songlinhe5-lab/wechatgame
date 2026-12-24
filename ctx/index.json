@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "f3b8c9dbe81dec76c81d54aba4372dd008455296cc6e4cee68d435ef5423947d",
+      "sha256": "1443ea372a76c87b190df9de14bb494b1ab6f5d9f6442dc693a342a7cb74807e",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 686832 17989 normal",
+          "summary": "1 production/TASKS-DETAIL.md 687106 17996 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "f51930be0351fe8910c001e9c2a9a30f0184e6c8bdba92dce2f0887f7aa51161",
+      "sha256": "c20749fd410ea6db1c60075975734bb121f0f09fec723c3ae141e4d513caffa4",
       "tier": "normal",
       "sections": [
         {
@@ -849,12 +849,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 686 行 / 218579 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 687 行 / 218746 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+687 · §待排（backlog，无号，立项时领取…=657+31",
+          "summary": "§WXG 任务台账（SSOT）=1+688 · §待排（backlog，无号，立项时领取…=658+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17989 行 / 686832 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17996 行 / 687106 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17990 · §WXG-T-1402=17884+8 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17997 · §WXG-T-1403=17892+8 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84053,17 +84053,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 686832,
-      "lines": 17989,
-      "sha256": "9c5fdea00da53c958b3662e00548a6c4feaa9c62e1770d566b155c38f3c3a391",
+      "tokens": 687106,
+      "lines": 17996,
+      "sha256": "db98dae3883b3ed0f902de659ec18f29bcf7eed9b435c4679d70c5ed1c14bef5",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17990,
-          "tokens": 686815,
+          "endLine": 17997,
+          "tokens": 687090,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -106369,22 +106369,34 @@
             "da70a876",
             "Wave"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1415",
+          "level": 2,
+          "startLine": 17991,
+          "endLine": 17997,
+          "tokens": 271,
+          "summary": "状态：🔄 规划就绪/待执行端施工（2026-12-24 · 用户拍板 protected+单点擦除）",
+          "keywords": [
+            "WXG",
+            "protected"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 218579,
-      "lines": 686,
-      "sha256": "30381a5adbdba715b6bf593499ae6a24b39072e4f5e50f5f0009c832b739ec92",
+      "tokens": 218746,
+      "lines": 687,
+      "sha256": "142e320b08cffcbbdb86cda497cc284010e7d93ce3f8f444651327596c5fe75a",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 687,
-          "tokens": 218571,
+          "endLine": 688,
+          "tokens": 218738,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -106397,8 +106409,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 657,
-          "endLine": 687,
+          "startLine": 658,
+          "endLine": 688,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -178697,6 +178709,507 @@
           "level": 2,
           "startLine": 79,
           "endLine": 82,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-f5d-host-visibility-shrink/checklist.md",
+      "tokens": 853,
+      "lines": 47,
+      "sha256": "0d554d82a7e6b04444af91ca9802a0c6d18e32fb2ac4d5d25774e60a44d469de",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: Wave F5d · 收回对局宿主下划线外直面",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 48,
+          "tokens": 834,
+          "summary": "关联：production/specs/beads-refactor-wave-f5d-host-visibility-",
+          "keywords": [
+            "Checklist",
+            "Wave",
+            "F5d",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 24,
+          "tokens": 320,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带并发未提交改动）",
+          "keywords": [
+            "§4",
+            "spec",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§1.1 开工基线（K-051 / K-183）",
+          "level": 3,
+          "startLine": 13,
+          "endLine": 18,
+          "tokens": 50,
+          "summary": "开工 HEAD：",
+          "keywords": [
+            "HEAD",
+            "开工基线"
+          ]
+        },
+        {
+          "anchor": "§1.2 完工体量与可见性",
+          "level": 3,
+          "startLine": 19,
+          "endLine": 24,
+          "tokens": 62,
+          "summary": "宿主官方行数 / tok：",
+          "keywords": [
+            "tok",
+            "完工体量与可",
+            "见性"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 30,
+          "tokens": 139,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与微信小游戏",
+            "性能"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 31,
+          "endLine": 39,
+          "tokens": 143,
+          "summary": "[ ] 白名单测试只改访问方式，未削弱既有断言",
+          "keywords": [
+            "测试覆盖与自",
+            "动化门禁"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 金样本 / 框架镜像（如涉及）",
+          "level": 2,
+          "startLine": 40,
+          "endLine": 43,
+          "tokens": 42,
+          "summary": "[ ] 已执行 pnpm run framework:sync 且 framework:sync:check 通过",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "check",
+            "视觉"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 44,
+          "endLine": 48,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-f5d-host-visibility-shrink/spec.md",
+      "tokens": 3848,
+      "lines": 172,
+      "sha256": "e45d114c51e484b99554150227b219e942445ca6a2accfe4f461860edac2a067",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Wave F5d · 收回对局宿主下划线外直面 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 173,
+          "tokens": 3831,
+          "summary": "Feature: beads-refactor-wave-f5d-host-visibility-shrink",
+          "keywords": [
+            "Wave",
+            "F5d",
+            "Spec",
+            "Feature",
+            "beads",
+            "refactor"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 23,
+          "tokens": 268,
+          "summary": "F5c 为让切片窄接口结构满足宿主，把约 61 个原内部下划线成员升成对外可见（签发复测：无修饰符 62 = 基线存量 ",
+          "keywords": [
+            "Why",
+            "F5c"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 32,
+          "tokens": 220,
+          "summary": "把 §3.2 列出的 61 个成员从隐式/显式 public 改为 protected。名字、参数、返回类型、读写语义不",
+          "keywords": [
+            "§3.2",
+            "What",
+            "Changes",
+            "public",
+            "protected"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 33,
+          "endLine": 87,
+          "tokens": 1461,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 宿主公共面（硬锁）",
+          "level": 3,
+          "startLine": 35,
+          "endLine": 40,
+          "tokens": 144,
+          "summary": "BeadsGame 对外 getter / 方法的名字、参数表、返回类型、可选参数默认值零改动。签发复测：约 80 个 ",
+          "keywords": [
+            "BeadsGame",
+            "getter",
+            "宿主公共面",
+            "硬锁"
+          ]
+        },
+        {
+          "anchor": "§3.2 可见性集合（签发复测，开工须按同口径重算）",
+          "level": 3,
+          "startLine": 41,
+          "endLine": 56,
+          "tokens": 442,
+          "summary": "保持公开（5），基线 3db243433 已是无修饰符成员，本单不改：",
+          "keywords": [
+            "db243433",
+            "可见性集合",
+            "签发复测",
+            "开工须按同口",
+            "径重算"
+          ]
+        },
+        {
+          "anchor": "§3.3 单点擦除与操作调用",
+          "level": 3,
+          "startLine": 57,
+          "endLine": 63,
+          "tokens": 282,
+          "summary": "1. 构造函数保留唯一一处 const w = this as unknown as BeadsGameWiring;（",
+          "keywords": [
+            "const",
+            "this",
+            "unknown",
+            "BeadsGameWiring",
+            "单点擦除与操",
+            "作调用"
+          ]
+        },
+        {
+          "anchor": "§3.4 测试访问",
+          "level": 3,
+          "startLine": 64,
+          "endLine": 72,
+          "tokens": 230,
+          "summary": "1. 签发复测：33 个测试文件读到了 §3.2 的收回集合。白名单见 §4。只许改访问方式，不许删断言、不许放宽期望。",
+          "keywords": [
+            "§3.2",
+            "§4",
+            "测试访问"
+          ]
+        },
+        {
+          "anchor": "§3.5 引用锚",
+          "level": 3,
+          "startLine": 73,
+          "endLine": 77,
+          "tokens": 99,
+          "summary": "可见性从 public 改为 protected 后，若 pnpm run typecheck 的 TS6133 集合变",
+          "keywords": [
+            "public",
+            "protected",
+            "pnpm",
+            "run",
+            "typecheck",
+            "TS6133"
+          ]
+        },
+        {
+          "anchor": "§3.6 体量与棘轮",
+          "level": 3,
+          "startLine": 78,
+          "endLine": 82,
+          "tokens": 126,
+          "summary": "官方行数只认 split('\\n').length。验收：宿主 < 1000。签发实测 976L / 20,183 to",
+          "keywords": [
+            "split",
+            "length",
+            "体量与棘轮"
+          ]
+        },
+        {
+          "anchor": "§3.7 硬约束",
+          "level": 3,
+          "startLine": 83,
+          "endLine": 87,
+          "tokens": 68,
+          "summary": "存量/环境红只报不修（K-243）。开工前 git fetch（K-183）。",
+          "keywords": [
+            "git",
+            "fetch",
+            "硬约束"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 88,
+          "endLine": 150,
+          "tokens": 893,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 90,
+          "endLine": 93,
+          "tokens": 26,
+          "summary": "games/beads/tests/beads-game-host-visibility.test.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "game",
+            "host",
+            "visibility"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 94,
+          "endLine": 142,
+          "tokens": 717,
+          "summary": "games/beads/src/game/beads-game.ts 及其 Cocos 镜像 .ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "Cocos",
+            "允许修改"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 143,
+          "endLine": 150,
+          "tokens": 133,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 151,
+          "endLine": 159,
+          "tokens": 115,
+          "summary": "❌ 不改玩法数值、不改无下划线公共签名、不把容器类型对外导出",
+          "keywords": [
+            "Out",
+            "Scope",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 160,
+          "endLine": 173,
+          "tokens": 335,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 正常主路径（外直面收回）",
+          "level": 3,
+          "startLine": 162,
+          "endLine": 165,
+          "tokens": 106,
+          "summary": "WHEN 完工后按签发同口径重算宿主下划线成员可见性，并跑 pnpm run typecheck 与新增可见性测试",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "pnpm",
+            "run",
+            "typecheck",
+            "正常主路径"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 边界 / 测试白盒与单点擦除",
+          "level": 3,
+          "startLine": 166,
+          "endLine": 169,
+          "tokens": 86,
+          "summary": "WHEN 既有测试需要读写已收回探针，或宿主把自身传给操作函数",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "边界",
+            "测试白盒与单",
+            "点擦除"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 异常 / 存量红与全仓门禁",
+          "level": 3,
+          "startLine": 170,
+          "endLine": 173,
+          "tokens": 97,
+          "summary": "WHEN 运行 pnpm run typecheck && pnpm run framework:sync:check ",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "pnpm",
+            "run",
+            "typecheck",
+            "framework"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-refactor-wave-f5d-host-visibility-shrink/tasks.md",
+      "tokens": 1738,
+      "lines": 74,
+      "sha256": "f077f15cd9844b1f176c19fab73b9247ae7033b45e426b86da0039cc46178a8e",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: Wave F5d · 收回对局宿主下划线外直面",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 75,
+          "tokens": 1721,
+          "summary": "关联 Spec：production/specs/beads-refactor-wave-f5d-host-visibi",
+          "keywords": [
+            "Tasks",
+            "Wave",
+            "F5d",
+            "Spec",
+            "production",
+            "specs"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 15,
+          "tokens": 397,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 65,
+          "tokens": 1198,
+          "summary": "[ ] Task 1: 复测可见性基线",
+          "keywords": [
+            "Tasks",
+            "Task"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 66,
+          "endLine": 71,
+          "tokens": 23,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 72,
+          "endLine": 75,
           "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
