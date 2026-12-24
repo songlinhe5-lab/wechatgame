@@ -47,8 +47,8 @@
       "maxTokens": 9638
     },
     "game/beads-game.ts": {
-      "maxLines": 976,
-      "maxTokens": 20183
+      "maxLines": 980,
+      "maxTokens": 20507
     },
     "game/beads-game/board-camera-controller.ts": {
       "maxLines": 424,

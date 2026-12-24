@@ -178724,17 +178724,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f5d-host-visibility-shrink/checklist.md",
-      "tokens": 853,
-      "lines": 47,
-      "sha256": "0d554d82a7e6b04444af91ca9802a0c6d18e32fb2ac4d5d25774e60a44d469de",
+      "tokens": 1697,
+      "lines": 55,
+      "sha256": "1b29c4c1f291e34084e02a249c192801c4414d10212cf57bf64bb2756c37a48a",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Wave F5d · 收回对局宿主下划线外直面",
           "level": 1,
           "startLine": 1,
-          "endLine": 48,
-          "tokens": 834,
+          "endLine": 56,
+          "tokens": 1678,
           "summary": "关联：production/specs/beads-refactor-wave-f5d-host-visibility-",
           "keywords": [
             "Checklist",
@@ -178749,9 +178749,9 @@
           "anchor": "§1 契约与白名单",
           "level": 2,
           "startLine": 5,
-          "endLine": 24,
-          "tokens": 320,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带并发未提交改动）",
+          "endLine": 26,
+          "tokens": 777,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带并发未提交改动）",
           "keywords": [
             "§4",
             "spec",
@@ -178762,23 +178762,27 @@
           "anchor": "§1.1 开工基线（K-051 / K-183）",
           "level": 3,
           "startLine": 13,
-          "endLine": 18,
-          "tokens": 50,
-          "summary": "开工 HEAD：",
+          "endLine": 19,
+          "tokens": 252,
+          "summary": "开工 HEAD：e56cd419cd58e92d93621d170f819157d3d67923（git fetch 后",
           "keywords": [
             "HEAD",
+            "git",
+            "fetch",
             "开工基线"
           ]
         },
         {
           "anchor": "§1.2 完工体量与可见性",
           "level": 3,
-          "startLine": 19,
-          "endLine": 24,
-          "tokens": 62,
-          "summary": "宿主官方行数 / tok：",
+          "startLine": 20,
+          "endLine": 26,
+          "tokens": 317,
+          "summary": "宿主官方行数 / tok：980 / 20,507（增量 +4L 全属保存擦除句柄一处：this._wiring = w",
           "keywords": [
             "tok",
+            "this",
+            "wiring",
             "完工体量与可",
             "见性"
           ]
@@ -178786,10 +178790,10 @@
         {
           "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
           "level": 2,
-          "startLine": 25,
-          "endLine": 30,
+          "startLine": 27,
+          "endLine": 32,
           "tokens": 139,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -178802,11 +178806,12 @@
         {
           "anchor": "§3 测试覆盖与自动化门禁",
           "level": 2,
-          "startLine": 31,
-          "endLine": 39,
-          "tokens": 143,
-          "summary": "[ ] 白名单测试只改访问方式，未削弱既有断言",
+          "startLine": 33,
+          "endLine": 41,
+          "tokens": 221,
+          "summary": "[x] 白名单测试只改访问方式，未削弱既有断言（实际零改：tsc 证据显示全部读点已经收窄腿）",
           "keywords": [
+            "tsc",
             "测试覆盖与自",
             "动化门禁"
           ]
@@ -178814,24 +178819,24 @@
         {
           "anchor": "§4 视觉 / 金样本 / 框架镜像（如涉及）",
           "level": 2,
-          "startLine": 40,
-          "endLine": 43,
-          "tokens": 42,
-          "summary": "[ ] 已执行 pnpm run framework:sync 且 framework:sync:check 通过",
+          "startLine": 42,
+          "endLine": 45,
+          "tokens": 55,
+          "summary": "[x] 已执行 pnpm run framework:sync（写入 1：宿主镜像 beads-game.ts）且 fr",
           "keywords": [
             "pnpm",
             "run",
             "framework",
             "sync",
-            "check",
-            "视觉"
+            "beads",
+            "game"
           ]
         },
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 44,
-          "endLine": 48,
+          "startLine": 46,
+          "endLine": 50,
           "tokens": 89,
           "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
@@ -178841,6 +178846,21 @@
             "DETAIL",
             "WXG",
             "收尾闭环"
+          ]
+        },
+        {
+          "anchor": "§8 执行端登记与披露",
+          "level": 2,
+          "startLine": 51,
+          "endLine": 56,
+          "tokens": 286,
+          "summary": "并发轨 .meta 只披露不触碰（K-045 / L1）：开工前工作树干净；首轮变换后发现 games/beads/co",
+          "keywords": [
+            "meta",
+            "games",
+            "beads",
+            "执行端登记与",
+            "披露"
           ]
         }
       ]
@@ -179145,7 +179165,7 @@
       "path": "production/specs/beads-refactor-wave-f5d-host-visibility-shrink/tasks.md",
       "tokens": 1738,
       "lines": 74,
-      "sha256": "f077f15cd9844b1f176c19fab73b9247ae7033b45e426b86da0039cc46178a8e",
+      "sha256": "03945bc257bc1797b203c079d6cca0914ef12ad9c9d74d729628a8860cc7d06a",
       "tier": "normal",
       "sections": [
         {
@@ -179186,7 +179206,7 @@
           "startLine": 16,
           "endLine": 65,
           "tokens": 1198,
-          "summary": "[ ] Task 1: 复测可见性基线",
+          "summary": "[x] Task 1: 复测可见性基线",
           "keywords": [
             "Tasks",
             "Task"
