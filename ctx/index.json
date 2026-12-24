@@ -178780,17 +178780,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f5c-beads-game-container-thin/checklist.md",
-      "tokens": 1622,
-      "lines": 55,
-      "sha256": "135e2a62e2cd6026cfbcd9997bea94df437c912a3593119bbcddc1f774d99101",
+      "tokens": 1814,
+      "lines": 56,
+      "sha256": "ae47d8fa09dc6d17f95e08dafed44df04326ee7c2238d261a861c401c43230c6",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Wave F5c · `game/beads-game.ts` 状态容器化收到千行内",
           "level": 1,
           "startLine": 1,
-          "endLine": 56,
-          "tokens": 1601,
+          "endLine": 57,
+          "tokens": 1792,
           "summary": "关联：production/specs/beads-refactor-wave-f5c-beads-game-conta",
           "keywords": [
             "game/beads-game.ts",
@@ -178907,8 +178907,8 @@
           "anchor": "§6 盲审结论（2026-12-24）",
           "level": 2,
           "startLine": 49,
-          "endLine": 56,
-          "tokens": 506,
+          "endLine": 57,
+          "tokens": 698,
           "summary": "总体结论：CONCERNS（零 P0/P1）。",
           "keywords": [
             "CONCERNS",
