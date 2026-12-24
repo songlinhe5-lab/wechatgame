@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "0d2a04aff3093b055cc3878555b3e9996f8cdaee0a279b9b7ad6626210cc6855",
+      "sha256": "eb7c4589f15688dda54b48acd9e3ffc1f1bb91982b74c198261997a79a94191a",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 693157 18056 normal",
+          "summary": "1 production/TASKS-DETAIL.md 693238 18056 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "33212a8bc6da1d13402a92b71578a14019e4ea35a8e8a471e244f9d357b2ea28",
+      "sha256": "a7a2e235d2bf8fb367a74b7040302b45e28f2ceb7245a68730304cab2bae48df",
       "tier": "normal",
       "sections": [
         {
@@ -1168,7 +1168,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 18056 行 / 693157 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 18056 行 / 693238 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -84053,9 +84053,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 693157,
+      "tokens": 693238,
       "lines": 18056,
-      "sha256": "430194831a15558a40e05a920cf909cb7ea642bf54eaefcf35b276263c492d8f",
+      "sha256": "b064665a7c8442e46ffd77a66e32489d674f61e529a990a441a62e55e8af176e",
       "tier": "normal",
       "sections": [
         {
@@ -84063,7 +84063,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 18057,
-          "tokens": 693140,
+          "tokens": 693221,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -106457,7 +106457,7 @@
           "level": 2,
           "startLine": 18044,
           "endLine": 18050,
-          "tokens": 672,
+          "tokens": 753,
           "summary": "状态：✅ 完成（2026-12-24）",
           "keywords": [
             "WXG"
