@@ -4,7 +4,7 @@
 - **基线提交**：`58b4c297296bf7aa6898859d475004993909fc70`（`HEAD == origin/develop`）
 - **关联文档**：
   - [2026-12-14 · 1 期上线总控路线图](2026-12-14-beads-phase1-launch-roadmap.md)（阶段 4）
-  - [2026-12-18 · 阶段 3 三轨解耦规划](2026-12-18-beads-phase3-three-track-plan.md)（全 9/9 包已闭环）
+  - [2026-12-18 · 阶段 3 三轨解耦规划](../archive/2026-12-18-beads-phase3-three-track-plan.md)（全 9/9 包已闭环 · 2026-12-24 归档）
   - [世界观与风格总纲](../../games/beads/design/worldview-bible.md) v1.0（§8 文案语气与五问护栏）
   - [发布清单](../release/beads/release-checklist.md) · [真机验收总控单](../release/beads/wechat-device-acceptance-runbook.md)
   - [跨 IDE 协同规划法](../../my-skills/wxgame-handoff-plan/SKILL.md)

@@ -2,6 +2,7 @@
 
 - **项目**：`games/beads` · **性质**：阶段 2 核心玩法打磨增量规划与已拍板口径正本（§3 冻结常量变更仍须走变更单）· **日期**：2026-12-14 · **主任务号**：**WXG-T-1273**
 - **子任务登记**：12 项可执行任务（**`TODO-J1-1..J1-3` / `J2-1..J2-2` / `J3-1..J3-2` / `J4-1..J4-3` / `JV-1..JV-2`**），其中 11 项新领号登记至 `production/BACKLOG.md`（**WXG-T-1274 ~ WXG-T-1284**），`TODO-J1-3` 直接收编既有在册单 **`WXG-T-243`**。
+- **状态**：**归档（2026-12-24，用户令）**：Track J 12/12 项（包 A–D2）已盲审 PASS 闭合；余 `[R]` 真机听检/目检腿已并入 `production/qa/beads/phase2-juice-device-acceptance.md` 与 1 期 RC 统一真机验收总卡
 - **上位依据**：
   - `games/beads/design/worldview-bible.md` v1.0（暖木手作工坊、千面珠质物性联动、五问防跑偏护栏）
   - `games/beads/design/gdd/systems-index.md` v2.23（§3 数值唯一真源：§3.8 动效红线、§3.10 连击、§3.12 音频、§3.16 飞行）

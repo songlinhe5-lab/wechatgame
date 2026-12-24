@@ -2,9 +2,10 @@
 
 - **创建日期**：2026-12-18 · **主规划单**：**WXG-T-1329**（收编原规划 `WXG-T-1224..1227`、`WXG-T-1234..1237`、`WXG-T-1243`）
 - **基线提交**：`40816a601cc06bfa222007a97949b96d0cfb930b`
+- **状态**：**归档（2026-12-24，用户令）**：阶段 3 全 9/9 包（`P3-A1`..`P3-C4`）已盲审 PASS 闭合，无未竟项
 - **关联文档**：
-  - [2026-12-10 · 一期玩法缺口与核心策略增强提案](2026-12-10-beads-phase1-gameplay-gap-and-strategy.md)（`WXG-T-1223`）
-  - [2026-12-14 · 1 期上线总控路线图](2026-12-14-beads-phase1-launch-roadmap.md)（阶段 3）
+  - [2026-12-10 · 一期玩法缺口与核心策略增强提案](../plans/2026-12-10-beads-phase1-gameplay-gap-and-strategy.md)（`WXG-T-1223`）
+  - [2026-12-14 · 1 期上线总控路线图](../plans/2026-12-14-beads-phase1-launch-roadmap.md)（阶段 3）
   - [世界观与风格总纲](../../games/beads/design/worldview-bible.md) v1.0（`WXG-T-1219`）
   - [经济再平衡与 30 天出口梯度](../../games/beads/design/proposals/star-economy-and-retention.md#L767)（§17，`WXG-T-1233`）
   - [跨 IDE 协同规划法](../../my-skills/wxgame-handoff-plan/SKILL.md)

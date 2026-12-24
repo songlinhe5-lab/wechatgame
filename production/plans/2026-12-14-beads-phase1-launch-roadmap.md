@@ -4,7 +4,7 @@
 - **当前工程基线（2026-12-19 刷新 · WXG-T-1338）**：`games/beads` 工作树 `v1.0.295`（本批不改包，K-243）；2026-12-19 现包实测主包 `3165.4 KB / 4096 KB`（余量 `930.6 KB`）｜分包 `textures` 1559.0 KB + `audio` 1407.7 KB = `2966.7 KB`｜总包 `6132.1 KB / 20480 KB`；`pnpm run verify` 27/27 全绿；`check:assets` 94/94 零孤儿/断链/死登记；23 大关 / 207 关；方案 A 无广告首发形态（`preflight:wechat --strict --scheme-a` 全 PASS）。
 - **协同边界（防重账）**：
   - 玩法缺口与核心策略详情见 [2026-12-10-beads-phase1-gameplay-gap-and-strategy.md](2026-12-10-beads-phase1-gameplay-gap-and-strategy.md)；
-  - 玩法感官与爽感升级 v2（打击 / 连击 / 声音 / 动画）详情见 [2026-12-14-beads-gameplay-juice-upgrade.md](2026-12-14-beads-gameplay-juice-upgrade.md)（`WXG-T-1273`，Track J 12 项）；
+  - 玩法感官与爽感升级 v2（打击 / 连击 / 声音 / 动画）详情见 [2026-12-14-beads-gameplay-juice-upgrade.md](../archive/2026-12-14-beads-gameplay-juice-upgrade.md)（`WXG-T-1273`，Track J 12 项 · 已全闭合归档）；
   - 微信平台能力与真机性能接账见 [2026-12-01-minigame-platform-capabilities-plan.md](2026-12-01-minigame-platform-capabilities-plan.md)；
   - 云开发省配额与演进路线见 [2026-12-13-wechat-cloud-architecture-plan.md](2026-12-13-wechat-cloud-architecture-plan.md)；
   - 真机实测唯一回填正本为 [wechat-device-acceptance-runbook.md](../release/beads/wechat-device-acceptance-runbook.md) 与 [2026-12-14/execution-card.md](../qa/beads/device/2026-12-14/execution-card.md)。
@@ -78,7 +78,7 @@
 
 ### 阶段 3 · 一期留存与经济闭环（1.5–2 周）
 
-> **三轨解耦拆分与并行总控（2026-12-18 拍板 `甲/甲/甲/甲`）**：详见 [2026-12-18-beads-phase3-three-track-plan.md](2026-12-18-beads-phase3-three-track-plan.md)；首轮并行双交接包已落盘：`P3-A1`（**`WXG-T-1329`**，Antigravity Figma UI 定版 + 咪豆规格）与 `P3-C1`（**`WXG-T-1330`**，ViewModel 契约冻结 + 5 款低饱和台面垫逻辑）。
+> **三轨解耦拆分与并行总控（2026-12-18 拍板 `甲/甲/甲/甲`）**：详见 [2026-12-18-beads-phase3-three-track-plan.md](../archive/2026-12-18-beads-phase3-three-track-plan.md)（已全 9/9 包闭环归档）；首轮并行双交接包已落盘：`P3-A1`（**`WXG-T-1329`**，Antigravity Figma UI 定版 + 咪豆规格）与 `P3-C1`（**`WXG-T-1330`**，ViewModel 契约冻结 + 5 款低饱和台面垫逻辑）。
 
 - [x] **3.1 `WXG-T-1234` (`TODO-P1-E2`)** 〔P0 · `M` · 美术+工程〕**装扮馆第二页签「台面垫」+ 5 款低饱和新台垫**（150–600 豆，饱和度 ≤ 12% 机检门禁），立刻抬高外观出口堵住首周买穿断崖。*✅ 阶段 3 收口（`WXG-T-1329` 设计 / `WXG-T-1330` 逻辑 / `WXG-T-1331` UI；盲审 PASS）*
 - [x] **3.2 `WXG-T-1235` (`TODO-P1-E3`)** 〔P1 · `M`–`L` · 美术+音频/工程〕**器物匠艺系 4 款新珠面**（原木漆豆/素陶粗釉/冰裂青瓷/蜜蜡琥珀，600–1200 豆，AI 生图对齐四棱正本 + 补 4 行音振物性表，资产走分包）。*✅ 阶段 3 收口（`WXG-T-1235` 资产 / `WXG-T-1335` 注册与接线；盲审 PASS）*

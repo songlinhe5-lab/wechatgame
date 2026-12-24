@@ -6,7 +6,7 @@
 - **基线提交**：一期 `71aa7f9b94e33ad9fe9e3a12e78addc0e539e220` ｜ 二期 Wave F `1e0cdf6794a639616604bd87be2bdcdb3b927cc8`（Batch 2 `db469e3ef`）
 - **状态**：**归档（2026-12-24，用户令）**：一期全量闭合 · 二期 Wave F Batch 1–5 全闭合（F5c `WXG-T-1413` 宿主 976L 退出拆分候选、F7 `WXG-T-1414` 三处薄桶改声明叶子；两轮盲审 CONCERNS 零 P0/P1）；§5.5.1 五项清账目标全落；余真机 `[R]` 腿（Wave D1–D3 帧率/GC 复验）按 `WXG-T-1263` 先例移交 Track 5 **TODO-DEV-04** 接账。本件与 `beads-refactor-baseline.md` 同批移入 `production/archive/`。
 - **关联在途功能链（协同避让真源）**：
-  - [2026-12-20-beads-progression-hint-powerup-vfx-plan.md](../plans/2026-12-20-beads-progression-hint-powerup-vfx-plan.md)（v4.6：`WXG-T-1348~1362` ✅ 已全量闭合；`1363~1367` 为真机验收与清档工具链）
+  - [2026-12-20-beads-progression-hint-powerup-vfx-plan.md](2026-12-20-beads-progression-hint-powerup-vfx-plan.md)（v4.6：`WXG-T-1348~1362` ✅ 已全量闭合；`1363~1367` 为真机验收与清档工具链）
 - **关联源码入口与仓内基建**：
   - 核心与组装：[games/beads/src/game/beads-game.ts](../../games/beads/src/game/beads-game.ts) · [beads-shell.ts](../../games/beads/src/game/beads-shell.ts) · [beads-game/](../../games/beads/src/game/beads-game/) · [meta-state.ts](../../games/beads/src/game/meta-state.ts) · [state.ts](../../games/beads/src/game/state.ts) · [snapshot-shards.ts](../../games/beads/src/game/snapshot-shards.ts) · [ui/play-binding.ts](../../games/beads/src/ui/play-binding.ts)
   - 配置、系统与视图：[config/](../../games/beads/src/config/) · [config/tuning.ts](../../games/beads/src/config/tuning.ts) · [entities/](../../games/beads/src/entities/) · [systems/](../../games/beads/src/systems/) · [view/play-page.ts](../../games/beads/src/view/play-page.ts) · [view/view-model.ts](../../games/beads/src/view/view-model.ts)

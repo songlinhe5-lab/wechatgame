@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "91be410332c7db265f169e7534cfc9886692cb9ce09adcc7de1c449b0121cc3a",
+      "sha256": "e843555d54ccdaacede4986cb220123c9508c0d6834dd9b6fb1d6ea946877ed3",
       "tier": "normal",
       "sections": [
         {
@@ -109315,265 +109315,10 @@
       ]
     },
     {
-      "path": "production/plans/2026-12-14-beads-gameplay-juice-upgrade.md",
-      "tokens": 8560,
-      "lines": 216,
-      "sha256": "8a65bc31093e40b7288a6cf4bb32f63fbca2255501be7f465476d6f6f78b2f72",
-      "tier": "normal",
-      "sections": [
-        {
-          "anchor": "§《千面拼豆》玩法感官与爽感升级规划（v2 · 打击 / 连击 / 声音 / 动画）",
-          "level": 1,
-          "startLine": 1,
-          "endLine": 217,
-          "tokens": 8529,
-          "summary": "项目：games/beads · 性质：阶段 2 核心玩法打磨增量规划与已拍板口径正本（§3 冻结常量变更仍须走变更单）",
-          "keywords": [
-            "§3",
-            "games",
-            "beads",
-            "千面拼豆",
-            "玩法感官与爽",
-            "感升级规划"
-          ]
-        },
-        {
-          "anchor": "§0 已拍板核心口径（2026-12-14 用户全量确认）",
-          "level": 2,
-          "startLine": 14,
-          "endLine": 24,
-          "tokens": 412,
-          "summary": "J-D1 打击效果强度边界 暖木「弹脆」档 严守 §3.8 零位移震屏红线（不引入 dx/dy 屏幕抖动）；靠非均匀挤压",
-          "keywords": [
-            "§3.8",
-            "已拍板核心口",
-            "用户全量确认"
-          ]
-        },
-        {
-          "anchor": "§1 代码级现状体检：四大维度「不够爽」的根因",
-          "level": 2,
-          "startLine": 25,
-          "endLine": 37,
-          "tokens": 773,
-          "summary": "基于 2026-12-14 games/beads/src/ 现役代码逐行核查（基线 commit 4dabe9ef）：",
-          "keywords": [
-            "games",
-            "beads",
-            "src",
-            "commit",
-            "dabe9ef",
-            "代码级现状体"
-          ]
-        },
-        {
-          "anchor": "§2 核心设计方案（四大支柱）",
-          "level": 2,
-          "startLine": 38,
-          "endLine": 150,
-          "tokens": 3742,
-          "summary": "",
-          "keywords": [
-            "核心设计方案",
-            "四大支柱"
-          ]
-        },
-        {
-          "anchor": "§支柱一 · 打击效果（Track J1 · 暖木「弹脆」档）",
-          "level": 3,
-          "startLine": 40,
-          "endLine": 72,
-          "tokens": 1032,
-          "summary": "底层能力确认：框架 RenderModelBuilder.blit(textureId, x, y, w, h, opt",
-          "keywords": [
-            "Track",
-            "RenderModelBuilder",
-            "blit",
-            "textureId",
-            "opt",
-            "支柱一"
-          ]
-        },
-        {
-          "anchor": "§支柱二 · 连击效果（Track J2 · 动作拍连击 + 短瞬工艺飘字）",
-          "level": 3,
-          "startLine": 73,
-          "endLine": 101,
-          "tokens": 905,
-          "summary": "1. J2-1 · 动作拍连击核心重构 + 触底同步点火",
-          "keywords": [
-            "Track",
-            "支柱二",
-            "连击效果",
-            "动作拍连击",
-            "短瞬工艺飘字"
-          ]
-        },
-        {
-          "anchor": "§支柱三 · 声音效果（Track J3 · 调参爽感 + 4 条手作真采样）",
-          "level": 3,
-          "startLine": 102,
-          "endLine": 131,
-          "tokens": 941,
-          "summary": "1. J3-1 · 动态流珠节拍、音阶拓宽与连击和弦复归（需 §3.12 变更单）",
-          "keywords": [
-            "§3.12",
-            "Track",
-            "支柱三",
-            "声音效果",
-            "调参爽感",
-            "条手作真采样"
-          ]
-        },
-        {
-          "anchor": "§支柱四 · 动画效果（Track J4 · 物理惯性与手作仪式）",
-          "level": 3,
-          "startLine": 132,
-          "endLine": 150,
-          "tokens": 768,
-          "summary": "1. J4-1 · 飞行弧线深度缩放与定长光尾残影",
-          "keywords": [
-            "Track",
-            "支柱四",
-            "动画效果",
-            "物理惯性与手",
-            "作仪式"
-          ]
-        },
-        {
-          "anchor": "§3 任务列表（Track J · 12 项可执行拆包）",
-          "level": 2,
-          "startLine": 151,
-          "endLine": 193,
-          "tokens": 1677,
-          "summary": "编号采用 TODO-J* 体系，11 项新单（WXG-T-1274 ~ WXG-T-1284）已登记至 producti",
-          "keywords": [
-            "Track",
-            "TODO",
-            "WXG",
-            "producti",
-            "任务列表",
-            "项可执行拆包"
-          ]
-        },
-        {
-          "anchor": "§Track J1 · 打击效果（Impact & Tactile Punch）",
-          "level": 3,
-          "startLine": 155,
-          "endLine": 162,
-          "tokens": 322,
-          "summary": "TODO-J1-1 WXG-T-1274 非均匀挤压回弹（scaleX/scaleY）+ 落座冲击环/高光闪 + 4 材",
-          "keywords": [
-            "Track",
-            "Impact",
-            "Tactile",
-            "Punch",
-            "TODO",
-            "WXG"
-          ]
-        },
-        {
-          "anchor": "§Track J2 · 连击效果（Combo Momentum & Payoff）",
-          "level": 3,
-          "startLine": 163,
-          "endLine": 169,
-          "tokens": 263,
-          "summary": "TODO-J2-1 WXG-T-1276 动作拍连击核心重构（取回半窗续期）、末珠触底点火与高档持续脉冲（§3.10 说",
-          "keywords": [
-            "§3.10",
-            "Track",
-            "Combo",
-            "Momentum",
-            "Payoff",
-            "TODO"
-          ]
-        },
-        {
-          "anchor": "§Track J3 · 声音效果（Audio Dynamics & Craft Foley）",
-          "level": 3,
-          "startLine": 170,
-          "endLine": 176,
-          "tokens": 298,
-          "summary": "TODO-J3-1 WXG-T-1278 落珠自适应 2–5 拍、音阶拓宽 1.682×、末拍重音抬升与普通关柔和连击和",
-          "keywords": [
-            "Track",
-            "Audio",
-            "Dynamics",
-            "Craft",
-            "Foley",
-            "TODO"
-          ]
-        },
-        {
-          "anchor": "§Track J4 · 动画效果（Living Motion & Craft Rituals）",
-          "level": 3,
-          "startLine": 177,
-          "endLine": 184,
-          "tokens": 395,
-          "summary": "TODO-J4-1 WXG-T-1280 飞行弧线透视缩放（1.00→1.12→1.00）与 3 节零分配微光尾迹 P1",
-          "keywords": [
-            "Track",
-            "Living",
-            "Motion",
-            "Craft",
-            "Rituals",
-            "TODO"
-          ]
-        },
-        {
-          "anchor": "§Track JV · 感官验证与红线验收",
-          "level": 3,
-          "startLine": 185,
-          "endLine": 193,
-          "tokens": 238,
-          "summary": "TODO-JV-1 WXG-T-1283 48×48 大盘感官全开性能压测、热路径零分配与频闪/金样守卫 P0 S J1",
-          "keywords": [
-            "Track",
-            "TODO",
-            "WXG",
-            "感官验证与红",
-            "线验收"
-          ]
-        },
-        {
-          "anchor": "§4 建议落地批次（插入阶段 2 黄金窗口，约 4 个交接包）",
-          "level": 2,
-          "startLine": 194,
-          "endLine": 206,
-          "tokens": 997,
-          "summary": "结合 2026-12-14-beads-phase1-launch-roadmap.md 阶段 2 当前进度（WXG-T",
-          "keywords": [
-            "beads",
-            "phase1",
-            "launch",
-            "roadmap",
-            "WXG",
-            "建议落地批次"
-          ]
-        },
-        {
-          "anchor": "§5 架构与五问护栏自查",
-          "level": 2,
-          "startLine": 207,
-          "endLine": 217,
-          "tokens": 419,
-          "summary": "L1–L5 工程铁律 ✅ 零手工编辑 .scene/.prefab/.meta；零新增 src/*.ts 优先（或按需严",
-          "keywords": [
-            "scene",
-            "prefab",
-            "meta",
-            "src",
-            "架构与五问护",
-            "栏自查"
-          ]
-        }
-      ]
-    },
-    {
       "path": "production/plans/2026-12-14-beads-phase1-launch-roadmap.md",
-      "tokens": 4906,
+      "tokens": 4928,
       "lines": 103,
-      "sha256": "745e507700d2984421f3e2b8ce0213812067e12637784763fc027b03933ab919",
+      "sha256": "cf24eff826305227d4a3fd5064f20e1fc4a6490d39c825e2869f31c2843bf38e",
       "tier": "normal",
       "sections": [
         {
@@ -109581,7 +109326,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 104,
-          "tokens": 4883,
+          "tokens": 4906,
           "summary": "创建日期：2026-12-14 · 关联任务号：WXG-T-1270",
           "keywords": [
             "Master",
@@ -109622,7 +109367,7 @@
           "level": 2,
           "startLine": 47,
           "endLine": 97,
-          "tokens": 3398,
+          "tokens": 3411,
           "summary": "任务量刻度：S（≤0.5 天）｜M（1–2 天）｜L（3–5 天）｜外部（平台/行政周期）",
           "keywords": [
             "可勾选执行清",
@@ -109684,7 +109429,7 @@
           "level": 3,
           "startLine": 79,
           "endLine": 89,
-          "tokens": 739,
+          "tokens": 752,
           "summary": "三轨解耦拆分与并行总控（2026-12-18 拍板 甲/甲/甲/甲）：详见 [2026-12-18-beads-phas",
           "keywords": [
             "beads",
@@ -109729,89 +109474,10 @@
       ]
     },
     {
-      "path": "production/plans/2026-12-18-beads-phase3-three-track-plan.md",
-      "tokens": 2231,
-      "lines": 67,
-      "sha256": "32d9ad7a5165703fa6bc3f02020ca25682dee53c3238ab7b48bb225706df69c7",
-      "tier": "normal",
-      "sections": [
-        {
-          "anchor": "§《千面拼豆》阶段 3 三轨解耦规划（UI/设计 × 视图框架 × 纯代码逻辑）",
-          "level": 1,
-          "startLine": 1,
-          "endLine": 68,
-          "tokens": 2200,
-          "summary": "创建日期：2026-12-18 · 主规划单：WXG-T-1329（收编原规划 WXG-T-1224..1227、WXG",
-          "keywords": [
-            "WXG",
-            "千面拼豆",
-            "阶段",
-            "三轨解耦规划",
-            "设计",
-            "视图框架"
-          ]
-        },
-        {
-          "anchor": "§0 已拍板核心口径（2026-12-18 用户确认：`甲 / 甲 / 甲 / 甲`）",
-          "level": 2,
-          "startLine": 14,
-          "endLine": 24,
-          "tokens": 359,
-          "summary": "Q1 主界面新入口落位 甲 · 复用双页签零增钮 「七日签到」弹窗升双页签（工坊日历 \\ 每日备料单）；「展厅」弹窗升双",
-          "keywords": [
-            "甲 / 甲 / 甲 / 甲",
-            "已拍板核心口",
-            "用户确认"
-          ]
-        },
-        {
-          "anchor": "§1 三轨硬白名单解耦架构",
-          "level": 2,
-          "startLine": 25,
-          "endLine": 36,
-          "tokens": 389,
-          "summary": "利用 MetaViewData 只读投影（工程铁律 L5），把阶段 3 拆为文件白名单互不重叠的三条并行轨：",
-          "keywords": [
-            "MetaViewData",
-            "三轨硬白名单",
-            "解耦架构"
-          ]
-        },
-        {
-          "anchor": "§2 阶段 3 完整 9 包拆分拓扑",
-          "level": 2,
-          "startLine": 37,
-          "endLine": 52,
-          "tokens": 776,
-          "summary": "P3-A1 WXG-T-1329 WXG-T-1224 轨 A · Antigravity Figma 阶段 3 UI ",
-          "keywords": [
-            "WXG",
-            "Antigravity",
-            "Figma",
-            "阶段",
-            "完整",
-            "包拆分拓扑"
-          ]
-        },
-        {
-          "anchor": "§3 并行甘特路线与共通工程红线",
-          "level": 2,
-          "startLine": 53,
-          "endLine": 68,
-          "tokens": 392,
-          "summary": "",
-          "keywords": [
-            "并行甘特路线",
-            "与共通工程红"
-          ]
-        }
-      ]
-    },
-    {
       "path": "production/plans/2026-12-19-beads-phase4-launch-closure-plan.md",
-      "tokens": 3250,
+      "tokens": 3259,
       "lines": 96,
-      "sha256": "0e22aacfdc28610af2a2d7374cbf5189221b75d1f27dc49cb494e8708b1a0925",
+      "sha256": "3e8d79abe8a5c65a06749ef3690f408e7bb14eae75049a5d21ced5a0f0b32231",
       "tier": "normal",
       "sections": [
         {
@@ -109819,7 +109485,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 97,
-          "tokens": 3220,
+          "tokens": 3228,
           "summary": "创建日期：2026-12-19 · 关联任务号：WXG-T-1244（P4-A）/ WXG-T-1338（P4-B）/ ",
           "keywords": [
             "Launch",
@@ -109902,260 +109568,6 @@
             "games",
             "beads",
             "cocos"
-          ]
-        }
-      ]
-    },
-    {
-      "path": "production/plans/2026-12-20-beads-progression-hint-powerup-vfx-plan.md",
-      "tokens": 14272,
-      "lines": 235,
-      "sha256": "497f8949517e34b5b4644099e25f12bfd2a02d095dee3415e124ba8fb94059a1",
-      "tier": "normal",
-      "sections": [
-        {
-          "anchor": "§《千面拼豆》心流提示、学徒成长、功能开启、道具与效果换皮规划（v4.6 终审定稿）",
-          "level": 1,
-          "startLine": 1,
-          "endLine": 235,
-          "tokens": 14234,
-          "summary": "创建日期：2026-12-20",
-          "keywords": [
-            "千面拼豆",
-            "心流提示",
-            "学徒成长",
-            "功能开启",
-            "道具与效果换",
-            "皮规划"
-          ]
-        },
-        {
-          "anchor": "§0 已拍板核心口径汇总（Q1–Q10）",
-          "level": 2,
-          "startLine": 19,
-          "endLine": 35,
-          "tokens": 2224,
-          "summary": "Q1 核心提示标准体系 推翻「现网即 0 阶」；改为 「基本规则恒生效 + 0 阶双态防退坑保底 + 废除 20s 退避",
-          "keywords": [
-            "§0",
-            "Q10",
-            "已拍板核心口",
-            "径汇总"
-          ]
-        },
-        {
-          "anchor": "§1 现役系统诊断与 v4 关键代码实证",
-          "level": 2,
-          "startLine": 36,
-          "endLine": 53,
-          "tokens": 1060,
-          "summary": "1. 智能续选主路径（_selectedIdleMs = 4500ms）：[beads-game.ts](../../g",
-          "keywords": [
-            "§1",
-            "selectedIdleMs",
-            "beads",
-            "game",
-            "现役系统诊断",
-            "关键代码实证"
-          ]
-        },
-        {
-          "anchor": "§2 架构、S12 合流与六条奖励不变式（I-1 至 I-6）",
-          "level": 2,
-          "startLine": 54,
-          "endLine": 85,
-          "tokens": 874,
-          "summary": "",
-          "keywords": [
-            "§2",
-            "S12",
-            "架构",
-            "合流与六条奖",
-            "励不变式"
-          ]
-        },
-        {
-          "anchor": "§3 前 3 大关独立学徒体系（A00 初见集 / A01 花间集 / A02 林中友）",
-          "level": 2,
-          "startLine": 86,
-          "endLine": 137,
-          "tokens": 2020,
-          "summary": "",
-          "keywords": [
-            "§3",
-            "A00",
-            "A01",
-            "A02",
-            "大关独立学徒",
-            "体系"
-          ]
-        },
-        {
-          "anchor": "§3.1 「基本规则」vs「0 阶保底」vs「学徒解锁」",
-          "level": 3,
-          "startLine": 88,
-          "endLine": 107,
-          "tokens": 973,
-          "summary": "恒生效基本规则：倒计时告急全套警示（两段递进++2s 迟滞+双层红晕/U 型框）、L1 引导、0 空格挡路豆、智能续选（",
-          "keywords": [
-            "基本规则",
-            "阶保底",
-            "学徒解锁"
-          ]
-        },
-        {
-          "anchor": "§3.2 前 3 章难度调整铁律与梯次首通豆（每章 8 普通 + 1 Boss）",
-          "level": 3,
-          "startLine": 108,
-          "endLine": 137,
-          "tokens": 1000,
-          "summary": "降难铁律：⛔ 严禁跨章换位、严禁改每关主题物品。",
-          "keywords": [
-            "Boss",
-            "章难度调整铁",
-            "律与梯次首通",
-            "每章",
-            "普通"
-          ]
-        },
-        {
-          "anchor": "§4 提示与告急视觉效果增强方案（全部真机安全、0 PNG）",
-          "level": 2,
-          "startLine": 138,
-          "endLine": 158,
-          "tokens": 2457,
-          "summary": "E1 自适应定位脉冲 + 三源/类别分级 + 短驻留锁框 起收半径保底屏幕最小可见像素（≥26px → ≥12px）；6",
-          "keywords": [
-            "§4",
-            "PNG",
-            "提示与告急视",
-            "觉效果增强方",
-            "全部真机安全"
-          ]
-        },
-        {
-          "anchor": "§5 新手引导优化与渐进式功能开启体系",
-          "level": 2,
-          "startLine": 159,
-          "endLine": 202,
-          "tokens": 2386,
-          "summary": "",
-          "keywords": [
-            "§5",
-            "新手引导优化",
-            "与渐进式功能",
-            "开启体系"
-          ]
-        },
-        {
-          "anchor": "§5.1 现役 L1 引导（`onboarding.ts`）诊断与 4 项优化",
-          "level": 3,
-          "startLine": 161,
-          "endLine": 166,
-          "tokens": 202,
-          "summary": "1. 首登极简直入：新玩家第 1 次进主界面只显「开始 / 设置」（公告若开除外），零红点零堆砌；",
-          "keywords": [
-            "onboarding.ts",
-            "onboarding",
-            "现役",
-            "引导",
-            "诊断与",
-            "项优化"
-          ]
-        },
-        {
-          "anchor": "§5.2 主界面现役 12 钮及次级功能渐进开启总表（零增第 13 钮，映射真实代码 ID）",
-          "level": 3,
-          "startLine": 167,
-          "endLine": 186,
-          "tokens": 1480,
-          "summary": "首登 L01 前 start（直进 1★ 宽松时钟、照拿 3★）、open-settings、open-announce",
-          "keywords": [
-            "L01",
-            "start",
-            "open",
-            "settings",
-            "announce",
-            "主界面现役"
-          ]
-        },
-        {
-          "anchor": "§5.3 局内 6 类首次场景触发（Event-Driven）轻气泡与 `InRunGuideGate` 互斥矩阵",
-          "level": 3,
-          "startLine": 187,
-          "endLine": 195,
-          "tokens": 325,
-          "summary": "每条全账号仅触发 1 次（持久化于可选扁平位掩码 seenGuideMask），不阻塞操作，统一受 InRunGuide",
-          "keywords": [
-            "InRunGuideGate",
-            "Event",
-            "Driven",
-            "seenGuideMask",
-            "InRunGuide",
-            "局内"
-          ]
-        },
-        {
-          "anchor": "§5.4 工程实现与金样兼容护栏",
-          "level": 3,
-          "startLine": 196,
-          "endLine": 202,
-          "tokens": 281,
-          "summary": "未解锁入口直接复用 meta-menu.ts 既有的 announcementsVisible === false 范式",
-          "keywords": [
-            "meta",
-            "menu",
-            "announcementsVisible",
-            "false",
-            "工程实现与金",
-            "样兼容护栏"
-          ]
-        },
-        {
-          "anchor": "§6 风险优先执行路线（Wave 0 → Wave 5）",
-          "level": 2,
-          "startLine": 203,
-          "endLine": 220,
-          "tokens": 1481,
-          "summary": "Wave 0 WXG-T-1348 ✅ 已完成：systems-index.md v2.34（§3.14 前 3 章 5",
-          "keywords": [
-            "§6",
-            "§3.14",
-            "Wave",
-            "WXG",
-            "systems",
-            "index"
-          ]
-        },
-        {
-          "anchor": "§7 验收门槛（定量 + 目测 + 自动化）",
-          "level": 2,
-          "startLine": 221,
-          "endLine": 229,
-          "tokens": 436,
-          "summary": "目测要点：① 全 16 色区（含蓝/白/黄/黑）三层夹心环高对比且无金近珠面；② 48×48 密盘未缩放态 E3 自动走",
-          "keywords": [
-            "§7",
-            "验收门槛",
-            "定量",
-            "目测",
-            "自动化"
-          ]
-        },
-        {
-          "anchor": "§8 终审复核防线清单",
-          "level": 2,
-          "startLine": 230,
-          "endLine": 235,
-          "tokens": 233,
-          "summary": "1. 防 ui-golden 与老玩家测试雪崩：§5.4 硬锁定「老档 ≥L09 及缺省字段测试夹具默认全解锁」，确保菜",
-          "keywords": [
-            "§8",
-            "§5.4",
-            "golden",
-            "L09",
-            "终审复核防线",
-            "清单"
           ]
         }
       ]
