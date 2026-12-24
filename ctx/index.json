@@ -178725,9 +178725,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f5d-host-visibility-shrink/checklist.md",
-      "tokens": 2562,
+      "tokens": 2625,
       "lines": 68,
-      "sha256": "0a6c653afec7099943f878bb349658d2d446493523af5aeb221aea67c81aea77",
+      "sha256": "c527c3966475c66d1e7e04e645226f34b9323eb53e75112926228b3755007d81",
       "tier": "normal",
       "sections": [
         {
@@ -178735,7 +178735,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 69,
-          "tokens": 2543,
+          "tokens": 2606,
           "summary": "关联：production/specs/beads-refactor-wave-f5d-host-visibility-",
           "keywords": [
             "Checklist",
@@ -178854,7 +178854,7 @@
           "level": 2,
           "startLine": 51,
           "endLine": 56,
-          "tokens": 286,
+          "tokens": 324,
           "summary": "并发轨 .meta 只披露不触碰（K-045 / L1）：开工前工作树干净；首轮变换后发现 games/beads/co",
           "keywords": [
             "meta",
@@ -178869,7 +178869,7 @@
           "level": 2,
           "startLine": 57,
           "endLine": 69,
-          "tokens": 855,
+          "tokens": 880,
           "summary": "总体结论：CONCERNS（零 P0 / 零 P1 / 1 条不阻断 P2）。准予闭合，无需打回返工。",
           "keywords": [
             "CONCERNS",

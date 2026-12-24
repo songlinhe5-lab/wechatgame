@@ -49,7 +49,7 @@
 - [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
 
 ## 8. 执行端登记与披露
-- **并发轨 `.meta` 只披露不触碰（K-045 / L1）**：开工前工作树干净；首轮变换后发现 `games/beads/cocos/assets/scripts/game/game/beads-game/` 下出现 5 个未跟踪 `.ts.meta`（`run-flow-ops` / `run-state-play` / `run-state-progress` / `run-state-session` / `snapshot-ops`），非本单产物（`framework:sync` 自报永不触碰 `.meta`），未暂存、未修改。
+- **并发轨 `.meta` 只披露不触碰（K-045 / L1）**：开工前工作树干净；首轮变换后发现 `games/beads/cocos/assets/scripts/game/game/beads-game/` 下出现 5 个未跟踪 `.ts.meta`（`run-flow-ops` / `run-state-play` / `run-state-progress` / `run-state-session` / `snapshot-ops`），非本单产物（`framework:sync` 自报永不触碰 `.meta`），未暂存、未修改。〔2026-12-24 追记：上述 5 件 `.ts.meta` 已按用户明确口令随 `0775b9071` 入库，核查与结论见 §9 P2-1〕
 - **SubTask 3.1 零改结论的口径**：spec §3.4.1 「33 文件读到收回集合」属实（直访面盘点 591 处命中），但全部经既有收窄腿；`tests/**/*.ts` 在 beads tsconfig include 内且 typecheck 0 错，即编译器背书无直访违规。
 - **静态门六件套**：零改（§3.4.4 条件未触发，verify 内 `check:host-tests` 等全绿）。
 - **引用锚重算（SubTask 4.1 / K-272）**：整删锚 region → tsc 收 TS6133 恰 80 条 → 与原锚逐名比对零差异 → 原样回插；锚内仍只含 `private` 未用成员。
@@ -65,4 +65,4 @@
   - 编译期引用锚：`__f5aWiringAnchor(g: BeadsGame)` 恰 **80** 项，全部为 `private`（non-private=0）。
   - 可见性守卫单测：`games/beads/tests/beads-game-host-visibility.test.ts`（50L ≤ 400L）；内存剥离 5 条 `@ts-expect-error` 后 tsc 精确报 5 条 `TS2445`（`_play` / `_grid` / `_levelIndex` 读 / `_openFailModal` / `_levelIndex` 写），双向锁真实有效；`tests/**/*.ts` 在 `games/beads/tsconfig.json` 内且 `dev/harness/{main,dialog-template-preview}.ts` 零直访收回成员。
   - 门禁与单测：定向 vitest 5 文件 **116/116 PASS**；全量 `pnpm run test` 全绿（framework 69/809、breakout 12/239、beads 215/3463 passed + 7 skipped、node --test 45/45）；`pnpm run verify` 沙箱内 27/28 PASS（`test` 因沙箱 `ENOTFOUND localhost` 退出 1，已由全量 `pnpm run test` 100% 补验），合计 28/28 实证通过；`check:arch:selftest` PASS=100。
-- **P2-1（不阻断，不回滚）**：`0775b9071` 补入库的 5 件 `.ts.meta`（`run-flow-ops` / `run-state-play` / `run-state-progress` / `run-state-session` / `snapshot-ops`）对应 F5c（`WXG-T-1413`）镜像文件，严格按 `spec.md §4` 位于 F5d 白名单外，且本文件 `§8` 仍保留首笔时的「未暂存、未修改」旧表述；经核验 5 件均为合法 Cocos Creator 4.0.24 扫描产物（全库 598 `.meta` UUID 唯一，与同目录既有件同构，L1 合规）并系用户明确口令「全部提交」另起提交入库，符合既有判例，不阻断、不回滚。
+- **P2-1（不阻断，不回滚）**：`0775b9071` 补入库的 5 件 `.ts.meta`（`run-flow-ops` / `run-state-play` / `run-state-progress` / `run-state-session` / `snapshot-ops`）对应 F5c（`WXG-T-1413`）镜像文件，严格按 `spec.md §4` 位于 F5d 白名单外，且本文件 `§8` 原仅保留首笔时的「未暂存、未修改」旧表述（已在 §8 末补追记指向本条）；经核验 5 件均为合法 Cocos Creator 4.0.24 扫描产物（全库 906 件 `.meta`／其中 586 件 `.ts.meta`，UUID 零重复，与同目录既有件同构，L1 合规）并系用户明确口令「全部提交」另起提交入库，符合既有判例，不阻断、不回滚。
