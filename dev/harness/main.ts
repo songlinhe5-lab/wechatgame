@@ -135,6 +135,11 @@ const game = isBeads
       }
       return Promise.resolve(null);
     },
+    // 设置页「重置游戏」确认后重启：浏览器刷新页面（smoke DOM stub 无 location ⇒ 静默跳过）。
+    restartApp: () => {
+      const loc = typeof window !== 'undefined' ? window.location : undefined;
+      if (loc && typeof loc.reload === 'function') loc.reload();
+    },
   })
   : createBreakoutGame();
 /** Narrowed aliases — every use site is guarded by `isBeads`. */

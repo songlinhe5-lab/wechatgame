@@ -837,6 +837,54 @@ describe('doc.erase gateway route (WXG-T-1366 B)', () => {
   });
 });
 
+describe('doc.reset gateway route (player reset)', () => {
+  it('无需 env flag：已鉴权用户可擦除自己的进度/元数据文档（幂等）；白名单外与未鉴权拒绝', async () => {
+    const { db, table } = makeFakeDb();
+    const target = makeMain('o-r1', db); // 默认 allowDocErase=false + progressGuard=true
+    const anon = makeMain(null, db);
+    await target({
+      action: 'doc.save',
+      payload: { collection: 'player_progress', key: 'beads_save', data: { runs: 9 } },
+    });
+    await target({
+      action: 'doc.save',
+      payload: { collection: 'player_meta', key: 'beads_meta', data: { coins: 88 } },
+    });
+
+    const unauthorized = await anon({
+      action: 'doc.reset',
+      payload: { collection: 'player_progress', key: 'beads_save' },
+    });
+    expect(unauthorized).toMatchObject({ ok: false, code: 'UNAUTHORIZED' });
+
+    const forbiddenCol = await target({
+      action: 'doc.reset',
+      payload: { collection: 'config', key: 'global' },
+    });
+    expect(forbiddenCol).toMatchObject({ ok: false, code: 'FORBIDDEN' });
+
+    const first = await target({
+      action: 'doc.reset',
+      payload: { collection: 'player_progress', key: 'beads_save' },
+    });
+    expect(first).toEqual({ ok: true, data: { erased: true } });
+    expect(table('saves').has('wx:o-r1::beads_save')).toBe(false);
+
+    const repeat = await target({
+      action: 'doc.reset',
+      payload: { collection: 'player_progress', key: 'beads_save' },
+    });
+    expect(repeat).toEqual({ ok: true, data: { erased: false } });
+
+    const meta = await target({
+      action: 'doc.reset',
+      payload: { collection: 'player_meta', key: 'beads_meta' },
+    });
+    expect(meta).toEqual({ ok: true, data: { erased: true } });
+    expect(table('meta').size).toBe(0);
+  });
+});
+
 describe('progress monotonic guard (WXG-T-1366 C)', () => {
   const progressed = {
     runs: 12,

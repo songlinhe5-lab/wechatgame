@@ -44,7 +44,9 @@ export type MetaOverlay =
     /** `[WXG-T-1265]` 通用提示弹窗（short 模版 / 1 钮「知道了」/ 右上 ✕，昵称违规回落腿）。 */
     | 'notice-alert'
     /** `[2026-12-15]` 残局续玩确认弹窗（medium 模版 / B 类双钮：放弃 / 继续上一局）。 */
-    | 'resume-confirm';
+    | 'resume-confirm'
+    /** 玩家「重置游戏」二次确认弹窗（medium 模版 / B 类双钮：取消 / 确认重置）。 */
+    | 'reset-confirm';
 
 /**
  * `[WXG-T-1220 §3.2-6]` 装扮确认弹窗档位：`buy` = 三钮（取消 / 试用 / 确认购买）、
@@ -627,6 +629,10 @@ export type MetaAction =
     /** `[2026-12-15]` 残局续玩确认：「放弃」（`resume-cancel`）/「继续上一局」（`resume-ok`）。 */
     | 'resume-cancel'
     | 'resume-ok'
+    /** 玩家「重置游戏」：设置行入口 + 二次确认窗双钮（取消 / 确认重置）。 */
+    | 'reset-game'
+    | 'reset-cancel'
+    | 'reset-ok'
     /** `[WXG-T-1334 · P3-B2]` 10 个只读布局动作（spec §3.2）：咪豆摸一摸 + 签到/展厅双页签与翻页。 */
     | 'cat-pet'
     | 'signin-tab-calendar'

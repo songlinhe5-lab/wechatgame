@@ -164,6 +164,11 @@ export function resumeConfirmLayout(): MetaLayout {
     return twoButtonConfirmLayout('resume-cancel', 'resume-ok', 'resume-cancel', 'resume-cancel');
 }
 
+/** 重置游戏确认弹窗（`reset-confirm`）：B 类双钮确认（取消 / 确认重置），无 ✕ 无遮罩关闭。 */
+export function resetConfirmLayout(): MetaLayout {
+    return twoButtonConfirmLayout('reset-cancel', 'reset-ok', 'reset-cancel', 'reset-cancel');
+}
+
 /** 关卡详情钮位所需的内容带落位字段（宿主 `levelDetailBand()` 传参注入 ⇒ 零反引宿主）。 */
 interface DetailBandInput {
     readonly startX: number;

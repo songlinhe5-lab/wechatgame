@@ -249,6 +249,31 @@ export async function handleGatewayRequest(
     }
   }
 
+  // 玩家主动「重置游戏」：已鉴权用户擦除自己的可擦除集合文档（幂等）。
+  // 不受 `GATEWAY_ALLOW_DOC_ERASE` env flag 门控（该门只约束调试直连擦除）；仍受可擦除集合白名单约束。
+  if (req.action === 'doc.reset') {
+    if (!isRecord(req.payload)) {
+      return { ok: false, code: 'BAD_REQUEST', error: 'invalid doc.reset payload' };
+    }
+    const collection = typeof req.payload['collection'] === 'string' ? req.payload['collection'] : '';
+    const key = typeof req.payload['key'] === 'string' ? req.payload['key'] : '';
+    if (!collection || !key) {
+      return { ok: false, code: 'BAD_REQUEST', error: 'collection and key required' };
+    }
+    if (GATEWAY_ERASABLE_COLLECTIONS.indexOf(collection) < 0) {
+      return { ok: false, code: 'FORBIDDEN', error: 'collection not erasable' };
+    }
+    if (typeof store.eraseDoc !== 'function') {
+      return { ok: false, code: 'NOT_CONFIGURED', error: 'doc.reset unsupported by store' };
+    }
+    try {
+      const erased = await store.eraseDoc(user.uid, collection, key);
+      return { ok: true, data: { erased } };
+    } catch (e) {
+      return { ok: false, code: 'ERASE_FAILED', error: e instanceof Error ? e.message : String(e) };
+    }
+  }
+
   if (req.action === 'doc.save') {
     if (!isRecord(req.payload)) {
       return { ok: false, code: 'BAD_REQUEST', error: 'invalid doc.save payload' };

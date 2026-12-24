@@ -18067,3 +18067,11 @@ tick 18.1  引 3.5  空 16.4 ms
 - **状态**：🔄 进行中（2026-12-24）
 - **目标与范围**：承接 `WXG-T-1423` 设计交付（`games/beads/design/art/specs/hint-feedback-art-spec.md`、`games/beads/design/ux/hint-feedback-ux-spec.md`）与确认清单(1) 17 opt：D1=B 挡路豆纯动效、定位环家族重设计 + 裁定 B 全通道环钳位、#11/#12 9-slice 气泡/开局小标动态宽 28px、#13 连击木牌排版、#15 托管徽标 9-slice + 轮廓 + 点击解除、#16 心流胶囊尺寸、#21 相位横幅重设计、#22 猫爪箭头、#27/#28 锁定胶囊与展厅提示、#30 结算重排、Toast 动态时长公式与 D2=C 触发频率；测试、金样/封箱重抓、`framework:sync`、§12 登记。
 - **环境限制**：4 张新 9-slice PNG（`play_hint_bubble_9s/play_opening_tag_9s/play_assist_badge_9s/ui_locked_capsule_9s`）的 Cocos `.meta` 需编辑器导入（无编辑器不伪造），harness 先接、Cocos 缺图走降级腿并在交付说明标注解除条件。
+
+## WXG-T-1426
+
+- **状态**：✅ 完成（2026-12-25 · 用户令「在设置面板里增加一个重置游戏的按钮，让所有状态清零，从头再来」；三问拍板 = 全部清零 / 弹二次确认窗 / 同步清云端）
+- **目标与范围**：设置弹窗列表末行新增「重置游戏」（索引 14，`scroll=0` 在视窗外 ⇒ 既有金样零漂移）→ 叠开 `reset-confirm` 二次确认弹窗（medium 模版 / B 类双钮：取消 / 确认重置）；确认后：① 有云同步时先清云端（网关新增 `doc.reset` 已鉴权擦除本人 `player_progress`/`player_meta` 文档，不受 `GATEWAY_ALLOW_DOC_ERASE` 与进度守卫限制；老网关 `UNKNOWN_ACTION` 回退原 `debugResetCloudSaves` 链）；② 清本地全部存档键（进度/元数据/备份/`__sync` 标记/崩溃快照）；③ 置「待重启」门冻结 `update`，调用宿主 `restartApp`（微信 `wx.restartMiniProgram` → 旧基础库 `wx.exitMiniProgram`；浏览器 `location.reload`）；云端失败/超时 ⇒ 不清本地不重启，提示「重置失败，请稍后重试」。
+- **完成交付**：`games/beads/src/view/settings-content-text.ts`（设置文案/组成自 `settings-content.ts` 外移控棘轮）、`view/reset-confirm-page.ts`、`game/user-reset.ts`、`game/reset-confirm-actions.ts`、`game/beads-shell.ts` / `shell-init-coordinator.ts` / `meta-action-coordinator.ts` / `coordinator-wiring*.ts`、`game/cloud-sync/sync-ops.ts`（`resetCloudSavesForUser`）、`cloud/gateway/src/router.ts`（`doc.reset`）、`dev/harness/main.ts`、`games/beads/cocos/assets/scripts/BeadsBootstrap.ts`；Cocos 镜像已 `framework:sync` 同步；`docs/architecture/ui-architecture-beads.md §12` 已登记。
+- **判据复核**：新增 `tests/reset-game.test.ts`（设置行 → 确认弹窗 → 取消回设置 / 确认清 6 个本地键并重启且 `update` 冻结 / 有云先 `doc.reset` 双文档 / 云端失败不清本地）；`tests/settings-content.test.ts`、`tests/bead-style-settings.test.ts`、`tests/dialog-shell.test.ts`、`tests/skin-system.test.ts`、`packages/framework/tests/core/cloud-gateway-wechat.test.ts` 随迁。
+- **门禁记录**：`pnpm run typecheck` / `check:es5spread` / `cocos:check` / `framework:sync:check` 通过；`check:arch` 通过（并行会话脏文件已随 `900de516c` 入库）；`tests/ui-golden.test.ts` 13 态零漂移；`cloud/gateway` 需重新部署后 `doc.reset` 才在线上生效（老网关自动回退）。。

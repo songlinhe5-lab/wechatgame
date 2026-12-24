@@ -288,6 +288,34 @@ export async function debugResetCloudSaves(host: CloudSyncOpsHost): Promise<bool
   }
   return progressOk && metaOk;
 }
+/**
+ * 玩家「重置游戏」清云腿：先走网关 `doc.reset`（已鉴权用户擦除自己的可擦除集合文档，
+ * 不受 `GATEWAY_ALLOW_DOC_ERASE` 门与进度单调守卫限制）；老网关无此动作 ⇒ 回退
+ * {@link debugResetCloudSaves} 原清档链（`doc.erase` / 默认空档 batchSave）。
+ * 任一失败 ⇒ `false`（调用方不得清本地）。
+ */
+export async function resetCloudSavesForUser(host: CloudSyncOpsHost): Promise<boolean> {
+  if (typeof host.cloudRaw.invoke !== 'function' || !host.cloudRaw.isAvailable()) return false;
+  const progressReset = await tryResetDoc(host, host.progressCollection, host.progressDocKey);
+  if (progressReset === 'unknown') return debugResetCloudSaves(host);
+  if (progressReset !== 'erased') return false;
+  const metaReset = await tryResetDoc(host, host.metaCollection, host.metaDocKey);
+  return metaReset === 'erased';
+}
+
+async function tryResetDoc(host: CloudSyncOpsHost, collection: string, key: string): Promise<'erased' | 'unknown' | 'failed'> {
+  host.state.sessionCallCount += 1;
+  let res: { ok: boolean; data?: { erased?: boolean }; code?: string } | null = null;
+  try {
+    res = await invokeWithTimeout(() => host.cloudRaw.invoke!<{ collection: string; key: string }, { erased?: boolean }>('doc.reset', { collection, key }), host.flushTimeoutMs);
+  } catch {
+    res = null;
+  }
+  if (!res) return 'failed';
+  if (res.ok) return 'erased';
+  if (res.code === 'UNKNOWN_ACTION') return 'unknown';
+  return 'failed';
+}
 // #endregion
 
 // #region flush 打包写回与熔断护栏

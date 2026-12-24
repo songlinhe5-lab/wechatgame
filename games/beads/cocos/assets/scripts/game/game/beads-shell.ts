@@ -208,8 +208,8 @@ export interface BeadsShellOptions {
     readonly progressiveUnlock?: boolean;
     /** `[WXG-T-1361 · B3=A]` 4 槽道具栏开关：**默认 `false`**（保 3 槽金样零漂移）；仅 Bootstrap / harness / 专项测试传 `true`。 */
     readonly hourglassSlotEnabled?: boolean;
-    /** `[WXG-T-1362 · §2.4]` 道具升级 UI + 毕业光韵开关：**默认 `false`**（金样零漂移）；仅 Bootstrap / harness / 专项测试传 `true`。 */
-    readonly powerupUpgradeEnabled?: boolean;
+    /** `[WXG-T-1362]` 道具升级/毕业光韵开关（默认 false）。 */
+    readonly powerupUpgradeEnabled?: boolean; readonly restartApp?: () => void;
 }
 // #endregion
 
@@ -375,7 +375,7 @@ export class BeadsShell implements Game {
         this._menuStart = new MenuStartCoordinator(buildMenuStartHost(w));
         this._menuInputView = new MenuInputViewCoordinator(buildInputViewHost(w));
         this._progressiveTransition = new ProgressiveTransitionCoordinator(buildProgressiveHost(w));
-        this._shellInit = new ShellInitCoordinator(buildShellInitHost(w));
+        this._shellInit = new ShellInitCoordinator(buildShellInitHost(w, options.restartApp));
     }
 
     /** UI-50：路由栈与基础页 `draw` 闭包绑到两个视图入口（WXG-T-420 T9，层序逐字不变）。`[WXG-T-1409]` spec §3.2：
@@ -580,8 +580,8 @@ export class BeadsShell implements Game {
         return input?.moveEventCount ?? 0;
     }
 
-    update(dt: number): void {
-        // `[WXG-T-1109]` 每个固定步加一，`buildRenderModel` 读走并清零 ⇒ 得到「本渲染帧跑了几步」。
+    update(dt: number): void { if (this._shellInit.resetPending) return;
+        // `[WXG-T-1109]` 每个固定步加一，`buildRenderModel` 读走并清零 ⇒ 本渲染帧步数。
         this._stepsSinceDraw += 1;
         this._features.updateAll(dt);
         // 体力自然恢复按壁钟推进：三种屏（菜单/玩法/回放）每步都刷新，⛔ 不只在菜单分支

@@ -1273,7 +1273,7 @@ describe('设置态遮罩 α 分列 · ux §3.3「遮罩」条 + 工作项④：
         // `[WXG-T-1265]` 公告弹窗 / 通用提示弹窗同取 normal 0.5 档 ⇒ 入穷尽集（9→11）。
         expect(defaultAlphaPages).toEqual([
             'announcements', 'daily', 'gallery', 'gallery-card', 'level-detail', 'levels',
-            'notice-alert', 'resume-confirm', 'signin', 'skin-confirm', 'skins', 'stamina-empty',
+            'notice-alert', 'reset-confirm', 'resume-confirm', 'signin', 'skin-confirm', 'skins', 'stamina-empty',
         ]);
         // `[WXG-T-1222]` 包 3：对局 6 条相位面板路由全切 `dialogPhaseRoute`（深蓝灰
         // `DIALOG_SCRIM` × scrimAlphaMul 渐变；旧 `bitmapPhaseRoute` UI_SCRIM 常档退役）。
@@ -1412,7 +1412,7 @@ function settingsRowPoint(shell: BeadsShell, id: MetaAction): { x: number; y: nu
 }
 
 describe('菜单设置 overlay 设置钮族 · S9 §8-14/16/19（内容单源）+ ux §4「设置 overlay」行', () => {
-    it('14 钮 = 单列 14 行：三枚选择器钮各恰一次，行距 150（138 + 12）、同列、不超木牌', () => {
+    it('15 钮 = 单列 15 行：三枚选择器钮各恰一次，行距 150（138 + 12）、同列、不超木牌', () => {
         const buttons = metaLayout('settings').buttons;
         // 固定 chrome（在线导入 / 右上 ✕）+ 牌外四条关闭带不属内容列表：
         // `dismiss-settings` 四条同 id ⇒ 必须先剔，否则「每钮唯一」断言被贴边带误伤。
@@ -1427,7 +1427,7 @@ describe('菜单设置 overlay 设置钮族 · S9 §8-14/16/19（内容单源）
         expect(ids.filter((i) => i === 'cycle-skin').length).toBe(0);
         expect(ids.filter((i) => i === 'toggle-ghost-symbol').length).toBe(1); // WXG-T-934 由暂停面板迁入
 
-        expect(grid.length).toBe(14); // 8 旧钮 + Debug + 幽灵符号 + 试玩全开（[WXG-T-1151]）+ 智能续选（[WXG-T-1265]）+ 玩家昵称 + 咪豆双套（[WXG-T-1265]；P3-C4 索引 11 插 cycle-cat-style ⇒ 单列 14 行）
+        expect(grid.length).toBe(15); // 8 旧钮 + Debug + 幽灵符号 + 试玩全开（[WXG-T-1151]）+ 智能续选（[WXG-T-1265]）+ 玩家昵称 + 咪豆双套（[WXG-T-1265]；P3-C4 索引 11 插 cycle-cat-style）+ 重置游戏行 ⇒ 单列 15 行
         const xs = new Set(grid.map((b) => b.box.x));
         expect(xs.size).toBe(1); // 单列 ⇒ 同一 x
         const rows = grid.map((b) => b.box.y); // 自上而下（y 递减）
@@ -1435,8 +1435,8 @@ describe('菜单设置 overlay 设置钮族 · S9 §8-14/16/19（内容单源）
         expect(new Set(gaps).size).toBe(1); // 行距等差
         expect(gaps[0]).toBe(150);
         for (const b of grid) expect(b.box.h).toBe(138); // 行高 = Figma cell 138
-        // 试玩全开位于末行（第 14 行，P3-C4 咪豆双套行插索引 11 仍在其后），可视窗外需先滚；列表总高超窗高 ⇒ 可滚。
-        expect(grid[grid.length - 1]!.id).toBe('toggle-debug-playtest');
+        // 重置游戏位于末行（第 15 行），可视窗外需先滚；列表总高超窗高 ⇒ 可滚。
+        expect(grid[grid.length - 1]!.id).toBe('reset-game');
     });
 
     it('[WXG-T-936] 右上 ✕ / 点木牌外空白 ⇒ 关设置；牌内空白不关', () => {

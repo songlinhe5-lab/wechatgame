@@ -231,7 +231,7 @@ export function buildProgressiveHost(w: CoordinatorInitWiringTarget): Progressiv
 }
 
 /** 原构造 L974–1021：初始化装配域 host。 */
-export function buildShellInitHost(w: CoordinatorInitWiringTarget): ShellInitCoordinatorHost {
+export function buildShellInitHost(w: CoordinatorInitWiringTarget, restartApp?: () => void): ShellInitCoordinatorHost {
     return {
         get services() { return w._services; }, set services(v) { w._services = v; },
         get disposed() { return w._disposed; }, set disposed(v) { w._disposed = v; },
@@ -278,5 +278,6 @@ export function buildShellInitHost(w: CoordinatorInitWiringTarget): ShellInitCoo
         tryApprenticeTeaBreak: (i) => { w._tryApprenticeTeaBreak(i); },
         setFailedInArc0Opening: (v) => { w._progressiveTransition.failedInArc0Opening = v; },
         bumpUsedPowerupCount: () => { w._progressiveTransition.usedPowerupCount += 1; },
+        restartApp,
     };
 }

@@ -21,7 +21,7 @@ import { skinsTabBoxes } from './skins-geometry.js';
 import type { Box, GalleryModalTab, MetaButton, MetaLayout, MetaOverlay, SigninModalTab, SkinConfirmMode, SkinsTabKind } from './meta-types.js';
 // `[WXG-T-1402]` 两个正交子片（⛔ 反引宿主 / ⛔ 同级互引；宿主只聚合、不回注）。
 import { DEFAULT_MENU_ANCHORS, menuLayoutAnchored } from './meta-layout/menu-anchored.js';
-import { announcementsLayout, dailyLayout, dismissBand, galleryCardLayout, galleryLayout, LAYOUT_KEY_SPAN, layoutCacheKey, levelDetailLayout, noticeAlertLayout, resumeConfirmLayout, settingsLayout, skinConfirmLayout, skinsLayout, staminaEmptyLayout } from './meta-layout/secondary-overlays.js';
+import { announcementsLayout, dailyLayout, dismissBand, galleryCardLayout, galleryLayout, LAYOUT_KEY_SPAN, layoutCacheKey, levelDetailLayout, noticeAlertLayout, resetConfirmLayout, resumeConfirmLayout, settingsLayout, skinConfirmLayout, skinsLayout, staminaEmptyLayout } from './meta-layout/secondary-overlays.js';
 // `[WXG-T-1402 §3.2]` 既有导出全集显式转发（调用方 / 测试 import 路径零改动）。
 export { DEFAULT_MENU_ANCHORS, anchoredGeo, shopCatMenuHitBox } from './meta-layout/menu-anchored.js';
 export type { AnchoredMenuGeo } from './meta-layout/menu-anchored.js';
@@ -344,7 +344,6 @@ const LAYOUT_BUILDERS: Record<MetaOverlay, (
     levels: (rows) => levelsLayout(rows),
     skins: (_rows, _a, _dbg, _mode, tab, page, _sTab, _swap, _gTab, _sPage, _sTotal, _swapMask, powerupUpgradeEnabled) => skinsLayout(tab, page, powerupUpgradeEnabled),
     'skin-confirm': (_rows, _a, _includeDebug, skinConfirmMode) => skinConfirmLayout(skinConfirmMode),
-    // `[WXG-T-601]` 关卡详情弹窗（选关卡卡 → 详情 → 开始）。
     'level-detail': () => levelDetailLayout(levelDetailBand()),
     'stamina-empty': () => staminaEmptyLayout(),
     gallery: (_rows, _a, _dbg, _mode, _tab, _page, _sTab, _swap, galleryTab, stampsPage, stampsTotalCount) => galleryLayout(galleryTab, stampsPage, stampsTotalCount),
@@ -353,7 +352,7 @@ const LAYOUT_BUILDERS: Record<MetaOverlay, (
     // `[WXG-T-1265]` 公告 / 通用提示弹窗（tall / short 单钮 + ✕ + 牌外）。
     announcements: () => announcementsLayout(),
     'notice-alert': () => noticeAlertLayout(),
-    'resume-confirm': () => resumeConfirmLayout(),
+    'resume-confirm': () => resumeConfirmLayout(), 'reset-confirm': () => resetConfirmLayout(),
 };
 
 /**

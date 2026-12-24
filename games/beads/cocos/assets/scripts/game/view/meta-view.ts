@@ -37,6 +37,7 @@ import { UI_FONT } from './ui-theme';
 import { drawModalScrim } from './modal-frame';
 import { DIALOG_SCRIM, sampleDialogMotion, type MutableDialogMotionSample } from '../config/tuning/dialog';
 import { drawAnnouncementsPage, drawNoticeAlertPage, drawResumeConfirmPage, drawSigninPage } from './signin-content';
+import { drawResetConfirmPage } from './reset-confirm-page';
 // WXG-T-363：装扮馆卡面画法单源 `skins-content`（卡热区仍进 `meta-layout` 的 `skinsLayout` ⇒ 画与撞同源）。
 import { drawSkinConfirmPage, drawSkinsPage, drawStaminaEmptyPage } from './skins-content';
 import {
@@ -166,6 +167,10 @@ const META_PAGES: Record<MetaOverlay, PageDraw> = {
     'resume-confirm': (builder, data, palette, layout) => {
         drawResumeConfirmPage(builder, data, palette, layout);
     },
+    // 重置游戏确认弹窗（medium / B 类双钮：取消 / 确认重置）。
+    'reset-confirm': (builder, data, palette, layout) => {
+        drawResetConfirmPage(builder, data, palette, layout);
+    },
 };
 
 /**
@@ -190,6 +195,7 @@ const BASE_PAGE: Record<MetaOverlay, MetaOverlay | null> = {
     announcements: null,
     'notice-alert': null,
     'resume-confirm': null,
+    'reset-confirm': null,
 };
 
 /**

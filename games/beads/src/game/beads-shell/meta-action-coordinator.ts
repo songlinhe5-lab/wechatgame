@@ -17,6 +17,7 @@ import { isRegisteredStyleId, skinHallStyleIds } from '../../config/bead-styles/
 import { registeredSkins } from '../../config/skins/registry.js';
 import { registeredVfxThemes } from '../../config/vfx-themes.js';
 import { emitIaaFunnel, requestRewardedAd } from '../beads-game/effects-dispatch.js';
+import { applyResetConfirmAction } from '../reset-confirm-actions.js';
 import { artisanOrderForLevel } from '../../systems/clear-panel.js';
 import type { MetaAction, MetaButton, SigninModalTab, SkinsTabKind, GalleryModalTab, MetaViewData, StampsViewData } from '../../view/meta-types.js';
 import type { ToastTone } from '../../view/toast-view.js';
@@ -50,6 +51,7 @@ export interface MetaActionCoordinatorHost {
     closeGalleryCard(): void; closeGallery(): void; selectGalleryStyle(slot: number): void; shareGalleryPoster(): boolean; startGalleryZen(): boolean;
     refreshDaily(force: boolean): void; refreshDailyPrep(): void; refreshStamps(): void; evaluateAndUnlockStamps(): void;
     requestPrepSwap(slot: number): void; startDaily(): boolean; clearDetailLevel(): void; clearSkinConfirm(): void;
+    requestResetGame(): void;
 }
 export class MetaActionCoordinator {
     private readonly _host: MetaActionCoordinatorHost;
@@ -612,9 +614,8 @@ export class MetaActionCoordinator {
                 this._phase.close();
                 this._host.emitOverlay(false);
                 return true;
-            default:
-                // toggle-* 与设置页选项动作同串值：复用 play 的设置 setter（两入口一致）；
-                // 行4 循环切换钮同样走本 default 分支（⛔ 不新造动作名、不在壳里重定向）。
+            default: if (applyResetConfirmAction(this._host, action)) return true;
+                // toggle-* 与设置页选项动作同串值 ⇒ 复用 play 设置 setter；行4 循环钮同走本分支。
                 this._host.forwardSettingsAction(action);
                 return true;
         }

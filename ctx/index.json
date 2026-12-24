@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "75d67d8d3090b23ed23ad9c6d83b16c7c8c5ce9295fc6cb2fbd1b075cc282100",
+      "sha256": "e1c6588bfbc2cb31aaef22cc152df33b3082c8743038880ed596ee9a44e472ef",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 694045 18069 normal",
+          "summary": "1 production/TASKS-DETAIL.md 694765 18077 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "9fa93f290e10777e68c807eec6bd02e3790161725273e612c605da1bbd5c42ef",
+      "sha256": "c44c79adf4686336f6d12ac6decdfd9ee6da18b57f9bebaa3dde43caa7afe9f0",
       "tier": "normal",
       "sections": [
         {
@@ -849,12 +849,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 697 行 / 220986 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 698 行 / 221245 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+698 · §待排（backlog，无号，立项时领取…=668+31",
+          "summary": "§WXG 任务台账（SSOT）=1+699 · §待排（backlog，无号，立项时领取…=669+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 18069 行 / 694045 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 18077 行 / 694765 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
-          "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18070 · §WXG-T-1414=17980+11 · §WXG-",
+          "tokens": 127,
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18078 · §WXG-T-1415=17991+8 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -15286,17 +15286,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 112835,
-      "lines": 636,
-      "sha256": "2818dbb0391d35db889407296bbc10e3d43eb4bad5ba4288cad54b22c10d0375",
+      "tokens": 113328,
+      "lines": 638,
+      "sha256": "3a612521976798b5279b14aac61a5a12a0476e6d354403d70921f567496a6f10",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 637,
-          "tokens": 112817,
+          "endLine": 639,
+          "tokens": 113309,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15466,8 +15466,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 633,
-          "tokens": 107044,
+          "endLine": 635,
+          "tokens": 107537,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15478,8 +15478,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 634,
-          "endLine": 637,
+          "startLine": 636,
+          "endLine": 639,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -84347,17 +84347,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 694045,
-      "lines": 18069,
-      "sha256": "50e9a8486b7d02c679e27e873cea52da78bcb66e251506ef0ec749c35722486d",
+      "tokens": 694765,
+      "lines": 18077,
+      "sha256": "b6ddd8b929c921f306dd0eff7e3a5609372f04c664483313a2798f0adec5fe39",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18070,
-          "tokens": 694028,
+          "endLine": 18078,
+          "tokens": 694748,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -106791,22 +106791,33 @@
           "keywords": [
             "WXG"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1426",
+          "level": 2,
+          "startLine": 18071,
+          "endLine": 18078,
+          "tokens": 716,
+          "summary": "状态：✅ 完成（2026-12-25 · 用户令「在设置面板里增加一个重置游戏的按钮，让所有状态清零，从头再来」；三问拍",
+          "keywords": [
+            "WXG"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 220986,
-      "lines": 697,
-      "sha256": "36f572d71e3b3d40f8a7ccdeeabbe98d4feee7c9b01c755fb978518ea5b94c53",
+      "tokens": 221245,
+      "lines": 698,
+      "sha256": "6c2c303507326052c4b0549b0efdd3ea4bba6cff3e55a96851fe271da4628c82",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 698,
-          "tokens": 220977,
+          "endLine": 699,
+          "tokens": 221236,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -106819,8 +106830,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 668,
-          "endLine": 698,
+          "startLine": 669,
+          "endLine": 699,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [

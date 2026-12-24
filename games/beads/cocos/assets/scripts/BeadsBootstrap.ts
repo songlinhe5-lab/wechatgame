@@ -89,6 +89,41 @@ function createHostTextInputPrompt(): (opts: { title: string; defaultValue: stri
   return () => Promise.resolve(null);
 }
 
+/**
+ * 「重置游戏」确认后的宿主重启薄封装（注入 `createBeadsShell.restartApp`）：
+ * 小游戏优先 `wx.restartMiniProgram`（基础库 3.0.1+，path 可省略）；旧基础库 / 无该 API ⇒
+ * `wx.exitMiniProgram`；桌面预览 ⇒ `location.reload`；全无 ⇒ 静默（本地已清，下次冷启生效）。
+ * 同样经 `globalThis` 局部变量取平台对象（⛔ 裸 `wx.`，L2-channel-leak）。
+ */
+function createHostRestart(): () => void {
+  const g = globalThis as AnyObj;
+  return () => {
+    const api = g.wx ?? g.tt ?? null;
+    try {
+      if (api && typeof api.restartMiniProgram === 'function') {
+        api.restartMiniProgram({
+          fail: () => {
+            try {
+              if (typeof api.exitMiniProgram === 'function') api.exitMiniProgram({});
+            } catch {
+              /* 宿主无退出能力：忽略 */
+            }
+          },
+        });
+        return;
+      }
+      if (api && typeof api.exitMiniProgram === 'function') {
+        api.exitMiniProgram({});
+        return;
+      }
+      const loc = g.location;
+      if (loc && typeof loc.reload === 'function') loc.reload();
+    } catch {
+      /* 重启 API 抛错：本地已清，下次冷启生效 */
+    }
+  };
+}
+
 @ccclass('BeadsBootstrap')
 export class BeadsBootstrap extends Bootstrap {
   /**
@@ -150,6 +185,8 @@ export class BeadsBootstrap extends Bootstrap {
       createOffscreenCanvas: (w: number, h: number) => hostEnv.createOffscreenCanvas(w, h),
       // [WXG-T-1265] 宿主文本输入注入：微信原生键盘 / 桌面 prompt 回落（设置「玩家昵称」行拉起）。
       promptTextInput: createHostTextInputPrompt(),
+      // 设置页「重置游戏」确认后重启：小游戏走 wx.restartMiniProgram（基础库 3.0.1+），桌面预览回落刷新。
+      restartApp: createHostRestart(),
       // 在线导入（WXG-T-179）：不传 studioBase ⇒ 零入口（release 路径不受影响）。
       ...(studioBase
         ? {

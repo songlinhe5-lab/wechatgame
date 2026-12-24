@@ -16,9 +16,6 @@ import { emitIaaFunnel, type InterstitialPacer } from '../beads-game/effects-dis
 import { arcIndexOfLevel, type MenuProjection } from '../beads-game/menu-projection';
 import { MetaState, ShopCatController } from '../meta-state';
 import { BeadsCloudSyncController, resolveEffectiveAnnouncements, visibleAnnouncements } from '../cloud-sync';
-import { META_SAVE_KEY } from '../meta-save-schema';
-import { SAVE_KEY } from '../save-schema';
-import { CRASH_KEY } from '../crash-snapshot';
 import { createBeadsFeatures, type BeadsFeatureContext } from '../../features/index';
 import { ShellPerfProbe, TimingSampleRing, formatStressLine, type StressSummary } from '../../diagnostics/shell-perf-probe';
 import { shrinkBeadBakeCache } from '../../ui/meta-binding';
@@ -28,6 +25,7 @@ import type { ToastTone } from '../../view/toast-view';
 import type { MetaViewData } from '../../view/meta-types';
 import type { PhaseRouteBinder } from '../../ui/phase-route-binder';
 import type { BeadsGame } from '../beads-game';
+import { computeLocalResetKeys, runUserReset } from '../user-reset';
 
 type MutableMetaViewData = { -readonly [K in keyof MetaViewData]: MetaViewData[K] };
 /** 结构兼容 `beads-shell.ts` 的 `Ux04Handle` / `Lv04Handle` / `ResetSaveHandle`（⛔ 不反向引宿主类型）。 */
@@ -54,6 +52,7 @@ export interface ShellInitCoordinatorHost {
     ux04: Ux04Like | null; lv04: Lv04Like | null; resetSave: ResetLike | null;
     readonly pacer: InterstitialPacer; readonly materialTrialPending: boolean; readonly debugInfiniteStamina: boolean;
     ux04MoveCount(): number; showShellToast(text: string, ttlMs: number, tone: ToastTone): void;
+    readonly restartApp?: () => void;
     finishMaterialTrialRewarded(): void; finishMaterialTrialDismissed(): void; finishMaterialTrialError(): void;
     refillPending(): boolean; setRefillPending(v: boolean): void; prepSwapActive(): boolean;
     finishPrepSwapRewarded(): void; finishPrepSwapDismissed(): void; finishPrepSwapError(): void;
@@ -66,7 +65,11 @@ export interface ShellInitCoordinatorHost {
 
 export class ShellInitCoordinator {
     private readonly _host: ShellInitCoordinatorHost;
+    private _resetInFlight = false;
+    private _resetPending = false;
     constructor(host: ShellInitCoordinatorHost) { this._host = host; }
+    /** 重置待重启门（清档后为真 ⇒ 宿主 update 冻结，防旧内存态写回）。 */
+    get resetPending(): boolean { return this._resetPending; }
 
     /** Game 契约 `init(services)` 装配体（原 `beads-shell.ts` L1271–1666 逐行等价）。 */
     init(services: GameServices): void {
@@ -404,11 +407,19 @@ export class ShellInitCoordinator {
         return { ok: true, cloud: cloudWrote, cleared };
     }
 
+    /** 玩家「重置游戏」（设置弹窗确认后调用，release 可用）：实现见 `../user-reset.ts`；防重入 + 置待重启门。 */
+    async resetGame(): Promise<ResetResult> {
+        if (this._resetInFlight) return { ok: false, cloud: false, cleared: [] };
+        this._resetInFlight = true;
+        try {
+            return await runUserReset(this._host, () => { this._resetPending = true; });
+        } finally {
+            this._resetInFlight = false;
+        }
+    }
+
     /** 清档需删的本地键：进度/元数据/备份/崩溃快照 + 两个同步标记（`SyncedSaveStore._metaKey`）。 */
     localResetKeys(): string[] {
-        const host = this._host;
-        const saveKey = host.saveKey ?? SAVE_KEY;
-        const metaKey = host.metaKey ?? META_SAVE_KEY;
-        return [saveKey, `${saveKey}.bak`, `${saveKey}.__sync`, metaKey, `${metaKey}.__sync`, CRASH_KEY];
+        return computeLocalResetKeys(this._host.saveKey, this._host.metaKey);
     }
 }

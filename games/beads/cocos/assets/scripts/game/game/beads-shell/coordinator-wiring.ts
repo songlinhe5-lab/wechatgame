@@ -34,6 +34,7 @@ import type { GalleryDailyCoordinator, GalleryDailyCoordinatorHost } from './gal
 import type { MetaActionCoordinatorHost } from './meta-action-coordinator';
 import type { ProgressiveTransitionCoordinator } from './progressive-transition-coordinator';
 import type { BeadsShellViewData } from './view-data';
+import type { ShellInitCoordinator } from './shell-init-coordinator';
 
 /** 宿主壳成员的最小窄接口（回放 / 展厅每日 / 元动作三装配器真实读写的壳成员）。 */
 export interface CoordinatorWiringTarget {
@@ -111,6 +112,8 @@ export interface CoordinatorWiringTarget {
     _forwardSettingsAction(action: PausePanelAction): void;
     _refreshDailyPrep(): void;
     _evaluateAndUnlockStamps(): void;
+    /** 玩家「重置游戏」确认腿（清云 + 清本地 + 重启）。 */
+    _shellInit: ShellInitCoordinator;
 }
 
 /** 原构造 L747–766：回放页域 host（`[WXG-T-1383]` Wave C4 口径逐字保留）。 */
@@ -272,5 +275,10 @@ export function buildMetaActionsHost(w: CoordinatorWiringTarget): MetaActionCoor
         startDaily: () => w._galleryDaily.startDaily(),
         clearDetailLevel: () => { w._galleryDaily.clearDetailLevel(); },
         clearSkinConfirm: () => { w._galleryDaily.clearSkinConfirm(); },
+        requestResetGame: () => {
+            void w._shellInit.resetGame().then((r) => {
+                if (!r.ok) w._showShellToast('重置失败，请稍后重试', 2200, 'warning');
+            });
+        },
     };
 }
