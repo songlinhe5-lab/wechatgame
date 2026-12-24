@@ -178779,9 +178779,9 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f5c-beads-game-container-thin/checklist.md",
-      "tokens": 2376,
+      "tokens": 2542,
       "lines": 64,
-      "sha256": "55cb8626ad7534335c33320dda92f3f20fdfbf82d664e01ab4b36f0d58f8535f",
+      "sha256": "36388ef2d84b1b0426d54dfe57592515b61d67f5996ffbc41348c26ec009622a",
       "tier": "normal",
       "sections": [
         {
@@ -178789,7 +178789,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 65,
-          "tokens": 2354,
+          "tokens": 2520,
           "summary": "关联：production/specs/beads-refactor-wave-f5c-beads-game-conta",
           "keywords": [
             "game/beads-game.ts",
@@ -178907,7 +178907,7 @@
           "level": 2,
           "startLine": 49,
           "endLine": 57,
-          "tokens": 698,
+          "tokens": 864,
           "summary": "总体结论：CONCERNS（零 P0/P1）。",
           "keywords": [
             "CONCERNS",
