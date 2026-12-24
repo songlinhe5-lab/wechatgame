@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "259013c5bc97ffcbc3eb1671b3b5709c718ca24a62985f23512c3df50497ce67",
+      "sha256": "f51930be0351fe8910c001e9c2a9a30f0184e6c8bdba92dce2f0887f7aa51161",
       "tier": "normal",
       "sections": [
         {
@@ -108489,17 +108489,17 @@
     },
     {
       "path": "production/plans/2026-12-01-minigame-platform-capabilities-plan.md",
-      "tokens": 5497,
-      "lines": 116,
-      "sha256": "f6b52c2d797adf6bd4b355afdb7303846374b02aebec5ce3c788813dcec55afb",
+      "tokens": 5736,
+      "lines": 118,
+      "sha256": "8f5ff8f9cc009f08b7ff3aac4627ed9aa4d2dfa9fe1b1e4e963a3b2674eba81d",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§多平台云服务调研与微信小游戏能力接入规划（TODO 跟进单）",
           "level": 1,
           "startLine": 1,
-          "endLine": 117,
-          "tokens": 5470,
+          "endLine": 119,
+          "tokens": 5709,
           "summary": "创建日期：2026-12-01",
           "keywords": [
             "TODO",
@@ -108588,8 +108588,8 @@
           "anchor": "§3 可执行 TODO List（持续跟进）",
           "level": 2,
           "startLine": 55,
-          "endLine": 106,
-          "tokens": 2482,
+          "endLine": 107,
+          "tokens": 2607,
           "summary": "",
           "keywords": [
             "TODO",
@@ -108682,8 +108682,8 @@
           "anchor": "§Track 5 · 真机性能与校准接账（2026-12-13 归档移交）",
           "level": 3,
           "startLine": 97,
-          "endLine": 106,
-          "tokens": 315,
+          "endLine": 107,
+          "tokens": 440,
           "summary": "来源：三份规划件代码面全落已移入 production/archive/（2026-10-26-arch-review-",
           "keywords": [
             "Track",
@@ -108697,9 +108697,9 @@
         {
           "anchor": "§4 变更与跟进记录",
           "level": 2,
-          "startLine": 107,
-          "endLine": 117,
-          "tokens": 981,
+          "startLine": 108,
+          "endLine": 119,
+          "tokens": 1094,
           "summary": "2026-12-01 初版建档：汇总微信/抖音/支付宝/快手云服务调研与官方入口，盘点仓内云服务、开放数据域、广告底座现",
           "keywords": [
             "变更与跟进记"
@@ -110143,639 +110143,6 @@
             "L09",
             "终审复核防线",
             "清单"
-          ]
-        }
-      ]
-    },
-    {
-      "path": "production/plans/2026-12-21-beads-architecture-refactor-plan.md",
-      "tokens": 11731,
-      "lines": 316,
-      "sha256": "1858a735a9fbc1138eed115c7ea9daef4671ee751d49f48a80fc25a23b36352e",
-      "tier": "normal",
-      "sections": [
-        {
-          "anchor": "§《千面拼豆》代码架构重构规划与执行治理规范（v3.0 · 一期全量闭合与 Wave F 收官路线图）",
-          "level": 1,
-          "startLine": 1,
-          "endLine": 317,
-          "tokens": 11691,
-          "summary": "创建日期：2026-12-21",
-          "keywords": [
-            "Wave",
-            "千面拼豆",
-            "代码架构重构",
-            "规划与执行治",
-            "理规范",
-            "一期全量闭合"
-          ]
-        },
-        {
-          "anchor": "§0 核心规划口径汇总（P1–P9）",
-          "level": 2,
-          "startLine": 17,
-          "endLine": 32,
-          "tokens": 806,
-          "summary": "P1 先分析后拆单 本规划不预先写死 Phase 1+ 的具体施工单清单 仅锁定 Phase 0（全仓体检 + 上下文审",
-          "keywords": [
-            "§0",
-            "Phase",
-            "核心规划口径",
-            "汇总"
-          ]
-        },
-        {
-          "anchor": "§1 实仓诊断：Vibe Coding 上下文过载实证与 Phase 0 输入",
-          "level": 2,
-          "startLine": 33,
-          "endLine": 92,
-          "tokens": 2130,
-          "summary": "口径说明：本节体量、Token 与扇入/扇出数据均由 2026-12-22 实仓扫描得出（估算公式对齐本仓 [conte",
-          "keywords": [
-            "§1",
-            "Vibe",
-            "Coding",
-            "Phase",
-            "Token",
-            "conte"
-          ]
-        },
-        {
-          "anchor": "§1.1 全仓体量与 Token 幂律分布（`games/beads/src/`）",
-          "level": 3,
-          "startLine": 37,
-          "endLine": 61,
-          "tokens": 931,
-          "summary": "全集规模：181 个 .ts 文件 / 93,336 行 / ~1,149,273 估算 tokens。",
-          "keywords": [
-            "games/beads/src/",
-            "Token",
-            "games",
-            "beads",
-            "src",
-            "tokens"
-          ]
-        },
-        {
-          "anchor": "§1.2 近期真实功能单的「工作集 Token 成本」实测",
-          "level": 3,
-          "startLine": 62,
-          "endLine": 71,
-          "tokens": 232,
-          "summary": "WXG-T-1356（道具库存 + 定格沙漏） 14 16,950 221,078 tok 61.4%（beads-ga",
-          "keywords": [
-            "Token",
-            "WXG",
-            "tok",
-            "beads",
-            "近期真实功能",
-            "单的"
-          ]
-        },
-        {
-          "anchor": "§1.3 五大上下文读取杀手归因",
-          "level": 3,
-          "startLine": 72,
-          "endLine": 79,
-          "tokens": 326,
-          "summary": "1. 横向巨型聚合器：改 A 域（如道具栏或寻珠按钮）必须打开包含 B–J 域的 4k–7k 行主文件。",
-          "keywords": [
-            "五大上下文读",
-            "取杀手归因"
-          ]
-        },
-        {
-          "anchor": "§1.4 既有优良基线、已生效守卫与 Phase 0 待核验盲区",
-          "level": 3,
-          "startLine": 80,
-          "endLine": 92,
-          "tokens": 476,
-          "summary": "已落地且须直接复用的守卫（[check-architecture.mjs](../../tools/scripts/ch",
-          "keywords": [
-            "Phase",
-            "check",
-            "architecture",
-            "mjs",
-            "tools",
-            "scripts"
-          ]
-        },
-        {
-          "anchor": "§2 面向 Vibe Coding 的目标架构、四大隔离支柱与不变式（R-1 至 R-8）",
-          "level": 2,
-          "startLine": 93,
-          "endLine": 161,
-          "tokens": 2482,
-          "summary": "",
-          "keywords": [
-            "§2",
-            "Vibe",
-            "Coding",
-            "面向",
-            "的目标架构",
-            "四大隔离支柱"
-          ]
-        },
-        {
-          "anchor": "§2.1 目标单向分层与隔离拓扑",
-          "level": 3,
-          "startLine": 95,
-          "endLine": 109,
-          "tokens": 223,
-          "summary": "",
-          "keywords": [
-            "目标单向分层",
-            "与隔离拓扑"
-          ]
-        },
-        {
-          "anchor": "§2.2 代码隔离四大支柱（直接面向 Vibe Coding 上下文减负）",
-          "level": 3,
-          "startLine": 110,
-          "endLine": 134,
-          "tokens": 1284,
-          "summary": "1. 支柱 A · 契约与实现分离（Thin Contracts, Fat-Free Headers）",
-          "keywords": [
-            "Vibe",
-            "Coding",
-            "Thin",
-            "Contracts",
-            "Fat",
-            "Free"
-          ]
-        },
-        {
-          "anchor": "§2.3 文件组织与命名约定",
-          "level": 3,
-          "startLine": 135,
-          "endLine": 146,
-          "tokens": 336,
-          "summary": "延续「主文件 + 同名子目录」范式；禁建内部聚合 index.ts barrel（显式相对路径导入，避免循环初始化、破坏",
-          "keywords": [
-            "index",
-            "barrel",
-            "文件组织与命",
-            "名约定"
-          ]
-        },
-        {
-          "anchor": "§2.4 八条重构不变式（R-1 至 R-8）",
-          "level": 3,
-          "startLine": 147,
-          "endLine": 161,
-          "tokens": 576,
-          "summary": "R-1 零循环依赖 & 单向分层：模块图无环；config/、entities/、systems/ 不反向依赖 game",
-          "keywords": [
-            "config",
-            "entities",
-            "systems",
-            "game",
-            "八条重构不变"
-          ]
-        },
-        {
-          "anchor": "§3 微信小游戏执行规律与性能红线",
-          "level": 2,
-          "startLine": 162,
-          "endLine": 172,
-          "tokens": 467,
-          "summary": "1. 包体与编译兼容红线：保持 ES Module 静态编译合并，不为「代码拆小」引入运行期动态 import()；严格",
-          "keywords": [
-            "§3",
-            "Module",
-            "import",
-            "微信小游戏执",
-            "行规律与性能",
-            "红线"
-          ]
-        },
-        {
-          "anchor": "§4 Phase 0：首单「全仓代码分析、上下文工作集审计与拆单定案」规范",
-          "level": 2,
-          "startLine": 173,
-          "endLine": 192,
-          "tokens": 838,
-          "summary": "本单是当前唯一允许立即开工的任务。只产分析报告、基线数据与正式拆单提案，不修改任何业务代码（仅可新增只读分析/索引脚本草",
-          "keywords": [
-            "§4",
-            "Phase",
-            "首单",
-            "全仓代码分析",
-            "上下文工作集",
-            "审计与拆单定"
-          ]
-        },
-        {
-          "anchor": "§4.1 必查清单",
-          "level": 3,
-          "startLine": 177,
-          "endLine": 185,
-          "tokens": 499,
-          "summary": "1. 双维规模与热点分布：用仓内 [context-tokens.mjs](../../tools/scripts/li",
-          "keywords": [
-            "context",
-            "tokens",
-            "mjs",
-            "tools",
-            "scripts",
-            "必查清单"
-          ]
-        },
-        {
-          "anchor": "§4.2 Phase 0 必须产出的交付物",
-          "level": 3,
-          "startLine": 186,
-          "endLine": 192,
-          "tokens": 255,
-          "summary": "1. production/plans/beads-refactor-baseline.md：双维体量 Top 25 与",
-          "keywords": [
-            "Phase",
-            "production",
-            "plans",
-            "beads",
-            "refactor",
-            "baseline"
-          ]
-        },
-        {
-          "anchor": "§5 Phase 1+ 演进波次（按 Vibe Coding 减负 ROI 排序）与编排框架",
-          "level": 2,
-          "startLine": 193,
-          "endLine": 212,
-          "tokens": 655,
-          "summary": "Phase 0 评审拍板后，按以下低风险高回报梯次拆入 Antigravity（最终子单列表以 Phase 0 数据为准",
-          "keywords": [
-            "§5",
-            "Phase",
-            "Vibe",
-            "Coding",
-            "ROI",
-            "Antigravity"
-          ]
-        },
-        {
-          "anchor": "§5.5 二期 Wave F 路线图（v3.0 新增 · 清零收口缺口与全部千行热点）",
-          "level": 2,
-          "startLine": 213,
-          "endLine": 252,
-          "tokens": 1748,
-          "summary": "",
-          "keywords": [
-            "§5.5",
-            "Wave",
-            "二期",
-            "路线图",
-            "新增",
-            "清零收口缺口"
-          ]
-        },
-        {
-          "anchor": "§5.5.1 一期（Phase 0 + Wave A–E）收官实绩与 5 项遗留缺口",
-          "level": 3,
-          "startLine": 215,
-          "endLine": 224,
-          "tokens": 496,
-          "summary": "一期实绩（31 包全部盲审 PASS，4f7b62dfb + P2 收口 1e0cdf679）：games/beads/",
-          "keywords": [
-            "Phase",
-            "Wave",
-            "PASS",
-            "f7b62dfb",
-            "e0cdf679",
-            "games"
-          ]
-        },
-        {
-          "anchor": "§5.5.2 Wave F 四批次 12 包总表",
-          "level": 3,
-          "startLine": 225,
-          "endLine": 243,
-          "tokens": 1006,
-          "summary": "Batch 1 F0 WXG-T-1400 guardrail check-architecture.mjs 补 R-7",
-          "keywords": [
-            "Wave",
-            "Batch",
-            "WXG",
-            "guardrail",
-            "check",
-            "architecture"
-          ]
-        },
-        {
-          "anchor": "§5.5.3 Wave F 四条硬纪律",
-          "level": 3,
-          "startLine": 244,
-          "endLine": 252,
-          "tokens": 204,
-          "summary": "1. 新切片体量：所有新增子模块严守 R-7（≤500L 且 ≤7,500 tok），直接受 arch-baseline",
-          "keywords": [
-            "Wave",
-            "tok",
-            "arch",
-            "baseline",
-            "四条硬纪律"
-          ]
-        },
-        {
-          "anchor": "§6 交付规则与验收门禁（每单必过）",
-          "level": 2,
-          "startLine": 253,
-          "endLine": 277,
-          "tokens": 712,
-          "summary": "",
-          "keywords": [
-            "§6",
-            "交付规则与验",
-            "收门禁",
-            "每单必过"
-          ]
-        },
-        {
-          "anchor": "§6.1 单任务交付包必含 7 项内容",
-          "level": 3,
-          "startLine": 255,
-          "endLine": 268,
-          "tokens": 466,
-          "summary": "1. 改动摘要与边界声明：新增 / 修改 / 删除文件清单，确认未越出白名单、未夹带非本单行为变更。",
-          "keywords": [
-            "单任务交付包",
-            "必含",
-            "项内容"
-          ]
-        },
-        {
-          "anchor": "§6.2 CI 长期防反弹门禁（建议 Wave E 正式转为严格 error）",
-          "level": 3,
-          "startLine": 269,
-          "endLine": 277,
-          "tokens": 209,
-          "summary": "零环 & 单向分层：继承 check-architecture.mjs 既有 L1–L6 / §20 / §21 规则（",
-          "keywords": [
-            "§20",
-            "§21",
-            "Wave",
-            "error",
-            "check",
-            "architecture"
-          ]
-        },
-        {
-          "anchor": "§7 施工注意事项与常见风险防线",
-          "level": 2,
-          "startLine": 278,
-          "endLine": 291,
-          "tokens": 501,
-          "summary": "1. 严防「顺手改逻辑」导致回归失焦：拆分搬迁期间原样搬迁，先过测试与金样；疑似 bug 另开 fix 单处理。",
-          "keywords": [
-            "§7",
-            "bug",
-            "fix",
-            "施工注意事项",
-            "与常见风险防"
-          ]
-        },
-        {
-          "anchor": "§8 附录：Antigravity 任务卡标准模板（Phase 0 与后续子单通用）",
-          "level": 2,
-          "startLine": 292,
-          "endLine": 317,
-          "tokens": 460,
-          "summary": "",
-          "keywords": [
-            "§8",
-            "Antigravity",
-            "Phase",
-            "附录",
-            "任务卡标准模",
-            "与后续子单通"
-          ]
-        }
-      ]
-    },
-    {
-      "path": "production/plans/beads-refactor-baseline.md",
-      "tokens": 8751,
-      "lines": 199,
-      "sha256": "ec11afad36cf8597d74fbe5f482eaec2699bc4fa4cb5b2ab064894eb5ac168aa",
-      "tier": "normal",
-      "sections": [
-        {
-          "anchor": "§《千面拼豆》架构重构 Phase 0 实证基线与拆单提案",
-          "level": 1,
-          "startLine": 1,
-          "endLine": 200,
-          "tokens": 8729,
-          "summary": "任务：WXG-T-1368 ｜ 规划正本：2026-12-21-beads-architecture-refactor-",
-          "keywords": [
-            "Phase",
-            "WXG",
-            "beads",
-            "architecture",
-            "refactor",
-            "千面拼豆"
-          ]
-        },
-        {
-          "anchor": "§1 基线元信息与双维体量全景",
-          "level": 2,
-          "startLine": 7,
-          "endLine": 62,
-          "tokens": 967,
-          "summary": "",
-          "keywords": [
-            "§1",
-            "基线元信息与",
-            "双维体量全景"
-          ]
-        },
-        {
-          "anchor": "§1.1 全集实测",
-          "level": 3,
-          "startLine": 9,
-          "endLine": 17,
-          "tokens": 182,
-          "summary": "games/beads/src//*.ts 181 93,867 1,211,981 518.6 行 / 6,696 t",
-          "keywords": [
-            "games",
-            "beads",
-            "src",
-            "全集实测"
-          ]
-        },
-        {
-          "anchor": "§1.2 Top 25 双维棘轮表（Token Top25 ∪ 行数 Top25 去重 28 件）",
-          "level": 3,
-          "startLine": 18,
-          "endLine": 52,
-          "tokens": 511,
-          "summary": "建议棘轮上限 = 对存量非生成文件按 ceil(当前×1.03) 锁定行/tok 双维只减不增；生成数据载荷登记白名单豁",
-          "keywords": [
-            "Top",
-            "Token",
-            "Top25",
-            "ceil",
-            "tok",
-            "双维棘轮表"
-          ]
-        },
-        {
-          "anchor": "§1.3 Token 炸弹与 >1000 行巨型测试",
-          "level": 3,
-          "startLine": 53,
-          "endLine": 62,
-          "tokens": 232,
-          "summary": "config/levels-data.ts 19203 171374 8.9 generated&&tok>=50000",
-          "keywords": [
-            "Token",
-            "config",
-            "levels",
-            "data",
-            "generated",
-            "tok"
-          ]
-        },
-        {
-          "anchor": "§2 近 10 笔 WXG 提交工作集 Token 与共变簇审计",
-          "level": 2,
-          "startLine": 63,
-          "endLine": 82,
-          "tokens": 521,
-          "summary": "统计窗口：近 10 笔触及 games/beads/src/ 的非 merge 提交（--commits=10）；top",
-          "keywords": [
-            "§2",
-            "WXG",
-            "Token",
-            "games",
-            "beads",
-            "src"
-          ]
-        },
-        {
-          "anchor": "§3 依赖拓扑与代码隔离缺口",
-          "level": 2,
-          "startLine": 83,
-          "endLine": 108,
-          "tokens": 946,
-          "summary": "环检测：cycles = []（0 环，复用 check:arch 既有 L6-cycle 语义扫描）。",
-          "keywords": [
-            "§3",
-            "cycles",
-            "check",
-            "arch",
-            "cycle",
-            "依赖拓扑与代"
-          ]
-        },
-        {
-          "anchor": "§4 v2.0 §1.4 既有缺陷/分配线索逐条核验表",
-          "level": 2,
-          "startLine": 109,
-          "endLine": 124,
-          "tokens": 995,
-          "summary": "beads-game.ts 滞后注释 确认存在 模块地图 L27–46 列 13 个协作类，实际 game/beads-",
-          "keywords": [
-            "§4",
-            "§1.4",
-            "beads",
-            "game",
-            "L27",
-            "既有缺陷"
-          ]
-        },
-        {
-          "anchor": "§5 工具链与静态源码正则脆性测试清单",
-          "level": 2,
-          "startLine": 125,
-          "endLine": 133,
-          "tokens": 734,
-          "summary": "package.json 真实门禁：test（pnpm -r run test + 5 个 node --test 工具",
-          "keywords": [
-            "§5",
-            "package",
-            "json",
-            "test",
-            "pnpm",
-            "run"
-          ]
-        },
-        {
-          "anchor": "§6 性能基线实测（`[N]` Node 端 · `[R]` 真机留白）",
-          "level": 2,
-          "startLine": 134,
-          "endLine": 164,
-          "tokens": 687,
-          "summary": "口径：[N] = 本机 Node v24.4.1 / Darwin 27.2.0 arm64 / Apple M4 / ",
-          "keywords": [
-            "[N]",
-            "[R]",
-            "§6",
-            "Node",
-            "v24",
-            "Darwin"
-          ]
-        },
-        {
-          "anchor": "§6.1 既有 `pnpm run bench:beads:ux03 -- --json`（warmup=30 frames=120，单位 ms）",
-          "level": 3,
-          "startLine": 138,
-          "endLine": 148,
-          "tokens": 186,
-          "summary": "L00016 .003/.131 .002/.145 .043/.151 .045/.180 .044/.154 .04",
-          "keywords": [
-            "pnpm",
-            "run",
-            "bench",
-            "beads",
-            "ux03",
-            "json"
-          ]
-        },
-        {
-          "anchor": "§6.2 `bench-beads-phase0.mjs --json`（warmup=20 frames=120，p50/p95/max，单位 ms）",
-          "level": 3,
-          "startLine": 149,
-          "endLine": 164,
-          "tokens": 373,
-          "summary": "idle update .003/.008/.037 .003/.010/.028",
-          "keywords": [
-            "bench-beads-phase0.mjs --json",
-            "bench",
-            "beads",
-            "phase0",
-            "mjs",
-            "json"
-          ]
-        },
-        {
-          "anchor": "§7 `code-map` 原型实测与 Wave A 落盘评估",
-          "level": 2,
-          "startLine": 165,
-          "endLine": 170,
-          "tokens": 276,
-          "summary": "命令：node tools/scripts/analyze-beads-arch.mjs --code-map（只读 s",
-          "keywords": [
-            "code-map",
-            "§7",
-            "code",
-            "map",
-            "Wave",
-            "node"
-          ]
-        },
-        {
-          "anchor": "§8 Wave A–E 正式拆单提案表（待人工评审签发）",
-          "level": 2,
-          "startLine": 171,
-          "endLine": 200,
-          "tokens": 3314,
-          "summary": "每单单一类型（context-infra/bugfix/pure-refactor/perf/guardrail）、精确",
-          "keywords": [
-            "§8",
-            "Wave",
-            "context",
-            "infra",
-            "bugfix",
-            "pure"
           ]
         }
       ]
@@ -178779,17 +178146,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f5c-beads-game-container-thin/checklist.md",
-      "tokens": 3138,
-      "lines": 72,
-      "sha256": "bd1303b8cd346c98867fbea529c07c89d789101bfdd06330f3cc5aee981b1dc2",
+      "tokens": 3431,
+      "lines": 76,
+      "sha256": "02b0c5247ed6879be8d6be2aedbc3b9cdf63b81205e1e76000f29c0cb55b69bb",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Wave F5c · `game/beads-game.ts` 状态容器化收到千行内",
           "level": 1,
           "startLine": 1,
-          "endLine": 73,
-          "tokens": 3116,
+          "endLine": 77,
+          "tokens": 3410,
           "summary": "关联：production/specs/beads-refactor-wave-f5c-beads-game-conta",
           "keywords": [
             "game/beads-game.ts",
@@ -178907,7 +178274,7 @@
           "level": 2,
           "startLine": 49,
           "endLine": 57,
-          "tokens": 864,
+          "tokens": 897,
           "summary": "总体结论：CONCERNS（零 P0/P1）。",
           "keywords": [
             "CONCERNS",
@@ -178937,6 +178304,22 @@
             "CONCERNS",
             "ff198540",
             "三次盲审结论"
+          ]
+        },
+        {
+          "anchor": "§9 执行端后续（2026-12-24，用户另令）",
+          "level": 2,
+          "startLine": 74,
+          "endLine": 77,
+          "tokens": 244,
+          "summary": "P2-3 余项消：§6 复测注已改 rev.3，按 3db243433 ↔ fe258ea16 同口径复算采认 5 + ",
+          "keywords": [
+            "§6",
+            "rev",
+            "db243433",
+            "fe258ea16",
+            "执行端后续",
+            "用户另令"
           ]
         }
       ]
