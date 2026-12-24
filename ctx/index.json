@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "22843a6a6be6d0615ca98f09baffb3978b61acd09fdae60c799cf8e3aa5775ec",
+      "sha256": "3d8e6b9e51da789cbf29e173e14790f67f6f502b4bd0934469cbc0e33d877b25",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 687516 17997 normal",
+          "summary": "1 production/TASKS-DETAIL.md 688285 18011 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "01de1cd84c9d97d225821b22d143ef30ac56dd03b347250e5f4e431c77facef1",
+      "sha256": "f306e543df48db64b0ef31cbf8ccdbb427e92c4a134f432864fe217caf5a86b7",
       "tier": "normal",
       "sections": [
         {
@@ -849,12 +849,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 687 行 / 218761 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 689 行 / 219129 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+688 · §待排（backlog，无号，立项时领取…=658+31",
+          "summary": "§WXG 任务台账（SSOT）=1+690 · §待排（backlog，无号，立项时领取…=660+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17997 行 / 687516 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 18011 行 / 688285 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17998 · §WXG-T-1403=17892+8 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18012 · §WXG-T-1405=17908+8 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84053,17 +84053,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 687516,
-      "lines": 17997,
-      "sha256": "d0de9f2f54e630c660a201322ddff182f4ac89057a7560786e81e59ac458aea1",
+      "tokens": 688285,
+      "lines": 18011,
+      "sha256": "ba85c074f685718924254356fb9e058095a498835faeb59d149f88791f94798f",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17998,
-          "tokens": 687499,
+          "endLine": 18012,
+          "tokens": 688268,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -106382,22 +106382,44 @@
             "CONCERNS",
             "d0d78a91e"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1416",
+          "level": 2,
+          "startLine": 17999,
+          "endLine": 18005,
+          "tokens": 386,
+          "summary": "状态：🔄 规划就绪/待执行端施工（2026-12-24 · 选项 A 并行包 1）",
+          "keywords": [
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1417",
+          "level": 2,
+          "startLine": 18006,
+          "endLine": 18012,
+          "tokens": 377,
+          "summary": "状态：🔄 规划就绪/待执行端施工（2026-12-24 · 选项 A 并行包 2）",
+          "keywords": [
+            "WXG"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 218761,
-      "lines": 687,
-      "sha256": "b29ef8ab6ecf4cde86d7ad01b75709a74090f136099c8017c2b9c57318eafe1a",
+      "tokens": 219129,
+      "lines": 689,
+      "sha256": "5656539545fe891586181263b818d2bcd5c7947b787f7ed0231ad5dad007dd0c",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 688,
-          "tokens": 218753,
+          "endLine": 690,
+          "tokens": 219120,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -106410,8 +106432,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 658,
-          "endLine": 688,
+          "startLine": 660,
+          "endLine": 690,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -109146,6 +109168,212 @@
             "games",
             "beads",
             "cocos"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/plans/2026-12-24-beads-prelaunch-master-plan.md",
+      "tokens": 3447,
+      "lines": 101,
+      "sha256": "eda02e4f321995bebf215736304a9af162b8f46d05d6f3be031ac46e7c61ce93",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§《千面拼豆》一期上线前总控计划（2026-12-24 · 选项 A 双轨全速）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 102,
+          "tokens": 3419,
+          "summary": "日期：2026-12-24 ｜ 拍板策略：选项 A（USER 行政/云/真机并行 + 仓内双零交集修复包）",
+          "keywords": [
+            "USER",
+            "千面拼豆",
+            "一期上线前总",
+            "控计划",
+            "选项",
+            "双轨全速"
+          ]
+        },
+        {
+          "anchor": "§1 就绪度评分与双档工期估算",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 29,
+          "tokens": 718,
+          "summary": "1. 核心与元游戏功能完整度 25% 92 / 100 23 章 207 关、4 型道具/沙漏/升级/灵光、渐进开启、装",
+          "keywords": [
+            "就绪度评分与",
+            "双档工期估算"
+          ]
+        },
+        {
+          "anchor": "§2 Track A–F 可勾选总任务表",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 69,
+          "tokens": 1385,
+          "summary": "",
+          "keywords": [
+            "Track",
+            "可勾选总任务"
+          ]
+        },
+        {
+          "anchor": "§Track A · 外部资质线（USER 独占 · 阶段 0 · 立刻启动）",
+          "level": 3,
+          "startLine": 32,
+          "endLine": 39,
+          "tokens": 331,
+          "summary": "[ ] A1. 软著申请〔P0 · 关键路径〕登记全称 千面拼豆游戏软件 V1.0，申请表「简称」栏必填 千面拼豆（见 ",
+          "keywords": [
+            "Track",
+            "USER",
+            "外部资质线",
+            "独占",
+            "阶段",
+            "立刻启动"
+          ]
+        },
+        {
+          "anchor": "§Track B · 云环境保底（USER 独占 · 阶段 1 `WCA-01`）",
+          "level": 3,
+          "startLine": 40,
+          "endLine": 45,
+          "tokens": 172,
+          "summary": "[ ] B1. GUI 部署最新 game-gateway〔P0〕开发者工具部署 dist/cloud-gateway/",
+          "keywords": [
+            "WCA-01",
+            "Track",
+            "USER",
+            "WCA",
+            "GUI",
+            "game"
+          ]
+        },
+        {
+          "anchor": "§Track C · 双真机总卡首测（USER + QA · 1–2 天内）",
+          "level": 3,
+          "startLine": 46,
+          "endLine": 50,
+          "tokens": 219,
+          "summary": "预览码已就绪：temp/wxg-t-1339-rc-preview-qr-20261224.png（v1.0.313）。",
+          "keywords": [
+            "Track",
+            "USER",
+            "temp",
+            "wxg",
+            "preview",
+            "png"
+          ]
+        },
+        {
+          "anchor": "§Track D · 功能缺口、内容品控与数值平衡",
+          "level": 3,
+          "startLine": 51,
+          "endLine": 56,
+          "tokens": 258,
+          "summary": "[ ] D1. 内容品控与合规尾项（WXG-T-1417）〔P1 · S〕修 A05 双「瓢虫」、A17 双「陀螺」；收",
+          "keywords": [
+            "Track",
+            "WXG",
+            "A05",
+            "A17",
+            "功能缺口",
+            "内容品控与数"
+          ]
+        },
+        {
+          "anchor": "§Track E · 特效与动效 P0/P1 必修（`WXG-T-1416`）",
+          "level": 3,
+          "startLine": 57,
+          "endLine": 62,
+          "tokens": 192,
+          "summary": "[ ] E1. Cocos cc.Label 8px 分桶+节点缩放〔P0〕消除弹窗 Q 弹与连击飘字逐帧 TTF 重光",
+          "keywords": [
+            "WXG-T-1416",
+            "Track",
+            "WXG",
+            "Cocos",
+            "Label",
+            "TTF"
+          ]
+        },
+        {
+          "anchor": "§Track F · 最终封版、复测与提审",
+          "level": 3,
+          "startLine": 63,
+          "endLine": 69,
+          "tokens": 100,
+          "summary": "[ ] F1. 集中修复回归 + 终版构建〔P0〕合并 C/D/E → verify 28/28 + preflight",
+          "keywords": [
+            "Track",
+            "verify",
+            "preflight",
+            "最终封版",
+            "复测与提审"
+          ]
+        },
+        {
+          "anchor": "§3 双并行交接包零交集拓扑",
+          "level": 2,
+          "startLine": 70,
+          "endLine": 80,
+          "tokens": 282,
+          "summary": "包 1 WXG-T-1416 production/specs/beads-prelaunch-vfx-motion-f",
+          "keywords": [
+            "WXG",
+            "production",
+            "specs",
+            "beads",
+            "prelaunch",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§4 数值平衡与功能审计关键摘录",
+          "level": 2,
+          "startLine": 81,
+          "endLine": 89,
+          "tokens": 333,
+          "summary": "关卡与定时：207 关 100% pricing.source='bot'、timing-samples.jsonl 4",
+          "keywords": [
+            "pricing",
+            "source",
+            "bot",
+            "timing",
+            "samples",
+            "jsonl"
+          ]
+        },
+        {
+          "anchor": "§5 动效工具选型定案",
+          "level": 2,
+          "startLine": 90,
+          "endLine": 98,
+          "tokens": 244,
+          "summary": "硬约束：主包余量仅 576.3 KB；RenderModel 仅 12 种冻结指令（无 rotation / addit",
+          "keywords": [
+            "RenderModel",
+            "rotation",
+            "addit",
+            "动效工具选型",
+            "定案"
+          ]
+        },
+        {
+          "anchor": "§6 Go / No-Go 终审门控",
+          "level": 2,
+          "startLine": 99,
+          "endLine": 102,
+          "tokens": 105,
+          "summary": "放行提审须同时满足：① verify 28/28 + preflight --strict --scheme-a --c",
+          "keywords": [
+            "verify",
+            "preflight",
+            "strict",
+            "scheme",
+            "终审门控"
           ]
         }
       ]
@@ -160920,6 +161148,904 @@
           "level": 2,
           "startLine": 58,
           "endLine": 61,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-prelaunch-content-and-a00-polish/checklist.md",
+      "tokens": 510,
+      "lines": 29,
+      "sha256": "a25f37695449c58e7070de4a75758acdae8432fef4a3035b17d69548beae0cb3",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: 一期上线前内容品控、重名合规与 A00 首章顺滑",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 30,
+          "tokens": 486,
+          "summary": "关联：production/specs/beads-prelaunch-content-and-a00-polish/s",
+          "keywords": [
+            "Checklist",
+            "A00",
+            "production",
+            "specs",
+            "beads",
+            "prelaunch"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 10,
+          "tokens": 91,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界、无夹带 WXG-T-1416 或并发改动）",
+          "keywords": [
+            "§4",
+            "spec",
+            "WXG",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线与关卡守恒（L1–L5）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 16,
+          "tokens": 110,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线与关",
+            "卡守恒"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 22,
+          "tokens": 82,
+          "summary": "[ ] level-content-quality.test.ts 已新增并全绿",
+          "keywords": [
+            "level",
+            "content",
+            "quality",
+            "test",
+            "测试覆盖与自",
+            "动化门禁"
+          ]
+        },
+        {
+          "anchor": "§4 框架镜像",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 25,
+          "tokens": 33,
+          "summary": "[ ] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "框架镜像"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 30,
+          "tokens": 84,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-prelaunch-content-and-a00-polish/spec.md",
+      "tokens": 2329,
+      "lines": 108,
+      "sha256": "348d40b07e96d502b3389a67a4b6af324a48908bb53d11be51436b9b6f432bf3",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§一期上线前内容品控、重名合规与 A00 首章顺滑 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 109,
+          "tokens": 2307,
+          "summary": "Feature: beads-prelaunch-content-and-a00-polish",
+          "keywords": [
+            "A00",
+            "Spec",
+            "Feature",
+            "beads",
+            "prelaunch",
+            "content"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 23,
+          "tokens": 228,
+          "summary": "2026-12-24 上线前内容与关卡审计检出 4 项小代价高收益问题：",
+          "keywords": [
+            "Why"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 32,
+          "tokens": 202,
+          "summary": "重命名 L00052 → 绿叶瓢虫、L00163 → 彩纹陀螺。",
+          "keywords": [
+            "What",
+            "Changes",
+            "L00052",
+            "L00163"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 33,
+          "endLine": 65,
+          "tokens": 815,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 D1 · 重名修复、`R-05` 改形与滞后注记",
+          "level": 3,
+          "startLine": 35,
+          "endLine": 47,
+          "tokens": 402,
+          "summary": "games/beads/design/levels/singles/L00052.json：name 改为 \"绿叶瓢虫\"",
+          "keywords": [
+            "R-05",
+            "games",
+            "beads",
+            "design",
+            "levels",
+            "singles"
+          ]
+        },
+        {
+          "anchor": "§3.2 D2 · A00「初见集」顺序重排",
+          "level": 3,
+          "startLine": 48,
+          "endLine": 56,
+          "tokens": 173,
+          "summary": "games/beads/design/levels/chapters/mandala.json：levels 顺序改为：",
+          "keywords": [
+            "A00",
+            "games",
+            "beads",
+            "design",
+            "levels",
+            "chapters"
+          ]
+        },
+        {
+          "anchor": "§3.3 测试适配与新增守卫",
+          "level": 3,
+          "startLine": 57,
+          "endLine": 65,
+          "tokens": 198,
+          "summary": "games/beads/tests/level-flow-quality.test.ts（L170）：A00 uid 顺",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "level",
+            "flow",
+            "quality"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 66,
+          "endLine": 88,
+          "tokens": 309,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 68,
+          "endLine": 70,
+          "tokens": 13,
+          "summary": "games/beads/tests/level-content-quality.test.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "level",
+            "content",
+            "quality"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 71,
+          "endLine": 82,
+          "tokens": 168,
+          "summary": "games/beads/design/levels/singles/L00052.json",
+          "keywords": [
+            "games",
+            "beads",
+            "design",
+            "levels",
+            "singles",
+            "L00052"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 83,
+          "endLine": 88,
+          "tokens": 110,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 89,
+          "endLine": 95,
+          "tokens": 95,
+          "summary": "❌ 不重绘 A00 L00001–L00009 像素图案",
+          "keywords": [
+            "Out",
+            "Scope",
+            "A00",
+            "L00001",
+            "L00009",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 96,
+          "endLine": 109,
+          "tokens": 270,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 正常主路径（重名清零与 A00 顺滑）",
+          "level": 3,
+          "startLine": 98,
+          "endLine": 101,
+          "tokens": 91,
+          "summary": "WHEN sync-levels-data.mjs --game=beads 生成完毕并运行 level-content",
+          "keywords": [
+            "Scenario",
+            "A00",
+            "WHEN",
+            "sync",
+            "levels",
+            "data"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 边界与守恒（`L00088` 塔尖改形）",
+          "level": 3,
+          "startLine": 102,
+          "endLine": 105,
+          "tokens": 64,
+          "summary": "WHEN 跑 pnpm run levels:check 与 L00088 相关测试",
+          "keywords": [
+            "L00088",
+            "Scenario",
+            "WHEN",
+            "pnpm",
+            "run",
+            "levels"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 异常与全仓门禁",
+          "level": 3,
+          "startLine": 106,
+          "endLine": 109,
+          "tokens": 68,
+          "summary": "WHEN 跑 pnpm run check:frozen-values && pnpm run framework:sy",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "pnpm",
+            "run",
+            "check",
+            "frozen"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-prelaunch-content-and-a00-polish/tasks.md",
+      "tokens": 1274,
+      "lines": 63,
+      "sha256": "b0977acfbfb0493b529c24d9fc5d44006b67fbb034d4745e92ea86a49af2da64",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: 一期上线前内容品控、重名合规与 A00 首章顺滑",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 64,
+          "tokens": 1251,
+          "summary": "关联 Spec：production/specs/beads-prelaunch-content-and-a00-pol",
+          "keywords": [
+            "Tasks",
+            "A00",
+            "Spec",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 15,
+          "tokens": 331,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 55,
+          "tokens": 806,
+          "summary": "[ ] Task 1: D1 同章重名修复、R-05 去十字架与文档注记修正",
+          "keywords": [
+            "Tasks",
+            "Task"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 56,
+          "endLine": 60,
+          "tokens": 14,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 61,
+          "endLine": 64,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-prelaunch-vfx-motion-fixes/checklist.md",
+      "tokens": 603,
+      "lines": 31,
+      "sha256": "7032e3cdedcf56549bf37a90870a0b028ebda2d3c45a3c6e6e8ba46fe6e6c674",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: 一期上线前动效与渲染热路径 P0/P1 修复",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 32,
+          "tokens": 583,
+          "summary": "关联：production/specs/beads-prelaunch-vfx-motion-fixes/spec.md",
+          "keywords": [
+            "Checklist",
+            "production",
+            "specs",
+            "beads",
+            "prelaunch",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 10,
+          "tokens": 118,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界、无夹带 WXG-T-1417 或并发改动）",
+          "keywords": [
+            "§4",
+            "spec",
+            "WXG",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 16,
+          "tokens": 107,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与微信小游戏",
+            "性能"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 119,
+          "summary": "[ ] label-font-bucket.test.ts 与 vfx-motion-prelaunch-fixes.t",
+          "keywords": [
+            "label",
+            "font",
+            "bucket",
+            "test",
+            "vfx",
+            "motion"
+          ]
+        },
+        {
+          "anchor": "§4 框架镜像与真机核验",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 27,
+          "tokens": 62,
+          "summary": "[ ] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "框架镜像与真",
+            "机核验"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 28,
+          "endLine": 32,
+          "tokens": 84,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-prelaunch-vfx-motion-fixes/spec.md",
+      "tokens": 3303,
+      "lines": 130,
+      "sha256": "fbb1e0b077b9498d17b8e10c609268335105076ad53d7ed64e85c75b1554ff2b",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§一期上线前动效与渲染热路径 P0/P1 修复 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 131,
+          "tokens": 3284,
+          "summary": "Feature: beads-prelaunch-vfx-motion-fixes",
+          "keywords": [
+            "Spec",
+            "Feature",
+            "beads",
+            "prelaunch",
+            "vfx",
+            "motion"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 24,
+          "tokens": 267,
+          "summary": "2026-12-24 动效与特效全量只读审计定位到 4 类上线前必修问题（E1–E4）：",
+          "keywords": [
+            "Why"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 31,
+          "tokens": 180,
+          "summary": "E1：新增纯函数 label-font-bucket.ts（8px 向下分桶 + 节点 scale），在 binding",
+          "keywords": [
+            "What",
+            "Changes",
+            "label",
+            "font",
+            "bucket",
+            "scale"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 32,
+          "endLine": 80,
+          "tokens": 1476,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 E1 · `cc.Label` 字号分桶与节点缩放",
+          "level": 3,
+          "startLine": 34,
+          "endLine": 52,
+          "tokens": 408,
+          "summary": "新增 packages/framework/src/adapters/cocos/label-font-bucket.t",
+          "keywords": [
+            "cc.Label",
+            "Label",
+            "packages",
+            "framework",
+            "src",
+            "adapters"
+          ]
+        },
+        {
+          "anchor": "§3.2 E2 · 生产 tint 臂缩放对齐",
+          "level": 3,
+          "startLine": 53,
+          "endLine": 56,
+          "tokens": 101,
+          "summary": "games/beads/src/view/play-page/draw-tray.ts：在 tb.scale = tlS",
+          "keywords": [
+            "tint",
+            "games",
+            "beads",
+            "src",
+            "view",
+            "play"
+          ]
+        },
+        {
+          "anchor": "§3.3 E3 · 热路径每帧堆分配清理（严格守 `K-258`）",
+          "level": 3,
+          "startLine": 57,
+          "endLine": 62,
+          "tokens": 298,
+          "summary": "games/beads/src/view/bead-render/primitives.ts：bottomAt 提为模块",
+          "keywords": [
+            "K-258",
+            "games",
+            "beads",
+            "src",
+            "view",
+            "bead"
+          ]
+        },
+        {
+          "anchor": "§3.4 E4 · `reduceMotion`、UUID 回填与规格同步",
+          "level": 3,
+          "startLine": 63,
+          "endLine": 76,
+          "tokens": 441,
+          "summary": "games/beads/src/game/beads-game/board-camera/gesture-ops.ts ",
+          "keywords": [
+            "reduceMotion",
+            "UUID",
+            "games",
+            "beads",
+            "src",
+            "game"
+          ]
+        },
+        {
+          "anchor": "§3.5 新增聚焦单测",
+          "level": 3,
+          "startLine": 77,
+          "endLine": 80,
+          "tokens": 155,
+          "summary": "packages/framework/tests/adapters/label-font-bucket.test.ts（",
+          "keywords": [
+            "packages",
+            "framework",
+            "tests",
+            "adapters",
+            "label",
+            "font"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 81,
+          "endLine": 109,
+          "tokens": 447,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 83,
+          "endLine": 87,
+          "tokens": 59,
+          "summary": "packages/framework/src/adapters/cocos/label-font-bucket.ts（及",
+          "keywords": [
+            "packages",
+            "framework",
+            "src",
+            "adapters",
+            "cocos",
+            "label"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 88,
+          "endLine": 103,
+          "tokens": 267,
+          "summary": "packages/framework/src/adapters/cocos/bindings.ts（及其 beads/b",
+          "keywords": [
+            "packages",
+            "framework",
+            "src",
+            "adapters",
+            "cocos",
+            "bindings"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 104,
+          "endLine": 109,
+          "tokens": 103,
+          "summary": "⛔ packages/framework/src/contracts/ 与 contracts.lock.json（L0",
+          "keywords": [
+            "packages",
+            "framework",
+            "src",
+            "contracts",
+            "lock",
+            "json"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 110,
+          "endLine": 117,
+          "tokens": 98,
+          "summary": "❌ 不做常驻呼吸动画脏帧隔离重构（P2）",
+          "keywords": [
+            "Out",
+            "Scope",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 118,
+          "endLine": 131,
+          "tokens": 339,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 正常主路径（字号分桶与缩放对齐）",
+          "level": 3,
+          "startLine": 120,
+          "endLine": 123,
+          "tokens": 106,
+          "summary": "WHEN 弹窗或连击飘字连续以 48 -> 45.2 -> 42.1 -> 48 调 setFontSize，以及托盘落",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "setFontSize",
+            "正常主路径",
+            "字号分桶与缩",
+            "放对齐"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 边界与无障碍（热路径零分配 & `reduceMotion`）",
+          "level": 3,
+          "startLine": 124,
+          "endLine": 127,
+          "tokens": 102,
+          "summary": "WHEN 20+ 颗珠同时抬起、44 枚纸屑绘制、reduceMotion = true 下甩手平移或播放 drawOp",
+          "keywords": [
+            "reduceMotion",
+            "Scenario",
+            "WHEN",
+            "true",
+            "drawOp",
+            "边界与无障碍"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 异常与全仓门禁",
+          "level": 3,
+          "startLine": 128,
+          "endLine": 131,
+          "tokens": 78,
+          "summary": "WHEN 跑 pnpm run framework:sync:check && pnpm run check:contr",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "pnpm",
+            "run",
+            "framework",
+            "sync"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-prelaunch-vfx-motion-fixes/tasks.md",
+      "tokens": 1752,
+      "lines": 74,
+      "sha256": "65252308ec4f5e03dd08f15303ba045e027fa5df51a5f37ad8f7bcd083750ad7",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: 一期上线前动效与渲染热路径 P0/P1 修复",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 75,
+          "tokens": 1733,
+          "summary": "关联 Spec：production/specs/beads-prelaunch-vfx-motion-fixes/sp",
+          "keywords": [
+            "Tasks",
+            "Spec",
+            "production",
+            "specs",
+            "beads",
+            "prelaunch"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 15,
+          "tokens": 329,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 65,
+          "tokens": 1275,
+          "summary": "[ ] Task 1: E1 Cocos Label 8px 分桶与节点缩放",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "Cocos",
+            "Label"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 66,
+          "endLine": 71,
+          "tokens": 30,
+          "summary": "Task 2 depends on none (may run after Task 1)",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends",
+            "none",
+            "may",
+            "run"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 72,
+          "endLine": 75,
           "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [

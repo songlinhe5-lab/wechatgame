@@ -17995,3 +17995,17 @@ tick 18.1  引 3.5  空 16.4 ms
 - **交接资产**：`production/specs/beads-refactor-wave-f5d-host-visibility-shrink/{spec,tasks,checklist}.md`。
 - **关键防坑**：本仓未开 `stripInternal`，只加 `@internal` 拦不住外部访问；`protected` 不能赋给 public 窄接口，所以 22 处 `this` 传参必须改吃擦除句柄。禁止改成 `private`。禁止代填工作树里他人未提交的规划归档改动。
 - **完成交付（2026-12-24 · 盲审 CONCERNS）**：施工 `d0d78a91e` + 用户令补入库 `0775b9071`。TS AST 独立复算：61 名下划线成员转 `protected`（含 33 get / 12 set），基线 5 名保持公开（显式 `public`=0），新增 `private` 仅 `_wiring` 1 项；无下划线公共签名 188→188 零差异。构造 `as unknown as` 恰 1 处（L347），`this._wiring` 引用 23 处（赋值 1 + ops 调用 22）；TypeChecker 核验 `RunFlowOpsHost`（23）与 `SnapshotOpsHost`（6）均兼容（mismatches=0）；`__f5aWiringAnchor` 80 项全 `private`。宿主官方 **980L / 20,507 tok**（`< 1,000L`），棘轮键集 42 仅收 `game/beads-game.ts`。新增 `beads-game-host-visibility.test.ts`（50L），剥离 5 条 `@ts-expect-error` 后 tsc 精确报 5 条 `TS2445`。P2-1：`0775b9071` 补入库的 5 件 F5c `.ts.meta` 位于 F5d 白名单外（`checklist.md §8` 留旧注），经核验系 Cocos 4.0.24 合法扫描产物（598 `.meta` UUID 唯一，L1 合规）且为用户明确口令入库，不阻断不回滚。定向 vitest 5 文件 **116/116 PASS**；`verify` 沙箱内 27/28 PASS（`test` 因 `ENOTFOUND localhost` 退出 1，已由全量 `pnpm run test` 补验：framework 69/809、breakout 12/239、beads 215/3463+7 skipped、node --test 45/45），合计 28/28 全绿；`check:arch:selftest` PASS=100。`kb:sync` 活跃 269 / 新补号 0 / 归档 0 / nextId 273；写入：无。
+
+## WXG-T-1416
+
+- **状态**：🔄 规划就绪/待执行端施工（2026-12-24 · 选项 A 并行包 1）
+- **目标与范围**：收口一期上线前动效与渲染热路径 P0/P1 问题（E1–E4）：① `packages/framework/src/adapters/cocos/label-font-bucket.ts` + `bindings.ts` 实现 `cc.Label` 8px 分桶 + 节点缩放，消除弹窗与连击飘字逐帧 TTF 重光栅化；② `drawTray` `tlScale` 与 `cell-filled-draft` `isWave` 补齐 `scaleX/scaleY` 同步生产 tint 臂；③ `drawLiftBeadShadow`、`drawConfetti`、`drawFinishContent`、`drawTray`/`drawGrid`/`drawPowerupBand` 热路径零分配复用缓冲；④ `endGesture` 透传 `reduceMotion` 阻断甩手惯性、`drawOpeningTag` 末尾柔淡出、回填 4 款匠艺 8 枚真实 `.meta` UUID、同步 `ux-spec §5` 与 `assets-spec §1.6.8`。**Base Commit `60e18597c6e26ebdd820b526d895efa04d2c99ff`**。与 `WXG-T-1417` 并行，白名单零交集。
+- **交接资产**：`production/specs/beads-prelaunch-vfx-motion-fixes/{spec,tasks,checklist}.md`；总控 `production/plans/2026-12-24-beads-prelaunch-master-plan.md`。
+- **关键防坑**：禁止触碰 L0 冻结契约 `packages/framework/src/contracts/**` 与 `contracts.lock.json`；`label-font-bucket.ts` 不进框架 barrel；禁止改 `.meta` 与 `arch-baseline.json`；模块级复用槽必须完整复位防跨帧污染（`K-258`）。
+
+## WXG-T-1417
+
+- **状态**：🔄 规划就绪/待执行端施工（2026-12-24 · 选项 A 并行包 2）
+- **目标与范围**：收口一期上线前内容品控、合规 P2 与首章顺滑问题（D1–D2）：① 解除两处同章重名（`L00052` → `绿叶瓢虫`、`L00163` → `彩纹陀螺`）；② `L00088` 改名 `彩窗钟楼` 并将顶部 rows 02–07 的 20 颗 `'3'` 色十字架改形为非十字尖顶塔尖（严格守恒 `'3'` 色=20、总豆=359、6 色）；③ `mandala.json` 互换 `L00004`↔`L00003` 使 A00 档位单调 `[0,0,0,1,1,1,1,1,1]`；④ 记录 `face-review.json` 3 键 `note`、修 `systems-index.md` 2 处滞后描述（零改数值）、重生成 `levels-data.ts` 并镜像同步、更新旧断言并新增 `level-content-quality.test.ts`。**Base Commit `60e18597c6e26ebdd820b526d895efa04d2c99ff`**。与 `WXG-T-1416` 并行，白名单零交集。
+- **交接资产**：`production/specs/beads-prelaunch-content-and-a00-polish/{spec,tasks,checklist}.md`；总控 `production/plans/2026-12-24-beads-prelaunch-master-plan.md`。
+- **关键防坑**：禁止手改 `levels-data.ts`（必须经 `sync-levels-data.mjs --game=beads`）；禁止改 `systems-index.md §3` 冻结常量数值；禁止碰 `packages/**`、`view/**`、`game/**` 与 `.meta`；勿整读 `levels-data.ts`。
