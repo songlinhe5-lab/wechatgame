@@ -54,6 +54,7 @@
   - 建议初值（单位 ms）：`info` 1600 / 1800 / 3200；`success` 1600 / 1800 / 3000；`warning` 2000 / 2200 / 3600；`error` 2400 / 2600 / 4200；`chars` 按 Unicode 码点计；过渡沿用进场 180ms / 退场 220ms。
   - 若试读需调值，改动必须回写本节 + 下游执行包 `tuning`，⛔ 不得在渲染函数内散写魔法数字。
 - **D4=A**：Wave 1 先行完成；本包按上表承接余项。
+- **环钳位补丁归属（2026-12-24 用户裁定 B，Hard Locked）**：Wave 1 的 `ringFitSize` 只覆盖 `drawIdleHintRing` / `drawFocusTargetRing`；其余仍按 `snap.gridCell` 或 `locatePulseScreenRadius` 未钳位绘制的环/锁框通道（`games/beads/src/view/play-page/draw-grid/overlays-locate.ts:99`、`:104-106`、`:120-124`、`:128-146`；`games/beads/src/view/play-page/draw-grid/cell-filled-render.ts:179`、`:184`、`:189`、`:193`、`:199`；`games/beads/src/view/play-page/draw-grid/cell-empty-locked.ts:101`、`:176`、`:191`；`games/beads/src/view/play-page/draw-powerup-band.ts:192`）**不单独开 Wave 1.5 hotfix**，随本包定稿后的下游代码执行包（`WXG-T-1424+`）统一落码。下游必须按 §3.3 外缘 ≤ 格距/2 − 2px 一并钳位所有环/锁框通道（含 `source=0/3`、E2 夹心环、驻留锁框、onboarding hint 环、color-wave / denied 环），并重抓金样/封箱与 §12 登记。
 
 ### 3.3 字号、对比度与色彩
 - 常驻/教学信息字号 **≥28px**（`accessibility.md` E1 地板）：#13/#14 由 22px→28px；#29/#30 由 22px `UI_FONT.cell` → ≥28px。违反会造成可读性门禁失败。
@@ -106,6 +107,7 @@
 - ❌ 不写业务代码、不改 `tuning` 实际数值、不改测试、不重抓金样本/封箱基准、不同步 Cocos 镜像（另开下游执行包，建议号 `WXG-T-1424+`）。
 - ❌ 不重新设计已选 keep 的 #15 / #25 / #26 / #28 / #31，不回退 Wave 1 已落项（#2/#3/#9/#10/#11/#12/#27）。
 - ❌ 不新增音效、不改玩法/数值/关卡、不改 `systems-index §3`。
+- ❌ 不单独为环重叠开 Wave 1.5 hotfix（2026-12-24 用户裁定 B）；剩余未钳位环通道须在下游执行包 `WXG-T-1424+` 接线时统一覆盖（清单见 §3.2）。
 
 ## 6. 验收场景（WHEN / THEN）
 

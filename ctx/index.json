@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "eb7c4589f15688dda54b48acd9e3ffc1f1bb91982b74c198261997a79a94191a",
+      "sha256": "035a6bd587e779618d0b4ec051fa8210f3d0377fbdba410321a98acf8a1a96f0",
       "tier": "normal",
       "sections": [
         {
@@ -465,7 +465,7 @@
           "startLine": 1,
           "endLine": 150,
           "tokens": 4582,
-          "summary": "生成：2026-12-24 · 由 tools/scripts/build-context-index.mjs 自动生成",
+          "summary": "生成：2026-12-25 · 由 tools/scripts/build-context-index.mjs 自动生成",
           "keywords": [
             "ctx",
             "BUDGET",
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 693238 18056 normal",
+          "summary": "1 production/TASKS-DETAIL.md 693419 18057 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "a7a2e235d2bf8fb367a74b7040302b45e28f2ceb7245a68730304cab2bae48df",
+      "sha256": "1b6a6ff4054788390fdad086043ea853355db2632b072ac3bbf75561d83145f1",
       "tier": "normal",
       "sections": [
         {
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 18056 行 / 693238 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 18057 行 / 693419 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18057 · §WXG-T-1411=17962+8 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18058 · §WXG-T-1411=17962+8 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84053,17 +84053,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 693238,
-      "lines": 18056,
-      "sha256": "b064665a7c8442e46ffd77a66e32489d674f61e529a990a441a62e55e8af176e",
+      "tokens": 693419,
+      "lines": 18057,
+      "sha256": "ce5a1d18386dec531551841d165e20e06306a3eb647fa1a9d1270814794237bc",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18057,
-          "tokens": 693221,
+          "endLine": 18058,
+          "tokens": 693402,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -106467,8 +106467,8 @@
           "anchor": "§WXG-T-1423",
           "level": 2,
           "startLine": 18051,
-          "endLine": 18057,
-          "tokens": 602,
+          "endLine": 18058,
+          "tokens": 783,
           "summary": "状态：🔄 规划就绪/待 Figma 设计（2026-12-24）",
           "keywords": [
             "WXG",
@@ -143392,17 +143392,17 @@
     },
     {
       "path": "production/specs/beads-hint-art-ux-wave2/spec.md",
-      "tokens": 3757,
-      "lines": 122,
-      "sha256": "30619858e68f4e349db56f255b0d73c902e0af23c3c7c96fc562e5c3383a3639",
+      "tokens": 4083,
+      "lines": 124,
+      "sha256": "cdd6274a071dcd07a31a1d0e33d49b86a522c7cbe709cc77dd143eb8f9f486f4",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§提示体系美术/UX 重设计（Wave 2）Spec",
           "level": 1,
           "startLine": 1,
-          "endLine": 123,
-          "tokens": 3742,
+          "endLine": 125,
+          "tokens": 4067,
           "summary": "Feature: beads-hint-art-ux-wave2",
           "keywords": [
             "Wave",
@@ -143443,8 +143443,8 @@
           "anchor": "§3 接口、数据与数值契约（设计端）",
           "level": 2,
           "startLine": 42,
-          "endLine": 80,
-          "tokens": 1460,
+          "endLine": 81,
+          "tokens": 1728,
           "summary": "",
           "keywords": [
             "接口",
@@ -143470,8 +143470,8 @@
           "anchor": "§3.2 已拍板决策（Hard Locked）",
           "level": 3,
           "startLine": 49,
-          "endLine": 57,
-          "tokens": 432,
+          "endLine": 58,
+          "tokens": 700,
           "summary": "D1=B：仅棋盘/局内操作提示去文字（#1/#4 挡路豆、#5–#8 定位提示家族）；局内引导泡 #13 与开局小标 #",
           "keywords": [
             "Hard",
@@ -143482,8 +143482,8 @@
         {
           "anchor": "§3.3 字号、对比度与色彩",
           "level": 3,
-          "startLine": 58,
-          "endLine": 64,
+          "startLine": 59,
+          "endLine": 65,
           "tokens": 274,
           "summary": "常驻/教学信息字号 ≥28px（accessibility.md E1 地板）：#13/#14 由 22px→28px；",
           "keywords": [
@@ -143495,8 +143495,8 @@
         {
           "anchor": "§3.4 切图与命名契约",
           "level": 3,
-          "startLine": 65,
-          "endLine": 74,
+          "startLine": 66,
+          "endLine": 75,
           "tokens": 308,
           "summary": "文件名：{域}_{实体}_{变体}_{状态}@2x.png（全小写+下划线，@2x 紧贴扩展名），落 games/bea",
           "keywords": [
@@ -143509,8 +143509,8 @@
         {
           "anchor": "§3.5 触发条件现状（UX 规格必须向玩家讲清）",
           "level": 3,
-          "startLine": 75,
-          "endLine": 80,
+          "startLine": 76,
+          "endLine": 81,
           "tokens": 213,
           "summary": "闲置定位：选中颜色后闲置 5–10s 弹一次（game/systems/apprentice-track.ts:123-",
           "keywords": [
@@ -143525,8 +143525,8 @@
         {
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
-          "startLine": 81,
-          "endLine": 104,
+          "startLine": 82,
+          "endLine": 105,
           "tokens": 406,
           "summary": "执行端仅允许新增/修改以下路径；本包不改业务代码，任何 src/ 改动视为越界，须另开执行包。",
           "keywords": [
@@ -143539,8 +143539,8 @@
         {
           "anchor": "§允许新增",
           "level": 3,
-          "startLine": 85,
-          "endLine": 91,
+          "startLine": 86,
+          "endLine": 92,
           "tokens": 113,
           "summary": "games/beads/design/art/proposals/hint-wave2-20261224/",
           "keywords": [
@@ -143555,8 +143555,8 @@
         {
           "anchor": "§允许修改",
           "level": 3,
-          "startLine": 92,
-          "endLine": 98,
+          "startLine": 93,
+          "endLine": 99,
           "tokens": 124,
           "summary": "games/beads/design/art/specs/assets-spec.md（登记新切件卡与来源）",
           "keywords": [
@@ -143571,8 +143571,8 @@
         {
           "anchor": "§明确禁止触碰",
           "level": 3,
-          "startLine": 99,
-          "endLine": 104,
+          "startLine": 100,
+          "endLine": 105,
           "tokens": 106,
           "summary": "⛔ games/beads/src/、packages/framework/src/、dev/harness/、game",
           "keywords": [
@@ -143587,9 +143587,9 @@
         {
           "anchor": "§5 Out of Scope（明确不做）",
           "level": 2,
-          "startLine": 105,
-          "endLine": 109,
-          "tokens": 120,
+          "startLine": 106,
+          "endLine": 111,
+          "tokens": 177,
           "summary": "❌ 不写业务代码、不改 tuning 实际数值、不改测试、不重抓金样本/封箱基准、不同步 Cocos 镜像（另开下游执行",
           "keywords": [
             "Out",
@@ -143602,8 +143602,8 @@
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 110,
-          "endLine": 123,
+          "startLine": 112,
+          "endLine": 125,
           "tokens": 373,
           "summary": "",
           "keywords": [
@@ -143615,8 +143615,8 @@
         {
           "anchor": "§Scenario: 正常主路径",
           "level": 3,
-          "startLine": 112,
-          "endLine": 115,
+          "startLine": 114,
+          "endLine": 117,
           "tokens": 124,
           "summary": "WHEN 设计端在 Figma 完成 hint-wave2-20261224 组件集并导出白名单内 PNG + 三份规格",
           "keywords": [
@@ -143631,8 +143631,8 @@
         {
           "anchor": "§Scenario: 边界 / 空状态 / 越界输入",
           "level": 3,
-          "startLine": 116,
-          "endLine": 119,
+          "startLine": 118,
+          "endLine": 121,
           "tokens": 113,
           "summary": "WHEN 动态文案极短（1 字）或极长（≥20 字）进入 #13/#14 气泡，或 Toast 文本超 TOAST_MA",
           "keywords": [
@@ -143647,8 +143647,8 @@
         {
           "anchor": "§Scenario: 异常 / 不兼容状态",
           "level": 3,
-          "startLine": 120,
-          "endLine": 123,
+          "startLine": 122,
+          "endLine": 125,
           "tokens": 101,
           "summary": "WHEN 低对比背景（深木/米白珠面）、reduceMotion 开启、或旧 source=0 兼容分支仍有调用。",
           "keywords": [
