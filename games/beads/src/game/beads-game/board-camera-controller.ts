@@ -346,9 +346,9 @@ export class BoardCameraController {
     gestureReleaseTap(this._st, this._ops, snap, vp);
   }
 
-  /** 抬起收尾（手指全部离场，主体 = `gesture-ops.ts`）。 */
+  /** 抬起收尾（后端 = `gesture-ops.ts`）。 */
   endGesture(): void {
-    gestureEndGesture(this._st);
+    gestureEndGesture(this._st, this._host.reduceMotion);
   }
 
   /** `[WXG-T-1148]` 宿主每固定步调用（接线 = `BeadsGame.update`，主体 = `tween-ops.ts`）。 */

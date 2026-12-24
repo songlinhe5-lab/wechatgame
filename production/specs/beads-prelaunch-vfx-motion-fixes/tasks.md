@@ -15,50 +15,50 @@
 
 ## Tasks
 
-- [ ] Task 1: E1 Cocos Label 8px 分桶与节点缩放
-  - [ ] SubTask 1.1: 新增 `packages/framework/src/adapters/cocos/label-font-bucket.ts`（零 `cc`/DOM/`wx` 依赖，不进框架 barrel）
+- [x] Task 1: E1 Cocos Label 8px 分桶与节点缩放
+  - [x] SubTask 1.1: 新增 `packages/framework/src/adapters/cocos/label-font-bucket.ts`（零 `cc`/DOM/`wx` 依赖，不进框架 barrel）
     - **目标文件**：`packages/framework/src/adapters/cocos/label-font-bucket.ts`
     - **具体改法**：按 `spec.md §3.1` 导出 `LABEL_FONT_BUCKET_STEP`、`LABEL_FONT_BUCKET_MIN`、`LabelFontBucket`、`resolveLabelFontBucket`。
     - **验证命令**：`pnpm run typecheck && pnpm run check:arch`
-  - [ ] SubTask 1.2: 更新 `packages/framework/src/adapters/cocos/bindings.ts::wrapLabel` 接入分桶缓存与节点缩放
+  - [x] SubTask 1.2: 更新 `packages/framework/src/adapters/cocos/bindings.ts::wrapLabel` 接入分桶缓存与节点缩放
     - **目标文件**：`packages/framework/src/adapters/cocos/bindings.ts`
     - **具体改法**：按 `spec.md §3.1` 缓存 `lastBucket`/`lastScale`/`lastLogicalSize`；`outlineWidthFor` 按逻辑字号判；`measureWidth` 乘回 `lastScale`。
     - **验证命令**：`pnpm run typecheck && pnpm run check:contracts`
 
-- [ ] Task 2: E2 tint 臂缩放对齐与 E3 热路径每帧堆分配清理
-  - [ ] SubTask 2.1: 补齐 `drawTray` `tlScale` 与 `cell-filled-draft` `isWave` 的 `scaleX/scaleY` 透传
+- [x] Task 2: E2 tint 臂缩放对齐与 E3 热路径每帧堆分配清理
+  - [x] SubTask 2.1: 补齐 `drawTray` `tlScale` 与 `cell-filled-draft` `isWave` 的 `scaleX/scaleY` 透传
     - **目标文件**：`games/beads/src/view/play-page/draw-tray.ts`、`games/beads/src/view/play-page/draw-grid/cell-filled-draft.ts`
     - **具体改法**：按 `spec.md §3.2`。静息态零漂移。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/tray-view.test.ts tests/bead-tint-arm.test.ts`
-  - [ ] SubTask 2.2: 消除 `drawLiftBeadShadow`、`drawConfetti`、`drawFinishContent` 热路径分配
+  - [x] SubTask 2.2: 消除 `drawLiftBeadShadow`、`drawConfetti`、`drawFinishContent` 热路径分配
     - **目标文件**：`games/beads/src/view/bead-render/primitives.ts`、`games/beads/src/view/view-model/finish-screen.ts`
     - **具体改法**：按 `spec.md §3.3`；复用 `Float32Array` + 显式 `floatCount` + `starPointsInto`。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/scene-vfx.test.ts tests/finish-screen.test.ts`
-  - [ ] SubTask 2.3: 提升 `drawTray` / `drawGrid` / `drawPowerupBand` 循环外 scratch/options 对象为模块级复用槽
+  - [x] SubTask 2.3: 提升 `drawTray` / `drawGrid` / `drawPowerupBand` 循环外 scratch/options 对象为模块级复用槽
     - **目标文件**：`games/beads/src/view/play-page/draw-tray.ts`、`draw-grid.ts`、`draw-powerup-band.ts`
     - **具体改法**：按 `spec.md §3.3`；每次写入前完整重置全部可变字段（守 `K-258`），守住 `arch-baseline.json` 棘轮。
     - **验证命令**：`pnpm run check:arch && pnpm --filter @wxgame/beads exec vitest run tests/ui-golden.test.ts tests/bead-style-seal.test.ts`
 
-- [ ] Task 3: E4 `reduceMotion` 惯性守卫、UUID 回填与规格同步
-  - [ ] SubTask 3.1: `endGesture` 透传 `reduceMotion` 阻断惯性滑行 + `drawOpeningTag` 保持柔淡出
+- [x] Task 3: E4 `reduceMotion` 惯性守卫、UUID 回填与规格同步
+  - [x] SubTask 3.1: `endGesture` 透传 `reduceMotion` 阻断惯性滑行 + `drawOpeningTag` 保持柔淡出
     - **目标文件**：`games/beads/src/game/beads-game/board-camera/gesture-ops.ts`、`games/beads/src/game/beads-game/board-camera-controller.ts`、`games/beads/src/view/play-page/draw-hud.ts`
     - **具体改法**：按 `spec.md §3.4`。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/board-camera.test.ts tests/camera-feel.test.ts tests/e4-e6-locate-and-guide-ui.test.ts`
-  - [ ] SubTask 3.2: 在 `beads-blit-carrier.ts` 回填 4 款匠艺珠面 8 枚真实 `.meta` UUID（禁改 `.meta`）
+  - [x] SubTask 3.2: 在 `beads-blit-carrier.ts` 回填 4 款匠艺珠面 8 枚真实 `.meta` UUID（禁改 `.meta`）
     - **目标文件**：`games/beads/cocos/assets/scripts/host/beads-blit-carrier.ts`
     - **具体改法**：按 `spec.md §3.4` 逐条填入 UUID。
     - **验证命令**：`pnpm run check:cocos-mask`
-  - [ ] SubTask 3.3: 同步 `ux-spec.md §5` 与 `assets-spec.md §1.6.8` 文档状态
+  - [x] SubTask 3.3: 同步 `ux-spec.md §5` 与 `assets-spec.md §1.6.8` 文档状态
     - **目标文件**：`games/beads/design/ux/ux-spec.md`、`games/beads/design/art/specs/assets-spec.md`
     - **具体改法**：按 `spec.md §3.4` 同步 4 拍 1650ms 烫熨、三道具演出已落码、续时轻抖延至 1.1。
     - **验证命令**：`pnpm run check:frozen-values`
 
-- [ ] Task 4: 新增聚焦单测、镜像同步与全量自验
-  - [ ] SubTask 4.1: 新增 `label-font-bucket.test.ts` 与 `vfx-motion-prelaunch-fixes.test.ts`
+- [x] Task 4: 新增聚焦单测、镜像同步与全量自验
+  - [x] SubTask 4.1: 新增 `label-font-bucket.test.ts` 与 `vfx-motion-prelaunch-fixes.test.ts`
     - **目标文件**：`packages/framework/tests/adapters/label-font-bucket.test.ts`、`games/beads/tests/vfx-motion-prelaunch-fixes.test.ts`
     - **具体改法**：按 `spec.md §3.5`；单文件 ≤150L / ≤400L。
     - **验证命令**：`pnpm --filter @wxgame/framework exec vitest run tests/adapters/label-font-bucket.test.ts && pnpm --filter @wxgame/beads exec vitest run tests/vfx-motion-prelaunch-fixes.test.ts`
-  - [ ] SubTask 4.2: 镜像同步与全量门禁
+  - [x] SubTask 4.2: 镜像同步与全量门禁
     - **目标文件**：本单改动对应的 Cocos 镜像（不含 `.meta`）
     - **具体改法**：跑 `framework:sync` → `framework:sync:check` → `verify`。
     - **验证命令**：`pnpm run framework:sync && pnpm run framework:sync:check && pnpm run verify`

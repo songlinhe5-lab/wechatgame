@@ -56,6 +56,18 @@ const TRAY_INNER_SLICE = nineSliceFx(48, 48);
 const PREVIEW_GRADIENT_ALPHAS = [0.22, 0.36, 0.5, 0.64] as const;
 const PREVIEW_GRADIENT_BANDS = PREVIEW_GRADIENT_ALPHAS.map((a) => withAlpha(PLAN_D_PREVIEW_MASK, a));
 
+/** 复用槽：每次全字段覆写（K-258）。 */
+type MutableSocketOpts = { -readonly [K in keyof EmptySocketTintOptions]: EmptySocketTintOptions[K] };
+const trayEmptySocketOpts: MutableSocketOpts = { maskGauge: 'holed', styleId: '', trayZone: true, tintBasePainted: false };
+const trayFilledSocketOpts: MutableSocketOpts = { maskGauge: 'holed', styleId: '', trayZone: true, tintBasePainted: false, tintSocketSize: 0 };
+const trayBeadDraft: { -readonly [K in keyof FilledBeadOptions]: FilledBeadOptions[K] } = {
+    size: TRAY_SLOT, targetColorIdx: 0, drawInset: 0, hideHole: false, maskGauge: 'holed',
+    lift: 0, liftX: 0, scale: 1, scaleX: 1, scaleY: 1, inks: undefined, styleId: '',
+    shadowAlpha: undefined, contactAlpha: undefined, contactWidth: undefined,
+    shadowDy: undefined, lodLayers: undefined, dimMix: undefined, forceVector: undefined,
+    flight: undefined, melt: undefined,
+};
+
 // #region tray 托盘与展开钮
 // ──────────────────────────────────────────────────────────────────── tray
 
@@ -233,33 +245,10 @@ export function drawTray(
     const dotOn = snap.trayActionableMask !== 0;
     // [WXG-T-1151 · T-Fix-02] 告警进度上提：微光点强化与面板描边共用同一包络量。
     const alert = snap.trayFullAlertProgress;
-    /**
-     * `[WXG-T-1162 · TODO-UX-03 H3]` 槽循环外提 3 份草稿（旧写法每槽新建 2 个 socket 字面量 +
-     * 1 个 `FilledBeadOptions` 字面量 ⇒ 48 槽/帧）。`trayEmptySocketOpts` / `trayFilledSocketOpts`
-     * 的字段全为**帧常量**（`sizeSmall` / `tintArm` / `snap.beadStyle` / `socketFace`）⇒ 建一次直接传；
-     * `trayBeadDraft` 逐槽覆写。`drawEmptySocket` 只读 options（⛔ 不写）⇒ 复用零串漏。
-     */
-    const trayEmptySocketOpts: EmptySocketTintOptions = { maskGauge: sizeSmall ? 'holeless' : 'holed', styleId: snap.beadStyle, trayZone: true, tintBasePainted: tintArm };
-    const trayFilledSocketOpts: EmptySocketTintOptions = { maskGauge: sizeSmall ? 'holeless' : 'holed', styleId: snap.beadStyle, trayZone: true, tintSocketSize: socketFace, tintBasePainted: tintArm };
-    const trayBeadDraft: { -readonly [K in keyof FilledBeadOptions]: FilledBeadOptions[K] } = {
-        size: TRAY_SLOT,
-        targetColorIdx: 0,
-        drawInset: trayInset,
-        hideHole: sizeSmall,
-        maskGauge: sizeSmall ? 'holeless' : 'holed',
-        lift: 0,
-        liftX: 0,
-        scale: 1,
-        inks,
-        styleId: snap.beadStyle,
-        shadowAlpha: undefined,
-        contactAlpha: undefined,
-        contactWidth: undefined,
-        shadowDy: undefined,
-        lodLayers: undefined,
-        dimMix: undefined,
-        forceVector: undefined,
-    };
+    trayEmptySocketOpts.maskGauge = trayFilledSocketOpts.maskGauge = sizeSmall ? 'holeless' : 'holed';
+    trayEmptySocketOpts.styleId = trayFilledSocketOpts.styleId = snap.beadStyle;
+    trayEmptySocketOpts.tintBasePainted = trayFilledSocketOpts.tintBasePainted = tintArm;
+    trayFilledSocketOpts.tintSocketSize = socketFace;
     builder.beginContainer(TRAY_SCOPE_ID);
     for (let idx = 0; idx < snap.traySlots.length; idx++) {
         const slot = snap.traySlots[idx]!;
@@ -494,9 +483,13 @@ export function drawTray(
             tb.lift = lift + alertLift + tlDrop;
             tb.liftX = liftX;
             tb.scale = tlScale;
+            tb.scaleX = tlScale;
+            tb.scaleY = tlScale;
             tb.inks = inks;
             tb.styleId = snap.beadStyle;
             tb.shadowAlpha = selected || deselectTray ? SELECTED_SHADOW_ALPHA : undefined;
+            tb.contactAlpha = tb.contactWidth = tb.shadowDy = undefined;
+            tb.lodLayers = tb.dimMix = tb.forceVector = tb.flight = tb.melt = undefined;
             drawFilledBead(builder, cx, cy, slot.colorIdx, tb);
         }
         // 方案 D：深胡桃内槽底上不再绘制浅灰 slotBorder 外圈白边，保留珠子自然嵌入式观感。

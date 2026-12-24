@@ -46,6 +46,18 @@ function lerpMix(a: number, b: number, e: number): number {
   return a + (b - a) * e;
 }
 
+/** 圆角矩形下沿高度（模块级纯函数，逐帧调用零闭包分配）。 */
+function bottomAt(half: number, radius: number, x: number): number {
+  const d = Math.max(0, Math.abs(x) - (half - radius));
+  return -half + (radius - Math.sqrt(Math.max(0, radius * radius - d * d)));
+}
+
+const LIFT_SHADOW_N = 12;
+// 模块级 `number[]`：`polygon()` 收 `readonly number[] | Float32Array`；保 double 精度与旧 `pts` 逐位同值
+//（改 f32 会截断 ~1e-5、漂移 6 位断言）。
+const LIFT_SHADOW_PTS: number[] = new Array((LIFT_SHADOW_N + 1) * 4).fill(0);
+const liftShadowPaint: { fill: string; overTiles: true } = { fill: '', overTiles: true };
+
 /**
  * [WXG-T-1146 → WXG-T-1172] Focus Dim 乘暗 fx：`dimMix > 0` ⇒ `tintFxDim(base, dimMix, FOCUS_DIM_MIX)`
  *（乘暗不入 `fx.base` ⇒ 图集键 ≤ 色数×2、零字符串分配）；缺省/0 ⇒ `tintFx(base)` 逐字节 = 旧默认帧。
@@ -280,13 +292,7 @@ export function drawLiftBeadShadow(
   if (yBot >= yTop) return; // 抬起量不足 => 无可见带 => 不画（常态零开销）
 
   // 影 = 珠底轮廓 ↔ 槽底轮廓之间的真实可见带（上下边界同一套圆角公式、只差 `lift`）。
-  // ⛔ 旧写法上沿钉成直线 ⇒ 两侧珠底向上弯各露缝 ⇒ 读作贴在下方的独立贴片（用户 10-03 判
-  // 「为什么不连在一起」）⇒ 现上沿**逐点跟随珠底弧**。
-  // 圆角正方形在横向偏移 `x` 处、相对其中心的**下沿**高度（直边段 = −半宽；弧区按圆弧收）。
-  const bottomAt = (half: number, radius: number, x: number): number => {
-    const d = Math.max(0, Math.abs(x) - (half - radius));
-    return -half + (radius - Math.sqrt(Math.max(0, radius * radius - d * d)));
-  };
+  // 圆角正方形下沿高度走模块级 `bottomAt`（见上）；横向采样范围 = 槽的绘制边长。
 
   // ⛔⛔ 上沿必须用「抬起后」的珠尺寸（用户 2026-10-03 判「影子上沿形状和珠子下沿形状不吻合」）：
   // 珠面吃 `liftScaleGain × liftT`（满抬起放大 4%），沿用未抬起尺寸 ⇒ 两侧各露半 dp 缝。
@@ -304,23 +310,24 @@ export function drawLiftBeadShadow(
   const bite = (BEAD_CARD.liftShadowBite * size) / BEAD_CELL;
 
   // 横向采样范围 = **槽的绘制边长**（影只落在槽内 ⇒ 轮廓与槽一致；槽外的 B0 不着影）。
-  const N = 12;
-  const pts: number[] = [];
+  const N = LIFT_SHADOW_N;
   for (let i = 0; i <= N; i += 1) {
     const x = -hw + (2 * hw * i) / N;
+    const p = i * 2;
     // [WXG-T-242] ⛔ 上下沿**同加** `liftX` —— 影必须与珠同列（此前只有珠偏、影不偏 ⇒ 错位）。
-    pts.push(cx + liftX + x, cy + bottomAt(beadHw, beadR, x) + lift + bite);   // 上沿 = 抬起后珠底 + 咬合
+    LIFT_SHADOW_PTS[p] = cx + liftX + x;
+    LIFT_SHADOW_PTS[p + 1] = cy + bottomAt(beadHw, beadR, x) + lift + bite;   // 上沿 = 抬起后珠底 + 咬合
   }
   for (let i = N; i >= 0; i -= 1) {
     const x = -hw + (2 * hw * i) / N;
-    pts.push(cx + liftX + x, cy + bottomAt(hw, r, x));                   // 下沿 = 槽底
+    const p = (N + 1 + (N - i)) * 2;
+    LIFT_SHADOW_PTS[p] = cx + liftX + x;
+    LIFT_SHADOW_PTS[p + 1] = cy + bottomAt(hw, r, x);                   // 下沿 = 槽底
   }
-  builder.polygon(pts, {
-    fill: withAlpha(endpointOf(inks, colorIdx).shadeOuter, LIFT_SHADOW_ALPHA),
-    // [WXG-T-1122] 影在珠下：Cocos 主 Graphics 恒在珠 blit 之上，靠命令序压不住；
-    // 走 tile/珠之间的中间矢量层。`back` 会沉到不透明底 tile 之下 ⇒ 不能用。
-    overTiles: true,
-  });
+  liftShadowPaint.fill = withAlpha(endpointOf(inks, colorIdx).shadeOuter, LIFT_SHADOW_ALPHA);
+  // [WXG-T-1122] 影在珠下：Cocos 主 Graphics 恒在珠 blit 之上，靠命令序压不住；
+  // 走 tile/珠之间的中间矢量层。`back` 会沉到不透明底 tile 之下 ⇒ 不能用。
+  builder.polygon(LIFT_SHADOW_PTS, liftShadowPaint, 52);
 }
 
 /**

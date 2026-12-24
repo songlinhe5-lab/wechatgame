@@ -190,16 +190,16 @@ const MASK_ASSETS: Readonly<Record<string, { uuid?: string; path: string }>> = {
     'mask__bead__jelly__holeless': { uuid: '8a0cfe4d-dbb7-4d9d-afa4-48c5b8fa0ae0', path: 'bead-jelly-holeless-tint-128-mask' },
     'mask__bead__pearl__holed': { uuid: '7b836d4c-e97d-4724-8c49-655dbd84d737', path: 'bead-pearl-hole-tint-128-mask' },
     'mask__bead__pearl__holeless': { uuid: 'd5bf54ab-40a0-4ee4-8eb8-ebfd0c0b9245', path: 'bead-pearl-holeless-tint-128-mask' },
-    // `[WXG-T-1335 P3-C4]` 器物匠艺 4 款 tint mask（⛔ 无 `.meta` 未签发 ⇒ 不伪造 uuid，
-    //   仅登记 bundle 内 `path` ⇒ 装载走 bundle 腿、check:assets 孤儿 8→0）。
-    'mask__bead__wood-lacquer__holed': { path: 'bead-wood-lacquer-hole-tint-128-mask' },
-    'mask__bead__wood-lacquer__holeless': { path: 'bead-wood-lacquer-holeless-tint-128-mask' },
-    'mask__bead__ceramic-glaze__holed': { path: 'bead-ceramic-glaze-hole-tint-128-mask' },
-    'mask__bead__ceramic-glaze__holeless': { path: 'bead-ceramic-glaze-holeless-tint-128-mask' },
-    'mask__bead__celadon-crackle__holed': { path: 'bead-celadon-crackle-hole-tint-128-mask' },
-    'mask__bead__celadon-crackle__holeless': { path: 'bead-celadon-crackle-holeless-tint-128-mask' },
-    'mask__bead__amber-beeswax__holed': { path: 'bead-amber-beeswax-hole-tint-128-mask' },
-    'mask__bead__amber-beeswax__holeless': { path: 'bead-amber-beeswax-holeless-tint-128-mask' },
+    // `[WXG-T-1335 P3-C4 → WXG-T-1416]` 器物匠艺 4 款 tint mask：回填已入库 `.meta` 真实 UUID
+    //（`check:cocos-mask` 对账；⛔ 不改 `.meta`）。
+    'mask__bead__wood-lacquer__holed': { uuid: '7be3ad2b-9977-4382-a3c7-67bb49a180f2', path: 'bead-wood-lacquer-hole-tint-128-mask' },
+    'mask__bead__wood-lacquer__holeless': { uuid: '4ace5308-34d5-4da2-bca4-507ac5579a46', path: 'bead-wood-lacquer-holeless-tint-128-mask' },
+    'mask__bead__ceramic-glaze__holed': { uuid: 'ce6377f7-28c0-4300-9222-1342bc705db4', path: 'bead-ceramic-glaze-hole-tint-128-mask' },
+    'mask__bead__ceramic-glaze__holeless': { uuid: '9635f5c6-827d-4c82-8239-d15ccad28f98', path: 'bead-ceramic-glaze-holeless-tint-128-mask' },
+    'mask__bead__celadon-crackle__holed': { uuid: 'dfbe5673-48a4-4652-8861-77284486032e', path: 'bead-celadon-crackle-hole-tint-128-mask' },
+    'mask__bead__celadon-crackle__holeless': { uuid: 'd73df9aa-b2a6-43ed-860d-dae15e675871', path: 'bead-celadon-crackle-holeless-tint-128-mask' },
+    'mask__bead__amber-beeswax__holed': { uuid: '29cea7a1-6efd-46e1-9b76-22f7bd896cd1', path: 'bead-amber-beeswax-hole-tint-128-mask' },
+    'mask__bead__amber-beeswax__holeless': { uuid: '9bf111fc-d74d-4fa5-9a6b-15ee42c96273', path: 'bead-amber-beeswax-holeless-tint-128-mask' },
 };
 
 const EXTRA_MASK_IDS: readonly string[] = extraStyleTintMaskIds();

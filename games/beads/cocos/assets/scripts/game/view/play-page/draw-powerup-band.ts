@@ -36,6 +36,9 @@ const cfxRect: number[] = new Array(8).fill(0);
 const cfxWave: number[] = new Array(20).fill(0);
 const cfxWaveClip: number[] = new Array(20).fill(0);
 const cfxStar: number[] = new Array(16).fill(0);
+// G3 白扫复用槽（`polygon()` 建令即拷贝 ⇒ 值语义；每层三层共用同一 8-float 数组逐层覆写）。
+const sweepQuadScratch: number[] = new Array(8).fill(0);
+const sweepPaint: { fill: string } = { fill: '' };
 
 // #endregion
 // 方案 D 9-slice 端帽（源图 @2x 像素口径）。
@@ -68,13 +71,11 @@ export function drawSweep(builder: RenderModelBuilder, snap: BeadsSnapshot): voi
     if (snap.sweepProgress <= 0 || snap.reduceMotion) return;
     const cx = sweepCenterX(snap.sweepProgress);
     // 反序绘制：i = 2 广（α0.06）→ 1 中（0.10）→ 0 核心（0.14）⇒ 后画的更亮。
-    // 逐层新建 8-float 数组是**历史约束**：`[WXG-T-211-A / ADR-0024]` 起 `polygon()` 在建令
-    // 当刻把顶点拷进帧内 arena（值语义），共用 scratch 不再串形。现写法保留（本单只改
-    // 载荷语义，不动出图路径），且仅在 400ms 窗口内分派（与 `drawPowerupBand` 逐帧字面量同判例）。
+    // 复用模块级 `sweepQuadScratch` / `sweepPaint`（`polygon()` 建令即拷贝顶点 + `_paint` 拷贝字段）。
     for (let i = SWEEP_LAYER_COUNT - 1; i >= 0; i--) {
-        builder.polygon(sweepQuad(i, cx, [0, 0, 0, 0, 0, 0, 0, 0], snap.hudDy), {
-            fill: withAlpha(BEAD_HIGHLIGHT_HEX, SWEEP_ALPHAS[i]!),
-        });
+        sweepQuad(i, cx, sweepQuadScratch, snap.hudDy);
+        sweepPaint.fill = withAlpha(BEAD_HIGHLIGHT_HEX, SWEEP_ALPHAS[i]!);
+        builder.polygon(sweepQuadScratch, sweepPaint, 8);
     }
 }
 

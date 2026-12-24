@@ -278,6 +278,8 @@ export function evalFilledCell(
     // ⛔ 垫不参与：`scale` 仅珠体、`lift` 不带动 L11（§1.6.1 层序死结论）。
     if (isWave) {
         draft.scale = wave.scale;
+        draft.scaleX = wave.scale;
+        draft.scaleY = wave.scale;
         draft.lift = wave.dy * liftScale; // y 轴向上 ⇒ +dy = 微抬（同走等比因子，与小档珠体不脱钩）
         draft.lodLayers = WAVE_BEAD_LOD_LAYERS; // C7 拆名：波浪降档专用名（zoom LOD = ZOOM_LOD_LAYERS）
     }

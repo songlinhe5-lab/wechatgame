@@ -145,7 +145,7 @@ export function pressBoard(
   // `[WXG-T-1148]` BrakeSwallow 同帧 down+up ⇒ 不提交（releaseTap 只认 pendingTap）。
   if (justUp) {
     if (st.state === 'pendingTap') commitTap(st, ops, x, y);
-    endGesture(st);
+    endGesture(st, ops.host.reduceMotion);
   }
 }
 
@@ -295,11 +295,12 @@ export function releaseTap(
  * 抬起收尾（手指全部离场）：清 tap / 捏合 / 滑杆拖拽态、调试累计与捏合锚。
  * `[WXG-T-1148]` Panning 抬手时解算 4 帧加权抬手速度：≥ `CAMERA_FLICK_V_MIN`
  * ⇒ 转 Gliding（惯性在途，由 `step(dt)` 推进）；否则直回 Idle。
+ * `reduceMotion` ⇒ 惯性与位移归零，直接清速回 idle。
  */
-export function endGesture(st: BoardCameraState): void {
+export function endGesture(st: BoardCameraState, reduceMotion = false): void {
   let gliding = false;
   if (st.state === 'panning') {
-    gliding = flickVelocity(st) >= CAMERA_FLICK_V_MIN;
+    gliding = !reduceMotion && flickVelocity(st) >= CAMERA_FLICK_V_MIN;
   }
   st.state = gliding ? 'gliding' : 'idle';
   if (gliding) {

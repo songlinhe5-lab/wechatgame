@@ -32,7 +32,7 @@ import { WOOD_CONTROL_INK } from '../../config/wood-palette';
 import { DIALOG_CONTENT_TEXTURES } from '../../config/tuning/dialog';
 import { menuBitmapReady } from '../meta-widgets';
 import { UI_FONT } from '../ui-theme';
-import { starPoints } from '../shape-utils';
+import { starPointsInto } from '../shape-utils';
 
 // ───────────────────────────── G6 结算彩带（assets-spec §1.6.6 · WXG-T-153）
 
@@ -40,9 +40,12 @@ import { starPoints } from '../shape-utils';
 const CONFETTI_SCRATCH: ConfettiBeadState = { x: 0, y: 0, theta: 0, alpha: 0 };
 
 /**
- * 【WXG-T-128 裁定 B】44 枚 × 8 floats 预分配（`polygon()` 收 `subarray` 视图；建令拷贝 ⇒ 值语义）。
+ * 【WXG-T-1416 · E3】单枚彩带复用槽（`polygon()` 建令即拷贝 ⇒ 值语义），消除 44 次 `.subarray()`。
  */
-const CONFETTI_POINTS = new Float32Array(CONFETTI_COUNT * 8);
+const CONFETTI_QUAD = new Float32Array(8);
+
+/** 逐关星复用顶点槽（`number[]` 保 double 精度，与 `starPoints` 逐位同值）。 */
+const FINISH_STAR_PTS: number[] = new Array(10).fill(0);
 
 /** G6 `vfx_confetti`：结算面板入场期 44 枚程序化彩带（零 RNG，idx 派生）。MAIN 在
  * `drawClearPanel` 前、FG 在后；FG 枚入禁飞带跳过绘制；D1（`reduceMotion`）整条关停。 */
@@ -61,10 +64,10 @@ export function drawConfetti(
     // 禁飞带：不是淡出，是不画（可读性硬约束，accessibility C1）。
     if (foreground && f.y >= CONFETTI_NOFLY_YMIN + shift && f.y <= CONFETTI_NOFLY_YMAX + shift) continue;
     if (f.alpha <= 0) continue;
-    confettiQuad(f.x, f.y, f.theta, CONFETTI_POINTS, idx * 8);
-    builder.polygon(CONFETTI_POINTS.subarray(idx * 8, idx * 8 + 8), {
+    confettiQuad(f.x, f.y, f.theta, CONFETTI_QUAD, 0);
+    builder.polygon(CONFETTI_QUAD, {
       fill: withAlpha(CONFETTI_COLORS[idx % CONFETTI_COLORS.length]!, f.alpha),
-    });
+    }, 8);
   }
 }
 
@@ -218,7 +221,7 @@ function drawFinishContent(
     const stars = snap.finishStars[i] ?? 0;
     const r = (FINISH_STAR_SIZE / 2) * 0.92 * scale;
     for (let k = 0; k < 3; k++) {
-      b.polygon(starPoints(frameX(geo, row.starX[k]!), frameY(geo, row.y), frameLen(geo, r), 5, 90), {
+      b.polygon(starPointsInto(FINISH_STAR_PTS, frameX(geo, row.starX[k]!), frameY(geo, row.y), frameLen(geo, r), 5, 90), {
         fill: k < stars ? STAR_GOLD : UNEARNED_STAR_FILL,
       });
     }

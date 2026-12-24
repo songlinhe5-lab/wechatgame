@@ -97,7 +97,7 @@ export function drawOpeningTag(builder: RenderModelBuilder, snap: BeadsSnapshot,
     const x = (DESIGN_W - w) / 2;
     const drift = snap.reduceMotion ? 0 : p * 16;
     const y = PUZZLE_BAND.yMax + 12 + drift;
-    const fade = snap.reduceMotion ? 1 : (p > 0.8 ? (1 - p) / 0.2 : 1);
+    const fade = p > 0.8 ? (1 - p) / 0.2 : 1;
     if (fade <= 0) return;
     builder.rect(x, y - 3, w, h, { fill: palette.shadowInk, radius: h / 2, alpha: 0.28 * fade });
     builder.rect(x, y, w, h, {

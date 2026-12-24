@@ -59,6 +59,7 @@ import { createEngineHostEnv, type EngineHostEnv } from './host-env';
 import { CocosInputBridge } from './input-bridge';
 import { CocosLoopBridge } from './loop-bridge';
 import { PooledLabelSource } from './label-pool';
+import { resolveLabelFontBucket } from './label-font-bucket';
 import { UI_DEBUG_SCOPE_ID, UiScopeTree, type UiClipChannels, type UiScopeChannels } from './ui-scope-tree';
 import type { CocosTouchSpace, CocosTouchSpaceWx } from './touch-normalize';
 import { normalizeCocosTouch, normalizeCocosTouchWx } from './touch-normalize';
@@ -858,8 +859,11 @@ function wrapLabel(label: Label) {
   // 开关要跟着字号走 ⇒ 单一 `apply()` 出口，⛔ 分散在两个 setter 里各算一半。
   // 脏门保留：同值不写 `enableOutline`/`outlineWidth`（写一次即重建网格，WXG-T-1125 同精神）。
   let requested = false;
+  let lastBucket = -1;
+  let lastScale = -1;
+  let lastLogicalSize = -1;
   const apply = (): void => {
-    const w = outlineWidthFor(label.fontSize);
+    const w = outlineWidthFor(lastLogicalSize);
     const on = requested && w > 0;
     if (label.enableOutline !== on) label.enableOutline = on;
     if (on && label.outlineWidth !== w) label.outlineWidth = w;
@@ -872,8 +876,17 @@ function wrapLabel(label: Label) {
       label.node.setPosition(x, y);
     },
     setFontSize: (size: number) => {
-      label.fontSize = size;
-      label.lineHeight = Math.ceil(size * 1.25);
+      const { bucketSize, nodeScale } = resolveLabelFontBucket(size);
+      lastLogicalSize = size;
+      if (bucketSize !== lastBucket) {
+        label.fontSize = bucketSize;
+        label.lineHeight = Math.ceil(bucketSize * 1.25);
+        lastBucket = bucketSize;
+      }
+      if (Math.abs(nodeScale - lastScale) > 1e-4) {
+        label.node.setScale(nodeScale, nodeScale, 1);
+        lastScale = nodeScale;
+      }
       // 描边随字号重算（同一标签可被不同字号/缩放档复用；降到门槛下 ⇒ 连开关一起关）。
       apply();
     },
@@ -915,7 +928,7 @@ function wrapLabel(label: Label) {
       void fontSize;
       label.updateRenderData(true);
       const ut = label.node.getComponent(UITransform);
-      return ut ? ut.width : 0;
+      return (ut ? ut.width : 0) * (lastScale > 0 ? lastScale : 1);
     },
   };
 }

@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "3d8e6b9e51da789cbf29e173e14790f67f6f502b4bd0934469cbc0e33d877b25",
+      "sha256": "2f19806d9642cedf56ca28a73b22baf69eaaeecb510e77cd7527a83dbd91ea3f",
       "tier": "normal",
       "sections": [
         {
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "f306e543df48db64b0ef31cbf8ccdbb427e92c4a134f432864fe217caf5a86b7",
+      "sha256": "8b7220f591ab485edbe77e02131a0707cb7744709cc3882275048227d13f5a0b",
       "tier": "normal",
       "sections": [
         {
@@ -945,7 +945,7 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/ux/ux-spec.md` — 545 行 / 45484 tok / 实测读 10 次",
+          "anchor": "§`games/beads/design/ux/ux-spec.md` — 545 行 / 45583 tok / 实测读 10 次",
           "level": 2,
           "startLine": 55,
           "endLine": 59,
@@ -25137,9 +25137,9 @@
     },
     {
       "path": "games/beads/design/art/specs/assets-spec.md",
-      "tokens": 123993,
+      "tokens": 124111,
       "lines": 2150,
-      "sha256": "942fe89a2660642ba95f55a945dfc665646e9b4377219edaf674400ef9cd6ad8",
+      "sha256": "8b9e50a7b683fe5523fc1b9f4169ce35af07c436e8c967d62df24883f39a5850",
       "tier": "normal",
       "sections": [
         {
@@ -25147,7 +25147,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 2151,
-          "tokens": 123979,
+          "tokens": 124097,
           "summary": "项目：微信小游戏矩阵 · 第二款《拼豆填色消除》",
           "keywords": [
             "Asset",
@@ -25174,7 +25174,7 @@
           "level": 2,
           "startLine": 48,
           "endLine": 2029,
-          "tokens": 96764,
+          "tokens": 96882,
           "summary": "",
           "keywords": [
             "资产清单",
@@ -25258,7 +25258,7 @@
           "level": 3,
           "startLine": 263,
           "endLine": 1323,
-          "tokens": 40221,
+          "tokens": 40339,
           "summary": "升级理由：v1.3 的 §1.6 只有四行一句话描述（如「scale 1.06→1.0，120ms ease-out-b",
           "keywords": [
             "§1.6",
@@ -48696,9 +48696,9 @@
     },
     {
       "path": "games/beads/design/ux/ux-spec.md",
-      "tokens": 45484,
+      "tokens": 45583,
       "lines": 545,
-      "sha256": "30b16ff2940b4e8df4183ea51d46a437a01c57e1fd0960668d144eb08a4134bc",
+      "sha256": "a685e02bb54560ae876751a13a290e586809814eea3a64858b97249990519472",
       "tier": "normal",
       "sections": [
         {
@@ -48706,7 +48706,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 546,
-          "tokens": 45474,
+          "tokens": 45574,
           "summary": "项目：games/beads（拼豆错位归位）· 版本 v1.65 · 任务号 WXG-T-1211（v1.65 = §5",
           "keywords": [
             "§5",
@@ -48892,7 +48892,7 @@
           "level": 2,
           "startLine": 374,
           "endLine": 431,
-          "tokens": 10394,
+          "tokens": 10494,
           "summary": "本次（WXG-T-081）新增三行「教学引导」同时接替 art/assets-spec.md §1.2 hint 行末尾",
           "keywords": [
             "§7",
@@ -161592,17 +161592,17 @@
     },
     {
       "path": "production/specs/beads-prelaunch-vfx-motion-fixes/checklist.md",
-      "tokens": 603,
-      "lines": 31,
-      "sha256": "7032e3cdedcf56549bf37a90870a0b028ebda2d3c45a3c6e6e8ba46fe6e6c674",
+      "tokens": 1444,
+      "lines": 46,
+      "sha256": "1603661fc6bce55532fc9b335c82f6ad12ea7e9247b6d34668543bd71ee381ce",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 一期上线前动效与渲染热路径 P0/P1 修复",
           "level": 1,
           "startLine": 1,
-          "endLine": 32,
-          "tokens": 583,
+          "endLine": 47,
+          "tokens": 1423,
           "summary": "关联：production/specs/beads-prelaunch-vfx-motion-fixes/spec.md",
           "keywords": [
             "Checklist",
@@ -161619,7 +161619,7 @@
           "startLine": 5,
           "endLine": 10,
           "tokens": 118,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界、无夹带 WXG-T-1417 或并发改动）",
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界、无夹带 WXG-T-1417 或并发改动）",
           "keywords": [
             "§4",
             "spec",
@@ -161633,7 +161633,7 @@
           "startLine": 11,
           "endLine": 16,
           "tokens": 107,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -161648,8 +161648,8 @@
           "level": 2,
           "startLine": 17,
           "endLine": 23,
-          "tokens": 119,
-          "summary": "[ ] label-font-bucket.test.ts 与 vfx-motion-prelaunch-fixes.t",
+          "tokens": 186,
+          "summary": "[x] label-font-bucket.test.ts 与 vfx-motion-prelaunch-fixes.t",
           "keywords": [
             "label",
             "font",
@@ -161665,7 +161665,7 @@
           "startLine": 24,
           "endLine": 27,
           "tokens": 62,
-          "summary": "[ ] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "summary": "[x] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
           "keywords": [
             "pnpm",
             "run",
@@ -161689,6 +161689,38 @@
             "DETAIL",
             "WXG",
             "收尾闭环"
+          ]
+        },
+        {
+          "anchor": "§6 施工端偏离登记（待规划端 / 盲审追认）",
+          "level": 2,
+          "startLine": 33,
+          "endLine": 38,
+          "tokens": 356,
+          "summary": "偏差 1（数据类型）：spec.md §3.3 写作 Float32Array，实作 primitives.ts::LI",
+          "keywords": [
+            "§3.3",
+            "spec",
+            "Float32Array",
+            "primitives",
+            "施工端偏离登",
+            "待规划端"
+          ]
+        },
+        {
+          "anchor": "§7 施工端实测记录（WXG-T-1416）",
+          "level": 2,
+          "startLine": 39,
+          "endLine": 47,
+          "tokens": 385,
+          "summary": "pnpm run framework:sync：beads 写入 1 处（draw-tray.ts），未变 413；fr",
+          "keywords": [
+            "WXG",
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "beads"
           ]
         }
       ]
@@ -161976,7 +162008,7 @@
       "path": "production/specs/beads-prelaunch-vfx-motion-fixes/tasks.md",
       "tokens": 1752,
       "lines": 74,
-      "sha256": "65252308ec4f5e03dd08f15303ba045e027fa5df51a5f37ad8f7bcd083750ad7",
+      "sha256": "4c0b204a69a433fb2714965c69587bb53f0c456281d1b8f9716577b6353c8c1b",
       "tier": "normal",
       "sections": [
         {
@@ -162017,7 +162049,7 @@
           "startLine": 16,
           "endLine": 65,
           "tokens": 1275,
-          "summary": "[ ] Task 1: E1 Cocos Label 8px 分桶与节点缩放",
+          "summary": "[x] Task 1: E1 Cocos Label 8px 分桶与节点缩放",
           "keywords": [
             "Tasks",
             "Task",
