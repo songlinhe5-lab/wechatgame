@@ -4,7 +4,7 @@
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "025134055 · 工作树（主界面边侧重排 v2 + 关卡详情看演示钮）",
+  "capturedFrom": "900de516c · WXG-T-1424 提示体系 Wave2 代码收口",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -145,7 +145,7 @@
         "container": 2,
         "containerEnd": 2
       },
-      "sha": "98d9afe9eb4771ab2abb759d5efe37e3596846e1f2695bc2078ead833ae1274a",
+      "sha": "1bddcbe2465d2d9bf71bcd578c482ffee979f14ec0ace9472d0681a19f912852",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -158,17 +158,17 @@
         "overlay": "none",
         "phase": "playing"
       },
-      "total": 710,
+      "total": 716,
       "kinds": {
         "polygon": 152,
-        "rect": 331,
+        "rect": 336,
         "line": 122,
-        "circle": 82,
+        "circle": 83,
         "container": 5,
         "containerEnd": 5,
         "text": 13
       },
-      "sha": "5df4714f9416889ed16ab6efe64943700c6be3bae4661c677b6fa67c942b129d",
+      "sha": "1c46bd57f644e990d87d0ae2923644e1f6b114d796b5f3a572d0148bf47b7f85",
       "background": "#F1E8D8",
       "transform": null
     },
