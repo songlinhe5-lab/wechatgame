@@ -25,9 +25,9 @@
 
 §wechatgame 项目长期笔记=1+87 · §日志蒸馏规程（R2 · WXG-T-0…=7+6 · §项目约定=13+25 · §常用脚本=38+11 · §SubAgent=49+4 · §Rules=53+4 · §Hooks=57+7 · §Headless / CI=64+8 · §已知限制=72+16
 
-## `production/TASKS.md` — 690 行 / 219550 tok / 实测读 4 次
+## `production/TASKS.md` — 691 行 / 219741 tok / 实测读 4 次
 
-§WXG 任务台账（SSOT）=1+691 · §待排（backlog，无号，立项时领取…=661+31
+§WXG 任务台账（SSOT）=1+692 · §待排（backlog，无号，立项时领取…=662+31
 
 ## `production/qa/beads/test-cases.md` — 67 行 / 4029 tok / 实测读 15 次
 
@@ -79,9 +79,9 @@
 
 §B 派生用例（来源 systems-i…=6+19 · §C 冲刺模式判据用例（11 条，判据 …=25+49 · §D 道具系统判据用例（10 条 = 判…=74+19 · §E 帧内执行序用例（4 条；基准条款，…=93+15 · §F 结算·过关面板用例（**8 条**…=108+18
 
-## `docs/agent/commands.md` — 50 行 / 5484 tok
+## `docs/agent/commands.md` — 51 行 / 5790 tok
 
-§验证与常用命令（docs/agent/…=1+51 · §验证与常用命令=6+46
+§验证与常用命令（docs/agent/…=1+52 · §验证与常用命令=6+47
 
 ## `docs/agent/cocos-setup.md` — 373 行 / 7739 tok
 
@@ -117,10 +117,10 @@
 
 §UX 规格变更记录与版本链（CHANG…=1+102 · §版本链（头注外移 · 逐字）=7+4 · §变更记录（文末外移 · 逐字）=11+92
 
-## `production/TASKS-DETAIL.md` — 18021 行 / 690006 tok
+## `production/TASKS-DETAIL.md` — 18028 行 / 690645 tok
 
-§WXG 任务台账 · 详情（标题制正文…=1+18022 · §WXG-T-1406=17916+9 · §WXG-T-1407=17925+9 · §WXG-T-1408=17934+10 · §WXG-T-1409=17944+10 · §WXG-T-1410=17954+8 · §WXG-T-1411=17962+8 · §WXG-T-1413=17970+10 · §WXG-T-1414=17980+11 · §WXG-T-1415=17991+8 · §WXG-T-1416=17999+8 · §WXG-T-1417=18007+8 · §WXG-T-1418=18015+8
-> 本表只列 13 / 1637 节：其余 1624 节 → ctx/index.json（按 path 取 `sections[].anchor` / `startLine`，勿整读）。
+§WXG 任务台账 · 详情（标题制正文…=1+18029 · §WXG-T-1407=17925+9 · §WXG-T-1408=17934+10 · §WXG-T-1409=17944+10 · §WXG-T-1410=17954+8 · §WXG-T-1411=17962+8 · §WXG-T-1413=17970+10 · §WXG-T-1414=17980+11 · §WXG-T-1415=17991+8 · §WXG-T-1416=17999+8 · §WXG-T-1417=18007+8 · §WXG-T-1418=18015+8 · §WXG-T-1419=18023+7
+> 本表只列 13 / 1638 节：其余 1625 节 → ctx/index.json（按 path 取 `sections[].anchor` / `startLine`，勿整读）。
 
 ## `games/breakout/design/concept.md` — 143 行 / 3113 tok / 实测读 217 次
 

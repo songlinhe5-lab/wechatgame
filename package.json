@@ -46,6 +46,8 @@
     "check:assets": "node tools/scripts/check-assets.mjs",
     "check:size:selftest": "node tools/scripts/check-bundle-size.mjs --selftest",
     "check:cocos-mask": "node tools/scripts/check-cocos-mask.mjs",
+    "check:texture-parity": "node --experimental-transform-types --import=./tools/scripts/lib/ts-js-resolve.mjs tools/scripts/check-texture-parity.mjs",
+    "check:texture-parity:selftest": "node --experimental-transform-types --import=./tools/scripts/lib/ts-js-resolve.mjs tools/scripts/check-texture-parity.mjs --selftest",
     "check:bead-style-pool": "node --import=./tools/scripts/lib/ts-js-resolve.mjs tools/scripts/check-bead-style-pool.mjs",
     "check:board-seam": "node tools/scripts/check-board-seam.mjs",
     "check:split-candidates": "node tools/scripts/check-split-candidates.mjs",

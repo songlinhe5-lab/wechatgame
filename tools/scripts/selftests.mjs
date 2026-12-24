@@ -45,6 +45,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const S = 'tools/scripts';
+/** 档位项的脚本路径（node 可能带前置参数，如 `--experimental-transform-types`）。 */
+const scriptTargetOf = (item) => item.argv.find((a) => !a.startsWith('-') && /\.(mjs|cjs|js|sh)$/.test(a)) ?? item.argv[1];
 
 /** 档位表：pnpm 入口名 → 直接执行的 argv（走 node/bash 而非 `pnpm run`，省 11 次 pnpm 启动）。 */
 export const TIERS = {
@@ -90,6 +92,11 @@ export const TIERS = {
         { script: 'check:frozen-values:selftest', argv: ['node', `${S}/check-frozen-values.mjs`, '--selftest'] },
         // ADR-0040：L0 冻结契约纯度与锁检验门禁自测。
         { script: 'check:contracts:selftest', argv: ['node', `${S}/check-core-contracts.mjs`, '--selftest'] },
+        // 2026-12-24：纹理 / mask 登记对账门的 11 条内存变异自测（需前置 node 类型变换参数）。
+        { script: 'check:texture-parity:selftest', argv: [
+            'node', '--experimental-transform-types', '--import=./tools/scripts/lib/ts-js-resolve.mjs',
+            `${S}/check-texture-parity.mjs`, '--selftest',
+        ] },
     ],
     heavy: [
         { script: 'ci:review:selftest', argv: ['bash', `${S}/ci-pr-review-selftest.sh`] },
@@ -164,7 +171,7 @@ function guardCoverage() {
     // `*-selftest.sh` 文件名，看不见裸 `--selftest` ⇒ 自测可以数年零执行而无人知。
     // 覆盖判据（机械，不靠命名约定外的推理）：某档位项的 argv 目标就是该脚本，
     // 或按规定命名的包装器 `<脚本名去后缀>-selftest.sh` 在档位里。
-    const argvBases = new Set([...TIERS.fast, ...TIERS.heavy].map((i) => (i.argv[1] ?? '').split('/').pop()));
+    const argvBases = new Set([...TIERS.fast, ...TIERS.heavy].map((i) => (scriptTargetOf(i) ?? '').split('/').pop()));
     for (const f of readdirSync(join(ROOT, S)).filter((n) => n.endsWith('.mjs')).sort()) {
         const src = readFileSync(join(ROOT, S, f), 'utf8');
         if (!/includes\(['"]--selftest['"]\)/.test(src)) continue;
@@ -217,7 +224,7 @@ function noteVerifyCoverage() {
 function run(items, label) {
     const rows = [];
     for (const item of items) {
-        const target = item.argv[1];
+        const target = scriptTargetOf(item);
         if (!existsSync(join(ROOT, target))) {
             rows.push({ name: item.script, status: 'FAIL', secs: 0, note: `被测脚本 ${target} 不存在` });
             console.log(`  ❌ ${item.script} —— 被测脚本 ${target} 不存在（入口指向未入库文件）`);

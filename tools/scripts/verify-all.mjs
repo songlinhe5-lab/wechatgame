@@ -105,6 +105,9 @@ const STEPS = Object.freeze([
   // 只报告不阻断：有候选自报 `STATUS: WARN`（观察项契约 WXG-T-110，不伪装 PASS、不改退出码）；
   // 供规划端排队立单，⛔ 不催拆（超阈值但低频改动只登记，YAGNI）。
   'check:split-candidates',
+  // 2026-12-24 提示图册对齐实测：PNG 在仓里但任一宿主漏登记 / mask 只登记无后缀逻辑名 ⇒
+  // 运行时静默落回程序化回退。本门对账 harness 与 Cocos 位图 / mask 登记表 + 13 态运行期 blit。
+  'check:texture-parity',
 ]);
 
 const STATUS_RE = /^STATUS:\s*(OK|WARN|SKIP|FAIL)\b/m;
