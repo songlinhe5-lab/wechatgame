@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "8b7220f591ab485edbe77e02131a0707cb7744709cc3882275048227d13f5a0b",
+      "sha256": "f7bbbef3a9b8e7dc5fdfea353dfc6bc43bb1518dc50c5781f7b6623f1aeed81a",
       "tier": "normal",
       "sections": [
         {
@@ -161264,17 +161264,17 @@
     },
     {
       "path": "production/specs/beads-prelaunch-content-and-a00-polish/spec.md",
-      "tokens": 2329,
-      "lines": 108,
-      "sha256": "348d40b07e96d502b3389a67a4b6af324a48908bb53d11be51436b9b6f432bf3",
+      "tokens": 3083,
+      "lines": 120,
+      "sha256": "a62c5ff1c6b26531f1f359c34af1903445d723f8741d07be5f3b3047aeb1a1e0",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§一期上线前内容品控、重名合规与 A00 首章顺滑 Spec",
           "level": 1,
           "startLine": 1,
-          "endLine": 109,
-          "tokens": 2307,
+          "endLine": 121,
+          "tokens": 3061,
           "summary": "Feature: beads-prelaunch-content-and-a00-polish",
           "keywords": [
             "A00",
@@ -161314,8 +161314,8 @@
           "anchor": "§3 接口、数据与数值契约",
           "level": 2,
           "startLine": 33,
-          "endLine": 65,
-          "tokens": 815,
+          "endLine": 69,
+          "tokens": 1316,
           "summary": "",
           "keywords": [
             "接口",
@@ -161327,7 +161327,7 @@
           "level": 3,
           "startLine": 35,
           "endLine": 47,
-          "tokens": 402,
+          "tokens": 435,
           "summary": "games/beads/design/levels/singles/L00052.json：name 改为 \"绿叶瓢虫\"",
           "keywords": [
             "R-05",
@@ -161339,27 +161339,27 @@
           ]
         },
         {
-          "anchor": "§3.2 D2 · A00「初见集」顺序重排",
+          "anchor": "§3.2 D2 · A00「初见集」三源同换重排",
           "level": 3,
           "startLine": 48,
-          "endLine": 56,
-          "tokens": 173,
-          "summary": "games/beads/design/levels/chapters/mandala.json：levels 顺序改为：",
+          "endLine": 57,
+          "tokens": 404,
+          "summary": "根因防坑：sync-levels-data.mjs 以 manifest.json 的 order 为唯一顺序真源，且第",
           "keywords": [
             "A00",
-            "games",
-            "beads",
-            "design",
+            "sync",
             "levels",
-            "chapters"
+            "data",
+            "mjs",
+            "manifest"
           ]
         },
         {
-          "anchor": "§3.3 测试适配与新增守卫",
+          "anchor": "§3.3 测试适配、金样先登后采与新增守卫",
           "level": 3,
-          "startLine": 57,
-          "endLine": 65,
-          "tokens": 198,
+          "startLine": 58,
+          "endLine": 69,
+          "tokens": 426,
           "summary": "games/beads/tests/level-flow-quality.test.ts（L170）：A00 uid 顺",
           "keywords": [
             "games",
@@ -161373,9 +161373,9 @@
         {
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
-          "startLine": 66,
-          "endLine": 88,
-          "tokens": 309,
+          "startLine": 70,
+          "endLine": 100,
+          "tokens": 526,
           "summary": "",
           "keywords": [
             "Hard",
@@ -161386,8 +161386,8 @@
         {
           "anchor": "§允许新增",
           "level": 3,
-          "startLine": 68,
-          "endLine": 70,
+          "startLine": 72,
+          "endLine": 74,
           "tokens": 13,
           "summary": "games/beads/tests/level-content-quality.test.ts",
           "keywords": [
@@ -161402,25 +161402,25 @@
         {
           "anchor": "§允许修改",
           "level": 3,
-          "startLine": 71,
-          "endLine": 82,
-          "tokens": 168,
-          "summary": "games/beads/design/levels/singles/L00052.json",
+          "startLine": 75,
+          "endLine": 93,
+          "tokens": 340,
+          "summary": "games/beads/design/levels/manifest.json（仅互换 L00004 与 L00003 ",
           "keywords": [
             "games",
             "beads",
             "design",
             "levels",
-            "singles",
-            "L00052"
+            "manifest",
+            "json"
           ]
         },
         {
           "anchor": "§明确禁止触碰",
           "level": 3,
-          "startLine": 83,
-          "endLine": 88,
-          "tokens": 110,
+          "startLine": 94,
+          "endLine": 100,
+          "tokens": 155,
           "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
           "keywords": [
             "scene",
@@ -161432,8 +161432,8 @@
         {
           "anchor": "§5 Out of Scope（明确不做）",
           "level": 2,
-          "startLine": 89,
-          "endLine": 95,
+          "startLine": 101,
+          "endLine": 107,
           "tokens": 95,
           "summary": "❌ 不重绘 A00 L00001–L00009 像素图案",
           "keywords": [
@@ -161448,9 +161448,9 @@
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 96,
-          "endLine": 109,
-          "tokens": 270,
+          "startLine": 108,
+          "endLine": 121,
+          "tokens": 305,
           "summary": "",
           "keywords": [
             "WHEN",
@@ -161461,8 +161461,8 @@
         {
           "anchor": "§Scenario: 正常主路径（重名清零与 A00 顺滑）",
           "level": 3,
-          "startLine": 98,
-          "endLine": 101,
+          "startLine": 110,
+          "endLine": 113,
           "tokens": 91,
           "summary": "WHEN sync-levels-data.mjs --game=beads 生成完毕并运行 level-content",
           "keywords": [
@@ -161477,8 +161477,8 @@
         {
           "anchor": "§Scenario: 边界与守恒（`L00088` 塔尖改形）",
           "level": 3,
-          "startLine": 102,
-          "endLine": 105,
+          "startLine": 114,
+          "endLine": 117,
           "tokens": 64,
           "summary": "WHEN 跑 pnpm run levels:check 与 L00088 相关测试",
           "keywords": [
@@ -161493,9 +161493,9 @@
         {
           "anchor": "§Scenario: 异常与全仓门禁",
           "level": 3,
-          "startLine": 106,
-          "endLine": 109,
-          "tokens": 68,
+          "startLine": 118,
+          "endLine": 121,
+          "tokens": 104,
           "summary": "WHEN 跑 pnpm run check:frozen-values && pnpm run framework:sy",
           "keywords": [
             "Scenario",
