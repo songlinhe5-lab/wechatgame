@@ -72,6 +72,7 @@ export class MetaActionCoordinator {
             this._viewData.detailLevelIndex = levelIdx;
             this._viewData.detailLevel = this._host.wallBaseLevels[levelIdx];
             this._viewData.detailDemo = this._host.levelsPurpose === 'demo';
+            this._viewData.detailDemoHighlight = !this._viewData.detailDemo && this._viewData.unlockFlags?.botDemo === true && levelIdx < 4 && (this.play.starsByLevel[levelIdx] ?? 0) === 0;
             // `[WXG-T-602]` 副标题「大关名·第 N 关」：页内大关固定 ⇒ 直接投影 `ARCS[levelsArc].title`。
             this._viewData.detailChapterTitle = ARCS[this._phase.levelsArc]?.title;
             // `[WXG-T-1135/1179]` 同一次 `difficultyOf` 投影 label / c / n（视图不自查关表，零重复计算）。
@@ -201,13 +202,11 @@ export class MetaActionCoordinator {
                 return true;
             case 'pick-level':
                 return this.pickLevelSlot(btn.slot);
-            // `[WXG-T-601/920]` 关卡详情「开始」CTA：复核 `_unlockedFrontier` 闸门后走原直进腿。
+            case 'demo-detail':
             case 'start-detail': {
                 const levelIdx = this._viewData.detailLevelIndex;
-                if (levelIdx < 0) return false;
-                if (levelIdx + 1 > this._proj.unlockedFrontier(this._phase.levelsArc)) return false;
-                // `[WXG-T-1343]` 演示态：不扣心 / 不走体力闸门；预计算失败 ⇒ 留详情弹窗零事件。
-                if (this._host.levelsPurpose === 'demo') {
+                if (levelIdx < 0 || levelIdx + 1 > this._proj.unlockedFrontier(this._phase.levelsArc)) return false;
+                if (action === 'demo-detail' || this._host.levelsPurpose === 'demo') {
                     if (!this._host.enterBotDemo(levelIdx)) return false;
                     this._host.clearDetailLevel();
                     return true;

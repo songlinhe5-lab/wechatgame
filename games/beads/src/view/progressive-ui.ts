@@ -66,7 +66,6 @@ export function drawMenuTableStillLifeProps(
     if (!state.openGallery) drawStillLife(builder, palette, anchors.galleryBox);
     if (!state.openSignin) drawStillLife(builder, palette, anchors.mailHit);
     if (!state.openSkins) drawStillLife(builder, palette, anchors.skinsHit);
-    if (!state.botDemo) drawStillLife(builder, palette, anchors.demoBox);
     if (!state.openRank) drawStillLife(builder, palette, anchors.rankHit);
     if (!state.openDaily) drawStillLife(builder, palette, anchors.dailyBox);
 }

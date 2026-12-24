@@ -512,12 +512,10 @@ describe('WXG-T-1190 Scenario 2 · 7 日连胜周期、同日复刷、Meta v2→
 // ═════════════════════════════════ Scenario 3 · 主菜单入口 ═════════════════════════════════
 
 describe('WXG-T-1190 Scenario 3 · 主菜单「每日」纸钮、红点与 0 心进关', () => {
-  it('13 枚菜单钮（含 open-daily / open-announcements）两两热区零重叠；dailyBox 140×88、x=586、y=galleryBox.yMax+8、热区=视觉', () => {
+  it('12 枚菜单钮（主界面重排 v2，撤除 bot-demo）两两热区零重叠；dailyBox 100×88、右列第 4 行、热区=视觉', () => {
     const r = dailyRig();
     const layout = metaLayout('none', WALL_ROWS, r.shell.menuAnchors);
-    // `[WXG-T-1265]` 主菜单 +「公告」纸钮（11→12，与 daily 左右镜像 x=24，零重叠）。
-    // `[WXG-T-1335 §3.5]` +「猫豆热区」cat-pet（12→13，热区 = catBox，与旧 12 钮零重叠）。
-    expect(layout.buttons).toHaveLength(13);
+    expect(layout.buttons).toHaveLength(12);
     expect(layout.buttons.map((b) => b.id)).toContain('open-daily');
     for (let i = 0; i < layout.buttons.length; i += 1) {
       for (let j = i + 1; j < layout.buttons.length; j += 1) {
@@ -527,10 +525,10 @@ describe('WXG-T-1190 Scenario 3 · 主菜单「每日」纸钮、红点与 0 心
     }
     const g = anchoredGeo(r.shell.menuAnchors!);
     expect(DAILY_MENU_BTN.x).toBe(586);
-    expect(g.dailyBox.w).toBe(140);
+    expect(g.dailyBox.w).toBe(100);
     expect(g.dailyBox.h).toBe(88);
-    expect(g.dailyBox.x).toBe(586);
-    expect(g.dailyBox.y).toBe(g.galleryBox.y + g.galleryBox.h + 8);
+    expect(g.dailyBox.x).toBe(636);
+    expect(g.dailyBox.y).toBe(g.galleryBox.y - 114 * 3);
     expect(g.dailyHit).toBe(g.dailyBox); // 热区与视觉同对象
     r.shell.dispose();
   });

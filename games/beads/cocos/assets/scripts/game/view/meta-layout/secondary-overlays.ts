@@ -190,6 +190,11 @@ export function levelDetailLayout(band: DetailBandInput): MetaLayout {
                 id: 'start-detail',
                 box: mkBox(band.startX, band.startY - (startHitH - start.h) / 2, start.w, startHitH),
             },
+            // `[主界面边侧重排 v2]` 关卡详情页「看演示」辅助钮（主钮右侧，96×startHitH，严格落在内容框内且与 start-detail 零重叠）。
+            {
+                id: 'demo-detail',
+                box: mkBox(band.startX + start.w + 6, band.startY + (start.h - startHitH) / 2, 96, startHitH),
+            },
             { id: 'close-detail', box: dlg.closeHit as Box }, // 刻槽恒取 88 同心包裹
             // 点木牌外空白 = 关闭：四条贴边带（⛔ 不做全屏钮 —— 会把牌内空白点击也吞掉）。
             ...dismissBand(plate, 'dismiss-detail'),

@@ -388,16 +388,9 @@ export interface MetaViewData {
      * `null` = 无 meta 宿主 ⇒ 弹窗只画木牌 / 标题 / ✕。视图 ⛔ 自查关表 / ⛔ 持状态（L5）。
      */
     readonly daily?: MetaDailyProjection | null;
-    /**
-     * `[WXG-T-1265]` 公告只读投影（spec §3.3）：壳层在 init / `onAnnouncementsUpdated` 时经
-     * `visibleAnnouncements` 裁剪 ≤10 条并**恒存同一数组引用**，`_metaViewData` 每帧只读赋值
-     * （⛔ 每帧 `slice`/`map`，L5/零分配）。缺省（旧夹具）⇒ 空表。
-     */
+    /** [WXG-T-1265] 公告投影（≤10 条，壳层缓存）。 */
     readonly announcements?: readonly AnnouncementEntry[];
-    /**
-     * `[WXG-T-1265]` 公告入口**可见性闸门**（spec §3.3）：= 远端开关（fail-open）∧ 公告非空。
-     * 绘制（`meta-menu` 纸钮）与命中（shell 派发腿）同读本值 ⇒ 隐藏态零绘制命令、零事件（金样本零漂移）。
-     */
+    /** [WXG-T-1265] 公告可见性闸门（绘制与命中同源）。 */
     readonly announcementsVisible?: boolean;
     /**
      * `[WXG-T-1265]` 玩家昵称只读投影（`MetaState.nickname`，清洗后恒 ≤16 码点；无 meta ⇒ 空串）。
@@ -415,6 +408,7 @@ export interface MetaViewData {
     readonly resumeRemainingSec?: number;
     readonly resumeIsSprint?: boolean;
     // `[WXG-T-1334 · P3-B2]` 7 个可选只读投影（spec §3.2；旧字面量/金样本免填，缺省走兼容门）。
+    readonly detailDemoHighlight?: boolean; // v2: 关卡详情「看演示」高亮
     readonly shopCat?: ShopCatViewData;
     readonly shopCatTimeSec?: number;
     readonly signinTab?: SigninModalTab;
@@ -504,7 +498,7 @@ export type MetaAction =
      * `[WXG-T-993]` EP15 机器人演示入口（主菜单 CTA 左侧纸钮）：点 = 走 shell 的
      * `enterReplay('bot-demo')` 进回放页；无可用演示（`buildBotDemo()` 返 null）⇒ 零事件。
      */
-    | 'bot-demo'
+    | 'bot-demo' | 'demo-detail'
     | 'open-gallery'
     | 'gallery-prev-arc'
     | 'gallery-next-arc'

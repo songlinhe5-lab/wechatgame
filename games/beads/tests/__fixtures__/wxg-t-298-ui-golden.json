@@ -4,7 +4,7 @@
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "ee8df395d · 工作树（WXG-T-298）",
+  "capturedFrom": "025134055 · 工作树（主界面边侧重排 v2 + 关卡详情看演示钮）",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -31,17 +31,17 @@
         "overlay": "none",
         "phase": "playing"
       },
-      "total": 2049,
+      "total": 2045,
       "kinds": {
-        "rect": 1050,
-        "line": 15,
+        "rect": 1049,
+        "line": 13,
         "circle": 289,
-        "text": 9,
+        "text": 8,
         "clip": 1,
         "polygon": 684,
         "unclip": 1
       },
-      "sha": "3d058fe1d9909bf8ce83fe0e89063748ce55e72d388a2118318e80db106c2ce6",
+      "sha": "eba62337efc691b2f050856d5bd7894d7a8986fe7c10cfa331816cb03537b1f8",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -54,12 +54,12 @@
         "overlay": "levels",
         "phase": "playing"
       },
-      "total": 9054,
+      "total": 9050,
       "kinds": {
-        "rect": 6751,
-        "line": 20,
+        "rect": 6750,
+        "line": 18,
         "circle": 289,
-        "text": 29,
+        "text": 28,
         "clip": 1,
         "polygon": 1957,
         "unclip": 1,
@@ -68,7 +68,7 @@
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "226139a682cc6d356cd2b0d94cf9d0d7e53a3efd709591723349e3548df78741",
+      "sha": "d40986d0aea9d2a46947a5ff33cd302d7244742be6bc04b7d5784f06cee41f2c",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -81,12 +81,12 @@
         "overlay": "levels",
         "phase": "playing"
       },
-      "total": 9054,
+      "total": 9050,
       "kinds": {
-        "rect": 6751,
-        "line": 20,
+        "rect": 6750,
+        "line": 18,
         "circle": 289,
-        "text": 29,
+        "text": 28,
         "clip": 1,
         "polygon": 1957,
         "unclip": 1,
@@ -95,7 +95,7 @@
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "c908acbb107f3b73ddffb6a671b800652df28f85ae8f2f3d03c0b5920f24c0cb",
+      "sha": "a939d2a8e93613c85a81420be641e0e80d527de6a5de010ad59c6ea9da41b2b3",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -108,19 +108,19 @@
         "overlay": "settings",
         "phase": "playing"
       },
-      "total": 2103,
+      "total": 2099,
       "kinds": {
-        "rect": 1066,
-        "line": 30,
+        "rect": 1065,
+        "line": 28,
         "circle": 294,
-        "text": 21,
+        "text": 20,
         "clip": 2,
         "polygon": 684,
         "unclip": 2,
         "container": 2,
         "containerEnd": 2
       },
-      "sha": "355d260cf7e2d76d25cdd597fedd628893b286c2988cbb67472de9ba983249fe",
+      "sha": "84d72f7477b688bb8dcbc4ea98fc8849e73cc29f76a4519d5b175b40c7212a8b",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -133,19 +133,19 @@
         "overlay": "signin",
         "phase": "playing"
       },
-      "total": 2116,
+      "total": 2112,
       "kinds": {
-        "rect": 1084,
-        "line": 20,
+        "rect": 1083,
+        "line": 18,
         "circle": 289,
-        "text": 31,
+        "text": 30,
         "clip": 2,
         "polygon": 684,
         "unclip": 2,
         "container": 2,
         "containerEnd": 2
       },
-      "sha": "b00033a6304a90b2ad5febe75a9fc41393934cbcf5f38094665d786130bb5a7d",
+      "sha": "98d9afe9eb4771ab2abb759d5efe37e3596846e1f2695bc2078ead833ae1274a",
       "background": "#F1E8D8",
       "transform": null
     },

@@ -208,10 +208,10 @@ function menuRig(tag: string): { level: BeadsLevelRaw; h: ReturnType<typeof crea
   return { level, h, shell };
 }
 
-function demoButtonOf(shell: BeadsShell): { x: number; y: number } {
-  const btn = metaLayout('none', WALL_ROWS, shell.menuAnchors).buttons.find((b) => b.id === 'bot-demo');
-  if (!btn) throw new Error('主菜单缺 bot-demo 入口');
-  return { x: btn.box.x + btn.box.w / 2, y: btn.box.y + btn.box.h / 2 };
+function triggerDemoEntry(shell: BeadsShell): void {
+  // `[主界面边侧重排 v2]` `bot-demo` 按钮已撤出主界面，直调协调器进入演示选关流程。
+  (shell as unknown as { _applyMetaAction(btn: { id: string; box: { x: number; y: number; w: number; h: number } }): boolean })
+    ._applyMetaAction({ id: 'bot-demo', box: { x: 0, y: 0, w: 0, h: 0 } });
 }
 
 /** `[WXG-T-1343]` 弹窗内钮包围盒（选关 / 关卡详情）。 */
@@ -231,8 +231,7 @@ function metaCenterOf(shell: BeadsShell, overlay: 'levels' | 'level-detail', id:
 
 /** `[WXG-T-1343]` 看演示实链：主菜单「看演示」→ 选关（已开通格）→ 关卡详情「看演示」→ 回放页。 */
 function enterDemoReplay(shell: BeadsShell, slot = 0): void {
-  const demo = demoButtonOf(shell);
-  expect(shell.tapMeta(demo.x, demo.y)).toBe(true);
+  triggerDemoEntry(shell);
   expect(shell.overlay).toBe('levels');
   const pick = metaCenterOf(shell, 'levels', 'pick-level', slot);
   expect(shell.tapMeta(pick.x, pick.y)).toBe(true);
@@ -362,11 +361,10 @@ describe('EP15-S4 · 主菜单演示入口（§8-9 / WXG-T-1343 选关前置）'
     builder.begin();
     shell.buildRenderModel(builder);
     const texts = builder.end().commands.filter((c) => c.kind === 'text').map((c) => String((c as { text?: string }).text ?? ''));
-    expect(texts).toContain('看演示');
+    expect(texts).not.toContain('看演示');
 
-    // 第一跳：看演示 → 选关弹窗（未进回放、不扣心）。
-    const demo = demoButtonOf(shell);
-    expect(shell.tapMeta(demo.x, demo.y)).toBe(true);
+    // 第一跳：演示协调器 → 选关弹窗（未进回放、不扣心）。
+    triggerDemoEntry(shell);
     expect(shell.overlay).toBe('levels');
     expect(shell.screen).toBe('menu');
     expect(overlayEvents, '开选关发 1 条打开事件').toBe(1);
@@ -413,8 +411,7 @@ describe('EP15-S4 · 主菜单演示入口（§8-9 / WXG-T-1343 选关前置）'
 
   it('[WXG-T-1344] 详情「看演示」CTA 走通用对话框按钮方案（模版 extraButtons confirm 木面 + 通用 280×76 尺寸）', () => {
     const { shell } = menuRig('replaydemobtn');
-    const demo = demoButtonOf(shell);
-    expect(shell.tapMeta(demo.x, demo.y)).toBe(true);
+    triggerDemoEntry(shell);
     const pick = metaCenterOf(shell, 'levels', 'pick-level', 0);
     expect(shell.tapMeta(pick.x, pick.y)).toBe(true);
     shell.update(0.25); // 弹窗入场补间走完
@@ -462,8 +459,7 @@ describe('EP15-S4 · 主菜单演示入口（§8-9 / WXG-T-1343 选关前置）'
       play: { saveKey: 'wxgame.beads.test.replaypick2', levels },
     });
     shell.init(h.services);
-    const demo = demoButtonOf(shell);
-    expect(shell.tapMeta(demo.x, demo.y)).toBe(true);
+    triggerDemoEntry(shell);
     const pick = metaCenterOf(shell, 'levels', 'pick-level', 1);
     expect(shell.tapMeta(pick.x, pick.y)).toBe(true);
     expect(shell.overlay).toBe('level-detail');
@@ -475,8 +471,7 @@ describe('EP15-S4 · 主菜单演示入口（§8-9 / WXG-T-1343 选关前置）'
 
   it('无可用演示（buildBotDemo ⇒ null）：留详情弹窗、零事件、不扣心', () => {
     const { h, shell } = menuRig('replaydemoempty');
-    const demo = demoButtonOf(shell);
-    expect(shell.tapMeta(demo.x, demo.y)).toBe(true);
+    triggerDemoEntry(shell);
     const pick = metaCenterOf(shell, 'levels', 'pick-level', 0);
     expect(shell.tapMeta(pick.x, pick.y)).toBe(true);
     expect(shell.overlay).toBe('level-detail');

@@ -175,9 +175,10 @@ function startGame(shell: BeadsShell): void {
     if (!shell.startGame()) throw new Error('startGame 未生效');
 }
 
-/** `[WXG-T-1343]` 看演示实链：主菜单「看演示」→ 选关（首格）→ 关卡详情「看演示」→ 回放页。 */
+/** `[WXG-T-1343]` 看演示实链：bot-demo 入口已迁出主界面 ⇒ 直接走协调器开演示选关（首格）→ 关卡详情「看演示」→ 回放页。 */
 function openDemoReplay(shell: BeadsShell): void {
-    tapMetaIn(shell, 'none', 'bot-demo');
+    (shell as unknown as { _applyMetaAction(btn: { id: string; box: { x: number; y: number; w: number; h: number } }): boolean })
+        ._applyMetaAction({ id: 'bot-demo', box: { x: 0, y: 0, w: 0, h: 0 } });
     requireScreen(shell, 'menu', 'levels');
     tapMetaIn(shell, 'levels', 'pick-level', 0);
     requireScreen(shell, 'menu', 'level-detail');

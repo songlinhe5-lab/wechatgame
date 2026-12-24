@@ -484,7 +484,7 @@ describe('EP12-S6 Deliverable 3 · 三条硬口径（§5.4）+ 未解锁零热�
         // [WXG-T-1186] CTA 右侧展厅纸钮进册 ⇒ 十枚；`[WXG-T-1190]` 每日入口（展厅正上方）⇒ 十一枚；
         // `[WXG-T-1265]` 公告入口（看演示正上方，隐藏态由 shell 门控吞点击）⇒ 十二枚；
         // `[WXG-T-1335 §3.5]` 咪豆热区 `cat-pet`（热区 = catBox，⛔ 非墙格泄漏）⇒ 十三枚。
-        expect([...ids].sort()).toEqual(['bot-demo', 'carousel-next', 'carousel-prev', 'cat-pet', 'open-announcements', 'open-daily', 'open-gallery', 'open-levels', 'open-rank', 'open-settings', 'open-signin', 'open-skins', 'start']);
+        expect([...ids].sort()).toEqual(['carousel-next', 'carousel-prev', 'cat-pet', 'open-announcements', 'open-daily', 'open-gallery', 'open-levels', 'open-rank', 'open-settings', 'open-signin', 'open-skins', 'start']);
         // 扫面（16×16 步长）：菜单全域可命中的动作集恰等于上面十三枚 ⇒ 无暗道。
         const scanned = new Set<string>();
         for (let x = 0; x <= DESIGN_W; x += 16) {
@@ -493,7 +493,7 @@ describe('EP12-S6 Deliverable 3 · 三条硬口径（§5.4）+ 未解锁零热�
                 if (b) scanned.add(b.id);
             }
         }
-        expect([...scanned].sort()).toEqual(['bot-demo', 'carousel-next', 'carousel-prev', 'cat-pet', 'open-announcements', 'open-daily', 'open-gallery', 'open-levels', 'open-rank', 'open-settings', 'open-signin', 'open-skins', 'start']);
+        expect([...scanned].sort()).toEqual(['carousel-next', 'carousel-prev', 'cat-pet', 'open-announcements', 'open-daily', 'open-gallery', 'open-levels', 'open-rank', 'open-settings', 'open-signin', 'open-skins', 'start']);
     });
 
     // EP13-FU-1 换形（旧口径 = 「未解锁格 = 虚线空槽」，~~无🔒字样~~ ⇒ Q15 2026-10-17 改裁**合形**）：

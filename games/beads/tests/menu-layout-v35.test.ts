@@ -45,7 +45,7 @@ describe('顶栏与招牌版面定案（v2 档）', () => {
         expect(MENU_TOPBAR_X.rank).toBe(MENU_TOPBAR_X.settings);
         expect(MENU_TOPBAR_X.skins).toBe(MENU_TOPBAR_X.mail);
         expect(MENU_TOPBAR_ROW2_DY).toBeGreaterThanOrEqual(MENU_TOPBAR_VISUAL_D);
-        expect(MENU_TOPBAR_ROW2_DY).toBe(TOUCH_MIN);
+        expect(MENU_TOPBAR_ROW2_DY).toBe(114);
     });
 
     it('招牌图框水平居中且四钮落在图两侧（不压图）', () => {

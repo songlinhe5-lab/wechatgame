@@ -110,10 +110,10 @@ describe('WXG-T-1337 · 侧钮族厚木切图单张位图腿（程序化按下�
         });
     });
 
-    it('S3: meta-menu.ts 仅四枚侧钮传 MENU_TEXTURES.btnSideWood，CTA start 保持无 tex', () => {
+    it('S3: meta-menu.ts 仅三枚侧钮传 MENU_TEXTURES.btnSideWood（bot-demo 已撤除），CTA start 保持无 tex', () => {
         const src = readFileSync(resolve(SRC_ROOT, 'view/meta-menu.ts'), 'utf8');
         const matches = src.match(/MENU_TEXTURES\.btnSideWood\b/g) ?? [];
-        expect(matches.length).toBe(4);
+        expect(matches.length).toBe(3);
         expect(src).toMatch(/g\.ctaBox\.h,\s*'accent',\s*14,\s*label\('start',\s*data\),\s*UI_FONT\.button,\s*ctaPressed\);/);
     });
 

@@ -224,7 +224,7 @@ describe('WXG-T-1360 §6-1 渐进开启矩阵与五帧命令流', () => {
             expect(f.stampsUnlocked).toBe(e.cleared >= 9);
             const texts = renderTexts(r.shell);
             expect(texts.includes(COPY_TOKENS.btn_gallery_label)).toBe(e.gallery);
-            expect(texts.includes(COPY_TOKENS.btn_bot_demo_label)).toBe(e.demo);
+            expect(texts.includes(COPY_TOKENS.btn_bot_demo_label)).toBe(false);
             expect(texts.includes(COPY_TOKENS.btn_daily_label)).toBe(e.daily);
         }
     });
@@ -539,7 +539,7 @@ describe('WXG-T-1360 §6-7 旧开关零漂移（默认 progressiveUnlock=false�
         expect(vd.apprenticeStudy).toBeNull();
         const texts = renderTexts(r.shell);
         expect(texts.includes(COPY_TOKENS.btn_gallery_label)).toBe(true);
-        expect(texts.includes(COPY_TOKENS.btn_bot_demo_label)).toBe(true);
+        expect(texts.includes(COPY_TOKENS.btn_bot_demo_label)).toBe(false);
         expect(texts.includes(COPY_TOKENS.btn_daily_label)).toBe(true);
         const g = anchoredGeo(r.shell.menuAnchors!);
         expect(r.shell.tapMeta(g.galleryBox.x + g.galleryBox.w / 2, g.galleryBox.y + g.galleryBox.h / 2)).toBe(true);

@@ -112,12 +112,11 @@ function drawTopbar(
     } else {
         drawGear(builder, cxc, scy, palette);
     }
-    // ── 签到 / 每日奖励（[WXG-T-497] 由信封改日历对勾；2026-10-22 用户裁：入口回归；已领当日仍可打开看进度）──
-    // 热区常驻（见 `menuLayoutAnchored`），视觉与设置钮同构：底圆 + 40² 图标 + 按下纹。
+    // ── 签到 / 每日奖励（右列第 2 顺位 · 通 L2 开启）──
     if (flags === undefined || flags.openSignin) {
         const mcx = MENU_TOPBAR_X.mail + TOUCH_MIN / 2;
         const mailPressed = isPressed(data, 'open-signin');
-        const mcy = cy + pressDy(data, mailPressed);
+        const mcy = cy - MENU_TOPBAR_ROW2_DY + pressDy(data, mailPressed);
         if (circleReady) {
             builder.blit(circleTex, mcx - r, mcy - r, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_VISUAL_D);
             if (mailPressed) builder.circle(mcx, mcy, r * 0.92, { fill: palette.shadowInk, alpha: 0.14 });
@@ -143,16 +142,11 @@ function drawTopbar(
             });
         }
     }
-    // ── 装扮馆入口（`[WXG-T-365]` · 提案 P4-甲 = 原公告预留位升格，坐标零改动）──
-    // 与另三钮同构：底圆 + 按下纹 + `MENU_TOPBAR_ICON_D`（= 圆 80²）图标；⛔ 程序化腿不自造
-    // 图标（信封判例 = 形状归切图规格权威）⇒ 缺图只留空圆底。
-    // 图标 = `ui_icon_skin`（衣架 + 圆领小衫）⇒ [WXG-T-493] 结清自 WXG-T-365 起借
-    // `iconSound`（喇叭）顶替的语义错位债（旧口径 `[待 UI 设计]` 见 `ux-spec §3.8` v1.26 记录）。
+    // ── 装扮馆入口（右列第 3 顺位 · 150 豆 / 通 L4 开启）──
     if (flags === undefined || flags.openSkins) {
         const skx = MENU_TOPBAR_X.skins + TOUCH_MIN / 2;
         const skinsPressed = isPressed(data, 'open-skins');
-        // `WXG-T-486` 曾迁左列第二枚 ⇒ `WXG-T-487`（2026-10-28）复位「右列第二枚」，与左列好友榜钮同一行距。
-        const skcy = cy - MENU_TOPBAR_ROW2_DY + pressDy(data, skinsPressed);
+        const skcy = cy - MENU_TOPBAR_ROW2_DY * 2 + pressDy(data, skinsPressed);
         if (circleReady) {
             builder.blit(circleTex, skx - r, skcy - r, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_VISUAL_D);
             if (skinsPressed) builder.circle(skx, skcy, r * 0.92, { fill: palette.shadowInk, alpha: 0.14 });
@@ -744,15 +738,7 @@ export function drawMenuAnchored(
     } else {
         drawButton(builder, palette, g.ctaBox.x, g.ctaBox.y + pressDy(data, ctaPressed), g.ctaBox.w, g.ctaBox.h, 'accent', 14, label('start', data), UI_FONT.button, ctaPressed);
     }
-    // `[WXG-T-993]` EP15 机器人演示入口：CTA 左侧同底纸钮（文案读令牌表；无可用演示 ⇒ shell 零事件）。
-    // `[WXG-T-1336]` 用户拍板方案 A：侧钮族 paper→wood 档（暖木面 + 受光/承重线）。
-    // `[WXG-T-1337]` 侧钮族厚木切图单张位图腿（按下态走程序化叠层，缺图自动回落程序化腿，文字恒系统字）。
-    if (flags === undefined || flags.botDemo) {
-        const demoPressed = isPressed(data, 'bot-demo');
-        drawButton(builder, palette, g.demoBox.x, g.demoBox.y + pressDy(data, demoPressed),
-            g.demoBox.w, g.demoBox.h, 'wood', UI_CONTAINER.radiusCard,
-            label('bot-demo', data), UI_FONT.label, demoPressed, false, true, MENU_TEXTURES.btnSideWood);
-    }
+    // `[主界面边侧重排 v2]` `bot-demo` 已撤出主界面常驻位（迁关卡详情页 / L1 引导），此处不再绘制。
     // `[WXG-T-1186]` 展厅钮与左侧「看演示」镜像，共用侧钮族厚木切图。
     if (flags === undefined || flags.openGallery) {
         const galleryPressed = isPressed(data, 'open-gallery');
@@ -822,7 +808,7 @@ function noticeAnchorBox(
         case 'open-daily':
             return flags === undefined || flags.openDaily ? g.dailyBox : undefined;
         case 'bot-demo':
-            return flags === undefined || flags.botDemo ? g.demoBox : undefined;
+            return undefined;
         case 'open-settings':
             return g.settingsHit;
         case 'open-levels':

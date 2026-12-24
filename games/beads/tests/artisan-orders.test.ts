@@ -496,8 +496,9 @@ describe('[WXG-T-1231] Scenario 5 · 详情木牌胶囊（零热区 / 防重叠 
   it('[WXG-T-1344] 演示入口开详情：即使该关已 3★ 也不投匠人订单（提示信息仅正常打关详情显示）', () => {
     const shell = detailRig([0, 0, 0, 0, 0, 0, 0, 0, 3]);
     const demoBtn = metaLayout('none', WALL_ROWS, shell.menuAnchors).buttons.find((b) => b.id === 'bot-demo');
-    expect(demoBtn, '主菜单有演示入口').toBeDefined();
-    expect(shell.tapMeta(demoBtn!.box.x + demoBtn!.box.w / 2, demoBtn!.box.y + demoBtn!.box.h / 2)).toBe(true);
+    expect(demoBtn, '主界面已撤除演示入口').toBeUndefined();
+    (shell as unknown as { _applyMetaAction(btn: { id: string; box: { x: number; y: number; w: number; h: number } }): boolean })
+      ._applyMetaAction({ id: 'bot-demo', box: { x: 0, y: 0, w: 0, h: 0 } });
     expect(shell.overlay, '演示入口先进选关').toBe('levels');
     const [x, y] = detailCenter(shell, 8);
     expect(shell.tapMeta(x, y)).toBe(true);

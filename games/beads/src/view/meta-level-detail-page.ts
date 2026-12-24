@@ -53,6 +53,8 @@ let _detailPalette: BeadsPalette | null = null;
  */
 const DETAIL_EXTRA_BUF: DialogExtraButtonSpec[] = [
     { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.label, x: 0, y: 0, w: 0, h: 0, visible: false },
+    // `[主界面边侧重排 v2]` 正常关详情页右下「看演示」辅助钮（卡关/连续失败时高亮为 confirm 暖金档）。
+    { label: '看演示', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.plateSub, x: 0, y: 0, w: 0, h: 0, visible: false },
 ];
 
 /** 内容腿：全部落位 = `levelDetailBand()` 静止坐标过 `frame*`（静息帧恒等，零漂移）。 */
@@ -274,6 +276,18 @@ export function drawLevelDetailPage(
         extra.y = band.startY + (st.h - h) / 2;
         extra.w = w;
         extra.h = h;
+    }
+    const demoExtra = DETAIL_EXTRA_BUF[1]!;
+    demoExtra.visible = data.detailDemo !== true;
+    if (demoExtra.visible) {
+        const hi = data.detailDemoHighlight === true;
+        demoExtra.variant = hi ? 'confirm' : 'cancel';
+        demoExtra.highlighted = hi;
+        demoExtra.pressed = isPressed(data, 'demo-detail');
+        demoExtra.w = 96;
+        demoExtra.h = 56;
+        demoExtra.x = band.startX + st.w + 6;
+        demoExtra.y = band.startY + (st.h - demoExtra.h) / 2;
     }
     drawDialogTemplate(builder, palette, computeDialogLayout('tall', 0, true), {
         titleKey: 'levelDetail',

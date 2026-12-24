@@ -151,7 +151,7 @@ export const MENU_TOPBAR_X = { settings: 14, rank: 14, mail: 648, skins: 648 } a
  * 右列视觉左缘 `648+4=652` vs 板体右缘 `555.4` ⇒ +96.6。原 P1-3 的「`x560` 与招牌右界 560 净空 0、
  * 字被压」在两侧同列后彻底消失（560 不再是任何钮的 x）。
  */
-export const MENU_TOPBAR_ROW2_DY = 88;
+export const MENU_TOPBAR_ROW2_DY = 114;
 /**
  * 顶栏视觉圆直径 = 80（落地单 v3.5，用户 2026-10-15 裁：`ui_btn_circle_*` 与三枚 `ui_icon_*` 同为
  * 160×160 px @2x ⇒ 80 设计 px；旧 59/64 作废）。热区 88 同心包裹（视觉比热区小 8，邻钮视觉隙 8）。

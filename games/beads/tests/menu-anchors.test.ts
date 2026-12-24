@@ -101,7 +101,7 @@ describe('`[WXG-T-453]` 底部热区收回（与视觉重合）', () => {
             expect(g.rankHit.h).toBe(TOUCH_MIN);
             expect(g.rankHit.w).toBe(TOUCH_MIN);
             expect(g.rankBox.x).toBe(14);
-            expect(g.rankBox.y).toBe(g.settingsHit.y - 88);
+            expect(g.rankBox.y).toBe(g.settingsHit.y - 114);
 
             // ③ 视觉外沿之下一像素不响应；框内正常命中。
             // rank 已不在底部 ⇒ 本段只对 CTA 生效（原先 rank 那两行随之退场）。

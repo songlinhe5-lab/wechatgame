@@ -7,15 +7,12 @@
  * （一律直连 `../../config/tuning/<subfile>.js`）；几何数值零改动（纯结构搬迁）。
  */
 
-import { MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_X } from '../../config/tuning/layout';
+import { DESIGN_W, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_X } from '../../config/tuning/layout';
 import { TOUCH_MIN } from '../../config/tuning/board-tray';
 import { menuAnchors, type MenuAnchors } from '../../config/tuning/menu-wall';
 import { MENU_MOUNT, menuBackdropTopPad, menuPlacementFromAnchors } from '../../config/tuning/menu-showcase';
 import { MENU_V2 } from '../../config/tuning/menu-meta';
 import { SHOP_CAT_SCENE_BOXES } from '../../config/tuning/menu-shop-cat';
-import { ANNOUNCEMENTS_MENU_BTN } from '../../config/tuning/menu-textures';
-import { GALLERY_MENU_BTN } from '../../config/tuning/gallery';
-import { DAILY_MENU_BTN } from '../../config/tuning/daily-challenge';
 import type { Box, MetaLayout } from '../meta-types';
 
 /** 自含 1 行盒构造（⛔ 反引宿主 `box`，数值语义与宿主逐字一致）。 */
@@ -169,18 +166,6 @@ function anchoredGeoV2(a: MenuAnchors): AnchoredMenuGeo {
     const arrowR = mkBox(V.next.x, up(V.next.y, V.next.h), V.next.w, V.next.h);
     // 热区与视觉同框（v2 三件均 ≥ `TOUCH_MIN`；v3 档 CTA 只挪位、不改尺寸 ⇒ 同一口径）。
     const ctaHit = hitAt(ctaBox);
-    // `[WXG-T-993]` 演示入口：CTA 左侧同底纸钮（140×88 均 ≥ `TOUCH_MIN` ⇒ 热区 = 视觉同对象）。
-    const demoBox = mkBox(24, ctaBox.y, 140, 88);
-    const galleryBox = mkBox(GALLERY_MENU_BTN.x, ctaBox.y, GALLERY_MENU_BTN.w, GALLERY_MENU_BTN.h);
-    // `[WXG-T-1190]` 每日入口（Q2=A）：展厅正上方 `gapY 8` 叠放 ⇒ `y = ctaBox.y + 96`；
-    // 两钮同为 `140×88 ≥ TOUCH_MIN` ⇒ 热区 = 视觉同对象（与 galleryHit 同口径）。
-    const dailyBox = mkBox(DAILY_MENU_BTN.x, ctaBox.y + GALLERY_MENU_BTN.h + DAILY_MENU_BTN.gapY,
-        DAILY_MENU_BTN.w, DAILY_MENU_BTN.h);
-    // `[WXG-T-1265]` 公告入口（与「每日」左右镜像）：CTA 左侧、看演示 `demoBox` 正上方 `gapY 8` 叠放
-    // ⇒ `y = ctaBox.y + ANNOUNCEMENTS_MENU_BTN.h + gapY`；`140×88 ≥ TOUCH_MIN` ⇒ 热区 = 视觉同对象。
-    const announcementsBox = mkBox(ANNOUNCEMENTS_MENU_BTN.x,
-        ctaBox.y + ANNOUNCEMENTS_MENU_BTN.h + ANNOUNCEMENTS_MENU_BTN.gapY,
-        ANNOUNCEMENTS_MENU_BTN.w, ANNOUNCEMENTS_MENU_BTN.h);
     const arrowLHit = hitAt(arrowL);
     const arrowRHit = hitAt(arrowR);
     const clipBox = mkBox(V.clip.x, up(V.clip.y, V.clip.h), V.clip.w, V.clip.h);
@@ -188,14 +173,20 @@ function anchoredGeoV2(a: MenuAnchors): AnchoredMenuGeo {
     const sealBox = mkBox(V.seal.x, up(V.seal.y, V.seal.h), V.seal.w, V.seal.h);
     const plateBox = mkBox(V.plateTitle.x, up(V.plateTitle.y, V.plateTitle.h + V.plateSub.h + 7),
         V.plateTitle.w, V.plateTitle.h + V.plateSub.h + 7);
-    // 顶栏：常规跟招牌（图内顶缘 y=134），必须避开胶囊底 + `safeGap`；第二行 = `MENU_TOPBAR_ROW2_DY` 下移。
+    // [Wave 2 · 主界面边侧重排 v2] 严格按渐进开启序自上而下追加（零跳位、撤除主界面 bot-demo）：
+    // 左列（x=14，工具/社交/运营）：设置(0) → 好友榜(L5/12★) → 公告(低频/运营)
+    // 右列（x=636/648，收集/奖励/成长）：展厅(L1) → 签到(L2) → 装扮馆(150豆/L4) → 每日(L9/Boss)
+    const railPitch = MENU_TOPBAR_ROW2_DY;
     const btTop = r(a.H - place.topbarTop);
     const settingsHit = mkBox(MENU_TOPBAR_X.settings, btTop - TOUCH_MIN, TOUCH_MIN, TOUCH_MIN);
-    const mailHit = mkBox(MENU_TOPBAR_X.mail, btTop - TOUCH_MIN, TOUCH_MIN, TOUCH_MIN);
-    const rankBox = mkBox(MENU_TOPBAR_X.rank,
-        btTop - TOUCH_MIN - MENU_TOPBAR_ROW2_DY, TOUCH_MIN, TOUCH_MIN);
-    const skinsHit = mkBox(MENU_TOPBAR_X.skins,
-        btTop - TOUCH_MIN - MENU_TOPBAR_ROW2_DY, TOUCH_MIN, TOUCH_MIN);
+    const rankBox = mkBox(MENU_TOPBAR_X.rank, btTop - TOUCH_MIN - railPitch, TOUCH_MIN, TOUCH_MIN);
+    const announcementsBox = mkBox(MENU_TOPBAR_X.settings, btTop - TOUCH_MIN - railPitch * 2, 100, TOUCH_MIN);
+    // `bot-demo` 已从主界面撤除（迁关卡详情页 / L1 引导），仅保留零矩形字段兼容类型签名。
+    const demoBox = mkBox(0, 0, 0, 0);
+    const galleryBox = mkBox(DESIGN_W - MENU_TOPBAR_X.settings - 100, btTop - TOUCH_MIN, 100, TOUCH_MIN);
+    const mailHit = mkBox(MENU_TOPBAR_X.mail, btTop - TOUCH_MIN - railPitch, TOUCH_MIN, TOUCH_MIN);
+    const skinsHit = mkBox(MENU_TOPBAR_X.skins, btTop - TOUCH_MIN - railPitch * 2, TOUCH_MIN, TOUCH_MIN);
+    const dailyBox = mkBox(DESIGN_W - MENU_TOPBAR_X.settings - 100, btTop - TOUCH_MIN - railPitch * 3, 100, TOUCH_MIN);
     // `[WXG-T-1334]` 咪豆主界面场景框 / 气泡框（图内 y-down → 设计 y-up）。
     const catSpec = SHOP_CAT_SCENE_BOXES.menu;
     const catBox = mkBox(catSpec.x, up(catSpec.yDown, catSpec.h), catSpec.w, catSpec.h);
@@ -254,8 +245,7 @@ export function menuLayoutAnchored(a: MenuAnchors): MetaLayout {
             { id: 'open-levels', box: g.showcaseFrameBox },
             { id: 'open-rank', box: g.rankHit },
             { id: 'start', box: g.ctaHit },
-            // `[WXG-T-993]` EP15 演示入口（CTA 左侧同底纸钮；无可用演示时点按零事件归 shell）。
-            { id: 'bot-demo', box: g.demoHit },
+            // `[主界面边侧重排 v2]` `bot-demo` 已撤出主界面常驻位（迁关卡详情页 / L1 引导）。
             { id: 'open-gallery', box: g.galleryHit },
             // `[WXG-T-1190]` 每日入口（展厅正上方叠放；点按归 shell 开 `daily` 弹窗）。
             { id: 'open-daily', box: g.dailyHit },
