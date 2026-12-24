@@ -88,7 +88,7 @@ export function signinCellLayout(content: SigninBox, rowTopDown: number = SIGNIN
 
 /**
  * `[WXG-T-1334 · P3-B2]` 工坊日历页签内容带（tall 模版 `content` 顶缘相对锚，y 向下）：
- * 页签下方副标题 / 7 格首行顶缘 / 提示行（与旧 `medium` 内容带同构，仅整体下移让出页签带）。
+ * 页签副标题 / 7 格首行顶缘 / 提示行（与旧 `medium` 同构，整体下移让出页签带）。
  */
 export const SIGNIN_CALENDAR_GEO = Object.freeze({
     subtitleCyDown: 92,
@@ -234,7 +234,7 @@ function drawSigninContentLeg(builder: RenderModelBuilder, content: DialogBox, g
     drawSigninContent(builder, _signinCells, data.signinDay, data.canClaim, geo);
 
     builder.text(cx, top - frameLen(geo, SIGNIN_GEO.band.hintCyDown), SIGNIN_HINT, {
-        fill: WOOD_CONTENT_TEXT,
+        fill: WOOD_CONTROL_INK.warmCreamSub,
         font: frameFont(geo, UI_FONT.plateSub),
         align: 'center',
         baseline: 'middle',
@@ -276,7 +276,7 @@ function drawSigninCalendarLeg(builder: RenderModelBuilder, _content: DialogBox,
     });
     drawSigninContent(builder, _signinCells, data.signinDay, data.canClaim, geo);
     builder.text(cx, frameY(geo, top - SIGNIN_CALENDAR_GEO.hintCyDown), SIGNIN_HINT, {
-        fill: WOOD_CONTENT_TEXT,
+        fill: WOOD_CONTROL_INK.warmCreamSub,
         font: frameFont(geo, UI_FONT.plateSub),
         align: 'center',
         baseline: 'middle',

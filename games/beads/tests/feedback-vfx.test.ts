@@ -15,7 +15,6 @@ import { SAVE_KEY } from '../src/game/save-schema.js';
 import type { RewardedAdProvider } from '@wxgame/framework';
 import { MockRewardedAdProvider } from '../../../packages/framework/src/platform/rewarded-ad.js';
 import {
-    AD_HINT_TEXT_Y,
     BEAD_CELL,
     BEAD_PITCH,
     DANGER_PULSE_MS,
@@ -28,7 +27,6 @@ import {
     GEAR_HIT_SIZE,
     HUD_BAND,
     POWERUP_BAND,
-    TAP_HINT_MS,
     TRAY_BAND,
     TRAY_BASE_SLOTS,
     TRAY_COLS,
@@ -485,8 +483,6 @@ describe('T-097 BD-16 无效落点轻提示（ux-spec §5 / input-control §8-7�
         h.game.giveTrayBead(1); // v2.0（WXG-T-136）：供料关停 ⇒ 死路径塞珠：托盘持珠但**未选中**
         const before = h.game.snapshot;
         expect(before.traySelected).toBe(-1);
-        // §5 表头统一红线：该通道不许越过 400ms（数值真源同 tuning）。
-        expect(TAP_HINT_MS).toBeLessThanOrEqual(400);
 
         const p = cellCenter(before, 2, 1);
         const plays = h.audio.played.length;
@@ -495,9 +491,6 @@ describe('T-097 BD-16 无效落点轻提示（ux-spec §5 / input-control §8-7�
         const s = h.game.snapshot;
         // [WXG-T-1173 · K-053 划线] 旧「先选一颗珠子」文案腿已删 ⇒ 无选中点空格静默，
         // 指路改由闲置静止蓝环接手（`systems/idle-hint.ts`）；用例保留，断言反转。
-        expect(s.tapHintText).toBe('');
-        expect(s.tapHintRow).toBe(-1);
-        expect(s.tapHintCol).toBe(-1);
         // §8-7 判据：S3 计数 0 —— 前置缺口不产生任何请求；通道**静默**
         // （`audio-events §1` 无对应 clip，不得新造）。
         expect(h.count('bead:placed')).toBe(0);
@@ -509,9 +502,6 @@ describe('T-097 BD-16 无效落点轻提示（ux-spec §5 / input-control §8-7�
 
         // 通道全程静默（旧「窗口内恒亮、过窗即清」语义随文案腿一并删除）。
         h.advance(0.2);
-        expect(h.game.snapshot.tapHintText).toBe('');
-        expect(h.game.snapshot.tapHintRow).toBe(-1);
-        expect(h.game.snapshot.tapHintCol).toBe(-1);
     });
 
     it('已填格维持 §8-5 零反馈帧：无选中再点它不给轻提示', () => {
@@ -534,8 +524,6 @@ describe('T-097 BD-16 无效落点轻提示（ux-spec §5 / input-control §8-7�
 
         const after = h.game.snapshot;
         expect(after.cells[idx]!.state).toBe('filled'); // 世界态未被改动
-        expect(after.tapHintText).toBe('');
-        expect(after.tapHintRow).toBe(-1);
         expect(h.count('bead:placed')).toBe(1); // 只有此前那一次合法落子
         expect(h.count('bead:rejected')).toBe(0);
         expect(h.audio.played).toHaveLength(plays);
@@ -599,7 +587,6 @@ describe('T-097 BD-15 btn_expand 路由与占位（input-control §2.1/§2.2 · 
         mockAd(h).settle('complete');
         expect(h.game.tray.capacity).toBe(TRAY_TIER_SLOTS[1]); // 24 槽
         expect(h.count('tray:expanded')).toBe(1);
-        expect(h.game.snapshot.tapHintText).toBe(''); // 占位轻提示已退役（原「即将开放」）
     });
 
     it('广告失败 ⇒ 不免费白送扩容，托盘保持 12 槽（Phase1 A2 安全收口）', () => {
@@ -640,7 +627,6 @@ describe('T-097 BD-15 btn_expand 路由与占位（input-control §2.1/§2.2 · 
 
         tapInFrame(h, BTN_MID.x, BTN_MID.y);
 
-        expect(h.game.snapshot.tapHintText).toBe('');
         expect(h.emitted.length).toBe(emitted);
         expect(h.game.phase).toBe('paused');
     });
@@ -670,9 +656,6 @@ describe('T-097 BD-15 btn_expand 路由与占位（input-control §2.1/§2.2 · 
                     .toBeGreaterThan(eb.bottom + eb.h - 4);
             }
         }
-        // 提示文字落在按钮下方的空白带隙，不压任何带。
-        expect(AD_HINT_TEXT_Y).toBeLessThan(eb.hitBottom);
-        expect(AD_HINT_TEXT_Y).toBeGreaterThan(POWERUP_BAND.yMax);
     });
 
     it('渲染：胶囊底 + 「扩展」白字 + 常驻 ad_badge 角标（§1.3 / §1.4）', () => {

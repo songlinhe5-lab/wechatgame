@@ -96,11 +96,6 @@ export interface FxSnapshotFields {
   deniedCols: number[];
   deniedProgress: number[];
   deniedCount: number;
-  /** 一次性轻提示（WXG-T-097；锚点 `cell` / `expand`）。 */
-  tapHintText: string;
-  tapHintRow: number;
-  tapHintCol: number;
-  tapHintAnchor: 'cell' | 'expand';
   /** `[WXG-T-1151]` 满槽告警进度 0..1（`FeedbackFx`）。 */
   trayFullAlertProgress: number;
   /** `[WXG-T-1205]` 定位收拢脉冲（非激活 -1 / 0）。 */
@@ -244,10 +239,6 @@ export function createFxShard(): FxSnapshotFields {
     deniedCols: new Array<number>(DENIED_MAX_CELLS).fill(-1),
     deniedProgress: new Array<number>(DENIED_MAX_CELLS).fill(0),
     deniedCount: 0,
-    tapHintText: '',
-    tapHintRow: -1,
-    tapHintCol: -1,
-    tapHintAnchor: 'cell',
     // 满槽告警初值 0（非告警期 ⇒ 默认帧零图元）。
     trayFullAlertProgress: 0,
     // 定位脉冲初值（非激活期 ⇒ 默认帧零图元）。

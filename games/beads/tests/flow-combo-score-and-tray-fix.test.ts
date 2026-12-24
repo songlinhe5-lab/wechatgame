@@ -42,6 +42,8 @@ import {
   clockTierMultiplier,
   computeFlowBeatPoints,
   computeNormalLevelScore,
+  EXPAND_BTN_DECK_CY_OFFSET,
+  EXPAND_BTN_TEXT_INK_DY,
   expandButtonLayout,
   flowComboMultiplierForTier,
   flowComboTierForStreak,
@@ -228,7 +230,8 @@ describe('S1 真机 P1 托盘单源门控：禅意 1 行 12 槽全命中、旧�
     );
     expect(freeText, '限免文字在册').toBeDefined();
     expect(freeText!.x, '限免文字水平居中').toBeCloseTo(eb.x + eb.w / 2, 6);
-    expect(freeText!.y, '限免文字垂直居中').toBeCloseTo(eb.bottom + eb.h / 2, 6);
+    expect(freeText!.y, '限免文字光学居中于木钮台面（台面中心 − 中文墨迹基线回填）')
+      .toBeCloseTo(eb.bottom + eb.h / 2 + EXPAND_BTN_DECK_CY_OFFSET - EXPAND_BTN_TEXT_INK_DY, 6);
     expect(freeText!.align).toBe('center');
     expect(freeText!.baseline).toBe('middle');
     expect(freeText!.shadow, '限免文字带阴影').toBeDefined();

@@ -10,7 +10,7 @@ import type { PowerupWindowRect } from '../../../systems/powerups';
 import type { PowerupType } from '../../../config/tuning/gameplay-powerups';
 import { FILL_POP_MS, FILL_POP_RESTART_GATE_MS, WRONG_FX_MS, WRONG_FX_RESTART_GATE_MS } from '../../../config/tuning/motion-feedback';
 import { DIRECT_FILL_FLASH_MS, LOCATE_ACTIVE_TOTAL_MS, LOCATE_HOLD_MS, LOCATE_PULSE_MS, OPENING_TAG_MS, TRAY_FULL_ALERT_MS } from '../../../config/tuning/motion-flight';
-import { DENIED_MAX_CELLS, DENIED_PRESS_MS, DENIED_PRESS_RESTART_GATE_MS, TAP_HINT_MS } from '../../../config/tuning/motion-hint';
+import { DENIED_MAX_CELLS, DENIED_PRESS_MS, DENIED_PRESS_RESTART_GATE_MS } from '../../../config/tuning/motion-hint';
 import { POWERUP_FX_BRUSH_MS, POWERUP_FX_IRON_MS, POWERUP_FX_SIEVE_MS, SWEEP_MS } from '../../../config/tuning/motion-solver';
 
 
@@ -18,7 +18,6 @@ import { POWERUP_FX_BRUSH_MS, POWERUP_FX_IRON_MS, POWERUP_FX_SIEVE_MS, SWEEP_MS 
 
 export type CellFx = { row: number; col: number; elapsedMs: number };
 export type DeniedSlot = { row: number; col: number; elapsedMs: number; armedAtMs: number };
-export type TapHintFx = { text: string; row: number; col: number; anchor: 'cell' | 'expand'; elapsedMs: number };
 
 /** `PowerupLocateFx` 宿主接口（⛔ 反向 import `feedback-fx.js`，全部经回调/只读口触达）。 */
 export interface PowerupLocateFxHost {
@@ -57,8 +56,6 @@ export class PowerupLocateFx {
   private _powerupBrushFromSlot = -1;
   private _powerupBrushToRow = -1;
   private _powerupBrushToCol = -1;
-  /** 一次性轻提示（BD-16 / BD-15 共用通道，`TAP_HINT_MS` 后自清）。 */
-  private _tapHint: TapHintFx | null = null;
   /** `[WXG-T-1151]` 满槽呼吸告警 / 直填引导闪烁（`-1` = 非激活期）。 */
   private _trayFullAlertElapsedMs = -1;
   private _directFillElapsedMs = -1;
@@ -95,7 +92,6 @@ export class PowerupLocateFx {
   get powerupBrushFromSlot(): number { return this._powerupBrushFromSlot; }
   get powerupBrushToRow(): number { return this._powerupBrushToRow; }
   get powerupBrushToCol(): number { return this._powerupBrushToCol; }
-  get tapHint(): TapHintFx | null { return this._tapHint; }
   get trayFullAlertElapsedMs(): number { return this._trayFullAlertElapsedMs; }
   get directFillElapsedMs(): number { return this._directFillElapsedMs; }
   get directFillRow(): number { return this._directFillRow; }
@@ -269,11 +265,6 @@ export class PowerupLocateFx {
     return true;
   }
 
-  /** 发一次性轻提示（ux-spec §5 WXG-T-097）。 */
-  showTapHint(text: string, row: number, col: number, anchor: 'cell' | 'expand' = 'cell'): void {
-    this._tapHint = { text, row, col, anchor, elapsedMs: 0 };
-  }
-
   // ───────────────────────────── 推进 ─────────────────────────────
   _stepWrong(dt: number): void {
     const fx = this._wrongFx;
@@ -317,13 +308,6 @@ export class PowerupLocateFx {
     this._powerupIronRow = -1; this._powerupIronCol = -1;
     this._powerupIronRows = 0; this._powerupIronCols = 0;
     this._powerupBrushFromSlot = -1; this._powerupBrushToRow = -1; this._powerupBrushToCol = -1;
-  }
-
-  _stepTapHint(dt: number): void {
-    const hint = this._tapHint;
-    if (!hint) return;
-    hint.elapsedMs += Math.max(0, dt) * 1000;
-    if (hint.elapsedMs >= TAP_HINT_MS) this._tapHint = null;
   }
 
   /** 满槽告警 / 直填引导 / 定位脉冲 / 开局小标：定长计时到点自清（标量零分配）。 */

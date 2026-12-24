@@ -42,9 +42,20 @@ export function hintAlpha(clock: number, reduce: boolean): number {
 }
 
 /**
+ * 提示环外缘按格距钳位（[2026-12-24 用户反馈 #2] 相邻格蓝环不得重叠）：
+ * `drawStateRing` 以描边中线画边长为 `size` 的圆角矩形，外缘半径 = `size / 2 + lineWidth / 2`；
+ * 要求外缘 ≤ `gridPitch / 2 − 1`（相邻格环间留 2px 槽隙）⇒ 最大 `size = gridPitch − lineWidth − 2`。
+ */
+export function ringFitSize(desired: number, lineWidth: number, gridPitch: number): number {
+    const max = gridPitch - lineWidth - 2;
+    return max > 0 && desired > max ? max : desired;
+}
+
+/**
  * [2026-12-20 用户裁定] 闲置提示环（双档实现，默认 `'A'`，一键切 `'B'`）：
  * - 白衬（`palette.panel`）+ 加粗 `palette.hintBlue` 主环 + 柔和呼吸（D1 退静态）。
  * - `'B'` 档额外叠一圈单向淡出外扩脉冲框（≤3Hz，零分配）。
+ * - [2026-12-24 #2] 主环 / 脉冲环外缘均按 `gridPitch` 钳位（`ringFitSize`），相邻格不再重叠。
  */
 export function drawIdleHintRing(
     builder: RenderModelBuilder,
@@ -55,16 +66,17 @@ export function drawIdleHintRing(
     clock: number,
     reduce: boolean,
     tier: HintStyleTier = HINT_STYLE_TIER,
+    gridPitch: number = size,
 ): void {
     const style = IDLE_HINT_STYLES[tier];
     const b = reduce ? style.alphaStatic : breathe(clock, style.periodMs, style.alphaMin, style.alphaMax);
-    const s = size * style.sizeScale;
+    const s = ringFitSize(size * style.sizeScale, style.haloLineWidth, gridPitch);
     drawStateRing(builder, cx, cy, s, palette.panel, style.haloAlphaScale * b, style.haloLineWidth);
     drawStateRing(builder, cx, cy, s, palette.hintBlue, b, style.mainLineWidth);
     if (style.pulseEnabled && !reduce) {
         const p = ((clock % style.pulsePeriodMs) + style.pulsePeriodMs) % style.pulsePeriodMs / style.pulsePeriodMs;
         const ease = 1 - (1 - p) * (1 - p);
-        const rs = size * (1.02 + style.pulseExpand * ease);
+        const rs = ringFitSize(s + size * style.pulseExpand * ease, style.pulseLineWidth, gridPitch);
         const ra = style.pulseAlphaMax * (1 - p);
         drawStateRing(builder, cx, cy, rs, palette.hintBlue, ra, style.pulseLineWidth);
     }

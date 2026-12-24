@@ -13,8 +13,7 @@ import type { BeadsSnapshot } from '../../../game/state.js';
 import { BEAD_CARD, drawEmptySocket, drawGhostSymbol, drawLockedBead, drawStateRing, drawTargetTile } from '../../bead-render.js';
 import { withAlpha, type BeadInks, type BeadsPalette } from '../../palette.js';
 import { deniedPressScale } from '../../scene-vfx.js';
-import { bodyFont } from '../../ui-theme.js';
-import { breathe, drawIdleHintRing, hintAlpha } from '../shared.js';
+import { breathe, drawIdleHintRing, hintAlpha, ringFitSize } from '../shared.js';
 import type { GridFrameCtx } from './base-helpers.js';
 
 /**
@@ -32,14 +31,16 @@ function drawFocusTargetRing(
     clock: number,
     reduce: boolean,
     tier: HintStyleTier = HINT_STYLE_TIER,
+    gridPitch: number = size,
 ): void {
     const style = FOCUS_RING_STYLES[tier];
     const a = reduce ? style.alphaStatic : breathe(clock, style.periodMs, style.alphaMin, style.alphaMax);
     const span = Math.max(0.001, style.alphaMax - style.alphaMin);
     const norm = (a - style.alphaMin) / span;
-    const s = reduce
+    const desired = reduce
         ? size * (style.sizeScale + (style.sizePulseGain > 0 ? style.sizePulseGain * 0.67 : 0))
         : size * (style.sizeScale + style.sizePulseGain * norm);
+    const s = ringFitSize(desired, style.haloLineWidth, gridPitch);
     const fillSize = size * style.fillScale;
     const fillRadius = Math.round(fillSize * BEAD_CARD.radius);
     builder.rect(cx - fillSize / 2, cy - fillSize / 2, fillSize, fillSize, {
@@ -177,31 +178,16 @@ export function drawCellEmpty(
     // [WXG-T-1146 §3.3] 选中锚同色的可填空格呼吸环（[2026-12-20] 双档 A/B 增强）；
     // 与 `hint` 蓝环**并行不互掉**（前者说「能落」，后者说「先落这」）；无选中不画。
     if (dimOn && cell.colorIdx === activeColor) {
-        drawFocusTargetRing(builder, bx, cy, snap.gridCell, focusInk, palette, snap.pulseClock, snap.reduceMotion, snap.hintStyleTier);
+        drawFocusTargetRing(builder, bx, cy, snap.gridCell, focusInk, palette, snap.pulseClock, snap.reduceMotion, snap.hintStyleTier, snap.gridPitch);
     }
     // [WXG-T-1173 · spec §3.5] 闲置代表珠 = 空格（边缘情形）⇒ 同画闲置提示环（[2026-12-20] 双档 A/B）。
     if (idleBoard) {
-        drawIdleHintRing(builder, bx, cy, snap.gridCell, palette, snap.pulseClock, snap.reduceMotion, snap.hintStyleTier);
+        drawIdleHintRing(builder, bx, cy, snap.gridCell, palette, snap.pulseClock, snap.reduceMotion, snap.hintStyleTier, snap.gridPitch);
     }
     // GAP-04 `wrong`：danger 描边**单次脉冲**（与抖动同格同帧，WXG-T-102/BD-29）。
     if (isWrong) {
         // D1 减弱动效：单次脉冲 → 静态红描边（α 恒 1，**0 往复**；200ms 由 game 侧清除）。
         const flash = snap.reduceMotion ? 1 : wrongFlashAlpha(snap.wrongProgress);
         drawStateRing(builder, bx, cy, snap.gridCell, palette.danger, flash);
-    }
-    // BD-16（WXG-T-097）一次性轻提示：落在被点的**可落空格**格心（ux-spec §5）。
-    // 只在 empty 分支画 ⇒ 天然满足 `input-control §8-5`（锁定/已填格零反馈帧）。
-    if (
-        snap.tapHintText &&
-        snap.tapHintAnchor === 'cell' &&
-        i === snap.tapHintRow &&
-        j === snap.tapHintCol
-    ) {
-        builder.text(bx, cy, snap.tapHintText, {
-            fill: withAlpha(palette.text, 0.9),
-            font: bodyFont(snap.largeText, 'sub'),
-            align: 'center',
-            baseline: 'middle',
-        });
     }
 }

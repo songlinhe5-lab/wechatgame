@@ -125,19 +125,18 @@ export const EXPAND_BTN_HIT_H = 88;
 export const EXPAND_BTN_GLYPH_EDGE = 12;
 /** ▶ 与文字间距（§1.3 未定，本项派生）。 */
 export const EXPAND_BTN_GLYPH_GAP = 12;
-/** 「扩展」两字宽 = 2 × 字号 28（CJK 等宽近似，RenderModel 无文本度量）。 */
-export const EXPAND_BTN_LABEL_W = 56;
-/** 按钮文字（§1.3：「扩展」28px 白字）。 */
+/** 按钮文字（§1.3：「扩展」28px 白字；字宽由 `estimateLabelWidth` 运行时估出，⛔ 不硬编）。 */
 export const EXPAND_BTN_LABEL = '扩展';
-/** 无广告位时的限免扩槽按钮文字（12 → 24 槽免费直开，两字同宽沿用 `EXPAND_BTN_LABEL_W`）。 */
+/** 无广告位时的限免扩槽按钮文字（12 → 24 槽免费直开）。 */
 export const EXPAND_FREE_BTN_LABEL = '限免';
-/** 占位文案：与道具超限同一语义（`powerups §2.6` 布局 A：本轮无路径）。 */
-export const AD_PLACEHOLDER_HINT_TEXT = '即将开放';
 /**
- * 扩展位占位提示的绘制 y：在 `POWERUP_BAND`（顶 200）与 `TRAY_BAND`（底 216，**v1.97**）
- * 之间的空白中线上——空间上贴着刚被点的按钮，且不压任何元素（`ux-spec §5`）。
+ * [2026-12-24 用户反馈 #3/#11/#12] `btnConfirm9s` 九宫格木面（台面）视觉中心相对按钮几何中心的偏移。
+ * 源纹 `456×160@2x` 台面 y≈4..138（底部阴影带占 ~18），映射到 48 高按钮后台面中心
+ * ≈ `bottom + h/2 + 3`；文字 / 图标按此居中，而非按钮几何中心。
  */
-export const AD_HINT_TEXT_Y = 214;
+export const EXPAND_BTN_DECK_CY_OFFSET = 3;
+/** `baseline: 'middle'` 下 28px 中文墨迹中心比锚点高 1.5px（实测回针）⇒ 文字锚点回填。 */
+export const EXPAND_BTN_TEXT_INK_DY = 1.5;
 
 // ──────────────────────────────────────────────────────── §3.8 accessibility
 /** Min hit area for *UI controls* (buttons/cards/gear). */

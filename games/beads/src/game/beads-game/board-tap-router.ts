@@ -114,9 +114,8 @@ export class BoardTapRouter {
    *    可点」几何保证，input-control §2.4/§8-11 v2.9 同批收窄）。
    *  - **4b 空槽 且 锚 = board** → 取回（`retrieveBead`，E1 API；成功即清 board
    *    锚——珠已离格，锚不得指向空格）。
-   *  - **4b 空槽 且 锚 ∈ {tray, none}** → 零事件忽略。GDD 4b 对此写「无效落点
-   *    轻提示」，但轻提示通道 `FeedbackFx.showTapHint` 只有 cell / expand 两种锚点几何，
-   *    托盘锚点属 E6 视觉面（本单禁改 view）⇒ 按任务口径先零事件忽略，已回传登记。
+   *  - **4b 空槽 且 锚 ∈ {tray, none}** → 零事件忽略（[2026-12-24 #9/#10] 旧
+   *    `FeedbackFx.showTapHint` 纯文字轻提示通道已全链删除；无效落点静默）。
    */
   routeTraySlot(slot: number): void {
     const traySlot = this._host.tray.slot(slot)!;

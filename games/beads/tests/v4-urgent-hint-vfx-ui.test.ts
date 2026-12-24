@@ -22,6 +22,7 @@ import {
     PUZZLE_BAND,
     TRAY_DOT_ALPHA_STATIC,
     TRAY_DOT_RADIUS_PX,
+    TRAY_GAP,
     TRAY_SLOT,
     TIMER_CAPSULE,
 } from '../src/config/tuning.js';
@@ -58,6 +59,11 @@ import { setBeadTintRuntime } from '../src/view/bead-render.js';
 type Snap = Parameters<typeof drawPlayPage>[1];
 type Cmd = RenderModel['commands'][number];
 type RectCmd = Extract<Cmd, { kind: 'rect' }>;
+/** 环外缘按格距钳位（#2）：外缘 ≤ pitch/2 − 1 ⇒ size ≤ pitch − lineWidth − 2。 */
+const fitRing = (desired: number, lineWidth: number, pitch: number): number => {
+    const max = pitch - lineWidth - 2;
+    return max > 0 && desired > max ? max : desired;
+};
 type CircleCmd = Extract<Cmd, { kind: 'circle' }>;
 type LineCmd = Extract<Cmd, { kind: 'line' }>;
 type PolyCmd = Extract<Cmd, { kind: 'polygon' }>;
@@ -1365,6 +1371,9 @@ describe('WXG-T-1350 · T-Fix-05 提示环显式传入 snap.hintStyleTier（A/B 
         });
         const snapA = mk('A');
         const gc = snapA.gridCell;
+        const pitch = snapA.gridPitch;
+        const idleAWidth = fitRing(gc * IDLE_HINT_STYLES.A.sizeScale, IDLE_HINT_STYLES.A.haloLineWidth, pitch);
+        const idleBWidth = fitRing(gc * IDLE_HINT_STYLES.B.sizeScale, IDLE_HINT_STYLES.B.haloLineWidth, pitch);
         const c = cellCenter(snapA, 0, 3);
         const blueRingsAt = (m: RenderModel): RectCmd[] =>
             m.commands.filter(
@@ -1376,27 +1385,29 @@ describe('WXG-T-1350 · T-Fix-05 提示环显式传入 snap.hintStyleTier（A/B 
             );
         const aRings = blueRingsAt(render(snapA));
         const bRings = blueRingsAt(render(mk('B')));
-        // A：主环 3.5（1.04×格径），零脉冲外环
+        // A：主环 3.5（1.04×格径，按格距钳位外缘），零脉冲外环
         expect(
             aRings.some(
                 (r) =>
                     r.lineWidth === IDLE_HINT_STYLES.A.mainLineWidth &&
-                    Math.abs(r.w - gc * IDLE_HINT_STYLES.A.sizeScale) < 1e-6,
+                    Math.abs(r.w - idleAWidth) < 1e-6,
             ),
         ).toBe(true);
+        expect(idleAWidth + IDLE_HINT_STYLES.A.haloLineWidth <= pitch - 2 + 1e-6, 'A 档环外缘须与邻格留 2px').toBe(true);
         expect(aRings.some((r) => Math.abs(r.w - gc * 1.02) < 1e-6)).toBe(false);
-        // B：主环 4.2（1.05×格径）+ 脉冲外环（clock=0 ⇒ r=1.02×格径，α=0.65）
+        // B：主环 4.2（1.05×格径，按格距钳位）+ 脉冲外环（clock=0 ⇒ 与主环同径起步，α=0.65）
         expect(
             bRings.some(
                 (r) =>
                     r.lineWidth === IDLE_HINT_STYLES.B.mainLineWidth &&
-                    Math.abs(r.w - gc * IDLE_HINT_STYLES.B.sizeScale) < 1e-6,
+                    Math.abs(r.w - idleBWidth) < 1e-6,
             ),
         ).toBe(true);
+        expect(idleBWidth + IDLE_HINT_STYLES.B.haloLineWidth <= pitch - 2 + 1e-6, 'B 档环外缘须与邻格留 2px').toBe(true);
         const pulse = bRings.filter(
             (r) =>
                 r.lineWidth === IDLE_HINT_STYLES.B.pulseLineWidth &&
-                Math.abs(r.w - gc * 1.02) < 1e-6 &&
+                Math.abs(r.w - idleBWidth) < 1e-6 &&
                 Math.abs((r.alpha ?? 1) - IDLE_HINT_STYLES.B.pulseAlphaMax) < 1e-6,
         );
         expect(pulse).toHaveLength(1);
@@ -1493,31 +1504,34 @@ describe('WXG-T-1350 · T-Fix-05 提示环显式传入 snap.hintStyleTier（A/B 
             );
         const aRings = blueRings(render({ ...base, hintStyleTier: 'A' }));
         const bRings = blueRings(render({ ...base, hintStyleTier: 'B' }));
+        const trayPitch = TRAY_SLOT + TRAY_GAP;
+        const trayAWidth = fitRing(TRAY_SLOT * IDLE_HINT_STYLES.A.sizeScale, IDLE_HINT_STYLES.A.haloLineWidth, trayPitch);
+        const trayBWidth = fitRing(TRAY_SLOT * IDLE_HINT_STYLES.B.sizeScale, IDLE_HINT_STYLES.B.haloLineWidth, trayPitch);
         expect(
             aRings.some(
                 (r) =>
                     r.lineWidth === IDLE_HINT_STYLES.A.mainLineWidth &&
-                    Math.abs(r.w - TRAY_SLOT * IDLE_HINT_STYLES.A.sizeScale) < 1e-6,
+                    Math.abs(r.w - trayAWidth) < 1e-6,
             ),
         ).toBe(true);
         expect(
             aRings.some(
                 (r) =>
                     r.lineWidth === IDLE_HINT_STYLES.A.pulseLineWidth &&
-                    Math.abs(r.w - TRAY_SLOT * 1.02) < 1e-6,
+                    Math.abs(r.w - trayAWidth) < 1e-6,
             ),
         ).toBe(false);
         expect(
             bRings.some(
                 (r) =>
                     r.lineWidth === IDLE_HINT_STYLES.B.mainLineWidth &&
-                    Math.abs(r.w - TRAY_SLOT * IDLE_HINT_STYLES.B.sizeScale) < 1e-6,
+                    Math.abs(r.w - trayBWidth) < 1e-6,
             ),
         ).toBe(true);
         const pulse = bRings.filter(
             (r) =>
                 r.lineWidth === IDLE_HINT_STYLES.B.pulseLineWidth &&
-                Math.abs(r.w - TRAY_SLOT * 1.02) < 1e-6 &&
+                Math.abs(r.w - trayBWidth) < 1e-6 &&
                 Math.abs((r.alpha ?? 1) - IDLE_HINT_STYLES.B.pulseAlphaMax) < 1e-6,
         );
         expect(pulse).toHaveLength(1);

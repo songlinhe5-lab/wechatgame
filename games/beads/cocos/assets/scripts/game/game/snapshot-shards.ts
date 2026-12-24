@@ -156,7 +156,6 @@ export const FX_SHARD_FIELDS = [
     'ironFused',
     'colorWaveProgress', 'colorWaveColorIdx', 'colorCueMode', 'colorLockedMask',
     'deniedRows', 'deniedCols', 'deniedProgress', 'deniedCount',
-    'tapHintText', 'tapHintRow', 'tapHintCol', 'tapHintAnchor',
     // `[WXG-T-1151 · TODO-FLOW-05 DEC-1]` 满槽呼吸告警进度（`FeedbackFx` 计时写出 ⇒ 特效片）。
     'trayFullAlertProgress',
     // `[WXG-T-1205 · beads-flow-hint-core]` 单次定位收拢脉冲（`FeedbackFx` 计时写出 ⇒ 特效片）。

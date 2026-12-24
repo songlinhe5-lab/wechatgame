@@ -11,11 +11,13 @@
  *   已清（组员全死 ⇒ 该函数自行清锚）或从无 ⇒ ~~文案成立~~。
  *
  * **[WXG-T-1173 · K-053 划线]** 「从无/锚死 ⇒ 文案『先选一颗珠子』」腿已删：无选中改由
- *   闲置静止蓝环指路（`systems/idle-hint.ts`），这两路现应**静默**（`tapHintText` 恒空）；
+ *   闲置静止蓝环指路（`systems/idle-hint.ts`），这两路现应**静默**；
  *   用例保留不删，断言反转为「不再出文案」。
+ * **[2026-12-24 · WXG-T-1422]** 旧纯文字轻提示通道 `tapHintText` 已全链删除（快照字段同撤）
+ *   ⇒ 判据只断错珠动画（`wrongRow/wrongCol/wrongProgress`），文案维由字段不存在机械保证。
  *
- * 判据口径：事件用 snapshot 的 `wrongRow/wrongCol/wrongProgress`（表现层）+ `tapHintText`
- * （⛔ 文案必须为空）双断言 —— 「动画起了」与「文案没起」缺一即违「不给矛盾提示」。
+ * 判据口径：事件用 snapshot 的 `wrongRow/wrongCol/wrongProgress`（表现层）单断言 ——
+ * 「动画起了」缺即违「不给矛盾提示」。
  *
  * ⚠ 盘面初始**满盘**（`applyMisplacedToGrid` 装配）⇒ 无空格；空格靠 `grid.retrieve` 制造
  *   （取回一颗错位珠）。取回**锚珠本身** ⇒ 组员全死 ⇒ 锚被清 ⇒ 正是第 ③ 腿的造法。
@@ -69,7 +71,6 @@ describe('盘面已选中时点错色空格 ⇒ 错珠动画（WXG-T-241）', ()
         h.advance(FRAME);
         expect(h.game.snapshot.wrongProgress, '① 推一帧后进度 > 0（动画在推进）').toBeGreaterThan(0);
         // ⛔ 核心：⛔ 不得再给「先选一颗珠子」—— 玩家明明已选中
-        expect(s.tapHintText, '⛔ 不得给矛盾文案').toBe('');
     });
 
     it('② 从无选中 + fillable 空格 ⇒ 静默（[WXG-T-1173] 旧文案腿已删，⛔ 不再出「先选一颗」）', () => {
@@ -78,7 +79,6 @@ describe('盘面已选中时点错色空格 ⇒ 错珠动画（WXG-T-241）', ()
         h.game.tapGridCell(0, 3);
 
         const s = h.game.snapshot;
-        expect(s.tapHintText, '② 无选中 ⇒ 静默（文案腿删）').toBe('');
         expect(s.wrongRow, '② 无选中时不得播错珠动画').toBe(-1);
     });
 
@@ -95,7 +95,6 @@ describe('盘面已选中时点错色空格 ⇒ 错珠动画（WXG-T-241）', ()
         // ⚠ 判据必须用「调用 `_tryDirectFillFromBoard` **之后**」的锚状态：
         //   锚已死 ⇒ 不播错珠动画；[WXG-T-1173] 后也不再回落文案（闲置环接手）。
         //   ⛔ 若用「进来前」的锚 ⇒ 会对不存在的选中态播错珠动画。
-        expect(s.tapHintText, '③ 锚已死 ⇒ 静默（文案腿删）').toBe('');
         expect(s.wrongRow, '⛔ 锚已死不得播错珠动画').toBe(-1);
     });
 });

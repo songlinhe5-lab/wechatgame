@@ -380,11 +380,6 @@ export class FeedbackFx {
   /** `[T-244]` 某色全部珠子归位 ⇒ 锁定位图置位并按表达档起播（`pulse`/`jump` 进让位门）。 */
   markColorAligned(colorIdx: number): void { this._waveFx.markColorAligned(colorIdx); }
 
-  /** 发一次性轻提示（ux-spec §5 WXG-T-097）。 */
-  showTapHint(text: string, row: number, col: number, anchor: 'cell' | 'expand' = 'cell'): void {
-    this._powerupLocate.showTapHint(text, row, col, anchor);
-  }
-
   /** 单色提示表达档（dev / harness 切换；不影响判据，只换渲染通道）。 */
   setCue(mode: ColorCueMode): void { this._waveFx.setCue(mode); }
 
@@ -439,7 +434,6 @@ export class FeedbackFx {
     this._powerupLocate._stepPowerupFx(dt);
     this._waveFx._stepConfetti(dt);
     this._waveFx._stepColorWave(dt, solverBusy);
-    this._powerupLocate._stepTapHint(dt);
     this._powerupLocate._stepHints(dt);
     this._comboImpact._stepColorCompleteRing(dt);
     // 冲击环池 / 批量脉冲 / 邻珠涟漪 / 飘字 / 续连 / 飞钟 / 弹跳：定长标量推进，到点自清。
@@ -579,12 +573,6 @@ export class FeedbackFx {
     // [T-244] 表达档与常驻锁定态。
     s.colorCueMode = this._waveFx.colorCue;
     s.colorLockedMask = this._waveFx.colorLockMask;
-    // BD-16/BD-15 轻提示：只给文本与锚点格（无进度曲线）。
-    const th = this._powerupLocate.tapHint;
-    s.tapHintText = th ? th.text : '';
-    s.tapHintRow = th ? th.row : -1;
-    s.tapHintCol = th ? th.col : -1;
-    s.tapHintAnchor = th ? th.anchor : 'cell';
     // `[WXG-T-1151]` 满槽呼吸告警进度（非告警期恒 0 ⇒ 静态默认帧零图元）。
     s.trayFullAlertProgress = this.trayFullAlertProgress;
     // `[WXG-T-1205]` 定位脉冲（非激活期恒 -1/-1/0/0 ⇒ 静态默认帧零漂移）。

@@ -70,13 +70,8 @@ export const CONFETTI_GOLDEN_ANGLE = 137.5;
 
 /** `hint` / 引导脉冲呼吸周期（α 0.5↔1.0，600ms ≈1.67Hz，落 §3.8 ≤3Hz 红线内）。 */
 export const HINT_PULSE_MS = 600;
-/**
- * 一次性「轻提示」窗口（ux-spec §5「无效落点轻提示」行，WXG-T-097/BD-16）。
- * **不是新数值**：取 §5 表头统一红线「反馈 ≤400 ms」的上界（BD-15 扩展位占位共用同一窗口）。
- */
-export const TAP_HINT_MS = 400;
-// [WXG-T-1173 · spec §2] `TAP_HINT_NO_SELECTION_TEXT`（「先选一颗珠子」）已删：无选中点
-// 可填空格改由闲置静止蓝环指路（K-053 旧文案划线），`board-tap-router` 消费面同批清理。
+// [2026-12-24 用户反馈 #9/#10] `tapHintText` 纯文字轻提示通道全链删除（含 `TAP_HINT_MS`）；
+// 无选中 / 无效落点静默，指路改由闲置静止蓝环接手（K-053 口径延续）。
 /** 倒计时告急 α 脉冲周期（1→0.6→1，ux-spec §5 / art §7「1000/循环」）。 */
 export const DANGER_PULSE_MS = 1000;
 /**

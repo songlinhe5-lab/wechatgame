@@ -387,9 +387,6 @@ describe('E2 · 路由 5 网格带分支（input-control §2.1 5a/5b/5c）', () 
     game.tapDesign(pg.x, pg.y);
     expect(h.emitted.length).toBe(before); // S3 请求计数 = 0
     // [WXG-T-1173 · K-053 划线] BD-16 文案腿已删 ⇒ 无锚点空格静默（闲置蓝环接手指路）
-    expect(game.snapshot.tapHintText).toBe('');
-    expect(game.snapshot.tapHintRow).toBe(-1);
-    expect(game.snapshot.tapHintCol).toBe(-1);
     expect(game.selection).toBe('none');
   });
 
@@ -455,8 +452,6 @@ describe('E2 · 轻提示迁移与锚生命周期', () => {
     expect(game.tapGridCell(2, 2)).toBe(false);
     expect(h.emitted.length).toBe(before);
     // [WXG-T-1173 · K-053 划线] 旧「先选一颗珠子」断言反转为静默
-    expect(game.snapshot.tapHintText).toBe('');
-    expect(game.snapshot.tapHintRow).toBe(-1);
     // 仅 fillable 格提示（旧判据保持）：locked 格点击后 hint 锚不迁移。
     expect(game.grid.cell(0, 0)!.state).toBe('empty'); // (0,0) 本案是可填格，另造锁定格
     const locked = createBeadsHarness({
@@ -465,7 +460,6 @@ describe('E2 · 轻提示迁移与锚生命周期', () => {
       saveKey: 'wxgame.beads.test.e2-hint-bypass-locked',
     });
     expect(locked.game.tapGridCell(0, 4)).toBe(false);
-    expect(locked.game.snapshot.tapHintText).toBe(''); // 未给提示
   });
 
   it('换关清锚：board 锚在 _setupLevel 后失效（selection 回 none）', () => {

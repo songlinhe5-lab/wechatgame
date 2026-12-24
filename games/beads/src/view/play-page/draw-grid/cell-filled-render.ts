@@ -203,6 +203,6 @@ export function renderFilledCell(
     // 学徒 1 阶四角角标由宿主在本函数返回后按 `idleBoard && apprenticeRank === 1` 补发
     // （本格命令序末位，发射序不变，spec §3.1 切片 4 分工）。
     if (idleBoard) {
-        drawIdleHintRing(builder, bx, cy, snap.gridCell, palette, snap.pulseClock, snap.reduceMotion, snap.hintStyleTier);
+        drawIdleHintRing(builder, bx, cy, snap.gridCell, palette, snap.pulseClock, snap.reduceMotion, snap.hintStyleTier, snap.gridPitch);
     }
 }

@@ -7,8 +7,7 @@
 import { nineSliceFx, type RenderModelBuilder } from '@wxgame/framework';
 import { BEAD_SIZE_SMALL } from '../../config/tuning/bead-style.js';
 import { BEAD_CELL } from '../../config/tuning/board-grid.js';
-import { AD_HINT_TEXT_Y, EXPAND_BTN_GLYPH_EDGE, EXPAND_BTN_LABEL, EXPAND_BTN_LABEL_W, EXPAND_BTN_RADIUS, EXPAND_FREE_BTN_LABEL, expandButtonLayout, TRAY_COLS, TRAY_SLOT, trayLayout, trayPreviewFits } from '../../config/tuning/board-tray.js';
-import { DESIGN_W } from '../../config/tuning/layout.js';
+import { EXPAND_BTN_DECK_CY_OFFSET, EXPAND_BTN_GLYPH_EDGE, EXPAND_BTN_LABEL, EXPAND_BTN_RADIUS, EXPAND_BTN_TEXT_INK_DY, EXPAND_FREE_BTN_LABEL, expandButtonLayout, TRAY_COLS, TRAY_GAP, TRAY_SLOT, trayLayout, trayPreviewFits } from '../../config/tuning/board-tray.js';
 import { UI_CONTAINER } from '../../config/tuning/menu-shop-cat.js';
 import { MENU_TEXTURES } from '../../config/tuning/menu-textures.js';
 import { SELECT_LIFT_ANGLE, SELECT_LIFT_PX } from '../../config/tuning/motion-feedback.js';
@@ -24,8 +23,9 @@ import { SELECTED_SHADOW_ALPHA, drawEmptySocket, drawFilledBead, drawSocketTintB
 import { menuBitmapReady } from '../meta-widgets.js';
 import { BEAD_SHADOW_HEX, EXPAND_BTN_TEXT, TRAY_DOT_INK, withAlpha, type BeadInks, type BeadsPalette } from '../palette.js';
 import { groupLandDropDy, groupLandOffsetMs, groupLandPerBeadMs, liftEase, trayExpandDisplayHeight, trayExpandRowAlpha } from '../scene-vfx.js';
-import { UI_FONT, bodyFont } from '../ui-theme.js';
+import { UI_FONT } from '../ui-theme.js';
 import { drawButton, drawDashedRect } from '../ui-widgets.js';
+import { estimateLabelWidth } from '../wood-controls.js';
 import { breathe, drawIdleHintRing, drawLiftShadowOn, drawWoodFrame9s, flightIndexForTray, flightPopScratch, hintAlpha } from './shared.js';
 
 function idleRingForTray(snap: BeadsSnapshot, slot: number): boolean {
@@ -511,7 +511,7 @@ export function drawTray(
         // [WXG-T-1173 · spec §3.5] 档① 代表 = 该色**组首槽**（有珠槽）⇒ [2026-12-20] 双档 A/B 闲置提示环，
         // 层序与引导环同位（珠与坑沿之上）。空槽分支不画：pick 只会指向持有珠的槽。
         if (idleTray) {
-            drawIdleHintRing(builder, cx, cy, TRAY_SLOT, palette, snap.pulseClock, snap.reduceMotion, snap.hintStyleTier);
+            drawIdleHintRing(builder, cx, cy, TRAY_SLOT, palette, snap.pulseClock, snap.reduceMotion, snap.hintStyleTier, TRAY_SLOT + TRAY_GAP);
         }
         // [WXG-T-1146 §3.3] 可直清色的组首槽右上角暖白微光点（此刻点击即可落位清槽）；
         // 画在 rim / 珠之上（容器 Graphics 通道），相位未到（`tlHidden`）的珠不提前亮徽标。
@@ -610,9 +610,11 @@ export function drawTray(
 }
 
 /**
- * `btn_expand`（§1.3 / §3.4 v1.20）：带下沿居底的 132×48 木钮（[EP12] T4）+ ▶ 12px +
+ * `btn_expand`（§1.3 / §3.4 v1.20）：带下沿居底的 132×48 木钮（[EP12] T4）+ 32px 广告图标 +
  * 「扩展」28px 暖白字（wood_text），右上角常驻 `ad_badge`（`AD_PLACEMENTS` 四位之一）。
  *
+ * [2026-12-24 用户反馈 #3/#11/#12] 文字/图标对木钮**台面中心**（`EXPAND_BTN_DECK_CY_OFFSET`），
+ * 图标 24→32，字宽估出（⛔ 硬编），整组居中。
  * 命中框 = 132×**88**（`accessibility C1`「视觉不变、热区扩大」），与渲染同源
  * `expandButtonLayout()` ⇒ 不存在「画出的框 ≠ 点击落点」漂移（WXG-T-062 判例）。
  * 零 wx API、零解锁行为（`powerups §2.6` 布局 A）。
@@ -628,6 +630,8 @@ export function drawExpandButton(
     const btn = expandButtonLayout();
     const btnBottom = btn.bottom;
     const cy = btnBottom + btn.h / 2;
+    const deckCy = cy + EXPAND_BTN_DECK_CY_OFFSET;
+    const textCy = deckCy - EXPAND_BTN_TEXT_INK_DY;
     // 方案 D：压在底槽外框下沿，优先使用通用木钮 9-slice 纹理，左置广告图标 + 右置「扩展」。
     if (menuBitmapReady(MENU_TEXTURES.btnConfirm9s)) {
         builder.blit(MENU_TEXTURES.btnConfirm9s, btn.x - 2, btnBottom - 2, btn.w + 4, btn.h + 4, {
@@ -639,8 +643,8 @@ export function drawExpandButton(
 
     const free = snap.trayExpandFree;
     if (free) {
-        // 限免直开（无广告位首档 12 → 24）：「限免」两字在按钮内上下左右居中，并加深色字影提辨识度。
-        builder.text(btn.x + btn.w / 2, cy, EXPAND_FREE_BTN_LABEL, {
+        // 限免直开（无广告位首档 12 → 24）：「限免」两字在木钮台面光学居中，并加深色字影提辨识度。
+        builder.text(btn.x + btn.w / 2, textCy, EXPAND_FREE_BTN_LABEL, {
             fill: WOOD_CONTROL_INK.confirmText,
             font: UI_FONT.sub,
             align: 'center',
@@ -653,21 +657,22 @@ export function drawExpandButton(
             },
         });
     } else {
-        const iconSize = 24;
+        const iconSize = 32;
         const iconGap = 8;
-        const groupW = iconSize + iconGap + EXPAND_BTN_LABEL_W;
+        const labelW = estimateLabelWidth(EXPAND_BTN_LABEL, UI_FONT.sub);
+        const groupW = iconSize + iconGap + labelW;
         const startX = btn.x + (btn.w - groupW) / 2;
         if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.adIcon)) {
-            builder.blit(DIALOG_CONTENT_TEXTURES.adIcon, startX, cy - iconSize / 2, iconSize, iconSize);
+            builder.blit(DIALOG_CONTENT_TEXTURES.adIcon, startX, deckCy - iconSize / 2, iconSize, iconSize);
         } else {
             const gx = startX + iconSize / 2;
             const edge = EXPAND_BTN_GLYPH_EDGE;
             builder.polygon(
-                [gx - edge / 2, cy - edge / 2, gx - edge / 2, cy + edge / 2, gx + edge / 2, cy],
+                [gx - edge / 2, deckCy - edge / 2, gx - edge / 2, deckCy + edge / 2, gx + edge / 2, deckCy],
                 { fill: EXPAND_BTN_TEXT },
             );
         }
-        builder.text(startX + iconSize + iconGap, cy, EXPAND_BTN_LABEL, {
+        builder.text(startX + iconSize + iconGap, textCy, EXPAND_BTN_LABEL, {
             fill: WOOD_CONTROL_INK.confirmText,
             font: UI_FONT.sub,
             align: 'left',
@@ -678,16 +683,6 @@ export function drawExpandButton(
                 offsetY: -2,
                 blur: 2,
             },
-        });
-    }
-
-    // BD-15（WXG-T-097）占位轻提示：同一轻提示通道，落在按钮正下方的空白带隙。
-    if (snap.tapHintText && snap.tapHintAnchor === 'expand') {
-        builder.text(DESIGN_W / 2, AD_HINT_TEXT_Y, snap.tapHintText, {
-            fill: withAlpha(palette.text, 0.9),
-            font: bodyFont(snap.largeText, 'sub'),
-            align: 'center',
-            baseline: 'middle',
         });
     }
 }

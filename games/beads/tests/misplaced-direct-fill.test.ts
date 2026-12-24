@@ -57,7 +57,6 @@ describe('WXG-T-162 · board 锚直填（任意距离）', () => {
     h.game.selectBoardBead(1, 2);
     const p = gridPoint(h.game, 4, 4); // (4,4) 底 2，距锚切比 3 >2（旧超距拒已废）
     expect(h.game.tapDesign(p.x, p.y)).toBe(true);
-    expect(h.game.snapshot.tapHintText ?? '').toBe(''); // 不弹提示
     expect(h.game.grid.cell(4, 4)!.beadColorIdx).toBe(2); // 被点格
     expect(h.game.grid.cell(3, 4)!.beadColorIdx).toBe(2); // 连片追加格
     expect(h.game.grid.cell(1, 2)!.state).toBe('empty'); // 两颗组员均消耗

@@ -559,19 +559,19 @@ describe('WXG-T-1247 T-Fix-04② · play 页 adIcon 广告标双腿（WXG-T-1261
   }
   /** 免费次数全耗尽 ⇒ 三卡全落豆价档；`trayCanExpand: false` 摘除 `btn_expand` 视频位。 */
   const PRICE_TIER = { powerupFreeUses: { windowRestore: 0, randomRestore: 0, trayRestore: 0 }, trayCanExpand: false };
-  // 方案 D 实测档：btn_expand 左置广告指示 `iconSize = 24`（play-page 木钮腿）；
+  // 方案 D 实测档：btn_expand 左置广告指示 `iconSize = 32`（play-page 木钮腿；#12 放大）；
   // 道具卡角标 `badgeSize = POWERUP_BADGE_SIZE + 2 = 30`（位图腿 blit / 缺图腿矢量同尺寸）。
-  const EXPAND_ICON = 24;
+  const EXPAND_ICON = 32;
   const CARD_BADGE = POWERUP_BADGE_SIZE + 2;
 
-  it('真腿：btn_expand adIcon blit 24²，免费卡零 adIcon（数字角标腿）', () => {
+  it('真腿：btn_expand adIcon blit 32²，免费卡零 adIcon（数字角标腿）', () => {
     const h = playHarness('wxgame.beads.test.dcp-play-ad-true');
     setMenuBitmapResolver(() => true);
     const icon = blits(render(h), DIALOG_CONTENT_TEXTURES.adIcon);
     expect(icon.length, '真腿 btn_expand adIcon blit ≥1').toBeGreaterThanOrEqual(1);
     for (const c of icon) {
-      expect(c.w, 'adIcon 宽 = 24').toBe(EXPAND_ICON);
-      expect(c.h, 'adIcon 高 = 24').toBe(EXPAND_ICON);
+      expect(c.w, 'adIcon 宽 = 32').toBe(EXPAND_ICON);
+      expect(c.h, 'adIcon 高 = 32').toBe(EXPAND_ICON);
     }
   });
 
