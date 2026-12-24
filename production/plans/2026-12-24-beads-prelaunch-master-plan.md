@@ -1,8 +1,8 @@
 # 《千面拼豆》一期上线前总控计划（2026-12-24 · 选项 A 双轨全速）
 
 - **日期**：2026-12-24 ｜ **拍板策略**：选项 A（USER 行政/云/真机并行 + 仓内双零交集修复包）
-- **基线提交**：`60e18597c6e26ebdd820b526d895efa04d2c99ff`（`v1.0.313` release 引擎分离包已真构建）
-- **包体实测（`check:size`）**：主包 **`3519.7 KB / 4096 KB`**（余量 **`576.3 KB`**）｜分包 `textures` `1576.3 KB` + `audio` `1407.7 KB` = `2984.0 KB`｜总包 **`6503.7 KB / 20480 KB`**｜云网关 `29.4 KB`｜`preflight:wechat --strict --scheme-a --check-dist` `7/7 PASS`
+- **基线提交**：`bf282574b`（`WXG-T-1416` `ca001fdc8` / `WXG-T-1417` `bf282574b` 已合入；历史基线 `60e18597c` = `v1.0.313` 旧包）
+- **包体实测（`check:size`，2026-12-24 RC2 `v1.0.315`）**：主包 **`3521.9 KB / 4096 KB`**（余量 **`574.1 KB`**）｜分包 `textures` `1576.3 KB` + `audio` `1407.7 KB` = `2984.0 KB`｜总包 **`6505.9 KB / 20480 KB`**｜云网关 `29.4 KB`｜`preflight:wechat --strict --scheme-a --check-dist` `7/7 PASS`｜`cli preview` TOTAL `6,595,986 B` / main `3,541,036 B`｜预览码 `temp/wxg-t-1418-rc2-preview-qr.png`
 - **当前判定**：综合就绪分 **`76.1 / 100`** ｜ 发布判定 **`NO-GO`**（解决 P0 项后可达 88–92 分 GO 线）
 - **关联任务**：新建并行包 **`WXG-T-1416`**（动效 P0/P1 E1–E4）/ **`WXG-T-1417`**（内容品控与 A00 顺滑 D1–D2）；既有 **`WXG-T-1270`**（总控路线图）/ **`WXG-T-1339`**（RC 真机总卡）/ **`WXG-T-1363`**（v4.6 真机总卡）/ **`WXG-T-1364`**（V4-06 云回灌修复待重测）
 
@@ -44,21 +44,21 @@
 - [ ] **B4. 免费环境到期切换**〔P0 · 上线前 ≥7 天〕核对 `cloud1-…5817` 15 天到期规则，上线前 ≥7 天切 **19.9 元/月基础包**。
 
 ### Track C · 双真机总卡首测（USER + QA · 1–2 天内）
-> 预览码已就绪：`temp/wxg-t-1339-rc-preview-qr-20261224.png`（`v1.0.313`）。
+> 预览码已就绪：`temp/wxg-t-1418-rc2-preview-qr.png`（`v1.0.315` RC2，2026-12-24 实测；旧 `temp/wxg-t-1339-rc-preview-qr-20261224.png` `v1.0.313` 留档）。
 - [ ] **C1. 跑通 RC 总卡 `RC-01..RC-10`**〔P0 · ~30 min〕按 `production/qa/beads/device/phase1-rc-master-acceptance.md` 实测双分包、咪豆、装扮、动效、小喇叭外放（含 `WXG-T-1185/1188`）、好友榜（`TODO-SOC-06`）、云闭环+`msgSecCheck`（`WCA-03`）、方案 A 零广告无 `D-100` 噪音、大盘帧率 `ShellPerfProbe`（补齐 6 屏真机美术走查与 D1/D2）。
 - [ ] **C2. 跑通 v4.6 总卡 `V4-01..V4-13`**〔P0 · ~25 min〕按 `production/qa/beads/device/v4.6-progression-wave-device-acceptance.md` 重点复测 **`V4-06`（`WXG-T-1364`）**、无云档新号 `V4-01..V4-05`、4 页签/白黑珠对比、3 条 v4.6 新音效。
 
 ### Track D · 功能缺口、内容品控与数值平衡
-- [ ] **D1. 内容品控与合规尾项（`WXG-T-1417`）**〔P1 · `S`〕修 A05 双「瓢虫」、A17 双「陀螺」；收口 `R-05` `L00088` 教堂改「彩窗钟楼」去十字架；修 `systems-index.md` 2 处滞后文档表述。
-- [ ] **D2. A00「初见集」顺滑排期（`WXG-T-1417`）**〔P1 · `S`〕将 `mandala.json` 顺序调整为 `L00004`（198 豆/T0）↔ `L00003`（332 豆/T1），使 A00 档位严格单调 `[0,0,0,1,1,1,1,1,1]`。
+- [x] **D1. 内容品控与合规尾项（`WXG-T-1417`）**〔P1 · `S`〕修 A05 双「瓢虫」、A17 双「陀螺」；收口 `R-05` `L00088` 教堂改「彩窗钟楼」去十字架；修 `systems-index.md` 2 处滞后文档表述。（已闭合并入 `bf282574b`）
+- [x] **D2. A00「初见集」顺滑排期（`WXG-T-1417`）**〔P1 · `S`〕将 `mandala.json` 顺序调整为 `L00004`（198 豆/T0）↔ `L00003`（332 豆/T1），使 A00 档位严格单调 `[0,0,0,1,1,1,1,1,1]`。（三源同换已闭合并入 `bf282574b`）
 - [ ] **D3. 外部玩家真机 `t_act` 采样与 `LV-04` 校准**〔P1 · `M`〕采集 ≥3–5 名外部体验玩家首通样本填入 `production/qa/beads/timing-samples.jsonl`（现 0 条 `source:'device'`），评估方案 A 12 槽下 T2/T3 超时率与 3★ 可达性、Lv3/Lv4 连击窗口。
 - [ ] **D4. 86 关 `refined` 豆面目检转 `confirmed`**〔P1–P2 · `M`〕优先 A07–A10，其余可随 1.0.x 推进。
 
 ### Track E · 特效与动效 P0/P1 必修（`WXG-T-1416`）
-- [ ] **E1. Cocos `cc.Label` 8px 分桶+节点缩放**〔P0〕消除弹窗 Q 弹与连击飘字逐帧 TTF 重光栅化。
-- [ ] **E2. 生产 tint 臂缩放对齐**〔P1〕`drawTray` `tlScale` 与 `isWave` 同步写 `scaleX/scaleY`。
-- [ ] **E3. 热路径每帧堆分配清理**〔P1〕`drawLiftBeadShadow`、`drawConfetti`、`drawFinishContent`、`drawTray`/`drawGrid`/`drawPowerupBand` 复用缓冲并严格复位。
-- [ ] **E4. `reduceMotion` 惯性守卫 + 匠艺 UUID 回填 + 规格同步**〔P1〕`endGesture` 判 `reduceMotion`、`drawOpeningTag` 末尾柔淡出、回填 4 款匠艺 8 枚真实 `.meta` UUID、更新 `ux-spec §5` 与 `assets-spec §1.6.8`。
+- [x] **E1. Cocos `cc.Label` 8px 分桶+节点缩放**〔P0〕消除弹窗 Q 弹与连击飘字逐帧 TTF 重光栅化。（已闭合并入 `ca001fdc8`）
+- [x] **E2. 生产 tint 臂缩放对齐**〔P1〕`drawTray` `tlScale` 与 `isWave` 同步写 `scaleX/scaleY`。（已闭合并入 `ca001fdc8`）
+- [x] **E3. 热路径每帧堆分配清理**〔P1〕`drawLiftBeadShadow`、`drawConfetti`、`drawFinishContent`、`drawTray`/`drawGrid`/`drawPowerupBand` 复用缓冲并严格复位。（已闭合并入 `ca001fdc8`）
+- [x] **E4. `reduceMotion` 惯性守卫 + 匠艺 UUID 回填 + 规格同步**〔P1〕`endGesture` 判 `reduceMotion`、`drawOpeningTag` 末尾柔淡出、回填 4 款匠艺 8 枚真实 `.meta` UUID、更新 `ux-spec §5` 与 `assets-spec §1.6.8`。（已闭合并入 `ca001fdc8`）
 
 ### Track F · 最终封版、复测与提审
 - [ ] **F1. 集中修复回归 + 终版构建**〔P0〕合并 C/D/E → `verify` 28/28 + `preflight --strict --scheme-a --check-dist` 7/7 → 非沙箱 `build:cocos` 核主包 ≤4096 KB。

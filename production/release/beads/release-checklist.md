@@ -2,10 +2,10 @@
 
 > ⚠ 称名沿革：本清单 2026-10 创建至 2026-11-05 期间标题为「拼豆小铺」；因该名称在微信注册页被判重 ⇒ 改名「千面拼豆」（裁定正本 `menu-architecture.md §10.6`，工单 WXG-T-584）。正文内历史读数仍按当时旧名书写，⛔ 不追改（K-053）。
 
-- 版本：**v1.19** · 2026-12-19（v1.19 = **P4-B（WXG-T-1338）发布基线刷新**：2026-12-19 现包实测主包 3165.4 KB / 总包 6132.1 KB、正式 AppID / 插件 / 云开发 / VPS 上传全通、§6.1 结案、判定保持 `NO-GO`；v1.18 = 改名「千面拼豆」三腿同步已闭；v1.17 = 引擎分离定为 beads 发布档；历史沿革见 §9）
+- 版本：**v1.20** · 2026-12-24（v1.20 = **WXG-T-1418 RC2 封版基线刷新**：2026-12-24 实测主包 3521.9 KB / 总包 6505.9 KB、`WXG-T-1416`（`ca001fdc8`）/`WXG-T-1417`（`bf282574b`）已合入、`verify` 28/28，判定保持 `NO-GO`；v1.19 = P4-B（WXG-T-1338）发布基线刷新；v1.18 = 改名「千面拼豆」三腿同步已闭；v1.17 = 引擎分离定为 beads 发布档；历史沿革见 §9）
 - 适用发布类型：**首次提审发布（首发）**；后续热修沿用 `production/release/rollback.md §5` 简化流程
 - 模板来源：`production/release/release-checklist.md`（breakout 版，六阶段 + 门控结构沿用）
-- 状态：**待执行**（P4 文档批已刷新至 v1.19；真机 RC 终验与提审未开）
+- 状态：**待执行**（v1.20 文档批已刷新；真机 RC 终验与提审未开）
 
 ---
 
@@ -14,7 +14,7 @@
 > 1. **平台红线 ≠ 内部目标，且两条已合流**：红线 = 微信主包 ≤ **4096 KB**、主包+分包 ≤ **20480 KB**（现行有效 = **体积扩展资质未开通**那一档，用户 2026-10-10 裁「暂不开通」⇒ ADR-0031 §1.3；开通后才是 30720 KB。数值以[微信官方分包文档](https://developers.weixin.qq.com/minigame/dev/guide/base-ability/sub-packages.html)为准，上传前复核）；主包**内部目标 = 4096 KB**（`systems-index §3.9` **v1.51**，用户 2026-09-23 裁「上限增加到 4 MB」⇒ 与红线合流，**缓冲消失**）。
 >    ✅ **已重算（v1.1 · WXG-T-294）**：本清单初稿建在「内部目标 2000 KB」上，因此当时得出「主包越线 ⇒ 需 USER 豁免」；按现值该结论**已不成立**（实测见 §1.2），旧论证在本节与 §7/§8 以划线/注记留档，⛔ 不静默删（K-053）。
 >    ⚠ 合流的代价：从此**任何主包增量都直接吃红线余量**（23:29 现包 3201.0 KB ⇒ 现余 **895.0 KB**），§8 选型不再是「为达标」而是「为余量与首屏下载」。
-> 2. **当前判定 `NO-GO`**（2026-12-19 v1.19 重列：真机 RC 终验未执行 / 软著与备案未闭 / 合规 P0·P1 未清零 / 隐私指引未提审；现行未闭项见 §7 顶部）：下为 v1.1 时点条目，多数已收口，仅作史证（K-053）：① 真机走查未执行（`production/qa/beads/device-walkthrough.md` 全部 `—`，含位图腿的**屏幕层序**复验）；② ~~版本号三处漂移未闭合~~ ⇒ **已收口（2026-10-29 · WXG-T-506）**：`package.json` **1.0.9** 已入库、产物 `version_label` = **v1.0.9** 且「演示版」0 次；仅剩「微信后台版本号」在首次 `cli upload` 时填当次 build 号（不阻塞仓内）；③ 音频（X-01）与激励视频（X-07）的首发处理未定；④ ~~§8 选型未拍板~~ ⇒ 已拍板 = **B′，待落码实施** ；⑤ `check:size` 产物为**本地 release 构建**，`cli preview` 已跑通（IDE 登录态，不需密钥），`cli upload` 仍待上传密钥 + IP 白名单。
+> 2. **当前判定 `NO-GO`**（2026-12-24 v1.20 重列：真机 RC 终验未执行 / 软著与备案未闭 / 合规 P0·P1 未清零 / 隐私指引未提审；现行未闭项见 §7 顶部）：下为 v1.1 时点条目，多数已收口，仅作史证（K-053）：① 真机走查未执行（`production/qa/beads/device-walkthrough.md` 全部 `—`，含位图腿的**屏幕层序**复验）；② ~~版本号三处漂移未闭合~~ ⇒ **已收口（2026-10-29 · WXG-T-506）**：`package.json` **1.0.9** 已入库、产物 `version_label` = **v1.0.9** 且「演示版」0 次；仅剩「微信后台版本号」在首次 `cli upload` 时填当次 build 号（不阻塞仓内）；③ 音频（X-01）与激励视频（X-07）的首发处理未定；④ ~~§8 选型未拍板~~ ⇒ 已拍板 = **B′，待落码实施** ；⑤ `check:size` 产物为**本地 release 构建**，`cli preview` 已跑通（IDE 登录态，不需密钥），`cli upload` 仍待上传密钥 + IP 白名单。
 > 3. 官方审核规则、类目、资质一律「以官方入口为准」，本清单不编造审核细节。
 
 ---
@@ -31,15 +31,29 @@
 
 | ☐ | 检查项 | 判据 | 负责人 | 现状 / 证据 |
 |---|---|---|---|---|
-| ☐ | 🚦 版本号三处一致 | `games/beads/package.json`、游戏内 `version_label`、微信后台版本号按 `version-strategy.md` 对齐 | OPS | **机制已立（WXG-T-468，USER 2026-10-28 裁定：首发 = `1.0.x`、x = build 号、生成最终产物时递增）**：`build-cocos.mjs` 版本腿在 release 构建时递增 `package.json`（真源）并给产物 `version_label` 打实际 build 号（源码恒显基线 `v1.0.0`）；**现值 `1.0.19`（2026-10-31 11:1x release 构建，WXG-T-522）**。**现值订正（2026-11-05）**= **`1.0.34`**（WXG-T-584 ③a 顶板 logo 换代后的 release 重建；上一档 1.0.33 = T-583定档未构建）。**「演示版」字样 = 分环境（USER 2026-10-28 裁 C，WXG-T-473 已落码）**：源码基线/harness/金样本恒显 `· 演示版`，**发布产物由版本腿连同后缀剥掉**（`tools/scripts/lib/version-label.mjs::stampReleaseLabel`，判别测试 `version-label.test.mjs` 进根 `test` 步）。✅ **2026-10-29 复证（T-506 + T-508 + T-510）**：新包 `cocos/build/wechatgame/assets/main/index.js` = **v1.0.15**、全文「演示版」**0 次**（产物 mtime 10-29 23:03）⇒ 剥后缀与打号腿成立。⚠ 仅剩：微信后台版本号 = 首次 `cli upload` 时填当次 build 号。**2026-12-19 现值（v1.19）**：工作树 `games/beads/package.json` = **1.0.295**（Q4=甲 / K-243 不改；提审前以最新 release 产物 `version_label` 为准，三处对齐判据不变） |
+| ☐ | 🚦 版本号三处一致 | `games/beads/package.json`、游戏内 `version_label`、微信后台版本号按 `version-strategy.md` 对齐 | OPS | **机制已立（WXG-T-468，USER 2026-10-28 裁定：首发 = `1.0.x`、x = build 号、生成最终产物时递增）**：`build-cocos.mjs` 版本腿在 release 构建时递增 `package.json`（真源）并给产物 `version_label` 打实际 build 号（源码恒显基线 `v1.0.0`）；**现值 `1.0.19`（2026-10-31 11:1x release 构建，WXG-T-522）**。**现值订正（2026-11-05）**= **`1.0.34`**（WXG-T-584 ③a 顶板 logo 换代后的 release 重建；上一档 1.0.33 = T-583定档未构建）。**「演示版」字样 = 分环境（USER 2026-10-28 裁 C，WXG-T-473 已落码）**：源码基线/harness/金样本恒显 `· 演示版`，**发布产物由版本腿连同后缀剥掉**（`tools/scripts/lib/version-label.mjs::stampReleaseLabel`，判别测试 `version-label.test.mjs` 进根 `test` 步）。✅ **2026-10-29 复证（T-506 + T-508 + T-510）**：新包 `cocos/build/wechatgame/assets/main/index.js` = **v1.0.15**、全文「演示版」**0 次**（产物 mtime 10-29 23:03）⇒ 剥后缀与打号腿成立。⚠ 仅剩：微信后台版本号 = 首次 `cli upload` 时填当次 build 号。**2026-12-19 现值（v1.19）**：工作树 `games/beads/package.json` = **1.0.295**（Q4=甲 / K-243 不改；提审前以最新 release 产物 `version_label` 为准，三处对齐判据不变） **2026-12-24 现值（v1.20）**：`games/beads/package.json` = **1.0.315**，本次 RC2 release 构建产物 `assets/main/index.js` `version_label` = **v1.0.315** 且「演示版」0 次（仓内两处一致；微信后台版本号待首次 `cli upload` 填当次 build 号） |
 | ☐ | 发布范围冻结 | 关卡池、皮肤池、风格池以 `systems-index §3` 为准；未出池项（EP11 P-1…P-4）不混入 | DES + OPS | |
 | ☐ | 🚦 漂移登记已闭合或豁免 | `systems-index` 漂移登记 + 本节已知漂移逐条有结论 | ENG + DES | |
 | ☐ | 调试入口不进线上 | `studio=` 启动参数（beads-studio 导入，http 局域网）、`debugInfo` 覆层、`qa-probe` 不在提审包里可达 | ENG + QA | `BeadsBootstrap.ts` 只认 launch query `studio=` ⇒ 普通入口不可达；仍需在提审包上实测设置页无「导入」钮 |
 | ☐ | 变更日志 | 新建 beads 段（Keep a Changelog，含「存档兼容性」强制段） | OPS | ✅ 2026-12-19 已建 `production/release/beads/changelog.md`（`[1.0.0-rc]` 首发） |
 
-### 1.2 包体预算（**v1.19 对齐：2026-12-19 现包实测**，产物 `cocos/build/wechatgame`；下表为现役基线，旧 v1.6 表按 K-053 留档）
+### 1.2 包体预算（**v1.20 对齐：2026-12-24 现包实测**，产物 `cocos/build/wechatgame`；下表为现役基线，旧 v1.19 / v1.6 表按 K-053 留档）
 
-**2026-12-19 实测（P4-B / WXG-T-1338，主包 135 文件）**：
+**2026-12-24 实测（WXG-T-1418 / RC2 `v1.0.315`，主包 135 文件）**：
+
+| 项 | 实测 | 判据 / 余量 |
+|---|---|---|
+| 主包 | **3521.9 KB**（135 文件） | ≤ 4096 KB ⇒ 余量 **574.1 KB** ✅ |
+| `subpackages/textures` | 1576.3 KB（190 文件） | 分包（计入总包） |
+| `subpackages/audio` | 1407.7 KB（4 文件） | 分包（B′ 已落码；计入总包） |
+| 分包合计 | **2984.0 KB** | — |
+| 总包 | **6505.9 KB / 20480 KB** | ✅ 余量 ≈ 13.6 MB |
+| `check:assets` | 95 件 / 2060.8 KB | 孤儿 0 / 断链 0 / 死登记 0 ✅ |
+| 平台 `cli preview` 读数 | TOTAL **6,595,986 B** / main **3,541,036 B** / textures **1,613,621 B** / audio **1,441,329 B** | 平台口径（含引擎插件首包），main < 4096 KB ✅ |
+
+> ⛔ 旧表（v1.19 · 2026-12-19 实测，主包 3165.4 KB / 总包 6132.1 KB）仅留史证（K-053），不作现役基线：
+
+**旧 v1.19 实测（P4-B / WXG-T-1338，主包 135 文件）**：
 
 | 项 | 实测 | 判据 / 余量 |
 |---|---|---|
@@ -69,8 +83,8 @@
 
 | ☐ | 检查项 | 判据 | 负责人 |
 |---|---|---|---|
-| ☐ | 🚦 红线 | 主包 ≤ 4096 KB（✅ 现 3165.4） | ENG + OPS |
-| ☐ | 🚦 总包 | 主包+分包 ≤ **20480 KB**（体积扩展资质未开通档；✅ 现 6132.1，含 textures + audio 两分包） | ENG + OPS |
+| ☐ | 🚦 红线 | 主包 ≤ 4096 KB（✅ 现 3521.9） | ENG + OPS |
+| ☐ | 🚦 总包 | 主包+分包 ≤ **20480 KB**（体积扩展资质未开通档；✅ 现 6505.9，含 textures + audio 两分包） | ENG + OPS |
 | ☐ | 🚦 内部目标 | ~~主包 ≤ 2000 KB，或 USER 书面豁免~~ ⇒ **现值 = 4096 KB（§3.9 v1.51）且已达标**；豁免口子仅在后续增量顶到接近红线时重启用（预留：三态徽标位图、boss 缩略×9≈274 KB、后续 BGM 曲目） | ENG + USER |
 | ☐ | 🚦 守卫有牙 | `check:size` 本机实跑非 SKIP，且产物为 release（若报「疑似 debug」先重建再测）；本行 = `control-manifest §19` 前置 1（判例 K-089） | ENG |
 | ☐ | 位图上屏证据 | 静态位图腿需**屏幕层证据**（不是「日志无 warn + 命令已发」）+ `check:cocos-mask` 绿；本行 = `§19` 前置 2（判例 WXG-T-271） | QA + ART |
@@ -82,7 +96,7 @@
 
 | ☐ | 检查项 | 判据 | 现状 |
 |---|---|---|---|
-| ☐ | 🚦 `pnpm run verify` | 27/27 PASS | ✅ 2026-12-19 实测（历史 P3 批 22/22 留档） |
+| ☐ | 🚦 `pnpm run verify` | 28/28 PASS | ✅ 2026-12-24 实测（`PASS 28｜WARN 0｜SKIP 0｜FAIL 0`；沙箱内 `selftest:fast` 写临时文件被拒、非沙箱补跑 28/28；历史 2026-12-19 27/27 / P3 批 22/22 留档） |
 | ☐ | 🚦 AppID | profile / 工程 / 产物一致 = 正式 AppID `wxc4****c916`（脱敏；原值只住本机） | ✅ **2026-12-19**：正式 AppID 已就位（`preflight --strict --scheme-a` 的 `appid` PASS，步骤见 `launch-prerequisites.md §1.1`）。**史证（2026-11-05）**：旧测试号 `wx8cf9f756e5390749` 无插件管理、不能提审/发布；`wx63c62151a1c0cf3b` 为误开父目录生成，开发者工具只打开 `build/wechatgame/` |
 | ☐ | 🚦 Cocos 引擎插件 | 微信公众平台 → 设置 → 第三方设置 → 插件管理已添加「Cocos 引擎」官方插件；provider 与产物 `game.json` 的 `plugins.cocos.provider` 一致（⛔ 该值不入仓） | ✅ **2026-12-13** USER 已授权「Cocos 引擎」插件；**2026-12-19** 上传/预览链路已通（`preflight --strict --scheme-a` 全 PASS）。**史证（2026-11-05）**：曾两次 `cli preview` 报 `code 10 / 80082 ... permission deny`（测试号无插件管理），已随正式号与授权收口 |
 | ☐ | 微信开发者工具 | 已装、已登录有开发权限的微信号；上传密钥 + IP 白名单（**仅 `upload` 需要**） | ✅ 2026-10-19 实测：`cli islogin` 返回 `{"login":true}`；`cli preview` 跑通并出二维码（包 3.1 MB）⇒ **预览腿不需密钥/白名单**，原写「登录/密钥待 USER 确认」只对 upload 成立 | ENG + OPS |
@@ -183,11 +197,12 @@
 
 **进入提审的硬门控（全绿才 go）**：§1.1 版本一致 · §1.2 主包红线 + 总包红线 + 守卫有牙（内部目标已与红线合流 ⇒ 现为同一条；若后续增量顶线才需 USER 书面豁免）· §1.3 工具与 AppID · §3 冒烟/存档/真机覆盖/输入 P0 · §4 主体类目。
 
-**当前判定：`NO-GO`**（2026-12-19 v1.19 重列，K-035 不假绿）
-- 真机 RC 终验未执行：`production/qa/beads/device` 的 `RC-01..RC-10` P0 未全 PASS；
+**当前判定：`NO-GO`**（2026-12-24 v1.20 重列，K-035 不假绿）
+- 真机 RC 终验未执行：`production/qa/beads/device` 的 `RC-01..RC-10` P0 未全 PASS；v4.6 总卡 `V4-01..V4-13` 未全 PASS；
 - 软著（`千面拼豆游戏软件 V1.0`）+ ICP / 小游戏备案 + 主体认证未闭；
 - 合规 P0 / P1 未清零（归 `P4-A`）；
-- 《用户隐私保护指引》未填报未提审（底稿 `production/release/beads/privacy-guide-draft.md`）；自审自查报告打印前须按最新 `package.json` 现值覆写版本号。
+- 《用户隐私保护指引》未填报未提审（底稿 `production/release/beads/privacy-guide-draft.md`）；自审自查报告已按 RC2 `v1.0.315` 覆写版本号，打印签署前仍以最新 `package.json` 现值为准。
+- **已合入（2026-12-24）**：`WXG-T-1416`（动效与渲染热路径 P0/P1，`ca001fdc8`）与 `WXG-T-1417`（内容品控、重名合规 `R-05` 与 A00 首章顺滑，`bf282574b`）均已盲审闭合、合入 RC2 `v1.0.315` 构建；`verify` 28/28、`preflight:wechat --strict --scheme-a --check-dist` 7/7 PASS；主包 3521.9 KB / 总包 6505.9 KB。
 - **已收口（2026-12-19）**：正式 AppID `wxc4****c916`、Cocos 引擎插件授权、上传密钥 + VPS 固定 IP 白名单、云开发 `clou****5817` 均已就位；`preflight:wechat --strict --scheme-a` 全 PASS（方案 A 无广告首发显式放行）；包体主包 3165.4 KB / 总包 6132.1 KB 均在红线内；B′ 已落码（`subpackages/audio`）；`changelog.md` / `rollback-plan.md` 已备。
 
 **旧阻塞清单（v1.1 时点，按 K-053 留档，多数已收口）**：
@@ -292,3 +307,4 @@
 | **v1.16** | 2026-10-31 | **1.0.19 包产出（WXG-T-522）**：橱窗整窗换 **qwen-image-3.0 i2i 2× 新稿**（1088×1742，壁龛+圆台+灯位；去光后 32 色 188.4 KB，旧 1188×1892/102.9 KB）+ 箭头整枚切图 + 两张大关作品归一化（30.4→9.4、84.3→16.9 KB）；release 构建 → **1.0.19**；主包 **3986.6 KB / 156 文件**（余 **109.4 KB**）；`check:cocos-mask` OK；光晕改引擎画（`coneAlpha` 待观感回调）；未跑 `cli preview` |
 | **v1.17** | 2026-11-05 | **引擎分离定为 beads 发布档（WXG-T-583，USER 拍板）**：① 新增 per-game 发布档声明 `games/beads/package.json` → `cocosRelease.separateEngine: true`，`build:cocos` 的 release 档默认引擎分离，**不再需要** `--separate-engine`；② `build-cocos.mjs` 新增 `--no-separate-engine` 退路 + 构建后强制校验产物 `game.json` 的 `plugins.cocos.provider`（缺失即失败、不递增版本号）；③ §1.3 新增「Cocos 引擎插件」门控、§2 新增「发布档取证」项、§7 登记后台硬前提、§1.2 标注旧 3201.0 KB 基线为引擎内联档不可混用；④ `--debug` 明确不套发布档（K-111）。⚠ 本轮零构建、零版本号变更 |
 | **v1.19** | 2026-12-19 | **P4-B（WXG-T-1338）发布基线刷新**：① §1.2 现包实测（主包 3165.4 KB / 135 文件、分包 2966.7 KB、总包 6132.1 KB、`check:assets` 94 件）置顶，旧 v1.6 表按 K-053 留档；② §1.1 补 2026-12-19 现值 `1.0.295`（不改包，Q4=甲）与 `changelog.md` 已建；③ §1.3 `verify` 27/27、正式 AppID `wxc4****c916`、Cocos 插件已授权、上传链路已通；④ §6.1 结案 WXG-T-1131（P-3 永禁接远端、P-4 首发不上改 P-5）；⑤ §7 重列 4 条未闭并**保持 `NO-GO`**，旧清单留档；⑥ §8 加现包订正注（B′ 已落码）。判据正文与阶段表零改动 |
+| **v1.20** | 2026-12-24 | **RC2 封版基线刷新（WXG-T-1418）**：① §1.2 置顶 2026-12-24 实测（主包 3521.9 KB / 135 文件、textures 1576.3 + audio 1407.7 = 2984.0 KB、总包 6505.9 KB、`check:assets` 95 件、平台 `cli preview` TOTAL 6,595,986 B / main 3,541,036 B），旧 v1.19 表按 K-053 留档；② §1.1 现值同步 `1.0.315`（`package.json` 与 `version_label` 一致、无「演示版」）；③ §1.3 `verify` 28/28；④ §7 记录 `WXG-T-1416`（`ca001fdc8`）/`WXG-T-1417`（`bf282574b`）已合入、未闭项保留并**保持 `NO-GO`**；判据正文与阶段表零改动 |
