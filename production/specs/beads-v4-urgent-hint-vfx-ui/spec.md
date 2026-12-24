@@ -53,7 +53,7 @@
 - **E1 三源 / 类别分级与驻留锁框**：消费 `snap.locatePulseSource/Kind/HoldProgress`（上游 `WXG-T-1349`）：
   - `source = 3`（smart）：仅 320ms 轻细环闪过（无驻留无字）；
   - `source = 1 | 2`（active / idle）：三层夹心收拢环 + `locateHoldProgress > 0` 期间绘制 1.2s 驻留锁框；
-  - `kind = 2`（blocking）：叠虚线折角脉冲 + 轻字「先移开露洞」（零裸 hex，走 `palette` 既有墨色）。
+  - `kind = 2`（blocking）：叠虚线折角脉冲 + 深胡桃木胶囊「先移开露洞」（`WOOD_TOAST_INK` 同族：`bgMid` 底 + 奶白字，任意棋盘底 ≥12:1；零裸 hex，色值家在 `config/`）。
 - **E2 三层高反差夹心环**：`palette.panel`（暖纸厚白衬）+ `palette.shadowInk`（可可深墨分界）+ `palette.hintBlue`（主环），严禁金色靠近珠面（`art-bible §3.5/§4.3`）。
 - **E3 手作三态形状双编码 + 色盲联动**：
   - 空落点：实线圆角框 + 中心钉板空心圆珠孔呼吸虚影（`α 0.24↔0.42`，D1 静态 `0.33`）；
@@ -105,7 +105,7 @@
 
 ### Scenario: E1–E3 三层夹心环双钳位与色盲联动
 - **WHEN** `gridCell = 10`（48×48 密盘）与 `gridCell = 36`（常规盘）；`locatePulseSource = 3` vs `1`；`locatePulseKind = 2`；`ghostSymbol = true`
-- **THEN** 线宽严格钳在 `[2.8, 6.5]` / `[1.0, 1.5]` / `[1.8, 3.5]`，零金色近珠面；`source=3` 仅轻环、`source=1` 含驻留锁框；`kind=2` 含 `shadowInk` 底衬 + 虚线折角 +「先移开露洞」；`ghostSymbol=true` 叠出微型符号。
+- **THEN** 线宽严格钳在 `[2.8, 6.5]` / `[1.0, 1.5]` / `[1.8, 3.5]`，零金色近珠面；`source=3` 仅轻环、`source=1` 含驻留锁框；`kind=2` 含 `shadowInk` 底衬 + 虚线折角 + 深胡桃木胶囊「先移开露洞」；`ghostSymbol=true` 叠出微型符号。
 
 ### Scenario: D1 减弱动效全静退与 M1 材质分流
 - **WHEN** `reduceMotion = true`；以及分别调用 `resolveBeadSettleGlint('facet-4')` 与 `resolveBeadSettleGlint('ceramic-glaze')`

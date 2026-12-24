@@ -25,7 +25,7 @@ import {
     TRAY_SLOT,
     TIMER_CAPSULE,
 } from '../src/config/tuning.js';
-import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
+import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK, WOOD_TOAST_INK } from '../src/config/wood-palette.js';
 import { RANK_RULE_LINES } from '../src/config/tuning/rank-panel.js';
 import { RANK_DAILY_RULE_LINES } from '../src/systems/rank-panel.js';
 import { BEAD_MATERIAL_FEEDBACK_TABLE, resolveBeadSettleGlint } from '../src/config/bead-material-feedback.js';
@@ -825,7 +825,7 @@ describe('WXG-T-1350 · spec §6-2：E1–E3 三层夹心环双钳位与色盲�
         expect(ghostHitsOff).toHaveLength(0);
     });
 
-    it('E3 挡路豆（kind=2）：shadowInk 底衬 + 目标色虚线四角折线 + 上折符 +「先移开露洞」轻字', () => {
+    it('E3 挡路豆（kind=2）：shadowInk 底衬 + 目标色虚线四角折线 + 上折符 + 深胡桃木胶囊「先移开露洞」', () => {
         const snap = pulseSnap({
             locatePulseSource: 1,
             locatePulseKind: 2,
@@ -861,13 +861,26 @@ describe('WXG-T-1350 · spec §6-2：E1–E3 三层夹心环双钳位与色盲�
 
         const txt = m.commands.find((k): k is TextCmd => k.kind === 'text' && k.text === '先移开露洞');
         expect(txt).toBeDefined();
+        const pillCy = c.y - snap.gridCell / 2 - 2 - 20;
         expect(txt!.x).toBeCloseTo(c.x, 6);
-        expect(txt!.y).toBeCloseTo(c.y - snap.gridCell * 0.9, 6);
-        expect(txt!.fill).toBe(DEFAULT_PALETTE.panel);
+        expect(txt!.y).toBeCloseTo(pillCy, 6);
+        expect(txt!.fill).toBe(WOOD_TOAST_INK.text);
         expect(txt!.font).toBe(UI_FONT.hudSmall);
         expect(txt!.align).toBe('center');
         expect(txt!.baseline).toBe('middle');
-        expect(txt!.shadow?.color).toBe(withAlpha(DEFAULT_PALETTE.shadowInk, 0.85));
+        expect(txt!.shadow?.color).toBe(withAlpha(WOOD_TOAST_INK.textShadow, 0.75));
+        // 深胡桃木胶囊底（与 Toast 同族，任意棋盘底 ≥12:1）+ 暖纸细描边
+        const pills = m.commands.filter(
+            (k): k is RectCmd =>
+                k.kind === 'rect' &&
+                k.fill === withAlpha(WOOD_TOAST_INK.bgMid, 0.95) &&
+                k.stroke === withAlpha(DEFAULT_PALETTE.panel, 0.85) &&
+                k.lineWidth === 2,
+        );
+        expect(pills).toHaveLength(1);
+        expect(pills[0]!.radius).toBe(20);
+        expect(pills[0]!.y + pills[0]!.h / 2).toBeCloseTo(pillCy, 6);
+        expect(pills[0]!.x).toBeCloseTo(c.x - pills[0]!.w / 2, 6);
 
         // D1 仅去过往复：虚线折角与轻字计数不变
         const mD1 = render({ ...snap, reduceMotion: true });

@@ -10,12 +10,14 @@ import type { RenderModelBuilder } from '@wxgame/framework';
 import { LOCATE_ACTIVE_CUTOUT_END_MS, LOCATE_ACTIVE_CUTOUT_START_MS, LOCATE_CUTOUT_MAX_ALPHA, LOCATE_PULSE_MS } from '../../../config/tuning/motion-flight.js';
 import { DESIGN_W, PUZZLE_BAND } from '../../../config/tuning/layout.js';
 import { DANGER_PULSE_MS } from '../../../config/tuning/motion-hint.js';
+import { WOOD_TOAST_INK } from '../../../config/wood-palette.js';
 import type { BeadsSnapshot } from '../../../game/state.js';
 import { drawGhostSymbol } from '../../bead-render.js';
 import { beadColorOf, cueInkOf, withAlpha, type BeadInks, type BeadsPalette } from '../../palette.js';
 import { locatePulseScreenRadius, sandwichRingWidths } from '../../scene-vfx.js';
 import { drawLocateCutoutOverlay, drawLocateFirefly } from '../../locate-vfx.js';
 import { UI_FONT } from '../../ui-theme.js';
+import { estimateLabelWidth } from '../../wood-controls.js';
 import type { GridFrameCtx } from './base-helpers.js';
 
 /** `[WXG-T-1350 · E1]` smart 源轻细环闪过窗（320ms，`locatePulseProgress` 归一后 ≤ 320/700）。 */
@@ -176,14 +178,32 @@ export function drawGridOverlaysLocate(
                         builder.line(lx - ch, ly - ch * 0.3, lx, ly + ch * 0.7, upInk, 2.5);
                         builder.line(lx, ly + ch * 0.7, lx + ch, ly - ch * 0.3, upInk, 2.5);
                     }
-                    // 轻字「先移开露洞」（零裸 hex，走 palette 既有墨色 + shadow）
-                    builder.text(lx, ly - snap.gridCell * 0.9, '先移开露洞', {
-                        fill: palette.panel,
-                        font: UI_FONT.hudSmall,
+                    // 深胡桃木胶囊「先移开露洞」：与全局 Toast 同族 `WOOD_TOAST_INK`（奶白字压深胡桃 ≈12.5:1），
+                    // 不再用裸暖纸白字随棋盘底色浮动（米白底仅 1.15:1）；胶囊落在格底下方 2px，不盖格内折线。
+                    const hintLabel = '先移开露洞';
+                    const hintFont = UI_FONT.hudSmall;
+                    const pillH = 40;
+                    const pillW = estimateLabelWidth(hintLabel, hintFont) + 32;
+                    const pillCy = ly - snap.gridCell / 2 - 2 - pillH / 2;
+                    const pillX = lx - pillW / 2;
+                    const pillY = pillCy - pillH / 2;
+                    builder.rect(pillX, pillY - 2, pillW, pillH, {
+                        fill: withAlpha(WOOD_TOAST_INK.shadow, 0.4),
+                        radius: pillH / 2,
+                    });
+                    builder.rect(pillX, pillY, pillW, pillH, {
+                        fill: withAlpha(WOOD_TOAST_INK.bgMid, 0.95),
+                        stroke: withAlpha(palette.panel, 0.85),
+                        lineWidth: 2,
+                        radius: pillH / 2,
+                    });
+                    builder.text(lx, pillCy, hintLabel, {
+                        fill: WOOD_TOAST_INK.text,
+                        font: hintFont,
                         align: 'center',
                         baseline: 'middle',
                         shadow: {
-                            color: withAlpha(palette.shadowInk, 0.85),
+                            color: withAlpha(WOOD_TOAST_INK.textShadow, 0.75),
                             offsetX: 0,
                             offsetY: -2,
                             blur: 2,
