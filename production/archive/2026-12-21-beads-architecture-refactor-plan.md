@@ -2,11 +2,11 @@
 
 - **创建日期**：2026-12-21
 - **修订版本**：**v3.0（2026-12-23 升级：一期 Phase 0 + Wave A–E 全 31 包盲审 PASS 闭合；新增二期 Wave F 路线图清零 5 项收口缺口与全部 `check:split-candidates` 千行热点，全清后正式归档并移交真机 `[R]` 腿至 Track 5）**
-- **关联任务号**：一期 **`WXG-T-1368..1388`、`1390..1399`（✅ 全量闭合）** → 二期 Wave F **`WXG-T-1400..1409`（✅ Batch 1–3 闭合）+ Batch 4 `WXG-T-1410` F1 / `WXG-T-1411` F6（✅ 盲审 CONCERNS 闭合）+ Batch 5 `WXG-T-1413` F5c / `WXG-T-1414` F7（🔄 规划就绪）**
+- **关联任务号**：一期 **`WXG-T-1368..1388`、`1390..1399`（✅ 全量闭合）** → 二期 Wave F **`WXG-T-1400..1409`（✅ Batch 1–3 闭合）+ Batch 4 `WXG-T-1410` F1 / `WXG-T-1411` F6（✅ 盲审 CONCERNS 闭合）+ Batch 5 `WXG-T-1413` F5c / `WXG-T-1414` F7（✅ 两轮盲审 CONCERNS 闭合）**
 - **基线提交**：一期 `71aa7f9b94e33ad9fe9e3a12e78addc0e539e220` ｜ 二期 Wave F `1e0cdf6794a639616604bd87be2bdcdb3b927cc8`（Batch 2 `db469e3ef`）
-- **状态**：v3.0 执行中 · 一期全量闭合 · Wave F Batch 1–4 ✅ 盲审闭合 · Batch 5 F5c/F7 🔄 规划就绪（2026-12-24；宿主 `<1,000L` 由 F5c 施工；规划归档与 Track 5 仍等拆分候选清零）
+- **状态**：**归档（2026-12-24，用户令）**：一期全量闭合 · 二期 Wave F Batch 1–5 全闭合（F5c `WXG-T-1413` 宿主 976L 退出拆分候选、F7 `WXG-T-1414` 三处薄桶改声明叶子；两轮盲审 CONCERNS 零 P0/P1）；§5.5.1 五项清账目标全落；余真机 `[R]` 腿（Wave D1–D3 帧率/GC 复验）按 `WXG-T-1263` 先例移交 Track 5 **TODO-DEV-04** 接账。本件与 `beads-refactor-baseline.md` 同批移入 `production/archive/`。
 - **关联在途功能链（协同避让真源）**：
-  - [2026-12-20-beads-progression-hint-powerup-vfx-plan.md](./2026-12-20-beads-progression-hint-powerup-vfx-plan.md)（v4.6：`WXG-T-1348~1362` ✅ 已全量闭合；`1363~1367` 为真机验收与清档工具链）
+  - [2026-12-20-beads-progression-hint-powerup-vfx-plan.md](../plans/2026-12-20-beads-progression-hint-powerup-vfx-plan.md)（v4.6：`WXG-T-1348~1362` ✅ 已全量闭合；`1363~1367` 为真机验收与清档工具链）
 - **关联源码入口与仓内基建**：
   - 核心与组装：[games/beads/src/game/beads-game.ts](../../games/beads/src/game/beads-game.ts) · [beads-shell.ts](../../games/beads/src/game/beads-shell.ts) · [beads-game/](../../games/beads/src/game/beads-game/) · [meta-state.ts](../../games/beads/src/game/meta-state.ts) · [state.ts](../../games/beads/src/game/state.ts) · [snapshot-shards.ts](../../games/beads/src/game/snapshot-shards.ts) · [ui/play-binding.ts](../../games/beads/src/ui/play-binding.ts)
   - 配置、系统与视图：[config/](../../games/beads/src/config/) · [config/tuning.ts](../../games/beads/src/config/tuning.ts) · [entities/](../../games/beads/src/entities/) · [systems/](../../games/beads/src/systems/) · [view/play-page.ts](../../games/beads/src/view/play-page.ts) · [view/view-model.ts](../../games/beads/src/view/view-model.ts)
@@ -220,7 +220,7 @@ Phase 0 评审拍板后，按以下低风险高回报梯次拆入 Antigravity（
   2. `config/tuning.ts` barrel 扇入降到 **`≤40`**（立项旧测 144；2026-12-24 签发复测官方口径 **140**），清理 `beads-game.ts` L71/L73 并加 `tuningBarrelMaxFanIn` 棘轮；
   3. 清零 `check:split-candidates` 全部 **8 个 beads 高频千行热点** + `view/play-page/draw-grid.ts`（1,536L / 1,120L 函数）。**2026-12-24 再拍板**：Batch 4 闭合后启动 F5c（`WXG-T-1413`）把 `beads-game.ts` 容器化收到 `<1,000L`；
   4. 补齐 `beads-shell.ts` 头部模块地图（`R-6`），并将工作集预算声明 / 新增单测 ≤400L / 直连 `config/tuning/<subfile>.js` 固化进 `wxgame-handoff-plan` 与 `production/specs/_template/`；
-  5. 全部清零后，将本规划与 `beads-refactor-baseline.md` 移入 `production/archive/`，并按 `WXG-T-1263` 先例将真机 `[R]` 腿（Wave D1–D3 帧率/GC 复验）移交 [2026-12-01-minigame-platform-capabilities-plan.md](./2026-12-01-minigame-platform-capabilities-plan.md) Track 5 接账。
+  5. 全部清零后，将本规划与 `beads-refactor-baseline.md` 移入 `production/archive/`，并按 `WXG-T-1263` 先例将真机 `[R]` 腿（Wave D1–D3 帧率/GC 复验）移交 [2026-12-01-minigame-platform-capabilities-plan.md](../plans/2026-12-01-minigame-platform-capabilities-plan.md) Track 5 接账。〔**已执行 2026-12-24**：两件同批移入 archive，接账为 Track 5 TODO-DEV-04〕
 
 ### 5.5.2 Wave F 四批次 12 包总表
 
@@ -314,3 +314,5 @@ Phase 0 评审拍板后，按以下低风险高回报梯次拆入 Antigravity（
 ```
 
 > **下一步动作**：Batch 5 两包已盲审闭合：F5c `WXG-T-1413` 宿主收到 976L 并退出拆分候选，F7 `WXG-T-1414` 三处薄桶已改到声明叶子。规划归档与 Track 5 移交的前置（宿主 `<1,000L` 且拆分候选清零）现已满足，但仍等用户另令再开。
+
+> **归档执行（2026-12-24，用户另令）**：前置已清，本规划与 `beads-refactor-baseline.md` 移入 `production/archive/`；余真机 `[R]` 腿（Wave D 帧率/GC 真机复验，Node `[N]` 口径已实证 `snapshot p50 -65%~-83%` / `ops maxOpMs -48%~-54%` / `SolverFx` 定长池零分配）接账至 [2026-12-01-minigame-platform-capabilities-plan.md](../plans/2026-12-01-minigame-platform-capabilities-plan.md) Track 5 **TODO-DEV-04**（阻塞前置 = Track 0）。历史交接包（`production/specs/beads-refactor-wave-*`）内对本件的史称引用按惯例不回改。

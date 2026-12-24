@@ -1,6 +1,7 @@
 # 《千面拼豆》架构重构 Phase 0 实证基线与拆单提案
 
 > 任务：`WXG-T-1368` ｜ 规划正本：`2026-12-21-beads-architecture-refactor-plan.md` v2.0 ｜ Base Commit：`71aa7f9b94e33ad9fe9e3a12e78addc0e539e220`
+> **归档（2026-12-24，用户令）**：规划正本 Wave F Batch 1–5 全闭合（宿主 `beads-game.ts` 2,926L→976L 退出拆分候选），本基线件随正本同批移入 `production/archive/`；余真机 `[R]` 腿已接账 Track 5 TODO-DEV-04。
 > 扫描 HEAD：`11fc37c6587da8127e1a5d93e70e0dbfdeff55cb`（2026-12-22，并发会话将 HEAD 自 Base 推进至本提交）｜ 口径：`estimateTokens`（CJK≈1/字符、ASCII≈1/4）
 > 数据来源：`tools/scripts/analyze-beads-arch.mjs --json`、`--code-map`、`bench-beads-phase0.mjs --json`、`pnpm run bench:beads:ux03 -- --json`、`rg` 只读检索；零业务源码改动。
 
