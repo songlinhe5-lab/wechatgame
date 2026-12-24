@@ -17990,7 +17990,8 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1415
 
-- **状态**：🔄 规划就绪/待执行端施工（2026-12-24 · 用户拍板 protected+单点擦除）
+- **状态**：✅ 完成（2026-12-24 · 盲审 CONCERNS · 零 P0/P1、1 P2 · `d0d78a91e` · Wave F5d）
 - **目标与范围**：收回 F5c 翻出的对局宿主下划线外直面。签发复测：无修饰符 62 + 显式 public 4；其中基线存量 5 名保持公开，其余 61 名改 `protected`。构造仍只留一处 `as unknown as`；22 处操作调用改吃保存下来的擦除句柄；33 个测试文件只改访问方式。**Base Commit `20194c084490309bc1b4363b6eea5a99d3aed16e`**。
 - **交接资产**：`production/specs/beads-refactor-wave-f5d-host-visibility-shrink/{spec,tasks,checklist}.md`。
 - **关键防坑**：本仓未开 `stripInternal`，只加 `@internal` 拦不住外部访问；`protected` 不能赋给 public 窄接口，所以 22 处 `this` 传参必须改吃擦除句柄。禁止改成 `private`。禁止代填工作树里他人未提交的规划归档改动。
+- **完成交付（2026-12-24 · 盲审 CONCERNS）**：施工 `d0d78a91e` + 用户令补入库 `0775b9071`。TS AST 独立复算：61 名下划线成员转 `protected`（含 33 get / 12 set），基线 5 名保持公开（显式 `public`=0），新增 `private` 仅 `_wiring` 1 项；无下划线公共签名 188→188 零差异。构造 `as unknown as` 恰 1 处（L347），`this._wiring` 引用 23 处（赋值 1 + ops 调用 22）；TypeChecker 核验 `RunFlowOpsHost`（23）与 `SnapshotOpsHost`（6）均兼容（mismatches=0）；`__f5aWiringAnchor` 80 项全 `private`。宿主官方 **980L / 20,507 tok**（`< 1,000L`），棘轮键集 42 仅收 `game/beads-game.ts`。新增 `beads-game-host-visibility.test.ts`（50L），剥离 5 条 `@ts-expect-error` 后 tsc 精确报 5 条 `TS2445`。P2-1：`0775b9071` 补入库的 5 件 F5c `.ts.meta` 位于 F5d 白名单外（`checklist.md §8` 留旧注），经核验系 Cocos 4.0.24 合法扫描产物（598 `.meta` UUID 唯一，L1 合规）且为用户明确口令入库，不阻断不回滚。定向 vitest 5 文件 **116/116 PASS**；`verify` 沙箱内 27/28 PASS（`test` 因 `ENOTFOUND localhost` 退出 1，已由全量 `pnpm run test` 补验：framework 69/809、breakout 12/239、beads 215/3463+7 skipped、node --test 45/45），合计 28/28 全绿；`check:arch:selftest` PASS=100。`kb:sync` 活跃 269 / 新补号 0 / 归档 0 / nextId 273；写入：无。

@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "1443ea372a76c87b190df9de14bb494b1ab6f5d9f6442dc693a342a7cb74807e",
+      "sha256": "22843a6a6be6d0615ca98f09baffb3978b61acd09fdae60c799cf8e3aa5775ec",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 687106 17996 normal",
+          "summary": "1 production/TASKS-DETAIL.md 687516 17997 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "c20749fd410ea6db1c60075975734bb121f0f09fec723c3ae141e4d513caffa4",
+      "sha256": "91be410332c7db265f169e7534cfc9886692cb9ce09adcc7de1c449b0121cc3a",
       "tier": "normal",
       "sections": [
         {
@@ -849,7 +849,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 687 行 / 218746 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 687 行 / 218761 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17996 行 / 687106 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17997 行 / 687516 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17997 · §WXG-T-1403=17892+8 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17998 · §WXG-T-1403=17892+8 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84053,17 +84053,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 687106,
-      "lines": 17996,
-      "sha256": "db98dae3883b3ed0f902de659ec18f29bcf7eed9b435c4679d70c5ed1c14bef5",
+      "tokens": 687516,
+      "lines": 17997,
+      "sha256": "d0de9f2f54e630c660a201322ddff182f4ac89057a7560786e81e59ac458aea1",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17997,
-          "tokens": 687090,
+          "endLine": 17998,
+          "tokens": 687499,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -106374,21 +106374,22 @@
           "anchor": "§WXG-T-1415",
           "level": 2,
           "startLine": 17991,
-          "endLine": 17997,
-          "tokens": 271,
-          "summary": "状态：🔄 规划就绪/待执行端施工（2026-12-24 · 用户拍板 protected+单点擦除）",
+          "endLine": 17998,
+          "tokens": 681,
+          "summary": "状态：✅ 完成（2026-12-24 · 盲审 CONCERNS · 零 P0/P1、1 P2 · d0d78a91e ",
           "keywords": [
             "WXG",
-            "protected"
+            "CONCERNS",
+            "d0d78a91e"
           ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 218746,
+      "tokens": 218761,
       "lines": 687,
-      "sha256": "142e320b08cffcbbdb86cda497cc284010e7d93ce3f8f444651327596c5fe75a",
+      "sha256": "b29ef8ab6ecf4cde86d7ad01b75709a74090f136099c8017c2b9c57318eafe1a",
       "tier": "hot",
       "sections": [
         {
@@ -106396,7 +106397,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 688,
-          "tokens": 218738,
+          "tokens": 218753,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -178724,17 +178725,17 @@
     },
     {
       "path": "production/specs/beads-refactor-wave-f5d-host-visibility-shrink/checklist.md",
-      "tokens": 1697,
-      "lines": 55,
-      "sha256": "1b29c4c1f291e34084e02a249c192801c4414d10212cf57bf64bb2756c37a48a",
+      "tokens": 2562,
+      "lines": 68,
+      "sha256": "0a6c653afec7099943f878bb349658d2d446493523af5aeb221aea67c81aea77",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Wave F5d · 收回对局宿主下划线外直面",
           "level": 1,
           "startLine": 1,
-          "endLine": 56,
-          "tokens": 1678,
+          "endLine": 69,
+          "tokens": 2543,
           "summary": "关联：production/specs/beads-refactor-wave-f5d-host-visibility-",
           "keywords": [
             "Checklist",
@@ -178838,7 +178839,7 @@
           "startLine": 46,
           "endLine": 50,
           "tokens": 89,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -178861,6 +178862,18 @@
             "beads",
             "执行端登记与",
             "披露"
+          ]
+        },
+        {
+          "anchor": "§9 盲审结论（2026-12-24）",
+          "level": 2,
+          "startLine": 57,
+          "endLine": 69,
+          "tokens": 855,
+          "summary": "总体结论：CONCERNS（零 P0 / 零 P1 / 1 条不阻断 P2）。准予闭合，无需打回返工。",
+          "keywords": [
+            "CONCERNS",
+            "盲审结论"
           ]
         }
       ]

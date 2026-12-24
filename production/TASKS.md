@@ -9,7 +9,7 @@
 
 | Task ID | 名称 | 负责 | 状态 | 产出 |
 |---|---|---|---|---|
-| WXG-T-1415 | beads·收回对局宿主下划线外直面 | 规划端签发·执行端施工 | 🔄 规划就绪/待执行端施工（2026-12-24 · 用户拍板 protected+单点擦除）：收回 F5c 翻出的 61 个下划线成员；基线 5 名保持公开；构造仍只留一处擦除 | `production/specs/beads-refactor-wave-f5d-host-visibility-shrink/*`；见详情 |
+| WXG-T-1415 | beads·收回对局宿主下划线外直面 | 规划端签发·执行端施工 | ✅ 完成（2026-12-24 · 盲审 CONCERNS · 零 P0/P1、1 P2 · `d0d78a91e`）：61 名下划线成员转 protected，基线 5 名保持公开；唯一擦除存 `_wiring` 供 22 处 ops；宿主 980L/20,507 tok；`verify` 27+全量 `test` 补验 28/28 全绿 | `production/specs/beads-refactor-wave-f5d-host-visibility-shrink/*`；见详情 |
 | WXG-T-1414 | beads·薄桶错位三处改引到声明叶子 | 规划端签发·执行端施工 | ✅ 完成（2026-12-24 · 三次盲审 PASS · 零缺陷 · `8da70a876`）：三处 import 落到声明叶子；`TILE_BLEED` 仍留 `board.js`；零改测试；`verify` 28/0/0/0 | `production/specs/beads-refactor-wave-f7-thin-barrel-leaf-rewire/*`；见详情 |
 | WXG-T-1413 | beads·WaveF5c：对局主文件状态容器化收到千行内 | 规划端签发·执行端施工 | ✅ 完成（2026-12-24 · 三次盲审 CONCERNS · 零 P0/P1、3 P2 · `fe258ea16`）：宿主 2,125L→976L 退出拆分候选；收编 1412 锚 80 条；`verify` 28/0/0/0 | `production/specs/beads-refactor-wave-f5c-beads-game-container-thin/*`；见详情 |
 | WXG-T-1411 | beads·架构重构WaveF6：切片目录扩编与体量棘轮收紧 | 规划端签发·执行端施工 | ✅ 完成（2026-12-24 · 盲审 CONCERNS · 零 P0/P1、1 P2 · `b9e5601bf`）：切片 9→17；42 条棘轮收到实测；beads-game.ts 仍留拆分候选；`verify` 27/1/0/0 | `production/specs/beads-refactor-wave-f6-slice-guardrail-closeout/*`；见详情 |

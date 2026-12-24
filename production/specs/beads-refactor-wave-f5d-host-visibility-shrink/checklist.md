@@ -44,12 +44,25 @@
 - [x] 本单不改 UI 几何/颜色/渲染流；金样本不重抓
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1415` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1415` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1415` 完成状态与实测摘要
+- [x] `pnpm run kb:sync -- --task=WXG-T-1415` 已执行并记录沉淀统计
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
 
 ## 8. 执行端登记与披露
 - **并发轨 `.meta` 只披露不触碰（K-045 / L1）**：开工前工作树干净；首轮变换后发现 `games/beads/cocos/assets/scripts/game/game/beads-game/` 下出现 5 个未跟踪 `.ts.meta`（`run-flow-ops` / `run-state-play` / `run-state-progress` / `run-state-session` / `snapshot-ops`），非本单产物（`framework:sync` 自报永不触碰 `.meta`），未暂存、未修改。
 - **SubTask 3.1 零改结论的口径**：spec §3.4.1 「33 文件读到收回集合」属实（直访面盘点 591 处命中），但全部经既有收窄腿；`tests/**/*.ts` 在 beads tsconfig include 内且 typecheck 0 错，即编译器背书无直访违规。
 - **静态门六件套**：零改（§3.4.4 条件未触发，verify 内 `check:host-tests` 等全绿）。
 - **引用锚重算（SubTask 4.1 / K-272）**：整删锚 region → tsc 收 TS6133 恰 80 条 → 与原锚逐名比对零差异 → 原样回插；锚内仍只含 `private` 未用成员。
+
+## 9. 盲审结论（2026-12-24）
+- **总体结论**：`CONCERNS`（零 P0 / 零 P1 / 1 条不阻断 P2）。准予闭合，无需打回返工。
+- **审阅范围**：Base `20194c084`；签发 `e56cd419c`；施工 `d0d78a91e`；用户令补入库 `0775b9071`（当前 HEAD，工作树干净）。
+- **独立复算实测**：
+  - 宿主官方行数 / tok：`games/beads/src/game/beads-game.ts` 为 **980L**（`< 1,000L`）/ **20,507 tok**，与 `tools/scripts/arch-baseline.json`（980 / 20507，键集 42）精确一致；仅改 `game/beads-game.ts` 一键。
+  - TS AST 独立复算：`protected` 下划线成员恰 **61** 名（含 33 个 `protected get` + 12 个 `protected set`），与 `spec.md §3.2` 逐名相等（missing=0, extra=0）；公开下划线成员恰 **5** 名（`_adPlacementFor` / `_continueFromReward` / `_gateRunStart` / `_openRankWithAuth` / `_requestStaminaRefill`，显式 `public` = 0），与基线 5 名逐名相等；新增 `private` 仅 `_wiring` 1 项，零收回成员错改 `private`。
+  - 无下划线公共成员：前后 **188 → 188**，签名/参数/默认值/返回类型零差异。
+  - 单点擦除与 ops 句柄：AST `as unknown as` 恰 **1** 处（L347）；`this._wiring` 引用恰 **23** 处（L348 赋值 1 + 22 处 ops 调用，与 §3.3.3 锚点一一对应）；TypeChecker 逐成员核验 `RunFlowOpsHost`（23 成员）与 `SnapshotOpsHost`（6 成员）均与 `BeadsGame` 类型兼容（mismatches=0）。
+  - 编译期引用锚：`__f5aWiringAnchor(g: BeadsGame)` 恰 **80** 项，全部为 `private`（non-private=0）。
+  - 可见性守卫单测：`games/beads/tests/beads-game-host-visibility.test.ts`（50L ≤ 400L）；内存剥离 5 条 `@ts-expect-error` 后 tsc 精确报 5 条 `TS2445`（`_play` / `_grid` / `_levelIndex` 读 / `_openFailModal` / `_levelIndex` 写），双向锁真实有效；`tests/**/*.ts` 在 `games/beads/tsconfig.json` 内且 `dev/harness/{main,dialog-template-preview}.ts` 零直访收回成员。
+  - 门禁与单测：定向 vitest 5 文件 **116/116 PASS**；全量 `pnpm run test` 全绿（framework 69/809、breakout 12/239、beads 215/3463 passed + 7 skipped、node --test 45/45）；`pnpm run verify` 沙箱内 27/28 PASS（`test` 因沙箱 `ENOTFOUND localhost` 退出 1，已由全量 `pnpm run test` 100% 补验），合计 28/28 实证通过；`check:arch:selftest` PASS=100。
+- **P2-1（不阻断，不回滚）**：`0775b9071` 补入库的 5 件 `.ts.meta`（`run-flow-ops` / `run-state-play` / `run-state-progress` / `run-state-session` / `snapshot-ops`）对应 F5c（`WXG-T-1413`）镜像文件，严格按 `spec.md §4` 位于 F5d 白名单外，且本文件 `§8` 仍保留首笔时的「未暂存、未修改」旧表述；经核验 5 件均为合法 Cocos Creator 4.0.24 扫描产物（全库 598 `.meta` UUID 唯一，与同目录既有件同构，L1 合规）并系用户明确口令「全部提交」另起提交入库，符合既有判例，不阻断、不回滚。
