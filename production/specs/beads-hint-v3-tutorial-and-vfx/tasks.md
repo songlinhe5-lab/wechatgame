@@ -116,3 +116,13 @@
     2. `draw-combo-vfx.ts::drawComboPlaque` 对 Lv4 位图腿避免用标准 9-slice 横向拉扁中轴皇冠（改为按原比例 `248×84` 等比 `sc` 整张 blit，并按 `hint-feedback-art-spec.md §7.1` 下移文字基线约 `7dp` 避开顶缘皇冠）。
     3. 将 `games/beads/src/game/beads-game/feedback-fx/combo-impact-pool.ts` 补记入 `checklist.md §8` 白名单追认清单；更正 `checklist.md §3` 与 `ui-architecture-beads.md §12` 中 `tutorial-director.test.ts` 用例计数（实测 15 绿，非 43 绿）及 `checklist.md §1` 误注；收尾执行 `pnpm run framework:sync` 与全量门禁复跑。
   - **验证命令**：`pnpm run framework:sync && pnpm run typecheck && pnpm run check:arch && pnpm run check:es5spread && pnpm --filter @wxgame/beads exec vitest run tests/meta-level-detail.test.ts tests/hint-v3-vfx.test.ts tests/tutorial-director.test.ts`
+
+- [ ] T-Fix-07 [P1]: 修正 Lv4 皇冠主文字 y-up 偏移方向（`+lv4Drop` 改 `-lv4Drop`）+ 补交 `powerup/` 脚本 `.meta` 与热路径闭包清理
+  - **级别**：P1（二次盲审检出 `T-Fix-06` 引入 y-up 符号反写：主文字上移 7dp 压进顶缘皇冠，违背 `ADR-0011` 与 `hint-feedback-art-spec.md §7.1`）
+  - **目标文件**：`games/beads/src/view/play-page/draw-combo-vfx.ts`、`games/beads/src/systems/tutorial-director.ts`、`games/beads/tests/hint-v3-vfx.test.ts`、`games/beads/cocos/assets/scripts/game/game/beads-game/powerup.meta`、`games/beads/cocos/assets/scripts/game/game/beads-game/powerup/{hourglass-flow,scene4-consume}.ts.meta`、`production/specs/beads-hint-v3-tutorial-and-vfx/{tasks,checklist}.md`
+  - **具体修改要求**：
+    1. `draw-combo-vfx.ts:699-706`：将 Lv4 主文字阴影与主体坐标由 `ty - 1 + lv4Drop` / `ty + lv4Drop` 修正为 **`ty - 1 - lv4Drop` / `ty - lv4Drop`**（y-up 下减 y 才是下移避让顶缘皇冠）；在 `hint-v3-vfx.test.ts` 的 `[T-Fix-06]` 用例中新增断言验证 Lv4 主文字 `y` 严格小于同条件 Lv3 主文字 `y`（约差 `7 * sc`）。
+    2. `tutorial-director.ts:322`：移除 `_pickCastablePowerup` 内每帧新建的箭头函数 `direct`，直接判断 `!h.powerupCastable || h.powerupCastable(...)`（消除热路径逐帧闭包分配）。
+    3. 补交工作树中编辑器为 `247e32bc6` 签发的 3 枚脚本 `.meta`（`powerup.meta`、`powerup/hourglass-flow.ts.meta`、`powerup/scene4-consume.ts.meta`），并执行 `pnpm run framework:sync`。
+    4. 同步勾选 `tasks.md` 中已完成验证的 `T-Fix-01..07`，并将 `checklist.md §3` 过时的「verify 24/29、4 项资产门红」刷新为实测「verify 28/29（仅存量债 `check:frozen-values`）」。
+  - **验证命令**：`pnpm run framework:sync && pnpm run typecheck && pnpm run check:arch && pnpm --filter @wxgame/beads exec vitest run tests/hint-v3-vfx.test.ts tests/tutorial-director.test.ts tests/ui-golden.test.ts && pnpm run verify`
