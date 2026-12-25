@@ -8,12 +8,19 @@
  * 纪律（K-152 / K-051）：断言按系统规则与不变量写，⛔ 把本版夹具快照当不变量。
  */
 import { describe, expect, it } from 'vitest';
+import { RenderModelBuilder, type TextCommand } from '@wxgame/framework';
+import { DEFAULT_TUNING } from '../src/config/tuning.js';
+import { CAPSULE_AVOID, DESIGN_H } from '../src/config/tuning/layout.js';
 import { LEVELS, validateBeadsLevel } from '../src/config/levels.js';
+import type { AllPowerupType } from '../src/config/tuning/gameplay-powerups.js';
 import { TUTORIAL_MISS_PULSE_MS, TUTORIAL_STEP1_AUTO_MS, TUTORIAL_URGENT_SEC } from '../src/config/tuning/motion-hint.js';
 import { BeadGrid } from '../src/entities/grid.js';
+import { createSnapshot, type BeadsSnapshot } from '../src/game/state.js';
 import { applyMisplacedToGrid } from '../src/game/misplaced-assembler.js';
 import { findScene1EmptyOfColor, findScene1MisplacedCluster, type Scene1TargetResult } from '../src/systems/onboarding.js';
-import { NO_TUTORIAL_FLAGS, TUTORIAL_SCENE1_STEP, TUTORIAL_SKIP_RECT, TutorialDirector, type TutorialFlagKey, type TutorialFlags, type TutorialTriggerConditions } from '../src/systems/tutorial-director.js';
+import { NO_TUTORIAL_FLAGS, TUTORIAL_SCENE1_STEP, TUTORIAL_SKIP_RECT, TutorialDirector, type TutorialFlagKey, type TutorialFlags, type TutorialRunHost, type TutorialTriggerConditions } from '../src/systems/tutorial-director.js';
+import { drawTutorialSpotlight } from '../src/view/tutorial-spotlight.js';
+import { DEFAULT_PALETTE } from '../src/view/palette.js';
 import { createBeadsHarness, simpleTestLevel } from './helpers.js';
 import type { TutorialDirector as Director } from '../src/systems/tutorial-director.js';
 
@@ -381,5 +388,118 @@ describe('WXG-T-1428 · 宿主接线：场景 3 首次限免门与旗标落档',
     const cap1 = used.game.tray.capacity;
     used.game.requestTrayExpand();
     expect(used.game.tray.capacity).toBe(cap1);
+  });
+});
+
+// ────────────────────────────────────────────────── y-up 几何（T-Fix-01）──
+
+/** `tutorial-spotlight.ts` 私有泡高镜像（K-051：断言按契约写,不依赖具体实现）。 */
+const BUBBLE_H = 72;
+
+function spotlightText(scene: BeadsSnapshot['tutorialScene'], step: number, hy: number, hh: number): number {
+  const snap = {
+    ...createSnapshot(DEFAULT_TUNING), tutorialScene: scene, tutorialStep: step,
+    tutorialHoleX: 300, tutorialHoleY: hy, tutorialHoleW: 150, tutorialHoleH: hh, tutorialPulse: 0,
+  } as BeadsSnapshot;
+  const b = new RenderModelBuilder(750, DESIGN_H);
+  b.begin();
+  drawTutorialSpotlight(b, snap, DEFAULT_PALETTE);
+  const text = b.end().commands.find((c): c is TextCommand => c.kind === 'text');
+  return text!.y;
+}
+
+describe('WXG-T-1428 · T-Fix-01 y-up 几何契约', () => {
+  it('TUTORIAL_SKIP_RECT 落屏右上（y > DESIGN_H*0.8）且不与微信胶囊 CAPSULE_AVOID 重叠', () => {
+    expect(TUTORIAL_SKIP_RECT.y).toBeGreaterThan(DESIGN_H * 0.8);
+    const overlapX = TUTORIAL_SKIP_RECT.x < CAPSULE_AVOID.xMax && TUTORIAL_SKIP_RECT.x + TUTORIAL_SKIP_RECT.w > CAPSULE_AVOID.xMin;
+    const overlapY = TUTORIAL_SKIP_RECT.y < CAPSULE_AVOID.yMax && TUTORIAL_SKIP_RECT.y + TUTORIAL_SKIP_RECT.h > CAPSULE_AVOID.yMin;
+    expect(overlapX && overlapY, '跳过钮不得压住胶囊热区').toBe(false);
+  });
+
+  it('Scene 1 步 4（底槽,挖洞中心偏低）⇒ 气泡翻到挖洞框上方（y-up：气泡底缘 > 挖洞顶缘）', () => {
+    const hy = 300; const hh = 64; // 底槽区(低 y)
+    const textY = spotlightText('scene1_opening', TUTORIAL_SCENE1_STEP.TRAY_SLOT, hy, hh);
+    expect(textY - BUBBLE_H / 2, '气泡底缘').toBeGreaterThan(hy + hh);
+  });
+
+  it('Scene 1 步 1（闹钟,挖洞中心偏高）⇒ 气泡放挖洞框下方（y-up：气泡顶缘 < 挖洞底缘）', () => {
+    const hy = 1150; const hh = 60; // 顶区 HUD 带(高 y)
+    const textY = spotlightText('scene1_opening', TUTORIAL_SCENE1_STEP.CLOCK, hy, hh);
+    expect(textY + BUBBLE_H / 2, '气泡顶缘').toBeLessThan(hy);
+  });
+});
+
+// ────────────────────────────  Scene 4 经济直施门 + 落地后扣次（T-Fix-02）──
+
+/**
+ * 构造「卡关且有错位、无直接落子」的 stepRun 宿主面：仅 `_pickCastablePowerup` 的经济判据
+ * （`powerupCastable`）可变；盘面 1 颗错位珠 + 1 颗无匹配托盘色的空格 ⇒ `stuck` 为真。
+ */
+function scene4Host(director: Director, castable: (type: AllPowerupType) => boolean): TutorialRunHost {
+  const grid = {
+    misplacedCount: 1, rows: 1, cols: 2,
+    cell: (_r: number, c: number) => (c === 0
+      ? { state: 'filled', colorIdx: 2, beadColorIdx: 3, void: false }
+      : { state: 'empty', colorIdx: 4, void: false }),
+  };
+  const tray = {
+    freeCount: 0, canExpand: false, holdingCount: 1, capacity: 1, firstFree: () => -1,
+    slot: () => ({ state: 'holding', colorIdx: 1 }),
+  };
+  return {
+    tutorialEnabled: true, levels: [{ id: 1 }], mode: 'normal', assist: 'off', replaySandbox: false,
+    onboardDone: true, levelIndex: 0, level1ClearedBefore: false, hourglassInventoryCount: 0, hourglassSlotEnabled: false,
+    tray, grid, layout: null, timer: { remaining: 60 }, freezeRemainingSec: 0,
+    boardSelected: null, clockArmed: false, consumedTap: false, trayDrawRows: () => 1,
+    readTutorialFlags: () => ({ trayExpandFirstFreeUsed: true, tutorialTrayExpandDone: true, tutorialPowerupDone: false, tutorialHourglassDone: false }),
+    markTutorialFlag: () => {}, powerupCastable: (type: AllPowerupType) => castable(type),
+    fx: { tutorial: director, powerupFxActive: false, placeFxBusy: false, hasActiveFlights: false, groupLanding: false, trayExpandDone: false },
+  } as unknown as TutorialRunHost;
+}
+
+describe('WXG-T-1428 · T-Fix-02 Scene 4 经济直施门（防暗区死锁）', () => {
+  it('全道具不可免费/库存直施 ⇒ Scene 4 不触发（⛔ 不挖道具卡致遮罩吞点击死锁）', () => {
+    const d = new TutorialDirector();
+    d.stepRun(1 / 60, scene4Host(d, () => false));
+    expect(d.scene).toBe('');
+    expect(d.triggeredThisRun).toBe(false);
+  });
+
+  it('有 `randomRestore` 额度 ⇒ Scene 4 触发并停在步 1（等玩家点道具卡）', () => {
+    const d = new TutorialDirector();
+    d.stepRun(1 / 60, scene4Host(d, (t) => t === 'randomRestore'));
+    expect(d.scene).toBe('scene4_stuck_powerup');
+    expect(d.step).toBe(1);
+  });
+});
+
+describe('WXG-T-1428 · T-Fix-02 Scene 4 落地后扣次（真实宿主链）', () => {
+  it('施放当帧挂起未扣次 + 冻表；落地后一次性扣免费额度并落档 tutorialPowerupDone', () => {
+    const h = createBeadsHarness({ levels: LEVELS, saveKey: 'wxgame.beads.test.t1428-s4' });
+    const tut = enableTutorial(h, { trayExpandFirstFreeUsed: true, tutorialTrayExpandDone: true });
+    (h.game as unknown as { _progress: { _onboardDone: boolean } })._progress._onboardDone = true;
+    const director = (h.game as unknown as { _fx: { tutorial: Director } })._fx.tutorial;
+    const freeDepleted = () => (h.game as unknown as { _powerups: { freeDepleted: Record<string, boolean> } })._powerups.freeDepleted;
+
+    h.advance(1 / 60); // 托盘未卡关 ⇒ 无自然触发
+    expect(h.game.snapshot.tutorialScene).toBe('');
+
+    director.beginScene('scene4_stuck_powerup');
+    const rem0 = h.game.remaining;
+    h.advance(0.5); // Layer A 活跃 ⇒ 主钟冻表
+    expect(h.game.remaining, '强引导活跃期应冻表').toBe(rem0);
+
+    expect(freeDepleted().windowRestore, '施放前未耗尽').toBe(false);
+    expect(h.game.usePowerup('windowRestore'), 'windowRestore 直施成功').toBe(true);
+    // 施放当帧：效果已点名但扣次挂起（⛔ 未写 `_freeDepleted`、未落 `tutorialPowerupDone`）。
+    expect(freeDepleted().windowRestore, '挂起中不得提前扣免费额度').toBe(false);
+    expect(tut.writes.map((w) => w.flag)).not.toContain('tutorialPowerupDone');
+
+    let guard = 0;
+    while (director.scene === 'scene4_stuck_powerup' && guard++ < 60 * 15) h.advance(1 / 60);
+
+    expect(director.scene, '落地提交后整场完成').toBe('');
+    expect(freeDepleted().windowRestore, '落地后扣免费额度').toBe(true);
+    expect(tut.writes.map((w) => w.flag)).toContain('tutorialPowerupDone');
   });
 });

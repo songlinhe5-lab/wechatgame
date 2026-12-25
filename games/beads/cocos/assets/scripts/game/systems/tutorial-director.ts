@@ -8,7 +8,7 @@
 import { LOCATE_HINT_RECT, type GridLayout } from '../config/tuning/board-camera';
 import { TRAY_BASE_SLOTS, TRAY_COLS, TRAY_SLOT, TOUCH_MIN, expandButtonLayout, trayLayout } from '../config/tuning/board-tray';
 import { ALL_POWERUP_TYPES, POWERUP_TYPES, type AllPowerupType, type PowerupType } from '../config/tuning/gameplay-powerups';
-import { DESIGN_H, DESIGN_W } from '../config/tuning/layout';
+import { DESIGN_H, DESIGN_W, HUD_BAND } from '../config/tuning/layout';
 import { TIMER_CAPSULE } from '../config/tuning/menu-shop-cat';
 import { MENU_PLACEMENT } from '../config/tuning/menu-showcase';
 import { TUTORIAL_MISS_PULSE_MS, TUTORIAL_STEP1_AUTO_MS, TUTORIAL_URGENT_SEC } from '../config/tuning/motion-hint';
@@ -34,8 +34,13 @@ export const NO_TUTORIAL_FLAGS: TutorialFlags = Object.freeze({
 });
 export const TUTORIAL_SCENE1_STEP = { CLOCK: 1, LOCATE_HINT: 2, MISPLACED_GROUP: 3, TRAY_SLOT: 4, SAME_COLOR_GROUP: 5, VACATED_CELL: 6, LANDING_WAIT: 7 } as const;
 export const TUTORIAL_SCENE1_LAST_STEP = 7;
-/** 场景 1 右上角轻「跳过」热区（设计 px）；视图与点击路由共用。 */
-export const TUTORIAL_SKIP_RECT = Object.freeze({ x: 618, y: 18, w: 112, h: 44 });
+/**
+ * 场景 1 右上角轻「跳过」热区（设计 px，y-up）；视图与点击路由共用。
+ * `[WXG-T-1428 · T-Fix-01]` 原 `y: 18` 在 y-up 下落屏底角（压 `SAFE_BOTTOM_H`），改为贴
+ * `HUD_BAND` 上沿并避让微信胶囊 `CAPSULE_AVOID`（`yMin = 1214`）：底缘 = `HUD_BAND.yMin - 56`
+ * = 1158，顶缘 = 底缘 + `h` = 1202 < 1214 ⇒ 与胶囊不重叠。
+ */
+export const TUTORIAL_SKIP_RECT = Object.freeze({ x: 618, y: HUD_BAND.yMin - 56, w: 112, h: 44 });
 
 export interface TutorialGate {
   mode: 'normal' | 'sprint' | 'daily' | 'zen';
@@ -75,6 +80,10 @@ export interface TutorialRunHost {
   readonly fx: TutorialRunFx;
   readonly freezeRemainingSec: number;
   readonly hudDy?: number; readonly safeTop?: number; readonly capsuleBottom?: number;
+  /** `[WXG-T-1428 · T-Fix-02]` 某道具当下是否真实可免费/有库存**直接施放**（不触发购买确认弹窗）；缺省 ⇒ 不做经济校验（向后兼容）。 */
+  powerupCastable?(type: AllPowerupType): boolean;
+  /** `[WXG-T-1428 · T-Fix-02]` Scene 4 效果落地后一次性提交扣次（见 `powerup-coordinator.commitTutorialScene4Consume`）。 */
+  commitTutorialScene4Consume?(): void;
   boardSelected: { readonly row: number; readonly col: number; readonly color: number } | null;
   clockArmed: boolean;
   consumedTap: boolean;
@@ -299,18 +308,28 @@ export class TutorialDirector {
     }
     return false;
   }
-  /** 场景 4 选唯一可施放道具：托盘有珠且盘面有同色空洞优先 `trayRestore`，否则 `randomRestore`。 */
+  /**
+   * 场景 4 选唯一可施放道具（`spec §3.1` / `[WXG-T-1428 · T-Fix-02]`）：几何可施（盘面有错位珠；
+   * `trayRestore` 另需托盘有珠且盘面有同色空洞）+ 经济可直施（`h.powerupCastable` 真实可免费/
+   * 有库存，⛔ 触发 `buyConfirmModal` 致暗区死锁）双判据。优先级 `trayRestore` → `randomRestore` →
+   * `windowRestore`；全部不可直施 ⇒ 返回 `''`，不触发 Scene 4。
+   */
   private _pickCastablePowerup(h: TutorialRunHost): PowerupType | '' {
     if (h.grid.misplacedCount <= 0) return '';
+    const direct = h.powerupCastable ? (t: AllPowerupType) => h.powerupCastable!(t) : null;
     const tray = h.tray;
     if (tray.holdingCount > 0) {
       for (let i = 0; i < tray.capacity; i++) {
         const s = tray.slot(i);
         if (!s || s.state === 'free' || s.colorIdx <= 0) continue;
-        if (this._hasEmptyOfColor(h, s.colorIdx)) return 'trayRestore';
+        if (!this._hasEmptyOfColor(h, s.colorIdx)) continue;
+        if (!direct || direct('trayRestore')) return 'trayRestore';
+        break; // 几何可行但经济不可直施 ⇒ 不占 `trayRestore` 优先位，继续向下回退
       }
     }
-    return 'randomRestore';
+    if (!direct || direct('randomRestore')) return 'randomRestore';
+    if (!direct || direct('windowRestore')) return 'windowRestore';
+    return '';
   }
 
   /** 活跃期逐帧推进（观察动作 / 动画结束 ⇒ 步进 / 完成 / 落档）。 */
@@ -368,7 +387,9 @@ export class TutorialDirector {
           || (h.grid.misplacedCount + h.tray.holdingCount) !== this._scene4Unplaced;
         if (used) this.advance(1, 2);
       } else if (this._step === 2 && !h.fx.powerupFxActive && !h.fx.hasActiveFlights && !h.fx.placeFxBusy) {
-        // 效果落地（演出 / 飞行 / 落座全部结束）后才写完成标记并恢复计时。
+        // 效果落地（演出 / 飞行 / 落座全部结束）后才一次性提交扣次，再写完成标记并恢复计时。
+        // `[WXG-T-1428 · T-Fix-02]` 中途强退 ⇒ 本帧永不到达 ⇒ 零扣次零落档（`resetRun` 不残留待提交态）。
+        h.commitTutorialScene4Consume?.();
         h.markTutorialFlag?.('tutorialPowerupDone', true); this.complete(); this._targetStep = -1;
       }
       return;

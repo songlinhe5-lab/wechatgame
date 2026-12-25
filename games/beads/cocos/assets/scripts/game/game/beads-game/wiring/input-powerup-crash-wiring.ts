@@ -69,6 +69,8 @@ export interface InputPowerupCrashWiringTarget {
   _onAdError(): void;
   _onAdRewarded(): void;
   _onConsumePowerupInventory?: (type: AllPowerupType) => boolean;
+  /** `[WXG-T-1361 · B3=A]` 四型库存读数腿（`beads-game.ts` 注入；经窄接口 unknown 抹平 private 名义兼容）。 */
+  _getPowerupInventory?: () => Readonly<Record<AllPowerupType, number>>;
   _onHourglassPurchase?: () => boolean;
   _onPowerupFreeSpent?: (depleted: Readonly<Record<PowerupType, boolean>>) => void;
   _onPowerupPurchase?: (type: PowerupType) => boolean;
@@ -141,6 +143,8 @@ export function buildPowerupCoordinatorHost(t: InputPowerupCrashWiringTarget): P
     get castFreezeCountThisLevel() { return t._castFreezeCountThisLevel; },
     // 三条 shell 腿经 getter 惰性读 ⇒ 测试/壳层后置注入即刻生效。
     get onConsumePowerupInventory() { return t._onConsumePowerupInventory; },
+    // `[WXG-T-1428 · T-Fix-02]` 非破坏性库存读数（构造期建一次稳定闭包、调用时惰性读 getter，零每帧分配）。
+    powerupInventoryCount: (type: AllPowerupType): number => t._getPowerupInventory?.()[type] ?? 0,
     get onPowerupFreeSpent() { return t._progress._onPowerupFreeSpent; },
     get onPowerupPurchase() { return t._onPowerupPurchase; },
     get onHourglassPurchase() { return t._onHourglassPurchase; },

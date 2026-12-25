@@ -136,19 +136,21 @@ export function drawTutorialSpotlight(
     let bx = anchorCx - bw / 2;
     if (bx < 16) bx = 16;
     if (bx > maxX) bx = maxX;
-    // 底区（托盘 / 道具带）自动翻至框上方；顶区放下方。
-    const belowThreshold = DESIGN_H * 0.55;
-    const above = !hasHole
-        ? false
-        : (step === 4 || hy + hh / 2 > belowThreshold);
+    // 底区（挖洞中心 y 偏低）/ Scene 1 步 4（底槽）⇒ 气泡翻到框**上方**（y-up：更大 y）；
+    // 顶区（如步 1 闹钟）⇒ 放框**下方**（更小 y），并钳在 `[16, DESIGN_H - bh - 16]` 内。
+    // `[WXG-T-1428 · T-Fix-01]` 原 `topY/bottomY` 公式按 y-down 直觉写反（把 `hy - pad - gap - bh`
+    // 当作「上方」），与 ADR-0011 y-up 契约相左，导致步 4 气泡翻到托盘下方而非上方。
+    const holeCenterY = hy + hh / 2;
+    const flipAbove = step === 4 || holeCenterY < DESIGN_H * 0.45;
     let by: number;
     if (!hasHole) {
         by = DESIGN_H * 0.42;
     } else {
-        const topY = hy - TUTORIAL_HOLE_PAD - TUTORIAL_BUBBLE_GAP - bh;
-        const bottomY = hy + hh + TUTORIAL_HOLE_PAD + TUTORIAL_BUBBLE_GAP;
-        by = above ? Math.max(16, topY) : Math.min(DESIGN_H - bh - 16, bottomY);
+        const aboveY = hy + hh + TUTORIAL_HOLE_PAD + TUTORIAL_BUBBLE_GAP;
+        const belowY = hy - TUTORIAL_HOLE_PAD - TUTORIAL_BUBBLE_GAP - bh;
+        by = flipAbove ? aboveY : belowY;
     }
+    by = Math.max(16, Math.min(DESIGN_H - bh - 16, by));
     const cx = bx + bw / 2;
     const cy = by + bh / 2;
     if (menuBitmapReady(MENU_TEXTURES.hintBubble9s)) {

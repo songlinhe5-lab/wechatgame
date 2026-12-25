@@ -48,6 +48,8 @@ export interface PowerupCoordinatorHost {
   readonly pendingBuy: AllPowerupType | null; readonly watchingAd: boolean;
   readonly freezeRemainingSec: number; readonly castFreezeCountThisLevel: number;
   readonly onConsumePowerupInventory?: (type: AllPowerupType) => boolean;
+  /** `[WXG-T-1428 · T-Fix-02]` 非破坏件读取某型道具库存件数（Scene 4 挂起腿判定「先库存后免费」优先级用，⛔ 不扣减）。 */
+  readonly powerupInventoryCount?: (type: AllPowerupType) => number;
   readonly onPowerupFreeSpent?: (depleted: Readonly<Record<PowerupType, boolean>>) => void;
   readonly onPowerupPurchase?: (type: PowerupType) => boolean;
   readonly onHourglassPurchase?: () => boolean;
@@ -72,7 +74,45 @@ export interface PowerupCoordinatorHost {
  * （`_openFailModal` / `_setFailConfirming` 除外，留在 `BeadsGame`）。
  */
 export class PowerupCoordinator {
+  /** `[WXG-T-1428 · T-Fix-02]` Scene 4 强引导:施放效果后挂起的待提交扣次（`null` = 无挂起）。 */
+  private _pendingTutorialConsume: { type: PowerupType; viaInventory: boolean } | null = null;
+
   constructor(private readonly _host: PowerupCoordinatorHost) {}
+
+  /**
+   * `[WXG-T-1428 · T-Fix-02]` Scene 4 效果落地提交腿：由 `TutorialDirector` 在 `step === 2`
+   * 观测到 `powerupFxActive / hasActiveFlights / placeFxBusy` 全部结束后调用
+   *（`h.commitTutorialScene4Consume?.()`）；无挂起 ⇒ 零副作用。
+   */
+  commitTutorialScene4Consume(): void {
+    const pending = this._pendingTutorialConsume;
+    if (!pending) return;
+    this._pendingTutorialConsume = null;
+    if (pending.viaInventory) {
+      this._host.onConsumePowerupInventory?.(pending.type);
+      const level = this._host.levels[this._host.levelIndex];
+      this._host.emit('powerup_inventory_used', {
+        type: pending.type,
+        levelId: level ? levelIdOf(level) : '',
+        mode: this._host.mode,
+        source: 'inventory',
+      });
+    } else {
+      this._host.powerups.setFreeDepleted({ [pending.type]: true });
+      this._host.onPowerupFreeSpent?.(this._host.powerups.freeDepleted);
+    }
+  }
+
+  /**
+   * `[WXG-T-1428 · T-Fix-02]` 某道具当下**经济上**是否可直接施放（账号首用免费额度或用库存件，
+   * ⛔ 不会触发 `buyConfirmModal` 致暗区死锁）；仅两次标量读（`freeUses` / 库存计数），⛔ 不扫盘。
+   * 几何可施（盘面有错位珠 / `trayRestore` 有落点）由调用方 `TutorialDirector::_pickCastablePowerup` 另判。
+   */
+  canAffordDirect(type: AllPowerupType): boolean {
+    if (type === 'hourglass') return false; // Scene 4 只点名老三件；沙漏另有 Scene 4B
+    if (this._host.powerups.freeUses(type) > 0) return true;
+    return (this._host.powerupInventoryCount?.(type) ?? 0) > 0;
+  }
 
   /**
    * S2 route 2 — 道具卡点击，一次原子结算（powerups §2.3）。
@@ -94,6 +134,31 @@ export class PowerupCoordinator {
     if (this._host.phase !== 'playing') return false;
     this._host.cancelSmartSelect(); // [WXG-T-1151 · spec §3.4] 道具使用 ⇒ 立即清空挂起槽
     const pool = this.misplacedBeads();
+    // `[WXG-T-1428 · T-Fix-02]` **Scene 4 强引导挂起扣次腿**：命中 `tutorial.scene === 'scene4_stuck_powerup'`
+    // 且道具当下可免费/有库存直施 ⇒ 先走 `requestAuthorized` 施放效果（不经库存扣减 / 不写
+    // `_freeDepleted`），挂起待 `commitTutorialScene4Consume` 落地时一次性提交；中途强退 ⇒ 永不到达
+    // ⇒ 零扣次零落档。未命中 Scene 4 / 经济不可直施 ⇒ 不侵入下方常规腿。本腿早于常规腿置空旧挂起，
+    // 防止上一局残留误提交。
+    this._pendingTutorialConsume = null;
+    if (!this._host.replaySandbox && this._host.fx.tutorial.scene === 'scene4_stuck_powerup') {
+      const tutInputs = this.buildInputs(levelOverride, type);
+      const tutCastable =
+        pool.length > 0 &&
+        (type !== 'trayRestore' ||
+          ((tutInputs.tray?.length ?? 0) > 0 && (tutInputs.empties?.length ?? 0) > 0));
+      const invCount = this._host.powerupInventoryCount?.(type) ?? 0;
+      const viaInventory = invCount > 0;
+      const freeLeg = !viaInventory && this._host.powerups.freeUses(type) > 0;
+      if (tutCastable && (viaInventory || freeLeg)) {
+        const tutOutcome = this._host.powerups.requestAuthorized(type, pool, tutInputs);
+        if (tutOutcome.kind === 'used') {
+          this._pendingTutorialConsume = { type, viaInventory };
+          this.applyPowerupUse(tutOutcome, tutInputs.preferredColors);
+          this._host.reportPowerupCommand(type, tutOutcome.effectiveLevel);
+          return true;
+        }
+      }
+    }
     // `[WXG-T-1356 · T-Fix-04]` **库存优先腿**（Wave 3-B 壳层接线契约）：已注入
     // `onConsumePowerupInventory` ⇒ 先做零扣减非空检查（空盘 / trayRestore 无归位珠
     // 拒用不扣库存），放行走 `requestAuthorized` 点名生效并发 `source:'inventory'`

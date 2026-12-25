@@ -65,6 +65,8 @@ export interface StepHintCoordinatorHost {
   readonly tutorialEnabled?: boolean; readonly replaySandbox?: boolean; readonly level1ClearedBefore?: boolean;
   readonly hudDy?: number; readonly safeTop?: number; readonly capsuleBottom?: number; readonly hourglassSlotEnabled?: boolean;
   readTutorialFlags?(): TutorialFlags; markTutorialFlag?(flag: TutorialFlagKey, value: boolean): void; completeOnboarding?(): void;
+  // `[WXG-T-1428 · T-Fix-02]` Scene 4 经济直施校验（仅标量读）+ 效果落地后一次性提交扣次。
+  powerupCastable?(type: AllPowerupType): boolean; commitTutorialScene4Consume?(): void;
 }
 
 /** 步进/提示协调器。方法序与拆分前 `#region step-loops-hints` 逐字一致。 */
