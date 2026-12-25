@@ -550,6 +550,9 @@ const CAT_AMP_POUNCE = 0.05;
 /** 扑豆 Q 弹挤压的横向补偿系数（纵向 +amp 时横向 −amp×本值）。 */
 const CAT_POUNCE_SQUASH_X = 0.6;
 const CAT_BUBBLE_STROKE_W = 2;
+const CAT_BUBBLE_ARROW_HALF_W = 9;
+const CAT_BUBBLE_ARROW_H = 11;
+const _catBubbleArrowPts = new Float32Array(6);
 const CAT_TAU = Math.PI * 2;
 
 /**
@@ -625,10 +628,50 @@ export function drawShopCat(
         const by = frameY(g, bubbleBox.y);
         const bw = frameLen(g, bubbleBox.w);
         const bh = frameLen(g, bubbleBox.h);
+        const lw = frameLen(g, CAT_BUBBLE_STROKE_W);
+        // `[2026-12-26]` 气泡指向尾针：由 bubbleBox 朝向咪豆本体 `box` 中心（先画以遮住接缝）。
+        const catCx = frameX(g, box.x + box.w / 2);
+        const catCy = frameY(g, box.y + box.h / 2);
+        const bCx = bx + bw / 2;
+        const bCy = by + bh / 2;
+        const dx = catCx - bCx;
+        const dy = catCy - bCy;
+        const ahw = frameLen(g, CAT_BUBBLE_ARROW_HALF_W);
+        const ah = frameLen(g, CAT_BUBBLE_ARROW_H);
+        const tuck = frameLen(g, 2);
+        if (Math.abs(dy) >= Math.abs(dx)) {
+            const tipX = Math.max(bx + bh * 0.45, Math.min(bx + bw - bh * 0.45, catCx));
+            if (dy <= 0) {
+                // 气泡在咪豆上方 ⇒ 尾针朝下指
+                _catBubbleArrowPts[0] = tipX - ahw; _catBubbleArrowPts[1] = by + tuck;
+                _catBubbleArrowPts[2] = tipX + ahw; _catBubbleArrowPts[3] = by + tuck;
+                _catBubbleArrowPts[4] = tipX; _catBubbleArrowPts[5] = by - ah;
+            } else {
+                _catBubbleArrowPts[0] = tipX - ahw; _catBubbleArrowPts[1] = by + bh - tuck;
+                _catBubbleArrowPts[2] = tipX + ahw; _catBubbleArrowPts[3] = by + bh - tuck;
+                _catBubbleArrowPts[4] = tipX; _catBubbleArrowPts[5] = by + bh + ah;
+            }
+        } else {
+            const tipY = Math.max(by + bh * 0.35, Math.min(by + bh * 0.65, catCy));
+            if (dx < 0) {
+                _catBubbleArrowPts[0] = bx + tuck; _catBubbleArrowPts[1] = tipY - ahw;
+                _catBubbleArrowPts[2] = bx + tuck; _catBubbleArrowPts[3] = tipY + ahw;
+                _catBubbleArrowPts[4] = bx - ah; _catBubbleArrowPts[5] = tipY;
+            } else {
+                _catBubbleArrowPts[0] = bx + bw - tuck; _catBubbleArrowPts[1] = tipY - ahw;
+                _catBubbleArrowPts[2] = bx + bw - tuck; _catBubbleArrowPts[3] = tipY + ahw;
+                _catBubbleArrowPts[4] = bx + bw + ah; _catBubbleArrowPts[5] = tipY;
+            }
+        }
+        builder.polygon(_catBubbleArrowPts, {
+            fill: WOOD_CONTROL_INK.linenBg,
+            stroke: WOOD_CONTROL_INK.amberTabBorder,
+            lineWidth: lw,
+        }, 6);
         builder.rect(bx, by, bw, bh, {
             fill: WOOD_CONTROL_INK.linenBg,
             stroke: WOOD_CONTROL_INK.amberTabBorder,
-            lineWidth: frameLen(g, CAT_BUBBLE_STROKE_W),
+            lineWidth: lw,
             radius: frameLen(g, bubbleBox.h / 2),
         });
         builder.text(bx + bw / 2, by + bh / 2, cat.bubbleText, {

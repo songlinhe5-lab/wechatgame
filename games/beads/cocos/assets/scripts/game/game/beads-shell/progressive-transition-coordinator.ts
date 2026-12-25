@@ -74,6 +74,8 @@ export class ProgressiveTransitionCoordinator {
     /** `[WXG-T-1360]` 会话级渐进事实累计（道具使用 / A00 开局失败）。 */
     private _usedPowerupCount = 0;
     private _failedInArc0Opening = false;
+    /** `[2026-12-26 方案 A]` 单次回厅通知已连弹条数（最多连弹 2 条防打扰；回厅重置）。 */
+    private _noticeShownInReturn = 0;
     /** `levels` 弹出在途门标：退场终点才离页 + 发关闭事件（期间命中仍归页）。 */
     private _closingLevels = false;
     /** 遮罩渐变采样复用写槽（热路径零分配）。 */
@@ -189,8 +191,8 @@ export class ProgressiveTransitionCoordinator {
         if (!m) return;
         const seen = m.seenNoticeMask;
         const q = host.noticeQueue;
-        if (unlock.openGallery && (seen & NOTICE_BIT.openGallery) === 0) q.enqueue({ id: 'unlock:open-gallery', kind: 'feature_unlock', text: '展厅已开启', anchorBtnId: 'open-gallery' });
         if (unlock.openSignin && (seen & NOTICE_BIT.openSignin) === 0) q.enqueue({ id: 'unlock:open-signin', kind: 'feature_unlock', text: '签到已开启', anchorBtnId: 'open-signin' });
+        if (unlock.openGallery && (seen & NOTICE_BIT.openGallery) === 0) q.enqueue({ id: 'unlock:open-gallery', kind: 'feature_unlock', text: '展厅已开启', anchorBtnId: 'open-gallery' });
         if (unlock.openSkins && (seen & NOTICE_BIT.openSkins) === 0) q.enqueue({ id: 'unlock:open-skins', kind: 'feature_unlock', text: '装扮馆已开启', anchorBtnId: 'open-skins' });
         if (unlock.botDemo && (seen & NOTICE_BIT.botDemo) === 0) q.enqueue({ id: 'unlock:bot-demo', kind: 'feature_unlock', text: '看演示已开启', anchorBtnId: 'bot-demo' });
         if (unlock.openRank && (seen & NOTICE_BIT.openRank) === 0) q.enqueue({ id: 'unlock:open-rank', kind: 'feature_unlock', text: '好友榜已开启', anchorBtnId: 'open-rank' });
@@ -199,14 +201,17 @@ export class ProgressiveTransitionCoordinator {
         if (unlock.powerupBarVisible && (seen & NOTICE_BIT.powerupFirstGift) === 0) q.enqueue({ id: 'powerup:first-gift', kind: 'powerup_first_gift', text: '道具首赠已到', anchorBtnId: 'start' });
     }
 
-    /** `[WXG-T-1360 · spec §2.6-3]` 从单槽队列取 1 条投影为当前气泡（已展示则保持同条）。 */
-    pumpMetaNotice(): void {
+    /** `[WXG-T-1360 · spec §2.6-3]` 从单槽队列取 1 条投影为当前气泡（已展示则保持同条；方案 A 支持单次回厅最多连弹 2 条）。 */
+    pumpMetaNotice(isChain = false): void {
         const host = this._host;
         if (!host.progressiveUnlock || !host.meta) {
             host.noticeActive = null;
+            this._noticeShownInReturn = 0;
             return;
         }
+        if (!isChain) this._noticeShownInReturn = 0;
         if (host.noticeActive !== null) return;
+        if (this._noticeShownInReturn >= 2) return;
         const next = host.noticeQueue.dequeue();
         if (next === null) {
             host.noticeActive = null;
@@ -218,10 +223,11 @@ export class ProgressiveTransitionCoordinator {
             host.noticeActive = null;
             return;
         }
+        this._noticeShownInReturn += 1;
         host.noticeActive = { id: next.id, kind: next.kind, text, anchorBtnId };
     }
 
-    /** `[WXG-T-1360 · spec §2.6-3]` 关闭当前通知并写回 `seenNoticeMask`（幂等）。 */
+    /** `[WXG-T-1360 · spec §2.6-3]` 关闭当前通知并写回 `seenNoticeMask`（幂等）；`[2026-12-26 方案 A]` 队内若仍有通知则接力连弹（单次回厅上限 2 条）。 */
     dismissMetaNotice(): void {
         const host = this._host;
         const active = host.noticeActive;
@@ -241,6 +247,9 @@ export class ProgressiveTransitionCoordinator {
         }
         const m = host.meta;
         if (bit !== 0 && m) m.setSeenNoticeMask(m.seenNoticeMask | bit);
+        if (this._noticeShownInReturn < 2 && host.noticeQueue.size > 0) {
+            this.pumpMetaNotice(true);
+        }
     }
 
     /** `[WXG-T-1360 · spec §2.6-4]` 向对局注入学徒修饰器 / 道具栏 / 引导门 / 已见掩码。 */

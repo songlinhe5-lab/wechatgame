@@ -15,6 +15,16 @@
 
 ---
 
+## WXG-T-1437
+
+**beads·签到/展厅开启顺序对调、回厅连弹通知、展厅圆钮与咪豆气泡箭头** · 负责：Antigravity（工具轨） · 状态：✅ **完成（2026-12-26）**
+
+- **开启顺序**：`progressive-unlock.ts` 调整为 `cleared >= 1` 先开 7 日签到、`cleared >= 2` 再开展厅；`progressive-transition-coordinator.ts` 同步 `openSignin` 优先入队。
+- **回厅连弹（方案 A）**：单次回厅上限连弹 2 条（点击关闭第 1 条后若队内仍有通知自动接力弹出第 2 条，再点收起）。
+- **展厅圆钮 + icon**：`menu-textures.ts` 登记 `iconGallery: 'bitmap__menu_icon_gallery'`；`meta-menu.ts` 改复用 `btnCircle` 圆底并附简约暖棕画框+山线+豆点程序化降级腿。*阻塞说明*：调用 `image-generator`（`gemini-nano-banana-3`）返回 `503 No capacity available`，暂未生成 `ui_icon_gallery@2x.png`，恢复后补出投包即可无缝替换。
+- **咪豆气泡箭头**：`wood-controls.ts::drawShopCat` 新增由 `bubbleBox` 指向咪豆本体中心的同色系三角尾针（先画于气泡 rect 之下以隐藏接缝）。
+- **验证**：`progressive-unlock.test.ts`（36/36）、`progressive-ui-and-shell.test.ts`（29/29）、`ui-golden.test.ts`（15/15，菜单族 5 态重抓各 +2）、`tsc --noEmit` 0 错误、Cocos 镜像一致。
+
 ## WXG-T-1436
 
 **beads·弹框标题胶囊/选关九宫格、引导防死锁与提示轻量收口** · 负责：Antigravity（工具轨） · 状态：✅ **完成（2026-12-26）**

@@ -203,7 +203,7 @@ describe('WXG-T-1360 §6-1 渐进开启矩阵与五帧命令流', () => {
     it('L01/L02/L03/L05/L09 逐帧可见入口与静物占位', () => {
         const expectations: { cleared: number; gallery: boolean; signin: boolean; demo: boolean; daily: boolean; rank: boolean; skins: boolean }[] = [
             { cleared: 0, gallery: false, signin: false, demo: false, daily: false, rank: false, skins: false },
-            { cleared: 1, gallery: true, signin: false, demo: false, daily: false, rank: false, skins: false },
+            { cleared: 1, gallery: false, signin: true, demo: false, daily: false, rank: false, skins: false },
             { cleared: 2, gallery: true, signin: true, demo: false, daily: false, rank: false, skins: false },
             { cleared: 3, gallery: true, signin: true, demo: false, daily: false, rank: false, skins: false },
             { cleared: 5, gallery: true, signin: true, demo: true, daily: false, rank: true, skins: true },
@@ -223,7 +223,7 @@ describe('WXG-T-1360 §6-1 渐进开启矩阵与五帧命令流', () => {
             expect(f.carouselAndLevels).toBe(e.cleared >= 4);
             expect(f.stampsUnlocked).toBe(e.cleared >= 9);
             const texts = renderTexts(r.shell);
-            expect(texts.includes(COPY_TOKENS.btn_gallery_label)).toBe(e.gallery);
+            expect(texts.includes(COPY_TOKENS.btn_gallery_label)).toBe(false); // 圆钮 + 图标（无文字）
             expect(texts.includes(COPY_TOKENS.btn_bot_demo_label)).toBe(false);
             expect(texts.includes(COPY_TOKENS.btn_daily_label)).toBe(e.daily);
         }
@@ -322,12 +322,23 @@ describe('WXG-T-1360 §6-2 隐藏入口点击吞掉', () => {
         r.input.push({ id: 1, x: 2, y: 2, phase: 'up', time: 0 });
         r.shell.update(step);
         r.input.endFrame(step);
+        // 第 1 次点击关闭「签到已开启」并写回 seenNoticeMask，同时接力弹出第 2 条「展厅已开启」。
+        expect(r.shell.meta!.seenNoticeMask & (1 << 1)).not.toBe(0);
+        expect(viewDataOf(r.shell).activeMetaNotice?.id).toBe('unlock:open-gallery');
+        // 第 2 次点击关闭第 2 条后不再自动弹第 3 条。
+        r.input.beginFrame();
+        r.input.push({ id: 2, x: 2, y: 2, phase: 'down', time: 0.1 });
+        r.shell.update(step);
+        r.input.endFrame(step);
+        r.input.beginFrame();
+        r.input.push({ id: 2, x: 2, y: 2, phase: 'up', time: 0.1 });
+        r.shell.update(step);
+        r.input.endFrame(step);
         expect(viewDataOf(r.shell).activeMetaNotice).toBeNull();
-        expect(r.shell.meta!.seenNoticeMask & 1).not.toBe(0);
     });
 
     it('T-Fix-02 工坊研习页印章翻页幽灵热区被吞（点击返回 false 且页码不变）', () => {
-        const r = rig({ cleared: 1 });
+        const r = rig({ cleared: 2 });
         const g = anchoredGeo(r.shell.menuAnchors!);
         expect(r.shell.tapMeta(g.galleryBox.x + g.galleryBox.w / 2, g.galleryBox.y + g.galleryBox.h / 2)).toBe(true);
         const tab = centerOf('gallery', 'gallery-tab-stamps');
@@ -350,9 +361,14 @@ describe('WXG-T-1360 §6-3 回厅单槽通知队列', () => {
         const noticeTexts = ['展厅已开启', '签到已开启', '装扮馆已开启', '看演示已开启', '好友榜已开启', '每日挑战已开启', '手艺印章开张啦', '道具首赠已到'];
         expect(texts.filter((t) => noticeTexts.includes(t)).length).toBe(1);
         const firstId = vd.activeMetaNotice!.id;
-        // 空白处点击 = 关闭气泡
+        // 空白处点击 = 关闭第 1 条气泡并接力弹出第 2 条（方案 A：单次回厅上限连弹 2 条）
         expect(r.shell.tapMeta(2, 2)).toBe(false);
-        expect(r.shell.meta!.seenNoticeMask & 1).not.toBe(0);
+        expect(r.shell.meta!.seenNoticeMask & (1 << 1)).not.toBe(0);
+        const secondNotice = viewDataOf(r.shell).activeMetaNotice;
+        expect(secondNotice).not.toBeNull();
+        expect(secondNotice!.id).not.toBe(firstId);
+        // 再次点击关闭第 2 条后不再自动弹第 3 条
+        expect(r.shell.tapMeta(2, 2)).toBe(false);
         expect(viewDataOf(r.shell).activeMetaNotice).toBeNull();
 
         // 重开同一存档：已见位掩码生效，不再弹同一条
@@ -390,8 +406,8 @@ describe('WXG-T-1360 §6-3 回厅单槽通知队列', () => {
 });
 
 describe('WXG-T-1360 §6-4 展厅双页签与 L09 过渡泡', () => {
-    it('L01 后右页签为工坊研习，绘制称号与下一目标', () => {
-        const r = rig({ cleared: 1 });
+    it('L02 后右页签为工坊研习，绘制称号与下一目标', () => {
+        const r = rig({ cleared: 2 });
         const g = anchoredGeo(r.shell.menuAnchors!);
         expect(r.shell.tapMeta(g.galleryBox.x + g.galleryBox.w / 2, g.galleryBox.y + g.galleryBox.h / 2)).toBe(true);
         expect(r.shell.overlay).toBe('gallery');
@@ -557,7 +573,7 @@ describe('WXG-T-1360 §6-7 旧开关零漂移（默认 progressiveUnlock=false�
         expect(vd.galleryRightTab).toBe('stamps');
         expect(vd.apprenticeStudy).toBeNull();
         const texts = renderTexts(r.shell);
-        expect(texts.includes(COPY_TOKENS.btn_gallery_label)).toBe(true);
+        // `[2026-12-26]` 展厅已改为圆钮 + 图标（无文字标签）。
         expect(texts.includes(COPY_TOKENS.btn_bot_demo_label)).toBe(false);
         expect(texts.includes(COPY_TOKENS.btn_daily_label)).toBe(true);
         const g = anchoredGeo(r.shell.menuAnchors!);

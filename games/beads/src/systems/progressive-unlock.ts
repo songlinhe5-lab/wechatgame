@@ -85,9 +85,10 @@ export function resolveProgressiveUnlock(facts: ProgressiveUnlockFacts): Progres
   return {
     start: true,
     openSettings: true,
-    openGallery: cleared >= 1,
+    // `[2026-12-26]` 调整开启顺序：L01 先开 7 日签到（即时领奖 + D1 留存），L02 再开展厅。
+    openGallery: cleared >= 2,
     galleryRightTab: stampsUnlocked ? 'stamps' : 'apprentice',
-    openSignin: cleared >= 2,
+    openSignin: cleared >= 1,
     catPet: cleared >= 2,
     openSkins: coins >= 150 || cleared >= 4,
     clearSkinsBannerEligible: coins >= 150,

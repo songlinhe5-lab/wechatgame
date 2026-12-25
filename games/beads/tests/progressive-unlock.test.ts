@@ -77,11 +77,13 @@ describe('[WXG-T-1351 · spec §2.2] resolveProgressiveUnlock 渐进开启矩阵
 
   it('clearedCount 阈值：1/2/4/5/7/9/27 逐级开放且不提前', () => {
     const at1 = resolveProgressiveUnlock(facts({ clearedCount: 1 }));
-    expect(at1.openGallery).toBe(true);
+    // `[2026-12-26]` L01 先开 7 日签到，L02 再开展厅。
+    expect(at1.openSignin).toBe(true);
+    expect(at1.openGallery).toBe(false);
     expect(at1.galleryRightTab).toBe('apprentice');
-    expect(at1.openSignin).toBe(false);
 
     const at2 = resolveProgressiveUnlock(facts({ clearedCount: 2 }));
+    expect(at2.openGallery).toBe(true);
     expect(at2.openSignin).toBe(true);
     expect(at2.catPet).toBe(true);
     expect(at2.openSkins).toBe(false);

@@ -756,12 +756,39 @@ export function drawMenuAnchored(
         drawButton(builder, palette, g.ctaBox.x, g.ctaBox.y + pressDy(data, ctaPressed), g.ctaBox.w, g.ctaBox.h, 'accent', 14, label('start', data), UI_FONT.button, ctaPressed);
     }
     // `[主界面边侧重排 v2]` `bot-demo` 已撤出主界面常驻位（迁关卡详情页 / L1 引导），此处不再绘制。
-    // `[WXG-T-1186]` 展厅钮：右列第 2 行（公告圆钮之下），共用侧钮族厚木切图。
+    // `[2026-12-26]` 展厅钮：改为与设置钮/公告钮同款圆底（`MENU_TEXTURES.btnCircle`）+ 展厅 icon（`iconGallery`）。
     if (flags === undefined || flags.openGallery) {
         const galleryPressed = isPressed(data, 'open-gallery');
-        drawButton(builder, palette, g.galleryBox.x, g.galleryBox.y + pressDy(data, galleryPressed),
-            g.galleryBox.w, g.galleryBox.h, 'wood', UI_CONTAINER.radiusCard,
-            label('open-gallery', data), UI_FONT.label, galleryPressed, false, true, MENU_TEXTURES.btnSideWood);
+        const gcx = g.galleryBox.x + g.galleryBox.w / 2;
+        const gcy = g.galleryBox.y + g.galleryBox.h / 2 + pressDy(data, galleryPressed);
+        const gr = MENU_TOPBAR_VISUAL_D / 2;
+        if (menuBitmapReady(MENU_TEXTURES.btnCircle)) {
+            builder.blit(MENU_TEXTURES.btnCircle, gcx - gr, gcy - gr, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_VISUAL_D);
+            if (galleryPressed) builder.circle(gcx, gcy, gr * 0.92, { fill: palette.shadowInk, alpha: 0.14 });
+        } else {
+            builder.circle(gcx, gcy, gr, {
+                fill: galleryPressed ? palette.cardPressed : palette.panel,
+                stroke: palette.panelBorder,
+                lineWidth: 2,
+            });
+        }
+        const iconD = MENU_TOPBAR_ICON_D;
+        if (menuBitmapReady(MENU_TEXTURES.iconGallery)) {
+            builder.blit(MENU_TEXTURES.iconGallery, gcx - iconD / 2, gcy - iconD / 2, iconD, iconD);
+        } else {
+            // 程序化降级腿：简约暖棕画框 + 山线 + 小豆点（对齐 settings/calendar 线性图标语言）。
+            const fw = iconD * 0.72;
+            const fh = iconD * 0.62;
+            builder.rect(gcx - fw / 2, gcy - fh / 2, fw, fh, {
+                stroke: palette.plateTitleInk,
+                lineWidth: 3,
+                radius: 4,
+            });
+            builder.line(gcx - fw * 0.34, gcy - fh * 0.2, gcx - fw * 0.08, gcy + fh * 0.08, palette.plateTitleInk, 2.5);
+            builder.line(gcx - fw * 0.08, gcy + fh * 0.08, gcx + fw * 0.12, gcy - fh * 0.08, palette.plateTitleInk, 2.5);
+            builder.line(gcx + fw * 0.12, gcy - fh * 0.08, gcx + fw * 0.32, gcy - fh * 0.2, palette.plateTitleInk, 2.5);
+            builder.circle(gcx + fw * 0.2, gcy + fh * 0.18, 3, { fill: palette.plateTitleInk });
+        }
     }
     // `[WXG-T-1190 · TODO-MT-04]` 每日钮（Q2=A）：主界面边侧重排 v3 起落左列第 3 行，共用侧钮族厚木切图。
     if (flags === undefined || flags.openDaily) {

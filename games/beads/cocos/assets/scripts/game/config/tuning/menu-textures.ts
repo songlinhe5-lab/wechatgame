@@ -20,6 +20,8 @@ export const MENU_TEXTURES = {
   ctaV2: 'bitmap__menu_cta_v2',
   btnCircle: 'bitmap__menu_btn_circle',
   iconSettings: 'bitmap__menu_icon_settings',
+  /** `[2026-12-26]` 展厅图标（圆钮族 `btnCircle` + 40² 居中，同 `iconSettings` / `iconCalendar` 规范）。 */
+  iconGallery: 'bitmap__menu_icon_gallery',
   /**
    * 喇叭（在册语义 = 公告，切图规格 B2）。[WXG-T-496] 归类澄清：图形 = **扩音喇叭
    * （megaphone，带两道声波）**，中文游戏语境读作「公告 / 广播」，**⛔ 不作音量 / 静音开关**。
