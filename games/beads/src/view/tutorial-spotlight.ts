@@ -8,11 +8,11 @@
  * 不持任何状态、不新建集合；色值一律取 `palette` / `wood-palette`，几何常量取自 tuning。
  */
 import { nineSliceFx, type RenderModelBuilder } from '@wxgame/framework';
-import { DESIGN_H, DESIGN_W } from '../config/tuning/layout.js';
+import { DESIGN_W } from '../config/tuning/layout.js';
 import { MENU_TEXTURES } from '../config/tuning/menu-textures.js';
 import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
 import type { BeadsSnapshot } from '../game/state.js';
-import { TUTORIAL_SKIP_RECT, type TutorialSceneId } from '../systems/tutorial-director.js';
+import { TUTORIAL_SKIP_RECT, tutorialSkipCenterY, type TutorialSceneId } from '../systems/tutorial-director.js';
 import { menuBitmapReady } from './meta-widgets.js';
 import { withAlpha, type BeadsPalette } from './palette.js';
 import { UI_FONT } from './ui-theme.js';
@@ -86,17 +86,19 @@ export function drawTutorialSpotlight(
     const hh = snap.tutorialHoleH;
     const hasHole = hw > 0 && hh > 0;
     const maskFill = withAlpha(palette.shadowInk, TUTORIAL_MASK_ALPHA);
+    // `[2026-12-25]` 动态高屏实际画布高 > DESIGN_H：遮罩必须按 builder.height 铺满，否则顶栏留白。
+    const fullH = builder.height;
 
     // ── 4 矩形零分配遮罩：挖洞框四周各一块（上 / 下 / 左 / 右），无洞则铺满全屏 ──
     if (!hasHole) {
-        builder.rect(0, 0, DESIGN_W, DESIGN_H, { fill: maskFill });
+        builder.rect(0, 0, DESIGN_W, fullH, { fill: maskFill });
     } else {
         const x0 = Math.max(0, hx - TUTORIAL_HOLE_PAD);
         const y0 = Math.max(0, hy - TUTORIAL_HOLE_PAD);
         const x1 = Math.min(DESIGN_W, hx + hw + TUTORIAL_HOLE_PAD);
-        const y1 = Math.min(DESIGN_H, hy + hh + TUTORIAL_HOLE_PAD);
+        const y1 = Math.min(fullH, hy + hh + TUTORIAL_HOLE_PAD);
         if (y0 > 0) builder.rect(0, 0, DESIGN_W, y0, { fill: maskFill });
-        if (y1 < DESIGN_H) builder.rect(0, y1, DESIGN_W, DESIGN_H - y1, { fill: maskFill });
+        if (y1 < fullH) builder.rect(0, y1, DESIGN_W, fullH - y1, { fill: maskFill });
         if (x0 > 0) builder.rect(0, y0, x0, y1 - y0, { fill: maskFill });
         if (x1 < DESIGN_W) builder.rect(x1, y0, DESIGN_W - x1, y1 - y0, { fill: maskFill });
 
@@ -137,20 +139,20 @@ export function drawTutorialSpotlight(
     if (bx < 16) bx = 16;
     if (bx > maxX) bx = maxX;
     // 底区（挖洞中心 y 偏低）/ Scene 1 步 4（底槽）⇒ 气泡翻到框**上方**（y-up：更大 y）；
-    // 顶区（如步 1 闹钟）⇒ 放框**下方**（更小 y），并钳在 `[16, DESIGN_H - bh - 16]` 内。
+    // 顶区（如步 1 闹钟）⇒ 放框**下方**（更小 y），并钳在 `[16, fullH - bh - 16]` 内。
     // `[WXG-T-1428 · T-Fix-01]` 原 `topY/bottomY` 公式按 y-down 直觉写反（把 `hy - pad - gap - bh`
     // 当作「上方」），与 ADR-0011 y-up 契约相左，导致步 4 气泡翻到托盘下方而非上方。
     const holeCenterY = hy + hh / 2;
-    const flipAbove = step === 4 || holeCenterY < DESIGN_H * 0.45;
+    const flipAbove = step === 4 || holeCenterY < fullH * 0.45;
     let by: number;
     if (!hasHole) {
-        by = DESIGN_H * 0.42;
+        by = fullH * 0.42;
     } else {
         const aboveY = hy + hh + TUTORIAL_HOLE_PAD + TUTORIAL_BUBBLE_GAP;
         const belowY = hy - TUTORIAL_HOLE_PAD - TUTORIAL_BUBBLE_GAP - bh;
         by = flipAbove ? aboveY : belowY;
     }
-    by = Math.max(16, Math.min(DESIGN_H - bh - 16, by));
+    by = Math.max(16, Math.min(fullH - bh - 16, by));
     const cx = bx + bw / 2;
     const cy = by + bh / 2;
     if (menuBitmapReady(MENU_TEXTURES.hintBubble9s)) {
@@ -174,16 +176,17 @@ export function drawTutorialSpotlight(
         baseline: 'middle',
     });
 
-    // ── 右上角轻「跳过」（仅场景 1 步 1–6） ──
+    // ── 右上角轻「跳过」（仅场景 1 步 1–6；与设置齿轮同高，随 hudDy 上移） ──
     if (skipVisible(snap)) {
         const r = TUTORIAL_SKIP_RECT;
-        builder.rect(r.x, r.y, r.w, r.h, {
+        const skipY = tutorialSkipCenterY(snap.hudDy) - r.h / 2;
+        builder.rect(r.x, skipY, r.w, r.h, {
             fill: withAlpha(WOOD_CONTROL_INK.walnutInset, 0.82),
             stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.75),
             lineWidth: 1.5,
             radius: r.h / 2,
         });
-        builder.text(r.x + r.w / 2, r.y + r.h / 2, '跳过', {
+        builder.text(r.x + r.w / 2, skipY + r.h / 2, '跳过', {
             fill: WOOD_CONTROL_INK.contentText,
             font: TUTORIAL_SKIP_FONT,
             align: 'center',

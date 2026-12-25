@@ -8,7 +8,7 @@
 import { LOCATE_HINT_RECT, type GridLayout } from '../config/tuning/board-camera';
 import { TRAY_BASE_SLOTS, TRAY_COLS, TRAY_SLOT, TOUCH_MIN, expandButtonLayout, trayLayout } from '../config/tuning/board-tray';
 import { ALL_POWERUP_TYPES, POWERUP_TYPES, type AllPowerupType, type PowerupType } from '../config/tuning/gameplay-powerups';
-import { DESIGN_H, DESIGN_W, HUD_BAND } from '../config/tuning/layout';
+import { DESIGN_H, DESIGN_W } from '../config/tuning/layout';
 import { TIMER_CAPSULE } from '../config/tuning/menu-shop-cat';
 import { MENU_PLACEMENT } from '../config/tuning/menu-showcase';
 import { TUTORIAL_MISS_PULSE_MS, TUTORIAL_STEP1_AUTO_MS, TUTORIAL_URGENT_SEC } from '../config/tuning/motion-hint';
@@ -36,11 +36,14 @@ export const TUTORIAL_SCENE1_STEP = { CLOCK: 1, LOCATE_HINT: 2, MISPLACED_GROUP:
 export const TUTORIAL_SCENE1_LAST_STEP = 7;
 /**
  * 场景 1 右上角轻「跳过」热区（设计 px，y-up）；视图与点击路由共用。
- * `[WXG-T-1428 · T-Fix-01]` 原 `y: 18` 在 y-up 下落屏底角（压 `SAFE_BOTTOM_H`），改为贴
- * `HUD_BAND` 上沿并避让微信胶囊 `CAPSULE_AVOID`（`yMin = 1214`）：底缘 = `HUD_BAND.yMin - 56`
- * = 1158，顶缘 = 底缘 + `h` = 1202 < 1214 ⇒ 与胶囊不重叠。
+ * `[2026-12-25]` 垂直位置按 `hudDy` 逐机上移（与左上设置齿轮同高）：旧实现固定贴 `HUD_BAND`
+ * ⇒ 高屏（`hudDy > 0`）实际顶栏上移后，跳过钮悬在盘面右上区域。横坐标贴右缘 14。
  */
-export const TUTORIAL_SKIP_RECT = Object.freeze({ x: 618, y: HUD_BAND.yMin - 56, w: 112, h: 44 });
+export const TUTORIAL_SKIP_RECT = Object.freeze({ x: DESIGN_W - 14 - 112, w: 112, h: 44 });
+/** 「跳过」热区垂直中心：与设置齿轮同高（`H - capsuleBottom - safeGap - TOUCH_MIN/2`）。 */
+export function tutorialSkipCenterY(hudDy: number | undefined): number {
+  return DESIGN_H + (hudDy ?? 0) - MENU_PLACEMENT.safeGap - TOUCH_MIN / 2;
+}
 
 export interface TutorialGate {
   mode: 'normal' | 'sprint' | 'daily' | 'zen';
@@ -271,8 +274,10 @@ export class TutorialDirector {
   /** `_routeTap` 强引导拦截：跳过 / 步 1 任意点 / 暗区连点吞掉；挖洞内放行返回 false。 */
   routeTap(x: number, y: number, h: TutorialRunHost): boolean {
     const scene = this._scene; const step = this._step; const skip = TUTORIAL_SKIP_RECT;
+    const skipCy = tutorialSkipCenterY(h.hudDy);
     if (scene === 'scene1_opening' && step >= 1 && step < 7
-      && x >= skip.x && x <= skip.x + skip.w && y >= skip.y && y <= skip.y + skip.h) {
+      && x >= skip.x && x <= skip.x + skip.w
+      && y >= skipCy - skip.h / 2 && y <= skipCy + skip.h / 2) {
       this.complete(); this._targetStep = -1; h.clockArmed = true; h.completeOnboarding?.();
       h.consumedTap = true; return true;
     }

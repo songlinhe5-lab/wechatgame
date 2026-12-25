@@ -508,7 +508,9 @@ export class StepHintCoordinator {
     this._host.consumedTap = false;
     // `[WXG-T-1428 · spec §3.1]` Layer A 强引导：遮罩外点击（暗区连点计数）/ 跳过 / 步 1 任意点先行拦截；
     // 挖洞内点击放行给正常路由执行真实动作。
-    if (this._tutorialActive() && this._host.fx.tutorial.routeTap(x, y, this._host)) return;
+    // `[2026-12-25]` 仅 PLAYING 态拦截：引导中切后台自动暂停时，引导挖洞吞点击会让暂停面板
+    // 全部按钮失效 ⇒ 面板相位必须先走面板路由。
+    if (this._host.phase === 'playing' && this._tutorialActive() && this._host.fx.tutorial.routeTap(x, y, this._host)) return;
     // `[WXG-T-1116]` 调试面板 = 恒置顶层 UI（`UI_DEBUG_SCOPE` 容器画在一切路由之上）：
     // tap 最前判定，命中即切换展开并吞掉——不漏给榜面 / 购买弹窗 / HUD / 棋盘。
     if (this._host.tapDebugPanel(x, y)) {

@@ -8,9 +8,10 @@
  * 纪律（K-152 / K-051）：断言按系统规则与不变量写，⛔ 把本版夹具快照当不变量。
  */
 import { describe, expect, it } from 'vitest';
-import { RenderModelBuilder, type TextCommand } from '@wxgame/framework';
+import { RenderModelBuilder, type RectCommand, type TextCommand } from '@wxgame/framework';
 import { DEFAULT_TUNING } from '../src/config/tuning.js';
-import { CAPSULE_AVOID, DESIGN_H } from '../src/config/tuning/layout.js';
+import { DESIGN_H, DESIGN_W } from '../src/config/tuning/layout.js';
+import { pausePanelLayout } from '../src/systems/pause-panel.js';
 import { LEVELS, validateBeadsLevel } from '../src/config/levels.js';
 import type { AllPowerupType } from '../src/config/tuning/gameplay-powerups.js';
 import { TUTORIAL_MISS_PULSE_MS, TUTORIAL_STEP1_AUTO_MS, TUTORIAL_URGENT_SEC } from '../src/config/tuning/motion-hint.js';
@@ -18,7 +19,7 @@ import { BeadGrid } from '../src/entities/grid.js';
 import { createSnapshot, type BeadsSnapshot } from '../src/game/state.js';
 import { applyMisplacedToGrid } from '../src/game/misplaced-assembler.js';
 import { findScene1EmptyOfColor, findScene1MisplacedCluster, type Scene1TargetResult } from '../src/systems/onboarding.js';
-import { NO_TUTORIAL_FLAGS, TUTORIAL_SCENE1_STEP, TUTORIAL_SKIP_RECT, TutorialDirector, type TutorialFlagKey, type TutorialFlags, type TutorialRunHost, type TutorialTriggerConditions } from '../src/systems/tutorial-director.js';
+import { NO_TUTORIAL_FLAGS, TUTORIAL_SCENE1_STEP, TUTORIAL_SKIP_RECT, TutorialDirector, tutorialSkipCenterY, type TutorialFlagKey, type TutorialFlags, type TutorialRunHost, type TutorialTriggerConditions } from '../src/systems/tutorial-director.js';
 import { drawTutorialSpotlight } from '../src/view/tutorial-spotlight.js';
 import { DEFAULT_PALETTE } from '../src/view/palette.js';
 import { createBeadsHarness, simpleTestLevel } from './helpers.js';
@@ -294,9 +295,9 @@ describe('WXG-T-1428 · 宿主接线：场景 1 触发 / 冻表 / 暗区连点 /
     s = h.game.snapshot;
     expect(s.tutorialStep).toBe(TUTORIAL_SCENE1_STEP.MISPLACED_GROUP);
 
-    // 暗区连点 ≥2 次 ⇒ 挖洞框脉冲高亮（tutorialPulse > 0）。
-    const missX = s.tutorialHoleX > 375 ? 20 : 730;
-    const missY = s.tutorialHoleY > 650 ? 20 : 1300;
+    // 暗区连点 ≥2 次 ⇒ 挖洞框脉冲高亮（tutorialPulse > 0）；避开挖洞框与右上「跳过」钮。
+    const missX = 375;
+    const missY = 1120;
     h.game.tapDesign(missX, missY);
     expect(h.game.snapshot.tutorialPulse).toBe(0);
     h.game.tapDesign(missX, missY);
@@ -305,7 +306,7 @@ describe('WXG-T-1428 · 宿主接线：场景 1 触发 / 冻表 / 暗区连点 /
 
     // 右上角轻「跳过」⇒ 整场结束、时钟起跑、onboarded 落档（中途未写档）。
     const skipCx = TUTORIAL_SKIP_RECT.x + TUTORIAL_SKIP_RECT.w / 2;
-    const skipCy = TUTORIAL_SKIP_RECT.y + TUTORIAL_SKIP_RECT.h / 2;
+    const skipCy = tutorialSkipCenterY(h.game.snapshot.hudDy);
     h.game.tapDesign(skipCx, skipCy);
     s = h.game.snapshot;
     expect(s.tutorialScene).toBe('');
@@ -315,6 +316,23 @@ describe('WXG-T-1428 · 宿主接线：场景 1 触发 / 冻表 / 暗区连点 /
     h.advance(0.2);
     expect(h.game.remaining).toBeLessThan(rem0);
     expect(h.game.snapshot.tutorialScene).toBe('');
+  });
+
+  it('[2026-12-25] 引导中切后台自动暂停：暂停面板按钮不再被引导挖洞吞点击', () => {
+    const h = createBeadsHarness({ levels: LEVELS, saveKey: 'wxgame.beads.test.t1428-pause' });
+    enableTutorial(h);
+    h.advance(1 / 60);
+    expect(h.game.snapshot.tutorialScene).toBe('scene1_opening');
+    h.game.onPause(); // 切后台 ⇒ 系统暂停
+    expect(h.game.phase).toBe('paused');
+    expect(h.game.panel.visible).toBe(true);
+    const resume = pausePanelLayout('normal').buttons.find((b) => b.id === 'resume')!;
+    const rx = (resume.rect.xMin + resume.rect.xMax) / 2;
+    const ry = (resume.rect.yMin + resume.rect.yMax) / 2;
+    expect(h.game.tapDesign(rx, ry)).toBe(true);
+    expect(h.game.phase).toBe('playing'); // 修复前被引导 routeTap 吞掉 ⇒ 恒留 paused
+    expect(h.game.snapshot.tutorialScene).toBe('scene1_opening'); // 引导未被误推进 / 误关
+    expect(h.game.snapshot.tutorialStep).toBe(TUTORIAL_SCENE1_STEP.CLOCK);
   });
 
   it('场景 1 七步闭环：步 3→4→5→6 真实动作推进，步 7 落豆结束后才完成并落档 onboarded', () => {
@@ -409,11 +427,49 @@ function spotlightText(scene: BeadsSnapshot['tutorialScene'], step: number, hy: 
 }
 
 describe('WXG-T-1428 · T-Fix-01 y-up 几何契约', () => {
-  it('TUTORIAL_SKIP_RECT 落屏右上（y > DESIGN_H*0.8）且不与微信胶囊 CAPSULE_AVOID 重叠', () => {
-    expect(TUTORIAL_SKIP_RECT.y).toBeGreaterThan(DESIGN_H * 0.8);
-    const overlapX = TUTORIAL_SKIP_RECT.x < CAPSULE_AVOID.xMax && TUTORIAL_SKIP_RECT.x + TUTORIAL_SKIP_RECT.w > CAPSULE_AVOID.xMin;
-    const overlapY = TUTORIAL_SKIP_RECT.y < CAPSULE_AVOID.yMax && TUTORIAL_SKIP_RECT.y + TUTORIAL_SKIP_RECT.h > CAPSULE_AVOID.yMin;
-    expect(overlapX && overlapY, '跳过钮不得压住胶囊热区').toBe(false);
+  it('[2026-12-25] 跳过钮贴右缘、与设置齿轮同高（随 hudDy 上移），高屏落在胶囊下方不压胶囊区', () => {
+    expect(TUTORIAL_SKIP_RECT.x + TUTORIAL_SKIP_RECT.w).toBe(DESIGN_W - 14);
+    expect(TUTORIAL_SKIP_RECT.x).toBeGreaterThan(DESIGN_W / 2);
+    // 静态（无胶囊）：落在屏顶内容区，不再贴 1214 硬线悬在盘面右上。
+    const cy0 = tutorialSkipCenterY(0);
+    expect(cy0).toBeLessThan(DESIGN_H);
+    expect(cy0).toBeGreaterThan(DESIGN_H * 0.8);
+    // 动态高屏：实际胶囊位于 [screenH - capsuleBottom, screenH]，跳过钮顶缘严格在其下。
+    const extra = 404; const capsuleBottom = 64; const hudDy = extra - capsuleBottom;
+    const screenH = DESIGN_H + extra;
+    const cy = tutorialSkipCenterY(hudDy);
+    expect(cy - cy0).toBe(hudDy);
+    expect(cy + TUTORIAL_SKIP_RECT.h / 2).toBeLessThanOrEqual(screenH - capsuleBottom);
+    expect(cy + TUTORIAL_SKIP_RECT.h / 2).toBeGreaterThan(DESIGN_H);
+  });
+
+  it('[2026-12-25] 动态高屏遮罩按实际画布高铺满到顶（不再在顶栏留白）', () => {
+    const fullH = 1738;
+    const snap = {
+      ...createSnapshot(DEFAULT_TUNING), tutorialScene: 'scene1_opening', tutorialStep: TUTORIAL_SCENE1_STEP.LOCATE_HINT,
+      tutorialHoleX: 300, tutorialHoleY: 600, tutorialHoleW: 100, tutorialHoleH: 100, tutorialPulse: 0,
+    } as BeadsSnapshot;
+    const b = new RenderModelBuilder(750, fullH);
+    b.begin();
+    drawTutorialSpotlight(b, snap, DEFAULT_PALETTE);
+    const rects = b.end().commands.filter((c): c is RectCommand => c.kind === 'rect');
+    expect(rects.some((r) => r.x === 0 && r.w === 750 && Math.abs(r.y + r.h - fullH) < 1e-6 && r.h > 100),
+      '顶部遮罩应补到实际画布高').toBe(true);
+  });
+
+  it('[2026-12-25] 高屏跳过钮绘制位置随 hudDy 上移（文本中心 = 齿轮同高）', () => {
+    const hudDy = 340;
+    const snap = {
+      ...createSnapshot(DEFAULT_TUNING), hudDy, tutorialScene: 'scene1_opening', tutorialStep: TUTORIAL_SCENE1_STEP.LOCATE_HINT,
+      tutorialHoleX: 300, tutorialHoleY: 600, tutorialHoleW: 100, tutorialHoleH: 100, tutorialPulse: 0,
+    } as BeadsSnapshot;
+    const b = new RenderModelBuilder(750, 1738);
+    b.begin();
+    drawTutorialSpotlight(b, snap, DEFAULT_PALETTE);
+    const text = b.end().commands.find((c): c is TextCommand => c.kind === 'text' && c.text === '跳过');
+    expect(text).toBeTruthy();
+    expect(text!.y).toBeCloseTo(tutorialSkipCenterY(hudDy), 6);
+    expect(text!.y).toBeGreaterThan(DESIGN_H);
   });
 
   it('Scene 1 步 4（底槽,挖洞中心偏低）⇒ 气泡翻到挖洞框上方（y-up：气泡底缘 > 挖洞顶缘）', () => {

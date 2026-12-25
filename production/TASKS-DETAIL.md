@@ -18113,3 +18113,11 @@ tick 18.1  引 3.5  空 16.4 ms
 - **边界**：⛔ 手改 `.scene/.prefab/.meta`、`games/breakout/**`、`packages/framework/src/core/**`、冻结常量；不重算关卡与定价。顺带为 `CHANGELOG-ux-spec.md` 两处 v1.32 旧行距读数补「历史快照」标注（消 T-1425 存量 `check:frozen-values` 红，不改旧值）。
 - **交付与验收**：金样 5 态按锚重抓并登记 §12；`check:assets` / `cocos:check` / `check:cocos-mask` / `check:texture-parity` / `check:size` 全绿；harness 无头浏览器实拍：初始态左上设置圆钮 + 右上公告圆钮（喇叭图标）、点公告开公告页、点橱窗开选关页。
 - **知识沉淀统计**：`kb:sync --task=WXG-T-1429` → 活跃条目 269（本次新补号 0）、归档条目 0、`nextId: 273`、写入无（工作树与产物一致）。
+
+## WXG-T-1430
+
+- **状态**：✅ 完成（2026-12-25）
+- **目标与范围**：用户真机反馈三问题：① 引导遮罩未铺满整屏（动态高屏 `builder.height > DESIGN_H`，旧代码按 `DESIGN_H` 画遮罩导致顶栏留白）；② 「跳过」钮固定贴 `HUD_BAND.yMin-56`，高屏实际顶栏上移后悬在盘面右上（改为贴右缘 14、垂直中心与设置齿轮同高 `tutorialSkipCenterY(hudDy)`，视图与点击同源）；③ 引导中切后台自动暂停，`_routeTap` 在相位分派前无条件调引导 `routeTap`，暗区吞点击导致暂停面板所有按钮失效（拦截加 `phase === 'playing'` 闸门）。
+- **边界**：不改引导状态机文案/步骤，不改冻结常量；`TUTORIAL_SKIP_RECT` 保留 x/w/h，`y` 由 `tutorialSkipCenterY` 派生。
+- **交付与验收**：`tutorial-director.test.ts` 新增/更新 3 条用例（动态高屏遮罩补顶、跳过钮锚点与胶囊避让、引导中 onPause 后点继续恢复 PLAYING 且引导保留）；harness 750×1738 实拍：整屏遮罩含顶栏、右上跳过、后台→暂停→点继续恢复；`pnpm run verify` 29/29 全绿（金样 13 态 0 漂移，引导层不在金样场景内）。
+- **知识沉淀统计**：`kb:sync --task=WXG-T-1430` → 活跃条目 269（本次新补号 0）、归档条目 0、`nextId: 273`、写入无（工作树与产物一致）。
