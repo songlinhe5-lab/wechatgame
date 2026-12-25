@@ -14,14 +14,14 @@
 
 ## Tasks
 
-- [ ] Task 1: Figma 规划页与 5 枚原始候选图生成（`gpt-image-2.5-flare`）
-  - [ ] SubTask 1.1: 在 Figma 文件 `PBIK3RbfGlfzFsAnd97ZsP` 新建页 `hint-v3-assets-20261225`，按 `wxgame-image-gen §2.5` 使用 `gpt-image-2.5-flare` 生成 4 档连击牌面（Lv1 暖橡木 / Lv2 古铜锈棕+绿铜铆钉 / Lv3 纯净耀金 / Lv4 熔金炽焰皇冠）与 1 枚外框猫爪雕花通知泡底框（全透明底、零内嵌文字）
+- [x] Task 1: Figma 规划页与 5 枚原始候选图生成（`gpt-image-2.5-flare`）
+  - [x] SubTask 1.1: 在 Figma 文件 `PBIK3RbfGlfzFsAnd97ZsP` 新建页 `hint-v3-assets-20261225`，按 `wxgame-image-gen §2.5` 使用 `gpt-image-2.5-flare` 生成 4 档连击牌面（Lv1 暖橡木 / Lv2 古铜锈棕+绿铜铆钉 / Lv3 纯净耀金 / Lv4 熔金炽焰皇冠）与 1 枚外框猫爪雕花通知泡底框（全透明底、零内嵌文字）
     - **目标文件**：`games/beads/design/art/proposals/hint-v3-20261225/*-flare.png`、`games/beads/design/art/proposals/hint-v3-20261225/generation-record.txt`
     - **具体改法**：导存原始全分辨率备份图，完整登记每张图的 Prompt、Figma 节点 ID、模型名与计费说明
     - **验证命令**：`ls -lh games/beads/design/art/proposals/hint-v3-20261225/`
 
-- [ ] Task 2: 5 张切图紧裁、alpha 归整与 `@2x` 转正落盘
-  - [ ] SubTask 2.1: 按 `K-208 / K-231` 对 5 张候选图执行紧裁（`alpha>=8` + `8px` pad）、低 α 去噪（`<=6→0`, `>=250→255`）与 `Image.LANCZOS` 缩放到 `spec.md §3.1` 精确 `@2x` 像素并落盘至 `final/assets/`
+- [x] Task 2: 5 张切图紧裁、alpha 归整与 `@2x` 转正落盘
+  - [x] SubTask 2.1: 按 `K-208 / K-231` 对 5 张候选图执行紧裁（`alpha>=8` + `8px` pad）、低 α 去噪（`<=6→0`, `>=250→255`）与 `Image.LANCZOS` 缩放到 `spec.md §3.1` 精确 `@2x` 像素并落盘至 `final/assets/`
     - **目标文件**：
       - `games/beads/design/art/final/assets/play/ui_combo_plaque_lv1_wood_9s@2x.png`
       - `games/beads/design/art/final/assets/play/ui_combo_plaque_lv2_bronze_9s@2x.png`
@@ -31,12 +31,12 @@
     - **具体改法**：核验每张图 RGBA 通道、无内嵌文字、9-slice 中段拉伸平滑、单张 ≤65 KiB；在 Figma 同页排布 4 档并排对照板与猫爪泡四向拉伸示范板并导出 `v3-comparison-board.png` 目视复核
     - **验证命令**：`python3 -c "from PIL import Image; import glob, os; [print(os.path.basename(p), Image.open(p).mode, Image.open(p).size, f'{os.path.getsize(p)/1024:.1f}KiB') for p in sorted(glob.glob('games/beads/design/art/final/assets/*/ui_combo_plaque_lv*_9s@2x.png') + ['games/beads/design/art/final/assets/menu/ui_cat_paw_bubble_9s@2x.png'])]"`
 
-- [ ] Task 3: 美术规格与来源账回写 + 门禁自验
-  - [ ] SubTask 3.1: 回写 5 枚新切图的像素、9-slice inset（设计 px/源 px）、文字对比度与下游纹理键映射到美术规格与来源账
+- [x] Task 3: 美术规格与来源账回写 + 门禁自验
+  - [x] SubTask 3.1: 回写 5 枚新切图的像素、9-slice inset（设计 px/源 px）、文字对比度与下游纹理键映射到美术规格与来源账
     - **目标文件**：`games/beads/design/art/specs/hint-feedback-art-spec.md`、`games/beads/design/art/specs/assets-spec.md`、`production/qa/asset-provenance.md`
     - **具体改法**：增补 v3 节（含单色圆弧挡路框 / 全圆形定位环 / 同频告急闹钟 / 空中烟花美术口径 + 5 枚 9-slice 资产登记与包体合计）
     - **验证命令**：`pnpm run ctx:build && pnpm run check:links && pnpm run check:tasks && pnpm run ctx:check`
-  - [ ] SubTask 3.2: 按 `wxgame-art-review` 执行一次只读自审并勾选 `checklist.md`
+  - [x] SubTask 3.2: 按 `wxgame-art-review` 执行一次只读自审并勾选 `checklist.md`
     - **目标文件**：`production/specs/beads-hint-v3-art-assets/checklist.md`
     - **具体改法**：核对 5 张切图实测、对照板目视结果与白名单零越界
     - **验证命令**：`git status --short`

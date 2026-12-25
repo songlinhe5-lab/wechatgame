@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "e7188507473cec82c1c6c584795150cb3bb2b407f482299952ead3a00ba5f738",
+      "sha256": "45feab65b33aaa14b06f63471d583631e08bf83c63bf7417ecaff1e11bbc6fab",
       "tier": "normal",
       "sections": [
         {
@@ -25137,17 +25137,17 @@
     },
     {
       "path": "games/beads/design/art/specs/assets-spec.md",
-      "tokens": 124509,
-      "lines": 2161,
-      "sha256": "a71f3e77b0a662e157687cfba3a9aa8a39ba4970f3a346a993159bce2e065455",
+      "tokens": 125012,
+      "lines": 2173,
+      "sha256": "28b141807da25432497b07ebdb2738d297e8527f858135b59e4f370ebc480500",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§《拼豆》资产规格表（Asset Spec）",
           "level": 1,
           "startLine": 1,
-          "endLine": 2162,
-          "tokens": 124495,
+          "endLine": 2174,
+          "tokens": 124997,
           "summary": "项目：微信小游戏矩阵 · 第二款《拼豆填色消除》",
           "keywords": [
             "Asset",
@@ -25379,8 +25379,8 @@
           "anchor": "§4 命名规范",
           "level": 2,
           "startLine": 2050,
-          "endLine": 2104,
-          "tokens": 1845,
+          "endLine": 2116,
+          "tokens": 2347,
           "summary": "全小写 + 下划线；模式 {域}_{实体}_{变体}_{状态}[@2x].{ext}。倍率后缀 @2x 是唯一允许的非下",
           "keywords": [
             "ext",
@@ -25423,8 +25423,8 @@
           "anchor": "§4.3 提示体系 Wave 2 切图（`[WXG-T-1423]`，Figma `hint-wave2-20261224` `944:71`）",
           "level": 3,
           "startLine": 2092,
-          "endLine": 2104,
-          "tokens": 374,
+          "endLine": 2102,
+          "tokens": 372,
           "summary": "play/play_hint_bubble_9s@2x.png 222×72（实测 444×144，65.4 KiB） ",
           "keywords": [
             "[WXG-T-1423]",
@@ -25436,10 +25436,26 @@
           ]
         },
         {
+          "anchor": "§4.4 提示与动效 v3 切图（`[WXG-T-1427]`，Figma `hint-v3-assets-20261225` `969:71`）",
+          "level": 3,
+          "startLine": 2103,
+          "endLine": 2116,
+          "tokens": 477,
+          "summary": "play/ui_combo_plaque_lv1_wood_9s@2x.png 160×56（实测 320×112 RG",
+          "keywords": [
+            "[WXG-T-1427]",
+            "hint-v3-assets-20261225",
+            "969:71",
+            "WXG",
+            "Figma",
+            "hint"
+          ]
+        },
+        {
           "anchor": "§5 包体预算表（微信红线 vs 内部目标，**分清两条线**）",
           "level": 2,
-          "startLine": 2105,
-          "endLine": 2123,
+          "startLine": 2117,
+          "endLine": 2135,
           "tokens": 560,
           "summary": "微信红线（不可越） 主包 ≤ 4096 KB",
           "keywords": [
@@ -25452,8 +25468,8 @@
         {
           "anchor": "§6 交付与验收",
           "level": 2,
-          "startLine": 2124,
-          "endLine": 2162,
+          "startLine": 2136,
+          "endLine": 2174,
           "tokens": 4116,
           "summary": "[ ] 全部元素程序化绘制，无外部图片引用。",
           "keywords": [
@@ -25690,17 +25706,17 @@
     },
     {
       "path": "games/beads/design/art/specs/hint-feedback-art-spec.md",
-      "tokens": 3116,
-      "lines": 101,
-      "sha256": "af6ed9a65aa1ded9a07999299edf6892605c4232fc936062c4dd9086283c956b",
+      "tokens": 4278,
+      "lines": 127,
+      "sha256": "6066ca239ad21dbf7350367aa87b4973d92491519b3cd8e87d7b7d8b20433b9c",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§《拼豆》提示体系美术规格（Wave 2 · D1=B / D2=C / D3=A / D4=A）",
           "level": 1,
           "startLine": 1,
-          "endLine": 102,
-          "tokens": 3092,
+          "endLine": 128,
+          "tokens": 4254,
           "summary": "Task ID：WXG-T-1423 ｜ 交接单：production/specs/beads-hint-art-ux-",
           "keywords": [
             "Wave",
@@ -25821,6 +25837,53 @@
             "bead",
             "storyboard",
             "png"
+          ]
+        },
+        {
+          "anchor": "§7 v3 提示与动效美术定稿与 5 枚 9-slice 切图（`WXG-T-1427`）",
+          "level": 2,
+          "startLine": 103,
+          "endLine": 128,
+          "tokens": 1139,
+          "summary": "交接单：production/specs/beads-hint-v3-art-assets/spec.md ｜ 下游代码",
+          "keywords": [
+            "WXG-T-1427",
+            "slice",
+            "WXG",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§7.1 5 枚 `@2x` 9-slice 切图契约（`gpt-image-2.5-flare` · 5 次调用 / 0 浪费）",
+          "level": 3,
+          "startLine": 109,
+          "endLine": 121,
+          "tokens": 725,
+          "summary": "play/ui_combo_plaque_lv1_wood_9s@2x.png DIALOG_CONTENT_TEXTU",
+          "keywords": [
+            "@2x",
+            "gpt-image-2.5-flare",
+            "slice",
+            "gpt",
+            "image",
+            "flare"
+          ]
+        },
+        {
+          "anchor": "§7.2 v3 非贴图视觉口径（供 `WXG-T-1428` 零依赖矢量/粒子池对齐）",
+          "level": 3,
+          "startLine": 122,
+          "endLine": 128,
+          "tokens": 222,
+          "summary": "单色圆弧挡路框：挡路豆提示统一采用单色高对比圆弧折角框，保持与棋盘暖木基调及珠面分离清晰，零文字胶囊。",
+          "keywords": [
+            "WXG-T-1428",
+            "WXG",
+            "非贴图视觉口",
+            "零依赖矢量",
+            "粒子池对齐"
           ]
         }
       ]
@@ -109803,17 +109866,17 @@
     },
     {
       "path": "production/qa/asset-provenance.md",
-      "tokens": 17938,
-      "lines": 407,
-      "sha256": "a7466d936d29db388c4a3f01d1c8cec2151328920dbf2cb5b321532e9feebee4",
+      "tokens": 18461,
+      "lines": 419,
+      "sha256": "2674e55c23316ac2b4c2c89f8483d2fd121c28f3fa52b8f2772e4c8b13ed9439",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§归档资源生成史（Asset Provenance）",
           "level": 1,
           "startLine": 1,
-          "endLine": 408,
-          "tokens": 17925,
+          "endLine": 420,
+          "tokens": 18448,
           "summary": "本件是「每张进 final/ 的图从哪来」的唯一正本。 建件 = 用户 2026-11-01 令「统一使用图片生成文档，",
           "keywords": [
             "Asset",
@@ -110309,6 +110372,22 @@
             "final",
             "assets",
             "play"
+          ]
+        },
+        {
+          "anchor": "§提示与动效 v3 · 5 枚 9-slice 切图批（2026-12-25 · WXG-T-1427 · Figma AI Flare）",
+          "level": 2,
+          "startLine": 409,
+          "endLine": 420,
+          "tokens": 496,
+          "summary": "play/ui_combo_plaque_lv1_wood_9s@2x.png 320×112 RGBA / 43.7 ",
+          "keywords": [
+            "slice",
+            "WXG",
+            "Figma",
+            "Flare",
+            "play",
+            "ui_combo_plaque_lv1_wood_9s"
           ]
         }
       ]
@@ -144101,7 +144180,7 @@
       "path": "production/specs/beads-hint-v3-art-assets/checklist.md",
       "tokens": 490,
       "lines": 25,
-      "sha256": "38b08fbb0cf90588177193a250a6c44d3529cd4862922e91c058c72b908bd024",
+      "sha256": "ee7cd941683f4107b9b06d79dfa3d468811c8e0150cee18cd136ccab7e131fd3",
       "tier": "normal",
       "sections": [
         {
@@ -144126,7 +144205,7 @@
           "startLine": 5,
           "endLine": 10,
           "tokens": 99,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（零改动 src/ / tests/ / .meta）",
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（零改动 src/ / tests/ / .meta）",
           "keywords": [
             "§4",
             "spec",
@@ -144142,7 +144221,7 @@
           "startLine": 11,
           "endLine": 17,
           "tokens": 156,
-          "summary": "[ ] 5 张切图均为真 RGBA 透明底（无白底/棋盘格，alpha<=6→0, alpha>=250→255）",
+          "summary": "[x] 5 张切图均为真 RGBA 透明底（无白底/棋盘格，alpha<=6→0, alpha>=250→255）",
           "keywords": [
             "RGBA",
             "alpha",
@@ -144155,7 +144234,7 @@
           "startLine": 18,
           "endLine": 22,
           "tokens": 81,
-          "summary": "[ ] hint-feedback-art-spec.md、assets-spec.md、production/qa/a",
+          "summary": "[x] hint-feedback-art-spec.md、assets-spec.md、production/qa/a",
           "keywords": [
             "hint",
             "feedback",
@@ -144422,7 +144501,7 @@
       "path": "production/specs/beads-hint-v3-art-assets/tasks.md",
       "tokens": 1313,
       "lines": 51,
-      "sha256": "3099a3892979c6c86095c4c8c2db4908071a3b9b2be2c020fa264354f40cfc06",
+      "sha256": "44e8795abcc7eb74f4f9cf584a471f38efa0e74368c4741eae8ba1ea254ac41f",
       "tier": "normal",
       "sections": [
         {
@@ -144463,7 +144542,7 @@
           "startLine": 15,
           "endLine": 43,
           "tokens": 900,
-          "summary": "[ ] Task 1: Figma 规划页与 5 枚原始候选图生成（gpt-image-2.5-flare）",
+          "summary": "[x] Task 1: Figma 规划页与 5 枚原始候选图生成（gpt-image-2.5-flare）",
           "keywords": [
             "Tasks",
             "Task",

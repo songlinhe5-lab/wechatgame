@@ -405,3 +405,15 @@ python3 games/beads/design/ai-workflows/trace-figma-icons.py
 | `final/assets/play/ui_curtain_linen.png` → `cocos-ready/ui_curtain_linen.jpg` | `375×667` RGB / 432.8→**49.2 KB**（JPEG q=84） | Figma MCP `generate_image` (`gpt-image-2.5-sunburst`) → `cutout-flow-combo-28d0a.py`（全幅 Lanczos + JPEG q=84） | 现役 v2 节点 `794:74`（v1 `793:75` 归档于 `v1-archive/`） | WXG-T-1292 → 包 D2 进关轻转场 |
 
 > **说明**：v1（4 次调用）与 v2（4 次调用）均 0 浪费；用户 2026-12-15 A/B 对比拍板先用 **版本 B（v2 暖蜜 Q 版工坊风，合计 91.9 KB）**，版本 A 完整保留于 `proposals/2026-12-15-flow-combo-ui-28d0a/v1-archive/` 随时可回切；投放件暂驻 `cocos-ready/`，待包 D1 / 包 D2 随 `BITMAP_ASSETS` 接线同步拷入 `cocos/assets/textures/`。
+
+## 提示与动效 v3 · 5 枚 9-slice 切图批（2026-12-25 · WXG-T-1427 · Figma AI Flare）
+
+| 入库件（`games/beads/design/art/final/assets/`） | 尺寸 / 模式 / 体积 | α 分布 | 生成方式与脚本 | Figma 节点与留档 | 关联 |
+|---|---|---|---|---|---|
+| `play/ui_combo_plaque_lv1_wood_9s@2x.png` | `320×112` RGBA / **43.7 KiB** (`44,735 B`) | α0 `9.9%` / α255 `81.4%` | Figma MCP `generate_image` (`gpt-image-2.5-flare`) → `finalize-v3-assets.py`（紧裁 `a>=8`+8px / K-208 去噪 / Lanczos 保形中段裁切） | `969:72` · `PBIK3RbfGlfzFsAnd97ZsP` 页 `969:71`；原图 `proposals/hint-v3-20261225/` | WXG-T-1427 → WXG-T-1428 |
+| `play/ui_combo_plaque_lv2_bronze_9s@2x.png` | `360×120` RGBA / **50.5 KiB** (`51,763 B`) | α0 `8.1%` / α255 `82.7%` | 同上 | `969:73` · `proposals/hint-v3-20261225/` | WXG-T-1427 → WXG-T-1428 |
+| `play/ui_combo_plaque_lv3_gold_9s@2x.png` | `420×132` RGBA / **58.5 KiB** (`59,894 B`) | α0 `13.2%` / α255 `84.7%` | 同上 | `969:74` · `proposals/hint-v3-20261225/` | WXG-T-1427 → WXG-T-1428 |
+| `play/ui_combo_plaque_lv4_molten_9s@2x.png` | `496×168` RGBA / **62.6 KiB** (`64,065 B`) | α0 `38.4%` / α255 `59.0%` | 同上（30%/70% 双侧平带裁切保皇冠火焰 + `pngquant --quality=80-98` 预量化回写 RGBA） | `969:75` · `proposals/hint-v3-20261225/` | WXG-T-1427 → WXG-T-1428 |
+| `menu/ui_cat_paw_bubble_9s@2x.png` | `380×128` RGBA / **53.3 KiB** (`54,585 B`) | α0 `5.5%` / α255 `92.5%` | 同上 | `969:76` · `proposals/hint-v3-20261225/` | WXG-T-1427 → WXG-T-1428 |
+
+> **说明**：Figma AI credits 消耗 `gpt-image-2.5-flare` × 5 次调用、出图 5 张、浪费 0 张（未调 Sunburst）；5 枚合计 **`275,042 B`（`268.6 KiB` ≤ `300 KiB`）**，全件 `leak(1..6)=0`、无内嵌文字。对照板与脚本留档于 `games/beads/design/art/proposals/hint-v3-20261225/`（`generation-record.txt` / `finalize-v3-assets.py` / `v3-comparison-board.png`）。

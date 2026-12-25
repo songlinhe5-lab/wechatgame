@@ -1,0 +1,55 @@
+# generation-record.txt — hint-v3-20261225 (WXG-T-1427)
+
+日期：2026-12-25
+技能路由：`wxgame-image-gen §2.5`（Figma AI 三模型协同 · 阶段 1 抽卡/探索必用 Flare）
+Figma 文件：`PBIK3RbfGlfzFsAnd97ZsP` · 页面 `hint-v3-assets-20261225` (`969:71`) · 对照板 `970:71`
+Figma 链接：https://www.figma.com/design/PBIK3RbfGlfzFsAnd97ZsP/Game?node-id=969-71
+计费通道：Figma AI credits（`gpt-image-2.5-flare` × 5 次调用，出图 5 张，浪费 0 张；⛔ 未调用 Sunburst）
+
+## 逐件生成记录（原始未裁 1536×864 PNG 留档于本目录）
+
+1. `ui_combo_plaque_lv1_wood_9s-flare.png`
+   - 节点：`969:72`（`1536×864` RGBA PNG）
+   - 模型：`gpt-image-2.5-flare`
+   - 下游纹理键：`DIALOG_CONTENT_TEXTURES.comboPlaqueLv1Wood`
+   - Prompt: `A single horizontal rounded-rectangle 9-slice UI combo plaque for a cozy handcrafted perler bead workshop mobile game. Front-facing flat 2D game UI asset, centered horizontally with generous empty transparent margin around it. Aspect ratio about 2.85:1. Warm medium-deep oak wood body (#6E411F top to #4F2C12 bottom) with subtle fine horizontal oak wood grain, clean smooth flat uniform center area for high-contrast cream text overlay. Framed by a soft warm cream bevel rim (#F2D8B3 top highlight, #FFF6E8 thin crisp inner border) and subtle dark wood outer contour (#381E0B). Soft subtle drop shadow underneath. NO metal rivets, NO metal ornaments, NO crown, NO text, NO letters, NO numbers, NO icons. Transparent background.`
+
+2. `ui_combo_plaque_lv2_bronze_9s-flare.png`
+   - 节点：`969:73`（`1536×864` RGBA PNG）
+   - 模型：`gpt-image-2.5-flare`
+   - 下游纹理键：`DIALOG_CONTENT_TEXTURES.comboPlaqueLv2Bronze`
+   - Prompt: `A single horizontal rounded-rectangle 9-slice UI combo plaque for a cozy handcrafted perler bead workshop mobile game. Front-facing flat 2D game UI asset, centered horizontally with generous empty transparent margin around it. Aspect ratio about 3:1. Dark aged bronze brushed metal body (#4E3422 top to #321F14 bottom) with subtle horizontal brushed patina texture and clean smooth dark flat center area for high-contrast cream text. Matte antique bronze beveled outer border (#8B6240 top edge, #5E3F27 shadow). Distinctive patinated verdigris teal-green round corner rivets (#6FB5A0) placed strictly at the four rounded corners (one riveted stud per corner). Clearly darker and browner than bright gold. Soft subtle drop shadow underneath. NO crown, NO flames, NO text, NO letters, NO numbers, NO icons. Transparent background.`
+
+3. `ui_combo_plaque_lv3_gold_9s-flare.png`
+   - 节点：`969:74`（`1536×864` RGBA PNG）
+   - 模型：`gpt-image-2.5-flare`
+   - 下游纹理键：`DIALOG_CONTENT_TEXTURES.comboPlaqueLv3Gold`
+   - Prompt: `A single horizontal rounded-rectangle 9-slice UI combo plaque for a cozy handcrafted perler bead workshop mobile game. Front-facing flat 2D game UI asset, centered horizontally with generous empty transparent margin around it. Aspect ratio about 3.15:1. Luminous pure bright champagne gold brushed metallic body (#FFEFA3 top to #F7CB46 mid to #E2A622 bottom) with smooth radiant flat center area designed for high-contrast dark walnut text overlay. Crisp polished gold beveled rim with a fine gleaming ivory-white inner top highlight (#FFFDF0) and subtle warm amber-gold outer contour (#9E680D). Simple elegant small round gold pin accents only on the far left and right ends. NO crown, NO red, NO flames, NO teal rivets, NO text, NO letters, NO numbers, NO icons. Transparent background.`
+
+4. `ui_combo_plaque_lv4_molten_9s-flare.png`
+   - 节点：`969:75`（`1536×864` RGBA PNG）
+   - 模型：`gpt-image-2.5-flare`
+   - 下游纹理键：`DIALOG_CONTENT_TEXTURES.comboPlaqueLv4Molten`
+   - Prompt: `A single wide ornate horizontal 9-slice UI top-tier combo banner plaque for a cozy handcrafted perler bead workshop mobile game. Front-facing flat 2D game UI asset, centered horizontally with generous empty transparent margin around it. Aspect ratio about 2.95:1. Deep fiery cinnabar-red to molten ember-gold core gradient body (#BC2A1B top to #8F180F center to #680E09 bottom) with subtle warm glowing inner sheen, keeping the central area clean, smooth, and dark enough for bright cream-gold text. Blazing white-gold beveled metallic outer frame (#FFF6C4 outer rim sheen, #FFBD38 molten gold bezel) with sculpted flame-scroll curls confined strictly to the far left and right ends. A small crisp sculpted golden royal crown crest perched cleanly at the top center edge above the frame. Strongly distinct from yellow champagne gold in both red-hot hue and silhouette. NO text, NO letters, NO numbers, NO icons inside the center. Transparent background.`
+
+5. `ui_cat_paw_bubble_9s-flare.png`
+   - 节点：`969:76`（`1536×864` RGBA PNG）
+   - 模型：`gpt-image-2.5-flare`
+   - 下游纹理键：`MENU_TEXTURES.catPawBubble9s`
+   - Prompt: `A single horizontal rounded-rectangle 9-slice UI notification bubble frame for a cozy handcrafted perler bead workshop mobile game. Front-facing flat 2D game UI asset, centered horizontally with generous empty transparent margin around it. Aspect ratio about 3:1. Deep rich dark walnut wood interior (#542E13 top to #3A1D0A bottom) with subtle fine wood grain, keeping the entire central text zone completely empty, smooth, and clean. Gleaming warm golden beveled outer border (#FFD65A body, #FFF2B8 top highlight, #8F5E15 inner shadow). Strictly on the outer corner border edges: one cute sculpted embossed warm-gold cat paw print medallion nestled into the top-left corner frame, and one small sculpted embossed warm-gold cat paw print medallion nestled into the bottom-right corner frame. ABSOLUTELY NO speech bubble pointer tail or arrow on any side. NO icons inside the central brown wood area. NO text, NO letters, NO numbers. Transparent background.`
+
+## 转正与后处理配方（`finalize-v3-assets.py` · K-208 / K-231）
+- 紧裁：`alpha >= 8` + `8px` 余量
+- Alpha 归整：`<=6 -> 0`、`>=250 -> 255`，并将全透明像素 RGB 清零；`Image.LANCZOS` 缩放后复归整（`leak(1..6) = 0`）
+- 等比保形宽度对齐：按目标高缩放后，中段纯平带水平裁切（Lv4 皇冠宽匾采用 30% / 70% 双侧平带对称裁切，保持左右火焰卷纹与顶缘皇冠零变形）
+- 压缩：`optimize=True`；仅 Lv4 超 65 KiB 时经 `pngquant --quality=80-98 --speed 1` 预量化后转回真 `RGBA` 保存（`62.6 KiB ≤ 65 KiB`）
+
+| 最终文件（`games/beads/design/art/final/assets/`） | 裁切 bbox | 实测尺寸 / 模式 | 字节 / KiB | α==0 / α==255 | 实测中心对比度 |
+|---|---|---|---|---|---|
+| `play/ui_combo_plaque_lv1_wood_9s@2x.png` | `(108,229,1430,630)` | `320×112` RGBA | `44,735 B` / `43.7 KiB` | `9.9%` / `81.4%` | `#763B11` vs `#FFF6E8` = `8.07:1` |
+| `play/ui_combo_plaque_lv2_bronze_9s@2x.png` | `(93,225,1447,634)` | `360×120` RGBA | `51,763 B` / `50.5 KiB` | `8.1%` / `82.7%` | `#311E12` vs `#FFF6E8` = `14.65:1` |
+| `play/ui_combo_plaque_lv3_gold_9s@2x.png` | `(44,231,1493,598)` | `420×132` RGBA | `59,894 B` / `58.5 KiB` | `13.2%` / `84.7%` | `#FBD95C` vs `#4A2606` = `9.71:1` |
+| `play/ui_combo_plaque_lv4_molten_9s@2x.png` | `(26,121,1511,610)` | `496×168` RGBA | `64,065 B` / `62.6 KiB` | `38.4%` / `59.0%` | `#B02E08` vs `#FFF6E8` = `6.02:1` |
+| `menu/ui_cat_paw_bubble_9s@2x.png` | `(51,200,1485,647)` | `380×128` RGBA | `54,585 B` / `53.3 KiB` | `5.5%` / `92.5%` | `#4E1F04` vs `#FFFAED` = `13.15:1` |
+
+- 合计：`275,042 B`（`268.6 KiB` ≤ `300 KiB`）；对照与四向拉伸示范板：`v3-comparison-board.png`（`496,533 B`）。

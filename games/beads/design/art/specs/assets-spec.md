@@ -2100,6 +2100,18 @@ TRAY_PLATE_SHADOW_A_R   = 0.02   // 右缘单段 α（3px；光源左上故弱�
 
 > 本批为设计端交付正本，**未改业务代码、未投 Cocos `.meta`**；接线与重抓金样归下游执行包（建议号 `WXG-T-1424+`）。`#23` 过关→结算仪式切图位 `play_clear_seal_*@2x.png` 预留待 Wave 4 定稿后登记。详情见 [`hint-feedback-art-spec.md`](hint-feedback-art-spec.md)。
 
+### 4.4 提示与动效 v3 切图（`[WXG-T-1427]`，Figma `hint-v3-assets-20261225` `969:71`）
+
+| 件（`final/assets/`） | 设计尺寸（@2x 源） | 9-slice inset（设计 px） | 下游纹理键与状态 | 来源账 |
+|---|---|---|---|---|
+| `play/ui_combo_plaque_lv1_wood_9s@2x.png` | 160×56（实测 `320×112` RGBA，`43.7 KiB`） | `L/R=28, T/B=20` | `DIALOG_CONTENT_TEXTURES.comboPlaqueLv1Wood`（Lv1 暖橡木，`#FFF6E8` 字 `8.07:1`） | Figma AI Flare `969:72` |
+| `play/ui_combo_plaque_lv2_bronze_9s@2x.png` | 180×60（实测 `360×120` RGBA，`50.5 KiB`） | `L/R=32, T/B=22` | `DIALOG_CONTENT_TEXTURES.comboPlaqueLv2Bronze`（Lv2 古铜锈棕+青绿铆钉，`#FFF6E8` 字 `14.65:1`） | Figma AI Flare `969:73` |
+| `play/ui_combo_plaque_lv3_gold_9s@2x.png` | 210×66（实测 `420×132` RGBA，`58.5 KiB`） | `L/R=36, T/B=24` | `DIALOG_CONTENT_TEXTURES.comboPlaqueLv3Gold`（Lv3 纯净耀金，`#4A2606` 字 `9.71:1`） | Figma AI Flare `969:74` |
+| `play/ui_combo_plaque_lv4_molten_9s@2x.png` | 248×84（实测 `496×168` RGBA，`62.6 KiB`） | `L/R=44, T/B=32` | `DIALOG_CONTENT_TEXTURES.comboPlaqueLv4Molten`（Lv4 熔金炽焰皇冠，`#FFF6E8` 字 `6.02:1`） | Figma AI Flare `969:75` |
+| `menu/ui_cat_paw_bubble_9s@2x.png` | 190×64（实测 `380×128` RGBA，`53.3 KiB`） | `L/R=40, T/B=24` | `MENU_TEXTURES.catPawBubble9s`（外框猫爪雕花通知泡，无箭头，`#FFFAED` 字 `13.15:1`） | Figma AI Flare `969:76` |
+
+> 5 枚合计 **`275,042 B`（`268.6 KiB` ≤ `300 KiB`）**，单张均 `≤ 65 KiB`；均为真 RGBA、无内嵌文字、`leak(1..6)=0`（K-208 / K-231）。本批为设计端交付正本，**未改业务代码、未投 Cocos `.meta`**；接线与四向箭头/烟花粒子池归下游 `WXG-T-1428`。详情见 [`hint-feedback-art-spec.md §7`](hint-feedback-art-spec.md)。
+
 ---
 
 ## 5. 包体预算表（微信红线 vs 内部目标，**分清两条线**）

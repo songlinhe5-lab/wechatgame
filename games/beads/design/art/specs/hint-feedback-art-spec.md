@@ -99,3 +99,29 @@
 | 29 / 30 | 已覆盖 | `ui_locked_capsule_9s@2x.png` + `clear-panel-layout.png` | `signin-content.ts` / `gallery-view.ts` |
 | 32 | 已覆盖 | `clear-panel-layout.png`（Wave 4） | `clear-panel.ts` / `view-model.ts` |
 | 15 / 25 / 26 / 28 / 31 | keep（零改动） | 用户选 keep，本包零变更 | — |
+
+## 7. v3 提示与动效美术定稿与 5 枚 9-slice 切图（`WXG-T-1427`）
+
+> 交接单：`production/specs/beads-hint-v3-art-assets/spec.md` ｜ 下游代码包：`WXG-T-1428`
+> Figma 设计稿：[`PBIK3RbfGlfzFsAnd97ZsP` · 页 `hint-v3-assets-20261225` (`969:71`) · 对照板 (`970:71`)](https://www.figma.com/design/PBIK3RbfGlfzFsAnd97ZsP/Game?node-id=969-71)
+> 溯源与原图：[`proposals/hint-v3-20261225/generation-record.txt`](../proposals/hint-v3-20261225/generation-record.txt) ｜ 组合对照板：[`v3-comparison-board.png`](../proposals/hint-v3-20261225/v3-comparison-board.png)
+
+### 7.1 5 枚 `@2x` 9-slice 切图契约（`gpt-image-2.5-flare` · 5 次调用 / 0 浪费）
+
+| 文件（`games/beads/design/art/final/assets/`） | 下游纹理键（`WXG-T-1428`） | 节点 | 实测 @2x（RGBA / 体积） | 9-slice inset（设计 px；源 px=×2） | α==0 / α==255 / 漏边(1..6) | 实测中心对比度与造型区分 |
+|---|---|---|---|---|---|---|
+| `play/ui_combo_plaque_lv1_wood_9s@2x.png` | `DIALOG_CONTENT_TEXTURES.comboPlaqueLv1Wood` | `969:72` | `320×112`（`43.7 KiB`） | `L/R=28, T/B=20`（源 `56, 40`） | `9.9%` / `81.4%` / `0` | **Lv1 暖橡木**：无金属浮雕，奶油细边，`#763B11` vs `#FFF6E8` = **`8.07:1`** |
+| `play/ui_combo_plaque_lv2_bronze_9s@2x.png` | `DIALOG_CONTENT_TEXTURES.comboPlaqueLv2Bronze` | `969:73` | `360×120`（`50.5 KiB`） | `L/R=32, T/B=22`（源 `64, 44`） | `8.1%` / `82.7%` / `0` | **Lv2 古铜锈棕**：深褐哑铜 + **四角青绿铜锈铆钉**（`#6FB5A0` 族），`#311E12` vs `#FFF6E8` = **`14.65:1`** |
+| `play/ui_combo_plaque_lv3_gold_9s@2x.png` | `DIALOG_CONTENT_TEXTURES.comboPlaqueLv3Gold` | `969:74` | `420×132`（`58.5 KiB`） | `L/R=36, T/B=24`（源 `72, 48`） | `13.2%` / `84.7%` / `0` | **Lv3 纯净耀金**：高明度香槟亮金 + 象牙白内细边，`#FBD95C` vs `#4A2606` = **`9.71:1`** |
+| `play/ui_combo_plaque_lv4_molten_9s@2x.png` | `DIALOG_CONTENT_TEXTURES.comboPlaqueLv4Molten` | `969:75` | `496×168`（`62.6 KiB`） | `L/R=44, T/B=32`（源 `88, 64`） | `38.4%` / `59.0%` / `0` | **Lv4 熔金炽焰皇冠**：赤金朱砂熔核 + 左右火焰卷纹 + 顶缘中轴小皇冠（双侧 30%/70% 平带裁切保形），`#B02E08` vs `#FFF6E8` = **`6.02:1`** |
+| `menu/ui_cat_paw_bubble_9s@2x.png` | `MENU_TEXTURES.catPawBubble9s` | `969:76` | `380×128`（`53.3 KiB`） | `L/R=40, T/B=24`（源 `80, 48`） | `5.5%` / `92.5%` / `0` | **外框猫爪雕花通知泡**：深胡桃内底 + 暖金外框，左上/右下角缘雕刻暖金猫爪浮雕，文案区纯净无箭头，`#4E1F04` vs `#FFFAED` = **`13.15:1`** |
+
+- **合计体积**：`275,042 B`（`268.6 KiB` ≤ `300 KiB`），单张均 `≤ 65 KiB`，全部真 `RGBA` 无内嵌文字；均按 `K-208 / K-231` 执行紧裁（`alpha>=8` + `8px` pad）、低 α 去噪（`<=6→0`, `>=250→255`）与 `Image.LANCZOS` 缩放后复归整。
+- **Lv4 皇冠拉伸避让与文字安全框**：9-slice 横向拉伸须避开皇冠中轴装饰，或按 `v3-comparison-board.png` 在皇冠正下方留出 `T_offset ≈ +14px`（`@2x`）作为视觉居中基线；猫爪通知泡在 `200 / 320 / 480 dp` 动态宽下角缘猫爪零变形，四方向箭头由代码层按目标方位动态绘制于外框外缘。
+
+### 7.2 v3 非贴图视觉口径（供 `WXG-T-1428` 零依赖矢量/粒子池对齐）
+
+- **单色圆弧挡路框**：挡路豆提示统一采用单色高对比圆弧折角框，保持与棋盘暖木基调及珠面分离清晰，零文字胶囊。
+- **全圆形定位环**：定位提示家族统一采用全圆形三层夹心环/呼吸虚影轮廓，严格受 `ringFitSize`（外缘 `≤ 格距/2 − 2px`）钳位，确保相邻格留可见间隙。
+- **同频告急闹钟**：告急态闹钟脉冲与红晕晕光同频同步（频率 `≤3Hz`，`reduceMotion` 退化为静态高亮红框与稳态数字）。
+- **空中烟花与火星粒子**：v3 烟花与连击火星粒子确定走纯 2D 零依赖预分配对象池（`Float32Array` 零 GC），不额外新增贴图资产。
