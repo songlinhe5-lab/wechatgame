@@ -409,10 +409,11 @@ describe('WXG-T-1424 · D2=C / spec §6-4：选中态 2s 首拍 + 3s 重复定�
     // [T-Fix-02] 落子复位计时 ⇒ 推进 1.6s 不提前触发；越过 2s 首拍后再次触发新脉冲。
     h.advance(1.6);
     expect(game.snapshot.locatePulseRow).toBe(-1); // 未提前（旧实现此处已被 fired 旗永久压制）
-    // 越过 4.5s（批落 2 颗飞行冻结 ~0.3s ⇒ 轮询窗口给足余量）；脉冲 700ms 自清
+    // 越过首拍等待（批落 2 颗飞行冻结 ~0.3s ⇒ 轮询窗口按 LOCATE_FIRST_SELECT_MS 给足余量）；脉冲 700ms 自清
     // ⇒ 逐帧捕获触发窗口，不能用一次大步进后断言（会错过自清后的静默帧）。
     let refired = false;
-    for (let i = 0; i < 240 && !refired; i++) {
+    const maxFrames = Math.ceil((LOCATE_FIRST_SELECT_MS / 1000) * 60) + 120;
+    for (let i = 0; i < maxFrames && !refired; i++) {
       h.advance(1 / 60);
       refired = game.snapshot.locatePulseRow >= 0;
     }

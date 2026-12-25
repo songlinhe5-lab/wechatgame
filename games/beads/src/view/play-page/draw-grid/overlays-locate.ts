@@ -27,9 +27,12 @@ const BLOCKER_PULSE_MS = 600;
 const BLOCKER_RING_RATIO = 0.94;
 const BLOCKER_RING_LINEWIDTH = 3;
 const BLOCKER_RING_DASHES = 16;
-const BLOCKER_CARET_STEP_PX = 7;
-const BLOCKER_ALPHA_MIN = 0.55;
-const BLOCKER_ALPHA_MAX = 0.9;
+const BLOCKER_CARET_STEP_PX = 9;
+const BLOCKER_CARET_BOB_PX = 5;
+const BLOCKER_CARET_HALO_W = 6.2;
+const BLOCKER_CARET_MAIN_W = 3.8;
+const BLOCKER_ALPHA_MIN = 0.75;
+const BLOCKER_ALPHA_MAX = 1.0;
 
 /** 夹心环等比适配出参（模块级复用 ⇒ 热路径零分配）。 */
 interface SandwichFit {
@@ -187,13 +190,17 @@ export function drawGridOverlaysLocate(
                     const br = Math.min(cellHalf * BLOCKER_RING_RATIO, snap.gridPitch / 2 - 4);
                     drawDashedRing(builder, lx, ly, br, withAlpha(palette.hintBlue, inkA), BLOCKER_RING_LINEWIDTH, BLOCKER_RING_DASHES);
                     if (!e3DenseLod) {
-                        const ch = snap.gridCell * 0.2;
+                        const ch = snap.gridCell * 0.26;
+                        const bobY = rm ? 0 : BLOCKER_CARET_BOB_PX * pulse;
+                        const caretHalo = withAlpha(palette.panel, inkA * 0.95);
                         const caretInk = withAlpha(palette.hintBlue, inkA);
-                        const caretBaseY = ly + cellHalf + 4;
+                        const caretBaseY = ly + cellHalf + 4 + bobY;
                         for (let n = 0; n < 2; n++) {
                             const cy0 = caretBaseY + n * BLOCKER_CARET_STEP_PX;
-                            builder.line(lx - ch, cy0, lx, cy0 + ch, caretInk, 2.5);
-                            builder.line(lx, cy0 + ch, lx + ch, cy0, caretInk, 2.5);
+                            builder.line(lx - ch, cy0, lx, cy0 + ch, caretHalo, BLOCKER_CARET_HALO_W);
+                            builder.line(lx, cy0 + ch, lx + ch, cy0, caretHalo, BLOCKER_CARET_HALO_W);
+                            builder.line(lx - ch, cy0, lx, cy0 + ch, caretInk, BLOCKER_CARET_MAIN_W);
+                            builder.line(lx, cy0 + ch, lx + ch, cy0, caretInk, BLOCKER_CARET_MAIN_W);
                         }
                     }
                 }

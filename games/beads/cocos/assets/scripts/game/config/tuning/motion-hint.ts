@@ -152,10 +152,9 @@ export const TRAY_DOT_RADIUS_PX = 4;
  * 属表现层动效参数，落 `tuning`，⛔ 不进 `systems-index §3`（K-012）。
  */
 
-/** 无任何抬起的珠累计多久后出现提示（ms）。[WXG-T-1319 修订] 10s → 4s；[WXG-T-1349] 4s → 4.5s
- *  = v4 心流钳位地板（中盘全项 `>= 4500ms`）直接落到基线真源，`clampRunFlowModifiers` 同值守住
- *  个人修饰器（口径两代留档 K-053）；到点直接出强档蓝环。 */
-export const IDLE_HINT_DELAY_MS = 4500;
+/** 无任何抬起的珠累计多久后出现提示（ms）。[WXG-T-1319 修订] 10s → 4s；[WXG-T-1349] 4s → 4.5s；
+ *  [2026-12-25 方案 A] 4.5s → 8s，避免比玩家找珠更频繁，并为后续奖励/道具缩短留出空间。 */
+export const IDLE_HINT_DELAY_MS = 8000;
 /** 一轮最多提示几种颜色（每种一颗）。 */
 export const IDLE_HINT_MAX_COLORS = 3;
 /** 静止蓝环透明度（旧默认留档；现由 `IDLE_HINT_STYLES[HINT_STYLE_TIER]` 接管）。 */
@@ -190,14 +189,14 @@ export interface IdleHintStyleSpec {
 
 export const IDLE_HINT_STYLES: Readonly<Record<HintStyleTier, IdleHintStyleSpec>> = {
   A: {
-    periodMs: 1200,
-    alphaMin: 0.65,
-    alphaMax: 1,
-    alphaStatic: 1,
+    periodMs: 1800,
+    alphaMin: 0.4,
+    alphaMax: 0.78,
+    alphaStatic: 0.78,
     sizeScale: 1.04,
-    haloLineWidth: 6,
-    haloAlphaScale: 0.72,
-    mainLineWidth: 3.5,
+    haloLineWidth: 3.5,
+    haloAlphaScale: 0.45,
+    mainLineWidth: 2.5,
     pulseEnabled: false,
     pulsePeriodMs: 1400,
     pulseExpand: 0.24,

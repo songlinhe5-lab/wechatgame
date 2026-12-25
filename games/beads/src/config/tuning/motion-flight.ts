@@ -64,14 +64,14 @@ export const SMART_AUTO_SELECT_DEFAULT = true;
 
 /** 托盘剩余空槽 ≤ 本值时，多色续选优先「可腾空槽数」最多者（濒满槽腾位择优）。 */
 export const SMART_URGENT_FREE_SLOTS = 2;
-/** 已选中珠连续无有效落子/取回达本时长 ⇒ 单次定位脉冲（防卡壳兜底，非罚时）。 */
-export const IDLE_HINT_SELECTED_DELAY_MS = 4500;
+/** 已选中珠连续无有效落子/取回达本时长 ⇒ 单次定位脉冲（防卡壳兜底，非罚时）。[2026-12-25 方案 A] 4.5s → 6s。 */
+export const IDLE_HINT_SELECTED_DELAY_MS = 6000;
 /** 残局加速判据：全盘未归位（盘面错位珠 + 托盘持豆）`1..6` 颗时无选中首轮等待加速
  * （[WXG-T-1349 · spec §3.4] 口径由「仅盘面错位」统一为全盘未归位，与箭头/告急同源；
  * 不动 §3 `OFFSCREEN_ENDGAME_MAX_MISPLACED = 5`）。 */
 export const IDLE_HINT_ENDGAME_MAX_MISPLACED = 6;
-/** 残局无选中首轮闲置等待时长（替代 10000ms；[WXG-T-1349] 废 20s 退避后点空不再改档）。 */
-export const IDLE_HINT_ENDGAME_DELAY_MS = 3500;
+/** 残局无选中首轮闲置等待时长（[2026-12-25 方案 A] 3.5s → 6s；废 20s 退避后点空不再改档）。 */
+export const IDLE_HINT_ENDGAME_DELAY_MS = 6000;
 /** 定位收拢脉冲单次时长（0→1 到点归零，非持续往复）。 */
 export const LOCATE_PULSE_MS = 700;
 
@@ -88,12 +88,12 @@ export const LOCATE_HINT_COOLDOWN_MS = 4000;
 /** 寻珠脉冲收拢（`LOCATE_PULSE_MS`）后的驻留时长（驻留期内有效操作清零）。 */
 export const LOCATE_HOLD_MS = 1200;
 /* `[WXG-T-1424 · D2=C / hint-feedback-ux-spec §2]` 定位提示触发频率（表现层动效参数，K-052 ⇒ 落 `tuning`）。 */
-/** 首次选中后首次定位脉冲延迟（ms；≤2s 展示一次）。 */
-export const LOCATE_FIRST_SELECT_MS = 2000;
-/** 选中态连续无有效落子重复定位脉冲间隔（ms）。 */
-export const LOCATE_SELECTED_REPEAT_MS = 3000;
-/** 同色连续顺畅操作（距上次有效操作 < 本值 ms）抑制自动兜底脉冲。 */
-export const LOCATE_AUTO_SUPPRESS_GAP_MS = 1500;
+/** 首次选中后首次定位脉冲延迟（ms；[2026-12-25 方案 A] 2s → 6s）。 */
+export const LOCATE_FIRST_SELECT_MS = 6000;
+/** 选中态连续无有效落子重复定位脉冲间隔（ms；[2026-12-25 方案 A] 3s → 8s）。 */
+export const LOCATE_SELECTED_REPEAT_MS = 8000;
+/** 同色连续顺畅操作（距上次有效操作 < 本值 ms）抑制自动兜底脉冲（[2026-12-25 方案 A] 1.5s → 2.5s）。 */
+export const LOCATE_AUTO_SUPPRESS_GAP_MS = 2500;
 
 /* ─────────────────────────────────────────────────────────────────────
  * `[WXG-T-1359 · beads-v4-play-locate-and-guide-ui spec §3.1]` 主动寻珠独立三拍时间轴

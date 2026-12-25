@@ -336,11 +336,11 @@ describe('[WXG-T-1173 · spec §6] 闲置时钟与静止环（game 级）', () =
     expect(g._idleAvoidMask).toBe(0);
   });
 
-  it('S1b 残局 3.5s 首轮加速仍生效，且直接出强档环', () => {
+  it('S1b 残局首轮加速仍生效，且直接出强档环', () => {
     const h = gameHarness('idle-s1b');
     idleOf(h);
     h.game.grid.fill(0, 0, 2); // 单颗错位珠 ⇒ 残局档（1..6）
-    h.advance(3.6);
+    h.advance(IDLE_HINT_ENDGAME_DELAY_MS / 1000 + 0.1);
     const snap = h.game.snapshot;
     expect(snap.idleHintCount).toBeGreaterThan(0);
     expect(idleRings(render(h), h.game.snapshot.hintStyleTier).length).toBe(snap.idleHintCount);
