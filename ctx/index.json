@@ -144178,9 +144178,9 @@
     },
     {
       "path": "production/specs/beads-hint-v3-art-assets/checklist.md",
-      "tokens": 490,
+      "tokens": 584,
       "lines": 25,
-      "sha256": "ee7cd941683f4107b9b06d79dfa3d468811c8e0150cee18cd136ccab7e131fd3",
+      "sha256": "74c6c1707d865c66cd7734beb26d245609400a6ecf5e884bcc0279225323c392",
       "tier": "normal",
       "sections": [
         {
@@ -144188,7 +144188,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 26,
-          "tokens": 470,
+          "tokens": 564,
           "summary": "关联：production/specs/beads-hint-v3-art-assets/spec.md ｜ tasks",
           "keywords": [
             "Checklist",
@@ -144204,14 +144204,14 @@
           "level": 2,
           "startLine": 5,
           "endLine": 10,
-          "tokens": 99,
-          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（零改动 src/ / tests/ / .meta）",
+          "tokens": 193,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（零改动 src/ / tests/）；注：cf0d5",
           "keywords": [
             "§4",
             "spec",
             "src",
             "tests",
-            "meta",
+            "cf0d5",
             "契约与白名单"
           ]
         },
@@ -144499,17 +144499,17 @@
     },
     {
       "path": "production/specs/beads-hint-v3-art-assets/tasks.md",
-      "tokens": 1766,
-      "lines": 66,
-      "sha256": "de029062437a6c96ee0b87c638c3b8f9ebe4c4cc5f240d9cd44e20b37304543b",
+      "tokens": 1920,
+      "lines": 67,
+      "sha256": "f3a2c855ce1db38c0c1213137e3c5727fc6063843c2b61907f1a1024d23f21f9",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 《拼豆》提示与动效 v3 美术生图交接包",
           "level": 1,
           "startLine": 1,
-          "endLine": 67,
-          "tokens": 1747,
+          "endLine": 68,
+          "tokens": 1900,
           "summary": "关联 Spec：production/specs/beads-hint-v3-art-assets/spec.md ｜ ",
           "keywords": [
             "Tasks",
@@ -144569,8 +144569,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 49,
-          "endLine": 67,
-          "tokens": 491,
+          "endLine": 68,
+          "tokens": 644,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

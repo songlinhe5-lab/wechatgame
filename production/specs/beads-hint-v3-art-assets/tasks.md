@@ -50,7 +50,7 @@
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
 
-- [ ] T-Fix-01 [P0]: 剥离/还原 `cf0d567dd` 越界夹带的 Cocos 配置与 `.meta` 文件
+- [x] T-Fix-01 [P0]: 剥离/还原 `cf0d567dd` 越界夹带的 Cocos 配置与 `.meta` 文件
   - **级别**：P0（越界修改，违反 `spec.md §4` 明确禁止触碰 `games/beads/cocos/**` 与 `.meta`）
   - **目标文件**：
     - `games/beads/cocos/settings/v2/packages/information.json`
@@ -64,3 +64,4 @@
     2. 核实 4 份 Wave 2 `.png.meta`（`texture` → `sprite-frame`）是否为 Cocos 编辑器有意签发：若非本单范围，先还原或拆入独立编辑器批次提交，不得留在 `WXG-T-1427` 账下；同步修正 `checklist.md §1` 核对说明。
     3. （跨轨协同项）如需闭合 `WXG-T-1428` 的 `check:assets` / `check:texture-parity` / `check:cocos-mask` 5 项断链，另行按 `quantize-cocos-textures.py` 投放 5 枚 v3 切图至 `games/beads/cocos/assets/textures/` + Cocos 编辑器 reimport 签发 `.meta`（严禁手写 `.meta`）+ `pnpm run build:cocos`。
   - **验证命令**：`git diff d49916b54..HEAD -- games/beads/cocos/settings/v2/packages/information.json && pnpm run check:links && pnpm run check:tasks`
+  - **修复结果（2026-12-25）**：① `information.json` 已还原至 `d49916b54`（`git diff d49916b54` 为空）；② 4 份 Wave 2 `.png.meta` 经核验为编辑器合法 `sprite-frame` 重导（`textures/` 现 26/26 全为 `sprite-frame`、0 为 `texture`），保留不退回避免破坏 Wave 2 资源加载；因 `cf0d567dd` 已推送远端不强推改史，已在 `checklist.md §1` 如实更正归属说明；③ 跨轨项（5 枚 v3 纹理投放 + reimport + `build:cocos`）未在本返工单越界施工。
