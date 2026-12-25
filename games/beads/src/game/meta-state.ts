@@ -357,7 +357,7 @@ export class MetaState {
         this._persistWallet();
     }
 
-    /** 新手体力护航判定（普通关 L01–L03 免扣；委派 {@link _stamina}）。 */
+    /** 开局扣心判定（2026-12-25 起全关恒扣；委派 {@link _stamina}）。 */
     shouldChargeStartStamina(levelIndex: number): boolean { return this._stamina.shouldChargeStartStamina(levelIndex); }
     /** A00 学徒茶歇（一次性 +2 心；委派 {@link _stamina}）。 */
     tryGrantApprenticeTeaBreak(inArc0: boolean): boolean { return this._stamina.tryGrantApprenticeTeaBreak(inArc0); }

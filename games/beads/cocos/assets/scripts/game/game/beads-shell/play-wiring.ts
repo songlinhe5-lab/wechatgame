@@ -82,7 +82,7 @@ export function buildPlayGameOptions(w: PlayWiringTarget, options: PlayShellOpti
         // [WXG-T-1187] 通关页「炫耀」→ 动态海报导出管线（越界回退 fireShare 在壳内裁决）。
         onShareRequest: () => w._galleryDaily.shareFinishPoster(),
         // 新局开局体力闸门（§3.14）：retry/restart 前扣 1 心；0 心返回 false（play 转广告加心位）。
-        // `[WXG-T-1360 · spec §2.6-5]` 渐进开启时 L01–L03 免扣 + A00 低体力一次性茶歇。
+        // `[2026-12-25]` 用户令取消 L01–L03 免扣 ⇒ 所有关开局恒扣 1 心；A00 低体力一次性茶歇保留。
         canStartRun: () => {
             if (w._debugInfiniteStamina) return true;
             const m = w.meta;

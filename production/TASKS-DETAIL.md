@@ -18129,3 +18129,11 @@ tick 18.1  引 3.5  空 16.4 ms
 - **边界**：不动 `progressive-unlock.ts` 档位派生；不新增箭头资产（沿用现有位图/文字回落腿）；不改选关与关卡数据。
 - **交付与验收**：`meta-menu.ts` 去掉 `withNav` 收窄；`menu-start-coordinator.ts` 移除 `carousel-prev/next` 屏蔽；`progressive-ui-and-shell.test.ts` §1363 用例改判「L01 右箭头 `›` 在位、左边界 `‹` 隐藏、点 next 首帧 `carouselT/carouselDx > 0`」；harness 750×1334 实拍：L01 主界面右箭头可见，拖动橱窗 `dx=-180/t=0.39` 有滑动效果，松手落第 2 页；`verify` 29/29 全绿；金样 13 态 0 漂移（金样场景 `progressiveUnlock` 关闭，本就画箭头）。
 - **知识沉淀统计**：`kb:sync --task=WXG-T-1431` → 活跃条目 269（本次新补号 0）、归档条目 0、`nextId: 273`、写入无（工作树与产物一致）。
+
+## WXG-T-1432
+
+- **状态**：✅ 完成（2026-12-25）
+- **目标与范围**：用户真机反馈「游戏中回到主界面放弃本局，主界面心数量没扣减」；经确认采用方案 A「所有关开局扣心」：取消 L01–L03 新手体力免扣，`MetaState.shouldChargeStartStamina` 恒真（§3.14 扣心时机 = 新局开局），放弃/失败回主界面即见心数 −1。`A00 学徒茶歇`（低体力一次性 +2）保留。
+- **边界**：不改 `STAMINA_START_COST` 等数值常量；不改 `progressive-unlock` 其它旗标；不改 legacy 默认关闭路径（本就恒扣）。
+- **交付与验收**：`stamina-economy.ts` 判定改恒真；`progressive-transition-coordinator.ts` 去掉 progressive-only 分支；同步 `meta-state.ts` / `menu-start-coordinator.ts` / `play-wiring.ts` 注释与 spec §2.6-5/验收 7 覆盖注；单测：`progressive-unlock.test.ts` 全关 true、`progressive-ui-and-shell.test.ts` 新档 L01 开局扣 1 心 + 暂停回菜单 `viewData.stamina` 已扣、茶歇 3→5→扣 1→4；`pnpm run verify` 29/29 全绿（金样 0 漂移）。
+- **知识沉淀统计**：`kb:sync --task=WXG-T-1432` → 活跃条目 269（本次新补号 0）、归档条目 0、`nextId: 273`、写入无（工作树与产物一致）。

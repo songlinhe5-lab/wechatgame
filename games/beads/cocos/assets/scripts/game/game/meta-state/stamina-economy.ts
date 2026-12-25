@@ -209,11 +209,11 @@ export class StaminaEconomyController {
     }
 
     /**
-     * `[WXG-T-1351]` 新手体力护航：普通关 `levelIndex < 3`（L01–L03）返 `false`（免扣体力），
-     * 其余 `true`。纯判定、零副作用。
+     * `[2026-12-25]` 用户真机令：取消 L01–L03 新手体力免扣，**所有关开局一律扣 1 心**
+     * （§3.14 扣心时机 = 新局开局；放弃/失败回主界面即可见心 −1）。纯判定、零副作用。
      */
-    shouldChargeStartStamina(levelIndex: number): boolean {
-        return levelIndex >= 3;
+    shouldChargeStartStamina(_levelIndex: number): boolean {
+        return true;
     }
 
     /**

@@ -569,13 +569,19 @@ describe('WXG-T-1360 §6-7 旧开关零漂移（默认 progressiveUnlock=false�
     });
 });
 
-describe('WXG-T-1360 §6-8 体力免扣 / 茶歇 / 道具栏 / 局内引导', () => {
-    it('L01–L03 免扣体力；L04+ 照常扣 1 心（progressive 开启）', () => {
+describe('WXG-T-1360 §6-8 体力扣心 / 茶歇 / 道具栏 / 局内引导', () => {
+    it('[2026-12-25] L01 起所有关开局一律扣 1 心（取消免扣），放弃回主界面菜单心数同步已扣', () => {
         const r = rig({ cleared: 0 });
         expect(r.shell.meta!.stamina).toBe(STAMINA_MAX);
         expect(r.shell.startGame()).toBe(true);
         expect(r.shell.screen).toBe('play');
-        expect(r.shell.meta!.stamina).toBe(STAMINA_MAX);
+        expect(r.shell.meta!.stamina).toBe(STAMINA_MAX - STAMINA_START_COST);
+        // 局内暂停 → 回主界面放弃本局：菜单视图心数必须显示已扣。
+        r.shell.play.onPause();
+        r.shell.showMenu();
+        expect(r.shell.screen).toBe('menu');
+        expect(r.shell.meta!.stamina).toBe(STAMINA_MAX - STAMINA_START_COST);
+        expect(viewDataOf(r.shell).stamina).toBe(STAMINA_MAX - STAMINA_START_COST);
 
         const r4 = rig({ cleared: 4 });
         const start = r4.shell.meta!.stamina;
@@ -586,7 +592,8 @@ describe('WXG-T-1360 §6-8 体力免扣 / 茶歇 / 道具栏 / 局内引导', ()
     it('A00 低体力一次性茶歇 +2 心（仅一次）', () => {
         const r = rig({ cleared: 0, seedMeta: { staminaCur: 3, staminaAnchorMs: START } });
         expect(r.shell.startGame()).toBe(true);
-        expect(r.shell.meta!.stamina).toBe(5);
+        // 茶歇 +2 ⇒ 5，再按新局开局扣 1 心 ⇒ 4。
+        expect(r.shell.meta!.stamina).toBe(4);
         expect(r.shell.meta!.saveManager.data.teaBreakGranted).toBe(true);
     });
 

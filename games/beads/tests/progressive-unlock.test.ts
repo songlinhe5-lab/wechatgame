@@ -566,11 +566,11 @@ describe('[WXG-T-1351 · T-Fix-04 §6-4] 前 3 章梯次首通豆', () => {
 });
 
 describe('[WXG-T-1351 · T-Fix-04 §6-6] 体力护航与 A00 茶歇', () => {
-  it('shouldChargeStartStamina：L01–L03 免扣，其余扣心', () => {
+  it('[2026-12-25] shouldChargeStartStamina：所有关开局一律扣心（取消 L01–L03 免扣）', () => {
     const { meta } = metaRig();
-    expect(meta.shouldChargeStartStamina(0)).toBe(false);
-    expect(meta.shouldChargeStartStamina(1)).toBe(false);
-    expect(meta.shouldChargeStartStamina(2)).toBe(false);
+    expect(meta.shouldChargeStartStamina(0)).toBe(true);
+    expect(meta.shouldChargeStartStamina(1)).toBe(true);
+    expect(meta.shouldChargeStartStamina(2)).toBe(true);
     expect(meta.shouldChargeStartStamina(3)).toBe(true);
     expect(meta.shouldChargeStartStamina(9)).toBe(true);
   });

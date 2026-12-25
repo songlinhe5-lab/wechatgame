@@ -125,7 +125,7 @@
    - `this.play.setPowerupBarVisible(unlock.powerupBarVisible)`；
    - `this.play.setInRunGuidesEnabled(this._progressiveUnlock)`；
    - `this.play.setSeenGuideMask(meta.seenGuideMask)`；监听 `in_run_guide` 事件写回 `meta.setSeenGuideMask(this.play.seenGuideMask)`。
-5. **体力与茶歇**：开局扣体力腿接入 `meta.shouldChargeStartStamina(levelIndex)`（仅 `progressiveUnlock === true` 时 L01–L03 免扣）；A00 局内或体力不足处接入 `meta.tryGrantApprenticeTeaBreak(inArc0)`。
+5. **体力与茶歇**：开局扣体力腿接入 `meta.shouldChargeStartStamina(levelIndex)`（~~仅 `progressiveUnlock === true` 时 L01–L03 免扣~~ **2026-12-25 用户真机令覆盖：取消免扣，所有关开局一律扣 1 心**）；A00 局内或体力不足处接入 `meta.tryGrantApprenticeTeaBreak(inArc0)`。
 6. **发豆、晋升、音效与埋点**：
    - `onClearCoins` 向 `this.meta?.grantClearCoins(stars, isBoss, prevStars, arcIndexOfLevel(levelIndex))` 透传 `arcIndex`（仅 `progressiveUnlock === true` 时启用梯次首通豆；否则维持 `undefined` 默认行为）；
    - 结算后调 `resolveApprenticeRank(facts)`：若 `promoted`，`meta.setApprenticeRank(rank)`、播放 `sfx_apprentice_rankup`、上报 `apprentice:rankup` 埋点事件；
@@ -193,5 +193,5 @@
 4. **展厅双页签与 L09 过渡泡**：L01–L08 右页签文案为 `'工坊研习'` 并渲染学徒阶位与目标；L09 起右页签切换 `'手艺印章'`、汇总条含学徒阶位短签且首次展示 L09 一次性过渡泡，阅后不再出现。
 5. **签到兼容门与备料单解锁过滤**：`progressiveUnlock: true` 下 `dailyPrepTabVisible === false` 时 `signinTab` / `dailyPrep` 保持 `undefined`（单页日历）；开启后备料单透传 `DailyPrepUnlockFilter`（未开每日不含 `prep_daily_1`，3★ 关数 `<3` 不含 `prep_artisan_1`）。
 6. **结算升级与明信片轻分享**：L01–L08 显示下关预告；学徒晋升 / A02 毕业 / A03 起点显示对应正向文案；**严格仅 `coins >= 150`** 显示装扮直达条（149 豆不可见、不可点，150 豆可见可跳装扮馆）；仅 Boss 或新纪录显示明信片轻分享并调 `exportPosterImage` + `sharePoster`。
-7. **L01–L03 免扣体力 / 茶歇 / 梯次豆 / 晋升音埋点**：`progressiveUnlock: true` 下 L01–L03 开局不扣体力、A00 低体力触发一次 `tryGrantApprenticeTeaBreak`；`grantClearCoins` 收到正确 `arcIndex`；跨阶晋升写盘 `apprenticeRank` 并触发 `sfx_apprentice_rankup` 与 `apprentice:rankup` 事件；通 L09 追溯 `flushDeferredStamps`。
+7. **体力扣心 / 茶歇 / 梯次豆 / 晋升音埋点**：~~`progressiveUnlock: true` 下 L01–L03 开局不扣体力~~ **（2026-12-25 用户令覆盖：L01 起所有关开局一律扣 1 心，放弃/失败回主界面可见心数 −1）**、A00 低体力触发一次 `tryGrantApprenticeTeaBreak`；`grantClearCoins` 收到正确 `arcIndex`；跨阶晋升写盘 `apprenticeRank` 并触发 `sfx_apprentice_rankup` 与 `apprentice:rankup` 事件；通 L09 追溯 `flushDeferredStamps`。
 8. **Q2=A 默认关闭零回归**：默认 `createBeadsShell(...)`（不传 `progressiveUnlock`）下，全部既有 shell 单测（27 份）、`ui-golden` **15/15**、`bead-style-seal` **12/12** 零改动全绿。

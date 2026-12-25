@@ -256,10 +256,10 @@ export class ProgressiveTransitionCoordinator {
         host.play.setSeenGuideMask(m.seenGuideMask);
     }
 
-    /** `[WXG-T-1360 · spec §2.6-5]` 渐进开启时 L01–L03 免扣体力（非渐进恒扣）。 */
+    /** `[2026-12-25]` 全关开局恒扣 1 心（取消 L01–L03 免扣）；保留下放委托以兼容宿主覆盖。 */
     shouldChargeStartStamina(levelIndex: number): boolean {
         const host = this._host;
-        if (!host.progressiveUnlock || !host.meta) return true;
+        if (!host.meta) return true;
         return host.meta.shouldChargeStartStamina(levelIndex);
     }
 

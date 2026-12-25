@@ -168,7 +168,7 @@ export class MenuStartCoordinator {
     startLevel(index: number): boolean {
         const host = this._host;
         if (!host.meta) return false;
-        // `[WXG-T-1360 · spec §2.6-5]` 渐进开启：L01–L03 免扣体力；A00 低体力先发一次性茶歇。
+        // `[2026-12-25]` 用户令：取消 L01–L03 免扣，所有关开局一律扣 1 心；A00 低体力先发一次性茶歇。
         host.tryApprenticeTeaBreak(index);
         const needsStamina = host.shouldChargeStartStamina(index);
         if (!host.debugInfiniteStamina && needsStamina && !host.meta.spendStamina(STAMINA_START_COST)) {
