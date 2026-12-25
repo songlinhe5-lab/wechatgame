@@ -70,11 +70,12 @@ export function tutorialCopy(scene: TutorialSceneId | '', step: number): string 
     return sceneCopy(scene);
 }
 
-/** 场景 1 右上角轻「跳过」是否可见（步 1–6；步 7 已撤遮罩）。 */
+/** `[2026-12-26 方案 A]` 右上角轻「跳过」对所有活跃强引导场景可见（收尾无罩态除外）。 */
 function skipVisible(snap: BeadsSnapshot): boolean {
-    return snap.tutorialScene === 'scene1_opening'
-        && snap.tutorialStep >= 1
-        && snap.tutorialStep < 7;
+    if (snap.tutorialScene === '' || snap.tutorialStep <= 0) return false;
+    if (snap.tutorialScene === 'scene1_opening' && snap.tutorialStep >= 7) return false;
+    if (snap.tutorialScene === 'scene4_stuck_powerup' && snap.tutorialStep >= 2) return false;
+    return true;
 }
 
 /** 引导遮罩容器（矢量遮罩 + 挖洞框；位于默认通道与其它容器之上）。 */

@@ -76,7 +76,16 @@ export function drawToast(
     const pillH = largeText ? 64 : TOAST_PILL_H;
     const radius = pillH / 2;
     const badgeD = TOAST_BADGE_R * 2;
-    const textW = estimateLabelWidth(text, font);
+    const maxTextW = TOAST_MAX_W - (TOAST_PAD_LEFT + badgeD + TOAST_BADGE_GAP + TOAST_PAD_RIGHT);
+    let drawText = text;
+    let textW = estimateLabelWidth(drawText, font);
+    // `[2026-12-26 轻量收口 #5]` 超宽单行省略号截断（对齐 hint-feedback-ux-spec §3）。
+    if (textW > maxTextW) {
+        let end = drawText.length;
+        while (end > 1 && estimateLabelWidth(drawText.slice(0, end) + '…', font) > maxTextW) end--;
+        drawText = drawText.slice(0, end) + '…';
+        textW = estimateLabelWidth(drawText, font);
+    }
     const rawW = TOAST_PAD_LEFT + badgeD + TOAST_BADGE_GAP + textW + TOAST_PAD_RIGHT;
     const pillW = rawW < TOAST_MIN_W ? TOAST_MIN_W : rawW > TOAST_MAX_W ? TOAST_MAX_W : Math.round(rawW);
 
@@ -118,13 +127,13 @@ export function drawToast(
 
     // 5. 文案（含深棕字影）
     const textCx = x + TOAST_PAD_LEFT + badgeD + TOAST_BADGE_GAP + textW / 2;
-    builder.text(textCx, cy - 2, text, {
+    builder.text(textCx, cy - 2, drawText, {
         fill: withAlpha(WOOD_TOAST_INK.textShadow, 0.75 * a),
         font,
         align: 'center',
         baseline: 'middle',
     });
-    builder.text(textCx, cy, text, {
+    builder.text(textCx, cy, drawText, {
         fill: withAlpha(WOOD_TOAST_INK.text, a),
         font,
         align: 'center',

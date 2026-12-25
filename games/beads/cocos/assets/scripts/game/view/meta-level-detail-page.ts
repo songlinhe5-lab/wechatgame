@@ -28,6 +28,7 @@ import { drawBeadFace } from './menu-signage';
 import { STAR_LABELS, isPressed, label, menuBitmapReady } from './meta-widgets';
 import { drawButton } from './ui-widgets';
 // `[WXG-T-1220]` 包 2：外壳四件直调退场，整版走 `drawDialogTemplate` 唯一入口。
+import { drawDialogSubtitlePill } from './dialog-shell';
 import { computeDialogLayout, drawDialogTemplate, type DialogBox, type DialogExtraButtonSpec } from './dialog-template';
 import { levelDetailBand } from './meta-layout';
 import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame';
@@ -77,16 +78,20 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
         );
     }
 
-    // 副标题：大关名·小关名（无名字时回退关序）；中心 = 内容顶 − subtitleTop（band 单源）。
+    // 副标题：大关名·小关名（无名字时回退关序）；两页同源深棕胶囊铭牌（位置方案 A + 样式方案 2）。
     const chapter = data.detailChapterTitle;
     const levelName = level.name || `第 ${levelIdx + 1} 关`;
     const subtitle = chapter ? `${chapter}·${levelName}` : levelName;
-    builder.text(frameX(geo, band.cx), frameY(geo, band.subtitleCy), subtitle, {
-        fill: palette.text,
-        font: frameFont(geo, data.largeText ? UI_FONT.bodyLarge : UI_FONT.labelBold),
-        align: 'center',
-        baseline: 'middle',
-    });
+    drawDialogSubtitlePill(
+        builder,
+        palette,
+        frameX(geo, band.cx),
+        frameY(geo, band.subtitleCy),
+        subtitle,
+        data.largeText ? UI_FONT.bodyLarge : UI_FONT.labelBold,
+        data.largeText,
+        geo,
+    );
 
     // 橱窗内容：关卡珠面（`[WXG-T-616]` 与选关格**同一绘制腿** `drawBeadFace`，用户令「两边一致」）；
     // `[WXG-T-918]` 用户 2026-11-12 令「图案需要落在托盘上，而且图案要居中显示」：

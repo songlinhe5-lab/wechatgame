@@ -4,7 +4,7 @@
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "f9f066ff2 · 工作树（WXG-T-298）",
+  "capturedFrom": "4887ff914 · 工作树（WXG-T-298）",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -54,9 +54,9 @@
         "overlay": "levels",
         "phase": "playing"
       },
-      "total": 9050,
+      "total": 9051,
       "kinds": {
-        "rect": 6750,
+        "rect": 6751,
         "line": 18,
         "circle": 289,
         "text": 28,
@@ -68,7 +68,7 @@
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "2fcd5c55334b53ba36d7969373ceed2157e3a281d6c1128bc6f00a0012b60a8f",
+      "sha": "07bf322d441b87b23271f6720e3801a79ad0aa498f5fda4a4d45b73c27ea7b16",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -81,9 +81,9 @@
         "overlay": "levels",
         "phase": "playing"
       },
-      "total": 9050,
+      "total": 9051,
       "kinds": {
-        "rect": 6750,
+        "rect": 6751,
         "line": 18,
         "circle": 289,
         "text": 28,
@@ -95,7 +95,7 @@
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "4a4842b1727e3234a7a8595dc76684ad63da6142347d1386b8f0e2438efa28a5",
+      "sha": "1b2c90baf70ea11506038a144e707b15288a0c4de9c706ea3f37f996d5e7ade9",
       "background": "#F1E8D8",
       "transform": null
     },

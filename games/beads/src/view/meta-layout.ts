@@ -159,9 +159,10 @@ export function levelDetailBand(): DetailBand {
 }
 
 /**
- * `[WXG-T-1220 §3.2-3]` 选关内容带（同引用单源）：头部行（大关名/星进度）置 content 顶
- * （中心 = 顶缘 − 32，带占 64）；九宫格背板 `506×597` 居中于下方余域
- * （`597 + 64 = 661 ≤ 794`），格墙沿用稿面相对背板内缩（顶 13 / 左右各 16）。
+ * `[2026-12-26 · 位置方案 A + 方案 Y]` 选关内容带（同引用单源）：
+ * 头部行与关卡详情副标题严格同高（`headerCy = c.y + c.h - 22 = 971`，胶囊底缘 950）；
+ * 九宫格背板 `536×656` 紧贴胶囊下方 `24px`（`trayTop = 926`, `trayY = 270`），
+ * 格墙相对背板内缩（上下各 20 / 左右各 16）。
  */
 export interface LevelsBand {
     readonly cx: number; readonly headerCy: number; readonly progressX: number;
@@ -176,18 +177,19 @@ export function levelsBand(): LevelsBand {
         const tr = LEVEL_SELECT_GEO.tray;
         const g = LEVEL_SELECT_GEO.grid;
         const cx = c.x + c.w / 2;
-        const bandTop = c.y + c.h - 64; // 头部带高 64（spec §3.2-3：597 + 64 ≤ 794）
-        const trayY = c.y + (bandTop - c.y - tr.h) / 2;
+        const headerCy = c.y + c.h - 22;
+        const trayTop = headerCy - 21 - 24;
+        const trayY = trayTop - tr.h;
         _levelsBand = Object.freeze({
             cx,
-            headerCy: c.y + c.h - 32,
-            progressX: c.x + c.w - 40,
+            headerCy,
+            progressX: c.x + c.w - 8,
             trayX: cx - tr.w / 2,
             trayY,
             trayW: tr.w,
             trayH: tr.h,
             gridLeft: cx - (WALL_COLS * g.pitchX) / 2,
-            gridTopUp: trayY + tr.h - 13,
+            gridTopUp: trayTop - 20,
         });
     }
     return _levelsBand;

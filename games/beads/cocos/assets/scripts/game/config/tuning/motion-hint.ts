@@ -88,8 +88,8 @@ export const FINALE_CANNON_SPREAD_RAD = 0.55;
 /* `[WXG-T-1428 · spec §3.1]` Layer A 强引导（TutorialDirector）时序常量。
  * 步 1 自动推进 1000ms / 暗区连点脉冲高亮 600ms / 场景 4B 告急沙漏门 15s。
  * 属玩法时序常量（K-052）⇒ 住 tuning；`systems/tutorial-director.ts` 直连本片。 */
-/** 场景 1 步 1（时钟显示框）自动推进到步 2 的毫秒数。 */
-export const TUTORIAL_STEP1_AUTO_MS = 1000;
+/** 场景 1 步 1（时钟显示框）自动推进到下一步的毫秒数（`[2026-12-26 方案 A]` 1000→2200ms，对齐 10 字阅读时长公式 ≥2050ms）。 */
+export const TUTORIAL_STEP1_AUTO_MS = 2200;
 /** `[WXG-T-1434]` 场景 1 步 2→3 飞萤过渡时长（ms，纯表现层；到点自清）。 */
 export const TUTORIAL_FIREFLY_MS = 380;
 /** 暗区连点 ≥2 次触发的挖洞框脉冲高亮时长（ms）。 */

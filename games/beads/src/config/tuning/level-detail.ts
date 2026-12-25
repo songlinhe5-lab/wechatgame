@@ -96,16 +96,16 @@ export const LEVEL_DETAIL_TITLE_SHADOW = { dx: 6, dyDown: 5, blur: 2, alpha: 0.5
  * ⚠ 拍板值下大钮侧净距实取 7px（副标侧取足 12，⛔ 压字优先规避），登记见 tasks 批注。
  */
 export const LEVEL_DETAIL_CONTENT_BAND = Object.freeze({
-    subtitleTop: -7,       // 副标题中心 y_up=1000（Figma 718:356 cyDown=334）
+    subtitleTop: 22,       // 副标题中心 y_up=971（两页同源位置方案 A，胶囊占 950..992 落在 content 内）
     subtitleHalf: 16,      // 32px 行半高（Figma 718:356 h=32）
-    showcaseGapTop: -7,    // 橱窗顶缘 y_up=991（Figma 718:357 yDown=343）
-    showcaseH: 669,        // Figma 718:357（528×669，保证下方四行内容全部落在橱窗内）
-    thumbRise: 223,        // 珠面底缘（托盘接触线）= 橱窗底缘 + 223（Figma 718:358 底缘 yDown=789 ⇒ y_up=545）
-    tipRise: 16,           // 第四行教学提示中线 = 橱窗底缘 + 16（y_up=338，18px 占 329..347；距第三行底 6、距底缘 7）
-    captionRise: 42,       // 第三行「N色·M豆·约X分钟」中线 = 橱窗底缘 + 42（y_up=364，22px 占 353..375；距底缘 31）
-    starsRise: 158,        // 第一行星行顶缘（58×60）= 橱窗底缘 + 158（y_up=480，占 158..98）
-    infoRise: 74,          // 第二行难度中线 = 橱窗底缘 + 74（y_up=396，bold 28 占 382..410；距星底 10、距第三行顶 7）
-    startShiftY: -27,      // 「开始」主钮（300×142 @yDown=1020 ⇒ y_up=172，顶 314 距提示行底 15）
+    showcaseGapTop: 17,    // 橱窗顶缘 y_up=938（距胶囊底缘 950 正净空 +12px，消除旧 -7px 压框 P0）
+    showcaseH: 618,        // 橱窗高 618（320..938，底缘距开始钮顶 314 保四行净距 ≥12px）
+    thumbRise: 223,        // 珠面底缘（托盘接触线）= 橱窗底缘 + 223（y_up=543）
+    tipRise: 16,           // 第四行教学提示中线 = 橱窗底缘 + 16（y_up=336，底 327 距开始钮顶 314 净空 13px）
+    captionRise: 42,       // 第三行「N色·M豆·约X分钟」中线 = 橱窗底缘 + 42（y_up=362）
+    starsRise: 158,        // 第一行星行顶缘（58×60）= 橱窗底缘 + 158（y_up=478）
+    infoRise: 74,          // 第二行难度中线 = 橱窗底缘 + 74（y_up=394）
+    startShiftY: -27,      // 「开始」主钮（300×142 @y_up=172，顶 314 距提示行底 13）
 } as const);
 
 /**

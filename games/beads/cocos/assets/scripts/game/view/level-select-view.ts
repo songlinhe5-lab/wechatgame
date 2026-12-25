@@ -14,13 +14,14 @@
  *
  * 位图未注册 ⇒ 逐元素同几何程序化回退（⛔ 不做第二套版式）。
  */
-import { LEVEL_SELECT_GEO, LEVEL_SELECT_TEXTURES } from '../config/tuning/level-select';
+import { LEVEL_SELECT_TEXTURES } from '../config/tuning/level-select';
 
 import { type RenderModelBuilder } from '../../framework/index';
 import { type BeadsPalette } from './palette';
-import { bodyFont } from './ui-theme';
+import { bodyFont, UI_FONT } from './ui-theme';
 import { drawLevelSelectCell, drawLevelSelectCellArt, menuBitmapReady } from './meta-widgets';
 // `[WXG-T-1220]` 包 2：外壳三件直调退场，整版走 `drawDialogTemplate` 唯一入口。
+import { drawDialogSubtitlePill } from './dialog-shell';
 import { computeDialogLayout, drawDialogTemplate, type DialogBox } from './dialog-template';
 import { levelsBand } from './meta-layout';
 import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame';
@@ -103,15 +104,18 @@ function drawLevelsContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
         }
     }
 
-    // `[WXG-T-610]` 关卡名字控件 + 星进度：头部行同一基线（band.headerCy = 内容顶 − 32），
-    // 名居中于内容轴 / 进度右锚 band.progressX（旧稿面绝对槽随 tall 模版内容带退场）。
+    // `[2026-12-26]` 关卡名字控件 + 星进度：两页同源深棕胶囊铭牌（位置方案 A，band.headerCy = 971）。
     if (vm.chapter) {
-        builder.text(frameX(geo, band.cx), frameY(geo, band.headerCy), vm.chapter, {
-            fill: LEVEL_SELECT_GEO.name.ink,
-            font: frameFont(geo, bodyFont(vm.largeText, 'sub')),
-            align: 'center',
-            baseline: 'middle',
-        });
+        drawDialogSubtitlePill(
+            builder,
+            palette,
+            frameX(geo, band.cx),
+            frameY(geo, band.headerCy),
+            vm.chapter,
+            vm.largeText ? UI_FONT.bodyLarge : UI_FONT.labelBold,
+            vm.largeText,
+            geo,
+        );
     }
     if (vm.starProgress) {
         builder.text(frameX(geo, band.progressX), frameY(geo, band.headerCy), vm.starProgress, {

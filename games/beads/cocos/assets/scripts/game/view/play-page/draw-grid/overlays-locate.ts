@@ -130,8 +130,8 @@ export function drawGridOverlaysLocate(
                     const fitMainW = fit.mainW;
                     const wInk = fitMainW + 2 * fitInkW;
                     const wHalo = wInk + 2 * fitHaloW;
-                    // `[WXG-T-1428]` D1 静态可辨：半径冻结在收拢起点（旧 `source=0` 单环同义）。
-                    const r = locatePulseScreenRadius(snap.gridCell, snap.reduceMotion ? 0 : p) * k;
+                    // `[2026-12-26 轻量收口 #7]` D1 静态可辨：半径冻结在贴格终态（p = 1），避免外圈压邻格。
+                    const r = locatePulseScreenRadius(snap.gridCell, snap.reduceMotion ? 1 : p) * k;
                     const pa = snap.reduceMotion ? 1 : Math.sin(p * Math.PI);
                     // E2 三层高反差夹心环：暖纸厚白衬 + 可可深墨分界 + hintBlue 主环（零新增色、禁金）
                     builder.circle(lx, ly, r, { stroke: withAlpha(palette.panel, pa), lineWidth: wHalo });

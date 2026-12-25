@@ -70,15 +70,15 @@ const pageFrame = (data: MetaViewData): readonly DrawCommand[] => {
 const cells = () => metaLayout('levels', WALL_ROWS).buttons.filter((b) => b.id === 'pick-level');
 
 describe('WXG-T-605 · 木牌版面单源（`[WXG-T-1220 §3.2-3]` tall 模版 + `levelsBand`）', () => {
-    it('木牌沿用详情 581×1044 严格居中 @(84.5,145)；格 158×181 / 列 158 / 行 194；无返回钮、✕ 唯一出口 88²', () => {
+    it('木牌沿用详情 581×1044 严格居中 @(84.5,145)；格 168×192 / 列 168 / 行 212（方案 Y）；无返回钮、✕ 唯一出口 88²', () => {
         const plate = levelDetailPlate();
         expect(plate, 'tall 模版牌严格居中').toEqual({ x: 84.5, y: 145, w: 581, h: 1044 });
         expect(LEVEL_DETAIL_GEO.plate).toEqual({ x: 89, yDown: 166, w: 581, h: 1044 });
-        // `[WXG-T-607]` 旧 128 / 16 方形格随 Figma `159:3` 稿退场（K-053 划线留档）。
-        expect(LEVEL_SELECT_GEO.grid.cellW).toBe(158);
-        expect(LEVEL_SELECT_GEO.grid.cellH).toBe(181);
-        expect(LEVEL_SELECT_GEO.grid.pitchX).toBe(158);
-        expect(LEVEL_SELECT_GEO.grid.pitchY).toBe(194);
+        // `[2026-12-26 · 方案 Y]` 九宫格等比放大（旧 158×181 / 158 / 194 留档）。
+        expect(LEVEL_SELECT_GEO.grid.cellW).toBe(168);
+        expect(LEVEL_SELECT_GEO.grid.cellH).toBe(192);
+        expect(LEVEL_SELECT_GEO.grid.pitchX).toBe(168);
+        expect(LEVEL_SELECT_GEO.grid.pitchY).toBe(212);
 
         const btns = metaLayout('levels', WALL_ROWS).buttons;
         expect(btns.some((b) => b.id === 'back'), '底部返回钮退场').toBe(false);
@@ -94,17 +94,17 @@ describe('WXG-T-605 · 木牌版面单源（`[WXG-T-1220 §3.2-3]` tall 模版 +
             w: 88,
             h: 88,
         });
-        expect(band.headerCy).toBe(plateBox.y + plateBox.h - 196 - 32); // contentTopInset + 头部行下移
+        expect(band.headerCy).toBe(plateBox.y + plateBox.h - 196 - 22); // 位置方案 A：两页同高 y_up = 971
     });
 
-    it('热区：九格列左缘 138/296/454、行下缘 668.5/474.5/280.5；✕ 可命中；牌外 = 关闭带', () => {
+    it('热区：九格列左缘 123/291/459、行下缘 714/502/290；✕ 可命中；牌外 = 关闭带', () => {
         const cs = cells();
         expect(cs).toHaveLength(WALL_CAPACITY);
         const band = levelsBand();
         const g = LEVEL_SELECT_GEO.grid;
         expect(cs[0]!.box).toEqual({ x: band.gridLeft, y: band.gridTopUp - g.cellH, w: g.cellW, h: g.cellH });
-        expect(cs.map((c) => c.box.x)).toEqual([138, 296, 454, 138, 296, 454, 138, 296, 454]);
-        expect([cs[0]!.box.y, cs[3]!.box.y, cs[6]!.box.y]).toEqual([668.5, 474.5, 280.5]);
+        expect(cs.map((c) => c.box.x)).toEqual([123, 291, 459, 123, 291, 459, 123, 291, 459]);
+        expect([cs[0]!.box.y, cs[3]!.box.y, cs[6]!.box.y]).toEqual([714, 502, 290]);
         // `[WXG-T-610]` 底部钮时代命中点 (375,253) 已退场（在牌外 = dismiss 带）；✕ 中 622/1121
         // 旧点仍落 closeHit（625.5/1130，88²）。
         expect(hitTestMeta('levels', 622, 1121)?.id, '右上 ✕ 可命中').toBe('close-levels');
@@ -160,9 +160,9 @@ describe('WXG-T-605 · 信息两行（章名+星进度同行 / 判星对照行�
         const band = levelsBand();
         expect(chapter.x).toBe(band.cx);
         expect(chapter.y).toBe(band.headerCy);
-        expect(chapter.fill).toBe(LEVEL_SELECT_GEO.name.ink);
+        expect(chapter.fill).toBe(DEFAULT_PALETTE.plateSubInk);
         expect(chapter.align).toBe('center');
-        expect(chapter.font).toBe(UI_FONT.sub);
+        expect(chapter.font).toBe(UI_FONT.labelBold);
         expect(bar.y).toBe(band.headerCy);
         expect(bar.x).toBe(band.progressX);
         expect(bar.align).toBe('right');

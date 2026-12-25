@@ -47,7 +47,6 @@ import {
     drawOffscreenDirectionBadge,
 } from '../src/view/locate-vfx.js';
 import { setBeadTintRuntime } from '../src/view/bead-render.js';
-import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
 
 type Snap = Parameters<typeof drawPlayPage>[1];
 type Cmd = RenderModel['commands'][number];
@@ -94,7 +93,7 @@ function alphaOf(color: string): number {
 const SHADOW_PREFIX = prefixOf(DEFAULT_PALETTE.shadowInk);
 const PANEL_PREFIX = prefixOf(DEFAULT_PALETTE.panel);
 const HINT_PREFIX = prefixOf(DEFAULT_PALETTE.hintBlue);
-const GOLD_PREFIX = prefixOf(WOOD_CONTROL_INK.goldAccent);
+const HINT_BLUE_PREFIX = prefixOf(DEFAULT_PALETTE.hintBlue);
 
 let baseCache: Snap | null = null;
 function baseSnap(): Snap {
@@ -259,10 +258,10 @@ describe('WXG-T-1359 · e1 主动寻珠独立 1500ms 三拍时间轴', () => {
         const half = (40 * LOCATE_CUTOUT_SCALE) / 2;
         expect(masks.some((r) => Math.abs(r.x + r.w - (375 - half)) < 1e-6)).toBe(true);
         expect(masks.some((r) => Math.abs(r.x - (375 + half)) < 1e-6)).toBe(true);
-        // `[WXG-T-1434]` 1.30× 抠窗洞口叠 2px 暖金圆角细框（α = min(1, 暗罩α×4)）。
+        // `[2026-12-26 轻量收口 #4]` 1.30× 抠窗洞口叠 2px 引导蓝圆角细框（α = min(1, 暗罩α×4)）。
         const frame = rects.find((r) => r.stroke !== undefined)!;
         expect(frame.fill).toBeUndefined();
-        expect(frame.stroke!.startsWith(GOLD_PREFIX)).toBe(true);
+        expect(frame.stroke!.startsWith(HINT_BLUE_PREFIX)).toBe(true);
         expect(alphaOf(frame.stroke!)).toBeCloseTo(Math.min(1, LOCATE_CUTOUT_MAX_ALPHA * 4), 6);
         expect(frame.lineWidth).toBe(2);
         expect(frame.radius).toBe(8);

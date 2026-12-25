@@ -155,9 +155,9 @@ export function drawLocateCutoutOverlay(
     if (cutB > PUZZLE_BAND.yMin) {
         builder.rect(cutL, PUZZLE_BAND.yMin, cutR - cutL, cutB - PUZZLE_BAND.yMin, { fill });
     }
-    // `[WXG-T-1434]` 1.30× 抠窗洞口叠 2px 暖金圆角细框（α 随暗罩同步，上限 1）。
+    // `[2026-12-26 轻量收口 #4]` 1.30× 抠窗洞口叠 2px 引导蓝细框（与三层夹心环统一 hintBlue 语义，不混暖金）。
     builder.rect(cutL, cutB, cutR - cutL, cutT - cutB, {
-        stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, Math.min(1, a * 4)),
+        stroke: withAlpha(palette.hintBlue, Math.min(1, a * 4)),
         lineWidth: 2,
         radius: 8,
     });
@@ -362,7 +362,7 @@ export function drawInRunGuideBubble(
         }
         return;
     }
-    // 程序化降级腿（Cocos 缺 `.meta` / 纹理未就绪）：同几何暖木圆角泡 + 暖纸字。
+    // 程序化降级腿（Cocos 缺 `.meta` / 纹理未就绪）：同几何暖木圆角泡 + 暖纸字（`[2026-12-26 轻量收口 #6]` 与位图腿共享折行与截断）。
     builder.rect(bx, by, bw, bh, {
         fill: palette.woodFace,
         stroke: palette.woodEdge,
@@ -373,29 +373,45 @@ export function drawInRunGuideBubble(
         fill: withAlpha(palette.woodSheen, 0.55),
         radius: 1.5,
     });
-    builder.text(cx, cy + 1, text, {
-        fill: palette.woodText,
-        font,
-        align: 'center',
-        baseline: 'middle',
-    });
+    if (wrap) {
+        const half = Math.ceil(text.length / 2);
+        builder.text(cx, cy + GUIDE_LINE_OFFSET + 1, fitGuideLine(text.slice(0, half), font, maxTextW), {
+            fill: palette.woodText,
+            font,
+            align: 'center',
+            baseline: 'middle',
+        });
+        builder.text(cx, cy - GUIDE_LINE_OFFSET + 1, fitGuideLine(text.slice(half), font, maxTextW), {
+            fill: palette.woodText,
+            font,
+            align: 'center',
+            baseline: 'middle',
+        });
+    } else {
+        builder.text(cx, cy + 1, text, {
+            fill: palette.woodText,
+            font,
+            align: 'center',
+            baseline: 'middle',
+        });
+    }
 }
 
 /**
  * `[WXG-T-1359 · spec §2.2]` 学徒阶暂停面板能力摘要（1 行细字；`rank <= 0` ⇒ `''`，
- * `> 4` 钳 4 阶）。
+ * `> 4` 钳 4 阶）。`[2026-12-26 轻量收口 #2]` 秒数对齐 `apprentice-track.ts` 现值。
  */
 export function apprenticePauseAbilitySummary(rank: number): string {
     if (!Number.isFinite(rank) || rank <= 0) return '';
     const r = Math.min(4, Math.trunc(rank));
     switch (r) {
         case 1:
-            return '残局提示：≤6 颗 4.5s 标漏珠';
+            return '残局提示：≤6 颗 10s 标漏珠';
         case 2:
             return '寻珠指路：CD 7s + 三拍定位';
         case 3:
             return '中盘兜底 5s · 寻珠 CD 5.5s';
         default:
-            return '局势洞察：残局 ≤9 颗 3.5s · 寻珠 CD 4.5s';
+            return '局势洞察：中盘 4.5s · 寻珠 CD 4.5s';
     }
 }

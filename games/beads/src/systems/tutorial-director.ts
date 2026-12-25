@@ -35,11 +35,11 @@ export const NO_TUTORIAL_FLAGS: TutorialFlags = Object.freeze({
 export const TUTORIAL_SCENE1_STEP = { CLOCK: 1, LOCATE_HINT: 2, MISPLACED_GROUP: 3, TRAY_SLOT: 4, SAME_COLOR_GROUP: 5, VACATED_CELL: 6, LANDING_WAIT: 7 } as const;
 export const TUTORIAL_SCENE1_LAST_STEP = 7;
 /**
- * 场景 1 右上角轻「跳过」热区（设计 px，y-up）；视图与点击路由共用。
- * `[2026-12-25]` 垂直位置按 `hudDy` 逐机上移（与左上设置齿轮同高）：旧实现固定贴 `HUD_BAND`
- * ⇒ 高屏（`hudDy > 0`）实际顶栏上移后，跳过钮悬在盘面右上区域。横坐标贴右缘 14。
+ * 场景 1–4b 右上角轻「跳过」视觉框（设计 px，y-up）；视图与点击路由共用。
+ * `[2026-12-26 方案 A]` 命中热区同心外扩至 `TUTORIAL_SKIP_HIT_H = TOUCH_MIN (88)`，满足 wxgame-ux-spec §3/§7。
  */
 export const TUTORIAL_SKIP_RECT = Object.freeze({ x: DESIGN_W - 14 - 112, w: 112, h: 44 });
+export const TUTORIAL_SKIP_HIT_H = TOUCH_MIN;
 /** 「跳过」热区垂直中心：与设置齿轮同高（`H - capsuleBottom - safeGap - TOUCH_MIN/2`）。 */
 export function tutorialSkipCenterY(hudDy: number | undefined): number {
   return DESIGN_H + (hudDy ?? 0) - MENU_PLACEMENT.safeGap - TOUCH_MIN / 2;
@@ -67,6 +67,8 @@ export interface TutorialRunFx {
 }
 export interface TutorialRunHost {
   readonly tutorialEnabled?: boolean;
+  /** `[2026-12-26 方案 A]` 寻珠钮开关（直接复用宿主 `flowModifiers.locateEnabled`）；未开启时步 1 跳过已退役的步 2 直入步 3。 */
+  readonly flowModifiers?: { readonly locateEnabled?: boolean };
   readonly levels: readonly { readonly id: number }[];
   readonly mode: 'normal' | 'sprint' | 'daily' | 'zen';
   readonly assist: 'off' | 'bot';
@@ -132,6 +134,8 @@ export class TutorialDirector {
   private _misplacedAtStep6 = 0;
   private _scene4Type: PowerupType | '' = '';
   private _scene4Unplaced = 0;
+  /** `[2026-12-26 方案 A]` 步 1→2 是否允许进寻珠钮步；无宿主纯状态机默认 true，宿主按 `flowLocateEnabled` 写入。 */
+  private _allowStep2Locate = true;
 
   get scene(): TutorialSceneId | '' { return this._scene; }
   get step(): number { return this._step; }
@@ -218,11 +222,14 @@ export class TutorialDirector {
     this._missTaps = 0; this._missPulseElapsedMs = -1; this._fireflyElapsedMs = 0;
     return true;
   }
+  private _step1Next(): number {
+    return this._allowStep2Locate ? TUTORIAL_SCENE1_STEP.LOCATE_HINT : TUTORIAL_SCENE1_STEP.MISPLACED_GROUP;
+  }
   tick(dtMs: number): void {
     const dt = Math.max(0, dtMs);
     if (this._scene !== '') this._elapsedMs += dt;
     if (this._scene === 'scene1_opening' && this._step === TUTORIAL_SCENE1_STEP.CLOCK && this._elapsedMs >= TUTORIAL_STEP1_AUTO_MS) {
-      this._step = TUTORIAL_SCENE1_STEP.LOCATE_HINT; this._elapsedMs = 0;
+      this._step = this._step1Next(); this._elapsedMs = 0;
     }
     if (this._missPulseElapsedMs >= 0) {
       this._missPulseElapsedMs += dt;
@@ -241,7 +248,7 @@ export class TutorialDirector {
   }
   advanceScene1(fromStep: number): boolean { return this.advance(fromStep, fromStep + 1); }
   skipClockStep(): boolean {
-    return this._scene === 'scene1_opening' && this.advance(TUTORIAL_SCENE1_STEP.CLOCK, TUTORIAL_SCENE1_STEP.LOCATE_HINT);
+    return this._scene === 'scene1_opening' && this.advance(TUTORIAL_SCENE1_STEP.CLOCK, this._step1Next());
   }
   setTarget(row: number, col: number, slot: number): void { this._targetRow = row; this._targetCol = col; this._targetSlot = slot; }
   setHoleRect(x: number, y: number, w: number, h: number): void { this._holeX = x; this._holeY = y; this._holeW = w; this._holeH = h; }
@@ -266,6 +273,7 @@ export class TutorialDirector {
   /** 逐帧：读档同步 / 触发裁决 / 场景推进（首关 id=1 才启用；测试关零受扰）。 */
   stepRun(dt: number, h: TutorialRunHost): void {
     if (h.tutorialEnabled !== true || h.levels[0]?.id !== 1) return;
+    this._allowStep2Locate = h.flowModifiers?.locateEnabled === true;
     if (this.needsFlagSync) {
       const f = h.readTutorialFlags ? h.readTutorialFlags() : NO_TUTORIAL_FLAGS;
       this.syncFlags(f.trayExpandFirstFreeUsed, f.tutorialTrayExpandDone, f.tutorialPowerupDone, f.tutorialHourglassDone);
@@ -289,14 +297,16 @@ export class TutorialDirector {
     this._stepScene(h); // 触发当帧即解析首步挖洞框
   }
 
-  /** `_routeTap` 强引导拦截：跳过 / 步 1 任意点 / 暗区连点吞掉；挖洞内放行返回 false。 */
+  /** `_routeTap` 强引导拦截：全场景右上「跳过」（热区 ≥88）/ 步 1 任意点 / 暗区连点吞掉；挖洞内放行返回 false。 */
   routeTap(x: number, y: number, h: TutorialRunHost): boolean {
     const scene = this._scene; const step = this._step; const skip = TUTORIAL_SKIP_RECT;
     const skipCy = tutorialSkipCenterY(h.hudDy);
-    if (scene === 'scene1_opening' && step >= 1 && step < 7
-      && x >= skip.x && x <= skip.x + skip.w
-      && y >= skipCy - skip.h / 2 && y <= skipCy + skip.h / 2) {
-      this.complete(); this._targetStep = -1; h.clockArmed = true; h.completeOnboarding?.();
+    const skipHalfH = Math.max(skip.h, TUTORIAL_SKIP_HIT_H) / 2;
+    const canSkip = scene !== '' && !(scene === 'scene1_opening' && step >= TUTORIAL_SCENE1_STEP.LANDING_WAIT)
+      && !(scene === 'scene4_stuck_powerup' && step >= 2);
+    if (canSkip && x >= skip.x && x <= skip.x + skip.w
+      && y >= skipCy - skipHalfH && y <= skipCy + skipHalfH) {
+      this._skipActiveScene(h);
       h.consumedTap = true; return true;
     }
     if (scene === 'scene1_opening' && step === TUTORIAL_SCENE1_STEP.CLOCK) {
@@ -313,6 +323,23 @@ export class TutorialDirector {
       this._targetStep = -1; h.consumedTap = true; return true;
     }
     return false;
+  }
+
+  /** `[2026-12-26 方案 A]` 安全退出当前强引导场景（跳过钮与空挖洞防死锁兜底共用）。 */
+  private _skipActiveScene(h: TutorialRunHost): void {
+    const scene = this._scene;
+    if (scene === 'scene1_opening') {
+      h.clockArmed = true;
+      h.completeOnboarding?.();
+    } else if (scene === 'scene3_tray_expand') {
+      h.markTutorialFlag?.('tutorialTrayExpandDone', true);
+    } else if (scene === 'scene4_stuck_powerup') {
+      h.markTutorialFlag?.('tutorialPowerupDone', true);
+    } else if (scene === 'scene4b_urgent_hourglass') {
+      h.markTutorialFlag?.('tutorialHourglassDone', true);
+    }
+    this.complete();
+    this._targetStep = -1;
   }
 
   private _hasEmptyOfColor(h: TutorialRunHost, colorIdx: number): boolean {
@@ -363,6 +390,18 @@ export class TutorialDirector {
     if (scene === 'scene1_opening') {
       const step = this._step;
       if (this._targetStep !== step) this._resolveScene1Step(h, step);
+      if (step === TUTORIAL_SCENE1_STEP.LANDING_WAIT) {
+        // 撤遮罩后等落豆动画完全结束，才正式开表并落档（整场完成才落盘）。
+        if (!h.fx.hasActiveFlights && !h.fx.placeFxBusy && !h.fx.groupLanding) {
+          h.clockArmed = true; h.completeOnboarding?.(); this.complete(); this._targetStep = -1;
+        }
+        return;
+      }
+      // `[2026-12-26 方案 A]` 防死锁兜底：目标解析不出有效挖洞框 ⇒ 自动退场放行，绝不暗罩吞点击。
+      if (!(this._holeW > 0 && this._holeH > 0)) {
+        this._skipActiveScene(h);
+        return;
+      }
       if (step === TUTORIAL_SCENE1_STEP.MISPLACED_GROUP && h.boardSelected !== null) {
         this.advance(step, TUTORIAL_SCENE1_STEP.TRAY_SLOT);
         this._resolveScene1Step(h, this._step);
@@ -379,11 +418,6 @@ export class TutorialDirector {
       } else if (step === TUTORIAL_SCENE1_STEP.VACATED_CELL && h.grid.misplacedCount < this._misplacedAtStep6) {
         this.advance(step, TUTORIAL_SCENE1_STEP.LANDING_WAIT);
         this._resolveScene1Step(h, this._step);
-      } else if (step === TUTORIAL_SCENE1_STEP.LANDING_WAIT) {
-        // 撤遮罩后等落豆动画完全结束，才正式开表并落档（整场完成才落盘）。
-        if (!h.fx.hasActiveFlights && !h.fx.placeFxBusy && !h.fx.groupLanding) {
-          h.clockArmed = true; h.completeOnboarding?.(); this.complete(); this._targetStep = -1;
-        }
       }
       return;
     }

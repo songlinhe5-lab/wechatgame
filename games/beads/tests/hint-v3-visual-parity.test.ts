@@ -257,8 +257,8 @@ describe('[WXG-T-1434] 全圆形提示环与错填 / 挡路 / 抠窗（spec §3.
         expect(dash.some((c) => c.kind === 'rect')).toBe(false);
         const cut = capture((b) => drawLocateCutoutOverlay(b, 375, 840, 40, 0.5, DEFAULT_PALETTE));
         const frame = cut.find((c) => c.kind === 'rect' && (c as { radius?: number }).radius === 8);
-        expect(frame, '抠窗 2px 暖金圆角细框').toBeDefined();
-        expect((frame as { stroke?: string }).stroke!.startsWith(pref(WOOD_CONTROL_INK.goldAccent))).toBe(true);
+        expect(frame, '抠窗 2px 引导蓝圆角细框').toBeDefined();
+        expect((frame as { stroke?: string }).stroke!.startsWith(pref(DEFAULT_PALETTE.hintBlue))).toBe(true);
         expect((frame as { lineWidth?: number }).lineWidth).toBe(2);
     });
 

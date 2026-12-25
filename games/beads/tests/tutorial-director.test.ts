@@ -277,15 +277,16 @@ describe('WXG-T-1428 · 宿主接线：场景 1 触发 / 冻表 / 暗区连点 /
     expect(s.tutorialHoleH).toBeGreaterThan(0);
     expect(s.onboarding).toBe(false); // Layer A 活跃期旧软引导让位
 
-    // 冻表：步 1 停 0.5s 主钟不走。
+    // 冻表：步 1 停 0.5s 主钟不走；未跨过 TUTORIAL_STEP1_AUTO_MS(2200) 仍停步 1。
     const rem0 = h.game.remaining;
     h.advance(0.5);
     expect(h.game.remaining).toBe(rem0);
     s = h.game.snapshot;
     expect(s.tutorialStep).toBe(TUTORIAL_SCENE1_STEP.CLOCK);
 
-    // 跨过 1000ms 自动推进到步 2（寻珠钮挖洞）。
-    h.advance(0.6);
+    // 跨过 2200ms：默认 `flowModifiers.locateEnabled=true`（寻珠钮可见）自动推进到步 2；
+    // 若 `locateEnabled=false` 则跳过步 2 直入步 3（见下方独立用例）。
+    h.advance(TUTORIAL_STEP1_AUTO_MS / 1000);
     s = h.game.snapshot;
     expect(s.tutorialStep).toBe(TUTORIAL_SCENE1_STEP.LOCATE_HINT);
     expect(h.game.remaining).toBe(rem0);
@@ -342,7 +343,7 @@ describe('WXG-T-1428 · 宿主接线：场景 1 触发 / 冻表 / 暗区连点 /
     enableTutorial(h);
     h.advance(1 / 60);
     const rem0 = h.game.remaining;
-    // 步 1 自动推进到步 2。
+    // 步 1 自动推进到步 2（locateEnabled=true）。
     h.advance(TUTORIAL_STEP1_AUTO_MS / 1000 + 0.05);
     let s = h.game.snapshot;
     expect(s.tutorialStep).toBe(TUTORIAL_SCENE1_STEP.LOCATE_HINT);

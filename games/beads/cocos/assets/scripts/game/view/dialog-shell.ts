@@ -21,7 +21,7 @@ import { withAlpha } from './palette';
 import { drawPaperPanel, UI_FONT } from './ui-theme';
 import { drawCloseInset } from './meta-widgets';
 import { menuBitmapReady } from './bitmap-ready';
-import { drawWoodActionButton } from './wood-controls';
+import { drawWoodActionButton, estimateLabelWidth } from './wood-controls';
 import { frameLen, frameFont } from './modal-frame';
 import type { ModalFrameGeometry } from './modal-frame';
 
@@ -99,6 +99,42 @@ export function drawDialogClose(
 /** `[WXG-T-1217]` 弹窗标题统一字色 = 暖杏金（用户 2026-12-09 拍板③；色值单源 = palette）。 */
 export function dialogTitleFill(palette: BeadsPalette): string {
   return palette.clearTitleInk;
+}
+
+/**
+ * `[2026-12-26 · 位置方案 A + 样式方案 2]` 关卡详情 / 选关同源**副标题深棕胶囊铭牌**：
+ * 复用主菜单橱窗木牌语言（`platePill` + `plateSubInk`，对比度 ≥4.6:1），消除冷蓝裸字与硬编码 hex。
+ * 随 `geo` 同比缩放，热路径零分配。
+ */
+export function drawDialogSubtitlePill(
+  builder: RenderModelBuilder,
+  palette: BeadsPalette,
+  cx: number,
+  cy: number,
+  text: string,
+  font: string,
+  largeText = false,
+  geo?: ModalFrameGeometry,
+): void {
+  const pillHBase = largeText ? 48 : 42;
+  const padXBase = 28;
+  const rawW = estimateLabelWidth(text, font) + padXBase * 2;
+  const pillWBase = rawW < 164 ? 164 : rawW > 460 ? 460 : Math.round(rawW);
+  const w = geo !== undefined ? frameLen(geo, pillWBase) : pillWBase;
+  const h = geo !== undefined ? frameLen(geo, pillHBase) : pillHBase;
+  const lw = geo !== undefined ? frameLen(geo, 1.5) : 1.5;
+  builder.rect(cx - w / 2, cy - h / 2, w, h, {
+    fill: palette.platePill,
+    stroke: withAlpha(palette.woodEdge, 0.65),
+    lineWidth: lw,
+    radius: h / 2,
+  });
+  builder.text(cx, cy, text, {
+    fill: palette.plateSubInk,
+    font: geo !== undefined ? frameFont(geo, font) : font,
+    align: 'center',
+    baseline: 'middle',
+  });
 }
 
 /**

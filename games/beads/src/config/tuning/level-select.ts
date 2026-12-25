@@ -43,23 +43,21 @@ export const LEVEL_SELECT_GEO = {
     /** 板标题「选关」：与详情标题同槽（中心 380,278）。 */
     title: { cx: 380, cyDown: 278 },
     /**
-     * `[WXG-T-610]` 关卡名字控件：yDown/h/ink 按稿 `159:10`（34 高、深蓝 SOLID）。
-     * `[WXG-T-611]` 用户令「居中显示」⇒ x 轴 = 木牌中轴 {@link title}`.cx`（380），
-     * 稿面 84 宽槽 @278 左锚退场（K-053 留档）。⚠ 文字内容由 VM 给（大关名逐页变），
-     * ⛔ 不吃稿里的「曼陀罗」字样位图。
+     * `[2026-12-26]` 关卡标题槽位：两页同源胶囊（位置方案 A，`headerCy = 971`，色值走 `palette.platePill` /
+     * `palette.plateSubInk`，不再硬编码冷蓝 `#1A1D3F`）。
      */
-    name: { yDown: 364, h: 34, ink: '#1A1D3F' },
+    name: { yDown: 363, h: 42, padX: 28, minW: 164 },
     /** 章名（旧槽，保留为程序化回退档；现役以 {@link name} 为准）。 */
-    chapter: { cx: 383, cyDown: 367 },
-    /** 星进度「★ n/m」：右对齐，板右 −40（= 630），与章名同行。 */
-    progress: { x: 630, cyDown: 367 },
+    chapter: { cx: 375, cyDown: 363 },
+    /** 星进度「★ n/m」：右对齐，贴内容右缘 −8（= 621.5），与章名胶囊同行。 */
+    progress: { x: 621.5, cyDown: 363 },
     /**
-     * 3×3 格墙（稿面绝对帧内坐标）：格 158×181，列 pitch 158（无缝）、行 pitch 194。
-     * `topUp` = 首行**上沿**的 y-up 读数（1334 − 414）。绘制与命中同源（levelsLayout）。
+     * `[2026-12-26 · 方案 Y]` 3×3 格墙等比放大：格 168×192，列 pitch 168、行 pitch 212（行距 20）。
+     * `topUp` = 首行**上沿**的 y-up 读数（906）。绘制与命中同源（levelsLayout）。
      */
-    grid: { left: 138, topUp: 920, cellW: 158, cellH: 181, pitchX: 158, pitchY: 194 },
-    /** `[WXG-T-610]` 九宫格背板（稿 `164:63`）：506×597 @(122,401)，深棕木框。 */
-    tray: { x: 122, yDown: 401, w: 506, h: 597 },
+    grid: { left: 123, topUp: 906, cellW: 168, cellH: 192, pitchX: 168, pitchY: 212 },
+    /** `[2026-12-26 · 方案 Y]` 九宫格背板：536×656（牌内左右各留 22.5，紧贴标题胶囊下 24px）。 */
+    tray: { x: 107, yDown: 408, w: 536, h: 656 },
     /** `[WXG-T-610]` 关闭按钮（稿 `160:48`）：301×105 @(225,1028)，木质烘字。 */
     closeBtn: { x: 225, yDown: 1028, w: 301, h: 105 },
     /**
@@ -97,7 +95,7 @@ export const LEVEL_SELECT_GEO = {
          * 槽顶 = 181−37 = **144**（编号牌下沿 146 − 2px 净距）。水平居中不变，锁 / 占位 / 珠面
          * 同槽消费本组常量（⛔ 不再各自算框，debug 框也取同一组，见 `meta-widgets.ts`）。
          */
-        imageW: 142, imageH: 99, imageLeft: 8, imageTopDown: 37,
+        imageW: 152, imageH: 108, imageLeft: 8, imageTopDown: 39,
         /**
          * `[WXG-T-1179]` 难/超难角标（spec §3.1）：图案槽**右上角**内挂，顶缘 = 槽顶
          * （y-up 系 `iy + imageH` 即槽顶，`by = iy + imageH − h`；⛔ 不压编号牌 146..181

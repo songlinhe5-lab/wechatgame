@@ -15,6 +15,16 @@
 
 ---
 
+## WXG-T-1436
+
+**beads·弹框标题胶囊/选关九宫格、引导防死锁与提示轻量收口** · 负责：Antigravity（工具轨） · 状态：✅ **完成（2026-12-26）**
+
+- **弹框标题胶囊（位置方案 A + 深棕胶囊样式）**：`dialog-shell.ts::drawDialogSubtitlePill` 统一关卡详情/选关副标题（`palette.platePill` + `palette.plateSubInk`，`y_up=971`），消除硬编码冷蓝 `#1A1D3F` 与冷调 `palette.text`；关卡详情 `subtitleTop -7→22`、`showcaseGapTop -7→17`、`showcaseH 669→618`（消除 `-7px` 压框，现正净空 `+12px`）。
+- **选关九宫格（方案 Y）**：背板 `506×597 → 536×656`（紧贴标题胶囊下 `24px`，左右牌内留白 `22.5px`）、单格 `158×181 → 168×192`、`pitchX 168 / pitchY 212`、格内图案槽 `142×99 → 152×108`；星进度右锚 `621.5`。
+- **新手引导（方案 A）**：`tutorial-director.ts` 空挖洞 `(0,0,0,0)` 自动退场放行防死锁；步 2 寻珠钮随 `flowModifiers.locateEnabled` 条件化；`scene1 / scene3 / scene4 / scene4b` 全场景可跳过且热区高度扩至 `TOUCH_MIN (88)`；`TUTORIAL_STEP1_AUTO_MS 1000→2200ms`；回写 `ux-spec.md §6.1`。
+- **提示动效轻量收口**：回写 `hint-feedback-ux-spec.md §2.1`（方案 A `8s/6s/8s/2.5s`）；`apprenticePauseAbilitySummary` 秒数对齐 `apprentice-track.ts`；抠窗细框改 `palette.hintBlue`；`drawToast` 超宽省略号截断；`drawInRunGuideBubble` 降级腿共用折行；`reduceMotion` 收拢环冻结于贴格终态 `p=1`。
+- **验证**：`tsc --noEmit` 0 错误；定向单测与 `ui-golden.test.ts`（`level-select` / `level-select-mid` 重抓 `9050→9051`）全绿；Cocos 镜像同步一致。
+
 ## WXG-T-1043
 
 **下一章未开启提示挪到上一章推关页 + 美术化** · 负责：主理人(CodeBuddy) 编排 · 文策渊（UX）/ 林绘澄（美术规格）分域交付 · 状态：✅ **完成（2026-11-24）**
