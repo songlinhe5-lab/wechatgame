@@ -118,7 +118,8 @@ describe('EP15-S4 · 结算 → 回放 → 退出 全链（壳层）', () => {
 
     const rec = shell.replayRecorder.lastRecording;
     expect(rec).not.toBeNull();
-    expect(shell.play.snapshot.clearReplayAvailable).toBe(true);
+    // [2026-12-25 用户裁定] 过关弹窗暂时屏蔽回放入口；录像与回放页本身能力仍保留。
+    expect(shell.play.snapshot.clearReplayAvailable).toBe(false);
 
     expect(shell.enterReplay('own-last')).toBe(true);
     expect(shell.screen).toBe('replay');
@@ -160,7 +161,7 @@ describe('EP15-S4 · 结算 → 回放 → 退出 全链（壳层）', () => {
     shell.update(0.16);
     expect(shell.screen).toBe('play');
     expect(shell.play.phase).toBe('level-clear');
-    expect(shell.play.snapshot.clearReplayAvailable).toBe(true);
+    expect(shell.play.snapshot.clearReplayAvailable).toBe(false);
   });
 });
 

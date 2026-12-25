@@ -351,7 +351,8 @@ export function buildControlMapHost(t: CoreSystemsWiringTarget): ControlMapHost 
     get calmOfferAvailable() { return t.calmOfferAvailable; },
     // `[WXG-T-1191]` 结算 2× 钮与回放钮的命中门（与视图 `clearReplayAvailable` 同口径，冻结表索引位）。
     get clearDoubleAvailable() { return t.clearDoubleAvailable; },
-    get replayAvailable() { return t._progress._isReplayAvailable?.() ?? false; },
+    // [2026-12-25 用户裁定] 过关弹窗暂时屏蔽回放入口（与视图 `clearReplayAvailable` 同源关闭）。
+    get replayAvailable() { return false; },
     get levelCount() { return t._levels.length; },
     get isLastLevel() { return t._play._levelIndex >= t._levels.length - 1; },
     get isArcFinalLevel() { return t._isArcFinalIndex(t._play._levelIndex); },

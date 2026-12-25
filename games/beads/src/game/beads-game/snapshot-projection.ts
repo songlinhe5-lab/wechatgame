@@ -294,9 +294,9 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
     // `[WXG-T-1270]` 从容一局标记随模式一起进 play 片（关标后缀与结算画「从容一局 · 封顶1★」）。
     s.calmMode = src.calmMode;
     s.assist = src.assist;
-    // [WXG-T-1189] 禅意局零回放入口（不覆盖普通关 lastRecording 的展示位）。
-    // [WXG-T-1190] 每日局同判例：零回放入口。
-    s.clearReplayAvailable = src.mode === 'zen' || src.mode === 'daily' ? false : src.replayAvailable;
+    // [WXG-T-1189] 禅意局零回放入口；[WXG-T-1190] 每日局零回放入口；
+    // [2026-12-25 用户裁定] 过关弹窗暂时屏蔽回放入口（保留回放能力，待后续赋予作用后再恢复）。
+    s.clearReplayAvailable = false;
     s.levelIndex = src.levelIndex;
     const currentLevel = src.levels[src.levelIndex];
     s.levelId = src.mode === 'sprint' ? 'sprint' : currentLevel ? levelIdOf(currentLevel) : '';
