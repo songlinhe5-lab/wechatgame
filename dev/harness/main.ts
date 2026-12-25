@@ -257,6 +257,7 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   // `[WXG-T-585]` v2 开始钮（整枚 756×358 @2x ⇒ 378×179，「开始」已烘进图）。
   [MENU_TEXTURES.btnCircle]: 'buttons/ui_btn_circle_normal@2x.png',
   [MENU_TEXTURES.iconSettings]: 'icons/ui_icon_settings@2x.png',
+  [MENU_TEXTURES.iconGallery]: 'icons/ui_icon_gallery@2x.png',
   // `[主界面边侧重排 v3]` 公告圆钮图标 = 已恢复入包的 `ui_icon_sound`（扩音喇叭，与设置同款圆底配置）。
   [MENU_TEXTURES.iconSound]: 'icons/ui_icon_sound@2x.png',
   [MENU_TEXTURES.iconCalendar]: 'icons/ui_icon_calendar@2x.png',

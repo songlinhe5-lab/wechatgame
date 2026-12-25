@@ -251,6 +251,7 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     // 未导入/解不出 ⇒ 不登记 ⇒ 该元素程序化腿（同 boss 缩略语义，不 gate `_ready`）。
     [MENU_TEXTURES.btnCircle]: { path: 'ui_btn_circle_normal', bundle: 'mainres' },
     [MENU_TEXTURES.iconSettings]: { path: 'ui_icon_settings', bundle: 'mainres' },
+    [MENU_TEXTURES.iconGallery]: { path: 'ui_icon_gallery', bundle: 'mainres' },
     // `[主界面边侧重排 v3]` 公告圆钮图标 = 恢复入包的 `ui_icon_sound`（扩音喇叭，`.meta` 为编辑器签发原件）；
     // 与设置钮同款 `btnCircle` 圆底 + `MENU_TOPBAR_ICON_D` 图标配置。
     [MENU_TEXTURES.iconSound]: { path: 'ui_icon_sound', bundle: 'mainres' },

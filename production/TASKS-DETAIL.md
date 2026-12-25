@@ -15,6 +15,14 @@
 
 ---
 
+## WXG-T-1438
+
+**beads·Figma 生成展厅图标 `ui_icon_gallery` 与双宿主接线** · 负责：Antigravity（工具轨） · 状态：✅ **完成（2026-12-26）**
+
+- **生成来源**：Figma MCP `generate_vector_illustration`（`kind: "icon"`, `160×160`）于文件 `PBIK3RbfGlfzFsAnd97ZsP` 节点 **`984:71`**；导出 `160×160 8-bit RGBA` 透明底 PNG（`2,713 B`）。已消耗 Figma AI 额度（1 次 icon 生成调用）。
+- **落盘与接线**：设计源 `games/beads/design/art/final/assets/menu/icons/ui_icon_gallery@2x.png`；Cocos 投放件 `games/beads/cocos/assets/mainres/ui_icon_gallery.png`；双宿主登记 `games/beads/cocos/assets/scripts/host/beads-blit-carrier.ts` 与 `dev/harness/main.ts`（`[MENU_TEXTURES.iconGallery]`）。
+- **验证与待办**：`check-texture-parity.mjs` 两端登记 **93/93 齐平**、运行期 blit **50/50** 可解析；`tsc --noEmit` 0 错误；`sync-framework-to-cocos --check` 通过。唯一待办：`mainres/ui_icon_gallery.png.meta` 须由 Cocos Creator 编辑器导入签发（L1 禁手写）。
+
 ## WXG-T-1437
 
 **beads·签到/展厅开启顺序对调、回厅连弹通知、展厅圆钮与咪豆气泡箭头** · 负责：Antigravity（工具轨） · 状态：✅ **完成（2026-12-26）**
