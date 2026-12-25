@@ -19,7 +19,7 @@
 | A6 | ✅ | `hintAlpha` | 动画不承载独占信息：hint 呼吸在 reduceMotion 下退**静态**描边仍有信息（`view/view-model.ts`） |
 | B1 | ✅ | `#2A2E43; #8A5B34` | `text_primary` 值锚（`view/palette.ts:71`，对比度 ≥4.5:1 的底色对）；**`[WXG-T-346]` 加 `#8A5B34` = `wood_face` 值锚**（累计星进度件木牌侧墨，对牌底实测 3.52/3.60:1 @28px 大字号档；读数与硬约束「⛔ 不得回落 <24px」见矩阵 B1 行与 `menu-layout-implementation-spec §10`。两臂的**字号/墨守卫** = `tests/menu-plate-title.test.ts` / `tests/arc-level-select-page.test.ts`（读渲染模型的 `font`/`fill`，逐臂变异自证），本表不以测试号作锚） |
 | B2 | ⛔ | `-` | **`[v1.5-r8]` 判据作废**：符号层已删 ⇒ 「符号对珠面 ≥3:1」不再有任何实现对象（`symbolInk` / `SYMBOL_INK_*` 一并删除）。不得复活为死常量 |
-| B3 | ✅ | `dangerAlpha` | 倒计时三通道之脉冲 α（`view/view-model.ts`，WXG-T-087 GAP-10） |
+| B3 | ✅ | `urgentClockEnvelope` | 倒计时告急脉冲单拍（`view/scene-vfx/ui-motion-and-hints.ts::urgentClockEnvelope` 的 `pulse`/`tintSprint`，`[WXG-T-1428]` 同频包络换代）；~~`dangerAlpha` 倒计时三通道之脉冲 α（`view/view-model.ts`，WXG-T-087 GAP-10）~~旧锚随告急重做退场（划线留档 K-053） |
 | C1 | ✅ | `btn_expand; GEAR_HIT_SIZE` | 扩热区常量（`config/tuning.ts`；齿轮/扩展键 ≥88 设计 px） |
 | C2 | ✅ | `POWERUP_CARD_GAP` | 卡间距 60px 真值（`config/tuning.ts`，BD-26 回写后与文档一致） |
 | D1 | ✅ | `reduceMotion` | 减弱动效开关全通道（`view/`+`config/` 多命中；矩阵行自证接通清单） |

@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "7517835bf269c0825649a6d10035c7975c0b1b04a7d833a7be4918e873f9c838",
+      "sha256": "e7188507473cec82c1c6c584795150cb3bb2b407f482299952ead3a00ba5f738",
       "tier": "normal",
       "sections": [
         {
@@ -15286,17 +15286,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 113328,
-      "lines": 638,
-      "sha256": "3a612521976798b5279b14aac61a5a12a0476e6d354403d70921f567496a6f10",
+      "tokens": 113913,
+      "lines": 640,
+      "sha256": "5031e5d978f80300de72c0aa342ffb04e10f264ce35de6bb11330bff7291891f",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 639,
-          "tokens": 113309,
+          "endLine": 641,
+          "tokens": 113894,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15466,8 +15466,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 635,
-          "tokens": 107537,
+          "endLine": 637,
+          "tokens": 108122,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15478,8 +15478,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 636,
-          "endLine": 639,
+          "startLine": 638,
+          "endLine": 641,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -24697,9 +24697,9 @@
     },
     {
       "path": "games/beads/design/art/specs/a11y-anchors.md",
-      "tokens": 1384,
+      "tokens": 1451,
       "lines": 33,
-      "sha256": "983897e4f12cd5e5c5f0bd028a1b9ea92a1ac037e14c88f80c7210f41df9b27b",
+      "sha256": "cfd4ce1bbdea9ead5a897e71259498a03067ff044170c0dd6681c2ad3758bb9c",
       "tier": "normal",
       "sections": [
         {
@@ -24707,7 +24707,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 34,
-          "tokens": 1359,
+          "tokens": 1426,
           "summary": "正本矩阵 = accessibility.md §2（本表不重复其判据正文，预算注记 WXG-T-130 指引「再增判据",
           "keywords": [
             "check:a11y",
@@ -144506,17 +144506,17 @@
     },
     {
       "path": "production/specs/beads-hint-v3-tutorial-and-vfx/checklist.md",
-      "tokens": 704,
-      "lines": 34,
-      "sha256": "04ba59586b2f8c804e456d622ca25d75311f1092e8ecf56b23632d2c542d62b8",
+      "tokens": 1923,
+      "lines": 54,
+      "sha256": "d89265b0f11fc47294d02344a8732c233b25b79cda3aeb35b655bfc82ce3120a",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 《拼豆》提示与动效 v3 与双层引导框架落码",
           "level": 1,
           "startLine": 1,
-          "endLine": 35,
-          "tokens": 681,
+          "endLine": 55,
+          "tokens": 1900,
           "summary": "关联：production/specs/beads-hint-v3-tutorial-and-vfx/spec.md ｜",
           "keywords": [
             "Checklist",
@@ -144532,8 +144532,8 @@
           "level": 2,
           "startLine": 5,
           "endLine": 10,
-          "tokens": 108,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带并发未提交改动）",
+          "tokens": 155,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带并发未提交改动；白名单外最小接线例",
           "keywords": [
             "§4",
             "spec",
@@ -144545,15 +144545,15 @@
           "level": 2,
           "startLine": 11,
           "endLine": 16,
-          "tokens": 138,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "tokens": 163,
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta（4 枚 combo plaque + 猫爪泡",
           "keywords": [
             "scene",
             "prefab",
             "meta",
-            "工程红线",
-            "与微信小游戏",
-            "性能"
+            "combo",
+            "plaque",
+            "工程红线"
           ]
         },
         {
@@ -144561,8 +144561,8 @@
           "level": 2,
           "startLine": 17,
           "endLine": 25,
-          "tokens": 158,
-          "summary": "[ ] tutorial-director.test.ts 与 hint-v3-vfx.test.ts 各 ≤400L，",
+          "tokens": 343,
+          "summary": "[x] tutorial-director.test.ts（385L，43 绿）与 hint-v3-vfx.test.t",
           "keywords": [
             "tutorial",
             "director",
@@ -144577,15 +144577,15 @@
           "level": 2,
           "startLine": 26,
           "endLine": 30,
-          "tokens": 95,
-          "summary": "[ ] 已执行 pnpm run framework:sync 且 framework:sync:check 通过",
+          "tokens": 153,
+          "summary": "[x] 已执行 pnpm run framework:sync（与源码同次提交，pre-commit 镜像门绿）",
           "keywords": [
             "pnpm",
             "run",
             "framework",
             "sync",
-            "check",
-            "视觉"
+            "pre",
+            "commit"
           ]
         },
         {
@@ -144602,6 +144602,36 @@
             "DETAIL",
             "WXG",
             "收尾闭环"
+          ]
+        },
+        {
+          "anchor": "§8 白名单缺口修正（待规划端追认）",
+          "level": 2,
+          "startLine": 36,
+          "endLine": 55,
+          "tokens": 888,
+          "summary": "施工中发现的 spec.md §4 白名单缺口，经用户 2026-12-25 拍板 A 放行以下「最小接线」改动（不改玩",
+          "keywords": [
+            "§4",
+            "spec",
+            "白名单缺口修",
+            "待规划端追认"
+          ]
+        },
+        {
+          "anchor": "§8.1 施工期补充登记（执行端 2026-12-25）",
+          "level": 3,
+          "startLine": 49,
+          "endLine": 55,
+          "tokens": 514,
+          "summary": "实现局 bug 修复（超出原计划，随本单提交）：beads-game.ts 构造期 syncFlags 发生在 shel",
+          "keywords": [
+            "bug",
+            "beads",
+            "game",
+            "syncFlags",
+            "shel",
+            "施工期补充登"
           ]
         }
       ]
@@ -144857,7 +144887,7 @@
       "path": "production/specs/beads-hint-v3-tutorial-and-vfx/tasks.md",
       "tokens": 2097,
       "lines": 65,
-      "sha256": "3f22a482dbb64d420e12ee264b8108f7a37c5b7c31ece2a0da516ae908f5b1be",
+      "sha256": "b2d24f3f4a9e5d3509b17994d9bfd8e50678a9d65fc5aee9df0ed366c486ba91",
       "tier": "normal",
       "sections": [
         {
@@ -144898,7 +144928,7 @@
           "startLine": 15,
           "endLine": 56,
           "tokens": 1634,
-          "summary": "[ ] Task 1: Layer A 强引导导演（TutorialDirector + 存档/CRDT 4 字段 + ",
+          "summary": "[x] Task 1: Layer A 强引导导演（TutorialDirector + 存档/CRDT 4 字段 + ",
           "keywords": [
             "Tasks",
             "Task",
