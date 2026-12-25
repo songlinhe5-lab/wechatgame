@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "402c95ed6389af8b66a250a46d39b4bc7ec4430590e48ba47234410672177291",
+      "sha256": "d7aa90333546548588fc5bd762e37677e5159df38098d2960c3523b623525e97",
       "tier": "normal",
       "sections": [
         {
@@ -15286,17 +15286,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 114405,
-      "lines": 643,
-      "sha256": "911ac9788ea1357509668b97abd910b0f872ac1114efe6c45c348050d8bb175c",
+      "tokens": 114983,
+      "lines": 645,
+      "sha256": "a1431d22d177df452cae4ee807d2821735c643112eaf85035e1a520d00903b65",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 644,
-          "tokens": 114386,
+          "endLine": 646,
+          "tokens": 114964,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15466,8 +15466,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 640,
-          "tokens": 108614,
+          "endLine": 642,
+          "tokens": 109192,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15478,8 +15478,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 641,
-          "endLine": 644,
+          "startLine": 643,
+          "endLine": 646,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -144585,17 +144585,17 @@
     },
     {
       "path": "production/specs/beads-hint-v3-tutorial-and-vfx/checklist.md",
-      "tokens": 1923,
-      "lines": 54,
-      "sha256": "d89265b0f11fc47294d02344a8732c233b25b79cda3aeb35b655bfc82ce3120a",
+      "tokens": 2468,
+      "lines": 56,
+      "sha256": "bee6fb13229d189ab86b5b9821b20037d39221bc77c5d0a0ed9a68ab4efa17f8",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 《拼豆》提示与动效 v3 与双层引导框架落码",
           "level": 1,
           "startLine": 1,
-          "endLine": 55,
-          "tokens": 1900,
+          "endLine": 57,
+          "tokens": 2446,
           "summary": "关联：production/specs/beads-hint-v3-tutorial-and-vfx/spec.md ｜",
           "keywords": [
             "Checklist",
@@ -144611,9 +144611,11 @@
           "level": 2,
           "startLine": 5,
           "endLine": 10,
-          "tokens": 155,
-          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带并发未提交改动；白名单外最小接线例",
+          "tokens": 185,
+          "summary": "[x] 除 §8/§8.1 登记项外，新增与修改文件均落在 spec.md §4 白名单内（无夹带并发未提交改动；白名单",
           "keywords": [
+            "§8",
+            "§8.1",
             "§4",
             "spec",
             "契约与白名单"
@@ -144640,15 +144642,14 @@
           "level": 2,
           "startLine": 17,
           "endLine": 25,
-          "tokens": 343,
-          "summary": "[x] tutorial-director.test.ts（385L，43 绿）与 hint-v3-vfx.test.t",
+          "tokens": 415,
+          "summary": "[x] tutorial-director.test.ts（~~385L，43 绿~~ 实测 547L，23 绿）与 h",
           "keywords": [
             "tutorial",
             "director",
             "test",
-            "hint",
-            "vfx",
-            "测试覆盖与自"
+            "测试覆盖与自",
+            "动化门禁"
           ]
         },
         {
@@ -144687,8 +144688,8 @@
           "anchor": "§8 白名单缺口修正（待规划端追认）",
           "level": 2,
           "startLine": 36,
-          "endLine": 55,
-          "tokens": 888,
+          "endLine": 57,
+          "tokens": 1331,
           "summary": "施工中发现的 spec.md §4 白名单缺口，经用户 2026-12-25 拍板 A 放行以下「最小接线」改动（不改玩",
           "keywords": [
             "§4",
@@ -144700,9 +144701,9 @@
         {
           "anchor": "§8.1 施工期补充登记（执行端 2026-12-25）",
           "level": 3,
-          "startLine": 49,
-          "endLine": 55,
-          "tokens": 514,
+          "startLine": 50,
+          "endLine": 57,
+          "tokens": 871,
           "summary": "实现局 bug 修复（超出原计划，随本单提交）：beads-game.ts 构造期 syncFlags 发生在 shel",
           "keywords": [
             "bug",

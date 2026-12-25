@@ -269,6 +269,29 @@ describe('[WXG-T-602] 关卡详情弹窗 — 绘制面', () => {
         expect(cmds.some((c) => c.kind === 'blit' && c.textureId === LEVEL_DETAIL_TEXTURES.plaque), '无位图 ⇒ 木牌不 blit').toBe(false);
     });
 
+    it('`[WXG-T-1428 T-Fix-06]` detailHint 墨色对浅米纸面板 WCAG 对比度 ≥4.5:1', () => {
+        // spec §3.3 正文阈值。tip 墨 = plateTitleInk × LEVEL_DETAIL_TEXT_ALPHA.tip，
+        // 半透明墨先与面板色 alpha 合成（blend=ink*a+bg*(1-a)）再算 WCAG。
+        const hex = (h: string): [number, number, number] => {
+            const n = parseInt(h.slice(1), 16);
+            return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+        };
+        const lin = (c: number): number => (c /= 255) <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+        const lum = ([r, g, b]: [number, number, number]): number => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+        const ratio = (a: [number, number, number], b: [number, number, number]): number => {
+            const l1 = lum(a); const l2 = lum(b);
+            return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+        };
+        const ink = hex(DEFAULT_PALETTE.plateTitleInk);
+        const a = LEVEL_DETAIL_TEXT_ALPHA.tip;
+        // 面板候选：详情模态浅暖色（背景暖米纸 / 木面米白字底）。
+        for (const bgHex of ['#F1E8D8', '#FFF6E8', '#E9D9BE']) {
+            const bg = hex(bgHex);
+            const composite = ink.map((v, i) => v * a + bg[i] * (1 - a)) as [number, number, number];
+            expect(ratio(composite, bg), `tip@${a} vs ${bgHex} ≥ 4.5:1`).toBeGreaterThanOrEqual(4.5);
+        }
+    });
+
     it('位图腿：木牌 / 开始 / 三枚空心星（放大 58×60）全部走 blit；详情页零道具图标', () => {
         setMenuBitmapResolver((id) => id === LEVEL_DETAIL_TEXTURES.dialogBg || id.startsWith('bitmap__detail_') || id.startsWith('bitmap__powerup_') || id === MENU_TEXTURES.btnCircle);
         const r = rig();

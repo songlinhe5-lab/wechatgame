@@ -110,9 +110,14 @@ export const LEVEL_DETAIL_CONTENT_BAND = Object.freeze({
 
 /**
  * `[WXG-T-1344]` 详情信息带弱化墨透明度（主墨 = `palette.plateTitleInk`）：难度行 1.0（全墨）→
- * 其它信息 `caption` 0.68 → 教学提示 `tip` 0.5（信息最弱）。视图与「越框门 / 层级」测试共读本表。
+ * 其它信息 `caption` 0.68 → 教学提示 `tip`。
+ * `[WXG-T-1428 T-Fix-06]` `tip` 0.5 → **0.85**：`spec.md §3.3` 要求正文对比度 `≥4.5:1`，旧值在浅米纸面板
+ * （`palette.background #F1E8D8` / `palette.woodText #FFF6E8`）上实测仅 `2.61–2.71:1`（reviewer 报 `2.55–2.77`）不达标。
+ * 本仓「亮底文本 alpha 需 ≥0.85」既有约定（判例 memory `亮底文本alpha需0.85`）；⚠️ 无障碍地板优先于旧的
+ * 「tip 最弱墨」层次——18px 正文需 `≥4.5:1` 迫使 `tip 0.85 > caption 0.68`（caption 为 22px 大字号，走 `3:1` 档仍合规）；
+ * tip 靠更小字号 + 最底行位仍可辨为次要信息。对比度判据见 `meta-level-detail.test.ts`（按面板实际浅暖色算 WCAG）。
  */
-export const LEVEL_DETAIL_TEXT_ALPHA = Object.freeze({ caption: 0.68, tip: 0.5 } as const);
+export const LEVEL_DETAIL_TEXT_ALPHA = Object.freeze({ caption: 0.68, tip: 0.85 } as const);
 
 /**
  * 关卡详情位图 `textureId`（宿主注册表键；正本 = `design/art/final/assets/detail/`，均 @2x）。

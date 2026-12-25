@@ -206,6 +206,12 @@ const FLOW_TOAST_PLATE_W_LV2 = 236;
 const FLOW_TOAST_PLATE_W_LV3 = 272;
 const FLOW_TOAST_PLATE_W_LV4 = 316;
 const FLOW_TOAST_PLATE_H = 78;
+// `[WXG-T-1428 T-Fix-06]` Lv4 熔金皇冠牌面原尺寸（@2x 496×168 ÷2）：位图腿按此等比整张 blit，
+// ⛔ 走 9-slice 横拉（旧 316×78 会把顶缘中轴小皇冠拉扁，spec `hint-feedback-art-spec.md §7.1`）。
+const FLOW_TOAST_LV4_CROWN_W = 248;
+const FLOW_TOAST_LV4_CROWN_H = 84;
+// 皇冠占顶缘 ⇒ 主文字基线下移≈ 7dp（@2x +14px）作皇冠正下方视觉居中（§7.1 T_offset）。
+const FLOW_TOAST_LV4_TEXT_DROP = 7;
 const FLOW_TOAST_POINTS_FONT_SIZE = 20;
 const FLOW_TOAST_LV3_HALO_ALPHAS = [0.16, 0.09] as const;
 const FLOW_TOAST_LV4_HALO_ALPHAS = [0.18, 0.11, 0.06] as const;
@@ -378,7 +384,14 @@ function drawComboPlaque(
     }
     const tex = COMBO_PLAQUE_TEX[idx]!;
     if (menuBitmapReady(tex)) {
-        builder.blit(tex, plateX, plateY, plateW, plateH, { fx: COMBO_PLAQUE_SLICES[idx]!, alpha: a });
+        if (idx === 3) {
+            // Lv4 皇冠：按原比例 248×84 等比 sc 整张 blit（⛔ 9-slice `fx`），防中轴皇冠横拉变形（T-Fix-06）。
+            const cw = FLOW_TOAST_LV4_CROWN_W * sc;
+            const ch = FLOW_TOAST_LV4_CROWN_H * sc;
+            builder.blit(tex, tx - cw / 2, ty - ch / 2 - 6 * sc, cw, ch, { alpha: a });
+        } else {
+            builder.blit(tex, plateX, plateY, plateW, plateH, { fx: COMBO_PLAQUE_SLICES[idx]!, alpha: a });
+        }
     } else if (idx === 0) {
         builder.rect(plateX, plateY, plateW, plateH, {
             fill: withAlpha(COMBO_PLAQUE_INK.lv1Fill, 0.94 * a),
@@ -675,6 +688,8 @@ export function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot, t
                 drawComboSparks(builder, tx, ty, tier, snap.comboToastProgress[i]!, a, sc, starAccent, rm);
             }
             const font = 'bold ' + Math.max(8, Math.round(COMBO_TOAST_FONT_BASE * comboToastSample.scale)) + 'px sans-serif';
+            // `[WXG-T-1428 T-Fix-06]` Lv4 皇冠占顶缘 ⇒ 主文字下移 7dp 避让（其余档零偏移）。
+            const lv4Drop = tier >= 4 ? FLOW_TOAST_LV4_TEXT_DROP * sc : 0;
             const textInk = tier >= 4
                 ? COMBO_PLAQUE_INK.lv4Text
                 : tier === 3
@@ -682,13 +697,13 @@ export function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot, t
                     : tier === 2
                         ? COMBO_PLAQUE_INK.lv2Text
                         : COMBO_PLAQUE_INK.lv1Text;
-            builder.text(tx, ty - 1, label, {
+            builder.text(tx, ty - 1 + lv4Drop, label, {
                 fill: withAlpha(tier === 3 ? COMBO_PLAQUE_INK.lv3Edge : WOOD_CONTROL_INK.confirmTop, 0.55 * a),
                 font,
                 align: 'center',
                 baseline: 'middle',
             });
-            builder.text(tx, ty, label, { fill: withAlpha(textInk, a), font, align: 'center', baseline: 'middle' });
+            builder.text(tx, ty + lv4Drop, label, { fill: withAlpha(textInk, a), font, align: 'center', baseline: 'middle' });
             if (points > 0) {
                 const ptsFont = 'bold ' + Math.max(8, Math.round(FLOW_TOAST_POINTS_FONT_SIZE * comboToastSample.scale)) + 'px sans-serif';
                 builder.text(tx, ty - 26 * sc, `+${points}`, {

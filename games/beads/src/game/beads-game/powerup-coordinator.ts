@@ -11,7 +11,7 @@
  */
 import { type GameServices } from '@wxgame/framework';
 import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../../config/ad-placements.js';
-import { hourglassFreezeSeconds, POWERUP_BUY_DENIED_HINT, POWERUP_CAST_FREEZE_MAX_PER_LEVEL, POWERUP_CAST_FREEZE_S, type AllPowerupType, type PowerupLevel, type PowerupType } from '../../config/tuning/gameplay-powerups.js';
+import { POWERUP_BUY_DENIED_HINT, POWERUP_CAST_FREEZE_MAX_PER_LEVEL, POWERUP_CAST_FREEZE_S, type AllPowerupType, type PowerupLevel, type PowerupType } from '../../config/tuning/gameplay-powerups.js';
 import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS } from '../../config/tuning/gameplay-scoring.js';
 import { PANEL_IN_MS } from '../../config/tuning/menu-clear.js';
 
@@ -35,6 +35,8 @@ import type { BoardAnchor } from './board-tap-router.js';
 import type { BeadConservation } from './bead-conservation.js';
 import type { FeedbackFx } from './feedback-fx.js';
 import { recordSolverLand, type SolverFxQueue } from './solver-fx-queue.js';
+import { TutorialScene4Consume } from './powerup/scene4-consume.js';
+import { HourglassFlow } from './powerup/hourglass-flow.js';
 
 /** 主类装配给道具协调器的宿主面（只读字段经 getter 惰性回指，写口与回调单点委派）。 */
 export interface PowerupCoordinatorHost {
@@ -74,44 +76,23 @@ export interface PowerupCoordinatorHost {
  * （`_openFailModal` / `_setFailConfirming` 除外，留在 `BeadsGame`）。
  */
 export class PowerupCoordinator {
-  /** `[WXG-T-1428 · T-Fix-02]` Scene 4 强引导:施放效果后挂起的待提交扣次（`null` = 无挂起）。 */
-  private _pendingTutorialConsume: { type: PowerupType; viaInventory: boolean } | null = null;
-
-  constructor(private readonly _host: PowerupCoordinatorHost) {}
-
-  /**
-   * `[WXG-T-1428 · T-Fix-02]` Scene 4 效果落地提交腿：由 `TutorialDirector` 在 `step === 2`
-   * 观测到 `powerupFxActive / hasActiveFlights / placeFxBusy` 全部结束后调用
-   *（`h.commitTutorialScene4Consume?.()`）；无挂起 ⇒ 零副作用。
-   */
-  commitTutorialScene4Consume(): void {
-    const pending = this._pendingTutorialConsume;
-    if (!pending) return;
-    this._pendingTutorialConsume = null;
-    if (pending.viaInventory) {
-      this._host.onConsumePowerupInventory?.(pending.type);
-      const level = this._host.levels[this._host.levelIndex];
-      this._host.emit('powerup_inventory_used', {
-        type: pending.type,
-        levelId: level ? levelIdOf(level) : '',
-        mode: this._host.mode,
-        source: 'inventory',
-      });
-    } else {
-      this._host.powerups.setFreeDepleted({ [pending.type]: true });
-      this._host.onPowerupFreeSpent?.(this._host.powerups.freeDepleted);
-    }
+  /** `[WXG-T-1428 · T-Fix-06]` Scene 4 强引导「落地后扣次」状态机（抽离到 `powerup/scene4-consume.ts`）。 */
+  private readonly _scene4: TutorialScene4Consume;
+  /** `[WXG-T-1428 · T-Fix-06]` 定格沙漏发动链（抽离到 `powerup/hourglass-flow.ts`）。 */
+  private readonly _hourglass: HourglassFlow;
+  constructor(private readonly _host: PowerupCoordinatorHost) {
+    this._scene4 = new TutorialScene4Consume(_host);
+    this._hourglass = new HourglassFlow(_host);
   }
 
-  /**
-   * `[WXG-T-1428 · T-Fix-02]` 某道具当下**经济上**是否可直接施放（账号首用免费额度或用库存件，
-   * ⛔ 不会触发 `buyConfirmModal` 致暗区死锁）；仅两次标量读（`freeUses` / 库存计数），⛔ 不扫盘。
-   * 几何可施（盘面有错位珠 / `trayRestore` 有落点）由调用方 `TutorialDirector::_pickCastablePowerup` 另判。
-   */
+  /** `[WXG-T-1428 · T-Fix-02/06]` Scene 4 效果落地提交腿（转调 `_scene4.commit`）；无挂起 ⇒ 零副作用。 */
+  commitTutorialScene4Consume(): void {
+    this._scene4.commit();
+  }
+
+  /** `[WXG-T-1428 · T-Fix-02/06]` 某道具当下经济上可免费/有库存直施（转调 `_scene4.canAfford`，⛔ 不扫盘）。 */
   canAffordDirect(type: AllPowerupType): boolean {
-    if (type === 'hourglass') return false; // Scene 4 只点名老三件；沙漏另有 Scene 4B
-    if (this._host.powerups.freeUses(type) > 0) return true;
-    return (this._host.powerupInventoryCount?.(type) ?? 0) > 0;
+    return this._scene4.canAfford(type);
   }
 
   /**
@@ -139,7 +120,7 @@ export class PowerupCoordinator {
     // `_freeDepleted`），挂起待 `commitTutorialScene4Consume` 落地时一次性提交；中途强退 ⇒ 永不到达
     // ⇒ 零扣次零落档。未命中 Scene 4 / 经济不可直施 ⇒ 不侵入下方常规腿。本腿早于常规腿置空旧挂起，
     // 防止上一局残留误提交。
-    this._pendingTutorialConsume = null;
+    this._scene4.reset();
     if (!this._host.replaySandbox && this._host.fx.tutorial.scene === 'scene4_stuck_powerup') {
       const tutInputs = this.buildInputs(levelOverride, type);
       const tutCastable =
@@ -152,7 +133,7 @@ export class PowerupCoordinator {
       if (tutCastable && (viaInventory || freeLeg)) {
         const tutOutcome = this._host.powerups.requestAuthorized(type, pool, tutInputs);
         if (tutOutcome.kind === 'used') {
-          this._pendingTutorialConsume = { type, viaInventory };
+          this._scene4.begin(type, viaInventory);
           this.applyPowerupUse(tutOutcome, tutInputs.preferredColors);
           this._host.reportPowerupCommand(type, tutOutcome.effectiveLevel);
           return true;
@@ -225,72 +206,14 @@ export class PowerupCoordinator {
     return true;
   }
 
-  /**
-   * `[WXG-T-1356 · spec §2.4-2]` **定格沙漏**发动腿（I-3）：冻结主钟
-   * `hourglassFreezeSeconds(level.time)` 秒——冻结期倒计时不减（保命不判负），
-   * 占秒计入 `_freezeTotalSec` 供结算判星 / 速度奖双补偿（同真实总耗时零误差）。
-   * 禅意禁用（Q2=A 道具同口径）；本关次数 `HOURGLASS_MAX_USES_PER_LEVEL`；
-   * 在途冻结重入直接拒。消耗优先 = 库存腿 → 豆购腿（100 豆 §3.6 v2.37）；
-   * 影子重演（ADR-0038）跳过两条 shell 腿只记账 + 冻结（同 `requestAuthorized` 判例）。
-   */
+  /** `[WXG-T-1356 · spec §2.4-2]` 定格沙漏发动腿（I-3）→ 转调 `powerup/hourglass-flow.ts::use`。 */
   useHourglass(): boolean {
-    if (this._host.mode === 'zen') return false;
-    if (this._host.phase !== 'playing') return false;
-    if (this._host.freezeRemainingSec > 0) return false;
-    if (!this._host.powerups.canUseHourglass(this._host.mode)) return false;
-    const level = this._host.levels[this._host.levelIndex];
-    if (!level) return false;
-    let source: 'inventory' | 'purchase' = 'inventory';
-    if (!this._host.replaySandbox) {
-      if (this._host.onConsumePowerupInventory?.('hourglass') !== true) {
-        if (this._host.onHourglassPurchase?.() !== true) {
-          return false; // 两腿均未放行 ⇒ 零记账零事件（同购买闸门口径，豆不足可重试）
-        }
-        source = 'purchase';
-      }
-    }
-    this.activateHourglass(level, source);
-    return true;
+    return this._hourglass.use();
   }
 
-  /**
-   * `[WXG-T-1361 · B2=A]` **HUD 点击定格沙漏入口**：库存优先直用；库存未放行则打开
-   * 统一 100 豆购买确认窗（零扣豆、零事件，防误触；`buyConfirmAdUsable` 对沙漏恒 `false`）。
-   * 保留 {@link useHourglass} 既有直调 API 行为一字不动。
-   */
+  /** `[WXG-T-1361 · B2=A]` HUD 点击定格沙漏入口 → 转调 `powerup/hourglass-flow.ts::requestFromHud`。 */
   requestHourglassFromHud(): boolean {
-    if (this._host.mode === 'zen') return false;
-    if (this._host.phase !== 'playing') return false;
-    if (this._host.freezeRemainingSec > 0) return false;
-    if (!this._host.powerups.canUseHourglass(this._host.mode)) return false;
-    const level = this._host.levels[this._host.levelIndex];
-    if (!level) return false;
-    if (this._host.replaySandbox) {
-      this.activateHourglass(level, 'inventory');
-      return true;
-    }
-    if (this._host.onConsumePowerupInventory?.('hourglass') === true) {
-      this.activateHourglass(level, 'inventory');
-      return true;
-    }
-    this._host.setPendingBuy('hourglass');
-    this._host.openBuyConfirmModal(this._host.reduceMotion ? 0 : PANEL_IN_MS);
-    return true;
-  }
-
-  activateHourglass(level: BeadsLevelRaw, source: 'inventory' | 'purchase'): void {
-    this._host.powerups.recordHourglassUse(); // 调用前均已过 canUseHourglass 同判据闸门
-    this._host.cancelSmartSelect(); // 老三件同口径：道具生效 ⇒ 清挂起软选槽
-    this._host.clearHint();
-    const duration = hourglassFreezeSeconds(level.time, this._host.powerupLevels.hourglass);
-    this._host.setFreezeState(duration);
-    this._host.emit('hourglass:activated', { durationSec: duration, remainingSec: duration, source });
-    this._host.emit('powerup_inventory_used', {
-      type: 'hourglass',
-      levelId: levelIdOf(level),
-      mode: this._host.mode,
-      source,
-    });
+    return this._hourglass.requestFromHud();
   }
 
   buyConfirmAdUsable(): boolean {
@@ -333,7 +256,7 @@ export class PowerupCoordinator {
       }
       this._host.setPendingBuy(null);
       this._host.resetBuyConfirmModal();
-      this.activateHourglass(level, 'purchase');
+      this._hourglass.activate(level, 'purchase');
       return true;
     }
     const pool = this.misplacedBeads();

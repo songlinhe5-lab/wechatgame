@@ -17,7 +17,7 @@
  * `denied-press` / `combo-audio-sync` 同款（`buildBeadsFrame` 全帧口径）。
  */
 import { describe, expect, it } from 'vitest';
-import { RenderModelBuilder, polygonVertices, type DrawCommand, type PolygonCommand, type TextCommand } from '@wxgame/framework';
+import { RenderModelBuilder, polygonVertices, type DrawCommand, type PolygonCommand, type TextCommand, type BlitCommand } from '@wxgame/framework';
 import {
   COMBO_SPARK_COUNTS,
   COMBO_SPARK_POOL_MAX,
@@ -38,6 +38,7 @@ import { LEVEL_DETAIL_TIPS } from '../src/config/detail-tips.js';
 import { UI_FONT } from '../src/view/ui-theme.js';
 import { drawToast } from '../src/view/toast-view.js';
 import { drawCatPawSpotlightBubble } from '../src/view/progressive-ui.js';
+import { setMenuBitmapResolver } from '../src/view/bitmap-ready.js';
 import { drawTimerBonusLabel } from '../src/view/play-page/shared.js';
 import { urgentClockEnvelope, timerBounceScale } from '../src/view/scene-vfx.js';
 import { drawFinaleFireworks } from '../src/view/scene-vfx/finale-and-confetti.js';
@@ -296,6 +297,33 @@ describe('[WXG-T-1428] 连击四档火星粒子池', () => {
       expect(deltaKind(mkToast(tier), base, 'circle'), `Lv${tier} 火星池增量（含 Lv2 铜钉）`).toBe(n);
     }
     expect(deltaKind(mkToast(4, true), base, 'circle'), 'D1 火星池整支关停').toBe(0);
+  });
+
+  it('[T-Fix-06] Lv4 皇冠位图腿：等比整张 blit（w/h=248/84，⛔ 9-slice fx）', () => {
+    setMenuBitmapResolver((id) => id.includes('combo_plaque_lv4'));
+    try {
+      const h = mk('wxgame.beads.test.hv3-crown');
+      h.advance(FRAME);
+      const base = { ...h.game.snapshot };
+      const snap = {
+        ...base,
+        comboToastCount: 1,
+        comboToastStreaks: [10, 0, 0, 0],
+        comboToastTiers: [4, 0, 0, 0],
+        comboToastRows: [0, -1, -1, -1],
+        comboToastCols: [0, -1, -1, -1],
+        comboToastProgress: [0.5, 0, 0, 0],
+      } as BeadsSnapshot;
+      const crown = renderModel(snap).find(
+        (c): c is BlitCommand => c.kind === 'blit' && (c as BlitCommand).textureId.includes('combo_plaque_lv4'),
+      );
+      expect(crown, 'Lv4 皇冠位图就绪 ⇒ blit').toBeDefined();
+      expect(crown!.fx, '⛔ 9-slice fx ⇒ 等比整张（防中轴皇冠横拉）').toBeUndefined();
+      expect(crown!.w / crown!.h, '保形宽高比 ≈ 248/84').toBeCloseTo(248 / 84, 1);
+      expect(crown!.w / crown!.h, '窄于旧 9-slice 316/78 横拉').toBeLessThan(316 / 78);
+    } finally {
+      setMenuBitmapResolver();
+    }
   });
 });
 
