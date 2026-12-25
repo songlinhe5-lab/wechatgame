@@ -688,7 +688,7 @@ export function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot, t
                 drawComboSparks(builder, tx, ty, tier, snap.comboToastProgress[i]!, a, sc, starAccent, rm);
             }
             const font = 'bold ' + Math.max(8, Math.round(COMBO_TOAST_FONT_BASE * comboToastSample.scale)) + 'px sans-serif';
-            // `[WXG-T-1428 T-Fix-06]` Lv4 皇冠占顶缘 ⇒ 主文字下移 7dp 避让（其余档零偏移）。
+            // `[WXG-T-1428 T-Fix-06/07]` Lv4 皇冠占顶缘 ⇒ 主文字下移 7dp 避让（其余档零偏移；y-up 下减 y 才是下移）。
             const lv4Drop = tier >= 4 ? FLOW_TOAST_LV4_TEXT_DROP * sc : 0;
             const textInk = tier >= 4
                 ? COMBO_PLAQUE_INK.lv4Text
@@ -697,13 +697,13 @@ export function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot, t
                     : tier === 2
                         ? COMBO_PLAQUE_INK.lv2Text
                         : COMBO_PLAQUE_INK.lv1Text;
-            builder.text(tx, ty - 1 + lv4Drop, label, {
+            builder.text(tx, ty - 1 - lv4Drop, label, {
                 fill: withAlpha(tier === 3 ? COMBO_PLAQUE_INK.lv3Edge : WOOD_CONTROL_INK.confirmTop, 0.55 * a),
                 font,
                 align: 'center',
                 baseline: 'middle',
             });
-            builder.text(tx, ty + lv4Drop, label, { fill: withAlpha(textInk, a), font, align: 'center', baseline: 'middle' });
+            builder.text(tx, ty - lv4Drop, label, { fill: withAlpha(textInk, a), font, align: 'center', baseline: 'middle' });
             if (points > 0) {
                 const ptsFont = 'bold ' + Math.max(8, Math.round(FLOW_TOAST_POINTS_FONT_SIZE * comboToastSample.scale)) + 'px sans-serif';
                 builder.text(tx, ty - 26 * sc, `+${points}`, {

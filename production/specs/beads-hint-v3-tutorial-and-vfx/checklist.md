@@ -21,7 +21,7 @@
 - [x] `pnpm run check:arch`（含全部 `R-7-size-ratchet`）与 `pnpm run check:es5spread` 通过
 - [x] `pnpm run check:links`、`pnpm run check:tasks` 通过；`check:frozen-values` 唯一红为本轨外存量债（见下行注）
 - [x] 定向 `vitest` 用例全绿（无跳过/假绿）——全量 3516 件除金样外零失败；金样重抓后 `ui-golden.test.ts` 15/15 绿
-- [ ] `pnpm run verify` 全量门禁——29 项中 24 PASS；余 5 红均非本轨代码：`check:a11y`（本轨删 `dangerAlpha` 锁旧锚，已随迁改 `urgentClockEnvelope` 转绿）；`check:assets` / `check:texture-parity` / `selftest:fast` / `check:cocos-mask` = 5 枚新纹理 cocos 投放 + 编辑器 reimport/重建阻塞（美术轨 WXG-T-1427，见 §8.1）；`check:frozen-values` = WXG-T-1425 存量债（`CHANGELOG-ux-spec.md` v1.32 史行 `MENU_TOPBAR_ROW2_DY=88` vs 现值 114，K-243 只报不修）
+- [x] `pnpm run verify` 全量门禁——**实测 28 PASS / 1 FAIL / 29 项**（T-Fix-05 纹理投放 + T-Fix-06/07 `powerup/` 切片 `.meta` 编辑器签发后，`check:assets` / `check:texture-parity` / `check:cocos-mask` / `selftest:fast` 均已转绿）；唯一红 `check:frozen-values` = WXG-T-1425 存量债（`CHANGELOG-ux-spec.md` v1.32 史行 `MENU_TOPBAR_ROW2_DY=88` vs 现值 114，K-243 只报不修，与本轨无关）
 
 ## 4. 视觉 / 金样本 / 框架镜像
 - [x] 已执行 `pnpm run framework:sync`（与源码同次提交，pre-commit 镜像门绿）

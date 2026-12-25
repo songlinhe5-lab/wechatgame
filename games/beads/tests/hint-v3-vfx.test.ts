@@ -43,6 +43,7 @@ import { drawTimerBonusLabel } from '../src/view/play-page/shared.js';
 import { urgentClockEnvelope, timerBounceScale } from '../src/view/scene-vfx.js';
 import { drawFinaleFireworks } from '../src/view/scene-vfx/finale-and-confetti.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
+import { comboToastText } from '../src/systems/combo-vfx.js';
 import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
 import { ComboImpactPool } from '../src/game/beads-game/feedback-fx/combo-impact-pool.js';
 import { createSnapshot, type BeadsSnapshot } from '../src/game/state.js';
@@ -321,6 +322,20 @@ describe('[WXG-T-1428] 连击四档火星粒子池', () => {
       expect(crown!.fx, '⛔ 9-slice fx ⇒ 等比整张（防中轴皇冠横拉）').toBeUndefined();
       expect(crown!.w / crown!.h, '保形宽高比 ≈ 248/84').toBeCloseTo(248 / 84, 1);
       expect(crown!.w / crown!.h, '窄于旧 9-slice 316/78 横拉').toBeLessThan(316 / 78);
+      // `[T-Fix-07]` y-up 主文字下移避让顶缘皇冠：同条件（progress/row/col 相同 ⇒ `comboToastEnvelopeInto` 逐字忽略 tier
+      // ⇒ ty/sc 恒等）下 Lv4 主体 y 严格小于 Lv3 主体 y（约差 `7 * sc`）；⛔ 反向（上移压皇冠）。
+      const snap3 = { ...snap, comboToastTiers: [3, 0, 0, 0] } as BeadsSnapshot;
+      const bodyY = (s: BeadsSnapshot, tier: number): number => {
+        const label = comboToastText(10, tier);
+        const ys = renderModel(s)
+          .filter((c): c is TextCommand => c.kind === 'text' && c.text === label)
+          .map((c) => c.y);
+        expect(ys.length, `Lv${tier} 主文字（阴影 + 主体）= 2 条`).toBe(2);
+        return Math.max(...ys); // y-up：主体 = 较大 y（阴影在其上方 1dp = 较小 y）
+      };
+      const y3 = bodyY(snap3, 3);
+      const y4 = bodyY(snap, 4);
+      expect(y4, 'Lv4 主文字下移 ⇒ 主体 y 严格小于 Lv3（同条件）').toBeLessThan(y3);
     } finally {
       setMenuBitmapResolver();
     }

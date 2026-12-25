@@ -64,7 +64,7 @@
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
 
-- [ ] T-Fix-01 [P0]: 修正 Layer A 强引导 y-up 坐标系反写（`TUTORIAL_SKIP_RECT` 落屏底 & 步 4 气泡翻至托盘下方）
+- [x] T-Fix-01 [P0]: 修正 Layer A 强引导 y-up 坐标系反写（`TUTORIAL_SKIP_RECT` 落屏底 & 步 4 气泡翻至托盘下方）
   - **级别**：P0（功能与几何严重缺陷，违反 `ADR-0011` y-up 契约与 `spec.md §3.1 / §6`）
   - **目标文件**：`games/beads/src/systems/tutorial-director.ts`、`games/beads/src/view/tutorial-spotlight.ts`、`games/beads/tests/tutorial-director.test.ts`
   - **具体修改要求**：
@@ -73,7 +73,7 @@
     3. 在 `tutorial-director.test.ts` 补 y-up 几何断言：验证 `TUTORIAL_SKIP_RECT.y > DESIGN_H * 0.8` 且不与 `CAPSULE_AVOID` 重叠；验证 Scene 1 步 4 气泡底缘 `> 挖洞顶缘`、步 1 气泡顶缘 `< 挖洞底缘`。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/tutorial-director.test.ts`
 
-- [ ] T-Fix-02 [P0]: 补齐 Scene 4「道具效果落地提交后再扣减次数」与可用道具校验 + Scene 4 宿主集成单测
+- [x] T-Fix-02 [P0]: 补齐 Scene 4「道具效果落地提交后再扣减次数」与可用道具校验 + Scene 4 宿主集成单测
   - **级别**：P0（`spec.md §3.1 / §6` 核心契约缺失 + 无免费/库存时弹窗被遮罩吞点击致永久死锁）
   - **目标文件**：`games/beads/src/game/beads-game/powerup-coordinator.ts`、`games/beads/src/systems/tutorial-director.ts`、`games/beads/src/game/beads-game/wiring/board-step-hosts.ts`、`games/beads/tests/tutorial-director.test.ts`
   - **具体修改要求**：
@@ -82,7 +82,7 @@
     3. 在 `tutorial-director.test.ts` 新增 Scene 4 真实宿主集成单测（覆盖 `trayRestore` 优先、不可用回退、动画进行中未扣次且冻表、落地后扣次并落档 `tutorialPowerupDone=true`、全无额度时不触发不死锁）。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/tutorial-director.test.ts tests/powerups.test.ts`
 
-- [ ] T-Fix-03 [P0]: 修复 Scene 4B 沙漏引导未检查 `hourglassSlotEnabled` 导致的 3 槽死锁并补宿主单测
+- [x] T-Fix-03 [P0]: 修复 Scene 4B 沙漏引导未检查 `hourglassSlotEnabled` 导致的 3 槽死锁并补宿主单测
   - **级别**：P0（3 槽模式挖错洞到 `windowRestore` 导致永久死锁）
   - **目标文件**：`games/beads/src/systems/tutorial-director.ts`、`games/beads/tests/tutorial-director.test.ts`
   - **具体修改要求**：
@@ -90,7 +90,7 @@
     2. 在 `tutorial-director.test.ts` 补 Scene 4B 真实宿主集成单测：验证 3 槽模式（`hourglassSlotEnabled=false`）绝不触发；4 槽模式且 `remaining <= 15 && hourglassInventoryCount > 0` 触发冻表挖洞在沙漏卡上，点击开启冻结后落档 `tutorialHourglassDone=true` 并恢复操作。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/tutorial-director.test.ts`
 
-- [ ] T-Fix-04 [P0]: 修正 `drawFinaleFireworks` 双彩带炮左右发射角写反（54 枚彩纸条射向屏外）
+- [x] T-Fix-04 [P0]: 修正 `drawFinaleFireworks` 双彩带炮左右发射角写反（54 枚彩纸条射向屏外）
   - **级别**：P0（视觉核心缺陷：左炮 `ox=24` 以 `0.68π` 射向 `x<0`，右炮 `ox=726` 以 `0.32π` 射向 `x>750`）
   - **目标文件**：`games/beads/src/view/scene-vfx/finale-and-confetti.ts`、`games/beads/tests/hint-v3-vfx.test.ts`、`games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`（若 `clear` 金样帧坐标变更须用官方脚本重抓并登记 `§12`）
   - **具体修改要求**：
@@ -99,7 +99,7 @@
     3. 跑官方 `tests/ui-golden-capture.ts` 检查 `clear` 态 sha 是否变化；若变化则同步更新金样与 `docs/architecture/ui-architecture-beads.md §12`。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/hint-v3-vfx.test.ts tests/ui-golden.test.ts`
 
-- [ ] T-Fix-05 [P1]: 闭合 5 枚 v3 新纹理 Cocos 投放链路（消解 `check:assets` / `check:texture-parity` / `check:cocos-mask` 5 项 FAIL）
+- [x] T-Fix-05 [P1]: 闭合 5 枚 v3 新纹理 Cocos 投放链路（消解 `check:assets` / `check:texture-parity` / `check:cocos-mask` 5 项 FAIL）
   - **级别**：P1（全量门禁 `verify` 阻塞）
   - **目标文件**：`games/beads/cocos/assets/textures/`（5 枚量化投放件 + 编辑器签发 `.meta`）、`games/beads/cocos/assets/scripts/host/beads-blit-carrier.ts`（如需对齐）
   - **具体修改要求**：
@@ -108,7 +108,7 @@
     3. 验证 `check:assets`、`check:texture-parity`、`check:cocos-mask` 三门全绿。
   - **验证命令**：`pnpm run check:assets && pnpm run check:texture-parity && pnpm run check:cocos-mask`
 
-- [ ] T-Fix-06 [P1]: 修复关卡详情 `detailHint` 对比度不足（<4.5:1）与 Lv4 皇冠牌面 9-slice 拉伸变形 + 收口记录核正
+- [x] T-Fix-06 [P1]: 修复关卡详情 `detailHint` 对比度不足（<4.5:1）与 Lv4 皇冠牌面 9-slice 拉伸变形 + 收口记录核正
   - **级别**：P1（违背 `spec.md §3.3` 对比度 `≥4.5:1` 与 `hint-feedback-art-spec.md §7.1` Lv4 皇冠保形/文字安全框口径）
   - **目标文件**：`games/beads/src/view/meta-level-detail-page.ts`（及/或 `games/beads/src/config/tuning/level-detail.ts` 与 `tests/meta-level-detail.test.ts`）、`games/beads/src/view/play-page/draw-combo-vfx.ts`、`production/specs/beads-hint-v3-tutorial-and-vfx/checklist.md`、`docs/architecture/ui-architecture-beads.md`
   - **具体修改要求**：
@@ -117,7 +117,7 @@
     3. 将 `games/beads/src/game/beads-game/feedback-fx/combo-impact-pool.ts` 补记入 `checklist.md §8` 白名单追认清单；更正 `checklist.md §3` 与 `ui-architecture-beads.md §12` 中 `tutorial-director.test.ts` 用例计数（实测 15 绿，非 43 绿）及 `checklist.md §1` 误注；收尾执行 `pnpm run framework:sync` 与全量门禁复跑。
   - **验证命令**：`pnpm run framework:sync && pnpm run typecheck && pnpm run check:arch && pnpm run check:es5spread && pnpm --filter @wxgame/beads exec vitest run tests/meta-level-detail.test.ts tests/hint-v3-vfx.test.ts tests/tutorial-director.test.ts`
 
-- [ ] T-Fix-07 [P1]: 修正 Lv4 皇冠主文字 y-up 偏移方向（`+lv4Drop` 改 `-lv4Drop`）+ 补交 `powerup/` 脚本 `.meta` 与热路径闭包清理
+- [x] T-Fix-07 [P1]: 修正 Lv4 皇冠主文字 y-up 偏移方向（`+lv4Drop` 改 `-lv4Drop`）+ 补交 `powerup/` 脚本 `.meta` 与热路径闭包清理
   - **级别**：P1（二次盲审检出 `T-Fix-06` 引入 y-up 符号反写：主文字上移 7dp 压进顶缘皇冠，违背 `ADR-0011` 与 `hint-feedback-art-spec.md §7.1`）
   - **目标文件**：`games/beads/src/view/play-page/draw-combo-vfx.ts`、`games/beads/src/systems/tutorial-director.ts`、`games/beads/tests/hint-v3-vfx.test.ts`、`games/beads/cocos/assets/scripts/game/game/beads-game/powerup.meta`、`games/beads/cocos/assets/scripts/game/game/beads-game/powerup/{hourglass-flow,scene4-consume}.ts.meta`、`production/specs/beads-hint-v3-tutorial-and-vfx/{tasks,checklist}.md`
   - **具体修改要求**：

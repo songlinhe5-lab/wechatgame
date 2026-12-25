@@ -319,19 +319,18 @@ export class TutorialDirector {
    */
   private _pickCastablePowerup(h: TutorialRunHost): PowerupType | '' {
     if (h.grid.misplacedCount <= 0) return '';
-    const direct = h.powerupCastable ? (t: AllPowerupType) => h.powerupCastable!(t) : null;
     const tray = h.tray;
     if (tray.holdingCount > 0) {
       for (let i = 0; i < tray.capacity; i++) {
         const s = tray.slot(i);
         if (!s || s.state === 'free' || s.colorIdx <= 0) continue;
         if (!this._hasEmptyOfColor(h, s.colorIdx)) continue;
-        if (!direct || direct('trayRestore')) return 'trayRestore';
+        if (!h.powerupCastable || h.powerupCastable('trayRestore')) return 'trayRestore';
         break; // 几何可行但经济不可直施 ⇒ 不占 `trayRestore` 优先位，继续向下回退
       }
     }
-    if (!direct || direct('randomRestore')) return 'randomRestore';
-    if (!direct || direct('windowRestore')) return 'windowRestore';
+    if (!h.powerupCastable || h.powerupCastable('randomRestore')) return 'randomRestore';
+    if (!h.powerupCastable || h.powerupCastable('windowRestore')) return 'windowRestore';
     return '';
   }
 

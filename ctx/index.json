@@ -144585,9 +144585,9 @@
     },
     {
       "path": "production/specs/beads-hint-v3-tutorial-and-vfx/checklist.md",
-      "tokens": 2468,
+      "tokens": 2443,
       "lines": 56,
-      "sha256": "bee6fb13229d189ab86b5b9821b20037d39221bc77c5d0a0ed9a68ab4efa17f8",
+      "sha256": "3da176e77ac6426180206e8027b150767401923fac85c3cad998207017f513c5",
       "tier": "normal",
       "sections": [
         {
@@ -144595,7 +144595,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 57,
-          "tokens": 2446,
+          "tokens": 2420,
           "summary": "关联：production/specs/beads-hint-v3-tutorial-and-vfx/spec.md ｜",
           "keywords": [
             "Checklist",
@@ -144642,7 +144642,7 @@
           "level": 2,
           "startLine": 17,
           "endLine": 25,
-          "tokens": 415,
+          "tokens": 390,
           "summary": "[x] tutorial-director.test.ts（~~385L，43 绿~~ 实测 547L，23 绿）与 h",
           "keywords": [
             "tutorial",
@@ -144967,7 +144967,7 @@
       "path": "production/specs/beads-hint-v3-tutorial-and-vfx/tasks.md",
       "tokens": 5137,
       "lines": 128,
-      "sha256": "b0987f5cb199ea88b0b55c6d905eaf152620067b4f65f565dcb99495486f3300",
+      "sha256": "73010de174c38abdf10f5334301980804c62dcca32abc6a8dc7b3432b6956748",
       "tier": "normal",
       "sections": [
         {
