@@ -944,7 +944,14 @@ function inTray(c: DrawCommand): boolean {
 
 function radii(flow: readonly string[], pred: (c: DrawCommand) => boolean): number[] {
     return cmdList(flow)
-        .filter((c) => c.kind === 'circle' && pred(c))
+        .filter(
+            (c) =>
+                c.kind === 'circle' &&
+                pred(c) &&
+                // `[WXG-T-1434]` 聚焦提示环为圆形（rgba 三环层，尺寸与豆径档正交）⇒ 排除出珠体半径取样。
+                !String((c as unknown as { fill?: string }).fill ?? '').startsWith('rgba(') &&
+                !String((c as unknown as { stroke?: string }).stroke ?? '').startsWith('rgba('),
+        )
         .map((c) => (c as unknown as { r: number }).r);
 }
 

@@ -54,12 +54,12 @@
     - **具体改法**：步 1 气泡底部内沿绘 4px 暖金自动推进进度条；`tutorialHud` 容器内 `snap.tutorialFireflyElapsedMs > 0` 时调用 `drawLocateFirefly`（自 `LOCATE_HINT_RECT` 中心飞向挖洞框中心）；暗区连点脉冲 `snap.tutorialPulse > 0` 切暖金描边 `WOOD_CONTROL_INK.goldAccent`
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/tutorial-director.test.ts`
 
-- [ ] Task 5: 聚焦测试、镜像同步、金样重抓与全量门禁
+- [x] Task 5: 聚焦测试、镜像同步、金样重抓与全量门禁
   - [x] SubTask 5.1: 新增 `hint-v3-visual-parity.test.ts`（≤400L）覆盖 `spec.md §6` 全部场景并随迁受影响旧单测
     - **目标文件**：`games/beads/tests/hint-v3-visual-parity.test.ts`（新建）及白名单内受影响测试
     - **具体改法**：覆盖有图态 Lv3 扫光/Lv4 冲击波/弹出过冲/4 角星与拖尾、烟花升空段与 4 角星屑、告急同频对称金声波弧与零平移零闪暗、顶栏四层零重叠、闲置/聚焦/挡路/错填全圆形与奶油白 `×`、Scene 1 步 1 进度条/整片簇挖洞/飞萤/暖金脉冲、以及 `reduceMotion` 与缺图降级腿
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/hint-v3-visual-parity.test.ts tests/hint-v3-vfx.test.ts tests/tutorial-director.test.ts tests/confetti.test.ts`
-  - [ ] SubTask 5.2: 同步框架镜像、官方脚本重抓金样（如有帧变更并登记 `§12`）与全量门禁
+  - [x] SubTask 5.2: 同步框架镜像、官方脚本重抓金样（如有帧变更并登记 `§12`）与全量门禁
     - **目标文件**：`games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`、`docs/architecture/ui-architecture-beads.md`
     - **具体改法**：执行 `pnpm run framework:sync`；若 `ui-golden.test.ts` 报帧变动则用官方 `tests/ui-golden-capture.ts` 重抓并登记 `§12`（严禁手改夹具 JSON）；跑通全量门禁
     - **验证命令**：`pnpm run framework:sync && pnpm run typecheck && pnpm run check:arch && pnpm run check:es5spread && pnpm run verify`
@@ -74,7 +74,7 @@
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
 
-- [ ] `T-Fix-01` **[P1]** 随迁一审追认扩入白名单的 5 份既有单测（收清本单引入的 7 处红断言）
+- [x] `T-Fix-01` **[P1]** 随迁一审追认扩入白名单的 5 份既有单测（收清本单引入的 7 处红断言）
   - **级别**：P1（本单契约变更导致 `pnpm run verify` 的 `test` 步骤多出 5 文件 / 7 处失败，规划端已追认扩入 `spec.md §4` 白名单）
   - **目标文件**：
     - `games/beads/tests/feedback-vfx.test.ts`
@@ -90,7 +90,7 @@
     5. `bead-style-settings.test.ts`（L1017）：`radii()` 在统计盘面珠体半径时排除 `drawFocusTargetRing` 提示环圆（仅统计珠体圆/孔圆，或先清除选色锚/按珠体样式过滤），保持 `maxSmall < maxFull` 且 `2 * max < pitch` 严格断言不变。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/feedback-vfx.test.ts tests/flow-audit-regressions.test.ts tests/selection-anchor.test.ts tests/combo-audio-sync.test.ts tests/bead-style-settings.test.ts`
 
-- [ ] `T-Fix-02` **[P2]** 消除 `plaque-vfx.ts:152` 热路径逐帧闭包分配 + 刷新交接台账状态
+- [x] `T-Fix-02` **[P2]** 消除 `plaque-vfx.ts:152` 热路径逐帧闭包分配 + 刷新交接台账状态
   - **级别**：P2（与 `WXG-T-1428 T-Fix-07` 同类热路径零分配洁净项，顺带完成 `tasks.md` SubTask 5.2 与 `checklist.md` 核正）
   - **目标文件**：
     - `games/beads/src/view/play-page/combo/plaque-vfx.ts`

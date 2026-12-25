@@ -11,7 +11,7 @@
  */
 
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { BEAD_CELL, FOCUS_DIM_MS, TRAY_BASE_SLOTS, UI_CONTAINER } from '../src/config/tuning.js';
+import { BEAD_CELL, FOCUS_DIM_MS, FOCUS_RING_STYLES, TRAY_BASE_SLOTS, UI_CONTAINER } from '../src/config/tuning.js';
 import {
   gridLayoutFor,
   powerupCardRects,
@@ -825,9 +825,16 @@ describe('WXG-T-1146 · Focus Dim 双掩码 / 活性色 / 呼吸环零图元门�
       return n;
     })();
     expect(expectCells).toBeGreaterThan(0);
+    // `[WXG-T-1434]` 聚焦提示环改全圆三层：主环 = `stroke: withAlpha(focusInk, a)` + 主环线宽；
+    // 以 RGB 前缀 + 主环线宽区分（同格另有白衬圆环 `palette.panel` 与内衬底圆）。
+    const ringPrefix = withAlpha(litOf(color), 0).slice(0, -2);
     const ringCount = (snap: BeadsSnapshot): number =>
       renderSnap(snap).filter(
-        (c) => c.kind === 'rect' && (c as unknown as { stroke?: string }).stroke === litOf(color),
+        (c) =>
+          c.kind === 'circle' &&
+          (c as unknown as { stroke?: string }).stroke?.startsWith(ringPrefix) === true &&
+          (c as unknown as { lineWidth?: number }).lineWidth ===
+            FOCUS_RING_STYLES[snap.hintStyleTier].mainLineWidth,
       ).length;
     expect(ringCount(game.snapshot), '未选中帧不得画呼吸环（封箱红线）').toBe(0);
     // giveTrayBead 返回值 = 分组排序后的最终槽位（`tray:spawned` 同源）。

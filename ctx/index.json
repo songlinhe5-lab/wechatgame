@@ -144969,17 +144969,17 @@
     },
     {
       "path": "production/specs/beads-hint-v3-visual-parity/checklist.md",
-      "tokens": 1715,
-      "lines": 49,
-      "sha256": "449ff68b99d43b2fd505c0b3b9ad4f71e8cd9895b162fd14286ce31d42ca9cbb",
+      "tokens": 1927,
+      "lines": 51,
+      "sha256": "872dd0822dab78d29481aaa338f25f8a446be2117c123ad0c33249a41d3568f7",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 《拼豆》提示动效 v3 视觉与引导细节对齐",
           "level": 1,
           "startLine": 1,
-          "endLine": 50,
-          "tokens": 1693,
+          "endLine": 52,
+          "tokens": 1905,
           "summary": "关联：production/specs/beads-hint-v3-visual-parity/spec.md ｜ ta",
           "keywords": [
             "Checklist",
@@ -144994,8 +144994,8 @@
           "anchor": "§1 契约与白名单",
           "level": 2,
           "startLine": 5,
-          "endLine": 10,
-          "tokens": 215,
+          "endLine": 11,
+          "tokens": 264,
           "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带并发未提交改动）",
           "keywords": [
             "§4",
@@ -145006,8 +145006,8 @@
         {
           "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
           "level": 2,
-          "startLine": 11,
-          "endLine": 16,
+          "startLine": 12,
+          "endLine": 17,
           "tokens": 177,
           "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta（新建 combo/plaque-vfx.ts",
           "keywords": [
@@ -145022,9 +145022,9 @@
         {
           "anchor": "§3 测试覆盖与自动化门禁",
           "level": 2,
-          "startLine": 17,
-          "endLine": 25,
-          "tokens": 265,
+          "startLine": 18,
+          "endLine": 26,
+          "tokens": 278,
           "summary": "[x] 新增聚焦单测 hint-v3-visual-parity.test.ts（≤400L）覆盖 spec.md §6",
           "keywords": [
             "§6",
@@ -145038,8 +145038,8 @@
         {
           "anchor": "§4 视觉 / 金样本 / 框架镜像",
           "level": 2,
-          "startLine": 26,
-          "endLine": 29,
+          "startLine": 27,
+          "endLine": 30,
           "tokens": 70,
           "summary": "[x] 已执行 pnpm run framework:sync 且 framework:sync:check 通过",
           "keywords": [
@@ -145054,8 +145054,8 @@
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 30,
-          "endLine": 34,
+          "startLine": 31,
+          "endLine": 35,
           "tokens": 89,
           "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
@@ -145070,13 +145070,15 @@
         {
           "anchor": "§8 事实登记（待规划端追认）",
           "level": 2,
-          "startLine": 35,
-          "endLine": 50,
-          "tokens": 772,
-          "summary": "白名单缺口（未改白名单外文件，按 SKILL Step 2 停下回报）：本单契约变更导致 5 个既有测试文件与既有断言失",
+          "startLine": 36,
+          "endLine": 52,
+          "tokens": 920,
+          "summary": "白名单缺口已收口（e9389eafa + T-Fix-01）：规划端已将下列 5 份既有测试追认入 spec.md §4",
           "keywords": [
-            "SKILL",
-            "Step",
+            "§4",
+            "e9389eafa",
+            "Fix",
+            "spec",
             "事实登记",
             "待规划端追认"
           ]
@@ -145374,7 +145376,7 @@
       "path": "production/specs/beads-hint-v3-visual-parity/tasks.md",
       "tokens": 3915,
       "lines": 102,
-      "sha256": "5a629022757730d1bc52c47c31964b75291b241f8116db73f9ccf312a283f98c",
+      "sha256": "1aea0e9a87083d5cdc7581461f2c7b208b0023e20fc6179e0375b8872e57505f",
       "tier": "normal",
       "sections": [
         {

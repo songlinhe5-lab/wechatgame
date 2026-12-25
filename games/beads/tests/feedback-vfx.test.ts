@@ -43,9 +43,10 @@ import {
     expandButtonLayout,
     trayLayout,
 } from '../src/config/tuning.js';
-import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
+import { DEFAULT_PALETTE, DEMO_BEAD_INKS, withAlpha } from '../src/view/palette.js';
 import { EXPAND_BTN_INK, EXPAND_BTN_TEXT } from '../src/view/palette.js';
 import { PLAY_PLAN_D_TOKENS } from '../src/config/wood-palette.js';
+import { PLAN_D_URGENT_GLOW } from '../src/view/play-page/shared.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
 import { createBeadsHarness, placeColor, simpleTestLevel, tapInFrame } from './helpers.js';
 import type { Harness } from './helpers.js';
@@ -56,6 +57,23 @@ function renderSnap(snap: BeadsSnapshot): readonly DrawCommand[] {
     builder.begin();
     buildBeadsFrame(builder, snap, DEFAULT_PALETTE, DEMO_BEAD_INKS);
     return builder.end().commands;
+}
+
+const URGENT_GLOW_PREFIX = withAlpha(PLAN_D_URGENT_GLOW, 0).slice(0, -2);
+
+/** `[WXG-T-1434]` 告急红晕描边 α（HUD 告急脉冲通道）：`outer=false` 取内层实体描边，`outer=true` 取外层柔光描边。 */
+function urgentGlowAlpha(cmds: readonly DrawCommand[], outer = true): number | undefined {
+    const hits = cmds.filter(
+        (c): c is RectCommand =>
+            c.kind === 'rect' &&
+            typeof c.stroke === 'string' &&
+            c.stroke.startsWith(URGENT_GLOW_PREFIX) &&
+            (c as unknown as { back?: boolean }).back === true,
+    );
+    const hit = outer ? hits[hits.length - 1] : hits[0];
+    if (!hit?.stroke) return undefined;
+    const m = /rgba\([^,]+,[^,]+,[^,]+,\s*([\d.eE+-]+)\s*\)/.exec(hit.stroke);
+    return m ? Number(m[1]) : undefined;
 }
 
 /** A stroke-only rounded rect ring = a `drawStateRing` state outline. */
@@ -325,26 +343,33 @@ describe('T-087 GAP-10 告急脉冲', () => {
             saveKey: 'wxgame.beads.test.t087-danger',
         });
         const base = h.game.snapshot;
-        // `[WXG-T-1428]` 告急同频：拍包络改 `urgentClockEnvelope` 单一节拍（预警 1000ms 窗内
-        // 活跃 600ms，pulse = sin(πu)，u = phase/600）；计时字 α = 0.6 + 0.4·pulse。
-        // Craft two phases of the loop on an urgent clock (no real 170 s burn):
-        // u=0→lo(0.6), u=0.5(phase 300)→hi(1.0).
+        // `[WXG-T-1428]` 告急同频 → `[WXG-T-1434]` 告急红晕：单一节拍包络 `urgentClockEnvelope`
+        // 驱动计时读数（α 恒 1）与 HUD 红晕描边（内层 0.78·pulse / 外层 0.3·pulse）；预警周期
+        // 1000ms、活跃 340ms、pulse = sin(bt·π)，故 pulseClock=0 为休止谷、170 为活跃峰。
         const snapLo: BeadsSnapshot = { ...base, urgent: true, urgentVisual: true, pulseClock: 0 };
-        const snapHi: BeadsSnapshot = { ...base, urgent: true, urgentVisual: true, pulseClock: 300 };
+        const snapHi: BeadsSnapshot = { ...base, urgent: true, urgentVisual: true, pulseClock: 170 };
 
         // `[WXG-T-1261]` 告急锚点随方案 D 迁移：danger 红字退场 ⇒ 计时读数改 `urgentTimerText`
-        // 象牙白（`[WXG-T-1428]` 改单一节拍 pulse 驱动该字 alpha，0.6↔1 幅度不变）。
+        // 象牙白（`[WXG-T-1434]` 起脉冲迁至红晕描边，读数 α 恒 1 为不变量）。
         const urgentText = (cmds: readonly DrawCommand[]) =>
             cmds.find(
                 (c): c is Extract<DrawCommand, { kind: 'text' }> =>
                     c.kind === 'text' && c.fill === PLAY_PLAN_D_TOKENS.urgentTimerText,
             );
 
-        const lo = urgentText(renderSnap(snapLo));
-        const hi = urgentText(renderSnap(snapHi));
-        expect(lo, '告急计时读数在册（方案 D urgentTimerText 腿）').toBeDefined();
-        expect(lo!.alpha).toBeCloseTo(0.6, 5);
-        expect(hi!.alpha).toBeCloseTo(1, 5);
+        const loCmds = renderSnap(snapLo);
+        const hiCmds = renderSnap(snapHi);
+        const loText = urgentText(loCmds);
+        expect(loText, '告急计时读数在册（方案 D urgentTimerText 腿）').toBeDefined();
+        expect(loText!.alpha ?? 1, '告急计时读数 α 恒 1（脉冲在红晕描边）').toBeCloseTo(1, 5);
+
+        const loGlow = urgentGlowAlpha(loCmds, true);
+        const hiGlow = urgentGlowAlpha(hiCmds, true);
+        expect(loGlow, '告急红晕外描边在册（PLAN_D_URGENT_GLOW）').toBeDefined();
+        expect(hiGlow, '告急红晕外描边在册（PLAN_D_URGENT_GLOW）').toBeDefined();
+        expect(loGlow!, '休止谷 pulse=0 ⇒ 外描边 α=0').toBeCloseTo(0, 5);
+        expect(hiGlow!, '活跃峰 pulse=1 ⇒ 外描边 0.3·pulse').toBeCloseTo(0.3, 5);
+        expect(urgentGlowAlpha(hiCmds, false)!, '活跃峰 pulse=1 ⇒ 内描边 0.78·pulse').toBeCloseTo(0.78, 5);
 
         // Non-urgent ⇒ timer text is not danger at all.
         const calm = renderSnap({ ...base, urgent: false, pulseClock: 250 });
@@ -377,19 +402,26 @@ describe('WXG-T-088 D1/E2 可访问性开关消费', () => {
     ): TextCommand | undefined =>
         cmds.find((c): c is TextCommand => c.kind === 'text' && pred(c));
 
-    it('D1 reduceMotion：告急脉冲静态化（α 恒 1，不再 0.6↔1）', () => {
+    it('D1 reduceMotion：告急脉冲静态化（红晕描边 α 恒定，不再 0↔0.3）', () => {
         const h = createBeadsHarness({
       noAssemble: true, saveKey: 'wxgame.beads.test.t088-danger' });
         const base = h.game.snapshot;
-        // `[WXG-T-1261]` 锚点随方案 D 迁移（GAP-10 同口径）：告急脉冲 α 现驱动 `urgentTimerText` 计时字。
+        // `[WXG-T-1434]` 告急脉冲迁至 HUD 红晕描边：pulsing 随 pulseClock 变化，reduceMotion 恒为 0.3×0.6。
         const danger = (cmds: readonly DrawCommand[]) =>
             textWith(cmds, (t) => t.fill === PLAY_PLAN_D_TOKENS.urgentTimerText);
 
-        const pulsing = danger(renderSnap({ ...base, urgent: true, urgentVisual: true, pulseClock: 0, reduceMotion: false }));
-        const still = danger(renderSnap({ ...base, urgent: true, urgentVisual: true, pulseClock: 0, reduceMotion: true }));
-        expect(pulsing).toBeDefined();
-        expect(pulsing!.alpha).toBeCloseTo(0.6, 5); // 单一节拍 u=0 → lo
-        expect(still!.alpha).toBeCloseTo(1, 5); // 减弱动效 → 静态红字
+        const pulsingLo = urgentGlowAlpha(renderSnap({ ...base, urgent: true, urgentVisual: true, pulseClock: 0, reduceMotion: false }));
+        const pulsingHi = urgentGlowAlpha(renderSnap({ ...base, urgent: true, urgentVisual: true, pulseClock: 170, reduceMotion: false }));
+        const stillLo = urgentGlowAlpha(renderSnap({ ...base, urgent: true, urgentVisual: true, pulseClock: 0, reduceMotion: true }));
+        const stillHi = urgentGlowAlpha(renderSnap({ ...base, urgent: true, urgentVisual: true, pulseClock: 170, reduceMotion: true }));
+        expect(pulsingLo, '告急红晕描边在册').toBeDefined();
+        expect(pulsingHi, '告急红晕描边在册').toBeDefined();
+        expect(stillLo, '减弱动效下告急红晕描边保留').toBeDefined();
+        expect(danger(renderSnap({ ...base, urgent: true, urgentVisual: true, pulseClock: 0, reduceMotion: true }))).toBeDefined();
+        expect(pulsingLo!, '休止谷 pulse=0').toBeCloseTo(0, 5);
+        expect(pulsingHi!, '活跃峰 pulse=1 ⇒ 0.3').toBeCloseTo(0.3, 5);
+        expect(stillLo!, '减弱动效静态 pulse=0.6 ⇒ 0.3×0.6').toBeCloseTo(0.3 * 0.6, 5);
+        expect(stillHi!, '减弱动效不随 pulseClock 变化').toBeCloseTo(stillLo!, 10);
     });
 
     // [WXG-T-239] 本腿曾随 `ONBOARDING_ENABLED = false` 改写为「屏蔽态下环不存在」反向守卫，
@@ -803,15 +835,10 @@ describe('T-097 BD-10 满槽告警面板描边', () => {
         return null;
     }
 
-    /** HUD 时钟图标 α（`GAP-10` 通道；`[WXG-T-1261]` 方案 D 后脉冲 α 落在时钟圆 **fill** 的 rgba，铆钉为 hex 不撞）。 */
+    /** HUD 告急红晕外描边 α（`[WXG-T-1434]` 告急脉冲通道：`stroke: withAlpha(PLAN_D_URGENT_GLOW, 0.3*pulse)`）。 */
     function hudIconAlpha(cmds: readonly DrawCommand[]): number {
-        for (const c of cmds) {
-            if (c.kind !== 'circle' || c.y < HUD_BAND.yMin || c.y > HUD_BAND.yMax) continue;
-            const m = /rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*([\d.]+)\s*\)/.exec(String(c.fill ?? ''));
-            if (!m) continue;
-            return Number(m[1]);
-        }
-        return 1;
+        const a = urgentGlowAlpha(cmds, true);
+        return a === undefined ? NaN : a;
     }
 
     it('叠加（timer-gameover §8-10）：告急与满槽两区各自往复，各自 ≤3Hz', () => {
@@ -845,6 +872,7 @@ describe('T-097 BD-10 满槽告警面板描边', () => {
         }
         // 两主体同时在场上（满槽描边在告急期间仍存在）。
         expect(tray.every((a) => !Number.isNaN(a))).toBe(true);
+        expect(hud.every((a) => !Number.isNaN(a)), '告急红晕描边通道在册').toBe(true);
         // 分区计数（`ux-spec §5` 红线口径：闪烁 = 同一区域内 α 的往复）⇒ 两区不合并。
         const trayLag = estPeriod(tray);
         const hudLag = estPeriod(hud);

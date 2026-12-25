@@ -247,7 +247,7 @@ describe('S2 托盘微光点严格右上角、仅组首槽；位掩码越界防�
   });
 
   it('挡路轻环：选中色无空位且有异色错位珠 ⇒ 环出现；对照帧无环（blockCueOn 门生效）', () => {
-    // 挡路提示 = 四角折角（8 条 `line`，2026-12-10 起；不再是闭合 `rect` 环），以有/无选中的线条数差为准。
+    // 挡路提示 = 16 段圆虚线环（`drawDashedRing`，[WXG-T-1434] 起；不再是四角折角或闭合 `rect`），以有/无选中的线条数差为准。
     const lineCount = (h: Harness): number =>
       render(h.game.snapshot).commands.filter((c) => c.kind === 'line').length;
     // 造挡路豆：(1,1) 底色 3 放色 2 珠（占住选中色的目标格）；色 3 无空位 ⇒ blockCueOn。
@@ -263,7 +263,7 @@ describe('S2 托盘微光点严格右上角、仅组首槽；位掩码越界防�
     base.game.grid.setBead(1, 1, 2);
     const on = lineCount(h);
     const off = lineCount(base);
-    expect(on - off, '挡路折角仅在 blockCueOn 时出现（挡路豆一枚 = 4 角 × 2 线）').toBe(8);
+    expect(on - off, '挡路虚线环仅在 blockCueOn 时出现（挡路豆一枚 = 16 段圆虚线）').toBe(16);
   });
 });
 

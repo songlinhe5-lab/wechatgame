@@ -41,6 +41,11 @@ const COMBO_LV3_SWEEP_START = 0.10;
 const COMBO_LV3_SWEEP_END = 0.65;
 const COMBO_LV4_WAVE_END = 0.55;
 
+/** 热路径零分配钳制（`[WXG-T-1434 T-Fix-02]`）：取代逐帧局部闭包。 */
+function clampRange(x: number, lo: number, hi: number): number {
+    return Math.max(lo, Math.min(hi, x));
+}
+
 /** 四档连击牌面（`[WXG-T-1428]` + `[WXG-T-1434]`）：位图 9-slice 或高保真程序化降级腿，
  * 无论有无位图均叠加 Lv3 斜扫光（p∈(0.10,0.65)）与 Lv4 扩散冲击波环（p<0.55）。 */
 export function drawComboPlaque(
@@ -159,11 +164,10 @@ export function drawComboPlaque(
         const yT = plateY + plateH - 2 * sc;
         const slant = yT - yB;
         const cx = plateX - half + sp * (plateW + 2 * half);
-        const clampX = (x: number): number => Math.max(plateX, Math.min(plateX + plateW, x));
-        const x0b = clampX(cx - half);
-        const x1b = clampX(cx + half);
-        const x0t = clampX(cx - half + slant);
-        const x1t = clampX(cx + half + slant);
+        const x0b = clampRange(cx - half, plateX, plateX + plateW);
+        const x1b = clampRange(cx + half, plateX, plateX + plateW);
+        const x0t = clampRange(cx - half + slant, plateX, plateX + plateW);
+        const x1t = clampRange(cx + half + slant, plateX, plateX + plateW);
         plaqueSweepVerts[0] = x0b; plaqueSweepVerts[1] = yB;
         plaqueSweepVerts[2] = x1b; plaqueSweepVerts[3] = yB;
         plaqueSweepVerts[4] = x1t; plaqueSweepVerts[5] = yT;

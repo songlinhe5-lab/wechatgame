@@ -667,12 +667,14 @@ describe('S5 三档渲染命令数、D6 负臂文案、飘字钳制、reduceMoti
       '暖焦糖浅影在主体 y−1',
     ).toBe(true);
 
-    // Lv3 飘字：牌面斜扫光 1 枚 polygon + 火星池 18 枚 circle（`[WXG-T-1428]` spec §3.3，旧 3 枚拖尾微星已撤）。
+    // Lv3 飘字（`[WXG-T-1434]` 新契约）：火星池 18 枚中每第 3 枚（i=0,3,6,9,12,15）为 4 角星
+    // polygon（6 枚），其中偶序号 3 枚（i=0,6,12）叠中心高光 circle；其余 12 枚 + 3 高光 = 15 circle。
+    // p=0.9 已越过 Lv3 斜扫光窗 (0.10, 0.65) ⇒ 扫光 0 枚。
     const lv3Toast = mkToast(10, 3);
     (lv3Toast as { comboToastTiers: number[] }).comboToastTiers = [3, 0, 0, 0];
     expect(deltaKind(lv3Toast, base, 'text')).toBe(2);
-    expect(deltaKind(lv3Toast, base, 'polygon'), 'Lv3 斜扫光 1 枚').toBe(1);
-    expect(deltaKind(lv3Toast, base, 'circle'), 'Lv3 火星 18 枚').toBe(18);
+    expect(deltaKind(lv3Toast, base, 'polygon'), 'Lv3 4 角星 6 枚（扫光在窗外 0 枚）').toBe(6);
+    expect(deltaKind(lv3Toast, base, 'circle'), 'Lv3 火星 12 枚 + 星心高光 3 枚').toBe(15);
 
     // K-245：快照 = 共享对象原地复写 ⇒ 多帧对比必须浅拷标量；数组缓冲仍别名（读数组以 count 为界）。
     const h2 = mk('wxgame.beads.test.cas-s5-k245');
