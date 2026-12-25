@@ -779,7 +779,7 @@ describe('S5 静态默认帧零新增图元、Lv1–Lv4 胶囊/飘字/盘缘/飞
       expect(texts).toContain(`连击 ×${streak}`);
     }
 
-    // ② 四阶飘字牌面/微星/+N 跳分（程序化回退腿）。
+    // ② 四阶飘字牌面/火星/+N 跳分（程序化回退腿，`[WXG-T-1428]` 四档强区分）。
     const toastSnap = (tier: number, streak: number, reduceMotion = false) =>
       ({
         ...base,
@@ -794,28 +794,33 @@ describe('S5 静态默认帧零新增图元、Lv1–Lv4 胶囊/飘字/盘缘/飞
         comboToastPoints: [120, 0, 0, 0],
       }) as typeof weak;
     const t1 = toastSnap(1, 3);
-    expect(deltaKind(t1, weak, 'rect')).toBe(0);
+    expect(deltaKind(t1, weak, 'rect'), 'Lv1 暖橡牌：底框 + 底缘高光条').toBe(2);
     expect(deltaKind(t1, weak, 'polygon')).toBe(0);
+    expect(deltaKind(t1, weak, 'circle'), 'Lv1 火星 6 枚').toBe(6);
     expect(deltaKind(t1, weak, 'text')).toBe(3);
     expect(textsOf(renderSnap(t1))).toContain('+120');
     const t2 = toastSnap(2, 6);
-    expect(deltaKind(t2, weak, 'rect'), 'Lv2 铜牌 1 底框').toBe(1);
-    expect(deltaKind(t2, weak, 'polygon'), 'Lv2 4 微星').toBe(4);
+    expect(deltaKind(t2, weak, 'rect'), 'Lv2 古铜牌 1 底框').toBe(1);
+    expect(deltaKind(t2, weak, 'circle'), 'Lv2 四角铜锈钉 4 + 火星 10').toBe(14);
+    expect(deltaKind(t2, weak, 'polygon'), 'Lv2 无扫光/皇冠').toBe(0);
     expect(deltaKind(t2, weak, 'text')).toBe(3);
     expect(textsOf(renderSnap(t2))).toContain('一气呵成 ×6');
     const t3 = toastSnap(3, 10);
     expect(deltaKind(t3, weak, 'rect'), 'Lv3 2 层光晕 + 底框 + 内压边').toBe(4);
-    expect(deltaKind(t3, weak, 'polygon'), 'Lv3 拖尾 3 微星').toBe(3);
+    expect(deltaKind(t3, weak, 'polygon'), 'Lv3 斜扫光 1 枚').toBe(1);
+    expect(deltaKind(t3, weak, 'circle'), 'Lv3 火星 18 枚').toBe(18);
     expect(textsOf(renderSnap(t3))).toContain('行云流水 ×10');
     const t4 = toastSnap(4, 15);
-    expect(deltaKind(t4, weak, 'rect'), 'Lv4 3 层光晕 + 宽匾底框').toBe(4);
-    expect(deltaKind(t4, weak, 'polygon'), 'Lv4 弧线流金 5 微星 + 右侧 1 星').toBe(6);
+    expect(deltaKind(t4, weak, 'rect'), 'Lv4 3 层光晕 + 底框 + 熔核内压').toBe(5);
+    expect(deltaKind(t4, weak, 'polygon'), 'Lv4 顶缘皇冠剪影 1 枚').toBe(1);
+    expect(deltaKind(t4, weak, 'circle'), 'Lv4 冲击波 1 + 火星 36').toBe(37);
     expect(textsOf(renderSnap(t4))).toContain('匠心入微 ×15');
 
-    // reduceMotion：微星全关停，牌面/光晕静态保留，+N 仍在。
+    // reduceMotion：火星/扫光/冲击波全关停，牌面/光晕/皇冠静态保留，+N 仍在。
     const t4rm = toastSnap(4, 15, true);
-    expect(deltaKind(t4rm, weak, 'polygon'), 'rm 关停全部微星').toBe(0);
-    expect(deltaKind(t4rm, weak, 'rect'), 'rm 仍保留静态宽匾 + 3 层光晕').toBe(4);
+    expect(deltaKind(t4rm, weak, 'circle'), 'rm 关停火星与冲击波').toBe(0);
+    expect(deltaKind(t4rm, weak, 'polygon'), 'rm 仍保留静态皇冠').toBe(1);
+    expect(deltaKind(t4rm, weak, 'rect'), 'rm 仍保留静态宽匾 + 3 层光晕 + 熔核').toBe(5);
     expect(textsOf(renderSnap(t4rm))).toContain('匠心入微 ×15');
     expect(textsOf(renderSnap(t4rm))).toContain('+120');
 
@@ -859,7 +864,7 @@ describe('S5 静态默认帧零新增图元、Lv1–Lv4 胶囊/飘字/盘缘/飞
     expect(deltaKind(flyRm, weak, 'rect')).toBe(2);
   });
 
-  it('三张新暖木切图双腿：resolver 就绪时胶囊/飘字/结算走 blit 资产键，缺图回落程序化', () => {
+  it('四张新暖木切图双腿：resolver 就绪时胶囊/飘字走 blit 资产键，缺图回落程序化', () => {
     const h = createBeadsHarness({
       noAssemble: true,
       levels: [colorLevel()],
@@ -886,20 +891,28 @@ describe('S5 静态默认帧零新增图元、Lv1–Lv4 胶囊/飘字/盘缘/飞
     const allow = new Set<string>([
       DIALOG_CONTENT_TEXTURES.comboPlaqueWood,
       DIALOG_CONTENT_TEXTURES.comboPlaqueGold,
+      DIALOG_CONTENT_TEXTURES.comboPlaqueLv2Bronze,
+      DIALOG_CONTENT_TEXTURES.comboPlaqueLv4Molten,
       DIALOG_CONTENT_TEXTURES.newBestBadge,
     ]);
     try {
       setMenuBitmapResolver((id) => allow.has(id));
-      const goldBlits = renderSnap(makeSnap(4, 15, 5))
-        .filter((c) => c.kind === 'blit')
-        .map((c) => (c as { textureId: string }).textureId)
-        .filter((id) => id === DIALOG_CONTENT_TEXTURES.comboPlaqueGold);
-      expect(goldBlits.length, 'Lv4 胶囊 + Lv4 宽匾各 1 次 blit').toBe(2);
-      const woodBlits = renderSnap(makeSnap(2, 6, 2.5))
-        .filter((c) => c.kind === 'blit')
-        .map((c) => (c as { textureId: string }).textureId)
-        .filter((id) => id === DIALOG_CONTENT_TEXTURES.comboPlaqueWood);
-      expect(woodBlits.length, 'Lv2 胶囊 + Lv2 铜牌飘字各 1 次 blit').toBe(2);
+      const blitIds = (snap: typeof base): string[] =>
+        renderSnap(snap)
+          .filter((c) => c.kind === 'blit')
+          .map((c) => (c as { textureId: string }).textureId);
+      const gold4 = blitIds(makeSnap(4, 15, 5));
+      expect(gold4.filter((id) => id === DIALOG_CONTENT_TEXTURES.comboPlaqueGold).length, 'tier4 胶囊 gold 1 次').toBe(1);
+      expect(
+        gold4.filter((id) => id === DIALOG_CONTENT_TEXTURES.comboPlaqueLv4Molten).length,
+        'Lv4 飘字牌面走 comboPlaqueLv4Molten 1 次',
+      ).toBe(1);
+      const wood2 = blitIds(makeSnap(2, 6, 2.5));
+      expect(wood2.filter((id) => id === DIALOG_CONTENT_TEXTURES.comboPlaqueWood).length, 'tier2 胶囊 wood 1 次').toBe(1);
+      expect(
+        wood2.filter((id) => id === DIALOG_CONTENT_TEXTURES.comboPlaqueLv2Bronze).length,
+        'Lv2 飘字牌面走 comboPlaqueLv2Bronze 1 次',
+      ).toBe(1);
 
       // 结算「新纪录」徽章走 newBestBadge blit 腿。
       const h2 = createBeadsHarness({

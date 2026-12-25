@@ -566,8 +566,14 @@ function makeShellRig(opts?: {
 }): ShellRig {
   const platform = new NodePlatform({ width: SCREEN_W_DP, height: SCREEN_H_DP, pixelRatio: 3 });
   const storage = platform.createStorage();
-  storage.set(PLAY_KEY, JSON.stringify(defaultBeadsSave()));
-  storage.set(META_KEY, JSON.stringify({ ...defaultBeadsMeta(), staminaCur: 8 }));
+  // `[WXG-T-1428]` 本文件主体是对话框模板回归而非引导 ⇒ 存档预置 Layer A 完成态
+  //（否则新档首局触发 Scene 1 强引导，暗区吞点 ⇒ pause 齿轮点击被路由吞）。
+  storage.set(PLAY_KEY, JSON.stringify({ ...defaultBeadsSave(), onboarded: true }));
+  storage.set(META_KEY, JSON.stringify({
+    ...defaultBeadsMeta(), staminaCur: 8,
+    trayExpandFirstFreeUsed: true, tutorialTrayExpandDone: true,
+    tutorialPowerupDone: true, tutorialHourglassDone: true,
+  }));
   const viewport = new Viewport(DESIGN_W, DESIGN_H, true);
   viewport.resize(SCREEN_W_DP, SCREEN_H_DP);
   const services: GameServices = {

@@ -140,6 +140,8 @@ export const MENU_TEXTURES = {
   openingTag9s: 'bitmap__play_opening_tag_9s',
   assistBadge9s: 'bitmap__play_assist_badge_9s',
   lockedCapsule9s: 'bitmap__ui_locked_capsule_9s',
+  /** `[WXG-T-1428 · spec §3.2]` 外框猫爪四向通知泡（380×128 @2x，inset 40/24 ⇒ 源端帽 80/48；缺图走程序化浮雕降级）。 */
+  catPawBubble9s: 'bitmap__ui_cat_paw_bubble_9s',
 } as const;
 
 /**

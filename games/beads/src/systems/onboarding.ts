@@ -14,6 +14,8 @@
  * 判定优先级 = spec §3 逐字锁定：2b → 2a → 1 → 0 → 兜底 → 安全退化 `-1`（绝不抛错）。
  */
 
+import { GRID_MAX_COLS, GRID_MAX_ROWS } from '../config/tuning/board-grid.js';
+
 /** 引导步号：`-1` = 无引导；`0` 建洞；`1` 取回露洞；`2` 盘内直填（2a/2b 共用步号）。 */
 export type OnboardingStep = -1 | 0 | 1 | 2;
 
@@ -224,4 +226,137 @@ export function resolveOnboardingGuide(input: OnboardingGuideInput, out: Onboard
 /** 自主退场判据（spec §3）：组数与颗数**双门同满**才算完成。 */
 export function isAutonomousOnboardingComplete(placedGroups: number, placedBeads: number): boolean {
   return placedGroups >= ONBOARDING_AUTONOMOUS_GROUPS && placedBeads >= ONBOARDING_AUTONOMOUS_BEADS;
+}
+
+// ───────────────────────── `[WXG-T-1428 · spec §3.1]` Layer A 场景 1 目标解析 ─────────────────────────
+
+/** 场景 1 目标格解析结果（调用方持有复用对象，逐帧只写值；零分配）。 */
+export interface Scene1TargetResult {
+  row: number;
+  col: number;
+  colorIdx: number;
+}
+
+/** 场景 1 簇 BFS 模块级复写缓冲（`GRID_MAX_ROWS × GRID_MAX_COLS`）。 */
+const _s1Visited = new Uint8Array(GRID_MAX_ROWS * GRID_MAX_COLS);
+const _s1Queue = new Int16Array(GRID_MAX_ROWS * GRID_MAX_COLS);
+
+/**
+ * 场景 1 步 3/5：找**连片同色错位豆簇**（4-邻接同珠色错位格，珠数 ≥ 2）。
+ * `colorFilter > 0` 时只认该珠色（步 5 = 腾出洞的底色）；否则行主序首个合格簇。
+ * 命中时 `out` = 簇首（行主序首格）与珠色；零堆分配（模块级 visited / 队列复用）。
+ */
+export function findScene1MisplacedCluster(
+  grid: {
+    readonly rows: number;
+    readonly cols: number;
+    cell(row: number, col: number): { readonly void: boolean; readonly state: string; readonly colorIdx: number; readonly beadColorIdx: number } | undefined;
+  },
+  colorFilter: number,
+  out: Scene1TargetResult,
+): boolean {
+  const rows = grid.rows;
+  const cols = grid.cols;
+  if (rows <= 0 || cols <= 0 || rows > GRID_MAX_ROWS || cols > GRID_MAX_COLS) return false;
+  const total = rows * cols;
+  _s1Visited.fill(0, 0, total);
+  for (let i = 0; i < total; i++) {
+    if (_s1Visited[i] === 1) continue;
+    const r = (i / cols) | 0;
+    const c = i - r * cols;
+    const seed = grid.cell(r, c);
+    if (!seed || seed.void || seed.state !== 'filled') continue;
+    const bead = seed.beadColorIdx;
+    if (bead <= 0 || bead === seed.colorIdx) continue;
+    if (colorFilter > 0 && bead !== colorFilter) continue;
+    // 4-邻接同珠色错位格连通簇（visited 防重）。
+    let head = 0;
+    let tail = 0;
+    _s1Queue[tail++] = i;
+    _s1Visited[i] = 1;
+    while (head < tail) {
+      const cur = _s1Queue[head++]!;
+      const cr = (cur / cols) | 0;
+      const cc = cur - cr * cols;
+      // up / down / left / right
+      let ni = -1;
+      if (cr > 0) ni = cur - cols;
+      if (ni >= 0 && _s1Visited[ni] !== 1) {
+        const nr = (ni / cols) | 0;
+        const nc = ni - nr * cols;
+        const n = grid.cell(nr, nc);
+        if (n && !n.void && n.state === 'filled' && n.beadColorIdx === bead && bead !== n.colorIdx) {
+          _s1Visited[ni] = 1;
+          _s1Queue[tail++] = ni;
+        }
+      }
+      if (cr + 1 < rows) {
+        ni = cur + cols;
+        if (_s1Visited[ni] !== 1) {
+          const nr = (ni / cols) | 0;
+          const nc = ni - nr * cols;
+          const n = grid.cell(nr, nc);
+          if (n && !n.void && n.state === 'filled' && n.beadColorIdx === bead && bead !== n.colorIdx) {
+            _s1Visited[ni] = 1;
+            _s1Queue[tail++] = ni;
+          }
+        }
+      }
+      if (cc > 0) {
+        ni = cur - 1;
+        if (_s1Visited[ni] !== 1) {
+          const nr = (ni / cols) | 0;
+          const nc = ni - nr * cols;
+          const n = grid.cell(nr, nc);
+          if (n && !n.void && n.state === 'filled' && n.beadColorIdx === bead && bead !== n.colorIdx) {
+            _s1Visited[ni] = 1;
+            _s1Queue[tail++] = ni;
+          }
+        }
+      }
+      if (cc + 1 < cols) {
+        ni = cur + 1;
+        if (_s1Visited[ni] !== 1) {
+          const nr = (ni / cols) | 0;
+          const nc = ni - nr * cols;
+          const n = grid.cell(nr, nc);
+          if (n && !n.void && n.state === 'filled' && n.beadColorIdx === bead && bead !== n.colorIdx) {
+            _s1Visited[ni] = 1;
+            _s1Queue[tail++] = ni;
+          }
+        }
+      }
+    }
+    if (tail >= 2) {
+      out.row = r;
+      out.col = c;
+      out.colorIdx = bead;
+      return true;
+    }
+  }
+  return false;
+}
+
+/** 场景 1 步 6：找行主序首个「底色 = `colorIdx` 的空可填格」（刚腾出的同色空位）。 */
+export function findScene1EmptyOfColor(
+  grid: {
+    readonly rows: number;
+    readonly cols: number;
+    cell(row: number, col: number): { readonly void: boolean; readonly state: string; readonly colorIdx: number } | undefined;
+  },
+  colorIdx: number,
+  out: Scene1TargetResult,
+): boolean {
+  if (colorIdx <= 0) return false;
+  for (let r = 0; r < grid.rows; r++) {
+    for (let c = 0; c < grid.cols; c++) {
+      const cell = grid.cell(r, c);
+      if (!cell || cell.void || cell.state !== 'empty' || cell.colorIdx !== colorIdx) continue;
+      out.row = r;
+      out.col = c;
+      out.colorIdx = colorIdx;
+      return true;
+    }
+  }
+  return false;
 }

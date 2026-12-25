@@ -371,6 +371,12 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   [MENU_TEXTURES.openingTag9s]: '/play-assets/play_opening_tag_9s@2x.png',
   [MENU_TEXTURES.assistBadge9s]: '/play-assets/play_assist_badge_9s@2x.png',
   [MENU_TEXTURES.lockedCapsule9s]: '/menu-assets/ui_locked_capsule_9s@2x.png',
+  // `[WXG-T-1428 · spec §3.2/§3.3]` v3 猫爪通知泡 + 连击 4 档牌面（最终切图在 `design/art/final/assets/`）。
+  [MENU_TEXTURES.catPawBubble9s]: '/menu-assets/ui_cat_paw_bubble_9s@2x.png',
+  [DIALOG_CONTENT_TEXTURES.comboPlaqueLv1Wood]: '/play-assets/ui_combo_plaque_lv1_wood_9s@2x.png',
+  [DIALOG_CONTENT_TEXTURES.comboPlaqueLv2Bronze]: '/play-assets/ui_combo_plaque_lv2_bronze_9s@2x.png',
+  [DIALOG_CONTENT_TEXTURES.comboPlaqueLv3Gold]: '/play-assets/ui_combo_plaque_lv3_gold_9s@2x.png',
+  [DIALOG_CONTENT_TEXTURES.comboPlaqueLv4Molten]: '/play-assets/ui_combo_plaque_lv4_molten_9s@2x.png',
   // `[WXG-T-1334 · P3-B2]` 咪豆双套 3 姿态（spec `beads-phase3-cat-stamps-prep-ui §3.1`）。
   [SHOP_CAT_TEXTURES.style2Sunbathe]: '/cat-assets/style2/cat_midou_sunbathe.png',
   [SHOP_CAT_TEXTURES.style2Nap]: '/cat-assets/style2/cat_midou_nap.png',

@@ -17,6 +17,7 @@ import type { BeadsLevelRaw } from '../config/levels.js';
 import type { GameMode } from './state.js';
 import type { ClearCoinGrant } from './meta-state.js';
 import type { ArtisanOrderKind } from '../systems/clear-panel.js';
+import type { TutorialFlagKey, TutorialFlags } from '../systems/tutorial-director.js';
 import type { BeadsPalette } from '../view/palette.js';
 import type { HapticKind } from '@wxgame/framework';
 
@@ -236,6 +237,16 @@ export interface BeadsGameOptions {
      * 缺省（无 shell 的独立 `BeadsGame` / 测试 harness）⇒ 不落档（后向兼容）。
      */
     readonly onPowerupFreeSpent?: (depleted: Readonly<Record<PowerupType, boolean>>) => void;
+    /**
+     * `[WXG-T-1428 · spec §3.1]` Layer A 强引导 4 布尔读面（shell 返回 `meta.tutorialFlags`；
+     * 缺省 ⇒ 缺省全 `false` 且强引导整层关闭 = 无存档宿主 / 直接构游戏单测零受扰）。
+     */
+    readonly getTutorialFlags?: () => TutorialFlags;
+    /**
+     * `[WXG-T-1428 · spec §3.1]` Layer A 强引导 4 布尔写档（shell 转 `meta.setTutorialFlag`；
+     * 只在整场完成后调用，步态只存内存）。与 `getTutorialFlags` 同注入才启用强引导。
+     */
+    readonly onTutorialFlag?: (flag: TutorialFlagKey, value: boolean) => void;
     /**
      * **结算按星发豆**（§3.14 v1.81「通关首通」获取源；用户 2026-10-26 拍板）：
      * `level-clear` 相位算定星级后调用，由 shell 转给 `MetaState.grantClearCoins`。

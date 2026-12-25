@@ -1,16 +1,7 @@
 /**
- * Persisted Beads **meta** document — the out-of-run economy sidecar
- * (WXG-T-164 批0；真源 systems-index v1.28 §3.14).
- *
- * Deliberately a **separate key** from the run save (`wxgame.beads.save.v1`):
- * the frozen S8 progression schema stays untouched (零扰动，用户 2026-09-18
- * 拍板①「meta 存档独立 sidecar 键」). Fields are **flat** on purpose — the
- * framework `SaveManager` merges `{ ...defaults(), ...doc }` *shallowly*, so a
- * flat doc gets per-field default-fill for free.
- *
- * Design rules carried over from `save-schema.ts` 判例:
- * 1. **Degrade, never throw** — corrupt/out-of-range values are clamped per field.
- * 2. Only *persistent economy* is stored — never mid-run state.
+ * Persisted Beads meta document — out-of-run economy sidecar（WXG-T-164；真源 systems-index §3.14）。
+ * 独立于 run 档（`wxgame.beads.save.v1`）；字段**扁平**以复用 SaveManager 浅合并默认值。
+ * 判例：① 降级不抛错（逐字段钳位/回落）；② 只存持久经济，⛔ 不存局中态。
  */
 
 import type { SaveDocument } from '@wxgame/framework';
@@ -89,19 +80,8 @@ export interface BeadsMeta extends SaveDocument {
      */
     ownedBeadStyleIds: string[];
     /**
-     * 三件道具的免费额度是否已永久耗尽（§3.6 v1.95：**账号级永久每型 1 次**，
-     * WXG-T-419；内部类型名与显示名解耦，显示名 = 熨贴片 / 抖豆筛 / 扫豆刷）。
-     *
-     * `true` = 该型的账号级免费次数已用掉（**永不恢复**：新关 / 失败重试 / 暂停
-     * 重玩 / 换关均不回满）。新手引导的演示**不消耗**该额度（用户 2026-10-26
-     * 明示例外，防重复由 `onboarded` 侧承载，不在此存）。
-     *
-     * ⚠ §3.6 v1.95 冻结要求 **`META_SAVE_VERSION` 1 → 2 且 `migrations[1]` 同批
-     * 注册**（漏注册 = 版本升高而迁移缺失 ⇒ `save-manager` 整档回落，把老玩家的
-     * 体力 / 豆子 / 签到 / 皮肤清零——本节最高危一条，判据 = `powerups-v2 §8-23`；
-     * `powerups.test.ts` 镜像断言守卫版本号）。老档缺失 / 非布尔一律降级 `false`
-     * = 偏向玩家（视为未用）。~~沿 v1.83 `ownedSkinIds` 不升版判例~~（⛔ 冻结表
-     * 已改判为升版 + 迁移，按 `AGENTS §4` 以 §3 为准）。
+     * `[WXG-T-419/§3.6 v1.95]` 三件道具账号级永久免费是否已用尽（`true` 永不恢复；引导演示不消耗）；
+     * v1→v2 冻结要求升版 + `migrations[1]` 同批注册；老档缺失一律降级 `false`（偏向玩家）。
      */
     powerupFreeUsedWindow: boolean;
     powerupFreeUsedRandom: boolean;
@@ -231,6 +211,9 @@ export interface BeadsMeta extends SaveDocument {
     flowAuraCoinDate?: string;
     /** `[WXG-T-1358]` 灵光毕业赏豆当日已领（硬顶 `30`）。 */
     flowAuraCoinsToday?: number;
+    /** `[WXG-T-1428]` Layer A 强引导 4 布尔（扁平追加、不升版本；老档缺省 false；CRDT `||` 合并）。 */
+    trayExpandFirstFreeUsed?: boolean; tutorialTrayExpandDone?: boolean;
+    tutorialPowerupDone?: boolean; tutorialHourglassDone?: boolean;
 }
 
 /** 昵称最大字符数（`[WXG-T-1265]` spec §3.1；按字符截断，不拆代理对）。 */
@@ -356,6 +339,8 @@ export function defaultBeadsMeta(): BeadsMeta {
         flowAuraArmed: false,
         flowAuraCoinDate: '',
         flowAuraCoinsToday: 0,
+        trayExpandFirstFreeUsed: false, tutorialTrayExpandDone: false,
+        tutorialPowerupDone: false, tutorialHourglassDone: false,
     };
 }
 
@@ -695,6 +680,9 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
         flowAuraArmed: flowAura.armed,
         flowAuraCoinDate: flowAura.coinDate,
         flowAuraCoinsToday: flowAura.coinsToday,
+        // `[WXG-T-1428]` Layer A 强引导 4 布尔（老档缺失/脏值一律 false）。
+        trayExpandFirstFreeUsed: flag(raw['trayExpandFirstFreeUsed']), tutorialTrayExpandDone: flag(raw['tutorialTrayExpandDone']),
+        tutorialPowerupDone: flag(raw['tutorialPowerupDone']), tutorialHourglassDone: flag(raw['tutorialHourglassDone']),
     };
 
     const changed =
@@ -757,7 +745,10 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
         raw['flowAuraCharge'] !== meta.flowAuraCharge ||
         raw['flowAuraArmed'] !== meta.flowAuraArmed ||
         raw['flowAuraCoinDate'] !== meta.flowAuraCoinDate ||
-        raw['flowAuraCoinsToday'] !== meta.flowAuraCoinsToday;
+        raw['flowAuraCoinsToday'] !== meta.flowAuraCoinsToday ||
+        // `[WXG-T-1428]` Layer A 强引导 4 布尔对账。
+        raw['trayExpandFirstFreeUsed'] !== meta.trayExpandFirstFreeUsed || raw['tutorialTrayExpandDone'] !== meta.tutorialTrayExpandDone ||
+        raw['tutorialPowerupDone'] !== meta.tutorialPowerupDone || raw['tutorialHourglassDone'] !== meta.tutorialHourglassDone;
 
     return { meta, changed };
 }

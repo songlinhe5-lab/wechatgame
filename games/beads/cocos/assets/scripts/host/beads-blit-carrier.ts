@@ -365,6 +365,12 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     [MENU_TEXTURES.openingTag9s]: { path: 'play_opening_tag_9s' },
     [MENU_TEXTURES.assistBadge9s]: { path: 'play_assist_badge_9s' },
     [MENU_TEXTURES.lockedCapsule9s]: { path: 'ui_locked_capsule_9s' },
+    // `[WXG-T-1428 · spec §3.2/§3.3]` v3 猫爪通知泡 + 连击 4 档牌面（`.meta` 未就绪时走程序化降级腿）。
+    [MENU_TEXTURES.catPawBubble9s]: { path: 'ui_cat_paw_bubble_9s' },
+    [DIALOG_CONTENT_TEXTURES.comboPlaqueLv1Wood]: { path: 'ui_combo_plaque_lv1_wood_9s' },
+    [DIALOG_CONTENT_TEXTURES.comboPlaqueLv2Bronze]: { path: 'ui_combo_plaque_lv2_bronze_9s' },
+    [DIALOG_CONTENT_TEXTURES.comboPlaqueLv3Gold]: { path: 'ui_combo_plaque_lv3_gold_9s' },
+    [DIALOG_CONTENT_TEXTURES.comboPlaqueLv4Molten]: { path: 'ui_combo_plaque_lv4_molten_9s' },
 
     // `[2026-11-21]` v2 结算整张木牌 + 金星入包（sharp 调色板量化，`.meta` 由编辑器 asset-db 签发）。
     // 配套投放金星：木牌挂容器 `BlitLayerUI`，程序化五角星（`Graphics`）会被整片不透明木牌盖住。

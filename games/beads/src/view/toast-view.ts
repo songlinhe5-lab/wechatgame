@@ -24,7 +24,7 @@ const TOAST_PAD_LEFT = 20;
 const TOAST_PAD_RIGHT = 24;
 const TOAST_BADGE_R = 14;
 const TOAST_BADGE_GAP = 12;
-const TOAST_FONT = 'bold 26px sans-serif';
+const TOAST_FONT = 'bold 28px sans-serif';
 const TOAST_GLYPH_FONT = 'bold 18px sans-serif';
 
 function borderColorFor(tone: ToastTone): string {

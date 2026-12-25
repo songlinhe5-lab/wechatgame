@@ -26,7 +26,7 @@ import { drawButton } from './ui-widgets';
 import type { AnchoredMenuGeo } from './meta-layout';
 import type { Box, MetaBossState, MetaViewData } from './meta-types';
 import { heartBarLabel, isPressed, label, menuBitmapReady, pressDy } from './meta-widgets';
-import { drawCatPawSpotlightBubble, drawMenuTableStillLifeProps } from './progressive-ui';
+import { drawCatPawSpotlightBubble, drawMenuTableStillLifeProps, pawBubbleDirFor } from './progressive-ui';
 
 /**
  * 资源条（❤ 8/8 ｜ 0 ⊙）。
@@ -785,7 +785,7 @@ export function drawMenuAnchored(
     if (notice !== null && notice !== undefined && notice.text !== '') {
         const anchor = noticeAnchorBox(g, notice.anchorBtnId, flags);
         if (anchor !== undefined) {
-            drawCatPawSpotlightBubble(builder, anchor, notice.text, palette, data.reduceMotion === true);
+            drawCatPawSpotlightBubble(builder, anchor, notice.text, palette, data.reduceMotion === true, pawBubbleDirFor(anchor));
         }
     }
 }

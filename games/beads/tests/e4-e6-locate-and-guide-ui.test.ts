@@ -163,7 +163,7 @@ describe('WXG-T-1359 · Task 1 配置常量', () => {
         expect(LOCATE_ACTIVE_FIREFLY_MAX_MS).toBe(320);
         expect(LOCATE_ACTIVE_CUTOUT_START_MS).toBe(120);
         expect(LOCATE_ACTIVE_CUTOUT_END_MS).toBe(780);
-        expect(LOCATE_CUTOUT_SCALE).toBe(1.35);
+        expect(LOCATE_CUTOUT_SCALE).toBe(1.3);
         expect(LOCATE_CUTOUT_MAX_ALPHA).toBe(0.15);
         expect(LOCATE_ACTIVE_HOLD_START_MS).toBe(780);
         expect(OPENING_TAG_MS).toBe(1500);
@@ -241,7 +241,7 @@ describe('WXG-T-1359 · e1 主动寻珠独立 1500ms 三拍时间轴', () => {
         expect(snap.locatePulseSource).toBe(0);
     });
 
-    it('drawLocateCutoutOverlay：PUZZLE_BAND 内恰 4 块 rect，α 钳 ≤0.15，抠窗边长 1.35×cell', () => {
+    it('drawLocateCutoutOverlay：PUZZLE_BAND 内恰 4 块 rect，α 钳 ≤0.15，抠窗边长 1.30×cell', () => {
         const m = modelOf((b) => drawLocateCutoutOverlay(b, 375, 840, 40, 0.5, DEFAULT_PALETTE));
         const rects = m.commands.filter((c): c is RectCmd => c.kind === 'rect');
         expect(rects).toHaveLength(4);
@@ -344,11 +344,11 @@ describe('WXG-T-1359 · e1 主动寻珠独立 1500ms 三拍时间轴', () => {
                 && c.fill.startsWith(PANEL_PREFIX),
         );
         expect(firefly900).toHaveLength(0);
-        // 仅留夹心锁框（hintBlue 描边圆角矩形锁框仍在）
+        // 仅留夹心锁框（hintBlue 描边全圆形同心锁环仍在）
         expect(
             m900.commands.some(
-                (c): c is RectCmd =>
-                    c.kind === 'rect' && typeof c.stroke === 'string' && c.stroke.startsWith(HINT_PREFIX),
+                (c): c is CircleCmd =>
+                    c.kind === 'circle' && typeof c.stroke === 'string' && c.stroke.startsWith(HINT_PREFIX),
             ),
         ).toBe(true);
     });

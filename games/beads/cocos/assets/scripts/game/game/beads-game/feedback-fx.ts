@@ -1,16 +1,7 @@
 /**
- * 反馈特效时钟（表现层计时：GAP-04/03/10 · G1 落座 / G3 扫光 / G4 波浪 / G6 彩带 / G7 轻压 ·
- * T-244 托盘进珠 / 组落座 / 单色提示 · S7 连击 · BD-16 轻提示）。
- *
- * 自 `beads-game.ts` 拆出（BeadsGame 重构 · 协作类 ④）。判例统一：**表现层不被 PAUSED 冻结**
- * （与面板动画同判例）；单标量 / 定长槽 / 到点自清 ⇒ 零残留；起播带重启门，门的时基 =
- * `_pulseClock`（本类自己推进的单调毫秒）。边界（⛔ 不在本类）：`_solverFx`（G2′ 解环器，推进会写棋盘）
- * 与清盘面板开关流程留在 BeadsGame；音效由调用方播（本类不碰 audio）。
- *
- * Wave C6-R2（WXG-T-1394）：4 个表现池下沉至 `feedback-fx/`（`flight-pool` / `wave-celebration-fx` /
- * `combo-impact-pool` / `powerup-locate-fx`）；本类只留构造期装配、宿主标量、白盒探针、音阶拍游标
- * 与 `writeSnapshot(s: SnapshotFx)`（快照分片写出的字段赋值必须留在本文件，见 `snapshot-shards` 测试）。
- * 热路径零分配：所有计时槽在构造期或首次登记时分配，逐帧只写值；写面（WXG-T-420 T8）只收**特效片**。
+ * 反馈特效时钟（GAP-04/03/10 · G1 落座 / G3 扫光 / G4 波浪 / G6 彩带 / G7 轻压 · S7 连击 · BD-16 轻提示）。
+ * 判例：表现层不被 PAUSED 冻结；单标量 / 定长槽 / 到点自清 ⇒ 零残留；`_pulseClock` 为单调毫秒时基。
+ * Wave C6-R2（WXG-T-1394）：表现池下沉 `feedback-fx/`；快照字段赋值须留本文件（`snapshot-shards` 测试）。
  */
 import type { ColorCueMode } from '../state';
 import type { SnapshotFx } from '../snapshot-shards';
@@ -22,7 +13,8 @@ import { ComboImpactPool } from './feedback-fx/combo-impact-pool';
 import { PowerupLocateFx, shouldDeferLocatePulse } from './feedback-fx/powerup-locate-fx';
 import { AUDIO_PLACE_PENTATONIC_RATES, AUDIO_TRAY_LAND_DUAL_MIN_COUNT, AUDIO_TRAY_LAND_MIN_INTERVAL, placeCadenceForBatch, samplePentatonicRate } from '../../config/tuning/audio';
 import type { PowerupType } from '../../config/tuning/gameplay-powerups';
-import { COMBO_PULSE_MS, FILL_POP_MS, SELECT_LIFT_MS, WRONG_FX_MS } from '../../config/tuning/motion-feedback';
+import { COMBO_PULSE_MS, FILL_POP_MS, SELECT_LIFT_MS, TIMER_BONUS_FLASH_MS, TIMER_BONUS_LABEL_MS, WRONG_FX_MS } from '../../config/tuning/motion-feedback';
+import { TutorialDirector } from '../../systems/tutorial-director';
 import { BATCH_PULSE_BIG_MS, BATCH_PULSE_MED_MS, COLOR_COMPLETE_RING_MS, DESELECT_DROP_MS, ENDGAME_AUDIO_UNPLACED_MAX, FLOW_COMBO_CRIT_TOTAL_MS, IMPACT_RING_MS, LEVEL_ENTER_CURTAIN_HOLD_MS, LEVEL_ENTER_CURTAIN_MS, LEVEL_ENTER_CURTAIN_STEP_CAP_MS, LOCATE_ACTIVE_CUTOUT_END_MS, LOCATE_ACTIVE_CUTOUT_START_MS, LOCATE_ACTIVE_HOLD_START_MS, LOCATE_ACTIVE_TOTAL_MS, LOCATE_HOLD_MS, LOCATE_PULSE_MS, OPENING_TAG_MS, TIME_FLY_MS, TIMER_BOUNCE_MS, TRAY_EXPAND_MS } from '../../config/tuning/motion-flight';
 import { CONFETTI_MS, DENIED_MAX_CELLS, DENIED_PRESS_MS, FOCUS_DIM_MS } from '../../config/tuning/motion-hint';
 import { SWEEP_MS } from '../../config/tuning/motion-solver';
@@ -33,11 +25,7 @@ export interface FeedbackFxHost {
   readonly playing: boolean;
   /** [WXG-T-1149] D1：飞行退化为原地出现（仍保留 1ms 触底门，供声/光同帧）。 */
   readonly reduceMotion?: boolean;
-  /**
-   * [WXG-T-1147] 批量落子「触底拍」：第 i 颗珠跨过**真实触底时刻**那一帧回调。
-   * `rate` = 五声音阶 playbackRate；`vibrate` = 节拍；`lastInBatch` = 末珠拍（`minInterval: 0`）；
-   * `order` = 批内原始序号；`batchSize` = 本批总颗数（缺省 1，旧 groupLand 队列不传）。
-   */
+  /** [WXG-T-1147] 批量落子「触底拍」回调（`rate` 五声音阶 / `vibrate` / `lastInBatch` / `order` / `batchSize`）。 */
   placeBeat?(rate: number, vibrate: boolean, lastInBatch?: boolean, order?: number, batchSize?: number): void;
   /** [WXG-T-1147] 单色齐备**引爆帧**（让位门释放）：调用方播和弦音 + medium 触觉。 */
   colorCueClimax?(colorIdx: number): void;
@@ -80,6 +68,8 @@ export class FeedbackFx {
   private readonly _comboImpact: ComboImpactPool;
   /** `[WXG-T-1394]` 道具演出 / 寻珠 / 引导提示池。 */
   private readonly _powerupLocate: PowerupLocateFx;
+  /** `[WXG-T-1428]` Layer A 强引导导演单实例（随局 `resetForLevel` 复位；`host.fx` 只读面）。 */
+  readonly tutorial: TutorialDirector = new TutorialDirector();
   /**
    * `[WXG-T-1166]` 触底拍**批游标双槽**（最近 2 批并发落子各占一槽，零分配标量）：
    * 批 `batchId` 命中槽 ⇒ 沿该槽步进 `+1`；未命中 ⇒ 覆盖**较旧**槽（id 小者）并以该批 `batchBase` 起步。
@@ -188,6 +178,12 @@ export class FeedbackFx {
 
   /** `[WXG-T-1151]` 飞行池是否有在途飞行（执行门只读口）。 */
   get hasActiveFlights(): boolean { return this._flightPool.hasFlyingFlights(); }
+  /** `[WXG-T-1428 · spec §3.1]` 道具演出 / 扫光是否在播（Layer A 场景 4 落地等待只读口）。 */
+  get powerupFxActive(): boolean { return this._powerupLocate.powerupFxElapsedMs >= 0 || this._powerupLocate.sweepElapsedMs >= 0; }
+  /** `[WXG-T-1428]` 道具落座回弹是否在播。 */
+  get placeFxBusy(): boolean { return this._powerupLocate.placeBusy; }
+  /** `[WXG-T-1428]` 托盘扩槽抽屉是否已结束（无抽屉 / reduceMotion ⇒ 视作完成）。 */
+  get trayExpandDone(): boolean { return this._trayExpandElapsedMs < 0; }
 
   /** `[WXG-T-1151]` 单色齐备光带是否在播/在臂（执行门只读口）。 */
   get isColorWaveActive(): boolean { return this._waveFx.isColorWaveActive; }
@@ -404,6 +400,7 @@ export class FeedbackFx {
     this._endgameAudioOffset = 0;
     this._comboImpact.resetForLevel();
     this._flowComboCritElapsedMs = -1;
+    this.tutorial.resetRun();
     this._resetTransitionPolish();
   }
 
@@ -413,12 +410,7 @@ export class FeedbackFx {
   /** 托盘进珠 + 组落座推进（表现层判例：不被 PAUSED 冻结，但非 PLAYING 相位作废）。 */
   stepLandings(dt: number): void { this._flightPool.stepLandings(dt); }
 
-  /**
-   * 其余表现计时的统一推进（`_update` 中面板动画之后）。顺序即原序：连击 → 脉冲时钟 → 抬起斜坡 →
-   * wrong → place → denied → 扫光 → 道具 → 彩带 → 单色波浪 → 轻提示 → 满槽/直填/定位/开局标 →
-   * 烫环 → 冲击/脉冲/涟漪 → 飘字/续连 → 飞钟/弹跳 → D2 三项呈现。
-   * `solverBusy`：解环器队列是否在播（单色让位门的第三通道）。
-   */
+  /** 其余表现计时统一推进（`_update` 面板动画之后；顺序同原序；`solverBusy` = 解环器队列在播）。 */
   stepPresentation(dt: number, solverBusy: boolean): void {
     // 飞行推进入口唯一：生产 update 每帧调用本方法一次，PLAYING / LEVEL_CLEAR / PAUSED 同速。
     this._flightPool.stepFlights(dt);
@@ -446,6 +438,7 @@ export class FeedbackFx {
     this._comboImpact._stepComboPulse(impactStepMs);
     this._comboImpact._stepTimeFlies(impactStepMs);
     this._comboImpact._stepTimerBounce(impactStepMs);
+    this._comboImpact._stepTimerBonus(impactStepMs);
     if (this._flowComboCritElapsedMs >= 0) {
       this._flowComboCritElapsedMs += impactStepMs;
       if (this._flowComboCritElapsedMs >= FLOW_COMBO_CRIT_TOTAL_MS) this._flowComboCritElapsedMs = -1;
@@ -476,11 +469,7 @@ export class FeedbackFx {
     }
   }
 
-  /**
-   * 写入快照（表现层投影：只给单调进度 / 格坐标 / 定长槽，曲线与几何在 view 侧推导，L5）。
-   * 不写 `failHint` / 解环器 / 面板 / 引导——那些归 BeadsGame。
-   * ⚠ 各字段赋值必须留在本方法体内（`tests/snapshot-shards.test.ts` 的源码扫描契约）。
-   */
+  /** 写入快照（表现层投影，L5：只给单调进度 / 格坐标 / 定长槽）；⚠ 字段赋值须留本方法（`snapshot-shards` 契约）。 */
   writeSnapshot(s: SnapshotFx): void {
     // S7 连击特效（§2.5）：形态 + 播放进度 + 锚点一起进快照。
     s.comboVfxKind = this._comboVfx ? this._comboVfx.spec.kind : '';
@@ -717,6 +706,13 @@ export class FeedbackFx {
     // 倒计时胶囊弹跳进度（0 = 未弹跳 ⇒ 静态默认帧零形变；到点归 -1）。
     const timerBounceElapsedMs = this._comboImpact.timerBounceElapsedMs;
     s.timerBounceProgress = timerBounceElapsedMs < 0 ? 0 : Math.min(1, timerBounceElapsedMs / TIMER_BOUNCE_MS);
+    // `[WXG-T-1428]` Scene 5 落钟强化（金闪 450ms / 轻标 1100ms；非激活 0 ⇒ 默认帧零漂移）。
+    const tFlashMs = this._comboImpact.timerFlashElapsedMs;
+    const tLabelMs = this._comboImpact.timerLabelElapsedMs;
+    s.timerFlashProgress = tFlashMs < 0 ? 0 : Math.min(1, Math.max(1e-4, tFlashMs / TIMER_BONUS_FLASH_MS));
+    s.timerBonusKind = tLabelMs < 0 ? 0 : this._comboImpact.timerLabelKind;
+    s.timerBonusSeconds = tLabelMs < 0 ? 0 : this._comboImpact.timerLabelSeconds;
+    s.timerBonusProgress = tLabelMs < 0 ? 0 : Math.min(1, Math.max(1e-4, tLabelMs / TIMER_BONUS_LABEL_MS));
     // `[WXG-T-1294]` 包 D2 三项呈现投影（非激活期中性值；`reduceMotion` 直接退化归 0）。
     const reduceMotion = this._host.reduceMotion === true;
     if (reduceMotion || this._curtainElapsedMs < 0) {
@@ -786,11 +782,7 @@ export class FeedbackFx {
     }
   }
 
-  /**
-   * `[WXG-T-1154]` 触底拍步进：同批逐拍索引 +1 爬升五声音阶（半档插值）；批基准 = 领用时已定的
-   * `batchBase`；游标按批隔离（双槽）；非末珠按地板或已发拍数上限抽稀跳过（不推进游标、不发拍）；
-   * 末珠拍强制放行。`batchSize` 第 5 参缺省 1（兼容旧调用点）。
-   */
+  /** `[WXG-T-1154]` 触底拍步进：同批逐拍 +1 爬升五声音阶（半档插值）；游标按批隔离（双槽）；`batchSize` 缺省 1。 */
   private _fireFlightBeatAt(batchId: number, batchBase: number, order: number, lastInBatch: boolean, batchSize = 1): void {
     const now = this._pulseClock;
     // 双槽游标定位：命中 ⇒ 沿槽步进；未命中 ⇒ 以本批 base 起步并覆盖较旧槽（id 小者）。

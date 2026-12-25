@@ -156,3 +156,26 @@ export const WOOD_TOAST_INK = {
     badgeDarkGlyph: '#3B1F08',
     badgeLightGlyph: '#FFFAED',
 } as const;
+
+/**
+ * `[WXG-T-1428 · spec §3.3]` 连击四档牌面程序化降级腿色单源（Lv1 暖橡木 / Lv2 古铜+绿铜钉 /
+ * Lv3 香槟耀金 / Lv4 赤金熔核）。落 `config/` 同理色表锁；视图零裸 hex。
+ */
+export const COMBO_PLAQUE_INK = {
+    lv1Fill: '#763B11',
+    lv1Stroke: '#F6E3C4',
+    lv1Text: '#FFF6E8',
+    lv2Fill: '#311E12',
+    lv2Stroke: '#A9743F',
+    lv2Rivet: '#6FB5A0',
+    lv2Text: '#FFF6E8',
+    lv3Fill: '#FBD95C',
+    lv3Stroke: '#FFF5C7',
+    lv3Edge: '#C99A27',
+    lv3Text: '#4A2606',
+    lv4Fill: '#B02E08',
+    lv4Core: '#E8551A',
+    lv4Stroke: '#FFE9A8',
+    lv4Crown: '#FFF6E8',
+    lv4Text: '#FFF6E8',
+} as const;

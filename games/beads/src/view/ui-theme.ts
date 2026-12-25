@@ -43,9 +43,10 @@ export const UI_FONT = {
      */
     detailDifficulty: 'bold 28px sans-serif',
     /**
-     * `[WXG-T-1344]` 关卡详情信息带最底·教学提示 18 常规（信息最弱，配低透明度墨色）。
+     * `[WXG-T-1344 → WXG-T-1428]` 关卡详情信息带最底·教学提示 24 常规（信息最弱，配低透明度墨色；
+     * `spec §3.3` 由 18px 升至 24px，对比度 ≥4.5:1）。
      */
-    detailHint: '18px sans-serif',
+    detailHint: '24px sans-serif',
     /**
      * `[WXG-T-602]` 计数角标 14 粗体（Figma 道具可用数 24×24 chip 内 14 Inter Bold）。
      * 属**数字徽章**而非正文：高对比（深底亮字）下 14 可读；⛔ 不当正文档外溢。

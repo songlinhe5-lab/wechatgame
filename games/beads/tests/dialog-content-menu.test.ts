@@ -152,12 +152,15 @@ describe('WXG-T-1246 Scenario 1 —— 纹理表与投放件/母版一一对应'
   // `[WXG-T-1291]` 阶段 2 D1 追加 3 心流/结算键（comboPlaqueWood / comboPlaqueGold / newBestBadge，
   //   cocos 投放件在 `textures/` 根、母版在 `design/art/final/assets/play/`）⇒ 键集扩 14；
   // `[WXG-T-1294]` 阶段 2 D2 追加亚麻卷帘键（curtainLinen，cocos 投放件 `.jpg` 在 `textures/` 根、
-  //   母版在 `design/art/final/assets/play/`）⇒ 键集扩 15。
+  //   母版在 `design/art/final/assets/play/`）⇒ 键集扩 15；
+  // `[WXG-T-1428]` 连击四档牌面 4 键先登记（投放件归 WXG-T-1427 美术轨后补，缺图全走
+  //   程序化降级腿）⇒ 键集扩 19；cocosPending 腿只验 id 映射与 `play/` @2x 母版。
   const CASES: readonly {
     key: keyof typeof DIALOG_CONTENT_TEXTURES;
     file: string;
     cocosPath?: string;
     masterPath?: string;
+    cocosPending?: boolean;
   }[] = [
     { key: 'memorialSeal', file: 'ui_memorial_seal' },
     { key: 'dailyPouch', file: 'ui_daily_pouch' },
@@ -174,17 +177,23 @@ describe('WXG-T-1246 Scenario 1 —— 纹理表与投放件/母版一一对应'
     { key: 'comboPlaqueGold', file: 'ui_combo_plaque_gold_9s', cocosPath: '../cocos/assets/textures/ui_combo_plaque_gold_9s.png', masterPath: '../design/art/final/assets/play/ui_combo_plaque_gold_9s.png' },
     { key: 'newBestBadge', file: 'ui_badge_new_best', cocosPath: '../cocos/assets/textures/ui_badge_new_best.png', masterPath: '../design/art/final/assets/play/ui_badge_new_best.png' },
     { key: 'curtainLinen', file: 'ui_curtain_linen', cocosPath: '../cocos/assets/textures/ui_curtain_linen.jpg', masterPath: '../design/art/final/assets/play/ui_curtain_linen.png' },
+    { key: 'comboPlaqueLv1Wood', file: 'ui_combo_plaque_lv1_wood_9s', cocosPath: '../cocos/assets/textures/ui_combo_plaque_lv1_wood_9s.png', masterPath: '../design/art/final/assets/play/ui_combo_plaque_lv1_wood_9s@2x.png', cocosPending: true },
+    { key: 'comboPlaqueLv2Bronze', file: 'ui_combo_plaque_lv2_bronze_9s', cocosPath: '../cocos/assets/textures/ui_combo_plaque_lv2_bronze_9s.png', masterPath: '../design/art/final/assets/play/ui_combo_plaque_lv2_bronze_9s@2x.png', cocosPending: true },
+    { key: 'comboPlaqueLv3Gold', file: 'ui_combo_plaque_lv3_gold_9s', cocosPath: '../cocos/assets/textures/ui_combo_plaque_lv3_gold_9s.png', masterPath: '../design/art/final/assets/play/ui_combo_plaque_lv3_gold_9s@2x.png', cocosPending: true },
+    { key: 'comboPlaqueLv4Molten', file: 'ui_combo_plaque_lv4_molten_9s', cocosPath: '../cocos/assets/textures/ui_combo_plaque_lv4_molten_9s.png', masterPath: '../design/art/final/assets/play/ui_combo_plaque_lv4_molten_9s@2x.png', cocosPending: true },
   ];
-  it('15 键 id = `bitmap__ui_<file>` 且 cocos 投放件与 @2x 母版均在库（孤儿/断链 0）', () => {
+  it('19 键 id = `bitmap__ui_<file>` 且 cocos 投放件与 @2x 母版均在库（孤儿/断链 0；`[WXG-T-1428]` 4 键投放件待美术轨）', () => {
     expect(Object.keys(DIALOG_CONTENT_TEXTURES).sort()).toEqual(
       CASES.map((c) => c.key).sort(),
     );
-    for (const { key, file, cocosPath, masterPath } of CASES) {
+    for (const { key, file, cocosPath, masterPath, cocosPending } of CASES) {
       expect(DIALOG_CONTENT_TEXTURES[key], key).toBe(`bitmap__${file}`);
-      expect(
-        existsSync(fileURLToPath(new URL(cocosPath ?? `../cocos/assets/textures/detail/${file}.png`, import.meta.url))),
-        `cocos 投放件缺失：${file}.png`,
-      ).toBe(true);
+      if (!cocosPending) {
+        expect(
+          existsSync(fileURLToPath(new URL(cocosPath ?? `../cocos/assets/textures/detail/${file}.png`, import.meta.url))),
+          `cocos 投放件缺失：${file}.png`,
+        ).toBe(true);
+      }
       expect(
         existsSync(fileURLToPath(new URL(masterPath ?? `../design/art/final/assets/detail/${file}@2x.png`, import.meta.url))),
         `design 母版缺失：${file}${masterPath ? '' : '@2x'}.png`,

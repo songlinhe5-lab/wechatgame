@@ -279,3 +279,19 @@ export function toastTtlMs(text: string, tone: ToastToneKey): number {
     const raw = base + TOAST_TTL_PER_CHAR_MS * chars;
     return raw < min ? min : raw > max ? max : raw;
 }
+
+// ──────────────────────── Scene 5 落钟强化（WXG-T-1428 · spec §3.2）
+/** 飞钟触钟瞬间数字暖金高亮时长（ms）。 */
+export const TIMER_BONUS_FLASH_MS = 450;
+/** 时钟下方紧凑轻标停留时长（ms）。 */
+export const TIMER_BONUS_LABEL_MS = 1100;
+/** 连发加时轻标原地合并窗口（ms；窗内累加不堆叠）。 */
+export const TIMER_BONUS_MERGE_MS = 1200;
+
+// ──────────────────────── `[WXG-T-1428 · spec §3.3]` 连击四档火星粒子池（预分配 36 槽零分配）
+/** 36 槽火星粒子池容量上限。 */
+export const COMBO_SPARK_POOL_MAX = 36;
+/** 四档火星枚数（Lv1=6 / Lv2=10 / Lv3=18 / Lv4=36）。 */
+export const COMBO_SPARK_COUNTS = [6, 10, 18, 36] as const;
+/** 黄金角错相（度，零 RNG 确定性轨迹）。 */
+export const COMBO_SPARK_GOLDEN_ANGLE_DEG = 137.5;

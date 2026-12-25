@@ -37,6 +37,8 @@ export interface RunFlowOpsHost {
   readonly _conservation: BeadConservation;
   readonly _failModal: ModalLifecycle;
   _assist: 'off' | 'bot';
+  /** `[WXG-T-1428]` Layer A 强引导是否启用（首免扩槽门用；直接 `new BeadsGame` 单测为假）。 */
+  readonly _tutorialEnabled?: boolean;
   _placeStreak: number;
   _placeWindow: number;
   _services: GameServices | null;
@@ -56,6 +58,12 @@ export interface RunFlowOpsHost {
 export function showHint(g: RunFlowOpsHost, text: string, ttlMs = 0, tone: ToastTone = 'info'): void {
   // `[WXG-T-1424 · D3=A]` 缺省时长（0）改由字数 × tone 公式决定（显式传入仍以调用方为准）。
   const ttl = ttlMs > 0 ? ttlMs : toastTtlMs(text, tone);
+  // `[WXG-T-1428]` 同文案同 tone 连发 ⇒ 原地刷新 TTL 续命（保留 elapsed，不重播进场）。
+  if (g._play._powerupHint === text && g._play._hintTone === tone) {
+    g._play._hintTtlMs = ttl;
+    g._play._hintTotalMs = ttl;
+    return;
+  }
   g._play._powerupHint = text;
   g._play._hintTtlMs = ttl;
   g._play._hintTone = tone;
@@ -176,10 +184,12 @@ export function trayCanExpand(g: RunFlowOpsHost): boolean {
 
 /** 限免扩槽态（无广告位且处于首档 12 → 24）：`drawExpandButton` 据此换「限免」文案/▶ 图标。 */
 export function trayExpandFree(g: RunFlowOpsHost): boolean {
-  return g._play._mode !== 'zen'
-    && g._play._tray.canExpand
-    && g._play._tray.capacity === TRAY_BASE_SLOTS
-    && !isPlacementAdUsable(g._services, BEADS_AD_PLACEMENTS.trayExpand);
+  if (g._play._mode === 'zen' || !g._play._tray.canExpand || g._play._tray.capacity !== TRAY_BASE_SLOTS) {
+    return false;
+  }
+  // `[WXG-T-1428 · spec §3.1]` 首次限免门：未用过首免时无视广告位直显「首次限免」。
+  if (g._tutorialEnabled === true && !g._fx.tutorial.trayExpandFirstFreeUsed) return true;
+  return !isPlacementAdUsable(g._services, BEADS_AD_PLACEMENTS.trayExpand);
 }
 
 /** `[WXG-T-1082]` 托盘**绘制行数**（含「预览虚线行」）—— 与 `drawTray` 同一口径。 */

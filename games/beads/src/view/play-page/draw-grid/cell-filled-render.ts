@@ -10,7 +10,7 @@
  */
 import type { RenderModelBuilder } from '@wxgame/framework';
 import { COLOR_WAVE_GLAZE_ALPHA, COLOR_WAVE_LOCK_RING_ALPHA, COLOR_WAVE_RING_ALPHA, COLOR_WAVE_RING_LINEWIDTH } from '../../../config/tuning/motion-wave.js';
-import { DENIED_RING_LINEWIDTH, FOCUS_RING_LINEWIDTH } from '../../../config/tuning/motion-hint.js';
+import { DENIED_PRESS_SHAKE_PX, DENIED_RING_LINEWIDTH, FOCUS_RING_LINEWIDTH } from '../../../config/tuning/motion-hint.js';
 import { TILE_BLEED } from '../../../config/tuning/board.js';
 import type { BeadsSnapshot } from '../../../game/state.js';
 import { drawEmptySocket, drawFilledBead, drawStateRing, drawTargetTile } from '../../bead-render.js';
@@ -96,8 +96,12 @@ export function renderFilledCell(
     }
     // [T-244] 组落座「出现」语义：相位未到 ⇒ 本格**不画珠**（B0/坑/状态环正常）⇒
     // 视觉 = 从被点格起逐颗浮现。数据同帧已在盘（规则读取不受表现影响）。
+    // `[WXG-T-1428 · spec §3.3]` 错填左右阻尼微抖（±6px，两端归零；D1 静态无位移）。
+    const deniedShakeX = deniedP > 0 && !snap.reduceMotion
+        ? DENIED_PRESS_SHAKE_PX * Math.sin(deniedP * Math.PI * 4) * (1 - deniedP)
+        : 0;
     if (!glHidden && !flightHidden && !hideBeads) {
-        drawFilledBead(builder, sx, sy, beadColor, opts);
+        drawFilledBead(builder, sx + deniedShakeX, sy, beadColor, opts);
         // `[WXG-T-1350 · M1]` 落座 120ms 材质分流微光（1–2 图元零分配；D1 / 静态帧跳过）。
         // `hole-seal`：珠心暖白点 r 0.22→0 / α 0.75→0 急速闭合；`surface-sheen`：左上斜阳极细釉面斜掠高光 α 0.55→0。
         if (popProgress > 0 && !snap.reduceMotion) {
@@ -189,9 +193,18 @@ export function renderFilledCell(
     if (named) {
         drawStateRing(builder, bx, cy, ringFitSize(snap.gridCell, 2, snap.gridPitch), palette.slotBorder, solverHintA);
     }
-    // G7 D1 退化环：同墨同线宽（§1.6.7 候选甲：size 50、α 恒 1、0 往复）。
-    if (deniedP > 0 && snap.reduceMotion) {
-        drawStateRing(builder, bx, cy, ringFitSize(snap.gridCell, DENIED_RING_LINEWIDTH, snap.gridPitch), palette.slotBorder, 1, DENIED_RING_LINEWIDTH);
+    // `[WXG-T-1428 · spec §3.3]` 错填：珊瑚红瞬时描边闪 + `×` 交叉线；D1 静态红圈（0 往复）。
+    if (deniedP > 0) {
+        if (snap.reduceMotion) {
+            drawStateRing(builder, bx, cy, ringFitSize(snap.gridCell, DENIED_RING_LINEWIDTH, snap.gridPitch), palette.danger, 1, DENIED_RING_LINEWIDTH);
+        } else {
+            const da = Math.sin(deniedP * Math.PI);
+            const dx = bx + deniedShakeX;
+            drawStateRing(builder, dx, cy, ringFitSize(snap.gridCell, 3, snap.gridPitch), palette.danger, da * 0.95, 3);
+            const cr = snap.gridCell * 0.22;
+            builder.line(dx - cr, cy - cr, dx + cr, cy + cr, withAlpha(palette.danger, da), 3);
+            builder.line(dx - cr, cy + cr, dx + cr, cy - cr, withAlpha(palette.danger, da), 3);
+        }
     }
     // [WXG-T-1153 · TODO-FLOW-06] Step 0 / Step 2a 目标 = **盘面错位珠**（有珠格）：
     // `hint` 蓝环（[WXG-T-1173 划线] 外扩脉冲示意环已删，呼吸蓝环保留）。

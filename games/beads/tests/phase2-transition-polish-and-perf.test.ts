@@ -794,8 +794,8 @@ describe('WXG-T-1294 S3 · 220ms 托盘扩容抽屉展开', () => {
 // ══════════════════════════════════════════════════════ S4 · P2-1 4 键 & P2-2 流分保值
 
 describe('WXG-T-1294 S4 · P2-1 双宿主 4 键齐全 & P2-2 runFlowScore 崩溃恢复', () => {
-  it('DIALOG_CONTENT_TEXTURES 15 键；4 键在 Cocos carrier + dev/harness + serve-harness 均登记', () => {
-    expect(Object.keys(DIALOG_CONTENT_TEXTURES)).toHaveLength(15);
+  it('DIALOG_CONTENT_TEXTURES 19 键（`[WXG-T-1428]` 连击四档牌面 +4）；4 键在 Cocos carrier + dev/harness + serve-harness 均登记', () => {
+    expect(Object.keys(DIALOG_CONTENT_TEXTURES)).toHaveLength(19);
     expect(DIALOG_CONTENT_TEXTURES.curtainLinen).toBe('bitmap__ui_curtain_linen');
     expect(existsSync(fileURLToPath(new URL('../cocos/assets/textures/ui_curtain_linen.jpg', import.meta.url)))).toBe(true);
     expect(existsSync(fileURLToPath(new URL('../design/art/final/assets/play/ui_curtain_linen.png', import.meta.url)))).toBe(true);

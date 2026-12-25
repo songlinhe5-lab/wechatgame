@@ -2,7 +2,8 @@
  * G7 `vfx_denied_press` — 不可填格轻压（WXG-T-152 · T-128「动态质感章」落码③ · 音频原子批）。
  *
  * 规格正本：`art/assets-spec.md` §1.6.7；毫秒真源：`design/ux/ux-spec.md` §5
- * 「不可填格轻压」行（120ms、谷 0.96@40ms、**同格** 250ms 重启门、`sfx_denied`）。
+ * 「不可填格轻压」行（120ms → `[WXG-T-1428]` **180ms**、谷 0.96@40ms、左右 ±6px
+ * 阻尼微抖 + 珊瑚红描边闪 `×`、**同格** 250ms 重启门、`sfx_denied`）。
  *
  * 红线判据（TC-GRID-04 / TC-INP-05 双断言）：触发帧 **事件增量 = 0 且命令流出现
  * scale < 1.00**（D1 时为 1px 静态环）——两半缺一即违 §1.6.7「极轻**非惩罚**」。
@@ -20,6 +21,7 @@ import {
     BEAD_PITCH,
     DENIED_PRESS_MS,
     DENIED_PRESS_SCALE_TROUGH,
+    DENIED_PRESS_SHAKE_PX,
     DENIED_PRESS_TROUGH_MS,
     FILL_POP_MS,
     FILL_POP_PRESS_MS,
@@ -33,7 +35,9 @@ import { createBeadsHarness, simpleTestLevel, type Harness } from './helpers.js'
 import type { BeadsSnapshot } from '../src/game/state.js';
 
 const FRAME = 1 / 60;
-const TROUGH_P = DENIED_PRESS_TROUGH_MS / DENIED_PRESS_MS; // 40/120 = 1/3
+const TROUGH_P = DENIED_PRESS_TROUGH_MS / DENIED_PRESS_MS; // `[WXG-T-1428]` 40/180
+/** 谷帧左右微抖位移（`cell-filled-render` 同式：sin(p·4π)·(1−p) 阻尼包络）。 */
+const TROUGH_SHAKE_X = DENIED_PRESS_SHAKE_PX * Math.sin(TROUGH_P * Math.PI * 4) * (1 - TROUGH_P);
 const s = (ms: number): number => ms / 1000;
 
 /**
@@ -111,6 +115,7 @@ function widthsAt(
     row: number,
     col: number,
     kind: 'all' | 'fills' = 'all',
+    dx = 0, // `[WXG-T-1428]` 错填微抖：珠体/闪环中心随 shakeX 水平位移
 ): number[] {
     const c = cellCenter(snap, row, col);
     return cmds
@@ -118,7 +123,7 @@ function widthsAt(
             (k): k is RectCommand =>
                 k.kind === 'rect' &&
                 (kind === 'all' || k.fill !== undefined) &&
-                Math.abs(k.x + k.w / 2 - c.x) < 0.01 &&
+                Math.abs(k.x + k.w / 2 - (c.x + dx)) < 0.01 &&
                 Math.abs(k.y + k.h / 2 - c.y) < 0.01,
         )
         .map((k) => k.w);
@@ -236,7 +241,7 @@ describe('G7 触发与红线（真链 5c · TC-GRID-04/TC-INP-05 事件半边）
         advFrames(h, s(100));
         tapCell(h, 0, 0); // 门内（100 < 250）⇒ 应被吞
         const mid = activeSlot(h.game.snapshot, 0, 0);
-        expect(mid).toBeGreaterThan(0.7); // ≈100/120：进度**续进**而非被重置回 0
+        expect(mid).toBeGreaterThan(0.4); // ≈100/180：进度**续进**而非被重置回 0
         advFrames(h, s(200)); // T0+300：双门（视觉 250 / 音频 minInterval）均过
         tapCell(h, 0, 0); // arm#2 ⇒ 重启
         const restarted = activeSlot(h.game.snapshot, 0, 0);
@@ -317,10 +322,11 @@ describe('G7 观感 · 命令层（TC 双断言的 scale/D1 半边）', () => {
     expect(near(base, BEAD_PITCH + 2 * TILE_BLEED)).toBe(true);
         expect(near(base, BEAD_CELL - 2 * BEAD_DRAW_INSET)).toBe(true); // 静息珠体 46
         const valley = withDenied(snap, [{ row: 1, col: 0, p: TROUGH_P }]);
-        const ws = widthsAt(renderSnap(valley), valley, 1, 0);
+        // `[WXG-T-1428]` 珠体随 ±6px 阻尼微抖水平位移 ⇒ 按位移后中心匹配谷宽。
+        const ws = widthsAt(renderSnap(valley), valley, 1, 0, 'all', TROUGH_SHAKE_X);
         const body = (BEAD_CELL - 2 * BEAD_DRAW_INSET) * DENIED_PRESS_SCALE_TROUGH; // 44.16
         expect(near(ws, body)).toBe(true);
-        expect(near(ws, BEAD_PITCH + 2 * TILE_BLEED)).toBe(true); // 垫纹丝不动
+        expect(near(widthsAt(renderSnap(valley), valley, 1, 0), BEAD_PITCH + 2 * TILE_BLEED)).toBe(true); // 垫锁格心纹丝不动
         // [WXG-T-235] 永不越格：垫本身铺满 `pitch + 2×TILE_BLEED`（WXG-T-235 起相邻垫**重叠 1px**，
         // 这是**刻意**的 —— 旧「零重叠」在分数设备像素下漏白；故本条的「非垫」筛阈值同步跟绘制边长）。
         const b0w = BEAD_PITCH + 2 * TILE_BLEED;
@@ -337,22 +343,26 @@ describe('G7 观感 · 命令层（TC 双断言的 scale/D1 半边）', () => {
         expect(near(ws, BEAD_CELL * DENIED_PRESS_SCALE_TROUGH)).toBe(true);
     });
 
-    it('图元净口径：常态 +0（原地缩放）、D1 退化态 +1（描边环）—— §1.6.7 图元行', () => {
+    it('图元净口径：常态 +1 rect（珊瑚红闪环）+2 line（×），D1 退化态 +1（静态红圈）—— `[WXG-T-1428]` §1.6.7 图元行', () => {
         const h = mk('wxgame.beads.test.g7-cost');
         h.game.grid.fill(1, 0, h.game.grid.requiredColor(1, 0));
         h.advance(FRAME);
         const snap = h.game.snapshot;
         const off = withDenied(snap, []);
-        expect(countRects(renderSnap(withDenied(snap, [{ row: 1, col: 0, p: 0.5 }])))).toBe(
-            countRects(renderSnap(off)),
-        );
+        const countLines = (cmds: readonly DrawCommand[]): number =>
+            cmds.filter((c) => c.kind === 'line').length;
+        // p=0.5 恰为抖零点（sin(2π)=0）⇒ 闪环/× 锁格心
+        const on = renderSnap(withDenied(snap, [{ row: 1, col: 0, p: 0.5 }]));
+        expect(countRects(on)).toBe(countRects(renderSnap(off)) + 1);
+        expect(countLines(on)).toBe(countLines(renderSnap(off)) + 2); // `×` 交叉线
         const d1 = renderSnap(
             withDenied({ ...snap, reduceMotion: true }, [{ row: 1, col: 0, p: 0.5 }]),
         );
         expect(countRects(d1)).toBe(countRects(renderSnap(off)) + 1);
+        expect(countLines(d1)).toBe(countLines(renderSnap(off))); // D1 无 ×（0 往复）
     });
 
-    it('D1（reduceMotion）：零 scale 偏差 + 1px `slot_border` 静态环 α=1（0 往复）', () => {
+    it('D1（reduceMotion）：零 scale 偏差 + 1px `danger` 静态红圈 α=1（0 往复）', () => {
         const h = mk('wxgame.beads.test.g7-d1');
         h.game.grid.fill(1, 0, h.game.grid.requiredColor(1, 0));
         h.advance(FRAME);
@@ -366,7 +376,7 @@ describe('G7 观感 · 命令层（TC 双断言的 scale/D1 半边）', () => {
         const rings = renderSnap(on).filter(
             (c): c is RectCommand =>
                 c.kind === 'rect' &&
-                c.stroke === DEFAULT_PALETTE.slotBorder &&
+                c.stroke === DEFAULT_PALETTE.danger && // `[WXG-T-1428]` 退色区分度 ⇒ 改珊瑚红
                 Math.abs(c.x + c.w / 2 - cellCenter(on, 1, 0).x) < 0.01 &&
                 Math.abs(c.y + c.h / 2 - cellCenter(on, 1, 0).y) < 0.01,
         );

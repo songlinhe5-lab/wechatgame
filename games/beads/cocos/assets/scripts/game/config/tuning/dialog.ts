@@ -479,6 +479,11 @@ export const DIALOG_CONTENT_TEXTURES = Object.freeze({
   comboPlaqueWood: 'bitmap__ui_combo_plaque_wood_9s',
   /** Lv3/Lv4 锻金宽匾飘字 & Lv3–Lv4 心流胶囊底板（`ui_combo_plaque_gold_9s.png`，9-slice；缺图腿程序化锻金框 + 多层 α 光晕）。 */
   comboPlaqueGold: 'bitmap__ui_combo_plaque_gold_9s',
+  // `[WXG-T-1428 · spec §3.3]` 连击 4 档牌面（`@2x` 9-slice；annex 见 `hint-feedback-art-spec §7.1`；缺图走高保真程序化降级腿）。
+  comboPlaqueLv1Wood: 'bitmap__ui_combo_plaque_lv1_wood_9s',
+  comboPlaqueLv2Bronze: 'bitmap__ui_combo_plaque_lv2_bronze_9s',
+  comboPlaqueLv3Gold: 'bitmap__ui_combo_plaque_lv3_gold_9s',
+  comboPlaqueLv4Molten: 'bitmap__ui_combo_plaque_lv4_molten_9s',
   /** 结算木牌「新纪录」徽章底图（`ui_badge_new_best.png`，右侧缎带叠 `新纪录` 文字；缺图腿程序化锻金胶囊）。 */
   newBestBadge: 'bitmap__ui_badge_new_best',
   /** `[WXG-T-1294 · spec §3.1]` 进关亚麻卷帘（`ui_curtain_linen.jpg`，375×667 全铺；缺图腿程序化暖燕麦亚麻）。 */

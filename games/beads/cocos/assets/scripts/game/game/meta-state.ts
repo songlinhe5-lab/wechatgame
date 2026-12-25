@@ -56,6 +56,7 @@ import type {
 } from '../systems/flow-aura';
 import type { DailyPrepViewData, StampsViewData } from '../view/meta-types';
 import type { ApprenticeRank } from '../systems/apprentice-track';
+import type { TutorialFlagKey, TutorialFlags } from '../systems/tutorial-director';
 
 // ── Wave C2-R2 公开兼容面（原导出路径不变）──
 export { ShopCatController, type ShopCatControllerOptions, type ShopCatScenePhase } from './meta-state/shop-cat';
@@ -245,6 +246,9 @@ export class MetaState {
     /** 三件道具的账号级免费额度耗尽标志（§3.6 v1.95；只读快照）。 */
     get powerupFreeUsed(): { window: boolean; random: boolean; tray: boolean } { return this._inventory.powerupFreeUsed; }
     setPowerupFreeUsed(flags: { window?: boolean; random?: boolean; tray?: boolean }): void { this._inventory.setPowerupFreeUsed(flags); }
+    /** `[WXG-T-1428 · spec §3.1]` Layer A 强引导 4 布尔读写（shell → BeadsGame 接线腿）。 */
+    get tutorialFlags(): TutorialFlags { return this._inventory.tutorialFlags; }
+    setTutorialFlag(flag: TutorialFlagKey, value: boolean): void { this._inventory.setTutorialFlag(flag, value); }
     get powerupInventory(): PowerupInventory { return this._inventory.powerupInventory; }
     grantPowerup(type: AllPowerupType, count: number, source: PowerupGrantSource): PowerupGrantOutcome { return this._inventory.grantPowerup(type, count, source); }
     consumePowerup(type: AllPowerupType): boolean { return this._inventory.consumePowerup(type); }

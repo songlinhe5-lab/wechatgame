@@ -35,6 +35,7 @@ import {
     type FlowAuraState,
 } from '../../systems/flow-aura.js';
 import { DEFAULT_VFX_THEME_ID } from '../../config/vfx-themes.js';
+import type { TutorialFlagKey, TutorialFlags } from '../../systems/tutorial-director.js';
 import type { BeadsMeta } from '../meta-save-schema.js';
 
 /** One signin cell's payout (§3.14: day 3/5 各 1 心；币数额不冻结). */
@@ -123,6 +124,33 @@ export class ShopInventoryController {
         if (flags.random !== undefined) patch.powerupFreeUsedRandom = flags.random;
         if (flags.tray !== undefined) patch.powerupFreeUsedTray = flags.tray;
         if (Object.keys(patch).length === 0) return;
+        this._host.patchSave(patch);
+        this._host.saveAndNotify();
+    }
+
+    /**
+     * `[WXG-T-1428 · spec §3.1]` Layer A 强引导 4 布尔（只读快照；老档缺失一律 `false`）。
+     * shell 在开局注入 `BeadsGameOptions.getTutorialFlags`；无写入的键回落 false。
+     */
+    get tutorialFlags(): TutorialFlags {
+        const d = this._host.saveData();
+        return {
+            trayExpandFirstFreeUsed: d.trayExpandFirstFreeUsed === true,
+            tutorialTrayExpandDone: d.tutorialTrayExpandDone === true,
+            tutorialPowerupDone: d.tutorialPowerupDone === true,
+            tutorialHourglassDone: d.tutorialHourglassDone === true,
+        };
+    }
+
+    /**
+     * `[WXG-T-1428 · spec §3.1]` 落档单个强引导标记（整场完成后调用；零变化零写档）。
+     * shell 经 `BeadsGameOptions.onTutorialFlag` 转交。
+     */
+    setTutorialFlag(flag: TutorialFlagKey, value: boolean): void {
+        const d = this._host.saveData();
+        if (d[flag] === value) return;
+        const patch: Partial<BeadsMeta> = {};
+        patch[flag] = value;
         this._host.patchSave(patch);
         this._host.saveAndNotify();
     }

@@ -352,6 +352,11 @@ export function mergeBeadsMeta(
     powerupFreeUsedWindow: local.powerupFreeUsedWindow || remote.powerupFreeUsedWindow,
     powerupFreeUsedRandom: local.powerupFreeUsedRandom || remote.powerupFreeUsedRandom,
     powerupFreeUsedTray: local.powerupFreeUsedTray || remote.powerupFreeUsedTray,
+    // `[WXG-T-1428 · spec §3.1]` Layer A 强引导 4 布尔 CRDT：布尔 `||` 单调并（跨设备不丢）。
+    trayExpandFirstFreeUsed: (local.trayExpandFirstFreeUsed ?? false) || (remote.trayExpandFirstFreeUsed ?? false),
+    tutorialTrayExpandDone: (local.tutorialTrayExpandDone ?? false) || (remote.tutorialTrayExpandDone ?? false),
+    tutorialPowerupDone: (local.tutorialPowerupDone ?? false) || (remote.tutorialPowerupDone ?? false),
+    tutorialHourglassDone: (local.tutorialHourglassDone ?? false) || (remote.tutorialHourglassDone ?? false),
     dailyClearedDate: dailyDate,
     dailyStreak,
     dailyBestScore,

@@ -1,24 +1,8 @@
 /**
- * 快照投影（协作模块）—— 把权威游戏状态**原地**拷进 `BeadsSnapshot`（视图只读消费面，L5）。
- * 自 `beads-game.ts::_syncSnapshot` 抽出（WXG-T-420 T6），并按快照分片拆成五段写出（T8）。
- * 快照契约字段全集（`state.ts` 是唯一真源，归属清单见
- * `game/snapshot-shards.ts`），投影只写值、**不增删键**，且**复用同一 `s` 对象与其稳定缓冲（cells /
- * traySlots / powerupFreeUses / solver 数组）——`_syncSnapshot` 只在 `get snapshot()` 里走一遍
- *（WXG-T-420 T9：消费方 = 壳注入的组装层 `ui/play-binding.ts`），故热路径**零新增分配**
- * 是硬红线（维度 / 容量变更时的原地重建是唯一例外）。
- *
- * 为什么是**模块函数 + 一次性 getter 宿主**而非协作类：本模块零实例状态（纯投影），
- * 与 `hit-test.ts` / `effects-dispatch.ts` 同型（⛔ 不为「统一形态」造无状态壳）。投影
- * 读 ~47 个主类私有成员、扇入极宽（结算块一处即十余源）⇒ 逐参数传递会退化成长签名，
- * 故沿用 `_fx` / `_board` / `_hud` 的**既有惯例**：主类在构造期一次性造一个 getter 宿主
- * （`SnapshotSource`），逐帧只读不建 ⇒ 既授予私有读访问、又不把私有成员公开化（守封装），
- * 且宿主本身零分配。`machine` 结构化为投影实际读取的两字段（状态机泛型持 `BeadsGame`
- * ⇒ 回指主类型会成环）；`solverFx` 结构化为 `SolverFxView`（队形是本类私有细节，不外溢）。
- *
- * 迁移纪律：函数体自 `_syncSnapshot` **逐行搬移**，仅把 `this._X` → `src.X`、
- * `BeadsGame.ONBOARDING_ENABLED` → `src.onboardingEnabled`，**不重排、不改算式、不动注释**
- * （逐字段对拍一致由 `snapshot-projection.test.ts` 的独立不变量 + 既有 20+ 读
- * `game.snapshot` 的用例集体守）。
+ * 快照投影（协作模块，WXG-T-420 T6/T8）：把权威状态**原地**拷进 `BeadsSnapshot`（视图只读消费面，L5）。
+ * 契约字段见 `state.ts` / `game/snapshot-shards.ts`；只写值、不增删键，复用同一 `s` 与稳定缓冲 ⇒ 热路径零新增分配。
+ * 模块函数 + 一次性 getter 宿主（`SnapshotSource`）而非协作类：零实例状态，沿用 `_fx` / `_board` 惯例。
+ * 迁移纪律：函数体自 `_syncSnapshot` 逐行搬移（`this._X` → `src.X`），由 `snapshot-projection.test.ts` 守。
  */
 import type { BeadsPhase, BeadsSnapshot, GameMode } from '../state';
 import type { ModalLifecycle } from '../../../framework/index';
@@ -330,14 +314,25 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
     const arcFirst = arc >= 0 ? ARCS[arc]?.levelRefs[0]?.[0] : undefined;
     s.levelInArc = arcFirst !== undefined ? src.levelIndex + 2 - arcFirst : 0;
 
-    // [WXG-T-1189] 禅意无倒计时：恒 0 / 不告急（HUD 胶囊只画「禅意模式」）。
+    // `[WXG-T-1428 · spec §3.1]` Layer A 强引导投影（真源 = `FeedbackFx.tutorial` 导演单实例，
+    // 挖洞框由协调器按 tuning 几何算好入快照 ⇒ 视图零几何重算、零分配）。
+    const tutorialScene = src.fx.tutorial.scene;
+    s.tutorialScene = tutorialScene;
+    s.tutorialStep = src.fx.tutorial.step;
+    s.tutorialHoleX = src.fx.tutorial.holeX;
+    s.tutorialHoleY = src.fx.tutorial.holeY;
+    s.tutorialHoleW = src.fx.tutorial.holeW;
+    s.tutorialHoleH = src.fx.tutorial.holeH;
+    s.tutorialPulse = src.fx.tutorial.missPulseProgress;
+    // `[WXG-T-1189]` 禅意无倒计时：恒 0 / 不告急（HUD 胶囊只画「禅意模式」）。
     s.remaining = src.mode === 'zen' ? 0 : Math.max(0, Math.ceil(src.timer.remaining - 1e-9));
     s.timeTotal = src.mode === 'zen' ? 0 : src.timer.total;
-    s.urgent = src.mode === 'zen' ? false : (src.timer.remaining <= TIMER_URGENT_T && src.timer.remaining > 0);
+    // `[WXG-T-1428]` Layer A 活跃期冻表且不触发告急红晕（告急判据基于冻结中的剩余秒，仍一律抑红）。
+    s.urgent = src.mode === 'zen' || tutorialScene !== '' ? false : (src.timer.remaining <= TIMER_URGENT_T && src.timer.remaining > 0);
     // `[WXG-T-1349 · spec §3.4]` 告急/残局只读投影：迟滞闩锁真源在主类（禅意无倒计时 ⇒ 恒 false，
     // 口径同 `urgent`）；`urgentSprint` 由本片已写入的 `remaining` 派生；残局统一口径
     // `grid.misplacedCount + tray.holdingCount`（⛔ 另算一套）。视图消费归 Wave 1-B。
-    s.urgentVisual = src.mode === 'zen' ? false : src.urgentVisual;
+    s.urgentVisual = src.mode === 'zen' || tutorialScene !== '' ? false : src.urgentVisual;
     s.urgentSprint = s.urgentVisual && s.remaining <= URGENT_SPRINT_S;
     s.remainingUnplaced = src.grid.misplacedCount + src.tray.holdingCount;
     s.fillableTotal = src.grid.fillableTotal;
@@ -520,7 +515,8 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
         && src.onboardingLevelEligible
         && src.mode === 'normal'
         && src.machine.current === 'playing'
-        && !src.onboardDone;
+        && !src.onboardDone
+        && src.fx.tutorial.scene === '';
     // `[WXG-T-1349 · spec §3.4]` 寻珠钮复建门：playing 且流改器启用且不在首屏引导期
     //（`[WXG-T-1309]` 常量关闭退场 ⇒ 改由 `locateEnabled` 驱动；默认 `false` 保金样零漂移）。
     s.showLocateHint =

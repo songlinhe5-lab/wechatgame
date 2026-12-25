@@ -1,17 +1,8 @@
 /**
- * BeadsGame — 权威玩法状态持有者（WXG-T-420 T9 起渲染腿归壳层 + 组装层
- * `ui/play-binding.ts` ⇒ 满足框架契约的是 `BeadsShell`）。本类只拥有权威态（图样网格 /
- * 托盘 / 倒计时 / sprint / 相位机）并广播注册事件；snapshot 只是只读投影，本类零绘制
- *（⇒ L5 构造为真 + Node 可脱视图跑玩法测）。
- *
- * Freeze discipline (ADR-0007)：状态机是唯一裁决——PAUSED 只是停调 timer/combo-window 拍，
- * `game:paused` / `game:resumed` 仅通知。
- * ⛔ 供料（S4 spawner）v2.0 起关停（WXG-T-136）：错放珠是唯一供源、托盘纯缓冲；
- * `Spawner` 实例作为文档化死路径保留，主环不再 tick 它。
- *
- * 协作类清单见 `beads-game/` 目录（BeadsGame 为编排者，⛔ 子切片反引宿主 R-1）；
- * 构造装配体见 `beads-game/wiring/`（WXG-T-1408 F5a）。留本类：构造装配（含 F5a 唯一
- * `as unknown as` 擦除）、落子持久化 / 身份账镜像注水等静态门锁住的方法体。
+ * BeadsGame — 权威玩法状态持有者（WXG-T-420 T9 起渲染腿归壳层/组装层 `ui/play-binding.ts`）：只拥有权威态
+ * （网格 / 托盘 / 倒计时 / sprint / 相位机）并广播事件；snapshot 只读投影（L5，Node 可脱视图跑玩法测）。
+ * 状态机是唯一裁决（ADR-0007）；供料（S4）v2.0 起关停（`Spawner` 仅文档化死路径保留）。
+ * 协作类见 `beads-game/`（⛔ 子切片反引宿主 R-1）；装配体见 `beads-game/wiring/`（WXG-T-1408 F5a）。
  */
 
 import {
@@ -56,9 +47,7 @@ import {
 import { createSnapshot, type BeadsPhase, type BeadsSnapshot, type ColorCueMode, type GameMode } from './state';
 import { collapseStars, flattenStars, type BeadsSave, type FirstClearRecord } from './save-schema';
 import type { BeadsPalette } from '../view/palette'; // WXG-T-420 T9：只取类型作字段面，渲染绑定已上移
- // `[WXG-T-1116/1119]` 面板与 chip 命中（与绘制同源；T9 门 ⇒ 不经 view）
- // `[WXG-T-1120]` 覆层数值降频周期
- // `[WXG-T-1119]` 归因位（视图只读同一张表）
+ // `[WXG-T-1116/1119/1120]` 面板与 chip 命中（与绘制同源；T9 门 ⇒ 不经 view）/ 覆层数值降频周期 / 归因位表
 // **EP12-S8**：整套皮肤的注册真源（注册序即循环序；`DEFAULT_SKIN_ID` = 默认肤，⛔ 不另写字面量）。
 import { DEFAULT_SKIN, DEFAULT_SKIN_ID, skinById } from '../config/skins/registry';
  // `[WXG-T-1191]` 试用珠面合法性校验（同 normalizeSettings 门）
@@ -66,6 +55,7 @@ import type { UiDebugState, UiToastState } from '../ui/ui-host';
 import type { ToastTone } from '../view/toast-view';
 import type { BeadsEvents, BeadsGameOptions, ClearProgressiveMeta, ReplayCommandArgs, ReplayCommandType } from './beads-game-types';
 import type { ClearCoinGrant } from './meta-state';
+import { NO_TUTORIAL_FLAGS, type TutorialFlagKey, type TutorialFlags } from '../systems/tutorial-director';
 import { BeadConservation } from './beads-game/bead-conservation';
 import { GameSettings } from './beads-game/game-settings';
 import { BoardCameraController } from './beads-game/board-camera-controller';
@@ -328,6 +318,9 @@ export class BeadsGame {
   private readonly _getPowerupInventory?: () => Readonly<Record<AllPowerupType, number>>;
   /** 结算发豆（options.onClearCoins；无 shell 时 undefined ⇒ 面板不显示该行）。 */
   private readonly _onClearCoins?: (stars: number, isBoss: boolean, prevStars: number) => ClearCoinGrant | undefined;
+  /** `[WXG-T-1428]` Layer A 强引导 4 布尔读写接线（shell 同注入两回调才启用）。 */
+  protected readonly _getTutorialFlags: () => TutorialFlags; protected readonly _onTutorialFlag: (flag: TutorialFlagKey, value: boolean) => void;
+  protected readonly _tutorialEnabled: boolean;
   /** EP15-S2：托管标记（`PLAYING` 内；⛔ 不是状态机相位）。 */
   protected _assist: 'off' | 'bot' = 'off';
   /** `[WXG-T-1151 · T-Fix-01]` 决策树③可视窗格范围 scratch（spec §3.2-③ / §6-5）： */
@@ -353,6 +346,8 @@ export class BeadsGame {
     this._onHourglassPurchase = options.onHourglassPurchase;
     this._getPowerupInventory = options.getPowerupInventory;
     this._onClearCoins = options.onClearCoins;
+    this._getTutorialFlags = options.getTutorialFlags ?? (() => NO_TUTORIAL_FLAGS); this._onTutorialFlag = options.onTutorialFlag ?? (() => {});
+    this._tutorialEnabled = options.getTutorialFlags !== undefined && options.onTutorialFlag !== undefined;
 
     this._armClockOnStart = options.armClockOnStart === true;
     this._clockArmed = this._armClockOnStart;
@@ -364,6 +359,8 @@ export class BeadsGame {
     this._solverFx = new SolverFxController(buildSolverFxHost(w));
     this._settings = new GameSettings(buildGameSettingsHost(w));
     this._fx = new FeedbackFx(buildFeedbackFxHost(w));
+    // `[WXG-T-1428]` ⛔ 构造期不同步 4 布尔（`meta` 到 init 才建，构造期读档恒 false 且钉死 `_flagsSynced`）；
+    // 真值由 `stepRun` 的 `needsFlagSync` 首帧同步，`resetRun` 后自动重同步。
     this._board = new BoardCameraController(buildBoardCameraHost(w));
     this._hud = new HudRouter(buildHudRouterHost(w));
     this._boardTaps = new BoardTapRouter(buildBoardTapRouterHost(w));
@@ -689,10 +686,7 @@ export class BeadsGame {
     // 这是除 BOOT 外唯一的装配点）。草案未过生成器 ⇒ 无 `uid`，该槽取 `''`（不入档）。
     this._levelKeys = Object.freeze(levelIdentityKeys(this._levels));
     this.goToLevel(this._levels.length - 1);
-    // EP12-S9（裁定②）：草案携 `skin`（**引用 id，不传数据本体**）⇒ 导入成功后应用。
-    // ⛔ 以**本地注册表**复验，不信任自报值（K-064「谎报值不采信」判例形状）：
-    // 已注册 ⇒ 应用；未注册 ⇒ **不拒收关卡本体**，回落默认肤 + 一次性告警。
-    // 缺 `skin` 字段的旧草案 ⇒ 零影响（settings.skinId 原样保留）。
+    // EP12-S9：草案携 `skin` 引用 id ⇒ 以本地注册表复验（未注册回落默认肤 + 一次性告警）；缺字段零影响。
     if (typeof raw.skin === 'string') {
       if (skinById(raw.skin) !== undefined) {
         this._settings.applySkin(raw.skin);
@@ -709,8 +703,6 @@ export class BeadsGame {
   /** 主菜单设置 overlay 复用 S9 开关（ux-spec v1.7 §2；体见 `run-flow-ops.ts`）：只受理 `toggle-*`，与暂停面板同腿。 */
   applySettingsAction(action: PausePanelAction): void { opsApplySettingsAction(this._wiring, action); }
   startNormal(): void { this._runFlow.startNormal(); }
-  // #endregion
-  // #region state-machine 状态机构建（域实现见 `beads-game/state-machine-builder.ts`，Wave C5-R2c）
   // #endregion
   // #region boot-setup 启动订阅与关卡装配（域实现见 `beads-game/boot-setup-coordinator.ts`，Wave C5-R2c）
   private _setupLevel(index: number): void { this._bootSetup._setupLevel(index); }
@@ -876,6 +868,11 @@ export class BeadsGame {
     if (save.save()) this._progress._onSaveWritten?.();
   }
   private _onOnboardingDirectFill(placedCount: number): void { this._boardInteraction._onOnboardingDirectFill(placedCount); }
+  /** `[WXG-T-1428]` 落档单个强引导标记并同步导演镜像（无接线零副作用）。 */
+  protected _markTutorialFlag(flag: TutorialFlagKey, value: boolean): void {
+    if (!this._tutorialEnabled) return;
+    this._onTutorialFlag(flag, value); this._fx.tutorial.setFlag(flag, value);
+  }
   // #endregion
   // #region hit-testing-tray 命中测试与托盘门控
   // ───────────────────────────────────────────────────────────── hit testing
@@ -952,9 +949,8 @@ export class BeadsGame {
   protected _emit<K extends keyof BeadsEvents>(type: K, payload: BeadsEvents[K]): void { emitEvent(this._wiring, type, payload); }
 
   // #region f5a-wiring-anchor F5c 重算编译期引用锚（WXG-T-1408 / WXG-T-1413 §3.5）
-  // 锚永不调用：仅收录「声明为 private 且类内零读点、被窄宿主接口引用」的成员（TS6133 实测 80 条），
-  // 纯属性 / 函数引用零副作用（⛔ 不执行任何方法体）；公共成员与袋字段不在锚内。
-  // @ts-ignore TS6133 —— 仅编译期锚，无运行时调用（Cocos strict:false 下该抑制为无害空操作）
+  // 锚永不调用：仅收录「private 且类内零读点、被窄宿主接口引用」成员（TS6133 实测 80 条）；
+  // @ts-ignore TS6133 —— 仅编译期锚，无运行时调用（Cocos strict:false 下为无害空操作）
   private static __f5aWiringAnchor(g: BeadsGame): readonly unknown[] {
     return [
       g._clockArmed, g._buyConfirmModal, g._solverFx, g._idlePicks, g._locateScratch, g._flowModifiers, g._freezeTotalSec, g._castFreezeRemainingSec,

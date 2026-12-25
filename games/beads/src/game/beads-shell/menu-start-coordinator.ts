@@ -312,6 +312,12 @@ export class MenuStartCoordinator {
     showShellToast(text: string, ttlMs: number, tone: ToastTone = 'info'): void {
         // `[WXG-T-1424 · D3=A / #19–#22]` 缺省时长（0）走字数 × tone 公式；显式传入以调用方为准。
         const ttl = ttlMs > 0 ? ttlMs : toastTtlMs(text, tone);
+        // `[WXG-T-1428]` 同文案同 tone 连发 ⇒ 原地刷新 TTL 续命（保留 elapsed，不重播进场）。
+        if (this._shellToastText === text && this._shellToastTone === tone) {
+            this._shellToastTtlMs = ttl;
+            this._shellToastTotalMs = ttl;
+            return;
+        }
         this._shellToastText = text;
         this._shellToastTone = tone;
         this._shellToastTtlMs = ttl;

@@ -10,6 +10,7 @@ import type { BeadsTuning } from '../../config/tuning/gameplay-scoring';
 import type { HintStyleTier } from '../../config/tuning/motion-hint';
 
 import type { OnboardingStep } from '../../systems/onboarding';
+import type { TutorialSceneId } from '../../systems/tutorial-director';
 import type { BeadsPhase, GameMode, SnapshotCell, SnapshotSlot } from '../state';
 
 export interface PlaySnapshotFields {
@@ -228,6 +229,17 @@ export interface PlaySnapshotFields {
   hintCol: number;
   /** GAP-03 首珠脉冲所在托盘槽（无 = -1）。 */
   guideSlot: number;
+  /** `[WXG-T-1428 · spec §3.1]` Layer A 强引导：活跃场景（`''` = 无；视图只读）。 */
+  tutorialScene: TutorialSceneId | '';
+  /** Layer A 当前步（场景 1 为 `1..7`，其余场景恒 `1`；`0` = 无）。 */
+  tutorialStep: number;
+  /** Layer A 挖洞框（设计 px；`w <= 0` = 无洞）。 */
+  tutorialHoleX: number;
+  tutorialHoleY: number;
+  tutorialHoleW: number;
+  tutorialHoleH: number;
+  /** Layer A 暗区连点脉冲进度（0..1；非脉冲期恒 0）。 */
+  tutorialPulse: number;
 
   /**
    * `[WXG-T-1206 · beads-flow-hint-ui §3.3]` 免费「寻珠指路」钮冷却进度（0..1 归一，
@@ -360,6 +372,14 @@ export function createPlayShard(tuning: BeadsTuning): PlaySnapshotFields {
     hintRow: -1,
     hintCol: -1,
     guideSlot: -1,
+    // `[WXG-T-1428 · spec §3.1]` Layer A 强引导初值（无场景 ⇒ 静态默认帧零图元）。
+    tutorialScene: '',
+    tutorialStep: 0,
+    tutorialHoleX: 0,
+    tutorialHoleY: 0,
+    tutorialHoleW: 0,
+    tutorialHoleH: 0,
+    tutorialPulse: 0,
     tuning,
   };
 }

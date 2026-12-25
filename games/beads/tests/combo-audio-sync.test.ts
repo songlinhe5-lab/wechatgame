@@ -42,6 +42,7 @@ import {
   COMBO_TOAST_FLOAT_Y,
   COMBO_TOAST_OFFSET_Y,
   DEFAULT_TUNING,
+  DENIED_PRESS_MS,
   DENIED_PRESS_SCALE_TROUGH,
   DENIED_PRESS_TROUGH_MS,
   DESIGN_W,
@@ -64,8 +65,8 @@ import { createBeadsHarness, placeColor, simpleTestLevel, type Harness } from '.
 import { createSnapshot, type BeadsSnapshot } from '../src/game/state.js';
 
 const FRAME = 1 / 60;
-/** G7 轻压谷帧进度（40/120，denied-press 判例同值）。 */
-const TROUGH_P = DENIED_PRESS_TROUGH_MS / 120;
+/** G7 轻压谷帧进度（`[WXG-T-1428]` 40/180，denied-press 判例同值）。 */
+const TROUGH_P = DENIED_PRESS_TROUGH_MS / DENIED_PRESS_MS;
 /** 飘字横向钳制边距（play-page 模块常量镜像，spec §3.4：x ∈ [90, DESIGN_W − 90]）。 */
 const TOAST_X_MARGIN = 90;
 
@@ -206,7 +207,8 @@ function toastFor(snap: BeadsSnapshot, streak: number): { tier: number; text: st
   return null;
 }
 
-/** tint 臂珠体 blit（impact-and-flight-feel `beadBlitAt` 同款：格心重合、恰 1 条）。 */
+/** tint 臂珠体 blit（impact-and-flight-feel `beadBlitAt` 同款：格心重合、恰 1 条；
+ * `[WXG-T-1428]` 错填微抖 ⇒ 水平容差放宽到 ±6px 抖动带，格距 52px 不串邻）。 */
 function beadBlitAt(cmds: readonly DrawCommand[], snap: BeadsSnapshot, row: number, col: number): BlitCommand {
   const cx = snap.gridLeft + snap.gridCell / 2 + snap.gridPitch * col;
   const cy = snap.gridTop - snap.gridCell / 2 - snap.gridPitch * row;
@@ -214,7 +216,7 @@ function beadBlitAt(cmds: readonly DrawCommand[], snap: BeadsSnapshot, row: numb
     (c): c is BlitCommand =>
       c.kind === 'blit' &&
       c.textureId.startsWith('tex:bead') &&
-      Math.abs(c.x + c.w / 2 - cx) < 0.6 &&
+      Math.abs(c.x + c.w / 2 - cx) < 8 &&
       Math.abs(c.y + c.h / 2 - cy) < 0.6,
   );
   expect(hit, `格 (${row},${col}) 应恰有 1 条珠体 blit`).toHaveLength(1);
@@ -610,7 +612,7 @@ describe('S5 三档渲染命令数、D6 负臂文案、飘字钳制、reduceMoti
     expect(deltaKind(lv3rm, base, 'rect'), 'Lv3 D1 灯晕三层保留').toBe(12);
   });
 
-  it('D6 负臂：飘字文案只允许 ×N / 前缀 ×N，零分数/倍率字样；坐标钳制带内；Lv3 拖尾 3 枚微星；K-245 浅拷隔离标量、数组仍别名', () => {
+  it('D6 负臂：飘字文案只允许 ×N / 前缀 ×N，零分数/倍率字样；坐标钳制带内；Lv3 斜扫光 1 + 火星 18；K-245 浅拷隔离标量、数组仍别名', () => {
     // D6 负臂（纯函数真源）。
     expect(comboToastText(1, 1)).toBe(''); // streak < 2 不弹
     expect(comboToastText(NaN, 3)).toBe('');
@@ -623,7 +625,7 @@ describe('S5 三档渲染命令数、D6 负臂文案、飘字钳制、reduceMoti
       expect(label).not.toContain('倍');
     }
 
-    // 渲染腿：钳制 + 文案落命令 + Lv3 拖尾微星。
+    // 渲染腿：钳制 + 文案落命令 + Lv3 牌面斜扫光/火星。
     const h = mk('wxgame.beads.test.cas-s5b');
     h.advance(FRAME);
     const base = { ...h.game.snapshot };
@@ -665,11 +667,12 @@ describe('S5 三档渲染命令数、D6 负臂文案、飘字钳制、reduceMoti
       '暖焦糖浅影在主体 y−1',
     ).toBe(true);
 
-    // Lv3 飘字伴 3 枚菱形拖尾微星（spec §3.5-4）。
+    // Lv3 飘字：牌面斜扫光 1 枚 polygon + 火星池 18 枚 circle（`[WXG-T-1428]` spec §3.3，旧 3 枚拖尾微星已撤）。
     const lv3Toast = mkToast(10, 3);
     (lv3Toast as { comboToastTiers: number[] }).comboToastTiers = [3, 0, 0, 0];
     expect(deltaKind(lv3Toast, base, 'text')).toBe(2);
-    expect(deltaKind(lv3Toast, base, 'polygon'), 'Lv3 拖尾 3 枚微星').toBe(3);
+    expect(deltaKind(lv3Toast, base, 'polygon'), 'Lv3 斜扫光 1 枚').toBe(1);
+    expect(deltaKind(lv3Toast, base, 'circle'), 'Lv3 火星 18 枚').toBe(18);
 
     // K-245：快照 = 共享对象原地复写 ⇒ 多帧对比必须浅拷标量；数组缓冲仍别名（读数组以 count 为界）。
     const h2 = mk('wxgame.beads.test.cas-s5-k245');

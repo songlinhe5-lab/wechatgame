@@ -40,7 +40,6 @@ import {
     EMPTY_GHOST_ALPHA,
     TRAY_DOT_INK,
     beadColorOf,
-    cueInkOf,
     endpointOf,
     withAlpha,
 } from '../src/view/palette.js';
@@ -217,39 +216,42 @@ describe('WXG-T-1350 · Task 1 纯函数与配置扩展', () => {
         expect(densePrev).toBeCloseTo(LOCATE_PULSE_MIN_RADIUS_PX, 6);
     });
 
-    it('urgentClockEnvelope：!urgentVisual / D1 静退 / 预警 1.10×±6° / 冲刺 1.14×±10°+tint（pulseClock 毫秒）', () => {
+    it('urgentClockEnvelope：背板恒 1× / 单一节拍包络 angleRad±6°∘±10° + pulse 同频 / D1 静退（[WXG-T-1428]）', () => {
         const env = (remaining: number, urgentVisual: boolean, urgentSprint: boolean, pulseClock: number, rm: boolean) => {
             const e = urgentClockEnvelope(remaining, urgentVisual, urgentSprint, pulseClock, rm);
-            return { scale: e.scale, angleRad: e.angleRad, tintSprint: e.tintSprint };
+            return { scale: e.scale, angleRad: e.angleRad, tintSprint: e.tintSprint, pulse: e.pulse };
         };
-        // !urgentVisual ⇒ 恒等
-        expect(env(20, false, false, 150, false)).toEqual({ scale: 1, angleRad: 0, tintSprint: false });
-        expect(env(20, false, true, 150, false)).toEqual({ scale: 1, angleRad: 0, tintSprint: false });
-        // D1 静退：scale/angle 恒等，tintSprint 保留（按冲刺档静态着色）
-        expect(env(8, true, false, 150, true)).toEqual({ scale: 1, angleRad: 0, tintSprint: false });
-        expect(env(8, true, true, 150, true)).toEqual({ scale: 1, angleRad: 0, tintSprint: true });
-        // 预警段：每秒单拍 1.10× / ±6°（300ms 停稳）
-        const warnPeak = env(8, true, false, 150, false);
-        expect(warnPeak.scale).toBeCloseTo(1.1, 6);
-        expect(warnPeak.angleRad).toBeCloseTo(0, 6);
-        expect(warnPeak.tintSprint).toBe(false);
-        expect(env(8, true, false, 75, false).angleRad).toBeCloseTo((6 * Math.PI) / 180, 6);
-        expect(env(8, true, false, 75, false).scale).toBeCloseTo(1 + 0.1 * Math.SQRT1_2, 6);
-        expect(env(8, true, false, 225, false).angleRad).toBeCloseTo((-6 * Math.PI) / 180, 6);
-        expect(env(8, true, false, 400, false)).toEqual({ scale: 1, angleRad: 0, tintSprint: false });
-        // 冲刺段：1.14× / ±10° + tintSprint
-        const sprintPeak = env(4, true, true, 150, false);
-        expect(sprintPeak.scale).toBeCloseTo(1.14, 6);
-        expect(sprintPeak.angleRad).toBeCloseTo(0, 6);
-        expect(sprintPeak.tintSprint).toBe(true);
-        expect(env(4, true, true, 75, false).angleRad).toBeCloseTo((10 * Math.PI) / 180, 6);
-        expect(env(4, true, true, 225, false).angleRad).toBeCloseTo((-10 * Math.PI) / 180, 6);
+        const WARN = (6 * Math.PI) / 180;
+        const SPRINT = (10 * Math.PI) / 180;
+        const S1_2 = Math.SQRT1_2;
+        // !urgentVisual ⇒ 中性（零拍零脉）
+        expect(env(20, false, false, 150, false)).toEqual({ scale: 1, angleRad: 0, tintSprint: false, pulse: 0 });
+        expect(env(20, false, true, 150, false)).toEqual({ scale: 1, angleRad: 0, tintSprint: false, pulse: 0 });
+        // D1 静退：零摇零缩放，pulse 峰值 1，tintSprint 按冲刺档静态着色
+        expect(env(8, true, false, 150, true)).toEqual({ scale: 1, angleRad: 0, tintSprint: false, pulse: 1 });
+        expect(env(8, true, true, 150, true)).toEqual({ scale: 1, angleRad: 0, tintSprint: true, pulse: 1 });
+        // 预警段：周期 1000ms / 活跃 600ms 单拍 —— angleRad = ±6°·sin(2πu)，pulse = sin(πu)，u=phase/600
+        expect(env(8, true, false, 150, false).scale).toBe(1); // 背板静止（任何拍位）
+        expect(env(8, true, false, 150, false).angleRad).toBeCloseTo(WARN, 6); // u=0.25 ⇒ +峰
+        expect(env(8, true, false, 150, false).pulse).toBeCloseTo(S1_2, 6);
+        expect(env(8, true, false, 300, false).angleRad).toBeCloseTo(0, 6); // u=0.5 ⇒ 过零
+        expect(env(8, true, false, 300, false).pulse).toBeCloseTo(1, 6); // 红晕峰值同拍
+        expect(env(8, true, false, 450, false).angleRad).toBeCloseTo(-WARN, 6); // u=0.75 ⇒ -峰
+        expect(env(8, true, false, 700, false)).toEqual({ scale: 1, angleRad: 0, tintSprint: false, pulse: 0 }); // 停稳段
+        expect(env(8, true, false, 150, false).tintSprint).toBe(false);
+        // 冲刺段：周期 600ms / 活跃 360ms ±10° + tintSprint
+        const sp = env(4, true, true, 90, false); // u=0.25
+        expect(sp.scale).toBe(1);
+        expect(sp.angleRad).toBeCloseTo(SPRINT, 6);
+        expect(sp.pulse).toBeCloseTo(S1_2, 6);
+        expect(sp.tintSprint).toBe(true);
+        expect(env(4, true, true, 270, false).angleRad).toBeCloseTo(-SPRINT, 6); // u=0.75
         // `remaining <= 5` 自动升冲刺档（即便 urgentSprint 传 false）
-        const auto = env(5, true, false, 150, false);
-        expect(auto.scale).toBeCloseTo(1.14, 6);
+        const auto = env(5, true, false, 90, false);
+        expect(auto.angleRad).toBeCloseTo(SPRINT, 6);
         expect(auto.tintSprint).toBe(true);
         const below = env(6, true, false, 150, false);
-        expect(below.scale).toBeCloseTo(1.1, 6);
+        expect(below.angleRad).toBeCloseTo(WARN, 6);
         expect(below.tintSprint).toBe(false);
     });
 
@@ -575,7 +577,7 @@ describe('WXG-T-1350 · spec §6-1：盘缘唯一优先级栈与告急两段递�
         expect(goldRects(feverPulse).length).toBe(goldRects(feverOnly).length);
     });
 
-    it('告急闹钟两段递进：预警 1.10×/±6°、冲刺 1.14×±10°+暖红、D1 静退', () => {
+    it('告急同频（[WXG-T-1428]）：背板静止、红晕/急摇/声波弧单一节拍、D1 静退', () => {
         const timerCy = hudTimerCy(baseSnap());
         const findCapsule = (m: RenderModel, fill: string): RectCmd | undefined =>
             m.commands.find(
@@ -583,8 +585,14 @@ describe('WXG-T-1350 · spec §6-1：盘缘唯一优先级栈与告急两段递�
             );
         const findTimerText = (m: RenderModel, label: string): TextCmd | undefined =>
             m.commands.find((c): c is TextCmd => c.kind === 'text' && c.text === label && c.font === UI_FONT.stat);
+        const findHalo = (m: RenderModel): RectCmd | undefined =>
+            m.commands.find((c): c is RectCmd => c.kind === 'rect' && c.back === true && isUrgentGlow(c.fill));
+        const iconOf = (m: RenderModel): CircleCmd[] =>
+            m.commands.filter(
+                (c): c is CircleCmd => c.kind === 'circle' && Math.abs(c.r - 13) < 1e-6 && Math.abs(c.y - timerCy) < 1e-6,
+            );
+        const capLeft = DESIGN_W / 2 - TIMER_CAPSULE.w / 2;
 
-        // 预警段：remaining 8s / pulseClock 150ms ⇒ scale 1.10（angle 0）
         const warnSnap: Snap = {
             ...baseSnap(),
             mode: 'normal',
@@ -596,60 +604,54 @@ describe('WXG-T-1350 · spec §6-1：盘缘唯一优先级栈与告急两段递�
             timerBounceProgress: 0,
             reduceMotion: false,
         };
-        const mWarn = render(warnSnap);
-        const capWarn = findCapsule(mWarn, PLAY_PLAN_D_TOKENS.urgentWoodBg)!;
-        expect(capWarn).toBeDefined();
-        const tsWarn = 1.1;
-        expect(capWarn.w).toBeCloseTo(TIMER_CAPSULE.w * tsWarn, 6);
-        expect(capWarn.h).toBeCloseTo(TIMER_CAPSULE.h * tsWarn, 6);
-        expect(capWarn.radius).toBeCloseTo(TIMER_CAPSULE.radius * tsWarn, 6);
-        expect(capWarn.y).toBeCloseTo(timerCy - (TIMER_CAPSULE.h * tsWarn) / 2, 6);
-        const txtWarn = findTimerText(mWarn, '00:08')!;
+        // 背板静止：任何拍位胶囊几何恒等（旧 1.10×/1.14× 缩放 + swayX 撤除）
+        for (const clock of [75, 150, 300, 700]) {
+            const cap = findCapsule(render({ ...warnSnap, pulseClock: clock }), PLAY_PLAN_D_TOKENS.urgentWoodBg)!;
+            expect(cap).toBeDefined();
+            expect(cap.w).toBeCloseTo(TIMER_CAPSULE.w, 6);
+            expect(cap.h).toBeCloseTo(TIMER_CAPSULE.h, 6);
+            expect(cap.x).toBeCloseTo(capLeft, 6);
+            expect(cap.y).toBeCloseTo(timerCy - TIMER_CAPSULE.h / 2, 6);
+            expect(cap.radius).toBeCloseTo(TIMER_CAPSULE.radius, 6);
+        }
+        // 红晕同拍：α = 0.42·(0.6 + 0.4·pulse)；u=0.5 峰值 vs 停稳段 0
+        const mBeat = render({ ...warnSnap, pulseClock: 300 });
+        const mIdle = render({ ...warnSnap, pulseClock: 700 });
+        expect(alphaOf(findHalo(mBeat)!.fill!)).toBeCloseTo(0.42, 6);
+        expect(alphaOf(findHalo(mIdle)!.fill!)).toBeCloseTo(0.42 * 0.6, 6);
+        // 图标急摇（uAngle·36）：与 urgentClockEnvelope 同源锁相
+        const env150 = urgentClockEnvelope(8, true, false, 150, false);
+        expect(iconOf(render({ ...warnSnap, pulseClock: 150 }))[0]!.x).toBeCloseTo(capLeft + 44 + env150.angleRad * 36, 6);
+        // 声波弧 2 条 4 段，α = pulse 同拍
+        const wavePrefix = prefixOf(PLAY_PLAN_D_TOKENS.urgentTimerText);
+        const waves = (m: RenderModel): LineCmd[] =>
+            m.commands.filter(
+                (c): c is LineCmd =>
+                    c.kind === 'line' && c.lineWidth === 2 && typeof c.stroke === 'string' && c.stroke.startsWith(wavePrefix),
+            );
+        expect(waves(mBeat)).toHaveLength(4);
+        expect(alphaOf(waves(mBeat)[0]!.stroke!)).toBeCloseTo(1, 6);
+        expect(alphaOf(waves(mIdle)[0]!.stroke!)).toBeCloseTo(0, 6);
+        // 预警读数象牙白 + 静止几何
+        const txtWarn = findTimerText(mBeat, '00:08')!;
         expect(txtWarn).toBeDefined();
         expect(txtWarn.fill).toBe(PLAY_PLAN_D_TOKENS.urgentTimerText);
-        expect(txtWarn.x).toBeCloseTo(DESIGN_W / 2 + 20 * tsWarn, 6);
-        expect(txtWarn.y).toBeCloseTo(timerCy, 6);
-
-        // 预警段摇摆拍：pulseClock 75ms ⇒ scale 1.0707... / angle +6°（swayX = sin(6°)*6）
-        const swaySnap: Snap = { ...warnSnap, pulseClock: 75 };
-        const mSway = render(swaySnap);
-        const tsSway = 1 + 0.1 * Math.SQRT1_2;
-        const swayX = Math.sin((6 * Math.PI) / 180) * 6;
-        const capSway = findCapsule(mSway, PLAY_PLAN_D_TOKENS.urgentWoodBg)!;
-        expect(capSway).toBeDefined();
-        expect(capSway.w).toBeCloseTo(TIMER_CAPSULE.w * tsSway, 6);
-        expect(capSway.x).toBeCloseTo(DESIGN_W / 2 - (TIMER_CAPSULE.w * tsSway) / 2 + swayX, 6);
-
-        // 冲刺段：remaining 4s / pulseClock 150ms ⇒ scale 1.14 / 暖红数字
+        expect(txtWarn.x).toBeCloseTo(DESIGN_W / 2 + 20, 6);
+        // 冲刺拍：暖红读数 + ±10° 周期 600ms（胶囊仍静止）
         const sprintSnap: Snap = { ...warnSnap, urgentSprint: true, remaining: 4 };
-        const mSprint = render(sprintSnap);
-        const capSprint = findCapsule(mSprint, PLAY_PLAN_D_TOKENS.urgentWoodBg)!;
-        expect(capSprint).toBeDefined();
-        expect(capSprint.w).toBeCloseTo(TIMER_CAPSULE.w * 1.14, 6);
-        expect(capSprint.h).toBeCloseTo(TIMER_CAPSULE.h * 1.14, 6);
-        const txtSprint = findTimerText(mSprint, '00:04')!;
-        expect(txtSprint).toBeDefined();
-        expect(txtSprint.fill).toBe(WOOD_CONTROL_INK.dangerText);
-        expect(txtSprint.x).toBeCloseTo(DESIGN_W / 2 + 20 * 1.14, 6);
-
-        // D1：预警静退（scale 1 / 0°，仍走告急象牙白读数）
+        const mSprint = render({ ...sprintSnap, pulseClock: 90 });
+        expect(findCapsule(mSprint, PLAY_PLAN_D_TOKENS.urgentWoodBg)!.w).toBeCloseTo(TIMER_CAPSULE.w, 6);
+        expect(findTimerText(mSprint, '00:04')!.fill).toBe(WOOD_CONTROL_INK.dangerText);
+        const envS90 = urgentClockEnvelope(4, true, true, 90, false);
+        expect(iconOf(mSprint)[0]!.x).toBeCloseTo(capLeft + 44 + envS90.angleRad * 36, 6);
+        // D1：红晕静态峰值 + 零摇（uAngle=0）+ 象牙白/暖红静态读数
         const mD1 = render({ ...warnSnap, reduceMotion: true });
-        const capD1 = findCapsule(mD1, PLAY_PLAN_D_TOKENS.urgentWoodBg)!;
-        expect(capD1).toBeDefined();
-        expect(capD1.w).toBeCloseTo(TIMER_CAPSULE.w, 6);
-        expect(capD1.h).toBeCloseTo(TIMER_CAPSULE.h, 6);
-        const txtD1 = findTimerText(mD1, '00:08')!;
-        expect(txtD1.fill).toBe(PLAY_PLAN_D_TOKENS.urgentTimerText);
-        expect(txtD1.x).toBeCloseTo(DESIGN_W / 2 + 20, 6);
-        // D1 + 冲刺档：静止几何但保留暖红读数（tintSprint 静态）
+        expect(alphaOf(findHalo(mD1)!.fill!)).toBeCloseTo(0.42, 6);
+        expect(iconOf(mD1)[0]!.x).toBeCloseTo(capLeft + 44, 6);
+        expect(findTimerText(mD1, '00:08')!.fill).toBe(PLAY_PLAN_D_TOKENS.urgentTimerText);
         const mD1Sprint = render({ ...sprintSnap, reduceMotion: true });
-        const capD1S = findCapsule(mD1Sprint, PLAY_PLAN_D_TOKENS.urgentWoodBg)!;
-        expect(capD1S).toBeDefined();
-        expect(capD1S.w).toBeCloseTo(TIMER_CAPSULE.w, 6);
-        const txtD1S = findTimerText(mD1Sprint, '00:04')!;
-        expect(txtD1S.fill).toBe(WOOD_CONTROL_INK.dangerText);
-
-        // !urgentVisual ⇒ 恒等（220×64，无告急摇晃）
+        expect(findTimerText(mD1Sprint, '00:04')!.fill).toBe(WOOD_CONTROL_INK.dangerText);
+        // !urgentVisual ⇒ 中性静止（恒等几何 + 告急象牙白读数）
         const mNoVis = render({ ...warnSnap, urgentVisual: false, urgentSprint: false });
         const capNoVis = findCapsule(mNoVis, PLAY_PLAN_D_TOKENS.urgentWoodBg)!;
         expect(capNoVis).toBeDefined();
@@ -736,7 +738,7 @@ describe('WXG-T-1350 · spec §6-2：E1–E3 三层夹心环双钳位与色盲�
         }
     });
 
-    it('E1 驻留锁框：locateHoldProgress>0 绘圆角三层锁框且不叠画同心环', () => {
+    it('E1 驻留锁框（[WXG-T-1428] 全圆形）：locateHoldProgress>0 绘三层同心锁环且不叠画收拢环', () => {
         const snap = pulseSnap({
             locatePulseSource: 1,
             locatePulseKind: 0,
@@ -747,20 +749,11 @@ describe('WXG-T-1350 · spec §6-2：E1–E3 三层夹心环双钳位与色盲�
         const raw = { ...sandwichRingWidths(snap.gridCell) };
         const rawHaloTotal = raw.mainW + 2 * raw.inkW + 2 * raw.haloW;
         const fit = sandwichFit(snap.gridCell, snap.gridPitch, snap.gridCell / 2 + rawHaloTotal / 2);
-        const frameSize = snap.gridCell * fit.k;
-        const half = frameSize / 2;
+        const lr = (snap.gridCell * fit.k) / 2;
         const wInk = fit.mainW + 2 * fit.inkW;
         const wHalo = wInk + 2 * fit.haloW;
         const m = render(snap);
-        const frames = m.commands.filter(
-            (k): k is RectCmd =>
-                k.kind === 'rect' &&
-                typeof k.stroke === 'string' &&
-                Math.abs(k.x - (c.x - half)) < 1e-6 &&
-                Math.abs(k.y - (c.y - half)) < 1e-6 &&
-                Math.abs(k.w - frameSize) < 1e-6 &&
-                Math.abs(k.h - frameSize) < 1e-6,
-        );
+        const frames = circlesAt(m, c.x, c.y).filter((k) => Math.abs(k.r - lr) < 1e-6);
         expect(frames).toHaveLength(3);
         const byStroke = (stroke: string) => frames.find((f) => f.stroke === stroke);
         const fHalo = byStroke(withAlpha(DEFAULT_PALETTE.panel, 1))!;
@@ -772,22 +765,31 @@ describe('WXG-T-1350 · spec §6-2：E1–E3 三层夹心环双钳位与色盲�
         expect(fHalo.lineWidth).toBeCloseTo(wHalo, 6);
         expect(fInk.lineWidth).toBeCloseTo(wInk, 6);
         expect(fMain.lineWidth).toBeCloseTo(fit.mainW, 6);
-        for (const f of [fHalo, fInk, fMain]) {
-            expect(f.radius).toBeCloseTo(snap.gridCell * 0.18 * fit.k, 6);
-        }
-        // hold 期不叠画同心环
-        const ringAtCenter = circlesAt(m, c.x, c.y).filter(
-            (k) =>
-                k.stroke === withAlpha(DEFAULT_PALETTE.hintBlue, 1) ||
-                k.stroke === withAlpha(DEFAULT_PALETTE.shadowInk, 1) ||
-                k.stroke === withAlpha(DEFAULT_PALETTE.panel, 1),
-        );
-        expect(ringAtCenter).toHaveLength(0);
-        // 锁框也不带金色
+        // hold 期不叠画收拢环 ⇒ 夹心三色描边圆仅锁环一层一组
+        expect(
+            circlesAt(m, c.x, c.y).filter(
+                (k) =>
+                    k.stroke === withAlpha(DEFAULT_PALETTE.hintBlue, 1) ||
+                    k.stroke === withAlpha(DEFAULT_PALETTE.shadowInk, 1) ||
+                    k.stroke === withAlpha(DEFAULT_PALETTE.panel, 1),
+            ),
+        ).toHaveLength(3);
+        // 旧 rect 三层锁框已撤（定位环家族全统一圆形）
+        expect(
+            m.commands.filter(
+                (k): k is RectCmd =>
+                    k.kind === 'rect' &&
+                    typeof k.stroke === 'string' &&
+                    (k.stroke === withAlpha(DEFAULT_PALETTE.hintBlue, 1) || k.stroke === withAlpha(DEFAULT_PALETTE.panel, 1)) &&
+                    Math.abs(k.x - (c.x - lr)) < 1e-6,
+            ),
+        ).toHaveLength(0);
+        // 外缘钳位 + 锁环不带金色
+        expect(lr + wHalo / 2).toBeLessThanOrEqual(snap.gridPitch / 2 - 1 + 1e-9);
         expect(frames.some((f) => isGold(f.stroke) || isGold(f.fill))).toBe(false);
     });
 
-    it('E3 空落点（kind=1）：圆角框 + 珠孔呼吸虚影（0.33↔0.42 / D1 0.33）+ ghostSymbol 联动', () => {
+    it('E3 空落点（kind=1）：三层同心锁环 + 珠孔呼吸虚影（0.33↔0.42 / D1 0.33）+ ghostSymbol 联动', () => {
         const base = pulseSnap({
             locatePulseSource: 1,
             locatePulseKind: 1,
@@ -799,22 +801,15 @@ describe('WXG-T-1350 · spec §6-2：E1–E3 三层夹心环双钳位与色盲�
         const raw = { ...sandwichRingWidths(base.gridCell) };
         const rawHaloTotal = raw.mainW + 2 * raw.inkW + 2 * raw.haloW;
         const fit = sandwichFit(base.gridCell, base.gridPitch, base.gridCell / 2 + rawHaloTotal / 2);
-        const frameSize = base.gridCell * fit.k;
-        const half = frameSize / 2;
+        const lr = (base.gridCell * fit.k) / 2;
         const widths = raw;
         const m0 = render(base);
-        // 实线圆角框（3 层，按格距等比钳位）
-        const frames = m0.commands.filter(
-            (k): k is RectCmd =>
-                k.kind === 'rect' &&
-                typeof k.stroke === 'string' &&
-                Math.abs(k.x - (c.x - half)) < 1e-6 &&
-                Math.abs(k.y - (c.y - half)) < 1e-6 &&
-                Math.abs(k.w - frameSize) < 1e-6 &&
-                Math.abs(k.h - frameSize) < 1e-6,
-        );
-        expect(frames).toHaveLength(3);
-        for (const f of frames) expect(f.radius).toBeCloseTo(base.gridCell * 0.18 * fit.k, 6);
+        // 三层同心锁环（[WXG-T-1428] rect → 全圆形，按格距等比钳位）
+        const lockCircles = circlesAt(m0, c.x, c.y).filter((k) => Math.abs(k.r - lr) < 1e-6);
+        expect(lockCircles).toHaveLength(3);
+        for (const k of lockCircles) {
+            expect([withAlpha(DEFAULT_PALETTE.panel, 1), withAlpha(DEFAULT_PALETTE.shadowInk, 1), withAlpha(DEFAULT_PALETTE.hintBlue, 1)]).toContain(k.stroke);
+        }
 
         // 孔虚影：pulseClock 0 ⇒ α 0.33；峰 250ms ⇒ α 0.42；D1 恒 0.33（α 数值比较，避浮点串脆性）
         const holeAt = (m: RenderModel, alpha: number) =>
@@ -852,7 +847,7 @@ describe('WXG-T-1350 · spec §6-2：E1–E3 三层夹心环双钳位与色盲�
         expect(ghostHitsOff).toHaveLength(0);
     });
 
-    it('E3 挡路豆（kind=2）：D1=B 纯动效（撤「先移开露洞」文字/胶囊）——5 帧轻抬/折角/光迹/双折符 + reduceMotion 静态帧', () => {
+    it('E3 挡路豆（kind=2 · [WXG-T-1428]）：零位移单色 hintBlue 虚线圆框 + 格顶双折符 ⌃⌃，D1 静态帧', () => {
         const snap = pulseSnap({
             locatePulseSource: 1,
             locatePulseKind: 2,
@@ -862,21 +857,28 @@ describe('WXG-T-1350 · spec §6-2：E1–E3 三层夹心环双钳位与色盲�
         });
         const c = cellCenter(snap, 0, 3);
         const half = snap.gridCell / 2;
-        const arm = snap.gridCell * 0.34;
-        const cueInk = cueInkOf(DEMO_BEAD_INKS, 1);
-        const dashSegs = 8 * Math.ceil(arm / 7);
-        const inCell = (k: LineCmd): boolean =>
-            Math.abs(k.x1 - c.x) <= half + 1 &&
-            Math.abs(k.x2 - c.x) <= half + 1 &&
-            Math.abs(k.y1 - c.y) <= half + 1 &&
-            Math.abs(k.y2 - c.y) <= half + 1;
-        const countLines = (m: RenderModel, match: (k: LineCmd) => boolean): number =>
-            m.commands.filter((k): k is LineCmd => k.kind === 'line' && inCell(k) && match(k)).length;
-        const isBack = (k: LineCmd) => k.stroke === withAlpha(DEFAULT_PALETTE.shadowInk, 0.9) && k.lineWidth === 7;
-        const isDashed = (k: LineCmd) => k.stroke === cueInk && k.lineWidth === 3;
-        const isPanel25 = (k: LineCmd) => k.stroke.startsWith(prefixOf(DEFAULT_PALETTE.panel)) && k.lineWidth === 2.5;
+        const br = Math.min(half * 0.94, snap.gridPitch / 2 - 4);
+        const inkAt = (clock: number, rm = false): number => {
+            if (rm) return 0.9;
+            const cyc = ((clock % 600) + 600) % 600;
+            return 0.55 + 0.35 * (0.5 + 0.5 * Math.sin((cyc / 600) * Math.PI * 2));
+        };
+        const hintLines = (m: RenderModel): LineCmd[] =>
+            m.commands.filter(
+                (k): k is LineCmd =>
+                    k.kind === 'line' && typeof k.stroke === 'string' && k.stroke.startsWith(HINT_PREFIX),
+            );
+        const ringSegs = (m: RenderModel): LineCmd[] =>
+            hintLines(m).filter(
+                (k) =>
+                    k.lineWidth === 3 &&
+                    Math.abs(Math.hypot(k.x1 - c.x, k.y1 - c.y) - br) < 1e-6 &&
+                    Math.abs(Math.hypot(k.x2 - c.x, k.y2 - c.y) - br) < 1e-6,
+            );
+        const caretSegs = (m: RenderModel): LineCmd[] =>
+            hintLines(m).filter((k) => k.lineWidth === 2.5 && k.y1 > c.y + half);
 
-        // 任何帧：零「先移开露洞」文字、零深胡桃胶囊、禁金
+        // 任何帧：零「先移开露洞」文字、零深胡桃胶囊、禁金、旧 5 帧式投影/折角/光迹全撤
         for (const clock of [0, 150, 300, 500]) {
             const m = render({ ...snap, pulseClock: clock });
             expect(m.commands.some((k) => k.kind === 'text' && k.text === '先移开露洞')).toBe(false);
@@ -884,46 +886,22 @@ describe('WXG-T-1350 · spec §6-2：E1–E3 三层夹心环双钳位与色盲�
             const allLines = m.commands.filter((k): k is LineCmd => k.kind === 'line');
             expect(allLines.some((k) => isGold(k.stroke))).toBe(false);
             expect(circlesAt(m, c.x, c.y).some((k) => isGold(k.stroke) || isGold(k.fill))).toBe(false);
+            expect(allLines.some((k) => k.stroke === withAlpha(DEFAULT_PALETTE.shadowInk, 0.9) && k.lineWidth === 7)).toBe(false);
         }
-
-        // 帧1（0–140ms）：仅投影轻抬，无折角无光迹无折符
-        const m1 = render({ ...snap, pulseClock: 0 });
-        expect(countLines(m1, isBack)).toBe(0);
-        expect(countLines(m1, isDashed)).toBe(0);
-        expect(countLines(m1, isPanel25)).toBe(0);
-
-        // 帧2（140–280ms）：四角折角亮起（shadowInk 底衬 8 + 目标色虚线 dashSegs）
-        const m2 = render({ ...snap, pulseClock: 150 });
-        expect(countLines(m2, isBack)).toBe(8);
-        expect(countLines(m2, isDashed)).toBe(dashSegs);
-        expect(countLines(m2, isPanel25)).toBe(0);
-
-        // 帧3（280–440ms）：暖纸白光迹上引（1 段 2.5px 主弧 + 1 段 2px 收尾，无折符）
-        const m3 = render({ ...snap, pulseClock: 300 });
-        expect(countLines(m3, isBack)).toBe(8);
-        const trail = m3.commands.filter((k): k is LineCmd => k.kind === 'line' && isPanel25(k));
-        expect(trail).toHaveLength(1);
-
-        // 帧4（440–600ms）：格顶双折符 `⌃⌃`（4 条 2.5px 线，α 0.45→0.90 单闪）
-        const m4 = render({ ...snap, pulseClock: 500 });
-        const caret = m4.commands.filter(
-            (k): k is LineCmd =>
-                k.kind === 'line' && k.stroke.startsWith(prefixOf(DEFAULT_PALETTE.panel)) && k.lineWidth === 2.5 && k.y1 > c.y + half,
-        );
-        expect(caret).toHaveLength(4);
-        const caretA = alphaOf(caret[0]!.stroke);
-        expect(caretA).toBeGreaterThan(0.45);
-        expect(caretA).toBeLessThanOrEqual(0.9);
-
-        // 静态帧 5（reduceMotion）：折角 + 静态双折符（α 0.90），无光迹
+        // 虚线圆框：16 段 3px 同墨短弧落在半径 br 圆上；呼吸同频 0.55↔0.9
+        const mPeak = render({ ...snap, pulseClock: 150 });
+        expect(ringSegs(mPeak)).toHaveLength(16);
+        expect(alphaOf(ringSegs(mPeak)[0]!.stroke!)).toBeCloseTo(inkAt(150), 6); // 峰 = 0.9
+        expect(inkAt(450)).toBeCloseTo(0.55, 6); // 谷
+        expect(alphaOf(ringSegs(render({ ...snap, pulseClock: 450 }))[0]!.stroke!)).toBeCloseTo(0.55, 6);
+        // 格顶双折符 ⌃⌃：4 条 2.5px 同墨线（格底缘以下）
+        expect(caretSegs(mPeak)).toHaveLength(4);
+        expect(alphaOf(caretSegs(mPeak)[0]!.stroke!)).toBeCloseTo(inkAt(150), 6);
+        // D1 静态帧：同频峰值 α=0.9，零往复 + 无文字
         const mD1 = render({ ...snap, reduceMotion: true });
-        expect(countLines(mD1, isBack)).toBe(8);
-        expect(countLines(mD1, isDashed)).toBe(dashSegs);
-        expect(
-            mD1.commands.filter(
-                (k): k is LineCmd => k.kind === 'line' && isPanel25(k) && k.stroke === withAlpha(DEFAULT_PALETTE.panel, 0.9),
-            ),
-        ).toHaveLength(4);
+        expect(ringSegs(mD1)).toHaveLength(16);
+        expect(alphaOf(ringSegs(mD1)[0]!.stroke!)).toBeCloseTo(0.9, 6);
+        expect(caretSegs(mD1)).toHaveLength(4);
         expect(mD1.commands.some((k) => k.kind === 'text' && k.text === '先移开露洞')).toBe(false);
     });
 });
@@ -1082,8 +1060,8 @@ describe('WXG-T-1350 · spec §6-4：M5 3px 完成度进度条', () => {
         });
         const chevronCount = (m: RenderModel): number =>
             m.commands.filter(
-                (c) => c.kind === 'line' && c.stroke.startsWith(prefixOf(DEFAULT_PALETTE.panel)) && c.lineWidth === 2.5,
-            ).length;
+                (c) => c.kind === 'line' && c.stroke.startsWith(HINT_PREFIX) && c.lineWidth === 2.5,
+            ).length; // `[WXG-T-1428]` 双折符改单色 hintBlue
         // 挡路豆（kind=2）· 帧 4（双折符轻闪窗口）
         const mkBlock = (cell: number): Snap => ({
             ...baseSnap(),

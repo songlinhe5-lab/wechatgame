@@ -7,7 +7,7 @@
  * 飞钟到达与封箱 D2 清理经 `ComboImpactPoolHost` 反向触达。
  * 热路径零分配：所有定长池构造期一次预分配，逐帧只写值。
  */
-import { COMBO_PULSE_MS, COMBO_TOAST_LV1_MS, COMBO_TOAST_LV2_MS, COMBO_TOAST_LV3_MS, COMBO_TOAST_POOL_MAX } from '../../../config/tuning/motion-feedback.js';
+import { COMBO_PULSE_MS, COMBO_TOAST_LV1_MS, COMBO_TOAST_LV2_MS, COMBO_TOAST_LV3_MS, COMBO_TOAST_POOL_MAX, TIMER_BONUS_FLASH_MS, TIMER_BONUS_LABEL_MS, TIMER_BONUS_MERGE_MS } from '../../../config/tuning/motion-feedback.js';
 import { BATCH_PULSE_BIG_MS, BATCH_PULSE_MED_MS, COLOR_COMPLETE_RING_MS, COMBO_TOAST_LV4_MS, IMPACT_POOL_MAX, IMPACT_RING_MS, IMPACT_TIER_BIG_MIN, IMPACT_TIER_MED_MIN, NEIGHBOR_RIPPLE_DELAY_MS, NEIGHBOR_RIPPLE_MS, TIME_FLY_MS, TIME_FLY_POOL_MAX, TIMER_BOUNCE_MS } from '../../../config/tuning/motion-flight.js';
 
 
@@ -120,6 +120,10 @@ export class ComboImpactPool {
   }));
   /** 倒计时胶囊弹跳计时（`-1` = 空闲；飞行到点置 `0`，推进 `TIMER_BOUNCE_MS` 到点归 `-1`）。 */
   private _timerBounceElapsedMs = -1;
+  /** `[WXG-T-1428]` Scene 5 落钟强化：数字金闪 / 轻标（1 心流奖励 / 2 连击加时）/ 合并窗口（均 `-1` 空闲）。 */
+  private _timerFlashElapsedMs = -1;
+  private _timerLabelKind = 0; private _timerLabelSec = 0;
+  private _timerLabelElapsedMs = -1; private _timerLabelWindowMs = -1;
   /**
    * `[WXG-T-1349 · spec §3.5]` 单色齐备深红烫环（`-1` = 非激活；`COLOR_COMPLETE_RING_MS`
    * 单峰 0→1 到点自清；烫熨演出激活期 `armColorCompleteRing` 跳过不叠加）。
@@ -145,6 +149,10 @@ export class ComboImpactPool {
   get comboPulseCol(): number { return this._comboPulseCol; }
   get timeFlies(): readonly TimeFlySlot[] { return this._timeFlies; }
   get timerBounceElapsedMs(): number { return this._timerBounceElapsedMs; }
+  get timerFlashElapsedMs(): number { return this._timerFlashElapsedMs; }
+  get timerLabelKind(): number { return this._timerLabelKind; }
+  get timerLabelSeconds(): number { return this._timerLabelSec; }
+  get timerLabelElapsedMs(): number { return this._timerLabelElapsedMs; }
   get colorCompleteRingElapsedMs(): number { return this._colorCompleteRingElapsedMs; }
   get colorCompleteRingRow(): number { return this._colorCompleteRingRow; }
   get colorCompleteRingCol(): number { return this._colorCompleteRingCol; }
@@ -270,6 +278,8 @@ export class ComboImpactPool {
     // `[WXG-T-1291]` 飞钟池与胶囊弹跳同属本单新增表现池，封箱排空一并清零。
     for (let i = 0; i < this._timeFlies.length; i++) this._timeFlies[i]!.active = false;
     this._timerBounceElapsedMs = -1;
+    this._timerFlashElapsedMs = -1; this._timerLabelKind = 0; this._timerLabelSec = 0;
+    this._timerLabelElapsedMs = -1; this._timerLabelWindowMs = -1;
     this._host.resetTransitionPolish();
   }
 
@@ -415,6 +425,14 @@ export class ComboImpactPool {
       if (f.elapsedMs >= TIME_FLY_MS) {
         f.active = false;
         this._timerBounceElapsedMs = 0;
+        this._timerFlashElapsedMs = 0;
+        // `[WXG-T-1428]` 1200ms 合并窗内连发原地累加（同帧多枚亦累加）；reason 0 legacy ⇒ 连击加时，余 ⇒ 心流奖励。
+        const kind = f.reason === 0 ? 2 : 1;
+        const merging = this._timerLabelElapsedMs >= 0 && this._timerLabelWindowMs <= TIMER_BONUS_MERGE_MS;
+        this._timerLabelSec = merging ? this._timerLabelSec + f.seconds : f.seconds;
+        this._timerLabelKind = kind;
+        this._timerLabelElapsedMs = 0;
+        this._timerLabelWindowMs = 0;
         arrived = true;
       }
     }
@@ -427,6 +445,19 @@ export class ComboImpactPool {
     if (this._timerBounceElapsedMs < 0 || stepMs <= 0) return;
     this._timerBounceElapsedMs += stepMs;
     if (this._timerBounceElapsedMs >= TIMER_BOUNCE_MS) this._timerBounceElapsedMs = -1;
+  }
+
+  /** `[WXG-T-1428]` Scene 5 落钟强化推进：金闪 450ms / 合并窗 1200ms / 轻标 1100ms 到点自清。 */
+  _stepTimerBonus(stepMs: number): void {
+    if (stepMs <= 0) return;
+    if (this._timerFlashElapsedMs >= 0) this._timerFlashElapsedMs += stepMs;
+    if (this._timerFlashElapsedMs >= TIMER_BONUS_FLASH_MS) this._timerFlashElapsedMs = -1;
+    if (this._timerLabelWindowMs >= 0) this._timerLabelWindowMs += stepMs;
+    if (this._timerLabelWindowMs > TIMER_BONUS_MERGE_MS) this._timerLabelWindowMs = -1;
+    if (this._timerLabelElapsedMs >= 0) this._timerLabelElapsedMs += stepMs;
+    if (this._timerLabelElapsedMs >= TIMER_BONUS_LABEL_MS) {
+      this._timerLabelElapsedMs = -1; this._timerLabelKind = 0; this._timerLabelSec = 0;
+    }
   }
 
   // ───────────────────────────── 换关复位 ─────────────────────────────
@@ -453,5 +484,7 @@ export class ComboImpactPool {
     // `[WXG-T-1291 · spec §3.4]` 飞钟池与胶囊弹跳随换关 / 重试清零。
     for (let i = 0; i < this._timeFlies.length; i++) this._timeFlies[i]!.active = false;
     this._timerBounceElapsedMs = -1;
+    this._timerFlashElapsedMs = -1; this._timerLabelKind = 0; this._timerLabelSec = 0;
+    this._timerLabelElapsedMs = -1; this._timerLabelWindowMs = -1;
   }
 }

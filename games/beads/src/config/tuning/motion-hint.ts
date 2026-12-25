@@ -6,8 +6,10 @@
    裁定 3 的 `sfx_denied` 连带 §3.12 `AUDIO_CLIP_TOTAL` 19→20（冻结变更单 v1.26，
    与本组、clip 常量、voice 配方、`SPEC_CLIPS`、`audio-events §1` 表行**同批**，
    拆开即 A05-24 红；解除条件清单见 `audio-events §5` Q-A05-5）。 */
-/** 轻压动画总时长（ux-spec §5 冻结值；D1 退化环同窗口，120ms 后由 game 侧清除）。 */
-export const DENIED_PRESS_MS = 120;
+/** `[WXG-T-1428]` 轻压动画总时长（180ms；D1 退化静态红圈同窗口，到点由 game 侧清除）。 */
+export const DENIED_PRESS_MS = 180;
+/** `[WXG-T-1428]` 错填左右阻尼微抖峰值（±6px，解点在 `cell-filled-render`）。 */
+export const DENIED_PRESS_SHAKE_PX = 6;
 /** 压下段时长（与 `FILL_POP_PRESS_MS` 同族分段）。 */
 export const DENIED_PRESS_TROUGH_MS = 40;
 /** 压下谷 scale（与 `FILL_POP_SCALE_TROUGH` 同值；clamp [0.96, 1.00]，起点/终点恒 1.00）。 */
@@ -67,6 +69,31 @@ export const CONFETTI_NOFLY_YMAX = 960;
 /** 零 RNG 分布参数（承 `comboParticleOffsets` 判例）：x = 750 × frac(idx × 0.618)；phase = idx × 137.5°。 */
 export const CONFETTI_GOLDEN_RATIO = 0.618;
 export const CONFETTI_GOLDEN_ANGLE = 137.5;
+
+/* `[WXG-T-1428 · spec §3.3]` 空中烟花 + 双彩带炮（预分配 ≤180 槽确定性粒子池，零 RNG）。 */
+/** 粒子池总槽数上限。 */
+export const FINALE_POOL_MAX = 180;
+export const FINALE_FIREWORK_ROCKETS = 3;
+export const FINALE_FIREWORK_TRAIL = 24;
+export const FINALE_FIREWORK_SPARKS = 14;
+export const FINALE_CONFETTI_CANNONS = 54;
+export const FINALE_CONFETTI_PER_SIDE = 27;
+/** 三枚菊花弹错峰升空起点（占总进度比）。 */
+export const FINALE_ROCKET_DELAYS = [0, 0.14, 0.28] as const;
+/** 彩纸炮初速（px，按 progress 归一后衰减）与重力下坠系数。 */
+export const FINALE_CANNON_RANGE_PX = 520;
+export const FINALE_CANNON_GRAVITY_PX = 240;
+export const FINALE_CANNON_SPREAD_RAD = 0.55;
+
+/* `[WXG-T-1428 · spec §3.1]` Layer A 强引导（TutorialDirector）时序常量。
+ * 步 1 自动推进 1000ms / 暗区连点脉冲高亮 600ms / 场景 4B 告急沙漏门 15s。
+ * 属玩法时序常量（K-052）⇒ 住 tuning；`systems/tutorial-director.ts` 直连本片。 */
+/** 场景 1 步 1（时钟显示框）自动推进到步 2 的毫秒数。 */
+export const TUTORIAL_STEP1_AUTO_MS = 1000;
+/** 暗区连点 ≥2 次触发的挖洞框脉冲高亮时长（ms）。 */
+export const TUTORIAL_MISS_PULSE_MS = 600;
+/** 场景 4B（首次告急定格沙漏）触发的剩余秒阈值。 */
+export const TUTORIAL_URGENT_SEC = 15;
 
 /** `hint` / 引导脉冲呼吸周期（α 0.5↔1.0，600ms ≈1.67Hz，落 §3.8 ≤3Hz 红线内）。 */
 export const HINT_PULSE_MS = 600;

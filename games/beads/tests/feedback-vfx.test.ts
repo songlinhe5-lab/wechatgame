@@ -325,13 +325,15 @@ describe('T-087 GAP-10 告急脉冲', () => {
             saveKey: 'wxgame.beads.test.t087-danger',
         });
         const base = h.game.snapshot;
-        // Craft two phases of the 1 s loop on an urgent clock (no real 170 s burn):
-        // breathe(0)→lo(0.6), breathe(period/2)→hi(1.0). See tuning DANGER_PULSE_MS.
-        const snapLo: BeadsSnapshot = { ...base, urgent: true, pulseClock: 0 };
-        const snapHi: BeadsSnapshot = { ...base, urgent: true, pulseClock: 500 };
+        // `[WXG-T-1428]` 告急同频：拍包络改 `urgentClockEnvelope` 单一节拍（预警 1000ms 窗内
+        // 活跃 600ms，pulse = sin(πu)，u = phase/600）；计时字 α = 0.6 + 0.4·pulse。
+        // Craft two phases of the loop on an urgent clock (no real 170 s burn):
+        // u=0→lo(0.6), u=0.5(phase 300)→hi(1.0).
+        const snapLo: BeadsSnapshot = { ...base, urgent: true, urgentVisual: true, pulseClock: 0 };
+        const snapHi: BeadsSnapshot = { ...base, urgent: true, urgentVisual: true, pulseClock: 300 };
 
         // `[WXG-T-1261]` 告急锚点随方案 D 迁移：danger 红字退场 ⇒ 计时读数改 `urgentTimerText`
-        // 象牙白（α 包络语义不变：`dangerAlpha` breathe 0.6↔1 @1000ms 仍驱动该字 alpha）。
+        // 象牙白（`[WXG-T-1428]` 改单一节拍 pulse 驱动该字 alpha，0.6↔1 幅度不变）。
         const urgentText = (cmds: readonly DrawCommand[]) =>
             cmds.find(
                 (c): c is Extract<DrawCommand, { kind: 'text' }> =>
@@ -383,10 +385,10 @@ describe('WXG-T-088 D1/E2 可访问性开关消费', () => {
         const danger = (cmds: readonly DrawCommand[]) =>
             textWith(cmds, (t) => t.fill === PLAY_PLAN_D_TOKENS.urgentTimerText);
 
-        const pulsing = danger(renderSnap({ ...base, urgent: true, pulseClock: 0, reduceMotion: false }));
-        const still = danger(renderSnap({ ...base, urgent: true, pulseClock: 0, reduceMotion: true }));
+        const pulsing = danger(renderSnap({ ...base, urgent: true, urgentVisual: true, pulseClock: 0, reduceMotion: false }));
+        const still = danger(renderSnap({ ...base, urgent: true, urgentVisual: true, pulseClock: 0, reduceMotion: true }));
         expect(pulsing).toBeDefined();
-        expect(pulsing!.alpha).toBeCloseTo(0.6, 5); // breathe(0) → lo
+        expect(pulsing!.alpha).toBeCloseTo(0.6, 5); // 单一节拍 u=0 → lo
         expect(still!.alpha).toBeCloseTo(1, 5); // 减弱动效 → 静态红字
     });
 

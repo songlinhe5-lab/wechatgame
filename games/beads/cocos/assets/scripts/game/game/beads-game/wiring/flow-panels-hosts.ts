@@ -33,6 +33,7 @@ import type { GridLayout } from '../../../config/tuning/board-camera';
 import type { RunStatePlay } from '../run-state-play';
 import type { RunStateProgress } from '../run-state-progress';
 import type { RunStateSession } from '../run-state-session';
+import type { TutorialFlagKey } from '../../../systems/tutorial-director';
 
 /** 宿主文件内定义的 `AssistAdHandlers`（⛔ 反引 `beads-game.js` ⇒ 结构等价本地副本）。 */
 interface AssistAdHandlers {
@@ -136,6 +137,8 @@ export interface FlowPanelsWiringTarget {
   _uiTick: number;
   _watchingAd: boolean;
   _zenSavedLevelIndex: number | null;
+  _markTutorialFlag(flag: TutorialFlagKey, value: boolean): void;
+  _tutorialEnabled: boolean;
   calmOfferAvailable: boolean;
   clearTrialBeadStyle(): void;
   setAssist(mode: 'off' | 'bot'): void;
@@ -162,6 +165,8 @@ export function buildRunFlowHost(t: FlowPanelsWiringTarget): RunFlowCoordinatorH
     get clearCoins() { return t._session._clearCoins; },
     get clearDoubled() { return t._progress._clearDoubled; },
     get calmOfferAvailable() { return t.calmOfferAvailable; },
+    get tutorialEnabled() { return t._tutorialEnabled; },
+    markTutorialFlag(flag: TutorialFlagKey, value: boolean) { t._markTutorialFlag(flag, value); },
     get canStartRun() { return t._progress._canStartRun; },
     get onStaminaRefill() { return t._progress._onStaminaRefill; },
     get canWatchStaminaAd() { return t._progress._canWatchStaminaAd; },

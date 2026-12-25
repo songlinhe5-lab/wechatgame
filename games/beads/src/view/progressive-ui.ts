@@ -4,10 +4,13 @@
  * 全部为只读绘制/文案纯函数：零导航、零状态、零新 hex（色值只引 `WOOD_CONTROL_INK` 与
  * `BeadsPalette`）、热路径零不必要分配（预派生色串 / 预分配 shadow 常量）。
  */
-import type { RenderModelBuilder } from '@wxgame/framework';
+import { nineSliceFx, type RenderModelBuilder } from '@wxgame/framework';
 import { DESIGN_H, DESIGN_W } from '../config/tuning/layout.js';
 
 import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
+import { MENU_TEXTURES } from '../config/tuning/menu-textures.js';
+import { menuBitmapReady } from './bitmap-ready.js';
+import { estimateLabelWidth } from './wood-controls.js';
 import { withAlpha } from './palette.js';
 import type { BeadsPalette } from './palette.js';
 import type { Box, ApprenticeStudyView } from './meta-types.js';
@@ -32,10 +35,36 @@ const STILL_SHADOW = withAlpha(WALNUT_INSET, 0.2);
 
 const NOTICE_SHADOW = Object.freeze({ color: WOOD_CONTROL_INK.contentTextShadow, offsetX: 1, offsetY: -1, blur: 2 });
 const STUDY_SHADOW = Object.freeze({ color: WOOD_CONTROL_INK.contentTextShadow, offsetX: 1, offsetY: -1, blur: 2 });
-/** `[WXG-T-1424 · #24 方案 A]` 猫爪通知泡指向尾针：半宽 / 高（设计 px）与模块级 3 点池（零分配）。 */
-const PAW_ARROW_HALF_W = 9;
-const PAW_ARROW_H = 9;
+/** `[WXG-T-1428 · spec §3.2]` 外框猫爪四向通知泡：9-slice（380×128 @2x，inset 40/24 ⇒ 源 80/48）/ 动态宽 / 大尾针。 */
+export type PawBubbleDir = 'up' | 'down' | 'left' | 'right';
+const PAW_BUBBLE_SLICE = nineSliceFx(80, 48);
+const PAW_BUBBLE_H = 64;
+const PAW_BUBBLE_MIN_W = 190;
+const PAW_BUBBLE_MAX_W = 480;
+const PAW_BUBBLE_PAD_X = 44;
+const PAW_BUBBLE_GAP = 8;
+const PAW_BUBBLE_MARGIN = 8;
+const PAW_ARROW_HALF_W = 14;
+const PAW_ARROW_H = 16;
 const _pawArrowPts = new Float32Array(6);
+
+/** 方向推导：左右贴边 ⇒ 横向气泡（尾针指向锚点）；否则按下/上半屏决定在锚上/锚下。 */
+export function pawBubbleDirFor(anchor: Box): PawBubbleDir {
+    const cx = anchor.x + anchor.w / 2;
+    const cy = anchor.y + anchor.h / 2;
+    if (cx < 180) return 'left';
+    if (cx > DESIGN_W - 180) return 'right';
+    return cy < DESIGN_H / 2 ? 'down' : 'up';
+}
+
+/** 降级腿角缘雕刻猫爪浮雕（1 大掌垫 + 3 小指垫；暖金单色）。 */
+function drawPawRelief(builder: RenderModelBuilder, cx: number, cy: number, color: string): void {
+    const ink = withAlpha(color, 0.9);
+    builder.circle(cx, cy - 2, 5.5, { fill: ink });
+    builder.circle(cx - 6, cy + 4.5, 2.3, { fill: ink });
+    builder.circle(cx, cy + 6.5, 2.3, { fill: ink });
+    builder.circle(cx + 6, cy + 4.5, 2.3, { fill: ink });
+}
 
 /** 学徒五阶称号（`ApprenticeRank` 0..4 下标）。 */
 const APPRENTICE_RANK_TITLES = ['见习学徒', '入门学徒', '巧手学徒', '匠心学徒', '出师学徒'] as const;
@@ -75,60 +104,74 @@ export function drawMenuTableStillLifeProps(
 }
 
 /**
- * 回厅全局通知气泡：暗胡桃木胶囊 + 琥珀描边 + 极小纯矢量暖木猫爪印章（1 大掌垫 + 3 小指垫）。
- * 锚定对应入口上方（顶栏位改下方），水平/纵向钳在屏内，不遮挡 CTA。
+ * `[WXG-T-1428 · spec §3.2]` 回厅全局通知泡（外框猫爪浮雕四向泡）：支持 `dir` 四向大尾针，
+ * 接 `MENU_TEXTURES.catPawBubble9s`（缺图回落深胡桃金边 + 左上/右下角缘雕刻猫爪浮雕）；
+ * 撤行内猫爪图标，估宽改 `estimateLabelWidth`，文案居中于气泡几何中心。
  */
 export function drawCatPawSpotlightBubble(
     builder: RenderModelBuilder,
     anchor: Box,
     text: string,
-    palette: BeadsPalette,
+    _palette: BeadsPalette,
     reduceMotion: boolean,
+    dir?: PawBubbleDir,
 ): void {
     if (text === '') return;
-    const font = UI_FONT.cell;
-    const textW = text.length * 22;
-    const pawW = 36;
-    const padX = 16;
-    const w = Math.min(320, Math.max(128, textW + pawW + padX * 2));
-    const h = 56;
-    const margin = 8;
+    const font = UI_FONT.labelBold;
+    const textW = estimateLabelWidth(text, font);
+    const w = Math.min(PAW_BUBBLE_MAX_W, Math.max(PAW_BUBBLE_MIN_W, textW + PAW_BUBBLE_PAD_X * 2));
+    const h = PAW_BUBBLE_H;
+    const arrowDir = dir ?? pawBubbleDirFor(anchor);
     let cx = anchor.x + anchor.w / 2;
-    cx = Math.max(w / 2 + margin, Math.min(DESIGN_W - w / 2 - margin, cx));
-    let y = anchor.y + anchor.h + 8;
-    if (y + h > DESIGN_H - margin) y = anchor.y - h - 8;
-    if (y < margin) y = margin;
+    let cy = anchor.y + anchor.h / 2;
+    if (arrowDir === 'down') cy = anchor.y + anchor.h + PAW_BUBBLE_GAP + h / 2;
+    else if (arrowDir === 'up') cy = anchor.y - PAW_BUBBLE_GAP - h / 2;
+    else if (arrowDir === 'left') cx = anchor.x + anchor.w + PAW_BUBBLE_GAP + w / 2;
+    else cx = anchor.x - PAW_BUBBLE_GAP - w / 2;
+    cx = Math.max(w / 2 + PAW_BUBBLE_MARGIN, Math.min(DESIGN_W - w / 2 - PAW_BUBBLE_MARGIN, cx));
+    cy = Math.max(h / 2 + PAW_BUBBLE_MARGIN, Math.min(DESIGN_H - h / 2 - PAW_BUBBLE_MARGIN, cy));
     const x = cx - w / 2;
-    if (!reduceMotion) {
-        builder.rect(x, y - 3, w, h, { fill: STILL_SHADOW, radius: h / 2 });
-    }
-    builder.rect(x, y, w, h, { fill: WALNUT_INSET, stroke: AMBER_BORDER, lineWidth: 2, radius: h / 2 });
-    // `[WXG-T-1424 · #24 方案 A]` 指向尾针（零全屏遮罩）：气泡在锚上方 ⇒ 底缘下指；翻到锚下方 ⇒ 顶缘上指。
-    const tipX = Math.max(x + h / 2 + 6, Math.min(x + w - h / 2 - 6, anchor.x + anchor.w / 2));
-    if (y > anchor.y) {
-        _pawArrowPts[0] = tipX - PAW_ARROW_HALF_W;
-        _pawArrowPts[1] = y + 1;
-        _pawArrowPts[2] = tipX + PAW_ARROW_HALF_W;
-        _pawArrowPts[3] = y + 1;
-        _pawArrowPts[4] = tipX;
-        _pawArrowPts[5] = y - PAW_ARROW_H;
+    const y = cy - h / 2;
+    // 尾针先于气泡绘制（根部被气泡遮住，接缝无描边线）。
+    const anchorCx = anchor.x + anchor.w / 2;
+    const anchorCy = anchor.y + anchor.h / 2;
+    if (arrowDir === 'down' || arrowDir === 'up') {
+        const tipX = Math.max(x + 24, Math.min(x + w - 24, anchorCx));
+        if (arrowDir === 'down') {
+            _pawArrowPts[0] = tipX - PAW_ARROW_HALF_W; _pawArrowPts[1] = y + 2;
+            _pawArrowPts[2] = tipX + PAW_ARROW_HALF_W; _pawArrowPts[3] = y + 2;
+            _pawArrowPts[4] = tipX; _pawArrowPts[5] = y - PAW_ARROW_H;
+        } else {
+            _pawArrowPts[0] = tipX - PAW_ARROW_HALF_W; _pawArrowPts[1] = y + h - 2;
+            _pawArrowPts[2] = tipX + PAW_ARROW_HALF_W; _pawArrowPts[3] = y + h - 2;
+            _pawArrowPts[4] = tipX; _pawArrowPts[5] = y + h + PAW_ARROW_H;
+        }
     } else {
-        _pawArrowPts[0] = tipX - PAW_ARROW_HALF_W;
-        _pawArrowPts[1] = y + h - 1;
-        _pawArrowPts[2] = tipX + PAW_ARROW_HALF_W;
-        _pawArrowPts[3] = y + h - 1;
-        _pawArrowPts[4] = tipX;
-        _pawArrowPts[5] = y + h + PAW_ARROW_H;
+        const tipY = Math.max(y + 20, Math.min(y + h - 20, anchorCy));
+        if (arrowDir === 'left') {
+            _pawArrowPts[0] = x + 2; _pawArrowPts[1] = tipY - PAW_ARROW_HALF_W;
+            _pawArrowPts[2] = x + 2; _pawArrowPts[3] = tipY + PAW_ARROW_HALF_W;
+            _pawArrowPts[4] = x - PAW_ARROW_H; _pawArrowPts[5] = tipY;
+        } else {
+            _pawArrowPts[0] = x + w - 2; _pawArrowPts[1] = tipY - PAW_ARROW_HALF_W;
+            _pawArrowPts[2] = x + w - 2; _pawArrowPts[3] = tipY + PAW_ARROW_HALF_W;
+            _pawArrowPts[4] = x + w + PAW_ARROW_H; _pawArrowPts[5] = tipY;
+        }
     }
-    builder.polygon(_pawArrowPts, { fill: WALNUT_INSET, stroke: AMBER_BORDER, lineWidth: 2 }, 6);
-    const pawCx = x + padX + 11;
-    const pawCy = y + h / 2;
-    const pawColor = palette.slotBorder;
-    builder.circle(pawCx, pawCy - 2, 6, { fill: pawColor });
-    builder.circle(pawCx - 6.5, pawCy + 5, 2.5, { fill: pawColor });
-    builder.circle(pawCx, pawCy + 7.5, 2.5, { fill: pawColor });
-    builder.circle(pawCx + 6.5, pawCy + 5, 2.5, { fill: pawColor });
-    builder.text(x + padX + pawW + (w - padX * 2 - pawW) / 2, pawCy, text, {
+    builder.polygon(_pawArrowPts, { fill: WALNUT_INSET, stroke: GOLD_ACCENT, lineWidth: 2.5 }, 6);
+    if (!reduceMotion) {
+        builder.rect(x, y - 3, w, h, { fill: STILL_SHADOW, radius: 24 });
+    }
+    if (menuBitmapReady(MENU_TEXTURES.catPawBubble9s)) {
+        builder.blit(MENU_TEXTURES.catPawBubble9s, x, y, w, h, { fx: PAW_BUBBLE_SLICE });
+    } else {
+        // 降级腿：深胡桃内底 + 暖金外框 + 左上/右下角缘雕刻猫爪浮雕（中央文案区纯净）。
+        builder.rect(x, y, w, h, { fill: WALNUT_INSET, stroke: GOLD_ACCENT, lineWidth: 2.5, radius: 24 });
+        builder.rect(x + 22, y + h - 6, w - 44, 2, { fill: withAlpha(GOLD_ACCENT, 0.35), radius: 1 });
+        drawPawRelief(builder, x + 26, y + h - 22, GOLD_ACCENT);
+        drawPawRelief(builder, x + w - 26, y + 22, GOLD_ACCENT);
+    }
+    builder.text(cx, cy, text, {
         fill: CREAM_TEXT,
         font,
         align: 'center',

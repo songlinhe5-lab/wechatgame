@@ -1,10 +1,5 @@
-/**
- * 局内流程协调（协作模块）—— 自 `beads-game.ts` `#region run-flow-actions` 抽出
- * （Wave C5-R2a · WXG-T-1386，pure-refactor）。本模块持有开局 / 重开 / 跳关 / 复活 /
- * 加心 / 翻倍 / 分享 / 托管闸门等流程动作；权威状态仍留宿主，经 `RunFlowCoordinatorHost`
- * 单向注入（getter 惰性回指）。静态门方法（跨章解锁 / 调试入关 / 设置动作）留宿主。
- * 逐行等价搬移：事件与埋点载荷、RNG 消费序、广告回调时序零变化。
- */
+/** 局内流程协调（Wave C5-R2a · WXG-T-1386）：开局 / 重开 / 跳关 / 复活 / 加心 / 翻倍 / 分享 / 托管闸门；
+ * 权威状态留宿主（`RunFlowCoordinatorHost` getter 回指）；事件载荷 / RNG 序 / 广告时序逐行等价。 */
 import { type GameServices } from '@wxgame/framework';
 import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../../config/ad-placements.js';
 import { TRAY_BASE_SLOTS, TRAY_COLS } from '../../config/tuning/board-tray.js';
@@ -27,6 +22,7 @@ import type { ClearCoinGrant } from '../meta-state.js';
 import type { BeadsEvents, ReplayCommandArgs, ReplayCommandType } from '../beads-game-types.js';
 import type { BeadsPhase, GameMode } from '../state.js';
 import type { ToastTone } from '../../view/toast-view.js';
+import type { TutorialFlagKey } from '../../systems/tutorial-director.js';
 
 /** 在飞激励广告种类（与宿主 `_adKind` 联合同形；⛔ 不反向引宿主类型）。 */
 export type FlowAdKind = 'revive' | 'staminaRefill' | 'trayExpand' | 'double-coins' | 'bot-assist' | 'powerup';
@@ -43,6 +39,9 @@ export interface RunFlowCoordinatorHost {
   readonly assist: 'off' | 'bot'; readonly assistAdHandlers: AssistAdShape | null;
   readonly clearCoins: ClearCoinGrant | null; readonly clearDoubled: boolean;
   readonly calmOfferAvailable: boolean;
+  /** `[WXG-T-1428]` Layer A 强引导是否启用（直接 `new BeadsGame` 单测为假 ⇒ 首免门与标记零影响）。 */
+  readonly tutorialEnabled?: boolean;
+  markTutorialFlag?(flag: TutorialFlagKey, value: boolean): void;
   readonly canStartRun?: () => boolean; readonly onStaminaRefill?: () => void;
   readonly canWatchStaminaAd?: () => boolean; readonly canWatchDoubleCoinAd?: () => boolean;
   readonly onDoubleClearCoins?: (extraCoins: number) => boolean;
@@ -80,7 +79,13 @@ export class RunFlowCoordinator {
   expandTray(animate = true): boolean {
     if (this._host.mode === 'zen') return false; // [WXG-T-1189] 禅意锁 12 槽（Q2=A 双保险 API 腿）
     const prevRows = Math.ceil(this._host.tray.capacity / TRAY_COLS);
+    const firstTier = this._host.tray.capacity === TRAY_BASE_SLOTS;
     if (!this._host.tray.expand()) return false;
+    // `[WXG-T-1428 · spec §3.1]` 首档首次限免：记「已使用首免」+「教程扩槽已完成」两枚持久化布尔（幂等）。
+    if (firstTier && this._host.tutorialEnabled === true) {
+      this._host.markTutorialFlag?.('trayExpandFirstFreeUsed', true);
+      this._host.markTutorialFlag?.('tutorialTrayExpandDone', true);
+    }
     // `[WXG-T-1294 · spec §3.3]` 抽屉展开：非恢复直调且非 reduceMotion 时起播 220ms 展开
     //（`CrashSnapshotIO.apply()` 走 `tray.expand()` 旧路径，不触发动画）。
     if (animate && !this._host.settings.values.reduceMotion) this._host.fx.armTrayExpand(prevRows);
@@ -90,13 +95,8 @@ export class RunFlowCoordinator {
   }
 
   /**
-   * `btn_expand` 的完整语义（§3.4 v1.83）：本关内**每升一档看一次激励视频**，
-   * 顶档（48）后按钮消失 ⇒ 本方法不再可达。
-   *
-   * 降级口径（用户 2026-12-15 令「广告不能用时点击限免按钮直接开 24 槽，时间不动」）：
-   * 无广告位宿主下首档 12 → 24 由 `btn_expand` 限免直开（不拉广告、不改计时）；
-   * 24 → 48 仍按广告位门控。广告失败/跳过仍不发奖。
-   * @returns 是否受理（顶档 / 已在飞广告 / 非 playing ⇒ false，按钮侧应已不可见）。
+   * `btn_expand` 完整语义（§3.4 v1.83）：每升一档看一次激励视频（24→48）；首档 12→24 在无广告位或
+   * Scene 3 首免未用时直开（不拉广告、不改计时）；广告失败/跳过不发奖。
    */
   requestTrayExpand(): boolean {
     if (this._host.mode === 'zen') return false; // [WXG-T-1189] 禅意零广告扩槽（Q2=A）
@@ -107,6 +107,15 @@ export class RunFlowCoordinator {
     // 试玩全开模式（debugAllowed && debugPlaytest）下点击扩容直接升档，方便无广告位时实测 12/24/48 槽。
     const debugAllowed = services.env?.debugAllowed ?? true;
     if (debugAllowed && this._host.debugPlaytest) {
+      return this.expandTray();
+    }
+    // `[WXG-T-1428 · spec §3.1]` Scene 3 首次限免门：`!trayExpandFirstFreeUsed` 时无论是否挂着
+    // 激励广告位，均强制直显「首次限免」并跳过广告直触扩槽（首档 12 → 24）。
+    if (
+      this._host.tutorialEnabled === true
+      && this._host.tray.capacity === TRAY_BASE_SLOTS
+      && !this._host.fx.tutorial.trayExpandFirstFreeUsed
+    ) {
       return this.expandTray();
     }
     if (!isPlacementAdUsable(services, BEADS_AD_PLACEMENTS.trayExpand)) {
@@ -140,15 +149,8 @@ export class RunFlowCoordinator {
 
 
   /**
-   * Retry after game over: normal → same level fresh; sprint → new run.
-   * `[WXG-T-226]` 也作结算面板「重玩」腿（phase `level-clear` 入口，用户 2026-12-02 裁 A：
-   * 同走 `_gateRunStart` 再扣 1 心）。
-   *
-   * **§3.5/§3.7 v2.23（从容一局，WXG-T-1270）**：`calmMode = true` 且 `calmOfferAvailable`
-   * （同普通关连败 ≥ `CALM_MODE_FAIL_STREAK`）⇒ 以从容一局重启（本局 1★ 时钟 ×1.20、
-   * 星级硬封顶 1★）。未达资格**静默退回普通局**（⛔ 外部不可强开）；普通局 / 换关一律
-   * `_calmMode = false`。0 心走广告加心续体路径时从容意图保留：gate 回调透传 `calmMode`，
-   * 续体重放仍经 `calmMode && calmOfferAvailable` 重验。
+   * 重开本关（`game-over` / `level-clear` 入口；普通局经 `gateRunStart` 扣 1 心）。
+   * `calmMode && calmOfferAvailable` ⇒ 从容一局（1★ 时钟 ×1.20、星级封顶 1★）；未见资格静默退回普通局。
    */
   /**
    * `[WXG-T-1294 · spec §3.3]` 进关亚麻卷帘轻转场起播（`reduceMotion` 跳过；供 `BeadsShell`
@@ -203,15 +205,8 @@ export class RunFlowCoordinator {
   }
 
   /**
-   * `[WXG-T-452]` 回主菜单的**完整**弃局腿：弃局标 + **先收面板链**。
-   *
-   * 只置弃局标不够 —— `showMenu()` 切完 nav 栈后 `play.phase` 仍 `'paused'`，而
-   * `buildRenderModel` 每帧 `syncPhase(play.phase)` 按「paused ⇒ pause 面板」做幂等对账，
-   * 会把暂停面板**重新压回菜单栈顶** ⇒ 主菜单上残留暂停弹窗（真机 2026-10-27 实拍）。
-   *
-   * `reset('playing')` 复用 `playing.onEnter` 的面板关闭腿（`_panel.close()` /
-   * `game:resumed` / `PANEL_OUT` 音效，与「继续」同口径，不另写第二份关闭序）；
-   * 回菜单后 `play.update` 不跑 ⇒ 玩法冻结；下次 `goToLevel` 照常 `reset('playing')` 装配新局。
+   * `[WXG-T-452]` 回主菜单完整弃局腿：弃局标 + `reset('playing')` 先收面板链（防 `syncPhase` 把暂停面板压回栈顶）；
+   * 回菜单后 `play.update` 不跑；下次 `goToLevel` 照常 `reset('playing')` 装配新局。
    */
   exitToMenu(): void {
     // [WXG-T-1191] 回主菜单 = 离局 ⇒ 单局试用回退（§3.4.1；仅已进过本局的试用受扰）。

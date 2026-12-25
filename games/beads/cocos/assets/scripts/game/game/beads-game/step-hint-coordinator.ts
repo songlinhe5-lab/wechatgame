@@ -17,6 +17,7 @@ import type { BeadGrid } from '../../entities/grid';
 import type { Tray } from '../../entities/tray';
 import { hitBuyConfirm } from '../../systems/buy-confirm-panel';
 import { pickActiveLocateTarget, pickBestNextHint, pickIdleHints, type IdleHintPick, type LocateTarget } from '../../systems/idle-hint';
+import type { TutorialFlagKey, TutorialFlags } from '../../systems/tutorial-director';
 import { canTriggerErrorHint, isVoidTapBeyondGuardBand, type RunFlowModifiers } from '../../systems/flow-modifiers';
 import type { InRunGuideName } from '../../systems/progressive-unlock';
 import type { ApprenticeRank } from '../../systems/apprentice-track';
@@ -60,30 +61,35 @@ export interface StepHintCoordinatorHost {
   // 跨协调器（board-interaction 域）腿（⛔ 同级互引，一律经宿主回调）。
   selectTraySlot(slot: number, soft?: boolean): boolean; selectBoardBead(row: number, col: number, soft?: boolean): boolean;
   retrieveSelectedGroup(): boolean; triggerTrayFullAlert(): void; focusLocateCellIfZoomedOut(row: number, col: number): void;
+  // `[WXG-T-1428 · spec §3.1]` Layer A 强引导接线（可选：缺省 ⇒ 整层关闭，独立单测零受扰）。
+  readonly tutorialEnabled?: boolean; readonly replaySandbox?: boolean; readonly level1ClearedBefore?: boolean;
+  readonly hudDy?: number; readonly safeTop?: number; readonly capsuleBottom?: number; readonly hourglassSlotEnabled?: boolean;
+  readTutorialFlags?(): TutorialFlags; markTutorialFlag?(flag: TutorialFlagKey, value: boolean): void; completeOnboarding?(): void;
 }
 
 /** 步进/提示协调器。方法序与拆分前 `#region step-loops-hints` 逐字一致。 */
 export class StepHintCoordinator {
   constructor(private readonly _host: StepHintCoordinatorHost) {}
 
+  /** `[WXG-T-1428 · spec §3.1]` Layer A 强引导是否活跃（层关闭 ⇒ false）。 */
+  private _tutorialActive(): boolean {
+    return this._host.tutorialEnabled === true && this._host.fx.tutorial.active;
+  }
+
   /** One PLAYING frame: combo window → countdown (input is read in `update()`). The feed segment is dead (v2.0). */
   _stepPlaying(dt: number): void {
-    // 输入段已在 `update()` 头部落下（相位无关，WXG-T-100 / BD-34）。此守卫保留
-    // 原语义——「读输入后若已离开 PLAYING（放置/阶段完成可在输入段内切相位：
-    // cleared-priority / C8 stage-first）⇒ 本帧不再跑供料 / 连击窗 / 倒计时」。
-    // 上提后该语义由**调用点**结构性地保证：`InputRouter.readFrame()` 若切走相位，
-    // `machine.update()` 会直接派发新相位的 `onUpdate` ⇒ 本函数根本不会被调用。
-    // 保留显式守卫作为该语义的锚点，并防未来新增调用点（如直接从别处驱动）时静默破约。
+    // 守卫保留「读输入后若已离开 PLAYING ⇒ 本帧不再跑连击窗 / 倒计时」语义锚点（WXG-T-100 / BD-34）。
     if (this._host.phase !== 'playing') return;
+
+    // `[WXG-T-1428 · spec §3.1]` Layer A 强引导逐帧（触发裁决 / 步进 / 落档）；层关闭时单标量早退。
+    this._host.fx.tutorial.stepRun(dt, this._host);
 
     // EP15-S3：有效对局时间轴（不含暂停 / 后台）。录像 `step` 的唯一时基；
     // 命令在输入段（本函数之前）落 stamp ⇒ 与重演「注事件 → 步进」同序。
     this._host.playingMs += Math.max(0, dt) * 1000;
 
-    // `[WXG-T-1356 · spec §2.4-2]` 冻结腿（标量零分配）：I-3 沙漏冻结从主钟占秒
-    // 并累加 `_freezeTotalSec`（保命不判负；结算双补偿真源 = Σ 占秒，逐帧拆分保
-    // 同真实总耗时局输入恒等）；I-5 演出短冻结只停连击衰减与倒计时显示
-    //（⛔ 不停主钟、⛔ 不进 `_freezeTotalSec` ⇒ 无需判星补偿）。
+    // `[WXG-T-1356]` I-3 沙漏冻结从主钟占秒并入 `_freezeTotalSec`（结算双补偿）；
+    // I-5 演出短冻结只停连击衰减与显示（⛔ 不停主钟、⛔ 不进 `_freezeTotalSec`）。
     const stepDt = Math.max(0, dt);
     let clockDt = stepDt;
     // `[WXG-T-1356 · T-Fix-02]` 冻结腿与主钟腿同闸 `_clockArmed`（首次有效操作前不推进
@@ -103,6 +109,14 @@ export class StepHintCoordinator {
       const castHeld = Math.min(stepDt, this._host.castFreezeRemainingSec);
       this._host.castFreezeRemainingSec -= castHeld;
       comboDt = stepDt - castHeld;
+    }
+    // `[WXG-T-1428 · spec §3.1]` Layer A 活跃期冻表：主钟与连击窗停走，占秒计入 `_freezeTotalSec`
+    //（结算用时/判星双补偿），且不触发告急红晕（下方告急腿 + 投影侧同步抑红）。
+    // 仅主钟本当走表时（已起跑且非禅意）才补偿；无沙漏重叠时 `clockDt` 即本帧主钟剩余。
+    if (this._tutorialActive()) {
+      if (this._host.clockArmed && this._host.mode !== 'zen') this._host.freezeTotalSec += clockDt;
+      clockDt = 0;
+      comboDt = 0;
     }
 
     // Combo window (sprint only): placement already reset the window this
@@ -129,9 +143,10 @@ export class StepHintCoordinator {
     // 10, 20)：进入 `remaining <= T_vis`、退出 `remaining > T_vis + 2` ⇒ 加时跳档不闪烁）。
     // 标量比较零分配；BGM 退让/收官音阶联动腿归 SubTask 3.2。
     if (this._host.phase === 'playing') {
-      if (this._host.mode === 'zen') {
-        // `[T-Fix-02 · spec §3.4/§3.5]` 禅意局无倒计时（永不误入告急档）⇒ 闩锁与 BGM 退让恒关，
+      if (this._host.mode === 'zen' || this._tutorialActive()) {
+        // `[T-Fix-02 · spec §3.4/§3.5]` 禅意局无倒计时（永不误入告急档）⇒ 闩锁 与 BGM 退让恒关，
         // ⛔ 读 `_timer.remaining` 进迟滞判据（会污染 `hint_triggered.urgent`）。
+        // `[WXG-T-1428]` Layer A 活跃期同样不触发告急红晕（告急视觉闩锁归 false）。
         this._host.urgentVisual = false;
         this._host.settings.setBgmDuck(false);
       } else {
@@ -160,13 +175,7 @@ export class StepHintCoordinator {
       }
     }
 
-    // ⛔ 供料段（v2.0 定时供料关停，WXG-T-136 / 用户 2026-09-16 裁定案 A）：
-    // 错位珠是珠子唯一供给，托盘为纯解谜缓冲（tray-spawner v2.0 §2.2 全节作废、
-    // core-loop §2.2.2「供料段恒空」）⇒ PLAYING 心跳里本段**恒空**。`tray:spawned`
-    // 与 `tray:full` 随之零发射（systems-index v1.22 §4 作废标注）。死路径保留：
-    // `Spawner` 类 / `Tray.spawnInto` / `giveTrayBead()` 调试钩子与快照字段不动，
-    // 供料复活（需走 tray-spawner §6 变更 + 主理人确认）时恢复本段即可。
-    // S6 `noteSpawned` 镜像（§2.4）同步失去主循环喂入口，仅为死路径/快照恢复保留。
+    // ⛔ 供料段（v2.0 定时供料关停，WXG-T-136）：`Spawner` / `Tray.spawnInto` / `giveTrayBead` 仅调试留用。
 
     // `[WXG-T-1081]` 首次有效操作前**不推进时钟**（用户令）。未起跑时连 `timer:tick` 都不发，
     // 避免 HUD 出现「秒数在跳但没动棋子」的错觉。
@@ -182,14 +191,8 @@ export class StepHintCoordinator {
   }
 
   /**
-   * `[WXG-T-1173]` 闲置提示时钟步进（spec §3.2；只在 playing 被调）。
-   * 选中（含智能续选）⇒ 全清回本局 `modifiers.idleDelayMs` 档；飞行/扫光/烫熨/首关引导 ⇒ 冻结不归零；
-   * 锁存期不再累加；越阈值帧调一次 `pickIdleHints` 并锁存（⛔ 平移不重跑）。
-   * `[WXG-T-1205 · spec §3.6]` 选中态新增防卡壳兜底（单次定位脉冲，不推镜头/
-   * 不发声）；无选中残局少量错位珠首轮加速。
-   * `[WXG-T-1349 · spec §3.1/§3.6]` 三项阈值与残局判据一律改读本局心流修饰器（钳位后生效）；
-   * 残局口径统一 = 盘面错位 + 托盘持豆；**废除 20s 退避**（点空只并色避开，不再改档）。
-   * `[WXG-T-1319 修订]` 取消两级渐强：默认档到点直接出强档蓝环（α 0.85）。
+   * `[WXG-T-1173]` 闲置提示时钟步进（仅 playing）：选中/飞行/引导期冻结，越阈帧 `pickIdleHints` 锁存；
+   * `[WXG-T-1205/1349/1319]` 选中态防卡壳单次脉冲，阈值读心流修饰器、到点直接强档蓝环（废 20s 退避）。
    */
   _stepIdleHint(dt: number): void {
     if (this._host.boardSelected !== null || this._host.tray.selectedSlot >= 0) {
@@ -268,10 +271,8 @@ export class StepHintCoordinator {
   }
 
   /**
-   * `[WXG-T-1205 · T-Fix-02 · spec §3.6]` 选中停顿态复位：成功落子 / 取回 / 直填 ⇒
-   * 计时与单次旗归零——同色残余锚保留（键不变）时也**重新计时**，防「刚落子 0.3s
-   * 误弹脉冲」与「已触发过一次 ⇒ 残余组永久失去 4.5s 兜底」。
-   * `resetKey` = 换关 / 离开 playing ⇒ 连选中键一并清（下个新锚必走「新操作」腿）。
+   * `[WXG-T-1205 · T-Fix-02]` 选中停顿态复位：成功落子 / 取回 / 直填 ⇒ 计时与单次旗归零（残余锚同键重计）；
+   * `resetKey` = 换关 / 离开 playing ⇒ 连选中键一并清。
    */
   _resetSelectedIdle(resetKey = false): void {
     this._host.selectedIdleMs = 0;
@@ -283,10 +284,8 @@ export class StepHintCoordinator {
   }
 
   /**
-   * `[WXG-T-1173]` 盘面格 / 托盘点击后的分档（spec §3.3；只认这两类落点，
-   * 全景 / 箭头 / 顶栏 / 平移不进）。点后有选中 ⇒ 全清回默认档；没选中 ⇒
-   * 本轮颜色并入避开位图（锁存在时才并；读环后再清）。
-   * `[WXG-T-1349 · spec §3.6]` **废除 20s 退避**：下一轮仍走本局 `idleDelayMs` 档。
+   * `[WXG-T-1173/1349]` 盘面格 / 托盘点击分档：有选中 ⇒ 全清回默认档；无选中 ⇒ 本轮颜色并入避开位图
+   *（废 20s 退避，下一轮仍走本局 `idleDelayMs` 档）。
    */
   _settleIdleTap(): void {
     // `[WXG-T-1349 · spec §3.4/§3.6]` 有效落点操作 ⇒ 清定位驻留段；`定心印` 开局提示首点即撤。
@@ -308,9 +307,8 @@ export class StepHintCoordinator {
   }
 
   /**
-   * `[WXG-T-1349 · spec §3.4/§3.5/§3.6]` 定位脉冲唯一出口：登记表现（三源分级 + 目标类型）
-   * 并广播 `hint_triggered` 埋点（扁平基元字段经 `AnalyticsFeature` 透传）。
-   * `source` 1=主动寻珠 2=兜底/轻提示 3=智能续选；`kind` 1=空格 2=挡路豆 3=错位珠。
+   * `[WXG-T-1349]` 定位脉冲唯一出口（登记表现 + `hint_triggered` 埋点）；
+   * `source` 1=主动 2=兜底 3=续选；`kind` 1=空格 2=挡路豆 3=错位珠。
    */
   _armLocateHint(
     row: number,
@@ -347,9 +345,8 @@ export class StepHintCoordinator {
   }
 
   /**
-   * `[WXG-T-1349 · spec §3.6]` 选中态错色拒填计数：连 `ERROR_HINT_WRONG_STREAK` 次 ⇒ 当场
-   * 轻环 1 个同色最近空格（0 空格标挡路豆；挡路且满槽无路 ⇒ 绕行指托盘可直清组）。
-   * ⛔ 不推镜头、不发声、零状态写（废 20s 退避后的直给轻提示）。
+   * `[WXG-T-1349]` 选中态错色拒填计数：连 `ERROR_HINT_WRONG_STREAK` 次 ⇒ 轻环同色最近空格/挡路豆绕行；
+   * ⛔ 不推镜头、不发声、零状态写。
    */
   _noteWrongTap(): void {
     this._host.blindStreak = 0;
@@ -386,10 +383,7 @@ export class StepHintCoordinator {
     this._hintBestNext(2);
   }
 
-  /**
-   * `[WXG-T-1349 · spec §3.6]` 无选中态盲点计数：连 `ERROR_HINT_BLIND_STREAK` 次点已就位珠 /
-   * 无锚空格 ⇒ 当场轻亮 1 颗可动错位珠（计数互相互斥：错色拒填腿清盲点计数）。
-   */
+  /** `[WXG-T-1349]` 无选中态盲点计数：连 `ERROR_HINT_BLIND_STREAK` 次 ⇒ 轻亮 1 颗可动错位珠。 */
   _noteBlindTap(): void {
     this._host.wrongStreak = 0;
     this._host.blindStreak += 1;
@@ -411,10 +405,7 @@ export class StepHintCoordinator {
     this._lightMisplaced(2);
   }
 
-  /**
-   * `[WXG-T-1349 · spec §3.6]` 轻亮 1 颗**可动**错位珠（盲点计数腿 / S12 `定心印` 开局腿）：
-   * 只用 `pickBestNextHint` 的盘面提案；托盘提案与无盘面提案一律静默（⛔ 轻提示不代软选、不抢锚）。
-   */
+  /** `[WXG-T-1349]` 轻亮 1 颗可动错位珠（盲点 / S12 开局腿）：托盘/无盘面提案静默（⛔ 不代软选）。 */
   _lightMisplaced(source: 2 | 3): void {
     const bandCx = DESIGN_W / 2;
     const bandCy = (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2;
@@ -424,9 +415,7 @@ export class StepHintCoordinator {
   }
 
   /**
-   * `[WXG-T-1349 · spec §3.6]` 全局最优下一步（满槽绕行 / 主动寻珠 ② 档共用出口）：
-   * 盘面提案 ⇒ 轻亮可动错位珠（`source=1` 才软选该珠，兜底腿 ⛔ 不抢锚）；
-   * 托盘提案 ⇒ 先软选组首槽（不计动作 / 不进录像）再指该色空格（挡路豆不代指）。
+   * `[WXG-T-1349]` 全局最优下一步：盘面提案轻亮（仅 `source=1` 软选）；托盘提案软选组首槽后指该色空格。
    */
   _hintBestNext(source: 1 | 2 | 3, originX = 0, originY = 0): boolean {
     const bandCx = DESIGN_W / 2;
@@ -457,11 +446,7 @@ export class StepHintCoordinator {
     return true;
   }
 
-  /**
-   * `[WXG-T-1349 · spec §3.6]` 点 `PUZZLE_BAND` 内 `void` 空白底面 ⇒ **静默取消选中**：
-   * 旧锚按当前抬起量起 `DESELECT_DROP_MS`（110ms）缓落，零事件 / 零音效 / 零动作计量。
-   * @returns false = 无锚（本次不算有效操作，调用方续走既有口径）
-   */
+  /** `[WXG-T-1349]` 点 `PUZZLE_BAND` 内 `void` 底面 ⇒ 静默取消选中（110ms 缓落，零事件/音效/计量）。 */
   _cancelSelectionOnVoid(tapX?: number, tapY?: number): boolean {
     // `[WXG-T-1351 · spec §2.5 Delta-2]` 收到坐标时先校验异形边缘保护带：带内静默吸收、绝不误卸锚珠。
     // `[T-Fix-05]` 带内命中直接安全吸收（含无锚：不计盲点、不播错音）。
@@ -519,6 +504,9 @@ export class StepHintCoordinator {
 
   _routeTap(x: number, y: number): void {
     this._host.consumedTap = false;
+    // `[WXG-T-1428 · spec §3.1]` Layer A 强引导：遮罩外点击（暗区连点计数）/ 跳过 / 步 1 任意点先行拦截；
+    // 挖洞内点击放行给正常路由执行真实动作。
+    if (this._tutorialActive() && this._host.fx.tutorial.routeTap(x, y, this._host)) return;
     // `[WXG-T-1116]` 调试面板 = 恒置顶层 UI（`UI_DEBUG_SCOPE` 容器画在一切路由之上）：
     // tap 最前判定，命中即切换展开并吞掉——不漏给榜面 / 购买弹窗 / HUD / 棋盘。
     if (this._host.tapDebugPanel(x, y)) {

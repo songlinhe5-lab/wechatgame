@@ -1,0 +1,385 @@
+/**
+ * `[WXG-T-1428 · spec §3.1 / §6]` Layer A 强引导导演（`TutorialDirector`）聚焦单测：
+ * - 纯状态机：优先级 / 同局互斥 / 模式屏蔽 / 场景 1 步 1 `1000ms` 自动推进 / 暗区连点脉冲 / 4 旗标镜像；
+ * - `LEVELS[0]` 不变式：连片同色错位簇（count ≥ 2）与交换环（步骤 3→5→6 目标链可解析）；
+ * - 真实宿主接线：默认（无 tutorial 回调）= 整层关闭；启用后场景 1 触发 / 冻表 / 跳过落档；
+ *   场景 3 首次限免无视广告位直开 + 两枚布尔落档。
+ *
+ * 纪律（K-152 / K-051）：断言按系统规则与不变量写，⛔ 把本版夹具快照当不变量。
+ */
+import { describe, expect, it } from 'vitest';
+import { LEVELS, validateBeadsLevel } from '../src/config/levels.js';
+import { TUTORIAL_MISS_PULSE_MS, TUTORIAL_STEP1_AUTO_MS, TUTORIAL_URGENT_SEC } from '../src/config/tuning/motion-hint.js';
+import { BeadGrid } from '../src/entities/grid.js';
+import { applyMisplacedToGrid } from '../src/game/misplaced-assembler.js';
+import { findScene1EmptyOfColor, findScene1MisplacedCluster, type Scene1TargetResult } from '../src/systems/onboarding.js';
+import { NO_TUTORIAL_FLAGS, TUTORIAL_SCENE1_STEP, TUTORIAL_SKIP_RECT, TutorialDirector, type TutorialFlagKey, type TutorialFlags, type TutorialTriggerConditions } from '../src/systems/tutorial-director.js';
+import { createBeadsHarness, simpleTestLevel } from './helpers.js';
+import type { TutorialDirector as Director } from '../src/systems/tutorial-director.js';
+
+// ────────────────────────────────────────────────────────── 纯状态机基建 ──
+
+function conds(over: Partial<TutorialTriggerConditions> = {}): TutorialTriggerConditions {
+  return {
+    mode: 'normal', replaySandbox: false, assistActive: false,
+    onboardDone: false, levelIndex: 0, level1ClearedBefore: false,
+    trayNearlyFull: false, trayExpandable: false, stuck: false,
+    castablePowerups: 0, remainingSec: 60, hourglassCount: 0,
+    ...over,
+  };
+}
+
+/** 后续三场（scene3 / scene4 / scene4b）同时满足的条件集：用于验证优先级顺序。 */
+const ALL_SCENES = conds({
+  trayNearlyFull: true, trayExpandable: true, stuck: true,
+  castablePowerups: 1, remainingSec: TUTORIAL_URGENT_SEC, hourglassCount: 1,
+});
+
+// ────────────────────────────────────────────────────────── 纯状态机 ──
+
+describe('WXG-T-1428 · TutorialDirector 优先级与互斥', () => {
+  it('优先级：scene1 > scene3 > scene4 > scene4b（逐旗标遮蔽后依次降档）', () => {
+    const d = new TutorialDirector();
+    d.syncFlags(false, false, false, false);
+    expect(d.resolveTrigger(ALL_SCENES)).toBe('scene1_opening');
+
+    d.syncFlags(false, false, false, false);
+    expect(d.resolveTrigger(conds({ ...ALL_SCENES, onboardDone: true }))).toBe('scene3_tray_expand');
+
+    // 首免/扩槽落档 ⇒ 降档到 scene4。
+    d.syncFlags(true, true, false, false);
+    expect(d.resolveTrigger(conds({ ...ALL_SCENES, onboardDone: true }))).toBe('scene4_stuck_powerup');
+
+    // 道具落档 ⇒ 降档到 scene4b（剩余 ≤ 15s 且持有沙漏）。
+    d.syncFlags(true, true, true, false);
+    expect(d.resolveTrigger(conds({ ...ALL_SCENES, onboardDone: true }))).toBe('scene4b_urgent_hourglass');
+
+    // 四旗全落 ⇒ 不再触发任何强引导。
+    d.syncFlags(true, true, true, true);
+    expect(d.resolveTrigger(conds({ ...ALL_SCENES, onboardDone: true }))).toBe('');
+  });
+
+  it('模式屏蔽：zen / replaySandbox / assistActive 零强引导', () => {
+    const d = new TutorialDirector();
+    d.syncFlags(false, false, false, false);
+    expect(d.resolveTrigger(conds({ mode: 'zen' }))).toBe('');
+    expect(d.resolveTrigger(conds({ replaySandbox: true }))).toBe('');
+    expect(d.resolveTrigger(conds({ assistActive: true }))).toBe('');
+    // sprint / daily 合法（仅 zen 屏蔽）。
+    expect(d.resolveTrigger(conds({ mode: 'sprint' }))).toBe('scene1_opening');
+    expect(d.resolveTrigger(conds({ mode: 'daily' }))).toBe('scene1_opening');
+  });
+
+  it('已通关第 1 关重玩跳过 scene1_opening', () => {
+    const d = new TutorialDirector();
+    d.syncFlags(false, false, false, false);
+    expect(d.resolveTrigger(conds({ level1ClearedBefore: true }))).toBe('');
+    expect(d.resolveTrigger(conds({ level1ClearedBefore: true, levelIndex: 1 }))).toBe('');
+  });
+
+  it('同局最多 1 次强引导；complete 后同局不再触发；resetRun 后回位且旗标镜像保留', () => {
+    const d = new TutorialDirector();
+    d.setFlag('tutorialPowerupDone', true);
+    expect(d.tryTrigger(conds())).toBe('scene1_opening');
+    expect(d.active).toBe(true);
+    expect(d.triggeredThisRun).toBe(true);
+    // 同局第二个条件命中 ⇒ 被互斥吞掉。
+    expect(d.resolveTrigger(conds({ onboardDone: true, trayNearlyFull: true, trayExpandable: true }))).toBe('');
+    expect(d.complete()).toBe(true);
+    expect(d.active).toBe(false);
+    expect(d.resolveTrigger(conds({ onboardDone: true, trayNearlyFull: true, trayExpandable: true }))).toBe('');
+    // 新小局：场景态归位，但持久化旗标镜像保留。
+    d.resetRun();
+    expect(d.triggeredThisRun).toBe(false);
+    expect(d.tutorialPowerupDone).toBe(true);
+    expect(d.resolveTrigger(conds({ onboardDone: true, trayNearlyFull: true, trayExpandable: true }))).toBe('scene3_tray_expand');
+  });
+});
+
+describe('WXG-T-1428 · TutorialDirector 场景 1 步进与暗区连点', () => {
+  it('步 1 经 TUTORIAL_STEP1_AUTO_MS 自动推进到步 2', () => {
+    const d = new TutorialDirector();
+    d.tryTrigger(conds());
+    expect(d.step).toBe(TUTORIAL_SCENE1_STEP.CLOCK);
+    d.tick(TUTORIAL_STEP1_AUTO_MS - 1);
+    expect(d.step).toBe(TUTORIAL_SCENE1_STEP.CLOCK);
+    d.tick(1);
+    expect(d.step).toBe(TUTORIAL_SCENE1_STEP.LOCATE_HINT);
+    // 步 2 起不再自动推进。
+    d.tick(TUTORIAL_STEP1_AUTO_MS * 3);
+    expect(d.step).toBe(TUTORIAL_SCENE1_STEP.LOCATE_HINT);
+  });
+
+  it('步 1 任意点击跳过进步 2；advance 仅匹配 fromStep 才生效', () => {
+    const d = new TutorialDirector();
+    d.tryTrigger(conds());
+    expect(d.advance(TUTORIAL_SCENE1_STEP.LOCATE_HINT, TUTORIAL_SCENE1_STEP.MISPLACED_GROUP)).toBe(false);
+    expect(d.skipClockStep()).toBe(true);
+    expect(d.step).toBe(TUTORIAL_SCENE1_STEP.LOCATE_HINT);
+    expect(d.advanceScene1(TUTORIAL_SCENE1_STEP.LOCATE_HINT)).toBe(true);
+    expect(d.step).toBe(TUTORIAL_SCENE1_STEP.MISPLACED_GROUP);
+  });
+
+  it('暗区连点：第 1 次无脉冲，第 2 次起脉冲高亮并按 TUTORIAL_MISS_PULSE_MS 衰减归零', () => {
+    const d = new TutorialDirector();
+    d.tryTrigger(conds());
+    expect(d.noteMissTap()).toBe(false);
+    expect(d.missPulseProgress).toBe(0);
+    expect(d.noteMissTap()).toBe(true);
+    expect(d.missPulseProgress).toBe(0);
+    d.tick(TUTORIAL_MISS_PULSE_MS / 2);
+    expect(d.missPulseProgress).toBeGreaterThan(0);
+    expect(d.missPulseProgress).toBeLessThan(1);
+    d.tick(TUTORIAL_MISS_PULSE_MS);
+    expect(d.missPulseProgress).toBe(0);
+    // clearMissTaps 清计数：再点 1 次不脉冲。
+    d.noteMissTap();
+    d.clearMissTaps();
+    expect(d.noteMissTap()).toBe(false);
+  });
+
+  it('旗标镜像：syncFlags / setFlag 与 needsFlagSync 生命周期', () => {
+    const d = new TutorialDirector();
+    expect(d.needsFlagSync).toBe(true);
+    d.syncFlags(false, false, true, false);
+    expect(d.needsFlagSync).toBe(false);
+    expect(d.trayExpandFirstFreeUsed).toBe(false);
+    expect(d.tutorialTrayExpandDone).toBe(false);
+    expect(d.tutorialPowerupDone).toBe(true);
+    expect(d.tutorialHourglassDone).toBe(false);
+    const keys: TutorialFlagKey[] = [
+      'trayExpandFirstFreeUsed',
+      'tutorialTrayExpandDone',
+      'tutorialPowerupDone',
+      'tutorialHourglassDone',
+    ];
+    for (const k of keys) d.setFlag(k, true);
+    expect(d.trayExpandFirstFreeUsed && d.tutorialTrayExpandDone && d.tutorialPowerupDone && d.tutorialHourglassDone).toBe(true);
+    d.resetRun();
+    expect(d.needsFlagSync).toBe(true);
+    expect(d.tutorialTrayExpandDone).toBe(true);
+  });
+
+  it('场景 4B 门：仅 0 < remaining ≤ 15 且持有沙漏才触发', () => {
+    const d = new TutorialDirector();
+    d.syncFlags(true, true, true, false);
+    const base = conds({ onboardDone: true, hourglassCount: 1, remainingSec: TUTORIAL_URGENT_SEC + 1 });
+    expect(d.resolveTrigger(base)).toBe('');
+    base.remainingSec = TUTORIAL_URGENT_SEC;
+    expect(d.resolveTrigger(base)).toBe('scene4b_urgent_hourglass');
+    base.remainingSec = 0;
+    expect(d.resolveTrigger(base)).toBe('');
+    base.remainingSec = 5;
+    base.hourglassCount = 0;
+    expect(d.resolveTrigger(base)).toBe('');
+  });
+});
+
+// ────────────────────────────────────────────────────────── LEVELS[0] 不变式 ──
+
+describe('WXG-T-1428 · LEVELS[0] 连片簇与交换环不变式', () => {
+  it('LEVELS[0] 合法且含连片同色错位簇（count ≥ 2）与对应交换环目标链', () => {
+    const lv0 = LEVELS[0]!;
+    expect(validateBeadsLevel(lv0)).toEqual([]);
+
+    const grid = new BeadGrid(lv0.pattern);
+    applyMisplacedToGrid(grid, lv0.pattern, lv0.swaps, lv0.misplaced);
+
+    // 步 3：连片同色错位簇（4-邻接，≥2 颗）。
+    const out: Scene1TargetResult = { row: -1, col: -1, colorIdx: -1 };
+    expect(findScene1MisplacedCluster(grid, 0, out)).toBe(true);
+    expect(out.colorIdx).toBeGreaterThan(0);
+    // 簇至少 2 颗：簇首有一颗 4-邻接同珠色错位邻格。
+    const seedCell = grid.cell(out.row, out.col)!;
+    expect(seedCell.beadColorIdx).toBe(out.colorIdx);
+    expect(seedCell.colorIdx).not.toBe(out.colorIdx);
+    const adj = [[out.row - 1, out.col], [out.row + 1, out.col], [out.row, out.col - 1], [out.row, out.col + 1]];
+    const hasPartner = adj.some(([r, c]) => {
+      const n = grid.cell(r!, c!);
+      return !!n && !n.void && n.state === 'filled' && n.beadColorIdx === out.colorIdx && n.colorIdx !== out.colorIdx;
+    });
+    expect(hasPartner).toBe(true);
+
+    // 交换环：簇格底色 X 在盘面另有「珠色 = X」的连片错位簇（步 5），且该 X 洞在簇格腾空后可被解析（步 6 目标色）。
+    const baseX = seedCell.colorIdx;
+    const out5: Scene1TargetResult = { row: -1, col: -1, colorIdx: -1 };
+    expect(findScene1MisplacedCluster(grid, baseX, out5)).toBe(true);
+    expect(out5.colorIdx).toBe(baseX);
+    // 步 6：空盘里底色 X 的空格可被 `findScene1EmptyOfColor` 解析（腾空簇格后同一判据）。
+    const emptyGrid = new BeadGrid(lv0.pattern);
+    const out6: Scene1TargetResult = { row: -1, col: -1, colorIdx: -1 };
+    expect(findScene1EmptyOfColor(emptyGrid, baseX, out6)).toBe(true);
+    expect(out6.colorIdx).toBe(baseX);
+    expect(emptyGrid.cell(out6.row, out6.col)!.colorIdx).toBe(baseX);
+  });
+});
+
+// ────────────────────────────────────────────────────────── 宿主接线（真实 LEVELS/首关） ──
+
+interface TutorialPatch {
+  readonly flags: TutorialFlags;
+  readonly writes: { flag: TutorialFlagKey; value: boolean }[];
+}
+
+/** 测试专用：开启 Layer A（等价 shell 注入 `getTutorialFlags` / `onTutorialFlag`）+ 同步 4 旗标镜像。 */
+function enableTutorial(h: ReturnType<typeof createBeadsHarness>, initial: Partial<TutorialFlags> = {}): TutorialPatch {
+  const flags: TutorialFlags = { ...NO_TUTORIAL_FLAGS, ...initial };
+  const writes: { flag: TutorialFlagKey; value: boolean }[] = [];
+  const g = h.game as unknown as {
+    _tutorialEnabled: boolean;
+    _getTutorialFlags: () => TutorialFlags;
+    _onTutorialFlag: (flag: TutorialFlagKey, value: boolean) => void;
+    _fx: { tutorial: Director };
+  };
+  g._tutorialEnabled = true;
+  g._getTutorialFlags = () => flags;
+  g._onTutorialFlag = (flag, value) => {
+    writes.push({ flag, value });
+    (flags as unknown as Record<string, boolean>)[flag] = value;
+  };
+  g._fx.tutorial.resetRun();
+  g._fx.tutorial.syncFlags(
+    flags.trayExpandFirstFreeUsed,
+    flags.tutorialTrayExpandDone,
+    flags.tutorialPowerupDone,
+    flags.tutorialHourglassDone,
+  );
+  return { flags, writes };
+}
+
+describe('WXG-T-1428 · 宿主接线：场景 1 触发 / 冻表 / 暗区连点 / 跳过落档', () => {
+  it('默认（无 tutorial 回调）整层关闭：旧软引导照常，tutorialScene 恒空', () => {
+    const h = createBeadsHarness({ levels: LEVELS, saveKey: 'wxgame.beads.test.t1428-off' });
+    h.advance(1 / 60);
+    const s = h.game.snapshot;
+    expect(s.tutorialScene).toBe('');
+    expect(s.onboarding).toBe(true); // 旧 3 步软引导不受影响
+  });
+
+  it('启用后：首帧触发 scene1 步 1、主钟冻表、1000ms 自动进步 2、暗区连点脉冲、跳过落档 onboarded', () => {
+    const key = 'wxgame.beads.test.t1428-s1';
+    const h = createBeadsHarness({ levels: LEVELS, saveKey: key });
+    enableTutorial(h);
+    h.advance(1 / 60);
+    let s = h.game.snapshot;
+    expect(s.tutorialScene).toBe('scene1_opening');
+    expect(s.tutorialStep).toBe(TUTORIAL_SCENE1_STEP.CLOCK);
+    expect(s.tutorialHoleW).toBeGreaterThan(0);
+    expect(s.tutorialHoleH).toBeGreaterThan(0);
+    expect(s.onboarding).toBe(false); // Layer A 活跃期旧软引导让位
+
+    // 冻表：步 1 停 0.5s 主钟不走。
+    const rem0 = h.game.remaining;
+    h.advance(0.5);
+    expect(h.game.remaining).toBe(rem0);
+    s = h.game.snapshot;
+    expect(s.tutorialStep).toBe(TUTORIAL_SCENE1_STEP.CLOCK);
+
+    // 跨过 1000ms 自动推进到步 2（寻珠钮挖洞）。
+    h.advance(0.6);
+    s = h.game.snapshot;
+    expect(s.tutorialStep).toBe(TUTORIAL_SCENE1_STEP.LOCATE_HINT);
+    expect(h.game.remaining).toBe(rem0);
+    expect(s.tutorialHoleW).toBeGreaterThan(0);
+
+    // 步 2 点寻珠钮（挖洞内）⇒ 推进到步 3（不触发真实寻珠/软选）。
+    h.game.tapDesign(s.tutorialHoleX + s.tutorialHoleW / 2, s.tutorialHoleY + s.tutorialHoleH / 2);
+    s = h.game.snapshot;
+    expect(s.tutorialStep).toBe(TUTORIAL_SCENE1_STEP.MISPLACED_GROUP);
+
+    // 暗区连点 ≥2 次 ⇒ 挖洞框脉冲高亮（tutorialPulse > 0）。
+    const missX = s.tutorialHoleX > 375 ? 20 : 730;
+    const missY = s.tutorialHoleY > 650 ? 20 : 1300;
+    h.game.tapDesign(missX, missY);
+    expect(h.game.snapshot.tutorialPulse).toBe(0);
+    h.game.tapDesign(missX, missY);
+    h.advance(1 / 60);
+    expect(h.game.snapshot.tutorialPulse).toBeGreaterThan(0);
+
+    // 右上角轻「跳过」⇒ 整场结束、时钟起跑、onboarded 落档（中途未写档）。
+    const skipCx = TUTORIAL_SKIP_RECT.x + TUTORIAL_SKIP_RECT.w / 2;
+    const skipCy = TUTORIAL_SKIP_RECT.y + TUTORIAL_SKIP_RECT.h / 2;
+    h.game.tapDesign(skipCx, skipCy);
+    s = h.game.snapshot;
+    expect(s.tutorialScene).toBe('');
+    expect(JSON.parse(String(h.storage.get(key)))['onboarded']).toBe(true);
+    expect(h.game.remaining).toBe(rem0); // 跳过当帧仍未走表
+    // 跳过即起跑：再走 0.2s 主钟开始计时；同局不再重触发。
+    h.advance(0.2);
+    expect(h.game.remaining).toBeLessThan(rem0);
+    expect(h.game.snapshot.tutorialScene).toBe('');
+  });
+
+  it('场景 1 七步闭环：步 3→4→5→6 真实动作推进，步 7 落豆结束后才完成并落档 onboarded', () => {
+    const key = 'wxgame.beads.test.t1428-s1-full';
+    const h = createBeadsHarness({ levels: LEVELS, saveKey: key, armClock: false });
+    enableTutorial(h);
+    h.advance(1 / 60);
+    const rem0 = h.game.remaining;
+    // 步 1 自动推进到步 2。
+    h.advance(TUTORIAL_STEP1_AUTO_MS / 1000 + 0.05);
+    let s = h.game.snapshot;
+    expect(s.tutorialStep).toBe(TUTORIAL_SCENE1_STEP.LOCATE_HINT);
+    // 步 2 点寻珠钮 → 步 3。
+    h.game.tapDesign(s.tutorialHoleX + s.tutorialHoleW / 2, s.tutorialHoleY + s.tutorialHoleH / 2);
+    h.advance(1 / 60);
+    s = h.game.snapshot;
+    expect(s.tutorialStep).toBe(TUTORIAL_SCENE1_STEP.MISPLACED_GROUP);
+    // 步 3 点连片错位簇 → 拿起；步 4 点底槽空槽 → 落入托盘。
+    h.game.tapDesign(s.tutorialHoleX + s.tutorialHoleW / 2, s.tutorialHoleY + s.tutorialHoleH / 2);
+    h.advance(1 / 60);
+    s = h.game.snapshot;
+    expect(s.tutorialStep).toBe(TUTORIAL_SCENE1_STEP.TRAY_SLOT);
+    h.game.tapDesign(s.tutorialHoleX + s.tutorialHoleW / 2, s.tutorialHoleY + s.tutorialHoleH / 2);
+    h.advance(1 / 60);
+    s = h.game.snapshot;
+    expect(s.tutorialStep).toBe(TUTORIAL_SCENE1_STEP.SAME_COLOR_GROUP);
+    // 步 5 点交换环同色簇 → 拿起；步 6 点刚腾出的同色空位 → 一口气直填归位。
+    h.game.tapDesign(s.tutorialHoleX + s.tutorialHoleW / 2, s.tutorialHoleY + s.tutorialHoleH / 2);
+    h.advance(1 / 60);
+    s = h.game.snapshot;
+    expect(s.tutorialStep).toBe(TUTORIAL_SCENE1_STEP.VACATED_CELL);
+    h.game.tapDesign(s.tutorialHoleX + s.tutorialHoleW / 2, s.tutorialHoleY + s.tutorialHoleH / 2);
+    h.advance(1 / 60);
+    s = h.game.snapshot;
+    expect(s.tutorialStep).toBe(TUTORIAL_SCENE1_STEP.LANDING_WAIT);
+    expect(s.tutorialHoleW).toBe(0); // 步 7 撤遮罩（无挖洞）
+    expect(h.game.remaining).toBe(rem0); // 落豆动画期间仍冻表
+    // 步 7：等落豆动画完全结束才开表并落档。
+    h.advance(1.2);
+    s = h.game.snapshot;
+    expect(s.tutorialScene).toBe('');
+    expect(JSON.parse(String(h.storage.get(key)))['onboarded']).toBe(true);
+    expect(h.game.remaining).toBeLessThan(rem0); // 完成后正式开表
+  });
+});
+
+describe('WXG-T-1428 · 宿主接线：场景 3 首次限免门与旗标落档', () => {
+  it('启用且首免未用 ⇒ 无视广告位直显首次限免并直开 24 槽 + 两枚布尔落档', () => {
+    const h = createBeadsHarness({ levels: [simpleTestLevel()], saveKey: 'wxgame.beads.test.t1428-s3' });
+    const tut = enableTutorial(h);
+    expect(h.game.snapshot.trayExpandFree).toBe(true);
+    const before = h.game.tray.capacity;
+    expect(h.game.requestTrayExpand()).toBe(true);
+    expect(h.game.tray.capacity).toBeGreaterThan(before);
+    expect(tut.flags.trayExpandFirstFreeUsed).toBe(true);
+    expect(tut.flags.tutorialTrayExpandDone).toBe(true);
+    expect(tut.writes.map((w) => w.flag)).toContain('trayExpandFirstFreeUsed');
+    expect(tut.writes.map((w) => w.flag)).toContain('tutorialTrayExpandDone');
+    expect(h.game.snapshot.trayExpandFree).toBe(false); // 已升档不再显示首免
+  });
+
+  it('未启用（默认）走原广告路径不直开；已用首免的档不再限免', () => {
+    const plain = createBeadsHarness({ levels: [simpleTestLevel()], saveKey: 'wxgame.beads.test.t1428-s3b' });
+    const cap0 = plain.game.tray.capacity;
+    plain.game.requestTrayExpand();
+    expect(plain.game.tray.capacity).toBe(cap0);
+
+    const used = createBeadsHarness({ levels: [simpleTestLevel()], saveKey: 'wxgame.beads.test.t1428-s3c' });
+    enableTutorial(used, { trayExpandFirstFreeUsed: true, tutorialTrayExpandDone: true });
+    expect(used.game.snapshot.trayExpandFree).toBe(false);
+    const cap1 = used.game.tray.capacity;
+    used.game.requestTrayExpand();
+    expect(used.game.tray.capacity).toBe(cap1);
+  });
+});

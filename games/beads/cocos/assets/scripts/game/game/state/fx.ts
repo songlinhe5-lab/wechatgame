@@ -158,6 +158,11 @@ export interface FxSnapshotFields {
   timeFlyProgress: number[];
   /** `[WXG-T-1291]` 倒计时胶囊弹跳 0..1。 */
   timerBounceProgress: number;
+  /** `[WXG-T-1428]` Scene 5 落钟强化：kind(1 心流奖励/2 连击加时) / 累加秒 / 轻标进度 / 金闪进度（0 = 无）。 */
+  timerBonusKind: number;
+  timerBonusSeconds: number;
+  timerBonusProgress: number;
+  timerFlashProgress: number;
   /** `[WXG-T-1294]` 进关卷帘进度 0..1。 */
   curtainProgress: number;
   /** `[WXG-T-1294]` 取消选中缓落单槽（`kind` 0/1/2；行列/槽位 `-1`）。 */
@@ -295,6 +300,10 @@ export function createFxShard(): FxSnapshotFields {
     timeFlyCols: new Array<number>(TIME_FLY_POOL_MAX).fill(-1),
     timeFlyProgress: new Array<number>(TIME_FLY_POOL_MAX).fill(0),
     timerBounceProgress: 0,
+    timerBonusKind: 0,
+    timerBonusSeconds: 0,
+    timerBonusProgress: 0,
+    timerFlashProgress: 0,
     // 进关卷帘 / 取消选中缓落 / 托盘抽屉展开（初始中性）。
     curtainProgress: 0,
     deselectDropKind: 0,

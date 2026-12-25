@@ -8,6 +8,7 @@ import type { BeadsPhase, GameMode } from '../../state';
 import type { BeadsEvents, ReplayCommandArgs, ReplayCommandType } from '../../beads-game-types';
 import type { BoardAnchor, BoardTapRouter } from '../board-tap-router';
 import type { InRunGuideName } from '../../../systems/progressive-unlock';
+import type { TutorialFlagKey, TutorialFlags } from '../../../systems/tutorial-director';
 import type { BoardInteractionCoordinator, BoardInteractionCoordinatorHost } from '../board-interaction-coordinator';
 import type { StepHintCoordinator, StepHintCoordinatorHost } from '../step-hint-coordinator';
 import type { ApprenticeRank } from '../../../systems/apprentice-track';
@@ -67,6 +68,13 @@ export interface BoardStepWiringTarget {
   _freezeThawWarned: boolean;
   _freezeTotalSec: number;
   _fx: FeedbackFx;
+  _getTutorialFlags: () => TutorialFlags;
+  _markTutorialFlag(flag: TutorialFlagKey, value: boolean): void;
+  _tutorialEnabled: boolean;
+  _hudDy(): number;
+  _capsuleBottom: number;
+  _safeTop: number;
+  _starsByLevel: number[];
   _grid: BeadGrid;
   _hitGridCell(x: number, y: number): { row: number; col: number } | null;
   _hourglassInventoryCount: number;
@@ -242,6 +250,17 @@ export function buildStepHintHost(t: BoardStepWiringTarget, opts: { onboardingEn
     get onboardingEnabled() { return opts.onboardingEnabled(); },
     get panelHit() { return t._session._panelHit; },
     get onboardDone() { return t._progress._onboardDone; },
+    // `[WXG-T-1428 · spec §3.1]` Layer A 强引导接线（读档 / 落档 / 几何 / 退场落盘）。
+    get tutorialEnabled() { return t._tutorialEnabled; },
+    get replaySandbox() { return t._progress._replaySandbox; },
+    get level1ClearedBefore() { return (t._starsByLevel[0] ?? 0) > 0; },
+    get hudDy() { return t._hudDy(); },
+    get safeTop() { return t._safeTop; },
+    get capsuleBottom() { return t._capsuleBottom; },
+    get hourglassSlotEnabled() { return t._play._hourglassSlotEnabled; },
+    readTutorialFlags() { return t._getTutorialFlags(); },
+    markTutorialFlag(flag: TutorialFlagKey, value: boolean) { t._markTutorialFlag(flag, value); },
+    completeOnboarding() { t._boardInteraction._completeOnboarding(); },
     get boardSelected() { return t._play._boardSelected; }, set boardSelected(v: BoardAnchor | null) { t._play._boardSelected = v; },
     get idleHintCount() { return t._play._idleHintCount; }, set idleHintCount(v: number) { t._play._idleHintCount = v; },
     get idleMs() { return t._play._idleMs; }, set idleMs(v: number) { t._play._idleMs = v; },

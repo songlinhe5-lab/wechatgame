@@ -490,8 +490,9 @@ describe('WXG-T-1206 · spec §6-5：目标收拢定位脉冲', () => {
         expect(a, 'p=0.25 恰一枚收拢环').toHaveLength(1);
         expect(b).toHaveLength(1);
         expect(b[0]!.r, '半径单调收拢（ease-out）').toBeLessThan(a[0]!.r);
-        expect(a[0]!.stroke, 'α = 0.9·sin(πp)（单峰非往复）').toBe(
-            withAlpha(DEFAULT_PALETTE.hintBlue, 0.9 * Math.sin(0.25 * Math.PI)),
+        // `[WXG-T-1428]` source=0 并入三层夹心收拢环 ⇒ hintBlue 主环 α = sin(πp)（单峰非往复，旧 0.9 系数撤）。
+        expect(a[0]!.stroke, 'α = sin(πp)（单峰非往复）').toBe(
+            withAlpha(DEFAULT_PALETTE.hintBlue, Math.sin(0.25 * Math.PI)),
         );
         // 零文字新增：脉冲帧与静态帧 text 命令数一致。
         const texts = (m: RenderModel): number => m.commands.filter((c) => c.kind === 'text').length;
@@ -510,7 +511,7 @@ describe('WXG-T-1206 · spec §6-5：目标收拢定位脉冲', () => {
         const b = at(render(pulseSnap(game, { reduceMotion: true, locatePulseProgress: 0.75 })));
         expect(a).toHaveLength(1);
         expect(b[0]).toEqual(a[0]); // 静态环逐字段一致
-        expect(a[0]!.stroke).toBe(withAlpha(DEFAULT_PALETTE.hintBlue, 0.9));
+        expect(a[0]!.stroke).toBe(withAlpha(DEFAULT_PALETTE.hintBlue, 1));
     });
 
     it('③ 带外目标与常态 0 ⇒ 0 枚定位环图元', () => {

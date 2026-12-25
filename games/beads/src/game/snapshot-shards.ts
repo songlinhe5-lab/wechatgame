@@ -71,6 +71,8 @@ export const PLAY_SHARD_FIELDS = [
     // `[WXG-T-1291 · spec §3.4]` 普通关心流四阶连击只读投影（真源 = `BeadsGame` ⇒ play 片）。
     'flowComboStreak', 'flowComboTier', 'flowComboMultiplier', 'flowComboWindowRatio',
     'onboarding', 'onboardingStep', 'hintRow', 'hintCol', 'guideSlot',
+    // `[WXG-T-1428 · spec §3.1]` Layer A 强引导（真源 = FeedbackFx.tutorial 导演单实例 ⇒ play 片）。
+    'tutorialScene', 'tutorialStep', 'tutorialHoleX', 'tutorialHoleY', 'tutorialHoleW', 'tutorialHoleH', 'tutorialPulse',
     // 契约内嵌的只读 tuning 引用（各片共用，投影 ⛔ 不重写，仅构造期注入）。
     'tuning',
 ] as const;
@@ -179,6 +181,8 @@ export const FX_SHARD_FIELDS = [
     'comboToastPoints',
     'timeFlyCount', 'timeFlySeconds', 'timeFlyReason', 'timeFlyRows', 'timeFlyCols', 'timeFlyProgress',
     'timerBounceProgress',
+    // `[WXG-T-1428 · spec §3.2]` Scene 5 落钟强化（`FeedbackFx` 计时写出 ⇒ 特效片；默认 0 零漂移）。
+    'timerBonusKind', 'timerBonusSeconds', 'timerBonusProgress', 'timerFlashProgress',
     'comboPulseProgress', 'comboPulseTier', 'comboPulseRow', 'comboPulseCol',
     // `[WXG-T-1424 · #18]` 心流连击胶囊暴击弹跳 + 粒子进度（`FeedbackFx` 计时写出 ⇒ 特效片）。
     'flowComboCritProgress',

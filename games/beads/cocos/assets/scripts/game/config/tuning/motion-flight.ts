@@ -110,7 +110,7 @@ export const LOCATE_ACTIVE_FIREFLY_MAX_MS = 320;
 export const LOCATE_ACTIVE_CUTOUT_START_MS = 120;
 export const LOCATE_ACTIVE_CUTOUT_END_MS = 780;
 /** 抠窗边长倍率（× 格径）与暗罩峰值 alpha。 */
-export const LOCATE_CUTOUT_SCALE = 1.35;
+export const LOCATE_CUTOUT_SCALE = 1.30;
 export const LOCATE_CUTOUT_MAX_ALPHA = 0.15;
 /** 主动寻珠夹心环收拢结束 / 驻留锁框起始（ms）。 */
 export const LOCATE_ACTIVE_HOLD_START_MS = 780;

@@ -215,30 +215,27 @@ export function locatePulseScreenRadius(gridCell: number, progress: number): num
   return rStart + (rEnd - rStart) * eased;
 }
 
-/** 告急闹钟两段递进包络出参。 */
+/** `[WXG-T-1428]` 告急闹钟单一节拍包络出参：背板静止（scale 恒 1），`pulse` 驱动同频红晕/声波弧。 */
 export interface UrgentClockState {
   readonly scale: number;
   readonly angleRad: number;
   readonly tintSprint: boolean;
+  readonly pulse: number;
 }
 
 type MutableUrgentClockState = { -readonly [K in keyof UrgentClockState]: UrgentClockState[K] };
-const _urgentClock: MutableUrgentClockState = { scale: 1, angleRad: 0, tintSprint: false };
+const _urgentClock: MutableUrgentClockState = { scale: 1, angleRad: 0, tintSprint: false, pulse: 0 };
 
-const URGENT_BEAT_PERIOD_MS = 1000;
-const URGENT_BEAT_ACTIVE_MS = 300;
-const URGENT_WARN_SCALE_PEAK = 1.1;
+const URGENT_WARN_PERIOD_MS = 1000;
+const URGENT_SPRINT_PERIOD_MS = 600;
+const URGENT_BEAT_ACTIVE_RATIO = 0.6;
 const URGENT_WARN_ANGLE_RAD = (6 * Math.PI) / 180;
-const URGENT_SPRINT_SCALE_PEAK = 1.14;
 const URGENT_SPRINT_ANGLE_RAD = (10 * Math.PI) / 180;
 
 /**
- * U1 告急闹钟两段递进包络（`spec §3.2`）：
- * - `!urgentVisual` ⇒ 恒等（`scale=1, angleRad=0, tintSprint=false`）；
- * - `reduceMotion` ⇒ 静态退化（`scale=1, angleRad=0, tintSprint=urgentSprint`）；
- * - 正常：每秒单拍（拍内 300ms 单峰 `0→1→0` 停稳 700ms）；预警段 `1.10× / ±6°`，
- *   冲刺段（`urgentSprint` 或 `remaining <= URGENT_SPRINT_S`）`1.14× / ±10°` + `tintSprint=true`。
- * 返回模块级复用出参（热路径零分配）⇒ 调用方须立即消费，⛔ 保存引用跨帧比较。
+ * `[WXG-T-1428 · spec §3.3]` 告急闹钟同频包络：背板木牌静止（`scale` 恒 1），预警周期 1000ms /
+ * 冲刺周期 600ms，单一节拍包络同步驱动闹铃急摇（`angleRad`）与红晕/声波弧（`pulse`）。
+ * `!urgentVisual` 恒等；`reduceMotion` 静态（angle 0 / pulse 1 / tintSprint）。
  */
 export function urgentClockEnvelope(
   remaining: number,
@@ -248,33 +245,33 @@ export function urgentClockEnvelope(
   reduceMotion: boolean,
 ): UrgentClockState {
   const sprint = urgentSprint || (Number.isFinite(remaining) && remaining <= URGENT_SPRINT_S);
+  _urgentClock.scale = 1;
   if (!urgentVisual) {
-    _urgentClock.scale = 1;
     _urgentClock.angleRad = 0;
     _urgentClock.tintSprint = false;
+    _urgentClock.pulse = 0;
     return _urgentClock;
   }
   if (reduceMotion) {
-    _urgentClock.scale = 1;
     _urgentClock.angleRad = 0;
     _urgentClock.tintSprint = sprint;
+    _urgentClock.pulse = 1;
     return _urgentClock;
   }
   const clock = Number.isFinite(pulseClock) ? pulseClock : 0;
-  const phase = ((clock % URGENT_BEAT_PERIOD_MS) + URGENT_BEAT_PERIOD_MS) % URGENT_BEAT_PERIOD_MS;
-  if (phase >= URGENT_BEAT_ACTIVE_MS) {
-    _urgentClock.scale = 1;
+  const period = sprint ? URGENT_SPRINT_PERIOD_MS : URGENT_WARN_PERIOD_MS;
+  const phase = ((clock % period) + period) % period;
+  const activeMs = period * URGENT_BEAT_ACTIVE_RATIO;
+  if (phase >= activeMs) {
     _urgentClock.angleRad = 0;
     _urgentClock.tintSprint = sprint;
+    _urgentClock.pulse = 0;
     return _urgentClock;
   }
-  const u = phase / URGENT_BEAT_ACTIVE_MS; // 0..1
-  const hump = Math.sin(Math.PI * u); // 0 → 1 → 0（停稳）
-  const swing = Math.sin(2 * Math.PI * u); // 0 → +1 → 0 → -1 → 0（± 双向）
-  const peakScale = sprint ? URGENT_SPRINT_SCALE_PEAK : URGENT_WARN_SCALE_PEAK;
+  const u = phase / activeMs;
   const peakAngle = sprint ? URGENT_SPRINT_ANGLE_RAD : URGENT_WARN_ANGLE_RAD;
-  _urgentClock.scale = 1 + (peakScale - 1) * hump;
-  _urgentClock.angleRad = peakAngle * swing;
+  _urgentClock.angleRad = peakAngle * Math.sin(2 * Math.PI * u);
+  _urgentClock.pulse = Math.sin(Math.PI * u);
   _urgentClock.tintSprint = sprint;
   return _urgentClock;
 }

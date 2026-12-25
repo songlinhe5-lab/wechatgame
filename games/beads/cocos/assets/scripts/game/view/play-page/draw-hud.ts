@@ -12,7 +12,6 @@ import { TIMER_CAPSULE, TIMER_CAPSULE_SHADOW_DY, UI_CONTAINER } from '../../conf
 import { MENU_PLACEMENT, MENU_TOPBAR_ICON_D } from '../../config/tuning/menu-showcase';
 import { MENU_TEXTURES } from '../../config/tuning/menu-textures';
 import { TIMER_BOUNCE_SCALE_MAX } from '../../config/tuning/motion-flight';
-import { DANGER_PULSE_MS } from '../../config/tuning/motion-hint';
 import { ASSIST_BADGE } from '../../config/tuning/replay-ui';
 
 import type { BeadsSnapshot } from '../../game/state';
@@ -40,6 +39,7 @@ import {
     breathe,
     drawFlowComboCapsule,
     drawGear,
+    drawTimerBonusLabel,
     hudTimerCy,
     PLAN_D_BRASS_RIVET,
     PLAN_D_URGENT_GLOW,
@@ -218,11 +218,6 @@ export function drawZoomControls(
 // #region hud HUD 绘制
 // ───────────────────────────────────────────────────────────────────── HUD
 
-/** GAP-10 告急 α 脉冲：0.6↔1.0 @1000ms；D1 减弱动效 → 静态红字（α=1）。 */
-function dangerAlpha(clock: number, reduce: boolean): number {
-    return reduce ? 1 : breathe(clock, DANGER_PULSE_MS, 0.6, 1);
-}
-
 // [WXG-T-1206] 旧 `trayDotAlpha`（0.55↔0.95 @1200ms 呼吸）已删：托盘微光点反转回**常态静态**
 // （`TRAY_DOT_ALPHA_STATIC` 固定档，零闪烁；告警期强化另走 `trayFullAlertProgress` 包络）。
 
@@ -317,26 +312,22 @@ export function drawHud(
     const gearCy = DESIGN_H + snap.hudDy - MENU_PLACEMENT.safeGap - TOUCH_MIN / 2;
     const timerCy = hudTimerCy(snap);
 
-    // `[WXG-T-1291 · spec §3.5-1]` 飞钟到点倒计时胶囊居中弹跳：progress 为 0 / reduceMotion
-    // ⇒ bs === 1，后续所有几何与旧式逐字节一致（静态 play 金样零漂移）。
     const bs = timerBounceScale(snap.timerBounceProgress, snap.reduceMotion);
-    // `[WXG-T-1350 · U1]` 告急闹钟两段递进包络（!urgentVisual ⇒ 恒等 ⇒ 静态帧零漂移）：
-    // 预警 1.10×/±6°、冲刺 1.14×/±10° + 数字暖红；模型无 rotate ⇒ `angleRad` 驱动指针旋转 + 胶囊轻摆。
+    // `[WXG-T-1428]` 告急同频：背板静止（ts = bs，无摇摆/缩放），单一节拍包络驱动图标急摇与红晕。
     const m2Frozen = snap.hourglassFreezeRemainingSec > 0;
-    let uScale = 1;
     let uAngle = 0;
+    let uPulse = snap.urgentVisual ? 0 : 0.75;
     let uTintSprint = false;
     if (!m2Frozen && snap.urgentVisual) {
         const env = urgentClockEnvelope(snap.remaining, true, snap.urgentSprint, snap.pulseClock, snap.reduceMotion);
-        uScale = env.scale;
         uAngle = env.angleRad;
+        uPulse = env.pulse;
         uTintSprint = env.tintSprint;
     }
-    const ts = bs * uScale;
-    const swayX = uAngle !== 0 ? Math.sin(uAngle) * 6 : 0;
+    const ts = bs;
     const capW = TIMER_CAPSULE.w * ts;
     const capH = TIMER_CAPSULE.h * ts;
-    const capLeft = DESIGN_W / 2 - capW / 2 + swayX;
+    const capLeft = DESIGN_W / 2 - capW / 2;
     const capBottom = timerCy - capH / 2;
     const capRadius = TIMER_CAPSULE.radius * ts;
     if (bs > 1) {
@@ -374,7 +365,7 @@ export function drawHud(
             baseline: 'middle',
         });
     } else {
-        const a = snap.urgent ? dangerAlpha(snap.pulseClock, snap.reduceMotion) : 1;
+        const a = snap.urgent ? (snap.reduceMotion ? 1 : 0.6 + 0.4 * uPulse) : 1;
         const timerTex = snap.urgent ? MENU_TEXTURES.hudTimerUrgent : MENU_TEXTURES.hudTimerWood;
         if (snap.urgent) {
             // 告急态：外圈珊瑚红警示光晕（back: true 沉到木牌位图之下，不盖住木牌）
@@ -412,13 +403,13 @@ export function drawHud(
             ? WOOD_CONTROL_INK.dangerText
             : snap.urgent
                 ? PLAN_D_URGENT_TIMER_TEXT
-                : WOOD_CONTROL_INK.confirmText;
-        const icx = capLeft + 44 * ts;
+                : snap.timerFlashProgress > 0
+                    ? WOOD_CONTROL_INK.goldAccent
+                    : WOOD_CONTROL_INK.confirmText;
+        const icx = capLeft + 44 * ts + uAngle * 36;
         const iconFill = withAlpha(PLAN_D_CLOCK_ICON_FILL, a);
         const iconStroke = withAlpha(WOOD_CONTROL_INK.confirmTextShadow, a);
         const iconR = 13 * ts;
-        // 时钟矢量放在独立容器内，确保容器 Graphics 排在木牌位图（BlitLayerUI）之上。
-        // `[WXG-T-1350 · U1]` 告急摇晃：模型无 rotate ⇒ 指针端点绕钟心按 `uAngle` 旋转（±6°/±10°）。
         const cosA = uAngle !== 0 ? Math.cos(uAngle) : 1;
         const sinA = uAngle !== 0 ? Math.sin(uAngle) : 0;
         const minLen = iconR * 0.55;
@@ -427,6 +418,16 @@ export function drawHud(
         builder.circle(icx, timerCy, iconR, { fill: iconFill, stroke: iconStroke, lineWidth: 2.5 });
         builder.line(icx, timerCy, icx - sinA * minLen, timerCy + cosA * minLen, iconStroke, 3);
         builder.line(icx, timerCy, icx + cosA * hourLen, timerCy + sinA * hourLen, iconStroke, 3);
+        if (snap.urgent && !m2Frozen) {
+            const waveA = snap.reduceMotion ? 1 : uPulse;
+            const waveInk = withAlpha(PLAN_D_URGENT_TIMER_TEXT, waveA);
+            const wx = icx + iconR + 5;
+            for (let k = 0; k < 2; k++) {
+                const wr = 6 + k * 5;
+                builder.line(wx + k * 3, timerCy - wr * 0.7, wx + 4 + k * 3, timerCy, waveInk, 2);
+                builder.line(wx + 4 + k * 3, timerCy, wx + k * 3, timerCy + wr * 0.7, waveInk, 2);
+            }
+        }
         if (m2Frozen) {
             // `[WXG-T-1361 · M2 / T-Fix-01]` 冻结态移入 `hudClock` 容器内，防真机 `BlitLayerUI`（`hudTimerWood`）遮挡。
             builder.rect(capLeft, capBottom, capW, capH, {
@@ -454,7 +455,7 @@ export function drawHud(
         }
         builder.endContainer();
 
-        builder.text(DESIGN_W / 2 + swayX + 20 * ts, timerCy, formatTime(snap.remaining), {
+        builder.text(DESIGN_W / 2 + 20 * ts, timerCy, formatTime(snap.remaining), {
             fill: timerColor,
             font: UI_FONT.stat,
             align: 'center',
@@ -469,7 +470,6 @@ export function drawHud(
         });
     }
 
-    // 左上角设置按钮：优先复用主界面同源圆木底 + 设置图标，缺图腿绘暖木圆底 + 齿轮
     const circleTex = MENU_TEXTURES.btnCircle;
     const iconTex = MENU_TEXTURES.iconSettings;
     if (menuBitmapReady(circleTex)) {
@@ -490,9 +490,6 @@ export function drawHud(
         drawGear(builder, gearCx, gearCy, palette);
     }
 
-    // 闹钟面板下方镂空展示关标（`[WXG-T-1254]` 用户令）：「第X-X关 大关名 小关名」
-    // （X = 大关序号 / 大关内序号；大关名 = `ARCS[].title`，投影层算好走 snapshot ⇒ 视图 ⛔ 查表）。
-    // 无大关归属（dev 导入关 / 测试关）⇒ 回退全局序「第X/Y关」。
     const levelBase =
         snap.mode === 'sprint'
             ? `STAGE ${snap.stageIndex + 1}`
@@ -547,8 +544,8 @@ export function drawHud(
         }
     }
 
-    // `[WXG-T-1291 · spec §3.5-2]` 暖木心流胶囊：仅普通关连击激活时滑出（锚在闹钟胶囊正下方 10px）。
     drawFlowComboCapsule(builder, snap, timerCy);
+    drawTimerBonusLabel(builder, snap, timerCy);
 
     // EP15-S2：托管徽标（`ux/bot-replay §3.4`：180×56 顶部居中、非按钮、零热区）。
     // `[WXG-T-1424 · #17]` 专属 9-slice 底图 `play_assist_badge_9s` + 1200ms 轻呼吸（≤0.83Hz）；D1 静态。

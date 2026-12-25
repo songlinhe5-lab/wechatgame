@@ -25,6 +25,7 @@ import { drawLiftBeadShadow, drawStateRing, type FillPopEnvelope } from '../bead
 import { menuBitmapReady } from '../bitmap-ready';
 import { withAlpha, type BeadInks, type BeadsPalette } from '../palette';
 import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../config/wood-palette';
+import { estimateLabelWidth } from '../wood-controls';
 export const PLAN_D_URGENT_GLOW = PLAY_PLAN_D_TOKENS.urgentGlow;
 export const PLAN_D_BRASS_RIVET = PLAY_PLAN_D_TOKENS.brassRivet;
 
@@ -469,4 +470,29 @@ export function drawFlowComboCapsule(builder: RenderModelBuilder, snap: BeadsSna
             });
         }
     }
+}
+
+/**
+ * `[WXG-T-1428 · spec §3.2]` Scene 5 时钟下方紧凑轻标（心流奖励 / 连击加时 +Xs，停 1100ms；原地合并）。
+ * 只读 `timerBonusKind/Seconds/Progress`；非激活/越界零图元（默认帧零漂移）；reduceMotion 静态满 α。
+ */
+export function drawTimerBonusLabel(builder: RenderModelBuilder, snap: BeadsSnapshot, timerCy: number): void {
+    const kind = snap.timerBonusKind;
+    const p = snap.timerBonusProgress;
+    const sec = Math.round(snap.timerBonusSeconds);
+    if (kind <= 0 || p <= 0 || !(sec > 0)) return;
+    const a = snap.reduceMotion ? 1 : p > 0.85 ? (1 - p) / 0.15 : 1;
+    const label = `${kind === 2 ? '连击加时' : '心流奖励'} +${sec}s`;
+    const font = 'bold 20px sans-serif';
+    const w = estimateLabelWidth(label, font) + 28;
+    const h = 28;
+    const cx = DESIGN_W / 2;
+    const cy = timerCy - TIMER_CAPSULE.h / 2 - 68;
+    builder.rect(cx - w / 2, cy - h / 2, w, h, {
+        fill: withAlpha(WOOD_CONTROL_INK.walnutInset, 0.92 * a),
+        stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, a),
+        lineWidth: 1.5,
+        radius: h / 2,
+    });
+    builder.text(cx, cy, label, { fill: withAlpha(WOOD_CONTROL_INK.goldAccent, a), font, align: 'center', baseline: 'middle' });
 }

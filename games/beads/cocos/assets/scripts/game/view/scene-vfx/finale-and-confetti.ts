@@ -25,8 +25,22 @@ import {
     DENIED_PRESS_MS,
     DENIED_PRESS_SCALE_TROUGH,
     DENIED_PRESS_TROUGH_MS,
+    FINALE_CANNON_GRAVITY_PX,
+    FINALE_CANNON_RANGE_PX,
+    FINALE_CANNON_SPREAD_RAD,
+    FINALE_CONFETTI_CANNONS,
+    FINALE_CONFETTI_PER_SIDE,
+    FINALE_FIREWORK_ROCKETS,
+    FINALE_FIREWORK_SPARKS,
+    FINALE_FIREWORK_TRAIL,
+    FINALE_POOL_MAX,
+    FINALE_ROCKET_DELAYS,
 } from '../../config/tuning/motion-hint';
+import type { RenderModelBuilder } from '../../../framework/index';
 import { DESIGN_H, DESIGN_W } from '../../config/tuning/layout';
+import { COMBO_PLAQUE_INK, PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../config/wood-palette';
+import type { BeadsSnapshot } from '../../game/state';
+import { withAlpha } from '../palette';
 import {
     IRON_CELL_FUSE_MS,
     IRON_FINALE_MS,
@@ -301,4 +315,102 @@ export function confettiQuad(
     out[off + 6] = cx - hw * c + hh * s;
     out[off + 7] = cy - hw * s - hh * c;
     return out;
+}
+
+// ───────────────────────── `[WXG-T-1428 · spec §3.3]` 空中烟花 + 双彩带炮
+// 预分配 ≤180 槽确定性粒子池（黄金比/黄金角，零 Math.random / 零分配）；reduceMotion 静退。
+const _finalePool = new Float32Array(FINALE_POOL_MAX * 4);
+const _finaleQuad = new Float32Array(8);
+const FINALE_FIREWORK_COLORS = [
+    COMBO_PLAQUE_INK.lv3Fill,
+    WOOD_CONTROL_INK.dangerText,
+    WOOD_CONTROL_INK.goldAccent,
+    PLAY_PLAN_D_TOKENS.celadonMist,
+] as const;
+const FINALE_RIBBON_COLORS = [
+    WOOD_CONTROL_INK.goldAccent,
+    WOOD_CONTROL_INK.amberTabTop,
+    WOOD_CONTROL_INK.dangerText,
+    WOOD_CONTROL_INK.warmCreamSub,
+    PLAY_PLAN_D_TOKENS.celadonMist,
+    COMBO_PLAQUE_INK.lv4Stroke,
+] as const;
+const FINALE_GOLDEN_RATIO = 0.618;
+const FINALE_GOLDEN_ANGLE_RAD = (137.5 * Math.PI) / 180;
+
+/** 双彩带炮 54 枚翻滚彩纸条 + 3 枚错峰升空菊花弹（≤180 槽确定性粒子池）。 */
+export function drawFinaleFireworks(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
+    const p = snap.confettiProgress;
+    if (!(p > 0) || p >= 1 || snap.reduceMotion) return;
+    const pool = _finalePool;
+    let slot = 0;
+    for (let i = 0; i < FINALE_CONFETTI_CANNONS; i += 1) {
+        const side = i < FINALE_CONFETTI_PER_SIDE ? 0 : 1;
+        const k = side === 0 ? i : i - FINALE_CONFETTI_PER_SIDE;
+        const frac = (k * FINALE_GOLDEN_RATIO) % 1;
+        const u = Math.min(1, p / 0.95);
+        const ease = 1 - (1 - u) * (1 - u);
+        const baseAng = side === 0 ? Math.PI * 0.68 : Math.PI * 0.32;
+        const ang = baseAng + (frac - 0.5) * 2 * FINALE_CANNON_SPREAD_RAD;
+        const range = FINALE_CANNON_RANGE_PX * (0.72 + 0.28 * ((k * 0.381) % 1)) * ease;
+        const ox = side === 0 ? 24 : DESIGN_W - 24;
+        const oy = 120;
+        const x = ox + Math.cos(ang) * range;
+        const y = oy + Math.sin(ang) * range - FINALE_CANNON_GRAVITY_PX * u * u;
+        const rot = 360 * 1.1 * u + frac * 360;
+        const alpha = u > 0.75 ? (1 - u) / 0.25 : 1;
+        pool[slot * 4] = x;
+        pool[slot * 4 + 1] = y;
+        pool[slot * 4 + 2] = rot;
+        pool[slot * 4 + 3] = alpha;
+        slot += 1;
+    }
+    for (let i = 0; i < FINALE_CONFETTI_CANNONS; i += 1) {
+        const al = pool[i * 4 + 3]!;
+        if (!(al > 0.01)) continue;
+        confettiQuad(pool[i * 4]!, pool[i * 4 + 1]!, pool[i * 4 + 2]!, _finaleQuad, 0);
+        builder.polygon(_finaleQuad, {
+            fill: withAlpha(FINALE_RIBBON_COLORS[i % FINALE_RIBBON_COLORS.length]!, al),
+        }, 8);
+    }
+    for (let r = 0; r < FINALE_FIREWORK_ROCKETS; r += 1) {
+        const delay = FINALE_ROCKET_DELAYS[r]!;
+        const u = Math.min(1, Math.max(0, (p - delay) / (1 - delay)));
+        if (u <= 0) continue;
+        const cx = DESIGN_W * (0.24 + 0.26 * r) + (r % 2 === 0 ? -12 : 12);
+        const cy = DESIGN_H * (0.74 - 0.05 * r);
+        const ease = 1 - (1 - u) * (1 - u);
+        const color = FINALE_FIREWORK_COLORS[r % FINALE_FIREWORK_COLORS.length]!;
+        const fade = 1 - u;
+        if (u < 0.25) builder.circle(cx, cy, 10 + 26 * (u / 0.25), { fill: withAlpha(color, (1 - u / 0.25) * 0.85) });
+        builder.circle(cx, cy, 24 + 120 * ease, { stroke: withAlpha(color, fade * 0.6), lineWidth: 3 });
+        for (let k = 0; k < FINALE_FIREWORK_TRAIL; k += 1) {
+            const ang = k * FINALE_GOLDEN_ANGLE_RAD + r * 1.2;
+            const len = (36 + 96 * ease) * (0.78 + 0.22 * ((k * FINALE_GOLDEN_RATIO) % 1));
+            const tx = cx + Math.cos(ang) * len;
+            const ty = cy + Math.sin(ang) * len * 0.8;
+            const ix = cx + Math.cos(ang) * len * 0.72;
+            const iy = cy + Math.sin(ang) * len * 0.72 * 0.8;
+            pool[slot * 4] = tx;
+            pool[slot * 4 + 1] = ty;
+            pool[slot * 4 + 2] = ang;
+            pool[slot * 4 + 3] = fade;
+            slot += 1;
+            builder.line(ix, iy, tx, ty, withAlpha(color, fade * 0.85), 2.4);
+            builder.circle(tx, ty, 3.6 * (1 - 0.45 * u), { fill: withAlpha(COMBO_PLAQUE_INK.lv4Crown, fade) });
+        }
+        for (let k = 0; k < FINALE_FIREWORK_SPARKS; k += 1) {
+            const ang = k * FINALE_GOLDEN_ANGLE_RAD * 1.7 + r;
+            const tw = 0.5 + 0.5 * Math.sin(u * Math.PI * 4 + k);
+            const len = (24 + 118 * ease) * (0.5 + 0.5 * ((k * FINALE_GOLDEN_RATIO) % 1));
+            const tx = cx + Math.cos(ang) * len;
+            const ty = cy + Math.sin(ang) * len * 0.8;
+            pool[slot * 4] = tx;
+            pool[slot * 4 + 1] = ty;
+            pool[slot * 4 + 2] = ang;
+            pool[slot * 4 + 3] = fade * tw;
+            slot += 1;
+            builder.circle(tx, ty, 2.2 + 1.6 * tw, { fill: withAlpha(color, fade * tw) });
+        }
+    }
 }

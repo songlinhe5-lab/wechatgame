@@ -21,6 +21,7 @@ import { type MetaState, type ShopCatController } from '../meta-state.js';
 import type { BeadsCloudSyncController } from '../cloud-sync.js';
 import type { BeadsLevelRaw } from '../../config/data-contract.js';
 import { defaultPowerupInventory } from '../../systems/powerup-inventory.js';
+import { NO_TUTORIAL_FLAGS } from '../../systems/tutorial-director.js';
 import type { BeadsPalette } from '../../view/palette.js';
 import type { UiHost, UiDebugState, UiToastState } from '../../ui/ui-host.js';
 import type { ShellPerfProbe } from '../../diagnostics/shell-perf-probe.js';
@@ -121,13 +122,18 @@ export function buildPlayGameOptions(w: PlayWiringTarget, options: PlayShellOpti
                     ?? EMPTY_POWERUP_INVENTORY,
             }
             : {}),
-        // §3.6 v1.95：免费腿用掉即落档（账号级永久每型 1 次；载荷 = 全量耗尽标志）。
+        // §3.6 v1.95：免费腿用掉即落档（账号级永久每型 1 次；载荷 = 全量耗尽标 志）。
         onPowerupFreeSpent: (depleted) =>
             w.meta?.setPowerupFreeUsed({
                 window: depleted.windowRestore,
                 random: depleted.randomRestore,
                 tray: depleted.trayRestore,
             }),
+        // `[WXG-T-1428 · spec §3.1]` Layer A 强引导 4 布尔读写（shell 存档上档；缺 meta ⇒ 缺省全 false）。
+        getTutorialFlags: () => w.meta?.tutorialFlags ?? NO_TUTORIAL_FLAGS,
+        onTutorialFlag: (flag, value) => {
+            w.meta?.setTutorialFlag(flag, value);
+        },
         // `[WXG-T-345]` S-4：跨章推进闸门（门票只在章界那一刻参与解锁位推进；I7 棘轮）。
         canAdvanceAcrossArc: (fromIndex, toIndex) => w._proj.canAdvanceAcrossArc(fromIndex, toIndex),
         // `[WXG-T-363]` 买断门：暂停面板换肤循环与装扮馆 `wearSkin` 共用此腿（§3.7 v1.83）。

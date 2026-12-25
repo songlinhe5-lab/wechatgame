@@ -21,6 +21,7 @@ import {
 } from '@wxgame/framework';
 import { NodePlatform } from '../../../packages/framework/src/platform/node.js';
 import { createBeadsShell } from '../src/game/beads-shell.js';
+import { defaultBeadsMeta } from '../src/game/meta-save-schema.js';
 import {
     DBG_CAP_30,
     DBG_CHIP_BITS,
@@ -80,6 +81,9 @@ function rig(initialScreen: 'menu' | 'play' = 'play'): {
         rewardedAd: platform.createRewardedAdProvider(),
         setPreferredFps: (v) => { fps.push(v); },
     };
+    // `[WXG-T-1428]` 本用例主体是归因开关而非引导 ⇒ 预置 Scene 3 首免门已用
+    //（否则托盘钮换「限免」文案，「扩展」锚漂移）。
+    services.storage.set('wxgame.beads.test.debugflags.meta', JSON.stringify({ ...defaultBeadsMeta(), trayExpandFirstFreeUsed: true }));
     const shell = createBeadsShell({
         clock: () => now,
         metaKey: 'wxgame.beads.test.debugflags.meta',
@@ -194,6 +198,7 @@ describe('`[WXG-T-1119/1121]` 归因开关位', () => {
     it('`[WXG-T-1121]` 托 / 卡 / 顶 三位各关一块（渲染层：字与命令数）', () => {
         const r = rig();
         r.play.setDebugInfo(true);
+        r.update(); // `[WXG-T-1428]` 先走一帧：Layer A 持久布尔在首帧 `stepRun` 从 meta 同步（生产主循环同序）
         const base = r.render();
         // 基线三块都在：托盘「扩展」钮 / 道具卡名 / 顶栏关标（`[WXG-T-1261]` 随 T-1254 改「第X-X关 …」）。
         expect(base.text).toContain('扩展');

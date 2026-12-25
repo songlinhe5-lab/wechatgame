@@ -30,12 +30,14 @@ import { drawInRunGuideBubble } from './locate-vfx';
 import { menuBitmapReady } from './meta-widgets';
 import { withAlpha, type BeadInks, type BeadsPalette } from './palette';
 import { batchPulseScale, curtainOverlayAlpha, curtainSlideFraction } from './scene-vfx';
+import { drawFinaleFireworks } from './scene-vfx/finale-and-confetti';
 import { drawComboVfx, drawFlights, drawTimeBonusFlies } from './play-page/draw-combo-vfx';
 import { drawCameraNavigation, drawHud, drawLocateHintButton, drawOpeningTag, drawZoomControls } from './play-page/draw-hud';
 import { drawPowerupBand, drawSweep } from './play-page/draw-powerup-band';
 import { drawExpandButton, drawTray } from './play-page/draw-tray';
 import { drawGrid } from './play-page/draw-grid';
 import { drawGear as drawGearIcon } from './play-page/shared';
+import { drawTutorialSpotlight } from './tutorial-spotlight';
 
 export { hudTimerCy } from './play-page/shared';
 export { drawHollowOutlinedText } from './play-page/draw-hud';
@@ -134,6 +136,7 @@ export function drawPlayPage(
             drawComboVfx(builder, snap, theme);
         }
         drawTimeBonusFlies(builder, snap);
+        if (!replayMode && snap.confettiProgress > 0) drawFinaleFireworks(builder, snap);
         if (!replayMode && (dbg & DBG_HIDE_TOPBAR) === 0) {
             drawHud(builder, snap, palette); // `[WXG-T-1086]` 常驻 UI 恒在最上层（压在盘面珠 / 特效之上）
         }
@@ -142,10 +145,13 @@ export function drawPlayPage(
         // `[WXG-T-1359 · spec §2.4]` 学徒阶开局 1.5s 轻飘暖木小标（顶栏下方，不占常驻位）。
         if (!replayMode) drawOpeningTag(builder, snap, palette);
         // `[WXG-T-1359 · spec §2.2/§2.4]` 局内首次引导轻气泡（盘面/托盘安全区）。
-        if (!replayMode && snap.activeInRunGuideId >= 0) {
+        if (!replayMode && snap.activeInRunGuideId >= 0 && snap.tutorialScene === '') {
             drawInRunGuideBubble(builder, snap.activeInRunGuideId, palette, snap.reduceMotion);
         }
     }
+    // `[WXG-T-1428 · spec §3.1]` Layer A 强引导遮罩层（遮罩 + 挖洞框 + 提示泡 + 跳过）：
+    // 压过盘面 / 托盘 / HUD，位于进关卷帘之下；非引导期早退 ⇒ 静态帧零图元。
+    if (!replayMode) drawTutorialSpotlight(builder, snap, palette);
     // `[WXG-T-1294 · spec §3.4]` 进关亚麻卷帘轻转场：最末层盖过盘面与 HUD（仅进行中且非 reduceMotion 才绘制）。
     if (!replayMode) drawLevelEnterCurtain(builder, snap);
 }

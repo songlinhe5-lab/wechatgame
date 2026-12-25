@@ -23,6 +23,8 @@ import {
 } from '../src/config/tuning.js';
 import type { BeadsLevelRaw } from '../src/config/levels.js';
 import { BeadsShell } from '../src/game/beads-shell.js';
+import { defaultBeadsMeta } from '../src/game/meta-save-schema.js';
+import { defaultBeadsSave } from '../src/game/save-schema.js';
 import { BotDriver } from '../src/bot/driver.js';
 import type { BotPolicy } from '../src/bot/types.js';
 import { createBotPolicy } from '../src/bot/registry.js';
@@ -342,8 +344,21 @@ describe('EP15 · 续时局录像对拍（§8-3 / §8-11）', () => {
       initialScreen: 'play',
       // `[WXG-T-1081]` 本套用例靠「耗尽时间」走到 game-over ⇒ 夹具须预置计时闸开
       // （生产默认 = 等玩家首次操作，闸门关着永远不会超时）。
-      play: { levels: [level], armClockOnStart: true },
+      play: { levels: [level], armClockOnStart: true, saveKey: 'wxgame.beads.test.replayrevive' },
     });
+    // `[WXG-T-1428]` 同上预置 Layer A 完成态（否则 Scene 4B 剩余 ≤15s 冻表引导
+    // 沙漏，计时永不再归零 ⇒ 走不到 game-over）；另预置 play 档 `onboarded:true`
+    // 封住 Scene 1 开局引导（活跃期同样冻表；⚠ 须与上方 shell `play.saveKey` 同键，
+    // 落默认键无档时 onboarded 出厂 false）。
+    h.services.storage.set('wxgame.beads.test.replayrevive', JSON.stringify({ ...defaultBeadsSave(), onboarded: true }));
+    h.services.storage.set(
+      'wxgame.beads.test.replayrevive-meta',
+      JSON.stringify({
+        ...defaultBeadsMeta(),
+        trayExpandFirstFreeUsed: true, tutorialTrayExpandDone: true,
+        tutorialPowerupDone: true, tutorialHourglassDone: true,
+      }),
+    );
     shell.init(h.services);
 
     // 1. 耗尽时间 ⇒ GAME_OVER（真实失败路径）。
