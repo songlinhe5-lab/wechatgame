@@ -18148,7 +18148,16 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1434
 
-- **状态**：🔄 规划就绪（2026-12-25 · Antigravity/Neon 规划轨，待执行端 IDE 施工）
+- **状态**：✅ 完成（2026-12-25 · Antigravity/Neon 规划/盲审轨 · 二次盲审 PASS 零缺陷）
 - **目标与范围**：对照 `beads-hint-review.html`（v3 定稿预览）逐项审计 `HEAD = 3fd93fcbc`，收齐剩余 7 项视觉与引导细节差距（用户 2026-12-25 拍板：方案 A 单包闭环 + `CONFETTI_MS` `800→1600ms` + 托盘持色挡路态 `blockCueOn` 同步改圆形虚线框）：① 连击 4 档抽出 `view/play-page/combo/plaque-vfx.ts` 腾棘轮，修复有图态跳过 Lv3 斜扫光与 Lv4 扩散冲击波、放开弹出过冲至 `1.22`、火星池补 4 角星与 Lv4 拖尾；② 结算烟花补 3 枚拖尾升空火箭段 + 重力下垂 + 14 枚旋转 4 角星屑 + 彩带 3D 翻滚，`CONFETTI_MS = 1600`；③ 告急闹钟改多频同频铃响（`1000/340ms`、`600/320ms`）、修 `icx` 误平移、改左右对称暖金声波弧 + 双层红边描边脉冲 + 本体不闪暗，并核正心流胶囊与新版顶栏进度条 / Scene 5 加时轻标纵坐标零重叠；④ 闲置蓝环 / 可落空格聚焦环 / 托盘挡路态 / 错填环全统一圆形（`drawDashedRing` + 圆形 `drawIdleHintRing` 收口至 `locate-vfx.ts`），错填 `×` 改奶油白，1.30× 抠窗补暖金细框；⑤ Scene 1 补步 1 1.0s 暖金进度条、整片连通簇包围盒挖洞、步 2→3 遮罩上飞萤与暗区暖金脉冲。
-- **边界**：纯代码表现层与强引导细节对齐，零新美术资产、零改 `systems-index.md §3` 冻结常量、零触碰 `.meta`、不放宽 `arch-baseline.json` 棘轮、不回退 `WXG-T-1433`/`d5744f3dc`/`1ab884bee`/`34ebf93b0` 既有演进。
-- **交接产物**：`production/specs/beads-hint-v3-visual-parity/{spec,tasks,checklist}.md`（Base Commit `3fd93fcbc5f07d69de0f09dc183f8b3fe15b9ba9`）。
+- **边界**：纯代码表现层与强引导细节对齐，零新美术资产、零改 `systems-index.md §3` 冻结常量、零触碰手写 `.meta`、不放宽 `arch-baseline.json` 棘轮、不回退 `WXG-T-1433`/`d5744f3dc`/`1ab884bee`/`34ebf93b0`/`270bfc32c` 既有演进。
+- **交付与盲审轨迹**：
+  - 规划交接：`78c617d3b`（`production/specs/beads-hint-v3-visual-parity/{spec,tasks,checklist}.md`，Base Commit `3fd93fcbc`）；
+  - 施工与金样：`f9f066ff2`（新增 `view/play-page/combo/plaque-vfx.ts` 244L 与 `tests/hint-v3-visual-parity.test.ts` + 15 个源模块与 11 份随迁测试对齐 + `framework:sync` 同步）、`1f7e8d5e4`（按官方 `tests/ui-golden-capture.ts` 在锚 `f9f066ff2` 重抓金样并登记 `docs/architecture/ui-architecture-beads.md §12`，15/15 绿）、`bf48ff3a4`（Cocos 编辑器签发 4 枚脚本/目录 `.meta` 与 4 枚 Wave 2 纹理 `.meta` 键重排，非手写，已于 `checklist.md §1` 登记）；
+  - 一审与返工：`e9389eafa`（一审 FAIL：零 P0、1 P1 白名单外 5 份旧断言随迁、1 P2 `plaque-vfx.ts` 局部闭包 `clampX`；规划端追认 5 份测试入 `spec.md §4` 白名单并追加 `T-Fix-01/02`）→ 执行端返工 `0e92cf608`（提取模块级 `clampRange` 零闭包并同步镜像；5 份随迁测试按新契约对齐且保留全部核心不变量）；
+  - 二审结论：**PASS（零缺陷）**，全部变更 100% 落于 `spec.md §4` 白名单，L1–L5 与热路径零分配守卫全绿。
+- **验证与 K-243 存量披露**：
+  - 定向 10 套件（含 5 份随迁测试 + `hint-v3-visual-parity` / `hint-v3-vfx` / `tutorial-director` / `confetti` / `ui-golden`）：**10/10 文件、223/223 PASS**；
+  - 全仓测试：`packages/framework` **70/70（815/815）**、`games/breakout` **12/12（239/239）**、Node 脚本单测 **45/45**、`games/beads` **217/221（3530 绿 / 7 skip / 8 红）**；唯一 4 文件 8 红全为 base `3fd93fcbc` 既有存量债（`bead-style-seal` 3、`drag-window-probe` 3、`powerup-bar-m2-ui-and-shell` 1、`ux04-stress-probe` 1，均源于前序 `d5744f3dc`/`34ebf93b0`/`270bfc32c`，按 K-243 如实披露，本单引入失败清零）；
+  - `pnpm run verify`：**27 PASS / 0 WARN / 0 SKIP / 2 FAIL**（`check:arch` / `check:es5spread` / `typecheck` / `check:frozen-values` / `check:links` / `check:tasks` / `framework:sync:check` / `selftest:fast` / `check:assets` / `check:texture-parity` 等 27 项全绿；唯一 2 FAIL 为上述 `test` 4 份 base 存量红与 `check:cocos-mask` 旧 `build/wechatgame` 缺 6 纹理存量债）。
+- **知识沉淀统计**：`pnpm run kb:sync -- --task=WXG-T-1434` → 活跃条目 **269**（本次新补号 **0**）、归档条目 **0**、`nextId: 273`、写入无（工作树与产物一致）。

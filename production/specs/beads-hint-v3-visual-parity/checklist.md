@@ -29,11 +29,11 @@
 - [x] 若 UI 金样帧变化：已使用官方 `tests/ui-golden-capture.ts` 重抓并登记 `docs/architecture/ui-architecture-beads.md §12`（禁止手改夹具 JSON）
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1434` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1434` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1434` 完成状态与实测摘要
+- [x] `pnpm run kb:sync -- --task=WXG-T-1434` 已执行并记录沉淀统计（活跃 269 / 新补号 0 / 归档 0 / `nextId: 273`）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
 
-## 8. 事实登记（待规划端追认）
+## 8. 事实登记（二审 PASS 已追认收口）
 
 - **白名单缺口已收口（`e9389eafa` + `T-Fix-01`）**：规划端已将下列 5 份既有测试追认入 `spec.md §4` 白名单；执行端按新契约对齐旧形状/旧载体断言（核心不变量断言未削弱），5 文件 7 处红断言全部转绿：
   1. `games/beads/tests/feedback-vfx.test.ts`（3 红）：告急脉冲通道改读红晕描边 `PLAN_D_URGENT_GLOW`（休止谷 α=0、活跃峰内 0.78 / 外 0.3、`reduceMotion` 静态 0.3×0.6 且不随 `pulseClock` 变化），计时读数 α 恒 1 保留为不变量；BD-10 周期采样改为红晕外描边 α，实测自相关周期 = `DANGER_PULSE_MS` 1000ms（≤3Hz）。

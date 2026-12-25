@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "e80e6b2db7d684e6dcbb21383539697114cd6e6ecbad119edd53ee3eb9757523",
+      "sha256": "2c41d4e15f220d00151853d369989466c78df52f86d17d278cd36a95580e3238",
       "tier": "normal",
       "sections": [
         {
@@ -465,7 +465,7 @@
           "startLine": 1,
           "endLine": 150,
           "tokens": 4582,
-          "summary": "生成：2026-12-25 · 由 tools/scripts/build-context-index.mjs 自动生成",
+          "summary": "生成：2026-12-26 · 由 tools/scripts/build-context-index.mjs 自动生成",
           "keywords": [
             "ctx",
             "BUDGET",
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 699620 18154 normal",
+          "summary": "1 production/TASKS-DETAIL.md 700301 18163 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -763,9 +763,9 @@
     },
     {
       "path": "ctx/hot-files.md",
-      "tokens": 5220,
+      "tokens": 5221,
       "lines": 159,
-      "sha256": "1273aaceee2bcc5bd0cd2bccdcfd259220372929460f97570e86a4e1635b88af",
+      "sha256": "c27bdd8519bf95ab320ddb38fa43b693f2dd7c06dc83f1be9dc0b1fe1c6ccc98",
       "tier": "normal",
       "sections": [
         {
@@ -773,7 +773,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 160,
-          "tokens": 5192,
+          "tokens": 5193,
           "summary": "协议第二跳：ctx/ROUTES.md 给「意图 → 文件#锚点」，本表把锚点换算成可直接用的 offset / lim",
           "keywords": [
             "pnpm run ctx:build",
@@ -849,7 +849,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 706 行 / 223065 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 706 行 / 223194 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 18154 行 / 699620 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 18163 行 / 700301 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18155 · §WXG-T-1423=18051+8 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18164 · §WXG-T-1423=18051+8 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84259,17 +84259,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 699620,
-      "lines": 18154,
-      "sha256": "f06538b255032492fe16d4625783c7c23e3e1adab1c9c478f7d1b729e3e9d869",
+      "tokens": 700301,
+      "lines": 18163,
+      "sha256": "6d49cb74d55a0725b046b0eb1adbf86047f7f9a6697b806d4ee0f3bb8719ab81",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18155,
-          "tokens": 699604,
+          "endLine": 18164,
+          "tokens": 700284,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -106800,23 +106800,23 @@
           "anchor": "§WXG-T-1434",
           "level": 2,
           "startLine": 18149,
-          "endLine": 18155,
-          "tokens": 532,
-          "summary": "状态：🔄 规划就绪（2026-12-25 · Antigravity/Neon 规划轨，待执行端 IDE 施工）",
+          "endLine": 18164,
+          "tokens": 1213,
+          "summary": "状态：✅ 完成（2026-12-25 · Antigravity/Neon 规划/盲审轨 · 二次盲审 PASS 零缺陷",
           "keywords": [
             "WXG",
             "Antigravity",
             "Neon",
-            "IDE"
+            "PASS"
           ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 223065,
+      "tokens": 223194,
       "lines": 706,
-      "sha256": "cdb89760f41e38a5c27aaf601cd0b4cbeacc6eb98f104c0e1b2b8606656907ef",
+      "sha256": "4a8732f8d64299d442d5d8ac96c4704c4b984a707a5755558af5b7df087ce466",
       "tier": "hot",
       "sections": [
         {
@@ -106824,7 +106824,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 707,
-          "tokens": 223057,
+          "tokens": 223185,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -144969,9 +144969,9 @@
     },
     {
       "path": "production/specs/beads-hint-v3-visual-parity/checklist.md",
-      "tokens": 1927,
+      "tokens": 1945,
       "lines": 51,
-      "sha256": "872dd0822dab78d29481aaa338f25f8a446be2117c123ad0c33249a41d3568f7",
+      "sha256": "38e051f52c50720198bdff50422f4352330a7bd553c92227d887dda13179f3dc",
       "tier": "normal",
       "sections": [
         {
@@ -144979,7 +144979,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 52,
-          "tokens": 1905,
+          "tokens": 1924,
           "summary": "关联：production/specs/beads-hint-v3-visual-parity/spec.md ｜ ta",
           "keywords": [
             "Checklist",
@@ -145056,8 +145056,8 @@
           "level": 2,
           "startLine": 31,
           "endLine": 35,
-          "tokens": 89,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "tokens": 105,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -145068,7 +145068,7 @@
           ]
         },
         {
-          "anchor": "§8 事实登记（待规划端追认）",
+          "anchor": "§8 事实登记（二审 PASS 已追认收口）",
           "level": 2,
           "startLine": 36,
           "endLine": 52,
@@ -145076,11 +145076,11 @@
           "summary": "白名单缺口已收口（e9389eafa + T-Fix-01）：规划端已将下列 5 份既有测试追认入 spec.md §4",
           "keywords": [
             "§4",
+            "PASS",
             "e9389eafa",
             "Fix",
             "spec",
-            "事实登记",
-            "待规划端追认"
+            "事实登记"
           ]
         }
       ]
