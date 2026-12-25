@@ -257,7 +257,8 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   // `[WXG-T-585]` v2 开始钮（整枚 756×358 @2x ⇒ 378×179，「开始」已烘进图）。
   [MENU_TEXTURES.btnCircle]: 'buttons/ui_btn_circle_normal@2x.png',
   [MENU_TEXTURES.iconSettings]: 'icons/ui_icon_settings@2x.png',
-  // `[WXG-T-1013]` iconSound 零消费件出包 ⇒ harness 也不再登记（tuning 键留作候选件）。
+  // `[主界面边侧重排 v3]` 公告圆钮图标 = 已恢复入包的 `ui_icon_sound`（扩音喇叭，与设置同款圆底配置）。
+  [MENU_TEXTURES.iconSound]: 'icons/ui_icon_sound@2x.png',
   [MENU_TEXTURES.iconCalendar]: 'icons/ui_icon_calendar@2x.png',
   // `[2026-11-21]` v1 结算背板三件（木纹标题牌 / 9-slice 木框 / 纸面板）已清理；
   // 下面两枚按钮底图是设置页缺图腿共用件 ⇒ 保留（`[WXG-T-1019]` 按下态专用纹已退场）。

@@ -73,8 +73,8 @@ export interface AnchoredMenuGeo {
     readonly dailyBox: Box;
     readonly dailyHit: Box;
     /**
-     * `[WXG-T-1265]` 主菜单「公告」纸钮（与「每日」左右镜像：CTA 左侧、看演示正上方叠放，
-     * `y = ctaBox.y + ANNOUNCEMENTS_MENU_BTN.h + gapY`，`140×88 ≥ TOUCH_MIN` ⇒ 热区 = 视觉同对象）。
+     * `[主界面边侧重排 v3]` 主菜单「公告」圆钮：右上角第一行（与左上设置钮镜像），
+     * 与顶栏圆钮同构（88×88 热区 / Ø80 视觉圆 ⇒ 热区 = 视觉同对象）。
      */
     readonly announcementsBox: Box;
     readonly announcementsHit: Box;
@@ -173,20 +173,21 @@ function anchoredGeoV2(a: MenuAnchors): AnchoredMenuGeo {
     const sealBox = mkBox(V.seal.x, up(V.seal.y, V.seal.h), V.seal.w, V.seal.h);
     const plateBox = mkBox(V.plateTitle.x, up(V.plateTitle.y, V.plateTitle.h + V.plateSub.h + 7),
         V.plateTitle.w, V.plateTitle.h + V.plateSub.h + 7);
-    // [Wave 2 · 主界面边侧重排 v2] 严格按渐进开启序自上而下追加（零跳位、撤除主界面 bot-demo）：
-    // 左列（x=14，工具/社交/运营）：设置(0) → 好友榜(L5/12★) → 公告(低频/运营)
-    // 右列（x=636/648，收集/奖励/成长）：展厅(L1) → 签到(L2) → 装扮馆(150豆/L4) → 每日(L9/Boss)
+    // [主界面边侧重排 v3] 公告钮上提右上角（与左上设置同款圆钮镜像），右列入口顺次下移一行；
+    // `每日` 迁左列第三行（右列第 5 行会与 ◀▶ 翻页钮热区相撞）。
+    // 左列（x=14，工具/社交/运营）：设置(0) → 好友榜(L5/12★) → 每日(L9/Boss)
+    // 右列（x=636/648，公告/收集/奖励/成长）：公告(0) → 展厅(L1) → 签到(L2) → 装扮馆(150豆/L4)
     const railPitch = MENU_TOPBAR_ROW2_DY;
     const btTop = r(a.H - place.topbarTop);
     const settingsHit = mkBox(MENU_TOPBAR_X.settings, btTop - TOUCH_MIN, TOUCH_MIN, TOUCH_MIN);
     const rankBox = mkBox(MENU_TOPBAR_X.rank, btTop - TOUCH_MIN - railPitch, TOUCH_MIN, TOUCH_MIN);
-    const announcementsBox = mkBox(MENU_TOPBAR_X.settings, btTop - TOUCH_MIN - railPitch * 2, 100, TOUCH_MIN);
+    const announcementsBox = mkBox(MENU_TOPBAR_X.announcements, btTop - TOUCH_MIN, TOUCH_MIN, TOUCH_MIN);
     // `bot-demo` 已从主界面撤除（迁关卡详情页 / L1 引导），仅保留零矩形字段兼容类型签名。
     const demoBox = mkBox(0, 0, 0, 0);
-    const galleryBox = mkBox(DESIGN_W - MENU_TOPBAR_X.settings - 100, btTop - TOUCH_MIN, 100, TOUCH_MIN);
-    const mailHit = mkBox(MENU_TOPBAR_X.mail, btTop - TOUCH_MIN - railPitch, TOUCH_MIN, TOUCH_MIN);
-    const skinsHit = mkBox(MENU_TOPBAR_X.skins, btTop - TOUCH_MIN - railPitch * 2, TOUCH_MIN, TOUCH_MIN);
-    const dailyBox = mkBox(DESIGN_W - MENU_TOPBAR_X.settings - 100, btTop - TOUCH_MIN - railPitch * 3, 100, TOUCH_MIN);
+    const galleryBox = mkBox(DESIGN_W - MENU_TOPBAR_X.settings - 100, btTop - TOUCH_MIN - railPitch, 100, TOUCH_MIN);
+    const mailHit = mkBox(MENU_TOPBAR_X.mail, btTop - TOUCH_MIN - railPitch * 2, TOUCH_MIN, TOUCH_MIN);
+    const skinsHit = mkBox(MENU_TOPBAR_X.skins, btTop - TOUCH_MIN - railPitch * 3, TOUCH_MIN, TOUCH_MIN);
+    const dailyBox = mkBox(MENU_TOPBAR_X.settings, btTop - TOUCH_MIN - railPitch * 2, 100, TOUCH_MIN);
     // `[WXG-T-1334]` 咪豆主界面场景框 / 气泡框（图内 y-down → 设计 y-up）。
     const catSpec = SHOP_CAT_SCENE_BOXES.menu;
     const catBox = mkBox(catSpec.x, up(catSpec.yDown, catSpec.h), catSpec.w, catSpec.h);
@@ -249,7 +250,7 @@ export function menuLayoutAnchored(a: MenuAnchors): MetaLayout {
             { id: 'open-gallery', box: g.galleryHit },
             // `[WXG-T-1190]` 每日入口（展厅正上方叠放；点按归 shell 开 `daily` 弹窗）。
             { id: 'open-daily', box: g.dailyHit },
-            // `[WXG-T-1265]` 公告入口（看演示正上方叠放；可见性闸门 = `announcementsVisible`，隐藏态零事件归 shell）。
+            // `[主界面边侧重排 v3]` 公告入口（右上角圆钮；可见性闸门 = `announcementsVisible`，隐藏态零事件归 shell）。
             { id: 'open-announcements', box: g.announcementsHit },
             { id: 'open-settings', box: g.settingsHit },
             // `[WXG-T-365]` 装扮馆入口上提顶栏中档（提案 P4-甲）；设置弹窗行5 左格同时回到既有换肤循环动作。

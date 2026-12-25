@@ -30,6 +30,7 @@ import {
 import { NodePlatform } from '../../../packages/framework/src/platform/node.js';
 import { createBeadsShell, type BeadsShell, type TextInputPromptOptions } from '../src/game/beads-shell.js';
 import { metaLayout, type MetaAction, type MetaOverlay } from '../src/view/meta-view.js';
+import { anchoredGeo } from '../src/view/meta-layout.js';
 import { DESIGN_H, WALL_ROWS } from '../src/config/tuning.js';
 import { drawAnnouncementsPage, drawNoticeAlertPage } from '../src/view/signin-content.js';
 import { WOOD_CONTENT_BG } from '../src/view/wood-controls.js';
@@ -374,11 +375,17 @@ describe('WXG-T-1265 · Scenario 5 — 公告入口 / 面板 / 隐藏', () => {
         expect(shell.overlay).toBe('none');
     });
 
-    it('公告入口热区与其余主菜单钮两两零重叠（镜像每日，⛔ 幽灵热区）', () => {
+    it('公告入口位于右上角第一行、与设置钮同高镜像（88×88 圆钮），与其他主菜单钮两两零重叠', () => {
         const { shell } = rig({ cloud: makeCloud({}) });
         const btns = metaLayout('none', WALL_ROWS, shell.menuAnchors).buttons;
         const ann = btns.find((b) => b.id === 'open-announcements')!;
         expect(ann).toBeTruthy();
+        const geo = anchoredGeo(shell.menuAnchors!);
+        expect(ann.box).toEqual(geo.announcementsBox);
+        expect(ann.box.w).toBe(88);
+        expect(ann.box.h).toBe(88);
+        expect(ann.box.x).toBe(648);
+        expect(ann.box.y).toBe(geo.settingsHit.y);
         for (const other of btns) {
             if (other === ann) continue;
             const a = ann.box;

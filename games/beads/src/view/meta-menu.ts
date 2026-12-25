@@ -73,6 +73,9 @@ function drawResourceBar(
  * - **右中 装扮馆**（`[WXG-T-365]` 提案 P4-甲：原公告预留位升格）= 与上两颗同构同函数腿
  *   （白圆底 + 按下纹 + 40² 图标）；图标暂以该位原有喇叭顶替 ⇒ `[待 UI 设计]`，⛔ 新画法。
  *   热区已注册（`menuLayoutAnchored` 的 `open-skins`）⇒ 公告语义位被占用属本裁定的已知代价。
+ * - **右上 公告**（`[主界面边侧重排 v3]` 用户 2026-12-25 真机首启裁定）= 右上角第一行，
+ *   与左上设置钮同款圆底（`btnCircle`）+ 图标配置（`MENU_TOPBAR_ICON_D` + `iconSound` 喇叭）；
+ *   可见性闸门 = `data.announcementsVisible`（隐藏态零绘制命令）。
  *
  * ⚠ 圆钮无文字 ⇒ 不走 {@link drawButton}（那个是给矩形纸钮用的）。
  * `[WXG-T-280]` 位图腿：`btnCircle` 就绪 ⇒ 底面 blit；`iconSettings` 就绪 ⇒
@@ -112,11 +115,35 @@ function drawTopbar(
     } else {
         drawGear(builder, cxc, scy, palette);
     }
-    // ── 签到 / 每日奖励（右列第 2 顺位 · 通 L2 开启）──
+    // ── 公告入口（右列第 1 顺位 · 右上角；`announcementsVisible` 闸门 ⇒ 隐藏态零绘制命令）──
+    // `[主界面边侧重排 v3]` 用户令「初始只有设置和公告钮 ⇒ 公告放右上角，与设置同款圆钮」：
+    // 底圆 / 按下纹 / 按下位移与设置钮同构（`btnCircle` + `MENU_TOPBAR_ICON_D` 图标配置），
+    // 图标 = `iconSound`（扩音喇叭，切图规格 B2 公告语义）。
+    if (data.announcementsVisible === true) {
+        const anx = MENU_TOPBAR_X.announcements + TOUCH_MIN / 2;
+        const annPressed = isPressed(data, 'open-announcements');
+        const acy = cy + pressDy(data, annPressed);
+        if (circleReady) {
+            builder.blit(circleTex, anx - r, acy - r, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_VISUAL_D);
+            if (annPressed) builder.circle(anx, acy, r * 0.92, { fill: palette.shadowInk, alpha: 0.14 });
+        } else {
+            builder.circle(anx, acy, r, {
+                fill: annPressed ? palette.cardPressed : palette.panel,
+                stroke: palette.panelBorder,
+                lineWidth: 2,
+            });
+        }
+        const annIcon = MENU_TEXTURES.iconSound;
+        if (menuBitmapReady(annIcon)) {
+            const id = MENU_TOPBAR_ICON_D;
+            builder.blit(annIcon, anx - id / 2, acy - id / 2, id, id);
+        }
+    }
+    // ── 签到 / 每日奖励（右列第 3 顺位 · 通 L2 开启）──
     if (flags === undefined || flags.openSignin) {
         const mcx = MENU_TOPBAR_X.mail + TOUCH_MIN / 2;
         const mailPressed = isPressed(data, 'open-signin');
-        const mcy = cy - MENU_TOPBAR_ROW2_DY + pressDy(data, mailPressed);
+        const mcy = cy - MENU_TOPBAR_ROW2_DY * 2 + pressDy(data, mailPressed);
         if (circleReady) {
             builder.blit(circleTex, mcx - r, mcy - r, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_VISUAL_D);
             if (mailPressed) builder.circle(mcx, mcy, r * 0.92, { fill: palette.shadowInk, alpha: 0.14 });
@@ -142,11 +169,11 @@ function drawTopbar(
             });
         }
     }
-    // ── 装扮馆入口（右列第 3 顺位 · 150 豆 / 通 L4 开启）──
+    // ── 装扮馆入口（右列第 4 顺位 · 150 豆 / 通 L4 开启）──
     if (flags === undefined || flags.openSkins) {
         const skx = MENU_TOPBAR_X.skins + TOUCH_MIN / 2;
         const skinsPressed = isPressed(data, 'open-skins');
-        const skcy = cy - MENU_TOPBAR_ROW2_DY * 2 + pressDy(data, skinsPressed);
+        const skcy = cy - MENU_TOPBAR_ROW2_DY * 3 + pressDy(data, skinsPressed);
         if (circleReady) {
             builder.blit(circleTex, skx - r, skcy - r, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_VISUAL_D);
             if (skinsPressed) builder.circle(skx, skcy, r * 0.92, { fill: palette.shadowInk, alpha: 0.14 });
@@ -163,7 +190,7 @@ function drawTopbar(
             builder.blit(skinsIcon, skx - id / 2, skcy - id / 2, id, id);
         }
     }
-    // ── 好友榜（`WXG-T-487` 用户 2026-10-28 裁：左上第二枚，与 skins 左右对称；左列 2 + 右列 2）──
+    // ── 好友榜（`WXG-T-487` 用户 2026-10-28 裁：左上第二枚；重排 v3 后左列 = 设置 / 好友榜 / 每日）──
     // 底圆 / 按下纹与其余三钮同构；图标 `ui_icon_rank`（`[WXG-T-488]` 切图 160² @2x ⇒ 同圆 80 绘制，
     // 领奖台三台阶 + 嵌入圆点表名次位）。缺图 ⇒ 按信封判例「⛔ 程序化腿不自造图标」只留空圆底。
     if (flags === undefined || flags.openRank) {
@@ -739,14 +766,14 @@ export function drawMenuAnchored(
         drawButton(builder, palette, g.ctaBox.x, g.ctaBox.y + pressDy(data, ctaPressed), g.ctaBox.w, g.ctaBox.h, 'accent', 14, label('start', data), UI_FONT.button, ctaPressed);
     }
     // `[主界面边侧重排 v2]` `bot-demo` 已撤出主界面常驻位（迁关卡详情页 / L1 引导），此处不再绘制。
-    // `[WXG-T-1186]` 展厅钮与左侧「看演示」镜像，共用侧钮族厚木切图。
+    // `[WXG-T-1186]` 展厅钮：右列第 2 行（公告圆钮之下），共用侧钮族厚木切图。
     if (flags === undefined || flags.openGallery) {
         const galleryPressed = isPressed(data, 'open-gallery');
         drawButton(builder, palette, g.galleryBox.x, g.galleryBox.y + pressDy(data, galleryPressed),
             g.galleryBox.w, g.galleryBox.h, 'wood', UI_CONTAINER.radiusCard,
             label('open-gallery', data), UI_FONT.label, galleryPressed, false, true, MENU_TEXTURES.btnSideWood);
     }
-    // `[WXG-T-1190 · TODO-MT-04]` 每日钮（Q2=A）：展厅正上方叠放，共用侧钮族厚木切图。
+    // `[WXG-T-1190 · TODO-MT-04]` 每日钮（Q2=A）：主界面边侧重排 v3 起落左列第 3 行，共用侧钮族厚木切图。
     if (flags === undefined || flags.openDaily) {
         const dailyPressed = isPressed(data, 'open-daily');
         drawButton(builder, palette, g.dailyBox.x, g.dailyBox.y + pressDy(data, dailyPressed),
@@ -763,15 +790,8 @@ export function drawMenuAnchored(
                 });
         }
     }
-    // `[WXG-T-1265]` 公告钮（与「每日」左右镜像：看演示正上方叠放，共用侧钮族厚木切图）。
-    // ⚠ 可见性闸门 = `data.announcementsVisible`（远端开关 ∧ 非空）⇒ 隐藏态**零绘制命令**（金样本零漂移）；
-    // 热区恒在 `menuLayoutAnchored` 表内（按 anchors 缓存，不能按数据裁），但隐藏态点击归 shell 吞（零事件）。
-    if (data.announcementsVisible === true) {
-        const annPressed = isPressed(data, 'open-announcements');
-        drawButton(builder, palette, g.announcementsBox.x, g.announcementsBox.y + pressDy(data, annPressed),
-            g.announcementsBox.w, g.announcementsBox.h, 'wood', UI_CONTAINER.radiusCard,
-            label('open-announcements', data), UI_FONT.label, annPressed, false, true, MENU_TEXTURES.btnSideWood);
-    }
+    // `[主界面边侧重排 v3]` 公告钮已上提顶栏右上角（绘制并入 `drawTopbar`：设置同款圆钮 + 喇叭图标），
+    // ⛔ 此处不再画侧钮族厚木切图。
     // `[WXG-T-432]` 好友榜入口原为 CTA 左侧纸钮（T1 纸面 + 文字），`WXG-T-487` 上提为顶栏圆钮，
     // 绘制已并入 `drawTopbar`（第四枚），此处不再画左下文字钮。
     // `[WXG-T-497]` 版本号已迁设置页脚（`settings-content::drawSettingsAbout`）⇒ 本页不再画，
@@ -812,7 +832,7 @@ function noticeAnchorBox(
         case 'open-settings':
             return g.settingsHit;
         case 'open-levels':
-            return flags === undefined || flags.carouselAndLevels ? g.showcaseFrameBox : undefined;
+            return g.showcaseFrameBox;
         case 'cat-pet':
             return flags === undefined || flags.catPet ? g.catBox : undefined;
         case 'start':

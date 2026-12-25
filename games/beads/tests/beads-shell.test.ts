@@ -567,10 +567,10 @@ describe('BeadsShell — 装扮馆 skins 弹窗：入口 · 卡区 · 珠面买�
         // 右列 `mail`+`skins`（x648 ⇒ 中心 692）。此处三枚 = settings / skins / mail ⇒ `[58,692,692]`。
         // `[WXG-T-498]` 左列 24 → 14 做左右对称（两侧热区距屏边 14、视觉圆距屏边 18）。
         expect(top.map((c) => Math.round(c.x))).toEqual([58, 692, 692]);
-        // `[主界面边侧重排 v2]` pitch=114；左: settings(row0) / rank(row1) / announcements(row2)；
-        // 右: gallery(row0) / signin(row1) / skins(row2) / daily(row3)。
-        expect(Math.round(top[0].y - top[1].y)).toBe(228);
-        expect(Math.round(top[0].y - top[2].y)).toBe(114);
+        // `[主界面边侧重排 v3]` pitch=114；左: settings(row0) / rank(row1) / daily(row2)；
+        // 右: announcements(row0) / gallery(row1) / signin(row2) / skins(row3)。
+        expect(Math.round(top[0].y - top[1].y)).toBe(342);
+        expect(Math.round(top[0].y - top[2].y)).toBe(228);
         // 画法腿：中颗现在画的是**正常态圆**（⛔ 旧禁用态 α0.5 空圆残影）⇒ 命令流里该列 x 只有
         // 1 枚圆且不带 alpha（`MENU_TOPBAR_RESERVED_ALPHA` 已随预留位退场）。
         const mb = new RenderModelBuilder(750, 1334);

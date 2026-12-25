@@ -18105,3 +18105,11 @@ tick 18.1  引 3.5  空 16.4 ms
 - **边界**：⛔ 禁 `.scene/.prefab/.meta`（L1）、`games/breakout/**`、`packages/framework/src/core/**`、`systems-index.md §3` 冻结常量与手改金样 JSON；不做 Wave 4 烫豆结算大改（`#23/#32`）。
 - **交付与验收**：提交链 `30383c051..b594c100f`（含 7 项盲审返工 `T-Fix-01..07`：y-up 跳过钮与气泡翻转修正、Scene 4 经济直施门与落地扣次切片 `powerup/scene4-consume.ts` + `powerup/hourglass-flow.ts` 闭合 R-7、Scene 4B `hourglassSlotEnabled` 门、双彩带炮角度互换与 `clear` 金样 `7a4759fdb` 重抓登记 §12、`detailHint` α 0.5→0.85 WCAG ≥4.5:1、Lv4 皇冠等比整张 blit 与 y-up 主文字下移 7dp、热路径闭包清理、编辑器签发 `powerup/` 3 枚 `.meta` 与 `framework:sync`）。实测：定向 vitest `tutorial-director` 23 / `hint-v3-vfx` 19 / `meta-level-detail` 11 / `ui-golden` 15 全绿；`tsc --noEmit` 3/3 绿；`pnpm run verify` **28 PASS / 0 WARN / 0 SKIP / 1 FAIL**（唯一 FAIL 为 `WXG-T-1425` 存量债 `check:frozen-values`：`CHANGELOG-ux-spec.md` `MENU_TOPBAR_ROW2_DY=88` vs 现值 `114`）。
 - **知识沉淀统计**：`kb:sync --task=WXG-T-1428` → 活跃条目 269（本次新补号 0）、归档条目 0、`nextId: 273`、写入无（工作树与产物一致）。
+
+## WXG-T-1429
+
+- **状态**：✅ 完成（2026-12-25）
+- **目标与范围**：用户真机首启反馈：① 公告钮从左侧木牌上提右上角，与左上设置钮同款圆底（`MENU_TEXTURES.btnCircle` + `MENU_TOPBAR_ICON_D` 图标配置）并用 `iconSound` 扩音喇叭图标；② 右列入口顺次下移一行（公告 r0 / 展厅 r1 / 签到 r2 / 装扮馆 r3），`每日` 迁左列第 3 行（避让 ◀▶ 翻页热区）；③ L01 新档放行 `open-levels` / `pick-level`，点橱窗进选关页。同步恢复 `ui_icon_sound.png` 主包投放件（`.meta` 为编辑器签发原件）并在 harness / Cocos 两端登记；更新 V4-01 验收口径。
+- **边界**：⛔ 手改 `.scene/.prefab/.meta`、`games/breakout/**`、`packages/framework/src/core/**`、冻结常量；不重算关卡与定价。
+- **交付与验收**：金样 5 态按锚重抓并登记 §12；`check:assets` / `cocos:check` / `check:cocos-mask` / `check:texture-parity` / `check:size` 全绿；harness 无头浏览器实拍：初始态左上设置圆钮 + 右上公告圆钮（喇叭图标）、点公告开公告页、点橱窗开选关页。
+- **知识沉淀统计**：见 `kb:sync --task=WXG-T-1429` 回传。

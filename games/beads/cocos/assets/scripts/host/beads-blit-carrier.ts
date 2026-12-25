@@ -251,8 +251,9 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     // 未导入/解不出 ⇒ 不登记 ⇒ 该元素程序化腿（同 boss 缩略语义，不 gate `_ready`）。
     [MENU_TEXTURES.btnCircle]: { path: 'ui_btn_circle_normal', bundle: 'mainres' },
     [MENU_TEXTURES.iconSettings]: { path: 'ui_icon_settings', bundle: 'mainres' },
-    // `[WXG-T-1013]` iconSound 件出包：tuning 键保留为「公告条目图标」候选件 + 旧文案债留档，
-    // 但 WXG-T-493 起零画法消费 ⇒ 不再预装载（原 `ui_icon_sound.png` 2.9 KB 已删）。
+    // `[主界面边侧重排 v3]` 公告圆钮图标 = 恢复入包的 `ui_icon_sound`（扩音喇叭，`.meta` 为编辑器签发原件）；
+    // 与设置钮同款 `btnCircle` 圆底 + `MENU_TOPBAR_ICON_D` 图标配置。
+    [MENU_TEXTURES.iconSound]: { path: 'ui_icon_sound', bundle: 'mainres' },
     // `[WXG-T-581]` iconMail / woodFrame 两件零消费者已删键出包（日志登记过期，见 tuning 注）。
     [MENU_TEXTURES.iconCalendar]: { path: 'ui_icon_calendar', bundle: 'mainres' },
     [MENU_TEXTURES.iconRank]: { path: 'ui_icon_rank', bundle: 'mainres' },

@@ -451,10 +451,10 @@ export class MenuStartCoordinator {
             case 'open-daily': return !f.openDaily;
             case 'bot-demo': return !f.botDemo;
             case 'cat-pet': return !f.catPet;
-            case 'open-levels':
+            // `[2026-12-25]` 用户令：初始化（L01）也要能点橱窗进选关页 ⇒ `open-levels` / `pick-level`
+            // 退出 `carouselAndLevels` 渐进屏蔽（仅 ◀▶ 翻页导航仍按 L05 门槛收）。
             case 'carousel-prev':
             case 'carousel-next':
-            case 'pick-level':
                 return !f.carouselAndLevels;
             default:
                 return false;

@@ -21,16 +21,12 @@ export const MENU_TEXTURES = {
   btnCircle: 'bitmap__menu_btn_circle',
   iconSettings: 'bitmap__menu_icon_settings',
   /**
-   * 喇叭（在册语义 = 公告，切图规格 B2）。[WXG-T-493] 起**零消费者**：该枚自 WXG-T-365
-   * 被借去顶替装扮馆入口，本批装扮馆换上真图标 `iconSkins` ⇒ 本键不再被任何画法引用。
-   * [WXG-T-494] 去向已裁（用户四案拍板「甲」）= **不入顶栏**，公告改作信封（消息中心）
-   * 弹窗内的一类内容 ⇒ 本枚保留 = 将来「公告条目」图标的候选件（规格正本 `ux-spec §3.8` + `§8 U19`）。
-   * [WXG-T-496] 归类澄清：图形 = **扩音喇叭（megaphone，带两道声波）**，中文游戏语境读作
-   * 「公告 / 广播」，**⛔ 不作音量 / 静音开关**（设置内音效开关现为文字钮 `音效 开/关`）；
-   * 将来若需音量类图标，**另绘扬声器**，⛔ 复用本枚（同图两义 = 玩家误读源）。
+   * 喇叭（在册语义 = 公告，切图规格 B2）。[WXG-T-496] 归类澄清：图形 = **扩音喇叭
+   * （megaphone，带两道声波）**，中文游戏语境读作「公告 / 广播」，**⛔ 不作音量 / 静音开关**。
+   * `[主界面边侧重排 v3]` 用户令「公告钮放右上角、统一设置钮底图与图标配置」⇒ 顶栏右上
+   * 公告圆钮消费本图标（`btnCircle` 圆底 + `MENU_TOPBAR_ICON_D`），投放件 `ui_icon_sound.png`
+   * 重新入主包 `mainres` 并两端登记。
    */
-  // `[WXG-T-1013]` 投放件 `ui_icon_sound.png` 已出包（零消费、Bundle 整目录入包会白占
-  // 2.9 KB + warmup 预装载）；**键保留**为候选件 id 与旧文案债留档，⛔ 宿主不再登记。
   iconSound: 'bitmap__menu_icon_sound',
   // `[WXG-T-581]` 信封 `iconMail` **已删键出包**：`[WXG-T-497]` 起签到钮改挂 `iconCalendar`
   // （用户 2026-10-29 裁「信封替换成日历 / 礼盒」）⇒ 本枚零消费者，长期占包 2.1 KB。
@@ -155,12 +151,8 @@ export const MENU_CTA_PRESSED_D = 16;
 /** CTA 源纹高（源 px，同上 200×240）。 */
 export const MENU_CTA_SRC_H = 240;
 
-/**
- * `[WXG-T-1265]` 主菜单「公告」纸钮几何（spec §3.4）：与 {@link DAILY_MENU_BTN}（`daily-challenge.ts`）
- * 严格左右镜像 —— 左侧留边 24、`140×88 ≥ TOUCH_MIN` ⇒ 热区与视觉同对象；
- * 落位 `y = ctaBox.y + h + gapY`（看演示 `demoBox` 正上方），推导腿在 `view/meta-layout.ts::anchoredGeoV2`。
- */
-export const ANNOUNCEMENTS_MENU_BTN = { x: 24, gapY: 8, w: 140, h: 88 } as const;
+// `[主界面边侧重排 v3]` 公告钮已上提顶栏右上角圆钮（几何归 `anchoredGeoV2.announcementsBox`），
+// 旧侧钮常量 `ANNOUNCEMENTS_MENU_BTN` 零消费者已删除。
 
 /**
  * `[WXG-T-1265]` 公告弹窗内容带几何（spec §3.4，`drawAnnouncementsPage` 单屏卡片行）：

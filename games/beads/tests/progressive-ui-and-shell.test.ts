@@ -291,6 +291,17 @@ describe('WXG-T-1360 §6-2 隐藏入口点击吞掉', () => {
         }
     });
 
+    it('[2026-12-25] L01 点橱窗放行进选关页，且可选关进详情（公告钮移至右上角后用户令）', () => {
+        const r = rig({ cleared: 0 });
+        const geo = anchoredGeo(r.shell.menuAnchors!);
+        const sf = geo.showcaseFrameBox;
+        expect(r.shell.tapMeta(sf.x + sf.w / 2, sf.y + sf.h / 2)).toBe(true);
+        expect(r.shell.overlay).toBe('levels');
+        const pick = centerOf('levels', 'pick-level', { slot: 0 });
+        expect(r.shell.tapMeta(pick.x, pick.y)).toBe(true);
+        expect(r.shell.overlay).toBe('level-detail');
+    });
+
     it('T-Fix-02 真 InputManager 点击空白关闭回厅通知并写回 seenNoticeMask', () => {
         const r = rig({ cleared: 9 });
         expect(viewDataOf(r.shell).activeMetaNotice).not.toBeNull();
