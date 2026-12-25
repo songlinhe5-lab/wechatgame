@@ -17,7 +17,7 @@
  * `denied-press` / `combo-audio-sync` 同款（`buildBeadsFrame` 全帧口径）。
  */
 import { describe, expect, it } from 'vitest';
-import { RenderModelBuilder, type DrawCommand, type TextCommand } from '@wxgame/framework';
+import { RenderModelBuilder, polygonVertices, type DrawCommand, type PolygonCommand, type TextCommand } from '@wxgame/framework';
 import {
   COMBO_SPARK_COUNTS,
   COMBO_SPARK_POOL_MAX,
@@ -358,6 +358,25 @@ describe('[WXG-T-1428] drawFinaleFireworks 确定性粒子池', () => {
     expect(countKind(mid, 'circle'), '3 扩散环 + 72 星头 + 42 星屑').toBe(3 + 72 + 14 * 3);
     const again = fw(0.5);
     expect(JSON.stringify(again), '确定性：同参两次逐命令一致').toBe(JSON.stringify(mid));
+  });
+
+  it('[T-Fix-04] 中段帧彩纸条落屏：全部主射角 x ∈ (0, DESIGN_W)，左炮质心 x>24、右炮质心 x<726', () => {
+    const b = new RenderModelBuilder(DESIGN_W, 1334);
+    b.begin();
+    drawFinaleFireworks(b, { ...createSnapshot(DEFAULT_TUNING), confettiProgress: 0.5, reduceMotion: false } as BeadsSnapshot);
+    const model = b.end();
+    const polys = model.commands.filter((c): c is PolygonCommand => c.kind === 'polygon');
+    expect(polys.length, '54 彩纸条先于烟花圆/线发射').toBe(54);
+    const centers = polys.map((c) => {
+      const v = polygonVertices(model, c);
+      let sx = 0;
+      for (let i = 0; i < c.count; i++) sx += v[i * 2]!;
+      return sx / c.count;
+    });
+    const centroid = (a: readonly number[]) => a.reduce((x, y) => x + y, 0) / a.length;
+    expect(centers.every((x) => x > 0 && x < DESIGN_W), '彩纸条质心不得整体射向屏外').toBe(true);
+    expect(centroid(centers.slice(0, 27)), '左炮内移：质心 x>24').toBeGreaterThan(24);
+    expect(centroid(centers.slice(27)), '右炮内移：质心 x<726').toBeLessThan(DESIGN_W - 24);
   });
 });
 

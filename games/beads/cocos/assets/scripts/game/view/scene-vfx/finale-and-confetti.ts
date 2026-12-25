@@ -350,7 +350,9 @@ export function drawFinaleFireworks(builder: RenderModelBuilder, snap: BeadsSnap
         const frac = (k * FINALE_GOLDEN_RATIO) % 1;
         const u = Math.min(1, p / 0.95);
         const ease = 1 - (1 - u) * (1 - u);
-        const baseAng = side === 0 ? Math.PI * 0.68 : Math.PI * 0.32;
+        // y-up: cos(ang)>0 向右。左炮（side 0, ox=24）射向右上内侧用 0.32π;
+        // 右炮（side 1, ox=726）射向左上内侧用 0.68π（cos<0）。[T-Fix-04] 修正原互换 bug。
+        const baseAng = side === 0 ? Math.PI * 0.32 : Math.PI * 0.68;
         const ang = baseAng + (frac - 0.5) * 2 * FINALE_CANNON_SPREAD_RAD;
         const range = FINALE_CANNON_RANGE_PX * (0.72 + 0.28 * ((k * 0.381) % 1)) * ease;
         const ox = side === 0 ? 24 : DESIGN_W - 24;
