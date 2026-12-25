@@ -246,7 +246,7 @@ describe('WXG-T-1360 §6-1 渐进开启矩阵与五帧命令流', () => {
         expect(hit).toBe(true);
     });
 
-    it('`[WXG-T-1363]` L01 橱窗恒有 A00 boss 展品与木牌，◀▶ 导航腿仍随 `carouselAndLevels` 收', () => {
+    it('`[2026-12-25]` L01 橱窗恒有 A00 boss 展品与木牌，右箭头 `›` 首帧即在、点翻页有滑动动画', () => {
         const frame = (cleared: number): { kinds: Record<string, number>; texts: string[] } => {
             const builder = new RenderModelBuilder(DESIGN_W, DESIGN_H);
             builder.begin();
@@ -266,11 +266,19 @@ describe('WXG-T-1360 §6-1 渐进开启矩阵与五帧命令流', () => {
         // 木牌腿：A00 大关名 + 陈列关关序（只由 `drawPlateTitle` 产出）。
         expect(l01.texts).toContain(ARCS[0]!.title);
         expect(l01.texts).toContain('第 1 关');
-        // 导航腿仍收：箭头位图缺省 ⇒ 文字腿 `‹` / `›` 不得出现。
-        expect(l01.texts).not.toContain('›');
+        // 导航腿：首帧（第 1 页）右箭头 `›` 必须在；左箭头 `‹` 因到首边界隐藏。
+        expect(l01.texts).toContain('›');
         expect(l01.texts).not.toContain('‹');
-        // 门开（`cleared ≥ 4` ⇒ `carouselAndLevels`）同一帧箭头回来。
         expect(frame(5).texts).toContain('›');
+        // L01 点右箭头可翻页，且第一帧起就有滑动进度 `carouselT > 0`（左右滑动动效）。
+        const r = rig({ cleared: 0 });
+        const next = centerOf('none', 'carousel-next');
+        expect(r.shell.tapMeta(next.x, next.y)).toBe(true);
+        r.setNow(START + 16);
+        r.shell.update(0.016);
+        const vd = viewDataOf(r.shell);
+        expect(vd.carouselT ?? 0).toBeGreaterThan(0);
+        expect(Math.abs(vd.carouselDx ?? 0)).toBeGreaterThan(0);
     });
 });
 

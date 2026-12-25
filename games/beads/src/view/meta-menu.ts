@@ -652,18 +652,16 @@ export function drawMenuAnchored(
     drawResourceBar(builder, data, palette, g.barBox);
     // `[WXG-T-1360]` 渐进 UI 入口矩阵：仅开启时收窄；缺省/关闭 ⇒ 与旧版零差异。
     const flags = data.progressiveUnlock === true ? data.unlockFlags : undefined;
-    // `[WXG-T-1363]` 用户 2026-12-22 真机首启裁定「初始状态橱窗也要有 A00 boss 图案」⇒ 门控腿由
-    // **整块走马灯**收窄为**只导航腿**：展品（豆面 + 装裱 + 木牌）恒画；`carouselAndLevels` 为假时
-    // 只撤 ◀▶ 翻页与相邻页滑动（点橱窗进选关的热区另由壳侧 `_hiddenByProgressive` 吞，两腿同源）。
-    const withNav = flags === undefined || flags.carouselAndLevels;
+    // `[2026-12-25]` 用户令：初始化（L01）主界面也要显示右箭头且滑动橱窗有左右滑动效果
+    // ⇒ 走马灯导航腿（◀▶ 箭头 + 拖动/换页滑动动画）不再受 `carouselAndLevels` 渐进屏蔽。
     if (flags !== undefined) {
         drawMenuTableStillLifeProps(builder, g, palette, flags);
     }
     // 走马灯（落地单 §8）：窗框不动，豆画 + 盖章在玻璃内水平滑，裁到 clipBox。
     const state: MetaBossState =
         data.carouselState ?? (data.carouselLevel !== undefined ? 'cleared' : data.maxUnlockedLevel > 0 ? 'pushing' : 'locked');
-    const slide = withNav && !data.reduceMotion ? (data.carouselDx ?? 0) : 0;
-    const travel = withNav ? (data.carouselT ?? 0) : 0;
+    const slide = data.reduceMotion ? 0 : (data.carouselDx ?? 0);
+    const travel = data.carouselT ?? 0;
     builder.clip(g.clipBox.x, g.clipBox.y, g.clipBox.w, g.clipBox.h);
     // 单一作品腿：台面/内景/射灯已烘进背板 ⇒ 只画一件作品（无光晕/徽章/沙漏/层板）。
     drawShowcaseArt(builder, palette, g, data.carouselArtLevel, state,
@@ -710,12 +708,9 @@ export function drawMenuAnchored(
         }
     }
     // `[WXG-T-1043 → T-1054]` 门槛预告知胶囊条退场（用户 2026-11-24 令「去掉」；缺口保留在木牌第二行）。
-    // ◀▶ 翻页（热区 = `carousel-prev/next`；无热区语义 ⇒ 壳侧处理）。
-    // `[WXG-T-1363]` 仅导航腿受渐进门控（L01–L03 只见展品不见翻页钮，与壳侧吞点击同源）。
-    if (withNav) {
-        drawArrow(builder, palette, data, g.arrowL, 'left');
-        drawArrow(builder, palette, data, g.arrowR, 'right');
-    }
+    // ◀▶ 翻页（热区 = `carousel-prev/next`；恒画，首/末页边界由 `drawArrow` 自行隐藏）。
+    drawArrow(builder, palette, data, g.arrowL, 'left');
+    drawArrow(builder, palette, data, g.arrowR, 'right');
     // 招牌：位图优先（`ui_menu_signboard` 1098×722，绳 118）；缺 ⇒ beadText / 系统字体回落
     // （两腿互斥，同静态档；中心 = signBox 中心）。`ui_menu_logo` 960×772 的 v1 件已随切生产退场。
     if (menuBitmapReady(MENU_TEXTURES.signboard)) {

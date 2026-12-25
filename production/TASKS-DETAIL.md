@@ -18121,3 +18121,11 @@ tick 18.1  引 3.5  空 16.4 ms
 - **边界**：不改引导状态机文案/步骤，不改冻结常量；`TUTORIAL_SKIP_RECT` 保留 x/w/h，`y` 由 `tutorialSkipCenterY` 派生。
 - **交付与验收**：`tutorial-director.test.ts` 新增/更新 3 条用例（动态高屏遮罩补顶、跳过钮锚点与胶囊避让、引导中 onPause 后点继续恢复 PLAYING 且引导保留）；harness 750×1738 实拍：整屏遮罩含顶栏、右上跳过、后台→暂停→点继续恢复；`pnpm run verify` 29/29 全绿（金样 13 态 0 漂移，引导层不在金样场景内）。
 - **知识沉淀统计**：`kb:sync --task=WXG-T-1430` → 活跃条目 269（本次新补号 0）、归档条目 0、`nextId: 273`、写入无（工作树与产物一致）。
+
+## WXG-T-1431
+
+- **状态**：✅ 完成（2026-12-25）
+- **目标与范围**：用户真机反馈：初始化（清档 L01）主界面仍无右箭头按钮、滑动橱窗无左右滑动效果。根因 = `withNav = flags === undefined || flags.carouselAndLevels` 在 L01 把 ◀▶ 箭头/拖动 slide/换页 travel 整组撤掉，且 `hiddenByProgressive` 吞 `carousel-prev/next` 点击。令：走马灯导航腿（箭头渲染、点击翻页、拖动与换页滑动动画）从 L01 起始终启用，`carouselAndLevels` 仅保留数据旗标。
+- **边界**：不动 `progressive-unlock.ts` 档位派生；不新增箭头资产（沿用现有位图/文字回落腿）；不改选关与关卡数据。
+- **交付与验收**：`meta-menu.ts` 去掉 `withNav` 收窄；`menu-start-coordinator.ts` 移除 `carousel-prev/next` 屏蔽；`progressive-ui-and-shell.test.ts` §1363 用例改判「L01 右箭头 `›` 在位、左边界 `‹` 隐藏、点 next 首帧 `carouselT/carouselDx > 0`」；harness 750×1334 实拍：L01 主界面右箭头可见，拖动橱窗 `dx=-180/t=0.39` 有滑动效果，松手落第 2 页；`verify` 29/29 全绿；金样 13 态 0 漂移（金样场景 `progressiveUnlock` 关闭，本就画箭头）。
+- **知识沉淀统计**：`kb:sync --task=WXG-T-1431` → 活跃条目 269（本次新补号 0）、归档条目 0、`nextId: 273`、写入无（工作树与产物一致）。
