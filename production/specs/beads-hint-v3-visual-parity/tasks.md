@@ -14,48 +14,48 @@
 
 ## Tasks
 
-- [ ] Task 1: 连击 4 档有图动效补齐 + 结算烟花升空/星屑/翻滚升级
-  - [ ] SubTask 1.1: 抽出 `combo/plaque-vfx.ts` 并修复有图腿扫光/冲击波、弹出过冲与 4 角星/火星拖尾
+- [x] Task 1: 连击 4 档有图动效补齐 + 结算烟花升空/星屑/翻滚升级
+  - [x] SubTask 1.1: 抽出 `combo/plaque-vfx.ts` 并修复有图腿扫光/冲击波、弹出过冲与 4 角星/火星拖尾
     - **目标文件**：`games/beads/src/view/play-page/combo/plaque-vfx.ts`（新建）、`games/beads/src/view/play-page/draw-combo-vfx.ts`
     - **具体改法**：迁出 `drawComboPlaque`/`drawComboSparks` 至子切片（直连 `config/tuning/<subfile>.js`，`draw-combo-vfx.ts` 腾出 ~165L 棘轮余量）；有图态（`menuBitmapReady`）同样叠加 Lv3 斜扫光（`p∈(0.10,0.65)`）与 Lv4 扩散冲击波环（`p<0.55`）；放开 `sc` 上限至 `1.22` 恢复弹出过冲；`drawComboSparks` 补阻尼重力、每第 3 枚旋转 4 角星芒（16-float scratch）与 Lv4 火星发光尾迹短线
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/hint-v3-vfx.test.ts tests/flow-combo-score-and-tray-fix.test.ts`
-  - [ ] SubTask 1.2: 升级 `drawFinaleFireworks`（3 枚拖尾升空火箭 + 重力弧线 + 14 枚 4 角星屑 + 彩带 3D 翻滚）并将 `CONFETTI_MS` 调至 `1600ms`
+  - [x] SubTask 1.2: 升级 `drawFinaleFireworks`（3 枚拖尾升空火箭 + 重力弧线 + 14 枚 4 角星屑 + 彩带 3D 翻滚）并将 `CONFETTI_MS` 调至 `1600ms`
     - **目标文件**：`games/beads/src/config/tuning/motion-hint.ts`、`games/beads/src/view/scene-vfx/finale-and-confetti.ts`、`games/beads/tests/confetti.test.ts`
     - **具体改法**：`CONFETTI_MS = 1600`（纯表现层，不动 `§3`）；礼花弹拆升空段（`u < 0.28`，底端金尾白头升空）+ 炸裂段（闪光球 + 扩散环 + 24 重力拖尾菊花星芒 + 14 旋转 4 角星屑）；54 枚彩带纵轴乘 `max(0.22, |cos(flip)|)`；预分配 ≤180 槽零分配零 RNG；同步 `tests/confetti.test.ts` 时长断言
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/confetti.test.ts tests/hint-v3-vfx.test.ts`
 
-- [ ] Task 2: 告急闹钟同频锁相修复 + 顶栏下方防叠压
-  - [ ] SubTask 2.1: 修正 `urgentClockEnvelope` 多频铃响与 `drawHud` 告急视觉（零平移/左右金声波弧/双层红晕/本体不闪暗）
+- [x] Task 2: 告急闹钟同频锁相修复 + 顶栏下方防叠压
+  - [x] SubTask 2.1: 修正 `urgentClockEnvelope` 多频铃响与 `drawHud` 告急视觉（零平移/左右金声波弧/双层红晕/本体不闪暗）
     - **目标文件**：`games/beads/src/view/scene-vfx/ui-motion-and-hints.ts`、`games/beads/src/view/play-page/draw-hud.ts`
     - **具体改法**：预警 `1000ms/340ms/0.20rad`、冲刺 `600ms/320ms/0.34rad`，活跃窗内 `beatEnv = sin(bt·π)` 同步驱动 `pulse` 与 `angleRad = sin(bt·5π)·maxAng·beatEnv`；移除 `icx` 误平移；图标与倒计时文字恒 `alpha = 1`；双层同频红边描边光晕（`back: true`）；闹钟左右两侧对称绘制暖金声波弧（`uPulse > 0.15 && !reduceMotion`）
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/v4-urgent-hint-vfx-ui.test.ts tests/scene-vfx.test.ts tests/hint-v3-vfx.test.ts`
-  - [ ] SubTask 2.2: 核正心流胶囊 / 进度条 / Scene 5 加时轻标纵坐标避免重叠
+  - [x] SubTask 2.2: 核正心流胶囊 / 进度条 / Scene 5 加时轻标纵坐标避免重叠
     - **目标文件**：`games/beads/src/view/play-page/shared.ts`
     - **具体改法**：将 `drawFlowComboCapsule` 锚于新进度条（`barY = infoY - 28`）下方留 `10px` 净空；`drawTimerBonusLabel` 在心流胶囊活跃时自动避让至其下方，保证关名/进度条/心流胶囊/加时轻标四层零重叠
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/play-page.test.ts tests/hint-v3-vfx.test.ts`
 
-- [ ] Task 3: 全圆形提示环统一 + 托盘挡路圆虚线框 + 错填/抠窗精修
-  - [ ] SubTask 3.1: 将 `ringFitRadius` / `drawDashedRing` / 圆形 `drawIdleHintRing` 收口至 `locate-vfx.ts` 并补 1.30× 抠窗暖金细框
+- [x] Task 3: 全圆形提示环统一 + 托盘挡路圆虚线框 + 错填/抠窗精修
+  - [x] SubTask 3.1: 将 `ringFitRadius` / `drawDashedRing` / 圆形 `drawIdleHintRing` 收口至 `locate-vfx.ts` 并补 1.30× 抠窗暖金细框
     - **目标文件**：`games/beads/src/view/locate-vfx.ts`、`games/beads/src/view/play-page/shared.ts`、`games/beads/src/view/play-page/draw-grid/overlays-locate.ts`
     - **具体改法**：`locate-vfx.ts` 导出 `ringFitRadius`、`drawDashedRing` 与全圆形 `drawIdleHintRing`（外缘钳 `ringFitRadius`，含外扩脉冲圆）；`shared.ts` 改为一行 re-export（显著远离 500L 上限）；`overlays-locate.ts` 改引 `drawDashedRing` 去重；`drawLocateCutoutOverlay` 洞口叠 `2px` 暖金细框
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/idle-hint.test.ts tests/flow-hint-ui.test.ts tests/e4-e6-locate-and-guide-ui.test.ts`
-  - [ ] SubTask 3.2: 聚焦可落空格环 / 托盘挡路态 / 错填反馈全改圆形并修正错填 `×` 奶油白
+  - [x] SubTask 3.2: 聚焦可落空格环 / 托盘挡路态 / 错填反馈全改圆形并修正错填 `×` 奶油白
     - **目标文件**：`games/beads/src/view/play-page/draw-grid/cell-empty-locked.ts`、`games/beads/src/view/play-page/draw-grid/cell-filled-render.ts`
     - **具体改法**：`drawFocusTargetRing` 改三层圆形（内衬圆 + 白衬圆环 + 主圆环）；`blockCueOn` 从四角方折角改为调用 `drawDashedRing`（单色圆虚线框，半径按 `gridPitch/2 - 4` 钳位）；`deniedP` 外环改圆形 `builder.circle` + 奶油白 `palette.panel` 交叉 `×`（`reduceMotion` 静态红圆环）
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/denied-press.test.ts tests/flow-hint-ui.test.ts tests/v4-urgent-hint-vfx-ui.test.ts`
 
-- [ ] Task 4: Scene 1 强引导细节收尾（步 1 进度条 + 整片簇挖洞 + 步 2→3 飞萤 + 暖金脉冲）
-  - [ ] SubTask 4.1: 扩展连通簇包围盒与步 1 进度 / 步 2→3 飞萤状态投影
+- [x] Task 4: Scene 1 强引导细节收尾（步 1 进度条 + 整片簇挖洞 + 步 2→3 飞萤 + 暖金脉冲）
+  - [x] SubTask 4.1: 扩展连通簇包围盒与步 1 进度 / 步 2→3 飞萤状态投影
     - **目标文件**：`games/beads/src/config/tuning/motion-hint.ts`、`games/beads/src/systems/onboarding.ts`、`games/beads/src/systems/tutorial-director.ts`、`games/beads/src/game/state/play.ts`、`games/beads/src/game/snapshot-shards.ts`、`games/beads/src/game/beads-game/snapshot-projection.ts`
     - **具体改法**：`motion-hint.ts` 增 `TUTORIAL_FIREFLY_MS = 380`；`onboarding.ts::Scene1TargetResult` 增 `minRow/maxRow/minCol/maxCol` 并在 BFS 中同步写入；`tutorial-director.ts` 改 `_clusterHole` 圈住整片连片簇，增 `stepAutoProgress` 与 `fireflyElapsedMs`；快照与 `snapshot-projection.ts`（限增 2 行守 754L 棘轮）投影两标量
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/tutorial-director.test.ts`
-  - [ ] SubTask 4.2: `tutorial-spotlight.ts` 绘步 1 暖金进度条、遮罩上飞萤与暗区暖金脉冲
+  - [x] SubTask 4.2: `tutorial-spotlight.ts` 绘步 1 暖金进度条、遮罩上飞萤与暗区暖金脉冲
     - **目标文件**：`games/beads/src/view/tutorial-spotlight.ts`
     - **具体改法**：步 1 气泡底部内沿绘 4px 暖金自动推进进度条；`tutorialHud` 容器内 `snap.tutorialFireflyElapsedMs > 0` 时调用 `drawLocateFirefly`（自 `LOCATE_HINT_RECT` 中心飞向挖洞框中心）；暗区连点脉冲 `snap.tutorialPulse > 0` 切暖金描边 `WOOD_CONTROL_INK.goldAccent`
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/tutorial-director.test.ts`
 
 - [ ] Task 5: 聚焦测试、镜像同步、金样重抓与全量门禁
-  - [ ] SubTask 5.1: 新增 `hint-v3-visual-parity.test.ts`（≤400L）覆盖 `spec.md §6` 全部场景并随迁受影响旧单测
+  - [x] SubTask 5.1: 新增 `hint-v3-visual-parity.test.ts`（≤400L）覆盖 `spec.md §6` 全部场景并随迁受影响旧单测
     - **目标文件**：`games/beads/tests/hint-v3-visual-parity.test.ts`（新建）及白名单内受影响测试
     - **具体改法**：覆盖有图态 Lv3 扫光/Lv4 冲击波/弹出过冲/4 角星与拖尾、烟花升空段与 4 角星屑、告急同频对称金声波弧与零平移零闪暗、顶栏四层零重叠、闲置/聚焦/挡路/错填全圆形与奶油白 `×`、Scene 1 步 1 进度条/整片簇挖洞/飞萤/暖金脉冲、以及 `reduceMotion` 与缺图降级腿
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/hint-v3-visual-parity.test.ts tests/hint-v3-vfx.test.ts tests/tutorial-director.test.ts tests/confetti.test.ts`

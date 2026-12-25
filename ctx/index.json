@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "fd0aafb649b6374296ec441e274588f085120fc658d3e95d8ef7fe68c0c9d06f",
+      "sha256": "e80e6b2db7d684e6dcbb21383539697114cd6e6ecbad119edd53ee3eb9757523",
       "tier": "normal",
       "sections": [
         {
@@ -15286,17 +15286,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 116321,
-      "lines": 653,
-      "sha256": "5e0019d4c9fe1483ebb354f8e6221688ec01bb2a61b03f058608dde55ebd06fa",
+      "tokens": 117275,
+      "lines": 655,
+      "sha256": "4e063b4b0e85a35499463dc580fc20a1e8a6115ea5b7d0cd693c7e5f0ad27bfd",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 654,
-          "tokens": 116302,
+          "endLine": 656,
+          "tokens": 117256,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15466,8 +15466,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 650,
-          "tokens": 110529,
+          "endLine": 652,
+          "tokens": 111484,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15478,8 +15478,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 651,
-          "endLine": 654,
+          "startLine": 653,
+          "endLine": 656,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -144969,17 +144969,17 @@
     },
     {
       "path": "production/specs/beads-hint-v3-visual-parity/checklist.md",
-      "tokens": 879,
-      "lines": 33,
-      "sha256": "b24303816c9cff5bbd97686ba7497a961be682a627b7b47468443a29dd30c4a8",
+      "tokens": 1715,
+      "lines": 49,
+      "sha256": "449ff68b99d43b2fd505c0b3b9ad4f71e8cd9895b162fd14286ce31d42ca9cbb",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 《拼豆》提示动效 v3 视觉与引导细节对齐",
           "level": 1,
           "startLine": 1,
-          "endLine": 34,
-          "tokens": 857,
+          "endLine": 50,
+          "tokens": 1693,
           "summary": "关联：production/specs/beads-hint-v3-visual-parity/spec.md ｜ ta",
           "keywords": [
             "Checklist",
@@ -144996,7 +144996,7 @@
           "startLine": 5,
           "endLine": 10,
           "tokens": 215,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带并发未提交改动）",
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带并发未提交改动）",
           "keywords": [
             "§4",
             "spec",
@@ -145009,7 +145009,7 @@
           "startLine": 11,
           "endLine": 16,
           "tokens": 177,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta（新建 combo/plaque-vfx.ts",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta（新建 combo/plaque-vfx.ts",
           "keywords": [
             "scene",
             "prefab",
@@ -145024,8 +145024,8 @@
           "level": 2,
           "startLine": 17,
           "endLine": 25,
-          "tokens": 214,
-          "summary": "[ ] 新增聚焦单测 hint-v3-visual-parity.test.ts（≤400L）覆盖 spec.md §6",
+          "tokens": 265,
+          "summary": "[x] 新增聚焦单测 hint-v3-visual-parity.test.ts（≤400L）覆盖 spec.md §6",
           "keywords": [
             "§6",
             "hint",
@@ -145041,7 +145041,7 @@
           "startLine": 26,
           "endLine": 29,
           "tokens": 70,
-          "summary": "[ ] 已执行 pnpm run framework:sync 且 framework:sync:check 通过",
+          "summary": "[x] 已执行 pnpm run framework:sync 且 framework:sync:check 通过",
           "keywords": [
             "pnpm",
             "run",
@@ -145065,6 +145065,20 @@
             "DETAIL",
             "WXG",
             "收尾闭环"
+          ]
+        },
+        {
+          "anchor": "§8 事实登记（待规划端追认）",
+          "level": 2,
+          "startLine": 35,
+          "endLine": 50,
+          "tokens": 772,
+          "summary": "白名单缺口（未改白名单外文件，按 SKILL Step 2 停下回报）：本单契约变更导致 5 个既有测试文件与既有断言失",
+          "keywords": [
+            "SKILL",
+            "Step",
+            "事实登记",
+            "待规划端追认"
           ]
         }
       ]
@@ -145360,7 +145374,7 @@
       "path": "production/specs/beads-hint-v3-visual-parity/tasks.md",
       "tokens": 2819,
       "lines": 75,
-      "sha256": "e3ebe5ef54d8da179962a2f77437a63b17f311366b7acad36c7d5ac4afea7ed6",
+      "sha256": "0eb6457f50d09ef1bda0b07dccf7cdb90c7d8c4d3c1a5bab5d88fb18285a02f9",
       "tier": "normal",
       "sections": [
         {
@@ -145401,7 +145415,7 @@
           "startLine": 15,
           "endLine": 66,
           "tokens": 2281,
-          "summary": "[ ] Task 1: 连击 4 档有图动效补齐 + 结算烟花升空/星屑/翻滚升级",
+          "summary": "[x] Task 1: 连击 4 档有图动效补齐 + 结算烟花升空/星屑/翻滚升级",
           "keywords": [
             "Tasks",
             "Task"

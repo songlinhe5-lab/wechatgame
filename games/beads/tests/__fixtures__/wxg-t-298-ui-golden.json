@@ -4,7 +4,7 @@
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "de0dfbe47 · 公告钮上提右上角圆钮与初始化放行选关",
+  "capturedFrom": "f9f066ff2 · 工作树（WXG-T-298）",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -158,17 +158,17 @@
         "overlay": "none",
         "phase": "playing"
       },
-      "total": 715,
+      "total": 727,
       "kinds": {
         "polygon": 151,
-        "rect": 336,
-        "line": 122,
-        "circle": 83,
+        "rect": 339,
+        "line": 125,
+        "circle": 88,
         "container": 5,
         "containerEnd": 5,
-        "text": 13
+        "text": 14
       },
-      "sha": "d046aaa12be6b806eba7faad21eb076a66b2dcb1331a5a83327d785d35ae0180",
+      "sha": "b4dd466e7ba58ffffcda3d4b0d2586e961535095adea1220492f591d87a9994f",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -181,19 +181,19 @@
         "overlay": "none",
         "phase": "paused"
       },
-      "total": 776,
+      "total": 788,
       "kinds": {
         "polygon": 153,
-        "rect": 383,
-        "line": 122,
-        "circle": 83,
+        "rect": 386,
+        "line": 125,
+        "circle": 88,
         "container": 7,
         "containerEnd": 7,
-        "text": 19,
+        "text": 20,
         "clip": 1,
         "unclip": 1
       },
-      "sha": "fd6bd556a43b769a4e688c4325fb267602ae271603ef9078a3ec2a0ca93df5fc",
+      "sha": "2b411cb06b457fe2802c93736cb0691fae6097a6a8c3820591387154ede5e7c4",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -206,17 +206,17 @@
         "overlay": "none",
         "phase": "level-clear"
       },
-      "total": 896,
+      "total": 775,
       "kinds": {
-        "polygon": 253,
-        "rect": 332,
-        "circle": 141,
+        "polygon": 275,
+        "rect": 318,
+        "circle": 55,
         "container": 7,
-        "line": 134,
+        "line": 91,
         "containerEnd": 7,
         "text": 22
       },
-      "sha": "19500c44101c7aa38ce1b24232642bb8d4a1755101e3c49178daa444b6f1a8f5",
+      "sha": "7f37eda6d43b7abe831bf038b179b21255a8ee0e16985b93171629e39194ab4b",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -229,17 +229,17 @@
         "overlay": "none",
         "phase": "game-over"
       },
-      "total": 764,
+      "total": 776,
       "kinds": {
         "polygon": 151,
-        "rect": 369,
-        "line": 122,
-        "circle": 82,
+        "rect": 372,
+        "line": 125,
+        "circle": 87,
         "container": 7,
         "containerEnd": 7,
-        "text": 26
+        "text": 27
       },
-      "sha": "d75636c7e664c73ce02c31d32d24f5a38fb7caedbfd77f07f929524d4e623047",
+      "sha": "40620d92b7fe7f019bb5c9d5f7f8d975408f06bc7122496c45922898aed0b9f1",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -252,19 +252,19 @@
         "overlay": "none",
         "phase": "game-over"
       },
-      "total": 1941,
+      "total": 1951,
       "kinds": {
         "polygon": 108,
-        "rect": 1276,
-        "line": 496,
-        "circle": 22,
+        "rect": 1279,
+        "line": 499,
+        "circle": 25,
         "container": 7,
         "containerEnd": 7,
-        "text": 23,
+        "text": 24,
         "clip": 1,
         "unclip": 1
       },
-      "sha": "3a26c820184642062360d396b4804e524cb0ba3201c34b41b5d2b8ffe0aa9abc",
+      "sha": "842c833e70d0f56d3d6d6b43967787dd5244fb68c1233cd8cd1b66b4067344e8",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -277,19 +277,19 @@
         "overlay": "none",
         "phase": "finish"
       },
-      "total": 772,
+      "total": 1069,
       "kinds": {
-        "polygon": 154,
-        "rect": 371,
-        "line": 127,
-        "circle": 84,
+        "polygon": 294,
+        "rect": 374,
+        "line": 202,
+        "circle": 162,
         "container": 7,
         "containerEnd": 7,
-        "text": 20,
+        "text": 21,
         "clip": 1,
         "unclip": 1
       },
-      "sha": "71d13ac8e2c912efa0d6a23b958202e0f7448d1e4565d0593002727222759cb8",
+      "sha": "24faa9e5fab1d9eca23602e5768c58c4fb4f38744178e3539a42276ea27cae4d",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -312,7 +312,7 @@
         "containerEnd": 1,
         "text": 8
       },
-      "sha": "944e2b16148ff65deda35bf6d95036c4f574f8db793edc4e645f9c8dafa4e9a6",
+      "sha": "54662b50f2332ec9422195fe3f62b235ebed45d5060e1bb87093f5f7ac6d26ca",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -337,7 +337,7 @@
         "clip": 1,
         "unclip": 1
       },
-      "sha": "a9846bce742e2720805cf91f41de6df11d564a32c7d94ae75bc276575d5510bf",
+      "sha": "8df8c3604fa20865761fef64cdb3dd101033c1b753766a589dae6cba5c639866",
       "background": "#F1E8D8",
       "transform": null
     }
