@@ -47,7 +47,7 @@ function clampRange(x: number, lo: number, hi: number): number {
 }
 
 /** 四档连击牌面（`[WXG-T-1428]` + `[WXG-T-1434]`）：位图 9-slice 或高保真程序化降级腿，
- * 无论有无位图均叠加 Lv3 斜扫光（p∈(0.10,0.65)）与 Lv4 扩散冲击波环（p<0.55）。 */
+ * 无论有无位图均叠加 Lv3/Lv4 斜扫光（p∈(0.10,0.65)）与 Lv4 扩散冲击波环（p<0.55）。 */
 export function drawComboPlaque(
     builder: RenderModelBuilder,
     tier: number,
@@ -157,23 +157,29 @@ export function drawComboPlaque(
         }, 6);
     }
     if (rm) return;
-    if (idx === 2 && p > COMBO_LV3_SWEEP_START && p < COMBO_LV3_SWEEP_END) {
+    if ((idx === 2 || idx === 3) && p > COMBO_LV3_SWEEP_START && p < COMBO_LV3_SWEEP_END) {
         const sp = (p - COMBO_LV3_SWEEP_START) / (COMBO_LV3_SWEEP_END - COMBO_LV3_SWEEP_START);
         const half = 12 * sc;
-        const yB = plateY + 2 * sc;
-        const yT = plateY + plateH - 2 * sc;
+        const crownBmp = idx === 3 && menuBitmapReady(tex);
+        const sw = crownBmp ? FLOW_TOAST_LV4_CROWN_W * sc : plateW;
+        const sh = crownBmp ? FLOW_TOAST_LV4_CROWN_H * sc : plateH;
+        const sx = crownBmp ? tx - sw / 2 : plateX;
+        const sy = crownBmp ? ty - sh / 2 - 6 * sc : plateY;
+        const yB = sy + 2 * sc;
+        const yT = sy + sh - 2 * sc;
         const slant = yT - yB;
-        const cx = plateX - half + sp * (plateW + 2 * half);
-        const x0b = clampRange(cx - half, plateX, plateX + plateW);
-        const x1b = clampRange(cx + half, plateX, plateX + plateW);
-        const x0t = clampRange(cx - half + slant, plateX, plateX + plateW);
-        const x1t = clampRange(cx + half + slant, plateX, plateX + plateW);
+        const cx = sx - half + sp * (sw + 2 * half);
+        const x0b = clampRange(cx - half, sx, sx + sw);
+        const x1b = clampRange(cx + half, sx, sx + sw);
+        const x0t = clampRange(cx - half + slant, sx, sx + sw);
+        const x1t = clampRange(cx + half + slant, sx, sx + sw);
         plaqueSweepVerts[0] = x0b; plaqueSweepVerts[1] = yB;
         plaqueSweepVerts[2] = x1b; plaqueSweepVerts[3] = yB;
         plaqueSweepVerts[4] = x1t; plaqueSweepVerts[5] = yT;
         plaqueSweepVerts[6] = x0t; plaqueSweepVerts[7] = yT;
-        builder.polygon(plaqueSweepVerts, { fill: withAlpha(COMBO_PLAQUE_INK.lv3Stroke, 0.4 * a) }, 8);
-    } else if (idx === 3 && p > 0 && p < COMBO_LV4_WAVE_END) {
+        builder.polygon(plaqueSweepVerts, { fill: withAlpha(COMBO_PLAQUE_INK.lv3Stroke, (idx === 3 ? 0.45 : 0.4) * a) }, 8);
+    }
+    if (idx === 3 && p > 0 && p < COMBO_LV4_WAVE_END) {
         const sp = p / COMBO_LV4_WAVE_END;
         const fade = 1 - sp;
         builder.circle(tx, ty, (0.55 + 0.35 * sp) * plateW, {

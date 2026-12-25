@@ -294,8 +294,8 @@ describe('[WXG-T-1428] 连击四档火星粒子池', () => {
         comboToastProgress: [0.5, 0, 0, 0],
       }) as BeadsSnapshot;
     // `[WXG-T-1434]` 每第 3 枚改旋转 4 角星 polygon（偶数星另叠暖白圆心）：Lv1/2/3/4 星数 = 2/4/6/12；
-    // 圆 = 非星火星 + 偶数星暖白圆心（+ Lv2 4 铜钉 + Lv4 冲击波 1）；Lv3 扫光与 Lv4 皇冠另计 polygon。
-    for (const [tier, circles, polys] of [[1, 5, 2], [2, 12, 4], [3, 15, 7], [4, 31, 13]] as const) {
+    // 圆 = 非星火星 + 偶数星暖白圆心（+ Lv2 4 铜钉 + Lv4 冲击波 1）；Lv3/Lv4 扫光与 Lv4 皇冠另计 polygon。
+    for (const [tier, circles, polys] of [[1, 5, 2], [2, 12, 4], [3, 15, 7], [4, 31, 14]] as const) {
       expect(deltaKind(mkToast(tier), base, 'circle'), `Lv${tier} 火星池圆增量`).toBe(circles);
       expect(deltaKind(mkToast(tier), base, 'polygon'), `Lv${tier} 星芒/扫光/皇冠 polygon 增量`).toBe(polys);
     }

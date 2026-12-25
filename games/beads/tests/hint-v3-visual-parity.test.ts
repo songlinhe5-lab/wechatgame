@@ -104,7 +104,13 @@ describe('[WXG-T-1434] 连击有图态叠加与粒子（spec §3.1）', () => {
                 (c) => c.kind === 'circle' && typeof c.stroke === 'string' && c.stroke.startsWith(pref(COMBO_PLAQUE_INK.lv4Core)),
             );
             expect(wave, '有图态 Lv4 冲击波环').toHaveLength(1);
-            expect(c4.filter((c) => c.kind === 'polygon').length, 'Lv4 12 枚 4 角星').toBe(COMBO_SPARK_COUNTS[3]! / 3);
+            const lv4Sweep = c4.find(
+                (c): c is PolygonCommand =>
+                    c.kind === 'polygon' && typeof c.fill === 'string' && c.fill.startsWith(pref(COMBO_PLAQUE_INK.lv3Stroke)) &&
+                    Math.abs(alphaOf(c.fill) - 0.45) < 1e-6,
+            );
+            expect(lv4Sweep, '有图态 Lv4 斜扫光 polygon').toBeDefined();
+            expect(c4.filter((c) => c.kind === 'polygon').length, 'Lv4 1 扫光 + 12 枚 4 角星').toBe(1 + COMBO_SPARK_COUNTS[3]! / 3);
             expect(c4.filter((c) => c.kind === 'line').length, 'Lv4 每颗火星一条发光尾迹').toBe(COMBO_SPARK_COUNTS[3]!);
             // 弹出过冲：p=0.1 ⇒ easeOutBack(0.5) ≈ 1.088 > 1（旧钳死 1）；Lv1 九宫 blit 宽 = 200·sc。
             const c1 = capture((b) => drawComboVfx(b, toastSnap(base, 1, 0.1)));
@@ -127,7 +133,8 @@ describe('[WXG-T-1434] 连击有图态叠加与粒子（spec §3.1）', () => {
         expect(c3.some((c) => c.kind === 'polygon' && typeof c.fill === 'string' && c.fill.startsWith(pref(COMBO_PLAQUE_INK.lv3Stroke))), '缺图扫光仍叠加').toBe(true);
         const c4 = capture((b) => drawComboVfx(b, toastSnap(base, 4, 0.3)));
         expect(c4.some((c) => c.kind === 'circle' && typeof c.stroke === 'string' && c.stroke.startsWith(pref(COMBO_PLAQUE_INK.lv4Core))), '缺图冲击波仍叠加').toBe(true);
-        expect(c4.filter((c) => c.kind === 'polygon').length).toBe(1 + COMBO_SPARK_COUNTS[3]! / 3); // 皇冠 + 12 星
+        expect(c4.some((c) => c.kind === 'polygon' && typeof c.fill === 'string' && c.fill.startsWith(pref(COMBO_PLAQUE_INK.lv3Stroke)) && Math.abs(alphaOf(c.fill) - 0.45) < 1e-6), '缺图 Lv4 扫光仍叠加').toBe(true);
+        expect(c4.filter((c) => c.kind === 'polygon').length).toBe(2 + COMBO_SPARK_COUNTS[3]! / 3); // 皇冠 + 扫光 + 12 星
     });
 });
 
