@@ -18089,3 +18089,15 @@ tick 18.1  引 3.5  空 16.4 ms
 - **完成交付**：`games/beads/src/view/settings-content-text.ts`（设置文案/组成自 `settings-content.ts` 外移控棘轮）、`view/reset-confirm-page.ts`、`game/user-reset.ts`、`game/reset-confirm-actions.ts`、`game/beads-shell.ts` / `shell-init-coordinator.ts` / `meta-action-coordinator.ts` / `coordinator-wiring*.ts`、`game/cloud-sync/sync-ops.ts`（`resetCloudSavesForUser`）、`cloud/gateway/src/router.ts`（`doc.reset`）、`dev/harness/main.ts`、`games/beads/cocos/assets/scripts/BeadsBootstrap.ts`；Cocos 镜像已 `framework:sync` 同步；`docs/architecture/ui-architecture-beads.md §12` 已登记。
 - **判据复核**：新增 `tests/reset-game.test.ts`（设置行 → 确认弹窗 → 取消回设置 / 确认清 6 个本地键并重启且 `update` 冻结 / 有云先 `doc.reset` 双文档 / 云端失败不清本地）；`tests/settings-content.test.ts`、`tests/bead-style-settings.test.ts`、`tests/dialog-shell.test.ts`、`tests/skin-system.test.ts`、`packages/framework/tests/core/cloud-gateway-wechat.test.ts` 随迁。
 - **门禁记录**：`pnpm run typecheck` / `check:es5spread` / `cocos:check` / `framework:sync:check` 通过；`check:arch` 通过（并行会话脏文件已随 `900de516c` 入库）；`tests/ui-golden.test.ts` 13 态零漂移；`cloud/gateway` 需重新部署后 `doc.reset` 才在线上生效（老网关自动回退）。。
+
+## WXG-T-1427
+
+- **状态**：🔄 规划就绪/待 Figma 生图（2026-12-25 · 用户确认 v3 定稿并要求「分开生图和落码两个交接包」）
+- **目标与范围**：交接包 `production/specs/beads-hint-v3-art-assets/{spec,tasks,checklist}.md`（Base Commit `a72efe7c98a8f6a79680b307b164848b1dcc5013`）。Figma 文件 `PBIK3RbfGlfzFsAnd97ZsP` 新建页 `hint-v3-assets-20261225`，使用 `gpt-image-2.5-flare` 生成并转正 5 枚 `@2x` 真 RGBA 9-slice 切图（`ui_combo_plaque_lv1_wood_9s` `320×112`、`lv2_bronze_9s` `360×120` 含 `#6FB5A0` 绿铜铆钉、`lv3_gold_9s` `420×132`、`lv4_molten_9s` `496×168` 含皇冠剪影、`ui_cat_paw_bubble_9s` `380×128` 外框角缘猫爪浮雕），同步留档 `proposals/hint-v3-20261225/` 与 `generation-record.txt`，并回写 `hint-feedback-art-spec.md`、`assets-spec.md`、`production/qa/asset-provenance.md`。
+- **边界**：⛔ 零改动 `games/beads/src/**`、`tests/**`、`dev/harness/**`、`cocos/**` 与任何 `.scene/.prefab/.meta`；不生粒子/烟花贴图，不重做 Wave 2 四件。
+
+## WXG-T-1428
+
+- **状态**：🔄 规划就绪/待执行端施工（2026-12-25 · 可与 `WXG-T-1427` 并行，缺图走高保真程序化降级腿）
+- **目标与范围**：交接包 `production/specs/beads-hint-v3-tutorial-and-vfx/{spec,tasks,checklist}.md`（Base Commit `a72efe7c98a8f6a79680b307b164848b1dcc5013`）。① Layer A `TutorialDirector`（`systems/tutorial-director.ts` + `view/tutorial-spotlight.ts` + 存档/CRDT 4 新布尔字段：Scene 1 7 步连片闭环/`1.0s` 步 1/落豆开表、Scene 3 无视广告位首次限免扩槽、Scene 4 卡关前拦截落地扣次、Scene 4B `≤15s` 首告急沙漏；单槽互斥、冻表走 `_freezeTotalSec` 不计星损、整场完成才落档）；② Layer B 常驻正反馈（Scene 5 每次加时落钟弹跳+数字金闪+时钟下原地合并轻标、Toast `bold 28px` 去重、外框猫爪四向大尾针泡）；③ v3 提示与四大动效重做（单色蓝圆弧挡路豆不动珠、全圆形定位环去 `source=0`、`LOCATE_CUTOUT_SCALE=1.30`、4 档连击牌与 36 槽零分配火星粒子池、同频锁相告急闹钟背板静止、`180ms` 错填阻尼抖动+红圈 `×`、180 槽空中烟花+双彩带炮、18 条 `24px` 详情提示）；④ 注册 `WXG-T-1427` 五枚 9-slice 纹理键（含程序化降级腿）、聚焦单测 `tutorial-director.test.ts` 与 `hint-v3-vfx.test.ts`（各 ≤400L）、`framework:sync`、官方金样复取与 `§12` 登记。
+- **边界**：⛔ 禁 `.scene/.prefab/.meta`（L1）、`games/breakout/**`、`packages/framework/src/core/**`、`systems-index.md §3` 冻结常量与手改金样 JSON；不做 Wave 4 烫豆结算大改（`#23/#32`）。

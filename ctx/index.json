@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "7e1c3b259a2f965e5ae3c6831274eabf0b1548695b9a4651a370786b0fc6ab27",
+      "sha256": "7517835bf269c0825649a6d10035c7975c0b1b04a7d833a7be4918e873f9c838",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 695619 18091 normal",
+          "summary": "1 production/TASKS-DETAIL.md 696409 18103 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "97509c5af0123240b04a36ba07ca460fc1e06ab8a8b979f300806e70bc12194b",
+      "sha256": "0e6dddf6d4b7cbe9498ed14f19506bf419fdc12682f6431e721a6a026ce4cd2f",
       "tier": "normal",
       "sections": [
         {
@@ -849,12 +849,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 698 行 / 221373 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 700 行 / 221680 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+699 · §待排（backlog，无号，立项时领取…=669+31",
+          "summary": "§WXG 任务台账（SSOT）=1+701 · §待排（backlog，无号，立项时领取…=671+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 18091 行 / 695619 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 18103 行 / 696409 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18092 · §WXG-T-1415=17991+8 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18104 · §WXG-T-1417=18007+8 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -60076,7 +60076,7 @@
       "path": "memory/INDEX.md",
       "tokens": 15712,
       "lines": 374,
-      "sha256": "c6e3cbfaff189295f32b23479fc9308153da454792be021afaa7fdcb0c79ff71",
+      "sha256": "9b29eed3b12a7a54958041f188124e8dd35130014a44bf0bf2504e2d2c066b27",
       "tier": "normal",
       "sections": [
         {
@@ -60167,7 +60167,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-12-18.md` — 321 tok｜1 节｜**蒸馏到期 2027-01-17**（剩 24 天）",
+          "anchor": "§`memory/2026-12-18.md` — 321 tok｜1 节｜**蒸馏到期 2027-01-17**（剩 23 天）",
           "level": 3,
           "startLine": 73,
           "endLine": 78,
@@ -60183,7 +60183,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-12-13.md` — 2,022 tok｜5 节｜**蒸馏到期 2027-01-12**（剩 19 天）",
+          "anchor": "§`memory/2026-12-13.md` — 2,022 tok｜5 节｜**蒸馏到期 2027-01-12**（剩 18 天）",
           "level": 3,
           "startLine": 79,
           "endLine": 88,
@@ -60199,7 +60199,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-22.md` — 398 tok｜0 节｜**蒸馏已到期（2026-11-21，已过期 33 天）**",
+          "anchor": "§`memory/2026-10-22.md` — 398 tok｜0 节｜**蒸馏已到期（2026-11-21，已过期 34 天）**",
           "level": 3,
           "startLine": 89,
           "endLine": 93,
@@ -60214,7 +60214,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-21.md` — 5,478 tok｜10 节｜**蒸馏已到期（2026-11-20，已过期 34 天）**",
+          "anchor": "§`memory/2026-10-21.md` — 5,478 tok｜10 节｜**蒸馏已到期（2026-11-20，已过期 35 天）**",
           "level": 3,
           "startLine": 94,
           "endLine": 108,
@@ -60230,7 +60230,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-20.md` — 1,785 tok｜4 节｜**蒸馏已到期（2026-11-19，已过期 35 天）**",
+          "anchor": "§`memory/2026-10-20.md` — 1,785 tok｜4 节｜**蒸馏已到期（2026-11-19，已过期 36 天）**",
           "level": 3,
           "startLine": 109,
           "endLine": 117,
@@ -60246,7 +60246,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-14.md` — 142 tok｜2 节｜2 节已外移｜**蒸馏已到期（2026-11-13，已过期 41 天）**",
+          "anchor": "§`memory/2026-10-14.md` — 142 tok｜2 节｜2 节已外移｜**蒸馏已到期（2026-11-13，已过期 42 天）**",
           "level": 3,
           "startLine": 118,
           "endLine": 124,
@@ -60262,7 +60262,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-13.md` — 4,542 tok｜8 节｜5 节已外移｜**蒸馏已到期（2026-11-12，已过期 42 天）**",
+          "anchor": "§`memory/2026-10-13.md` — 4,542 tok｜8 节｜5 节已外移｜**蒸馏已到期（2026-11-12，已过期 43 天）**",
           "level": 3,
           "startLine": 125,
           "endLine": 137,
@@ -60278,7 +60278,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-12.md` — 6,315 tok｜7 节｜**蒸馏已到期（2026-11-11，已过期 43 天）**",
+          "anchor": "§`memory/2026-10-12.md` — 6,315 tok｜7 节｜**蒸馏已到期（2026-11-11，已过期 44 天）**",
           "level": 3,
           "startLine": 138,
           "endLine": 149,
@@ -60294,7 +60294,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-10.md` — 2,825 tok｜2 节｜**蒸馏已到期（2026-11-09，已过期 45 天）**",
+          "anchor": "§`memory/2026-10-10.md` — 2,825 tok｜2 节｜**蒸馏已到期（2026-11-09，已过期 46 天）**",
           "level": 3,
           "startLine": 150,
           "endLine": 156,
@@ -60309,7 +60309,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-09.md` — 358 tok｜0 节｜**蒸馏已到期（2026-11-08，已过期 46 天）**",
+          "anchor": "§`memory/2026-10-09.md` — 358 tok｜0 节｜**蒸馏已到期（2026-11-08，已过期 47 天）**",
           "level": 3,
           "startLine": 157,
           "endLine": 161,
@@ -60324,7 +60324,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-07.md` — 5,905 tok｜4 节｜**蒸馏已到期（2026-11-06，已过期 48 天）**",
+          "anchor": "§`memory/2026-10-07.md` — 5,905 tok｜4 节｜**蒸馏已到期（2026-11-06，已过期 49 天）**",
           "level": 3,
           "startLine": 162,
           "endLine": 170,
@@ -60340,7 +60340,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-06.md` — 2,680 tok｜2 节｜**蒸馏已到期（2026-11-05，已过期 49 天）**",
+          "anchor": "§`memory/2026-10-06.md` — 2,680 tok｜2 节｜**蒸馏已到期（2026-11-05，已过期 50 天）**",
           "level": 3,
           "startLine": 171,
           "endLine": 177,
@@ -60356,7 +60356,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-05.md` — 4,344 tok｜0 节｜**蒸馏已到期（2026-11-04，已过期 50 天）**",
+          "anchor": "§`memory/2026-10-05.md` — 4,344 tok｜0 节｜**蒸馏已到期（2026-11-04，已过期 51 天）**",
           "level": 3,
           "startLine": 178,
           "endLine": 182,
@@ -60371,7 +60371,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-04.md` — 28,255 tok｜14 节｜14 节已外移｜**蒸馏已到期（2026-11-03，已过期 51 天）**",
+          "anchor": "§`memory/2026-10-04.md` — 28,255 tok｜14 节｜14 节已外移｜**蒸馏已到期（2026-11-03，已过期 52 天）**",
           "level": 3,
           "startLine": 183,
           "endLine": 201,
@@ -60387,7 +60387,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-03.md` — 79 tok｜1 节｜1 节已外移｜**蒸馏已到期（2026-11-02，已过期 52 天）**",
+          "anchor": "§`memory/2026-10-03.md` — 79 tok｜1 节｜1 节已外移｜**蒸馏已到期（2026-11-02，已过期 53 天）**",
           "level": 3,
           "startLine": 202,
           "endLine": 207,
@@ -60403,7 +60403,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-29.md` — 7,239 tok｜0 节｜**蒸馏已到期（2026-10-29，已过期 56 天）**",
+          "anchor": "§`memory/2026-09-29.md` — 7,239 tok｜0 节｜**蒸馏已到期（2026-10-29，已过期 57 天）**",
           "level": 3,
           "startLine": 208,
           "endLine": 212,
@@ -60418,7 +60418,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-28.md` — 1,352 tok｜10 节｜9 节已外移｜**蒸馏已到期（2026-10-28，已过期 57 天）**",
+          "anchor": "§`memory/2026-09-28.md` — 1,352 tok｜10 节｜9 节已外移｜**蒸馏已到期（2026-10-28，已过期 58 天）**",
           "level": 3,
           "startLine": 213,
           "endLine": 227,
@@ -60434,7 +60434,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-27.md` — 6,212 tok｜3 节｜**蒸馏已到期（2026-10-27，已过期 58 天）**",
+          "anchor": "§`memory/2026-09-27.md` — 6,212 tok｜3 节｜**蒸馏已到期（2026-10-27，已过期 59 天）**",
           "level": 3,
           "startLine": 228,
           "endLine": 235,
@@ -60450,7 +60450,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-22.md` — 1,263 tok｜1 节｜**蒸馏已到期（2026-10-22，已过期 63 天）**",
+          "anchor": "§`memory/2026-09-22.md` — 1,263 tok｜1 节｜**蒸馏已到期（2026-10-22，已过期 64 天）**",
           "level": 3,
           "startLine": 236,
           "endLine": 241,
@@ -60466,7 +60466,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-17.md` — 6,817 tok｜12 节｜**蒸馏已到期（2026-10-17，已过期 68 天）**",
+          "anchor": "§`memory/2026-09-17.md` — 6,817 tok｜12 节｜**蒸馏已到期（2026-10-17，已过期 69 天）**",
           "level": 3,
           "startLine": 242,
           "endLine": 258,
@@ -60482,7 +60482,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-16.md` — 4,236 tok｜7 节｜1 节已外移｜**蒸馏已到期（2026-10-16，已过期 69 天）**",
+          "anchor": "§`memory/2026-09-16.md` — 4,236 tok｜7 节｜1 节已外移｜**蒸馏已到期（2026-10-16，已过期 70 天）**",
           "level": 3,
           "startLine": 259,
           "endLine": 270,
@@ -60498,7 +60498,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-15.md` — 3,449 tok｜12 节｜6 节已外移｜**蒸馏已到期（2026-10-15，已过期 70 天）**",
+          "anchor": "§`memory/2026-09-15.md` — 3,449 tok｜12 节｜6 节已外移｜**蒸馏已到期（2026-10-15，已过期 71 天）**",
           "level": 3,
           "startLine": 271,
           "endLine": 287,
@@ -60514,7 +60514,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-14.md` — 6,911 tok｜23 节｜7 节已外移｜**蒸馏已到期（2026-10-14，已过期 71 天）**",
+          "anchor": "§`memory/2026-09-14.md` — 6,911 tok｜23 节｜7 节已外移｜**蒸馏已到期（2026-10-14，已过期 72 天）**",
           "level": 3,
           "startLine": 288,
           "endLine": 315,
@@ -60530,7 +60530,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-13.md` — 6,645 tok｜16 节｜**蒸馏已到期（2026-10-13，已过期 72 天）**",
+          "anchor": "§`memory/2026-09-13.md` — 6,645 tok｜16 节｜**蒸馏已到期（2026-10-13，已过期 73 天）**",
           "level": 3,
           "startLine": 316,
           "endLine": 336,
@@ -60546,7 +60546,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-12.md` — 3,132 tok｜13 节｜4 节已外移｜**蒸馏已到期（2026-10-12，已过期 73 天）**",
+          "anchor": "§`memory/2026-09-12.md` — 3,132 tok｜13 节｜4 节已外移｜**蒸馏已到期（2026-10-12，已过期 74 天）**",
           "level": 3,
           "startLine": 337,
           "endLine": 354,
@@ -60562,7 +60562,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-11.md` — 5,617 tok｜11 节｜**蒸馏已到期（2026-10-11，已过期 74 天）**",
+          "anchor": "§`memory/2026-09-11.md` — 5,617 tok｜11 节｜**蒸馏已到期（2026-10-11，已过期 75 天）**",
           "level": 3,
           "startLine": 355,
           "endLine": 375,
@@ -84347,17 +84347,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 695619,
-      "lines": 18091,
-      "sha256": "74ad4533b74f7d62db7dd7026bb098942b322c1695848efd960c3b556bfe98db",
+      "tokens": 696409,
+      "lines": 18103,
+      "sha256": "e821d1cda887bd391780826b9fbad70b38164125c3ec0f46921d2555cc617494",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18092,
-          "tokens": 695602,
+          "endLine": 18104,
+          "tokens": 696392,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -106804,22 +106804,45 @@
           "keywords": [
             "WXG"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1427",
+          "level": 2,
+          "startLine": 18093,
+          "endLine": 18098,
+          "tokens": 297,
+          "summary": "状态：🔄 规划就绪/待 Figma 生图（2026-12-25 · 用户确认 v3 定稿并要求「分开生图和落码两个交接",
+          "keywords": [
+            "WXG",
+            "Figma"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1428",
+          "level": 2,
+          "startLine": 18099,
+          "endLine": 18104,
+          "tokens": 486,
+          "summary": "状态：🔄 规划就绪/待执行端施工（2026-12-25 · 可与 WXG-T-1427 并行，缺图走高保真程序化降级腿",
+          "keywords": [
+            "WXG"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 221373,
-      "lines": 698,
-      "sha256": "9c9042acbfb3693d1bdf1082ad5928ccd6c0db78333c8678f2713f256d04b9bb",
+      "tokens": 221680,
+      "lines": 700,
+      "sha256": "0bb904d2222a69744cf4880b4017364be22ace5f3697b00a38ec4e6246771403",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 699,
-          "tokens": 221364,
+          "endLine": 701,
+          "tokens": 221672,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -106832,8 +106855,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 669,
-          "endLine": 699,
+          "startLine": 671,
+          "endLine": 701,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -144061,6 +144084,847 @@
           "level": 2,
           "startLine": 109,
           "endLine": 112,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-hint-v3-art-assets/checklist.md",
+      "tokens": 490,
+      "lines": 25,
+      "sha256": "38b08fbb0cf90588177193a250a6c44d3529cd4862922e91c058c72b908bd024",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: 《拼豆》提示与动效 v3 美术生图交接包",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 26,
+          "tokens": 470,
+          "summary": "关联：production/specs/beads-hint-v3-art-assets/spec.md ｜ tasks",
+          "keywords": [
+            "Checklist",
+            "production",
+            "specs",
+            "beads",
+            "hint",
+            "art"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 10,
+          "tokens": 99,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（零改动 src/ / tests/ / .meta）",
+          "keywords": [
+            "§4",
+            "spec",
+            "src",
+            "tests",
+            "meta",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 美术质量与红线（K-208 / K-231）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 17,
+          "tokens": 156,
+          "summary": "[ ] 5 张切图均为真 RGBA 透明底（无白底/棋盘格，alpha<=6→0, alpha>=250→255）",
+          "keywords": [
+            "RGBA",
+            "alpha",
+            "美术质量与红"
+          ]
+        },
+        {
+          "anchor": "§3 规格回写与文档门禁",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 22,
+          "tokens": 81,
+          "summary": "[ ] hint-feedback-art-spec.md、assets-spec.md、production/qa/a",
+          "keywords": [
+            "hint",
+            "feedback",
+            "art",
+            "spec",
+            "assets",
+            "production"
+          ]
+        },
+        {
+          "anchor": "§4 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 26,
+          "tokens": 59,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-hint-v3-art-assets/spec.md",
+      "tokens": 2579,
+      "lines": 92,
+      "sha256": "6aa59cbb98a9cb4d7262e82b7becf9779fd17e25b7a03a53bbf700827b873ee7",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§《拼豆》提示与动效 v3 美术生图交接包 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 93,
+          "tokens": 2560,
+          "summary": "Feature: beads-hint-v3-art-assets",
+          "keywords": [
+            "Spec",
+            "Feature",
+            "beads",
+            "hint",
+            "art",
+            "assets"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 26,
+          "tokens": 227,
+          "summary": "用户对 games/beads 提示与动效完成三轮交互预览 review 并确认 v3 定稿后，仍有两组核心视觉载体需要",
+          "keywords": [
+            "Why",
+            "games",
+            "beads",
+            "review"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 27,
+          "endLine": 33,
+          "tokens": 274,
+          "summary": "Figma 画布（文件 PBIK3RbfGlfzFsAnd97ZsP，新建页 hint-v3-assets-202612",
+          "keywords": [
+            "What",
+            "Changes",
+            "Figma",
+            "PBIK3RbfGlfzFsAnd97ZsP",
+            "hint",
+            "assets"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约（美术与切图端）",
+          "level": 2,
+          "startLine": 34,
+          "endLine": 51,
+          "tokens": 816,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契",
+            "美术与切图端"
+          ]
+        },
+        {
+          "anchor": "§3.1 5 枚切图资产契约（Hard Locked）",
+          "level": 3,
+          "startLine": 36,
+          "endLine": 45,
+          "tokens": 572,
+          "summary": "1 play/ui_combo_plaque_lv1_wood_9s@2x.png DIALOG_CONTENT_TEX",
+          "keywords": [
+            "Hard",
+            "Locked",
+            "play",
+            "ui_combo_plaque_lv1_wood_9s",
+            "png",
+            "DIALOG_CONTENT_TEX"
+          ]
+        },
+        {
+          "anchor": "§3.2 质量红线（K-208 / K-231 / 包体预算）",
+          "level": 3,
+          "startLine": 46,
+          "endLine": 51,
+          "tokens": 213,
+          "summary": "真 RGBA 透明背景：禁止棋盘格/实色白底；alpha === 0 背景占比合理且外缘无 1–6 半透脏边（<=6→0",
+          "keywords": [
+            "RGBA",
+            "alpha",
+            "质量红线",
+            "包体预算"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 52,
+          "endLine": 73,
+          "tokens": 289,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 54,
+          "endLine": 61,
+          "tokens": 114,
+          "summary": "games/beads/design/art/proposals/hint-v3-20261225/",
+          "keywords": [
+            "games",
+            "beads",
+            "design",
+            "art",
+            "proposals",
+            "hint"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 62,
+          "endLine": 68,
+          "tokens": 65,
+          "summary": "games/beads/design/art/specs/hint-feedback-art-spec.md",
+          "keywords": [
+            "games",
+            "beads",
+            "design",
+            "art",
+            "specs",
+            "hint"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 69,
+          "endLine": 73,
+          "tokens": 92,
+          "summary": "⛔ 任何 games/beads/src/、games/beads/tests/、dev/harness/ 代码文件",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "tests",
+            "dev",
+            "harness"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 74,
+          "endLine": 79,
+          "tokens": 113,
+          "summary": "❌ 不改任何 TypeScript 逻辑、渲染代码、纹理注册表或单元测试（归 WXG-T-1428）",
+          "keywords": [
+            "Out",
+            "Scope",
+            "TypeScript",
+            "WXG",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 80,
+          "endLine": 93,
+          "tokens": 340,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 5 张 @2x 切图完整产出且通过 alpha 归整",
+          "level": 3,
+          "startLine": 82,
+          "endLine": 85,
+          "tokens": 81,
+          "summary": "WHEN 对 final/assets/ 下 5 张新 PNG 运行像素尺寸、通道、alpha 分布与体积检查脚本",
+          "keywords": [
+            "Scenario",
+            "alpha",
+            "WHEN",
+            "final",
+            "assets",
+            "PNG"
+          ]
+        },
+        {
+          "anchor": "§Scenario: Lv2 铜牌 / Lv3 耀金 / Lv4 熔金三档同屏一眼区分",
+          "level": 3,
+          "startLine": 86,
+          "endLine": 89,
+          "tokens": 105,
+          "summary": "WHEN 在 Figma 对照板与导出的组合对比图中将 Lv1–Lv4 四枚牌面并排叠加示例文字目视复核",
+          "keywords": [
+            "Scenario",
+            "Lv2",
+            "Lv3",
+            "Lv4",
+            "WHEN",
+            "Figma"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 猫爪气泡外框适配四方向箭头与动态宽拉伸",
+          "level": 3,
+          "startLine": 90,
+          "endLine": 93,
+          "tokens": 90,
+          "summary": "WHEN 将 ui_cat_paw_bubble_9s@2x.png 按 9-slice（L/R=40, T/B=24）",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "ui_cat_paw_bubble_9s",
+            "png",
+            "slice",
+            "猫爪气泡外框"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-hint-v3-art-assets/tasks.md",
+      "tokens": 1313,
+      "lines": 51,
+      "sha256": "3099a3892979c6c86095c4c8c2db4908071a3b9b2be2c020fa264354f40cfc06",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: 《拼豆》提示与动效 v3 美术生图交接包",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 52,
+          "tokens": 1294,
+          "summary": "关联 Spec：production/specs/beads-hint-v3-art-assets/spec.md ｜ ",
+          "keywords": [
+            "Tasks",
+            "Spec",
+            "production",
+            "specs",
+            "beads",
+            "hint"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy 或本端执行）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 277,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 43,
+          "tokens": 900,
+          "summary": "[ ] Task 1: Figma 规划页与 5 枚原始候选图生成（gpt-image-2.5-flare）",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "Figma",
+            "gpt",
+            "image",
+            "flare"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 44,
+          "endLine": 48,
+          "tokens": 14,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 49,
+          "endLine": 52,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-hint-v3-tutorial-and-vfx/checklist.md",
+      "tokens": 704,
+      "lines": 34,
+      "sha256": "04ba59586b2f8c804e456d622ca25d75311f1092e8ecf56b23632d2c542d62b8",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: 《拼豆》提示与动效 v3 与双层引导框架落码",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 35,
+          "tokens": 681,
+          "summary": "关联：production/specs/beads-hint-v3-tutorial-and-vfx/spec.md ｜",
+          "keywords": [
+            "Checklist",
+            "production",
+            "specs",
+            "beads",
+            "hint",
+            "tutorial"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 10,
+          "tokens": 108,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带并发未提交改动）",
+          "keywords": [
+            "§4",
+            "spec",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 16,
+          "tokens": 138,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与微信小游戏",
+            "性能"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 25,
+          "tokens": 158,
+          "summary": "[ ] tutorial-director.test.ts 与 hint-v3-vfx.test.ts 各 ≤400L，",
+          "keywords": [
+            "tutorial",
+            "director",
+            "test",
+            "hint",
+            "vfx",
+            "测试覆盖与自"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 金样本 / 框架镜像",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 30,
+          "tokens": 95,
+          "summary": "[ ] 已执行 pnpm run framework:sync 且 framework:sync:check 通过",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "check",
+            "视觉"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 31,
+          "endLine": 35,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-hint-v3-tutorial-and-vfx/spec.md",
+      "tokens": 3963,
+      "lines": 112,
+      "sha256": "cbad3bf8523909f5efae1014d4e511eb43194a1ce8f2374fafd13b897dbdef01",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§《拼豆》提示与动效 v3 与双层引导框架落码 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 113,
+          "tokens": 3942,
+          "summary": "Feature: beads-hint-v3-tutorial-and-vfx",
+          "keywords": [
+            "Spec",
+            "Feature",
+            "beads",
+            "hint",
+            "tutorial",
+            "and"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 20,
+          "tokens": 185,
+          "summary": "将用户 2026-12-25 定稿的 v3 提示/动效升级与双层引导框架正式落码：把一次性强引导（TutorialDir",
+          "keywords": [
+            "Why",
+            "TutorialDir"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 21,
+          "endLine": 29,
+          "tokens": 318,
+          "summary": "新增域与视图切片（隔离体量，守 R-7-size-ratchet）：",
+          "keywords": [
+            "What",
+            "Changes",
+            "size",
+            "ratchet"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约（Hard Locked）",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 63,
+          "tokens": 1842,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Locked",
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 Layer A · `TutorialDirector`（`systems/tutorial-director.ts`）",
+          "level": 3,
+          "startLine": 32,
+          "endLine": 47,
+          "tokens": 879,
+          "summary": "场景枚举：export type TutorialSceneId = 'scene1_opening' 'scene3_",
+          "keywords": [
+            "TutorialDirector",
+            "systems/tutorial-director.ts",
+            "Layer",
+            "systems",
+            "tutorial",
+            "director"
+          ]
+        },
+        {
+          "anchor": "§3.2 Layer B · 常驻正反馈（零遮罩、永不冻表）",
+          "level": 3,
+          "startLine": 48,
+          "endLine": 52,
+          "tokens": 243,
+          "summary": "Scene 5（每次触发加时强化）：飞钟 +Xs 触钟瞬间触发 timerBounceScale + 暖金外晕 + 数字",
+          "keywords": [
+            "Layer",
+            "Scene",
+            "timerBounceScale",
+            "常驻正反馈",
+            "零遮罩",
+            "永不冻表"
+          ]
+        },
+        {
+          "anchor": "§3.3 棋盘提示、四大动效与纹理键",
+          "level": 3,
+          "startLine": 53,
+          "endLine": 63,
+          "tokens": 666,
+          "summary": "挡路豆（overlays-locate.ts）：珠子静止不动（零 liftPx 位移），仅上层覆盖单色引导蓝（palet",
+          "keywords": [
+            "overlays",
+            "locate",
+            "liftPx",
+            "palet",
+            "棋盘提示",
+            "四大动效与纹"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 64,
+          "endLine": 93,
+          "tokens": 584,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 66,
+          "endLine": 71,
+          "tokens": 47,
+          "summary": "games/beads/src/systems/tutorial-director.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "systems",
+            "tutorial",
+            "director"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 72,
+          "endLine": 88,
+          "tokens": 464,
+          "summary": "games/beads/src/config/detail-tips.ts、wood-palette.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "detail",
+            "tips"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 89,
+          "endLine": 93,
+          "tokens": 56,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 94,
+          "endLine": 99,
+          "tokens": 71,
+          "summary": "❌ 不执行 Figma AI 生图 / 改图（归 WXG-T-1427）",
+          "keywords": [
+            "Out",
+            "Scope",
+            "Figma",
+            "WXG",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 100,
+          "endLine": 113,
+          "tokens": 384,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 正常主路径（双层引导与动效）",
+          "level": 3,
+          "startLine": 102,
+          "endLine": 105,
+          "tokens": 140,
+          "summary": "WHEN 新档依次触发 Scene 1（7 步连片闭环）、Scene 3（托盘剩 ≤1 空槽）、Scene 4（首次卡关",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "Scene",
+            "正常主路径",
+            "双层引导与动"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 边界 / 空状态 / 越界输入",
+          "level": 3,
+          "startLine": 106,
+          "endLine": 109,
+          "tokens": 114,
+          "summary": "WHEN 处于禅意模式 / 回放 / 托管、同局第二次满足强引导、暗区连续误点 ≥2 次、中途强退或 reduceMot",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "reduceMot",
+            "边界",
+            "空状态",
+            "越界输入"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 异常 / 不兼容状态",
+          "level": 3,
+          "startLine": 110,
+          "endLine": 113,
+          "tokens": 87,
+          "summary": "WHEN 读取不含 4 新字段的老档、trayRestore 不可施放、或 5 枚新 9-slice 纹理未就绪",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "trayRestore",
+            "slice",
+            "异常",
+            "不兼容状态"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-hint-v3-tutorial-and-vfx/tasks.md",
+      "tokens": 2097,
+      "lines": 65,
+      "sha256": "3f22a482dbb64d420e12ee264b8108f7a37c5b7c31ece2a0da516ae908f5b1be",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: 《拼豆》提示与动效 v3 与双层引导框架落码",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 66,
+          "tokens": 2075,
+          "summary": "关联 Spec：production/specs/beads-hint-v3-tutorial-and-vfx/spec",
+          "keywords": [
+            "Tasks",
+            "Spec",
+            "production",
+            "specs",
+            "beads",
+            "hint"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 291,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 56,
+          "tokens": 1634,
+          "summary": "[ ] Task 1: Layer A 强引导导演（TutorialDirector + 存档/CRDT 4 字段 + ",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "Layer",
+            "TutorialDirector",
+            "CRDT"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 57,
+          "endLine": 62,
+          "tokens": 52,
+          "summary": "Task 2 depends on Task 1（共享部分快照字段）",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 63,
+          "endLine": 66,
           "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
