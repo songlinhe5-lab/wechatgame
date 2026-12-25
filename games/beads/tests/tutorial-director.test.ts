@@ -503,3 +503,45 @@ describe('WXG-T-1428 · T-Fix-02 Scene 4 落地后扣次（真实宿主链）', 
     expect(tut.writes.map((w) => w.flag)).toContain('tutorialPowerupDone');
   });
 });
+
+// ────────────────────────  Scene 4B hourglassSlotEnabled 门（T-Fix-03）──
+
+/** 「已到告急且持有沙漏」的 stepRun 宿主面（前 3 场旗标均已落档 ⇒ 仅 Scene 4B 为候选）。 */
+function hourglassHost(director: Director, opts: { slotEnabled: boolean; inventory: number; remaining: number; onFlag: (f: TutorialFlagKey) => void }): TutorialRunHost {
+  const grid = { misplacedCount: 0, rows: 1, cols: 1, cell: () => ({ state: 'empty', colorIdx: 0, void: false }) };
+  const tray = { freeCount: 3, canExpand: false, holdingCount: 0, capacity: 4, firstFree: () => 0, slot: () => null };
+  return {
+    tutorialEnabled: true, levels: [{ id: 1 }], mode: 'normal', assist: 'off', replaySandbox: false,
+    onboardDone: true, levelIndex: 0, level1ClearedBefore: false,
+    hourglassInventoryCount: opts.inventory, hourglassSlotEnabled: opts.slotEnabled,
+    tray, grid, layout: null, timer: { remaining: opts.remaining }, freezeRemainingSec: 0,
+    boardSelected: null, clockArmed: false, consumedTap: false, trayDrawRows: () => 1,
+    readTutorialFlags: () => ({ trayExpandFirstFreeUsed: true, tutorialTrayExpandDone: true, tutorialPowerupDone: true, tutorialHourglassDone: false }),
+    markTutorialFlag: (f: TutorialFlagKey) => opts.onFlag(f), powerupCastable: () => false,
+    fx: { tutorial: director, powerupFxActive: false, placeFxBusy: false, hasActiveFlights: false, groupLanding: false, trayExpandDone: false },
+  } as unknown as TutorialRunHost;
+}
+
+describe('WXG-T-1428 · T-Fix-03 Scene 4B hourglassSlotEnabled 门', () => {
+  it('3 槽模式（hourglassSlotEnabled=false）⇒ 即使持有沙漏且告急, Scene 4B 绝不触发（防挖错洞死锁）', () => {
+    const d = new TutorialDirector();
+    d.stepRun(1 / 60, hourglassHost(d, { slotEnabled: false, inventory: 1, remaining: TUTORIAL_URGENT_SEC, onFlag: () => {} }));
+    expect(d.scene).toBe('');
+    expect(d.triggeredThisRun).toBe(false);
+  });
+
+  it('4 槽模式且 remaining ≤ 15 ∧ 持有沙漏 ⇒ 触发并挖洞在沙漏卡；开冻后落档 tutorialHourglassDone', () => {
+    const d = new TutorialDirector();
+    const flags: TutorialFlagKey[] = [];
+    const host = hourglassHost(d, { slotEnabled: true, inventory: 1, remaining: TUTORIAL_URGENT_SEC, onFlag: (f) => flags.push(f) });
+    d.stepRun(1 / 60, host);
+    expect(d.scene).toBe('scene4b_urgent_hourglass');
+    expect(d.holeW).toBeGreaterThan(0);
+    expect(d.holeH).toBeGreaterThan(0);
+    // 玩家点沙漏开启冻结 ⇒ 下一帧落档并完成（恢复操作）。
+    (host as unknown as { freezeRemainingSec: number }).freezeRemainingSec = 5;
+    d.stepRun(1 / 60, host);
+    expect(d.scene).toBe('');
+    expect(flags).toContain('tutorialHourglassDone');
+  });
+});

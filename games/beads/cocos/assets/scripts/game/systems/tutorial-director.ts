@@ -258,7 +258,10 @@ export class TutorialDirector {
     c.trayNearlyFull = h.tray.freeCount <= 1; c.trayExpandable = h.tray.canExpand;
     c.stuck = h.tray.freeCount === 0 && !this._trayHasDirectPlacement(h);
     c.castablePowerups = castable === '' ? 0 : 1;
-    c.remainingSec = h.timer.remaining; c.hourglassCount = h.hourglassInventoryCount;
+    c.remainingSec = h.timer.remaining;
+    // `[WXG-T-1428 · T-Fix-03]` Scene 4B 仅在 HUD 沙漏槽位启用（4 槽）时可触发：3 槽模式无沙漏卡,
+    // 挖洞会落空导致暗区死锁 ⇒ 强制 `hourglassCount = 0` 屏蔽本场景。
+    c.hourglassCount = h.hourglassSlotEnabled === true ? h.hourglassInventoryCount : 0;
     if (this.tryTrigger(c) === '') return;
     this._targetStep = -1; this._vacatedColor = 0; this._step5Color = 0; this._scene4Type = '';
     this.clearMissTaps();
