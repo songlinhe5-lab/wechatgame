@@ -23,6 +23,7 @@ import { withAlpha, type BeadInks, type BeadsPalette } from '../palette.js';
 import { UI_FONT, bodyFont, formatTime } from '../ui-theme.js';
 import { drawButton } from '../ui-widgets.js';
 import { estimateLabelWidth } from '../wood-controls.js';
+import { drawHudAlarmClock, drawHudProgressBar } from './hud/widgets.js';
 
 /** `[WXG-T-1424 · #14]` 开局小标 9-slice 规格（`play_opening_tag_9s@2x.png` 376×120，inset 32/20 ⇒ 源端帽 64/40）。 */
 const OPENING_TAG_MIN_W = 220;
@@ -363,6 +364,12 @@ export function drawHud(
             font: UI_FONT.hud,
             align: 'center',
             baseline: 'middle',
+            shadow: {
+                color: withAlpha(WOOD_CONTROL_INK.confirmTextShadow, 0.85),
+                offsetX: 0,
+                offsetY: -2,
+                blur: 3,
+            },
         });
     } else {
         const a = snap.urgent ? (snap.reduceMotion ? 1 : 0.6 + 0.4 * uPulse) : 1;
@@ -406,24 +413,21 @@ export function drawHud(
                 : snap.timerFlashProgress > 0
                     ? WOOD_CONTROL_INK.goldAccent
                     : WOOD_CONTROL_INK.confirmText;
-        const icx = capLeft + 44 * ts + uAngle * 36;
+        const icx = capLeft + 46 * ts + uAngle * 36;
         const iconFill = withAlpha(PLAN_D_CLOCK_ICON_FILL, a);
+        const iconBell = withAlpha(WOOD_CONTROL_INK.goldAccent, a);
         const iconStroke = withAlpha(WOOD_CONTROL_INK.confirmTextShadow, a);
-        const iconR = 13 * ts;
+        const iconR = 11.5 * ts;
         const cosA = uAngle !== 0 ? Math.cos(uAngle) : 1;
         const sinA = uAngle !== 0 ? Math.sin(uAngle) : 0;
-        const minLen = iconR * 0.55;
-        const hourLen = iconR * 0.42;
         builder.beginContainer('hudClock');
-        builder.circle(icx, timerCy, iconR, { fill: iconFill, stroke: iconStroke, lineWidth: 2.5 });
-        builder.line(icx, timerCy, icx - sinA * minLen, timerCy + cosA * minLen, iconStroke, 3);
-        builder.line(icx, timerCy, icx + cosA * hourLen, timerCy + sinA * hourLen, iconStroke, 3);
+        drawHudAlarmClock(builder, icx, timerCy, iconR, ts, cosA, sinA, iconFill, iconBell, iconStroke);
         if (snap.urgent && !m2Frozen) {
             const waveA = snap.reduceMotion ? 1 : uPulse;
             const waveInk = withAlpha(PLAN_D_URGENT_TIMER_TEXT, waveA);
             const wx = icx + iconR + 5;
             for (let k = 0; k < 2; k++) {
-                const wr = 6 + k * 5;
+                const wr = 5.5 + k * 4.5;
                 builder.line(wx + k * 3, timerCy - wr * 0.7, wx + 4 + k * 3, timerCy, waveInk, 2);
                 builder.line(wx + 4 + k * 3, timerCy, wx + k * 3, timerCy + wr * 0.7, waveInk, 2);
             }
@@ -455,17 +459,23 @@ export function drawHud(
         }
         builder.endContainer();
 
-        builder.text(DESIGN_W / 2 + 20 * ts, timerCy, formatTime(snap.remaining), {
+        // 闹钟与数字之间极细暖金分隔线（增强木牌层次）
+        builder.rect(capLeft + 74 * ts, timerCy - 12 * ts, 1.5, 24 * ts, {
+            fill: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.35 * a),
+            radius: 0.75,
+        });
+
+        builder.text(DESIGN_W / 2 + 22 * ts, timerCy, formatTime(snap.remaining), {
             fill: timerColor,
             font: UI_FONT.stat,
             align: 'center',
             baseline: 'middle',
             alpha: a,
             shadow: {
-                color: withAlpha(WOOD_CONTROL_INK.confirmTextShadow, 0.75),
+                color: withAlpha(WOOD_CONTROL_INK.confirmTextShadow, 0.9),
                 offsetX: 0,
                 offsetY: -2,
-                blur: 2,
+                blur: 3,
             },
         });
     }
@@ -506,65 +516,9 @@ export function drawHud(
     const infoY = timerCy - TIMER_CAPSULE.h / 2 - 22;
     drawHollowOutlinedText(builder, DESIGN_W / 2, infoY, levelText, UI_FONT.levelCellName);
 
-    // `[WXG-T-1353 · M5 / 2026-12-25 重设计]` 暖木嵌金完成度进度条（12px 立体凹槽胶囊）：
-    // - 左缘 x=116 避开左上设置齿轮（右缘 98 + 18px 净空），右侧紧接百分比读数（视觉左右平衡）；
-    // - 深胡桃内槽 + 暖金填充 + 顶部高光条 + 末端小珠锚点；固定坐标不吃 U1 摇晃/缩放，常态静态。
+    // `[WXG-T-1353 · M5 / 2026-12-25 重设计]` 暖木嵌金 12px 立体凹槽进度条（主体见 `draw-hud-widgets.ts`）。
     if (snap.mode !== 'zen') {
-        const m5Done = Math.min(1, Math.max(0, 1 - snap.remainingUnplaced / Math.max(1, snap.fillableTotal)));
-        const barX = 116;
-        const barW = 518;
-        const barH = 12;
-        const barY = infoY - 28;
-        const barR = barH / 2;
-        const inset = 1.5;
-        // 凹槽外阴影
-        builder.rect(barX, barY - 1.5, barW, barH, {
-            fill: withAlpha(WOOD_CONTROL_INK.walnutInset, 0.25),
-            radius: barR,
-        });
-        // 深胡桃底槽 + 暖木描边
-        builder.rect(barX, barY, barW, barH, {
-            fill: withAlpha(WOOD_CONTROL_INK.walnutInset, 0.85),
-            stroke: WOOD_CONTROL_INK.walnutInsetBorder,
-            lineWidth: 2,
-            radius: barR,
-        });
-        // 内嵌暖金进度条 + 顶部高光
-        if (m5Done > 0) {
-            const innerMaxW = barW - inset * 2;
-            const fillW = Math.max(barH - inset * 2, innerMaxW * m5Done);
-            const innerH = barH - inset * 2;
-            const innerY = barY + inset;
-            builder.rect(barX + inset, innerY, fillW, innerH, {
-                fill: WOOD_CONTROL_INK.goldAccent,
-                radius: innerH / 2,
-            });
-            builder.rect(barX + inset + 2, innerY + innerH - 3.5, Math.max(0, fillW - 4), 2.5, {
-                fill: withAlpha(palette.panel, 0.45),
-                radius: 1.25,
-            });
-            // 进度末端小珠锚点（进行中）
-            if (m5Done < 1) {
-                const beadX = barX + inset + fillW - innerH / 2;
-                const beadY = barY + barH / 2;
-                builder.circle(beadX, beadY, innerH * 0.62, {
-                    fill: WOOD_CONTROL_INK.goldAccent,
-                    stroke: WOOD_CONTROL_INK.walnutInsetBorder,
-                    lineWidth: 1.5,
-                });
-                builder.circle(beadX - 1.2, beadY + 1.5, 2.2, {
-                    fill: withAlpha(palette.panel, 0.85),
-                });
-            }
-        }
-        // 右侧百分比读数（左缘紧随槽尾，清晰直读完成度）
-        const pct = Math.round(m5Done * 100);
-        builder.text(barX + barW + 12, barY + barH / 2, `${pct}%`, {
-            fill: WOOD_CONTROL_INK.cancelText,
-            font: UI_FONT.hudSmall,
-            align: 'left',
-            baseline: 'middle',
-        });
+        drawHudProgressBar(builder, snap, palette, infoY);
     }
 
     // Sprint-only HUD block: score + multiplier + combo

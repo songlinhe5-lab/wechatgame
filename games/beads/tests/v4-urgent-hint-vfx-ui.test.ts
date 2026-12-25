@@ -589,7 +589,7 @@ describe('WXG-T-1350 · spec §6-1：盘缘唯一优先级栈与告急两段递�
             m.commands.find((c): c is RectCmd => c.kind === 'rect' && c.back === true && isUrgentGlow(c.fill));
         const iconOf = (m: RenderModel): CircleCmd[] =>
             m.commands.filter(
-                (c): c is CircleCmd => c.kind === 'circle' && Math.abs(c.r - 13) < 1e-6 && Math.abs(c.y - timerCy) < 1e-6,
+                (c): c is CircleCmd => c.kind === 'circle' && Math.abs(c.r - 11.5) < 1e-6 && Math.abs(c.y - timerCy) < 1e-6,
             );
         const capLeft = DESIGN_W / 2 - TIMER_CAPSULE.w / 2;
 
@@ -621,7 +621,7 @@ describe('WXG-T-1350 · spec §6-1：盘缘唯一优先级栈与告急两段递�
         expect(alphaOf(findHalo(mIdle)!.fill!)).toBeCloseTo(0.42 * 0.6, 6);
         // 图标急摇（uAngle·36）：与 urgentClockEnvelope 同源锁相
         const env150 = urgentClockEnvelope(8, true, false, 150, false);
-        expect(iconOf(render({ ...warnSnap, pulseClock: 150 }))[0]!.x).toBeCloseTo(capLeft + 44 + env150.angleRad * 36, 6);
+        expect(iconOf(render({ ...warnSnap, pulseClock: 150 }))[0]!.x).toBeCloseTo(capLeft + 46 + env150.angleRad * 36, 6);
         // 声波弧 2 条 4 段，α = pulse 同拍
         const wavePrefix = prefixOf(PLAY_PLAN_D_TOKENS.urgentTimerText);
         const waves = (m: RenderModel): LineCmd[] =>
@@ -636,18 +636,18 @@ describe('WXG-T-1350 · spec §6-1：盘缘唯一优先级栈与告急两段递�
         const txtWarn = findTimerText(mBeat, '00:08')!;
         expect(txtWarn).toBeDefined();
         expect(txtWarn.fill).toBe(PLAY_PLAN_D_TOKENS.urgentTimerText);
-        expect(txtWarn.x).toBeCloseTo(DESIGN_W / 2 + 20, 6);
+        expect(txtWarn.x).toBeCloseTo(DESIGN_W / 2 + 22, 6);
         // 冲刺拍：暖红读数 + ±10° 周期 600ms（胶囊仍静止）
         const sprintSnap: Snap = { ...warnSnap, urgentSprint: true, remaining: 4 };
         const mSprint = render({ ...sprintSnap, pulseClock: 90 });
         expect(findCapsule(mSprint, PLAY_PLAN_D_TOKENS.urgentWoodBg)!.w).toBeCloseTo(TIMER_CAPSULE.w, 6);
         expect(findTimerText(mSprint, '00:04')!.fill).toBe(WOOD_CONTROL_INK.dangerText);
         const envS90 = urgentClockEnvelope(4, true, true, 90, false);
-        expect(iconOf(mSprint)[0]!.x).toBeCloseTo(capLeft + 44 + envS90.angleRad * 36, 6);
+        expect(iconOf(mSprint)[0]!.x).toBeCloseTo(capLeft + 46 + envS90.angleRad * 36, 6);
         // D1：红晕静态峰值 + 零摇（uAngle=0）+ 象牙白/暖红静态读数
         const mD1 = render({ ...warnSnap, reduceMotion: true });
         expect(alphaOf(findHalo(mD1)!.fill!)).toBeCloseTo(0.42, 6);
-        expect(iconOf(mD1)[0]!.x).toBeCloseTo(capLeft + 44, 6);
+        expect(iconOf(mD1)[0]!.x).toBeCloseTo(capLeft + 46, 6);
         expect(findTimerText(mD1, '00:08')!.fill).toBe(PLAY_PLAN_D_TOKENS.urgentTimerText);
         const mD1Sprint = render({ ...sprintSnap, reduceMotion: true });
         expect(findTimerText(mD1Sprint, '00:04')!.fill).toBe(WOOD_CONTROL_INK.dangerText);

@@ -57,7 +57,8 @@ export const UI_CONTAINER = Object.freeze({
 // `assets-spec §1.7/§1.8` 退役条。**非 systems-index §3 冻结数值**（原组亦属反馈/呈现层参数）。
 
 // art-bible §6 HUD：倒计时白胶囊（F7①）+ 设置 8 齿齿轮（F7②）。
-export const TIMER_CAPSULE = { w: 220, h: 64, radius: 32 } as const;
+/** `[2026-12-25]` 顶栏时钟木牌：h 64 → 52（对齐微信胶囊高度与木牌原生修长比例）。 */
+export const TIMER_CAPSULE = { w: 220, h: 52, radius: 26 } as const;
 /** 胶囊投影偏移 (0,−2) / α 0.10。 */
 export const TIMER_CAPSULE_SHADOW_DY = 2;
 export const TIMER_CAPSULE_SHADOW_ALPHA = 0.1;
