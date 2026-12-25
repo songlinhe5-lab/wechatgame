@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "2dd7393fae5d1deb4d0587293405c1b4d2d6a73e07774f3d56a64eb4dacd7f4c",
+      "sha256": "1273aaceee2bcc5bd0cd2bccdcfd259220372929460f97570e86a4e1635b88af",
       "tier": "normal",
       "sections": [
         {
@@ -145085,9 +145085,9 @@
     },
     {
       "path": "production/specs/beads-hint-v3-visual-parity/spec.md",
-      "tokens": 4886,
+      "tokens": 4934,
       "lines": 134,
-      "sha256": "48172d5b498ebdc42f3a3befc5547aca014ee66c4a253575b4f1efe156153eab",
+      "sha256": "60e7b9b0dc58c5668e90af62a32c3e3d861abdbdfba9a22793858b4a0055c7e1",
       "tier": "normal",
       "sections": [
         {
@@ -145095,7 +145095,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 135,
-          "tokens": 4866,
+          "tokens": 4914,
           "summary": "Feature: beads-hint-v3-visual-parity",
           "keywords": [
             "Spec",
@@ -145237,7 +145237,7 @@
           "level": 2,
           "startLine": 90,
           "endLine": 114,
-          "tokens": 585,
+          "tokens": 634,
           "summary": "",
           "keywords": [
             "Hard",
@@ -145266,7 +145266,7 @@
           "level": 3,
           "startLine": 96,
           "endLine": 108,
-          "tokens": 373,
+          "tokens": 422,
           "summary": "games/beads/src/config/tuning/motion-hint.ts",
           "keywords": [
             "games",
@@ -145372,17 +145372,17 @@
     },
     {
       "path": "production/specs/beads-hint-v3-visual-parity/tasks.md",
-      "tokens": 2819,
-      "lines": 75,
-      "sha256": "0eb6457f50d09ef1bda0b07dccf7cdb90c7d8c4d3c1a5bab5d88fb18285a02f9",
+      "tokens": 3915,
+      "lines": 102,
+      "sha256": "5a629022757730d1bc52c47c31964b75291b241f8116db73f9ccf312a283f98c",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 《拼豆》提示动效 v3 视觉与引导细节对齐",
           "level": 1,
           "startLine": 1,
-          "endLine": 76,
-          "tokens": 2798,
+          "endLine": 103,
+          "tokens": 3894,
           "summary": "关联 Spec：production/specs/beads-hint-v3-visual-parity/spec.md",
           "keywords": [
             "Tasks",
@@ -145439,8 +145439,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 73,
-          "endLine": 76,
-          "tokens": 38,
+          "endLine": 103,
+          "tokens": 1134,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

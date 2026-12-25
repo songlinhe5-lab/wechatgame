@@ -103,7 +103,7 @@
 - `games/beads/src/view/play-page/draw-grid/cell-empty-locked.ts`、`games/beads/src/view/play-page/draw-grid/cell-filled-render.ts`、`games/beads/src/view/play-page/draw-grid/overlays-locate.ts`
 - `games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`（仅经官方 `tests/ui-golden-capture.ts` 重抓，⛔ 手改）
 - `docs/architecture/ui-architecture-beads.md`（§12 视觉变更登记）
-- 既有受影响单测随迁（`confetti.test.ts`、`hint-v3-vfx.test.ts`、`tutorial-director.test.ts`、`v4-urgent-hint-vfx-ui.test.ts`、`flow-hint-ui.test.ts`、`idle-hint.test.ts`、`denied-press.test.ts`、`flow-combo-score-and-tray-fix.test.ts`、`e4-e6-locate-and-guide-ui.test.ts`、`scene-vfx.test.ts`、`play-page.test.ts`）
+- 既有受影响单测随迁（`confetti.test.ts`、`hint-v3-vfx.test.ts`、`tutorial-director.test.ts`、`v4-urgent-hint-vfx-ui.test.ts`、`flow-hint-ui.test.ts`、`idle-hint.test.ts`、`denied-press.test.ts`、`flow-combo-score-and-tray-fix.test.ts`、`e4-e6-locate-and-guide-ui.test.ts`、`scene-vfx.test.ts`、`play-page.test.ts`；**一审追认扩展 5 件**：`feedback-vfx.test.ts`、`flow-audit-regressions.test.ts`、`selection-anchor.test.ts`、`combo-audio-sync.test.ts`、`bead-style-settings.test.ts`）
 - `production/specs/beads-hint-v3-visual-parity/tasks.md`、`checklist.md`
 
 ### 明确禁止触碰

@@ -73,3 +73,30 @@
 ## Review Fix Queue
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
+
+- [ ] `T-Fix-01` **[P1]** 随迁一审追认扩入白名单的 5 份既有单测（收清本单引入的 7 处红断言）
+  - **级别**：P1（本单契约变更导致 `pnpm run verify` 的 `test` 步骤多出 5 文件 / 7 处失败，规划端已追认扩入 `spec.md §4` 白名单）
+  - **目标文件**：
+    - `games/beads/tests/feedback-vfx.test.ts`
+    - `games/beads/tests/flow-audit-regressions.test.ts`
+    - `games/beads/tests/selection-anchor.test.ts`
+    - `games/beads/tests/combo-audio-sync.test.ts`
+    - `games/beads/tests/bead-style-settings.test.ts`
+  - **具体修改要求**（⛔ 不得削弱核心不变量断言，仅将旧形状/旧载体断言对齐 `spec.md §3` 新契约）：
+    1. `feedback-vfx.test.ts`（L346 / L391 / L855）：告急计时读数按 `spec §3.3` 恒 `alpha = 1`，将 L346/L391 与 L855 BD-10 周期采样载体改对**告急红边外描边 `stroke` 的 alpha**（`PLAN_D_URGENT_GLOW`），验证脉冲在活跃峰/休止谷变化、`reduceMotion` 下静态恒定、且周期符合 `DANGER_PULSE_MS = 1000ms`（≤3Hz）。
+    2. `flow-audit-regressions.test.ts`（L266）：托盘挡路轻环已由 4 角方折角（8 线）改为 `drawDashedRing` 16 段圆虚线，更新断言期望为 `16` 并同步注释说明。
+    3. `selection-anchor.test.ts`（L838）：`ringCount` 改按 `cmd.kind === 'circle'` 且 `stroke` 匹配 `focusInk` 统计聚焦环（`drawFocusTargetRing` 已统一为全圆形）。
+    4. `combo-audio-sync.test.ts`（L674–675）：Lv3 飘字火星池每第 3 枚为 4 角星 `polygon`（6 枚，偶数位含中心高光圆），若 `lv3Toast` 处于 `p∈(0.10,0.65)` 则另含 1 枚斜扫光 `polygon`；按实际 `spec §3.1` 命令数精确断言 `polygon`（扫光 + 4 角星）与 `circle`（余下火星 + 星心高光）。
+    5. `bead-style-settings.test.ts`（L1017）：`radii()` 在统计盘面珠体半径时排除 `drawFocusTargetRing` 提示环圆（仅统计珠体圆/孔圆，或先清除选色锚/按珠体样式过滤），保持 `maxSmall < maxFull` 且 `2 * max < pitch` 严格断言不变。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/feedback-vfx.test.ts tests/flow-audit-regressions.test.ts tests/selection-anchor.test.ts tests/combo-audio-sync.test.ts tests/bead-style-settings.test.ts`
+
+- [ ] `T-Fix-02` **[P2]** 消除 `plaque-vfx.ts:152` 热路径逐帧闭包分配 + 刷新交接台账状态
+  - **级别**：P2（与 `WXG-T-1428 T-Fix-07` 同类热路径零分配洁净项，顺带完成 `tasks.md` SubTask 5.2 与 `checklist.md` 核正）
+  - **目标文件**：
+    - `games/beads/src/view/play-page/combo/plaque-vfx.ts`
+    - `production/specs/beads-hint-v3-visual-parity/tasks.md`
+    - `production/specs/beads-hint-v3-visual-parity/checklist.md`
+  - **具体修改要求**：
+    1. `plaque-vfx.ts:152` 移除 `drawComboPlaque` 内的逐帧局部闭包 `const clampX = (x: number): number => ...`，提取为模块级纯函数 `function clampRange(x: number, lo: number, hi: number): number`；执行 `pnpm run framework:sync` 同步镜像。
+    2. 复跑全部 18 个关联测试套件与 `pnpm run verify`，确认本单引入失败清零（仅余 base 存量 4 测试文件与 `check:cocos-mask` 旧构建产物，按 K-243 如实记录），勾选 `SubTask 5.2` 与 `T-Fix-01/02`，并在 `checklist.md §1` 注明 `bf48ff3a4` 为编辑器签发 `.meta`（含 `combo`/`hud` 4 枚新脚本 meta 与 4 枚 Wave 2 纹理 meta 键重排，非手写）。
+  - **验证命令**：`pnpm run framework:sync && pnpm run typecheck && pnpm run check:arch && pnpm --filter @wxgame/beads exec vitest run tests/hint-v3-visual-parity.test.ts tests/feedback-vfx.test.ts tests/flow-audit-regressions.test.ts tests/selection-anchor.test.ts tests/combo-audio-sync.test.ts tests/bead-style-settings.test.ts && pnpm run verify`
