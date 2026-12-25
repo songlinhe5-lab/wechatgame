@@ -8,11 +8,13 @@
  * 不持任何状态、不新建集合；色值一律取 `palette` / `wood-palette`，几何常量取自 tuning。
  */
 import { nineSliceFx, type RenderModelBuilder } from '@wxgame/framework';
+import { LOCATE_HINT_RECT } from '../config/tuning/board-camera.js';
 import { DESIGN_W } from '../config/tuning/layout.js';
 import { MENU_TEXTURES } from '../config/tuning/menu-textures.js';
 import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
 import type { BeadsSnapshot } from '../game/state.js';
 import { TUTORIAL_SKIP_RECT, tutorialSkipCenterY, type TutorialSceneId } from '../systems/tutorial-director.js';
+import { drawLocateFirefly } from './locate-vfx.js';
 import { menuBitmapReady } from './meta-widgets.js';
 import { withAlpha, type BeadsPalette } from './palette.js';
 import { UI_FONT } from './ui-theme.js';
@@ -135,7 +137,7 @@ export function drawTutorialSpotlight(
             }
         }
         builder.rect(x0, y0, x1 - x0, y1 - y0, {
-            stroke: withAlpha(palette.hintBlue, frameAlpha),
+            stroke: withAlpha(pulse > 0 ? WOOD_CONTROL_INK.goldAccent : palette.hintBlue, frameAlpha),
             lineWidth: frameW,
             radius: TUTORIAL_HOLE_RADIUS,
         });
@@ -217,6 +219,14 @@ export function drawTutorialSpotlight(
             baseline: 'middle',
             shadow: TUTORIAL_TEXT_SHADOW,
         });
+        // `[WXG-T-1434]` 场景 1 步 1 自动推进进度条（气泡底部内沿 4px 暖金；reduceMotion 静退）。
+        if (scene === 'scene1_opening' && step === 1 && snap.tutorialAutoProgress > 0 && !snap.reduceMotion) {
+            const barW = bw - 48;
+            builder.rect(bx + 24, by + 8, barW * snap.tutorialAutoProgress, 4, {
+                fill: WOOD_CONTROL_INK.goldAccent,
+                radius: 2,
+            });
+        }
     }
     // ── 右上角轻「跳过」（仅场景 1 步 1–6；与设置齿轮同高，随 hudDy 上移） ──
     if (showSkip) {
@@ -234,6 +244,19 @@ export function drawTutorialSpotlight(
             align: 'center',
             baseline: 'middle',
         });
+    }
+    // ── `[WXG-T-1434]` 步 2→3 飞萤过渡（遮罩之上：自寻珠钮中心飞向当前挖洞框中心） ──
+    if (snap.tutorialFireflyElapsedMs > 0 && hasHole) {
+        drawLocateFirefly(
+            builder,
+            LOCATE_HINT_RECT.x + LOCATE_HINT_RECT.w / 2,
+            LOCATE_HINT_RECT.y + LOCATE_HINT_RECT.h / 2,
+            hx + hw / 2,
+            hy + hh / 2,
+            snap.tutorialFireflyElapsedMs,
+            palette,
+            snap.reduceMotion,
+        );
     }
     builder.endContainer();
 }

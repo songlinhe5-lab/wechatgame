@@ -671,8 +671,12 @@ describe('§5 选中抬起 · 格级分离影（`bead-visual-style-spec §11.6`�
     // [WXG-T-236 九轮] 影已由**圆**改为**圆角正方形多边形**（⛔ 不是 circle）⇒ 判据同步改数多边形。
     expect(after.filter((c) => c.kind === 'polygon').length, '抬起应恰好多一枚影多边形')
       .toBe(polysBefore + 1);
-    expect(after.filter((c) => c.kind === 'circle').length, '⛔ 抬起不得新增 circle（旧圆影已删）')
-      .toBe(circlesBefore);
+    // `[WXG-T-1434]` 聚焦可落空格环改全圆形（3 层 × 同色空目标数）；抬起影仍为多边形，不得多出影圆。
+    const focusTargets = snapAfter.cells.filter(
+      (c) => !c.void && c.state === 'empty' && c.colorIdx === snapAfter.activeColorIdx,
+    ).length;
+    expect(after.filter((c) => c.kind === 'circle').length, '新增 circle 仅聚焦目标环 3 层 × 目标数')
+      .toBe(circlesBefore + focusTargets * 3);
   });
 
   it('抬起量走等比：恒等档逐位不变、缩档随 `gridCell` 同比缩（K-077 同族）', () => {

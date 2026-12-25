@@ -216,41 +216,43 @@ describe('WXG-T-1350 · Task 1 纯函数与配置扩展', () => {
         expect(densePrev).toBeCloseTo(LOCATE_PULSE_MIN_RADIUS_PX, 6);
     });
 
-    it('urgentClockEnvelope：背板恒 1× / 单一节拍包络 angleRad±6°∘±10° + pulse 同频 / D1 静退（[WXG-T-1428]）', () => {
+    it('urgentClockEnvelope：背板恒 1× / 单一节拍包络 340ms·0.20rad / 320ms·0.34rad + pulse 同频 / D1 静退（[WXG-T-1434]）', () => {
         const env = (remaining: number, urgentVisual: boolean, urgentSprint: boolean, pulseClock: number, rm: boolean) => {
             const e = urgentClockEnvelope(remaining, urgentVisual, urgentSprint, pulseClock, rm);
             return { scale: e.scale, angleRad: e.angleRad, tintSprint: e.tintSprint, pulse: e.pulse };
         };
-        const WARN = (6 * Math.PI) / 180;
-        const SPRINT = (10 * Math.PI) / 180;
+        const WARN = 0.20;
+        const SPRINT = 0.34;
+        const WARN_ACTIVE = 340;
+        const SPRINT_ACTIVE = 320;
         const S1_2 = Math.SQRT1_2;
         // !urgentVisual ⇒ 中性（零拍零脉）
         expect(env(20, false, false, 150, false)).toEqual({ scale: 1, angleRad: 0, tintSprint: false, pulse: 0 });
         expect(env(20, false, true, 150, false)).toEqual({ scale: 1, angleRad: 0, tintSprint: false, pulse: 0 });
-        // D1 静退：零摇零缩放，pulse 峰值 1，tintSprint 按冲刺档静态着色
-        expect(env(8, true, false, 150, true)).toEqual({ scale: 1, angleRad: 0, tintSprint: false, pulse: 1 });
-        expect(env(8, true, true, 150, true)).toEqual({ scale: 1, angleRad: 0, tintSprint: true, pulse: 1 });
-        // 预警段：周期 1000ms / 活跃 600ms 单拍 —— angleRad = ±6°·sin(2πu)，pulse = sin(πu)，u=phase/600
+        // D1 静退：零摇零缩放，pulse 静态可辨（预警 0.6 / 冲刺 0.9），tintSprint 按冲刺档静态着色
+        expect(env(8, true, false, 150, true)).toEqual({ scale: 1, angleRad: 0, tintSprint: false, pulse: 0.6 });
+        expect(env(8, true, true, 150, true)).toEqual({ scale: 1, angleRad: 0, tintSprint: true, pulse: 0.9 });
+        // 预警段：周期 1000ms / 活跃 340ms —— bt=phase/340，beatEnv=sin(bt·π)，
+        // angleRad = sin(bt·5π)·0.20·beatEnv，pulse = beatEnv
         expect(env(8, true, false, 150, false).scale).toBe(1); // 背板静止（任何拍位）
-        expect(env(8, true, false, 150, false).angleRad).toBeCloseTo(WARN, 6); // u=0.25 ⇒ +峰
-        expect(env(8, true, false, 150, false).pulse).toBeCloseTo(S1_2, 6);
-        expect(env(8, true, false, 300, false).angleRad).toBeCloseTo(0, 6); // u=0.5 ⇒ 过零
-        expect(env(8, true, false, 300, false).pulse).toBeCloseTo(1, 6); // 红晕峰值同拍
-        expect(env(8, true, false, 450, false).angleRad).toBeCloseTo(-WARN, 6); // u=0.75 ⇒ -峰
-        expect(env(8, true, false, 700, false)).toEqual({ scale: 1, angleRad: 0, tintSprint: false, pulse: 0 }); // 停稳段
+        expect(env(8, true, false, WARN_ACTIVE * 0.25, false).pulse).toBeCloseTo(S1_2, 6);
+        expect(env(8, true, false, WARN_ACTIVE * 0.25, false).angleRad).toBeCloseTo(Math.sin(1.25 * Math.PI) * WARN * S1_2, 6);
+        expect(env(8, true, false, WARN_ACTIVE * 0.5, false).pulse).toBeCloseTo(1, 6); // 红晕峰值同拍
+        expect(env(8, true, false, WARN_ACTIVE * 0.5, false).angleRad).toBeCloseTo(WARN, 6); // bt=0.5 ⇒ +峰
+        expect(env(8, true, false, WARN_ACTIVE + 1, false)).toEqual({ scale: 1, angleRad: 0, tintSprint: false, pulse: 0 }); // 休止窗
         expect(env(8, true, false, 150, false).tintSprint).toBe(false);
-        // 冲刺段：周期 600ms / 活跃 360ms ±10° + tintSprint
-        const sp = env(4, true, true, 90, false); // u=0.25
+        // 冲刺段：周期 600ms / 活跃 320ms / 0.34 rad + tintSprint
+        const sp = env(4, true, true, SPRINT_ACTIVE * 0.5, false); // bt=0.5
         expect(sp.scale).toBe(1);
         expect(sp.angleRad).toBeCloseTo(SPRINT, 6);
-        expect(sp.pulse).toBeCloseTo(S1_2, 6);
+        expect(sp.pulse).toBeCloseTo(1, 6);
         expect(sp.tintSprint).toBe(true);
-        expect(env(4, true, true, 270, false).angleRad).toBeCloseTo(-SPRINT, 6); // u=0.75
+        expect(env(4, true, true, SPRINT_ACTIVE * 0.25, false).angleRad).toBeCloseTo(Math.sin(1.25 * Math.PI) * SPRINT * S1_2, 6);
         // `remaining <= 5` 自动升冲刺档（即便 urgentSprint 传 false）
-        const auto = env(5, true, false, 90, false);
+        const auto = env(5, true, false, SPRINT_ACTIVE * 0.5, false);
         expect(auto.angleRad).toBeCloseTo(SPRINT, 6);
         expect(auto.tintSprint).toBe(true);
-        const below = env(6, true, false, 150, false);
+        const below = env(6, true, false, WARN_ACTIVE * 0.5, false);
         expect(below.angleRad).toBeCloseTo(WARN, 6);
         expect(below.tintSprint).toBe(false);
     });
@@ -585,8 +587,10 @@ describe('WXG-T-1350 · spec §6-1：盘缘唯一优先级栈与告急两段递�
             );
         const findTimerText = (m: RenderModel, label: string): TextCmd | undefined =>
             m.commands.find((c): c is TextCmd => c.kind === 'text' && c.text === label && c.font === UI_FONT.stat);
-        const findHalo = (m: RenderModel): RectCmd | undefined =>
-            m.commands.find((c): c is RectCmd => c.kind === 'rect' && c.back === true && isUrgentGlow(c.fill));
+        const findHalos = (m: RenderModel): RectCmd[] =>
+            m.commands.filter(
+                (c): c is RectCmd => c.kind === 'rect' && c.back === true && isUrgentGlow(c.stroke),
+            );
         const iconOf = (m: RenderModel): CircleCmd[] =>
             m.commands.filter(
                 (c): c is CircleCmd => c.kind === 'circle' && Math.abs(c.r - 11.5) < 1e-6 && Math.abs(c.y - timerCy) < 1e-6,
@@ -614,24 +618,34 @@ describe('WXG-T-1350 · spec §6-1：盘缘唯一优先级栈与告急两段递�
             expect(cap.y).toBeCloseTo(timerCy - TIMER_CAPSULE.h / 2, 6);
             expect(cap.radius).toBeCloseTo(TIMER_CAPSULE.radius, 6);
         }
-        // 红晕同拍：α = 0.42·(0.6 + 0.4·pulse)；u=0.5 峰值 vs 停稳段 0
-        const mBeat = render({ ...warnSnap, pulseClock: 300 });
-        const mIdle = render({ ...warnSnap, pulseClock: 700 });
-        expect(alphaOf(findHalo(mBeat)!.fill!)).toBeCloseTo(0.42, 6);
-        expect(alphaOf(findHalo(mIdle)!.fill!)).toBeCloseTo(0.42 * 0.6, 6);
-        // 图标急摇（uAngle·36）：与 urgentClockEnvelope 同源锁相
-        const env150 = urgentClockEnvelope(8, true, false, 150, false);
-        expect(iconOf(render({ ...warnSnap, pulseClock: 150 }))[0]!.x).toBeCloseTo(capLeft + 46 + env150.angleRad * 36, 6);
-        // 声波弧 2 条 4 段，α = pulse 同拍
-        const wavePrefix = prefixOf(PLAY_PLAN_D_TOKENS.urgentTimerText);
+        // `[WXG-T-1434]` 告急红晕：内外双层同频脉冲描边（back:true），由 uPulse 驱动线宽与 α。
+        // bt=0.5（clock=170）⇒ pulse=1 峰值；休止窗（clock=341）⇒ pulse=0。
+        const mBeat = render({ ...warnSnap, pulseClock: 170 });
+        const mIdle = render({ ...warnSnap, pulseClock: 341 });
+        const hBeat = findHalos(mBeat);
+        expect(hBeat).toHaveLength(2);
+        expect(hBeat[0]!.lineWidth).toBeCloseTo(4, 6);
+        expect(alphaOf(hBeat[0]!.stroke!)).toBeCloseTo(0.78, 6);
+        expect(hBeat[1]!.lineWidth).toBeCloseTo(11, 6);
+        expect(alphaOf(hBeat[1]!.stroke!)).toBeCloseTo(0.3, 6);
+        const hIdle = findHalos(mIdle);
+        expect(hIdle).toHaveLength(2);
+        expect(alphaOf(hIdle[0]!.stroke!)).toBeCloseTo(0, 6);
+        expect(alphaOf(hIdle[1]!.stroke!)).toBeCloseTo(0, 6);
+        // 图标仅绕心旋转（零水平平移）：icx 恒 = capLeft + 46
+        expect(iconOf(render({ ...warnSnap, pulseClock: 150 }))[0]!.x).toBeCloseTo(capLeft + 46, 6);
+        // 左右对称暖金声波弧：仅 uPulse > 0.15 时绘制；峰值 2 侧 × 2 弧 × 2 段 = 8 条
+        const wavePrefix = prefixOf(WOOD_CONTROL_INK.goldAccent);
         const waves = (m: RenderModel): LineCmd[] =>
             m.commands.filter(
                 (c): c is LineCmd =>
                     c.kind === 'line' && c.lineWidth === 2 && typeof c.stroke === 'string' && c.stroke.startsWith(wavePrefix),
             );
-        expect(waves(mBeat)).toHaveLength(4);
+        expect(waves(mBeat)).toHaveLength(8);
         expect(alphaOf(waves(mBeat)[0]!.stroke!)).toBeCloseTo(1, 6);
-        expect(alphaOf(waves(mIdle)[0]!.stroke!)).toBeCloseTo(0, 6);
+        expect(waves(mIdle)).toHaveLength(0);
+        // 倒计时文字与图标本体恒 α=1（不随 uPulse 闪暗）
+        expect(findTimerText(mBeat, '00:08')!.alpha).toBe(1);
         // 预警读数象牙白 + 静止几何
         const txtWarn = findTimerText(mBeat, '00:08')!;
         expect(txtWarn).toBeDefined();
@@ -642,11 +656,13 @@ describe('WXG-T-1350 · spec §6-1：盘缘唯一优先级栈与告急两段递�
         const mSprint = render({ ...sprintSnap, pulseClock: 90 });
         expect(findCapsule(mSprint, PLAY_PLAN_D_TOKENS.urgentWoodBg)!.w).toBeCloseTo(TIMER_CAPSULE.w, 6);
         expect(findTimerText(mSprint, '00:04')!.fill).toBe(WOOD_CONTROL_INK.dangerText);
-        const envS90 = urgentClockEnvelope(4, true, true, 90, false);
-        expect(iconOf(mSprint)[0]!.x).toBeCloseTo(capLeft + 46 + envS90.angleRad * 36, 6);
-        // D1：红晕静态峰值 + 零摇（uAngle=0）+ 象牙白/暖红静态读数
+        const envS160 = urgentClockEnvelope(4, true, true, 160, false);
+        expect(envS160.angleRad).not.toBe(0);
+        expect(iconOf(mSprint)[0]!.x).toBeCloseTo(capLeft + 46, 6);
+        // D1：红晕静态可辨（uPulse=0.6 ⇒ 内层 α=0.78·0.6）+ 零摇 + 零声波弧 + 象牙白/暖红静态读数
         const mD1 = render({ ...warnSnap, reduceMotion: true });
-        expect(alphaOf(findHalo(mD1)!.fill!)).toBeCloseTo(0.42, 6);
+        expect(alphaOf(findHalos(mD1)[0]!.stroke!)).toBeCloseTo(0.78 * 0.6, 6);
+        expect(waves(mD1)).toHaveLength(0);
         expect(iconOf(mD1)[0]!.x).toBeCloseTo(capLeft + 46, 6);
         expect(findTimerText(mD1, '00:08')!.fill).toBe(PLAY_PLAN_D_TOKENS.urgentTimerText);
         const mD1Sprint = render({ ...sprintSnap, reduceMotion: true });
@@ -1390,40 +1406,44 @@ describe('WXG-T-1350 · T-Fix-05 提示环显式传入 snap.hintStyleTier（A/B 
         const idleAWidth = fitRing(gc * IDLE_HINT_STYLES.A.sizeScale, IDLE_HINT_STYLES.A.haloLineWidth, pitch);
         const idleBWidth = fitRing(gc * IDLE_HINT_STYLES.B.sizeScale, IDLE_HINT_STYLES.B.haloLineWidth, pitch);
         const c = cellCenter(snapA, 0, 3);
-        const blueRingsAt = (m: RenderModel): RectCmd[] =>
+        // `[WXG-T-1434]` 闲置环全圆形：`drawIdleHintRing` 输出 builder.circle（半径经 ringFitRadius 钳位）。
+        const blueRingsAt = (m: RenderModel): CircleCmd[] =>
             m.commands.filter(
-                (k): k is RectCmd =>
-                    k.kind === 'rect' &&
-                    k.stroke === DEFAULT_PALETTE.hintBlue &&
-                    Math.abs(k.x + k.w / 2 - c.x) < 1e-6 &&
-                    Math.abs(k.y + k.h / 2 - c.y) < 1e-6,
+                (k): k is CircleCmd =>
+                    k.kind === 'circle' &&
+                    typeof k.stroke === 'string' &&
+                    k.stroke.startsWith(HINT_PREFIX) &&
+                    Math.abs(k.x - c.x) < 1e-6 &&
+                    Math.abs(k.y - c.y) < 1e-6,
             );
         const aRings = blueRingsAt(render(snapA));
         const bRings = blueRingsAt(render(mk('B')));
-        // A：主环 3.5（1.04×格径，按格距钳位外缘），零脉冲外环
+        // A：主环 3.5（半径 = 1.04×格径 / 2，按格距钳位外缘），零脉冲外环
         expect(
             aRings.some(
                 (r) =>
                     r.lineWidth === IDLE_HINT_STYLES.A.mainLineWidth &&
-                    Math.abs(r.w - idleAWidth) < 1e-6,
+                    Math.abs(r.r - idleAWidth / 2) < 1e-6,
             ),
         ).toBe(true);
         expect(idleAWidth + IDLE_HINT_STYLES.A.haloLineWidth <= pitch - 2 + 1e-6, 'A 档环外缘须与邻格留 2px').toBe(true);
-        expect(aRings.some((r) => Math.abs(r.w - gc * 1.02) < 1e-6)).toBe(false);
+        expect(aRings.some((r) => Math.abs(r.r * 2 - gc * 1.02) < 1e-6)).toBe(false);
         // B：主环 4.2（1.05×格径，按格距钳位）+ 脉冲外环（clock=0 ⇒ 与主环同径起步，α=0.65）
         expect(
             bRings.some(
                 (r) =>
                     r.lineWidth === IDLE_HINT_STYLES.B.mainLineWidth &&
-                    Math.abs(r.w - idleBWidth) < 1e-6,
+                    Math.abs(r.r - idleBWidth / 2) < 1e-6,
             ),
         ).toBe(true);
         expect(idleBWidth + IDLE_HINT_STYLES.B.haloLineWidth <= pitch - 2 + 1e-6, 'B 档环外缘须与邻格留 2px').toBe(true);
+        const idlePulseR = fitRingRadius(idleBWidth / 2, IDLE_HINT_STYLES.B.pulseLineWidth, pitch);
         const pulse = bRings.filter(
             (r) =>
                 r.lineWidth === IDLE_HINT_STYLES.B.pulseLineWidth &&
-                Math.abs(r.w - idleBWidth) < 1e-6 &&
-                Math.abs((r.alpha ?? 1) - IDLE_HINT_STYLES.B.pulseAlphaMax) < 1e-6,
+                Math.abs(r.r - idlePulseR) < 1e-6 &&
+                typeof r.stroke === 'string' &&
+                Math.abs(alphaOf(r.stroke) - IDLE_HINT_STYLES.B.pulseAlphaMax) < 1e-6,
         );
         expect(pulse).toHaveLength(1);
     });
@@ -1450,24 +1470,34 @@ describe('WXG-T-1350 · T-Fix-05 提示环显式传入 snap.hintStyleTier（A/B 
         const snapA = mk('A');
         const c = cellCenter(snapA, 0, 3);
         const focusInk = endpointOf(DEMO_BEAD_INKS, 1).lit;
-        const atCell = <T extends RectCmd>(list: T[]): T[] =>
-            list.filter(
-                (k) =>
-                    Math.abs(k.x + k.w / 2 - c.x) < 1e-6 && Math.abs(k.y + k.h / 2 - c.y) < 1e-6,
-            );
-        const mainRings = (m: RenderModel): RectCmd[] =>
+        // `[WXG-T-1434]` 聚焦可落空格环全圆形三层：内衬底圆 + 白衬圆环 + focusInk 主圆环。
+        const atCell = <T extends CircleCmd>(list: T[]): T[] =>
+            list.filter((k) => Math.abs(k.x - c.x) < 1e-6 && Math.abs(k.y - c.y) < 1e-6);
+        const mainRings = (m: RenderModel): CircleCmd[] =>
             atCell(
                 m.commands.filter(
-                    (k): k is RectCmd => k.kind === 'rect' && k.stroke === focusInk,
+                    (k): k is CircleCmd =>
+                        k.kind === 'circle' &&
+                        typeof k.stroke === 'string' &&
+                        k.stroke.startsWith(prefixOf(focusInk)),
                 ),
             );
-        const fillRects = (m: RenderModel): RectCmd[] =>
+        const fillCircles = (m: RenderModel): CircleCmd[] =>
             atCell(
                 m.commands.filter(
-                    (k): k is RectCmd =>
-                        k.kind === 'rect' &&
+                    (k): k is CircleCmd =>
+                        k.kind === 'circle' &&
                         typeof k.fill === 'string' &&
                         k.fill.startsWith(prefixOf(focusInk)),
+                ),
+            );
+        const whiteCaps = (m: RenderModel): CircleCmd[] =>
+            atCell(
+                m.commands.filter(
+                    (k): k is CircleCmd =>
+                        k.kind === 'circle' &&
+                        typeof k.stroke === 'string' &&
+                        k.stroke.startsWith(prefixOf(DEFAULT_PALETTE.panel)),
                 ),
             );
         const rA = mainRings(render(snapA));
@@ -1476,8 +1506,10 @@ describe('WXG-T-1350 · T-Fix-05 提示环显式传入 snap.hintStyleTier（A/B 
         expect(rA.some((r) => r.lineWidth === FOCUS_RING_STYLES.B.mainLineWidth)).toBe(false);
         expect(rB.some((r) => r.lineWidth === FOCUS_RING_STYLES.B.mainLineWidth)).toBe(true);
         expect(rB.some((r) => r.lineWidth === FOCUS_RING_STYLES.A.mainLineWidth)).toBe(false);
-        const fA = fillRects(render(snapA));
-        const fB = fillRects(render(mk('B')));
+        expect(whiteCaps(render(snapA))).toHaveLength(1);
+        expect(whiteCaps(render(mk('B')))).toHaveLength(1);
+        const fA = fillCircles(render(snapA));
+        const fB = fillCircles(render(mk('B')));
         expect(fA).toHaveLength(1);
         expect(fB).toHaveLength(1);
         // clock=0 ⇒ 呼吸 α = alphaMin
@@ -1513,9 +1545,10 @@ describe('WXG-T-1350 · T-Fix-05 提示环显式传入 snap.hintStyleTier（A/B 
             idleHintCols: [-1, -1, -1],
             idleHintSlots: [0, -1, -1],
         };
-        const blueRings = (m: RenderModel): RectCmd[] =>
+        const blueRings = (m: RenderModel): CircleCmd[] =>
             m.commands.filter(
-                (k): k is RectCmd => k.kind === 'rect' && k.stroke === DEFAULT_PALETTE.hintBlue,
+                (k): k is CircleCmd =>
+                    k.kind === 'circle' && typeof k.stroke === 'string' && k.stroke.startsWith(HINT_PREFIX),
             );
         const aRings = blueRings(render({ ...base, hintStyleTier: 'A' }));
         const bRings = blueRings(render({ ...base, hintStyleTier: 'B' }));
@@ -1526,28 +1559,30 @@ describe('WXG-T-1350 · T-Fix-05 提示环显式传入 snap.hintStyleTier（A/B 
             aRings.some(
                 (r) =>
                     r.lineWidth === IDLE_HINT_STYLES.A.mainLineWidth &&
-                    Math.abs(r.w - trayAWidth) < 1e-6,
+                    Math.abs(r.r - trayAWidth / 2) < 1e-6,
             ),
         ).toBe(true);
         expect(
             aRings.some(
                 (r) =>
                     r.lineWidth === IDLE_HINT_STYLES.A.pulseLineWidth &&
-                    Math.abs(r.w - trayAWidth) < 1e-6,
+                    Math.abs(r.r - trayAWidth / 2) < 1e-6,
             ),
         ).toBe(false);
         expect(
             bRings.some(
                 (r) =>
                     r.lineWidth === IDLE_HINT_STYLES.B.mainLineWidth &&
-                    Math.abs(r.w - trayBWidth) < 1e-6,
+                    Math.abs(r.r - trayBWidth / 2) < 1e-6,
             ),
         ).toBe(true);
+        const trayPulseR = fitRingRadius(trayBWidth / 2, IDLE_HINT_STYLES.B.pulseLineWidth, trayPitch);
         const pulse = bRings.filter(
             (r) =>
                 r.lineWidth === IDLE_HINT_STYLES.B.pulseLineWidth &&
-                Math.abs(r.w - trayBWidth) < 1e-6 &&
-                Math.abs((r.alpha ?? 1) - IDLE_HINT_STYLES.B.pulseAlphaMax) < 1e-6,
+                Math.abs(r.r - trayPulseR) < 1e-6 &&
+                typeof r.stroke === 'string' &&
+                Math.abs(alphaOf(r.stroke) - IDLE_HINT_STYLES.B.pulseAlphaMax) < 1e-6,
         );
         expect(pulse).toHaveLength(1);
     });

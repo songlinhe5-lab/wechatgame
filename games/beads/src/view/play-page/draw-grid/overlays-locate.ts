@@ -14,8 +14,7 @@ import type { BeadsSnapshot } from '../../../game/state.js';
 import { drawGhostSymbol } from '../../bead-render.js';
 import { beadColorOf, withAlpha, type BeadInks, type BeadsPalette } from '../../palette.js';
 import { locatePulseScreenRadius, sandwichRingWidths } from '../../scene-vfx.js';
-import { drawLocateCutoutOverlay, drawLocateFirefly } from '../../locate-vfx.js';
-import { ringFitRadius } from '../shared.js';
+import { drawDashedRing, drawLocateCutoutOverlay, drawLocateFirefly, ringFitRadius } from '../../locate-vfx.js';
 import type { GridFrameCtx } from './base-helpers.js';
 
 /** `[WXG-T-1350 · E1]` smart 源轻细环闪过窗（320ms，`locatePulseProgress` 归一后 ≤ 320/700）。 */
@@ -59,24 +58,7 @@ function fitSandwich(desiredOuter: number, gridPitch: number, gridCell: number):
     return _sandwichFit;
 }
 
-/** `[WXG-T-1428]` 单色圆弧虚线圆框（圆上均布短弧段，零分配）。 */
-function drawDashedRing(
-    builder: RenderModelBuilder,
-    cx: number,
-    cy: number,
-    r: number,
-    stroke: string,
-    lineWidth: number,
-    dashCount: number,
-): void {
-    if (!(r > 0) || !(dashCount > 0)) return;
-    const step = (Math.PI * 2) / dashCount;
-    for (let i = 0; i < dashCount; i++) {
-        const a0 = i * step;
-        const a1 = a0 + step * 0.58;
-        builder.line(cx + Math.cos(a0) * r, cy + Math.sin(a0) * r, cx + Math.cos(a1) * r, cy + Math.sin(a1) * r, stroke, lineWidth);
-    }
-}
+/** `[WXG-T-1428]` 单色圆弧虚线圆框由 `locate-vfx.ts` 统一提供（⛔ 本切片重复实现）。 */
 
 /** 格循环后寻珠叠层（原宿主 L1080–1254）：暗罩 → E1–E3 脉冲 → 飞萤 → E5 末珠柔光扩环。 */
 export function drawGridOverlaysLocate(

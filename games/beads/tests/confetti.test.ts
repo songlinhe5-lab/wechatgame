@@ -298,8 +298,8 @@ describe('G6 彩带 · 纯函数（assets-spec §1.6.6，零 RNG）', () => {
         expect(edges[3]).toBeCloseTo(CONFETTI_H, 6);
     });
 
-    it('常量对账：总时长 = 800ms（ux-spec §5 复用「过关庆祝」）、44 = 36 + 8、禁飞带随现役面板派生', () => {
-        expect(CONFETTI_MS).toBe(800);
+    it('常量对账：总时长 = 1600ms（`[WXG-T-1434]` 用户 2026-12-25 拍板）、44 = 36 + 8、禁飞带随现役面板派生', () => {
+        expect(CONFETTI_MS).toBe(1600);
         expect(CONFETTI_MAIN_COUNT + CONFETTI_FG_COUNT).toBe(CONFETTI_COUNT);
         expect(CONFETTI_FALL_FACTOR).toBeCloseTo(1.15, 9);
         // `[WXG-T-1222]` 包 3：禁飞带 = 现役 clear 模版几何（medium 549×586）：

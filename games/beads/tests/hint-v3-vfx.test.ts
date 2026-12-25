@@ -278,7 +278,7 @@ describe('[WXG-T-1428] 连击四档火星粒子池', () => {
     expect([...COMBO_SPARK_COUNTS]).toEqual([6, 10, 18, 36]);
   });
 
-  it('飘字牌面火星：全帧 circle 增量 = 档位计数；D1 火星整支关停', () => {
+  it('飘字牌面火星：4 角星芒 + 圆火星 + 四档牌面叠加；D1 火星整支关停', () => {
     const h = mk('wxgame.beads.test.hv3-spark');
     h.advance(FRAME);
     const base = { ...h.game.snapshot };
@@ -293,11 +293,14 @@ describe('[WXG-T-1428] 连击四档火星粒子池', () => {
         comboToastCols: [0, -1, -1, -1],
         comboToastProgress: [0.5, 0, 0, 0],
       }) as BeadsSnapshot;
-    // Lv2 牌面另加 4 枚绿铜钉、Lv4 熔核高光 +1（圆图元）⇒ 增量 6 / 10+4 / 18 / 36+1。
-    for (const [tier, n] of [[1, 6], [2, 14], [3, 18], [4, 37]] as const) {
-      expect(deltaKind(mkToast(tier), base, 'circle'), `Lv${tier} 火星池增量（含 Lv2 铜钉）`).toBe(n);
+    // `[WXG-T-1434]` 每第 3 枚改旋转 4 角星 polygon（偶数星另叠暖白圆心）：Lv1/2/3/4 星数 = 2/4/6/12；
+    // 圆 = 非星火星 + 偶数星暖白圆心（+ Lv2 4 铜钉 + Lv4 冲击波 1）；Lv3 扫光与 Lv4 皇冠另计 polygon。
+    for (const [tier, circles, polys] of [[1, 5, 2], [2, 12, 4], [3, 15, 7], [4, 31, 13]] as const) {
+      expect(deltaKind(mkToast(tier), base, 'circle'), `Lv${tier} 火星池圆增量`).toBe(circles);
+      expect(deltaKind(mkToast(tier), base, 'polygon'), `Lv${tier} 星芒/扫光/皇冠 polygon 增量`).toBe(polys);
     }
     expect(deltaKind(mkToast(4, true), base, 'circle'), 'D1 火星池整支关停').toBe(0);
+    expect(deltaKind(mkToast(4, true), base, 'polygon'), 'D1 仅保留静态皇冠').toBe(1);
   });
 
   it('[T-Fix-06] Lv4 皇冠位图腿：等比整张 blit（w/h=248/84，⛔ 9-slice fx）', () => {
@@ -345,12 +348,11 @@ describe('[WXG-T-1428] 连击四档火星粒子池', () => {
 // ═════════════════════════ ⑥ 告急闹钟同频包络（spec §3.3）
 
 describe('[WXG-T-1428] urgentClockEnvelope 单一节拍包络', () => {
-  // 模块常量镜像（ui-motion-and-hints 私有）。
-  const WARN_PERIOD = 1000;
-  const SPRINT_PERIOD = 600;
-  const ACTIVE = 0.6;
-  const WARN_ANG = (6 * Math.PI) / 180;
-  const SPRINT_ANG = (10 * Math.PI) / 180;
+  // 模块常量镜像（ui-motion-and-hints 私有；`[WXG-T-1434]` 同频锁相）。
+  const WARN_ACTIVE = 340;
+  const SPRINT_ACTIVE = 320;
+  const WARN_ANG = 0.2;
+  const SPRINT_ANG = 0.34;
 
   it('非告急全零；预警/冲刺周期与相位；背板不摇（scale 恒 1）；D1 静态', () => {
     const snapOf = (remaining: number, visual: boolean, sprint: boolean, clock: number, rm = false) => {
@@ -359,22 +361,32 @@ describe('[WXG-T-1428] urgentClockEnvelope 单一节拍包络', () => {
     };
     const off = snapOf(30, false, false, 150);
     expect([off.angle, off.pulse, off.tint, off.scale], '非告急 ⇒ 全零静息').toEqual([0, 0, false, 1]);
-    // 预警档：period 1000、active 600；clock 150 ⇒ u = 0.25
-    const warn = snapOf(12, true, false, WARN_PERIOD * ACTIVE * 0.25);
-    expect(warn.pulse, 'pulse = sin(πu)，u=0.25').toBeCloseTo(Math.sin(Math.PI * 0.25), 6);
-    expect(warn.angle, 'angle = 6°·sin(2πu)，u=0.25 峰值').toBeCloseTo(WARN_ANG, 6);
-    expect(warn.tint, 'remaining 12 > 5 ⇒ 非冲刺染色').toBe(false);
+    // 预警档：period 1000、active 340；clock 85 ⇒ bt = 0.25
+    const warnQ = snapOf(12, true, false, WARN_ACTIVE * 0.25);
+    const beatQ = Math.sin(Math.PI * 0.25);
+    expect(warnQ.pulse, 'pulse = sin(bt·π)，bt=0.25').toBeCloseTo(beatQ, 6);
+    expect(warnQ.angle, 'angle = sin(bt·5π)·0.20·beatEnv').toBeCloseTo(Math.sin(1.25 * Math.PI) * WARN_ANG * beatQ, 6);
+    expect(warnQ.tint, 'remaining 12 > 5 ⇒ 非冲刺染色').toBe(false);
+    // 活跃峰（bt = 0.5）：beatEnv = 1，sin(2.5π) = 1 ⇒ 角度峰值 + pulse 峰值同频
+    const warnPeak = snapOf(12, true, false, WARN_ACTIVE * 0.5);
+    expect(warnPeak.pulse, '活跃峰 pulse = 1').toBeCloseTo(1, 6);
+    expect(warnPeak.angle, '活跃峰 angle = 0.20 rad').toBeCloseTo(WARN_ANG, 6);
     // 活跃段之外相位归零（包络间歇 = 同频可辨的"拍隙"）
-    const gap = snapOf(12, true, false, WARN_PERIOD * ACTIVE + 1);
+    const gap = snapOf(12, true, false, WARN_ACTIVE + 1);
     expect([gap.angle, gap.pulse], 'phase 越过活跃段 ⇒ 归零').toEqual([0, 0]);
-    // 冲刺档：remaining ≤ 5s 自动切 sprint 节拍 600ms / 10°
-    const sprint = snapOf(URGENT_SPRINT_S - 1, true, false, SPRINT_PERIOD * ACTIVE * 0.25);
-    expect(sprint.tint, 'remaining ≤ URGENT_SPRINT_S ⇒ 冲刺染色').toBe(true);
-    expect(sprint.angle).toBeCloseTo(SPRINT_ANG, 6);
-    expect(sprint.pulse).toBeCloseTo(Math.sin(Math.PI * 0.25), 6);
-    // D1：角度停摆、染色仍给、pulse 恒 1（静态可辨帧）
+    // 冲刺档：remaining ≤ 5s 自动切 sprint 节拍 600ms/320ms/0.34 rad
+    const sprintQ = snapOf(URGENT_SPRINT_S - 1, true, false, SPRINT_ACTIVE * 0.25);
+    expect(sprintQ.tint, 'remaining ≤ URGENT_SPRINT_S ⇒ 冲刺染色').toBe(true);
+    expect(sprintQ.pulse).toBeCloseTo(beatQ, 6);
+    expect(sprintQ.angle).toBeCloseTo(Math.sin(1.25 * Math.PI) * SPRINT_ANG * beatQ, 6);
+    const sprintPeak = snapOf(URGENT_SPRINT_S - 1, true, false, SPRINT_ACTIVE * 0.5);
+    expect(sprintPeak.angle, '冲刺活跃峰 = 0.34 rad').toBeCloseTo(SPRINT_ANG, 6);
+    expect(snapOf(URGENT_SPRINT_S - 1, true, false, SPRINT_ACTIVE + 1).pulse, '冲刺拍隙归零').toBe(0);
+    // D1：角度停摆、染色仍给、pulse 静态可辨（冲刺 0.9 / 预警 0.6）
+    const rmWarn = snapOf(12, true, false, 150, true);
+    expect([rmWarn.angle, rmWarn.pulse, rmWarn.tint], 'reduceMotion 预警静态').toEqual([0, 0.6, false]);
     const rm = snapOf(4, true, false, 150, true);
-    expect([rm.angle, rm.pulse, rm.tint], 'reduceMotion 静态').toEqual([0, 1, true]);
+    expect([rm.angle, rm.pulse, rm.tint], 'reduceMotion 冲刺静态').toEqual([0, 0.9, true]);
   });
 });
 
@@ -392,13 +404,12 @@ describe('[WXG-T-1428] drawFinaleFireworks 确定性粒子池', () => {
     expect(fw(0.5, true), 'D1 静退零粒子').toHaveLength(0);
   });
 
-  it('中段帧 = 54 彩带 polygon + 3 环 + 72 拖尾线 + 114 星头/星屑圆；两次调用逐命令一致（零 Math.random）', () => {
+  it('中段帧 = 96 polygon（54 彩带 + 42 四角星屑）+ 3 环 + 72 拖尾线 + 77 圆；两次调用逐命令一致（零 Math.random）', () => {
     const mid = fw(0.5);
-    // 彩带：54 条全在 α>0.01 门内（u=0.526 ≤ 0.75 ⇒ α=1）。
-    expect(countKind(mid, 'polygon'), '双炮 27×2 翻滚彩纸条').toBe(54);
-    // 菊花弹：3 环 + 24 长拖尾线 × 3 + (24 星头 + 14 星屑) 圆 × 3；u 全 ≥0.25 ⇒ 无闪光球。
+    // 彩带：54 条全在 α>0.01 门内（u=0.526 ≤ 0.75 ⇒ α=1）；另 3 弹 × 14 旋转 4 角星屑 polygon。
+    expect(countKind(mid, 'polygon'), '双炮 27×2 翻滚彩纸条 + 3×14 星屑').toBe(54 + 14 * 3);
     expect(countKind(mid, 'line'), '3 弹 × 24 拖尾线').toBe(72);
-    expect(countKind(mid, 'circle'), '3 扩散环 + 72 星头 + 42 星屑').toBe(3 + 72 + 14 * 3);
+    expect(countKind(mid, 'circle'), '3 扩散环 + 72 星头 + 2 闪光球').toBe(3 + 72 + 2);
     const again = fw(0.5);
     expect(JSON.stringify(again), '确定性：同参两次逐命令一致').toBe(JSON.stringify(mid));
   });
@@ -409,8 +420,8 @@ describe('[WXG-T-1428] drawFinaleFireworks 确定性粒子池', () => {
     drawFinaleFireworks(b, { ...createSnapshot(DEFAULT_TUNING), confettiProgress: 0.5, reduceMotion: false } as BeadsSnapshot);
     const model = b.end();
     const polys = model.commands.filter((c): c is PolygonCommand => c.kind === 'polygon');
-    expect(polys.length, '54 彩纸条先于烟花圆/线发射').toBe(54);
-    const centers = polys.map((c) => {
+    expect(polys.length, '54 彩纸条 + 42 星屑先于烟花圆/线发射').toBe(54 + 14 * 3);
+    const centers = polys.slice(0, 54).map((c) => {
       const v = polygonVertices(model, c);
       let sx = 0;
       for (let i = 0; i < c.count; i++) sx += v[i * 2]!;

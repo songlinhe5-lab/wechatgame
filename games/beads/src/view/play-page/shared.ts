@@ -18,14 +18,15 @@ import { MENU_PLACEMENT } from '../../config/tuning/menu-showcase.js';
 import { SELECT_LIFT_ANGLE } from '../../config/tuning/motion-feedback.js';
 import { FLIGHT_KIND_BOARD_TO_TRAY, FLIGHT_POOL_MAX, FLOW_COMBO_CRIT_BOUNCE_MS, FLOW_COMBO_CRIT_PARTICLE_BASE_RAD, FLOW_COMBO_CRIT_PARTICLE_COUNT, FLOW_COMBO_CRIT_PARTICLE_R0_PX, FLOW_COMBO_CRIT_PARTICLE_R1_PX, FLOW_COMBO_CRIT_PARTICLE_REACH_PX, FLOW_COMBO_CRIT_PARTICLE_SPREAD_DEG, FLOW_COMBO_CRIT_REDUCE_HIGHLIGHT_MS, FLOW_COMBO_CRIT_SCALE_MAX, FLOW_COMBO_CRIT_TOTAL_MS, FLOW_FEVER_RIM_PERIOD_MS } from '../../config/tuning/motion-flight.js';
 import { DIALOG_CONTENT_TEXTURES } from '../../config/tuning/dialog.js';
-import { HINT_PULSE_MS, HINT_STYLE_TIER, IDLE_HINT_STYLES, type HintStyleTier } from '../../config/tuning/motion-hint.js';
+import { HINT_PULSE_MS } from '../../config/tuning/motion-hint.js';
 
 import type { BeadsSnapshot } from '../../game/state.js';
-import { drawLiftBeadShadow, drawStateRing, type FillPopEnvelope } from '../bead-render.js';
+import { drawLiftBeadShadow, type FillPopEnvelope } from '../bead-render.js';
 import { menuBitmapReady } from '../bitmap-ready.js';
 import { withAlpha, type BeadInks, type BeadsPalette } from '../palette.js';
 import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../config/wood-palette.js';
 import { estimateLabelWidth } from '../wood-controls.js';
+export { ringFitRadius, drawIdleHintRing } from '../locate-vfx.js';
 export const PLAN_D_URGENT_GLOW = PLAY_PLAN_D_TOKENS.urgentGlow;
 export const PLAN_D_BRASS_RIVET = PLAY_PLAN_D_TOKENS.brassRivet;
 
@@ -52,45 +53,6 @@ export function hintAlpha(clock: number, reduce: boolean): number {
 export function ringFitSize(desired: number, lineWidth: number, gridPitch: number): number {
     const max = gridPitch - lineWidth - 2;
     return max > 0 && desired > max ? max : desired;
-}
-
-/**
- * `[WXG-T-1424 · 裁定 B 全通道环钳位]` 圆形描边环外缘钳位：`builder.circle` 的 `r` 为中线半径，
- * 外缘 = `r + lineWidth / 2` ⇒ 与 `ringFitSize` 同一把尺（外缘 ≤ 格距/2 − 1px，邻格留 2px 槽隙）。
- */
-export function ringFitRadius(desired: number, lineWidth: number, gridPitch: number): number {
-    return ringFitSize(desired * 2, lineWidth, gridPitch) / 2;
-}
-
-/**
- * [2026-12-20 用户裁定] 闲置提示环（双档实现，默认 `'A'`，一键切 `'B'`）：
- * - 白衬（`palette.panel`）+ 加粗 `palette.hintBlue` 主环 + 柔和呼吸（D1 退静态）。
- * - `'B'` 档额外叠一圈单向淡出外扩脉冲框（≤3Hz，零分配）。
- * - [2026-12-24 #2] 主环 / 脉冲环外缘均按 `gridPitch` 钳位（`ringFitSize`），相邻格不再重叠。
- */
-export function drawIdleHintRing(
-    builder: RenderModelBuilder,
-    cx: number,
-    cy: number,
-    size: number,
-    palette: BeadsPalette,
-    clock: number,
-    reduce: boolean,
-    tier: HintStyleTier = HINT_STYLE_TIER,
-    gridPitch: number = size,
-): void {
-    const style = IDLE_HINT_STYLES[tier];
-    const b = reduce ? style.alphaStatic : breathe(clock, style.periodMs, style.alphaMin, style.alphaMax);
-    const s = ringFitSize(size * style.sizeScale, style.haloLineWidth, gridPitch);
-    drawStateRing(builder, cx, cy, s, palette.panel, style.haloAlphaScale * b, style.haloLineWidth);
-    drawStateRing(builder, cx, cy, s, palette.hintBlue, b, style.mainLineWidth);
-    if (style.pulseEnabled && !reduce) {
-        const p = ((clock % style.pulsePeriodMs) + style.pulsePeriodMs) % style.pulsePeriodMs / style.pulsePeriodMs;
-        const ease = 1 - (1 - p) * (1 - p);
-        const rs = ringFitSize(s + size * style.pulseExpand * ease, style.pulseLineWidth, gridPitch);
-        const ra = style.pulseAlphaMax * (1 - p);
-        drawStateRing(builder, cx, cy, rs, palette.hintBlue, ra, style.pulseLineWidth);
-    }
 }
 
 // `[WXG-T-1350 · U1]` 告急珊瑚红盘缘呼吸包络（α 0.16↔0.34；D1 静态 0.25）。
@@ -379,7 +341,9 @@ export function drawFlowComboCapsule(builder: RenderModelBuilder, snap: BeadsSna
     }
     const critFont = cs > 1.09;
     const x0 = DESIGN_W / 2 - FLOW_CAPSULE_W / 2;
-    const y0 = timerCy - TIMER_CAPSULE.h / 2 - FLOW_CAPSULE_GAP - FLOW_CAPSULE_H;
+    // `[WXG-T-1434]` 锚于新版完成度进度条下方（顶缘 = barY − 10，barY = timerCy − h/2 − 22 − 28）。
+    const barY = timerCy - TIMER_CAPSULE.h / 2 - 50;
+    const y0 = barY - FLOW_CAPSULE_GAP - FLOW_CAPSULE_H;
     const cy0 = y0 + FLOW_CAPSULE_H / 2;
     const w = FLOW_CAPSULE_W * cs;
     const h = FLOW_CAPSULE_H * cs;
@@ -487,7 +451,12 @@ export function drawTimerBonusLabel(builder: RenderModelBuilder, snap: BeadsSnap
     const w = estimateLabelWidth(label, font) + 28;
     const h = 28;
     const cx = DESIGN_W / 2;
-    const cy = timerCy - TIMER_CAPSULE.h / 2 - 68;
+    // `[WXG-T-1434]` 心流胶囊活跃时避让至其下方，非活跃时锚于进度条下方，两者零叠压。
+    const barY = timerCy - TIMER_CAPSULE.h / 2 - 50;
+    const flowActive = snap.mode === 'normal' && snap.flowComboTier >= 1 && snap.flowComboWindowRatio > 0;
+    const cy = flowActive
+        ? barY - FLOW_CAPSULE_GAP - FLOW_CAPSULE_H - 22
+        : barY - 24;
     builder.rect(cx - w / 2, cy - h / 2, w, h, {
         fill: withAlpha(WOOD_CONTROL_INK.walnutInset, 0.92 * a),
         stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, a),

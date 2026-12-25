@@ -228,14 +228,19 @@ const _urgentClock: MutableUrgentClockState = { scale: 1, angleRad: 0, tintSprin
 
 const URGENT_WARN_PERIOD_MS = 1000;
 const URGENT_SPRINT_PERIOD_MS = 600;
-const URGENT_BEAT_ACTIVE_RATIO = 0.6;
-const URGENT_WARN_ANGLE_RAD = (6 * Math.PI) / 180;
-const URGENT_SPRINT_ANGLE_RAD = (10 * Math.PI) / 180;
+const URGENT_WARN_ACTIVE_MS = 340;
+const URGENT_SPRINT_ACTIVE_MS = 320;
+const URGENT_WARN_MAX_ANGLE_RAD = 0.2;
+const URGENT_SPRINT_MAX_ANGLE_RAD = 0.34;
+const URGENT_WARN_REDUCE_PULSE = 0.6;
+const URGENT_SPRINT_REDUCE_PULSE = 0.9;
+const URGENT_BEAT_WAVES = 5;
 
 /**
- * `[WXG-T-1428 · spec §3.3]` 告急闹钟同频包络：背板木牌静止（`scale` 恒 1），预警周期 1000ms /
- * 冲刺周期 600ms，单一节拍包络同步驱动闹铃急摇（`angleRad`）与红晕/声波弧（`pulse`）。
- * `!urgentVisual` 恒等；`reduceMotion` 静态（angle 0 / pulse 1 / tintSprint）。
+ * `[WXG-T-1428 · spec §3.3]` + `[WXG-T-1434]` 告急闹钟同频包络：背板木牌静止（`scale` 恒 1），
+ * 预警周期 1000ms / 活跃 340ms / 最大角 0.20rad；冲刺周期 600ms / 活跃 320ms / 最大角 0.34rad；
+ * 活跃窗内 `beatEnv = sin(bt·π)` 同步驱动 `pulse` 与 `angleRad = sin(bt·5π)·maxAng·beatEnv`。
+ * `!urgentVisual` 恒等；`reduceMotion` 静态（angle 0 / pulse 0.6 或 0.9 / tintSprint）。
  */
 export function urgentClockEnvelope(
   remaining: number,
@@ -255,23 +260,24 @@ export function urgentClockEnvelope(
   if (reduceMotion) {
     _urgentClock.angleRad = 0;
     _urgentClock.tintSprint = sprint;
-    _urgentClock.pulse = 1;
+    _urgentClock.pulse = sprint ? URGENT_SPRINT_REDUCE_PULSE : URGENT_WARN_REDUCE_PULSE;
     return _urgentClock;
   }
   const clock = Number.isFinite(pulseClock) ? pulseClock : 0;
   const period = sprint ? URGENT_SPRINT_PERIOD_MS : URGENT_WARN_PERIOD_MS;
   const phase = ((clock % period) + period) % period;
-  const activeMs = period * URGENT_BEAT_ACTIVE_RATIO;
+  const activeMs = sprint ? URGENT_SPRINT_ACTIVE_MS : URGENT_WARN_ACTIVE_MS;
   if (phase >= activeMs) {
     _urgentClock.angleRad = 0;
     _urgentClock.tintSprint = sprint;
     _urgentClock.pulse = 0;
     return _urgentClock;
   }
-  const u = phase / activeMs;
-  const peakAngle = sprint ? URGENT_SPRINT_ANGLE_RAD : URGENT_WARN_ANGLE_RAD;
-  _urgentClock.angleRad = peakAngle * Math.sin(2 * Math.PI * u);
-  _urgentClock.pulse = Math.sin(Math.PI * u);
+  const bt = phase / activeMs;
+  const beatEnv = Math.sin(bt * Math.PI);
+  const maxAng = sprint ? URGENT_SPRINT_MAX_ANGLE_RAD : URGENT_WARN_MAX_ANGLE_RAD;
+  _urgentClock.angleRad = Math.sin(bt * Math.PI * URGENT_BEAT_WAVES) * maxAng * beatEnv;
+  _urgentClock.pulse = beatEnv;
   _urgentClock.tintSprint = sprint;
   return _urgentClock;
 }

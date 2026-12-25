@@ -372,13 +372,20 @@ export function drawHud(
             },
         });
     } else {
-        const a = snap.urgent ? (snap.reduceMotion ? 1 : 0.6 + 0.4 * uPulse) : 1;
         const timerTex = snap.urgent ? MENU_TEXTURES.hudTimerUrgent : MENU_TEXTURES.hudTimerWood;
         if (snap.urgent) {
-            // 告急态：外圈珊瑚红警示光晕（back: true 沉到木牌位图之下，不盖住木牌）
-            builder.rect(capLeft - 5, capBottom - 5, capW + 10, capH + 10, {
-                fill: withAlpha(PLAN_D_URGENT_GLOW, 0.42 * a),
-                radius: capRadius + 5,
+            // `[WXG-T-1434]` 告急红晕：内外双层同频脉冲描边（back: true 沉到木牌位图之下），
+            // 均由 uPulse 驱动线宽与 α：内层实体珊瑚红描边 + 外层宽柔光描边。
+            builder.rect(capLeft - 3, capBottom - 3, capW + 6, capH + 6, {
+                stroke: withAlpha(PLAN_D_URGENT_GLOW, 0.78 * uPulse),
+                lineWidth: 2.5 + 1.5 * uPulse,
+                radius: capRadius + 3,
+                back: true,
+            });
+            builder.rect(capLeft - 8, capBottom - 8, capW + 16, capH + 16, {
+                stroke: withAlpha(PLAN_D_URGENT_GLOW, 0.3 * uPulse),
+                lineWidth: 7 + 4 * uPulse,
+                radius: capRadius + 8,
                 back: true,
             });
         }
@@ -413,23 +420,27 @@ export function drawHud(
                 : snap.timerFlashProgress > 0
                     ? WOOD_CONTROL_INK.goldAccent
                     : WOOD_CONTROL_INK.confirmText;
-        const icx = capLeft + 46 * ts + uAngle * 36;
-        const iconFill = withAlpha(PLAN_D_CLOCK_ICON_FILL, a);
-        const iconBell = withAlpha(WOOD_CONTROL_INK.goldAccent, a);
-        const iconStroke = withAlpha(WOOD_CONTROL_INK.confirmTextShadow, a);
+        const icx = capLeft + 46 * ts;
+        const iconFill = withAlpha(PLAN_D_CLOCK_ICON_FILL, 1);
+        const iconBell = withAlpha(WOOD_CONTROL_INK.goldAccent, 1);
+        const iconStroke = withAlpha(WOOD_CONTROL_INK.confirmTextShadow, 1);
         const iconR = 11.5 * ts;
         const cosA = uAngle !== 0 ? Math.cos(uAngle) : 1;
         const sinA = uAngle !== 0 ? Math.sin(uAngle) : 0;
         builder.beginContainer('hudClock');
         drawHudAlarmClock(builder, icx, timerCy, iconR, ts, cosA, sinA, iconFill, iconBell, iconStroke);
-        if (snap.urgent && !m2Frozen) {
-            const waveA = snap.reduceMotion ? 1 : uPulse;
-            const waveInk = withAlpha(PLAN_D_URGENT_TIMER_TEXT, waveA);
-            const wx = icx + iconR + 5;
-            for (let k = 0; k < 2; k++) {
-                const wr = 5.5 + k * 4.5;
-                builder.line(wx + k * 3, timerCy - wr * 0.7, wx + 4 + k * 3, timerCy, waveInk, 2);
-                builder.line(wx + 4 + k * 3, timerCy, wx + k * 3, timerCy + wr * 0.7, waveInk, 2);
+        if (snap.urgent && !m2Frozen && !snap.reduceMotion && uPulse > 0.15) {
+            // `[WXG-T-1434]` 闹钟左右两侧对称暖金声波弧（alpha = uPulse）。
+            const waveInk = withAlpha(WOOD_CONTROL_INK.goldAccent, uPulse);
+            for (let side = -1; side <= 1; side += 2) {
+                const wx = icx + side * (iconR + 5);
+                for (let k = 0; k < 2; k++) {
+                    const wr = 5.5 + k * 4.5;
+                    const x0 = wx + side * k * 3;
+                    const x1 = wx + side * (4 + k * 3);
+                    builder.line(x0, timerCy - wr * 0.7, x1, timerCy, waveInk, 2);
+                    builder.line(x1, timerCy, x0, timerCy + wr * 0.7, waveInk, 2);
+                }
             }
         }
         if (m2Frozen) {
@@ -461,7 +472,7 @@ export function drawHud(
 
         // 闹钟与数字之间极细暖金分隔线（增强木牌层次）
         builder.rect(capLeft + 74 * ts, timerCy - 12 * ts, 1.5, 24 * ts, {
-            fill: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.35 * a),
+            fill: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.35),
             radius: 0.75,
         });
 
@@ -470,7 +481,7 @@ export function drawHud(
             font: UI_FONT.stat,
             align: 'center',
             baseline: 'middle',
-            alpha: a,
+            alpha: 1,
             shadow: {
                 color: withAlpha(WOOD_CONTROL_INK.confirmTextShadow, 0.9),
                 offsetX: 0,

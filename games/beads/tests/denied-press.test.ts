@@ -13,7 +13,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { RenderModelBuilder, type DrawCommand, type RectCommand } from '@wxgame/framework';
+import { RenderModelBuilder, type CircleCommand, type DrawCommand, type RectCommand } from '@wxgame/framework';
 import {
     AUDIO_CLIP_DENIED,
     BEAD_CELL,
@@ -29,7 +29,7 @@ import {
 } from '../src/config/tuning.js';
 import { fillPopEnvelope, type FillPopEnvelope } from '../src/view/bead-render.js';
 import { deniedPressScale } from '../src/view/scene-vfx.js';
-import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
+import { DEFAULT_PALETTE, DEMO_BEAD_INKS, withAlpha } from '../src/view/palette.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
 import { createBeadsHarness, simpleTestLevel, type Harness } from './helpers.js';
 import type { BeadsSnapshot } from '../src/game/state.js';
@@ -343,7 +343,7 @@ describe('G7 观感 · 命令层（TC 双断言的 scale/D1 半边）', () => {
         expect(near(ws, BEAD_CELL * DENIED_PRESS_SCALE_TROUGH)).toBe(true);
     });
 
-    it('图元净口径：常态 +1 rect（珊瑚红闪环）+2 line（×），D1 退化态 +1（静态红圈）—— `[WXG-T-1428]` §1.6.7 图元行', () => {
+    it('图元净口径：常态 +1 circle（珊瑚红闪环）+2 line（奶油白 ×），D1 退化态 +1 circle（静态红圈）—— `[WXG-T-1434]`', () => {
         const h = mk('wxgame.beads.test.g7-cost');
         h.game.grid.fill(1, 0, h.game.grid.requiredColor(1, 0));
         h.advance(FRAME);
@@ -351,14 +351,18 @@ describe('G7 观感 · 命令层（TC 双断言的 scale/D1 半边）', () => {
         const off = withDenied(snap, []);
         const countLines = (cmds: readonly DrawCommand[]): number =>
             cmds.filter((c) => c.kind === 'line').length;
+        const countCircles = (cmds: readonly DrawCommand[]): number =>
+            cmds.filter((c) => c.kind === 'circle').length;
         // p=0.5 恰为抖零点（sin(2π)=0）⇒ 闪环/× 锁格心
         const on = renderSnap(withDenied(snap, [{ row: 1, col: 0, p: 0.5 }]));
-        expect(countRects(on)).toBe(countRects(renderSnap(off)) + 1);
-        expect(countLines(on)).toBe(countLines(renderSnap(off)) + 2); // `×` 交叉线
+        expect(countRects(on)).toBe(countRects(renderSnap(off)));
+        expect(countCircles(on)).toBe(countCircles(renderSnap(off)) + 1);
+        expect(countLines(on)).toBe(countLines(renderSnap(off)) + 2); // `×` 交叉线（奶油白）
         const d1 = renderSnap(
             withDenied({ ...snap, reduceMotion: true }, [{ row: 1, col: 0, p: 0.5 }]),
         );
-        expect(countRects(d1)).toBe(countRects(renderSnap(off)) + 1);
+        expect(countRects(d1)).toBe(countRects(renderSnap(off)));
+        expect(countCircles(d1)).toBe(countCircles(renderSnap(off)) + 1);
         expect(countLines(d1)).toBe(countLines(renderSnap(off))); // D1 无 ×（0 往复）
     });
 
@@ -373,16 +377,17 @@ describe('G7 观感 · 命令层（TC 双断言的 scale/D1 半边）', () => {
         expect(widthsAt(renderSnap(on), on, 1, 0, 'fills').sort()).toEqual(
             widthsAt(renderSnap(off), off, 1, 0, 'fills').sort(),
         );
+        // `[WXG-T-1434]` 错填外环改圆形 `builder.circle`（经 ringFitRadius 钳位），静态珊瑚红。
         const rings = renderSnap(on).filter(
-            (c): c is RectCommand =>
-                c.kind === 'rect' &&
-                c.stroke === DEFAULT_PALETTE.danger && // `[WXG-T-1428]` 退色区分度 ⇒ 改珊瑚红
-                Math.abs(c.x + c.w / 2 - cellCenter(on, 1, 0).x) < 0.01 &&
-                Math.abs(c.y + c.h / 2 - cellCenter(on, 1, 0).y) < 0.01,
+            (c): c is CircleCommand =>
+                c.kind === 'circle' &&
+                c.stroke === withAlpha(DEFAULT_PALETTE.danger, 1) &&
+                Math.abs(c.x - cellCenter(on, 1, 0).x) < 0.01 &&
+                Math.abs(c.y - cellCenter(on, 1, 0).y) < 0.01,
         );
         expect(rings).toHaveLength(1);
         expect(rings[0]!.lineWidth).toBe(1); // `DENIED_RING_LINEWIDTH`
-        expect(rings[0]!.alpha).toBe(1); // 静态、α 恒 1（D1「抖动→静态描边」同族）
+        expect(rings[0]!.stroke).toBe(withAlpha(DEFAULT_PALETTE.danger, 1)); // 静态、α 恒 1（D1「抖动→静态描边」同族）
     });
 
     it('优先级 pop > denied：同格 G1 在播时让位（不叠两条 scale 通道）', () => {

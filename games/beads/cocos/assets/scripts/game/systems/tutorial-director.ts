@@ -11,7 +11,7 @@ import { ALL_POWERUP_TYPES, POWERUP_TYPES, type AllPowerupType, type PowerupType
 import { DESIGN_H, DESIGN_W } from '../config/tuning/layout';
 import { TIMER_CAPSULE } from '../config/tuning/menu-shop-cat';
 import { MENU_PLACEMENT } from '../config/tuning/menu-showcase';
-import { TUTORIAL_MISS_PULSE_MS, TUTORIAL_STEP1_AUTO_MS, TUTORIAL_URGENT_SEC } from '../config/tuning/motion-hint';
+import { TUTORIAL_FIREFLY_MS, TUTORIAL_MISS_PULSE_MS, TUTORIAL_STEP1_AUTO_MS, TUTORIAL_URGENT_SEC } from '../config/tuning/motion-hint';
 import { powerupCardRects } from '../config/tuning/powerup-layout';
 import type { BeadGrid } from '../entities/grid';
 import type { Tray } from '../entities/tray';
@@ -97,7 +97,7 @@ export interface TutorialRunHost {
 }
 
 /** 场景 1 目标解析复写 scratch（模块级定长，零分配）。 */
-const _target: Scene1TargetResult = { row: -1, col: -1, colorIdx: -1 };
+const _target: Scene1TargetResult = { row: -1, col: -1, colorIdx: -1, minRow: -1, maxRow: -1, minCol: -1, maxCol: -1 };
 
 export class TutorialDirector {
   private _scene: TutorialSceneId | '' = '';
@@ -113,6 +113,8 @@ export class TutorialDirector {
   private _holeH = 0;
   private _missTaps = 0;
   private _missPulseElapsedMs = -1;
+  /** `[WXG-T-1434]` 步 2→3 飞萤过渡已推进毫秒数（`0` = 起始/清零；`-1` = 已到点）。 */
+  private _fireflyElapsedMs = 0;
   private _flagTrayExpandFreeUsed = false;
   private _flagTutorialTrayExpandDone = false;
   private _flagTutorialPowerupDone = false;
@@ -154,6 +156,17 @@ export class TutorialDirector {
     return Math.min(1, this._missPulseElapsedMs / TUTORIAL_MISS_PULSE_MS);
   }
 
+  /** `[WXG-T-1434]` 步 1 自动推进进度（`0..1`；非场景 1 步 1 恒 0）。 */
+  get stepAutoProgress(): number {
+    if (this._scene !== 'scene1_opening' || this._step !== TUTORIAL_SCENE1_STEP.CLOCK) return 0;
+    return Math.min(1, this._elapsedMs / TUTORIAL_STEP1_AUTO_MS);
+  }
+
+  /** `[WXG-T-1434]` 步 2→3 飞萤过渡已推进毫秒数（`0` 未激活/清零；`-1` 已过窗）。 */
+  get fireflyElapsedMs(): number {
+    return this._fireflyElapsedMs;
+  }
+
   syncFlags(trayExpandFirstFreeUsed: boolean, tutorialTrayExpandDone: boolean, tutorialPowerupDone: boolean, tutorialHourglassDone: boolean): void {
     this._flagTrayExpandFreeUsed = trayExpandFirstFreeUsed;
     this._flagTutorialTrayExpandDone = tutorialTrayExpandDone;
@@ -174,7 +187,7 @@ export class TutorialDirector {
     this._scene = ''; this._step = 0; this._triggeredThisRun = false; this._elapsedMs = 0;
     this._targetRow = -1; this._targetCol = -1; this._targetSlot = -1;
     this._holeX = 0; this._holeY = 0; this._holeW = 0; this._holeH = 0;
-    this._missTaps = 0; this._missPulseElapsedMs = -1; this._flagsSynced = false;
+    this._missTaps = 0; this._missPulseElapsedMs = -1; this._fireflyElapsedMs = 0; this._flagsSynced = false;
     this._targetStep = -1; this._vacatedColor = 0; this._step5Color = 0;
     this._misplacedAtStep6 = 0; this._scene4Type = ''; this._scene4Unplaced = 0;
   }
@@ -202,7 +215,7 @@ export class TutorialDirector {
     this._scene = scene; this._step = 1; this._triggeredThisRun = true; this._elapsedMs = 0;
     this._targetRow = -1; this._targetCol = -1; this._targetSlot = -1;
     this._holeX = 0; this._holeY = 0; this._holeW = 0; this._holeH = 0;
-    this._missTaps = 0; this._missPulseElapsedMs = -1;
+    this._missTaps = 0; this._missPulseElapsedMs = -1; this._fireflyElapsedMs = 0;
     return true;
   }
   tick(dtMs: number): void {
@@ -215,10 +228,15 @@ export class TutorialDirector {
       this._missPulseElapsedMs += dt;
       if (this._missPulseElapsedMs >= TUTORIAL_MISS_PULSE_MS) this._missPulseElapsedMs = -1;
     }
+    if (this._scene === 'scene1_opening' && this._step === TUTORIAL_SCENE1_STEP.MISPLACED_GROUP && this._fireflyElapsedMs >= 0) {
+      this._fireflyElapsedMs += dt;
+      if (this._fireflyElapsedMs >= TUTORIAL_FIREFLY_MS) this._fireflyElapsedMs = -1;
+    }
   }
   advance(fromStep: number, toStep: number): boolean {
     if (this._scene === '' || this._step !== fromStep) return false;
     this._step = toStep; this._elapsedMs = 0; this.clearMissTaps();
+    this._fireflyElapsedMs = 0;
     return true;
   }
   advanceScene1(fromStep: number): boolean { return this.advance(fromStep, fromStep + 1); }
@@ -240,7 +258,7 @@ export class TutorialDirector {
     this._scene = ''; this._step = 0; this._elapsedMs = 0;
     this._targetRow = -1; this._targetCol = -1; this._targetSlot = -1;
     this._holeX = 0; this._holeY = 0; this._holeW = 0; this._holeH = 0;
-    this._missTaps = 0; this._missPulseElapsedMs = -1;
+    this._missTaps = 0; this._missPulseElapsedMs = -1; this._fireflyElapsedMs = 0;
     return true;
   }
 
@@ -421,7 +439,7 @@ export class TutorialDirector {
       if (!findScene1MisplacedCluster(h.grid, 0, _target)) { this.setHoleRect(0, 0, 0, 0); return; }
       const t = _target; const cell = h.grid.cell(t.row, t.col);
       this._vacatedColor = cell ? cell.colorIdx : 0;
-      this.setTarget(t.row, t.col, -1); this._cellHole(h, t.row, t.col); return;
+      this.setTarget(t.row, t.col, -1); this._clusterHole(h, t.minRow, t.maxRow, t.minCol, t.maxCol); return;
     }
     if (step === TUTORIAL_SCENE1_STEP.TRAY_SLOT) {
       const slot = h.tray.firstFree();
@@ -432,11 +450,11 @@ export class TutorialDirector {
       if (!findScene1MisplacedCluster(h.grid, this._vacatedColor, _target)
         && !findScene1MisplacedCluster(h.grid, 0, _target)) { this.setHoleRect(0, 0, 0, 0); return; }
       const t = _target; this._step5Color = t.colorIdx;
-      this.setTarget(t.row, t.col, -1); this._cellHole(h, t.row, t.col); return;
+      this.setTarget(t.row, t.col, -1); this._clusterHole(h, t.minRow, t.maxRow, t.minCol, t.maxCol); return;
     }
     if (step === TUTORIAL_SCENE1_STEP.VACATED_CELL) {
       if (!findScene1EmptyOfColor(h.grid, this._vacatedColor, _target)) { this.setHoleRect(0, 0, 0, 0); return; }
-      const t = _target; this.setTarget(t.row, t.col, -1); this._cellHole(h, t.row, t.col); return;
+      const t = _target; this.setTarget(t.row, t.col, -1); this._clusterHole(h, t.minRow, t.maxRow, t.minCol, t.maxCol); return;
     }
     this.setTarget(-1, -1, -1); this.setHoleRect(0, 0, 0, 0);
   }
@@ -451,10 +469,14 @@ export class TutorialDirector {
     const w = TIMER_CAPSULE.w + 24; const hh = TIMER_CAPSULE.h + 16;
     this.setHoleRect(DESIGN_W / 2 - w / 2, cy - hh / 2, w, hh);
   }
-  private _cellHole(h: TutorialRunHost, row: number, col: number): void {
-    const lay = h.layout; const cx = lay.colCenterX(col); const cy = lay.rowCenterY(row);
-    const size = Math.max(lay.cell, lay.pitch) + 16;
-    this.setHoleRect(cx - size / 2, cy - size / 2, size, size);
+  private _clusterHole(h: TutorialRunHost, minRow: number, maxRow: number, minCol: number, maxCol: number): void {
+    const lay = h.layout;
+    const span = Math.max(lay.cell, lay.pitch);
+    const left = lay.colCenterX(minCol) - span / 2;
+    const right = lay.colCenterX(maxCol) + span / 2;
+    const bottom = lay.rowCenterY(maxRow) - span / 2;
+    const top = lay.rowCenterY(minRow) + span / 2;
+    this.setHoleRect(left - 8, bottom - 8, (right - left) + 16, (top - bottom) + 16);
   }
   private _traySlotHole(h: TutorialRunHost, slot: number): void {
     const lay = trayLayout(h.trayDrawRows(), DESIGN_W);

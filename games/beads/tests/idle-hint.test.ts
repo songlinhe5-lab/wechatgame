@@ -28,7 +28,7 @@ import {
   type BoardCamera,
   type GridLayout,
 } from '../src/config/tuning.js';
-import { DEFAULT_PALETTE, DEMO_BEAD_INKS, endpointOf } from '../src/view/palette.js';
+import { DEFAULT_PALETTE, DEMO_BEAD_INKS, endpointOf, withAlpha } from '../src/view/palette.js';
 import { drawPlayPage } from '../src/view/play-page.js';
 import { createBeadsHarness, simpleTestLevel, type Harness } from './helpers.js';
 import type { BeadsSnapshot } from '../src/game/state.js';
@@ -263,12 +263,17 @@ function render(h: Harness): RenderModel {
   return builder.end();
 }
 
-/** [2026-12-20 双档 A/B · T-Fix-05] 闲置提示主蓝环图元 = `rect` + `hintBlue` + 当前档位主线宽（不含白衬与 B 档脉冲框）；档位取快照 `hintStyleTier`。 */
+/**
+ * [2026-12-20 双档 A/B · T-Fix-05] 闲置提示主蓝环图元（`[WXG-T-1434]` 全圆形）= `circle` +
+ * `withAlpha(hintBlue, α)` + 当前档位主线宽（不含白衬与 B 档脉冲框）；档位取快照 `hintStyleTier`。
+ */
+const HINT_BLUE_PREFIX = withAlpha(DEFAULT_PALETTE.hintBlue, 0).slice(0, -2);
 function idleRings(model: RenderModel, tier: BeadsSnapshot['hintStyleTier'] = HINT_STYLE_TIER) {
   const style = IDLE_HINT_STYLES[tier];
   return model.commands.filter(
-    (c) => c.kind === 'rect'
-      && c.stroke === DEFAULT_PALETTE.hintBlue
+    (c) => c.kind === 'circle'
+      && typeof c.stroke === 'string'
+      && c.stroke.startsWith(HINT_BLUE_PREFIX)
       && c.lineWidth === style.mainLineWidth,
   );
 }
@@ -545,13 +550,16 @@ describe('[WXG-T-1173 · spec §6] 闲置时钟与静止环（game 级）', () =
 
     const model = render(h);
     const target = boardPoint(snap, 0, 1);
-    const ringsAt = (stroke: string): number =>
-      model.commands.filter(
-        (c) => c.kind === 'rect'
-          && c.stroke === stroke
-          && Math.abs(c.x + c.w / 2 - target.x) < 0.5
-          && Math.abs(c.y + c.h / 2 - target.y) < 0.5,
+    const ringsAt = (stroke: string): number => {
+      const pfx = withAlpha(stroke, 0).slice(0, -2);
+      return model.commands.filter(
+        (c) => c.kind === 'circle'
+          && typeof c.stroke === 'string'
+          && c.stroke.startsWith(pfx)
+          && Math.abs(c.x - target.x) < 0.5
+          && Math.abs(c.y - target.y) < 0.5,
       ).length;
+    };
     // ⛔ 呼吸环已在的空格不得再叠第二层 `hint` 蓝环（病灶：让位条件错门 `idleLatched`）。
     expect(ringsAt(DEFAULT_PALETTE.hintBlue), '同色呼吸格上的引导蓝环应为 0').toBe(0);
     // 同色呼吸环仍在（只是不叠加）。

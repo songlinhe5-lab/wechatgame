@@ -15,6 +15,7 @@ import { pausePanelLayout } from '../src/systems/pause-panel.js';
 import { LEVELS, validateBeadsLevel } from '../src/config/levels.js';
 import type { AllPowerupType } from '../src/config/tuning/gameplay-powerups.js';
 import { TUTORIAL_MISS_PULSE_MS, TUTORIAL_STEP1_AUTO_MS, TUTORIAL_URGENT_SEC } from '../src/config/tuning/motion-hint.js';
+import { gridLayoutFor } from '../src/config/tuning/board-camera.js';
 import { BeadGrid } from '../src/entities/grid.js';
 import { createSnapshot, type BeadsSnapshot } from '../src/game/state.js';
 import { applyMisplacedToGrid } from '../src/game/misplaced-assembler.js';
@@ -194,7 +195,7 @@ describe('WXG-T-1428 · LEVELS[0] 连片簇与交换环不变式', () => {
     applyMisplacedToGrid(grid, lv0.pattern, lv0.swaps, lv0.misplaced);
 
     // 步 3：连片同色错位簇（4-邻接，≥2 颗）。
-    const out: Scene1TargetResult = { row: -1, col: -1, colorIdx: -1 };
+    const out: Scene1TargetResult = { row: -1, col: -1, colorIdx: -1, minRow: -1, maxRow: -1, minCol: -1, maxCol: -1 };
     expect(findScene1MisplacedCluster(grid, 0, out)).toBe(true);
     expect(out.colorIdx).toBeGreaterThan(0);
     // 簇至少 2 颗：簇首有一颗 4-邻接同珠色错位邻格。
@@ -210,12 +211,12 @@ describe('WXG-T-1428 · LEVELS[0] 连片簇与交换环不变式', () => {
 
     // 交换环：簇格底色 X 在盘面另有「珠色 = X」的连片错位簇（步 5），且该 X 洞在簇格腾空后可被解析（步 6 目标色）。
     const baseX = seedCell.colorIdx;
-    const out5: Scene1TargetResult = { row: -1, col: -1, colorIdx: -1 };
+    const out5: Scene1TargetResult = { row: -1, col: -1, colorIdx: -1, minRow: -1, maxRow: -1, minCol: -1, maxCol: -1 };
     expect(findScene1MisplacedCluster(grid, baseX, out5)).toBe(true);
     expect(out5.colorIdx).toBe(baseX);
     // 步 6：空盘里底色 X 的空格可被 `findScene1EmptyOfColor` 解析（腾空簇格后同一判据）。
     const emptyGrid = new BeadGrid(lv0.pattern);
-    const out6: Scene1TargetResult = { row: -1, col: -1, colorIdx: -1 };
+    const out6: Scene1TargetResult = { row: -1, col: -1, colorIdx: -1, minRow: -1, maxRow: -1, minCol: -1, maxCol: -1 };
     expect(findScene1EmptyOfColor(emptyGrid, baseX, out6)).toBe(true);
     expect(out6.colorIdx).toBe(baseX);
     expect(emptyGrid.cell(out6.row, out6.col)!.colorIdx).toBe(baseX);
@@ -350,8 +351,13 @@ describe('WXG-T-1428 · 宿主接线：场景 1 触发 / 冻表 / 暗区连点 /
     h.advance(1 / 60);
     s = h.game.snapshot;
     expect(s.tutorialStep).toBe(TUTORIAL_SCENE1_STEP.MISPLACED_GROUP);
+    // `[WXG-T-1434]` 挖洞框改圈整片连通簇 ⇒ 框心可能落在格缝上：真实动作一律点目标格心。
+    const layout = gridLayoutFor(h.game.grid.cols, h.game.grid.rows);
+    const target: Scene1TargetResult = { row: -1, col: -1, colorIdx: -1, minRow: -1, maxRow: -1, minCol: -1, maxCol: -1 };
+    expect(findScene1MisplacedCluster(h.game.grid, 0, target)).toBe(true);
+    const vacatedColor = h.game.grid.cell(target.row, target.col)?.colorIdx ?? 0; // 步 3 记下的是目标格底色
     // 步 3 点连片错位簇 → 拿起；步 4 点底槽空槽 → 落入托盘。
-    h.game.tapDesign(s.tutorialHoleX + s.tutorialHoleW / 2, s.tutorialHoleY + s.tutorialHoleH / 2);
+    h.game.tapDesign(layout.colCenterX(target.col), layout.rowCenterY(target.row));
     h.advance(1 / 60);
     s = h.game.snapshot;
     expect(s.tutorialStep).toBe(TUTORIAL_SCENE1_STEP.TRAY_SLOT);
@@ -360,11 +366,14 @@ describe('WXG-T-1428 · 宿主接线：场景 1 触发 / 冻表 / 暗区连点 /
     s = h.game.snapshot;
     expect(s.tutorialStep).toBe(TUTORIAL_SCENE1_STEP.SAME_COLOR_GROUP);
     // 步 5 点交换环同色簇 → 拿起；步 6 点刚腾出的同色空位 → 一口气直填归位。
-    h.game.tapDesign(s.tutorialHoleX + s.tutorialHoleW / 2, s.tutorialHoleY + s.tutorialHoleH / 2);
+    expect(findScene1MisplacedCluster(h.game.grid, vacatedColor, target)).toBe(true);
+    expect(s.tutorialHoleX).toBeLessThanOrEqual(layout.colCenterX(target.minCol) - layout.cell / 2); // 挖洞框覆盖整片簇
+    h.game.tapDesign(layout.colCenterX(target.col), layout.rowCenterY(target.row));
     h.advance(1 / 60);
     s = h.game.snapshot;
     expect(s.tutorialStep).toBe(TUTORIAL_SCENE1_STEP.VACATED_CELL);
-    h.game.tapDesign(s.tutorialHoleX + s.tutorialHoleW / 2, s.tutorialHoleY + s.tutorialHoleH / 2);
+    expect(findScene1EmptyOfColor(h.game.grid, vacatedColor, target)).toBe(true);
+    h.game.tapDesign(layout.colCenterX(target.col), layout.rowCenterY(target.row));
     h.advance(1 / 60);
     s = h.game.snapshot;
     expect(s.tutorialStep).toBe(TUTORIAL_SCENE1_STEP.LANDING_WAIT);

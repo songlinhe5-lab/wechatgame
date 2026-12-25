@@ -7,6 +7,7 @@
 import { nineSliceFx, type RenderModelBuilder } from '@wxgame/framework';
 import { DESIGN_W, PUZZLE_BAND, TRAY_BAND } from '../config/tuning/layout.js';
 import { LOCATE_ACTIVE_FIREFLY_MAX_MS, LOCATE_ACTIVE_FIREFLY_MIN_MS, LOCATE_CUTOUT_MAX_ALPHA, LOCATE_CUTOUT_SCALE } from '../config/tuning/motion-flight.js';
+import { HINT_STYLE_TIER, IDLE_HINT_STYLES, type HintStyleTier } from '../config/tuning/motion-hint.js';
 import { MENU_TEXTURES } from '../config/tuning/menu-textures.js';
 import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
 
@@ -15,6 +16,81 @@ import { menuBitmapReady } from './bitmap-ready.js';
 import { endpointOf, withAlpha, type BeadInks, type BeadsPalette } from './palette.js';
 import { UI_FONT } from './ui-theme.js';
 import { estimateLabelWidth } from './wood-controls.js';
+
+/**
+ * `[WXG-T-1424 · 裁定 B]` 圆形描边环外缘钳位：`builder.circle` 的 `r` 为中线半径，
+ * 外缘 = `r + lineWidth / 2` ⇒ 要求外缘 ≤ `gridPitch / 2 − 1`（相邻格留 2px 槽隙）。
+ */
+export function ringFitRadius(desired: number, lineWidth: number, gridPitch: number): number {
+    const maxSize = gridPitch - lineWidth - 2;
+    const diameter = desired * 2;
+    return (maxSize > 0 && diameter > maxSize ? maxSize : diameter) / 2;
+}
+
+/** `[WXG-T-1434]` 圆上均布短弧段虚线圆框（零分配；寻珠挡路豆与托盘挡路态共用）。 */
+export function drawDashedRing(
+    builder: RenderModelBuilder,
+    cx: number,
+    cy: number,
+    r: number,
+    stroke: string,
+    lineWidth: number,
+    dashCount: number,
+): void {
+    if (!(r > 0) || !(dashCount > 0)) return;
+    const step = (Math.PI * 2) / dashCount;
+    for (let i = 0; i < dashCount; i++) {
+        const a0 = i * step;
+        const a1 = a0 + step * 0.58;
+        builder.line(cx + Math.cos(a0) * r, cy + Math.sin(a0) * r, cx + Math.cos(a1) * r, cy + Math.sin(a1) * r, stroke, lineWidth);
+    }
+}
+
+/** 三角波呼吸（与 `shared.ts::breathe` 同式；本切片独立实现，避免循环依赖）。 */
+function ringBreathe(clock: number, period: number, lo: number, hi: number): number {
+    const p = (clock % period) / period;
+    const tri = p < 0.5 ? p * 2 : 2 - p * 2;
+    return lo + (hi - lo) * tri;
+}
+
+/**
+ * `[2026-12-20 用户裁定]` + `[WXG-T-1434]` 闲置提示环（全圆形，双档实现，默认 `'A'`，一键切 `'B'`）：
+ * - 白衬圆（`palette.panel`）+ 加粗 `palette.hintBlue` 主圆环 + 柔和呼吸（D1 退静态）。
+ * - `'B'` 档额外叠一圈单向淡出外扩脉冲圆（≤3Hz，零分配）。
+ * - 主环 / 脉冲环外缘均按 `gridPitch` 钳位（`ringFitRadius`），相邻格零重叠。
+ */
+export function drawIdleHintRing(
+    builder: RenderModelBuilder,
+    cx: number,
+    cy: number,
+    size: number,
+    palette: BeadsPalette,
+    clock: number,
+    reduce: boolean,
+    tier: HintStyleTier = HINT_STYLE_TIER,
+    gridPitch: number = size,
+): void {
+    const style = IDLE_HINT_STYLES[tier];
+    const b = reduce ? style.alphaStatic : ringBreathe(clock, style.periodMs, style.alphaMin, style.alphaMax);
+    const r = ringFitRadius((size * style.sizeScale) / 2, style.haloLineWidth, gridPitch);
+    builder.circle(cx, cy, r, {
+        stroke: withAlpha(palette.panel, style.haloAlphaScale * b),
+        lineWidth: style.haloLineWidth,
+    });
+    builder.circle(cx, cy, r, {
+        stroke: withAlpha(palette.hintBlue, b),
+        lineWidth: style.mainLineWidth,
+    });
+    if (style.pulseEnabled && !reduce) {
+        const p = ((clock % style.pulsePeriodMs) + style.pulsePeriodMs) % style.pulsePeriodMs / style.pulsePeriodMs;
+        const ease = 1 - (1 - p) * (1 - p);
+        const pr = ringFitRadius(r + (size * style.pulseExpand * ease) / 2, style.pulseLineWidth, gridPitch);
+        builder.circle(cx, cy, pr, {
+            stroke: withAlpha(palette.hintBlue, style.pulseAlphaMax * (1 - p)),
+            lineWidth: style.pulseLineWidth,
+        });
+    }
+}
 
 /** 屏外方向徽章外缘指针顶点缓冲（模块级复用 ⇒ 零分配）。 */
 const offscreenBadgePointer = new Float32Array(6);
@@ -79,6 +155,12 @@ export function drawLocateCutoutOverlay(
     if (cutB > PUZZLE_BAND.yMin) {
         builder.rect(cutL, PUZZLE_BAND.yMin, cutR - cutL, cutB - PUZZLE_BAND.yMin, { fill });
     }
+    // `[WXG-T-1434]` 1.30× 抠窗洞口叠 2px 暖金圆角细框（α 随暗罩同步，上限 1）。
+    builder.rect(cutL, cutB, cutR - cutL, cutT - cutB, {
+        stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, Math.min(1, a * 4)),
+        lineWidth: 2,
+        radius: 8,
+    });
 }
 
 /**

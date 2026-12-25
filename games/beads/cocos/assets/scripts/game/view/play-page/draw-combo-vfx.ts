@@ -1,15 +1,14 @@
 /** 对局页飞行珠与连击特效绘制域（`[WXG-T-1388]`）：R-1 禁反引宿主，热路径零分配、零裸 hex。 */
-import { nineSliceFx, type RenderModelBuilder } from '../../../framework/index';
+import { type RenderModelBuilder } from '../../../framework/index';
 import { BEAD_SIZE_SMALL } from '../../config/tuning/bead-style';
 import { BEAD_CELL } from '../../config/tuning/board-grid';
 import { TRAY_COLS, TRAY_SLOT, trayPreviewFits } from '../../config/tuning/board-tray';
 import { DESIGN_W, HUD_BAND, PUZZLE_BAND, TRAY_BAND } from '../../config/tuning/layout';
-import { COMBO_SPARK_COUNTS, COMBO_SPARK_GOLDEN_ANGLE_DEG, COMBO_SPARK_POOL_MAX, COMBO_SWEEP_ALPHA_MAX, COMBO_TOAST_OFFSET_Y } from '../../config/tuning/motion-feedback';
+import { COMBO_SWEEP_ALPHA_MAX, COMBO_TOAST_OFFSET_Y } from '../../config/tuning/motion-feedback';
 import { FLIGHT_ARC_DIST_RATIO, FLIGHT_ARC_MAX_PX, FLIGHT_ARC_MIN_PX, FLIGHT_KIND_BOARD_TO_BOARD, FLIGHT_KIND_BOARD_TO_TRAY, FLIGHT_KIND_TRAY_TO_BOARD, FLIGHT_POOL_MAX, FLIGHT_TRAIL_ALPHAS, FLIGHT_TRAIL_LAG_STEP, FLIGHT_TRAIL_MIN_DIST_CELLS, FLIGHT_TRAIL_RADIUS_RATIOS, FLIGHT_TRAIL_STEPS, FLOW_FEVER_RIM_PERIOD_MS } from '../../config/tuning/motion-flight';
 import { BEAD_DRAW_INSET, BEAD_DRAW_INSET_SMALL } from '../../config/tuning/visual';
 
 import type { BeadsSnapshot } from '../../game/state';
-import { DIALOG_CONTENT_TEXTURES } from '../../config/tuning/dialog';
 import { COMBO_PLAQUE_INK, PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../config/wood-palette';
 import { DEFAULT_VFX_THEME, type VfxTheme } from '../../config/vfx-themes';
 import {
@@ -23,7 +22,7 @@ import {
     type ComboToastSample,
 } from '../../systems/combo-vfx';
 import { drawFilledBead, type FilledBeadOptions } from '../bead-render';
-import { menuBitmapReady } from '../meta-widgets';
+import { drawComboPlaque, drawComboSparks } from './combo/plaque-vfx';
 import {
     BEAD_HIGHLIGHT_HEX,
     DEMO_BEAD_INKS,
@@ -201,20 +200,9 @@ const FLOW_AURA_RIM_PERIOD_MS = 2400;
 const FLOW_AURA_RIM_ALPHA_MID = 0.16;
 const FLOW_AURA_RIM_ALPHA_AMP = 0.06;
 const FLOW_AURA_RIM_ALPHA_STATIC = 0.14;
-const FLOW_TOAST_PLATE_W_LV1 = 200;
-const FLOW_TOAST_PLATE_W_LV2 = 236;
-const FLOW_TOAST_PLATE_W_LV3 = 272;
-const FLOW_TOAST_PLATE_W_LV4 = 316;
-const FLOW_TOAST_PLATE_H = 78;
-// `[WXG-T-1428 T-Fix-06]` Lv4 熔金皇冠牌面原尺寸（@2x 496×168 ÷2）：位图腿按此等比整张 blit，
-// ⛔ 走 9-slice 横拉（旧 316×78 会把顶缘中轴小皇冠拉扁，spec `hint-feedback-art-spec.md §7.1`）。
-const FLOW_TOAST_LV4_CROWN_W = 248;
-const FLOW_TOAST_LV4_CROWN_H = 84;
+const FLOW_TOAST_POINTS_FONT_SIZE = 20;
 // 皇冠占顶缘 ⇒ 主文字基线下移≈ 7dp（@2x +14px）作皇冠正下方视觉居中（§7.1 T_offset）。
 const FLOW_TOAST_LV4_TEXT_DROP = 7;
-const FLOW_TOAST_POINTS_FONT_SIZE = 20;
-const FLOW_TOAST_LV3_HALO_ALPHAS = [0.16, 0.09] as const;
-const FLOW_TOAST_LV4_HALO_ALPHAS = [0.18, 0.11, 0.06] as const;
 const TIME_FLY_PLATE_W = 76;
 const TIME_FLY_PLATE_H = 42;
 const TIME_FLY_LABEL_FONT = 'bold 28px sans-serif';
@@ -224,18 +212,6 @@ const COMBO_TOAST_X_MARGIN = 90;
 const COMBO_TOAST_FONT_BASE = 34;
 const COMBO_HALO_W = 14;
 const COMBO_HALO_ALPHAS = [0.20, 0.12, 0.06] as const;
-/** `[WXG-T-1428]` 四档牌面 9-slice 源端帽、纹理键与火星/皇冠 scratch。 */
-const COMBO_PLAQUE_SLICES = [nineSliceFx(56, 40), nineSliceFx(64, 44), nineSliceFx(72, 48), nineSliceFx(88, 64)] as const;
-const COMBO_PLAQUE_TEX = [
-    DIALOG_CONTENT_TEXTURES.comboPlaqueLv1Wood,
-    DIALOG_CONTENT_TEXTURES.comboPlaqueLv2Bronze,
-    DIALOG_CONTENT_TEXTURES.comboPlaqueLv3Gold,
-    DIALOG_CONTENT_TEXTURES.comboPlaqueLv4Molten,
-] as const;
-const COMBO_PLAQUE_W = [FLOW_TOAST_PLATE_W_LV1, FLOW_TOAST_PLATE_W_LV2, FLOW_TOAST_PLATE_W_LV3, FLOW_TOAST_PLATE_W_LV4] as const;
-const comboSparkX = new Float32Array(COMBO_SPARK_POOL_MAX);
-const comboSparkY = new Float32Array(COMBO_SPARK_POOL_MAX);
-const comboCrownVerts = new Float32Array(12);
 
 /** 菱形 4 顶点写入 `out`（8 float；ry = 0.55r，整体二维旋转）。 */
 function diamondVertsInto(out: number[], cx: number, cy: number, r: number, rot: number): void {
@@ -346,165 +322,6 @@ function drawCeladonUTopRim(builder: RenderModelBuilder, alpha: number): void {
     builder.rect(x0, yT - inner, bandW, inner, { fill: solid });
     builder.rect(x0, yB, inner, bandH, { fill: solid });
     builder.rect(x1 - inner, yB, inner, bandH, { fill: solid });
-}
-
-/** 四档连击牌面（`[WXG-T-1428]`）：位图 9-slice 或高保真程序化降级腿。 */
-function drawComboPlaque(
-    builder: RenderModelBuilder,
-    tier: number,
-    tx: number,
-    ty: number,
-    sc: number,
-    a: number,
-    rm: boolean,
-    p: number,
-    haloGlow: string,
-): void {
-    const idx = tier >= 4 ? 3 : tier === 3 ? 2 : tier === 2 ? 1 : 0;
-    const plateW = COMBO_PLAQUE_W[idx]! * sc;
-    const plateH = FLOW_TOAST_PLATE_H * sc;
-    const plateX = tx - plateW / 2;
-    const plateY = ty - plateH / 2 - 6 * sc;
-    if (idx === 3) {
-        for (let l = FLOW_TOAST_LV4_HALO_ALPHAS.length - 1; l >= 0; l--) {
-            const grow = (l + 1) * 9 * sc;
-            builder.rect(plateX - grow, plateY - grow, plateW + grow * 2, plateH + grow * 2, {
-                fill: withAlpha(haloGlow, FLOW_TOAST_LV4_HALO_ALPHAS[l]! * a),
-                radius: 16 * sc + grow,
-            });
-        }
-    } else if (idx === 2) {
-        for (let l = FLOW_TOAST_LV3_HALO_ALPHAS.length - 1; l >= 0; l--) {
-            const grow = (l + 1) * 8 * sc;
-            builder.rect(plateX - grow, plateY - grow, plateW + grow * 2, plateH + grow * 2, {
-                fill: withAlpha(haloGlow, FLOW_TOAST_LV3_HALO_ALPHAS[l]! * a),
-                radius: 16 * sc + grow,
-            });
-        }
-    }
-    const tex = COMBO_PLAQUE_TEX[idx]!;
-    if (menuBitmapReady(tex)) {
-        if (idx === 3) {
-            // Lv4 皇冠：按原比例 248×84 等比 sc 整张 blit（⛔ 9-slice `fx`），防中轴皇冠横拉变形（T-Fix-06）。
-            const cw = FLOW_TOAST_LV4_CROWN_W * sc;
-            const ch = FLOW_TOAST_LV4_CROWN_H * sc;
-            builder.blit(tex, tx - cw / 2, ty - ch / 2 - 6 * sc, cw, ch, { alpha: a });
-        } else {
-            builder.blit(tex, plateX, plateY, plateW, plateH, { fx: COMBO_PLAQUE_SLICES[idx]!, alpha: a });
-        }
-    } else if (idx === 0) {
-        builder.rect(plateX, plateY, plateW, plateH, {
-            fill: withAlpha(COMBO_PLAQUE_INK.lv1Fill, 0.94 * a),
-            stroke: withAlpha(COMBO_PLAQUE_INK.lv1Stroke, a),
-            lineWidth: 2,
-            radius: 16 * sc,
-        });
-        builder.rect(plateX + 10 * sc, plateY + plateH - 5 * sc, plateW - 20 * sc, 2 * sc, {
-            fill: withAlpha(COMBO_PLAQUE_INK.lv1Stroke, 0.35 * a),
-            radius: 1,
-        });
-    } else if (idx === 1) {
-        builder.rect(plateX, plateY, plateW, plateH, {
-            fill: withAlpha(COMBO_PLAQUE_INK.lv2Fill, 0.95 * a),
-            stroke: withAlpha(COMBO_PLAQUE_INK.lv2Stroke, a),
-            lineWidth: 2.5,
-            radius: 16 * sc,
-        });
-        const rx = 12 * sc;
-        const ry = 11 * sc;
-        for (let k = 0; k < 4; k++) {
-            builder.circle(k % 2 === 0 ? plateX + rx : plateX + plateW - rx, k < 2 ? plateY + ry : plateY + plateH - ry, 4 * sc, {
-                fill: withAlpha(COMBO_PLAQUE_INK.lv2Rivet, a),
-                stroke: withAlpha(COMBO_PLAQUE_INK.lv2Stroke, a),
-                lineWidth: 1.5,
-            });
-        }
-    } else if (idx === 2) {
-        builder.rect(plateX, plateY, plateW, plateH, {
-            fill: withAlpha(COMBO_PLAQUE_INK.lv3Fill, a),
-            stroke: withAlpha(COMBO_PLAQUE_INK.lv3Edge, a),
-            lineWidth: 2.5,
-            radius: 16 * sc,
-        });
-        builder.rect(plateX + 4 * sc, plateY + 4 * sc, plateW - 8 * sc, plateH - 8 * sc, {
-            stroke: withAlpha(COMBO_PLAQUE_INK.lv3Stroke, 0.9 * a),
-            lineWidth: 1.5,
-            radius: 12 * sc,
-        });
-        if (!rm) {
-            const half = 12 * sc;
-            const sx = plateX - half + ((p * 1.2) % 1) * (plateW + 2 * half);
-            const yB = plateY + 2 * sc;
-            const yT = plateY + plateH - 2 * sc;
-            comboSweepVerts[0] = sx - half; comboSweepVerts[1] = yB;
-            comboSweepVerts[2] = sx + half; comboSweepVerts[3] = yB;
-            comboSweepVerts[4] = sx + half + (yT - yB); comboSweepVerts[5] = yT;
-            comboSweepVerts[6] = sx - half + (yT - yB); comboSweepVerts[7] = yT;
-            builder.polygon(comboSweepVerts, { fill: withAlpha(COMBO_PLAQUE_INK.lv3Stroke, 0.4 * a) });
-        }
-    } else {
-        builder.rect(plateX, plateY, plateW, plateH, {
-            fill: withAlpha(COMBO_PLAQUE_INK.lv4Fill, a),
-            stroke: withAlpha(COMBO_PLAQUE_INK.lv4Stroke, a),
-            lineWidth: 2.5,
-            radius: 16 * sc,
-        });
-        builder.rect(plateX + 5 * sc, plateY + 5 * sc, plateW - 10 * sc, plateH - 10 * sc, {
-            fill: withAlpha(COMBO_PLAQUE_INK.lv4Core, 0.65 * a),
-            radius: 12 * sc,
-        });
-        const cw = 18 * sc;
-        const ch = 14 * sc;
-        const top = plateY + plateH;
-        comboCrownVerts[0] = tx - cw; comboCrownVerts[1] = top;
-        comboCrownVerts[2] = tx - cw; comboCrownVerts[3] = top + ch;
-        comboCrownVerts[4] = tx - cw * 0.45; comboCrownVerts[5] = top + ch * 0.4;
-        comboCrownVerts[6] = tx; comboCrownVerts[7] = top + ch * 1.15;
-        comboCrownVerts[8] = tx + cw * 0.45; comboCrownVerts[9] = top + ch * 0.4;
-        comboCrownVerts[10] = tx + cw; comboCrownVerts[11] = top;
-        builder.polygon(comboCrownVerts, {
-            fill: withAlpha(COMBO_PLAQUE_INK.lv4Crown, a),
-            stroke: withAlpha(COMBO_PLAQUE_INK.lv4Stroke, a),
-            lineWidth: 1.5,
-        }, 6);
-        if (!rm) {
-            builder.circle(tx, ty, (0.55 + 0.35 * p) * plateW, {
-                stroke: withAlpha(COMBO_PLAQUE_INK.lv4Stroke, (1 - p) * 0.6 * a),
-                lineWidth: 3,
-            });
-        }
-    }
-}
-
-/** 四档火星粒子池（`[WXG-T-1428]`）：36 槽 Float32Array + 黄金角确定性轨迹。 */
-function drawComboSparks(
-    builder: RenderModelBuilder,
-    tx: number,
-    ty: number,
-    tier: number,
-    p: number,
-    a: number,
-    sc: number,
-    accent: string,
-    rm: boolean,
-): void {
-    if (rm || p <= 0 || p >= 1) return;
-    const idx = tier >= 4 ? 3 : tier === 3 ? 2 : tier === 2 ? 1 : 0;
-    const count = COMBO_SPARK_COUNTS[idx]!;
-    const ease = 1 - (1 - p) * (1 - p);
-    const golden = (COMBO_SPARK_GOLDEN_ANGLE_DEG * Math.PI) / 180;
-    for (let i = 0; i < count; i++) {
-        const ang = i * golden + idx * 0.7;
-        const reach = (52 + (i % 4) * 18) * sc * ease;
-        comboSparkX[i] = tx + Math.cos(ang) * reach;
-        comboSparkY[i] = ty + Math.sin(ang) * reach * 0.72;
-        const r = (3.4 - 1.6 * p) * (i % 2 === 0 ? 1 : 0.65) * sc;
-        if (r > 0.4) {
-            builder.circle(comboSparkX[i]!, comboSparkY[i]!, r, {
-                fill: withAlpha(i % 4 === 0 ? COMBO_PLAQUE_INK.lv4Crown : accent, a * (1 - p) * (i % 3 === 0 ? 1 : 0.78)),
-            });
-        }
-    }
 }
 
 /** 连击特效：盘缘优先级栈 + 三档主特效 + 续连微脉冲 + 四档飘字牌面/火星池。 */
@@ -681,7 +498,7 @@ export function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot, t
                 : comboCellCenterY(snap, (snap.gridRows - 1) / 2);
             const tx = Math.min(DESIGN_W - COMBO_TOAST_X_MARGIN, Math.max(COMBO_TOAST_X_MARGIN, ax));
             const ty = Math.min(yHi, Math.max(yLo, ay + COMBO_TOAST_OFFSET_Y + comboToastSample.dy));
-            const sc = Math.min(1, comboToastSample.scale > 0 ? comboToastSample.scale : 0);
+            const sc = Math.min(1.22, Math.max(0, comboToastSample.scale));
             const points = snap.comboToastPoints[i] ?? 0;
             if (sc > 0) {
                 drawComboPlaque(builder, tier, tx, ty, sc, a, rm, snap.comboToastProgress[i]!, haloGlow);

@@ -15,7 +15,8 @@ import { TILE_BLEED } from '../../../config/tuning/board.js';
 import type { BeadsSnapshot } from '../../../game/state.js';
 import { drawEmptySocket, drawFilledBead, drawStateRing, drawTargetTile } from '../../bead-render.js';
 import { BEAD_HIGHLIGHT_HEX, cueInkOf, withAlpha, type BeadInks, type BeadsPalette } from '../../palette.js';
-import { drawIdleHintRing, drawLiftShadowOn, hintAlpha, ringFitSize } from '../shared.js';
+import { drawDashedRing } from '../../locate-vfx.js';
+import { drawIdleHintRing, drawLiftShadowOn, hintAlpha, ringFitRadius, ringFitSize } from '../shared.js';
 import type { FilledCellEval, GridFrameCtx } from './base-helpers.js';
 
 /** `[WXG-T-1350 · M1]` 落座 `surface-sheen` 斜掠高光四边形 scratch（8 float，热路径零分配）。 */
@@ -154,19 +155,9 @@ export function renderFilledCell(
         cell.colorIdx === activeColor &&
         (cell.beadColorIdx || cell.colorIdx) !== activeColor
     ) {
-        // [用户 2026-12-10 裁「挡路豆圈与可落圈同形有歧义」· 方案 1] 挡路豆改**四角折角**
-        // （非闭合圈）⇒ 与「可落空格」的闭合呼吸环图形语言分开：闭合圈 = 能落，折角 = 先搬开。
-        const half = snap.gridCell / 2;
-        const arm = snap.gridCell * 0.28;
-        const ink = withAlpha(focusInk, blockRingA);
-        for (let sxn = -1; sxn <= 1; sxn += 2) {
-            for (let syn = -1; syn <= 1; syn += 2) {
-                const px = bx + sxn * half;
-                const py = cy + syn * half;
-                builder.line(px, py, px - sxn * arm, py, ink, FOCUS_RING_LINEWIDTH);
-                builder.line(px, py, px, py - syn * arm, ink, FOCUS_RING_LINEWIDTH);
-            }
-        }
+        // `[WXG-T-1434]` 托盘持色挡路态改单色圆虚线框（用户拍板：四角方折角 → 圆虚线框）。
+        const br = Math.min(snap.gridCell * 0.47, snap.gridPitch / 2 - 4);
+        drawDashedRing(builder, bx, cy, br, withAlpha(focusInk, blockRingA), FOCUS_RING_LINEWIDTH, 16);
     }
     // [T-244 十八批] `pulse` 档只走**亮度通道** ⇒ 罩层打底光 + 锁边环给轮廓（环几何与
     // `wrong`/`named`/`denied` 同一个 `drawStateRing` ⇒ 「这格有话说」是既有语言）。
@@ -193,17 +184,27 @@ export function renderFilledCell(
     if (named) {
         drawStateRing(builder, bx, cy, ringFitSize(snap.gridCell, 2, snap.gridPitch), palette.slotBorder, solverHintA);
     }
-    // `[WXG-T-1428 · spec §3.3]` 错填：珊瑚红瞬时描边闪 + `×` 交叉线；D1 静态红圈（0 往复）。
+    // `[WXG-T-1428 · spec §3.3]` + `[WXG-T-1434]` 错填：圆形珊瑚红描边 + 奶油白 `×` 交叉线；
+    // D1 静态红圆环（0 往复）。
     if (deniedP > 0) {
         if (snap.reduceMotion) {
-            drawStateRing(builder, bx, cy, ringFitSize(snap.gridCell, DENIED_RING_LINEWIDTH, snap.gridPitch), palette.danger, 1, DENIED_RING_LINEWIDTH);
+            const rr = ringFitRadius(snap.gridCell / 2, DENIED_RING_LINEWIDTH, snap.gridPitch);
+            builder.circle(bx, cy, rr, {
+                stroke: withAlpha(palette.danger, 1),
+                lineWidth: DENIED_RING_LINEWIDTH,
+            });
         } else {
             const da = Math.sin(deniedP * Math.PI);
             const dx = bx + deniedShakeX;
-            drawStateRing(builder, dx, cy, ringFitSize(snap.gridCell, 3, snap.gridPitch), palette.danger, da * 0.95, 3);
+            const rr = ringFitRadius(snap.gridCell / 2, 3, snap.gridPitch);
+            builder.circle(dx, cy, rr, {
+                stroke: withAlpha(palette.danger, da * 0.95),
+                lineWidth: 3,
+            });
             const cr = snap.gridCell * 0.22;
-            builder.line(dx - cr, cy - cr, dx + cr, cy + cr, withAlpha(palette.danger, da), 3);
-            builder.line(dx - cr, cy + cr, dx + cr, cy - cr, withAlpha(palette.danger, da), 3);
+            const crossInk = withAlpha(palette.panel, da * 0.92);
+            builder.line(dx - cr, cy - cr, dx + cr, cy + cr, crossInk, 3);
+            builder.line(dx - cr, cy + cr, dx + cr, cy - cr, crossInk, 3);
         }
     }
     // [WXG-T-1153 · TODO-FLOW-06] Step 0 / Step 2a 目标 = **盘面错位珠**（有珠格）：

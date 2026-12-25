@@ -10,9 +10,10 @@ import type { RenderModelBuilder } from '../../../../framework/index';
 import { DENIED_RING_LINEWIDTH, FOCUS_RING_STYLES, HINT_STYLE_TIER, type HintStyleTier } from '../../../config/tuning/motion-hint';
 import { WRONG_FADE_IN_MS, WRONG_FX_MS, WRONG_FADE_OUT_MS, WRONG_HOLD_MS } from '../../../config/tuning/motion-feedback';
 import type { BeadsSnapshot } from '../../../game/state';
-import { BEAD_CARD, drawEmptySocket, drawGhostSymbol, drawLockedBead, drawStateRing, drawTargetTile } from '../../bead-render';
+import { drawEmptySocket, drawGhostSymbol, drawLockedBead, drawStateRing, drawTargetTile } from '../../bead-render';
 import { withAlpha, type BeadInks, type BeadsPalette } from '../../palette';
 import { deniedPressScale } from '../../scene-vfx';
+import { ringFitRadius } from '../../locate-vfx';
 import { breathe, drawIdleHintRing, hintAlpha, ringFitSize } from '../shared';
 import type { GridFrameCtx } from './base-helpers';
 
@@ -40,15 +41,20 @@ function drawFocusTargetRing(
     const desired = reduce
         ? size * (style.sizeScale + (style.sizePulseGain > 0 ? style.sizePulseGain * 0.67 : 0))
         : size * (style.sizeScale + style.sizePulseGain * norm);
-    const s = ringFitSize(desired, style.haloLineWidth, gridPitch);
+    // `[WXG-T-1434]` 全圆形三层：内衬底圆 + 白衬圆环 + focusInk 主圆环（外缘按格距钳位）。
+    const r = ringFitRadius(desired / 2, style.haloLineWidth, gridPitch);
     const fillSize = size * style.fillScale;
-    const fillRadius = Math.round(fillSize * BEAD_CARD.radius);
-    builder.rect(cx - fillSize / 2, cy - fillSize / 2, fillSize, fillSize, {
+    builder.circle(cx, cy, fillSize / 2, {
         fill: withAlpha(focusInk, style.fillAlpha * a),
-        radius: fillRadius,
     });
-    drawStateRing(builder, cx, cy, s, palette.panel, style.haloAlphaScale * a, style.haloLineWidth);
-    drawStateRing(builder, cx, cy, s, focusInk, a, style.mainLineWidth);
+    builder.circle(cx, cy, r, {
+        stroke: withAlpha(palette.panel, style.haloAlphaScale * a),
+        lineWidth: style.haloLineWidth,
+    });
+    builder.circle(cx, cy, r, {
+        stroke: withAlpha(focusInk, a),
+        lineWidth: style.mainLineWidth,
+    });
 }
 
 /**

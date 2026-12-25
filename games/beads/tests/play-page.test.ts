@@ -23,6 +23,7 @@ import {
     TRAY_BASE_SLOTS,
     TRAY_BAND,
     TRAY_DOT_RADIUS_PX,
+    TIMER_CAPSULE,
     expandButtonLayout,
     powerupCardRects,
     trayLayout,
@@ -369,8 +370,8 @@ describe('方案 D · 对局页暖木作坊 UI 与安全区规则', () => {
         ));
         const cmds = m.commands as unknown as TextCmd[];
         const timer = cmds.find((c) => c.kind === 'text' && c.font === UI_FONT.stat)!;
-        // 顶缘 <= DESIGN_H - safeTop - 12 (safeGap)
-        expect(timer.y + 32).toBeLessThanOrEqual(DESIGN_H - 140 - 12);
+        // 顶缘 <= DESIGN_H - safeTop - 12 (safeGap)（`[WXG-T-1353]` 胶囊高 52 ⇒ 半高 26）
+        expect(timer.y + TIMER_CAPSULE.h / 2).toBeLessThanOrEqual(DESIGN_H - 140 - 12);
         const levelInfo = cmds.find((c) => c.kind === 'text' && c.text.includes('小猫咪'))!;
         // 2026-12-12 用户令：普通关关标 = 「第X-X关 大关名 小关名」（X = 大关序号 / 大关内序号）
         expect(levelInfo.text).toBe('第1-1关 初见集 小猫咪');
@@ -439,7 +440,7 @@ describe('方案 D · 对局页暖木作坊 UI 与安全区规则', () => {
             (c) => c.kind === 'text' && c.font === UI_FONT.stat,
         )!;
         // 顶缘 = screenH - safeTop - safeGap(12) = 1625 - 88 - 12 = 1525（明显高于左侧齿轮中心 1409）
-        expect(timer.y + 32).toBe(designH - safeTop - 12);
+        expect(timer.y + TIMER_CAPSULE.h / 2).toBe(designH - safeTop - 12);
         const gearCy = DESIGN_H + hudDy - 12 - 44;
         expect(timer.y).toBeGreaterThan(gearCy);
     });

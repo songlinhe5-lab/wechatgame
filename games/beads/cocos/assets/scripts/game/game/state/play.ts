@@ -240,6 +240,10 @@ export interface PlaySnapshotFields {
   tutorialHoleH: number;
   /** Layer A 暗区连点脉冲进度（0..1；非脉冲期恒 0）。 */
   tutorialPulse: number;
+  /** `[WXG-T-1434]` Scene 1 步 1 自动推进进度（0..1；非步 1 恒 0）。 */
+  tutorialAutoProgress: number;
+  /** `[WXG-T-1434]` Scene 1 步 2→3 飞萤过渡已推进毫秒数（0 未激活/清零；`-1` 已过窗）。 */
+  tutorialFireflyElapsedMs: number;
 
   /**
    * `[WXG-T-1206 · beads-flow-hint-ui §3.3]` 免费「寻珠指路」钮冷却进度（0..1 归一，
@@ -380,6 +384,8 @@ export function createPlayShard(tuning: BeadsTuning): PlaySnapshotFields {
     tutorialHoleW: 0,
     tutorialHoleH: 0,
     tutorialPulse: 0,
+    tutorialAutoProgress: 0,
+    tutorialFireflyElapsedMs: 0,
     tuning,
   };
 }

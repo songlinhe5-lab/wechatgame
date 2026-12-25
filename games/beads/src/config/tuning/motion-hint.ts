@@ -30,10 +30,10 @@ export const DENIED_RING_LINEWIDTH = 1;
 export const DENIED_MAX_CELLS = 4;
 
 /* G6 `vfx_confetti` — 结算彩带礼花（WXG-T-153，T-128 动态质感章落码④）。
- * 规格卡 = `art/assets-spec.md §1.6.6`；毫秒真源 = `ux-spec §5`「结算彩带」行（800，
- * 复用「过关庆祝」不新造）。零冻结常量：全部住呈现层（§1.6 硬纪律③）。
+ * 规格卡 = `art/assets-spec.md §1.6.6`；[2026-12-25 用户拍板 WXG-T-1434] 总窗长 800 → 1600ms
+ * （配合 3 枚升空火箭 + 炸裂两段式礼花；纯表现层常量，⛔ 不改 `systems-index §3`）。
  * 零 RNG（L4）：44 枚全由 idx 黄金比/黄金角派生，同输入同画面。 */
-export const CONFETTI_MS = 800;
+export const CONFETTI_MS = 1600;
 /** 总枚数 = 主体 + 前景（回退阀 44→24 本轮不预埋，裁定 5）。 */
 export const CONFETTI_COUNT = 44;
 /** 主体层（drawClearPanel **之前** ⇒ 被 scrim α0.5 压住，读作「远处彩带」）。 */
@@ -90,6 +90,8 @@ export const FINALE_CANNON_SPREAD_RAD = 0.55;
  * 属玩法时序常量（K-052）⇒ 住 tuning；`systems/tutorial-director.ts` 直连本片。 */
 /** 场景 1 步 1（时钟显示框）自动推进到步 2 的毫秒数。 */
 export const TUTORIAL_STEP1_AUTO_MS = 1000;
+/** `[WXG-T-1434]` 场景 1 步 2→3 飞萤过渡时长（ms，纯表现层；到点自清）。 */
+export const TUTORIAL_FIREFLY_MS = 380;
 /** 暗区连点 ≥2 次触发的挖洞框脉冲高亮时长（ms）。 */
 export const TUTORIAL_MISS_PULSE_MS = 600;
 /** 场景 4B（首次告急定格沙漏）触发的剩余秒阈值。 */

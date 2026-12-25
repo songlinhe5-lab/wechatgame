@@ -324,6 +324,7 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
     s.tutorialHoleW = src.fx.tutorial.holeW;
     s.tutorialHoleH = src.fx.tutorial.holeH;
     s.tutorialPulse = src.fx.tutorial.missPulseProgress;
+    s.tutorialAutoProgress = src.fx.tutorial.stepAutoProgress; s.tutorialFireflyElapsedMs = src.fx.tutorial.fireflyElapsedMs;
     // `[WXG-T-1189]` 禅意无倒计时：恒 0 / 不告急（HUD 胶囊只画「禅意模式」）。
     s.remaining = src.mode === 'zen' ? 0 : Math.max(0, Math.ceil(src.timer.remaining - 1e-9));
     s.timeTotal = src.mode === 'zen' ? 0 : src.timer.total;

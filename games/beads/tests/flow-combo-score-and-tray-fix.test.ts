@@ -793,27 +793,29 @@ describe('S5 静态默认帧零新增图元、Lv1–Lv4 胶囊/飘字/盘缘/飞
         comboToastProgress: [0.9, 0, 0, 0],
         comboToastPoints: [120, 0, 0, 0],
       }) as typeof weak;
+    // `[WXG-T-1434]` 火星每第 3 枚改旋转 4 角星 polygon（Lv1/2/3/4 星数 = 2/4/6/12），偶数星叠暖白圆心；
+    // p=0.9 时 Lv3 扫光（p<0.65）与 Lv4 冲击波（p<0.55）已过窗，仅星芒/静态皇冠计 polygon。
     const t1 = toastSnap(1, 3);
     expect(deltaKind(t1, weak, 'rect'), 'Lv1 暖橡牌：底框 + 底缘高光条').toBe(2);
-    expect(deltaKind(t1, weak, 'polygon')).toBe(0);
-    expect(deltaKind(t1, weak, 'circle'), 'Lv1 火星 6 枚').toBe(6);
+    expect(deltaKind(t1, weak, 'polygon'), 'Lv1 4 角星屑 2 枚').toBe(2);
+    expect(deltaKind(t1, weak, 'circle'), 'Lv1 非星火星 4 + 暖白圆心 1').toBe(5);
     expect(deltaKind(t1, weak, 'text')).toBe(3);
     expect(textsOf(renderSnap(t1))).toContain('+120');
     const t2 = toastSnap(2, 6);
     expect(deltaKind(t2, weak, 'rect'), 'Lv2 古铜牌 1 底框').toBe(1);
-    expect(deltaKind(t2, weak, 'circle'), 'Lv2 四角铜锈钉 4 + 火星 10').toBe(14);
-    expect(deltaKind(t2, weak, 'polygon'), 'Lv2 无扫光/皇冠').toBe(0);
+    expect(deltaKind(t2, weak, 'circle'), 'Lv2 四角铜锈钉 4 + 火星圆 8').toBe(12);
+    expect(deltaKind(t2, weak, 'polygon'), 'Lv2 4 角星屑 4 枚').toBe(4);
     expect(deltaKind(t2, weak, 'text')).toBe(3);
     expect(textsOf(renderSnap(t2))).toContain('一气呵成 ×6');
     const t3 = toastSnap(3, 10);
     expect(deltaKind(t3, weak, 'rect'), 'Lv3 2 层光晕 + 底框 + 内压边').toBe(4);
-    expect(deltaKind(t3, weak, 'polygon'), 'Lv3 斜扫光 1 枚').toBe(1);
-    expect(deltaKind(t3, weak, 'circle'), 'Lv3 火星 18 枚').toBe(18);
+    expect(deltaKind(t3, weak, 'polygon'), 'Lv3 4 角星屑 6 枚').toBe(6);
+    expect(deltaKind(t3, weak, 'circle'), 'Lv3 火星圆 15 枚').toBe(15);
     expect(textsOf(renderSnap(t3))).toContain('行云流水 ×10');
     const t4 = toastSnap(4, 15);
     expect(deltaKind(t4, weak, 'rect'), 'Lv4 3 层光晕 + 底框 + 熔核内压').toBe(5);
-    expect(deltaKind(t4, weak, 'polygon'), 'Lv4 顶缘皇冠剪影 1 枚').toBe(1);
-    expect(deltaKind(t4, weak, 'circle'), 'Lv4 冲击波 1 + 火星 36').toBe(37);
+    expect(deltaKind(t4, weak, 'polygon'), 'Lv4 顶缘皇冠剪影 1 + 4 角星屑 12').toBe(13);
+    expect(deltaKind(t4, weak, 'circle'), 'Lv4 火星圆 30 枚').toBe(30);
     expect(textsOf(renderSnap(t4))).toContain('匠心入微 ×15');
 
     // reduceMotion：火星/扫光/冲击波全关停，牌面/光晕/皇冠静态保留，+N 仍在。

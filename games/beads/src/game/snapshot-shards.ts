@@ -73,6 +73,7 @@ export const PLAY_SHARD_FIELDS = [
     'onboarding', 'onboardingStep', 'hintRow', 'hintCol', 'guideSlot',
     // `[WXG-T-1428 · spec §3.1]` Layer A 强引导（真源 = FeedbackFx.tutorial 导演单实例 ⇒ play 片）。
     'tutorialScene', 'tutorialStep', 'tutorialHoleX', 'tutorialHoleY', 'tutorialHoleW', 'tutorialHoleH', 'tutorialPulse',
+    'tutorialAutoProgress', 'tutorialFireflyElapsedMs',
     // 契约内嵌的只读 tuning 引用（各片共用，投影 ⛔ 不重写，仅构造期注入）。
     'tuning',
 ] as const;

@@ -235,6 +235,11 @@ export interface Scene1TargetResult {
   row: number;
   col: number;
   colorIdx: number;
+  /** `[WXG-T-1434]` 目标连通簇包围盒（无命中时四字段置 -1）。 */
+  minRow: number;
+  maxRow: number;
+  minCol: number;
+  maxCol: number;
 }
 
 /** 场景 1 簇 BFS 模块级复写缓冲（`GRID_MAX_ROWS × GRID_MAX_COLS`）。 */
@@ -257,7 +262,10 @@ export function findScene1MisplacedCluster(
 ): boolean {
   const rows = grid.rows;
   const cols = grid.cols;
-  if (rows <= 0 || cols <= 0 || rows > GRID_MAX_ROWS || cols > GRID_MAX_COLS) return false;
+  if (rows <= 0 || cols <= 0 || rows > GRID_MAX_ROWS || cols > GRID_MAX_COLS) {
+    out.minRow = -1; out.maxRow = -1; out.minCol = -1; out.maxCol = -1;
+    return false;
+  }
   const total = rows * cols;
   _s1Visited.fill(0, 0, total);
   for (let i = 0; i < total; i++) {
@@ -269,11 +277,15 @@ export function findScene1MisplacedCluster(
     const bead = seed.beadColorIdx;
     if (bead <= 0 || bead === seed.colorIdx) continue;
     if (colorFilter > 0 && bead !== colorFilter) continue;
-    // 4-邻接同珠色错位格连通簇（visited 防重）。
+    // 4-邻接同珠色错位格连通簇（visited 防重）；BFS 同步写全簇包围盒（零堆分配）。
     let head = 0;
     let tail = 0;
     _s1Queue[tail++] = i;
     _s1Visited[i] = 1;
+    let compMinRow = r;
+    let compMaxRow = r;
+    let compMinCol = c;
+    let compMaxCol = c;
     while (head < tail) {
       const cur = _s1Queue[head++]!;
       const cr = (cur / cols) | 0;
@@ -288,6 +300,10 @@ export function findScene1MisplacedCluster(
         if (n && !n.void && n.state === 'filled' && n.beadColorIdx === bead && bead !== n.colorIdx) {
           _s1Visited[ni] = 1;
           _s1Queue[tail++] = ni;
+          if (nr < compMinRow) compMinRow = nr;
+          if (nr > compMaxRow) compMaxRow = nr;
+          if (nc < compMinCol) compMinCol = nc;
+          if (nc > compMaxCol) compMaxCol = nc;
         }
       }
       if (cr + 1 < rows) {
@@ -299,6 +315,10 @@ export function findScene1MisplacedCluster(
           if (n && !n.void && n.state === 'filled' && n.beadColorIdx === bead && bead !== n.colorIdx) {
             _s1Visited[ni] = 1;
             _s1Queue[tail++] = ni;
+            if (nr < compMinRow) compMinRow = nr;
+            if (nr > compMaxRow) compMaxRow = nr;
+            if (nc < compMinCol) compMinCol = nc;
+            if (nc > compMaxCol) compMaxCol = nc;
           }
         }
       }
@@ -311,6 +331,10 @@ export function findScene1MisplacedCluster(
           if (n && !n.void && n.state === 'filled' && n.beadColorIdx === bead && bead !== n.colorIdx) {
             _s1Visited[ni] = 1;
             _s1Queue[tail++] = ni;
+            if (nr < compMinRow) compMinRow = nr;
+            if (nr > compMaxRow) compMaxRow = nr;
+            if (nc < compMinCol) compMinCol = nc;
+            if (nc > compMaxCol) compMaxCol = nc;
           }
         }
       }
@@ -323,6 +347,10 @@ export function findScene1MisplacedCluster(
           if (n && !n.void && n.state === 'filled' && n.beadColorIdx === bead && bead !== n.colorIdx) {
             _s1Visited[ni] = 1;
             _s1Queue[tail++] = ni;
+            if (nr < compMinRow) compMinRow = nr;
+            if (nr > compMaxRow) compMaxRow = nr;
+            if (nc < compMinCol) compMinCol = nc;
+            if (nc > compMaxCol) compMaxCol = nc;
           }
         }
       }
@@ -331,13 +359,19 @@ export function findScene1MisplacedCluster(
       out.row = r;
       out.col = c;
       out.colorIdx = bead;
+      out.minRow = compMinRow;
+      out.maxRow = compMaxRow;
+      out.minCol = compMinCol;
+      out.maxCol = compMaxCol;
       return true;
     }
   }
+  out.minRow = -1; out.maxRow = -1; out.minCol = -1; out.maxCol = -1;
   return false;
 }
 
-/** 场景 1 步 6：找行主序首个「底色 = `colorIdx` 的空可填格」（刚腾出的同色空位）。 */
+/** 场景 1 步 6：找行主序首个「底色 = `colorIdx` 的空可填格」（刚腾出的同色空位），
+ * `[WXG-T-1434]` 并对该空洞做同色 4-邻接 BFS 写整片空位簇包围盒（零堆分配）。 */
 export function findScene1EmptyOfColor(
   grid: {
     readonly rows: number;
@@ -347,16 +381,105 @@ export function findScene1EmptyOfColor(
   colorIdx: number,
   out: Scene1TargetResult,
 ): boolean {
-  if (colorIdx <= 0) return false;
-  for (let r = 0; r < grid.rows; r++) {
-    for (let c = 0; c < grid.cols; c++) {
+  const rows = grid.rows;
+  const cols = grid.cols;
+  if (colorIdx <= 0 || rows <= 0 || cols <= 0 || rows > GRID_MAX_ROWS || cols > GRID_MAX_COLS) {
+    out.minRow = -1; out.maxRow = -1; out.minCol = -1; out.maxCol = -1;
+    return false;
+  }
+  const total = rows * cols;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
       const cell = grid.cell(r, c);
       if (!cell || cell.void || cell.state !== 'empty' || cell.colorIdx !== colorIdx) continue;
+      _s1Visited.fill(0, 0, total);
+      let head = 0;
+      let tail = 0;
+      const seed = r * cols + c;
+      _s1Queue[tail++] = seed;
+      _s1Visited[seed] = 1;
+      let compMinRow = r;
+      let compMaxRow = r;
+      let compMinCol = c;
+      let compMaxCol = c;
+      while (head < tail) {
+        const cur = _s1Queue[head++]!;
+        const cr = (cur / cols) | 0;
+        const cc = cur - cr * cols;
+        let ni = -1;
+        if (cr > 0) ni = cur - cols;
+        if (ni >= 0 && _s1Visited[ni] !== 1) {
+          const nr = (ni / cols) | 0;
+          const nc = ni - nr * cols;
+          const n = grid.cell(nr, nc);
+          if (n && !n.void && n.state === 'empty' && n.colorIdx === colorIdx) {
+            _s1Visited[ni] = 1;
+            _s1Queue[tail++] = ni;
+            if (nr < compMinRow) compMinRow = nr;
+            if (nr > compMaxRow) compMaxRow = nr;
+            if (nc < compMinCol) compMinCol = nc;
+            if (nc > compMaxCol) compMaxCol = nc;
+          }
+        }
+        if (cr + 1 < rows) {
+          ni = cur + cols;
+          if (_s1Visited[ni] !== 1) {
+            const nr = (ni / cols) | 0;
+            const nc = ni - nr * cols;
+            const n = grid.cell(nr, nc);
+            if (n && !n.void && n.state === 'empty' && n.colorIdx === colorIdx) {
+              _s1Visited[ni] = 1;
+              _s1Queue[tail++] = ni;
+              if (nr < compMinRow) compMinRow = nr;
+              if (nr > compMaxRow) compMaxRow = nr;
+              if (nc < compMinCol) compMinCol = nc;
+              if (nc > compMaxCol) compMaxCol = nc;
+            }
+          }
+        }
+        if (cc > 0) {
+          ni = cur - 1;
+          if (_s1Visited[ni] !== 1) {
+            const nr = (ni / cols) | 0;
+            const nc = ni - nr * cols;
+            const n = grid.cell(nr, nc);
+            if (n && !n.void && n.state === 'empty' && n.colorIdx === colorIdx) {
+              _s1Visited[ni] = 1;
+              _s1Queue[tail++] = ni;
+              if (nr < compMinRow) compMinRow = nr;
+              if (nr > compMaxRow) compMaxRow = nr;
+              if (nc < compMinCol) compMinCol = nc;
+              if (nc > compMaxCol) compMaxCol = nc;
+            }
+          }
+        }
+        if (cc + 1 < cols) {
+          ni = cur + 1;
+          if (_s1Visited[ni] !== 1) {
+            const nr = (ni / cols) | 0;
+            const nc = ni - nr * cols;
+            const n = grid.cell(nr, nc);
+            if (n && !n.void && n.state === 'empty' && n.colorIdx === colorIdx) {
+              _s1Visited[ni] = 1;
+              _s1Queue[tail++] = ni;
+              if (nr < compMinRow) compMinRow = nr;
+              if (nr > compMaxRow) compMaxRow = nr;
+              if (nc < compMinCol) compMinCol = nc;
+              if (nc > compMaxCol) compMaxCol = nc;
+            }
+          }
+        }
+      }
       out.row = r;
       out.col = c;
       out.colorIdx = colorIdx;
+      out.minRow = compMinRow;
+      out.maxRow = compMaxRow;
+      out.minCol = compMinCol;
+      out.maxCol = compMaxCol;
       return true;
     }
   }
+  out.minRow = -1; out.maxRow = -1; out.minCol = -1; out.maxCol = -1;
   return false;
 }
