@@ -167,6 +167,8 @@ function drawLevelEnterCurtain(builder: RenderModelBuilder, snap: BeadsSnapshot)
     const slide = curtainSlideFraction(snap.curtainProgress, snap.reduceMotion);
     const alpha = curtainOverlayAlpha(snap.curtainProgress, snap.reduceMotion);
     if (alpha <= 0) return;
+    // `[2026-12-25]` 卷帘进独立容器（排在引导遮罩/前景容器之后 ⇒ 仍压在最上层，保持「引导层在卷帘之下」）。
+    builder.beginContainer('levelCurtain');
     const halfW = DESIGN_W / 2;
     const fullH = builder.height;
     const offset = halfW * slide;
@@ -207,6 +209,7 @@ function drawLevelEnterCurtain(builder: RenderModelBuilder, snap: BeadsSnapshot)
         builder.circle(halfW - offset - 5, y, 5, { fill: beadFill });
         builder.circle(halfW + offset + 5, y, 5, { fill: beadFill });
     }
+    builder.endContainer();
 }
 // #endregion
 

@@ -46,6 +46,12 @@ export const HUD_BAND = { yMin: 1214, yMax: 1334 } as const;
 /** WeChat capsule avoidance zone (top-right). */
 export const CAPSULE_AVOID = { xMin: 560, xMax: 750, yMin: 1214, yMax: 1334 } as const;
 /**
+ * `[2026-12-25]` 引导遮罩右上「胶囊留空」区（设计 px）：微信胶囊本体宽约 190、右缘留白 19；
+ * 留空过 `CAPSULE_AVOID` 只覆盖 560..750，实测胶囊左缘会更靠左（≈541）⇒ 取右缘 230 宽（x ≥ 520）。
+ * `padBottom` = 留空底缘在胶囊底缘下方再放宽的余量（避免压到胶囊描边/半透底）。
+ */
+export const TUTORIAL_CAPSULE_CLEAR = { w: 230, padBottom: 6 } as const;
+/**
  * Bottom safe-area **fallback** (design px) — iOS Home Indicator **34 dp × 750/375 = 68**。
  * ⚠ v1.75：角色 = 接口无效时的兜底值，**不是下限**（真机一切以 `safeAreaBottom` 换算为准）。
  *

@@ -18137,3 +18137,11 @@ tick 18.1  引 3.5  空 16.4 ms
 - **边界**：不改 `STAMINA_START_COST` 等数值常量；不改 `progressive-unlock` 其它旗标；不改 legacy 默认关闭路径（本就恒扣）。
 - **交付与验收**：`stamina-economy.ts` 判定改恒真；`progressive-transition-coordinator.ts` 去掉 progressive-only 分支；同步 `meta-state.ts` / `menu-start-coordinator.ts` / `play-wiring.ts` 注释与 spec §2.6-5/验收 7 覆盖注；单测：`progressive-unlock.test.ts` 全关 true、`progressive-ui-and-shell.test.ts` 新档 L01 开局扣 1 心 + 暂停回菜单 `viewData.stamina` 已扣、茶歇 3→5→扣 1→4；`pnpm run verify` 29/29 全绿（金样 0 漂移）。
 - **知识沉淀统计**：`kb:sync --task=WXG-T-1432` → 活跃条目 269（本次新补号 0）、归档条目 0、`nextId: 273`、写入无（工作树与产物一致）。
+
+## WXG-T-1433
+
+- **状态**：✅ 完成（2026-12-25）
+- **目标与范围**：用户真机反馈两点：① 引导遮罩须盖住游戏中所有元素，只留右上微信胶囊；② 提示框要有明显箭头指向引导目标。根因：遮罩原发在 `play-page` 默认层（Cocos 中默认层序 = Graphics < BlitLayerUI < Labels），真机 HUD 文字/位图腿浮在遮罩之上；且遮罩压在真机半透明胶囊下把胶囊压暗。令：`drawTutorialSpotlight` 拆入 `tutorialMask`（遮罩 + 挖洞框）与 `tutorialHud`（气泡位图 + 箭头 + 文案 + 跳过）两个独立容器（容器子树恒在默认五通道之上）；`snap.capsuleBottom > 0` 时按 `TUTORIAL_CAPSULE_CLEAR`（右缘 230 宽、底缘下扩 6）在遮罩右上角留空胶囊区；气泡与挖洞之间改 `GAP=38` 并绘金轴 + 暗边三角头粗箭头指向洞框中心；`drawLevelEnterCurtain` 同步入 `levelCurtain` 容器保持卷帘最上。
+- **边界**：不改遮罩 α / 挖洞几何 / 冻结常量；不改文案与步骤时序；不改选关/主菜单。
+- **交付与验收**：`tutorial-spotlight.ts` 双容器 + `emitMaskRect` 胶囊留空裁切 + 粗箭头；`play-page.ts` 卷帘入容器；`layout.ts` 新增 `TUTORIAL_CAPSULE_CLEAR`；`tutorial-director.test.ts` 新增容器闭合 / 胶囊留空（胶囊区不覆盖、顶部左侧与盘面覆盖）/ 箭头三角落位 3 条用例；harness 实拍：整屏遮罩含顶栏，气泡下方金箭头直指选豆按钮；`verify` 29/29 全绿（金样 0 漂移，引导/卷帘不进静态金样）。
+- **知识沉淀统计**：`kb:sync --task=WXG-T-1433` → 活跃条目 269（本次新补号 0）、归档条目 0、`nextId: 273`、写入无（工作树与产物一致）。

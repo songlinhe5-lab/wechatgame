@@ -43,7 +43,7 @@
   2. **Scene 3（首次托盘快满 → 首次限免扩槽）**：`run-flow-ops.ts` 新增首次限免门——`!trayExpandFirstFreeUsed` 时**无论是否挂着激励广告位，均强制直显「首次限免」并跳过广告直触扩槽**；扩槽抽屉完成后写入 `trayExpandFirstFreeUsed=true` / `tutorialTrayExpandDone=true` 并恢复计时。
   3. **Scene 4（首次卡关前拦截 → 道具落地后再扣次）**：在 `stuck` / 卡关提示前拦截 → 冻表 → 仅选 `castable === true` 道具（托盘有珠且盘面有同色空洞优先 `trayRestore`，否则 `randomRestore` / `windowRestore`）→ 玩家点击后保持冻表播放归位动效 → **效果落地提交后再执行扣减次数**（默认消耗账号首用免费 1 次）与 `tutorialPowerupDone=true` → 恢复计时。
   4. **Scene 4B（条件可选 · 首次告急定格沙漏）**：首次 `remaining <= 15` 且持有沙漏库存、本局未触发过强引导时，冻表 1 步挖洞指引定格沙漏；点击开启冻结后写 `tutorialHourglassDone=true` 并恢复操作。
-- **视图层 `view/tutorial-spotlight.ts`**：4 矩形零分配遮罩（`α = 0.58`）+ 挖洞框（暗区连点 ≥2 次脉冲高亮）+ `play_hint_bubble_9s`（字号 `≥28px`，底区自动翻框上方）+ `reduceMotion` 静态帧。
+- **视图层 `view/tutorial-spotlight.ts`**：4 矩形零分配遮罩（`α = 0.58`）+ 挖洞框（暗区连点 ≥2 次脉冲高亮）+ `play_hint_bubble_9s`（字号 `≥28px`，底区自动翻框上方）+ `reduceMotion` 静态帧。**（2026-12-25 用户真机令覆盖）**：遮罩/前景改走 `tutorialMask` / `tutorialHud` 两个独立容器（Cocos 容器子树恒在默认 Graphics/BlitLayerUI/Labels 之上 ⇒ 真正盖住 HUD 文字/位图）；真机 `capsuleBottom > 0` 时遮罩在右上角按 `TUTORIAL_CAPSULE_CLEAR` 留空胶囊区（不压暗胶囊）；气泡朝向挖洞一侧加粗箭头（金轴 + 暗边三角头）直指目标；进关卷帘同步入 `levelCurtain` 容器保持最上层。
 
 ### 3.2 Layer B · 常驻正反馈（零遮罩、永不冻表）
 - **Scene 5（每次触发加时强化）**：飞钟 `+Xs` 触钟瞬间触发 `timerBounceScale` + 暖金外晕 + 数字暖金高亮 `450ms` + 时钟下方紧凑轻标（`心流奖励 +Xs` / `连击加时 +Xs`，停 `1100ms`）；`1200ms` 内连发原地合并累加（`+5s → +10s`），不上下堆叠。

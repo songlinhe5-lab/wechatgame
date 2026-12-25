@@ -8,7 +8,7 @@
  * 纪律（K-152 / K-051）：断言按系统规则与不变量写，⛔ 把本版夹具快照当不变量。
  */
 import { describe, expect, it } from 'vitest';
-import { RenderModelBuilder, type RectCommand, type TextCommand } from '@wxgame/framework';
+import { RenderModelBuilder, polygonVertices, type PolygonCommand, type RectCommand, type TextCommand } from '@wxgame/framework';
 import { DEFAULT_TUNING } from '../src/config/tuning.js';
 import { DESIGN_H, DESIGN_W } from '../src/config/tuning/layout.js';
 import { pausePanelLayout } from '../src/systems/pause-panel.js';
@@ -20,8 +20,8 @@ import { createSnapshot, type BeadsSnapshot } from '../src/game/state.js';
 import { applyMisplacedToGrid } from '../src/game/misplaced-assembler.js';
 import { findScene1EmptyOfColor, findScene1MisplacedCluster, type Scene1TargetResult } from '../src/systems/onboarding.js';
 import { NO_TUTORIAL_FLAGS, TUTORIAL_SCENE1_STEP, TUTORIAL_SKIP_RECT, TutorialDirector, tutorialSkipCenterY, type TutorialFlagKey, type TutorialFlags, type TutorialRunHost, type TutorialTriggerConditions } from '../src/systems/tutorial-director.js';
-import { drawTutorialSpotlight } from '../src/view/tutorial-spotlight.js';
-import { DEFAULT_PALETTE } from '../src/view/palette.js';
+import { drawTutorialSpotlight, TUTORIAL_MASK_ALPHA } from '../src/view/tutorial-spotlight.js';
+import { DEFAULT_PALETTE, withAlpha } from '../src/view/palette.js';
 import { createBeadsHarness, simpleTestLevel } from './helpers.js';
 import type { TutorialDirector as Director } from '../src/systems/tutorial-director.js';
 
@@ -455,6 +455,66 @@ describe('WXG-T-1428 · T-Fix-01 y-up 几何契约', () => {
     const rects = b.end().commands.filter((c): c is RectCommand => c.kind === 'rect');
     expect(rects.some((r) => r.x === 0 && r.w === 750 && Math.abs(r.y + r.h - fullH) < 1e-6 && r.h > 100),
       '顶部遮罩应补到实际画布高').toBe(true);
+  });
+
+  it('[2026-12-25] 遮罩/前景走独立容器（真机压住默认 Labels/Blit 通道，HUD 文字与位图不再浮在遮罩上）', () => {
+    const snap = {
+      ...createSnapshot(DEFAULT_TUNING), tutorialScene: 'scene1_opening', tutorialStep: TUTORIAL_SCENE1_STEP.LOCATE_HINT,
+      tutorialHoleX: 300, tutorialHoleY: 400, tutorialHoleW: 100, tutorialHoleH: 100, tutorialPulse: 0,
+    } as BeadsSnapshot;
+    const b = new RenderModelBuilder(750, DESIGN_H);
+    b.begin();
+    drawTutorialSpotlight(b, snap, DEFAULT_PALETTE);
+    const cmds = b.end().commands;
+    const ids = cmds
+      .filter((c) => c.kind === 'container')
+      .map((c) => (c as unknown as { id: string }).id);
+    expect(ids).toEqual(['tutorialMask', 'tutorialHud']);
+    // 容器必须成对闭合。
+    const ends = cmds.filter((c) => c.kind === 'containerEnd').length;
+    expect(ends).toBe(ids.length);
+  });
+
+  it('[2026-12-25] 真机胶囊留空：遮罩铺满全屏但在右上胶囊区开洞（不再压暗胶囊）', () => {
+    const fullH = 1692; const capsuleBottom = 160;
+    const snap = {
+      ...createSnapshot(DEFAULT_TUNING), hudDy: 100, safeTop: 96, capsuleBottom,
+      tutorialScene: 'scene1_opening', tutorialStep: TUTORIAL_SCENE1_STEP.LOCATE_HINT,
+      tutorialHoleX: 20, tutorialHoleY: 466, tutorialHoleW: 88, tutorialHoleH: 88, tutorialPulse: 0,
+    } as BeadsSnapshot;
+    const b = new RenderModelBuilder(750, fullH);
+    b.begin();
+    drawTutorialSpotlight(b, snap, DEFAULT_PALETTE);
+    const maskFill = withAlpha(DEFAULT_PALETTE.shadowInk, TUTORIAL_MASK_ALPHA);
+    const masks = b.end().commands.filter((c): c is RectCommand => c.kind === 'rect' && c.fill === maskFill);
+    const covers = (x: number, y: number): boolean =>
+      masks.some((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
+    // 胶囊区（右上角）留空；顶部左侧与盘面仍完整压暗。
+    expect(covers(650, fullH - 40), '胶囊区不得被遮罩覆盖').toBe(false);
+    expect(covers(100, fullH - 40), '顶部左侧仍须被遮罩覆盖').toBe(true);
+    expect(covers(375, fullH - 300), '盘面中部仍须被遮罩覆盖').toBe(true);
+  });
+
+  it('[2026-12-25] 提示泡带明显箭头指向挖洞目标（箭头三角落在气泡与洞框之间）', () => {
+    const snap = {
+      ...createSnapshot(DEFAULT_TUNING), tutorialScene: 'scene1_opening', tutorialStep: TUTORIAL_SCENE1_STEP.LOCATE_HINT,
+      tutorialHoleX: 300, tutorialHoleY: 400, tutorialHoleW: 100, tutorialHoleH: 100, tutorialPulse: 0,
+    } as BeadsSnapshot;
+    const b = new RenderModelBuilder(750, DESIGN_H);
+    b.begin();
+    drawTutorialSpotlight(b, snap, DEFAULT_PALETTE);
+    const model = b.end();
+    const tris = model.commands.filter((c): c is PolygonCommand => c.kind === 'polygon' && c.count === 3);
+    expect(tris.length).toBeGreaterThanOrEqual(1);
+    // 气泡在洞框上方（holeCenterY=450 < 0.45×1334）⇒ 箭头向下：顶点最小 y（尖端）须落在洞框顶缘(506)与气泡底缘之间。
+    const v = polygonVertices(model, tris[0]!);
+    let minY = Infinity; let apexX = 0;
+    for (let k = 0; k < v.length; k += 2) {
+      if (v[k + 1]! < minY) { minY = v[k + 1]!; apexX = v[k]!; }
+    }
+    expect(minY).toBeGreaterThan(400 + 100 + 6); // 不压进挖洞框
+    expect(minY).toBeLessThan(400 + 100 + 6 + 38); // 高于气泡底缘
+    expect(Math.abs(apexX - 350)).toBeLessThan(1e-6); // 对准挖洞中心
   });
 
   it('[2026-12-25] 高屏跳过钮绘制位置随 hudDy 上移（文本中心 = 齿轮同高）', () => {
