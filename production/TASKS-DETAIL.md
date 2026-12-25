@@ -15,6 +15,15 @@
 
 ---
 
+## WXG-T-1440
+
+**beads·关卡详情信息行合并、提示前缀与匠人订单移至三星下** · 负责：Antigravity（工具轨） · 状态：✅ **完成（2026-12-26）**
+
+- **合并信息行**：难度 + 色数 + 豆数 + 时长合并单行（`难度：简单 · 4色·221豆·约2分钟`），`UI_FONT.cell` 全墨 `plateTitleInk`，`infoRise = 40`（`infoCy = 360`）。
+- **提示前缀**：最底教学提示行前置「提示：」（若已含则不重复），`tipRise = 11`（`tipCy = 331`）。
+- **匠人订单位置**：胶囊由原玻璃橱窗圆台底（`showcaseY + 193`）移至三颗星正下方（`showcaseY + 76`，`y = 379..413`），彻底消除压圆台/字难辨问题。
+- **验证**：`artisan-orders` / `meta-level-detail` / `level-detail-showcase` / `detail-pause-assist`（71/71 绿）、`tsc --noEmit` 0 错误、`sync-framework-to-cocos.mjs --check` 通过。
+
 ## WXG-T-1439
 
 **beads·主界面 7 侧边按钮按开启顺序左右交替排列** · 负责：Antigravity（工具轨） · 状态：✅ **完成（2026-12-26）**

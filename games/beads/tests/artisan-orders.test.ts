@@ -517,7 +517,7 @@ describe('[WXG-T-1231] Scenario 5 · 详情木牌胶囊（零热区 / 防重叠 
     expect(shell.tapMeta(x, y)).toBe(true);
     for (let i = 0; i < 40; i += 1) shell.update(1 / 60);
     const band = levelDetailBand();
-    const orderCy = band.showcaseY + 193;
+    const orderCy = band.showcaseY + 76;
     const cmds = renderShell(shell);
     // 期望文案走生产派单原语（同 shell 投影口径：fillableTotal = difficultyOf().n）。
     const l9 = LEVELS[8]!;
@@ -527,11 +527,11 @@ describe('[WXG-T-1231] Scenario 5 · 详情木牌胶囊（零热区 / 防重叠 
     expect(texts[0]!.text).toBe(`匠人订单 · ${l9Order.title}（${l9Order.desc}）`);
     const capsule = cmds.filter((c) => c.kind === 'rect' && c.w === 396 && c.h === 34);
     expect(capsule.length, '胶囊恰一条（396×34 静息几何）').toBe(1);
-    expect(capsule[0]!.y, '胶囊中线 = showcaseY + 193（净空带正中）').toBe(orderCy - 17);
+    expect(capsule[0]!.y, '胶囊中线 = showcaseY + 76（三颗星正下方）').toBe(orderCy - 17);
     expect(capsule[0]!.fill, '未达成 = 暖木底（withAlpha(woodEdge, 0.16)）').toBe('rgba(94,59,30,0.16)');
-    // 防重叠：胶囊在星行顶缘（starsTop）与珠面底缘（trayY）之间的净空带，上下各 ≥13；横向半宽 198 ≤ 211。
-    expect(capsule[0]!.y! - band.starsTop, '距星行顶缘净空 ≥13').toBeGreaterThanOrEqual(13);
-    expect(band.trayY - (capsule[0]!.y! + 34), '距珠面底缘（托盘线）净空 ≥13').toBeGreaterThanOrEqual(13);
+    // 防重叠：胶囊位于三颗星底缘（starsTop - 60）与合并信息行顶缘（infoCy + 11）之间。
+    expect((band.starsTop - 60) - (capsule[0]!.y! + 34), '距星行底缘净空 ≥4').toBeGreaterThanOrEqual(4);
+    expect(capsule[0]!.y! - (band.infoCy + 11), '距合并信息行顶缘净空 ≥7').toBeGreaterThanOrEqual(7);
     expect(Math.abs(capsule[0]!.x! + 198 - band.cx), '水平居中于橱窗轴').toBeLessThanOrEqual(0.5);
 
     // 已达成（预置徽记 l9）⇒ 烫金双态 + 徽记文案

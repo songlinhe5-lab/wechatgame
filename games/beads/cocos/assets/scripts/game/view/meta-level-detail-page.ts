@@ -162,28 +162,13 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
         );
     }
 
-    // `[WXG-T-1344]` 第二行难度信息（`band.infoCy`，严格居中于 band.cx）：色数档由 shell 投影
-    // `detailTierLabel`（缺省不画，⛔ 视图自查关表）。信息带第一视觉重心 = `detailDifficulty`（bold 28）
-    // + 全墨 `plateTitleInk`（用户令「突出难度」）。
-    if (data.detailTierLabel) {
-        builder.text(frameX(geo, band.cx), frameY(geo, band.infoCy), `难度：${data.detailTierLabel}`, {
-            fill: palette.plateTitleInk,
-            font: frameFont(geo, UI_FONT.detailDifficulty),
-            align: 'center',
-            baseline: 'middle',
-        });
-    }
-
-    // `[WXG-T-1231]` 匠人订单胶囊（只读、**零热区**）：仅当该关已 3★（shell 投影
-    // `detailArtisanOrder`）时画；未满 3★ / 关闭详情恒 undefined ⇒ 零图元、金样本零漂移。
-    // 几何：`orderCy = showcaseY + 193` 落在星行顶缘（`showcaseY + 158`）与珠面底缘 `trayY`（`+223`）
-    // 之间的净空带（上下各 ≥13px）；宽 396（半宽 198 ≤ 211 玻璃橱窗内腔）、高 34、圆角 17，
-    // 全量 `frame*` 换算（K-186：缩放帧不得漏裸常量）。烫金 = 已达成 / 暖木 = 未达成。
+    // `[2026-12-26]` 匠人订单胶囊移到三颗星正下方（`orderCy = showcaseY + 76 = 396`，高 34 ⇒ 379..413，
+    // 彻底离开玻璃橱窗圆台底边；未满 3★ / 关闭详情恒 undefined ⇒ 零图元）。
     const order = data.detailArtisanOrder;
     if (order !== undefined) {
         const orderW = 396;
         const orderH = 34;
-        const orderCy = band.showcaseY + 193;
+        const orderCy = band.showcaseY + 76;
         const completed = order.completed === true;
         const ox = frameX(geo, band.cx - orderW / 2);
         const oy = frameY(geo, orderCy - orderH / 2);
@@ -203,28 +188,28 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
         });
     }
 
-    // `[WXG-T-1344]` 第三行其它信息（`band.captionCy`，严格居中于 band.cx）：精简为紧凑单串
-    // `N色·M豆·约X分钟`（去空格），font 22 + 弱化墨 `plateTitleInk × LEVEL_DETAIL_TEXT_ALPHA.caption`；
-    // 色豆字段缺省 ⇒ 只显 `约X分钟`（shell 投影，⛔ 视图自查关表 / 不读 largeText）。
-    // ⛔ 改本串须同批改 `detail-pause-assist` 越框门内的构造串。
+    // `[2026-12-26]` 合并信息行（`band.infoCy = 360`）：难度 + 色 + 豆 + 时间合并成同一行，
+    // 明确属于同组关卡规格信息；字段缺省时优雅退化，不画空分隔符。
     const minutes = Math.max(1, Math.round(level.time / 60));
     const timeText = `约${minutes}分钟`;
-    const caption =
+    const baseInfo =
         data.detailColorCount !== undefined && data.detailBeadCount !== undefined
             ? `${data.detailColorCount}色·${data.detailBeadCount}豆·${timeText}`
             : timeText;
-    builder.text(frameX(geo, band.cx), frameY(geo, band.captionCy), caption, {
-        fill: withAlpha(palette.plateTitleInk, LEVEL_DETAIL_TEXT_ALPHA.caption),
+    const mergedInfo = data.detailTierLabel
+        ? `难度：${data.detailTierLabel} · ${baseInfo}`
+        : baseInfo;
+    builder.text(frameX(geo, band.cx), frameY(geo, band.infoCy), mergedInfo, {
+        fill: palette.plateTitleInk,
         font: frameFont(geo, UI_FONT.cell),
         align: 'center',
         baseline: 'middle',
     });
 
-    // `[WXG-T-1344]` 第四行（最底）随机教学提示（`band.tipCy`，严格居中于 band.cx）：shell 每次开详情
-    // 用 `services.rng` 抽 `LEVEL_DETAIL_TIPS` 一行投影到 `detailTip`（视图只读）；18px + 最弱墨
-    // `plateTitleInk × LEVEL_DETAIL_TEXT_ALPHA.tip`，⛔ 缺省不画。
+    // `[2026-12-26]` 最底教学提示行（`band.tipCy = 331`）：前置「提示：」明确是提示内容。
     if (data.detailTip) {
-        builder.text(frameX(geo, band.cx), frameY(geo, band.tipCy), data.detailTip, {
+        const tipText = data.detailTip.startsWith('提示：') ? data.detailTip : `提示：${data.detailTip}`;
+        builder.text(frameX(geo, band.cx), frameY(geo, band.tipCy), tipText, {
             fill: withAlpha(palette.plateTitleInk, LEVEL_DETAIL_TEXT_ALPHA.tip),
             font: frameFont(geo, UI_FONT.detailHint),
             align: 'center',
