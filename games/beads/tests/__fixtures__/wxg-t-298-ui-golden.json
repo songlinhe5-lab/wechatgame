@@ -4,7 +4,7 @@
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "7a4759fdb · 工作树（WXG-T-298）",
+  "capturedFrom": "de0dfbe47 · 公告钮上提右上角圆钮与初始化放行选关",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -41,7 +41,7 @@
         "polygon": 684,
         "unclip": 1
       },
-      "sha": "eba62337efc691b2f050856d5bd7894d7a8986fe7c10cfa331816cb03537b1f8",
+      "sha": "8e621b3f322a28f407b0983801c898cab97f1b2b95900caea5488d1e4c60cfc2",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -68,7 +68,7 @@
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "d40986d0aea9d2a46947a5ff33cd302d7244742be6bc04b7d5784f06cee41f2c",
+      "sha": "2fcd5c55334b53ba36d7969373ceed2157e3a281d6c1128bc6f00a0012b60a8f",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -95,7 +95,7 @@
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "a939d2a8e93613c85a81420be641e0e80d527de6a5de010ad59c6ea9da41b2b3",
+      "sha": "4a4842b1727e3234a7a8595dc76684ad63da6142347d1386b8f0e2438efa28a5",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -120,7 +120,7 @@
         "container": 2,
         "containerEnd": 2
       },
-      "sha": "84d72f7477b688bb8dcbc4ea98fc8849e73cc29f76a4519d5b175b40c7212a8b",
+      "sha": "79bd9c934a17b55ff0ac7d0643df8981363afeb2dc352608b31201a5bca06a98",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -145,7 +145,7 @@
         "container": 2,
         "containerEnd": 2
       },
-      "sha": "1bddcbe2465d2d9bf71bcd578c482ffee979f14ec0ace9472d0681a19f912852",
+      "sha": "238c870ab02ed5519428842ab2958706e974e214d2188b2156a39b0278e90ccb",
       "background": "#F1E8D8",
       "transform": null
     },

@@ -73,9 +73,7 @@ function drawResourceBar(
  * - **右中 装扮馆**（`[WXG-T-365]` 提案 P4-甲：原公告预留位升格）= 与上两颗同构同函数腿
  *   （白圆底 + 按下纹 + 40² 图标）；图标暂以该位原有喇叭顶替 ⇒ `[待 UI 设计]`，⛔ 新画法。
  *   热区已注册（`menuLayoutAnchored` 的 `open-skins`）⇒ 公告语义位被占用属本裁定的已知代价。
- * - **右上 公告**（`[主界面边侧重排 v3]` 用户 2026-12-25 真机首启裁定）= 右上角第一行，
- *   与左上设置钮同款圆底（`btnCircle`）+ 图标配置（`MENU_TOPBAR_ICON_D` + `iconSound` 喇叭）；
- *   可见性闸门 = `data.announcementsVisible`（隐藏态零绘制命令）。
+ * - **右上 公告** = 右上角第一行，与左上设置同款圆底 + `iconSound` 喇叭图标（`announcementsVisible` 闸门）。
  *
  * ⚠ 圆钮无文字 ⇒ 不走 {@link drawButton}（那个是给矩形纸钮用的）。
  * `[WXG-T-280]` 位图腿：`btnCircle` 就绪 ⇒ 底面 blit；`iconSettings` 就绪 ⇒
@@ -115,10 +113,7 @@ function drawTopbar(
     } else {
         drawGear(builder, cxc, scy, palette);
     }
-    // ── 公告入口（右列第 1 顺位 · 右上角；`announcementsVisible` 闸门 ⇒ 隐藏态零绘制命令）──
-    // `[主界面边侧重排 v3]` 用户令「初始只有设置和公告钮 ⇒ 公告放右上角，与设置同款圆钮」：
-    // 底圆 / 按下纹 / 按下位移与设置钮同构（`btnCircle` + `MENU_TOPBAR_ICON_D` 图标配置），
-    // 图标 = `iconSound`（扩音喇叭，切图规格 B2 公告语义）。
+    // ── 公告入口（右列第 1 顺位 · 右上角；与设置同款圆底 + `iconSound` 喇叭；隐藏态零绘制命令）──
     if (data.announcementsVisible === true) {
         const anx = MENU_TOPBAR_X.announcements + TOUCH_MIN / 2;
         const annPressed = isPressed(data, 'open-announcements');
@@ -790,8 +785,7 @@ export function drawMenuAnchored(
                 });
         }
     }
-    // `[主界面边侧重排 v3]` 公告钮已上提顶栏右上角（绘制并入 `drawTopbar`：设置同款圆钮 + 喇叭图标），
-    // ⛔ 此处不再画侧钮族厚木切图。
+    // `[主界面边侧重排 v3]` 公告钮已上提顶栏右上角（绘制并入 `drawTopbar`），此处不再画侧钮厚木切图。
     // `[WXG-T-432]` 好友榜入口原为 CTA 左侧纸钮（T1 纸面 + 文字），`WXG-T-487` 上提为顶栏圆钮，
     // 绘制已并入 `drawTopbar`（第四枚），此处不再画左下文字钮。
     // `[WXG-T-497]` 版本号已迁设置页脚（`settings-content::drawSettingsAbout`）⇒ 本页不再画，

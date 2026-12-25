@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "5554e883cd822805b1da313fe2528134fb1762aeb9bfae0a2630216f939fcd21",
+      "sha256": "7854d10fca5337f5abef362d398a1a43221ac844af4fd322574111758955c216",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 697240 18115 normal",
+          "summary": "1 production/TASKS-DETAIL.md 697320 18115 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "5f087707e5243f52b413af3c23285876d3e3358400f1355f8e981c22b4ed5da3",
+      "sha256": "7acafc46bc26bd58fc9849529baf1d4d82c8975f207626c9ec75d86bc9461cb6",
       "tier": "normal",
       "sections": [
         {
@@ -1152,7 +1152,7 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/ux/CHANGELOG-ux-spec.md` — 101 行 / 29775 tok",
+          "anchor": "§`games/beads/design/ux/CHANGELOG-ux-spec.md` — 101 行 / 29799 tok",
           "level": 2,
           "startLine": 116,
           "endLine": 119,
@@ -1168,7 +1168,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 18115 行 / 697240 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 18115 行 / 697320 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -15286,17 +15286,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 114983,
-      "lines": 645,
-      "sha256": "a1431d22d177df452cae4ee807d2821735c643112eaf85035e1a520d00903b65",
+      "tokens": 115530,
+      "lines": 647,
+      "sha256": "994f480e924b705ae94039035c8757988e6749dc5373e7a680e21ec63ffe80e4",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 646,
-          "tokens": 114964,
+          "endLine": 648,
+          "tokens": 115511,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15466,8 +15466,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 642,
-          "tokens": 109192,
+          "endLine": 644,
+          "tokens": 109739,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15478,8 +15478,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 643,
-          "endLine": 646,
+          "startLine": 645,
+          "endLine": 648,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -47160,9 +47160,9 @@
     },
     {
       "path": "games/beads/design/ux/CHANGELOG-ux-spec.md",
-      "tokens": 29775,
+      "tokens": 29799,
       "lines": 101,
-      "sha256": "165c14dc355636a00a804308fff6fe5af5434bc991b9c05d17d6a63bb76f6abc",
+      "sha256": "8b2010a6f45a49d6226638bf867f1703129429a0f62299ca490b2190ff27aa81",
       "tier": "normal",
       "sections": [
         {
@@ -47170,7 +47170,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 102,
-          "tokens": 29755,
+          "tokens": 29779,
           "summary": "本件 = design/ux/ux-spec.md 的历史留档外移件（WXG-T-615 文档批 · 2026-11-1",
           "keywords": [
             "CHANGELOG",
@@ -47186,7 +47186,7 @@
           "level": 2,
           "startLine": 7,
           "endLine": 10,
-          "tokens": 9236,
+          "tokens": 9249,
           "summary": "· 前版 v1.44 · 任务号 WXG-T-514（v1.44 = 结算外框木纹环 + 立体按钮 + 信息/星星加强（",
           "keywords": [
             "WXG",
@@ -47200,7 +47200,7 @@
           "level": 2,
           "startLine": 11,
           "endLine": 102,
-          "tokens": 20323,
+          "tokens": 20335,
           "summary": "变更记录 · v1.21（2026-10-07 · WXG-T-269-S6 · 子单 T-4）：§4 BOOT 两行回",
           "keywords": [
             "§4",
@@ -84259,9 +84259,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 697240,
+      "tokens": 697320,
       "lines": 18115,
-      "sha256": "14eab9981a64805082142302a8e4d5a70b3763bfb4b36ab188dd21d7870f91aa",
+      "sha256": "4a4fad88d6f51ca5c6468a2c39e301d8596718c36d3d457139cee040e6c328b7",
       "tier": "normal",
       "sections": [
         {
@@ -84269,7 +84269,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 18116,
-          "tokens": 697223,
+          "tokens": 697304,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -106746,7 +106746,7 @@
           "level": 2,
           "startLine": 18109,
           "endLine": 18116,
-          "tokens": 358,
+          "tokens": 439,
           "summary": "状态：✅ 完成（2026-12-25）",
           "keywords": [
             "WXG"

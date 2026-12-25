@@ -113,11 +113,11 @@
 §knowledge/ — 工作室知识库…=1+387 · §1 读取协议（开发前期）=7+10 · §2 写入协议（任务收尾）=17+32 · §3 文件分工=49+10 · §4 维护=59+12 · §5 生命周期（访问记账 → 归档 → …=71+41 · §6 活跃条目（自动生成）=112+276
 > 本表只列 7 / 11 节：其余 4 节 → ctx/index.json（按 path 取 `sections[].anchor` / `startLine`，勿整读）。
 
-## `games/beads/design/ux/CHANGELOG-ux-spec.md` — 101 行 / 29775 tok
+## `games/beads/design/ux/CHANGELOG-ux-spec.md` — 101 行 / 29799 tok
 
 §UX 规格变更记录与版本链（CHANG…=1+102 · §版本链（头注外移 · 逐字）=7+4 · §变更记录（文末外移 · 逐字）=11+92
 
-## `production/TASKS-DETAIL.md` — 18115 行 / 697240 tok
+## `production/TASKS-DETAIL.md` — 18115 行 / 697320 tok
 
 §WXG 任务台账 · 详情（标题制正文…=1+18116 · §WXG-T-1418=18015+8 · §WXG-T-1419=18023+7 · §WXG-T-1420=18030+7 · §WXG-T-1421=18037+7 · §WXG-T-1422=18044+7 · §WXG-T-1423=18051+8 · §WXG-T-1425=18059+6 · §WXG-T-1424=18065+20 · §WXG-T-1426=18085+8 · §WXG-T-1427=18093+8 · §WXG-T-1428=18101+8 · §WXG-T-1429=18109+8
 > 本表只列 13 / 1648 节：其余 1635 节 → ctx/index.json（按 path 取 `sections[].anchor` / `startLine`，勿整读）。
