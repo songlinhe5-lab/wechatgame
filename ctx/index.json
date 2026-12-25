@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "cfc029354a90f7d0e0b2a94673ab1ab99035d96958234174f51abc163db1fe36",
+      "sha256": "fd0aafb649b6374296ec441e274588f085120fc658d3e95d8ef7fe68c0c9d06f",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 699085 18147 normal",
+          "summary": "1 production/TASKS-DETAIL.md 699620 18154 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "4b7af3b6c031d2914f8f846e1739dad7cfbffb9d77b211f9e9bed128ee56c5e2",
+      "sha256": "2dd7393fae5d1deb4d0587293405c1b4d2d6a73e07774f3d56a64eb4dacd7f4c",
       "tier": "normal",
       "sections": [
         {
@@ -849,12 +849,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 705 行 / 222850 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 706 行 / 223065 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+706 · §待排（backlog，无号，立项时领取…=676+31",
+          "summary": "§WXG 任务台账（SSOT）=1+707 · §待排（backlog，无号，立项时领取…=677+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 18147 行 / 699085 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 18154 行 / 699620 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18148 · §WXG-T-1422=18044+7 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18155 · §WXG-T-1423=18051+8 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84259,17 +84259,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 699085,
-      "lines": 18147,
-      "sha256": "2465e8f076d6ac554f9a199b51764e2bae304c466480236d28af9777fc3b31a1",
+      "tokens": 699620,
+      "lines": 18154,
+      "sha256": "f06538b255032492fe16d4625783c7c23e3e1adab1c9c478f7d1b729e3e9d869",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18148,
-          "tokens": 699068,
+          "endLine": 18155,
+          "tokens": 699604,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -106795,22 +106795,36 @@
           "keywords": [
             "WXG"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1434",
+          "level": 2,
+          "startLine": 18149,
+          "endLine": 18155,
+          "tokens": 532,
+          "summary": "状态：🔄 规划就绪（2026-12-25 · Antigravity/Neon 规划轨，待执行端 IDE 施工）",
+          "keywords": [
+            "WXG",
+            "Antigravity",
+            "Neon",
+            "IDE"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 222850,
-      "lines": 705,
-      "sha256": "ae0b7f02e569d7a9e526dcceed982207cd098062728b189f7131c2e0bb9063f5",
+      "tokens": 223065,
+      "lines": 706,
+      "sha256": "cdb89760f41e38a5c27aaf601cd0b4cbeacc6eb98f104c0e1b2b8606656907ef",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 706,
-          "tokens": 222841,
+          "endLine": 707,
+          "tokens": 223057,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -106823,8 +106837,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 676,
-          "endLine": 706,
+          "startLine": 677,
+          "endLine": 707,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -144941,6 +144955,478 @@
           "startLine": 63,
           "endLine": 129,
           "tokens": 3078,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-hint-v3-visual-parity/checklist.md",
+      "tokens": 879,
+      "lines": 33,
+      "sha256": "b24303816c9cff5bbd97686ba7497a961be682a627b7b47468443a29dd30c4a8",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: 《拼豆》提示动效 v3 视觉与引导细节对齐",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 34,
+          "tokens": 857,
+          "summary": "关联：production/specs/beads-hint-v3-visual-parity/spec.md ｜ ta",
+          "keywords": [
+            "Checklist",
+            "production",
+            "specs",
+            "beads",
+            "hint",
+            "visual"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 10,
+          "tokens": 215,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带并发未提交改动）",
+          "keywords": [
+            "§4",
+            "spec",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 16,
+          "tokens": 177,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta（新建 combo/plaque-vfx.ts",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "combo",
+            "plaque",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 25,
+          "tokens": 214,
+          "summary": "[ ] 新增聚焦单测 hint-v3-visual-parity.test.ts（≤400L）覆盖 spec.md §6",
+          "keywords": [
+            "§6",
+            "hint",
+            "visual",
+            "parity",
+            "test",
+            "spec"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 金样本 / 框架镜像",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 29,
+          "tokens": 70,
+          "summary": "[ ] 已执行 pnpm run framework:sync 且 framework:sync:check 通过",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "check",
+            "视觉"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 34,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-hint-v3-visual-parity/spec.md",
+      "tokens": 4886,
+      "lines": 134,
+      "sha256": "48172d5b498ebdc42f3a3befc5547aca014ee66c4a253575b4f1efe156153eab",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§《拼豆》提示动效 v3 视觉与引导细节对齐 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 135,
+          "tokens": 4866,
+          "summary": "Feature: beads-hint-v3-visual-parity",
+          "keywords": [
+            "Spec",
+            "Feature",
+            "beads",
+            "hint",
+            "visual",
+            "parity"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 20,
+          "tokens": 258,
+          "summary": "经对照 beads-hint-review.html 对现行 HEAD 逐项审计，WXG-T-1427/1428 已完成",
+          "keywords": [
+            "Why",
+            "beads",
+            "hint",
+            "review",
+            "html",
+            "HEAD"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 21,
+          "endLine": 28,
+          "tokens": 268,
+          "summary": "新增视图子切片（隔离体量、守 R-7-size-ratchet 与 R-1-slice-isolation）：",
+          "keywords": [
+            "What",
+            "Changes",
+            "size",
+            "ratchet",
+            "slice",
+            "isolation"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约（Hard Locked）",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 89,
+          "tokens": 2482,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Locked",
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 连击 4 档与火星粒子池（`view/play-page/combo/plaque-vfx.ts` + `draw-combo-vfx.ts`）",
+          "level": 3,
+          "startLine": 31,
+          "endLine": 42,
+          "tokens": 423,
+          "summary": "子切片边界：view/play-page/combo/plaque-vfx.ts 仅被 view/play-page/d",
+          "keywords": [
+            "draw-combo-vfx.ts",
+            "view",
+            "play",
+            "page",
+            "combo",
+            "plaque"
+          ]
+        },
+        {
+          "anchor": "§3.2 结算烟花礼花与 `CONFETTI_MS`（`config/tuning/motion-hint.ts` + `view/scene-vfx/finale-and-confetti.ts`）",
+          "level": 3,
+          "startLine": 43,
+          "endLine": 49,
+          "tokens": 321,
+          "summary": "时长调整（用户 2026-12-25 拍板）：CONFETTI_MS 由 800 调整为 1600（纯表现层常量，住 c",
+          "keywords": [
+            "CONFETTI_MS",
+            "config/tuning/motion-hint.ts",
+            "config",
+            "tuning",
+            "motion",
+            "hint"
+          ]
+        },
+        {
+          "anchor": "§3.3 告急闹钟同频锁相 & 顶栏下方防叠压（`ui-motion-and-hints.ts` + `draw-hud.ts` + `shared.ts`）",
+          "level": 3,
+          "startLine": 50,
+          "endLine": 66,
+          "tokens": 523,
+          "summary": "同频包络（urgentClockEnvelope）：",
+          "keywords": [
+            "ui-motion-and-hints.ts",
+            "draw-hud.ts",
+            "shared.ts",
+            "motion",
+            "and",
+            "hints"
+          ]
+        },
+        {
+          "anchor": "§3.4 全圆形提示环统一 + 托盘挡路圆虚线框 + 错填/抠窗（`locate-vfx.ts` + `shared.ts` + `draw-grid/*`）",
+          "level": 3,
+          "startLine": 67,
+          "endLine": 78,
+          "tokens": 462,
+          "summary": "共享搬迁（防 shared.ts 超 500L 且守 R-1 零同级互引）：",
+          "keywords": [
+            "locate-vfx.ts",
+            "shared.ts",
+            "draw-grid/*",
+            "locate",
+            "vfx",
+            "shared"
+          ]
+        },
+        {
+          "anchor": "§3.5 Scene 1 强引导细节收尾（`onboarding.ts` + `tutorial-director.ts` + `tutorial-spotlight.ts`）",
+          "level": 3,
+          "startLine": 79,
+          "endLine": 89,
+          "tokens": 592,
+          "summary": "连通簇包围盒（零分配）：",
+          "keywords": [
+            "onboarding.ts",
+            "tutorial-director.ts",
+            "tutorial-spotlight.ts",
+            "Scene",
+            "onboarding",
+            "tutorial"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 90,
+          "endLine": 114,
+          "tokens": 585,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 92,
+          "endLine": 95,
+          "tokens": 27,
+          "summary": "games/beads/src/view/play-page/combo/plaque-vfx.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "play",
+            "page"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 96,
+          "endLine": 108,
+          "tokens": 373,
+          "summary": "games/beads/src/config/tuning/motion-hint.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning",
+            "motion"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 109,
+          "endLine": 114,
+          "tokens": 167,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1；新建 plaque-vfx.ts 经 frame",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "plaque",
+            "vfx",
+            "frame"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 115,
+          "endLine": 121,
+          "tokens": 111,
+          "summary": "❌ 不重新生图或修改已有 5 枚 9-slice 美术切图",
+          "keywords": [
+            "Out",
+            "Scope",
+            "slice",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 122,
+          "endLine": 135,
+          "tokens": 553,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 正常主路径（7 项对齐全部生效）",
+          "level": 3,
+          "startLine": 124,
+          "endLine": 127,
+          "tokens": 252,
+          "summary": "WHEN 在有图态渲染 Lv3/Lv4 连击、CONFETTI_MS=1600 结算烟花（升空 p=0.1 与炸裂 p=",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "Lv3",
+            "Lv4",
+            "CONFETTI_MS",
+            "正常主路径"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 边界 / 空状态 / 越界输入",
+          "level": 3,
+          "startLine": 128,
+          "endLine": 131,
+          "tokens": 155,
+          "summary": "WHEN 开启 reduceMotion=true、相邻两格同时绘闲置环/聚焦环/挡路虚线环、心流胶囊与 Scene 5",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "reduceMotion",
+            "true",
+            "Scene",
+            "边界"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 异常 / 不兼容状态",
+          "level": 3,
+          "startLine": 132,
+          "endLine": 135,
+          "tokens": 101,
+          "summary": "WHEN 5 枚 9-slice 纹理未就绪（纯 Node 降级腿）、或 snapshot 处于默认静息态（无连击/无烟",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "slice",
+            "Node",
+            "snapshot",
+            "异常"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-hint-v3-visual-parity/tasks.md",
+      "tokens": 2819,
+      "lines": 75,
+      "sha256": "e3ebe5ef54d8da179962a2f77437a63b17f311366b7acad36c7d5ac4afea7ed6",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: 《拼豆》提示动效 v3 视觉与引导细节对齐",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 76,
+          "tokens": 2798,
+          "summary": "关联 Spec：production/specs/beads-hint-v3-visual-parity/spec.md",
+          "keywords": [
+            "Tasks",
+            "Spec",
+            "production",
+            "specs",
+            "beads",
+            "hint"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 363,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 66,
+          "tokens": 2281,
+          "summary": "[ ] Task 1: 连击 4 档有图动效补齐 + 结算烟花升空/星屑/翻滚升级",
+          "keywords": [
+            "Tasks",
+            "Task"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 67,
+          "endLine": 72,
+          "tokens": 57,
+          "summary": "Task 3 depends on Task 2（共用 shared.ts 避免冲突）",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends",
+            "shared"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 73,
+          "endLine": 76,
+          "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

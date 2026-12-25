@@ -18145,3 +18145,10 @@ tick 18.1  引 3.5  空 16.4 ms
 - **边界**：不改遮罩 α / 挖洞几何 / 冻结常量；不改文案与步骤时序；不改选关/主菜单。
 - **交付与验收**：`tutorial-spotlight.ts` 双容器 + `emitMaskRect` 胶囊留空裁切 + 粗箭头；`play-page.ts` 卷帘入容器；`layout.ts` 新增 `TUTORIAL_CAPSULE_CLEAR`；`tutorial-director.test.ts` 新增容器闭合 / 胶囊留空（胶囊区不覆盖、顶部左侧与盘面覆盖）/ 箭头三角落位 3 条用例；harness 实拍：整屏遮罩含顶栏，气泡下方金箭头直指选豆按钮；`verify` 29/29 全绿（金样 0 漂移，引导/卷帘不进静态金样）。
 - **知识沉淀统计**：`kb:sync --task=WXG-T-1433` → 活跃条目 269（本次新补号 0）、归档条目 0、`nextId: 273`、写入无（工作树与产物一致）。
+
+## WXG-T-1434
+
+- **状态**：🔄 规划就绪（2026-12-25 · Antigravity/Neon 规划轨，待执行端 IDE 施工）
+- **目标与范围**：对照 `beads-hint-review.html`（v3 定稿预览）逐项审计 `HEAD = 3fd93fcbc`，收齐剩余 7 项视觉与引导细节差距（用户 2026-12-25 拍板：方案 A 单包闭环 + `CONFETTI_MS` `800→1600ms` + 托盘持色挡路态 `blockCueOn` 同步改圆形虚线框）：① 连击 4 档抽出 `view/play-page/combo/plaque-vfx.ts` 腾棘轮，修复有图态跳过 Lv3 斜扫光与 Lv4 扩散冲击波、放开弹出过冲至 `1.22`、火星池补 4 角星与 Lv4 拖尾；② 结算烟花补 3 枚拖尾升空火箭段 + 重力下垂 + 14 枚旋转 4 角星屑 + 彩带 3D 翻滚，`CONFETTI_MS = 1600`；③ 告急闹钟改多频同频铃响（`1000/340ms`、`600/320ms`）、修 `icx` 误平移、改左右对称暖金声波弧 + 双层红边描边脉冲 + 本体不闪暗，并核正心流胶囊与新版顶栏进度条 / Scene 5 加时轻标纵坐标零重叠；④ 闲置蓝环 / 可落空格聚焦环 / 托盘挡路态 / 错填环全统一圆形（`drawDashedRing` + 圆形 `drawIdleHintRing` 收口至 `locate-vfx.ts`），错填 `×` 改奶油白，1.30× 抠窗补暖金细框；⑤ Scene 1 补步 1 1.0s 暖金进度条、整片连通簇包围盒挖洞、步 2→3 遮罩上飞萤与暗区暖金脉冲。
+- **边界**：纯代码表现层与强引导细节对齐，零新美术资产、零改 `systems-index.md §3` 冻结常量、零触碰 `.meta`、不放宽 `arch-baseline.json` 棘轮、不回退 `WXG-T-1433`/`d5744f3dc`/`1ab884bee`/`34ebf93b0` 既有演进。
+- **交接产物**：`production/specs/beads-hint-v3-visual-parity/{spec,tasks,checklist}.md`（Base Commit `3fd93fcbc5f07d69de0f09dc183f8b3fe15b9ba9`）。
