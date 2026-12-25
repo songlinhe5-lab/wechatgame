@@ -144585,9 +144585,9 @@
     },
     {
       "path": "production/specs/beads-hint-v3-tutorial-and-vfx/checklist.md",
-      "tokens": 2443,
+      "tokens": 2444,
       "lines": 56,
-      "sha256": "3da176e77ac6426180206e8027b150767401923fac85c3cad998207017f513c5",
+      "sha256": "cdb5450905c1df8b923f028b0e47c30ef17b9fde373ebf879c95fdce20a7b513",
       "tier": "normal",
       "sections": [
         {
@@ -144595,7 +144595,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 57,
-          "tokens": 2420,
+          "tokens": 2421,
           "summary": "关联：production/specs/beads-hint-v3-tutorial-and-vfx/spec.md ｜",
           "keywords": [
             "Checklist",
@@ -144611,7 +144611,7 @@
           "level": 2,
           "startLine": 5,
           "endLine": 10,
-          "tokens": 185,
+          "tokens": 186,
           "summary": "[x] 除 §8/§8.1 登记项外，新增与修改文件均落在 spec.md §4 白名单内（无夹带并发未提交改动；白名单",
           "keywords": [
             "§8",
