@@ -145,7 +145,8 @@ export const MENU_TOPBAR_TOP_FALLBACK = SAFE_TOP_H + SAFE_EDGE_MARGIN;
  * ⇒ **[WXG-T-497] 该位改为签到专用日历图标**（公告入口暂缓）。公告本体 `[待实装]`，
  * 规格正本 = `design/ux/ux-spec.md` §3.8 债目 + §8 U19。
  */
-export const MENU_TOPBAR_X = { settings: 14, rank: 14, mail: 648, skins: 648, announcements: 648 } as const;
+/** `[2026-12-26]` 7 侧边按钮按开启顺序左右交替排列：R0 设置(左)/公告(右) → R1 签到(左)/展厅(右) → R2 装扮馆(左)/好友榜(右) → R3 每日(左)。 */
+export const MENU_TOPBAR_X = { settings: 14, mail: 14, skins: 14, announcements: 648, gallery: 648, rank: 648 } as const;
 /**
  * 顶栏**第二行**下移量 = `TOUCH_MIN`（88，热区边贴边）。
  *

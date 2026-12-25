@@ -7,7 +7,7 @@
  * （一律直连 `../../config/tuning/<subfile>.js`）；几何数值零改动（纯结构搬迁）。
  */
 
-import { DESIGN_W, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_X } from '../../config/tuning/layout';
+import { MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_X } from '../../config/tuning/layout';
 import { TOUCH_MIN } from '../../config/tuning/board-tray';
 import { menuAnchors, type MenuAnchors } from '../../config/tuning/menu-wall';
 import { MENU_MOUNT, menuBackdropTopPad, menuPlacementFromAnchors } from '../../config/tuning/menu-showcase';
@@ -173,21 +173,22 @@ function anchoredGeoV2(a: MenuAnchors): AnchoredMenuGeo {
     const sealBox = mkBox(V.seal.x, up(V.seal.y, V.seal.h), V.seal.w, V.seal.h);
     const plateBox = mkBox(V.plateTitle.x, up(V.plateTitle.y, V.plateTitle.h + V.plateSub.h + 7),
         V.plateTitle.w, V.plateTitle.h + V.plateSub.h + 7);
-    // [主界面边侧重排 v3] 公告钮上提右上角（与左上设置同款圆钮镜像），右列入口顺次下移一行；
-    // `每日` 迁左列第三行（右列第 5 行会与 ◀▶ 翻页钮热区相撞）。
-    // 左列（x=14，工具/社交/运营）：设置(0) → 好友榜(L5/12★) → 每日(L9/Boss)
-    // 右列（x=636/648，公告/收集/奖励/成长）：公告(0) → 展厅(L1) → 签到(L2) → 装扮馆(150豆/L4)
+    // `[2026-12-26]` 7 个侧边按钮严格按开启先后顺序「左右左右」向下排列：
+    // Row 0: 设置(0 · 左)     ｜ 公告(0 · 右)
+    // Row 1: 签到(L1 · 左)    ｜ 展厅(L2 · 右)
+    // Row 2: 装扮馆(L4/150豆 · 左) ｜ 好友榜(L5/12★ · 右)
+    // Row 3: 每日(L9/Boss · 左)
     const railPitch = MENU_TOPBAR_ROW2_DY;
     const btTop = r(a.H - place.topbarTop);
     const settingsHit = mkBox(MENU_TOPBAR_X.settings, btTop - TOUCH_MIN, TOUCH_MIN, TOUCH_MIN);
-    const rankBox = mkBox(MENU_TOPBAR_X.rank, btTop - TOUCH_MIN - railPitch, TOUCH_MIN, TOUCH_MIN);
     const announcementsBox = mkBox(MENU_TOPBAR_X.announcements, btTop - TOUCH_MIN, TOUCH_MIN, TOUCH_MIN);
+    const mailHit = mkBox(MENU_TOPBAR_X.mail, btTop - TOUCH_MIN - railPitch, TOUCH_MIN, TOUCH_MIN);
+    const galleryBox = mkBox(MENU_TOPBAR_X.gallery, btTop - TOUCH_MIN - railPitch, TOUCH_MIN, TOUCH_MIN);
+    const skinsHit = mkBox(MENU_TOPBAR_X.skins, btTop - TOUCH_MIN - railPitch * 2, TOUCH_MIN, TOUCH_MIN);
+    const rankBox = mkBox(MENU_TOPBAR_X.rank, btTop - TOUCH_MIN - railPitch * 2, TOUCH_MIN, TOUCH_MIN);
+    const dailyBox = mkBox(MENU_TOPBAR_X.settings, btTop - TOUCH_MIN - railPitch * 3, 100, TOUCH_MIN);
     // `bot-demo` 已从主界面撤除（迁关卡详情页 / L1 引导），仅保留零矩形字段兼容类型签名。
     const demoBox = mkBox(0, 0, 0, 0);
-    const galleryBox = mkBox(DESIGN_W - MENU_TOPBAR_X.settings - 100, btTop - TOUCH_MIN - railPitch, 100, TOUCH_MIN);
-    const mailHit = mkBox(MENU_TOPBAR_X.mail, btTop - TOUCH_MIN - railPitch * 2, TOUCH_MIN, TOUCH_MIN);
-    const skinsHit = mkBox(MENU_TOPBAR_X.skins, btTop - TOUCH_MIN - railPitch * 3, TOUCH_MIN, TOUCH_MIN);
-    const dailyBox = mkBox(MENU_TOPBAR_X.settings, btTop - TOUCH_MIN - railPitch * 2, 100, TOUCH_MIN);
     // `[WXG-T-1334]` 咪豆主界面场景框 / 气泡框（图内 y-down → 设计 y-up）。
     const catSpec = SHOP_CAT_SCENE_BOXES.menu;
     const catBox = mkBox(catSpec.x, up(catSpec.yDown, catSpec.h), catSpec.w, catSpec.h);

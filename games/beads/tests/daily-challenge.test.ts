@@ -528,7 +528,7 @@ describe('WXG-T-1190 Scenario 3 · 主菜单「每日」纸钮、红点与 0 心
     expect(g.dailyBox.w).toBe(100);
     expect(g.dailyBox.h).toBe(88);
     expect(g.dailyBox.x).toBe(14);
-    expect(g.dailyBox.y).toBe(g.galleryBox.y - 114);
+    expect(g.dailyBox.y).toBe(g.skinsHit.y - 114);
     expect(g.dailyHit).toBe(g.dailyBox); // 热区与视觉同对象
     r.shell.dispose();
   });

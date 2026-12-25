@@ -4,7 +4,7 @@
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "72f17b922 · 工作树（WXG-T-298）",
+  "capturedFrom": "c5a53fd42 · 工作树（WXG-T-298）",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -41,7 +41,7 @@
         "polygon": 684,
         "unclip": 1
       },
-      "sha": "8663c5e12fd42495b04b17999907b996d68ec2d45252b00bb305654a963ca9eb",
+      "sha": "0c38274ddb518586fbf5c4c85bfec4325067c78302cd399fded4c48507230cff",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -68,7 +68,7 @@
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "38717e726ce5b221eefc371f6f5f2a37ca7351eb887ac0a82da5bb811d53c8bb",
+      "sha": "c50f5f50b9fda8f2fc2c3c5de20f0285b2c837e231ab4f4067140a8a03ad1dc2",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -95,7 +95,7 @@
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "c3f6bc7c27fbc4982e54664d0775ab668eb0b79ea38e9ae52b693ac9d27a0a89",
+      "sha": "80150469c25ddb27e98cc0b7da1d30ba352dc9c4927ce258d28ebd5fd802e6e5",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -120,7 +120,7 @@
         "container": 2,
         "containerEnd": 2
       },
-      "sha": "68026055e0c465e1750f68575e91c1df86fd1d3762f515d08300c6c064ba88bf",
+      "sha": "7f4117fd8eb7dc6688310bf34b8cfed4532525706e22ee96553b49822da43815",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -145,7 +145,7 @@
         "container": 2,
         "containerEnd": 2
       },
-      "sha": "32d7a5099ca6da6506723523d4cc5859a92c33651e4fc9ac7bd1170f139184d6",
+      "sha": "a3e43055dfb7571b2bef91fc31f681e45e0fd4cd6bd852a65a5a1ab9074ec3ef",
       "background": "#F1E8D8",
       "transform": null
     },

@@ -5,7 +5,7 @@
 
 import type { BeadSizeKind } from '../config/tuning/bead-style.js';
 import { TOUCH_MIN } from '../config/tuning/board-tray.js';
-import { DESIGN_H, DESIGN_W, MENU_SIGNIN_DOT_R, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_X } from '../config/tuning/layout.js';
+import { DESIGN_H, DESIGN_W, MENU_SIGNIN_DOT_R, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_X } from '../config/tuning/layout.js';
 import { MENU_FULLSTAR_FRAME, MENU_LOCKED_ICON } from '../config/tuning/menu-meta.js';
 import { UI_CONTAINER } from '../config/tuning/menu-shop-cat.js';
 import { MENU_BAR_BAKED_LABEL_INSET, MENU_MOUNT, MENU_PLACEMENT, MENU_PLATE_PILL, MENU_TOPBAR_ICON_D, MENU_V2_BG_EXPAND, MENU_V2_BG_H, menuBackdropTopPad } from '../config/tuning/menu-showcase.js';
@@ -134,11 +134,11 @@ function drawTopbar(
             builder.blit(annIcon, anx - id / 2, acy - id / 2, id, id);
         }
     }
-    // ── 签到 / 每日奖励（右列第 3 顺位 · 通 L2 开启）──
+    // ── 签到 / 每日奖励（Row 1 · 左 · 通 L1 开启；与热区 geo.mailHit 同源）──
     if (flags === undefined || flags.openSignin) {
-        const mcx = MENU_TOPBAR_X.mail + TOUCH_MIN / 2;
+        const mcx = geo.mailHit.x + geo.mailHit.w / 2;
         const mailPressed = isPressed(data, 'open-signin');
-        const mcy = cy - MENU_TOPBAR_ROW2_DY * 2 + pressDy(data, mailPressed);
+        const mcy = geo.mailHit.y + geo.mailHit.h / 2 + pressDy(data, mailPressed);
         if (circleReady) {
             builder.blit(circleTex, mcx - r, mcy - r, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_VISUAL_D);
             if (mailPressed) builder.circle(mcx, mcy, r * 0.92, { fill: palette.shadowInk, alpha: 0.14 });
@@ -164,11 +164,11 @@ function drawTopbar(
             });
         }
     }
-    // ── 装扮馆入口（右列第 4 顺位 · 150 豆 / 通 L4 开启）──
+    // ── 装扮馆入口（Row 2 · 左 · 150 豆 / 通 L4 开启；与热区 geo.skinsHit 同源）──
     if (flags === undefined || flags.openSkins) {
-        const skx = MENU_TOPBAR_X.skins + TOUCH_MIN / 2;
+        const skx = geo.skinsHit.x + geo.skinsHit.w / 2;
         const skinsPressed = isPressed(data, 'open-skins');
-        const skcy = cy - MENU_TOPBAR_ROW2_DY * 3 + pressDy(data, skinsPressed);
+        const skcy = geo.skinsHit.y + geo.skinsHit.h / 2 + pressDy(data, skinsPressed);
         if (circleReady) {
             builder.blit(circleTex, skx - r, skcy - r, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_VISUAL_D);
             if (skinsPressed) builder.circle(skx, skcy, r * 0.92, { fill: palette.shadowInk, alpha: 0.14 });
@@ -185,13 +185,12 @@ function drawTopbar(
             builder.blit(skinsIcon, skx - id / 2, skcy - id / 2, id, id);
         }
     }
-    // ── 好友榜（`WXG-T-487` 用户 2026-10-28 裁：左上第二枚；重排 v3 后左列 = 设置 / 好友榜 / 每日）──
-    // 底圆 / 按下纹与其余三钮同构；图标 `ui_icon_rank`（`[WXG-T-488]` 切图 160² @2x ⇒ 同圆 80 绘制，
-    // 领奖台三台阶 + 嵌入圆点表名次位）。缺图 ⇒ 按信封判例「⛔ 程序化腿不自造图标」只留空圆底。
+    // ── 好友榜（Row 2 · 右 · L5 / 12★ 开启；与热区 geo.rankBox 同源）──
+    // 底圆 / 按下纹与其余圆钮同构；图标 `ui_icon_rank`。缺图 ⇒ 只留空圆底。
     if (flags === undefined || flags.openRank) {
-        const rkx = MENU_TOPBAR_X.rank + TOUCH_MIN / 2;
+        const rkx = geo.rankBox.x + geo.rankBox.w / 2;
         const rankPressed = isPressed(data, 'open-rank');
-        const rkcy = cy - MENU_TOPBAR_ROW2_DY + pressDy(data, rankPressed);
+        const rkcy = geo.rankBox.y + geo.rankBox.h / 2 + pressDy(data, rankPressed);
         if (circleReady) {
             builder.blit(circleTex, rkx - r, rkcy - r, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_VISUAL_D);
             if (rankPressed) builder.circle(rkx, rkcy, r * 0.92, { fill: palette.shadowInk, alpha: 0.14 });

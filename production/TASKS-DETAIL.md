@@ -15,6 +15,14 @@
 
 ---
 
+## WXG-T-1439
+
+**beads·主界面 7 侧边按钮按开启顺序左右交替排列** · 负责：Antigravity（工具轨） · 状态：✅ **完成（2026-12-26）**
+
+- **排布（左 → 右 → 左 → 右）**：R0 设置(左,0) / 公告(右,0) → R1 签到(左,L1) / 展厅(右,L2) → R2 装扮馆(左,L4/150豆) / 好友榜(右,L5/12★) → R3 每日(左,L9/Boss)；展厅改为 `88×88` 对齐 `x=648`。
+- **单源化**：`meta-menu.ts::drawTopbar` 的签到/装扮馆/好友榜改读 `geo.mailHit` / `geo.skinsHit` / `geo.rankBox`，消除硬编码偏移。
+- **验证**：`menu-anchors` / `daily-challenge` / `progressive-ui-and-shell` / `progressive-unlock` / `ui-golden` 全绿；`tsc --noEmit` 0 错误；Cocos 镜像一致。
+
 ## WXG-T-1438
 
 **beads·Figma 生成展厅图标 `ui_icon_gallery` 与双宿主接线** · 负责：Antigravity（工具轨） · 状态：✅ **完成（2026-12-26）**
