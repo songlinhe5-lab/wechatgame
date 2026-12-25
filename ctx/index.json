@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "d7aa90333546548588fc5bd762e37677e5159df38098d2960c3523b623525e97",
+      "sha256": "5235d5a94c633dfb161ee9ba63d74477b79cbe9866fbc5dba33c9df431141323",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 696409 18103 normal",
+          "summary": "1 production/TASKS-DETAIL.md 696878 18107 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "9c0f865e5f71e681045d12a53b6b7cd264cdd9865146ea6c5ca40d3483b9f469",
+      "sha256": "06191eb341cd7591d1804879a6e6e9b843cd7b525761add3b789ddaffb9cfc94",
       "tier": "normal",
       "sections": [
         {
@@ -849,7 +849,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 700 行 / 221680 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 700 行 / 221925 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 18103 行 / 696409 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 18107 行 / 696878 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 128,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18104 · §WXG-T-1417=18007+8 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18108 · §WXG-T-1417=18007+8 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -53199,17 +53199,17 @@
     },
     {
       "path": "knowledge/CHANGELOG.md",
-      "tokens": 10629,
-      "lines": 355,
-      "sha256": "724750c3bbd9de5302a905185af20eaf27096d6bb3c41f28b659e89e8d688a95",
+      "tokens": 8966,
+      "lines": 302,
+      "sha256": "b827b54ee1210a6dad996849aff52045d84739b43712e28f1d058f09dd1fe615",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§knowledge/CHANGELOG.md — 知识库变更日志",
           "level": 1,
           "startLine": 1,
-          "endLine": 356,
-          "tokens": 10614,
+          "endLine": 303,
+          "tokens": 8951,
           "summary": "本文件由 pnpm run kb:sync 生成，请勿手改（手改会被下次 sync 覆盖）。",
           "keywords": [
             "knowledge",
@@ -54107,157 +54107,6 @@
             "WXG",
             "added",
             "grep"
-          ]
-        },
-        {
-          "anchor": "§2026-10-25",
-          "level": 2,
-          "startLine": 304,
-          "endLine": 356,
-          "tokens": 1660,
-          "summary": "",
-          "keywords": []
-        },
-        {
-          "anchor": "§WXG-T-378",
-          "level": 3,
-          "startLine": 306,
-          "endLine": 311,
-          "tokens": 331,
-          "summary": "新增（added）：K-169「check:tasks 按裸竖线切主表行：行内写管道或命令即被判「列数 N ≠ 5」」、",
-          "keywords": [
-            "WXG",
-            "added",
-            "check",
-            "tasks"
-          ]
-        },
-        {
-          "anchor": "§WXG-T-380",
-          "level": 3,
-          "startLine": 312,
-          "endLine": 316,
-          "tokens": 106,
-          "summary": "新增（added）：K-171「预算型生成物「恒贴上限」是填充线造成的，不是素材过多：余量小先查填充逻辑，别先砍池」",
-          "keywords": [
-            "WXG",
-            "added"
-          ]
-        },
-        {
-          "anchor": "§WXG-T-381",
-          "level": 3,
-          "startLine": 317,
-          "endLine": 321,
-          "tokens": 91,
-          "summary": "新增（added）：K-172「TASKS-DETAIL 节标题必须裸写 ## WXG-T-NNN：带副标题会被 par",
-          "keywords": [
-            "WXG",
-            "added",
-            "TASKS",
-            "DETAIL",
-            "NNN",
-            "par"
-          ]
-        },
-        {
-          "anchor": "§WXG-T-382",
-          "level": 3,
-          "startLine": 322,
-          "endLine": 326,
-          "tokens": 525,
-          "summary": "修改（updated）：K-003「常驻上下文预算阈值必须与 token 估算公式同口径」、K-004「改过被索引的 .",
-          "keywords": [
-            "WXG",
-            "updated",
-            "token"
-          ]
-        },
-        {
-          "anchor": "§WXG-T-384",
-          "level": 3,
-          "startLine": 327,
-          "endLine": 330,
-          "tokens": 52,
-          "summary": "新增（added）：K-174「同一份映射登记在两处且无机械校验，必然漂移：能派生就派生，不能派生就上「三向」门」",
-          "keywords": [
-            "WXG",
-            "added"
-          ]
-        },
-        {
-          "anchor": "§WXG-T-385",
-          "level": 3,
-          "startLine": 331,
-          "endLine": 334,
-          "tokens": 51,
-          "summary": "新增（added）：K-175「给某个状态加门之前，先让生产该状态的工具满足它：否则第一个合法操作就会把门打红」",
-          "keywords": [
-            "WXG",
-            "added"
-          ]
-        },
-        {
-          "anchor": "§WXG-T-393",
-          "level": 3,
-          "startLine": 335,
-          "endLine": 338,
-          "tokens": 50,
-          "summary": "新增（added）：K-176「工具回显会把「斜杠分隔的数字日期」渲染成连字符形态，符号形态的取证只能读字节」",
-          "keywords": [
-            "WXG",
-            "added"
-          ]
-        },
-        {
-          "anchor": "§WXG-T-395",
-          "level": 3,
-          "startLine": 339,
-          "endLine": 342,
-          "tokens": 53,
-          "summary": "新增（added）：K-177「日期存在性判据不能只看 Date.parse 是否 NaN：日越位会静默滚到次日，必须按",
-          "keywords": [
-            "WXG",
-            "added",
-            "Date",
-            "parse",
-            "NaN"
-          ]
-        },
-        {
-          "anchor": "§WXG-T-396",
-          "level": 3,
-          "startLine": 343,
-          "endLine": 347,
-          "tokens": 139,
-          "summary": "修改（updated）：K-009「派单范围表述必须对照冻结真源复核」、K-045「同一台账文件被并发会话同时写时，gi",
-          "keywords": [
-            "WXG",
-            "updated"
-          ]
-        },
-        {
-          "anchor": "§WXG-T-397",
-          "level": 3,
-          "startLine": 348,
-          "endLine": 352,
-          "tokens": 135,
-          "summary": "修改（updated）：K-176「工具回显会把「斜杠分隔的数字日期」渲染成连字符形态，符号形态的取证只能读字节」 ——",
-          "keywords": [
-            "WXG",
-            "updated"
-          ]
-        },
-        {
-          "anchor": "§WXG-T-399",
-          "level": 3,
-          "startLine": 353,
-          "endLine": 356,
-          "tokens": 89,
-          "summary": "修改（updated）：K-089「守卫脚本硬编码的目标值与冻结真源脱钩 ⇒ 断言永不触发（假绿守卫）；投放重物前要先实",
-          "keywords": [
-            "WXG",
-            "updated"
           ]
         }
       ]
@@ -84410,17 +84259,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 696409,
-      "lines": 18103,
-      "sha256": "e821d1cda887bd391780826b9fbad70b38164125c3ec0f46921d2555cc617494",
+      "tokens": 696878,
+      "lines": 18107,
+      "sha256": "700c7e03ec139a14c1e168ccf0c1967ca4b2b6c9d47d1a2bd17acfea7dda2ff0",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18104,
-          "tokens": 696392,
+          "endLine": 18108,
+          "tokens": 696862,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -106872,32 +106721,33 @@
           "anchor": "§WXG-T-1427",
           "level": 2,
           "startLine": 18093,
-          "endLine": 18098,
-          "tokens": 297,
-          "summary": "状态：🔄 规划就绪/待 Figma 生图（2026-12-25 · 用户确认 v3 定稿并要求「分开生图和落码两个交接",
+          "endLine": 18100,
+          "tokens": 482,
+          "summary": "状态：✅ 完成（2026-12-25 · 二次盲审 PASS 零缺陷）",
           "keywords": [
             "WXG",
-            "Figma"
+            "PASS"
           ]
         },
         {
           "anchor": "§WXG-T-1428",
           "level": 2,
-          "startLine": 18099,
-          "endLine": 18104,
-          "tokens": 486,
-          "summary": "状态：🔄 规划就绪/待执行端施工（2026-12-25 · 可与 WXG-T-1427 并行，缺图走高保真程序化降级腿",
+          "startLine": 18101,
+          "endLine": 18108,
+          "tokens": 771,
+          "summary": "状态：✅ 完成（2026-12-25 · 三次盲审 PASS 零缺陷）",
           "keywords": [
-            "WXG"
+            "WXG",
+            "PASS"
           ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 221680,
+      "tokens": 221925,
       "lines": 700,
-      "sha256": "0bb904d2222a69744cf4880b4017364be22ace5f3697b00a38ec4e6246771403",
+      "sha256": "7f62ef3702311817bda6da29e318dfe6b227230833753d56fc1e9473f80d780c",
       "tier": "hot",
       "sections": [
         {
@@ -106905,7 +106755,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 701,
-          "tokens": 221672,
+          "tokens": 221916,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -144180,7 +144030,7 @@
       "path": "production/specs/beads-hint-v3-art-assets/checklist.md",
       "tokens": 584,
       "lines": 25,
-      "sha256": "74c6c1707d865c66cd7734beb26d245609400a6ecf5e884bcc0279225323c392",
+      "sha256": "befca9ae9534a2937551d1bc74830ad11587276e49b70e89582495e5516c44fb",
       "tier": "normal",
       "sections": [
         {
@@ -144250,7 +144100,7 @@
           "startLine": 23,
           "endLine": 26,
           "tokens": 59,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -144585,9 +144435,9 @@
     },
     {
       "path": "production/specs/beads-hint-v3-tutorial-and-vfx/checklist.md",
-      "tokens": 2444,
+      "tokens": 2464,
       "lines": 56,
-      "sha256": "cdb5450905c1df8b923f028b0e47c30ef17b9fde373ebf879c95fdce20a7b513",
+      "sha256": "5c10d8b5994f5d86aec569bf9bed8c546db24bc847c2995c86a22beabc551235",
       "tier": "normal",
       "sections": [
         {
@@ -144595,7 +144445,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 57,
-          "tokens": 2421,
+          "tokens": 2442,
           "summary": "关联：production/specs/beads-hint-v3-tutorial-and-vfx/spec.md ｜",
           "keywords": [
             "Checklist",
@@ -144673,8 +144523,8 @@
           "level": 2,
           "startLine": 31,
           "endLine": 35,
-          "tokens": 89,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "tokens": 109,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",

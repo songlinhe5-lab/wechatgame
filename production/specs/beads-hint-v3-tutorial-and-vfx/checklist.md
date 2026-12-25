@@ -29,9 +29,9 @@
 - [x] 5 枚新 9-slice 缺图态均走高保真程序化降级腿且零报错（Node 环境零 blit 断言入 `hint-v3-vfx.test.ts`）
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1428` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1428` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1428` 完成状态与实测摘要
+- [x] `pnpm run kb:sync -- --task=WXG-T-1428` 已执行并记录沉淀统计（活跃 269 / 新补号 0 / 归档 0 / `nextId: 273` / 写入无）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
 
 ## 8. 白名单缺口修正（待规划端追认）
 

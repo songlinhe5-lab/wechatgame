@@ -18092,12 +18092,16 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1427
 
-- **状态**：🔄 规划就绪/待 Figma 生图（2026-12-25 · 用户确认 v3 定稿并要求「分开生图和落码两个交接包」）
+- **状态**：✅ 完成（2026-12-25 · 二次盲审 PASS 零缺陷）
 - **目标与范围**：交接包 `production/specs/beads-hint-v3-art-assets/{spec,tasks,checklist}.md`（Base Commit `a72efe7c98a8f6a79680b307b164848b1dcc5013`）。Figma 文件 `PBIK3RbfGlfzFsAnd97ZsP` 新建页 `hint-v3-assets-20261225`，使用 `gpt-image-2.5-flare` 生成并转正 5 枚 `@2x` 真 RGBA 9-slice 切图（`ui_combo_plaque_lv1_wood_9s` `320×112`、`lv2_bronze_9s` `360×120` 含 `#6FB5A0` 绿铜铆钉、`lv3_gold_9s` `420×132`、`lv4_molten_9s` `496×168` 含皇冠剪影、`ui_cat_paw_bubble_9s` `380×128` 外框角缘猫爪浮雕），同步留档 `proposals/hint-v3-20261225/` 与 `generation-record.txt`，并回写 `hint-feedback-art-spec.md`、`assets-spec.md`、`production/qa/asset-provenance.md`。
 - **边界**：⛔ 零改动 `games/beads/src/**`、`tests/**`、`dev/harness/**`、`cocos/**` 与任何 `.scene/.prefab/.meta`；不生粒子/烟花贴图，不重做 Wave 2 四件。
+- **交付与验收**：提交 `cf0d567dd` / `1e3d165c2`（T-Fix-01 还原 `information.json` 并更正 Wave2 `.meta` 归属）/ `1ca862e2c`（5 枚量化投放 `118.2 KiB` + 编辑器 `.meta` + `build:cocos`）。5 枚 `@2x` 实测：`lv1_wood` `320×112` `43.69 KiB`、`lv2_bronze` `360×120` `50.55 KiB`、`lv3_gold` `420×132` `58.49 KiB`、`lv4_molten` `496×168` `62.56 KiB`、`cat_paw_bubble` `380×128` `53.31 KiB`（合计 `268.6 KiB`，全部 `a1..6=0` / `a250..254=0`）。`check:assets` / `check:texture-parity` / `check:cocos-mask` / `check:links` / `check:tasks` 全绿。
+- **知识沉淀统计**：`kb:sync --task=WXG-T-1427` → 活跃条目 269（本次新补号 0）、归档条目 0、`nextId: 273`、写入 `knowledge/CHANGELOG.md`。
 
 ## WXG-T-1428
 
-- **状态**：🔄 规划就绪/待执行端施工（2026-12-25 · 可与 `WXG-T-1427` 并行，缺图走高保真程序化降级腿）
+- **状态**：✅ 完成（2026-12-25 · 三次盲审 PASS 零缺陷）
 - **目标与范围**：交接包 `production/specs/beads-hint-v3-tutorial-and-vfx/{spec,tasks,checklist}.md`（Base Commit `a72efe7c98a8f6a79680b307b164848b1dcc5013`）。① Layer A `TutorialDirector`（`systems/tutorial-director.ts` + `view/tutorial-spotlight.ts` + 存档/CRDT 4 新布尔字段：Scene 1 7 步连片闭环/`1.0s` 步 1/落豆开表、Scene 3 无视广告位首次限免扩槽、Scene 4 卡关前拦截落地扣次、Scene 4B `≤15s` 首告急沙漏；单槽互斥、冻表走 `_freezeTotalSec` 不计星损、整场完成才落档）；② Layer B 常驻正反馈（Scene 5 每次加时落钟弹跳+数字金闪+时钟下原地合并轻标、Toast `bold 28px` 去重、外框猫爪四向大尾针泡）；③ v3 提示与四大动效重做（单色蓝圆弧挡路豆不动珠、全圆形定位环去 `source=0`、`LOCATE_CUTOUT_SCALE=1.30`、4 档连击牌与 36 槽零分配火星粒子池、同频锁相告急闹钟背板静止、`180ms` 错填阻尼抖动+红圈 `×`、180 槽空中烟花+双彩带炮、18 条 `24px` 详情提示）；④ 注册 `WXG-T-1427` 五枚 9-slice 纹理键（含程序化降级腿）、聚焦单测 `tutorial-director.test.ts` 与 `hint-v3-vfx.test.ts`（各 ≤400L）、`framework:sync`、官方金样复取与 `§12` 登记。
 - **边界**：⛔ 禁 `.scene/.prefab/.meta`（L1）、`games/breakout/**`、`packages/framework/src/core/**`、`systems-index.md §3` 冻结常量与手改金样 JSON；不做 Wave 4 烫豆结算大改（`#23/#32`）。
+- **交付与验收**：提交链 `30383c051..b594c100f`（含 7 项盲审返工 `T-Fix-01..07`：y-up 跳过钮与气泡翻转修正、Scene 4 经济直施门与落地扣次切片 `powerup/scene4-consume.ts` + `powerup/hourglass-flow.ts` 闭合 R-7、Scene 4B `hourglassSlotEnabled` 门、双彩带炮角度互换与 `clear` 金样 `7a4759fdb` 重抓登记 §12、`detailHint` α 0.5→0.85 WCAG ≥4.5:1、Lv4 皇冠等比整张 blit 与 y-up 主文字下移 7dp、热路径闭包清理、编辑器签发 `powerup/` 3 枚 `.meta` 与 `framework:sync`）。实测：定向 vitest `tutorial-director` 23 / `hint-v3-vfx` 19 / `meta-level-detail` 11 / `ui-golden` 15 全绿；`tsc --noEmit` 3/3 绿；`pnpm run verify` **28 PASS / 0 WARN / 0 SKIP / 1 FAIL**（唯一 FAIL 为 `WXG-T-1425` 存量债 `check:frozen-values`：`CHANGELOG-ux-spec.md` `MENU_TOPBAR_ROW2_DY=88` vs 现值 `114`）。
+- **知识沉淀统计**：`kb:sync --task=WXG-T-1428` → 活跃条目 269（本次新补号 0）、归档条目 0、`nextId: 273`、写入无（工作树与产物一致）。

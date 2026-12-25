@@ -21,5 +21,5 @@
 - [x] `pnpm run ctx:build`、`pnpm run check:links`、`pnpm run check:tasks`、`pnpm run ctx:check` 全绿
 
 ## 4. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1427` 完成状态与实测体积摘要
-- [ ] 已 `commit` + `push` 并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1427` 完成状态与实测体积摘要
+- [x] 已 `commit` + `push` 并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
