@@ -475,7 +475,7 @@ describe('WXG-T-1428 · T-Fix-01 y-up 几何契约', () => {
     expect(ends).toBe(ids.length);
   });
 
-  it('[2026-12-25] 真机胶囊留空：遮罩铺满全屏但在右上胶囊区开洞（不再压暗胶囊）', () => {
+  it('[2026-12-25] 全屏遮罩铺满右上胶囊区（不再为胶囊留空）', () => {
     const fullH = 1692; const capsuleBottom = 160;
     const snap = {
       ...createSnapshot(DEFAULT_TUNING), hudDy: 100, safeTop: 96, capsuleBottom,
@@ -489,8 +489,8 @@ describe('WXG-T-1428 · T-Fix-01 y-up 几何契约', () => {
     const masks = b.end().commands.filter((c): c is RectCommand => c.kind === 'rect' && c.fill === maskFill);
     const covers = (x: number, y: number): boolean =>
       masks.some((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
-    // 胶囊区（右上角）留空；顶部左侧与盘面仍完整压暗。
-    expect(covers(650, fullH - 40), '胶囊区不得被遮罩覆盖').toBe(false);
+    // 整屏铺满：右上胶囊区、顶部左侧与盘面均须被遮罩覆盖。
+    expect(covers(650, fullH - 40), '胶囊区须被遮罩覆盖').toBe(true);
     expect(covers(100, fullH - 40), '顶部左侧仍须被遮罩覆盖').toBe(true);
     expect(covers(375, fullH - 300), '盘面中部仍须被遮罩覆盖').toBe(true);
   });

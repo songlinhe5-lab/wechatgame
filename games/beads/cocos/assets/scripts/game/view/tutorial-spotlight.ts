@@ -8,7 +8,7 @@
  * 不持任何状态、不新建集合；色值一律取 `palette` / `wood-palette`，几何常量取自 tuning。
  */
 import { nineSliceFx, type RenderModelBuilder } from '../../framework/index';
-import { DESIGN_W, SAFE_EDGE_MARGIN, TUTORIAL_CAPSULE_CLEAR } from '../config/tuning/layout';
+import { DESIGN_W } from '../config/tuning/layout';
 import { MENU_TEXTURES } from '../config/tuning/menu-textures';
 import { WOOD_CONTROL_INK } from '../config/wood-palette';
 import type { BeadsSnapshot } from '../game/state';
@@ -20,21 +20,26 @@ import { estimateLabelWidth } from './wood-controls';
 
 /** `spec §3.1` 遮罩不透明度（4 矩形遮罩）。 */
 export const TUTORIAL_MASK_ALPHA = 0.58;
-/** 提示泡 9-slice 规格（`play_hint_bubble_9s@2x.png` 444×144，inset 36/24 ⇒ 端帽源 px 72/48）。 */
+/** 提示泡 9-slice 规格（复用主界面引导泡 `ui_cat_paw_bubble_9s@2x.png` 380×128 @2x，inset 40/24 ⇒ 端帽源 px 80/48）。 */
 const TUTORIAL_BUBBLE_MIN_W = 240;
 const TUTORIAL_BUBBLE_MAX_W = 660;
-const TUTORIAL_BUBBLE_PAD_X = 72;
+const TUTORIAL_BUBBLE_PAD_X = 88;
 const TUTORIAL_BUBBLE_H = 72;
-const TUTORIAL_BUBBLE_SLICE = nineSliceFx(72, 48);
-const TUTORIAL_BUBBLE_GAP = 38;
+const TUTORIAL_BUBBLE_SLICE = nineSliceFx(80, 48);
+const TUTORIAL_BUBBLE_GAP = 26;
 const TUTORIAL_HOLE_PAD = 6;
 const TUTORIAL_HOLE_RADIUS = 16;
 const TUTORIAL_SKIP_FONT = UI_FONT.hudSmall;
-/** `[2026-12-25]` 提示泡指向挖洞的粗箭头（金轴 + 暗边三角头；占满气泡与挖洞框之间 `GAP`）。 */
-const TUTORIAL_ARROW_SHAFT_LEN = 10;
-const TUTORIAL_ARROW_SHAFT_HALF_W = 4;
-const TUTORIAL_ARROW_HEAD_HALF_W = 16;
-const TUTORIAL_ARROW_HEAD_H = 18;
+/** `[2026-12-25]` 尾针与主界面引导泡同款（深胡桃底 + 暖金描边，先于气泡绘制以隐藏接缝）。 */
+const TUTORIAL_ARROW_HALF_W = 14;
+const TUTORIAL_ARROW_H = 16;
+const _tutorialArrowPts = new Float32Array(6);
+const TUTORIAL_TEXT_SHADOW = Object.freeze({
+    color: WOOD_CONTROL_INK.contentTextShadow,
+    offsetX: 1,
+    offsetY: -1,
+    blur: 2,
+});
 
 /** 逐场景 / 步文案（`spec §3.1` 逐字；场景 1 步 2–6 文案为冻结原文）。 */
 const SCENE1_COPY: readonly string[] = Object.freeze([
@@ -76,34 +81,6 @@ const TUTORIAL_MASK_SCOPE_ID = 'tutorialMask';
 const TUTORIAL_HUD_SCOPE_ID = 'tutorialHud';
 
 /**
- * 把一块遮罩矩形按「右上胶囊留空」（贴顶贴右角区 `[kx, DESIGN_W] × [ky, fullH]`）裁开：
- * 无交集发 1 块；交集则发「下方整条」+「左侧条」两块。零分配、无闭包。
- */
-function emitMaskRect(
-    builder: RenderModelBuilder,
-    rx: number,
-    ry: number,
-    rw: number,
-    rh: number,
-    kx: number,
-    ky: number,
-    fullH: number,
-    fill: string,
-): void {
-    if (rw <= 0 || rh <= 0) return;
-    const top = ry + rh;
-    if (ky >= fullH || rx >= kx || top <= ky) {
-        builder.rect(rx, ry, rw, rh, { fill });
-        return;
-    }
-    const belowH = Math.min(top, ky) - ry;
-    if (belowH > 0) builder.rect(rx, ry, rw, belowH, { fill });
-    const upperY = Math.max(ry, ky);
-    const upperW = Math.min(rx + rw, kx) - rx;
-    if (upperW > 0 && top > upperY) builder.rect(rx, upperY, upperW, top - upperY, { fill });
-}
-
-/**
  * 对局页强引导层（由 `play-page.ts` 在 HUD 之后调用；`replayMode` 不调用）。
  * 非引导期（`tutorialScene === ''` 或步 7 已撤遮罩）直接早退 ⇒ 静态默认帧零图元。
  */
@@ -124,32 +101,24 @@ export function drawTutorialSpotlight(
     const hh = snap.tutorialHoleH;
     const hasHole = hw > 0 && hh > 0;
     const maskFill = withAlpha(palette.shadowInk, TUTORIAL_MASK_ALPHA);
-    // `[2026-12-25]` 动态高屏实际画布高 > DESIGN_H：遮罩必须按 builder.height 铺满，否则顶栏留白。
+    // `[2026-12-25]` 动态高屏实际画布高 > DESIGN_H：遮罩按 builder.height 整屏铺满，不再为右上胶囊留空。
     const fullH = builder.height;
-    // `[2026-12-25]` 右上角微信胶囊留空（仅真机带胶囊避让量时开角洞；harness/node 无胶囊 ⇒ 整屏铺满）。
-    let kx = DESIGN_W;
-    let ky = fullH;
-    if (snap.capsuleBottom > 0) {
-        const capsuleBottomY = fullH - snap.capsuleBottom + SAFE_EDGE_MARGIN;
-        ky = Math.max(0, capsuleBottomY - TUTORIAL_CAPSULE_CLEAR.padBottom);
-        kx = Math.max(0, DESIGN_W - TUTORIAL_CAPSULE_CLEAR.w);
-    }
 
     // ── 遮罩进独立容器：Cocos 容器子树恒在默认 Graphics/BlitLayerUI/Labels 之上 ⇒ 连 HUD 文字与位图
     //    腿一并压住（旧在默认层里发矩形，真机 HUD 文字/位图仍浮在遮罩上）。──
     builder.beginContainer(TUTORIAL_MASK_SCOPE_ID);
-    // ── 4 矩形零分配遮罩：挖洞框四周各一块（上 / 下 / 左 / 右），无洞则铺满全屏；均扣除胶囊留空角 ──
+    // ── 4 矩形零分配遮罩：挖洞框四周各一块（上 / 下 / 左 / 右），无洞则铺满全屏 ──
     if (!hasHole) {
-        emitMaskRect(builder, 0, 0, DESIGN_W, fullH, kx, ky, fullH, maskFill);
+        builder.rect(0, 0, DESIGN_W, fullH, { fill: maskFill });
     } else {
         const x0 = Math.max(0, hx - TUTORIAL_HOLE_PAD);
         const y0 = Math.max(0, hy - TUTORIAL_HOLE_PAD);
         const x1 = Math.min(DESIGN_W, hx + hw + TUTORIAL_HOLE_PAD);
         const y1 = Math.min(fullH, hy + hh + TUTORIAL_HOLE_PAD);
-        if (y0 > 0) emitMaskRect(builder, 0, 0, DESIGN_W, y0, kx, ky, fullH, maskFill);
-        if (y1 < fullH) emitMaskRect(builder, 0, y1, DESIGN_W, fullH - y1, kx, ky, fullH, maskFill);
-        if (x0 > 0) emitMaskRect(builder, 0, y0, x0, y1 - y0, kx, ky, fullH, maskFill);
-        if (x1 < DESIGN_W) emitMaskRect(builder, x1, y0, DESIGN_W - x1, y1 - y0, kx, ky, fullH, maskFill);
+        if (y0 > 0) builder.rect(0, 0, DESIGN_W, y0, { fill: maskFill });
+        if (y1 < fullH) builder.rect(0, y1, DESIGN_W, fullH - y1, { fill: maskFill });
+        if (x0 > 0) builder.rect(0, y0, x0, y1 - y0, { fill: maskFill });
+        if (x1 < DESIGN_W) builder.rect(x1, y0, DESIGN_W - x1, y1 - y0, { fill: maskFill });
 
         // ── 挖洞框：引导蓝描边（暗区连点 ≥2 次 ⇒ 脉冲高亮；reduceMotion 静态加粗加亮） ──
         const pulse = snap.tutorialPulse;
@@ -208,47 +177,45 @@ export function drawTutorialSpotlight(
         by = Math.max(16, Math.min(fullH - bh - 16, by));
         const cx = bx + bw / 2;
         const cy = by + bh / 2;
-        if (menuBitmapReady(MENU_TEXTURES.hintBubble9s)) {
-            builder.blit(MENU_TEXTURES.hintBubble9s, bx, by, bw, bh, { fx: TUTORIAL_BUBBLE_SLICE });
-        } else {
-            builder.rect(bx, by + 3, bw, bh, {
-                fill: withAlpha(palette.shadowInk, 0.28),
-                radius: bh / 2,
-            });
-            builder.rect(bx, by, bw, bh, {
-                fill: palette.woodFace,
-                stroke: palette.woodEdge,
-                lineWidth: 3,
-                radius: bh / 2,
-            });
-        }
-        // ── `[2026-12-25]` 明显箭头：自气泡朝向挖洞框一侧的边沿伸出，金轴 + 暗边三角头直指目标 ──
+        // ── `[2026-12-25]` 尾针先于气泡绘制（深胡桃底 + 暖金描边，根部缩入框内 2px，接缝零露边，与主界面引导泡一致）──
         if (hasHole) {
             const dir = by > hy + hh ? -1 : 1; // 气泡在挖洞上方 ⇒ 向下指
-            const tx = Math.max(bx + 24, Math.min(bx + bw - 24, hx + hw / 2));
-            const edgeY = dir < 0 ? by : by + bh;
-            const shaftEnd = edgeY + dir * TUTORIAL_ARROW_SHAFT_LEN;
-            const apexY = shaftEnd + dir * TUTORIAL_ARROW_HEAD_H;
-            builder.rect(tx - TUTORIAL_ARROW_SHAFT_HALF_W, Math.min(edgeY, shaftEnd),
-                TUTORIAL_ARROW_SHAFT_HALF_W * 2, TUTORIAL_ARROW_SHAFT_LEN, {
-                    fill: WOOD_CONTROL_INK.goldAccent,
-                });
-            builder.polygon3(
-                tx - TUTORIAL_ARROW_HEAD_HALF_W, shaftEnd,
-                tx + TUTORIAL_ARROW_HEAD_HALF_W, shaftEnd,
-                tx, apexY,
-                {
-                    fill: WOOD_CONTROL_INK.goldAccent,
-                    stroke: WOOD_CONTROL_INK.walnutInset,
-                    lineWidth: 2,
-                },
-            );
+            const tx = Math.max(bx + 28, Math.min(bx + bw - 28, hx + hw / 2));
+            if (dir < 0) {
+                _tutorialArrowPts[0] = tx - TUTORIAL_ARROW_HALF_W; _tutorialArrowPts[1] = by + 2;
+                _tutorialArrowPts[2] = tx + TUTORIAL_ARROW_HALF_W; _tutorialArrowPts[3] = by + 2;
+                _tutorialArrowPts[4] = tx; _tutorialArrowPts[5] = by - TUTORIAL_ARROW_H;
+            } else {
+                _tutorialArrowPts[0] = tx - TUTORIAL_ARROW_HALF_W; _tutorialArrowPts[1] = by + bh - 2;
+                _tutorialArrowPts[2] = tx + TUTORIAL_ARROW_HALF_W; _tutorialArrowPts[3] = by + bh - 2;
+                _tutorialArrowPts[4] = tx; _tutorialArrowPts[5] = by + bh + TUTORIAL_ARROW_H;
+            }
+            builder.polygon(_tutorialArrowPts, {
+                fill: WOOD_CONTROL_INK.walnutInset,
+                stroke: WOOD_CONTROL_INK.goldAccent,
+                lineWidth: 2.5,
+            }, 6);
+        }
+        if (menuBitmapReady(MENU_TEXTURES.catPawBubble9s)) {
+            builder.blit(MENU_TEXTURES.catPawBubble9s, bx, by, bw, bh, { fx: TUTORIAL_BUBBLE_SLICE });
+        } else {
+            builder.rect(bx, by - 3, bw, bh, {
+                fill: withAlpha(WOOD_CONTROL_INK.walnutInset, 0.2),
+                radius: 24,
+            });
+            builder.rect(bx, by, bw, bh, {
+                fill: WOOD_CONTROL_INK.walnutInset,
+                stroke: WOOD_CONTROL_INK.goldAccent,
+                lineWidth: 2.5,
+                radius: 24,
+            });
         }
         builder.text(cx, cy, text, {
-            fill: WOOD_CONTROL_INK.cancelText,
+            fill: WOOD_CONTROL_INK.contentText,
             font,
             align: 'center',
             baseline: 'middle',
+            shadow: TUTORIAL_TEXT_SHADOW,
         });
     }
     // ── 右上角轻「跳过」（仅场景 1 步 1–6；与设置齿轮同高，随 hudDy 上移） ──

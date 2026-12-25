@@ -25,6 +25,8 @@ export interface InputRouterHost {
    * `navigationHit` 必须让位给弹窗腿（⛔ 误触切走关卡）。
    */
   readonly buyConfirmOpen: boolean;
+  /** `[2026-12-25]` Layer A 强引导遮罩是否活跃：活跃期禁止拖动/平移/缩放盘面与控件拖拽，仅放行引导点击裁决。 */
+  readonly tutorialActive?: boolean;
   /** 按下腿 / 抬起腿共用的控件映射；返回控件 id，非按钮 / 无命中 ⇒ `''`。 */
   hitUiControl(x: number, y: number): string;
   /**
@@ -88,6 +90,18 @@ export class InputRouter {
     const snap = services.input.snapshot;
     const vp = services.viewport;
     const playing = this._host.phase === 'playing';
+
+    // `[2026-12-25]` 强引导遮罩期（PLAYING 态）：彻底锁死盘面拖动 / 捏合 / 缩放与滑杆拖拽，
+    // 仅在 justDown 时直达 `_routeTap` → `tutorial.routeTap`（挖洞内放行、跳过/步1有效、暗区吞掉并计次）。
+    if (playing && this._host.tutorialActive) {
+      this._uiPressTarget = '';
+      this._host.board.endGesture();
+      if (snap.justDown) {
+        vp.screenToDesign(this._pointer, snap.x, snap.y);
+        this.handleTap(this._pointer.x, this._pointer.y);
+      }
+      return;
+    }
 
     if (snap.justDown) {
       vp.screenToDesign(this._pointer, snap.x, snap.y);

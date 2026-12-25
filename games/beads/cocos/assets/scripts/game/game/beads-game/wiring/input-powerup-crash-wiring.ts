@@ -94,6 +94,7 @@ export interface InputPowerupCrashWiringTarget {
   _sprint: SprintTracker;
   _timer: GameTimer;
   _tray: Tray;
+  _tutorialEnabled?: boolean;
   _watchingAd: boolean;
   hitBoardCellAt(x: number, y: number): boolean;
 }
@@ -106,6 +107,7 @@ export function buildInputRouterHost(t: InputPowerupCrashWiringTarget): InputRou
     // `[WXG-T-1154 · P1-11]` 购买确认弹窗在屏 ⇒ `navigationHit` 让位（⛔ 弹窗钮与
     // 底部导航条带重叠时误触切走关卡）。
     get buyConfirmOpen() { return t._pendingBuy !== null; },
+    get tutorialActive() { return t._tutorialEnabled === true && t._fx.tutorial.active; },
     hitUiControl(x: number, y: number) { return t._controls.hitUi(x, y); },
     // `[WXG-T-1089]` 起手域扩展：带外命中盘面格也算棋盘腿（抬起提交 + 可拖动）。
     hitBoardCellAt(x: number, y: number) { return t.hitBoardCellAt(x, y); },
