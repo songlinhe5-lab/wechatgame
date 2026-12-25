@@ -675,8 +675,8 @@ describe('WXG-T-1360 Review Fix Queue T-Fix-03/04/05', () => {
         });
         expect(both.hint.length).toBe(1);
         expect(both.hint[0]).toBe('学徒 1 阶 · 残局提示延长至 6 颗');
-        expect(both.combo.length).toBe(1);
-        expect(both.combo[0]).toBe('下一关：第 2 关');
+        // [2026-12-25 方案 A] 过关弹窗已移除「下一关：…」预告行，仅保留实际到账的连击奖励行。
+        expect(both.combo.length).toBe(0);
 
         const comboWins = renderTextsAt({
             calmMode: false,

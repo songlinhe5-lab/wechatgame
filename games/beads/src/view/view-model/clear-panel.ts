@@ -427,15 +427,6 @@ function drawClearContent(
       baseline: 'middle',
       shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 1), offsetY: frameLen(geo, -2), blur: frameLen(geo, 1) },
     });
-  } else if (snap.clearNextTeaserLine !== '') {
-    // `[WXG-T-1360 · T-Fix-03]` `comboBonusY` 单槽互斥：连击加时优先，空槽才画下关预告。
-    b.text(frameX(geo, hintCx), frameY(geo, layout.comboBonusY), snap.clearNextTeaserLine, {
-      fill: WARM_CREAM_SUB,
-      font: frameFont(geo, snap.largeText ? CLEAR_COMBO_BONUS_LARGE_FONT : CLEAR_COMBO_BONUS_FONT),
-      align: 'center',
-      baseline: 'middle',
-      shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 1), offsetY: frameLen(geo, -2), blur: frameLen(geo, 1) },
-    });
   }
 
   // 发豆（原因句不再占版面；封顶时降到主文奶油白，仍可读）。
