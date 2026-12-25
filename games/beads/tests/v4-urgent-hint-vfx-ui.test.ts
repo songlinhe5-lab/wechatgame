@@ -859,9 +859,9 @@ describe('WXG-T-1350 · spec §6-2：E1–E3 三层夹心环双钳位与色盲�
         const half = snap.gridCell / 2;
         const br = Math.min(half * 0.94, snap.gridPitch / 2 - 4);
         const inkAt = (clock: number, rm = false): number => {
-            if (rm) return 0.9;
+            if (rm) return 1.0;
             const cyc = ((clock % 600) + 600) % 600;
-            return 0.55 + 0.35 * (0.5 + 0.5 * Math.sin((cyc / 600) * Math.PI * 2));
+            return 0.75 + 0.25 * (0.5 + 0.5 * Math.sin((cyc / 600) * Math.PI * 2));
         };
         const hintLines = (m: RenderModel): LineCmd[] =>
             m.commands.filter(
@@ -876,7 +876,7 @@ describe('WXG-T-1350 · spec §6-2：E1–E3 三层夹心环双钳位与色盲�
                     Math.abs(Math.hypot(k.x2 - c.x, k.y2 - c.y) - br) < 1e-6,
             );
         const caretSegs = (m: RenderModel): LineCmd[] =>
-            hintLines(m).filter((k) => k.lineWidth === 2.5 && k.y1 > c.y + half);
+            hintLines(m).filter((k) => k.lineWidth === 3.8 && k.y1 > c.y + half);
 
         // 任何帧：零「先移开露洞」文字、零深胡桃胶囊、禁金、旧 5 帧式投影/折角/光迹全撤
         for (const clock of [0, 150, 300, 500]) {
@@ -888,19 +888,19 @@ describe('WXG-T-1350 · spec §6-2：E1–E3 三层夹心环双钳位与色盲�
             expect(circlesAt(m, c.x, c.y).some((k) => isGold(k.stroke) || isGold(k.fill))).toBe(false);
             expect(allLines.some((k) => k.stroke === withAlpha(DEFAULT_PALETTE.shadowInk, 0.9) && k.lineWidth === 7)).toBe(false);
         }
-        // 虚线圆框：16 段 3px 同墨短弧落在半径 br 圆上；呼吸同频 0.55↔0.9
+        // 虚线圆框：16 段 3px 同墨短弧落在半径 br 圆上；呼吸同频 0.75↔1.0
         const mPeak = render({ ...snap, pulseClock: 150 });
         expect(ringSegs(mPeak)).toHaveLength(16);
-        expect(alphaOf(ringSegs(mPeak)[0]!.stroke!)).toBeCloseTo(inkAt(150), 6); // 峰 = 0.9
-        expect(inkAt(450)).toBeCloseTo(0.55, 6); // 谷
-        expect(alphaOf(ringSegs(render({ ...snap, pulseClock: 450 }))[0]!.stroke!)).toBeCloseTo(0.55, 6);
-        // 格顶双折符 ⌃⌃：4 条 2.5px 同墨线（格底缘以下）
+        expect(alphaOf(ringSegs(mPeak)[0]!.stroke!)).toBeCloseTo(inkAt(150), 6); // 峰 = 1.0
+        expect(inkAt(450)).toBeCloseTo(0.75, 6); // 谷
+        expect(alphaOf(ringSegs(render({ ...snap, pulseClock: 450 }))[0]!.stroke!)).toBeCloseTo(0.75, 6);
+        // 格顶双折符 ⌃⌃：4 条 3.8px 同墨主线（格底缘以下，另垫 4 条暖白衬底）
         expect(caretSegs(mPeak)).toHaveLength(4);
         expect(alphaOf(caretSegs(mPeak)[0]!.stroke!)).toBeCloseTo(inkAt(150), 6);
-        // D1 静态帧：同频峰值 α=0.9，零往复 + 无文字
+        // D1 静态帧：同频峰值 α=1.0，零往复 + 无文字
         const mD1 = render({ ...snap, reduceMotion: true });
         expect(ringSegs(mD1)).toHaveLength(16);
-        expect(alphaOf(ringSegs(mD1)[0]!.stroke!)).toBeCloseTo(0.9, 6);
+        expect(alphaOf(ringSegs(mD1)[0]!.stroke!)).toBeCloseTo(1.0, 6);
         expect(caretSegs(mD1)).toHaveLength(4);
         expect(mD1.commands.some((k) => k.kind === 'text' && k.text === '先移开露洞')).toBe(false);
     });
@@ -984,40 +984,45 @@ describe('WXG-T-1350 · spec §6-4：M5 3px 完成度进度条', () => {
         m.commands.find(
             (c): c is RectCmd =>
                 c.kind === 'rect' &&
-                c.h === 3 &&
-                c.fill === withAlpha(WOOD_CONTROL_INK.confirmStroke, 0.5) &&
-                c.radius === 1.5,
+                c.h === 12 &&
+                c.fill === withAlpha(WOOD_CONTROL_INK.walnutInset, 0.85) &&
+                c.stroke === WOOD_CONTROL_INK.walnutInsetBorder &&
+                c.radius === 6,
         );
     const fillRectOf = (m: RenderModel): RectCmd | undefined =>
         m.commands.find(
             (c): c is RectCmd =>
-                c.kind === 'rect' && c.h === 3 && c.fill === WOOD_CONTROL_INK.goldAccent && c.radius === 1.5,
+                c.kind === 'rect' && c.h === 9 && c.fill === WOOD_CONTROL_INK.goldAccent && c.radius === 4.5,
         );
 
-    it('fillableTotal=100 / remainingUnplaced=25 ⇒ 顶栏底缘独立通栏轨道 + 75% 暖木嵌金填充，零增行高', () => {
+    it('fillableTotal=100 / remainingUnplaced=25 ⇒ 暖木嵌金 12px 凹槽胶囊避开齿轮 + 75% 填充 + 右侧百分比', () => {
         const snap = mk({ fillableTotal: 100, remainingUnplaced: 25 });
         const timerCy = hudTimerCy(snap);
         const capLeft = DESIGN_W / 2 - TIMER_CAPSULE.w / 2;
         const capBottom = timerCy - TIMER_CAPSULE.h / 2;
         const infoY = capBottom - 22;
-        const mX = 36;
-        const mW = DESIGN_W - 72;
-        const mY = infoY - 22;
+        const mX = 116;
+        const mW = 518;
+        const mY = infoY - 28;
+        const inset = 1.5;
         const m = render(snap);
         const track = trackRectOf(m);
         expect(track).toBeDefined();
         expect(track!.x).toBeCloseTo(mX, 6);
         expect(track!.y).toBeCloseTo(mY, 6);
         expect(track!.w).toBeCloseTo(mW, 6);
-        expect(track!.h).toBe(3);
-        // `[T-Fix-01]` 防压字几何净空断言：进度条顶缘严格在关标描边底缘（infoY - 14）之下
+        expect(track!.h).toBe(12);
+        // 避让断言：进度条顶缘严格在关标描边底缘（infoY - 14）之下，左缘严格避开设置齿轮右缘（98）
         expect(track!.y + track!.h).toBeLessThanOrEqual(infoY - 14);
+        expect(track!.x).toBeGreaterThan(98);
         const fill = fillRectOf(m);
         expect(fill).toBeDefined();
-        expect(fill!.x).toBeCloseTo(mX, 6);
-        expect(fill!.y).toBeCloseTo(mY, 6);
-        expect(fill!.w).toBeCloseTo(mW * 0.75, 6);
-        expect(fill!.h).toBe(3);
+        expect(fill!.x).toBeCloseTo(mX + inset, 6);
+        expect(fill!.y).toBeCloseTo(mY + inset, 6);
+        expect(fill!.w).toBeCloseTo((mW - inset * 2) * 0.75, 6);
+        expect(fill!.h).toBe(9);
+        // 右侧百分比读数
+        expect(m.commands.some((c) => c.kind === 'text' && c.text === '75%')).toBe(true);
         // 顶栏胶囊仍为 220×64（不增顶栏行高；同形纸钮可能多处出现 ⇒ 按几何锚定取计时胶囊）
         const capsules = m.commands.filter(
             (c): c is RectCmd =>
@@ -1035,17 +1040,17 @@ describe('WXG-T-1350 · spec §6-4：M5 3px 完成度进度条', () => {
     });
 
     it('满完成 / 未开始 / fillableTotal=0 防除零 / D1 静态 / U1 告急摇晃零偏移', () => {
-        const barW = DESIGN_W - 72;
+        const innerW = 518 - 3;
         const full = render(mk({ fillableTotal: 100, remainingUnplaced: 0 }));
-        expect(fillRectOf(full)!.w).toBeCloseTo(barW, 6);
+        expect(fillRectOf(full)!.w).toBeCloseTo(innerW, 6);
         const none = render(mk({ fillableTotal: 100, remainingUnplaced: 150 }));
         expect(trackRectOf(none)).toBeDefined();
         expect(fillRectOf(none)).toBeUndefined();
         const zeroDen = render(mk({ fillableTotal: 0, remainingUnplaced: 0 }));
-        expect(fillRectOf(zeroDen)!.w).toBeCloseTo(barW, 6);
+        expect(fillRectOf(zeroDen)!.w).toBeCloseTo(innerW, 6);
         // D1 静态同几何
         const d1 = render(mk({ fillableTotal: 100, remainingUnplaced: 25, reduceMotion: true }));
-        expect(fillRectOf(d1)!.w).toBeCloseTo(barW * 0.75, 6);
+        expect(fillRectOf(d1)!.w).toBeCloseTo(innerW * 0.75, 6);
         // `[WXG-T-1353 · M5]` U1 告急摇晃/缩放态下，进度条坐标与长度完全不变
         const calm = render(mk({ fillableTotal: 100, remainingUnplaced: 25, urgentVisual: false, urgentSprint: false, remaining: 60 }));
         const urgent = render(mk({ fillableTotal: 100, remainingUnplaced: 25, urgentVisual: true, urgentSprint: true, remaining: 5, pulseClock: 120 }));
@@ -1060,7 +1065,7 @@ describe('WXG-T-1350 · spec §6-4：M5 3px 完成度进度条', () => {
         });
         const chevronCount = (m: RenderModel): number =>
             m.commands.filter(
-                (c) => c.kind === 'line' && c.stroke.startsWith(HINT_PREFIX) && c.lineWidth === 2.5,
+                (c) => c.kind === 'line' && c.stroke.startsWith(HINT_PREFIX) && c.lineWidth === 3.8,
             ).length; // `[WXG-T-1428]` 双折符改单色 hintBlue
         // 挡路豆（kind=2）· 帧 4（双折符轻闪窗口）
         const mkBlock = (cell: number): Snap => ({

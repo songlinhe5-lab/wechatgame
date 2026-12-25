@@ -506,24 +506,65 @@ export function drawHud(
     const infoY = timerCy - TIMER_CAPSULE.h / 2 - 22;
     drawHollowOutlinedText(builder, DESIGN_W / 2, infoY, levelText, UI_FONT.levelCellName);
 
-    // `[WXG-T-1353 · M5 / T-Fix-01]` 3px 暖木嵌金完成度进度条脱离闹钟胶囊：
-    // 独立锚定关标下方（infoY - 22，基准 y=1202..1205，距关标描边底缘 1210 留 5px 净空；
-    // 固定坐标不吃 U1 摇晃/缩放，距 PUZZLE_BAND.yMax=1120 余 82px，D1 / 常态静态）。
+    // `[WXG-T-1353 · M5 / 2026-12-25 重设计]` 暖木嵌金完成度进度条（12px 立体凹槽胶囊）：
+    // - 左缘 x=116 避开左上设置齿轮（右缘 98 + 18px 净空），右侧紧接百分比读数（视觉左右平衡）；
+    // - 深胡桃内槽 + 暖金填充 + 顶部高光条 + 末端小珠锚点；固定坐标不吃 U1 摇晃/缩放，常态静态。
     if (snap.mode !== 'zen') {
         const m5Done = Math.min(1, Math.max(0, 1 - snap.remainingUnplaced / Math.max(1, snap.fillableTotal)));
-        const m5BarX = 36;
-        const m5BarW = DESIGN_W - 72;
-        const m5BarY = infoY - 22;
-        builder.rect(m5BarX, m5BarY, m5BarW, 3, {
-            fill: withAlpha(WOOD_CONTROL_INK.confirmStroke, 0.5),
-            radius: 1.5,
+        const barX = 116;
+        const barW = 518;
+        const barH = 12;
+        const barY = infoY - 28;
+        const barR = barH / 2;
+        const inset = 1.5;
+        // 凹槽外阴影
+        builder.rect(barX, barY - 1.5, barW, barH, {
+            fill: withAlpha(WOOD_CONTROL_INK.walnutInset, 0.25),
+            radius: barR,
         });
+        // 深胡桃底槽 + 暖木描边
+        builder.rect(barX, barY, barW, barH, {
+            fill: withAlpha(WOOD_CONTROL_INK.walnutInset, 0.85),
+            stroke: WOOD_CONTROL_INK.walnutInsetBorder,
+            lineWidth: 2,
+            radius: barR,
+        });
+        // 内嵌暖金进度条 + 顶部高光
         if (m5Done > 0) {
-            builder.rect(m5BarX, m5BarY, m5BarW * m5Done, 3, {
+            const innerMaxW = barW - inset * 2;
+            const fillW = Math.max(barH - inset * 2, innerMaxW * m5Done);
+            const innerH = barH - inset * 2;
+            const innerY = barY + inset;
+            builder.rect(barX + inset, innerY, fillW, innerH, {
                 fill: WOOD_CONTROL_INK.goldAccent,
-                radius: 1.5,
+                radius: innerH / 2,
             });
+            builder.rect(barX + inset + 2, innerY + innerH - 3.5, Math.max(0, fillW - 4), 2.5, {
+                fill: withAlpha(palette.panel, 0.45),
+                radius: 1.25,
+            });
+            // 进度末端小珠锚点（进行中）
+            if (m5Done < 1) {
+                const beadX = barX + inset + fillW - innerH / 2;
+                const beadY = barY + barH / 2;
+                builder.circle(beadX, beadY, innerH * 0.62, {
+                    fill: WOOD_CONTROL_INK.goldAccent,
+                    stroke: WOOD_CONTROL_INK.walnutInsetBorder,
+                    lineWidth: 1.5,
+                });
+                builder.circle(beadX - 1.2, beadY + 1.5, 2.2, {
+                    fill: withAlpha(palette.panel, 0.85),
+                });
+            }
         }
+        // 右侧百分比读数（左缘紧随槽尾，清晰直读完成度）
+        const pct = Math.round(m5Done * 100);
+        builder.text(barX + barW + 12, barY + barH / 2, `${pct}%`, {
+            fill: WOOD_CONTROL_INK.cancelText,
+            font: UI_FONT.hudSmall,
+            align: 'left',
+            baseline: 'middle',
+        });
     }
 
     // Sprint-only HUD block: score + multiplier + combo
