@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "0e6dddf6d4b7cbe9498ed14f19506bf419fdc12682f6431e721a6a026ce4cd2f",
+      "sha256": "9c0f865e5f71e681045d12a53b6b7cd264cdd9865146ea6c5ca40d3483b9f469",
       "tier": "normal",
       "sections": [
         {
@@ -144499,17 +144499,17 @@
     },
     {
       "path": "production/specs/beads-hint-v3-art-assets/tasks.md",
-      "tokens": 1313,
-      "lines": 51,
-      "sha256": "44e8795abcc7eb74f4f9cf584a471f38efa0e74368c4741eae8ba1ea254ac41f",
+      "tokens": 1766,
+      "lines": 66,
+      "sha256": "de029062437a6c96ee0b87c638c3b8f9ebe4c4cc5f240d9cd44e20b37304543b",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 《拼豆》提示与动效 v3 美术生图交接包",
           "level": 1,
           "startLine": 1,
-          "endLine": 52,
-          "tokens": 1294,
+          "endLine": 67,
+          "tokens": 1747,
           "summary": "关联 Spec：production/specs/beads-hint-v3-art-assets/spec.md ｜ ",
           "keywords": [
             "Tasks",
@@ -144569,8 +144569,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 49,
-          "endLine": 52,
-          "tokens": 38,
+          "endLine": 67,
+          "tokens": 491,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
@@ -144964,17 +144964,17 @@
     },
     {
       "path": "production/specs/beads-hint-v3-tutorial-and-vfx/tasks.md",
-      "tokens": 2097,
-      "lines": 65,
-      "sha256": "b2d24f3f4a9e5d3509b17994d9bfd8e50678a9d65fc5aee9df0ed366c486ba91",
+      "tokens": 4569,
+      "lines": 118,
+      "sha256": "a4f1c34dc70efd0c0fafb19450162f2040b59f715e97f695adee9907c0fe30b3",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 《拼豆》提示与动效 v3 与双层引导框架落码",
           "level": 1,
           "startLine": 1,
-          "endLine": 66,
-          "tokens": 2075,
+          "endLine": 119,
+          "tokens": 4547,
           "summary": "关联 Spec：production/specs/beads-hint-v3-tutorial-and-vfx/spec",
           "keywords": [
             "Tasks",
@@ -145033,8 +145033,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 63,
-          "endLine": 66,
-          "tokens": 38,
+          "endLine": 119,
+          "tokens": 2510,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
