@@ -52,8 +52,8 @@ export const TRAY_FULL_ALERT_MS = 500;
 /** `[WXG-T-1151 · TODO-FLOW-05 DEC-1 2C]` 直填引导闪烁时长（计划 §3.1；`2C` 存在同色空格时闪烁引导直填格）。 */
 export const DIRECT_FILL_FLASH_MS = 900;
 
-/** `[WXG-T-1151 · TODO-FLOW-05 DEC-2]` 智能续选默认开关（计划 §3.1；默认开 = 新玩家即得）。 */
-export const SMART_AUTO_SELECT_DEFAULT = true;
+/** `[WXG-T-1446]` 智能续选默认关闭（收归二期 Fever 奖励时段储备，见 design/proposals/2026-12-26-phase2-fever-smart-autoselect.md）。 */
+export const SMART_AUTO_SELECT_DEFAULT = false;
 
 /* ─────────────────────────────────────────────────────────────────────
  * [WXG-T-1205 · beads-flow-hint-core] 心流提示核心（spec §3.1）。
