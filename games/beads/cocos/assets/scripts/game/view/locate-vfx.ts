@@ -43,8 +43,8 @@ export const HINT_EFFECT_FLAGS = {
     idleHintRing: true,
     /** 10. 托盘持色挡路圆虚线框（盘面异色占目标格） */
     trayBlockCueRing: false,
-    /** 11. 选中色可落空格目标环（已暂关，待改接与 #9 同源的阶梯延时触发） */
-    focusTargetRing: false,
+    /** 11. 选中色可落空格目标环（学徒阶梯延时后亮出所有可落空洞，暖金同心圆角方光环） */
+    focusTargetRing: true,
 } as const;
 
 /**

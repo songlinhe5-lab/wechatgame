@@ -180,6 +180,7 @@ export function buildSnapshotSource(t: RankSnapshotWiringTarget, opts: { onboard
     // `[WXG-T-1349 · spec §3.4]` 流改器寻珠腿 + 告急闩锁 + 提示强度档（只读投影源）。
     get flowLocateEnabled() { return t._flowModifiers.locateEnabled; },
     get flowLocateCooldownMs() { return t._flowModifiers.locateCooldownMs; },
+    get selectedIdleFired() { return t._play._selectedIdleFired; },
     // `[WXG-T-1351]` Wave 2-B 视图只读投影源（学徒阶 / 当前局内引导位 / 道具栏可见门）。
     get apprenticeRank() { return t._play._apprenticeRank; },
     get activeInRunGuideId() { return t._inRunGuideGate.activeGuideId; },

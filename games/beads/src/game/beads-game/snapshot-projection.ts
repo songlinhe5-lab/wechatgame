@@ -126,6 +126,7 @@ export interface SnapshotSource {
      *  冷却分母改读 `flowLocateCooldownMs`，`flowLocateEnabled` 驱动 `showLocateHint` 复建门）。 */
     readonly flowLocateEnabled: boolean;
     readonly flowLocateCooldownMs: number;
+    readonly selectedIdleFired: boolean;
     /** `[WXG-T-1349 · spec §3.4]` 告急视觉闩锁（`+2s` 迟滞判据在 `BeadsGame`，投影只抄 ⇒ L5）。 */
     readonly urgentVisual: boolean;
     /** `[WXG-T-1349 · spec §3.4]` 提示强度档（真源 = `BeadsGame` 现役修饰器/升档态）。 */
@@ -507,6 +508,7 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
         src.machine.current === 'playing'
             ? Math.min(1, Math.max(0, src.locateHintCooldownMs) / src.flowLocateCooldownMs)
             : 0;
+    s.selectedIdleFired = src.machine.current === 'playing' && src.selectedIdleFired;
 
     // GAP-03 首屏引导（[WXG-T-1153 · TODO-FLOW-06] 重做）：仅**首关**（`onboardingLevelEligible`
     // = levelIndex 0 且 id 1）、普通模式 PLAYING、未退场时激活；测试关（id 90/91）零受扰。

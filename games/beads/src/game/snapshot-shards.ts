@@ -62,7 +62,7 @@ export const PLAY_SHARD_FIELDS = [
     // `[WXG-T-1358 · spec §2.4]` 轨道二【灵光心流 A′】只读投影（真源 = `BeadsGame` ⇒ play 片；默认 false ⇒ 金样零漂移）。
     'flowAuraActive', 'flowAuraGraduated',
     // `[WXG-T-1173]` 闲置选珠提示（选锚区同源 ⇒ play 片）。
-    'idleHintCount', 'idleHintRows', 'idleHintCols', 'idleHintSlots',
+    'idleHintCount', 'idleHintRows', 'idleHintCols', 'idleHintSlots', 'selectedIdleFired',
     'powerupFreeUses', 'powerupInventory', 'powerupInventoryMode',
     // `[WXG-T-1362]` 四型道具 Lv1–Lv3 等级只读投影（真源 = `BeadsGame._powerupLevels` ⇒ play 片；默认全 1 ⇒ 金样零漂移）。
     'powerupLevels',

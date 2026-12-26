@@ -7,14 +7,14 @@
  * 热路径零分配（复用循环外 `ctx.tileOpts` / `ctx.dimMix` 整型槽）、零裸 hex、命令序与 Base 等价。
  */
 import type { RenderModelBuilder } from '@wxgame/framework';
-import { DENIED_RING_LINEWIDTH, FOCUS_RING_STYLES, HINT_STYLE_TIER, type HintStyleTier } from '../../../config/tuning/motion-hint.js';
+import { DENIED_RING_LINEWIDTH, HINT_STYLE_TIER, type HintStyleTier } from '../../../config/tuning/motion-hint.js';
 import { WRONG_FADE_IN_MS, WRONG_FX_MS, WRONG_FADE_OUT_MS, WRONG_HOLD_MS } from '../../../config/tuning/motion-feedback.js';
 import type { BeadsSnapshot } from '../../../game/state.js';
 import { drawEmptySocket, drawGhostSymbol, drawLockedBead, drawStateRing, drawTargetTile } from '../../bead-render.js';
-import { withAlpha, type BeadInks, type BeadsPalette } from '../../palette.js';
+import type { BeadInks, BeadsPalette } from '../../palette.js';
 import { deniedPressScale } from '../../scene-vfx.js';
-import { HINT_EFFECT_FLAGS, ringFitRadius } from '../../locate-vfx.js';
-import { breathe, drawIdleHintRing, hintAlpha, ringFitSize } from '../shared.js';
+import { HINT_EFFECT_FLAGS } from '../../locate-vfx.js';
+import { drawIdleHintRing, hintAlpha, ringFitSize } from '../shared.js';
 import type { GridFrameCtx } from './base-helpers.js';
 
 /**
@@ -27,34 +27,15 @@ function drawFocusTargetRing(
     cx: number,
     cy: number,
     size: number,
-    focusInk: string,
+    _focusInk: string,
     palette: BeadsPalette,
     clock: number,
     reduce: boolean,
     tier: HintStyleTier = HINT_STYLE_TIER,
     gridPitch: number = size,
 ): void {
-    const style = FOCUS_RING_STYLES[tier];
-    const a = reduce ? style.alphaStatic : breathe(clock, style.periodMs, style.alphaMin, style.alphaMax);
-    const span = Math.max(0.001, style.alphaMax - style.alphaMin);
-    const norm = (a - style.alphaMin) / span;
-    const desired = reduce
-        ? size * (style.sizeScale + (style.sizePulseGain > 0 ? style.sizePulseGain * 0.67 : 0))
-        : size * (style.sizeScale + style.sizePulseGain * norm);
-    // `[WXG-T-1434]` 全圆形三层：内衬底圆 + 白衬圆环 + focusInk 主圆环（外缘按格距钳位）。
-    const r = ringFitRadius(desired / 2, style.haloLineWidth, gridPitch);
-    const fillSize = size * style.fillScale;
-    builder.circle(cx, cy, fillSize / 2, {
-        fill: withAlpha(focusInk, style.fillAlpha * a),
-    });
-    builder.circle(cx, cy, r, {
-        stroke: withAlpha(palette.panel, style.haloAlphaScale * a),
-        lineWidth: style.haloLineWidth,
-    });
-    builder.circle(cx, cy, r, {
-        stroke: withAlpha(focusInk, a),
-        lineWidth: style.mainLineWidth,
-    });
+    // `[2026-12-26]` 弃用实时白圆圈：统一复用 `#9` 暖金同心圆角方光环，紧贴可落底槽轮廓。
+    drawIdleHintRing(builder, cx, cy, size, palette, clock, reduce, tier, gridPitch);
 }
 
 /**
@@ -183,7 +164,7 @@ export function drawCellEmpty(
     }
     // [WXG-T-1146 §3.3] 选中锚同色的可填空格呼吸环（[2026-12-20] 双档 A/B 增强）；
     // 与 `hint` 蓝环**并行不互掉**（前者说「能落」，后者说「先落这」）；无选中不画。
-    if (HINT_EFFECT_FLAGS.focusTargetRing && dimOn && cell.colorIdx === activeColor) {
+    if (HINT_EFFECT_FLAGS.focusTargetRing && snap.selectedIdleFired && dimOn && cell.colorIdx === activeColor) {
         drawFocusTargetRing(builder, bx, cy, snap.gridCell, focusInk, palette, snap.pulseClock, snap.reduceMotion, snap.hintStyleTier, snap.gridPitch);
     }
     // [WXG-T-1173 · spec §3.5] 闲置代表珠 = 空格（边缘情形）⇒ 同画闲置提示环（[2026-12-20] 双档 A/B）。

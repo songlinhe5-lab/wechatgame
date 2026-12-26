@@ -142,6 +142,8 @@ export interface PlaySnapshotFields {
   idleHintRows: number[];
   idleHintCols: number[];
   idleHintSlots: number[];
+  /** `[2026-12-26]` 选中态停顿延时已触发（`#11` 可落空洞光环门控，超时后点亮全部可落空洞）。 */
+  selectedIdleFired: boolean;
 
   /** Stage geometry for hit-testing-agnostic rendering (§3.3 derivation). */
   gridLeft: number;
@@ -339,6 +341,7 @@ export function createPlayShard(tuning: BeadsTuning): PlaySnapshotFields {
     idleHintRows: [-1, -1, -1],
     idleHintCols: [-1, -1, -1],
     idleHintSlots: [-1, -1, -1],
+    selectedIdleFired: false,
     powerupFreeUses: {
       windowRestore: POWERUP_FREE_USES,
       randomRestore: POWERUP_FREE_USES,

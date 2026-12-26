@@ -8,7 +8,7 @@ import { gridLayoutFor, type GridLayout } from '../../config/tuning/board-camera
 import { HOURGLASS_THAW_WARN_S, type AllPowerupType } from '../../config/tuning/gameplay-powerups.js';
 import type { BeadsTuning } from '../../config/tuning/gameplay-scoring.js';
 import { DESIGN_W, PUZZLE_BAND } from '../../config/tuning/layout.js';
-import { ERROR_HINT_BLIND_STREAK, ERROR_HINT_WRONG_STREAK, LOCATE_AUTO_SUPPRESS_GAP_MS, LOCATE_FIRST_SELECT_MS, LOCATE_SELECTED_REPEAT_MS, URGENT_VISUAL_HYSTERESIS_S, visualUrgentThresholdSec } from '../../config/tuning/motion-flight.js';
+import { ERROR_HINT_BLIND_STREAK, ERROR_HINT_WRONG_STREAK, LOCATE_AUTO_SUPPRESS_GAP_MS, LOCATE_SELECTED_REPEAT_MS, URGENT_VISUAL_HYSTERESIS_S, visualUrgentThresholdSec } from '../../config/tuning/motion-flight.js';
 import { nextBeadLod } from '../../config/tuning/motion-wave.js';
 
 import type { BeadsLevelRaw } from '../../config/levels.js';
@@ -218,8 +218,14 @@ export class StepHintCoordinator {
       ) {
         return; // 冻结：累加器原样保留（同无选中判例），结束后接着加。
       }
-      // `[2026-12-26]` 选中态停顿兜底与左侧主动寻珠钮解耦（隐藏寻珠钮不静音选中停顿提示）。
-      const needMs = this._host.selectedIdleFired ? LOCATE_SELECTED_REPEAT_MS : Math.min(this._host.flowModifiers.selectedIdleDelayMs, LOCATE_FIRST_SELECT_MS);
+      // `[2026-12-26]` 选中态停顿延时统一走学徒阶梯（常规 `selectedIdleDelayMs` 10→8s，残局 `idleEndgameDelayMs` 8→5s）。
+      const mods = this._host.flowModifiers;
+      const unplaced = this._unplacedTotal();
+      const firstNeedMs =
+        unplaced > 0 && unplaced <= mods.idleEndgameMaxUnplaced
+          ? mods.idleEndgameDelayMs
+          : mods.selectedIdleDelayMs;
+      const needMs = this._host.selectedIdleFired ? LOCATE_SELECTED_REPEAT_MS : firstNeedMs;
       this._host.selectedIdleMs += Math.max(0, dt) * 1000;
       if (this._host.selectedIdleMs < needMs) return;
       this._host.selectedIdleMs = 0;
