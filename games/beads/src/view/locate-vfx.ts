@@ -41,7 +41,7 @@ export const HINT_EFFECT_FLAGS = {
     colorCompleteRing: false,
     /** 9. 闲置提示蓝环（盘面错位珠 / 空格 / 托盘组首槽 3 处） */
     idleHintRing: true,
-    /** 10. 托盘持色挡路圆虚线框（盘面异色占目标格） */
+    /** 10. 挡路槽格角直角框（学徒阶梯延时后弱显：盘面目标色被异色珠占据） */
     trayBlockCueRing: true,
     /** 11. 选中色可落空格目标环（学徒阶梯延时后亮出所有可落空洞，暖金同心圆角方光环） */
     focusTargetRing: true,
@@ -74,6 +74,36 @@ export function drawDashedRing(
         const a1 = a0 + step * 0.58;
         builder.line(cx + Math.cos(a0) * r, cy + Math.sin(a0) * r, cx + Math.cos(a1) * r, cy + Math.sin(a1) * r, stroke, lineWidth);
     }
+}
+
+/**
+ * `[WXG-T-1446 · #10 挡路槽弱提示]` 贴合目标**格角**的 4 个极短 L 形直角框（不圈圆角珠面，
+ * 与 `#6/#9/#11` 的圆角方光环形状彻底区隔，表达「底槽归属当前选中色、但上方被异色珠占住」）。
+ * 零分配，仅 8 条 `builder.line`。
+ */
+export function drawSlotCornerBrackets(
+    builder: RenderModelBuilder,
+    cx: number,
+    cy: number,
+    gridPitch: number,
+    stroke: string,
+    lineWidth: number = 1.2,
+): void {
+    const half = gridPitch / 2 - 1.5;
+    if (half <= 2) return;
+    const arm = Math.max(3, Math.min(6, gridPitch * 0.2));
+    const x0 = cx - half;
+    const x1 = cx + half;
+    const y0 = cy - half;
+    const y1 = cy + half;
+    builder.line(x0, y0, x0 + arm, y0, stroke, lineWidth);
+    builder.line(x0, y0, x0, y0 + arm, stroke, lineWidth);
+    builder.line(x1, y0, x1 - arm, y0, stroke, lineWidth);
+    builder.line(x1, y0, x1, y0 + arm, stroke, lineWidth);
+    builder.line(x0, y1, x0 + arm, y1, stroke, lineWidth);
+    builder.line(x0, y1, x0, y1 - arm, stroke, lineWidth);
+    builder.line(x1, y1, x1 - arm, y1, stroke, lineWidth);
+    builder.line(x1, y1, x1, y1 - arm, stroke, lineWidth);
 }
 
 /** 三角波呼吸（与 `shared.ts::breathe` 同式；本切片独立实现，避免循环依赖）。 */

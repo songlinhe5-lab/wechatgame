@@ -10,12 +10,12 @@
  */
 import type { RenderModelBuilder } from '../../../../framework/index';
 import { COLOR_WAVE_GLAZE_ALPHA, COLOR_WAVE_LOCK_RING_ALPHA, COLOR_WAVE_RING_ALPHA, COLOR_WAVE_RING_LINEWIDTH } from '../../../config/tuning/motion-wave';
-import { DENIED_PRESS_SHAKE_PX, DENIED_RING_LINEWIDTH, FOCUS_RING_LINEWIDTH } from '../../../config/tuning/motion-hint';
+import { DENIED_PRESS_SHAKE_PX, DENIED_RING_LINEWIDTH } from '../../../config/tuning/motion-hint';
 import { TILE_BLEED } from '../../../config/tuning/board';
 import type { BeadsSnapshot } from '../../../game/state';
 import { drawEmptySocket, drawFilledBead, drawStateRing, drawTargetTile } from '../../bead-render';
 import { BEAD_HIGHLIGHT_HEX, cueInkOf, withAlpha, type BeadInks, type BeadsPalette } from '../../palette';
-import { drawDashedRing, HINT_EFFECT_FLAGS } from '../../locate-vfx';
+import { drawSlotCornerBrackets, HINT_EFFECT_FLAGS } from '../../locate-vfx';
 import { drawIdleHintRing, drawLiftShadowOn, hintAlpha, ringFitRadius, ringFitSize } from '../shared';
 import type { FilledCellEval, GridFrameCtx } from './base-helpers';
 
@@ -156,9 +156,9 @@ export function renderFilledCell(
         cell.colorIdx === activeColor &&
         (cell.beadColorIdx || cell.colorIdx) !== activeColor
     ) {
-        // `[WXG-T-1434]` 托盘持色挡路态改单色圆虚线框（用户拍板：四角方折角 → 圆虚线框）。
-        const br = Math.min(snap.gridCell * 0.47, snap.gridPitch / 2 - 4);
-        drawDashedRing(builder, bx, cy, br, withAlpha(focusInk, blockRingA), FOCUS_RING_LINEWIDTH, 16);
+        // `[WXG-T-1446 · 方案 B]` 改用格角 L 形直角短框弱展示（不圈圆角珠面，与 `#6/#9/#11` 圆角方光环区隔），
+        // 表达「底下是正确目标槽、只是上方被异色珠占据」；叠加低 α（≤ 0.52）控制大面积错位时的视觉噪音。
+        drawSlotCornerBrackets(builder, bx, cy, snap.gridPitch, withAlpha(focusInk, blockRingA * 0.72), 1.2);
     }
     // [T-244 十八批] `pulse` 档只走**亮度通道** ⇒ 罩层打底光 + 锁边环给轮廓（环几何与
     // `wrong`/`named`/`denied` 同一个 `drawStateRing` ⇒ 「这格有话说」是既有语言）。

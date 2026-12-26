@@ -133,7 +133,8 @@ export function drawGrid(
         // `[WXG-T-1154 · P1-1]` `activeColor <= 30`：越界色号 `1 << n` 回绕 ⇒ 误开挡路提示。
         // [WXG-T-1206 · spec §3.4-3] ~~`snap.traySelected >= 0 &&`~~ **单侧门已撤**（K-053 划线留档）：
         // 托盘选中与盘面选中两种形态下，0 空格时均透视占据目标格的「挡路豆」。
-        dimOn && activeColor <= 30 && (snap.emptyColorMask & (1 << activeColor)) === 0;
+        // `[WXG-T-1446]` 改走 `selectedIdleFired` 学徒阶梯延时，避免点击瞬间全盘闪烁抢焦点。
+        dimOn && snap.selectedIdleFired && activeColor <= 30 && (snap.emptyColorMask & (1 << activeColor)) === 0;
     const blockRingA = blockCueOn ? focusBlockRingAlpha(snap.pulseClock, snap.reduceMotion) : 0;
     // [WXG-T-1173 · spec §3.5] 闲置锁存帧：蓝环与同色呼吸环不同时给（呼吸环优先）。
     const idleLatched = snap.idleHintCount > 0;
