@@ -156,9 +156,10 @@ export function renderFilledCell(
         cell.colorIdx === activeColor &&
         (cell.beadColorIdx || cell.colorIdx) !== activeColor
     ) {
-        // `[WXG-T-1446 · 方案 B]` 改用格角 L 形直角短框弱展示（不圈圆角珠面，与 `#6/#9/#11` 圆角方光环区隔），
-        // 表达「底下是正确目标槽、只是上方被异色珠占据」；叠加低 α（≤ 0.52）控制大面积错位时的视觉噪音。
-        drawSlotCornerBrackets(builder, bx, cy, snap.gridPitch, withAlpha(focusInk, blockRingA * 0.72), 1.2);
+        // `[WXG-T-1446 · 方案 B]` 格角 L 形直角短框（不圈圆角珠面，与 `#6/#9/#11` 圆角方光环区隔），
+        // 表达「底下是正确目标槽、只是上方被异色珠占据」；适度提亮线宽与闪烁 α（0.44–0.94）保证可读。
+        const bracketA = Math.min(0.95, blockRingA * 1.38);
+        drawSlotCornerBrackets(builder, bx, cy, snap.gridPitch, withAlpha(focusInk, bracketA), 2.0);
     }
     // [T-244 十八批] `pulse` 档只走**亮度通道** ⇒ 罩层打底光 + 锁边环给轮廓（环几何与
     // `wrong`/`named`/`denied` 同一个 `drawStateRing` ⇒ 「这格有话说」是既有语言）。

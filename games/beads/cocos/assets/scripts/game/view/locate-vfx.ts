@@ -87,11 +87,11 @@ export function drawSlotCornerBrackets(
     cy: number,
     gridPitch: number,
     stroke: string,
-    lineWidth: number = 1.2,
+    lineWidth: number = 2.0,
 ): void {
-    const half = gridPitch / 2 - 1.5;
+    const half = gridPitch / 2 - 1.2;
     if (half <= 2) return;
-    const arm = Math.max(3, Math.min(6, gridPitch * 0.2));
+    const arm = Math.max(4, Math.min(7.5, gridPitch * 0.24));
     const x0 = cx - half;
     const x1 = cx + half;
     const y0 = cy - half;
