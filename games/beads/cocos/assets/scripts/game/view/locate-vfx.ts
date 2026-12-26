@@ -103,31 +103,45 @@ export function drawIdleHintRing(
     if (!HINT_EFFECT_FLAGS.idleHintRing) return;
     const style = IDLE_HINT_STYLES[tier];
     const b = reduce ? style.alphaStatic : ringBreathe(clock, style.periodMs, style.alphaMin, style.alphaMax);
-    const maxOuter = gridPitch - 2;
-    const baseSize = Math.min(size * style.sizeScale, maxOuter > 0 ? maxOuter : size);
-    const cornerR = Math.round(baseSize * BEAD_CARD.radius);
-    const half = baseSize / 2;
-    // 1. 外层柔白闪烁发光衬（把暖金光环从所有珠色上清晰托起）
-    builder.rect(cx - half, cy - half, baseSize, baseSize, {
-        stroke: withAlpha(palette.panel, style.haloAlphaScale * b),
-        lineWidth: style.haloLineWidth,
-        radius: cornerR,
-    });
-    // 2. 主亮暖金轮廓环（贴合圆角方珠轮廓，醒目且契合暖木工坊调性）
+    // `[WXG-T-1446]` 严格同心贴合实际珠面轮廓（珠体占格径约 26/30 = 0.867，珠角半径 = beadSize * BEAD_CARD.radius）：
+    // 外扩偏移 = strokeW/2 ⇒ 描边内缘 0px 贴紧四边；同心圆角半径 = beadR + offset ⇒ 四角零裁切零悬空。
+    const beadSize = size * (26 / 30);
+    const beadR = beadSize * BEAD_CARD.radius;
+    const maxOuter = gridPitch - 1;
     const glowInk = WOOD_CONTROL_INK.goldAccent;
-    builder.rect(cx - half, cy - half, baseSize, baseSize, {
-        stroke: withAlpha(glowInk, b),
-        lineWidth: style.mainLineWidth,
-        radius: cornerR,
+
+    // 1. 外层柔白闪烁发光衬（中心线外扩 = mainW/2 + 0.5，柔和包裹暖金框）
+    const mainW = style.mainLineWidth;
+    const mainSize = Math.min(beadSize + mainW, maxOuter);
+    const mainOffset = (mainSize - beadSize) / 2;
+    const mainR = beadR + mainOffset;
+    const mainHalf = mainSize / 2;
+
+    const haloW = Math.min(style.haloLineWidth, mainW + 2.4);
+    const haloSize = Math.min(beadSize + haloW, maxOuter);
+    const haloOffset = (haloSize - beadSize) / 2;
+    const haloR = beadR + haloOffset;
+    const haloHalf = haloSize / 2;
+
+    builder.rect(cx - haloHalf, cy - haloHalf, haloSize, haloSize, {
+        stroke: withAlpha(palette.panel, style.haloAlphaScale * b),
+        lineWidth: haloW,
+        radius: haloR,
     });
-    // 3. 同形外扩闪烁脉冲环（暖金单向淡出，D1 减弱动效关闭）
+    // 2. 主亮暖金轮廓环（内缘精准吻合圆角方珠外轮廓）
+    builder.rect(cx - mainHalf, cy - mainHalf, mainSize, mainSize, {
+        stroke: withAlpha(glowInk, b),
+        lineWidth: mainW,
+        radius: mainR,
+    });
+    // 3. 同形外扩闪烁脉冲环（暖金单向淡出，保持同心圆角）
     if (style.pulseEnabled && !reduce) {
         const p = (((clock % style.pulsePeriodMs) + style.pulsePeriodMs) % style.pulsePeriodMs) / style.pulsePeriodMs;
         const ease = 1 - (1 - p) * (1 - p);
         const expandMax = Math.max(4, size * style.pulseExpand);
-        const pSize = Math.min(baseSize + expandMax * ease, Math.max(baseSize, gridPitch + 6));
+        const pSize = Math.min(mainSize + expandMax * ease, Math.max(mainSize, gridPitch + 6));
         const pHalf = pSize / 2;
-        const pR = Math.round(pSize * BEAD_CARD.radius);
+        const pR = beadR + (pSize - beadSize) / 2;
         builder.rect(cx - pHalf, cy - pHalf, pSize, pSize, {
             stroke: withAlpha(glowInk, style.pulseAlphaMax * (1 - p)),
             lineWidth: style.pulseLineWidth,
