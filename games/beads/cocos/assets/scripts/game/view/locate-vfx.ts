@@ -44,7 +44,7 @@ export const HINT_EFFECT_FLAGS = {
     /** 10. 托盘持色挡路圆虚线框（盘面异色占目标格） */
     trayBlockCueRing: false,
     /** 11. 选中色可落空格目标环（tray 选中色提示盘面空位） */
-    focusTargetRing: false,
+    focusTargetRing: true,
 } as const;
 
 /**

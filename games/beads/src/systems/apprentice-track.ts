@@ -120,31 +120,31 @@ export function apprenticeFlowModifiers(
   let hintStyleTier: HintStyleTier;
 
   if (r >= 4) {
-    idleDelayMs = 4500;
-    selectedIdleDelayMs = 5000;
+    idleDelayMs = 8000;
+    selectedIdleDelayMs = 8000;
     idleEndgameMaxUnplaced = 9;
-    idleEndgameDelayMs = 3500;
+    idleEndgameDelayMs = 5000;
     locateCooldownMs = 4500;
     hintStyleTier = 'B';
   } else if (r === 3) {
-    idleDelayMs = 5000;
-    selectedIdleDelayMs = 5500;
-    idleEndgameMaxUnplaced = 6;
-    idleEndgameDelayMs = 4500;
+    idleDelayMs = 9000;
+    selectedIdleDelayMs = 8500;
+    idleEndgameMaxUnplaced = 8;
+    idleEndgameDelayMs = 5500;
     locateCooldownMs = 5500;
     hintStyleTier = 'A';
   } else if (r === 2) {
-    idleDelayMs = 10000;
-    selectedIdleDelayMs = 10000;
+    idleDelayMs = 9500;
+    selectedIdleDelayMs = 9000;
     idleEndgameMaxUnplaced = 6;
-    idleEndgameDelayMs = 4500;
+    idleEndgameDelayMs = 6500;
     locateCooldownMs = 7000;
     hintStyleTier = 'A';
   } else if (r === 1) {
     idleDelayMs = 10000;
-    selectedIdleDelayMs = 10000;
+    selectedIdleDelayMs = 9500;
     idleEndgameMaxUnplaced = 6;
-    idleEndgameDelayMs = 4500;
+    idleEndgameDelayMs = 7000;
     locateCooldownMs = 7000;
     hintStyleTier = 'A';
   } else {
