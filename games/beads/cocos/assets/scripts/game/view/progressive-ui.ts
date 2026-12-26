@@ -238,11 +238,11 @@ export function drawApprenticeStudyLeg(
     const perks = study.unlockedPerks;
     const rankGoals = ['通关 L01 解锁', '通关 L03 解锁', '通关 L05 或 12★', '通关 L07 或 18★', '通关 L09 或 24★'];
     const rankDescs = ['基础提示陪伴', '残局提示延长至 6 颗', '智能定位冷却缩短', '高亮引导自动响应', '手艺印章册开启'];
-    const startY = top - 222;
-    const step = 88;
+    const startY = top - 232;
+    const step = 110;
     const cardX = frameX(geo, dc.x);
     const cardW = frameLen(geo, dc.w);
-    const cardH = frameLen(geo, 72);
+    const cardH = frameLen(geo, 92);
     for (let i = 0; i < 5; i += 1) {
         const cy = startY - i * step;
         const cardY = frameY(geo, cy) - cardH / 2;
@@ -259,41 +259,41 @@ export function drawApprenticeStudyLeg(
                 radius: frameLen(geo, 16),
             });
         }
-        const iconCx = frameX(geo, dc.x + 62);
+        const iconCx = frameX(geo, dc.x + 64);
         const iconCy = frameY(geo, cy);
         if (unlocked) {
             if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.stampSealUnlocked)) {
-                const sSize = frameLen(geo, 48);
+                const sSize = frameLen(geo, 62);
                 builder.blit(DIALOG_CONTENT_TEXTURES.stampSealUnlocked, iconCx - sSize / 2, iconCy - sSize / 2, sSize, sSize);
             } else {
-                builder.circle(iconCx, iconCy, frameLen(geo, 18), { fill: GOLD_ACCENT });
+                builder.circle(iconCx, iconCy, frameLen(geo, 22), { fill: GOLD_ACCENT });
             }
         } else if (menuBitmapReady(MENU_TEXTURES.lock)) {
-            builder.circle(iconCx, iconCy, frameLen(geo, 22), { stroke: WALNUT_BORDER, lineWidth: frameLen(geo, 2) });
-            const lw = frameLen(geo, 24);
-            const lh = frameLen(geo, 27);
+            builder.circle(iconCx, iconCy, frameLen(geo, 28), { stroke: WALNUT_BORDER, lineWidth: frameLen(geo, 2) });
+            const lw = frameLen(geo, 30);
+            const lh = frameLen(geo, 34);
             builder.blit(MENU_TEXTURES.lock, iconCx - lw / 2, iconCy - lh / 2, lw, lh);
         } else {
-            builder.circle(iconCx, iconCy, frameLen(geo, 14), { stroke: WALNUT_BORDER, lineWidth: frameLen(geo, 2) });
+            builder.circle(iconCx, iconCy, frameLen(geo, 18), { stroke: WALNUT_BORDER, lineWidth: frameLen(geo, 2) });
         }
         const lightOak = unlocked && ready;
         const titleTxt = APPRENTICE_RANK_TITLES[i] ?? '';
         const descTxt = unlocked ? (perks[i] ?? rankDescs[i]!) : rankGoals[i]!;
-        builder.text(frameX(geo, dc.x + 102), frameY(geo, cy + 14), titleTxt, {
+        builder.text(frameX(geo, dc.x + 112), frameY(geo, cy + 16), titleTxt, {
             fill: unlocked ? (lightOak ? WOOD_CONTROL_INK.linenText : CREAM_TEXT) : CREAM_SUB,
             font: frameFont(geo, UI_FONT.labelBold),
             align: 'left',
             baseline: 'middle',
             ...(lightOak ? {} : { shadow: STUDY_SHADOW }),
         });
-        builder.text(frameX(geo, dc.x + 102), frameY(geo, cy - 16), descTxt, {
-            fill: unlocked ? (lightOak ? WOOD_CONTROL_INK.contentBg : CREAM_SUB) : withAlpha(CREAM_SUB, 0.7),
+        builder.text(frameX(geo, dc.x + 112), frameY(geo, cy - 18), descTxt, {
+            fill: unlocked ? (lightOak ? WOOD_CONTROL_INK.contentBg : CREAM_SUB) : withAlpha(CREAM_SUB, 0.72),
             font: frameFont(geo, UI_FONT.cell),
             align: 'left',
             baseline: 'middle',
         });
         if (i === rank) {
-            builder.text(frameX(geo, dc.x + dc.w - 42), iconCy, '当前', {
+            builder.text(frameX(geo, dc.x + dc.w - 36), iconCy, '当前', {
                 fill: lightOak ? WOOD_CONTROL_INK.amberTabBot : GOLD_ACCENT,
                 font: frameFont(geo, UI_FONT.cell),
                 align: 'right',
@@ -302,12 +302,12 @@ export function drawApprenticeStudyLeg(
         }
     }
     if (study.s12HandedOff) {
-        builder.circle(frameX(geo, dc.x + 54), frameY(geo, top - 514), frameLen(geo, 14), {
+        builder.circle(frameX(geo, dc.x + 54), frameY(geo, top - 742), frameLen(geo, 14), {
             fill: palette.danger,
             stroke: GOLD_ACCENT,
             lineWidth: frameLen(geo, 2),
         });
-        builder.text(frameX(geo, dc.x + 78), frameY(geo, top - 514), '定心印已交棒', {
+        builder.text(frameX(geo, dc.x + 78), frameY(geo, top - 742), '定心印已交棒', {
             fill: GOLD_ACCENT,
             font: frameFont(geo, UI_FONT.labelBold),
             align: 'left',
