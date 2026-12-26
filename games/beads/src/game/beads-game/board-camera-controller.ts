@@ -28,7 +28,7 @@ import { TOUCH_MIN } from '../../config/tuning/board-tray.js';
 import { DESIGN_W, liveDesignHeight, PUZZLE_BAND } from '../../config/tuning/layout.js';
 
 import type { BeadGrid } from '../../entities/grid.js';
-import { fitCamera, resetGesture } from '../../systems/board-camera.js';
+import { clampCamera, fitCamera, resetGesture } from '../../systems/board-camera.js';
 import type { IdleHintPick } from '../../systems/idle-hint.js';
 import {
   createBoardCameraState,
@@ -422,6 +422,10 @@ export class BoardCameraController {
   }
 
   private _changed(): void {
+    // `[WXG-T-1446]` 无论平移、缩放、滑杆、惯性或补间，统一按真实非 void 珠面包围盒再夹取一次，
+    // 确保上下左右在任意倍率下都至少保留 `MIN_VISIBLE_CELLS`（2）行/列真实珠子可见。
+    const g = this._host.grid;
+    clampCamera(this._st.cam, g.cols, g.rows, g);
     this._host.layoutChanged();
     // 设置倍率/手势可在快照投影前发生（测试直设与真实输入同源）⇒ 同步刷新按钮可见性。
     this.refreshNavigation();

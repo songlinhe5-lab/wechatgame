@@ -51,6 +51,11 @@ export class BeadGrid {
   /** `[WXG-T-1056]` 非 void 格的**列轴跨度**（含 `x` 锁定格，口径同缩略墨界 T-1055）；全 void ⇒ `cols`。
    * 构造期一次算好 ⇒ 初始 fit 读它零扫描、零分配。 */
   private readonly _contentCols: number;
+  /** 非 void 实豆包围盒（构造期一次计算，含端点；相机边界夹取用）。 */
+  readonly contentMinRow: number;
+  readonly contentMaxRow: number;
+  readonly contentMinCol: number;
+  readonly contentMaxCol: number;
   private _filledCount = 0;
   /** Misplaced (`filled` with bead ≠ 底色) counter, maintained incrementally. */
   private _misplacedCount = 0;
@@ -62,6 +67,8 @@ export class BeadGrid {
     this.cols = pattern[0]?.length ?? 0;
     this._cells = [];
     let fillable = 0;
+    let inkMinR = this.rows;
+    let inkMaxR = -1;
     let inkMinC = this.cols;
     let inkMaxC = -1;
     for (let i = 0; i < this.rows; i++) {
@@ -69,6 +76,8 @@ export class BeadGrid {
       for (let j = 0; j < this.cols; j++) {
         const ch = row[j]!;
         if (ch !== '.') {
+          if (i < inkMinR) inkMinR = i;
+          if (i > inkMaxR) inkMaxR = i;
           if (j < inkMinC) inkMinC = j;
           if (j > inkMaxC) inkMaxC = j;
         }
@@ -94,6 +103,10 @@ export class BeadGrid {
       }
     }
     this._fillableTotal = fillable;
+    this.contentMinRow = inkMaxR < 0 ? 0 : inkMinR;
+    this.contentMaxRow = inkMaxR < 0 ? Math.max(0, this.rows - 1) : inkMaxR;
+    this.contentMinCol = inkMaxC < 0 ? 0 : inkMinC;
+    this.contentMaxCol = inkMaxC < 0 ? Math.max(0, this.cols - 1) : inkMaxC;
     this._contentCols = inkMaxC < 0 ? this.cols : inkMaxC - inkMinC + 1;
   }
 

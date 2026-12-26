@@ -234,26 +234,44 @@ export function applyPan(
  * **[七续裁 v1.69]** 纵向窗口换尺：操作边界 = 「菜单下 ~ 托盘上」（`OP_Y_LO/HI`，716 高），
  * 不再用 `PUZZLE_BAND` 的 560；新操作心相对带心偏 −8 ⇒ Y 轴上下限**不对称**（如实）。
  */
+/** 非 void 真实珠面内容包围盒（含端点下标，由 `BeadGrid` 构造期一次计算）。 */
+export interface BoardContentBounds {
+  readonly contentMinRow: number;
+  readonly contentMaxRow: number;
+  readonly contentMinCol: number;
+  readonly contentMaxCol: number;
+}
+
 /**
- * `[WXG-T-1090/1446]` 拖动/缩放边界至少要露出的盘面格数（上下左右无论缩小放大至少 2 行/列可见）。
+ * `[WXG-T-1090/1446]` 拖动/缩放边界至少要露出的真实珠面行/列数（无论缩小放大，上下左右至少 2 行/列可见）。
  */
 export const MIN_VISIBLE_CELLS = 2;
 
-export function clampCamera(cam: BoardCamera, cols: number, rows: number): void {
+export function clampCamera(
+  cam: BoardCamera,
+  cols: number,
+  rows: number,
+  bounds?: BoardContentBounds,
+): void {
   cam.zoom = clamp(cam.zoom, CAMERA_ZOOM_MIN, CAMERA_ZOOM_MAX);
+  const pitch = BEAD_PITCH * cam.zoom;
   const b = boardPx(cols, rows, cam.zoom);
-  const minVisX = Math.min(MIN_VISIBLE_CELLS, cols) * BEAD_PITCH * cam.zoom;
-  const minVisY = Math.min(MIN_VISIBLE_CELLS, rows) * BEAD_PITCH * cam.zoom;
-  // X：盘面左/右可见宽度各 ≥ minVisX（视口 = 全宽 `WINDOW_W`，对称）。
-  let minOffX = minVisX - WINDOW_W / 2 - b.w / 2;
-  let maxOffX = WINDOW_W / 2 - minVisX + b.w / 2;
+  const minR = bounds && Number.isFinite(bounds.contentMinRow) ? bounds.contentMinRow : 0;
+  const maxR = bounds && Number.isFinite(bounds.contentMaxRow) ? bounds.contentMaxRow : Math.max(0, rows - 1);
+  const minC = bounds && Number.isFinite(bounds.contentMinCol) ? bounds.contentMinCol : 0;
+  const maxC = bounds && Number.isFinite(bounds.contentMaxCol) ? bounds.contentMaxCol : Math.max(0, cols - 1);
+  const contentCols = Math.max(1, maxC - minC + 1);
+  const contentRows = Math.max(1, maxR - minR + 1);
+  const minVisX = Math.min(MIN_VISIBLE_CELLS, contentCols) * pitch;
+  const minVisY = Math.min(MIN_VISIBLE_CELLS, contentRows) * pitch;
+  // X：真实珠面左/右可见宽度各 ≥ minVisX（视口 = 全宽 `WINDOW_W`）。
+  let minOffX = minVisX - WINDOW_W / 2 + b.w / 2 - (maxC + 1) * pitch;
+  let maxOffX = WINDOW_W / 2 - minVisX + b.w / 2 - minC * pitch;
   if (minOffX > maxOffX) { const mid = (minOffX + maxOffX) / 2; minOffX = mid; maxOffX = mid; }
-  // Y：`[WXG-T-1105 · 用户 2026-11-27 令]` 视口 = **整屏高**（不再用盘带），盘心仍锚带心；
-  // offset 相对带心的偏置 ⇒ 上/下限换算各减 `BAND_MID_Y`（与 `gridLayoutFor` 同源）。
+  // Y：`[WXG-T-1105/1446]` 视口 = 整屏高（0..screenH），真实珠面上/下可见高度各 ≥ minVisY。
   const screenH = liveDesignHeight();
-  let minOffY = minVisY - BAND_MID_Y - b.h / 2;
-  let maxOffY = screenH - minVisY - BAND_MID_Y + b.h / 2;
-  // 盘面本身比「屏高 + 2×minVisY」还窄时两侧条件会打架 ⇒ 退化为**居中**（不留可拖余量）。
+  let minOffY = minVisY - BAND_MID_Y - b.h / 2 + minR * pitch;
+  let maxOffY = screenH - minVisY - BAND_MID_Y - b.h / 2 + (maxR + 1) * pitch;
   if (minOffY > maxOffY) { const mid = (minOffY + maxOffY) / 2; minOffY = mid; maxOffY = mid; }
   cam.offsetX = clamp(cam.offsetX, minOffX, maxOffX);
   cam.offsetY = clamp(cam.offsetY, minOffY, maxOffY);

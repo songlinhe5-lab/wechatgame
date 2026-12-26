@@ -10,6 +10,7 @@ import { MIN_VISIBLE_CELLS } from '../../systems/board-camera.js';
 import type { GameServices, HapticKind } from '@wxgame/framework';
 import type { BeadsSnapshot } from '../state.js';
 import type { BeadsEvents } from '../beads-game-types.js';
+import type { BeadGrid } from '../../entities/grid.js';
 import type { RunStatePlay } from './run-state-play.js';
 import type { FeedbackFx } from './feedback-fx.js';
 import type { BoardCameraController } from './board-camera-controller.js';
@@ -21,6 +22,7 @@ export interface SnapshotOpsHost {
   readonly _play: RunStatePlay;
   readonly _fx: FeedbackFx;
   readonly _board: BoardCameraController;
+  readonly _grid: BeadGrid;
   /** 材质→触觉映射（宿主转发 `effects-dispatch.ts::hapticKindForMaterial`）。 */
   _hapticKindFor(type: string, payload: unknown): HapticKind | undefined;
 }
@@ -48,19 +50,21 @@ export function applyDragResidual(g: SnapshotOpsHost): void {
   const snap = g._snapshot;
   snap.gridLeft += s.dx / scale;
   snap.gridTop += -s.dy / scale;
-  // `[WXG-T-1091 · 用户 2026-11-26]` 残差叠加必须**再夹一次边界**：本方法跑在
-  // `projectSnapshot` 之后、绕过 `clampCamera` ⇒ 拖动跟手的那几帧会把盘面推出「至少 4 格可见」
-  // 的区间（用户实测「左右拖动/缩放时没有保住 4 格」）。这里按同一口径把 `gridLeft/gridTop`
-  // 夹回可见区间：与 `clampCamera` 的 `MIN_VISIBLE_CELLS × pitch` 同源（`gridPitch` 已含 zoom）。
-  const minVis = MIN_VISIBLE_CELLS * snap.gridPitch;
-  const bw = snap.gridCols * snap.gridPitch;
-  const bh = snap.gridRows * snap.gridPitch;
-  const xLo = minVis - bw;
-  const xHi = DESIGN_W - minVis;
+  // `[WXG-T-1091/1446]` 残差叠加必须按真实非 void 珠面包围盒再夹一次，
+  // 与 `clampCamera` 同源确保拖动跟手帧上下左右都至少留 2 行/列真实珠子可见。
+  const pitch = snap.gridPitch;
+  const gRef = g._grid;
+  const minR = Number.isFinite(gRef?.contentMinRow) ? gRef.contentMinRow : 0;
+  const maxR = Number.isFinite(gRef?.contentMaxRow) ? gRef.contentMaxRow : Math.max(0, snap.gridRows - 1);
+  const minC = Number.isFinite(gRef?.contentMinCol) ? gRef.contentMinCol : 0;
+  const maxC = Number.isFinite(gRef?.contentMaxCol) ? gRef.contentMaxCol : Math.max(0, snap.gridCols - 1);
+  const minVisX = Math.min(MIN_VISIBLE_CELLS, Math.max(1, maxC - minC + 1)) * pitch;
+  const minVisY = Math.min(MIN_VISIBLE_CELLS, Math.max(1, maxR - minR + 1)) * pitch;
+  const xLo = minVisX - (maxC + 1) * pitch;
+  const xHi = DESIGN_W - minVisX - minC * pitch;
   if (xLo <= xHi) snap.gridLeft = Math.min(xHi, Math.max(xLo, snap.gridLeft));
-  // `[WXG-T-1105]` 纵向窗口同 `clampCamera`：**整屏高**（`liveDesignHeight()`），上下边各留 4 格。
-  const yLo = minVis;
-  const yHi = liveDesignHeight() - minVis + bh;
+  const yLo = minVisY + minR * pitch;
+  const yHi = liveDesignHeight() - minVisY + (maxR + 1) * pitch;
   if (yLo <= yHi) snap.gridTop = Math.min(yHi, Math.max(yLo, snap.gridTop));
 }
 
