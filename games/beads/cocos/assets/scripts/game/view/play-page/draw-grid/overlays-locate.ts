@@ -14,7 +14,7 @@ import type { BeadsSnapshot } from '../../../game/state';
 import { drawGhostSymbol } from '../../bead-render';
 import { beadColorOf, withAlpha, type BeadInks, type BeadsPalette } from '../../palette';
 import { locatePulseScreenRadius, sandwichRingWidths } from '../../scene-vfx';
-import { drawDashedRing, drawLocateCutoutOverlay, drawLocateFirefly, ringFitRadius } from '../../locate-vfx';
+import { drawDashedRing, drawLocateCutoutOverlay, drawLocateFirefly, HINT_EFFECT_FLAGS, ringFitRadius } from '../../locate-vfx';
 import type { GridFrameCtx } from './base-helpers';
 
 /** `[WXG-T-1350 · E1]` smart 源轻细环闪过窗（320ms，`locatePulseProgress` 归一后 ≤ 320/700）。 */
@@ -70,6 +70,7 @@ export function drawGridOverlaysLocate(
 ): void {
     // `[WXG-T-1359 · spec §2.1/§2.2]` 主动寻珠 4 矩形抠窗暗罩（120–780ms；跟随相机实算 lx/ly）。
     if (
+        HINT_EFFECT_FLAGS.activeCutout &&
         snap.locatePulseSource === 1 &&
         snap.locatePulseRow >= 0 &&
         snap.locatePulseCol >= 0 &&
@@ -103,7 +104,7 @@ export function drawGridOverlaysLocate(
             const hold = snap.locateHoldProgress;
             if (source === 3) {
                 const smartWindow = LOCATE_SMART_RING_MS / LOCATE_PULSE_MS;
-                if (p > 0 && p <= smartWindow) {
+                if (HINT_EFFECT_FLAGS.smartRing && p > 0 && p <= smartWindow) {
                     const sr = ringFitRadius(
                         locatePulseScreenRadius(snap.gridCell, p),
                         SMART_RING_LINEWIDTH,
@@ -120,7 +121,7 @@ export function drawGridOverlaysLocate(
                 const rawMainW = sw.mainW;
                 const rawHaloTotal = rawMainW + 2 * rawInkW + 2 * rawHaloW;
                 const cellHalf = snap.gridCell / 2;
-                if (hold <= 0 && p > 0) {
+                if (HINT_EFFECT_FLAGS.activeConvergeRing && hold <= 0 && p > 0) {
                     // 收拢环：以起点外缘等比适配进格距（半径与三层线宽同比例 k；外缘 ≤ 格距/2 − 1px）
                     const rStart = locatePulseScreenRadius(snap.gridCell, 0);
                     const fit = fitSandwich(rStart + rawHaloW / 2, snap.gridPitch, snap.gridCell);
@@ -139,7 +140,7 @@ export function drawGridOverlaysLocate(
                     builder.circle(lx, ly, r, { stroke: withAlpha(palette.hintBlue, pa), lineWidth: fitMainW });
                 }
                 // `[WXG-T-1428]` E1 1.2s 驻留锁框：全圆形三层同心环（panel 衬 + shadowInk 分界 + hintBlue 主），外缘按格距等比钳位。
-                if ((hold > 0 && kind !== 1) || (kind === 1 && (hold > 0 || p > 0))) {
+                if (HINT_EFFECT_FLAGS.holdLockRing && ((hold > 0 && kind !== 1) || (kind === 1 && (hold > 0 || p > 0)))) {
                     const fit = fitSandwich(cellHalf + rawHaloTotal / 2, snap.gridPitch, snap.gridCell);
                     const k = fit.k;
                     const wInk = fit.mainW + 2 * fit.inkW;
@@ -152,7 +153,7 @@ export function drawGridOverlaysLocate(
                 }
                 const E3_DENSE_LOD_CELL_PX = 14;
                 const e3DenseLod = snap.gridCell < E3_DENSE_LOD_CELL_PX;
-                if (kind === 1) {
+                if (kind === 1 && HINT_EFFECT_FLAGS.emptyHoleGhost) {
                     // E3 空落点：中心钉板空心圆珠孔呼吸虚影（α 0.24↔0.42，D1 静态 0.33）+ 色盲微型符号（<14px 跳过微符号）
                     const breathe = snap.reduceMotion ? 0 : Math.sin((snap.pulseClock / DANGER_PULSE_MS) * Math.PI * 2);
                     const holeA = snap.reduceMotion ? 0.33 : 0.33 + 0.09 * breathe;
@@ -163,7 +164,7 @@ export function drawGridOverlaysLocate(
                     if (snap.ghostSymbol && !e3DenseLod) {
                         drawGhostSymbol(builder, lx, ly, snap.gridCell, snap.locatePulseColorIdx, inks);
                     }
-                } else if (kind === 2) {
+                } else if (kind === 2 && HINT_EFFECT_FLAGS.blockerCarets) {
                     // `[WXG-T-1428 · spec §3.3]` 挡路豆：珠体静止零位移，仅上层叠单色 hintBlue 圆弧虚线圆框 + 格顶双折符 `⌃⌃`。
                     const rm = snap.reduceMotion;
                     const cycMs = rm ? 0 : ((snap.pulseClock % BLOCKER_PULSE_MS) + BLOCKER_PULSE_MS) % BLOCKER_PULSE_MS;
@@ -191,6 +192,7 @@ export function drawGridOverlaysLocate(
     }
     // `[WXG-T-1359 · spec §2.2]` 主动寻珠飞萤（独立时间轴 220–320ms；从起点飞向目标）。
     if (
+        HINT_EFFECT_FLAGS.activeFirefly &&
         snap.locatePulseSource === 1 &&
         snap.locatePulseRow >= 0 &&
         snap.locatePulseCol >= 0 &&
@@ -211,6 +213,7 @@ export function drawGridOverlaysLocate(
     }
     // `[WXG-T-1350 · E5]` 单色齐备末珠 1.4× 珠色柔光扩环（与过关烫熨互斥；静态 progress=0 零图元）。
     if (
+        HINT_EFFECT_FLAGS.colorCompleteRing &&
         !ctx.ironOn &&
         snap.colorCompleteRingProgress > 0 &&
         snap.colorCompleteRingRow >= 0 &&

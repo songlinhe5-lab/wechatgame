@@ -13,7 +13,7 @@ import type { BeadsSnapshot } from '../../../game/state.js';
 import { drawEmptySocket, drawGhostSymbol, drawLockedBead, drawStateRing, drawTargetTile } from '../../bead-render.js';
 import { withAlpha, type BeadInks, type BeadsPalette } from '../../palette.js';
 import { deniedPressScale } from '../../scene-vfx.js';
-import { ringFitRadius } from '../../locate-vfx.js';
+import { HINT_EFFECT_FLAGS, ringFitRadius } from '../../locate-vfx.js';
 import { breathe, drawIdleHintRing, hintAlpha, ringFitSize } from '../shared.js';
 import type { GridFrameCtx } from './base-helpers.js';
 
@@ -183,7 +183,7 @@ export function drawCellEmpty(
     }
     // [WXG-T-1146 §3.3] 选中锚同色的可填空格呼吸环（[2026-12-20] 双档 A/B 增强）；
     // 与 `hint` 蓝环**并行不互掉**（前者说「能落」，后者说「先落这」）；无选中不画。
-    if (dimOn && cell.colorIdx === activeColor) {
+    if (HINT_EFFECT_FLAGS.focusTargetRing && dimOn && cell.colorIdx === activeColor) {
         drawFocusTargetRing(builder, bx, cy, snap.gridCell, focusInk, palette, snap.pulseClock, snap.reduceMotion, snap.hintStyleTier, snap.gridPitch);
     }
     // [WXG-T-1173 · spec §3.5] 闲置代表珠 = 空格（边缘情形）⇒ 同画闲置提示环（[2026-12-20] 双档 A/B）。

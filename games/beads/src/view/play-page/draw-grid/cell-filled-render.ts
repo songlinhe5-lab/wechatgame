@@ -15,7 +15,7 @@ import { TILE_BLEED } from '../../../config/tuning/board.js';
 import type { BeadsSnapshot } from '../../../game/state.js';
 import { drawEmptySocket, drawFilledBead, drawStateRing, drawTargetTile } from '../../bead-render.js';
 import { BEAD_HIGHLIGHT_HEX, cueInkOf, withAlpha, type BeadInks, type BeadsPalette } from '../../palette.js';
-import { drawDashedRing } from '../../locate-vfx.js';
+import { drawDashedRing, HINT_EFFECT_FLAGS } from '../../locate-vfx.js';
 import { drawIdleHintRing, drawLiftShadowOn, hintAlpha, ringFitRadius, ringFitSize } from '../shared.js';
 import type { FilledCellEval, GridFrameCtx } from './base-helpers.js';
 
@@ -151,6 +151,7 @@ export function renderFilledCell(
     // [WXG-T-1146 §3.3] tray 锚选中色在盘面已无可填空格 ⇒ 对占据目标色格的异色「挡路豆」
     // 给极轻外沿脉冲（搬开即露洞读数）；环在珠体之上，与状态环同层。
     if (
+        HINT_EFFECT_FLAGS.trayBlockCueRing &&
         blockCueOn &&
         cell.colorIdx === activeColor &&
         (cell.beadColorIdx || cell.colorIdx) !== activeColor

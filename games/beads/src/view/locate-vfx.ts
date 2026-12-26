@@ -18,6 +18,35 @@ import { UI_FONT } from './ui-theme.js';
 import { estimateLabelWidth } from './wood-controls.js';
 
 /**
+ * `[WXG-T-1446 · 调试屏蔽开关]` 局内提示效果总开关表（全部默认 `false` 暂时屏蔽，供逐项开启调试优化确认）。
+ * 改任一项为 `true` 即可单独打开对应提示效果；不要删逻辑代码。
+ */
+export const HINT_EFFECT_FLAGS = {
+    /** 1. 主动寻珠：4 矩形抠窗暗罩（`locatePulseSource === 1`, 120–780ms） */
+    activeCutout: false,
+    /** 2. 主动寻珠：飞萤从左侧寻豆钮飞向目标格 */
+    activeFirefly: false,
+    /** 3. 主动/空闲寻珠：三层夹心收拢环（`hold <= 0 && p > 0`） */
+    activeConvergeRing: false,
+    /** 4. 寻珠驻留锁框（1.2s 三层同心环定格） */
+    holdLockRing: false,
+    /** 5. E3 空落点提示：中心钉板空心圆孔呼吸虚影 + 色盲微符号（`kind === 1`） */
+    emptyHoleGhost: false,
+    /** 6. E3 挡路豆提示：圆弧虚线框 + 格顶双折符 `⌃⌃`（`kind === 2`） */
+    blockerCarets: false,
+    /** 7. Smart 轻细环（`locatePulseSource === 3`, 320ms 轻闪） */
+    smartRing: false,
+    /** 8. E5 单色齐备末珠 1.4× 柔光扩环 */
+    colorCompleteRing: false,
+    /** 9. 闲置提示蓝环（盘面错位珠 / 空格 / 托盘组首槽 3 处） */
+    idleHintRing: false,
+    /** 10. 托盘持色挡路圆虚线框（盘面异色占目标格） */
+    trayBlockCueRing: false,
+    /** 11. 选中色可落空格目标环（tray 选中色提示盘面空位） */
+    focusTargetRing: false,
+} as const;
+
+/**
  * `[WXG-T-1424 · 裁定 B]` 圆形描边环外缘钳位：`builder.circle` 的 `r` 为中线半径，
  * 外缘 = `r + lineWidth / 2` ⇒ 要求外缘 ≤ `gridPitch / 2 − 1`（相邻格留 2px 槽隙）。
  */
@@ -70,6 +99,7 @@ export function drawIdleHintRing(
     tier: HintStyleTier = HINT_STYLE_TIER,
     gridPitch: number = size,
 ): void {
+    if (!HINT_EFFECT_FLAGS.idleHintRing) return;
     const style = IDLE_HINT_STYLES[tier];
     const b = reduce ? style.alphaStatic : ringBreathe(clock, style.periodMs, style.alphaMin, style.alphaMax);
     const r = ringFitRadius((size * style.sizeScale) / 2, style.haloLineWidth, gridPitch);
