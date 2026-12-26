@@ -179,7 +179,7 @@ export function drawGridPreBase(
                 back: true,
             });
         }
-        drawBoardOutline(builder, snap, WOOD_CONTROL_INK.walnutInset, boardScale);
+        drawBoardOutline(builder, snap, WOOD_CONTROL_INK.walnutInsetBorder, boardScale);
     }
     /**
      * `[WXG-T-1162 · TODO-UX-03 H2]` **落盘飞行包围盒短路**：旧写法每个 filled 格调一次

@@ -1392,10 +1392,12 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         // 上传推迟到 `endFrame()`（同 tick、引擎渲染前）合批一次，见 `_atlasDirty` 注。
         this._atlasDirty = true;
         const sf = new SpriteFrame();
+        // `[WXG-T-1446]` 图集格零间距排布 ⇒ 双线性采样 2× 放大时会渗入邻格异色像素（接缝彩线）。
+        // 四边各内缩 1px 采样（tile 外圈本身铺满均匀边缘色，零可视损失），彻底根除图集渗色。
         sf.reset({
             texture: tex,
-            originalSize: new Size(MASK_CANONICAL_SIZE, MASK_CANONICAL_SIZE),
-            rect: new Rect(dx, dy, MASK_CANONICAL_SIZE, MASK_CANONICAL_SIZE),
+            originalSize: new Size(MASK_CANONICAL_SIZE - 2, MASK_CANONICAL_SIZE - 2),
+            rect: new Rect(dx + 1, dy + 1, MASK_CANONICAL_SIZE - 2, MASK_CANONICAL_SIZE - 2),
         });
         sf.packable = false;
         if (byBase === undefined) {

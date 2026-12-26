@@ -330,7 +330,7 @@ function buildShapes(
                 shapes.push({ pts: [cx + nIn, y0, cx + nOut, y0, cx + nOut, y1, cx + nIn, y1] });
             }
             const rIn = outset ? 0 : R - bw;
-            const rOut = outset ? R * 0.65 + width : R + bw;
+            const rOut = outset ? R + width : R + bw;
             if (cvNE) shapes.push({ pts: cornerBand(cx + f2 - R, cy + f2 - R, 0, rIn, rOut) });
             if (cvNW) shapes.push({ pts: cornerBand(cx - f2 + R, cy + f2 - R, Math.PI / 2, rIn, rOut) });
             if (cvSW) shapes.push({ pts: cornerBand(cx - f2 + R, cy - f2 + R, Math.PI, rIn, rOut) });
@@ -343,7 +343,7 @@ function buildShapes(
 /** 凸角 1/4 环带（外弧 → 内弧反向，设计空间 y 向上）；半径直接给内/外弧（骑线档 = `R∓W/2`，外置档 = `R…R+W`）。 */
 function cornerBand(cx: number, cy: number, a0: number, rIn: number, rOut: number): number[] {
     const pts: number[] = [];
-    const steps = 8;
+    const steps = 12;
     for (let i = 0; i <= steps; i++) {
         const a = a0 + (Math.PI / 2) * (i / steps);
         pts.push(cx + Math.cos(a) * rOut, cy + Math.sin(a) * rOut);
