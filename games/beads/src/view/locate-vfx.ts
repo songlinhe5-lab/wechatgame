@@ -12,6 +12,7 @@ import { MENU_TEXTURES } from '../config/tuning/menu-textures.js';
 import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
 
 import { drawGhostSymbol } from './bead-render.js';
+import { BEAD_CARD } from '../config/tuning/bead-style.js';
 import { menuBitmapReady } from './bitmap-ready.js';
 import { endpointOf, withAlpha, type BeadInks, type BeadsPalette } from './palette.js';
 import { UI_FONT } from './ui-theme.js';
@@ -83,10 +84,10 @@ function ringBreathe(clock: number, period: number, lo: number, hi: number): num
 }
 
 /**
- * `[2026-12-20 用户裁定]` + `[WXG-T-1434]` 闲置提示环（全圆形，双档实现，默认 `'A'`，一键切 `'B'`）：
- * - 白衬圆（`palette.panel`）+ 加粗 `palette.hintBlue` 主圆环 + 柔和呼吸（D1 退静态）。
- * - `'B'` 档额外叠一圈单向淡出外扩脉冲圆（≤3Hz，零分配）。
- * - 主环 / 脉冲环外缘均按 `gridPitch` 钳位（`ringFitRadius`），相邻格零重叠。
+ * `[WXG-T-1446]` 闲置提示光环（**贴合圆角方珠轮廓**，不用圆形）：
+ * - 按 `BEAD_CARD.radius` 描圆角矩形，完全包住珠子外缘、露出完整珠形与中心孔。
+ * - 外层柔白光晕（`palette.panel`）+ 亮引导蓝主框（`palette.hintBlue`）+ 同形闪烁外扩脉冲环（≤3Hz，D1 退静态）。
+ * - 外扩尺寸按 `gridPitch` 钳位（保留相邻格槽隙，不遮挡邻珠）。
  */
 export function drawIdleHintRing(
     builder: RenderModelBuilder,
@@ -102,22 +103,34 @@ export function drawIdleHintRing(
     if (!HINT_EFFECT_FLAGS.idleHintRing) return;
     const style = IDLE_HINT_STYLES[tier];
     const b = reduce ? style.alphaStatic : ringBreathe(clock, style.periodMs, style.alphaMin, style.alphaMax);
-    const r = ringFitRadius((size * style.sizeScale) / 2, style.haloLineWidth, gridPitch);
-    builder.circle(cx, cy, r, {
+    const maxOuter = gridPitch - 2;
+    const baseSize = Math.min(size * style.sizeScale, maxOuter > 0 ? maxOuter : size);
+    const cornerR = Math.round(baseSize * BEAD_CARD.radius);
+    const half = baseSize / 2;
+    // 1. 外层柔白闪烁发光衬（把蓝框从深色/同色底上托出来）
+    builder.rect(cx - half, cy - half, baseSize, baseSize, {
         stroke: withAlpha(palette.panel, style.haloAlphaScale * b),
         lineWidth: style.haloLineWidth,
+        radius: cornerR,
     });
-    builder.circle(cx, cy, r, {
+    // 2. 主亮引导蓝轮廓环（贴合珠子圆角方轮廓，不压中心珠面）
+    builder.rect(cx - half, cy - half, baseSize, baseSize, {
         stroke: withAlpha(palette.hintBlue, b),
         lineWidth: style.mainLineWidth,
+        radius: cornerR,
     });
+    // 3. 同形外扩闪烁脉冲环（单向淡出，D1 减弱动效关闭）
     if (style.pulseEnabled && !reduce) {
-        const p = ((clock % style.pulsePeriodMs) + style.pulsePeriodMs) % style.pulsePeriodMs / style.pulsePeriodMs;
+        const p = (((clock % style.pulsePeriodMs) + style.pulsePeriodMs) % style.pulsePeriodMs) / style.pulsePeriodMs;
         const ease = 1 - (1 - p) * (1 - p);
-        const pr = ringFitRadius(r + (size * style.pulseExpand * ease) / 2, style.pulseLineWidth, gridPitch);
-        builder.circle(cx, cy, pr, {
+        const expandMax = Math.max(4, size * style.pulseExpand);
+        const pSize = Math.min(baseSize + expandMax * ease, Math.max(baseSize, gridPitch + 6));
+        const pHalf = pSize / 2;
+        const pR = Math.round(pSize * BEAD_CARD.radius);
+        builder.rect(cx - pHalf, cy - pHalf, pSize, pSize, {
             stroke: withAlpha(palette.hintBlue, style.pulseAlphaMax * (1 - p)),
             lineWidth: style.pulseLineWidth,
+            radius: pR,
         });
     }
 }
