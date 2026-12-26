@@ -176,6 +176,45 @@ function pickPass(
       n++;
     }
   }
+  // `[WXG-T-1446]` 档③b 兜底：盘面 0 空洞且错位珠构成 3+ 色轮换环（无双色直换对）时，
+  // 托盘仍有空槽（`freeCount > 0`）⇒ 必须能提示抬起一组最小的错位珠开洞，否则开局永远返回 0。
+  if (n === 0 && freeCount > 0) {
+    TIER2_GROUP_SIZE.fill(-1);
+    let bestRow = -1;
+    let bestCol = -1;
+    let bestColor = 0;
+    let bestFits = false;
+    let bestCount = 0;
+    for (let row = 0; row < grid.rows; row++) {
+      for (let col = 0; col < grid.cols; col++) {
+        const cell = grid.cell(row, col);
+        if (!cell || cell.void || cell.state !== 'filled') continue;
+        const bead = cell.beadColorIdx;
+        if (bead === cell.colorIdx || !usable(bead)) continue;
+        if (cell.colorIdx < 1 || cell.colorIdx > 30) continue;
+        if ((TIER2_GROUP_SIZE[bead] ?? -1) < 0) {
+          TIER2_GROUP_SIZE[bead] = collectMisplacedGroup(grid, row, col).length;
+        }
+        const count = TIER2_GROUP_SIZE[bead]!;
+        const fits = count <= freeCount;
+        if (
+          bestRow < 0
+          || (fits && !bestFits)
+          || (fits === bestFits && count < bestCount)
+        ) {
+          bestRow = row;
+          bestCol = col;
+          bestColor = bead;
+          bestFits = fits;
+          bestCount = count;
+        }
+      }
+    }
+    if (bestRow >= 0) {
+      writeBoardPick(grid, out, n++, bestRow, bestCol, bestColor, bandCx, bandCy);
+      usedMask |= 1 << bestColor;
+    }
+  }
   return n;
 }
 
