@@ -36,7 +36,7 @@ export const HINT_EFFECT_FLAGS = {
     /** 6. E3 挡路豆提示：圆弧虚线框 + 格顶双折符 `⌃⌃`（`kind === 2`） */
     blockerCarets: true,
     /** 7. Smart 轻细环（`locatePulseSource === 3`, 320ms 轻闪） */
-    smartRing: false,
+    smartRing: true,
     /** 8. E5 单色齐备末珠 1.4× 柔光扩环 */
     colorCompleteRing: false,
     /** 9. 闲置提示蓝环（盘面错位珠 / 空格 / 托盘组首槽 3 处） */
