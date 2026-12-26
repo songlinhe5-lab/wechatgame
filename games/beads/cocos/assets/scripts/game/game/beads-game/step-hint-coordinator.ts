@@ -8,7 +8,6 @@ import { gridLayoutFor, type GridLayout } from '../../config/tuning/board-camera
 import { HOURGLASS_THAW_WARN_S, type AllPowerupType } from '../../config/tuning/gameplay-powerups';
 import type { BeadsTuning } from '../../config/tuning/gameplay-scoring';
 import { DESIGN_W, PUZZLE_BAND } from '../../config/tuning/layout';
-import { SELECT_LIFT_MS } from '../../config/tuning/motion-feedback';
 import { ERROR_HINT_BLIND_STREAK, ERROR_HINT_WRONG_STREAK, LOCATE_AUTO_SUPPRESS_GAP_MS, LOCATE_FIRST_SELECT_MS, LOCATE_SELECTED_REPEAT_MS, URGENT_VISUAL_HYSTERESIS_S, visualUrgentThresholdSec } from '../../config/tuning/motion-flight';
 import { nextBeadLod } from '../../config/tuning/motion-wave';
 
@@ -18,7 +17,7 @@ import type { Tray } from '../../entities/tray';
 import { hitBuyConfirm } from '../../systems/buy-confirm-panel';
 import { pickActiveLocateTarget, pickBestNextHint, pickIdleHints, type IdleHintPick, type LocateTarget } from '../../systems/idle-hint';
 import type { TutorialFlagKey, TutorialFlags } from '../../systems/tutorial-director';
-import { canTriggerErrorHint, isVoidTapBeyondGuardBand, type RunFlowModifiers } from '../../systems/flow-modifiers';
+import { canTriggerErrorHint, type RunFlowModifiers } from '../../systems/flow-modifiers';
 import type { InRunGuideName } from '../../systems/progressive-unlock';
 import type { ApprenticeRank } from '../../systems/apprentice-track';
 import type { SprintTracker } from '../../systems/sprint';
@@ -448,34 +447,9 @@ export class StepHintCoordinator {
     return true;
   }
 
-  /** `[WXG-T-1349]` 点 `PUZZLE_BAND` 内 `void` 底面 ⇒ 静默取消选中（110ms 缓落，零事件/音效/计量）。 */
-  _cancelSelectionOnVoid(tapX?: number, tapY?: number): boolean {
-    // `[WXG-T-1351 · spec §2.5 Delta-2]` 收到坐标时先校验异形边缘保护带：带内静默吸收、绝不误卸锚珠。
-    // `[T-Fix-05]` 带内命中直接安全吸收（含无锚：不计盲点、不播错音）。
-    if (
-      tapX !== undefined
-      && tapY !== undefined
-      && !isVoidTapBeyondGuardBand(tapX, tapY, this._host.grid, this._host.layout)
-    ) {
-      return true;
-    }
-    const prevSlot = this._host.tray.selectedSlot;
-    const prevBoard = this._host.boardSelected;
-    if (prevSlot < 0 && prevBoard === null) return false;
-    const prevLift = this._host.fx.liftElapsedMs;
-    if (!this._host.settings.values.reduceMotion && prevLift > 0) {
-      if (prevBoard !== null) {
-        this._host.fx.armDeselectDrop(1, prevBoard.row, prevBoard.col, Math.min(1, prevLift / SELECT_LIFT_MS));
-      }
-      if (prevSlot >= 0) {
-        this._host.fx.armDeselectDrop(2, prevSlot, -1, Math.min(1, prevLift / SELECT_LIFT_MS));
-      }
-    }
-    this._host.tray.deselectAll();
-    this._host.boardSelected = null;
-    this._resetIdleHint();
-    this._resetSelectedIdle(true);
-    return true;
+  /** `[2026-12-26]` 点击空白/void 区域不取消已抬起的豆子（防误触打断操作节奏）。 */
+  _cancelSelectionOnVoid(_tapX?: number, _tapY?: number): boolean {
+    return false;
   }
 
   /** `[WXG-T-1173]` 首关引导是否占画面（与 `snapshot-projection` 的 `s.onboarding` 激活门同式）。 */
