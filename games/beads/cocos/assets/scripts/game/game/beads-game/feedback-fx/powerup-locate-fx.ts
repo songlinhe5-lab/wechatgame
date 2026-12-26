@@ -335,7 +335,11 @@ export class PowerupLocateFx {
         const totalMs = this._locatePulseSource === 1
           ? LOCATE_ACTIVE_TOTAL_MS
           : LOCATE_PULSE_MS + LOCATE_HOLD_MS;
-        if (this._locatePulseElapsedMs >= totalMs) this.clearLocatePulse();
+        const persistBlocker = this._locatePulseSource === 2 && this._locatePulseKind === 2;
+        if (this._locatePulseElapsedMs >= totalMs) {
+          if (persistBlocker) this._locatePulseElapsedMs = totalMs;
+          else this.clearLocatePulse();
+        }
       }
       if (this._openingTagElapsedMs >= 0) {
         this._openingTagElapsedMs += Math.max(0, dt) * 1000;
