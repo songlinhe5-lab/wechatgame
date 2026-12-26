@@ -7,6 +7,8 @@ import { getBeadBakeRuntime } from '../view/bead-render';
 export {
   buildMetaModal,
   buildMetaView,
+  galleryStyleScrollLimit,
+  galleryStyleViewport,
   hitTestMeta,
   inBox,
   settingsScrollLimit,

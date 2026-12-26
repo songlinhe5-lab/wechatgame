@@ -426,7 +426,7 @@ export class MenuStartCoordinator {
             host.phase.overlay, x, y, host.viewData.anchors, host.settingsScroll, host.debugAllowed,
             host.viewData.skinConfirmMode ?? 'buy', host.skinsTab, host.skinsPage, hitSigninTab,
             prepCanSwap, host.galleryTab, host.stampsPage, hitStampsTotal, prepSwapMask,
-            host.powerupUpgradeEnabled,
+            host.powerupUpgradeEnabled, host.viewData.galleryStyleScrollX ?? 0,
         );
         if (btn !== null && btn.id === 'open-announcements' && !host.announcementsVisible) return null;
         if (btn !== null && this.hiddenByProgressive(btn.id)) return null;

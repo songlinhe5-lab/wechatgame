@@ -52,13 +52,40 @@ const EMPTY_SLOT_STROKE = withAlpha(WOOD_CONTROL_INK.walnutInsetBorder, 0.5);
 const TRAY_BG_SLICE = nineSliceFx(36, 36);
 const FRAME_CARD_SLICE = nineSliceFx(32, 32);
 const STAMP_CARD_SLICE = nineSliceFx(28, 28);
-const PILL_SLICE = nineSliceFx(40, 20);
+const PILL_SLICE = nineSliceFx(24, 16);
 const CERT_PANEL_SLICE = nineSliceFx(28, 28);
 const SEAL_FALLBACK_OUTER = withAlpha(WOOD_CONTROL_INK.goldAccent, 0.9);
 const SEAL_FALLBACK_INNER = withAlpha(WOOD_CONTROL_INK.dangerText, 0.85);
 const FRAME_HALO_OUTER = withAlpha(WOOD_CONTROL_INK.goldAccent, 0.24);
 const FRAME_HALO_INNER = withAlpha(WOOD_CONTROL_INK.amberTabBorder, 0.52);
 const GOLD_DIVIDER_FILL = withAlpha(WOOD_CONTROL_INK.goldAccent, 0.42);
+const SCROLL_TRACK_FILL = withAlpha(WOOD_CONTROL_INK.walnutInset, 0.55);
+const SCROLL_THUMB_FILL = withAlpha(WOOD_CONTROL_INK.amberTabBorder, 0.78);
+
+/** 古铜金挂锁矢量图标（对齐定稿 G03：高对比亮金锁身 + 暗木锁孔，替代暗灰位图）。 */
+function drawGoldPadlock(builder: RenderModelBuilder, cx: number, cy: number, size: number): void {
+  const bw = size * 0.82;
+  const bh = size * 0.62;
+  const bx = cx - bw / 2;
+  const by = cy - bh * 0.68;
+  // 锁梁（上半圆拱）
+  const shackleR = bw * 0.3;
+  const shackleCy = by + bh - size * 0.02;
+  builder.circle(cx, shackleCy, shackleR, { stroke: WOOD_CONTROL_INK.goldAccent, lineWidth: size * 0.14 });
+  // 锁体
+  builder.rect(bx, by, bw, bh, {
+    fill: WOOD_CONTROL_INK.goldAccent,
+    stroke: WOOD_CONTROL_INK.cancelText,
+    lineWidth: Math.max(1, size * 0.05),
+    radius: size * 0.12,
+  });
+  // 锁孔
+  builder.circle(cx, by + bh * 0.58, size * 0.095, { fill: WOOD_CONTROL_INK.cancelText });
+  builder.rect(cx - size * 0.05, by + bh * 0.26, size * 0.1, bh * 0.32, {
+    fill: WOOD_CONTROL_INK.cancelText,
+    radius: size * 0.03,
+  });
+}
 const SQ_BTN_SHADOW = withAlpha(WOOD_CONTROL_INK.shadowInk, 0.5);
 const SQ_BTN_DIS_FILL = withAlpha(WOOD_CONTROL_INK.linenBorder, 0.82);
 const SQ_BTN_DIS_INNER = withAlpha(WOOD_CONTROL_INK.linenBg, 0.52);
@@ -793,9 +820,15 @@ function drawCardContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
     drawBeadFace(builder, level, cx - bead / 2, top - frameLen(geo, band.beadTopDown) - bead,
       bead, bead, pal, undefined, data.galleryPreviewStyle ?? data.beadStyle, data.beadSize, 'center', false, undefined, true);
   }
+  // `[WXG-T-1446]` 单行横滑材质胶囊（509px 可视 2.5 颗，支持左右拖动查看全部 8 款材质）。
   const styles = hallStyles();
   const owned = data.galleryOwnedStyles;
   const st = g.cardStyles;
+  const scrollX = Math.max(0, data.galleryStyleScrollX ?? 0);
+  const stripY = top - frameLen(geo, band.stylesTopDown + st.h);
+  const stripH = frameLen(geo, st.h);
+  const clipPad = frameLen(geo, 4);
+  builder.clip(content.x, stripY - clipPad, content.w, stripH + clipPad * 2);
   for (let i = 0; i < _galleryLayout.length; i += 1) {
     const button = _galleryLayout[i]!;
     if (button.id !== 'gallery-select-style') continue;
@@ -804,12 +837,20 @@ function drawCardContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
     const has = owned?.[slot] === true;
     const selected = styleId === data.galleryPreviewStyle;
     const b = button.box;
-    const x = frameX(geo, b.x);
+    const x = frameX(geo, b.x - scrollX);
     const w = frameLen(geo, b.w);
     const visualH = frameLen(geo, st.visualH);
     const visualY = frameY(geo, b.y + (b.h - st.visualH) / 2);
-    const pillRadius = frameLen(geo, st.visualRadius);
+    if (x + w < content.x - frameLen(geo, 16) || x > content.x + content.w + frameLen(geo, 16)) continue;
+    const pillRadius = visualH / 2;
     if (selected) {
+      // 外层暖金柔和光晕 + 略缩内描边（彻底消除 `radius === h/2` 时的左右尖角！）
+      const glow = frameLen(geo, 2.5);
+      builder.rect(x - glow, visualY - glow, w + glow * 2, visualH + glow * 2, {
+        stroke: FRAME_HALO_OUTER,
+        lineWidth: frameLen(geo, 4),
+        radius: pillRadius + glow,
+      });
       if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.galleryPillActive9s)) {
         builder.blit(DIALOG_CONTENT_TEXTURES.galleryPillActive9s, x, visualY, w, visualH, { fx: PILL_SLICE });
       } else {
@@ -817,15 +858,11 @@ function drawCardContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
           fill: WOOD_CONTROL_INK.amberTabTop,
           radius: pillRadius,
         });
-        builder.rect(x, visualY, w, visualH * 0.5, {
-          fill: WOOD_CONTROL_INK.amberTabBot,
-          radius: pillRadius,
-        });
       }
-      builder.rect(x, visualY, w, visualH, {
+      builder.rect(x + frameLen(geo, 0.5), visualY + frameLen(geo, 0.5), w - frameLen(geo, 1), visualH - frameLen(geo, 1), {
         stroke: WOOD_CONTROL_INK.amberTabBorder,
-        lineWidth: frameLen(geo, 2.5),
-        radius: pillRadius,
+        lineWidth: frameLen(geo, 1.5),
+        radius: (visualH - frameLen(geo, 1)) / 2,
       });
     } else if (has) {
       if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.galleryPillOwned9s)) {
@@ -840,38 +877,63 @@ function drawCardContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
           radius: pillRadius,
         });
       }
-    } else if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.galleryPillDark9s)) {
-      builder.blit(DIALOG_CONTENT_TEXTURES.galleryPillDark9s, x, visualY, w, visualH, { fx: PILL_SLICE });
-    } else if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.stampCardLocked9s)) {
-      builder.blit(DIALOG_CONTENT_TEXTURES.stampCardLocked9s, x, visualY, w, visualH, { fx: STAMP_CARD_SLICE });
+      builder.rect(x + frameLen(geo, 0.5), visualY + frameLen(geo, 0.5), w - frameLen(geo, 1), visualH - frameLen(geo, 1), {
+        stroke: WALNUT_INSET_BORDER,
+        lineWidth: frameLen(geo, 1),
+        radius: (visualH - frameLen(geo, 1)) / 2,
+      });
     } else {
-      builder.rect(x, visualY, w, visualH, {
-        fill: WOOD_TOAST_INK.bgMid,
-        stroke: WOOD_TOAST_INK.borderDefault,
-        lineWidth: frameLen(geo, 1.5),
-        radius: pillRadius,
+      if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.galleryPillDark9s)) {
+        builder.blit(DIALOG_CONTENT_TEXTURES.galleryPillDark9s, x, visualY, w, visualH, { fx: PILL_SLICE });
+      } else if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.stampCardLocked9s)) {
+        builder.blit(DIALOG_CONTENT_TEXTURES.stampCardLocked9s, x, visualY, w, visualH, { fx: STAMP_CARD_SLICE });
+      } else {
+        builder.rect(x, visualY, w, visualH, {
+          fill: WOOD_TOAST_INK.bgMid,
+          radius: pillRadius,
+        });
+      }
+      builder.rect(x + frameLen(geo, 0.5), visualY + frameLen(geo, 0.5), w - frameLen(geo, 1), visualH - frameLen(geo, 1), {
+        stroke: TAB_DARK_RIM,
+        lineWidth: frameLen(geo, 1),
+        radius: (visualH - frameLen(geo, 1)) / 2,
       });
     }
     const label = beadStyleLabel(styleId);
-    if (!has && menuBitmapReady(MENU_TEXTURES.lock)) {
-      const lw = frameLen(geo, 22);
-      const lh = frameLen(geo, 24);
-      builder.text(x + (w - lw) / 2, visualY + visualH / 2, label, {
-        fill: WOOD_TOAST_INK.text,
-        font: frameFont(geo, UI_FONT.label),
+    if (!has) {
+      const lockSize = frameLen(geo, 22);
+      builder.text(x + (w - lockSize) / 2 - frameLen(geo, 2), visualY + visualH / 2, label, {
+        fill: WARM_CREAM_SUB,
+        font: frameFont(geo, UI_FONT.labelBold),
         align: 'center',
         baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
       });
-      builder.blit(MENU_TEXTURES.lock, x + w - lw - frameLen(geo, 18), visualY + (visualH - lh) / 2, lw, lh);
+      drawGoldPadlock(builder, x + w - frameLen(geo, 26), visualY + visualH / 2, lockSize);
     } else {
-      builder.text(x + w / 2, visualY + visualH / 2, `${label}${has ? '' : ' · 锁'}`, {
-        fill: selected || has ? WOOD_CONTENT_TEXT : WOOD_TOAST_INK.text,
-        font: frameFont(geo, UI_FONT.label),
+      builder.text(x + w / 2, visualY + visualH / 2, label, {
+        fill: WOOD_CONTENT_TEXT,
+        font: frameFont(geo, UI_FONT.labelBold),
         align: 'center',
         baseline: 'middle',
-        ...(selected ? { shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 } } : {}),
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
       });
     }
+  }
+  builder.unclip();
+  // 细巧横滑指示条（提示玩家可左右拖动浏览全部 8 款材质）。
+  const totalStyleW = styles.length > 0 ? (styles.length - 1) * st.pitchX + st.w : 0;
+  if (totalStyleW > 509) {
+    const trackW = frameLen(geo, 148);
+    const trackH = frameLen(geo, 4);
+    const trackX = cx - trackW / 2;
+    const trackY = stripY + frameLen(geo, 6);
+    const maxScroll = Math.max(1, totalStyleW - 509);
+    const ratio = Math.max(0.2, Math.min(0.65, 509 / totalStyleW));
+    const thumbW = trackW * ratio;
+    const progress = Math.max(0, Math.min(1, scrollX / maxScroll));
+    builder.rect(trackX, trackY, trackW, trackH, { fill: SCROLL_TRACK_FILL, radius: trackH / 2 });
+    builder.rect(trackX + (trackW - thumbW) * progress, trackY, thumbW, trackH, { fill: SCROLL_THUMB_FILL, radius: trackH / 2 });
   }
   // `[WXG-T-1446 · DS_G03]` 双金线深胡桃木证书框：优先走 `galleryCertPanel9s`（自带双金花角，零重复矢量框）。
   const info = g.cardInfo;

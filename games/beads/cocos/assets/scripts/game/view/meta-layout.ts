@@ -21,11 +21,11 @@ import { skinsTabBoxes } from './skins-geometry';
 import type { Box, GalleryModalTab, MetaButton, MetaLayout, MetaOverlay, SigninModalTab, SkinConfirmMode, SkinsTabKind } from './meta-types';
 // `[WXG-T-1402]` 两个正交子片（⛔ 反引宿主 / ⛔ 同级互引；宿主只聚合、不回注）。
 import { DEFAULT_MENU_ANCHORS, menuLayoutAnchored } from './meta-layout/menu-anchored';
-import { announcementsLayout, dailyLayout, dismissBand, galleryCardLayout, galleryLayout, LAYOUT_KEY_SPAN, layoutCacheKey, levelDetailLayout, noticeAlertLayout, posterPreviewLayout, resetConfirmLayout, resumeConfirmLayout, settingsLayout, skinConfirmLayout, skinsLayout, staminaEmptyLayout } from './meta-layout/secondary-overlays';
+import { announcementsLayout, dailyLayout, dismissBand, galleryCardLayout, galleryLayout, galleryStyleViewport, LAYOUT_KEY_SPAN, layoutCacheKey, levelDetailLayout, noticeAlertLayout, posterPreviewLayout, resetConfirmLayout, resumeConfirmLayout, settingsLayout, skinConfirmLayout, skinsLayout, staminaEmptyLayout } from './meta-layout/secondary-overlays';
 // `[WXG-T-1402 §3.2]` 既有导出全集显式转发（调用方 / 测试 import 路径零改动）。
 export { DEFAULT_MENU_ANCHORS, anchoredGeo, shopCatMenuHitBox } from './meta-layout/menu-anchored';
 export type { AnchoredMenuGeo } from './meta-layout/menu-anchored';
-export { LAYOUT_KEY_SPAN, layoutCacheKey } from './meta-layout/secondary-overlays';
+export { galleryStyleScrollLimit, galleryStyleViewport, LAYOUT_KEY_SPAN, layoutCacheKey } from './meta-layout/secondary-overlays';
 
 export function box(x: number, y: number, w: number, h: number): Box {
     return { x, y, w, h };
@@ -465,6 +465,7 @@ export function hitTestMeta(
     stampsTotalCount = 16,
     dailyPrepSwapMask = 7,
     powerupUpgradeEnabled = false,
+    galleryStyleScrollX = 0,
 ): MetaButton | null {
     const buttons = metaLayout(
         overlay, WALL_ROWS, anchors, includeDebug, skinConfirmMode, skinsTab, skinsPage,
@@ -476,7 +477,14 @@ export function hitTestMeta(
     const viewportOf = CONTENT_VIEWPORT[overlay];
     const viewport = viewportOf ? viewportOf() : null;
     const inViewport = viewport !== null && y >= viewport.y && y <= viewport.y + viewport.h;
+    const styleVp = overlay === 'gallery-card' ? galleryStyleViewport() : null;
+    const inStyleVp = styleVp !== null && inBox(styleVp, x, y);
     for (const b of buttons) {
+        if (b.id === 'gallery-select-style' && styleVp !== null) {
+            if (!inStyleVp) continue;
+            if (inBox(b.box, x + galleryStyleScrollX, y)) return b;
+            continue;
+        }
         if (viewport !== null && isSettingsAction(b.id)) {
             if (!inViewport) continue;
             // `[WXG-T-943]` 有开关的行整行不可点 ⇒ 只有开关热区命中；循环行仍整行命中。

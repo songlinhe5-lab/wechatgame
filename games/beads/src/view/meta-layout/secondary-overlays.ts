@@ -14,6 +14,7 @@ import { DESIGN_W, liveDesignHeight } from '../../config/tuning/layout.js';
 import { TOUCH_MIN } from '../../config/tuning/board-tray.js';
 import { WALL_COLS, WALL_ROWS } from '../../config/tuning/menu-wall.js';
 import { LEVEL_DETAIL_GEO } from '../../config/tuning/level-detail.js';
+import { skinHallStyleIds } from '../../config/bead-styles/registry.js';
 import { GALLERY_GEO } from '../../config/tuning/gallery.js';
 import { computeDialogLayout, type DialogBox, type DialogButtonCount } from '../../config/tuning/dialog.js';
 import { SKINS_PAGE_SIZE, skinCardBoxesFor, skins3TabBoxes, skins4TabBoxes, skinsPagerBoxes, skinsTabBoxes, skinsTotalPages } from '../skins-geometry.js';
@@ -309,23 +310,41 @@ export function posterPreviewLayout(): MetaLayout {
     };
 }
 
-/** [WXG-T-1186 / WXG-T-1443] 纪念卡：2×2 宽材质按钮 + 禅意重拼 / 分享海报 + 右上 ✕ / 牌外关闭。 */
+/** `[WXG-T-1446]` 纪念卡单行材质胶囊可视窗（用于横滑手势判定与渲染裁切，单源）。 */
+export function galleryStyleViewport(): Box {
+    const dlg = computeDialogLayout('tall', 2, true);
+    const c = dlg.content;
+    const g = GALLERY_GEO;
+    const top = c.y + c.h;
+    const s = g.cardStyles;
+    return mkBox(c.x, top - g.cardBand.stylesTopDown - s.h, c.w, s.h);
+}
+
+/** `[WXG-T-1446]` 纪念卡单行材质胶囊最大横滑距离（设计 px）。 */
+export function galleryStyleScrollLimit(): number {
+    const dlg = computeDialogLayout('tall', 2, true);
+    const s = GALLERY_GEO.cardStyles;
+    const count = skinHallStyleIds().length;
+    if (count <= 0) return 0;
+    const totalW = (count - 1) * s.pitchX + s.w;
+    return Math.max(0, totalW - dlg.content.w);
+}
+
+/** [WXG-T-1186 / WXG-T-1446] 纪念卡：单行 2.5 颗横滑材质胶囊（全量 8 款）+ 禅意重拼 / 分享海报 + 右上 ✕ / 牌外关闭。 */
 export function galleryCardLayout(): MetaLayout {
     const dlg = computeDialogLayout('tall', 2, true);
     const c = dlg.content;
     const g = GALLERY_GEO;
     const top = c.y + c.h;
     const s = g.cardStyles;
-    const stylesX = c.x + (c.w - (s.pitchX + s.w)) / 2;
     const stylesTop = top - g.cardBand.stylesTopDown;
     const buttons: MetaButton[] = [];
-    for (let slot = 0; slot < 4; slot += 1) {
-        const row = (slot / 2) | 0;
-        const col = slot % 2;
+    const count = skinHallStyleIds().length;
+    for (let slot = 0; slot < count; slot += 1) {
         buttons.push({
             id: 'gallery-select-style',
             slot,
-            box: mkBox(stylesX + col * s.pitchX, stylesTop - s.h - row * s.pitchY, s.w, s.h),
+            box: mkBox(c.x + slot * s.pitchX, stylesTop - s.h, s.w, s.h),
         });
     }
     for (let i = 0; i < GALLERY_CARD_BTN_IDS.length; i += 1) {

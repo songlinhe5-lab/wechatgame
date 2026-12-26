@@ -11,7 +11,7 @@ import { TAP_SLOP_CSS } from '../../config/tuning/menu-clear';
 import { SHOP_CAT_DEFAULT_STYLE_SET, type ShopCatStyleSet } from '../../config/tuning/menu-shop-cat';
 
 import type { BeadsLevelRaw } from '../../config/data-contract';
-import { inBox, settingsScrollLimit, settingsViewport } from '../../ui/meta-binding';
+import { galleryStyleScrollLimit, galleryStyleViewport, inBox, settingsScrollLimit, settingsViewport } from '../../ui/meta-binding';
 import type { MainMenuPresenter } from '../../ui/main-menu-presenter';
 import type { PhaseRouteBinder } from '../../ui/phase-route-binder';
 import type { MenuProjection } from '../beads-game/menu-projection';
@@ -66,6 +66,12 @@ export class MenuInputViewCoordinator {
     private _settingsDragging = false;
     private _settingsDragStartY = 0;
     private _settingsDragStartScroll = 0;
+    /** `[WXG-T-1446]` 纪念卡单行材质胶囊横向拖拽滚动状态。 */
+    private _galleryStyleScrollX = 0;
+    private _galleryStylePressInView = false;
+    private _galleryStyleDragging = false;
+    private _galleryStyleDragStartX = 0;
+    private _galleryStyleDragStartScroll = 0;
     /** `[WXG-T-1343]` 选关弹窗用途：`'play'` = 选关进玩法；`'demo'` = 看演示选关。 */
     private _levelsPurpose: 'play' | 'demo' = 'play';
     /** `[WXG-T-445]` Debug 触点探针：最近一次**按下帧**的判定点与命中的钮 id（仅 Debug 开时外发）。 */
@@ -174,6 +180,44 @@ export class MenuInputViewCoordinator {
         } else {
             this._settingsPressInView = false;
             this._settingsDragging = false;
+        }
+        // `[WXG-T-1446]` 纪念卡单行材质胶囊横向拖拽滚动（2.5 颗可见，支持左右滑动查看全部 8 款）。
+        if (host.phase.overlay === 'gallery-card') {
+            if (snap.justDown) {
+                const vp = galleryStyleViewport();
+                this._galleryStylePressInView = inBox(vp, this._pointer.x, this._pointer.y);
+                this._galleryStyleDragStartX = this._pointer.x;
+                this._galleryStyleDragStartScroll = this._galleryStyleScrollX;
+                this._galleryStyleDragging = false;
+            } else if (this._galleryStylePressInView && snap.isDown) {
+                const scale = host.services?.viewport.fit.scale ?? 1;
+                const slop = Math.round(TAP_SLOP_CSS / scale);
+                const dx = this._pointer.x - this._galleryStyleDragStartX;
+                if (!this._galleryStyleDragging && Math.abs(dx) > slop) {
+                    this._galleryStyleDragging = true;
+                    this._menuPress = null;
+                    host.viewData.pressed = null;
+                }
+                if (this._galleryStyleDragging) {
+                    const max = galleryStyleScrollLimit();
+                    const next = this._galleryStyleDragStartScroll - dx;
+                    this._galleryStyleScrollX = next < 0 ? 0 : next > max ? max : next;
+                    (host.viewData as { galleryStyleScrollX?: number }).galleryStyleScrollX = this._galleryStyleScrollX;
+                }
+            }
+            if (!snap.isDown) {
+                this._galleryStylePressInView = false;
+                if (this._galleryStyleDragging) {
+                    this._galleryStyleDragging = false;
+                    this._menuPress = null;
+                    host.viewData.pressed = null;
+                    return;
+                }
+            }
+            (host.viewData as { galleryStyleScrollX?: number }).galleryStyleScrollX = this._galleryStyleScrollX;
+        } else {
+            this._galleryStylePressInView = false;
+            this._galleryStyleDragging = false;
         }
         if (snap.justDown) {
             // `[WXG-T-1360 · T-Fix-02]` 生产真输入链同口径关闭回厅通知气泡并写回 seenNoticeMask。

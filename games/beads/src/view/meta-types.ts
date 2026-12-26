@@ -383,6 +383,8 @@ export interface MetaViewData {
     readonly galleryCardFirstClear?: import('../game/save-schema.js').FirstClearRecord;
     readonly galleryPreviewStyle?: string;
     readonly galleryOwnedStyles?: readonly boolean[];
+    /** `[WXG-T-1446]` 纪念卡单行材质胶囊横向滚动偏移（设计 px，≥0）。 */
+    readonly galleryStyleScrollX?: number;
     readonly galleryLockedHint?: string;
     /** [WXG-T-1187] 分享海报后的非侵入状态提示（与 `galleryLockedHint` 互斥渲染）。 */
     readonly galleryShareHint?: string;
