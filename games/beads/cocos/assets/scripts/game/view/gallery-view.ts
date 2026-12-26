@@ -909,8 +909,8 @@ function drawCardContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
     first ? `首通 ${formatDurationMmSs(first.elapsedMs)}${firstDate !== '' ? ` · ${firstDate}` : ''}` : '早期版本通关', {
       fill: GOLD_ACCENT, font: frameFont(geo, UI_FONT.labelBold), align: 'left', baseline: 'middle',
     });
-  drawGalleryStarRow(builder, textX + frameLen(geo, 42), infoY + infoH - frameLen(geo, info.qualityDrop), data.galleryCardBestStars ?? 0, geo, 1.0);
-  builder.text(textX + frameLen(geo, 98), infoY + infoH - frameLen(geo, info.qualityDrop),
+  drawGalleryStarRow(builder, textX + frameLen(geo, 48), infoY + infoH - frameLen(geo, info.qualityDrop), data.galleryCardBestStars ?? 0, geo, 1.14);
+  builder.text(textX + frameLen(geo, 112), infoY + infoH - frameLen(geo, info.qualityDrop),
     `品质 ${data.galleryCardBestSettle ?? 0}`, {
       fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.labelBold), align: 'left', baseline: 'middle',
     });

@@ -17,6 +17,7 @@ import { WOOD_CONTROL_INK } from '../config/wood-palette';
 
 import { DESIGN_W, liveDesignHeight } from '../config/tuning/layout';
 import type { BeadsLevelRaw } from '../config/levels';
+import { colorIndexOfChar } from '../config/bead-charset';
 import type { FirstClearRecord } from '../game/save-schema';
 import { beadColorOf, beadInksFor, withAlpha, type BeadsPalette } from './palette';
 import type { MetaLayout, MetaViewData, ShopCatViewData } from './meta-types';
@@ -68,19 +69,12 @@ export function posterArtName(level: BeadsLevelRaw): string {
   return raw !== '' ? raw : POSTER_FALLBACK_NAME;
 }
 
-function patternColorIndex(ch: string): number {
-  const code = ch.charCodeAt(0);
-  if (code >= 49 && code <= 57) return code - 48; // '1'..'9' -> 1..9
-  if (code >= 65 && code <= 90) return code - 55; // 'A'..'Z' -> 10..35
-  return 0;
-}
-
 interface RecipeSwatch {
   readonly color: string;
   readonly count: number;
 }
 
-/** 从关卡 `pattern` 统计前 4 种用豆色与颗粒数（体现拼豆配方玩法）。 */
+/** 从关卡 `pattern` 统计前 4 种用豆色与颗粒数（用 `forEach` 规避 Cocos 无 `downlevelIteration` 时 `[...map.entries()]` 解出 `×undefined`）。 */
 function collectTopBeadSwatches(level: BeadsLevelRaw, maxCount = 4): readonly RecipeSwatch[] {
   const pattern = level.pattern;
   if (!pattern || pattern.length === 0) return [];
@@ -88,14 +82,26 @@ function collectTopBeadSwatches(level: BeadsLevelRaw, maxCount = 4): readonly Re
   for (let r = 0; r < pattern.length; r += 1) {
     const row = pattern[r]!;
     for (let c = 0; c < row.length; c += 1) {
-      const idx = patternColorIndex(row[c]!);
-      if (idx > 0) counts.set(idx, (counts.get(idx) ?? 0) + 1);
+      const idx = colorIndexOfChar(row[c]!);
+      if (typeof idx === 'number' && idx > 0) {
+        counts.set(idx, (counts.get(idx) ?? 0) + 1);
+      }
     }
   }
   if (counts.size === 0) return [];
+  const pairs: Array<{ idx: number; count: number }> = [];
+  counts.forEach((count, idx) => {
+    pairs.push({ idx, count });
+  });
+  pairs.sort((a, b) => b.count - a.count);
   const inks = beadInksFor(level);
-  const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, maxCount);
-  return sorted.map(([idx, count]) => ({ color: beadColorOf(inks, idx), count }));
+  const out: RecipeSwatch[] = [];
+  const limit = Math.min(maxCount, pairs.length);
+  for (let i = 0; i < limit; i += 1) {
+    const p = pairs[i]!;
+    out.push({ color: beadColorOf(inks, p.idx), count: p.count });
+  }
+  return out;
 }
 
 function drawRivet(builder: RenderModelBuilder, cx: number, cy: number): void {
@@ -297,8 +303,24 @@ export function drawPosterPreviewPage(
   const cx = px + posterW / 2;
   const shadow = { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 3 };
 
-  // 1. 全屏暗调工坊幕布
-  builder.rect(0, 0, DESIGN_W, liveDesignHeight(), { fill: withAlpha(WOOD_CONTROL_INK.shadowInk, 0.82) });
+  // 1. 暗调工坊幕布只铺在海报框**外侧四边**（避开海报内部，根治 Cocos `BlitLayerUI < Graphics` 整屏蒙灰遮盖画框/星星/火漆章！）
+  const scrimFill = withAlpha(WOOD_CONTROL_INK.shadowInk, 0.82);
+  const fullH = liveDesignHeight();
+  // 上条 / 下条
+  if (fullH > pTop) {
+    builder.rect(0, pTop, DESIGN_W, fullH - pTop, { fill: scrimFill });
+  }
+  if (py > 0) {
+    builder.rect(0, 0, DESIGN_W, py, { fill: scrimFill });
+  }
+  // 左条 / 右条
+  if (px > 0) {
+    builder.rect(0, py, px, posterH, { fill: scrimFill });
+  }
+  const rightX = px + posterW;
+  if (DESIGN_W > rightX) {
+    builder.rect(rightX, py, DESIGN_W - rightX, posterH, { fill: scrimFill });
+  }
 
   // 2. 竖版海报底板（优先 `stampCardLocked9s` 位图，避免 Cocos 同容器 Graphics 实底盖住内部 blit）
   if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.stampCardLocked9s)) {

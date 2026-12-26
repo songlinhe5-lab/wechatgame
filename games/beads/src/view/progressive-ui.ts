@@ -226,8 +226,8 @@ export function drawApprenticeStudyLeg(
         baseline: 'middle',
         shadow: STUDY_SHADOW,
     });
-    // 下一目标行。
-    builder.text(frameX(geo, cx), frameY(geo, top - 162), study.nextGoal, {
+    // 下一目标行（与首张木牌拉开清晰间距，零碰撞）。
+    builder.text(frameX(geo, cx), frameY(geo, top - 146), study.nextGoal, {
         fill: CREAM_TEXT,
         font: frameFont(geo, UI_FONT.label),
         align: 'center',
@@ -238,11 +238,11 @@ export function drawApprenticeStudyLeg(
     const perks = study.unlockedPerks;
     const rankGoals = ['通关 L01 解锁', '通关 L03 解锁', '通关 L05 或 12★', '通关 L07 或 18★', '通关 L09 或 24★'];
     const rankDescs = ['基础提示陪伴', '残局提示延长至 6 颗', '智能定位冷却缩短', '高亮引导自动响应', '手艺印章册开启'];
-    const startY = top - 208;
-    const step = 90;
+    const startY = top - 220;
+    const step = 88;
     const cardX = frameX(geo, dc.x + 20);
     const cardW = frameLen(geo, dc.w - 40);
-    const cardH = frameLen(geo, 74);
+    const cardH = frameLen(geo, 72);
     for (let i = 0; i < 5; i += 1) {
         const cy = startY - i * step;
         const cardY = frameY(geo, cy) - cardH / 2;
