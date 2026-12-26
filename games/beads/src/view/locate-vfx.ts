@@ -42,7 +42,7 @@ export const HINT_EFFECT_FLAGS = {
     /** 9. 闲置提示蓝环（盘面错位珠 / 空格 / 托盘组首槽 3 处） */
     idleHintRing: true,
     /** 10. 托盘持色挡路圆虚线框（盘面异色占目标格） */
-    trayBlockCueRing: false,
+    trayBlockCueRing: true,
     /** 11. 选中色可落空格目标环（学徒阶梯延时后亮出所有可落空洞，暖金同心圆角方光环） */
     focusTargetRing: true,
 } as const;
