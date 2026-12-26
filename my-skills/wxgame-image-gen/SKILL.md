@@ -143,6 +143,7 @@ python3 games/beads/design/ai-workflows/inpaint-add.py <tag> <seed_x> <seed_y> <
   ```
   （若当前 IDE 已挂载 Figma 插件/MCP 如 `use_figma` / `get_screenshot`，可直接配合读写画布与截图；`figma.mjs` 本身仅作 REST 只读导出，不直接调用画布 AI 模型。）
 - **入仓验收**：导出图仍须过 §4 判据——透明底 PNG 必查 `alpha == 0` 占比；色值须核对各游戏 `palette.ts` / `systems-index.md` §3；入库 `final/` 时按 §6.5 在 `generation-record.txt` 登记模型（`Figma AI · Flare / Nano Banana 3 / Sunburst`）、Figma 节点链接、Prompt 与导出命令。
+- **UI 抽卡到游戏落地完整流水线**：按 `games/beads/design/ai-workflows/figma-ui-pipeline.md` 七步执行（Flare 选型 → 拆件表 → 精修抠图与 `alpha==0` 验收 → 实测 `*GEO` 坐标 → 双端注册与 `.meta` 签发 → 守死 Cocos 四大渲染坑：层序 `BlitLayerUI < Graphics < Labels`、禁嵌套 `clip`、胶囊描边防尖角、禁 `[...map.entries()]` → 对照定稿与 Cocos 截图五项验收）。
 
 ## 3. 抠图：默认本地代码，**默认不上大模型**
 

@@ -17400,6 +17400,157 @@
       ]
     },
     {
+      "path": "games/beads/design/ai-workflows/figma-ui-pipeline.md",
+      "tokens": 2418,
+      "lines": 94,
+      "sha256": "ad556b4773b83b4c550d418ff23c99185544aa4f1c06ef21f6ddec947ddc3bd2",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Figma 抽卡生成 UI → 游戏落地标准流水线",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 95,
+          "tokens": 2401,
+          "summary": "本文是从 games/beads 展厅四页（G01 作品墙 / G02 手艺印章与工坊研习 / G03 完成纪念卡 / ",
+          "keywords": [
+            "Figma",
+            "games",
+            "beads",
+            "G01",
+            "G02",
+            "G03"
+          ]
+        },
+        {
+          "anchor": "§核心心法",
+          "level": 2,
+          "startLine": 6,
+          "endLine": 19,
+          "tokens": 303,
+          "summary": "抽卡只定审美，拆件才定工程；能烤纹理不凑矢量，动态数据全归代码；量准比例再接线，守死层序和裁切。",
+          "keywords": [
+            "核心心法"
+          ]
+        },
+        {
+          "anchor": "§七步标准流水线（含门禁）",
+          "level": 2,
+          "startLine": 20,
+          "endLine": 95,
+          "tokens": 1973,
+          "summary": "",
+          "keywords": [
+            "七步标准流水",
+            "含门禁"
+          ]
+        },
+        {
+          "anchor": "§第 1 步：抽卡选型（`Flare` → 定型）",
+          "level": 3,
+          "startLine": 22,
+          "endLine": 25,
+          "tokens": 101,
+          "summary": "一律先用 GPT Image 2.6 Flare（MCP 实参 gpt-image-2.5-flare，严禁传 2.6）",
+          "keywords": [
+            "Flare",
+            "GPT",
+            "Image",
+            "MCP",
+            "gpt",
+            "image"
+          ]
+        },
+        {
+          "anchor": "§第 2 步：列「拆件表」（编码前先拍板）",
+          "level": 3,
+          "startLine": 26,
+          "endLine": 36,
+          "tokens": 256,
+          "summary": "定型后先填这张表，再动图和代码：",
+          "keywords": [
+            "拆件表",
+            "编码前先拍板"
+          ]
+        },
+        {
+          "anchor": "§第 3 步：精修与抠图（`Sunburst` / `Nano Banana 3` + 本地脚本）",
+          "level": 3,
+          "startLine": 37,
+          "endLine": 47,
+          "tokens": 360,
+          "summary": "终稿质感精修：定型后用 GPT Image 2.6 Sunburst（MCP gpt-image-2.5-sunburs",
+          "keywords": [
+            "Sunburst",
+            "Nano Banana 3",
+            "Nano",
+            "Banana",
+            "GPT",
+            "Image"
+          ]
+        },
+        {
+          "anchor": "§第 4 步：坐标标定（实测比例，不靠目测）",
+          "level": 3,
+          "startLine": 48,
+          "endLine": 54,
+          "tokens": 137,
+          "summary": "对新底板/九宫格图直接按像素量出关键槽位比例（y / H、内框 inset、安全留白），写入 *GEO 常量表（如 GA",
+          "keywords": [
+            "inset",
+            "GEO",
+            "坐标标定",
+            "实测比例",
+            "不靠目测"
+          ]
+        },
+        {
+          "anchor": "§第 5 步：双端注册与镜像同步",
+          "level": 3,
+          "startLine": 55,
+          "endLine": 69,
+          "tokens": 265,
+          "summary": "每个新纹理同时落地：",
+          "keywords": [
+            "双端注册与镜",
+            "像同步"
+          ]
+        },
+        {
+          "anchor": "§第 6 步：避开 Cocos 四大高频渲染坑（实踩必查）",
+          "level": 3,
+          "startLine": 70,
+          "endLine": 87,
+          "tokens": 518,
+          "summary": "重要：harness（Canvas2D）绿灯 ≠ Cocos / 微信真机绿灯！以下 4 条在 harness 里常看不",
+          "keywords": [
+            "Cocos",
+            "harness",
+            "Canvas2D",
+            "避开",
+            "四大高频渲染",
+            "实踩必查"
+          ]
+        },
+        {
+          "anchor": "§第 7 步：双端对照像素验收（定稿 vs Cocos 真机/开发者工具）",
+          "level": 3,
+          "startLine": 88,
+          "endLine": 95,
+          "tokens": 195,
+          "summary": "每次改动必须拿 定稿图 与 Cocos / 微信开发者工具截图 并排逐项核对 5 点：",
+          "keywords": [
+            "Cocos",
+            "双端对照像素",
+            "验收",
+            "定稿",
+            "真机",
+            "开发者工具"
+          ]
+        }
+      ]
+    },
+    {
       "path": "games/beads/design/ai-workflows/levelselect-backplate-prompt-gptimage.md",
       "tokens": 1342,
       "lines": 118,
@@ -82979,17 +83130,17 @@
     },
     {
       "path": "my-skills/wxgame-image-gen/SKILL.md",
-      "tokens": 6847,
-      "lines": 200,
-      "sha256": "c7a0db9b2cd522e025f200842e353b8c94cc6396287670d557a5b55850c9da7d",
+      "tokens": 6976,
+      "lines": 201,
+      "sha256": "6bb88784ed7e754338f66dd4588fdc93579e2646cf175975244341d99655d94d",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§wxgame AI 生图执行路由（四能力 · 云/本地 · 判据）",
           "level": 1,
           "startLine": 6,
-          "endLine": 201,
-          "tokens": 6708,
+          "endLine": 202,
+          "tokens": 6838,
           "summary": "本 skill 属 wxgame 家族（管线顺序与冲突裁决见 my-skills/INDEX.md）。它是执行层：",
           "keywords": [
             "wxgame",
@@ -83051,8 +83202,8 @@
           "anchor": "§2.5 Figma AI 生图与修图工作流（三模型协同）",
           "level": 2,
           "startLine": 101,
-          "endLine": 146,
-          "tokens": 2119,
+          "endLine": 147,
+          "tokens": 2249,
           "summary": "当使用 Figma 画布内最新 AI 图像能力 进行生图、局部精修、去背或终稿渲染时，按以下三模型分工与三段式工作流执行",
           "keywords": [
             "Figma",
@@ -83097,8 +83248,8 @@
           "anchor": "§Figma ↔ 本仓工程闭环（导出 · 验收 · 留档）",
           "level": 3,
           "startLine": 136,
-          "endLine": 146,
-          "tokens": 276,
+          "endLine": 147,
+          "tokens": 405,
           "summary": "导出回仓：Figma 画布完成后，用 wxgame-figma 的只读 REST 脚本把目标节点导出到 temp/fig",
           "keywords": [
             "Figma",
@@ -83112,8 +83263,8 @@
         {
           "anchor": "§3 抠图：默认本地代码，**默认不上大模型**",
           "level": 2,
-          "startLine": 147,
-          "endLine": 170,
+          "startLine": 148,
+          "endLine": 171,
           "tokens": 1061,
           "summary": "平色 UI 走 shape=point（纯 PIL/numpy，零 GPU、零下载、确定性）：种子点",
           "keywords": [
@@ -83128,8 +83279,8 @@
         {
           "anchor": "§3.1 程序化擦除元素（remove-box-fill，零模型）",
           "level": 3,
-          "startLine": 159,
-          "endLine": 170,
+          "startLine": 160,
+          "endLine": 171,
           "tokens": 318,
           "summary": "平涂 UI 背景带上的矩形元素（如橱窗里的木牌）不走 AI inpaint，直接逐行中位数回填：",
           "keywords": [
@@ -83144,8 +83295,8 @@
         {
           "anchor": "§4 出图后必跑判据（能排序的只有这些）",
           "level": 2,
-          "startLine": 171,
-          "endLine": 183,
+          "startLine": 172,
+          "endLine": 184,
           "tokens": 317,
           "summary": "mask 外 maxdiff 遮罩外逐通道差最大值，必须 0 局部编辑④；⚠ 回贴 maxdiff=0 必要非充分（两道",
           "keywords": [
@@ -83159,8 +83310,8 @@
         {
           "anchor": "§5 硬禁忌（均已实测确诊，勿重走）",
           "level": 2,
-          "startLine": 184,
-          "endLine": 187,
+          "startLine": 185,
+          "endLine": 188,
           "tokens": 229,
           "summary": "本地 i2i 做单元素资产（构图污染，bbox 77%）｜本地 i2i 做固定风格（锚不动版式）｜整图 denoise=",
           "keywords": [
@@ -83175,8 +83326,8 @@
         {
           "anchor": "§6 交付纪律",
           "level": 2,
-          "startLine": 188,
-          "endLine": 201,
+          "startLine": 189,
+          "endLine": 202,
           "tokens": 504,
           "summary": "1. 每轮报数：本地 N 张 / 云 M 次调用、出图 K 张（其中浪费 W 次）几元（云最差价已由用户指示封顶 0.2",
           "keywords": [
