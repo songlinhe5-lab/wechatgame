@@ -826,9 +826,9 @@ function drawCardContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
   const st = g.cardStyles;
   const scrollX = Math.max(0, data.galleryStyleScrollX ?? 0);
   const stripY = top - frameLen(geo, band.stylesTopDown + st.h);
-  const stripH = frameLen(geo, st.h);
-  const clipPad = frameLen(geo, 4);
-  builder.clip(content.x, stripY - clipPad, content.w, stripH + clipPad * 2);
+  // `[WXG-T-1446]` 外层 `drawDialogTemplate(clipContent: true)` 已按 `content.x / content.w` 裁切；
+  // 禁在此嵌套第二次 `builder.clip/unclip`（Cocos `UiScopeTree` 同容器每帧只支持一次裁切，嵌套会触发
+  // 全局 `clipHost` 回退且被内层 `unclip` 错杀外层 `_scopedClip`，导致胶囊/证书/星章全沉底遮挡）。
   for (let i = 0; i < _galleryLayout.length; i += 1) {
     const button = _galleryLayout[i]!;
     if (button.id !== 'gallery-select-style') continue;
@@ -920,7 +920,6 @@ function drawCardContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
       });
     }
   }
-  builder.unclip();
   // 细巧横滑指示条（提示玩家可左右拖动浏览全部 8 款材质）。
   const totalStyleW = styles.length > 0 ? (styles.length - 1) * st.pitchX + st.w : 0;
   if (totalStyleW > 509) {
