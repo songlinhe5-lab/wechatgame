@@ -158,7 +158,7 @@ export const TRAY_DOT_RADIUS_PX = 4;
  *  [2026-12-25 方案 A] 4.5s → 8s，避免比玩家找珠更频繁，并为后续奖励/道具缩短留出空间。 */
 export const IDLE_HINT_DELAY_MS = 8000;
 /** 一轮最多提示几种颜色（每种一颗）。 */
-export const IDLE_HINT_MAX_COLORS = 3;
+export const IDLE_HINT_MAX_COLORS = 1;
 /** 静止蓝环透明度（旧默认留档；现由 `IDLE_HINT_STYLES[HINT_STYLE_TIER]` 接管）。 */
 export const IDLE_HINT_ALPHA = 0.85;
 

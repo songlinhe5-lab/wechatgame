@@ -107,19 +107,20 @@ export function drawIdleHintRing(
     const baseSize = Math.min(size * style.sizeScale, maxOuter > 0 ? maxOuter : size);
     const cornerR = Math.round(baseSize * BEAD_CARD.radius);
     const half = baseSize / 2;
-    // 1. 外层柔白闪烁发光衬（把蓝框从深色/同色底上托出来）
+    // 1. 外层柔白闪烁发光衬（把暖金光环从所有珠色上清晰托起）
     builder.rect(cx - half, cy - half, baseSize, baseSize, {
         stroke: withAlpha(palette.panel, style.haloAlphaScale * b),
         lineWidth: style.haloLineWidth,
         radius: cornerR,
     });
-    // 2. 主亮引导蓝轮廓环（贴合珠子圆角方轮廓，不压中心珠面）
+    // 2. 主亮暖金轮廓环（贴合圆角方珠轮廓，醒目且契合暖木工坊调性）
+    const glowInk = WOOD_CONTROL_INK.goldAccent;
     builder.rect(cx - half, cy - half, baseSize, baseSize, {
-        stroke: withAlpha(palette.hintBlue, b),
+        stroke: withAlpha(glowInk, b),
         lineWidth: style.mainLineWidth,
         radius: cornerR,
     });
-    // 3. 同形外扩闪烁脉冲环（单向淡出，D1 减弱动效关闭）
+    // 3. 同形外扩闪烁脉冲环（暖金单向淡出，D1 减弱动效关闭）
     if (style.pulseEnabled && !reduce) {
         const p = (((clock % style.pulsePeriodMs) + style.pulsePeriodMs) % style.pulsePeriodMs) / style.pulsePeriodMs;
         const ease = 1 - (1 - p) * (1 - p);
@@ -128,7 +129,7 @@ export function drawIdleHintRing(
         const pHalf = pSize / 2;
         const pR = Math.round(pSize * BEAD_CARD.radius);
         builder.rect(cx - pHalf, cy - pHalf, pSize, pSize, {
-            stroke: withAlpha(palette.hintBlue, style.pulseAlphaMax * (1 - p)),
+            stroke: withAlpha(glowInk, style.pulseAlphaMax * (1 - p)),
             lineWidth: style.pulseLineWidth,
             radius: pR,
         });
