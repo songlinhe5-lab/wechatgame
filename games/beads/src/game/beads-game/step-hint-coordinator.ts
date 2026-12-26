@@ -218,7 +218,7 @@ export class StepHintCoordinator {
       ) {
         return; // 冻结：累加器原样保留（同无选中判例），结束后接着加。
       }
-      if (!this._host.flowModifiers.locateEnabled) return;
+      // `[2026-12-26]` 选中态停顿兜底与左侧主动寻珠钮解耦（隐藏寻珠钮不静音选中停顿提示）。
       const needMs = this._host.selectedIdleFired ? LOCATE_SELECTED_REPEAT_MS : Math.min(this._host.flowModifiers.selectedIdleDelayMs, LOCATE_FIRST_SELECT_MS);
       this._host.selectedIdleMs += Math.max(0, dt) * 1000;
       if (this._host.selectedIdleMs < needMs) return;
