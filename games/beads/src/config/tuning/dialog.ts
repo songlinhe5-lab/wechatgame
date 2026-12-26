@@ -499,4 +499,7 @@ export const DIALOG_CONTENT_TEXTURES = Object.freeze({
   galleryPillOwned9s: 'bitmap__ui_gallery_pill_owned_9s',
   galleryPillDark9s: 'bitmap__ui_gallery_pill_dark_9s',
   galleryCertPanel9s: 'bitmap__ui_gallery_cert_panel_9s',
+  // ── [WXG-T-1446 · Nano Banana 3] G04 竖版海报洞洞板底与燕尾金缎带 2 件（待编辑器签发 `.meta`）。
+  posterBgPegboard: 'bitmap__ui_poster_bg_pegboard',
+  posterRibbonGold: 'bitmap__ui_poster_ribbon_gold',
 } as const);
