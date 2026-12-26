@@ -49,13 +49,13 @@ export const FLOW_MODIFIER_CLAMPS = Object.freeze({
   minLocateCooldownMs: 4500,
 });
 
-/** 0 阶双态防退坑保底（每日/冲刺统一基准；spec §3.1；`[WXG-T-1424 · D2=C]` 主动寻珠常驻默认开启）。 */
+/** 0 阶双态防退坑保底（每日/冲刺统一基准；`[2026-12-26]` 主动寻珠钮隐藏不启用，由闲置提示兜底）。 */
 export const TIER0_FLOW_MODIFIERS: RunFlowModifiers = Object.freeze({
   idleDelayMs: 10000,
   selectedIdleDelayMs: 10000,
   idleEndgameMaxUnplaced: 4,
   idleEndgameDelayMs: 8000,
-  locateEnabled: true,
+  locateEnabled: false,
   locateCooldownMs: 7000,
   openingHintDelayMs: null,
   hintStyleTier: 'A',
@@ -63,9 +63,8 @@ export const TIER0_FLOW_MODIFIERS: RunFlowModifiers = Object.freeze({
 
 /**
  * 向后兼容既有测试的默认基线：现网 `motion.ts` 常量经 {@link clampRunFlowModifiers}
- * 钳制（`IDLE_HINT_DELAY_MS` 已同数上调为 4500 基线、`LOCATE_HINT_COOLDOWN_MS 4000 → 4500`），
- * `[WXG-T-1424 · D2=C / hint-feedback-ux-spec §2]` `locateEnabled` 默认 `true`（主动寻珠钮常驻，
- * 受冷却控制，不打断点击 / 不代落子）。
+ * 钳制；`[2026-12-26]` 用户拍板主动寻珠钮隐藏不启用（`locateEnabled: false`），
+ * 新手强引导场景 1 自动跳过步 2，改由闲置提示兜底。
  */
 export const DEFAULT_RUN_FLOW_MODIFIERS: RunFlowModifiers = Object.freeze(
   clampRunFlowModifiers({
@@ -73,7 +72,7 @@ export const DEFAULT_RUN_FLOW_MODIFIERS: RunFlowModifiers = Object.freeze(
     selectedIdleDelayMs: IDLE_HINT_SELECTED_DELAY_MS,
     idleEndgameMaxUnplaced: IDLE_HINT_ENDGAME_MAX_MISPLACED,
     idleEndgameDelayMs: IDLE_HINT_ENDGAME_DELAY_MS,
-    locateEnabled: true,
+    locateEnabled: false,
     locateCooldownMs: LOCATE_HINT_COOLDOWN_MS,
     openingHintDelayMs: null,
     hintStyleTier: 'A',

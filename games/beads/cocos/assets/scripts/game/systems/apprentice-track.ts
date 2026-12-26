@@ -115,7 +115,7 @@ export function apprenticeFlowModifiers(
   let selectedIdleDelayMs: number;
   let idleEndgameMaxUnplaced: number;
   let idleEndgameDelayMs: number;
-  let locateEnabled: boolean;
+  const locateEnabled = false;
   let locateCooldownMs: number;
   let hintStyleTier: HintStyleTier;
 
@@ -124,7 +124,6 @@ export function apprenticeFlowModifiers(
     selectedIdleDelayMs = 5000;
     idleEndgameMaxUnplaced = 9;
     idleEndgameDelayMs = 3500;
-    locateEnabled = true;
     locateCooldownMs = 4500;
     hintStyleTier = 'B';
   } else if (r === 3) {
@@ -132,7 +131,6 @@ export function apprenticeFlowModifiers(
     selectedIdleDelayMs = 5500;
     idleEndgameMaxUnplaced = 6;
     idleEndgameDelayMs = 4500;
-    locateEnabled = true;
     locateCooldownMs = 5500;
     hintStyleTier = 'A';
   } else if (r === 2) {
@@ -140,7 +138,6 @@ export function apprenticeFlowModifiers(
     selectedIdleDelayMs = 10000;
     idleEndgameMaxUnplaced = 6;
     idleEndgameDelayMs = 4500;
-    locateEnabled = true;
     locateCooldownMs = 7000;
     hintStyleTier = 'A';
   } else if (r === 1) {
@@ -148,7 +145,6 @@ export function apprenticeFlowModifiers(
     selectedIdleDelayMs = 10000;
     idleEndgameMaxUnplaced = 6;
     idleEndgameDelayMs = 4500;
-    locateEnabled = true;
     locateCooldownMs = 7000;
     hintStyleTier = 'A';
   } else {
@@ -156,7 +152,6 @@ export function apprenticeFlowModifiers(
     selectedIdleDelayMs = 10000;
     idleEndgameMaxUnplaced = 4;
     idleEndgameDelayMs = 8000;
-    locateEnabled = true;
     locateCooldownMs = 7000;
     hintStyleTier = 'A';
   }
