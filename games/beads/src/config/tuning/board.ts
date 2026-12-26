@@ -35,7 +35,7 @@
  *
  * ⛔ 可视代价：相邻**异色**格的色界位置整体平移 0.5px（同色格完全不可见）。
  */
-export const TILE_BLEED = 0.5;
+export const TILE_BLEED = 1.0;
 
 /**
  * `[WXG-T-255 / ADR-0030 §5.5]` **mask 档位宏**（编码切换旋钮，⛔ 不是 §3 冻结数值）。

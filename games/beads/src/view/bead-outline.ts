@@ -35,6 +35,7 @@ import type { RenderModelBuilder } from '@wxgame/framework';
 import { BEAD_CELL, BEAD_PITCH } from '../config/tuning/board-grid.js';
 import { gridLayoutFor } from '../config/tuning/board-camera.js';
 import { TILE_BLEED } from '../config/tuning/board.js';
+import { withAlpha } from './palette.js';
 import type { BeadsLevelRaw } from '../config/data-contract.js';
 import type { BeadsSnapshot } from '../game/state.js';
 
@@ -132,6 +133,9 @@ export function drawBoardOutline(
     boardScale = 1,
 ): void {
     const shapes = prepareBoardOutline(builder, snap, boardScale);
+    // `[WXG-T-1446]` 外缘加 1 层零额外几何的柔和暖棕投影晕（同缓存 shapes，零分配），再画主体描边。
+    const halo = { stroke: withAlpha(color, 0.16), lineWidth: 3, back: true } as const;
+    for (const s of shapes) builder.polygon(s.pts, halo);
     // 逐条打 `back: true`（底图通道）⇒ 恒在珠面 / 底 tile 之下；选项对象循环外建一次（热路径零分配）。
     const paint = { fill: color, back: true } as const;
     for (const s of shapes) builder.polygon(s.pts, paint);
@@ -325,8 +329,8 @@ function buildShapes(
                 const y1 = cy + end(expN, cvNE);
                 shapes.push({ pts: [cx + nIn, y0, cx + nOut, y0, cx + nOut, y1, cx + nIn, y1] });
             }
-            const rIn = outset ? R : R - bw;
-            const rOut = outset ? R + width : R + bw;
+            const rIn = outset ? 0 : R - bw;
+            const rOut = outset ? R * 0.65 + width : R + bw;
             if (cvNE) shapes.push({ pts: cornerBand(cx + f2 - R, cy + f2 - R, 0, rIn, rOut) });
             if (cvNW) shapes.push({ pts: cornerBand(cx - f2 + R, cy + f2 - R, Math.PI / 2, rIn, rOut) });
             if (cvSW) shapes.push({ pts: cornerBand(cx - f2 + R, cy - f2 + R, Math.PI, rIn, rOut) });
@@ -339,7 +343,7 @@ function buildShapes(
 /** 凸角 1/4 环带（外弧 → 内弧反向，设计空间 y 向上）；半径直接给内/外弧（骑线档 = `R∓W/2`，外置档 = `R…R+W`）。 */
 function cornerBand(cx: number, cy: number, a0: number, rIn: number, rOut: number): number[] {
     const pts: number[] = [];
-    const steps = 4;
+    const steps = 8;
     for (let i = 0; i <= steps; i++) {
         const a = a0 + (Math.PI / 2) * (i / steps);
         pts.push(cx + Math.cos(a) * rOut, cy + Math.sin(a) * rOut);

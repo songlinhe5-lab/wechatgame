@@ -11,7 +11,7 @@
 import type { RenderModelBuilder } from '@wxgame/framework';
 import { FLIGHT_KIND_BOARD_TO_TRAY, FLIGHT_POOL_MAX } from '../../../config/tuning/motion-flight.js';
 import { FOCUS_BLOCK_RING_ALPHA_MAX, FOCUS_BLOCK_RING_ALPHA_MIN, FOCUS_BLOCK_RING_ALPHA_STATIC, FOCUS_RING_PERIOD_MS } from '../../../config/tuning/motion-hint.js';
-import { PLAY_PLAN_D_TOKENS } from '../../../config/wood-palette.js';
+import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../../config/wood-palette.js';
 import type { BeadSettleGlint } from '../../../config/bead-material-feedback.js';
 import type { BeadsSnapshot } from '../../../game/state.js';
 import type { FillPopEnvelope, FilledBeadOptions, TargetTileOptions } from '../../bead-render.js';
@@ -179,7 +179,7 @@ export function drawGridPreBase(
                 back: true,
             });
         }
-        drawBoardOutline(builder, snap, palette.shadowInk, boardScale);
+        drawBoardOutline(builder, snap, WOOD_CONTROL_INK.walnutInset, boardScale);
     }
     /**
      * `[WXG-T-1162 · TODO-UX-03 H2]` **落盘飞行包围盒短路**：旧写法每个 filled 格调一次
