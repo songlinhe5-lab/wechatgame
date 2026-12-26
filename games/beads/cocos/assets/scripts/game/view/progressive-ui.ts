@@ -196,11 +196,11 @@ export function drawApprenticeStudyLeg(
     const cx = dc.x + dc.w / 2;
     const rank = study.rank >= 0 && study.rank <= 4 ? study.rank : 0;
     const title = APPRENTICE_RANK_TITLES[rank]!;
-    // 顶栏凹槽条（与印章册汇总条同几何；优先走 `stampCardLocked9s` 位图）。
-    const barX = frameX(geo, dc.x + 24);
-    const barW = frameLen(geo, dc.w - 48);
-    const barH = frameLen(geo, 44);
-    const barY = frameY(geo, top - 76 - 44);
+    // 顶栏凹槽条（与页签及下方木牌严格左右齐平，满宽 `dc.w`）。
+    const barX = frameX(geo, dc.x);
+    const barW = frameLen(geo, dc.w);
+    const barH = frameLen(geo, 46);
+    const barY = frameY(geo, top - 76 - 46);
     const cardSlice = nineSliceFx(28, 28);
     if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.stampCardLocked9s)) {
         builder.blit(DIALOG_CONTENT_TEXTURES.stampCardLocked9s, barX, barY, barW, barH, { fx: cardSlice });
@@ -209,17 +209,17 @@ export function drawApprenticeStudyLeg(
             fill: WALNUT_INSET,
             stroke: WALNUT_BORDER,
             lineWidth: frameLen(geo, 1.5),
-            radius: frameLen(geo, 20),
+            radius: frameLen(geo, 14),
         });
     }
-    builder.text(frameX(geo, dc.x + 48), frameY(geo, top - 98), '工坊研习', {
+    builder.text(frameX(geo, dc.x + 28), frameY(geo, top - 99), '工坊研习', {
         fill: CREAM_SUB,
         font: frameFont(geo, UI_FONT.labelBold),
         align: 'left',
         baseline: 'middle',
         shadow: STUDY_SHADOW,
     });
-    builder.text(frameX(geo, dc.x + dc.w - 48), frameY(geo, top - 98), title, {
+    builder.text(frameX(geo, dc.x + dc.w - 28), frameY(geo, top - 99), title, {
         fill: GOLD_ACCENT,
         font: frameFont(geo, UI_FONT.labelBold),
         align: 'right',
@@ -227,21 +227,21 @@ export function drawApprenticeStudyLeg(
         shadow: STUDY_SHADOW,
     });
     // 下一目标行（与首张木牌拉开清晰间距，零碰撞）。
-    builder.text(frameX(geo, cx), frameY(geo, top - 146), study.nextGoal, {
+    builder.text(frameX(geo, cx), frameY(geo, top - 150), study.nextGoal, {
         fill: CREAM_TEXT,
         font: frameFont(geo, UI_FONT.label),
         align: 'center',
         baseline: 'middle',
         shadow: STUDY_SHADOW,
     });
-    // `[WXG-T-1446 · 版式 D]` 5 阶学徒进阶木牌墙（匹配 G02 印章册质感；锁位图外圈只描边防遮挡）。
+    // `[WXG-T-1446 · 版式 D]` 5 阶学徒进阶木牌墙（满宽 `dc.w`，与顶栏页签/汇总条严格左右齐平）。
     const perks = study.unlockedPerks;
     const rankGoals = ['通关 L01 解锁', '通关 L03 解锁', '通关 L05 或 12★', '通关 L07 或 18★', '通关 L09 或 24★'];
     const rankDescs = ['基础提示陪伴', '残局提示延长至 6 颗', '智能定位冷却缩短', '高亮引导自动响应', '手艺印章册开启'];
-    const startY = top - 220;
+    const startY = top - 222;
     const step = 88;
-    const cardX = frameX(geo, dc.x + 20);
-    const cardW = frameLen(geo, dc.w - 40);
+    const cardX = frameX(geo, dc.x);
+    const cardW = frameLen(geo, dc.w);
     const cardH = frameLen(geo, 72);
     for (let i = 0; i < 5; i += 1) {
         const cy = startY - i * step;

@@ -258,8 +258,8 @@ const STAMPS_ROW_GAP = 12;
 const STAMPS_CARD_W = 247.5;
 const STAMPS_CARD_H = 122;
 const STAMPS_BAR_TOP_DOWN = 76;
-const STAMPS_BAR_H = 44;
-const STAMPS_BAR_INSET_X = 24;
+const STAMPS_BAR_H = 46;
+const STAMPS_BAR_INSET_X = 0;
 const STAMPS_PAGER_RISE = 28;
 const STAMPS_PAGER_GAP = 56;
 const STAMPS_SEAL_X = 46;
@@ -568,7 +568,7 @@ function drawStampsLeg(builder: RenderModelBuilder, geo: ModalFrameGeometry): vo
   const summaryCy = frameY(geo, top - STAMPS_BAR_TOP_DOWN - STAMPS_BAR_H / 2);
   if (badge !== '') {
     builder.text(
-      frameX(geo, dc.x + STAMPS_BAR_INSET_X + 16),
+      frameX(geo, dc.x + STAMPS_BAR_INSET_X + 28),
       summaryCy,
       `手艺印章  已收集 ${unlocked}/${totalCount}`,
       {
@@ -577,7 +577,7 @@ function drawStampsLeg(builder: RenderModelBuilder, geo: ModalFrameGeometry): vo
       },
     );
     builder.text(
-      frameX(geo, dc.x + dc.w - STAMPS_BAR_INSET_X - 16),
+      frameX(geo, dc.x + dc.w - STAMPS_BAR_INSET_X - 28),
       summaryCy,
       `当前头衔：${badge}`,
       {
