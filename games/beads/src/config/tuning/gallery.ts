@@ -11,16 +11,16 @@ export const GALLERY_IRONED_EDGE_RATIO = 1.04;
 export const GALLERY_MENU_BTN = { x: 586, w: 140, h: 88 } as const;
 
 export const GALLERY_GEO = {
-  /** 3×3 收藏墙独立尺寸（`494×582` 水平居中于 `509` 内容带，净避双页签 + 底部铆钉）。 */
-  wall: { left: 123, topUp: 906, cellW: 162, cellH: 182, pitchX: 166, pitchY: 200 },
+  /** 3×3 收藏墙独立尺寸（`478×554` 居中于 `509` 内容带，托盘四边留白均衡且与顶栏齐平、避开底铆钉）。 */
+  wall: { left: 123, topUp: 906, cellW: 154, cellH: 178, pitchX: 162, pitchY: 188 },
   /** 总览页内容带锚（`content` 顶缘相对，y 向下）。`[WXG-T-1246]` 读数两行收进顶栏凹槽条（spec `beads-dialog-content-menu §3.3-1`）。 */
   band: {
     /** 顶栏凹槽条：宽 317 居中夹在 `‹ ›`（88² 热区）之间、高 84（条 8..92，距墙顶净空 12）。 */
     topBar: { w: 317, h: 84, topDown: 8, radius: 12, lineWidth: 1.5, statCyDown: 34, arcCyDown: 66 },
     /** `‹ ›` 热区顶缘（边长恒取 `TOUCH_MIN 88` ⇒ `6..94`；凹槽条几何居中夹其间）。 */
     arcBtnTopDown: 6,
-    /** 墙顶缘（`104 + 569 = 673 ≤ 694`；距条底缘净空 12）。 */
-    wallTopDown: 104,
+    /** 墙顶缘（双页签态 `126 + 68 = 194`，底缘 `194 + 554 = 748`，托盘 `176..766 ≤ 794`）。 */
+    wallTopDown: 126,
   },
   /** 纪念卡内容带锚（`content` 顶缘相对，y 向下）。`[WXG-T-1446 · 版式 D 终稿]` 大装裱画框 + 2×2 全圆角胶囊（热区 ≥88）+ 双金线证书框。 */
   cardBand: {

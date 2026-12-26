@@ -404,18 +404,18 @@ function drawGalleryWallLeg(builder: RenderModelBuilder, content: DialogBox, geo
     });
   const slots = data.gallerySlots;
   const levels = data.galleryLevels;
-  // `[WXG-T-1443 · 版式 D]` 3×3 展墙统一木托盘底托（复用选关 `ui_level_select_tray`）。
+  // `[WXG-T-1446 · DS_G01]` 3×3 展墙木托盘：与顶栏/双页签严格左右齐平（`content.x / content.w`），四边对称留白 18px。
   const wallTopY = top - frameLen(geo, g.band.wallTopDown + tabOffset);
   const wallH = frameLen(geo, g.wall.pitchY * 2 + g.wall.cellH);
-  const trayPadX = frameLen(geo, 10);
-  const trayPadY = frameLen(geo, 8);
+  const trayPadTop = frameLen(geo, 18);
+  const trayPadBot = frameLen(geo, 18);
   if (menuBitmapReady(LEVEL_SELECT_TEXTURES.tray)) {
     builder.blit(
       LEVEL_SELECT_TEXTURES.tray,
-      content.x - trayPadX * 0.5,
-      wallTopY - wallH - trayPadY,
-      content.w + trayPadX,
-      wallH + trayPadY * 2,
+      content.x,
+      wallTopY - wallH - trayPadBot,
+      content.w,
+      wallH + trayPadTop + trayPadBot,
       { fx: TRAY_BG_SLICE },
     );
   }
@@ -439,11 +439,11 @@ function drawGalleryWallLeg(builder: RenderModelBuilder, content: DialogBox, geo
     const levelIdx = slots?.[slot] ?? -1;
     const level = levelIdx >= 0 ? levels?.[slot] : undefined;
     const cleared = levelIdx >= 0 && (data.starsByLevel[levelIdx] ?? 0) > 0;
-    // [WXG-T-1446 · DS_G01] 已收藏与未收藏共享同一正方格框单源（对齐顶底与列间距，杜绝空槽拉长不协调）。
-    const fw = w - frameLen(geo, 12);
-    const fh = Math.min(fw, h - frameLen(geo, 36));
+    // [WXG-T-1446 · DS_G01] 已收藏与未收藏共享同一正方格框单源（148×148 居中于 154 宽格，底部 30px 专属星带）。
+    const fw = w - frameLen(geo, 6);
+    const fh = Math.min(fw, h - frameLen(geo, 30));
     const fx = x + (w - fw) / 2;
-    const fy = y + h - fh - frameLen(geo, 2);
+    const fy = y + h - fh;
     if (level !== undefined && cleared) {
       const artInset = frameLen(geo, 18);
       const matX = fx + artInset;
