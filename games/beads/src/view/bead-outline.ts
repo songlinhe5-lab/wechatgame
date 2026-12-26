@@ -139,6 +139,58 @@ export function drawBoardOutline(
     // 逐条打 `back: true`（底图通道）⇒ 恒在珠面 / 底 tile 之下；选项对象循环外建一次（热路径零分配）。
     const paint = { fill: color, back: true } as const;
     for (const s of shapes) builder.polygon(s.pts, paint);
+    // `[WXG-T-1446]` 仅对少数凸角（通常 4–16 个）在 Graphics 层补绘 1/4 圆角外帽压住底块直角尖角：
+    // 零 Mask、零图集增量、直边仍留 back 通道 GPU 缩放；圆角内弧 R 贴齐珠体圆角外侧，零遮珠面。
+    drawBoardCornerCaps(builder, snap, color, boardScale);
+}
+
+/** `[WXG-T-1446]` 凸角 1/4 圆角外帽（画在 `BlitLayerUI` 之上，仅覆盖底块直角尖角 1–2px）。 */
+function drawBoardCornerCaps(
+    builder: RenderModelBuilder,
+    snap: BeadsSnapshot,
+    color: string,
+    boardScale = 1,
+): void {
+    const rows = snap.gridRows;
+    const cols = snap.gridCols;
+    const pitch = snap.gridPitch * boardScale;
+    if (!(rows > 0 && cols > 0 && pitch > 0)) return;
+    const zoom = snap.gridPitch / BEAD_PITCH;
+    const width = boardOutlineWidth(BEAD_PITCH) * zoom * boardScale;
+    const f2 = (BEAD_PITCH + TILE_BLEED * 2) * zoom * boardScale / 2;
+    const R = Math.min(thumbOutlineRadius(BEAD_PITCH) * zoom * boardScale, f2 - 0.01);
+    if (R <= 0) return;
+    const targetLeft = snap.gridLeft + snap.gridCell / 2 - snap.gridPitch / 2;
+    const targetTop = snap.gridTop - snap.gridCell / 2 + snap.gridPitch / 2;
+    let left = targetLeft;
+    let top = targetTop;
+    if (boardScale !== 1) {
+        const boardW = snap.gridPitch * (cols - 1) + snap.gridCell;
+        const boardH = snap.gridPitch * (rows - 1) + snap.gridCell;
+        const boardCx = snap.gridLeft + boardW / 2;
+        const boardCy = snap.gridTop - boardH / 2;
+        left = boardCx + (targetLeft - boardCx) * boardScale;
+        top = boardCy + (targetTop - boardCy) * boardScale;
+    }
+    const occ = (r: number, c: number): boolean =>
+        r >= 0 && r < rows && c >= 0 && c < cols && snap.cells[r * cols + c]?.void !== true;
+    const capPaint = { fill: color } as const;
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+            if (!occ(r, c)) continue;
+            const expN = !occ(r - 1, c);
+            const expE = !occ(r, c + 1);
+            const expS = !occ(r + 1, c);
+            const expW = !occ(r, c - 1);
+            if (!(expN || expS) || !(expE || expW)) continue;
+            const cx = left + (c + 0.5) * pitch;
+            const cy = top - (r + 0.5) * pitch;
+            if (expN && expE && !occ(r - 1, c + 1)) builder.polygon(cornerBand(cx + f2 - R, cy + f2 - R, 0, R, R + width), capPaint);
+            if (expW && expN && !occ(r - 1, c - 1)) builder.polygon(cornerBand(cx - f2 + R, cy + f2 - R, Math.PI / 2, R, R + width), capPaint);
+            if (expS && expW && !occ(r + 1, c - 1)) builder.polygon(cornerBand(cx - f2 + R, cy - f2 + R, Math.PI, R, R + width), capPaint);
+            if (expE && expS && !occ(r + 1, c + 1)) builder.polygon(cornerBand(cx + f2 - R, cy - f2 + R, Math.PI * 1.5, R, R + width), capPaint);
+        }
+    }
 }
 
 /**
