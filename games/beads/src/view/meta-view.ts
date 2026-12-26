@@ -48,6 +48,7 @@ import {
 import { drawMenuAnchored, drawMenuBackdrop } from './meta-menu.js';
 import { drawLevelsPage } from './meta-levels-page.js';
 import { drawGalleryCardPage, drawGalleryPage } from './gallery-view.js';
+import { drawPosterPreviewPage } from './poster-view.js';
 // `[WXG-T-1190]` 每日挑战弹窗（纯视图页；几何单源 `DAILY_GEO`）。
 import { drawDailyChallengePage } from './daily-challenge-view.js';
 // `[WXG-T-601]` 关卡详情弹窗内容带（Figma「关卡详情弹窗 v25b」程序化还原）。
@@ -133,6 +134,7 @@ const META_PAGES: Record<MetaOverlay, PageDraw> = {
     levels: LEVELS_PAGE,
     gallery: (builder, data, palette, layout) => drawGalleryPage(builder, data, palette, layout),
     'gallery-card': (builder, data, palette, layout) => drawGalleryCardPage(builder, data, palette, layout),
+    'poster-preview': (builder, data, palette, layout) => drawPosterPreviewPage(builder, data, palette, layout),
     // `[WXG-T-1190]` 每日挑战弹窗（底双钮热区 = `dailyLayout` 同表）。
     daily: (builder, data, palette, layout) => drawDailyChallengePage(builder, data, palette, layout),
     // 2026-11-30 Figma 定稿：签到 = 短背景框木牌（非纸面板 chrome）；`[WXG-T-1220 §3.2-5]`
@@ -183,6 +185,7 @@ const BASE_PAGE: Record<MetaOverlay, MetaOverlay | null> = {
     levels: null,
     gallery: null,
     'gallery-card': null,
+    'poster-preview': null,
     daily: null,
     signin: null,
     settings: null,

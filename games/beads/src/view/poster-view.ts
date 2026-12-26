@@ -15,15 +15,16 @@ import { SHOP_CAT_SCENE_BOXES } from '../config/tuning/menu-shop-cat.js';
 import { POSTER_BRAND_TITLE, POSTER_FALLBACK_NAME, POSTER_GEO, POSTER_H, POSTER_LEGACY_BADGE, POSTER_TAGLINE, POSTER_W } from '../config/tuning/poster.js';
 import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
 
+import { DESIGN_W, liveDesignHeight } from '../config/tuning/layout.js';
 import type { BeadsLevelRaw } from '../config/levels.js';
 import type { FirstClearRecord } from '../game/save-schema.js';
 import { beadColorOf, beadInksFor, withAlpha, type BeadsPalette } from './palette.js';
-import type { ShopCatViewData } from './meta-types.js';
+import type { MetaLayout, MetaViewData, ShopCatViewData } from './meta-types.js';
 import { menuBitmapReady } from './bitmap-ready.js';
 import { drawBeadFace } from './menu-signage.js';
-import { STAR_LABELS } from './meta-widgets.js';
+import { STAR_LABELS, isPressed } from './meta-widgets.js';
 import { formatDurationMmSs } from './gallery-view.js';
-import { TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT, drawShopCat, drawWoodContentFrame } from './wood-controls.js';
+import { TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT, drawShopCat, drawWoodActionButton, drawWoodContentFrame } from './wood-controls.js';
 import { UI_FONT } from './ui-theme.js';
 
 /** 海报数据切片（壳层构造，视图只读；材质 = 当前预览/穿戴档，所见即所得）。 */
@@ -262,5 +263,81 @@ export function buildPosterRenderModel(
   if (model.shopCat?.visible === true) {
     const cat = SHOP_CAT_SCENE_BOXES.poster;
     drawShopCat(builder, cat, model.shopCat, 0, true);
+  }
+}
+
+/**
+ * `[WXG-T-1445]` 全屏海报预览确认弹层：先在暗调工坊幕布上居中展示完整 5:4 成品海报（1:1 清晰像素），
+ * 再由玩家点击底部「返回」或「确认分享」决定是否真正触发分享派发。
+ */
+export function drawPosterPreviewPage(
+  builder: RenderModelBuilder,
+  data: MetaViewData,
+  palette: BeadsPalette,
+  layout: MetaLayout,
+): void {
+  const dx = Math.round((DESIGN_W - POSTER_W) / 2);
+  const dy = 410;
+  // 全屏暗调聚焦幕布
+  builder.rect(0, 0, DESIGN_W, liveDesignHeight(), { fill: withAlpha(WOOD_CONTROL_INK.shadowInk, 0.78) });
+  // 标题引导语
+  builder.text(DESIGN_W / 2, dy + POSTER_H + 54, '分享海报预览', {
+    fill: WOOD_CONTROL_INK.goldAccent,
+    font: UI_FONT.plateTitle,
+    align: 'center',
+    baseline: 'middle',
+    shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 4 },
+  });
+  builder.text(DESIGN_W / 2, dy + POSTER_H + 14, '确认画面后点击下方「确认分享」发送给好友', {
+    fill: WOOD_CONTROL_INK.warmCreamSub,
+    font: UI_FONT.cell,
+    align: 'center',
+    baseline: 'middle',
+  });
+  const level = data.galleryCardLevel;
+  if (level !== undefined) {
+    const offsetBuilder = new Proxy(builder, {
+      get(target, prop, receiver) {
+        if (prop === 'rect') {
+          return (x: number, y: number, w: number, h: number, opts?: unknown) =>
+            (target.rect as (...a: unknown[]) => unknown)(x + dx, y + dy, w, h, opts);
+        }
+        if (prop === 'circle') {
+          return (cx: number, cy: number, r: number, opts?: unknown) =>
+            (target.circle as (...a: unknown[]) => unknown)(cx + dx, cy + dy, r, opts);
+        }
+        if (prop === 'text') {
+          return (x: number, y: number, text: string, opts?: unknown) =>
+            (target.text as (...a: unknown[]) => unknown)(x + dx, y + dy, text, opts);
+        }
+        if (prop === 'blit') {
+          return (id: string, x: number, y: number, w: number, h: number, opts?: unknown) =>
+            (target.blit as (...a: unknown[]) => unknown)(id, x + dx, y + dy, w, h, opts);
+        }
+        return Reflect.get(target, prop, receiver);
+      },
+    }) as RenderModelBuilder;
+    buildPosterRenderModel(offsetBuilder, {
+      level,
+      levelSeq: data.galleryCardSeq ?? 0,
+      chapterTitle: data.galleryCardChapterTitle ?? '',
+      beadStyle: data.galleryPreviewStyle ?? data.beadStyle,
+      beadSize: data.beadSize,
+      stars: data.galleryCardBestStars ?? 0,
+      bestSettle: data.galleryCardBestSettle ?? 0,
+      firstClear: data.galleryCardFirstClear,
+      colorCount: data.galleryCardColorCount ?? 0,
+      beadCount: data.galleryCardBeadCount ?? 0,
+      tierLabel: data.galleryCardTierLabel ?? '',
+      shopCat: data.shopCat,
+    }, palette);
+  }
+  for (let i = 0; i < layout.buttons.length; i += 1) {
+    const btn = layout.buttons[i]!;
+    if (btn.id === 'gallery-poster-cancel') {
+      drawWoodActionButton(builder, btn.box.x, btn.box.y, btn.box.w, btn.box.h, '返回', UI_FONT.panelButton, 'cancel', true, isPressed(data, btn.id), data.reduceMotion);
+    } else if (btn.id === 'gallery-poster-confirm') {
+      drawWoodActionButton(builder, btn.box.x, btn.box.y, btn.box.w, btn.box.h, '确认分享', UI_FONT.panelButton, 'confirm', true, isPressed(data, btn.id), data.reduceMotion);
+    }
   }
 }

@@ -293,6 +293,22 @@ export function galleryLayout(tab?: GalleryModalTab, _page = 0, totalCount = 16)
 /** 纪念卡底钮行 id（禅意重拼 / 分享海报）。 */
 const GALLERY_CARD_BTN_IDS: readonly MetaAction[] = ['gallery-start-zen', 'gallery-share-poster'];
 
+/** `[WXG-T-1445]` 全屏海报预览确认弹层布局：底部双钮（返回 / 确认分享），热区 ≥ `TOUCH_MIN`。 */
+export function posterPreviewLayout(): MetaLayout {
+    const btnW = 240;
+    const btnH = 88;
+    const gap = 36;
+    const y = 176;
+    const startX = (DESIGN_W - (btnW * 2 + gap)) / 2;
+    return {
+        buttons: [
+            { id: 'gallery-poster-cancel', box: mkBox(startX, y, btnW, btnH) },
+            { id: 'gallery-poster-confirm', box: mkBox(startX + btnW + gap, y, btnW, btnH) },
+        ],
+        signinCells: [],
+    };
+}
+
 /** [WXG-T-1186 / WXG-T-1443] 纪念卡：2×2 宽材质按钮 + 禅意重拼 / 分享海报 + 右上 ✕ / 牌外关闭。 */
 export function galleryCardLayout(): MetaLayout {
     const dlg = computeDialogLayout('tall', 2, true);

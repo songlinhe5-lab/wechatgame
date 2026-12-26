@@ -37,6 +37,8 @@ export type MetaOverlay =
     | 'stamina-empty'
     | 'gallery'
     | 'gallery-card'
+    /** `[WXG-T-1445]` 全屏海报预览确认弹层（点「分享海报」先全屏展示，再点「确认分享」或「返回」）。 */
+    | 'poster-preview'
     /** `[WXG-T-1190 · TODO-MT-04]` 每日挑战弹窗（Q2=A，叠主菜单，木牌 = 关卡详情同款）。 */
     | 'daily'
     /** `[WXG-T-1265]` 公告弹窗（tall 模版 / 1 钮「知道了」/ 右上 ✕ / 牌外关闭）。 */
@@ -514,6 +516,9 @@ export type MetaAction =
     | 'gallery-start-zen'
     | 'close-gallery-card'
     | 'dismiss-gallery-card'
+    /** `[WXG-T-1445]` 全屏海报预览返回 / 确认分享。 */
+    | 'gallery-poster-cancel'
+    | 'gallery-poster-confirm'
     /** `[WXG-T-1190 · TODO-MT-04]` 主菜单「每日」纸钮（展厅正上方，Q2=A）。 */
     | 'open-daily'
     /** 每日弹窗「开始挑战 / 再刷高分」⇒ 0 心免体力直进 `daily` 局（spec §3.5）。 */

@@ -48,7 +48,6 @@ const GOLD_ACCENT = WOOD_CONTROL_INK.goldAccent;
 const WARM_CREAM_SUB = WOOD_CONTROL_INK.warmCreamSub;
 const EMPTY_CELL_TEXT = withAlpha(WOOD_CONTROL_INK.warmCreamSub, 0.65);
 const EMPTY_SLOT_STROKE = withAlpha(WOOD_CONTROL_INK.walnutInsetBorder, 0.5);
-const LOCKED_CAPSULE_SLICE = nineSliceFx(60, 36);
 const TRAY_BG_SLICE = nineSliceFx(36, 36);
 const FRAME_CARD_SLICE = nineSliceFx(32, 32);
 const STAMP_CARD_SLICE = nineSliceFx(28, 28);
@@ -273,19 +272,13 @@ function drawGalleryWallLeg(builder: RenderModelBuilder, content: DialogBox, geo
     const level = levelIdx >= 0 ? levels?.[slot] : undefined;
     const cleared = levelIdx >= 0 && (data.starsByLevel[levelIdx] ?? 0) > 0;
     if (level !== undefined && cleared) {
-      // [WXG-T-1246 / WXG-T-1443 版式 D Batch 2] 已收藏格：双层橡木亚麻画框位图（缺图降级矢量框）+ 珠面居中（无左上角标）+ 3 枚立体星位图。
+      // [WXG-T-1246 / WXG-T-1445] 已收藏格：双层橡木亚麻画框位图直透内衬（不重复叠矢量底防双边）；缺图降级矢量框。
       const matX = x + frameLen(geo, c.padX);
       const matY = y + frameLen(geo, c.padBottom);
       const matW = w - frameLen(geo, c.padX * 2);
       const matH = h - frameLen(geo, c.padBottom + c.padTop);
       if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.galleryFrameCard)) {
         builder.blit(DIALOG_CONTENT_TEXTURES.galleryFrameCard, x, y, w, h, { fx: FRAME_CARD_SLICE });
-        builder.rect(matX, matY, matW, matH, {
-          fill: LINEN_BG,
-          stroke: LINEN_BORDER,
-          lineWidth: frameLen(geo, 1),
-          radius: frameLen(geo, c.matRadius),
-        });
       } else {
         drawWoodContentFrame(builder, x, y, w, h, false);
         builder.rect(matX, matY, matW, matH, {
@@ -609,19 +602,30 @@ function drawCardContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
     if (selected) {
       builder.rect(x, visualY, w, visualH, {
         fill: WOOD_CONTROL_INK.amberTabTop,
+        radius: pillRadius,
+      });
+      builder.rect(x, visualY, w, visualH * 0.5, {
+        fill: WOOD_CONTROL_INK.amberTabBot,
+        radius: pillRadius,
+      });
+      builder.rect(x, visualY, w, visualH, {
         stroke: WOOD_CONTROL_INK.amberTabBorder,
         lineWidth: frameLen(geo, 2.5),
         radius: pillRadius,
       });
     } else if (has) {
-      builder.rect(x, visualY, w, visualH, {
-        fill: WALNUT_INSET,
-        stroke: WALNUT_INSET_BORDER,
-        lineWidth: frameLen(geo, 1.5),
-        radius: pillRadius,
-      });
-    } else if (menuBitmapReady(MENU_TEXTURES.lockedCapsule9s)) {
-      builder.blit(MENU_TEXTURES.lockedCapsule9s, x, visualY, w, visualH, { fx: LOCKED_CAPSULE_SLICE });
+      if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.stampCardUnlocked9s)) {
+        builder.blit(DIALOG_CONTENT_TEXTURES.stampCardUnlocked9s, x, visualY, w, visualH, { fx: STAMP_CARD_SLICE });
+      } else {
+        builder.rect(x, visualY, w, visualH, {
+          fill: WALNUT_INSET,
+          stroke: WALNUT_INSET_BORDER,
+          lineWidth: frameLen(geo, 1.5),
+          radius: pillRadius,
+        });
+      }
+    } else if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.stampCardLocked9s)) {
+      builder.blit(DIALOG_CONTENT_TEXTURES.stampCardLocked9s, x, visualY, w, visualH, { fx: STAMP_CARD_SLICE });
     } else {
       builder.rect(x, visualY, w, visualH, {
         fill: WOOD_TOAST_INK.bgMid,
@@ -650,18 +654,22 @@ function drawCardContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
       });
     }
   }
-  // `[WXG-T-1443 · 方案 B]` 深胡桃木证书信息牌 + 内细金线 + 立体三星 + 猫爪火漆章。
+  // `[WXG-T-1445 · 方案 B]` 深胡桃木证书信息牌：优先走 `stampCardLocked9s` 位图底（与星级/火漆章同 blit 层，彻底杜绝 Graphics 实底遮盖位图）。
   const info = g.cardInfo;
   const infoW = frameLen(geo, info.w);
   const infoH = frameLen(geo, info.h);
   const infoX = cx - infoW / 2;
   const infoY = top - frameLen(geo, band.infoTopDown) - infoH;
-  builder.rect(infoX, infoY, infoW, infoH, {
-    fill: WALNUT_INSET,
-    stroke: WOOD_CONTROL_INK.linenBorder,
-    lineWidth: frameLen(geo, 2),
-    radius: frameLen(geo, 16),
-  });
+  if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.stampCardLocked9s)) {
+    builder.blit(DIALOG_CONTENT_TEXTURES.stampCardLocked9s, infoX, infoY, infoW, infoH, { fx: STAMP_CARD_SLICE });
+  } else {
+    builder.rect(infoX, infoY, infoW, infoH, {
+      fill: WALNUT_INSET,
+      stroke: WOOD_CONTROL_INK.linenBorder,
+      lineWidth: frameLen(geo, 2),
+      radius: frameLen(geo, 16),
+    });
+  }
   const lineInset = frameLen(geo, 8);
   builder.rect(infoX + lineInset, infoY + lineInset, infoW - lineInset * 2, infoH - lineInset * 2, {
     stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.45),

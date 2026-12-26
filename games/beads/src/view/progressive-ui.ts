@@ -8,6 +8,7 @@ import { nineSliceFx, type RenderModelBuilder } from '@wxgame/framework';
 import { DESIGN_H, DESIGN_W } from '../config/tuning/layout.js';
 
 import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
+import { DIALOG_CONTENT_TEXTURES } from '../config/tuning/dialog.js';
 import { MENU_TEXTURES } from '../config/tuning/menu-textures.js';
 import { menuBitmapReady } from './bitmap-ready.js';
 import { estimateLabelWidth } from './wood-controls.js';
@@ -228,29 +229,72 @@ export function drawApprenticeStudyLeg(
         baseline: 'middle',
         shadow: STUDY_SHADOW,
     });
-    // 能力列表（已解锁逐条打勾）。
+    // `[WXG-T-1445 · 版式 D]` 5 阶学徒进阶木牌墙（消除原 65% 空木板，匹配 G02 印章册质感）。
     const perks = study.unlockedPerks;
-    const startY = top - 214;
-    const step = 58;
-    const cardX = frameX(geo, dc.x + 24);
-    const cardW = frameLen(geo, dc.w - 48);
-    for (let i = 0; i < perks.length && i < 5; i += 1) {
+    const rankGoals = ['通关 L01 解锁', '通关 L03 解锁', '通关 L05 或 12★', '通关 L07 或 18★', '通关 L09 或 24★'];
+    const rankDescs = ['基础提示陪伴', '残局提示延长至 6 颗', '智能定位冷却缩短', '高亮引导自动响应', '手艺印章册开启'];
+    const startY = top - 208;
+    const step = 92;
+    const cardX = frameX(geo, dc.x + 20);
+    const cardW = frameLen(geo, dc.w - 40);
+    const cardH = frameLen(geo, 78);
+    const cardSlice = nineSliceFx(28, 28);
+    for (let i = 0; i < 5; i += 1) {
         const cy = startY - i * step;
-        const cardH = frameLen(geo, 48);
-        builder.rect(cardX, frameY(geo, cy) - cardH / 2, cardW, cardH, {
-            fill: WALNUT_INSET,
-            stroke: WALNUT_BORDER,
-            lineWidth: frameLen(geo, 1.5),
-            radius: frameLen(geo, 16),
+        const cardY = frameY(geo, cy) - cardH / 2;
+        const unlocked = i <= rank;
+        const tex = unlocked ? DIALOG_CONTENT_TEXTURES.stampCardUnlocked9s : DIALOG_CONTENT_TEXTURES.stampCardLocked9s;
+        const ready = menuBitmapReady(tex);
+        if (ready) {
+            builder.blit(tex, cardX, cardY, cardW, cardH, { fx: cardSlice });
+        } else {
+            builder.rect(cardX, cardY, cardW, cardH, {
+                fill: unlocked ? WOOD_CONTROL_INK.contentBg : WALNUT_INSET,
+                stroke: unlocked ? AMBER_BORDER : WALNUT_BORDER,
+                lineWidth: frameLen(geo, 1.5),
+                radius: frameLen(geo, 16),
+            });
+        }
+        const iconCx = frameX(geo, dc.x + 62);
+        const iconCy = frameY(geo, cy);
+        if (unlocked) {
+            if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.stampSealUnlocked)) {
+                const sSize = frameLen(geo, 48);
+                builder.blit(DIALOG_CONTENT_TEXTURES.stampSealUnlocked, iconCx - sSize / 2, iconCy - sSize / 2, sSize, sSize);
+            } else {
+                builder.circle(iconCx, iconCy, frameLen(geo, 18), { fill: GOLD_ACCENT });
+            }
+        } else if (menuBitmapReady(MENU_TEXTURES.lock)) {
+            const lw = frameLen(geo, 26);
+            const lh = frameLen(geo, 29);
+            builder.blit(MENU_TEXTURES.lock, iconCx - lw / 2, iconCy - lh / 2, lw, lh);
+        } else {
+            builder.circle(iconCx, iconCy, frameLen(geo, 14), { stroke: WALNUT_BORDER, lineWidth: frameLen(geo, 2) });
+        }
+        const lightOak = unlocked && ready;
+        const titleTxt = APPRENTICE_RANK_TITLES[i] ?? '';
+        const descTxt = unlocked ? (perks[i] ?? rankDescs[i]!) : rankGoals[i]!;
+        builder.text(frameX(geo, dc.x + 102), frameY(geo, cy + 14), titleTxt, {
+            fill: unlocked ? (lightOak ? WOOD_CONTROL_INK.linenText : CREAM_TEXT) : CREAM_SUB,
+            font: frameFont(geo, UI_FONT.labelBold),
+            align: 'left',
+            baseline: 'middle',
+            ...(lightOak ? {} : { shadow: STUDY_SHADOW }),
         });
-        builder.circle(frameX(geo, dc.x + 54), frameY(geo, cy), frameLen(geo, 10), { fill: GOLD_ACCENT });
-        builder.text(frameX(geo, dc.x + 78), frameY(geo, cy), perks[i]!, {
-            fill: CREAM_TEXT,
+        builder.text(frameX(geo, dc.x + 102), frameY(geo, cy - 16), descTxt, {
+            fill: unlocked ? (lightOak ? WOOD_CONTROL_INK.contentBg : CREAM_SUB) : withAlpha(CREAM_SUB, 0.7),
             font: frameFont(geo, UI_FONT.cell),
             align: 'left',
             baseline: 'middle',
-            shadow: STUDY_SHADOW,
         });
+        if (i === rank) {
+            builder.text(frameX(geo, dc.x + dc.w - 42), iconCy, '当前', {
+                fill: lightOak ? WOOD_CONTROL_INK.amberTabBot : GOLD_ACCENT,
+                font: frameFont(geo, UI_FONT.cell),
+                align: 'right',
+                baseline: 'middle',
+            });
+        }
     }
     if (study.s12HandedOff) {
         builder.circle(frameX(geo, dc.x + 54), frameY(geo, top - 514), frameLen(geo, 14), {

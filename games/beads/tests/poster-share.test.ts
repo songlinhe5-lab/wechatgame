@@ -201,6 +201,9 @@ describe('WXG-T-1187 Scenario 2 · 5:4 纯矢量离屏渲染与材质透传', ()
     expect(view(r.shell).galleryPreviewStyle).toBe('matte');
     const p = pointFor(r.shell, 'gallery-card', 'gallery-share-poster');
     expect(r.shell.tapMeta(p.x, p.y)).toBe(true);
+    expect(r.shell.overlay).toBe('poster-preview');
+    const confirm = pointFor(r.shell, 'poster-preview', 'gallery-poster-confirm');
+    expect(r.shell.tapMeta(confirm.x, confirm.y)).toBe(true);
     expect(factory).toHaveBeenCalledWith(POSTER_W, POSTER_H);
     expect(canvas.width).toBe(POSTER_W);
     expect(canvas.height).toBe(POSTER_H);
@@ -234,6 +237,9 @@ describe('WXG-T-1187 Scenario 3 · wx-temp / data-url 导出路径与提示', ()
     openFirstCard(r);
     const p = pointFor(r.shell, 'gallery-card', 'gallery-share-poster');
     expect(r.shell.tapMeta(p.x, p.y)).toBe(true);
+    expect(r.shell.overlay).toBe('poster-preview');
+    const confirm = pointFor(r.shell, 'poster-preview', 'gallery-poster-confirm');
+    expect(r.shell.tapMeta(confirm.x, confirm.y)).toBe(true);
     expect(exported).toHaveBeenCalledTimes(1);
     expect(exported.mock.calls[0]![0].kind).toBe('wx-temp');
     expect(exported.mock.calls[0]![0].imageUrl).toBe('/tmp/beads-poster-1.png');
@@ -249,6 +255,9 @@ describe('WXG-T-1187 Scenario 3 · wx-temp / data-url 导出路径与提示', ()
     openFirstCard(r);
     const p = pointFor(r.shell, 'gallery-card', 'gallery-share-poster');
     r.shell.tapMeta(p.x, p.y);
+    expect(r.shell.overlay).toBe('poster-preview');
+    const confirm = pointFor(r.shell, 'poster-preview', 'gallery-poster-confirm');
+    r.shell.tapMeta(confirm.x, confirm.y);
     expect(exported.mock.calls[0]![0]).toMatchObject({ kind: 'data-url', imageUrl: 'data:image/png;base64,BBB' });
     expect(view(r.shell).galleryShareHint).toBe('已导出海报 PNG');
     const both = makeCanvas({ temp: () => '/tmp/both.png', url: () => 'data:image/png;base64,X' });
@@ -263,11 +272,14 @@ describe('WXG-T-1187 Scenario 3 · wx-temp / data-url 导出路径与提示', ()
     openFirstCard(r);
     const p = pointFor(r.shell, 'gallery-card', 'gallery-share-poster');
     r.shell.tapMeta(p.x, p.y);
+    const confirm = pointFor(r.shell, 'poster-preview', 'gallery-poster-confirm');
+    r.shell.tapMeta(confirm.x, confirm.y);
     expect(view(r.shell).galleryShareHint).not.toBe('');
     const matte = pointFor(r.shell, 'gallery-card', 'gallery-select-style', 1);
     r.shell.tapMeta(matte.x, matte.y);
     expect(view(r.shell).galleryShareHint).toBe('');
     r.shell.tapMeta(p.x, p.y);
+    r.shell.tapMeta(confirm.x, confirm.y);
     const back = pointFor(r.shell, 'gallery-card', 'close-gallery-card');
     r.shell.tapMeta(back.x, back.y);
     expect(r.shell.overlay).toBe('gallery');
@@ -363,7 +375,10 @@ describe('WXG-T-1187 Scenario 6 · 降级韧性与零副作用', () => {
     openFirstCard(r);
     const stamina = r.shell.meta!.stamina;
     const p = pointFor(r.shell, 'gallery-card', 'gallery-share-poster');
-    expect(() => r.shell.tapMeta(p.x, p.y)).not.toThrow();
+    expect(r.shell.tapMeta(p.x, p.y)).toBe(true);
+    expect(r.shell.overlay).toBe('poster-preview');
+    const confirm = pointFor(r.shell, 'poster-preview', 'gallery-poster-confirm');
+    expect(() => r.shell.tapMeta(confirm.x, confirm.y)).not.toThrow();
     expect(view(r.shell).galleryShareHint).toBe('已发起分享');
     expect(r.shareCalls[0]).toMatchObject({ imageUrl: SHARE_IMAGE_REL });
     expect(r.shell.meta!.stamina).toBe(stamina);
@@ -493,6 +508,9 @@ describe('WXG-T-1187 T-Fix-01..03 · 一轮盲审返工硬断言', () => {
     openFirstCard(r);
     const p = pointFor(r.shell, 'gallery-card', 'gallery-share-poster');
     expect(r.shell.tapMeta(p.x, p.y)).toBe(true);
+    expect(r.shell.overlay).toBe('poster-preview');
+    const confirm = pointFor(r.shell, 'poster-preview', 'gallery-poster-confirm');
+    expect(r.shell.tapMeta(confirm.x, confirm.y)).toBe(true);
     expect(view(r.shell).galleryShareHint).toBe('已发起分享');
     r.shell.update(0.25); // `[WXG-T-1220 包 2 · Task 4.1]` 整版走模版 ⇒ 推进 Q 弹至稳态才落笔
     const b = new RenderModelBuilder(DESIGN_W, DESIGN_H);

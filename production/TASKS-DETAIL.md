@@ -15,6 +15,16 @@
 
 ---
 
+## WXG-T-1445
+
+**beads·展厅 Harness 实拍视觉对齐与全屏海报预览确认流** · 负责：Antigravity（工具轨） · 状态：🔄 **验证中（2026-12-26）**
+
+- **页签**：`wood-controls.ts::drawWoodTabSide` 未选中态改暗胡桃木底 `walnutInset` + `warmCreamSub` 文字，消除刺眼纯白块。
+- **G01 作品墙**：有 `galleryFrameCard` 位图时不再重复叠加矢量 `LINEN_BG` 矩形，消除双描边。
+- **G02 工坊研习**：`progressive-ui.ts::drawApprenticeStudyLeg` 升级为 5 阶木牌墙（复用 `stampCardUnlocked9s` / `stampCardLocked9s` + `stampSealUnlocked` / `lock`），消除大片空白木板。
+- **G03 完成纪念卡**：材质按钮改用 `stampCardUnlocked9s`/`stampCardLocked9s` 替换被拉扁的 `lockedCapsule9s`；激活态补两段琥珀质感；信息牌改用 `stampCardLocked9s` 位图底（与星级、猫爪火漆章同 blit 层），根治实底 `rect` 遮盖位图导致只剩 1 颗 `☆` 和火漆章消失的问题。
+- **全屏海报预览流**：新增 `poster-preview` 弹层；纪念卡点「分享海报」先全屏居中展示 5:4 实画，底部双钮「返回」/「确认分享」再触发 `shareGalleryPoster()`。
+
 ## WXG-T-1444
 
 **beads·展厅重设计质量门与美术还原度复审** · 负责：严守真/林绘澄 · 状态：⏳ **待前置**

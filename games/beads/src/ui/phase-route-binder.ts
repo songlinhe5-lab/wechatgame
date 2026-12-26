@@ -29,11 +29,11 @@ import type { UiRoute } from './ui-root.js';
 export type ShellScreen = 'play' | 'menu' | 'replay';
 
 /** 菜单侧覆盖层（与 `MetaOverlay` 的呈现侧取值一一对应）。 */
-export type MenuOverlay = 'levels' | 'signin' | 'settings' | 'skins' | 'skin-confirm' | 'level-detail' | 'stamina-empty' | 'gallery' | 'gallery-card' | 'daily' | 'announcements' | 'notice-alert' | 'resume-confirm' | 'reset-confirm';
+export type MenuOverlay = 'levels' | 'signin' | 'settings' | 'skins' | 'skin-confirm' | 'level-detail' | 'stamina-empty' | 'gallery' | 'gallery-card' | 'poster-preview' | 'daily' | 'announcements' | 'notice-alert' | 'resume-confirm' | 'reset-confirm';
 
 /** `[WXG-T-470/471/472]` 批 1：菜单侧覆盖层合法路由名（含 levels 页 + 弹窗；`[WXG-T-501]` 图鉴 / 本地榜下线）。 */
 const MENU_OVERLAY_NAMES: ReadonlySet<MetaOverlay> = new Set<MetaOverlay>([
-    'none', 'levels', 'signin', 'settings', 'skins', 'skin-confirm', 'level-detail', 'stamina-empty', 'gallery', 'gallery-card', 'daily', 'announcements', 'notice-alert', 'resume-confirm', 'reset-confirm',
+    'none', 'levels', 'signin', 'settings', 'skins', 'skin-confirm', 'level-detail', 'stamina-empty', 'gallery', 'gallery-card', 'poster-preview', 'daily', 'announcements', 'notice-alert', 'resume-confirm', 'reset-confirm',
 ]);
 
 /**
@@ -135,6 +135,7 @@ export class PhaseRouteBinder {
             levels: { name: 'levels', kind: 'modal', ...dialogRouteScrim('normal', drawers.modalScrimProgress), draw: (b) => drawers.modal(b, 'levels') },
             gallery: { name: 'gallery', kind: 'modal', ...dialogRouteScrim('normal', drawers.modalScrimProgress), draw: (b) => drawers.modal(b, 'gallery') },
             'gallery-card': { name: 'gallery-card', kind: 'modal', ...dialogRouteScrim('normal', drawers.modalScrimProgress), draw: (b) => drawers.modal(b, 'gallery-card') },
+            'poster-preview': { name: 'poster-preview', kind: 'modal', ...dialogRouteScrim('normal', drawers.modalScrimProgress), draw: (b) => drawers.modal(b, 'poster-preview') },
             // `[WXG-T-1190 · TODO-MT-04]` 每日挑战弹窗（Q2=A；遮罩档同 gallery 先例）。
             daily: { name: 'daily', kind: 'modal', ...dialogRouteScrim('normal', drawers.modalScrimProgress), draw: (b) => drawers.modal(b, 'daily') },
             signin: { name: 'signin', kind: 'modal', ...dialogRouteScrim('normal', drawers.modalScrimProgress), draw: (b) => drawers.modal(b, 'signin') },

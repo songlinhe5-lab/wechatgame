@@ -21,7 +21,7 @@ import { skinsTabBoxes } from './skins-geometry';
 import type { Box, GalleryModalTab, MetaButton, MetaLayout, MetaOverlay, SigninModalTab, SkinConfirmMode, SkinsTabKind } from './meta-types';
 // `[WXG-T-1402]` 两个正交子片（⛔ 反引宿主 / ⛔ 同级互引；宿主只聚合、不回注）。
 import { DEFAULT_MENU_ANCHORS, menuLayoutAnchored } from './meta-layout/menu-anchored';
-import { announcementsLayout, dailyLayout, dismissBand, galleryCardLayout, galleryLayout, LAYOUT_KEY_SPAN, layoutCacheKey, levelDetailLayout, noticeAlertLayout, resetConfirmLayout, resumeConfirmLayout, settingsLayout, skinConfirmLayout, skinsLayout, staminaEmptyLayout } from './meta-layout/secondary-overlays';
+import { announcementsLayout, dailyLayout, dismissBand, galleryCardLayout, galleryLayout, LAYOUT_KEY_SPAN, layoutCacheKey, levelDetailLayout, noticeAlertLayout, posterPreviewLayout, resetConfirmLayout, resumeConfirmLayout, settingsLayout, skinConfirmLayout, skinsLayout, staminaEmptyLayout } from './meta-layout/secondary-overlays';
 // `[WXG-T-1402 §3.2]` 既有导出全集显式转发（调用方 / 测试 import 路径零改动）。
 export { DEFAULT_MENU_ANCHORS, anchoredGeo, shopCatMenuHitBox } from './meta-layout/menu-anchored';
 export type { AnchoredMenuGeo } from './meta-layout/menu-anchored';
@@ -350,6 +350,7 @@ const LAYOUT_BUILDERS: Record<MetaOverlay, (
     'stamina-empty': () => staminaEmptyLayout(),
     gallery: (_rows, _a, _dbg, _mode, _tab, _page, _sTab, _swap, galleryTab, stampsPage, stampsTotalCount) => galleryLayout(galleryTab, stampsPage, stampsTotalCount),
     'gallery-card': () => galleryCardLayout(),
+    'poster-preview': () => posterPreviewLayout(),
     daily: () => dailyLayout(),
     // `[WXG-T-1265]` 公告 / 通用提示弹窗（tall / short 单钮 + ✕ + 牌外）。
     announcements: () => announcementsLayout(),

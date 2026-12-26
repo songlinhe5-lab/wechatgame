@@ -140,9 +140,22 @@ export class MetaActionCoordinator {
             case 'gallery-select-style':
                 this._host.selectGalleryStyle(btn.slot ?? -1);
                 return true;
-            // [WXG-T-1187] 纪念卡「分享海报」：动态海报导出 + 分享派发（零玩法副作用）。
+            // [WXG-T-1187 / WXG-T-1445] 纪念卡「分享海报」：先全屏预览海报，再由玩家点击「确认分享」或「返回」。
             case 'gallery-share-poster':
-                return this._host.shareGalleryPoster();
+                this._phase.openModal('poster-preview');
+                this._host.emitOverlay(true);
+                this._host.beginMenuEnter();
+                return true;
+            case 'gallery-poster-cancel':
+                this._phase.close();
+                this._host.emitOverlay(false);
+                return true;
+            case 'gallery-poster-confirm': {
+                const ok = this._host.shareGalleryPoster();
+                this._phase.close();
+                this._host.emitOverlay(false);
+                return ok;
+            }
             // [WXG-T-1189 · TODO-MT-03] 纪念卡「禅意重拼」：已通关画作免体力进 zen 模式（Q1/Q2=A）。
             case 'gallery-start-zen':
                 return this._host.startGalleryZen();
