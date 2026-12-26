@@ -32,7 +32,7 @@ export const HINT_EFFECT_FLAGS = {
     /** 4. 寻珠驻留锁框（1.2s 三层同心环定格） */
     holdLockRing: false,
     /** 5. E3 空落点提示：中心钉板空心圆孔呼吸虚影 + 色盲微符号（`kind === 1`） */
-    emptyHoleGhost: true,
+    emptyHoleGhost: false,
     /** 6. E3 挡路豆提示：圆弧虚线框 + 格顶双折符 `⌃⌃`（`kind === 2`） */
     blockerCarets: true,
     /** 7. Smart 轻细环（`locatePulseSource === 3`, 320ms 轻闪） */
@@ -137,20 +137,23 @@ export function drawIdleHintRing(
     // 外扩偏移 = strokeW/2 ⇒ 描边内缘 0px 贴紧四边；同心圆角半径 = beadR + offset ⇒ 四角零裁切零悬空。
     const beadSize = size * (26 / 30);
     const beadR = beadSize * BEAD_CARD.radius;
-    const maxOuter = gridPitch - 1;
     const glowInk = WOOD_CONTROL_INK.goldAccent;
 
-    // 1. 外层柔白闪烁发光衬（中心线外扩 = mainW/2 + 0.5，柔和包裹暖金框）
-    const mainW = style.mainLineWidth;
-    const mainSize = Math.min(beadSize + mainW, maxOuter);
+    // 1. 外层柔白闪烁发光衬 + 主亮暖金轮廓环：
+    //    `builder.rect` 描边居中 ⇒ 外缘 = size + lineWidth，故中心线必须扣除 lineWidth，
+    //    确保常态下相邻格零重叠（留出 1px 槽隙），仅外扩脉冲允许轻微溢出。
+    const mainW = Math.min(style.mainLineWidth, Math.max(1.2, (gridPitch - beadSize) * 0.52));
+    const maxMainSize = Math.max(beadSize * 0.96, gridPitch - 1 - mainW);
+    const mainSize = Math.min(beadSize + mainW, maxMainSize);
     const mainOffset = (mainSize - beadSize) / 2;
-    const mainR = beadR + mainOffset;
+    const mainR = Math.max(1, beadR + mainOffset);
     const mainHalf = mainSize / 2;
 
-    const haloW = Math.min(style.haloLineWidth, mainW + 2.4);
-    const haloSize = Math.min(beadSize + haloW, maxOuter);
+    const haloW = Math.min(style.haloLineWidth, mainW + 1.8);
+    const maxHaloSize = Math.max(beadSize * 0.94, gridPitch - 1 - haloW);
+    const haloSize = Math.min(beadSize + haloW, maxHaloSize);
     const haloOffset = (haloSize - beadSize) / 2;
-    const haloR = beadR + haloOffset;
+    const haloR = Math.max(1, beadR + haloOffset);
     const haloHalf = haloSize / 2;
 
     builder.rect(cx - haloHalf, cy - haloHalf, haloSize, haloSize, {
@@ -164,14 +167,14 @@ export function drawIdleHintRing(
         lineWidth: mainW,
         radius: mainR,
     });
-    // 3. 同形外扩闪烁脉冲环（暖金单向淡出，保持同心圆角）
+    // 3. 同形外扩闪烁脉冲环（暖金单向淡出，允许轻微溢出格界）
     if (style.pulseEnabled && !reduce) {
         const p = (((clock % style.pulsePeriodMs) + style.pulsePeriodMs) % style.pulsePeriodMs) / style.pulsePeriodMs;
         const ease = 1 - (1 - p) * (1 - p);
-        const expandMax = Math.max(4, size * style.pulseExpand);
-        const pSize = Math.min(mainSize + expandMax * ease, Math.max(mainSize, gridPitch + 6));
+        const expandMax = Math.max(2.5, size * style.pulseExpand);
+        const pSize = Math.min(mainSize + expandMax * ease, Math.max(mainSize, gridPitch + 1.2));
         const pHalf = pSize / 2;
-        const pR = beadR + (pSize - beadSize) / 2;
+        const pR = Math.max(1, beadR + (pSize - beadSize) / 2);
         builder.rect(cx - pHalf, cy - pHalf, pSize, pSize, {
             stroke: withAlpha(glowInk, style.pulseAlphaMax * (1 - p)),
             lineWidth: style.pulseLineWidth,
