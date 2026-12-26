@@ -30,10 +30,12 @@ export function refreshNavigation(st: BoardCameraState, ops: BoardCameraOps): vo
   const idleCount = ops.host.idleHintCount();
   const layout = ops.host.layout;
   const sel = ops.host.selectedColor();
+  const selFired = ops.host.selectedIdleFired();
   const trayHold = ops.host.trayHoldingCount();
   if (
     ver !== undefined &&
     idleCount === 0 &&
+    !selFired &&
     st.navValid &&
     st.navGrid === grid &&
     st.navGridVer === ver &&
@@ -65,7 +67,7 @@ export function refreshNavigation(st: BoardCameraState, ops: BoardCameraOps): vo
   st.navLayoutLeft = layout.left;
   st.navLayoutTop = layout.top;
   st.navLayoutPitch = layout.pitch;
-  st.navValid = ver !== undefined && idleCount === 0;
+  st.navValid = ver !== undefined && idleCount === 0 && !selFired;
 }
 
 /** `[WXG-T-1148 S3]` 扫描箭头目标：有选中色找同色空格；无选中时先看闲置锁存组（§3.6），否则仅终局少量错位珠。 */

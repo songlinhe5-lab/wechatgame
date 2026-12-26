@@ -25,7 +25,7 @@
 import type { InputSnapshot, Viewport } from '@wxgame/framework';
 import { gridLayoutFor, LOCATE_HINT_RECT, OFFSCREEN_ARROW_INSET, PANORAMA_RECT, ZOOM_CONTROLS_VISIBLE, zoomControlLayout, type BoardCamera } from '../../config/tuning/board-camera.js';
 import { TOUCH_MIN } from '../../config/tuning/board-tray.js';
-import { DESIGN_W, PUZZLE_BAND } from '../../config/tuning/layout.js';
+import { DESIGN_W, liveDesignHeight, PUZZLE_BAND } from '../../config/tuning/layout.js';
 
 import type { BeadGrid } from '../../entities/grid.js';
 import { fitCamera, resetGesture } from '../../systems/board-camera.js';
@@ -358,25 +358,29 @@ export class BoardCameraController {
     tweenStep(this._st, this._ops, dt);
   }
 
-  /** 箭头落位：格心 → 带内缩边界的插边点（与全景胶囊重叠则上移避让）。 */
+  /** 箭头落位：格心 → 实际可见屏边缘插边点（远离屏幕中央；与胶囊重叠则上移避让）。 */
   private _armArrowAt(
     layout: ReturnType<typeof gridLayoutFor>,
     row: number,
     col: number,
     colorIdx: number,
   ): void {
-    const bandYMin = PUZZLE_BAND.yMin;
-    const bandYMax = PUZZLE_BAND.yMax;
+    const screenH = liveDesignHeight();
+    // `[WXG-T-1446]` 箭头贴靠真实屏幕可视边缘（底留 home 指示条净空，顶留 HUD 净空），
+    // 不再用偏居画面中部的 `PUZZLE_BAND`（560..1120）当落点边界。
+    const edgeBottom = 88;
+    const edgeTop = Math.max(PUZZLE_BAND.yMax, screenH - 180);
+    const edgeInsetX = Math.max(OFFSCREEN_ARROW_INSET, 44);
     const cx = DESIGN_W / 2;
-    const cy = (bandYMin + bandYMax) / 2;
+    const cy = (edgeBottom + edgeTop) / 2;
     const tx = layout.colCenterX(col);
     const ty = layout.rowCenterY(row);
     const dx = tx - cx;
     const dy = ty - cy;
     const sx =
-      dx === 0 ? Infinity : (dx > 0 ? DESIGN_W - OFFSCREEN_ARROW_INSET - cx : OFFSCREEN_ARROW_INSET - cx) / dx;
+      dx === 0 ? Infinity : (dx > 0 ? DESIGN_W - edgeInsetX - cx : edgeInsetX - cx) / dx;
     const sy =
-      dy === 0 ? Infinity : (dy > 0 ? bandYMax - OFFSCREEN_ARROW_INSET - cy : bandYMin + OFFSCREEN_ARROW_INSET - cy) / dy;
+      dy === 0 ? Infinity : (dy > 0 ? edgeTop - cy : edgeBottom - cy) / dy;
     const s = Math.min(sx, sy);
     this._offscreenArrowVisible = true;
     this._offscreenArrowX = cx + dx * s;

@@ -306,10 +306,9 @@ export function drawLocateFirefly(
 }
 
 /**
- * `[WXG-T-1359 · spec §2.2]` 屏外方向徽章（替代 `play-page` 旧裸三角）：暖纸白圆形徽章
- * （`palette.panel` + 可可投影 `palette.shadowInk`）+ 目标色珠色圆点 + 外缘方向指针
- * （复用静态 `Float32Array(6)`）+ `ghostSymbol` 时叠加色盲微型符号。D1 `reduceMotion`
- * 退为静态圆徽章（不画外晕环）。
+ * `[WXG-T-1359/1446]` 屏外方向指针徽章：暖金大箭头（显著突出圆缘 18px，一眼辨识方向）
+ * + 暖纸圆徽章 + 描边目标色珠点（浅色珠也清晰）+ 可选色盲符号。
+ * 复用静态 `Float32Array(6)`，热路径零分配。
  */
 export function drawOffscreenDirectionBadge(
     builder: RenderModelBuilder,
@@ -325,33 +324,55 @@ export function drawOffscreenDirectionBadge(
     const cos = Math.cos(angle);
     const sin = Math.sin(angle);
     const pts = offscreenBadgePointer;
-    pts[0] = x + 31 * cos;
-    pts[1] = y + 31 * sin;
-    pts[2] = x + 19 * cos - 7 * sin;
-    pts[3] = y + 19 * sin + 7 * cos;
-    pts[4] = x + 19 * cos + 7 * sin;
-    pts[5] = y + 19 * sin - 7 * cos;
-    builder.polygon(pts, {
-        fill: palette.woodFace,
-        stroke: withAlpha(palette.shadowInk, 0.55),
-        lineWidth: 1.5,
-    }, 6);
-    builder.circle(x, y - 2.5, OFFSCREEN_BADGE_RADIUS, {
+    const tipDist = 41;
+    const baseDist = 14;
+    const wing = 14;
+    const rimInk = WOOD_CONTROL_INK.walnutInsetBorder;
+    const goldInk = WOOD_CONTROL_INK.goldAccent;
+
+    // 1. 底部投影（箭头 + 圆体）
+    pts[0] = x + tipDist * cos;
+    pts[1] = y - 3 + tipDist * sin;
+    pts[2] = x + baseDist * cos - wing * sin;
+    pts[3] = y - 3 + baseDist * sin + wing * cos;
+    pts[4] = x + baseDist * cos + wing * sin;
+    pts[5] = y - 3 + baseDist * sin - wing * cos;
+    builder.polygon(pts, { fill: withAlpha(palette.shadowInk, 0.28) }, 6);
+    builder.circle(x, y - 3, OFFSCREEN_BADGE_RADIUS, {
         fill: withAlpha(palette.shadowInk, 0.28),
     });
+
+    // 2. 暖金主方向箭头（突出圆缘 19px，胡桃棕描边保证浅底/深底高对比）
+    pts[0] = x + tipDist * cos;
+    pts[1] = y + tipDist * sin;
+    pts[2] = x + baseDist * cos - wing * sin;
+    pts[3] = y + baseDist * sin + wing * cos;
+    pts[4] = x + baseDist * cos + wing * sin;
+    pts[5] = y + baseDist * sin - wing * cos;
+    builder.polygon(pts, {
+        fill: goldInk,
+        stroke: rimInk,
+        lineWidth: 2.4,
+    }, 6);
+
+    // 3. 暖纸圆徽章本体 + 胡桃棕外框
     builder.circle(x, y, OFFSCREEN_BADGE_RADIUS, {
         fill: palette.panel,
-        stroke: palette.panelBorder,
-        lineWidth: 2,
+        stroke: rimInk,
+        lineWidth: 2.4,
     });
     if (!reduceMotion) {
-        builder.circle(x, y, OFFSCREEN_BADGE_RADIUS, {
-            stroke: withAlpha(palette.hintBlue, 0.28),
+        builder.circle(x, y, OFFSCREEN_BADGE_RADIUS - 3.2, {
+            stroke: withAlpha(goldInk, 0.55),
             lineWidth: 2,
         });
     }
-    builder.circle(x, y, OFFSCREEN_BADGE_DOT_RADIUS, {
+
+    // 4. 目标色圆点（带深色细描边，黄/白浅色珠也清晰）
+    builder.circle(x, y, OFFSCREEN_BADGE_DOT_RADIUS + 1.5, {
         fill: endpointOf(inks, colorIdx).lit,
+        stroke: withAlpha(rimInk, 0.65),
+        lineWidth: 1.5,
     });
     if (ghostSymbol && colorIdx > 0) {
         drawGhostSymbol(builder, x, y, OFFSCREEN_BADGE_RADIUS + 2, colorIdx, inks);
