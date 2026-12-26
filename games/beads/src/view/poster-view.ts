@@ -9,7 +9,7 @@
  */
 import { nineSliceFx, type RenderModelBuilder } from '@wxgame/framework';
 import { beadStyleLabel, type BeadSizeKind } from '../config/tuning/bead-style.js';
-import { DIALOG_CONTENT_TEXTURES } from '../config/tuning/dialog.js';
+import { DIALOG_CONTENT_TEXTURES, DIALOG_SCRIM } from '../config/tuning/dialog.js';
 import { LEVEL_DETAIL_TEXTURES } from '../config/tuning/level-detail.js';
 import { SHOP_CAT_SCENE_BOXES } from '../config/tuning/menu-shop-cat.js';
 import { POSTER_BRAND_TITLE, POSTER_FALLBACK_NAME, POSTER_GEO, POSTER_H, POSTER_LEGACY_BADGE, POSTER_TAGLINE, POSTER_W } from '../config/tuning/poster.js';
@@ -26,7 +26,7 @@ import { drawBeadFace } from './menu-signage.js';
 import { STAR_LABELS, isPressed } from './meta-widgets.js';
 import { formatDurationMmSs } from './gallery-view.js';
 import { TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT, drawShopCat, drawWoodActionButton, drawWoodContentFrame } from './wood-controls.js';
-import { UI_FONT } from './ui-theme.js';
+import { UI_FONT, scrimFill } from './ui-theme.js';
 
 /** 海报数据切片（壳层构造，视图只读；材质 = 当前预览/穿戴档，所见即所得）。 */
 export interface PosterCardModel {
@@ -303,23 +303,23 @@ export function drawPosterPreviewPage(
   const cx = px + posterW / 2;
   const shadow = { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 3 };
 
-  // 1. 暗调工坊幕布只铺在海报框**外侧四边**（避开海报内部，根治 Cocos `BlitLayerUI < Graphics` 整屏蒙灰遮盖画框/星星/火漆章！）
-  const scrimFill = withAlpha(WOOD_CONTROL_INK.shadowInk, 0.82);
+  // 1. 对话框通用遮罩（`DIALOG_SCRIM` 深蓝灰 0.5），仅铺海报外侧四边避开海报内部（防 Cocos `BlitLayerUI < Graphics` 遮盖画框/星星/火漆章）
+  const scrimColor = scrimFill(DIALOG_SCRIM.rgb, DIALOG_SCRIM.alpha.normal);
   const fullH = liveDesignHeight();
   // 上条 / 下条
   if (fullH > pTop) {
-    builder.rect(0, pTop, DESIGN_W, fullH - pTop, { fill: scrimFill });
+    builder.rect(0, pTop, DESIGN_W, fullH - pTop, { fill: scrimColor });
   }
   if (py > 0) {
-    builder.rect(0, 0, DESIGN_W, py, { fill: scrimFill });
+    builder.rect(0, 0, DESIGN_W, py, { fill: scrimColor });
   }
   // 左条 / 右条
   if (px > 0) {
-    builder.rect(0, py, px, posterH, { fill: scrimFill });
+    builder.rect(0, py, px, posterH, { fill: scrimColor });
   }
   const rightX = px + posterW;
   if (DESIGN_W > rightX) {
-    builder.rect(rightX, py, DESIGN_W - rightX, posterH, { fill: scrimFill });
+    builder.rect(rightX, py, DESIGN_W - rightX, posterH, { fill: scrimColor });
   }
 
   // 2. 竖版海报底板（优先 `stampCardLocked9s` 位图，避免 Cocos 同容器 Graphics 实底盖住内部 blit）
@@ -426,11 +426,11 @@ export function drawPosterPreviewPage(
     builder.circle(sealX + sealW / 2, sealY + sealH / 2, 14, { fill: SEAL_FALLBACK_INNER });
   }
 
-  // 6. 关名标题 + 3 枚立体大星 + 暖金品质丝带
+  // 6. 关名标题 + 3 枚大号立体星（48×45）+ 浅橡木金品质丝带
   const chapter = (data.galleryCardChapterTitle ?? '').trim();
   const artName = level !== undefined ? posterArtName(level) : POSTER_FALLBACK_NAME;
   const titleLine = chapter !== '' ? `${chapter} · ${artName} #${data.galleryCardSeq ?? 0}` : `${artName} #${data.galleryCardSeq ?? 0}`;
-  const titleY = fy - 38;
+  const titleY = fy - 34;
   builder.text(cx, titleY, titleLine, {
     fill: WOOD_CONTENT_TEXT,
     font: UI_FONT.panelButton,
@@ -438,44 +438,46 @@ export function drawPosterPreviewPage(
     baseline: 'middle',
     shadow,
   });
-  const starsY = titleY - 44;
+  const starsY = titleY - 48;
   const stars = Number.isFinite(data.galleryCardBestStars) ? Math.max(0, Math.min(3, Math.floor(data.galleryCardBestStars ?? 0))) : 0;
-  const starW = 36;
-  const starH = 34;
-  const starGap = 10;
+  const starW = 48;
+  const starH = 45;
+  const starGap = 12;
   const starsStartX = cx - (starW * 3 + starGap * 2) / 2;
   drawPosterStars(builder, starsStartX, starsY, stars, starW, starH, starGap);
 
-  const ribbonW = 248;
-  const ribbonH = 38;
+  const ribbonW = 306;
+  const ribbonH = 44;
   const ribbonX = cx - ribbonW / 2;
-  const ribbonY = starsY - 28 - ribbonH;
-  if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.galleryPillActive9s)) {
-    builder.blit(DIALOG_CONTENT_TEXTURES.galleryPillActive9s, ribbonX, ribbonY, ribbonW, ribbonH, { fx: nineSliceFx(40, 20) });
+  const ribbonY = starsY - 30 - ribbonH;
+  if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.stampCardUnlocked9s)) {
+    builder.blit(DIALOG_CONTENT_TEXTURES.stampCardUnlocked9s, ribbonX, ribbonY, ribbonW, ribbonH, { fx: POSTER_SLICE });
   } else {
     builder.rect(ribbonX, ribbonY, ribbonW, ribbonH, {
       fill: WOOD_CONTROL_INK.amberTabTop,
-      stroke: WOOD_CONTROL_INK.amberTabBorder,
-      lineWidth: 1.5,
-      radius: ribbonH / 2,
+      radius: 10,
     });
   }
+  builder.rect(ribbonX, ribbonY, ribbonW, ribbonH, {
+    stroke: WOOD_CONTROL_INK.amberTabBorder,
+    lineWidth: 1.5,
+    radius: 10,
+  });
   const bestSettle = data.galleryCardBestSettle ?? 0;
   builder.text(cx, ribbonY + ribbonH / 2, bestSettle > 0 ? `品质评级 ${bestSettle} 分` : beadStyleLabel(data.galleryPreviewStyle ?? data.beadStyle), {
-    fill: WOOD_CONTENT_TEXT,
-    font: UI_FONT.labelBold,
+    fill: WOOD_CONTROL_INK.cancelText,
+    font: UI_FONT.panelButton,
     align: 'center',
     baseline: 'middle',
-    shadow,
   });
 
-  // 7. 3 张黄铜边框深胡桃木战绩卡（对齐最新定稿 G04：数值在上、说明在下）
+  // 7. 3 张黄铜边框深胡桃木战绩卡（对齐定稿 G04：高 88，大号金色数值在上、说明在下）
   const first = data.galleryCardFirstClear;
   const hasValidFirst = first !== undefined && Number.isFinite(first.elapsedMs) && first.elapsedMs > 0;
   const statGap = 16;
   const statW = (posterW - 88 - statGap * 2) / 3;
-  const statH = 82;
-  const statY = ribbonY - 22 - statH;
+  const statH = 88;
+  const statY = ribbonY - 20 - statH;
   const statLabels = ['首通用时', '亲手熨烫', '本关配色'] as const;
   const statValues = [
     hasValidFirst ? formatDurationMmSs(first.elapsedMs) : '早期通关',
@@ -492,7 +494,7 @@ export function drawPosterPreviewPage(
       lineWidth: 1.5,
       radius: 12,
     });
-    builder.text(sx + statW / 2, statY + 54, statValues[i]!, {
+    builder.text(sx + statW / 2, statY + 58, statValues[i]!, {
       fill: WOOD_CONTROL_INK.goldAccent,
       font: UI_FONT.labelBold,
       align: 'center',
@@ -507,11 +509,11 @@ export function drawPosterPreviewPage(
     });
   }
 
-  // 8. 四角钉米白亚麻「本关拼豆配方」卡（对齐最新定稿 G04：豆珠左 + ×数量右 横排 + 描边比例条）
+  // 8. 四角钉米白亚麻「本关拼豆配方」卡（大号空心豆珠左 + ×数量右 横排 + 厚描边四色比例条）
   const recipeX = px + 44;
   const recipeW = posterW - 88;
-  const recipeH = 148;
-  const recipeY = statY - 22 - recipeH;
+  const recipeH = 152;
+  const recipeY = statY - 18 - recipeH;
   builder.rect(recipeX, recipeY, recipeW, recipeH, {
     fill: WOOD_CONTROL_INK.linenBg,
     stroke: WOOD_CONTROL_INK.linenBorder,
@@ -522,7 +524,7 @@ export function drawPosterPreviewPage(
   drawRivet(builder, recipeX + recipeW - 16, recipeY + 16);
   drawRivet(builder, recipeX + 16, recipeY + recipeH - 16);
   drawRivet(builder, recipeX + recipeW - 16, recipeY + recipeH - 16);
-  builder.text(cx, recipeY + recipeH - 26, '本关拼豆配方', {
+  builder.text(cx, recipeY + recipeH - 28, '本关拼豆配方', {
     fill: WOOD_CONTROL_INK.linenText,
     font: UI_FONT.labelBold,
     align: 'center',
@@ -533,17 +535,17 @@ export function drawPosterPreviewPage(
     let total = 0;
     for (let i = 0; i < swatches.length; i += 1) total += swatches[i]!.count;
     const stepX = (recipeW - 64) / swatches.length;
-    const beadCy = recipeY + 72;
+    const beadCy = recipeY + 76;
     for (let i = 0; i < swatches.length; i += 1) {
       const sw = swatches[i]!;
       const cellCx = recipeX + 32 + stepX * i + stepX / 2;
-      const bx = cellCx - 24;
+      const bx = cellCx - 26;
       // 立体空心拼豆（外影 + 珠体 + 中心孔 + 顶部微高光）
-      builder.circle(bx, beadCy - 2, 16, { fill: withAlpha(WOOD_CONTROL_INK.shadowInk, 0.25) });
-      builder.circle(bx, beadCy, 16, { fill: sw.color, stroke: WOOD_CONTROL_INK.linenBorder, lineWidth: 1.5 });
-      builder.circle(bx, beadCy, 6, { fill: WOOD_CONTROL_INK.linenBg, stroke: WOOD_CONTROL_INK.linenBorder, lineWidth: 1 });
-      builder.circle(bx - 5, beadCy + 6, 3, { fill: withAlpha(WOOD_CONTROL_INK.cancelTop, 0.65) });
-      builder.text(bx + 24, beadCy, `×${sw.count}`, {
+      builder.circle(bx, beadCy - 2, 18, { fill: withAlpha(WOOD_CONTROL_INK.shadowInk, 0.25) });
+      builder.circle(bx, beadCy, 18, { fill: sw.color, stroke: WOOD_CONTROL_INK.linenBorder, lineWidth: 1.5 });
+      builder.circle(bx, beadCy, 6.5, { fill: WOOD_CONTROL_INK.linenBg, stroke: WOOD_CONTROL_INK.linenBorder, lineWidth: 1 });
+      builder.circle(bx - 6, beadCy + 7, 3.2, { fill: withAlpha(WOOD_CONTROL_INK.cancelTop, 0.65) });
+      builder.text(bx + 26, beadCy, `×${sw.count}`, {
         fill: WOOD_CONTROL_INK.linenText,
         font: UI_FONT.labelBold,
         align: 'left',
@@ -552,7 +554,7 @@ export function drawPosterPreviewPage(
     }
     const barW = recipeW - 88;
     const barY = recipeY + 18;
-    builder.rect(recipeX + 44, barY - 2, barW, 14, {
+    builder.rect(recipeX + 44, barY - 2, barW, 16, {
       stroke: WOOD_CONTROL_INK.linenBorder,
       lineWidth: 1.5,
       radius: 6,
@@ -561,14 +563,14 @@ export function drawPosterPreviewPage(
     for (let i = 0; i < swatches.length; i += 1) {
       const sw = swatches[i]!;
       const segW = Math.max(8, (sw.count / Math.max(1, total)) * barW);
-      builder.rect(curX, barY, segW, 10, { fill: sw.color, radius: 4 });
+      builder.rect(curX, barY, segW, 12, { fill: sw.color, radius: 4 });
       curX += segW;
     }
   }
 
-  // 9. 底部浅橡木钉牌标语条（对齐最新定稿 G04）
+  // 9. 底部浅橡木钉牌标语条（对齐定稿 G04）
   const tagW = posterW - 88;
-  const tagH = 54;
+  const tagH = 58;
   const tagX = cx - tagW / 2;
   const tagY = py + 22;
   if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.stampCardUnlocked9s)) {
@@ -584,13 +586,13 @@ export function drawPosterPreviewPage(
     baseline: 'middle',
   });
 
-  // 10. 底部操作按钮（返回 / 确认分享）
+  // 10. 底部通用对话框木质按钮（`highlighted: false` 避免黄光实底盖住 `btnCancel9s / btnConfirm9s` 位图！）
   for (let i = 0; i < layout.buttons.length; i += 1) {
     const btn = layout.buttons[i]!;
     if (btn.id === 'gallery-poster-cancel') {
-      drawWoodActionButton(builder, btn.box.x, btn.box.y, btn.box.w, btn.box.h, '返回', UI_FONT.panelButton, 'cancel', true, isPressed(data, btn.id), data.reduceMotion);
+      drawWoodActionButton(builder, btn.box.x, btn.box.y, btn.box.w, btn.box.h, '返回', UI_FONT.panelButton, 'cancel', false, isPressed(data, btn.id), data.reduceMotion);
     } else if (btn.id === 'gallery-poster-confirm') {
-      drawWoodActionButton(builder, btn.box.x, btn.box.y, btn.box.w, btn.box.h, '确认分享', UI_FONT.panelButton, 'confirm', true, isPressed(data, btn.id), data.reduceMotion);
+      drawWoodActionButton(builder, btn.box.x, btn.box.y, btn.box.w, btn.box.h, '确认分享', UI_FONT.panelButton, 'confirm', false, isPressed(data, btn.id), data.reduceMotion);
     }
   }
 }
