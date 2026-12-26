@@ -38012,6 +38012,108 @@
       ]
     },
     {
+      "path": "games/beads/design/proposals/2026-12-26-phase2-fever-smart-autoselect.md",
+      "tokens": 1209,
+      "lines": 60,
+      "sha256": "3ab9a5cb90e32b2e8a04bdf8da1293792e0d7cc747c75e6e11dd0109c840be0a",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§二期储备提案：智能续选（`smartAutoSelect`）升级为「瞬时奖励时段大招」",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 61,
+          "tokens": 1178,
+          "summary": "状态：储备（Phase 2 / 暂不施工）",
+          "keywords": [
+            "smartAutoSelect",
+            "Phase",
+            "二期储备提案",
+            "智能续选",
+            "升级为",
+            "瞬时奖励时段"
+          ]
+        },
+        {
+          "anchor": "§1 现状与问题",
+          "level": 2,
+          "startLine": 14,
+          "endLine": 28,
+          "tokens": 341,
+          "summary": "当前实现中，smartAutoSelect 默认常驻开启：",
+          "keywords": [
+            "smartAutoSelect",
+            "现状与问题"
+          ]
+        },
+        {
+          "anchor": "§2 二期目标设计：拆分为「顺手交互」与「瞬时奖励大招」",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 50,
+          "tokens": 404,
+          "summary": "",
+          "keywords": [
+            "二期目标设计",
+            "拆分为",
+            "顺手交互",
+            "瞬时奖励大招"
+          ]
+        },
+        {
+          "anchor": "§2.1 路径拆分",
+          "level": 3,
+          "startLine": 31,
+          "endLine": 37,
+          "tokens": 155,
+          "summary": "Path B（收豆续选） 玩家亲手从盘面收起一组错位豆后，托盘自动选中刚收下的那一叠 保留为常驻顺手交互（玩家已亲自做出",
+          "keywords": [
+            "Path",
+            "路径拆分"
+          ]
+        },
+        {
+          "anchor": "§2.2 奖励时段（Fever 态）三段节奏",
+          "level": 3,
+          "startLine": 38,
+          "endLine": 43,
+          "tokens": 144,
+          "summary": "1. 蓄力（常规态）：玩家自主观察与决策，卡住时由 #9 / #11 / #6 / #10 阶梯提示托底。",
+          "keywords": [
+            "Fever",
+            "奖励时段",
+            "三段节奏"
+          ]
+        },
+        {
+          "anchor": "§2.3 `#7 smartRing` 的复用方向",
+          "level": 3,
+          "startLine": 44,
+          "endLine": 50,
+          "tokens": 73,
+          "summary": "常驻态下保持 smartRing: false；",
+          "keywords": [
+            "#7 smartRing",
+            "smartRing",
+            "false",
+            "的复用方向"
+          ]
+        },
+        {
+          "anchor": "§3 待二期拍板的开放决策",
+          "level": 2,
+          "startLine": 51,
+          "endLine": 61,
+          "tokens": 225,
+          "summary": "1. 触发条件（选一或组合）：",
+          "keywords": [
+            "待二期拍板的",
+            "开放决策"
+          ]
+        }
+      ]
+    },
+    {
       "path": "games/beads/design/proposals/ads-revive.md",
       "tokens": 6774,
       "lines": 362,
