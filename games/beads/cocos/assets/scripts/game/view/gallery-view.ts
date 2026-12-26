@@ -13,6 +13,7 @@
  */
 import { nineSliceFx, type RenderModelBuilder } from '../../framework/index';
 import { MENU_TEXTURES } from '../config/tuning/menu-textures';
+import { LEVEL_DETAIL_TEXTURES } from '../config/tuning/level-detail';
 import { LEVEL_SELECT_TEXTURES } from '../config/tuning/level-select';
 import { beadStyleLabel } from '../config/tuning/bead-style';
 import { TOUCH_MIN } from '../config/tuning/board-tray';
@@ -33,7 +34,7 @@ import { drawBeadFace } from './menu-signage';
 import { menuBitmapReady } from './bitmap-ready';
 import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame';
 import { STAR_LABELS, isPressed } from './meta-widgets';
-import { drawShopCat, drawWoodActionButton, drawWoodContentFrame, drawWoodDualTabs, drawWoodPager, TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT } from './wood-controls';
+import { drawShopCat, drawWoodActionButton, drawWoodContentFrame, TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT } from './wood-controls';
 import { UI_FONT } from './ui-theme';
 import { drawApprenticeStudyLeg, drawL09StampsTransitionBubble } from './progressive-ui';
 export const GALLERY_TITLE = '拼豆展厅';
@@ -51,13 +52,81 @@ const EMPTY_SLOT_STROKE = withAlpha(WOOD_CONTROL_INK.walnutInsetBorder, 0.5);
 const TRAY_BG_SLICE = nineSliceFx(36, 36);
 const FRAME_CARD_SLICE = nineSliceFx(32, 32);
 const STAMP_CARD_SLICE = nineSliceFx(28, 28);
+const PILL_SLICE = nineSliceFx(40, 20);
+const CERT_PANEL_SLICE = nineSliceFx(28, 28);
 const SEAL_FALLBACK_OUTER = withAlpha(WOOD_CONTROL_INK.goldAccent, 0.9);
 const SEAL_FALLBACK_INNER = withAlpha(WOOD_CONTROL_INK.dangerText, 0.85);
+const FRAME_HALO_OUTER = withAlpha(WOOD_CONTROL_INK.goldAccent, 0.24);
+const FRAME_HALO_INNER = withAlpha(WOOD_CONTROL_INK.amberTabBorder, 0.52);
+const GOLD_DIVIDER_FILL = withAlpha(WOOD_CONTROL_INK.goldAccent, 0.42);
 const STAR_ICON_W = 24;
 const STAR_ICON_H = 22.5;
 const STAR_ICON_GAP = 4;
+const COMPACT_ARROW_VIS = 58;
 
-/** `[WXG-T-1443]` 绘制 3 枚立体金/空星位图（缺图回退 `STAR_LABELS` 文本）。 */
+/** `[WXG-T-1446]` 展厅专属双页签（不触动共享 `drawWoodDualTabs`）：激活态暖琥珀金底 + 深棕字，未激活态暗胡桃木底 + 奶油字。 */
+function drawGalleryDualTabs(
+  builder: RenderModelBuilder,
+  left: Box,
+  right: Box,
+  leftLabel: string,
+  rightLabel: string,
+  active: 'left' | 'right',
+  pressed: 'left' | 'right' | null,
+  reduceMotion: boolean | undefined,
+  geo: ModalFrameGeometry,
+): void {
+  const radius = frameLen(geo, 16);
+  const strokeW = frameLen(geo, 2);
+  for (let sideIdx = 0; sideIdx < 2; sideIdx += 1) {
+    const isLeft = sideIdx === 0;
+    const box = isLeft ? left : right;
+    const isActive = (isLeft ? 'left' : 'right') === active;
+    const isDown = (isLeft ? 'left' : 'right') === pressed;
+    const dy = isDown && reduceMotion !== true ? frameLen(geo, -2) : 0;
+    const x = frameX(geo, box.x);
+    const y = frameY(geo, box.y) + dy;
+    const w = frameLen(geo, box.w);
+    const h = frameLen(geo, box.h);
+    if (isActive) {
+      builder.rect(x, y, w, h, {
+        fill: WOOD_CONTROL_INK.amberTabTop,
+        radius,
+      });
+      builder.rect(x, y, w, h * 0.48, {
+        fill: WOOD_CONTROL_INK.amberTabBot,
+        radius,
+      });
+      builder.rect(x, y, w, h, {
+        stroke: WOOD_CONTROL_INK.amberTabBorder,
+        lineWidth: frameLen(geo, 2.5),
+        radius,
+      });
+      builder.text(x + w / 2, y + h / 2, isLeft ? leftLabel : rightLabel, {
+        fill: WOOD_CONTROL_INK.cancelText,
+        font: frameFont(geo, UI_FONT.panelButton),
+        align: 'center',
+        baseline: 'middle',
+      });
+    } else {
+      builder.rect(x, y, w, h, {
+        fill: WALNUT_INSET,
+        stroke: WALNUT_INSET_BORDER,
+        lineWidth: strokeW,
+        radius,
+      });
+      builder.text(x + w / 2, y + h / 2, isLeft ? leftLabel : rightLabel, {
+        fill: WARM_CREAM_SUB,
+        font: frameFont(geo, UI_FONT.panelButton),
+        align: 'center',
+        baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
+      });
+    }
+  }
+}
+
+/** `[WXG-T-1446]` 绘制 3 枚立体金/空星位图（统一切换至双宿主全量注册的 `LEVEL_DETAIL_TEXTURES`，彻底告别淡白 `☆` 缺图）。 */
 function drawGalleryStarRow(
   builder: RenderModelBuilder,
   cx: number,
@@ -66,8 +135,8 @@ function drawGalleryStarRow(
   geo: ModalFrameGeometry,
   sizeScale = 1,
 ): void {
-  const filledReady = menuBitmapReady(LEVEL_SELECT_TEXTURES.starFilled);
-  const emptyReady = menuBitmapReady(LEVEL_SELECT_TEXTURES.starEmpty);
+  const filledReady = menuBitmapReady(LEVEL_DETAIL_TEXTURES.starFilled);
+  const emptyReady = menuBitmapReady(LEVEL_DETAIL_TEXTURES.starEmpty);
   if (!filledReady && !emptyReady) {
     builder.text(cx, cy, STAR_LABELS[stars] ?? STAR_LABELS[0]!, {
       fill: GOLD_ACCENT,
@@ -84,7 +153,7 @@ function drawGalleryStarRow(
   const startX = cx - (sw * 3 + gap * 2) / 2;
   const y = cy - sh / 2;
   for (let s = 0; s < 3; s += 1) {
-    const tex = s < stars ? LEVEL_SELECT_TEXTURES.starFilled : LEVEL_SELECT_TEXTURES.starEmpty;
+    const tex = s < stars ? LEVEL_DETAIL_TEXTURES.starFilled : LEVEL_DETAIL_TEXTURES.starEmpty;
     const x = startX + s * (sw + gap);
     if (menuBitmapReady(tex)) {
       builder.blit(tex, x, y, sw, sh);
@@ -214,10 +283,18 @@ function drawGalleryWallLeg(builder: RenderModelBuilder, content: DialogBox, geo
   const c = g.cell;
   const cx = content.x + content.w / 2;
   const top = content.y + content.h;
-  // [WXG-T-1246] 顶栏凹槽条：`walnutInset` 底 + 柔描边，双行居中夹在 `‹ ›` 热区之间（spec §3.3-1）。
+  // [WXG-T-1446] 顶栏统一暗胡桃木底托包裹 `‹`、双行统计、`›`（还原 DS_G01 顶栏一体感）。
   const bar = g.band.topBar;
   const barW = frameLen(geo, bar.w);
   const barH = frameLen(geo, bar.h);
+  const headerH = barH + frameLen(geo, 8);
+  const headerY = top - frameLen(geo, bar.topDown + tabOffset) - barH - frameLen(geo, 4);
+  builder.rect(content.x, headerY, content.w, headerH, {
+    fill: WOOD_CONTROL_INK.contentBg,
+    stroke: WALNUT_INSET_BORDER,
+    lineWidth: frameLen(geo, 1.5),
+    radius: frameLen(geo, 16),
+  });
   builder.rect(cx - barW / 2, top - frameLen(geo, bar.topDown + tabOffset) - barH, barW, barH, {
     fill: WALNUT_INSET,
     stroke: WALNUT_INSET_BORDER,
@@ -262,7 +339,11 @@ function drawGalleryWallLeg(builder: RenderModelBuilder, content: DialogBox, geo
     if (button.id === 'gallery-prev-arc' || button.id === 'gallery-next-arc') {
       const prev = button.id === 'gallery-prev-arc';
       const disabled = prev ? (data.galleryArcIndex ?? 0) <= 0 : (data.galleryArcIndex ?? 0) >= (data.galleryArcCount ?? 1) - 1;
-      drawWoodActionButton(builder, x, y, w, h, prev ? '‹' : '›', frameFont(geo, UI_FONT.panelTitle), 'cancel', !disabled,
+      // 热区保持 88×88；视觉上居中绘制精致 58×58 木质翻页钮，贴合 DS_G01 比例。
+      const vis = frameLen(geo, COMPACT_ARROW_VIS);
+      const vx = x + (w - vis) / 2;
+      const vy = y + (h - vis) / 2;
+      drawWoodActionButton(builder, vx, vy, vis, vis, prev ? '‹' : '›', frameFont(geo, UI_FONT.panelTitle), 'cancel', !disabled,
         isPressed(data, button.id), data.reduceMotion);
       continue;
     }
@@ -272,16 +353,21 @@ function drawGalleryWallLeg(builder: RenderModelBuilder, content: DialogBox, geo
     const level = levelIdx >= 0 ? levels?.[slot] : undefined;
     const cleared = levelIdx >= 0 && (data.starsByLevel[levelIdx] ?? 0) > 0;
     if (level !== undefined && cleared) {
-      // [WXG-T-1246 / WXG-T-1445] 已收藏格：双层橡木亚麻画框位图直透内衬（不重复叠矢量底防双边）；缺图降级矢量框。
-      const matX = x + frameLen(geo, c.padX);
-      const matY = y + frameLen(geo, c.padBottom);
-      const matW = w - frameLen(geo, c.padX * 2);
-      const matH = h - frameLen(geo, c.padBottom + c.padTop);
+      // [WXG-T-1446 · DS_G01] 已收藏格：方正橡木装裱框居格上部，豆画居中内缩，3 枚大星悬置于框外下方！
+      const fw = w - frameLen(geo, 6);
+      const fh = Math.min(fw, h - frameLen(geo, 36));
+      const fx = x + (w - fw) / 2;
+      const fy = y + h - fh - frameLen(geo, 2);
+      const artInset = frameLen(geo, 18);
+      const matX = fx + artInset;
+      const matY = fy + artInset;
+      const matW = fw - artInset * 2;
+      const matH = fh - artInset * 2;
       if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.galleryFrameCard)) {
-        builder.blit(DIALOG_CONTENT_TEXTURES.galleryFrameCard, x, y, w, h, { fx: FRAME_CARD_SLICE });
+        builder.blit(DIALOG_CONTENT_TEXTURES.galleryFrameCard, fx, fy, fw, fh, { fx: FRAME_CARD_SLICE });
       } else {
-        drawWoodContentFrame(builder, x, y, w, h, false);
-        builder.rect(matX, matY, matW, matH, {
+        drawWoodContentFrame(builder, fx, fy, fw, fh, false);
+        builder.rect(fx + frameLen(geo, 8), fy + frameLen(geo, 8), fw - frameLen(geo, 16), fh - frameLen(geo, 16), {
           fill: LINEN_BG,
           stroke: LINEN_BORDER,
           lineWidth: frameLen(geo, 1),
@@ -290,20 +376,25 @@ function drawGalleryWallLeg(builder: RenderModelBuilder, content: DialogBox, geo
       }
       drawBeadFace(builder, level, matX, matY, matW, matH, pal,
         undefined, data.beadStyle, data.beadSize, 'center', false, undefined, true);
-      drawGalleryStarRow(builder, x + w / 2, y + frameLen(geo, c.starRise), data.starsByLevel[levelIdx] ?? 0, geo);
+      drawGalleryStarRow(builder, x + w / 2, y + frameLen(geo, c.starRise), data.starsByLevel[levelIdx] ?? 0, geo, 1.08);
     } else {
-      // [WXG-T-1246 / WXG-T-1443 版式 D Batch 2] 未收藏格：暗胡桃木虚线凹槽位图（缺图降级矢量框）+ 居中「未收藏」。
+      // [WXG-T-1446 · DS_G01] 未收藏格：四周内缩 4px 的暗胡桃木虚线凹槽 + 居中「未收藏」。
+      const inset = frameLen(geo, 4);
+      const sx = x + inset;
+      const sy = y + inset;
+      const sw = w - inset * 2;
+      const sh = h - inset * 2;
       if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.gallerySlotEmpty)) {
-        builder.blit(DIALOG_CONTENT_TEXTURES.gallerySlotEmpty, x, y, w, h, { fx: STAMP_CARD_SLICE });
+        builder.blit(DIALOG_CONTENT_TEXTURES.gallerySlotEmpty, sx, sy, sw, sh, { fx: STAMP_CARD_SLICE });
       } else {
-        builder.rect(x, y, w, h, {
+        builder.rect(sx, sy, sw, sh, {
           fill: WALNUT_INSET,
           stroke: WALNUT_INSET_BORDER,
           lineWidth: frameLen(geo, c.emptyStroke),
           radius: frameLen(geo, c.emptyRadius),
         });
-        const inset = frameLen(geo, c.emptyInset);
-        builder.rect(x + inset, y + inset, w - inset * 2, h - inset * 2, {
+        const dashIn = frameLen(geo, c.emptyInset);
+        builder.rect(sx + dashIn, sy + dashIn, sw - dashIn * 2, sh - dashIn * 2, {
           stroke: EMPTY_SLOT_STROKE,
           lineWidth: frameLen(geo, c.emptyStroke),
           radius: frameLen(geo, c.emptyRadius),
@@ -349,9 +440,9 @@ function drawGalleryTabs(builder: RenderModelBuilder, active: GalleryModalTab, g
     }
   }
   if (left === undefined || right === undefined) return;
-  // `[WXG-T-1360]` 右页签归属：`'apprentice'` ⇒ 工坊研习；缺省 `'stamps'` ⇒ 手艺印章。
+  // `[WXG-T-1360 / WXG-T-1446]` 右页签归属：`'apprentice'` ⇒ 工坊研习；缺省 `'stamps'` ⇒ 手艺印章。
   const apprenticeTab = data.galleryRightTab === 'apprentice';
-  drawWoodDualTabs(builder, left.box, right.box, '作品墙', apprenticeTab ? '工坊研习' : '手艺印章', active === 'stamps' ? 'right' : 'left', pressedSide, data.reduceMotion, geo);
+  drawGalleryDualTabs(builder, left.box, right.box, '作品墙', apprenticeTab ? '工坊研习' : '手艺印章', active === 'stamps' ? 'right' : 'left', pressedSide, data.reduceMotion, geo);
   if (!apprenticeTab && data.stamps?.hasUnread === true) {
     builder.circle(
       frameX(geo, right.box.x + right.box.w - MENU_SIGNIN_DOT_R - 2),
@@ -381,33 +472,48 @@ function drawStampsLeg(builder: RenderModelBuilder, geo: ModalFrameGeometry): vo
   const barW = frameLen(geo, dc.w - STAMPS_BAR_INSET_X * 2);
   const barH = frameLen(geo, STAMPS_BAR_H);
   const barY = frameY(geo, top - STAMPS_BAR_TOP_DOWN - STAMPS_BAR_H);
-  builder.rect(barX, barY, barW, barH, {
-    fill: WALNUT_INSET,
-    stroke: WALNUT_INSET_BORDER,
-    lineWidth: frameLen(geo, 1.5),
-    radius: frameLen(geo, UI_CONTAINER.radiusChip),
-  });
-  builder.text(
-    frameX(geo, dc.x + dc.w / 2),
-    frameY(geo, top - STAMPS_BAR_TOP_DOWN - STAMPS_BAR_H / 2),
-    `手艺印章  已收集 ${unlocked}/${totalCount}`,
-    {
-      fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.labelBold), align: 'center', baseline: 'middle',
-      shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
-    },
-  );
-  // `[WXG-T-1360 / WXG-T-1443 版式 D]` 顶栏学徒称号改为纯文字右置（去按钮药丸感，避免误判可点击）。
+  if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.stampCardLocked9s)) {
+    builder.blit(DIALOG_CONTENT_TEXTURES.stampCardLocked9s, barX, barY, barW, barH, { fx: STAMP_CARD_SLICE });
+  } else {
+    builder.rect(barX, barY, barW, barH, {
+      fill: WALNUT_INSET,
+      stroke: WALNUT_INSET_BORDER,
+      lineWidth: frameLen(geo, 1.5),
+      radius: frameLen(geo, UI_CONTAINER.radiusChip),
+    });
+  }
+  // `[WXG-T-1446]` 保持测试精确双空格串 `手艺印章  已收集 ${unlocked}/${totalCount}`；有头衔时左右分排防重叠。
   const badge = data.apprenticeSummaryBadge ?? '';
+  const summaryCy = frameY(geo, top - STAMPS_BAR_TOP_DOWN - STAMPS_BAR_H / 2);
   if (badge !== '') {
     builder.text(
-      frameX(geo, dc.x + dc.w - STAMPS_BAR_INSET_X - 18),
-      frameY(geo, top - STAMPS_BAR_TOP_DOWN - STAMPS_BAR_H / 2),
+      frameX(geo, dc.x + STAMPS_BAR_INSET_X + 16),
+      summaryCy,
+      `手艺印章  已收集 ${unlocked}/${totalCount}`,
+      {
+        fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.cell), align: 'left', baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
+      },
+    );
+    builder.text(
+      frameX(geo, dc.x + dc.w - STAMPS_BAR_INSET_X - 16),
+      summaryCy,
       `当前头衔：${badge}`,
       {
         fill: GOLD_ACCENT,
         font: frameFont(geo, UI_FONT.cell),
         align: 'right',
         baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
+      },
+    );
+  } else {
+    builder.text(
+      frameX(geo, dc.x + dc.w / 2),
+      summaryCy,
+      `手艺印章  已收集 ${unlocked}/${totalCount}`,
+      {
+        fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.labelBold), align: 'center', baseline: 'middle',
         shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
       },
     );
@@ -441,17 +547,21 @@ function drawStampsLeg(builder: RenderModelBuilder, geo: ModalFrameGeometry): vo
         builder.circle(sealCx, sealCy, frameLen(geo, STAMPS_SEAL_R * 0.72), { fill: WALNUT_INSET });
         builder.circle(sealCx, sealCy, frameLen(geo, STAMPS_SEAL_R * 0.5), { fill: SEAL_FALLBACK_INNER });
       }
+    } else if (menuBitmapReady(MENU_TEXTURES.lock)) {
+      // 同容器 Cocos 渲染下 `Graphics` 盖 `BlitLayerUI` ⇒ 锁位图就绪时外圈只画描边，⛔ 不填实底！
+      builder.circle(sealCx, sealCy, sealR, {
+        stroke: WALNUT_INSET_BORDER,
+        lineWidth: frameLen(geo, 2),
+      });
+      const lw = frameLen(geo, 26);
+      const lh = frameLen(geo, 29);
+      builder.blit(MENU_TEXTURES.lock, sealCx - lw / 2, sealCy - lh / 2, lw, lh);
     } else {
       builder.circle(sealCx, sealCy, sealR, {
         fill: WALNUT_INSET,
         stroke: WALNUT_INSET_BORDER,
         lineWidth: frameLen(geo, 2),
       });
-      if (menuBitmapReady(MENU_TEXTURES.lock)) {
-        const lw = frameLen(geo, 26);
-        const lh = frameLen(geo, 29);
-        builder.blit(MENU_TEXTURES.lock, sealCx - lw / 2, sealCy - lh / 2, lw, lh);
-      }
     }
     const textX = frameX(geo, cardX + STAMPS_TEXT_X);
     const onLightOak = item.unlocked && cardBgReady;
@@ -498,17 +608,31 @@ function drawStampsLeg(builder: RenderModelBuilder, geo: ModalFrameGeometry): vo
       }
     }
     if (pagerPrev !== undefined && pagerNext !== undefined) {
-      drawWoodPager(
-        builder,
-        pagerPrev.box,
-        pagerNext.box,
-        (pagerPrev.box.x + pagerPrev.box.w + pagerNext.box.x) / 2,
-        pagerPrev.box.y + pagerPrev.box.h / 2,
-        page,
-        totalPages,
-        pressedPager,
-        data.reduceMotion,
-        geo,
+      // `[WXG-T-1446]` 保持 88×88 热区；视觉上居中绘制精致 58×58 木质分页钮，贴合 DS_G02 比例。
+      const vis = frameLen(geo, COMPACT_ARROW_VIS);
+      const prevPx = frameX(geo, pagerPrev.box.x);
+      const prevPy = frameY(geo, pagerPrev.box.y);
+      const prevW = frameLen(geo, pagerPrev.box.w);
+      const prevH = frameLen(geo, pagerPrev.box.h);
+      drawWoodActionButton(builder, prevPx + (prevW - vis) / 2, prevPy + (prevH - vis) / 2, vis, vis, '‹',
+        frameFont(geo, UI_FONT.panelTitle), 'cancel', page > 0, pressedPager === 'prev', data.reduceMotion);
+      const nextPx = frameX(geo, pagerNext.box.x);
+      const nextPy = frameY(geo, pagerNext.box.y);
+      const nextW = frameLen(geo, pagerNext.box.w);
+      const nextH = frameLen(geo, pagerNext.box.h);
+      drawWoodActionButton(builder, nextPx + (nextW - vis) / 2, nextPy + (nextH - vis) / 2, vis, vis, '›',
+        frameFont(geo, UI_FONT.panelTitle), 'cancel', page < totalPages - 1, pressedPager === 'next', data.reduceMotion);
+      builder.text(
+        frameX(geo, (pagerPrev.box.x + pagerPrev.box.w + pagerNext.box.x) / 2),
+        frameY(geo, pagerPrev.box.y + pagerPrev.box.h / 2),
+        `${page + 1}/${totalPages}`,
+        {
+          fill: WOOD_CONTENT_TEXT,
+          font: frameFont(geo, UI_FONT.panelButton),
+          align: 'center',
+          baseline: 'middle',
+          shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
+        },
       );
     }
   }
@@ -563,11 +687,23 @@ function drawCardContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
     fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.labelBold), align: 'center', baseline: 'middle',
     shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
   });
-  // [WXG-T-1246 / WXG-T-1443 版式 D Batch 2] 珠面装裱画框：优先用双层橡木亚麻画框位图，缺图走矢量框。
+  // [WXG-T-1446 · DS_G03] 双层暖金描边光晕（只描边不填实底，防 Cocos 遮挡位图画框）+ 246² 装裱画框 + 194² 豆画。
   const band = g.cardBand;
   const frameSize = frameLen(geo, band.frameSize);
   const frameL = cx - frameSize / 2;
   const frameB = top - frameLen(geo, band.frameTopDown) - frameSize;
+  const haloOut = frameLen(geo, 8);
+  const haloIn = frameLen(geo, 3.5);
+  builder.rect(frameL - haloOut, frameB - haloOut, frameSize + haloOut * 2, frameSize + haloOut * 2, {
+    stroke: FRAME_HALO_OUTER,
+    lineWidth: frameLen(geo, 5),
+    radius: frameLen(geo, 16),
+  });
+  builder.rect(frameL - haloIn, frameB - haloIn, frameSize + haloIn * 2, frameSize + haloIn * 2, {
+    stroke: FRAME_HALO_INNER,
+    lineWidth: frameLen(geo, 2.5),
+    radius: frameLen(geo, 12),
+  });
   if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.galleryFrameCard)) {
     builder.blit(DIALOG_CONTENT_TEXTURES.galleryFrameCard, frameL, frameB, frameSize, frameSize, { fx: FRAME_CARD_SLICE });
   } else {
@@ -600,21 +736,27 @@ function drawCardContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
     const visualY = frameY(geo, b.y + (b.h - st.visualH) / 2);
     const pillRadius = frameLen(geo, st.visualRadius);
     if (selected) {
-      builder.rect(x, visualY, w, visualH, {
-        fill: WOOD_CONTROL_INK.amberTabTop,
-        radius: pillRadius,
-      });
-      builder.rect(x, visualY, w, visualH * 0.5, {
-        fill: WOOD_CONTROL_INK.amberTabBot,
-        radius: pillRadius,
-      });
+      if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.galleryPillActive9s)) {
+        builder.blit(DIALOG_CONTENT_TEXTURES.galleryPillActive9s, x, visualY, w, visualH, { fx: PILL_SLICE });
+      } else {
+        builder.rect(x, visualY, w, visualH, {
+          fill: WOOD_CONTROL_INK.amberTabTop,
+          radius: pillRadius,
+        });
+        builder.rect(x, visualY, w, visualH * 0.5, {
+          fill: WOOD_CONTROL_INK.amberTabBot,
+          radius: pillRadius,
+        });
+      }
       builder.rect(x, visualY, w, visualH, {
         stroke: WOOD_CONTROL_INK.amberTabBorder,
         lineWidth: frameLen(geo, 2.5),
         radius: pillRadius,
       });
     } else if (has) {
-      if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.stampCardUnlocked9s)) {
+      if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.galleryPillOwned9s)) {
+        builder.blit(DIALOG_CONTENT_TEXTURES.galleryPillOwned9s, x, visualY, w, visualH, { fx: PILL_SLICE });
+      } else if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.stampCardUnlocked9s)) {
         builder.blit(DIALOG_CONTENT_TEXTURES.stampCardUnlocked9s, x, visualY, w, visualH, { fx: STAMP_CARD_SLICE });
       } else {
         builder.rect(x, visualY, w, visualH, {
@@ -624,6 +766,8 @@ function drawCardContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
           radius: pillRadius,
         });
       }
+    } else if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.galleryPillDark9s)) {
+      builder.blit(DIALOG_CONTENT_TEXTURES.galleryPillDark9s, x, visualY, w, visualH, { fx: PILL_SLICE });
     } else if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.stampCardLocked9s)) {
       builder.blit(DIALOG_CONTENT_TEXTURES.stampCardLocked9s, x, visualY, w, visualH, { fx: STAMP_CARD_SLICE });
     } else {
@@ -644,23 +788,27 @@ function drawCardContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
         align: 'center',
         baseline: 'middle',
       });
-      builder.blit(MENU_TEXTURES.lock, x + w - lw - frameLen(geo, 16), visualY + (visualH - lh) / 2, lw, lh);
+      builder.blit(MENU_TEXTURES.lock, x + w - lw - frameLen(geo, 18), visualY + (visualH - lh) / 2, lw, lh);
     } else {
       builder.text(x + w / 2, visualY + visualH / 2, `${label}${has ? '' : ' · 锁'}`, {
         fill: selected || has ? WOOD_CONTENT_TEXT : WOOD_TOAST_INK.text,
         font: frameFont(geo, UI_FONT.label),
         align: 'center',
         baseline: 'middle',
+        ...(selected ? { shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 } } : {}),
       });
     }
   }
-  // `[WXG-T-1445 · 方案 B]` 深胡桃木证书信息牌：优先走 `stampCardLocked9s` 位图底（与星级/火漆章同 blit 层，彻底杜绝 Graphics 实底遮盖位图）。
+  // `[WXG-T-1446 · DS_G03]` 双金线深胡桃木证书框：优先走 `galleryCertPanel9s`（自带双金花角，零重复矢量框）。
   const info = g.cardInfo;
   const infoW = frameLen(geo, info.w);
   const infoH = frameLen(geo, info.h);
   const infoX = cx - infoW / 2;
   const infoY = top - frameLen(geo, band.infoTopDown) - infoH;
-  if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.stampCardLocked9s)) {
+  const certReady = menuBitmapReady(DIALOG_CONTENT_TEXTURES.galleryCertPanel9s);
+  if (certReady) {
+    builder.blit(DIALOG_CONTENT_TEXTURES.galleryCertPanel9s, infoX, infoY, infoW, infoH, { fx: CERT_PANEL_SLICE });
+  } else if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.stampCardLocked9s)) {
     builder.blit(DIALOG_CONTENT_TEXTURES.stampCardLocked9s, infoX, infoY, infoW, infoH, { fx: STAMP_CARD_SLICE });
   } else {
     builder.rect(infoX, infoY, infoW, infoH, {
@@ -670,11 +818,17 @@ function drawCardContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
       radius: frameLen(geo, 16),
     });
   }
-  const lineInset = frameLen(geo, 8);
-  builder.rect(infoX + lineInset, infoY + lineInset, infoW - lineInset * 2, infoH - lineInset * 2, {
-    stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.45),
-    lineWidth: frameLen(geo, 1),
-    radius: frameLen(geo, 10),
+  if (!certReady) {
+    const lineInset = frameLen(geo, 8);
+    builder.rect(infoX + lineInset, infoY + lineInset, infoW - lineInset * 2, infoH - lineInset * 2, {
+      stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.45),
+      lineWidth: frameLen(geo, 1),
+      radius: frameLen(geo, 10),
+    });
+  }
+  // 细金横分隔线（信息行与底汇总行之间，避开右侧火漆章）。
+  builder.rect(infoX + frameLen(geo, 22), infoY + frameLen(geo, 56), infoW - frameLen(geo, 122), frameLen(geo, 1.5), {
+    fill: GOLD_DIVIDER_FILL,
   });
   const first: FirstClearRecord | undefined = data.galleryCardFirstClear;
   const textX = infoX + frameLen(geo, info.padX);
@@ -684,8 +838,8 @@ function drawCardContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
     first ? `首通 ${formatDurationMmSs(first.elapsedMs)}${firstDate !== '' ? ` · ${firstDate}` : ''}` : '早期版本通关', {
       fill: GOLD_ACCENT, font: frameFont(geo, UI_FONT.labelBold), align: 'left', baseline: 'middle',
     });
-  drawGalleryStarRow(builder, textX + frameLen(geo, 42), infoY + infoH - frameLen(geo, info.qualityDrop), data.galleryCardBestStars ?? 0, geo, 0.95);
-  builder.text(textX + frameLen(geo, 96), infoY + infoH - frameLen(geo, info.qualityDrop),
+  drawGalleryStarRow(builder, textX + frameLen(geo, 42), infoY + infoH - frameLen(geo, info.qualityDrop), data.galleryCardBestStars ?? 0, geo, 1.0);
+  builder.text(textX + frameLen(geo, 98), infoY + infoH - frameLen(geo, info.qualityDrop),
     `品质 ${data.galleryCardBestSettle ?? 0}`, {
       fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.labelBold), align: 'left', baseline: 'middle',
     });

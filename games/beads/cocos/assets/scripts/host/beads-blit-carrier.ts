@@ -361,6 +361,11 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     [DIALOG_CONTENT_TEXTURES.stampCardUnlocked9s]: { path: 'detail/ui_stamp_card_unlocked_9s' },
     [DIALOG_CONTENT_TEXTURES.stampCardLocked9s]: { path: 'detail/ui_stamp_card_locked_9s' },
     [DIALOG_CONTENT_TEXTURES.stampSealUnlocked]: { path: 'detail/ui_stamp_seal_unlocked' },
+    // `[WXG-T-1446 · 版式 D 终稿还原]` 纪念卡胶囊与证书框 4 件（待编辑器生成 `.meta`）。
+    [DIALOG_CONTENT_TEXTURES.galleryPillActive9s]: { path: 'detail/ui_gallery_pill_active_9s' },
+    [DIALOG_CONTENT_TEXTURES.galleryPillOwned9s]: { path: 'detail/ui_gallery_pill_owned_9s' },
+    [DIALOG_CONTENT_TEXTURES.galleryPillDark9s]: { path: 'detail/ui_gallery_pill_dark_9s' },
+    [DIALOG_CONTENT_TEXTURES.galleryCertPanel9s]: { path: 'detail/ui_gallery_cert_panel_9s' },
     // 方案 D 对局页暖木作坊纹理（母版 = design/art/final/assets/detail/，待编辑器导入生成 .meta）。
     [MENU_TEXTURES.trayOuter9s]: { path: 'detail/ui_tray_outer_9s' },
     [MENU_TEXTURES.trayInner9s]: { path: 'detail/ui_tray_inner_9s' },

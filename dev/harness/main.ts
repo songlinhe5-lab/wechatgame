@@ -368,6 +368,11 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   [DIALOG_CONTENT_TEXTURES.stampCardUnlocked9s]: '/detail-assets/ui_stamp_card_unlocked_9s@2x.png',
   [DIALOG_CONTENT_TEXTURES.stampCardLocked9s]: '/detail-assets/ui_stamp_card_locked_9s@2x.png',
   [DIALOG_CONTENT_TEXTURES.stampSealUnlocked]: '/detail-assets/ui_stamp_seal_unlocked@2x.png',
+  // `[WXG-T-1446 · 版式 D 终稿还原]` 纪念卡胶囊与证书框 4 件（母版 = final/assets/detail/ @2x）。
+  [DIALOG_CONTENT_TEXTURES.galleryPillActive9s]: '/detail-assets/ui_gallery_pill_active_9s@2x.png',
+  [DIALOG_CONTENT_TEXTURES.galleryPillOwned9s]: '/detail-assets/ui_gallery_pill_owned_9s@2x.png',
+  [DIALOG_CONTENT_TEXTURES.galleryPillDark9s]: '/detail-assets/ui_gallery_pill_dark_9s@2x.png',
+  [DIALOG_CONTENT_TEXTURES.galleryCertPanel9s]: '/detail-assets/ui_gallery_cert_panel_9s@2x.png',
   // 方案 D 对局页暖木作坊纹理（Figma 321:36）。
   [MENU_TEXTURES.trayOuter9s]: '/detail-assets/ui_tray_outer_9s@2x.png',
   [MENU_TEXTURES.trayInner9s]: '/detail-assets/ui_tray_inner_9s@2x.png',

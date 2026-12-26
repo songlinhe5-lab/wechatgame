@@ -15,6 +15,16 @@
 
 ---
 
+## WXG-T-1446
+
+**beads·展厅四页（G01-G04）Sunburst 高保真视觉还原与竖版海报预览** · 负责：Antigravity（工具轨） · 状态：✅ **完成（CONCERNS，2026-12-26）**
+
+- **回归止血**：恢复 `wood-controls.ts::drawWoodTabSide` 原样（保 `skins-dual-tab` 9/9 与 `ui-golden` 15/15 零漂移），改在 `gallery-view.ts` 新增专属 `drawGalleryDualTabs`。
+- **底层缺陷根治**：空星切双端已注册 `LEVEL_DETAIL_TEXTURES.starFilled/starEmpty`；所有承托位图（星/锁/火漆章）底板改用位图 `blit` 或只描边（杜绝 Cocos `BlitLayerUI < Graphics` 遮挡）。
+- **真实切片**：从 `DS_G01–G03`（`864×1536`）实提取/去字清洗 5 枚覆写 + 4 枚新增 `@2x` 切片（`galleryPillActive9s` 7.5 KB / `galleryPillOwned9s` 7.3 KB / `galleryPillDark9s` 3.9 KB / `galleryCertPanel9s` 21.6 KB，合计 40,248 B），双宿主登记；**CONCERNS**：4 枚新 PNG 待 Cocos 编辑器签发 `.meta`（L1 禁手造）。
+- **四页还原**：G01 正方画框外下方三星 + 顶栏暗胡桃木托 + 紧凑 `58×58` 翻页钮（88² 热区）；G02 汇总条左/右分离消重叠（保双空格契约）+ 真实火漆章 + 描边锁槽 + `1/2` 紧凑分页器 + 工坊研习同步；G03 描边暖金光晕 + `246×246` 框 / `194×194` 豆画 + 2×2 全圆角胶囊 + 双金线证书牌 + `72×92` 猫爪火漆章；G04 全屏竖版 `670×1040` 精装海报预览（复刻 `DS_G04`，`btnY = 144`），保 5:4 微信分享卡契约（0 裸 hex/rgba）。
+- **验证**：`framework:sync --check` 一致；`tsc --noEmit` 0 错；`ui-golden` 15/15、`skins-dual-tab` 9/9、`gallery` 12/12、`cat-stamps-prep-ui` 19/19、`progressive-ui-and-shell` 29/29、`poster-share` 22/22（含 worktrees 共 210 测全绿）；`sync-palettes --check` PASS、`check-a11y-anchors` PASS；`check-texture-parity` 102/102 对称（仅余 4 新件缺 `.meta`）。
+
 ## WXG-T-1445
 
 **beads·展厅 Harness 实拍视觉对齐与全屏海报预览确认流** · 负责：Antigravity（工具轨） · 状态：🔄 **验证中（2026-12-26）**

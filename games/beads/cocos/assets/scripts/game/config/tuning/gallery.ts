@@ -27,48 +27,48 @@ export const GALLERY_GEO = {
     /** 墙顶缘（`104 + 569 = 673 ≤ 694`；距条底缘净空 12）。 */
     wallTopDown: 104,
   },
-  /** 纪念卡内容带锚（`content` 顶缘相对，y 向下）。`[WXG-T-1443 · 版式 D]` 2×2 宽皮肤钮（热区 ≥88）+ 深胡桃木 B 方案信息牌。 */
+  /** 纪念卡内容带锚（`content` 顶缘相对，y 向下）。`[WXG-T-1446 · 版式 D 终稿]` 大装裱画框 + 2×2 全圆角胶囊（热区 ≥88）+ 双金线证书框。 */
   cardBand: {
     /** 副标题深棕胶囊铭牌中线。 */
     subtitleCyDown: 16,
-    /** 装裱木框顶缘（= 珠面顶缘上让 `frameInset` ⇒ `42 + 236 = 278`）。 */
-    frameTopDown: 42,
-    /** 装裱木框边长（珠面 `220²` + 两侧各 8 ⇒ `236²`）。 */
-    frameSize: 236,
+    /** 装裱木框顶缘（= `40 + 246 = 286`）。 */
+    frameTopDown: 40,
+    /** 装裱木框边长（放大以还原 DS_G03 博物馆装裱感）。 */
+    frameSize: 246,
     /** 暖亚麻画芯内缩（木框内缘到画芯）。 */
-    frameInset: 8,
+    frameInset: 10,
     /** 画芯圆角。 */
     frameRadius: 8,
-    /** 珠面顶缘（边长 = `beadSize`）⇒ 底缘 `50 + 220 = 270`。 */
-    beadTopDown: 50,
+    /** 珠面顶缘（边长 = `beadSize`）⇒ 底缘 `66 + 194 = 260`。 */
+    beadTopDown: 66,
     /** 珠面边长。 */
-    beadSize: 220,
-    /** 提示行中线（锁提示 / 分享状态互斥占同一槽）⇒ 落在装裱框底缘 278 与首行视觉顶缘 328 之间。 */
-    hintCyDown: 294,
-    /** 2×2 材质按钮热区顶缘（两行热区 `310..398` / `400..488`，零重叠，视觉条高 52 居中）。 */
-    stylesTopDown: 310,
+    beadSize: 194,
+    /** 提示行中线（锁提示 / 分享状态互斥占同一槽）⇒ 落在珠面底缘 260 与首行视觉顶缘 331 之间（T-Fix-05）。 */
+    hintCyDown: 298,
+    /** 2×2 材质按钮热区顶缘（两行热区 `312..400` / `402..490`，零重叠，视觉条高 50 居中）。 */
+    stylesTopDown: 312,
     /** 信息框顶缘（`496 + cardInfo.h 168 = 664 ≤ 694`）。 */
     infoTopDown: 496,
   },
-  /** `[WXG-T-1443]` 2×2 宽材质按钮（`2×244 + 16 = 504 ≤ 509`，热区 `244×88` 达标 `TOUCH_MIN`，视觉条 `52px` 居中）。 */
-  cardStyles: { w: 244, h: 88, pitchX: 260, pitchY: 90, visualH: 52, visualRadius: 14 },
+  /** `[WXG-T-1446]` 2×2 全圆角宽材质胶囊（热区 `244×88` 达标 `TOUCH_MIN`，视觉条 `50px` 全圆角居中）。 */
+  cardStyles: { w: 244, h: 88, pitchX: 260, pitchY: 90, visualH: 50, visualRadius: 25 },
   /**
    * 作品信息框（`496×168`，水平居中）：三行文字基线 = 框顶下 `firstClearDrop` / `qualityDrop`、
-   * 框底上 `summaryRise`（左内缩 `padX`）；`[WXG-T-1246]` 右下角火漆纪念章 `62×80`
-   * （右缘内缩 14、底缘上让 10；`menuBitmapReady` 门控 + 程序化双环圆章降级腿，spec §3.3-2）。
+   * 框底上 `summaryRise`（左内缩 `padX`）；右下角火漆纪念章 `72×92`
+   * （右缘内缩 12、底缘上让 10；`menuBitmapReady` 门控 + 程序化双环圆章降级腿）。
    */
   cardInfo: { w: 496, h: 168, padX: 24, firstClearDrop: 38, qualityDrop: 82, summaryRise: 34 },
-  /** 火漆纪念章（spec §3.2 投放件 `ui_memorial_seal` @1x `62×80`）。 */
-  cardSeal: { w: 62, h: 80, insetRight: 14, insetBottom: 10, fallbackRadius: 30 },
-  /** 墙格内缩（`[WXG-T-1246]`：已藏格 = 暖亚麻展陈内衬 `padX 8 / padTop 8 / padBottom 42`；未藏格 = 暗胡桃木凹槽）。 */
+  /** 火漆纪念章（投放件 `ui_memorial_seal`）。 */
+  cardSeal: { w: 72, h: 92, insetRight: 12, insetBottom: 10, fallbackRadius: 32 },
+  /** 墙格内缩（`[WXG-T-1446]`：星级排画框外底沿 `starRise = 18`；未藏格内缩凹槽）。 */
   cell: {
     padX: 8,
     padBottom: 42,
     padTop: 8,
     /** 展陈内衬圆角。 */
     matRadius: 8,
-    /** 星级行中线（自格底缘上让）。 */
-    starRise: 27,
+    /** 星级行中线（自格底缘上让，落在木框外部下方）。 */
+    starRise: 18,
     /** 未藏凹槽圆角 / 内缩柔描边槽内缩 / 描边宽。 */
     emptyRadius: 10,
     emptyInset: 10,

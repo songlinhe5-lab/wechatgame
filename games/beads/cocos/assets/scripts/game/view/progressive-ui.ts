@@ -196,17 +196,22 @@ export function drawApprenticeStudyLeg(
     const cx = dc.x + dc.w / 2;
     const rank = study.rank >= 0 && study.rank <= 4 ? study.rank : 0;
     const title = APPRENTICE_RANK_TITLES[rank]!;
-    // 顶栏凹槽条（与印章册汇总条同几何）。
+    // 顶栏凹槽条（与印章册汇总条同几何；优先走 `stampCardLocked9s` 位图）。
     const barX = frameX(geo, dc.x + 24);
     const barW = frameLen(geo, dc.w - 48);
     const barH = frameLen(geo, 44);
     const barY = frameY(geo, top - 76 - 44);
-    builder.rect(barX, barY, barW, barH, {
-        fill: WALNUT_INSET,
-        stroke: WALNUT_BORDER,
-        lineWidth: frameLen(geo, 1.5),
-        radius: frameLen(geo, 20),
-    });
+    const cardSlice = nineSliceFx(28, 28);
+    if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.stampCardLocked9s)) {
+        builder.blit(DIALOG_CONTENT_TEXTURES.stampCardLocked9s, barX, barY, barW, barH, { fx: cardSlice });
+    } else {
+        builder.rect(barX, barY, barW, barH, {
+            fill: WALNUT_INSET,
+            stroke: WALNUT_BORDER,
+            lineWidth: frameLen(geo, 1.5),
+            radius: frameLen(geo, 20),
+        });
+    }
     builder.text(frameX(geo, dc.x + 48), frameY(geo, top - 98), '工坊研习', {
         fill: CREAM_SUB,
         font: frameFont(geo, UI_FONT.labelBold),
@@ -229,16 +234,15 @@ export function drawApprenticeStudyLeg(
         baseline: 'middle',
         shadow: STUDY_SHADOW,
     });
-    // `[WXG-T-1445 · 版式 D]` 5 阶学徒进阶木牌墙（消除原 65% 空木板，匹配 G02 印章册质感）。
+    // `[WXG-T-1446 · 版式 D]` 5 阶学徒进阶木牌墙（匹配 G02 印章册质感；锁位图外圈只描边防遮挡）。
     const perks = study.unlockedPerks;
     const rankGoals = ['通关 L01 解锁', '通关 L03 解锁', '通关 L05 或 12★', '通关 L07 或 18★', '通关 L09 或 24★'];
     const rankDescs = ['基础提示陪伴', '残局提示延长至 6 颗', '智能定位冷却缩短', '高亮引导自动响应', '手艺印章册开启'];
     const startY = top - 208;
-    const step = 92;
+    const step = 90;
     const cardX = frameX(geo, dc.x + 20);
     const cardW = frameLen(geo, dc.w - 40);
-    const cardH = frameLen(geo, 78);
-    const cardSlice = nineSliceFx(28, 28);
+    const cardH = frameLen(geo, 74);
     for (let i = 0; i < 5; i += 1) {
         const cy = startY - i * step;
         const cardY = frameY(geo, cy) - cardH / 2;
@@ -265,8 +269,9 @@ export function drawApprenticeStudyLeg(
                 builder.circle(iconCx, iconCy, frameLen(geo, 18), { fill: GOLD_ACCENT });
             }
         } else if (menuBitmapReady(MENU_TEXTURES.lock)) {
-            const lw = frameLen(geo, 26);
-            const lh = frameLen(geo, 29);
+            builder.circle(iconCx, iconCy, frameLen(geo, 22), { stroke: WALNUT_BORDER, lineWidth: frameLen(geo, 2) });
+            const lw = frameLen(geo, 24);
+            const lh = frameLen(geo, 27);
             builder.blit(MENU_TEXTURES.lock, iconCx - lw / 2, iconCy - lh / 2, lw, lh);
         } else {
             builder.circle(iconCx, iconCy, frameLen(geo, 14), { stroke: WALNUT_BORDER, lineWidth: frameLen(geo, 2) });

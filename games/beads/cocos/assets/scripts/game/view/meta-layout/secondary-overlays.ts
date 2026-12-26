@@ -298,7 +298,7 @@ export function posterPreviewLayout(): MetaLayout {
     const btnW = 240;
     const btnH = 88;
     const gap = 36;
-    const y = 176;
+    const y = 144;
     const startX = (DESIGN_W - (btnW * 2 + gap)) / 2;
     return {
         buttons: [

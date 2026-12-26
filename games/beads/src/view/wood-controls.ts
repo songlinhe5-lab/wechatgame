@@ -38,6 +38,7 @@ function drawWoodTabSide(
     if (active) {
         builder.rect(x, y, w, h, {
             fill: WOOD_CONTROL_INK.amberTabTop,
+            lineWidth: frameLen(geo, 2.5),
             radius,
         });
         builder.rect(x, y, w, h / 2, { fill: WOOD_CONTROL_INK.amberTabBot, radius });
@@ -47,20 +48,19 @@ function drawWoodTabSide(
             radius,
         });
     } else {
-        // `[WXG-T-1445 · 版式 D]` 未选中页签改为暗胡桃木凹槽底（与木牌底板统一，告别刺眼纯白块）。
         builder.rect(x, y, w, h, {
-            fill: WOOD_CONTROL_INK.walnutInset,
-            stroke: WOOD_CONTROL_INK.walnutInsetBorder,
-            lineWidth: frameLen(geo, 1.5),
+            fill: WOOD_CONTROL_INK.cancelBg,
+            stroke: WOOD_CONTROL_INK.cancelStroke,
+            lineWidth: frameLen(geo, 2),
             radius,
         });
     }
     builder.text(x + w / 2, y + h / 2, label, {
-        fill: active ? WOOD_CONTENT_TEXT : WOOD_CONTROL_INK.warmCreamSub,
+        fill: active ? WOOD_CONTENT_TEXT : WOOD_CONTROL_INK.cancelText,
         font: frameFont(geo, UI_FONT.button),
         align: 'center',
         baseline: 'middle',
-        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -1, blur: 2 },
+        shadow: active ? { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 } : undefined,
     });
 }
 

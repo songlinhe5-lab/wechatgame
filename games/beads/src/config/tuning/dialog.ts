@@ -494,4 +494,9 @@ export const DIALOG_CONTENT_TEXTURES = Object.freeze({
   stampCardUnlocked9s: 'bitmap__ui_stamp_card_unlocked_9s',
   stampCardLocked9s: 'bitmap__ui_stamp_card_locked_9s',
   stampSealUnlocked: 'bitmap__ui_stamp_seal_unlocked',
+  // ── [WXG-T-1446 · 版式 D 终稿还原] 纪念卡胶囊与证书框 4 件（母版 `final/assets/detail/`，待编辑器签发 `.meta`）。
+  galleryPillActive9s: 'bitmap__ui_gallery_pill_active_9s',
+  galleryPillOwned9s: 'bitmap__ui_gallery_pill_owned_9s',
+  galleryPillDark9s: 'bitmap__ui_gallery_pill_dark_9s',
+  galleryCertPanel9s: 'bitmap__ui_gallery_cert_panel_9s',
 } as const);
