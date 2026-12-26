@@ -34,7 +34,7 @@ import { drawBeadFace } from './menu-signage';
 import { menuBitmapReady } from './bitmap-ready';
 import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame';
 import { STAR_LABELS, isPressed } from './meta-widgets';
-import { drawShopCat, drawWoodContentFrame, TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT } from './wood-controls';
+import { drawShopCat, drawWoodContentFrame, estimateLabelWidth, TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT } from './wood-controls';
 import { UI_FONT } from './ui-theme';
 import { drawApprenticeStudyLeg, drawL09StampsTransitionBubble } from './progressive-ui';
 export const GALLERY_TITLE = '拼豆展厅';
@@ -70,7 +70,9 @@ const STAR_ICON_H = 22.5;
 const STAR_ICON_GAP = 4;
 const COMPACT_ARROW_VIS = 54;
 
-/** 展厅圆角方形木翻页钮（对齐最新定稿 G01/G02：禁用态暖棕木可见，可用态象牙白木）。 */
+const _chevPts = new Float32Array(12);
+
+/** 展厅圆角方形木翻页钮（对齐最新定稿 G01/G02：禁用态暖棕木可见，可用态象牙白木，几何箭头零字体偏移）。 */
 function drawGallerySquareArrow(
   builder: RenderModelBuilder,
   cx: number,
@@ -85,6 +87,7 @@ function drawGallerySquareArrow(
   const size = frameLen(geo, COMPACT_ARROW_VIS);
   const x = cx - size / 2;
   const y = cy - size / 2 + dy;
+  const acy = cy + dy;
   const r = frameLen(geo, 12);
   builder.rect(x, y - frameLen(geo, 2.5), size, size, { fill: SQ_BTN_SHADOW, radius: r });
   builder.rect(x, y, size, size, {
@@ -98,12 +101,20 @@ function drawGallerySquareArrow(
     fill: enabled ? WOOD_CONTROL_INK.cancelTop : SQ_BTN_DIS_INNER,
     radius: Math.max(0, r - inset),
   });
-  builder.text(cx, cy + dy + frameLen(geo, 1), dir === 'left' ? '‹' : '›', {
+  // 6 顶点粗折线箭头（几何严格居中于 (cx, acy)，消除 Unicode `‹/›` 基线偏低问题）。
+  const h = frameLen(geo, 10.5);
+  const w = frameLen(geo, 7);
+  const t = frameLen(geo, 4.2);
+  const s = dir === 'left' ? -1 : 1;
+  _chevPts[0] = cx + s * (-w * 0.65);     _chevPts[1] = acy + h;
+  _chevPts[2] = cx + s * (w * 0.85);      _chevPts[3] = acy;
+  _chevPts[4] = cx + s * (-w * 0.65);     _chevPts[5] = acy - h;
+  _chevPts[6] = cx + s * (-w * 0.65 - t); _chevPts[7] = acy - h;
+  _chevPts[8] = cx + s * (w * 0.85 - t);  _chevPts[9] = acy;
+  _chevPts[10] = cx + s * (-w * 0.65 - t); _chevPts[11] = acy + h;
+  builder.polygon(_chevPts, {
     fill: enabled ? WOOD_CONTROL_INK.cancelText : SQ_ARROW_DIS_INK,
-    font: frameFont(geo, UI_FONT.panelTitle),
-    align: 'center',
-    baseline: 'middle',
-  });
+  }, 12);
 }
 
 /** `[WXG-T-1446]` 展厅专属圆角木牌双页签（对齐最新定稿 G01/G02）：激活态浅橡木金底 + 深棕字，未激活态暗胡桃木底 + 奶油字。 */
@@ -338,47 +349,52 @@ function drawGalleryWallLeg(builder: RenderModelBuilder, content: DialogBox, geo
   const c = g.cell;
   const cx = content.x + content.w / 2;
   const top = content.y + content.h;
-  // [WXG-T-1446] 顶栏单层暗胡桃木内凹长条（去掉双层嵌套盒；优先走 `stampCardLocked9s` 真实木纹）。
+  // [WXG-T-1446] 顶栏简洁暗胡桃木横条 + 中央内凹铭牌（去四角铆钉避免贴撞 `< / >` 钮，对齐定稿 G01）。
   const bar = g.band.topBar;
   const barH = frameLen(geo, bar.h);
+  const barW = frameLen(geo, bar.w);
   const headerH = barH + frameLen(geo, 8);
   const headerY = top - frameLen(geo, bar.topDown + tabOffset) - barH - frameLen(geo, 4);
   const headerR = frameLen(geo, 16);
-  if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.stampCardLocked9s)) {
-    builder.blit(DIALOG_CONTENT_TEXTURES.stampCardLocked9s, content.x, headerY, content.w, headerH, { fx: STAMP_CARD_SLICE });
-  } else {
-    builder.rect(content.x, headerY, content.w, headerH, {
-      fill: WALNUT_INSET,
-      radius: headerR,
-    });
-  }
   builder.rect(content.x, headerY, content.w, headerH, {
+    fill: WOOD_CONTROL_INK.contentBg,
     stroke: WALNUT_INSET_BORDER,
     lineWidth: frameLen(geo, 1.5),
     radius: headerR,
   });
+  const panelY = top - frameLen(geo, bar.topDown + tabOffset) - barH;
+  builder.rect(cx - barW / 2, panelY, barW, barH, {
+    fill: WALNUT_INSET,
+    stroke: WALNUT_INSET_BORDER,
+    lineWidth: frameLen(geo, 1.5),
+    radius: frameLen(geo, bar.radius),
+  });
   const statCy = top - frameLen(geo, bar.statCyDown + tabOffset);
+  const leftStat = `收藏 ${data.galleryTotalCleared ?? 0}/${data.galleryTotalLevels ?? 0}`;
+  const rightStat = `${data.galleryTotalStars ?? 0}/${data.galleryMaxStars ?? 0}`;
+  const statFont = frameFont(geo, UI_FONT.labelBold);
   if (menuBitmapReady(LEVEL_DETAIL_TEXTURES.starFilled)) {
     const sw = frameLen(geo, 22);
     const sh = frameLen(geo, 21);
-    const starX = cx + frameLen(geo, 6);
-    builder.text(starX - frameLen(geo, 12), statCy,
-      `收藏 ${data.galleryTotalCleared ?? 0}/${data.galleryTotalLevels ?? 0}`, {
-        fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.labelBold), align: 'right', baseline: 'middle',
-        shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
-      });
-    builder.blit(LEVEL_DETAIL_TEXTURES.starFilled, starX - sw / 2, statCy - sh / 2, sw, sh);
-    builder.text(starX + sw / 2 + frameLen(geo, 8), statCy,
-      `${data.galleryTotalStars ?? 0}/${data.galleryMaxStars ?? 0}`, {
-        fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.labelBold), align: 'left', baseline: 'middle',
-        shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
-      });
+    const gap = frameLen(geo, 9);
+    const lw = estimateLabelWidth(leftStat, statFont);
+    const rw = estimateLabelWidth(rightStat, statFont);
+    const totalW = lw + gap + sw + gap + rw;
+    const startX = cx - totalW / 2;
+    builder.text(startX, statCy, leftStat, {
+      fill: WOOD_CONTENT_TEXT, font: statFont, align: 'left', baseline: 'middle',
+      shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
+    });
+    builder.blit(LEVEL_DETAIL_TEXTURES.starFilled, startX + lw + gap, statCy - sh / 2, sw, sh);
+    builder.text(startX + lw + gap + sw + gap, statCy, rightStat, {
+      fill: WOOD_CONTENT_TEXT, font: statFont, align: 'left', baseline: 'middle',
+      shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
+    });
   } else {
-    builder.text(cx, statCy,
-      `收藏 ${data.galleryTotalCleared ?? 0}/${data.galleryTotalLevels ?? 0}  ★ ${data.galleryTotalStars ?? 0}/${data.galleryMaxStars ?? 0}`, {
-        fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.labelBold), align: 'center', baseline: 'middle',
-        shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
-      });
+    builder.text(cx, statCy, `${leftStat}  ★ ${rightStat}`, {
+      fill: WOOD_CONTENT_TEXT, font: statFont, align: 'center', baseline: 'middle',
+      shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
+    });
   }
   // T-Fix-01：当前大关标题行同时渲染章内收藏比；[WXG-T-1246] 改 `goldAccent` 高对比。
   builder.text(cx, top - frameLen(geo, bar.arcCyDown + tabOffset),
