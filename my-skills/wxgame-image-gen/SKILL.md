@@ -104,18 +104,24 @@ python3 games/beads/design/ai-workflows/inpaint-add.py <tag> <seed_x> <seed_y> <
 
 ### 模型分工与选型路由
 
-| 模型 | 定位与核心特点 | 适用场景（对应小游戏需求） | 底部张数 |
-|---|---|---|---|
-| **GPT Image 2.6 Flare**（极速探索版） | 低延迟高吞吐（数秒~十几秒出图）；保留优秀多层级英文与基础中文排版渲染；简化复杂光影/微纹理推理，输出干净视觉结构 | ① **早期脑暴与方案发散**（验证构图/配色/版式）；② **带文字的草图/线框可视化**（手绘草图或批注原型转带文案视觉稿/信息图） | `Images: 4` 或 `6` |
-| **Gemini Nano Banana 3**（日常创作与像素级局部精修） | 专为 Step-by-step Editing 打造，**改图不重画**（局部修改保持其余 **98%+** 区域纹丝不动）；**原生支持透明背景**、**精准 Hex 色码/字体控制**、**图层拆解**（前景/背景/文字分离）与**矢量输出（PNG/SVG）** | ① **UI/游戏素材局部微调**（圈选按钮/图标/局部材质换色、替换、去背，不破坏周围对齐结构）；② **多尺寸延展与品牌规范落地**（严格按 `palette.ts` Hex 色值生成透明底贴纸/图标 PNG/SVG，或延展多比例 Banner） | `Images: 1` 或 `2` |
-| **GPT Image 2.6 Sunburst**（深度推理与高定终稿版） | 更多前置推理（More thinking）与计算预算，耗时最长；最高细节密度、物理光影质感（微纹理/复杂反射/体积光）、**密集简体中文笔画稳定性**；多轮编辑中主体/包装/人物一致性锁定最强 | ① **最终交付级主视觉（Hero Image）**（高精细度插画、游戏立绘、写实渲染）；② **复杂中文排版与严苛质感**（密集简体中文文案，木纹/金属/玻璃折射等逼真物理材质） | `Images: 1` |
+| 模型（前端显示名） | MCP `generate_image` 实参 | 定位与核心特点 | 适用场景（对应小游戏需求） | 前端底部张数 |
+|---|---|---|---|---|
+| **GPT Image 2.6 Flare**（极速探索版） | `gpt-image-2.5-flare`（**默认**） | 低延迟高吞吐（数秒~十几秒出图）；保留优秀多层级英文与基础中文排版渲染；简化复杂光影/微纹理推理，输出干净视觉结构 | ① **早期脑暴与方案发散**（验证构图/配色/版式）；② **带文字的草图/线框可视化**（手绘草图或批注原型转带文案视觉稿/信息图） | `Images: 4` 或 `6` |
+| **Gemini Nano Banana 3**（日常创作与像素级局部精修） | `gemini-3.1-flash-image`（另暴露轻量档 `gemini-3.1-flash-lite-image`） | 前端专为 Step-by-step Editing 打造，**改图不重画**（局部修改保持其余 **98%+** 区域纹丝不动）；前端原生支持透明背景、精准 Hex 色码/字体控制、图层拆解与矢量输出（PNG/SVG） | ① **UI/游戏素材局部微调**（圈选按钮/图标/局部材质换色、替换、去背，不破坏周围对齐结构）；② **多尺寸延展与品牌规范落地**（严格按 `palette.ts` Hex 色值生成透明底贴纸/图标 PNG/SVG，或延展多比例 Banner） | `Images: 1` 或 `2` |
+| **GPT Image 2.6 Sunburst**（深度推理与高定终稿版） | `gpt-image-2.5-sunburst` | 更多前置推理（More thinking）与计算预算，耗时最长；最高细节密度、物理光影质感（微纹理/复杂反射/体积光）、**密集简体中文笔画稳定性**；多轮编辑中主体/包装/人物一致性锁定最强 | ① **最终交付级主视觉（Hero Image）**（高精细度插画、游戏立绘、写实渲染）；② **复杂中文排版与严苛质感**（密集简体中文文案，木纹/金属/玻璃折射等逼真物理材质） | `Images: 1` |
+
+> **Figma 前端画布 vs MCP 工具能力边界（必读）**：
+> - **枚举名不同步**：Figma 前端已显示 `GPT Image 2.6 Flare / Sunburst`，但当前 `figma_figma` MCP `generate_image` 的 enum 仍为 `gpt-image-2.5-flare`、`gpt-image-2.5-sunburst`、`gemini-3.1-flash-image`、`gemini-3.1-flash-lite-image`；**调用 MCP 时严禁传 `2.6`**（会触发参数校验报错）。
+> - **MCP `generate_image` 是精简子集**：仅支持文生图与 `width`/`height` 尺寸引导（`nodeId` 仅原地替换 image fill，**不读原图**），**不支持** `Images: 4/6` 批量出图、局部圈选重绘、参考图或原生透明底/图层拆解。批量抽卡需多次调用；透明底需下载后走本地 floodfill/抠图；需要局部重绘或原生拆层时，优先在 Figma 前端画布操作。
+> - **矢量生图工具 `generate_vector_illustration`**：不暴露 `model` 参数（服务端自动选策略），仅支持 `kind: "icon" | "illustration"`，适合小图标/矢量插画，不用于写实位图。
+> - **Credits 告知义务**：`generate_image` 与 `generate_vector_illustration` 每次调用均消耗 **Figma AI credits**；任一任务成功调用后，**必须在最终回复中告知用户一次消耗了 Figma AI credits**。
 
 ### 三段式实战工作流（Flare → Nano Banana 3 → Sunburst）
 
 > **硬规 · 抽卡必用 Flare，严禁首抽直接上 Sunburst（2026-12-21 用户令）**：
 > - 凡处于**抽卡、选型、多候选对比、首稿探索**阶段，**一律用 `Flare`**（Figma MCP `generate_image` 实参 `gpt-image-2.5-flare`）；哪怕只有 1–2 个候选，只要构图/风格尚未由用户拍板定型，都属抽卡阶段，**⛔ 禁直接上 `Sunburst` 烧额度**。
 > - **只有方向已定型**（用户已选定候选或明确要求「出终稿」），才切 **`Sunburst`**（实参 `gpt-image-2.5-sunburst`，`x1`）做材质与光影终稿渲染；若交接单 `spec.md` 直接写了 `sunburst` 但无定型参考图，执行端仍须先走 `flare` 抽卡。
-> - **Figma MCP `generate_image` 实测枚举对照**（2026-12-21）：`gpt-image-2.5-flare`（抽卡/探索首选）｜`gemini-3.1-flash-image` / `gemini-3.1-flash-lite-image`（局部编辑/轻量对比）｜`gpt-image-2.5-sunburst`（定型终稿 `x1`）。
+> - **Figma MCP `generate_image` 实测枚举对照**（2026-12-26 复核）：`gpt-image-2.5-flare`（默认值，抽卡/探索首选）｜`gemini-3.1-flash-image` / `gemini-3.1-flash-lite-image`（日常出图/轻量对比，对应 Nano Banana 3 线）｜`gpt-image-2.5-sunburst`（定型终稿 `x1`）。
 
 1. **阶段 1 · 概念发散 / 抽卡（`GPT Image 2.6 Flare` / MCP `gpt-image-2.5-flare`，`x4` / `x6`）**
    - 用低成本时间快速试错，验证多种构图、大块面配色与版式方向，挑出最对的 1 张作为基线。
