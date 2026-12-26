@@ -747,8 +747,8 @@ function drawCardContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
   const subtitle = level?.name !== undefined
     ? `${data.galleryCardChapterTitle ?? ''} · ${level.name} #${seq}`
     : `${data.galleryCardChapterTitle ?? ''} · #${seq}`;
-  // `[WXG-T-1443 · 版式 D]` 统一深棕胶囊副标题铭牌。
-  const pillH = frameLen(geo, 36);
+  // `[WXG-T-1446 · 版式 D]` 统一深棕胶囊副标题铭牌（高 34 完整落于内容带顶内，距下方画框光晕留足 10px）。
+  const pillH = frameLen(geo, 34);
   const pillW = frameLen(geo, Math.max(210, Math.min(content.w - 32, subtitle.length * 20 + 52)));
   const pillCy = top - frameLen(geo, g.cardBand.subtitleCyDown);
   builder.rect(cx - pillW / 2, pillCy - pillH / 2, pillW, pillH, {
