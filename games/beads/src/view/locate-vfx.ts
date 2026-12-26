@@ -39,7 +39,7 @@ export const HINT_EFFECT_FLAGS = {
     /** 8. E5 单色齐备末珠 1.4× 柔光扩环 */
     colorCompleteRing: false,
     /** 9. 闲置提示蓝环（盘面错位珠 / 空格 / 托盘组首槽 3 处） */
-    idleHintRing: false,
+    idleHintRing: true,
     /** 10. 托盘持色挡路圆虚线框（盘面异色占目标格） */
     trayBlockCueRing: false,
     /** 11. 选中色可落空格目标环（tray 选中色提示盘面空位） */
