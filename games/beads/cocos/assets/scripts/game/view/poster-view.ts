@@ -355,30 +355,29 @@ export function drawPosterPreviewPage(
     }
   }
 
-  // 4. 顶部钉牌品牌头（`千面拼豆` + `手作拼豆工坊 · 完成纪念海报`）
+  // 4. 顶部浅橡木钉牌品牌头（对齐最新定稿 G04：`stampCardUnlocked9s` + 深棕标题字）
   const headerW = 468;
   const headerH = 98;
   const headerX = cx - headerW / 2;
   const headerY = pTop - 32 - headerH;
-  if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.stampCardLocked9s)) {
-    builder.blit(DIALOG_CONTENT_TEXTURES.stampCardLocked9s, headerX, headerY, headerW, headerH, { fx: POSTER_SLICE });
+  if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.stampCardUnlocked9s)) {
+    builder.blit(DIALOG_CONTENT_TEXTURES.stampCardUnlocked9s, headerX, headerY, headerW, headerH, { fx: POSTER_SLICE });
+  } else {
+    builder.rect(headerX, headerY, headerW, headerH, { fill: WOOD_CONTROL_INK.linenBg, radius: 16 });
   }
   builder.rect(headerX, headerY, headerW, headerH, {
     stroke: GOLD_HAIRLINE,
     lineWidth: 1.5,
     radius: 16,
   });
-  drawRivet(builder, headerX + 18, headerY + headerH - 18);
-  drawRivet(builder, headerX + headerW - 18, headerY + headerH - 18);
   builder.text(cx, headerY + 62, POSTER_BRAND_TITLE, {
-    fill: WOOD_CONTROL_INK.goldAccent,
+    fill: WOOD_CONTROL_INK.cancelText,
     font: UI_FONT.plateTitle,
     align: 'center',
     baseline: 'middle',
-    shadow,
   });
   builder.text(cx, headerY + 26, '手作拼豆工坊 · 完成纪念海报', {
-    fill: WOOD_CONTROL_INK.warmCreamSub,
+    fill: WOOD_CONTROL_INK.linenText,
     font: UI_FONT.cell,
     align: 'center',
     baseline: 'middle',
@@ -470,18 +469,18 @@ export function drawPosterPreviewPage(
     shadow,
   });
 
-  // 7. 3 张黄铜边框深胡桃木战绩卡
+  // 7. 3 张黄铜边框深胡桃木战绩卡（对齐最新定稿 G04：数值在上、说明在下）
   const first = data.galleryCardFirstClear;
   const hasValidFirst = first !== undefined && Number.isFinite(first.elapsedMs) && first.elapsedMs > 0;
   const statGap = 16;
   const statW = (posterW - 88 - statGap * 2) / 3;
   const statH = 82;
   const statY = ribbonY - 22 - statH;
-  const statLabels = ['首通时长', '颜色数', '用豆与难度'] as const;
+  const statLabels = ['首通用时', '亲手熨烫', '本关配色'] as const;
   const statValues = [
     hasValidFirst ? formatDurationMmSs(first.elapsedMs) : '早期通关',
-    `${data.galleryCardColorCount ?? 0} 色`,
-    `${data.galleryCardBeadCount ?? 0}豆 · ${data.galleryCardTierLabel ?? ''}`,
+    `${data.galleryCardBeadCount ?? 0}颗`,
+    `${data.galleryCardColorCount ?? 0}色 · ${data.galleryCardTierLabel ?? ''}`,
   ] as const;
   for (let i = 0; i < 3; i += 1) {
     const sx = px + 44 + i * (statW + statGap);
@@ -493,22 +492,22 @@ export function drawPosterPreviewPage(
       lineWidth: 1.5,
       radius: 12,
     });
-    builder.text(sx + statW / 2, statY + 54, statLabels[i]!, {
-      fill: WOOD_CONTROL_INK.warmCreamSub,
-      font: UI_FONT.cell,
-      align: 'center',
-      baseline: 'middle',
-    });
-    builder.text(sx + statW / 2, statY + 26, statValues[i]!, {
+    builder.text(sx + statW / 2, statY + 54, statValues[i]!, {
       fill: WOOD_CONTROL_INK.goldAccent,
       font: UI_FONT.labelBold,
       align: 'center',
       baseline: 'middle',
       shadow,
     });
+    builder.text(sx + statW / 2, statY + 26, statLabels[i]!, {
+      fill: WOOD_CONTROL_INK.warmCreamSub,
+      font: UI_FONT.cell,
+      align: 'center',
+      baseline: 'middle',
+    });
   }
 
-  // 8. 四角钉米白亚麻「本关拼豆配方」卡（4 颗立体空心豆 + 数量 + 4 色比例条）
+  // 8. 四角钉米白亚麻「本关拼豆配方」卡（对齐最新定稿 G04：豆珠左 + ×数量右 横排 + 描边比例条）
   const recipeX = px + 44;
   const recipeW = posterW - 88;
   const recipeH = 148;
@@ -534,24 +533,30 @@ export function drawPosterPreviewPage(
     let total = 0;
     for (let i = 0; i < swatches.length; i += 1) total += swatches[i]!.count;
     const stepX = (recipeW - 64) / swatches.length;
-    const beadCy = recipeY + 74;
+    const beadCy = recipeY + 72;
     for (let i = 0; i < swatches.length; i += 1) {
       const sw = swatches[i]!;
-      const bx = recipeX + 32 + stepX * i + stepX / 2;
+      const cellCx = recipeX + 32 + stepX * i + stepX / 2;
+      const bx = cellCx - 24;
       // 立体空心拼豆（外影 + 珠体 + 中心孔 + 顶部微高光）
-      builder.circle(bx, beadCy - 2, 18, { fill: withAlpha(WOOD_CONTROL_INK.shadowInk, 0.25) });
-      builder.circle(bx, beadCy, 18, { fill: sw.color, stroke: WOOD_CONTROL_INK.linenBorder, lineWidth: 1.5 });
-      builder.circle(bx, beadCy, 6.5, { fill: WOOD_CONTROL_INK.linenBg, stroke: WOOD_CONTROL_INK.linenBorder, lineWidth: 1 });
-      builder.circle(bx - 6, beadCy + 7, 3.2, { fill: withAlpha(WOOD_CONTROL_INK.cancelTop, 0.65) });
-      builder.text(bx, recipeY + 38, `×${sw.count}`, {
+      builder.circle(bx, beadCy - 2, 16, { fill: withAlpha(WOOD_CONTROL_INK.shadowInk, 0.25) });
+      builder.circle(bx, beadCy, 16, { fill: sw.color, stroke: WOOD_CONTROL_INK.linenBorder, lineWidth: 1.5 });
+      builder.circle(bx, beadCy, 6, { fill: WOOD_CONTROL_INK.linenBg, stroke: WOOD_CONTROL_INK.linenBorder, lineWidth: 1 });
+      builder.circle(bx - 5, beadCy + 6, 3, { fill: withAlpha(WOOD_CONTROL_INK.cancelTop, 0.65) });
+      builder.text(bx + 24, beadCy, `×${sw.count}`, {
         fill: WOOD_CONTROL_INK.linenText,
-        font: UI_FONT.cell,
-        align: 'center',
+        font: UI_FONT.labelBold,
+        align: 'left',
         baseline: 'middle',
       });
     }
     const barW = recipeW - 88;
-    const barY = recipeY + 14;
+    const barY = recipeY + 18;
+    builder.rect(recipeX + 44, barY - 2, barW, 14, {
+      stroke: WOOD_CONTROL_INK.linenBorder,
+      lineWidth: 1.5,
+      radius: 6,
+    });
     let curX = recipeX + 44;
     for (let i = 0; i < swatches.length; i += 1) {
       const sw = swatches[i]!;
@@ -561,13 +566,22 @@ export function drawPosterPreviewPage(
     }
   }
 
-  // 9. 底部钉牌标语
-  builder.text(cx, py + 48, '每一颗豆子，都拼出一段好时光', {
-    fill: WOOD_CONTROL_INK.warmCreamSub,
-    font: UI_FONT.label,
+  // 9. 底部浅橡木钉牌标语条（对齐最新定稿 G04）
+  const tagW = posterW - 88;
+  const tagH = 54;
+  const tagX = cx - tagW / 2;
+  const tagY = py + 22;
+  if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.stampCardUnlocked9s)) {
+    builder.blit(DIALOG_CONTENT_TEXTURES.stampCardUnlocked9s, tagX, tagY, tagW, tagH, { fx: POSTER_SLICE });
+  } else {
+    builder.rect(tagX, tagY, tagW, tagH, { fill: WOOD_CONTROL_INK.linenBg, radius: 12 });
+  }
+  builder.rect(tagX, tagY, tagW, tagH, { stroke: GOLD_HAIRLINE, lineWidth: 1, radius: 12 });
+  builder.text(cx, tagY + tagH / 2, '每一颗豆子，都拼出一段好时光', {
+    fill: WOOD_CONTROL_INK.cancelText,
+    font: UI_FONT.labelBold,
     align: 'center',
     baseline: 'middle',
-    shadow,
   });
 
   // 10. 底部操作按钮（返回 / 确认分享）

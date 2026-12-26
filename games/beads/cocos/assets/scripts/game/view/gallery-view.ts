@@ -34,7 +34,7 @@ import { drawBeadFace } from './menu-signage';
 import { menuBitmapReady } from './bitmap-ready';
 import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame';
 import { STAR_LABELS, isPressed } from './meta-widgets';
-import { drawShopCat, drawWoodActionButton, drawWoodContentFrame, TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT } from './wood-controls';
+import { drawShopCat, drawWoodContentFrame, TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT } from './wood-controls';
 import { UI_FONT } from './ui-theme';
 import { drawApprenticeStudyLeg, drawL09StampsTransitionBubble } from './progressive-ui';
 export const GALLERY_TITLE = '拼豆展厅';
@@ -59,20 +59,19 @@ const SEAL_FALLBACK_INNER = withAlpha(WOOD_CONTROL_INK.dangerText, 0.85);
 const FRAME_HALO_OUTER = withAlpha(WOOD_CONTROL_INK.goldAccent, 0.24);
 const FRAME_HALO_INNER = withAlpha(WOOD_CONTROL_INK.amberTabBorder, 0.52);
 const GOLD_DIVIDER_FILL = withAlpha(WOOD_CONTROL_INK.goldAccent, 0.42);
-const CIRCLE_BTN_SHADOW = withAlpha(WOOD_CONTROL_INK.shadowInk, 0.55);
-const CIRCLE_BTN_DIS_FILL = withAlpha(WOOD_CONTROL_INK.linenBorder, 0.62);
-const CIRCLE_BTN_DIS_INNER = withAlpha(WOOD_CONTROL_INK.warmCreamSub, 0.48);
-const CIRCLE_BTN_DIS_STROKE = withAlpha(WOOD_CONTROL_INK.walnutInsetBorder, 0.72);
-const CIRCLE_ARROW_DIS_INK = withAlpha(WOOD_CONTROL_INK.cancelText, 0.45);
-const TAB_DARK_RIM = withAlpha(WOOD_CONTROL_INK.walnutInsetBorder, 0.55);
-const _arrowTriPts = new Float32Array(6);
+const SQ_BTN_SHADOW = withAlpha(WOOD_CONTROL_INK.shadowInk, 0.5);
+const SQ_BTN_DIS_FILL = withAlpha(WOOD_CONTROL_INK.linenBorder, 0.82);
+const SQ_BTN_DIS_INNER = withAlpha(WOOD_CONTROL_INK.linenBg, 0.52);
+const SQ_BTN_DIS_STROKE = withAlpha(WOOD_CONTROL_INK.walnutInsetBorder, 0.85);
+const SQ_ARROW_DIS_INK = withAlpha(WOOD_CONTROL_INK.cancelText, 0.52);
+const TAB_DARK_RIM = withAlpha(WOOD_CONTROL_INK.walnutInsetBorder, 0.65);
 const STAR_ICON_W = 24;
 const STAR_ICON_H = 22.5;
 const STAR_ICON_GAP = 4;
 const COMPACT_ARROW_VIS = 54;
 
-/** 展厅圆形象牙木翻页钮（匹配 DS_G01 顶栏：双态清晰可见、三角箭头居中，不融进暗胡桃木底）。 */
-function drawGalleryCircleArrow(
+/** 展厅圆角方形木翻页钮（对齐最新定稿 G01/G02：禁用态暖棕木可见，可用态象牙白木）。 */
+function drawGallerySquareArrow(
   builder: RenderModelBuilder,
   cx: number,
   cy: number,
@@ -83,35 +82,31 @@ function drawGalleryCircleArrow(
   geo: ModalFrameGeometry,
 ): void {
   const dy = pressed && enabled && reduceMotion !== true ? frameLen(geo, -1.5) : 0;
-  const r = frameLen(geo, COMPACT_ARROW_VIS / 2);
-  const ay = cy + dy;
-  builder.circle(cx, ay - frameLen(geo, 2), r + frameLen(geo, 1), { fill: CIRCLE_BTN_SHADOW });
-  builder.circle(cx, ay, r, {
-    fill: enabled ? WOOD_CONTROL_INK.cancelBot : CIRCLE_BTN_DIS_FILL,
-    stroke: enabled ? WOOD_CONTROL_INK.cancelStroke : CIRCLE_BTN_DIS_STROKE,
+  const size = frameLen(geo, COMPACT_ARROW_VIS);
+  const x = cx - size / 2;
+  const y = cy - size / 2 + dy;
+  const r = frameLen(geo, 12);
+  builder.rect(x, y - frameLen(geo, 2.5), size, size, { fill: SQ_BTN_SHADOW, radius: r });
+  builder.rect(x, y, size, size, {
+    fill: enabled ? WOOD_CONTROL_INK.cancelBot : SQ_BTN_DIS_FILL,
+    stroke: enabled ? WOOD_CONTROL_INK.cancelStroke : SQ_BTN_DIS_STROKE,
     lineWidth: frameLen(geo, 2),
+    radius: r,
   });
-  builder.circle(cx, ay + frameLen(geo, 1), r - frameLen(geo, 3), {
-    fill: enabled ? WOOD_CONTROL_INK.cancelTop : CIRCLE_BTN_DIS_INNER,
+  const inset = frameLen(geo, 3);
+  builder.rect(x + inset, y + inset + frameLen(geo, 1), size - inset * 2, size - inset * 2 - frameLen(geo, 1), {
+    fill: enabled ? WOOD_CONTROL_INK.cancelTop : SQ_BTN_DIS_INNER,
+    radius: Math.max(0, r - inset),
   });
-  const halfH = frameLen(geo, 9);
-  const halfW = frameLen(geo, 7.5);
-  const shift = dir === 'left' ? -frameLen(geo, 1.5) : frameLen(geo, 1.5);
-  if (dir === 'left') {
-    _arrowTriPts[0] = cx + shift - halfW; _arrowTriPts[1] = ay;
-    _arrowTriPts[2] = cx + shift + halfW; _arrowTriPts[3] = ay + halfH;
-    _arrowTriPts[4] = cx + shift + halfW; _arrowTriPts[5] = ay - halfH;
-  } else {
-    _arrowTriPts[0] = cx + shift + halfW; _arrowTriPts[1] = ay;
-    _arrowTriPts[2] = cx + shift - halfW; _arrowTriPts[3] = ay + halfH;
-    _arrowTriPts[4] = cx + shift - halfW; _arrowTriPts[5] = ay - halfH;
-  }
-  builder.polygon(_arrowTriPts, {
-    fill: enabled ? WOOD_CONTROL_INK.cancelText : CIRCLE_ARROW_DIS_INK,
-  }, 6);
+  builder.text(cx, cy + dy + frameLen(geo, 1), dir === 'left' ? '‹' : '›', {
+    fill: enabled ? WOOD_CONTROL_INK.cancelText : SQ_ARROW_DIS_INK,
+    font: frameFont(geo, UI_FONT.panelTitle),
+    align: 'center',
+    baseline: 'middle',
+  });
 }
 
-/** `[WXG-T-1446]` 展厅专属双页签（复刻 DS_G01）：激活态琥珀金木质胶囊 + 亮奶油白字，未激活态暗胡桃木胶囊 + 柔和奶油字。 */
+/** `[WXG-T-1446]` 展厅专属圆角木牌双页签（对齐最新定稿 G01/G02）：激活态浅橡木金底 + 深棕字，未激活态暗胡桃木底 + 奶油字。 */
 function drawGalleryDualTabs(
   builder: RenderModelBuilder,
   left: Box,
@@ -123,6 +118,7 @@ function drawGalleryDualTabs(
   reduceMotion: boolean | undefined,
   geo: ModalFrameGeometry,
 ): void {
+  const radius = frameLen(geo, 12);
   for (let sideIdx = 0; sideIdx < 2; sideIdx += 1) {
     const isLeft = sideIdx === 0;
     const box = isLeft ? left : right;
@@ -133,17 +129,16 @@ function drawGalleryDualTabs(
     const y = frameY(geo, box.y) + dy;
     const w = frameLen(geo, box.w);
     const h = frameLen(geo, box.h);
-    const radius = h / 2;
     if (isActive) {
       // 外层暖金柔和光晕（只描边，避免 Cocos 同容器遮盖位图）。
-      const glow = frameLen(geo, 3);
+      const glow = frameLen(geo, 2.5);
       builder.rect(x - glow, y - glow, w + glow * 2, h + glow * 2, {
         stroke: FRAME_HALO_OUTER,
-        lineWidth: frameLen(geo, 4),
+        lineWidth: frameLen(geo, 3.5),
         radius: radius + glow,
       });
-      if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.galleryPillActive9s)) {
-        builder.blit(DIALOG_CONTENT_TEXTURES.galleryPillActive9s, x, y, w, h, { fx: PILL_SLICE });
+      if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.stampCardUnlocked9s)) {
+        builder.blit(DIALOG_CONTENT_TEXTURES.stampCardUnlocked9s, x, y, w, h, { fx: STAMP_CARD_SLICE });
       } else {
         builder.rect(x, y, w, h, {
           fill: WOOD_CONTROL_INK.amberTabTop,
@@ -152,19 +147,18 @@ function drawGalleryDualTabs(
       }
       builder.rect(x, y, w, h, {
         stroke: WOOD_CONTROL_INK.amberTabBorder,
-        lineWidth: frameLen(geo, 2.5),
+        lineWidth: frameLen(geo, 2),
         radius,
       });
       builder.text(x + w / 2, y + h / 2, isLeft ? leftLabel : rightLabel, {
-        fill: WOOD_CONTENT_TEXT,
+        fill: WOOD_CONTROL_INK.cancelText,
         font: frameFont(geo, UI_FONT.panelButton),
         align: 'center',
         baseline: 'middle',
-        shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 3 },
       });
     } else {
-      if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.galleryPillDark9s)) {
-        builder.blit(DIALOG_CONTENT_TEXTURES.galleryPillDark9s, x, y, w, h, { fx: PILL_SLICE });
+      if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.stampCardLocked9s)) {
+        builder.blit(DIALOG_CONTENT_TEXTURES.stampCardLocked9s, x, y, w, h, { fx: STAMP_CARD_SLICE });
       } else {
         builder.rect(x, y, w, h, {
           fill: WALNUT_INSET,
@@ -419,8 +413,8 @@ function drawGalleryWallLeg(builder: RenderModelBuilder, content: DialogBox, geo
     if (button.id === 'gallery-prev-arc' || button.id === 'gallery-next-arc') {
       const prev = button.id === 'gallery-prev-arc';
       const disabled = prev ? (data.galleryArcIndex ?? 0) <= 0 : (data.galleryArcIndex ?? 0) >= (data.galleryArcCount ?? 1) - 1;
-      // 热区保持 88×88；视觉上居中绘制圆形象牙木翻页钮（禁用态依然清晰可见，不融入暗底）。
-      drawGalleryCircleArrow(builder, x + w / 2, y + h / 2, prev ? 'left' : 'right', !disabled,
+      // 热区保持 88×88；视觉上居中绘制圆角方形木翻页钮（对齐最新定稿 G01）。
+      drawGallerySquareArrow(builder, x + w / 2, y + h / 2, prev ? 'left' : 'right', !disabled,
         isPressed(data, button.id), data.reduceMotion, geo);
       continue;
     }
@@ -679,20 +673,13 @@ function drawStampsLeg(builder: RenderModelBuilder, geo: ModalFrameGeometry): vo
       }
     }
     if (pagerPrev !== undefined && pagerNext !== undefined) {
-      // `[WXG-T-1446]` 保持 88×88 热区；视觉上居中绘制精致 58×58 木质分页钮，贴合 DS_G02 比例。
-      const vis = frameLen(geo, COMPACT_ARROW_VIS);
-      const prevPx = frameX(geo, pagerPrev.box.x);
-      const prevPy = frameY(geo, pagerPrev.box.y);
-      const prevW = frameLen(geo, pagerPrev.box.w);
-      const prevH = frameLen(geo, pagerPrev.box.h);
-      drawWoodActionButton(builder, prevPx + (prevW - vis) / 2, prevPy + (prevH - vis) / 2, vis, vis, '‹',
-        frameFont(geo, UI_FONT.panelTitle), 'cancel', page > 0, pressedPager === 'prev', data.reduceMotion);
-      const nextPx = frameX(geo, pagerNext.box.x);
-      const nextPy = frameY(geo, pagerNext.box.y);
-      const nextW = frameLen(geo, pagerNext.box.w);
-      const nextH = frameLen(geo, pagerNext.box.h);
-      drawWoodActionButton(builder, nextPx + (nextW - vis) / 2, nextPy + (nextH - vis) / 2, vis, vis, '›',
-        frameFont(geo, UI_FONT.panelTitle), 'cancel', page < totalPages - 1, pressedPager === 'next', data.reduceMotion);
+      // `[WXG-T-1446]` 保持 88×88 热区；视觉上居中绘制圆角方形木分页钮，贴合最新定稿 G02 `‹ 1 / 2 ›`。
+      const prevPx = frameX(geo, pagerPrev.box.x + pagerPrev.box.w / 2);
+      const prevPy = frameY(geo, pagerPrev.box.y + pagerPrev.box.h / 2);
+      drawGallerySquareArrow(builder, prevPx, prevPy, 'left', page > 0, pressedPager === 'prev', data.reduceMotion, geo);
+      const nextPx = frameX(geo, pagerNext.box.x + pagerNext.box.w / 2);
+      const nextPy = frameY(geo, pagerNext.box.y + pagerNext.box.h / 2);
+      drawGallerySquareArrow(builder, nextPx, nextPy, 'right', page < totalPages - 1, pressedPager === 'next', data.reduceMotion, geo);
       builder.text(
         frameX(geo, (pagerPrev.box.x + pagerPrev.box.w + pagerNext.box.x) / 2),
         frameY(geo, pagerPrev.box.y + pagerPrev.box.h / 2),
