@@ -124,6 +124,7 @@ function pickPass(
       let bestRow = -1;
       let bestCol = -1;
       let bestColor = 0;
+      let bestHasHole = false;
       let bestFits = false;
       let bestCount = 0;
       for (let row = 0; row < grid.rows; row++) {
@@ -135,8 +136,9 @@ function pickPass(
           if (cell.colorIdx < 1 || cell.colorIdx > 30) continue;
           // 自落位候选（[WXG-T-1318]，`onboarding.ts` Step 0 同判据）：珠色已有同色洞，
           // 或存在双色交换对（对方错位珠珠色 = 本格底色，且对方格底色 = 本珠珠色）。
+          const hasHole = (emptyMask & (1 << bead)) !== 0;
           if (
-            (emptyMask & (1 << bead)) === 0
+            !hasHole
             && (HINT_SWAP_TARGETS[bead]! & (1 << cell.colorIdx)) === 0
           ) continue;
           if ((TIER2_GROUP_SIZE[bead] ?? -1) < 0) {
@@ -144,14 +146,17 @@ function pickPass(
           }
           const count = TIER2_GROUP_SIZE[bead]!;
           const fits = count <= freeCount;
+          // `[2026-12-26]` 优先级：已有同色空洞（直填不占缓冲）> 双色直换；同档再比整组可放进托盘、更小组。
           if (
             bestRow < 0
-            || (fits && !bestFits)
-            || (fits === bestFits && count < bestCount)
+            || (hasHole && !bestHasHole)
+            || (hasHole === bestHasHole && fits && !bestFits)
+            || (hasHole === bestHasHole && fits === bestFits && count < bestCount)
           ) {
             bestRow = row;
             bestCol = col;
             bestColor = bead;
+            bestHasHole = hasHole;
             bestFits = fits;
             bestCount = count;
           }
