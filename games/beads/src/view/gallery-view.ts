@@ -962,25 +962,26 @@ function drawCardContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
       radius: frameLen(geo, 10),
     });
   }
-  // 细金横分隔线（信息行与底汇总行之间，避开右侧火漆章）。
-  builder.rect(infoX + frameLen(geo, 22), infoY + frameLen(geo, 56), infoW - frameLen(geo, 122), frameLen(geo, 1.5), {
+  // 细金横分隔线（与正文左对齐，右端止于大号火漆章左侧 20px）。
+  const textX = infoX + frameLen(geo, info.padX);
+  builder.rect(textX, infoY + frameLen(geo, 62), infoW - frameLen(geo, info.padX + 134), frameLen(geo, 1.5), {
     fill: GOLD_DIVIDER_FILL,
   });
   const first: FirstClearRecord | undefined = data.galleryCardFirstClear;
-  const textX = infoX + frameLen(geo, info.padX);
   // T-Fix-05 ②：`clearedAtMs === 0` ⇒ `formatDateYmd` 为空串，不拼末尾孤立分隔符。
   const firstDate = first ? formatDateYmd(first.clearedAtMs) : '';
   builder.text(textX, infoY + infoH - frameLen(geo, info.firstClearDrop),
     first ? `首通 ${formatDurationMmSs(first.elapsedMs)}${firstDate !== '' ? ` · ${firstDate}` : ''}` : '早期版本通关', {
       fill: GOLD_ACCENT, font: frameFont(geo, UI_FONT.labelBold), align: 'left', baseline: 'middle',
     });
-  drawGalleryStarRow(builder, textX + frameLen(geo, 48), infoY + infoH - frameLen(geo, info.qualityDrop), data.galleryCardBestStars ?? 0, geo, 1.14);
-  builder.text(textX + frameLen(geo, 112), infoY + infoH - frameLen(geo, info.qualityDrop),
+  // 大号三星（`1.55×` ≈ 37×35，居中于 `textX + 62`）+ 右侧对齐 `品质` 读数。
+  drawGalleryStarRow(builder, textX + frameLen(geo, 62), infoY + infoH - frameLen(geo, info.qualityDrop), data.galleryCardBestStars ?? 0, geo, 1.55);
+  builder.text(textX + frameLen(geo, 146), infoY + infoH - frameLen(geo, info.qualityDrop),
     `品质 ${data.galleryCardBestSettle ?? 0}`, {
       fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.labelBold), align: 'left', baseline: 'middle',
     });
   builder.text(textX, infoY + frameLen(geo, info.summaryRise),
-    `${data.galleryCardColorCount ?? 0} 色 · ${data.galleryCardBeadCount ?? 0} 豆 · ${data.galleryCardTierLabel ?? ''}`, {
+    `${data.galleryCardColorCount ?? 0}色 · ${data.galleryCardBeadCount ?? 0}豆 · 难度：${data.galleryCardTierLabel ?? ''}`, {
       fill: WARM_CREAM_SUB, font: frameFont(geo, UI_FONT.label), align: 'left', baseline: 'middle',
     });
   // [WXG-T-1246] 右下角火漆纪念章：位图腿 blit / 缺图腿程序化暖金·深红双环圆章（K-253 双腿，spec §3.3-2）。

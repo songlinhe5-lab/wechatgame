@@ -48,12 +48,12 @@ export const GALLERY_GEO = {
   /** `[WXG-T-1446]` 单行横滑材质胶囊（`192×88` 热区达标 `TOUCH_MIN`，`pitchX = 204` ⇒ `509` 宽可视 2.5 颗）。 */
   cardStyles: { w: 192, h: 88, pitchX: 204, pitchY: 90, visualH: 52, visualRadius: 26 },
   /**
-   * 作品信息框（`496×184`，水平居中）：三行文字基线 = 框顶下 `firstClearDrop` / `qualityDrop`、
-   * 框底上 `summaryRise`（左内缩 `padX`）；右下角火漆纪念章 `72×92`。
+   * 作品信息框（`509×184`，满宽水平居中与材质条/标题齐平）：三行文字基线 = 框顶下 `firstClearDrop` / `qualityDrop`、
+   * 框底上 `summaryRise`（左内缩 `padX`）；右侧垂直居中大号火漆纪念章 `96×124`。
    */
-  cardInfo: { w: 496, h: 184, padX: 24, firstClearDrop: 40, qualityDrop: 92, summaryRise: 36 },
-  /** 火漆纪念章（投放件 `ui_memorial_seal`）。 */
-  cardSeal: { w: 72, h: 92, insetRight: 12, insetBottom: 10, fallbackRadius: 32 },
+  cardInfo: { w: 509, h: 184, padX: 26, firstClearDrop: 38, qualityDrop: 92, summaryRise: 34 },
+  /** 火漆纪念章（投放件 `ui_memorial_seal`；垂直居中于 `cardInfo.h = 184` ⇒ `insetBottom = 30`）。 */
+  cardSeal: { w: 96, h: 124, insetRight: 18, insetBottom: 30, fallbackRadius: 40 },
   /** 墙格内缩（`[WXG-T-1446]`：星级排画框外底沿 `starRise = 18`；未藏格内缩凹槽）。 */
   cell: {
     padX: 8,
