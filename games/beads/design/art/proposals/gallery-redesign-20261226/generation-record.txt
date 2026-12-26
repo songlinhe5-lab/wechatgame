@@ -19,3 +19,11 @@
 - Real wood grain on every card (both unlocked light oak and locked smoked walnut).
 - Flat text title label (not a pill/button).
 - Wide 2x2 material buttons fitting 4 Chinese characters comfortably with graphic padlock icons.
+
+## Sunburst Final Master Renders (2026-12-26)
+- Model: `gpt-image-2.5-sunburst` (x1 each, 4 calls, 0 wasted)
+- Figma Page: `展厅重设计抽卡 · 3版×4页 (Flare)` (`990:71`), Row 5 (`版式 D 终稿 · Sunburst`)
+- `sunburst/DS_G01.png` (`864×1536`): node `992:72` — 作品墙终稿
+- `sunburst/DS_G02.png` (`864×1536`): node `992:73` — 手艺印章册终稿
+- `sunburst/DS_G03.png` (`864×1536`): node `992:74` — 完成纪念卡终稿
+- `sunburst/DS_G04.png` (`864×1536`): node `992:75` — 分享海报终稿

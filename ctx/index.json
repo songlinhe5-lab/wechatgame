@@ -25706,100 +25706,73 @@
     },
     {
       "path": "games/beads/design/art/specs/gallery-redesign-art-spec.md",
-      "tokens": 1639,
-      "lines": 60,
-      "sha256": "39a7bb6cdef702dc23c532265492746af4980a47c1aa0b476592b88dcb9a1954",
+      "tokens": 1012,
+      "lines": 39,
+      "sha256": "34b286c6d56be36674f41a4d0844c699d8f67fa10e2e299b5d9d73342a62d3ea",
       "tier": "normal",
       "sections": [
         {
-          "anchor": "§拼豆展厅对话框重设计 · 美术与资产规格（`WXG-T-1442`）",
+          "anchor": "§拼豆展厅对话框重设计 · 美术与拆件切图规格（`WXG-T-1442` · 版式 D Sunburst 终稿）",
           "level": 1,
           "startLine": 1,
-          "endLine": 61,
-          "tokens": 1615,
-          "summary": "风格方向：暖木工坊博物馆风（1A）",
+          "endLine": 40,
+          "tokens": 979,
+          "summary": "定型版式：版式 D · 现役木牌原生风（沿用平顶直边、四角圆木铆钉、横条钉牌标题、ui_dialog_bg_tall 轮",
           "keywords": [
             "WXG-T-1442",
             "WXG",
-            "拼豆展厅对话",
-            "框重设计",
-            "美术与资产规"
-          ]
-        },
-        {
-          "anchor": "§1 配色与材质规范（延续 `wood-palette.ts` 单源）",
-          "level": 2,
-          "startLine": 7,
-          "endLine": 21,
-          "tokens": 247,
-          "summary": "暖亚麻画芯底 #EFE2C9 裱画内衬、展品背景、高雅博物馆留白",
-          "keywords": [
-            "wood-palette.ts",
-            "wood",
-            "palette",
-            "EFE2C9",
-            "配色与材质规",
-            "延续"
-          ]
-        },
-        {
-          "anchor": "§2 矢量 → 位图替换矩阵（核心原则：能复用零增量，新切图精简高价值）",
-          "level": 2,
-          "startLine": 22,
-          "endLine": 45,
-          "tokens": 789,
-          "summary": "弹窗外木牌壳 drawDialogTemplate('tall') 维持 ui_dialog_bg_tall@2x.pn",
-          "keywords": [
-            "drawDialogTemplate",
-            "tall",
+            "Sunburst",
             "ui_dialog_bg_tall",
-            "矢量",
-            "位图替换矩阵",
-            "核心原则"
+            "拼豆展厅对话",
+            "框重设计"
           ]
         },
         {
-          "anchor": "§3 切图与双宿主接线约束",
+          "anchor": "§1 已复用既有资产清单（Batch 1 已落地 · 0 KB 增量）",
           "level": 2,
-          "startLine": 46,
-          "endLine": 51,
-          "tokens": 162,
-          "summary": "切图统一导出 @2x PNG，量化压缩后落盘 games/beads/design/art/final/assets/g",
+          "startLine": 8,
+          "endLine": 18,
+          "tokens": 190,
+          "summary": "弹窗外木牌壳 LEVEL_DETAIL_TEXTURES.dialogBg (ui_dialog_bg_tall) 已接",
           "keywords": [
+            "Batch",
+            "LEVEL_DETAIL_TEXTURES",
+            "dialogBg",
+            "ui_dialog_bg_tall",
+            "已复用既有资",
+            "产清单"
+          ]
+        },
+        {
+          "anchor": "§2 Sunburst 终稿拆件与新增切图清单（Batch 2 推荐）",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 33,
+          "tokens": 467,
+          "summary": "遵循 尽量减少矢量图、同时控制包体 ≤70KB 增量 原则；全部新增切图均须导出 @2x RGBA PNG 并由 Coc",
+          "keywords": [
+            "Sunburst",
+            "Batch",
+            "RGBA",
             "PNG",
+            "Coc",
+            "终稿拆件与新"
+          ]
+        },
+        {
+          "anchor": "§3 双宿主接线与降级约定",
+          "level": 2,
+          "startLine": 34,
+          "endLine": 40,
+          "tokens": 131,
+          "summary": "正本目录：games/beads/design/art/final/assets/gallery/",
+          "keywords": [
             "games",
             "beads",
             "design",
             "art",
-            "final"
-          ]
-        },
-        {
-          "anchor": "§4 可访问性与降级分级",
-          "level": 2,
-          "startLine": 52,
-          "endLine": 56,
-          "tokens": 141,
-          "summary": "目标等级：Standard（色盲友好：已收藏 vs 未收藏同时以「完整画框+彩色豆画+金星」vs「暗凹槽+文字‘未收藏’",
-          "keywords": [
-            "Standard",
-            "可访问性与降",
-            "级分级"
-          ]
-        },
-        {
-          "anchor": "§5 待用户拍板项",
-          "level": 2,
-          "startLine": 57,
-          "endLine": 61,
-          "tokens": 89,
-          "summary": "1. Figma 三态稿面（G01 作品墙 / G02 手艺印章册 / G03 完成纪念卡）视觉确认后，进入切图导出与 ",
-          "keywords": [
-            "Figma",
-            "G01",
-            "G02",
-            "G03",
-            "待用户拍板项"
+            "final",
+            "assets"
           ]
         }
       ]

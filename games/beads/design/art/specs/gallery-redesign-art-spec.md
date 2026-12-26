@@ -1,60 +1,39 @@
-# 拼豆展厅对话框重设计 · 美术与资产规格（`WXG-T-1442`）
+# 拼豆展厅对话框重设计 · 美术与拆件切图规格（`WXG-T-1442` · 版式 D Sunburst 终稿）
 
-> 风格方向：**暖木工坊博物馆风**（`1A`）
-> 目标：**大幅减少纯矢量 `rect/circle` 绘制**，在微信小游戏主包 ≤4MB 红线下做到「不输甚至高于选关对话框的精致展陈感」。
-> Figma 文件：`PBIK3RbfGlfzFsAnd97ZsP` · 专题页：`拼豆展厅重设计 · 暖木博物馆风 (WXG-T-1442)`
+> 定型版式：**版式 D · 现役木牌原生风**（沿用平顶直边、四角圆木铆钉、横条钉牌标题、`ui_dialog_bg_tall` 轮廓）
+> Figma 文件：`PBIK3RbfGlfzFsAnd97ZsP` · 专题页：`展厅重设计抽卡 · 3版×4页 (Flare)`（pageId `990:71`）
+> Sunburst 终稿节点：`DS_G01` (`992:72`) · `DS_G02` (`992:73`) · `DS_G03` (`992:74`) · `DS_G04` (`992:75`)
+> 留档路径：`games/beads/design/art/proposals/gallery-redesign-20261226/sunburst/`
 
-## 1. 配色与材质规范（延续 `wood-palette.ts` 单源）
+## 1. 已复用既有资产清单（Batch 1 已落地 · 0 KB 增量）
 
-| 语义 | 色值 | 用途 |
+| 用途 | 纹理键 | 现状 |
 |---|---|---|
-| 暖亚麻画芯底 | `#EFE2C9` | 裱画内衬、展品背景、高雅博物馆留白 |
-| 暖亚麻描边 | `#C7AE85` | 画芯内沿细边、纸张层次 |
-| 深胡桃凹槽底 | `#4B2810` | 导览匾额、未收藏凹槽、未选中页签 |
-| 胡桃木描边 | `#8D5B2B` | 凹槽柔边、卡片内分隔线 |
-| 暖琥珀激活底 | `#D98E34` → `#B4691E` | 激活态页签、当前选中材质 pill |
-| 暖金高亮/描边 | `#F5C759` / `#FFD65A` | 选中边框、章名标题、奖励数值 |
-| 象牙奶油正文字 | `#FDF6E2` | 深木面主文案 |
-| 次级奶油说明字 | `#E6CFA8` | 深木面次级说明 |
-| 阴影深墨 | `#3B1F08` | 深木面文字投影 |
-| 亚麻深墨（可选） | `#5A3416` | 若证书信息牌采用浅亚麻底时使用 |
+| 弹窗外木牌壳 | `LEVEL_DETAIL_TEXTURES.dialogBg` (`ui_dialog_bg_tall`) | **已接线** |
+| 作品墙大木托盘 | `LEVEL_SELECT_TEXTURES.tray` (`ui_level_select_tray`) | **已接线**（Batch 1 9-slice） |
+| 实心/空心立体星 | `LEVEL_SELECT_TEXTURES.starFilled` / `starEmpty` | **已接线**（Batch 1） |
+| 图形锁图标 | `MENU_TEXTURES.lock` (`ui_level_select_lock` / 拼豆锁) | **已接线**（Batch 1，印章册 & 2×2 皮肤钮） |
+| 猫爪火漆章 | `DIALOG_CONTENT_TEXTURES.memorialSeal` (`ui_memorial_seal`) | **已接线** |
+| 未拥有材质胶囊 | `MENU_TEXTURES.lockedCapsule9s` | **已接线** |
 
-## 2. 矢量 → 位图替换矩阵（核心原则：能复用零增量，新切图精简高价值）
+## 2. Sunburst 终稿拆件与新增切图清单（Batch 2 推荐）
 
-| 页面 / 控件 | 现状实现（纯矢量） | 重设计方案 | 资产策略 | 预计增量 |
-|---|---|---|---|---|
-| 弹窗外木牌壳 | `drawDialogTemplate('tall')` | 维持 `ui_dialog_bg_tall@2x.png` | **复用** | `0 KB` |
-| 3×3 展墙大背板 | **无**（格直接悬浮在木牌上） | 暖木博物馆托盘背板 | **复用** `ui_level_select_tray@2x.png`（或同源 9-slice） | `0 KB` |
-| 作品墙已收藏画框 | `ui_content_box_9s` + 矢量亚麻矩形 | 双层裱画木框（外木框+暖亚麻画芯+微高光） | **新增 1 张** `ui_gallery_frame_card@2x.png`（9-slice / 单格 `316×380` 量化） | `~22 KB` |
-| 作品墙未收藏槽 | 双层矢量描边 `rect` | 凹槽暗木空框 + 淡虚线画芯占位 | **新增 1 张** `ui_gallery_slot_empty@2x.png` | `~10 KB` |
-| 作品墙星级 | 纯文本 `★ ★ ★` | 立体金色/暗色星位图 | **复用** `ui_level_select_star_filled@2x.png` + `ui_detail_star_empty@2x.png` | `0 KB` |
-| 导览匾额底条 | 矢量 `rect` | 深胡桃木圆角匾额 9-slice | **复用** `ui_tray_inner_9s@2x.png` | `0 KB` |
-| 纪念卡大装裱框 | `ui_content_box_9s` + 矢量亚麻块 | 博物馆厚木装裱大框（`286×286`） | **复用** `ui_gallery_frame_card@2x.png`（9-slice 放大）或专用 1 张 | `0 KB`（共享） |
-| 纪念卡火漆章 | `ui_memorial_seal@2x.png`（已接线） | 维持猫爪火漆章位图 | **复用** | `0 KB` |
-| 纪念卡未拥有材质 pill | `ui_locked_capsule_9s@2x.png` | 维持 | **复用** | `0 KB` |
-| 纪念卡证书信息牌 | `ui_content_box_9s` | 胡桃木/黄铜边证书牌 | **复用** `ui_content_box_9s@2x.png` 或 `ui_tray_inner_9s@2x.png` | `0 KB` |
-| 印章册卡片底 | `ui_content_box_9s` | 同族卡片底纹 | **复用** `ui_level_select_cell_normal@2x.png` 或 `ui_content_box_9s@2x.png` | `0 KB` |
-| 印章册火漆章（已解锁） | 三层矢量 `circle` | 立体暖金深红火漆圆章 | **新增 1 张** `ui_stamp_seal_unlocked@2x.png`（`120×120`） | `~14 KB` |
-| 印章册空章（未解锁） | 单层矢量 `circle` | 暗木凹槽空印章 | **新增 1 张** `ui_stamp_seal_locked@2x.png`（`120×120`） | `~8 KB` |
-| 顶部双页签底板 | 矢量渐变 `rect` | 复用或轻切 9-slice 激活/未选 | **可选 Batch 2**：`ui_gallery_tab_active_9s` / `inactive_9s` | `~16 KB`（可选） |
+> 遵循 **尽量减少矢量图、同时控制包体 ≤70KB 增量** 原则；全部新增切图均须导出 `@2x` RGBA PNG 并由 Cocos Creator 编辑器自动签发 `.meta`（L1 铁律：⛔ 禁手写 `.meta`）。
 
-**包体预算汇总**：
-- **Batch 1（作品墙 + 纪念卡）新增位图**：约 **`32 KB`**（2 张核心新件，其余全部复用选关/详情既有贴图）。
-- **Batch 2（印章册 + 可选页签）新增位图**：约 **`22–38 KB`**。
-- **总计增量**：**`≤ 70 KB`**（远低于 120KB 预算线，对微信主包 4MB 红线影响极小）。
+| # | 切片文件名（`@2x`） | 源归属 | 目标像素 (`@2x`) | 9-slice cap | 预计体积 | 对应渲染位 |
+|---|---|---|---|---|---|---|
+| 1 | `ui_gallery_frame_card@2x.png` | `DS_G01` 已藏画框 | `316×360` | `(32, 32)` | `~20 KB` | G01 已收藏双层橡木框（含亚麻内衬）& G03 大装裱框 |
+| 2 | `ui_gallery_slot_empty@2x.png` | `DS_G01` 未藏凹槽 | `316×360` | `(28, 28)` | `~10 KB` | G01 未收藏暗胡桃木虚线凹槽 |
+| 3 | `ui_stamp_card_unlocked_9s@2x.png` | `DS_G02` 已解锁印章卡 | `256×160` | `(28, 28)` | `~14 KB` | G02 暖橡木横纹+四角铜钉卡底 |
+| 4 | `ui_stamp_card_locked_9s@2x.png` | `DS_G02` 未解锁印章卡 | `256×160` | `(28, 28)` | `~10 KB` | G02 烟熏胡桃木横纹+铜钉卡底 |
+| 5 | `ui_stamp_seal_unlocked@2x.png` | `DS_G02` 红金火漆章 | `124×124` | 无 | `~12 KB` | G02 已解锁印章立体红金火漆章（底图，可复用或叠符号） |
 
-## 3. 切图与双宿主接线约束
+- **Batch 2 预估总增量**：**`~66 KB`**（pal-256 量化后通常可压至 `~42–55 KB`，远低于 120 KB 内部预算）。
+- **G04 分享海报**：运行期由 Canvas2D / `RenderModelBuilder` 合成（动态绘制真实关卡豆画、实际用豆色板统计、首通时间与小程序码），背景复用 `ui_dialog_bg_tall` + `ui_level_select_tray` + `ui_memorial_seal` + 程序化洞洞板圆点纹理，**0 KB 新增主包体积**。
 
-- 切图统一导出 `@2x` PNG，量化压缩后落盘 `games/beads/design/art/final/assets/gallery/`（正本）与 `games/beads/cocos/assets/textures/gallery/`（Cocos 投放），经 `beads-blit-carrier.ts` 与 `dev/harness/main.ts` 双端登记。
-- **L1 铁律**：新增图片入库后，`.meta` 文件必须由 Cocos Creator 编辑器自动签发，⛔ 禁止手写 `.meta`。
-- **降级腿保留**：每个新位图均须通过 `menuBitmapReady(...)` 门控并保留轻量化矢量回退腿，确保无图纯 Node 单测正常通过。
+## 3. 双宿主接线与降级约定
 
-## 4. 可访问性与降级分级
-
-- 目标等级：**Standard**（色盲友好：已收藏 vs 未收藏同时以「完整画框+彩色豆画+金星」vs「暗凹槽+文字‘未收藏’」多重编码；印章已解锁 vs 未解锁同时以「立体红金火漆章+亮金豆数」vs「凹槽灰章+低对比文案」区分）。
-- `reduceMotion` 开启时：保留所有静态高对比视觉与位图，关闭弹窗弹跳缩放与切页位移，改用纯淡入淡出。
-
-## 5. 待用户拍板项
-
-1. Figma 三态稿面（G01 作品墙 / G02 手艺印章册 / G03 完成纪念卡）视觉确认后，进入切图导出与 `WXG-T-1443` 施工。
-2. 纪念卡底部证书信息牌偏好：**深胡桃木框（统一暗调）** vs **浅暖亚麻牌（证书纸质感更强）**。
+- **正本目录**：`games/beads/design/art/final/assets/gallery/`
+- **投放目录**：`games/beads/cocos/assets/textures/gallery/`（需编辑器生成 `.meta`）
+- **注册点**：`beads-blit-carrier.ts`（Cocos）+ `dev/harness/main.ts`（Harness）双端齐平（过 `check:texture-parity`）
+- **降级腿**：每枚新增位图经 `menuBitmapReady(...)` 门控并保留现有轻量化程序化回退腿，确保纯 Node 无图单测全绿。
