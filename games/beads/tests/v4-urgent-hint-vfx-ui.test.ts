@@ -425,7 +425,7 @@ describe('WXG-T-1350 · spec §6-1：盘缘唯一优先级栈与告急两段递�
         expect(Math.max(...haloIdx)).toBeLessThan(Math.min(...beadIdx));
     });
 
-    it('T-Fix-03 放大态绘 U 型红晕框锚 PUZZLE_BAND 三边（α 0.16↔0.34，D1 静态 0.25，无底边）', () => {
+    it('T-Fix-03 放大态绘全屏四边柔光晕（紧贴 0..DESIGN_W × 0..height 边缘，三阶内羽化，α 0.16↔0.34，D1 静态 0.25）', () => {
         const mk = (over: Partial<Snap>): Snap => ({
             ...baseSnap(),
             urgentVisual: true,
@@ -447,22 +447,18 @@ describe('WXG-T-1350 · spec §6-1：盘缘唯一优先级栈与告急两段递�
 
         const m0 = render(base);
         const rects0 = urgentRects(m0);
+        const fullH = DESIGN_H;
         const eps = 1e-6;
-        expect(rects0).toHaveLength(6); // 外羽化 3 + 内实体 3
+        expect(rects0).toHaveLength(12); // 3 阶 × 4 边（顶/底/左/右，四角不叠亮）
         for (const c of rects0) {
             expect(c.x).toBeGreaterThanOrEqual(-eps);
-            expect(c.y).toBeGreaterThanOrEqual(PUZZLE_BAND.yMin - eps);
+            expect(c.y).toBeGreaterThanOrEqual(-eps);
             expect(c.x + c.w).toBeLessThanOrEqual(DESIGN_W + eps);
-            expect(c.y + c.h).toBeLessThanOrEqual(PUZZLE_BAND.yMax + eps);
+            expect(c.y + c.h).toBeLessThanOrEqual(fullH + eps);
         }
-        // 无底边：yMin 上没有任何横向通栏
-        expect(
-            rects0.some(
-                (c) => Math.abs(c.y - PUZZLE_BAND.yMin) < eps && Math.abs(c.w - DESIGN_W) < eps,
-            ),
-        ).toBe(false);
-        expect(solidAlphas(m0, 0.25)).toBe(3);
-        expect(solidAlphas(m0, 0.25 * 0.45)).toBe(3);
+        expect(solidAlphas(m0, 0.25)).toBe(4);
+        expect(solidAlphas(m0, 0.25 * 0.45)).toBe(4);
+        expect(solidAlphas(m0, 0.25 * 0.18)).toBe(4);
         const hasRect = (x: number, y: number, w: number, h: number, alpha: number): boolean =>
             rects0.some(
                 (c) =>
@@ -472,15 +468,17 @@ describe('WXG-T-1350 · spec §6-1：盘缘唯一优先级栈与告急两段递�
                     Math.abs(c.h - h) < eps &&
                     Math.abs(alphaOf(c.fill!) - alpha) < eps,
             );
-        const bandH = PUZZLE_BAND.yMax - PUZZLE_BAND.yMin;
-        // 顶部外羽化 / 内实体：横向通栏贴 yMax 内沿
-        expect(hasRect(0, PUZZLE_BAND.yMax - 18, DESIGN_W, 18, 0.25 * 0.45)).toBe(true);
-        expect(hasRect(0, PUZZLE_BAND.yMax - 6, DESIGN_W, 6, 0.25)).toBe(true);
-        // 左右外羽化 / 内实体：竖向贴带内沿
-        expect(hasRect(0, PUZZLE_BAND.yMin, 18, bandH, 0.25 * 0.45)).toBe(true);
-        expect(hasRect(DESIGN_W - 18, PUZZLE_BAND.yMin, 18, bandH, 0.25 * 0.45)).toBe(true);
-        expect(hasRect(0, PUZZLE_BAND.yMin, 6, bandH, 0.25)).toBe(true);
-        expect(hasRect(DESIGN_W - 6, PUZZLE_BAND.yMin, 6, bandH, 0.25)).toBe(true);
+        // 贴屏主警示线（距边 0..6px）
+        expect(hasRect(0, fullH - 6, DESIGN_W, 6, 0.25)).toBe(true);
+        expect(hasRect(0, 0, DESIGN_W, 6, 0.25)).toBe(true);
+        expect(hasRect(0, 6, 6, fullH - 12, 0.25)).toBe(true);
+        expect(hasRect(DESIGN_W - 6, 6, 6, fullH - 12, 0.25)).toBe(true);
+        // 中层柔光（距边 6..18px）
+        expect(hasRect(6, fullH - 18, DESIGN_W - 12, 12, 0.25 * 0.45)).toBe(true);
+        expect(hasRect(6, 6, DESIGN_W - 12, 12, 0.25 * 0.45)).toBe(true);
+        // 最内层淡羽化（距边 18..36px）
+        expect(hasRect(18, fullH - 36, DESIGN_W - 36, 18, 0.25 * 0.18)).toBe(true);
+        expect(hasRect(18, 18, DESIGN_W - 36, 18, 0.25 * 0.18)).toBe(true);
         // 放大态不走非放大态双层宽光晕 polygon
         expect(
             m0.commands.filter(
@@ -490,10 +488,10 @@ describe('WXG-T-1350 · spec §6-1：盘缘唯一优先级栈与告急两段递�
         ).toHaveLength(0);
 
         // 呼吸峰/谷：0.225s ⇒ 0.34；0.675s ⇒ 0.16
-        expect(solidAlphas(render(mk({ phaseElapsed: 0.225 })), 0.34)).toBe(3);
-        expect(solidAlphas(render(mk({ phaseElapsed: 0.675 })), 0.16)).toBe(3);
+        expect(solidAlphas(render(mk({ phaseElapsed: 0.225 })), 0.34)).toBe(4);
+        expect(solidAlphas(render(mk({ phaseElapsed: 0.675 })), 0.16)).toBe(4);
         // D1 静态常亮 0.25
-        expect(solidAlphas(render(mk({ phaseElapsed: 0.225, reduceMotion: true })), 0.25)).toBe(3);
+        expect(solidAlphas(render(mk({ phaseElapsed: 0.225, reduceMotion: true })), 0.25)).toBe(4);
     });
 
     it('T-Fix-04 U1 告急命中 ⇒ Lv3 burst 三层灯晕与续连微脉冲灯晕均让位，星芒保留', () => {

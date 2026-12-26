@@ -280,27 +280,28 @@ function drawBoardHalo(
     builder.rect(x1, yB, w, yT - yB, { fill }); // 右
 }
 
-/** `[WXG-T-1350]` 放大态告急 U 型红晕边缘框（锚 PUZZLE_BAND 三边）。 */
-function drawUrgentUTopRim(builder: RenderModelBuilder, alpha: number): void {
+/** `[WXG-T-1446]` 倒计时告急全屏四边柔光晕（紧贴 `0..DESIGN_W × 0..builder.height` 屏幕边缘，三阶内羽化且四角不叠亮）。 */
+function drawUrgentScreenRim(builder: RenderModelBuilder, alpha: number): void {
     if (!(alpha > 0)) return;
-    const x0 = 0;
-    const x1 = DESIGN_W;
-    const yB = PUZZLE_BAND.yMin;
-    const yT = PUZZLE_BAND.yMax;
-    const bandW = DESIGN_W;
-    const bandH = yT - yB;
-    const inner = 6;
-    const outer = 18;
-    const solid = withAlpha(PLAN_D_URGENT_GLOW, alpha);
-    const feather = withAlpha(PLAN_D_URGENT_GLOW, alpha * 0.45);
-    // 外羽化（宽 18，内沿贴可视带三边）
-    builder.rect(x0, yT - outer, bandW, outer, { fill: feather }); // 顶
-    builder.rect(x0, yB, outer, bandH, { fill: feather }); // 左
-    builder.rect(x1 - outer, yB, outer, bandH, { fill: feather }); // 右
-    // 内实体（宽 6，压在外羽化内缘）
-    builder.rect(x0, yT - inner, bandW, inner, { fill: solid });
-    builder.rect(x0, yB, inner, bandH, { fill: solid });
-    builder.rect(x1 - inner, yB, inner, bandH, { fill: solid });
+    const fullW = DESIGN_W;
+    const fullH = builder.height;
+    const drawBand = (inset: number, thick: number, bandAlpha: number): void => {
+        if (thick <= 0 || bandAlpha <= 0) return;
+        const fill = withAlpha(PLAN_D_URGENT_GLOW, bandAlpha);
+        const sideY = inset + thick;
+        const sideH = Math.max(0, fullH - sideY * 2);
+        // 顶 / 底通栏
+        builder.rect(inset, fullH - inset - thick, Math.max(0, fullW - inset * 2), thick, { fill });
+        builder.rect(inset, inset, Math.max(0, fullW - inset * 2), thick, { fill });
+        // 左 / 右（严格夹在顶底之间，防止四角叠亮出现深色方块）
+        if (sideH > 0) {
+            builder.rect(inset, sideY, thick, sideH, { fill });
+            builder.rect(fullW - inset - thick, sideY, thick, sideH, { fill });
+        }
+    };
+    drawBand(18, 18, alpha * 0.18); // 最内层淡羽化（距边 18..36px）
+    drawBand(6, 12, alpha * 0.45); // 中层柔光（距边 6..18px）
+    drawBand(0, 6, alpha); // 贴屏边缘主警示线（距边 0..6px）
 }
 
 /** `[WXG-T-1361]` 放大态青瓷细框（与 U1 同构）。 */
@@ -338,7 +339,7 @@ export function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot, t
     if (m2RimOn && snap.panoramaMode !== 0) {
         drawCeladonUTopRim(builder, celadonRimAlpha(snap));
     } else if (urgentRimOn && snap.panoramaMode !== 0) {
-        drawUrgentUTopRim(builder, urgentRimAlpha(snap));
+        drawUrgentScreenRim(builder, urgentRimAlpha(snap));
     }
     if (feverRimOn) {
         const feverAlpha = rm
