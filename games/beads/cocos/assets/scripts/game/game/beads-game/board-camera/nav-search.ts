@@ -7,7 +7,6 @@
  * `LOCATE_HINT_RECT` 避让两行留在宿主（⛔ 本片不得出现）。扫描零新增分配。
  */
 import {
-  OFFSCREEN_ENDGAME_MAX_MISPLACED,
   PANORAMA_SHOW_DELTA,
 } from '../../../config/tuning/board-camera';
 import { DESIGN_W, PUZZLE_BAND } from '../../../config/tuning/layout';
@@ -77,8 +76,9 @@ function refreshOffscreenArrow(st: BoardCameraState, ops: BoardCameraOps, fit: n
   const grid = ops.host.grid;
   const selected = ops.host.selectedColor();
   const layout = ops.host.layout;
-  // [WXG-T-1173 · spec §3.6] 无选中新增一腿：闲置组已锁存且**每一组代表珠都不在带**
-  // ⇒ 沿用插边公式指向离带中心最近的那一颗（旧逻辑此时直接早退）。
+  // `[WXG-T-1446 · 方案 A]` 屏外箭头全面对齐学徒阶梯延时：
+  // · 未选中态：仅走 `idleArrowPick`（`#9` 延时触发且全部候选都在带外时指路），废除残局零延时直亮；
+  // · 选中态：门控 `selectedIdleFired()`（与 `#11/#6/#10` 同周期，不再选中瞬间秒指路）。
   if (selected < 0) {
     const idle = idleArrowPick(st, ops, layout);
     if (idle >= 0) {
@@ -87,14 +87,10 @@ function refreshOffscreenArrow(st: BoardCameraState, ops: BoardCameraOps, fit: n
       pick.row = p.row;
       pick.col = p.col;
       pick.colorIdx = p.colorIdx;
-      return;
     }
+    return;
   }
-  // `[WXG-T-1349 · spec §3.4]` 残局统一口径：全盘未归位 = 盘面错位 + 托盘持豆
-  //（旧口径只数盘面 ⇒ 托盘满豆时残局不判）。
-  const endgame =
-    selected < 0 && grid.misplacedCount + ops.host.trayHoldingCount() <= OFFSCREEN_ENDGAME_MAX_MISPLACED;
-  if (selected < 0 && !endgame) return;
+  if (!ops.host.selectedIdleFired()) return;
   // `[WXG-T-1154 · P1-8]` 可见性与锚框一律按**可视盘面带** `PUZZLE_BAND`（旧版用整屏高
   // `liveDesignHeight()` ⇒ 落在 HUD / 托盘带的格被误判「在屏」，箭头该亮不亮）。
   const bandYMin = PUZZLE_BAND.yMin;

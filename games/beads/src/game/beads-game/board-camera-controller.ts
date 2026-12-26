@@ -75,6 +75,8 @@ export interface BoardCameraHost {
    * 无选中 ⇒ −1（智能放行仅在有选中色时生效）。
    */
   selectedColor(): number;
+  /** `[WXG-T-1446]` 选中态停顿是否已过学徒阶梯延时（屏外箭头与 `#11/#6/#10` 同步门控）。 */
+  selectedIdleFired(): boolean;
   /**
    * [WXG-T-1173 · spec §3.6] 已锁存的闲置提示组数（0 = 无）。箭头腿需原始 picks：
    * 快照只写**在带** pick，带外那几颗只能从 `BeadsGame` 直接读。

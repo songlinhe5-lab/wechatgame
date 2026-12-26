@@ -1619,6 +1619,7 @@ describe('[WXG-T-1396] 单遍离屏箭头三态与导航脏键缓存', () => {
       },
       reduceMotion: false,
       selectedColor: () => -1,
+      selectedIdleFired: () => false,
       idleHintCount: () => idleCount,
       idleHintPick: () => ({ row: 2, col: 2, colorIdx: 1, slot: -1 }) as never,
       trayHoldingCount: () => 0,

@@ -257,6 +257,7 @@ export function buildBoardCameraHost(t: CoreSystemsWiringTarget): BoardCameraHos
     handleTap(x, y) { t._input.handleTap(x, y); },
     layoutChanged() { t._recomputeLayout(); },
     // [WXG-T-1173 · spec §3.6] 箭头腿直读锁存 picks（快照只写在带那几颗）。
+    selectedIdleFired() { return t._play._selectedIdleFired; },
     idleHintCount() { return t._play._idleHintCount; },
     idleHintPick(i) { return t._idlePicks[i]!; },
     // `[WXG-T-1349 · spec §3.4]` 残局统一口径：全盘未归位需计入托盘持豆。

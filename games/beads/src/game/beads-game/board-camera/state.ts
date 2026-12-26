@@ -53,6 +53,7 @@ export interface BoardCameraHostRef {
   readonly layout: BoardCameraLayout;
   readonly reduceMotion: boolean;
   selectedColor(): number;
+  selectedIdleFired(): boolean;
   idleHintCount(): number;
   idleHintPick(i: number): IdleHintPick;
   trayHoldingCount(): number;

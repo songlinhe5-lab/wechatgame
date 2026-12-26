@@ -56,9 +56,10 @@ export function pickIdleHints(
   tray: Tray,
   avoidColorMask: number,
   out: IdleHintPick[],
+  layout?: GridLayout,
 ): number {
-  let n = pickPass(grid, tray, avoidColorMask, out, true);
-  if (n === 0) n = pickPass(grid, tray, avoidColorMask, out, false);
+  let n = pickPass(grid, tray, avoidColorMask, out, true, layout);
+  if (n === 0) n = pickPass(grid, tray, avoidColorMask, out, false, layout);
   return n;
 }
 
@@ -68,6 +69,7 @@ function pickPass(
   avoidColorMask: number,
   out: IdleHintPick[],
   strictAvoid: boolean,
+  layout?: GridLayout,
 ): number {
   const max = Math.min(IDLE_HINT_MAX_COLORS, out.length);
   let n = 0;
@@ -125,6 +127,7 @@ function pickPass(
       let bestCol = -1;
       let bestColor = 0;
       let bestHasHole = false;
+      let bestInBand = false;
       let bestFits = false;
       let bestCount = 0;
       for (let row = 0; row < grid.rows; row++) {
@@ -146,17 +149,20 @@ function pickPass(
           }
           const count = TIER2_GROUP_SIZE[bead]!;
           const fits = count <= freeCount;
-          // `[2026-12-26]` 优先级：已有同色空洞（直填不占缓冲）> 双色直换；同档再比整组可放进托盘、更小组。
+          const inBand = layout ? isPickInBand(layout, row, col) : true;
+          // `[2026-12-26]` 优先级：已有同色空洞 > 双色直换；同档优先当前视口内、整组可放进托盘、更小组。
           if (
             bestRow < 0
             || (hasHole && !bestHasHole)
-            || (hasHole === bestHasHole && fits && !bestFits)
-            || (hasHole === bestHasHole && fits === bestFits && count < bestCount)
+            || (hasHole === bestHasHole && inBand && !bestInBand)
+            || (hasHole === bestHasHole && inBand === bestInBand && fits && !bestFits)
+            || (hasHole === bestHasHole && inBand === bestInBand && fits === bestFits && count < bestCount)
           ) {
             bestRow = row;
             bestCol = col;
             bestColor = bead;
             bestHasHole = hasHole;
+            bestInBand = inBand;
             bestFits = fits;
             bestCount = count;
           }
@@ -188,6 +194,7 @@ function pickPass(
     let bestRow = -1;
     let bestCol = -1;
     let bestColor = 0;
+    let bestInBand = false;
     let bestFits = false;
     let bestCount = 0;
     for (let row = 0; row < grid.rows; row++) {
@@ -202,14 +209,17 @@ function pickPass(
         }
         const count = TIER2_GROUP_SIZE[bead]!;
         const fits = count <= freeCount;
+        const inBand = layout ? isPickInBand(layout, row, col) : true;
         if (
           bestRow < 0
-          || (fits && !bestFits)
-          || (fits === bestFits && count < bestCount)
+          || (inBand && !bestInBand)
+          || (inBand === bestInBand && fits && !bestFits)
+          || (inBand === bestInBand && fits === bestFits && count < bestCount)
         ) {
           bestRow = row;
           bestCol = col;
           bestColor = bead;
+          bestInBand = inBand;
           bestFits = fits;
           bestCount = count;
         }

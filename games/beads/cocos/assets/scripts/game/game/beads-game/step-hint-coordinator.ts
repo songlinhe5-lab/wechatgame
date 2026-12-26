@@ -276,7 +276,7 @@ export class StepHintCoordinator {
         : this._host.idleNeedMs;
     if (this._host.idleMs < need) return;
     // 越过当前间隔帧：调一次并锁存；无可提示组 ⇒ 累加器归零按间隔重试（不逐帧连成组）。
-    this._host.idleHintCount = pickIdleHints(this._host.grid, this._host.tray, this._host.idleAvoidMask, this._host.idlePicks);
+    this._host.idleHintCount = pickIdleHints(this._host.grid, this._host.tray, this._host.idleAvoidMask, this._host.idlePicks, this._host.layout);
     if (this._host.idleHintCount > 0) this._host.lastAnyHintMs = this._host.runClockMs; // `[WXG-T-1351]` 兜底弹环刷新
     this._host.idleMs = 0;
   }
@@ -425,7 +425,7 @@ export class StepHintCoordinator {
       return;
     }
     if (this._host.idleHintCount === 0) {
-      this._host.idleHintCount = pickIdleHints(this._host.grid, this._host.tray, this._host.idleAvoidMask, this._host.idlePicks);
+      this._host.idleHintCount = pickIdleHints(this._host.grid, this._host.tray, this._host.idleAvoidMask, this._host.idlePicks, this._host.layout);
       if (this._host.idleHintCount > 0) this._host.lastAnyHintMs = this._host.runClockMs;
       this._host.idleMs = 0;
     }
