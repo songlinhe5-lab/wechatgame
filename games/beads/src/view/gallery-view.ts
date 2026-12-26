@@ -59,12 +59,59 @@ const SEAL_FALLBACK_INNER = withAlpha(WOOD_CONTROL_INK.dangerText, 0.85);
 const FRAME_HALO_OUTER = withAlpha(WOOD_CONTROL_INK.goldAccent, 0.24);
 const FRAME_HALO_INNER = withAlpha(WOOD_CONTROL_INK.amberTabBorder, 0.52);
 const GOLD_DIVIDER_FILL = withAlpha(WOOD_CONTROL_INK.goldAccent, 0.42);
+const CIRCLE_BTN_SHADOW = withAlpha(WOOD_CONTROL_INK.shadowInk, 0.55);
+const CIRCLE_BTN_DIS_FILL = withAlpha(WOOD_CONTROL_INK.linenBorder, 0.62);
+const CIRCLE_BTN_DIS_INNER = withAlpha(WOOD_CONTROL_INK.warmCreamSub, 0.48);
+const CIRCLE_BTN_DIS_STROKE = withAlpha(WOOD_CONTROL_INK.walnutInsetBorder, 0.72);
+const CIRCLE_ARROW_DIS_INK = withAlpha(WOOD_CONTROL_INK.cancelText, 0.45);
+const TAB_DARK_RIM = withAlpha(WOOD_CONTROL_INK.walnutInsetBorder, 0.55);
+const _arrowTriPts = new Float32Array(6);
 const STAR_ICON_W = 24;
 const STAR_ICON_H = 22.5;
 const STAR_ICON_GAP = 4;
-const COMPACT_ARROW_VIS = 58;
+const COMPACT_ARROW_VIS = 54;
 
-/** `[WXG-T-1446]` 展厅专属双页签（不触动共享 `drawWoodDualTabs`）：激活态暖琥珀金底 + 深棕字，未激活态暗胡桃木底 + 奶油字。 */
+/** 展厅圆形象牙木翻页钮（匹配 DS_G01 顶栏：双态清晰可见、三角箭头居中，不融进暗胡桃木底）。 */
+function drawGalleryCircleArrow(
+  builder: RenderModelBuilder,
+  cx: number,
+  cy: number,
+  dir: 'left' | 'right',
+  enabled: boolean,
+  pressed: boolean,
+  reduceMotion: boolean | undefined,
+  geo: ModalFrameGeometry,
+): void {
+  const dy = pressed && enabled && reduceMotion !== true ? frameLen(geo, -1.5) : 0;
+  const r = frameLen(geo, COMPACT_ARROW_VIS / 2);
+  const ay = cy + dy;
+  builder.circle(cx, ay - frameLen(geo, 2), r + frameLen(geo, 1), { fill: CIRCLE_BTN_SHADOW });
+  builder.circle(cx, ay, r, {
+    fill: enabled ? WOOD_CONTROL_INK.cancelBot : CIRCLE_BTN_DIS_FILL,
+    stroke: enabled ? WOOD_CONTROL_INK.cancelStroke : CIRCLE_BTN_DIS_STROKE,
+    lineWidth: frameLen(geo, 2),
+  });
+  builder.circle(cx, ay + frameLen(geo, 1), r - frameLen(geo, 3), {
+    fill: enabled ? WOOD_CONTROL_INK.cancelTop : CIRCLE_BTN_DIS_INNER,
+  });
+  const halfH = frameLen(geo, 9);
+  const halfW = frameLen(geo, 7.5);
+  const shift = dir === 'left' ? -frameLen(geo, 1.5) : frameLen(geo, 1.5);
+  if (dir === 'left') {
+    _arrowTriPts[0] = cx + shift - halfW; _arrowTriPts[1] = ay;
+    _arrowTriPts[2] = cx + shift + halfW; _arrowTriPts[3] = ay + halfH;
+    _arrowTriPts[4] = cx + shift + halfW; _arrowTriPts[5] = ay - halfH;
+  } else {
+    _arrowTriPts[0] = cx + shift + halfW; _arrowTriPts[1] = ay;
+    _arrowTriPts[2] = cx + shift - halfW; _arrowTriPts[3] = ay + halfH;
+    _arrowTriPts[4] = cx + shift - halfW; _arrowTriPts[5] = ay - halfH;
+  }
+  builder.polygon(_arrowTriPts, {
+    fill: enabled ? WOOD_CONTROL_INK.cancelText : CIRCLE_ARROW_DIS_INK,
+  }, 6);
+}
+
+/** `[WXG-T-1446]` 展厅专属双页签（复刻 DS_G01）：激活态琥珀金木质胶囊 + 亮奶油白字，未激活态暗胡桃木胶囊 + 柔和奶油字。 */
 function drawGalleryDualTabs(
   builder: RenderModelBuilder,
   left: Box,
@@ -76,8 +123,6 @@ function drawGalleryDualTabs(
   reduceMotion: boolean | undefined,
   geo: ModalFrameGeometry,
 ): void {
-  const radius = frameLen(geo, 16);
-  const strokeW = frameLen(geo, 2);
   for (let sideIdx = 0; sideIdx < 2; sideIdx += 1) {
     const isLeft = sideIdx === 0;
     const box = isLeft ? left : right;
@@ -88,31 +133,47 @@ function drawGalleryDualTabs(
     const y = frameY(geo, box.y) + dy;
     const w = frameLen(geo, box.w);
     const h = frameLen(geo, box.h);
+    const radius = h / 2;
     if (isActive) {
-      builder.rect(x, y, w, h, {
-        fill: WOOD_CONTROL_INK.amberTabTop,
-        radius,
+      // 外层暖金柔和光晕（只描边，避免 Cocos 同容器遮盖位图）。
+      const glow = frameLen(geo, 3);
+      builder.rect(x - glow, y - glow, w + glow * 2, h + glow * 2, {
+        stroke: FRAME_HALO_OUTER,
+        lineWidth: frameLen(geo, 4),
+        radius: radius + glow,
       });
-      builder.rect(x, y, w, h * 0.48, {
-        fill: WOOD_CONTROL_INK.amberTabBot,
-        radius,
-      });
+      if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.galleryPillActive9s)) {
+        builder.blit(DIALOG_CONTENT_TEXTURES.galleryPillActive9s, x, y, w, h, { fx: PILL_SLICE });
+      } else {
+        builder.rect(x, y, w, h, {
+          fill: WOOD_CONTROL_INK.amberTabTop,
+          radius,
+        });
+      }
       builder.rect(x, y, w, h, {
         stroke: WOOD_CONTROL_INK.amberTabBorder,
         lineWidth: frameLen(geo, 2.5),
         radius,
       });
       builder.text(x + w / 2, y + h / 2, isLeft ? leftLabel : rightLabel, {
-        fill: WOOD_CONTROL_INK.cancelText,
+        fill: WOOD_CONTENT_TEXT,
         font: frameFont(geo, UI_FONT.panelButton),
         align: 'center',
         baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 3 },
       });
     } else {
+      if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.galleryPillDark9s)) {
+        builder.blit(DIALOG_CONTENT_TEXTURES.galleryPillDark9s, x, y, w, h, { fx: PILL_SLICE });
+      } else {
+        builder.rect(x, y, w, h, {
+          fill: WALNUT_INSET,
+          radius,
+        });
+      }
       builder.rect(x, y, w, h, {
-        fill: WALNUT_INSET,
-        stroke: WALNUT_INSET_BORDER,
-        lineWidth: strokeW,
+        stroke: TAB_DARK_RIM,
+        lineWidth: frameLen(geo, 1.5),
         radius,
       });
       builder.text(x + w / 2, y + h / 2, isLeft ? leftLabel : rightLabel, {
@@ -283,32 +344,51 @@ function drawGalleryWallLeg(builder: RenderModelBuilder, content: DialogBox, geo
   const c = g.cell;
   const cx = content.x + content.w / 2;
   const top = content.y + content.h;
-  // [WXG-T-1446] 顶栏统一暗胡桃木底托包裹 `‹`、双行统计、`›`（还原 DS_G01 顶栏一体感）。
+  // [WXG-T-1446] 顶栏单层暗胡桃木内凹长条（去掉双层嵌套盒；优先走 `stampCardLocked9s` 真实木纹）。
   const bar = g.band.topBar;
-  const barW = frameLen(geo, bar.w);
   const barH = frameLen(geo, bar.h);
   const headerH = barH + frameLen(geo, 8);
   const headerY = top - frameLen(geo, bar.topDown + tabOffset) - barH - frameLen(geo, 4);
+  const headerR = frameLen(geo, 16);
+  if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.stampCardLocked9s)) {
+    builder.blit(DIALOG_CONTENT_TEXTURES.stampCardLocked9s, content.x, headerY, content.w, headerH, { fx: STAMP_CARD_SLICE });
+  } else {
+    builder.rect(content.x, headerY, content.w, headerH, {
+      fill: WALNUT_INSET,
+      radius: headerR,
+    });
+  }
   builder.rect(content.x, headerY, content.w, headerH, {
-    fill: WOOD_CONTROL_INK.contentBg,
     stroke: WALNUT_INSET_BORDER,
     lineWidth: frameLen(geo, 1.5),
-    radius: frameLen(geo, 16),
+    radius: headerR,
   });
-  builder.rect(cx - barW / 2, top - frameLen(geo, bar.topDown + tabOffset) - barH, barW, barH, {
-    fill: WALNUT_INSET,
-    stroke: WALNUT_INSET_BORDER,
-    lineWidth: frameLen(geo, bar.lineWidth),
-    radius: frameLen(geo, bar.radius),
-  });
-  builder.text(cx, top - frameLen(geo, bar.statCyDown + tabOffset),
-    `收藏 ${data.galleryTotalCleared ?? 0}/${data.galleryTotalLevels ?? 0}  ★ ${data.galleryTotalStars ?? 0}/${data.galleryMaxStars ?? 0}`, {
-      fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.labelBold), align: 'center', baseline: 'middle',
-      shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
-    });
-  // T-Fix-01：当前大关标题行同时渲染章内收藏比；[WXG-T-1246] 改 `goldAccent` 高对比（彻底替代暗木上低对比 `pal.text`）。
+  const statCy = top - frameLen(geo, bar.statCyDown + tabOffset);
+  if (menuBitmapReady(LEVEL_DETAIL_TEXTURES.starFilled)) {
+    const sw = frameLen(geo, 22);
+    const sh = frameLen(geo, 21);
+    const starX = cx + frameLen(geo, 6);
+    builder.text(starX - frameLen(geo, 12), statCy,
+      `收藏 ${data.galleryTotalCleared ?? 0}/${data.galleryTotalLevels ?? 0}`, {
+        fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.labelBold), align: 'right', baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
+      });
+    builder.blit(LEVEL_DETAIL_TEXTURES.starFilled, starX - sw / 2, statCy - sh / 2, sw, sh);
+    builder.text(starX + sw / 2 + frameLen(geo, 8), statCy,
+      `${data.galleryTotalStars ?? 0}/${data.galleryMaxStars ?? 0}`, {
+        fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.labelBold), align: 'left', baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
+      });
+  } else {
+    builder.text(cx, statCy,
+      `收藏 ${data.galleryTotalCleared ?? 0}/${data.galleryTotalLevels ?? 0}  ★ ${data.galleryTotalStars ?? 0}/${data.galleryMaxStars ?? 0}`, {
+        fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.labelBold), align: 'center', baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
+      });
+  }
+  // T-Fix-01：当前大关标题行同时渲染章内收藏比；[WXG-T-1246] 改 `goldAccent` 高对比。
   builder.text(cx, top - frameLen(geo, bar.arcCyDown + tabOffset),
-    `${data.galleryArcTitle ?? ''} ${data.galleryArcCleared ?? 0}/${data.galleryArcTotal ?? 0}`, {
+    `${data.galleryArcTitle ?? ''} · ${data.galleryArcCleared ?? 0}/${data.galleryArcTotal ?? 0}`, {
       fill: GOLD_ACCENT, font: frameFont(geo, UI_FONT.labelBold), align: 'center', baseline: 'middle',
       shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
     });
@@ -339,12 +419,9 @@ function drawGalleryWallLeg(builder: RenderModelBuilder, content: DialogBox, geo
     if (button.id === 'gallery-prev-arc' || button.id === 'gallery-next-arc') {
       const prev = button.id === 'gallery-prev-arc';
       const disabled = prev ? (data.galleryArcIndex ?? 0) <= 0 : (data.galleryArcIndex ?? 0) >= (data.galleryArcCount ?? 1) - 1;
-      // 热区保持 88×88；视觉上居中绘制精致 58×58 木质翻页钮，贴合 DS_G01 比例。
-      const vis = frameLen(geo, COMPACT_ARROW_VIS);
-      const vx = x + (w - vis) / 2;
-      const vy = y + (h - vis) / 2;
-      drawWoodActionButton(builder, vx, vy, vis, vis, prev ? '‹' : '›', frameFont(geo, UI_FONT.panelTitle), 'cancel', !disabled,
-        isPressed(data, button.id), data.reduceMotion);
+      // 热区保持 88×88；视觉上居中绘制圆形象牙木翻页钮（禁用态依然清晰可见，不融入暗底）。
+      drawGalleryCircleArrow(builder, x + w / 2, y + h / 2, prev ? 'left' : 'right', !disabled,
+        isPressed(data, button.id), data.reduceMotion, geo);
       continue;
     }
     if (button.id !== 'gallery-pick') continue;
