@@ -1,23 +1,18 @@
 /**
- * `[WXG-T-1186]` 展厅几何单源；复用选关 3×3 墙，零新资产。
+ * `[WXG-T-1186 / WXG-T-1446]` 展厅几何单源；独立于选关方案 Y 放大网格，避免双页签下沉后底缘压到木牌底铆钉。
  *
- * `[WXG-T-1220 包 2 · Task 4.1]`（spec `beads-dialog-template-menu §3.3-7`）：锚口径由「设计帧
- * y 向下 + 关卡详情牌缘」改为 **tall 模版 `computeDialogLayout('tall', N, true).content`
- * （`509×694`）顶缘相对、y 向下**——牌 / 标题 / ✕ / 底部钮行全部由 `drawDialogTemplate` 单源
- * 给出，故旧 `plate` / `title` / `close` / `back` / `cardBack` / `cardZen` / `cardShare` 出表
- * （全仓 grep 零其他消费者）。溢出预算（内容带自顶而下）：
- * - 总览页：读数两行 + 翻页 `‹›`（`88²`）+ 墙 `474×569` ⇒ `104 + 569 = 673 ≤ 694`；
- * - 纪念卡：副标题 + `270²` 珠面 + 提示 + 4 材质 pill + `cardInfo` 高 `168`
- *   ⇒ `474 + 168 = 642 ≤ 694`。
+ * 锚口径 = **tall 模版 `computeDialogLayout('tall', N, true).content`（无钮 `509×794` / 双钮 `509×694`）
+ * 顶缘相对、y 向下**——溢出预算：
+ * - 双页签作品墙（`tabOffset 68`）：`172 + (200×2 + 182) = 754`，托盘底缘 `762 ≤ 794`（净空 32，完全避开底铆钉）；
+ * - 纪念卡：`496 + cardInfo.h 168 = 664 ≤ 694`。
  */
-import { LEVEL_SELECT_GEO } from './level-select.js';
 
 export const GALLERY_IRONED_EDGE_RATIO = 1.04;
 export const GALLERY_MENU_BTN = { x: 586, w: 140, h: 88 } as const;
 
 export const GALLERY_GEO = {
-  /** 3×3 收藏墙 = 选关格墙同尺寸单源（`474×569`，水平居中于 `content`）。 */
-  wall: LEVEL_SELECT_GEO.grid,
+  /** 3×3 收藏墙独立尺寸（`494×582` 水平居中于 `509` 内容带，净避双页签 + 底部铆钉）。 */
+  wall: { left: 123, topUp: 906, cellW: 162, cellH: 182, pitchX: 166, pitchY: 200 },
   /** 总览页内容带锚（`content` 顶缘相对，y 向下）。`[WXG-T-1246]` 读数两行收进顶栏凹槽条（spec `beads-dialog-content-menu §3.3-1`）。 */
   band: {
     /** 顶栏凹槽条：宽 317 居中夹在 `‹ ›`（88² 热区）之间、高 84（条 8..92，距墙顶净空 12）。 */

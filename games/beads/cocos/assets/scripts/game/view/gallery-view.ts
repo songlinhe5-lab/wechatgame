@@ -398,7 +398,7 @@ function drawGalleryWallLeg(builder: RenderModelBuilder, content: DialogBox, geo
   const wallTopY = top - frameLen(geo, g.band.wallTopDown + tabOffset);
   const wallH = frameLen(geo, g.wall.pitchY * 2 + g.wall.cellH);
   const trayPadX = frameLen(geo, 10);
-  const trayPadY = frameLen(geo, 10);
+  const trayPadY = frameLen(geo, 8);
   if (menuBitmapReady(LEVEL_SELECT_TEXTURES.tray)) {
     builder.blit(
       LEVEL_SELECT_TEXTURES.tray,
