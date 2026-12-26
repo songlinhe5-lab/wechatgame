@@ -14,7 +14,8 @@ import type { BeadsSnapshot } from '../../../game/state.js';
 import { drawGhostSymbol } from '../../bead-render.js';
 import { beadColorOf, withAlpha, type BeadInks, type BeadsPalette } from '../../palette.js';
 import { locatePulseScreenRadius, sandwichRingWidths } from '../../scene-vfx.js';
-import { drawDashedRing, drawLocateCutoutOverlay, drawLocateFirefly, HINT_EFFECT_FLAGS, ringFitRadius } from '../../locate-vfx.js';
+import { WOOD_CONTROL_INK } from '../../../config/wood-palette.js';
+import { drawIdleHintRing, drawLocateCutoutOverlay, drawLocateFirefly, HINT_EFFECT_FLAGS, ringFitRadius } from '../../locate-vfx.js';
 import type { GridFrameCtx } from './base-helpers.js';
 
 /** `[WXG-T-1350 · E1]` smart 源轻细环闪过窗（320ms，`locatePulseProgress` 归一后 ≤ 320/700）。 */
@@ -23,13 +24,6 @@ const LOCATE_SMART_RING_MS = 320;
 const SMART_RING_LINEWIDTH = 1.6;
 /** `[WXG-T-1428]` 挡路豆：单色引导蓝圆弧虚线框 + 格顶双折符（600ms ≈1.67Hz ≤ 3Hz；零位移）。 */
 const BLOCKER_PULSE_MS = 600;
-const BLOCKER_RING_RATIO = 0.94;
-const BLOCKER_RING_LINEWIDTH = 3;
-const BLOCKER_RING_DASHES = 16;
-const BLOCKER_CARET_STEP_PX = 9;
-const BLOCKER_CARET_BOB_PX = 5;
-const BLOCKER_CARET_HALO_W = 6.2;
-const BLOCKER_CARET_MAIN_W = 3.8;
 const BLOCKER_ALPHA_MIN = 0.75;
 const BLOCKER_ALPHA_MAX = 1.0;
 
@@ -93,7 +87,7 @@ export function drawGridOverlaysLocate(
     if (
         snap.locatePulseRow >= 0 &&
         snap.locatePulseCol >= 0 &&
-        (snap.locatePulseProgress > 0 || snap.locateHoldProgress > 0)
+        (snap.locatePulseProgress > 0 || snap.locateHoldProgress > 0 || (snap.locatePulseKind === 2 && snap.selectedIdleFired))
     ) {
         const lx = snap.gridLeft + snap.gridCell / 2 + snap.gridPitch * snap.locatePulseCol;
         const ly = snap.gridTop - snap.gridCell / 2 - snap.gridPitch * snap.locatePulseRow;
@@ -165,26 +159,22 @@ export function drawGridOverlaysLocate(
                         drawGhostSymbol(builder, lx, ly, snap.gridCell, snap.locatePulseColorIdx, inks);
                     }
                 } else if (kind === 2 && HINT_EFFECT_FLAGS.blockerCarets) {
-                    // `[WXG-T-1428 · spec §3.3]` 挡路豆：珠体静止零位移，仅上层叠单色 hintBlue 圆弧虚线圆框 + 格顶双折符 `⌃⌃`。
-                    const rm = snap.reduceMotion;
-                    const cycMs = rm ? 0 : ((snap.pulseClock % BLOCKER_PULSE_MS) + BLOCKER_PULSE_MS) % BLOCKER_PULSE_MS;
-                    const pulse = rm ? 1 : 0.5 + 0.5 * Math.sin((cycMs / BLOCKER_PULSE_MS) * Math.PI * 2);
-                    const inkA = BLOCKER_ALPHA_MIN + (BLOCKER_ALPHA_MAX - BLOCKER_ALPHA_MIN) * pulse;
-                    const br = Math.min(cellHalf * BLOCKER_RING_RATIO, snap.gridPitch / 2 - 4);
-                    drawDashedRing(builder, lx, ly, br, withAlpha(palette.hintBlue, inkA), BLOCKER_RING_LINEWIDTH, BLOCKER_RING_DASHES);
+                    // `[WXG-T-1446]` 挡路豆持续提示：统一复用 `#9/#11` 暖金同心圆角方光环 + 格内顶缘极小单折符 `⌃`
+                    //（不压邻格、不遮珠孔；选中态超时后持续闪烁直到点掉/换选）。
+                    drawIdleHintRing(builder, lx, ly, snap.gridCell, palette, snap.pulseClock, snap.reduceMotion, snap.hintStyleTier, snap.gridPitch);
                     if (!e3DenseLod) {
-                        const ch = snap.gridCell * 0.26;
-                        const bobY = rm ? 0 : BLOCKER_CARET_BOB_PX * pulse;
-                        const caretHalo = withAlpha(palette.panel, inkA * 0.95);
-                        const caretInk = withAlpha(palette.hintBlue, inkA);
-                        const caretBaseY = ly + cellHalf + 4 + bobY;
-                        for (let n = 0; n < 2; n++) {
-                            const cy0 = caretBaseY + n * BLOCKER_CARET_STEP_PX;
-                            builder.line(lx - ch, cy0, lx, cy0 + ch, caretHalo, BLOCKER_CARET_HALO_W);
-                            builder.line(lx, cy0 + ch, lx + ch, cy0, caretHalo, BLOCKER_CARET_HALO_W);
-                            builder.line(lx - ch, cy0, lx, cy0 + ch, caretInk, BLOCKER_CARET_MAIN_W);
-                            builder.line(lx, cy0 + ch, lx + ch, cy0, caretInk, BLOCKER_CARET_MAIN_W);
-                        }
+                        const rm = snap.reduceMotion;
+                        const cycMs = rm ? 0 : ((snap.pulseClock % BLOCKER_PULSE_MS) + BLOCKER_PULSE_MS) % BLOCKER_PULSE_MS;
+                        const pulse = rm ? 1 : 0.5 + 0.5 * Math.sin((cycMs / BLOCKER_PULSE_MS) * Math.PI * 2);
+                        const inkA = BLOCKER_ALPHA_MIN + (BLOCKER_ALPHA_MAX - BLOCKER_ALPHA_MIN) * pulse;
+                        const ch = snap.gridCell * 0.16;
+                        const cy0 = ly + cellHalf * 0.34 + (rm ? 0 : 2.2 * pulse);
+                        const caretHalo = withAlpha(palette.panel, inkA * 0.9);
+                        const caretInk = withAlpha(WOOD_CONTROL_INK.goldAccent, inkA);
+                        builder.line(lx - ch, cy0, lx, cy0 + ch, caretHalo, 4.4);
+                        builder.line(lx, cy0 + ch, lx + ch, cy0, caretHalo, 4.4);
+                        builder.line(lx - ch, cy0, lx, cy0 + ch, caretInk, 2.4);
+                        builder.line(lx, cy0 + ch, lx + ch, cy0, caretInk, 2.4);
                     }
                 }
             }
