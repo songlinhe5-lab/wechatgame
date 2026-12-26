@@ -107,8 +107,8 @@ export function resolveApprenticeRank(facts: ApprenticeFacts): ApprenticeRankTra
  */
 export function apprenticeFlowModifiers(
   rank: ApprenticeRank,
-  hasDingXinSeal: boolean,
-  s12HandedOff: boolean = rank >= 4,
+  _hasDingXinSeal: boolean,
+  _s12HandedOff: boolean = rank >= 4,
 ): RunFlowModifiers {
   const r = clampRank(rank);
   let idleDelayMs: number;
@@ -125,7 +125,8 @@ export function apprenticeFlowModifiers(
     idleEndgameMaxUnplaced = 9;
     idleEndgameDelayMs = 5000;
     locateCooldownMs = 4500;
-    hintStyleTier = 'B';
+    // `[WXG-T-1446]` 全阶统一保持温和克制的 `'A'` 档（熟手不应反而弹出更粗更亮的提示）。
+    hintStyleTier = 'A';
   } else if (r === 3) {
     idleDelayMs = 9000;
     selectedIdleDelayMs = 8500;
@@ -156,8 +157,8 @@ export function apprenticeFlowModifiers(
     hintStyleTier = 'A';
   }
 
-  const openingHintDelayMs =
-    r >= 4 && s12HandedOff && hasDingXinSeal === true ? 2000 : null;
+  // `[WXG-T-1446]` 移除 `定心印` 开局 2s 提示（避免破坏 8–10s 自主思考间隙）。
+  const openingHintDelayMs = null;
 
   return {
     idleDelayMs,

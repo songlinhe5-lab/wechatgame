@@ -18,7 +18,7 @@ import { ironFinaleEnvelope, solverHintAlpha, waveWindowMs, type IronFinaleState
 import { resolveBeadIronGlazeAlpha, resolveBeadMaterialImpact, resolveBeadSettleGlint } from '../../config/bead-material-feedback.js';
 import { DEFAULT_VFX_THEME, type VfxTheme } from '../../config/vfx-themes.js';
 import { selectLiftScale } from './shared.js';
-import { drawApprenticeEndgameCornerMarks, drawGridPreBase, focusBlockRingAlpha, idleRingForBoard, type GridFrameCtx } from './draw-grid/base-helpers.js';
+import { drawGridPreBase, focusBlockRingAlpha, idleRingForBoard, type GridFrameCtx } from './draw-grid/base-helpers.js';
 import { drawCellEmpty, drawCellLocked } from './draw-grid/cell-empty-locked.js';
 import { deniedProgressAt, evalFilledCell } from './draw-grid/cell-filled-draft.js';
 import { renderFilledCell } from './draw-grid/cell-filled-render.js';
@@ -216,9 +216,6 @@ export function drawGrid(
                 evalFilledCell(snap, inks, ctx, i, j, cell, bx, cy),
                 i, j, cell, bx, cy, idleBoard,
             );
-            if (idleBoard && snap.apprenticeRank === 1) {
-                drawApprenticeEndgameCornerMarks(builder, bx, cy, snap.gridCell, palette, snap.pulseClock, snap.reduceMotion);
-            }
         }
     }
     // 格循环后叠层：寻珠组（暗罩 → E1–E3 → 飞萤 → E5）→ 收尾组（M4 四拍 → DEBUG → 冲击 → 金星芒）。

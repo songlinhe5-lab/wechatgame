@@ -160,7 +160,12 @@ export function drawCellEmpty(
         i === snap.hintRow && j === snap.hintCol &&
         !(dimOn && cell.colorIdx === activeColor)
     ) {
-        drawStateRing(builder, bx, cy, ringFitSize(snap.gridCell, 2, snap.gridPitch), palette.hintBlue, hintAlpha(snap.pulseClock, snap.reduceMotion));
+        // `[WXG-T-1446]` 非引导态（满槽色拒 / 直填引导）统一用暖金圆角方光环，不再画旧版蓝色细圆环。
+        if (snap.onboarding) {
+            drawStateRing(builder, bx, cy, ringFitSize(snap.gridCell, 2, snap.gridPitch), palette.hintBlue, hintAlpha(snap.pulseClock, snap.reduceMotion));
+        } else {
+            drawIdleHintRing(builder, bx, cy, snap.gridCell, palette, snap.pulseClock, snap.reduceMotion, snap.hintStyleTier, snap.gridPitch);
+        }
     }
     // [WXG-T-1146 §3.3] 选中锚同色的可填空格呼吸环（[2026-12-20] 双档 A/B 增强）；
     // 与 `hint` 蓝环**并行不互掉**（前者说「能落」，后者说「先落这」）；无选中不画。

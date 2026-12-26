@@ -218,6 +218,12 @@ export class StepHintCoordinator {
       ) {
         return; // 冻结：累加器原样保留（同无选中判例），结束后接着加。
       }
+      // `[WXG-T-1446]` 玩家主动拖拽/捏合缩放找豆时重置计时器，避免探索中被提示打断。
+      const bs = this._host.board.state;
+      if (bs === 'panning' || bs === 'gliding' || bs === 'pinching') {
+        this._host.selectedIdleMs = 0;
+        return;
+      }
       // `[2026-12-26]` 选中态停顿延时统一走学徒阶梯（常规 `selectedIdleDelayMs` 10→8s，残局 `idleEndgameDelayMs` 8→5s）。
       const mods = this._host.flowModifiers;
       const unplaced = this._unplacedTotal();
@@ -251,6 +257,12 @@ export class StepHintCoordinator {
       || this._isOnboardingActive()
     ) {
       return; // 冻结：累加器与锁存组原样保留，结束后接着加。
+    }
+    // `[WXG-T-1446]` 玩家主动拖拽/捏合缩放找豆时重置计时器，避免探索中被提示打断。
+    const bs = this._host.board.state;
+    if (bs === 'panning' || bs === 'gliding' || bs === 'pinching') {
+      this._host.idleMs = 0;
+      return;
     }
     if (this._host.idleHintCount > 0) return; // 锁存期间不再累加，等本轮被点掉。
     this._host.idleMs += Math.max(0, dt) * 1000;
@@ -382,15 +394,18 @@ export class StepHintCoordinator {
       const kind = this._host.locateScratch.kind === 'empty' ? 1 : 2;
       const row = this._host.locateScratch.row;
       const col = this._host.locateScratch.col;
-      // 挡路豆 + 满槽 ⇒ 取回无路，先试全局最优下一步（spec §6：绕行指托盘可直清组）。
-      if (kind === 2 && this._host.tray.freeCount === 0 && this._hintBestNext(2)) return;
-      this._armLocateHint(row, col, color, 2, kind);
-      return;
+      // `[WXG-T-1446]` 统一转接到 `#11/#6/#10` 持久提示（不发空跑蓝环，不替玩家隐性软选托盘槽）。
+      this._host.selectedIdleFired = true;
+      this._host.selectedIdleMs = 0;
+      if (kind === 2) {
+        this._armLocateHint(row, col, color, 2, kind);
+      } else {
+        this._host.lastAnyHintMs = this._host.runClockMs;
+      }
     }
-    this._hintBestNext(2);
   }
 
-  /** `[WXG-T-1349]` 无选中态盲点计数：连 `ERROR_HINT_BLIND_STREAK` 次 ⇒ 轻亮 1 颗可动错位珠。 */
+  /** `[WXG-T-1349/1446]` 无选中态盲点计数：连 `ERROR_HINT_BLIND_STREAK` 次 ⇒ 唤醒 `#9 idleHintRing`。 */
   _noteBlindTap(): void {
     this._host.wrongStreak = 0;
     this._host.blindStreak += 1;
@@ -409,7 +424,11 @@ export class StepHintCoordinator {
     ) {
       return;
     }
-    this._lightMisplaced(2);
+    if (this._host.idleHintCount === 0) {
+      this._host.idleHintCount = pickIdleHints(this._host.grid, this._host.tray, this._host.idleAvoidMask, this._host.idlePicks);
+      if (this._host.idleHintCount > 0) this._host.lastAnyHintMs = this._host.runClockMs;
+      this._host.idleMs = 0;
+    }
   }
 
   /** `[WXG-T-1349]` 轻亮 1 颗可动错位珠（盲点 / S12 开局腿）：托盘/无盘面提案静默（⛔ 不代软选）。 */
@@ -440,7 +459,8 @@ export class StepHintCoordinator {
       return true;
     }
     if (kind !== 'tray') return false;
-    this._host.selectTraySlot(t.slot, true); // 软选：不计动作、不进录像
+    // `[WXG-T-1446]` 仅主动寻珠（source=1）允许软选托盘槽，其余路径绝不替玩家抢选。
+    if (source === 1) this._host.selectTraySlot(t.slot, true);
     // 组首槽只指「托盘 → 盘面该色空格」这一步：命中空格才挂脉冲（挡路豆不代指）。
     if (
       !pickActiveLocateTarget(this._host.grid, this._host.tray, color, bandCx, bandCy, this._host.layout, this._host.locateScratch)
