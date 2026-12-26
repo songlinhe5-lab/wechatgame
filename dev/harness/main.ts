@@ -362,6 +362,12 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   [DIALOG_CONTENT_TEXTURES.comboPlaqueGold]: '/play-assets/ui_combo_plaque_gold_9s.png',
   [DIALOG_CONTENT_TEXTURES.newBestBadge]: '/play-assets/ui_badge_new_best.png',
   [DIALOG_CONTENT_TEXTURES.curtainLinen]: '/play-assets/ui_curtain_linen.png',
+  // `[WXG-T-1443 · 版式 D Batch 2]` 展厅/印章册 5 件（母版 = final/assets/detail/ @2x）。
+  [DIALOG_CONTENT_TEXTURES.galleryFrameCard]: '/detail-assets/ui_gallery_frame_card@2x.png',
+  [DIALOG_CONTENT_TEXTURES.gallerySlotEmpty]: '/detail-assets/ui_gallery_slot_empty@2x.png',
+  [DIALOG_CONTENT_TEXTURES.stampCardUnlocked9s]: '/detail-assets/ui_stamp_card_unlocked_9s@2x.png',
+  [DIALOG_CONTENT_TEXTURES.stampCardLocked9s]: '/detail-assets/ui_stamp_card_locked_9s@2x.png',
+  [DIALOG_CONTENT_TEXTURES.stampSealUnlocked]: '/detail-assets/ui_stamp_seal_unlocked@2x.png',
   // 方案 D 对局页暖木作坊纹理（Figma 321:36）。
   [MENU_TEXTURES.trayOuter9s]: '/detail-assets/ui_tray_outer_9s@2x.png',
   [MENU_TEXTURES.trayInner9s]: '/detail-assets/ui_tray_inner_9s@2x.png',

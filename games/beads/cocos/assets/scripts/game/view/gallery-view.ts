@@ -50,6 +50,8 @@ const EMPTY_CELL_TEXT = withAlpha(WOOD_CONTROL_INK.warmCreamSub, 0.65);
 const EMPTY_SLOT_STROKE = withAlpha(WOOD_CONTROL_INK.walnutInsetBorder, 0.5);
 const LOCKED_CAPSULE_SLICE = nineSliceFx(60, 36);
 const TRAY_BG_SLICE = nineSliceFx(36, 36);
+const FRAME_CARD_SLICE = nineSliceFx(32, 32);
+const STAMP_CARD_SLICE = nineSliceFx(28, 28);
 const SEAL_FALLBACK_OUTER = withAlpha(WOOD_CONTROL_INK.goldAccent, 0.9);
 const SEAL_FALLBACK_INNER = withAlpha(WOOD_CONTROL_INK.dangerText, 0.85);
 const STAR_ICON_W = 24;
@@ -271,35 +273,49 @@ function drawGalleryWallLeg(builder: RenderModelBuilder, content: DialogBox, geo
     const level = levelIdx >= 0 ? levels?.[slot] : undefined;
     const cleared = levelIdx >= 0 && (data.starsByLevel[levelIdx] ?? 0) > 0;
     if (level !== undefined && cleared) {
-      // [WXG-T-1246 / WXG-T-1443 版式 D] 已收藏格：木框 + 暖亚麻展陈内衬 + 珠面居中（无左上角标）+ 3 枚立体星位图。
-      drawWoodContentFrame(builder, x, y, w, h, false);
+      // [WXG-T-1246 / WXG-T-1443 版式 D Batch 2] 已收藏格：双层橡木亚麻画框位图（缺图降级矢量框）+ 珠面居中（无左上角标）+ 3 枚立体星位图。
       const matX = x + frameLen(geo, c.padX);
       const matY = y + frameLen(geo, c.padBottom);
       const matW = w - frameLen(geo, c.padX * 2);
       const matH = h - frameLen(geo, c.padBottom + c.padTop);
-      builder.rect(matX, matY, matW, matH, {
-        fill: LINEN_BG,
-        stroke: LINEN_BORDER,
-        lineWidth: frameLen(geo, 1),
-        radius: frameLen(geo, c.matRadius),
-      });
+      if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.galleryFrameCard)) {
+        builder.blit(DIALOG_CONTENT_TEXTURES.galleryFrameCard, x, y, w, h, { fx: FRAME_CARD_SLICE });
+        builder.rect(matX, matY, matW, matH, {
+          fill: LINEN_BG,
+          stroke: LINEN_BORDER,
+          lineWidth: frameLen(geo, 1),
+          radius: frameLen(geo, c.matRadius),
+        });
+      } else {
+        drawWoodContentFrame(builder, x, y, w, h, false);
+        builder.rect(matX, matY, matW, matH, {
+          fill: LINEN_BG,
+          stroke: LINEN_BORDER,
+          lineWidth: frameLen(geo, 1),
+          radius: frameLen(geo, c.matRadius),
+        });
+      }
       drawBeadFace(builder, level, matX, matY, matW, matH, pal,
         undefined, data.beadStyle, data.beadSize, 'center', false, undefined, true);
       drawGalleryStarRow(builder, x + w / 2, y + frameLen(geo, c.starRise), data.starsByLevel[levelIdx] ?? 0, geo);
     } else {
-      // [WXG-T-1246] 未收藏格：暗胡桃木凹槽底 + 内缩柔描边槽 + 居中「未收藏」（奶油字 α0.65）。
-      builder.rect(x, y, w, h, {
-        fill: WALNUT_INSET,
-        stroke: WALNUT_INSET_BORDER,
-        lineWidth: frameLen(geo, c.emptyStroke),
-        radius: frameLen(geo, c.emptyRadius),
-      });
-      const inset = frameLen(geo, c.emptyInset);
-      builder.rect(x + inset, y + inset, w - inset * 2, h - inset * 2, {
-        stroke: EMPTY_SLOT_STROKE,
-        lineWidth: frameLen(geo, c.emptyStroke),
-        radius: frameLen(geo, c.emptyRadius),
-      });
+      // [WXG-T-1246 / WXG-T-1443 版式 D Batch 2] 未收藏格：暗胡桃木虚线凹槽位图（缺图降级矢量框）+ 居中「未收藏」。
+      if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.gallerySlotEmpty)) {
+        builder.blit(DIALOG_CONTENT_TEXTURES.gallerySlotEmpty, x, y, w, h, { fx: STAMP_CARD_SLICE });
+      } else {
+        builder.rect(x, y, w, h, {
+          fill: WALNUT_INSET,
+          stroke: WALNUT_INSET_BORDER,
+          lineWidth: frameLen(geo, c.emptyStroke),
+          radius: frameLen(geo, c.emptyRadius),
+        });
+        const inset = frameLen(geo, c.emptyInset);
+        builder.rect(x + inset, y + inset, w - inset * 2, h - inset * 2, {
+          stroke: EMPTY_SLOT_STROKE,
+          lineWidth: frameLen(geo, c.emptyStroke),
+          radius: frameLen(geo, c.emptyRadius),
+        });
+      }
       builder.text(x + w / 2, y + h / 2, level === undefined ? '' : '未收藏', {
         fill: EMPTY_CELL_TEXT, font: frameFont(geo, UI_FONT.label), align: 'center', baseline: 'middle',
       });
@@ -413,14 +429,25 @@ function drawStampsLeg(builder: RenderModelBuilder, geo: ModalFrameGeometry): vo
     const cardX = dc.x + col * (STAMPS_CARD_W + STAMPS_COL_GAP);
     const cardTop = top - STAMPS_GRID_TOP_DOWN - row * (STAMPS_CARD_H + STAMPS_ROW_GAP);
     const cardY = cardTop - STAMPS_CARD_H;
-    drawWoodContentFrame(builder, frameX(geo, cardX), frameY(geo, cardY), frameLen(geo, STAMPS_CARD_W), frameLen(geo, STAMPS_CARD_H), false);
+    const cardBgTex = item.unlocked ? DIALOG_CONTENT_TEXTURES.stampCardUnlocked9s : DIALOG_CONTENT_TEXTURES.stampCardLocked9s;
+    const cardBgReady = menuBitmapReady(cardBgTex);
+    if (cardBgReady) {
+      builder.blit(cardBgTex, frameX(geo, cardX), frameY(geo, cardY), frameLen(geo, STAMPS_CARD_W), frameLen(geo, STAMPS_CARD_H), { fx: STAMP_CARD_SLICE });
+    } else {
+      drawWoodContentFrame(builder, frameX(geo, cardX), frameY(geo, cardY), frameLen(geo, STAMPS_CARD_W), frameLen(geo, STAMPS_CARD_H), false);
+    }
     const sealCx = frameX(geo, cardX + STAMPS_SEAL_X);
     const sealCy = frameY(geo, cardTop - STAMPS_CARD_H / 2);
     const sealR = frameLen(geo, STAMPS_SEAL_R);
     if (item.unlocked) {
-      builder.circle(sealCx, sealCy, sealR, { fill: SEAL_FALLBACK_OUTER });
-      builder.circle(sealCx, sealCy, frameLen(geo, STAMPS_SEAL_R * 0.72), { fill: WALNUT_INSET });
-      builder.circle(sealCx, sealCy, frameLen(geo, STAMPS_SEAL_R * 0.5), { fill: SEAL_FALLBACK_INNER });
+      if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.stampSealUnlocked)) {
+        const sSize = sealR * 2.08;
+        builder.blit(DIALOG_CONTENT_TEXTURES.stampSealUnlocked, sealCx - sSize / 2, sealCy - sSize / 2, sSize, sSize);
+      } else {
+        builder.circle(sealCx, sealCy, sealR, { fill: SEAL_FALLBACK_OUTER });
+        builder.circle(sealCx, sealCy, frameLen(geo, STAMPS_SEAL_R * 0.72), { fill: WALNUT_INSET });
+        builder.circle(sealCx, sealCy, frameLen(geo, STAMPS_SEAL_R * 0.5), { fill: SEAL_FALLBACK_INNER });
+      }
     } else {
       builder.circle(sealCx, sealCy, sealR, {
         fill: WALNUT_INSET,
@@ -434,21 +461,22 @@ function drawStampsLeg(builder: RenderModelBuilder, geo: ModalFrameGeometry): vo
       }
     }
     const textX = frameX(geo, cardX + STAMPS_TEXT_X);
+    const onLightOak = item.unlocked && cardBgReady;
     builder.text(textX, frameY(geo, cardTop - STAMPS_TITLE_CY), item.title, {
-      fill: item.unlocked ? WOOD_CONTENT_TEXT : EMPTY_CELL_TEXT,
+      fill: item.unlocked ? (onLightOak ? WOOD_CONTROL_INK.linenText : WOOD_CONTENT_TEXT) : EMPTY_CELL_TEXT,
       font: frameFont(geo, UI_FONT.labelBold),
       align: 'left',
       baseline: 'middle',
-      shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
+      ...(onLightOak ? {} : { shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 } }),
     });
     builder.text(textX, frameY(geo, cardTop - STAMPS_DESC_CY), item.desc, {
-      fill: item.unlocked ? WARM_CREAM_SUB : EMPTY_CELL_TEXT,
+      fill: item.unlocked ? (onLightOak ? WOOD_CONTROL_INK.contentBg : WARM_CREAM_SUB) : EMPTY_CELL_TEXT,
       font: frameFont(geo, UI_FONT.cell),
       align: 'left',
       baseline: 'middle',
     });
     builder.text(textX, frameY(geo, cardTop - STAMPS_REWARD_CY), `+${item.rewardCoins}豆`, {
-      fill: item.unlocked ? GOLD_ACCENT : EMPTY_CELL_TEXT,
+      fill: item.unlocked ? (onLightOak ? WOOD_CONTROL_INK.amberTabBot : GOLD_ACCENT) : EMPTY_CELL_TEXT,
       font: frameFont(geo, UI_FONT.cell),
       align: 'left',
       baseline: 'middle',
@@ -542,17 +570,21 @@ function drawCardContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
     fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.labelBold), align: 'center', baseline: 'middle',
     shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
   });
-  // [WXG-T-1246] 珠面装裱画框：`286²` 木框 + 内缩 8px 暖亚麻画芯，拼豆成品如挂画居中呈现（spec §3.3-2）。
+  // [WXG-T-1246 / WXG-T-1443 版式 D Batch 2] 珠面装裱画框：优先用双层橡木亚麻画框位图，缺图走矢量框。
   const band = g.cardBand;
   const frameSize = frameLen(geo, band.frameSize);
   const frameL = cx - frameSize / 2;
   const frameB = top - frameLen(geo, band.frameTopDown) - frameSize;
-  drawWoodContentFrame(builder, frameL, frameB, frameSize, frameSize, false);
-  const matInset = frameLen(geo, band.frameInset);
-  builder.rect(frameL + matInset, frameB + matInset, frameSize - matInset * 2, frameSize - matInset * 2, {
-    fill: LINEN_BG,
-    radius: frameLen(geo, band.frameRadius),
-  });
+  if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.galleryFrameCard)) {
+    builder.blit(DIALOG_CONTENT_TEXTURES.galleryFrameCard, frameL, frameB, frameSize, frameSize, { fx: FRAME_CARD_SLICE });
+  } else {
+    drawWoodContentFrame(builder, frameL, frameB, frameSize, frameSize, false);
+    const matInset = frameLen(geo, band.frameInset);
+    builder.rect(frameL + matInset, frameB + matInset, frameSize - matInset * 2, frameSize - matInset * 2, {
+      fill: LINEN_BG,
+      radius: frameLen(geo, band.frameRadius),
+    });
+  }
   const bead = frameLen(geo, band.beadSize);
   if (level !== undefined) {
     drawBeadFace(builder, level, cx - bead / 2, top - frameLen(geo, band.beadTopDown) - bead,

@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "02e89b864574dd36fb369cb3ff5363a72707dee8a2b7d490d59389f8d51e07af",
+      "sha256": "c4f622d4008eeb83ccb8091ac923fd41a674790f9efc8284f5c6d76a2b7695fd",
       "tier": "normal",
       "sections": [
         {
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5214,
       "lines": 159,
-      "sha256": "711a56f3e5f15caa23fb23b4b72fcd8103058caad10939d7403ca41723412cde",
+      "sha256": "1e9d552ba3c94a11e5b1afd76adf4e8dcf78ba5215084050447031b6f5d5061b",
       "tier": "normal",
       "sections": [
         {
@@ -849,7 +849,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 715 行 / 224743 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 715 行 / 224807 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -107152,9 +107152,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 224743,
+      "tokens": 224807,
       "lines": 715,
-      "sha256": "b5614db261180160cd81e36638fd290941e919d3986e181af7d2e4a08f816b2f",
+      "sha256": "2e6b98ee262c38f0fb7ccced03172e21c0a53b4107b02564b417b9c8f5ba0443",
       "tier": "hot",
       "sections": [
         {
@@ -107162,7 +107162,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 716,
-          "tokens": 224734,
+          "tokens": 224798,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",

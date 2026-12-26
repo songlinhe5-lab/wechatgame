@@ -488,4 +488,10 @@ export const DIALOG_CONTENT_TEXTURES = Object.freeze({
   newBestBadge: 'bitmap__ui_badge_new_best',
   /** `[WXG-T-1294 · spec §3.1]` 进关亚麻卷帘（`ui_curtain_linen.jpg`，375×667 全铺；缺图腿程序化暖燕麦亚麻）。 */
   curtainLinen: 'bitmap__ui_curtain_linen',
+  // ── [WXG-T-1443 · 版式 D Batch 2] 展厅/印章册 5 件（母版 `final/assets/detail/`，合计 60 KB）。
+  galleryFrameCard: 'bitmap__ui_gallery_frame_card',
+  gallerySlotEmpty: 'bitmap__ui_gallery_slot_empty',
+  stampCardUnlocked9s: 'bitmap__ui_stamp_card_unlocked_9s',
+  stampCardLocked9s: 'bitmap__ui_stamp_card_locked_9s',
+  stampSealUnlocked: 'bitmap__ui_stamp_seal_unlocked',
 } as const);

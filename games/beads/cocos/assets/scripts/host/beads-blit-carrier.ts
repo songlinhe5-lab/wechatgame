@@ -355,6 +355,12 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     // `[WXG-T-1294 · spec §3.5 P2-1]` 进关亚麻卷帘（投放件 = `WXG-T-1292` `cocos-ready/` 原件，49.2 KB）。
     // ⚠ `.meta` 由 Cocos 编辑器 asset-db 签发（L1 禁手造）；未签发 ⇒ 走程序化暖燕麦亚麻降级（K-253）。
     [DIALOG_CONTENT_TEXTURES.curtainLinen]: { path: 'ui_curtain_linen' },
+    // `[WXG-T-1443 · 版式 D Batch 2]` 展厅/印章册 5 件（投放件 `textures/detail/`，待编辑器生成 `.meta`）。
+    [DIALOG_CONTENT_TEXTURES.galleryFrameCard]: { path: 'detail/ui_gallery_frame_card' },
+    [DIALOG_CONTENT_TEXTURES.gallerySlotEmpty]: { path: 'detail/ui_gallery_slot_empty' },
+    [DIALOG_CONTENT_TEXTURES.stampCardUnlocked9s]: { path: 'detail/ui_stamp_card_unlocked_9s' },
+    [DIALOG_CONTENT_TEXTURES.stampCardLocked9s]: { path: 'detail/ui_stamp_card_locked_9s' },
+    [DIALOG_CONTENT_TEXTURES.stampSealUnlocked]: { path: 'detail/ui_stamp_seal_unlocked' },
     // 方案 D 对局页暖木作坊纹理（母版 = design/art/final/assets/detail/，待编辑器导入生成 .meta）。
     [MENU_TEXTURES.trayOuter9s]: { path: 'detail/ui_tray_outer_9s' },
     [MENU_TEXTURES.trayInner9s]: { path: 'detail/ui_tray_inner_9s' },
