@@ -549,9 +549,16 @@ const CAT_PERIOD_POUNCE = 0.7;
 const CAT_AMP_POUNCE = 0.05;
 /** 扑豆 Q 弹挤压的横向补偿系数（纵向 +amp 时横向 −amp×本值）。 */
 const CAT_POUNCE_SQUASH_X = 0.6;
-const CAT_BUBBLE_STROKE_W = 2;
-const CAT_BUBBLE_ARROW_HALF_W = 9;
-const CAT_BUBBLE_ARROW_H = 11;
+const CAT_BUBBLE_STROKE_W = 2.5;
+const CAT_BUBBLE_ARROW_HALF_W = 11;
+const CAT_BUBBLE_ARROW_H = 13;
+const CAT_PAW_BUBBLE_SLICE = nineSliceFx(80, 48);
+const CAT_BUBBLE_TEXT_SHADOW = Object.freeze({
+    color: WOOD_CONTROL_INK.contentTextShadow,
+    offsetX: 1,
+    offsetY: -1,
+    blur: 2,
+});
 const _catBubbleArrowPts = new Float32Array(6);
 const CAT_TAU = Math.PI * 2;
 
@@ -664,21 +671,26 @@ export function drawShopCat(
             }
         }
         builder.polygon(_catBubbleArrowPts, {
-            fill: WOOD_CONTROL_INK.linenBg,
-            stroke: WOOD_CONTROL_INK.amberTabBorder,
+            fill: WOOD_CONTROL_INK.walnutInset,
+            stroke: WOOD_CONTROL_INK.goldAccent,
             lineWidth: lw,
         }, 6);
-        builder.rect(bx, by, bw, bh, {
-            fill: WOOD_CONTROL_INK.linenBg,
-            stroke: WOOD_CONTROL_INK.amberTabBorder,
-            lineWidth: lw,
-            radius: frameLen(g, bubbleBox.h / 2),
-        });
+        if (menuBitmapReady(MENU_TEXTURES.catPawBubble9s)) {
+            builder.blit(MENU_TEXTURES.catPawBubble9s, bx, by, bw, bh, { fx: CAT_PAW_BUBBLE_SLICE });
+        } else {
+            builder.rect(bx, by, bw, bh, {
+                fill: WOOD_CONTROL_INK.walnutInset,
+                stroke: WOOD_CONTROL_INK.goldAccent,
+                lineWidth: lw,
+                radius: frameLen(g, Math.min(24, bubbleBox.h / 2)),
+            });
+        }
         builder.text(bx + bw / 2, by + bh / 2, cat.bubbleText, {
-            fill: WOOD_CONTROL_INK.linenText,
+            fill: WOOD_CONTROL_INK.contentText,
             font: frameFont(g, UI_FONT.cell),
             align: 'center',
             baseline: 'middle',
+            shadow: CAT_BUBBLE_TEXT_SHADOW,
         });
     }
     return true;

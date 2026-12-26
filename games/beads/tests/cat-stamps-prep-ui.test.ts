@@ -322,11 +322,11 @@ describe('[WXG-T-1334] 咪豆原语、纹理映射与 6 键资产', () => {
     const withBubble = renderFrame((b) => {
       expect(drawShopCat(b, box, cat({ bubbleText: SHOP_CAT_BUBBLES.petGreeting }), 0, true, undefined, bubbleBox)).toBe(true);
     });
-    const bubbleRect = rectsOf(withBubble).find((r) => r.fill === WOOD_CONTROL_INK.linenBg);
-    expect(bubbleRect).toMatchObject({ x: 18, y: 40, w: 196, h: 44, stroke: WOOD_CONTROL_INK.amberTabBorder });
+    const bubbleRect = rectsOf(withBubble).find((r) => r.fill === WOOD_CONTROL_INK.walnutInset);
+    expect(bubbleRect).toMatchObject({ x: 18, y: 40, w: 196, h: 44, stroke: WOOD_CONTROL_INK.goldAccent });
     const bubbleText = textsOf(withBubble);
     expect(bubbleText).toEqual([SHOP_CAT_BUBBLES.petGreeting]);
-    expect(findText(withBubble, SHOP_CAT_BUBBLES.petGreeting)?.fill).toBe(WOOD_CONTROL_INK.linenText);
+    expect(findText(withBubble, SHOP_CAT_BUBBLES.petGreeting)?.fill).toBe(WOOD_CONTROL_INK.contentText);
   });
 
   it('程序化微动效：reduceMotion 静止；否则确定性呼吸 / 挤压（无 Math.random）', () => {
@@ -401,7 +401,7 @@ describe('[WXG-T-1334] 咪豆 4 场景绘制与零指令降级', () => {
       h: 128,
     });
     expect(catBlit[0]!.w).toBe(catBlit[0]!.h);
-    const bubble = rectsOf(withCat).find((r) => r.fill === WOOD_CONTROL_INK.linenBg && r.w === 196 && r.h === 44);
+    const bubble = rectsOf(withCat).find((r) => r.fill === WOOD_CONTROL_INK.walnutInset && r.w === 196 && r.h === 44);
     expect(bubble).toMatchObject({ x: g.catBubbleBox.x, y: g.catBubbleBox.y, w: 196, h: 44 });
     expect(textsOf(withCat)).toContain(SHOP_CAT_BUBBLES.petGreeting);
 
