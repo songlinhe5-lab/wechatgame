@@ -571,7 +571,14 @@ export class FeedbackFx {
     s.trayFullAlertProgress = this.trayFullAlertProgress;
     // `[WXG-T-1205]` 定位脉冲（非激活期恒 -1/-1/0/0 ⇒ 静态默认帧零漂移）。
     const lpElapsed = this._powerupLocate.locatePulseElapsedMs;
-    const lpActive = lpElapsed >= 0;
+    // `[WXG-T-1446]` 挡路豆持续提示：选中态超时（`source === 2 && kind === 2`）后，
+    // 即使单次脉冲计时器走完也持续保持坐标投影（直到玩家点掉/换选调 clearLocatePulse），彻底消除 3s 闪烁断档。
+    const lpPersistBlocker =
+      this._powerupLocate.locatePulseSource === 2 &&
+      this._powerupLocate.locatePulseKind === 2 &&
+      this._powerupLocate.locatePulseRow >= 0 &&
+      this._powerupLocate.locatePulseCol >= 0;
+    const lpActive = lpElapsed >= 0 || lpPersistBlocker;
     s.locatePulseRow = lpActive ? this._powerupLocate.locatePulseRow : -1;
     s.locatePulseCol = lpActive ? this._powerupLocate.locatePulseCol : -1;
     s.locatePulseColorIdx = lpActive ? this._powerupLocate.locatePulseColorIdx : 0;
