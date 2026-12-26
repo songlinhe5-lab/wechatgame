@@ -32,7 +32,7 @@ export const HINT_EFFECT_FLAGS = {
     /** 4. 寻珠驻留锁框（1.2s 三层同心环定格） */
     holdLockRing: false,
     /** 5. E3 空落点提示：中心钉板空心圆孔呼吸虚影 + 色盲微符号（`kind === 1`） */
-    emptyHoleGhost: false,
+    emptyHoleGhost: true,
     /** 6. E3 挡路豆提示：圆弧虚线框 + 格顶双折符 `⌃⌃`（`kind === 2`） */
     blockerCarets: true,
     /** 7. Smart 轻细环（`locatePulseSource === 3`, 320ms 轻闪） */
