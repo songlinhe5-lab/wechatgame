@@ -473,7 +473,8 @@ export class TutorialDirector {
       if (!findScene1MisplacedCluster(h.grid, 0, _target)) { this.setHoleRect(0, 0, 0, 0); return; }
       const t = _target; const cell = h.grid.cell(t.row, t.col);
       this._vacatedColor = cell ? cell.colorIdx : 0;
-      this.setTarget(t.row, t.col, -1); this._clusterHole(h, t.minRow, t.maxRow, t.minCol, t.maxCol); return;
+      // `[WXG-T-1446]` 新手引导只挖洞并放行单颗目标豆（不框整片错位组）。
+      this.setTarget(t.row, t.col, -1); this._clusterHole(h, t.row, t.row, t.col, t.col); return;
     }
     if (step === TUTORIAL_SCENE1_STEP.TRAY_SLOT) {
       const slot = h.tray.firstFree();
@@ -484,11 +485,11 @@ export class TutorialDirector {
       if (!findScene1MisplacedCluster(h.grid, this._vacatedColor, _target)
         && !findScene1MisplacedCluster(h.grid, 0, _target)) { this.setHoleRect(0, 0, 0, 0); return; }
       const t = _target; this._step5Color = t.colorIdx;
-      this.setTarget(t.row, t.col, -1); this._clusterHole(h, t.minRow, t.maxRow, t.minCol, t.maxCol); return;
+      this.setTarget(t.row, t.col, -1); this._clusterHole(h, t.row, t.row, t.col, t.col); return;
     }
     if (step === TUTORIAL_SCENE1_STEP.VACATED_CELL) {
       if (!findScene1EmptyOfColor(h.grid, this._vacatedColor, _target)) { this.setHoleRect(0, 0, 0, 0); return; }
-      const t = _target; this.setTarget(t.row, t.col, -1); this._clusterHole(h, t.minRow, t.maxRow, t.minCol, t.maxCol); return;
+      const t = _target; this.setTarget(t.row, t.col, -1); this._clusterHole(h, t.row, t.row, t.col, t.col); return;
     }
     this.setTarget(-1, -1, -1); this.setHoleRect(0, 0, 0, 0);
   }
@@ -510,7 +511,7 @@ export class TutorialDirector {
     const right = lay.colCenterX(maxCol) + span / 2;
     const bottom = lay.rowCenterY(maxRow) - span / 2;
     const top = lay.rowCenterY(minRow) + span / 2;
-    this.setHoleRect(left - 8, bottom - 8, (right - left) + 16, (top - bottom) + 16);
+    this.setHoleRect(left - 4, bottom - 4, (right - left) + 8, (top - bottom) + 8);
   }
   private _traySlotHole(h: TutorialRunHost, slot: number): void {
     const lay = trayLayout(h.trayDrawRows(), DESIGN_W);
