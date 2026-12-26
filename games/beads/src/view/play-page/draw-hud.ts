@@ -58,28 +58,25 @@ export function drawCameraNavigation(
     if (snap.panoramaMode !== 0) {
         const r = PANORAMA_RECT;
         const label = snap.panoramaMode === 2 ? '返回' : '全景';
-        if (menuBitmapReady(MENU_TEXTURES.btnCancel9s)) {
-            builder.blit(MENU_TEXTURES.btnCancel9s, r.x - 2, r.y - 2, r.w + 4, r.h + 4, {
+        // `[WXG-T-1446]` 「全景 / 返回」按钮与底槽「限免」按钮统一木质 9-slice 风格与暖白深影字色。
+        if (menuBitmapReady(MENU_TEXTURES.btnConfirm9s)) {
+            builder.blit(MENU_TEXTURES.btnConfirm9s, r.x - 2, r.y - 2, r.w + 4, r.h + 4, {
                 fx: nineSliceFx(48, 36),
             });
             builder.text(r.x + r.w / 2, r.y + r.h / 2 + 2, label, {
-                fill: WOOD_CONTROL_INK.cancelText,
+                fill: WOOD_CONTROL_INK.confirmText,
                 font: UI_FONT.hudSmall,
                 align: 'center',
                 baseline: 'middle',
-            });
-        } else if (menuBitmapReady(MENU_TEXTURES.btnPaper)) {
-            builder.blit(MENU_TEXTURES.btnPaper, r.x, r.y, r.w, r.h, {
-                fx: nineSliceFx(24, 24),
-            });
-            builder.text(r.x + r.w / 2, r.y + r.h / 2, label, {
-                fill: WOOD_CONTROL_INK.cancelText,
-                font: UI_FONT.hudSmall,
-                align: 'center',
-                baseline: 'middle',
+                shadow: {
+                    color: withAlpha(WOOD_CONTROL_INK.confirmTextShadow, 0.95),
+                    offsetX: 0,
+                    offsetY: -2,
+                    blur: 3,
+                },
             });
         } else {
-            drawButton(builder, palette, r.x, r.y, r.w, r.h, 'paper', 16, label, UI_FONT.hudSmall);
+            drawButton(builder, palette, r.x, r.y, r.w, r.h, 'wood', 16, label, UI_FONT.hudSmall);
         }
     }
     if (!snap.offscreenArrowVisible) return;
