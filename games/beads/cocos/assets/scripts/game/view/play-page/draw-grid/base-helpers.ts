@@ -19,7 +19,7 @@ import { drawBoardOutline, drawBoardRimHalo } from '../../bead-outline';
 import { withAlpha, type BeadsPalette } from '../../palette';
 import type { IronFinaleState, WaveEnvelope } from '../../scene-vfx';
 import { drawEndgameMultiGlow } from '../../locate-vfx';
-import { breathe, celadonRimAlpha, PLAN_D_URGENT_GLOW, urgentRimAlpha } from '../shared';
+import { breathe, celadonRimAlpha } from '../shared';
 
 /**
  * 帧级共享包络/派生槽（`drawGrid` 循环外建一次，⛔ 不进逐格分支重算）。宿主 `draw-grid.ts`
@@ -165,9 +165,9 @@ export function drawGridPreBase(
         if (boardScale <= 1 && snap.panoramaMode === 0) {
             if (m2RimOn) {
                 drawBoardRimHalo(builder, snap, PLAY_PLAN_D_TOKENS.celadonRim, 4, 8, celadonRimAlpha(snap));
-            } else if (snap.urgentVisual) {
-                drawBoardRimHalo(builder, snap, PLAN_D_URGENT_GLOW, 6, 18, urgentRimAlpha(snap));
             }
+            // `[2026-12-26 选 A]` 告急红光统一由 `drawComboVfx::drawUrgentScreenRim` 沿全屏四边绘制，
+            // 移除逐格多边形 `stroke` 的锯齿红三角描边。
         }
         if (ctx.ironState.active && ctx.ironState.stage === 4 && !snap.reduceMotion && boardScale > 1) {
             const liftShadowW = boardW * boardScale;

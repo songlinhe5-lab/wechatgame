@@ -338,7 +338,8 @@ export function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot, t
     const auraRimOn = burstRimAllowed && !burstRimOn && snap.flowAuraGraduated;
     if (m2RimOn && snap.panoramaMode !== 0) {
         drawCeladonUTopRim(builder, celadonRimAlpha(snap));
-    } else if (urgentRimOn && snap.panoramaMode !== 0) {
+    } else if (urgentRimOn) {
+        // `[2026-12-26 选 A]` 普通态与放大态统一走全屏四边三阶柔光晕（取代旧锯齿多边形红框）。
         drawUrgentScreenRim(builder, urgentRimAlpha(snap));
     }
     if (feverRimOn) {

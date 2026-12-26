@@ -518,7 +518,8 @@ export function drawTray(
         // [WXG-T-1206 · spec §3.4-2] 常态静态微标：`alert === 0` ⇒ 固定半径/静态 α（零呼吸）；
         // `alert > 0` ⇒ 0→1→0 包络放大半径 / 拉满 α / 叠绘同源 `TRAY_DOT_INK` 细外环
         //（⛔ 不新增裸 hex）。本槽已有闲置蓝环时不画（同槽不叠两种蓝，WXG-T-1173 口径）。
-        if (dotOn && !idleTray && isGroupHead && !tlHidden && !flightHidden && (snap.trayActionableMask & colorBit) !== 0) {
+        // `[2026-12-26]` 用户裁定移除右上角白点（语义不够明确且立刻可操作提示过强，避免抢思考节奏）。
+        if (false && dotOn && !idleTray && isGroupHead && !tlHidden && !flightHidden && (snap.trayActionableMask & colorBit) !== 0) {
             const dotX = cx + TRAY_SLOT / 2 - TRAY_DOT_RADIUS_PX - 2;
             // `[WXG-T-1154 · P1-2]` 设计坐标系 **Y 轴向上** ⇒ 右上角 = `cy + 半槽 − 半径 − 2`
             //（旧式 `cy − 半槽 + …` 落在右下角，与计划 §3.3-2「右上角」相反）。
