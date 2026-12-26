@@ -293,19 +293,24 @@ export function galleryLayout(tab?: GalleryModalTab, _page = 0, totalCount = 16)
 /** 纪念卡底钮行 id（禅意重拼 / 分享海报）。 */
 const GALLERY_CARD_BTN_IDS: readonly MetaAction[] = ['gallery-start-zen', 'gallery-share-poster'];
 
-/** [WXG-T-1186] 纪念卡：4 枚材质 pill + 禅意重拼 / 分享海报 + 右上 ✕ / 牌外关闭。 */
+/** [WXG-T-1186 / WXG-T-1443] 纪念卡：2×2 宽材质按钮 + 禅意重拼 / 分享海报 + 右上 ✕ / 牌外关闭。 */
 export function galleryCardLayout(): MetaLayout {
     const dlg = computeDialogLayout('tall', 2, true);
     const c = dlg.content;
     const g = GALLERY_GEO;
     const top = c.y + c.h;
     const s = g.cardStyles;
-    const stylesX = c.x + (c.w - (s.pitchX * 3 + s.w)) / 2;
+    const stylesX = c.x + (c.w - (s.pitchX + s.w)) / 2;
     const stylesTop = top - g.cardBand.stylesTopDown;
     const buttons: MetaButton[] = [];
     for (let slot = 0; slot < 4; slot += 1) {
-        buttons.push({ id: 'gallery-select-style', slot,
-            box: mkBox(stylesX + slot * s.pitchX, stylesTop - s.h, s.w, s.h) });
+        const row = (slot / 2) | 0;
+        const col = slot % 2;
+        buttons.push({
+            id: 'gallery-select-style',
+            slot,
+            box: mkBox(stylesX + col * s.pitchX, stylesTop - s.h - row * s.pitchY, s.w, s.h),
+        });
     }
     for (let i = 0; i < GALLERY_CARD_BTN_IDS.length; i += 1) {
         buttons.push({ id: GALLERY_CARD_BTN_IDS[i]!, box: dlg.buttons[i]!.hit as Box });

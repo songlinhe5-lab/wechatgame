@@ -25,9 +25,9 @@
 
 §wechatgame 项目长期笔记=1+87 · §日志蒸馏规程（R2 · WXG-T-0…=7+6 · §项目约定=13+25 · §常用脚本=38+11 · §SubAgent=49+4 · §Rules=53+4 · §Hooks=57+7 · §Headless / CI=64+8 · §已知限制=72+16
 
-## `production/TASKS.md` — 711 行 / 224272 tok / 实测读 4 次
+## `production/TASKS.md` — 715 行 / 224743 tok / 实测读 4 次
 
-§WXG 任务台账（SSOT）=1+712 · §待排（backlog，无号，立项时领取…=682+31
+§WXG 任务台账（SSOT）=1+716 · §待排（backlog，无号，立项时领取…=686+31
 
 ## `production/qa/beads/test-cases.md` — 67 行 / 4029 tok / 实测读 15 次
 
@@ -117,10 +117,10 @@
 
 §UX 规格变更记录与版本链（CHANG…=1+102 · §版本链（头注外移 · 逐字）=7+4 · §变更记录（文末外移 · 逐字）=11+92
 
-## `production/TASKS-DETAIL.md` — 18208 行 / 701971 tok
+## `production/TASKS-DETAIL.md` — 18237 行 / 702529 tok
 
-§WXG 任务台账 · 详情（标题制正文…=1+18209 · §WXG-T-1440=18+9 · §WXG-T-1439=27+8 · §WXG-T-1438=35+8 · §WXG-T-1437=43+10 · §WXG-T-1436=53+10 · §WXG-T-1428=18146+8 · §WXG-T-1429=18154+8 · §WXG-T-1430=18162+8 · §WXG-T-1431=18170+8 · §WXG-T-1432=18178+8 · §WXG-T-1433=18186+8 · §WXG-T-1434=18194+16
-> 本表只列 13 / 1658 节：其余 1645 节 → ctx/index.json（按 path 取 `sections[].anchor` / `startLine`，勿整读）。
+§WXG 任务台账 · 详情（标题制正文…=1+18238 · §WXG-T-1444=18+6 · §WXG-T-1443=24+7 · §WXG-T-1442=31+8 · §WXG-T-1441=39+8 · §WXG-T-1440=47+9 · §WXG-T-1439=56+8 · §WXG-T-1438=64+8 · §WXG-T-1437=72+10 · §WXG-T-1436=82+10 · §WXG-T-1432=18207+8 · §WXG-T-1433=18215+8 · §WXG-T-1434=18223+16
+> 本表只列 13 / 1662 节：其余 1649 节 → ctx/index.json（按 path 取 `sections[].anchor` / `startLine`，勿整读）。
 
 ## `games/breakout/design/concept.md` — 143 行 / 3113 tok / 实测读 217 次
 

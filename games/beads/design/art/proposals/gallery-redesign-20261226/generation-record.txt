@@ -1,0 +1,21 @@
+# Gallery Redesign Edition D — Generation Record (WXG-T-1442)
+
+- Date: 2026-12-26
+- Channel: Figma MCP `generate_image`
+- Model: `gpt-image-2.5-flare` (gacha round; 16 total calls across Editions A/B/C/D, 4 calls for Edition D, 0 wasted)
+- Figma File: `PBIK3RbfGlfzFsAnd97ZsP`
+- Figma Page: `展厅重设计抽卡 · 3版×4页 (Flare)` (`990:71`)
+- Approved Edition: **版式 D · 现役木牌原生风** (user selected `选 D`)
+
+## Nodes & Outputs
+- `D_G01.png` (`864×1536`): node `991:72` — 拼豆展厅 · 作品墙（沿用平顶圆铆钉木牌，去左上角标，3×3 画框+三星，暗木虚线空槽）
+- `D_G02.png` (`864×1536`): node `991:73` — 拼豆展厅 · 手艺印章册（2×4 横排木纹卡片，纯文字头衔「当前头衔：见习匠人」，图形锁图标）
+- `D_G03.png` (`864×1536`): node `991:74` — 完成纪念卡（2×2 宽皮肤钮+图形锁，深胡桃木纹信息牌 B 方案，猫爪火漆章）
+- `D_G04.png` (`864×1536`): node `991:75` — 分享海报（同款钉牌木框，洞洞板底纹，三联战绩卡，空心拼豆色板配方与比例条，木镊子装饰）
+
+## Key Prompt Constraints
+- Exact straight flat-top rectangular cedar/oak wooden board (`ui_dialog_bg_tall` silhouette), NO arched Victorian crown, 4 large round corner rivets, straight nailed title plate, small wooden X button top-right.
+- No phone bezel or device mockup.
+- Real wood grain on every card (both unlocked light oak and locked smoked walnut).
+- Flat text title label (not a pill/button).
+- Wide 2x2 material buttons fitting 4 Chinese characters comfortably with graphic padlock icons.

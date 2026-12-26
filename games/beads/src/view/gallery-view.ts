@@ -13,6 +13,7 @@
  */
 import { nineSliceFx, type RenderModelBuilder } from '@wxgame/framework';
 import { MENU_TEXTURES } from '../config/tuning/menu-textures.js';
+import { LEVEL_SELECT_TEXTURES } from '../config/tuning/level-select.js';
 import { beadStyleLabel } from '../config/tuning/bead-style.js';
 import { TOUCH_MIN } from '../config/tuning/board-tray.js';
 import { GALLERY_GEO } from '../config/tuning/gallery.js';
@@ -48,8 +49,54 @@ const WARM_CREAM_SUB = WOOD_CONTROL_INK.warmCreamSub;
 const EMPTY_CELL_TEXT = withAlpha(WOOD_CONTROL_INK.warmCreamSub, 0.65);
 const EMPTY_SLOT_STROKE = withAlpha(WOOD_CONTROL_INK.walnutInsetBorder, 0.5);
 const LOCKED_CAPSULE_SLICE = nineSliceFx(60, 36);
+const TRAY_BG_SLICE = nineSliceFx(36, 36);
 const SEAL_FALLBACK_OUTER = withAlpha(WOOD_CONTROL_INK.goldAccent, 0.9);
 const SEAL_FALLBACK_INNER = withAlpha(WOOD_CONTROL_INK.dangerText, 0.85);
+const STAR_ICON_W = 24;
+const STAR_ICON_H = 22.5;
+const STAR_ICON_GAP = 4;
+
+/** `[WXG-T-1443]` 绘制 3 枚立体金/空星位图（缺图回退 `STAR_LABELS` 文本）。 */
+function drawGalleryStarRow(
+  builder: RenderModelBuilder,
+  cx: number,
+  cy: number,
+  stars: number,
+  geo: ModalFrameGeometry,
+  sizeScale = 1,
+): void {
+  const filledReady = menuBitmapReady(LEVEL_SELECT_TEXTURES.starFilled);
+  const emptyReady = menuBitmapReady(LEVEL_SELECT_TEXTURES.starEmpty);
+  if (!filledReady && !emptyReady) {
+    builder.text(cx, cy, STAR_LABELS[stars] ?? STAR_LABELS[0]!, {
+      fill: GOLD_ACCENT,
+      font: frameFont(geo, UI_FONT.labelBold),
+      align: 'center',
+      baseline: 'middle',
+      shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
+    });
+    return;
+  }
+  const sw = frameLen(geo, STAR_ICON_W * sizeScale);
+  const sh = frameLen(geo, STAR_ICON_H * sizeScale);
+  const gap = frameLen(geo, STAR_ICON_GAP * sizeScale);
+  const startX = cx - (sw * 3 + gap * 2) / 2;
+  const y = cy - sh / 2;
+  for (let s = 0; s < 3; s += 1) {
+    const tex = s < stars ? LEVEL_SELECT_TEXTURES.starFilled : LEVEL_SELECT_TEXTURES.starEmpty;
+    const x = startX + s * (sw + gap);
+    if (menuBitmapReady(tex)) {
+      builder.blit(tex, x, y, sw, sh);
+    } else {
+      builder.text(x + sw / 2, cy, s < stars ? '★' : '☆', {
+        fill: s < stars ? GOLD_ACCENT : EMPTY_CELL_TEXT,
+        font: frameFont(geo, UI_FONT.labelBold),
+        align: 'center',
+        baseline: 'middle',
+      });
+    }
+  }
+}
 
 export function formatDurationMmSs(ms: number): string {
   if (!Number.isFinite(ms) || ms < 0) return '00:00';
@@ -189,6 +236,21 @@ function drawGalleryWallLeg(builder: RenderModelBuilder, content: DialogBox, geo
     });
   const slots = data.gallerySlots;
   const levels = data.galleryLevels;
+  // `[WXG-T-1443 · 版式 D]` 3×3 展墙统一木托盘底托（复用选关 `ui_level_select_tray`）。
+  const wallTopY = top - frameLen(geo, g.band.wallTopDown + tabOffset);
+  const wallH = frameLen(geo, g.wall.pitchY * 2 + g.wall.cellH);
+  const trayPadX = frameLen(geo, 10);
+  const trayPadY = frameLen(geo, 10);
+  if (menuBitmapReady(LEVEL_SELECT_TEXTURES.tray)) {
+    builder.blit(
+      LEVEL_SELECT_TEXTURES.tray,
+      content.x - trayPadX * 0.5,
+      wallTopY - wallH - trayPadY,
+      content.w + trayPadX,
+      wallH + trayPadY * 2,
+      { fx: TRAY_BG_SLICE },
+    );
+  }
   for (let i = 0; i < _galleryLayout.length; i += 1) {
     const button = _galleryLayout[i]!;
     const b = button.box;
@@ -209,7 +271,7 @@ function drawGalleryWallLeg(builder: RenderModelBuilder, content: DialogBox, geo
     const level = levelIdx >= 0 ? levels?.[slot] : undefined;
     const cleared = levelIdx >= 0 && (data.starsByLevel[levelIdx] ?? 0) > 0;
     if (level !== undefined && cleared) {
-      // [WXG-T-1246] 已收藏格：木框 + 上部暖亚麻展陈内衬 + 珠面居内衬居中 + 底部暖金星（spec §3.3-1）。
+      // [WXG-T-1246 / WXG-T-1443 版式 D] 已收藏格：木框 + 暖亚麻展陈内衬 + 珠面居中（无左上角标）+ 3 枚立体星位图。
       drawWoodContentFrame(builder, x, y, w, h, false);
       const matX = x + frameLen(geo, c.padX);
       const matY = y + frameLen(geo, c.padBottom);
@@ -223,10 +285,7 @@ function drawGalleryWallLeg(builder: RenderModelBuilder, content: DialogBox, geo
       });
       drawBeadFace(builder, level, matX, matY, matW, matH, pal,
         undefined, data.beadStyle, data.beadSize, 'center', false, undefined, true);
-      builder.text(x + w / 2, y + frameLen(geo, c.starRise), STAR_LABELS[data.starsByLevel[levelIdx] ?? 0] ?? STAR_LABELS[0]!, {
-        fill: GOLD_ACCENT, font: frameFont(geo, UI_FONT.labelBold), align: 'center', baseline: 'middle',
-        shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
-      });
+      drawGalleryStarRow(builder, x + w / 2, y + frameLen(geo, c.starRise), data.starsByLevel[levelIdx] ?? 0, geo);
     } else {
       // [WXG-T-1246] 未收藏格：暗胡桃木凹槽底 + 内缩柔描边槽 + 居中「未收藏」（奶油字 α0.65）。
       builder.rect(x, y, w, h, {
@@ -328,26 +387,21 @@ function drawStampsLeg(builder: RenderModelBuilder, geo: ModalFrameGeometry): vo
       shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
     },
   );
-  // `[WXG-T-1360]` 顶栏学徒称号徽章（空串/缺省零命令）。
+  // `[WXG-T-1360 / WXG-T-1443 版式 D]` 顶栏学徒称号改为纯文字右置（去按钮药丸感，避免误判可点击）。
   const badge = data.apprenticeSummaryBadge ?? '';
   if (badge !== '') {
-    const badgeW = 128;
-    const badgeH = 32;
-    const badgeX = dc.x + dc.w - STAMPS_BAR_INSET_X - badgeW;
-    const badgeY = top - STAMPS_BAR_TOP_DOWN - STAMPS_BAR_H + (STAMPS_BAR_H - badgeH) / 2;
-    builder.rect(frameX(geo, badgeX), frameY(geo, badgeY), frameLen(geo, badgeW), frameLen(geo, badgeH), {
-      fill: WOOD_CONTROL_INK.amberTabTop,
-      stroke: WOOD_CONTROL_INK.amberTabBorder,
-      lineWidth: frameLen(geo, 1.5),
-      radius: frameLen(geo, badgeH / 2),
-    });
-    builder.text(frameX(geo, badgeX + badgeW / 2), frameY(geo, badgeY + badgeH / 2), badge, {
-      fill: WOOD_CONTENT_TEXT,
-      font: frameFont(geo, UI_FONT.cell),
-      align: 'center',
-      baseline: 'middle',
-      shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
-    });
+    builder.text(
+      frameX(geo, dc.x + dc.w - STAMPS_BAR_INSET_X - 18),
+      frameY(geo, top - STAMPS_BAR_TOP_DOWN - STAMPS_BAR_H / 2),
+      `当前头衔：${badge}`,
+      {
+        fill: GOLD_ACCENT,
+        font: frameFont(geo, UI_FONT.cell),
+        align: 'right',
+        baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
+      },
+    );
   }
   const items = stamps?.items ?? [];
   const offset = page * STAMPS_PAGE_SIZE;
@@ -373,6 +427,11 @@ function drawStampsLeg(builder: RenderModelBuilder, geo: ModalFrameGeometry): vo
         stroke: WALNUT_INSET_BORDER,
         lineWidth: frameLen(geo, 2),
       });
+      if (menuBitmapReady(MENU_TEXTURES.lock)) {
+        const lw = frameLen(geo, 26);
+        const lh = frameLen(geo, 29);
+        builder.blit(MENU_TEXTURES.lock, sealCx - lw / 2, sealCy - lh / 2, lw, lh);
+      }
     }
     const textX = frameX(geo, cardX + STAMPS_TEXT_X);
     builder.text(textX, frameY(geo, cardTop - STAMPS_TITLE_CY), item.title, {
@@ -469,8 +528,18 @@ function drawCardContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
   const subtitle = level?.name !== undefined
     ? `${data.galleryCardChapterTitle ?? ''} · ${level.name} #${seq}`
     : `${data.galleryCardChapterTitle ?? ''} · #${seq}`;
-  builder.text(cx, top - frameLen(geo, g.cardBand.subtitleCyDown), subtitle, {
-    fill: GOLD_ACCENT, font: frameFont(geo, UI_FONT.labelBold), align: 'center', baseline: 'middle',
+  // `[WXG-T-1443 · 版式 D]` 统一深棕胶囊副标题铭牌。
+  const pillH = frameLen(geo, 36);
+  const pillW = frameLen(geo, Math.max(210, Math.min(content.w - 32, subtitle.length * 20 + 52)));
+  const pillCy = top - frameLen(geo, g.cardBand.subtitleCyDown);
+  builder.rect(cx - pillW / 2, pillCy - pillH / 2, pillW, pillH, {
+    fill: WALNUT_INSET,
+    stroke: WOOD_CONTROL_INK.linenBorder,
+    lineWidth: frameLen(geo, 1.5),
+    radius: pillH / 2,
+  });
+  builder.text(cx, pillCy, subtitle, {
+    fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.labelBold), align: 'center', baseline: 'middle',
     shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
   });
   // [WXG-T-1246] 珠面装裱画框：`286²` 木框 + 内缩 8px 暖亚麻画芯，拼豆成品如挂画居中呈现（spec §3.3-2）。
@@ -529,17 +598,44 @@ function drawCardContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
         radius: pillRadius,
       });
     }
-    builder.text(x + w / 2, visualY + visualH / 2, `${beadStyleLabel(styleId)}${has ? '' : ' · 锁'}`, {
-      fill: selected || has ? WOOD_CONTENT_TEXT : WOOD_TOAST_INK.text,
-      font: frameFont(geo, UI_FONT.cell), align: 'center', baseline: 'middle',
-    });
+    const label = beadStyleLabel(styleId);
+    if (!has && menuBitmapReady(MENU_TEXTURES.lock)) {
+      const lw = frameLen(geo, 22);
+      const lh = frameLen(geo, 24);
+      builder.text(x + (w - lw) / 2, visualY + visualH / 2, label, {
+        fill: WOOD_TOAST_INK.text,
+        font: frameFont(geo, UI_FONT.label),
+        align: 'center',
+        baseline: 'middle',
+      });
+      builder.blit(MENU_TEXTURES.lock, x + w - lw - frameLen(geo, 16), visualY + (visualH - lh) / 2, lw, lh);
+    } else {
+      builder.text(x + w / 2, visualY + visualH / 2, `${label}${has ? '' : ' · 锁'}`, {
+        fill: selected || has ? WOOD_CONTENT_TEXT : WOOD_TOAST_INK.text,
+        font: frameFont(geo, UI_FONT.label),
+        align: 'center',
+        baseline: 'middle',
+      });
+    }
   }
+  // `[WXG-T-1443 · 方案 B]` 深胡桃木证书信息牌 + 内细金线 + 立体三星 + 猫爪火漆章。
   const info = g.cardInfo;
   const infoW = frameLen(geo, info.w);
   const infoH = frameLen(geo, info.h);
   const infoX = cx - infoW / 2;
   const infoY = top - frameLen(geo, band.infoTopDown) - infoH;
-  drawWoodContentFrame(builder, infoX, infoY, infoW, infoH, false);
+  builder.rect(infoX, infoY, infoW, infoH, {
+    fill: WALNUT_INSET,
+    stroke: WOOD_CONTROL_INK.linenBorder,
+    lineWidth: frameLen(geo, 2),
+    radius: frameLen(geo, 16),
+  });
+  const lineInset = frameLen(geo, 8);
+  builder.rect(infoX + lineInset, infoY + lineInset, infoW - lineInset * 2, infoH - lineInset * 2, {
+    stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.45),
+    lineWidth: frameLen(geo, 1),
+    radius: frameLen(geo, 10),
+  });
   const first: FirstClearRecord | undefined = data.galleryCardFirstClear;
   const textX = infoX + frameLen(geo, info.padX);
   // T-Fix-05 ②：`clearedAtMs === 0` ⇒ `formatDateYmd` 为空串，不拼末尾孤立分隔符。
@@ -548,9 +644,10 @@ function drawCardContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
     first ? `首通 ${formatDurationMmSs(first.elapsedMs)}${firstDate !== '' ? ` · ${firstDate}` : ''}` : '早期版本通关', {
       fill: GOLD_ACCENT, font: frameFont(geo, UI_FONT.labelBold), align: 'left', baseline: 'middle',
     });
-  builder.text(textX, infoY + infoH - frameLen(geo, info.qualityDrop),
-    `${STAR_LABELS[data.galleryCardBestStars ?? 0] ?? STAR_LABELS[0]!}  品质 ${data.galleryCardBestSettle ?? 0}`, {
-      fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.label), align: 'left', baseline: 'middle',
+  drawGalleryStarRow(builder, textX + frameLen(geo, 42), infoY + infoH - frameLen(geo, info.qualityDrop), data.galleryCardBestStars ?? 0, geo, 0.95);
+  builder.text(textX + frameLen(geo, 96), infoY + infoH - frameLen(geo, info.qualityDrop),
+    `品质 ${data.galleryCardBestSettle ?? 0}`, {
+      fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.labelBold), align: 'left', baseline: 'middle',
     });
   builder.text(textX, infoY + frameLen(geo, info.summaryRise),
     `${data.galleryCardColorCount ?? 0} 色 · ${data.galleryCardBeadCount ?? 0} 豆 · ${data.galleryCardTierLabel ?? ''}`, {
