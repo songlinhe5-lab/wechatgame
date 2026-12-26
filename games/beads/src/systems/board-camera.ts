@@ -235,27 +235,25 @@ export function applyPan(
  * 不再用 `PUZZLE_BAND` 的 560；新操作心相对带心偏 −8 ⇒ Y 轴上下限**不对称**（如实）。
  */
 /**
- * `[WXG-T-1090]` 拖动/缩放边界至少要露出的盘面格数（用户令：上下左右都至少 4 格珠子可见）。
+ * `[WXG-T-1090/1446]` 拖动/缩放边界至少要露出的盘面格数（上下左右无论缩小放大至少 2 行/列可见）。
  */
-export const MIN_VISIBLE_CELLS = 4;
+export const MIN_VISIBLE_CELLS = 2;
 
 export function clampCamera(cam: BoardCamera, cols: number, rows: number): void {
   cam.zoom = clamp(cam.zoom, CAMERA_ZOOM_MIN, CAMERA_ZOOM_MAX);
   const b = boardPx(cols, rows, cam.zoom);
-  // `[WXG-T-1090 · 用户 2026-11-26 令]` **边界 = 盘面任一侧至少保留 `MIN_VISIBLE_CELLS` 格可见**：
-  // 「珠面上下左右拖动时候，边缘限制必须至少展现出 4 格珠子；缩放过程中也要严格限制」。
-  // 推翻 v1.66/67/69 那套「拖动边触操作界 且 背向边过中线」的双条件窗口：口径改为**可见格数**，
-  // 与缩放无关地一致（缩放路径同样走本函数 ⇒ 过程中也严格受限）。
-  const minVis = MIN_VISIBLE_CELLS * BEAD_PITCH * cam.zoom;
-  // X：盘面左/右可见宽度各 ≥ minVis（视口 = 全宽 `WINDOW_W`，对称）。
-  const minOffX = minVis - WINDOW_W / 2 - b.w / 2;
-  const maxOffX = WINDOW_W / 2 - minVis + b.w / 2;
+  const minVisX = Math.min(MIN_VISIBLE_CELLS, cols) * BEAD_PITCH * cam.zoom;
+  const minVisY = Math.min(MIN_VISIBLE_CELLS, rows) * BEAD_PITCH * cam.zoom;
+  // X：盘面左/右可见宽度各 ≥ minVisX（视口 = 全宽 `WINDOW_W`，对称）。
+  let minOffX = minVisX - WINDOW_W / 2 - b.w / 2;
+  let maxOffX = WINDOW_W / 2 - minVisX + b.w / 2;
+  if (minOffX > maxOffX) { const mid = (minOffX + maxOffX) / 2; minOffX = mid; maxOffX = mid; }
   // Y：`[WXG-T-1105 · 用户 2026-11-27 令]` 视口 = **整屏高**（不再用盘带），盘心仍锚带心；
   // offset 相对带心的偏置 ⇒ 上/下限换算各减 `BAND_MID_Y`（与 `gridLayoutFor` 同源）。
   const screenH = liveDesignHeight();
-  let minOffY = minVis - BAND_MID_Y - b.h / 2;
-  let maxOffY = screenH - minVis - BAND_MID_Y + b.h / 2;
-  // 盘面本身比「屏高 + 2×minVis」还窄时两侧条件会打架 ⇒ 退化为**居中**（不留可拖余量）。
+  let minOffY = minVisY - BAND_MID_Y - b.h / 2;
+  let maxOffY = screenH - minVisY - BAND_MID_Y + b.h / 2;
+  // 盘面本身比「屏高 + 2×minVisY」还窄时两侧条件会打架 ⇒ 退化为**居中**（不留可拖余量）。
   if (minOffY > maxOffY) { const mid = (minOffY + maxOffY) / 2; minOffY = mid; maxOffY = mid; }
   cam.offsetX = clamp(cam.offsetX, minOffX, maxOffX);
   cam.offsetY = clamp(cam.offsetY, minOffY, maxOffY);
