@@ -88,7 +88,7 @@ const MENU_ORDER: readonly SettingsAction[] = [
     'cycle-bead-style',
     'cycle-bead-size',
     'toggle-ghost-symbol',
-    'toggle-smart-auto-select',
+    // `[WXG-T-1446]` 「智能续选」行按用户令从设置弹窗退场（底层保留作二期 Fever 大招储备）。
     // `[WXG-T-1265]` 玩家昵称行（新行索引 10；可视窗 scroll=0 时落在窗外 ⇒ 金样本零漂移）。
     'edit-nickname',
     // `[WXG-T-1335 P3-C4]` 咪豆双套行（索引 11；scroll=0 时落在视窗外 ⇒ 既有金样本零漂移）。
@@ -225,7 +225,6 @@ const TOGGLE_ACTIONS: ReadonlySet<string> = new Set<string>([
     'toggle-large-text',
     'toggle-debug-info',
     'toggle-ghost-symbol',
-    'toggle-smart-auto-select',
     'toggle-debug-guides',
     'toggle-debug-playtest',
 ]);
