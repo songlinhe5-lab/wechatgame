@@ -429,12 +429,12 @@ function drawGalleryWallLeg(builder: RenderModelBuilder, content: DialogBox, geo
     const levelIdx = slots?.[slot] ?? -1;
     const level = levelIdx >= 0 ? levels?.[slot] : undefined;
     const cleared = levelIdx >= 0 && (data.starsByLevel[levelIdx] ?? 0) > 0;
+    // [WXG-T-1446 · DS_G01] 已收藏与未收藏共享同一正方格框单源（对齐顶底与列间距，杜绝空槽拉长不协调）。
+    const fw = w - frameLen(geo, 12);
+    const fh = Math.min(fw, h - frameLen(geo, 36));
+    const fx = x + (w - fw) / 2;
+    const fy = y + h - fh - frameLen(geo, 2);
     if (level !== undefined && cleared) {
-      // [WXG-T-1446 · DS_G01] 已收藏格：方正橡木装裱框居格上部，豆画居中内缩，3 枚大星悬置于框外下方！
-      const fw = w - frameLen(geo, 6);
-      const fh = Math.min(fw, h - frameLen(geo, 36));
-      const fx = x + (w - fw) / 2;
-      const fy = y + h - fh - frameLen(geo, 2);
       const artInset = frameLen(geo, 18);
       const matX = fx + artInset;
       const matY = fy + artInset;
@@ -453,32 +453,26 @@ function drawGalleryWallLeg(builder: RenderModelBuilder, content: DialogBox, geo
       }
       drawBeadFace(builder, level, matX, matY, matW, matH, pal,
         undefined, data.beadStyle, data.beadSize, 'center', false, undefined, true);
-      drawGalleryStarRow(builder, x + w / 2, y + frameLen(geo, c.starRise), data.starsByLevel[levelIdx] ?? 0, geo, 1.08);
+      drawGalleryStarRow(builder, x + w / 2, fy - frameLen(geo, 16), data.starsByLevel[levelIdx] ?? 0, geo, 1.16);
     } else {
-      // [WXG-T-1446 · DS_G01] 未收藏格：四周内缩 4px 的暗胡桃木虚线凹槽 + 居中「未收藏」。
-      const inset = frameLen(geo, 4);
-      const sx = x + inset;
-      const sy = y + inset;
-      const sw = w - inset * 2;
-      const sh = h - inset * 2;
       if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.gallerySlotEmpty)) {
-        builder.blit(DIALOG_CONTENT_TEXTURES.gallerySlotEmpty, sx, sy, sw, sh, { fx: STAMP_CARD_SLICE });
+        builder.blit(DIALOG_CONTENT_TEXTURES.gallerySlotEmpty, fx, fy, fw, fh, { fx: STAMP_CARD_SLICE });
       } else {
-        builder.rect(sx, sy, sw, sh, {
+        builder.rect(fx, fy, fw, fh, {
           fill: WALNUT_INSET,
           stroke: WALNUT_INSET_BORDER,
           lineWidth: frameLen(geo, c.emptyStroke),
           radius: frameLen(geo, c.emptyRadius),
         });
         const dashIn = frameLen(geo, c.emptyInset);
-        builder.rect(sx + dashIn, sy + dashIn, sw - dashIn * 2, sh - dashIn * 2, {
+        builder.rect(fx + dashIn, fy + dashIn, fw - dashIn * 2, fh - dashIn * 2, {
           stroke: EMPTY_SLOT_STROKE,
           lineWidth: frameLen(geo, c.emptyStroke),
           radius: frameLen(geo, c.emptyRadius),
         });
       }
-      builder.text(x + w / 2, y + h / 2, level === undefined ? '' : '未收藏', {
-        fill: EMPTY_CELL_TEXT, font: frameFont(geo, UI_FONT.label), align: 'center', baseline: 'middle',
+      builder.text(fx + fw / 2, fy + fh / 2, level === undefined ? '' : '未收藏', {
+        fill: EMPTY_CELL_TEXT, font: frameFont(geo, UI_FONT.cell), align: 'center', baseline: 'middle',
       });
     }
   }
