@@ -22,7 +22,7 @@ import { DEFAULT_VFX_THEME, type VfxTheme } from '../../config/vfx-themes';
 import { SELECTED_SHADOW_ALPHA, drawEmptySocket, drawFilledBead, drawSocketTintBase, drawStateRing, fillPopEnvelope, socketTintArmActive, type EmptySocketTintOptions, type FilledBeadOptions } from '../bead-render';
 import { menuBitmapReady } from '../meta-widgets';
 import { BEAD_SHADOW_HEX, EXPAND_BTN_TEXT, TRAY_DOT_INK, withAlpha, type BeadInks, type BeadsPalette } from '../palette';
-import { groupLandDropDy, groupLandOffsetMs, groupLandPerBeadMs, liftEase, trayExpandDisplayHeight, trayExpandRowAlpha } from '../scene-vfx';
+import { groupLandDropDy, groupLandOffsetMs, groupLandPerBeadMs, liftEase } from '../scene-vfx';
 import { UI_FONT } from '../ui-theme';
 import { drawButton, drawDashedRect } from '../ui-widgets';
 import { estimateLabelWidth } from '../wood-controls';
@@ -89,20 +89,15 @@ export function drawTray(
     const rows = unlockedRows + (snap.trayCanExpand && trayPreviewFits(unlockedRows) ? 1 : 0);
     // 几何单一真源（§3.4 v1.20）：与 S2 命中测试共用 `trayLayout()`。
     const lay = trayLayout(rows);
-    // `[WXG-T-1294 · spec §3.4]` 托盘扩容 220ms 抽屉展开：仅非 reduceMotion 且旧行数 < 当前已解锁
-    // 行数时生效（静态帧 `trayExpandProgress === 0` ⇒ 逐字节走旧式零额外命令）。
+    // `[WXG-T-1446]` 外框始终保持最终高度（24 槽满尺寸不缩放不跳动），点击限免后仅让
+    // 未解锁行的渐变暗罩平滑淡出（1 - trayExpandProgress → 0），「限免」钮随即消失。
     const expandOn =
         snap.trayExpandProgress > 0 &&
         snap.trayExpandFromRows > 0 &&
         snap.trayExpandFromRows < unlockedRows &&
         !snap.reduceMotion;
-    const fromLay = expandOn ? trayLayout(snap.trayExpandFromRows) : lay;
-    const panelH = expandOn
-        ? trayExpandDisplayHeight(fromLay.panelH, lay.panelH, snap.trayExpandProgress, false)
-        : lay.panelH;
-    const panelBottom = lay.panelBottom; // 底缘锚定不动，高度向上展开
-    // `[WXG-T-1446]` 扩容展开期实时顶缘：新行槽位/底孔仅在抽屉上缘越过后才绘制，避免穿模浮在木框上方。
-    const panelTop = panelBottom + panelH;
+    const panelH = lay.panelH;
+    const panelBottom = lay.panelBottom;
     // `[2026-11-17 用户报「豆子尺寸小巧时，托盘珠还是中空的」]` 托盘珠**随豆径档**（推翻旧 S5
     // 「恒满幅、恒有孔」口径）：内缩 / 无孔 / mask 档三参直接复用网格珠同一把尺
     // （`BEAD_DRAW_INSET_SMALL` + `hideHole` + `holeless`）⇒ 小豆档托盘珠同步缩小且不画孔。
@@ -209,35 +204,17 @@ export function drawTray(
             const slot = snap.traySlots[idx]!;
             const row = Math.floor(idx / TRAY_COLS);
             const col = idx % TRAY_COLS;
-            if (expandOn && row >= snap.trayExpandFromRows && lay.slotCenterY(row) + TRAY_SLOT / 2 > panelTop) continue;
-            const rowAlpha = expandOn
-                ? trayExpandRowAlpha(row, snap.trayExpandFromRows, col, snap.trayExpandProgress, false)
-                : 1;
-            if (rowAlpha < 0.02) continue;
-            if (rowAlpha < 1) builder.setAlpha(rowAlpha);
             if (slot.state === 'free') {
-                if (row >= unlockedRows) {
-                    if (rowAlpha < 1) builder.resetAlpha();
-                    continue;
-                }
+                if (row >= unlockedRows) continue;
                 drawSocketTintBase(builder, lay.slotCenterX(col), lay.slotCenterY(row), TRAY_SLOT, palette.traySlot);
             } else {
                 drawSocketTintBase(builder, lay.slotCenterX(col), lay.slotCenterY(row), socketFace, palette.traySlot);
             }
-            if (rowAlpha < 1) builder.resetAlpha();
         }
         if (rows > unlockedRows) {
             const previewCy = lay.slotCenterY(unlockedRows);
-            if (!expandOn || unlockedRows < snap.trayExpandFromRows || previewCy + TRAY_SLOT / 2 <= panelTop) {
             for (let col = 0; col < TRAY_COLS; col++) {
-                const previewA = expandOn
-                    ? trayExpandRowAlpha(unlockedRows, snap.trayExpandFromRows, col, snap.trayExpandProgress, false)
-                    : 1;
-                if (previewA < 0.02) continue;
-                if (previewA < 1) builder.setAlpha(previewA);
                 drawSocketTintBase(builder, lay.slotCenterX(col), previewCy, TRAY_SLOT, palette.traySlot);
-                if (previewA < 1) builder.resetAlpha();
-            }
             }
         }
     }
@@ -259,11 +236,7 @@ export function drawTray(
         const slot = snap.traySlots[idx]!;
         const row = Math.floor(idx / TRAY_COLS);
         const col = idx % TRAY_COLS;
-        // `[WXG-T-1294 · spec §3.4]` 扩容新增行槽位/珠子按列左→右错峰淡入（`alpha < 0.02` 跳过）。
-        if (expandOn && row >= snap.trayExpandFromRows && lay.slotCenterY(row) + TRAY_SLOT / 2 > panelTop) continue;
-        const rowAlpha = expandOn
-            ? trayExpandRowAlpha(row, snap.trayExpandFromRows, col, snap.trayExpandProgress, false)
-            : 1;
+        const rowAlpha = 1;
         if (rowAlpha < 0.02) continue;
         const rowFaded = rowAlpha < 1;
         if (rowFaded) builder.setAlpha(rowAlpha);
@@ -559,13 +532,7 @@ export function drawTray(
     }
     if (rows > unlockedRows) {
         const previewCy = lay.slotCenterY(unlockedRows);
-        if (!expandOn || unlockedRows < snap.trayExpandFromRows || previewCy + TRAY_SLOT / 2 <= panelTop) {
         for (let col = 0; col < TRAY_COLS; col++) {
-            const previewA = expandOn
-                ? trayExpandRowAlpha(unlockedRows, snap.trayExpandFromRows, col, snap.trayExpandProgress, false)
-                : 1;
-            if (previewA < 0.02) continue;
-            if (previewA < 1) builder.setAlpha(previewA);
             drawEmptySocket(
                 builder,
                 lay.slotCenterX(col),
@@ -578,8 +545,6 @@ export function drawTray(
                 trayInset,
                 trayEmptySocketOpts,
             );
-            if (previewA < 1) builder.resetAlpha();
-        }
         }
         // 未解锁预览行：在正常底槽之上叠加自上而下的透明度渐变蒙版，示意未解锁。
         const maskX = lay.panelX + innerPadX + 2;
@@ -591,6 +556,24 @@ export function drawTray(
             builder.rect(maskX, maskTop - (i + 1) * bandH, maskW, bandH, {
                 fill: PREVIEW_GRADIENT_BANDS[i]!,
             });
+        }
+    } else if (expandOn) {
+        // `[WXG-T-1446]` 点击限免刚解锁那几帧：木框保持 24 槽满尺寸，仅让原 12 格渐变阴影平滑淡出。
+        const veilA = Math.max(0, Math.min(1, 1 - snap.trayExpandProgress));
+        if (veilA > 0.02) {
+            const unlockedCy = lay.slotCenterY(snap.trayExpandFromRows);
+            const maskX = lay.panelX + innerPadX + 2;
+            const maskW = lay.panelW - innerPadX * 2 - 4;
+            const maskH = TRAY_SLOT + 4;
+            const maskTop = unlockedCy + TRAY_SLOT / 2 + 2;
+            const bandH = maskH / PREVIEW_GRADIENT_BANDS.length;
+            builder.setAlpha(veilA);
+            for (let i = 0; i < PREVIEW_GRADIENT_BANDS.length; i++) {
+                builder.rect(maskX, maskTop - (i + 1) * bandH, maskW, bandH, {
+                    fill: PREVIEW_GRADIENT_BANDS[i]!,
+                });
+            }
+            builder.resetAlpha();
         }
     }
     builder.endContainer(); // `[WXG-T-1096]` 与上方 beginContainer(TRAY_SCOPE_ID) 成对
