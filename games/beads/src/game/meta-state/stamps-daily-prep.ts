@@ -5,7 +5,8 @@
  * pure-refactor：逻辑与原实现逐行等价。
  */
 
-import { CRAFT_STAMPS, DAILY_PREP_TASK_COUNT, DAILY_PREP_WEEKLY_CHEST_COINS, DAILY_PREP_WEEKLY_TARGET, type DailyPrepTaskKind } from '../../config/tuning/daily-challenge.js';
+import { CRAFT_STAMPS, DAILY_PREP_TASK_COUNT, DAILY_PREP_WEEKLY_CHEST_COINS, DAILY_PREP_WEEKLY_CHEST_POWERUP, DAILY_PREP_WEEKLY_TARGET, type DailyPrepTaskKind } from '../../config/tuning/daily-challenge.js';
+import type { AllPowerupType } from '../../config/tuning/gameplay-powerups.js';
 import { STAMP_CRAFTSMAN_THRESHOLD, STAMP_DISCOUNT_TICKET_MAX } from '../../config/tuning/menu-shop-cat.js';
 
 import {
@@ -16,6 +17,7 @@ import {
     type DailyPrepUnlockFilter,
     type StampEvalFacts,
 } from '../../systems/daily-challenge.js';
+import type { PowerupGrantOutcome, PowerupGrantSource } from '../../systems/powerup-inventory.js';
 import type { DailyPrepViewData, StampsViewData } from '../../view/meta-types.js';
 import type { BeadsMeta } from '../meta-save-schema.js';
 
@@ -47,6 +49,7 @@ export interface StampsDailyPrepHost {
     setDiscountTickets(next: number): void;
     craftsmanTierGranted(): boolean;
     setCraftsmanTierGranted(next: boolean): void;
+    grantPowerup(type: AllPowerupType, count: number, source: PowerupGrantSource): PowerupGrantOutcome;
 }
 
 // #region stamps-daily-prep 印章与每日备料（WXG-T-1333 · P3-C3）
@@ -64,6 +67,7 @@ export class StampsDailyPrepController {
     private _dailyPrepWeeklyStampedDate = '';
     /** `[WXG-T-1351]` L09 前暂存的印章判定事实（只记不发；`flushDeferredStamps` 追溯消费）。 */
     private _deferredStampFacts: StampEvalFacts | null = null;
+    private _lastWeeklyChestPowerupGrant: { readonly type: AllPowerupType; readonly outcome: PowerupGrantOutcome } | null = null;
 
     constructor(host: StampsDailyPrepHost) {
         this._host = host;
@@ -268,9 +272,14 @@ export class StampsDailyPrepController {
         return reward;
     }
 
+    /** 最近一次备料周宝箱道具投放结果（供壳层当帧弹 Toast）。 */
+    get lastWeeklyChestPowerupGrant(): { readonly type: AllPowerupType; readonly outcome: PowerupGrantOutcome } | null {
+        return this._lastWeeklyChestPowerupGrant;
+    }
+
     /**
-     * 领取备料周宝箱：`weeklyStep >= 7` ⇒ 发 100 豆、步进归零、`weeklyChestClaims += 1`、
-     * 发 `wallet:changed` 与 `daily_prep:weekly_chest` `{ rewardCoins, totalClaims }`，返回 100；
+     * 领取备料周宝箱：`weeklyStep >= 7` ⇒ 发 100 豆 + `daily_drop` 附赠抖豆筛 ×1、步进归零、
+     * `weeklyChestClaims += 1`、发 `wallet:changed` 与 `daily_prep:weekly_chest`，返回 100；
      * 否则返回 `0` 零副作用。
      */
     claimDailyPrepWeeklyChest(): number {
@@ -287,7 +296,11 @@ export class StampsDailyPrepController {
         });
         this._host.saveAndNotify();
         this._host.emit('wallet:changed', { coins });
-        this._host.emit('daily_prep:weekly_chest', { rewardCoins: reward, totalClaims: this._weeklyChestClaims });
+        const dropType = DAILY_PREP_WEEKLY_CHEST_POWERUP;
+        const grantOutcome = this._host.grantPowerup(dropType, 1, 'daily_drop');
+        const powerupGrant = { type: dropType, outcome: grantOutcome };
+        this._lastWeeklyChestPowerupGrant = powerupGrant;
+        this._host.emit('daily_prep:weekly_chest', { rewardCoins: reward, totalClaims: this._weeklyChestClaims, powerupGrant });
         return reward;
     }
 

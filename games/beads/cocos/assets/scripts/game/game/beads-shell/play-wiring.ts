@@ -168,8 +168,14 @@ export function buildPlayGameOptions(w: PlayWiringTarget, options: PlayShellOpti
             if (outcome.isNewBest) {
                 void w._services?.capabilities?.social?.submitRankScore?.('daily', dateKeyStr, score);
             }
+            const drop = outcome.powerupGrant;
+            const reason = drop
+                ? (drop.outcome.blockedByBudget ? '每日挑战奖励'
+                    : drop.outcome.convertedCoins > 0 ? `每日挑战奖励（道具已满折+${drop.outcome.convertedCoins}豆）`
+                    : `每日挑战奖励（附赠${drop.type === 'hourglass' ? '沙漏' : drop.type === 'trayRestore' ? '扫豆刷' : '道具'}）`)
+                : '每日挑战奖励';
             return outcome.totalCoins > 0
-                ? { coins: outcome.totalCoins, reason: '每日挑战奖励', capped: false }
+                ? { coins: outcome.totalCoins, reason, capped: false }
                 : null;
         },
         // `[WXG-T-1335 · P3-C4]` 禅意完工 ⇒ 备料单 `zen_clear` + 印章评估（零发豆零写档，spec §3.4）。

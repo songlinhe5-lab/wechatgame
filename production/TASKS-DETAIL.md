@@ -18295,10 +18295,15 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1449
 
-- **状态**：🔄 规划就绪/待执行端施工（2026-12-27 · Antigravity/Neon 规划轨 · 跨域编排子包 Wave 2/3 · 强依赖 `WXG-T-1448` · `beads-powerup-inventory-loop`）
-- **Base Commit**：`d5026b573a24e832bbd176947d312dfab6e2129c`（执行端须基于 `WXG-T-1448` 合并后的 `HEAD` 开工）
-- **目标与范围**：打通道具背包经济轻循环（免费获取 ↔ 局外囤货购买）：① `daily-challenge.ts` 声明每日连胜道具投放（Day 3 `trayRestore ×1` / Day 7 `hourglass ×1`）与备料周宝箱投放（`randomRestore ×1`），每周合计 `60+80+80 = 220 ≤ 240` 周预算；② `shop-inventory.ts` + `meta-state.ts` 新增原子购买 `buyPowerupToInventory(type)`（扣豆前先验单型上限 3 与总量上限 8 防误花豆折 20 豆，通过则扣豆+入库一次 `patchSave`）；③ 经 `DailyAdsHost` / `StampsDailyPrepHost` 单向注入 `grantPowerup` 接入 `daily-ads.ts` 与 `stamps-daily-prep.ts`（严守 `meta-state/*` 零同级互引，`claimDailyPrepWeeklyChest` 保持返回 `100` 向后兼容）；④ 壳层 `play-wiring.ts` / `meta-action-coordinator.ts` 补齐赠礼入库与满仓折豆 Toast；⑤ 新增聚焦单测 `powerup-inventory-loop.test.ts`（≤400L）并同步 Cocos 镜像。
-- **硬边界**：零新增 `src/**/*.ts`、禁触碰 `.scene`/`.prefab`/`.meta`（L1）与 `view/**` / `systems-index.md`、`shop-inventory.ts` 守 `≤ 500L`、不碰工作树既有并发脏件。
+- **状态**：✅ 完成（2026-12-27 · Antigravity/Neon 规划/盲审轨 · 二次盲审 PASS 零缺陷 · 跨域编排子包 Wave 2/3 · 正式解锁 `WXG-T-1450`）
+- **Base Commit**：`d5026b573a24e832bbd176947d312dfab6e2129c`（基于 `WXG-T-1448` 合并后 `20017a463` 施工，一审返工单 `7290fa025`）
+- **目标与范围**：打通道具背包经济轻循环（免费获取 ↔ 局外囤货购买）：① `daily-challenge.ts` 声明每日连胜道具投放（Day 3 `trayRestore ×1` / Day 7 `hourglass ×1`）与备料周宝箱投放（`randomRestore ×1`），每周合计 `60+80+80 = 220 ≤ 240` 周预算；② `shop-inventory.ts`（499L ≤ 500L）+ `meta-state.ts`（460L）新增原子购买 `buyPowerupToInventory(type)`（扣豆前先验单型上限 3 与总量上限 8 防误花豆折 20 豆，通过则扣豆+入库一次 `patchSave`）；③ 经 `DailyAdsHost` / `StampsDailyPrepHost` 单向注入 `grantPowerup` 接入 `daily-ads.ts` 与 `stamps-daily-prep.ts`（严守 `meta-state/*` 零同级互引，`claimDailyPrepWeeklyChest` 保持返回 `100` 向后兼容）；④ 壳层 `play-wiring.ts` / `meta-action-coordinator.ts`（仅 +5L）补齐赠礼入库与满仓折豆 Toast；⑤ 新增聚焦单测 `powerup-inventory-loop.test.ts`（197L ≤ 400L）并同步 7 份 Cocos 镜像。
+- **审查与验证闭环**：
+  - 一审 FAIL（`7290fa025`）：1 条 P1（`T-Fix-01`：`stamps-and-daily-prep.test.ts:585` 周宝箱事件严格 `.toEqual` 缺新增 `powerupGrant` 载荷），规划端追认该测试文件入白名单并下发返工；
+  - 二审 PASS（零缺陷）：`T-Fix-01` 精准随迁且未削弱任何既有断言；`analytics-feature.ts` `iaaParams` 经核验仅透传原始类型（`string|number|boolean`），`powerupGrant` 对象不会透传至微信分析 SDK；
+  - 静态与编译门：`tsc --noEmit` 0 错、`check:es5spread` 439 文件 0 错、`framework:sync:check`（beads 129+295）一致、`check:links` & `check:tasks` 全绿；`check:architecture` 23 项与 `check:frozen-values` `AUDIO_CLIP_TOTAL`（35 vs 38）及 `beads-shell.test.ts` 3 例并发装扮馆/侧栏 WIP 失败均按 K-243 披露隔离，零本单引入违例；
+  - 定向 5 套件：**101/101 全绿**（`stamps-and-daily-prep` 21/21、`powerup-inventory-loop` 6/6、`daily-challenge` 27/27、`powerup-inventory-and-hourglass` 40/40、`powerup-rebalance-v238` 7/7）。
+- **知识沉淀统计**：`node tools/scripts/kb-sync.mjs --task=WXG-T-1449` → 活跃条目 **269**（本次新补号 **0**）、归档条目 **0**、`nextId: 273`、写入无（工作树与产物一致）。
 - **交接三件套**：
   - `production/specs/beads-powerup-inventory-loop/spec.md`
   - `production/specs/beads-powerup-inventory-loop/tasks.md`

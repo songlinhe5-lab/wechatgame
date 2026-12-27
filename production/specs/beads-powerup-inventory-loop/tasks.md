@@ -53,7 +53,7 @@
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
 
-- [ ] `T-Fix-01` **[P1]** `games/beads/tests/stamps-and-daily-prep.test.ts:585` — 周宝箱事件 `daily_prep:weekly_chest` 严格 `.toEqual` 未包含新增的 `powerupGrant` 字段导致用例失败（规划端已追认该测试文件入 `spec.md §4` 白名单）。
+- [x] `T-Fix-01` **[P1]** `games/beads/tests/stamps-and-daily-prep.test.ts:585` — 周宝箱事件 `daily_prep:weekly_chest` 严格 `.toEqual` 未包含新增的 `powerupGrant` 字段导致用例失败（规划端已追认该测试文件入 `spec.md §4` 白名单）。
   - **目标文件**：`games/beads/tests/stamps-and-daily-prep.test.ts`
   - **修改要求**：将 L585–588 随迁为校验 `wallet:changed` 与 `daily_prep:weekly_chest`（`rewardCoins: 100`, `totalClaims: 1`, `powerupGrant: expect.objectContaining({ type: 'randomRestore', outcome: expect.objectContaining({ added: 1, convertedCoins: 0, blockedByBudget: false }) })`），同时断言 `r.meta.powerupInventory.randomRestore === 1`；⛔ 不得削弱同文件其余 20 条断言。
   - **验证命令**：`cd games/beads && ../../node_modules/.bin/vitest run tests/stamps-and-daily-prep.test.ts tests/powerup-inventory-loop.test.ts`

@@ -584,8 +584,19 @@ describe('[WXG-T-1333] 正常主路径 · 16 枚印章 + 每日备料单 + 周�
     expect(r.meta.coins).toBe(coins);
     expect(r.events.slice(evBeforeChest)).toEqual([
       { type: 'wallet:changed', payload: { coins } },
-      { type: 'daily_prep:weekly_chest', payload: { rewardCoins: 100, totalClaims: 1 } },
+      {
+        type: 'daily_prep:weekly_chest',
+        payload: {
+          rewardCoins: 100,
+          totalClaims: 1,
+          powerupGrant: expect.objectContaining({
+            type: 'randomRestore',
+            outcome: expect.objectContaining({ added: 1, convertedCoins: 0, blockedByBudget: false }),
+          }),
+        },
+      },
     ]);
+    expect(r.meta.powerupInventory.randomRestore).toBe(1);
     const resetView = r.meta.getDailyPrepViewData(true);
     expect(resetView.weeklyChestStep).toBe(0);
     expect(resetView.weeklyChestClaimable).toBe(false);

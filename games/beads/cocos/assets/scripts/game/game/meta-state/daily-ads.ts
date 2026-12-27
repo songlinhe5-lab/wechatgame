@@ -5,7 +5,8 @@
  * pure-refactor：逻辑与原实现逐行等价。
  */
 
-import { DAILY_STREAK_CYCLE_DAYS } from '../../config/tuning/daily-challenge';
+import { DAILY_STREAK_CYCLE_DAYS, DAILY_STREAK_POWERUP_DROPS } from '../../config/tuning/daily-challenge';
+import type { AllPowerupType } from '../../config/tuning/gameplay-powerups';
 import { ASSIST_AD_DAILY_LIMIT, CLEAR_DOUBLE_AD_DAILY_LIMIT, MATERIAL_TRIAL_AD_DAILY_LIMIT } from '../../config/tuning/gameplay-timer';
 
 import {
@@ -13,7 +14,12 @@ import {
     effectiveDailyStreak,
     type DailyClearOutcome,
 } from '../../systems/daily-challenge';
+import type { PowerupGrantOutcome, PowerupGrantSource } from '../../systems/powerup-inventory';
 import type { BeadsMeta } from '../meta-save-schema';
+
+export type DailyClearRecordResult = DailyClearOutcome & {
+    readonly powerupGrant?: { readonly type: AllPowerupType; readonly outcome: PowerupGrantOutcome };
+};
 
 /** 最小单向宿主接口（`MetaState` 结构实现）；当日键统一经 `todayKey()` 注入。 */
 export interface DailyAdsHost {
@@ -24,6 +30,7 @@ export interface DailyAdsHost {
     patchSave(patch: Partial<BeadsMeta>): void;
     saveAndNotify(): void;
     emit(type: string, payload: unknown): void;
+    grantPowerup(type: AllPowerupType, count: number, source: PowerupGrantSource): PowerupGrantOutcome;
 }
 
 // #region daily-ads 每日挑战与广告配额（WXG-T-1190 / 1191 / 1248）
@@ -78,7 +85,7 @@ export class DailyAdsController {
      * 落盘三字段 + 加豆 + `wallet:changed` + 云脏标（`onSaveWritten`）。
      * 同日复刷 ⇒ `totalCoins = 0`、仅可能刷新 `bestScore`。
      */
-    recordDailyClear(dayKey: string, score: number): DailyClearOutcome {
+    recordDailyClear(dayKey: string, score: number): DailyClearRecordResult {
         const outcome = computeDailyClearProgress(
             { clearedDate: this._dailyDate, streak: this._dailyStreak, bestScore: this._dailyBest },
             dayKey,
@@ -100,6 +107,13 @@ export class DailyAdsController {
         });
         this._host.saveAndNotify();
         if (outcome.totalCoins > 0) this._host.emit('wallet:changed', { coins });
+        if (outcome.firstClearToday) {
+            const dropType = DAILY_STREAK_POWERUP_DROPS[outcome.cycleDay];
+            if (dropType) {
+                const grantOutcome = this._host.grantPowerup(dropType, 1, 'daily_drop');
+                return { ...outcome, powerupGrant: { type: dropType, outcome: grantOutcome } };
+            }
+        }
         return outcome;
     }
 

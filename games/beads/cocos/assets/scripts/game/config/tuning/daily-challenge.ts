@@ -6,6 +6,7 @@
  */
 
 import type { StampCategory } from '../../view/meta-types';
+import type { AllPowerupType } from './gameplay-powerups';
 
 /** 每日选图池上限：只取 `difficultyOf().tier ≤ 2`（简单/中等/难）。 */
 export const DAILY_POOL_MAX_TIER = 2;
@@ -24,6 +25,12 @@ export const DAILY_STREAK_MILESTONES: ReadonlyArray<{
   { day: 3, bonusCoins: 30 },
   { day: 7, bonusCoins: 80 },
 ];
+
+/** 每日挑战 7 日连胜周期道具投放（走 `daily_drop`：Day 3 扫豆刷 60 + Day 7 沙漏 80）。 */
+export const DAILY_STREAK_POWERUP_DROPS: Readonly<Record<number, AllPowerupType>> = Object.freeze({
+  3: 'trayRestore',
+  7: 'hourglass',
+});
 
 /**
  * 主菜单「每日」纸钮（Q2=A）：「展厅」正上方叠放，`y = ctaBox.y + 96`，
@@ -127,6 +134,8 @@ export const DAILY_PREP_TASK_REWARD_COINS = 20;
 export const DAILY_PREP_WEEKLY_TARGET = 7;
 /** 周宝箱奖励豆数。 */
 export const DAILY_PREP_WEEKLY_CHEST_COINS = 100;
+/** 每日备料单周宝箱附赠道具（走 `daily_drop`：抖豆筛 80；三项周合计 60+80+80=220 ≤ 240）。 */
+export const DAILY_PREP_WEEKLY_CHEST_POWERUP: AllPowerupType = 'randomRestore';
 /** 每日看广告换任务上限（D-9）。 */
 export const DAILY_PREP_SWAP_AD_DAILY_LIMIT = 1;
 

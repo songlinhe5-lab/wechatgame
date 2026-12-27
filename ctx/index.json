@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "5f2682fd89ee4b5fccda4d24ba9d85fb4b8a8b7ef08312d9f7f9c4a3a07a2d13",
+      "sha256": "06805cbd74b4ffe3d8a0c2addfec34a62e6081216fcc82fe62cdb39256194d4e",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 706560 18316 normal",
+          "summary": "1 production/TASKS-DETAIL.md 706893 18321 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5216,
       "lines": 159,
-      "sha256": "5d2f173f6c815a70516bbb22a0a72282511233420859f9f82f19d767b25c8188",
+      "sha256": "b01ba010e4347e82393a67a8b7b2aaafdfc4e86f093a88d1326c12857087f856",
       "tier": "normal",
       "sections": [
         {
@@ -849,7 +849,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 721 行 / 225944 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 721 行 / 226020 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 18316 行 / 706560 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 18321 行 / 706893 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 123,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18317 · §WXG-T-1446=18+10 · §WXG-T-1",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18322 · §WXG-T-1446=18+10 · §WXG-T-1",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -85060,17 +85060,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 706560,
-      "lines": 18316,
-      "sha256": "a8ff66bde23e1c7c24f2acff0e414d78ba6c1a58718a1abdde1c40ea9237fa81",
+      "tokens": 706893,
+      "lines": 18321,
+      "sha256": "94dffea06c1604b2a32cec0a813484de210a8c80aa50a2e726816af99c73ee73",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18317,
-          "tokens": 706543,
+          "endLine": 18322,
+          "tokens": 706877,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -107789,20 +107789,21 @@
           "anchor": "§WXG-T-1449",
           "level": 2,
           "startLine": 18296,
-          "endLine": 18306,
-          "tokens": 475,
-          "summary": "状态：🔄 规划就绪/待执行端施工（2026-12-27 · Antigravity/Neon 规划轨 · 跨域编排子包",
+          "endLine": 18311,
+          "tokens": 808,
+          "summary": "状态：✅ 完成（2026-12-27 · Antigravity/Neon 规划/盲审轨 · 二次盲审 PASS 零缺陷",
           "keywords": [
             "WXG",
             "Antigravity",
-            "Neon"
+            "Neon",
+            "PASS"
           ]
         },
         {
           "anchor": "§WXG-T-1450",
           "level": 2,
-          "startLine": 18307,
-          "endLine": 18317,
+          "startLine": 18312,
+          "endLine": 18322,
           "tokens": 556,
           "summary": "状态：🔄 规划就绪/待执行端施工（2026-12-27 · Antigravity/Neon 规划轨 · 跨域编排子包",
           "keywords": [
@@ -107815,9 +107816,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 225944,
+      "tokens": 226020,
       "lines": 721,
-      "sha256": "45be7f7ada6d449263c35691c51d6f2fa2b3306d7c4c8d3d561ea8099faf5186",
+      "sha256": "689a60aef0d4fcd542676d49143920fc5f815fd7f5815bc46f8765c229e5022f",
       "tier": "hot",
       "sections": [
         {
@@ -107825,7 +107826,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 722,
-          "tokens": 225935,
+          "tokens": 226011,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -164413,9 +164414,9 @@
     },
     {
       "path": "production/specs/beads-powerup-inventory-loop/checklist.md",
-      "tokens": 630,
+      "tokens": 824,
       "lines": 30,
-      "sha256": "717a534d05e457e233be6210d0c7eac07d2d592e03cc8da85a3346f7b5387d8c",
+      "sha256": "4d4ccef9c8db4e1676a6beccdb4d012d14b3aa583c9f71ead7c3c57b6f34f481",
       "tier": "normal",
       "sections": [
         {
@@ -164423,7 +164424,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 31,
-          "tokens": 603,
+          "tokens": 797,
           "summary": "关联：production/specs/beads-powerup-inventory-loop/spec.md ｜ t",
           "keywords": [
             "Checklist",
@@ -164440,7 +164441,7 @@
           "startLine": 5,
           "endLine": 10,
           "tokens": 124,
-          "summary": "[ ] 已确认上游 WXG-T-1448（Wave 1）已合并，POWERUP_WEEKLY_BUDGET_COINS ",
+          "summary": "[x] 已确认上游 WXG-T-1448（Wave 1）已合并，POWERUP_WEEKLY_BUDGET_COINS ",
           "keywords": [
             "WXG",
             "Wave",
@@ -164453,8 +164454,8 @@
           "level": 2,
           "startLine": 11,
           "endLine": 16,
-          "tokens": 140,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta，且 games/beads/src 零新增 ",
+          "tokens": 152,
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta，且 games/beads/src 零新增 ",
           "keywords": [
             "scene",
             "prefab",
@@ -164469,8 +164470,8 @@
           "level": 2,
           "startLine": 17,
           "endLine": 23,
-          "tokens": 142,
-          "summary": "[ ] games/beads/tests/powerup-inventory-loop.test.ts ≤ 400L，",
+          "tokens": 293,
+          "summary": "[x] games/beads/tests/powerup-inventory-loop.test.ts ≤ 400L（",
           "keywords": [
             "games",
             "beads",
@@ -164486,7 +164487,7 @@
           "startLine": 24,
           "endLine": 26,
           "tokens": 23,
-          "summary": "[ ] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "summary": "[x] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
           "keywords": [
             "pnpm",
             "run",
@@ -164501,8 +164502,8 @@
           "level": 2,
           "startLine": 27,
           "endLine": 31,
-          "tokens": 89,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "tokens": 120,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -164771,7 +164772,7 @@
       "path": "production/specs/beads-powerup-inventory-loop/tasks.md",
       "tokens": 1784,
       "lines": 59,
-      "sha256": "167ed1fdf9b4cbc1878b10dc6c59b47b4d1cb1c2fb2678a7cfadf5df89d9afb6",
+      "sha256": "879f3ecf1bbe7a500ef749d203fe269e0ea7fba07207e0b1cd92199bc166f3c7",
       "tier": "normal",
       "sections": [
         {

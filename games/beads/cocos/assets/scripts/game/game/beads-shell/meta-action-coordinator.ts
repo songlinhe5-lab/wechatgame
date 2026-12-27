@@ -593,6 +593,11 @@ export class MetaActionCoordinator {
             case 'daily-prep-chest': {
                 if ((this.meta?.claimDailyPrepWeeklyChest() ?? 0) === 0) return false;
                 this._playSfx(AUDIO_CLIP_REWARD_CLAIM);
+                const g = this.meta?.lastWeeklyChestPowerupGrant?.outcome;
+                const msg = !g || g.blockedByBudget ? '周宝箱已领 +100 豆'
+                    : g.convertedCoins > 0 ? `周宝箱 +100 豆（道具已满折+${g.convertedCoins}豆）`
+                    : '周宝箱 +100 豆，附赠抖豆筛 ×1';
+                this._host.showShellToast(msg, 2200, 'success');
                 this._host.refreshDailyPrep();
                 this._host.markProgressiveDirty();
                 this._host.evaluateAndUnlockStamps();

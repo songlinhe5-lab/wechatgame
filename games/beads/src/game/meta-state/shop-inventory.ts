@@ -7,7 +7,14 @@
  */
 
 import { BEAD_STYLE_PRICES_COINS } from '../../config/tuning/bead-style.js';
-import type { AllPowerupType, PowerupLevel } from '../../config/tuning/gameplay-powerups.js';
+import {
+    ALL_POWERUP_TYPES,
+    POWERUP_INV_CAP_PER_TYPE,
+    POWERUP_INV_CAP_TOTAL,
+    powerupBuyPrice,
+    type AllPowerupType,
+    type PowerupLevel,
+} from '../../config/tuning/gameplay-powerups.js';
 import { SIGNIN_REWARDS, SKIN_PRICES_COINS } from '../../config/tuning/menu-meta.js';
 import { discountedCosmeticPrice, STAMP_CRAFTSMAN_THRESHOLD, STAMP_DISCOUNT_TICKET_MAX, VFX_THEME_PRICES_COINS } from '../../config/tuning/menu-shop-cat.js';
 
@@ -16,6 +23,7 @@ import {
     grantPowerupItem,
     migrateLegacyFreeFlags,
     normalizePowerupInventory,
+    totalInventoryCount,
     type PowerupGrantOutcome,
     type PowerupGrantSource,
     type PowerupInventory,
@@ -42,6 +50,15 @@ import type { BeadsMeta } from '../meta-save-schema.js';
 export interface SigninReward {
     readonly coins: number;
     readonly hearts: number;
+}
+
+export type BuyPowerupInventoryReason = 'ok' | 'invalid' | 'type_cap' | 'total_cap' | 'insufficient_coins';
+export interface BuyPowerupInventoryOutcome {
+    readonly ok: boolean;
+    readonly reason: BuyPowerupInventoryReason;
+    readonly price: number;
+    readonly coins: number;
+    readonly inventory: PowerupInventory;
 }
 
 /** 装扮拥有集合的落档键（三件买断/grandfather 共用腿）。 */
@@ -192,6 +209,23 @@ export class ShopInventoryController {
         this._host.patchSave({ powerupInventory: res.inventory });
         this._host.saveAndNotify();
         return true;
+    }
+
+    /** 局外囤货原子购买（先验非法/单型3/总8/余额不足，失败零扣零写，通过一次写盘）。 */
+    buyPowerupToInventory(type: AllPowerupType): BuyPowerupInventoryOutcome {
+        const inv = this.powerupInventory, coins = this._host.coins;
+        if (!(ALL_POWERUP_TYPES as readonly string[]).includes(type)) return { ok: false, reason: 'invalid', price: 0, coins, inventory: inv };
+        const price = powerupBuyPrice(type);
+        if (inv[type] >= POWERUP_INV_CAP_PER_TYPE) return { ok: false, reason: 'type_cap', price, coins, inventory: inv };
+        if (totalInventoryCount(inv) >= POWERUP_INV_CAP_TOTAL) return { ok: false, reason: 'total_cap', price, coins, inventory: inv };
+        if (coins < price) return { ok: false, reason: 'insufficient_coins', price, coins, inventory: inv };
+        const granted = grantPowerupItem(inv, this._host.saveData().powerupWeeklyGrants ?? [], type, 1, 'shop_buy', this._host.todayKey());
+        const nextCoins = coins - price;
+        this._host.setCoins(nextCoins);
+        this._host.patchSave({ coins: nextCoins, powerupInventory: granted.inventory });
+        this._host.saveAndNotify();
+        this._host.emit('wallet:changed', { coins: nextCoins });
+        return { ok: true, reason: 'ok', price, coins: nextCoins, inventory: granted.inventory };
     }
 
     // ─────────────────── [WXG-T-1358 · spec §2.2] 道具 Lv1–Lv3 升级

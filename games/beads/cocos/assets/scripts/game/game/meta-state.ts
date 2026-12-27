@@ -1,17 +1,6 @@
 /**
- * MetaState — the out-of-run economy (WXG-T-164 批0). Pure, engine-free logic.
- * Owns the meta sidecar save (`meta-save-schema.ts`) and nothing else.
- *
- * Wave C2/C2-R2 深拆：体力/购心域见 `meta-state/stamina-economy.ts`；店猫（FSM +
- * 咪豆互动）见 `meta-state/shop-cat.ts`；印章与每日备料见 `meta-state/stamps-daily-prep.ts`；
- * 每日挑战与 IAA 配额见 `meta-state/daily-ads.ts`；库存/装扮/购买与签到兑换见
- * `meta-state/shop-inventory.ts`。本宿主保留：`SaveManager` 唯一落盘出口、钱包余额、
- * S12 折券跨域共享态、5 控制器统一水合（构造期装载 + `applyMergedMeta`）与全部公开兼容面。
- *
- * Frozen source: systems-index v1.28 §3.14。语义裁定（WXG-T-164，细则见各子模块）：
- * 扣心时机 = 新局开局/重试（shell 调 {@link spendStamina}）；签到循环制 `claims % 7`
- * 断签不清零；§3.14 v1.99 广告加心可破 `STAMINA_MAX`。**L5**：getter 只读，{@link refresh}
- * 是唯一每帧变更入口；wall clock 经 `clock` 注入（framework 零改动）。
+ * MetaState — 局外经济宿主（Pure, engine-free）。
+ * 子域控制器驻 `meta-state/*.ts`；本宿主保留 `SaveManager` 唯一落盘出口、钱包、S12 折券共享态与公开兼容面。
  */
 
 import { SaveManager, type Storage } from '../../framework/index';
@@ -23,8 +12,8 @@ import {
 } from './meta-state/stamina-economy';
 import { ShopCatMetaController, type ShopCatMetaHost } from './meta-state/shop-cat';
 import { StampsDailyPrepController, type StampsDailyPrepHost } from './meta-state/stamps-daily-prep';
-import { DailyAdsController, type DailyAdsHost } from './meta-state/daily-ads';
-import { ShopInventoryController, type ShopInventoryHost, type SigninReward } from './meta-state/shop-inventory';
+import { DailyAdsController, type DailyAdsHost, type DailyClearRecordResult } from './meta-state/daily-ads';
+import { ShopInventoryController, type BuyPowerupInventoryOutcome, type ShopInventoryHost, type SigninReward } from './meta-state/shop-inventory';
 import {
     META_MIGRATIONS,
     META_SAVE_KEY,
@@ -39,7 +28,6 @@ import type { AllPowerupType, PowerupLevel } from '../config/tuning/gameplay-pow
 import type { ShopCatStyleSet } from '../config/tuning/menu-shop-cat';
 
 import type {
-    DailyClearOutcome,
     DailyPrepUnlockFilter,
     StampEvalFacts,
 } from '../systems/daily-challenge';
@@ -61,7 +49,8 @@ import type { TutorialFlagKey, TutorialFlags } from '../systems/tutorial-directo
 // ── Wave C2-R2 公开兼容面（原导出路径不变）──
 export { ShopCatController, type ShopCatControllerOptions, type ShopCatScenePhase } from './meta-state/shop-cat';
 export { dateKey, type ClearCoinGrant } from './meta-state/stamina-economy';
-export type { SigninReward } from './meta-state/shop-inventory';
+export type { BuyPowerupInventoryOutcome, BuyPowerupInventoryReason, SigninReward } from './meta-state/shop-inventory';
+export type { DailyClearRecordResult } from './meta-state/daily-ads';
 
 // #region types-constants 类型与常量
 /** Loose emit hook — the shell wires it to the framework EventBus. */
@@ -159,6 +148,7 @@ export class MetaState {
             craftsmanTierGranted: (): boolean => self._stampCraftsmanTierGranted,
             setCraftsmanTierGranted: (next: boolean): void => { self._stampCraftsmanTierGranted = next; },
             unlockedStampCount: (): number => self._stamps.unlockedStampCount,
+            grantPowerup: (type, count, source): PowerupGrantOutcome => self._inventory.grantPowerup(type, count, source),
         };
         this._cat = new ShopCatMetaController(shared);
         this._stamps = new StampsDailyPrepController(shared);
@@ -252,6 +242,7 @@ export class MetaState {
     get powerupInventory(): PowerupInventory { return this._inventory.powerupInventory; }
     grantPowerup(type: AllPowerupType, count: number, source: PowerupGrantSource): PowerupGrantOutcome { return this._inventory.grantPowerup(type, count, source); }
     consumePowerup(type: AllPowerupType): boolean { return this._inventory.consumePowerup(type); }
+    buyPowerupToInventory(type: AllPowerupType): BuyPowerupInventoryOutcome { return this._inventory.buyPowerupToInventory(type); }
     get powerupLevels(): PowerupLevels { return this._inventory.powerupLevels; }
     powerupLevel(type: AllPowerupType): PowerupLevel { return this._inventory.powerupLevel(type); }
     powerupUpgradeCost(type: AllPowerupType): number | null { return this._inventory.powerupUpgradeCost(type); }
@@ -289,7 +280,7 @@ export class MetaState {
     /** 当日最高品质分（非当日 ⇒ 0）。 */
     get dailyBestScoreToday(): number { return this._ads.dailyBestScoreToday; }
     /** 每日首通/复刷记账（spec §3.3）：落盘三字段 + 加豆 + `wallet:changed` + 云脏标。 */
-    recordDailyClear(dayKey: string, score: number): DailyClearOutcome { return this._ads.recordDailyClear(dayKey, score); }
+    recordDailyClear(dayKey: string, score: number): DailyClearRecordResult { return this._ads.recordDailyClear(dayKey, score); }
     get doubleCoinAdsLeft(): number { return this._ads.doubleCoinAdsLeft; }
     get canWatchDoubleCoinAd(): boolean { return this._ads.canWatchDoubleCoinAd; }
     /** 2× 领豆发奖腿（§3.11 v2.16 Q1=A）：扣次与加豆同一次 patch 原子写入；任一校验失败零副作用。 */
@@ -330,6 +321,7 @@ export class MetaState {
     /** 记录一次备料任务事件（跨日自动重置；返回本次是否推进进度或计步）。 */
     recordDailyPrepEvent(kind: DailyPrepTaskKind, delta = 1): boolean { return this._stamps.recordDailyPrepEvent(kind, delta); }
     claimDailyPrepTask(slot: number): number { return this._stamps.claimDailyPrepTask(slot); }
+    get lastWeeklyChestPowerupGrant(): { readonly type: AllPowerupType; readonly outcome: PowerupGrantOutcome } | null { return this._stamps.lastWeeklyChestPowerupGrant; }
     claimDailyPrepWeeklyChest(): number { return this._stamps.claimDailyPrepWeeklyChest(); }
     /** 看广告换任务（日限 1 次）：可换 ⇒ 落档 + `daily_prep:swapped`。 */
     swapDailyPrepTask(slot: number): boolean { return this._stamps.swapDailyPrepTask(slot); }
