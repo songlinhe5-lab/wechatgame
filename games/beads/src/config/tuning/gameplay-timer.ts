@@ -147,16 +147,18 @@ export const MISPLACED_PAIRS_MAX = 8;
 export const REVIVE_BONUS_SEC = 180;
 /** 续时加秒下限（短关保护，防 60–90s 小关续时过短）。 */
 export const REVIVE_BONUS_MIN_SEC = 60;
-/** 续时加秒占本关总时长的目标比例（短/中/大 Boss 关体感对齐）。 */
-export const REVIVE_BONUS_RATIO = 0.35;
-/** 续时加秒上限（防极端长盘/测试关溢出）。 */
-export const REVIVE_BONUS_MAX_SEC = 300;
-/** 按本关总时长计算激励续时秒数：`clamp(round(levelTime × 0.35), 60, 300)`；非法入参回落 `REVIVE_BONUS_SEC`。 */
+/** 续时加秒占本关总时长的目标比例（§3.11 v2.38：0.35→0.30）。 */
+export const REVIVE_BONUS_RATIO = 0.30;
+/** 续时加秒上限（§3.11 v2.38：300→180，防长关续时过长）。 */
+export const REVIVE_BONUS_MAX_SEC = 180;
+/** 续命通关星级硬封顶（§3.7 v2.38：1★档→1★，2★/3★档→2★）。 */
+export const REVIVE_STAR_CAP = 2;
+/** 按本关总时长计算激励续时秒数：`clamp(round(levelTime × 0.30 / 5) × 5, 60, 180)`；非法入参回落 `REVIVE_BONUS_SEC`。 */
 export function reviveBonusFor(levelTime: number): number {
   if (!Number.isFinite(levelTime) || levelTime <= 0) return REVIVE_BONUS_SEC;
   return Math.min(
     REVIVE_BONUS_MAX_SEC,
-    Math.max(REVIVE_BONUS_MIN_SEC, Math.round(levelTime * REVIVE_BONUS_RATIO)),
+    Math.max(REVIVE_BONUS_MIN_SEC, Math.round((levelTime * REVIVE_BONUS_RATIO) / 5) * 5),
   );
 }
 /** Successful revives allowed per attempt (reset on full level restart). */

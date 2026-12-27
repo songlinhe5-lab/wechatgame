@@ -18277,10 +18277,17 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1448
 
-- **状态**：🔄 规划就绪/待执行端施工（2026-12-27 · Antigravity/Neon 规划轨 · 跨域编排子包 Wave 1/3 · `beads-powerup-rebalance-core`）
-- **Base Commit**：`d5026b573a24e832bbd176947d312dfab6e2129c`（`d5026b573`）
-- **目标与范围**：按用户 2026-12-27 拍板原子落地道具体系重平衡、失败续命公式重构与 GDD `systems-index.md` **v2.38**（与代码同批落盘守 `check:frozen-values`）：① §3.6 沙漏单价 `100 → 80`（四档 60/80/80/150）、`RANDOM_RESTORE_COUNT` `12 → 16`、沙漏冻结 `15% [15,30]s`（Lv2 `[20,38]s` / Lv3 `[25,45]s`）且移除 I-3 结算判星回拨（严格保留 Layer A 强引导冻表补偿）、周预算 `210 → 240`；② 按型差异化永久升阶表 `POWERUP_UPGRADE_COSTS_BY_TYPE`（扫豆刷 200/400、抖豆筛 250/500、沙漏 250/500、熨贴片 400/700，总池 `4800 → 3200` 豆）；③ `windowRestore` Lv2 升级为 `6×7 / 7×6` 自动取更密矩形窗口 + 1.5× 加权、`randomRestore` `16/20/25`、`trayRestore` 额外直归 `0/4/8`；④ 解除广告道具 `levelOverride = 1` 降级，继承玩家永久升阶等级；⑤ §3.11 续命公式改为 `clamp(round((T×0.30)/5)*5, 60, 180)`，§3.7 新增 `REVIVE_STAR_CAP = 2`（续命通关硬封顶 ≤ 2★，与沙漏冲 3★ 分工）；⑥ 更新 `sim-powerup-2a.mjs` / `sim-powerup-2b.mjs` 全 207 关 0 赚豆仿真（Lv3 顶帽 49/25/56）、新增聚焦单测 `powerup-rebalance-v238.test.ts`（≤400L）并同步 Cocos 镜像。
-- **硬边界**：零新增 `src/**/*.ts` 与 PNG/音频资产、禁触碰 `.scene`/`.prefab`/`.meta`（L1）、严守 `systems/powerups.ts` 棘轮 `≤ 789L / 10132 tok`、不改视图层与 Wave 2/3 模块、不碰工作树既有并发脏件。
+- **状态**：✅ 完成（2026-12-27 · Antigravity/Neon 规划/盲审轨 · 二次盲审 PASS 零缺陷 · 跨域编排子包 Wave 1/3 · 正式解锁 `WXG-T-1449`）
+- **Base Commit**：`d5026b573a24e832bbd176947d312dfab6e2129c`（规划提交 `aa837d52e` / 一审工单 `97114516f`）
+- **目标与范围**：按用户 2026-12-27 拍板原子落地道具体系重平衡、失败续命公式重构与 GDD `systems-index.md` **v2.38**（与代码同批落盘守 `check:frozen-values`）：① §3.6 沙漏单价 `100 → 80`（四档 60/80/80/150）、`RANDOM_RESTORE_COUNT` `12 → 16`、沙漏冻结 `15% [15,30]s`（Lv2 `[20,38]s` / Lv3 `[25,45]s`）且移除沙漏块 `freezeTotalSec += held`（解除 I-3 判星回拨，完整保留 Layer A 强引导冻表补偿）、周预算 `210 → 240`；② 按型差异化永久升阶表 `POWERUP_UPGRADE_COSTS_BY_TYPE`（扫豆刷 200/400、抖豆筛 250/500、沙漏 250/500、熨贴片 400/700，总池 `4800 → 3200` 豆）；③ `windowRestore` Lv2 升级为 `6×7 / 7×6` 自动取更密矩形窗口 + 1.5× 加权（零 RNG、确定性平票）、`randomRestore` `16/20/25`、`trayRestore` 额外直归 `0/4/8`；④ 解除广告道具 `levelOverride = 1` 降级，继承玩家永久升阶等级（保留形参供回放确定性重演）；⑤ §3.11 续命公式改为 `clamp(round((T×0.30)/5)*5, 60, 180)`，§3.7 新增 `REVIVE_STAR_CAP = 2`（续命通关硬封顶 ≤ 2★，与沙漏冲 3★ 分工）；⑥ 更新 `sim-powerup-2a.mjs` / `sim-powerup-2b.mjs` 全 207 关仿真、新增 `powerup-rebalance-v238.test.ts`（226L ≤ 400L）并同步 Cocos 镜像。
+- **盲审与返工轨迹**：
+  - 一审 FAIL（零 P0、2 P1、1 P2）：代码本体与白名单守纪全绿；追认 `powerups-v2.md`（`check:frozen-values` 6 处 `RANDOM_RESTORE_COUNT=12`）与 4 份随迁单测入 `spec.md §4` 白名单并签发 `T-Fix-01..03`（`97114516f`）；
+  - 执行端清零 `T-Fix-01..03` → 二审结论：**PASS（零缺陷）**，全部变更 100% 落在白名单内，L1–L5 与体量棘轮全绿（`systems/powerups.ts` 762L ≤ 789L、`step-hint-coordinator.ts` 633L ≤ 644L、`panels-rank-ad-coordinator.ts` 633L ≤ 634L）。
+- **验证与 K-243 存量披露**：
+  - 207 关仿真：`sim-powerup-2a.mjs`（`poolFreeze=[17,30]` / 0 赚豆 / `weeklyBudgetCap=240` / 无回拨不降星不超 3★）与 `sim-powerup-2b.mjs`（Lv3 顶帽 `49/25/56` 0 赚豆 / `upgradeTotalCoins=3200` / 3 档包络全达标）均退出码 0；
+  - 静态与编译门：`tsc --noEmit` 0 错、`check:es5spread` 439 文件 0 错、`framework:sync:check`（beads 129+295）一致、`check:architecture` 本单 8 源件 0 违例、`check:frozen-values` 清零 6 处 `RANDOM_RESTORE_COUNT` 仅余基线存量 `AUDIO_CLIP_TOTAL`（35 vs 38）；
+  - 定向 11 套件：**201/202 PASS**（`powerup-rebalance-v238` 7/7、`powerup-inventory-and-hourglass` 40/40、`revive` 13/13、`powerups` 32/32、`tuning` 25/25、`timeout-view` 11/11、`powerup-price-and-calm-mode` 17/17、`solver-vfx` 24/24、`clear-panel` 16/16、`combo-clear-display` 9/9 全绿；`powerup-bar-m2-ui-and-shell` 7/8 仅余 L350 基线存量 `hasGoldHaloFill`；另有 `powerup-upgrade-and-flow-aura` S7 3 例 / `tutorial-director` 2 例 / 装扮馆 UI 随迁留 Wave 3 `WXG-T-1450` 均按 K-243 隔离披露，零本单引入失败）。
+- **知识沉淀统计**：`node tools/scripts/kb-sync.mjs --task=WXG-T-1448` → 活跃条目 **269**（本次新补号 **0**）、归档条目 **0**、`nextId: 273`、写入无（工作树与产物一致）。
 - **交接三件套**：
   - `production/specs/beads-powerup-rebalance-core/spec.md`
   - `production/specs/beads-powerup-rebalance-core/tasks.md`

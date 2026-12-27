@@ -61,12 +61,12 @@
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
 
-- [ ] `T-Fix-01` **[P1]** `games/beads/design/gdd/powerups-v2.md`（6 处） — `check:frozen-values` B 面报 6 处 `RANDOM_RESTORE_COUNT=12` 与 §3 v2.38 现值 `16` 冲突（规划端已追认 `powerups-v2.md` 入 `spec.md §4` 白名单）。
+- [x] `T-Fix-01` **[P1]** `games/beads/design/gdd/powerups-v2.md`（6 处） — `check:frozen-values` B 面报 6 处 `RANDOM_RESTORE_COUNT=12` 与 §3 v2.38 现值 `16` 冲突（规划端已追认 `powerups-v2.md` 入 `spec.md §4` 白名单）。
   - **目标文件**：`games/beads/design/gdd/powerups-v2.md`
   - **修改要求**：按 K-053 将现行条款同步为 `RANDOM_RESTORE_COUNT = 16`（v2.38），历史 v2.2/v2.6 史证处用删除线或「旧值 12」措辞避免触发等式匹配，直至 `node tools/scripts/check-frozen-values.mjs` 仅余基线存量 `AUDIO_CLIP_TOTAL`（0 条 `RANDOM_RESTORE_COUNT` 失败）。
   - **验证命令**：`node tools/scripts/check-frozen-values.mjs`
 
-- [ ] `T-Fix-02` **[P1]** 4 份既有单测因 v2.38 数值变更未随迁导致失败（规划端已追认 4 件入 `spec.md §4` 白名单）。
+- [x] `T-Fix-02` **[P1]** 4 份既有单测因 v2.38 数值变更未随迁导致失败（规划端已追认 4 件入 `spec.md §4` 白名单）。
   - **目标文件**：`games/beads/tests/powerups.test.ts`、`games/beads/tests/tuning.test.ts`、`games/beads/tests/timeout-view.test.ts`、`games/beads/tests/powerup-bar-m2-ui-and-shell.test.ts`
   - **修改要求**：
     1. `powerups.test.ts:166`：`expect(RANDOM_RESTORE_COUNT).toBe(12)` → `16`（不削弱其余不变量）；
@@ -75,7 +75,7 @@
     4. `powerup-bar-m2-ui-and-shell.test.ts:239`：购沙漏（`80` 豆）后余额断言 `50 → 70`（`150 - POWERUP_BUY_PRICE_HOURGLASS`），同步用例标题 `100 豆 → 80 豆`；⛔ 不得改动 L350 基线存量失败用例。
   - **验证命令**：`cd games/beads && ../../node_modules/.bin/vitest run tests/powerups.test.ts tests/tuning.test.ts tests/timeout-view.test.ts tests/powerup-bar-m2-ui-and-shell.test.ts`
 
-- [ ] `T-Fix-03` **[P2]** `tools/scripts/sim-powerup-2a.mjs` & `tools/scripts/sim-powerup-2b.mjs` Leg 2 — 仍只验证代数恒等式 `(T - (E - F)) - F === T - E`，未验证 v2.38 撤除沙漏回拨后的真实增益语义。
+- [x] `T-Fix-03` **[P2]** `tools/scripts/sim-powerup-2a.mjs` & `tools/scripts/sim-powerup-2b.mjs` Leg 2 — 仍只验证代数恒等式 `(T - (E - F)) - F === T - E`，未验证 v2.38 撤除沙漏回拨后的真实增益语义。
   - **目标文件**：`tools/scripts/sim-powerup-2a.mjs`、`tools/scripts/sim-powerup-2b.mjs`
   - **修改要求**：在 Leg 2 增补无回拨增益断言——同真实耗时 `E` 下 `computeClearStars(Math.min(T, Math.max(0, T - (E - F))), T, lv.time, 1, false, lv.starTierK)` 满足 `stars >= plain.stars` 且 `stars <= 3`（全 207 关零降星、零超 3★）。
   - **验证命令**：`node tools/scripts/sim-powerup-2a.mjs && node tools/scripts/sim-powerup-2b.mjs`

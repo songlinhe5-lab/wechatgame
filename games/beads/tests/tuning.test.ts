@@ -254,9 +254,9 @@ describe('beads tuning derivation (systems-index §3 mirrors)', () => {
       // ⑤ 续时保底 = 进场档位星（用过广告 ⇒ ⛔ 不按用时跳档，R4）
       expect(computeClearStars(290, 300, 300, 2, true).stars).toBe(2);
       expect(computeClearStars(290, 300, 300, 1, true).stars).toBe(1);
-      // ⑥ 越界 tier 归一只在**保底臂**成立（未续时星级与 tier 无关）；ratio 仍输出只供结算分
+      // ⑥ 越界 tier 归一只在**保底臂**成立（未续时星级与 tier 无关）；v2.38 续命硬封顶 REVIVE_STAR_CAP=2
       expect(computeClearStars(10, 300, 300, 0, true).stars).toBe(1);
-      expect(computeClearStars(10, 300, 300, 9, true).stars).toBe(3);
+      expect(computeClearStars(10, 300, 300, 9, true).stars).toBe(2);
       expect(computeClearStars(150, 300, 300, 2).ratio).toBe(0.5);
     });
 

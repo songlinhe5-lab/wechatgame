@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "70735350ee2f156a32d8048a23f674b2b4db5aeeb41360808ca3872e955df98f",
+      "sha256": "5f2682fd89ee4b5fccda4d24ba9d85fb4b8a8b7ef08312d9f7f9c4a3a07a2d13",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 706047 18309 normal",
+          "summary": "1 production/TASKS-DETAIL.md 706560 18316 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5216,
       "lines": 159,
-      "sha256": "0aa1de5f54b1adf7b980f8f590cb99f9a08eb983afa24362e3e5b3d0f559031f",
+      "sha256": "5d2f173f6c815a70516bbb22a0a72282511233420859f9f82f19d767b25c8188",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/gdd/systems-index.md` — 437 行 / 63833 tok / 实测读 170 次",
+          "anchor": "§`games/beads/design/gdd/systems-index.md` — 438 行 / 64235 tok / 实测读 170 次",
           "level": 2,
           "startLine": 20,
           "endLine": 23,
           "tokens": 287,
-          "summary": "§系统清单与依赖索引（Systems I…=1+438 · §1 系统清单=9+17 · §2 依赖排序（Depende",
+          "summary": "§系统清单与依赖索引（Systems I…=1+439 · §1 系统清单=9+17 · §2 依赖排序（Depende",
           "keywords": [
             "§1",
             "§2",
@@ -849,7 +849,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 721 行 / 225874 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 721 行 / 225944 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 18309 行 / 706047 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 18316 行 / 706560 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 123,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18310 · §WXG-T-1446=18+10 · §WXG-T-1",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18317 · §WXG-T-1446=18+10 · §WXG-T-1",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -34606,9 +34606,9 @@
     },
     {
       "path": "games/beads/design/gdd/powerups-v2.md",
-      "tokens": 158222,
+      "tokens": 158310,
       "lines": 2381,
-      "sha256": "e481d274011340e9c747360522ab8eb3c0502a3e4407ec8029fc56170f2b3c55",
+      "sha256": "446ff79d690346a2fd8645bd28011bc7b4bfe363965a686d79617a64b686d149",
       "tier": "normal",
       "sections": [
         {
@@ -34616,7 +34616,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 2382,
-          "tokens": 158207,
+          "tokens": 158295,
           "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.7.2（v2.7 系延续，⛔ 不新开号）· 任务号 WXG-",
           "keywords": [
             "GDD",
@@ -34643,7 +34643,7 @@
           "level": 2,
           "startLine": 127,
           "endLine": 1327,
-          "tokens": 63745,
+          "tokens": 63756,
           "summary": "",
           "keywords": [
             "机制"
@@ -34670,7 +34670,7 @@
           "level": 3,
           "startLine": 143,
           "endLine": 914,
-          "tokens": 38598,
+          "tokens": 38609,
           "summary": "#### 2.2.0 身份、命名与解耦",
           "keywords": [
             "三件道具效果"
@@ -34780,7 +34780,7 @@
           "level": 2,
           "startLine": 1375,
           "endLine": 1798,
-          "tokens": 22510,
+          "tokens": 22541,
           "summary": "",
           "keywords": [
             "数值"
@@ -34807,7 +34807,7 @@
           "level": 3,
           "startLine": 1391,
           "endLine": 1433,
-          "tokens": 5483,
+          "tokens": 5486,
           "summary": "⛔ 本表是建议，本文不代冻；每行落库前须由主理人确认并登记 systems-index-changelog。",
           "keywords": [
             "[待拍板]",
@@ -34911,7 +34911,7 @@
           "level": 3,
           "startLine": 1552,
           "endLine": 1707,
-          "tokens": 6768,
+          "tokens": 6796,
           "summary": "任务前提：本体系只继承经济体提案 §15.4 的「20 豆 = 一局价值」这一条基准，其余 §15 内容已于 v2.1 ",
           "keywords": [
             "§5.3",
@@ -35026,7 +35026,7 @@
           "level": 2,
           "startLine": 2253,
           "endLine": 2382,
-          "tokens": 29775,
+          "tokens": 29794,
           "summary": "v2.7.2 2026-12-16 工程侧读数回填（WXG-T-1317 · 用户指令；⛔ 零机制改动、零设计值改动、判",
           "keywords": [
             "WXG",
@@ -35054,7 +35054,7 @@
           "level": 3,
           "startLine": 2283,
           "endLine": 2317,
-          "tokens": 8277,
+          "tokens": 8286,
           "summary": "R-1 systems-index §3.6 整节 POWERUP_TYPES 换两型（['windowRestore'",
           "keywords": [
             "§3.6",
@@ -36141,17 +36141,17 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index-changelog.md",
-      "tokens": 69848,
-      "lines": 145,
-      "sha256": "6057904a5a387128b331d635b5a85c6572ed48e9c2be31c7b0d76a24639d0d35",
+      "tokens": 70339,
+      "lines": 146,
+      "sha256": "2c7a576fe3cf2fab28b9dd76db1aa8787c2de6880fd5c7774002c16a0517f0af",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§GDD · systems-index §6 变更记录（拆分件）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 146,
-          "tokens": 69830,
+          "endLine": 147,
+          "tokens": 70321,
           "summary": "项目：games/beads · 归属：systems-index.md 的 §6 变更记录",
           "keywords": [
             "§6",
@@ -36166,8 +36166,8 @@
           "anchor": "§6 变更记录",
           "level": 2,
           "startLine": 7,
-          "endLine": 146,
-          "tokens": 69671,
+          "endLine": 147,
+          "tokens": 70163,
           "summary": "v1.0 2026-09-11 初版：9 系统清单 + 拓扑 + §3 冻结令（含 8 项 [待确认] 提案值） WXG",
           "keywords": [
             "§3",
@@ -36179,18 +36179,18 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index.md",
-      "tokens": 63833,
-      "lines": 437,
-      "sha256": "b06aabe487111316b3e803abb6bb5279412d41f7af69536fcc02fd62653ead5c",
+      "tokens": 64235,
+      "lines": 438,
+      "sha256": "95502cf1668216bdfb3257c0ffee6c3a981e7cf3f99abea709a75ac0f80eb24c",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§系统清单与依赖索引（Systems Index）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 438,
-          "tokens": 63816,
-          "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.37 · 任务号 WXG-T-1356（v2.37 = §3",
+          "endLine": 439,
+          "tokens": 64218,
+          "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.38 · 任务号 WXG-T-1448（v2.38 = §3",
           "keywords": [
             "§3",
             "Systems",
@@ -36231,8 +36231,8 @@
           "anchor": "§3 全局数值基线（Global Constants）· ❄️ 冻结令",
           "level": 2,
           "startLine": 56,
-          "endLine": 384,
-          "tokens": 41757,
+          "endLine": 385,
+          "tokens": 41879,
           "summary": "本项目唯一真源（Single Source of Truth）——适用范围：游戏数值与常量（分辨率 / 安全区 / 网格",
           "keywords": [
             "Global",
@@ -36323,7 +36323,7 @@
           "level": 3,
           "startLine": 150,
           "endLine": 195,
-          "tokens": 5236,
+          "tokens": 5296,
           "summary": "标题历史（K-053 划线留档）：~~v1.22 反转为解环器~~ ⇒ v1.95 换版。变更内容：三件新道具（熨贴片 ",
           "keywords": [
             "§3.6",
@@ -36338,8 +36338,8 @@
           "anchor": "§3.7 星级与结算",
           "level": 3,
           "startLine": 196,
-          "endLine": 209,
-          "tokens": 4014,
+          "endLine": 210,
+          "tokens": 4093,
           "summary": "STAR_TIER_K [1.00, 0.80, 0.60] 全局默认（单关可覆盖，见下）。v2.13 追平落码值（K-",
           "keywords": [
             "STAR_TIER_K",
@@ -36349,8 +36349,8 @@
         {
           "anchor": "§3.8 可访问性（对齐 art-bible §3.3 与工作室 Standard 级）",
           "level": 3,
-          "startLine": 210,
-          "endLine": 225,
+          "startLine": 211,
+          "endLine": 226,
           "tokens": 1665,
           "summary": "色觉区分（原「三重编码」） 二重：色相 + 明度 + 连续目标色底图 ⚠ v1.57 口径订正（既存漂移随本单核销，非本",
           "keywords": [
@@ -36365,8 +36365,8 @@
         {
           "anchor": "§3.9 包体预算",
           "level": 3,
-          "startLine": 226,
-          "endLine": 233,
+          "startLine": 227,
+          "endLine": 234,
           "tokens": 994,
           "summary": "主包红线 4096 KB 微信主包平台红线，不可逾越",
           "keywords": [
@@ -36376,8 +36376,8 @@
         {
           "anchor": "§3.10 冲刺模式（Sprint）· 2026-09-12 用户拍板冻结（WXG-T-020）",
           "level": 3,
-          "startLine": 234,
-          "endLine": 269,
+          "startLine": 235,
+          "endLine": 270,
           "tokens": 2331,
           "summary": "SPRINT_TIME_DEFAULT 120 s 冲刺单局时长；合法区间 [90, 120]，越界回退默认（C1）",
           "keywords": [
@@ -36391,10 +36391,10 @@
         {
           "anchor": "§3.11 失败续时（Revive）· 2026-09-14 用户拍板冻结（WXG-T-057 / T-B）；v1.25 量级变更 60→180（WXG-T-149，用户 2026-09-17 拍板，对齐参考视频 ref-video §10.5 实测 +180s）",
           "level": 3,
-          "startLine": 270,
-          "endLine": 291,
-          "tokens": 1524,
-          "summary": "REVIVE_BONUS_SEC 180 s（无时长兜底；实算走缩放 clamp(round(T₁×0.35), 60,",
+          "startLine": 271,
+          "endLine": 292,
+          "tokens": 1506,
+          "summary": "REVIVE_BONUS_SEC 180 s（无时长兜底；实算走缩放 clamp(round(T₁×0.30/5)×5,",
           "keywords": [
             "§10.5",
             "Revive",
@@ -36407,8 +36407,8 @@
         {
           "anchor": "§3.14 体力与钱包（Stamina & Wallet）· v1.28 新增冻结（WXG-T-164，用户 2026-09-18 八项拍板；反转 meta-framework M5 与「三货币不做」禁令）",
           "level": 3,
-          "startLine": 292,
-          "endLine": 303,
+          "startLine": 293,
+          "endLine": 304,
           "tokens": 2037,
           "summary": "STAMINA_MAX 8 体力（心）上限（宽容包 B，用户拍板）",
           "keywords": [
@@ -36423,8 +36423,8 @@
         {
           "anchor": "§3.12 音频（Audio）· 2026-09-14 波次1建档（WXG-T-083 / 阮和鸣）· v2.17 沉静克制定档（WXG-T-1194）",
           "level": 3,
-          "startLine": 304,
-          "endLine": 320,
+          "startLine": 305,
+          "endLine": 321,
           "tokens": 3411,
           "summary": "AUDIO_SFX_MIN_INTERVAL 0.05 s 高频短音（sfx_place/sfx_select）per-",
           "keywords": [
@@ -36439,8 +36439,8 @@
         {
           "anchor": "§3.13 错位参数（Misplaced）· v1.22 新增冻结（WXG-T-130，用户 2026-09-16 裁定案 A）",
           "level": 3,
-          "startLine": 321,
-          "endLine": 334,
+          "startLine": 322,
+          "endLine": 335,
           "tokens": 2039,
           "summary": "MISPLACED_PAIRS_MIN 1 单关错位交换对数下限；0 = 无错位 = 无玩法 ⇒ 非法，BOOT 拒收",
           "keywords": [
@@ -36455,8 +36455,8 @@
         {
           "anchor": "§3.15 机器人玩家与过程回放（Bot & Replay）· v2.01 新增（WXG-T-983）",
           "level": 3,
-          "startLine": 335,
-          "endLine": 366,
+          "startLine": 336,
+          "endLine": 367,
           "tokens": 1409,
           "summary": "来源文档：gdd/bot-replay.md v1.0（系统契约）、ux/bot-replay-spec.md v1.0",
           "keywords": [
@@ -36471,8 +36471,8 @@
         {
           "anchor": "§3.16 落子飞行反馈（Bead Flight Feedback）· v2.09 新增（WXG-T-1149 · TODO-FLOW-04）",
           "level": 3,
-          "startLine": 367,
-          "endLine": 384,
+          "startLine": 368,
+          "endLine": 385,
           "tokens": 673,
           "summary": "规格正本 = Task 4 brief（玩法优化计划 §3.7 / §3.4 / §3.6 / §3.8）。这些时长决定",
           "keywords": [
@@ -36487,8 +36487,8 @@
         {
           "anchor": "§4 事件总线约定（供程序落码参考）",
           "level": 2,
-          "startLine": 385,
-          "endLine": 423,
+          "startLine": 386,
+          "endLine": 424,
           "tokens": 1901,
           "summary": "沿用 breakout 的事件命名风格 <域>:<事件>，payload 一律带 levelId（v1.28 补注：局内",
           "keywords": [
@@ -36502,8 +36502,8 @@
         {
           "anchor": "§5 与框架层的接口假设",
           "level": 2,
-          "startLine": 424,
-          "endLine": 432,
+          "startLine": 425,
+          "endLine": 433,
           "tokens": 325,
           "summary": "引擎/平台：Cocos Creator 3.8 LTS + 微信小游戏（adapters/cocos + platfor",
           "keywords": [
@@ -36518,8 +36518,8 @@
         {
           "anchor": "§6 变更记录",
           "level": 2,
-          "startLine": 433,
-          "endLine": 438,
+          "startLine": 434,
+          "endLine": 439,
           "tokens": 200,
           "summary": "本节的全部内容已拆分为 systems-index-changelog.md（WXG-T-062，因本文累积超过 ctx",
           "keywords": [
@@ -85060,17 +85060,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 706047,
-      "lines": 18309,
-      "sha256": "b4bf5463839ab6d43078591b8188d26eb0ebc6ccb39f948620e0bceeecff833f",
+      "tokens": 706560,
+      "lines": 18316,
+      "sha256": "a8ff66bde23e1c7c24f2acff0e414d78ba6c1a58718a1abdde1c40ea9237fa81",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18310,
-          "tokens": 706031,
+          "endLine": 18317,
+          "tokens": 706543,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -107775,20 +107775,21 @@
           "anchor": "§WXG-T-1448",
           "level": 2,
           "startLine": 18278,
-          "endLine": 18288,
-          "tokens": 561,
-          "summary": "状态：🔄 规划就绪/待执行端施工（2026-12-27 · Antigravity/Neon 规划轨 · 跨域编排子包",
+          "endLine": 18295,
+          "tokens": 1073,
+          "summary": "状态：✅ 完成（2026-12-27 · Antigravity/Neon 规划/盲审轨 · 二次盲审 PASS 零缺陷",
           "keywords": [
             "WXG",
             "Antigravity",
-            "Neon"
+            "Neon",
+            "PASS"
           ]
         },
         {
           "anchor": "§WXG-T-1449",
           "level": 2,
-          "startLine": 18289,
-          "endLine": 18299,
+          "startLine": 18296,
+          "endLine": 18306,
           "tokens": 475,
           "summary": "状态：🔄 规划就绪/待执行端施工（2026-12-27 · Antigravity/Neon 规划轨 · 跨域编排子包",
           "keywords": [
@@ -107800,8 +107801,8 @@
         {
           "anchor": "§WXG-T-1450",
           "level": 2,
-          "startLine": 18300,
-          "endLine": 18310,
+          "startLine": 18307,
+          "endLine": 18317,
           "tokens": 556,
           "summary": "状态：🔄 规划就绪/待执行端施工（2026-12-27 · Antigravity/Neon 规划轨 · 跨域编排子包",
           "keywords": [
@@ -107814,9 +107815,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 225874,
+      "tokens": 225944,
       "lines": 721,
-      "sha256": "0f91b2dcb0a7de67f7e047aca5211b283ff0664dbb9297e5352ce95bbe289b9e",
+      "sha256": "45be7f7ada6d449263c35691c51d6f2fa2b3306d7c4c8d3d561ea8099faf5186",
       "tier": "hot",
       "sections": [
         {
@@ -107824,7 +107825,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 722,
-          "tokens": 225865,
+          "tokens": 225935,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -164850,9 +164851,9 @@
     },
     {
       "path": "production/specs/beads-powerup-rebalance-core/checklist.md",
-      "tokens": 730,
+      "tokens": 968,
       "lines": 34,
-      "sha256": "9f5a979fd2cf9f40b238ddd4c72424155d5845a45ca0e705f3553a39a2a699cd",
+      "sha256": "cdc244915e3dabb0a243504eada0cbcede2d53dbe66f65b5632498239bf535b2",
       "tier": "normal",
       "sections": [
         {
@@ -164860,7 +164861,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 35,
-          "tokens": 704,
+          "tokens": 943,
           "summary": "关联：production/specs/beads-powerup-rebalance-core/spec.md ｜ t",
           "keywords": [
             "Checklist",
@@ -164877,7 +164878,7 @@
           "startLine": 5,
           "endLine": 10,
           "tokens": 127,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带工作树并发脏件）",
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带工作树并发脏件）",
           "keywords": [
             "§4",
             "spec",
@@ -164890,7 +164891,7 @@
           "startLine": 11,
           "endLine": 17,
           "tokens": 165,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta，且 games/beads/src 零新增 ",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta，且 games/beads/src 零新增 ",
           "keywords": [
             "scene",
             "prefab",
@@ -164905,8 +164906,8 @@
           "level": 2,
           "startLine": 18,
           "endLine": 26,
-          "tokens": 197,
-          "summary": "[ ] games/beads/tests/powerup-rebalance-v238.test.ts ≤ 400L，",
+          "tokens": 421,
+          "summary": "[x] games/beads/tests/powerup-rebalance-v238.test.ts ≤ 400L（",
           "keywords": [
             "games",
             "beads",
@@ -164922,7 +164923,7 @@
           "startLine": 27,
           "endLine": 30,
           "tokens": 41,
-          "summary": "[ ] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "summary": "[x] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
           "keywords": [
             "pnpm",
             "run",
@@ -164937,8 +164938,8 @@
           "level": 2,
           "startLine": 31,
           "endLine": 35,
-          "tokens": 89,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "tokens": 104,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -165186,7 +165187,7 @@
       "path": "production/specs/beads-powerup-rebalance-core/tasks.md",
       "tokens": 2661,
       "lines": 81,
-      "sha256": "f7b92d848f29e252b0f8f6233baaf372a8776bbaf11405856faa08c444509ded",
+      "sha256": "050b23059ad20183fbd22f81d7c271eca543791b2802bdae6bf1428e20bcafae",
       "tier": "normal",
       "sections": [
         {

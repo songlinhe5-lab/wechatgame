@@ -189,7 +189,7 @@ describe('WXG-T-1361 场景 2：库存角标读数与沙漏矢量兜底', () => 
 });
 
 describe('WXG-T-1361 场景 3：B2=A 0 库存定格沙漏购买确认弹窗', () => {
-  it('HUD 点 0 库存沙漏弹 100 豆确认窗，无广告位，取消零扣豆，余额不足不关窗，确认扣豆发 purchase', () => {
+  it('HUD 点 0 库存沙漏弹 80 豆确认窗，无广告位，取消零扣豆，余额不足不关窗，确认扣豆发 purchase', () => {
     const events: Array<{ type: string; payload: unknown }> = [];
     const services = makeServices();
     const origEmit = services.events.emit.bind(services.events);
@@ -236,7 +236,7 @@ describe('WXG-T-1361 场景 3：B2=A 0 库存定格沙漏购买确认弹窗', ()
     coins = 150;
     expect(game.confirmPowerupBuy()).toBe(true);
     expect(game.pendingPowerupBuy).toBeNull();
-    expect(coins).toBe(50);
+    expect(coins).toBe(150 - POWERUP_BUY_PRICE_HOURGLASS);
     expect(game.snapshot.hourglassFreezeRemainingSec).toBeGreaterThan(0);
     expect(events.some((e) => e.type === 'hourglass:activated' && (e.payload as { source: string }).source === 'purchase')).toBe(true);
     expect(events.some((e) => e.type === 'powerup_inventory_used' && (e.payload as { source: string }).source === 'purchase')).toBe(true);

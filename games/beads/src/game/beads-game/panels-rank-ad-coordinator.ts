@@ -423,8 +423,8 @@ export class PanelsRankAdCoordinator {
         this._host.showHint(POWERUP_BUY_DENIED_HINT, 0, 'warning');
         return;
       }
-      // `[WXG-T-1358 · spec §2.3 I-6]` 广告发奖强制 `levelOverride = 1`（广告锁 Lv1）。
-      const inputs = this._host.powerupInputs(1, type);
+      // v2.38 继承玩家升阶等级。
+      const inputs = this._host.powerupInputs(undefined, type);
       const outcome = this._host.powerups.purchase(type, pool, inputs);
       if (outcome.kind !== 'used') return;
       this._host.emit('iaa:rewarded', { placement: this._host.powerupAdPlacement(type) });

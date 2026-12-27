@@ -201,10 +201,10 @@ export class ShopInventoryController {
     /** 某型道具当前等级（1..3）。 */
     powerupLevel(type: AllPowerupType): PowerupLevel { return this._powerupLevels[type]; }
     /** 某型从当前阶升下一阶的豆耗（满阶 ⇒ `null`）。 */
-    powerupUpgradeCost(type: AllPowerupType): number | null { return evalPowerupUpgradeCost(this._powerupLevels[type]); }
+    powerupUpgradeCost(type: AllPowerupType): number | null { return evalPowerupUpgradeCost(this._powerupLevels[type], type); }
 
     /**
-     * 豆子升阶（Lv1→2 = 400，Lv2→3 = 800）：余额不足 / 满阶 ⇒ `{ ok: false }`
+     * 豆子升阶（按型查表，四型合计 3,200 豆）：余额不足 / 满阶 ⇒ `{ ok: false }`
      * 零写档零扣豆；成功 ⇒ 等级 + 扣豆一次写档并广播 `wallet:changed`。
      */
     upgradePowerup(type: AllPowerupType): { ok: boolean; levels: PowerupLevels; coins: number; cost: number } {

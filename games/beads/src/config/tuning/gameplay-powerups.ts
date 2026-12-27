@@ -24,8 +24,8 @@ export const SOLVER_RANDOM_COUNT = 1;
  * 盘面任一边小于 6 时窗口贴边收缩为整盘（`min(SIDE, rows/cols)`）。
  */
 export const SIDE = 6;
-/** `randomRestore`（抖豆筛）：一次随机归位的错位珠数（§3.6 v1.95；不足不补）。 */
-export const RANDOM_RESTORE_COUNT = 12;
+/** `randomRestore`（抖豆筛）：一次随机归位的错位珠数（§3.6 v2.38：12→16；不足不补）。 */
+export const RANDOM_RESTORE_COUNT = 16;
 /**
  * ⛔ v1.22 作废（WXG-T-137 解环器反转，systems-index §3.6）：「清**槽**」语义随道具
  * 目标改换而整体消失 ⇒ 窗口长度与随机抽珠数失去消费方。**死值保留**（§3.2 / §3.4
@@ -102,39 +102,32 @@ export function powerupBuyPrice(type: AllPowerupType): number {
 export const ALL_POWERUP_TYPES = ['windowRestore', 'randomRestore', 'trayRestore', 'hourglass'] as const;
 /** 全 4 型联合（§3.6 v2.37 派生类型）。 */
 export type AllPowerupType = (typeof ALL_POWERUP_TYPES)[number];
-/** 定格沙漏（`hourglass`）豆子购买单价（§3.6 v2.37 四档 60/80/100/150，用户拍板 A2=A）。 */
-export const POWERUP_BUY_PRICE_HOURGLASS = 100;
+/** 定格沙漏（`hourglass`）豆子购买单价（§3.6 v2.38 四档 60/80/80/150：100→80）。 */
+export const POWERUP_BUY_PRICE_HOURGLASS = 80;
 /**
- * 全 4 型冻结价表（§3.6 v2.37）：纯派生，数值真源只在上方四原子行（K-174）。
+ * 全 4 型冻结价表（§3.6 v2.37/v2.38）：纯派生，数值真源只在上方四原子行（K-174）。
  */
 export const ALL_POWERUP_BUY_PRICES: Readonly<Record<AllPowerupType, number>> = Object.freeze({ windowRestore: POWERUP_BUY_PRICE_WINDOW, randomRestore: POWERUP_BUY_PRICE_RANDOM, trayRestore: POWERUP_BUY_PRICE_TRAY, hourglass: POWERUP_BUY_PRICE_HOURGLASS });
-/** 沙漏单次冻结时长比例系数（§3.6 v2.37）。 */
-export const HOURGLASS_FREEZE_RATIO = 0.12;
-/** 沙漏冻结时长下限（秒，§3.6 v2.37）。 */
-export const HOURGLASS_FREEZE_MIN_S = 12;
-/** 沙漏冻结时长上限（秒，§3.6 v2.37）。 */
-export const HOURGLASS_FREEZE_MAX_S = 24;
+/** 沙漏单次冻结时长比例系数（§3.6 v2.38：0.12→0.15）。 */
+export const HOURGLASS_FREEZE_RATIO = 0.15;
+/** 沙漏冻结时长下限（秒，§3.6 v2.38：12→15）。 */
+export const HOURGLASS_FREEZE_MIN_S = 15;
+/** 沙漏冻结时长上限（秒，§3.6 v2.38：24→30）。 */
+export const HOURGLASS_FREEZE_MAX_S = 30;
 /** 沙漏每关使用上限（§3.6 v2.37；计数随换关 / 重试 / 开冲刺清零，禅意禁用）。 */
 export const HOURGLASS_MAX_USES_PER_LEVEL = 1;
 /** 解冻前提醒阈值（秒，§3.6 v2.37；剩余 ≤ 本值恰发一次 `hourglass:thaw-warn`）。 */
 export const HOURGLASS_THAW_WARN_S = 2;
 /**
- * 定格沙漏单次冻结时长（秒）= `clamp(round(levelTime × 0.12), 12, 24)`
- * （§3.6 v2.37，用户 2026-12-21 拍板 A2=A）。非有限 / ≤0 回落下限 12。
- * `[WXG-T-1358 · spec §2.1]` 2B 等级叠加：`level` 缺省 1 逐位等价旧实现；
- * Lv2 [14,26] / Lv3 [16,28]（上下限同加 `HOURGLASS_FREEZE_LEVEL_BONUS_S[level]`）。
+ * 定格沙漏单次冻结时长（秒）= `clamp(round(levelTime × 0.15) + minB, 15 + minB, 30 + maxB)`
+ * （§3.6 v2.38）：非有限 / ≤0 回落 `15 + minB`；Lv1 [15,30] / Lv2 [20,38] / Lv3 [25,45]。
  */
 export function hourglassFreezeSeconds(levelTime: number, level: PowerupLevel = 1): number {
-  const bonus = HOURGLASS_FREEZE_LEVEL_BONUS_S[level] ?? 0;
-  const minS = HOURGLASS_FREEZE_MIN_S + bonus;
-  const maxS = HOURGLASS_FREEZE_MAX_S + bonus;
-  const base = !Number.isFinite(levelTime) || levelTime <= 0
-    ? HOURGLASS_FREEZE_MIN_S
-    : Math.min(
-      HOURGLASS_FREEZE_MAX_S,
-      Math.max(HOURGLASS_FREEZE_MIN_S, Math.round(levelTime * HOURGLASS_FREEZE_RATIO)),
-    );
-  return Math.min(maxS, Math.max(minS, base + bonus));
+  const [minB, maxB] = HOURGLASS_FREEZE_LEVEL_RANGE_BONUS_S[level] ?? [0, 0];
+  const minS = HOURGLASS_FREEZE_MIN_S + minB;
+  const maxS = HOURGLASS_FREEZE_MAX_S + maxB;
+  if (!Number.isFinite(levelTime) || levelTime <= 0) return minS;
+  return Math.min(maxS, Math.max(minS, Math.round(levelTime * HOURGLASS_FREEZE_RATIO) + minB));
 }
 /** I-5 演出短冻结（秒，§3.6 v2.37；⛔ 绝不累加 `_freezeTotalSec`，不参与 I-3 补偿）。 */
 export const POWERUP_CAST_FREEZE_S = 0.8;
@@ -144,8 +137,8 @@ export const POWERUP_CAST_FREEZE_MAX_PER_LEVEL = 2;
 export const POWERUP_INV_CAP_PER_TYPE = 3;
 /** 常规库存总上限（§3.6 v2.37；四型合计，Soft Cap 源绕过）。 */
 export const POWERUP_INV_CAP_TOTAL = 8;
-/** 近 7 自然日滚动周预算（豆/周，§3.6 v2.37；仅 `daily_drop` 计入并拦截）。 */
-export const POWERUP_WEEKLY_BUDGET_COINS = 210;
+/** 近 7 自然日滚动周预算（豆/周，§3.6 v2.38：210→240；仅 `daily_drop` 计入并拦截）。 */
+export const POWERUP_WEEKLY_BUDGET_COINS = 240;
 /** 常规投放溢出件固定折豆（豆/件，§3.6 v2.37）。 */
 export const POWERUP_OVERFLOW_CONVERT_COINS = 20;
 
@@ -154,16 +147,27 @@ export const POWERUP_OVERFLOW_CONVERT_COINS = 20;
 export type PowerupLevel = 1 | 2 | 3;
 /** 升级最高阶（`[WXG-T-1358 · spec §2.1]`）。 */
 export const POWERUP_MAX_LEVEL = 3;
-/** 升阶豆耗（Lv1→2 = 400，Lv2→3 = 800；四型合计 4800；`[WXG-T-1358 · spec §2.1]`）。 */
-export const POWERUP_UPGRADE_COSTS: Readonly<Record<2 | 3, number>> = Object.freeze({ 2: 400, 3: 800 });
-/** `windowRestore` 各阶取窗边长（Lv1/Lv2 = 6，Lv3 = 7；`[WXG-T-1358 · spec §2.2]`）。 */
+/** 升阶豆耗单参兜底（Lv1→2 = 250，Lv2→3 = 500；`[WXG-T-1448]` v2.38）。 */
+export const POWERUP_UPGRADE_COSTS: Readonly<Record<2 | 3, number>> = Object.freeze({ 2: 250, 3: 500 });
+/** 按型升阶豆耗（四型合计 3,200 豆；`[WXG-T-1448]` v2.38）。 */
+export const POWERUP_UPGRADE_COSTS_BY_TYPE: Readonly<Record<AllPowerupType, Readonly<Record<2 | 3, number>>>> = Object.freeze({
+  trayRestore: Object.freeze({ 2: 200, 3: 400 }),
+  randomRestore: Object.freeze({ 2: 250, 3: 500 }),
+  hourglass: Object.freeze({ 2: 250, 3: 500 }),
+  windowRestore: Object.freeze({ 2: 400, 3: 700 }),
+});
+/** `windowRestore` 各阶取窗尺寸（Lv1=6×6、Lv2=6×7/7×6 自适应、Lv3=7×7；`[WXG-T-1448]`）。 */
+export const WINDOW_RESTORE_DIMS: Readonly<Record<PowerupLevel, readonly [number, number]>> = Object.freeze({ 1: [SIDE, SIDE], 2: [6, 7], 3: [7, 7] });
+/** `windowRestore` 各阶取窗边长（兼容旧读口；Lv1/Lv2 = 6，Lv3 = 7）。 */
 export const WINDOW_RESTORE_SIDES: Readonly<Record<PowerupLevel, number>> = Object.freeze({ 1: SIDE, 2: SIDE, 3: 7 });
-/** `randomRestore` 各阶点名颗数（Lv1 = 12，Lv2 = 15，Lv3 = 18；`[WXG-T-1358 · spec §2.2]`）。 */
-export const RANDOM_RESTORE_COUNTS: Readonly<Record<PowerupLevel, number>> = Object.freeze({ 1: RANDOM_RESTORE_COUNT, 2: 15, 3: 18 });
-/** `trayRestore` 各阶额外直归颗数（Lv1 = 0，Lv2 = 1，Lv3 = 2；`[WXG-T-1358 · spec §2.2]`）。 */
-export const TRAY_RESTORE_BONUS_COUNTS: Readonly<Record<PowerupLevel, number>> = Object.freeze({ 1: 0, 2: 1, 3: 2 });
-/** 沙漏各阶冻结时长加成（秒；Lv1 = 0，Lv2 = +2，Lv3 = +4；`[WXG-T-1358 · spec §2.1]`）。 */
-export const HOURGLASS_FREEZE_LEVEL_BONUS_S: Readonly<Record<PowerupLevel, number>> = Object.freeze({ 1: 0, 2: 2, 3: 4 });
+/** `randomRestore` 各阶点名颗数（Lv1 = 16，Lv2 = 20，Lv3 = 25；`[WXG-T-1448]` v2.38）。 */
+export const RANDOM_RESTORE_COUNTS: Readonly<Record<PowerupLevel, number>> = Object.freeze({ 1: RANDOM_RESTORE_COUNT, 2: 20, 3: 25 });
+/** `trayRestore` 各阶额外直归颗数（Lv1 = 0，Lv2 = 4，Lv3 = 8；`[WXG-T-1448]` v2.38）。 */
+export const TRAY_RESTORE_BONUS_COUNTS: Readonly<Record<PowerupLevel, number>> = Object.freeze({ 1: 0, 2: 4, 3: 8 });
+/** 沙漏各阶冻结区间加成 `[minB, maxB]`（秒；Lv1=[0,0], Lv2=[5,8], Lv3=[10,15]；`[WXG-T-1448]`）。 */
+export const HOURGLASS_FREEZE_LEVEL_RANGE_BONUS_S: Readonly<Record<PowerupLevel, readonly [number, number]>> = Object.freeze({ 1: [0, 0], 2: [5, 8], 3: [10, 15] });
+/** 沙漏各阶冻结时长下限加成（秒；Lv1 = 0，Lv2 = +5，Lv3 = +10；兼容旧读口）。 */
+export const HOURGLASS_FREEZE_LEVEL_BONUS_S: Readonly<Record<PowerupLevel, number>> = Object.freeze({ 1: 0, 2: 5, 3: 10 });
 /** 灵光心流 A′ 充能所需达标通关次数（`[WXG-T-1358 · spec §2.4]`）。 */
 export const FLOW_AURA_CHARGE_REQUIRED = 2;
 /** 灵光心流 A′ 计充能的最低连击档（`[WXG-T-1358 · spec §2.4]`）。 */

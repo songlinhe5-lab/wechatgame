@@ -39,7 +39,6 @@ import {
   POWERUP_OVERFLOW_CONVERT_COINS,
   POWERUP_WEEKLY_BUDGET_COINS,
   RANDOM_RESTORE_COUNT,
-  SETTLE_POWERUP_PENALTY,
   computeClearStars,
   hourglassFreezeSeconds,
   powerupBuyPrice,
@@ -115,31 +114,31 @@ describe('S1 §3.6 v2.37 冻结常量对账（spec §5-1）', () => {
     expect(POWERUP_BUY_PRICE_WINDOW).toBe(150);
     expect(POWERUP_BUY_PRICE_RANDOM).toBe(80);
     expect(POWERUP_BUY_PRICE_TRAY).toBe(60);
-    expect(POWERUP_BUY_PRICE_HOURGLASS).toBe(100); // 用户拍板 A2=A
-    expect(ALL_POWERUP_BUY_PRICES).toEqual({ windowRestore: 150, randomRestore: 80, trayRestore: 60, hourglass: 100 });
-    expect(HOURGLASS_FREEZE_RATIO).toBe(0.12);
-    expect(HOURGLASS_FREEZE_MIN_S).toBe(12);
-    expect(HOURGLASS_FREEZE_MAX_S).toBe(24);
+    expect(POWERUP_BUY_PRICE_HOURGLASS).toBe(80); // v2.38: 100→80
+    expect(ALL_POWERUP_BUY_PRICES).toEqual({ windowRestore: 150, randomRestore: 80, trayRestore: 60, hourglass: 80 });
+    expect(HOURGLASS_FREEZE_RATIO).toBe(0.15);
+    expect(HOURGLASS_FREEZE_MIN_S).toBe(15);
+    expect(HOURGLASS_FREEZE_MAX_S).toBe(30);
     expect(HOURGLASS_MAX_USES_PER_LEVEL).toBe(1); // 用户拍板 A1：定格沙漏每关 1 次
     expect(HOURGLASS_THAW_WARN_S).toBe(2);
     expect(POWERUP_CAST_FREEZE_S).toBe(0.8);
     expect(POWERUP_CAST_FREEZE_MAX_PER_LEVEL).toBe(2);
     expect(POWERUP_INV_CAP_PER_TYPE).toBe(3);
     expect(POWERUP_INV_CAP_TOTAL).toBe(8);
-    expect(POWERUP_WEEKLY_BUDGET_COINS).toBe(210);
+    expect(POWERUP_WEEKLY_BUDGET_COINS).toBe(240);
     expect(POWERUP_OVERFLOW_CONVERT_COINS).toBe(20);
-    expect(powerupBuyPrice('hourglass')).toBe(100);
+    expect(powerupBuyPrice('hourglass')).toBe(80);
     // 不升版追加字段 ⇒ 存档版本必须仍为 v3（spec §2.4-7）。
     expect(META_SAVE_VERSION).toBe(3);
   });
 
-  it('hourglassFreezeSeconds = clamp(round(T×0.12), 12, 24)；脏输入回落下限', () => {
-    expect(hourglassFreezeSeconds(300)).toBe(24); // round(36) 超顶
-    expect(hourglassFreezeSeconds(120)).toBe(14); // 中段 round(14.4)
-    expect(hourglassFreezeSeconds(100)).toBe(12); // round(12) 恰底
-    expect(hourglassFreezeSeconds(60)).toBe(12); // round(7.2) 触底钳
-    expect(hourglassFreezeSeconds(0)).toBe(12);
-    expect(hourglassFreezeSeconds(Number.NaN)).toBe(12);
+  it('hourglassFreezeSeconds = clamp(round(T×0.15), 15, 30)；脏输入回落下限', () => {
+    expect(hourglassFreezeSeconds(300)).toBe(30); // round(45) 超顶
+    expect(hourglassFreezeSeconds(120)).toBe(18); // 中段 round(18)
+    expect(hourglassFreezeSeconds(100)).toBe(15); // round(15) 恰底
+    expect(hourglassFreezeSeconds(60)).toBe(15); // round(9) 触底钳
+    expect(hourglassFreezeSeconds(0)).toBe(15);
+    expect(hourglassFreezeSeconds(Number.NaN)).toBe(15);
   });
 });
 
@@ -166,17 +165,15 @@ describe('S2 库存上限、固定折豆与周预算（spec §5-2）', () => {
     expect(d.convertedCoins).toBe(POWERUP_OVERFLOW_CONVERT_COINS);
   });
 
-  it('daily_drop 超 210 豆/周整笔拒收：零新增零折豆；恰等于 210 放行', () => {
-    const blocked = grantPowerupItem(defaultPowerupInventory(), [], 'randomRestore', 3, 'daily_drop', TODAY);
+  it('daily_drop 恰等于 240 豆/周放行；超 240 整笔拒收零新增零折豆', () => {
+    const exact = grantPowerupItem(defaultPowerupInventory(), [], 'randomRestore', 3, 'daily_drop', TODAY); // 3×80 = 240
+    expect(exact.blockedByBudget).toBe(false);
+    expect(exact.added).toBe(3);
+    expect(weeklyBudgetUsed(exact.weeklyGrants, TODAY)).toBe(POWERUP_WEEKLY_BUDGET_COINS);
+    const blocked = grantPowerupItem(exact.inventory, exact.weeklyGrants, 'trayRestore', 1, 'daily_drop', TODAY); // +60 > 240
     expect(blocked.blockedByBudget).toBe(true);
     expect(blocked.added).toBe(0);
     expect(blocked.convertedCoins).toBe(0);
-    const g1 = grantPowerupItem(defaultPowerupInventory(), [], 'windowRestore', 1, 'daily_drop', TODAY); // 150
-    const g2 = grantPowerupItem(g1.inventory, g1.weeklyGrants, 'trayRestore', 1, 'daily_drop', TODAY); // +60 = 210 恰顶
-    expect(g2.blockedByBudget).toBe(false);
-    expect(weeklyBudgetUsed(g2.weeklyGrants, TODAY)).toBe(POWERUP_WEEKLY_BUDGET_COINS);
-    const g3 = grantPowerupItem(g2.inventory, g2.weeklyGrants, 'trayRestore', 1, 'daily_drop', TODAY); // +60 > 210
-    expect(g3.blockedByBudget).toBe(true);
   });
 
   it('7 日窗外条目裁剪；非法 today/type/count=0 一律丢弃', () => {
@@ -336,7 +333,7 @@ describe('S4 定格沙漏（spec §5-4）', () => {
     h.advance(110);
     expect(h.game.remaining).toBeCloseTo(10, 2);
     expect(h.game.useHourglass()).toBe(true);
-    h.advance(11.5); // 冻结 14s 走完 11.5s ⇒ 余 2.5s > 阈值
+    h.advance(15.5); // 冻结 18s 走完 15.5s ⇒ 余 2.5s > 阈值
     expect(ev.thawed).toHaveLength(0);
     expect(h.game.remaining).toBeCloseTo(10, 2); // 主钟零消耗
     h.advance(1.5); // 越过 2s 阈值 ⇒ 恰一次
@@ -345,7 +342,7 @@ describe('S4 定格沙漏（spec §5-4）', () => {
     expect(h.game.phase).toBe('playing');
     expect(h.game.remaining).toBeCloseTo(5, 1);
     expect(ev.thawed).toHaveLength(1); // 防重
-    expect(h.game.snapshot.hourglassFreezeTotalSec).toBeCloseTo(14, 1);
+    expect(h.game.snapshot.hourglassFreezeTotalSec).toBe(0); // v2.38: 沙漏不累加 _freezeTotalSec
   });
 
   it('禅意模式禁用（Q2=A）', () => {
@@ -372,16 +369,15 @@ describe('S5 I-3 双补偿（spec §5-5）', () => {
     }
   });
 
-  it('引擎侧占秒逐帧入账 _freezeTotalSec（判星补偿真源 = Σ 占秒）', () => {
+  it('v2.38 沙漏冻结不累加 _freezeTotalSec（允许沙漏冲 3★）', () => {
     const h = createBeadsHarness({ levels: [simpleTestLevel()], saveKey: 'i3.acc' });
     priv(h)._onConsumePowerupInventory = () => true;
-    const snapBefore = h.game.snapshot.hourglassFreezeTotalSec;
     expect(h.game.useHourglass()).toBe(true);
     h.advance(10);
-    expect(h.game.snapshot.hourglassFreezeTotalSec).toBeCloseTo(snapBefore + 10, 1);
+    expect(h.game.snapshot.hourglassFreezeTotalSec).toBe(0);
     expect(h.game.remaining).toBeCloseTo(300, 0); // 全程冻结 ⇒ 主钟未走
-    h.advance(20); // 24s 冻结走完 ⇒ 后 6s 主钟恢复
-    expect(h.game.snapshot.hourglassFreezeTotalSec).toBeCloseTo(24, 1);
+    h.advance(26); // 30s 冻结走完 ⇒ 后 6s 主钟恢复
+    expect(h.game.snapshot.hourglassFreezeTotalSec).toBe(0);
     expect(h.game.remaining).toBeCloseTo(300 - 6, 0);
   });
 });
@@ -546,8 +542,8 @@ describe('S7 提质、匠人、双音效与埋点（spec §5-7）', () => {
     const h = createBeadsHarness({ levels: [simpleTestLevel({ time: 120 })], saveKey: 's7.sfx' });
     priv(h)._onConsumePowerupInventory = () => true;
     h.advance(100);
-    expect(h.game.useHourglass()).toBe(true); // 冻结 14s
-    for (let i = 0; i < Math.round(11 / (1 / 60)); i++) { // 余 3s > 阈值 ⇒ 尚不发
+    expect(h.game.useHourglass()).toBe(true); // 冻结 18s
+    for (let i = 0; i < Math.round(15 / (1 / 60)); i++) { // 余 3s > 阈值 ⇒ 尚不发
       h.advance(1 / 60);
       h.services.audio.flush(1 / 60);
     }
@@ -592,12 +588,12 @@ describe('S8 仿真与零漂移门（spec §5-8）', () => {
     expect(line).toBeDefined();
     const json = JSON.parse(line!.slice('SIM_2A_JSON:'.length)) as Record<string, number>;
     expect(json.levels).toBe(207);
-    expect(json.minFreeze).toBe(12);
-    expect(json.maxFreeze).toBe(24);
+    expect(json.minFreeze).toBe(15);
+    expect(json.maxFreeze).toBe(30);
     expect(json.starErrMax).toBe(0);
     expect(json.speedErrMax).toBe(0);
     expect(json.noProfitViolations).toBe(0);
-    expect(json.weeklyBudgetCap).toBe(210);
+    expect(json.weeklyBudgetCap).toBe(240);
   }, 120_000);
 
   it('hourglassSlotEnabled 默认 false；setter 收口 true（3 槽金样零漂移前提）', () => {
@@ -612,18 +608,18 @@ describe('S8 仿真与零漂移门（spec §5-8）', () => {
 
 // ─────── T-Fix-01..04 · 一轮盲审返工判据（tasks.md Review Fix Queue） ───────
 
-describe('T-Fix-01 结算 I-3 补偿：daily 同真实耗时恒等 + 普通保命态', () => {
-  /** 冻结局（沙漏占满 24s 后主钟 60s）vs 同真实耗时 84s 无冻结局：四判据恒等。 */
+describe('T-Fix-01 v2.38 沙漏解绑 I-3 判星回拨（支持冲 3★）', () => {
+  /** 冻结局（沙漏占满 30s 后主钟 60s）vs 同真实耗时 90s 无冻结局：冻结局表显更优且零 _freezeTotalSec。 */
   const runToClear = (h: Harness, freeze: boolean, plainSec: number): void => {
     if (freeze) {
       priv(h)._onConsumePowerupInventory = () => true;
-      expect(h.game.useHourglass()).toBe(true); // F = hourglassFreezeSeconds(300) = 24
-      h.advance(24 + plainSec); // 冻结全走 + 主钟 plainSec
+      expect(h.game.useHourglass()).toBe(true); // F = hourglassFreezeSeconds(300) = 30
+      h.advance(30 + plainSec);
     } else {
-      h.advance(24 + plainSec); // 无冻局：主钟直接消耗同量真实时间
+      h.advance(30 + plainSec);
     }
     expect(h.game.usePowerup('windowRestore')).toBe(true);
-    advancePastSolver(h, 4); // 相 B 双腿同时长 ⇒ 主钟额外消耗对称
+    advancePastSolver(h, 4);
   };
 
   const mkDaily = (saveKey: string): Harness => {
@@ -633,66 +629,57 @@ describe('T-Fix-01 结算 I-3 补偿：daily 同真实耗时恒等 + 普通保�
     return h;
   };
 
-  it('daily：冻结与同真实耗时无冻局 stars/elapsed 恒等（⛔ 榜白赚 +24s）', () => {
+  it('daily：v2.38 沙漏冻结不计入 _freezeTotalSec（表显耗时少 30s）', () => {
     const a = mkDaily('fix1.daily.frozen');
     runToClear(a, true, 60);
     const b = mkDaily('fix1.daily.plain');
     runToClear(b, false, 60);
-    // 判星回拨后双腿输入恒等 ⇒ 星与用时全等；分差恰为沙漏计次已知罚项（usedCount 2 vs 1）。
-    expect(priv(a)._lastStars).toBe(priv(b)._lastStars);
-    expect(priv(a)._clearElapsed).toBeCloseTo(priv(b)._clearElapsed, 6);
-    expect(priv(b)._lastSettleScore - priv(a)._lastSettleScore).toBe(SETTLE_POWERUP_PENALTY);
-    // 牙：旧 daily 腿不补偿 ⇒ elapsed ≈ 60（≠ 真实 84 + 对称 solver 时长）。
-    expect(priv(a)._clearElapsed).toBeGreaterThan(84);
+    expect(priv(a)._freezeTotalSec).toBe(0);
+    expect(priv(b)._clearElapsed - priv(a)._clearElapsed).toBeCloseTo(30, 0);
   });
 
-  it('普通：同口径双腿恒等（回归护栏）', () => {
+  it('普通：v2.38 沙漏冻结不回拨判星（支持冲 3★）', () => {
     const fa = createBeadsHarness({ noAssemble: true, levels: [simpleTestLevel()], saveKey: 'fix1.normal.frozen' });
     buildMisplaced(fa, 2);
     runToClear(fa, true, 60);
     const fb = createBeadsHarness({ noAssemble: true, levels: [simpleTestLevel()], saveKey: 'fix1.normal.plain' });
     buildMisplaced(fb, 2);
     runToClear(fb, false, 60);
-    expect(priv(fa)._lastStars).toBe(priv(fb)._lastStars);
-    expect(priv(fa)._clearElapsed).toBeCloseTo(priv(fb)._clearElapsed, 6);
-    // 普通关 C7 工坊分（computeNormalLevelScore）道具腿是阶梯奖（used ≤ 0 才有 bonus）
-    // ⇒ 双腿均 >0 分必全等；若有分差即沙漏漏计/多计。
-    expect(priv(fa)._lastSettleScore).toBe(priv(fb)._lastSettleScore);
+    expect(priv(fa)._freezeTotalSec).toBe(0);
+    expect(priv(fb)._clearElapsed - priv(fa)._clearElapsed).toBeCloseTo(30, 0);
   });
 
-  it('普通保命态（remaining < freeze）：elapsed 补回真实流逝，判星钳 0', () => {
+  it('普通保命态：冻结 30s 解除后主钟走 280s，结算 _freezeTotalSec=0', () => {
     const h = createBeadsHarness({ noAssemble: true, levels: [simpleTestLevel()], saveKey: 'fix1.life' });
     buildMisplaced(h, 2);
     priv(h)._onConsumePowerupInventory = () => true;
     expect(h.game.useHourglass()).toBe(true);
-    h.advance(24 + 280); // 主钟 280 ⇒ remaining≈20 < 占秒 24（保命跨到期点靠冻结续命）
+    h.advance(30 + 280);
     expect(h.game.phase).toBe('playing');
     expect(h.game.usePowerup('windowRestore')).toBe(true);
     advancePastSolver(h, 4);
     const rem = priv(h)._timer.remaining;
-    expect(priv(h)._freezeTotalSec).toBeCloseTo(24, 0);
-    expect(rem).toBeLessThan(priv(h)._freezeTotalSec);
-    expect(priv(h)._lastStars).toBe(computeClearStars(0, 300, 300, 1, false).stars);
-    // 牙：旧式 elapsed = 300 − judge(钳 0) = 300；新式 = 300 − rem + 24 ≈ 真物理流逝。
-    expect(priv(h)._clearElapsed).toBeCloseTo(300 - rem + 24, 1);
+    expect(priv(h)._freezeTotalSec).toBe(0);
+    expect(priv(h)._lastStars).toBe(computeClearStars(rem, 300, 300, 1, false).stars);
+    expect(priv(h)._clearElapsed).toBeCloseTo(300 - rem, 1);
   });
 });
 
 describe('T-Fix-02 未起跑冻结闸（_clockArmed 同闸）', () => {
-  it('首触前发沙漏 ⇒ ⛔ 空耗空记；起跑后才递减并入账', () => {
+  it('首触前发沙漏 ⇒ ⛔ 空耗；起跑后才递减冻结余量且不入账 _freezeTotalSec', () => {
     const h = createBeadsHarness({ noAssemble: true, armClock: false, levels: [simpleTestLevel()], saveKey: 'fix2.arm' });
     priv(h)._onConsumePowerupInventory = () => true;
     expect(h.game.useHourglass()).toBe(true);
-    const dur = hourglassFreezeSeconds(300); // 24
+    const dur = hourglassFreezeSeconds(300); // 30
     h.advance(5);
-    expect(priv(h)._freezeTotalSec).toBe(0); // 旧实现：白记 5s
+    expect(priv(h)._freezeTotalSec).toBe(0);
     expect(priv(h)._freezeRemainingSec).toBe(dur);
-    expect(priv(h)._timer.remaining).toBeCloseTo(300, 6); // 主钟同样未起跑
-    priv(h)._clockArmed = true; // 模拟首次有效操作
+    expect(priv(h)._timer.remaining).toBeCloseTo(300, 6);
+    priv(h)._clockArmed = true;
     h.advance(1);
-    expect(priv(h)._freezeTotalSec).toBeCloseTo(1, 5);
+    expect(priv(h)._freezeTotalSec).toBe(0);
     expect(priv(h)._freezeRemainingSec).toBeCloseTo(dur - 1, 5);
-    expect(priv(h)._timer.remaining).toBeCloseTo(300, 6); // 冻结期主钟照旧不走
+    expect(priv(h)._timer.remaining).toBeCloseTo(300, 6);
   });
 });
 

@@ -163,7 +163,7 @@ describe('S6 §3.6 常量镜像（v1.95）', () => {
     // 改：§3.6 v1.95 换版 ⇒ 三件新道具 + SIDE / RANDOM_RESTORE_COUNT（旧值死值留档 tuning）。
     expect(POWERUP_TYPES).toEqual(['windowRestore', 'randomRestore', 'trayRestore']);
     expect(SIDE).toBe(6);
-    expect(RANDOM_RESTORE_COUNT).toBe(12);
+    expect(RANDOM_RESTORE_COUNT).toBe(16);
     expect(POWERUP_FREE_USES).toBe(1); // 值未动；语义 = 账号级永久每型 1 次（另有用例锁）
     expect(AD_PLACEMENTS).toBe(4); // 3 道具 + 扩展（布局 A）
     // §8-23 守卫：升版必须带迁移（漏注册 = 整档回落老玩家经济，§3.6 v1.95 最高危）。

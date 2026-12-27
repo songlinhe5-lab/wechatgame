@@ -89,16 +89,15 @@ export class StepHintCoordinator {
     // 命令在输入段（本函数之前）落 stamp ⇒ 与重演「注事件 → 步进」同序。
     this._host.playingMs += Math.max(0, dt) * 1000;
 
-    // `[WXG-T-1356]` I-3 沙漏冻结从主钟占秒并入 `_freezeTotalSec`（结算双补偿）；
+    // `[WXG-T-1448]` v2.38 沙漏冻结不再累加 `_freezeTotalSec`（解除 I-3 判星回拨，支持冲 3★）；
     // I-5 演出短冻结只停连击衰减与显示（⛔ 不停主钟、⛔ 不进 `_freezeTotalSec`）。
     const stepDt = Math.max(0, dt);
     let clockDt = stepDt;
     // `[WXG-T-1356 · T-Fix-02]` 冻结腿与主钟腿同闸 `_clockArmed`（首次有效操作前不推进
-    // 时钟，WXG-T-1081）：未起跑时发沙漏 ⇒ ⛔ 提前空耗并白记 `_freezeTotalSec`。
+    // 时钟，WXG-T-1081）：未起跑时发沙漏 ⇒ ⛔ 提前空耗。
     if (this._host.clockArmed && this._host.freezeRemainingSec > 0) {
       const held = Math.min(stepDt, this._host.freezeRemainingSec);
       this._host.freezeRemainingSec -= held;
-      this._host.freezeTotalSec += held;
       clockDt -= held;
       if (this._host.freezeRemainingSec <= HOURGLASS_THAW_WARN_S && !this._host.freezeThawWarned) {
         this._host.freezeThawWarned = true;

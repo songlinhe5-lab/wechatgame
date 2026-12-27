@@ -42,10 +42,10 @@ const {
   CLEAR_COIN_FIRST_BOSS,
   FLOW_AURA_DAILY_COIN_CAP,
   FLOW_AURA_GRADUATED_COINS,
-  HOURGLASS_FREEZE_LEVEL_BONUS_S,
+  HOURGLASS_FREEZE_LEVEL_RANGE_BONUS_S,
   HOURGLASS_FREEZE_MAX_S,
   HOURGLASS_FREEZE_MIN_S,
-  POWERUP_UPGRADE_COSTS,
+  POWERUP_UPGRADE_COSTS_BY_TYPE,
   RANDOM_RESTORE_COUNTS,
   SETTLE_RATIO_SCALE,
   SOLVER_MAX_CELLS,
@@ -112,37 +112,41 @@ const LEVEL_TIERS = [1, 2, 3];
 for (const lv of LEVELS) {
   const T = lv.time;
   for (const tier of LEVEL_TIERS) {
-    const bonus = HOURGLASS_FREEZE_LEVEL_BONUS_S[tier];
-    const minS = HOURGLASS_FREEZE_MIN_S + bonus;
-    const maxS = HOURGLASS_FREEZE_MAX_S + bonus;
+    const [minB, maxB] = HOURGLASS_FREEZE_LEVEL_RANGE_BONUS_S[tier];
+    const minS = HOURGLASS_FREEZE_MIN_S + minB;
+    const maxS = HOURGLASS_FREEZE_MAX_S + maxB;
     const F = hourglassFreezeSeconds(T, tier);
     if (F < minS || F > maxS) {
       bad(`leg1 L${lv.id} lv${tier} freeze=${F} ∉ [${minS},${maxS}]`);
     }
     // E = 真实总耗时；覆盖 0.3T…T 与「冻结局超时钟表显」的 E = T + F/2（clamp 腿）。
     for (const E of [0.3 * T, 0.6 * T, 0.9 * T, T, T + F / 2]) {
-      // 冻结局：主钟只走 E−F，结算再回拨 _freezeTotalSec=F；无冻结局：主钟走 E。
+      // 数学恒等自检：若显式回拨 F，判星输入恒等无冻结；v2.38 引擎侧已撤除沙漏回拨以支持冲 3★。
       const judgeFrozen = Math.max(0, (T - (E - F)) - F);
       const judgePlain = Math.max(0, T - E);
       const a = computeClearStars(judgeFrozen, T, lv.time, 1, false, lv.starTierK);
       const b = computeClearStars(judgePlain, T, lv.time, 1, false, lv.starTierK);
       const sErr = Math.abs(a.stars - b.stars);
-      // 速度分 = 结算量化项 Math.round(ratio × SCALE)（normalSettleScore 正本口径）。
       const spErr = Math.abs(
         Math.round(a.ratio * SETTLE_RATIO_SCALE) - Math.round(b.ratio * SETTLE_RATIO_SCALE),
       );
       if (sErr > starErrMax) starErrMax = sErr;
       if (spErr > speedErrMax) speedErrMax = spErr;
       if (sErr !== 0 || spErr !== 0) bad(`leg2 I-3 L${lv.id} lv${tier} E=${E} star=${sErr} speed=${spErr}`);
+      // v2.38 无回拨增益断言：撤除沙漏回拨后，冻结局星级不低于无冻局且不超 3★。
+      const noRollback = computeClearStars(Math.min(T, Math.max(0, T - (E - F))), T, lv.time, 1, false, lv.starTierK);
+      if (noRollback.stars < b.stars || noRollback.stars > 3) {
+        bad(`leg2 v2.38 无回拨增益违例 L${lv.id} lv${tier} E=${E} got=${noRollback.stars} plain=${b.stars}`);
+      }
     }
   }
 }
-// 钳位包络两端可达性（每阶 Lv 实得 +0/+2/+4s 稳定）。
+// 钳位包络两端可达性（Lv1 [15,30] / Lv2 [20,38] / Lv3 [25,45]）。
 for (const tier of LEVEL_TIERS) {
-  const bonus = HOURGLASS_FREEZE_LEVEL_BONUS_S[tier];
+  const [minB, maxB] = HOURGLASS_FREEZE_LEVEL_RANGE_BONUS_S[tier];
   if (
-    hourglassFreezeSeconds(1, tier) !== HOURGLASS_FREEZE_MIN_S + bonus ||
-    hourglassFreezeSeconds(1e6, tier) !== HOURGLASS_FREEZE_MAX_S + bonus
+    hourglassFreezeSeconds(1, tier) !== HOURGLASS_FREEZE_MIN_S + minB ||
+    hourglassFreezeSeconds(1e6, tier) !== HOURGLASS_FREEZE_MAX_S + maxB
   ) {
     bad(`leg1 lv${tier} 钳位包络两端不可达`);
   }
@@ -153,11 +157,11 @@ console.log(
 
 // ── 腿 3：Lv3 硬顶不赚豆 ────────────────────────────────────────────────────
 const lv3WindowCap = WINDOW_RESTORE_SIDES[3] ** 2; // 7×7 = 49
-const lv3RandomCap = RANDOM_RESTORE_COUNTS[3]; // 18
-const lv3TrayCap = TRAY_MAX_SLOTS + TRAY_RESTORE_BONUS_COUNTS[3]; // 48 + 2 = 50
+const lv3RandomCap = RANDOM_RESTORE_COUNTS[3]; // 25
+const lv3TrayCap = TRAY_MAX_SLOTS + TRAY_RESTORE_BONUS_COUNTS[3]; // 48 + 8 = 56
 if (lv3WindowCap !== 49) bad(`leg3 lv3WindowCap=${lv3WindowCap} ≠ 49`);
-if (lv3RandomCap !== 18) bad(`leg3 lv3RandomCap=${lv3RandomCap} ≠ 18`);
-if (lv3TrayCap !== 50) bad(`leg3 lv3TrayCap=${lv3TrayCap} ≠ 50`);
+if (lv3RandomCap !== 25) bad(`leg3 lv3RandomCap=${lv3RandomCap} ≠ 25`);
+if (lv3TrayCap !== 56) bad(`leg3 lv3TrayCap=${lv3TrayCap} ≠ 56`);
 const PER_USE_CAP = {
   windowRestore: lv3WindowCap,
   randomRestore: lv3RandomCap,
@@ -285,19 +289,21 @@ console.log(`ROW leg4 solverMaxCells=${SOLVER_MAX_CELLS} lv3WindowCells=${lv3Win
   if (dailyOut.bonusCoins !== 0 || dailyOut.state.armed || dailyOut.state.charge !== 0) {
     bad('leg5 daily 通关产生了灵光副作用');
   }
-  // 升级总豆耗：4 × (400 + 800) = 4800（走真源升级函数）。
+  // 升级总豆耗：按型合计 3200（走真源升级函数）。
   let levels = defaultPowerupLevels();
   let coins = 0;
   for (const type of ALL_POWERUP_TYPES) {
-    const r1 = upgradePowerupLevel(levels, POWERUP_UPGRADE_COSTS[2], type);
+    const c2 = POWERUP_UPGRADE_COSTS_BY_TYPE[type][2];
+    const c3 = POWERUP_UPGRADE_COSTS_BY_TYPE[type][3];
+    const r1 = upgradePowerupLevel(levels, c2, type);
     if (!r1.ok || r1.coins !== 0) bad(`leg5 ${type} Lv1→2 升级失败`);
-    const r2 = upgradePowerupLevel(r1.levels, POWERUP_UPGRADE_COSTS[3], type);
+    const r2 = upgradePowerupLevel(r1.levels, c3, type);
     if (!r2.ok || r2.coins !== 0) bad(`leg5 ${type} Lv2→3 升级失败`);
     levels = r2.levels;
-    coins += POWERUP_UPGRADE_COSTS[2] + POWERUP_UPGRADE_COSTS[3];
+    coins += c2 + c3;
   }
   const upgradeTotalCoins = coins;
-  if (upgradeTotalCoins !== 4800) bad(`leg5 升级总豆耗 ${upgradeTotalCoins} ≠ 4800`);
+  if (upgradeTotalCoins !== 3200) bad(`leg5 升级总豆耗 ${upgradeTotalCoins} ≠ 3200`);
   for (const type of ALL_POWERUP_TYPES) {
     if (levels[type] !== 3) bad(`leg5 ${type} 升满阶后等级=${levels[type]} ≠ 3`);
   }
@@ -308,6 +314,10 @@ console.log(`ROW leg4 solverMaxCells=${SOLVER_MAX_CELLS} lv3WindowCells=${lv3Win
 }
 
 // ── 汇总 ────────────────────────────────────────────────────────────────────
+const expectedUpgradeTotal = ALL_POWERUP_TYPES.reduce(
+  (acc, t) => acc + POWERUP_UPGRADE_COSTS_BY_TYPE[t][2] + POWERUP_UPGRADE_COSTS_BY_TYPE[t][3],
+  0,
+);
 const out = {
   levels: LEVELS.length,
   solverMaxCells: SOLVER_MAX_CELLS,
@@ -318,19 +328,19 @@ const out = {
   speedErrMax,
   noProfitViolations,
   auraDailyCap: FLOW_AURA_DAILY_COIN_CAP,
-  upgradeTotalCoins: ALL_POWERUP_TYPES.length * (POWERUP_UPGRADE_COSTS[2] + POWERUP_UPGRADE_COSTS[3]),
+  upgradeTotalCoins: expectedUpgradeTotal,
 };
 const ok =
   fail === 0 &&
   LEVELS.length === 207 &&
   SOLVER_MAX_CELLS >= 49 &&
   lv3WindowCap === 49 &&
-  lv3RandomCap === 18 &&
-  lv3TrayCap === 50 &&
+  lv3RandomCap === 25 &&
+  lv3TrayCap === 56 &&
   starErrMax === 0 &&
   speedErrMax === 0 &&
   noProfitViolations === 0 &&
   out.auraDailyCap === 30 &&
-  out.upgradeTotalCoins === 4800;
+  out.upgradeTotalCoins === 3200;
 console.log(`SIM_2B_JSON:${JSON.stringify(out)}`);
 process.exit(ok ? 0 : 1);

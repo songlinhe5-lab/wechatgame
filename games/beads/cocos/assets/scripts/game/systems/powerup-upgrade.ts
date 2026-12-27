@@ -12,7 +12,7 @@
  * 本模块只定义形状与规则。
  */
 
-import { ALL_POWERUP_TYPES, POWERUP_MAX_LEVEL, POWERUP_UPGRADE_COSTS, type AllPowerupType, type PowerupLevel } from '../config/tuning/gameplay-powerups';
+import { ALL_POWERUP_TYPES, POWERUP_MAX_LEVEL, POWERUP_UPGRADE_COSTS, POWERUP_UPGRADE_COSTS_BY_TYPE, type AllPowerupType, type PowerupLevel } from '../config/tuning/gameplay-powerups';
 
 
 /** 四型道具等级（只读形状；写入一律经本模块函数返回新对象）。 */
@@ -57,14 +57,18 @@ export function normalizePowerupLevels(
 }
 
 /**
- * 从 `level` 升到下一阶的豆耗：`1 → 400`、`2 → 800`、满阶 `3 → null`。
- * 非法值按 1 计（与 {@link normalizePowerupLevel} 同口径）。
+ * 从 `level` 升到下一阶的豆耗：传 `type` 查按型表 `POWERUP_UPGRADE_COSTS_BY_TYPE[type]`
+ * （v2.38 四型合计 3,200 豆）；缺省回落 `POWERUP_UPGRADE_COSTS`；满阶 `3 → null`。
+ * 非法等级按 1 计（与 {@link normalizePowerupLevel} 同口径）。
  */
-export function powerupUpgradeCost(level: number): number | null {
+export function powerupUpgradeCost(level: number, type?: AllPowerupType): number | null {
   const lv = normalizePowerupLevel(level);
-  if (lv === 1) return POWERUP_UPGRADE_COSTS[2];
-  if (lv === 2) return POWERUP_UPGRADE_COSTS[3];
-  return null;
+  if (lv !== 1 && lv !== 2) return null;
+  const nextLv = (lv + 1) as 2 | 3;
+  if (type && isAllPowerupType(type)) {
+    return POWERUP_UPGRADE_COSTS_BY_TYPE[type][nextLv];
+  }
+  return POWERUP_UPGRADE_COSTS[nextLv];
 }
 
 /**
@@ -81,7 +85,7 @@ export function upgradePowerupLevel(
     return { ok: false, levels: normalized, coins, cost: 0 };
   }
   const current = normalized[type];
-  const cost = powerupUpgradeCost(current);
+  const cost = powerupUpgradeCost(current, type);
   if (cost === null || coins < cost) {
     return { ok: false, levels: normalized, coins, cost: cost ?? 0 };
   }

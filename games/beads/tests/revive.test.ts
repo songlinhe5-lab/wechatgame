@@ -327,15 +327,17 @@ describe('ordinary fail-page revive', () => {
   });
 });
 
-describe('P2 · T8 体量缩放续时与清色零奖秒（WXG-T-1317）', () => {
-  it('reviveBonusFor 按本关总时长 0.35 倍缩放并受 [60, 300] 钳制，非法值兜底 180', () => {
+describe('P2 · T8 体量缩放续时与清色零奖秒（WXG-T-1317 / WXG-T-1448）', () => {
+  it('reviveBonusFor 按本关总时长 0.30 倍缩放、5s 取整并受 [60, 180] 钳制，非法值兜底 180', () => {
     expect(REVIVE_BONUS_MIN_SEC).toBe(60);
-    expect(REVIVE_BONUS_RATIO).toBe(0.35);
-    expect(REVIVE_BONUS_MAX_SEC).toBe(300);
+    expect(REVIVE_BONUS_RATIO).toBe(0.30);
+    expect(REVIVE_BONUS_MAX_SEC).toBe(180);
     expect(reviveBonusFor(70)).toBe(60);
-    expect(reviveBonusFor(300)).toBe(105);
-    expect(reviveBonusFor(745)).toBe(261);
-    expect(reviveBonusFor(1500)).toBe(300);
+    expect(reviveBonusFor(116)).toBe(60);
+    expect(reviveBonusFor(243)).toBe(75);
+    expect(reviveBonusFor(300)).toBe(90);
+    expect(reviveBonusFor(600)).toBe(180);
+    expect(reviveBonusFor(864)).toBe(180);
     expect(reviveBonusFor(0)).toBe(REVIVE_BONUS_SEC);
     expect(reviveBonusFor(Number.NaN)).toBe(REVIVE_BONUS_SEC);
   });
@@ -359,14 +361,13 @@ describe('P2 · T8 体量缩放续时与清色零奖秒（WXG-T-1317）', () => 
   });
 });
 
-describe('computeClearStars (§3.7 v1.78 续时保底腿)', () => {
-  it('用过广告 ⇒ stars = 进场档位星，⛔ 不按用时跳档（R4）', () => {
-    // 订正声明（K-053）：旧 v1.50「选档即定星」三臂已换形为用时判星（主采样族见
-    // tuning.test.ts）；本块只留**续时保底**主题臂。
-    // 未续时：用时 100s ≤ 3★ 线 210 ⇒ 3★（即使只进了 2★ 档）
+describe('computeClearStars (§3.7 v2.38 续时硬封顶 2★)', () => {
+  it('用过广告 ⇒ stars = min(进场档位星, 2)，⛔ 不按用时跳档（v2.38 REVIVE_STAR_CAP=2）', () => {
+    // 未续时：用时 100s ≤ 3★ 线 180 ⇒ 3★（即使只进了 2★ 档）
     expect(computeClearStars(200, 300, 300, 2)).toEqual({ ratio: 200 / 300, stars: 3 });
-    // 续时：同盘保底回档位星 2★；1★ 档续时快完也不跳 ⇒ 1★
-    expect(computeClearStars(200, 300, 300, 2, true).stars).toBe(2);
+    // 续时：1★档→1★、2★档→2★、3★档→2★ 硬封顶
     expect(computeClearStars(290, 300, 300, 1, true).stars).toBe(1);
+    expect(computeClearStars(200, 300, 300, 2, true).stars).toBe(2);
+    expect(computeClearStars(200, 300, 300, 3, true).stars).toBe(2);
   });
 });

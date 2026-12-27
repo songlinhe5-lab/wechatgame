@@ -109,7 +109,7 @@ for (const lv of LEVELS) {
   if (F > poolMaxFreeze) poolMaxFreeze = F;
   // E = 真实总耗时；覆盖 0.3T…T 与「冻结局超时钟表显」的 E = T + F/2（clamp 腿）。
   for (const E of [0.3 * T, 0.6 * T, 0.9 * T, T, T + F / 2]) {
-    // 冻结局：主钟只走 E−F，结算再回拨 _freezeTotalSec=F；无冻结局：主钟走 E。
+    // 冻结局代数恒等（回拨 F）；无冻结局：主钟走 E。
     const judgeFrozen = Math.max(0, (T - (E - F)) - F);
     const judgePlain = Math.max(0, T - E);
     const a = computeClearStars(judgeFrozen, T, lv.time, 1, false, lv.starTierK);
@@ -120,6 +120,11 @@ for (const lv of LEVELS) {
     if (sErr > starErrMax) starErrMax = sErr;
     if (spErr > speedErrMax) speedErrMax = spErr;
     if (sErr !== 0 || spErr !== 0) bad(`leg2 I-3 L${lv.id} E=${E} star=${sErr} speed=${spErr}`);
+    // v2.38 无回拨增益断言：撤除沙漏回拨后，冻结局星级不低于无冻局且不超 3★。
+    const noRollback = computeClearStars(Math.min(T, Math.max(0, T - (E - F))), T, lv.time, 1, false, lv.starTierK);
+    if (noRollback.stars < b.stars || noRollback.stars > 3) {
+      bad(`leg2 v2.38 无回拨增益违例 L${lv.id} E=${E} got=${noRollback.stars} plain=${b.stars}`);
+    }
   }
 }
 console.log(`ROW leg1-2 levels=${LEVELS.length} poolFreeze=[${poolMinFreeze},${poolMaxFreeze}] starErrMax=${starErrMax} speedErrMax=${speedErrMax}`);
@@ -155,15 +160,23 @@ const TODAY = '2026-12-21';
 const weekAgo = '2026-12-14'; // TODAY−7：窗外；TODAY−6 = '2026-12-15' 起在窗内
 const empty = defaultPowerupInventory();
 {
-  // 预算门：daily_drop 全量估值 3×80=240 > 210 ⇒ 整笔拒收零副作用。
-  const g = grantPowerupItem(empty, [], 'randomRestore', 3, 'daily_drop', TODAY);
-  if (!g.blockedByBudget || g.added !== 0 || g.convertedCoins !== 0 || weeklyBudgetUsed(g.weeklyGrants, TODAY) !== 0) {
-    bad('leg4 预算门：240>210 未整笔拒收');
+  // 预算门：daily_drop 全量估值 3×80=240 ≤ 240 ⇒ 放行；再加 1×60=300 > 240 ⇒ 整笔拒收。
+  const g0 = grantPowerupItem(empty, [], 'randomRestore', 3, 'daily_drop', TODAY);
+  if (g0.blockedByBudget || g0.added !== 3 || weeklyBudgetUsed(g0.weeklyGrants, TODAY) !== POWERUP_WEEKLY_BUDGET_COINS) {
+    bad('leg4 预算门：3×80=240 应放行');
   }
-  // 先放 2×80=160 占预算，再来 1×80 ⇒ 240 ≤ 210? 否 ⇒ 仍拒；1×60 ⇒ 220 > 210 亦拒。
+  const g = grantPowerupItem(g0.inventory, g0.weeklyGrants, 'trayRestore', 1, 'daily_drop', TODAY);
+  if (!g.blockedByBudget || g.added !== 0 || g.convertedCoins !== 0) {
+    bad('leg4 预算门：240+60>240 未整笔拒收');
+  }
+  // 先放 2×80=160 占预算，再来 1×80=240 放行，再来 1×60=300 拒收。
   const g1 = grantPowerupItem(empty, [], 'randomRestore', 2, 'daily_drop', TODAY);
-  const g2 = grantPowerupItem(g1.inventory, g1.weeklyGrants, 'trayRestore', 1, 'daily_drop', TODAY);
-  if (!g2.blockedByBudget) bad('leg4 预算门：160+60>210 未拒收');
+  const g2 = grantPowerupItem(g1.inventory, g1.weeklyGrants, 'hourglass', 1, 'daily_drop', TODAY);
+  if (g2.blockedByBudget || weeklyBudgetUsed(g2.weeklyGrants, TODAY) !== 240) {
+    bad('leg4 预算门：160+80=240 应放行');
+  }
+  const g2b = grantPowerupItem(g2.inventory, g2.weeklyGrants, 'trayRestore', 1, 'daily_drop', TODAY);
+  if (!g2b.blockedByBudget) bad('leg4 预算门：240+60>240 未拒收');
   if (weeklyBudgetUsed(g1.weeklyGrants, TODAY) !== 160) bad('leg4 预算账 ≠ 160');
   // 7 日窗裁剪：窗外条目不计、prune 丢弃。
   const stale = [{ dateKey: weekAgo, type: 'windowRestore', count: 1, coinValue: 150 }];

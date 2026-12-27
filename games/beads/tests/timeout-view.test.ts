@@ -168,11 +168,14 @@ describe('WXG-T-614 倒计时结束弹窗 View/ViewModel', () => {
         expect(subFont(subL)).not.toBe(subFont(subN));
     });
 
-    it('按本关总时长缩放续时文案，大关 600s 显示 +210 秒且同秒数复用同一字符串引用', () => {
+    it('按本关总时长缩放续时文案，大关 600s 封顶 +180 秒、非封顶 400s 显示 +120 秒且同秒数复用同一字符串引用', () => {
         const s = snap({ timeTotal: 600 });
         const cmds = frame(() => true, s);
-        expect(texts(cmds).some((t) => t.text === '看广告能增加210秒时间')).toBe(true);
-        expect(failPanelHint(210)).toBe(failPanelHint(210));
+        expect(texts(cmds).some((t) => t.text === '看广告能增加180秒时间')).toBe(true);
+        const sMid = snap({ timeTotal: 400 });
+        const cmdsMid = frame(() => true, sMid);
+        expect(texts(cmdsMid).some((t) => t.text === '看广告能增加120秒时间')).toBe(true);
+        expect(failPanelHint(180)).toBe(failPanelHint(180));
         expect(failPanelHint()).toBe(`看广告能增加${REVIVE_BONUS_SEC}秒时间`);
     });
 });

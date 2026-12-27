@@ -5,7 +5,7 @@
 // - `LEVEL_TIME_MAX` / `SEC_PER_TAP_BY_TIER` / `STAR_TIER_K`：`tools/scripts/calibrate-level-timing.test.mjs:176,185`
 // 依赖它们的派生函数（`levelTimeFor` / `tierSecondsFor` / `calmSecondsFor` / `computeClearStars`）随常量同置，避免薄桶与子片循环依赖。
 
-import { LEVEL_TIME_DEFAULT, LEVEL_TIME_MIN, LEVEL_TIME_PER_PAIR } from './gameplay-timer.js';
+import { LEVEL_TIME_DEFAULT, LEVEL_TIME_MIN, LEVEL_TIME_PER_PAIR, REVIVE_STAR_CAP } from './gameplay-timer.js';
 import {
   CALM_MODE_STAR_CAP,
   CALM_MODE_TIME_MULTIPLIER,
@@ -188,7 +188,7 @@ export function computeClearStars(
     return { ratio, stars: CALM_MODE_STAR_CAP };
   }
   if (revived) {
-    return { ratio, stars: Math.max(1, Math.min(STAR_TIER_COUNT, Math.round(tier))) };
+    return { ratio, stars: Math.max(1, Math.min(REVIVE_STAR_CAP, Math.round(tier))) };
   }
   const elapsed = total - remaining;
   if (elapsed <= tierSecondsFor(levelTime, 3, starTierK)) return { ratio, stars: 3 };

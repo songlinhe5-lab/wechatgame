@@ -22,10 +22,12 @@ import { NodePlatform } from '../../../packages/framework/src/platform/node.js';
 import {
   ALL_POWERUP_TYPES,
   HOURGLASS_FREEZE_LEVEL_BONUS_S,
+  HOURGLASS_FREEZE_LEVEL_RANGE_BONUS_S,
   HOURGLASS_FREEZE_MAX_S,
   HOURGLASS_FREEZE_MIN_S,
   POWERUP_MAX_LEVEL,
   POWERUP_UPGRADE_COSTS,
+  POWERUP_UPGRADE_COSTS_BY_TYPE,
   RANDOM_RESTORE_COUNT,
   RANDOM_RESTORE_COUNTS,
   SETTLE_RATIO_SCALE,
@@ -150,7 +152,13 @@ function rngSpy(seed: string): { rng: Rng; calls: string[] } {
 describe('S1 powerup-upgrade：升级扣豆 / 满阶拒升 / 归一化 / CRDT 单调合并', () => {
   it('常量与归一化：Lv1–3 钳位、非法回 1、缺键按 1', () => {
     expect(POWERUP_MAX_LEVEL).toBe(3);
-    expect(POWERUP_UPGRADE_COSTS).toEqual({ 2: 400, 3: 800 });
+    expect(POWERUP_UPGRADE_COSTS).toEqual({ 2: 250, 3: 500 });
+    expect(POWERUP_UPGRADE_COSTS_BY_TYPE).toEqual({
+      trayRestore: { 2: 200, 3: 400 },
+      randomRestore: { 2: 250, 3: 500 },
+      hourglass: { 2: 250, 3: 500 },
+      windowRestore: { 2: 400, 3: 700 },
+    });
     expect(SIDE).toBe(6);
     expect(SOLVER_MAX_CELLS).toBe(64);
     expect(SOLVER_MAX_CELLS).toBeGreaterThanOrEqual(49);
@@ -176,11 +184,15 @@ describe('S1 powerup-upgrade：升级扣豆 / 满阶拒升 / 归一化 / CRDT �
     expect(normalizePowerupLevels(undefined)).toEqual(defaultPowerupLevels());
   });
 
-  it('费用与升级：1→400 / 2→800 / 满阶 null；余额不足零扣；四型合计 4800', () => {
-    expect(powerupUpgradeCost(1)).toBe(400);
-    expect(powerupUpgradeCost(2)).toBe(800);
+  it('费用与升级：按型查表（总池 3200）；单参兜底 250/500；满阶 null；余额不足零扣', () => {
+    expect(powerupUpgradeCost(1)).toBe(250);
+    expect(powerupUpgradeCost(2)).toBe(500);
     expect(powerupUpgradeCost(3)).toBeNull();
-    expect(powerupUpgradeCost(0)).toBe(400);
+    expect(powerupUpgradeCost(0)).toBe(250);
+    expect(powerupUpgradeCost(1, 'windowRestore')).toBe(400);
+    expect(powerupUpgradeCost(2, 'windowRestore')).toBe(700);
+    expect(powerupUpgradeCost(1, 'trayRestore')).toBe(200);
+    expect(powerupUpgradeCost(2, 'trayRestore')).toBe(400);
 
     const base = defaultPowerupLevels();
     const poor = upgradePowerupLevel(base, 399, 'windowRestore');
@@ -189,11 +201,11 @@ describe('S1 powerup-upgrade：升级扣豆 / 满阶拒升 / 归一化 / CRDT �
     expect(poor.coins).toBe(399);
     expect(poor.cost).toBe(400);
 
-    const step1 = upgradePowerupLevel(base, 1200, 'windowRestore');
-    expect(step1).toMatchObject({ ok: true, coins: 800, cost: 400 });
+    const step1 = upgradePowerupLevel(base, 1100, 'windowRestore');
+    expect(step1).toMatchObject({ ok: true, coins: 700, cost: 400 });
     expect(step1.levels.windowRestore).toBe(2);
     const step2 = upgradePowerupLevel(step1.levels, step1.coins, 'windowRestore');
-    expect(step2).toMatchObject({ ok: true, coins: 0, cost: 800 });
+    expect(step2).toMatchObject({ ok: true, coins: 0, cost: 700 });
     expect(step2.levels.windowRestore).toBe(3);
     const maxed = upgradePowerupLevel(step2.levels, 999, 'windowRestore');
     expect(maxed.ok).toBe(false);
@@ -206,18 +218,20 @@ describe('S1 powerup-upgrade：升级扣豆 / 满阶拒升 / 归一化 / CRDT �
     expect(bad.ok).toBe(false);
     expect(bad.levels).toEqual(base);
 
-    // 四型升满合计 4 × (400 + 800) = 4800。
+    // 四型升满合计 3200。
     let levels = defaultPowerupLevels();
     let total = 0;
     for (const type of ALL_POWERUP_TYPES) {
-      const r1 = upgradePowerupLevel(levels, POWERUP_UPGRADE_COSTS[2], type);
+      const c2 = POWERUP_UPGRADE_COSTS_BY_TYPE[type][2];
+      const c3 = POWERUP_UPGRADE_COSTS_BY_TYPE[type][3];
+      const r1 = upgradePowerupLevel(levels, c2, type);
       expect(r1.ok).toBe(true);
-      const r2 = upgradePowerupLevel(r1.levels, POWERUP_UPGRADE_COSTS[3], type);
+      const r2 = upgradePowerupLevel(r1.levels, c3, type);
       expect(r2.ok).toBe(true);
       levels = r2.levels;
-      total += POWERUP_UPGRADE_COSTS[2] + POWERUP_UPGRADE_COSTS[3];
+      total += c2 + c3;
     }
-    expect(total).toBe(4800);
+    expect(total).toBe(3200);
     expect(levels).toEqual({ windowRestore: 3, randomRestore: 3, trayRestore: 3, hourglass: 3 });
   });
 
@@ -248,19 +262,19 @@ describe('S1 powerup-upgrade：升级扣豆 / 满阶拒升 / 归一化 / CRDT �
         metaKey: 'test.upgrade.meta',
       });
     const meta = mk();
-    meta.applyMergedMeta({ ...defaultBeadsMeta(), coins: 1200 } as BeadsMeta);
+    meta.applyMergedMeta({ ...defaultBeadsMeta(), coins: 1100 } as BeadsMeta);
     expect(meta.powerupLevels).toEqual(defaultPowerupLevels());
     expect(meta.powerupLevel('windowRestore')).toBe(1);
     expect(meta.powerupUpgradeCost('windowRestore')).toBe(400);
 
     const r1 = meta.upgradePowerup('windowRestore');
-    expect(r1).toMatchObject({ ok: true, coins: 800, cost: 400 });
+    expect(r1).toMatchObject({ ok: true, coins: 700, cost: 400 });
     expect(meta.powerupLevel('windowRestore')).toBe(2);
-    expect(meta.coins).toBe(800);
-    expect(meta.powerupUpgradeCost('windowRestore')).toBe(800);
+    expect(meta.coins).toBe(700);
+    expect(meta.powerupUpgradeCost('windowRestore')).toBe(700);
 
     const r2 = meta.upgradePowerup('windowRestore');
-    expect(r2).toMatchObject({ ok: true, coins: 0, cost: 800 });
+    expect(r2).toMatchObject({ ok: true, coins: 0, cost: 700 });
     expect(meta.powerupLevel('windowRestore')).toBe(3);
     expect(meta.powerupUpgradeCost('windowRestore')).toBeNull();
 
@@ -335,7 +349,7 @@ describe('S2 windowRestore：Lv1 回归 + Lv2 选色加权 + Lv3 7×7（49 颗�
     ]);
   });
 
-  it('Lv2 6×6 + focusColor +0.5 加权（同色 3 / 其余 2）：选色窗胜出', () => {
+  it('Lv2 6×7/7×6 自适应 + focusColor +0.5 加权：选色窗胜出', () => {
     const pool: MisplacedBead[] = [
       bead(0, 0, 1),
       bead(0, 1, 1),
@@ -351,7 +365,7 @@ describe('S2 windowRestore：Lv1 回归 + Lv2 选色加权 + Lv3 7×7（49 颗�
     });
     if (out.kind !== 'used') throw new Error(`expect used, got ${out.kind}`);
     expect(out.effectiveLevel).toBe(2);
-    expect(out.windowRect).toEqual({ row: 0, col: 4, rows: 6, cols: 6 });
+    expect(out.windowRect).toEqual({ row: 0, col: 3, rows: 6, cols: 7 });
     expect(out.affectedCells).toEqual([
       { row: 0, col: 8 },
       { row: 0, col: 9 },
@@ -389,23 +403,23 @@ describe('S3 randomRestore：Lv1=12 / Lv2=15 / Lv3=18', () => {
   const pool: MisplacedBead[] = [];
   for (let i = 0; i < 30; i++) pool.push(bead(Math.floor(i / 6), i % 6, (i % 3) + 1));
 
-  it('常量表 12/15/18 与默认 Lv1 向后兼容', () => {
-    expect(RANDOM_RESTORE_COUNT).toBe(12);
-    expect(RANDOM_RESTORE_COUNTS).toEqual({ 1: 12, 2: 15, 3: 18 });
+  it('常量表 16/20/25 与默认 Lv1 向后兼容', () => {
+    expect(RANDOM_RESTORE_COUNT).toBe(16);
+    expect(RANDOM_RESTORE_COUNTS).toEqual({ 1: 16, 2: 20, 3: 25 });
 
     const sys = new PowerupSystem();
     sys.attach(createRng('s3-default'));
     const out = sys.requestAuthorized('randomRestore', pool);
     if (out.kind !== 'used') throw new Error(`expect used, got ${out.kind}`);
-    expect(out.affectedCells).toHaveLength(12);
+    expect(out.affectedCells).toHaveLength(16);
     expect(out.effectiveLevel).toBeUndefined();
   });
 
-  it('Lv1/2/3 各抽 12/15/18 颗且携带 effectiveLevel', () => {
+  it('Lv1/2/3 各抽 16/20/25 颗且携带 effectiveLevel', () => {
     for (const [level, expected] of [
-      [1, 12],
-      [2, 15],
-      [3, 18],
+      [1, 16],
+      [2, 20],
+      [3, 25],
     ] as const) {
       const sys = new PowerupSystem();
       sys.attach(createRng('s3-levels'));
@@ -468,8 +482,8 @@ describe('S4 trayRestore：Lv1 零额外 RNG + Lv2/Lv3 双避让与额外直归 
     expect(out.trayPlan![0]!.evictCol).toBe(1);
   });
 
-  it('Lv1 不携带 trayBonusCount；Lv2=1 / Lv3=2；selectTrayBonusCells 零 count 零 RNG', () => {
-    expect(TRAY_RESTORE_BONUS_COUNTS).toEqual({ 1: 0, 2: 1, 3: 2 });
+  it('Lv1 不携带 trayBonusCount；Lv2=4 / Lv3=8；selectTrayBonusCells 零 count 零 RNG', () => {
+    expect(TRAY_RESTORE_BONUS_COUNTS).toEqual({ 1: 0, 2: 4, 3: 8 });
     const tray = [{ colorIdx: 1, slot: 0, targetRow: 0, targetCol: 0 }];
     const empties = [{ row: 0, col: 0 }];
     const sys = new PowerupSystem();
@@ -482,10 +496,10 @@ describe('S4 trayRestore：Lv1 零额外 RNG + Lv2/Lv3 双避让与额外直归 
 
     const lv2 = sys.requestAuthorized('trayRestore', [], { tray, empties, level: 2 });
     if (lv2.kind !== 'used') throw new Error(`expect used, got ${lv2.kind}`);
-    expect(lv2.trayBonusCount).toBe(1);
+    expect(lv2.trayBonusCount).toBe(4);
     const lv3 = sys.requestAuthorized('trayRestore', [], { tray, empties, level: 3 });
     if (lv3.kind !== 'used') throw new Error(`expect used, got ${lv3.kind}`);
-    expect(lv3.trayBonusCount).toBe(2);
+    expect(lv3.trayBonusCount).toBe(8);
 
     // count <= 0 / 空池 ⇒ [] 且零 RNG 消费。
     const pool: MisplacedBead[] = [bead(1, 0, 1), bead(1, 1, 2)];
@@ -510,21 +524,21 @@ describe('S4 trayRestore：Lv1 零额外 RNG + Lv2/Lv3 双避让与额外直归 
     expect(h1.game.grid.misplacedCount).toBe(4);
     expect(h1.game.phase).toBe('playing');
 
-    // Lv2：额外直归 1 颗（经 G2′ 队列）。
+    // Lv2：额外直归请求 4 颗（测试盘仅 4 颗错位 ⇒ 实归 4 颗）。
     const h2 = createBeadsHarness({ noAssemble: true, levels: [simpleTestLevel()], saveKey: 's4.lv2' });
     setupTrayBoard(h2);
     h2.game.setPowerupLevels({ trayRestore: 2 });
     expect(h2.game.usePowerup('trayRestore')).toBe(true);
-    expect(priv(h2)._solverFx.current?.count).toBe(1);
-    advancePastSolver(h2, 1);
+    expect(priv(h2)._solverFx.current?.count).toBe(4);
+    advancePastSolver(h2, 4);
     expect(h2.game.grid.misplacedCount).toBeLessThan(4);
 
-    // Lv3：额外直归 2 颗。
+    // Lv3：额外直归请求 8 颗（测试盘仅 4 颗错位 ⇒ 钳至 4 颗）。
     const h3 = createBeadsHarness({ noAssemble: true, levels: [simpleTestLevel()], saveKey: 's4.lv3' });
     setupTrayBoard(h3);
     h3.game.setPowerupLevels({ trayRestore: 3 });
     expect(h3.game.usePowerup('trayRestore')).toBe(true);
-    expect(priv(h3)._solverFx.current?.count).toBe(2);
+    expect(priv(h3)._solverFx.current?.count).toBe(4);
   });
 
   it('托盘清完即通关 ⇒ 不额外调 bonus（Lv3 亦零 _armSolverFx）', () => {
@@ -598,20 +612,21 @@ describe('S4 trayRestore：Lv1 零额外 RNG + Lv2/Lv3 双避让与额外直归 
 
 // ───────────────────────── S5 · hourglass Lv1–Lv3 + I-3 ─────────────────────────
 
-describe('S5 hourglass：Lv1 [12,24] / Lv2 [14,26] / Lv3 [16,28] 与 I-3 零误差', () => {
-  it('冻结包络与钳位两端可达（每阶稳定 +2s）', () => {
-    expect(HOURGLASS_FREEZE_LEVEL_BONUS_S).toEqual({ 1: 0, 2: 2, 3: 4 });
+describe('S5 hourglass：Lv1 [15,30] / Lv2 [20,38] / Lv3 [25,45] 与 I-3 数学恒等自检', () => {
+  it('冻结包络与钳位两端可达（v2.38 区间加成 [0,0]/[5,8]/[10,15]）', () => {
+    expect(HOURGLASS_FREEZE_LEVEL_BONUS_S).toEqual({ 1: 0, 2: 5, 3: 10 });
+    expect(HOURGLASS_FREEZE_LEVEL_RANGE_BONUS_S).toEqual({ 1: [0, 0], 2: [5, 8], 3: [10, 15] });
     for (const level of [1, 2, 3] as const) {
-      const bonus = HOURGLASS_FREEZE_LEVEL_BONUS_S[level];
-      expect(hourglassFreezeSeconds(1, level)).toBe(HOURGLASS_FREEZE_MIN_S + bonus);
-      expect(hourglassFreezeSeconds(1e6, level)).toBe(HOURGLASS_FREEZE_MAX_S + bonus);
-      expect(hourglassFreezeSeconds(0, level)).toBe(HOURGLASS_FREEZE_MIN_S + bonus);
-      expect(hourglassFreezeSeconds(Number.NaN, level)).toBe(HOURGLASS_FREEZE_MIN_S + bonus);
-      expect(hourglassFreezeSeconds(300, level)).toBe(HOURGLASS_FREEZE_MAX_S + bonus);
+      const [minB, maxB] = HOURGLASS_FREEZE_LEVEL_RANGE_BONUS_S[level];
+      expect(hourglassFreezeSeconds(1, level)).toBe(HOURGLASS_FREEZE_MIN_S + minB);
+      expect(hourglassFreezeSeconds(1e6, level)).toBe(HOURGLASS_FREEZE_MAX_S + maxB);
+      expect(hourglassFreezeSeconds(0, level)).toBe(HOURGLASS_FREEZE_MIN_S + minB);
+      expect(hourglassFreezeSeconds(Number.NaN, level)).toBe(HOURGLASS_FREEZE_MIN_S + minB);
+      expect(hourglassFreezeSeconds(300, level)).toBe(HOURGLASS_FREEZE_MAX_S + maxB);
     }
-    expect(hourglassFreezeSeconds(120, 1)).toBe(14);
-    expect(hourglassFreezeSeconds(120, 2)).toBe(16);
-    expect(hourglassFreezeSeconds(120, 3)).toBe(18);
+    expect(hourglassFreezeSeconds(120, 1)).toBe(18);
+    expect(hourglassFreezeSeconds(120, 2)).toBe(23);
+    expect(hourglassFreezeSeconds(120, 3)).toBe(28);
   });
 
   it('I-3 双补偿：Lv1–Lv3 冻结局与同真实耗时无冻局 stars / 速度分零误差', () => {
@@ -629,11 +644,11 @@ describe('S5 hourglass：Lv1 [12,24] / Lv2 [14,26] / Lv3 [16,28] 与 I-3 零误�
     }
   });
 
-  it('引擎侧 _activateHourglass 按等级传参：Lv1/Lv2/Lv3 分别 24/26/28s', () => {
+  it('引擎侧 _activateHourglass 按等级传参：Lv1/Lv2/Lv3 分别 30/38/45s', () => {
     for (const [level, expected] of [
-      [1, 24],
-      [2, 26],
-      [3, 28],
+      [1, 30],
+      [2, 38],
+      [3, 45],
     ] as const) {
       const h = createBeadsHarness({
         levels: [simpleTestLevel({ time: 300 })],
@@ -652,13 +667,13 @@ describe('S5 hourglass：Lv1 [12,24] / Lv2 [14,26] / Lv3 [16,28] 与 I-3 零误�
 
 // ───────────────────────── S6 · I-6 广告锁 Lv1 ─────────────────────────
 
-describe('S6 I-6 广告锁 Lv1：玩家升 Lv3 后广告发奖仍按 Lv1 生效且录像记 level: 1', () => {
-  it('randomRestore Lv3 玩家走 _onAdRewarded ⇒ 12 颗（非 18）+ effectiveLevel=1 + 命令 level: 1', () => {
+describe('S6 v2.38 广告继承玩家升阶等级', () => {
+  it('randomRestore Lv3 玩家走 _onAdRewarded ⇒ 25 颗 + effectiveLevel=3 + 命令 level: 3', () => {
     const commands: { type: string; args: Readonly<Record<string, number | string>> }[] = [];
     const h = createBeadsHarness({
-      seed: 's6-ad-lock',
+      seed: 's6-ad-inherit',
       levels: [level30()],
-      saveKey: 's6.adlock',
+      saveKey: 's6.adinherit',
       onCommandApplied: (type, args) => commands.push({ type, args }),
     });
     expect(h.game.grid.misplacedCount).toBe(30);
@@ -681,11 +696,11 @@ describe('S6 I-6 广告锁 Lv1：玩家升 Lv3 后广告发奖仍按 Lv1 生效�
 
     expect(used).toHaveLength(1);
     expect(used[0]!.type).toBe('randomRestore');
-    expect(used[0]!.effectiveLevel).toBe(1);
-    expect(used[0]!.affectedCells).toHaveLength(12); // Lv1 = 12，非玩家等级 Lv3 的 18
+    expect(used[0]!.effectiveLevel).toBe(3);
+    expect(used[0]!.affectedCells).toHaveLength(25);
     const cmd = commands.find((c) => c.type === 'usePowerup');
     expect(cmd).toBeDefined();
-    expect(cmd!.args).toEqual({ powerup: 'randomRestore', level: 1 });
+    expect(cmd!.args).toEqual({ powerup: 'randomRestore', level: 3 });
     expect(rewarded).toEqual([{ placement: BEADS_AD_PLACEMENTS.powerupRandom }]);
   });
 
@@ -1066,16 +1081,16 @@ describe('S8 录像头 modifiers 与 usePowerup.level 重演精确复现 + 旧 v
     });
     priv(h)._onConsumePowerupInventory = () => true;
 
-    // 第一次 Lv3 抽 18 颗（剩 12），第二次抽完剩余 12 颗通关。
+    // 第一次 Lv3 抽 25 颗即可清完或剩少量；若未通关则补第二击。
     expect(h.game.usePowerup('randomRestore')).toBe(true);
     expect(h.game.grid.misplacedCount).toBe(30); // G2′ 相 A：同帧不动手
-    advanceRecording(h, recorder, solverSequenceMs(18) / 1000 + 0.2);
+    advanceRecording(h, recorder, solverSequenceMs(25) / 1000 + 0.2);
     const left = h.game.grid.misplacedCount;
-    expect(left).toBeGreaterThan(0);
-    expect(left).toBeLessThan(30);
-    expect(h.game.phase).toBe('playing');
-    expect(h.game.usePowerup('randomRestore')).toBe(true);
-    advanceRecording(h, recorder, solverSequenceMs(left) / 1000 + 0.2);
+    if (left > 0) {
+      expect(h.game.phase).toBe('playing');
+      expect(h.game.usePowerup('randomRestore')).toBe(true);
+      advanceRecording(h, recorder, solverSequenceMs(left) / 1000 + 0.2);
+    }
     expect(h.game.phase).toBe('level-clear');
 
     const rec = recorder.lastRecording;
@@ -1086,7 +1101,7 @@ describe('S8 录像头 modifiers 与 usePowerup.level 重演精确复现 + 旧 v
       apprenticeRank: 0,
     });
     const uses = rec!.events.filter((e) => e.cmd === 'usePowerup');
-    expect(uses).toHaveLength(2);
+    expect(uses.length).toBeGreaterThanOrEqual(1);
     for (const e of uses) expect(e.args).toEqual({ powerup: 'randomRestore', level: 3 });
 
     const player = new ReplayPlayer(rec!, { levels: [level] });
@@ -1138,14 +1153,14 @@ describe('S8 录像头 modifiers 与 usePowerup.level 重演精确复现 + 旧 v
     player.dispose();
   });
 
-  it('广告锁 Lv1 命令（args.level=1）在重演中按 Lv1 覆盖，即使录像头等级为 Lv3', () => {
+  it('v2.38 广告继承玩家 Lv3 等级，重演终局一致（args.level=3）', () => {
     const level = level30();
     let seedState = 0;
     const recorder = new ReplayRecorder({ seed: () => seedState });
     const h = createBeadsHarness({
-      seed: 'replay-adlock',
+      seed: 'replay-adinherit',
       levels: [level],
-      saveKey: 's8.adlock',
+      saveKey: 's8.adinherit',
       onCommandApplied: (type, args, elapsedMs) => recorder.record(elapsedMs, type, args),
     });
     seedState = h.services.rng.state;
@@ -1158,17 +1173,18 @@ describe('S8 录像头 modifiers 与 usePowerup.level 重演精确复现 + 旧 v
     expect(h.game.watchPowerupAd()).toBe(true);
     (h.services.rewardedAd as MockRewardedAdProvider).settle('complete');
     expect(h.game.grid.misplacedCount).toBe(30);
-    advanceRecording(h, recorder, solverSequenceMs(12) / 1000 + 0.2);
-    expect(h.game.grid.misplacedCount).toBe(18); // 广告锁 Lv1 只归 12 颗（30−12）
+    advanceRecording(h, recorder, solverSequenceMs(25) / 1000 + 0.2);
+    const leftAfterAd = h.game.grid.misplacedCount;
+    expect(leftAfterAd).toBeGreaterThan(0);
+    expect(leftAfterAd).toBeLessThan(30);
 
-    // 录制侧尚未过关 ⇒ 手工补录一条 Lv3 第二击使本局收尾（同录像头 Lv3）。
     priv(h)._onConsumePowerupInventory = () => true;
     expect(h.game.usePowerup('randomRestore')).toBe(true);
-    advanceRecording(h, recorder, solverSequenceMs(18) / 1000 + 0.2);
+    advanceRecording(h, recorder, solverSequenceMs(leftAfterAd) / 1000 + 0.2);
     expect(h.game.phase).toBe('level-clear');
     const rec = recorder.lastRecording!;
     const uses = rec.events.filter((e) => e.cmd === 'usePowerup');
-    expect(uses.map((e) => e.args.level)).toEqual([1, 3]);
+    expect(uses.map((e) => e.args.level)).toEqual([3, 3]);
 
     const player = new ReplayPlayer(rec, { levels: [level] });
     expect(player.valid).toBe(true);

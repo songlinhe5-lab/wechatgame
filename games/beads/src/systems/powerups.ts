@@ -1,34 +1,11 @@
 /**
- * S6 — 道具系统（真源：`design/gdd/powerups-v2.md` v2.6 + `systems-index §3.6`
- * **v1.95 换版**，WXG-T-419/429/431）。三件道具（显示名 / 内部名解耦）：
- *
- *  - **熨贴片 `windowRestore`** —— 自动找「错位珠最密集」的 `SIDE`×`SIDE`（6×6）
- *    窗口，窗口内**全部归位**；盘面任一边小于 6 时窗口贴边收缩为整盘。
- *  - **抖豆筛 `randomRestore`** —— 从全部错位珠里随机抽 `RANDOM_RESTORE_COUNT`
- *    （12）颗归位（不足不补）。
- *  - **扫豆刷 `trayRestore`** —— 把**托盘里**的珠子全部归位：目标格空 ⇒ 放入；
- *    被占 ⇒ 换出，换出的珠子随机填到盘面剩余空格（允许制造新错位——守恒的
- *    必要收尾，珠子不消失、不就地改色）。
- *
- * 两条「绝不」（本系统的全部边界）：
- *  - **绝不写网格 / 托盘** —— 它只**点名**要动的格，真正的写入由 `BeadsGame`
- *    经 grid 既有写原语（`retrieve` / `fill` / `setBead`）与 S4 托盘事件执行；
- *    托盘对 S6 **只读**（S4 是唯一写入方，v1.95 推翻「零读写」后收窄为「只读」）。
- *  - **绝不碰时钟** —— 不加时、不冻结（S5 是唯一时间真源，§3.5）。
- *
- * 因此本类**不持有任何权威状态，也不持有任何镜像**。错位珠清单、托盘珠清单、
- * 空格清单、盘面尺寸都由调用方（`BeadsGame`）在**请求那一刻**传入 —— S6 保持
- * **无状态纯函数**：零镜像、零双真源、零失真。
- *
- * **免费额度 = 账号级永久每型 1 次**（§3.6 v1.95 语义变更）：耗尽标志由调用方
- * 从 `BeadsMeta` 注入（{@link setFreeDepleted}），本关内用掉即置位并由调用方落
- * 档；新关 / 失败重试 / 暂停重玩 / 换关**均不恢复**（{@link reset} 不碰它）。
- * 新手引导演示不消耗额度（用户明示例外，`onboarded` 侧防重复）。
- *
- * 随机性唯一来源 = 注入的 `Rng`（铁律 L4，禁 `Math.random`；§8-4 有架构守卫）。
+ * S6 — 道具系统（真源：`powerups-v2.md` + `systems-index §3.6` v1.95/v2.38）。
+ *  - `windowRestore`：找错位最密集窗口并全部归位（Lv1 6×6 / Lv2 6×7↔7×6 / Lv3 7×7，贴边收缩）。
+ *  - `randomRestore`：随机抽 `RANDOM_RESTORE_COUNTS[level]` 颗归位（不足不补）。
+ *  - `trayRestore`：托盘珠全部归位，换出珠随机落剩余空格（托盘只读，由 S4 执行）。
+ * 边界：只点名不写网格/托盘、不碰时钟、无状态纯函数；免费额度为账号级永久每型 1 次；Rng 唯一来源（L4）。
  */
-
-import { HOURGLASS_MAX_USES_PER_LEVEL, POWERUP_FREE_USES, POWERUP_TYPES, RANDOM_RESTORE_COUNTS, TRAY_RESTORE_BONUS_COUNTS, WINDOW_RESTORE_SIDES, type AllPowerupType, type PowerupLevel, type PowerupType } from '../config/tuning/gameplay-powerups.js';
+import { HOURGLASS_MAX_USES_PER_LEVEL, POWERUP_FREE_USES, POWERUP_TYPES, RANDOM_RESTORE_COUNTS, TRAY_RESTORE_BONUS_COUNTS, WINDOW_RESTORE_DIMS, type AllPowerupType, type PowerupLevel, type PowerupType } from '../config/tuning/gameplay-powerups.js';
 
 import type { Rng } from '@wxgame/framework';
 import { normalizePowerupLevel } from './powerup-upgrade.js';
@@ -527,12 +504,12 @@ export class PowerupSystem {
         console.warn('[beads] S6 windowRestore 缺少盘面尺寸 dims（忽略，零事件零扣次）');
         return null;
       }
-      const side = WINDOW_RESTORE_SIDES[level];
+      const winDims = WINDOW_RESTORE_DIMS[level];
       // Lv2/Lv3 选色加权（Lv1 忽略 focusColor ⇒ 逐位等价）。
       const focus = level >= 2 && typeof extra?.focusColor === 'number' && extra.focusColor >= 0
         ? extra.focusColor
         : undefined;
-      const win = densestWindow(pool, dims, side, focus);
+      const win = densestWindow(pool, dims, winDims, focus);
       const selected: SelectedPowerup = { cells: toCells(win.beads), windowRect: win.rect ?? undefined };
       if (effectiveLevel !== undefined) selected.effectiveLevel = effectiveLevel;
       return selected;
@@ -727,51 +704,48 @@ function drawRandomPreferred(
   return drawn;
 }
 
-/**
- * `windowRestore`：在 `rows × cols` 盘面上找**错位珠最密集**的
- * `min(SIDE, rows) × min(SIDE, cols)` 窗口，返回窗口内全部错位珠。
- *
- * - 贴边收缩天然成立：窗口高/宽被钳到盘面，遍历的是全部合法左上角。
- * - 平票 tie-break：**先到者胜**（遍历序 = 行号升序、再列号升序）⇒ 结果确定性
- *   （同 seed / 同输入恒同窗口，§8-19 可断言）。
- * - 窗口内零错位珠 ⇒ 返回空数组（上层转 `empty`，不扣次）。
- */
+/** `windowRestore`：找错位最密集窗口（非方窗如 Lv2 扫 6×7 与 7×6，平票先横再 r0 再 c0，零 RNG）。 */
 function densestWindow(
   pool: readonly MisplacedBead[],
   dims: BoardDims,
-  side: number,
+  windowDim: readonly [number, number],
   focusColor?: number,
 ): { beads: MisplacedBead[]; rect: PowerupWindowRect | null } {
-  const wh = Math.min(side, dims.rows);
-  const ww = Math.min(side, dims.cols);
-  if (wh <= 0 || ww <= 0) return { beads: [], rect: null };
-  // `[WXG-T-1358 · spec §2.2]` 选色加权：未传 / <0 ⇒ 恒等权（逐位等价 Lv1）；
-  // 传 focusColor ≥ 0 ⇒ 同色 ×1.5（整数化 +3）、其余 +2（避免浮点误差）。
+  const [dh, dw] = windowDim;
+  const shapes: readonly (readonly [number, number])[] = dh === dw ? [[dh, dw]] : [[dh, dw], [dw, dh]];
   const weighted = typeof focusColor === 'number' && focusColor >= 0;
   let bestR0 = -1;
   let bestC0 = -1;
-  let bestCount = 0;
-  for (let r0 = 0; r0 + wh <= dims.rows; r0++) {
-    for (let c0 = 0; c0 + ww <= dims.cols; c0++) {
-      let count = 0;
-      for (const b of pool) {
-        if (b.row >= r0 && b.row < r0 + wh && b.col >= c0 && b.col < c0 + ww) {
-          if (!weighted) count += 1;
-          else count += b.colorIdx === focusColor ? 3 : 2;
+  let bestH = 0;
+  let bestW = 0;
+  let bestScore = 0;
+  for (const [sh, sw] of shapes) {
+    const wh = Math.min(sh, dims.rows);
+    const ww = Math.min(sw, dims.cols);
+    if (wh <= 0 || ww <= 0) continue;
+    for (let r0 = 0; r0 + wh <= dims.rows; r0++) {
+      for (let c0 = 0; c0 + ww <= dims.cols; c0++) {
+        let score = 0;
+        for (const b of pool) {
+          if (b.row >= r0 && b.row < r0 + wh && b.col >= c0 && b.col < c0 + ww) {
+            score += !weighted ? 1 : b.colorIdx === focusColor ? 3 : 2;
+          }
         }
-      }
-      if (count > bestCount) {
-        bestCount = count;
-        bestR0 = r0;
-        bestC0 = c0;
+        if (score > bestScore) {
+          bestScore = score;
+          bestR0 = r0;
+          bestC0 = c0;
+          bestH = wh;
+          bestW = ww;
+        }
       }
     }
   }
-  if (bestR0 < 0 || bestCount === 0) return { beads: [], rect: null };
+  if (bestR0 < 0 || bestScore === 0) return { beads: [], rect: null };
   const beads = pool.filter(
-    (b) => b.row >= bestR0 && b.row < bestR0 + wh && b.col >= bestC0 && b.col < bestC0 + ww,
+    (b) => b.row >= bestR0 && b.row < bestR0 + bestH && b.col >= bestC0 && b.col < bestC0 + bestW,
   );
-  return { beads, rect: { row: bestR0, col: bestC0, rows: wh, cols: ww } };
+  return { beads, rect: { row: bestR0, col: bestC0, rows: bestH, cols: bestW } };
 }
 
 /**
