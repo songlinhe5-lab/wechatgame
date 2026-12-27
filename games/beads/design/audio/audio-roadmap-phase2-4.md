@@ -86,11 +86,16 @@
 | `bgm_limited_autumn` | **四期 · 秋日工坊限定** | A 大调 / ♩=78 / 60s | 温暖手风琴柔垫 + 醇厚木马林巴 + 落叶沙沙质感 | `reserve/bgm/bgm_limited_autumn.mp3` |
 | `bgm_limited_winter` | **四期 · 冬雪/新春暖炉限定** | D 大调 / ♩=80 / 60s | 晶莹钢片琴 + 暖炉轻木琴 + 轻柔铃铛点缀（喜庆不喧闹） | `reserve/bgm/bgm_limited_winter.mp3` |
 
-### 3.3 局内 5–8s Fever 奖励时段三档演进策略（2026-12-27 拍板）
+### 3.3 局内 5–8s Fever / Combo 奖励时段音频归档结论（2026-12-27 拍板）
 
-1. **方向 A（推荐默认 · 0 KB）同曲平滑升速 + 起手音**：不切歌！起手播 `sfx_combo_fever`（G 大调爆发锚点），将当前 `bgm_easy`/`bgm_hard` 平滑推至 **`1.08×–1.12×`** 倍速（`84 → 92–94 BPM`，音量 `+1.5 dB`），退出时 `0.5s` 平滑拉回 `1.00×`。试听样带：`reserve/bgm/demo_fever_pitchup_easy.mp3`。
-2. **方向 B（高阶进阶）同速同调 Stem 叠层**：在 `bgm_easy`/`bgm_hard` 底轨不断拍的前提下，仅在 Fever 期淡入 **84 BPM / G 大调** 紧凑推进叠层 `bgm_fever_stem_84bpm.mp3`。试听样带：`reserve/bgm/demo_fever_stem_easy.mp3`。
-3. **方向 C（整局模式）独立紧凑新曲**：已生成的 `bgm_fever_glow_v{1,2,3}.mp3` 收口为「**冲刺 / 限时挑战**」等整局独立模式专属 BGM，不用于局内 5–8s 临时切歌。
+1. **方向 A（归档备选 · 待 Combo 实机体验拍板）**：
+   - 连续滑音版（`demo_fever_pitchup_easy` / `demo_fever_pitchup_smooth`）因同旋律变调偏明显，不作首选；
+   - **暂停分章版双候选均保留**：
+     - **渐弱渐强**：`reserve/bgm/demo_fever_pause_fade.mp3`（0.45s 渐弱 → 0.45s 停顿 → 0.45s 渐强切入 `1.08×` / 回落 `1.00×`）；
+     - **利落硬切**：`reserve/bgm/demo_fever_pause_hardcut.mp3`（硬切 → 0.45s 停顿 → 硬切，仅 15ms 防爆音）；
+     - 到二期开发 Combo / Fever 奖励时段时上机实测定夺，届时可叠加 `sfx_combo_fever` 或五声音阶连击音效。
+2. **方向 B（独立 AI Stem 弃用）**：跨曲盲叠易和声/拍点冲突（`demo_fever_stem_easy` 仅作反例留档）；确定性零音高纯节奏叠层 `bgm_fever_rhythm_84bpm.mp3` 留档备用。
+3. **方向 C（整局独立模式储备）**：`bgm_fever_glow_v{1,2,3,4,5}.mp3`（5 款不同风格，各 60s / 48kbps / 352.1 KB）全部归档为「**冲刺 / 限时挑战**」等整局模式专属 BGM，不用于局内临时切歌。
 
 > **命名与落位纪律**：
 > - 所有预留文件统一放在 `games/beads/audio/reserve/` 下（不进入微信构建包，零体积污染）；

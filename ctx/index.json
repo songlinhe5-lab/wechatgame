@@ -31044,17 +31044,17 @@
     },
     {
       "path": "games/beads/design/audio/audio-roadmap-phase2-4.md",
-      "tokens": 2905,
-      "lines": 105,
-      "sha256": "c69ce17f4d47228ff3ecadc146533e93c6cae01930ac9261cabeb44fad41770c",
+      "tokens": 2990,
+      "lines": 110,
+      "sha256": "0d91889205701d26a5e91dddfee08a414586e4accfec0f50b4c8cc1b98bb918c",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§《千面拼豆》2 / 3 / 4 期音频规划与预留总表",
           "level": 1,
           "startLine": 1,
-          "endLine": 106,
-          "tokens": 2886,
+          "endLine": 111,
+          "tokens": 2971,
           "summary": "日期：2026-12-27",
           "keywords": [
             "千面拼豆",
@@ -31143,8 +31143,8 @@
           "anchor": "§3 BGM 储备款与限定款规划（8 首，全部分包预留）",
           "level": 2,
           "startLine": 68,
-          "endLine": 100,
-          "tokens": 1057,
+          "endLine": 105,
+          "tokens": 1142,
           "summary": "",
           "keywords": [
             "BGM",
@@ -31183,26 +31183,26 @@
           ]
         },
         {
-          "anchor": "§3.3 局内 5–8s Fever 奖励时段三档演进策略（2026-12-27 拍板）",
+          "anchor": "§3.3 局内 5–8s Fever / Combo 奖励时段音频归档结论（2026-12-27 拍板）",
           "level": 3,
           "startLine": 89,
-          "endLine": 100,
-          "tokens": 361,
-          "summary": "1. 方向 A（推荐默认 · 0 KB）同曲平滑升速 + 起手音：不切歌！起手播 sfx_combo_fever（G 大",
+          "endLine": 105,
+          "tokens": 444,
+          "summary": "1. 方向 A（归档备选 · 待 Combo 实机体验拍板）：",
           "keywords": [
             "Fever",
-            "sfx_combo_fever",
+            "Combo",
             "局内",
-            "奖励时段三档",
-            "演进策略",
+            "奖励时段音频",
+            "归档结论",
             "拍板"
           ]
         },
         {
           "anchor": "§4 生成与验收标准（全期通用）",
           "level": 2,
-          "startLine": 101,
-          "endLine": 106,
+          "startLine": 106,
+          "endLine": 111,
           "tokens": 197,
           "summary": "1. SFX：优先使用 ElevenLabs Sound Effects API（eleven_text_to_soun",
           "keywords": [
