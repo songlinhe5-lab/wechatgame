@@ -71,6 +71,13 @@ export const AUDIO_CLIP_POWERUP_HOURGLASS = 'sfx_powerup_hourglass';
 export const AUDIO_CLIP_HOURGLASS_THAW = 'sfx_hourglass_thaw';
 /** 学徒晋升 / 毕业出师：暖木风铃小和弦（G 大调；550ms）。 */
 export const AUDIO_CLIP_APPRENTICE_RANKUP = 'sfx_apprentice_rankup';
+// [WXG-T-1446] 外围正反馈与角色声标三件（AUDIO_CLIP_TOTAL 35→38）：
+/** 领奖 / 购买 / 解锁：温暖清脆木铃金币音（G 大调；420ms）。 */
+export const AUDIO_CLIP_REWARD_CLAIM = 'sfx_reward_claim';
+/** 展厅火漆印章盖定：沉稳暖木闷击 + 轻脆落定（360ms）。 */
+export const AUDIO_CLIP_STAMP_SEAL = 'sfx_stamp_seal';
+/** 小猫「咪豆」气泡弹出：软萌轻巧短气声（260ms）。 */
+export const AUDIO_CLIP_CAT_CHIRP = 'sfx_cat_chirp';
 
 // ─────────── §3.12 冻结常量镜像（真源：`gdd/systems-index.md §3.12`，v1.18）
 /** 高频短音（`sfx_place`/`sfx_select`）per-clip 最小重触发间隔。 */
@@ -203,8 +210,9 @@ export const AUDIO_MAX_PER_FRAME = 6;
  *  v2.26：29→32（+`sfx_combo_fever` +`sfx_time_bonus` +`sfx_new_best`，WXG-T-1293 / 2.8d-0B
  *  前置声音采样批六方原子批，A05-24 双向闭包，供 WXG-T-1291 包 D1 直接消费）。
  *  v2.35：32→35（+`sfx_powerup_hourglass` +`sfx_hourglass_thaw` +`sfx_apprentice_rankup`，
- *  WXG-T-1355 六方原子批，A05-24 双向闭包，供 WXG-T-1356 / WXG-T-1351 接线消费）。 */
-export const AUDIO_CLIP_TOTAL = 35;
+ *  WXG-T-1355 六方原子批，A05-24 双向闭包，供 WXG-T-1356 / WXG-T-1351 接线消费）。
+ *  v2.38：35→38（+`sfx_reward_claim` +`sfx_stamp_seal` +`sfx_cat_chirp`，WXG-T-1446）。 */
+export const AUDIO_CLIP_TOTAL = 38;
 
 /** [WXG-T-1201 · v2.20] tier→BGM clip 冻结映射（正本 = `production/specs/beads-bgm-remake/spec.md` §2
  *  v0.3；用户拍板「简单/中等关一首、难/超难关一首」，替代 audio-spec §3.1b rng 轮播）。

@@ -19,7 +19,7 @@
 import type { AudioVoice, AudioVoices } from '@wxgame/framework';
 import { AUDIO_ASSETS } from './data-facade.js';
 
-import { AUDIO_BUS_GAIN_BGM, AUDIO_BUS_GAIN_SFX, AUDIO_BUS_GAIN_UI, AUDIO_CLIP_APPRENTICE_RANKUP, AUDIO_CLIP_BGM, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_COMBO_BREAK, AUDIO_CLIP_COMBO_FEVER, AUDIO_CLIP_COMBO_T1, AUDIO_CLIP_COMBO_T2, AUDIO_CLIP_COMBO_T3, AUDIO_CLIP_DENIED, AUDIO_CLIP_DISSOLVE, AUDIO_CLIP_HOURGLASS_THAW, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_NEW_BEST, AUDIO_CLIP_PANEL_IN, AUDIO_CLIP_PANEL_OUT, AUDIO_CLIP_PLACE, AUDIO_CLIP_POWERUP, AUDIO_CLIP_POWERUP_BRUSH, AUDIO_CLIP_POWERUP_HOURGLASS, AUDIO_CLIP_POWERUP_IRON, AUDIO_CLIP_POWERUP_SIEVE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_SELECT, AUDIO_CLIP_STAGE, AUDIO_CLIP_STAR, AUDIO_CLIP_TIME_BONUS, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_TRAY_FULL, AUDIO_CLIP_TRAY_LAND, AUDIO_CLIP_UI_TAP, AUDIO_CLIP_URGENT_BEAT } from './tuning/audio.js';
+import { AUDIO_BUS_GAIN_BGM, AUDIO_BUS_GAIN_SFX, AUDIO_BUS_GAIN_UI, AUDIO_CLIP_APPRENTICE_RANKUP, AUDIO_CLIP_BGM, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CAT_CHIRP, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_COMBO_BREAK, AUDIO_CLIP_COMBO_FEVER, AUDIO_CLIP_COMBO_T1, AUDIO_CLIP_COMBO_T2, AUDIO_CLIP_COMBO_T3, AUDIO_CLIP_DENIED, AUDIO_CLIP_DISSOLVE, AUDIO_CLIP_HOURGLASS_THAW, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_NEW_BEST, AUDIO_CLIP_PANEL_IN, AUDIO_CLIP_PANEL_OUT, AUDIO_CLIP_PLACE, AUDIO_CLIP_POWERUP, AUDIO_CLIP_POWERUP_BRUSH, AUDIO_CLIP_POWERUP_HOURGLASS, AUDIO_CLIP_POWERUP_IRON, AUDIO_CLIP_POWERUP_SIEVE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_REWARD_CLAIM, AUDIO_CLIP_SELECT, AUDIO_CLIP_STAGE, AUDIO_CLIP_STAMP_SEAL, AUDIO_CLIP_STAR, AUDIO_CLIP_TIME_BONUS, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_TRAY_FULL, AUDIO_CLIP_TRAY_LAND, AUDIO_CLIP_UI_TAP, AUDIO_CLIP_URGENT_BEAT } from './tuning/audio.js';
 
 
 /**
@@ -554,6 +554,50 @@ const VOICE_TABLE: Record<string, AudioVoice> = {
       { freq: 783.99, startMs: 140, durMs: 280, gain: 0.8 },
     ],
   },
+  // [WXG-T-1446] 外围领奖 / 购买 / 解锁 420ms（温暖清脆木铃金币音）。L3 = SFX × 0.95（§0 前缀派生归 sfx）。
+  [AUDIO_CLIP_REWARD_CLAIM]: {
+    bus: 'sfx',
+    durationMs: 420,
+    wave: 'triangle',
+    gain: AUDIO_BUS_GAIN_SFX * 0.95,
+    attackMs: 3,
+    filter: 'lowpass',
+    filterFreq: 3600,
+    notes: [
+      { freq: 392.0, startMs: 0, durMs: 140 },
+      { freq: 493.88, startMs: 55, durMs: 160, gain: 0.95 },
+      { freq: 783.99, startMs: 115, durMs: 220, gain: 1.0 },
+    ],
+  },
+  // [WXG-T-1446] 展厅火漆印章盖定 360ms（暖木沉稳闷击 + 轻脆落定）。L3 = SFX × 0.95（§0 前缀派生归 sfx）。
+  [AUDIO_CLIP_STAMP_SEAL]: {
+    bus: 'sfx',
+    durationMs: 360,
+    wave: 'triangle',
+    gain: AUDIO_BUS_GAIN_SFX * 0.95,
+    attackMs: 2,
+    filter: 'lowpass',
+    filterFreq: 2200,
+    notes: [
+      { freq: 196.0, startMs: 0, durMs: 120 },
+      { freq: 146.83, startMs: 18, durMs: 140, gain: 0.8 },
+      { freq: 392.0, startMs: 60, durMs: 90, gain: 0.45 },
+    ],
+  },
+  // [WXG-T-1446] 小猫「咪豆」气泡轻音 260ms（软萌短促气声/柔滑双音）。L2 = SFX × 0.78（§0 前缀派生归 sfx）。
+  [AUDIO_CLIP_CAT_CHIRP]: {
+    bus: 'sfx',
+    durationMs: 260,
+    wave: 'sine',
+    gain: AUDIO_BUS_GAIN_SFX * 0.78,
+    attackMs: 4,
+    filter: 'lowpass',
+    filterFreq: 3000,
+    notes: [
+      { freq: 587.33, startMs: 0, durMs: 100 },
+      { freq: 783.99, startMs: 65, durMs: 120, gain: 0.85 },
+    ],
+  },
   // §5 **无行**（Q-A05-1 / §8 T4 `[TODO]`）⇒ 时长为工程占位，不参与 `[B]` 验收。L1 = UI × 0.72。
   [AUDIO_CLIP_UI_TAP]: {
     bus: 'ui',
@@ -628,7 +672,7 @@ const VOICE_TABLE: Record<string, AudioVoice> = {
 
 /**
  * 交给 `Game.audioVoices` 的只读配方表。
- * key 集 = `audio-events §1` 的 35 个 clip id（A05-24 由 `audio-dispatch.test.ts` 机验；
+ * key 集 = `audio-events §1` 的 38 个 clip id（A05-24 由 `audio-dispatch.test.ts` 机验；
  * v1.26 起 +`sfx_denied`，WXG-T-152 · v2.11 起 +`sfx_iron_steam` +`sfx_color_complete`，WXG-T-1165 ·
  * v2.14 起 +`sfx_timeup`，WXG-T-1185 · v2.20 起 +`bgm_easy` +`bgm_hard`（BGM 三首难度映射，
  * WXG-T-1201 六方同批）· v2.25 起 +`sfx_tray_land` +`sfx_powerup_iron` +`sfx_powerup_sieve`

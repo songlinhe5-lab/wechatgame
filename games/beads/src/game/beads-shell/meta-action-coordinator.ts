@@ -27,6 +27,7 @@ import type { PhaseRouteBinder } from '../../ui/phase-route-binder.js';
 import type { MenuProjection } from '../beads-game/menu-projection.js';
 import type { BeadsGame } from '../beads-game.js';
 import type { MetaState, ShopCatController } from '../meta-state.js';
+import { AUDIO_CLIP_CAT_CHIRP, AUDIO_CLIP_REWARD_CLAIM, AUDIO_CLIP_STAMP_SEAL } from '../../config/tuning/audio.js';
 import { difficultyOf } from '../difficulty.js';
 import { skinsTotalPages } from '../../ui/meta-binding.js';
 type MutableMetaViewData = { -readonly [K in keyof MetaViewData]: MetaViewData[K] } & { detailLevelIndex: number };
@@ -62,6 +63,11 @@ export class MetaActionCoordinator {
     private get play(): BeadsGame { return this._host.play; }
     private get meta(): MetaState | undefined { return this._host.meta; }
     constructor(host: MetaActionCoordinatorHost) { this._host = host; }
+    /** `[WXG-T-1446]` 外围壳层短音播放（遵守全局静音开关，缺失音频后端时静默）。 */
+    private _playSfx(clipId: string): void {
+        if (this.play.sfxMuted) return;
+        this._services?.audio.play(clipId);
+    }
     /** 原 `_applyMetaAction` `case 'pick-level'` 逻辑（宿主 `btn.slot` 入口路由）。 */
     pickLevelSlot(slot: number | undefined): boolean {
         if (this._host.hiddenByProgressive('pick-level')) return false;
@@ -430,9 +436,11 @@ export class MetaActionCoordinator {
                     }
                     const m = this.meta;
                     const useTicket = m ? m.stampDiscountTickets > 0 : false;
-                    if (mode === 'buy-mat' && m && !m.ownsSkin(skin.id) && !m.buySkin(skin.id, useTicket)) {
+                    const wasOwnedMat = m ? m.ownsSkin(skin.id) : false;
+                    if (mode === 'buy-mat' && m && !wasOwnedMat && !m.buySkin(skin.id, useTicket)) {
                         return false;
                     }
+                    if (mode === 'buy-mat' && !wasOwnedMat) this._playSfx(AUDIO_CLIP_REWARD_CLAIM);
                     this.play.wearSkin(skin.id);
                     this._host.clearSkinConfirm();
                     this._phase.close();
@@ -452,9 +460,11 @@ export class MetaActionCoordinator {
                 }
                 const m = this.meta;
                 const useTicket = m ? m.stampDiscountTickets > 0 : false;
-                if (mode === 'buy' && m && !m.ownsBeadStyle(styleId) && !m.buyBeadStyle(styleId, useTicket)) {
+                const wasOwnedStyle = m ? m.ownsBeadStyle(styleId) : false;
+                if (mode === 'buy' && m && !wasOwnedStyle && !m.buyBeadStyle(styleId, useTicket)) {
                     return false;
                 }
+                if (mode === 'buy' && !wasOwnedStyle) this._playSfx(AUDIO_CLIP_REWARD_CLAIM);
                 this.play.wearBeadStyle(styleId);
                 this._host.clearSkinConfirm();
                 this._phase.close();
@@ -531,6 +541,7 @@ export class MetaActionCoordinator {
                 return true;
             case 'claim':
                 this.meta?.claimSignin();
+                this._playSfx(AUDIO_CLIP_REWARD_CLAIM);
                 // `[WXG-T-1335 · P3-C4]` 签到领取改变 `signinClaims` 事实 ⇒ 印章评估（spec §3.6）。
                 this._host.markProgressiveDirty();
                 this._host.evaluateAndUnlockStamps();
@@ -550,6 +561,7 @@ export class MetaActionCoordinator {
             case 'daily-prep-claim': {
                 const slot = btn.slot ?? -1;
                 if (slot < 0 || (this.meta?.claimDailyPrepTask(slot) ?? 0) === 0) return false;
+                this._playSfx(AUDIO_CLIP_REWARD_CLAIM);
                 this._host.refreshDailyPrep();
                 this._host.markProgressiveDirty();
                 this._host.evaluateAndUnlockStamps();
@@ -557,6 +569,7 @@ export class MetaActionCoordinator {
             }
             case 'daily-prep-chest': {
                 if ((this.meta?.claimDailyPrepWeeklyChest() ?? 0) === 0) return false;
+                this._playSfx(AUDIO_CLIP_REWARD_CLAIM);
                 this._host.refreshDailyPrep();
                 this._host.markProgressiveDirty();
                 this._host.evaluateAndUnlockStamps();
@@ -576,6 +589,7 @@ export class MetaActionCoordinator {
                 this._host.stampsPage = 0;
                 // 先固定本轮 `isNew` 投影再清持久未读态（⛔ 红点本轮闪退）。
                 this._host.refreshStamps();
+                const hasUnreadStamp = this._host.stampsCache?.hasUnread === true;
                 this.meta?.markStampsRead();
                 // `[WXG-T-1360 · spec §2.6-9]` L09 首次开启手艺印章页签 ⇒ 一次性过渡泡（阅后置位）。
                 if (this._host.progressiveUnlock && this.meta && this._host.unlockFlags?.stampsUnlocked === true) {
@@ -585,6 +599,7 @@ export class MetaActionCoordinator {
                         this.meta.setSeenNoticeMask(mask | this._host.l09TransitionNoticeBit);
                     }
                 }
+                if (hasUnreadStamp || this._host.showL09Bubble) this._playSfx(AUDIO_CLIP_STAMP_SEAL);
                 return true;
             case 'stamps-page-prev':
             case 'stamps-page-next': {
@@ -600,6 +615,7 @@ export class MetaActionCoordinator {
                 const ctrl = this._host.catCtrl;
                 if (!m || !ctrl) return false;
                 const rewarded = m.claimCatPetReward();
+                this._playSfx(AUDIO_CLIP_CAT_CHIRP);
                 ctrl.onPet(rewarded);
                 m.recordDailyPrepEvent('pet_cat', 1);
                 this._host.refreshDailyPrep();

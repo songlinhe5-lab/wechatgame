@@ -119,6 +119,9 @@ export const SFX_TABLE = [
     { id: 'sfx_powerup_hourglass', capMs: 450, targetMs: 440, desc: '定格沙漏启动：温润玻璃轻翻 + 细腻落沙 + 静谧空灵短铃' },
     { id: 'sfx_hourglass_thaw', capMs: 260, targetMs: 250, desc: '定格沙漏解冻提醒：清脆短促双轻叮' },
     { id: 'sfx_apprentice_rankup', capMs: 550, targetMs: 540, desc: '学徒晋升/毕业出师：暖木风铃小和弦（G 大调）' },
+    { id: 'sfx_reward_claim', capMs: 420, targetMs: 400, desc: '外围领奖/购买/解锁：温暖清脆木铃金币双音（G 大调）' },
+    { id: 'sfx_stamp_seal', capMs: 360, targetMs: 340, desc: '展厅火漆印章盖定：扎实暖木闷击 + 轻微清脆落定' },
+    { id: 'sfx_cat_chirp', capMs: 260, targetMs: 240, desc: '小猫「咪豆」气泡提示：软萌轻巧短气声/柔木滑音' },
 ];
 
 /* ───────────────────────── 确定性噪声源（L4） ───────────────────────── */
@@ -543,6 +546,29 @@ const RECIPES = {
         strike(buf, sr, 140, G5, 280, 0.22, SOFT_CELESTA);
         runBiquad(buf, 'lowpass', 3400, null, 0.7, sr);
         earlyReflect(buf, sr, [[14, 0.05]]);
+    },
+    sfx_reward_claim(buf, rng, sr) {
+        // [WXG-T-1446] 外围领奖/解锁：G5→B5→D6 轻快柔和木铃双/三连音。
+        strike(buf, sr, 0, G4, 160, 0.24, SOFT_MARIMBA);
+        strike(buf, sr, 55, B4, 180, 0.26, SOFT_CELESTA);
+        strike(buf, sr, 115, G5, 240, 0.28, SOFT_CELESTA);
+        runBiquad(buf, 'lowpass', 3600, null, 0.7, sr);
+        earlyReflect(buf, sr, [[12, 0.05]]);
+    },
+    sfx_stamp_seal(buf, rng, sr) {
+        // [WXG-T-1446] 展厅火漆盖章：扎实暖木低击 + 轻微落定余音。
+        strike(buf, sr, 0, 196, 120, 0.40, SOFT_MARIMBA);
+        strike(buf, sr, 18, 147, 140, 0.28, SOFT_MARIMBA);
+        strike(buf, sr, 60, G4, 90, 0.14, SOFT_CELESTA);
+        runBiquad(buf, 'lowpass', 2200, null, 0.7, sr);
+        earlyReflect(buf, sr, [[10, 0.06]]);
+    },
+    sfx_cat_chirp(buf, rng, sr) {
+        // [WXG-T-1446] 小猫气泡轻音（DSP 兜底）：柔和短促上滑双柔音。
+        strike(buf, sr, 0, D5, 110, 0.24, SOFT_CELESTA);
+        strike(buf, sr, 65, G5, 130, 0.22, SOFT_CELESTA);
+        runBiquad(buf, 'lowpass', 3000, null, 0.7, sr);
+        earlyReflect(buf, sr, [[8, 0.04]]);
     },
 };
 

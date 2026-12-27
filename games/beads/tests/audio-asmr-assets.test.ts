@@ -102,8 +102,8 @@ describe('S4 audioAssets.ts 三导出闭合', () => {
     expect(Object.keys(AUDIO_ASSET_DURATIONS_MS).sort()).toEqual(assetIds.sort());
   });
 
-  it('AUDIO_CLIP_TOTAL = 35（A05-24 账本：32 SFX + 3 BGM；v2.35 起 +`sfx_powerup_hourglass`/`sfx_hourglass_thaw`/`sfx_apprentice_rankup` 六方原子批 32→35，WXG-T-1355）', () => {
-    expect(AUDIO_CLIP_TOTAL).toBe(35);
+  it('AUDIO_CLIP_TOTAL = 38（A05-24 账本：35 SFX + 3 BGM；v2.38 起 +`sfx_reward_claim`/`sfx_stamp_seal`/`sfx_cat_chirp`，WXG-T-1446）', () => {
+    expect(AUDIO_CLIP_TOTAL).toBe(38);
   });
 });
 
@@ -149,9 +149,9 @@ describe('S5 实录覆写轨（WAV 解析 + 纯 JS 处理）', () => {
 });
 
 describe('S6 MP3 编码（lame CLI 优先，lamejs 兜底）', () => {
-  it('全部 32 条 AUDIO_ASSETS = data URI + 合法 MPEG 帧（sync word / ID3 后 sync）', () => {
+  it('全部 35 条 AUDIO_ASSETS = data URI + 合法 MPEG 帧（sync word / ID3 后 sync）', () => {
     const ids = Object.keys(AUDIO_ASSETS);
-    expect(ids.length).toBe(32);
+    expect(ids.length).toBe(35);
     for (const id of ids) {
       const uri = AUDIO_ASSETS[id];
       expect(uri.startsWith(B64_PREFIX), `${id} 缺 data URI 前缀`).toBe(true);

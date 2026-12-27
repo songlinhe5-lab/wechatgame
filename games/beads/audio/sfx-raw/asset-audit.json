@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21 08:23:28",
+  "generatedAt": "2026-12-27 01:04:09",
   "assetSr": 22050,
   "kbps": 24,
   "clips": {
@@ -14,7 +14,7 @@
     "sfx_select": {
       "srcMs": 480,
       "outMs": 480,
-      "peak": 0.566,
+      "peak": 0.5659,
       "rms": 0.1103,
       "sr": 22050,
       "kbps": 24
@@ -30,7 +30,7 @@
     "sfx_denied": {
       "srcMs": 555.4,
       "outMs": 555.4,
-      "peak": 0.8199,
+      "peak": 0.8198,
       "rms": 0.1132,
       "sr": 22050,
       "kbps": 24
@@ -46,7 +46,7 @@
     "sfx_powerup": {
       "srcMs": 1000,
       "outMs": 1000,
-      "peak": 0.5663,
+      "peak": 0.5664,
       "rms": 0.089,
       "sr": 22050,
       "kbps": 24
@@ -54,7 +54,7 @@
     "sfx_combo_t1": {
       "srcMs": 701.7,
       "outMs": 701.7,
-      "peak": 0.4306,
+      "peak": 0.4305,
       "rms": 0.1046,
       "sr": 22050,
       "kbps": 24
@@ -124,8 +124,8 @@
       "kbps": 24
     },
     "sfx_panel_out": {
-      "srcMs": 591,
-      "outMs": 591,
+      "srcMs": 590.9,
+      "outMs": 590.9,
       "peak": 0.4283,
       "rms": 0.1037,
       "sr": 22050,
@@ -174,7 +174,7 @@
     "sfx_timeup": {
       "srcMs": 601,
       "outMs": 601,
-      "peak": 0.7216,
+      "peak": 0.7217,
       "rms": 0.1269,
       "sr": 22050,
       "kbps": 24
@@ -198,7 +198,7 @@
     "sfx_powerup_sieve": {
       "srcMs": 783,
       "outMs": 783,
-      "peak": 0.3662,
+      "peak": 0.3663,
       "rms": 0.0237,
       "sr": 22050,
       "kbps": 24
@@ -230,7 +230,7 @@
     "sfx_new_best": {
       "srcMs": 1020.2,
       "outMs": 1020.2,
-      "peak": 0.5564,
+      "peak": 0.5541,
       "rms": 0.0884,
       "sr": 22050,
       "kbps": 24
@@ -256,6 +256,30 @@
       "outMs": 451.4,
       "peak": 0.8538,
       "rms": 0.1017,
+      "sr": 22050,
+      "kbps": 24
+    },
+    "sfx_reward_claim": {
+      "srcMs": 640,
+      "outMs": 640,
+      "peak": 0.3051,
+      "rms": 0.0548,
+      "sr": 22050,
+      "kbps": 24
+    },
+    "sfx_stamp_seal": {
+      "srcMs": 520,
+      "outMs": 520,
+      "peak": 0.4993,
+      "rms": 0.1139,
+      "sr": 22050,
+      "kbps": 24
+    },
+    "sfx_cat_chirp": {
+      "srcMs": 382.8,
+      "outMs": 382.8,
+      "peak": 0.2395,
+      "rms": 0.0713,
       "sr": 22050,
       "kbps": 24
     }

@@ -20,6 +20,7 @@ import {
   AUDIO_BOARD_SELECT_RATE,
   AUDIO_CLIP_APPRENTICE_RANKUP,
   AUDIO_CLIP_BGM,
+  AUDIO_CLIP_CAT_CHIRP,
   AUDIO_CLIP_CLEAR,
   AUDIO_CLIP_COMBO_BREAK,
   AUDIO_CLIP_COMBO_FEVER,
@@ -42,7 +43,9 @@ import {
   AUDIO_CLIP_POWERUP_SIEVE,
   AUDIO_CLIP_REJECT,
   AUDIO_CLIP_REVIVE_OK,
+  AUDIO_CLIP_REWARD_CLAIM,
   AUDIO_CLIP_SELECT,
+  AUDIO_CLIP_STAMP_SEAL,
   AUDIO_CLIP_STAGE,
   AUDIO_CLIP_STAR,
   AUDIO_CLIP_TIME_BONUS,
@@ -101,10 +104,11 @@ function tapClearButton(harness: Harness, id: ClearPanelAction): boolean {
   );
 }
 
-/** §1 权威清单（35 条；v2.25 起 25→29 WXG-T-1290；v2.26 起 +`sfx_combo_fever`
+/** §1 权威清单（38 条；v2.25 起 25→29 WXG-T-1290；v2.26 起 +`sfx_combo_fever`
  *  +`sfx_time_bonus` +`sfx_new_best` 六方原子批 29→32，WXG-T-1293 / 2.8d-0B；
  *  v2.35 起 +`sfx_powerup_hourglass` +`sfx_hourglass_thaw` +`sfx_apprentice_rankup`
- *  六方原子批 32→35，WXG-T-1355）——A05-24 双向对账基准。 */
+ *  六方原子批 32→35，WXG-T-1355；v2.38 起 +`sfx_reward_claim` +`sfx_stamp_seal`
+ *  +`sfx_cat_chirp` 35→38，WXG-T-1446）——A05-24 双向对账基准。 */
 const SPEC_CLIPS: readonly string[] = [
   AUDIO_CLIP_PLACE,
   AUDIO_CLIP_SELECT,
@@ -138,6 +142,9 @@ const SPEC_CLIPS: readonly string[] = [
   AUDIO_CLIP_PANEL_OUT,
   AUDIO_CLIP_REVIVE_OK,
   AUDIO_CLIP_UI_TAP,
+  AUDIO_CLIP_REWARD_CLAIM,
+  AUDIO_CLIP_STAMP_SEAL,
+  AUDIO_CLIP_CAT_CHIRP,
   AUDIO_CLIP_BGM,
   AUDIO_CLIP_BGM_EASY,
   AUDIO_CLIP_BGM_HARD,
@@ -898,9 +905,9 @@ function fillBoard(harness: Harness): void {
 describe('v1.52 素材接线：asset 挂载闭合', () => {
   const ROOT = process.cwd().replace(/[/\\]games[/\\]beads$/, '');
 const ids = Object.keys(BEADS_AUDIO_VOICES);
-  it('32 条 SFX 全部带 asset（base64 mp3 data URI；v2.35 起 +`sfx_powerup_hourglass`/`sfx_hourglass_thaw`/`sfx_apprentice_rankup` = 32，WXG-T-1355）', () => {
+  it('35 条 SFX 全部带 asset（base64 mp3 data URI；v2.38 起 +`sfx_reward_claim`/`sfx_stamp_seal`/`sfx_cat_chirp` = 35，WXG-T-1446）', () => {
     const withAsset = ids.filter((id) => !id.startsWith('bgm_')); // [WXG-T-1201] BGM 三首走 assetFile 文件路线
-    expect(withAsset).toHaveLength(32);
+    expect(withAsset).toHaveLength(35);
     for (const id of withAsset) {
       const v = BEADS_AUDIO_VOICES[id]!;
       expect(typeof v.asset, id).toBe('string');
@@ -937,7 +944,7 @@ const ids = Object.keys(BEADS_AUDIO_VOICES);
       expect(kb, name).toBeLessThanOrEqual(1536);
     }
   });
-  it('挂载不改变闭合集：voice 表仍是 35 个 id，notes 也未被抹掉', () => {
+  it('挂载不改变闭合集：voice 表仍是 38 个 id，notes 也未被抹掉', () => {
     expect(ids).toHaveLength(SPEC_CLIPS.length);
     for (const id of ids) expect(SPEC_CLIPS).toContain(id);
     // 「回退仍可用」= 合成参数（notes 或单音 freq）必须原样保留，不能因为挂上素材就被抹掉。
