@@ -18255,3 +18255,48 @@ tick 18.1  引 3.5  空 16.4 ms
   - 全仓测试：`packages/framework` **70/70（815/815）**、`games/breakout` **12/12（239/239）**、Node 脚本单测 **45/45**、`games/beads` **217/221（3530 绿 / 7 skip / 8 红）**；唯一 4 文件 8 红全为 base `3fd93fcbc` 既有存量债（`bead-style-seal` 3、`drag-window-probe` 3、`powerup-bar-m2-ui-and-shell` 1、`ux04-stress-probe` 1，均源于前序 `d5744f3dc`/`34ebf93b0`/`270bfc32c`，按 K-243 如实披露，本单引入失败清零）；
   - `pnpm run verify`：**27 PASS / 0 WARN / 0 SKIP / 2 FAIL**（`check:arch` / `check:es5spread` / `typecheck` / `check:frozen-values` / `check:links` / `check:tasks` / `framework:sync:check` / `selftest:fast` / `check:assets` / `check:texture-parity` 等 27 项全绿；唯一 2 FAIL 为上述 `test` 4 份 base 存量红与 `check:cocos-mask` 旧 `build/wechatgame` 缺 6 纹理存量债）。
 - **知识沉淀统计**：`pnpm run kb:sync -- --task=WXG-T-1434` → 活跃条目 **269**（本次新补号 **0**）、归档条目 **0**、`nextId: 273`、写入无（工作树与产物一致）。
+
+## WXG-T-1447
+
+- **状态**：🔄 规划就绪/待执行端施工（2026-12-27 · 规划轨签发 · 轻量单域 · `beads-vfx-theme-phase1`）
+- **Base Commit**：`d5026b573a24e832bbd176947d312dfab6e2129c`（`d5026b573`）
+- **目标与范围**：落实《千面拼豆》装扮馆光效主题（`VfxTheme`）一期可感升级（设计总案 `games/beads/design/proposals/2026-12-27-vfx-theme-system-design.md`）：① 锁定前向兼容 5 通道 `VfxTheme` 契约（`impactStyle` / `colorWaveBurst` / `trayVisual` / `flightTrail` / `audioAccent`），一期纯程序化 0 新 PNG/音频，二期零破坏性迁移；② 修正 `warm-wood-origin` 配色与默色撞色并过 S1 门禁（`S_hsv ≤ 0.12` / `CR ≥ 4.5:1` / `vfxAccent S_hsv ≤ 0.60`）；③ 实现 4 种一眼可辨的落子形态（`amber-bloom` / `sakura-petal` / `water-ripple` / `gold-glint`），热路径零分配（预分配 `polygon` 缓冲，不用不存在的 `ellipse`）；④ 打通剩余对局/结算光效链路（`drawSweep` 道具扫光、`drawTimeBonusFlies` 飞钟、烫熨 Stage 4 星屑、`drawFinaleFireworks` 结算烟花与托盘光效微亮）；⑤ 升级装扮馆光效卡片特性徽章、确认弹窗一行说明与购买/穿戴反馈，并根治「豆子不够时点击确认购买无提示」的 Toast 可见性缺陷；⑥ 新增独立测试文件 `games/beads/tests/vfx-theme-phase1-effects.test.ts`（≤400L，不堆积既有 1,613L 大测文件）并同步 Cocos 镜像。
+- **硬边界**：零新增 PNG/音频资产、禁触碰 `.scene`/`.prefab`/`.meta`（L1）、零改动 `systems-index.md §3` 冻结常量 / `VFX_THEME_PRICES_COINS` / `SAVE_VERSION` / `META_SAVE_VERSION` / `packages/framework/src/**` / `games/breakout/**` 及工作树既有未提交无关脏件（`bead-styles/*`、`skins-geometry.ts` 等，按 K-045/K-243 隔离披露）。
+- **交接三件套**：
+  - `production/specs/beads-vfx-theme-phase1/spec.md`
+  - `production/specs/beads-vfx-theme-phase1/tasks.md`
+  - `production/specs/beads-vfx-theme-phase1/checklist.md`
+
+
+## WXG-T-1448
+
+- **状态**：🔄 规划就绪/待执行端施工（2026-12-27 · Antigravity/Neon 规划轨 · 跨域编排子包 Wave 1/3 · `beads-powerup-rebalance-core`）
+- **Base Commit**：`d5026b573a24e832bbd176947d312dfab6e2129c`（`d5026b573`）
+- **目标与范围**：按用户 2026-12-27 拍板原子落地道具体系重平衡、失败续命公式重构与 GDD `systems-index.md` **v2.38**（与代码同批落盘守 `check:frozen-values`）：① §3.6 沙漏单价 `100 → 80`（四档 60/80/80/150）、`RANDOM_RESTORE_COUNT` `12 → 16`、沙漏冻结 `15% [15,30]s`（Lv2 `[20,38]s` / Lv3 `[25,45]s`）且移除 I-3 结算判星回拨（严格保留 Layer A 强引导冻表补偿）、周预算 `210 → 240`；② 按型差异化永久升阶表 `POWERUP_UPGRADE_COSTS_BY_TYPE`（扫豆刷 200/400、抖豆筛 250/500、沙漏 250/500、熨贴片 400/700，总池 `4800 → 3200` 豆）；③ `windowRestore` Lv2 升级为 `6×7 / 7×6` 自动取更密矩形窗口 + 1.5× 加权、`randomRestore` `16/20/25`、`trayRestore` 额外直归 `0/4/8`；④ 解除广告道具 `levelOverride = 1` 降级，继承玩家永久升阶等级；⑤ §3.11 续命公式改为 `clamp(round((T×0.30)/5)*5, 60, 180)`，§3.7 新增 `REVIVE_STAR_CAP = 2`（续命通关硬封顶 ≤ 2★，与沙漏冲 3★ 分工）；⑥ 更新 `sim-powerup-2a.mjs` / `sim-powerup-2b.mjs` 全 207 关 0 赚豆仿真（Lv3 顶帽 49/25/56）、新增聚焦单测 `powerup-rebalance-v238.test.ts`（≤400L）并同步 Cocos 镜像。
+- **硬边界**：零新增 `src/**/*.ts` 与 PNG/音频资产、禁触碰 `.scene`/`.prefab`/`.meta`（L1）、严守 `systems/powerups.ts` 棘轮 `≤ 789L / 10132 tok`、不改视图层与 Wave 2/3 模块、不碰工作树既有并发脏件。
+- **交接三件套**：
+  - `production/specs/beads-powerup-rebalance-core/spec.md`
+  - `production/specs/beads-powerup-rebalance-core/tasks.md`
+  - `production/specs/beads-powerup-rebalance-core/checklist.md`
+
+## WXG-T-1449
+
+- **状态**：🔄 规划就绪/待执行端施工（2026-12-27 · Antigravity/Neon 规划轨 · 跨域编排子包 Wave 2/3 · 强依赖 `WXG-T-1448` · `beads-powerup-inventory-loop`）
+- **Base Commit**：`d5026b573a24e832bbd176947d312dfab6e2129c`（执行端须基于 `WXG-T-1448` 合并后的 `HEAD` 开工）
+- **目标与范围**：打通道具背包经济轻循环（免费获取 ↔ 局外囤货购买）：① `daily-challenge.ts` 声明每日连胜道具投放（Day 3 `trayRestore ×1` / Day 7 `hourglass ×1`）与备料周宝箱投放（`randomRestore ×1`），每周合计 `60+80+80 = 220 ≤ 240` 周预算；② `shop-inventory.ts` + `meta-state.ts` 新增原子购买 `buyPowerupToInventory(type)`（扣豆前先验单型上限 3 与总量上限 8 防误花豆折 20 豆，通过则扣豆+入库一次 `patchSave`）；③ 经 `DailyAdsHost` / `StampsDailyPrepHost` 单向注入 `grantPowerup` 接入 `daily-ads.ts` 与 `stamps-daily-prep.ts`（严守 `meta-state/*` 零同级互引，`claimDailyPrepWeeklyChest` 保持返回 `100` 向后兼容）；④ 壳层 `play-wiring.ts` / `meta-action-coordinator.ts` 补齐赠礼入库与满仓折豆 Toast；⑤ 新增聚焦单测 `powerup-inventory-loop.test.ts`（≤400L）并同步 Cocos 镜像。
+- **硬边界**：零新增 `src/**/*.ts`、禁触碰 `.scene`/`.prefab`/`.meta`（L1）与 `view/**` / `systems-index.md`、`shop-inventory.ts` 守 `≤ 500L`、不碰工作树既有并发脏件。
+- **交接三件套**：
+  - `production/specs/beads-powerup-inventory-loop/spec.md`
+  - `production/specs/beads-powerup-inventory-loop/tasks.md`
+  - `production/specs/beads-powerup-inventory-loop/checklist.md`
+
+## WXG-T-1450
+
+- **状态**：🔄 规划就绪/待执行端施工（2026-12-27 · Antigravity/Neon 规划轨 · 跨域编排子包 Wave 3/3 · 强依赖 `WXG-T-1448` 与 `WXG-T-1449` · `beads-skins-powerup-dual-shop-ui`）
+- **Base Commit**：`d5026b573a24e832bbd176947d312dfab6e2129c`（执行端须基于 `WXG-T-1449` 合并后的 `HEAD` 开工）
+- **目标与范围**：将装扮馆「道具」页签升级为「库存可见 + 囤货购买（买1件）+ 永久升阶（升至 LvY）」双通道工坊台：① `meta-types.ts` / `view-data.ts` / `menu-input-view-coordinator.ts` 接入 `powerupInventory` 只读零分配投影与 `'skin-confirm-buy-powerup'` 动作；② `secondary-overlays.ts` 将 `SKIN_CONFIRM_MODE['upgrade-powerup']` 升级为 3 钮槽（`skin-confirm-cancel` / `skin-confirm-buy-powerup` / `skin-confirm-ok`），与 `confirm-page.ts` 100% 同源；③ `powerup-cards.ts` 同步 v2.38 效果短句、按型升阶价、库存轻标 `库 N/3` 与满阶 `买1件 X豆` 入口（守 `BlitLayerUI > Graphics` 不压位图）；④ `confirm-page.ts` 展示等级/效果/库存/实时余额与 3 钮自动禁用态（满仓禁用买钮、满阶禁用升钮）；⑤ `meta-action-coordinator.ts` 解除 Lv3 点卡拦截，接入买1件留窗实时刷库存 + 拒绝音/差额警告 Toast；⑥ 随迁 `powerup-upgrade-ui-and-aura-shell.test.ts`、新增 `skins-powerup-dual-shop.test.ts`（≤400L）并同步 Cocos 镜像。
+- **硬边界**：0 新增 PNG、0 新增 `src/**/*.ts`、禁触碰 `.scene`/`.prefab`/`.meta`（L1）与金样夹具、兼容门关闭及默认页签下静态金样零漂移、`secondary-overlays.ts`/`confirm-page.ts`/`powerup-cards.ts` 守 `≤ 500L`、不碰工作树既有并发脏件。
+- **交接三件套**：
+  - `production/specs/beads-skins-powerup-dual-shop-ui/spec.md`
+  - `production/specs/beads-skins-powerup-dual-shop-ui/tasks.md`
+  - `production/specs/beads-skins-powerup-dual-shop-ui/checklist.md`
