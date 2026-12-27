@@ -31,8 +31,40 @@
     { "id": "sfx_firework_soft", "phase": 4, "capMs": 680, "file": "reserve/sfx/sfx_firework_soft.mp3", "status": "planned", "prompt": "very soft cozy festival muffled pop bloom followed by gentle sparkling bell chimes drifting down, warm celebration sound without harsh boom or bang, clearly audible, dry close recording, no background music" }
   ],
   "bgm": [
-    { "id": "bgm_zen_rain", "phase": 2, "category": "reserve", "key": "F major", "bpm": 68, "durationSec": 60, "kbps": 48, "file": "reserve/bgm/bgm_zen_rain.mp3", "status": "planned", "prompt": "Calm cozy handmade bead-craft puzzle game background music in F major, 68 BPM, soft warm electric piano and very gentle distant rain texture, no drums, no percussion, no vocals, sparse peaceful melody, seamless loop" },
-    { "id": "bgm_fever_glow", "phase": 2, "category": "reserve", "key": "G major", "bpm": 108, "durationSec": 60, "kbps": 48, "file": "reserve/bgm/bgm_fever_glow.mp3", "status": "planned", "prompt": "Joyful light bouncy handmade craft puzzle game background music in G major, 108 BPM, warm wooden marimba, bright celesta and very soft shaker pulse, uplifting cozy flow state, no heavy drums, no vocals, seamless loop" },
+    {
+      "id": "bgm_zen_rain",
+      "phase": 2,
+      "category": "reserve",
+      "key": "F major",
+      "bpm": 68,
+      "durationSec": 60,
+      "kbps": 48,
+      "file": "reserve/bgm/bgm_zen_rain.mp3",
+      "status": "candidates_ready",
+      "prompt": "Calm cozy handmade bead-craft puzzle game background music in F major, 68 BPM, soft warm electric piano and very gentle distant rain texture, no drums, no percussion, no vocals, sparse peaceful melody, seamless loop",
+      "candidates": [
+        { "variant": "v1", "style": "雨窗电钢", "file": "reserve/bgm/bgm_zen_rain_v1.mp3", "KB": 352.1, "requestId": "BtMDaB9vQ3PCq2JeDfM1", "prompt": "Calm cozy handmade bead-craft puzzle game background music in F major, 68 BPM, soft warm electric piano and very gentle distant rain texture, no drums, no percussion, no vocals, sparse peaceful melody, seamless loop" },
+        { "variant": "v2", "style": "竹林钵音木吉他", "file": "reserve/bgm/bgm_zen_rain_v2.mp3", "KB": 352.1, "requestId": "HwfpVyvtsoFfI7hlXeaw", "prompt": "Serene minimalist craft workshop zen background music in F major, 66 BPM, soft nylon acoustic guitar fingerpicking with subtle bamboo wind chimes and warm airy pad, no drums, no percussion, no vocals, peaceful breathing space, seamless loop" },
+        { "variant": "v3", "style": "午后八音盒水波", "file": "reserve/bgm/bgm_zen_rain_v3.mp3", "KB": 352.1, "requestId": "aYeS86j0qKUtfGOFyqT2", "prompt": "Relaxing healing puzzle game zen background music in F major, 70 BPM, delicate warm music box and mellow wooden kalimba melody over very subtle gentle garden stream ambience, no drums, no vocals, tender soothing tone, seamless loop" }
+      ]
+    },
+    {
+      "id": "bgm_fever_glow",
+      "phase": 2,
+      "category": "reserve",
+      "key": "G major",
+      "bpm": 108,
+      "durationSec": 60,
+      "kbps": 48,
+      "file": "reserve/bgm/bgm_fever_glow.mp3",
+      "status": "candidates_ready",
+      "prompt": "Joyful light bouncy handmade craft puzzle game background music in G major, 108 BPM, warm wooden marimba, bright celesta and very soft shaker pulse, uplifting cozy flow state, no heavy drums, no vocals, seamless loop",
+      "candidates": [
+        { "variant": "v1", "style": "木琴钢片琴轻跳", "file": "reserve/bgm/bgm_fever_glow_v1.mp3", "KB": 352.1, "requestId": "pGFPuz3hOCA80xUVHBOd", "prompt": "Joyful light bouncy handmade craft puzzle game background music in G major, 108 BPM, warm wooden marimba, bright celesta and very soft shaker pulse, uplifting cozy flow state, no heavy drums, no vocals, seamless loop" },
+        { "variant": "v2", "style": "拨弦尤克里里手拍", "file": "reserve/bgm/bgm_fever_glow_v2.mp3", "KB": 352.1, "requestId": "FZeHN9LVDB4Gn15JtcEP", "prompt": "Cheerful sparkling puzzle game bonus fever music in G major, 112 BPM, sunny ukulele strums, playful glockenspiel melody and ultra-soft wooden tap groove, lively warm handmade charm, no heavy drums, no vocals, seamless loop" },
+        { "variant": "v3", "style": "暖金竖琴八音盒流光", "file": "reserve/bgm/bgm_fever_glow_v3.mp3", "KB": 352.1, "requestId": "PWNDTeXyKrAhl1D9sZMk", "prompt": "Uplifting golden flow state craft game music in G major, 104 BPM, sparkling warm harp arpeggios, joyful music box lead and whisper-light tambourine pulse, radiant cheerful mood, no heavy drums, no vocals, seamless loop" }
+      ]
+    },
     { "id": "bgm_gallery_lounge", "phase": 3, "category": "reserve", "key": "D major", "bpm": 74, "durationSec": 60, "kbps": 48, "file": "reserve/bgm/bgm_gallery_lounge.mp3", "status": "planned", "prompt": "Warm cozy afternoon craft gallery lounge music in D major, 74 BPM, delicate music box and soft nylon acoustic guitar arpeggios, calm nostalgic atmosphere, no drums, no vocals, seamless loop" },
     { "id": "bgm_night_lamp", "phase": 3, "category": "reserve", "key": "C major", "bpm": 66, "durationSec": 60, "kbps": 48, "file": "reserve/bgm/bgm_night_lamp.mp3", "status": "planned", "prompt": "Soft warm desk lamp evening puzzle game music in C major, 66 BPM, mellow low-register marimba and soft warm pad chords, soothing relaxing bedtime craft mood, no drums, no vocals, seamless loop" },
     { "id": "bgm_limited_spring", "phase": 4, "category": "limited", "key": "G major", "bpm": 86, "durationSec": 60, "kbps": 48, "file": "reserve/bgm/bgm_limited_spring.mp3", "status": "planned", "prompt": "Fresh gentle spring cherry blossom craft game limited event background music in G major, 86 BPM, airy soft flute harmonics, light acoustic guitar and delicate music box, warm breezy mood, no heavy drums, no vocals, seamless loop" },

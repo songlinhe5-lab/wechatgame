@@ -260,3 +260,5 @@ if (!PROMPT) fallback('缺 --prompt（或用 --preset menu|easy|easy2|hard / --a
 if (!(DUR >= LIMITS.min && DUR <= LIMITS.max)) fallback(`时长超范围：${DUR}s（${PROVIDER} 允许 ${LIMITS.min}–${LIMITS.max}s）`);
 if (!['mp3', 'wav'].includes(FORMAT)) fallback('--format 只支持 mp3 | wav');
 if (PROVIDER === 'eleven' && FORMAT !== 'mp3') fallback('ElevenLabs Music 只输出 mp3 ⇒ --format mp3');
+
+await genOne({ prompt: PROMPT, seconds: DUR, out: OUT });
