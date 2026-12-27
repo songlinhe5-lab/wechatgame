@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "e9fdaa829c743c4bd830ed3c3d50192daf4829a6792146241592b289c2be0920",
+      "sha256": "7865a1881fec5d041883ce486ef3fde7cab849bbdba7b921302d4c4b5e0cdf0d",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 707281 18326 normal",
+          "summary": "1 production/TASKS-DETAIL.md 707740 18337 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -763,9 +763,9 @@
     },
     {
       "path": "ctx/hot-files.md",
-      "tokens": 5216,
+      "tokens": 5217,
       "lines": 159,
-      "sha256": "d5726dd88fc9077eb0e01c3aae10d4e5709e6b0450b2aad01df40d8a2e21ee19",
+      "sha256": "ea066d57059bae869c20ec6d6cb481810903a75fd74c3cf64ac2a9a9d6ba0761",
       "tier": "normal",
       "sections": [
         {
@@ -773,7 +773,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 160,
-          "tokens": 5188,
+          "tokens": 5189,
           "summary": "协议第二跳：ctx/ROUTES.md 给「意图 → 文件#锚点」，本表把锚点换算成可直接用的 offset / lim",
           "keywords": [
             "pnpm run ctx:build",
@@ -849,12 +849,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 721 行 / 226143 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 722 行 / 226321 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+722 · §待排（backlog，无号，立项时领取…=692+31",
+          "summary": "§WXG 任务台账（SSOT）=1+723 · §待排（backlog，无号，立项时领取…=693+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 18326 行 / 707281 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 18337 行 / 707740 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
-          "tokens": 123,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18327 · §WXG-T-1446=18+10 · §WXG-T-1",
+          "tokens": 124,
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18338 · §WXG-T-1446=18+10 · §WXG-T-1",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -85060,17 +85060,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 707281,
-      "lines": 18326,
-      "sha256": "77b72c839f6b3637874a37480844902ff72e8ebecb93759e3501129317c071e0",
+      "tokens": 707740,
+      "lines": 18337,
+      "sha256": "a594f456f01f66a25c6532338d0b670a93cadb2b496a4277ec185394bab7f76b",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18327,
-          "tokens": 707264,
+          "endLine": 18338,
+          "tokens": 707723,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -107812,22 +107812,35 @@
             "Neon",
             "PASS"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1451",
+          "level": 2,
+          "startLine": 18328,
+          "endLine": 18338,
+          "tokens": 456,
+          "summary": "状态：🔄 规划就绪/待执行端施工（2026-12-27 · Antigravity/Neon 规划轨 · 轻量单域 ·",
+          "keywords": [
+            "WXG",
+            "Antigravity",
+            "Neon"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 226143,
-      "lines": 721,
-      "sha256": "68bdc49c0062b52f8c9c422c1bb5553a575ed9c8fb2fba3603a7500126bc74a4",
+      "tokens": 226321,
+      "lines": 722,
+      "sha256": "18ab90da8ebd1420323a89a4a90331694ecf353f18fca329925af42d0bc27973",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 722,
-          "tokens": 226134,
+          "endLine": 723,
+          "tokens": 226312,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -107840,8 +107853,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 692,
-          "endLine": 722,
+          "startLine": 693,
+          "endLine": 723,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -186761,6 +186774,455 @@
           "startLine": 56,
           "endLine": 69,
           "tokens": 651,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-skins-powerup-row-redesign/checklist.md",
+      "tokens": 765,
+      "lines": 31,
+      "sha256": "8d8f0b8f5a79c5ff28a2c03af4cd635424a3ad589503a68482be99b0fded2346",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: Beads 装扮馆道具页横向工坊卡重设计、双独立按钮与极简升阶弹窗",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 32,
+          "tokens": 733,
+          "summary": "关联：production/specs/beads-skins-powerup-row-redesign/spec.md",
+          "keywords": [
+            "Checklist",
+            "Beads",
+            "production",
+            "specs",
+            "beads",
+            "skins"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 10,
+          "tokens": 147,
+          "summary": "[ ] 全部修改文件严格落在 spec.md §4 白名单内（无越界修改、未触碰 skins-geometry.ts 及",
+          "keywords": [
+            "§4",
+            "spec",
+            "skins",
+            "geometry",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5、渲染与体量）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 17,
+          "tokens": 216,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta，0 新增 PNG，0 新增 src//*.t",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "PNG",
+            "src",
+            "工程红线"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 23,
+          "tokens": 138,
+          "summary": "[ ] games/beads/tests/skins-powerup-dual-shop.test.ts ≤ 400L",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "skins",
+            "powerup",
+            "dual"
+          ]
+        },
+        {
+          "anchor": "§4 框架/游戏镜像与视觉兼容",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 27,
+          "tokens": 51,
+          "summary": "[ ] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "框架",
+            "游戏镜像与视"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 28,
+          "endLine": 32,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-skins-powerup-row-redesign/spec.md",
+      "tokens": 4302,
+      "lines": 128,
+      "sha256": "47f694888a5ebcb645afeb4dfa520e0e7b6c406341672ff753c7fb5ff366eae5",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Beads 装扮馆道具页横向工坊卡重设计、双独立按钮与极简升阶弹窗 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 129,
+          "tokens": 4272,
+          "summary": "Feature: beads-skins-powerup-row-redesign",
+          "keywords": [
+            "Beads",
+            "Spec",
+            "Feature",
+            "beads",
+            "skins",
+            "powerup"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 19,
+          "tokens": 207,
+          "summary": "Wave 3（WXG-T-1450）合入后，道具页沿用 2×2 窄卡（244×276px）导致三大体验短板：① 卡宽过窄",
+          "keywords": [
+            "Why",
+            "Wave",
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 20,
+          "endLine": 28,
+          "tokens": 481,
+          "summary": "games/beads/src/view/meta-types.ts: MetaAction 新增 'skin-powe",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "src",
+            "view"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 84,
+          "tokens": 2008,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 动作与布局热区契约（§20-4 绘制命中 100% 同源，不触碰并发脏件 `skins-geometry.ts`）",
+          "level": 3,
+          "startLine": 31,
+          "endLine": 44,
+          "tokens": 368,
+          "summary": "games/beads/src/view/meta-types.ts: MetaAction 新增 'skin-powe",
+          "keywords": [
+            "skins-geometry.ts",
+            "§20",
+            "skins",
+            "geometry",
+            "games",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§3.2 铆钉画框图标与横向工坊卡视觉契约（`powerup-cards.ts` + `skins-content.ts`）",
+          "level": 3,
+          "startLine": 45,
+          "endLine": 63,
+          "tokens": 883,
+          "summary": "drawPowerupIcon(builder, type, cx, cy, size, geo)（方案 甲 · 0 新",
+          "keywords": [
+            "powerup-cards.ts",
+            "skins-content.ts",
+            "powerup",
+            "cards",
+            "skins",
+            "content"
+          ]
+        },
+        {
+          "anchor": "§3.3 极简 2 钮升阶确认弹窗（`confirm-page.ts`）",
+          "level": 3,
+          "startLine": 64,
+          "endLine": 74,
+          "tokens": 356,
+          "summary": "drawSkinConfirmPage（mode === 'upgrade-powerup'）：",
+          "keywords": [
+            "confirm-page.ts",
+            "confirm",
+            "page",
+            "drawSkinConfirmPage",
+            "mode",
+            "upgrade"
+          ]
+        },
+        {
+          "anchor": "§3.4 壳层动作闭环（`meta-action-coordinator.ts`）",
+          "level": 3,
+          "startLine": 75,
+          "endLine": 84,
+          "tokens": 299,
+          "summary": "case 'skin-powerup-buy':：校验 powerupUpgradeEnabled && m && ty",
+          "keywords": [
+            "meta-action-coordinator.ts",
+            "meta",
+            "action",
+            "coordinator",
+            "case",
+            "skin"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 85,
+          "endLine": 108,
+          "tokens": 343,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 87,
+          "endLine": 89,
+          "tokens": 21,
+          "summary": "无（0 新增源码文件、0 新增 PNG、0 新增 .meta）",
+          "keywords": [
+            "PNG",
+            "meta",
+            "允许新增"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 90,
+          "endLine": 102,
+          "tokens": 177,
+          "summary": "games/beads/src/view/meta-types.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "meta",
+            "types"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 103,
+          "endLine": 108,
+          "tokens": 128,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件与 PNG 资产（方案 甲 = 0 新图）",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "PNG",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 109,
+          "endLine": 115,
+          "tokens": 112,
+          "summary": "❌ 重绘老三件道具位图 PNG（已明确选「甲」不改图，仅套用 ui_powerup_card_9s 暖木铆钉画框）",
+          "keywords": [
+            "Out",
+            "Scope",
+            "PNG",
+            "ui_powerup_card_9s",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 116,
+          "endLine": 129,
+          "tokens": 605,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 正常主路径（横向工坊卡直购囤货 + 极简 2 钮升阶）",
+          "level": 3,
+          "startLine": 118,
+          "endLine": 121,
+          "tokens": 252,
+          "summary": "WHEN 玩家打开装扮馆「道具」页签（余额 600 豆、全 Lv1、库存全 0），先点「扫豆刷」行右侧上钮「买1件 60",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "Lv1",
+            "正常主路径",
+            "横向工坊卡直",
+            "购囤货"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 边界 / 空状态 / 越界输入（Lv3 满阶仍可直购囤货 & 满仓禁用直购）",
+          "level": 3,
+          "startLine": 122,
+          "endLine": 125,
+          "tokens": 133,
+          "summary": "WHEN (a) 扫豆刷已 Lv3 且库存 1/3 时分别点下钮与上钮；(b) 单型库存达 3/3 或总库存达 8/8 ",
+          "keywords": [
+            "Scenario",
+            "Lv3",
+            "WHEN",
+            "边界",
+            "空状态",
+            "越界输入"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 异常 / 不兼容状态（余额不足提示差额 & 兼容门关闭零漂移）",
+          "level": 3,
+          "startLine": 126,
+          "endLine": 129,
+          "tokens": 131,
+          "summary": "WHEN 余额 30 豆时点「买1件 60豆」或打开升阶弹窗点「确认升级」；或 powerupUpgradeEnable",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "powerupUpgradeEnable",
+            "异常",
+            "不兼容状态",
+            "余额不足提示"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-skins-powerup-row-redesign/tasks.md",
+      "tokens": 1840,
+      "lines": 58,
+      "sha256": "b68f98b904bde61eb69da6e0eb47120c3542c0f44d68f0db00584da0f8b3f4ae",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: Beads 装扮馆道具页横向工坊卡重设计、双独立按钮与极简升阶弹窗",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 59,
+          "tokens": 1809,
+          "summary": "关联 Spec：production/specs/beads-skins-powerup-row-redesign/sp",
+          "keywords": [
+            "Tasks",
+            "Beads",
+            "Spec",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 353,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 50,
+          "tokens": 1340,
+          "summary": "[ ] Task 1: 动作枚举、横向 4 行双钮热区与 2 钮确认档位对齐",
+          "keywords": [
+            "Tasks",
+            "Task"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 51,
+          "endLine": 55,
+          "tokens": 16,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 56,
+          "endLine": 59,
+          "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

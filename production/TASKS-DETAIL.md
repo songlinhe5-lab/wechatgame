@@ -18324,3 +18324,14 @@ tick 18.1  引 3.5  空 16.4 ms
   - `production/specs/beads-skins-powerup-dual-shop-ui/spec.md`
   - `production/specs/beads-skins-powerup-dual-shop-ui/tasks.md`
   - `production/specs/beads-skins-powerup-dual-shop-ui/checklist.md`
+
+## WXG-T-1451
+
+- **状态**：🔄 规划就绪/待执行端施工（2026-12-27 · Antigravity/Neon 规划轨 · 轻量单域 · `beads-skins-powerup-row-redesign` · 用户拍板 `A + 1 + 甲`）
+- **Base Commit**：`e8b6aa93c8c4751f90fe0f30960227b17ee466eb`
+- **目标与范围**：按用户拍板 `A + 1 + 甲` 重设计装扮馆「道具」页签与升阶弹窗：① 布局由 2×2 窄卡改为**单列 4 行横向工坊卡**（`509×166px`，行距 `14px`，铺满 `706/714px` 净空），不触碰并发脏件 `skins-geometry.ts`；② 图标套用局内同款 `MENU_TEXTURES.powerupCard9s` 暖木铆钉画框底托（`116×116` 卡面 / `96×96` 弹窗，0 新 PNG）；③ 中区 3 行大字重点信息彻底告别 14px 小字（道具名 `bold 28px` + 等级胶囊 `bold 20px`、库存 `bold 22px`、功效 `22px`）；④ 右区拆分上下两颗独立按钮（`买1件 X豆` 直购免弹窗 + `升LvY Z豆` 开极简 2 钮升阶窗，`158×58px`，`bold 22px`）；⑤ 升阶弹窗由 3 钮 5 行精简为 **2 钮 3 重点**（铆钉框大图 + `LvX→LvY` + 单行核心增益 + 单行花费/差额）。
+- **硬边界**：0 新 PNG、0 新增 `src/**/*.ts`、禁触碰 `.scene`/`.prefab`/`.meta` 与并发脏件 `skins-geometry.ts`；硬守 `skins-content.ts` ≤ 289L / ≤ 2979 tok 与 `secondary-overlays.ts` / `powerup-cards.ts` / `confirm-page.ts` ≤ 500L。
+- **交接三件套**：
+  - `production/specs/beads-skins-powerup-row-redesign/spec.md`
+  - `production/specs/beads-skins-powerup-row-redesign/tasks.md`
+  - `production/specs/beads-skins-powerup-row-redesign/checklist.md`
