@@ -20,6 +20,7 @@ import type { AnnouncementEntry } from '../config/announcements';
 // `[WXG-T-1360 · spec §2.3]` 渐进 UI 只读投影契约（类型仅引用，⛔ 视图持状态）。
 import type { GalleryRightTab, MetaNoticeKind, ProgressiveUnlockState } from '../systems/progressive-unlock';
 import type { ApprenticeRank } from '../systems/apprentice-track';
+import type { PowerupInventory } from '../systems/powerup-inventory';
 import type { PowerupLevels } from '../systems/powerup-upgrade';
 /**
  * 菜单侧呈现态。`skins`（**WXG-T-363**）= 装扮馆弹窗（与 `signin` / `settings` 同一
@@ -350,6 +351,8 @@ export interface MetaViewData {
     readonly powerupUpgradeEnabled?: boolean;
     /** `[WXG-T-1362]` 四型道具 Lv1–Lv3 等级只读投影（缺省视同全 1）。 */
     readonly powerupLevels?: PowerupLevels;
+    /** `[WXG-T-1450]` 四型道具背包库存只读投影。 */
+    readonly powerupInventory?: PowerupInventory;
     /** `[WXG-T-1362]` 升级确认弹窗当前道具型（仅 `'upgrade-powerup'` 档位读）。 */
     readonly powerupConfirmType?: AllPowerupType | null;
     /** `[WXG-T-1331]` 装扮馆当前页签 / 页码（缺省 `'bead-style'` / `0`）。 */
@@ -610,6 +613,7 @@ export type MetaAction =
     | 'close-skins'
     | 'dismiss-skins'
     | 'skin-confirm-ok'
+    | 'skin-confirm-buy-powerup'
     | 'skin-confirm-cancel'
     /** `[WXG-T-1191 · TODO-MT-05]` 装扮馆确认弹窗「试用1局」中钮（仅 `buy` 态受理，见 shell）。 */
     | 'skin-confirm-trial'

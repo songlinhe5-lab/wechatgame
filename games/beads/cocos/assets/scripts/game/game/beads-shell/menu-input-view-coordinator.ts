@@ -354,6 +354,7 @@ export class MenuInputViewCoordinator {
         // `[WXG-T-1362]` 道具升级兼容门只读投影（门关恒 false；等级直读 meta 预分配引用）。
         v.powerupUpgradeEnabled = host.powerupUpgradeEnabled;
         v.powerupLevels = host.powerupUpgradeEnabled && m ? m.powerupLevels : undefined;
+        v.powerupInventory = host.powerupUpgradeEnabled && m ? m.powerupInventory : undefined;
         // `[WXG-T-1220]` 菜单弹窗 Q 弹相位/进度投影（测试后门绕过 `_beginMenuEnter` 直压栈
         // （`phase === 'closed'`）⇒ 回退 `'open'/1` 稳态，不画空）。
         if (host.phase.overlay === 'none') {

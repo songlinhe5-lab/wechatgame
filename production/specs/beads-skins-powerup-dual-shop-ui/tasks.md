@@ -57,12 +57,12 @@
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
 
-- [ ] `T-Fix-01` **[P1]** `games/beads/src/view/skins-content.ts:1` — 本单追加 `data.powerupInventory` 入参导致该文件体量达 `290 行 / 2986 tok`，突破 `tools/scripts/arch-baseline.json` 棘轮上限（`289 行 / 2979 tok`），在 `check-architecture.mjs` 中新增 1 条 `R-7-size-ratchet` 违例（全仓由基线 23 增至 24；原 `checklist.md` 将其归因并发 WIP 不实）。
+- [x] `T-Fix-01` **[P1]** `games/beads/src/view/skins-content.ts:1` — 本单追加 `data.powerupInventory` 入参导致该文件体量达 `290 行 / 2986 tok`，突破 `tools/scripts/arch-baseline.json` 棘轮上限（`289 行 / 2979 tok`），在 `check-architecture.mjs` 中新增 1 条 `R-7-size-ratchet` 违例（全仓由基线 23 增至 24；原 `checklist.md` 将其归因并发 WIP 不实）。
   - **目标文件**：`games/beads/src/view/skins-content.ts`、`games/beads/cocos/assets/scripts/game/view/skins-content.ts`、`production/specs/beads-skins-powerup-dual-shop-ui/checklist.md`
   - **修改要求**：收紧 `drawSkinsContentLeg` 内 `drawPowerupUpgradeCard(...)` 调用排版（或删减 2 行冗余注释），使 `skins-content.ts` 严格满足 **≤ 289 行且 ≤ 2979 tok**，清零本单新增棘轮违例；修正 `checklist.md` 对应条目并同步 Cocos 镜像。
   - **验证命令**：`node tools/scripts/sync-framework-to-cocos.mjs && node tools/scripts/sync-framework-to-cocos.mjs --check && node tools/scripts/check-architecture.mjs | grep skins-content`（应无输出）
 
-- [ ] `T-Fix-02` **[P1]** `games/beads/src/view/skins-content/confirm-page.ts:344-360` — `upgrade-powerup` 3 钮槽单钮宽仅 `146px`（`DIALOG_BUTTON_ROW.three.w`），槽 1/槽 2 沿用 `UI_FONT.label`（`28px`）导致 `'买1件 150豆'`（≈159px）与 `'升Lv3 700豆'`（≈164px）超框溢出。
+- [x] `T-Fix-02` **[P1]** `games/beads/src/view/skins-content/confirm-page.ts:344-360` — `upgrade-powerup` 3 钮槽单钮宽仅 `146px`（`DIALOG_BUTTON_ROW.three.w`），槽 1/槽 2 沿用 `UI_FONT.label`（`28px`）导致 `'买1件 150豆'`（≈159px）与 `'升Lv3 700豆'`（≈164px）超框溢出。
   - **目标文件**：`games/beads/src/view/skins-content/confirm-page.ts`、`games/beads/cocos/assets/scripts/game/view/skins-content/confirm-page.ts`、`games/beads/tests/skins-powerup-dual-shop.test.ts`
   - **修改要求**：在 `drawSkinConfirmPage` 写钮前将 `_confirmBtns[1]!.font` 与 `_confirmBtns[2]!.font` 复位为 `UI_FONT.label`（确保非 upgrade 档零漂移），并在 `isUpgrade` 分支设为 `UI_FONT.cell`（`22px`，≈126–128px < 146px 留足边距）；在 `skins-powerup-dual-shop.test.ts` 补断言验证双通道弹窗槽 1/槽 2 文本使用 `UI_FONT.cell`；同步 Cocos 镜像。
   - **验证命令**：`cd games/beads && ../../node_modules/.bin/vitest run tests/skins-powerup-dual-shop.test.ts tests/powerup-upgrade-ui-and-aura-shell.test.ts tests/skins-dual-tab.test.ts`

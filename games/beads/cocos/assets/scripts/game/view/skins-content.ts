@@ -161,15 +161,7 @@ function drawSkinsContentLeg(builder: RenderModelBuilder, _content: DialogBox, g
         const b = layout.buttons[i]!;
         if (b.id !== 'skin-tap') continue;
         if (tab === 'powerup-upgrade') {
-            drawPowerupUpgradeCard(
-                builder,
-                b.box,
-                b.slot ?? -1,
-                data.powerupLevels,
-                data.pressed === b,
-                data.reduceMotion,
-                geo,
-            );
+            drawPowerupUpgradeCard(builder, b.box, b.slot ?? -1, data.powerupLevels, data.pressed === b, data.reduceMotion, geo, data.powerupInventory);
         } else if (tab === 'vfx-tray') {
             drawVfxThemeCard(
                 builder,

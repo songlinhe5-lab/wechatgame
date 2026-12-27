@@ -71,7 +71,7 @@ const SKIN_CONFIRM_MODE: Record<SkinConfirmMode, { readonly count: DialogButtonC
     equip: { count: 2, ids: ['skin-confirm-cancel', 'skin-confirm-ok'] },
     'buy-mat': { count: 2, ids: ['skin-confirm-cancel', 'skin-confirm-ok'] },
     'buy-vfx': { count: 2, ids: ['skin-confirm-cancel', 'skin-confirm-ok'] },
-    'upgrade-powerup': { count: 2, ids: ['skin-confirm-cancel', 'skin-confirm-ok'] },
+    'upgrade-powerup': { count: 3, ids: ['skin-confirm-cancel', 'skin-confirm-buy-powerup', 'skin-confirm-ok'] },
 };
 /** 档位→缓存键索引（变参行数腿的数值键成分，⛔ 字符串拼接）。 */
 const SKIN_CONFIRM_MODE_INDEX: Record<SkinConfirmMode, 0 | 1 | 2 | 3 | 4> = { buy: 0, equip: 1, 'buy-mat': 2, 'buy-vfx': 3, 'upgrade-powerup': 4 };

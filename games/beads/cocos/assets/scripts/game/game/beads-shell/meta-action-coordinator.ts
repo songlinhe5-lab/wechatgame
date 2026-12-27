@@ -6,6 +6,7 @@
 import type { GameServices } from '../../../framework/index';
 import { BEAD_STYLE_PRICES_COINS } from '../../config/tuning/bead-style';
 import { ALL_POWERUP_TYPES, POWERUP_MAX_LEVEL } from '../../config/tuning/gameplay-powerups';
+import { ALL_POWERUP_LABELS } from '../../systems/powerups';
 import { SKIN_PRICES_COINS, STAMINA_START_COST } from '../../config/tuning/menu-meta';
 import { VFX_THEME_PRICES_COINS, discountedCosmeticPrice } from '../../config/tuning/menu-shop-cat';
 
@@ -313,14 +314,10 @@ export class MetaActionCoordinator {
                 const slot = btn.slot ?? -1;
                 const m = this.meta;
                 if (this._host.skinsTab === 'powerup-upgrade') {
-                    // `[WXG-T-1362 · spec §2.2]` 道具升级卡：满阶拒弹 + 轻 Toast；否则开二钮升级确认页。
+                    // `[WXG-T-1450]` Lv1–Lv3 均打开双通道弹窗（满阶仍可囤货）。
                     if (!this._host.powerupUpgradeEnabled || !m) return false;
                     const type = ALL_POWERUP_TYPES[slot];
                     if (!type) return false;
-                    if (m.powerupLevel(type) >= POWERUP_MAX_LEVEL) {
-                        this._host.showShellToast('已升至满阶', 2000, 'info');
-                        return true;
-                    }
                     this._viewData.skinConfirmIndex = slot;
                     this._viewData.powerupConfirmType = type;
                     this._viewData.skinConfirmMode = 'upgrade-powerup';
@@ -377,9 +374,24 @@ export class MetaActionCoordinator {
                 }
                 return true;
             }
+            case 'skin-confirm-buy-powerup': {
+                const type = this._viewData.powerupConfirmType, m = this.meta;
+                if (!type || !m) return false;
+                const res = m.buyPowerupToInventory(type);
+                if (!res.ok) {
+                    this._playSfx(AUDIO_CLIP_DENIED);
+                    const msg = res.reason === 'type_cap' ? '该道具库存已满（3/3）'
+                        : res.reason === 'total_cap' ? '背包总库存已满（8/8）'
+                        : `豆子不足，还差 ${res.price - res.coins} 豆`;
+                    this._host.showShellToast(msg, 2000, 'warning');
+                    return false;
+                }
+                this._playSfx(AUDIO_CLIP_REWARD_CLAIM);
+                this._host.showShellToast(`已购入「${ALL_POWERUP_LABELS[type]}」×1（库存 ${res.inventory[type]}/3）`, 2000, 'success');
+                return true;
+            }
             case 'skin-confirm-ok': {
                 if (this._host.skinsTab === 'powerup-upgrade') {
-                    // `[WXG-T-1362 · spec §2.2]` 道具升级确认：余额不足不关窗 + 轻 Toast；成功同步等级并关窗。
                     const type = this._viewData.powerupConfirmType;
                     if (!type) {
                         this._host.clearSkinConfirm();
@@ -388,12 +400,14 @@ export class MetaActionCoordinator {
                         return false;
                     }
                     const m = this.meta;
-                    if (!m) return false;
+                    if (!m || m.powerupLevel(type) >= POWERUP_MAX_LEVEL) return false;
                     const res = m.upgradePowerup(type);
                     if (!res.ok) {
-                        this._host.showShellToast('豆子不足，暂无法升级', 2000, 'warning');
+                        this._playSfx(AUDIO_CLIP_DENIED);
+                        this._host.showShellToast(`豆子不足，还差 ${res.cost - res.coins} 豆`, 2000, 'warning');
                         return false;
                     }
+                    this._playSfx(AUDIO_CLIP_REWARD_CLAIM);
                     this.play.setPowerupLevels(m.powerupLevels);
                     this._host.clearSkinConfirm();
                     this._phase.close();

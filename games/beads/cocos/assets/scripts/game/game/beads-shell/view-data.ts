@@ -13,6 +13,7 @@ import type { BeadsLevelRaw } from '../../config/data-contract';
 import type { AnnouncementEntry } from '../../config/announcements';
 import { DEFAULT_SKIN_ID } from '../../config/skins/registry';
 import { DEFAULT_VFX_THEME_ID } from '../../config/vfx-themes';
+import type { PowerupInventory } from '../../systems/powerup-inventory';
 import type { PowerupLevels } from '../../systems/powerup-upgrade';
 import type {
     ApprenticeStudyView,
@@ -159,6 +160,7 @@ export function createBeadsShellViewData() {
         // `[WXG-T-1362]` 道具升级兼容门投影槽（缺省 `false` ⇒ 旧 3 页签零漂移）。
         powerupUpgradeEnabled: false,
         powerupLevels: undefined as PowerupLevels | undefined,
+        powerupInventory: undefined as PowerupInventory | undefined,
         powerupConfirmType: null as AllPowerupType | null,
         // `[WXG-T-1191]` 材质试用钮投影槽（`_metaViewData` 每帧就地覆写，零分配）。
         materialTrialAdsLeft: 0,

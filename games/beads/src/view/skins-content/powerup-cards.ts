@@ -7,10 +7,11 @@
  * `powerupEffectShort` 升格为导出，由宿主注入确认页 `ConfirmPageDeps`（零跨片互引）。
  */
 import { type RenderModelBuilder } from '@wxgame/framework';
-import { ALL_POWERUP_TYPES, POWERUP_MAX_LEVEL, type AllPowerupType } from '../../config/tuning/gameplay-powerups.js';
+import { ALL_POWERUP_TYPES, POWERUP_INV_CAP_PER_TYPE, POWERUP_MAX_LEVEL, powerupBuyPrice, type AllPowerupType } from '../../config/tuning/gameplay-powerups.js';
 import { ALL_POWERUP_TILE_TEXTURES } from '../../config/tuning/powerup-layout.js';
 import { UI_CONTAINER } from '../../config/tuning/menu-shop-cat.js';
 import { WOOD_CONTROL_INK } from '../../config/wood-palette.js';
+import type { PowerupInventory } from '../../systems/powerup-inventory.js';
 import { ALL_POWERUP_LABELS } from '../../systems/powerups.js';
 import { powerupUpgradeCost, type PowerupLevels } from '../../systems/powerup-upgrade.js';
 import { menuBitmapReady } from '../bitmap-ready.js';
@@ -37,12 +38,12 @@ const GOLD_ACCENT = WOOD_CONTROL_INK.goldAccent;
 const WARM_CREAM_SUB = WOOD_CONTROL_INK.warmCreamSub;
 const WALNUT_INSET = WOOD_CONTROL_INK.walnutInset;
 
-/** `[WXG-T-1362]` 四型道具 Lv1–Lv3 效果短句（单源：卡片与确认页共用；⛔ 视图外另写）。 */
+/** `[WXG-T-1362 / WXG-T-1450]` 四型道具 Lv1–Lv3 效果短句（单源：卡片与确认页共用；v2.38 对齐）。 */
 const POWERUP_EFFECT_SHORT: Readonly<Record<AllPowerupType, readonly [string, string, string]>> = {
-    windowRestore: ['6×6 密集窗', '6×6 选色加权', '7×7 选色加权'],
-    randomRestore: ['随机归 12 颗', '随机归 15 颗', '随机归 18 颗'],
-    trayRestore: ['清托盘+避选色', '双避让+直归1珠', '双避让+直归2珠'],
-    hourglass: ['冻结 12–24 秒', '冻结 14–26 秒', '冻结 16–28 秒'],
+    windowRestore: ['6×6 密集窗', '6×7 加权窗', '7×7 加权窗'],
+    randomRestore: ['随机归 16 颗', '随机归 20 颗', '随机归 25 颗'],
+    trayRestore: ['清托盘+避选色', '双避让+直归4珠', '双避让+直归8珠'],
+    hourglass: ['冻结 15–30 秒', '冻结 20–38 秒', '冻结 25–45 秒'],
 };
 
 /** `[WXG-T-1362]` 取某型道具某等级的短句（越界等级按 1 / 满阶钳制）。 */
@@ -92,12 +93,15 @@ export function drawPowerupUpgradeCard(
     pressed: boolean,
     reduceMotion: boolean,
     geo: ModalFrameGeometry = IDENTITY_GEO,
+    inventory?: PowerupInventory,
 ): void {
     const type = ALL_POWERUP_TYPES[powerupIndex];
     if (!type) return;
     const level = levels?.[type] ?? 1;
     const full = level >= POWERUP_MAX_LEVEL;
-    const cost = powerupUpgradeCost(level);
+    const cost = powerupUpgradeCost(level, type);
+    const buyPrice = powerupBuyPrice(type);
+    const stock = inventory?.[type] ?? 0;
     const dy = pressOffset(pressed, reduceMotion);
     const top = card.y + card.h;
     const cx = card.x + card.w / 2;
@@ -150,6 +154,20 @@ export function drawPowerupUpgradeCard(
         baseline: 'middle',
     });
 
+    // 库存轻标（图标左缘外侧净空，避免压入位图区）
+    builder.text(
+        iconCx - iconSize / 2 - frameLen(geo, 8),
+        iconCy,
+        `库 ${stock}/${POWERUP_INV_CAP_PER_TYPE}`,
+        {
+            fill: stock >= POWERUP_INV_CAP_PER_TYPE ? GOLD_ACCENT : WARM_CREAM_SUB,
+            font: frameFont(geo, UI_FONT.badge),
+            align: 'right',
+            baseline: 'middle',
+            shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+        },
+    );
+
     builder.text(
         frameX(geo, cx),
         frameY(geo, midBottom + midH * 0.17 + dy),
@@ -169,12 +187,12 @@ export function drawPowerupUpgradeCard(
         frameY(geo, card.y + CARD_PAD + dy),
         frameLen(geo, card.w - CARD_PAD * 2),
         frameLen(geo, CARD_BTN_H),
-        full ? '已满阶' : `升级 ${cost ?? 0} 豆`,
-        frameFont(geo, UI_FONT.label),
+        full ? `买1件 ${buyPrice}豆` : `买${buyPrice} · 升${cost ?? 0}`,
+        frameFont(geo, UI_FONT.cell),
         'confirm',
         false,
         pressed,
         reduceMotion,
-        full,
+        false,
     );
 }

@@ -18311,10 +18311,15 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1450
 
-- **状态**：🔄 规划就绪/待执行端施工（2026-12-27 · Antigravity/Neon 规划轨 · 跨域编排子包 Wave 3/3 · 强依赖 `WXG-T-1448` 与 `WXG-T-1449` · `beads-skins-powerup-dual-shop-ui`）
-- **Base Commit**：`d5026b573a24e832bbd176947d312dfab6e2129c`（执行端须基于 `WXG-T-1449` 合并后的 `HEAD` 开工）
-- **目标与范围**：将装扮馆「道具」页签升级为「库存可见 + 囤货购买（买1件）+ 永久升阶（升至 LvY）」双通道工坊台：① `meta-types.ts` / `view-data.ts` / `menu-input-view-coordinator.ts` 接入 `powerupInventory` 只读零分配投影与 `'skin-confirm-buy-powerup'` 动作；② `secondary-overlays.ts` 将 `SKIN_CONFIRM_MODE['upgrade-powerup']` 升级为 3 钮槽（`skin-confirm-cancel` / `skin-confirm-buy-powerup` / `skin-confirm-ok`），与 `confirm-page.ts` 100% 同源；③ `powerup-cards.ts` 同步 v2.38 效果短句、按型升阶价、库存轻标 `库 N/3` 与满阶 `买1件 X豆` 入口（守 `BlitLayerUI > Graphics` 不压位图）；④ `confirm-page.ts` 展示等级/效果/库存/实时余额与 3 钮自动禁用态（满仓禁用买钮、满阶禁用升钮）；⑤ `meta-action-coordinator.ts` 解除 Lv3 点卡拦截，接入买1件留窗实时刷库存 + 拒绝音/差额警告 Toast；⑥ 随迁 `powerup-upgrade-ui-and-aura-shell.test.ts`、新增 `skins-powerup-dual-shop.test.ts`（≤400L）并同步 Cocos 镜像。
-- **硬边界**：0 新增 PNG、0 新增 `src/**/*.ts`、禁触碰 `.scene`/`.prefab`/`.meta`（L1）与金样夹具、兼容门关闭及默认页签下静态金样零漂移、`secondary-overlays.ts`/`confirm-page.ts`/`powerup-cards.ts` 守 `≤ 500L`、不碰工作树既有并发脏件。
+- **状态**：✅ 完成（2026-12-27 · Antigravity/Neon 规划/盲审轨 · 二次盲审 PASS 零缺陷 · 跨域编排子包 Wave 3/3 · 正式闭合道具数值重平衡、背包经济轻循环与装扮馆双通道 3-Wave 全量交付）
+- **Base Commit**：`d5026b573a24e832bbd176947d312dfab6e2129c`（基于 `WXG-T-1449` 合并后 `a9193a001` 施工，一审返工单 `5c9aeff02`）
+- **目标与范围**：将装扮馆「道具」页签升级为「库存可见 + 囤货购买（买1件）+ 永久升阶（升至 LvY）」双通道工坊台：① `meta-types.ts` / `view-data.ts` / `menu-input-view-coordinator.ts` 接入 `powerupInventory` 只读零分配投影与 `'skin-confirm-buy-powerup'` 动作；② `secondary-overlays.ts`（482L ≤ 500L）将 `SKIN_CONFIRM_MODE['upgrade-powerup']` 升级为 3 钮槽（`skin-confirm-cancel` / `skin-confirm-buy-powerup` / `skin-confirm-ok`），与 `confirm-page.ts` 100% 同源；③ `powerup-cards.ts`（198L ≤ 500L）与 `skins-content.ts` 同步 v2.38 效果短句、按型升阶价、图标左缘库存轻标 `库 N/3` 与满阶 `买1件 X豆` 入口（守 `BlitLayerUI > Graphics` 不压位图）；④ `confirm-page.ts`（418L ≤ 500L）展示等级/效果/库存/实时余额与 3 钮自动禁用态（满仓禁用买钮、满阶禁用升钮，槽 1/2 用 `UI_FONT.cell` 防 146px 槽溢出）；⑤ `meta-action-coordinator.ts` 解除 Lv3 点卡拦截，接入买1件留窗实时刷库存 + 拒绝音/精确差额警告 Toast；⑥ 随迁 `powerup-upgrade-ui-and-aura-shell.test.ts`、新增 `skins-powerup-dual-shop.test.ts`（207L ≤ 400L）并同步 8 份 Cocos 镜像。
+- **审查与验证闭环**：
+  - 一审 FAIL（`5c9aeff02`）：2 条 P1（`T-Fix-01`：`skins-content.ts` 越过 289L/2979tok 棘轮；`T-Fix-02`：`confirm-page.ts` 3 钮槽沿用 28px `UI_FONT.label` 导致 `'买1件 150豆'`/`'升Lv3 700豆'` 超 146px 钮宽溢出）；
+  - 二审 PASS（零缺陷）：`T-Fix-01` 收紧调用排版使 `skins-content.ts` 违例清零（`check-architecture.mjs` 回归基线 23 条）；`T-Fix-02` 在写钮前复位 `UI_FONT.label` 并在 `isUpgrade` 分支切 `UI_FONT.cell`（22px）且在 `skins-powerup-dual-shop.test.ts` 补齐字体断言；
+  - 静态与编译门：`tsc --noEmit` 0 错、`check:es5spread` 439 文件 0 错、`framework:sync:check`（beads 129+295）一致、`check:links` & `check:tasks` 全绿、`check:architecture` 零本单新增违规；
+  - 定向测试：`skins-powerup-dual-shop` **3/3**、`skins-dual-tab` **9/9** 全绿；`powerup-upgrade-ui-and-aura-shell` **22/23**（场景 2–7 全绿，仅 L200 `光效托盘` 属 `WXG-T-1447` 已合入 `HEAD` 更名 `'光效'` 基线债）、`dialog-template-menu` **35/36**（case 8 属并发 WIP `DEFAULT_FREE_BEAD_STYLE_IDS` 存量债）与 `ui-golden` 并发珠面 WIP 均按 K-243 披露隔离。
+- **知识沉淀统计**：`node tools/scripts/kb-sync.mjs --task=WXG-T-1450` → 活跃条目 **269**（本次新补号 **0**）、归档条目 **0**、`nextId: 273`、写入无（工作树与产物一致）。
 - **交接三件套**：
   - `production/specs/beads-skins-powerup-dual-shop-ui/spec.md`
   - `production/specs/beads-skins-powerup-dual-shop-ui/tasks.md`
