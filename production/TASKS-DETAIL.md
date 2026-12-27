@@ -18258,10 +18258,17 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1447
 
-- **状态**：🔄 规划就绪/待执行端施工（2026-12-27 · 规划轨签发 · 轻量单域 · `beads-vfx-theme-phase1`）
+- **状态**：✅ 完成（2026-12-27 · Tasks 1–6 + 返工队列 `T-Fix-01`/`T-Fix-02` 全清 · 待真机/微信开发者工具目检 `tagline` 行距与 4 套非经典主题）
 - **Base Commit**：`d5026b573a24e832bbd176947d312dfab6e2129c`（`d5026b573`）
-- **目标与范围**：落实《千面拼豆》装扮馆光效主题（`VfxTheme`）一期可感升级（设计总案 `games/beads/design/proposals/2026-12-27-vfx-theme-system-design.md`）：① 锁定前向兼容 5 通道 `VfxTheme` 契约（`impactStyle` / `colorWaveBurst` / `trayVisual` / `flightTrail` / `audioAccent`），一期纯程序化 0 新 PNG/音频，二期零破坏性迁移；② 修正 `warm-wood-origin` 配色与默色撞色并过 S1 门禁（`S_hsv ≤ 0.12` / `CR ≥ 4.5:1` / `vfxAccent S_hsv ≤ 0.60`）；③ 实现 4 种一眼可辨的落子形态（`amber-bloom` / `sakura-petal` / `water-ripple` / `gold-glint`），热路径零分配（预分配 `polygon` 缓冲，不用不存在的 `ellipse`）；④ 打通剩余对局/结算光效链路（`drawSweep` 道具扫光、`drawTimeBonusFlies` 飞钟、烫熨 Stage 4 星屑、`drawFinaleFireworks` 结算烟花与托盘光效微亮）；⑤ 升级装扮馆光效卡片特性徽章、确认弹窗一行说明与购买/穿戴反馈，并根治「豆子不够时点击确认购买无提示」的 Toast 可见性缺陷；⑥ 新增独立测试文件 `games/beads/tests/vfx-theme-phase1-effects.test.ts`（≤400L，不堆积既有 1,613L 大测文件）并同步 Cocos 镜像。
-- **硬边界**：零新增 PNG/音频资产、禁触碰 `.scene`/`.prefab`/`.meta`（L1）、零改动 `systems-index.md §3` 冻结常量 / `VFX_THEME_PRICES_COINS` / `SAVE_VERSION` / `META_SAVE_VERSION` / `packages/framework/src/**` / `games/breakout/**` 及工作树既有未提交无关脏件（`bead-styles/*`、`skins-geometry.ts` 等，按 K-045/K-243 隔离披露）。
+- **目标与范围**：落实《千面拼豆》装扮馆光效主题（`VfxTheme`）一期可感升级（设计总案 `games/beads/design/proposals/2026-12-27-vfx-theme-system-design.md`）：① 锁定前向兼容 5 通道 `VfxTheme` 契约（`impactStyle` / `colorWaveBurst` / `trayVisual` / `flightTrail` / `audioAccent`），一期纯程序化 0 新 PNG/音频，二期零破坏性迁移；② 修正 `warm-wood-origin` 配色与默色撞色并过 S1 门禁（`S_hsv ≤ 0.12` / `CR ≥ 4.5:1` / `vfxAccent S_hsv ≤ 0.60`）；③ 实现 4 种一眼可辨的落子形态（`amber-bloom` / `sakura-petal` / `water-ripple` / `gold-glint`），热路径零分配（预分配 `polygon` 缓冲，不用不存在的 `ellipse`）；④ 打通剩余对局/结算光效链路（`drawSweep` 道具扫光、`drawTimeBonusFlies` 飞钟、烫熨 Stage 4 星屑、`drawFinaleFireworks` 结算烟花与托盘光效微亮）；⑤ 升级装扮馆光效卡片特性徽章、确认弹窗一行说明与购买/穿戴反馈，并根治「豆子不够时点击确认购买无提示」的 Toast 可见性缺陷；⑥ 新增独立测试文件 `games/beads/tests/vfx-theme-phase1-effects.test.ts`（395L ≤ 400L）并同步 Cocos 镜像。
+- **实测验收摘要（2026-12-27）**：
+  - `T-Fix-01` 体量收敛：`draw-powerup-band.ts` 509L→**497L**（≤500L）、`finale-and-confetti.ts` 518L→**499L**（≤500L，去除临时数组字面量）、`draw-tray.ts` 693L/13063tok→**679L**（≤702L/≤13043tok）、`meta-action-coordinator.ts` 687L→**675L**（≤基线 676L）；`pnpm run check:arch` 由 26 降至 **23**（3 个新增 `R-7-size-ratchet` 违例清零）。
+  - `T-Fix-02` 测试强化：`vfx-theme-phase1-effects.test.ts`（395L）去掉 `tuning.js` barrel 改为直连子文件，并强化 `reduceMotion`（查 `vfxAccent`/`vfxGlow` + `gold-stardust`）、`drawSweep` 主题色写入、`drawFinaleFireworks` 与 `classic` 同帧色值差分断言。
+  - `node tools/scripts/sync-framework-to-cocos.mjs && node tools/scripts/sync-framework-to-cocos.mjs --check`：PASS（`beads` framework 129 + game 295；`breakout` framework 129 + game 16，镜像零漂移）。
+  - `pnpm run typecheck`：PASS（`framework`/`beads`/`breakout` 全绿）；`pnpm run check:es5spread`：PASS（439 文件）。
+  - 定向 Vitest（`vfx-theme-phase1-effects`、`skins-dual-tab`、`toast-view`、`confetti`）：**4 套件 36/36 全绿**（`toast-view` 5/5、`confetti` 14/14、`vfx-theme-phase1-effects` 8/8、`skins-dual-tab` 9/9）。
+  - 既有并发脏件隔离披露（K-045/K-243，只报不修）：`vfx-theme-and-tray-skins.test.ts` 28/33（5 红全为并发 `bead-styles`/`draw-tray` 脏件）；`check:frozen-values` 仅既有 `AUDIO_CLIP_TOTAL`（§3=35 vs code=38）。
+- **硬边界**：零新增 PNG/音频资产、禁触碰 `.scene`/`.prefab`/`.meta`（L1）、零改动 `systems-index.md §3` 冻结常量 / `VFX_THEME_PRICES_COINS` / `SAVE_VERSION` / `META_SAVE_VERSION` / `packages/framework/src/**` / `games/breakout/**` 及工作树既有未提交无关脏件。
 - **交接三件套**：
   - `production/specs/beads-vfx-theme-phase1/spec.md`
   - `production/specs/beads-vfx-theme-phase1/tasks.md`

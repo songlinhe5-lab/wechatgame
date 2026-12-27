@@ -39,6 +39,7 @@ import {
 import type { RenderModelBuilder } from '@wxgame/framework';
 import { DESIGN_H, DESIGN_W } from '../../config/tuning/layout.js';
 import { COMBO_PLAQUE_INK, PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../config/wood-palette.js';
+import { DEFAULT_VFX_THEME, type VfxTheme } from '../../config/vfx-themes.js';
 import type { BeadsSnapshot } from '../../game/state.js';
 import { withAlpha } from '../palette.js';
 import {
@@ -348,11 +349,38 @@ const FINALE_RIBBON_COLORS = [
 ] as const;
 const FINALE_GOLDEN_RATIO = 0.618;
 const FINALE_GOLDEN_ANGLE_RAD = (137.5 * Math.PI) / 180;
-
+// `[WXG-T-1447]` 模块级预分配礼花/彩带主题混色池（仅切换主题时重算，热路径零分配）。
+const _finaleFireworkColorsBuf: string[] = ['', '', '', ''];
+const _finaleRibbonColorsBuf: string[] = ['', '', '', '', '', ''];
+let _cachedFinaleThemeId = '', _cachedFinaleTintRatio = -1;
+const hexCh = (s: string, i: number) => Math.round(parseInt(s.slice(i, i + 2), 16));
+const chHex = (n: number) => (n < 16 ? `0${n.toString(16)}` : n.toString(16));
+function blendHex(a: string, b: string, r: number): string {
+    const ch = (i: number) => Math.round(hexCh(a, i) + (hexCh(b, i) - hexCh(a, i)) * r);
+    return `#${chHex(ch(1))}${chHex(ch(3))}${chHex(ch(5))}`.toUpperCase();
+}
+function ensureFinaleColors(t: VfxTheme): void {
+    const r = t.finaleTintRatio;
+    if (_cachedFinaleThemeId === t.id && _cachedFinaleTintRatio === r) return;
+    _cachedFinaleThemeId = t.id; _cachedFinaleTintRatio = r;
+    for (let i = 0; i < 4; i += 1) {
+        const tint = i === 1 ? t.vfxGlow : i === 2 ? t.vfxSecondary : t.vfxAccent;
+        _finaleFireworkColorsBuf[i] = blendHex(FINALE_FIREWORK_COLORS[i]!, tint, r);
+    }
+    for (let i = 0; i < 6; i += 1) {
+        const tint = i === 1 || i === 3 ? t.vfxGlow : i === 2 || i === 5 ? t.vfxSecondary : t.vfxAccent;
+        _finaleRibbonColorsBuf[i] = blendHex(FINALE_RIBBON_COLORS[i]!, tint, r);
+    }
+}
 /** 双彩带炮 54 枚翻滚彩纸条 + 3 枚错峰两段式礼花弹（≤180 槽确定性粒子池）。 */
-export function drawFinaleFireworks(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
+export function drawFinaleFireworks(builder: RenderModelBuilder, snap: BeadsSnapshot, theme: VfxTheme = DEFAULT_VFX_THEME): void {
     const p = snap.confettiProgress;
     if (!(p > 0) || p >= 1 || snap.reduceMotion) return;
+    const useThemeColors = !theme.isClassic && theme.finaleTintRatio > 0;
+    if (useThemeColors) ensureFinaleColors(theme);
+    const fireworkColors: readonly string[] = useThemeColors ? _finaleFireworkColorsBuf : FINALE_FIREWORK_COLORS;
+    const ribbonColors: readonly string[] = useThemeColors ? _finaleRibbonColorsBuf : FINALE_RIBBON_COLORS;
+    const trailHeadHex = useThemeColors ? theme.vfxGlow : WOOD_CONTROL_INK.goldAccent;
     const pool = _finalePool;
     let slot = 0;
     for (let i = 0; i < FINALE_CONFETTI_CANNONS; i += 1) {
@@ -386,7 +414,7 @@ export function drawFinaleFireworks(builder: RenderModelBuilder, snap: BeadsSnap
         const scaleY = Math.max(0.22, Math.abs(Math.cos(u * Math.PI * 4 + frac * Math.PI * 2)));
         confettiQuad(pool[i * 4]!, pool[i * 4 + 1]!, pool[i * 4 + 2]!, _finaleQuad, 0, scaleY);
         builder.polygon(_finaleQuad, {
-            fill: withAlpha(FINALE_RIBBON_COLORS[i % FINALE_RIBBON_COLORS.length]!, al),
+            fill: withAlpha(ribbonColors[i % ribbonColors.length]!, al),
         }, 8);
     }
     for (let r = 0; r < FINALE_FIREWORK_ROCKETS; r += 1) {
@@ -406,13 +434,13 @@ export function drawFinaleFireworks(builder: RenderModelBuilder, snap: BeadsSnap
             const easePrev = 1 - (1 - tPrev) * (1 - tPrev);
             const px = startX + (cx - startX) * easePrev;
             const py = FINALE_ROCKET_LAUNCH_Y + (cy - FINALE_ROCKET_LAUNCH_Y) * easePrev;
-            builder.line(px, py, rx, ry, withAlpha(WOOD_CONTROL_INK.goldAccent, 0.9), 2.6);
+            builder.line(px, py, rx, ry, withAlpha(trailHeadHex, 0.9), 2.6);
             builder.circle(rx, ry, 5.2, { fill: withAlpha(COMBO_PLAQUE_INK.lv4Crown, 1) });
             continue;
         }
         const b = Math.min(1, (u - FINALE_ROCKET_RISE_RATIO) / FINALE_ROCKET_BURST_RATIO);
         const ease = 1 - (1 - b) * (1 - b);
-        const color = FINALE_FIREWORK_COLORS[r % FINALE_FIREWORK_COLORS.length]!;
+        const color = fireworkColors[r % fireworkColors.length]!;
         const fade = 1 - b;
         const gravity = FINALE_BURST_GRAVITY_PX * b * b;
         if (b < FINALE_FLASH_RATIO) {

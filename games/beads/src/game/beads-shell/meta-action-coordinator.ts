@@ -402,7 +402,7 @@ export class MetaActionCoordinator {
                     return true;
                 }
                 if (this._host.skinsTab === 'vfx-tray') {
-                    // `[WXG-T-1357]` 光效托盘确认：`'buy-vfx'` 失败留弹窗，成功 / `'equip'` 后穿主题并收弹窗。
+                    // `[WXG-T-1357 / WXG-T-1447]` 光效确认：失败留弹窗+Toast+拒绝音；成功/穿戴播音效并弹 Toast。
                     const theme = registeredVfxThemes()[this._viewData.skinConfirmIndex ?? -1];
                     const mode = this._viewData.skinConfirmMode;
                     if (!theme) {
@@ -413,20 +413,19 @@ export class MetaActionCoordinator {
                     }
                     const m = this.meta;
                     const useTicket = m ? m.stampDiscountTickets > 0 : false;
-                    if (mode === 'buy-vfx' && m && !m.ownsVfxTheme(theme.id) && !m.buyVfxTheme(theme.id, useTicket)) {
-                        const rawPrice = VFX_THEME_PRICES_COINS[theme.id] ?? 0;
-                        const need = discountedCosmeticPrice(rawPrice, useTicket);
-                        const short = Math.max(0, need - m.coins);
+                    const wasOwnedVfx = m ? m.ownsVfxTheme(theme.id) : false;
+                    if (mode === 'buy-vfx' && m && !wasOwnedVfx && !m.buyVfxTheme(theme.id, useTicket)) {
+                        const short = Math.max(0, discountedCosmeticPrice(VFX_THEME_PRICES_COINS[theme.id] ?? 0, useTicket) - m.coins);
                         this._playSfx(AUDIO_CLIP_DENIED);
                         this._host.showShellToast(short > 0 ? `豆子不足，还差 ${short} 豆` : '暂无法购买', 2000, 'warning');
                         return false;
                     }
+                    const newlyBoughtVfx = mode === 'buy-vfx' && !wasOwnedVfx;
+                    this._playSfx(newlyBoughtVfx ? AUDIO_CLIP_REWARD_CLAIM : AUDIO_CLIP_UI_TAP);
                     this.play.wearVfxTheme(theme.id);
-                    this._host.clearSkinConfirm();
-                    this._phase.close();
-                    this._host.emitOverlay(false);
-                    this._host.markProgressiveDirty();
-                    this._host.evaluateAndUnlockStamps();
+                    this._host.clearSkinConfirm(); this._phase.close(); this._host.emitOverlay(false);
+                    this._host.showShellToast(newlyBoughtVfx ? `已解锁并穿戴：${theme.label}` : `已切换：${theme.label}`, newlyBoughtVfx ? 2000 : 1600, newlyBoughtVfx ? 'success' : 'info');
+                    this._host.markProgressiveDirty(); this._host.evaluateAndUnlockStamps();
                     return true;
                 }
                 if (this._host.skinsTab === 'table-mat') {

@@ -719,20 +719,18 @@ describe('WXG-T-1357 S4 —— VfxTheme 染色、盘缘优先级栈与 gold-star
         const sakuraRings = strokedCirclePrefix(sakuraCmds, sakura.vfxAccent);
         expect(sakuraRings).toHaveLength(1);
         expect(alphaOf(sakuraRings[0]!.stroke!)).toBeLessThanOrEqual(0.65);
-        const sakuraSparks = filledCirclePrefix(sakuraCmds, sakura.vfxSecondary);
-        expect(sakuraSparks).toHaveLength(4);
-        for (const s of sakuraSparks) {
-            expect(alphaOf(s.fill!), 'spark α = (1-p)*0.5').toBeCloseTo(0.25, 9);
-        }
+        // [WXG-T-1447] sakura-petal 改为 4 枚旋转椭圆花瓣多边形（2 vfxAccent + 2 vfxGlow）。
+        const sakuraPetals = filledPolyPrefix(sakuraCmds, sakura.vfxAccent).concat(filledPolyPrefix(sakuraCmds, sakura.vfxGlow));
+        expect(sakuraPetals).toHaveLength(4);
         // 非 gold-stardust 不应触发窗口② 金箔星尘配色。
         expect(filledPolyPrefix(sakuraCmds, stardust.vfxAccent)).toHaveLength(0);
 
         const goldCmds = render(quietSnap({ ...impactOver, vfxThemeId: stardust.id })).commands;
         const goldRings = strokedCirclePrefix(goldCmds, stardust.vfxAccent);
         expect(goldRings).toHaveLength(1);
-        expect(alphaOf(goldRings[0]!.stroke!), 'stardust 环 α 上限 0.45').toBeLessThanOrEqual(0.45);
-        // gold-stardust 不额外喷射星屑。
-        expect(filledCirclePrefix(goldCmds, stardust.vfxSecondary)).toHaveLength(0);
+        // [WXG-T-1447] gold-glint 恢复星屑并取消 0.45 压暗上限。
+        expect(alphaOf(goldRings[0]!.stroke!)).toBeGreaterThan(0);
+        expect(filledCirclePrefix(goldCmds, stardust.vfxAccent).concat(filledCirclePrefix(goldCmds, stardust.vfxGlow)).length).toBeGreaterThan(0);
     });
 
     it('comboVfx particles / burst：星芒与灯晕随主题色染色，不出现 goldAccent 星芒', () => {
@@ -846,9 +844,9 @@ describe('WXG-T-1357 S4 —— VfxTheme 染色、盘缘优先级栈与 gold-star
         expect(filledPolyPrefix(goldCmds, stardust.vfxGlow).length).toBeGreaterThan(0);
 
         const sakuraCmds = render(quietSnap({ ...ironOver, vfxThemeId: sakura.id })).commands;
-        // 非 gold-stardust 拍 4 星屑用 palette 原色（clearRewardInk / woodSheen），不染主题色。
-        expect(filledPolyPrefix(sakuraCmds, sakura.vfxAccent)).toHaveLength(0);
-        expect(filledPolyPrefix(sakuraCmds, sakura.vfxGlow)).toHaveLength(0);
+        // [WXG-T-1447] 全部非经典主题拍 4 星屑均按主题 vfxAccent / vfxGlow 着色。
+        expect(filledPolyPrefix(sakuraCmds, sakura.vfxAccent).length).toBeGreaterThan(0);
+        expect(filledPolyPrefix(sakuraCmds, sakura.vfxGlow).length).toBeGreaterThan(0);
 
         // D1（reduceMotion）⇒ 无拍 4 星屑（stage 2）。
         const goldRm = render(quietSnap({ ...ironOver, vfxThemeId: stardust.id, reduceMotion: true })).commands;
@@ -919,7 +917,7 @@ describe('WXG-T-1357 S5 —— 装扮馆 3 页签 / 2 页 5 卡 / buy-vfx 二钮
         const texts0 = textsOf(settledFrame(r.shell));
         expect(texts0).toContain('珠面');
         expect(texts0).toContain('台面垫');
-        expect(texts0).toContain('光效托盘');
+        expect(texts0).toContain('光效');
         expect(texts0).toContain('1/2');
         expect(texts0).not.toContain('2/2');
         expect(texts0).toContain('经典原木');
@@ -955,7 +953,7 @@ describe('WXG-T-1357 S5 —— 装扮馆 3 页签 / 2 页 5 卡 / buy-vfx 二钮
         const confirmTexts = textsOf(settledFrame(r.shell));
         expect(confirmTexts).toContain('确认解锁');
         expect(confirmTexts).toContain('暖木原韵');
-        expect(confirmTexts).toContain(`确定消耗 ${price} 豆子解锁该光效托盘吗？`);
+        expect(confirmTexts).toContain(`确定消耗 ${price} 豆子解锁该光效吗？`);
         expect(confirmTexts).toContain('确认购买');
         expect(confirmTexts).not.toContain('试用1局');
         expect(confirmTexts.some((t) => t.includes('免费试用'))).toBe(false);
@@ -1012,7 +1010,7 @@ describe('WXG-T-1357 S5 —— 装扮馆 3 页签 / 2 页 5 卡 / buy-vfx 二钮
         const confirmTexts = textsOf(settledFrame(r.shell));
         expect(confirmTexts).toContain('确认穿戴');
         expect(confirmTexts).toContain('晴窗樱落');
-        expect(confirmTexts).toContain('确定切换穿戴该光效托盘吗？');
+        expect(confirmTexts).toContain('确定切换穿戴该光效吗？');
         expect(confirmTexts).not.toContain('试用1局');
         expect(r.iaa).toHaveLength(0);
 
@@ -1313,7 +1311,7 @@ describe('WXG-T-1357 S6 —— S12 良工 9 折券发券 / 三类装扮 9 折核
         expect(tapButton(rVfx.shell, 'skins', 'skins-tab-vfx')).toBe(true);
         expect(tapButton(rVfx.shell, 'skins', 'skin-tap', 1, 'buy', 'vfx-tray', 0)).toBe(true);
         const vfxTexts = textsOf(settledFrame(rVfx.shell));
-        expect(vfxTexts).toContain('确定消耗 350 豆子解锁该光效托盘吗？');
+        expect(vfxTexts).toContain('确定消耗 350 豆子解锁该光效吗？');
         expect(vfxTexts.some((t) => t.includes('9折') || t.includes('良工') || t.includes('原价'))).toBe(false);
         expect(tapButton(rVfx.shell, 'skin-confirm', 'skin-confirm-ok', undefined, 'buy-vfx', 'vfx-tray')).toBe(true);
         expect(rVfx.shell.meta!.coins).toBe(1000 - 350);

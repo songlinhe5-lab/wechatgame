@@ -12,6 +12,33 @@
  */
 export type VfxThemeId = 'classic' | 'warm-wood-origin' | 'window-sakura' | 'celadon-ripple' | 'gold-stardust';
 
+export type VfxImpactStyle =
+    | 'classic'
+    | 'amber-bloom'
+    | 'sakura-petal'
+    | 'water-ripple'
+    | 'gold-glint';
+
+export interface VfxColorWaveBurstSpec {
+    readonly maxMs: number;
+    readonly starCount: number;
+}
+
+export interface VfxTrayVisualSpec {
+    readonly outerTextureKey?: string;
+    readonly innerTextureKey?: string;
+}
+
+export interface VfxFlightTrailSpec {
+    readonly style: 'none' | 'warm-glow' | 'petal-drift' | 'water-drop' | 'gold-dust';
+    readonly maxParticles: number;
+}
+
+export interface VfxAudioAccentSpec {
+    readonly impactOverlayKey?: string;
+    readonly comboOverlayKey?: string;
+}
+
 export interface VfxTheme {
     readonly id: VfxThemeId;
     readonly label: string;
@@ -28,6 +55,16 @@ export interface VfxTheme {
     readonly ink: string;
     readonly stardustFlashOnly: boolean;
     readonly stardustFlashMaxMs: number;
+    readonly tagline: string;
+    readonly impactStyle: VfxImpactStyle;
+    readonly colorWaveBurst: VfxColorWaveBurstSpec;
+    readonly finaleTintRatio: number;
+    /** 二期预留：专属托盘纹理键（一期省略）。 */
+    readonly trayVisual?: VfxTrayVisualSpec;
+    /** 二期预留：飞行珠轻尾迹配置（一期省略）。 */
+    readonly flightTrail?: VfxFlightTrailSpec;
+    /** 二期预留：主题叠加音效键（一期省略）。 */
+    readonly audioAccent?: VfxAudioAccentSpec;
 }
 
 /** 默认档 id（存档初值 / 降级回落用，⛔ 不得另写字面量）。 */
@@ -40,6 +77,8 @@ export const VFX_THEME_MAX_ACCENT_SATURATION = 0.6;
 export const VFX_THEME_MIN_INK_CONTRAST = 4.5;
 /** `gold-stardust` 专属星尘最长闪耀窗（ms）；`> 300` 立即 0 命令。 */
 export const GOLD_STARDUST_FLASH_MAX_MS = 300;
+
+const NO_COLOR_WAVE_BURST: VfxColorWaveBurstSpec = Object.freeze({ maxMs: 0, starCount: 0 });
 
 const CLASSIC_VFX_THEME: VfxTheme = Object.freeze({
     id: 'classic',
@@ -56,23 +95,31 @@ const CLASSIC_VFX_THEME: VfxTheme = Object.freeze({
     ink: '#452408',
     stardustFlashOnly: false,
     stardustFlashMaxMs: 0,
+    tagline: '经典木纹底槽与原版光效',
+    impactStyle: 'classic',
+    colorWaveBurst: NO_COLOR_WAVE_BURST,
+    finaleTintRatio: 0,
 });
 
 const WARM_WOOD_ORIGIN_VFX_THEME: VfxTheme = Object.freeze({
     id: 'warm-wood-origin',
     label: '暖木原韵',
     isClassic: false,
-    trayOuterFrame: '#9C612B',
-    trayOuterBorder: '#6B3E17',
-    trayOuterHighlight: '#C88A4B',
-    trayInnerWell: '#F1E8D8',
-    traySlotRing: '#452408',
-    vfxAccent: '#E6C06A',
-    vfxGlow: '#F0D58C',
-    vfxSecondary: '#D9A75A',
-    ink: '#452408',
+    trayOuterFrame: '#A85A34',
+    trayOuterBorder: '#6E341A',
+    trayOuterHighlight: '#D68E64',
+    trayInnerWell: '#F4EAE1',
+    traySlotRing: '#522714',
+    vfxAccent: '#E8A068',
+    vfxGlow: '#F5C49B',
+    vfxSecondary: '#DB9560',
+    ink: '#4E2312',
     stardustFlashOnly: false,
     stardustFlashMaxMs: 0,
+    tagline: '琥珀底槽 · 暖金双晕落子与琥珀礼花',
+    impactStyle: 'amber-bloom',
+    colorWaveBurst: NO_COLOR_WAVE_BURST,
+    finaleTintRatio: 0.55,
 });
 
 const WINDOW_SAKURA_VFX_THEME: VfxTheme = Object.freeze({
@@ -90,6 +137,10 @@ const WINDOW_SAKURA_VFX_THEME: VfxTheme = Object.freeze({
     ink: '#4A2B26',
     stardustFlashOnly: false,
     stardustFlashMaxMs: 0,
+    tagline: '樱木底槽 · 落子樱瓣飘散与樱粉礼花',
+    impactStyle: 'sakura-petal',
+    colorWaveBurst: NO_COLOR_WAVE_BURST,
+    finaleTintRatio: 0.65,
 });
 
 const CELADON_RIPPLE_VFX_THEME: VfxTheme = Object.freeze({
@@ -107,6 +158,10 @@ const CELADON_RIPPLE_VFX_THEME: VfxTheme = Object.freeze({
     ink: '#243D38',
     stardustFlashOnly: false,
     stardustFlashMaxMs: 0,
+    tagline: '青瓷底槽 · 落子双圈涟漪与碧波扫光',
+    impactStyle: 'water-ripple',
+    colorWaveBurst: NO_COLOR_WAVE_BURST,
+    finaleTintRatio: 0.65,
 });
 
 const GOLD_STARDUST_VFX_THEME: VfxTheme = Object.freeze({
@@ -124,6 +179,10 @@ const GOLD_STARDUST_VFX_THEME: VfxTheme = Object.freeze({
     ink: '#3D280C',
     stardustFlashOnly: true,
     stardustFlashMaxMs: GOLD_STARDUST_FLASH_MAX_MS,
+    tagline: '鎏金底槽 · 四角星芒落子与齐备星尘',
+    impactStyle: 'gold-glint',
+    colorWaveBurst: Object.freeze({ maxMs: GOLD_STARDUST_FLASH_MAX_MS, starCount: 6 }),
+    finaleTintRatio: 0.7,
 });
 
 /** 注册序即池序（序 = `[classic, warm-wood-origin, window-sakura, celadon-ripple, gold-stardust]`）。 */

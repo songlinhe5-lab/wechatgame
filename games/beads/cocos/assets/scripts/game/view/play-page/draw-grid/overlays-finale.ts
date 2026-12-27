@@ -12,7 +12,7 @@ import { SWEEP_WIDTHS } from '../../../config/tuning/motion-solver';
 import { CONFETTI_GOLDEN_ANGLE, CONFETTI_W } from '../../../config/tuning/motion-hint';
 import { IMPACT_SPARK_BIG_COUNT, IMPACT_SPARK_MED_COUNT } from '../../../config/tuning/motion-flight';
 import { WOOD_CONTROL_INK } from '../../../config/wood-palette';
-import { GOLD_STARDUST_FLASH_MAX_MS, type VfxTheme } from '../../../config/vfx-themes';
+import { type VfxTheme } from '../../../config/vfx-themes';
 import type { BeadsSnapshot } from '../../../game/state';
 import { drawDebugCellOutline } from '../../bead-render';
 import { VFX_WARM_WHITE, endpointOf, withAlpha, type BeadInks, type BeadsPalette } from '../../palette';
@@ -22,12 +22,28 @@ import { comboBoardRect, comboBoardRectInto, ironBandOut, ironBandQuad } from '.
 import type { GridFrameCtx } from './base-helpers';
 
 const ironStarPts: number[] = new Array(16).fill(0);
-// `[WXG-T-1357 · spec §2.6]` `gold-stardust` 金箔星尘 6 枚四角星顶点 scratch（模块级复用零分配）。
+// `[WXG-T-1357 · spec §2.6]` 单色齐备星尘顶点 scratch（模块级复用零分配）。
 const goldStardustStarPts: number[] = new Array(16).fill(0);
-const GOLD_STARDUST_SPARK_COUNT = 6;
+// `[WXG-T-1447]` 非经典落子冲击花瓣（8 顶点椭圆 polygon）与四角星芒顶点 scratch（模块级复用零分配）。
+const impactPetalPts: number[] = new Array(16).fill(0);
+const impactStarPts: number[] = new Array(16).fill(0);
+const IMPACT_PETAL_VERTS = 8;
 
 // `[WXG-T-1285 · spec §3.5]` J1-1 冲击环包络 scratch（模块级复用，⛔ 不进 drawGrid 每帧新建）。
 const impactRingScratch: ImpactRingState = { radiusRatio: 0, alpha: 0 };
+
+function petalPointsInto(out: number[], cx: number, cy: number, rx: number, ry: number, rotRad: number): void {
+    const cs = Math.cos(rotRad);
+    const sn = Math.sin(rotRad);
+    const step = (Math.PI * 2) / IMPACT_PETAL_VERTS;
+    for (let i = 0; i < IMPACT_PETAL_VERTS; i++) {
+        const a = i * step;
+        const lx = Math.cos(a) * rx;
+        const ly = Math.sin(a) * ry;
+        out[i * 2] = cx + lx * cs - ly * sn;
+        out[i * 2 + 1] = cy + lx * sn + ly * cs;
+    }
+}
 
 /** 格循环后收尾叠层（原宿主 L1255–1427）：M4 四拍烫熨 → DEBUG 轮廓 → 冲击特效 → 金星芒。 */
 export function drawGridOverlaysFinale(
@@ -158,8 +174,8 @@ export function drawGridOverlaysFinale(
                 4,
                 k * CONFETTI_GOLDEN_ANGLE,
             );
-            // `[WXG-T-1357 · spec §2.6]` `gold-stardust` 专属窗口①：拍 4 星屑改主题色染色（经典/其余套原色）。
-            const starInk = theme.stardustFlashOnly
+            // `[WXG-T-1447]` 烫熨拍 4 星屑开放给全部非经典主题（经典走原色零漂移）。
+            const starInk = !theme.isClassic
                 ? (k % 2 === 0 ? theme.vfxAccent : theme.vfxGlow)
                 : (k % 2 === 0 ? palette.clearRewardInk : palette.woodSheen);
             builder.polygon(ironStarPts, { fill: withAlpha(starInk, sparkleA) }, 16);
@@ -180,12 +196,13 @@ export function drawGridOverlaysFinale(
         }
     }
     // `[WXG-T-1285 · spec §3.5]` J1-1/J1-2 冲击环与黄金角微星屑（格循环外 O(池) 一次）：
-    // `impactCount <= 0 || reduceMotion` 早退 ⇒ 静态默认帧零新增图元（封箱零漂移红线）。
+    // `impactCount <= 0` 早退 ⇒ 静态默认帧零新增图元（封箱零漂移红线）。
     drawImpactEffects(builder, snap, inks, impactRingGold, theme);
-    // `[WXG-T-1357 · spec §2.6]` `gold-stardust` 专属窗口②：单色齐备光带前 `GOLD_STARDUST_FLASH_MAX_MS`（300ms）
-    // 绕盘面中心散出 6 枚确定性黄金角菱形星芒（单峰 `sin(πu)` 零往复）；`>300ms` / D1 立即 0 命令。
-    if (theme.stardustFlashOnly && !snap.reduceMotion && cwT > 0 && cwT <= GOLD_STARDUST_FLASH_MAX_MS) {
-        const flashA = Math.sin(Math.PI * (cwT / GOLD_STARDUST_FLASH_MAX_MS));
+    // `[WXG-T-1447]` 单色齐备光带爆发改读 `theme.colorWaveBurst`（`> maxMs` / `maxMs === 0` / D1 立即 0 命令）。
+    const burstMaxMs = theme.colorWaveBurst.maxMs;
+    const burstStars = theme.colorWaveBurst.starCount;
+    if (burstMaxMs > 0 && burstStars > 0 && !snap.reduceMotion && cwT > 0 && cwT <= burstMaxMs) {
+        const flashA = Math.sin(Math.PI * (cwT / burstMaxMs));
         if (flashA > 0.005) {
             comboBoardRectInto(snap, comboBoardRect);
             const bcx = (comboBoardRect[0]! + comboBoardRect[2]!) / 2;
@@ -193,7 +210,7 @@ export function drawGridOverlaysFinale(
             const reachX = (comboBoardRect[2]! - comboBoardRect[0]!) * 0.42;
             const reachY = (comboBoardRect[3]! - comboBoardRect[1]!) * 0.42;
             const starR = Math.max(4, snap.gridCell * 0.34);
-            for (let k = 0; k < GOLD_STARDUST_SPARK_COUNT; k++) {
+            for (let k = 0; k < burstStars; k++) {
                 const ang = (k * CONFETTI_GOLDEN_ANGLE * Math.PI) / 180;
                 starPointsInto(
                     goldStardustStarPts,
@@ -214,14 +231,11 @@ export function drawGridOverlaysFinale(
 }
 
 /**
- * `[WXG-T-1285 · spec §3.5]` 冲击特效绘制（`drawGrid` 末尾调用）：
- *  · 每条活跃槽 1 枚扩散圆环（`impactRingEnvelope`：半径单调外扩、α 单调衰减，零往复）；
- *    `ringGoldTint`（pearl 材质）走 `WOOD_CONTROL_INK.goldAccent`，其余走珠色 `lit` 端点
- *    （⛔ 零裸 hex，全部复用既有色源）；
- *  · `tier >= 1` 按黄金角 `idx × CONFETTI_GOLDEN_ANGLE × π/180 + p × 0.4` 确定性散出
- *    `IMPACT_SPARK_MED_COUNT (4)` / `IMPACT_SPARK_BIG_COUNT (6)` 枚外散淡出微星屑
- *    （零 RNG、零数组分配；α 随 progress 单调衰减到 0）。
- *  · 空槽（`row < 0`）与越界进度（`p <= 0 || p >= 1`）跳过 ⇒ 无效槽零图元。
+ * `[WXG-T-1285 · spec §3.5 / WXG-T-1447]` 冲击特效绘制（`drawGrid` 末尾调用）：
+ *  · `classic`（`theme.isClassic`）100% 走既有圆环 + 微星屑分支（S2 零漂移）。
+ *  · 非经典按 `theme.impactStyle` 差异化绘制（`amber-bloom` / `sakura-petal` / `water-ripple` / `gold-glint`），
+ *    全部复用模块级预分配 `polygon` 缓冲（零 RNG、零热路径分配）。
+ *  · `reduceMotion === true` 时经典立即早退；非经典仅保留柔和单环（无旋转/散射多边形与星屑）。
  */
 function drawImpactEffects(
     builder: RenderModelBuilder,
@@ -230,45 +244,161 @@ function drawImpactEffects(
     ringGoldTint: boolean,
     theme: VfxTheme,
 ): void {
-    if (snap.impactCount <= 0 || snap.reduceMotion) return;
-    // `[WXG-T-1357 · spec §2.6]` 经典态 100% 原路径；非默认主题染色（`gold-stardust` α 上限 0.45，其余 ≤ 0.65）。
-    const ringAlphaCap = theme.stardustFlashOnly ? 0.45 : 0.65;
+    if (snap.impactCount <= 0) return;
+    if (theme.isClassic) {
+        if (snap.reduceMotion) return;
+        for (let k = 0; k < snap.impactRows.length; k++) {
+            const p = snap.impactProgress[k]!;
+            if (p <= 0 || p >= 1) continue;
+            const row = snap.impactRows[k]!;
+            const col = snap.impactCols[k]!;
+            if (row < 0 || col < 0) continue;
+            const cx = snap.gridLeft + snap.gridCell / 2 + snap.gridPitch * col;
+            const cy = snap.gridTop - snap.gridCell / 2 - snap.gridPitch * row;
+            impactRingEnvelope(p, false, impactRingScratch);
+            const ringR = snap.gridCell * impactRingScratch.radiusRatio;
+            const colorIdx = snap.impactColors[k]!;
+            if (ringR > 0.5) {
+                const ringInk = ringGoldTint ? WOOD_CONTROL_INK.goldAccent : endpointOf(inks, colorIdx).lit;
+                builder.circle(cx, cy, ringR, {
+                    stroke: withAlpha(ringInk, impactRingScratch.alpha),
+                    lineWidth: 2,
+                });
+            }
+            const tier = snap.impactTiers[k]!;
+            if (tier >= 1) {
+                const sparkCount = tier >= 2 ? IMPACT_SPARK_BIG_COUNT : IMPACT_SPARK_MED_COUNT;
+                const sparkInk = endpointOf(inks, colorIdx).lit;
+                for (let s = 0; s < sparkCount; s++) {
+                    const ang = (s * CONFETTI_GOLDEN_ANGLE * Math.PI) / 180 + p * 0.4;
+                    const dist = snap.gridCell * (0.55 + 0.45 * p);
+                    builder.circle(
+                        cx + Math.cos(ang) * dist,
+                        cy + Math.sin(ang) * dist,
+                        snap.gridCell * 0.07,
+                        { fill: withAlpha(sparkInk, (1 - p) * 0.5) },
+                    );
+                }
+            }
+        }
+        return;
+    }
+    const rm = snap.reduceMotion;
+    const style = theme.impactStyle;
+    const cell = snap.gridCell;
+    const primaryInk = ringGoldTint ? theme.vfxGlow : theme.vfxAccent;
     for (let k = 0; k < snap.impactRows.length; k++) {
         const p = snap.impactProgress[k]!;
         if (p <= 0 || p >= 1) continue;
         const row = snap.impactRows[k]!;
         const col = snap.impactCols[k]!;
         if (row < 0 || col < 0) continue;
-        const cx = snap.gridLeft + snap.gridCell / 2 + snap.gridPitch * col;
-        const cy = snap.gridTop - snap.gridCell / 2 - snap.gridPitch * row;
+        const cx = snap.gridLeft + cell / 2 + snap.gridPitch * col;
+        const cy = snap.gridTop - cell / 2 - snap.gridPitch * row;
         impactRingEnvelope(p, false, impactRingScratch);
-        const ringR = snap.gridCell * impactRingScratch.radiusRatio;
-        const colorIdx = snap.impactColors[k]!;
-        if (ringR > 0.5) {
-            const ringInk = theme.isClassic
-                ? (ringGoldTint ? WOOD_CONTROL_INK.goldAccent : endpointOf(inks, colorIdx).lit)
-                : (ringGoldTint ? theme.vfxGlow : theme.vfxAccent);
-            const ringA = theme.isClassic
-                ? impactRingScratch.alpha
-                : Math.min(impactRingScratch.alpha, ringAlphaCap);
-            builder.circle(cx, cy, ringR, {
-                stroke: withAlpha(ringInk, ringA),
-                lineWidth: 2,
-            });
+        const ringR = cell * impactRingScratch.radiusRatio;
+        const fade = 1 - p;
+        if (rm) {
+            if (ringR > 0.5) {
+                builder.circle(cx, cy, ringR, {
+                    stroke: withAlpha(primaryInk, Math.min(impactRingScratch.alpha, 0.45)),
+                    lineWidth: 1.8,
+                });
+            }
+            continue;
         }
-        const tier = snap.impactTiers[k]!;
-        // `gold-stardust` 不额外喷射星屑（保持 ≤300ms 专属星尘克制语汇）。
-        if (tier >= 1 && !theme.stardustFlashOnly) {
-            const sparkCount = tier >= 2 ? IMPACT_SPARK_BIG_COUNT : IMPACT_SPARK_MED_COUNT;
-            const sparkInk = theme.isClassic ? endpointOf(inks, colorIdx).lit : theme.vfxSecondary;
-            for (let s = 0; s < sparkCount; s++) {
-                const ang = (s * CONFETTI_GOLDEN_ANGLE * Math.PI) / 180 + p * 0.4;
-                const dist = snap.gridCell * (0.55 + 0.45 * p);
+        const ringA = Math.min(impactRingScratch.alpha, 0.65);
+        if (style === 'amber-bloom') {
+            if (ringR > 0.5) {
+                builder.circle(cx, cy, ringR, {
+                    stroke: withAlpha(primaryInk, ringA),
+                    lineWidth: 2.6,
+                });
+                builder.circle(cx, cy, ringR * 0.72, {
+                    stroke: withAlpha(theme.vfxGlow, ringA * 0.75),
+                    lineWidth: 2,
+                });
+            }
+            for (let s = 0; s < 4; s++) {
+                const ang = (s * CONFETTI_GOLDEN_ANGLE * Math.PI) / 180 + p * 0.35;
+                const dist = cell * (0.52 + 0.48 * p);
                 builder.circle(
                     cx + Math.cos(ang) * dist,
                     cy + Math.sin(ang) * dist,
-                    snap.gridCell * 0.07,
-                    { fill: withAlpha(sparkInk, (1 - p) * 0.5) },
+                    cell * 0.08,
+                    { fill: withAlpha(s % 2 === 0 ? theme.vfxSecondary : theme.vfxGlow, fade * 0.6) },
+                );
+            }
+        } else if (style === 'sakura-petal') {
+            if (ringR > 0.5) {
+                builder.circle(cx, cy, ringR, {
+                    stroke: withAlpha(primaryInk, ringA * 0.85),
+                    lineWidth: 1.8,
+                });
+            }
+            const petalRx = cell * 0.16;
+            const petalRy = cell * 0.085;
+            for (let s = 0; s < 4; s++) {
+                const ang = (s * CONFETTI_GOLDEN_ANGLE * Math.PI) / 180 + p * 0.5;
+                const dist = cell * (0.45 + 0.65 * p);
+                petalPointsInto(
+                    impactPetalPts,
+                    cx + Math.cos(ang) * dist,
+                    cy + Math.sin(ang) * dist,
+                    petalRx,
+                    petalRy,
+                    ang + p * Math.PI * 0.9,
+                );
+                builder.polygon(
+                    impactPetalPts,
+                    { fill: withAlpha(s % 2 === 0 ? theme.vfxAccent : theme.vfxGlow, fade * 0.8) },
+                    16,
+                );
+            }
+        } else if (style === 'water-ripple') {
+            const innerP = Math.max(0, p - 0.18) / 0.82;
+            const outerR = cell * (0.45 + 0.72 * p);
+            builder.circle(cx, cy, outerR, {
+                stroke: withAlpha(primaryInk, fade * 0.65),
+                lineWidth: 1.6,
+            });
+            if (innerP > 0) {
+                const innerR = cell * (0.3 + 0.55 * innerP);
+                builder.circle(cx, cy, innerR, {
+                    stroke: withAlpha(theme.vfxGlow, (1 - innerP) * 0.55),
+                    lineWidth: 2.8,
+                });
+            }
+            for (let s = 0; s < 3; s++) {
+                const ang = (s * CONFETTI_GOLDEN_ANGLE * Math.PI) / 180 + 0.3;
+                const dist = cell * (0.5 + 0.42 * p);
+                builder.circle(
+                    cx + Math.cos(ang) * dist,
+                    cy + Math.sin(ang) * dist,
+                    cell * 0.065,
+                    { fill: withAlpha(theme.vfxGlow, fade * 0.65) },
+                );
+            }
+        } else if (style === 'gold-glint') {
+            if (ringR > 0.5) {
+                builder.circle(cx, cy, ringR, {
+                    stroke: withAlpha(primaryInk, ringA),
+                    lineWidth: 2.4,
+                });
+            }
+            const starR = cell * (0.24 + 0.16 * Math.sin(Math.PI * p));
+            starPointsInto(impactStarPts, cx, cy, starR, 4, p * 90 + 45);
+            builder.polygon(impactStarPts, { fill: withAlpha(theme.vfxGlow, fade * 0.85) }, 16);
+            const tier = snap.impactTiers[k]!;
+            const sparkCount = tier >= 2 ? IMPACT_SPARK_BIG_COUNT : IMPACT_SPARK_MED_COUNT;
+            for (let s = 0; s < sparkCount; s++) {
+                const ang = (s * CONFETTI_GOLDEN_ANGLE * Math.PI) / 180 + p * 0.45;
+                const dist = cell * (0.55 + 0.5 * p);
+                builder.circle(
+                    cx + Math.cos(ang) * dist,
+                    cy + Math.sin(ang) * dist,
+                    cell * 0.075,
+                    { fill: withAlpha(s % 2 === 0 ? theme.vfxAccent : theme.vfxGlow, fade * 0.65) },
                 );
             }
         }

@@ -210,14 +210,14 @@ function drawSkinConfirmContentLeg(
             frameLen(geo, SKIN_CONFIRM_GEO.beadSize), frameLen(geo, SKIN_CONFIRM_GEO.beadGap), styleId);
     }
 
-    // 豆面 / 台面垫 / 光效托盘名称 + 确认提示文案
-    const unlockWord = vfxTheme !== null ? '该光效托盘' : matSkin !== null ? '该台面垫' : '该豆面';
+    // 豆面 / 台面垫 / 光效名称 + 确认提示文案
+    const unlockWord = vfxTheme !== null ? '该光效' : matSkin !== null ? '该台面垫' : '该豆面';
     const prompt = isBuy && price !== undefined
         ? (discountEligible
             ? `原价 ${price} → 9折实付 ${net} 豆`
             : `确定消耗 ${price} 豆子解锁${unlockWord}吗？`)
         : vfxTheme !== null
-            ? '确定切换穿戴该光效托盘吗？'
+            ? '确定切换穿戴该光效吗？'
             : matSkin !== null
                 ? '确定切换穿戴该台面垫吗？'
                 : '确定切换穿戴该豆面吗？';
@@ -225,6 +225,12 @@ function drawSkinConfirmContentLeg(
         fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.body), align: 'center', baseline: 'middle',
         shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
     });
+    if (vfxTheme !== null) {
+        builder.text(cx, content.y + h * 0.30, vfxTheme.tagline, {
+            fill: GOLD_ACCENT, font: frameFont(geo, UI_FONT.cell), align: 'center', baseline: 'middle',
+            shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+        });
+    }
     builder.text(cx, promptY, prompt, {
         fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.label), align: 'center', baseline: 'middle',
         shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },

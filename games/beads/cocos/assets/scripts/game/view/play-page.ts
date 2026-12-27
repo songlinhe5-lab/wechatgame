@@ -144,14 +144,17 @@ export function drawPlayPage(
     if (!hudOff) {
         // [WXG-T-1189] 禅意局隐藏道具带（Q2=A：禁用 + 不画，防误触额度/豆）。
         if (!replayMode && (dbg & DBG_HIDE_CARDS) === 0 && snap.mode !== 'zen') drawPowerupBand(builder, snap, palette);
-        drawSweep(builder, snap); // G3 道具生效扫光（§1.6.3）：叠在珠面上、面板与 HUD 之下
         if (theme.isClassic) {
+            drawSweep(builder, snap); // G3 道具生效扫光（§1.6.3）：叠在珠面上、面板与 HUD 之下
             drawComboVfx(builder, snap);
+            drawTimeBonusFlies(builder, snap);
+            if (!replayMode && snap.confettiProgress > 0) drawFinaleFireworks(builder, snap);
         } else {
+            drawSweep(builder, snap, theme);
             drawComboVfx(builder, snap, theme);
+            drawTimeBonusFlies(builder, snap, theme);
+            if (!replayMode && snap.confettiProgress > 0) drawFinaleFireworks(builder, snap, theme);
         }
-        drawTimeBonusFlies(builder, snap);
-        if (!replayMode && snap.confettiProgress > 0) drawFinaleFireworks(builder, snap);
         if (!replayMode && (dbg & DBG_HIDE_TOPBAR) === 0) {
             drawHud(builder, snap, palette); // `[WXG-T-1086]` 常驻 UI 恒在最上层（压在盘面珠 / 特效之上）
         }

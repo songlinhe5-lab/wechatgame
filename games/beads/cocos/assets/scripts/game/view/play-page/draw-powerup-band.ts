@@ -9,6 +9,7 @@ import { ALL_POWERUP_TILE_TEXTURES, ALL_POWERUP_TYPES, CONFETTI_GOLDEN_ANGLE, HO
 import type { BeadsSnapshot } from '../../game/state';
 import { DIALOG_CONTENT_TEXTURES } from '../../config/tuning/dialog';
 import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../config/wood-palette';
+import { DEFAULT_VFX_THEME, type VfxTheme } from '../../config/vfx-themes';
 import { ALL_POWERUP_LABELS } from '../../systems/powerups';
 import { drawStateRing } from '../bead-render';
 import { menuBitmapReady } from '../meta-widgets';
@@ -57,25 +58,26 @@ const POWERUP_ICON_BLIT_SIZE = 68;
  * `SWEEP_Y_MAX = HUD_BAND.yMin` 已从**几何上**排除 HUD 带（用户裁定的「玩法全屏」）。
  * D1（`reduceMotion`）= **整条关停**：纯包装层、零信息量（§1.6.3）。
  */
-export function drawSweep(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
+export function drawSweep(builder: RenderModelBuilder, snap: BeadsSnapshot, theme: VfxTheme = DEFAULT_VFX_THEME): void {
     // `[WXG-T-1290 · spec §3.4]` Q3 = A：三道具专属演出按 `powerupFxKind` 分流；
     // 空串 ⇒ 维持原 3 层白扫（`scene-vfx.test.ts` 端到端 `sweepProgress` 断言零改动）。
     const kind = snap.powerupFxKind;
     if (kind !== '') {
         const p = snap.powerupFxProgress;
         if (p <= 0 || p >= 1) return; // 未起播 / 已到点 ⇒ 零图元
-        if (kind === 'windowRestore') drawIronPowerupFx(builder, snap, p);
-        else if (kind === 'randomRestore') drawSievePowerupFx(builder, snap, p);
-        else drawBrushPowerupFx(builder, snap, p);
+        if (kind === 'windowRestore') drawIronPowerupFx(builder, snap, p, theme);
+        else if (kind === 'randomRestore') drawSievePowerupFx(builder, snap, p, theme);
+        else drawBrushPowerupFx(builder, snap, p, theme);
         return;
     }
     if (snap.sweepProgress <= 0 || snap.reduceMotion) return;
     const cx = sweepCenterX(snap.sweepProgress);
+    const sweepHex = theme.isClassic ? BEAD_HIGHLIGHT_HEX : theme.vfxGlow;
     // 反序绘制：i = 2 广（α0.06）→ 1 中（0.10）→ 0 核心（0.14）⇒ 后画的更亮。
     // 复用模块级 `sweepQuadScratch` / `sweepPaint`（`polygon()` 建令即拷贝顶点 + `_paint` 拷贝字段）。
     for (let i = SWEEP_LAYER_COUNT - 1; i >= 0; i--) {
         sweepQuad(i, cx, sweepQuadScratch, snap.hudDy);
-        sweepPaint.fill = withAlpha(BEAD_HIGHLIGHT_HEX, SWEEP_ALPHAS[i]!);
+        sweepPaint.fill = withAlpha(sweepHex, SWEEP_ALPHAS[i]!);
         builder.polygon(sweepQuadScratch, sweepPaint, 8);
     }
 }
@@ -86,11 +88,14 @@ export function drawSweep(builder: RenderModelBuilder, snap: BeadsSnapshot): voi
  * 确定性蒸汽微粒上飘。`reduceMotion` ⇒ 静态 1.00× 暖金柔框（包络内已置 0 热波/蒸汽）。
  * 全复用模块级 scratch（`ironFxScratch` / `cfxRect` / `cfxWave` / `cfxWaveClip`）；零裸 hex（`WOOD_CONTROL_INK`）。
  */
-function drawIronPowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p: number): void {
+function drawIronPowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p: number, theme: VfxTheme): void {
     const rows = snap.powerupIronRows;
     const cols = snap.powerupIronCols;
     if (rows <= 0 || cols <= 0 || snap.powerupIronRow < 0 || snap.powerupIronCol < 0) return;
     ironPowerupEnvelopeInto(p, snap.reduceMotion, ironFxScratch);
+    const accentHex = theme.isClassic ? WOOD_CONTROL_INK.goldAccent : theme.vfxAccent;
+    const fillHex = theme.isClassic ? WOOD_CONTROL_INK.amberTabTop : theme.vfxGlow;
+    const waveHex = theme.isClassic ? WOOD_CONTROL_INK.amberTabBorder : theme.vfxSecondary;
     const cell = snap.gridCell;
     // y-up 窗口矩形（格心 ± 半格；row 小 = 上方 = y 大）。
     const cx0 = boardCenterX(snap, snap.powerupIronCol) - cell / 2;
@@ -105,10 +110,8 @@ function drawIronPowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p: 
     const sh = h * ironFxScratch.pressScale;
     // 压框 + 暖光底（`rect` y = 下缘）。`frameAlpha` 走描边、`fillAlpha ≤ 0.16` 走内衬。
     builder.rect(mcx - sw / 2, mcy - sh / 2, sw, sh, {
-        fill: withAlpha(WOOD_CONTROL_INK.amberTabTop, ironFxScratch.fillAlpha),
-        stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, ironFxScratch.frameAlpha),
-        lineWidth: 3,
-        radius: Math.round(cell * 0.28),
+        fill: withAlpha(fillHex, ironFxScratch.fillAlpha), stroke: withAlpha(accentHex, ironFxScratch.frameAlpha),
+        lineWidth: 3, radius: Math.round(cell * 0.28),
     });
     // 框内 45° 热波（`u = x − y` 半平面双裁 ∩ 矩形），仅在压合后窗（`waveAlpha > 0`）。
     const wa = ironFxScratch.waveAlpha;
@@ -122,7 +125,7 @@ function drawIronPowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p: 
         const n1 = clipXmY(r, 4, cfxWave, uc, true);
         const n2 = clipXmY(cfxWave, n1, cfxWaveClip, uc + bandW, false);
         if (n2 > 2) {
-            builder.polygon(cfxWaveClip, { fill: withAlpha(WOOD_CONTROL_INK.amberTabBorder, wa) }, n2 * 2);
+            builder.polygon(cfxWaveClip, { fill: withAlpha(waveHex, wa) }, n2 * 2);
         }
     }
     // 蒸汽：`STEAM_COUNT` 枚暖乳微粒自窗心一带等距上飘，α 单峰 `sin(π·sp)` 0 往复。
@@ -144,22 +147,17 @@ function drawIronPowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p: 
  * + Phase B 落座窗 `SPARKLE_COUNT` 枚黄金角确定性微星屑。`reduceMotion` ⇒ 纯静态柔环（无星屑）。
  * 格内微晃 / 高拱跳落经 `drawGrid` 的 `draft.liftX` / `draft.lift` 通道叠加（见该函数）。
  */
-function drawSievePowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p: number): void {
+function drawSievePowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p: number, theme: VfxTheme): void {
     const rm = snap.reduceMotion;
     const env = rm ? 1 : Math.sin(Math.PI * (p < 0 ? 0 : p > 1 ? 1 : p));
     if (env <= 0.005) return;
     const n = snap.solverCellCount;
     if (n <= 0) return;
+    const accentHex = theme.isClassic ? WOOD_CONTROL_INK.goldAccent : theme.vfxAccent;
+    const sparkHex = theme.isClassic ? WOOD_CONTROL_INK.amberTabBorder : theme.vfxGlow;
     for (let k = 0; k < n; k++) {
-        drawStateRing(
-            builder,
-            boardCenterX(snap, snap.solverCellCols[k]!),
-            boardCenterY(snap, snap.solverCellRows[k]!),
-            ringFitSize(snap.gridCell * 1.06, POWERUP_FX_RING_LINEWIDTH, snap.gridPitch),
-            WOOD_CONTROL_INK.goldAccent,
-            env,
-            POWERUP_FX_RING_LINEWIDTH,
-        );
+        drawStateRing(builder, boardCenterX(snap, snap.solverCellCols[k]!), boardCenterY(snap, snap.solverCellRows[k]!),
+            ringFitSize(snap.gridCell * 1.06, POWERUP_FX_RING_LINEWIDTH, snap.gridPitch), accentHex, env, POWERUP_FX_RING_LINEWIDTH);
     }
     if (rm) return;
     const sparkle = Math.sin(Math.PI * (p < 0 ? 0 : p > 1 ? 1 : p));
@@ -170,7 +168,7 @@ function drawSievePowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p:
         const by = boardCenterY(snap, snap.solverCellRows[k]!);
         const ang = (i * CONFETTI_GOLDEN_ANGLE * Math.PI) / 180;
         starPointsInto(cfxStar, bx + Math.cos(ang) * rr, by + Math.sin(ang) * rr, snap.gridCell * 0.16, 4, i * CONFETTI_GOLDEN_ANGLE);
-        builder.polygon(cfxStar, { fill: withAlpha(WOOD_CONTROL_INK.amberTabBorder, 0.7 * sparkle) }, 16);
+        builder.polygon(cfxStar, { fill: withAlpha(sparkHex, 0.7 * sparkle) }, 16);
     }
 }
 
@@ -179,18 +177,18 @@ function drawSievePowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p:
  * 盘面 `(powerupBrushToRow, powerupBrushToCol)` 格心的 `STRANDS` 束暖金流线弧段 + `MOTE_COUNT`
  * 枚随行微粒。`reduceMotion` ⇒ 目标簇一瞬静态柔金环。全复用 `brushPtScratch`（`brushStreamlinePointInto` 写点）。
  */
-function drawBrushPowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p: number): void {
-    const from = snap.powerupBrushFromSlot;
-    const toRow = snap.powerupBrushToRow;
-    const toCol = snap.powerupBrushToCol;
+function drawBrushPowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p: number, theme: VfxTheme): void {
+    const from = snap.powerupBrushFromSlot, toRow = snap.powerupBrushToRow, toCol = snap.powerupBrushToCol;
     if (from < 0 || toRow < 0 || toCol < 0) return;
     const rm = snap.reduceMotion;
     const env = rm ? 1 : Math.sin(Math.PI * (p < 0 ? 0 : p > 1 ? 1 : p));
     if (env <= 0.005) return;
+    const accentHex = theme.isClassic ? WOOD_CONTROL_INK.goldAccent : theme.vfxAccent;
+    const moteHex = theme.isClassic ? WOOD_CONTROL_INK.amberTabBorder : theme.vfxGlow;
     const x1 = boardCenterX(snap, toCol);
     const y1 = boardCenterY(snap, toRow);
     if (rm) {
-        drawStateRing(builder, x1, y1, ringFitSize(snap.gridCell * 1.06, POWERUP_FX_RING_LINEWIDTH, snap.gridPitch), WOOD_CONTROL_INK.goldAccent, 1, POWERUP_FX_RING_LINEWIDTH);
+        drawStateRing(builder, x1, y1, ringFitSize(snap.gridCell * 1.06, POWERUP_FX_RING_LINEWIDTH, snap.gridPitch), accentHex, 1, POWERUP_FX_RING_LINEWIDTH);
         return;
     }
     const unlockedRows = Math.ceil(snap.traySlots.length / TRAY_COLS);
@@ -205,7 +203,7 @@ function drawBrushPowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p:
         let prevY = y0;
         for (let i = 1; i <= steps; i++) {
             brushStreamlinePointInto(i / steps, s, x0, y0, x1, y1, brushPtScratch);
-            builder.line(prevX, prevY, brushPtScratch.x, brushPtScratch.y, WOOD_CONTROL_INK.goldAccent, 2, 0.55 * env);
+            builder.line(prevX, prevY, brushPtScratch.x, brushPtScratch.y, accentHex, 2, 0.55 * env);
             prevX = brushPtScratch.x;
             prevY = brushPtScratch.y;
         }
@@ -217,7 +215,7 @@ function drawBrushPowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p:
         if (mt < 0) mt = 0;
         else if (mt > 1) mt = 1;
         brushStreamlinePointInto(mt, mid, x0, y0, x1, y1, brushPtScratch);
-        builder.circle(brushPtScratch.x, brushPtScratch.y, snap.gridCell * 0.1, { fill: withAlpha(WOOD_CONTROL_INK.amberTabBorder, 0.6 * env) });
+        builder.circle(brushPtScratch.x, brushPtScratch.y, snap.gridCell * 0.1, { fill: withAlpha(moteHex, 0.6 * env) });
     }
 }
 // ──────────────────────────────────────────────────────── powerup band

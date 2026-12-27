@@ -176,13 +176,11 @@ export function drawTray(
             });
         }
     } else {
-        // 非默认 4 套：内槽哑光素底（0 PNG，无 blit）。
-        builder.rect(lay.panelX + innerPadX, panelBottom + innerPadBot, lay.panelW - innerPadX * 2, innerH, {
-            fill: theme.trayInnerWell,
-            stroke: theme.trayOuterBorder,
-            lineWidth: 2,
-            radius: 14,
-        });
+        // 非默认 4 套：哑光内槽 + 顶暗凹边 + 底柔反光条。
+        const ix = lay.panelX + innerPadX, iy = panelBottom + innerPadBot, iw = lay.panelW - innerPadX * 2;
+        builder.rect(ix, iy, iw, innerH, { fill: theme.trayInnerWell, stroke: theme.trayOuterBorder, lineWidth: 2, radius: 14 });
+        builder.rect(ix + 8, iy + innerH - 7, iw - 16, 5, { fill: withAlpha(theme.trayOuterBorder, 0.14), radius: 2.5 });
+        builder.rect(ix + 12, iy + 3, iw - 24, 3, { fill: withAlpha(theme.trayOuterHighlight, 0.22), radius: 1.5 });
     }
 
     // `[WXG-T-1096 · 用户 2026-11-26 裁「槽底走 tint，面板保持压盘面珠」破层序互斥]`

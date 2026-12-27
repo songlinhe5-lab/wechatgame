@@ -1,11 +1,11 @@
 /** 对局页飞行珠与连击特效绘制域（`[WXG-T-1388]`）：R-1 禁反引宿主，热路径零分配、零裸 hex。 */
 import { type RenderModelBuilder } from '../../../framework/index';
-import { BEAD_SIZE_SMALL } from '../../config/tuning/bead-style';
+import { BEAD_SIZE_SMALL, beadStyleHoleGauge, isHolelessBeadStyle } from '../../config/tuning/bead-style';
 import { BEAD_CELL } from '../../config/tuning/board-grid';
 import { TRAY_COLS, TRAY_SLOT, trayPreviewFits } from '../../config/tuning/board-tray';
 import { DESIGN_W, HUD_BAND, liveVisibleXMaxVal, liveVisibleXMinVal, PUZZLE_BAND, TRAY_BAND } from '../../config/tuning/layout';
 import { COMBO_SWEEP_ALPHA_MAX, COMBO_TOAST_OFFSET_Y } from '../../config/tuning/motion-feedback';
-import { FLIGHT_ARC_DIST_RATIO, FLIGHT_ARC_MAX_PX, FLIGHT_ARC_MIN_PX, FLIGHT_KIND_BOARD_TO_BOARD, FLIGHT_KIND_BOARD_TO_TRAY, FLIGHT_KIND_TRAY_TO_BOARD, FLIGHT_POOL_MAX, FLIGHT_TRAIL_ALPHAS, FLIGHT_TRAIL_LAG_STEP, FLIGHT_TRAIL_MIN_DIST_CELLS, FLIGHT_TRAIL_RADIUS_RATIOS, FLIGHT_TRAIL_STEPS, FLOW_FEVER_RIM_PERIOD_MS } from '../../config/tuning/motion-flight';
+import { FLIGHT_ARC_DIST_RATIO, FLIGHT_ARC_MAX_PX, FLIGHT_ARC_MIN_PX, FLIGHT_KIND_BOARD_TO_BOARD, FLIGHT_KIND_BOARD_TO_TRAY, FLIGHT_KIND_TRAY_TO_BOARD, FLIGHT_POOL_MAX, FLOW_FEVER_RIM_PERIOD_MS } from '../../config/tuning/motion-flight';
 import { BEAD_DRAW_INSET, BEAD_DRAW_INSET_SMALL } from '../../config/tuning/visual';
 
 import type { BeadsSnapshot } from '../../game/state';
@@ -26,7 +26,6 @@ import { drawComboPlaque, drawComboSparks } from './combo/plaque-vfx';
 import {
     BEAD_HIGHLIGHT_HEX,
     DEMO_BEAD_INKS,
-    endpointOf,
     withAlpha,
     type BeadInks,
 } from '../palette';
@@ -125,8 +124,8 @@ export function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, in
         flightDraft.inks = inks;
         flightDraft.styleId = snap.beadStyle;
         flightDraft.drawInset = sizeSmall ? BEAD_DRAW_INSET_SMALL : BEAD_DRAW_INSET;
-        flightDraft.hideHole = sizeSmall;
-        flightDraft.maskGauge = sizeSmall ? 'holeless' : 'holed';
+        flightDraft.hideHole = isHolelessBeadStyle(snap.beadStyle);
+        flightDraft.maskGauge = beadStyleHoleGauge(snap.beadStyle);
         flightDraft.dimMix = 0;
         flightDraft.lift = 0;
         flightDraft.liftX = 0;
@@ -158,33 +157,21 @@ export function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, in
     const dy = toY - fromY;
     const arc = Math.max(FLIGHT_ARC_MIN_PX, Math.min(FLIGHT_ARC_MAX_PX, Math.hypot(dx, dy) * FLIGHT_ARC_DIST_RATIO));
     const size = fromSize + (toSize - fromSize) * eased;
-    const arcS = flightArcScale(progress, snap.reduceMotion);
+    // 弧高与透视缩放统一跟主轴 eased 同步收口：避免末段主轴已贴合目标格心、弧高仍偏离造成“错位才消失”。
+    const arcS = flightArcScale(eased, snap.reduceMotion);
     flightDraft.targetColorIdx = colorIdx;
     flightDraft.size = size * arcS;
     flightDraft.inks = inks;
     flightDraft.styleId = snap.beadStyle;
     flightDraft.drawInset = sizeSmall ? BEAD_DRAW_INSET_SMALL : BEAD_DRAW_INSET;
-    flightDraft.hideHole = sizeSmall;
-    flightDraft.maskGauge = sizeSmall ? 'holeless' : 'holed';
+    flightDraft.hideHole = isHolelessBeadStyle(snap.beadStyle);
+    flightDraft.maskGauge = beadStyleHoleGauge(snap.beadStyle);
     flightDraft.dimMix = 0;
     flightDraft.lift = 0;
     flightDraft.liftX = 0;
     flightDraft.scale = 1;
-    if (Math.hypot(dx, dy) >= FLIGHT_TRAIL_MIN_DIST_CELLS * snap.gridCell) {
-        const trailInk = endpointOf(inks, colorIdx).lit;
-        for (let st = 0; st < FLIGHT_TRAIL_STEPS; st++) {
-            const t = progress - (st + 1) * FLIGHT_TRAIL_LAG_STEP;
-            if (t <= 0) continue;
-            const te = 1 - (1 - t) * (1 - t);
-            builder.circle(
-                fromX + dx * te,
-                fromY + dy * te + arcSign * Math.sin(Math.PI * t) * arc,
-                size * FLIGHT_TRAIL_RADIUS_RATIOS[st]!,
-                { fill: withAlpha(trailInk, FLIGHT_TRAIL_ALPHAS[st]!) },
-            );
-        }
-    }
-    drawFilledBead(builder, x, y + arcSign * Math.sin(Math.PI * progress) * arc, colorIdx, flightDraft);
+    // 大批量并发飞豆时移除多重 Graphics 圆光尾：消除轨迹残影圆点并降低单帧矢量重绘开销。
+    drawFilledBead(builder, x, y + arcSign * Math.sin(Math.PI * eased) * arc, colorIdx, flightDraft);
   }
   if (toTray) builder.endContainer();
 }
@@ -540,11 +527,17 @@ export function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot, t
 }
 
 /** `[WXG-T-1291]` 通用 `+Xs` 飞钟通道（`reduceMotion` 原地淡出）。 */
-export function drawTimeBonusFlies(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
+export function drawTimeBonusFlies(
+    builder: RenderModelBuilder,
+    snap: BeadsSnapshot,
+    theme: VfxTheme = DEFAULT_VFX_THEME,
+): void {
     if (snap.timeFlyCount <= 0) return;
     const targetX = DESIGN_W / 2;
     const targetY = hudTimerCy(snap);
     const rm = snap.reduceMotion;
+    const accentHex = theme.isClassic ? WOOD_CONTROL_INK.goldAccent : theme.vfxAccent;
+    const ringHex = theme.isClassic ? WOOD_CONTROL_INK.amberTabBorder : theme.vfxGlow;
     for (let i = 0; i < snap.timeFlyCount; i++) {
         const sec = snap.timeFlySeconds[i]!;
         if (!(sec > 0)) continue;
@@ -571,19 +564,19 @@ export function drawTimeBonusFlies(builder: RenderModelBuilder, snap: BeadsSnaps
         const plateY = py - TIME_FLY_PLATE_H / 2;
         if (reason === 1) {
             builder.rect(plateX - 2, plateY - 2, TIME_FLY_PLATE_W + 4, TIME_FLY_PLATE_H + 4, {
-                stroke: withAlpha(WOOD_CONTROL_INK.amberTabBorder, alpha),
+                stroke: withAlpha(ringHex, alpha),
                 lineWidth: 2,
                 radius: TIME_FLY_PLATE_H / 2 + 2,
             });
         }
         builder.rect(plateX, plateY, TIME_FLY_PLATE_W, TIME_FLY_PLATE_H, {
             fill: withAlpha(WOOD_CONTROL_INK.walnutInset, 0.9 * alpha),
-            stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, alpha),
+            stroke: withAlpha(accentHex, alpha),
             lineWidth: 1.5,
             radius: TIME_FLY_PLATE_H / 2,
         });
         builder.text(px, py, `+${Math.round(sec)}s`, {
-            fill: withAlpha(WOOD_CONTROL_INK.goldAccent, alpha),
+            fill: withAlpha(accentHex, alpha),
             font: TIME_FLY_LABEL_FONT,
             align: 'center',
             baseline: 'middle',
@@ -591,8 +584,8 @@ export function drawTimeBonusFlies(builder: RenderModelBuilder, snap: BeadsSnaps
         if (!rm) {
             const ang = p * Math.PI * 2 + i * 1.3;
             const off = 18;
-            drawGoldStar(builder, px + Math.cos(ang) * off, py + Math.sin(ang) * off, 4.5, alpha, Math.PI / 4 + ang);
-            drawGoldStar(builder, px - Math.cos(ang) * off, py - Math.sin(ang) * off, 3.5, alpha * 0.8, Math.PI / 4 - ang);
+            drawGoldStar(builder, px + Math.cos(ang) * off, py + Math.sin(ang) * off, 4.5, alpha, Math.PI / 4 + ang, accentHex);
+            drawGoldStar(builder, px - Math.cos(ang) * off, py - Math.sin(ang) * off, 3.5, alpha * 0.8, Math.PI / 4 - ang, ringHex);
         }
     }
 }

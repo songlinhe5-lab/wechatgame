@@ -209,10 +209,25 @@ export function drawTableMatCard(
 
 /** `[WXG-T-1357]` 菱形微星写槽（4 角星 = 8 顶点 = 16 浮点，模块级复用零分配）。 */
 const VFX_SPARK_POINTS: number[] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+/** `[WXG-T-1447]` 樱花椭圆瓣写槽（8 顶点 = 16 浮点，模块级复用零分配）。 */
+const VFX_PETAL_POINTS: number[] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const VFX_PETAL_VERTS = 8;
+
+function writeVfxPetalInto(out: number[], cx: number, cy: number, rx: number, ry: number, angleRad: number): void {
+    const cosA = Math.cos(angleRad);
+    const sinA = Math.sin(angleRad);
+    for (let i = 0; i < VFX_PETAL_VERTS; i += 1) {
+        const theta = (i * Math.PI * 2) / VFX_PETAL_VERTS;
+        const lx = Math.cos(theta) * rx;
+        const ly = Math.sin(theta) * ry;
+        out[i * 2] = cx + lx * cosA - ly * sinA;
+        out[i * 2 + 1] = cy + lx * sinA + ly * cosA;
+    }
+}
 
 /**
  * `[WXG-T-1357]` 程序化双层迷你光效托盘预览（0 PNG）：出彩外框 + 哑光素底内槽 +
- * 2×2 深墨细槽环（`alpha 0.28`）+ 2 颗默认预览彩豆 + 右上角 1 枚菱形微星。
+ * 2×2 深墨细槽环（`alpha 0.28`）+ 2 颗默认预览彩豆 + 右上角按 `impactStyle` 绘制主题微标。
  * 入参为已按 `geo` 换算后的屏幕坐标与尺寸（热路径零分配，零裸 hex）。
  */
 export function drawVfxThemeTrayRaw(
@@ -259,8 +274,25 @@ export function drawVfxThemeTrayRaw(
     const sparkR = Math.max(frameLen(geo, 5), Math.min(sw, sh) * 0.09);
     const sx = x + sw - pad - sparkR;
     const sy = y + sh - pad - sparkR;
-    starPointsInto(VFX_SPARK_POINTS, sx, sy, sparkR, 4, 45);
-    builder.polygon(VFX_SPARK_POINTS, { fill: theme.vfxAccent }, 16);
+    if (theme.impactStyle === 'amber-bloom') {
+        builder.circle(sx, sy, sparkR, { fill: withAlpha(theme.vfxGlow, 0.55) });
+        builder.circle(sx, sy, sparkR * 0.52, { fill: theme.vfxAccent });
+    } else if (theme.impactStyle === 'sakura-petal') {
+        writeVfxPetalInto(VFX_PETAL_POINTS, sx, sy, sparkR * 1.05, sparkR * 0.58, 0.65);
+        builder.polygon(VFX_PETAL_POINTS, { fill: theme.vfxAccent }, 16);
+    } else if (theme.impactStyle === 'water-ripple') {
+        builder.circle(sx, sy, sparkR, {
+            stroke: withAlpha(theme.vfxAccent, 0.85),
+            lineWidth: Math.max(1, frameLen(geo, 1.5)),
+        });
+        builder.circle(sx, sy, sparkR * 0.54, {
+            stroke: withAlpha(theme.vfxGlow, 0.9),
+            lineWidth: Math.max(1, frameLen(geo, 1.5)),
+        });
+    } else {
+        starPointsInto(VFX_SPARK_POINTS, sx, sy, sparkR, 4, 45);
+        builder.polygon(VFX_SPARK_POINTS, { fill: theme.vfxAccent }, 16);
+    }
 }
 
 function drawVfxThemeTray(

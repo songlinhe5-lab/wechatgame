@@ -150,7 +150,7 @@ function drawSkinsContentLeg(builder: RenderModelBuilder, _content: DialogBox, g
             tabVfx.box,
             '珠面',
             '台面垫',
-            '光效托盘',
+            '光效',
             tab === 'vfx-tray' ? 2 : tab === 'table-mat' ? 1 : 0,
             pressedTab,
             data.reduceMotion,
