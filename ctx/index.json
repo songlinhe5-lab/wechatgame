@@ -187155,17 +187155,17 @@
     },
     {
       "path": "production/specs/beads-skins-powerup-row-redesign/tasks.md",
-      "tokens": 1840,
-      "lines": 58,
-      "sha256": "b68f98b904bde61eb69da6e0eb47120c3542c0f44d68f0db00584da0f8b3f4ae",
+      "tokens": 2345,
+      "lines": 66,
+      "sha256": "2fbe33863ed2c75dc0087e032614b421d7d859c33b394ee3fdd4112a9e5485dd",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: Beads 装扮馆道具页横向工坊卡重设计、双独立按钮与极简升阶弹窗",
           "level": 1,
           "startLine": 1,
-          "endLine": 59,
-          "tokens": 1809,
+          "endLine": 67,
+          "tokens": 2314,
           "summary": "关联 Spec：production/specs/beads-skins-powerup-row-redesign/sp",
           "keywords": [
             "Tasks",
@@ -187198,7 +187198,7 @@
           "startLine": 15,
           "endLine": 50,
           "tokens": 1340,
-          "summary": "[ ] Task 1: 动作枚举、横向 4 行双钮热区与 2 钮确认档位对齐",
+          "summary": "[x] Task 1: 动作枚举、横向 4 行双钮热区与 2 钮确认档位对齐",
           "keywords": [
             "Tasks",
             "Task"
@@ -187221,8 +187221,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 56,
-          "endLine": 59,
-          "tokens": 38,
+          "endLine": 67,
+          "tokens": 543,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
