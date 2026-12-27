@@ -186692,17 +186692,17 @@
     },
     {
       "path": "production/specs/beads-skins-powerup-dual-shop-ui/tasks.md",
-      "tokens": 1632,
-      "lines": 58,
-      "sha256": "6367277db89bc5fa55c9744ffe8286751c79305c3dcdc63e8a1b0c556b3645e9",
+      "tokens": 2246,
+      "lines": 68,
+      "sha256": "ab4d84bc3b31ec9889034def0365d7ddf921db8d01d14e745dfc0129df50504c",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: Beads 装扮馆道具页整合囤货购买与永久升阶双通道 UI",
           "level": 1,
           "startLine": 1,
-          "endLine": 59,
-          "tokens": 1608,
+          "endLine": 69,
+          "tokens": 2221,
           "summary": "关联 Spec：production/specs/beads-skins-powerup-dual-shop-ui/sp",
           "keywords": [
             "Tasks",
@@ -186735,7 +186735,7 @@
           "startLine": 15,
           "endLine": 50,
           "tokens": 1158,
-          "summary": "[ ] Task 1: 只读投影字段与 3 钮布局契约接线",
+          "summary": "[x] Task 1: 只读投影字段与 3 钮布局契约接线",
           "keywords": [
             "Tasks",
             "Task"
@@ -186758,8 +186758,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 56,
-          "endLine": 59,
-          "tokens": 38,
+          "endLine": 69,
+          "tokens": 651,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
