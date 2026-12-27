@@ -14,6 +14,7 @@ import { DESIGN_W, liveDesignHeight } from '../../config/tuning/layout.js';
 import { TOUCH_MIN } from '../../config/tuning/board-tray.js';
 import { WALL_COLS, WALL_ROWS } from '../../config/tuning/menu-wall.js';
 import { LEVEL_DETAIL_GEO } from '../../config/tuning/level-detail.js';
+import { ALL_POWERUP_TYPES } from '../../config/tuning/gameplay-powerups.js';
 import { skinHallStyleIds } from '../../config/bead-styles/registry.js';
 import { GALLERY_GEO } from '../../config/tuning/gallery.js';
 import { computeDialogLayout, type DialogBox, type DialogButtonCount } from '../../config/tuning/dialog.js';
@@ -71,7 +72,7 @@ const SKIN_CONFIRM_MODE: Record<SkinConfirmMode, { readonly count: DialogButtonC
     equip: { count: 2, ids: ['skin-confirm-cancel', 'skin-confirm-ok'] },
     'buy-mat': { count: 2, ids: ['skin-confirm-cancel', 'skin-confirm-ok'] },
     'buy-vfx': { count: 2, ids: ['skin-confirm-cancel', 'skin-confirm-ok'] },
-    'upgrade-powerup': { count: 3, ids: ['skin-confirm-cancel', 'skin-confirm-buy-powerup', 'skin-confirm-ok'] },
+    'upgrade-powerup': { count: 2, ids: ['skin-confirm-cancel', 'skin-confirm-ok'] },
 };
 /** 档位→缓存键索引（变参行数腿的数值键成分，⛔ 字符串拼接）。 */
 const SKIN_CONFIRM_MODE_INDEX: Record<SkinConfirmMode, 0 | 1 | 2 | 3 | 4> = { buy: 0, equip: 1, 'buy-mat': 2, 'buy-vfx': 3, 'upgrade-powerup': 4 };
@@ -463,9 +464,20 @@ export function skinsLayout(tab: SkinsTabKind = 'bead-style', page = 0, powerupU
             { id: 'skins-tab-vfx', box: tabBoxes[2] },
         );
     }
-    const cards = skinCardBoxesFor(content, effectiveTab, p);
-    for (let i = 0; i < cards.length; i++) {
-        buttons.push({ id: 'skin-tap', slot: p * SKINS_PAGE_SIZE + i, box: cards[i]! });
+    if (effectiveTab === 'powerup-upgrade') {
+        const btnX = content.x + content.w - 14 - 158;
+        for (let i = 0; i < ALL_POWERUP_TYPES.length; i++) {
+            const rowY = content.y + content.h - 80 - 166 - i * 180;
+            buttons.push(
+                { id: 'skin-powerup-buy', slot: i, box: mkBox(btnX, rowY + 89, 158, 58) },
+                { id: 'skin-powerup-upgrade', slot: i, box: mkBox(btnX, rowY + 19, 158, 58) },
+            );
+        }
+    } else {
+        const cards = skinCardBoxesFor(content, effectiveTab, p);
+        for (let i = 0; i < cards.length; i++) {
+            buttons.push({ id: 'skin-tap', slot: p * SKINS_PAGE_SIZE + i, box: cards[i]! });
+        }
     }
     if (total > 1) {
         const pager = skinsPagerBoxes(content);

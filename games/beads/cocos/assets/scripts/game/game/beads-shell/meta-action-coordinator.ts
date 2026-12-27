@@ -309,23 +309,46 @@ export class MetaActionCoordinator {
                 this._host.refreshDaily(false);
                 this.play.openRank('settle-total', '');
                 return true;
+            case 'skin-powerup-buy': {
+                const slot = btn.slot ?? -1;
+                const m = this.meta;
+                const type = ALL_POWERUP_TYPES[slot];
+                if (!this._host.powerupUpgradeEnabled || !m || !type) return false;
+                const res = m.buyPowerupToInventory(type);
+                if (!res.ok) {
+                    this._playSfx(AUDIO_CLIP_DENIED);
+                    const msg = res.reason === 'type_cap' ? '该道具库存已满（3/3）'
+                        : res.reason === 'total_cap' ? '背包总库存已满（8/8）'
+                        : `豆子不足，还差 ${res.price - res.coins} 豆`;
+                    this._host.showShellToast(msg, 2000, 'warning');
+                    return false;
+                }
+                this._playSfx(AUDIO_CLIP_REWARD_CLAIM);
+                this._host.showShellToast(`已购入「${ALL_POWERUP_LABELS[type]}」×1（库存 ${res.inventory[type]}/3）`, 2000, 'success');
+                return true;
+            }
+            case 'skin-powerup-upgrade': {
+                const slot = btn.slot ?? -1;
+                const m = this.meta;
+                const type = ALL_POWERUP_TYPES[slot];
+                if (!this._host.powerupUpgradeEnabled || !m || !type) return false;
+                if (m.powerupLevel(type) >= POWERUP_MAX_LEVEL) {
+                    this._playSfx(AUDIO_CLIP_DENIED);
+                    this._host.showShellToast('已升至满阶', 1800, 'info');
+                    return true;
+                }
+                this._viewData.skinConfirmIndex = slot;
+                this._viewData.powerupConfirmType = type;
+                this._viewData.skinConfirmMode = 'upgrade-powerup';
+                this._phase.openModal('skin-confirm');
+                this._host.emitOverlay(true);
+                this._host.beginMenuEnter();
+                return true;
+            }
             // `[WXG-T-363 · ux v1.59]` 装扮馆点卡：已穿戴恒等零操作；否则弹出二次确认对话框。
             case 'skin-tap': {
                 const slot = btn.slot ?? -1;
                 const m = this.meta;
-                if (this._host.skinsTab === 'powerup-upgrade') {
-                    // `[WXG-T-1450]` Lv1–Lv3 均打开双通道弹窗（满阶仍可囤货）。
-                    if (!this._host.powerupUpgradeEnabled || !m) return false;
-                    const type = ALL_POWERUP_TYPES[slot];
-                    if (!type) return false;
-                    this._viewData.skinConfirmIndex = slot;
-                    this._viewData.powerupConfirmType = type;
-                    this._viewData.skinConfirmMode = 'upgrade-powerup';
-                    this._phase.openModal('skin-confirm');
-                    this._host.emitOverlay(true);
-                    this._host.beginMenuEnter();
-                    return true;
-                }
                 if (this._host.skinsTab === 'vfx-tray') {
                     // `[WXG-T-1357]` 光效托盘页签：已穿戴零弹窗，否则弹 `'equip'` / `'buy-vfx'`。
                     const theme = registeredVfxThemes()[slot];
@@ -372,22 +395,6 @@ export class MetaActionCoordinator {
                 ) {
                     emitIaaFunnel(this._services.events, 'offer', { placement: BEADS_AD_PLACEMENTS.materialTrial, styleId });
                 }
-                return true;
-            }
-            case 'skin-confirm-buy-powerup': {
-                const type = this._viewData.powerupConfirmType, m = this.meta;
-                if (!type || !m) return false;
-                const res = m.buyPowerupToInventory(type);
-                if (!res.ok) {
-                    this._playSfx(AUDIO_CLIP_DENIED);
-                    const msg = res.reason === 'type_cap' ? '该道具库存已满（3/3）'
-                        : res.reason === 'total_cap' ? '背包总库存已满（8/8）'
-                        : `豆子不足，还差 ${res.price - res.coins} 豆`;
-                    this._host.showShellToast(msg, 2000, 'warning');
-                    return false;
-                }
-                this._playSfx(AUDIO_CLIP_REWARD_CLAIM);
-                this._host.showShellToast(`已购入「${ALL_POWERUP_LABELS[type]}」×1（库存 ${res.inventory[type]}/3）`, 2000, 'success');
                 return true;
             }
             case 'skin-confirm-ok': {

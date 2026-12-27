@@ -6,15 +6,17 @@
  * tuning 直连 `../../config/tuning/<subfile>.js`（禁 barrel）。`drawPowerupIcon` /
  * `powerupEffectShort` 升格为导出，由宿主注入确认页 `ConfirmPageDeps`（零跨片互引）。
  */
-import { type RenderModelBuilder } from '../../../framework/index';
-import { ALL_POWERUP_TYPES, POWERUP_INV_CAP_PER_TYPE, POWERUP_MAX_LEVEL, powerupBuyPrice, type AllPowerupType } from '../../config/tuning/gameplay-powerups';
+import { nineSliceFx, type RenderModelBuilder } from '../../../framework/index';
+import { ALL_POWERUP_TYPES, POWERUP_INV_CAP_PER_TYPE, POWERUP_INV_CAP_TOTAL, POWERUP_MAX_LEVEL, powerupBuyPrice, type AllPowerupType } from '../../config/tuning/gameplay-powerups';
 import { ALL_POWERUP_TILE_TEXTURES } from '../../config/tuning/powerup-layout';
+import { MENU_TEXTURES } from '../../config/tuning/menu-textures';
 import { UI_CONTAINER } from '../../config/tuning/menu-shop-cat';
 import { WOOD_CONTROL_INK } from '../../config/wood-palette';
-import type { PowerupInventory } from '../../systems/powerup-inventory';
+import { totalInventoryCount, type PowerupInventory } from '../../systems/powerup-inventory';
 import { ALL_POWERUP_LABELS } from '../../systems/powerups';
 import { powerupUpgradeCost, type PowerupLevels } from '../../systems/powerup-upgrade';
 import { menuBitmapReady } from '../bitmap-ready';
+import type { MetaButton, MetaLayout, MetaViewData } from '../meta-types';
 import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from '../modal-frame';
 import type { SettingsBox } from '../settings-content';
 import { UI_FONT, pressOffset } from '../ui-theme';
@@ -37,6 +39,11 @@ const CARD_BTN_H = 48;
 const GOLD_ACCENT = WOOD_CONTROL_INK.goldAccent;
 const WARM_CREAM_SUB = WOOD_CONTROL_INK.warmCreamSub;
 const WALNUT_INSET = WOOD_CONTROL_INK.walnutInset;
+/** 与局内 `draw-powerup-band.ts` 100% 同源的九宫格切边（方案 甲 · 0 新 PNG）。 */
+const POWERUP_CARD_SLICE = nineSliceFx(56, 56);
+/** 模块级预分配热区槽（热路径零分配）。 */
+const _buyBtns: (MetaButton | undefined)[] = [undefined, undefined, undefined, undefined];
+const _upBtns: (MetaButton | undefined)[] = [undefined, undefined, undefined, undefined];
 
 /** `[WXG-T-1362 / WXG-T-1450]` 四型道具 Lv1–Lv3 效果短句（单源：卡片与确认页共用；v2.38 对齐）。 */
 const POWERUP_EFFECT_SHORT: Readonly<Record<AllPowerupType, readonly [string, string, string]>> = {
@@ -53,7 +60,7 @@ export function powerupEffectShort(type: AllPowerupType, level: number): string 
     return level >= POWERUP_MAX_LEVEL ? row[2] : level >= 2 ? row[1] : row[0];
 }
 
-/** `[WXG-T-1362]` 道具图标绘制（位图就绪 blit / 缺图暖木矢量兜底，0 PNG 新增）。 */
+/** `[WXG-T-1362 / WXG-T-1451]` 道具图标绘制（统一套用局内暖木铆钉画框，缺图暖木+亚麻矢量兜底，0 新 PNG）。 */
 export function drawPowerupIcon(
     builder: RenderModelBuilder,
     type: AllPowerupType,
@@ -62,23 +69,124 @@ export function drawPowerupIcon(
     size: number,
     geo: ModalFrameGeometry,
 ): void {
+    const x = cx - size / 2;
+    const y = cy - size / 2;
+    if (menuBitmapReady(MENU_TEXTURES.powerupCard9s)) {
+        builder.blit(MENU_TEXTURES.powerupCard9s, x, y, size, size, { fx: POWERUP_CARD_SLICE });
+    } else {
+        builder.rect(x, y, size, size, {
+            fill: WOOD_CONTROL_INK.contentBg,
+            stroke: WOOD_CONTROL_INK.contentBorder,
+            lineWidth: frameLen(geo, 3),
+            radius: frameLen(geo, UI_CONTAINER.radiusCard),
+        });
+        const pad = size * 0.08;
+        builder.rect(x + pad, y + pad, size - pad * 2, size - pad * 2, {
+            fill: WOOD_CONTROL_INK.linenBg,
+            stroke: WOOD_CONTROL_INK.linenBorder,
+            lineWidth: frameLen(geo, 2),
+            radius: frameLen(geo, Math.max(4, UI_CONTAINER.radiusCard - 4)),
+        });
+    }
+    const inner = size * 0.7;
     const iconTex = ALL_POWERUP_TILE_TEXTURES[type];
     if (menuBitmapReady(iconTex)) {
-        builder.blit(iconTex, cx - size / 2, cy - size / 2, size, size);
+        builder.blit(iconTex, cx - inner / 2, cy - inner / 2, inner, inner);
         return;
     }
-    builder.rect(cx - size / 2, cy - size / 2, size, size, {
-        fill: WOOD_CONTROL_INK.walnutInset,
-        stroke: WOOD_CONTROL_INK.contentBorder,
-        lineWidth: frameLen(geo, 3),
-        radius: frameLen(geo, UI_CONTAINER.radiusCard),
-    });
     builder.text(cx, cy, ALL_POWERUP_LABELS[type].slice(0, 1), {
-        fill: WOOD_CONTENT_TEXT,
+        fill: WALNUT_INSET,
         font: frameFont(geo, UI_FONT.body),
         align: 'center',
         baseline: 'middle',
     });
+}
+
+/**
+ * `[WXG-T-1451]` 横向 4 行工坊卡（左 116×116 铆钉框大图 / 中 3 行大字重点信息 / 右双独立按钮）。
+ * 按钮坐标直接复用 `layout.buttons` 同源热区，模块级 scratch 槽保证热路径零分配。
+ */
+export function drawPowerupRowCards(
+    builder: RenderModelBuilder,
+    layout: MetaLayout,
+    data: MetaViewData,
+    geo: ModalFrameGeometry,
+    rowX: number,
+    rowW: number,
+): void {
+    for (let i = 0; i < 4; i += 1) {
+        _buyBtns[i] = undefined;
+        _upBtns[i] = undefined;
+    }
+    for (let i = 0; i < layout.buttons.length; i += 1) {
+        const b = layout.buttons[i]!;
+        const s = b.slot ?? -1;
+        if (s < 0 || s >= 4) continue;
+        if (b.id === 'skin-powerup-buy') _buyBtns[s] = b;
+        else if (b.id === 'skin-powerup-upgrade') _upBtns[s] = b;
+    }
+    const inv = data.powerupInventory;
+    const total = inv ? totalInventoryCount(inv) : 0;
+    const infoX = rowX + 146;
+    for (let slot = 0; slot < ALL_POWERUP_TYPES.length; slot += 1) {
+        const type = ALL_POWERUP_TYPES[slot];
+        const buyBtn = _buyBtns[slot];
+        const upBtn = _upBtns[slot];
+        if (!type || !buyBtn || !upBtn) continue;
+        const rowY = upBtn.box.y - 19;
+        const rowH = (buyBtn.box.y + buyBtn.box.h + 19) - rowY;
+        const level = data.powerupLevels?.[type] ?? 1;
+        const full = level >= POWERUP_MAX_LEVEL;
+        const cost = powerupUpgradeCost(level, type);
+        const buyPrice = powerupBuyPrice(type);
+        const stock = inv?.[type] ?? 0;
+        const bagFull = stock >= POWERUP_INV_CAP_PER_TYPE || total >= POWERUP_INV_CAP_TOTAL;
+
+        drawSkinContentFrame(builder, frameX(geo, rowX), frameY(geo, rowY), frameLen(geo, rowW), frameLen(geo, rowH), full);
+        drawPowerupIcon(builder, type, frameX(geo, rowX + 16 + 58), frameY(geo, rowY + rowH / 2), frameLen(geo, 116), geo);
+
+        // 顶行：道具名 bold 28px + 暖金等级胶囊 bold 20px
+        const topY = rowY + rowH - 36;
+        builder.text(frameX(geo, infoX), frameY(geo, topY), ALL_POWERUP_LABELS[type], {
+            fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.labelBold), align: 'left', baseline: 'middle',
+            shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+        });
+        const pillW = frameLen(geo, 54);
+        const pillH = frameLen(geo, 28);
+        const pillX = frameX(geo, infoX + 122);
+        const pillY = frameY(geo, topY - 14);
+        builder.rect(pillX, pillY, pillW, pillH, {
+            fill: GOLD_ACCENT, stroke: WOOD_CONTROL_INK.contentBorder, lineWidth: frameLen(geo, 2), radius: frameLen(geo, 14),
+        });
+        builder.text(pillX + pillW / 2, pillY + pillH / 2, `Lv${level}`, {
+            fill: WALNUT_INSET, font: frameFont(geo, UI_FONT.finishRing), align: 'center', baseline: 'middle',
+        });
+
+        // 中行：库存 bold 22px
+        builder.text(frameX(geo, infoX), frameY(geo, rowY + rowH / 2 - 2), `库存 ${stock}/${POWERUP_INV_CAP_PER_TYPE}`, {
+            fill: stock >= POWERUP_INV_CAP_PER_TYPE ? GOLD_ACCENT : stock > 0 ? WOOD_CONTENT_TEXT : WARM_CREAM_SUB,
+            font: frameFont(geo, UI_FONT.plateSub), align: 'left', baseline: 'middle',
+            shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+        });
+
+        // 底行：功效短句 22px
+        builder.text(frameX(geo, infoX), frameY(geo, rowY + 34), powerupEffectShort(type, level), {
+            fill: WARM_CREAM_SUB, font: frameFont(geo, UI_FONT.cell), align: 'left', baseline: 'middle',
+            shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+        });
+
+        // 右区：双独立按钮（上直购囤货 / 下永久升阶）
+        drawSkinActionButton(
+            builder, frameX(geo, buyBtn.box.x), frameY(geo, buyBtn.box.y), frameLen(geo, buyBtn.box.w), frameLen(geo, buyBtn.box.h),
+            bagFull ? '已满仓' : `买1件 ${buyPrice}豆`, frameFont(geo, UI_FONT.plateSub), 'confirm', false,
+            data.pressed === buyBtn, data.reduceMotion, bagFull,
+        );
+        drawSkinActionButton(
+            builder, frameX(geo, upBtn.box.x), frameY(geo, upBtn.box.y), frameLen(geo, upBtn.box.w), frameLen(geo, upBtn.box.h),
+            full ? '已满阶' : `升Lv${level + 1} ${cost ?? 0}豆`, frameFont(geo, UI_FONT.plateSub), 'confirm', false,
+            data.pressed === upBtn, data.reduceMotion, full,
+        );
+    }
 }
 
 /**

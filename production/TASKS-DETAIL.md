@@ -18327,11 +18327,17 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1451
 
-- **状态**：🔄 规划就绪/待执行端施工（2026-12-27 · Antigravity/Neon 规划轨 · 轻量单域 · `beads-skins-powerup-row-redesign` · 用户拍板 `A + 1 + 甲`）
-- **Base Commit**：`e8b6aa93c8c4751f90fe0f30960227b17ee466eb`
-- **目标与范围**：按用户拍板 `A + 1 + 甲` 重设计装扮馆「道具」页签与升阶弹窗：① 布局由 2×2 窄卡改为**单列 4 行横向工坊卡**（`509×166px`，行距 `14px`，铺满 `706/714px` 净空），不触碰并发脏件 `skins-geometry.ts`；② 图标套用局内同款 `MENU_TEXTURES.powerupCard9s` 暖木铆钉画框底托（`116×116` 卡面 / `96×96` 弹窗，0 新 PNG）；③ 中区 3 行大字重点信息彻底告别 14px 小字（道具名 `bold 28px` + 等级胶囊 `bold 20px`、库存 `bold 22px`、功效 `22px`）；④ 右区拆分上下两颗独立按钮（`买1件 X豆` 直购免弹窗 + `升LvY Z豆` 开极简 2 钮升阶窗，`158×58px`，`bold 22px`）；⑤ 升阶弹窗由 3 钮 5 行精简为 **2 钮 3 重点**（铆钉框大图 + `LvX→LvY` + 单行核心增益 + 单行花费/差额）。
-- **硬边界**：0 新 PNG、0 新增 `src/**/*.ts`、禁触碰 `.scene`/`.prefab`/`.meta` 与并发脏件 `skins-geometry.ts`；硬守 `skins-content.ts` ≤ 289L / ≤ 2979 tok 与 `secondary-overlays.ts` / `powerup-cards.ts` / `confirm-page.ts` ≤ 500L。
+- **状态**：✅ 完成（2026-12-27 · Antigravity/Neon 规划/盲审轨 · 二次盲审 PASS 零缺陷 · 轻量单域 · `beads-skins-powerup-row-redesign` · 方案 `A + 1 + 甲`）
+- **Base Commit**：`e8b6aa93c8c4751f90fe0f30960227b17ee466eb`（规划入库 `d1621d59f`，一审返工单 `4e32d59fd`）
+- **目标与范围**：按用户拍板 `A + 1 + 甲` 重设计装扮馆「道具」页签与升阶弹窗：① `secondary-overlays.ts`（494L ≤ 500L）将道具页改为**单列 4 行横向工坊卡**双独立热区（`skin-powerup-buy` / `skin-powerup-upgrade`，`158×58px`，4 行 `166px` + 间距 `14px` 铺满 `706/714px` 净空），`SKIN_CONFIRM_MODE['upgrade-powerup']` 回归 2 钮，零触碰并发脏件 `skins-geometry.ts`；② `powerup-cards.ts`（306L ≤ 500L）`drawPowerupIcon` 复全局内 `MENU_TEXTURES.powerupCard9s` 暖木铆钉画框（缺图暖木+亚麻兜底，0 新 PNG），新增零分配 `drawPowerupRowCards` 绘制左 `116×116` 铆钉框大图 + 中 3 行大字重点信息（道具名 `bold 28px` / `LvX` `bold 20px` / 库存 `bold 22px` / 功效 `22px`）+ 右双独立钮（`bold 22px`）；③ `confirm-page.ts`（383L ≤ 500L）回归 2 钮 3 重点极简升阶窗（`96×96` 铆钉框大图 + `LvX→LvY` + 单行增益 + 单行花费/差额）；④ `meta-action-coordinator.ts` 接入卡片直购免弹窗 + 满阶轻提示 + 升阶极简窗；⑤ 随迁 2 份测试并同步 6 份 Cocos 镜像。
+- **审查与验证闭环**：
+  - 一审 FAIL（`4e32d59fd`）：1 条 P1（`T-Fix-01`：`skins-content.ts:161` 将已按 `geo` 缩放的 `_contentGeoBuf` 传入 `drawPowerupRowCards` 致 Q 弹开合帧二次缩放 K-186 违例）；
+  - 二审 PASS（零缺陷）：`T-Fix-01` 改传未缩放设计态 `tabBead.box.x` 与 `tabPowerup.box.x + tabPowerup.box.w - tabBead.box.x`，并在 `skins-powerup-dual-shop.test.ts` 补齐 `modalProgress = 0.25` 中途帧 `rowRect.w / buyBtnRect.w === 509 / 158` 比例断言；
+  - 静态与编译门：`tsc --noEmit` 0 错、`check:es5spread` 441 文件 0 错、`framework:sync:check`（beads 129+297）一致、`check:links` & `check:tasks` 全绿、`check:architecture` 维持基线 23 项（0 本单新增违例）；
+  - 定向测试：`skins-powerup-dual-shop` **4/4**（267L ≤ 400L）、`skins-dual-tab` **9/9** 全绿；`powerup-upgrade-ui-and-aura-shell` **22/23**（场景 2–7 全绿，仅 L200 `光效托盘` 属 `WXG-T-1447` 已合入 `HEAD` 更名 `'光效'` 基线债，按 K-243 披露）。
+- **知识沉淀统计**：`node tools/scripts/kb-sync.mjs --task=WXG-T-1451` → 活跃条目 **269**（本次新补号 **0**）、归档条目 **0**、`nextId: 273`、写入无（工作树与产物一致）。
 - **交接三件套**：
   - `production/specs/beads-skins-powerup-row-redesign/spec.md`
   - `production/specs/beads-skins-powerup-row-redesign/tasks.md`
   - `production/specs/beads-skins-powerup-row-redesign/checklist.md`
+

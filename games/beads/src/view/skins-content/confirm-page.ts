@@ -10,7 +10,7 @@
  * 注：确认页内容腿的 `content` 已随 `geo` 换算 ⇒ 注入 Raw 腿而非设计 px 包装腿（K-186 零漂移）。
  */
 import { type RenderModelBuilder } from '@wxgame/framework';
-import { ALL_POWERUP_TYPES, POWERUP_INV_CAP_PER_TYPE, POWERUP_INV_CAP_TOTAL, POWERUP_MAX_LEVEL, powerupBuyPrice, type AllPowerupType } from '../../config/tuning/gameplay-powerups.js';
+import { ALL_POWERUP_TYPES, POWERUP_MAX_LEVEL, type AllPowerupType } from '../../config/tuning/gameplay-powerups.js';
 import { MATERIAL_TRIAL_AD_DAILY_LIMIT } from '../../config/tuning/gameplay-timer.js';
 import { BEAD_STYLE_PRICES_COINS, beadStyleLabel } from '../../config/tuning/bead-style.js';
 import { SKIN_PRICES_COINS } from '../../config/tuning/menu-meta.js';
@@ -20,7 +20,6 @@ import { DEFAULT_BEAD_STYLE_ID, skinHallStyleIds } from '../../config/bead-style
 import { registeredSkins, type BeadsSkin } from '../../config/skins/registry.js';
 import { registeredVfxThemes, type VfxTheme } from '../../config/vfx-themes.js';
 import { WOOD_CONTROL_INK } from '../../config/wood-palette.js';
-import { totalInventoryCount } from '../../systems/powerup-inventory.js';
 import { ALL_POWERUP_LABELS } from '../../systems/powerups.js';
 import { powerupUpgradeCost } from '../../systems/powerup-upgrade.js';
 import { menuBitmapReady } from '../bitmap-ready.js';
@@ -104,8 +103,8 @@ const CONFIRM_MAT_TRAY_H = 116;
 const CONFIRM_MAT_BEAD = 30;
 
 /**
- * `[WXG-T-1362 / WXG-T-1450]` 道具工坊双通道弹窗内容：图标 → 名称与等级 → 效果对比 →
- * 库存 `N/3（总 M/8）` → 实时余额（不足标 `dangerText`）；零 9 折券、零试用行。
+ * `[WXG-T-1362 / WXG-T-1451]` 极简道具升阶确认弹窗内容：96×96 铆钉木框大图 →
+ * 名称与升阶 → 单行核心增益 → 单行消耗（余额不足标红含差额）。
  */
 function drawPowerupConfirmBody(
     builder: RenderModelBuilder,
@@ -121,51 +120,26 @@ function drawPowerupConfirmBody(
     const full = level >= POWERUP_MAX_LEVEL;
     const nextLevel = full ? POWERUP_MAX_LEVEL : level + 1;
     const upCost = powerupUpgradeCost(level, type) ?? 0;
-    const buyPrice = powerupBuyPrice(type);
-    const inv = data.powerupInventory;
-    const stock = inv?.[type] ?? 0;
-    const total = inv ? totalInventoryCount(inv) : 0;
-    const minActionCost = full ? buyPrice : Math.min(buyPrice, upCost);
-
-    const iconSize = frameLen(geo, 64);
-    deps.powerupIcon(builder, type, cx, content.y + h * 0.84, iconSize, geo);
-
-    const titleText = full ? `${ALL_POWERUP_LABELS[type]} Lv${level}（已满阶）` : `${ALL_POWERUP_LABELS[type]} Lv${level} → Lv${nextLevel}`;
-    builder.text(cx, content.y + h * 0.63, titleText, {
-        fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.body), align: 'center', baseline: 'middle',
-        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
-    });
-
-    if (full) {
-        builder.text(cx, content.y + h * 0.47, `当前：${deps.effectShort(type, level)}`, {
-            fill: GOLD_ACCENT, font: frameFont(geo, UI_FONT.cell), align: 'center', baseline: 'middle',
-            shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
-        });
-        builder.text(cx, content.y + h * 0.36, '已满阶，可继续囤货', {
-            fill: WARM_CREAM_SUB, font: frameFont(geo, UI_FONT.cell), align: 'center', baseline: 'middle',
-            shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
-        });
-    } else {
-        builder.text(cx, content.y + h * 0.47, `当前：${deps.effectShort(type, level)}`, {
-            fill: WARM_CREAM_SUB, font: frameFont(geo, UI_FONT.cell), align: 'center', baseline: 'middle',
-            shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
-        });
-        builder.text(cx, content.y + h * 0.36, `下阶：${deps.effectShort(type, nextLevel)}`, {
-            fill: GOLD_ACCENT, font: frameFont(geo, UI_FONT.cell), align: 'center', baseline: 'middle',
-            shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
-        });
-    }
-
-    builder.text(cx, content.y + h * 0.22, `库存 ${stock}/${POWERUP_INV_CAP_PER_TYPE}（总 ${total}/${POWERUP_INV_CAP_TOTAL}）`, {
-        fill: stock >= POWERUP_INV_CAP_PER_TYPE || total >= POWERUP_INV_CAP_TOTAL ? GOLD_ACCENT : WARM_CREAM_SUB,
-        font: frameFont(geo, UI_FONT.cell), align: 'center', baseline: 'middle',
-        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
-    });
-
     const bal = data.coins ?? 0;
-    builder.text(cx, content.y + h * 0.10, `当前余额 ${bal} 豆`, {
-        fill: bal >= minActionCost ? WOOD_CONTENT_TEXT : DANGER_TEXT,
-        font: frameFont(geo, UI_FONT.cell), align: 'center', baseline: 'middle',
+
+    deps.powerupIcon(builder, type, cx, content.y + h * 0.78, frameLen(geo, 96), geo);
+
+    builder.text(cx, content.y + h * 0.50, `${ALL_POWERUP_LABELS[type]} Lv${level} → Lv${nextLevel}`, {
+        fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.labelBold), align: 'center', baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+    });
+
+    builder.text(cx, content.y + h * 0.32, `${deps.effectShort(type, level)} → ${deps.effectShort(type, nextLevel)}`, {
+        fill: GOLD_ACCENT, font: frameFont(geo, UI_FONT.plateSub), align: 'center', baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+    });
+
+    const enough = bal >= upCost;
+    builder.text(cx, content.y + h * 0.15, enough ? `消耗 ${upCost} 豆` : `消耗 ${upCost} 豆（还差 ${upCost - bal} 豆）`, {
+        fill: enough ? WOOD_CONTENT_TEXT : DANGER_TEXT,
+        font: frameFont(geo, enough ? UI_FONT.label : UI_FONT.plateSub),
+        align: 'center',
+        baseline: 'middle',
         shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
     });
 }
@@ -346,23 +320,14 @@ export function drawSkinConfirmPage(
     setBtnSpec(_confirmBtns[0]!, '取消', 'cancel', false, layout.buttons[0], data);
     _confirmBtns[1]!.font = UI_FONT.label;
     _confirmBtns[2]!.font = UI_FONT.label;
+    _confirmBtns[1]!.leadingIcon = undefined;
+    _confirmBtns[1]!.leadingIconSize = undefined;
+    _confirmBtns[2]!.leadingIcon = undefined;
+    _confirmBtns[2]!.leadingIconSize = undefined;
     if (isUpgrade && powerupType !== null) {
-        // `[WXG-T-1450]` 道具工坊 3 钮双通道：取消 / 买1件 X豆(或背包已满) / 升LvY Z豆(或已满阶)。
+        // `[WXG-T-1451]` 极简 2 钮道具升阶弹窗：取消 / 确认升级（UI_FONT.label）。
         const lv = data.powerupLevels?.[powerupType] ?? 1;
-        const full = lv >= POWERUP_MAX_LEVEL;
-        const upCost = powerupUpgradeCost(lv, powerupType) ?? 0;
-        const buyPrice = powerupBuyPrice(powerupType);
-        const inv = data.powerupInventory;
-        const bagFull = (inv?.[powerupType] ?? 0) >= POWERUP_INV_CAP_PER_TYPE
-            || (inv ? totalInventoryCount(inv) : 0) >= POWERUP_INV_CAP_TOTAL;
-        setBtnSpec(_confirmBtns[1]!, bagFull ? '背包已满' : `买1件 ${buyPrice}豆`, 'confirm', false, layout.buttons[1], data, bagFull);
-        _confirmBtns[1]!.font = UI_FONT.cell;
-        _confirmBtns[1]!.leadingIcon = undefined;
-        _confirmBtns[1]!.leadingIconSize = undefined;
-        setBtnSpec(_confirmBtns[2]!, full ? '已满阶' : `升Lv${lv + 1} ${upCost}豆`, 'confirm', false, layout.buttons[2], data, full);
-        _confirmBtns[2]!.font = UI_FONT.cell;
-        _confirmBtns[2]!.leadingIcon = undefined;
-        _confirmBtns[2]!.leadingIconSize = undefined;
+        setBtnSpec(_confirmBtns[1]!, '确认升级', 'confirm', false, layout.buttons[1], data, lv >= POWERUP_MAX_LEVEL);
     } else if (isVfx) {
         // `[WXG-T-1357]` 光效托盘：`'buy-vfx'` = 取消 / 确认购买，`'equip'` = 取消 / 确认穿戴（均二钮，零试用钮）。
         setBtnSpec(_confirmBtns[1]!, mode === 'buy-vfx' ? '确认购买' : '确认穿戴', 'confirm', false, layout.buttons[1], data);
@@ -403,10 +368,10 @@ export function drawSkinConfirmPage(
     _confirmVfxTheme = vfxTheme;
     _confirmPowerupType = powerupType;
     _confirmDeps = deps;
-    const buttonCount = isMat || isVfx ? 2 : (isUpgrade || isBuy ? 3 : 2);
+    const buttonCount = isMat || isVfx || isUpgrade ? 2 : (isBuy ? 3 : 2);
     drawDialogTemplate(builder, palette, computeDialogLayout('medium', buttonCount, false), {
         titleKey: isUpgrade || isBuy ? deps.titleKeys.buy : deps.titleKeys.equip,
-        title: isUpgrade ? '工坊道具' : isBuy ? '确认解锁' : '确认穿戴',
+        title: isUpgrade ? '道具升级' : isBuy ? '确认解锁' : '确认穿戴',
         closePressed: false,
         buttons: _confirmBtns,
         contentFrame: true,

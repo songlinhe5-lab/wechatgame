@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "7865a1881fec5d041883ce486ef3fde7cab849bbdba7b921302d4c4b5e0cdf0d",
+      "sha256": "c823a609c80bf321097b91706dcce11bbc55d64322d62756760d4492ec4e6954",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 707740 18337 normal",
+          "summary": "1 production/TASKS-DETAIL.md 708124 18343 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5217,
       "lines": 159,
-      "sha256": "ea066d57059bae869c20ec6d6cb481810903a75fd74c3cf64ac2a9a9d6ba0761",
+      "sha256": "d5dbd1876c2e0d7c35b9f27a9811b8339be0dd7370ce81525cc0c3ac1c09efea",
       "tier": "normal",
       "sections": [
         {
@@ -849,7 +849,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 722 行 / 226321 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 722 行 / 226410 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 18337 行 / 707740 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 18343 行 / 708124 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 124,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18338 · §WXG-T-1446=18+10 · §WXG-T-1",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18344 · §WXG-T-1446=18+10 · §WXG-T-1",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -85060,17 +85060,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 707740,
-      "lines": 18337,
-      "sha256": "a594f456f01f66a25c6532338d0b670a93cadb2b496a4277ec185394bab7f76b",
+      "tokens": 708124,
+      "lines": 18343,
+      "sha256": "352075107072bcbaed994a0e4669512bb5fb2f80670c0ded7c579c59bf61b5ca",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18338,
-          "tokens": 707723,
+          "endLine": 18344,
+          "tokens": 708107,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -107817,22 +107817,23 @@
           "anchor": "§WXG-T-1451",
           "level": 2,
           "startLine": 18328,
-          "endLine": 18338,
-          "tokens": 456,
-          "summary": "状态：🔄 规划就绪/待执行端施工（2026-12-27 · Antigravity/Neon 规划轨 · 轻量单域 ·",
+          "endLine": 18344,
+          "tokens": 839,
+          "summary": "状态：✅ 完成（2026-12-27 · Antigravity/Neon 规划/盲审轨 · 二次盲审 PASS 零缺陷",
           "keywords": [
             "WXG",
             "Antigravity",
-            "Neon"
+            "Neon",
+            "PASS"
           ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 226321,
+      "tokens": 226410,
       "lines": 722,
-      "sha256": "18ab90da8ebd1420323a89a4a90331694ecf353f18fca329925af42d0bc27973",
+      "sha256": "3774ecdd126ab98a65bca20af12dee4a7bb7c531fa961e494d05b3506806bedd",
       "tier": "hot",
       "sections": [
         {
@@ -107840,7 +107841,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 723,
-          "tokens": 226312,
+          "tokens": 226401,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -186788,9 +186789,9 @@
     },
     {
       "path": "production/specs/beads-skins-powerup-row-redesign/checklist.md",
-      "tokens": 765,
+      "tokens": 810,
       "lines": 31,
-      "sha256": "8d8f0b8f5a79c5ff28a2c03af4cd635424a3ad589503a68482be99b0fded2346",
+      "sha256": "65d8939090ea0c234f5537fea02868942423efa8a6a034fd57553a03d9c340cc",
       "tier": "normal",
       "sections": [
         {
@@ -186798,7 +186799,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 32,
-          "tokens": 733,
+          "tokens": 778,
           "summary": "关联：production/specs/beads-skins-powerup-row-redesign/spec.md",
           "keywords": [
             "Checklist",
@@ -186815,7 +186816,7 @@
           "startLine": 5,
           "endLine": 10,
           "tokens": 147,
-          "summary": "[ ] 全部修改文件严格落在 spec.md §4 白名单内（无越界修改、未触碰 skins-geometry.ts 及",
+          "summary": "[x] 全部修改文件严格落在 spec.md §4 白名单内（无越界修改、未触碰 skins-geometry.ts 及",
           "keywords": [
             "§4",
             "spec",
@@ -186830,7 +186831,7 @@
           "startLine": 11,
           "endLine": 17,
           "tokens": 216,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta，0 新增 PNG，0 新增 src//*.t",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta，0 新增 PNG，0 新增 src//*.t",
           "keywords": [
             "scene",
             "prefab",
@@ -186846,7 +186847,7 @@
           "startLine": 18,
           "endLine": 23,
           "tokens": 138,
-          "summary": "[ ] games/beads/tests/skins-powerup-dual-shop.test.ts ≤ 400L",
+          "summary": "[x] games/beads/tests/skins-powerup-dual-shop.test.ts ≤ 400L",
           "keywords": [
             "games",
             "beads",
@@ -186862,7 +186863,7 @@
           "startLine": 24,
           "endLine": 27,
           "tokens": 51,
-          "summary": "[ ] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "summary": "[x] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
           "keywords": [
             "pnpm",
             "run",
@@ -186877,15 +186878,15 @@
           "level": 2,
           "startLine": 28,
           "endLine": 32,
-          "tokens": 89,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "tokens": 135,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已按 K-04",
           "keywords": [
             "PASS",
             "production",
             "TASKS",
             "DETAIL",
-            "WXG",
-            "收尾闭环"
+            "收尾闭环",
+            "盲审"
           ]
         }
       ]
@@ -187157,7 +187158,7 @@
       "path": "production/specs/beads-skins-powerup-row-redesign/tasks.md",
       "tokens": 2345,
       "lines": 66,
-      "sha256": "2fbe33863ed2c75dc0087e032614b421d7d859c33b394ee3fdd4112a9e5485dd",
+      "sha256": "b7094261826c26847f611a5cd3ff341d79365a35f5de323f9b446973ecfa46b6",
       "tier": "normal",
       "sections": [
         {

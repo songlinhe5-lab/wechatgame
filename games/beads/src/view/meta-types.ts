@@ -612,6 +612,8 @@ export type MetaAction =
     /** `[ux v1.57]` 装扮馆关闭与二次确认弹窗动作。 */
     | 'close-skins'
     | 'dismiss-skins'
+    | 'skin-powerup-buy'
+    | 'skin-powerup-upgrade'
     | 'skin-confirm-ok'
     | 'skin-confirm-buy-powerup'
     | 'skin-confirm-cancel'

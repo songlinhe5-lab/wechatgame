@@ -57,7 +57,7 @@
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
 
-- [ ] `T-Fix-01` **[P1]** `games/beads/src/view/skins-content.ts:161` — K-186 二次缩放缺陷：`drawDialogTemplate` 传入 `drawSkinsContentLeg(builder, content, geo)` 的 `content` 是已按 `geo` 换算过的 `_contentGeoBuf`（见 `dialog-template.ts:226,234`），而 `drawPowerupRowCards` 内部又对 `rowX` / `rowW` / `infoX` 二次调用 `frameX(geo, ...)` / `frameLen(geo, ...)`，导致 Q 弹开合动效中途帧（`geo.scale !== 1`）横向卡框/图标/文案与右侧双钮发生二次缩放错位。
+- [x] `T-Fix-01` **[P1]** `games/beads/src/view/skins-content.ts:161` — K-186 二次缩放缺陷：`drawDialogTemplate` 传入 `drawSkinsContentLeg(builder, content, geo)` 的 `content` 是已按 `geo` 换算过的 `_contentGeoBuf`（见 `dialog-template.ts:226,234`），而 `drawPowerupRowCards` 内部又对 `rowX` / `rowW` / `infoX` 二次调用 `frameX(geo, ...)` / `frameLen(geo, ...)`，导致 Q 弹开合动效中途帧（`geo.scale !== 1`）横向卡框/图标/文案与右侧双钮发生二次缩放错位。
   - **目标文件**：`games/beads/src/view/skins-content.ts`、`games/beads/cocos/assets/scripts/game/view/skins-content.ts`、`games/beads/tests/skins-powerup-dual-shop.test.ts`
   - **修改要求**：
     1. `skins-content.ts` 恢复 `_content: DialogBox`，在 `tab === 'powerup-upgrade' && tabBead !== undefined && tabPowerup !== undefined` 时传入未缩放设计态横框参数：`drawPowerupRowCards(builder, layout, data, geo, tabBead.box.x, tabPowerup.box.x + tabPowerup.box.w - tabBead.box.x)`（保持 `skins-content.ts` 严格 `≤ 289L / ≤ 2979 tok`，`check-architecture.mjs` 0 新增违例）；

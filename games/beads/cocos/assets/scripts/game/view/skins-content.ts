@@ -33,7 +33,7 @@ import {
     skinConfirmPlate,
     skinsTotalPages,
 } from './skins-geometry';
-import { drawPowerupIcon, drawPowerupUpgradeCard, powerupEffectShort } from './skins-content/powerup-cards';
+import { drawPowerupIcon, drawPowerupRowCards, powerupEffectShort } from './skins-content/powerup-cards';
 import {
     drawFourPreviewBeads,
     drawSkinCard,
@@ -157,12 +157,12 @@ function drawSkinsContentLeg(builder: RenderModelBuilder, _content: DialogBox, g
             geo,
         );
     }
-    for (let i = 0; i < layout.buttons.length; i += 1) {
+    if (tab === 'powerup-upgrade' && tabBead !== undefined && tabPowerup !== undefined) {
+        drawPowerupRowCards(builder, layout, data, geo, tabBead.box.x, tabPowerup.box.x + tabPowerup.box.w - tabBead.box.x);
+    } else if (tab !== 'powerup-upgrade') for (let i = 0; i < layout.buttons.length; i += 1) {
         const b = layout.buttons[i]!;
         if (b.id !== 'skin-tap') continue;
-        if (tab === 'powerup-upgrade') {
-            drawPowerupUpgradeCard(builder, b.box, b.slot ?? -1, data.powerupLevels, data.pressed === b, data.reduceMotion, geo, data.powerupInventory);
-        } else if (tab === 'vfx-tray') {
+        if (tab === 'vfx-tray') {
             drawVfxThemeCard(
                 builder,
                 b.box,

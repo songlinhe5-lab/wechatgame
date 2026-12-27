@@ -308,47 +308,40 @@ describe('WXG-T-1362 场景 2：门开 4 页签 + 道具升级页渲染契约', 
         expect(texts).toContain('随机归 16 颗');
         expect(texts).toContain('清托盘+避选色');
         expect(texts).toContain('冻结 15–30 秒');
-        expect(texts).toContain('买150 · 升400');
-        expect(texts).toContain('买80 · 升250');
-        expect(texts).toContain('买60 · 升200');
-        expect(texts.filter((t) => t === '库 0/3').length).toBe(4);
+        expect(texts).toContain('买1件 150豆');
+        expect(texts).toContain('升Lv2 400豆');
+        expect(texts).toContain('买1件 80豆');
+        expect(texts).toContain('升Lv2 250豆');
+        expect(texts).toContain('买1件 60豆');
+        expect(texts).toContain('升Lv2 200豆');
+        expect(texts.filter((t) => t === '库存 0/3').length).toBe(4);
         const layout = metaLayout(
             'skins', WALL_ROWS, r.shell.menuAnchors, true, 'buy', 'powerup-upgrade', 0,
             undefined, false, undefined, 0, 16, 7, true,
         );
-        const slots = layout.buttons.filter((b) => b.id === 'skin-tap').map((b) => b.slot);
-        expect(slots).toEqual([0, 1, 2, 3]);
+        expect(layout.buttons.some((b) => b.id === 'skin-tap')).toBe(false);
+        expect(layout.buttons.filter((b) => b.id === 'skin-powerup-buy').map((b) => b.slot)).toEqual([0, 1, 2, 3]);
+        expect(layout.buttons.filter((b) => b.id === 'skin-powerup-upgrade').map((b) => b.slot)).toEqual([0, 1, 2, 3]);
         expect(layout.buttons.some((b) => b.id === 'skins-page-prev' || b.id === 'skins-page-next')).toBe(false);
-        // 4 卡热区与 skinCardBoxesFor('powerup-upgrade', 0) 同源
-        const boxes = skinCardBoxesFor(computeDialogLayout('tall', 0, true).content, 'powerup-upgrade', 0);
-        expect(layout.buttons.filter((b) => b.id === 'skin-tap').map((b) => b.box)).toEqual(boxes);
     });
 
-    // `[T-Fix-01]` 真机同容器 `BlitLayerUI > Graphics` ⇒ 胶囊压在图标内部会被位图吞掉底框。
-    it('四卡 LvX 暖金胶囊位于图标右缘外侧净空（零重叠）且不出卡内右界', () => {
+    // `[T-Fix-01 / WXG-T-1451]` 横向 4 行卡：116×116 铆钉木框图标与右区 54×28 LvX 暖金胶囊零重叠。
+    it('四行 LvX 暖金胶囊位于 116×116 铆钉框右侧净空（零重叠）', () => {
         const r = rig({ powerupUpgradeEnabled: true });
         gotoPowerupTab(r.shell);
         const cmds = settledFrame(r.shell);
         const rects = rectsOf(cmds);
         const goldFill = String(WOOD_CONTROL_INK.goldAccent);
-        const insetFill = String(WOOD_CONTROL_INK.walnutInset);
-        const boxes = skinCardBoxesFor(computeDialogLayout('tall', 0, true).content, 'powerup-upgrade', 0);
-        expect(boxes.length).toBe(4);
-        const inCard = (c: RectCmd, card: { x: number; y: number; w: number; h: number }): boolean =>
-            c.x >= card.x && c.y >= card.y && c.x + c.w <= card.x + card.w && c.y + c.h <= card.y + card.h;
-        for (const card of boxes) {
-            const icon = rects.find((c) => c.fill === insetFill && c.w === 64 && c.h === 64 && inCard(c, card));
-            expect(icon, `icon rect of card@${card.x},${card.y}`).toBeDefined();
-            const badge = rects.find((c) => c.fill === goldFill && c.w === 44 && c.h === 24 && inCard(c, card));
-            expect(badge, `badge rect of card@${card.x},${card.y}`).toBeDefined();
-            // 零重叠：胶囊左缘落图标右缘之外（留 8 净空），不再压在 64×64 图标内部
-            expect(badge!.x - (icon!.x + icon!.w)).toBeCloseTo(8, 6);
-            // 垂直居中于图标中线（改为右侧独立净空位）
-            expect(badge!.y + badge!.h / 2).toBeCloseTo(icon!.y + icon!.h / 2, 6);
-            // 不出卡内右界（与卡片描边保留 14 安全距）
-            expect(card.x + card.w - (badge!.x + badge!.w)).toBeGreaterThanOrEqual(14);
+        const pills = rects.filter((c) => c.fill === goldFill && c.w === 54 && c.h === 28);
+        expect(pills.length).toBe(4);
+        const content = computeDialogLayout('tall', 0, true).content;
+        for (let i = 0; i < 4; i += 1) {
+            const rowY = content.y + content.h - 80 - 166 - i * 180;
+            const iconRight = content.x + 16 + 116;
+            const pill = pills.find((c) => Math.abs(c.y - (rowY + 166 - 36 - 14)) < 1e-6);
+            expect(pill, `pill for row ${i}`).toBeDefined();
+            expect(pill!.x).toBeGreaterThan(iconRight);
         }
-        // 四张卡各一条 Lv1 文本，与胶囊逐卡同源
         expect(textsOf(cmds).filter((t) => t === 'Lv1').length).toBe(4);
     });
 });
@@ -356,47 +349,30 @@ describe('WXG-T-1362 场景 2：门开 4 页签 + 道具升级页渲染契约', 
 // ─────────────────────────────────────────────────────────────── 场景 3：升级确认与交易
 
 describe('WXG-T-1362 场景 3：upgrade-powerup 确认页与扣款交易', () => {
-    it('点道具卡弹 3 钮双通道弹窗：取消/买1件/升Lv2 ids、文案与行距、零试用/零折券；取消零扣款回 skins', () => {
+    it('点升阶钮弹极简 2 钮窗：取消/确认升级 ids、3 重点文案；取消零扣款回 skins', () => {
         const r = rig({ powerupUpgradeEnabled: true, seedMeta: { coins: 1200, stampDiscountTickets: 3 } });
         gotoPowerupTab(r.shell);
-        const tap = pointFor(r.shell, 'skins', 'skin-tap', 0, 'buy', 'powerup-upgrade');
+        const tap = pointFor(r.shell, 'skins', 'skin-powerup-upgrade', 0, 'buy', 'powerup-upgrade');
         expect(r.shell.tapMeta(tap.x, tap.y)).toBe(true);
         expect(r.shell.overlay).toBe('skin-confirm');
         const layout = metaLayout(
             'skin-confirm', WALL_ROWS, r.shell.menuAnchors, true, 'upgrade-powerup', 'powerup-upgrade', 0,
             undefined, false, undefined, 0, 16, 7, true,
         );
-        const confirmIds = layout.buttons
-            .filter((b) => b.id === 'skin-confirm-cancel' || b.id === 'skin-confirm-buy-powerup' || b.id === 'skin-confirm-ok' || b.id === 'skin-confirm-trial')
-            .map((b) => b.id);
-        expect(confirmIds).toEqual(['skin-confirm-cancel', 'skin-confirm-buy-powerup', 'skin-confirm-ok']);
-        // 与 'buy' 档（3 钮含试用）热区不同源
-        const buyLayout = metaLayout(
-            'skin-confirm', WALL_ROWS, r.shell.menuAnchors, true, 'buy', 'powerup-upgrade', 0,
-            undefined, false, undefined, 0, 16, 7, true,
-        );
-        expect(buyLayout.buttons.some((b) => b.id === 'skin-confirm-trial')).toBe(true);
+        expect(layout.buttons.map((b) => b.id)).toEqual(['skin-confirm-cancel', 'skin-confirm-ok']);
 
         const cmds = settledFrame(r.shell);
         const texts = textsOf(cmds);
-        expect(texts).toContain('工坊道具');
+        expect(texts).toContain('道具升级');
         expect(texts).toContain('熨贴片 Lv1 → Lv2');
-        expect(texts).toContain('当前：6×6 密集窗');
-        expect(texts).toContain('下阶：6×7 加权窗');
-        expect(texts).toContain('库存 0/3（总 0/8）');
-        expect(texts).toContain('当前余额 1200 豆');
+        expect(texts).toContain('6×6 密集窗 → 6×7 加权窗');
+        expect(texts).toContain('消耗 400 豆');
         expect(texts).toContain('取消');
-        expect(texts).toContain('买1件 150豆');
-        expect(texts).toContain('升Lv2 400豆');
+        expect(texts).toContain('确认升级');
         expect(texts.some((t) => t.includes('试用'))).toBe(false);
         expect(texts.some((t) => t.includes('9 折'))).toBe(false);
-        expect(texts.some((t) => t.includes('良工'))).toBe(false);
-        // 五行正文 y 严格递减（设计系自上而下）且两两间距 ≥ 20
-        const rowTexts = ['熨贴片 Lv1 → Lv2', '当前：6×6 密集窗', '下阶：6×7 加权窗', '库存 0/3（总 0/8）', '当前余额 1200 豆'];
-        const ys = rowTexts.map((want) => (cmds as TextCmd[]).filter((c) => c.kind === 'text' && c.text === want)[0]!.y);
-        for (let i = 1; i < ys.length; i += 1) {
-            expect(ys[i - 1]! - ys[i]!).toBeGreaterThanOrEqual(20);
-        }
+        expect(texts.some((t) => t.includes('库存'))).toBe(false);
+        expect(texts.some((t) => t.includes('当前余额'))).toBe(false);
 
         const cancel = pointFor(r.shell, 'skin-confirm', 'skin-confirm-cancel', undefined, 'upgrade-powerup', 'powerup-upgrade');
         expect(r.shell.tapMeta(cancel.x, cancel.y)).toBe(true);
@@ -408,7 +384,7 @@ describe('WXG-T-1362 场景 3：upgrade-powerup 确认页与扣款交易', () =>
     it('余额不足：ok 返 false 不关窗、零扣款零升级、精确差额 warning Toast', () => {
         const r = rig({ powerupUpgradeEnabled: true, seedMeta: { coins: 399 } });
         gotoPowerupTab(r.shell);
-        const tap = pointFor(r.shell, 'skins', 'skin-tap', 0, 'buy', 'powerup-upgrade');
+        const tap = pointFor(r.shell, 'skins', 'skin-powerup-upgrade', 0, 'buy', 'powerup-upgrade');
         expect(r.shell.tapMeta(tap.x, tap.y)).toBe(true);
         const ok = pointFor(r.shell, 'skin-confirm', 'skin-confirm-ok', undefined, 'upgrade-powerup', 'powerup-upgrade');
         expect(r.shell.tapMeta(ok.x, ok.y)).toBe(false);
@@ -419,10 +395,10 @@ describe('WXG-T-1362 场景 3：upgrade-powerup 确认页与扣款交易', () =>
         expect(textsOf(frame(r.shell))).toContain('豆子不足，还差 1 豆');
     });
 
-    it('成功链：Lv1→2 扣 400 回 skins + Toast；Lv2→3 扣 700；满阶点卡仍可弹双通道窗囤货', () => {
+    it('成功链：Lv1→2 扣 400 回 skins + Toast；Lv2→3 扣 700；满阶点下钮轻提示不弹窗', () => {
         const r = rig({ powerupUpgradeEnabled: true, seedMeta: { coins: 1100 } });
         gotoPowerupTab(r.shell);
-        const tap = () => pointFor(r.shell, 'skins', 'skin-tap', 0, 'buy', 'powerup-upgrade');
+        const tap = () => pointFor(r.shell, 'skins', 'skin-powerup-upgrade', 0, 'buy', 'powerup-upgrade');
         const ok = () => pointFor(r.shell, 'skin-confirm', 'skin-confirm-ok', undefined, 'upgrade-powerup', 'powerup-upgrade');
         expect(r.shell.tapMeta(tap().x, tap().y)).toBe(true);
         frame(r.shell);
@@ -437,22 +413,18 @@ describe('WXG-T-1362 场景 3：upgrade-powerup 确认页与扣款交易', () =>
         expect(r.shell.tapMeta(tap().x, tap().y)).toBe(true);
         const texts = textsOf(settledFrame(r.shell));
         expect(texts).toContain('熨贴片 Lv2 → Lv3');
-        expect(texts).toContain('升Lv3 700豆');
-        expect(texts).toContain('当前余额 700 豆');
+        expect(texts).toContain('消耗 700 豆');
         expect(r.shell.tapMeta(ok().x, ok().y)).toBe(true);
         expect(r.shell.meta!.coins).toBe(0);
         expect(r.shell.meta!.powerupLevel('windowRestore')).toBe(3);
         expect(r.shell.play.powerupLevels.windowRestore).toBe(3);
         expect(textsOf(frame(r.shell))).toContain('已升至 Lv3');
 
-        // 满阶：点卡正常开窗（槽 2 已满阶禁用、槽 1 买1件仍可显示）
+        // 满阶：点下钮轻提示不弹窗
         frame(r.shell);
         expect(r.shell.tapMeta(tap().x, tap().y)).toBe(true);
-        expect(r.shell.overlay).toBe('skin-confirm');
-        const maxTexts = textsOf(settledFrame(r.shell));
-        expect(maxTexts).toContain('已满阶');
-        expect(maxTexts).toContain('已满阶，可继续囤货');
-        expect(maxTexts).toContain('买1件 150豆');
+        expect(r.shell.overlay).toBe('skins');
+        expect(textsOf(frame(r.shell))).toContain('已升至满阶');
     });
 });
 
