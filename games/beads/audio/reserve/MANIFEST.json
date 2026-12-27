@@ -87,7 +87,9 @@
         { "id": "demo_fever_stem_easy", "style": "方向 B v1：84 BPM 独立 AI Stem 叠层（实听和声/拍点打架，弃用）", "file": "reserve/bgm/demo_fever_stem_easy.mp3" },
         { "id": "bgm_fever_rhythm_84bpm", "style": "方向 B v2：确定性零音高纯节奏叠层（84 BPM 3/4 轻木摇沙+木响板，零和声冲突）", "file": "reserve/bgm/bgm_fever_rhythm_84bpm.mp3" },
         { "id": "demo_fever_rhythm_easy", "style": "方向 B v2 混音样带：bgm_easy + 零音高纯节奏叠层 + 起手音（重点试听）", "file": "reserve/bgm/demo_fever_rhythm_easy.mp3" },
-        { "id": "demo_fever_pause_transition", "style": "方向 A v3：淡出→0.45s 呼吸停顿+起止提示音→1.08× 切入/回落（消除滑音诡异感）", "file": "reserve/bgm/demo_fever_pause_transition.mp3" }
+        { "id": "demo_fever_pause_transition", "style": "方向 A v3：淡出→0.45s 呼吸停顿+起止提示音→1.08× 切入/回落（消除滑音诡异感）", "file": "reserve/bgm/demo_fever_pause_transition.mp3" },
+        { "id": "demo_fever_pause_fade", "style": "方向 A v4：纯 BGM 无提示音（0.45s 渐弱 → 0.45s 停顿 → 0.45s 渐强）", "file": "reserve/bgm/demo_fever_pause_fade.mp3" },
+        { "id": "demo_fever_pause_hardcut", "style": "方向 A v5：纯 BGM 无提示音（突然切断 → 0.45s 停顿 → 突然切入，仅 15ms 防爆音）", "file": "reserve/bgm/demo_fever_pause_hardcut.mp3" }
       ],
       "prompt": "Minimalist subtle rhythm overlay stem for a cozy handmade craft puzzle game in G major, EXACTLY 84 BPM, 3/4 gentle waltz feel, soft crisp shaker pulse, delicate pizzicato bass bounce, and light sparkling celesta accents only, sparse transparent texture designed to layer cleanly on top of an existing music box track without clutter, no heavy drums, no vocals, no lead melody, seamless loop"
     },
