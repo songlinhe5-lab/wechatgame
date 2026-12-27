@@ -31044,17 +31044,17 @@
     },
     {
       "path": "games/beads/design/audio/audio-roadmap-phase2-4.md",
-      "tokens": 2536,
-      "lines": 98,
-      "sha256": "ced78671fe9fca9ee1b992571fd2e793a3cc19272b00e0bf3a861983095030da",
+      "tokens": 2905,
+      "lines": 105,
+      "sha256": "c69ce17f4d47228ff3ecadc146533e93c6cae01930ac9261cabeb44fad41770c",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§《千面拼豆》2 / 3 / 4 期音频规划与预留总表",
           "level": 1,
           "startLine": 1,
-          "endLine": 99,
-          "tokens": 2517,
+          "endLine": 106,
+          "tokens": 2886,
           "summary": "日期：2026-12-27",
           "keywords": [
             "千面拼豆",
@@ -31143,8 +31143,8 @@
           "anchor": "§3 BGM 储备款与限定款规划（8 首，全部分包预留）",
           "level": 2,
           "startLine": 68,
-          "endLine": 93,
-          "tokens": 688,
+          "endLine": 100,
+          "tokens": 1057,
           "summary": "",
           "keywords": [
             "BGM",
@@ -31157,8 +31157,8 @@
           "anchor": "§3.1 常规储备款（4 首 · 补足长线防听腻与模式差异）",
           "level": 3,
           "startLine": 70,
-          "endLine": 78,
-          "tokens": 263,
+          "endLine": 79,
+          "tokens": 359,
           "summary": "bgm_zen_rain 二期 · 禅意模式专属 F 大调 / ♩=68 / 60s 柔暖电钢琴 + 极轻微窗外雨声白噪",
           "keywords": [
             "bgm_zen_rain",
@@ -31170,9 +31170,9 @@
         {
           "anchor": "§3.2 节日 / 季节限定款（4 首 · 活动期热切换与典藏收藏）",
           "level": 3,
-          "startLine": 79,
-          "endLine": 93,
-          "tokens": 375,
+          "startLine": 80,
+          "endLine": 88,
+          "tokens": 263,
           "summary": "bgm_limited_spring 四期 · 春日樱花限定 G 大调 / ♩=86 / 60s 清新长笛泛音 + 轻盈",
           "keywords": [
             "bgm_limited_spring",
@@ -31183,10 +31183,26 @@
           ]
         },
         {
+          "anchor": "§3.3 局内 5–8s Fever 奖励时段三档演进策略（2026-12-27 拍板）",
+          "level": 3,
+          "startLine": 89,
+          "endLine": 100,
+          "tokens": 361,
+          "summary": "1. 方向 A（推荐默认 · 0 KB）同曲平滑升速 + 起手音：不切歌！起手播 sfx_combo_fever（G 大",
+          "keywords": [
+            "Fever",
+            "sfx_combo_fever",
+            "局内",
+            "奖励时段三档",
+            "演进策略",
+            "拍板"
+          ]
+        },
+        {
           "anchor": "§4 生成与验收标准（全期通用）",
           "level": 2,
-          "startLine": 94,
-          "endLine": 99,
+          "startLine": 101,
+          "endLine": 106,
           "tokens": 197,
           "summary": "1. SFX：优先使用 ElevenLabs Sound Effects API（eleven_text_to_soun",
           "keywords": [
@@ -38171,9 +38187,9 @@
     },
     {
       "path": "games/beads/design/proposals/2026-12-26-phase2-fever-smart-autoselect.md",
-      "tokens": 1209,
+      "tokens": 1263,
       "lines": 60,
-      "sha256": "3ab9a5cb90e32b2e8a04bdf8da1293792e0d7cc747c75e6e11dd0109c840be0a",
+      "sha256": "b63a5aae9d4a0ac9753c016dc3a51aee87ee5606f792548bd1359754912b022f",
       "tier": "normal",
       "sections": [
         {
@@ -38181,7 +38197,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 61,
-          "tokens": 1178,
+          "tokens": 1232,
           "summary": "状态：储备（Phase 2 / 暂不施工）",
           "keywords": [
             "smartAutoSelect",
@@ -38209,7 +38225,7 @@
           "level": 2,
           "startLine": 29,
           "endLine": 50,
-          "tokens": 404,
+          "tokens": 458,
           "summary": "",
           "keywords": [
             "二期目标设计",
@@ -38235,7 +38251,7 @@
           "level": 3,
           "startLine": 38,
           "endLine": 43,
-          "tokens": 144,
+          "tokens": 198,
           "summary": "1. 蓄力（常规态）：玩家自主观察与决策，卡住时由 #9 / #11 / #6 / #10 阶梯提示托底。",
           "keywords": [
             "Fever",

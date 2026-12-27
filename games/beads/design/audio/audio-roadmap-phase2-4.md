@@ -72,7 +72,8 @@
 | 预留 ID | 定位 / 适用期 | 调式 / BPM / 时长 | 乐器编配与情绪 | 预留文件 |
 |---|---|---|---|---|
 | `bgm_zen_rain` | **二期 · 禅意模式专属** | F 大调 / ♩=68 / 60s | 柔暖电钢琴 + 极轻微窗外雨声白噪底床，零打击乐 | `reserve/bgm/bgm_zen_rain.mp3` |
-| `bgm_fever_glow` | **二期 · Fever 奖励时段/冲刺** | G 大调 / ♩=108 / 60s | 轻快木琴切分 + 钢片琴跳动 + 极轻摇沙节奏（明快不吵） | `reserve/bgm/bgm_fever_glow.mp3` |
+| `bgm_fever_glow` | **二期 · 整局「冲刺 / 限时挑战」模式专属**（不用于局内 5–8s 临时切歌） | G 大调 / ♩=104–112 / 60s | 轻快木琴切分 + 钢片琴跳动 + 极轻摇沙节奏（开局即紧凑明快） | `reserve/bgm/bgm_fever_glow_v{1,2,3}.mp3` |
+| `bgm_fever_stem_84bpm` | **二期高阶 · 局内 Fever 叠层（Stem）** | G 大调 / ♩=84 / 30s | 与 `bgm_easy`/`bgm_hard` 同速同调的轻摇沙 + 拨弦脉冲叠层（仅 Fever 时淡入） | `reserve/bgm/bgm_fever_stem_84bpm.mp3` |
 | `bgm_gallery_lounge` | **三期 · 展厅/装扮馆常驻** | D 大调 / ♩=74 / 60s | 温暖八音盒 + 柔和尼龙吉他分解和弦（午后画廊感） | `reserve/bgm/bgm_gallery_lounge.mp3` |
 | `bgm_night_lamp` | **三期 · 夜间/低亮度氛围曲** | C 大调 / ♩=66 / 60s | 暖黄台灯感：低音域马林巴 + 软垫长音（护耳助眠） | `reserve/bgm/bgm_night_lamp.mp3` |
 
@@ -84,6 +85,12 @@
 | `bgm_limited_summer` | **四期 · 盛夏海风限定** | C 大调 / ♩=92 / 60s | 尤克里里轻拨 + 玻璃风铃 + 轻微海浪呼吸底床 | `reserve/bgm/bgm_limited_summer.mp3` |
 | `bgm_limited_autumn` | **四期 · 秋日工坊限定** | A 大调 / ♩=78 / 60s | 温暖手风琴柔垫 + 醇厚木马林巴 + 落叶沙沙质感 | `reserve/bgm/bgm_limited_autumn.mp3` |
 | `bgm_limited_winter` | **四期 · 冬雪/新春暖炉限定** | D 大调 / ♩=80 / 60s | 晶莹钢片琴 + 暖炉轻木琴 + 轻柔铃铛点缀（喜庆不喧闹） | `reserve/bgm/bgm_limited_winter.mp3` |
+
+### 3.3 局内 5–8s Fever 奖励时段三档演进策略（2026-12-27 拍板）
+
+1. **方向 A（推荐默认 · 0 KB）同曲平滑升速 + 起手音**：不切歌！起手播 `sfx_combo_fever`（G 大调爆发锚点），将当前 `bgm_easy`/`bgm_hard` 平滑推至 **`1.08×–1.12×`** 倍速（`84 → 92–94 BPM`，音量 `+1.5 dB`），退出时 `0.5s` 平滑拉回 `1.00×`。试听样带：`reserve/bgm/demo_fever_pitchup_easy.mp3`。
+2. **方向 B（高阶进阶）同速同调 Stem 叠层**：在 `bgm_easy`/`bgm_hard` 底轨不断拍的前提下，仅在 Fever 期淡入 **84 BPM / G 大调** 紧凑推进叠层 `bgm_fever_stem_84bpm.mp3`。试听样带：`reserve/bgm/demo_fever_stem_easy.mp3`。
+3. **方向 C（整局模式）独立紧凑新曲**：已生成的 `bgm_fever_glow_v{1,2,3}.mp3` 收口为「**冲刺 / 限时挑战**」等整局独立模式专属 BGM，不用于局内 5–8s 临时切歌。
 
 > **命名与落位纪律**：
 > - 所有预留文件统一放在 `games/beads/audio/reserve/` 下（不进入微信构建包，零体积污染）；

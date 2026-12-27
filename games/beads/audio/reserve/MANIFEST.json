@@ -51,7 +51,8 @@
     {
       "id": "bgm_fever_glow",
       "phase": 2,
-      "category": "reserve",
+      "category": "reserve_mode",
+      "usage": "整局冲刺/限时挑战模式专属（不用于局内 5–8s 临时切歌）",
       "key": "G major",
       "bpm": 108,
       "durationSec": 60,
@@ -64,6 +65,25 @@
         { "variant": "v2", "style": "拨弦尤克里里手拍", "file": "reserve/bgm/bgm_fever_glow_v2.mp3", "KB": 352.1, "requestId": "FZeHN9LVDB4Gn15JtcEP", "prompt": "Cheerful sparkling puzzle game bonus fever music in G major, 112 BPM, sunny ukulele strums, playful glockenspiel melody and ultra-soft wooden tap groove, lively warm handmade charm, no heavy drums, no vocals, seamless loop" },
         { "variant": "v3", "style": "暖金竖琴八音盒流光", "file": "reserve/bgm/bgm_fever_glow_v3.mp3", "KB": 352.1, "requestId": "PWNDTeXyKrAhl1D9sZMk", "prompt": "Uplifting golden flow state craft game music in G major, 104 BPM, sparkling warm harp arpeggios, joyful music box lead and whisper-light tambourine pulse, radiant cheerful mood, no heavy drums, no vocals, seamless loop" }
       ]
+    },
+    {
+      "id": "bgm_fever_stem_84bpm",
+      "phase": 2,
+      "category": "reserve_stem",
+      "usage": "局内 5–8s Fever 高阶进阶同速同调叠层（与 bgm_easy/bgm_hard 84 BPM 叠播）",
+      "key": "G major",
+      "bpm": 84,
+      "durationSec": 30,
+      "kbps": 48,
+      "file": "reserve/bgm/bgm_fever_stem_84bpm.mp3",
+      "KB": 176.4,
+      "requestId": "ezh644iCWOhNyDOMRjyD",
+      "status": "candidate_ready",
+      "demos": [
+        { "id": "demo_fever_pitchup_easy", "style": "方向 A：同曲 1.10× 平滑升速 + 起手音", "file": "reserve/bgm/demo_fever_pitchup_easy.mp3" },
+        { "id": "demo_fever_stem_easy", "style": "方向 B：84 BPM 同速同调 Stem 叠层 + 起手音", "file": "reserve/bgm/demo_fever_stem_easy.mp3" }
+      ],
+      "prompt": "Minimalist subtle rhythm overlay stem for a cozy handmade craft puzzle game in G major, EXACTLY 84 BPM, 3/4 gentle waltz feel, soft crisp shaker pulse, delicate pizzicato bass bounce, and light sparkling celesta accents only, sparse transparent texture designed to layer cleanly on top of an existing music box track without clutter, no heavy drums, no vocals, no lead melody, seamless loop"
     },
     { "id": "bgm_gallery_lounge", "phase": 3, "category": "reserve", "key": "D major", "bpm": 74, "durationSec": 60, "kbps": 48, "file": "reserve/bgm/bgm_gallery_lounge.mp3", "status": "planned", "prompt": "Warm cozy afternoon craft gallery lounge music in D major, 74 BPM, delicate music box and soft nylon acoustic guitar arpeggios, calm nostalgic atmosphere, no drums, no vocals, seamless loop" },
     { "id": "bgm_night_lamp", "phase": 3, "category": "reserve", "key": "C major", "bpm": 66, "durationSec": 60, "kbps": 48, "file": "reserve/bgm/bgm_night_lamp.mp3", "status": "planned", "prompt": "Soft warm desk lamp evening puzzle game music in C major, 66 BPM, mellow low-register marimba and soft warm pad chords, soothing relaxing bedtime craft mood, no drums, no vocals, seamless loop" },
