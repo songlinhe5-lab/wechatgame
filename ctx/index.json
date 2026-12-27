@@ -164900,17 +164900,17 @@
     },
     {
       "path": "production/specs/beads-powerup-rebalance-core/spec.md",
-      "tokens": 3344,
-      "lines": 122,
-      "sha256": "48ceacd0635c1936a46abf4000e7a4d06b859dee0fc09933ea43bab6df503ae8",
+      "tokens": 3528,
+      "lines": 127,
+      "sha256": "34edf9c5f066da3bd0eb40405cde6141fa59905d7edfa20fb9dfd8e03db0f71d",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Beads 道具数值重平衡、续命公式重构与 GDD v2.38 原子包 Spec",
           "level": 1,
           "startLine": 1,
-          "endLine": 123,
-          "tokens": 3319,
+          "endLine": 128,
+          "tokens": 3504,
           "summary": "Feature: beads-powerup-rebalance-core",
           "keywords": [
             "Beads",
@@ -164995,8 +164995,8 @@
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
           "startLine": 73,
-          "endLine": 102,
-          "tokens": 396,
+          "endLine": 107,
+          "tokens": 580,
           "summary": "",
           "keywords": [
             "Hard",
@@ -165024,8 +165024,8 @@
           "anchor": "§允许修改",
           "level": 3,
           "startLine": 78,
-          "endLine": 97,
-          "tokens": 253,
+          "endLine": 102,
+          "tokens": 437,
           "summary": "games/beads/design/gdd/systems-index.md",
           "keywords": [
             "games",
@@ -165039,8 +165039,8 @@
         {
           "anchor": "§明确禁止触碰",
           "level": 3,
-          "startLine": 98,
-          "endLine": 102,
+          "startLine": 103,
+          "endLine": 107,
           "tokens": 112,
           "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1，本单零新增 src//*.ts）",
           "keywords": [
@@ -165054,8 +165054,8 @@
         {
           "anchor": "§5 Out of Scope（明确不做）",
           "level": 2,
-          "startLine": 103,
-          "endLine": 109,
+          "startLine": 108,
+          "endLine": 114,
           "tokens": 120,
           "summary": "❌ 每日挑战连胜 / 备料周宝箱 daily_drop 投放与 buyPowerupToInventory（归 WXG-",
           "keywords": [
@@ -165070,8 +165070,8 @@
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 110,
-          "endLine": 123,
+          "startLine": 115,
+          "endLine": 128,
           "tokens": 545,
           "summary": "",
           "keywords": [
@@ -165083,8 +165083,8 @@
         {
           "anchor": "§Scenario: 正常主路径（重平衡数值、沙漏冲星与广告继承等级）",
           "level": 3,
-          "startLine": 112,
-          "endLine": 115,
+          "startLine": 117,
+          "endLine": 120,
           "tokens": 193,
           "summary": "WHEN windowRestore Lv2 在纵向更密的 7×6 错位区触发（带 focusColor）、random",
           "keywords": [
@@ -165099,8 +165099,8 @@
         {
           "anchor": "§Scenario: 边界 / 空状态 / 越界输入（续命公式与 207 关 0 赚豆）",
           "level": 3,
-          "startLine": 116,
-          "endLine": 119,
+          "startLine": 121,
+          "endLine": 124,
           "tokens": 159,
           "summary": "WHEN 对 T = 0 / NaN / 116 / 243 / 600 / 864 调 reviveBonusFor(",
           "keywords": [
@@ -165115,8 +165115,8 @@
         {
           "anchor": "§Scenario: 异常 / 不兼容状态（小盘贴边收缩、满阶拒升与强引导兼容）",
           "level": 3,
-          "startLine": 120,
-          "endLine": 123,
+          "startLine": 125,
+          "endLine": 128,
           "tokens": 109,
           "summary": "WHEN windowRestore Lv2 作用在 5×5 小盘；upgradePowerupLevel 收到非法 t",
           "keywords": [
@@ -165132,17 +165132,17 @@
     },
     {
       "path": "production/specs/beads-powerup-rebalance-core/tasks.md",
-      "tokens": 1915,
-      "lines": 62,
-      "sha256": "cee31ec2efd437cb2b4b1d30af91a9834422e801b8c291d0dc6dc21b286bc517",
+      "tokens": 2661,
+      "lines": 81,
+      "sha256": "f7b92d848f29e252b0f8f6233baaf372a8776bbaf11405856faa08c444509ded",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: Beads 道具数值重平衡、续命公式重构与 GDD v2.38 原子包",
           "level": 1,
           "startLine": 1,
-          "endLine": 63,
-          "tokens": 1891,
+          "endLine": 82,
+          "tokens": 2636,
           "summary": "关联 Spec：production/specs/beads-powerup-rebalance-core/spec.m",
           "keywords": [
             "Tasks",
@@ -165175,7 +165175,7 @@
           "startLine": 15,
           "endLine": 54,
           "tokens": 1404,
-          "summary": "[ ] Task 1: GDD v2.38 冻结变更与 Tuning 数值真源原子同步",
+          "summary": "[x] Task 1: GDD v2.38 冻结变更与 Tuning 数值真源原子同步",
           "keywords": [
             "Tasks",
             "Task",
@@ -165200,8 +165200,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 60,
-          "endLine": 63,
-          "tokens": 38,
+          "endLine": 82,
+          "tokens": 783,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

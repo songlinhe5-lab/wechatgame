@@ -78,6 +78,7 @@
 ### 允许修改
 - `games/beads/design/gdd/systems-index.md`
 - `games/beads/design/gdd/systems-index-changelog.md`
+- `games/beads/design/gdd/powerups-v2.md`（一审追认入白名单：`check:frozen-values` B 面 6 处 `RANDOM_RESTORE_COUNT=12` 追平至 16）
 - `games/beads/src/config/tuning/gameplay-powerups.ts`
 - `games/beads/src/config/tuning/gameplay-timer.ts`
 - `games/beads/src/config/tuning/gameplay.ts`
@@ -92,6 +93,10 @@
 - `games/beads/tests/powerup-inventory-and-hourglass.test.ts`
 - `games/beads/tests/powerup-upgrade-and-flow-aura.test.ts`
 - `games/beads/tests/revive.test.ts`
+- `games/beads/tests/powerups.test.ts`（一审追认入白名单：随迁 `RANDOM_RESTORE_COUNT` 12→16）
+- `games/beads/tests/tuning.test.ts`（一审追认入白名单：随迁 `computeClearStars` 续命 2★ 硬封顶）
+- `games/beads/tests/timeout-view.test.ts`（一审追认入白名单：随迁 `reviveBonusFor(600)` 210→180）
+- `games/beads/tests/powerup-bar-m2-ui-and-shell.test.ts`（一审追认入白名单：随迁 0 库存沙漏购后余额 50→70，⛔ 不碰 L350 基线存量债）
 - `production/specs/beads-powerup-rebalance-core/tasks.md`
 - `production/specs/beads-powerup-rebalance-core/checklist.md`
 
