@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5213,
       "lines": 159,
-      "sha256": "4f517ef90e244867bfcc2b46abb74737e4daeacdf8eefd78475779ca05de250e",
+      "sha256": "22751897ecc7d7cb2664a3bdc6eb0d5ba52d72332b782e8f0e13c51e51fa250f",
       "tier": "normal",
       "sections": [
         {
@@ -30848,6 +30848,105 @@
       ]
     },
     {
+      "path": "games/beads/design/audio/audio-archive-catalog.md",
+      "tokens": 7294,
+      "lines": 140,
+      "sha256": "a872c7d16a83b9606dc88522fa7e6c7f7d846ddd72f9708ea093208760c25150",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§《千面拼豆》全量生成音频归档总表（含需求出处）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 141,
+          "tokens": 7271,
+          "summary": "归档日期：2026-12-27",
+          "keywords": [
+            "千面拼豆",
+            "全量生成音频",
+            "归档总表",
+            "含需求出处"
+          ]
+        },
+        {
+          "anchor": "§1 现役基线（已入库 · 38 条）",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 24,
+          "tokens": 178,
+          "summary": "现役 SFX 35 games/beads/audio/sfx-raw/ → 烧入 src/config/audioAs",
+          "keywords": [
+            "SFX",
+            "games",
+            "beads",
+            "audio",
+            "sfx",
+            "raw"
+          ]
+        },
+        {
+          "anchor": "§2 二 / 三 / 四期储备与限定 BGM（27 首独立曲目）",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 58,
+          "tokens": 2335,
+          "summary": "二期·禅意模式 [bgm_zen_rain_v1.mp3](../../audio/reserve/bgm/bgm_ze",
+          "keywords": [
+            "BGM",
+            "bgm_zen_rain_v1",
+            "mp3",
+            "audio",
+            "reserve",
+            "bgm"
+          ]
+        },
+        {
+          "anchor": "§3 Fever / Combo 局内奖励时段演示样带与纯节奏轨（8 文件）",
+          "level": 2,
+          "startLine": 59,
+          "endLine": 73,
+          "tokens": 666,
+          "summary": "[demo_fever_pitchup_easy.mp3](../../audio/reserve/bgm/demo_f",
+          "keywords": [
+            "Fever",
+            "Combo",
+            "demo_fever_pitchup_easy",
+            "mp3",
+            "audio",
+            "reserve"
+          ]
+        },
+        {
+          "anchor": "§4 二 / 三 / 四期预留 SFX 候选（16 ID × 3 版 = 48 文件）",
+          "level": 2,
+          "startLine": 74,
+          "endLine": 130,
+          "tokens": 3369,
+          "summary": "注：ElevenLabs 接口最短申请时长为 0.50s，因此规格上限 capMs < 500 的音效均按 0.50s ",
+          "keywords": [
+            "SFX",
+            "ElevenLabs",
+            "capMs",
+            "四期预留",
+            "候选",
+            "文件"
+          ]
+        },
+        {
+          "anchor": "§5 归档完整性与后续入库指引",
+          "level": 2,
+          "startLine": 131,
+          "endLine": 141,
+          "tokens": 232,
+          "summary": "磁盘核对：",
+          "keywords": [
+            "归档完整性与",
+            "后续入库指引"
+          ]
+        }
+      ]
+    },
+    {
       "path": "games/beads/design/audio/audio-events.md",
       "tokens": 16438,
       "lines": 243,
@@ -31044,17 +31143,17 @@
     },
     {
       "path": "games/beads/design/audio/audio-roadmap-phase2-4.md",
-      "tokens": 2990,
-      "lines": 110,
-      "sha256": "0d91889205701d26a5e91dddfee08a414586e4accfec0f50b4c8cc1b98bb918c",
+      "tokens": 3043,
+      "lines": 111,
+      "sha256": "7059ea8ac75ac6b04d841d09b15c0da3bbea8e32528c5f4e8d4acf1f63849c03",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§《千面拼豆》2 / 3 / 4 期音频规划与预留总表",
           "level": 1,
           "startLine": 1,
-          "endLine": 111,
-          "tokens": 2971,
+          "endLine": 112,
+          "tokens": 3024,
           "summary": "日期：2026-12-27",
           "keywords": [
             "千面拼豆",
@@ -31065,8 +31164,8 @@
         {
           "anchor": "§1 预算红线与架构策略",
           "level": 2,
-          "startLine": 15,
-          "endLine": 30,
+          "startLine": 16,
+          "endLine": 31,
           "tokens": 360,
           "summary": "1. 主包 SFX 零溢出策略：",
           "keywords": [
@@ -31078,8 +31177,8 @@
         {
           "anchor": "§2 二期 / 三期 / 四期 SFX 预留清单（16 条）",
           "level": 2,
-          "startLine": 31,
-          "endLine": 67,
+          "startLine": 32,
+          "endLine": 68,
           "tokens": 961,
           "summary": "所有 ID 均为预留命名，尚未计入 AUDIO_CLIP_TOTAL（避免空占位破坏 A05-24 闭合门）；待对应玩法",
           "keywords": [
@@ -31094,8 +31193,8 @@
         {
           "anchor": "§2.1 二期（核心体验扩展：Fever 大招 + 禅意沉浸 + 装扮深化）",
           "level": 3,
-          "startLine": 35,
-          "endLine": 45,
+          "startLine": 36,
+          "endLine": 46,
           "tokens": 341,
           "summary": "sfx_fever_enter 650ms 进入 Fever 奖励时段（自动续豆开启） 温暖上扬风铃扫弦 + 柔和铜钵共",
           "keywords": [
@@ -31110,8 +31209,8 @@
         {
           "anchor": "§2.2 三期（社交 / 分享 / 活动留存）",
           "level": 3,
-          "startLine": 46,
-          "endLine": 55,
+          "startLine": 47,
+          "endLine": 56,
           "tokens": 253,
           "summary": "sfx_poster_snap 320ms G04 分享海报生成/保存瞬间 温柔复古快门「咔擦」+ 纸张轻落 reser",
           "keywords": [
@@ -31126,8 +31225,8 @@
         {
           "anchor": "§2.3 四期（赛季 / 节日限定皮肤与收藏）",
           "level": 3,
-          "startLine": 56,
-          "endLine": 67,
+          "startLine": 57,
+          "endLine": 68,
           "tokens": 250,
           "summary": "sfx_season_unlock 750ms 赛季主题关包 / 限定章解锁 柔美竖琴上滑 + 温暖木钟长尾 reser",
           "keywords": [
@@ -31142,8 +31241,8 @@
         {
           "anchor": "§3 BGM 储备款与限定款规划（8 首，全部分包预留）",
           "level": 2,
-          "startLine": 68,
-          "endLine": 105,
+          "startLine": 69,
+          "endLine": 106,
           "tokens": 1142,
           "summary": "",
           "keywords": [
@@ -31156,8 +31255,8 @@
         {
           "anchor": "§3.1 常规储备款（4 首 · 补足长线防听腻与模式差异）",
           "level": 3,
-          "startLine": 70,
-          "endLine": 79,
+          "startLine": 71,
+          "endLine": 80,
           "tokens": 359,
           "summary": "bgm_zen_rain 二期 · 禅意模式专属 F 大调 / ♩=68 / 60s 柔暖电钢琴 + 极轻微窗外雨声白噪",
           "keywords": [
@@ -31170,8 +31269,8 @@
         {
           "anchor": "§3.2 节日 / 季节限定款（4 首 · 活动期热切换与典藏收藏）",
           "level": 3,
-          "startLine": 80,
-          "endLine": 88,
+          "startLine": 81,
+          "endLine": 89,
           "tokens": 263,
           "summary": "bgm_limited_spring 四期 · 春日樱花限定 G 大调 / ♩=86 / 60s 清新长笛泛音 + 轻盈",
           "keywords": [
@@ -31185,8 +31284,8 @@
         {
           "anchor": "§3.3 局内 5–8s Fever / Combo 奖励时段音频归档结论（2026-12-27 拍板）",
           "level": 3,
-          "startLine": 89,
-          "endLine": 105,
+          "startLine": 90,
+          "endLine": 106,
           "tokens": 444,
           "summary": "1. 方向 A（归档备选 · 待 Combo 实机体验拍板）：",
           "keywords": [
@@ -31201,8 +31300,8 @@
         {
           "anchor": "§4 生成与验收标准（全期通用）",
           "level": 2,
-          "startLine": 106,
-          "endLine": 111,
+          "startLine": 107,
+          "endLine": 112,
           "tokens": 197,
           "summary": "1. SFX：优先使用 ElevenLabs Sound Effects API（eleven_text_to_soun",
           "keywords": [

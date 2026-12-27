@@ -9,6 +9,7 @@
   - [audio-events.md](file:///Users/stephenhe/Development/workspace/wechatgame/games/beads/design/audio/audio-events.md)（现役 38 条事件真源）
   - [2026-12-26-phase2-fever-smart-autoselect.md](file:///Users/stephenhe/Development/workspace/wechatgame/games/beads/design/proposals/2026-12-26-phase2-fever-smart-autoselect.md)（二期 Fever 大招储备）
   - [MANIFEST.json](file:///Users/stephenhe/Development/workspace/wechatgame/games/beads/audio/reserve/MANIFEST.json)（预留音频文件清单）
+  - [audio-archive-catalog.md](file:///Users/stephenhe/Development/workspace/wechatgame/games/beads/design/audio/audio-archive-catalog.md)（83 个储备音频全量归档与需求出处总表）
 
 ---
 
