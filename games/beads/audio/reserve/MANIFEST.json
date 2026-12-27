@@ -352,8 +352,36 @@
       "KB": 352.1,
       "requestId": "kjne9wiwq7ThvFcd5lCr",
       "file": "reserve/bgm/bgm_gallery_lounge.mp3",
-      "status": "ready",
-      "prompt": "Warm cozy afternoon craft gallery lounge music in D major, 74 BPM, delicate music box and soft nylon acoustic guitar arpeggios, calm nostalgic atmosphere, no drums, no vocals, seamless loop"
+      "status": "candidates_ready",
+      "prompt": "Warm cozy afternoon craft gallery lounge music in D major, 74 BPM, delicate music box and soft nylon acoustic guitar arpeggios, calm nostalgic atmosphere, no drums, no vocals, seamless loop",
+      "candidates": [
+        {
+          "variant": "v1",
+          "style": "八音盒与尼龙吉他",
+          "file": "reserve/bgm/bgm_gallery_lounge.mp3",
+          "KB": 352.1,
+          "requestId": "kjne9wiwq7ThvFcd5lCr",
+          "prompt": "Warm cozy afternoon craft gallery lounge music in D major, 74 BPM, delicate music box and soft nylon acoustic guitar arpeggios, calm nostalgic atmosphere, no drums, no vocals, seamless loop"
+        },
+        {
+          "variant": "v2",
+          "style": "毛毡钢琴与大提琴",
+          "bpm": 72,
+          "file": "reserve/bgm/bgm_gallery_lounge_v2.mp3",
+          "KB": 352.1,
+          "requestId": "SYHjzr31GpIDvNiTOive",
+          "prompt": "Intimate warm gallery lounge music in D major, 72 BPM, gentle felt upright piano melody with soft sustained cello harmony and subtle vinyl room warmth, calm refined craft exhibition mood, no drums, no percussion, no vocals, seamless loop"
+        },
+        {
+          "variant": "v3",
+          "style": "木长笛与竖琴午茶",
+          "bpm": 76,
+          "file": "reserve/bgm/bgm_gallery_lounge_v3.mp3",
+          "KB": 352.1,
+          "requestId": "ZLso6sqn3zhayKk5lSrZ",
+          "prompt": "Breezy sunlit craft gallery afternoon music in D major, 76 BPM, delicate wooden flute whispers over gentle harp arpeggios and soft warm vibraphone pads, peaceful nostalgic atmosphere, no drums, no vocals, seamless loop"
+        }
+      ]
     },
     {
       "id": "bgm_night_lamp",
@@ -366,8 +394,36 @@
       "KB": 352.1,
       "requestId": "0pZalrS7zWtO5Ek8S4bQ",
       "file": "reserve/bgm/bgm_night_lamp.mp3",
-      "status": "ready",
-      "prompt": "Soft warm desk lamp evening puzzle game music in C major, 66 BPM, mellow low-register marimba and soft warm pad chords, soothing relaxing bedtime craft mood, no drums, no vocals, seamless loop"
+      "status": "candidates_ready",
+      "prompt": "Soft warm desk lamp evening puzzle game music in C major, 66 BPM, mellow low-register marimba and soft warm pad chords, soothing relaxing bedtime craft mood, no drums, no vocals, seamless loop",
+      "candidates": [
+        {
+          "variant": "v1",
+          "style": "低音马林巴与暖垫",
+          "file": "reserve/bgm/bgm_night_lamp.mp3",
+          "KB": 352.1,
+          "requestId": "0pZalrS7zWtO5Ek8S4bQ",
+          "prompt": "Soft warm desk lamp evening puzzle game music in C major, 66 BPM, mellow low-register marimba and soft warm pad chords, soothing relaxing bedtime craft mood, no drums, no vocals, seamless loop"
+        },
+        {
+          "variant": "v2",
+          "style": "弱音钢琴与萤火钢片琴",
+          "bpm": 64,
+          "file": "reserve/bgm/bgm_night_lamp_v2.mp3",
+          "KB": 352.1,
+          "requestId": "VVmhz1bN6q1a2hJ4OukM",
+          "prompt": "Peaceful late-night desk lamp craft puzzle music in C major, 64 BPM, soft muted felt piano chords with sparse starry celesta notes and warm quiet breathy pad, cozy sleepy bedtime sanctuary, no drums, no percussion, no vocals, seamless loop"
+        },
+        {
+          "variant": "v3",
+          "style": "尼龙吉他与暖风卡林巴",
+          "bpm": 68,
+          "file": "reserve/bgm/bgm_night_lamp_v3.mp3",
+          "KB": 352.1,
+          "requestId": "OymLjkE2Y6QvotCot5ay",
+          "prompt": "Gentle evening bedside handmade craft music in C major, 68 BPM, slow warm nylon guitar lullaby arpeggios with soft low kalimba notes and distant gentle night crickets ambience, soothing relaxing mood, no drums, no vocals, seamless loop"
+        }
+      ]
     },
     {
       "id": "bgm_limited_spring",
@@ -380,8 +436,36 @@
       "KB": 352.1,
       "requestId": "EZLviEcn7wI0fYVam2YT",
       "file": "reserve/bgm/bgm_limited_spring.mp3",
-      "status": "ready",
-      "prompt": "Fresh gentle spring cherry blossom craft game limited event background music in G major, 86 BPM, airy soft flute harmonics, light acoustic guitar and delicate music box, warm breezy mood, no heavy drums, no vocals, seamless loop"
+      "status": "candidates_ready",
+      "prompt": "Fresh gentle spring cherry blossom craft game limited event background music in G major, 86 BPM, airy soft flute harmonics, light acoustic guitar and delicate music box, warm breezy mood, no heavy drums, no vocals, seamless loop",
+      "candidates": [
+        {
+          "variant": "v1",
+          "style": "长笛泛音吉他八音盒",
+          "file": "reserve/bgm/bgm_limited_spring.mp3",
+          "KB": 352.1,
+          "requestId": "EZLviEcn7wI0fYVam2YT",
+          "prompt": "Fresh gentle spring cherry blossom craft game limited event background music in G major, 86 BPM, airy soft flute harmonics, light acoustic guitar and delicate music box, warm breezy mood, no heavy drums, no vocals, seamless loop"
+        },
+        {
+          "variant": "v2",
+          "style": "春日钢琴与弦乐拨奏",
+          "bpm": 88,
+          "file": "reserve/bgm/bgm_limited_spring_v2.mp3",
+          "KB": 352.1,
+          "requestId": "sQMSqY9dLdFGmao3KTOw",
+          "prompt": "Bright tender spring garden craft game limited event music in G major, 88 BPM, sparkling light upright piano melody with gentle pizzicato strings and airy breeze pad, fresh blooming petals mood, no heavy drums, no vocals, seamless loop"
+        },
+        {
+          "variant": "v3",
+          "style": "樱风卡林巴与竖琴",
+          "bpm": 84,
+          "file": "reserve/bgm/bgm_limited_spring_v3.mp3",
+          "KB": 352.1,
+          "requestId": "8Ate9lvsT0f4WVjs0hI2",
+          "prompt": "Playful serene spring cherry blossom craft game music in G major, 84 BPM, warm wooden kalimba lead floating over delicate harp chords and soft tiny wind chime accents, sunny joyful calm, no heavy drums, no vocals, seamless loop"
+        }
+      ]
     },
     {
       "id": "bgm_limited_summer",
@@ -394,8 +478,36 @@
       "KB": 352.1,
       "requestId": "f6qhCK0RZaFauz10k9MI",
       "file": "reserve/bgm/bgm_limited_summer.mp3",
-      "status": "ready",
-      "prompt": "Sunny breezy seaside summer craft game limited event background music in C major, 92 BPM, warm ukulele strums, gentle glass wind chimes and very soft distant ocean wave texture, cheerful calm, no heavy drums, no vocals, seamless loop"
+      "status": "candidates_ready",
+      "prompt": "Sunny breezy seaside summer craft game limited event background music in C major, 92 BPM, warm ukulele strums, gentle glass wind chimes and very soft distant ocean wave texture, cheerful calm, no heavy drums, no vocals, seamless loop",
+      "candidates": [
+        {
+          "variant": "v1",
+          "style": "尤克里里风铃与海浪",
+          "file": "reserve/bgm/bgm_limited_summer.mp3",
+          "KB": 352.1,
+          "requestId": "f6qhCK0RZaFauz10k9MI",
+          "prompt": "Sunny breezy seaside summer craft game limited event background music in C major, 92 BPM, warm ukulele strums, gentle glass wind chimes and very soft distant ocean wave texture, cheerful calm, no heavy drums, no vocals, seamless loop"
+        },
+        {
+          "variant": "v2",
+          "style": "海风木琴与钟琴轻跳",
+          "bpm": 96,
+          "file": "reserve/bgm/bgm_limited_summer_v2.mp3",
+          "KB": 352.1,
+          "requestId": "uY5URoCYucVcmdu5NZnD",
+          "prompt": "Cheerful sunny seaside craft game limited event music in C major, 96 BPM, light warm wooden marimba and bright glockenspiel melody with soft acoustic guitar strums and airy shaker pulse, refreshing coastal summer breeze, no heavy drums, no vocals, seamless loop"
+        },
+        {
+          "variant": "v3",
+          "style": "午后电钢与玻璃风铃",
+          "bpm": 90,
+          "file": "reserve/bgm/bgm_limited_summer_v3.mp3",
+          "KB": 352.1,
+          "requestId": "89dUqQqVm2MLN9f6tdA3",
+          "prompt": "Relaxing golden summer porch craft game music in C major, 90 BPM, warm breezy electric piano chords with sparkling celesta accents and soft nylon guitar bassline, lazy sunny vacation vibe, no heavy drums, no vocals, seamless loop"
+        }
+      ]
     },
     {
       "id": "bgm_limited_autumn",
@@ -408,8 +520,36 @@
       "KB": 352.1,
       "requestId": "6qzOdjOPaoCZSuE0zd5J",
       "file": "reserve/bgm/bgm_limited_autumn.mp3",
-      "status": "ready",
-      "prompt": "Cozy golden autumn workshop craft game limited event background music in A major, 78 BPM, soft warm accordion pad, mellow wooden marimba and gentle acoustic plucking, nostalgic comforting mood, no heavy drums, no vocals, seamless loop"
+      "status": "candidates_ready",
+      "prompt": "Cozy golden autumn workshop craft game limited event background music in A major, 78 BPM, soft warm accordion pad, mellow wooden marimba and gentle acoustic plucking, nostalgic comforting mood, no heavy drums, no vocals, seamless loop",
+      "candidates": [
+        {
+          "variant": "v1",
+          "style": "手风琴垫马林巴拨弦",
+          "file": "reserve/bgm/bgm_limited_autumn.mp3",
+          "KB": 352.1,
+          "requestId": "6qzOdjOPaoCZSuE0zd5J",
+          "prompt": "Cozy golden autumn workshop craft game limited event background music in A major, 78 BPM, soft warm accordion pad, mellow wooden marimba and gentle acoustic plucking, nostalgic comforting mood, no heavy drums, no vocals, seamless loop"
+        },
+        {
+          "variant": "v2",
+          "style": "枫林木吉他与大提琴",
+          "bpm": 76,
+          "file": "reserve/bgm/bgm_limited_autumn_v2.mp3",
+          "KB": 352.1,
+          "requestId": "Utet7YrAQ2qL12wMMCil",
+          "prompt": "Cozy golden autumn leaves craft game limited event music in A major, 76 BPM, warm fingerpicked acoustic guitar melody with mellow sustained cello and delicate music box sparkle, nostalgic comforting harvest warmth, no drums, no vocals, seamless loop"
+        },
+        {
+          "variant": "v3",
+          "style": "暖炉电钢轻爵士",
+          "bpm": 80,
+          "file": "reserve/bgm/bgm_limited_autumn_v3.mp3",
+          "KB": 352.1,
+          "requestId": "YFfWI7ND2WNrVjQ3DSOQ",
+          "prompt": "Gentle crisp autumn cafe craft game music in A major, 80 BPM, cozy upright piano chords with soft brushed shaker, gentle plucked upright bass and warm vibraphone tones, peaceful amber afternoon mood, no heavy drums, no vocals, seamless loop"
+        }
+      ]
     },
     {
       "id": "bgm_limited_winter",
@@ -422,8 +562,36 @@
       "KB": 352.1,
       "requestId": "yDoeJ4nn9VtHxcCoXlZb",
       "file": "reserve/bgm/bgm_limited_winter.mp3",
-      "status": "ready",
-      "prompt": "Warm snowy winter hearth and festive new year craft game limited event background music in D major, 80 BPM, sparkling celesta, cozy wooden marimba and tiny soft sleigh bell accents, joyful warm peaceful, no heavy drums, no vocals, seamless loop"
+      "status": "candidates_ready",
+      "prompt": "Warm snowy winter hearth and festive new year craft game limited event background music in D major, 80 BPM, sparkling celesta, cozy wooden marimba and tiny soft sleigh bell accents, joyful warm peaceful, no heavy drums, no vocals, seamless loop",
+      "candidates": [
+        {
+          "variant": "v1",
+          "style": "钢片琴马林巴与雪铃",
+          "file": "reserve/bgm/bgm_limited_winter.mp3",
+          "KB": 352.1,
+          "requestId": "yDoeJ4nn9VtHxcCoXlZb",
+          "prompt": "Warm snowy winter hearth and festive new year craft game limited event background music in D major, 80 BPM, sparkling celesta, cozy wooden marimba and tiny soft sleigh bell accents, joyful warm peaceful, no heavy drums, no vocals, seamless loop"
+        },
+        {
+          "variant": "v2",
+          "style": "雪夜壁炉竖琴与弦乐",
+          "bpm": 78,
+          "file": "reserve/bgm/bgm_limited_winter_v2.mp3",
+          "KB": 352.1,
+          "requestId": "bPBOdnteQcBZDppn2141",
+          "prompt": "Warm snowy winter evening craft game limited event music in D major, 78 BPM, delicate harp arpeggios, soft warm string ensemble pad and gentle distant music box lead, peaceful glowing hearth atmosphere, no heavy drums, no vocals, seamless loop"
+        },
+        {
+          "variant": "v3",
+          "style": "新年暖调钢琴八音盒",
+          "bpm": 82,
+          "file": "reserve/bgm/bgm_limited_winter_v3.mp3",
+          "KB": 352.1,
+          "requestId": "zuI6nUlhyGAZuYEz4z3z",
+          "prompt": "Joyful gentle winter holiday craft game music in D major, 82 BPM, tender sparkling felt piano melody paired with warm glockenspiel and very subtle cozy sleigh bell shimmer, nostalgic festive warmth, no heavy drums, no vocals, seamless loop"
+        }
+      ]
     }
   ]
 }
