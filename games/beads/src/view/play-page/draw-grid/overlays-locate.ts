@@ -12,7 +12,7 @@ import { liveVisibleXMaxVal, liveVisibleXMinVal, PUZZLE_BAND } from '../../../co
 import { DANGER_PULSE_MS } from '../../../config/tuning/motion-hint.js';
 import type { BeadsSnapshot } from '../../../game/state.js';
 import { drawGhostSymbol } from '../../bead-render.js';
-import { beadColorOf, withAlpha, type BeadInks, type BeadsPalette } from '../../palette.js';
+import { VFX_WARM_WHITE, beadColorOf, withAlpha, type BeadInks, type BeadsPalette } from '../../palette.js';
 import { locatePulseScreenRadius, sandwichRingWidths } from '../../scene-vfx.js';
 import { WOOD_CONTROL_INK } from '../../../config/wood-palette.js';
 import { drawIdleHintRing, drawLocateCutoutOverlay, drawLocateFirefly, HINT_EFFECT_FLAGS, ringFitRadius } from '../../locate-vfx.js';
@@ -129,7 +129,7 @@ export function drawGridOverlaysLocate(
                     const r = locatePulseScreenRadius(snap.gridCell, snap.reduceMotion ? 1 : p) * k;
                     const pa = snap.reduceMotion ? 1 : Math.sin(p * Math.PI);
                     // E2 三层高反差夹心环：暖纸厚白衬 + 可可深墨分界 + hintBlue 主环（零新增色、禁金）
-                    builder.circle(lx, ly, r, { stroke: withAlpha(palette.panel, pa), lineWidth: wHalo });
+                    builder.circle(lx, ly, r, { stroke: withAlpha(VFX_WARM_WHITE, pa), lineWidth: wHalo });
                     builder.circle(lx, ly, r, { stroke: withAlpha(palette.shadowInk, pa), lineWidth: wInk });
                     builder.circle(lx, ly, r, { stroke: withAlpha(palette.hintBlue, pa), lineWidth: fitMainW });
                 }
@@ -141,7 +141,7 @@ export function drawGridOverlaysLocate(
                     const wHalo = wInk + 2 * fit.haloW;
                     const frameA = snap.reduceMotion || hold > 0 ? 1 : Math.sin(p * Math.PI);
                     const lr = cellHalf * k;
-                    builder.circle(lx, ly, lr, { stroke: withAlpha(palette.panel, frameA), lineWidth: wHalo });
+                    builder.circle(lx, ly, lr, { stroke: withAlpha(VFX_WARM_WHITE, frameA), lineWidth: wHalo });
                     builder.circle(lx, ly, lr, { stroke: withAlpha(palette.shadowInk, frameA), lineWidth: wInk });
                     builder.circle(lx, ly, lr, { stroke: withAlpha(palette.hintBlue, frameA), lineWidth: fit.mainW });
                 }
@@ -169,7 +169,7 @@ export function drawGridOverlaysLocate(
                         const inkA = BLOCKER_ALPHA_MIN + (BLOCKER_ALPHA_MAX - BLOCKER_ALPHA_MIN) * pulse;
                         const ch = snap.gridCell * 0.16;
                         const cy0 = ly + cellHalf * 0.34 + (rm ? 0 : 2.2 * pulse);
-                        const caretHalo = withAlpha(palette.panel, inkA * 0.9);
+                        const caretHalo = withAlpha(VFX_WARM_WHITE, inkA * 0.9);
                         const caretInk = withAlpha(WOOD_CONTROL_INK.goldAccent, inkA);
                         builder.line(lx - ch, cy0, lx, cy0 + ch, caretHalo, 4.4);
                         builder.line(lx, cy0 + ch, lx + ch, cy0, caretHalo, 4.4);

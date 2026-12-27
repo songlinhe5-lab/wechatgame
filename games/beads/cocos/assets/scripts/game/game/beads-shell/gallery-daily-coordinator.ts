@@ -5,7 +5,7 @@
  * pure-refactor：零行为变化 / 零视觉变化 / 零存档变更。
  */
 import type { GameServices } from '../../../framework/index';
-import { beadStyleLabel, FACET4_STYLE_ID } from '../../config/tuning/bead-style';
+import { baseBeadStyleId, beadStyleLabel, FACET4_STYLE_ID } from '../../config/tuning/bead-style';
 import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, STAR_MAX } from '../../config/tuning/gameplay-scoring';
 import { SHOP_CAT_DEFAULT_STYLE_SET } from '../../config/tuning/menu-shop-cat';
 
@@ -280,11 +280,15 @@ export class GalleryDailyCoordinator {
             if (s > 0) cleared += 1;
             total += s;
         }
+        const ownedBeadFamilies = new Set<string>();
+        for (let i = 0; i < save.ownedBeadStyleIds.length; i += 1) {
+            ownedBeadFamilies.add(baseBeadStyleId(save.ownedBeadStyleIds[i]!));
+        }
         const facts: StampEvalFacts = {
             clearedLevels: cleared,
             totalStars: total,
             ownedMatCount: save.ownedSkinIds.length,
-            ownedBeadStyleCount: save.ownedBeadStyleIds.length,
+            ownedBeadStyleCount: ownedBeadFamilies.size,
             maxComboTierReached: this._host.maxComboTierReached,
             artisanOrderCount: save.artisanOrderUids.length,
             // 印章判据 = 「曾完成每日挑战」（desc：完成 1 次），⛔ 当日口径：
@@ -428,6 +432,7 @@ export class GalleryDailyCoordinator {
             colorCount: diff.c,
             beadCount: diff.n,
             tierLabel: diff.label,
+            skinId: this.play.skinId,
             // `[WXG-T-1335 · P3-C4]` 海报出镜咪豆：静态庆祝姿（⛔ 不依赖 FSM 瞬态；装扮/双套随档）。
             shopCat: {
                 visible: true,

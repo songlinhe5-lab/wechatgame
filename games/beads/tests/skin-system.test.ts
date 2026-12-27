@@ -201,29 +201,24 @@ describe('EP12-S8 ① 皮肤注册表：暖纸即默认 + 冷紫灰收编（裁�
         expect(skinById(DEFAULT_SKIN_ID)).toBe(DEFAULT_SKIN);
     });
 
-    it('cool-violet 取值史证（EP12-S1 改动前 DEFAULT_PALETTE 逐字段；git 史证 = HEAD e8b81a9）', () => {
-        // 史证快照门：本表 = 冷紫灰肤的唯一合法值源，漂移即红（改值须走裁定 + 差分记账）。
+    it('cool-violet 统一收编为 9 枚静底台面垫（WXG-T-1446）：保留冷紫灰静底色，其余 UI 令牌继承 DEFAULT_PALETTE', () => {
         expect(COOL_VIOLET_SKIN.id).toBe('cool-violet');
         expect(COOL_VIOLET_SKIN.label).toBe('冷紫灰');
+        expect(COOL_VIOLET_SKIN.pattern).toBe('studio-grid');
         const t = COOL_VIOLET_SKIN.tokens;
         expect(t.background).toBe('#ECEAF3'); // bg_base 冷紫灰
         expect(t.panel).toBe('#FFFFFF');
         expect(t.panelBorder).toBe('#E2DFF0');
         expect(t.slot).toBe('#F7F6FB');
         expect(t.slotBorder).toBe('#D8D5E6');
-        expect(t.traySlot).toBe('#4A5060'); // 托盘槽底（WXG-T-261 二批定稿，与肤无关）
         expect(t.slotDashed).toBe('#C9C5DA');
-        expect(t.locked).toBe('#B9B4CC');
-        expect(t.text).toBe('#2A2E43');
-        expect(t.textDim).toBe('#6E7288');
-        expect(t.accentPrimary).toBe('#2A2E43'); // 深藏青（未并入木色）
-        expect(t.accentPurple).toBe('#7C6FD9');
-        expect(t.success).toBe('#3FBF6B');
-        expect(t.danger).toBe('#E8434A');
-        expect(t.hintBlue).toBe('#3D7BF5');
-        expect(t.adBadge).toBe('#2A2E43');
-        expect(t.bannerBackdrop).toBe('#33333D');
-        expect(t.bannerText).toBe('#FDF6E9');
+        expect(t.cardPressed).toBe('#F7F6FB');
+        expect(t.cardDisabled).toBe('#F7F6FB');
+        expect(t.cardDisabledBorder).toBe('#D8D5E6');
+        // UI 控件令牌统一继承默认暖木色，消除 150 豆改整套 UI 的倒挂
+        expect(t.accentPrimary).toBe(DEFAULT_PALETTE.accentPrimary);
+        expect(t.woodFace).toBe(DEFAULT_PALETTE.woodFace);
+        expect(t.shadowInk).toBe(DEFAULT_PALETTE.shadowInk);
     });
 
     it('两肤 tokens 结构恒等（字段键集相同）+ 模块级 Object.freeze（immutable 纪律）', () => {
@@ -393,13 +388,16 @@ describe('EP12-S8 ③ cycle-skin 钮族：present · 循环 · 恰写档 1 次 �
 // ══════════════════ ④ 渲染生效（A2 / A5 + 珠面不动铁律）
 
 describe('EP12-S8 ④ 切肤渲染：下一帧生效零过渡 · 结构恒等 + sha ≠ · 珠体族零变更', () => {
-    it('A2 前半：切肤前后整帧 kinds 逐 kind 计数与 total ≡（纯墨改写不增减图元）', () => {
+    it('A2 前半：切肤前后前景图元（非 back 桌垫层）逐 kind 计数恒等；cool-violet 新增 back 桌面质感', () => {
         const harness = boot(newStorage());
         const game = enterPaused(harness);
         const f0 = frame(harness);
         game.applySettingsAction('cycle-skin');
         const f1 = frame(harness);
-        expect(kindCount(f1)).toEqual(kindCount(f0)); // 结构恒等（第十六次复评判例同构）
+        const fg0 = cmdList(f0).filter((c) => (c as { back?: boolean }).back !== true).map((c) => JSON.stringify(c));
+        const fg1 = cmdList(f1).filter((c) => (c as { back?: boolean }).back !== true).map((c) => JSON.stringify(c));
+        expect(kindCount(fg1)).toEqual(kindCount(fg0));
+        expect(cmdList(f1).some((c) => (c as { back?: boolean }).back === true && c.kind === 'line')).toBe(true);
     });
 
     it('A2 后半 + A5：帧内容确实变（sha ≠）且下一帧生效、无中间态', () => {
@@ -445,24 +443,24 @@ describe('EP12-S8 ④ 切肤渲染：下一帧生效零过渡 · 结构恒等 + 
         // 与 `bead-style-settings.test.ts` 豆径作用域腿同手法，K-035）。
         expect(placeColor(game, game.grid.requiredColor(0, 0), 0, 0)).toBe(true);
         expect(game.giveTrayBead(2)).toBeGreaterThanOrEqual(0);
+        const isFg = (c: DrawCommand): boolean => (c as { back?: boolean }).back !== true;
         const f0 = frame(harness);
-        const puzzle0 = cmdList(f0).filter(inPuzzle);
-        const tray0 = cmdList(f0).filter(inTray);
+        const puzzle0 = cmdList(f0).filter((c) => inPuzzle(c) && isFg(c));
+        const tray0 = cmdList(f0).filter((c) => inTray(c) && isFg(c));
         expect(puzzle0.length).toBeGreaterThan(0); // 阳性对照：观测窗非空
         expect(tray0.length).toBeGreaterThan(0);
 
         game.applySettingsAction('cycle-skin');
         const f1 = frame(harness);
-        expect(cmdList(f1).filter(inPuzzle)).toEqual(puzzle0); // 盘面零变更（B0/凹槽/珠体全族）
-        // 托盘带：**珠体族**（circle/polygon）零变更；托盘面板 rect 属 UI 族（应随肤变，
-        // 见下一腿阳性对照）⇒ rect 不入本观测窗。
+        expect(cmdList(f1).filter((c) => inPuzzle(c) && isFg(c))).toEqual(puzzle0); // 盘面前景零变更
+        // 托盘带：**珠体族**（circle/polygon）零变更；托盘面板 rect 属 UI 族。
         const beadFamily = (cs: DrawCommand[]): DrawCommand[] =>
             cs.filter((c) => c.kind === 'circle' || c.kind === 'polygon');
-        expect(beadFamily(cmdList(f1).filter(inTray))).toEqual(beadFamily(tray0));
-        // 阳性对照（K-060）：托盘带内 UI 族 rect（托盘面板等）确实随肤变 ⇒ 上面的
-        // 「珠体族不变」是作用域门禁，不是渲染坏死（⛔ 不写死面板几何，整体序列比较）。
-        const trayRects = (cs: DrawCommand[]): DrawCommand[] => cs.filter(inTray).filter((c) => c.kind === 'rect');
-        expect(JSON.stringify(trayRects(cmdList(f1)))).not.toBe(JSON.stringify(trayRects(tray0)));
+        expect(beadFamily(cmdList(f1).filter((c) => inTray(c) && isFg(c)))).toEqual(beadFamily(tray0));
+        // 阳性对照（K-060）：桌面质感层（back: true）确实随肤出现。
+        const backCount0 = cmdList(f0).filter((c) => !isFg(c)).length;
+        const backCount1 = cmdList(f1).filter((c) => !isFg(c)).length;
+        expect(backCount1).toBeGreaterThan(backCount0);
     });
 });
 
@@ -501,7 +499,7 @@ describe('EP12-S9 ⑤ levelDraft.skin：透传 · 结构校验 · 导入复验�
         expect(unknownId.ok).toBe(true); // 不拒收关卡本体（422 面零新增）
     });
 
-    it('importLevel（注册腿）：导入成功 ⇒ settings.skinId 应用 + 渲染层换引用', () => {
+    it('importLevel（注册腿）：导入成功 ⇒ 运行态预览 skin 生效，不覆写本地存档偏好（WXG-T-1446）', () => {
         const harness = boot(newStorage());
         const game = harness.game;
         expect(game.skinId).toBe(FIRST_SKIN);
@@ -510,7 +508,8 @@ describe('EP12-S9 ⑤ levelDraft.skin：透传 · 结构校验 · 导入复验�
         expect(game.skinId).toBe(SECOND_SKIN);
         expect(game.snapshot.skinId).toBe(SECOND_SKIN);
         expect(game.palette).toBe(skinById(SECOND_SKIN)!.tokens);
-        expect(settingsOf(harness.storage)['skinId']).toBe(SECOND_SKIN); // 已落盘
+        // 调试导入不覆盖玩家本地存档的台面垫偏好
+        expect(settingsOf(harness.storage)['skinId']).toBe(FIRST_SKIN);
     });
 
     it('K-064 反例腿：谎报未注册 skin ⇒ 导入成功但回落默认肤 + 一次性告警', () => {

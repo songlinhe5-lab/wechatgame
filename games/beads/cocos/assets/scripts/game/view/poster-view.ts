@@ -25,7 +25,8 @@ import { menuBitmapReady } from './bitmap-ready';
 import { drawBeadFace } from './menu-signage';
 import { STAR_LABELS, isPressed } from './meta-widgets';
 import { formatDurationMmSs } from './gallery-view';
-import { TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT, drawShopCat, drawWoodActionButton, drawWoodContentFrame } from './wood-controls';
+import { DEFAULT_SKIN_ID, skinById } from '../config/skins/registry';
+import { TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT, drawShopCat, drawTableMatSurface, drawWoodActionButton, drawWoodContentFrame } from './wood-controls';
 import { UI_FONT, scrimFill } from './ui-theme';
 
 /** 海报数据切片（壳层构造，视图只读；材质 = 当前预览/穿戴档，所见即所得）。 */
@@ -49,6 +50,8 @@ export interface PosterCardModel {
   readonly tierLabel: string;
   /** `[WXG-T-1334]` 咪豆场景 4（成品明信片右下角静态绘制；缺省 ⇒ 0 新增指令）。 */
   readonly shopCat?: ShopCatViewData;
+  /** `[WXG-T-1446]` 当前穿戴台面垫 id（用于装裱画芯底色与质感联动；缺省回落默认暖纸）。 */
+  readonly skinId?: string;
 }
 
 const PEGBOARD_HOLE_COLOR = withAlpha(WOOD_CONTROL_INK.shadowInk, 0.56);
@@ -178,8 +181,9 @@ export function buildPosterRenderModel(
     }
   }
 
-  // 左侧博物馆装裱画框 + 暖亚麻画芯 + 闭缝烫熨豆画
+  // 左侧博物馆装裱画框 + 台面垫装裱画芯 + 闭缝烫熨豆画
   const af = g.artFrame;
+  const matSkin = skinById(model.skinId ?? DEFAULT_SKIN_ID);
   if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.galleryFrameCard)) {
     builder.blit(DIALOG_CONTENT_TEXTURES.galleryFrameCard, af.x, af.y, af.w, af.h);
   } else {
@@ -190,6 +194,15 @@ export function buildPosterRenderModel(
       lineWidth: 1.5,
       radius: 10,
     });
+  }
+  if (matSkin && matSkin.pattern !== 'none') {
+    const padX = af.x + 14;
+    const padY = af.y + 14;
+    const padW = Math.max(1, af.w - 28);
+    const padH = Math.max(1, af.h - 28);
+    builder.clip(padX, padY, padW, padH);
+    drawTableMatSurface(builder, matSkin, padX, padY, padW, padH, false, true, 0.45, 8);
+    builder.unclip();
   }
   drawBeadFace(builder, model.level, g.artFace.x, g.artFace.y, g.artFace.w, g.artFace.h, palette,
     undefined, model.beadStyle, model.beadSize as BeadSizeKind, 'center', false, undefined, true);

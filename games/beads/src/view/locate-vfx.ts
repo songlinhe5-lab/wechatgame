@@ -14,7 +14,7 @@ import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
 import { drawGhostSymbol } from './bead-render.js';
 import { BEAD_CARD } from '../config/tuning/bead-style.js';
 import { menuBitmapReady } from './bitmap-ready.js';
-import { endpointOf, withAlpha, type BeadInks, type BeadsPalette } from './palette.js';
+import { VFX_WARM_WHITE, endpointOf, withAlpha, type BeadInks, type BeadsPalette } from './palette.js';
 import { UI_FONT } from './ui-theme.js';
 import { estimateLabelWidth } from './wood-controls.js';
 
@@ -124,7 +124,7 @@ export function drawIdleHintRing(
     cx: number,
     cy: number,
     size: number,
-    palette: BeadsPalette,
+    _palette: BeadsPalette,
     clock: number,
     reduce: boolean,
     tier: HintStyleTier = HINT_STYLE_TIER,
@@ -157,7 +157,7 @@ export function drawIdleHintRing(
     const haloHalf = haloSize / 2;
 
     builder.rect(cx - haloHalf, cy - haloHalf, haloSize, haloSize, {
-        stroke: withAlpha(palette.panel, style.haloAlphaScale * b),
+        stroke: withAlpha(VFX_WARM_WHITE, style.haloAlphaScale * b),
         lineWidth: haloW,
         radius: haloR,
     });
@@ -301,7 +301,7 @@ export function drawLocateFirefly(
             stroke: withAlpha(palette.hintBlue, alpha * 0.55),
             lineWidth: 2,
         });
-        builder.circle(x, y, r, { fill: withAlpha(palette.panel, alpha) });
+        builder.circle(x, y, r, { fill: withAlpha(VFX_WARM_WHITE, alpha) });
     }
 }
 
@@ -357,7 +357,7 @@ export function drawOffscreenDirectionBadge(
 
     // 3. 暖纸圆徽章本体 + 胡桃棕外框
     builder.circle(x, y, OFFSCREEN_BADGE_RADIUS, {
-        fill: palette.panel,
+        fill: VFX_WARM_WHITE,
         stroke: rimInk,
         lineWidth: 2.4,
     });
@@ -388,7 +388,7 @@ export function drawEndgameMultiGlow(
     cx: number,
     cy: number,
     cellPx: number,
-    palette: BeadsPalette,
+    _palette: BeadsPalette,
     pulseClock: number,
     reduceMotion: boolean,
 ): void {
@@ -399,12 +399,12 @@ export function drawEndgameMultiGlow(
     const outer = cellPx * 1.5;
     const inner = cellPx * 1.0;
     builder.rect(cx - outer / 2, cy - outer / 2, outer, outer, {
-        fill: withAlpha(palette.panel, 0.16 * breathe),
+        fill: withAlpha(VFX_WARM_WHITE, 0.16 * breathe),
         radius: outer * 0.5,
         back: true,
     });
     builder.rect(cx - inner / 2, cy - inner / 2, inner, inner, {
-        fill: withAlpha(palette.panel, 0.26 * breathe),
+        fill: withAlpha(VFX_WARM_WHITE, 0.26 * breathe),
         radius: inner * 0.5,
         back: true,
     });

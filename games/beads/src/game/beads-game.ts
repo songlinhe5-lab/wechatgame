@@ -686,7 +686,8 @@ export class BeadsGame {
     // 这是除 BOOT 外唯一的装配点）。草案未过生成器 ⇒ 无 `uid`，该槽取 `''`（不入档）。
     this._levelKeys = Object.freeze(levelIdentityKeys(this._levels));
     this.goToLevel(this._levels.length - 1);
-    // EP12-S9：草案携 `skin` 引用 id ⇒ 以本地注册表复验（未注册回落默认肤 + 一次性告警）；缺字段零影响。
+    // EP12-S9 / `[WXG-T-1446]`：草案携 `skin` 引用 id ⇒ 以本地注册表复验并做当次运行态预览（未注册回落默认肤 + 一次性告警）；
+    // 不调用 `persist()`，避免调试导入覆盖玩家本地已穿戴的台面垫偏好。
     if (typeof raw.skin === 'string') {
       if (skinById(raw.skin) !== undefined) {
         this._settings.applySkin(raw.skin);
@@ -694,7 +695,6 @@ export class BeadsGame {
         warnUnregisteredSkin(raw.skin);
         this._settings.applySkin(DEFAULT_SKIN_ID);
       }
-      this._settings.persist();
     }
     return [];
   }

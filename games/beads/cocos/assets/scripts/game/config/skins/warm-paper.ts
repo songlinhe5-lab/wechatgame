@@ -16,5 +16,6 @@ import type { BeadsSkin } from './registry';
 export const WARM_PAPER_SKIN: BeadsSkin = Object.freeze({
     id: 'warm-paper',
     label: '暖纸拼豆台',
+    pattern: 'none',
     tokens: DEFAULT_PALETTE,
 });

@@ -15,7 +15,7 @@ import { WOOD_CONTROL_INK } from '../../../config/wood-palette';
 import { GOLD_STARDUST_FLASH_MAX_MS, type VfxTheme } from '../../../config/vfx-themes';
 import type { BeadsSnapshot } from '../../../game/state';
 import { drawDebugCellOutline } from '../../bead-render';
-import { endpointOf, withAlpha, type BeadInks, type BeadsPalette } from '../../palette';
+import { VFX_WARM_WHITE, endpointOf, withAlpha, type BeadInks, type BeadsPalette } from '../../palette';
 import { impactRingEnvelope, type ImpactRingState } from '../../scene-vfx';
 import { starPointsInto } from '../../shape-utils';
 import { comboBoardRect, comboBoardRectInto, ironBandOut, ironBandQuad } from '../shared';
@@ -49,7 +49,7 @@ export function drawGridOverlaysFinale(
         const px1 = boardX0 - dropShift;
         const py1 = boardY0 + dropShift;
         builder.rect(px1, py1, boardW, boardH, {
-            fill: withAlpha(palette.panel, ironState.paperAlpha),
+            fill: withAlpha(VFX_WARM_WHITE, ironState.paperAlpha),
             stroke: withAlpha(palette.shadowInk, 0.22 * ironState.paperDropProgress),
             lineWidth: 1.5,
             radius: 0,
@@ -57,7 +57,7 @@ export function drawGridOverlaysFinale(
     }
     if (ironState.active && ironState.stage === 2 && ironState.paperAlpha > 0) {
         builder.rect(boardX0, boardY0, boardW, boardH, {
-            fill: withAlpha(palette.panel, ironState.paperAlpha),
+            fill: withAlpha(VFX_WARM_WHITE, ironState.paperAlpha),
             ...(snap.reduceMotion
                 ? {}
                 : { stroke: withAlpha(palette.shadowInk, 0.20), lineWidth: 1.5 }),
@@ -75,7 +75,7 @@ export function drawGridOverlaysFinale(
             }
             const midN = ironBandQuad(boardX0, boardY0, boardW, boardH, uc, bandW * 0.65);
             if (midN > 2) {
-                builder.polygon(ironBandOut, { fill: withAlpha(palette.panel, IRON_PAPER_EDGE_ALPHA * 0.55) }, midN * 2);
+                builder.polygon(ironBandOut, { fill: withAlpha(VFX_WARM_WHITE, IRON_PAPER_EDGE_ALPHA * 0.55) }, midN * 2);
             }
             const coreN = ironBandQuad(boardX0, boardY0, boardW, boardH, uc, bandW * 0.30);
             if (coreN > 2) {
@@ -101,8 +101,8 @@ export function drawGridOverlaysFinale(
                 const syp = minY <= maxY ? Math.max(minY, Math.min(maxY, rawY)) : boardCy;
                 const sa = Math.min(0.65, IRON_PAPER_BASE_ALPHA * 1.45) * Math.sin(Math.PI * life);
                 if (sa <= 0.005) continue;
-                builder.circle(sxp, syp, sr, { fill: withAlpha(palette.panel, sa * 0.65) });
-                builder.circle(sxp + sr * 0.25, syp + sr * 0.2, sr * 0.55, { fill: withAlpha(palette.panel, sa) });
+                builder.circle(sxp, syp, sr, { fill: withAlpha(VFX_WARM_WHITE, sa * 0.65) });
+                builder.circle(sxp + sr * 0.25, syp + sr * 0.2, sr * 0.55, { fill: withAlpha(VFX_WARM_WHITE, sa) });
             }
         }
     }
@@ -121,7 +121,7 @@ export function drawGridOverlaysFinale(
             }
             // 滑出纸面 + 浅胡桃折边
             builder.rect(boardX0 + drift, boardY0 + drift, boardW, boardH, {
-                fill: withAlpha(palette.panel, peelA),
+                fill: withAlpha(VFX_WARM_WHITE, peelA),
                 stroke: withAlpha(palette.shadowInk, 0.18 * (1 - p3)),
                 lineWidth: 1.5,
                 radius: 0,

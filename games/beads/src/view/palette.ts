@@ -478,6 +478,12 @@ export const DEFAULT_PALETTE: BeadsPalette = {
 };
 
 /**
+ * 局内特效固定暖白（提示光环衬晕 / 烫纸 / 蒸汽 / 融釉 / 飞萤 / 错填交叉线 / 屏外徽章底）。
+ * 独立于台面垫 `palette.panel`，避免切换粉/青/灰桌垫时把局内特效染偏色。
+ */
+export const VFX_WARM_WHITE = DEFAULT_PALETTE.panel;
+
+/**
  * Blend a `#rrggbb` colour toward black or white.
  * @param amount -1 → black, 0 → unchanged, +1 → white.
  */

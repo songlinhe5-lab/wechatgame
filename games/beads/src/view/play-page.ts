@@ -24,6 +24,8 @@ import {
 import { DIALOG_CONTENT_TEXTURES } from '../config/tuning/dialog.js';
 import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
 import { DEFAULT_VFX_THEME, vfxThemeById } from '../config/vfx-themes.js';
+import { skinById } from '../config/skins/registry.js';
+import { drawTableMatSurface } from './wood-controls.js';
 import type { BeadsSnapshot } from '../game/state.js';
 import { comboPseudoShake } from '../systems/combo-vfx.js';
 import { drawInRunGuideBubble } from './locate-vfx.js';
@@ -89,6 +91,13 @@ export function drawPlayPage(
     const visXMax = liveVisibleXMaxVal();
     if (visXMin < 0 || visXMax > DESIGN_W) {
         builder.rect(visXMin, 0, visXMax - visXMin, builder.height, { fill: palette.background, back: true });
+    }
+    // `[WXG-T-1446]` 台面垫程序化桌面质感层（`back: true` ⇒ 恒落珠面之下；默认暖纸 `'none'` 零指令）。
+    const activeSkin = skinById(snap.skinId);
+    if (activeSkin && activeSkin.pattern !== 'none') {
+        const matX = Math.min(0, visXMin);
+        const matW = Math.max(DESIGN_W, visXMax) - matX;
+        drawTableMatSurface(builder, activeSkin, matX, 0, matW, builder.height, true, false, 1);
     }
     // `[WXG-T-1086 · 用户 2026-11-26 实帧]` ⛔ HUD **不在盘面之前**画：旧顺序 HUD→盘面 ⇒ 盘面珠压在
     // 时间胶囊/帮助钮之上（截图里 `04:35` 被珠子遮住）。HUD 是常驻 UI，必须恒在最上层 ⇒ 移到末尾。

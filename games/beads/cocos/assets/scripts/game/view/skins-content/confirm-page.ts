@@ -230,10 +230,29 @@ function drawSkinConfirmContentLeg(
         shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
     });
 
-    // `[WXG-T-1357]` 9 折券副行（仅券余额 > 0 的购买态；余额 0 不渲染任何节点）。
+    // `[WXG-T-1357]` 9 折券副行 / `[WXG-T-1446]` 余额实时提示（不足时标红提示差额）。
     if (discountEligible) {
         builder.text(cx, content.y + h * (isMat || isVfx ? 0.10 : 0.21), `已启用良工 9 折券（余 ${tickets} 张）`, {
             fill: GOLD_ACCENT, font: frameFont(geo, UI_FONT.cell), align: 'center', baseline: 'middle',
+            shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+        });
+    } else if (isBuy && net !== undefined) {
+        const balance = data.coins ?? 0;
+        const short = net - balance;
+        const balText = short > 0
+            ? `余额不足（当前 ${balance} 豆，还差 ${short} 豆）`
+            : `当前余额 ${balance} 豆`;
+        const balY = isMat || isVfx ? 0.09 : 0.175;
+        builder.text(cx, content.y + h * balY, balText, {
+            fill: short > 0 ? DANGER_TEXT : WARM_CREAM_SUB,
+            font: frameFont(geo, UI_FONT.cell),
+            align: 'center',
+            baseline: 'middle',
+            shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+        });
+    } else if (isMat && !isBuy) {
+        builder.text(cx, content.y + h * 0.09, '对局桌面与成品海报画芯同步生效', {
+            fill: WARM_CREAM_SUB, font: frameFont(geo, UI_FONT.cell), align: 'center', baseline: 'middle',
             shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
         });
     }

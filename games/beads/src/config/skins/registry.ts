@@ -50,6 +50,19 @@ export const TABLE_MAT_MAX_HSV_SATURATION = 0.12;
 export const TABLE_MAT_MIN_HSV_VALUE = 0.78;
 
 /**
+ * `[WXG-T-1446]` 台面垫程序化桌面质感标识（纯数据枚举，零逻辑分支；
+ * 绘制实现见 `view/wood-controls.ts::drawTableMatSurface`，全部 `back: true` 落珠面下）。
+ */
+export type TableMatPattern =
+    | 'none'
+    | 'studio-grid'
+    | 'sakura-linen'
+    | 'celadon-weave'
+    | 'walnut-plank'
+    | 'winter-fleece'
+    | 'gingham';
+
+/**
  * 皮肤包数据结构（arch.md D1 字段表映射；本批只落地已裁字段——
  * `endpointCoeffs` / `beadStyleDefault` / `inkMap` 均未开放，**不预留**，
  * 与 bead-styles「未注册风格不得预留 styleId」同纪律）。
@@ -59,81 +72,87 @@ export interface BeadsSkin {
     readonly id: string;
     /** 玩家侧名（设置钮文案单源，⛔ 文案不写死款数——S9 §8-14 U16=甲判例）。 */
     readonly label: string;
+    /** 桌面材质程序化纹理类型（默认暖纸为 `'none'`，保证历史金样零漂移）。 */
+    readonly pattern: TableMatPattern;
     /** UI 令牌整实例（渲染链唯一消费面 = 现有 `BeadsPalette` 形参通道，不造第二套）。 */
     readonly tokens: BeadsPalette;
 }
 
-// ─────────────── [WXG-T-1330] 5 款低饱和新台面垫（索引 2..6，按单价升序；仅覆写 9 枚静底键）───────────────
+// ─────────────── [WXG-T-1330 / WXG-T-1446] 5 款低饱和台面垫（索引 2..6，按单价升序；仅覆写 9 枚静底键）───────────────
 
 const SAKURA_LINEN_TOKENS: BeadsPalette = Object.freeze({
     ...DEFAULT_PALETTE,
-    background: '#F4EAEC',
+    background: '#F4E7EA',
     panel: '#FCF7F8',
-    panelBorder: '#E6D8DB',
-    slot: '#F8F1F3',
-    slotBorder: '#DFD0D4',
+    panelBorder: '#E6D6DA',
+    slot: '#F8F0F2',
+    slotBorder: '#DFCFD3',
     slotDashed: '#D2C1C6',
-    cardPressed: '#F8F1F3',
-    cardDisabled: '#F8F1F3',
-    cardDisabledBorder: '#E6D8DB',
+    cardPressed: '#F8F0F2',
+    cardDisabled: '#F8F0F2',
+    cardDisabledBorder: '#E6D6DA',
 });
 export const SAKURA_LINEN_SKIN: BeadsSkin = Object.freeze({
     id: 'sakura-linen',
     label: '浅樱亚麻',
+    pattern: 'sakura-linen',
     tokens: SAKURA_LINEN_TOKENS,
 });
 
 const CELADON_CLOTH_TOKENS: BeadsPalette = Object.freeze({
     ...DEFAULT_PALETTE,
-    background: '#E6EFEA',
+    background: '#E2EFE9',
     panel: '#F5FAF7',
-    panelBorder: '#D2E0D9',
-    slot: '#EFF6F2',
+    panelBorder: '#CFE0D8',
+    slot: '#EEF6F2',
     slotBorder: '#C7D8D0',
     slotDashed: '#B8CBC2',
-    cardPressed: '#EFF6F2',
-    cardDisabled: '#EFF6F2',
-    cardDisabledBorder: '#D2E0D9',
+    cardPressed: '#EEF6F2',
+    cardDisabled: '#EEF6F2',
+    cardDisabledBorder: '#CFE0D8',
 });
 export const CELADON_CLOTH_SKIN: BeadsSkin = Object.freeze({
     id: 'celadon-cloth',
     label: '青瓷素布',
+    pattern: 'celadon-weave',
     tokens: CELADON_CLOTH_TOKENS,
 });
 
 const WALNUT_LIGHT_TOKENS: BeadsPalette = Object.freeze({
     ...DEFAULT_PALETTE,
-    background: '#EDE4D7',
+    background: '#DED4C6',
     panel: '#F9F4EC',
-    panelBorder: '#DED6CA',
-    slot: '#F4ECE2',
-    slotBorder: '#D6CDC0',
+    panelBorder: '#D6CCC0',
+    slot: '#F2EAE0',
+    slotBorder: '#D0C6B8',
     slotDashed: '#CCC2B5',
-    cardPressed: '#F4ECE2',
-    cardDisabled: '#F4ECE2',
-    cardDisabledBorder: '#DED6CA',
+    cardPressed: '#F2EAE0',
+    cardDisabled: '#F2EAE0',
+    cardDisabledBorder: '#D6CCC0',
 });
 export const WALNUT_LIGHT_SKIN: BeadsSkin = Object.freeze({
     id: 'walnut-light',
     label: '胡桃浅木垫',
+    pattern: 'walnut-plank',
     tokens: WALNUT_LIGHT_TOKENS,
 });
 
 const WINTER_FLEECE_TOKENS: BeadsPalette = Object.freeze({
     ...DEFAULT_PALETTE,
-    background: '#E6E7EC',
+    background: '#E2E4EC',
     panel: '#F5F6F9',
-    panelBorder: '#D4D6DF',
-    slot: '#EFEFF4',
+    panelBorder: '#D2D5E0',
+    slot: '#EEF0F5',
     slotBorder: '#C9CBD6',
     slotDashed: '#BABDC9',
-    cardPressed: '#EFEFF4',
-    cardDisabled: '#EFEFF4',
-    cardDisabledBorder: '#D4D6DF',
+    cardPressed: '#EEF0F5',
+    cardDisabled: '#EEF0F5',
+    cardDisabledBorder: '#D2D5E0',
 });
 export const WINTER_FLEECE_SKIN: BeadsSkin = Object.freeze({
     id: 'winter-fleece',
     label: '冬夜暖绒灰',
+    pattern: 'winter-fleece',
     tokens: WINTER_FLEECE_TOKENS,
 });
 
@@ -152,6 +171,7 @@ const GINGHAM_LINEN_TOKENS: BeadsPalette = Object.freeze({
 export const GINGHAM_LINEN_SKIN: BeadsSkin = Object.freeze({
     id: 'gingham-linen',
     label: '格纹棉麻浅垫',
+    pattern: 'gingham',
     tokens: GINGHAM_LINEN_TOKENS,
 });
 

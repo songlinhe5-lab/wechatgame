@@ -14,7 +14,7 @@ import { DENIED_PRESS_SHAKE_PX, DENIED_RING_LINEWIDTH } from '../../../config/tu
 import { TILE_BLEED } from '../../../config/tuning/board';
 import type { BeadsSnapshot } from '../../../game/state';
 import { drawEmptySocket, drawFilledBead, drawStateRing, drawTargetTile } from '../../bead-render';
-import { BEAD_HIGHLIGHT_HEX, cueInkOf, withAlpha, type BeadInks, type BeadsPalette } from '../../palette';
+import { BEAD_HIGHLIGHT_HEX, VFX_WARM_WHITE, cueInkOf, withAlpha, type BeadInks, type BeadsPalette } from '../../palette';
 import { drawSlotCornerBrackets, HINT_EFFECT_FLAGS } from '../../locate-vfx';
 import { drawIdleHintRing, drawLiftShadowOn, hintAlpha, ringFitRadius, ringFitSize } from '../shared';
 import type { FilledCellEval, GridFrameCtx } from './base-helpers';
@@ -142,7 +142,7 @@ export function renderFilledCell(
             if (glazeA > 0.005) {
                 const glazeSize = opts.size ?? (snap.gridPitch + TILE_BLEED * 2) * boardScale;
                 builder.rect(sx - glazeSize / 2, sy - glazeSize / 2, glazeSize, glazeSize, {
-                    fill: withAlpha(palette.panel, glazeA),
+                    fill: withAlpha(VFX_WARM_WHITE, glazeA),
                     radius: 0,
                 });
             }
@@ -204,7 +204,7 @@ export function renderFilledCell(
                 lineWidth: 3,
             });
             const cr = snap.gridCell * 0.22;
-            const crossInk = withAlpha(palette.panel, da * 0.92);
+            const crossInk = withAlpha(VFX_WARM_WHITE, da * 0.92);
             builder.line(dx - cr, cy - cr, dx + cr, cy + cr, crossInk, 3);
             builder.line(dx - cr, cy + cr, dx + cr, cy - cr, crossInk, 3);
         }

@@ -10,6 +10,7 @@ import { SHOP_CAT_TEXTURES, UI_CONTAINER, type ShopCatStyleSet } from '../config
 import { MENU_TEXTURES } from '../config/tuning/menu-textures.js';
 
 import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
+import type { BeadsSkin } from '../config/skins/registry.js';
 import { menuBitmapReady } from './bitmap-ready.js';
 import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame.js';
 import { mixWith, withAlpha } from './palette.js';
@@ -29,6 +30,23 @@ function drawWoodTabSide(
     reduceMotion: boolean,
     geo: ModalFrameGeometry,
 ): void {
+    const tex = active ? MENU_TEXTURES.btnConfirm9s : MENU_TEXTURES.btnCancel9s;
+    if (menuBitmapReady(tex)) {
+        drawWoodActionButton(
+            builder,
+            frameX(geo, box.x),
+            frameY(geo, box.y),
+            frameLen(geo, box.w),
+            frameLen(geo, box.h),
+            label,
+            frameFont(geo, UI_FONT.button),
+            active ? 'confirm' : 'cancel',
+            false,
+            pressed,
+            reduceMotion,
+        );
+        return;
+    }
     const dy = pressOffset(pressed, reduceMotion);
     const x = frameX(geo, box.x);
     const y = frameY(geo, box.y + dy);
@@ -131,8 +149,44 @@ export function drawWoodQuadTabs(
     drawWoodTabSide(builder, b3, l3, activeIdx === 3, pressedIdx === 3, reduceMotion, geo);
 }
 
+/** 翻页木质箭头按钮绘制（纹理就绪走新切图，缺图回退 `drawWoodActionButton`）。 */
+function drawWoodPagerButton(
+    builder: RenderModelBuilder,
+    box: { x: number; y: number; w: number; h: number },
+    texId: string,
+    fallbackGlyph: string,
+    pressed: boolean,
+    disabled: boolean,
+    reduceMotion: boolean,
+    geo: ModalFrameGeometry,
+): void {
+    const activePress = pressed && !disabled;
+    if (menuBitmapReady(texId)) {
+        const dy = pressOffset(activePress, reduceMotion);
+        const x = frameX(geo, box.x);
+        const y = frameY(geo, box.y + dy);
+        const w = frameLen(geo, box.w);
+        const h = frameLen(geo, box.h);
+        if (activePress) {
+            builder.rect(x - 2, y - 2, w + 4, h + 4, {
+                fill: BTN_CONFIRM_HI_GLOW,
+                radius: frameLen(geo, 18),
+            });
+        }
+        builder.blit(texId, x, y, w, h, disabled ? { alpha: 0.48 } : undefined);
+        return;
+    }
+    drawWoodActionButton(
+        builder,
+        frameX(geo, box.x), frameY(geo, box.y),
+        frameLen(geo, box.w), frameLen(geo, box.h),
+        fallbackGlyph, frameFont(geo, UI_FONT.button), 'cancel', false,
+        activePress, reduceMotion, disabled,
+    );
+}
+
 /**
- * 通用分页器原语：`◀` / `${pageIndex + 1}/${totalPages}` / `▶`，首末页禁翻态。
+ * 通用分页器原语：左木质箭头 / `${pageIndex + 1}/${totalPages}` / 右木质箭头，首末页禁翻态。
  * 全坐标 / 字号走 `frame*`（K-186），零裸 hex，零状态零分配。
  */
 export function drawWoodPager(
@@ -151,19 +205,13 @@ export function drawWoodPager(
     const idx = pageIndex < 0 ? 0 : pageIndex > total - 1 ? total - 1 : pageIndex;
     const prevDisabled = idx <= 0;
     const nextDisabled = idx >= total - 1;
-    drawWoodActionButton(
-        builder,
-        frameX(geo, prevBox.x), frameY(geo, prevBox.y),
-        frameLen(geo, prevBox.w), frameLen(geo, prevBox.h),
-        '◀', frameFont(geo, UI_FONT.button), 'cancel', false,
-        pressedSide === 'prev' && !prevDisabled, reduceMotion, prevDisabled,
+    drawWoodPagerButton(
+        builder, prevBox, MENU_TEXTURES.btnPagerPrev, '◀',
+        pressedSide === 'prev', prevDisabled, reduceMotion, geo,
     );
-    drawWoodActionButton(
-        builder,
-        frameX(geo, nextBox.x), frameY(geo, nextBox.y),
-        frameLen(geo, nextBox.w), frameLen(geo, nextBox.h),
-        '▶', frameFont(geo, UI_FONT.button), 'cancel', false,
-        pressedSide === 'next' && !nextDisabled, reduceMotion, nextDisabled,
+    drawWoodPagerButton(
+        builder, nextBox, MENU_TEXTURES.btnPagerNext, '▶',
+        pressedSide === 'next', nextDisabled, reduceMotion, geo,
     );
     builder.text(frameX(geo, labelCx), frameY(geo, labelCy), `${idx + 1}/${total}`, {
         fill: WOOD_CONTENT_TEXT,
@@ -694,5 +742,193 @@ export function drawShopCat(
         });
     }
     return true;
+}
+
+/**
+ * `[WXG-T-1446]` 台面垫程序化桌面质感层（零贴图、零裸 hex、热路径零分配）。
+ * - 默认暖纸（`pattern === 'none'`）：`fillBase !== true` 时零图元，保证既有金样与 S3 基准零漂移。
+ * - 对局 / 回放传 `back: true` ⇒ 全部 `rect`/`line` 进 `backGraphics`（恒压在珠面之下，双端一致）。
+ * - 装扮馆预览卡 / 确认页 / 海报画芯传 `fillBase: true` 与合适 `scale` ⇒ 同一套材质所见即所得。
+ */
+export function drawTableMatSurface(
+    builder: RenderModelBuilder,
+    skin: BeadsSkin,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    back = false,
+    fillBase = false,
+    scale = 1,
+    radius?: number,
+): void {
+    const t = skin.tokens;
+    if (fillBase) {
+        builder.rect(x, y, w, h, {
+            fill: t.background,
+            ...(radius !== undefined ? { radius } : {}),
+            ...(back ? { back: true } : {}),
+        });
+    }
+    const pattern = skin.pattern;
+    if (pattern === 'none' || w <= 0 || h <= 0) return;
+
+    const s = Math.max(0.1, scale);
+    const xMax = x + w;
+    const yMax = y + h;
+
+    if (pattern === 'studio-grid') {
+        const step = 48 * s;
+        const gridInk = withAlpha(t.slotDashed, 0.36);
+        const majorInk = withAlpha(t.slotBorder, 0.42);
+        const lw = Math.max(0.5, 1 * s);
+        const cols = Math.floor((w - 1e-6) / step);
+        const rows = Math.floor((h - 1e-6) / step);
+        for (let idx = 0; idx <= cols; idx += 1) {
+            const gx = x + idx * step;
+            builder.line(gx, y, gx, yMax, idx % 4 === 0 ? majorInk : gridInk, lw, undefined, back);
+        }
+        for (let idx = 0; idx <= rows; idx += 1) {
+            const gy = y + idx * step;
+            builder.line(x, gy, xMax, gy, idx % 4 === 0 ? majorInk : gridInk, lw, undefined, back);
+        }
+        const inset = 18 * s;
+        if (w > inset * 3 && h > inset * 3) {
+            builder.rect(x + inset, y + inset, w - inset * 2, h - inset * 2, {
+                stroke: withAlpha(t.slotDashed, 0.48),
+                lineWidth: Math.max(0.8, 1.5 * s),
+                ...(back ? { back: true } : {}),
+            });
+        }
+        return;
+    }
+
+    if (pattern === 'sakura-linen') {
+        const step = 32 * s;
+        const warp = withAlpha(t.panelBorder, 0.42);
+        const weft = withAlpha(t.slotDashed, 0.24);
+        const lw = Math.max(0.5, 1 * s);
+        const cols = Math.floor((w - 1e-6) / step);
+        const rows = Math.floor((h - 1e-6) / step);
+        for (let idx = 0; idx <= cols; idx += 1) {
+            const gx = x + idx * step;
+            builder.line(gx, y, gx, yMax, warp, lw, undefined, back);
+        }
+        for (let idx = 0; idx <= rows; idx += 1) {
+            const gy = y + idx * step;
+            builder.line(x, gy, xMax, gy, weft, lw, undefined, back);
+        }
+        const inset = 20 * s;
+        if (w > inset * 3 && h > inset * 3) {
+            builder.rect(x + inset, y + inset, w - inset * 2, h - inset * 2, {
+                stroke: withAlpha(t.slotDashed, 0.55),
+                lineWidth: Math.max(0.8, 1.5 * s),
+                ...(back ? { back: true } : {}),
+            });
+        }
+        return;
+    }
+
+    if (pattern === 'celadon-weave') {
+        const band = 44 * s;
+        const tint = withAlpha(t.panelBorder, 0.26);
+        const lineInk = withAlpha(t.slotBorder, 0.34);
+        const lw = Math.max(0.5, 1 * s);
+        const rows = Math.ceil((h - 1e-6) / band);
+        for (let row = 0; row < rows; row += 1) {
+            const gy = y + row * band;
+            if (row % 2 === 0) {
+                const bh = Math.min(band, yMax - gy);
+                builder.rect(x, gy, w, bh, { fill: tint, ...(back ? { back: true } : {}) });
+            }
+            builder.line(x, gy, xMax, gy, lineInk, lw, undefined, back);
+        }
+        const inset = 22 * s;
+        if (w > inset * 3 && h > inset * 3) {
+            builder.rect(x + inset, y + inset, w - inset * 2, h - inset * 2, {
+                stroke: withAlpha(t.slotDashed, 0.52),
+                lineWidth: Math.max(0.8, 1.5 * s),
+                ...(back ? { back: true } : {}),
+            });
+        }
+        return;
+    }
+
+    if (pattern === 'walnut-plank') {
+        const plankW = 125 * s;
+        const plankAlt = withAlpha(t.panel, 0.22);
+        const seam = withAlpha(t.slotDashed, 0.58);
+        const grain = withAlpha(t.slotBorder, 0.26);
+        const lw = Math.max(0.8, 1.5 * s);
+        const cols = Math.ceil((w - 1e-6) / plankW);
+        for (let col = 0; col < cols; col += 1) {
+            const gx = x + col * plankW;
+            const pw = Math.min(plankW, xMax - gx);
+            if (col % 2 === 0) {
+                builder.rect(gx, y, pw, h, { fill: plankAlt, ...(back ? { back: true } : {}) });
+            }
+            if (col > 0) {
+                builder.line(gx, y, gx, yMax, seam, lw, undefined, back);
+            }
+            const g1 = gx + pw * 0.32;
+            const g2 = gx + pw * 0.68;
+            if (g1 < xMax) builder.line(g1, y, g1, yMax, grain, Math.max(0.5, 1 * s), undefined, back);
+            if (g2 < xMax) builder.line(g2, y, g2, yMax, grain, Math.max(0.5, 1 * s), undefined, back);
+        }
+        return;
+    }
+
+    if (pattern === 'winter-fleece') {
+        const step = 42 * s;
+        const rib = withAlpha(t.slotBorder, 0.34);
+        const lw = Math.max(0.5, 1.2 * s);
+        const rows = Math.floor((h - 1e-6) / step);
+        const cols = Math.floor((w - 1e-6) / (step * 2));
+        for (let row = 0; row <= rows; row += 1) {
+            const gy = y + row * step;
+            builder.line(x, gy, xMax, gy, rib, lw, undefined, back);
+        }
+        for (let col = 0; col <= cols; col += 1) {
+            const gx = x + col * step * 2;
+            builder.line(gx, y, gx, yMax, withAlpha(t.panel, 0.32), lw, undefined, back);
+        }
+        const edge = 16 * s;
+        if (w > edge * 3 && h > edge * 3) {
+            builder.rect(x + edge, y + edge, w - edge * 2, h - edge * 2, {
+                stroke: withAlpha(t.slotDashed, 0.56),
+                lineWidth: Math.max(0.8, 2 * s),
+                ...(back ? { back: true } : {}),
+            });
+        }
+        return;
+    }
+
+    // 'gingham'（格纹棉麻浅垫）：经典双层半透宽带十字交叠，交点自然深一档成真格纹
+    const cell = 52 * s;
+    const bandFill = withAlpha(t.slotDashed, 0.28);
+    const fineLine = withAlpha(t.slotBorder, 0.3);
+    const lw = Math.max(0.5, 1 * s);
+    const cols = Math.ceil((w - 1e-6) / cell);
+    const rows = Math.ceil((h - 1e-6) / cell);
+    for (let col = 0; col < cols; col += 1) {
+        const gx = x + col * cell;
+        if (col % 2 === 0) {
+            builder.rect(gx, y, Math.min(cell, xMax - gx), h, {
+                fill: bandFill,
+                ...(back ? { back: true } : {}),
+            });
+        }
+        builder.line(gx, y, gx, yMax, fineLine, lw, undefined, back);
+    }
+    for (let row = 0; row < rows; row += 1) {
+        const gy = y + row * cell;
+        if (row % 2 === 0) {
+            builder.rect(x, gy, w, Math.min(cell, yMax - gy), {
+                fill: bandFill,
+                ...(back ? { back: true } : {}),
+            });
+        }
+        builder.line(x, gy, xMax, gy, fineLine, lw, undefined, back);
+    }
 }
 

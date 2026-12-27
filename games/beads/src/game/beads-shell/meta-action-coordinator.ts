@@ -7,7 +7,7 @@ import type { GameServices } from '@wxgame/framework';
 import { BEAD_STYLE_PRICES_COINS } from '../../config/tuning/bead-style.js';
 import { ALL_POWERUP_TYPES, POWERUP_MAX_LEVEL } from '../../config/tuning/gameplay-powerups.js';
 import { SKIN_PRICES_COINS, STAMINA_START_COST } from '../../config/tuning/menu-meta.js';
-import { VFX_THEME_PRICES_COINS } from '../../config/tuning/menu-shop-cat.js';
+import { VFX_THEME_PRICES_COINS, discountedCosmeticPrice } from '../../config/tuning/menu-shop-cat.js';
 
 import { ARCS } from '../../config/arcs.js';
 import { BEADS_AD_PLACEMENTS } from '../../config/ad-placements.js';
@@ -27,7 +27,7 @@ import type { PhaseRouteBinder } from '../../ui/phase-route-binder.js';
 import type { MenuProjection } from '../beads-game/menu-projection.js';
 import type { BeadsGame } from '../beads-game.js';
 import type { MetaState, ShopCatController } from '../meta-state.js';
-import { AUDIO_CLIP_CAT_CHIRP, AUDIO_CLIP_REWARD_CLAIM, AUDIO_CLIP_STAMP_SEAL } from '../../config/tuning/audio.js';
+import { AUDIO_CLIP_CAT_CHIRP, AUDIO_CLIP_DENIED, AUDIO_CLIP_REWARD_CLAIM, AUDIO_CLIP_STAMP_SEAL, AUDIO_CLIP_UI_TAP } from '../../config/tuning/audio.js';
 import { difficultyOf } from '../difficulty.js';
 import { skinsTotalPages } from '../../ui/meta-binding.js';
 type MutableMetaViewData = { -readonly [K in keyof MetaViewData]: MetaViewData[K] } & { detailLevelIndex: number };
@@ -414,6 +414,11 @@ export class MetaActionCoordinator {
                     const m = this.meta;
                     const useTicket = m ? m.stampDiscountTickets > 0 : false;
                     if (mode === 'buy-vfx' && m && !m.ownsVfxTheme(theme.id) && !m.buyVfxTheme(theme.id, useTicket)) {
+                        const rawPrice = VFX_THEME_PRICES_COINS[theme.id] ?? 0;
+                        const need = discountedCosmeticPrice(rawPrice, useTicket);
+                        const short = Math.max(0, need - m.coins);
+                        this._playSfx(AUDIO_CLIP_DENIED);
+                        this._host.showShellToast(short > 0 ? `豆子不足，还差 ${short} 豆` : '暂无法购买', 2000, 'warning');
                         return false;
                     }
                     this.play.wearVfxTheme(theme.id);
@@ -425,7 +430,7 @@ export class MetaActionCoordinator {
                     return true;
                 }
                 if (this._host.skinsTab === 'table-mat') {
-                    // `[WXG-T-1331]` 台面垫确认：成功 / `'equip'` 后穿肤收弹窗；失败留弹窗可取消。
+                    // `[WXG-T-1331 / WXG-T-1446]` 台面垫确认：余额不足弹警告 Toast + 拒绝音；成功/穿戴播音效 + 提示生效范围。
                     const skin = registeredSkins()[this._viewData.skinConfirmIndex ?? -1];
                     const mode = this._viewData.skinConfirmMode;
                     if (!skin) {
@@ -438,13 +443,27 @@ export class MetaActionCoordinator {
                     const useTicket = m ? m.stampDiscountTickets > 0 : false;
                     const wasOwnedMat = m ? m.ownsSkin(skin.id) : false;
                     if (mode === 'buy-mat' && m && !wasOwnedMat && !m.buySkin(skin.id, useTicket)) {
+                        const rawPrice = SKIN_PRICES_COINS[skin.id] ?? 0;
+                        const need = discountedCosmeticPrice(rawPrice, useTicket);
+                        const short = Math.max(0, need - m.coins);
+                        this._playSfx(AUDIO_CLIP_DENIED);
+                        this._host.showShellToast(short > 0 ? `豆子不足，还差 ${short} 豆` : '暂无法购买', 2000, 'warning');
                         return false;
                     }
-                    if (mode === 'buy-mat' && !wasOwnedMat) this._playSfx(AUDIO_CLIP_REWARD_CLAIM);
+                    const newlyBoughtMat = mode === 'buy-mat' && !wasOwnedMat;
+                    if (newlyBoughtMat) this._playSfx(AUDIO_CLIP_REWARD_CLAIM);
+                    else this._playSfx(AUDIO_CLIP_UI_TAP);
                     this.play.wearSkin(skin.id);
                     this._host.clearSkinConfirm();
                     this._phase.close();
                     this._host.emitOverlay(false);
+                    this._host.showShellToast(
+                        newlyBoughtMat
+                            ? `已解锁并换上「${skin.label}」（对局与海报生效）`
+                            : `已换上台面垫「${skin.label}」（对局与海报生效）`,
+                        2200,
+                        'success',
+                    );
                     // `[WXG-T-1335 · P3-C4]` 购买/穿戴后印章事实可能变化（`ownedMatCount`）⇒ 评估。
                     this._host.markProgressiveDirty();
                     this._host.evaluateAndUnlockStamps();
@@ -462,6 +481,11 @@ export class MetaActionCoordinator {
                 const useTicket = m ? m.stampDiscountTickets > 0 : false;
                 const wasOwnedStyle = m ? m.ownsBeadStyle(styleId) : false;
                 if (mode === 'buy' && m && !wasOwnedStyle && !m.buyBeadStyle(styleId, useTicket)) {
+                    const rawPrice = BEAD_STYLE_PRICES_COINS[styleId] ?? 0;
+                    const need = discountedCosmeticPrice(rawPrice, useTicket);
+                    const short = Math.max(0, need - m.coins);
+                    this._playSfx(AUDIO_CLIP_DENIED);
+                    this._host.showShellToast(short > 0 ? `豆子不足，还差 ${short} 豆` : '暂无法购买', 2000, 'warning');
                     return false;
                 }
                 if (mode === 'buy' && !wasOwnedStyle) this._playSfx(AUDIO_CLIP_REWARD_CLAIM);

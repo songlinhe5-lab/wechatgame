@@ -9,7 +9,9 @@
  * 包装腿会二次换算，K-186）。
  */
 import { type RenderModelBuilder } from '../../../framework/index';
-import { BEAD_STYLE_PRICES_COINS, beadStyleLabel } from '../../config/tuning/bead-style';
+import { BEAD_STYLE_PRICES_COINS, beadStyleHoleGauge, beadStyleLabel, isHolelessBeadStyle } from '../../config/tuning/bead-style';
+import { CAMERA_ZOOM_MAX } from '../../config/tuning/board-camera';
+import { BEAD_CELL } from '../../config/tuning/board-grid';
 import { SKIN_PRICES_COINS } from '../../config/tuning/menu-meta';
 import { UI_CONTAINER, VFX_THEME_PRICES_COINS } from '../../config/tuning/menu-shop-cat';
 import { skinHallStyleIds } from '../../config/bead-styles/registry';
@@ -24,6 +26,7 @@ import { UI_FONT, pressOffset } from '../ui-theme';
 import {
     TEXT_SHADOW_DARK,
     WOOD_CONTENT_TEXT,
+    drawTableMatSurface,
     drawWoodActionButton as drawSkinActionButton,
     drawWoodContentFrame as drawSkinContentFrame,
 } from '../wood-controls';
@@ -31,17 +34,24 @@ import {
 /** `geo` 缺省的恒等几何帧（同宿主 `IDENTITY_GEO`，`scale === 1` ⇒ 恒等腿零漂移零分配）。 */
 const IDENTITY_GEO: ModalFrameGeometry = Object.freeze({ cx: 0, cy: 0, x: 0, y: 0, w: 0, h: 0, scale: 1 });
 
-/** 卡内节奏（三段布局：名称 / 单行 4 颗放大珠子 / 底部共用操作按钮）。 */
+/** 卡内节奏（三段布局：名称 / 2×2 四颗最大缩放尺寸预览珠 / 底部共用操作按钮）。 */
 const CARD_PAD = 14;
 const CARD_TITLE_H = 34;
 const CARD_BTN_H = 48;
-const CARD_BEAD_SIZE = 40;
-const CARD_BEAD_GAP = 6;
+/** 与盘面最大缩放豆径一致（BEAD_CELL 30 × CAMERA_ZOOM_MAX 2.0 = 60 设计 px）。 */
+const CARD_BEAD_SIZE = BEAD_CELL * CAMERA_ZOOM_MAX;
+/** 2×2 预览网格间距（总宽 138 ≤ 内宽 216.5，总高 134 ≤ 中带 166）。 */
+const CARD_BEAD_GAP_X = 18;
+const CARD_BEAD_GAP_Y = 14;
 /** 台面垫卡托盘高度 / 托盘内默认彩豆尺寸（设计 px）。 */
-const TABLE_MAT_CARD_TRAY_H = 96;
+const TABLE_MAT_CARD_TRAY_H = 128;
 const TABLE_MAT_CARD_BEAD = 24;
-/** 4 颗不同颜色的固定色槽索引（红 / 黄 / 蓝 / 绿，模块级零分配）。 */
-const PREVIEW_COLOR_INDICES: readonly number[] = [0, 1, 2, 3];
+/**
+ * 4 颗高对比固定色槽索引（1-based 查 `LEVELS_DATA.palette`，模块级零分配）：
+ * 5 玫红 `#E84C3D` / 7 亮蓝 `#3D7BF5` / 1 奶白 `#FDF6E9` / 10 炭黑 `#33333D`。
+ * 规避旧 `[0, 1, 2, 3]` 中 `0` 越下界落兜底炭黑且黄橙奶白明度扎堆的问题。
+ */
+const PREVIEW_COLOR_INDICES: readonly number[] = [5, 7, 1, 10];
 
 /**
  * 拥有态查询（宿主注入：`BeadsShell` → `MetaState.ownsSkin`）。
@@ -80,30 +90,73 @@ function tableMatStatusText(skin: BeadsSkin, currentSkinId: string): string {
     return price === undefined ? '不可购买' : `解锁 ${price}`;
 }
 
-/** 台面垫托盘色板预览（低饱和底 + 框线 + 2×2 迷你槽格 + 1 颗默认彩豆；零裸 hex）。
- * 入参为已按 `geo` 换算后的屏幕坐标与尺寸（规避动画帧重复换算）。 */
+/** `[WXG-T-1446]` 台面垫微缩桌面预览（铺满真实质感纹理 + 中央迷你作品 + 底部木托盘剪影；
+ * 与隔壁「光效托盘」2×2 托盘明确区隔，零裸 hex）。入参为已按 `geo` 换算后的屏幕坐标与尺寸。 */
 export function drawTableMatTrayRaw(
     builder: RenderModelBuilder, x: number, y: number, sw: number, sh: number,
     skin: BeadsSkin, beadStyleId: string, beadSizePx: number, geo: ModalFrameGeometry,
 ): void {
-    const pad = frameLen(geo, 10);
-    const gap = frameLen(geo, 6);
-    const cellW = (sw - pad * 2 - gap) / 2;
-    const cellH = (sh - pad * 2 - gap) / 2;
     const tokens = skin.tokens;
+    const cardRadius = frameLen(geo, UI_CONTAINER.radiusCard);
+    const clipPad = frameLen(geo, 3);
+    const patScale = sh / 360;
+    // 1. 桌面基底 + 专属程序化纹理（clip 在预览框内，避免纹理线溢出圆角边界）
     builder.rect(x, y, sw, sh, {
-        fill: tokens.background, stroke: tokens.panelBorder,
-        lineWidth: frameLen(geo, 3), radius: frameLen(geo, UI_CONTAINER.radiusCard),
+        fill: tokens.background,
+        stroke: tokens.panelBorder,
+        lineWidth: frameLen(geo, 3),
+        radius: cardRadius,
     });
+    if (skin.pattern !== 'none') {
+        builder.clip(x + clipPad, y + clipPad, Math.max(1, sw - clipPad * 2), Math.max(1, sh - clipPad * 2));
+        drawTableMatSurface(builder, skin, x + clipPad, y + clipPad, Math.max(1, sw - clipPad * 2), Math.max(1, sh - clipPad * 2), false, false, patScale);
+        builder.unclip();
+    }
+    // 重描外框确保圆角边框清爽盖住纹理端头
+    builder.rect(x, y, sw, sh, {
+        stroke: tokens.panelBorder,
+        lineWidth: frameLen(geo, 3),
+        radius: cardRadius,
+    });
+    // 2. 中央微缩拼豆板（保留 tokens.slot / slotBorder 契约，让玩家看到珠子坐在这张桌垫上的对比）
+    const miniGap = frameLen(geo, 2);
+    const miniBead = Math.max(frameLen(geo, 10), Math.min(beadSizePx * 0.72, (sh * 0.44 - miniGap * 2) / 3));
+    const boardPad = frameLen(geo, 5);
+    const boardW = miniBead * 3 + miniGap * 2 + boardPad * 2;
+    const boardH = miniBead * 2 + miniGap + boardPad * 2;
+    const boardX = x + (sw - boardW) / 2;
+    const boardY = y + sh * 0.34;
+    builder.rect(boardX, boardY, boardW, boardH, {
+        fill: tokens.slot,
+        stroke: tokens.slotBorder,
+        lineWidth: frameLen(geo, 1.5),
+        radius: frameLen(geo, 8),
+    });
+    const maskGauge = beadStyleHoleGauge(beadStyleId);
+    const hideHole = isHolelessBeadStyle(beadStyleId);
     for (let r = 0; r < 2; r += 1) {
-        for (let c = 0; c < 2; c += 1) {
-            builder.rect(x + pad + c * (cellW + gap), y + pad + (1 - r) * (cellH + gap), cellW, cellH, {
-                fill: tokens.slot, stroke: tokens.slotBorder,
-                lineWidth: frameLen(geo, 2), radius: frameLen(geo, UI_CONTAINER.radiusChip),
-            });
+        for (let c = 0; c < 3; c += 1) {
+            const colorIdx = ((r * 3 + c) % PREVIEW_COLOR_INDICES.length);
+            drawFilledBead(
+                builder,
+                boardX + boardPad + miniBead / 2 + c * (miniBead + miniGap),
+                boardY + boardPad + miniBead / 2 + r * (miniBead + miniGap),
+                PREVIEW_COLOR_INDICES[colorIdx]!,
+                { size: miniBead, styleId: beadStyleId, maskGauge, hideHole },
+            );
         }
     }
-    drawFilledBead(builder, x + sw / 2, y + sh / 2, 0, { size: beadSizePx, styleId: beadStyleId });
+    // 3. 底部极简木托盘剪影条（锚定“上方是整张桌面，下方是托盘”）
+    const trayW = sw * 0.72;
+    const trayH = Math.max(frameLen(geo, 10), sh * 0.14);
+    const trayX = x + (sw - trayW) / 2;
+    const trayY = y + frameLen(geo, 10);
+    builder.rect(trayX, trayY, trayW, trayH, {
+        fill: tokens.woodFace,
+        stroke: tokens.woodEdge,
+        lineWidth: frameLen(geo, 1.5),
+        radius: frameLen(geo, 6),
+    });
 }
 
 function drawTableMatTray(
@@ -194,8 +247,12 @@ export function drawVfxThemeTrayRaw(
             });
             if ((r === 0 && c === 0) || (r === 1 && c === 1)) {
                 drawFilledBead(builder, cellX + cellW / 2, cellY + cellH / 2,
-                    r === 0 ? PREVIEW_COLOR_INDICES[0]! : PREVIEW_COLOR_INDICES[1]!,
-                    { size: beadSizePx, styleId: beadStyleId });
+                    r === 0 ? PREVIEW_COLOR_INDICES[0]! : PREVIEW_COLOR_INDICES[1]!, {
+                        size: beadSizePx,
+                        styleId: beadStyleId,
+                        maskGauge: beadStyleHoleGauge(beadStyleId),
+                        hideHole: isHolelessBeadStyle(beadStyleId),
+                    });
             }
         }
     }
@@ -278,7 +335,42 @@ export function drawFourPreviewBeads(
     const totalW = PREVIEW_COLOR_INDICES.length * beadSize + (PREVIEW_COLOR_INDICES.length - 1) * beadGap;
     const startX = cx - totalW / 2 + beadSize / 2;
     for (let i = 0; i < PREVIEW_COLOR_INDICES.length; i++) {
-        drawFilledBead(builder, startX + i * (beadSize + beadGap), cy, PREVIEW_COLOR_INDICES[i]!, { size: beadSize, styleId });
+        drawFilledBead(builder, startX + i * (beadSize + beadGap), cy, PREVIEW_COLOR_INDICES[i]!, {
+            size: beadSize,
+            styleId,
+            maskGauge: beadStyleHoleGauge(styleId),
+            hideHole: isHolelessBeadStyle(styleId),
+        });
+    }
+}
+
+/**
+ * 在 `(cx, cy)` 居中绘制 2×2 四颗高对比、同豆面风格的最大缩放预览珠（Cocos Y 轴向上）。
+ */
+export function drawFourPreviewBeads2x2(
+    builder: RenderModelBuilder,
+    cx: number,
+    cy: number,
+    beadSize: number,
+    gapX: number,
+    gapY: number,
+    styleId: string,
+): void {
+    const dx = (beadSize + gapX) / 2;
+    const dy = (beadSize + gapY) / 2;
+    const maskGauge = beadStyleHoleGauge(styleId);
+    const hideHole = isHolelessBeadStyle(styleId);
+    for (let i = 0; i < PREVIEW_COLOR_INDICES.length; i++) {
+        const col = i % 2;
+        const row = Math.floor(i / 2);
+        const x = cx + (col === 0 ? -dx : dx);
+        const y = cy + (row === 0 ? dy : -dy);
+        drawFilledBead(builder, x, y, PREVIEW_COLOR_INDICES[i]!, {
+            size: beadSize,
+            styleId,
+            maskGauge,
+            hideHole,
+        });
     }
 }
 
@@ -312,11 +404,11 @@ export function drawSkinCard(
         shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
     });
 
-    // 2. 中间居中：单行并排 4 颗不同颜色的对应珠面放大珠子
+    // 2. 中间居中：2×2 四颗高对比最大缩放尺寸（60px）预览珠
     const midTop = top - CARD_PAD - CARD_TITLE_H;
     const midBottom = card.y + CARD_PAD + CARD_BTN_H;
-    drawFourPreviewBeads(builder, frameX(geo, card.x + card.w / 2), frameY(geo, (midTop + midBottom) / 2 + dy),
-        frameLen(geo, CARD_BEAD_SIZE), frameLen(geo, CARD_BEAD_GAP), styleId);
+    drawFourPreviewBeads2x2(builder, frameX(geo, card.x + card.w / 2), frameY(geo, (midTop + midBottom) / 2 + dy),
+        frameLen(geo, CARD_BEAD_SIZE), frameLen(geo, CARD_BEAD_GAP_X), frameLen(geo, CARD_BEAD_GAP_Y), styleId);
 
     // 3. 底部共用操作按钮（穿戴中 = Normal + 程序化黄色 Highlight 态）
     drawSkinActionButton(builder, frameX(geo, card.x + CARD_PAD), frameY(geo, card.y + CARD_PAD + dy),
