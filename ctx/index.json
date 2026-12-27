@@ -164516,17 +164516,17 @@
     },
     {
       "path": "production/specs/beads-powerup-inventory-loop/spec.md",
-      "tokens": 2736,
-      "lines": 110,
-      "sha256": "9811b113f49b3f454bfab5369eeb51ed4c23a8853554a0f023b5fff9e6990b76",
+      "tokens": 2780,
+      "lines": 111,
+      "sha256": "73d99a9d798b39cc93947b6bd5866ed4afd63c925ad50de5f9275ca7aad0d7ec",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Beads 背包经济轻循环：每日连胜与备料周宝箱接入投放 Spec",
           "level": 1,
           "startLine": 1,
-          "endLine": 111,
-          "tokens": 2710,
+          "endLine": 112,
+          "tokens": 2754,
           "summary": "Feature: beads-powerup-inventory-loop",
           "keywords": [
             "Beads",
@@ -164633,8 +164633,8 @@
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
           "startLine": 68,
-          "endLine": 90,
-          "tokens": 282,
+          "endLine": 91,
+          "tokens": 326,
           "summary": "",
           "keywords": [
             "Hard",
@@ -164662,8 +164662,8 @@
           "anchor": "§允许修改",
           "level": 3,
           "startLine": 73,
-          "endLine": 84,
-          "tokens": 157,
+          "endLine": 85,
+          "tokens": 201,
           "summary": "games/beads/src/config/tuning/daily-challenge.ts",
           "keywords": [
             "games",
@@ -164677,8 +164677,8 @@
         {
           "anchor": "§明确禁止触碰",
           "level": 3,
-          "startLine": 85,
-          "endLine": 90,
+          "startLine": 86,
+          "endLine": 91,
           "tokens": 93,
           "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1，零新增 src//*.ts）",
           "keywords": [
@@ -164692,8 +164692,8 @@
         {
           "anchor": "§5 Out of Scope（明确不做）",
           "level": 2,
-          "startLine": 91,
-          "endLine": 97,
+          "startLine": 92,
+          "endLine": 98,
           "tokens": 102,
           "summary": "❌ 装扮馆「道具」页签卡片与 3 钮双通道弹窗 UI（归 WXG-T-1450 Wave 3）",
           "keywords": [
@@ -164707,8 +164707,8 @@
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 98,
-          "endLine": 111,
+          "startLine": 99,
+          "endLine": 112,
           "tokens": 480,
           "summary": "",
           "keywords": [
@@ -164720,8 +164720,8 @@
         {
           "anchor": "§Scenario: 正常主路径（周 3 件免费投放全额入库 + 局外囤货）",
           "level": 3,
-          "startLine": 100,
-          "endLine": 103,
+          "startLine": 101,
+          "endLine": 104,
           "tokens": 132,
           "summary": "WHEN 玩家在 7 日窗内依次达成每日挑战第 3 天首通、第 7 天首通、领取备料周宝箱，随后余额 500 豆时调用 ",
           "keywords": [
@@ -164736,8 +164736,8 @@
         {
           "anchor": "§Scenario: 边界 / 空状态 / 越界输入（满仓拦截、满仓折豆与同日复刷幂等）",
           "level": 3,
-          "startLine": 104,
-          "endLine": 107,
+          "startLine": 105,
+          "endLine": 108,
           "tokens": 142,
           "summary": "WHEN (a) 同日二次完成第 3 天每日挑战；(b) 某型库存已达 3/3 或总量已达 8/8 时触发免费投放；(c",
           "keywords": [
@@ -164752,8 +164752,8 @@
         {
           "anchor": "§Scenario: 异常 / 不兼容状态（余额不足、非法类型、超周预算）",
           "level": 3,
-          "startLine": 108,
-          "endLine": 111,
+          "startLine": 109,
+          "endLine": 112,
           "tokens": 121,
           "summary": "WHEN 余额不足调用 buyPowerupToInventory、传入非法道具 type、或 7 日窗内已耗 220 ",
           "keywords": [
@@ -164769,17 +164769,17 @@
     },
     {
       "path": "production/specs/beads-powerup-inventory-loop/tasks.md",
-      "tokens": 1537,
-      "lines": 54,
-      "sha256": "e06fefd18d5cd58f25a4d576d97d9188309c0d504fca029e021efff2cac5f560",
+      "tokens": 1784,
+      "lines": 59,
+      "sha256": "167ed1fdf9b4cbc1878b10dc6c59b47b4d1cb1c2fb2678a7cfadf5df89d9afb6",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: Beads 背包经济轻循环：每日连胜与备料周宝箱接入投放",
           "level": 1,
           "startLine": 1,
-          "endLine": 55,
-          "tokens": 1511,
+          "endLine": 60,
+          "tokens": 1758,
           "summary": "关联 Spec：production/specs/beads-powerup-inventory-loop/spec.m",
           "keywords": [
             "Tasks",
@@ -164812,7 +164812,7 @@
           "startLine": 15,
           "endLine": 46,
           "tokens": 1071,
-          "summary": "[ ] Task 1: 投放配置表与原子囤货购买引擎",
+          "summary": "[x] Task 1: 投放配置表与原子囤货购买引擎",
           "keywords": [
             "Tasks",
             "Task"
@@ -164835,8 +164835,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 52,
-          "endLine": 55,
-          "tokens": 38,
+          "endLine": 60,
+          "tokens": 285,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

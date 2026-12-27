@@ -79,6 +79,7 @@ export interface BuyPowerupInventoryOutcome {
 - `games/beads/src/game/beads-shell/play-wiring.ts`
 - `games/beads/src/game/beads-shell/meta-action-coordinator.ts`
 - `games/beads/cocos/assets/scripts/game/**`（仅限 `pnpm run framework:sync` 自动同步上述 `src/` 对应镜像）
+- `games/beads/tests/stamps-and-daily-prep.test.ts`（一审追认入白名单：随迁 L585 `daily_prep:weekly_chest` 载荷新增 `powerupGrant` 断言）
 - `production/specs/beads-powerup-inventory-loop/tasks.md`
 - `production/specs/beads-powerup-inventory-loop/checklist.md`
 
