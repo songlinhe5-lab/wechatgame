@@ -31043,6 +31043,164 @@
       ]
     },
     {
+      "path": "games/beads/design/audio/audio-roadmap-phase2-4.md",
+      "tokens": 2536,
+      "lines": 98,
+      "sha256": "ced78671fe9fca9ee1b992571fd2e793a3cc19272b00e0bf3a861983095030da",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§《千面拼豆》2 / 3 / 4 期音频规划与预留总表",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 99,
+          "tokens": 2517,
+          "summary": "日期：2026-12-27",
+          "keywords": [
+            "千面拼豆",
+            "期音频规划与",
+            "预留总表"
+          ]
+        },
+        {
+          "anchor": "§1 预算红线与架构策略",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 30,
+          "tokens": 360,
+          "summary": "1. 主包 SFX 零溢出策略：",
+          "keywords": [
+            "SFX",
+            "预算红线与架",
+            "构策略"
+          ]
+        },
+        {
+          "anchor": "§2 二期 / 三期 / 四期 SFX 预留清单（16 条）",
+          "level": 2,
+          "startLine": 31,
+          "endLine": 67,
+          "tokens": 961,
+          "summary": "所有 ID 均为预留命名，尚未计入 AUDIO_CLIP_TOTAL（避免空占位破坏 A05-24 闭合门）；待对应玩法",
+          "keywords": [
+            "SFX",
+            "AUDIO_CLIP_TOTAL",
+            "A05",
+            "二期",
+            "三期",
+            "四期"
+          ]
+        },
+        {
+          "anchor": "§2.1 二期（核心体验扩展：Fever 大招 + 禅意沉浸 + 装扮深化）",
+          "level": 3,
+          "startLine": 35,
+          "endLine": 45,
+          "tokens": 341,
+          "summary": "sfx_fever_enter 650ms 进入 Fever 奖励时段（自动续豆开启） 温暖上扬风铃扫弦 + 柔和铜钵共",
+          "keywords": [
+            "Fever",
+            "sfx_fever_enter",
+            "二期",
+            "核心体验扩展",
+            "大招",
+            "禅意沉浸"
+          ]
+        },
+        {
+          "anchor": "§2.2 三期（社交 / 分享 / 活动留存）",
+          "level": 3,
+          "startLine": 46,
+          "endLine": 55,
+          "tokens": 253,
+          "summary": "sfx_poster_snap 320ms G04 分享海报生成/保存瞬间 温柔复古快门「咔擦」+ 纸张轻落 reser",
+          "keywords": [
+            "sfx_poster_snap",
+            "G04",
+            "reser",
+            "三期",
+            "社交",
+            "分享"
+          ]
+        },
+        {
+          "anchor": "§2.3 四期（赛季 / 节日限定皮肤与收藏）",
+          "level": 3,
+          "startLine": 56,
+          "endLine": 67,
+          "tokens": 250,
+          "summary": "sfx_season_unlock 750ms 赛季主题关包 / 限定章解锁 柔美竖琴上滑 + 温暖木钟长尾 reser",
+          "keywords": [
+            "sfx_season_unlock",
+            "reser",
+            "四期",
+            "赛季",
+            "节日限定皮肤",
+            "与收藏"
+          ]
+        },
+        {
+          "anchor": "§3 BGM 储备款与限定款规划（8 首，全部分包预留）",
+          "level": 2,
+          "startLine": 68,
+          "endLine": 93,
+          "tokens": 688,
+          "summary": "",
+          "keywords": [
+            "BGM",
+            "储备款与限定",
+            "款规划",
+            "全部分包预留"
+          ]
+        },
+        {
+          "anchor": "§3.1 常规储备款（4 首 · 补足长线防听腻与模式差异）",
+          "level": 3,
+          "startLine": 70,
+          "endLine": 78,
+          "tokens": 263,
+          "summary": "bgm_zen_rain 二期 · 禅意模式专属 F 大调 / ♩=68 / 60s 柔暖电钢琴 + 极轻微窗外雨声白噪",
+          "keywords": [
+            "bgm_zen_rain",
+            "常规储备款",
+            "补足长线防听",
+            "腻与模式差异"
+          ]
+        },
+        {
+          "anchor": "§3.2 节日 / 季节限定款（4 首 · 活动期热切换与典藏收藏）",
+          "level": 3,
+          "startLine": 79,
+          "endLine": 93,
+          "tokens": 375,
+          "summary": "bgm_limited_spring 四期 · 春日樱花限定 G 大调 / ♩=86 / 60s 清新长笛泛音 + 轻盈",
+          "keywords": [
+            "bgm_limited_spring",
+            "节日",
+            "季节限定款",
+            "活动期热切换",
+            "与典藏收藏"
+          ]
+        },
+        {
+          "anchor": "§4 生成与验收标准（全期通用）",
+          "level": 2,
+          "startLine": 94,
+          "endLine": 99,
+          "tokens": 197,
+          "summary": "1. SFX：优先使用 ElevenLabs Sound Effects API（eleven_text_to_soun",
+          "keywords": [
+            "SFX",
+            "ElevenLabs",
+            "Sound",
+            "Effects",
+            "API",
+            "eleven_text_to_soun"
+          ]
+        }
+      ]
+    },
+    {
       "path": "games/beads/design/audio/audio-spec.md",
       "tokens": 19898,
       "lines": 426,
