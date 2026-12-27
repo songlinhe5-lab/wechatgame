@@ -9,7 +9,7 @@
 import {
   PANORAMA_SHOW_DELTA,
 } from '../../../config/tuning/board-camera';
-import { DESIGN_W, PUZZLE_BAND } from '../../../config/tuning/layout';
+import { DESIGN_W, liveVisibleXMaxVal, liveVisibleXMinVal, PUZZLE_BAND } from '../../../config/tuning/layout';
 import { computeFitZoom } from '../../../systems/board-camera';
 // [WXG-T-1173 · spec §3.6] 箭头腿与投影共用同一在带判据（⛔ 不得改成整屏高）。
 import { isPickInBand } from '../../../systems/idle-hint';
@@ -97,6 +97,8 @@ function refreshOffscreenArrow(st: BoardCameraState, ops: BoardCameraOps, fit: n
   // `liveDesignHeight()` ⇒ 落在 HUD / 托盘带的格被误判「在屏」，箭头该亮不亮）。
   const bandYMin = PUZZLE_BAND.yMin;
   const bandYMax = PUZZLE_BAND.yMax;
+  const visXMin = liveVisibleXMinVal();
+  const visXMax = liveVisibleXMaxVal();
   const cx = DESIGN_W / 2;
   const cy = (bandYMin + bandYMax) / 2;
   let nearest = Infinity;
@@ -120,7 +122,7 @@ function refreshOffscreenArrow(st: BoardCameraState, ops: BoardCameraOps, fit: n
           if (cell.state === 'filled' && cell.colorIdx === selected && cell.beadColorIdx !== selected) {
             const bx = layout.colCenterX(col);
             const by = layout.rowCenterY(row);
-            if (bx >= 0 && bx <= DESIGN_W && by >= bandYMin && by <= bandYMax) {
+            if (bx >= visXMin && bx <= visXMax && by >= bandYMin && by <= bandYMax) {
               blockerInBand = true;
               continue;
             }
@@ -143,7 +145,7 @@ function refreshOffscreenArrow(st: BoardCameraState, ops: BoardCameraOps, fit: n
       }
       const x = layout.colCenterX(col);
       const y = layout.rowCenterY(row);
-      if (x >= 0 && x <= DESIGN_W && y >= bandYMin && y <= bandYMax) return; // 带内目标在场 ⇒ 箭头不亮，早退
+      if (x >= visXMin && x <= visXMax && y >= bandYMin && y <= bandYMax) return; // 带内目标在场 ⇒ 箭头不亮，早退
       const dx = x - cx;
       const dy = y - cy;
       const d2 = dx * dx + dy * dy;

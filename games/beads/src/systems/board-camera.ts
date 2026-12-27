@@ -28,7 +28,7 @@
 import { CAMERA_ZOOM_MAX, CAMERA_ZOOM_MIN, gridLayoutFor, hitGridCell, IDENTITY_CAMERA, type BoardCamera } from '../config/tuning/board-camera.js';
 import { BEAD_GAP, BEAD_PITCH } from '../config/tuning/board-grid.js';
 import { TRAY_PANEL_WIDTH } from '../config/tuning/board-tray.js';
-import { DESIGN_W, liveDesignHeight, PUZZLE_BAND } from '../config/tuning/layout.js';
+import { DESIGN_W, liveDesignHeight, liveVisibleXMaxVal, liveVisibleXMinVal, PUZZLE_BAND } from '../config/tuning/layout.js';
 
 
 /**
@@ -265,8 +265,10 @@ export function clampCamera(
   const minVisX = Math.min(MIN_VISIBLE_CELLS, contentCols) * pitch;
   const minVisY = Math.min(MIN_VISIBLE_CELLS, contentRows) * pitch;
   // X：真实珠面左/右可见宽度各 ≥ minVisX（视口 = 全宽 `WINDOW_W`）。
-  let minOffX = minVisX - WINDOW_W / 2 + b.w / 2 - (maxC + 1) * pitch;
-  let maxOffX = WINDOW_W / 2 - minVisX + b.w / 2 - minC * pitch;
+  const visXMin = liveVisibleXMinVal();
+  const visXMax = liveVisibleXMaxVal();
+  let minOffX = visXMin + minVisX - WINDOW_W / 2 + b.w / 2 - (maxC + 1) * pitch;
+  let maxOffX = visXMax - minVisX - WINDOW_W / 2 + b.w / 2 - minC * pitch;
   if (minOffX > maxOffX) { const mid = (minOffX + maxOffX) / 2; minOffX = mid; maxOffX = mid; }
   // Y：`[WXG-T-1105/1446]` 视口 = 整屏高（0..screenH），真实珠面上/下可见高度各 ≥ minVisY。
   const screenH = liveDesignHeight();

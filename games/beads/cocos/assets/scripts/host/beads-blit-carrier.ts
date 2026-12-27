@@ -179,27 +179,27 @@ const TILE_INNER_PX = maskTileInnerPx(BEAD_PITCH + TILE_BLEED * 2);
  * `loadAny({bundle, path})`，uuid 回退腿不变。哪条生效会在 warmup 里打日志（⛔ 不许静默）。
  * 产物级校验收在 `pnpm run check:cocos-mask`。
  */
-const MASK_ASSETS: Readonly<Record<string, { uuid?: string; path: string }>> = {
+const MASK_ASSETS: Readonly<Record<string, { uuid?: string; path: string; bundle?: string }>> = {
     'mask__bead__holed': { uuid: 'b1330826-5069-49dd-aec6-15ca127c80d1', path: 'bead-hole-tint-128-mask' },
     'mask__bead__holeless': { uuid: '29396c51-96d5-47ac-b365-34d9f1cc599a', path: 'bead-holeless-tint-128-mask' },
     'mask__grid__holed': { uuid: 'f384842f-4f57-469c-a088-e07e16dd3fd1', path: 'grid-hole-tint-128-mask' },
     'mask__grid__holeless': { uuid: '53ccf050-9caa-4bc5-9a95-5cb8562f4db4', path: 'grid-holeless-tint-128-mask' },
-    'mask__bead__matte__holed': { uuid: 'e4ca13aa-30cc-431f-ab1c-f13eca4bc7b7', path: 'bead-matte-hole-tint-128-mask' },
-    'mask__bead__matte__holeless': { uuid: 'f843a705-34ec-43c7-bea7-35abc34c55dc', path: 'bead-matte-holeless-tint-128-mask' },
-    'mask__bead__jelly__holed': { uuid: '2c8553a2-2c10-4033-b317-d45169f66af9', path: 'bead-jelly-hole-tint-128-mask' },
-    'mask__bead__jelly__holeless': { uuid: '8a0cfe4d-dbb7-4d9d-afa4-48c5b8fa0ae0', path: 'bead-jelly-holeless-tint-128-mask' },
-    'mask__bead__pearl__holed': { uuid: '7b836d4c-e97d-4724-8c49-655dbd84d737', path: 'bead-pearl-hole-tint-128-mask' },
-    'mask__bead__pearl__holeless': { uuid: 'd5bf54ab-40a0-4ee4-8eb8-ebfd0c0b9245', path: 'bead-pearl-holeless-tint-128-mask' },
+    'mask__bead__matte__holed': { uuid: 'e4ca13aa-30cc-431f-ab1c-f13eca4bc7b7', path: 'bead-matte-hole-tint-128-mask', bundle: 'textures' },
+    'mask__bead__matte__holeless': { uuid: 'f843a705-34ec-43c7-bea7-35abc34c55dc', path: 'bead-matte-holeless-tint-128-mask', bundle: 'textures' },
+    'mask__bead__jelly__holed': { uuid: '2c8553a2-2c10-4033-b317-d45169f66af9', path: 'bead-jelly-hole-tint-128-mask', bundle: 'textures' },
+    'mask__bead__jelly__holeless': { uuid: '8a0cfe4d-dbb7-4d9d-afa4-48c5b8fa0ae0', path: 'bead-jelly-holeless-tint-128-mask', bundle: 'textures' },
+    'mask__bead__pearl__holed': { uuid: '7b836d4c-e97d-4724-8c49-655dbd84d737', path: 'bead-pearl-hole-tint-128-mask', bundle: 'textures' },
+    'mask__bead__pearl__holeless': { uuid: 'd5bf54ab-40a0-4ee4-8eb8-ebfd0c0b9245', path: 'bead-pearl-holeless-tint-128-mask', bundle: 'textures' },
     // `[WXG-T-1335 P3-C4 → WXG-T-1416]` 器物匠艺 4 款 tint mask：回填已入库 `.meta` 真实 UUID
     //（`check:cocos-mask` 对账；⛔ 不改 `.meta`）。
-    'mask__bead__wood-lacquer__holed': { uuid: '7be3ad2b-9977-4382-a3c7-67bb49a180f2', path: 'bead-wood-lacquer-hole-tint-128-mask' },
-    'mask__bead__wood-lacquer__holeless': { uuid: '4ace5308-34d5-4da2-bca4-507ac5579a46', path: 'bead-wood-lacquer-holeless-tint-128-mask' },
-    'mask__bead__ceramic-glaze__holed': { uuid: 'ce6377f7-28c0-4300-9222-1342bc705db4', path: 'bead-ceramic-glaze-hole-tint-128-mask' },
-    'mask__bead__ceramic-glaze__holeless': { uuid: '9635f5c6-827d-4c82-8239-d15ccad28f98', path: 'bead-ceramic-glaze-holeless-tint-128-mask' },
-    'mask__bead__celadon-crackle__holed': { uuid: 'dfbe5673-48a4-4652-8861-77284486032e', path: 'bead-celadon-crackle-hole-tint-128-mask' },
-    'mask__bead__celadon-crackle__holeless': { uuid: 'd73df9aa-b2a6-43ed-860d-dae15e675871', path: 'bead-celadon-crackle-holeless-tint-128-mask' },
-    'mask__bead__amber-beeswax__holed': { uuid: '29cea7a1-6efd-46e1-9b76-22f7bd896cd1', path: 'bead-amber-beeswax-hole-tint-128-mask' },
-    'mask__bead__amber-beeswax__holeless': { uuid: '9bf111fc-d74d-4fa5-9a6b-15ee42c96273', path: 'bead-amber-beeswax-holeless-tint-128-mask' },
+    'mask__bead__wood-lacquer__holed': { uuid: '7be3ad2b-9977-4382-a3c7-67bb49a180f2', path: 'bead-wood-lacquer-hole-tint-128-mask', bundle: 'textures' },
+    'mask__bead__wood-lacquer__holeless': { uuid: '4ace5308-34d5-4da2-bca4-507ac5579a46', path: 'bead-wood-lacquer-holeless-tint-128-mask', bundle: 'textures' },
+    'mask__bead__ceramic-glaze__holed': { uuid: 'ce6377f7-28c0-4300-9222-1342bc705db4', path: 'bead-ceramic-glaze-hole-tint-128-mask', bundle: 'textures' },
+    'mask__bead__ceramic-glaze__holeless': { uuid: '9635f5c6-827d-4c82-8239-d15ccad28f98', path: 'bead-ceramic-glaze-holeless-tint-128-mask', bundle: 'textures' },
+    'mask__bead__celadon-crackle__holed': { uuid: 'dfbe5673-48a4-4652-8861-77284486032e', path: 'bead-celadon-crackle-hole-tint-128-mask', bundle: 'textures' },
+    'mask__bead__celadon-crackle__holeless': { uuid: 'd73df9aa-b2a6-43ed-860d-dae15e675871', path: 'bead-celadon-crackle-holeless-tint-128-mask', bundle: 'textures' },
+    'mask__bead__amber-beeswax__holed': { uuid: '29cea7a1-6efd-46e1-9b76-22f7bd896cd1', path: 'bead-amber-beeswax-hole-tint-128-mask', bundle: 'textures' },
+    'mask__bead__amber-beeswax__holeless': { uuid: '9bf111fc-d74d-4fa5-9a6b-15ee42c96273', path: 'bead-amber-beeswax-holeless-tint-128-mask', bundle: 'textures' },
 };
 
 const EXTRA_MASK_IDS: readonly string[] = extraStyleTintMaskIds();
@@ -294,9 +294,6 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     [LEVEL_DETAIL_TEXTURES.start]: { path: 'detail/ui_detail_start' },
     [LEVEL_DETAIL_TEXTURES.starFilled]: { path: 'detail/ui_detail_star_filled' },
     [LEVEL_DETAIL_TEXTURES.starEmpty]: { path: 'detail/ui_detail_star_empty' },
-    // `[WXG-T-607]` 选关九宫格单格模板。⚠ `.meta` 须由 Cocos 编辑器 reimport 签发（L1）；
-    // 未签发 ⇒ `textures` Bundle 不含此件 ⇒ `_bitmaps` 未命中 ⇒ 自动走程序化木托盘降级腿。
-    [LEVEL_SELECT_TEXTURES.cell]: { path: 'detail/ui_level_select_cell' },
     // `[WXG-T-609/1027]` 橱窗面板（玻璃 + 射灯 + 圆台）；T-1025 曾误改名为 `ui_dialog_bg_tall`，
     // 用户订正后还原 `ui_detail_showcase`（长背景是木牌件）。玻璃半透明 ⇒ 保留完整 alpha。
     [LEVEL_DETAIL_TEXTURES.showcase]: { path: 'detail/ui_detail_showcase' },
@@ -349,8 +346,6 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     [DIALOG_CONTENT_TEXTURES.pausePlayIcon]: { path: 'detail/ui_pause_play_icon' },
     // `[WXG-T-1291]` 包 D1 暖木演出 3 键（投放件 = `WXG-T-1292` `cocos-ready/` 原件，合计 43.7 KB）。
     // ⚠ `.meta` 由 Cocos 编辑器 asset-db 签发（L1 禁手造）；未签发 ⇒ 走同几何程序化暖木/锻金降级（K-253）。
-    [DIALOG_CONTENT_TEXTURES.comboPlaqueWood]: { path: 'ui_combo_plaque_wood_9s' },
-    [DIALOG_CONTENT_TEXTURES.comboPlaqueGold]: { path: 'ui_combo_plaque_gold_9s' },
     [DIALOG_CONTENT_TEXTURES.newBestBadge]: { path: 'ui_badge_new_best' },
     // `[WXG-T-1294 · spec §3.5 P2-1]` 进关亚麻卷帘（投放件 = `WXG-T-1292` `cocos-ready/` 原件，49.2 KB）。
     // ⚠ `.meta` 由 Cocos 编辑器 asset-db 签发（L1 禁手造）；未签发 ⇒ 走程序化暖燕麦亚麻降级（K-253）。
@@ -392,16 +387,6 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     // 配套投放金星：木牌挂容器 `BlitLayerUI`，程序化五角星（`Graphics`）会被整片不透明木牌盖住。
     [MENU_TEXTURES.clearPanelBoard]: { path: 'ui_clear_panel_board' },
     [MENU_TEXTURES.clearStar]: { path: 'ui_clear_star' },
-    // `[WXG-T-1170]` 暂停面板位图四件（母版 `design/art/final/assets/menu/pause/`，
-    // RGB-256 量化 + 原 alpha 投放 `textures/pause/`；`.meta` 已由 Cocos 编辑器签发
-    // `sprite-frame` 子资源，UUID 唯一、已 reimport）⇒ 真机走位图腿，不再是同几何缺图腿。
-    [MENU_TEXTURES.pauseBoard]: { path: 'pause/ui_pause_board' },
-    [MENU_TEXTURES.pauseBtnResume]: { path: 'pause/ui_btn_pause_resume' },
-    [MENU_TEXTURES.pauseBtnAssist]: { path: 'pause/ui_btn_pause_assist' },
-    [MENU_TEXTURES.pauseBtnSmall]: { path: 'pause/ui_btn_pause_small' },
-    // v1 纸面板 / 9-slice 木框已清理；以下两枚按钮底图是设置页缺图腿共用件 ⇒ 保留
-    //（`[WXG-T-1019]` 按下态专用纹 `btnWoodPressed` 已随「连腿清理」裁定退场）。
-    [MENU_TEXTURES.btnPaper]: { path: 'ui_btn_paper_9s' },
     // `[WXG-T-938 / -960]` 设置弹窗按钮底板（无字厚木 9-slice，源 235×210、capX 70）。
     // `.meta` 已由 Cocos 编辑器签发（uuid `6eb9947a-1b98-45d2-a21d-03e569e7a751`，2026-11-16）
     // ⇒ 本条已注册，设置腿自 `btnWood` 过渡换正式底板（`settings-content.ts::drawSettingsWoodButton`）。
@@ -431,6 +416,15 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     [SHOP_CAT_TEXTURES.style5Nap]: { path: 'cat/style5/cat_midou_nap' },
     [SHOP_CAT_TEXTURES.style5Pounce]: { path: 'cat/style5/cat_midou_pounce' },
 };
+
+/**
+ * P0 瘦身：仅实际需要离线像素烘焙（`grayFx` / `nineSliceGrayFx`）的纹理才额外缓存 `ImageAsset.data`。
+ */
+const PIXEL_BAKE_TEXTURE_IDS: ReadonlySet<string> = new Set<string>([
+    LEVEL_SELECT_TEXTURES.starFilled,
+    MENU_TEXTURES.btnConfirm9s,
+    MENU_TEXTURES.btnCancel9s,
+]);
 
 /**
  * 必须画在 `Graphics` **之下**的静态位图（其余静态位图在其上，见 `accept`）。
@@ -675,7 +669,8 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         );
         const loaded = images.reduce((a, b) => a + b, 0);
         if (loaded < MASK_IDS.length) return loaded;
-        await Promise.all(
+        // `[P1-1]` 7 套扩展皮肤 mask 已移入 `textures` 分包，改为后台异步加载，不阻塞首帧。
+        void Promise.all(
             EXTRA_MASK_IDS.map(async (id) => {
                 const entry = MASK_ASSETS[id.split('__v')[0]!];
                 if (!entry) return;
@@ -722,8 +717,10 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
                 return false;
             }
             this._bitmaps.set(texId, sf);
-            const img = await loadBitmapImage(a.path, a.bundle);
-            if (img) this._bitmapImages.set(texId, img);
+            if (PIXEL_BAKE_TEXTURE_IDS.has(texId)) {
+                const img = await loadBitmapImage(a.path, a.bundle);
+                if (img) this._bitmapImages.set(texId, img);
+            }
             return true;
         };
         const allEntries = Object.entries(BITMAP_ASSETS);
@@ -1725,8 +1722,9 @@ function ensureMaskBundle(): Promise<MaskBundle | null> {
  *
  * ⚠ 哪条生效会打日志，⛔ 不许静默（K-108：静默回退在屏幕上看不出来）。
  */
-async function loadImageAsset(entry: { uuid?: string; path: string }): Promise<object | undefined> {
-    const bundle = await ensureMaskBundle();
+async function loadImageAsset(entry: { uuid?: string; path: string; bundle?: string }): Promise<object | undefined> {
+    const bundleName = entry.bundle ?? MASK_BUNDLE;
+    const bundle = await ensureNamedBundle(bundleName);
     const take = (asset: ImageAsset | null): object | undefined => {
         if (!asset) return undefined;
         const data = (asset as ImageAsset).data as unknown as object | undefined;
@@ -1734,7 +1732,7 @@ async function loadImageAsset(entry: { uuid?: string; path: string }): Promise<o
     };
     if (bundle) {
         const viaBundle = await new Promise<ImageAsset | null>((resolve) =>
-            assetManager.loadAny({ bundle: MASK_BUNDLE, path: entry.path },
+            assetManager.loadAny({ bundle: bundleName, path: entry.path },
                 (err: Error | null, asset: ImageAsset) => resolve(err ? null : asset)),
         );
         const hit = take(viaBundle);

@@ -262,8 +262,8 @@ export function drawGear(builder: RenderModelBuilder, cx: number, cy: number, pa
 }
 
 /** `[WXG-T-1291 · spec §3.5-8]` 3 张暖木铜牌 / 锻金匾 / 新纪录切图的九宫格端点帽（源纹 px）。 */
-export const FLOW_PLAQUE_WOOD_SLICE = nineSliceFx(60, 50);
-export const FLOW_PLAQUE_GOLD_SLICE = nineSliceFx(70, 53);
+export const FLOW_PLAQUE_WOOD_SLICE = nineSliceFx(56, 40);
+export const FLOW_PLAQUE_GOLD_SLICE = nineSliceFx(72, 48);
 
 /** 视图只缓存布局派生物（⛔ 不持游戏状态）；容量不变时复用同一对象与闭包。 */
 let flightTrayRows = -1;
@@ -353,8 +353,8 @@ export function drawFlowComboCapsule(builder: RenderModelBuilder, snap: BeadsSna
     // 暗胡桃木底 + 锻金描边（`[WXG-T-1291 · spec §3.5-8]` K-253 双腿：Lv1–Lv2 暖木 9-slice /
     // Lv3–Lv4 锻金 9-slice；缺图走程序化暗胡桃木圆角）。
     const capsuleTex = snap.flowComboTier >= 3
-        ? DIALOG_CONTENT_TEXTURES.comboPlaqueGold
-        : DIALOG_CONTENT_TEXTURES.comboPlaqueWood;
+        ? DIALOG_CONTENT_TEXTURES.comboPlaqueLv3Gold
+        : DIALOG_CONTENT_TEXTURES.comboPlaqueLv1Wood;
     if (menuBitmapReady(capsuleTex)) {
         builder.blit(capsuleTex, x, y, w, h, {
             fx: snap.flowComboTier >= 3 ? FLOW_PLAQUE_GOLD_SLICE : FLOW_PLAQUE_WOOD_SLICE,

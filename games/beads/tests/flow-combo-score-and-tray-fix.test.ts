@@ -891,8 +891,8 @@ describe('S5 静态默认帧零新增图元、Lv1–Lv4 胶囊/飘字/盘缘/飞
         comboToastPoints: [120, 0, 0, 0],
       }) as typeof base;
     const allow = new Set<string>([
-      DIALOG_CONTENT_TEXTURES.comboPlaqueWood,
-      DIALOG_CONTENT_TEXTURES.comboPlaqueGold,
+      DIALOG_CONTENT_TEXTURES.comboPlaqueLv1Wood,
+      DIALOG_CONTENT_TEXTURES.comboPlaqueLv3Gold,
       DIALOG_CONTENT_TEXTURES.comboPlaqueLv2Bronze,
       DIALOG_CONTENT_TEXTURES.comboPlaqueLv4Molten,
       DIALOG_CONTENT_TEXTURES.newBestBadge,
@@ -904,13 +904,13 @@ describe('S5 静态默认帧零新增图元、Lv1–Lv4 胶囊/飘字/盘缘/飞
           .filter((c) => c.kind === 'blit')
           .map((c) => (c as { textureId: string }).textureId);
       const gold4 = blitIds(makeSnap(4, 15, 5));
-      expect(gold4.filter((id) => id === DIALOG_CONTENT_TEXTURES.comboPlaqueGold).length, 'tier4 胶囊 gold 1 次').toBe(1);
+      expect(gold4.filter((id) => id === DIALOG_CONTENT_TEXTURES.comboPlaqueLv3Gold).length, 'tier4 胶囊 lv3 gold 1 次').toBe(1);
       expect(
         gold4.filter((id) => id === DIALOG_CONTENT_TEXTURES.comboPlaqueLv4Molten).length,
         'Lv4 飘字牌面走 comboPlaqueLv4Molten 1 次',
       ).toBe(1);
       const wood2 = blitIds(makeSnap(2, 6, 2.5));
-      expect(wood2.filter((id) => id === DIALOG_CONTENT_TEXTURES.comboPlaqueWood).length, 'tier2 胶囊 wood 1 次').toBe(1);
+      expect(wood2.filter((id) => id === DIALOG_CONTENT_TEXTURES.comboPlaqueLv1Wood).length, 'tier2 胶囊 lv1 wood 1 次').toBe(1);
       expect(
         wood2.filter((id) => id === DIALOG_CONTENT_TEXTURES.comboPlaqueLv2Bronze).length,
         'Lv2 飘字牌面走 comboPlaqueLv2Bronze 1 次',

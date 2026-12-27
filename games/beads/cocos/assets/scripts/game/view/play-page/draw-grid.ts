@@ -9,7 +9,7 @@ import { BEAD_DRAW_INSET, BEAD_DRAW_INSET_SMALL } from '../../config/tuning/visu
 import { COLOR_WAVE_COL_DELAY_MS, COLOR_WAVE_MS, COLOR_WAVE_SWEEP_MS, colorWaveColDelayMs } from '../../config/tuning/motion-wave';
 import { solverSequenceMs } from '../../config/tuning/motion-solver';
 import { WRONG_SHAKE_PX } from '../../config/tuning/motion-feedback';
-import { DESIGN_W } from '../../config/tuning/layout';
+import { liveVisibleXMaxVal, liveVisibleXMinVal } from '../../config/tuning/layout';
 import { DBG_HIDE_BEADS, DBG_HIDE_BOARD } from '../../config/debug-flags';
 import type { BeadsSnapshot } from '../../game/state';
 import type { FillPopEnvelope, TargetTileOptions } from '../bead-render';
@@ -166,6 +166,8 @@ export function drawGrid(
     ctx.boardFlightCount = 0; ctx.bfMinR = 0; ctx.bfMaxR = -1; ctx.bfMinC = 0; ctx.bfMaxC = -1;
     // 格循环前底图层（告急宽光晕 → 抬升投影 → 剪影描边 → 落盘飞行包围盒 → 残局多点暖纸亮晕）。
     drawGridPreBase(builder, snap, palette, ctx);
+    const visXMin = liveVisibleXMinVal();
+    const visXMax = liveVisibleXMaxVal();
     for (let i = 0; i < snap.gridRows; i++) {
         for (let j = 0; j < snap.gridCols; j++) {
             const cell = snap.cells[i * snap.gridCols + j]!;
@@ -182,8 +184,8 @@ export function drawGrid(
             if (
                 cy < -snap.gridCell ||
                 cy > builder.height + snap.gridCell ||
-                cx < -snap.gridPitch ||
-                cx > DESIGN_W + snap.gridPitch
+                cx < visXMin - snap.gridPitch ||
+                cx > visXMax + snap.gridPitch
             ) {
                 continue;
             }

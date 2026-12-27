@@ -13,7 +13,7 @@
  * 颜色取 `palette.ts`；本文件不持状态（L5）。
  */
 import type { RenderModelBuilder } from '@wxgame/framework';
-import { DESIGN_W } from '../config/tuning/layout.js';
+import { DESIGN_W, liveVisibleXMaxVal, liveVisibleXMinVal } from '../config/tuning/layout.js';
 
 import {
     DBG_HIDE_CARDS,
@@ -84,6 +84,12 @@ export function drawPlayPage(
     // [WXG-T-256] 统一底色：只发一个 token，由**宿主**铺满屏（canvas2d `fillRect`；Cocos 走珠下的
     // 第二块 Graphics）。视图层不再画背景层／容器板 ⇒ 「珠下」零图元，层序冲突消解。
     builder.setBackground(palette.background);
+    // 宽屏（如 iPad / 折叠屏内屏）全屏铺满底色，不遮挡主菜单模糊底衬、零影响竖屏金样：
+    const visXMin = liveVisibleXMinVal();
+    const visXMax = liveVisibleXMaxVal();
+    if (visXMin < 0 || visXMax > DESIGN_W) {
+        builder.rect(visXMin, 0, visXMax - visXMin, builder.height, { fill: palette.background, back: true });
+    }
     // `[WXG-T-1086 · 用户 2026-11-26 实帧]` ⛔ HUD **不在盘面之前**画：旧顺序 HUD→盘面 ⇒ 盘面珠压在
     // 时间胶囊/帮助钮之上（截图里 `04:35` 被珠子遮住）。HUD 是常驻 UI，必须恒在最上层 ⇒ 移到末尾。
     // 托盘同理已在盘面之后（`drawTray` 在 `drawGrid` 后），本次只动 HUD。

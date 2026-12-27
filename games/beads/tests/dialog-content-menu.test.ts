@@ -173,16 +173,25 @@ describe('WXG-T-1246 Scenario 1 —— 纹理表与投放件/母版一一对应'
     { key: 'pauseResumeBg', file: 'ui_pause_resume_bg' },
     { key: 'pauseAssistBg', file: 'ui_pause_assist_bg' },
     { key: 'pausePlayIcon', file: 'ui_pause_play_icon' },
-    { key: 'comboPlaqueWood', file: 'ui_combo_plaque_wood_9s', cocosPath: '../cocos/assets/textures/ui_combo_plaque_wood_9s.png', masterPath: '../design/art/final/assets/play/ui_combo_plaque_wood_9s.png' },
-    { key: 'comboPlaqueGold', file: 'ui_combo_plaque_gold_9s', cocosPath: '../cocos/assets/textures/ui_combo_plaque_gold_9s.png', masterPath: '../design/art/final/assets/play/ui_combo_plaque_gold_9s.png' },
     { key: 'newBestBadge', file: 'ui_badge_new_best', cocosPath: '../cocos/assets/textures/ui_badge_new_best.png', masterPath: '../design/art/final/assets/play/ui_badge_new_best.png' },
     { key: 'curtainLinen', file: 'ui_curtain_linen', cocosPath: '../cocos/assets/textures/ui_curtain_linen.jpg', masterPath: '../design/art/final/assets/play/ui_curtain_linen.png' },
     { key: 'comboPlaqueLv1Wood', file: 'ui_combo_plaque_lv1_wood_9s', cocosPath: '../cocos/assets/textures/ui_combo_plaque_lv1_wood_9s.png', masterPath: '../design/art/final/assets/play/ui_combo_plaque_lv1_wood_9s@2x.png', cocosPending: true },
     { key: 'comboPlaqueLv2Bronze', file: 'ui_combo_plaque_lv2_bronze_9s', cocosPath: '../cocos/assets/textures/ui_combo_plaque_lv2_bronze_9s.png', masterPath: '../design/art/final/assets/play/ui_combo_plaque_lv2_bronze_9s@2x.png', cocosPending: true },
     { key: 'comboPlaqueLv3Gold', file: 'ui_combo_plaque_lv3_gold_9s', cocosPath: '../cocos/assets/textures/ui_combo_plaque_lv3_gold_9s.png', masterPath: '../design/art/final/assets/play/ui_combo_plaque_lv3_gold_9s@2x.png', cocosPending: true },
     { key: 'comboPlaqueLv4Molten', file: 'ui_combo_plaque_lv4_molten_9s', cocosPath: '../cocos/assets/textures/ui_combo_plaque_lv4_molten_9s.png', masterPath: '../design/art/final/assets/play/ui_combo_plaque_lv4_molten_9s@2x.png', cocosPending: true },
+    { key: 'galleryFrameCard', file: 'ui_gallery_frame_card' },
+    { key: 'gallerySlotEmpty', file: 'ui_gallery_slot_empty' },
+    { key: 'stampCardUnlocked9s', file: 'ui_stamp_card_unlocked_9s' },
+    { key: 'stampCardLocked9s', file: 'ui_stamp_card_locked_9s' },
+    { key: 'stampSealUnlocked', file: 'ui_stamp_seal_unlocked' },
+    { key: 'galleryPillActive9s', file: 'ui_gallery_pill_active_9s' },
+    { key: 'galleryPillOwned9s', file: 'ui_gallery_pill_owned_9s' },
+    { key: 'galleryPillDark9s', file: 'ui_gallery_pill_dark_9s' },
+    { key: 'galleryCertPanel9s', file: 'ui_gallery_cert_panel_9s' },
+    { key: 'posterBgPegboard', file: 'ui_poster_bg_pegboard' },
+    { key: 'posterRibbonGold', file: 'ui_poster_ribbon_gold' },
   ];
-  it('19 键 id = `bitmap__ui_<file>` 且 cocos 投放件与 @2x 母版均在库（孤儿/断链 0；`[WXG-T-1428]` 4 键投放件待美术轨）', () => {
+  it('28 键 id = `bitmap__ui_<file>` 且 cocos 投放件与 @2x 母版均在库（孤儿/断链 0；`[WXG-T-1428]` 4 键投放件待美术轨）', () => {
     expect(Object.keys(DIALOG_CONTENT_TEXTURES).sort()).toEqual(
       CASES.map((c) => c.key).sort(),
     );

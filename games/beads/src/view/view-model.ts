@@ -89,7 +89,7 @@ export function buildBeadsView(
     const alpha = DIALOG_SCRIM.alpha.normal * m.scrimAlphaMul;
     if (alpha > 0) {
       builder.beginContainer(BUY_SCRIM_SCOPE_ID);
-      builder.rect(0, 0, DESIGN_W, liveDesignHeight(), { fill: scrimFill(DIALOG_SCRIM.rgb, alpha) });
+      builder.rect(-1500, 0, DESIGN_W + 3000, liveDesignHeight(), { fill: scrimFill(DIALOG_SCRIM.rgb, alpha) });
       builder.endContainer();
     }
     builder.beginContainer(BUY_SCOPE_ID);

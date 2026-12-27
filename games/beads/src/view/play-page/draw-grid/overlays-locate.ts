@@ -8,7 +8,7 @@
  */
 import type { RenderModelBuilder } from '@wxgame/framework';
 import { LOCATE_ACTIVE_CUTOUT_END_MS, LOCATE_ACTIVE_CUTOUT_START_MS, LOCATE_CUTOUT_MAX_ALPHA, LOCATE_PULSE_MS } from '../../../config/tuning/motion-flight.js';
-import { DESIGN_W, PUZZLE_BAND } from '../../../config/tuning/layout.js';
+import { liveVisibleXMaxVal, liveVisibleXMinVal, PUZZLE_BAND } from '../../../config/tuning/layout.js';
 import { DANGER_PULSE_MS } from '../../../config/tuning/motion-hint.js';
 import type { BeadsSnapshot } from '../../../game/state.js';
 import { drawGhostSymbol } from '../../bead-render.js';
@@ -91,7 +91,7 @@ export function drawGridOverlaysLocate(
     ) {
         const lx = snap.gridLeft + snap.gridCell / 2 + snap.gridPitch * snap.locatePulseCol;
         const ly = snap.gridTop - snap.gridCell / 2 - snap.gridPitch * snap.locatePulseRow;
-        if (lx >= 0 && lx <= DESIGN_W && ly >= PUZZLE_BAND.yMin && ly <= PUZZLE_BAND.yMax) {
+        if (lx >= liveVisibleXMinVal() && lx <= liveVisibleXMaxVal() && ly >= PUZZLE_BAND.yMin && ly <= PUZZLE_BAND.yMax) {
             const p = snap.locatePulseProgress;
             const source = snap.locatePulseSource;
             const kind = snap.locatePulseKind;

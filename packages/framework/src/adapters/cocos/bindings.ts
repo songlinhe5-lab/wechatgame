@@ -36,6 +36,7 @@ import {
   // WXG-T-104：`screen.devicePixelRatio` 是输入源（`pal/input`）同引擎同源的 DPR，
   // 归一化必须用它，不要自己复刻 `min(dpr, 2)` 的封顶规则。
   screen,
+  view,
   type EventTouch,
 } from 'cc';
 
@@ -137,14 +138,26 @@ export class Bootstrap extends Component {
   /** GameRoot 容器（WXG-T-132 全局变换的缩放宿主）；位置恒自 (0,0) 出发。 */
   private _root: Node | null = null;
   private _resizeBound = false;
+  private _canvasResizeBound = false;
+  private _wxResizeBound = false;
   /** Cached host platform + engine host adapter (initialized lazily via `getHostEnv()` or `launch()`). */
   private _platform: Platform | null = null;
   private _hostEnv: EngineHostEnv | null = null;
   /** [WXG-T-1005] blit carrier warmup Promise；null = 无载体或载体无 warmup。 */
   protected _warmupPromise: Promise<unknown> | null = null;
 
-  /** Bound once in `launch()`; re-fits the viewport when the page resizes. */
+  /** Bound once in `launch()`; re-fits the viewport when the page or canvas resizes. */
   private readonly _onWindowResize = (): void => this._fitToGameCanvas();
+  /** 微信小游戏 `wx.onWindowResize` 回调（兼容 `{ size: { windowWidth, windowHeight } }` 与扁平结构）。 */
+  private readonly _onWxWindowResize = (res?: {
+    size?: { windowWidth?: number; windowHeight?: number };
+    windowWidth?: number;
+    windowHeight?: number;
+  }): void => {
+    const w = res?.size?.windowWidth ?? res?.windowWidth;
+    const h = res?.size?.windowHeight ?? res?.windowHeight;
+    this._fitToGameCanvas(w, h);
+  };
 
   /** Subclasses may override to supply buildEnv, adUnitIds, defaultShare, etc. */
   protected createPlatformConfig(): PlatformConfig {
@@ -301,6 +314,17 @@ export class Bootstrap extends Component {
         this._resizeBound = true;
       }
     }
+    if (!this._canvasResizeBound) {
+      view.on('canvas-resize', this._onWindowResize, this);
+      this._canvasResizeBound = true;
+    }
+    if (!this._wxResizeBound) {
+      const wxApi = (globalThis as { wx?: { onWindowResize?: (cb: typeof this._onWxWindowResize) => void } }).wx;
+      if (wxApi && typeof wxApi.onWindowResize === 'function') {
+        wxApi.onWindowResize(this._onWxWindowResize);
+        this._wxResizeBound = true;
+      }
+    }
   }
 
   /**
@@ -317,21 +341,49 @@ export class Bootstrap extends Component {
    * agree; the device-px part is undone in `readTouch()` (÷ dpr).
    * On WeChat the canvas is fullscreen, so this is a no-op.
    */
-  private _fitToGameCanvas(): void {
+  private _fitToGameCanvas(hintWidth?: number, hintHeight?: number): void {
     if (!this._app) return;
-    // `cc.game.canvas` is typed inconsistently across editor-generated
-    // declarations, so read the element from the DOM instead. WeChat has no
-    // `document` — there the canvas is fullscreen and the platform-reported
-    // screen size is already correct, so this is a no-op.
+    // 优先读 DOM `#GameCanvas`（web-mobile / 编辑器预览）；微信 / iPad / 鸿蒙 Pad 无 DOM
+    // ⇒ 回落 `wx.onWindowResize` 传入尺寸 / `platform.getScreenSize()` / `screen.windowSize ÷ dpr`，
+    // 否则旋转或分屏后 `App.viewport` 与 `GameRoot` 尺寸停留在旧方向（UI 压扁且点击坐标错位）。
     const doc = (globalThis as {
       document?: { querySelector(s: string): { clientWidth: number; clientHeight: number } | null };
     }).document;
-    // 真机无 `document`（可选链短路），但**宿主替身可能给一个「有 `document` 却不是 DOM」的
-    // 对象** —— 微信小游戏浏览器 mock 即如此（`document` 存在而无 `querySelector`），
-    // 每帧 `start()` 抛 `TypeError`（判例 K-197 同族：挡类型不够，要挡方法存在性）。
     const canvas = typeof doc?.querySelector === 'function' ? doc.querySelector('#GameCanvas') : null;
-    if (!canvas || !canvas.clientWidth || !canvas.clientHeight) return;
-    this._app.resize(canvas.clientWidth, canvas.clientHeight);
+    let w = 0;
+    let h = 0;
+    if (canvas && canvas.clientWidth > 0 && canvas.clientHeight > 0) {
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
+    } else if (
+      typeof hintWidth === 'number' && Number.isFinite(hintWidth) && hintWidth > 0 &&
+      typeof hintHeight === 'number' && Number.isFinite(hintHeight) && hintHeight > 0
+    ) {
+      w = hintWidth;
+      h = hintHeight;
+    } else {
+      const ps = this._app.platform.getScreenSize();
+      if (ps.width > 0 && ps.height > 0) {
+        w = ps.width;
+        h = ps.height;
+      } else {
+        const dpr = engineDpr();
+        const win = screen.windowSize;
+        if (win.width > 0 && win.height > 0) {
+          w = win.width / dpr;
+          h = win.height / dpr;
+        }
+      }
+    }
+    if (!(w > 0 && h > 0)) return;
+    const cur = this._app.viewport.fit;
+    if (Math.abs(w - cur.screenWidth) > 0.5 || Math.abs(h - cur.screenHeight) > 0.5) {
+      this._app.resize(w, h);
+    }
+    this._root?.getComponent(UITransform)?.setContentSize(
+      this._app.viewport.designWidth,
+      this._app.viewport.designHeight,
+    );
   }
 
   /** ⚠ Called by the engine when the component's node is destroyed. */
@@ -349,6 +401,15 @@ export class Bootstrap extends Component {
         .removeEventListener;
       target?.call(globalThis, 'resize', this._onWindowResize);
       this._resizeBound = false;
+    }
+    if (this._canvasResizeBound) {
+      view.off('canvas-resize', this._onWindowResize, this);
+      this._canvasResizeBound = false;
+    }
+    if (this._wxResizeBound) {
+      const wxApi = (globalThis as { wx?: { offWindowResize?: (cb: typeof this._onWxWindowResize) => void } }).wx;
+      wxApi?.offWindowResize?.(this._onWxWindowResize);
+      this._wxResizeBound = false;
     }
     // `[WXG-T-1113]` 引擎渲染段探针对称解绑。
     director.off(Director.EVENT_BEFORE_DRAW, this._onEngineBeforeDraw, this);
@@ -653,8 +714,13 @@ export class Bootstrap extends Component {
     // WXG-T-129 / WXG-T-161：小游戏宿主从平台度量读 `windowHeight`（逻辑 px）参与逆变换；
     // 非小游戏宿主填 canvasHeightCss（占位，web 分支不读它）。
     const useRawScreenY = this._hostEnv?.quirks.touchUsesRawScreenY ?? false;
-    const windowHeight =
-      useRawScreenY && this._app ? this._app.platform.getScreenSize().height || canvasHeightCss : canvasHeightCss;
+    // 优先使用引擎 `screen.windowSize.height ÷ dpr` 作为 y 翻转基准，与 Cocos `pal/input`
+    // 产出 `getLocation().y = windowSize.height - clientY * dpr` 严格同源（防鸿蒙 Pad / 旋转瞬间
+    // `wx.getWindowInfo().windowHeight` 与 `screen.windowSize` 短暂不一致导致竖向点击偏移）。
+    const engWinH = screen.windowSize.height > 0 ? screen.windowSize.height / dpr : 0;
+    const windowHeight = useRawScreenY
+      ? (engWinH > 0 ? engWinH : (this._app ? this._app.platform.getScreenSize().height || canvasHeightCss : canvasHeightCss))
+      : canvasHeightCss;
     return { canvasHeightCss, dpr, windowHeight };
   }
 

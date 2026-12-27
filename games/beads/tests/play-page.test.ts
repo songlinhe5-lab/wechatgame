@@ -460,7 +460,7 @@ describe('方案 D · 对局页暖木作坊 UI 与安全区规则', () => {
                 ),
             );
             const hasPanoramaTex = m.commands.some(
-                (c) => c.kind === 'blit' && (c.textureId === MENU_TEXTURES.btnCancel9s || c.textureId === MENU_TEXTURES.btnPaper),
+                (c) => c.kind === 'blit' && c.textureId === MENU_TEXTURES.btnCancel9s,
             );
             expect(hasPanoramaTex).toBe(true);
             expect(m.commands.some((c) => c.kind === 'text' && c.text === '全景')).toBe(true);

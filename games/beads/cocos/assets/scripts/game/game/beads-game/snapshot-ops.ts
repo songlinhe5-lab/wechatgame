@@ -5,7 +5,7 @@
  * 窄结构接口 `SnapshotOpsHost` ⇒ ⛔ 反引宿主（R-1）；同级零 runtime 互引；
  * 直连 config/tuning 叶子。
  */
-import { DESIGN_W, liveDesignHeight } from '../../config/tuning/layout';
+import { liveDesignHeight, liveVisibleXMaxVal, liveVisibleXMinVal } from '../../config/tuning/layout';
 import { MIN_VISIBLE_CELLS } from '../../systems/board-camera';
 import type { GameServices, HapticKind } from '../../../framework/index';
 import type { BeadsSnapshot } from '../state';
@@ -60,8 +60,8 @@ export function applyDragResidual(g: SnapshotOpsHost): void {
   const maxC = Number.isFinite(gRef?.contentMaxCol) ? gRef.contentMaxCol : Math.max(0, snap.gridCols - 1);
   const minVisX = Math.min(MIN_VISIBLE_CELLS, Math.max(1, maxC - minC + 1)) * pitch;
   const minVisY = Math.min(MIN_VISIBLE_CELLS, Math.max(1, maxR - minR + 1)) * pitch;
-  const xLo = minVisX - (maxC + 1) * pitch;
-  const xHi = DESIGN_W - minVisX - minC * pitch;
+  const xLo = liveVisibleXMinVal() + minVisX - (maxC + 1) * pitch;
+  const xHi = liveVisibleXMaxVal() - minVisX - minC * pitch;
   if (xLo <= xHi) snap.gridLeft = Math.min(xHi, Math.max(xLo, snap.gridLeft));
   const yLo = minVisY + minR * pitch;
   const yHi = liveDesignHeight() - minVisY + (maxR + 1) * pitch;

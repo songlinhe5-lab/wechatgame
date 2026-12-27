@@ -25,7 +25,7 @@
 import type { InputSnapshot, Viewport } from '../../../framework/index';
 import { gridLayoutFor, LOCATE_HINT_RECT, OFFSCREEN_ARROW_INSET, PANORAMA_RECT, ZOOM_CONTROLS_VISIBLE, zoomControlLayout, type BoardCamera } from '../../config/tuning/board-camera';
 import { TOUCH_MIN } from '../../config/tuning/board-tray';
-import { DESIGN_W, liveDesignHeight, PUZZLE_BAND } from '../../config/tuning/layout';
+import { DESIGN_W, liveDesignHeight, liveVisibleXMaxVal, liveVisibleXMinVal, PUZZLE_BAND } from '../../config/tuning/layout';
 
 import type { BeadGrid } from '../../entities/grid';
 import { clampCamera, fitCamera, resetGesture } from '../../systems/board-camera';
@@ -377,8 +377,10 @@ export class BoardCameraController {
     const ty = layout.rowCenterY(row);
     const dx = tx - cx;
     const dy = ty - cy;
+    const visXMin = liveVisibleXMinVal();
+    const visXMax = liveVisibleXMaxVal();
     const sx =
-      dx === 0 ? Infinity : (dx > 0 ? DESIGN_W - edgeInsetX - cx : edgeInsetX - cx) / dx;
+      dx === 0 ? Infinity : (dx > 0 ? visXMax - edgeInsetX - cx : visXMin + edgeInsetX - cx) / dx;
     const sy =
       dy === 0 ? Infinity : (dy > 0 ? edgeTop - cy : edgeBottom - cy) / dy;
     const s = Math.min(sx, sy);

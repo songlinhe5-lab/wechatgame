@@ -474,11 +474,7 @@ export const DIALOG_CONTENT_TEXTURES = Object.freeze({
   pauseAssistBg: 'bitmap__ui_pause_assist_bg',
   /** P01 继续钮左侧播放小标（@1x `34×42`；缺图腿程序化象牙白三角；托管左标复用 `adIcon` 净省 3.0 KB）。 */
   pausePlayIcon: 'bitmap__ui_pause_play_icon',
-  // ── [WXG-T-1291 · spec §3.5-8] 包 D1 暖木演出 3 键（直接消费 WXG-T-1292 `cocos-ready/` 原件）：
-  /** Lv2 铜牌飘字 & Lv1–Lv2 心流胶囊底板（`ui_combo_plaque_wood_9s.png`，9-slice；缺图腿程序化暗胡桃木圆角底框）。 */
-  comboPlaqueWood: 'bitmap__ui_combo_plaque_wood_9s',
-  /** Lv3/Lv4 锻金宽匾飘字 & Lv3–Lv4 心流胶囊底板（`ui_combo_plaque_gold_9s.png`，9-slice；缺图腿程序化锻金框 + 多层 α 光晕）。 */
-  comboPlaqueGold: 'bitmap__ui_combo_plaque_gold_9s',
+  // ── [WXG-T-1291 · spec §3.5-8] 包 D1 暖木演出（旧 comboPlaqueWood/Gold 已由 WXG-T-1428 lv1/lv3 替代）：
   // `[WXG-T-1428 · spec §3.3]` 连击 4 档牌面（`@2x` 9-slice；annex 见 `hint-feedback-art-spec §7.1`；缺图走高保真程序化降级腿）。
   comboPlaqueLv1Wood: 'bitmap__ui_combo_plaque_lv1_wood_9s',
   comboPlaqueLv2Bronze: 'bitmap__ui_combo_plaque_lv2_bronze_9s',

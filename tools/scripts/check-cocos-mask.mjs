@@ -151,7 +151,14 @@ console.log(`档位宏 TINT_MASK_GAUGE_PIN = ${pin === null ? 'null（按档位�
 // 两端不同源 = 违 ADR-0030 DEC-3，且上面那腿（只验「在包里」）根本拦不住。
 // `[WXG-T-1272]` 投放目录 = `assets/mainres`（首屏件 + mask 移主包 Bundle；原 `assets/textures`）。
 const CANON = 'tools/mask-preview/cocos-assets';
-const SHIPPED = 'games/beads/cocos/assets/mainres';
+const SHIPPED_CORE = 'games/beads/cocos/assets/mainres';
+const SHIPPED_EXTRA = 'games/beads/cocos/assets/textures';
+const CORE_MASK_FILES = new Set([
+    'bead-hole-tint-128-mask.png',
+    'bead-holeless-tint-128-mask.png',
+    'grid-hole-tint-128-mask.png',
+    'grid-holeless-tint-128-mask.png',
+]);
 let drift = false;
 /** 解码后像素 md5（png；2026-10-17 用户裁定：交付格式统一 PNG，小程序不支持 WebP）。 */
 const PIXEL_MD5_PY =
@@ -160,9 +167,19 @@ const PIXEL_MD5_PY =
 function byteMd5(p) {
     return existsSync(p) ? createHash('md5').update(readFileSync(p)).digest('hex').slice(0, 8) : null;
 }
+function detectPilPython() {
+    for (const bin of ['python3', '/opt/homebrew/bin/python3', '/usr/local/bin/python3']) {
+        try {
+            execFileSync(bin, ['-c', 'import PIL'], { stdio: 'ignore' });
+            return bin;
+        } catch {}
+    }
+    return 'python3';
+}
+const PIL_PYTHON = detectPilPython();
 function pixelMd5(p) {
     try {
-        return execFileSync('python3', ['-c', PIXEL_MD5_PY, p], { encoding: 'utf8' }).trim() || null;
+        return execFileSync(PIL_PYTHON, ['-c', PIXEL_MD5_PY, p], { encoding: 'utf8' }).trim() || null;
     } catch {
         return null;   // ⛔ 不得返回一个可比较的哨兵字符串：两端都失败时会相等 ⇒ 假绿
     }
@@ -171,22 +188,23 @@ function pixelMd5(p) {
 function pixelMd5Batch(paths) {
     if (paths.length === 0) return new Map();
     try {
-        const out = execFileSync('python3', ['-c', PIXEL_MD5_PY, ...paths], { encoding: 'utf8' }).trim().split('\n');
+        const out = execFileSync(PIL_PYTHON, ['-c', PIXEL_MD5_PY, ...paths], { encoding: 'utf8' }).trim().split('\n');
         return new Map(paths.map((p, i) => [p, (out[i] ?? '').trim() || null]));
     } catch {
         return new Map(paths.map((p) => [p, null]));
     }
 }
 if (existsSync(join(ROOT, CANON))) {
-    console.log(`\n定稿等值（${SHIPPED} ≡ ${CANON}，像素级）：`);
+    console.log(`\n定稿等值（核心 4 在 ${SHIPPED_CORE}、扩展 14 在 ${SHIPPED_EXTRA} ≡ ${CANON}，像素级）：`);
     for (const f of readdirSync(join(ROOT, CANON)).filter((n) => n.endsWith('tint-128-mask.png')).sort()) {
+        const targetDir = CORE_MASK_FILES.has(f) ? SHIPPED_CORE : SHIPPED_EXTRA;
         const a = join(ROOT, CANON, f);
-        const b = join(ROOT, SHIPPED, f);
+        const b = join(ROOT, targetDir, f);
         const [ha, hb] = [byteMd5(a), byteMd5(b)];
         const [pa, pb] = [pixelMd5(a), pixelMd5(b)];
         const eq = (ha !== null && ha === hb) || (pa !== null && pa === pb); // 字节一致，或字节不同但解码像素一致
         if (eq) console.log(`  ✅ ${f}`);
-        else { console.log(`  ❌ ${f} 定稿 ≠ 产物件（${b.slice(ROOT.length + 1)}）⇒ 两端不同源（重跑 tools/mask-preview/export-cocos-textures*.py 后把**PNG** 拷进 ${SHIPPED}）`); drift = true; }
+        else { console.log(`  ❌ ${f} 定稿 ≠ 产物件（${b.slice(ROOT.length + 1)}）⇒ 两端不同源（重跑 tools/mask-preview/export-cocos-textures*.py 后把**PNG** 拷进 ${targetDir}）`); drift = true; }
     }
 }
 
@@ -271,7 +289,7 @@ if (existsSync(menuSrcDir)) {
     console.log(`\n菜单纹理（① 归属余量 ≥ ${NEAREST_MARGIN}；② 同族互异保持率 ≥ ${KEEP_MIN}）：`);
     let out = '';
     try {
-        out = execFileSync('python3', ['-c', NEAREST_PY, join(ROOT, SHIPPED), menuSrcDir, menuMapPath], { encoding: 'utf8' });
+        out = execFileSync(PIL_PYTHON, ['-c', NEAREST_PY, join(ROOT, SHIPPED_CORE), menuSrcDir, menuMapPath], { encoding: 'utf8' });
     } catch {
         console.log('  ❌ 取不了证（python3 / PIL 调用失败）⇒ 本腿按 FAIL 计，⛔ 静默报绿（K-036）');
         menuFail = true;

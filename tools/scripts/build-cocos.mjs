@@ -324,6 +324,8 @@ if (platform === 'wechatgame' || platform === 'wechat-mini-game') {
   stagePlatformConfig({ productDir, env: process.env });
   // [WXG-T-1272] 首屏并行预取分包（cocosRelease.parallelPreload 声明 ⇒ game.json 键）。
   declareParallelPreload(productDir, RELEASE_PROFILE.parallelPreload);
+  // 宽屏 / iPad / 鸿蒙平板横竖屏旋转与 PC 窗口缩放（cocosRelease.resizable 声明 ⇒ game.json.resizable）。
+  declareResizable(productDir, RELEASE_PROFILE.resizable);
 }
 // ADR-0035 §5.2 S-5b：有 opendata 子域的游戏，打包单文件并声明 openDataContext。
 if (await bundleOpenData({ gameDir, productDir })) {
@@ -632,6 +634,25 @@ function declareParallelPreload(productDir, names) {
   cfg.parallelPreloadSubpackages = picked.map((name) => ({ name }));
   writeFileSync(cfgPath, JSON.stringify(cfg, null, 4));
   console.log(`  🚀 game.json 并行预取：parallelPreloadSubpackages = ${picked.join('、')}`);
+}
+
+/**
+ * 写入 `game.json.resizable`（iPad 横竖屏旋转、平板/折叠屏分屏与 PC 窗口缩放支持）。
+ * 名单真源 = `cocosRelease.resizable === true`；每次构建后置合并，避免被 Cocos 构建器覆盖。
+ */
+function declareResizable(productDir, enabled) {
+  if (enabled !== true) return;
+  const cfgPath = join(productDir, 'game.json');
+  let cfg = {};
+  try {
+    if (existsSync(cfgPath)) cfg = JSON.parse(readFileSync(cfgPath, 'utf8'));
+  } catch {
+    console.log('  ❌ game.json 解析失败 ⇒ 未写入 resizable');
+    return;
+  }
+  cfg.resizable = true;
+  writeFileSync(cfgPath, JSON.stringify(cfg, null, 4));
+  console.log('  📐 game.json 横竖屏/大屏支持：resizable = true');
 }
 
 // ─────────────────────────────────────────────────────────── 报告 ───────────

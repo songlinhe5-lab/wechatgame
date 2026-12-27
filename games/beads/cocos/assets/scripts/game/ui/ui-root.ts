@@ -119,7 +119,7 @@ export class UiRoot {
                     const alpha = route.scrimAlpha * p;
                     if (alpha > 0) {
                         builder.beginContainer(`${route.name}:scrim`);
-                        builder.rect(0, 0, DESIGN_W, liveDesignHeight(), {
+                        builder.rect(-1500, 0, DESIGN_W + 3000, liveDesignHeight(), {
                             fill: scrimFill(route.scrimRgb ?? UI_SCRIM.overlay, alpha),
                         });
                         builder.endContainer();

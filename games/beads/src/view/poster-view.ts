@@ -320,18 +320,18 @@ export function drawPosterPreviewPage(
   const fullH = liveDesignHeight();
   // 上条 / 下条
   if (fullH > pTop) {
-    builder.rect(0, pTop, DESIGN_W, fullH - pTop, { fill: scrimColor });
+    builder.rect(-1500, pTop, DESIGN_W + 3000, fullH - pTop, { fill: scrimColor });
   }
   if (py > 0) {
-    builder.rect(0, 0, DESIGN_W, py, { fill: scrimColor });
+    builder.rect(-1500, 0, DESIGN_W + 3000, py, { fill: scrimColor });
   }
   // 左条 / 右条
   if (px > 0) {
-    builder.rect(0, py, px, posterH, { fill: scrimColor });
+    builder.rect(-1500, py, px + 1500, posterH, { fill: scrimColor });
   }
   const rightX = px + posterW;
   if (DESIGN_W > rightX) {
-    builder.rect(rightX, py, DESIGN_W - rightX, posterH, { fill: scrimColor });
+    builder.rect(rightX, py, DESIGN_W + 1500 - rightX, posterH, { fill: scrimColor });
   }
 
   // 2. 竖版海报背景（优先使用 Nano Banana 3 生成的 `ui_poster_bg_pegboard` 真实木框洞洞板纹理，缺图走程序化降级）

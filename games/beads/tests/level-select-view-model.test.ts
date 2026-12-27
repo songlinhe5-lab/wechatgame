@@ -36,7 +36,7 @@ const frame = (ready: (id: string) => boolean, override: Partial<MetaViewData> =
     return b.end().commands;
 };
 const cellBlits = (cmds: readonly DrawCommand[]) => cmds.filter(
-    (c) => c.kind === 'blit' && (c as { textureId: string }).textureId === LEVEL_SELECT_TEXTURES.cell,
+    (c) => c.kind === 'blit' && (c as { textureId: string }).textureId === LEVEL_SELECT_TEXTURES.cellNormal,
 ) as readonly { x: number; y: number; w: number; h: number }[];
 
 afterEach(() => setMenuBitmapResolver(undefined));
@@ -58,7 +58,7 @@ describe('WXG-T-607 选关弹窗 View/ViewModel', () => {
     it('`grid-1` 模板九格复用：9 格程序化底 rect 命中九格位置', () => {
         // `[FIX: BlitLayerUI 压 Graphics]` cell 位图 blit 已删，统一走程序化腿。
         // 九格底 rect 以 cell.box 为锚，与命中框同源。
-        const cmds = frame((id) => id === LEVEL_SELECT_TEXTURES.cell || id === LEVEL_DETAIL_TEXTURES.plaque);
+        const cmds = frame((id) => id === LEVEL_DETAIL_TEXTURES.plaque);
         const picks = buttons.filter((b) => b.id === 'pick-level');
         for (let i = 0; i < 9; i += 1) {
             const box = picks[i]!.box;
@@ -86,7 +86,6 @@ describe('WXG-T-607 选关弹窗 View/ViewModel', () => {
         expect(countBlit(cmds, LEVEL_SELECT_TEXTURES.tray), '九宫格背板').toBe(1);
         // `[WXG-T-1220 §3.2-3]` 底部烘焙「关闭」钮（稿 160:48）退场 ⇒ ✕ 唯一板内出口。
         expect(countBlit(cmds, LEVEL_SELECT_TEXTURES.closeBtn), '底部关闭按钮已撤除').toBe(0);
-        expect(countBlit(cmds, LEVEL_SELECT_TEXTURES.cell), '旧通用模板退场').toBe(0);
         // `[FIX: BlitLayerUI 压 Graphics]` 三态格底 blit 会盖住 drawBeadFace 的珠面缩略图（rect 走 Graphics
         // 低层，blit 走 BlitLayerUI 高层），统一改为程序化腿（同 Graphics，顺序正确）。
         expect(countBlit(cmds, LEVEL_SELECT_TEXTURES.cellCurrent), '当前关改程序化腿').toBe(0);
@@ -186,7 +185,6 @@ describe('选关页大背景位图层序', () => {
         // `[2026-11-21]` 实帧证据：tray 压到**全局** `BlitAtlas` 时，被底页整屏不透明
         // `backdropFull`（`BlitLayerUI`）整片盖住 ⇒ 深棕背板完全不上屏。提到容器 UI 层才可见。
         expect(BELOW_GRAPHICS_TEXTURE_IDS.has(LEVEL_SELECT_TEXTURES.tray), '九宫格背板不得再压到全局 BlitAtlas').toBe(false);
-        expect(BELOW_GRAPHICS_TEXTURE_IDS.has(LEVEL_SELECT_TEXTURES.cell), '单格模板若复用也应在矢量层之下').toBe(true);
         expect(BELOW_GRAPHICS_TEXTURE_IDS.has(LEVEL_SELECT_TEXTURES.brand), '编号牌是格内小件，仍应压在矢量层之上').toBe(false);
         // `[WXG-T-1026/1027]` 容器换通用长背景（`dialogBg` 键）：**不入** below 白名单 ⇒ 走容器
         // `BlitLayerUI`（本函数最先发 ⇒ 在 tray/九格之下），避开真机 below 层嫌疑区。

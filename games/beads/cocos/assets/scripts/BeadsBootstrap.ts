@@ -12,7 +12,7 @@
  * 拷贝件统一由 `framework:sync`（默认 strip-suffix 语义）生成。
  */
 
-import { _decorator, Director, director, Node } from 'cc';
+import { _decorator, assetManager, Camera, Color, Director, director, Node, ResolutionPolicy, screen, Sprite, SpriteFrame, UITransform, view } from 'cc';
 
 import { Bootstrap } from './framework/adapters/cocos/bindings';
 import type { CocosBlitCarrierLike, CocosClipHostLike } from './framework/adapters/cocos/cocos-renderer';
@@ -27,6 +27,7 @@ import {
   type RawPlatformRuntimeConfig,
 } from './game/config/ad-placements';
 import { TELEMETRY_ENDPOINT } from './game/config/tuning';
+import { setLiveVisibleXBounds } from './game/config/tuning/layout';
 import { createBeadsAppPlugins, createBeadsShell, type BeadsShell } from './game/index';
 import { RANK_OPEN_DATA_TEXTURE } from './game/systems/rank-panel';
 import { createShowcaseClip, maybeCreateBeadsBlitCarrier } from './host/beads-blit-carrier';
@@ -242,10 +243,155 @@ export class BeadsBootstrap extends Bootstrap {
  * ① 模块先执行 ⇒ 监听 `EVENT_AFTER_SCENE_LAUNCH`；② 模块后执行 ⇒ 立即补挂一次。
  * `getComponent` 守卫保证不会重复挂载。
  */
+/** 宽屏/iPad 信箱区暖木兜底色（与 `Main.scene` 相机 clearColor 同源）。 */
+const LETTERBOX_CLEAR_COLOR = new Color(74, 48, 28, 255);
+/** 外层扩展底衬原色渲染，与 `GameRoot` 内 750×1334 中央扩图无缝对齐。 */
+const LETTERBOX_TINT_COLOR = new Color(255, 255, 255, 255);
+const LETTERBOX_NODE_NAME = 'LetterboxBackdrop';
+const LETTERBOX_BLUR_NODE_NAME = 'LetterboxBlurBackdrop';
+const LETTERBOX_SRC_W = 1050;
+const LETTERBOX_SRC_H = 1750;
+const LETTERBOX_BLUR_SRC_W = 240;
+const LETTERBOX_BLUR_SRC_H = 400;
+const DESIGN_BASE_W = 750;
+const DESIGN_BASE_H = 1334;
+const DESIGN_BASE_ASPECT = DESIGN_BASE_W / DESIGN_BASE_H;
+
+/**
+ * 在 `Canvas` 下、`GameRoot` 之前挂两层背景底衬，并按屏幅切换适配策略：
+ * - `LetterboxBlurBackdrop`（index 0）：`240×400` 预模糊压暗暖木底图（~3 KB），按 `cover` 铺满窗口，
+ *   专门兜住超宽折叠屏（如 HUAWEI Pura X Max 内 `940×665`）与 PC 横拉窗口超出 `1050` 的左右两翼；
+ * - `LetterboxBackdrop`（index 1）：`1050×1750` 原生无缝扩展底衬，居中原比例渲染（仅按 `max(1, ch/srcH)`
+ *   适配超高屏，绝不因超宽屏强行放大裁切上下），完整覆盖所有常规手机、iPhone Duo 内与全部 iPad；
+ * - 偏宽屏（`frameAspect > 750/1334`）切 `FIXED_HEIGHT`，细长竖屏保持 `FIXED_WIDTH`；
+ * - 不碰 `GameRoot`、`BlitLayer`、`Graphics` 与任何热区/布局坐标。
+ */
+function installLetterboxBackdrop(canvas: Node | null): void {
+  if (!canvas || canvas.getChildByName(LETTERBOX_NODE_NAME)) return;
+  const cam = canvas.getComponentInChildren(Camera);
+  if (cam) cam.clearColor = LETTERBOX_CLEAR_COLOR;
+
+  const blurBg = new Node(LETTERBOX_BLUR_NODE_NAME);
+  blurBg.layer = canvas.layer;
+  blurBg.setPosition(0, 0, 0);
+  const blurUiT = blurBg.addComponent(UITransform);
+  blurUiT.setAnchorPoint(0.5, 0.5);
+  const blurSp = blurBg.addComponent(Sprite);
+  blurSp.sizeMode = Sprite.SizeMode.CUSTOM;
+  blurSp.trim = false;
+  blurSp.color = LETTERBOX_TINT_COLOR;
+  canvas.addChild(blurBg);
+  blurBg.setSiblingIndex(0);
+
+  const bg = new Node(LETTERBOX_NODE_NAME);
+  bg.layer = canvas.layer;
+  bg.setPosition(0, 0, 0);
+  const uiT = bg.addComponent(UITransform);
+  uiT.setAnchorPoint(0.5, 0.5);
+  const sp = bg.addComponent(Sprite);
+  sp.sizeMode = Sprite.SizeMode.CUSTOM;
+  sp.trim = false;
+  sp.color = LETTERBOX_TINT_COLOR;
+  canvas.addChild(bg);
+  bg.setSiblingIndex(1);
+
+  let srcW = LETTERBOX_SRC_W;
+  let srcH = LETTERBOX_SRC_H;
+  let blurW = LETTERBOX_BLUR_SRC_W;
+  let blurH = LETTERBOX_BLUR_SRC_H;
+  let applyingPolicy = false;
+  let lastPolicy: number | null = null;
+  const applyResponsivePolicy = (hintW?: number, hintH?: number): void => {
+    if (applyingPolicy) return;
+    const win = screen.windowSize;
+    const w = (typeof hintW === 'number' && hintW > 0) ? hintW : win.width;
+    const h = (typeof hintH === 'number' && hintH > 0) ? hintH : win.height;
+    if (w <= 0 || h <= 0) return;
+    const nextPolicy = w / h > DESIGN_BASE_ASPECT
+      ? ResolutionPolicy.FIXED_HEIGHT
+      : ResolutionPolicy.FIXED_WIDTH;
+    if (nextPolicy !== lastPolicy) {
+      lastPolicy = nextPolicy;
+      applyingPolicy = true;
+      try {
+        view.setDesignResolutionSize(DESIGN_BASE_W, DESIGN_BASE_H, nextPolicy);
+      } finally {
+        applyingPolicy = false;
+      }
+    }
+  };
+  const fitCover = (hintW?: number, hintH?: number): void => {
+    applyResponsivePolicy(hintW, hintH);
+    const vis = view.getVisibleSize();
+    const cw = vis.width > 0 ? vis.width : (canvas.getComponent(UITransform)?.contentSize.width ?? DESIGN_BASE_W);
+    const ch = vis.height > 0 ? vis.height : (canvas.getComponent(UITransform)?.contentSize.height ?? DESIGN_BASE_H);
+    // 同步当前屏幕的实际水平可见区间（偏宽屏左右各多出 extraW/2，竖屏恒 0..750）
+    const extraW = Math.max(0, cw - DESIGN_BASE_W);
+    setLiveVisibleXBounds(-extraW / 2, DESIGN_BASE_W + extraW / 2);
+    // 外层模糊底衬始终按 cover 铺满整个窗口（兜住超宽折叠屏 / PC 横拉窗口）
+    const blurScale = Math.max(cw / blurW, ch / blurH);
+    blurUiT.setContentSize(blurW * blurScale, blurH * blurScale);
+    // 中间 1050×1750 实景底衬只随高度等比兜底，绝不因超宽强行放大导致上下裁切
+    const coreScale = Math.max(1, ch / srcH);
+    uiT.setContentSize(srcW * coreScale, srcH * coreScale);
+  };
+  fitCover();
+  view.on('canvas-resize', () => fitCover());
+  const wxApi = (globalThis as AnyObj).wx;
+  if (wxApi && typeof wxApi.onWindowResize === 'function') {
+    wxApi.onWindowResize((res?: { size?: { windowWidth?: number; windowHeight?: number }; windowWidth?: number; windowHeight?: number }) => {
+      const rw = res?.size?.windowWidth ?? res?.windowWidth;
+      const rh = res?.size?.windowHeight ?? res?.windowHeight;
+      fitCover(rw, rh);
+    });
+  }
+
+  assetManager.loadBundle('mainres', (bundleErr, bundle) => {
+    if (bundleErr || !bundle) {
+      if (bundleErr) console.warn('[LetterboxBackdrop] loadBundle mainres failed:', bundleErr);
+      return;
+    }
+    assetManager.loadAny(
+      { bundle: 'mainres', path: 'ui_menu_backdrop_blur/spriteFrame', type: SpriteFrame },
+      (err, asset) => {
+        if (err || !asset || !blurBg.isValid) {
+          if (err) console.warn('[LetterboxBackdrop] load blur spriteFrame failed:', err);
+          return;
+        }
+        const sf = asset as SpriteFrame;
+        if (sf.originalSize.width > 0 && sf.originalSize.height > 0) {
+          blurW = sf.originalSize.width;
+          blurH = sf.originalSize.height;
+        }
+        blurSp.spriteFrame = sf;
+        fitCover();
+      },
+    );
+    assetManager.loadAny(
+      { bundle: 'mainres', path: 'ui_menu_backdrop_expanded/spriteFrame', type: SpriteFrame },
+      (err, asset) => {
+        if (err || !asset || !bg.isValid) {
+          if (err) console.warn('[LetterboxBackdrop] load expanded spriteFrame failed:', err);
+          return;
+        }
+        const sf = asset as SpriteFrame;
+        if (sf.originalSize.width > 0 && sf.originalSize.height > 0) {
+          srcW = sf.originalSize.width;
+          srcH = sf.originalSize.height;
+        }
+        sp.spriteFrame = sf;
+        fitCover();
+      },
+    );
+  });
+}
+
 function mountBeadsBootstrap(): void {
   const scene = director.getScene();
   if (!scene) return;
-  const root = scene.getChildByName('GameRoot') ?? scene.getChildByName('Canvas')?.getChildByName('GameRoot');
+  const canvas = scene.getChildByName('Canvas');
+  installLetterboxBackdrop(canvas);
+  const root = scene.getChildByName('GameRoot') ?? canvas?.getChildByName('GameRoot');
   if (!root || root.getComponent(BeadsBootstrap)) return;
   root.addComponent(BeadsBootstrap);
 }

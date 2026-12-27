@@ -3,7 +3,7 @@ import { type RenderModelBuilder } from '@wxgame/framework';
 import { BEAD_SIZE_SMALL } from '../../config/tuning/bead-style.js';
 import { BEAD_CELL } from '../../config/tuning/board-grid.js';
 import { TRAY_COLS, TRAY_SLOT, trayPreviewFits } from '../../config/tuning/board-tray.js';
-import { DESIGN_W, HUD_BAND, PUZZLE_BAND, TRAY_BAND } from '../../config/tuning/layout.js';
+import { DESIGN_W, HUD_BAND, liveVisibleXMaxVal, liveVisibleXMinVal, PUZZLE_BAND, TRAY_BAND } from '../../config/tuning/layout.js';
 import { COMBO_SWEEP_ALPHA_MAX, COMBO_TOAST_OFFSET_Y } from '../../config/tuning/motion-feedback.js';
 import { FLIGHT_ARC_DIST_RATIO, FLIGHT_ARC_MAX_PX, FLIGHT_ARC_MIN_PX, FLIGHT_KIND_BOARD_TO_BOARD, FLIGHT_KIND_BOARD_TO_TRAY, FLIGHT_KIND_TRAY_TO_BOARD, FLIGHT_POOL_MAX, FLIGHT_TRAIL_ALPHAS, FLIGHT_TRAIL_LAG_STEP, FLIGHT_TRAIL_MIN_DIST_CELLS, FLIGHT_TRAIL_RADIUS_RATIOS, FLIGHT_TRAIL_STEPS, FLOW_FEVER_RIM_PERIOD_MS } from '../../config/tuning/motion-flight.js';
 import { BEAD_DRAW_INSET, BEAD_DRAW_INSET_SMALL } from '../../config/tuning/visual.js';
@@ -62,7 +62,7 @@ const flightDraft: { -readonly [K in keyof FilledBeadOptions]: FilledBeadOptions
 
 function onScreen(x: number, y: number, size: number, height: number): boolean {
   const half = size / 2;
-  return x >= -half && x <= DESIGN_W + half && y >= -half && y <= height + half;
+  return x >= liveVisibleXMinVal() - half && x <= liveVisibleXMaxVal() + half && y >= -half && y <= height + half;
 }
 
 /** `[WXG-T-1149]` 三路径飞行珠：只读快照，toTray 分路与容器成对门见 `[WXG-T-1169/1182]`。 */
@@ -107,7 +107,7 @@ export function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, in
       toSize = TRAY_SLOT;
       if (!onScreen(fromX, fromY, fromSize, builder.height)) {
         const half = fromSize / 2;
-        fromX = Math.min(Math.max(fromX, half), DESIGN_W - half);
+        fromX = Math.min(Math.max(fromX, liveVisibleXMinVal() + half), liveVisibleXMaxVal() - half);
         fromY = Math.min(Math.max(fromY, half), builder.height - half);
       }
     } else if (kind === FLIGHT_KIND_TRAY_TO_BOARD) {
@@ -144,7 +144,7 @@ export function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, in
       arcSign = -1; // [BUGFIX] 盘→盘弧线向上凸（⛔ 下凸穿越底槽区域）
       if (!onScreen(fromX, fromY, fromSize, builder.height)) {
         const half = fromSize / 2;
-        fromX = Math.min(Math.max(fromX, half), DESIGN_W - half);
+        fromX = Math.min(Math.max(fromX, liveVisibleXMinVal() + half), liveVisibleXMaxVal() - half);
         fromY = Math.min(Math.max(fromY, half), builder.height - half);
       }
     } else {
@@ -280,23 +280,26 @@ function drawBoardHalo(
     builder.rect(x1, yB, w, yT - yB, { fill }); // 右
 }
 
-/** `[WXG-T-1446]` 倒计时告急全屏四边柔光晕（紧贴 `0..DESIGN_W × 0..builder.height` 屏幕边缘，三阶内羽化且四角不叠亮）。 */
+/** `[WXG-T-1446]` 倒计时告急全屏四边柔光晕（紧贴 `liveVisibleXMin..liveVisibleXMax × 0..builder.height` 真实屏幕边缘，三阶内羽化且四角不叠亮）。 */
 function drawUrgentScreenRim(builder: RenderModelBuilder, alpha: number): void {
     if (!(alpha > 0)) return;
-    const fullW = DESIGN_W;
+    const visXMin = liveVisibleXMinVal();
+    const visXMax = liveVisibleXMaxVal();
+    const fullW = visXMax - visXMin;
     const fullH = builder.height;
     const drawBand = (inset: number, thick: number, bandAlpha: number): void => {
         if (thick <= 0 || bandAlpha <= 0) return;
         const fill = withAlpha(PLAN_D_URGENT_GLOW, bandAlpha);
         const sideY = inset + thick;
         const sideH = Math.max(0, fullH - sideY * 2);
+        const innerW = Math.max(0, fullW - inset * 2);
         // 顶 / 底通栏
-        builder.rect(inset, fullH - inset - thick, Math.max(0, fullW - inset * 2), thick, { fill });
-        builder.rect(inset, inset, Math.max(0, fullW - inset * 2), thick, { fill });
+        builder.rect(visXMin + inset, fullH - inset - thick, innerW, thick, { fill });
+        builder.rect(visXMin + inset, inset, innerW, thick, { fill });
         // 左 / 右（严格夹在顶底之间，防止四角叠亮出现深色方块）
         if (sideH > 0) {
-            builder.rect(inset, sideY, thick, sideH, { fill });
-            builder.rect(fullW - inset - thick, sideY, thick, sideH, { fill });
+            builder.rect(visXMin + inset, sideY, thick, sideH, { fill });
+            builder.rect(visXMax - inset - thick, sideY, thick, sideH, { fill });
         }
     };
     drawBand(18, 18, alpha * 0.18); // 最内层淡羽化（距边 18..36px）

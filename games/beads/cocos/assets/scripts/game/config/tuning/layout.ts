@@ -27,6 +27,31 @@ export function liveDesignHeight(): number {
 }
 
 /**
+ * 逐机实际**水平可见区间**（设计坐标，默认 `0 .. DESIGN_W`）。
+ * 偏宽屏（`FIXED_HEIGHT`）下左右各向外延伸 `extraW/2`：
+ * - `liveVisibleXMin < 0`、`liveVisibleXMax > DESIGN_W`；
+ * - 所有 HUD 仍按 `0 .. DESIGN_W` 居中不动；
+ * - 对局全屏底色、屏外引导按钮可见性与边缘吸附点读本组真源。
+ */
+let liveVisibleXMin = 0;
+let liveVisibleXMax = DESIGN_W;
+
+export function setLiveVisibleXBounds(xMin: number, xMax: number): void {
+  if (Number.isFinite(xMin) && Number.isFinite(xMax) && xMax > xMin) {
+    liveVisibleXMin = Math.round(xMin);
+    liveVisibleXMax = Math.round(xMax);
+  }
+}
+
+export function liveVisibleXMinVal(): number {
+  return liveVisibleXMin;
+}
+
+export function liveVisibleXMaxVal(): number {
+  return liveVisibleXMax;
+}
+
+/**
  * 居中对话框的**底缘位移**（设计 px）= 顶部多出量之半。基准档与更矮档恒 **0** ⇒ 1334 夹具逐字
  * 不变（金样本十态零漂移）；1625 档 = 146。底缘加它 ⇔ 面板中心从 667 移到实际屏中心。
  */

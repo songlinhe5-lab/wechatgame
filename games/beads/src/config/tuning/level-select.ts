@@ -132,8 +132,6 @@ export const LEVEL_SELECT_GEO = {
  * 未注册 ⇒ 该元素走 `LEVEL_SELECT_GEO.gridStyle` 的程序化降级腿（同几何）。
  */
 export const LEVEL_SELECT_TEXTURES = {
-    /** `[WXG-T-607]` 单格木纹底（旧，保留为三态资源缺图时的通用降级腿，K-053 留档）。 */
-    cell: 'bitmap__level_select_cell',
     /** `[WXG-T-610]` 九宫格背板。 */
     tray: 'bitmap__level_select_tray',
     /** `[WXG-T-610]` 三态格底：橙 = 普通 / 亮金 = 当前推关 / 灰 = 未解锁。
@@ -173,7 +171,6 @@ export const BELOW_GRAPHICS_TEXTURE_IDS: ReadonlySet<string> = new Set<string>([
     // 底页不透明 `backdropFull` 盖住（真机「关卡详情页缺背景板」根因，T-1025 同款）；
     // 与选关页 `dialogBg` 同走容器 `BlitLayerUI`（容器通道序 blit < graphics < labels < segments，
     // 缩略 / 星级仍压其上）。⛔ 两键指向同一张 `ui_dialog_bg_tall.png`，零新增资产。
-    LEVEL_SELECT_TEXTURES.cell,
     // `[2026-11-21]` normal 格底**不入**本名单（K-115 方向翻转）：实帧证明压到 `BlitAtlas` 后会被
     // 整片不透明 tray 盖住，浅木格底完全不上屏。它是「格内容底」，须与锁纹理同挂 `BlitLayerUI`，
     // 由同层命令序保证 normal 先、锁后。⛔ 已解锁格有 `drawBeadFace` 珠面，不铺此不透明底

@@ -74,8 +74,6 @@ export const MENU_TEXTURES = {
   beam: 'bitmap__menu_beam',
   // `[2026-11-21]` v1 结算背板三键（木纹标题牌 / 9-slice 木框 / 纸面板）已清理出包；
   // `[WXG-T-581]` 更早的 `woodFrame` 亦已删键出包（历史留痕 K-053）。
-  /** `[WXG-T-515]` 纸次钮 9-slice（设置页缺图腿共用 ⇒ 保留）。 */
-  btnPaper: 'bitmap__ui_btn_paper_9s',
   /**
    * `[WXG-T-949]` 结算·过关面板新版四件（Figma `过关结算 269:44`，2026-11-15）：
    * 整张木牌 545×585（含四角铆钉 / 标题凹槽 / 自带阴影）、金星 96×99、
@@ -85,16 +83,6 @@ export const MENU_TEXTURES = {
   clearStar: 'bitmap__ui_clear_star',
   clearNextBtn: 'bitmap__ui_btn_clear_next',
   clearMenuBtn: 'bitmap__ui_btn_clear_menu',
-  /**
-   * `[WXG-T-1170]` 暂停面板位图四件（Figma `暂停对话框 644:71` · 抠图层 `644:72`，2026-12-04
-   * REST `img --scale 2` 节点导出）：木板背景 581×1044（含标题凹槽 / 四角铆钉）、
-   * 橙色继续钮 400×128、奶油托管钮 400×112、奶油小钮 192×96（重玩 / 回菜单共用）。
-   * 母版 `design/art/final/assets/menu/pause/`；缺图腿 = 纸面板 + 纯色圆角钮（同 timeout 口径）。
-   */
-  pauseBoard: 'bitmap__ui_pause_board',
-  pauseBtnResume: 'bitmap__ui_btn_pause_resume',
-  pauseBtnAssist: 'bitmap__ui_btn_pause_assist',
-  pauseBtnSmall: 'bitmap__ui_btn_pause_small',
   /**
    * `[WXG-T-938]` 设置弹窗按钮底板：自选关页「关闭」烘图（`ui_level_select_close@2x`）派生的
    * **无字**厚木 9-slice（235×210，capX 70）。用户令「设置页面的按钮不是选关页面的按钮设计」。

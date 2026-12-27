@@ -605,9 +605,11 @@ export function drawMenuBackdrop(
         const topPad = menuBackdropTopPad(a.H, a.st, a.btTopY, a.sb);
         // 框底 = H − topPad − (E + 1334) ⇒ 图内 y=E 恒落在屏 y=topPad；屏内窗口随 H
         // 自动滑到「上扩 pad + 原 1334 + 下扩 pad」，`MENU_V2.*` 全部 y 读数零改动、零接缝。
+        // `[宽屏扩图]` 1050×1750（左右各 +150px，中心 750px 逐像素贴回原图）；
+        // 居中绘于 x=-150..900，竖屏手机裁去两侧、宽屏/iPad 露出自然延展木墙。
         builder.blit(MENU_TEXTURES.backdropFull,
-            0, a.H - topPad - (MENU_V2_BG_EXPAND + DESIGN_H),
-            DESIGN_W, MENU_V2_BG_H);
+            -150, a.H - topPad - (MENU_V2_BG_EXPAND + DESIGN_H),
+            DESIGN_W + 300, MENU_V2_BG_H);
     } else {
         // 桌面暖带 + 分界线（CTA 后画，会盖住它）
         builder.rect(0, 0, DESIGN_W, MENU_WARM.deskH, {
