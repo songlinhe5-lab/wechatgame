@@ -18,176 +18,640 @@
       "phase": 2,
       "capMs": 650,
       "file": "reserve/sfx/sfx_fever_enter.mp3",
-      "status": "ready",
+      "status": "candidates_ready",
       "prompt": "warm ascending wooden wind chime flourish with gentle singing bowl resonance in G major, joyful cozy craft game fever mode activation, clearly audible, dry close studio recording, no background music",
       "durationSeconds": 0.65,
       "KB": 11.1,
-      "characterCost": 6
+      "characterCost": 6,
+      "candidates": [
+        {
+          "variant": "v1",
+          "style": "木风铃与颂钵上行",
+          "file": "reserve/sfx/sfx_fever_enter.mp3",
+          "durationSeconds": 0.65,
+          "KB": 11.1,
+          "characterCost": 6,
+          "prompt": "warm ascending wooden wind chime flourish with gentle singing bowl resonance in G major, joyful cozy craft game fever mode activation, clearly audible, dry close studio recording, no background music"
+        },
+        {
+          "variant": "v2",
+          "style": "钢片琴与小铜铃",
+          "file": "reserve/sfx/sfx_fever_enter_v2.mp3",
+          "durationSeconds": 0.65,
+          "KB": 11.1,
+          "characterCost": 6,
+          "prompt": "bright sparkling ascending celesta arpeggio with tiny warm brass bell shimmer in G major, joyful cozy craft game fever activation, clearly audible, dry close studio recording, no background music"
+        },
+        {
+          "variant": "v3",
+          "style": "马林巴上行与轻摇铃",
+          "file": "reserve/sfx/sfx_fever_enter_v3.mp3",
+          "durationSeconds": 0.65,
+          "KB": 11.1,
+          "characterCost": 6,
+          "prompt": "warm playful ascending wooden marimba run ending on a soft cheerful tambourine sparkle in G major, lively handmade puzzle game fever start, clearly audible, dry close studio recording, no background music"
+        }
+      ]
     },
     {
       "id": "sfx_fever_exit",
       "phase": 2,
       "capMs": 420,
       "file": "reserve/sfx/sfx_fever_exit.mp3",
-      "status": "ready",
+      "status": "candidates_ready",
       "prompt": "gentle descending two-note soft wooden marimba chime in G major, calm warm power-down ending tone, friendly not sad, clearly audible, dry close recording, no background music",
       "durationSeconds": 0.5,
       "KB": 8.6,
-      "characterCost": 5
+      "characterCost": 5,
+      "candidates": [
+        {
+          "variant": "v1",
+          "style": "马林巴双音下行",
+          "file": "reserve/sfx/sfx_fever_exit.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "gentle descending two-note soft wooden marimba chime in G major, calm warm power-down ending tone, friendly not sad, clearly audible, dry close recording, no background music"
+        },
+        {
+          "variant": "v2",
+          "style": "温柔八音盒下行",
+          "file": "reserve/sfx/sfx_fever_exit_v2.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "gentle warm descending two-note music box chime in G major, calm cozy end-of-boost tone, friendly not sad, clearly audible, dry close studio recording, no background music"
+        },
+        {
+          "variant": "v3",
+          "style": "柔和木风铃收尾",
+          "file": "reserve/sfx/sfx_fever_exit_v3.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "soft mellow wooden wind chime settle down chord in G major, peaceful warm cooldown ending tone, clearly audible, dry close studio recording, no background music"
+        }
+      ]
     },
     {
       "id": "sfx_fever_chain",
       "phase": 2,
       "capMs": 260,
       "file": "reserve/sfx/sfx_fever_chain.mp3",
-      "status": "ready",
+      "status": "candidates_ready",
       "prompt": "crisp cheerful wooden bead double click pop, light playful rhythm pickup for cozy craft game combo chain, clearly audible, dry close recording, no background music",
       "durationSeconds": 0.5,
       "KB": 8.6,
-      "characterCost": 5
+      "characterCost": 5,
+      "candidates": [
+        {
+          "variant": "v1",
+          "style": "木珠双响轻弹",
+          "file": "reserve/sfx/sfx_fever_chain.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "crisp cheerful wooden bead double click pop, light playful rhythm pickup for cozy craft game combo chain, clearly audible, dry close recording, no background music"
+        },
+        {
+          "variant": "v2",
+          "style": "陶瓷珠清脆轻碰",
+          "file": "reserve/sfx/sfx_fever_chain_v2.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "crisp playful double ceramic bead clink with subtle upward pitch bounce, cozy puzzle game combo chain pop, clearly audible, dry close studio recording, no background music"
+        },
+        {
+          "variant": "v3",
+          "style": "小木琴双音节拍",
+          "file": "reserve/sfx/sfx_fever_chain_v3.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "bright bouncy wooden xylophone double tap in G major, cheerful light rhythm chain accent, clearly audible, dry close studio recording, no background music"
+        }
+      ]
     },
     {
       "id": "sfx_zen_bead_drop",
       "phase": 2,
       "capMs": 300,
       "file": "reserve/sfx/sfx_zen_bead_drop.mp3",
-      "status": "ready",
+      "status": "candidates_ready",
       "prompt": "soft warm wooden pebble gently settling into smooth walnut tray, calm relaxing tactile ASMR drop sound, clearly audible, dry close recording, no harsh transient, no background music",
       "durationSeconds": 0.5,
       "KB": 8.6,
-      "characterCost": 5
+      "characterCost": 5,
+      "candidates": [
+        {
+          "variant": "v1",
+          "style": "胡桃木盘落木珠",
+          "file": "reserve/sfx/sfx_zen_bead_drop.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "soft warm wooden pebble gently settling into smooth walnut tray, calm relaxing tactile ASMR drop sound, clearly audible, dry close recording, no harsh transient, no background music"
+        },
+        {
+          "variant": "v2",
+          "style": "亚麻衬盘落陶瓷珠",
+          "file": "reserve/sfx/sfx_zen_bead_drop_v2.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "soft smooth porcelain bead gently resting on linen-lined wooden tray, serene warm tactile ASMR drop, clearly audible, dry close studio recording, no background music"
+        },
+        {
+          "variant": "v3",
+          "style": "浅竹盘轻柔落子",
+          "file": "reserve/sfx/sfx_zen_bead_drop_v3.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "gentle warm bamboo bead soft thud settling into shallow bamboo bowl, calm meditative craft ASMR sound, clearly audible, dry close studio recording, no background music"
+        }
+      ]
     },
     {
       "id": "sfx_hint_soft_ping",
       "phase": 2,
       "capMs": 280,
       "file": "reserve/sfx/sfx_hint_soft_ping.mp3",
-      "status": "ready",
+      "status": "candidates_ready",
       "prompt": "gentle warm single soft wooden bell tap in G major, subtle friendly hint notification sound, calm cozy handmade craft game, clearly audible, dry close recording, no background music",
       "durationSeconds": 0.5,
       "KB": 8.6,
-      "characterCost": 5
+      "characterCost": 5,
+      "candidates": [
+        {
+          "variant": "v1",
+          "style": "柔和木铃轻敲",
+          "file": "reserve/sfx/sfx_hint_soft_ping.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "gentle warm single soft wooden bell tap in G major, subtle friendly hint notification sound, calm cozy handmade craft game, clearly audible, dry close recording, no background music"
+        },
+        {
+          "variant": "v2",
+          "style": "温暖竖琴单拨",
+          "file": "reserve/sfx/sfx_hint_soft_ping_v2.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "single gentle warm harp pluck note in G major, subtle friendly hint cue for cozy craft puzzle game, clearly audible, dry close studio recording, no background music"
+        },
+        {
+          "variant": "v3",
+          "style": "玻璃风铃柔亮轻叮",
+          "file": "reserve/sfx/sfx_hint_soft_ping_v3.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "delicate clear warm glass chime single ping in G major, inviting soft hint notification, clearly audible, dry close studio recording, no background music"
+        }
+      ]
     },
     {
       "id": "sfx_skin_equip",
       "phase": 2,
       "capMs": 240,
       "file": "reserve/sfx/sfx_skin_equip.mp3",
-      "status": "ready",
+      "status": "candidates_ready",
       "prompt": "soft woven linen brush followed by a crisp tiny wooden clasp click, tactile cozy craft item equip sound, clearly audible, dry close recording, no background music",
       "durationSeconds": 0.5,
       "KB": 8.6,
-      "characterCost": 5
+      "characterCost": 5,
+      "candidates": [
+        {
+          "variant": "v1",
+          "style": "亚麻轻刷与木扣",
+          "file": "reserve/sfx/sfx_skin_equip.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "soft woven linen brush followed by a crisp tiny wooden clasp click, tactile cozy craft item equip sound, clearly audible, dry close recording, no background music"
+        },
+        {
+          "variant": "v2",
+          "style": "毛毡轻拍与铜按扣",
+          "file": "reserve/sfx/sfx_skin_equip_v2.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "soft wool felt pat followed by a crisp tiny brass snap button click, cozy tactile outfit equip sound, clearly audible, dry close studio recording, no background music"
+        },
+        {
+          "variant": "v3",
+          "style": "木质配件滑入卡扣",
+          "file": "reserve/sfx/sfx_skin_equip_v3.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "smooth tiny wooden accessory sliding into place with a clean warm click, handmade craft item equip confirmation, clearly audible, dry close studio recording, no background music"
+        }
+      ]
     },
     {
       "id": "sfx_poster_snap",
       "phase": 3,
       "capMs": 320,
       "file": "reserve/sfx/sfx_poster_snap.mp3",
-      "status": "ready",
+      "status": "candidates_ready",
       "prompt": "gentle vintage mechanical camera shutter click followed by soft thick paper card settling, cozy craft game screenshot poster saved sound, clearly audible, dry close recording, no background music",
       "durationSeconds": 0.5,
       "KB": 8.6,
-      "characterCost": 5
+      "characterCost": 5,
+      "candidates": [
+        {
+          "variant": "v1",
+          "style": "复古快门与厚卡纸",
+          "file": "reserve/sfx/sfx_poster_snap.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "gentle vintage mechanical camera shutter click followed by soft thick paper card settling, cozy craft game screenshot poster saved sound, clearly audible, dry close recording, no background music"
+        },
+        {
+          "variant": "v2",
+          "style": "拍立得咔嚓吐纸",
+          "file": "reserve/sfx/sfx_poster_snap_v2.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "clean warm polaroid instant camera click followed by soft cardstock slide out, cozy keepsake photo save sound, clearly audible, dry close studio recording, no background music"
+        },
+        {
+          "variant": "v3",
+          "style": "轻快快门与木铃",
+          "file": "reserve/sfx/sfx_poster_snap_v3.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "gentle crisp mechanical shutter snap followed by a soft tiny wooden chime ping in G major, joyful poster captured cue, clearly audible, dry close studio recording, no background music"
+        }
+      ]
     },
     {
       "id": "sfx_share_sent",
       "phase": 3,
       "capMs": 380,
       "file": "reserve/sfx/sfx_share_sent.mp3",
-      "status": "ready",
+      "status": "candidates_ready",
       "prompt": "soft airy paper whoosh ending with a tiny warm celesta bell ping in G major, pleasant cozy share sent confirmation sound, clearly audible, dry close recording, no background music",
       "durationSeconds": 0.5,
       "KB": 8.6,
-      "characterCost": 5
+      "characterCost": 5,
+      "candidates": [
+        {
+          "variant": "v1",
+          "style": "纸风呼啸与钢片琴",
+          "file": "reserve/sfx/sfx_share_sent.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "soft airy paper whoosh ending with a tiny warm celesta bell ping in G major, pleasant cozy share sent confirmation sound, clearly audible, dry close recording, no background music"
+        },
+        {
+          "variant": "v2",
+          "style": "信封封口与钟琴",
+          "file": "reserve/sfx/sfx_share_sent_v2.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "soft craft envelope flap tucking closed ending with a cheerful warm glockenspiel ding in G major, cozy share sent sound, clearly audible, dry close studio recording, no background music"
+        },
+        {
+          "variant": "v3",
+          "style": "折纸轻风飘送",
+          "file": "reserve/sfx/sfx_share_sent_v3.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "gentle airy origami paper swoosh gliding away with a bright soft wooden bell note in G major, pleasant friendly share sent cue, clearly audible, dry close studio recording, no background music"
+        }
+      ]
     },
     {
       "id": "sfx_rank_up",
       "phase": 3,
       "capMs": 620,
       "file": "reserve/sfx/sfx_rank_up.mp3",
-      "status": "ready",
+      "status": "candidates_ready",
       "prompt": "cheerful ascending three-note warm marimba arpeggio with gentle sparkling bell shimmer in G major, cozy game leaderboard rank up celebration, clearly audible, dry close recording, no background music",
       "durationSeconds": 0.62,
       "KB": 10.2,
-      "characterCost": 6
+      "characterCost": 6,
+      "candidates": [
+        {
+          "variant": "v1",
+          "style": "马林巴上行与铃音",
+          "file": "reserve/sfx/sfx_rank_up.mp3",
+          "durationSeconds": 0.62,
+          "KB": 10.2,
+          "characterCost": 6,
+          "prompt": "cheerful ascending three-note warm marimba arpeggio with gentle sparkling bell shimmer in G major, cozy game leaderboard rank up celebration, clearly audible, dry close recording, no background music"
+        },
+        {
+          "variant": "v2",
+          "style": "钟琴竖琴三音号角",
+          "file": "reserve/sfx/sfx_rank_up_v2.mp3",
+          "durationSeconds": 0.62,
+          "KB": 10.2,
+          "characterCost": 6,
+          "prompt": "uplifting ascending glockenspiel three-note fanfare with warm harp chord tail in G major, cozy rank up celebration, clearly audible, dry close studio recording, no background music"
+        },
+        {
+          "variant": "v3",
+          "style": "八音盒欢快登阶",
+          "file": "reserve/sfx/sfx_rank_up_v3.mp3",
+          "durationSeconds": 0.62,
+          "KB": 10.2,
+          "characterCost": 6,
+          "prompt": "bright cheerful ascending music box arpeggio ending on a warm wooden chime chord in G major, charming leaderboard promotion cue, clearly audible, dry close studio recording, no background music"
+        }
+      ]
     },
     {
       "id": "sfx_streak_milestone",
       "phase": 3,
       "capMs": 520,
       "file": "reserve/sfx/sfx_streak_milestone.mp3",
-      "status": "ready",
+      "status": "candidates_ready",
       "prompt": "warm small wooden keepsake box latch opening with a brief gentle music box arpeggio in G major, cozy game streak milestone reward, clearly audible, dry close recording, no background music",
       "durationSeconds": 0.52,
       "KB": 8.6,
-      "characterCost": 5
+      "characterCost": 5,
+      "candidates": [
+        {
+          "variant": "v1",
+          "style": "木匣开扣与八音盒",
+          "file": "reserve/sfx/sfx_streak_milestone.mp3",
+          "durationSeconds": 0.52,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "warm small wooden keepsake box latch opening with a brief gentle music box arpeggio in G major, cozy game streak milestone reward, clearly audible, dry close recording, no background music"
+        },
+        {
+          "variant": "v2",
+          "style": "丝带拉开与马林巴",
+          "file": "reserve/sfx/sfx_streak_milestone_v2.mp3",
+          "durationSeconds": 0.52,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "soft satin ribbon pull sound followed by a warm three-note ascending marimba chime in G major, cozy daily streak milestone reward, clearly audible, dry close studio recording, no background music"
+        },
+        {
+          "variant": "v3",
+          "style": "陶瓷罐轻启与钢片琴",
+          "file": "reserve/sfx/sfx_streak_milestone_v3.mp3",
+          "durationSeconds": 0.52,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "gentle ceramic jar lid pop opening with sparkling celesta sparkle flourish in G major, heartwarming streak milestone tone, clearly audible, dry close studio recording, no background music"
+        }
+      ]
     },
     {
       "id": "sfx_chest_open",
       "phase": 3,
       "capMs": 700,
       "file": "reserve/sfx/sfx_chest_open.mp3",
-      "status": "ready",
+      "status": "candidates_ready",
       "prompt": "warm wooden chest clasp clicking open followed by delicate cascading wooden and ceramic bead chimes in G major, rewarding cozy treasure reveal, clearly audible, dry close recording, no background music",
       "durationSeconds": 0.7,
       "KB": 11.9,
-      "characterCost": 7
+      "characterCost": 7,
+      "candidates": [
+        {
+          "variant": "v1",
+          "style": "木箱锁扣与串珠铃",
+          "file": "reserve/sfx/sfx_chest_open.mp3",
+          "durationSeconds": 0.7,
+          "KB": 11.9,
+          "characterCost": 7,
+          "prompt": "warm wooden chest clasp clicking open followed by delicate cascading wooden and ceramic bead chimes in G major, rewarding cozy treasure reveal, clearly audible, dry close recording, no background music"
+        },
+        {
+          "variant": "v2",
+          "style": "黄铜锁扣与竖琴",
+          "file": "reserve/sfx/sfx_chest_open_v2.mp3",
+          "durationSeconds": 0.7,
+          "KB": 11.9,
+          "characterCost": 7,
+          "prompt": "crisp cozy brass latch click opening into a warm shimmering harp glissando in G major, delightful craft reward box reveal, clearly audible, dry close studio recording, no background music"
+        },
+        {
+          "variant": "v3",
+          "style": "礼盒掀起与木珠滚落",
+          "file": "reserve/sfx/sfx_chest_open_v3.mp3",
+          "durationSeconds": 0.7,
+          "KB": 11.9,
+          "characterCost": 7,
+          "prompt": "soft thick gift box lid lifting smoothly followed by joyful tumbling wooden bead clicks and warm bell chord in G major, clearly audible, dry close studio recording, no background music"
+        }
+      ]
     },
     {
       "id": "sfx_season_unlock",
       "phase": 4,
       "capMs": 750,
       "file": "reserve/sfx/sfx_season_unlock.mp3",
-      "status": "ready",
+      "status": "candidates_ready",
       "prompt": "warm gentle harp glissando resolving into a cozy wooden bell chime chord in G major, seasonal theme chapter unlock celebration, clearly audible, dry close recording, no background music",
       "durationSeconds": 0.75,
       "KB": 12.3,
-      "characterCost": 8
+      "characterCost": 8,
+      "candidates": [
+        {
+          "variant": "v1",
+          "style": "竖琴滑奏与木钟和弦",
+          "file": "reserve/sfx/sfx_season_unlock.mp3",
+          "durationSeconds": 0.75,
+          "KB": 12.3,
+          "characterCost": 8,
+          "prompt": "warm gentle harp glissando resolving into a cozy wooden bell chime chord in G major, seasonal theme chapter unlock celebration, clearly audible, dry close recording, no background music"
+        },
+        {
+          "variant": "v2",
+          "style": "八音盒序曲与风铃",
+          "file": "reserve/sfx/sfx_season_unlock_v2.mp3",
+          "durationSeconds": 0.75,
+          "KB": 12.3,
+          "characterCost": 8,
+          "prompt": "warm sparkling music box flourish blooming into airy glass wind chimes in G major, enchanting seasonal chapter unlock sound, clearly audible, dry close studio recording, no background music"
+        },
+        {
+          "variant": "v3",
+          "style": "弦乐拨奏开场和弦",
+          "file": "reserve/sfx/sfx_season_unlock_v3.mp3",
+          "durationSeconds": 0.75,
+          "KB": 12.3,
+          "characterCost": 8,
+          "prompt": "joyful ascending pizzicato string run resolving into a bright cozy celesta chord in G major, fresh new season theme unlocked cue, clearly audible, dry close studio recording, no background music"
+        }
+      ]
     },
     {
       "id": "sfx_event_coin",
       "phase": 4,
       "capMs": 320,
       "file": "reserve/sfx/sfx_event_coin.mp3",
-      "status": "ready",
+      "status": "candidates_ready",
       "prompt": "clear warm ceramic token clink with soft bell tail, gentle festival event token pickup sound for cozy handmade craft game, clearly audible, dry close recording, no background music",
       "durationSeconds": 0.5,
       "KB": 8.6,
-      "characterCost": 5
+      "characterCost": 5,
+      "candidates": [
+        {
+          "variant": "v1",
+          "style": "陶瓷代币清脆轻碰",
+          "file": "reserve/sfx/sfx_event_coin.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "clear warm ceramic token clink with soft bell tail, gentle festival event token pickup sound for cozy handmade craft game, clearly audible, dry close recording, no background music"
+        },
+        {
+          "variant": "v2",
+          "style": "光滑木筹码轻叮",
+          "file": "reserve/sfx/sfx_event_coin_v2.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "warm smooth wooden token flicking softly with a tiny bright bell overtone in G major, cozy event coin pickup, clearly audible, dry close studio recording, no background music"
+        },
+        {
+          "variant": "v3",
+          "style": "迷你黄铜币双碰",
+          "file": "reserve/sfx/sfx_event_coin_v3.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "gentle light vintage brass coin double clink with warm short sparkle, pleasant craft festival token collect sound, clearly audible, dry close studio recording, no background music"
+        }
+      ]
     },
     {
       "id": "sfx_gallery_flip",
       "phase": 4,
       "capMs": 200,
       "file": "reserve/sfx/sfx_gallery_flip.mp3",
-      "status": "ready",
+      "status": "candidates_ready",
       "prompt": "soft thick craft paper page turn sound, gentle warm tactile gallery flip, clearly audible, dry close recording, no background music",
       "durationSeconds": 0.5,
       "KB": 8.6,
-      "characterCost": 5
+      "characterCost": 5,
+      "candidates": [
+        {
+          "variant": "v1",
+          "style": "厚手作纸轻翻",
+          "file": "reserve/sfx/sfx_gallery_flip.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "soft thick craft paper page turn sound, gentle warm tactile gallery flip, clearly audible, dry close recording, no background music"
+        },
+        {
+          "variant": "v2",
+          "style": "棉纸素描本翻页",
+          "file": "reserve/sfx/sfx_gallery_flip_v2.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "crisp smooth sketchbook cotton paper page flip with gentle air brush, cozy art gallery browse sound, clearly audible, dry close studio recording, no background music"
+        },
+        {
+          "variant": "v3",
+          "style": "木质画卡轻滑毛毡",
+          "file": "reserve/sfx/sfx_gallery_flip_v3.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "soft subtle wooden picture card sliding smoothly across felt mat, warm tactile gallery navigation cue, clearly audible, dry close studio recording, no background music"
+        }
+      ]
     },
     {
       "id": "sfx_frame_shine",
       "phase": 4,
       "capMs": 480,
       "file": "reserve/sfx/sfx_frame_shine.mp3",
-      "status": "ready",
+      "status": "candidates_ready",
       "prompt": "delicate warm golden wind chime sweep, soft luminous reveal sound for collector picture frame, clearly audible, no harsh high pitch, dry close recording, no background music",
       "durationSeconds": 0.5,
       "KB": 8.6,
-      "characterCost": 5
+      "characterCost": 5,
+      "candidates": [
+        {
+          "variant": "v1",
+          "style": "暖金风铃扫过",
+          "file": "reserve/sfx/sfx_frame_shine.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "delicate warm golden wind chime sweep, soft luminous reveal sound for collector picture frame, clearly audible, no harsh high pitch, dry close recording, no background music"
+        },
+        {
+          "variant": "v2",
+          "style": "钢片琴流光扫音",
+          "file": "reserve/sfx/sfx_frame_shine_v2.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "warm luminous celesta shimmer sweep rising softly in G major, gentle collector picture frame gleam, clearly audible, dry close studio recording, no background music"
+        },
+        {
+          "variant": "v3",
+          "style": "钟琴泛音细腻闪烁",
+          "file": "reserve/sfx/sfx_frame_shine_v3.mp3",
+          "durationSeconds": 0.5,
+          "KB": 8.6,
+          "characterCost": 5,
+          "prompt": "sparkling soft glockenspiel harmonic glow with airy gentle bell tail, refined warm gallery highlight sound, clearly audible, dry close studio recording, no background music"
+        }
+      ]
     },
     {
       "id": "sfx_firework_soft",
       "phase": 4,
       "capMs": 680,
       "file": "reserve/sfx/sfx_firework_soft.mp3",
-      "status": "ready",
+      "status": "candidates_ready",
       "prompt": "very soft cozy festival muffled pop bloom followed by gentle sparkling bell chimes drifting down, warm celebration sound without harsh boom or bang, clearly audible, dry close recording, no background music",
       "durationSeconds": 0.68,
       "KB": 11.9,
-      "characterCost": 7
+      "characterCost": 7,
+      "candidates": [
+        {
+          "variant": "v1",
+          "style": "柔闷绽放与飘铃",
+          "file": "reserve/sfx/sfx_firework_soft.mp3",
+          "durationSeconds": 0.68,
+          "KB": 11.9,
+          "characterCost": 7,
+          "prompt": "very soft cozy festival muffled pop bloom followed by gentle sparkling bell chimes drifting down, warm celebration sound without harsh boom or bang, clearly audible, dry close recording, no background music"
+        },
+        {
+          "variant": "v2",
+          "style": "彩纸礼花与星光铃",
+          "file": "reserve/sfx/sfx_firework_soft_v2.mp3",
+          "durationSeconds": 0.68,
+          "KB": 11.9,
+          "characterCost": 7,
+          "prompt": "soft cozy paper confetti pop bloom followed by delicate cascading glockenspiel sparkles in G major, warm gentle festival celebration, clearly audible, dry close studio recording, no background music"
+        },
+        {
+          "variant": "v3",
+          "style": "轻柔彩带礼炮与竖琴",
+          "file": "reserve/sfx/sfx_firework_soft_v3.mp3",
+          "durationSeconds": 0.68,
+          "KB": 11.9,
+          "characterCost": 7,
+          "prompt": "gentle muted party popper puff bursting into a twinkling warm harp sparkle shower in G major, joyful cozy celebration, clearly audible, dry close studio recording, no background music"
+        }
+      ]
     }
   ],
   "bgm": [
