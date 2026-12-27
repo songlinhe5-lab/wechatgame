@@ -18341,3 +18341,14 @@ tick 18.1  引 3.5  空 16.4 ms
   - `production/specs/beads-skins-powerup-row-redesign/tasks.md`
   - `production/specs/beads-skins-powerup-row-redesign/checklist.md`
 
+## WXG-T-1452
+
+- **状态**：✅ 完成（2026-12-27 · 二次盲审 PASS · `T-Fix-01..03` 及 2 项 P2 全清 · `§4 [R]` Cocos 编辑器手工装配/预览留人工验收）
+- **实测结果**：`vfx-director.ts` **449L**（≤ 450L）、`vfx-lab-controller.ts` **251L**（≤ 380L）；定向 vitest 2/2 套件 13/13 全绿；`pnpm run typecheck` / `check:es5spread` / `framework:sync:check` 全绿；`check:arch` 本单新增文件 0 违规。P2 优化已落：① `_tickPoolArray()` 按 `slot.useLiteShader ? 1.0 : 0.45` 设置 `ringParams.w` 保障 T1/T0 极速环亮度；② `emit()` 通过 `_tmpStart`/`_tmpEnd` 复用 `mapDesignToVfxLocal(..., out)` 消除每事件短生命周期对象分配。
+- **Base Commit**：`d1621d59fd1a697486582b98cb174f4f3660d7ac`
+- **目标与范围**：落地《千面拼豆》GPU 原生光效重构 M1/3 底座与调试工坊（零侵入现役玩法）：① 开启 `engine.json` `particle-2d`（保持 `spine` 关闭，主包增量仅 ~20KB 纯 JS）；② 落地引擎无关事件契约 `src/config/vfx-events.ts`（8 类 `VfxEventKind`、四档预算表 `VFX_TIER_BUDGETS`、零分配载荷工具）与纯逻辑四档双环防卡顿核心 `src/systems/vfx-quality-governor.ts`（4 信号静态定档含 iOS `-1` 机型映射/WebGL1/高分屏填充率扣分/2 局历史降级记忆 + 内环 O(1) 预算与 P0–P3 优先级抢占/80ms 狂点折半/400ms 全屏 Overdraw 互斥/`dt>33ms` 触控让位 + 外环 30 帧 P90 迟滞单局只降不升/内存告警），同步 Cocos 镜像；③ 落地 `bundles/vfx-common/` 4 个公共自定义 `.effect`（`vfx-particle-add` / `vfx-ring-dissolve` / 0 纹理采样 `vfx-ring-lite` / `vfx-rim-flow`，零 `cc_spriteTexture`）与确定性无缝 128×128 灰度噪点图 `noise_perlin_128.png`；④ 落地 Cocos 壳层 `BeadsVfxDirector`（1×1 px 屏外 Shader 预热 + 定长环形对象池 + 单合图合批 + HUD 指标）与 `VfxLabController`（双主题秒切、8 事件一键触发、0.1x–1.0x 慢放单步、T3–T0 四档切换、12 次/秒雪崩压测）；⑤ 补齐聚焦单测与静态门禁测试。
+- **硬边界**：禁手改任何 `.scene`/`.prefab`/`.meta`（L1，`VfxLab.scene` 与 `.meta` 留 `[R]` 人工装配）、禁夹带工作树并发脏文件（K-045）、禁触碰 `packages/framework/src/**` / 现役玩法与视图 / `systems-index.md §3`；不引入 Spine。
+- **交接三件套**：
+  - `production/specs/beads-vfx-gpu-foundation-and-lab/spec.md`
+  - `production/specs/beads-vfx-gpu-foundation-and-lab/tasks.md`
+  - `production/specs/beads-vfx-gpu-foundation-and-lab/checklist.md`

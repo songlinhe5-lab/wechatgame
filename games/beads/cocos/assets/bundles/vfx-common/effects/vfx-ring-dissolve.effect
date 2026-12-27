@@ -1,0 +1,85 @@
+// Copyright (c) 2026 wechatgame. All rights reserved.
+// 双纹理噪点溶解扩散环 Shader（T3/T2 档使用，Cocos Creator 3.8.8）。
+// 显式声明 uniform sampler2D mainTexture 与 noiseTexture。
+
+CCEffect %{
+  techniques:
+  - passes:
+    - vert: vs:vert
+      frag: fs:frag
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one
+          blendSrcAlpha: src_alpha
+          blendDstAlpha: one
+      depthStencilState:
+        depthTest: false
+        depthWrite: false
+      rasterizerState:
+        cullMode: none
+      properties:
+        tintColor: { value: [1.0, 0.88, 0.65, 1.0], editor: { type: color } }
+        ringParams: { value: [0.35, 0.14, 0.08, 0.45] }
+        mainTexture: { value: white }
+        noiseTexture: { value: white }
+}%
+
+CCProgram vs %{
+  precision highp float;
+
+  #include <builtin/uniforms/cc-global>
+
+  in vec3 a_position;
+  in vec2 a_texCoord;
+  in vec4 a_color;
+
+  out vec4 v_color;
+  out vec2 v_uv;
+
+  vec4 vert () {
+    vec4 pos = cc_matViewProj * vec4(a_position, 1.0);
+    v_color = a_color;
+    v_uv = a_texCoord;
+    return pos;
+  }
+}%
+
+CCProgram fs %{
+  precision highp float;
+
+  in vec4 v_color;
+  in vec2 v_uv;
+
+  uniform Constant {
+    vec4 tintColor;
+    vec4 ringParams; // x: progress [0..1], y: ringWidth, z: softness, w: dissolveStrength
+  };
+
+  uniform sampler2D mainTexture;
+  uniform sampler2D noiseTexture;
+
+  vec4 frag () {
+    float progress = clamp(ringParams.x, 0.0, 1.0);
+    float ringWidth = max(0.01, ringParams.y);
+    float softness = max(0.005, ringParams.z);
+    float dissolveStrength = ringParams.w;
+
+    vec2 centered = v_uv - vec2(0.5);
+    float radius = length(centered) * 2.0;
+
+    float outer = 1.0 - smoothstep(progress - softness, progress + softness, radius);
+    float inner = smoothstep(progress - ringWidth - softness, progress - ringWidth + softness, radius);
+    float ring = outer * inner;
+
+    float noise = texture(noiseTexture, v_uv * 1.5 + vec2(progress * 0.25, -progress * 0.15)).r;
+    float dissolveMask = smoothstep(progress * dissolveStrength - 0.15, progress * dissolveStrength + 0.15, noise);
+    vec4 tex = texture(mainTexture, v_uv);
+
+    float fadeOut = 1.0 - smoothstep(0.65, 1.0, progress);
+    float alpha = ring * mix(1.0, dissolveMask, clamp(dissolveStrength, 0.0, 1.0)) * tex.a * fadeOut * tintColor.a * v_color.a;
+    vec3 rgb = tintColor.rgb * tex.rgb * v_color.rgb * (1.0 + 0.4 * ring);
+    return vec4(rgb, alpha);
+  }
+}%

@@ -1,0 +1,70 @@
+// Copyright (c) 2026 wechatgame. All rights reserved.
+// Additive 发光粒子 Shader（Cocos Creator 3.8.8）。
+// 显式声明 uniform sampler2D mainTexture，避免依赖未绑定的内置贴图槽位。
+
+CCEffect %{
+  techniques:
+  - passes:
+    - vert: vs:vert
+      frag: fs:frag
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one
+          blendSrcAlpha: src_alpha
+          blendDstAlpha: one
+      depthStencilState:
+        depthTest: false
+        depthWrite: false
+      rasterizerState:
+        cullMode: none
+      properties:
+        tintColor: { value: [1.0, 0.92, 0.72, 1.0], editor: { type: color } }
+        glowParams: { value: [1.25, 0.35, 1.0, 0.0] }
+        mainTexture: { value: white }
+}%
+
+CCProgram vs %{
+  precision highp float;
+
+  #include <builtin/uniforms/cc-global>
+
+  in vec3 a_position;
+  in vec2 a_texCoord;
+  in vec4 a_color;
+
+  out vec4 v_color;
+  out vec2 v_uv;
+
+  vec4 vert () {
+    vec4 pos = cc_matViewProj * vec4(a_position, 1.0);
+    v_color = a_color;
+    v_uv = a_texCoord;
+    return pos;
+  }
+}%
+
+CCProgram fs %{
+  precision highp float;
+
+  in vec4 v_color;
+  in vec2 v_uv;
+
+  uniform Constant {
+    vec4 tintColor;
+    vec4 glowParams; // x: brightness, y: coreBoost, z: alphaScale, w: reserved
+  };
+
+  uniform sampler2D mainTexture;
+
+  vec4 frag () {
+    vec4 tex = texture(mainTexture, v_uv);
+    float dist = length(v_uv - vec2(0.5)) * 2.0;
+    float core = smoothstep(1.0, 0.0, dist);
+    float boost = 1.0 + glowParams.y * core * core;
+    vec3 rgb = tex.rgb * tintColor.rgb * v_color.rgb * glowParams.x * boost;
+    float alpha = tex.a * tintColor.a * v_color.a * glowParams.z;
+    return vec4(rgb, alpha);
+  }
+}%

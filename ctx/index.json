@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "c823a609c80bf321097b91706dcce11bbc55d64322d62756760d4492ec4e6954",
+      "sha256": "6d95d231dd90a1492ac999b92c9b78a0df43da329e2242e2d99e711a85df29c3",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 708124 18343 normal",
+          "summary": "1 production/TASKS-DETAIL.md 708875 18354 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -763,9 +763,9 @@
     },
     {
       "path": "ctx/hot-files.md",
-      "tokens": 5217,
+      "tokens": 5218,
       "lines": 159,
-      "sha256": "d5dbd1876c2e0d7c35b9f27a9811b8339be0dd7370ce81525cc0c3ac1c09efea",
+      "sha256": "1bc0273f19de484c8c473f0f6d19eb58a22b608faa397c26016f99a8c625d82f",
       "tier": "normal",
       "sections": [
         {
@@ -773,7 +773,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 160,
-          "tokens": 5189,
+          "tokens": 5190,
           "summary": "协议第二跳：ctx/ROUTES.md 给「意图 → 文件#锚点」，本表把锚点换算成可直接用的 offset / lim",
           "keywords": [
             "pnpm run ctx:build",
@@ -849,12 +849,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 722 行 / 226410 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 723 行 / 226662 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+723 · §待排（backlog，无号，立项时领取…=693+31",
+          "summary": "§WXG 任务台账（SSOT）=1+724 · §待排（backlog，无号，立项时领取…=694+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 18343 行 / 708124 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 18354 行 / 708875 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
-          "tokens": 124,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18344 · §WXG-T-1446=18+10 · §WXG-T-1",
+          "tokens": 125,
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18355 · §WXG-T-1446=18+10 · §WXG-T-1",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -85060,17 +85060,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 708124,
-      "lines": 18343,
-      "sha256": "352075107072bcbaed994a0e4669512bb5fb2f80670c0ded7c579c59bf61b5ca",
+      "tokens": 708875,
+      "lines": 18354,
+      "sha256": "8007e8a0210feafd9d560200f7cefe703195df4b3bd4e1ea1725e3c670104b2c",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18344,
-          "tokens": 708107,
+          "endLine": 18355,
+          "tokens": 708858,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -107817,7 +107817,7 @@
           "anchor": "§WXG-T-1451",
           "level": 2,
           "startLine": 18328,
-          "endLine": 18344,
+          "endLine": 18343,
           "tokens": 839,
           "summary": "状态：✅ 完成（2026-12-27 · Antigravity/Neon 规划/盲审轨 · 二次盲审 PASS 零缺陷",
           "keywords": [
@@ -107826,22 +107826,35 @@
             "Neon",
             "PASS"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1452",
+          "level": 2,
+          "startLine": 18344,
+          "endLine": 18355,
+          "tokens": 748,
+          "summary": "状态：✅ 完成（2026-12-27 · 二次盲审 PASS · T-Fix-01..03 及 2 项 P2 全清 · ",
+          "keywords": [
+            "WXG",
+            "PASS",
+            "Fix"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 226410,
-      "lines": 722,
-      "sha256": "3774ecdd126ab98a65bca20af12dee4a7bb7c531fa961e494d05b3506806bedd",
+      "tokens": 226662,
+      "lines": 723,
+      "sha256": "c47a28d2a55730cbc94d4231178484a3ea6d41f72badf605a56af5e37471d4b9",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 723,
-          "tokens": 226401,
+          "endLine": 724,
+          "tokens": 226653,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -107854,8 +107867,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 693,
-          "endLine": 723,
+          "startLine": 694,
+          "endLine": 724,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -195771,6 +195784,510 @@
             "beads",
             "shell",
             "false"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-gpu-foundation-and-lab/checklist.md",
+      "tokens": 1049,
+      "lines": 36,
+      "sha256": "09a7972ad149017dc5b5ac509885e76044a68626cfa69eeea53b8bc4b07defa5",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: 《千面拼豆》GPU 原生光效底座、四档防卡顿导演与 VfxLab 工坊（M1）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 37,
+          "tokens": 1017,
+          "summary": "关联：production/specs/beads-vfx-gpu-foundation-and-lab/spec.md",
+          "keywords": [
+            "Checklist",
+            "GPU",
+            "VfxLab",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 10,
+          "tokens": 141,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带工作树并发未提交脏文件 K-045",
+          "keywords": [
+            "§4",
+            "spec",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 17,
+          "tokens": 205,
+          "summary": "[x] L1：未手工编辑任何 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与微信小游戏",
+            "性能"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 26,
+          "tokens": 240,
+          "summary": "[x] vfx-quality-governor.test.ts 完整覆盖 Scenario 1–3（正常主路径、iOS",
+          "keywords": [
+            "vfx",
+            "quality",
+            "governor",
+            "test",
+            "Scenario",
+            "iOS"
+          ]
+        },
+        {
+          "anchor": "§4 Cocos Creator 编辑器手工装配与真机预演（`[R]` 人工门，禁止执行端代勾）",
+          "level": 2,
+          "startLine": 27,
+          "endLine": 32,
+          "tokens": 229,
+          "summary": "[ ] [R] 打开 Cocos Creator 3.8.8 刷新资源库，由编辑器自动签发新脚本、4 个 .effect",
+          "keywords": [
+            "[R]",
+            "Cocos",
+            "Creator",
+            "effect",
+            "编辑器手工装",
+            "配与真机预演"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 33,
+          "endLine": 37,
+          "tokens": 89,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-gpu-foundation-and-lab/spec.md",
+      "tokens": 5755,
+      "lines": 186,
+      "sha256": "42c5a497344e8691a7d69a636a943cca579bfc4c801efb09d61f70067cfa27d1",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§《千面拼豆》GPU 原生光效底座、四档防卡顿导演与 VfxLab 工坊（M1）Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 187,
+          "tokens": 5725,
+          "summary": "Feature: beads-vfx-gpu-foundation-and-lab",
+          "keywords": [
+            "GPU",
+            "VfxLab",
+            "Spec",
+            "Feature",
+            "beads",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 21,
+          "endLine": 24,
+          "tokens": 184,
+          "summary": "将《千面拼豆》光效彻底从程序化矢量绘制迁至「Cocos Creator 3.8.8 原生 GPU 粒子（particle",
+          "keywords": [
+            "Why",
+            "Cocos",
+            "Creator",
+            "GPU",
+            "particle"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 35,
+          "tokens": 523,
+          "summary": "games/beads/cocos/settings/v2/packages/engine.json：开启 \"parti",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "cocos",
+            "settings"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 36,
+          "endLine": 111,
+          "tokens": 2960,
+          "summary": "所有导出符号、数值阈值均与 2026-12-27-vfx-gpu-architecture-design.md §3 /",
+          "keywords": [
+            "§3",
+            "vfx",
+            "gpu",
+            "architecture",
+            "design",
+            "接口"
+          ]
+        },
+        {
+          "anchor": "§3.1 事件契约（`games/beads/src/config/vfx-events.ts`，≤ 200L）",
+          "level": 3,
+          "startLine": 40,
+          "endLine": 60,
+          "tokens": 707,
+          "summary": "export type VfxThemeId = 'classic' 'window-sakura';",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "vfx",
+            "events"
+          ]
+        },
+        {
+          "anchor": "§3.2 四档定档与双环防卡顿核心（`games/beads/src/systems/vfx-quality-governor.ts`，≤ 360L）",
+          "level": 3,
+          "startLine": 61,
+          "endLine": 94,
+          "tokens": 1353,
+          "summary": "export interface DeviceCapabilityProbe:",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "systems",
+            "vfx",
+            "quality"
+          ]
+        },
+        {
+          "anchor": "§3.3 4 个公共 Shader 契约（`games/beads/cocos/assets/bundles/vfx-common/effects/`）",
+          "level": 3,
+          "startLine": 95,
+          "endLine": 101,
+          "tokens": 331,
+          "summary": "所有 .effect 严格遵循 Cocos 3.8.8 CCEffect %{ ... }% + CCProgram v",
+          "keywords": [
+            "Shader",
+            "games",
+            "beads",
+            "cocos",
+            "assets",
+            "bundles"
+          ]
+        },
+        {
+          "anchor": "§3.4 Cocos 壳层组件契约（`games/beads/cocos/assets/scripts/vfx/`）",
+          "level": 3,
+          "startLine": 102,
+          "endLine": 106,
+          "tokens": 309,
+          "summary": "导入规则：相对导入 ../game/... 禁止带 .js 后缀；访问微信 API 仅通过 (globalThis as",
+          "keywords": [
+            "Cocos",
+            "games",
+            "beads",
+            "cocos",
+            "assets",
+            "scripts"
+          ]
+        },
+        {
+          "anchor": "§3.5 测试与切片契约（`WXG-T-1400` 固化）",
+          "level": 3,
+          "startLine": 107,
+          "endLine": 111,
+          "tokens": 92,
+          "summary": "新增单测遵循「1 域模块 ↔ 1 聚焦测试文件（≤ 400L）」；",
+          "keywords": [
+            "WXG-T-1400",
+            "WXG",
+            "测试与切片契",
+            "固化"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 112,
+          "endLine": 142,
+          "tokens": 503,
+          "summary": "执行端仅允许新增或修改以下列明路径；任何未列入文件均视为越界。",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 116,
+          "endLine": 131,
+          "tokens": 245,
+          "summary": "games/beads/src/config/vfx-events.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "vfx",
+            "events"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 132,
+          "endLine": 136,
+          "tokens": 47,
+          "summary": "games/beads/cocos/settings/v2/packages/engine.json",
+          "keywords": [
+            "games",
+            "beads",
+            "cocos",
+            "settings",
+            "packages",
+            "engine"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 137,
+          "endLine": 142,
+          "tokens": 161,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1；VfxLab.scene 与新资产 .meta ",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "VfxLab",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 143,
+          "endLine": 149,
+          "tokens": 108,
+          "summary": "❌ M2 双主题美术资产（vfx-classic / vfx-sakura 的 256×256 合图、.plist、主题",
+          "keywords": [
+            "Out",
+            "Scope",
+            "vfx",
+            "classic",
+            "sakura",
+            "plist"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 150,
+          "endLine": 187,
+          "tokens": 1033,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario 1: 多信号静态定档（含 iOS `-1`、WebGL1、高分屏与历史记忆）",
+          "level": 3,
+          "startLine": 152,
+          "endLine": 161,
+          "tokens": 195,
+          "summary": "WHEN 调用 resolveStaticVfxTier：",
+          "keywords": [
+            "-1",
+            "Scenario",
+            "iOS",
+            "WebGL1",
+            "WHEN",
+            "resolveStaticVfxTier"
+          ]
+        },
+        {
+          "anchor": "§Scenario 2: 内环瞬时防卡顿（预算抢占、80ms 狂点节流、400ms Overdraw 互斥、dt>33ms 触控优先）",
+          "level": 3,
+          "startLine": 162,
+          "endLine": 170,
+          "tokens": 260,
+          "summary": "WHEN 在 VfxQualityGovernor（T2，上限 100 粒）上调用 decideEmit：",
+          "keywords": [
+            "Scenario",
+            "Overdraw",
+            "WHEN",
+            "VfxQualityGovernor",
+            "decideEmit",
+            "内环瞬时防卡"
+          ]
+        },
+        {
+          "anchor": "§Scenario 3: 外环 30 帧 P90 迟滞降级与单局只降不升锁定",
+          "level": 3,
+          "startLine": 171,
+          "endLine": 179,
+          "tokens": 197,
+          "summary": "WHEN VfxQualityGovernor 初始 T3：",
+          "keywords": [
+            "Scenario",
+            "P90",
+            "WHEN",
+            "VfxQualityGovernor",
+            "外环",
+            "迟滞降级与单"
+          ]
+        },
+        {
+          "anchor": "§Scenario 4: 静态门禁（engine.json / 4 Shader / 128×128 噪点图 / 架构红线）",
+          "level": 3,
+          "startLine": 180,
+          "endLine": 183,
+          "tokens": 134,
+          "summary": "WHEN 运行 vfx-gpu-foundation-static.test.ts、pnpm run typecheck",
+          "keywords": [
+            "Scenario",
+            "engine",
+            "json",
+            "Shader",
+            "WHEN",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§Scenario 5: Cocos Editor `VfxLab.scene` 手动装配验收（`[R]` 人工门）",
+          "level": 3,
+          "startLine": 184,
+          "endLine": 187,
+          "tokens": 108,
+          "summary": "WHEN 用户在 Cocos Creator 3.8.8 中完成 checklist.md §4 [R] 装配并打开 V",
+          "keywords": [
+            "VfxLab.scene",
+            "[R]",
+            "§4",
+            "Scenario",
+            "Cocos",
+            "Editor"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-gpu-foundation-and-lab/tasks.md",
+      "tokens": 4178,
+      "lines": 110,
+      "sha256": "e79d10cfab53a590da923e514b5c10403afea447ec285ce69eb30185246361c3",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: 《千面拼豆》GPU 原生光效底座、四档防卡顿导演与 VfxLab 工坊（M1）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 111,
+          "tokens": 4147,
+          "summary": "关联 Spec：production/specs/beads-vfx-gpu-foundation-and-lab/sp",
+          "keywords": [
+            "Tasks",
+            "GPU",
+            "VfxLab",
+            "Spec",
+            "production",
+            "specs"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 313,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 74,
+          "tokens": 2270,
+          "summary": "[x] Task 1: 开启引擎 particle-2d 裁剪配置与落地引擎无关事件契约",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "particle"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 75,
+          "endLine": 80,
+          "tokens": 29,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 81,
+          "endLine": 111,
+          "tokens": 1474,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
           ]
         }
       ]

@@ -1,0 +1,83 @@
+// Copyright (c) 2026 wechatgame. All rights reserved.
+// 盘缘 UV 流动光带 Shader（单 Quad 1 DrawCall，Cocos Creator 3.8.8）。
+// 显式声明 uniform sampler2D noiseTexture。
+
+CCEffect %{
+  techniques:
+  - passes:
+    - vert: vs:vert
+      frag: fs:frag
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one
+          blendSrcAlpha: src_alpha
+          blendDstAlpha: one
+      depthStencilState:
+        depthTest: false
+        depthWrite: false
+      rasterizerState:
+        cullMode: none
+      properties:
+        tintColor: { value: [1.0, 0.85, 0.55, 0.85], editor: { type: color } }
+        secondaryColor: { value: [1.0, 0.72, 0.82, 0.65], editor: { type: color } }
+        flowParams: { value: [0.0, 0.06, 0.28, 0.9] }
+        noiseTexture: { value: white }
+}%
+
+CCProgram vs %{
+  precision highp float;
+
+  #include <builtin/uniforms/cc-global>
+
+  in vec3 a_position;
+  in vec2 a_texCoord;
+  in vec4 a_color;
+
+  out vec4 v_color;
+  out vec2 v_uv;
+
+  vec4 vert () {
+    vec4 pos = cc_matViewProj * vec4(a_position, 1.0);
+    v_color = a_color;
+    v_uv = a_texCoord;
+    return pos;
+  }
+}%
+
+CCProgram fs %{
+  precision highp float;
+
+  in vec4 v_color;
+  in vec2 v_uv;
+
+  uniform Constant {
+    vec4 tintColor;
+    vec4 secondaryColor;
+    vec4 flowParams; // x: timeSec, y: borderWidth, z: flowSpeed, w: intensity
+  };
+
+  uniform sampler2D noiseTexture;
+
+  vec4 frag () {
+    float t = flowParams.x;
+    float borderWidth = max(0.01, flowParams.y);
+    float speed = flowParams.z;
+    float intensity = flowParams.w;
+
+    float edgeX = min(v_uv.x, 1.0 - v_uv.x);
+    float edgeY = min(v_uv.y, 1.0 - v_uv.y);
+    float edgeDist = min(edgeX, edgeY);
+    float rimMask = 1.0 - smoothstep(0.0, borderWidth, edgeDist);
+
+    vec2 flowUv = v_uv * 2.0 + vec2(t * speed, -t * speed * 0.63);
+    float n = texture(noiseTexture, flowUv).r;
+    float sweep = 0.55 + 0.45 * sin((v_uv.x + v_uv.y) * 6.28318 - t * speed * 4.0);
+    float band = smoothstep(0.25, 0.9, n * 0.75 + sweep * 0.5);
+
+    vec3 rgb = mix(tintColor.rgb, secondaryColor.rgb, n) * v_color.rgb * intensity;
+    float alpha = rimMask * band * tintColor.a * v_color.a;
+    return vec4(rgb, alpha);
+  }
+}%
