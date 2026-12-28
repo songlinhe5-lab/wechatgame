@@ -147,7 +147,15 @@ export class BeadsBootstrap extends Bootstrap {
     if (!node) return null;
     const d = node.getComponent(BeadsVfxDirector) ?? node.addComponent(BeadsVfxDirector);
     this._vfxDirector = d;
-    void d.prewarmTheme('classic');
+    const snap = this._shell?.play?.snapshot;
+    const initialTheme = resolveActiveVfxThemeId(snap?.vfxThemeId ?? this._shell?.play?.vfxThemeId);
+    this._lastVfxTheme = initialTheme;
+    if (snap) {
+      this._lastReduceMotion = snap.reduceMotion;
+      d.setReduceMotion(snap.reduceMotion);
+      if (snap.beadStyle) d.setBeadStyle(snap.beadStyle);
+    }
+    void d.prewarmTheme(initialTheme);
     return d;
   }
   /**
@@ -213,7 +221,7 @@ export class BeadsBootstrap extends Bootstrap {
               resolveGameplayVfxDesignCoords(ev, snap, designH);
             }
           }
-          d.emit(ev);
+          d.emit(ev, snap?.beadStyle);
         });
       },
       onDispose(): void {

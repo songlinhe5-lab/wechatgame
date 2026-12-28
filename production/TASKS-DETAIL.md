@@ -18484,3 +18484,19 @@ tick 18.1  引 3.5  空 16.4 ms
 - **人工验收 `[R]`**：
   - 已完成：Cocos Creator 3.8.8 已自动签发 `atlas_classic_512x256.png.meta`、`cat_paw_64.png.meta`、`vfx-glaze-sheen.effect.meta`；
   - 待视觉实测：VfxLab 浅底显色、0.25x 慢放质感、A/B 对照、12 次/s 高频稳帧（DC ≤ 3）与三剧本 / 4 珠面 / CatPaw 开关。
+
+## WXG-T-1461
+
+- **状态**：🔄 待人工验收 `[R]`（2026-12-28 · GPU 光效 M4 收尾：烫熨三拍、主局冷启珠面与樱花 8 格 · `beads-vfx-m4-wiring-and-sakura-atlas`）
+- **Base Commit**：`7bdae3d42`（`WXG-T-1460` 午后工坊黄金样板提交）
+- **交付范围**：
+  1. **`iron-finale` stage 1/2/3 分拍与 8 格通用映射**：`games/beads/cocos/assets/scripts/vfx/vfx-pool-runner.ts`（306L ≤ 320L）按 `stage=1`（釉面烘烤预热+细汽）/ `stage=2`（白热波+双羽柔汽）/ `stage=3`（装裱金框光晕+温润星屑）精细分拍，并保留 `stage=0` 给 VfxLab 预览；stage 1/3 跳过 `iron-steam` 粒子爆发以匹配节律；`setBeadStyle` 归一化 `-holeless` 后缀；8 格预设映射 `presetSlotFor8Atlas` 泛化支持双主题；`vfx-theme-loader.ts`（275L ≤ 280L）同步收紧空行并保留 `matCatPaw` 与程序化噪声兜底。
+  2. **主局冷启与珠面联动接线**：`games/beads/cocos/assets/scripts/BeadsBootstrap.ts` 冷启动读取玩家已存档 `vfxThemeId`（替代硬编码 `'classic'`）预热对应主题分包，初始化同步 `reduceMotion` 与 `beadStyle`，并在 `vfx:emit` 消费口透传 `d.emit(ev, snap?.beadStyle)`。
+  3. **`window-sakura` 8 格预乘合图升级**：新增零随机确定性生成脚本 `tools/scripts/gen-vfx-sakura-atlas8.py`，生成 512×256 8 格预乘量化合图 `games/beads/cocos/assets/bundles/vfx-sakura/atlas_sakura_512x256.png`（**6,631 B**，暖纸底 `primarySprite`/`secondarySprite` ΔE = 66.3 / 66.1，`vfx-sakura` 总包约 **35.2 KB ≤ 50 KB**）；同步 `bundles/vfx-sakura/theme-manifest.json`、`games/beads/src/config/vfx-theme-manifest.ts` 及 Cocos 镜像 `games/beads/cocos/assets/scripts/game/config/vfx-theme-manifest.ts`（严守 L1 不手造 `.meta`）。
+- **自动化验证**：
+  - 新增 `games/beads/tests/vfx-m4-wiring-and-sakura-atlas.test.ts`（3/3），全部 10 套 GPU VFX 单测 **61/61 全绿**；
+  - `pnpm run typecheck`、`pnpm run check:es5spread`、`pnpm run framework:sync:check`、`pnpm run check:tasks` 全绿；
+  - 三模块行数全部守线：`vfx-director.ts` 248L ≤ 260L、`vfx-theme-loader.ts` 275L ≤ 280L、`vfx-pool-runner.ts` 306L ≤ 320L。
+- **人工验收 `[R]`**：
+  - 待打开 Cocos Creator 3.8.8 一次自动签发 `games/beads/cocos/assets/bundles/vfx-sakura/atlas_sakura_512x256.png.meta`（L1）；
+  - 待实机/VfxLab 核验 `window-sakura` 8 格预乘显色、主局冷启直接加载已存主题、以及通关烫熨 3 拍分阶段衔接效果。

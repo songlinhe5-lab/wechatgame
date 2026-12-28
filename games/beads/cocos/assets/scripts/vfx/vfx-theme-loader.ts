@@ -15,7 +15,7 @@ import {
 } from '../game/config/vfx-theme-manifest';
 
 type AnyObj = Record<string, any>;
-export type VfxSlotMatKind = 'ring' | 'ringFrost' | 'rim' | 'rimFrost' | 'sheen' | 'particle';
+export type VfxSlotMatKind = 'ring' | 'ringFrost' | 'rim' | 'rimFrost' | 'sheen' | 'particle' | 'catPaw';
 export type VfxSpriteSlotKey = VfxAtlas8Slot | 'catPaw' | 'white';
 
 export interface VfxThemeRuntimeAssets {
@@ -26,16 +26,13 @@ export interface VfxThemeRuntimeAssets {
   whiteFrame: SpriteFrame; ringFrame: SpriteFrame; rectFrame: SpriteFrame;
   presets: Partial<Record<VfxParticlePresetKey, ParticleAsset>>;
   matDissolve: Material | null; matRingFrost: Material | null; matLite: Material | null;
-  matParticle: Material | null; matRimFlow: Material | null; matRimFrost: Material | null;
+  matParticle: Material | null; matCatPaw: Material | null; matRimFlow: Material | null; matRimFrost: Material | null;
   matGlazeSheen: Material | null;
 }
 
 const COMMON_EFFECTS: readonly { key: 'dissolve' | 'lite' | 'particle' | 'rim' | 'sheen'; path: string }[] = [
-  { key: 'dissolve', path: 'effects/vfx-ring-dissolve' },
-  { key: 'lite', path: 'effects/vfx-ring-lite' },
-  { key: 'particle', path: 'effects/vfx-particle-add' },
-  { key: 'rim', path: 'effects/vfx-rim-flow' },
-  { key: 'sheen', path: 'effects/vfx-glaze-sheen' },
+  { key: 'dissolve', path: 'effects/vfx-ring-dissolve' }, { key: 'lite', path: 'effects/vfx-ring-lite' },
+  { key: 'particle', path: 'effects/vfx-particle-add' }, { key: 'rim', path: 'effects/vfx-rim-flow' }, { key: 'sheen', path: 'effects/vfx-glaze-sheen' },
 ];
 
 function makeFrame(size: number, fillFn: (x: number, y: number, h: number) => number): SpriteFrame {
@@ -118,7 +115,7 @@ export class VfxThemeLoader {
       this._assets = {
         manifest: getDefaultVfxThemeManifest(themeId), quadrants: quads, slots: map4To8Slots(quads),
         catPawFrame: null, whiteFrame: this._whiteFrame, ringFrame: this._ringFrame, rectFrame: this._rectFrame,
-        presets: {}, matDissolve: null, matRingFrost: null, matLite: null, matParticle: null, matRimFlow: null, matRimFrost: null, matGlazeSheen: null,
+        presets: {}, matDissolve: null, matRingFrost: null, matLite: null, matParticle: null, matCatPaw: null, matRimFlow: null, matRimFrost: null, matGlazeSheen: null,
       };
     }
     return this._assets;
@@ -130,16 +127,15 @@ export class VfxThemeLoader {
     if (matKind === 'ringFrost') return useLite ? a.matLite : (a.matRingFrost ?? a.matDissolve);
     if (matKind === 'rim') return a.matRimFlow;
     if (matKind === 'rimFrost') return a.matRimFrost ?? a.matRimFlow;
+    if (matKind === 'catPaw') return a.matCatPaw ?? a.matParticle;
     return matKind === 'sheen' ? (a.matGlazeSheen ?? a.matParticle) : a.matParticle;
   }
-
   frameForMatKind(matKind: VfxSlotMatKind): SpriteFrame {
     const a = this.ensureAssets();
     if (matKind === 'ring' || matKind === 'ringFrost') return a.ringFrame;
     if (matKind === 'rim' || matKind === 'rimFrost') return a.rectFrame;
-    return matKind === 'sheen' ? a.whiteFrame : a.slots.softGlow;
+    return matKind === 'catPaw' ? (a.catPawFrame ?? a.slots.softGlow) : (matKind === 'sheen' ? a.whiteFrame : a.slots.softGlow);
   }
-
   frameForSlot(slot?: VfxSpriteSlotKey): SpriteFrame {
     const a = this.ensureAssets();
     if (!slot) return a.slots.softGlow;
@@ -147,7 +143,6 @@ export class VfxThemeLoader {
     if (slot === 'catPaw') return a.catPawFrame ?? a.slots.softGlow;
     return a.slots[slot] ?? a.slots.softGlow;
   }
-
   loadTheme(themeId: VfxThemeId, onDone: (assets: VfxThemeRuntimeAssets) => void): void {
     const assets = this.ensureAssets(themeId);
     assets.manifest = getDefaultVfxThemeManifest(themeId); assets.presets = {}; assets.catPawFrame = null;
@@ -171,7 +166,7 @@ export class VfxThemeLoader {
     this._mountQuad('PW_Dissolve', a.matDissolve, 0); this._mountQuad('PW_RingFrost', a.matRingFrost, 2);
     this._mountQuad('PW_Lite', a.matLite, 4); this._mountQuad('PW_Particle', a.matParticle, 6);
     this._mountQuad('PW_RimFlow', a.matRimFlow, 8); this._mountQuad('PW_RimFrost', a.matRimFrost, 10);
-    this._mountQuad('PW_Sheen', a.matGlazeSheen, 12);
+    this._mountQuad('PW_Sheen', a.matGlazeSheen, 12); this._mountQuad('PW_CatPaw', a.matCatPaw, 14);
     this._prewarmRoot.active = true; scheduleHide(this._prewarmRoot);
   }
 
@@ -193,7 +188,10 @@ export class VfxThemeLoader {
       if (err || !bundle) { done(); return; }
       let pending = COMMON_EFFECTS.length + 1;
       const tick = (): void => { if (--pending <= 0) { this._effectsLoaded = true; done(); } };
-      bundle.load('textures/noise_perlin_128', Texture2D, (nErr: unknown, tex: Texture2D) => { if (!nErr && tex) this._noiseTex = tex; tick(); });
+      bundle.load('textures/noise_perlin_128', ImageAsset, (nErr: unknown, img: ImageAsset) => {
+        if (!nErr && img) { const t = new Texture2D(); t.image = img; this._noiseTex = t; tick(); return; }
+        bundle.load('textures/noise_perlin_128', Texture2D, (tErr: unknown, tex: Texture2D) => { if (!tErr && tex) this._noiseTex = tex; tick(); });
+      });
       for (let i = 0; i < COMMON_EFFECTS.length; i++) {
         const def = COMMON_EFFECTS[i];
         bundle.load(def.path, EffectAsset, (eErr: unknown, eff: EffectAsset) => { if (!eErr && eff) this._effects[def.key] = eff; tick(); });
@@ -229,7 +227,11 @@ export class VfxThemeLoader {
       } else { load4(); }
       if (pPaw) {
         bundle.load(pPaw, ImageAsset, (pe: unknown, pImg: ImageAsset) => {
-          if (!pe && pImg) { const t = new Texture2D(); t.image = pImg; const sf = new SpriteFrame(); sf.texture = t; assets.catPawFrame = sf; }
+          if (!pe && pImg) {
+            const t = new Texture2D(); t.image = pImg; const sf = new SpriteFrame(); sf.texture = t; assets.catPawFrame = sf;
+            const eff = this._effects['particle'];
+            if (eff) { const pm = new Material(); pm.initialize({ effectAsset: eff }); pm.setProperty('mainTexture', t); pm.setProperty('tintColor', Color.WHITE); assets.matCatPaw = pm; this._applyLegacyFlagToMaterials(assets); }
+          }
           tick();
         });
       }
@@ -251,8 +253,8 @@ export class VfxThemeLoader {
     };
     assets.matDissolve = mk('dissolve', mainTex, true); assets.matRingFrost = mk('dissolve', mainTex, true);
     assets.matLite = mk('lite', null, false); assets.matParticle = mk('particle', mainTex, false);
-    assets.matRimFlow = mk('rim', null, true); assets.matRimFrost = mk('rim', null, true);
-    assets.matGlazeSheen = mk('sheen', null, true);
+    const pawTex = (assets.catPawFrame?.texture as Texture2D | null) ?? null; if (pawTex) assets.matCatPaw = mk('particle', pawTex, false);
+    assets.matRimFlow = mk('rim', null, true); assets.matRimFrost = mk('rim', null, true); assets.matGlazeSheen = mk('sheen', null, true);
     if (assets.matDissolve) { this._v4.set(-1, rp.ringWidth, rp.softness, rp.dissolveStrength); assets.matDissolve.setProperty('ringParams', this._v4); }
     if (assets.matRingFrost) { this._v4.set(-1, rp.ringWidth, rp.softness, 0.62); assets.matRingFrost.setProperty('ringParams', this._v4); }
     if (assets.matRimFlow) { this._v4.set(0, rim.bandWidth, rim.flowSpeed, 0.92); assets.matRimFlow.setProperty('flowParams', this._v4); assets.matRimFlow.setProperty('secondaryColor', Color.WHITE); }
@@ -264,12 +266,10 @@ export class VfxThemeLoader {
   private _applyLegacyFlagToMaterials(assets: VfxThemeRuntimeAssets): void {
     const leg = this._legacyAdditiveMode ? 1.0 : 0.0, rp = assets.manifest.ringProfile;
     const setV = (m: Material | null, p: string, x: number, y: number, z: number, w: number): void => { if (m) { this._v4.set(x, y, z, w); m.setProperty(p, this._v4); } };
-    setV(assets.matParticle, 'glowParams', 1.08, 0.36, 0.04, leg);
-    setV(assets.matDissolve, 'styleParams', 0.0, 0.42, 0.18, leg);
-    setV(assets.matRingFrost, 'styleParams', 1.0, 0.48, 0.16, leg);
+    setV(assets.matParticle, 'glowParams', 1.08, 0.36, 0.04, leg); setV(assets.matCatPaw, 'glowParams', 1.04, 0.24, 0.02, leg);
+    setV(assets.matDissolve, 'styleParams', 0.0, 0.42, 0.18, leg); setV(assets.matRingFrost, 'styleParams', 1.0, 0.48, 0.16, leg);
     setV(assets.matLite, 'ringParams', -1, rp.ringWidth, rp.softness, leg);
-    setV(assets.matRimFlow, 'styleParams', 0.0, 0.08, 0.35, leg);
-    setV(assets.matRimFrost, 'styleParams', 1.0, 0.08, 0.42, leg);
+    setV(assets.matRimFlow, 'styleParams', 0.0, 0.08, 0.35, leg); setV(assets.matRimFrost, 'styleParams', 1.0, 0.08, 0.42, leg);
     setV(assets.matGlazeSheen, 'sheenParams', -1.0, 0.24, 0.72, leg);
   }
 }

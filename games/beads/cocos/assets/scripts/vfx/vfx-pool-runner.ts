@@ -34,8 +34,8 @@ function evalEasing(kind: PowerupEasingKind, p: number): number {
 export function presetKeyForEvent(kind: VfxEmitEvent['kind']): VfxParticlePresetKey | null {
   return kind === 'impact' ? 'impact' : kind === 'flight-start' ? 'flight-trail' : kind === 'combo' ? 'combo-burst' : kind === 'color-wave' ? 'color-wave' : kind === 'iron-finale' ? 'iron-steam' : kind === 'victory-finale' ? 'victory-finale' : null;
 }
-function presetSlotForClassic(key: VfxParticlePresetKey): VfxAtlas8Slot {
-  return key === 'iron-steam' ? 'steamPuff' : key === 'victory-finale' ? 'foilRibbon' : key === 'flight-trail' ? 'secondarySprite' : (key === 'combo-burst' || key === 'color-wave' ? 'sparkle' : 'primarySprite');
+function presetSlotFor8Atlas(key: VfxParticlePresetKey, themeId: string): VfxAtlas8Slot {
+  return key === 'iron-steam' ? 'steamPuff' : key === 'victory-finale' ? (themeId === 'window-sakura' ? 'secondarySprite' : 'foilRibbon') : key === 'flight-trail' ? 'secondarySprite' : (key === 'combo-burst' || key === 'color-wave' ? 'sparkle' : 'primarySprite');
 }
 
 export class VfxPoolRunner {
@@ -54,7 +54,7 @@ export class VfxPoolRunner {
   get catPawEasterEggEnabled(): boolean { return this._catPawEnabled; }
   get beadStyle(): string { return this._beadStyle; }
   setCatPawEasterEggEnabled(enabled: boolean): void { this._catPawEnabled = enabled; }
-  setBeadStyle(style: string): void { if (style) this._beadStyle = style; }
+  setBeadStyle(style: string): void { if (style) this._beadStyle = style.endsWith('-holeless') ? style.slice(0, -9) : style; }
   get totalCapacity(): number {
     return Math.max(24, VFX_GOVERNOR_TUNING.poolCapImpact * 3) + Math.max(8, VFX_GOVERNOR_TUNING.poolCapFlight * 2) + Math.max(8, VFX_GOVERNOR_TUNING.poolCapOverlay * 8)
       + VFX_RIBBON_POOL_CAP + VFX_PARTICLE_POOL_CAPS.burst + VFX_PARTICLE_POOL_CAPS.trail + VFX_PARTICLE_POOL_CAPS.finale;
@@ -76,10 +76,7 @@ export class VfxPoolRunner {
     this._createPsPool(boardLayer, this._trailPsPool, VFX_PARTICLE_POOL_CAPS.trail, 'VfxPsTrail');
     this._createPsPool(overlayLayer, this._finalePsPool, VFX_PARTICLE_POOL_CAPS.finale, 'VfxPsFinale');
   }
-  spawnRibbonArc(
-    sx: number, sy: number, ex: number, ey: number, curveLiftPx: number, durationMs: number,
-    colorHex: string, segments: number, widthPx: number, delayMs: number, designW: number, designH: number, loader: VfxThemeLoader,
-  ): boolean {
+  spawnRibbonArc(sx: number, sy: number, ex: number, ey: number, curveLiftPx: number, durationMs: number, colorHex: string, segments: number, widthPx: number, delayMs: number, designW: number, designH: number, loader: VfxThemeLoader): boolean {
     if (this._ribbonPool.length === 0 || segments <= 0) return false;
     const sL = mapDesignToVfxLocal(sx, sy, designW, designH, this._tmpStart), eL = mapDesignToVfxLocal(ex, ey, designW, designH, this._tmpEnd);
     const dx = eL.x - sL.x, dy = eL.y - sL.y, len = Math.hypot(dx, dy) || 1;
@@ -108,16 +105,9 @@ export class VfxPoolRunner {
     const slot = this._acquireQuad(spec.kind === 'flight' ? 'flight-start' : spec.kind === 'overlay' ? 'color-wave' : 'impact');
     if (!slot) return false;
     const sL = mapDesignToVfxLocal(spec.x, spec.y, designW, designH, this._tmpStart), eL = mapDesignToVfxLocal(spec.toX, spec.toY, designW, designH, this._tmpEnd);
-    return this._activateQuad(
-      slot, sL.x, sL.y, eL.x, eL.y, spec.baseScale, spec.endScale, spec.durationMs > 0 ? spec.durationMs : 480, Math.max(0, spec.particles),
-      spec.matKind, spec.useLiteShader, spec.colorHex, loader, spec.widthPx ?? 0, spec.heightPx ?? 0, spec.delayMs ?? 0,
-      spec.curveLiftPx ?? 0, spec.slot, spec.rotStartDeg ?? 0, spec.rotSpeedDeg ?? 0, spec.flipFreq ?? 0, spec.gravityY ?? 0, spec.easing ?? 'outCubic',
-    );
+    return this._activateQuad(slot, sL.x, sL.y, eL.x, eL.y, spec.baseScale, spec.endScale, spec.durationMs > 0 ? spec.durationMs : 480, Math.max(0, spec.particles), spec.matKind, spec.useLiteShader, spec.colorHex, loader, spec.widthPx ?? 0, spec.heightPx ?? 0, spec.delayMs ?? 0, spec.curveLiftPx ?? 0, spec.slot, spec.rotStartDeg ?? 0, spec.rotSpeedDeg ?? 0, spec.flipFreq ?? 0, spec.gravityY ?? 0, spec.easing ?? 'outCubic');
   }
-  spawnEventQuad(
-    ev: VfxEmitEvent, designW: number, designH: number, requested: number, emitScale: number,
-    useLite: boolean, randFn: () => number, loader: VfxThemeLoader, reduceMotion = false,
-  ): boolean {
+  spawnEventQuad(ev: VfxEmitEvent, designW: number, designH: number, requested: number, emitScale: number, useLite: boolean, randFn: () => number, loader: VfxThemeLoader, reduceMotion = false): boolean {
     const manifest = loader.ensureAssets().manifest, count = emitScale <= 0 ? 0 : Math.max(1, Math.ceil(requested * emitScale));
     const sL = mapDesignToVfxLocal(ev.x, ev.y, designW, designH, this._tmpStart), eL = mapDesignToVfxLocal(ev.toX, ev.toY, designW, designH, this._tmpEnd);
     const bw = ev.rectW > 20 ? ev.rectW : 500, bh = ev.rectH > 20 ? ev.rectH : 500, cell = ev.cellSize > 16 ? ev.cellSize : 56, st = this._beadStyle;
@@ -151,7 +141,7 @@ export class VfxPoolRunner {
         ok = q('color-wave', 0, 150, 0, 150, 1, 1, 380, 2, 'sheen', false, '#E5A62E', bw, bh, 0, 0, 'white', 0, 0, 0, 0, 'inOutSine') || ok;
         if (!useLite) ok = q('color-wave', 0, 150, 0, 150, 1, 1, 640, 2, 'rim', false, manifest.rimProfile.tintHex, bw + 12, bh + 12, 20, 0, undefined, 0, 0, 0, 0, 'inOutSine') || ok;
       }
-      if (tier >= 4 && this._catPawEnabled && !reduceMotion) ok = q('color-wave', sL.x + 74, sL.y + 74, sL.x + 74, sL.y + 84, 0.72, 1.04, 280, 1, 'particle', false, '#FFFFFF', 58, 58, 40, 0, 'catPaw', -14, 18) || ok;
+      if (tier >= 4 && this._catPawEnabled && !reduceMotion) ok = q('color-wave', sL.x + 82, sL.y + 82, sL.x + 82, sL.y + 92, 0.72, 1.06, 300, 1, 'catPaw', false, '#FFFFFF', 64, 64, 40, 0, 'catPaw', -14, 18) || ok;
       return ok;
     }
     if (ev.kind === 'color-wave') {
@@ -159,27 +149,38 @@ export class VfxPoolRunner {
       return q('color-wave', sL.x, sL.y, sL.x, sL.y, 1, 1, 520, count, 'ring', useLite, ev.colorHex || manifest.ringProfile.tintHex, 460, 460, 80) || ok;
     }
     if (ev.kind === 'iron-finale') {
-      let ok = q('iron-finale', 0, 150, 0, 150, 1, 1, 680, 4, 'sheen', false, '#D98E34', bw, bh, 60, 0, 'white', 0, 0, 0, 0, 'inOutSine');
-      ok = q('iron-finale', 0, 150, 0, 150, 1, 1, 420, 3, 'sheen', false, '#FFF7E6', bw, bh, 760, 0, 'white', 0, 0, 0, 0, 'inOutSine') || ok;
-      if (!reduceMotion) for (let i = 0; i < Math.max(3, Math.min(8, Math.round(7 * emitScale))); i++) {
-        const px = (randFn() - 0.5) * bw * 0.8, py = 150 + (randFn() - 0.5) * bh * 0.6;
-        ok = q('impact', px, py, px + (randFn() - 0.5) * 48, py + 76 + randFn() * 48, 0.65, 1.35, 620, 2, 'particle', false, '#FFF9F0', 98, 98, 120 + i * 55, 0, 'steamPuff', randFn() * 360, (randFn() - 0.5) * 28, 0, 0, 'outQuad') || ok;
+      const stg = ev.stage, cy = sL.y || 150, cx = sL.x || 0, rimCol = manifest.rimProfile.tintHex;
+      const emitSteam = (d0: number, step: number): boolean => {
+        let hit = false;
+        if (!reduceMotion) for (let i = 0; i < Math.max(4, Math.min(9, Math.round(8 * emitScale))); i++) {
+          const px = cx + (randFn() - 0.5) * bw * 0.84, py = cy + (randFn() - 0.5) * bh * 0.58;
+          hit = q('impact', px, py, px + (randFn() - 0.5) * 56, py + 95 + randFn() * 65, 0.72, 1.48, 720, 2, 'particle', false, i % 2 === 0 ? '#DFC8A6' : '#F2E5CE', 116, 116, d0 + i * step, 0, 'steamPuff', randFn() * 360, (randFn() - 0.5) * 32, 0, 0, 'outQuad') || hit;
+        }
+        return hit;
+      };
+      if (stg === 1) { const s = q('iron-finale', cx, cy, cx, cy, 1, 1, 680, 3, 'sheen', false, rimCol, bw, bh, 40, 0, 'white', 0, 0, 0, 0, 'inOutSine'); return (!useLite && !reduceMotion && q('iron-finale', cx, cy, cx, cy, 1, 1, 640, 2, 'rim', false, rimCol, bw + 12, bh + 12, 0, 0, undefined, 0, 0, 0, 0, 'inOutSine')) || s; }
+      if (stg === 2) return emitSteam(0, 48) || q('iron-finale', cx, cy, cx, cy, 0.85, 1.05, 520, 2, 'particle', false, '#EFE0C6', bw * 0.72, bh * 0.56, 0, 0, 'softGlow', 0, 0, 0, 0, 'inOutSine');
+      if (stg === 3) {
+        let ok = q('iron-finale', cx, cy, cx, cy, 1, 1, 420, 3, 'sheen', false, '#FFF7E6', bw, bh, 0, 0, 'white', 0, 0, 0, 0, 'inOutSine');
+        if (!reduceMotion) for (let i = 0; i < 4; i++) ok = q('impact', cx + (i % 2 === 0 ? -1 : 1) * bw * 0.36, cy + (i < 2 ? 1 : -1) * bh * 0.34, cx + (i % 2 === 0 ? -1 : 1) * bw * 0.36, cy + (i < 2 ? 1 : -1) * bh * 0.34 + 14, 0.45, 1.15, 360, 1, 'particle', false, '#FFF8E6', 44, 44, i * 45, 0, 'sparkle', i * 25, 90, 0, 0, 'outCubic') || ok;
+        return ok;
       }
-      return ok;
+      const r0 = !useLite && q('iron-finale', cx, cy, cx, cy, 1.04, 1.0, 760, 3, 'rim', false, '#C87628', bw + 8, bh + 8, 0, 0, undefined, 0, 0, 0, 0, 'outCubic');
+      const s1 = q('iron-finale', cx, cy, cx, cy, 1, 1, 680, 4, 'sheen', false, rimCol, bw, bh, 50, 0, 'white', 0, 0, 0, 0, 'inOutSine'), s2 = q('iron-finale', cx, cy, cx, cy, 1, 1, 440, 3, 'sheen', false, '#FFF4DC', bw, bh, 720, 0, 'white', 0, 0, 0, 0, 'inOutSine');
+      return emitSteam(100, 52) || s2 || s1 || r0;
     }
     if (ev.kind === 'victory-finale') {
-      let ok = !reduceMotion && q('victory-finale', 0, 380, 0, 340, 1, 1.08, 1150, 2, 'particle', false, '#F5C759', 580, 420, 0, 0, 'softGlow', 0, 0, 0, 0, 'inOutSine');
-      ok = q('victory-finale', 0, 150, 0, 150, 1, 1, 620, 4, 'sheen', false, '#F5C759', bw + 16, bh + 16, 120, 0, 'white', 0, 0, 0, 0, 'inOutSine') || ok;
-      if (!reduceMotion) for (let i = 0; i < Math.max(4, Math.min(12, Math.round(12 * emitScale))); i++) {
-        const left = i % 2 === 0, sx = left ? -310 : 310, sy = -80 + randFn() * 140, isRib = i % 3 !== 0;
-        ok = q('impact', sx, sy, sx + (left ? 1 : -1) * (120 + randFn() * 210), sy + 180 + randFn() * 160, 0.7, 1.05, 980 + Math.round(randFn() * 320), 2, 'particle', false, isRib ? '#FAD161' : '#F0B642', isRib ? 48 : 34, isRib ? 48 : 34, 180 + i * 32, left ? 70 : -70, isRib ? 'foilRibbon' : 'primarySprite', randFn() * 360, (randFn() - 0.5) * 190, 3.2 + randFn() * 2.4, 210) || ok;
-      }
-      if (this._catPawEnabled && !reduceMotion) ok = q('victory-finale', 200, -45, 200, -36, 0.65, 1.05, 360, 1, 'particle', false, '#FFFFFF', 68, 68, 220, 0, 'catPaw', -12, 14) || ok;
+      let ok = !reduceMotion && q('victory-finale', 0, 360, 0, 320, 1, 1.12, 1280, 2, 'particle', false, '#E5A62E', 640, 460, 0, 0, 'softGlow', 0, 0, 0, 0, 'inOutSine');
+      if (!useLite) ok = q('victory-finale', 0, 150, 0, 150, 1.03, 1.0, 1240, 4, 'rim', false, '#D99438', bw + 20, bh + 20, 40, 0, undefined, 0, 0, 0, 0, 'inOutSine') || ok;
+      ok = q('victory-finale', 0, 150, 0, 150, 1, 1, 640, 4, 'sheen', false, '#E5A62E', bw + 16, bh + 16, 90, 0, 'white', 0, 0, 0, 0, 'inOutSine') || ok; ok = q('victory-finale', 0, 150, 0, 150, 1, 1, 520, 3, 'sheen', false, '#FFF8E4', bw + 16, bh + 16, 420, 0, 'white', 0, 0, 0, 0, 'inOutSine') || ok;
+      if (!reduceMotion) for (let i = 0; i < Math.max(6, Math.min(14, Math.round(14 * emitScale))); i++) { const left = i % 2 === 0, sx = left ? -320 : 320, sy = -40 + randFn() * 200, isRib = i % 3 !== 0; ok = q('impact', sx, sy, sx + (left ? 1 : -1) * (150 + randFn() * 230), sy + 210 + randFn() * 170, 0.78, 1.12, 1080 + Math.round(randFn() * 340), 2, 'particle', false, isRib ? '#F0B642' : '#D98E34', isRib ? 58 : 40, isRib ? 58 : 40, 140 + i * 28, left ? 85 : -85, isRib ? 'foilRibbon' : 'primarySprite', randFn() * 360, (randFn() - 0.5) * 210, 3.2 + randFn() * 2.4, 240) || ok; }
+      if (this._catPawEnabled && !reduceMotion) ok = q('victory-finale', 210, -52, 210, -40, 0.7, 1.08, 460, 1, 'catPaw', false, '#FFFFFF', 74, 74, 240, 0, 'catPaw', -12, 14) || ok;
       return ok;
     }
     return q(ev.kind, sL.x, sL.y, sL.x, sL.y, 0.7, 1.15, 240, count, 'particle', useLite, ev.colorHex || manifest.ringProfile.tintHex, 56, 56, 0, 0, 'softGlow');
   }
   spawnParticleBurst(ev: VfxEmitEvent, designW: number, designH: number, emitScale: number, shortBurst: boolean, loader: VfxThemeLoader): boolean {
+    if (ev.kind === 'iron-finale' && (ev.stage === 1 || ev.stage === 3)) return false;
     const k = presetKeyForEvent(ev.kind);
     return k ? this.spawnParticlePreset(k, ev.x, ev.y, ev.colorHex, emitScale, designW, designH, shortBurst, loader) : false;
   }
@@ -193,7 +194,7 @@ export class VfxPoolRunner {
     const ps = slot.ps, pa = assets.presets[presetKey];
     if (pa && presetKey !== 'victory-finale') { ps.custom = false; ps.file = pa; }
     else { ps.custom = true; this._configureProceduralPs(ps, presetKey, assets.manifest.finaleTemplate, count, shortBurst, colorHex || assets.manifest.ringProfile.tintHex); }
-    ps.spriteFrame = loader.frameForSlot(assets.manifest.themeId === 'classic' ? presetSlotForClassic(presetKey) : spec.quadrant);
+    ps.spriteFrame = loader.frameForSlot(assets.manifest.atlas8Path ? presetSlotFor8Atlas(presetKey, assets.manifest.themeId) : spec.quadrant);
     if (assets.matParticle && ps.customMaterial !== assets.matParticle) ps.customMaterial = assets.matParticle;
     ps.totalParticles = count; ps.emissionRate = Math.max(4, count * 2.2);
     const isRain = presetKey === 'victory-finale' && (assets.manifest.finaleTemplate === 'ambient-rain' || assets.manifest.themeId === 'classic');

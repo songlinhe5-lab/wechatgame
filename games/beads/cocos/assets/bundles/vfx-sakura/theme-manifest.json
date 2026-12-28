@@ -3,6 +3,7 @@
   "themeId": "window-sakura",
   "bundleName": "vfx-sakura",
   "atlasPath": "atlas_256",
+  "atlas8Path": "atlas_sakura_512x256",
   "finaleTemplate": "ambient-rain",
   "ringProfile": {
     "tintHex": "#FF9EB8",

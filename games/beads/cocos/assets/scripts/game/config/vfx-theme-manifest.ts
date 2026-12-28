@@ -142,6 +142,7 @@ export const DEFAULT_SAKURA_MANIFEST: VfxThemeManifest = Object.freeze({
   themeId: 'window-sakura',
   bundleName: 'vfx-sakura',
   atlasPath: 'atlas_256',
+  atlas8Path: 'atlas_sakura_512x256',
   finaleTemplate: 'ambient-rain',
   ringProfile: Object.freeze({
     tintHex: '#FF9EB8',
