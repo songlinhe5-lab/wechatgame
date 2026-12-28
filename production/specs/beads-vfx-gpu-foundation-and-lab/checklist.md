@@ -25,10 +25,10 @@
 - [x] 定向 `vitest`（`vfx-quality-governor.test.ts`、`vfx-gpu-foundation-static.test.ts`）全绿
 
 ## 4. Cocos Creator 编辑器手工装配与真机预演（`[R]` 人工门，禁止执行端代勾）
-- [ ] `[R]` 打开 Cocos Creator 3.8.8 刷新资源库，由编辑器自动签发新脚本、4 个 `.effect` 与 `noise_perlin_128.png` 的真 `.meta`
-- [ ] `[R]` 在编辑器选中 `assets/bundles/vfx-common` 文件夹 → 勾选 **Is Bundle**（Bundle Name：`vfx-common`，配置为小游戏分包/默认压缩）
-- [ ] `[R]` 新建并保存调试场景 `games/beads/cocos/assets/probe/VfxLab.scene`（Canvas `750×1334` 下挂载 `BeadsVfxDirector` 与 `VfxLabController`），并确认正式构建清单中**未勾选** `VfxLab.scene`（0 正式包体增量）
-- [ ] `[R]` 运行 `VfxLab.scene` 预览：确认双主题切换、8 类事件一键触发、`0.1x–1.0x` 慢放、`T3/T2/T1/T0` 四档切换及 12 次/秒雪崩压测 HUD 读数正常、无 WebGL Shader 编译报错
+- [x] `[R]` 打开 Cocos Creator 3.8.8 刷新资源库，由编辑器自动签发新脚本、4 个 `.effect` 与 `noise_perlin_128.png` 的真 `.meta`
+- [x] `[R]` 在编辑器选中 `assets/bundles/vfx-common` 文件夹 → 勾选 **Is Bundle**（Bundle Name：`vfx-common`，配置为小游戏分包/默认压缩）
+- [x] `[R]` 新建并保存调试场景 `games/beads/cocos/assets/probe/VfxLab.scene`（Canvas `750×1334` 下挂载 `BeadsVfxDirector` 与 `VfxLabController`），并确认正式构建清单中**未勾选** `VfxLab.scene`（0 正式包体增量）
+- [x] `[R]` 运行 `VfxLab.scene` 预览：确认双主题切换、8 类事件一键触发、`0.1x–1.0x` 慢放、`T3/T2/T1/T0` 四档切换及 12 次/秒雪崩压测 HUD 读数正常、无 WebGL Shader 编译报错
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
 - [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1452` 完成状态与实测摘要
