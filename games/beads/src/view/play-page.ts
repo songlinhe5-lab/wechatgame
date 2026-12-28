@@ -25,7 +25,7 @@ import { DIALOG_CONTENT_TEXTURES } from '../config/tuning/dialog.js';
 import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
 import { DEFAULT_VFX_THEME, vfxThemeById } from '../config/vfx-themes.js';
 import { skinById } from '../config/skins/registry.js';
-import { drawTableMatSurface } from './wood-controls.js';
+import { drawTableMatSurface } from './table-mat-surface.js';
 import type { BeadsSnapshot } from '../game/state.js';
 import { comboPseudoShake } from '../systems/combo-vfx.js';
 import { drawInRunGuideBubble } from './locate-vfx.js';

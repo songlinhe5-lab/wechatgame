@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4643,
       "lines": 150,
-      "sha256": "40d73e86ad1cd43ffb684aadff738f275cd6307638ee553a9d0c73c79cff1a57",
+      "sha256": "47da334c28c4b4879a5b5bf908dd81e428228e15eb8fa2ddcad2a8cdc7a33958",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 715806 18522 normal",
+          "summary": "1 production/TASKS-DETAIL.md 716533 18542 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "5a77bf34527a4b1bbc7c5fb6f8f08a554cbc2a45009cae4f5c80605a89246857",
+      "sha256": "89a79224bbf7c30d9b7fce0b90f0d89e02af3bdbf89ee474fd02a5a3f19df74d",
       "tier": "normal",
       "sections": [
         {
@@ -849,12 +849,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 733 行 / 229214 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 734 行 / 229509 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+734 · §待排（backlog，无号，立项时领取…=704+31",
+          "summary": "§WXG 任务台账（SSOT）=1+735 · §待排（backlog，无号，立项时领取…=705+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 18522 行 / 715806 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 18542 行 / 716533 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18523 · §WXG-T-1451=18328+16 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18543 · §WXG-T-1452=18344+12 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -85984,17 +85984,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 715806,
-      "lines": 18522,
-      "sha256": "c5f4c5a2152c52fb5fe1da48a546b34a893566cb12cc64858cdb9ce3f3680ac3",
+      "tokens": 716533,
+      "lines": 18542,
+      "sha256": "3ff91fc10d8679acb6ec41de946666ad9f0d105532a8a295815017b2578252f9",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18523,
-          "tokens": 715789,
+          "endLine": 18543,
+          "tokens": 716517,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -108895,22 +108895,38 @@
             "GPU",
             "LUT"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1463",
+          "level": 2,
+          "startLine": 18524,
+          "endLine": 18543,
+          "tokens": 724,
+          "summary": "状态：✅ 完成（2026-12-28 · beads-table-mat-phase1-closeout · 轻量单域 ",
+          "keywords": [
+            "WXG",
+            "beads",
+            "table",
+            "mat",
+            "phase1",
+            "closeout"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 229214,
-      "lines": 733,
-      "sha256": "ac20467b1882f8ba8e5fd0898dbee0c83a36797b4179c50f0f81388dc10c0d93",
+      "tokens": 229509,
+      "lines": 734,
+      "sha256": "2f6ef8451d0c399820e8cb66dea972263c9c1b2114ae99ed39c92ac9c276a530",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 734,
-          "tokens": 229206,
+          "endLine": 735,
+          "tokens": 229500,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -108923,8 +108939,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 704,
-          "endLine": 734,
+          "startLine": 705,
+          "endLine": 735,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -190523,6 +190539,548 @@
             "tests",
             "level",
             "flow"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-table-mat-phase1-closeout/checklist.md",
+      "tokens": 1154,
+      "lines": 31,
+      "sha256": "ab294af331dae296d60a930cb98839c383949d886da1285887260bb2de8a614e",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Acceptance Checklist: beads-table-mat-phase1-closeout (`WXG-T-1463`)",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 32,
+          "tokens": 1136,
+          "summary": "",
+          "keywords": [
+            "WXG-T-1463",
+            "Acceptance",
+            "Checklist",
+            "beads",
+            "table",
+            "mat"
+          ]
+        },
+        {
+          "anchor": "§1 功能与验收场景（对应 `spec.md §6`）",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 9,
+          "tokens": 317,
+          "summary": "[x] S1 局内真路径闭合：drawPlayPage 渲染 cool-violet / sakura-linen / ",
+          "keywords": [
+            "spec.md §6",
+            "§6",
+            "spec",
+            "drawPlayPage",
+            "cool",
+            "violet"
+          ]
+        },
+        {
+          "anchor": "§2 红线与架构门禁",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 16,
+          "tokens": 273,
+          "summary": "[x] 零业务玩法/数值变动：未触碰 gameplay-scoring.ts、state-machine-builder",
+          "keywords": [
+            "gameplay",
+            "scoring",
+            "state",
+            "machine",
+            "builder",
+            "红线与架构门"
+          ]
+        },
+        {
+          "anchor": "§3 自动化命令门禁（执行端实跑并贴结果）",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 24,
+          "tokens": 300,
+          "summary": "[x] pnpm run typecheck — PASS（3/3 workspace projects）",
+          "keywords": [
+            "pnpm",
+            "run",
+            "typecheck",
+            "PASS",
+            "workspace",
+            "projects"
+          ]
+        },
+        {
+          "anchor": "§4 人工验收 `[R]`（仅需在实机/微信开发者工具快速目检）",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 28,
+          "tokens": 127,
+          "summary": "[ ] [R] 装扮馆「台面垫」页签中，4 款一期垫预览样本无裁切异常、无位图底板错位，且视觉语言与进入对局后的桌面质感",
+          "keywords": [
+            "[R]",
+            "人工验收",
+            "仅需在实机",
+            "微信开发者工",
+            "具快速目检"
+          ]
+        },
+        {
+          "anchor": "§5 交接回填",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 32,
+          "tokens": 44,
+          "summary": "[x] tasks.md 任务项全部勾选 [x]。",
+          "keywords": [
+            "tasks",
+            "交接回填"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-table-mat-phase1-closeout/spec.md",
+      "tokens": 4213,
+      "lines": 154,
+      "sha256": "129ccdba6477b4814871a265a188c240b42b70693d60cdeddd46fd01194e6f10",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Feature Spec: beads-table-mat-phase1-closeout",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 155,
+          "tokens": 4201,
+          "summary": "Feature: beads-table-mat-phase1-closeout",
+          "keywords": [
+            "Feature",
+            "Spec",
+            "beads",
+            "table",
+            "mat",
+            "phase1"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 27,
+          "tokens": 473,
+          "summary": "在 WXG-T-1453 复盘审计中发现两处直接影响一期 4 款台面垫（warm-paper / cool-violet",
+          "keywords": [
+            "Why",
+            "WXG",
+            "warm",
+            "paper",
+            "cool",
+            "violet"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 28,
+          "endLine": 50,
+          "tokens": 1019,
+          "summary": "",
+          "keywords": [
+            "What",
+            "Changes"
+          ]
+        },
+        {
+          "anchor": "§2.1 修复 P0：打通局内 `drawTableMatSurface` 唯一实现源",
+          "level": 3,
+          "startLine": 30,
+          "endLine": 33,
+          "tokens": 147,
+          "summary": "删除重复旧体：在 games/beads/src/view/wood-controls.ts 中删除 L753–934 ",
+          "keywords": [
+            "drawTableMatSurface",
+            "games",
+            "beads",
+            "src",
+            "view",
+            "wood"
+          ]
+        },
+        {
+          "anchor": "§2.2 修复 P1：抽离零 `clip` 同源预览原语，统一三面视觉语言",
+          "level": 3,
+          "startLine": 34,
+          "endLine": 44,
+          "tokens": 647,
+          "summary": "在 games/beads/src/view/table-mat-surface.ts 中新增导出纯矢量样本绘制函数 d",
+          "keywords": [
+            "clip",
+            "games",
+            "beads",
+            "src",
+            "view",
+            "table"
+          ]
+        },
+        {
+          "anchor": "§2.3 Cocos 镜像同步与端到端闭环测试",
+          "level": 3,
+          "startLine": 45,
+          "endLine": 50,
+          "tokens": 163,
+          "summary": "执行 pnpm run framework:sync 将 games/beads/src/view/{table-mat",
+          "keywords": [
+            "Cocos",
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "games"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 51,
+          "endLine": 79,
+          "tokens": 574,
+          "summary": "1. 导出签名契约：",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 80,
+          "endLine": 112,
+          "tokens": 589,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许修改的业务与测试文件",
+          "level": 3,
+          "startLine": 82,
+          "endLine": 88,
+          "tokens": 201,
+          "summary": "games/beads/src/view/table-mat-surface.ts（新增 drawTableMatPre",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "table",
+            "mat"
+          ]
+        },
+        {
+          "anchor": "§允许新增的测试文件",
+          "level": 3,
+          "startLine": 89,
+          "endLine": 91,
+          "tokens": 39,
+          "summary": "games/beads/tests/table-mat-phase1-closeout.test.ts（≤ 400L，覆",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "table",
+            "mat",
+            "phase1"
+          ]
+        },
+        {
+          "anchor": "§允许同步的 Cocos 镜像文件（仅由 `pnpm run framework:sync` 自动生成，⛔ 禁手改）",
+          "level": 3,
+          "startLine": 92,
+          "endLine": 97,
+          "tokens": 67,
+          "summary": "games/beads/cocos/assets/scripts/game/view/table-mat-surface",
+          "keywords": [
+            "pnpm run framework:sync",
+            "Cocos",
+            "pnpm",
+            "run",
+            "framework",
+            "sync"
+          ]
+        },
+        {
+          "anchor": "§允许回填的流程文档",
+          "level": 3,
+          "startLine": 98,
+          "endLine": 102,
+          "tokens": 64,
+          "summary": "production/specs/beads-table-mat-phase1-closeout/tasks.md",
+          "keywords": [
+            "production",
+            "specs",
+            "beads",
+            "table",
+            "mat",
+            "phase1"
+          ]
+        },
+        {
+          "anchor": "§⛔ 工作树存量无关脏文件 — 严格只读隔离（K-045 / K-243）",
+          "level": 3,
+          "startLine": 103,
+          "endLine": 112,
+          "tokens": 128,
+          "summary": "以下文件在规划时已存在于本地工作树脏区，与本任务完全无关，执行端 严禁修改、严禁 git add 暂存、严禁 git c",
+          "keywords": [
+            "git",
+            "add",
+            "工作树存量无",
+            "关脏文件",
+            "严格只读隔离"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope",
+          "level": 2,
+          "startLine": 113,
+          "endLine": 122,
+          "tokens": 208,
+          "summary": "不扩充台面垫池：不把二期预留 3 款（walnut-light / winter-fleece / gingham-li",
+          "keywords": [
+            "Out",
+            "Scope",
+            "walnut",
+            "light",
+            "winter",
+            "fleece"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 123,
+          "endLine": 155,
+          "tokens": 918,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§S1 · 正常主路径：对局真路径（`drawPlayPage`）渲染一期三款付费垫外缘装饰",
+          "level": 3,
+          "startLine": 125,
+          "endLine": 131,
+          "tokens": 172,
+          "summary": "WHEN 通过 drawPlayPage（而非直接调 drawTableMatSurface）分别以 skinId = ",
+          "keywords": [
+            "drawPlayPage",
+            "WHEN",
+            "drawTableMatSurface",
+            "skinId",
+            "正常主路径",
+            "对局真路径"
+          ]
+        },
+        {
+          "anchor": "§S2 · 正常主路径：装扮馆预览卡与局内/海报三面同源",
+          "level": 3,
+          "startLine": 132,
+          "endLine": 140,
+          "tokens": 251,
+          "summary": "WHEN 通过 drawTableMatTrayRaw 绘制一期 4 款台面垫预览样本（含 geo.scale = 1 ",
+          "keywords": [
+            "WHEN",
+            "drawTableMatTrayRaw",
+            "geo",
+            "scale",
+            "正常主路径",
+            "装扮馆预览卡"
+          ]
+        },
+        {
+          "anchor": "§S3 · 正常主路径：双端海报画芯与印章保持完好",
+          "level": 3,
+          "startLine": 141,
+          "endLine": 144,
+          "tokens": 117,
+          "summary": "WHEN 对一期 4 款分别运行 buildPosterRenderModel（5:4 分享卡）与 drawPoster",
+          "keywords": [
+            "WHEN",
+            "buildPosterRenderModel",
+            "drawPoster",
+            "正常主路径",
+            "双端海报画芯",
+            "与印章保持完"
+          ]
+        },
+        {
+          "anchor": "§S4 · 边界/空态：未知 `skinId` 回落与零尺寸安全保护",
+          "level": 3,
+          "startLine": 145,
+          "endLine": 148,
+          "tokens": 103,
+          "summary": "WHEN drawPlayPage 传入未知/越界 skinId（如 'non-existent-mat'），或 dra",
+          "keywords": [
+            "skinId",
+            "WHEN",
+            "drawPlayPage",
+            "non",
+            "existent",
+            "mat"
+          ]
+        },
+        {
+          "anchor": "§S5 · 异常/不变量：S6 零嵌套裁切与工程红线",
+          "level": 3,
+          "startLine": 149,
+          "endLine": 155,
+          "tokens": 156,
+          "summary": "WHEN 对 allKnownSkins() 全量 7 款调用 drawTableMatTrayRaw，并执行仓库门禁脚",
+          "keywords": [
+            "WHEN",
+            "allKnownSkins",
+            "drawTableMatTrayRaw",
+            "异常",
+            "不变量",
+            "零嵌套裁切与"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-table-mat-phase1-closeout/tasks.md",
+      "tokens": 2045,
+      "lines": 95,
+      "sha256": "c98d80cdecb26f66c5585c7d664f3797194362d9998a11cb2a4f45a554d2a3d8",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Execution Tasks: beads-table-mat-phase1-closeout (`WXG-T-1463`)",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 96,
+          "tokens": 2028,
+          "summary": "",
+          "keywords": [
+            "WXG-T-1463",
+            "Execution",
+            "Tasks",
+            "beads",
+            "table",
+            "mat"
+          ]
+        },
+        {
+          "anchor": "§可直接复制给执行端（`wxgame-handoff-exec`）的启动指令",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 18,
+          "tokens": 263,
+          "summary": "",
+          "keywords": [
+            "wxgame-handoff-exec",
+            "wxgame",
+            "handoff",
+            "exec",
+            "可直接复制给",
+            "执行端"
+          ]
+        },
+        {
+          "anchor": "§原子任务拆解",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 92,
+          "tokens": 1698,
+          "summary": "",
+          "keywords": [
+            "原子任务拆解"
+          ]
+        },
+        {
+          "anchor": "§Task 1 · 修复 P0：清除 `wood-controls.ts` 旧实现并直连 `play-page.ts`",
+          "level": 3,
+          "startLine": 21,
+          "endLine": 33,
+          "tokens": 229,
+          "summary": "状态: [x]",
+          "keywords": [
+            "wood-controls.ts",
+            "play-page.ts",
+            "Task",
+            "wood",
+            "controls",
+            "play"
+          ]
+        },
+        {
+          "anchor": "§Task 2 · 修复 P1：在 `table-mat-surface.ts` 抽取零 `clip` 同源预览原语并接入 `theme-cards.ts`",
+          "level": 3,
+          "startLine": 34,
+          "endLine": 56,
+          "tokens": 655,
+          "summary": "状态: [x]",
+          "keywords": [
+            "table-mat-surface.ts",
+            "clip",
+            "theme-cards.ts",
+            "Task",
+            "table",
+            "mat"
+          ]
+        },
+        {
+          "anchor": "§Task 3 · Cocos 镜像同步与新增端到端闭环单测",
+          "level": 3,
+          "startLine": 57,
+          "endLine": 74,
+          "tokens": 483,
+          "summary": "状态: [x]",
+          "keywords": [
+            "Task",
+            "Cocos",
+            "镜像同步与新",
+            "增端到端闭环",
+            "单测"
+          ]
+        },
+        {
+          "anchor": "§Task 4 · 全套门禁校验与收口回填",
+          "level": 3,
+          "startLine": 75,
+          "endLine": 92,
+          "tokens": 241,
+          "summary": "状态: [x]",
+          "keywords": [
+            "Task",
+            "全套门禁校验",
+            "与收口回填"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 93,
+          "endLine": 96,
+          "tokens": 33,
+          "summary": "初始为空；若盲审（wxgame-handoff-review）发现 P0/P1 缺陷，按 T-Fix-01 顺序追加。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
           ]
         }
       ]

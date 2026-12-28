@@ -22,11 +22,11 @@ import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from '..
 import { withAlpha } from '../palette';
 import type { SettingsBox } from '../settings-content';
 import { starPointsInto } from '../shape-utils';
+import { drawTableMatPreviewSwatch } from '../table-mat-surface';
 import { UI_FONT, pressOffset } from '../ui-theme';
 import {
     TEXT_SHADOW_DARK,
     WOOD_CONTENT_TEXT,
-    drawTableMatSurface,
     drawWoodActionButton as drawSkinActionButton,
     drawWoodContentFrame as drawSkinContentFrame,
 } from '../wood-controls';
@@ -90,73 +90,24 @@ function tableMatStatusText(skin: BeadsSkin, currentSkinId: string): string {
     return price === undefined ? '不可购买' : `解锁 ${price}`;
 }
 
-/** `[WXG-T-1446]` 台面垫微缩桌面预览（铺满真实质感纹理 + 中央迷你作品 + 底部木托盘剪影；
- * 与隔壁「光效托盘」2×2 托盘明确区隔，零裸 hex）。入参为已按 `geo` 换算后的屏幕坐标与尺寸。 */
+/**
+ * `[WXG-T-1446 / WXG-T-1463]` 台面垫纯矢量同源样本预览（委托 `table-mat-surface.ts` 单源原语）。
+ * - ⛔ 不调用 `builder.clip/unclip/blit`（保 S6，防打断外层 `drawDialogTemplate` 裁切作用域）。
+ * - 尺寸线宽经 `frameLen(geo, ...)` 同比换算（K-186），热路径零分配。
+ */
 export function drawTableMatTrayRaw(
     builder: RenderModelBuilder, x: number, y: number, sw: number, sh: number,
-    skin: BeadsSkin, beadStyleId: string, beadSizePx: number, geo: ModalFrameGeometry,
+    skin: BeadsSkin, _beadStyleId: string, _beadSizePx: number, geo: ModalFrameGeometry,
 ): void {
-    const tokens = skin.tokens;
-    const cardRadius = frameLen(geo, UI_CONTAINER.radiusCard);
-    const clipPad = frameLen(geo, 3);
-    const patScale = sh / 360;
-    // 1. 桌面基底 + 专属程序化纹理（clip 在预览框内，避免纹理线溢出圆角边界）
-    builder.rect(x, y, sw, sh, {
-        fill: tokens.background,
-        stroke: tokens.panelBorder,
-        lineWidth: frameLen(geo, 3),
-        radius: cardRadius,
-    });
-    if (skin.pattern !== 'none') {
-        builder.clip(x + clipPad, y + clipPad, Math.max(1, sw - clipPad * 2), Math.max(1, sh - clipPad * 2));
-        drawTableMatSurface(builder, skin, x + clipPad, y + clipPad, Math.max(1, sw - clipPad * 2), Math.max(1, sh - clipPad * 2), false, false, patScale);
-        builder.unclip();
-    }
-    // 重描外框确保圆角边框清爽盖住纹理端头
-    builder.rect(x, y, sw, sh, {
-        stroke: tokens.panelBorder,
-        lineWidth: frameLen(geo, 3),
-        radius: cardRadius,
-    });
-    // 2. 中央微缩拼豆板（保留 tokens.slot / slotBorder 契约，让玩家看到珠子坐在这张桌垫上的对比）
-    const miniGap = frameLen(geo, 2);
-    const miniBead = Math.max(frameLen(geo, 10), Math.min(beadSizePx * 0.72, (sh * 0.44 - miniGap * 2) / 3));
-    const boardPad = frameLen(geo, 5);
-    const boardW = miniBead * 3 + miniGap * 2 + boardPad * 2;
-    const boardH = miniBead * 2 + miniGap + boardPad * 2;
-    const boardX = x + (sw - boardW) / 2;
-    const boardY = y + sh * 0.34;
-    builder.rect(boardX, boardY, boardW, boardH, {
-        fill: tokens.slot,
-        stroke: tokens.slotBorder,
-        lineWidth: frameLen(geo, 1.5),
-        radius: frameLen(geo, 8),
-    });
-    const maskGauge = beadStyleHoleGauge(beadStyleId);
-    const hideHole = isHolelessBeadStyle(beadStyleId);
-    for (let r = 0; r < 2; r += 1) {
-        for (let c = 0; c < 3; c += 1) {
-            const colorIdx = ((r * 3 + c) % PREVIEW_COLOR_INDICES.length);
-            drawFilledBead(
-                builder,
-                boardX + boardPad + miniBead / 2 + c * (miniBead + miniGap),
-                boardY + boardPad + miniBead / 2 + r * (miniBead + miniGap),
-                PREVIEW_COLOR_INDICES[colorIdx]!,
-                { size: miniBead, styleId: beadStyleId, maskGauge, hideHole },
-            );
-        }
-    }
-    // 3. 底部极简木托盘剪影条（锚定“上方是整张桌面，下方是托盘”）
-    const trayW = sw * 0.72;
-    const trayH = Math.max(frameLen(geo, 10), sh * 0.14);
-    const trayX = x + (sw - trayW) / 2;
-    const trayY = y + frameLen(geo, 10);
-    builder.rect(trayX, trayY, trayW, trayH, {
-        fill: tokens.woodFace,
-        stroke: tokens.woodEdge,
-        lineWidth: frameLen(geo, 1.5),
-        radius: frameLen(geo, 6),
-    });
+    drawTableMatPreviewSwatch(
+        builder, skin, x, y, sw, sh,
+        frameLen(geo, UI_CONTAINER.radiusCard),
+        frameLen(geo, 2.5),
+        frameLen(geo, 1.2),
+        frameLen(geo, 1.8),
+        frameLen(geo, 2.5),
+        frameLen(geo, 8),
+    );
 }
 
 function drawTableMatTray(

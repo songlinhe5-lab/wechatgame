@@ -18520,3 +18520,23 @@ tick 18.1  引 3.5  空 16.4 ms
 - **人工验收 `[R]`**：
   - 待打开 Cocos Creator 3.8.8 一次自动签发 `lut_ramp_64x4.png.meta`（`vfx-classic` 与 `vfx-sakura`，严守 L1 不手造 `.meta`）；
   - 待实机/VfxLab 核验双主题 1D LUT 渐变显色过渡与缺失纹理时的回落表现。
+
+## WXG-T-1463
+
+- **状态**：✅ 完成（2026-12-28 · `beads-table-mat-phase1-closeout` · 轻量单域 · 留 `[R]` 待真机目检）
+- **Base Commit**：`b0d16d983`
+- **规划包**：`production/specs/beads-table-mat-phase1-closeout/{spec,tasks,checklist}.md`
+- **目标范围（用户拍板 A1+A2+A3）**：
+  1. **一期 4 款整体验收收口（不扩池）**：聚焦 `warm-paper` / `cool-violet` / `sakura-linen` / `celadon-cloth`，零玩法/数值微增益改动；
+  2. **修复 P0（局内边缘装饰接线）**：删除 `games/beads/src/view/wood-controls.ts` 残留的 T-1446 旧 `drawTableMatSurface`（净减 186L：934L→748L），改为 re-export `./table-mat-surface.js`，同时 `play-page.ts` 改直引 `./table-mat-surface.js`；
+  3. **修复 P1（装扮馆预览卡三面同源 + 保 S6）**：在 `table-mat-surface.ts` 新增零 `clip`/`unclip`/`blit`、零分配的 `drawTableMatPreviewSwatch`（475L≤480L），复用 `drawStudioGridEdgeMarks` / `drawMiniSakura` / `drawCeladonCornerHuiwen`，令 `theme-cards.ts`（`drawTableMatTrayRaw`，389L）与局内/海报视觉语言统一并清死代码；
+  4. **闭环测试与镜像同步**：通过 `pnpm run framework:sync` 同步 4 份 Cocos 镜像，新增 `games/beads/tests/table-mat-phase1-closeout.test.ts`（247L≤400L）穿透 `drawPlayPage` 真实路径验证（防 K-155 假绿）。
+- **盲审与 P2 收口**：
+  - 独立盲审结论 0 P0 / 0 P1 / 2 P2；已将两项 P2 全部修复并复验：
+    1. 拆出 `drawReserveMatPreviewPattern` 承接预备池纹样（`walnut-plank` / `winter-fleece` / `gingham`），使 `drawTableMatPreviewSwatch` 从 153L 降至 **112L ≤ 120L**，整文件 **475L ≤ 480L**；
+    2. `warm-paper` 四条压痕线端点增加 `pressR = Math.min(innerRadius, minSide * 0.4)` 上限钳制，消除极端极小矩形下的端点反转风险。
+- **验证门禁**：`pnpm run typecheck`、`pnpm run check:es5spread`（452 档）、`pnpm run framework:sync:check`（beads 129+308 / breakout 129+16）、`pnpm run check:tasks` 与定向 2 套件（`table-mat-phase1-upgrade.test.ts` 11/11 + `table-mat-phase1-closeout.test.ts` 7/7 = **18/18**）全绿；`check:arch` 白名单 0 新增违例（按 K-243 披露存量债）。
+- **工作树隔离声明（K-045 / K-243）**：
+  - 基于工作树现有 `theme-cards.ts` / `table-mat-phase1-upgrade.test.ts` S6 WIP 增量施工；
+  - 全程未修改、未暂存、未还原仓内 11 份无关脏文件（含 5 份规划声明隔离文件及 6 份 GPU VFX 既有脏文件）。
+

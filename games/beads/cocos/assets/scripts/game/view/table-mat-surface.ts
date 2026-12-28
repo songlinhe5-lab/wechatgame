@@ -310,3 +310,166 @@ export function drawTableMatPosterMat(
     builder.unclip();
     if (skin.posterStamp !== '') drawTableMatPosterStamp(builder, skin, x, y, w, h, scale);
 }
+
+function drawReserveMatPreviewPattern(
+    builder: RenderModelBuilder, skin: BeadsSkin,
+    ix: number, iy: number, iw: number, ih: number, thinLw: number, medLw: number,
+): void {
+    const t = skin.tokens;
+    if (skin.pattern === 'walnut-plank') {
+        const accent = skin.uiTint.woodFrameTint;
+        const pw = iw / 4;
+        const altFill = withAlpha(t.panel, 0.30);
+        const seamInk = withAlpha(accent, 0.42);
+        const grainInk = withAlpha(t.slotBorder, 0.48);
+        for (let c = 0; c < 4; c += 1) {
+            const px = ix + c * pw;
+            if (c % 2 === 0) builder.rect(px, iy, pw, ih, { fill: altFill });
+            if (c > 0) builder.line(px, iy, px, iy + ih, seamInk, medLw);
+            builder.line(px + pw * 0.34, iy, px + pw * 0.34, iy + ih, grainInk, thinLw);
+            builder.line(px + pw * 0.68, iy, px + pw * 0.68, iy + ih, grainInk, thinLw);
+        }
+        builder.rect(ix, iy, iw, ih, { stroke: withAlpha(accent, 0.35), lineWidth: thinLw });
+    } else if (skin.pattern === 'winter-fleece') {
+        const ribInk = withAlpha(t.slotBorder, 0.52);
+        const vertInk = withAlpha(t.panel, 0.42);
+        for (let r = 1; r < 5; r += 1) builder.line(ix, iy + (ih * r) / 5, ix + iw, iy + (ih * r) / 5, ribInk, medLw);
+        for (let c = 1; c < 4; c += 1) builder.line(ix + (iw * c) / 4, iy, ix + (iw * c) / 4, iy + ih, vertInk, thinLw);
+        builder.rect(ix, iy, iw, ih, { stroke: withAlpha(t.slotDashed, 0.54), lineWidth: medLw });
+    } else {
+        const cw = iw / 6;
+        const ch = ih / 4;
+        const bandFill = withAlpha(t.slotDashed, 0.34);
+        const lineInk = withAlpha(t.slotBorder, 0.44);
+        for (let c = 0; c < 6; c += 1) {
+            const gx = ix + c * cw;
+            if (c % 2 === 0) builder.rect(gx, iy, cw, ih, { fill: bandFill });
+            if (c > 0) builder.line(gx, iy, gx, iy + ih, lineInk, thinLw);
+        }
+        for (let r = 0; r < 4; r += 1) {
+            const gy = iy + r * ch;
+            if (r % 2 === 0) builder.rect(ix, gy, iw, ch, { fill: bandFill });
+            if (r > 0) builder.line(ix, gy, ix + iw, gy, lineInk, thinLw);
+        }
+        builder.rect(ix, iy, iw, ih, { stroke: withAlpha(t.slotBorder, 0.40), lineWidth: thinLw });
+    }
+}
+
+/**
+ * `[WXG-T-1463]` 装扮馆台面垫纯矢量同源样本原语（零 `clip`/`unclip`/`blit`、零裸 hex、零分配）。
+ * - 复用 `drawStudioGridEdgeMarks` / `drawMiniSakura` / `drawCeladonCornerHuiwen`，确保装扮馆预览卡
+ *   与对局桌面、双端海报视觉语言同源（所见即所得）。
+ * - 全部纹样严格绘制在内缩安全区内，固定循环次数满足 K-186 同比缩放；`w <= 0 || h <= 0` 安全早退。
+ */
+export function drawTableMatPreviewSwatch(
+    builder: RenderModelBuilder,
+    skin: BeadsSkin,
+    x: number, y: number, w: number, h: number,
+    cardRadius: number, borderW: number,
+    thinLw: number, medLw: number,
+    shadowOff: number, innerRadius: number,
+): void {
+    if (w <= 0 || h <= 0) return;
+    const t = skin.tokens;
+
+    // 1. 柔和底影 + 桌垫实体基底 + 顶缘微光边
+    builder.rect(x, y - shadowOff, w, h, {
+        fill: withAlpha(skin.uiTint.woodWellTint, 0.16),
+        radius: cardRadius,
+    });
+    builder.rect(x, y, w, h, {
+        fill: t.background,
+        stroke: t.panelBorder,
+        lineWidth: borderW,
+        radius: cardRadius,
+    });
+    const hiPad = Math.min(w, h) * 0.12;
+    builder.line(x + hiPad, y + h - borderW, x + w - hiPad, y + h - borderW, withAlpha(t.panel, 0.72), thinLw);
+
+    // 2. 内缩安全区：全部纹样落在 [ix, ix+iw] × [iy, iy+ih] 内，不越圆角边框且无需 clip
+    const padX = w * 0.075;
+    const padY = h * 0.105;
+    const ix = x + padX;
+    const iy = y + padY;
+    const iw = w - padX * 2;
+    const ih = h - padY * 2;
+    const minSide = Math.min(iw, ih);
+    const swatchScale = Math.max(0.05, minSide / 220);
+    const pattern = skin.pattern;
+
+    if (pattern === 'none') {
+        // 暖纸本色：与局内纯净素雅暖纸同源（双细内框 + 四边极淡手工纸压痕，无多余书角折线/纸纤维）
+        builder.rect(ix, iy, iw, ih, { stroke: withAlpha(t.slotDashed, 0.42), lineWidth: thinLw, radius: innerRadius });
+        const in2 = minSide * 0.07;
+        const r2 = Math.max(thinLw * 2, innerRadius - in2);
+        builder.rect(ix + in2, iy + in2, iw - in2 * 2, ih - in2 * 2, {
+            stroke: withAlpha(t.panel, 0.72), lineWidth: thinLw, radius: r2,
+        });
+        const rim = in2 * 0.5;
+        const pressR = Math.min(innerRadius, minSide * 0.4);
+        const edgeHi = withAlpha(t.panel, 0.65);
+        const edgeLo = withAlpha(t.slotBorder, 0.24);
+        builder.line(ix + pressR, iy + ih - rim, ix + iw - pressR, iy + ih - rim, edgeHi, thinLw);
+        builder.line(ix + pressR, iy + rim, ix + iw - pressR, iy + rim, edgeLo, thinLw);
+        builder.line(ix + rim, iy + pressR, ix + rim, iy + ih - pressR, edgeHi, thinLw);
+        builder.line(ix + iw - rim, iy + pressR, ix + iw - rim, iy + ih - pressR, edgeLo, thinLw);
+    } else if (pattern === 'studio-grid') {
+        // 微蓝冷紫：6×4 工作室细网格 + 实线内框 + 复用 drawStudioGridEdgeMarks（四角准星与左右细刻度）
+        const cols = 6;
+        const rows = 4;
+        const gridInk = withAlpha(t.slotDashed, 0.44);
+        const majorInk = withAlpha(t.slotBorder, 0.54);
+        for (let c = 1; c < cols; c += 1) {
+            const gx = ix + (iw * c) / cols;
+            builder.line(gx, iy, gx, iy + ih, c === 3 ? majorInk : gridInk, c === 3 ? medLw : thinLw);
+        }
+        for (let r = 1; r < rows; r += 1) {
+            const gy = iy + (ih * r) / rows;
+            builder.line(ix, gy, ix + iw, gy, r === 2 ? majorInk : gridInk, r === 2 ? medLw : thinLw);
+        }
+        builder.rect(ix, iy, iw, ih, { stroke: withAlpha(t.slotDashed, 0.52), lineWidth: medLw });
+        drawStudioGridEdgeMarks(builder, ix, iy, iw, ih, 0, swatchScale, withAlpha(t.slotDashed, 0.48), false);
+    } else if (pattern === 'sakura-linen') {
+        // 浅樱亚麻：经纬亚麻织纹 + 双层实线细框 + 复用 drawMiniSakura（左上/右下 2 朵 4 瓣小樱花）
+        const warpInk = withAlpha(t.panelBorder, 0.52);
+        const weftInk = withAlpha(t.slotDashed, 0.34);
+        for (let c = 1; c < 8; c += 1) {
+            const gx = ix + (iw * c) / 8;
+            builder.line(gx, iy, gx, iy + ih, warpInk, thinLw);
+        }
+        for (let r = 1; r < 5; r += 1) {
+            const gy = iy + (ih * r) / 5;
+            builder.line(ix, gy, ix + iw, gy, weftInk, thinLw);
+        }
+        builder.rect(ix, iy, iw, ih, { stroke: withAlpha(t.slotDashed, 0.56), lineWidth: medLw });
+        const in2 = minSide * 0.065;
+        builder.rect(ix + in2, iy + in2, iw - in2 * 2, ih - in2 * 2, {
+            stroke: withAlpha(t.slotDashed, 0.34), lineWidth: thinLw,
+        });
+        const petalR = minSide * 0.068;
+        const petalOff = petalR * 1.15;
+        const stamenR = petalR * 0.45;
+        const petalInk = withAlpha(t.slotDashed, 0.46);
+        const stamenInk = withAlpha(t.panelBorder, 0.56);
+        drawMiniSakura(builder, ix + iw * 0.16, iy + ih * 0.78, petalR, petalOff, stamenR, petalInk, stamenInk, false);
+        drawMiniSakura(builder, ix + iw * 0.84, iy + ih * 0.22, petalR, petalOff, stamenR, petalInk, stamenInk, false);
+    } else if (pattern === 'celadon-weave') {
+        // 青瓷素布：交替青瓷素色横带与细横线 + 实线内框 + 复用 drawCeladonCornerHuiwen（四角中式直角回纹）
+        const bands = 5;
+        const bandH = ih / bands;
+        const bandFill = withAlpha(t.panelBorder, 0.36);
+        const weaveLine = withAlpha(t.slotBorder, 0.46);
+        for (let r = 0; r < bands; r += 1) {
+            const by = iy + r * bandH;
+            if (r % 2 === 0) builder.rect(ix, by, iw, bandH, { fill: bandFill });
+            if (r > 0) builder.line(ix, by, ix + iw, by, weaveLine, thinLw);
+        }
+        builder.rect(ix, iy, iw, ih, { stroke: withAlpha(t.slotDashed, 0.52), lineWidth: thinLw });
+        drawCeladonCornerHuiwen(builder, ix, iy, iw, ih, 0, swatchScale, withAlpha(t.slotBorder, 0.52), false);
+    } else {
+        drawReserveMatPreviewPattern(builder, skin, ix, iy, iw, ih, thinLw, medLw);
+    }
+
+    // 3. 重描外框确保圆角边框利落收边
+    builder.rect(x, y, w, h, { stroke: t.panelBorder, lineWidth: borderW, radius: cardRadius });
+}

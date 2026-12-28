@@ -21,6 +21,7 @@ import { DEFAULT_PALETTE } from '../src/view/palette.js';
 import { drawTableMatPosterMat, drawTableMatSurface } from '../src/view/table-mat-surface.js';
 import { buildPosterRenderModel, drawPosterPreviewPage, type PosterCardModel } from '../src/view/poster-view.js';
 import { drawSkinConfirmPage, type ConfirmPageDeps } from '../src/view/skins-content/confirm-page.js';
+import { drawTableMatTrayRaw } from '../src/view/skins-content/theme-cards.js';
 import type { MetaLayout, MetaViewData } from '../src/view/meta-types.js';
 import { UI_FONT } from '../src/view/ui-theme.js';
 
@@ -254,5 +255,20 @@ describe('WXG-T-1453 · S5 确认页氛围短句展示与 K-186 缩放', () => {
         const midTag = midCmds.find((c): c is Extract<DrawCommand, { kind: 'text' }> => c.kind === 'text' && c.text === SAKURA_LINEN_SKIN.tagline);
         expect(midTag).toBeDefined();
         expect(midTag!.font).not.toBe(UI_FONT.cell);
+    });
+});
+
+describe('WXG-T-1453 · S6 台面垫预览卡纯壁纸无嵌套 clip 防回归', () => {
+    const idGeo = { cx: 0, cy: 0, x: 0, y: 0, w: 0, h: 0, scale: 1 };
+
+    it('全量 7 款台面垫预览均零 clip/unclip、零 blit 遮挡且含独立花纹图元', () => {
+        for (const skin of allKnownSkins()) {
+            const cmds = capture(DESIGN_W, DESIGN_H, (b) =>
+                drawTableMatTrayRaw(b, 100, 200, 216, 128, skin, 'matte', 24, idGeo),
+            );
+            expect(cmds.some((c) => c.kind === 'clip' || c.kind === 'unclip'), `${skin.id} 禁止嵌套 clip`).toBe(false);
+            expect(cmds.some((c) => c.kind === 'blit'), `${skin.id} 禁止位图被 Graphics 盖住`).toBe(false);
+            expect(cmds.length, `${skin.id} 应含底面与花纹图元`).toBeGreaterThanOrEqual(8);
+        }
     });
 });
