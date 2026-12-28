@@ -82,11 +82,54 @@ export class VfxLabController extends Component {
     g.rect(-375, -667, 750, 1334);
     g.fill();
 
-    // 棋盘参考框（上移留出底部按钮净空带，避免道具行压框）
-    g.strokeColor = new Color(214, 178, 132, 160);
-    g.lineWidth = 3;
-    g.rect(-250, -100, 500, 500);
+    // 棋盘参考框 + 程序化 6×6 模拟拼豆盘面与托盘（纯 Graphics，零资产，直观检视特效叠压）
+    g.fillColor = new Color(240, 228, 206, 255);
+    g.roundRect(-250, -100, 500, 500, 18);
+    g.fill();
+    g.strokeColor = new Color(138, 92, 52, 255);
+    g.lineWidth = 5;
+    g.roundRect(-250, -100, 500, 500, 18);
     g.stroke();
+
+    const beadPalette = [
+      new Color(224, 108, 98, 255),  // 珊瑚红
+      new Color(108, 178, 152, 255), // 青瓷绿
+      new Color(236, 192, 92, 255),  // 暖金黄
+      new Color(106, 156, 210, 255), // 晴空蓝
+      new Color(238, 156, 168, 255), // 樱花粉
+      new Color(176, 148, 206, 255), // 薰衣紫
+    ];
+    const pitch = 74;
+    const bx0 = -pitch * 2.5;
+    const by0 = 150 - pitch * 2.5;
+    for (let r = 0; r < 6; r++) {
+      for (let c = 0; c < 6; c++) {
+        const bx = bx0 + c * pitch;
+        const by = by0 + r * pitch;
+        g.fillColor = beadPalette[(r * 3 + c * 2) % beadPalette.length];
+        g.circle(bx, by, 28);
+        g.fill();
+        g.fillColor = new Color(245, 236, 220, 220);
+        g.circle(bx, by, 9);
+        g.fill();
+      }
+    }
+
+    // 模拟底槽托盘（供「扫豆刷」流光起播对照）
+    g.fillColor = new Color(156, 98, 46, 255);
+    g.roundRect(-230, -218, 460, 68, 16);
+    g.fill();
+    g.fillColor = new Color(241, 232, 216, 255);
+    g.roundRect(-218, -208, 436, 48, 12);
+    g.fill();
+    for (let i = 0; i < 5; i++) {
+      g.fillColor = beadPalette[i % beadPalette.length];
+      g.circle(-140 + i * 70, -184, 18);
+      g.fill();
+      g.fillColor = new Color(241, 232, 216, 220);
+      g.circle(-140 + i * 70, -184, 6);
+      g.fill();
+    }
 
     stage.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
       const loc = e.getUILocation();
