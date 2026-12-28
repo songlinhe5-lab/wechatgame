@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4643,
       "lines": 150,
-      "sha256": "47da334c28c4b4879a5b5bf908dd81e428228e15eb8fa2ddcad2a8cdc7a33958",
+      "sha256": "f91670dc2ed8d1743938699fa45755f9e47b043114613d89ad1e0707a4cc3033",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 716533 18542 normal",
+          "summary": "1 production/TASKS-DETAIL.md 717160 18556 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "89a79224bbf7c30d9b7fce0b90f0d89e02af3bdbf89ee474fd02a5a3f19df74d",
+      "sha256": "94148860cfc15ed54523f695c2aa0e1833b50f05388a9eb2e67e438721495bfe",
       "tier": "normal",
       "sections": [
         {
@@ -849,12 +849,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 734 行 / 229509 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 735 行 / 229621 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+735 · §待排（backlog，无号，立项时领取…=705+31",
+          "summary": "§WXG 任务台账（SSOT）=1+736 · §待排（backlog，无号，立项时领取…=706+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 18542 行 / 716533 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 18556 行 / 717160 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18543 · §WXG-T-1452=18344+12 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18557 · §WXG-T-1453=18356+18 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -85984,17 +85984,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 716533,
-      "lines": 18542,
-      "sha256": "3ff91fc10d8679acb6ec41de946666ad9f0d105532a8a295815017b2578252f9",
+      "tokens": 717160,
+      "lines": 18556,
+      "sha256": "e183a393e913ad8b3b7b16114ce823a8ea3648b202931e1ff332175972512d3f",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18543,
-          "tokens": 716517,
+          "endLine": 18557,
+          "tokens": 717143,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -108900,7 +108900,7 @@
           "anchor": "§WXG-T-1463",
           "level": 2,
           "startLine": 18524,
-          "endLine": 18543,
+          "endLine": 18542,
           "tokens": 724,
           "summary": "状态：✅ 完成（2026-12-28 · beads-table-mat-phase1-closeout · 轻量单域 ",
           "keywords": [
@@ -108911,22 +108911,38 @@
             "phase1",
             "closeout"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1464",
+          "level": 2,
+          "startLine": 18543,
+          "endLine": 18557,
+          "tokens": 623,
+          "summary": "状态：✅ 完成（2026-12-28 · beads-table-mat-phase1-polish · 轻量单域 · ",
+          "keywords": [
+            "WXG",
+            "beads",
+            "table",
+            "mat",
+            "phase1",
+            "polish"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 229509,
-      "lines": 734,
-      "sha256": "2f6ef8451d0c399820e8cb66dea972263c9c1b2114ae99ed39c92ac9c276a530",
+      "tokens": 229621,
+      "lines": 735,
+      "sha256": "e87173a1cb3bb004c1a183dee57582ea9089337b91015316d1f9fc87add2fbc0",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 735,
-          "tokens": 229500,
+          "endLine": 736,
+          "tokens": 229612,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -108939,8 +108955,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 705,
-          "endLine": 735,
+          "startLine": 706,
+          "endLine": 736,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -191081,6 +191097,187 @@
             "wxgame",
             "handoff",
             "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-table-mat-phase1-polish/checklist.md",
+      "tokens": 593,
+      "lines": 21,
+      "sha256": "06a72b9a957dded7463629226ff2d22f58f368b5312b0dd8354eca99809e5621",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Acceptance Checklist: beads-table-mat-phase1-polish (`WXG-T-1464`)",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 22,
+          "tokens": 576,
+          "summary": "",
+          "keywords": [
+            "WXG-T-1464",
+            "Acceptance",
+            "Checklist",
+            "beads",
+            "table",
+            "mat"
+          ]
+        },
+        {
+          "anchor": "§1 功能与视觉收口（对应 `spec.md §2–§3`）",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 7,
+          "tokens": 240,
+          "summary": "[x] P0-A 局内边缘装饰提质：3 款付费垫外缘装饰线改取 skin.uiTint.woodFrameTint（al",
+          "keywords": [
+            "spec.md §2–§3",
+            "§2",
+            "§3",
+            "spec",
+            "skin",
+            "uiTint"
+          ]
+        },
+        {
+          "anchor": "§2 红线与棘轮护栏",
+          "level": 2,
+          "startLine": 8,
+          "endLine": 12,
+          "tokens": 102,
+          "summary": "[x] table-mat-surface.ts 466L ≤ 480L，drawTableMatPreviewSwat",
+          "keywords": [
+            "table",
+            "mat",
+            "surface",
+            "drawTableMatPreviewSwat",
+            "红线与棘轮护"
+          ]
+        },
+        {
+          "anchor": "§3 自动化门禁",
+          "level": 2,
+          "startLine": 13,
+          "endLine": 19,
+          "tokens": 132,
+          "summary": "[x] pnpm run typecheck",
+          "keywords": [
+            "pnpm",
+            "run",
+            "typecheck",
+            "自动化门禁"
+          ]
+        },
+        {
+          "anchor": "§4 人工目检 `[R]`",
+          "level": 2,
+          "startLine": 20,
+          "endLine": 22,
+          "tokens": 62,
+          "summary": "[ ] [R] 对照 Harness 最新实帧图与微信开发者工具 / 真机，确认 4 款对局桌面、装扮馆预览卡与 5:4",
+          "keywords": [
+            "[R]",
+            "Harness",
+            "人工目检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-table-mat-phase1-polish/spec.md",
+      "tokens": 1363,
+      "lines": 39,
+      "sha256": "f7f605d0f7bf7f4c1fe956f3ab37880c7d1beb7100291808ce9b5bc400fd33d3",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Spec: beads-table-mat-phase1-polish (`WXG-T-1464`)",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 40,
+          "tokens": 1350,
+          "summary": "Task ID：WXG-T-1464",
+          "keywords": [
+            "WXG-T-1464",
+            "Spec",
+            "beads",
+            "table",
+            "mat",
+            "phase1"
+          ]
+        },
+        {
+          "anchor": "§1 背景与目标",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 17,
+          "tokens": 481,
+          "summary": "WXG-T-1463 已完成台面垫一期 4 款（warm-paper / cool-violet / sakura-li",
+          "keywords": [
+            "WXG",
+            "warm",
+            "paper",
+            "cool",
+            "violet",
+            "sakura"
+          ]
+        },
+        {
+          "anchor": "§2 精确改造清单（白名单）",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 34,
+          "tokens": 584,
+          "summary": "1. games/beads/src/view/table-mat-surface.ts（+ Cocos 镜像，≤ 48",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "table",
+            "mat"
+          ]
+        },
+        {
+          "anchor": "§3 红线与验收标准",
+          "level": 2,
+          "startLine": 35,
+          "endLine": 40,
+          "tokens": 149,
+          "summary": "零裸 hex / 零 Math.random() / 零 import 'cc' / 零 .meta 手改 / 零热路径",
+          "keywords": [
+            "hex",
+            "Math",
+            "random",
+            "import",
+            "meta",
+            "红线与验收标"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-table-mat-phase1-polish/tasks.md",
+      "tokens": 360,
+      "lines": 7,
+      "sha256": "f33c6144d41a34e7f88130949d6825302619ae73c5b7989d3aacaae1c6b3da11",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: beads-table-mat-phase1-polish (`WXG-T-1464`)",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 8,
+          "tokens": 346,
+          "summary": "[x] T1：升级 games/beads/src/view/table-mat-surface.ts（新增零分配 dr",
+          "keywords": [
+            "WXG-T-1464",
+            "Tasks",
+            "beads",
+            "table",
+            "mat",
+            "phase1"
           ]
         }
       ]

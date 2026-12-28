@@ -6,7 +6,6 @@
  */
 import type { RenderModelBuilder } from '@wxgame/framework';
 import type { BeadsSkin } from '../config/skins/registry.js';
-import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
 import { withAlpha } from './palette.js';
 import { UI_FONT } from './ui-theme.js';
 
@@ -68,7 +67,7 @@ function drawCeladonCornerHuiwen(
     const outer = Math.min(22 * s, Math.min(w, h) * 0.09);
     const step = outer * 0.45;
     const inner = outer - step;
-    const lw = Math.max(0.8, 1.3 * s);
+    const lw = Math.max(0.9, 1.5 * s);
     for (let sx = -1; sx <= 1; sx += 2) {
         for (let sy = -1; sy <= 1; sy += 2) {
             const cx = sx < 0 ? x + inset : xMax - inset;
@@ -80,6 +79,25 @@ function drawCeladonCornerHuiwen(
             builder.line(cx, cy, cx, oy, color, lw, undefined, back);
             builder.line(cx, oy, cx - sx * inner, oy, color, lw, undefined, back);
         }
+    }
+}
+
+/** 固定段数纯矢量虚线框（零分配、K-186 缩放命令数恒定，用于浅樱亚麻车缝压边）。 */
+function drawDashedRect(
+    builder: RenderModelBuilder, x: number, y: number, w: number, h: number,
+    segX: number, segY: number, color: string, lw: number, back: boolean,
+): void {
+    const sx = w / segX;
+    const sy = h / segY;
+    for (let i = 0; i < segX; i += 1) {
+        const x0 = x + i * sx;
+        builder.line(x0, y, x0 + sx * 0.58, y, color, lw, undefined, back);
+        builder.line(x0, y + h, x0 + sx * 0.58, y + h, color, lw, undefined, back);
+    }
+    for (let i = 0; i < segY; i += 1) {
+        const y0 = y + i * sy;
+        builder.line(x, y0, x, y0 + sy * 0.58, color, lw, undefined, back);
+        builder.line(x + w, y0, x + w, y0 + sy * 0.58, color, lw, undefined, back);
     }
 }
 
@@ -136,7 +154,7 @@ export function drawTableMatSurface(
             });
         }
         if (canDecorate && inset < minSide * 0.09) {
-            drawStudioGridEdgeMarks(builder, x, y, w, h, inset, s, withAlpha(t.slotDashed, 0.22), back);
+            drawStudioGridEdgeMarks(builder, x, y, w, h, inset, s, withAlpha(skin.uiTint.woodFrameTint, 0.22), back);
         }
         return;
     }
@@ -147,39 +165,28 @@ export function drawTableMatSurface(
         const weft = withAlpha(t.slotDashed, 0.24);
         const cols = Math.floor((w - 1e-6) / step);
         const rows = Math.floor((h - 1e-6) / step);
-        for (let idx = 0; idx <= cols; idx += 1) {
-            const gx = x + idx * step;
-            builder.line(gx, y, gx, yMax, warp, lw, undefined, back);
-        }
-        for (let idx = 0; idx <= rows; idx += 1) {
-            const gy = y + idx * step;
-            builder.line(x, gy, xMax, gy, weft, lw, undefined, back);
-        }
+        for (let idx = 0; idx <= cols; idx += 1) builder.line(x + idx * step, y, x + idx * step, yMax, warp, lw, undefined, back);
+        for (let idx = 0; idx <= rows; idx += 1) builder.line(x, y + idx * step, xMax, y + idx * step, weft, lw, undefined, back);
         const inset = 20 * s;
         if (w > inset * 3 && h > inset * 3) {
             builder.rect(x + inset, y + inset, w - inset * 2, h - inset * 2, {
-                stroke: withAlpha(t.slotDashed, 0.55),
-                lineWidth: Math.max(0.8, 1.5 * s),
-                ...(back ? { back: true } : {}),
+                stroke: withAlpha(t.slotDashed, 0.55), lineWidth: Math.max(0.8, 1.5 * s), ...(back ? { back: true } : {}),
             });
         }
         if (canDecorate && inset + 6 * s <= minSide * 0.1) {
             const inner = inset + 6 * s;
-            builder.rect(x + inner, y + inner, w - inner * 2, h - inner * 2, {
-                stroke: withAlpha(t.slotDashed, 0.22),
-                lineWidth: Math.max(0.6, 1 * s),
-                ...(back ? { back: true } : {}),
-            });
+            const segX = Math.max(8, Math.round((w - inner * 2) / (26 * s)));
+            const segY = Math.max(8, Math.round((h - inner * 2) / (26 * s)));
+            drawDashedRect(builder, x + inner, y + inner, w - inner * 2, h - inner * 2, segX, segY,
+                withAlpha(skin.uiTint.woodFrameTint, 0.22), Math.max(0.7, 1.1 * s), back);
             const margin = minSide * 0.1;
-            const petalR = Math.min(3.2 * s, margin * 0.14);
-            const petalOff = petalR * 1.15;
-            const stamenR = Math.min(1.4 * s, petalR * 0.45);
-            const offX = Math.min(34 * s, w * 0.065);
-            const offY = Math.min(34 * s, h * 0.065);
-            const petalInk = withAlpha(t.slotDashed, 0.20);
-            const stamenInk = withAlpha(t.panelBorder, 0.20);
-            drawMiniSakura(builder, x + offX, yMax - offY, petalR, petalOff, stamenR, petalInk, stamenInk, back);
-            drawMiniSakura(builder, xMax - offX, y + offY, petalR, petalOff, stamenR, petalInk, stamenInk, back);
+            const petalR = Math.min(5.8 * s, margin * 0.22);
+            const offX = Math.min(42 * s, w * 0.068);
+            const offY = Math.min(42 * s, h * 0.068);
+            const petalInk = withAlpha(skin.uiTint.woodFrameTint, 0.20);
+            const stamenInk = withAlpha(skin.uiTint.woodWellTint, 0.20);
+            drawMiniSakura(builder, x + offX, yMax - offY, petalR, petalR * 1.15, Math.min(2.4 * s, petalR * 0.44), petalInk, stamenInk, back);
+            drawMiniSakura(builder, xMax - offX, y + offY, petalR, petalR * 1.15, Math.min(2.4 * s, petalR * 0.44), petalInk, stamenInk, back);
         }
         return;
     }
@@ -191,21 +198,17 @@ export function drawTableMatSurface(
         const rows = Math.ceil((h - 1e-6) / band);
         for (let row = 0; row < rows; row += 1) {
             const gy = y + row * band;
-            if (row % 2 === 0) {
-                builder.rect(x, gy, w, Math.min(band, yMax - gy), { fill: tint, ...(back ? { back: true } : {}) });
-            }
+            if (row % 2 === 0) builder.rect(x, gy, w, Math.min(band, yMax - gy), { fill: tint, ...(back ? { back: true } : {}) });
             builder.line(x, gy, xMax, gy, lineInk, lw, undefined, back);
         }
         const inset = 22 * s;
         if (w > inset * 3 && h > inset * 3) {
             builder.rect(x + inset, y + inset, w - inset * 2, h - inset * 2, {
-                stroke: withAlpha(t.slotDashed, 0.52),
-                lineWidth: Math.max(0.8, 1.5 * s),
-                ...(back ? { back: true } : {}),
+                stroke: withAlpha(t.slotDashed, 0.52), lineWidth: Math.max(0.8, 1.5 * s), ...(back ? { back: true } : {}),
             });
         }
         if (canDecorate && inset < minSide * 0.09) {
-            drawCeladonCornerHuiwen(builder, x, y, w, h, inset, s, withAlpha(t.slotBorder, 0.24), back);
+            drawCeladonCornerHuiwen(builder, x, y, w, h, inset, s, withAlpha(skin.uiTint.woodFrameTint, 0.24), back);
         }
         return;
     }
@@ -272,7 +275,7 @@ export function drawTableMatSurface(
     }
 }
 
-/** `[WXG-T-1453]` 海报画芯左下角专属 4 字印章（避让右下角火漆章 `memorialSeal`）。 */
+/** `[WXG-T-1453 / WXG-T-1464]` 海报画芯左下角专属 4 字工坊双线主题方印（避让右下角火漆章）。 */
 export function drawTableMatPosterStamp(
     builder: RenderModelBuilder,
     skin: BeadsSkin,
@@ -284,17 +287,15 @@ export function drawTableMatPosterStamp(
     const stampH = Math.round(Math.max(24, 42 * scale));
     const sx = x + pad;
     const sy = y + pad;
+    const ink = skin.uiTint.woodFrameTint;
     builder.rect(sx, sy, stampW, stampH, {
-        fill: withAlpha(skin.tokens.panel, 0.88),
-        stroke: withAlpha(skin.tokens.slotDashed, 0.78),
-        lineWidth: 1,
-        radius: 5,
+        fill: withAlpha(skin.tokens.panel, 0.92), stroke: withAlpha(ink, 0.78), lineWidth: 1.2, radius: 5,
+    });
+    builder.rect(sx + 2.5, sy + 2.5, stampW - 5, stampH - 5, {
+        stroke: withAlpha(ink, 0.36), lineWidth: 0.8, radius: 3,
     });
     builder.text(sx + stampW / 2, sy + stampH / 2, skin.posterStamp, {
-        fill: WOOD_CONTROL_INK.linenText,
-        font: UI_FONT.badge,
-        align: 'center',
-        baseline: 'middle',
+        fill: withAlpha(ink, 0.94), font: UI_FONT.badge, align: 'center', baseline: 'middle',
     });
 }
 
@@ -428,31 +429,21 @@ export function drawTableMatPreviewSwatch(
             builder.line(ix, gy, ix + iw, gy, r === 2 ? majorInk : gridInk, r === 2 ? medLw : thinLw);
         }
         builder.rect(ix, iy, iw, ih, { stroke: withAlpha(t.slotDashed, 0.52), lineWidth: medLw });
-        drawStudioGridEdgeMarks(builder, ix, iy, iw, ih, 0, swatchScale, withAlpha(t.slotDashed, 0.48), false);
+        drawStudioGridEdgeMarks(builder, ix, iy, iw, ih, 0, swatchScale, withAlpha(skin.uiTint.woodFrameTint, 0.48), false);
     } else if (pattern === 'sakura-linen') {
-        // 浅樱亚麻：经纬亚麻织纹 + 双层实线细框 + 复用 drawMiniSakura（左上/右下 2 朵 4 瓣小樱花）
+        // 浅樱亚麻：经纬亚麻织纹 + 虚线车缝内框 + 复用 drawMiniSakura（左上/右下 2 朵 4 瓣小樱花）
         const warpInk = withAlpha(t.panelBorder, 0.52);
         const weftInk = withAlpha(t.slotDashed, 0.34);
-        for (let c = 1; c < 8; c += 1) {
-            const gx = ix + (iw * c) / 8;
-            builder.line(gx, iy, gx, iy + ih, warpInk, thinLw);
-        }
-        for (let r = 1; r < 5; r += 1) {
-            const gy = iy + (ih * r) / 5;
-            builder.line(ix, gy, ix + iw, gy, weftInk, thinLw);
-        }
+        for (let c = 1; c < 8; c += 1) builder.line(ix + (iw * c) / 8, iy, ix + (iw * c) / 8, iy + ih, warpInk, thinLw);
+        for (let r = 1; r < 5; r += 1) builder.line(ix, iy + (ih * r) / 5, ix + iw, iy + (ih * r) / 5, weftInk, thinLw);
         builder.rect(ix, iy, iw, ih, { stroke: withAlpha(t.slotDashed, 0.56), lineWidth: medLw });
         const in2 = minSide * 0.065;
-        builder.rect(ix + in2, iy + in2, iw - in2 * 2, ih - in2 * 2, {
-            stroke: withAlpha(t.slotDashed, 0.34), lineWidth: thinLw,
-        });
-        const petalR = minSide * 0.068;
-        const petalOff = petalR * 1.15;
-        const stamenR = petalR * 0.45;
-        const petalInk = withAlpha(t.slotDashed, 0.46);
-        const stamenInk = withAlpha(t.panelBorder, 0.56);
-        drawMiniSakura(builder, ix + iw * 0.16, iy + ih * 0.78, petalR, petalOff, stamenR, petalInk, stamenInk, false);
-        drawMiniSakura(builder, ix + iw * 0.84, iy + ih * 0.22, petalR, petalOff, stamenR, petalInk, stamenInk, false);
+        drawDashedRect(builder, ix + in2, iy + in2, iw - in2 * 2, ih - in2 * 2, 10, 6, withAlpha(skin.uiTint.woodFrameTint, 0.40), thinLw, false);
+        const petalR = minSide * 0.072;
+        const petalInk = withAlpha(skin.uiTint.woodFrameTint, 0.44);
+        const stamenInk = withAlpha(skin.uiTint.woodWellTint, 0.54);
+        drawMiniSakura(builder, ix + iw * 0.16, iy + ih * 0.78, petalR, petalR * 1.15, petalR * 0.45, petalInk, stamenInk, false);
+        drawMiniSakura(builder, ix + iw * 0.84, iy + ih * 0.22, petalR, petalR * 1.15, petalR * 0.45, petalInk, stamenInk, false);
     } else if (pattern === 'celadon-weave') {
         // 青瓷素布：交替青瓷素色横带与细横线 + 实线内框 + 复用 drawCeladonCornerHuiwen（四角中式直角回纹）
         const bands = 5;
@@ -465,7 +456,7 @@ export function drawTableMatPreviewSwatch(
             if (r > 0) builder.line(ix, by, ix + iw, by, weaveLine, thinLw);
         }
         builder.rect(ix, iy, iw, ih, { stroke: withAlpha(t.slotDashed, 0.52), lineWidth: thinLw });
-        drawCeladonCornerHuiwen(builder, ix, iy, iw, ih, 0, swatchScale, withAlpha(t.slotBorder, 0.52), false);
+        drawCeladonCornerHuiwen(builder, ix, iy, iw, ih, 0, swatchScale, withAlpha(skin.uiTint.woodFrameTint, 0.52), false);
     } else {
         drawReserveMatPreviewPattern(builder, skin, ix, iy, iw, ih, thinLw, medLw);
     }

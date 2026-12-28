@@ -67,7 +67,7 @@ describe('WXG-T-1463 · S1 局内真路径（drawPlayPage）接线闭合', () =>
         );
         expect(violetDeco.length).toBe(16);
 
-        // sakura-linen：10 个 alpha ≈ 0.20 的 4 瓣小樱花圆盘 rect + 2 条 back 实线细框
+        // sakura-linen：10 个 alpha ≈ 0.20 的 4 瓣小樱花圆盘 rect + 1 条外实框 + back 亚麻虚线内框
         const sakuraCmds = capture(DESIGN_W, DESIGN_H, (b) =>
             drawPlayPage(b, { ...baseSnap, skinId: 'sakura-linen' }, DEFAULT_PALETTE, DEMO_BEAD_INKS, true),
         );
@@ -85,7 +85,12 @@ describe('WXG-T-1463 · S1 局内真路径（drawPlayPage）接线闭合', () =>
             (c): c is Extract<DrawCommand, { kind: 'rect' }> =>
                 c.kind === 'rect' && c.back === true && c.stroke !== undefined,
         );
-        expect(sakuraFrames.length).toBe(2);
+        expect(sakuraFrames.length).toBe(1);
+        const sakuraDashed = sakuraCmds.filter(
+            (c): c is Extract<DrawCommand, { kind: 'line' }> =>
+                c.kind === 'line' && c.back === true && Math.abs(parseAlpha(c.stroke) - 0.22) < 0.01,
+        );
+        expect(sakuraDashed.length).toBeGreaterThanOrEqual(32);
 
         // celadon-cloth：16 条 alpha ≈ 0.24 的四角中式直角回纹正交线段
         const celadonCmds = capture(DESIGN_W, DESIGN_H, (b) =>
@@ -140,6 +145,11 @@ describe('WXG-T-1463 · S2 装扮馆预览卡三面同源与 K-186 缩放', () =
                 c.kind === 'rect' && c.fill !== undefined && c.radius !== undefined && Math.abs(c.radius * 2 - c.w) < 0.01,
         );
         expect(swatchDiscs.length).toBe(10);
+        const swatchDashed = sakuraFull.filter(
+            (c): c is Extract<DrawCommand, { kind: 'line' }> =>
+                c.kind === 'line' && Math.abs(parseAlpha(c.stroke) - 0.40) < 0.01,
+        );
+        expect(swatchDashed.length).toBe(32);
         expect(sakuraHalf.length).toBe(sakuraFull.length);
 
         const celadonFull = capture(DESIGN_W, DESIGN_H, (b) =>
@@ -199,14 +209,20 @@ describe('WXG-T-1463 · S3 双端海报画芯与暖纸零漂移', () => {
         expect(capture(DESIGN_W, DESIGN_H, (b) => drawPosterPreviewPage(b, makePreview('warm-paper'), DEFAULT_PALETTE, emptyLayout)))
             .toEqual(capture(DESIGN_W, DESIGN_H, (b) => drawPosterPreviewPage(b, makePreview(undefined), DEFAULT_PALETTE, emptyLayout)));
 
-        for (const [id, stamp] of [
-            ['cool-violet', '静心手作'],
-            ['sakura-linen', '樱窗小记'],
-            ['celadon-cloth', '青瓷雅集'],
+        for (const [skin, stamp] of [
+            [COOL_VIOLET_SKIN, '静心手作'],
+            [SAKURA_LINEN_SKIN, '樱窗小记'],
+            [CELADON_CLOTH_SKIN, '青瓷雅集'],
         ] as const) {
-            const cardCmds = capture(POSTER_W, POSTER_H, (b) => buildPosterRenderModel(b, makeCard(id), DEFAULT_PALETTE));
+            const cardCmds = capture(POSTER_W, POSTER_H, (b) => buildPosterRenderModel(b, makeCard(skin.id), DEFAULT_PALETTE));
             expect(cardCmds.some((c) => c.kind === 'clip')).toBe(true);
             expect(cardCmds.some((c) => c.kind === 'text' && c.text === stamp)).toBe(true);
+            // P1：双线主题方印内框（radius=3）与外衬联动 skin.tokens.panel
+            expect(cardCmds.some((c) => c.kind === 'rect' && c.radius === 3 && c.stroke !== undefined)).toBe(true);
+            expect(cardCmds.some((c) => c.kind === 'rect' && c.fill === skin.tokens.panel)).toBe(true);
+            const prevCmds = capture(DESIGN_W, DESIGN_H, (b) => drawPosterPreviewPage(b, makePreview(skin.id), DEFAULT_PALETTE, emptyLayout));
+            expect(prevCmds.some((c) => c.kind === 'rect' && c.radius === 3 && c.stroke !== undefined)).toBe(true);
+            expect(prevCmds.some((c) => c.kind === 'rect' && c.fill === skin.tokens.panel)).toBe(true);
         }
     });
 });

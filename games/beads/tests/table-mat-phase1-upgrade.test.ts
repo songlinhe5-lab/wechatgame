@@ -146,7 +146,7 @@ describe('WXG-T-1453 · S3 三款一期付费垫边缘轻装饰与安全区', ()
         }
     });
 
-    it('sakura-linen 含双细边线与左上/右下 4 瓣几何小樱花（圆盘 rect 支持 back），全位于外缘 ≤10%', () => {
+    it('sakura-linen 含外实框、亚麻虚线内框与左上/右下 4 瓣几何小樱花（圆盘 rect 支持 back），全位于外缘 ≤10%', () => {
         const cmds = capture(W, H, (b) => drawTableMatSurface(b, SAKURA_LINEN_SKIN, 0, 0, W, H, true, false, 1));
         for (const c of cmds) {
             if (c.kind === 'line' || c.kind === 'rect') expect(c.back).toBe(true);
@@ -165,7 +165,12 @@ describe('WXG-T-1453 · S3 三款一期付费垫边缘轻装饰与安全区', ()
             expect(inTopLeft || inBotRight).toBe(true);
         }
         const strokedRects = cmds.filter((c): c is Extract<DrawCommand, { kind: 'rect' }> => c.kind === 'rect' && c.stroke !== undefined);
-        expect(strokedRects.length).toBe(2);
+        expect(strokedRects.length).toBe(1);
+        const dashedLines = cmds.filter(
+            (c): c is Extract<DrawCommand, { kind: 'line' }> =>
+                c.kind === 'line' && c.back === true && Math.abs(parseAlpha(c.stroke) - 0.22) < 0.01,
+        );
+        expect(dashedLines.length).toBeGreaterThanOrEqual(32);
     });
 
     it('celadon-cloth 含四角极简直角回纹正交线段，全带 back: true 且位于外缘 ≤10%', () => {

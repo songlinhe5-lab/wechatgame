@@ -18540,3 +18540,17 @@ tick 18.1  引 3.5  空 16.4 ms
   - 基于工作树现有 `theme-cards.ts` / `table-mat-phase1-upgrade.test.ts` S6 WIP 增量施工；
   - 全程未修改、未暂存、未还原仓内 11 份无关脏文件（含 5 份规划声明隔离文件及 6 份 GPU VFX 既有脏文件）。
 
+## WXG-T-1464
+
+- **状态**：✅ 完成（2026-12-28 · `beads-table-mat-phase1-polish` · 轻量单域 · 留 `[R]` 待真机目检）
+- **Base Commit**：`05c846629`
+- **规划包**：`production/specs/beads-table-mat-phase1-polish/{spec,tasks,checklist}.md`
+- **目标范围（P0 + P1 收口）**：
+  1. **P0-A（局内边缘装饰提质）**：`table-mat-surface.ts` 新增零分配固定段数 `drawDashedRect`（满足 K-186）；3 款付费垫（`cool-violet` / `sakura-linen` / `celadon-cloth`）外缘装饰线改取 `skin.uiTint.woodFrameTint`（`alpha 0.20–0.24`）取代过淡浅灰；`sakura-linen` 还原亚麻虚线车缝内框并放大角落 4 瓣小樱花（`petalR = Math.min(5.8 * s, margin * 0.22)`，严守外缘 ≤ 10%）；`warm-paper` 零漂移；
+  2. **P0-B（装扮馆预览三面同源）**：`drawTableMatPreviewSwatch`（102L≤120L）同步切换主题色源并还原 `sakura-linen` 虚线内框，全量 7 款严守 S6（零 `clip`/`unclip`/`blit`）与 K-186（`scale = 0.5/1` 命令数一致）；
+  3. **P1（海报双线主题方印与外衬联动）**：`drawTableMatPosterStamp` 升级为双线工坊方印（外框 `radius: 5` + 内细框 `radius: 3` + `woodFrameTint` 印泥字色）；`poster-view.ts`（680L，0 净增行）5:4 分享卡与竖版预览弹窗画框外衬联动 `matSkin.tokens.panel`（暖纸零漂移）；
+  4. **范围外记录**：`128×128` 灰度无缝微纹理位图因 `BlitCommand` 无 `back: true` 通道且涉 L1 `.meta` 签发，已于 `spec.md` 留作独立后单。
+- **验证门禁**：`pnpm run typecheck`、`pnpm run check:es5spread`（452 档）、`pnpm run framework:sync:check`、`pnpm run check:tasks`、`pnpm run check:links` 与定向 4 套件（`table-mats` 14/14 + `table-mat-phase1-upgrade` 11/11 + `table-mat-phase1-closeout` 7/7 + `skin-system` 21/21+1skip = **52 passed | 1 skipped**）全绿（`poster-share.test.ts` L201 存量珠面样式红灯与本单无关，按 K-243 披露）。
+- **工作树隔离声明（K-045 / K-243）**：全程未修改、未暂存、未还原仓内 16 份无关既有脏文件（GPU VFX / `draw-powerup-band` / `shared` / `package.json` 等）。
+
+

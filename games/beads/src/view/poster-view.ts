@@ -190,7 +190,7 @@ export function buildPosterRenderModel(
   } else {
     drawWoodContentFrame(builder, af.x, af.y, af.w, af.h, false);
     builder.rect(af.x + 10, af.y + 10, af.w - 20, af.h - 20, {
-      fill: WOOD_CONTROL_INK.linenBg,
+      fill: matSkin && matSkin.pattern !== 'none' ? matSkin.tokens.panel : WOOD_CONTROL_INK.linenBg,
       stroke: WOOD_CONTROL_INK.linenBorder,
       lineWidth: 1.5,
       radius: 10,
@@ -426,18 +426,18 @@ export function drawPosterPreviewPage(
     lineWidth: 2,
     radius: 12,
   });
+  const previewMatSkin = skinById(data.skinId ?? DEFAULT_SKIN_ID);
   if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.galleryFrameCard)) {
     builder.blit(DIALOG_CONTENT_TEXTURES.galleryFrameCard, fx, fy, frameSize, frameSize, { fx: POSTER_FRAME_SLICE });
   } else {
     drawWoodContentFrame(builder, fx, fy, frameSize, frameSize, false);
     builder.rect(fx + 12, fy + 12, frameSize - 24, frameSize - 24, {
-      fill: WOOD_CONTROL_INK.linenBg,
+      fill: previewMatSkin && previewMatSkin.pattern !== 'none' ? previewMatSkin.tokens.panel : WOOD_CONTROL_INK.linenBg,
       stroke: WOOD_CONTROL_INK.linenBorder,
       lineWidth: 1.5,
       radius: 10,
     });
   }
-  const previewMatSkin = skinById(data.skinId ?? DEFAULT_SKIN_ID);
   drawTableMatPosterMat(builder, previewMatSkin, fx + 14, fy + 14, frameSize - 28, frameSize - 28, 0.52, 8);
   const level = data.galleryCardLevel;
   const beadSize = 212;
