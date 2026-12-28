@@ -4,7 +4,7 @@
  * 绘序与 Base 逐字节等价（ui-golden / ux03 门）；热路径零分配（模块级复用槽）、零裸 hex。
  */
 import type { RenderModelBuilder } from '../../../framework/index';
-import { BEAD_SIZE_SMALL } from '../../config/tuning/bead-style';
+import { BEAD_SIZE_SMALL, beadStyleHoleGauge } from '../../config/tuning/bead-style';
 import { BEAD_DRAW_INSET, BEAD_DRAW_INSET_SMALL } from '../../config/tuning/visual';
 import { COLOR_WAVE_COL_DELAY_MS, COLOR_WAVE_MS, COLOR_WAVE_SWEEP_MS, colorWaveColDelayMs } from '../../config/tuning/motion-wave';
 import { solverSequenceMs } from '../../config/tuning/motion-solver';
@@ -120,7 +120,7 @@ export function drawGrid(
     // `[WXG-T-254 / ADR-0030 S5′-2]` L0 底 tile 复用槽（盘面族专用；托盘槽 ⛔ 不传）：命中时
     // `drawTargetTile` 一条 blit 兼任 B0 + 格面槽 ⇒ 本格不再调 `drawEmptySocket`；档位与珠/槽同一把尺。
     const tileOpts = tileOptsScratch;
-    tileOpts.maskGauge = sizeSmall ? 'holeless' : 'holed';
+    tileOpts.maskGauge = beadStyleHoleGauge(snap.beadStyle);
     tileOpts.styleId = snap.beadStyle;
     tileOpts.dimMix = 0;
     // Focus Dim 已退役（WXG-T-1176）：`dimMix` 恒 0；`dimOn`/`focusInk` 仍作呼吸环/挡路环门

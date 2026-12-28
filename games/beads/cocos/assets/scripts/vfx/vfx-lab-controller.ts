@@ -35,10 +35,10 @@ import {
   CELADON_CLOTH_SKIN,
   SAKURA_LINEN_SKIN,
   WALNUT_LIGHT_SKIN,
-  WARM_PAPER_SKIN,
   type BeadsSkin,
 } from '../game/config/skins/registry';
 import { COOL_VIOLET_SKIN } from '../game/config/skins/cool-violet';
+import { WARM_PAPER_SKIN } from '../game/config/skins/warm-paper';
 import { MENU_TEXTURES } from '../game/config/tuning';
 import {
   createVfxEmitEvent,
