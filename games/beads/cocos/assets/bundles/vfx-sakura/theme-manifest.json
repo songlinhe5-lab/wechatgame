@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "themeId": "window-sakura",
+  "bundleName": "vfx-sakura",
+  "atlasPath": "atlas_256",
+  "finaleTemplate": "ambient-rain",
+  "ringProfile": {
+    "tintHex": "#FF9EB8",
+    "ringWidth": 0.16,
+    "softness": 0.11,
+    "dissolveStrength": 0.58
+  },
+  "rimProfile": {
+    "tintHex": "#FF8FAB",
+    "secondaryHex": "#FFE3EC",
+    "flowSpeed": 0.28,
+    "bandWidth": 0.065
+  },
+  "presets": {
+    "impact": {
+      "plistPath": "particles/impact",
+      "quadrant": "primarySprite",
+      "maxParticlesT3": 22
+    },
+    "flight-trail": {
+      "plistPath": "particles/flight-trail",
+      "quadrant": "secondarySprite",
+      "maxParticlesT3": 14
+    },
+    "combo-burst": {
+      "plistPath": "particles/combo-burst",
+      "quadrant": "primarySprite",
+      "maxParticlesT3": 32
+    },
+    "color-wave": {
+      "plistPath": "particles/color-wave",
+      "quadrant": "softGlow",
+      "maxParticlesT3": 28
+    },
+    "iron-steam": {
+      "plistPath": "particles/iron-steam",
+      "quadrant": "sparkle",
+      "maxParticlesT3": 32
+    },
+    "victory-finale": {
+      "plistPath": "particles/victory-finale",
+      "quadrant": "secondarySprite",
+      "maxParticlesT3": 72
+    }
+  }
+}

@@ -61,7 +61,10 @@ CCProgram fs %{
   uniform sampler2D noiseTexture;
 
   vec4 frag () {
-    float progress = clamp(ringParams.x, 0.0, 1.0);
+    // ringParams.x < 0 时启用顶点色单实例进度（1 - v_color.a），保证多环共享同材质 1 DrawCall 零覆写
+    float useVertexProgress = step(ringParams.x, -0.001);
+    float progress = mix(clamp(ringParams.x, 0.0, 1.0), clamp(1.0 - v_color.a, 0.0, 1.0), useVertexProgress);
+    float vertexAlpha = mix(v_color.a, 1.0, useVertexProgress);
     float ringWidth = max(0.01, ringParams.y);
     float softness = max(0.005, ringParams.z);
     float dissolveStrength = ringParams.w;
@@ -78,7 +81,7 @@ CCProgram fs %{
     vec4 tex = texture(mainTexture, v_uv);
 
     float fadeOut = 1.0 - smoothstep(0.65, 1.0, progress);
-    float alpha = ring * mix(1.0, dissolveMask, clamp(dissolveStrength, 0.0, 1.0)) * tex.a * fadeOut * tintColor.a * v_color.a;
+    float alpha = ring * mix(1.0, dissolveMask, clamp(dissolveStrength, 0.0, 1.0)) * tex.a * fadeOut * tintColor.a * vertexAlpha;
     vec3 rgb = tintColor.rgb * tex.rgb * v_color.rgb * (1.0 + 0.4 * ring);
     return vec4(rgb, alpha);
   }

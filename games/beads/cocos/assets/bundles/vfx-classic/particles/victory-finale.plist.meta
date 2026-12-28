@@ -1,0 +1,90 @@
+{
+  "ver": "1.0.2",
+  "importer": "particle",
+  "imported": true,
+  "uuid": "ff8623c5-2c2a-42a7-88e0-0a372ff09c53",
+  "files": [
+    ".json",
+    ".plist"
+  ],
+  "subMetas": {},
+  "userData": {
+    "totalParticles": 64,
+    "life": 1.05,
+    "lifeVar": 0.25,
+    "emissionRate": 80,
+    "duration": 0.8,
+    "srcBlendFactor": 770,
+    "dstBlendFactor": 1,
+    "startColor": {
+      "_data": {
+        "0": 255,
+        "1": 214,
+        "2": 122,
+        "3": 255
+      }
+    },
+    "startColorVar": {
+      "_data": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      }
+    },
+    "endColor": {
+      "_data": {
+        "0": 255,
+        "1": 245,
+        "2": 209,
+        "3": 0
+      }
+    },
+    "endColorVar": {
+      "_data": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      }
+    },
+    "startSize": 22,
+    "startSizeVar": 4,
+    "endSize": 8,
+    "endSizeVar": 2,
+    "positionType": 0,
+    "sourcePos": {
+      "x": 0,
+      "y": 0
+    },
+    "posVar": {
+      "x": 90,
+      "y": 16
+    },
+    "angle": 90,
+    "angleVar": 55,
+    "startSpin": 0,
+    "startSpinVar": 140,
+    "endSpin": 0,
+    "endSpinVar": 180,
+    "emitterMode": 0,
+    "gravity": {
+      "x": 0,
+      "y": -240
+    },
+    "speed": 295,
+    "speedVar": 70,
+    "radialAccel": 0,
+    "radialAccelVar": 0,
+    "tangentialAccel": 0,
+    "tangentialAccelVar": 0,
+    "rotationIsDir": false,
+    "startRadius": 0,
+    "startRadiusVar": 0,
+    "endRadius": 0,
+    "endRadiusVar": 0,
+    "rotatePerS": 0,
+    "rotatePerSVar": 0,
+    "spriteFrameUuid": ""
+  }
+}

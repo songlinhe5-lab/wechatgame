@@ -74,6 +74,8 @@ describe('Scenario 4: GPU VFX foundation static gates', () => {
 
     const shellFiles = [
       'games/beads/cocos/assets/scripts/vfx/vfx-director.ts',
+      'games/beads/cocos/assets/scripts/vfx/vfx-theme-loader.ts',
+      'games/beads/cocos/assets/scripts/vfx/vfx-pool-runner.ts',
       'games/beads/cocos/assets/scripts/vfx/vfx-lab-controller.ts',
     ];
     for (const rel of shellFiles) {
@@ -84,16 +86,20 @@ describe('Scenario 4: GPU VFX foundation static gates', () => {
       expect(src).not.toMatch(/from\s+['"]\.\.?\/[^'"]+\.js['"]/);
     }
 
-    const directorSrc = readText('games/beads/cocos/assets/scripts/vfx/vfx-director.ts');
-    expect(directorSrc).toContain('effects/vfx-ring-dissolve');
-    expect(directorSrc).toContain('effects/vfx-ring-lite');
-    expect(directorSrc).toContain('effects/vfx-particle-add');
-    expect(directorSrc).toContain('effects/vfx-rim-flow');
-    expect(directorSrc).toContain('textures/noise_perlin_128');
-    expect(directorSrc).toContain('slot.useLiteShader');
-    expect(directorSrc).not.toContain('gfxAPI !== 2');
-    expect(directorSrc).toContain('WEBGL');
-    expect(directorSrc).toContain('GLES2');
+    const directorBundleSrc = [
+      readText('games/beads/cocos/assets/scripts/vfx/vfx-director.ts'),
+      readText('games/beads/cocos/assets/scripts/vfx/vfx-theme-loader.ts'),
+      readText('games/beads/cocos/assets/scripts/vfx/vfx-pool-runner.ts'),
+    ].join('\n');
+    expect(directorBundleSrc).toContain('effects/vfx-ring-dissolve');
+    expect(directorBundleSrc).toContain('effects/vfx-ring-lite');
+    expect(directorBundleSrc).toContain('effects/vfx-particle-add');
+    expect(directorBundleSrc).toContain('effects/vfx-rim-flow');
+    expect(directorBundleSrc).toContain('textures/noise_perlin_128');
+    expect(directorBundleSrc).toContain('slot.useLiteShader');
+    expect(directorBundleSrc).not.toContain('gfxAPI !== 2');
+    expect(directorBundleSrc).toContain('WEBGL');
+    expect(directorBundleSrc).toContain('GLES2');
 
     const labSrc = readText('games/beads/cocos/assets/scripts/vfx/vfx-lab-controller.ts');
     expect(labSrc).toContain('convertToNodeSpaceAR');

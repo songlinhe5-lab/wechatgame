@@ -18407,3 +18407,34 @@ tick 18.1  引 3.5  空 16.4 ms
   - **门禁实测**：定向 4 套件 **32/32** 全绿；`typecheck`/`cocos:check`/`framework:sync:check`/`check:es5spread`/`check:tasks`/`check:links` 全绿；`beads-shell.ts` **889L**（≤ 895L 棘轮，-6L）；`check:arch` 本单白名单 0 新增违例（全仓 23 条均属并发工作树既有红）。
   - **知识库同步**：`pnpm run kb:sync -- --task=WXG-T-1455` → 活跃 269 / 新补号 0 / 归档 0 / nextId 273（`269/0/0/273`）。
   - **保留 `[R]`**：`powerup-gpu-fx.ts.meta`（后台 Cocos 编辑器已自动导入 `ver 4.0.24`）及 `VfxLab.scene` 四道具按钮 + 双主题 + T3–T0 实拍验收留待人工确认；因工作树含并发会话脏件（K-045），本轮不自动 `commit`/`push`。
+
+## WXG-T-1456
+
+- **状态**：✅ 完成（2026-12-28 · GPU 光效重构 M2-0 · `beads-vfx-gpu-m2-framework-split-and-particles`）
+- **目标与范围**：新增纯逻辑清单契约 `vfx-theme-manifest.ts`（234L）；升级 `vfx-ring-dissolve.effect` / `vfx-ring-lite.effect` 支持 `ringParams.x < 0` 顶点色单槽进度（消除多环并发覆写）；将 `vfx-director.ts` 拆分为 `vfx-theme-loader.ts`（277L）+ `vfx-pool-runner.ts`（302L，含 `ParticleSystem2D` 6/2/1 对象池与 2×2 `atlas_256` 象限切片）+ 薄协调层 `vfx-director.ts`（221L）。
+- **验证与收口**：`framework:sync:check`、`typecheck`、`check:es5spread` 全过；5 套件 29/29 `vitest` 全绿；Cocos Creator 3.8.8 已签发 `.meta` 并完成 `VfxLab.scene` `[R]` 人工验收。
+- **交接三件套**：
+  - `production/specs/beads-vfx-gpu-m2-framework-split-and-particles/spec.md`
+  - `production/specs/beads-vfx-gpu-m2-framework-split-and-particles/tasks.md`
+  - `production/specs/beads-vfx-gpu-m2-framework-split-and-particles/checklist.md`
+
+## WXG-T-1457
+
+- **状态**：✅ 完成（2026-12-28 · GPU 光效重构 M2-1/M2-2 · 强依赖 `WXG-T-1456` · `beads-vfx-gpu-m2-dual-themes`）
+- **目标与范围**：新增确定性资产生成脚本 `tools/scripts/gen-vfx-theme-assets.mjs`（零 `Math.random()`），一次性交付 `vfx-classic`（26.34 KB ≤ 35 KB）与 `vfx-sakura`（28.58 KB ≤ 50 KB）两套分包（2×2 `atlas_256.png`、`theme-manifest.json`、12 份 `.plist`）与 `vfx-dual-themes-static.test.ts`；全程零改动任何 `.ts` 运行时逻辑代码。
+- **验证与收口**：Cocos Creator 3.8.8 已签发双分包 `.meta` 与 `"isBundle": true`；`VfxLab.scene` 双主题观感与雪崩压测 `[R]` 清单已人工确认验收。
+- **交接三件套**：
+  - `production/specs/beads-vfx-gpu-m2-dual-themes/spec.md`
+  - `production/specs/beads-vfx-gpu-m2-dual-themes/tasks.md`
+  - `production/specs/beads-vfx-gpu-m2-dual-themes/checklist.md`
+
+## WXG-T-1458
+
+- **状态**：🔄 规划就绪（2026-12-28 · 规划轨 · GPU 光效 M2-3 道具真机锚定与抛光 · 强依赖 `WXG-T-1456` & `WXG-T-1457` · `beads-powerup-gpu-vfx-polish-and-sync`）
+- **Base Commit**：`36d8b90c1c062b85f682f783c01a165640220db0`
+- **决策锁定**：用户拍板「方案 3」—— 串联 M2-0 / M2-1 / M2-2 双主题粒型图集后，一次性补齐 4 处真机断层（① 格坐标→设计像素 + Y-up→Y-down 翻转；② `matDissolve`/`matLite`/`matRimFlow` 材质 `tintColor` 置纯白消除青瓷/樱粉偏色；③ `BeadsBootstrap` 同步 `vfxThemeId`/`reduceMotion`/`liveDesignHeight()` 且 `gpuPowerupVfxActive` 加 `tier > 0` 守卫防 T0 双轨静默；④ GPU 退让门保留 2D `drawSwapArcs` 因果弧线）与四道具 M2 粒型/矩形贴合/弯弧/沙漏延迟起爆抛光。
+- **硬边界**：禁改 `.scene`/`.prefab`/`.meta`（`powerup-vfx-coords.ts.meta` 留 `[R]`）、禁改 `.effect` 与 `vfx-classic/`/`vfx-sakura/` 美术资产目录、禁改 `packages/framework/**`/`systems-index.md §3`/并发脏文件（`K-045`）；严守 `draw-powerup-band.ts ≤ 490L`、`vfx-director.ts ≤ 260L`、`vfx-pool-runner.ts ≤ 340L`。
+- **交接三件套**：
+  - `production/specs/beads-powerup-gpu-vfx-polish-and-sync/spec.md`
+  - `production/specs/beads-powerup-gpu-vfx-polish-and-sync/tasks.md`
+  - `production/specs/beads-powerup-gpu-vfx-polish-and-sync/checklist.md`

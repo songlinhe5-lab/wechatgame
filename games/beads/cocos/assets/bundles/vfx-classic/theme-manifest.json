@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "themeId": "classic",
+  "bundleName": "vfx-classic",
+  "atlasPath": "atlas_256",
+  "finaleTemplate": "burst-confetti",
+  "ringProfile": {
+    "tintHex": "#FFD480",
+    "ringWidth": 0.13,
+    "softness": 0.08,
+    "dissolveStrength": 0.38
+  },
+  "rimProfile": {
+    "tintHex": "#FFCC70",
+    "secondaryHex": "#FFF1D0",
+    "flowSpeed": 0.42,
+    "bandWidth": 0.055
+  },
+  "presets": {
+    "impact": {
+      "plistPath": "particles/impact",
+      "quadrant": "primarySprite",
+      "maxParticlesT3": 18
+    },
+    "flight-trail": {
+      "plistPath": "particles/flight-trail",
+      "quadrant": "sparkle",
+      "maxParticlesT3": 12
+    },
+    "combo-burst": {
+      "plistPath": "particles/combo-burst",
+      "quadrant": "sparkle",
+      "maxParticlesT3": 28
+    },
+    "color-wave": {
+      "plistPath": "particles/color-wave",
+      "quadrant": "softGlow",
+      "maxParticlesT3": 24
+    },
+    "iron-steam": {
+      "plistPath": "particles/iron-steam",
+      "quadrant": "secondarySprite",
+      "maxParticlesT3": 32
+    },
+    "victory-finale": {
+      "plistPath": "particles/victory-finale",
+      "quadrant": "primarySprite",
+      "maxParticlesT3": 64
+    }
+  }
+}
