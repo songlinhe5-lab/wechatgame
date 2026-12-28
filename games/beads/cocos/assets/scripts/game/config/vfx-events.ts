@@ -252,3 +252,29 @@ export function fillPowerupVfxEvent(
   if (params.colorHex !== undefined) out.colorHex = params.colorHex;
   return out;
 }
+
+/** 原地覆写复用 `VfxEmitEvent` 槽，发射非道具类 7 种玩法光效事件（热路径零分配）。 */
+export function fillGameplayVfxEvent(
+  out: VfxEmitEvent,
+  params: {
+    readonly kind: Exclude<VfxEventKind, 'powerup-sweep'>;
+    readonly anchorRow?: number; readonly anchorCol?: number;
+    readonly rectX?: number; readonly rectY?: number; readonly rectW?: number; readonly rectH?: number;
+    readonly tier?: number; readonly stage?: number; readonly durationMs?: number;
+    readonly colorHex?: string; readonly beadCount?: number;
+  },
+): VfxEmitEvent {
+  resetVfxEmitEvent(out, params.kind);
+  out.anchorRow = params.anchorRow ?? -1;
+  out.anchorCol = params.anchorCol ?? -1;
+  out.rectX = params.rectX ?? 0;
+  out.rectY = params.rectY ?? 0;
+  out.rectW = params.rectW ?? 0;
+  out.rectH = params.rectH ?? 0;
+  out.tier = params.tier ?? 0;
+  out.stage = params.stage ?? 0;
+  out.durationMs = params.durationMs ?? 0;
+  out.beadCount = params.beadCount ?? 0;
+  if (params.colorHex !== undefined) out.colorHex = params.colorHex;
+  return out;
+}

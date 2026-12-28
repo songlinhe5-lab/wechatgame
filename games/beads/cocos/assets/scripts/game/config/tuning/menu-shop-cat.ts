@@ -128,14 +128,11 @@ export const SHOP_CAT_SCENE_BOXES = Object.freeze({
 
 // ─────────── [WXG-T-1357 · spec §2.2] 光效主题买断价与 S12 良工 9 折券常量
 /**
- * Wave 4 程序化光效主题与托盘皮肤买断价（[非冻结·playtest 可调参位]，同 `SKIN_PRICES_COINS` 先例）。
- * 总池 = 350 + 500 + 700 + 900 = 2450 豆；默认档 `classic` 走存档初值免费拥有。
+ * `[WXG-T-1459]` 一期 GPU 光效主题买断价：仅保留旗舰主题 `window-sakura`（500 豆）；
+ * 默认档 `classic` 免费拥有；旧 3 套程序化主题已下线。
  */
 export const VFX_THEME_PRICES_COINS: Readonly<Record<string, number>> = Object.freeze({
-    'warm-wood-origin': 350,
     'window-sakura': 500,
-    'celadon-ripple': 700,
-    'gold-stardust': 900,
 });
 
 /** S12 良工阶门槛：累计解锁手艺印章数 ≥ 8 自动幂等发放 1 张装扮 9 折券。 */

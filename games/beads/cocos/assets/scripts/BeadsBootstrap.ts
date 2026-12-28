@@ -27,10 +27,13 @@ import {
   type RawPlatformRuntimeConfig,
 } from './game/config/ad-placements';
 import { TELEMETRY_ENDPOINT } from './game/config/tuning';
-import { setLiveVisibleXBounds } from './game/config/tuning/layout';
-import { VFX_EVENT_BUS_TOPIC, type VfxEmitEvent } from './game/config/vfx-events';
+import { DESIGN_W, liveDesignHeight, setLiveVisibleXBounds } from './game/config/tuning/layout';
+import { VFX_EVENT_BUS_TOPIC, type VfxEmitEvent, type VfxThemeId } from './game/config/vfx-events';
+import { resolveActiveVfxThemeId } from './game/config/vfx-theme-manifest';
 import { createBeadsAppPlugins, createBeadsShell, type BeadsShell } from './game/index';
 import { RANK_OPEN_DATA_TEXTURE } from './game/systems/rank-panel';
+import { resolvePowerupVfxDesignCoords } from './game/view/powerup-vfx-coords';
+import { resolveGameplayVfxDesignCoords } from './game/view/vfx-event-coords';
 import { createShowcaseClip, maybeCreateBeadsBlitCarrier } from './host/beads-blit-carrier';
 import { installBeadFieldSpike } from './spike/bead-field-host';
 import { maybeInstallCarrierBench } from './spike/carrier-bench';
@@ -130,9 +133,12 @@ function createHostRestart(): () => void {
 @ccclass('BeadsBootstrap')
 export class BeadsBootstrap extends Bootstrap {
   private _vfxDirector: BeadsVfxDirector | null = null;
-  /** 供渲染侧退让门读取：仅当 GPU 导演预热就绪时为 true，否则安全回退 2D 特效。 */
+  private _shell: BeadsShell | null = null;
+  private _lastVfxTheme: VfxThemeId = 'classic';
+  private _lastReduceMotion = false;
+  /** 供渲染侧退让门读取：仅当 GPU 导演预热就绪且档位高于 T0 时为 true，防双轨静默。 */
   get gpuPowerupVfxActive(): boolean {
-    return this._vfxDirector?.isReady === true;
+    return this._vfxDirector?.isReady === true && this._vfxDirector.getHudStats().tier > 0;
   }
 
   private _ensureVfxDirector(): BeadsVfxDirector | null {
@@ -186,7 +192,28 @@ export class BeadsBootstrap extends Bootstrap {
         self._ensureVfxDirector();
         offVfx = ctx.services.events.on(VFX_EVENT_BUS_TOPIC, (payload: unknown) => {
           const d = self._ensureVfxDirector();
-          if (d && d.isReady) d.emit(payload as VfxEmitEvent);
+          if (!d || !d.isReady) return;
+          const ev = payload as VfxEmitEvent;
+          const snap = self._shell?.play?.snapshot;
+          const designH = liveDesignHeight();
+          d.setDesignSize(DESIGN_W, designH);
+          if (snap) {
+            const nextTheme = resolveActiveVfxThemeId(snap.vfxThemeId);
+            if (nextTheme !== self._lastVfxTheme) {
+              self._lastVfxTheme = nextTheme;
+              void d.switchTheme(nextTheme);
+            }
+            if (snap.reduceMotion !== self._lastReduceMotion) {
+              self._lastReduceMotion = snap.reduceMotion;
+              d.setReduceMotion(snap.reduceMotion);
+            }
+            if (ev.kind === 'powerup-sweep') {
+              resolvePowerupVfxDesignCoords(ev, snap, designH);
+            } else {
+              resolveGameplayVfxDesignCoords(ev, snap, designH);
+            }
+          }
+          d.emit(ev);
         });
       },
       onDispose(): void {
@@ -239,6 +266,7 @@ export class BeadsBootstrap extends Bootstrap {
       // WXG-T-247 / ADR-0030 S0·S2 三臂载体取证：仅 `?bench=1` 且允许调试时生效。
       maybeInstallCarrierBench();
     }
+    this._shell = shell;
     return shell;
   }
 

@@ -45,7 +45,6 @@ import type { SkinConfirmMode, SkinsTabKind } from '../src/view/meta-types.js';
 import {
     BEAD_STYLE_PRICES_COINS,
     CRAFT_STAMPS,
-    COLOR_WAVE_SWEEP_MS,
     DESIGN_H,
     DESIGN_W,
     IRON_FINALE_MS,
@@ -66,7 +65,6 @@ import {
 import {
     DEFAULT_VFX_THEME,
     DEFAULT_VFX_THEME_ID,
-    GOLD_STARDUST_FLASH_MAX_MS,
     VFX_THEME_MAX_ACCENT_SATURATION,
     VFX_THEME_MAX_WELL_SATURATION,
     VFX_THEME_MIN_INK_CONTRAST,
@@ -352,48 +350,42 @@ const QUIET_SEED = {
 
 // ══════════════════════════════════════════════════════════════ S1 色板 / 门禁 / 定价
 
-describe('WXG-T-1357 S1 —— 色板 / 饱和度 / WCAG 对比度机械门与定价', () => {
-    it('5 档齐全、注册序与 id 表一致、仅 classic 为 isClassic、仅 gold-stardust 走 300ms 星尘门', () => {
+describe('WXG-T-1357 / WXG-T-1459 S1 —— 色板 / 饱和度 / WCAG 对比度机械门与一期双主题定价', () => {
+    it('一期 2 档齐全、注册序与 id 表一致、仅 classic 为 isClassic，旧 3 套已下线', () => {
         const themes = registeredVfxThemes();
-        expect(themes).toHaveLength(5);
+        expect(themes).toHaveLength(2);
         expect(registeredVfxThemeIds()).toEqual([
             'classic',
-            'warm-wood-origin',
             'window-sakura',
-            'celadon-ripple',
-            'gold-stardust',
         ]);
         expect(themes.map((t) => t.id)).toEqual([...registeredVfxThemeIds()]);
-        expect(themes.map((t) => t.label)).toEqual(['经典原木', '暖木原韵', '晴窗樱落', '青瓷水韵', '金箔星尘']);
+        expect(themes.map((t) => t.label)).toEqual(['经典原木', '晴窗樱落']);
 
         for (const t of themes) {
             expect(t.isClassic, t.id).toBe(t.id === 'classic');
-            expect(t.stardustFlashOnly, t.id).toBe(t.id === 'gold-stardust');
-            if (t.id === 'gold-stardust') {
-                expect(t.stardustFlashMaxMs).toBe(GOLD_STARDUST_FLASH_MAX_MS);
-                expect(t.stardustFlashMaxMs).toBe(300);
-            } else {
-                expect(t.stardustFlashMaxMs, t.id).toBe(0);
-            }
+            expect(t.stardustFlashOnly, t.id).toBe(false);
+            expect(t.stardustFlashMaxMs, t.id).toBe(0);
         }
         expect(DEFAULT_VFX_THEME_ID).toBe('classic');
         expect(DEFAULT_VFX_THEME).toBe(vfxThemeById('classic'));
         expect(vfxThemeById('nope')).toBeUndefined();
         expect(vfxThemeLabel('nope')).toBe('nope');
         expect(isRegisteredVfxThemeId('classic')).toBe(true);
-        expect(isRegisteredVfxThemeId('gold-stardust')).toBe(true);
+        expect(isRegisteredVfxThemeId('window-sakura')).toBe(true);
+        expect(isRegisteredVfxThemeId('warm-wood-origin')).toBe(false);
+        expect(isRegisteredVfxThemeId('celadon-ripple')).toBe(false);
+        expect(isRegisteredVfxThemeId('gold-stardust')).toBe(false);
         expect(isRegisteredVfxThemeId('bogus')).toBe(false);
         expect(isRegisteredVfxThemeId('toString')).toBe(false);
         expect(isRegisteredVfxThemeId('__proto__')).toBe(false);
     });
 
-    it('门禁常量精确；4 套非经典 well S_hsv <= 0.12、vfxAccent S_hsv <= 0.60、CR(ink, well) >= 4.5:1', () => {
+    it('门禁常量精确；非经典主题 well S_hsv <= 0.12、vfxAccent S_hsv <= 0.60、CR(ink, well) >= 4.5:1', () => {
         expect(VFX_THEME_MAX_WELL_SATURATION).toBe(0.12);
         expect(VFX_THEME_MAX_ACCENT_SATURATION).toBe(0.6);
         expect(VFX_THEME_MIN_INK_CONTRAST).toBe(4.5);
-        expect(GOLD_STARDUST_FLASH_MAX_MS).toBe(300);
 
-        expect(NON_CLASSIC_THEMES).toHaveLength(4);
+        expect(NON_CLASSIC_THEMES).toHaveLength(1);
         for (const t of NON_CLASSIC_THEMES) {
             const wellS = hsvSV(t.trayInnerWell).s;
             const accentS = hsvSV(t.vfxAccent).s;
@@ -411,12 +403,9 @@ describe('WXG-T-1357 S1 —— 色板 / 饱和度 / WCAG 对比度机械门与�
         expect(wcagContrast('#FFFFFF', '#FFFFFF')).toBeLessThan(VFX_THEME_MIN_INK_CONTRAST);
     });
 
-    it('定价 350 / 500 / 700 / 900（总池 2450）与 4 套非经典 id 双向锁定', () => {
+    it('定价 500（window-sakura）与非经典 id 双向锁定', () => {
         expect(VFX_THEME_PRICES_COINS).toEqual({
-            'warm-wood-origin': 350,
             'window-sakura': 500,
-            'celadon-ripple': 700,
-            'gold-stardust': 900,
         });
         const ids = Object.keys(VFX_THEME_PRICES_COINS).sort();
         const nonClassicIds = NON_CLASSIC_THEMES.map((t) => t.id).sort();
@@ -424,7 +413,7 @@ describe('WXG-T-1357 S1 —— 色板 / 饱和度 / WCAG 对比度机械门与�
         expect(VFX_THEME_PRICES_COINS['classic']).toBeUndefined();
         let pool = 0;
         for (const id of nonClassicIds) pool += VFX_THEME_PRICES_COINS[id]!;
-        expect(pool).toBe(2450);
+        expect(pool).toBe(500);
 
         expect(STAMP_CRAFTSMAN_THRESHOLD).toBe(8);
         expect(STAMP_DISCOUNT_RATE).toBe(0.9);
@@ -463,28 +452,25 @@ describe('WXG-T-1357 S2 —— 经典态零漂移与未注册 id 回落', () => 
 
         for (const t of NON_CLASSIC_THEMES) {
             for (const key of ['trayOuterFrame', 'trayInnerWell', 'traySlotRing', 'vfxAccent', 'vfxGlow', 'vfxSecondary'] as const) {
-                // warm-wood-origin 与 classic 同值不具判别性；其余 3 套色值必不出现。
-                if (t.id === 'warm-wood-origin') continue;
                 expect(colorUsed(classic, t[key]), `classic 不应出现 ${t.id}.${key}`).toBe(false);
             }
         }
-        // 经典态无槽环（槽环为非默认 4 套程序化新语汇）。
+        // 经典态无槽环（槽环为非默认程序化托盘语汇）。
         const classicRings = circlesOf(classic).filter(
             (c) => c.lineWidth === 1.5 && c.r === TRAY_SLOT * 0.46 && c.stroke !== undefined && alphaOf(c.stroke) === 0.28,
         );
         expect(classicRings).toHaveLength(0);
     });
 
-    it('warm-wood-origin（与 classic 同色但 isClassic=false）命令数更多且出现槽环 ⇒ 非默认分支真实生效', () => {
+    it('window-sakura（isClassic=false）命令数更多且出现槽环 ⇒ 非默认分支真实生效', () => {
         const base = baseSnap();
-        // 同一静态帧口径（关扩容动画）下对比，避免扩容 CTA 干扰命令数差。
         const still: Snap = { ...base, trayCanExpand: false, trayExpandProgress: 0, trayExpandFromRows: 0 };
         const classic = render({ ...still, vfxThemeId: 'classic' }).commands;
-        const warm = vfxThemeById('warm-wood-origin')!;
-        const warmCmds = render({ ...still, vfxThemeId: 'warm-wood-origin' }).commands;
-        expect(warmCmds.length).toBeGreaterThan(classic.length);
-        const rings = circlesOf(warmCmds).filter(
-            (c) => c.stroke === withAlpha(warm.traySlotRing, 0.28) && c.lineWidth === 1.5 && c.r === TRAY_SLOT * 0.46,
+        const sakura = vfxThemeById('window-sakura')!;
+        const sakuraCmds = render({ ...still, vfxThemeId: 'window-sakura' }).commands;
+        expect(sakuraCmds.length).toBeGreaterThan(classic.length);
+        const rings = circlesOf(sakuraCmds).filter(
+            (c) => c.stroke === withAlpha(sakura.traySlotRing, 0.28) && c.lineWidth === 1.5 && c.r === TRAY_SLOT * 0.46,
         );
         expect(rings).toHaveLength(base.traySlots.length);
     });
@@ -669,15 +655,9 @@ function strokedCirclePrefix(cmds: readonly DrawCommand[], hex: string): CircleC
     return circlesOf(cmds).filter((c) => c.stroke !== undefined && c.stroke.startsWith(pre));
 }
 
-function filledCirclePrefix(cmds: readonly DrawCommand[], hex: string): CircleCmd[] {
-    const pre = prefixOf(hex);
-    return circlesOf(cmds).filter((c) => c.fill !== undefined && c.fill.startsWith(pre));
-}
-
-describe('WXG-T-1357 S4 —— VfxTheme 染色、盘缘优先级栈与 gold-stardust ≤300ms 星尘门', () => {
+describe('WXG-T-1357 / WXG-T-1459 S4 —— VfxTheme 2D 回退染色与盘缘优先级栈', () => {
     const base = baseSnap();
     const sakura = vfxThemeById('window-sakura')!;
-    const stardust = vfxThemeById('gold-stardust')!;
 
     const quietSnap = (over: Partial<Snap>): Snap => ({
         ...base,
@@ -704,7 +684,7 @@ describe('WXG-T-1357 S4 —— VfxTheme 染色、盘缘优先级栈与 gold-star
         ...over,
     });
 
-    it('冲击环 / 星屑：非经典主题换主题色，gold-stardust 无星屑且环 α 上限 0.45', () => {
+    it('2D 回退冲击环：非经典主题使用主题色环（复杂粒子交由 GPU 管线）', () => {
         const impactOver: Partial<Snap> = {
             beadStyle: 'facet-4',
             impactCount: 1,
@@ -718,19 +698,7 @@ describe('WXG-T-1357 S4 —— VfxTheme 染色、盘缘优先级栈与 gold-star
         const sakuraCmds = render(quietSnap({ ...impactOver, vfxThemeId: sakura.id })).commands;
         const sakuraRings = strokedCirclePrefix(sakuraCmds, sakura.vfxAccent);
         expect(sakuraRings).toHaveLength(1);
-        expect(alphaOf(sakuraRings[0]!.stroke!)).toBeLessThanOrEqual(0.65);
-        // [WXG-T-1447] sakura-petal 改为 4 枚旋转椭圆花瓣多边形（2 vfxAccent + 2 vfxGlow）。
-        const sakuraPetals = filledPolyPrefix(sakuraCmds, sakura.vfxAccent).concat(filledPolyPrefix(sakuraCmds, sakura.vfxGlow));
-        expect(sakuraPetals).toHaveLength(4);
-        // 非 gold-stardust 不应触发窗口② 金箔星尘配色。
-        expect(filledPolyPrefix(sakuraCmds, stardust.vfxAccent)).toHaveLength(0);
-
-        const goldCmds = render(quietSnap({ ...impactOver, vfxThemeId: stardust.id })).commands;
-        const goldRings = strokedCirclePrefix(goldCmds, stardust.vfxAccent);
-        expect(goldRings).toHaveLength(1);
-        // [WXG-T-1447] gold-glint 恢复星屑并取消 0.45 压暗上限。
-        expect(alphaOf(goldRings[0]!.stroke!)).toBeGreaterThan(0);
-        expect(filledCirclePrefix(goldCmds, stardust.vfxAccent).concat(filledCirclePrefix(goldCmds, stardust.vfxGlow)).length).toBeGreaterThan(0);
+        expect(alphaOf(sakuraRings[0]!.stroke!)).toBeGreaterThan(0);
     });
 
     it('comboVfx particles / burst：星芒与灯晕随主题色染色，不出现 goldAccent 星芒', () => {
@@ -806,52 +774,12 @@ describe('WXG-T-1357 S4 —— VfxTheme 染色、盘缘优先级栈与 gold-star
         expect(filledRectPrefix(feverUrgent, sakura.vfxGlow), 'U1 命中 Fever 让位').toHaveLength(0);
     });
 
-    it('gold-stardust 窗口②：≤300ms 出现 6 枚金箔星尘，>300ms 与 reduceMotion 均 0', () => {
-        const windowTwo = (progress: number, reduceMotion = false): readonly DrawCommand[] => render(quietSnap({
-            vfxThemeId: stardust.id,
-            colorCueMode: 'pulse',
-            colorWaveProgress: progress,
-            reduceMotion,
-        })).commands;
-
-        const pIn = 0.1;
-        const cwT = pIn * COLOR_WAVE_SWEEP_MS;
-        expect(cwT).toBeGreaterThan(0);
-        expect(cwT).toBeLessThanOrEqual(GOLD_STARDUST_FLASH_MAX_MS);
-        const flashA = Math.sin(Math.PI * (cwT / GOLD_STARDUST_FLASH_MAX_MS));
-        const inCmds = windowTwo(pIn);
-        expect(filledPolyPrefix(inCmds, stardust.vfxAccent).filter((p) => p.fill === withAlpha(stardust.vfxAccent, flashA))).toHaveLength(3);
-        expect(filledPolyPrefix(inCmds, stardust.vfxGlow).filter((p) => p.fill === withAlpha(stardust.vfxGlow, flashA))).toHaveLength(3);
-
-        // >300ms 立即 0 命令。
-        expect(0.5 * COLOR_WAVE_SWEEP_MS).toBeGreaterThan(GOLD_STARDUST_FLASH_MAX_MS);
-        const outCmds = windowTwo(0.5);
-        expect(filledPolyPrefix(outCmds, stardust.vfxAccent)).toHaveLength(0);
-        expect(filledPolyPrefix(outCmds, stardust.vfxGlow)).toHaveLength(0);
-
-        // reduceMotion 整条关停。
-        const rmCmds = windowTwo(pIn, true);
-        expect(filledPolyPrefix(rmCmds, stardust.vfxAccent)).toHaveLength(0);
-        expect(filledPolyPrefix(rmCmds, stardust.vfxGlow)).toHaveLength(0);
-    });
-
-    it('gold-stardust 窗口①：烫熨拍 4 星屑改主题色；其余主题保持 palette 原色', () => {
-        const p4 = (IRON_STAGE4_START_MS + 135) / IRON_FINALE_MS; // 1515 / 1650 = 0.918.., 拍4 sparkleProgress = 0.5
+    it('2D 回退烫熨拍 4：非经典与经典均保持统一 palette 原色，D1 无拍 4 星屑', () => {
+        const p4 = (IRON_STAGE4_START_MS + 135) / IRON_FINALE_MS;
         const ironOver: Partial<Snap> = { waveProgress: p4, ironFused: true };
-
-        const goldCmds = render(quietSnap({ ...ironOver, vfxThemeId: stardust.id })).commands;
-        expect(filledPolyPrefix(goldCmds, stardust.vfxAccent).length).toBeGreaterThan(0);
-        expect(filledPolyPrefix(goldCmds, stardust.vfxGlow).length).toBeGreaterThan(0);
-
         const sakuraCmds = render(quietSnap({ ...ironOver, vfxThemeId: sakura.id })).commands;
-        // [WXG-T-1447] 全部非经典主题拍 4 星屑均按主题 vfxAccent / vfxGlow 着色。
-        expect(filledPolyPrefix(sakuraCmds, sakura.vfxAccent).length).toBeGreaterThan(0);
-        expect(filledPolyPrefix(sakuraCmds, sakura.vfxGlow).length).toBeGreaterThan(0);
-
-        // D1（reduceMotion）⇒ 无拍 4 星屑（stage 2）。
-        const goldRm = render(quietSnap({ ...ironOver, vfxThemeId: stardust.id, reduceMotion: true })).commands;
-        expect(filledPolyPrefix(goldRm, stardust.vfxAccent)).toHaveLength(0);
-        expect(filledPolyPrefix(goldRm, stardust.vfxGlow)).toHaveLength(0);
+        const sakuraRm = render(quietSnap({ ...ironOver, vfxThemeId: sakura.id, reduceMotion: true })).commands;
+        expect(sakuraCmds.length).toBeGreaterThan(sakuraRm.length);
     });
 
     function stoppedStarCount(cmds: readonly DrawCommand[], accentHex: string): number {
@@ -889,62 +817,41 @@ describe('WXG-T-1357 S5 —— 装扮馆 3 页签 / 2 页 5 卡 / buy-vfx 二钮
             if (i > 0) expect(tabs3[i]!.x).toBeGreaterThan(tabs3[i - 1]!.x + tabs3[i - 1]!.w);
         }
 
-        // vfx 5 档 ⇒ 2 页，第 0 页 4 卡、第 1 页仅 1 卡。
-        expect(skinsTotalPages('vfx-tray')).toBe(2);
-        expect(skinCardBoxesFor(content, 'vfx-tray', 0)).toHaveLength(4);
-        expect(skinCardBoxesFor(content, 'vfx-tray', 1)).toHaveLength(1);
+        // vfx 一期 2 档 ⇒ 1 页 2 卡。
+        expect(skinsTotalPages('vfx-tray')).toBe(1);
+        expect(skinCardBoxesFor(content, 'vfx-tray', 0)).toHaveLength(2);
 
-        // buy-vfx 仅 2 钮（零试用中槽幽灵）；第 1 页仅 slot 4 一个可点热区。
+        // buy-vfx 仅 2 钮（零试用中槽幽灵）；第 0 页仅 slot 0/1 两个可点热区。
         const confirm = metaLayout('skin-confirm', WALL_ROWS, undefined, true, 'buy-vfx', 'vfx-tray');
         expect(confirm.buttons.map((b) => b.id)).toEqual(['skin-confirm-cancel', 'skin-confirm-ok']);
         expect(confirm.buttons.some((b) => b.id === 'skin-confirm-trial')).toBe(false);
-        const vfx1 = metaLayout('skins', WALL_ROWS, undefined, true, 'buy', 'vfx-tray', 1);
-        expect(vfx1.buttons.filter((b) => b.id === 'skin-tap').map((b) => b.slot)).toEqual([4]);
-        expect(vfx1.buttons.some((b) => b.id === 'skin-tap' && b.slot === 5)).toBe(false);
+        const vfx0Layout = metaLayout('skins', WALL_ROWS, undefined, true, 'buy', 'vfx-tray', 0);
+        expect(vfx0Layout.buttons.filter((b) => b.id === 'skin-tap').map((b) => b.slot)).toEqual([0, 1]);
+        expect(vfx0Layout.buttons.some((b) => b.id === 'skin-tap' && b.slot === 2)).toBe(false);
     });
 
-    it('买断暖木原韵（350）：3 页签 5 卡分页、确认页 buy-vfx 二钮零试用、扣豆穿戴并写档', () => {
-        const price = VFX_THEME_PRICES_COINS['warm-wood-origin']!;
-        expect(price).toBe(350);
+    it('买断晴窗樱落（500）：3 页签 2 卡、确认页 buy-vfx 二钮零试用、扣豆穿戴并写档', () => {
+        const price = VFX_THEME_PRICES_COINS['window-sakura']!;
+        expect(price).toBe(500);
         const r = rig({ seedMeta: { ...QUIET_SEED, coins: 1000 } });
         openSkins(r.shell);
         expect(tapButton(r.shell, 'skins', 'skins-tab-vfx')).toBe(true);
 
         const vfx0 = metaLayout('skins', WALL_ROWS, r.shell.menuAnchors, true, 'buy', 'vfx-tray', 0);
-        expect(vfx0.buttons.filter((b) => b.id === 'skin-tap').map((b) => b.slot)).toEqual([0, 1, 2, 3]);
-        expect(vfx0.buttons.some((b) => b.id === 'skins-page-prev')).toBe(true);
-        expect(vfx0.buttons.some((b) => b.id === 'skins-page-next')).toBe(true);
+        expect(vfx0.buttons.filter((b) => b.id === 'skin-tap').map((b) => b.slot)).toEqual([0, 1]);
         const texts0 = textsOf(settledFrame(r.shell));
         expect(texts0).toContain('珠面');
         expect(texts0).toContain('台面垫');
         expect(texts0).toContain('光效');
-        expect(texts0).toContain('1/2');
-        expect(texts0).not.toContain('2/2');
         expect(texts0).toContain('经典原木');
-        expect(texts0).toContain('暖木原韵');
         expect(texts0).toContain('晴窗樱落');
-        expect(texts0).toContain('青瓷水韵');
+        expect(texts0).not.toContain('暖木原韵');
+        expect(texts0).not.toContain('青瓷水韵');
         expect(texts0).not.toContain('金箔星尘');
         expect(texts0).toContain('穿戴中');
-        expect(texts0).toContain('解锁 350');
         expect(texts0).toContain('解锁 500');
-        expect(texts0).toContain('解锁 700');
 
-        // 第 2 页：1 张卡（slot 4 = 金箔星尘），无第 2 槽幽灵热区。
-        expect(tapButton(r.shell, 'skins', 'skins-page-next', undefined, 'buy', 'vfx-tray', 0)).toBe(true);
-        const vfx1 = metaLayout('skins', WALL_ROWS, r.shell.menuAnchors, true, 'buy', 'vfx-tray', 1);
-        expect(vfx1.buttons.filter((b) => b.id === 'skin-tap').map((b) => b.slot)).toEqual([4]);
-        const texts1 = textsOf(settledFrame(r.shell));
-        expect(texts1).toContain('2/2');
-        expect(texts1).toContain('金箔星尘');
-        expect(texts1).toContain('解锁 900');
-        const content = computeDialogLayout('tall', 0, true).content;
-        const ghost = centerOfBox(skinCardBoxesFor(content, 'vfx-tray', 0)[1]!);
-        expect(r.shell.tapMeta(ghost.x, ghost.y)).toBe(false);
-        expect(r.shell.overlay).toBe('skins');
-
-        // 回第 0 页点暖木原韵（slot 1）→ buy-vfx 二钮确认。
-        expect(tapButton(r.shell, 'skins', 'skins-page-prev', undefined, 'buy', 'vfx-tray', 1)).toBe(true);
+        // 点晴窗樱落（slot 1）→ buy-vfx 二钮确认。
         expect(tapButton(r.shell, 'skins', 'skin-tap', 1, 'buy', 'vfx-tray', 0)).toBe(true);
         expect(r.shell.overlay).toBe('skin-confirm');
         expect(r.iaa).toHaveLength(0);
@@ -952,7 +859,7 @@ describe('WXG-T-1357 S5 —— 装扮馆 3 页签 / 2 页 5 卡 / buy-vfx 二钮
         expect(confirmLayout.buttons.map((b) => b.id)).toEqual(['skin-confirm-cancel', 'skin-confirm-ok']);
         const confirmTexts = textsOf(settledFrame(r.shell));
         expect(confirmTexts).toContain('确认解锁');
-        expect(confirmTexts).toContain('暖木原韵');
+        expect(confirmTexts).toContain('晴窗樱落');
         expect(confirmTexts).toContain(`确定消耗 ${price} 豆子解锁该光效吗？`);
         expect(confirmTexts).toContain('确认购买');
         expect(confirmTexts).not.toContain('试用1局');
@@ -963,17 +870,17 @@ describe('WXG-T-1357 S5 —— 装扮馆 3 页签 / 2 页 5 卡 / buy-vfx 二钮
         expect(r.shell.tapMeta(trialPt.x, trialPt.y)).toBe(false);
         expect(r.shell.overlay).toBe('skin-confirm');
 
-        // 确认购买：精确扣 350 豆、落档拥有、穿戴并回落到 skins 叠层。
+        // 确认购买：精确扣 500 豆、落档拥有、穿戴并回落到 skins 叠层。
         expect(tapButton(r.shell, 'skin-confirm', 'skin-confirm-ok', undefined, 'buy-vfx', 'vfx-tray')).toBe(true);
         expect(r.shell.meta!.coins).toBe(1000 - price);
-        expect(r.shell.meta!.ownsVfxTheme('warm-wood-origin')).toBe(true);
-        expect(r.shell.play.vfxThemeId).toBe('warm-wood-origin');
+        expect(r.shell.meta!.ownsVfxTheme('window-sakura')).toBe(true);
+        expect(r.shell.play.vfxThemeId).toBe('window-sakura');
         expect(r.shell.overlay).toBe('skins');
         const saved = JSON.parse(r.storage.get(SAVE_KEY)!) as { settings: { vfxThemeId: string } };
-        expect(saved.settings.vfxThemeId).toBe('warm-wood-origin');
+        expect(saved.settings.vfxThemeId).toBe('window-sakura');
         const metaDoc = JSON.parse(r.storage.get(META_KEY)!) as { coins: number; ownedVfxThemeIds: string[] };
         expect(metaDoc.coins).toBe(1000 - price);
-        expect(metaDoc.ownedVfxThemeIds).toContain('warm-wood-origin');
+        expect(metaDoc.ownedVfxThemeIds).toContain('window-sakura');
         r.shell.dispose();
     });
 
@@ -1003,7 +910,7 @@ describe('WXG-T-1357 S5 —— 装扮馆 3 页签 / 2 页 5 卡 / buy-vfx 二钮
         expect(hubTexts).toContain('穿戴');
         expect(hubTexts).not.toContain('解锁 500');
 
-        expect(tapButton(r.shell, 'skins', 'skin-tap', 2, 'buy', 'vfx-tray', 0)).toBe(true);
+        expect(tapButton(r.shell, 'skins', 'skin-tap', 1, 'buy', 'vfx-tray', 0)).toBe(true);
         expect(r.shell.overlay).toBe('skin-confirm');
         const equipLayout = metaLayout('skin-confirm', WALL_ROWS, r.shell.menuAnchors, true, 'equip', 'vfx-tray');
         expect(equipLayout.buttons.map((b) => b.id)).toEqual(['skin-confirm-cancel', 'skin-confirm-ok']);
@@ -1025,8 +932,8 @@ describe('WXG-T-1357 S5 —— 装扮馆 3 页签 / 2 页 5 卡 / buy-vfx 二钮
         r.shell.dispose();
     });
 
-    it('余额差 1 豆（349 < 350）：确认返 false、零扣款零写档、弹窗保留可取消', () => {
-        const price = VFX_THEME_PRICES_COINS['warm-wood-origin']!;
+    it('余额差 1 豆（499 < 500）：确认返 false、零扣款零写档、弹窗保留可取消', () => {
+        const price = VFX_THEME_PRICES_COINS['window-sakura']!;
         const r = rig({ seedMeta: { ...QUIET_SEED, coins: price - 1 } });
         openSkins(r.shell);
         expect(tapButton(r.shell, 'skins', 'skins-tab-vfx')).toBe(true);
@@ -1037,7 +944,7 @@ describe('WXG-T-1357 S5 —— 装扮馆 3 页签 / 2 页 5 卡 / buy-vfx 二钮
         const saveBefore = r.storage.get(SAVE_KEY);
         expect(tapButton(r.shell, 'skin-confirm', 'skin-confirm-ok', undefined, 'buy-vfx', 'vfx-tray')).toBe(false);
         expect(r.shell.meta!.coins).toBe(price - 1);
-        expect(r.shell.meta!.ownsVfxTheme('warm-wood-origin')).toBe(false);
+        expect(r.shell.meta!.ownsVfxTheme('window-sakura')).toBe(false);
         expect(r.shell.play.vfxThemeId).toBe(DEFAULT_VFX_THEME_ID);
         expect(r.shell.overlay).toBe('skin-confirm');
         expect(r.storage.get(META_KEY)).toBe(metaBefore);
@@ -1050,13 +957,11 @@ describe('WXG-T-1357 S5 —— 装扮馆 3 页签 / 2 页 5 卡 / buy-vfx 二钮
         r.shell.dispose();
     });
 
-    it('关闭重开复位：从光效托盘第 2 页关闭后重开 ⇒ 回珠面第 0 页（1/2）', () => {
+    it('关闭重开复位：从光效页签关闭后重开 ⇒ 回珠面第 0 页（1/2）', () => {
         const r = rig({ seedMeta: { ...QUIET_SEED, coins: 0 } });
         openSkins(r.shell);
         expect(tapButton(r.shell, 'skins', 'skins-tab-vfx')).toBe(true);
-        expect(tapButton(r.shell, 'skins', 'skins-page-next', undefined, 'buy', 'vfx-tray', 0)).toBe(true);
-        expect(textsOf(settledFrame(r.shell))).toContain('2/2');
-        expect(tapButton(r.shell, 'skins', 'close-skins', undefined, 'buy', 'vfx-tray', 1)).toBe(true);
+        expect(tapButton(r.shell, 'skins', 'close-skins', undefined, 'buy', 'vfx-tray', 0)).toBe(true);
         expect(r.shell.overlay).toBe('none');
         openSkins(r.shell);
         const reopened = metaLayout('skins', WALL_ROWS, r.shell.menuAnchors);
@@ -1184,63 +1089,63 @@ describe('WXG-T-1357 S6 —— S12 良工 9 折券发券 / 三类装扮 9 折核
         expect(bDoc.stampDiscountTickets).toBe(0);
         expect(bDoc.ownedBeadStyleIds).toContain(beadId);
 
-        const vfxPrice = VFX_THEME_PRICES_COINS['warm-wood-origin']!;
+        const vfxPrice = VFX_THEME_PRICES_COINS['window-sakura']!;
         const c = metaRig({ coins: 1000, stampDiscountTickets: 1, stampCraftsmanTierGranted: true });
-        expect(c.ms.buyVfxTheme('warm-wood-origin', true)).toBe(true);
+        expect(c.ms.buyVfxTheme('window-sakura', true)).toBe(true);
         expect(c.ms.coins).toBe(1000 - discountedCosmeticPrice(vfxPrice, true));
-        expect(c.ms.coins).toBe(685);
+        expect(c.ms.coins).toBe(550);
         expect(c.ms.stampDiscountTickets).toBe(0);
-        expect(c.ms.ownsVfxTheme('warm-wood-origin')).toBe(true);
+        expect(c.ms.ownsVfxTheme('window-sakura')).toBe(true);
         const cDoc = JSON.parse(c.storage.get(META_KEY)!) as {
             coins: number;
             stampDiscountTickets: number;
             ownedVfxThemeIds: string[];
         };
-        expect(cDoc.coins).toBe(685);
+        expect(cDoc.coins).toBe(550);
         expect(cDoc.stampDiscountTickets).toBe(0);
-        expect(cDoc.ownedVfxThemeIds).toContain('warm-wood-origin');
+        expect(cDoc.ownedVfxThemeIds).toContain('window-sakura');
 
         // 默认 useDiscountTicket=false：原价扣豆、不扣券（既有单测兼容门）。
-        const d = metaRig({ coins: 350, stampDiscountTickets: 1, stampCraftsmanTierGranted: true });
-        expect(d.ms.buyVfxTheme('warm-wood-origin')).toBe(true);
+        const d = metaRig({ coins: 500, stampDiscountTickets: 1, stampCraftsmanTierGranted: true });
+        expect(d.ms.buyVfxTheme('window-sakura')).toBe(true);
         expect(d.ms.coins).toBe(0);
         expect(d.ms.stampDiscountTickets).toBe(1);
         // 0 券即便传 true 仍按原价。
-        const e = metaRig({ coins: 350, stampDiscountTickets: 0, stampCraftsmanTierGranted: true });
-        expect(e.ms.buyVfxTheme('warm-wood-origin', true)).toBe(true);
+        const e = metaRig({ coins: 500, stampDiscountTickets: 0, stampCraftsmanTierGranted: true });
+        expect(e.ms.buyVfxTheme('window-sakura', true)).toBe(true);
         expect(e.ms.coins).toBe(0);
         expect(e.ms.stampDiscountTickets).toBe(0);
     });
 
-    it('余额不足（314 < 315）与未知价目：返 false、零扣豆零扣券零写盘', () => {
-        const { storage, ms } = metaRig({ coins: 314, stampDiscountTickets: 1, stampCraftsmanTierGranted: true });
+    it('余额不足（449 < 450）与未知价目：返 false、零扣豆零扣券零写盘', () => {
+        const { storage, ms } = metaRig({ coins: 449, stampDiscountTickets: 1, stampCraftsmanTierGranted: true });
         const before = storage.get(META_KEY);
-        expect(ms.buyVfxTheme('warm-wood-origin', true)).toBe(false);
-        expect(ms.coins).toBe(314);
+        expect(ms.buyVfxTheme('window-sakura', true)).toBe(false);
+        expect(ms.coins).toBe(449);
         expect(ms.stampDiscountTickets).toBe(1);
-        expect(ms.ownsVfxTheme('warm-wood-origin')).toBe(false);
+        expect(ms.ownsVfxTheme('window-sakura')).toBe(false);
         expect(storage.get(META_KEY)).toBe(before);
         expect(ms.buyVfxTheme('bogus', true)).toBe(false);
         expect(storage.get(META_KEY)).toBe(before);
     });
 
     it('壳层三类装扮确认页（券余额 1）：均显 9 折实付与余券提示，确认按折后价扣豆扣 1 券', () => {
-        // 光效托盘：暖木原韵 350 → 315。
+        // 光效托盘：晴窗樱落 500 → 450。
         const rVfx = rig({ seedMeta: { ...QUIET_SEED, coins: 1000, stampDiscountTickets: 1 } });
         openSkins(rVfx.shell);
         expect(tapButton(rVfx.shell, 'skins', 'skins-tab-vfx')).toBe(true);
         expect(tapButton(rVfx.shell, 'skins', 'skin-tap', 1, 'buy', 'vfx-tray', 0)).toBe(true);
         expect(rVfx.shell.overlay).toBe('skin-confirm');
         let texts = textsOf(settledFrame(rVfx.shell));
-        expect(texts).toContain('原价 350 → 9折实付 315 豆');
+        expect(texts).toContain('原价 500 → 9折实付 450 豆');
         expect(texts).toContain('已启用良工 9 折券（余 1 张）');
-        expect(texts).not.toContain('确定消耗 350 豆子解锁该光效托盘吗？');
+        expect(texts).not.toContain('确定消耗 500 豆子解锁该光效托盘吗？');
         expect(tapButton(rVfx.shell, 'skin-confirm', 'skin-confirm-ok', undefined, 'buy-vfx', 'vfx-tray')).toBe(true);
-        expect(rVfx.shell.meta!.coins).toBe(1000 - discountedCosmeticPrice(350, true));
-        expect(rVfx.shell.meta!.coins).toBe(685);
+        expect(rVfx.shell.meta!.coins).toBe(1000 - discountedCosmeticPrice(500, true));
+        expect(rVfx.shell.meta!.coins).toBe(550);
         expect(rVfx.shell.meta!.stampDiscountTickets).toBe(0);
-        expect(rVfx.shell.meta!.ownsVfxTheme('warm-wood-origin')).toBe(true);
-        expect(rVfx.shell.play.vfxThemeId).toBe('warm-wood-origin');
+        expect(rVfx.shell.meta!.ownsVfxTheme('window-sakura')).toBe(true);
+        expect(rVfx.shell.play.vfxThemeId).toBe('window-sakura');
         rVfx.shell.dispose();
 
         // 台面垫：cool-violet 150 → 135。
@@ -1311,10 +1216,10 @@ describe('WXG-T-1357 S6 —— S12 良工 9 折券发券 / 三类装扮 9 折核
         expect(tapButton(rVfx.shell, 'skins', 'skins-tab-vfx')).toBe(true);
         expect(tapButton(rVfx.shell, 'skins', 'skin-tap', 1, 'buy', 'vfx-tray', 0)).toBe(true);
         const vfxTexts = textsOf(settledFrame(rVfx.shell));
-        expect(vfxTexts).toContain('确定消耗 350 豆子解锁该光效吗？');
+        expect(vfxTexts).toContain('确定消耗 500 豆子解锁该光效吗？');
         expect(vfxTexts.some((t) => t.includes('9折') || t.includes('良工') || t.includes('原价'))).toBe(false);
         expect(tapButton(rVfx.shell, 'skin-confirm', 'skin-confirm-ok', undefined, 'buy-vfx', 'vfx-tray')).toBe(true);
-        expect(rVfx.shell.meta!.coins).toBe(1000 - 350);
+        expect(rVfx.shell.meta!.coins).toBe(1000 - 500);
         expect(rVfx.shell.meta!.stampDiscountTickets).toBe(0);
         rVfx.shell.dispose();
 
@@ -1382,7 +1287,9 @@ describe('WXG-T-1357 S7 —— 存档降级、零升版与 CRDT 云合并', () =
         const noField: Record<string, unknown> = { ...base };
         delete noField['vfxThemeId'];
         expect(normalizeSettings(noField).vfxThemeId).toBe(DEFAULT_VFX_THEME_ID);
-        expect(normalizeSettings({ ...base, vfxThemeId: 'gold-stardust' }).vfxThemeId).toBe('gold-stardust');
+        expect(normalizeSettings({ ...base, vfxThemeId: 'gold-stardust' }).vfxThemeId).toBe(DEFAULT_VFX_THEME_ID);
+        expect(normalizeSettings({ ...base, vfxThemeId: 'warm-wood-origin' }).vfxThemeId).toBe(DEFAULT_VFX_THEME_ID);
+        expect(normalizeSettings({ ...base, vfxThemeId: 'celadon-ripple' }).vfxThemeId).toBe(DEFAULT_VFX_THEME_ID);
         expect(normalizeSettings({ ...base, vfxThemeId: 'window-sakura' }).vfxThemeId).toBe('window-sakura');
     });
 
@@ -1438,32 +1345,32 @@ describe('WXG-T-1357 S7 —— 存档降级、零升版与 CRDT 云合并', () =
         const remoteNewer = mergeBeadsMeta(local, remote, { localUpdatedAt: 1000, remoteUpdatedAt: 3000 });
         const ownedR = remoteNewer.ownedVfxThemeIds ?? [];
         expect(ownedR[0]).toBe('classic');
-        expect([...ownedR].sort()).toEqual(['classic', 'gold-stardust', 'window-sakura']);
+        expect([...ownedR].sort()).toEqual(['classic', 'window-sakura']);
         expect(remoteNewer.stampCraftsmanTierGranted).toBe(true);
         expect(remoteNewer.stampDiscountTickets).toBe(5);
 
         const localNewer = mergeBeadsMeta(local, remote, { localUpdatedAt: 3000, remoteUpdatedAt: 1000 });
         expect(localNewer.stampDiscountTickets).toBe(2);
         expect(localNewer.stampCraftsmanTierGranted).toBe(true);
-        expect(localNewer.ownedVfxThemeIds ?? []).toEqual(expect.arrayContaining(['classic', 'window-sakura', 'gold-stardust']));
+        expect(localNewer.ownedVfxThemeIds ?? []).toEqual(expect.arrayContaining(['classic', 'window-sakura']));
 
         // 远端较新且超上限 ⇒ normalize 收尾钳 99。
         const over = mergeBeadsMeta(base, { ...base, stampDiscountTickets: 150 }, { localUpdatedAt: 0, remoteUpdatedAt: 10 });
         expect(over.stampDiscountTickets).toBe(STAMP_DISCOUNT_TICKET_MAX);
-        // 双端均未列 classic（脏远端）⇒ 收尾 normalize 仍保底 classic 居首。
+        // 双端均未列 classic（脏远端）⇒ 收尾 normalize 仍保底 classic 居首且过滤已下线主题。
         const noClassic = mergeBeadsMeta(
             { ...base, ownedVfxThemeIds: ['window-sakura'] },
             { ...base, ownedVfxThemeIds: ['celadon-ripple'] },
         );
         expect(noClassic.ownedVfxThemeIds?.[0]).toBe('classic');
-        expect([...(noClassic.ownedVfxThemeIds ?? [])].sort()).toEqual(['celadon-ripple', 'classic', 'window-sakura']);
+        expect([...(noClassic.ownedVfxThemeIds ?? [])].sort()).toEqual(['classic', 'window-sakura']);
     });
 
     it('未拥有 / 未注册 vfxThemeId：wearVfxTheme 零写档且当前主题不变', () => {
         const r = rig({ seedMeta: { ...QUIET_SEED, coins: 0, ownedVfxThemeIds: [DEFAULT_VFX_THEME_ID] } });
         expect(r.shell.play.vfxThemeId).toBe(DEFAULT_VFX_THEME_ID);
         const saveBefore = r.storage.get(SAVE_KEY);
-        r.shell.play.wearVfxTheme('gold-stardust');
+        r.shell.play.wearVfxTheme('window-sakura');
         expect(r.shell.play.vfxThemeId).toBe(DEFAULT_VFX_THEME_ID);
         expect(r.storage.get(SAVE_KEY)).toBe(saveBefore);
         r.shell.play.wearVfxTheme('bogus');

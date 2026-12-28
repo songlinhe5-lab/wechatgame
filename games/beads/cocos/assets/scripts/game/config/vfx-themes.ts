@@ -1,23 +1,17 @@
 /**
- * 程序化 `VfxTheme` 光效主题与托盘皮肤注册表（`[WXG-T-1357]` Wave 4 · spec §2.1）。
+ * 光效主题与托盘皮肤注册表（`WXG-T-1459` M3 收口为一期双旗舰 GPU 主题）。
  * ─────────────────────────────────────────────────────────────────────────────
- * **本表 = 玩家可选光效/托盘主题池的唯一真源**（同 `skins/registry.ts` / `bead-styles/registry.ts` 判例）：
- * 注册即可见；**注册序 = 池序**，⛔ 随手 append 会改装扮馆分页序。
- *
- * **纯数据包 + 0 PNG**：全部色值住本文件（唯一允许裸 hex 的数据表），对局渲染层只读本表；
- * `classic` 命中 `isClassic === true` 时 100% 走现网原分支（零漂移），本表色值仅供装扮馆预览卡。
+ * **本表 = 玩家可选光效/托盘主题池的唯一真源**：
+ * 一期仅上架达到旗舰品质的 2 套 GPU 主题：`classic`（经典原木）与 `window-sakura`（晴窗樱落）。
+ * 旧 3 套程序化主题（`warm-wood-origin` / `celadon-ripple` / `gold-stardust`）已下线，
+ * 存量存档经 `isRegisteredVfxThemeId` 无损回退至 `DEFAULT_VFX_THEME_ID`（`classic`）。
  *
  * **静态红线**（由 `tests/vfx-theme-and-tray-skins.test.ts` 机械守）：内槽 `S_hsv ≤ 0.12`、
  * 光效主色 `S_hsv ≤ 0.60`、`CR(ink, trayInnerWell) ≥ 4.5:1`。
  */
-export type VfxThemeId = 'classic' | 'warm-wood-origin' | 'window-sakura' | 'celadon-ripple' | 'gold-stardust';
+export type VfxThemeId = 'classic' | 'window-sakura';
 
-export type VfxImpactStyle =
-    | 'classic'
-    | 'amber-bloom'
-    | 'sakura-petal'
-    | 'water-ripple'
-    | 'gold-glint';
+export type VfxImpactStyle = 'classic' | 'sakura-petal';
 
 export interface VfxColorWaveBurstSpec {
     readonly maxMs: number;
@@ -30,7 +24,7 @@ export interface VfxTrayVisualSpec {
 }
 
 export interface VfxFlightTrailSpec {
-    readonly style: 'none' | 'warm-glow' | 'petal-drift' | 'water-drop' | 'gold-dust';
+    readonly style: 'none' | 'warm-glow' | 'petal-drift';
     readonly maxParticles: number;
 }
 
@@ -59,11 +53,8 @@ export interface VfxTheme {
     readonly impactStyle: VfxImpactStyle;
     readonly colorWaveBurst: VfxColorWaveBurstSpec;
     readonly finaleTintRatio: number;
-    /** 二期预留：专属托盘纹理键（一期省略）。 */
     readonly trayVisual?: VfxTrayVisualSpec;
-    /** 二期预留：飞行珠轻尾迹配置（一期省略）。 */
     readonly flightTrail?: VfxFlightTrailSpec;
-    /** 二期预留：主题叠加音效键（一期省略）。 */
     readonly audioAccent?: VfxAudioAccentSpec;
 }
 
@@ -75,8 +66,6 @@ export const VFX_THEME_MAX_WELL_SATURATION = 0.12;
 export const VFX_THEME_MAX_ACCENT_SATURATION = 0.6;
 /** 墨色与内槽最小对比度（WCAG `≥ 4.5:1`）。 */
 export const VFX_THEME_MIN_INK_CONTRAST = 4.5;
-/** `gold-stardust` 专属星尘最长闪耀窗（ms）；`> 300` 立即 0 命令。 */
-export const GOLD_STARDUST_FLASH_MAX_MS = 300;
 
 const NO_COLOR_WAVE_BURST: VfxColorWaveBurstSpec = Object.freeze({ maxMs: 0, starCount: 0 });
 
@@ -95,31 +84,10 @@ const CLASSIC_VFX_THEME: VfxTheme = Object.freeze({
     ink: '#452408',
     stardustFlashOnly: false,
     stardustFlashMaxMs: 0,
-    tagline: '经典木纹底槽与原版光效',
+    tagline: '经典木纹底槽与暖琥珀 GPU 光效',
     impactStyle: 'classic',
     colorWaveBurst: NO_COLOR_WAVE_BURST,
     finaleTintRatio: 0,
-});
-
-const WARM_WOOD_ORIGIN_VFX_THEME: VfxTheme = Object.freeze({
-    id: 'warm-wood-origin',
-    label: '暖木原韵',
-    isClassic: false,
-    trayOuterFrame: '#A85A34',
-    trayOuterBorder: '#6E341A',
-    trayOuterHighlight: '#D68E64',
-    trayInnerWell: '#F4EAE1',
-    traySlotRing: '#522714',
-    vfxAccent: '#E8A068',
-    vfxGlow: '#F5C49B',
-    vfxSecondary: '#DB9560',
-    ink: '#4E2312',
-    stardustFlashOnly: false,
-    stardustFlashMaxMs: 0,
-    tagline: '琥珀底槽 · 暖金双晕落子与琥珀礼花',
-    impactStyle: 'amber-bloom',
-    colorWaveBurst: NO_COLOR_WAVE_BURST,
-    finaleTintRatio: 0.55,
 });
 
 const WINDOW_SAKURA_VFX_THEME: VfxTheme = Object.freeze({
@@ -137,61 +105,16 @@ const WINDOW_SAKURA_VFX_THEME: VfxTheme = Object.freeze({
     ink: '#4A2B26',
     stardustFlashOnly: false,
     stardustFlashMaxMs: 0,
-    tagline: '樱木底槽 · 落子樱瓣飘散与樱粉礼花',
+    tagline: '樱木底槽 · 双姿樱瓣飘旋与漫天樱雨',
     impactStyle: 'sakura-petal',
     colorWaveBurst: NO_COLOR_WAVE_BURST,
     finaleTintRatio: 0.65,
 });
 
-const CELADON_RIPPLE_VFX_THEME: VfxTheme = Object.freeze({
-    id: 'celadon-ripple',
-    label: '青瓷水韵',
-    isClassic: false,
-    trayOuterFrame: '#5E8B82',
-    trayOuterBorder: '#395C55',
-    trayOuterHighlight: '#89B5AC',
-    trayInnerWell: '#EBF2EE',
-    traySlotRing: '#243D38',
-    vfxAccent: '#78C2B4',
-    vfxGlow: '#A5D9CF',
-    vfxSecondary: '#68B2A4',
-    ink: '#243D38',
-    stardustFlashOnly: false,
-    stardustFlashMaxMs: 0,
-    tagline: '青瓷底槽 · 落子双圈涟漪与碧波扫光',
-    impactStyle: 'water-ripple',
-    colorWaveBurst: NO_COLOR_WAVE_BURST,
-    finaleTintRatio: 0.65,
-});
-
-const GOLD_STARDUST_VFX_THEME: VfxTheme = Object.freeze({
-    id: 'gold-stardust',
-    label: '金箔星尘',
-    isClassic: false,
-    trayOuterFrame: '#8E6B32',
-    trayOuterBorder: '#5C4118',
-    trayOuterHighlight: '#C49E5A',
-    trayInnerWell: '#F5EFE1',
-    traySlotRing: '#3D280C',
-    vfxAccent: '#EBC66C',
-    vfxGlow: '#F4DC9A',
-    vfxSecondary: '#D9B254',
-    ink: '#3D280C',
-    stardustFlashOnly: true,
-    stardustFlashMaxMs: GOLD_STARDUST_FLASH_MAX_MS,
-    tagline: '鎏金底槽 · 四角星芒落子与齐备星尘',
-    impactStyle: 'gold-glint',
-    colorWaveBurst: Object.freeze({ maxMs: GOLD_STARDUST_FLASH_MAX_MS, starCount: 6 }),
-    finaleTintRatio: 0.7,
-});
-
-/** 注册序即池序（序 = `[classic, warm-wood-origin, window-sakura, celadon-ripple, gold-stardust]`）。 */
+/** 注册序即池序（一期双旗舰：`[classic, window-sakura]`）。 */
 const REGISTRY: readonly VfxTheme[] = Object.freeze([
     CLASSIC_VFX_THEME,
-    WARM_WOOD_ORIGIN_VFX_THEME,
     WINDOW_SAKURA_VFX_THEME,
-    CELADON_RIPPLE_VFX_THEME,
-    GOLD_STARDUST_VFX_THEME,
 ]);
 
 /** 预计算 id 列表（冻结，零分配）。 */
@@ -222,7 +145,7 @@ export function vfxThemeLabel(id: string): string {
     return BY_ID.get(id)?.label ?? id;
 }
 
-/** 类型守卫：id 是否为已注册 `VfxThemeId`。 */
+/** 类型守卫：id 是否为已注册 `VfxThemeId`（旧 3 套主题返回 false，存档自动回退 classic）。 */
 export function isRegisteredVfxThemeId(id: string): id is VfxThemeId {
     return BY_ID.has(id);
 }

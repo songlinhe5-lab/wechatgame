@@ -117,10 +117,10 @@ export function drawPlayPage(
     // `[WXG-T-1357 · spec §2.6]` 只读主题取档（未注册 id 回落 classic；热路径零分配）。
     // 经典态走既有 4 参调用（缺省 = `DEFAULT_VFX_THEME`，静态门锚定逐字不变）；非默认主题才传 `theme`。
     const theme = vfxThemeById(snap.vfxThemeId) ?? DEFAULT_VFX_THEME;
-    if (theme.isClassic) {
+    if (theme.isClassic && !gpuPowerupVfxActive) {
         drawGrid(builder, snap, palette, inks);
     } else {
-        drawGrid(builder, snap, palette, inks, theme);
+        drawGrid(builder, snap, palette, inks, theme, gpuPowerupVfxActive);
     }
     // `[WXG-T-1169 · 用户 2026-12-04 裁定]` 飞行层序按**目的地**拆两路：飞进珠面的槽
     //（tray→board / board→board）画在托盘面板**之前** ⇒ 越过托盘区被面板遮住（⛔ 不得骑在底槽上）；
@@ -152,12 +152,12 @@ export function drawPlayPage(
             drawSweep(builder, snap, theme, gpuPowerupVfxActive); // G3 道具生效扫光（§1.6.3）：叠在珠面上、面板与 HUD 之下
             drawComboVfx(builder, snap);
             drawTimeBonusFlies(builder, snap);
-            if (!replayMode && snap.confettiProgress > 0) drawFinaleFireworks(builder, snap);
+            if (!replayMode && !gpuPowerupVfxActive && snap.confettiProgress > 0) drawFinaleFireworks(builder, snap);
         } else {
             drawSweep(builder, snap, theme, gpuPowerupVfxActive);
             drawComboVfx(builder, snap, theme);
             drawTimeBonusFlies(builder, snap, theme);
-            if (!replayMode && snap.confettiProgress > 0) drawFinaleFireworks(builder, snap, theme);
+            if (!replayMode && !gpuPowerupVfxActive && snap.confettiProgress > 0) drawFinaleFireworks(builder, snap, theme);
         }
         if (!replayMode && (dbg & DBG_HIDE_TOPBAR) === 0) {
             drawHud(builder, snap, palette); // `[WXG-T-1086]` 常驻 UI 恒在最上层（压在盘面珠 / 特效之上）

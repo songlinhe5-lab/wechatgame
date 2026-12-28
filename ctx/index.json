@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "4bb3c06dd038db90471de54c1f1347dc70b8b311bc0af973f3e587f1c3fa559e",
+      "sha256": "92412f298520384448984484a726e833fb601f0937da3e55805a05889bce1ab8",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 712363 18440 normal",
+          "summary": "1 production/TASKS-DETAIL.md 713666 18468 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "b4d2eb173f05a18fa228da1a8b308c64d713af5007329b661574a48e61f178fa",
+      "sha256": "186acfb67acccf9d8098f830dbd974f17c61ff7bf61c7eefa8f5ef808cb9299b",
       "tier": "normal",
       "sections": [
         {
@@ -849,12 +849,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 729 行 / 227769 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 730 行 / 228193 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+730 · §待排（backlog，无号，立项时领取…=700+31",
+          "summary": "§WXG 任务台账（SSOT）=1+731 · §待排（backlog，无号，立项时领取…=701+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 18440 行 / 712363 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 18468 行 / 713666 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18441 · §WXG-T-1447=18259+19 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18469 · §WXG-T-1448=18278+18 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -85389,17 +85389,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 712363,
-      "lines": 18440,
-      "sha256": "dd8ccd3d1a99867a53763422048dd53c0408cc2ead0cf1ac440705f4e3039f8a",
+      "tokens": 713666,
+      "lines": 18468,
+      "sha256": "36b65aa74ad6a37c88c6a5e60707a427d62ae68e345097347a9b4fccf285bfdf",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18441,
-          "tokens": 712346,
+          "endLine": 18469,
+          "tokens": 713649,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -108238,29 +108238,45 @@
           "anchor": "§WXG-T-1458",
           "level": 2,
           "startLine": 18431,
-          "endLine": 18441,
-          "tokens": 395,
-          "summary": "状态：🔄 规划就绪（2026-12-28 · 规划轨 · GPU 光效 M2-3 道具真机锚定与抛光 · 强依赖 WX",
+          "endLine": 18449,
+          "tokens": 866,
+          "summary": "状态：✅ 完成（2026-12-28 · 一轮盲审 PASS 零 P0/P1，留 [R] 人工实拍 · GPU 光效 M",
           "keywords": [
             "WXG",
+            "PASS",
             "GPU"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1459",
+          "level": 2,
+          "startLine": 18450,
+          "endLine": 18469,
+          "tokens": 828,
+          "summary": "状态：🔄 待人工验收 [R]（2026-12-28 · GPU 光效 M3 全量切管 · beads-vfx-gpu-",
+          "keywords": [
+            "WXG",
+            "GPU",
+            "beads",
+            "vfx",
+            "gpu"
           ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 227769,
-      "lines": 729,
-      "sha256": "dd885009aefc4b2b99b53fd4329096e98c8ff97fa23fccd0d96e34502fe43734",
+      "tokens": 228193,
+      "lines": 730,
+      "sha256": "748341df475b96b820256f4ddd569da2d7c4776eed115e7ba6dcf608ddfcf94d",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 730,
-          "tokens": 227760,
+          "endLine": 731,
+          "tokens": 228184,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -108273,8 +108289,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 700,
-          "endLine": 730,
+          "startLine": 701,
+          "endLine": 731,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -198511,6 +198527,159 @@
             "vfx",
             "theme",
             "manifest"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-gpu-m3-full-cutover/checklist.md",
+      "tokens": 255,
+      "lines": 12,
+      "sha256": "cae48950b60748589b8cd851bbf81f0d8c97b4e9106c3f04a193e978795fc156",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§WXG-T-1459 验收清单（M3 全事件接线与旧轨退场）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 13,
+          "tokens": 235,
+          "summary": "",
+          "keywords": [
+            "WXG",
+            "验收清单",
+            "全事件接线与",
+            "旧轨退场"
+          ]
+        },
+        {
+          "anchor": "§自动门禁",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 9,
+          "tokens": 149,
+          "summary": "[x] pnpm run framework:sync:check 通过",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "check",
+            "自动门禁"
+          ]
+        },
+        {
+          "anchor": "§[R] 人工 / 编辑器验收",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 13,
+          "tokens": 71,
+          "summary": "[x] [R] Cocos Creator 3.8.8 导入签发 games/beads/cocos/assets/sc",
+          "keywords": [
+            "Cocos",
+            "Creator",
+            "games",
+            "beads",
+            "cocos",
+            "assets"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-gpu-m3-full-cutover/spec.md",
+      "tokens": 1138,
+      "lines": 35,
+      "sha256": "ecb2af83d4d961b3e391f704f037899af0ce19b354b91ea95c33b325a45ce1fb",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§《千面拼豆》GPU 光效 M3：全量 8 类事件接线、旧程序化特效退场与双主题装扮馆收口 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 36,
+          "tokens": 1100,
+          "summary": "Feature: beads-vfx-gpu-m3-full-cutover",
+          "keywords": [
+            "GPU",
+            "Spec",
+            "Feature",
+            "beads",
+            "vfx",
+            "gpu"
+          ]
+        },
+        {
+          "anchor": "§1 目标与范围",
+          "level": 2,
+          "startLine": 13,
+          "endLine": 22,
+          "tokens": 469,
+          "summary": "1. 8 类 vfx:emit 事件全量接线：在既有 powerup-sweep（WXG-T-1455）基础上，于玩法层",
+          "keywords": [
+            "vfx",
+            "emit",
+            "powerup",
+            "sweep",
+            "WXG",
+            "目标与范围"
+          ]
+        },
+        {
+          "anchor": "§2 硬边界",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 29,
+          "tokens": 182,
+          "summary": "⛔ 禁止手改任何 .scene / .prefab / .meta 文件（vfx-event-coords.ts.met",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "vfx",
+            "event",
+            "coords"
+          ]
+        },
+        {
+          "anchor": "§3 验收标准",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 36,
+          "tokens": 288,
+          "summary": "AC-1：8 类 VfxEventKind 均在真实玩法路径中触发 vfx:emit（单测覆盖 flight-start",
+          "keywords": [
+            "VfxEventKind",
+            "vfx",
+            "emit",
+            "flight",
+            "start",
+            "验收标准"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-gpu-m3-full-cutover/tasks.md",
+      "tokens": 450,
+      "lines": 9,
+      "sha256": "052e5a767881cf8cfc95053c4e879dcd93ac9f0eb3c06ecf11e0ef46a17431ea",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§WXG-T-1459 施工任务清单（M3 全事件接线与旧轨退场）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 10,
+          "tokens": 428,
+          "summary": "[x] T1：games/beads/src/config/vfx-events.ts 新增原地零分配 fillGame",
+          "keywords": [
+            "WXG",
+            "games",
+            "beads",
+            "src",
+            "config",
+            "vfx"
           ]
         }
       ]

@@ -10,6 +10,7 @@ import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../../../config/ad-pla
 import { AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_TRAY_LAND, AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL, AUDIO_TRAY_LAND_FIRST_RATE, AUDIO_TRAY_LAND_LAST_RATE, AUDIO_TRAY_LAND_MIN_INTERVAL, placeCadenceForBatch, placeVolumeForRate } from '../../../config/tuning/audio.js';
 import { IMPACT_TIER_BIG_MIN } from '../../../config/tuning/motion-flight.js';
 import { IRON_STAGE1_MS } from '../../../config/tuning/motion-wave.js';
+import { VFX_EVENT_BUS_TOPIC } from '../../../config/vfx-events.js';
 import type { BoardAnchor, BoardTapRouterHost } from '../board-tap-router.js';
 import type { PausePanel, PausePanelAction } from '../../../systems/pause-panel.js';
 import type { SolverFxHost } from '../solver-fx-queue.js';
@@ -238,6 +239,10 @@ export function buildFeedbackFxHost(t: CoreSystemsWiringTarget): FeedbackFxHost 
     // `[WXG-T-1291 · spec §3.5-7]` 飞钟到达闹钟帧：广播到达事件（effects-dispatch 派发真采样 + light 触觉）。
     onTimeBonusFlyArrived() {
       t._emit('timer:bonus-arrived', {});
+    },
+    // `[WXG-T-1459]` GPU 光效全量事件转发至统一只读总线。
+    emitVfx(ev) {
+      t._services?.events.emit(VFX_EVENT_BUS_TOPIC, ev);
     },
   };
 }

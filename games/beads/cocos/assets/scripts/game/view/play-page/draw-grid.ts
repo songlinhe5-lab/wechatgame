@@ -59,6 +59,7 @@ export function drawGrid(
     palette: BeadsPalette,
     inks: BeadInks,
     theme: VfxTheme = DEFAULT_VFX_THEME,
+    gpuVfxActive = false,
 ): void {
     // G1 `vfx_fill_pop` / G4 `wave` 复用槽：入口全字段复位（整帧共用，热路径零分配）。
     // D1（`reduceMotion`）：G4 整条关停（§1.6.4，合法性 = 结算面板本身即信息通道 A6）。
@@ -220,7 +221,7 @@ export function drawGrid(
             );
         }
     }
-    // 格循环后叠层：寻珠组（暗罩 → E1–E3 → 飞萤 → E5）→ 收尾组（M4 四拍 → DEBUG → 冲击 → 金星芒）。
+    // 格循环后叠层：寻珠组（暗罩 → E1–E3 → 飞萤 → E5）→ 收尾组（M4 四拍 → DEBUG → 冲击）。
     drawGridOverlaysLocate(builder, snap, palette, inks, ctx);
-    drawGridOverlaysFinale(builder, snap, palette, inks, theme, ctx);
+    drawGridOverlaysFinale(builder, snap, palette, inks, theme, ctx, gpuVfxActive);
 }

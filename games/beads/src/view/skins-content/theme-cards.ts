@@ -274,21 +274,9 @@ export function drawVfxThemeTrayRaw(
     const sparkR = Math.max(frameLen(geo, 5), Math.min(sw, sh) * 0.09);
     const sx = x + sw - pad - sparkR;
     const sy = y + sh - pad - sparkR;
-    if (theme.impactStyle === 'amber-bloom') {
-        builder.circle(sx, sy, sparkR, { fill: withAlpha(theme.vfxGlow, 0.55) });
-        builder.circle(sx, sy, sparkR * 0.52, { fill: theme.vfxAccent });
-    } else if (theme.impactStyle === 'sakura-petal') {
+    if (theme.impactStyle === 'sakura-petal') {
         writeVfxPetalInto(VFX_PETAL_POINTS, sx, sy, sparkR * 1.05, sparkR * 0.58, 0.65);
         builder.polygon(VFX_PETAL_POINTS, { fill: theme.vfxAccent }, 16);
-    } else if (theme.impactStyle === 'water-ripple') {
-        builder.circle(sx, sy, sparkR, {
-            stroke: withAlpha(theme.vfxAccent, 0.85),
-            lineWidth: Math.max(1, frameLen(geo, 1.5)),
-        });
-        builder.circle(sx, sy, sparkR * 0.54, {
-            stroke: withAlpha(theme.vfxGlow, 0.9),
-            lineWidth: Math.max(1, frameLen(geo, 1.5)),
-        });
     } else {
         starPointsInto(VFX_SPARK_POINTS, sx, sy, sparkR, 4, 45);
         builder.polygon(VFX_SPARK_POINTS, { fill: theme.vfxAccent }, 16);

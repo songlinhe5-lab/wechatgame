@@ -18430,7 +18430,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1458
 
-- **状态**：🔄 规划就绪（2026-12-28 · 规划轨 · GPU 光效 M2-3 道具真机锚定与抛光 · 强依赖 `WXG-T-1456` & `WXG-T-1457` · `beads-powerup-gpu-vfx-polish-and-sync`）
+- **状态**：✅ 完成（2026-12-28 · 一轮盲审 PASS 零 P0/P1，留 `[R]` 人工实拍 · GPU 光效 M2-3 · `beads-powerup-gpu-vfx-polish-and-sync`）
 - **Base Commit**：`36d8b90c1c062b85f682f783c01a165640220db0`
 - **决策锁定**：用户拍板「方案 3」—— 串联 M2-0 / M2-1 / M2-2 双主题粒型图集后，一次性补齐 4 处真机断层（① 格坐标→设计像素 + Y-up→Y-down 翻转；② `matDissolve`/`matLite`/`matRimFlow` 材质 `tintColor` 置纯白消除青瓷/樱粉偏色；③ `BeadsBootstrap` 同步 `vfxThemeId`/`reduceMotion`/`liveDesignHeight()` 且 `gpuPowerupVfxActive` 加 `tier > 0` 守卫防 T0 双轨静默；④ GPU 退让门保留 2D `drawSwapArcs` 因果弧线）与四道具 M2 粒型/矩形贴合/弯弧/沙漏延迟起爆抛光。
 - **硬边界**：禁改 `.scene`/`.prefab`/`.meta`（`powerup-vfx-coords.ts.meta` 留 `[R]`）、禁改 `.effect` 与 `vfx-classic/`/`vfx-sakura/` 美术资产目录、禁改 `packages/framework/**`/`systems-index.md §3`/并发脏文件（`K-045`）；严守 `draw-powerup-band.ts ≤ 490L`、`vfx-director.ts ≤ 260L`、`vfx-pool-runner.ts ≤ 340L`。
@@ -18438,3 +18438,31 @@ tick 18.1  引 3.5  空 16.4 ms
   - `production/specs/beads-powerup-gpu-vfx-polish-and-sync/spec.md`
   - `production/specs/beads-powerup-gpu-vfx-polish-and-sync/tasks.md`
   - `production/specs/beads-powerup-gpu-vfx-polish-and-sync/checklist.md`
+- **一轮盲审收口（2026-12-28）**：
+  - **结论**：`PASS（零 P0/P1，2 项非阻断 P2 观察，留 [R] 人工实拍）`。
+  - **体量核验**：`powerup-vfx-coords.ts` **73L** ≤ 140L、`draw-powerup-band.ts` **490L** ≤ 490L、`vfx-burst.ts` **285L** ≤ 310L、`vfx-theme-loader.ts` **268L** ≤ 280L、`vfx-pool-runner.ts` **314L** ≤ 320L（守住既有 `vfx-theme-manifest.test.ts` 硬上限）、`vfx-director.ts` **229L** ≤ 260L、`powerup-gpu-fx.ts` **273L** ≤ 360L、`powerup-gpu-vfx-polish.test.ts` **238L** ≤ 360L。
+  - **门禁实测**：本单相关 6 套件 **46/46** 全绿；`cocos:check` / `check:es5spread` / `check:tasks` / `check:links` 全绿；`check:arch` 本单 8 文件 **0 新增违例**。
+  - **P2 观察（非阻断）**：① `powerup-gpu-fx.ts:252` 沙漏全屏冰霜环带 `delayMs: 240` 但 `color-wave` 粒子即时触发；② `BeadsBootstrap.ts:191-212` 若玩家开局已戴 `window-sakura`，首秀时颜色板同步切、图集异步切入。
+  - **并发隔离披露（K-045 / K-243）**：`vfx-gpu-foundation-static.test.ts` 2 项、`typecheck` 9 条、`framework:sync:check` 3 处不同步及 `check:arch` 24 条均为并发会话（`vfx-themes.ts` 瘦身、`vfx-particle-add.effect` / `gen-vfx-noise.mjs` 注释、存量棘轮）所致，与本单无关；未自动 `commit`/`push`。
+  - **知识库同步**：`pnpm run kb:sync -- --task=WXG-T-1458` → 活跃 269 / 新补号 0 / 归档 0 / nextId 273（`269/0/0/273`）。
+  - **保留 `[R]`**：`powerup-vfx-coords.ts.meta`（后台 Cocos 编辑器已自动导入 `ver 4.0.24`）、`vfx-classic`/`vfx-sakura` `Is Bundle` 及 `VfxLab.scene` 与真局四道具实拍验收维持未勾选。
+
+## WXG-T-1459
+
+- **状态**：🔄 待人工验收 `[R]`（2026-12-28 · GPU 光效 M3 全量切管 · `beads-vfx-gpu-m3-full-cutover`）
+- **Base Commit**：`1d4d3bc00`（M2 收口提交）
+- **交付范围**：
+  1. **8 类 GPU 光效事件全量零分配接通**：在 `vfx-events.ts` 新增 `fillGameplayVfxEvent`，在 `feedback-fx.ts` + `core-systems-wiring.ts` 复用唯一 `VfxEmitEvent` 槽发射 `flight-start`、`flight-end`、`impact`、`combo`、`color-wave`、`iron-finale`（3 阶段）、`victory-finale`（与 `WXG-T-1455` 的 `powerup-sweep` 构成完整 8 类事件）。
+  2. **非道具事件坐标换算与宿主接线**：新增引擎无关纯函数模块 `games/beads/src/view/vfx-event-coords.ts`（`resolveGameplayVfxDesignCoords` 原地完成 Y-up → Y-down 设计像素与盘面包围盒换算），并在 `BeadsBootstrap.ts` 按 `ev.kind` 分流至道具/非道具坐标换算器（保留已有 `switchTheme`、`setReduceMotion`、`setDesignSize` 与 `tier > 0` 守卫）。
+  3. **一期双主题收敛与旧程序化特效下线**：`vfx-themes.ts` 与 `menu-shop-cat.ts` 收敛为 `classic` + `window-sakura`（500 豆），下线 `warm-wood-origin`/`celadon-ripple`/`gold-stardust` 及其 `WXG-T-1447` 程序化多主题分支；旧存档中的已下线主题 ID 经 `isRegisteredVfxThemeId` 无损回落 `classic`；`overlays-finale.ts` / `draw-grid.ts` / `play-page.ts` 接入 `gpuPowerupVfxActive` 退让门，GPU 激活时静默 2D 冲击环、烫熨蒸汽/火花与彩带烟花，默认 `false` 保持 2D 回退零漂移。
+- **交接三件套**：
+  - `production/specs/beads-vfx-gpu-m3-full-cutover/spec.md`
+  - `production/specs/beads-vfx-gpu-m3-full-cutover/tasks.md`
+  - `production/specs/beads-vfx-gpu-m3-full-cutover/checklist.md`
+- **自动化验证**：
+  - `pnpm run typecheck`、`pnpm run check:es5spread`、`pnpm run framework:sync:check`、`pnpm run check:tasks` 全绿；
+  - 新增 `tests/vfx-m3-full-cutover.test.ts`（6/6），M3 与光效基线 7 套件 **46/46** 全绿（`vfx-m3-full-cutover`、`vfx-theme-phase1-effects`、`vfx-gpu-foundation-static`、`powerup-gpu-vfx-events`、`powerup-v2-aiming-and-smart-vfx`、`vfx-dual-themes-static`、`vfx-quality-governor`；注：`vfx-theme-manifest` 仅 1 项受并发会话在改 `vfx-theme-loader.ts` 影响，按 K-045 未纳入本单）；
+  - 并发隔离（K-045）：严守零暂存工作区既有并发脏文件（`vfx-theme-loader.ts`、`draw-tray.ts`、`bead-styles`、`flight-pool.ts`、`meta-save-schema.ts` 等）。
+- **人工验收 `[R]`**：
+  - 已完成：Cocos Creator 3.8.8 已导入签发 `games/beads/cocos/assets/scripts/game/view/vfx-event-coords.ts.meta`（171B）；
+  - 待实拍：局内实测 8 类事件 GPU 光效（飞珠、落子冲击、连击、单色齐备、四道具、烫熨 3 阶段、通关礼花）及装扮馆「光效」页签 2 卡购买/切换与实时换肤。

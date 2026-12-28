@@ -19,6 +19,7 @@ import { TutorialDirector } from '../../systems/tutorial-director';
 import { BATCH_PULSE_BIG_MS, BATCH_PULSE_MED_MS, COLOR_COMPLETE_RING_MS, DESELECT_DROP_MS, ENDGAME_AUDIO_UNPLACED_MAX, FLOW_COMBO_CRIT_TOTAL_MS, IMPACT_RING_MS, LEVEL_ENTER_CURTAIN_HOLD_MS, LEVEL_ENTER_CURTAIN_MS, LOCATE_ACTIVE_CUTOUT_END_MS, LOCATE_ACTIVE_CUTOUT_START_MS, LOCATE_ACTIVE_HOLD_START_MS, LOCATE_ACTIVE_TOTAL_MS, LOCATE_HOLD_MS, LOCATE_PULSE_MS, OPENING_TAG_MS, TIME_FLY_MS, TIMER_BOUNCE_MS, TRAY_EXPAND_MS } from '../../config/tuning/motion-flight';
 import { CONFETTI_MS, DENIED_MAX_CELLS, DENIED_PRESS_MS, FOCUS_DIM_MS } from '../../config/tuning/motion-hint';
 import { POWERUP_FX_HOURGLASS_MS, POWERUP_PLAQUE_MS, SWEEP_MS } from '../../config/tuning/motion-solver';
+import { createVfxEmitEvent, fillGameplayVfxEvent, type VfxEmitEvent } from '../../config/vfx-events';
 
 
 export interface FeedbackFxHost {
@@ -42,6 +43,8 @@ export interface FeedbackFxHost {
   trayLandBeat?(lastInBatch: boolean): void;
   /** `[WXG-T-1291]` 通用 `+Xs` 飞钟到达闹钟帧（`TIME_FLY_MS` 到点）回调。 */
   onTimeBonusFlyArrived?(): void;
+  /** `[WXG-T-1459]` M3 全量 GPU 光效事件发射回调（零分配复用同一事件槽）。 */
+  emitVfx?(ev: VfxEmitEvent): void;
 }
 
 type ComboFx = { spec: ComboVfxSpec; elapsedMs: number; row: number; col: number };
@@ -88,6 +91,8 @@ export class FeedbackFx {
   private _flightBeatAtMs = Number.NEGATIVE_INFINITY;
   /** `[WXG-T-1349]` 收官音阶偏移（`0 | 1`）：落子拍基调索引 `+1` 档；换关 / 重置归 0。 */
   private _endgameAudioOffset = 0;
+  /** `[WXG-T-1459]` M3 零分配复用的玩法光效事件载荷槽。 */
+  private readonly _vfxEvent: VfxEmitEvent = createVfxEmitEvent();
 
   constructor(private readonly _host: FeedbackFxHost) {
     // `[WXG-T-1385]` 飞行域子模块装配（构造期一次；回调与剥离前同一实现，⛔ 子模块不反引宿主）。
@@ -98,8 +103,17 @@ export class FeedbackFx {
       get pulseClock() { return self._pulseClock; },
       fireFlightBeatAt: (batchId, batchBase, order, lastInBatch, batchSize) =>
         self._fireFlightBeatAt(batchId, batchBase, order, lastInBatch, batchSize),
-      registerFlightImpact: (row, col, colorIdx, lastInBatch, batchSize) =>
-        self._comboImpact._registerFlightImpact(row, col, colorIdx, lastInBatch, batchSize),
+      registerFlightImpact: (row, col, colorIdx, lastInBatch, batchSize) => {
+        self._comboImpact._registerFlightImpact(row, col, colorIdx, lastInBatch, batchSize);
+        self._emitGameplayVfx({ kind: 'flight-end', anchorRow: row, anchorCol: col, beadCount: batchSize });
+        self._emitGameplayVfx({
+          kind: 'impact',
+          anchorRow: row,
+          anchorCol: col,
+          tier: batchSize >= 6 ? 2 : batchSize >= 3 ? 1 : 0,
+          beadCount: batchSize,
+        });
+      },
       fireTrayLandBeat: (order, lastInBatch, batchSize) => self._fireTrayLandBeat(order, lastInBatch, batchSize),
       fireGroupLandBeat: (order, lastInBatch, count) => self._fireGroupLandBeat(order, lastInBatch, count),
       placeBatchLanded: (batchId, row, col) => self._host.onPlaceBatchLanded?.(batchId, row, col),
@@ -111,10 +125,22 @@ export class FeedbackFx {
       hasPlacementFlights: () => self._flightPool.hasPlacementFlights(),
       hasLegacyGroupBusy: () => self._flightPool.hasLegacyGroupBusy(),
       hasPlaceFx: () => self._powerupLocate.placeBusy,
-      onWaveBegin: () => self._host.onWaveBegin?.(),
-      onIronSteam: () => self._host.onIronSteam?.(),
-      onIronDing: () => self._host.onIronDing?.(),
-      colorCueClimax: (colorIdx) => self._host.colorCueClimax?.(colorIdx),
+      onWaveBegin: () => {
+        self._host.onWaveBegin?.();
+        self._emitGameplayVfx({ kind: 'iron-finale', stage: 1, durationMs: 1400 });
+      },
+      onIronSteam: () => {
+        self._host.onIronSteam?.();
+        self._emitGameplayVfx({ kind: 'iron-finale', stage: 2, durationMs: 650 });
+      },
+      onIronDing: () => {
+        self._host.onIronDing?.();
+        self._emitGameplayVfx({ kind: 'iron-finale', stage: 3, durationMs: 500 });
+      },
+      colorCueClimax: (colorIdx) => {
+        self._host.colorCueClimax?.(colorIdx);
+        self._emitGameplayVfx({ kind: 'color-wave', tier: colorIdx, durationMs: 700 });
+      },
     });
     this._comboImpact = new ComboImpactPool({
       ironOrWaveActive: () => self._waveFx.ironFused || self._waveFx.waveElapsedMs >= 0,
@@ -263,7 +289,10 @@ export class FeedbackFx {
   skipWave(): boolean { return this._waveFx.skipWave(); }
 
   /** G6 彩带与结算面板入场同帧启动（非 D1 路径）。 */
-  startConfetti(): void { this._waveFx.startConfetti(); }
+  startConfetti(): void {
+    this._waveFx.startConfetti();
+    this._emitGameplayVfx({ kind: 'victory-finale', durationMs: CONFETTI_MS });
+  }
 
   /** 结算相位内的波浪推进 + 面板延迟门（裁定 1）。 */
   stepWave(dt: number): void { this._waveFx.stepWave(dt); }
@@ -287,6 +316,7 @@ export class FeedbackFx {
   /** `[WXG-T-1290]` 单格轻冲击环（`tier = 0`）：供 `_solveMisplaced` 错峰落座补冲击。 */
   registerCellImpact(row: number, col: number, colorIdx: number): void {
     this._comboImpact.registerCellImpact(row, col, colorIdx);
+    this._emitGameplayVfx({ kind: 'impact', anchorRow: row, anchorCol: col, tier: 0, beadCount: 1 });
   }
 
   /** S7 连击特效起播：三档随倍率档触发，重叠时只播**最高档**。 */
@@ -295,13 +325,19 @@ export class FeedbackFx {
       this._comboVfx = { spec, elapsedMs: 0, row, col };
     }
     this.powerupVfx.flowComboCritElapsedMs = 0;
+    this._emitGameplayVfx({ kind: 'combo', anchorRow: row, anchorCol: col, tier: spec.tier, durationMs: spec.durationMs });
   }
 
   /** GAP-04 `wrong` 态起播：500ms 重启门内同格静默、跨格改调 `armDenied`（`[WXG-T-1285]`）。 */
   armWrong(row: number, col: number): void { this._powerupLocate.armWrong(row, col); }
 
   /** G1 落座回弹起播（120ms 重启门）；`colorIdx > 0` 时同步写 1 条 `tier = 0` 冲击环。 */
-  armPlace(row: number, col: number, colorIdx = 0): void { this._powerupLocate.armPlace(row, col, colorIdx); }
+  armPlace(row: number, col: number, colorIdx = 0): void {
+    this._powerupLocate.armPlace(row, col, colorIdx);
+    if (colorIdx > 0) {
+      this._emitGameplayVfx({ kind: 'impact', anchorRow: row, anchorCol: col, tier: 0, beadCount: 1 });
+    }
+  }
 
   /** G7 轻压起播：同格 250ms 重启门（门内 `false`；过门 `true`）；槽满逐出最早起播者。 */
   armDenied(row: number, col: number): boolean { return this._powerupLocate.armDenied(row, col); }
@@ -324,12 +360,41 @@ export class FeedbackFx {
 
   /** [WXG-T-1149] 托→盘：整串错峰逐颗触底。 */
   pushTrayToBoard(slot: number, toRow: number, toCol: number, colorIdx: number, order = 0, count = 1): boolean {
-    return this._flightPool.pushTrayToBoard(slot, toRow, toCol, colorIdx, order, count);
+    const ok = this._flightPool.pushTrayToBoard(slot, toRow, toCol, colorIdx, order, count);
+    if (ok) {
+      this._emitGameplayVfx({
+        kind: 'flight-start',
+        anchorRow: toRow,
+        anchorCol: toCol,
+        rectX: slot,
+        rectY: 0,
+        stage: 1,
+        beadCount: count,
+      });
+    }
+    return ok;
   }
 
   /** [WXG-T-1149] 盘→盘：来源/目标严格按调用方给出的配对序逐颗登记。 */
   pushBoardToBoard(fromRow: number, fromCol: number, toRow: number, toCol: number, colorIdx: number, order = 0, count = 1): boolean {
-    return this._flightPool.pushBoardToBoard(fromRow, fromCol, toRow, toCol, colorIdx, order, count);
+    const ok = this._flightPool.pushBoardToBoard(fromRow, fromCol, toRow, toCol, colorIdx, order, count);
+    if (ok) {
+      this._emitGameplayVfx({
+        kind: 'flight-start',
+        anchorRow: toRow,
+        anchorCol: toCol,
+        rectX: fromCol,
+        rectY: fromRow,
+        stage: 2,
+        beadCount: count,
+      });
+    }
+    return ok;
+  }
+
+  private _emitGameplayVfx(params: Parameters<typeof fillGameplayVfxEvent>[1]): void {
+    if (!this._host.emitVfx) return;
+    this._host.emitVfx(fillGameplayVfxEvent(this._vfxEvent, params));
   }
 
   /** [WXG-T-1149] 托盘插入/压缩后重映射在途盘→托目标，避免绝对槽号错绑。 */
