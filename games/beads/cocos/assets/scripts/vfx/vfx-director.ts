@@ -87,24 +87,40 @@ function readDeviceProbe(): DeviceCapabilityProbe {
   return { benchmarkLevel, platform, model, pixelRatio, screenWidth, screenHeight, webgl2, maxTextureSize };
 }
 
-function createPlaceholderSoftSpriteFrame(): SpriteFrame {
-  const size = 32, half = size * 0.5;
-  const data = new Uint8Array(size * size * 4);
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const dx = (x + 0.5 - half) / half, dy = (y + 0.5 - half) / half;
-      const t = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy));
-      const idx = (y * size + x) * 4;
-      data[idx] = 255; data[idx + 1] = 255; data[idx + 2] = 255;
-      data[idx + 3] = Math.round(t * t * 255);
-    }
+function createSoftDotFrame(): SpriteFrame {
+  const size = 32, half = size * 0.5, data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const dx = (x + 0.5 - half) / half, dy = (y + 0.5 - half) / half;
+    const t = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy));
+    const idx = (y * size + x) * 4;
+    data[idx] = data[idx + 1] = data[idx + 2] = 255; data[idx + 3] = Math.round(t * t * 255);
   }
-  const tex = new Texture2D();
-  tex.reset({ width: size, height: size, format: Texture2D.PixelFormat.RGBA8888 });
-  tex.uploadData(data);
-  const sf = new SpriteFrame();
-  sf.texture = tex;
-  return sf;
+  const tex = new Texture2D(); tex.reset({ width: size, height: size, format: Texture2D.PixelFormat.RGBA8888 }); tex.uploadData(data);
+  const sf = new SpriteFrame(); sf.texture = tex; return sf;
+}
+function createHollowRingFrame(): SpriteFrame {
+  const size = 64, half = size * 0.5, data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const r = Math.hypot((x + 0.5 - half) / half, (y + 0.5 - half) / half);
+    const band = Math.max(0, 1 - Math.abs(r - 0.8) / 0.14);
+    const idx = (y * size + x) * 4;
+    data[idx] = data[idx + 1] = data[idx + 2] = 255; data[idx + 3] = Math.round(band * band * 255);
+  }
+  const tex = new Texture2D(); tex.reset({ width: size, height: size, format: Texture2D.PixelFormat.RGBA8888 }); tex.uploadData(data);
+  const sf = new SpriteFrame(); sf.texture = tex; return sf;
+}
+function createRectBorderFrame(): SpriteFrame {
+  const size = 64, half = size * 0.5, b = 0.72, data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const ax = Math.abs((x + 0.5 - half) / half), ay = Math.abs((y + 0.5 - half) / half);
+    const qx = Math.max(ax - b, 0), qy = Math.max(ay - b, 0);
+    const sdf = Math.hypot(qx, qy) + Math.min(Math.max(ax - b, ay - b), 0) - 0.18;
+    const band = Math.max(0, 1 - Math.abs(sdf) / 0.09);
+    const idx = (y * size + x) * 4;
+    data[idx] = data[idx + 1] = data[idx + 2] = 255; data[idx + 3] = Math.round(band * band * 255);
+  }
+  const tex = new Texture2D(); tex.reset({ width: size, height: size, format: Texture2D.PixelFormat.RGBA8888 }); tex.uploadData(data);
+  const sf = new SpriteFrame(); sf.texture = tex; return sf;
 }
 
 const COMMON_EFFECTS: readonly { key: 'dissolve' | 'lite' | 'particle' | 'rim'; path: string; main: boolean; noise: boolean }[] = [
@@ -125,6 +141,7 @@ export class BeadsVfxDirector extends Component {
   private _fpsSmoothed = 60; private _rngState = 0x9e3779b9;
   private _boardLayer: Node | null = null; private _overlayLayer: Node | null = null;
   private _prewarmRoot: Node | null = null; private _sharedSpriteFrame: SpriteFrame | null = null;
+  private _ringSpriteFrame: SpriteFrame | null = null; private _rectSpriteFrame: SpriteFrame | null = null;
   private _noiseTex: Texture2D | null = null;
   private _matDissolve: Material | null = null; private _matLite: Material | null = null;
   private _matParticle: Material | null = null; private _matRimFlow: Material | null = null;
@@ -169,7 +186,9 @@ export class BeadsVfxDirector extends Component {
     return this._governor;
   }
   private _ensureLayersAndPools(): void {
-    if (!this._sharedSpriteFrame) this._sharedSpriteFrame = createPlaceholderSoftSpriteFrame();
+    if (!this._sharedSpriteFrame) this._sharedSpriteFrame = createSoftDotFrame();
+    if (!this._ringSpriteFrame) this._ringSpriteFrame = createHollowRingFrame();
+    if (!this._rectSpriteFrame) this._rectSpriteFrame = createRectBorderFrame();
     if (!this._boardLayer) { this._boardLayer = new Node('VfxLayer_Board'); this._boardLayer.layer = this.node.layer; this.node.addChild(this._boardLayer); }
     if (!this._overlayLayer) { this._overlayLayer = new Node('VfxLayer_Overlay'); this._overlayLayer.layer = this.node.layer; this.node.addChild(this._overlayLayer); }
     if (this._impactPool.length === 0) {
@@ -285,16 +304,10 @@ export class BeadsVfxDirector extends Component {
         this._prewarmed = true;
         resolve();
       };
-      const bundleName = themeId === 'window-sakura' ? 'vfx-sakura' : 'vfx-classic';
+      // 仅加载已存在的公共 Shader bundle（vfx-classic / vfx-sakura 主题合图尚未建仓，跳过以免 404 红错）。
       assetManager.loadBundle('vfx-common', (commonErr, commonBundle) => {
-        const afterCommon = (): void => {
-          assetManager.loadBundle(bundleName, (themeErr, bundle) => {
-            if (themeErr || !bundle) { finalize(); return; }
-            bundle.load('atlas_256', ImageAsset, () => finalize());
-          });
-        };
         if (commonErr || !commonBundle) { finalize(); return; }
-        this._loadCommonAssets(commonBundle, afterCommon);
+        this._loadCommonAssets(commonBundle, finalize);
       });
     });
   }
@@ -319,6 +332,11 @@ export class BeadsVfxDirector extends Component {
     }
     return this._powerupHost;
   }
+  private _frameForMatKind(matKind: SlotMatKind): SpriteFrame | null {
+    if (matKind === 'ring') return this._ringSpriteFrame ?? this._sharedSpriteFrame;
+    if (matKind === 'rim') return this._rectSpriteFrame ?? this._sharedSpriteFrame;
+    return this._sharedSpriteFrame;
+  }
   private _spawnPowerupSlot(spec: PowerupGpuSpawnSpec): boolean {
     const slot = this._acquireSlot(spec.kind === 'flight' ? 'flight-start' : spec.kind === 'overlay' ? 'color-wave' : 'impact');
     if (!slot) return false;
@@ -329,6 +347,7 @@ export class BeadsVfxDirector extends Component {
     slot.startX = sL.x; slot.startY = sL.y; slot.endX = eL.x; slot.endY = eL.y;
     slot.baseScale = spec.baseScale; slot.endScale = spec.endScale;
     slot.particleCount = Math.max(0, spec.particles); slot.useLiteShader = spec.useLiteShader; slot.matKind = spec.matKind;
+    const sf = this._frameForMatKind(slot.matKind); if (sf && slot.sprite.spriteFrame !== sf) slot.sprite.spriteFrame = sf;
     const mat = this._selectMaterial(slot.matKind, slot.useLiteShader);
     if (mat && slot.sprite.customMaterial !== mat) slot.sprite.customMaterial = mat;
     this._activeParticles += slot.particleCount; slot.sprite.color = parseHexColor(spec.colorHex, this._tmpColor);
@@ -368,6 +387,7 @@ export class BeadsVfxDirector extends Component {
     slot.matKind = ev.kind === 'impact' || ev.kind === 'color-wave'
       ? 'ring'
       : ev.kind === 'powerup-sweep' || ev.kind === 'iron-finale' ? 'rim' : 'particle';
+    const sf = this._frameForMatKind(slot.matKind); if (sf && slot.sprite.spriteFrame !== sf) slot.sprite.spriteFrame = sf;
     const mat = this._selectMaterial(slot.matKind, slot.useLiteShader);
     if (mat && slot.sprite.customMaterial !== mat) slot.sprite.customMaterial = mat;
     this._activeParticles += slot.particleCount;

@@ -17,6 +17,7 @@ import {
   Graphics,
   Label,
   Node,
+  profiler,
   UITransform,
   Vec3,
 } from 'cc';
@@ -62,6 +63,7 @@ export class VfxLabController extends Component {
   private readonly _tmpLocalPos = new Vec3();
 
   onLoad(): void {
+    profiler?.hideStats?.();
     this._director =
       this.getComponent(BeadsVfxDirector) ??
       this.node.addComponent(BeadsVfxDirector);
@@ -80,10 +82,10 @@ export class VfxLabController extends Component {
     g.rect(-375, -667, 750, 1334);
     g.fill();
 
-    // 棋盘参考框（居中）
+    // 棋盘参考框（上移留出底部按钮净空带，避免道具行压框）
     g.strokeColor = new Color(214, 178, 132, 160);
     g.lineWidth = 3;
-    g.rect(-270, -270, 540, 540);
+    g.rect(-250, -100, 500, 500);
     g.stroke();
 
     stage.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
@@ -247,9 +249,9 @@ export class VfxLabController extends Component {
     const ev = fillPowerupVfxEvent(this._reusableEvent, {
       powerupKind: kind,
       x: kind === 'hourglass' ? 615 : 375,
-      y: kind === 'trayRestore' ? 1040 : kind === 'hourglass' ? 1170 : 620,
+      y: kind === 'trayRestore' ? 880 : kind === 'hourglass' ? 1020 : 517,
       toX: 375,
-      toY: kind === 'hourglass' ? 120 : 540,
+      toY: kind === 'hourglass' ? 120 : 517,
       radiusPx: 3,
       beadCount: kind === 'hourglass' ? 0 : 6,
       freezeSec: kind === 'hourglass' ? 15 : 0,
