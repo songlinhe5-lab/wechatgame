@@ -18500,3 +18500,23 @@ tick 18.1  引 3.5  空 16.4 ms
 - **人工验收 `[R]`**：
   - 待打开 Cocos Creator 3.8.8 一次自动签发 `games/beads/cocos/assets/bundles/vfx-sakura/atlas_sakura_512x256.png.meta`（L1）；
   - 待实机/VfxLab 核验 `window-sakura` 8 格预乘显色、主局冷启直接加载已存主题、以及通关烫熨 3 拍分阶段衔接效果。
+
+## WXG-T-1462
+
+- **状态**：🔄 待人工验收 `[R]`（2026-12-28 · GPU 光效 1D LUT 渐变色带：双主题 64×4 与 Shader 采样 · `beads-vfx-1d-lut-ramp`）
+- **Base Commit**：`ead359ddf`（`WXG-T-1461` GPU 光效 M4 收尾提交）
+- **交付范围**：
+  1. **双主题 64×4 确定性 1D LUT 资源**：新增 `tools/scripts/gen-vfx-lut-ramp.py`，零随机生成 4 行 RGBA 渐变色带：
+     - `games/beads/cocos/assets/bundles/vfx-classic/lut_ramp_64x4.png`（**330 B**，不含 `.meta` 分包总计 **43,691 B / 42.67 KB ≤ 48 KB**）；
+     - `games/beads/cocos/assets/bundles/vfx-sakura/lut_ramp_64x4.png`（**286 B**，不含 `.meta` 分包总计 **36,228 B / 35.38 KB ≤ 50 KB**）；
+     - 4 行语义：Row 0 主环/落子爆发、Row 1 柔汽/寒霜、Row 2 边光/连击光环、Row 3 釉面/收官高光。
+  2. **Schema 与 Manifest 契约**：更新 `games/beads/src/config/vfx-theme-manifest.ts` 与 Cocos 镜像（`VFX_LUT_WIDTH_PX = 64`、`VFX_LUT_HEIGHT_PX = 4`、`lutRampPath?: string`），双主题默认清单及 `bundles/vfx-classic/theme-manifest.json`、`bundles/vfx-sakura/theme-manifest.json` 均写入 `"lutRampPath": "lut_ramp_64x4"`。
+  3. **Shader 预乘兼容采样与无损回落**：`vfx-ring-dissolve.effect` 与 `vfx-rim-flow.effect` 新增 `lutParams`、`lutTexture`（不引入 `cc_spriteTexture`），保持预乘混合 `one / one_minus_src_alpha`；`lutParams.x > 0.5` 时按生命周期/径向进度采样 LUT，`lutParams.x == 0` 时精确退回原着色路径。
+  4. **运行时加载与绑定**：`games/beads/cocos/assets/scripts/vfx/vfx-theme-loader.ts`（**279L ≤ 280L**）加载 `lutRampPath` 并绑定至 `matDissolve`、`matRingFrost`、`matRimFlow`、`matRimFrost`，缺失纹理时安全置 `lutParams.x = 0`。
+- **自动化验证**：
+  - 新增 `games/beads/tests/vfx-1d-lut-ramp.test.ts`（3/3），10 套 GPU VFX 单测 **51/51** 全绿（含 `vfx-theme-manifest` 三模块行数红线：`vfx-director` 248L / `vfx-theme-loader` 279L / `vfx-pool-runner` 306L）；
+  - `pnpm run typecheck`、`pnpm run check:es5spread`、`pnpm run framework:sync:check`、`pnpm run check:tasks` 全绿；
+  - 备注：`vfx-theme-and-tray-skins.test.ts` 存在 5 项与本单无关的既有红灯（`facet-4-holeless` / 装扮馆页码 / 托盘展开断言）。
+- **人工验收 `[R]`**：
+  - 待打开 Cocos Creator 3.8.8 一次自动签发 `lut_ramp_64x4.png.meta`（`vfx-classic` 与 `vfx-sakura`，严守 L1 不手造 `.meta`）；
+  - 待实机/VfxLab 核验双主题 1D LUT 渐变显色过渡与缺失纹理时的回落表现。

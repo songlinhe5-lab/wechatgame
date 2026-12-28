@@ -89,9 +89,7 @@ function isBundleRegistered(bundleName: string): boolean {
 export class VfxThemeLoader {
   private _softDot: SpriteFrame | null = null;
   private _whiteFrame: SpriteFrame | null = null;
-  private _ringFrame: SpriteFrame | null = null;
-  private _rectFrame: SpriteFrame | null = null;
-  private _noiseTex: Texture2D | null = null;
+  private _ringFrame: SpriteFrame | null = null; private _rectFrame: SpriteFrame | null = null; private _noiseTex: Texture2D | null = null; private _lutTex: Texture2D | null = null;
   private _effectsLoaded = false;
   private _legacyAdditiveMode = false;
   private readonly _effects: Record<string, EffectAsset | null> = {};
@@ -145,7 +143,7 @@ export class VfxThemeLoader {
   }
   loadTheme(themeId: VfxThemeId, onDone: (assets: VfxThemeRuntimeAssets) => void): void {
     const assets = this.ensureAssets(themeId);
-    assets.manifest = getDefaultVfxThemeManifest(themeId); assets.presets = {}; assets.catPawFrame = null;
+    assets.manifest = getDefaultVfxThemeManifest(themeId); assets.presets = {}; assets.catPawFrame = null; this._lutTex = null;
     this._ensureCommonLoaded(() => {
       this._rebuildMaterials(assets, (this._softDot?.texture as Texture2D | null) ?? null);
       if (!isBundleRegistered(assets.manifest.bundleName)) { onDone(assets); return; }
@@ -202,8 +200,8 @@ export class VfxThemeLoader {
   private _loadThemeBundleContent(bundle: AnyObj, assets: VfxThemeRuntimeAssets, done: () => void): void {
     bundle.load('theme-manifest', JsonAsset, (mErr: unknown, jsonAsset: JsonAsset) => {
       if (!mErr && jsonAsset && jsonAsset.json) { const check = validateVfxThemeManifest(jsonAsset.json); if (check.ok) assets.manifest = check.value; }
-      const p8 = assets.manifest.atlas8Path, pPaw = assets.manifest.catPawPath;
-      let pending = 1 + (pPaw ? 1 : 0) + VFX_PARTICLE_PRESET_KEYS.length;
+      const p8 = assets.manifest.atlas8Path, pPaw = assets.manifest.catPawPath, pLut = assets.manifest.lutRampPath;
+      let pending = 1 + (pPaw ? 1 : 0) + (pLut ? 1 : 0) + VFX_PARTICLE_PRESET_KEYS.length;
       const tick = (): void => { if (--pending <= 0) done(); };
       const load4 = (): void => {
         bundle.load(assets.manifest.atlasPath, ImageAsset, (aErr: unknown, img: ImageAsset) => {
@@ -235,6 +233,7 @@ export class VfxThemeLoader {
           tick();
         });
       }
+      if (pLut) bundle.load(pLut, ImageAsset, (le: unknown, lImg: ImageAsset) => { if (!le && lImg) { const lt = new Texture2D(); lt.image = lImg; this._lutTex = lt; this._applyLutToMaterials(assets); } tick(); });
       for (let i = 0; i < VFX_PARTICLE_PRESET_KEYS.length; i++) {
         const key = VFX_PARTICLE_PRESET_KEYS[i];
         bundle.load(assets.manifest.presets[key].plistPath, ParticleAsset, (pErr: unknown, pa: ParticleAsset) => { if (!pErr && pa) assets.presets[key] = pa; tick(); });
@@ -270,6 +269,11 @@ export class VfxThemeLoader {
     setV(assets.matDissolve, 'styleParams', 0.0, 0.42, 0.18, leg); setV(assets.matRingFrost, 'styleParams', 1.0, 0.48, 0.16, leg);
     setV(assets.matLite, 'ringParams', -1, rp.ringWidth, rp.softness, leg);
     setV(assets.matRimFlow, 'styleParams', 0.0, 0.08, 0.35, leg); setV(assets.matRimFrost, 'styleParams', 1.0, 0.08, 0.42, leg);
-    setV(assets.matGlazeSheen, 'sheenParams', -1.0, 0.24, 0.72, leg);
+    setV(assets.matGlazeSheen, 'sheenParams', -1.0, 0.24, 0.72, leg); this._applyLutToMaterials(assets);
+  }
+  private _applyLutToMaterials(assets: VfxThemeRuntimeAssets): void {
+    const on = this._lutTex ? 1.0 : 0.0, lt = this._lutTex;
+    const b = (m: Material | null, r0: number, r1: number, s: number): void => { if (!m) return; if (lt) m.setProperty('lutTexture', lt); this._v4.set(on, r0, r1, s); m.setProperty('lutParams', this._v4); };
+    b(assets.matDissolve, 0.125, 0.375, 0.85); b(assets.matRingFrost, 0.125, 0.375, 0.88); b(assets.matRimFlow, 0.625, 0.375, 0.82); b(assets.matRimFrost, 0.625, 0.375, 0.85);
   }
 }
