@@ -4,7 +4,7 @@
  * 依赖红线（R-1-child-to-host）：⛔ 严禁 `import '../play-page.js'`；跨域共享纯工具一律走 `./shared.js`。
  * 热路径零分配（scratch 全模块级）、零裸 hex；命令流与 Base 逐字节等价。
  */
-import { nineSliceFx, type RenderModelBuilder } from '../../../framework/index';
+import type { RenderModelBuilder } from '../../../framework/index';
 import { ALL_POWERUP_TILE_TEXTURES, ALL_POWERUP_TYPES, CONFETTI_GOLDEN_ANGLE, HOURGLASS_MAX_USES_PER_LEVEL, POWERUP_BADGE_GLYPH_EDGE, POWERUP_BADGE_INSET, POWERUP_BADGE_RADIUS, POWERUP_BADGE_SIZE, POWERUP_BRUSH_MOTE_COUNT, POWERUP_BRUSH_STRANDS, POWERUP_CARD_RADIUS, POWERUP_IRON_STEAM_COUNT, POWERUP_IRON_STEAM_RISE_PX, POWERUP_SIEVE_SPARKLE_COUNT, POWERUP_TYPES, SWEEP_ALPHAS, TRAY_COLS, MENU_TEXTURES, powerupCardRects, powerupLabelY, trayPreviewFits } from '../../config/tuning';
 import type { BeadsSnapshot } from '../../game/state';
 import { DIALOG_CONTENT_TEXTURES } from '../../config/tuning/dialog';
@@ -17,7 +17,10 @@ import { BEAD_HIGHLIGHT_HEX, POWERUP_BADGE_GLYPH, POWERUP_INK_CAP, POWERUP_INK_M
 import { SWEEP_LAYER_COUNT, brushStreamlinePointInto, ironPowerupEnvelopeInto, sweepCenterX, sweepQuad, type IronPowerupEnvelope } from '../scene-vfx';
 import { arcPoints, starPoints, starPointsInto } from '../shape-utils';
 import { UI_FONT, bodyFont } from '../ui-theme';
-import { boardCenterX, boardCenterY, clipXmY, drawWoodFrame9s, flightTrayLayoutFor, ringFitSize } from './shared';
+import { uiTintFxForSkin } from '../ui-tint-fx';
+import { boardCenterX, boardCenterY, clipXmY, drawWoodFrame9s, flightTrayLayoutFor, PLAN_D_BRASS_RIVET, ringFitSize } from './shared';
+import { drawIronBurstAccent, drawSieveBurstAccent, drawSwapArcs } from './powerup/vfx-burst';
+import { drawPowerupCardCrisisGlow } from './powerup/aim-overlay';
 const POWERUP_FX_RING_LINEWIDTH = 3; // [WXG-T-1424 · 裁定 B] 道具演出柔金环线宽（环尺寸经 ringFitSize 钳位）
 
 // #region iron-sweep-scratch 烫熨扫光顶点缓存
@@ -25,14 +28,7 @@ const POWERUP_FX_RING_LINEWIDTH = 3; // [WXG-T-1424 · 裁定 B] 道具演出柔
 
 // `[WXG-T-1290 · spec §3.4]` 三道具专属演出 scratch（模块级复用，⛔ 不进 drawSweep 每帧新建）。
 // 烫熨包络槽 / 扫豆刷采样点 / 压框矩形 / 热波多边形（裁切前 + 裁后） / 星屑顶点。
-const ironFxScratch: IronPowerupEnvelope = {
-    pressScale: 1,
-    frameAlpha: 0,
-    fillAlpha: 0,
-    waveProgress: 0,
-    waveAlpha: 0,
-    steamProgress: 0,
-};
+const ironFxScratch: IronPowerupEnvelope = { pressScale: 1, frameAlpha: 0, fillAlpha: 0, waveProgress: 0, waveAlpha: 0, steamProgress: 0 };
 const brushPtScratch: { x: number; y: number } = { x: 0, y: 0 };
 const cfxRect: number[] = new Array(8).fill(0);
 const cfxWave: number[] = new Array(20).fill(0);
@@ -43,31 +39,23 @@ const sweepQuadScratch: number[] = new Array(8).fill(0);
 const sweepPaint: { fill: string } = { fill: '' };
 
 // #endregion
-// 方案 D 9-slice 端帽（源图 @2x 像素口径）。
-const POWERUP_CARD_SLICE = nineSliceFx(56, 56);
+// 方案 D 9-slice 端帽由 `uiTintFxForSkin` 预建。
 const POWERUP_ICON_BLIT_SIZE = 68;
 // #region powerup-sweep-band 道具扫光与道具带
 // ───────────────────────────── G3 道具生效扫光（assets-spec §1.6.3 · WXG-T-146）
 
 /**
- * G3 `vfx_powerup_sweep`：道具生效时一道 20° 斜切光带自屏外左侧扫到屏外右侧。
- * 三层平行四边形（广→中→核心），α 单调递减、累计 0.27（< 遮罩 0.5 一整档）。
- *
- * ⚠️ **层序事实与规格不符、但结论仍成立**：规格写「在 drawGrid/drawTray 之后、**drawHud 之前**
- * ⇒ 被 HUD 压住」，而实码 `drawHud` 在 grid **之前**（= 更底层）。不影响合规，因为
- * `SWEEP_Y_MAX = HUD_BAND.yMin` 已从**几何上**排除 HUD 带（用户裁定的「玩法全屏」）。
- * D1（`reduceMotion`）= **整条关停**：纯包装层、零信息量（§1.6.3）。
+ * G3 `vfx_powerup_sweep`：道具生效斜切光带；`powerupFxKind` 非空时分流三道具专属演出。
+ * `gpuPowerupVfxActive === true` 时退让 2D 爆发叠加图元，防与 GPU 导演双轨叠画。
  */
-export function drawSweep(builder: RenderModelBuilder, snap: BeadsSnapshot, theme: VfxTheme = DEFAULT_VFX_THEME): void {
-    // `[WXG-T-1290 · spec §3.4]` Q3 = A：三道具专属演出按 `powerupFxKind` 分流；
-    // 空串 ⇒ 维持原 3 层白扫（`scene-vfx.test.ts` 端到端 `sweepProgress` 断言零改动）。
+export function drawSweep(builder: RenderModelBuilder, snap: BeadsSnapshot, theme: VfxTheme = DEFAULT_VFX_THEME, gpuPowerupVfxActive = false): void {
     const kind = snap.powerupFxKind;
     if (kind !== '') {
         const p = snap.powerupFxProgress;
         if (p <= 0 || p >= 1) return; // 未起播 / 已到点 ⇒ 零图元
-        if (kind === 'windowRestore') drawIronPowerupFx(builder, snap, p, theme);
-        else if (kind === 'randomRestore') drawSievePowerupFx(builder, snap, p, theme);
-        else drawBrushPowerupFx(builder, snap, p, theme);
+        if (kind === 'windowRestore') drawIronPowerupFx(builder, snap, p, theme, gpuPowerupVfxActive);
+        else if (kind === 'randomRestore') drawSievePowerupFx(builder, snap, p, theme, gpuPowerupVfxActive);
+        else drawBrushPowerupFx(builder, snap, p, theme, gpuPowerupVfxActive);
         return;
     }
     if (snap.sweepProgress <= 0 || snap.reduceMotion) return;
@@ -88,7 +76,7 @@ export function drawSweep(builder: RenderModelBuilder, snap: BeadsSnapshot, them
  * 确定性蒸汽微粒上飘。`reduceMotion` ⇒ 静态 1.00× 暖金柔框（包络内已置 0 热波/蒸汽）。
  * 全复用模块级 scratch（`ironFxScratch` / `cfxRect` / `cfxWave` / `cfxWaveClip`）；零裸 hex（`WOOD_CONTROL_INK`）。
  */
-function drawIronPowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p: number, theme: VfxTheme): void {
+function drawIronPowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p: number, theme: VfxTheme, gpuPowerupVfxActive: boolean): void {
     const rows = snap.powerupIronRows;
     const cols = snap.powerupIronCols;
     if (rows <= 0 || cols <= 0 || snap.powerupIronRow < 0 || snap.powerupIronCol < 0) return;
@@ -113,6 +101,7 @@ function drawIronPowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p: 
         fill: withAlpha(fillHex, ironFxScratch.fillAlpha), stroke: withAlpha(accentHex, ironFxScratch.frameAlpha),
         lineWidth: 3, radius: Math.round(cell * 0.28),
     });
+    if (!gpuPowerupVfxActive) drawIronBurstAccent(builder, snap, p, accentHex, theme);
     // 框内 45° 热波（`u = x − y` 半平面双裁 ∩ 矩形），仅在压合后窗（`waveAlpha > 0`）。
     const wa = ironFxScratch.waveAlpha;
     if (wa > 0.005) {
@@ -147,13 +136,14 @@ function drawIronPowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p: 
  * + Phase B 落座窗 `SPARKLE_COUNT` 枚黄金角确定性微星屑。`reduceMotion` ⇒ 纯静态柔环（无星屑）。
  * 格内微晃 / 高拱跳落经 `drawGrid` 的 `draft.liftX` / `draft.lift` 通道叠加（见该函数）。
  */
-function drawSievePowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p: number, theme: VfxTheme): void {
+function drawSievePowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p: number, theme: VfxTheme, gpuPowerupVfxActive: boolean): void {
     const rm = snap.reduceMotion;
     const env = rm ? 1 : Math.sin(Math.PI * (p < 0 ? 0 : p > 1 ? 1 : p));
     if (env <= 0.005) return;
     const n = snap.solverCellCount;
-    if (n <= 0) return;
     const accentHex = theme.isClassic ? WOOD_CONTROL_INK.goldAccent : theme.vfxAccent;
+    if (!gpuPowerupVfxActive) drawSieveBurstAccent(builder, snap, p, accentHex, theme);
+    if (n <= 0) return;
     const sparkHex = theme.isClassic ? WOOD_CONTROL_INK.amberTabBorder : theme.vfxGlow;
     for (let k = 0; k < n; k++) {
         drawStateRing(builder, boardCenterX(snap, snap.solverCellCols[k]!), boardCenterY(snap, snap.solverCellRows[k]!),
@@ -177,7 +167,7 @@ function drawSievePowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p:
  * 盘面 `(powerupBrushToRow, powerupBrushToCol)` 格心的 `STRANDS` 束暖金流线弧段 + `MOTE_COUNT`
  * 枚随行微粒。`reduceMotion` ⇒ 目标簇一瞬静态柔金环。全复用 `brushPtScratch`（`brushStreamlinePointInto` 写点）。
  */
-function drawBrushPowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p: number, theme: VfxTheme): void {
+function drawBrushPowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p: number, theme: VfxTheme, gpuPowerupVfxActive: boolean): void {
     const from = snap.powerupBrushFromSlot, toRow = snap.powerupBrushToRow, toCol = snap.powerupBrushToCol;
     if (from < 0 || toRow < 0 || toCol < 0) return;
     const rm = snap.reduceMotion;
@@ -187,6 +177,7 @@ function drawBrushPowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p:
     const moteHex = theme.isClassic ? WOOD_CONTROL_INK.amberTabBorder : theme.vfxGlow;
     const x1 = boardCenterX(snap, toCol);
     const y1 = boardCenterY(snap, toRow);
+    if (!gpuPowerupVfxActive) drawSwapArcs(builder, snap, p, accentHex);
     if (rm) {
         drawStateRing(builder, x1, y1, ringFitSize(snap.gridCell * 1.06, POWERUP_FX_RING_LINEWIDTH, snap.gridPitch), accentHex, 1, POWERUP_FX_RING_LINEWIDTH);
         return;
@@ -220,17 +211,7 @@ function drawBrushPowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p:
 }
 // ──────────────────────────────────────────────────────── powerup band
 
-/**
- * S6 道具带 —— 方案 D 暖木外框 + 纯色暖亚麻内衬（#EFE2C9）。
- * `ad_badge`；卡**下方**是 28px 标签（`assets-spec §1.4`；`accessibility.md` A4 的
- * 「以形状为唯一识别 **+ 文字标签并列**」两半都在这里落地）。
- *
- * 几何取自 `powerupCardRects()` / `powerupLabelY()` —— 与 S2 命中测试**同一真源**：
- * 画出来的卡不可能与点击落点不一致（双份常量在 WXG-T-060 合并，规格补齐在 T-062）。
- * 次数用尽的卡变灰（超限入口只剩角标，§2.6 布局 A）。
- *
- * 零外部资产、零 wx API 调用（ADR-0006：四个局内位全是角标占位）。
- */
+/** S6 道具带：暖木外框 + 亚麻内衬；几何取自 `powerupCardRects()` 与命中测试同源。 */
 export function drawPowerupBand(
     builder: RenderModelBuilder,
     snap: BeadsSnapshot,
@@ -238,6 +219,7 @@ export function drawPowerupBand(
 ): void {
     // `[WXG-T-1359 / WXG-T-1361]` 禅意模式隐藏全栏；道具栏隐藏期（L01–L03）整段跳过；默认 true 零漂移。
     if (snap.mode === 'zen' || !snap.powerupBarVisible) return;
+    const uiFx = uiTintFxForSkin(snap.skinId);
     const fourSlots = snap.hourglassSlotEnabled;
     const rects = powerupCardRects(fourSlots);
     const types = fourSlots ? ALL_POWERUP_TYPES : POWERUP_TYPES;
@@ -252,15 +234,26 @@ export function drawPowerupBand(
         const hourglassUsedOut = type === 'hourglass' && snap.hourglassUsedThisLevel >= HOURGLASS_MAX_USES_PER_LEVEL;
         const iconDim = hourglassUsedOut ? 0.45 : 1;
 
-        // 方案 D 道具卡：9s 暖木外框 + 纯色暖亚麻内衬 (#EFE2C9)，底板恒保持不透明避免透出背后拼豆。
+        // 方案 D 道具卡：L2 灰阶木框乘 woodFrameTint + 独立亚麻内衬 woodLinenTint + 四角 L1 黄铜铆钉。
+        drawPowerupCardCrisisGlow(builder, snap, type, x, bottom, w, h);
         if (menuBitmapReady(MENU_TEXTURES.powerupCard9s)) {
             builder.blit(MENU_TEXTURES.powerupCard9s, x, bottom, w, h, {
-                fx: POWERUP_CARD_SLICE,
+                fx: uiFx.powerupCard,
             });
+            builder.rect(x + 10, bottom + 10, w - 20, h - 20, {
+                fill: uiFx.tokens.woodLinenTint,
+                radius: 14,
+            });
+            const rv = 7;
+            const rvStroke = WOOD_CONTROL_INK.confirmStroke;
+            builder.circle(x + rv, bottom + h - rv, 2.6, { fill: PLAN_D_BRASS_RIVET, stroke: rvStroke, lineWidth: 1 });
+            builder.circle(x + w - rv, bottom + h - rv, 2.6, { fill: PLAN_D_BRASS_RIVET, stroke: rvStroke, lineWidth: 1 });
+            builder.circle(x + rv, bottom + rv, 2.6, { fill: PLAN_D_BRASS_RIVET, stroke: rvStroke, lineWidth: 1 });
+            builder.circle(x + w - rv, bottom + rv, 2.6, { fill: PLAN_D_BRASS_RIVET, stroke: rvStroke, lineWidth: 1 });
         } else {
             drawWoodFrame9s(builder, x, bottom, w, h, POWERUP_CARD_RADIUS, 2.5, 10, 8, 0.30);
             builder.rect(x + 10, bottom + 10, w - 20, h - 20, {
-                fill: WOOD_CONTROL_INK.linenBg,
+                fill: uiFx.tokens.woodLinenTint,
                 stroke: withAlpha(WOOD_CONTROL_INK.linenBorder, 0.9),
                 lineWidth: 1.5,
                 radius: 14,
@@ -361,9 +354,9 @@ export function drawPowerupBand(
             builder.endContainer();
         }
 
-        // 卡下方标签：深胡桃木色 linenText（不置灰）。
+        // 卡下方标签：随主题深字（对比度锁定，不置灰）。
         builder.text(x + w / 2, powerupLabelY(), ALL_POWERUP_LABELS[type], {
-            fill: WOOD_CONTROL_INK.linenText,
+            fill: uiFx.tokens.tintDarkText,
             font: bodyFont(snap.largeText, 'sub'),
             align: 'center',
             baseline: 'middle',

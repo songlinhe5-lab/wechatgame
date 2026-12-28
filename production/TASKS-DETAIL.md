@@ -18352,3 +18352,58 @@ tick 18.1  引 3.5  空 16.4 ms
   - `production/specs/beads-vfx-gpu-foundation-and-lab/spec.md`
   - `production/specs/beads-vfx-gpu-foundation-and-lab/tasks.md`
   - `production/specs/beads-vfx-gpu-foundation-and-lab/checklist.md`
+
+## WXG-T-1453
+
+- **状态**：✅ 完成（2026-12-27 · 规划/盲审轨 · 二次盲审 PASS 零缺陷 · 轻量单域 · `beads-table-mat-phase1`）
+- **Base Commit**：`cc57dff71f3ab064ea43f3fa1bf9466b88b2e6d2`
+- **设计真源**：`games/beads/design/proposals/2026-12-27-table-mat-upgrade-design.md`（v1.1）
+- **目标与范围**：落地《千面拼豆》台面垫系统一期（1 默认 + 3 轻量付费，零加成、零分值触碰）：① `config/skins/{registry,warm-paper,cool-violet}.ts` 扩展纯表现字段 `tagline`/`posterStamp`，将 `registeredSkins()` 收敛为一期 4 款（`warm-paper`/`cool-violet`/`sakura-linen`/`celadon-cloth`），同时保留 3 款二期预留垫于 `ALL_SKINS`/`BY_ID`（导出 `allKnownSkins()`）保障爷爷条款兼容；② 抽离新建 `view/table-mat-surface.ts`（**312L** ≤ 320L，使 `wood-controls.ts` 由 934L 净减至 **747L** / `-187L` 守住 R-7 棘轮），为 3 款付费垫补齐外缘 ≤10% / alpha 0.10–0.24 程序化轻装饰（`warm-paper` 零新增图元金样零漂移），并提供 `drawTableMatPosterMat`/`drawTableMatPosterStamp`；③ `view/poster-view.ts`（685L→**680L** / `-5L`）修复 5:4 分享卡与竖版预览弹窗双端画芯同步，并在画芯左下角（避让右下角 `memorialSeal`）渲染每款付费垫 4 字专属印章；④ `view/skins-content/confirm-page.ts`（**388L** ≤ 400L）展示 `matSkin.tagline`（K-186 `frameFont`）；⑤ 随迁 `table-mats.test.ts`（391L）、新增聚焦单测 `table-mat-phase1-upgrade.test.ts`（**258L** ≤ 380L）并同步 7 份 Cocos 镜像。
+- **审查与验证闭环**：
+  - 一审 FAIL：1 条 P1（`T-Fix-01`：`drawTableMatPosterStamp` 在双端实参 `scale = 0.45 / 0.52` 下框体仅 `68×20px`，却用 22px `UI_FONT.cell` 绘 4 汉字致横纵双向溢出）；
+  - 二审 PASS（零缺陷）：`T-Fix-01` 改用 `UI_FONT.badge`（14px）并将印章框下限提升至 `≥76×24`（`Math.max(76, 136 * scale)` / `Math.max(24, 42 * scale)`），且在 `table-mat-phase1-upgrade.test.ts` S4 补齐字号与盒宽断言；
+  - 静态与编译门：`pnpm run typecheck` 0 错、`check:es5spread` 442 文件 0 错、`framework:sync:check`（beads 129+298）一致、`check:links` & `check:tasks` 全绿、`check:arch` 维持基线 23 条（0 本单新增违例）；
+  - 定向测试：`table-mat-phase1-upgrade` **10/10**、`table-mats` **14/14**、`skin-system` **20/20**（1 skipped）全绿；`poster-share` 21/22（L201 `facet-4-holeless` 属并发脏树 `bead-styles/registry.ts` WIP，按 K-243 披露隔离）。
+- **知识沉淀统计**：`node tools/scripts/kb-sync.mjs --task=WXG-T-1453` → 活跃条目 **269**（本次新补号 **0**）、归档条目 **0**、`nextId: 273`、写入 `knowledge/CHANGELOG.md`。
+- **硬边界**：禁触碰并发 WIP 脏文件（`skins-geometry.ts` / `menu-meta.ts` / `skins-dual-tab.test.ts` 等，K-045/K-243）；不做夜间模式、多系统联动、二期高定微加成或任何排行榜分值改动；禁新增 PNG/音频与手改 `.scene`/`.prefab`/`.meta`。
+- **交接三件套**：
+  - `production/specs/beads-table-mat-phase1/spec.md`
+  - `production/specs/beads-table-mat-phase1/tasks.md`
+  - `production/specs/beads-table-mat-phase1/checklist.md`
+
+## WXG-T-1454
+
+- **状态**：✅ 完成（2026-12-28 · 独立盲审 PASS · 零 P0/P1、1 条非阻断 P2 记注 · 跨域编排子包 1/2 · `beads-powerup-v2-closeout-and-gpu-gate`）
+- **Base Commit**：`cc57dff71f3ab064ea43f3fa1bf9466b88b2e6d2`
+- **决策锁定**：方案 A（双包分层 1/2）+ 方案 1（语义+主题混合：`windowRestore`/`randomRestore`/`trayRestore` 随主题切换，`hourglass` 恒锁 `PLAY_PLAN_D_TOKENS.celadonRim`）。
+- **审查与验证闭环**：
+  - 白名单与红线：L1–L5、热路径零分配、`snapshot-shards` 直接写契约、去 barrel（`view/play-page/powerup/` 0 条 `config/tuning.js` barrel 导入）全数核验通过；`feedback-fx.ts`（760L）、`powerup-coordinator.ts`、`draw-powerup-band.ts`（490L）在 `check:arch` 全部 0 违例。
+  - 定向单测：`powerup-v2-aiming-and-smart-vfx`（397L ≤ 400L）**13/13**、`snapshot-shards` **13/13**、`powerup-buy-confirm` **10/10**（合计 **36/36** 全绿）。
+  - 编译与静态门：`typecheck` PASS（framework/beads/breakout 0 错）、`cocos:check` PASS（2/2）、`framework:sync:check` PASS（beads 129+305 / breakout 129+16）、`check:es5spread` PASS（449 文件）、`check:links` & `check:tasks` PASS。
+  - 全量 `verify`：20 PASS / 1 WARN / 0 SKIP / 8 FAIL（均已归因于先序并发脏树存量：`check:arch` 既有 22+ 项、`check:cocos-mask`、`test`、`harness:build`、`selftest:fast` `ctx:check`、`check:frozen-values` `AUDIO_CLIP_TOTAL` 35/38、`check:assets` `ui_menu_backdrop_blur` 孤儿、`check:texture-parity`）。
+  - 并发工作树隔离（K-045）：`play-page.ts:175`（`drawInRunGuideBubble` 传 `snap.skinId`）及 `draw-powerup-band.ts:222-255,357`（`uiTintFxForSkin` 主题化框与铆钉）系并发主题会话共用改动，未混入本单提交。
+  - 非阻断 P2 记注：`tests/powerup-v2-aiming-and-smart-vfx.test.ts:392` 可选补强对 `hourglassFx` 全屏霜层缺席的精确断言。
+- **知识沉淀统计**：`pnpm run kb:sync -- --task=WXG-T-1454` → 活跃条目 **269**（本次新补号 **0**）、归档条目 **0**、`nextId: 273`、写入无。
+- **后续解锁**：正式解锁 `WXG-T-1455`（四道具 GPU 原生粒子与 Shader 爆发特效及 VfxLab 接入）开工。
+- **交接三件套**：
+  - `production/specs/beads-powerup-v2-closeout-and-gpu-gate/spec.md`
+  - `production/specs/beads-powerup-v2-closeout-and-gpu-gate/tasks.md`
+  - `production/specs/beads-powerup-v2-closeout-and-gpu-gate/checklist.md`
+
+## WXG-T-1455
+
+- **状态**：✅ 完成（2026-12-28 · 二次盲审 PASS 零缺陷，留 `[R]` 人工实拍 · 跨域编排子包 2/2 · `beads-powerup-gpu-vfx-burst`）
+- **Base Commit**：`cc57dff71f3ab064ea43f3fa1bf9466b88b2e6d2`
+- **决策锁定**：方案 A（双包分层 2/2）+ 方案 1（语义+主题混合：`hourglass` 恒锁 `#6CC6B5` `semanticLocked: true`，其余三道具随 `classic`/`window-sakura` 双主题切色）。
+- **目标与范围**：① 扩展 `vfx-events.ts`（`VfxPowerupKind`、`PowerupGpuPalette`、`resolvePowerupGpuPalette`、`fillPowerupVfxEvent` + 5 扁平字段）并校验 `VfxQualityGovernor` P1/T3–T0/400ms Overdraw 互斥/`reduceMotion` 口径；② 玩法层（`smart-exec.ts`/`hourglass-flow.ts`）使用预分配复用槽在四道具生效同帧发射 `vfx:emit`（`kind: 'powerup-sweep'`）；③ 新增 Cocos GPU 四道具爆发切片 `powerup-gpu-fx.ts`（复用 `vfx-common` 4 个既有 `.effect` 与导演定长池，零 `.js` 后缀/零裸 `wx.`/零 `Math.random()`/零 `cc_spriteTexture`）并经 `vfx-director.ts` 转发、`BeadsBootstrap.ts` 联动 `gpuPowerupVfxActive`；④ `VfxLabController` 新增 4 道具一键触发按钮；⑤ 新增聚焦单测 `powerup-gpu-vfx-events.test.ts`（≤ 400L）并同步 Cocos 镜像。
+- **硬边界**：禁新增 `.effect`、禁引入 Spine、禁手绘最终主题合图、禁改 `engine.json`/`packages/framework/**`/`systems-index.md §3`/`.scene`/`.prefab`/`.meta`（`powerup-gpu-fx.ts.meta` 留 `[R]` 人工签发）。
+- **交接三件套**：
+  - `production/specs/beads-powerup-gpu-vfx-burst/spec.md`
+  - `production/specs/beads-powerup-gpu-vfx-burst/tasks.md`
+  - `production/specs/beads-powerup-gpu-vfx-burst/checklist.md`
+- **二次盲审收口（2026-12-28）**：
+  - **结论**：`PASS（零缺陷，留 [R] 人工验收）`。
+  - **返工清零**：`T-Fix-01 [P0]`（`powerup-gpu-vfx-events.test.ts:44` 与 `BeadsBootstrap.ts:187` 回调改为 `payload: unknown` 消除 `TS2345`）、`T-Fix-02 [P1]`（追认扩白名单 `play-binding.ts`、`view-model.ts`、`beads-shell.ts` 打通 `gpuPowerupVfxActive` 零分配透传，`BeadsBootstrap.onInit` 提前预热导演）、`T-Fix-03 [P1]`（`smart-exec.ts:311-312` `trayRestore` 改传 `toX: 0, toY: 0` 保留 `anchorRow/anchorCol`，并补齐 `trayRestore` 真链断言）、`T-Fix-04 [P2]`（`vfx-director.ts` 精简至 **469L** ≤ 480L，`powerup-gpu-fx.ts` 增加 `radiusPx` 格/像素双单位护栏）。
+  - **门禁实测**：定向 4 套件 **32/32** 全绿；`typecheck`/`cocos:check`/`framework:sync:check`/`check:es5spread`/`check:tasks`/`check:links` 全绿；`beads-shell.ts` **889L**（≤ 895L 棘轮，-6L）；`check:arch` 本单白名单 0 新增违例（全仓 23 条均属并发工作树既有红）。
+  - **知识库同步**：`pnpm run kb:sync -- --task=WXG-T-1455` → 活跃 269 / 新补号 0 / 归档 0 / nextId 273（`269/0/0/273`）。
+  - **保留 `[R]`**：`powerup-gpu-fx.ts.meta`（后台 Cocos 编辑器已自动导入 `ver 4.0.24`）及 `VfxLab.scene` 四道具按钮 + 双主题 + T3–T0 实拍验收留待人工确认；因工作树含并发会话脏件（K-045），本轮不自动 `commit`/`push`。

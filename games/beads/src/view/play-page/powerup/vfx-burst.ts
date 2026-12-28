@@ -1,0 +1,281 @@
+/**
+ * vfx-burst.ts — 道具爆发态增强特效与奖励浮牌（≤1.05s 硬上限，零热路径分配，零 Math.random）。
+ *
+ * 承载：
+ *  - `drawSwapArcs`：智能 Pull-In / 换出珠抛物弧线
+ *  - `drawHourglassBurstFx`：定格沙漏跨屏彗星 + 全屏青瓷径向冰霜波
+ *  - `drawPowerupPlaque`：爆发收束结算浮牌（`归位 N 颗` / `筛出 N 颗` / `扫回 N 颗` / `冻结 +Xs`）
+ *  - `drawIronBurstAccent`：熨贴片白热冲压闪光 + 冲击扩框（叠加在既有 `drawIronPowerupFx` 之上）
+ *  - `drawSieveBurstAccent`：抖豆筛 A2 ① 局部筛圈脉冲 + 靶点星屑 + Pull-In 飞弧
+ *  - `drawBrushBurstAccent`：扫豆刷换出飞弧增强
+ */
+import type { RenderModelBuilder } from '@wxgame/framework';
+import { DESIGN_W, PUZZLE_BAND } from '../../../config/tuning/layout.js';
+import { CONFETTI_GOLDEN_ANGLE } from '../../../config/tuning/motion-hint.js';
+import { POWERUP_SWAP_ARC_MAX } from '../../../config/tuning/motion-solver.js';
+import { POWERUP_4_CARD_W, powerupCardRects } from '../../../config/tuning/powerup-layout.js';
+import { POWERUP_CARD_H } from '../../../config/tuning/visual.js';
+import { DEFAULT_VFX_THEME, type VfxTheme } from '../../../config/vfx-themes.js';
+import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../../config/wood-palette.js';
+import type { BeadsSnapshot } from '../../../game/state.js';
+import { withAlpha } from '../../palette.js';
+import { starPointsInto } from '../../shape-utils.js';
+import { UI_FONT } from '../../ui-theme.js';
+import { boardCenterX, boardCenterY, hudTimerCy } from '../shared.js';
+
+const starScratch: number[] = new Array(16).fill(0);
+const plaqueYBase = PUZZLE_BAND.yMax - 116;
+
+/** 绘制定长池中的换珠抛物弧线（`swapArcCount > 0` 才产图元）。 */
+export function drawSwapArcs(
+  builder: RenderModelBuilder,
+  snap: BeadsSnapshot,
+  p: number,
+  accentHex: string,
+): void {
+  const maxByData = Math.floor(snap.swapArcData.length / 5);
+  const count = Math.min(snap.swapArcCount, POWERUP_SWAP_ARC_MAX, maxByData);
+  if (count <= 0 || snap.reduceMotion || p <= 0 || p >= 1) return;
+  const fade = Math.sin(Math.PI * p);
+  if (fade <= 0.01) return;
+  const segs = 5;
+  for (let i = 0; i < count; i++) {
+    const base = i * 5;
+    const fr = snap.swapArcData[base]!;
+    const fc = snap.swapArcData[base + 1]!;
+    const tr = snap.swapArcData[base + 2]!;
+    const tc = snap.swapArcData[base + 3]!;
+    if (
+      fr < 0 || fc < 0 || tr < 0 || tc < 0
+      || fr >= snap.gridRows || fc >= snap.gridCols
+      || tr >= snap.gridRows || tc >= snap.gridCols
+    ) continue;
+    const x0 = boardCenterX(snap, fc);
+    const y0 = boardCenterY(snap, fr);
+    const x1 = boardCenterX(snap, tc);
+    const y1 = boardCenterY(snap, tr);
+    const mx = (x0 + x1) * 0.5;
+    const my = (y0 + y1) * 0.5;
+    const dist = Math.hypot(x1 - x0, y1 - y0);
+    const lift = Math.min(84, Math.max(22, dist * 0.28));
+    const cx = mx;
+    const cy = my + lift;
+    let px = x0;
+    let py = y0;
+    for (let s = 1; s <= segs; s++) {
+      const t = s / segs;
+      const u = 1 - t;
+      const nx = u * u * x0 + 2 * u * t * cx + t * t * x1;
+      const ny = u * u * y0 + 2 * u * t * cy + t * t * y1;
+      builder.line(px, py, nx, ny, accentHex, 2.2, 0.52 * fade);
+      px = nx;
+      py = ny;
+    }
+    // 沿弧推进的亮点
+    const bt = p;
+    const bu = 1 - bt;
+    const bx = bu * bu * x0 + 2 * bu * bt * cx + bt * bt * x1;
+    const by = bu * bu * y0 + 2 * bu * bt * cy + bt * bt * y1;
+    builder.circle(bx, by, Math.max(3, snap.gridCell * 0.1), {
+      fill: withAlpha(WOOD_CONTROL_INK.warmCreamSub, 0.85 * fade),
+    });
+  }
+}
+
+/** 熨贴片爆发叠加：白热压合闪光 + 扩框冲击波 + Pull-In 飞弧。 */
+export function drawIronBurstAccent(
+  builder: RenderModelBuilder,
+  snap: BeadsSnapshot,
+  p: number,
+  accentHex: string,
+  theme: VfxTheme = DEFAULT_VFX_THEME,
+): void {
+  if (snap.powerupIronRows <= 0 || snap.powerupIronCols <= 0 || snap.powerupIronRow < 0) return;
+  const useTheme = !theme.isClassic;
+  const resolvedAccent = useTheme ? theme.vfxAccent : accentHex;
+  const flashHex = useTheme ? theme.vfxGlow : WOOD_CONTROL_INK.warmCreamSub;
+  const cell = snap.gridCell;
+  const x0 = boardCenterX(snap, snap.powerupIronCol) - cell * 0.5;
+  const x1 = boardCenterX(snap, snap.powerupIronCol + snap.powerupIronCols - 1) + cell * 0.5;
+  const yTop = boardCenterY(snap, snap.powerupIronRow) + cell * 0.5;
+  const yBot = boardCenterY(snap, snap.powerupIronRow + snap.powerupIronRows - 1) - cell * 0.5;
+  const w = x1 - x0;
+  const h = yTop - yBot;
+  const cx = (x0 + x1) * 0.5;
+  const cy = (yBot + yTop) * 0.5;
+
+  if (!snap.reduceMotion && p < 0.28) {
+    const flash = Math.sin((p / 0.28) * Math.PI);
+    builder.rect(x0, yBot, w, h, {
+      fill: withAlpha(flashHex, 0.36 * flash),
+      radius: Math.round(cell * 0.28),
+    });
+  }
+  if (!snap.reduceMotion && p >= 0.12 && p <= 0.88) {
+    const wt = (p - 0.12) / 0.76;
+    const expand = 1 + wt * 0.22;
+    const ew = w * expand;
+    const eh = h * expand;
+    builder.rect(cx - ew * 0.5, cy - eh * 0.5, ew, eh, {
+      stroke: withAlpha(resolvedAccent, 0.65 * (1 - wt)),
+      lineWidth: Math.max(1.5, 4 * (1 - wt)),
+      radius: Math.round(cell * 0.34),
+    });
+  }
+  drawSwapArcs(builder, snap, p, resolvedAccent);
+}
+
+/** 抖豆筛 A2 ① 爆发叠加：局部筛圈扩散波 + 靶点星屑 + Pull-In 飞弧。 */
+export function drawSieveBurstAccent(
+  builder: RenderModelBuilder,
+  snap: BeadsSnapshot,
+  p: number,
+  accentHex: string,
+  theme: VfxTheme = DEFAULT_VFX_THEME,
+): void {
+  const useTheme = !theme.isClassic;
+  const ringHex = useTheme ? theme.vfxSecondary : PLAY_PLAN_D_TOKENS.celadonRim;
+  const starHex = useTheme ? theme.vfxAccent : accentHex;
+  const arcHex = useTheme ? theme.vfxGlow : accentHex;
+  if (snap.powerupSieveRow >= 0 && snap.powerupSieveCol >= 0 && snap.powerupSieveRadius > 0) {
+    const cx = boardCenterX(snap, snap.powerupSieveCol);
+    const cy = boardCenterY(snap, snap.powerupSieveRow);
+    const baseR = snap.powerupSieveRadius * snap.gridCell;
+    const waveR = snap.reduceMotion ? baseR : baseR * (0.45 + 0.65 * Math.min(1, p * 1.25));
+    const a = snap.reduceMotion ? 0.45 : (1 - p) * 0.72;
+    if (a > 0.01) {
+      builder.circle(cx, cy, waveR, {
+        stroke: withAlpha(ringHex, a),
+        lineWidth: snap.reduceMotion ? 2.5 : Math.max(1.5, 5 * (1 - p)),
+      });
+    }
+    if (!snap.reduceMotion) {
+      const spEnv = Math.sin(Math.PI * p);
+      for (let i = 0; i < 6; i++) {
+        const ang = (i * CONFETTI_GOLDEN_ANGLE * Math.PI) / 180 + p * 0.8;
+        const rr = baseR * (0.35 + 0.55 * p);
+        starPointsInto(
+          starScratch,
+          cx + Math.cos(ang) * rr,
+          cy + Math.sin(ang) * rr,
+          Math.max(5, snap.gridCell * 0.2),
+          4,
+          i * 45,
+        );
+        builder.polygon(starScratch, { fill: withAlpha(starHex, 0.75 * spEnv) }, 16);
+      }
+    }
+  }
+  drawSwapArcs(builder, snap, p, arcHex);
+}
+
+/** 定格沙漏跨屏彗星 + 径向青瓷冰霜波（`hourglassFxProgress === 0` 早退，零图元）。 */
+export function drawHourglassBurstFx(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
+  const p = snap.hourglassFxProgress;
+  if (p <= 0 || p >= 1) return;
+  const color = PLAY_PLAN_D_TOKENS.celadonRim;
+  const rects = powerupCardRects(snap.hourglassSlotEnabled);
+  const hgCard = rects[3] ?? rects[rects.length - 1]!;
+  const sx = hgCard.x + (hgCard.w || POWERUP_4_CARD_W) * 0.5;
+  const sy = hgCard.bottom + (hgCard.h || POWERUP_CARD_H) * 0.5;
+  const tx = DESIGN_W * 0.5;
+  const ty = hudTimerCy(snap);
+
+  if (snap.reduceMotion) {
+    builder.rect(0, 0, DESIGN_W, builder.height, { fill: withAlpha(color, 0.08 * Math.sin(Math.PI * p)) });
+    return;
+  }
+
+  // Phase 1：跨屏彗星（道具槽 → 顶部时钟）
+  if (p < 0.52) {
+    const ct = Math.min(1, p / 0.44);
+    const ease = 1 - (1 - ct) * (1 - ct);
+    const mx = (sx + tx) * 0.5 + 88;
+    const my = (sy + ty) * 0.5;
+    const u = 1 - ease;
+    const cx = u * u * sx + 2 * u * ease * mx + ease * ease * tx;
+    const cy = u * u * sy + 2 * u * ease * my + ease * ease * ty;
+    for (let i = 0; i < 6; i++) {
+      const tt = Math.max(0, ease - i * 0.07);
+      const uu = 1 - tt;
+      const px = uu * uu * sx + 2 * uu * tt * mx + tt * tt * tx;
+      const py = uu * uu * sy + 2 * uu * tt * my + tt * tt * ty;
+      const sz = (1 - i * 0.13) * 14;
+      builder.circle(px, py, sz, {
+        fill: withAlpha(i === 0 ? WOOD_CONTROL_INK.warmCreamSub : color, (1 - i * 0.15) * 0.85 * (1 - Math.max(0, (p - 0.36) / 0.16))),
+      });
+    }
+    starPointsInto(starScratch, cx, cy, 18, 4, p * 360);
+    builder.polygon(starScratch, { fill: withAlpha(WOOD_CONTROL_INK.warmCreamSub, 0.92) }, 16);
+  }
+
+  // Phase 2：自时钟爆开的全屏青瓷径向冰霜波
+  if (p >= 0.24) {
+    const wt = Math.min(1, (p - 0.24) / 0.76);
+    const maxR = Math.hypot(DESIGN_W * 0.65, builder.height);
+    const ringR = wt * maxR;
+    const fade = 1 - wt;
+    builder.rect(0, 0, DESIGN_W, builder.height, {
+      fill: withAlpha(color, 0.12 * Math.sin(Math.PI * wt)),
+    });
+    builder.circle(tx, ty, Math.max(20, ringR), {
+      stroke: withAlpha(color, 0.72 * fade),
+      lineWidth: Math.max(2, 16 * fade),
+    });
+    builder.circle(tx, ty, Math.max(12, ringR * 0.88), {
+      stroke: withAlpha(WOOD_CONTROL_INK.warmCreamSub, 0.45 * fade),
+      lineWidth: Math.max(1, 6 * fade),
+    });
+  }
+}
+
+/** 道具结算奖励浮牌（`powerupPlaqueProgress === 0` 或空串/未知种早退，零图元）。 */
+export function drawPowerupPlaque(
+  builder: RenderModelBuilder,
+  snap: BeadsSnapshot,
+  theme: VfxTheme = DEFAULT_VFX_THEME,
+): void {
+  const p = snap.powerupPlaqueProgress;
+  const text = snap.powerupPlaqueText;
+  const kind = snap.powerupPlaqueKind;
+  if (!text || p <= 0 || p >= 1) return;
+  if (kind !== 'windowRestore' && kind !== 'randomRestore' && kind !== 'trayRestore' && kind !== 'hourglass') return;
+  const alpha = p < 0.16 ? p / 0.16 : p > 0.72 ? Math.max(0, (1 - p) / 0.28) : 1;
+  if (alpha <= 0.01) return;
+  const scale = snap.reduceMotion
+    ? 1
+    : p < 0.18
+      ? 0.72 + Math.sin((p / 0.18) * Math.PI * 0.65) * 0.36
+      : 1;
+  const rise = snap.reduceMotion ? 0 : p * 34;
+  const w = Math.max(180, text.length * 24 + 54) * scale;
+  const h = 52 * scale;
+  const x = (DESIGN_W - w) * 0.5;
+  const y = plaqueYBase + rise - h * 0.5;
+  const borderHex = kind === 'hourglass'
+    ? PLAY_PLAN_D_TOKENS.celadonRim
+    : !theme.isClassic
+      ? (kind === 'randomRestore' ? theme.vfxSecondary : kind === 'trayRestore' ? theme.vfxGlow : theme.vfxAccent)
+      : (kind === 'randomRestore'
+          ? PLAY_PLAN_D_TOKENS.celadonRim
+          : kind === 'trayRestore'
+            ? WOOD_CONTROL_INK.amberTabBorder
+            : WOOD_CONTROL_INK.goldAccent);
+
+  builder.rect(x, y - 3, w, h, {
+    fill: withAlpha(WOOD_CONTROL_INK.btnDropShadow, 0.28 * alpha),
+    radius: h * 0.5,
+  });
+  builder.rect(x, y, w, h, {
+    fill: withAlpha(WOOD_CONTROL_INK.walnutInset, 0.94 * alpha),
+    stroke: withAlpha(borderHex, 0.95 * alpha),
+    lineWidth: 2.5,
+    radius: h * 0.5,
+  });
+  builder.text(DESIGN_W * 0.5, y + h * 0.5, text, {
+    fill: withAlpha(WOOD_CONTROL_INK.confirmText, alpha),
+    font: UI_FONT.hud,
+    align: 'center',
+    baseline: 'middle',
+  });
+}

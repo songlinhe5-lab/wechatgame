@@ -48,6 +48,9 @@ export interface HudRouterHost {
   readonly hourglassSlotEnabled: boolean;
   /** `[WXG-T-1361 · B2=A]` HUD 点击沙漏槽（库存优先；0 库存弹 100 豆确认窗）。 */
   requestHourglassFromHud(): void;
+  /** 道具两步瞄准引导开关（默认 false）；开启时点击道具卡进入瞄准态。 */
+  readonly powerupAimingEnabled?: boolean;
+  requestAiming?(type: PowerupType): void;
 }
 
 export class HudRouter {
@@ -106,6 +109,7 @@ export class HudRouter {
         if (h.takeOverFromBot()) return 'swallowed';
         h.sfx(AUDIO_CLIP_UI_TAP);
         if (card === 'hourglass') h.requestHourglassFromHud();
+        else if (h.powerupAimingEnabled && h.requestAiming) h.requestAiming(card);
         else h.usePowerup(card);
         return 'consumed';
       }

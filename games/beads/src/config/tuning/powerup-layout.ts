@@ -1,5 +1,5 @@
 import { POWERUP_BAND, POWERUP_CARD_GAP, POWERUP_CARD_H, POWERUP_CARD_W, POWERUP_LABEL_GAP, POWERUP_LABEL_H } from './visual.js';
-import { DESIGN_W } from './layout.js';
+import { DESIGN_H, DESIGN_W } from './layout.js';
 import { ALL_POWERUP_TYPES, POWERUP_TYPES, type AllPowerupType, type PowerupType } from './gameplay.js';
 
 /**
@@ -92,4 +92,16 @@ export function powerupCardRects(fourSlots = false): PowerupCardRect[] {
     });
   }
   return rects;
+}
+
+/** 道具瞄准顶部「点击棋盘 / 点此取消」横幅单一几何源（渲染与命中共用）。 */
+export function aimCancelBannerRect(hudDy = 0): { x: number; bottom: number; w: number; h: number } {
+  const w = 440;
+  const h = 58;
+  return {
+    x: (DESIGN_W - w) / 2,
+    bottom: DESIGN_H + hudDy - 246,
+    w,
+    h,
+  };
 }

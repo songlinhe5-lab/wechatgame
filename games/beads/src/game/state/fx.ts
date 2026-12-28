@@ -3,11 +3,11 @@
  * WXG-T-1375：按 `FX_SHARD_FIELDS` 自 `game/state.ts` 拆出；子片零互引，引 state 类型用 `import type`。
  */
 
-import type { PowerupType } from '../../config/tuning/gameplay-powerups.js';
+import type { AllPowerupType, PowerupType } from '../../config/tuning/gameplay-powerups.js';
 import { COMBO_TOAST_POOL_MAX } from '../../config/tuning/motion-feedback.js';
 import { FLIGHT_POOL_MAX, IMPACT_POOL_MAX, TIME_FLY_POOL_MAX } from '../../config/tuning/motion-flight.js';
 import { DENIED_MAX_CELLS } from '../../config/tuning/motion-hint.js';
-import { GROUP_LAND_MAX, SOLVER_MAX_CELLS } from '../../config/tuning/motion-solver.js';
+import { GROUP_LAND_MAX, POWERUP_SWAP_ARC_MAX, SOLVER_MAX_CELLS } from '../../config/tuning/motion-solver.js';
 
 import type { ColorCueMode } from '../state.js';
 
@@ -49,6 +49,25 @@ export interface FxSnapshotFields {
   powerupBrushFromSlot: number;
   powerupBrushToRow: number;
   powerupBrushToCol: number;
+  /** 道具瞄准引导状态（idle 时全 '' / -1 / 0，金样零漂移）。 */
+  aimingPowerup: '' | PowerupType;
+  aimingRow: number;
+  aimingCol: number;
+  aimingCount: number;
+  aimingFragCount: number;
+  /** 定格沙漏跨屏彗星与冰霜波进度（0 = 非激活）。 */
+  hourglassFxProgress: number;
+  /** 道具结算浮牌（空串/0 = 非激活）。 */
+  powerupPlaqueText: string;
+  powerupPlaqueProgress: number;
+  powerupPlaqueKind: '' | AllPowerupType;
+  /** 抖豆筛 A2 ① 局部筛圈圆心与半径（格数）。 */
+  powerupSieveRow: number;
+  powerupSieveCol: number;
+  powerupSieveRadius: number;
+  /** 换珠爆发弧光定长池（stride 5: fromRow,fromCol,toRow,toCol,colorIdx）。 */
+  swapArcCount: number;
+  swapArcData: number[];
   solverPowerupKind: '' | 'windowRestore' | 'randomRestore';
   /** 相 B 落座格（等长；`step` = 序列第几颗，view 算 80ms 错峰）。 */
   solverLandRows: number[];
@@ -208,6 +227,20 @@ export function createFxShard(): FxSnapshotFields {
     powerupBrushFromSlot: -1,
     powerupBrushToRow: -1,
     powerupBrushToCol: -1,
+    aimingPowerup: '',
+    aimingRow: -1,
+    aimingCol: -1,
+    aimingCount: 0,
+    aimingFragCount: 0,
+    hourglassFxProgress: 0,
+    powerupPlaqueText: '',
+    powerupPlaqueProgress: 0,
+    powerupPlaqueKind: '',
+    powerupSieveRow: -1,
+    powerupSieveCol: -1,
+    powerupSieveRadius: 0,
+    swapArcCount: 0,
+    swapArcData: new Array<number>(POWERUP_SWAP_ARC_MAX * 5).fill(-1),
     solverPowerupKind: '',
     solverLandRows: new Array<number>(SOLVER_MAX_CELLS * 2).fill(-1),
     solverLandCols: new Array<number>(SOLVER_MAX_CELLS * 2).fill(-1),

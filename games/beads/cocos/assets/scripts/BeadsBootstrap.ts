@@ -28,11 +28,13 @@ import {
 } from './game/config/ad-placements';
 import { TELEMETRY_ENDPOINT } from './game/config/tuning';
 import { setLiveVisibleXBounds } from './game/config/tuning/layout';
+import { VFX_EVENT_BUS_TOPIC, type VfxEmitEvent } from './game/config/vfx-events';
 import { createBeadsAppPlugins, createBeadsShell, type BeadsShell } from './game/index';
 import { RANK_OPEN_DATA_TEXTURE } from './game/systems/rank-panel';
 import { createShowcaseClip, maybeCreateBeadsBlitCarrier } from './host/beads-blit-carrier';
 import { installBeadFieldSpike } from './spike/bead-field-host';
 import { maybeInstallCarrierBench } from './spike/carrier-bench';
+import { BeadsVfxDirector } from './vfx/vfx-director';
 
 const { ccclass } = _decorator;
 
@@ -127,6 +129,21 @@ function createHostRestart(): () => void {
 
 @ccclass('BeadsBootstrap')
 export class BeadsBootstrap extends Bootstrap {
+  private _vfxDirector: BeadsVfxDirector | null = null;
+  /** 供渲染侧退让门读取：仅当 GPU 导演预热就绪时为 true，否则安全回退 2D 特效。 */
+  get gpuPowerupVfxActive(): boolean {
+    return this._vfxDirector?.isReady === true;
+  }
+
+  private _ensureVfxDirector(): BeadsVfxDirector | null {
+    if (this._vfxDirector && this._vfxDirector.isValid) return this._vfxDirector;
+    const node = this.node;
+    if (!node) return null;
+    const d = node.getComponent(BeadsVfxDirector) ?? node.addComponent(BeadsVfxDirector);
+    this._vfxDirector = d;
+    void d.prewarmTheme('classic');
+    return d;
+  }
   /**
    * 平台配置注入（`[WXG-T-1202]`）：读构建期 `platform-config.js` 挂在 globalThis 的
    * 零敏感原始配置（`.env.local` / 环境变量注入，仓内留空占位），白名单解析出
@@ -148,7 +165,7 @@ export class BeadsBootstrap extends Bootstrap {
 
   /** E4：把生产遥测 + 研发调试插件从业务壳外挂到组合根（零入侵 `BeadsShell`）。 */
   protected createPlugins(game: Game, hostEnv: EngineHostEnv): AppPlugin[] {
-    return createBeadsAppPlugins(game as BeadsShell, {
+    const plugins = createBeadsAppPlugins(game as BeadsShell, {
       debugAllowed: hostEnv.debugAllowed,
       // [WXG-T-1317] 关卡耗时遥测：端点走 tuning（默认空串 ⇒ 不挂 HttpBatchSink，零请求）；
       // 上线前填 VPS 基址并加 HTTPS request 合法域名白名单。
@@ -161,6 +178,23 @@ export class BeadsBootstrap extends Bootstrap {
         console.log(`[MOTION] ${line}`);
       },
     });
+    const self = this;
+    let offVfx: (() => void) | null = null;
+    plugins.push({
+      id: 'beads-powerup-gpu-vfx',
+      onInit(ctx): void {
+        self._ensureVfxDirector();
+        offVfx = ctx.services.events.on(VFX_EVENT_BUS_TOPIC, (payload: unknown) => {
+          const d = self._ensureVfxDirector();
+          if (d && d.isReady) d.emit(payload as VfxEmitEvent);
+        });
+      },
+      onDispose(): void {
+        offVfx?.();
+        offVfx = null;
+      },
+    });
+    return plugins;
   }
 
   protected createGame(): Game {
@@ -182,6 +216,7 @@ export class BeadsBootstrap extends Bootstrap {
       hourglassSlotEnabled: true,
       // `[WXG-T-1362 · spec §2.4]` 生产入口显式开启道具升级 UI + 毕业灵光光韵（默认 false）。
       powerupUpgradeEnabled: true,
+      isGpuPowerupVfxActive: () => this.gpuPowerupVfxActive,
       // [WXG-T-1187] 海报离屏画布：宿主 `createOffscreenCanvas` 直通（微信侧宽高补丁在 `ui/poster-export.ts`）。
       createOffscreenCanvas: (w: number, h: number) => hostEnv.createOffscreenCanvas(w, h),
       // [WXG-T-1265] 宿主文本输入注入：微信原生键盘 / 桌面 prompt 回落（设置「玩家昵称」行拉起）。

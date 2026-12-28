@@ -11,13 +11,14 @@ import { FlightPool, type FlightSlot, type GroupLandFx, type TrayLandFx } from '
 import { WaveCelebrationFx } from './feedback-fx/wave-celebration-fx';
 import { ComboImpactPool } from './feedback-fx/combo-impact-pool';
 import { PowerupLocateFx, shouldDeferLocatePulse } from './feedback-fx/powerup-locate-fx';
+import { PowerupVfxState } from './feedback-fx/powerup-vfx-state';
 import { AUDIO_PLACE_PENTATONIC_RATES, AUDIO_TRAY_LAND_DUAL_MIN_COUNT, AUDIO_TRAY_LAND_MIN_INTERVAL, placeCadenceForBatch, samplePentatonicRate } from '../../config/tuning/audio';
 import type { PowerupType } from '../../config/tuning/gameplay-powerups';
 import { COMBO_PULSE_MS, FILL_POP_MS, SELECT_LIFT_MS, TIMER_BONUS_FLASH_MS, TIMER_BONUS_LABEL_MS, WRONG_FX_MS } from '../../config/tuning/motion-feedback';
 import { TutorialDirector } from '../../systems/tutorial-director';
-import { BATCH_PULSE_BIG_MS, BATCH_PULSE_MED_MS, COLOR_COMPLETE_RING_MS, DESELECT_DROP_MS, ENDGAME_AUDIO_UNPLACED_MAX, FLOW_COMBO_CRIT_TOTAL_MS, IMPACT_RING_MS, LEVEL_ENTER_CURTAIN_HOLD_MS, LEVEL_ENTER_CURTAIN_MS, LEVEL_ENTER_CURTAIN_STEP_CAP_MS, LOCATE_ACTIVE_CUTOUT_END_MS, LOCATE_ACTIVE_CUTOUT_START_MS, LOCATE_ACTIVE_HOLD_START_MS, LOCATE_ACTIVE_TOTAL_MS, LOCATE_HOLD_MS, LOCATE_PULSE_MS, OPENING_TAG_MS, TIME_FLY_MS, TIMER_BOUNCE_MS, TRAY_EXPAND_MS } from '../../config/tuning/motion-flight';
+import { BATCH_PULSE_BIG_MS, BATCH_PULSE_MED_MS, COLOR_COMPLETE_RING_MS, DESELECT_DROP_MS, ENDGAME_AUDIO_UNPLACED_MAX, FLOW_COMBO_CRIT_TOTAL_MS, IMPACT_RING_MS, LEVEL_ENTER_CURTAIN_HOLD_MS, LEVEL_ENTER_CURTAIN_MS, LOCATE_ACTIVE_CUTOUT_END_MS, LOCATE_ACTIVE_CUTOUT_START_MS, LOCATE_ACTIVE_HOLD_START_MS, LOCATE_ACTIVE_TOTAL_MS, LOCATE_HOLD_MS, LOCATE_PULSE_MS, OPENING_TAG_MS, TIME_FLY_MS, TIMER_BOUNCE_MS, TRAY_EXPAND_MS } from '../../config/tuning/motion-flight';
 import { CONFETTI_MS, DENIED_MAX_CELLS, DENIED_PRESS_MS, FOCUS_DIM_MS } from '../../config/tuning/motion-hint';
-import { SWEEP_MS } from '../../config/tuning/motion-solver';
+import { POWERUP_FX_HOURGLASS_MS, POWERUP_PLAQUE_MS, SWEEP_MS } from '../../config/tuning/motion-solver';
 
 
 export interface FeedbackFxHost {
@@ -68,6 +69,8 @@ export class FeedbackFx {
   private readonly _comboImpact: ComboImpactPool;
   /** `[WXG-T-1394]` 道具演出 / 寻珠 / 引导提示池。 */
   private readonly _powerupLocate: PowerupLocateFx;
+  /** 道具瞄准 / 沙漏跨屏波 / 浮牌 / 局部筛圈 / 换珠弧光池。 */
+  readonly powerupVfx: PowerupVfxState = new PowerupVfxState();
   /** `[WXG-T-1428]` Layer A 强引导导演单实例（随局 `resetForLevel` 复位；`host.fx` 只读面）。 */
   readonly tutorial: TutorialDirector = new TutorialDirector();
   /**
@@ -85,19 +88,6 @@ export class FeedbackFx {
   private _flightBeatAtMs = Number.NEGATIVE_INFINITY;
   /** `[WXG-T-1349]` 收官音阶偏移（`0 | 1`）：落子拍基调索引 `+1` 档；换关 / 重置归 0。 */
   private _endgameAudioOffset = 0;
-  /** `[WXG-T-1294]` 进关亚麻卷帘计时（`-1` = 空闲）。 */
-  private _curtainElapsedMs = -1;
-  /** `[WXG-T-1294]` 取消选中缓落单槽（`-1` = 空闲；kind: 1 = board / 2 = tray）。 */
-  private _deselectDropElapsedMs = -1;
-  private _deselectDropKind = 0;
-  private _deselectDropRow = -1;
-  private _deselectDropCol = -1;
-  private _deselectDropSlot = -1;
-  private _deselectDropStartLift = 0;
-  /** `[WXG-T-1294]` 托盘扩容抽屉展开计时与展开前旧行数（`-1` = 空闲）。 */
-  private _trayExpandElapsedMs = -1;
-  private _trayExpandFromRows = 0;
-  private _flowComboCritElapsedMs = -1;
 
   constructor(private readonly _host: FeedbackFxHost) {
     // `[WXG-T-1385]` 飞行域子模块装配（构造期一次；回调与剥离前同一实现，⛔ 子模块不反引宿主）。
@@ -183,7 +173,7 @@ export class FeedbackFx {
   /** `[WXG-T-1428]` 道具落座回弹是否在播。 */
   get placeFxBusy(): boolean { return this._powerupLocate.placeBusy; }
   /** `[WXG-T-1428]` 托盘扩槽抽屉是否已结束（无抽屉 / reduceMotion ⇒ 视作完成）。 */
-  get trayExpandDone(): boolean { return this._trayExpandElapsedMs < 0; }
+  get trayExpandDone(): boolean { return this.powerupVfx.trayExpandElapsedMs < 0; }
 
   /** `[WXG-T-1151]` 单色齐备光带是否在播/在臂（执行门只读口）。 */
   get isColorWaveActive(): boolean { return this._waveFx.isColorWaveActive; }
@@ -247,38 +237,12 @@ export class FeedbackFx {
     this._comboImpact.armComboPulse(tier, row, col);
   }
 
-  /** `[WXG-T-1294]` 进关亚麻卷帘起播（`LEVEL_ENTER_CURTAIN_MS` 到点归 `-1`）。 */
-  armLevelEnterCurtain(): void { this._curtainElapsedMs = 0; }
-
-  /** `[WXG-T-1294]` 取消选中缓落单槽起播（`startLiftRatio <= 0` 不激活；`kind` 1 = 盘面 / 2 = 托盘）。 */
+  armLevelEnterCurtain(): void { this.powerupVfx.armCurtain(); }
   armDeselectDrop(kind: 1 | 2, rowOrSlot: number, col: number, startLiftRatio: number): void {
-    if (!(startLiftRatio > 0)) return;
-    this._deselectDropKind = kind;
-    this._deselectDropRow = kind === 1 ? rowOrSlot : -1;
-    this._deselectDropCol = kind === 1 ? col : -1;
-    this._deselectDropSlot = kind === 2 ? rowOrSlot : -1;
-    this._deselectDropStartLift = startLiftRatio;
-    this._deselectDropElapsedMs = 0;
+    this.powerupVfx.armDeselectDrop(kind, rowOrSlot, col, startLiftRatio);
   }
-
-  /** `[WXG-T-1294]` 托盘扩容抽屉展开起播（记录展开前旧行数；`TRAY_EXPAND_MS` 到点归 `-1`）。 */
-  armTrayExpand(fromRows: number): void {
-    this._trayExpandFromRows = fromRows;
-    this._trayExpandElapsedMs = 0;
-  }
-
-  /** `[WXG-T-1294]` 包 D2 三项呈现字段完整复位（零跨关 / 零封箱残留）。 */
-  private _resetTransitionPolish(): void {
-    this._curtainElapsedMs = -1;
-    this._deselectDropElapsedMs = -1;
-    this._deselectDropKind = 0;
-    this._deselectDropRow = -1;
-    this._deselectDropCol = -1;
-    this._deselectDropSlot = -1;
-    this._deselectDropStartLift = 0;
-    this._trayExpandElapsedMs = -1;
-    this._trayExpandFromRows = 0;
-  }
+  armTrayExpand(fromRows: number): void { this.powerupVfx.armTrayExpand(fromRows); }
+  private _resetTransitionPolish(): void { this.powerupVfx.resetTransitions(); }
 
   /** `[WXG-T-1286]` 封箱排空本单新增连击表现池（飘字 + 续连微脉冲 + 飞钟 + 弹跳 + D2 三项呈现）。 */
   clearComboPresentations(): void { this._comboImpact.clearComboPresentations(); }
@@ -330,7 +294,7 @@ export class FeedbackFx {
     if (!this._comboVfx || spec.tier >= this._comboVfx.spec.tier) {
       this._comboVfx = { spec, elapsedMs: 0, row, col };
     }
-    this._flowComboCritElapsedMs = 0;
+    this.powerupVfx.flowComboCritElapsedMs = 0;
   }
 
   /** GAP-04 `wrong` 态起播：500ms 重启门内同格静默、跨格改调 `armDenied`（`[WXG-T-1285]`）。 */
@@ -390,16 +354,12 @@ export class FeedbackFx {
     this._flightPool.resetForLevel(); // 飞行池 + 组落座/取回队列 + 批状态机（WXG-T-1385）
     this._flightBeatAtMs = Number.NEGATIVE_INFINITY;
     this._trayLandBeatAtMs = Number.NEGATIVE_INFINITY;
-    this._beatCursorId0 = -1;
-    this._beatCursorOrd0 = 0;
-    this._beatCursorId1 = -1;
-    this._beatCursorOrd1 = 0;
-    this._beatCount0 = 0;
-    this._beatCount1 = 0;
-    this._powerupLocate.resetForLevel();
+    this._beatCursorId0 = -1; this._beatCursorOrd0 = 0; this._beatCursorId1 = -1; this._beatCursorOrd1 = 0;
+    this._beatCount0 = 0; this._beatCount1 = 0;
+    this._powerupLocate.resetForLevel(); this.powerupVfx.resetForLevel();
     this._endgameAudioOffset = 0;
     this._comboImpact.resetForLevel();
-    this._flowComboCritElapsedMs = -1;
+    this.powerupVfx.flowComboCritElapsedMs = -1;
     this.tutorial.resetRun();
     this._resetTransitionPolish();
   }
@@ -420,14 +380,9 @@ export class FeedbackFx {
     // §5 抬起斜坡 / [WXG-T-1146] Focus Dim 斜坡：同判例钳上限（到位后不无界累加）。
     this._liftElapsedMs = Math.min(SELECT_LIFT_MS, this._liftElapsedMs + Math.max(0, dt) * 1000);
     this._dimElapsedMs = Math.min(FOCUS_DIM_MS, this._dimElapsedMs + Math.max(0, dt) * 1000);
-    this._powerupLocate._stepWrong(dt);
-    this._powerupLocate._stepPlace(dt);
-    this._powerupLocate._stepDenied(dt);
-    this._powerupLocate._stepSweep(dt);
-    this._powerupLocate._stepPowerupFx(dt);
-    this._waveFx._stepConfetti(dt);
-    this._waveFx._stepColorWave(dt, solverBusy);
-    this._powerupLocate._stepHints(dt);
+    this._powerupLocate._stepWrong(dt); this._powerupLocate._stepPlace(dt); this._powerupLocate._stepDenied(dt);
+    this._powerupLocate._stepSweep(dt); this._powerupLocate._stepPowerupFx(dt); this.powerupVfx.step(dt, this._powerupLocate.powerupFxElapsedMs >= 0);
+    this._waveFx._stepConfetti(dt); this._waveFx._stepColorWave(dt, solverBusy); this._powerupLocate._stepHints(dt);
     this._comboImpact._stepColorCompleteRing(dt);
     // 冲击环池 / 批量脉冲 / 邻珠涟漪 / 飘字 / 续连 / 飞钟 / 弹跳：定长标量推进，到点自清。
     const impactStepMs = Math.max(0, dt) * 1000;
@@ -439,34 +394,7 @@ export class FeedbackFx {
     this._comboImpact._stepTimeFlies(impactStepMs);
     this._comboImpact._stepTimerBounce(impactStepMs);
     this._comboImpact._stepTimerBonus(impactStepMs);
-    if (this._flowComboCritElapsedMs >= 0) {
-      this._flowComboCritElapsedMs += impactStepMs;
-      if (this._flowComboCritElapsedMs >= FLOW_COMBO_CRIT_TOTAL_MS) this._flowComboCritElapsedMs = -1;
-    }
-    // `[WXG-T-1294]` 包 D2 三项呈现计时（进关卷帘 / 取消缓落 / 托盘抽屉）：到点归 -1 自清。
-    if (this._curtainElapsedMs >= 0) {
-      const curtainStepMs = impactStepMs < LEVEL_ENTER_CURTAIN_STEP_CAP_MS ? impactStepMs : LEVEL_ENTER_CURTAIN_STEP_CAP_MS;
-      this._curtainElapsedMs += curtainStepMs;
-      if (this._curtainElapsedMs >= LEVEL_ENTER_CURTAIN_HOLD_MS + LEVEL_ENTER_CURTAIN_MS) this._curtainElapsedMs = -1;
-    }
-    if (this._deselectDropElapsedMs >= 0) {
-      this._deselectDropElapsedMs += impactStepMs;
-      if (this._deselectDropElapsedMs >= DESELECT_DROP_MS) {
-        this._deselectDropElapsedMs = -1;
-        this._deselectDropKind = 0;
-        this._deselectDropRow = -1;
-        this._deselectDropCol = -1;
-        this._deselectDropSlot = -1;
-        this._deselectDropStartLift = 0;
-      }
-    }
-    if (this._trayExpandElapsedMs >= 0) {
-      this._trayExpandElapsedMs += impactStepMs;
-      if (this._trayExpandElapsedMs >= TRAY_EXPAND_MS) {
-        this._trayExpandElapsedMs = -1;
-        this._trayExpandFromRows = 0;
-      }
-    }
+    this.powerupVfx.stepTransitions(impactStepMs);
   }
 
   /** 写入快照（表现层投影，L5：只给单调进度 / 格坐标 / 定长槽）；⚠ 字段赋值须留本方法（`snapshot-shards` 契约）。 */
@@ -549,17 +477,16 @@ export class FeedbackFx {
     s.waveProgress = waveElapsedMs < 0 ? 0 : Math.min(1, waveElapsedMs / this._waveFx._waveTotalMs());
     s.ironFused = this._waveFx.ironFused;
     // `[WXG-T-1290]` 三道具演出（包 C）写面：种类 + 0–1 进度 + 锚点。
-    s.powerupFxKind = this._powerupLocate.powerupFxKind;
-    s.powerupFxProgress = this._powerupLocate.powerupFxElapsedMs < 0 || this._powerupLocate.powerupFxDurationMs <= 0
-      ? 0
-      : Math.min(1, this._powerupLocate.powerupFxElapsedMs / this._powerupLocate.powerupFxDurationMs);
-    s.powerupIronRow = this._powerupLocate.powerupIronRow;
-    s.powerupIronCol = this._powerupLocate.powerupIronCol;
-    s.powerupIronRows = this._powerupLocate.powerupIronRows;
-    s.powerupIronCols = this._powerupLocate.powerupIronCols;
-    s.powerupBrushFromSlot = this._powerupLocate.powerupBrushFromSlot;
-    s.powerupBrushToRow = this._powerupLocate.powerupBrushToRow;
-    s.powerupBrushToCol = this._powerupLocate.powerupBrushToCol;
+    const pl = this._powerupLocate; const pv = this.powerupVfx;
+    s.powerupFxKind = pl.powerupFxKind;
+    s.powerupFxProgress = pl.powerupFxElapsedMs < 0 || pl.powerupFxDurationMs <= 0 ? 0 : Math.min(1, pl.powerupFxElapsedMs / pl.powerupFxDurationMs);
+    s.powerupIronRow = pl.powerupIronRow; s.powerupIronCol = pl.powerupIronCol; s.powerupIronRows = pl.powerupIronRows; s.powerupIronCols = pl.powerupIronCols;
+    s.powerupBrushFromSlot = pl.powerupBrushFromSlot; s.powerupBrushToRow = pl.powerupBrushToRow; s.powerupBrushToCol = pl.powerupBrushToCol;
+    s.aimingPowerup = pv.aimingPowerup; s.aimingRow = pv.aimingRow; s.aimingCol = pv.aimingCol; s.aimingCount = pv.aimingCount; s.aimingFragCount = pv.aimingFragCount;
+    s.hourglassFxProgress = pv.hourglassFxElapsedMs < 0 ? 0 : Math.min(1, pv.hourglassFxElapsedMs / POWERUP_FX_HOURGLASS_MS);
+    s.powerupPlaqueText = pv.plaqueText; s.powerupPlaqueKind = pv.plaqueKind; s.powerupPlaqueProgress = pv.plaqueElapsedMs < 0 ? 0 : Math.min(1, pv.plaqueElapsedMs / POWERUP_PLAQUE_MS);
+    s.powerupSieveRow = pv.sieveRow; s.powerupSieveCol = pv.sieveCol; s.powerupSieveRadius = pv.sieveRadius;
+    s.swapArcCount = pv.swapArcCount; pv.copySwapArcsTo(s.swapArcData); s.swapArcData[0] = pv.swapArcCount > 0 ? pv.swapArcData[0]! : -1;
     // [T-244] 单色对齐波浪：分母 = `_colorWaveTotalMs()`（与通道同长）。
     const colorWaveElapsedMs = this._waveFx.colorWaveElapsedMs;
     s.colorWaveProgress = colorWaveElapsedMs < 0 ? 0 : Math.min(1, colorWaveElapsedMs / this._waveFx._colorWaveTotalMs());
@@ -684,9 +611,9 @@ export class FeedbackFx {
     s.comboPulseTier = pulseLive ? this._comboImpact.comboPulseTier : 0;
     s.comboPulseRow = pulseLive ? this._comboImpact.comboPulseRow : -1;
     s.comboPulseCol = pulseLive ? this._comboImpact.comboPulseCol : -1;
-    s.flowComboCritProgress = this._flowComboCritElapsedMs < 0
+    s.flowComboCritProgress = pv.flowComboCritElapsedMs < 0
       ? 0
-      : Math.min(1, this._flowComboCritElapsedMs / FLOW_COMBO_CRIT_TOTAL_MS);
+      : Math.min(1, pv.flowComboCritElapsedMs / FLOW_COMBO_CRIT_TOTAL_MS);
     // `[WXG-T-1291]` 通用 +Xs 飞钟池：活跃槽紧凑前置，尾槽归零（静态默认帧零漂移）。
     let flyActive = 0;
     const timeFlies = this._comboImpact.timeFlies;
@@ -722,34 +649,25 @@ export class FeedbackFx {
     s.timerBonusProgress = tLabelMs < 0 ? 0 : Math.min(1, Math.max(1e-4, tLabelMs / TIMER_BONUS_LABEL_MS));
     // `[WXG-T-1294]` 包 D2 三项呈现投影（非激活期中性值；`reduceMotion` 直接退化归 0）。
     const reduceMotion = this._host.reduceMotion === true;
-    if (reduceMotion || this._curtainElapsedMs < 0) {
-      s.curtainProgress = 0;
-    } else if (this._curtainElapsedMs <= LEVEL_ENTER_CURTAIN_HOLD_MS) {
-      // 首帧及闭幕驻留期内保持极小正值，确保 drawLevelEnterCurtain 立即绘制完全合拢的幕布。
-      s.curtainProgress = 1e-4;
-    } else {
-      const openElapsed = this._curtainElapsedMs - LEVEL_ENTER_CURTAIN_HOLD_MS;
-      s.curtainProgress = Math.min(1, Math.max(1e-4, openElapsed / LEVEL_ENTER_CURTAIN_MS));
-    }
-    const dropLive =
-      !reduceMotion && this._deselectDropElapsedMs >= 0 && this._deselectDropElapsedMs < DESELECT_DROP_MS;
-    s.deselectDropKind = dropLive ? this._deselectDropKind : 0;
-    s.deselectDropRow = dropLive && this._deselectDropKind === 1 ? this._deselectDropRow : -1;
-    s.deselectDropCol = dropLive && this._deselectDropKind === 1 ? this._deselectDropCol : -1;
-    s.deselectDropSlot = dropLive && this._deselectDropKind === 2 ? this._deselectDropSlot : -1;
+    const curtainMs = pv.curtainElapsedMs;
+    if (reduceMotion || curtainMs < 0) s.curtainProgress = 0;
+    else if (curtainMs <= LEVEL_ENTER_CURTAIN_HOLD_MS) s.curtainProgress = 1e-4;
+    else s.curtainProgress = Math.min(1, Math.max(1e-4, (curtainMs - LEVEL_ENTER_CURTAIN_HOLD_MS) / LEVEL_ENTER_CURTAIN_MS));
+    const dropLive = !reduceMotion && pv.deselectDropElapsedMs >= 0 && pv.deselectDropElapsedMs < DESELECT_DROP_MS;
+    s.deselectDropKind = dropLive ? pv.deselectDropKind : 0;
+    s.deselectDropRow = dropLive && pv.deselectDropKind === 1 ? pv.deselectDropRow : -1;
+    s.deselectDropCol = dropLive && pv.deselectDropKind === 1 ? pv.deselectDropCol : -1;
+    s.deselectDropSlot = dropLive && pv.deselectDropKind === 2 ? pv.deselectDropSlot : -1;
     let dropLift = 0;
-    if (dropLive && this._deselectDropStartLift > 0) {
-      const t = Math.min(1, this._deselectDropElapsedMs / DESELECT_DROP_MS);
-      const start =
-        this._deselectDropStartLift < 0 ? 0 : this._deselectDropStartLift > 1 ? 1 : this._deselectDropStartLift;
+    if (dropLive && pv.deselectDropStartLift > 0) {
+      const t = Math.min(1, pv.deselectDropElapsedMs / DESELECT_DROP_MS);
+      const start = pv.deselectDropStartLift < 0 ? 0 : pv.deselectDropStartLift > 1 ? 1 : pv.deselectDropStartLift;
       const u = 1 - t;
       dropLift = start * u * u;
     }
     s.deselectDropLift = dropLift;
-    s.trayExpandProgress = reduceMotion || this._trayExpandElapsedMs < 0
-      ? 0
-      : Math.min(1, this._trayExpandElapsedMs / TRAY_EXPAND_MS);
-    s.trayExpandFromRows = reduceMotion || this._trayExpandElapsedMs < 0 ? 0 : this._trayExpandFromRows;
+    s.trayExpandProgress = reduceMotion || pv.trayExpandElapsedMs < 0 ? 0 : Math.min(1, pv.trayExpandElapsedMs / TRAY_EXPAND_MS);
+    s.trayExpandFromRows = reduceMotion || pv.trayExpandElapsedMs < 0 ? 0 : pv.trayExpandFromRows;
   }
 
   /**

@@ -68,8 +68,8 @@ export function buildBeadsView(
   // UI-41：对局页基础场景（伪震屏 / 底色 / HUD / 棋盘 / 缩放 / 托盘 / 展开 / 道具带 / 扫光 / 连击）
   // 收口在 `view/play-page.ts::drawPlayPage`，层序与拆分前逐字一致。
   // 缩放条仅 PLAYING 画：由 game 侧投影 `snap.showZoomControl`，视图层不再比较 phase（§20-3）。
-  // `[WXG-T-1342]` 默认路径保持原调用形态（对局金样零漂移）；回放模式才透传选项。
-  if (replayMode) {
+  // `[WXG-T-1342]` 默认路径保持原调用形态（对局金样零漂移）；回放或 GPU 退让模式透传选项。
+  if (replayMode || options?.gpuPowerupVfxActive === true) {
     drawPlayPage(builder, snap, palette, inks, snap.showZoomControl, options);
   } else {
     drawPlayPage(builder, snap, palette, inks, snap.showZoomControl);

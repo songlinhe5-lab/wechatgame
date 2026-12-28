@@ -226,6 +226,8 @@ export interface BeadsGameOptions {
      * `[WXG-T-1361 · B3=A]` 4 槽沙漏开关（默认 `false` 保 3 槽金样零漂移）。
      */
     readonly hourglassSlotEnabled?: boolean;
+    /** 道具两步瞄准引导开关（默认 `false` 保旧单测兼容；壳层随 4 槽开启）。 */
+    readonly powerupAimingEnabled?: boolean;
     /**
      * `[WXG-T-1262]` 购买确认弹窗**余额读数**腿（`powerups-v2 §2.6`「面板须显示单价与余额」）：
      * shell 返回 `MetaState.coins`；缺省（无 shell）⇒ 投影 0（面板不印余额行）。

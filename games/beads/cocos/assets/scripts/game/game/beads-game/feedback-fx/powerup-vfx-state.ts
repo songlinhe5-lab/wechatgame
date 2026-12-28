@@ -1,0 +1,201 @@
+/**
+ * powerup-vfx-state.ts — 道具瞄准预览、定格沙漏跨屏波、结算浮牌、局部筛圈与换珠弧光池。
+ *
+ * 独立于 `feedback-fx.ts`（守 `R-7-size-ratchet`）；构造期一次预分配定长弧光池，热路径零分配。
+ * 默认全空 / 0 / -1 ⇒ 静态金样零漂移。
+ */
+import type { AllPowerupType, PowerupType } from '../../../config/tuning/gameplay-powerups';
+import {
+  DESELECT_DROP_MS,
+  FLOW_COMBO_CRIT_TOTAL_MS,
+  LEVEL_ENTER_CURTAIN_HOLD_MS,
+  LEVEL_ENTER_CURTAIN_MS,
+  LEVEL_ENTER_CURTAIN_STEP_CAP_MS,
+  TRAY_EXPAND_MS,
+} from '../../../config/tuning/motion-flight';
+import { POWERUP_FX_HOURGLASS_MS, POWERUP_PLAQUE_MS, POWERUP_SWAP_ARC_MAX } from '../../../config/tuning/motion-solver';
+
+export class PowerupVfxState {
+  aimingPowerup: '' | PowerupType = '';
+  aimingRow = -1;
+  aimingCol = -1;
+  aimingCount = 0;
+  aimingFragCount = 0;
+
+  hourglassFxElapsedMs = -1;
+
+  plaqueText = '';
+  plaqueKind: '' | AllPowerupType = '';
+  plaqueElapsedMs = -1;
+
+  sieveRow = -1;
+  sieveCol = -1;
+  sieveRadius = 0;
+
+  // stride 5: fromRow, fromCol, toRow, toCol, colorIdx
+  swapArcCount = 0;
+  readonly swapArcData = new Array<number>(POWERUP_SWAP_ARC_MAX * 5).fill(-1);
+
+  // 包 D2 过渡计时（进关卷帘 / 取消缓落 / 托盘抽屉 / 暴击连击）
+  curtainElapsedMs = -1;
+  deselectDropElapsedMs = -1;
+  deselectDropKind = 0;
+  deselectDropRow = -1;
+  deselectDropCol = -1;
+  deselectDropSlot = -1;
+  deselectDropStartLift = 0;
+  trayExpandElapsedMs = -1;
+  trayExpandFromRows = 0;
+  flowComboCritElapsedMs = -1;
+
+  armCurtain(): void {
+    this.curtainElapsedMs = 0;
+  }
+
+  armDeselectDrop(kind: 1 | 2, rowOrSlot: number, col: number, startLiftRatio: number): void {
+    if (!(startLiftRatio > 0)) return;
+    this.deselectDropKind = kind;
+    this.deselectDropRow = kind === 1 ? rowOrSlot : -1;
+    this.deselectDropCol = kind === 1 ? col : -1;
+    this.deselectDropSlot = kind === 2 ? rowOrSlot : -1;
+    this.deselectDropStartLift = startLiftRatio;
+    this.deselectDropElapsedMs = 0;
+  }
+
+  armTrayExpand(fromRows: number): void {
+    this.trayExpandFromRows = fromRows;
+    this.trayExpandElapsedMs = 0;
+  }
+
+  resetTransitions(): void {
+    this.curtainElapsedMs = -1;
+    this.deselectDropElapsedMs = -1;
+    this.deselectDropKind = 0;
+    this.deselectDropRow = -1;
+    this.deselectDropCol = -1;
+    this.deselectDropSlot = -1;
+    this.deselectDropStartLift = 0;
+    this.trayExpandElapsedMs = -1;
+    this.trayExpandFromRows = 0;
+  }
+
+  stepTransitions(impactStepMs: number): void {
+    if (this.flowComboCritElapsedMs >= 0) {
+      this.flowComboCritElapsedMs += impactStepMs;
+      if (this.flowComboCritElapsedMs >= FLOW_COMBO_CRIT_TOTAL_MS) this.flowComboCritElapsedMs = -1;
+    }
+    if (this.curtainElapsedMs >= 0) {
+      const curtainStepMs = impactStepMs < LEVEL_ENTER_CURTAIN_STEP_CAP_MS ? impactStepMs : LEVEL_ENTER_CURTAIN_STEP_CAP_MS;
+      this.curtainElapsedMs += curtainStepMs;
+      if (this.curtainElapsedMs >= LEVEL_ENTER_CURTAIN_HOLD_MS + LEVEL_ENTER_CURTAIN_MS) this.curtainElapsedMs = -1;
+    }
+    if (this.deselectDropElapsedMs >= 0) {
+      this.deselectDropElapsedMs += impactStepMs;
+      if (this.deselectDropElapsedMs >= DESELECT_DROP_MS) {
+        this.deselectDropElapsedMs = -1;
+        this.deselectDropKind = 0;
+        this.deselectDropRow = -1;
+        this.deselectDropCol = -1;
+        this.deselectDropSlot = -1;
+        this.deselectDropStartLift = 0;
+      }
+    }
+    if (this.trayExpandElapsedMs >= 0) {
+      this.trayExpandElapsedMs += impactStepMs;
+      if (this.trayExpandElapsedMs >= TRAY_EXPAND_MS) {
+        this.trayExpandElapsedMs = -1;
+        this.trayExpandFromRows = 0;
+      }
+    }
+  }
+
+  startHourglassFx(): void {
+    this.hourglassFxElapsedMs = 0;
+  }
+
+  startPlaque(text: string, kind: AllPowerupType): void {
+    this.plaqueText = text;
+    this.plaqueKind = kind;
+    this.plaqueElapsedMs = 0;
+  }
+
+  setSievePreview(row: number, col: number, radius: number): void {
+    this.sieveRow = row;
+    this.sieveCol = col;
+    this.sieveRadius = radius;
+  }
+
+  clearSwapArcs(): void {
+    this.swapArcCount = 0;
+  }
+
+  pushSwapArc(fromRow: number, fromCol: number, toRow: number, toCol: number, colorIdx: number): void {
+    if (this.swapArcCount >= POWERUP_SWAP_ARC_MAX) return;
+    const base = this.swapArcCount * 5;
+    this.swapArcData[base] = fromRow;
+    this.swapArcData[base + 1] = fromCol;
+    this.swapArcData[base + 2] = toRow;
+    this.swapArcData[base + 3] = toCol;
+    this.swapArcData[base + 4] = colorIdx;
+    this.swapArcCount += 1;
+  }
+
+  copySwapArcsTo(dst: number[]): void {
+    const len = this.swapArcCount * 5;
+    for (let i = 0; i < len; i++) {
+      dst[i] = this.swapArcData[i]!;
+    }
+  }
+
+  setAiming(type: '' | PowerupType, row: number, col: number, count: number, fragCount: number): void {
+    this.aimingPowerup = type;
+    this.aimingRow = row;
+    this.aimingCol = col;
+    this.aimingCount = count;
+    this.aimingFragCount = fragCount;
+  }
+
+  clearAiming(): void {
+    this.aimingPowerup = '';
+    this.aimingRow = -1;
+    this.aimingCol = -1;
+    this.aimingCount = 0;
+    this.aimingFragCount = 0;
+  }
+
+  step(dt: number, fxActive: boolean): void {
+    const ms = Math.max(0, dt) * 1000;
+    if (this.hourglassFxElapsedMs >= 0) {
+      this.hourglassFxElapsedMs += ms;
+      if (this.hourglassFxElapsedMs >= POWERUP_FX_HOURGLASS_MS) this.hourglassFxElapsedMs = -1;
+    }
+    if (this.plaqueElapsedMs >= 0) {
+      this.plaqueElapsedMs += ms;
+      if (this.plaqueElapsedMs >= POWERUP_PLAQUE_MS) {
+        this.plaqueElapsedMs = -1;
+        this.plaqueText = '';
+        this.plaqueKind = '';
+      }
+    }
+    if (!fxActive) {
+      if (this.swapArcCount > 0) this.swapArcCount = 0;
+      if (this.sieveRadius > 0) {
+        this.sieveRow = -1;
+        this.sieveCol = -1;
+        this.sieveRadius = 0;
+      }
+    }
+  }
+
+  resetForLevel(): void {
+    this.clearAiming();
+    this.hourglassFxElapsedMs = -1;
+    this.plaqueText = '';
+    this.plaqueKind = '';
+    this.plaqueElapsedMs = -1;
+    this.sieveRow = -1;
+    this.sieveCol = -1;
+    this.sieveRadius = 0;
+    this.swapArcCount = 0;
+  }
+}

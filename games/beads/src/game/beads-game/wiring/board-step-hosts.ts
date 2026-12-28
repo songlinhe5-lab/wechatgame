@@ -264,6 +264,7 @@ export function buildStepHintHost(t: BoardStepWiringTarget, opts: { onboardingEn
     // `[WXG-T-1428 · T-Fix-02]` Scene 4 道具经济直施校验与落地后提交腿（经 `_powerupCoord` 跨协调器腿，⛔ 同级互引）。
     powerupCastable(type: AllPowerupType) { return t._powerupCoord.canAffordDirect(type); },
     commitTutorialScene4Consume() { t._powerupCoord.commitTutorialScene4Consume(); },
+    routeAimingTap(x: number, y: number) { return t._powerupCoord.routeAimingTap(x, y, t._hudDy(), t._play._tray.capacity, t._trayDrawRows(), t.tuning.width, (px, py) => t._hitGridCell(px, py)); },
     get boardSelected() { return t._play._boardSelected; }, set boardSelected(v: BoardAnchor | null) { t._play._boardSelected = v; },
     get idleHintCount() { return t._play._idleHintCount; }, set idleHintCount(v: number) { t._play._idleHintCount = v; },
     get idleMs() { return t._play._idleMs; }, set idleMs(v: number) { t._play._idleMs = v; },

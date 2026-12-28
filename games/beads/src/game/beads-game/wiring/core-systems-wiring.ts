@@ -286,6 +286,8 @@ export function buildHudRouterHost(t: CoreSystemsWiringTarget): HudRouterHost {
     // `[WXG-T-1359 · spec §2.5/§3.1]` 道具栏可见门（真源 = `_powerupBarVisible`；隐藏期道具卡零误触）。
     get powerupBarVisible() { return t._play._powerupBarVisible; },
     get hourglassSlotEnabled() { return t._play._hourglassSlotEnabled; },
+    get powerupAimingEnabled() { return t._play._powerupAimingEnabled; },
+    requestAiming(type: PowerupType) { t._powerupCoord.requestAiming(type); },
     requestHourglassFromHud() { t.requestHourglassFromHud(); },
   };
 }

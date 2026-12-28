@@ -301,6 +301,11 @@ export class VfxQualityGovernor {
     return !budget.allowRimFlow || this._reduceMotion || nowMs < this._overdrawMutexUntilMs;
   }
 
+  /** 全屏波（如定格沙漏冰霜波）主动开启 400ms Overdraw 互斥窗，期间静音 `rimFlow`。 */
+  markFullscreenOverdraw(nowMs: number): void {
+    this._overdrawMutexUntilMs = nowMs + VFX_GOVERNOR_TUNING.overdrawMutexMs;
+  }
+
   resetForNewLevel(nextBaseTier?: VfxQualityTier): void {
     this._historicalDowngradeStreak = this._downgradedThisLevel
       ? this._historicalDowngradeStreak + 1

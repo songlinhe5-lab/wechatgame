@@ -73,6 +73,8 @@ export const POWERUP_BUY_PRICE_TRAY = 60;
  */
 /** 豆子不足 / 达上限时的轻提示（`powerups §2.6` 占位轻提示同族，非广告文案）。 */
 export const POWERUP_BUY_DENIED_HINT = '豆子不足或已购满';
+/** 托盘空时点击扫豆刷的明确指引文案（避免误弹「豆子不足或已购满」）。 */
+export const POWERUP_TRAY_EMPTY_HINT = '托盘里还没有豆子哦';
 /**
  * `[WXG-T-994]` EP15 §8-10 托管轻提示（`bot-replay-spec §3.4/§5`）——复用同一「轻提示」通道
  * （`snapshot.powerupHint` ⇒ 道具带下方一行字），⛔ 不新造 toast / 弹窗。

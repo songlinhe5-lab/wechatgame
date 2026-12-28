@@ -21,7 +21,10 @@
 import type { RenderModelBuilder } from '@wxgame/framework';
 
 import { beadInksFor, type BeadsPalette } from '../view/palette.js';
+import type { PlayPageRenderOptions } from '../view/play-page.js';
 import { buildBeadsFrame, buildBeadsView, buildPhasePanel, type PlayPanelName } from '../view/view-model.js';
+
+const GPU_VFX_ACTIVE_OPTS: PlayPageRenderOptions = Object.freeze({ gpuPowerupVfxActive: true });
 import type { BeadsSnapshot } from '../game/state.js';
 import type { BeadsLevelRaw } from '../config/data-contract.js';
 
@@ -39,8 +42,18 @@ export interface PlayRenderSource {
  * 对局**页面层**的绘制入口（= `play` 路由的 `draw`）。`[WXG-T-440]` 相位面板已搬上路由栈 ⇒
  * 面板由 {@link renderPlayPanel} 画、容器边界由 `UiRoot.draw` 发。
  */
-export function renderPlayPage(play: PlayRenderSource, builder: RenderModelBuilder): void {
-    buildBeadsView(builder, play.snapshot, play.palette, beadInksFor(play.currentLevel));
+export function renderPlayPage(
+    play: PlayRenderSource,
+    builder: RenderModelBuilder,
+    gpuPowerupVfxActive = false,
+): void {
+    buildBeadsView(
+        builder,
+        play.snapshot,
+        play.palette,
+        beadInksFor(play.currentLevel),
+        gpuPowerupVfxActive ? GPU_VFX_ACTIVE_OPTS : undefined,
+    );
 }
 
 /**

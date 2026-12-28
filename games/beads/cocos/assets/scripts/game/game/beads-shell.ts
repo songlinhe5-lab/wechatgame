@@ -209,7 +209,7 @@ export interface BeadsShellOptions {
     /** `[WXG-T-1361 · B3=A]` 4 槽道具栏开关：**默认 `false`**（保 3 槽金样零漂移）；仅 Bootstrap / harness / 专项测试传 `true`。 */
     readonly hourglassSlotEnabled?: boolean;
     /** `[WXG-T-1362]` 道具升级/毕业光韵开关（默认 false）。 */
-    readonly powerupUpgradeEnabled?: boolean; readonly restartApp?: () => void;
+    readonly powerupUpgradeEnabled?: boolean; readonly restartApp?: () => void; readonly isGpuPowerupVfxActive?: () => boolean;
 }
 // #endregion
 
@@ -383,14 +383,9 @@ export class BeadsShell implements Game {
     private _bindPlayRoutes(options: BeadsShellOptions): PhaseRouteBinder {
         const binder = new PhaseRouteBinder(this._uiRoot.nav, {
             menu: (b) => buildMetaView(b, this._metaViewData(), this.play.palette),
-            play: (b) => renderPlayPage(this.play, b),
+            play: (b) => renderPlayPage(this.play, b, options.isGpuPowerupVfxActive?.() === true),
             replay: (b) => this._replayCoord.render(b),
-            // `[UI-60 P1 / ADR-0033 DEC-1]` 弹窗自持绘制（容器边界由 `UiRoot.draw` 包）。
-            // `[WXG-T-601]` 弹窗可叠（`levels → level-detail`），`UiRoot.draw` 只调**栈顶**一张 ⇒ 这里读
-            // 当前 overlay（= 栈顶）恒正确，⛔ 不会把同一张面板画两遍。
             modal: (b) => buildMetaModal(b, this._metaViewData(), this.play.palette),
-            // `[WXG-T-440 / ADR-0033 边界②]` 相位面板自持绘制 + 同源自持命中（动作仍在 game）。
-            // `[WXG-T-1222]` 包 3：`'rank'` 模态命中腿直入好友榜面板（ADR-0035：可见期吞一切）。
             panel: (b, name) => renderPlayPanel(this.play, b, name),
             panelTap: (name, x, y) => name === 'rank'
                 ? this.play.tapRankPanel(x, y)
@@ -416,7 +411,16 @@ export class BeadsShell implements Game {
 
     /** `[WXG-T-1409]` 设置动作唯一转发腿（spec §3.2 静态门）。 */
     private _forwardSettingsAction(action: MetaAction): void {
+        const wasDebugPlaytest = action === 'toggle-debug-playtest' && this.play.debugPlaytest;
         this.play.applySettingsAction(action as PausePanelAction);
+        if (action === 'toggle-debug-playtest') {
+            if (!wasDebugPlaytest && this.play.debugPlaytest && this._debugAllowed) {
+                this.meta?.addCoins(10000);
+                this._showShellToast('试玩全开已开启 · +10000 豆', 2000, 'success');
+            }
+            this._proj.refreshArcGate(this._menu.offset);
+            this._refreshProgressive();
+        }
     }
     // #endregion
 

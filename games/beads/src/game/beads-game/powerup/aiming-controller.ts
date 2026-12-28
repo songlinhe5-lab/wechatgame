@@ -1,0 +1,120 @@
+/**
+ * aiming-controller.ts — 道具两步瞄准引导控制器（A1 选定落点 + 实时预览）。
+ *
+ * - `windowRestore`：进入瞄准后默认锚在棋盘中心（显示窗口框 + 预计归位颗数），点棋盘格确认。
+ * - `randomRestore`：默认锚在棋盘中心（显示 A2 ① 局部筛圈 + 圈内孤豆数），点棋盘格确认。
+ * - `trayRestore`：高亮托盘，点托盘任意位置扫回。
+ * - `hourglass`：恒 1 键瞬发，不进瞄准态。
+ *
+ * 顶部取消横幅几何与 view 侧共用 `aimCancelBannerRect(hudDy)`（单源防偏移）。
+ */
+import { aimCancelBannerRect } from '../../../config/tuning/powerup-layout.js';
+import {
+  POWERUP_TRAY_EMPTY_HINT,
+  RANDOM_RESTORE_COUNTS,
+  WINDOW_RESTORE_DIMS,
+  type PowerupType,
+} from '../../../config/tuning/gameplay-powerups.js';
+import {
+  SIEVE_LOCAL_RADIUS_BY_LEVEL,
+  selectAnchoredWindow,
+  selectLocalIsolatedSieve,
+} from '../../../systems/powerup-smart-solver.js';
+import { hitTrayPanel, hitTraySlot } from '../hit-test.js';
+import type { PowerupCoordinatorHost } from '../powerup-coordinator.js';
+
+export class PowerupAimingController {
+  constructor(private readonly _host: PowerupCoordinatorHost) {}
+
+  get active(): '' | PowerupType {
+    return this._host.fx.powerupVfx.aimingPowerup;
+  }
+
+  enter(type: PowerupType): void {
+    const h = this._host;
+    h.cancelSmartSelect();
+    const row = Math.floor(h.grid.rows * 0.5);
+    const col = Math.floor(h.grid.cols * 0.5);
+    this.updatePreview(type, row, col);
+  }
+
+  request(type: PowerupType, canAffordDirect: boolean, fallbackUse: () => boolean): boolean {
+    const h = this._host;
+    if (h.mode === 'zen' || h.phase !== 'playing') return false;
+    if (type === 'trayRestore' && h.tray.holdingCount === 0) {
+      h.showHint(POWERUP_TRAY_EMPTY_HINT, 1600, 'warning');
+      return false;
+    }
+    if (this.active === type) {
+      this.cancel();
+      return true;
+    }
+    if (canAffordDirect) {
+      this.enter(type);
+      return true;
+    }
+    return fallbackUse();
+  }
+
+  routeTap(
+    x: number,
+    y: number,
+    hudDy: number,
+    trayCap: number,
+    trayRows: number,
+    width: number,
+    hitGridCell: (px: number, py: number) => { row: number; col: number } | null,
+    execAnchored: (type: PowerupType, r: number, c: number, slot: number) => boolean,
+  ): boolean {
+    const act = this.active;
+    if (act === '') return false;
+    if (this.hitCancelBanner(x, y, hudDy)) {
+      this.cancel();
+      return true;
+    }
+    if (act === 'trayRestore') {
+      const ts = hitTraySlot(x, y, trayCap, width, trayRows);
+      if (ts >= 0 || hitTrayPanel(x, y, trayRows, width)) {
+        execAnchored('trayRestore', 0, 0, ts);
+      } else {
+        this.cancel();
+      }
+      return true;
+    }
+    const cell = hitGridCell(x, y);
+    if (cell) execAnchored(act, cell.row, cell.col, -1);
+    else this.cancel();
+    return true;
+  }
+
+  updatePreview(type: PowerupType, row: number, col: number): void {
+    const h = this._host;
+    const lv = h.powerupLevels[type];
+    const r = Math.max(0, Math.min(h.grid.rows - 1, row));
+    const c = Math.max(0, Math.min(h.grid.cols - 1, col));
+    if (type === 'windowRestore') {
+      const res = selectAnchoredWindow(h.grid, r, c, WINDOW_RESTORE_DIMS[lv]);
+      h.fx.powerupVfx.setAiming(type, r, c, res.cells.length, 0);
+      return;
+    }
+    if (type === 'randomRestore') {
+      const radius = SIEVE_LOCAL_RADIUS_BY_LEVEL[lv];
+      const count = RANDOM_RESTORE_COUNTS[lv];
+      const res = selectLocalIsolatedSieve(h.grid, r, c, count, radius);
+      h.fx.powerupVfx.setAiming(type, r, c, res.cells.length, res.fragCount);
+      return;
+    }
+    const trayCount = h.tray.holdingCount;
+    h.fx.powerupVfx.setAiming('trayRestore', 0, 0, trayCount, 0);
+  }
+
+  cancel(): void {
+    this._host.fx.powerupVfx.clearAiming();
+  }
+
+  hitCancelBanner(x: number, y: number, hudDy: number): boolean {
+    if (this.active === '') return false;
+    const rect = aimCancelBannerRect(hudDy);
+    return x >= rect.x && x <= rect.x + rect.w && y >= rect.bottom && y <= rect.bottom + rect.h;
+  }
+}

@@ -1,7 +1,14 @@
 import { hourglassFreezeSeconds } from '../../../config/tuning/gameplay-powerups';
 import { PANEL_IN_MS } from '../../../config/tuning/menu-clear';
 import { levelIdOf, type BeadsLevelRaw } from '../../../config/levels';
+import {
+  VFX_EVENT_BUS_TOPIC,
+  createVfxEmitEvent,
+  fillPowerupVfxEvent,
+} from '../../../config/vfx-events';
 import type { PowerupCoordinatorHost } from '../powerup-coordinator';
+
+const _hgVfxEvent = createVfxEmitEvent();
 
 /**
  * `[WXG-T-1428 · T-Fix-06]` 定格沙漏发动链切片（自 `powerup-coordinator.ts` 抽离）。
@@ -75,6 +82,20 @@ export class HourglassFlow {
     this._host.clearHint();
     const duration = hourglassFreezeSeconds(level.time, this._host.powerupLevels.hourglass);
     this._host.setFreezeState(duration);
+    this._host.fx.powerupVfx.startHourglassFx();
+    this._host.fx.powerupVfx.startPlaque(`冻结 +${duration}s`, 'hourglass');
+    this._host.services?.events.emit(
+      VFX_EVENT_BUS_TOPIC,
+      fillPowerupVfxEvent(_hgVfxEvent, {
+        powerupKind: 'hourglass',
+        x: 0,
+        y: 0,
+        toX: 0,
+        toY: 0,
+        freezeSec: duration,
+        durationMs: 680,
+      }),
+    );
     this._host.emit('hourglass:activated', { durationSec: duration, remainingSec: duration, source });
     this._host.emit('powerup_inventory_used', {
       type: 'hourglass',

@@ -29,13 +29,29 @@ export const FLIGHT_TRAY_TO_BOARD_SPREAD_MIN_MS = 70;
 export const FLIGHT_TRAY_TO_BOARD_SPREAD_MAX_MS = 90;
 export const FLIGHT_TRAY_TO_BOARD_SPREAD_MS = 80;
 
-/** 盘→盘：单颗 140–180ms；低拱弧高度 clamp(dist×0.18,18,64)。 */
+/** 落子飞行三次 ease-out 贝塞尔错峰饱和颗数（≥该颗数后间隔趋近 0，几乎同时起飞）。 */
+export const FLIGHT_PLACE_BEZIER_SAT_COUNT = 20;
+/** 落子飞行三次 ease-out 贝塞尔错峰总渐进跨度（ms，收敛于 20 颗，兼顾扩散节奏与利落感）。 */
+export const FLIGHT_PLACE_BEZIER_SPREAD_MS = 220;
+
+/**
+ * 落子飞豆错峰起飞延迟（三次 ease-out 贝塞尔曲线：`1 - (1 - t)^3`，`t = clamp(order / 20, 0, 1)`）。
+ * 前段间隔大（首两颗约 31.4ms）、后段间隔迅速收窄，≥20 颗后几乎同时起飞。
+ */
+export function placementFlightDelayMs(order: number): number {
+  if (order <= 0) return 0;
+  const t = Math.min(1, order / FLIGHT_PLACE_BEZIER_SAT_COUNT);
+  const inv = 1 - t;
+  return FLIGHT_PLACE_BEZIER_SPREAD_MS * (1 - inv * inv * inv);
+}
+
+/** 盘→盘：单颗 140–180ms；低拱弧高度 clamp(dist×0.18,18,42)。 */
 export const FLIGHT_BOARD_TO_BOARD_MS_MIN = 140;
 export const FLIGHT_BOARD_TO_BOARD_MS_MAX = 180;
 export const FLIGHT_BOARD_TO_BOARD_MS = 160;
 export const FLIGHT_ARC_DIST_RATIO = 0.18;
 export const FLIGHT_ARC_MIN_PX = 18;
-export const FLIGHT_ARC_MAX_PX = 64;
+export const FLIGHT_ARC_MAX_PX = 42;
 
 /**
  * `[WXG-T-1151 · TODO-FLOW-05 DEC-2]` 智能续选软切入延迟（计划 §3.1 / §3.2-1）。

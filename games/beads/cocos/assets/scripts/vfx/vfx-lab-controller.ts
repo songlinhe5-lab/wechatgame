@@ -23,9 +23,11 @@ import {
 
 import {
   createVfxEmitEvent,
+  fillPowerupVfxEvent,
   resetVfxEmitEvent,
   type VfxEmitEvent,
   type VfxEventKind,
+  type VfxPowerupKind,
   type VfxQualityTier,
   type VfxThemeId,
 } from '../game/config/vfx-events';
@@ -136,6 +138,20 @@ export class VfxLabController extends Component {
       this._director?.stepOnce(16.67);
     });
 
+    // 四道具一键触发调试钮
+    const powerups: ReadonlyArray<{ label: string; kind: VfxPowerupKind }> = [
+      { label: '熨贴片', kind: 'windowRestore' },
+      { label: '抖豆筛', kind: 'randomRestore' },
+      { label: '扫豆刷', kind: 'trayRestore' },
+      { label: '定格沙漏', kind: 'hourglass' },
+    ];
+    for (let i = 0; i < powerups.length; i++) {
+      const pu = powerups[i];
+      this._addButton(panel, pu.label, -255 + i * 170, 198, 158, () => {
+        this.triggerPowerup(pu.kind);
+      });
+    }
+
     // 8 事件触发按钮（2 行 × 4 列）
     for (let i = 0; i < LAB_EVENTS.length; i++) {
       const kind = LAB_EVENTS[i];
@@ -223,6 +239,22 @@ export class VfxLabController extends Component {
     ev.rectY = 397;
     ev.rectW = 540;
     ev.rectH = 540;
+    this._director.emit(ev);
+  }
+
+  triggerPowerup(kind: VfxPowerupKind): void {
+    if (!this._director) return;
+    const ev = fillPowerupVfxEvent(this._reusableEvent, {
+      powerupKind: kind,
+      x: kind === 'hourglass' ? 615 : 375,
+      y: kind === 'trayRestore' ? 1040 : kind === 'hourglass' ? 1170 : 620,
+      toX: 375,
+      toY: kind === 'hourglass' ? 120 : 540,
+      radiusPx: 3,
+      beadCount: kind === 'hourglass' ? 0 : 6,
+      freezeSec: kind === 'hourglass' ? 15 : 0,
+      durationMs: kind === 'hourglass' ? 680 : kind === 'windowRestore' ? 650 : kind === 'randomRestore' ? 620 : 560,
+    });
     this._director.emit(ev);
   }
 

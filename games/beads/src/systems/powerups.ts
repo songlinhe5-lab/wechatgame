@@ -337,6 +337,12 @@ export class PowerupSystem {
     return true;
   }
 
+  /** 锚定智能道具生效记账（仅在真实改盘后调用；`consumeFree` 为真时同步耗尽账号免费额度）。 */
+  recordExternalUse(type: PowerupType, consumeFree: boolean): void {
+    this._usedThisLevel[type] += 1;
+    if (consumeFree) this._freeDepleted[type] = true;
+  }
+
   /**
    * 豆子购买一次：点名规则与 {@link request} 同源，只是**不动免费额度**而推进
    * 购买计数。调用方须先 {@link canPurchase} 且已完成扣款 —— 本方法仅在真的

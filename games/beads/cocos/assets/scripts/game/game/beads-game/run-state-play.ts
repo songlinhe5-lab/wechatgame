@@ -87,6 +87,8 @@ export class RunStatePlay {
 
   /** `[WXG-T-1356 · A3=A]` 沙漏槽位兼容门（默认 `false` 保 3 槽金样零漂移；视图消费归 Wave 3-B）。 */
   _hourglassSlotEnabled = false;
+  /** 道具两步瞄准引导开关（默认 `false` 保旧单测兼容；壳层随 4 槽开启）。 */
+  _powerupAimingEnabled = false;
 
   /** `[WXG-T-1173]` 本轮点掉后的避开颜色位图（选中 / 离开 playing 清零；不进存档）。 */
   _idleAvoidMask = 0;
@@ -205,5 +207,6 @@ export class RunStatePlay {
   _wrongStreak = 0;
   constructor(options: BeadsGameOptions = {}) {
     this._hourglassSlotEnabled = options.hourglassSlotEnabled === true;
+    this._powerupAimingEnabled = options.powerupAimingEnabled === true;
   }
 }

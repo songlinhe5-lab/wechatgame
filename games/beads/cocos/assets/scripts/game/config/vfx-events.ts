@@ -5,6 +5,13 @@
 
 export type VfxThemeId = 'classic' | 'window-sakura';
 
+export type VfxPowerupKind = 'windowRestore' | 'randomRestore' | 'trayRestore' | 'hourglass';
+
+export interface PowerupGpuPalette {
+  readonly primaryHex: string; readonly secondaryHex: string;
+  readonly flashHex: string; readonly semanticLocked: boolean;
+}
+
 /** 0=T0极速, 1=T1标准, 2=T2高质, 3=T3极致 */
 export type VfxQualityTier = 0 | 1 | 2 | 3;
 
@@ -41,6 +48,11 @@ export interface VfxEmitEvent {
   rectY: number;
   rectW: number;
   rectH: number;
+  anchorRow: number;
+  anchorCol: number;
+  radiusPx: number;
+  beadCount: number;
+  freezeSec: number;
 }
 
 export interface VfxTierBudget {
@@ -152,6 +164,11 @@ export function createVfxEmitEvent(): VfxEmitEvent {
     rectY: 0,
     rectW: 0,
     rectH: 0,
+    anchorRow: 0,
+    anchorCol: 0,
+    radiusPx: 0,
+    beadCount: 0,
+    freezeSec: 0,
   };
 }
 
@@ -171,5 +188,67 @@ export function resetVfxEmitEvent(ev: VfxEmitEvent, kind: VfxEventKind): VfxEmit
   ev.rectY = 0;
   ev.rectW = 0;
   ev.rectH = 0;
+  ev.anchorRow = 0;
+  ev.anchorCol = 0;
+  ev.radiusPx = 0;
+  ev.beadCount = 0;
+  ev.freezeSec = 0;
   return ev;
+}
+
+const HOURGLASS_PALETTE: PowerupGpuPalette = Object.freeze({
+  primaryHex: '#6CC6B5',
+  secondaryHex: '#D8F3EC',
+  flashHex: '#FFFFFF',
+  semanticLocked: true,
+});
+
+const POWERUP_PALETTES_CLASSIC: Readonly<Record<Exclude<VfxPowerupKind, 'hourglass'>, PowerupGpuPalette>> = Object.freeze({
+  windowRestore: Object.freeze({ primaryHex: '#E0B866', secondaryHex: '#F7E0B0', flashHex: '#FFF9EE', semanticLocked: false }),
+  randomRestore: Object.freeze({ primaryHex: '#78C2AD', secondaryHex: '#D2F0E6', flashHex: '#FFFFFF', semanticLocked: false }),
+  trayRestore: Object.freeze({ primaryHex: '#E59B5E', secondaryHex: '#F9DCC0', flashHex: '#FFF8EE', semanticLocked: false }),
+});
+
+const POWERUP_PALETTES_SAKURA: Readonly<Record<Exclude<VfxPowerupKind, 'hourglass'>, PowerupGpuPalette>> = Object.freeze({
+  windowRestore: Object.freeze({ primaryHex: '#FF9EB8', secondaryHex: '#FFE0EA', flashHex: '#FFF9FC', semanticLocked: false }),
+  randomRestore: Object.freeze({ primaryHex: '#FFB0C8', secondaryHex: '#FFDCE8', flashHex: '#FFFFFF', semanticLocked: false }),
+  trayRestore: Object.freeze({ primaryHex: '#F48FB1', secondaryHex: '#FFE3EC', flashHex: '#FFFFFF', semanticLocked: false }),
+});
+
+/** 方案 1 · 语义+主题混合配色解析（`hourglass` 任何主题恒锁青瓷语义色）。 */
+export function resolvePowerupGpuPalette(kind: VfxPowerupKind, themeId: VfxThemeId): PowerupGpuPalette {
+  if (kind === 'hourglass') return HOURGLASS_PALETTE;
+  const table = themeId === 'window-sakura' ? POWERUP_PALETTES_SAKURA : POWERUP_PALETTES_CLASSIC;
+  return table[kind];
+}
+
+/** 原地覆写复用 `VfxEmitEvent` 槽，发射四道具 `powerup-sweep` 事件（热路径零分配）。 */
+export function fillPowerupVfxEvent(
+  out: VfxEmitEvent,
+  params: {
+    readonly powerupKind: VfxPowerupKind; readonly x: number; readonly y: number;
+    readonly toX?: number; readonly toY?: number; readonly rectX?: number; readonly rectY?: number;
+    readonly rectW?: number; readonly rectH?: number; readonly anchorRow?: number; readonly anchorCol?: number;
+    readonly radiusPx?: number; readonly beadCount?: number; readonly freezeSec?: number;
+    readonly durationMs: number; readonly colorHex?: string;
+  },
+): VfxEmitEvent {
+  resetVfxEmitEvent(out, 'powerup-sweep');
+  out.powerupKind = params.powerupKind;
+  out.x = params.x;
+  out.y = params.y;
+  out.toX = params.toX ?? 0;
+  out.toY = params.toY ?? 0;
+  out.rectX = params.rectX ?? 0;
+  out.rectY = params.rectY ?? 0;
+  out.rectW = params.rectW ?? 0;
+  out.rectH = params.rectH ?? 0;
+  out.anchorRow = params.anchorRow ?? 0;
+  out.anchorCol = params.anchorCol ?? 0;
+  out.radiusPx = params.radiusPx ?? 0;
+  out.beadCount = params.beadCount ?? 0;
+  out.freezeSec = params.freezeSec ?? 0;
+  out.durationMs = params.durationMs;
+  if (params.colorHex !== undefined) out.colorHex = params.colorHex;
+  return out;
 }

@@ -40,14 +40,17 @@ import { drawExpandButton, drawTray } from './play-page/draw-tray';
 import { drawGrid } from './play-page/draw-grid';
 import { drawGear as drawGearIcon } from './play-page/shared';
 import { drawTutorialSpotlight } from './tutorial-spotlight';
+import { drawAimOverlay } from './play-page/powerup/aim-overlay';
+import { drawHourglassBurstFx, drawPowerupPlaque } from './play-page/powerup/vfx-burst';
 
 export { hudTimerCy } from './play-page/shared';
 export { drawHollowOutlinedText } from './play-page/draw-hud';
 
 // #region entry-draw 入口渲染与入场帘幕
-/** `[WXG-T-1342]` 对局页渲染选项（回放页复用同一场景，仅关掉对局专属 chrome）。 */
+/** `[WXG-T-1342]` 对局页渲染选项（回放页复用同一场景；`gpuPowerupVfxActive` 为 true 时 2D 爆发图元退让给 GPU 导演）。 */
 export interface PlayPageRenderOptions {
     readonly replayMode?: boolean;
+    readonly gpuPowerupVfxActive?: boolean;
 }
 
 /**
@@ -70,6 +73,7 @@ export function drawPlayPage(
     options?: PlayPageRenderOptions,
 ): void {
     const replayMode = options?.replayMode === true;
+    const gpuPowerupVfxActive = options?.gpuPowerupVfxActive === true;
     // G5 连击 Lv2 伪震屏（`art-bible §7.3.5` 案 B · WXG-T-132）：整屏 scale 走框架
     // 全局变换通道，锚点 = 设计中心（=屏幕中心，letterbox/居中换算下恒重合）。
     // D1 整条关停；三角波两端 screenScale 恰为 1 ⇒ builder 不产变换位，静帧零开销。
@@ -145,12 +149,12 @@ export function drawPlayPage(
         // [WXG-T-1189] 禅意局隐藏道具带（Q2=A：禁用 + 不画，防误触额度/豆）。
         if (!replayMode && (dbg & DBG_HIDE_CARDS) === 0 && snap.mode !== 'zen') drawPowerupBand(builder, snap, palette);
         if (theme.isClassic) {
-            drawSweep(builder, snap); // G3 道具生效扫光（§1.6.3）：叠在珠面上、面板与 HUD 之下
+            drawSweep(builder, snap, theme, gpuPowerupVfxActive); // G3 道具生效扫光（§1.6.3）：叠在珠面上、面板与 HUD 之下
             drawComboVfx(builder, snap);
             drawTimeBonusFlies(builder, snap);
             if (!replayMode && snap.confettiProgress > 0) drawFinaleFireworks(builder, snap);
         } else {
-            drawSweep(builder, snap, theme);
+            drawSweep(builder, snap, theme, gpuPowerupVfxActive);
             drawComboVfx(builder, snap, theme);
             drawTimeBonusFlies(builder, snap, theme);
             if (!replayMode && snap.confettiProgress > 0) drawFinaleFireworks(builder, snap, theme);
@@ -158,13 +162,18 @@ export function drawPlayPage(
         if (!replayMode && (dbg & DBG_HIDE_TOPBAR) === 0) {
             drawHud(builder, snap, palette); // `[WXG-T-1086]` 常驻 UI 恒在最上层（压在盘面珠 / 特效之上）
         }
+        if (!replayMode) {
+            if (!gpuPowerupVfxActive) drawHourglassBurstFx(builder, snap);
+            drawAimOverlay(builder, snap, palette);
+            drawPowerupPlaque(builder, snap, theme);
+        }
         if (!replayMode) drawCameraNavigation(builder, snap, palette, inks); // 导航钮压在最上层，不被盘面珠遮住
         if (!replayMode) drawLocateHintButton(builder, snap, palette); // `[WXG-T-1350]` 免费「寻珠指路」左胶囊（同层最上，0 文字）
         // `[WXG-T-1359 · spec §2.4]` 学徒阶开局 1.5s 轻飘暖木小标（顶栏下方，不占常驻位）。
         if (!replayMode) drawOpeningTag(builder, snap, palette);
         // `[WXG-T-1359 · spec §2.2/§2.4]` 局内首次引导轻气泡（盘面/托盘安全区）。
         if (!replayMode && snap.activeInRunGuideId >= 0 && snap.tutorialScene === '') {
-            drawInRunGuideBubble(builder, snap.activeInRunGuideId, palette, snap.reduceMotion);
+            drawInRunGuideBubble(builder, snap.activeInRunGuideId, palette, snap.reduceMotion, snap.skinId);
         }
     }
     // `[WXG-T-1428 · spec §3.1]` Layer A 强引导遮罩层（遮罩 + 挖洞框 + 提示泡 + 跳过）：

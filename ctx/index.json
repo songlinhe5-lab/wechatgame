@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "50810879e71b2395637d4459ed47b9fb155b4531da097e8040c0e4af6bb6e48e",
+      "sha256": "d071f075bf0caca560b30503c80598b118ad9b77b2acbab995fb8009b145a31e",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 708875 18354 normal",
+          "summary": "1 production/TASKS-DETAIL.md 711416 18409 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -763,9 +763,9 @@
     },
     {
       "path": "ctx/hot-files.md",
-      "tokens": 5218,
+      "tokens": 5221,
       "lines": 159,
-      "sha256": "1bc0273f19de484c8c473f0f6d19eb58a22b608faa397c26016f99a8c625d82f",
+      "sha256": "28d6fd47a42bdff6847d040677f05ef87d5e04051519b5ee86b6bbf0c16c9db0",
       "tier": "normal",
       "sections": [
         {
@@ -773,7 +773,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 160,
-          "tokens": 5190,
+          "tokens": 5193,
           "summary": "协议第二跳：ctx/ROUTES.md 给「意图 → 文件#锚点」，本表把锚点换算成可直接用的 offset / lim",
           "keywords": [
             "pnpm run ctx:build",
@@ -849,12 +849,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 723 行 / 226662 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 726 行 / 227347 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+724 · §待排（backlog，无号，立项时领取…=694+31",
+          "summary": "§WXG 任务台账（SSOT）=1+727 · §待排（backlog，无号，立项时领取…=697+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 18354 行 / 708875 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 18409 行 / 711416 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
-          "tokens": 125,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18355 · §WXG-T-1446=18+10 · §WXG-T-1",
+          "tokens": 128,
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18410 · §WXG-T-1446=18+10 · §WXG-T-1",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -85060,17 +85060,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 708875,
-      "lines": 18354,
-      "sha256": "8007e8a0210feafd9d560200f7cefe703195df4b3bd4e1ea1725e3c670104b2c",
+      "tokens": 711416,
+      "lines": 18409,
+      "sha256": "cda9c151b03ae8f453a6e06f14b53da11fce0a136516f889951112b260d110c9",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18355,
-          "tokens": 708858,
+          "endLine": 18410,
+          "tokens": 711399,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -107839,22 +107839,59 @@
             "PASS",
             "Fix"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1453",
+          "level": 2,
+          "startLine": 18356,
+          "endLine": 18373,
+          "tokens": 927,
+          "summary": "状态：✅ 完成（2026-12-27 · 规划/盲审轨 · 二次盲审 PASS 零缺陷 · 轻量单域 · beads-t",
+          "keywords": [
+            "WXG",
+            "PASS",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1454",
+          "level": 2,
+          "startLine": 18374,
+          "endLine": 18392,
+          "tokens": 701,
+          "summary": "状态：✅ 完成（2026-12-28 · 独立盲审 PASS · 零 P0/P1、1 条非阻断 P2 记注 · 跨域编排",
+          "keywords": [
+            "WXG",
+            "PASS"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1455",
+          "level": 2,
+          "startLine": 18393,
+          "endLine": 18410,
+          "tokens": 903,
+          "summary": "状态：✅ 完成（2026-12-28 · 二次盲审 PASS 零缺陷，留 [R] 人工实拍 · 跨域编排子包 2/2 ·",
+          "keywords": [
+            "WXG",
+            "PASS"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 226662,
-      "lines": 723,
-      "sha256": "c47a28d2a55730cbc94d4231178484a3ea6d41f72badf605a56af5e37471d4b9",
+      "tokens": 227347,
+      "lines": 726,
+      "sha256": "5effeb4ea35f0af7b50458134c07014985a3facc19096d2fa001b745c0a15e41",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 724,
-          "tokens": 226653,
+          "endLine": 727,
+          "tokens": 227338,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -107867,8 +107904,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 694,
-          "endLine": 724,
+          "startLine": 697,
+          "endLine": 727,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -164441,6 +164478,507 @@
       ]
     },
     {
+      "path": "production/specs/beads-powerup-gpu-vfx-burst/checklist.md",
+      "tokens": 1217,
+      "lines": 43,
+      "sha256": "e641ce0d02d58c26c20fb61083453a7daaf2aca07b576aaf1ffd821542bd0c2f",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: 四道具 GPU 原生粒子与 Shader 爆发特效及 VfxLab 接入",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 44,
+          "tokens": 1193,
+          "summary": "关联：production/specs/beads-powerup-gpu-vfx-burst/spec.md ｜ ta",
+          "keywords": [
+            "Checklist",
+            "GPU",
+            "Shader",
+            "VfxLab",
+            "production",
+            "specs"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 11,
+          "tokens": 158,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带并发未提交改动）",
+          "keywords": [
+            "§4",
+            "spec",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与 Cocos 3.8.8 壳层规范）",
+          "level": 2,
+          "startLine": 12,
+          "endLine": 18,
+          "tokens": 178,
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta（新增 powerup-gpu-fx.ts.m",
+          "keywords": [
+            "Cocos",
+            "scene",
+            "prefab",
+            "meta",
+            "powerup",
+            "gpu"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 26,
+          "tokens": 169,
+          "summary": "[x] powerup-gpu-vfx-events.test.ts（≤ 400L，实测 263L）覆盖 spec.md",
+          "keywords": [
+            "powerup",
+            "gpu",
+            "vfx",
+            "events",
+            "test",
+            "spec"
+          ]
+        },
+        {
+          "anchor": "§4 框架镜像与人工验收 `[R]`",
+          "level": 2,
+          "startLine": 27,
+          "endLine": 30,
+          "tokens": 96,
+          "summary": "[x] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "keywords": [
+            "[R]",
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "框架镜像与人"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 31,
+          "endLine": 34,
+          "tokens": 58,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        },
+        {
+          "anchor": "§8 规划端白名单追认与盲审裁决（2026-12-28）",
+          "level": 2,
+          "startLine": 35,
+          "endLine": 44,
+          "tokens": 422,
+          "summary": "盲审结论：FAIL（需返工） —— 已在 tasks.md ## Review Fix Queue 登记 T-Fix-0",
+          "keywords": [
+            "FAIL",
+            "tasks",
+            "Review",
+            "Fix",
+            "Queue",
+            "规划端白名单"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-powerup-gpu-vfx-burst/spec.md",
+      "tokens": 3494,
+      "lines": 135,
+      "sha256": "8a2a3db987b8c82d682a7e8c471119f549f53035e9ec62463f2c9ae1b9f9d43c",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§《千面拼豆》四道具 GPU 原生粒子与 Shader 爆发特效及 VfxLab 接入 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 136,
+          "tokens": 3466,
+          "summary": "Feature: beads-powerup-gpu-vfx-burst",
+          "keywords": [
+            "GPU",
+            "Shader",
+            "VfxLab",
+            "Spec",
+            "Feature",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 28,
+          "endLine": 31,
+          "tokens": 162,
+          "summary": "WXG-T-1452 已搭好 Cocos 3.8.8 原生 GPU 粒子/Shader 底座与 VfxLab 工坊，但尚",
+          "keywords": [
+            "Why",
+            "WXG",
+            "Cocos",
+            "GPU",
+            "Shader",
+            "VfxLab"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 32,
+          "endLine": 43,
+          "tokens": 438,
+          "summary": "games/beads/src/config/vfx-events.ts：新增 VfxPowerupKind、Power",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "src",
+            "config"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 44,
+          "endLine": 78,
+          "tokens": 1133,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 事件与方案 1 配色契约（`games/beads/src/config/vfx-events.ts`，≤ 260L）",
+          "level": 3,
+          "startLine": 46,
+          "endLine": 57,
+          "tokens": 449,
+          "summary": "export type VfxPowerupKind = 'windowRestore' 'randomRestore'",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "vfx",
+            "events"
+          ]
+        },
+        {
+          "anchor": "§3.2 四道具发射载荷（单向 EventBus，零 `cc`/DOM/`wx`/`Math.random()`）",
+          "level": 3,
+          "startLine": 58,
+          "endLine": 64,
+          "tokens": 194,
+          "summary": "windowRestore：durationMs: 650，携带 rectX/rectY/rectW/rectH、anc",
+          "keywords": [
+            "cc",
+            "wx",
+            "Math.random()",
+            "EventBus",
+            "DOM",
+            "Math"
+          ]
+        },
+        {
+          "anchor": "§3.3 GPU 四道具爆发切片（`games/beads/cocos/assets/scripts/vfx/powerup-gpu-fx.ts`，≤ 360L）",
+          "level": 3,
+          "startLine": 65,
+          "endLine": 73,
+          "tokens": 329,
+          "summary": "规范硬约束：相对导入 禁止带 .js 后缀；禁止裸 wx./tt.（仅 globalThis）；禁止 Math.rand",
+          "keywords": [
+            "GPU",
+            "games",
+            "beads",
+            "cocos",
+            "assets",
+            "scripts"
+          ]
+        },
+        {
+          "anchor": "§3.4 测试与切片契约",
+          "level": 3,
+          "startLine": 74,
+          "endLine": 78,
+          "tokens": 73,
+          "summary": "新增 games/beads/tests/powerup-gpu-vfx-events.test.ts（≤ 400L）；",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "powerup",
+            "gpu",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 79,
+          "endLine": 107,
+          "tokens": 622,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 81,
+          "endLine": 84,
+          "tokens": 28,
+          "summary": "games/beads/cocos/assets/scripts/vfx/powerup-gpu-fx.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "cocos",
+            "assets",
+            "scripts",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 85,
+          "endLine": 100,
+          "tokens": 457,
+          "summary": "games/beads/src/config/vfx-events.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "vfx",
+            "events"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 101,
+          "endLine": 107,
+          "tokens": 119,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1；powerup-gpu-fx.ts.meta 留",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "powerup",
+            "gpu",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 108,
+          "endLine": 114,
+          "tokens": 73,
+          "summary": "❌ 不新增 .effect Shader 文件",
+          "keywords": [
+            "Out",
+            "Scope",
+            "effect",
+            "Shader",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 115,
+          "endLine": 136,
+          "tokens": 478,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario 1: 四道具事件真链与零分配载荷",
+          "level": 3,
+          "startLine": 117,
+          "endLine": 120,
+          "tokens": 95,
+          "summary": "WHEN 分别触发 windowRestore、randomRestore、trayRestore、hourglass",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "windowRestore",
+            "randomRestore",
+            "trayRestore",
+            "hourglass"
+          ]
+        },
+        {
+          "anchor": "§Scenario 2: 方案 1 双主题配色与沙漏语义锁色",
+          "level": 3,
+          "startLine": 121,
+          "endLine": 124,
+          "tokens": 80,
+          "summary": "WHEN 分别在 classic 与 window-sakura 下调用 resolvePowerupGpuPalett",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "classic",
+            "window",
+            "sakura",
+            "resolvePowerupGpuPalett"
+          ]
+        },
+        {
+          "anchor": "§Scenario 3: 四档降级与 400ms Overdraw 互斥",
+          "level": 3,
+          "startLine": 125,
+          "endLine": 128,
+          "tokens": 93,
+          "summary": "WHEN 经 VfxQualityGovernor.decideEmit('powerup-sweep', ...) 在",
+          "keywords": [
+            "Scenario",
+            "Overdraw",
+            "WHEN",
+            "VfxQualityGovernor",
+            "decideEmit",
+            "powerup"
+          ]
+        },
+        {
+          "anchor": "§Scenario 4: `reduceMotion` 退化",
+          "level": 3,
+          "startLine": 129,
+          "endLine": 132,
+          "tokens": 68,
+          "summary": "WHEN reduceMotion === true 发射任意道具爆发事件",
+          "keywords": [
+            "reduceMotion",
+            "Scenario",
+            "WHEN",
+            "true",
+            "退化"
+          ]
+        },
+        {
+          "anchor": "§Scenario 5: 导演缺失 / 未就绪安全回退",
+          "level": 3,
+          "startLine": 133,
+          "endLine": 136,
+          "tokens": 65,
+          "summary": "WHEN BeadsBootstrap 环境中未挂载或未完成 BeadsVfxDirector 预热（isReady =",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "BeadsBootstrap",
+            "BeadsVfxDirector",
+            "isReady",
+            "导演缺失"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-powerup-gpu-vfx-burst/tasks.md",
+      "tokens": 3048,
+      "lines": 83,
+      "sha256": "9f018f30b0aaf268d13ed5beaff6bbdbe6c4eae6cd80fddbd30f66c2351e44f4",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: 四道具 GPU 原生粒子与 Shader 爆发特效及 VfxLab 接入",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 84,
+          "tokens": 3025,
+          "summary": "关联 Spec：production/specs/beads-powerup-gpu-vfx-burst/spec.md",
+          "keywords": [
+            "Tasks",
+            "GPU",
+            "Shader",
+            "VfxLab",
+            "Spec",
+            "production"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 308,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 46,
+          "tokens": 1070,
+          "summary": "[x] Task 1: 扩展光效事件契约、方案 1 配色表与玩法层发射",
+          "keywords": [
+            "Tasks",
+            "Task"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 47,
+          "endLine": 52,
+          "tokens": 30,
+          "summary": "本单强依赖 WXG-T-1454 与 WXG-T-1452",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 53,
+          "endLine": 84,
+          "tokens": 1557,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
       "path": "production/specs/beads-powerup-inventory-loop/checklist.md",
       "tokens": 824,
       "lines": 30,
@@ -165284,6 +165822,496 @@
           "startLine": 60,
           "endLine": 82,
           "tokens": 783,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-powerup-v2-closeout-and-gpu-gate/checklist.md",
+      "tokens": 704,
+      "lines": 34,
+      "sha256": "56ded21735b6b9f64d41cf39ab31893b0994d7ab3827332dc020c47cea6b3436",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: 道具心智重构 2D 收口、棘轮清零与 GPU 退让门",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 35,
+          "tokens": 682,
+          "summary": "关联：production/specs/beads-powerup-v2-closeout-and-gpu-gate/s",
+          "keywords": [
+            "Checklist",
+            "GPU",
+            "production",
+            "specs",
+            "beads",
+            "powerup"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 11,
+          "tokens": 156,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带并发未提交改动）",
+          "keywords": [
+            "§4",
+            "spec",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 12,
+          "endLine": 17,
+          "tokens": 101,
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与微信小游戏",
+            "性能"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 27,
+          "tokens": 233,
+          "summary": "[x] 测试真实断言了主题分色、沙漏锁色、GPU 退让双态、闲置零漂移与越界降级（未削弱既有断言）",
+          "keywords": [
+            "GPU",
+            "测试覆盖与自",
+            "动化门禁"
+          ]
+        },
+        {
+          "anchor": "§4 框架镜像",
+          "level": 2,
+          "startLine": 28,
+          "endLine": 30,
+          "tokens": 23,
+          "summary": "[x] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "框架镜像"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 31,
+          "endLine": 35,
+          "tokens": 80,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-powerup-v2-closeout-and-gpu-gate/spec.md",
+      "tokens": 3147,
+      "lines": 127,
+      "sha256": "4e998c2b404bd1ceda369d54d2bdc3fbf06c1764a90e3217a944392c03cd9c65",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§《千面拼豆》道具心智重构 2D 收口、棘轮清零与 GPU 退让门 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 128,
+          "tokens": 3120,
+          "summary": "Feature: beads-powerup-v2-closeout-and-gpu-gate",
+          "keywords": [
+            "GPU",
+            "Spec",
+            "Feature",
+            "beads",
+            "powerup",
+            "closeout"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 33,
+          "tokens": 187,
+          "summary": "阶段 2 道具心智重构（4 枚中性 3D 图标、两步瞄准、V2 8-邻接零碎豆智能求解、2D 爆发特效与奖励浮牌）已合入",
+          "keywords": [
+            "Why"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 34,
+          "endLine": 42,
+          "tokens": 382,
+          "summary": "games/beads/src/game/beads-game/feedback-fx.ts & feedback-fx",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "src",
+            "game"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 43,
+          "endLine": 72,
+          "tokens": 742,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 R-7 棘轮清零上限（来源：`tools/scripts/arch-baseline.json`）",
+          "level": 3,
+          "startLine": 45,
+          "endLine": 49,
+          "tokens": 129,
+          "summary": "games/beads/src/game/beads-game/feedback-fx.ts：必须 ≤ 848 行 且 ",
+          "keywords": [
+            "tools/scripts/arch-baseline.json",
+            "tools",
+            "scripts",
+            "arch",
+            "baseline",
+            "json"
+          ]
+        },
+        {
+          "anchor": "§3.2 去 barrel 导入（`WXG-T-1400` 固化）",
+          "level": 3,
+          "startLine": 50,
+          "endLine": 52,
+          "tokens": 73,
+          "summary": "view/play-page/powerup/vfx-burst.ts、view/play-page/powerup/a",
+          "keywords": [
+            "WXG-T-1400",
+            "barrel",
+            "WXG",
+            "view",
+            "play",
+            "page"
+          ]
+        },
+        {
+          "anchor": "§3.3 方案 1 · 语义+主题混合（2D 签名扩展，默认向后兼容）",
+          "level": 3,
+          "startLine": 53,
+          "endLine": 60,
+          "tokens": 209,
+          "summary": "drawIronBurstAccent(builder: RenderModelBuilder, snap: Beads",
+          "keywords": [
+            "drawIronBurstAccent",
+            "builder",
+            "RenderModelBuilder",
+            "snap",
+            "Beads",
+            "方案"
+          ]
+        },
+        {
+          "anchor": "§3.4 GPU 退让门契约（`games/beads/src/view/play-page.ts`）",
+          "level": 3,
+          "startLine": 61,
+          "endLine": 67,
+          "tokens": 146,
+          "summary": "export interface PlayPageRenderOptions { readonly replayMode",
+          "keywords": [
+            "GPU",
+            "games",
+            "beads",
+            "src",
+            "view",
+            "play"
+          ]
+        },
+        {
+          "anchor": "§3.5 测试与切片契约（`WXG-T-1400` 固化）",
+          "level": 3,
+          "startLine": 68,
+          "endLine": 72,
+          "tokens": 87,
+          "summary": "不新建超过 400L 的测试文件；powerup-v2-aiming-and-smart-vfx.test.ts 保持 ",
+          "keywords": [
+            "WXG-T-1400",
+            "WXG",
+            "powerup",
+            "aiming",
+            "and",
+            "smart"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 73,
+          "endLine": 99,
+          "tokens": 328,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 75,
+          "endLine": 77,
+          "tokens": 15,
+          "summary": "无（复用既有切片与测试文件）",
+          "keywords": [
+            "允许新增"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 78,
+          "endLine": 92,
+          "tokens": 213,
+          "summary": "games/beads/src/game/beads-game/feedback-fx.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "feedback",
+            "允许修改"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 93,
+          "endLine": 99,
+          "tokens": 82,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 100,
+          "endLine": 106,
+          "tokens": 114,
+          "summary": "❌ 不编写 Cocos GPU 粒子 / Shader 导演与 VfxLab 接入（归 WXG-T-1455）",
+          "keywords": [
+            "Out",
+            "Scope",
+            "Cocos",
+            "GPU",
+            "Shader",
+            "VfxLab"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 107,
+          "endLine": 128,
+          "tokens": 611,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario 1: R-7 棘轮清零与去 barrel",
+          "level": 3,
+          "startLine": 109,
+          "endLine": 112,
+          "tokens": 88,
+          "summary": "WHEN 运行 pnpm run check:arch 并 grep 本单全部白名单文件",
+          "keywords": [
+            "Scenario",
+            "barrel",
+            "WHEN",
+            "pnpm",
+            "run",
+            "check"
+          ]
+        },
+        {
+          "anchor": "§Scenario 2: 方案 1 · 经典 vs 晴窗樱落分色与沙漏锁色",
+          "level": 3,
+          "startLine": 113,
+          "endLine": 116,
+          "tokens": 114,
+          "summary": "WHEN 同一道具快照分别以 classic 与 window-sakura 主题调用 drawIronBurstAcc",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "classic",
+            "window",
+            "sakura",
+            "drawIronBurstAcc"
+          ]
+        },
+        {
+          "anchor": "§Scenario 3: GPU 退让门双态隔离",
+          "level": 3,
+          "startLine": 117,
+          "endLine": 120,
+          "tokens": 174,
+          "summary": "WHEN drawPlayPage 传入 gpuPowerupVfxActive: true 且快照同时处于 hourg",
+          "keywords": [
+            "Scenario",
+            "GPU",
+            "WHEN",
+            "drawPlayPage",
+            "gpuPowerupVfxActive",
+            "true"
+          ]
+        },
+        {
+          "anchor": "§Scenario 4: 闲置态与空状态零漂移",
+          "level": 3,
+          "startLine": 121,
+          "endLine": 124,
+          "tokens": 89,
+          "summary": "WHEN aimingPowerup === ''、powerupFxKind === ''、hourglassFxPr",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "aimingPowerup",
+            "powerupFxKind",
+            "hourglassFxPr",
+            "闲置态与空状"
+          ]
+        },
+        {
+          "anchor": "§Scenario 5: 越界与不兼容输入降级",
+          "level": 3,
+          "startLine": 125,
+          "endLine": 128,
+          "tokens": 70,
+          "summary": "WHEN drawPowerupPlaque 收到空串或未知 powerupPlaqueKind，或 drawSwapA",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "drawPowerupPlaque",
+            "powerupPlaqueKind",
+            "drawSwapA",
+            "越界与不兼容"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-powerup-v2-closeout-and-gpu-gate/tasks.md",
+      "tokens": 1593,
+      "lines": 54,
+      "sha256": "8a1a3ab7448169cb374ea79d82a644be93713752cc9781be6a10517056d5a60c",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: 道具心智重构 2D 收口、棘轮清零与 GPU 退让门",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 55,
+          "tokens": 1571,
+          "summary": "关联 Spec：production/specs/beads-powerup-v2-closeout-and-gpu-g",
+          "keywords": [
+            "Tasks",
+            "GPU",
+            "Spec",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 283,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 46,
+          "tokens": 1172,
+          "summary": "[x] Task 1: 清零 feedback-fx.ts 与 powerup-coordinator.ts 两处 R-",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "feedback",
+            "powerup",
+            "coordinator"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 47,
+          "endLine": 51,
+          "tokens": 16,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 52,
+          "endLine": 55,
+          "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

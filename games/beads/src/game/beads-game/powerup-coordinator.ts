@@ -11,7 +11,7 @@
  */
 import { type GameServices } from '@wxgame/framework';
 import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../../config/ad-placements.js';
-import { POWERUP_BUY_DENIED_HINT, POWERUP_CAST_FREEZE_MAX_PER_LEVEL, POWERUP_CAST_FREEZE_S, type AllPowerupType, type PowerupLevel, type PowerupType } from '../../config/tuning/gameplay-powerups.js';
+import { POWERUP_BUY_DENIED_HINT, POWERUP_CAST_FREEZE_MAX_PER_LEVEL, POWERUP_CAST_FREEZE_S, POWERUP_TRAY_EMPTY_HINT, type AllPowerupType, type PowerupLevel, type PowerupType } from '../../config/tuning/gameplay-powerups.js';
 import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS } from '../../config/tuning/gameplay-scoring.js';
 import { PANEL_IN_MS } from '../../config/tuning/menu-clear.js';
 
@@ -37,6 +37,8 @@ import type { FeedbackFx } from './feedback-fx.js';
 import { recordSolverLand, type SolverFxQueue } from './solver-fx-queue.js';
 import { TutorialScene4Consume } from './powerup/scene4-consume.js';
 import { HourglassFlow } from './powerup/hourglass-flow.js';
+import { PowerupAimingController } from './powerup/aiming-controller.js';
+import { collectMisplacedBeads, computeBrushAnchor, executeAnchoredPowerup } from './powerup/smart-exec.js';
 
 /** 主类装配给道具协调器的宿主面（只读字段经 getter 惰性回指，写口与回调单点委派）。 */
 export interface PowerupCoordinatorHost {
@@ -80,10 +82,18 @@ export class PowerupCoordinator {
   private readonly _scene4: TutorialScene4Consume;
   /** `[WXG-T-1428 · T-Fix-06]` 定格沙漏发动链（抽离到 `powerup/hourglass-flow.ts`）。 */
   private readonly _hourglass: HourglassFlow;
+  private readonly _aiming: PowerupAimingController;
   constructor(private readonly _host: PowerupCoordinatorHost) {
-    this._scene4 = new TutorialScene4Consume(_host);
-    this._hourglass = new HourglassFlow(_host);
+    this._scene4 = new TutorialScene4Consume(_host); this._hourglass = new HourglassFlow(_host); this._aiming = new PowerupAimingController(_host);
   }
+  get aimingActive(): '' | PowerupType { return this._aiming.active; }
+  cancelAiming(): void { this._aiming.cancel(); }
+  hitAimCancelBanner(x: number, y: number, hudDy: number): boolean { return this._aiming.hitCancelBanner(x, y, hudDy); }
+  requestAiming(type: PowerupType): boolean { return this._aiming.request(type, this.canAffordDirect(type), () => this.usePowerup(type)); }
+  routeAimingTap(x: number, y: number, hudDy: number, trayCap: number, trayRows: number, width: number, hit: (px: number, py: number) => { row: number; col: number } | null): boolean {
+    return this._aiming.routeTap(x, y, hudDy, trayCap, trayRows, width, hit, (t, r, c, s) => this.usePowerupAnchored(t, r, c, s));
+  }
+  usePowerupAnchored(type: PowerupType, row: number, col: number, slot = -1, lv?: PowerupLevel): boolean { return executeAnchoredPowerup(this._host, type, row, col, slot, lv); }
 
   /** `[WXG-T-1428 · T-Fix-02/06]` Scene 4 效果落地提交腿（转调 `_scene4.commit`）；无挂起 ⇒ 零副作用。 */
   commitTutorialScene4Consume(): void {
@@ -97,18 +107,7 @@ export class PowerupCoordinator {
 
   /**
    * S2 route 2 — 道具卡点击，一次原子结算（powerups §2.3）。
-  /**
-   * v1.22 解环器（§3.6，用户 2026-09-16 裁定）：「**点名归 S6、动手归 S3**」。
-   * S6 只从**当下**的错位珠清单里点名本次要归位的格（`affectedCells`），真正的
-   * grid 归位由本方法经 grid 既有写原语（`retrieve` / `fill` / `setBead`）执行 ——
-   * 沿用旧版「S6 不写、调用方动手」的分层，只是作用对象从**托盘槽**换成**棋盘格**。
-   *
-   * 归位规则（§3.6）：错位珠直移入「其珠色对应的 empty 目标格」；若该目标格被
-   * 另一颗错位珠占据 ⇒ **两格交换**（`setBead` 双向写，`_misplacedCount` 自洽）。
-   * 托盘零读写（tray-spawner v2.0 §2.2 纯缓冲）。
-   *
-   * @returns 仅当效果真的生效时为 true；`exhausted` 另置占位轻提示（§2.6），
-   *          `empty` / `invalid` 为零事件零扣次的静默出口。
+   * 托盘零读写；仅生效时返回 true，`exhausted` 弹购买确认，`empty`/`invalid` 静默 false。
    */
   usePowerup(type: PowerupType, levelOverride?: PowerupLevel): boolean {
     if (this._host.mode === 'zen') return false; // [WXG-T-1189] 禅意禁用道具（Q2=A 双保险 API 腿）
@@ -170,7 +169,8 @@ export class PowerupCoordinator {
       }
       // 库存未放行 / 不可施放（含 trayRestore 空托盘）⇒ 购买确认（exhausted 同款闸门口径）。
       if (!castable || !this._host.powerups.canPurchase(type)) {
-        this._host.showHint(POWERUP_BUY_DENIED_HINT, 0, 'warning');
+        const emptyTray = type === 'trayRestore' && (inputs.tray?.length ?? 0) === 0;
+        this._host.showHint(emptyTray ? POWERUP_TRAY_EMPTY_HINT : POWERUP_BUY_DENIED_HINT, emptyTray ? 1600 : 0, 'warning');
         return false;
       }
       this._host.clearHint();
@@ -212,15 +212,8 @@ export class PowerupCoordinator {
   }
 
   /** `[WXG-T-1361 · B2=A]` HUD 点击定格沙漏入口 → 转调 `powerup/hourglass-flow.ts::requestFromHud`。 */
-  requestHourglassFromHud(): boolean {
-    return this._hourglass.requestFromHud();
-  }
-
-  buyConfirmAdUsable(): boolean {
-    const pending = this._host.pendingBuy;
-    if (pending === null || pending === 'hourglass') return false;
-    return isPlacementAdUsable(this._host.services, this.powerupAdPlacement(pending));
-  }
+  requestHourglassFromHud(): boolean { return this._hourglass.requestFromHud(); }
+  buyConfirmAdUsable(): boolean { const p = this._host.pendingBuy; return p !== null && p !== 'hourglass' && isPlacementAdUsable(this._host.services, this.powerupAdPlacement(p)); }
 
   /**
    * 注入账号级免费额度耗尽标志（§3.6 v1.95；shell 在 meta 载档后调用一次）。
@@ -368,22 +361,7 @@ export class PowerupCoordinator {
     if (outcome.type === 'windowRestore') {
       this._host.fx.startPowerupFx(outcome.type, outcome.windowRect ? { ironRect: outcome.windowRect } : undefined);
     } else if (outcome.type === 'trayRestore') {
-      const slots = outcome.traySlots;
-      const cells = outcome.affectedCells;
-      let slotSum = 0;
-      if (slots) for (let i = 0; i < slots.length; i++) slotSum += slots[i]!;
-      let rowSum = 0;
-      let colSum = 0;
-      for (let i = 0; i < cells.length; i++) {
-        rowSum += cells[i]!.row;
-        colSum += cells[i]!.col;
-      }
-      const cn = cells.length > 0 ? cells.length : 1;
-      this._host.fx.startPowerupFx(outcome.type, {
-        brushFromSlot: slots && slots.length > 0 ? Math.round(slotSum / slots.length) : -1,
-        brushToRow: Math.round(rowSum / cn),
-        brushToCol: Math.round(colSum / cn),
-      });
+      this._host.fx.startPowerupFx(outcome.type, computeBrushAnchor(outcome.traySlots, outcome.affectedCells));
     } else {
       this._host.fx.startPowerupFx(outcome.type);
     }
@@ -471,32 +449,10 @@ export class PowerupCoordinator {
    * v1.22 用它替换旧「托盘只读镜像」：S6 因此无状态、零双真源（连带消解 E3
    * 移交的 `noteSpawned` 失真 —— 供料关停后主循环恒不喂 `tray:spawned`）。
    */
-  misplacedBeads(): MisplacedBead[] {
-    const out: MisplacedBead[] = [];
-    for (let row = 0; row < this._host.grid.rows; row++) {
-      for (let col = 0; col < this._host.grid.cols; col++) {
-        if (!this._host.grid.isMisplaced(row, col)) continue;
-        out.push({ row, col, colorIdx: this._host.grid.cell(row, col)!.beadColorIdx });
-      }
-    }
-    return out;
-  }
+  misplacedBeads(): MisplacedBead[] { return collectMisplacedBeads(this._host.grid); }
 
   /**
-   * 组装 S6 的 `PowerupInputs`（v1.95，WXG-T-431）：
-   *  - `dims`：盘面尺寸（`windowRestore` 算最密集 6×6 贴边收缩窗口）；
-   *  - `tray` / `empties`：`trayRestore` 的托盘珠清单与盘面空格。
-   *
-   * **归宿格 = 按色「消费式」分配**（同色第 k 颗 ⇒ 行主序第 k 个候选格，一格只准一颗）：
-   * `systems/powerups.ts:planTray` 头注写明的前置「目标格互不重复**由调用方保证**」就是本函数
-   * 的职责。旧实现每颗都取「行主序首格」⇒ 同色 N 颗指向同一格，倒序执行时前一颗被 `setBead`
-   * 反复覆盖、被逐出的正是刚放下的那颗托盘珠 ⇒ `traySlots.length < t`、`ΔM < 0`（判据
-   * §8-33(b) / §8-34(a) / §8-26(a) 全红，2026-10-28 QA 登记的 P1）。无候选格的珠**不进清单**
-   * ⇒ 留槽（§6 X-4「该珠 skipped」，结构上不可达，仅镜像漂移/改关时才出现）。
-   * 托盘珠口径 = `state !== 'free'`（含 `selected`，与 `Tray.holdingCount` 同定义）：旧实现只收
-   * `holding` ⇒ 组选期间（点过托盘同色块、尚未落子）点扫豆刷会**整次无效果**。
-   * 锁定 / 已就位格永不是候选（守恒 ⇒ 有珠在托盘就有格缺珠）。全部**读取期**构造，
-   * S6 仍无状态（不持镜像）。
+   * 组装 S6 的 `PowerupInputs`（按色消费式分配；锁定/就位格排除；读取期构造无状态）。
    */
   buildInputs(levelOverride?: PowerupLevel, type?: AllPowerupType): PowerupInputs {
     const grid = this._host.grid;

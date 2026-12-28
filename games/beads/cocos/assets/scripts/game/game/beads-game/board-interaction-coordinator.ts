@@ -260,7 +260,7 @@ export class BoardInteractionCoordinator {
       if (!soft) this._host.reportCommand('selectBoardBead', { row, col }); // 幂等：不重发
       return this._host.countAction(true);
     }
-    // WXG-T-148 ③ → 【WXG-T-157 裁定改写】：组 = 8 向两步（切比雪夫 ≤2）**同色**错位珠
+    // 【WXG-T-162 裁定改写】：组 = 从锚起不限步数的 8 向连通**同色**错位珠
     // （collectMisplacedGroup 内部筛色）；组色 = 锚珠色（规则 2 直填的对应色基准）。
     // 【WXG-T-186】组成员随即转成剥皮消费序（含锚，锚恒在序首）——直填与取回落槽共用。
     const cells = collectMisplacedGroup(this._host.grid, row, col);
@@ -445,19 +445,21 @@ export class BoardInteractionCoordinator {
     // 消费序已在拾取那一下算好（`anchor.order` 剥皮序，与直填共用）⇒ 逐颗从消费序首部归类收进。
     const ordered = anchor.order;
     const count = Math.min(ordered.length, this._host.tray.freeCount);
+    let consumed = 0;
     for (let i = 0; i < count; i++) {
       const c = ordered[i]!;
       if (!this.retrieveBead(c.row, c.col, i, count)) break; // 保守中断（理论不可达：freeCount 已足）
+      consumed++;
     }
     // [T-Fix-02 · spec §3.6] 成功取回（≥1 颗入槽）⇒ 选中停顿态复位（整组清锚 /
     // 部分收纳改指余首两条腿都算新操作；resetKey = false，锚键变化腿自会重计时）。
     this._host.resetSelectedIdle();
-    if (count >= ordered.length) {
+    if (consumed >= ordered.length) {
       this._host.boardSelected = null; // 整组离格 ⇒ 锚失效
       // [WXG-T-1151 · TODO-FLOW-05 DEC-2 路径 B] 黄金连招挂起（spec §3.4）：本次取回
       // **新露空格底色位图** + 首格底色 ⇒ 延迟到入槽飞行收尾软预选托盘同色。
       let exposedMask = 0;
-      for (let i = 0; i < ordered.length; i++) {
+      for (let i = 0; i < consumed; i++) {
         const c = ordered[i]!;
         const cell = this._host.grid.cell(c.row, c.col);
         if (cell && cell.state === 'empty' && cell.colorIdx > 0) exposedMask |= 1 << cell.colorIdx;
@@ -468,7 +470,7 @@ export class BoardInteractionCoordinator {
     } else {
       // 部分收纳：剩余珠仍在格上 ⇒ 头珠改指剩余序首（消费序下颗 = 下一个该揭的珠）；
       // 选豆点 anchorRow/Col 恒不变（用户裁定 2026-09-20）。
-      const rest = ordered.slice(count);
+      const rest = ordered.slice(consumed);
       const head = rest[0]!;
       this._host.boardSelected = {
         row: head.row,

@@ -15,6 +15,10 @@ import {
 import {
   resolveStaticVfxTier, VfxQualityGovernor, type DeviceCapabilityProbe,
 } from '../game/systems/vfx-quality-governor';
+import {
+  dispatchPowerupGpuFx, isVfxPowerupKind,
+  type PowerupGpuFxHost, type PowerupGpuSpawnSpec,
+} from './powerup-gpu-fx';
 
 const { ccclass } = _decorator;
 type AnyObj = Record<string, any>;
@@ -60,7 +64,6 @@ function readDeviceProbe(): DeviceCapabilityProbe {
   let benchmarkLevel = 30, platform = 'web', model = '';
   let pixelRatio = 2, screenWidth = 375, screenHeight = 812;
   let webgl2 = true, maxTextureSize = 4096;
-
   if (wxApi) {
     const info = typeof wxApi.getDeviceInfo === 'function' ? wxApi.getDeviceInfo() : null;
     if (info) {
@@ -75,18 +78,11 @@ function readDeviceProbe(): DeviceCapabilityProbe {
       if (typeof win.screenHeight === 'number') screenHeight = win.screenHeight;
     }
   }
-
   const gfxDevice = (director.root as AnyObj | null)?.device;
   if (gfxDevice) {
     const api = gfxDevice.gfxAPI;
-    if (typeof api === 'number') {
-      const webglApi = gfx?.API?.WEBGL ?? 6;
-      const gles2Api = gfx?.API?.GLES2 ?? 1;
-      webgl2 = api !== webglApi && api !== gles2Api;
-    }
-    if (typeof gfxDevice.capabilities?.maxTextureSize === 'number') {
-      maxTextureSize = gfxDevice.capabilities.maxTextureSize;
-    }
+    if (typeof api === 'number') webgl2 = api !== (gfx?.API?.WEBGL ?? 6) && api !== (gfx?.API?.GLES2 ?? 1);
+    if (typeof gfxDevice.capabilities?.maxTextureSize === 'number') maxTextureSize = gfxDevice.capabilities.maxTextureSize;
   }
   return { benchmarkLevel, platform, model, pixelRatio, screenWidth, screenHeight, webgl2, maxTextureSize };
 }
@@ -123,7 +119,7 @@ export class BeadsVfxDirector extends Component {
   private _governor: VfxQualityGovernor | null = null;
   private _themeId: VfxThemeId = 'classic';
   private _designW = 750; private _designH = 1334;
-  private _timeScale = 1; private _paused = false;
+  private _timeScale = 1; private _paused = false; private _reduceMotion = false;
   private _prewarmed = false; private _prewarmMs = 0;
   private _nowMs = 0; private _activeParticles = 0;
   private _fpsSmoothed = 60; private _rngState = 0x9e3779b9;
@@ -141,6 +137,8 @@ export class BeadsVfxDirector extends Component {
   private _memWarnBound: (() => void) | null = null;
   private readonly _tmpColor = new Color(255, 255, 255, 255);
   private readonly _tmpStart = { x: 0, y: 0 }; private readonly _tmpEnd = { x: 0, y: 0 };
+  private _powerupHost: PowerupGpuFxHost | null = null;
+  get isReady(): boolean { return this._prewarmed; }
   private readonly _hudStats: VfxDirectorHudStats = {
     fps: 60, p90Ms: 0, drawCalls: 0, activeParticles: 0, poolInUse: 0,
     poolCapacity: VFX_GOVERNOR_TUNING.poolCapImpact + VFX_GOVERNOR_TUNING.poolCapFlight + VFX_GOVERNOR_TUNING.poolCapOverlay,
@@ -167,24 +165,13 @@ export class BeadsVfxDirector extends Component {
   }
 
   private _ensureGovernor(): VfxQualityGovernor {
-    if (!this._governor) {
-      this._governor = new VfxQualityGovernor(resolveStaticVfxTier(readDeviceProbe(), 'auto', false), false, 0);
-    }
+    if (!this._governor) this._governor = new VfxQualityGovernor(resolveStaticVfxTier(readDeviceProbe(), 'auto', false), false, 0);
     return this._governor;
   }
-
   private _ensureLayersAndPools(): void {
     if (!this._sharedSpriteFrame) this._sharedSpriteFrame = createPlaceholderSoftSpriteFrame();
-    if (!this._boardLayer) {
-      this._boardLayer = new Node('VfxLayer_Board');
-      this._boardLayer.layer = this.node.layer;
-      this.node.addChild(this._boardLayer);
-    }
-    if (!this._overlayLayer) {
-      this._overlayLayer = new Node('VfxLayer_Overlay');
-      this._overlayLayer.layer = this.node.layer;
-      this.node.addChild(this._overlayLayer);
-    }
+    if (!this._boardLayer) { this._boardLayer = new Node('VfxLayer_Board'); this._boardLayer.layer = this.node.layer; this.node.addChild(this._boardLayer); }
+    if (!this._overlayLayer) { this._overlayLayer = new Node('VfxLayer_Overlay'); this._overlayLayer.layer = this.node.layer; this.node.addChild(this._overlayLayer); }
     if (this._impactPool.length === 0) {
       this._createPool(this._boardLayer, this._impactPool, VFX_GOVERNOR_TUNING.poolCapImpact, 'VfxImpact', false, false);
       this._createPool(this._boardLayer, this._flightPool, VFX_GOVERNOR_TUNING.poolCapFlight, 'VfxFlight', true, false);
@@ -316,8 +303,38 @@ export class BeadsVfxDirector extends Component {
   setTierOverride(tier: VfxQualityTier | null): void { this._ensureGovernor().setTierOverride(tier); }
   setTimeScale(scale: number): void { this._timeScale = Math.max(0.05, Math.min(2.0, scale)); }
   setPaused(paused: boolean): void { this._paused = paused; }
-  setReduceMotion(enabled: boolean): void { this._ensureGovernor().setReduceMotion(enabled); }
+  setReduceMotion(enabled: boolean): void { this._reduceMotion = enabled; this._ensureGovernor().setReduceMotion(enabled); }
   stepOnce(dtMs = 16.67): void { this._tickPools(dtMs * this._timeScale); }
+
+  private _ensurePowerupHost(): PowerupGpuFxHost {
+    if (!this._powerupHost) {
+      const self = this;
+      this._powerupHost = {
+        get themeId() { return self._themeId; }, get reduceMotion() { return self._reduceMotion; },
+        get designW() { return self._designW; }, get designH() { return self._designH; },
+        nextRand: () => self._nextRand(),
+        markFullscreenOverdraw: () => self._ensureGovernor().markFullscreenOverdraw(self._nowMs),
+        spawnSlot: (spec) => self._spawnPowerupSlot(spec),
+      };
+    }
+    return this._powerupHost;
+  }
+  private _spawnPowerupSlot(spec: PowerupGpuSpawnSpec): boolean {
+    const slot = this._acquireSlot(spec.kind === 'flight' ? 'flight-start' : spec.kind === 'overlay' ? 'color-wave' : 'impact');
+    if (!slot) return false;
+    const sL = mapDesignToVfxLocal(spec.x, spec.y, this._designW, this._designH, this._tmpStart);
+    const eL = mapDesignToVfxLocal(spec.toX, spec.toY, this._designW, this._designH, this._tmpEnd);
+    if (slot.active) this._activeParticles = Math.max(0, this._activeParticles - slot.particleCount);
+    slot.active = true; slot.elapsedMs = 0; slot.durationMs = spec.durationMs > 0 ? spec.durationMs : 480;
+    slot.startX = sL.x; slot.startY = sL.y; slot.endX = eL.x; slot.endY = eL.y;
+    slot.baseScale = spec.baseScale; slot.endScale = spec.endScale;
+    slot.particleCount = Math.max(0, spec.particles); slot.useLiteShader = spec.useLiteShader; slot.matKind = spec.matKind;
+    const mat = this._selectMaterial(slot.matKind, slot.useLiteShader);
+    if (mat && slot.sprite.customMaterial !== mat) slot.sprite.customMaterial = mat;
+    this._activeParticles += slot.particleCount; slot.sprite.color = parseHexColor(spec.colorHex, this._tmpColor);
+    slot.node.setPosition(slot.startX, slot.startY, 0); slot.node.setScale(slot.baseScale, slot.baseScale, 1); slot.node.active = true;
+    return true;
+  }
 
   private _selectMaterial(matKind: SlotMatKind, useLite: boolean): Material | null {
     if (matKind === 'ring') return useLite ? this._matLite : this._matDissolve;
@@ -329,6 +346,9 @@ export class BeadsVfxDirector extends Component {
     const frameDtMs = this._fpsSmoothed > 0 ? 1000 / this._fpsSmoothed : 16.67;
     const decision = this._ensureGovernor().decideEmit(ev.kind, this._nowMs, frameDtMs, this._activeParticles, requested);
     if (!decision.allowed) return false;
+    if (ev.kind === 'powerup-sweep' && isVfxPowerupKind(ev.powerupKind)) {
+      return dispatchPowerupGpuFx(ev, this._ensurePowerupHost(), decision);
+    }
     const slot = this._acquireSlot(ev.kind);
     if (!slot) return false;
 

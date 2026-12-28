@@ -192,6 +192,11 @@ export const FX_SHARD_FIELDS = [
     'powerupFxKind', 'powerupFxProgress',
     'powerupIronRow', 'powerupIronCol', 'powerupIronRows', 'powerupIronCols',
     'powerupBrushFromSlot', 'powerupBrushToRow', 'powerupBrushToCol',
+    'aimingPowerup', 'aimingRow', 'aimingCol', 'aimingCount', 'aimingFragCount',
+    'hourglassFxProgress',
+    'powerupPlaqueText', 'powerupPlaqueProgress', 'powerupPlaqueKind',
+    'powerupSieveRow', 'powerupSieveCol', 'powerupSieveRadius',
+    'swapArcCount', 'swapArcData',
     'solverPowerupKind',
     // `[WXG-T-1294 · spec §3.3]` 包 D2 进关卷帘 / 取消选中缓落 / 托盘抽屉展开（`FeedbackFx` ⇒ fx 片）。
     'curtainProgress',
