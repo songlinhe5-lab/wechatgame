@@ -1,6 +1,7 @@
 /**
  * 《千面拼豆》GPU 原生光效导演组件（Cocos Creator 3.8.8 薄协调层）。
- * - 拆分加载器（vfx-theme-loader）与双池驱动器（vfx-pool-runner），保持 ≤ 260L；
+ * - 拆分加载器（vfx-theme-loader）与多池驱动器（vfx-pool-runner）；
+ * - 新增 A/B 对照接口（setLegacyAdditiveMode）、三花店猫微彩蛋开关（setCatPawEasterEggEnabled）与珠面材质透传（setBeadStyle）；
  * - 相对导入无后缀；平台 API 仅经 globalThis 索引读取；确定性 LCG；100% 兼容 PowerupGpuFxHost。
  */
 
@@ -26,9 +27,11 @@ type AnyObj = Record<string, any>;
 
 export interface VfxDirectorHudStats {
   fps: number; p90Ms: number; drawCalls: number; activeParticles: number;
-  poolInUse: number; poolCapacity: number; tier: VfxQualityTier; baseTier: VfxQualityTier;
+  poolInUse: number; poolCapacity: number; ribbonInUse: number; ringInUse: number;
+  tier: VfxQualityTier; baseTier: VfxQualityTier;
   themeId: VfxThemeId; prewarmMs: number; prewarmed: boolean;
   downgradedThisLevel: boolean; rimFlowMuted: boolean;
+  legacyAdditive: boolean; catPawEnabled: boolean; beadStyle: string;
 }
 
 function readDeviceProbe(): DeviceCapabilityProbe {
@@ -72,14 +75,19 @@ export class BeadsVfxDirector extends Component {
   private _boardLayer: Node | null = null; private _overlayLayer: Node | null = null;
   private _memWarnBound: (() => void) | null = null;
   private _powerupHost: PowerupGpuFxHost | null = null;
+  private readonly _randBound: () => number = () => this._nextRand();
 
   get isReady(): boolean { return this._prewarmed; }
+  get legacyAdditiveMode(): boolean { return this._loader.legacyAdditiveMode; }
+  get catPawEasterEggEnabled(): boolean { return this._runner.catPawEasterEggEnabled; }
+  get beadStyle(): string { return this._runner.beadStyle; }
 
   private readonly _hudStats: VfxDirectorHudStats = {
     fps: 60, p90Ms: 0, drawCalls: 0, activeParticles: 0, poolInUse: 0,
-    poolCapacity: this._runner.totalCapacity,
+    poolCapacity: this._runner.totalCapacity, ribbonInUse: 0, ringInUse: 0,
     tier: 2, baseTier: 2, themeId: 'classic', prewarmMs: 0, prewarmed: false,
     downgradedThisLevel: false, rimFlowMuted: false,
+    legacyAdditive: false, catPawEnabled: true, beadStyle: 'facet-4',
   };
 
   onLoad(): void {
@@ -119,11 +127,19 @@ export class BeadsVfxDirector extends Component {
   switchTheme(themeId: VfxThemeId): Promise<void> { return this.prewarmTheme(themeId); }
   setTierOverride(tier: VfxQualityTier | null): void { this._ensureGovernor().setTierOverride(tier); }
   setTimeScale(scale: number): void { this._timeScale = Math.max(0.05, Math.min(2.0, scale)); }
+  setDesignSize(w: number, h: number): void {
+    if (w > 0 && w !== this._designW) this._designW = w;
+    if (h > 0 && h !== this._designH) this._designH = h;
+  }
   setPaused(paused: boolean): void { this._paused = paused; }
   setReduceMotion(enabled: boolean): void { this._reduceMotion = enabled; this._ensureGovernor().setReduceMotion(enabled); }
+  setLegacyAdditiveMode(enabled: boolean): void { this._loader.setLegacyAdditiveMode(enabled); }
+  setCatPawEasterEggEnabled(enabled: boolean): void { this._runner.setCatPawEasterEggEnabled(enabled); }
+  setBeadStyle(style: string): void { this._runner.setBeadStyle(style); }
   stepOnce(dtMs = 16.67): void { this._runner.tick(dtMs * this._timeScale, this._loader); }
 
-  emit(ev: VfxEmitEvent): boolean {
+  emit(ev: VfxEmitEvent, beadStyle?: string): boolean {
+    if (beadStyle) this._runner.setBeadStyle(beadStyle);
     const requested = this._requestedParticleCount(ev);
     const frameDtMs = this._fpsSmoothed > 0 ? 1000 / this._fpsSmoothed : 16.67;
     const gov = this._ensureGovernor();
@@ -134,7 +150,7 @@ export class BeadsVfxDirector extends Component {
     }
     const quadOk = this._runner.spawnEventQuad(
       ev, this._designW, this._designH, requested,
-      decision.emitScale, decision.useLiteRingShader, this._nextRand(), this._loader,
+      decision.emitScale, decision.useLiteRingShader, this._randBound, this._loader, this._reduceMotion,
     );
     const shortBurst = VFX_TIER_BUDGETS[gov.getMetrics(this._nowMs).tier].victoryBurstShort;
     const psOk = this._runner.spawnParticleBurst(
@@ -161,9 +177,14 @@ export class BeadsVfxDirector extends Component {
     h.activeParticles = Math.min(this._runner.activeParticles, VFX_TIER_BUDGETS[m.tier].maxActiveParticles);
     h.poolInUse = this._runner.countInUse();
     h.poolCapacity = this._runner.totalCapacity;
+    h.ribbonInUse = this._runner.getRibbonInUse();
+    h.ringInUse = this._runner.getRingInUse();
     h.tier = m.tier; h.baseTier = m.baseTier;
     h.themeId = this._themeId; h.prewarmMs = this._prewarmMs; h.prewarmed = this._prewarmed;
     h.downgradedThisLevel = m.downgradedThisLevel; h.rimFlowMuted = m.rimFlowMuted;
+    h.legacyAdditive = this._loader.legacyAdditiveMode;
+    h.catPawEnabled = this._runner.catPawEasterEggEnabled;
+    h.beadStyle = this._runner.beadStyle;
     return h;
   }
 
@@ -197,6 +218,12 @@ export class BeadsVfxDirector extends Component {
         nextRand: () => self._nextRand(),
         markFullscreenOverdraw: () => self._ensureGovernor().markFullscreenOverdraw(self._nowMs),
         spawnSlot: (spec) => self._runner.spawnPowerupSlot(spec, self._designW, self._designH, self._loader),
+        spawnRibbonArc: (sx, sy, ex, ey, lift, dur, col, segs, w, delay) =>
+          self._runner.spawnRibbonArc(sx, sy, ex, ey, lift, dur, col, segs, w, delay, self._designW, self._designH, self._loader),
+        spawnParticlePreset: (presetKey, x, y, colorHex, emitScale) => {
+          const shortBurst = VFX_TIER_BUDGETS[self._ensureGovernor().getMetrics(self._nowMs).tier].victoryBurstShort;
+          return self._runner.spawnParticlePreset(presetKey, x, y, colorHex, emitScale, self._designW, self._designH, shortBurst, self._loader);
+        },
       };
     }
     return this._powerupHost;

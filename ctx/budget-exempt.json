@@ -420,6 +420,12 @@
       "reason": "WXG-T-1326 交接包 tasks 正本（8646 tok，超 spec 8000 门 646）：Stage A–D 四阶段施工契约须同页互查（拍板口径/白名单/验收链沿 Stage B spec.md 同族先例），拆分即破坏 wxgame-handoff-exec 交接包单文件读契约；读取走 ctx 章节锚点局部读、从不整读",
       "note": "撤销条件 = Stage D 收口批把 Stage A/B 历史任务节外移归档顶回 ≤8000 即撤销。登记人 = Trae（WXG-T-1326 Stage D 计划批，2026-12-18）",
       "taskId": "WXG-T-1326"
+    },
+    {
+      "path": "games/beads/design/proposals/2026-12-28-vfx-workshop-classic-upgrade-design.md",
+      "reason": "午后工坊 VfxLab 黄金样板升级设计提案正本（9130 tok，超 spec 8000 门 1130）：8 格预乘图集方案、5 份 Premultiplied Alpha Shader 契约、丝带轨迹池与三拍节律参数须同页互查，拆分会割裂「美术母版↔Shader 契约↔工程落码参数」的对应链；已被 ctx 按章节锚点覆盖，读取走局部读、从不整读（沿同目录 bead-visual-style-spec / beads-studio-density-tiers 提案先例）",
+      "note": "撤销条件（⛔ 不得靠豁免放任无界膨胀）：后续若有 M4 窗口樱花等第二主题升级提案，另起新文件不追加本件；若本件定稿归档进正式 VFX 规格则撤销本豁免。登记人 = WXG-T-1460 提交批（2026-12-28）",
+      "taskId": "WXG-T-1460"
     }
   ]
 }

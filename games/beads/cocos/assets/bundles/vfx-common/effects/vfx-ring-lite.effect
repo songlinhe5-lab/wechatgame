@@ -1,6 +1,6 @@
 // Copyright (c) 2026 wechatgame. All rights reserved.
-// 0 纹理采样极速扩散环 Shader（T1/T0 档使用，Cocos Creator 3.8.8）。
-// 片段着色器严禁任何纹理采样调用，仅使用纯数学 length/smoothstep 绘制柔边光环。
+// 午后工坊预乘 0 纹理采样极速三阶扩散环 Shader（T1/T0 档使用，Cocos Creator 3.8.8）。
+// 片段着色器严禁任何纹理采样调用，纯数学绘制「外暖影 + 中主色 + 内亮丝」，浅底清晰高级。
 
 CCEffect %{
   techniques:
@@ -10,18 +10,19 @@ CCEffect %{
       blendState:
         targets:
         - blend: true
-          blendSrc: src_alpha
-          blendDst: one
-          blendSrcAlpha: src_alpha
-          blendDstAlpha: one
+          blendSrc: one
+          blendDst: one_minus_src_alpha
+          blendSrcAlpha: one
+          blendDstAlpha: one_minus_src_alpha
       depthStencilState:
         depthTest: false
         depthWrite: false
       rasterizerState:
         cullMode: none
       properties:
-        tintColor: { value: [1.0, 0.9, 0.7, 1.0], editor: { type: color } }
-        ringParams: { value: [0.35, 0.14, 0.08, 1.0] }
+        tintColor: { value: [1.0, 1.0, 1.0, 1.0], editor: { type: color } }
+        # x: progress (<0 启用顶点色 1-v_color.a), y: ringWidth, z: softness, w: legacyAdditive
+        ringParams: { value: [-1.0, 0.14, 0.06, 0.0] }
 }%
 
 CCProgram vs %{
@@ -52,7 +53,7 @@ CCProgram fs %{
 
   uniform Constant {
     vec4 tintColor;
-    vec4 ringParams; // x: progress [0..1], y: ringWidth, z: softness, w: intensity
+    vec4 ringParams;
   };
 
   vec4 frag () {
@@ -60,18 +61,31 @@ CCProgram fs %{
     float useVertexProgress = step(ringParams.x, -0.001);
     float progress = mix(clamp(ringParams.x, 0.0, 1.0), clamp(1.0 - v_color.a, 0.0, 1.0), useVertexProgress);
     float vertexAlpha = mix(v_color.a, 1.0, useVertexProgress);
-    float ringWidth = max(0.01, ringParams.y);
-    float softness = max(0.005, ringParams.z);
-    float intensity = ringParams.w;
+
+    float ringWidth = max(0.02, ringParams.y * (1.0 - 0.3 * progress));
+    float softness = max(0.008, ringParams.z);
 
     float radius = length(v_uv - vec2(0.5)) * 2.0;
-    float outer = 1.0 - smoothstep(progress - softness, progress + softness, radius);
-    float inner = smoothstep(progress - ringWidth - softness, progress - ringWidth + softness, radius);
+    float frontR = mix(0.16, 0.94, progress);
+    float outer = 1.0 - smoothstep(frontR - softness, frontR + softness, radius);
+    float inner = smoothstep(frontR - ringWidth - softness, frontR - ringWidth + softness, radius);
     float ring = outer * inner;
 
-    float fadeOut = 1.0 - smoothstep(0.6, 1.0, progress);
-    float alpha = ring * fadeOut * tintColor.a * vertexAlpha;
-    vec3 rgb = tintColor.rgb * v_color.rgb * intensity;
-    return vec4(rgb, alpha);
+    float coreFilament = (1.0 - smoothstep(frontR - softness * 0.6, frontR + softness * 0.4, radius))
+      * smoothstep(frontR - ringWidth * 0.34 - softness * 0.5, frontR - ringWidth * 0.34 + softness * 0.5, radius);
+
+    float fadeIn = smoothstep(0.0, 0.08, progress);
+    float fadeOut = 1.0 - smoothstep(0.55, 1.0, progress);
+    float cov = ring * fadeIn * fadeOut * tintColor.a * vertexAlpha;
+
+    vec3 baseRgb = tintColor.rgb * v_color.rgb;
+    vec3 rimRgb = mix(baseRgb * 0.78, mix(baseRgb, vec3(1.0, 0.98, 0.92), 0.72), coreFilament);
+
+    float em = mix(0.06, 0.38, coreFilament);
+    em = mix(em, 1.0, clamp(ringParams.w, 0.0, 1.0));
+
+    vec3 premulRgb = rimRgb * cov * (1.0 - em) + rimRgb * cov * em * 1.15;
+    float outAlpha = cov * (1.0 - em);
+    return vec4(premulRgb, outAlpha);
   }
 }%

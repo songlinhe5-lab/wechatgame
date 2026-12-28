@@ -1,6 +1,7 @@
 // Copyright (c) 2026 wechatgame. All rights reserved.
-// Additive 发光粒子 Shader（Cocos Creator 3.8.8）。
-// 显式声明 uniform sampler2D mainTexture，避免依赖未绑定的内置贴图槽位。
+// 午后工坊预乘混合 Uber 粒子 Shader（Cocos Creator 3.8.8）。
+// 1 Pass / 1 DrawCall 兼得浅底实色显形（AlphaBlend）与中心微核发光（Additive）。
+// 显式声明 uniform sampler2D mainTexture，严禁依赖内置精灵贴图宏；std140 全 vec4 对齐。
 
 CCEffect %{
   techniques:
@@ -10,18 +11,19 @@ CCEffect %{
       blendState:
         targets:
         - blend: true
-          blendSrc: src_alpha
-          blendDst: one
-          blendSrcAlpha: src_alpha
-          blendDstAlpha: one
+          blendSrc: one
+          blendDst: one_minus_src_alpha
+          blendSrcAlpha: one
+          blendDstAlpha: one_minus_src_alpha
       depthStencilState:
         depthTest: false
         depthWrite: false
       rasterizerState:
         cullMode: none
       properties:
-        tintColor: { value: [1.0, 0.92, 0.72, 1.0], editor: { type: color } }
-        glowParams: { value: [1.25, 0.35, 1.0, 0.0] }
+        tintColor: { value: [1.0, 1.0, 1.0, 1.0], editor: { type: color } }
+        # x: brightness, y: coreEmissive, z: edgeEmissive, w: legacyAdditive [0=预乘午后工坊, 1=旧纯Additive对照]
+        glowParams: { value: [1.08, 0.36, 0.04, 0.0] }
         mainTexture: { value: white }
 }%
 
@@ -53,18 +55,27 @@ CCProgram fs %{
 
   uniform Constant {
     vec4 tintColor;
-    vec4 glowParams; // x: brightness, y: coreBoost, z: alphaScale, w: reserved
+    vec4 glowParams;
   };
 
   uniform sampler2D mainTexture;
 
   vec4 frag () {
     vec4 tex = texture(mainTexture, v_uv);
-    float dist = length(v_uv - vec2(0.5)) * 2.0;
-    float core = smoothstep(1.0, 0.0, dist);
-    float boost = 1.0 + glowParams.y * core * core;
-    vec3 rgb = tex.rgb * tintColor.rgb * v_color.rgb * glowParams.x * boost;
-    float alpha = tex.a * tintColor.a * v_color.a * glowParams.z;
-    return vec4(rgb, alpha);
+    float cov = tex.a * tintColor.a * v_color.a;
+    vec3 baseRgb = tex.rgb * tintColor.rgb * v_color.rgb;
+
+    // 亮部自动给轻量阳光自发光，暗折面与边缘走 AlphaBlend 实色承色（浅底绝不发白）
+    float lum = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
+    float hiMask = smoothstep(0.68, 0.98, lum);
+    float em = mix(glowParams.z, glowParams.y, hiMask);
+    em = mix(clamp(em, 0.0, 1.0), 1.0, clamp(glowParams.w, 0.0, 1.0));
+
+    vec3 albedoRgb = baseRgb * glowParams.x;
+    vec3 glowRgb = baseRgb * (glowParams.x * 1.18 + 0.18 * hiMask);
+
+    vec3 premulRgb = albedoRgb * cov * (1.0 - em) + glowRgb * cov * em;
+    float outAlpha = cov * (1.0 - em);
+    return vec4(premulRgb, outAlpha);
   }
 }%

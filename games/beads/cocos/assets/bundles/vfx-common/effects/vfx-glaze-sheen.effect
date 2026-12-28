@@ -1,0 +1,108 @@
+// Copyright (c) 2026 wechatgame. All rights reserved.
+// 午后工坊预乘陶瓷/烤釉斜向镜面扫光 Shader（单 Quad 1 DrawCall，Cocos Creator 3.8.8）。
+// 服务：单色齐备 / 熨贴片热压 / 满盘烫熨终章 / 通关装裱成品亮釉。
+// 支持 sheenParams.x < 0 时经顶点色 1 - v_color.a 编码单实例扫过进度。
+
+CCEffect %{
+  techniques:
+  - passes:
+    - vert: vs:vert
+      frag: fs:frag
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: one
+          blendDst: one_minus_src_alpha
+          blendSrcAlpha: one
+          blendDstAlpha: one_minus_src_alpha
+      depthStencilState:
+        depthTest: false
+        depthWrite: false
+      rasterizerState:
+        cullMode: none
+      properties:
+        tintColor: { value: [1.0, 1.0, 1.0, 1.0], editor: { type: color } }
+        # x: progress (<0 用 1-v_color.a), y: bandWidth, z: angleSlope, w: legacyAdditive
+        sheenParams: { value: [-1.0, 0.24, 0.72, 0.0] }
+        # x: coreEmissive, y: grainStrength, z: softEdgePad, w: peakOpacity
+        styleParams: { value: [0.58, 0.22, 0.06, 0.82] }
+        noiseTexture: { value: white }
+}%
+
+CCProgram vs %{
+  precision highp float;
+
+  #include <builtin/uniforms/cc-global>
+
+  in vec3 a_position;
+  in vec2 a_texCoord;
+  in vec4 a_color;
+
+  out vec4 v_color;
+  out vec2 v_uv;
+
+  vec4 vert () {
+    vec4 pos = cc_matViewProj * vec4(a_position, 1.0);
+    v_color = a_color;
+    v_uv = a_texCoord;
+    return pos;
+  }
+}%
+
+CCProgram fs %{
+  precision highp float;
+
+  in vec4 v_color;
+  in vec2 v_uv;
+
+  uniform Constant {
+    vec4 tintColor;
+    vec4 sheenParams;
+    vec4 styleParams;
+  };
+
+  uniform sampler2D noiseTexture;
+
+  vec4 frag () {
+    float useVertexProgress = step(sheenParams.x, -0.001);
+    float progress = mix(clamp(sheenParams.x, 0.0, 1.0), clamp(1.0 - v_color.a, 0.0, 1.0), useVertexProgress);
+    float vertexAlpha = mix(v_color.a, 1.0, useVertexProgress);
+
+    float bandW = max(0.05, sheenParams.y);
+    float slope = sheenParams.z;
+    // 沿对角投影 u = x + y * slope ∈ [0, 1 + slope]
+    float diag = v_uv.x + v_uv.y * slope;
+    float span = 1.0 + slope;
+    float center = mix(-bandW * 1.1, span + bandW * 1.1, progress);
+    float d = abs(diag - center);
+
+    // 宽柔暖琥珀底带 + 极窄锐利奶油镜面主锋 + 偏移副亮线
+    float broad = 1.0 - smoothstep(0.0, bandW * 1.15, d);
+    float razor = 1.0 - smoothstep(0.0, bandW * 0.24, d);
+    float subRidge = 1.0 - smoothstep(0.0, bandW * 0.14, abs(diag - (center - bandW * 0.42)));
+
+    // 边缘微羽化防切出硬直框边界
+    float pad = max(0.01, styleParams.z);
+    float boxFade = smoothstep(0.0, pad, v_uv.x) * smoothstep(0.0, pad, 1.0 - v_uv.x)
+      * smoothstep(0.0, pad, v_uv.y) * smoothstep(0.0, pad, 1.0 - v_uv.y);
+
+    vec3 noiseRgb = texture(noiseTexture, v_uv * 2.4 + vec2(progress * 0.25, -progress * 0.15)).rgb;
+    float shimmer = 1.0 - styleParams.y * (1.0 - noiseRgb.b) * 0.4;
+
+    float env = sin(3.14159265 * progress);
+    float cov = (broad * 0.36 + razor * 0.72 + subRidge * 0.38) * boxFade * shimmer * env * styleParams.w * tintColor.a * vertexAlpha;
+    cov = clamp(cov, 0.0, 1.0);
+
+    vec3 baseTint = tintColor.rgb * v_color.rgb;
+    vec3 warmTone = baseTint * 0.88;
+    vec3 specTone = mix(baseTint, vec3(1.0, 0.985, 0.93), 0.84);
+    vec3 rgb = mix(warmTone, specTone, clamp(razor * 0.85 + subRidge * 0.5, 0.0, 1.0));
+
+    float em = mix(0.12, clamp(styleParams.x, 0.0, 0.92), clamp(razor * 0.9 + subRidge * 0.5, 0.0, 1.0));
+    em = mix(em, 1.0, clamp(sheenParams.w, 0.0, 1.0));
+
+    vec3 premulRgb = rgb * cov * (1.0 - em) + specTone * cov * em * 1.2;
+    float outAlpha = cov * (1.0 - em);
+    return vec4(premulRgb, outAlpha);
+  }
+}%

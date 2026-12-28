@@ -454,17 +454,17 @@
     },
     {
       "path": "ctx/BUDGET.md",
-      "tokens": 4595,
-      "lines": 149,
-      "sha256": "92412f298520384448984484a726e833fb601f0937da3e55805a05889bce1ab8",
+      "tokens": 4643,
+      "lines": 150,
+      "sha256": "a17c249df98e071e1625b1f6af7c06ffba542489f022f37061d3d64d7d4e7558",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§上下文预算报表（ctx/BUDGET.md）",
           "level": 1,
           "startLine": 1,
-          "endLine": 150,
-          "tokens": 4582,
+          "endLine": 151,
+          "tokens": 4630,
           "summary": "生成：2026-12-28 · 由 tools/scripts/build-context-index.mjs 自动生成",
           "keywords": [
             "ctx",
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 713666 18468 normal",
+          "summary": "1 production/TASKS-DETAIL.md 714348 18486 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -508,8 +508,8 @@
           "anchor": "§3 超限清单（超过所属类别上限）",
           "level": 2,
           "startLine": 46,
-          "endLine": 124,
-          "tokens": 3089,
+          "endLine": 125,
+          "tokens": 3137,
           "summary": "上限按文档类别分档（WXG-T-377）：spec 8000（判据/规格/提案/ADR/GDD/UX/skill，未放松",
           "keywords": [
             "WXG",
@@ -523,8 +523,8 @@
         {
           "anchor": "§4 真实最常用章节与分布加权节省率（估算）",
           "level": 2,
-          "startLine": 125,
-          "endLine": 150,
+          "startLine": 126,
+          "endLine": 151,
           "tokens": 612,
           "summary": "数据源：ctx/usage-distribution.json（真实读事件账本），样本 457 次读取 / 20 会话；",
           "keywords": [
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "186acfb67acccf9d8098f830dbd974f17c61ff7bf61c7eefa8f5ef808cb9299b",
+      "sha256": "f6b2167b7915cd7505f29802a748a21be840cc0230a01da027161b02932e6c8e",
       "tier": "normal",
       "sections": [
         {
@@ -849,12 +849,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 730 行 / 228193 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 731 行 / 228497 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+731 · §待排（backlog，无号，立项时领取…=701+31",
+          "summary": "§WXG 任务台账（SSOT）=1+732 · §待排（backlog，无号，立项时领取…=702+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 18468 行 / 713666 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 18486 行 / 714348 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18469 · §WXG-T-1448=18278+18 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18487 · §WXG-T-1449=18296+16 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -38957,6 +38957,349 @@
             "完备体验",
             "待一期上线验",
             "证后启动"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/proposals/2026-12-28-vfx-workshop-classic-upgrade-design.md",
+      "tokens": 9130,
+      "lines": 248,
+      "sha256": "8655044fed67330b687035d3cac91b94deecbc8d53b869a665701b8d80eff241",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§《千面拼豆》默认基准光效升级方案：午后工坊（`vfx-classic` v2 · VfxLab 黄金样板）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 249,
+          "tokens": 9095,
+          "summary": "文档定位：《千面拼豆》GPU 光效系统品质跃升专项设计方案（承接 2026-12-27-vfx-gpu-architec",
+          "keywords": [
+            "vfx-classic",
+            "vfx",
+            "classic",
+            "VfxLab",
+            "GPU",
+            "gpu"
+          ]
+        },
+        {
+          "anchor": "§1 现状诊断与升级北极星",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 37,
+          "tokens": 883,
+          "summary": "",
+          "keywords": [
+            "现状诊断与升",
+            "级北极星"
+          ]
+        },
+        {
+          "anchor": "§1.1 为什么现有特效整体显得“低级”？（实证复盘）",
+          "level": 3,
+          "startLine": 17,
+          "endLine": 28,
+          "tokens": 582,
+          "summary": "基于对现网 2D 矢量轨、1d4d3bc00 新落地 vfx-classic/atlas_256.png、4 个公共 .",
+          "keywords": [
+            "d4d3bc00",
+            "vfx",
+            "classic",
+            "atlas_256",
+            "png",
+            "为什么现有特"
+          ]
+        },
+        {
+          "anchor": "§1.2 升级北极星（基准风格锁定：方案 A · 午后工坊）",
+          "level": 3,
+          "startLine": 29,
+          "endLine": 37,
+          "tokens": 254,
+          "summary": "一句话视觉定位：在午后三点穿窗斜阳的暖木工坊里，每一次拈豆、落位、手作工具施展与满盘烫熨，都伴随清晰的暖琥珀微光、双面折",
+          "keywords": [
+            "升级北极星",
+            "基准风格锁定",
+            "方案",
+            "午后工坊"
+          ]
+        },
+        {
+          "anchor": "§2 光学与 Shader 架构升级（破解浅底发白的核心工程）",
+          "level": 2,
+          "startLine": 38,
+          "endLine": 94,
+          "tokens": 1381,
+          "summary": "",
+          "keywords": [
+            "Shader",
+            "光学与",
+            "架构升级",
+            "破解浅底发白",
+            "的核心工程"
+          ]
+        },
+        {
+          "anchor": "§2.1 核心光学公式：预乘混合 Uber Blending（1 Pass / 1 DrawCall 兼得实色与发光）",
+          "level": 3,
+          "startLine": 40,
+          "endLine": 72,
+          "tokens": 517,
+          "summary": "所有新旧公共光效 Shader 统一废弃纯 Additive（src_alpha + one），切换为仓内已在 tint",
+          "keywords": [
+            "Uber",
+            "Blending",
+            "Pass",
+            "DrawCall",
+            "Shader",
+            "Additive"
+          ]
+        },
+        {
+          "anchor": "§2.2 公共噪声图升级：`noise_workshop_128.png`（128×128 RGB，≤ 16 KB）",
+          "level": 3,
+          "startLine": 73,
+          "endLine": 82,
+          "tokens": 209,
+          "summary": "将现行单通道粗块 noise_perlin_128.png 升级为 RGB 三通道无缝物理肌理噪声包（仍为 128×12",
+          "keywords": [
+            "noise_workshop_128.png",
+            "noise_workshop_128",
+            "png",
+            "RGB",
+            "noise_perlin_128",
+            "公共噪声图升"
+          ]
+        },
+        {
+          "anchor": "§2.3 五个公共 Shader 矩阵（覆盖全部工坊表现与 T0~T3 降级）",
+          "level": 3,
+          "startLine": 83,
+          "endLine": 94,
+          "tokens": 575,
+          "summary": "vfx-particle-uber.effect<br/>（升级取代 vfx-particle-add） 预乘混合<br",
+          "keywords": [
+            "Shader",
+            "vfx",
+            "particle",
+            "uber",
+            "effect",
+            "add"
+          ]
+        },
+        {
+          "anchor": "§3 美术资产管线升级：`512×256` 精绘 8 格合图 + 浅底可读性门禁",
+          "level": 2,
+          "startLine": 95,
+          "endLine": 136,
+          "tokens": 1785,
+          "summary": "",
+          "keywords": [
+            "512×256",
+            "美术资产管线",
+            "升级",
+            "精绘",
+            "格合图",
+            "浅底可读性门"
+          ]
+        },
+        {
+          "anchor": "§3.1 为什么从 `256×256`（4 格）升至 `512×256`（8 格）且放弃纯数学硬画？",
+          "level": 3,
+          "startLine": 97,
+          "endLine": 102,
+          "tokens": 275,
+          "summary": "4 格不够用：工坊主题同时需要 暖光核、双面金箔、木花碎屑、锐利星闪、水彩蒸汽、麦穗刷痕丝带、青瓷冰晶、双面宽纸带 8 ",
+          "keywords": [
+            "256×256",
+            "512×256",
+            "为什么从",
+            "升至",
+            "且放弃纯数学",
+            "硬画"
+          ]
+        },
+        {
+          "anchor": "§3.2 `atlas_classic_512x256.png` 8 格美术规格（每格 `128×128`，4px 透明内边距防串色）",
+          "level": 3,
+          "startLine": 103,
+          "endLine": 119,
+          "tokens": 907,
+          "summary": "铁律（浅底高对比原则）：除高光星核外，所有实体粒型必须自带「暖白受光面 + 深焦糖/古铜暗面或柔影」的双明度立体结构，严",
+          "keywords": [
+            "atlas_classic_512x256.png",
+            "128×128",
+            "atlas_classic_512x256",
+            "png",
+            "格美术规格",
+            "每格"
+          ]
+        },
+        {
+          "anchor": "§3.3 精绘资产制作与离线烘焙工艺（替代纯数学脚本）",
+          "level": 3,
+          "startLine": 120,
+          "endLine": 136,
+          "tokens": 518,
+          "summary": "严格沿用 games/beads/design/ai-workflows/model-matrix.md 已验证通道，分",
+          "keywords": [
+            "games",
+            "beads",
+            "design",
+            "workflows",
+            "model",
+            "matrix"
+          ]
+        },
+        {
+          "anchor": "§4 动效导演升级：三拍编排、丝带拖尾与全事件逐拍设计",
+          "level": 2,
+          "startLine": 137,
+          "endLine": 185,
+          "tokens": 2553,
+          "summary": "",
+          "keywords": [
+            "动效导演升级",
+            "三拍编排",
+            "丝带拖尾与全",
+            "事件逐拍设计"
+          ]
+        },
+        {
+          "anchor": "§4.1 导演框架 3 项最小增量增强（兼容现有 `VfxPoolRunner` + `WXG-T-1458`）",
+          "level": 3,
+          "startLine": 139,
+          "endLine": 148,
+          "tokens": 368,
+          "summary": "1. 时间轴三拍编排（Cue Sequence）：",
+          "keywords": [
+            "VfxPoolRunner",
+            "WXG-T-1458",
+            "WXG",
+            "Cue",
+            "Sequence",
+            "导演框架"
+          ]
+        },
+        {
+          "anchor": "§4.2 全 8 类事件 + 4 件手作道具「午后工坊」逐拍演出详表",
+          "level": 3,
+          "startLine": 149,
+          "endLine": 185,
+          "tokens": 2132,
+          "summary": "所有粒子数均为 T3 满档上限，T2/T1/T0 由现有 VfxQualityGovernor 按比例自动缩减；全流程严",
+          "keywords": [
+            "VfxQualityGovernor",
+            "类事件",
+            "件手作道具",
+            "午后工坊",
+            "逐拍演出详表"
+          ]
+        },
+        {
+          "anchor": "§5 `VfxLab.scene` 黄金样板调试工坊升级方案（第一步执行落点）",
+          "level": 2,
+          "startLine": 186,
+          "endLine": 199,
+          "tokens": 474,
+          "summary": "为了让你在投入全量主题和 M3 接线前，在 Cocos 预览里 100% 直观判断品质是否达标，先把 VfxLabCon",
+          "keywords": [
+            "VfxLab.scene",
+            "VfxLab",
+            "scene",
+            "Cocos",
+            "VfxLabCon",
+            "黄金样板调试"
+          ]
+        },
+        {
+          "anchor": "§6 性能、包体、四档降级与架构衔接",
+          "level": 2,
+          "startLine": 200,
+          "endLine": 241,
+          "tokens": 1239,
+          "summary": "",
+          "keywords": [
+            "性能",
+            "包体",
+            "四档降级与架",
+            "构衔接"
+          ]
+        },
+        {
+          "anchor": "§6.1 性能与包体硬指标（严守微信小游戏红线）",
+          "level": 3,
+          "startLine": 202,
+          "endLine": 212,
+          "tokens": 290,
+          "summary": "特效层 DrawCall ≤ 4（理想 1~3） 2~3 DC（1 预乘粒子合图池 + 1 预乘极坐标/流光/釉光 Qu",
+          "keywords": [
+            "DrawCall",
+            "性能与包体硬",
+            "指标",
+            "严守微信小游",
+            "戏红线"
+          ]
+        },
+        {
+          "anchor": "§6.2 四档（T3~T0）优雅降级对照（确保低端机“精简但不丑”）",
+          "level": 3,
+          "startLine": 213,
+          "endLine": 221,
+          "tokens": 259,
+          "summary": "T3 极致 160 / 100% 全开：particle-uber + ring-polar + rim-flow + ",
+          "keywords": [
+            "particle",
+            "uber",
+            "ring",
+            "polar",
+            "rim",
+            "flow"
+          ]
+        },
+        {
+          "anchor": "§6.3 与既有任务链的衔接与分阶段落地顺序",
+          "level": 3,
+          "startLine": 222,
+          "endLine": 232,
+          "tokens": 395,
+          "summary": "1. 阶段 1 · VfxLab 黄金样板立项与验收（当前唯一重心，零侵入现网玩法）：",
+          "keywords": [
+            "VfxLab",
+            "与既有任务链",
+            "的衔接与分阶",
+            "段落地顺序"
+          ]
+        },
+        {
+          "anchor": "§6.4 VfxLab 黄金样板验收清单（Gate）",
+          "level": 3,
+          "startLine": 233,
+          "endLine": 241,
+          "tokens": 213,
+          "summary": "[ ] 浅底显色门：在 #F1E8D8 暖米棉纸底色下，落豆、4 道具、单色齐备、烫熨、通关全流程无一处发白糊团，色彩层",
+          "keywords": [
+            "VfxLab",
+            "Gate",
+            "F1E8D8",
+            "黄金样板验收",
+            "清单"
+          ]
+        },
+        {
+          "anchor": "§7 已拍板决策记录（2026-12-28 用户确认）",
+          "level": 2,
+          "startLine": 242,
+          "endLine": 249,
+          "tokens": 248,
+          "summary": "D1 合图规格与预算 ✅ 同意升级 512×256（8 格） atlas_classic_512x256.png（4×2",
+          "keywords": [
+            "atlas_classic_512x256",
+            "png",
+            "已拍板决策记",
+            "用户确认"
           ]
         }
       ]
@@ -85389,17 +85732,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 713666,
-      "lines": 18468,
-      "sha256": "36b65aa74ad6a37c88c6a5e60707a427d62ae68e345097347a9b4fccf285bfdf",
+      "tokens": 714348,
+      "lines": 18486,
+      "sha256": "ad8a177b72577eb7701286375595d60f700eedaa97b7b1e43182357a74690f17",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18469,
-          "tokens": 713649,
+          "endLine": 18487,
+          "tokens": 714331,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -108261,22 +108604,36 @@
             "vfx",
             "gpu"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1460",
+          "level": 2,
+          "startLine": 18470,
+          "endLine": 18487,
+          "tokens": 679,
+          "summary": "状态：🔄 待人工验收 [R]（2026-12-28 · 午后工坊 VfxLab 黄金样板升级 · beads-vfx-",
+          "keywords": [
+            "WXG",
+            "VfxLab",
+            "beads",
+            "vfx"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 228193,
-      "lines": 730,
-      "sha256": "748341df475b96b820256f4ddd569da2d7c4776eed115e7ba6dcf608ddfcf94d",
+      "tokens": 228497,
+      "lines": 731,
+      "sha256": "cb6a7fc28456377986a2b2d18bc0e8c42a2ea054a0cb5b8454342a92774a2605",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 731,
-          "tokens": 228184,
+          "endLine": 732,
+          "tokens": 228488,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -108289,8 +108646,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 701,
-          "endLine": 731,
+          "startLine": 702,
+          "endLine": 732,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -199142,6 +199499,676 @@
             "wxgame",
             "handoff",
             "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-workshop-classic-lab/checklist.md",
+      "tokens": 1902,
+      "lines": 48,
+      "sha256": "05ef9be63fa72bea84baf62561010e5d9641477e1bb02d4244a91d41f0220a85",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: 《千面拼豆》午后工坊 VfxLab 黄金样板升级 (`beads-vfx-workshop-classic-lab`)",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 49,
+          "tokens": 1872,
+          "summary": "Task ID: WXG-T-1460",
+          "keywords": [
+            "beads-vfx-workshop-classic-lab",
+            "Checklist",
+            "VfxLab",
+            "beads",
+            "vfx",
+            "workshop"
+          ]
+        },
+        {
+          "anchor": "§1 规格范围与白名单防越界审查（含 K-045）",
+          "level": 2,
+          "startLine": 8,
+          "endLine": 14,
+          "tokens": 325,
+          "summary": "[x] 核心业务变更严格落在 spec.md §4 范围内，未修改 M3 目录（beads-vfx-gpu-m3-ful",
+          "keywords": [
+            "§4",
+            "spec",
+            "beads",
+            "vfx",
+            "gpu",
+            "ful"
+          ]
+        },
+        {
+          "anchor": "§2 核心架构、红线与零分配审查（L1–L5）",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 21,
+          "tokens": 266,
+          "summary": "[x] L1：未手工创建或篡改任何 .scene、.prefab、.meta 文件；新贴图 .meta 留待 Cocos",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "Cocos",
+            "核心架构",
+            "红线与零分配"
+          ]
+        },
+        {
+          "anchor": "§3 资源包体、烘焙质量与 D1–D3 决策落地",
+          "level": 2,
+          "startLine": 22,
+          "endLine": 30,
+          "tokens": 334,
+          "summary": "[x] D1（8 格合图与预算）：",
+          "keywords": [
+            "资源包体",
+            "烘焙质量与",
+            "决策落地"
+          ]
+        },
+        {
+          "anchor": "§4 契约、性能降级与自动化测试审查",
+          "level": 2,
+          "startLine": 31,
+          "endLine": 41,
+          "tokens": 457,
+          "summary": "[x] 24 槽贝塞尔丝带池：VFX_RIBBON_POOL_CAP = 24 预分配、复用 ribbonBrush 与",
+          "keywords": [
+            "VFX_RIBBON_POOL_CAP",
+            "ribbonBrush",
+            "契约",
+            "性能降级与自",
+            "动化测试审查"
+          ]
+        },
+        {
+          "anchor": "§5 `[R]` Cocos Creator 编辑器与 VfxLab 实机视觉门禁",
+          "level": 2,
+          "startLine": 42,
+          "endLine": 49,
+          "tokens": 367,
+          "summary": "[x] [R] .meta 签发核查：Cocos Creator 3.8.8 已自动签发 atlas_classic_5",
+          "keywords": [
+            "[R]",
+            "Cocos",
+            "Creator",
+            "VfxLab",
+            "meta",
+            "atlas_classic_5"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-workshop-classic-lab/spec.md",
+      "tokens": 6693,
+      "lines": 232,
+      "sha256": "90f6fdc8c7b7aa4204df83e3a5218fbe5f14a7de03cc1f92cd9a028b6fad16da",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Spec: 《千面拼豆》午后工坊 VfxLab 黄金样板升级 (`beads-vfx-workshop-classic-lab`)",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 233,
+          "tokens": 6664,
+          "summary": "Feature: beads-vfx-workshop-classic-lab",
+          "keywords": [
+            "beads-vfx-workshop-classic-lab",
+            "Spec",
+            "VfxLab",
+            "beads",
+            "vfx",
+            "workshop"
+          ]
+        },
+        {
+          "anchor": "§上下文读取预算声明",
+          "level": 2,
+          "startLine": 14,
+          "endLine": 25,
+          "tokens": 198,
+          "summary": "执行端仅需读取以下核心文件即可完成全部开发与自测，禁止泛读无关玩法模块或 M3 目录：",
+          "keywords": [
+            "上下文读取预",
+            "算声明"
+          ]
+        },
+        {
+          "anchor": "§1 Why & 现网基线盘点",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 57,
+          "tokens": 1328,
+          "summary": "",
+          "keywords": [
+            "Why",
+            "现网基线盘点"
+          ]
+        },
+        {
+          "anchor": "§1.1 问题背景与已锁定决策（D1–D3）",
+          "level": 3,
+          "startLine": 28,
+          "endLine": 35,
+          "tokens": 378,
+          "summary": "M2 基线（1d4d3bc00）中的 vfx-classic/atlas_256.png 是纯数学绘制的极淡黄点/六边形",
+          "keywords": [
+            "d4d3bc00",
+            "vfx",
+            "classic",
+            "atlas_256",
+            "png",
+            "问题背景与已"
+          ]
+        },
+        {
+          "anchor": "§1.2 工作树基线盘点（严禁重复造轮子）",
+          "level": 3,
+          "startLine": 36,
+          "endLine": 49,
+          "tokens": 548,
+          "summary": "截至本 Spec 编写时，以下前置基建已在当前工作树就位，执行端只需核验并直接复用，不得重写或回退：",
+          "keywords": [
+            "Spec",
+            "工作树基线盘",
+            "严禁重复造轮"
+          ]
+        },
+        {
+          "anchor": "§1.3 本 Spec 要闭环的核心缺口",
+          "level": 3,
+          "startLine": 50,
+          "endLine": 57,
+          "tokens": 355,
+          "summary": "1. Step 1A（美术烘焙与主题清单）：产出 3 张 AI 精绘源图并经 bake-vfx-atlas.py 烘焙落",
+          "keywords": [
+            "Spec",
+            "Step",
+            "bake",
+            "vfx",
+            "atlas",
+            "要闭环的核心"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 58,
+          "endLine": 118,
+          "tokens": 2400,
+          "summary": "",
+          "keywords": [
+            "What",
+            "Changes"
+          ]
+        },
+        {
+          "anchor": "§Track 1：AI 精绘源图、离线烘焙与 `vfx-classic` 清单更新（Step 1A）",
+          "level": 3,
+          "startLine": 60,
+          "endLine": 71,
+          "tokens": 416,
+          "summary": "1. 在 games/beads/design/art/vfx-src/classic/ 产出 3 张高分辨率手绘源图：",
+          "keywords": [
+            "vfx-classic",
+            "Track",
+            "vfx",
+            "classic",
+            "Step",
+            "games"
+          ]
+        },
+        {
+          "anchor": "§Track 2：8 格粒子池、24 槽贝塞尔丝带池与三拍器物化编排（Step 1B）",
+          "level": 3,
+          "startLine": 72,
+          "endLine": 97,
+          "tokens": 1071,
+          "summary": "1. games/beads/cocos/assets/scripts/vfx/vfx-pool-runner.ts：",
+          "keywords": [
+            "Track",
+            "Step",
+            "games",
+            "beads",
+            "cocos",
+            "assets"
+          ]
+        },
+        {
+          "anchor": "§Track 3：VfxLab v2 黄金样板验收台（Step 1C）",
+          "level": 3,
+          "startLine": 98,
+          "endLine": 109,
+          "tokens": 520,
+          "summary": "升级 games/beads/cocos/assets/scripts/vfx/vfx-lab-controller.t",
+          "keywords": [
+            "Track",
+            "VfxLab",
+            "Step",
+            "games",
+            "beads",
+            "cocos"
+          ]
+        },
+        {
+          "anchor": "§Track 4：自动化契约单测与静态红线门禁（Step 1D）",
+          "level": 3,
+          "startLine": 110,
+          "endLine": 118,
+          "tokens": 300,
+          "summary": "新增 games/beads/tests/vfx-workshop-classic-lab.test.ts（单文件 ≤ ",
+          "keywords": [
+            "Track",
+            "Step",
+            "games",
+            "beads",
+            "tests",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 119,
+          "endLine": 171,
+          "tokens": 854,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 `vfx-classic/theme-manifest.json` 契约",
+          "level": 3,
+          "startLine": 121,
+          "endLine": 143,
+          "tokens": 140,
+          "summary": "",
+          "keywords": [
+            "vfx-classic/theme-manifest.json",
+            "vfx",
+            "classic",
+            "theme",
+            "manifest",
+            "json"
+          ]
+        },
+        {
+          "anchor": "§3.2 `BeadsVfxDirector` 新增公开方法契约",
+          "level": 3,
+          "startLine": 144,
+          "endLine": 154,
+          "tokens": 149,
+          "summary": "",
+          "keywords": [
+            "BeadsVfxDirector",
+            "新增公开方法",
+            "契约"
+          ]
+        },
+        {
+          "anchor": "§3.3 `VfxPoolRunner` 池容与预算契约",
+          "level": 3,
+          "startLine": 155,
+          "endLine": 163,
+          "tokens": 336,
+          "summary": "粒子池（ParticlePool） 维持现有预算（T3 满载、T2 75%、T1 50%、T0 0） 复用 matPar",
+          "keywords": [
+            "VfxPoolRunner",
+            "ParticlePool",
+            "matPar",
+            "池容与预算契"
+          ]
+        },
+        {
+          "anchor": "§3.4 画质降级与无障碍规则",
+          "level": 3,
+          "startLine": 164,
+          "endLine": 171,
+          "tokens": 177,
+          "summary": "T3（高端）：全量 8 格粒子 + 24 槽丝带 + 极坐标溶解环 + 釉面扫光 + 猫爪微彩蛋。",
+          "keywords": [
+            "画质降级与无",
+            "障碍规则"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单 (Hard Whitelist)",
+          "level": 2,
+          "startLine": 172,
+          "endLine": 197,
+          "tokens": 464,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增的文件",
+          "level": 3,
+          "startLine": 174,
+          "endLine": 182,
+          "tokens": 107,
+          "summary": "games/beads/design/art/vfx-src/classic/luminous_2x2.png",
+          "keywords": [
+            "games",
+            "beads",
+            "design",
+            "art",
+            "vfx",
+            "src"
+          ]
+        },
+        {
+          "anchor": "§允许修改的文件",
+          "level": 3,
+          "startLine": 183,
+          "endLine": 190,
+          "tokens": 107,
+          "summary": "games/beads/cocos/assets/bundles/vfx-classic/atlas_256.png（由",
+          "keywords": [
+            "games",
+            "beads",
+            "cocos",
+            "assets",
+            "bundles",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰（硬红线）",
+          "level": 3,
+          "startLine": 191,
+          "endLine": 197,
+          "tokens": 221,
+          "summary": "L1（资产红线）：禁止手写或修改任何 .scene、.prefab、.meta 文件（新生成的 atlas_classi",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "atlas_classi",
+            "明确禁止触碰",
+            "硬红线"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope",
+          "level": 2,
+          "startLine": 198,
+          "endLine": 206,
+          "tokens": 193,
+          "summary": "1. 不做 vfx-window-sakura 主题美术重绘：本 Spec 仅打造 vfx-classic 黄金样板，樱",
+          "keywords": [
+            "Out",
+            "Scope",
+            "vfx",
+            "window",
+            "sakura",
+            "Spec"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景 (WHEN / THEN)",
+          "level": 2,
+          "startLine": 207,
+          "endLine": 233,
+          "tokens": 919,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§场景 1：浅底对比度与包体硬预算（Step 1A）",
+          "level": 3,
+          "startLine": 209,
+          "endLine": 212,
+          "tokens": 138,
+          "summary": "WHEN 使用 3 张 AI 源图执行 python3 tools/scripts/bake-vfx-atlas.py ",
+          "keywords": [
+            "Step",
+            "WHEN",
+            "python3",
+            "tools",
+            "scripts",
+            "bake"
+          ]
+        },
+        {
+          "anchor": "§场景 2：固定尺寸极坐标扩散环与 24 槽丝带池（Step 1B）",
+          "level": 3,
+          "startLine": 213,
+          "endLine": 216,
+          "tokens": 130,
+          "summary": "WHEN 在 VfxLab 中以 0.25x 慢放连续触发 扫豆刷 与 定格沙漏；",
+          "keywords": [
+            "Step",
+            "WHEN",
+            "VfxLab",
+            "场景",
+            "固定尺寸极坐",
+            "标扩散环与"
+          ]
+        },
+        {
+          "anchor": "§场景 3：A/B 实时对照（Step 1C）",
+          "level": 3,
+          "startLine": 217,
+          "endLine": 220,
+          "tokens": 149,
+          "summary": "WHEN 在 VfxLab 默认 #F1E8D8 暖米棉纸底色下点击「旧版 Additive ⇄ 新版午后工坊」切换按钮",
+          "keywords": [
+            "Step",
+            "WHEN",
+            "VfxLab",
+            "F1E8D8",
+            "Additive",
+            "场景"
+          ]
+        },
+        {
+          "anchor": "§场景 4：D2 装裱仪式高潮与 D3 三花店猫微彩蛋开关（Step 1B + 1C）",
+          "level": 3,
+          "startLine": 221,
+          "endLine": 225,
+          "tokens": 144,
+          "summary": "WHEN 触发 剧本 C · 装裱高潮 或 victory-finale：",
+          "keywords": [
+            "Step",
+            "WHEN",
+            "victory",
+            "finale",
+            "场景",
+            "装裱仪式高潮"
+          ]
+        },
+        {
+          "anchor": "§场景 5：珠面材质联动（Step 1B + 1C）",
+          "level": 3,
+          "startLine": 226,
+          "endLine": 229,
+          "tokens": 88,
+          "summary": "WHEN 在 VfxLab 中分别切换 facet-4、jelly、pearl、celadon-crackle 并点击画",
+          "keywords": [
+            "Step",
+            "WHEN",
+            "VfxLab",
+            "facet",
+            "jelly",
+            "pearl"
+          ]
+        },
+        {
+          "anchor": "§场景 6：高频连点稳帧、降级与 4 格向后兼容（边界与红线）",
+          "level": 3,
+          "startLine": 230,
+          "endLine": 233,
+          "tokens": 142,
+          "summary": "WHEN 在 VfxLab 中以 12 次/秒高频连点触发落豆与连击，随后依次切换画质 T3 → T2 → T1 → T",
+          "keywords": [
+            "WHEN",
+            "VfxLab",
+            "场景",
+            "高频连点稳帧",
+            "降级与",
+            "格向后兼容"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-workshop-classic-lab/tasks.md",
+      "tokens": 2222,
+      "lines": 103,
+      "sha256": "43dd35d8b495fffbeeb6727b9ed198f6a98670e0539b1574e8b0cf99a5bbae4a",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: 《千面拼豆》午后工坊 VfxLab 黄金样板升级 (`beads-vfx-workshop-classic-lab`)",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 104,
+          "tokens": 2193,
+          "summary": "Task ID: WXG-T-1460",
+          "keywords": [
+            "beads-vfx-workshop-classic-lab",
+            "Tasks",
+            "VfxLab",
+            "beads",
+            "vfx",
+            "workshop"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到执行端首条消息）",
+          "level": 2,
+          "startLine": 7,
+          "endLine": 17,
+          "tokens": 199,
+          "summary": "请先阅读 my-skills/wxgame-handoff-exec/SKILL.md，然后按顺序通读本任务契约三件套：",
+          "keywords": [
+            "skills",
+            "wxgame",
+            "handoff",
+            "exec",
+            "SKILL",
+            "执行端启动指"
+          ]
+        },
+        {
+          "anchor": "§[x] Task 1（Step 1A）：AI 源图出图、离线烘焙与 `vfx-classic/theme-manifest.json` 更新",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 32,
+          "tokens": 373,
+          "summary": "前置依赖：无（复用已就位的 tools/scripts/bake-vfx-atlas.py）",
+          "keywords": [
+            "vfx-classic/theme-manifest.json",
+            "Task",
+            "Step",
+            "vfx",
+            "classic",
+            "theme"
+          ]
+        },
+        {
+          "anchor": "§[x] Task 2（Step 1B-1）：升级 `vfx-pool-runner.ts`（8 格、固定尺寸极坐标环、24 槽丝带池与三拍演出）",
+          "level": 2,
+          "startLine": 33,
+          "endLine": 48,
+          "tokens": 409,
+          "summary": "前置依赖：Task 1（注：实查工作树中 vfx-theme-loader.ts 尚未升级至 8 格/7 材质/A-B ",
+          "keywords": [
+            "vfx-pool-runner.ts",
+            "Task",
+            "Step",
+            "vfx",
+            "pool",
+            "runner"
+          ]
+        },
+        {
+          "anchor": "§[x] Task 3（Step 1B-2）：升级 `powerup-gpu-fx.ts` 四道具三拍器物化与 `vfx-director.ts` 控制接口",
+          "level": 2,
+          "startLine": 49,
+          "endLine": 61,
+          "tokens": 293,
+          "summary": "前置依赖：Task 2",
+          "keywords": [
+            "powerup-gpu-fx.ts",
+            "vfx-director.ts",
+            "Task",
+            "Step",
+            "powerup",
+            "gpu"
+          ]
+        },
+        {
+          "anchor": "§[x] Task 4（Step 1C）：升级 `vfx-lab-controller.ts` 为 VfxLab v2 黄金样板验收台",
+          "level": 2,
+          "startLine": 62,
+          "endLine": 75,
+          "tokens": 289,
+          "summary": "前置依赖：Task 3",
+          "keywords": [
+            "vfx-lab-controller.ts",
+            "Task",
+            "Step",
+            "vfx",
+            "lab",
+            "controller"
+          ]
+        },
+        {
+          "anchor": "§[/] Task 5（Step 1D）：契约单测、自动化门禁与 `[R]` 编辑器实机验收",
+          "level": 2,
+          "startLine": 76,
+          "endLine": 86,
+          "tokens": 237,
+          "summary": "前置依赖：Task 1–4",
+          "keywords": [
+            "[R]",
+            "Task",
+            "Step",
+            "契约单测",
+            "自动化门禁与",
+            "编辑器实机验"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 87,
+          "endLine": 98,
+          "tokens": 116,
+          "summary": "",
+          "keywords": [
+            "Task",
+            "Dependencies"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 99,
+          "endLine": 104,
+          "tokens": 45,
+          "summary": "— — 暂无（待独立盲审阶段回填） — —",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue"
           ]
         }
       ]

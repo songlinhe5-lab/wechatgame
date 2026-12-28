@@ -1,6 +1,7 @@
 // Copyright (c) 2026 wechatgame. All rights reserved.
-// 双纹理噪点溶解扩散环 Shader（T3/T2 档使用，Cocos Creator 3.8.8）。
-// 显式声明 uniform sampler2D mainTexture 与 noiseTexture。
+// 午后工坊预乘极坐标双色溶解环 Shader（T3/T2 档使用，Cocos Creator 3.8.8）。
+// 极坐标采样 RGB 三通道工坊噪声（R=fBM暖雾, G=Worley青瓷冰裂, B=棉纸微纹），
+// 配合预乘混合在浅米台面上呈现清晰外承色 + 锐利内亮锋，彻底消除 Additive 发白。
 
 CCEffect %{
   techniques:
@@ -10,18 +11,21 @@ CCEffect %{
       blendState:
         targets:
         - blend: true
-          blendSrc: src_alpha
-          blendDst: one
-          blendSrcAlpha: src_alpha
-          blendDstAlpha: one
+          blendSrc: one
+          blendDst: one_minus_src_alpha
+          blendSrcAlpha: one
+          blendDstAlpha: one_minus_src_alpha
       depthStencilState:
         depthTest: false
         depthWrite: false
       rasterizerState:
         cullMode: none
       properties:
-        tintColor: { value: [1.0, 0.88, 0.65, 1.0], editor: { type: color } }
-        ringParams: { value: [0.35, 0.14, 0.08, 0.45] }
+        tintColor: { value: [1.0, 1.0, 1.0, 1.0], editor: { type: color } }
+        # x: progress (<0 启用顶点色 1-v_color.a 合批进度), y: ringWidth, z: softness, w: dissolveStrength
+        ringParams: { value: [-1.0, 0.14, 0.06, 0.52] }
+        # x: frostCrackleMix [0=暖雾, 1=青瓷冰裂], y: coreEmissive, z: paperGrain, w: legacyAdditive
+        styleParams: { value: [0.0, 0.42, 0.18, 0.0] }
         mainTexture: { value: white }
         noiseTexture: { value: white }
 }%
@@ -54,35 +58,68 @@ CCProgram fs %{
 
   uniform Constant {
     vec4 tintColor;
-    vec4 ringParams; // x: progress [0..1], y: ringWidth, z: softness, w: dissolveStrength
+    vec4 ringParams;
+    vec4 styleParams;
   };
 
   uniform sampler2D mainTexture;
   uniform sampler2D noiseTexture;
 
   vec4 frag () {
-    // ringParams.x < 0 时启用顶点色单实例进度（1 - v_color.a），保证多环共享同材质 1 DrawCall 零覆写
+    // ringParams.x < 0 时启用顶点色单实例进度（1 - v_color.a），保多环同材质 1 DrawCall
     float useVertexProgress = step(ringParams.x, -0.001);
     float progress = mix(clamp(ringParams.x, 0.0, 1.0), clamp(1.0 - v_color.a, 0.0, 1.0), useVertexProgress);
     float vertexAlpha = mix(v_color.a, 1.0, useVertexProgress);
-    float ringWidth = max(0.01, ringParams.y);
-    float softness = max(0.005, ringParams.z);
-    float dissolveStrength = ringParams.w;
+
+    float ringWidth = max(0.02, ringParams.y * (1.0 - 0.35 * progress));
+    float softness = max(0.008, ringParams.z);
+    float dissolveStrength = clamp(ringParams.w, 0.0, 1.0);
+    float frostMix = clamp(styleParams.x, 0.0, 1.0);
 
     vec2 centered = v_uv - vec2(0.5);
     float radius = length(centered) * 2.0;
+    float angle = atan(centered.y, centered.x) / 6.2831853 + 0.5;
 
-    float outer = 1.0 - smoothstep(progress - softness, progress + softness, radius);
-    float inner = smoothstep(progress - ringWidth - softness, progress - ringWidth + softness, radius);
+    // 极坐标采样：避免大环放大时出现粗块锯齿；R=fBM 暖雾，G=Worley 冰裂，B=棉纸肌理
+    vec2 polarUv = vec2(angle * 3.0 + progress * 0.16, radius * 1.15 - progress * 0.32);
+    vec3 noiseRgb = texture(noiseTexture, polarUv).rgb;
+    float paper = texture(noiseTexture, v_uv * 2.5).b;
+    float radialJitter = (noiseRgb.r - 0.5) * 0.065 * dissolveStrength;
+
+    float frontR = mix(0.14, 0.94, progress) + radialJitter;
+    float outer = 1.0 - smoothstep(frontR - softness, frontR + softness, radius);
+    float inner = smoothstep(frontR - ringWidth - softness, frontR - ringWidth + softness, radius);
     float ring = outer * inner;
 
-    float noise = texture(noiseTexture, v_uv * 1.5 + vec2(progress * 0.25, -progress * 0.15)).r;
-    float dissolveMask = smoothstep(progress * dissolveStrength - 0.15, progress * dissolveStrength + 0.15, noise);
-    vec4 tex = texture(mainTexture, v_uv);
+    // 内侧锋利亮丝（宽度的 28%）+ 外侧柔和承色带
+    float innerFilament = (1.0 - smoothstep(frontR - softness * 0.7, frontR + softness * 0.4, radius))
+      * smoothstep(frontR - ringWidth * 0.32 - softness * 0.5, frontR - ringWidth * 0.32 + softness * 0.5, radius);
 
-    float fadeOut = 1.0 - smoothstep(0.65, 1.0, progress);
-    float alpha = ring * mix(1.0, dissolveMask, clamp(dissolveStrength, 0.0, 1.0)) * tex.a * fadeOut * tintColor.a * vertexAlpha;
-    vec3 rgb = tintColor.rgb * tex.rgb * v_color.rgb * (1.0 + 0.4 * ring);
-    return vec4(rgb, alpha);
+    float activeNoise = mix(noiseRgb.r, noiseRgb.g, frostMix);
+    float dissolveMask = smoothstep(progress * dissolveStrength * 0.85 - 0.12, progress * dissolveStrength * 0.85 + 0.22, activeNoise);
+    float grainMod = 1.0 - styleParams.z * (1.0 - paper) * 0.35;
+
+    float fadeIn = smoothstep(0.0, 0.08, progress);
+    float fadeOut = 1.0 - smoothstep(0.55, 1.0, progress);
+    float cov = ring * mix(1.0, dissolveMask, dissolveStrength) * grainMod * fadeIn * fadeOut * tintColor.a * vertexAlpha;
+
+    // 冰裂模式下额外叠加细白裂纹锋芒
+    float crackleBoost = frostMix * smoothstep(0.52, 0.88, noiseRgb.g) * ring * fadeOut * 0.55;
+    cov = clamp(cov + crackleBoost, 0.0, 1.0);
+
+    vec3 baseTint = tintColor.rgb * v_color.rgb;
+    // 外圈略加深保浅底立体轮廓，内锋提亮为奶油白金/冰白
+    vec3 pigmentRgb = mix(baseTint * 0.76, baseTint * 1.05, smoothstep(0.1, 0.8, activeNoise));
+    vec3 highlightRgb = mix(baseTint, vec3(1.0, 0.98, 0.92), 0.75);
+    vec3 finalAlbedo = mix(pigmentRgb, highlightRgb, clamp(innerFilament * 0.85 + crackleBoost, 0.0, 1.0));
+
+    float em = mix(0.05, clamp(styleParams.y, 0.0, 0.95), clamp(innerFilament + crackleBoost * 0.8, 0.0, 1.0));
+    em = mix(em, 1.0, clamp(styleParams.w, 0.0, 1.0));
+
+    // 保留 mainTexture 引用避免部分驱动裁剪采样器槽
+    float texKeep = texture(mainTexture, vec2(0.5)).a * 0.0;
+    vec3 premulRgb = finalAlbedo * cov * (1.0 - em) + highlightRgb * cov * em * 1.18;
+    float outAlpha = clamp(cov * (1.0 - em) + texKeep, 0.0, 1.0);
+    return vec4(premulRgb, outAlpha);
   }
 }%

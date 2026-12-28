@@ -7,6 +7,13 @@ import type { VfxThemeId } from './vfx-events.js';
 
 export type VfxAtlasQuadrant = 'softGlow' | 'primarySprite' | 'secondarySprite' | 'sparkle';
 
+export type VfxAtlas8Slot =
+  | VfxAtlasQuadrant
+  | 'steamPuff'
+  | 'ribbonBrush'
+  | 'frostCrystal'
+  | 'foilRibbon';
+
 export type VfxParticlePresetKey =
   | 'impact'
   | 'flight-trail'
@@ -25,6 +32,8 @@ export interface VfxAtlasRect {
 }
 
 export const VFX_ATLAS_SIZE_PX = 256 as const;
+export const VFX_ATLAS_8_WIDTH_PX = 512 as const;
+export const VFX_ATLAS_8_HEIGHT_PX = 256 as const;
 
 export const VFX_ATLAS_QUADRANTS: Readonly<Record<VfxAtlasQuadrant, VfxAtlasRect>> = Object.freeze({
   softGlow: Object.freeze({ x: 0, y: 0, w: 128, h: 128 }),
@@ -33,8 +42,19 @@ export const VFX_ATLAS_QUADRANTS: Readonly<Record<VfxAtlasQuadrant, VfxAtlasRect
   sparkle: Object.freeze({ x: 128, y: 128, w: 128, h: 128 }),
 });
 
+export const VFX_ATLAS_8_SLOTS: Readonly<Record<VfxAtlas8Slot, VfxAtlasRect>> = Object.freeze({
+  softGlow: Object.freeze({ x: 0, y: 0, w: 128, h: 128 }),
+  primarySprite: Object.freeze({ x: 128, y: 0, w: 128, h: 128 }),
+  secondarySprite: Object.freeze({ x: 256, y: 0, w: 128, h: 128 }),
+  sparkle: Object.freeze({ x: 384, y: 0, w: 128, h: 128 }),
+  steamPuff: Object.freeze({ x: 0, y: 128, w: 128, h: 128 }),
+  ribbonBrush: Object.freeze({ x: 128, y: 128, w: 128, h: 128 }),
+  frostCrystal: Object.freeze({ x: 256, y: 128, w: 128, h: 128 }),
+  foilRibbon: Object.freeze({ x: 384, y: 128, w: 128, h: 128 }),
+});
+
 export const VFX_THEME_BUNDLE_BUDGET_BYTES = Object.freeze({
-  classic: 35 * 1024,
+  classic: 52 * 1024,
   'window-sakura': 50 * 1024,
   hardCap: 60 * 1024,
 } as const);
@@ -79,6 +99,8 @@ export interface VfxThemeManifest {
   readonly themeId: VfxThemeId;
   readonly bundleName: string;
   readonly atlasPath: string;
+  readonly atlas8Path?: string;
+  readonly catPawPath?: string;
   readonly finaleTemplate: VfxFinaleTemplate;
   readonly ringProfile: VfxRingProfile;
   readonly rimProfile: VfxRimProfile;
@@ -90,18 +112,20 @@ export const DEFAULT_CLASSIC_MANIFEST: VfxThemeManifest = Object.freeze({
   themeId: 'classic',
   bundleName: 'vfx-classic',
   atlasPath: 'atlas_256',
+  atlas8Path: 'atlas_classic_512x256',
+  catPawPath: 'cat_paw_64',
   finaleTemplate: 'burst-confetti',
   ringProfile: Object.freeze({
-    tintHex: '#FFD480',
-    ringWidth: 0.13,
-    softness: 0.08,
-    dissolveStrength: 0.38,
+    tintHex: '#D99438',
+    ringWidth: 0.14,
+    softness: 0.06,
+    dissolveStrength: 0.52,
   }),
   rimProfile: Object.freeze({
-    tintHex: '#FFCC70',
-    secondaryHex: '#FFF1D0',
-    flowSpeed: 0.42,
-    bandWidth: 0.055,
+    tintHex: '#D98E34',
+    secondaryHex: '#FFF6E2',
+    flowSpeed: 0.36,
+    bandWidth: 0.06,
   }),
   presets: Object.freeze({
     impact: Object.freeze({ plistPath: 'particles/impact', quadrant: 'primarySprite', maxParticlesT3: 18 }),

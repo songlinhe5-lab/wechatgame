@@ -3,18 +3,20 @@
   "themeId": "classic",
   "bundleName": "vfx-classic",
   "atlasPath": "atlas_256",
+  "atlas8Path": "atlas_classic_512x256",
+  "catPawPath": "cat_paw_64",
   "finaleTemplate": "burst-confetti",
   "ringProfile": {
-    "tintHex": "#FFD480",
-    "ringWidth": 0.13,
-    "softness": 0.08,
-    "dissolveStrength": 0.38
+    "tintHex": "#D99438",
+    "ringWidth": 0.14,
+    "softness": 0.06,
+    "dissolveStrength": 0.52
   },
   "rimProfile": {
-    "tintHex": "#FFCC70",
-    "secondaryHex": "#FFF1D0",
-    "flowSpeed": 0.42,
-    "bandWidth": 0.055
+    "tintHex": "#D98E34",
+    "secondaryHex": "#FFF6E2",
+    "flowSpeed": 0.36,
+    "bandWidth": 0.06
   },
   "presets": {
     "impact": {

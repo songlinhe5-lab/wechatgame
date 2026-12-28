@@ -18466,3 +18466,21 @@ tick 18.1  引 3.5  空 16.4 ms
 - **人工验收 `[R]`**：
   - 已完成：Cocos Creator 3.8.8 已导入签发 `games/beads/cocos/assets/scripts/game/view/vfx-event-coords.ts.meta`（171B）；
   - 待实拍：局内实测 8 类事件 GPU 光效（飞珠、落子冲击、连击、单色齐备、四道具、烫熨 3 阶段、通关礼花）及装扮馆「光效」页签 2 卡购买/切换与实时换肤。
+
+## WXG-T-1460
+
+- **状态**：🔄 待人工验收 `[R]`（2026-12-28 · 午后工坊 VfxLab 黄金样板升级 · `beads-vfx-workshop-classic-lab`）
+- **Base Commit**：`41315a84b`（M3 收口提交）
+- **交付范围**：
+  1. **5 预乘 Shader + RGB 三通道噪声与 8 格精绘烘焙**：`vfx-common/effects/` 5 个预乘混合 Shader（含新增 `vfx-glaze-sheen.effect` 及 `.meta`）与 `noise_perlin_128.png`（`gen-vfx-noise.mjs`）；经 `tools/scripts/bake-vfx-atlas.py` 从 `games/beads/design/art/vfx-src/classic/` 烘焙落盘 `atlas_classic_512x256.png`（22.6 KB）、`atlas_256.png`（7.9 KB）、`cat_paw_64.png`（1.96 KB），`vfx-classic` 全目录资源 **42.34 KB ≤ 48 KB**，浅底 9 格 `ΔE ≥ 14`，Cocos Creator 3.8.8 已签发 `.meta`。
+  2. **8 格槽位、固定尺寸极坐标环、24 槽贝塞尔丝带池与三拍器物化**：升级 `vfx-theme-manifest.ts`（双端同步）、`vfx-theme-loader.ts`（275L ≤ 280L，7 材质 + 8/4 格回退 + 实时 A/B 切换）、`vfx-pool-runner.ts`（305L ≤ 320L，24 槽丝带池 + 固定尺寸环 + D2 装裱高潮零礼花 + D3 猫爪彩蛋 + 4 珠面微联动）、`powerup-gpu-fx.ts`（四道具三拍重构）与 `vfx-director.ts`（248L ≤ 260L）。
+  3. **VfxLab v2 黄金样板验收台**：升级 `vfx-lab-controller.ts`，默认切回 `#F1E8D8` 暖米棉纸底（三底色循环切）、4 款珠面材质挤压联动、旧版 Additive ⇄ 新版午后工坊实时 A/B 对照、`CatPaw` 开关、3 套沉浸连播剧本与扩展 HUD。
+- **交接三件套与设计定稿**：
+  - `games/beads/design/proposals/2026-12-28-vfx-workshop-classic-upgrade-design.md`
+  - `production/specs/beads-vfx-workshop-classic-lab/{spec,tasks,checklist}.md`
+- **自动化验证**：
+  - `pnpm run typecheck`、`pnpm run check:es5spread`、`pnpm run framework:sync:check`、`pnpm run check:tasks` 全绿；
+  - 新增 `tests/vfx-workshop-classic-lab.test.ts`（4/4），全部 9 套 GPU VFX 单测 **58/58 全绿**（含 `vfx-theme-manifest` 三模块行数红线全部通过）。
+- **人工验收 `[R]`**：
+  - 已完成：Cocos Creator 3.8.8 已自动签发 `atlas_classic_512x256.png.meta`、`cat_paw_64.png.meta`、`vfx-glaze-sheen.effect.meta`；
+  - 待视觉实测：VfxLab 浅底显色、0.25x 慢放质感、A/B 对照、12 次/s 高频稳帧（DC ≤ 3）与三剧本 / 4 珠面 / CatPaw 开关。
