@@ -34,6 +34,8 @@ export interface VfxAtlasRect {
 export const VFX_ATLAS_SIZE_PX = 256 as const;
 export const VFX_ATLAS_8_WIDTH_PX = 512 as const;
 export const VFX_ATLAS_8_HEIGHT_PX = 256 as const;
+export const VFX_LUT_WIDTH_PX = 64 as const;
+export const VFX_LUT_HEIGHT_PX = 4 as const;
 
 export const VFX_ATLAS_QUADRANTS: Readonly<Record<VfxAtlasQuadrant, VfxAtlasRect>> = Object.freeze({
   softGlow: Object.freeze({ x: 0, y: 0, w: 128, h: 128 }),
@@ -101,6 +103,7 @@ export interface VfxThemeManifest {
   readonly atlasPath: string;
   readonly atlas8Path?: string;
   readonly catPawPath?: string;
+  readonly lutRampPath?: string;
   readonly finaleTemplate: VfxFinaleTemplate;
   readonly ringProfile: VfxRingProfile;
   readonly rimProfile: VfxRimProfile;
@@ -114,6 +117,7 @@ export const DEFAULT_CLASSIC_MANIFEST: VfxThemeManifest = Object.freeze({
   atlasPath: 'atlas_256',
   atlas8Path: 'atlas_classic_512x256',
   catPawPath: 'cat_paw_64',
+  lutRampPath: 'lut_ramp_64x4',
   finaleTemplate: 'burst-confetti',
   ringProfile: Object.freeze({
     tintHex: '#D99438',
@@ -143,6 +147,7 @@ export const DEFAULT_SAKURA_MANIFEST: VfxThemeManifest = Object.freeze({
   bundleName: 'vfx-sakura',
   atlasPath: 'atlas_256',
   atlas8Path: 'atlas_sakura_512x256',
+  lutRampPath: 'lut_ramp_64x4',
   finaleTemplate: 'ambient-rain',
   ringProfile: Object.freeze({
     tintHex: '#FF9EB8',

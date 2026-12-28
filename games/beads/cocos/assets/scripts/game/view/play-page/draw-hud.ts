@@ -4,7 +4,7 @@
  * 依赖红线（R-1-child-to-host）：⛔ 严禁 `import '../play-page.js'`；跨域共享纯工具一律走 `./shared.js`。
  * 热路径零分配、零裸 hex（色值走 palette / token / withAlpha）；命令流与 Base 逐字节等价。
  */
-import { nineSliceFx, type RenderModelBuilder } from '../../../framework/index';
+import type { RenderModelBuilder } from '../../../framework/index';
 import { LOCATE_HINT_RECT, PANORAMA_RECT, ZOOM_CONTROLS_VISIBLE, zoomControlLayout } from '../../config/tuning/board-camera';
 import { TOUCH_MIN } from '../../config/tuning/board-tray';
 import { DESIGN_H, DESIGN_W, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_X, PUZZLE_BAND, SAFE_EDGE_MARGIN } from '../../config/tuning/layout';
@@ -23,16 +23,15 @@ import { withAlpha, type BeadInks, type BeadsPalette } from '../palette';
 import { UI_FONT, bodyFont, formatTime } from '../ui-theme';
 import { drawButton } from '../ui-widgets';
 import { estimateLabelWidth } from '../wood-controls';
+import { uiTintFxForSkin } from '../ui-tint-fx';
 import { drawHudAlarmClock, drawHudProgressBar } from './hud/widgets';
+import { drawHourglassFreezeBar } from './powerup/aim-overlay';
 
 /** `[WXG-T-1424 · #14]` 开局小标 9-slice 规格（`play_opening_tag_9s@2x.png` 376×120，inset 32/20 ⇒ 源端帽 64/40）。 */
 const OPENING_TAG_MIN_W = 220;
 const OPENING_TAG_MAX_W = 560;
 const OPENING_TAG_PAD_X = 64;
 const OPENING_TAG_H = 60;
-const OPENING_TAG_SLICE = nineSliceFx(64, 40);
-/** `[WXG-T-1424 · #17]` 托管中徽标 9-slice 规格（`play_assist_badge_9s@2x.png` 321×112，inset 30/18 ⇒ 源端帽 60/36）。 */
-const ASSIST_BADGE_SLICE = nineSliceFx(60, 36);
 const ASSIST_BADGE_BREATHE_MS = 1200;
 const ASSIST_BADGE_ALPHA_MIN = 0.86;
 import { timerBounceScale, urgentClockEnvelope } from '../scene-vfx';
@@ -58,13 +57,14 @@ export function drawCameraNavigation(
     if (snap.panoramaMode !== 0) {
         const r = PANORAMA_RECT;
         const label = snap.panoramaMode === 2 ? '返回' : '全景';
-        // `[WXG-T-1446]` 「全景 / 返回」按钮与底槽「限免」按钮统一木质 9-slice 风格与暖白深影字色。
-        if (menuBitmapReady(MENU_TEXTURES.btnConfirm9s)) {
-            builder.blit(MENU_TEXTURES.btnConfirm9s, r.x - 2, r.y - 2, r.w + 4, r.h + 4, {
-                fx: nineSliceFx(48, 36),
+        // `[WXG-T-1446]` 「全景 / 返回」按钮使用局内专用 L2 灰阶木钮 `playBtn9s` 随皮肤乘法换色（与弹窗 `btnConfirm9s` 隔离）。
+        if (menuBitmapReady(MENU_TEXTURES.playBtn9s)) {
+            const uiFx = uiTintFxForSkin(snap.skinId);
+            builder.blit(MENU_TEXTURES.playBtn9s, r.x - 2, r.y - 2, r.w + 4, r.h + 4, {
+                fx: uiFx.playBtn,
             });
             builder.text(r.x + r.w / 2, r.y + r.h / 2 + 2, label, {
-                fill: WOOD_CONTROL_INK.confirmText,
+                fill: uiFx.tokens.tintLightText,
                 font: UI_FONT.hudSmall,
                 align: 'center',
                 baseline: 'middle',
@@ -112,9 +112,10 @@ export function drawOpeningTag(builder: RenderModelBuilder, snap: BeadsSnapshot,
     if (fade <= 0) return;
     builder.rect(x, y - 3, w, h, { fill: palette.shadowInk, radius: h / 2, alpha: 0.28 * fade });
     if (menuBitmapReady(MENU_TEXTURES.openingTag9s)) {
-        builder.blit(MENU_TEXTURES.openingTag9s, x, y, w, h, { fx: OPENING_TAG_SLICE, alpha: fade });
+        const uiFx = uiTintFxForSkin(snap.skinId);
+        builder.blit(MENU_TEXTURES.openingTag9s, x, y, w, h, { fx: uiFx.openingTag, alpha: fade });
         builder.text(DESIGN_W / 2, y + h / 2 + 1, text, {
-            fill: WOOD_CONTROL_INK.cancelText,
+            fill: uiFx.tokens.tintDarkText,
             font,
             align: 'center',
             baseline: 'middle',
@@ -337,9 +338,12 @@ export function drawHud(
       });
     }
 
+    const uiFx = uiTintFxForSkin(snap.skinId);
     if (snap.mode === 'zen') {
         if (menuBitmapReady(MENU_TEXTURES.hudTimerWood)) {
-            builder.blit(MENU_TEXTURES.hudTimerWood, capLeft, capBottom, capW, capH);
+            builder.blit(MENU_TEXTURES.hudTimerWood, capLeft, capBottom, capW, capH, { fx: uiFx.hudTimer });
+            builder.circle(capLeft + 14 * ts, timerCy, 3.5 * ts, { fill: PLAN_D_BRASS_RIVET, stroke: WOOD_CONTROL_INK.confirmStroke, lineWidth: 1 });
+            builder.circle(capLeft + capW - 14 * ts, timerCy, 3.5 * ts, { fill: PLAN_D_BRASS_RIVET, stroke: WOOD_CONTROL_INK.confirmStroke, lineWidth: 1 });
         } else {
             builder.rect(capLeft, capBottom - TIMER_CAPSULE_SHADOW_DY, capW, capH, {
                 fill: withAlpha(WOOD_CONTROL_INK.btnDropShadow, 0.35),
@@ -357,7 +361,7 @@ export function drawHud(
             });
         }
         builder.text(DESIGN_W / 2, timerCy, '禅意模式', {
-            fill: WOOD_CONTROL_INK.confirmText,
+            fill: uiFx.tokens.tintLightText,
             font: UI_FONT.hud,
             align: 'center',
             baseline: 'middle',
@@ -387,7 +391,14 @@ export function drawHud(
             });
         }
         if (menuBitmapReady(timerTex)) {
-            builder.blit(timerTex, capLeft, capBottom, capW, capH);
+            if (snap.urgent) {
+                // L1 语义告急红：零主题绑定，不施加 mulTint。
+                builder.blit(timerTex, capLeft, capBottom, capW, capH);
+            } else {
+                builder.blit(timerTex, capLeft, capBottom, capW, capH, { fx: uiFx.hudTimer });
+                builder.circle(capLeft + 14 * ts, timerCy, 3.5 * ts, { fill: PLAN_D_BRASS_RIVET, stroke: WOOD_CONTROL_INK.confirmStroke, lineWidth: 1 });
+                builder.circle(capLeft + capW - 14 * ts, timerCy, 3.5 * ts, { fill: PLAN_D_BRASS_RIVET, stroke: WOOD_CONTROL_INK.confirmStroke, lineWidth: 1 });
+            }
         } else {
             if (!snap.urgent) {
                 builder.rect(capLeft, capBottom - TIMER_CAPSULE_SHADOW_DY, capW, capH, {
@@ -416,7 +427,7 @@ export function drawHud(
                 ? PLAN_D_URGENT_TIMER_TEXT
                 : snap.timerFlashProgress > 0
                     ? WOOD_CONTROL_INK.goldAccent
-                    : WOOD_CONTROL_INK.confirmText;
+                    : uiFx.tokens.tintLightText;
         const icx = capLeft + 46 * ts;
         const iconFill = withAlpha(PLAN_D_CLOCK_ICON_FILL, 1);
         const iconBell = withAlpha(WOOD_CONTROL_INK.goldAccent, 1);
@@ -466,6 +477,7 @@ export function drawHud(
             }
         }
         builder.endContainer();
+        if (m2Frozen) drawHourglassFreezeBar(builder, snap, capLeft, capBottom, capW);
 
         // 闹钟与数字之间极细暖金分隔线（增强木牌层次）
         builder.rect(capLeft + 74 * ts, timerCy - 12 * ts, 1.5, 24 * ts, {
@@ -559,7 +571,7 @@ export function drawHud(
             : breathe(snap.pulseClock, ASSIST_BADGE_BREATHE_MS, ASSIST_BADGE_ALPHA_MIN, 1);
         if (menuBitmapReady(MENU_TEXTURES.assistBadge9s)) {
             builder.blit(MENU_TEXTURES.assistBadge9s, badge.x, badge.bottom, badge.w, badge.h, {
-                fx: ASSIST_BADGE_SLICE,
+                fx: uiFx.assistBadge,
                 alpha: badgeA,
             });
         } else {
@@ -572,7 +584,7 @@ export function drawHud(
             });
         }
         builder.text(badge.x + badge.w / 2, badge.bottom + badge.h / 2, '托管中', {
-            fill: palette.text,
+            fill: uiFx.tokens.tintDarkText,
             font: bodyFont(snap.largeText, 'hudSmall'),
             align: 'center',
             baseline: 'middle',

@@ -4,7 +4,7 @@
  * 局内首次引导轻气泡 / 学徒阶暂停能力摘要。零状态、热路径零分配（仅复用模块级
  * `Float32Array(6)` 指针缓冲），颜色一律取 `palette.ts`（⛔ 裸 hex）。
  */
-import { nineSliceFx, type RenderModelBuilder } from '@wxgame/framework';
+import type { RenderModelBuilder } from '@wxgame/framework';
 import { DESIGN_W, PUZZLE_BAND, TRAY_BAND } from '../config/tuning/layout.js';
 import { LOCATE_ACTIVE_FIREFLY_MAX_MS, LOCATE_ACTIVE_FIREFLY_MIN_MS, LOCATE_CUTOUT_MAX_ALPHA, LOCATE_CUTOUT_SCALE } from '../config/tuning/motion-flight.js';
 import { HINT_STYLE_TIER, IDLE_HINT_STYLES, type HintStyleTier } from '../config/tuning/motion-hint.js';
@@ -16,6 +16,7 @@ import { BEAD_CARD } from '../config/tuning/bead-style.js';
 import { menuBitmapReady } from './bitmap-ready.js';
 import { VFX_WARM_WHITE, endpointOf, withAlpha, type BeadInks, type BeadsPalette } from './palette.js';
 import { UI_FONT } from './ui-theme.js';
+import { uiTintFxForSkin } from './ui-tint-fx.js';
 import { estimateLabelWidth } from './wood-controls.js';
 
 /**
@@ -194,7 +195,6 @@ const GUIDE_BUBBLE_MIN_W = 220;
 const GUIDE_BUBBLE_MAX_W = 620;
 const GUIDE_BUBBLE_PAD_X = 72;
 const GUIDE_BUBBLE_H = 72;
-const GUIDE_BUBBLE_SLICE = nineSliceFx(72, 48);
 const GUIDE_LINE_OFFSET = 18;
 
 /** 单行超宽时末尾省略号截断（仅超长文案帧调用；正常 ≤16 字零调用）。 */
@@ -420,6 +420,7 @@ export function drawInRunGuideBubble(
     guideId: number,
     palette: BeadsPalette,
     reduceMotion: boolean,
+    skinId?: string,
 ): void {
     if (!Number.isInteger(guideId) || guideId < 0 || guideId >= IN_RUN_GUIDE_COPY.length) return;
     const text = IN_RUN_GUIDE_COPY[guideId]!;
@@ -447,26 +448,27 @@ export function drawInRunGuideBubble(
     const maxTextW = GUIDE_BUBBLE_MAX_W - GUIDE_BUBBLE_PAD_X;
     const wrap = rawW > GUIDE_BUBBLE_MAX_W && textW > maxTextW;
     if (menuBitmapReady(MENU_TEXTURES.hintBubble9s)) {
-        builder.blit(MENU_TEXTURES.hintBubble9s, bx, by, bw, bh, { fx: GUIDE_BUBBLE_SLICE });
+        const uiFx = uiTintFxForSkin(skinId);
+        builder.blit(MENU_TEXTURES.hintBubble9s, bx, by, bw, bh, { fx: uiFx.hintBubble });
         if (wrap) {
             const half = Math.ceil(text.length / 2);
             const line1 = fitGuideLine(text.slice(0, half), font, maxTextW);
             const line2 = fitGuideLine(text.slice(half), font, maxTextW);
             builder.text(cx, cy + GUIDE_LINE_OFFSET, line1, {
-                fill: WOOD_CONTROL_INK.cancelText,
+                fill: uiFx.tokens.tintDarkText,
                 font,
                 align: 'center',
                 baseline: 'middle',
             });
             builder.text(cx, cy - GUIDE_LINE_OFFSET, line2, {
-                fill: WOOD_CONTROL_INK.cancelText,
+                fill: uiFx.tokens.tintDarkText,
                 font,
                 align: 'center',
                 baseline: 'middle',
             });
         } else {
             builder.text(cx, cy, text, {
-                fill: WOOD_CONTROL_INK.cancelText,
+                fill: uiFx.tokens.tintDarkText,
                 font,
                 align: 'center',
                 baseline: 'middle',

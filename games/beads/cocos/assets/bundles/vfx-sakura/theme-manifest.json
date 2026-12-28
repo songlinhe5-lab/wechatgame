@@ -4,6 +4,7 @@
   "bundleName": "vfx-sakura",
   "atlasPath": "atlas_256",
   "atlas8Path": "atlas_sakura_512x256",
+  "lutRampPath": "lut_ramp_64x4",
   "finaleTemplate": "ambient-rain",
   "ringProfile": {
     "tintHex": "#FF9EB8",

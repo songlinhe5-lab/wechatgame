@@ -74,14 +74,14 @@ describe('WXG-T-158 · planGroupFill（bead-grid §8-11 8 向 BFS 口径·单元
     const grid = new BeadGrid(['1112', '1xx2', '1112']);
     expect(grid.fill(0, 1)).toBe(true); // 被点格（底色 1）
     const full = planGroupFill(grid, 0, 1, 1, 10);
-    // 层 1 = (0,0),(0,2),(1,0)（行主序）；(1,1)/(1,2) 锁定不穿越；col3 底色 2 排除。
-    // 层 2 = (2,0),(2,1)；层 3 = (2,2)。
+    // 层 1 = (0,0),(0,2),(1,0)（距 (0,1) 欧氏距离平方均为 1）；(1,1)/(1,2) 锁定不穿越；col3 底色 2 排除。
+    // 层 2 = (2,1)（d²=4，正交优先于 (2,0) 的 d²=5）；层 3 = (2,2)。
     expect(full).toEqual([
       { row: 0, col: 0 },
       { row: 0, col: 2 },
       { row: 1, col: 0 },
-      { row: 2, col: 0 },
       { row: 2, col: 1 },
+      { row: 2, col: 0 },
       { row: 2, col: 2 },
     ]);
     // 珠数截断：按 BFS 距层就近取前 n。

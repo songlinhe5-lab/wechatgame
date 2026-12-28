@@ -845,3 +845,61 @@ describe('WXG-T-1364 云回灌进度后渐进矩阵重算（真机 V4-06 缺陷�
         expect(viewDataOf(r.shell).unlockFlags?.carouselAndLevels).toBe(true);
     });
 });
+
+describe('试玩全开（toggle-debug-playtest）联动主界面按钮全开', () => {
+    it('开启试玩全开立即解锁全部渐进主界面按钮且不污染通知状态，关闭后恢复真实进度', () => {
+        const r = rig({ cleared: 0 });
+        const geo = anchoredGeo(r.shell.menuAnchors!);
+        const before = viewDataOf(r.shell).unlockFlags!;
+        expect(before.openGallery).toBe(false);
+        expect(before.openSignin).toBe(false);
+        expect(before.openSkins).toBe(false);
+        expect(before.openRank).toBe(false);
+        expect(before.openDaily).toBe(false);
+        expect(before.catPet).toBe(false);
+        expect(before.botDemo).toBe(false);
+
+        r.shell.play.applySettingsAction('toggle-debug-playtest');
+        const unlocked = viewDataOf(r.shell);
+        const f = unlocked.unlockFlags!;
+        expect(unlocked.debugPlaytest).toBe(true);
+        expect(f.openGallery).toBe(true);
+        expect(f.openSignin).toBe(true);
+        expect(f.openSkins).toBe(true);
+        expect(f.openRank).toBe(true);
+        expect(f.openDaily).toBe(true);
+        expect(f.catPet).toBe(true);
+        expect(f.botDemo).toBe(true);
+        expect(f.carouselAndLevels).toBe(true);
+        expect(f.dailyPrepTabVisible).toBe(true);
+        expect(f.powerupBarVisible).toBe(true);
+        expect(f.stampsUnlocked).toBe(true);
+        expect(unlocked.activeMetaNotice).toBeNull();
+        expect(r.shell.meta!.seenNoticeMask).toBe(0);
+        expect(r.shell.tapMeta(geo.galleryBox.x + geo.galleryBox.w / 2, geo.galleryBox.y + geo.galleryBox.h / 2)).toBe(true);
+        expect(r.shell.overlay).toBe('gallery');
+
+        r.shell.showMenu();
+        r.shell.play.applySettingsAction('toggle-debug-playtest');
+        const restored = viewDataOf(r.shell).unlockFlags!;
+        expect(restored.openGallery).toBe(false);
+        expect(restored.openSignin).toBe(false);
+        expect(restored.openSkins).toBe(false);
+        expect(restored.openDaily).toBe(false);
+    });
+
+    it('通过设置开关打开试玩全开增加 10000 豆子，关闭时不重复加豆', () => {
+        const r = rig({ cleared: 0, seedMeta: { coins: 50 } });
+        const forward = (r.shell as unknown as { _forwardSettingsAction(a: MetaAction): void })._forwardSettingsAction.bind(r.shell);
+        expect(r.shell.meta!.coins).toBe(50);
+
+        forward('toggle-debug-playtest');
+        expect(r.shell.play.debugPlaytest).toBe(true);
+        expect(r.shell.meta!.coins).toBe(10050);
+        expect(viewDataOf(r.shell).coins).toBe(10050);
+
+        forward('toggle-debug-playtest');
+        expect(r.shell.play.debugPlaytest).toBe(false);
+        expect(r.shell.meta!.coins).toBe(10050);
+    });
+});

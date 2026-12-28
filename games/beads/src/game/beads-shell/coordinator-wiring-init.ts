@@ -97,6 +97,7 @@ export interface CoordinatorInitWiringTarget {
     readonly _pacer: InterstitialPacer;
     _materialTrialPending: boolean;
     _materialTrialStyleId: string | null;
+    readonly _debugUnlockAll: boolean;
     readonly _debugInfiniteStamina: boolean;
     _galleryArc: number;
     _unlockFlags: ProgressiveUnlockState | undefined;
@@ -221,6 +222,7 @@ export function buildProgressiveHost(w: CoordinatorInitWiringTarget): Progressiv
         play: w.play, get meta() { return w.meta; }, get services() { return w._services; },
         phase: w._phase, clock: () => w._clock(),
         get progressiveUnlock() { return w._progressiveUnlock; },
+        get debugUnlockAll() { return w._debugUnlockAll; },
         menuModal: w._menuModal, noticeQueue: w._noticeQueue,
         get noticeActive() { return w._noticeActive; }, set noticeActive(v) { w._noticeActive = v; },
         get studio() { return w._studio; },

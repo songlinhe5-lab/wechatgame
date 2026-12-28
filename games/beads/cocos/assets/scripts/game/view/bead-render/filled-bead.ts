@@ -9,7 +9,7 @@
 
 import type { RenderModelBuilder } from '../../../framework/index';
 import { tintFx, tintFxDim, type BlitFx } from '../../../framework/index';
-import { BEAD_CARD } from '../../config/tuning/bead-style';
+import { BEAD_CARD, isHolelessBeadStyle } from '../../config/tuning/bead-style';
 import { BEAD_CELL, BAKE_CANONICAL_SIZE } from '../../config/tuning/board-grid';
 import { BEAD_DRAW_INSET } from '../../config/tuning/visual';
 import { FOCUS_DIM_MIX } from '../../config/tuning/motion-hint';
@@ -253,7 +253,7 @@ export function drawFilledBeadImpl(
       ? DEFAULT_BEAD_STYLE
       : styleById(options.styleId) ?? DEFAULT_BEAD_STYLE;
   const layers = style.beadLayers(styleInput);
-  const hideHole = options.hideHole === true;
+  const hideHole = options.hideHole === true || isHolelessBeadStyle(tintStyleId);
   // [WXG-T-1177] 孔渐缩窗：0<melt<1 时 hole 层不整颗跳过而是连续缩径；窗外 = 今日二值孔隐。
   const meltV = options.melt ?? 0;
   const meltIn = hideHole && meltV > 0 && meltV < 1;

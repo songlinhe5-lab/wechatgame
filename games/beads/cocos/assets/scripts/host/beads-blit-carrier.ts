@@ -37,9 +37,9 @@ import { MASK_TILE_SUFFIX, maskTileInnerPx } from '../framework/core/bake/mask-t
 import { ALL_POWERUP_TILE_TEXTURES, BEAD_PITCH, BELOW_GRAPHICS_TEXTURE_IDS, BOSS_THUMB_TEXTURES, LEVEL_DETAIL_TEXTURES, LEVEL_SELECT_TEXTURES, MENU_TEXTURES, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES, SHOP_CAT_TEXTURES, TILE_BLEED, TIMEOUT_TEXTURES } from '../game/config/tuning';
 import { DIALOG_CONTENT_TEXTURES, DIALOG_SHORT_TEXTURE } from '../game/config/tuning/dialog';
 import { OPEN_ARCS } from '../game/config/arcs';
-import { tintFxBase, tintFxDimRead } from '../framework/core/bake/tint-composite';
+import { parseTintColor, tintFxBase, tintFxDimRead } from '../framework/core/bake/tint-composite';
 import { frostGrayCombined, frostPixels, frostRead, grayFxRead, grayWipeRead } from '../framework/core/bake/gray-fx';
-import { nineSliceFxRead } from '../framework/core/bake/nine-slice-fx';
+import { mulTintFxRead, nineSliceFxRead } from '../framework/core/bake/nine-slice-fx';
 import { createWhitelistBeadTintRuntime, setBeadTintRuntime } from '../game/view/bead-render';
 import { extraStyleTintMaskIds, isWorldSlotOffscreen, requiredTintMaskIds, WORLD_DEACTIVATE_GRACE_FRAMES, WORLD_COORD_EPS, WORLD_POOL_KEY_CAP, type WorldLocalRect, mapWorldBlitToLocal, quantizeWorldSlotKey, WorldKeyedSlotPool } from '../game/view/bead-tint-mask';
 import { setLevelThumbBitmapResolver } from '../game/view/menu-signage';
@@ -320,10 +320,15 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     // ⚠ `.meta` 由 Cocos 编辑器 asset-db 签发（L1 禁手造）；未签发 ⇒ Bundle 不含此件
     // ⇒ `_bitmaps` 未命中 ⇒ 短模版走程序化降级腿（K-108/K-110 同族防静默降级口径）。
     [DIALOG_SHORT_TEXTURE]: { path: 'detail/ui_dialog_bg_short_compact' },
-    // 通用对话框 9-slice 纹理（Figma 434:45 + 448:52）。
+    // 通用对话框 9-slice 纹理（Figma 434:45 + 448:52；局外与弹窗固定原版烘焙彩色，不走主题混色）。
     [MENU_TEXTURES.btnConfirm9s]: { path: 'detail/ui_btn_confirm_9s' },
     [MENU_TEXTURES.btnCancel9s]: { path: 'detail/ui_btn_cancel_9s' },
     [MENU_TEXTURES.contentBox9s]: { path: 'detail/ui_content_box_9s' },
+    // 局内专用 L2 灰阶木钮 9-slice（仅「全景/返回」「扩展/限免」随皮肤换色；待编辑器导入生成 .meta，未签发时走程序化降级）。
+    [MENU_TEXTURES.playBtn9s]: { path: 'detail/ui_play_btn_9s' },
+    // 装扮馆底部分页左右木质箭头按钮（待编辑器生成 .meta；未签发时回退通用按钮）。
+    [MENU_TEXTURES.btnPagerPrev]: { path: 'detail/ui_btn_pager_prev' },
+    [MENU_TEXTURES.btnPagerNext]: { path: 'detail/ui_btn_pager_next' },
 
     // `[WXG-T-1246]` 对话框中间内容区轻量装饰 5 件（spec `beads-dialog-content-menu §3.2`；
     // 母版 = `design/art/final/assets/detail/`，投放件 = `cocos-ready/` pal-256，合计 69.0 KB）。
@@ -589,6 +594,8 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
      */
     private readonly _poolColor: Color[] = [];
     private readonly _poolTint: number[] = [];
+    /** L2 灰阶底纹乘法染色槽位档案（24-bit RGB 打包，0xFFFFFF = 无染色）；与 `_poolTint` 共用 `_poolColor`。 */
+    private readonly _poolMulTint: number[] = [];
     /**
      * `[WXG-T-951 修订]` 池位**钉位档案**：above 腿上次 `setSiblingIndex` 钉的父节点 + 目标序。
      * 两者都没变 ⇒ 本帧零调用（原写法每帧先比 `getSiblingIndex` 再调，真机实测详情页每帧
@@ -1150,13 +1157,28 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         // A=255），`UIOpacity` 钉 255 ⇒ 形状不透格底；⛔ 系数不得写进 `UIOpacity`。
         // 读不到 `dim` ⇒ 颜色回白（池位跨帧复用不串味），透明度仍按今日 `cmd.alpha`（菜单等非珠 blit）。
         const dim = tintFxDimRead(cmd.fx);
-        const want = dim !== undefined ? Math.max(0, Math.round((1 - dim) * 255)) : 255;
-        if (this._poolTint[slot] !== want) {
-            this._poolTint[slot] = want;
-            const col = this._poolColor[slot]!;
-            col.set(want, want, want, 255);
-            sp.color = col;
-            _setterHits.setColor += 1;
+        const mulHex = base === undefined && dim === undefined ? mulTintFxRead(cmd.fx) : undefined;
+        const mulRgb = mulHex !== undefined ? parseTintColor(mulHex) : undefined;
+        if (mulRgb !== undefined) {
+            const rgbKey = (mulRgb.r << 16) | (mulRgb.g << 8) | mulRgb.b;
+            if (this._poolMulTint[slot] !== rgbKey) {
+                this._poolMulTint[slot] = rgbKey;
+                this._poolTint[slot] = -1;
+                const col = this._poolColor[slot]!;
+                col.set(mulRgb.r, mulRgb.g, mulRgb.b, 255);
+                sp.color = col;
+                _setterHits.setColor += 1;
+            }
+        } else {
+            this._poolMulTint[slot] = 0xFFFFFF;
+            const want = dim !== undefined ? Math.max(0, Math.round((1 - dim) * 255)) : 255;
+            if (this._poolTint[slot] !== want) {
+                this._poolTint[slot] = want;
+                const col = this._poolColor[slot]!;
+                col.set(want, want, want, 255);
+                sp.color = col;
+                _setterHits.setColor += 1;
+            }
         }
         if (opacity) {
             const wantO = dim !== undefined
@@ -1576,6 +1598,7 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
             // `[WXG-T-1172]` 乘暗腿池位档案：一枚 `Color` 终身复用（等值不写 ⇒ 静帧零分配零上传）。
             this._poolColor.push(new Color(255, 255, 255, 255));
             this._poolTint.push(255);
+            this._poolMulTint.push(0xFFFFFF);
             this._poolPinParent.push(null);
             this._poolPinOrd.push(-1);
             sp = node.addComponent(Sprite);

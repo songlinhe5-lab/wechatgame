@@ -20,7 +20,7 @@ import {
 } from '../systems/powerup-inventory.js';
 import { defaultPowerupLevels, normalizePowerupLevels, type PowerupLevels } from '../systems/powerup-upgrade.js';
 import { normalizeFlowAuraState } from '../systems/flow-aura.js';
-import { DEFAULT_BEAD_STYLE_ID } from '../config/bead-styles/registry.js';
+import { DEFAULT_FREE_BEAD_STYLE_IDS } from '../config/bead-styles/registry.js';
 import { DEFAULT_SKIN_ID } from '../config/skins/registry.js';
 import { DEFAULT_VFX_THEME_ID, isRegisteredVfxThemeId } from '../config/vfx-themes.js';
 
@@ -291,7 +291,7 @@ export function defaultBeadsMeta(): BeadsMeta {
         replayCoinsToday: 0,
         replayCoinsDate: '',
         ownedSkinIds: [DEFAULT_SKIN_ID],
-        ownedBeadStyleIds: [DEFAULT_BEAD_STYLE_ID],
+        ownedBeadStyleIds: [...DEFAULT_FREE_BEAD_STYLE_IDS],
         powerupFreeUsedWindow: false,
         powerupFreeUsedRandom: false,
         powerupFreeUsedTray: false,
@@ -387,12 +387,16 @@ function cleanUidList(value: unknown): string[] {
  * 已拥有皮肤集合：只收非空字符串、去重，并**强制含默认肤**（⛔ 不回收）。
  * 仅在载入时跑（非热路径），⛔ 不得放进 `update` / `buildRenderModel`。
  */
-function ownedIds(value: unknown, defaultId: string): string[] {
+function ownedIds(value: unknown, defaultIds: string | readonly string[]): string[] {
     const list = Array.isArray(value)
         ? value.filter((v): v is string => typeof v === 'string' && v !== '')
         : [];
     const set = new Set(list);
-    set.add(defaultId);
+    if (typeof defaultIds === 'string') {
+        set.add(defaultIds);
+    } else {
+        for (const id of defaultIds) set.add(id);
+    }
     return Array.from(set);
 }
 
@@ -627,7 +631,7 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
         replayCoinsToday: int(raw['replayCoinsToday'], 0),
         replayCoinsDate: str(raw['replayCoinsDate'], ''),
         ownedSkinIds: ownedIds(raw['ownedSkinIds'], DEFAULT_SKIN_ID),
-        ownedBeadStyleIds: ownedIds(raw['ownedBeadStyleIds'], DEFAULT_BEAD_STYLE_ID),
+        ownedBeadStyleIds: ownedIds(raw['ownedBeadStyleIds'], DEFAULT_FREE_BEAD_STYLE_IDS),
         powerupFreeUsedWindow: flag(raw['powerupFreeUsedWindow']),
         powerupFreeUsedRandom: flag(raw['powerupFreeUsedRandom']),
         powerupFreeUsedTray: flag(raw['powerupFreeUsedTray']),

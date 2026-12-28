@@ -222,17 +222,17 @@ describe('planGroupFill · 模块级 scratch 复用零串扰', () => {
   it('与 countEmptyColorRun 交替调用互不串扰', () => {
     const g1 = new BeadGrid(['111111', '111111', '111111']);
     const g2 = new BeadGrid(['121212', '212121']);
-    expect(countEmptyColorRun(g1, 0, 0, 1, 100)).toBe(15);
+    expect(countEmptyColorRun(g1, 0, 0, 1, 100)).toBe(18);
     expect(countEmptyColorRun(g2, 0, 0, 1, 100)).toBe(6);
     expect(planGroupFill(g1, 0, 0, 1, 5)).toEqual([
       { row: 0, col: 1 },
       { row: 1, col: 0 },
       { row: 1, col: 1 },
       { row: 0, col: 2 },
-      { row: 1, col: 2 },
+      { row: 2, col: 0 },
     ]);
     expect(countEmptyColorRun(g1, 0, 0, 1, 4)).toBe(4);
-    expect(countEmptyColorRun(g2, 0, 1, 2, 100)).toBe(5);
+    expect(countEmptyColorRun(g2, 0, 1, 2, 100)).toBe(6);
     expect(planGroupFill(g2, 0, 0, 1, 2)).toEqual([
       { row: 1, col: 1 },
       { row: 0, col: 2 },
@@ -240,7 +240,7 @@ describe('planGroupFill · 模块级 scratch 复用零串扰', () => {
   });
 });
 
-/** 参考实现（旧版 Set + 分层 frontier 口径），用于逐颗等价对拍。 */
+/** 参考实现（分层 8 向 + 先判越界 + 正交优先 + 同层欧氏距离平方升序），用于逐颗等价对拍。 */
 function referencePlanGroupFill(
   grid: BeadGrid,
   fromRow: number,
@@ -253,9 +253,8 @@ function referencePlanGroupFill(
   const seen = new Set<number>();
   seen.add(fromRow * grid.cols + fromCol);
   const DELTAS = [
-    [-1, -1], [-1, 0], [-1, 1],
-    [0, -1], [0, 1],
-    [1, -1], [1, 0], [1, 1],
+    [-1, 0], [0, -1], [0, 1], [1, 0],
+    [-1, -1], [-1, 1], [1, -1], [1, 1],
   ];
   let frontier: { row: number; col: number }[] = [{ row: fromRow, col: fromCol }];
   while (frontier.length > 0 && out.length < beadCount) {
@@ -264,16 +263,24 @@ function referencePlanGroupFill(
       for (const [dr, dc] of DELTAS) {
         const r = cellPos.row + dr;
         const c = cellPos.col + dc;
+        if (r < 0 || r >= grid.rows || c < 0 || c >= grid.cols) continue;
         const key = r * grid.cols + c;
         if (seen.has(key)) continue;
         seen.add(key);
         const cell = grid.cell(r, c);
         if (!cell || cell.state !== 'empty' || cell.colorIdx !== colorIdx) continue;
-        out.push({ row: r, col: c });
         next.push({ row: r, col: c });
-        if (out.length >= beadCount) break;
       }
+    }
+    next.sort((a, b) => {
+      const da = (a.row - fromRow) ** 2 + (a.col - fromCol) ** 2;
+      const db = (b.row - fromRow) ** 2 + (b.col - fromCol) ** 2;
+      if (da !== db) return da - db;
+      return a.row * grid.cols + a.col - (b.row * grid.cols + b.col);
+    });
+    for (const p of next) {
       if (out.length >= beadCount) break;
+      out.push(p);
     }
     frontier = next;
   }

@@ -24,7 +24,7 @@
 |---:|---|---:|---:|:--:|
 | 1 | `production/TASKS-DETAIL.md` | 715072 | 18502 | normal |
 | 2 | `production/TASKS.md` | 228837 | 732 | hot |
-| 3 | `games/beads/design/gdd/powerups-v2.md` | 158310 | 2381 | normal |
+| 3 | `games/beads/design/gdd/powerups-v2.md` | 159124 | 2406 | normal |
 | 4 | `games/beads/design/art/specs/assets-spec.md` | 125012 | 2173 | normal |
 | 5 | `docs/architecture/ui-architecture-beads.md` | 118360 | 661 | normal |
 | 6 | `production/qa/beads/g4-regression-report.md` | 86807 | 2201 | normal |
@@ -40,7 +40,7 @@
 | 16 | `games/beads/design/art/specs/accessibility.md` | 37393 | 205 | normal |
 | 17 | `games/beads/design/ux/CHANGELOG-ux-spec.md` | 29799 | 101 | normal |
 | 18 | `memory/2026-10-04.md` | 28255 | 930 | normal |
-| 19 | `games/beads/design/gdd/input-control.md` | 26335 | 219 | normal |
+| 19 | `games/beads/design/gdd/input-control.md` | 26534 | 220 | normal |
 | 20 | `games/beads/design/gdd/save-progress.md` | 26135 | 305 | normal |
 
 ## 3. 超限清单（超过所属类别上限）
@@ -51,7 +51,7 @@
 |---|---:|---:|:--:|
 | `production/TASKS-DETAIL.md` | 715072 | tasksDetail · 205000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `production/TASKS.md` | 228837 | tasksIndex · 80000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
-| `games/beads/design/gdd/powerups-v2.md` | 158310 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
+| `games/beads/design/gdd/powerups-v2.md` | 159124 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `games/beads/design/art/specs/assets-spec.md` | 125012 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `docs/architecture/ui-architecture-beads.md` | 118360 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `production/qa/beads/g4-regression-report.md` | 86807 | ledger · 16000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
@@ -67,7 +67,7 @@
 | `games/beads/design/art/specs/accessibility.md` | 37393 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `games/beads/design/ux/CHANGELOG-ux-spec.md` | 29799 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `memory/2026-10-04.md` | 28255 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
-| `games/beads/design/gdd/input-control.md` | 26335 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
+| `games/beads/design/gdd/input-control.md` | 26534 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `games/beads/design/gdd/save-progress.md` | 26135 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `games/beads/design/ux/arc-level-select-spec.md` | 25189 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `games/beads/design/proposals/star-economy-and-retention.md` | 23776 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |

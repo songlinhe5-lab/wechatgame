@@ -36,7 +36,7 @@ import {
   type MutableDialogButtonSpec,
 } from '../dialog-template';
 import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from '../modal-frame';
-import { TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT, estimateLabelWidth } from '../wood-controls';
+import { TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT, drawWoodActionButton, estimateLabelWidth } from '../wood-controls';
 import { WOOD_CONTROL_INK } from '../../config/wood-palette';
 import { DIALOG_CONTENT_TEXTURES } from '../../config/tuning/dialog';
 import { menuBitmapReady } from '../meta-widgets';
@@ -474,39 +474,38 @@ function drawClearContent(
 
   // `[WXG-T-1360]` 渐进结算快捷钮（内容带底部净空左侧两枚；未开启零命令）。
   if (snap.clearSkinsShortcutVisible && layout.skinsShortcutRect !== undefined) {
-    drawClearShortcutButton(b, geo, layout.skinsShortcutRect, '去装扮', snap.pressedButton === 'open-skins-shortcut');
+    drawClearShortcutButton(b, geo, layout.skinsShortcutRect, '去装扮', snap.pressedButton === 'open-skins-shortcut', snap.reduceMotion);
   }
   if (snap.clearPostcardShareVisible && layout.postcardShareRect !== undefined) {
-    drawClearShortcutButton(b, geo, layout.postcardShareRect, '寄明信片', snap.pressedButton === 'share-postcard');
+    drawClearShortcutButton(b, geo, layout.postcardShareRect, '寄明信片', snap.pressedButton === 'share-postcard', snap.reduceMotion);
   }
 
   // 特化钮（回放 / 2× 领豆）已于 `[WXG-T-1222 后续 · §20-1 收口]` 改由 kit 的
   // `drawDialogTemplate({ extraButtons })` 绘制（时序不变 = 内容腿之后、底钮行之前）。
 }
 
-/** `[WXG-T-1360]` 结算快捷钮木牌胶囊（与 `drawClearContent` 同域；纯绘制、零分配）。 */
+/** `[WXG-T-1360]` 结算快捷钮（复用通用 9-slice 木纹按钮 `drawWoodActionButton`，与弹窗其他按钮同源）。 */
 function drawClearShortcutButton(
   b: RenderModelBuilder,
   geo: ModalFrameGeometry,
   rect: { readonly xMin: number; readonly yMin: number; readonly xMax: number; readonly yMax: number },
   label: string,
   pressed: boolean,
+  reduceMotion: boolean,
 ): void {
-  const dy = pressed ? -3 : 0;
-  const x = frameX(geo, rect.xMin);
-  const y = frameY(geo, rect.yMin + dy);
-  const w = frameLen(geo, rect.xMax - rect.xMin);
-  const h = frameLen(geo, rect.yMax - rect.yMin);
-  const r = h / 2;
-  b.rect(x, y, w, h, { fill: AMBER_TAB_TOP, radius: r });
-  b.rect(x, y, w, h, { stroke: GOLD_ACCENT, lineWidth: frameLen(geo, 2), radius: r });
-  b.text(x + w / 2, y + h / 2, label, {
-    fill: WOOD_CONTENT_TEXT,
-    font: frameFont(geo, UI_FONT.cell),
-    align: 'center',
-    baseline: 'middle',
-    shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 1), offsetY: frameLen(geo, -1), blur: frameLen(geo, 1) },
-  });
+  drawWoodActionButton(
+    b,
+    frameX(geo, rect.xMin),
+    frameY(geo, rect.yMin),
+    frameLen(geo, rect.xMax - rect.xMin),
+    frameLen(geo, rect.yMax - rect.yMin),
+    label,
+    frameFont(geo, UI_FONT.cell),
+    'confirm',
+    false,
+    pressed,
+    reduceMotion,
+  );
 }
 
 /**

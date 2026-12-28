@@ -17,7 +17,7 @@
  */
 
 import { MASK_CANONICAL_SIZE, MASK_SCHEMA_VERSION, MASK_TILE_SUFFIX, type BeadMaskGauge, type BeadMaskKind } from '../../framework/index';
-import { AMBER_BEESWAX_STYLE_ID, CELADON_CRACKLE_STYLE_ID, CERAMIC_GLAZE_STYLE_ID, JELLY_STYLE_ID, MATTE_STYLE_ID, PEARL_STYLE_ID, WOOD_LACQUER_STYLE_ID } from '../config/tuning/bead-style';
+import { AMBER_BEESWAX_STYLE_ID, baseBeadStyleId, beadStyleHoleGauge, CELADON_CRACKLE_STYLE_ID, CERAMIC_GLAZE_STYLE_ID, JELLY_STYLE_ID, MATTE_STYLE_ID, PEARL_STYLE_ID, WOOD_LACQUER_STYLE_ID } from '../config/tuning/bead-style';
 import { BEAD_PITCH, TINT_LOD_MAX_UPSCALE } from '../config/tuning/board-grid';
 import { TILE_BLEED, TINT_MASK_GAUGE_PIN } from '../config/tuning/board';
 
@@ -233,7 +233,7 @@ export function extraStyleTintMaskIds(
  * 底 tile 白名单查表（同 `tintMaskId` 的纪律：未定稿风格 ⇒ `undefined` ⇒ 视图层不合并）。
  */
 export function tintTileMaskId(gauge: BeadMaskGauge, styleId: string): string | undefined {
-    const byGauge = MASK_TILE_ID_TABLE[styleId];
+    const byGauge = MASK_TILE_ID_TABLE[baseBeadStyleId(styleId)];
     if (byGauge === undefined || typeof byGauge !== 'object') return undefined;
     return byGauge[resolveTintGauge(gauge)];
 }
@@ -250,12 +250,13 @@ export function tintMaskId(
     gauge: BeadMaskGauge,
     styleId: string,
 ): string | undefined {
-    const byKind = MASK_ID_TABLE[styleId];
+    const byKind = MASK_ID_TABLE[baseBeadStyleId(styleId)];
     // ⛔ 显式 `typeof` 守卫：挡掉原型链键（`'constructor'` 等）落到非 plain object 的情形。
     if (byKind === undefined || typeof byKind !== 'object') return undefined;
     const byGauge = byKind[kind];
     if (byGauge === undefined || typeof byGauge !== 'object') return undefined;
-    return byGauge[resolveTintGauge(gauge)];
+    const effectiveGauge = kind === 'bead' ? beadStyleHoleGauge(styleId) : gauge;
+    return byGauge[resolveTintGauge(effectiveGauge)];
 }
 
 /** 白名单里已定稿的风格 id 列表（**只读副本**，供守卫/诊断打印；⛔ 非热路径）。 */

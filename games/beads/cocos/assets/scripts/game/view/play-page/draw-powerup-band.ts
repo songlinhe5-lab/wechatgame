@@ -55,7 +55,7 @@ export function drawSweep(builder: RenderModelBuilder, snap: BeadsSnapshot, them
         if (p <= 0 || p >= 1) return; // 未起播 / 已到点 ⇒ 零图元
         if (kind === 'windowRestore') drawIronPowerupFx(builder, snap, p, theme, gpuPowerupVfxActive);
         else if (kind === 'randomRestore') drawSievePowerupFx(builder, snap, p, theme, gpuPowerupVfxActive);
-        else drawBrushPowerupFx(builder, snap, p, theme, gpuPowerupVfxActive);
+        else drawBrushPowerupFx(builder, snap, p, theme);
         return;
     }
     if (snap.sweepProgress <= 0 || snap.reduceMotion) return;
@@ -101,7 +101,7 @@ function drawIronPowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p: 
         fill: withAlpha(fillHex, ironFxScratch.fillAlpha), stroke: withAlpha(accentHex, ironFxScratch.frameAlpha),
         lineWidth: 3, radius: Math.round(cell * 0.28),
     });
-    if (!gpuPowerupVfxActive) drawIronBurstAccent(builder, snap, p, accentHex, theme);
+    drawIronBurstAccent(builder, snap, p, accentHex, theme, gpuPowerupVfxActive);
     // 框内 45° 热波（`u = x − y` 半平面双裁 ∩ 矩形），仅在压合后窗（`waveAlpha > 0`）。
     const wa = ironFxScratch.waveAlpha;
     if (wa > 0.005) {
@@ -142,7 +142,7 @@ function drawSievePowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p:
     if (env <= 0.005) return;
     const n = snap.solverCellCount;
     const accentHex = theme.isClassic ? WOOD_CONTROL_INK.goldAccent : theme.vfxAccent;
-    if (!gpuPowerupVfxActive) drawSieveBurstAccent(builder, snap, p, accentHex, theme);
+    drawSieveBurstAccent(builder, snap, p, accentHex, theme, gpuPowerupVfxActive);
     if (n <= 0) return;
     const sparkHex = theme.isClassic ? WOOD_CONTROL_INK.amberTabBorder : theme.vfxGlow;
     for (let k = 0; k < n; k++) {
@@ -167,7 +167,7 @@ function drawSievePowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p:
  * 盘面 `(powerupBrushToRow, powerupBrushToCol)` 格心的 `STRANDS` 束暖金流线弧段 + `MOTE_COUNT`
  * 枚随行微粒。`reduceMotion` ⇒ 目标簇一瞬静态柔金环。全复用 `brushPtScratch`（`brushStreamlinePointInto` 写点）。
  */
-function drawBrushPowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p: number, theme: VfxTheme, gpuPowerupVfxActive: boolean): void {
+function drawBrushPowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p: number, theme: VfxTheme): void {
     const from = snap.powerupBrushFromSlot, toRow = snap.powerupBrushToRow, toCol = snap.powerupBrushToCol;
     if (from < 0 || toRow < 0 || toCol < 0) return;
     const rm = snap.reduceMotion;
@@ -177,7 +177,7 @@ function drawBrushPowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p:
     const moteHex = theme.isClassic ? WOOD_CONTROL_INK.amberTabBorder : theme.vfxGlow;
     const x1 = boardCenterX(snap, toCol);
     const y1 = boardCenterY(snap, toRow);
-    if (!gpuPowerupVfxActive) drawSwapArcs(builder, snap, p, accentHex);
+    drawSwapArcs(builder, snap, p, accentHex);
     if (rm) {
         drawStateRing(builder, x1, y1, ringFitSize(snap.gridCell * 1.06, POWERUP_FX_RING_LINEWIDTH, snap.gridPitch), accentHex, 1, POWERUP_FX_RING_LINEWIDTH);
         return;

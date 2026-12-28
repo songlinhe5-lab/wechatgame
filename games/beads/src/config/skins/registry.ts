@@ -51,7 +51,7 @@ export const TABLE_MAT_MIN_HSV_VALUE = 0.78;
 
 /**
  * `[WXG-T-1446]` 台面垫程序化桌面质感标识（纯数据枚举，零逻辑分支；
- * 绘制实现见 `view/wood-controls.ts::drawTableMatSurface`，全部 `back: true` 落珠面下）。
+ * 绘制实现见 `view/table-mat-surface.ts::drawTableMatSurface`，全部 `back: true` 落珠面下）。
  */
 export type TableMatPattern =
     | 'none'
@@ -67,6 +67,27 @@ export type TableMatPattern =
  * `endpointCoeffs` / `beadStyleDefault` / `inkMap` 均未开放，**不预留**，
  * 与 bead-styles「未注册风格不得预留 styleId」同纪律）。
  */
+/**
+ * L2 灰阶底纹运行时乘法染色令牌（每套主题仅填此 7 枚色表，无需逐主题重绘全套位图；
+ * 不改动 `palette.ts` 59 枚色表锁）。全部经 WCAG 2.1 AA（≥4.5:1）机械门禁校验。
+ */
+export interface SkinUiTintTokens {
+    /** 托盘外框 / 道具卡外框 / 顶栏计时木牌乘法色。 */
+    readonly woodFrameTint: string;
+    /** 托盘内槽 / 内容框底面乘法色。 */
+    readonly woodWellTint: string;
+    /** 确认主钮 / 设置木钮 / 结算主钮乘法色。 */
+    readonly btnConfirmTint: string;
+    /** 取消次钮 / 结算次钮乘法色。 */
+    readonly btnCancelTint: string;
+    /** 道具卡亚麻内底 / 提示气泡乘法色。 */
+    readonly woodLinenTint: string;
+    /** 深色木面与主钮上的浅字色。 */
+    readonly tintLightText: string;
+    /** 浅色次钮与亚麻卡心上的深字色。 */
+    readonly tintDarkText: string;
+}
+
 export interface BeadsSkin {
     /** 皮肤 id（持久化于 `settings.skinId`；studio 导出链 `levelDraft.skin` 引用同键）。 */
     readonly id: string;
@@ -74,11 +95,17 @@ export interface BeadsSkin {
     readonly label: string;
     /** 桌面材质程序化纹理类型（默认暖纸为 `'none'`，保证历史金样零漂移）。 */
     readonly pattern: TableMatPattern;
+    /** `[WXG-T-1453]` 台面垫氛围短句（10–14 字，确认页展示，纯表现字段）。 */
+    readonly tagline: string;
+    /** `[WXG-T-1453]` 海报画芯专属印章短语（4 字；默认暖纸为 `''` 零绘制）。 */
+    readonly posterStamp: string;
     /** UI 令牌整实例（渲染链唯一消费面 = 现有 `BeadsPalette` 形参通道，不造第二套）。 */
     readonly tokens: BeadsPalette;
+    /** L2 灰阶底纹乘法染色令牌与配套对比度锁定字色。 */
+    readonly uiTint: SkinUiTintTokens;
 }
 
-// ─────────────── [WXG-T-1330 / WXG-T-1446] 5 款低饱和台面垫（索引 2..6，按单价升序；仅覆写 9 枚静底键）───────────────
+// ─────────────── [WXG-T-1330 / WXG-T-1446] 5 款低饱和台面垫（仅覆写 9 枚静底键）───────────────
 
 const SAKURA_LINEN_TOKENS: BeadsPalette = Object.freeze({
     ...DEFAULT_PALETTE,
@@ -92,11 +119,23 @@ const SAKURA_LINEN_TOKENS: BeadsPalette = Object.freeze({
     cardDisabled: '#F8F0F2',
     cardDisabledBorder: '#E6D6DA',
 });
+const SAKURA_LINEN_UI_TINT: SkinUiTintTokens = Object.freeze({
+    woodFrameTint: '#9B606B',
+    woodWellTint: '#6E3F49',
+    btnConfirmTint: '#A35666',
+    btnCancelTint: '#FCF3F5',
+    woodLinenTint: '#F5E7EA',
+    tintLightText: '#FFF8F9',
+    tintDarkText: '#4A232C',
+});
 export const SAKURA_LINEN_SKIN: BeadsSkin = Object.freeze({
     id: 'sakura-linen',
     label: '浅樱亚麻',
     pattern: 'sakura-linen',
+    tagline: '窗边微风落樱，轻盈柔和桌面',
+    posterStamp: '樱窗小记',
     tokens: SAKURA_LINEN_TOKENS,
+    uiTint: SAKURA_LINEN_UI_TINT,
 });
 
 const CELADON_CLOTH_TOKENS: BeadsPalette = Object.freeze({
@@ -111,11 +150,23 @@ const CELADON_CLOTH_TOKENS: BeadsPalette = Object.freeze({
     cardDisabled: '#EEF6F2',
     cardDisabledBorder: '#CFE0D8',
 });
+const CELADON_CLOTH_UI_TINT: SkinUiTintTokens = Object.freeze({
+    woodFrameTint: '#4A786D',
+    woodWellTint: '#32564E',
+    btnConfirmTint: '#3F7467',
+    btnCancelTint: '#F2F9F6',
+    woodLinenTint: '#E5F2EC',
+    tintLightText: '#F5FFFA',
+    tintDarkText: '#1E3B34',
+});
 export const CELADON_CLOTH_SKIN: BeadsSkin = Object.freeze({
     id: 'celadon-cloth',
     label: '青瓷素布',
     pattern: 'celadon-weave',
+    tagline: '温润青瓷布纹，清雅安神一局',
+    posterStamp: '青瓷雅集',
     tokens: CELADON_CLOTH_TOKENS,
+    uiTint: CELADON_CLOTH_UI_TINT,
 });
 
 const WALNUT_LIGHT_TOKENS: BeadsPalette = Object.freeze({
@@ -130,11 +181,23 @@ const WALNUT_LIGHT_TOKENS: BeadsPalette = Object.freeze({
     cardDisabled: '#F2EAE0',
     cardDisabledBorder: '#D6CCC0',
 });
+const WALNUT_LIGHT_UI_TINT: SkinUiTintTokens = Object.freeze({
+    woodFrameTint: '#6E4932',
+    woodWellTint: '#472D1D',
+    btnConfirmTint: '#7A4C2E',
+    btnCancelTint: '#F3ECE2',
+    woodLinenTint: '#EAE0D1',
+    tintLightText: '#FFF7EB',
+    tintDarkText: '#361E0F',
+});
 export const WALNUT_LIGHT_SKIN: BeadsSkin = Object.freeze({
     id: 'walnut-light',
     label: '胡桃浅木垫',
     pattern: 'walnut-plank',
+    tagline: '温润胡桃浅木，经典工坊质感',
+    posterStamp: '木艺珍藏',
     tokens: WALNUT_LIGHT_TOKENS,
+    uiTint: WALNUT_LIGHT_UI_TINT,
 });
 
 const WINTER_FLEECE_TOKENS: BeadsPalette = Object.freeze({
@@ -149,11 +212,23 @@ const WINTER_FLEECE_TOKENS: BeadsPalette = Object.freeze({
     cardDisabled: '#EEF0F5',
     cardDisabledBorder: '#D2D5E0',
 });
+const WINTER_FLEECE_UI_TINT: SkinUiTintTokens = Object.freeze({
+    woodFrameTint: '#5B6278',
+    woodWellTint: '#3D4254',
+    btnConfirmTint: '#566080',
+    btnCancelTint: '#F2F4F8',
+    woodLinenTint: '#E6E9F0',
+    tintLightText: '#F7F9FC',
+    tintDarkText: '#262B3A',
+});
 export const WINTER_FLEECE_SKIN: BeadsSkin = Object.freeze({
     id: 'winter-fleece',
     label: '冬夜暖绒灰',
     pattern: 'winter-fleece',
+    tagline: '冬夜暖绒柔灰，静谧手作时光',
+    posterStamp: '冬夜暖作',
     tokens: WINTER_FLEECE_TOKENS,
+    uiTint: WINTER_FLEECE_UI_TINT,
 });
 
 const GINGHAM_LINEN_TOKENS: BeadsPalette = Object.freeze({
@@ -168,15 +243,35 @@ const GINGHAM_LINEN_TOKENS: BeadsPalette = Object.freeze({
     cardDisabled: '#F6F3EC',
     cardDisabledBorder: '#E3DDD0',
 });
+const GINGHAM_LINEN_UI_TINT: SkinUiTintTokens = Object.freeze({
+    woodFrameTint: '#8C6B4A',
+    woodWellTint: '#5E442C',
+    btnConfirmTint: '#8F643A',
+    btnCancelTint: '#F8F5EE',
+    woodLinenTint: '#EFEAE0',
+    tintLightText: '#FFFBF2',
+    tintDarkText: '#3E2A16',
+});
 export const GINGHAM_LINEN_SKIN: BeadsSkin = Object.freeze({
     id: 'gingham-linen',
     label: '格纹棉麻浅垫',
     pattern: 'gingham',
+    tagline: '素雅格纹棉麻，清新田园桌布',
+    posterStamp: '格纹手作',
     tokens: GINGHAM_LINEN_TOKENS,
+    uiTint: GINGHAM_LINEN_UI_TINT,
 });
 
-/** 注册序即池序即循环序；首位 = 默认肤（裁定 1：暖纸即默认；`REGISTRY[0/1]` 索引冻结不变）。 */
+/** `[WXG-T-1453]` 一期活跃注册池（单页 2×2；首位 = 默认肤，顺序冻结）。 */
 const REGISTRY: readonly BeadsSkin[] = Object.freeze([
+    WARM_PAPER_SKIN,
+    COOL_VIOLET_SKIN,
+    SAKURA_LINEN_SKIN,
+    CELADON_CLOTH_SKIN,
+]);
+
+/** `[WXG-T-1453]` 全量已知皮肤（含二期预留 3 款，供 `BY_ID` 爷爷条款与 HSV 门禁使用）。 */
+const ALL_SKINS: readonly BeadsSkin[] = Object.freeze([
     WARM_PAPER_SKIN,
     COOL_VIOLET_SKIN,
     SAKURA_LINEN_SKIN,
@@ -186,24 +281,29 @@ const REGISTRY: readonly BeadsSkin[] = Object.freeze([
     GINGHAM_LINEN_SKIN,
 ]);
 
-const BY_ID: ReadonlyMap<string, BeadsSkin> = new Map(REGISTRY.map((s) => [s.id, s]));
+const BY_ID: ReadonlyMap<string, BeadsSkin> = new Map(ALL_SKINS.map((s) => [s.id, s]));
 
 /** 默认肤（直引注册项本身，不查表）。 */
 export const DEFAULT_SKIN: BeadsSkin = WARM_PAPER_SKIN;
 /** 默认肤 id 对外别名（存档层 / snapshot 初值用，⛔ 不得另写字面量）。 */
 export const DEFAULT_SKIN_ID = WARM_PAPER_SKIN.id;
 
-/** 全部已注册皮肤（返回冻结数组，禁运行时增删）。 */
+/** 一期活跃已注册皮肤（返回冻结数组，禁运行时增删）。 */
 export function registeredSkins(): readonly BeadsSkin[] {
     return REGISTRY;
 }
 
-/** 已注册 skinId 列表（设置钮计数 = `S9§8-19` 同形状：注册数 ≤ 1 ⇒ 钮不呈现）。 */
+/** `[WXG-T-1453]` 全量已知皮肤（含二期预留 3 款，供 HSV 门禁与爷爷条款单测使用）。 */
+export function allKnownSkins(): readonly BeadsSkin[] {
+    return ALL_SKINS;
+}
+
+/** 一期活跃已注册 skinId 列表（设置钮计数 = `S9§8-19` 同形状：注册数 ≤ 1 ⇒ 钮不呈现）。 */
 export function registeredSkinIds(): readonly string[] {
     return REGISTRY.map((s) => s.id);
 }
 
-/** 按 id 取皮肤；未注册 ⇒ undefined（调用方负责降级，⛔ 不得静默回退他档）。 */
+/** 按 id 取皮肤（含二期预留爷爷条款）；未注册 ⇒ undefined（调用方负责降级，⛔ 不得静默回退他档）。 */
 export function skinById(id: string): BeadsSkin | undefined {
     return BY_ID.get(id);
 }

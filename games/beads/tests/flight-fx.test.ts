@@ -2,14 +2,16 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { RenderModelBuilder, type BlitCommand, type RenderModel } from '@wxgame/framework';
 import {
   DEFAULT_TUNING,
+  FLIGHT_ARC_MAX_PX,
   FLIGHT_BOARD_TO_BOARD_MS,
   FLIGHT_BOARD_TO_TRAY_MS,
   FLIGHT_KIND_BOARD_TO_BOARD,
   FLIGHT_KIND_BOARD_TO_TRAY,
   FLIGHT_KIND_TRAY_TO_BOARD,
+  FLIGHT_PLACE_BEZIER_SPREAD_MS,
   FLIGHT_POOL_MAX,
   FLIGHT_TRAY_TO_BOARD_MS,
-  FLIGHT_TRAY_TO_BOARD_SPREAD_MS,
+  placementFlightDelayMs,
   TRAY_COLS,
   trayLayout,
 } from '../src/config/tuning.js';
@@ -101,11 +103,10 @@ describe('TODO-FLOW-04 · 定长飞行池', () => {
     const base = h.game.snapshot;
     const fx = new FeedbackFx({ playing: true });
     for (let i = 0; i < FLIGHT_POOL_MAX; i++) {
-      expect(fx.pushBoardToBoard(0, i, 4, i, 1, i, FLIGHT_POOL_MAX)).toBe(true);
+      expect(fx.pushBoardToBoard(0, i, 4, i, 1, 0, 1)).toBe(true);
     }
-    // `[WXG-T-1154 · P0-3]` 盘→盘 `n>=2` 现已错峰（总偏移 ≤ `SPREAD_MS`）⇒ 步进窗加满
-    // 错峰上限再判「全部已触底」，旧无错峰口径的 `+1ms` 会把未到位的飞行画进 blit。
-    stepFx(fx, (FLIGHT_BOARD_TO_BOARD_MS + FLIGHT_TRAY_TO_BOARD_SPREAD_MS + 1) / 1000);
+    // 同拍起飞后推进至全部 32 槽刚好触底进入 fillPop 回弹期（第 33 颗应回收回弹槽照常飞行）。
+    stepFx(fx, (FLIGHT_BOARD_TO_BOARD_MS + 1) / 1000);
     expect(snapOf(fx).flightCount).toBe(FLIGHT_POOL_MAX);
 
     fx.pushGroupLand(1, 1, 1);
@@ -167,10 +168,10 @@ describe('TODO-FLOW-04 · 定长飞行池', () => {
     const to = trayPoint(1);
     const progress = base.flightProgress[1]!;
     const eased = 1 - (1 - progress) * (1 - progress);
-    const arc = Math.max(18, Math.min(64, Math.hypot(to.x - from.x, to.y - from.y) * 0.18));
+    const arc = Math.max(18, Math.min(FLIGHT_ARC_MAX_PX, Math.hypot(to.x - from.x, to.y - from.y) * 0.18));
     expect(blits[0]!.x + blits[0]!.w / 2).toBeCloseTo(from.x + (to.x - from.x) * eased, 6);
     expect(blits[0]!.y + blits[0]!.h / 2).toBeCloseTo(
-      from.y + (to.y - from.y) * eased + Math.sin(Math.PI * progress) * arc,
+      from.y + (to.y - from.y) * eased + Math.sin(Math.PI * eased) * arc,
       6,
     );
   });
@@ -201,17 +202,26 @@ describe('TODO-FLOW-04 · 定长飞行池', () => {
 
     const toTray = new FeedbackFx({ playing: true });
     for (let i = 0; i < 6; i++) toTray.pushBoardToTray(0, i, i, 1, i, 6);
-    stepFx(toTray, 0.219);
+    const delay5 = placementFlightDelayMs(5);
+    stepFx(toTray, (FLIGHT_BOARD_TO_TRAY_MS + delay5 - 2) / 1000);
     expect(snapOf(toTray).flightProgress[5]).toBeLessThan(1);
-    stepFx(toTray, 0.002);
+    stepFx(toTray, 4 / 1000);
     expect(snapOf(toTray).flightPopProgress[5]).toBeGreaterThan(0);
 
     const toBoard = new FeedbackFx({ playing: true });
     for (let i = 0; i < 8; i++) toBoard.pushTrayToBoard(i, 0, i, 1, i, 8);
-    stepFx(toBoard, (FLIGHT_TRAY_TO_BOARD_MS + 69) / 1000);
+    const delay7 = placementFlightDelayMs(7);
+    stepFx(toBoard, (FLIGHT_TRAY_TO_BOARD_MS + delay7 - 2) / 1000);
     expect(snapOf(toBoard).flightProgress[7]).toBeLessThan(1);
-    stepFx(toBoard, 22 / 1000);
+    stepFx(toBoard, 4 / 1000);
     expect(snapOf(toBoard).flightPopProgress[7]).toBeGreaterThan(0);
+
+    // 贝塞尔错峰曲线特性：前段间隔大于后段，≥20 颗后收敛至总渐进跨度（几乎同时起飞）。
+    const gap01 = placementFlightDelayMs(1) - placementFlightDelayMs(0);
+    const gap9_10 = placementFlightDelayMs(10) - placementFlightDelayMs(9);
+    expect(gap01).toBeGreaterThan(gap9_10);
+    expect(placementFlightDelayMs(20)).toBe(FLIGHT_PLACE_BEZIER_SPREAD_MS);
+    expect(placementFlightDelayMs(30)).toBe(FLIGHT_PLACE_BEZIER_SPREAD_MS);
   });
 
   it('盘→盘严格保留 planConsumeOrder → planGroupFill 的逐颗配对', () => {
@@ -342,11 +352,11 @@ describe('TODO-FLOW-04 · 首帧隐藏、落座与屏外退化', () => {
     const clampedX = Math.min(Math.max(rawFrom.x, half), 750 - half);
     const clampedY = Math.min(Math.max(rawFrom.y, half), 1334 - half);
     const eased = 1 - (1 - 0.5) * (1 - 0.5);
-    const arcTray = Math.max(18, Math.min(64, Math.hypot(tray.x - clampedX, tray.y - clampedY) * 0.18));
+    const arcTray = Math.max(18, Math.min(FLIGHT_ARC_MAX_PX, Math.hypot(tray.x - clampedX, tray.y - clampedY) * 0.18));
     const toTrayBlit = beadBlits(render(toTray))[0]!;
     expect(toTrayBlit.x + toTrayBlit.w / 2).toBeCloseTo(clampedX + (tray.x - clampedX) * eased, 6);
     expect(toTrayBlit.y + toTrayBlit.h / 2).toBeCloseTo(
-      clampedY + (tray.y - clampedY) * eased + Math.sin(Math.PI * 0.5) * arcTray,
+      clampedY + (tray.y - clampedY) * eased + Math.sin(Math.PI * eased) * arcTray,
       6,
     );
 
@@ -429,13 +439,13 @@ describe('TODO-FLOW-04 · 首帧隐藏、落座与屏外退化', () => {
     const blit = beadBlits(render(snap))[0]!;
     const from = boardPoint(snap, 0, 0);
     const to = boardPoint(snap, 0, 5);
-    const expectedArc = Math.max(18, Math.min(64, Math.hypot(to.x - from.x, to.y - from.y) * 0.18));
+    const expectedArc = Math.max(18, Math.min(FLIGHT_ARC_MAX_PX, Math.hypot(to.x - from.x, to.y - from.y) * 0.18));
     const eased = 1 - (1 - 0.5) * (1 - 0.5);
     expect(blit.x + blit.w / 2).toBeCloseTo(from.x + (to.x - from.x) * eased, 6);
     // [BUGFIX 2026-12-04] 盘→盘弧线**上凸**（`−arc`）：row 0 = 珠面最下行，下凸会把珠子
     // 压进底槽面板上方（`flights` 在 `BlitLayerUI` 顶层 ⇒ 视觉「珠子骑在底槽上面」）。
-    // 幅值契约 `clamp(dist×0.18, 18, 64)` 不变，只翻凸向。
-    expect(blit.y + blit.h / 2).toBeCloseTo(from.y + (to.y - from.y) * eased - expectedArc, 6);
+    // 弧高跟主轴 eased 同步收口（避免末段错位），上限由 `FLIGHT_ARC_MAX_PX` 统一收拢。
+    expect(blit.y + blit.h / 2).toBeCloseTo(from.y + (to.y - from.y) * eased - Math.sin(Math.PI * eased) * expectedArc, 6);
   });
 
   it('I4：取走其他珠导致托盘压缩时，在途盘→托目标随身份重映射', () => {

@@ -604,10 +604,10 @@ describe('BeadsShell — 装扮馆 skins 弹窗：入口 · 卡区 · 珠面买�
         expect(cs[0]!.box.w).toBe(expectedColW);
         expect(plate.w).toBe(581);
         expect(cs[0]!.box.h).toBe(SKINS_CARD_H);
-        // `[WXG-T-1331 §3.2]` 卡区锚定模版 `content`（509×794，顶缘 993）：双页签下方
-        // `cardsTop = content.y + content.h - 88 = 905` ⇒ 首卡 y∈[665,905]。
-        expect(cs[0]!.box.y).toBe(665);
-        expect(cs[0]!.box.y + cs[0]!.box.h).toBe(905);
+        // 卡区锚定模版 `content`（509×794，顶缘 993）：页签下方
+        // `cardsTop = content.y + content.h - 80 = 913` ⇒ 首卡 y∈[637,913]。
+        expect(cs[0]!.box.y).toBe(637);
+        expect(cs[0]!.box.y + cs[0]!.box.h).toBe(913);
         expect(cs[1]!.box.x).toBeGreaterThan(cs[0]!.box.x + cs[0]!.box.w); // 左右同排分居
         expect(cs[1]!.box.y).toBe(cs[0]!.box.y);
     });

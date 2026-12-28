@@ -26,8 +26,11 @@ CCEffect %{
         ringParams: { value: [-1.0, 0.14, 0.06, 0.52] }
         # x: frostCrackleMix [0=暖雾, 1=青瓷冰裂], y: coreEmissive, z: paperGrain, w: legacyAdditive
         styleParams: { value: [0.0, 0.42, 0.18, 0.0] }
+        # x: lutEnabled [0=程序渐变, 1=启用1D LUT], y: warmRowV, z: frostRowV, w: lutStrength
+        lutParams: { value: [0.0, 0.125, 0.375, 0.85] }
         mainTexture: { value: white }
         noiseTexture: { value: white }
+        lutTexture: { value: white }
 }%
 
 CCProgram vs %{
@@ -60,10 +63,12 @@ CCProgram fs %{
     vec4 tintColor;
     vec4 ringParams;
     vec4 styleParams;
+    vec4 lutParams;
   };
 
   uniform sampler2D mainTexture;
   uniform sampler2D noiseTexture;
+  uniform sampler2D lutTexture;
 
   vec4 frag () {
     // ringParams.x < 0 时启用顶点色单实例进度（1 - v_color.a），保多环同材质 1 DrawCall
@@ -112,6 +117,12 @@ CCProgram fs %{
     vec3 pigmentRgb = mix(baseTint * 0.76, baseTint * 1.05, smoothstep(0.1, 0.8, activeNoise));
     vec3 highlightRgb = mix(baseTint, vec3(1.0, 0.98, 0.92), 0.75);
     vec3 finalAlbedo = mix(pigmentRgb, highlightRgb, clamp(innerFilament * 0.85 + crackleBoost, 0.0, 1.0));
+    if (lutParams.x > 0.5) {
+      float lutU = clamp(activeNoise * 0.55 + innerFilament * 0.52 + crackleBoost * 0.35, 0.02, 0.98);
+      float lutV = mix(lutParams.y, lutParams.z, frostMix);
+      vec3 lutCol = texture(lutTexture, vec2(lutU, lutV)).rgb * tintColor.rgb * v_color.rgb;
+      finalAlbedo = mix(finalAlbedo, lutCol, clamp(lutParams.w, 0.0, 1.0));
+    }
 
     float em = mix(0.05, clamp(styleParams.y, 0.0, 0.95), clamp(innerFilament + crackleBoost * 0.8, 0.0, 1.0));
     em = mix(em, 1.0, clamp(styleParams.w, 0.0, 1.0));

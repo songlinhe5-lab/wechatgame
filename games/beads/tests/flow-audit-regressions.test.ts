@@ -304,20 +304,20 @@ describe('S4 端到端触底拍：抽稀后首/末记递增五声音阶、末音
     for (let f = 0; f < 40; f++) clock.tick();
     clock.restore();
     const place = clock.calls.filter((c) => c.id === AUDIO_CLIP_PLACE);
-    expect(place.length, '抽稀后 ∈ [2,3]（帧量化容差，同 audio-cadence 口径）').toBeGreaterThanOrEqual(2);
-    expect(place.length).toBeLessThanOrEqual(3);
+    expect(place.length, '贝塞尔错峰后 8 颗批抽稀 ∈ [2,5]').toBeGreaterThanOrEqual(2);
+    expect(place.length).toBeLessThanOrEqual(5);
     for (let i = 1; i < place.length; i++) expect(place[i]!.rate!).toBeGreaterThan(place[i - 1]!.rate!);
     expect(place[place.length - 1]!.minInterval).toBe(0);
   });
 
-  it('6 颗盘内直填（board→board 错峰）：70ms 抽稀后 ∈ [2,3] 记递增五声音阶', () => {
+  it('6 颗盘内直填（board→board 错峰）：70ms 抽稀后 ∈ [2,5] 记递增五声音阶', () => {
     const beats: Array<{ rate: number; vibrate: boolean }> = [];
     const fx = new FeedbackFx({ playing: true, placeBeat: (rate, vibrate) => beats.push({ rate, vibrate }) });
     // ⛔ 不叠 pushGroupLand：旧兼容队列自身会奏一记 `_placeBeatRate(0)`，与飞行拍混采。
     for (let i = 0; i < 6; i++) fx.pushBoardToBoard(0, i, 4, i, 1, i, 6);
     for (let f = 0; f < 30; f++) stepFx(fx, FRAME);
-    expect(beats.length, '错峰后 6 颗批抽稀 ∈ [2,3]（帧量化容差）').toBeGreaterThanOrEqual(2);
-    expect(beats.length).toBeLessThanOrEqual(3);
+    expect(beats.length, '贝塞尔错峰后 6 颗批抽稀 ∈ [2,5]').toBeGreaterThanOrEqual(2);
+    expect(beats.length).toBeLessThanOrEqual(5);
     for (let i = 1; i < beats.length; i++) expect(beats[i]!.rate).toBeGreaterThan(beats[i - 1]!.rate);
   });
 

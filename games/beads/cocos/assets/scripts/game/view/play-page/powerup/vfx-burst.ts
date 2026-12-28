@@ -89,38 +89,41 @@ export function drawIronBurstAccent(
   p: number,
   accentHex: string,
   theme: VfxTheme = DEFAULT_VFX_THEME,
+  gpuPowerupVfxActive = false,
 ): void {
   if (snap.powerupIronRows <= 0 || snap.powerupIronCols <= 0 || snap.powerupIronRow < 0) return;
   const useTheme = !theme.isClassic;
   const resolvedAccent = useTheme ? theme.vfxAccent : accentHex;
-  const flashHex = useTheme ? theme.vfxGlow : WOOD_CONTROL_INK.warmCreamSub;
-  const cell = snap.gridCell;
-  const x0 = boardCenterX(snap, snap.powerupIronCol) - cell * 0.5;
-  const x1 = boardCenterX(snap, snap.powerupIronCol + snap.powerupIronCols - 1) + cell * 0.5;
-  const yTop = boardCenterY(snap, snap.powerupIronRow) + cell * 0.5;
-  const yBot = boardCenterY(snap, snap.powerupIronRow + snap.powerupIronRows - 1) - cell * 0.5;
-  const w = x1 - x0;
-  const h = yTop - yBot;
-  const cx = (x0 + x1) * 0.5;
-  const cy = (yBot + yTop) * 0.5;
+  if (!gpuPowerupVfxActive) {
+    const flashHex = useTheme ? theme.vfxGlow : WOOD_CONTROL_INK.warmCreamSub;
+    const cell = snap.gridCell;
+    const x0 = boardCenterX(snap, snap.powerupIronCol) - cell * 0.5;
+    const x1 = boardCenterX(snap, snap.powerupIronCol + snap.powerupIronCols - 1) + cell * 0.5;
+    const yTop = boardCenterY(snap, snap.powerupIronRow) + cell * 0.5;
+    const yBot = boardCenterY(snap, snap.powerupIronRow + snap.powerupIronRows - 1) - cell * 0.5;
+    const w = x1 - x0;
+    const h = yTop - yBot;
+    const cx = (x0 + x1) * 0.5;
+    const cy = (yBot + yTop) * 0.5;
 
-  if (!snap.reduceMotion && p < 0.28) {
-    const flash = Math.sin((p / 0.28) * Math.PI);
-    builder.rect(x0, yBot, w, h, {
-      fill: withAlpha(flashHex, 0.36 * flash),
-      radius: Math.round(cell * 0.28),
-    });
-  }
-  if (!snap.reduceMotion && p >= 0.12 && p <= 0.88) {
-    const wt = (p - 0.12) / 0.76;
-    const expand = 1 + wt * 0.22;
-    const ew = w * expand;
-    const eh = h * expand;
-    builder.rect(cx - ew * 0.5, cy - eh * 0.5, ew, eh, {
-      stroke: withAlpha(resolvedAccent, 0.65 * (1 - wt)),
-      lineWidth: Math.max(1.5, 4 * (1 - wt)),
-      radius: Math.round(cell * 0.34),
-    });
+    if (!snap.reduceMotion && p < 0.28) {
+      const flash = Math.sin((p / 0.28) * Math.PI);
+      builder.rect(x0, yBot, w, h, {
+        fill: withAlpha(flashHex, 0.36 * flash),
+        radius: Math.round(cell * 0.28),
+      });
+    }
+    if (!snap.reduceMotion && p >= 0.12 && p <= 0.88) {
+      const wt = (p - 0.12) / 0.76;
+      const expand = 1 + wt * 0.22;
+      const ew = w * expand;
+      const eh = h * expand;
+      builder.rect(cx - ew * 0.5, cy - eh * 0.5, ew, eh, {
+        stroke: withAlpha(resolvedAccent, 0.65 * (1 - wt)),
+        lineWidth: Math.max(1.5, 4 * (1 - wt)),
+        radius: Math.round(cell * 0.34),
+      });
+    }
   }
   drawSwapArcs(builder, snap, p, resolvedAccent);
 }
@@ -132,12 +135,13 @@ export function drawSieveBurstAccent(
   p: number,
   accentHex: string,
   theme: VfxTheme = DEFAULT_VFX_THEME,
+  gpuPowerupVfxActive = false,
 ): void {
   const useTheme = !theme.isClassic;
   const ringHex = useTheme ? theme.vfxSecondary : PLAY_PLAN_D_TOKENS.celadonRim;
   const starHex = useTheme ? theme.vfxAccent : accentHex;
   const arcHex = useTheme ? theme.vfxGlow : accentHex;
-  if (snap.powerupSieveRow >= 0 && snap.powerupSieveCol >= 0 && snap.powerupSieveRadius > 0) {
+  if (!gpuPowerupVfxActive && snap.powerupSieveRow >= 0 && snap.powerupSieveCol >= 0 && snap.powerupSieveRadius > 0) {
     const cx = boardCenterX(snap, snap.powerupSieveCol);
     const cy = boardCenterY(snap, snap.powerupSieveRow);
     const baseR = snap.powerupSieveRadius * snap.gridCell;

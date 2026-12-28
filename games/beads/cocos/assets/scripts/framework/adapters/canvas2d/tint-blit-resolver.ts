@@ -14,9 +14,9 @@
  * ⇒ 换一种效果 = 换一个 resolver 实现；**渲染器与 core 都不动**（`ADR-0029 §8.2` 规则 1）。
  */
 
-import { scaleStraightRgb, tintFxBase, tintFxDimRead, tintFxDimStop } from '../../core/bake/tint-composite';
+import { parseTintColor, scaleStraightRgb, tintFxBase, tintFxDimRead, tintFxDimStop } from '../../core/bake/tint-composite';
 import { frostGrayCombined, frostPixels, frostRead, grayFxRead, grayWipeRead } from '../../core/bake/gray-fx';
-import { nineSliceFxRead } from '../../core/bake/nine-slice-fx';
+import { mulTintFxRead, nineSliceFxRead } from '../../core/bake/nine-slice-fx';
 import type { BlitResolver, TextureRegistry } from './canvas2d-renderer';
 import type { BlitCommand } from '../../core/render/render-model';
 import type { TintSpriteCache } from './tint-sprite-cache';
@@ -119,6 +119,42 @@ function bakeGray(
   }
   ctx.putImageData(image, 0, 0);
   _graySlices.set(key, canvas);
+  return canvas;
+}
+
+/**
+ * L2 灰阶底纹运行时乘法染色预烘（与 Cocos `Sprite.color` 逐通道相乘同式：`out = src * tint / 255`，alpha 原样）。
+ * 键 = `texId|mul:hex`（命中缓存零分配，仅在切主题首帧烘焙一次）。
+ */
+const _mulTintSlices = new Map<string, CanvasLike>();
+function bakeMulTint(
+  textureId: string,
+  src: Source,
+  hex: string,
+  create: (w: number, h: number) => CanvasLike | null,
+): CanvasLike | undefined {
+  const rgb = parseTintColor(hex);
+  if (rgb === undefined) return undefined;
+  if (rgb.r === 255 && rgb.g === 255 && rgb.b === 255) return src as CanvasLike;
+  const key = `${textureId}|mul:${hex}`;
+  const hit = _mulTintSlices.get(key);
+  if (hit !== undefined) return hit;
+  const canvas = create(Math.max(1, Math.round(src.width)), Math.max(1, Math.round(src.height)));
+  const ctx = canvas?.getContext('2d');
+  if (!canvas || !ctx) return undefined;
+  ctx.drawImage(src, 0, 0, src.width, src.height, 0, 0, canvas.width, canvas.height);
+  const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const p = image.data;
+  const rf = rgb.r / 255;
+  const gf = rgb.g / 255;
+  const bf = rgb.b / 255;
+  for (let i = 0; i < p.length; i += 4) {
+    p[i] = Math.round(p[i]! * rf);
+    p[i + 1] = Math.round(p[i + 1]! * gf);
+    p[i + 2] = Math.round(p[i + 2]! * bf);
+  }
+  ctx.putImageData(image, 0, 0);
+  _mulTintSlices.set(key, canvas);
   return canvas;
 }
 
@@ -268,6 +304,7 @@ export function createTintBlitResolver(
         resolve(cmd: BlitCommand): object | undefined {
             if (cmd.fx === undefined) return registry.get(cmd.textureId);
             const ns = nineSliceFxRead(cmd.fx);
+            const mulTint = mulTintFxRead(cmd.fx);
             if (ns !== undefined) {
                 const src = registry.get(cmd.textureId) as Source | undefined;
                 if (src === undefined || createCanvas === undefined) return undefined;
@@ -277,7 +314,17 @@ export function createTintBlitResolver(
                     if (graySrc === undefined) return undefined;
                     return bakeNineSlice(`${cmd.textureId}|gray:${nsGray}`, graySrc, cmd.w, cmd.h, ns.capX, ns.capY, createCanvas);
                 }
+                if (mulTint !== undefined) {
+                    const tintedSrc = bakeMulTint(cmd.textureId, src, mulTint, createCanvas);
+                    if (tintedSrc === undefined) return undefined;
+                    return bakeNineSlice(`${cmd.textureId}|mul:${mulTint}`, tintedSrc, cmd.w, cmd.h, ns.capX, ns.capY, createCanvas);
+                }
                 return bakeNineSlice(cmd.textureId, src, cmd.w, cmd.h, ns.capX, ns.capY, createCanvas);
+            }
+            if (mulTint !== undefined) {
+                const src = registry.get(cmd.textureId) as Source | undefined;
+                if (src === undefined || createCanvas === undefined) return undefined;
+                return bakeMulTint(cmd.textureId, src, mulTint, createCanvas);
             }
             const base = tintFxBase(cmd.fx);
             if (base !== undefined) {

@@ -115,36 +115,40 @@ const TRAY_SAMPLE_COLORS: readonly number[] = [1, 2, 3, 4, 5, 6];
 interface ScriptCue {
   readonly atMs: number;
   readonly kind: VfxEventKind;
+  readonly label?: string;
   readonly powerup?: VfxPowerupKind;
   readonly tier?: number;
   readonly x?: number;
   readonly y?: number;
+  readonly toX?: number;
+  readonly toY?: number;
 }
 
 const SCRIPT_A_DAILY: readonly ScriptCue[] = [
-  { atMs: 0, kind: 'impact', tier: 1, x: 275, y: 517 },
-  { atMs: 180, kind: 'impact', tier: 1, x: 325, y: 517 },
-  { atMs: 360, kind: 'impact', tier: 2, x: 375, y: 517 },
-  { atMs: 540, kind: 'combo', tier: 2, x: 375, y: 517 },
-  { atMs: 820, kind: 'impact', tier: 3, x: 425, y: 517 },
-  { atMs: 1020, kind: 'combo', tier: 4, x: 375, y: 517 },
-  { atMs: 1450, kind: 'color-wave', tier: 2, x: 375, y: 517 },
+  { atMs: 0, kind: 'flight-start', label: 'A:飞珠', x: 267, y: 798, toX: 275, toY: 517 },
+  { atMs: 180, kind: 'impact', label: 'A:落豆1', tier: 1, x: 275, y: 517 },
+  { atMs: 320, kind: 'flight-start', label: 'A:飞珠', x: 339, y: 798, toX: 375, toY: 517 },
+  { atMs: 500, kind: 'impact', label: 'A:落豆2', tier: 2, x: 375, y: 517 },
+  { atMs: 700, kind: 'combo', label: 'A:连击Lv2', tier: 2, x: 375, y: 517 },
+  { atMs: 1020, kind: 'combo', label: 'A:连击Lv4', tier: 4, x: 375, y: 517 },
+  { atMs: 1520, kind: 'color-wave', label: 'A:单色齐备', tier: 2, x: 375, y: 517 },
 ];
 
 const SCRIPT_B_POWERUPS: readonly ScriptCue[] = [
-  { atMs: 0, kind: 'powerup-sweep', powerup: 'windowRestore' },
-  { atMs: 920, kind: 'powerup-sweep', powerup: 'randomRestore' },
-  { atMs: 1840, kind: 'powerup-sweep', powerup: 'trayRestore' },
-  { atMs: 2760, kind: 'powerup-sweep', powerup: 'hourglass' },
+  { atMs: 0, kind: 'powerup-sweep', label: 'B:熨贴片', powerup: 'windowRestore' },
+  { atMs: 1000, kind: 'powerup-sweep', label: 'B:抖豆筛', powerup: 'randomRestore' },
+  { atMs: 2050, kind: 'powerup-sweep', label: 'B:扫豆刷', powerup: 'trayRestore' },
+  { atMs: 3100, kind: 'powerup-sweep', label: 'B:定格沙漏', powerup: 'hourglass' },
 ];
 
 const SCRIPT_C_FINALE: readonly ScriptCue[] = [
-  { atMs: 0, kind: 'impact', tier: 2, x: 325, y: 517 },
-  { atMs: 220, kind: 'impact', tier: 3, x: 375, y: 517 },
-  { atMs: 440, kind: 'impact', tier: 3, x: 425, y: 517 },
-  { atMs: 740, kind: 'iron-finale', tier: 3, x: 375, y: 517 },
-  { atMs: 1820, kind: 'victory-finale', tier: 4, x: 375, y: 517 },
+  { atMs: 0, kind: 'flight-start', label: 'C:收官落豆', x: 411, y: 798, toX: 375, toY: 517 },
+  { atMs: 180, kind: 'impact', label: 'C:收官落豆', tier: 3, x: 375, y: 517 },
+  { atMs: 420, kind: 'iron-finale', label: 'C:满盘烫熨', tier: 3, x: 375, y: 517 },
+  { atMs: 1680, kind: 'victory-finale', label: 'C:装裱仪式', tier: 4, x: 375, y: 517 },
 ];
+
+const LAB_POWERUPS: readonly VfxPowerupKind[] = ['windowRestore', 'randomRestore', 'trayRestore', 'hourglass'];
 
 const NOOP_LABEL: CocosLabelLike = {
   setText(): void { /* noop */ },
@@ -189,6 +193,8 @@ export class VfxLabController extends Component {
   private _activeScript: readonly ScriptCue[] | null = null;
   private _scriptElapsedMs = 0;
   private _scriptCursor = 0;
+  private _lastCueLabel = 'Idle';
+  private _powerupCycleIdx = 0;
 
   private readonly _reusableEvent: VfxEmitEvent = createVfxEmitEvent();
   private readonly _tmpTouchPos = new Vec3();
@@ -199,6 +205,8 @@ export class VfxLabController extends Component {
   onLoad(): void {
     profiler?.hideStats?.();
     this._director = this.getComponent(BeadsVfxDirector) ?? this.node.addComponent(BeadsVfxDirector);
+    // 实验室默认锁定 T3 极致档，防止编辑器预览启动卡顿触发 Governor 自动降到 T0 而屏蔽道具/单色波
+    this._director.setTierOverride(3);
     this._buildRealStage();
     this._buildControls();
     this._redrawStage();
@@ -447,7 +455,15 @@ export class VfxLabController extends Component {
     for (let i = 0; i < LAB_EVENTS.length; i++) {
       const kind = LAB_EVENTS[i];
       this._addButton(panel, kind, -255 + (i % 4) * 170, 62 - Math.floor(i / 4) * 52, 158, () => {
-        this.triggerEvent(kind, 375, 517, kind === 'combo' ? 4 : 2);
+        if (kind === 'powerup-sweep') {
+          const nextKind = LAB_POWERUPS[this._powerupCycleIdx % LAB_POWERUPS.length];
+          this._powerupCycleIdx++;
+          this.triggerPowerup(nextKind);
+        } else if (kind === 'flight-start') {
+          this.triggerEvent(kind, 267, 798, 2, 375, 517);
+        } else {
+          this.triggerEvent(kind, 375, 517, kind === 'combo' ? 4 : 2);
+        }
       });
     }
 
@@ -530,15 +546,19 @@ export class VfxLabController extends Component {
     this._squashMs = 140;
   }
 
-  triggerEvent(kind: VfxEventKind, x = 375, y = 517, tier = 2): void {
+  triggerEvent(kind: VfxEventKind, x = 375, y = 517, tier = 2, toX = 375, toY = 517): void {
     if (!this._director) return;
     const ev = resetVfxEmitEvent(this._reusableEvent, kind);
-    ev.x = x; ev.y = y; ev.toX = 375; ev.toY = 517;
+    ev.x = x; ev.y = y; ev.toX = toX; ev.toY = toY;
     ev.cellSize = 50;
     ev.colorHex = this._theme === 'window-sakura' ? '#FF9EB8' : '#D99438';
-    ev.tier = tier; ev.stage = 1;
+    ev.tier = tier; ev.stage = kind === 'iron-finale' ? 0 : 1;
     ev.rectX = 125; ev.rectY = 267; ev.rectW = 500; ev.rectH = 500;
-    if (this._director.emit(ev, BEAD_STYLES[this._styleIdx].id)) this._triggerCount++;
+    if (this._director.emit(ev, BEAD_STYLES[this._styleIdx].id)) {
+      this._triggerCount++;
+    } else {
+      this._lastCueLabel = `${kind}(T0拦截)`;
+    }
   }
 
   triggerPowerup(kind: VfxPowerupKind): void {
@@ -556,7 +576,11 @@ export class VfxLabController extends Component {
       freezeSec: kind === 'hourglass' ? 15 : 0,
       durationMs: kind === 'hourglass' ? 680 : kind === 'windowRestore' ? 650 : kind === 'randomRestore' ? 620 : 560,
     });
-    if (this._director.emit(ev, BEAD_STYLES[this._styleIdx].id)) this._triggerCount++;
+    if (this._director.emit(ev, BEAD_STYLES[this._styleIdx].id)) {
+      this._triggerCount++;
+    } else {
+      this._lastCueLabel = `${kind}(T0拦截)`;
+    }
   }
 
   update(dt: number): void {
@@ -581,11 +605,12 @@ export class VfxLabController extends Component {
         const cue = this._activeScript[this._scriptCursor];
         if (this._scriptElapsedMs < cue.atMs) break;
         this._scriptCursor++;
+        this._lastCueLabel = cue.label ?? cue.kind;
         if (cue.powerup) {
           this.triggerPowerup(cue.powerup);
         } else {
           if (cue.kind === 'impact') this._playBoardSquash();
-          this.triggerEvent(cue.kind, cue.x ?? 375, cue.y ?? 517, cue.tier ?? 2);
+          this.triggerEvent(cue.kind, cue.x ?? 375, cue.y ?? 517, cue.tier ?? 2, cue.toX ?? 375, cue.toY ?? 517);
         }
       }
       if (this._scriptCursor >= this._activeScript.length) this._activeScript = null;
@@ -612,7 +637,7 @@ export class VfxLabController extends Component {
       const artTag = this._carrierWarmupDone ? 'RealTint' : 'Vector';
       this._hudLabel.string =
         `Bg:${BG_PRESETS[this._bgIdx].label} | ${modeStr} | T${s.tier} | ${this._timeScale}x | Paw:${pawStr} | ${s.beadStyle}(${artTag})\n` +
-        `FPS:${s.fps} P90:${s.p90Ms}ms | DC:${s.drawCalls} | Ptc:${s.activeParticles} | Rib:${s.ribbonInUse}/24 Ring:${s.ringInUse} | #${this._triggerCount}`;
+        `FPS:${s.fps} P90:${s.p90Ms}ms | DC:${s.drawCalls} | Ptc:${s.activeParticles} | Rib:${s.ribbonInUse}/24 | ${this._lastCueLabel} #${this._triggerCount}`;
     }
   }
 }

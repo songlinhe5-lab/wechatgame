@@ -368,7 +368,10 @@ export class SynthAudioBackend implements AudioBackend {
         continue;
       }
       const bytesBuf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+      let settled = false;
       const done = (buffer: SynthBuffer): void => {
+        if (settled) return;
+        settled = true;
         const trimmed =
           voice.loopMs && voice.loopMs > 0 ? buffer : this._trimLeadingSilence(buffer, ctx);
         this._assetBuffers.set(clipId, trimmed);
@@ -377,11 +380,15 @@ export class SynthAudioBackend implements AudioBackend {
       };
       try {
         const r = ctx.decodeAudioData!(bytesBuf, done, (e?: unknown) => {
+          if (settled) return;
+          settled = true;
           this._warnOnce(`decodeAudioData 回调式失败（clip=${clipId}）⇒ 回退合成：${String(e)}`);
         });
-        // Promise 式 runtime：回调不会被调用，走 then
+        // Promise 式 runtime：部分浏览器回调与 Promise 会同时触发，由 settled 保证幂等
         if (r && typeof (r as Promise<SynthBuffer>).then === 'function') {
           (r as Promise<SynthBuffer>).then(done, (e: unknown) => {
+            if (settled) return;
+            settled = true;
             // 原因必须入日志：素材解码失败是静默回退，没有这行就永远查不到为什么
             this._warnOnce(`decodeAudioData promise 失败（clip=${clipId} bytes=${bytes.byteLength}）⇒ 回退合成：${String(e)}`);
           });

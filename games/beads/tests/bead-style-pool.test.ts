@@ -362,17 +362,20 @@ describe('TC-STY-11 · 行4 钮先行哨兵（S9 §8-19 + K.1a 阳性对照腿�
     //  ① 注册数 ≥ 2（入池事实）与**注册序 = `§12.6` 池序**（表行序剔除已移出的 16/19）；
     //  ② 注册数 ≥ 2 且默认档不飘。**步 4 当时另钉的「面板仍无钮 = 计划内时序」后半句已随
     //     EP11-S5（行4 两钮落码）收口** ⇒ 该句现由上方腿 A 的反向断言接管（present）。
-    it('前提哨兵（2026-11-29 池收敛 + 2026-12-18 P3-C4 匠艺四款入池）：注册数 ≥ 2 且序 = facet-4 / matte / jelly / pearl / wood-lacquer / ceramic-glaze / celadon-crackle / amber-beeswax；默认档不飘', async () => {
+    it('前提哨兵（2026-12-27 16 款双变体入池）：注册数 ≥ 2 且序 = 8 材质带孔/无孔成对；默认档不飘', async () => {
         const registry = await import('../src/view/bead-styles/registry.js');
         const ids = registry.registeredStyleIds();
         expect(ids.length).toBeGreaterThanOrEqual(2);
         // 序真源 = `config/bead-styles/registry.ts` 的 id 注册序（= 设置循环序）。
-        // 2026-11-29 用户令：可选池由 8 款收敛为 4 款；13 / 18 / handdrawn / diagonal-facet 退为
-        // 池外参考实现（绘制器保留、门禁不再审计、存档命中按默认档回落）。
-        // 2026-12-18 WXG-T-1335 P3-C4：匠艺四款按定价 600/800/1000/1200 次序入池。
         expect(ids).toEqual([
-            'facet-4', 'matte', 'jelly', 'pearl',
-            'wood-lacquer', 'ceramic-glaze', 'celadon-crackle', 'amber-beeswax',
+            'facet-4', 'facet-4-holeless',
+            'matte', 'matte-holeless',
+            'jelly', 'jelly-holeless',
+            'pearl', 'pearl-holeless',
+            'wood-lacquer', 'wood-lacquer-holeless',
+            'ceramic-glaze', 'ceramic-glaze-holeless',
+            'celadon-crackle', 'celadon-crackle-holeless',
+            'amber-beeswax', 'amber-beeswax-holeless',
         ]);
         // 默认档不得随入池飘移（直引 facet-4 ⇒ 盘面与 seal 基准不受本批影响）。
         expect(registry.DEFAULT_BEAD_STYLE_ID).toBe('facet-4');

@@ -217,9 +217,10 @@ export class WebPlatform extends BasePlatform {
     const events = ['pointerdown', 'touchstart', 'keydown'] as const;
     const unlock = () => {
       backend.unlock();
-      for (const type of events) g.removeEventListener?.(type, unlock);
+      for (const type of events) g.removeEventListener?.(type, unlock, { capture: true });
     };
-    for (const type of events) g.addEventListener(type, unlock, { passive: true });
+    // 捕获阶段抢在画布/引擎输入前解锁，避免首个点击晚于 unlock 或被 stopPropagation 拦下。
+    for (const type of events) g.addEventListener(type, unlock, { capture: true, passive: true });
     g.addEventListener('visibilitychange', () => {
       if (g.document?.visibilityState === 'hidden') backend.suspend();
       else backend.resume();

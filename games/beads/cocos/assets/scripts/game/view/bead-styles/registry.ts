@@ -33,7 +33,7 @@
  *   `tests/bead-style-pool.test.ts::TC-STY-11` 腿 A 已从「无钮」**翻转**为「有钮 + 精确文案」。
  *   ⛔ 循环序真源是 config 的 id 注册序；新增风格须同时挂绘制器，钮与循环自动跟随。
  */
-import { AMBER_BEESWAX_STYLE_ID, CELADON_CRACKLE_STYLE_ID, CERAMIC_GLAZE_STYLE_ID, JELLY_STYLE_ID, MATTE_STYLE_ID, PEARL_STYLE_ID, WOOD_LACQUER_STYLE_ID } from '../../config/tuning/bead-style';
+import { AMBER_BEESWAX_STYLE_ID, baseBeadStyleId, CELADON_CRACKLE_STYLE_ID, CERAMIC_GLAZE_STYLE_ID, JELLY_STYLE_ID, MATTE_STYLE_ID, PEARL_STYLE_ID, WOOD_LACQUER_STYLE_ID } from '../../config/tuning/bead-style';
 
 import { registeredStyleIds } from '../../config/bead-styles/registry';
 export { DEFAULT_BEAD_STYLE_ID, registeredStyleIds } from '../../config/bead-styles/registry';
@@ -89,7 +89,7 @@ const STYLE_BY_ID: ReadonlyMap<string, BeadStyle> = new Map(
     [FACET4_STYLE, MATTE_STYLE, JELLY_STYLE, PEARL_STYLE, WOOD_LACQUER_STYLE, CERAMIC_GLAZE_STYLE, CELADON_CRACKLE_STYLE, AMBER_BEESWAX_STYLE, LINEART18_STYLE, DUAL13_STYLE, HANDDRAWN_STYLE, DIAGONAL_FACET_STYLE].map((s) => [s.id, s]),
 );
 const REGISTRY: readonly BeadStyle[] = Object.freeze(registeredStyleIds().map((id) => {
-    const style = STYLE_BY_ID.get(id);
+    const style = STYLE_BY_ID.get(id) ?? STYLE_BY_ID.get(baseBeadStyleId(id));
     if (!style) throw new Error(`bead style renderer missing: ${id}`);
     return style;
 }));
@@ -112,5 +112,5 @@ export function registeredStyles(): readonly BeadStyle[] {
  * 的 registry 外通道判例）；未知 id ⇒ undefined（调用方回落默认档）。
  */
 export function styleById(id: string): BeadStyle | undefined {
-    return STYLE_BY_ID.get(id);
+    return STYLE_BY_ID.get(id) ?? STYLE_BY_ID.get(baseBeadStyleId(id));
 }

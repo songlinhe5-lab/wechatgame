@@ -107,10 +107,15 @@ export const MENU_TEXTURES = {
   settingsIconVibrate: 'bitmap__settings_icon_vibrate',
   settingsToggleOn: 'bitmap__settings_toggle_on',
   settingsToggleOff: 'bitmap__settings_toggle_off',
-  /** 通用对话框 9-slice 纹理（Figma 434:45 通用按钮·9s + 448:52 内容背景框·9s；高亮态由 Normal 图程序化合成）。 */
+  /** 通用对话框 9-slice 纹理（Figma 434:45 通用按钮·9s + 448:52 内容背景框·9s；局外与弹窗固定烘焙暖木色，不走主题混色）。 */
   btnConfirm9s: 'bitmap__ui_btn_confirm_9s',
   btnCancel9s: 'bitmap__ui_btn_cancel_9s',
   contentBox9s: 'bitmap__ui_content_box_9s',
+  /** 局内专用 L2 灰阶木钮 9-slice（仅「全景/返回」「扩展/限免」使用，运行时随皮肤 `btnConfirmTint` 乘法混色；与弹窗 `btnConfirm9s` 物理隔离）。 */
+  playBtn9s: 'bitmap__ui_play_btn_9s',
+  /** 装扮馆底部分页左右木质箭头按钮（@2x 176×176；缺 Cocos `.meta` 时回退 `drawWoodActionButton`）。 */
+  btnPagerPrev: 'bitmap__ui_btn_pager_prev',
+  btnPagerNext: 'bitmap__ui_btn_pager_next',
   /** 方案 D 对局页暖木作坊纹理（Figma `321:36`：底槽外/内 9s、道具卡 9s、闹钟木牌常态/告急）。 */
   trayOuter9s: 'bitmap__ui_tray_outer_9s',
   trayInner9s: 'bitmap__ui_tray_inner_9s',

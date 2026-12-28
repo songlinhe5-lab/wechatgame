@@ -448,7 +448,8 @@ describe('TC-STY-04 · §8-17/C8 三段硬断言：珠体族 Δ ≠ 0 · B0 逐�
 
         game.applySettingsAction('cycle-bead-style');
         expect(game.beadStyle).toBe(SECOND);
-        expect(frame(harness)).toEqual(before); // 同几何：矢量命令零变化（实测钉值）
+        // SECOND = facet-4-holeless ⇒ 矢量回退省略每颗已填珠 2 枚孔 circle 命令（13 × 2 = 26）。
+        expect(before.length - frame(harness).length).toBe(2 * boardFilled(game));
         const maskAfter = tintMaskId('bead', 'holed', game.beadStyle);
         expect(maskAfter).toBeTruthy();
         expect(maskAfter).not.toBe(maskBefore); // 换档的真实承载体 = 纹理 mask
@@ -486,8 +487,8 @@ describe('TC-STY-04 · §8-17/C8 三段硬断言：珠体族 Δ ≠ 0 · B0 逐�
         const mask0 = tintMaskId('bead', 'holed', game.beadStyle);
         game.applySettingsAction('cycle-bead-style');
         expect(game.beadStyle).toBe(SECOND); // 下一帧即新档（⛔ 不留过渡态）
-        const f1 = frame(harness); // 切档后的第一帧（下一帧）
-        expect(f1).toEqual(f0); // 同几何 ⇒ 矢量帧不变；变化在 mask（下条断言）
+        const f1 = frame(harness); // 切档后的第一帧（下一帧即 SECOND = facet-4-holeless，少 2 * filled 孔 circle）
+        expect(f0.length - f1.length).toBe(2 * boardFilled(game));
         expect(tintMaskId('bead', 'holed', game.beadStyle)).not.toBe(mask0);
 
         harness.advance(1 / 60); // 再过一帧，无任何新输入
@@ -524,9 +525,10 @@ describe('TC-STY-05 · ux §4：切档后点「继续」⇒ 出栈携新档，�
         game.applySettingsAction('cycle-bead-style');
         expect(game.beadStyle).not.toBe(styleBefore);
         const framePausedNew = frame(harness);
-        expect(framePausedNew).toEqual(framePausedOld); // 同几何 ⇒ 矢量帧不变
+        // SECOND = facet-4-holeless ⇒ 矢量回退省略每颗已填珠 2 枚孔 circle 命令（13 × 2 = 26）。
+        expect(framePausedOld.length - framePausedNew.length).toBe(2 * placed);
         expect(game.beadStyle).toBe(SECOND);
-        // 换档在面板内即已生效：承载体 = 珠面 tint mask。
+        // 换档在面板内即已生效：承载体 = 珠面 tint mask（holed → holeless）。
         expect(tintMaskId('bead', 'holed', game.beadStyle)).not.toBe(
             tintMaskId('bead', 'holed', styleBefore),
         );
@@ -539,15 +541,16 @@ describe('TC-STY-05 · ux §4：切档后点「继续」⇒ 出栈携新档，�
         expect(boardFilled(game)).toBe(placed); // 本局已填珠无损
         expect(game.beadStyle).not.toBe(styleBefore); // 携新档出栈
 
-        // 「新档已在画面」的可机检形式（2026-11-29 池收敛后）：四款同几何 ⇒ 矢量帧全程相等；
-        // 判别力改由「转一圈回到旧档 ⇒ mask 回到旧值；新档 mask ≠ 旧档 mask」承接（K-060 正反腿）。
+        // 「新档已在画面」：转一圈回到旧档（facet-4 有孔），circle 恢复 `2 * placed` 且 mask 回到旧值。
         const maskNew = tintMaskId('bead', 'holed', game.beadStyle);
         const framePlayingNew = kindCount(frame(harness));
         game.applySettingsAction('cycle-bead-style'); // 转一整圈回到旧档（测试侧改档，不动盘）
         for (let i = 0; i < IDS.length - 2; i++) game.applySettingsAction('cycle-bead-style');
         expect(game.beadStyle).toBe(styleBefore);
         const framePlayingOld = kindCount(frame(harness));
-        expect(framePlayingNew).toEqual(framePlayingOld); // 同几何：玩法态画面命令一致
+        expect((framePlayingOld['circle'] ?? 0) - (framePlayingNew['circle'] ?? 0)).toBe(2 * placed);
+        expect(framePlayingOld['rect']).toBe(framePlayingNew['rect']);
+        expect(framePlayingOld['polygon']).toBe(framePlayingNew['polygon']);
         expect(maskNew).not.toBe(tintMaskId('bead', 'holed', game.beadStyle)); // 承载体确实换回来了
 
         // 棋局零写入（L5）：两次改档来回，盘与计分一字未动。
@@ -1012,11 +1015,11 @@ describe('豆径档作用域 · §8-16 + S9 + 2026-11-17 用户裁：网格珠�
         const small = frame(harness);
         expect(game.snapshot.gridPitch).toBe(pitch); // 前置：格距不随档 ⇒ 带宽比较才有意义
 
-        // ① 小豆无孔：盘面 `circle` 恰少 `2 × filled` 枚（**六裁**：facet-4 每颗珠的孔域 = 环+底 2 枚 circle，⛔ 不是整颗消失）。
+        // ① 孔径现与 beadSize 解耦（随 beadStyle 走）：盘面 `circle` 数量随豆径档不变，但半径收窄。
         const rFull = radii(full, inPuzzle);
         const rSmall = radii(small, inPuzzle);
-        expect(rFull.length - rSmall.length).toBe(2 * filled);
-        expect(rFull.length).toBeGreaterThan(rSmall.length); // 阳性对照：本档确有孔层可剥
+        expect(rSmall.length).toBe(rFull.length);
+        expect(rFull.length).toBeGreaterThan(0); // 阳性对照：本档确有孔层
 
         // ② 珠面收窄且恒零重叠（A5「珠面恒 < 格距」在两档下都成立）。
         const maxFull = Math.max(...rFull);
@@ -1025,12 +1028,12 @@ describe('豆径档作用域 · §8-16 + S9 + 2026-11-17 用户裁：网格珠�
         expect(2 * maxFull).toBeLessThan(pitch);
         expect(2 * maxSmall).toBeLessThan(pitch);
 
-        // ③ 托盘珠同随档（2026-11-17 用户裁）：孔层同步消失、珠面同步收窄。
+        // ③ 托盘珠同随档：珠面同步收窄，孔层数量不随 beadSize 改变（与盘面解耦规则一致）。
         const trayCmdsFull = cmdList(full).filter(inTray);
         const trayCmdsSmall = cmdList(small).filter(inTray);
         expect(trayCmdsSmall).not.toEqual(trayCmdsFull);
         const trayCircles = (cs: DrawCommand[]): number => cs.filter((c) => c.kind === 'circle').length;
-        expect(trayCircles(trayCmdsFull) - trayCircles(trayCmdsSmall)).toBe(2 * trayBeads);
+        expect(trayCircles(trayCmdsSmall)).toBe(trayCircles(trayCmdsFull));
         const maxTrayR = (cs: DrawCommand[]): number =>
             Math.max(...cs.filter((c) => c.kind === 'circle').map((c) => (c as unknown as { r: number }).r));
         expect(maxTrayR(trayCmdsSmall)).toBeLessThan(maxTrayR(trayCmdsFull));
@@ -1137,20 +1140,19 @@ describe('豆径档作用域 · §8-16 + S9 + 2026-11-17 用户裁：网格珠�
         expect(base.length).toBeGreaterThan(0); // 阳性对照：托盘带确有可观测命令
         expect(circles(base)).toBeGreaterThan(0); // 阳性对照：满豆档托盘珠画孔
 
-        // 正腿①：豆径档**作于**托盘 ⇒ 孔层消失 + 珠面收窄。
+        // 正腿①：豆径档**作于**托盘 ⇒ 珠面收窄；孔径现与 beadSize 解耦（随 beadStyle 走）。
         game.applySettingsAction('cycle-bead-size');
         const smallTray = trayOf(frame(harness));
         expect(smallTray).not.toEqual(base);
-        expect(circles(smallTray)).toBeLessThan(circles(base));
+        expect(circles(smallTray)).toBe(circles(base));
         expect(maxR(smallTray)).toBeLessThan(maxR(base));
 
-        // 正腿②（K-060）：风格档**作于**托盘 ⇒ 与网格珠同参（2026-11-29 池收敛后：
-        // 四款同几何 ⇒ 矢量层不变，换档承载体 = 托盘珠 tint mask；小豆档无孔 ⇒ 孔层不复活）。
+        // 正腿②（K-060）：风格档**作于**托盘 ⇒ 切到 SECOND（facet-4-holeless）孔层消失 + tint mask 切换。
         game.applySettingsAction('cycle-bead-style');
         expect(game.beadStyle).toBe(SECOND);
         const after = trayOf(frame(harness));
-        expect(after).toEqual(smallTray); // 同几何：矢量层一字不动
         expect(circles(after)).toBe(0);
+        expect(circles(after)).toBeLessThan(circles(smallTray));
         expect(tintMaskId('bead', 'holeless', SECOND)).not.toBe(
             tintMaskId('bead', 'holeless', FIRST),
         ); // 托盘珠 mask 必随风格

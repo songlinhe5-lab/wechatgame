@@ -51,6 +51,7 @@ export interface ProgressiveTransitionCoordinatorHost {
     readonly play: BeadsGame; readonly meta: MetaState | undefined;
     readonly services: GameServices | undefined; readonly phase: PhaseRouteBinder;
     readonly clock: () => number; readonly progressiveUnlock: boolean;
+    readonly debugUnlockAll: boolean;
     readonly menuModal: ModalLifecycle; readonly noticeQueue: MetaNoticeQueue<MetaNotice>;
     noticeActive: MetaNoticeBubbleView | null;
     readonly studio: { readonly baseUrl: string; readonly get?: HttpGet } | undefined;
@@ -142,7 +143,7 @@ export class ProgressiveTransitionCoordinator {
             clearedCount: cleared, firstThreeArcsStars: firstThree, coins: m?.coins ?? 0,
             hasFailedInArc0Opening: this._failedInArc0Opening, usedPowerupCount: this._usedPowerupCount,
             isNextDayLogin: nextDay, clearedArc0Boss: arc0Boss, clearedArc2Boss: arc2Boss,
-            legacyFullUnlock: !host.progressiveUnlock,
+            legacyFullUnlock: !host.progressiveUnlock || host.debugUnlockAll,
         };
         const apprentice: ApprenticeFacts = {
             clearedCount: cleared, firstThreeArcsStars: firstThree, bestNormalComboStreak: bestCombo,
@@ -181,7 +182,7 @@ export class ProgressiveTransitionCoordinator {
         this._apprenticeSummaryBadge = host.progressiveUnlock && unlock.stampsUnlocked
             ? `学徒 ${transition.rank} 阶`
             : '';
-        if (host.progressiveUnlock && m) this._enqueueProgressiveNotices(unlock);
+        if (host.progressiveUnlock && !host.debugUnlockAll && m) this._enqueueProgressiveNotices(unlock);
     }
 
     /** `[WXG-T-1360 · spec §2.6-3]` 未读功能开启 / S12 横幅 / 道具首赠入队（同 id 幂等去重）。 */
@@ -301,7 +302,7 @@ export class ProgressiveTransitionCoordinator {
         this._stampsUnlocked = unlock.stampsUnlocked;
         this._apprenticeStudy = this._buildApprenticeStudy(transition.rank, transition.s12HandedOff);
         this._apprenticeSummaryBadge = unlock.stampsUnlocked ? `学徒 ${transition.rank} 阶` : '';
-        this._enqueueProgressiveNotices(unlock);
+        if (!host.debugUnlockAll) this._enqueueProgressiveNotices(unlock);
         const arcIdx = arcIndexOfLevel(play.levelIndex);
         const levelId = play.currentLevel ? levelIdOf(play.currentLevel) : '';
         if (transition.promoted) {

@@ -10,7 +10,7 @@
  */
 import { advancePlaceScaleBase, NORMAL_AUDIO_CADENCE, samplePentatonicRate } from '../../../config/tuning/audio.js';
 import { FILL_POP_MS } from '../../../config/tuning/motion-feedback.js';
-import { FLIGHT_BOARD_TO_BOARD_MS, FLIGHT_BOARD_TO_TRAY_MS, FLIGHT_BOARD_TO_TRAY_SPREAD_MAX_MS, FLIGHT_BOARD_TO_TRAY_STAGGER_MS, FLIGHT_KIND_BOARD_TO_BOARD, FLIGHT_KIND_BOARD_TO_TRAY, FLIGHT_KIND_TRAY_TO_BOARD, FLIGHT_POOL_MAX, FLIGHT_TRAY_TO_BOARD_LARGE_N, FLIGHT_TRAY_TO_BOARD_MS, FLIGHT_TRAY_TO_BOARD_SPREAD_MS } from '../../../config/tuning/motion-flight.js';
+import { FLIGHT_BOARD_TO_BOARD_MS, FLIGHT_BOARD_TO_TRAY_MS, FLIGHT_KIND_BOARD_TO_BOARD, FLIGHT_KIND_BOARD_TO_TRAY, FLIGHT_KIND_TRAY_TO_BOARD, FLIGHT_POOL_MAX, FLIGHT_TRAY_TO_BOARD_MS, placementFlightDelayMs } from '../../../config/tuning/motion-flight.js';
 import { GROUP_LAND_MAX, GROUP_LAND_MIN_GAP_MS, GROUP_LAND_SPREAD_MS, GROUP_LAND_TOTAL_MS } from '../../../config/tuning/motion-solver.js';
 
 
@@ -176,32 +176,24 @@ export class FlightPool {
     fx.totalMs = GROUP_LAND_TOTAL_MS;
   }
 
-  /** [WXG-T-1149] 盘→托：数据已离盘入槽，本方法只登记表现飞行。 */
+  /** [WXG-T-1149] 盘→托：数据已离盘入槽，本方法只登记表现飞行；错峰曲线与落子统一（`placementFlightDelayMs`）。 */
   pushBoardToTray(fromRow: number, fromCol: number, slot: number, colorIdx: number, order = 0, count = 1): boolean {
     const n = Math.max(1, count);
-    const spread = Math.min(FLIGHT_BOARD_TO_TRAY_SPREAD_MAX_MS, Math.max(0, n - 1) * FLIGHT_BOARD_TO_TRAY_STAGGER_MS);
-    const delay = n <= 1 ? 0 : (spread * Math.max(0, order)) / (n - 1);
+    const delay = n <= 1 ? 0 : placementFlightDelayMs(order);
     return this._pushFlight(FLIGHT_KIND_BOARD_TO_TRAY, fromRow, fromCol, -1, -1, slot, colorIdx, order, n, delay, FLIGHT_BOARD_TO_TRAY_MS);
   }
 
-  /** [WXG-T-1149] 托→盘：N>6 时整串错峰 80ms（落在 70–90ms 冻结区间）。
-   *  `[WXG-T-1154 · P0-3]` `N=2..6` 同样错峰（每颗 40ms 步进、上限 `SPREAD_MS`）⇒
-   *  盘内直填与托→盘真正**逐颗错峰触底**，五声音阶瀑布不再齐落成一记。 */
+  /** 托→盘：按三次 ease-out 贝塞尔曲线错峰（前段间隔长、后段渐短，≥20 颗几乎同时起飞）。 */
   pushTrayToBoard(slot: number, toRow: number, toCol: number, colorIdx: number, order = 0, count = 1): boolean {
     const n = Math.max(1, count);
-    const spread = n > FLIGHT_TRAY_TO_BOARD_LARGE_N
-      ? FLIGHT_TRAY_TO_BOARD_SPREAD_MS
-      : Math.min(FLIGHT_TRAY_TO_BOARD_SPREAD_MS, (n - 1) * 40); // spec §3.3 明文步进（40ms/颗）
-    const delay = n <= 1 ? 0 : (spread * Math.max(0, order)) / (n - 1);
+    const delay = n <= 1 ? 0 : placementFlightDelayMs(order);
     return this._pushFlight(FLIGHT_KIND_TRAY_TO_BOARD, -1, -1, toRow, toCol, slot, colorIdx, order, n, delay, FLIGHT_TRAY_TO_BOARD_MS);
   }
 
-  /** [WXG-T-1149] 盘→盘：来源/目标严格按调用方给出的配对序逐颗登记。
-   *  `[WXG-T-1154 · P0-3]` `n >= 2` 启用同式错峰（总时长仍钉在 `140–240ms` 预算内）。 */
+  /** 盘→盘：来源/目标严格按调用方给出的配对序逐颗登记，错峰曲线同 `pushTrayToBoard`。 */
   pushBoardToBoard(fromRow: number, fromCol: number, toRow: number, toCol: number, colorIdx: number, order = 0, count = 1): boolean {
     const n = Math.max(1, count);
-    const spread = n >= 2 ? Math.min(FLIGHT_TRAY_TO_BOARD_SPREAD_MS, (n - 1) * 40) : 0; // spec §3.3 明文步进
-    const delay = n <= 1 ? 0 : (spread * Math.max(0, order)) / (n - 1);
+    const delay = n <= 1 ? 0 : placementFlightDelayMs(order);
     return this._pushFlight(FLIGHT_KIND_BOARD_TO_BOARD, fromRow, fromCol, toRow, toCol, -1, colorIdx, order, n, delay, FLIGHT_BOARD_TO_BOARD_MS);
   }
 

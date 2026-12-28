@@ -6,7 +6,7 @@
  * 台面垫作用域倒挂的历史债。桌面质感走 `'studio-grid'`（极淡画室点阵裁切垫）。
  */
 import { DEFAULT_PALETTE, type BeadsPalette } from '../../view/palette';
-import type { BeadsSkin } from './registry';
+import type { BeadsSkin, SkinUiTintTokens } from './registry';
 
 const COOL_VIOLET_TOKENS: BeadsPalette = Object.freeze({
     ...DEFAULT_PALETTE,
@@ -21,9 +21,22 @@ const COOL_VIOLET_TOKENS: BeadsPalette = Object.freeze({
     cardDisabledBorder: '#D8D5E6',
 });
 
+const COOL_VIOLET_UI_TINT: SkinUiTintTokens = Object.freeze({
+    woodFrameTint: '#696187',
+    woodWellTint: '#494362',
+    btnConfirmTint: '#6B5FA0',
+    btnCancelTint: '#F4F2FA',
+    woodLinenTint: '#EAE7F5',
+    tintLightText: '#FAF8FF',
+    tintDarkText: '#2C2742',
+});
+
 export const COOL_VIOLET_SKIN: BeadsSkin = Object.freeze({
     id: 'cool-violet',
     label: '冷紫灰',
     pattern: 'studio-grid',
+    tagline: '静谧灰紫网格，专注每一颗落点',
+    posterStamp: '静心手作',
     tokens: COOL_VIOLET_TOKENS,
+    uiTint: COOL_VIOLET_UI_TINT,
 });

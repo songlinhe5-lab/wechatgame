@@ -10,6 +10,7 @@
  * （⛔ 本注不得写含锚点括号原样，防 `indexOf` 误命中注释）；断言本切片函数体内
  * 无 `const draft =` 花括号字面量回流且必含 `const draft = beadDraft;`。
  */
+import { beadStyleHoleGauge, isHolelessBeadStyle } from '../../../config/tuning/bead-style';
 import { COLOR_WAVE_COL_DELAY_MS, COLOR_WAVE_FLASH_MS, COLOR_WAVE_LIFT_PX, IRON_BULGE_RATIO, WAVE_BEAD_LOD_LAYERS } from '../../../config/tuning/motion-wave';
 import { GROUP_LAND_DROP_PX } from '../../../config/tuning/motion-solver';
 import { SELECT_LIFT_ANGLE, SELECT_LIFT_PX } from '../../../config/tuning/motion-feedback';
@@ -107,7 +108,7 @@ export function evalFilledCell(
         pop, wave, ironState, ironOn, boardScale, boardCx, boardCy,
         cue, cwT, cwWindow, cwFlashDelay, cwColor,
         solverN, solverT, solverHintA,
-        sizeSmall, beadDrawInset, dimMix, activeColor, liftScale, groupLastRank,
+        beadDrawInset, dimMix, activeColor, liftScale, groupLastRank,
         boardFlightCount, bfMinR, bfMaxR, bfMinC, bfMaxC,
     } = ctx;
     // Filled bead — v1.5-r5 垫色显缝：珠色用 beadColorIdx（错位珠 ≠ 底色 ⇒
@@ -190,8 +191,8 @@ export function evalFilledCell(
     draft.inks = inks;
     draft.styleId = snap.beadStyle;
     draft.drawInset = beadDrawInset;
-    draft.hideHole = sizeSmall;
-    draft.maskGauge = sizeSmall ? 'holeless' : 'holed';
+    draft.hideHole = isHolelessBeadStyle(snap.beadStyle);
+    draft.maskGauge = beadStyleHoleGauge(snap.beadStyle);
     // [WXG-T-1146 → WXG-T-1172] 非目标**珠色**的珠体退让走 tint 臂 `fx.dim` 乘暗
     //（判定用珠色 `beadColorIdx || colorIdx`，⛔ 不是底色；矢量/烘焙臂零消费）。
     draft.dimMix = dimMix > 0 && (cell.beadColorIdx || cell.colorIdx) !== activeColor ? dimMix : 0;

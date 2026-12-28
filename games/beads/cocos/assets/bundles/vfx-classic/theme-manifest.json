@@ -5,6 +5,7 @@
   "atlasPath": "atlas_256",
   "atlas8Path": "atlas_classic_512x256",
   "catPawPath": "cat_paw_64",
+  "lutRampPath": "lut_ramp_64x4",
   "finaleTemplate": "burst-confetti",
   "ringProfile": {
     "tintHex": "#D99438",

@@ -193,8 +193,8 @@ describe('WXG-T-1331 §3.2 装扮馆双页签 / 2×2 分页几何', () => {
         expect(content.y + content.h).toBe(993);
 
         expect(SKINS_PAGE_SIZE).toBe(4);
-        // `[WXG-T-1335 §3.3]` 匠艺珠面注册后 8 款 ⇒ 珠面 4/页 × 2 页。
-        expect(skinsTotalPages('bead-style')).toBe(2);
+        // 16 款正式珠面（8 材质 × 带孔/无孔双变体成对排列）⇒ 珠面 4/页 × 4 页。
+        expect(skinsTotalPages('bead-style')).toBe(4);
         expect(skinsTotalPages('table-mat')).toBe(2);
 
         const tabs = skinsTabBoxes(content);
@@ -210,25 +210,25 @@ describe('WXG-T-1331 §3.2 装扮馆双页签 / 2×2 分页几何', () => {
         expect(beadCards).toHaveLength(4);
         expect(beadCards[0]!.w).toBeCloseTo((509 - 20) / 2, 9);
         expect(beadCards[0]!.h).toBe(SKINS_CARD_H);
-        expect(beadCards[0]!.y).toBe(665);
-        expect(beadCards[0]!.y + beadCards[0]!.h).toBe(905);
+        expect(beadCards[0]!.y).toBe(637);
+        expect(beadCards[0]!.y + beadCards[0]!.h).toBe(913);
         expect(beadCards[1]!.x).toBeCloseTo(beadCards[0]!.x + beadCards[0]!.w + 20, 9);
         expect(beadCards[1]!.y).toBe(beadCards[0]!.y);
-        expect(beadCards[2]!.y).toBe(405);
-        expect(beadCards[3]!.y).toBe(405);
+        expect(beadCards[2]!.y).toBe(341);
+        expect(beadCards[3]!.y).toBe(341);
 
         const matPage0 = skinCardBoxesFor(content, 'table-mat', 0);
         expect(matPage0).toHaveLength(4);
         const matPage1 = skinCardBoxesFor(content, 'table-mat', 1);
         expect(matPage1).toHaveLength(3);
-        expect(matPage1[2]!.y).toBe(405);
+        expect(matPage1[2]!.y).toBe(341);
 
         const pager = skinsPagerBoxes(content);
         expect(pager.prev.w).toBe(TOUCH_MIN);
         expect(pager.prev.h).toBe(TOUCH_MIN);
         expect(pager.next.w).toBe(TOUCH_MIN);
         expect(pager.next.h).toBe(TOUCH_MIN);
-        expect(pager.prev.y).toBe(content.y + 82);
+        expect(pager.prev.y).toBe(content.y + 28);
         expect(pager.next.y).toBe(pager.prev.y);
         const cx = content.x + content.w / 2;
         expect(pager.labelCx).toBe(cx);
@@ -237,7 +237,7 @@ describe('WXG-T-1331 §3.2 装扮馆双页签 / 2×2 分页几何', () => {
         expect(pager.prev.x + pager.prev.w).toBeLessThan(cx);
         expect(cx).toBeLessThan(pager.next.x);
         expect(pager.labelCx - (pager.prev.x + pager.prev.w)).toBeCloseTo(pager.next.x - pager.labelCx, 9);
-        // 分页器底缘距 content 底 82（pagerY = content.y + 82），不越 content 盒。
+        // 分页器底缘距 content 底 28（pagerY = content.y + 28），不越 content 盒。
         expect(pager.prev.y).toBeGreaterThan(content.y);
     });
 });
@@ -263,8 +263,8 @@ describe('WXG-T-1331 Scenario 1 —— 双页签切换、分页与台面垫买�
         const beadTexts = textsOf(settledFrame(r.shell));
         expect(beadTexts).toContain('珠面');
         expect(beadTexts).toContain('台面垫');
-        expect(beadTexts).toContain('1/2');
-        expect(beadTexts).not.toContain('2/2');
+        expect(beadTexts).toContain('1/4');
+        expect(beadTexts).not.toContain('2/4');
         expect(beadTexts).not.toContain('1/1');
 
         // 切至台面垫：第 0 页 4 张卡（全局 slot 0..3）、双页签下方出现分页器。
@@ -365,8 +365,8 @@ describe('WXG-T-1331 Scenario 2 —— 页码钳位、零幽灵热区与重开�
         expect(reopened.buttons.filter((b) => b.id === 'skin-tap').map((b) => b.slot)).toEqual([0, 1, 2, 3]);
         expect(reopened.buttons.some((b) => b.id === 'skins-page-prev' || b.id === 'skins-page-next')).toBe(true);
         const reopenedTexts = textsOf(settledFrame(r.shell));
-        expect(reopenedTexts).toContain('1/2');
-        expect(reopenedTexts).not.toContain('2/2');
+        expect(reopenedTexts).toContain('1/4');
+        expect(reopenedTexts).not.toContain('2/4');
         expect(reopenedTexts).not.toContain('1/1');
         expect(reopenedTexts).toContain(beadStyleLabel(DEFAULT_BEAD_STYLE_ID));
         expect(reopenedTexts).not.toContain('浅樱亚麻');

@@ -41,7 +41,7 @@
 
 import type { RenderModelBuilder } from '@wxgame/framework';
 import { TILE_BLEED } from '../config/tuning/board.js';
-import { BEAD_SIZE_SMALL, type BeadSizeKind } from '../config/tuning/bead-style.js';
+import { beadStyleHoleGauge, isHolelessBeadStyle, type BeadSizeKind } from '../config/tuning/bead-style.js';
 import { BEAD_COLOR_MAX, BEAD_GAP, THUMB_BEAD_SHAPE } from '../config/tuning/board-grid.js';
 import { GALLERY_IRONED_EDGE_RATIO } from '../config/tuning/gallery.js';
 import { DESIGN_W } from '../config/tuning/layout.js';
@@ -542,7 +542,7 @@ export function drawBeadFace(
     palette: BeadsPalette,
     inkOverride?: BeadInks,
     styleId?: string,
-    beadSize?: BeadSizeKind,
+    _beadSize?: BeadSizeKind,
     anchor: 'center' | 'bottom' = 'center',
     flat = false,
     beadGap?: number,
@@ -593,12 +593,12 @@ export function drawBeadFace(
     // `[WXG-T-951 修订 · 用户 2026-12-11 拍板]` 详情橱窗（槽大 4 倍）传 `tintArm` ⇒ 两腿同开；
     // ⛔ 两腿**必须同 gauge**（见 @param tintArm：只开珠体 ⇒ 底块 Graphics rect 反盖珠体 blit）。
     // 无条件覆写（含 `undefined`）⇒ 跨调用零串味。
-    const sizeSmall = beadSize === BEAD_SIZE_SMALL;
-    const gauge = tintArm ? (sizeSmall ? 'holeless' : 'holed') : undefined;
-    faceOpts.hideHole = ironed || sizeSmall;
+    const resolvedStyleId = styleId ?? DEFAULT_BEAD_STYLE_ID;
+    const gauge = tintArm ? beadStyleHoleGauge(resolvedStyleId) : undefined;
+    faceOpts.hideHole = ironed || isHolelessBeadStyle(resolvedStyleId);
     faceOpts.maskGauge = gauge;
     faceTileOpts.maskGauge = gauge;
-    faceTileOpts.styleId = styleId ?? DEFAULT_BEAD_STYLE_ID;
+    faceTileOpts.styleId = resolvedStyleId;
     const gap = pitch < BEAD_GAP * 2 ? pitch * 0.4 : BEAD_GAP;
     const block = ironed ? pitch : pitch - gap;
     // `[WXG-T-622]` 回退判据量**实际画出的珠体**（不是方块腿的 block）⇒ 选关格 / 详情橱窗

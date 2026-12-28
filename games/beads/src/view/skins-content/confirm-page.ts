@@ -225,6 +225,11 @@ function drawSkinConfirmContentLeg(
             fill: GOLD_ACCENT, font: frameFont(geo, UI_FONT.cell), align: 'center', baseline: 'middle',
             shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
         });
+    } else if (matSkin !== null && matSkin.tagline !== '') {
+        builder.text(cx, content.y + h * 0.30, matSkin.tagline, {
+            fill: GOLD_ACCENT, font: frameFont(geo, UI_FONT.cell), align: 'center', baseline: 'middle',
+            shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+        });
     }
     builder.text(cx, promptY, prompt, {
         fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.label), align: 'center', baseline: 'middle',

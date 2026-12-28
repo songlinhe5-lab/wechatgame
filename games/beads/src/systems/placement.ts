@@ -90,24 +90,26 @@ export function judgePlacement(
     : { outcome: 'placed', row, col, colorIdx, slot };
 }
 
-/** 邻域固定序 = 行主序（上→下、左→右），保证同层确定性。 */
-const DR = new Int8Array([-1, -1, -1, 0, 0, 1, 1, 1]);
-const DC = new Int8Array([-1, 0, 1, -1, 1, -1, 0, 1]);
+/** 邻域固定序 = 4 向正交优先（上/左/右/下）、4 向对角兜底（左上/右上/左下/右下）。 */
+const DR = new Int8Array([-1, 0, 0, 1, -1, -1, 1, 1]);
+const DC = new Int8Array([0, -1, 1, 0, -1, 1, -1, 1]);
 
-// ── 模块级 scratch（按需扩容）：visitStamp 访问标记 + FIFO bfsQueue ──────────
+// ── 模块级 scratch（按需扩容）：visitStamp 访问标记 + FIFO bfsQueue + 层内排序缓冲 ──────────
 let visitStamp = new Int32Array(0);
 let stampCap = 0;
 let stampCounter = 0;
 let bfsQueue = new Int32Array(0);
+let layerKeys = new Int32Array(0);
 
 /**
  * v2.1 组批量填充规划（bead-grid §2.3 路径 B 第 3 步，WXG-T-158 用户裁定③④）：
- * 被点格匹配并已填入（`judgePlacement` placed）后，从被点格起 **8 向 BFS、不限
+ * 被点格匹配并已填入（`judgePlacement` placed）后，从被点格起 **8 向分层 BFS、不限
  * 步数**（区别于盘侧组选 T-157 的 ≤2 收窄），沿「`empty` 且底色 = 组色」的连通
- * 空格逐层蔓延，至多再报 `beadCount` 格（按 BFS 距层就近，同层行主序）。
+ * 空格逐层蔓延，至多再报 `beadCount` 格。
+ * 排序规则：① 4 向正交优先、4 向对角兜底；② 同层按距被点格欧氏距离平方升序
+ * （正交 1 严格先于对角 2，等距按行主序）。
  * 调用时被点格已 `filled` ⇒ 它不再入选，仅作为 BFS 源不参与计数。
- * 输入路径调用（一次点击一次）⇒ 模块级 `visitStamp` + `bfsQueue` 复用，
- * 消除 `Set`、`DELTAS` 嵌套数组与分层 `frontier`/`next` 对象分配。
+ * 输入路径调用（一次点击一次）⇒ 模块级 `visitStamp` + `bfsQueue` + `layerKeys` 复用。
  */
 export function planGroupFill(
   grid: BeadGrid,
@@ -126,6 +128,7 @@ export function planGroupFill(
   if (stampCap < size) {
     visitStamp = new Int32Array(size);
     bfsQueue = new Int32Array(size);
+    layerKeys = new Int32Array(size);
     stampCap = size;
     stampCounter = 0;
   }
@@ -141,23 +144,53 @@ export function planGroupFill(
   let tail = 0;
   bfsQueue[tail++] = source;
   while (head < tail && out.length < beadCount) {
-    const cur = bfsQueue[head++]!;
-    const cr = (cur / cols) | 0;
-    const cc = cur % cols;
-    for (let d = 0; d < 8; d++) {
-      const r = cr + DR[d]!;
-      const c = cc + DC[d]!;
-      const key = r * cols + c;
-      if (key >= 0 && key < size) {
+    const layerEnd = tail;
+    let layerLen = 0;
+    while (head < layerEnd) {
+      const cur = bfsQueue[head++]!;
+      const cr = (cur / cols) | 0;
+      const cc = cur % cols;
+      for (let d = 0; d < 8; d++) {
+        const r = cr + DR[d]!;
+        const c = cc + DC[d]!;
+        if (r < 0 || r >= rows || c < 0 || c >= cols) continue;
+        const key = r * cols + c;
         if (visitStamp[key] === stamp) continue;
         visitStamp[key] = stamp;
+        const cell = grid.cell(r, c);
+        if (!cell || cell.state !== 'empty' || cell.colorIdx !== colorIdx) continue;
+        layerKeys[layerLen++] = key;
       }
-      if (r < 0 || r >= rows || c < 0 || c >= cols) continue;
-      const cell = grid.cell(r, c);
-      if (!cell || cell.state !== 'empty' || cell.colorIdx !== colorIdx) continue;
+    }
+    if (layerLen === 0) break;
+    // 同层插入排序：按距被点格欧氏距离平方升序，等距按行主序（key 升序）。
+    for (let i = 1; i < layerLen; i++) {
+      const key = layerKeys[i]!;
+      const r = (key / cols) | 0;
+      const c = key % cols;
+      const dr = r - fromRow;
+      const dc = c - fromCol;
+      const dist2 = dr * dr + dc * dc;
+      let j = i - 1;
+      while (j >= 0) {
+        const prevKey = layerKeys[j]!;
+        const pr = (prevKey / cols) | 0;
+        const pc = prevKey % cols;
+        const pdr = pr - fromRow;
+        const pdc = pc - fromCol;
+        const prevDist2 = pdr * pdr + pdc * pdc;
+        if (prevDist2 < dist2 || (prevDist2 === dist2 && prevKey <= key)) break;
+        layerKeys[j + 1] = prevKey;
+        j--;
+      }
+      layerKeys[j + 1] = key;
+    }
+    for (let i = 0; i < layerLen && out.length < beadCount; i++) {
+      const key = layerKeys[i]!;
+      const r = (key / cols) | 0;
+      const c = key % cols;
       out.push({ row: r, col: c });
       bfsQueue[tail++] = key;
-      if (out.length >= beadCount) break;
     }
   }
   return out;

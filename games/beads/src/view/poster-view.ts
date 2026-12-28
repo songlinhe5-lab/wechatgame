@@ -26,7 +26,8 @@ import { drawBeadFace } from './menu-signage.js';
 import { STAR_LABELS, isPressed } from './meta-widgets.js';
 import { formatDurationMmSs } from './gallery-view.js';
 import { DEFAULT_SKIN_ID, skinById } from '../config/skins/registry.js';
-import { TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT, drawShopCat, drawTableMatSurface, drawWoodActionButton, drawWoodContentFrame } from './wood-controls.js';
+import { drawTableMatPosterMat } from './table-mat-surface.js';
+import { TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT, drawShopCat, drawWoodActionButton, drawWoodContentFrame } from './wood-controls.js';
 import { UI_FONT, scrimFill } from './ui-theme.js';
 
 /** 海报数据切片（壳层构造，视图只读；材质 = 当前预览/穿戴档，所见即所得）。 */
@@ -195,15 +196,7 @@ export function buildPosterRenderModel(
       radius: 10,
     });
   }
-  if (matSkin && matSkin.pattern !== 'none') {
-    const padX = af.x + 14;
-    const padY = af.y + 14;
-    const padW = Math.max(1, af.w - 28);
-    const padH = Math.max(1, af.h - 28);
-    builder.clip(padX, padY, padW, padH);
-    drawTableMatSurface(builder, matSkin, padX, padY, padW, padH, false, true, 0.45, 8);
-    builder.unclip();
-  }
+  drawTableMatPosterMat(builder, matSkin, af.x + 14, af.y + 14, Math.max(1, af.w - 28), Math.max(1, af.h - 28), 0.45, 8);
   drawBeadFace(builder, model.level, g.artFace.x, g.artFace.y, g.artFace.w, g.artFace.h, palette,
     undefined, model.beadStyle, model.beadSize as BeadSizeKind, 'center', false, undefined, true);
 
@@ -444,6 +437,8 @@ export function drawPosterPreviewPage(
       radius: 10,
     });
   }
+  const previewMatSkin = skinById(data.skinId ?? DEFAULT_SKIN_ID);
+  drawTableMatPosterMat(builder, previewMatSkin, fx + 14, fy + 14, frameSize - 28, frameSize - 28, 0.52, 8);
   const level = data.galleryCardLevel;
   const beadSize = 212;
   if (level !== undefined) {

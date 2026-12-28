@@ -4,8 +4,8 @@
  * 依赖红线（R-1-child-to-host）：⛔ 严禁 `import '../play-page.js'`；跨域共享纯工具一律走 `./shared.js`。
  * 保留 `drawTray` → `drawExpandButton` 源码函数声明锚点（ux03 守卫）；热路径零分配、零裸 hex。
  */
-import { nineSliceFx, type RenderModelBuilder } from '../../../framework/index';
-import { BEAD_SIZE_SMALL } from '../../config/tuning/bead-style';
+import type { RenderModelBuilder } from '../../../framework/index';
+import { BEAD_SIZE_SMALL, beadStyleHoleGauge, isHolelessBeadStyle } from '../../config/tuning/bead-style';
 import { BEAD_CELL } from '../../config/tuning/board-grid';
 import { EXPAND_BTN_DECK_CY_OFFSET, EXPAND_BTN_GLYPH_EDGE, EXPAND_BTN_LABEL, EXPAND_BTN_RADIUS, EXPAND_BTN_TEXT_INK_DY, EXPAND_FREE_BTN_LABEL, expandButtonLayout, TRAY_COLS, TRAY_GAP, TRAY_SLOT, trayLayout, trayPreviewFits } from '../../config/tuning/board-tray';
 import { UI_CONTAINER } from '../../config/tuning/menu-shop-cat';
@@ -21,12 +21,13 @@ import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../config/wood-palette'
 import { DEFAULT_VFX_THEME, type VfxTheme } from '../../config/vfx-themes';
 import { SELECTED_SHADOW_ALPHA, drawEmptySocket, drawFilledBead, drawSocketTintBase, drawStateRing, fillPopEnvelope, socketTintArmActive, type EmptySocketTintOptions, type FilledBeadOptions } from '../bead-render';
 import { menuBitmapReady } from '../meta-widgets';
-import { BEAD_SHADOW_HEX, EXPAND_BTN_TEXT, TRAY_DOT_INK, withAlpha, type BeadInks, type BeadsPalette } from '../palette';
+import { BEAD_HIGHLIGHT_HEX, BEAD_SHADOW_HEX, EXPAND_BTN_TEXT, TRAY_DOT_INK, withAlpha, type BeadInks, type BeadsPalette } from '../palette';
 import { groupLandDropDy, groupLandOffsetMs, groupLandPerBeadMs, liftEase } from '../scene-vfx';
 import { UI_FONT } from '../ui-theme';
+import { uiTintFxForSkin } from '../ui-tint-fx';
 import { drawButton, drawDashedRect } from '../ui-widgets';
 import { estimateLabelWidth } from '../wood-controls';
-import { breathe, drawIdleHintRing, drawLiftShadowOn, drawWoodFrame9s, flightIndexForTray, flightPopScratch, hintAlpha } from './shared';
+import { breathe, drawIdleHintRing, drawLiftShadowOn, drawWoodFrame9s, flightIndexForTray, flightPopScratch, hintAlpha, PLAN_D_BRASS_RIVET } from './shared';
 
 function idleRingForTray(snap: BeadsSnapshot, slot: number): boolean {
     for (let i = 0; i < snap.idleHintCount; i++) {
@@ -48,9 +49,7 @@ const PLAN_D_TRAY_INNER_BG = PLAY_PLAN_D_TOKENS.trayInnerBg;
 /** 未解锁预览行渐变蒙版基色（深胡桃，与 `PLAN_D_TRAY_INNER_BG` 同族更深一档）。 */
 const PLAN_D_PREVIEW_MASK = PLAY_PLAN_D_TOKENS.previewMask;
 
-// 方案 D 9-slice 端帽（源图 @2x 像素口径）。
-const TRAY_OUTER_SLICE = nineSliceFx(64, 64);
-const TRAY_INNER_SLICE = nineSliceFx(48, 48);
+// 方案 D 9-slice 端帽由 `uiTintFxForSkin` 预建。
 // 未解锁预览行自上而下的渐变蒙版（4 段横带）。模块级派生一次 ⇒ 零每帧分配；
 // 色值走 `withAlpha`（本仓唯一 rgba 出口），⛔ 手拼 rgba 串。
 const PREVIEW_GRADIENT_ALPHAS = [0.22, 0.36, 0.5, 0.64] as const;
@@ -122,10 +121,26 @@ export function drawTray(
     // 改由**相机平移边界**承担（盘面底缘不得下探到托盘带；零图元，见 `drawPlayPage` 那段注）。
     // 方案 D：底槽外框 9s（实底暖木）+ 底槽内框 9s（纯色深胡桃凹槽 #5E3619），
     // 优先走 9-slice 位图 blit，缺图腿保留程序化矢量回退。
+    const uiFx = uiTintFxForSkin(snap.skinId);
     if (theme.isClassic) {
-        // 经典原木零漂移硬门：100% 现网原路径与原颜色，零新增指令。
+        // L2 灰阶底纹 + 运行时乘法 Tint；四角黄铜铆钉走 L1 固定色程序化叠层避免被主题染灰。
         if (menuBitmapReady(MENU_TEXTURES.trayOuter9s)) {
-            builder.blit(MENU_TEXTURES.trayOuter9s, lay.panelX, panelBottom, lay.panelW, panelH, { fx: TRAY_OUTER_SLICE });
+            builder.blit(MENU_TEXTURES.trayOuter9s, lay.panelX, panelBottom, lay.panelW, panelH, { fx: uiFx.trayOuter });
+            const rvInset = 11;
+            const rvStroke = WOOD_CONTROL_INK.confirmStroke;
+            const rvHi = withAlpha(BEAD_HIGHLIGHT_HEX, 0.65);
+            const xL = lay.panelX + rvInset;
+            const xR = lay.panelX + lay.panelW - rvInset;
+            const yB = panelBottom + rvInset;
+            const yT = panelBottom + panelH - rvInset;
+            builder.circle(xL, yT, 3.5, { fill: PLAN_D_BRASS_RIVET, stroke: rvStroke, lineWidth: 1 });
+            builder.circle(xL - 1, yT + 1, 1.1, { fill: rvHi });
+            builder.circle(xR, yT, 3.5, { fill: PLAN_D_BRASS_RIVET, stroke: rvStroke, lineWidth: 1 });
+            builder.circle(xR - 1, yT + 1, 1.1, { fill: rvHi });
+            builder.circle(xL, yB, 3.5, { fill: PLAN_D_BRASS_RIVET, stroke: rvStroke, lineWidth: 1 });
+            builder.circle(xL - 1, yB + 1, 1.1, { fill: rvHi });
+            builder.circle(xR, yB, 3.5, { fill: PLAN_D_BRASS_RIVET, stroke: rvStroke, lineWidth: 1 });
+            builder.circle(xR - 1, yB + 1, 1.1, { fill: rvHi });
         } else {
             drawWoodFrame9s(
                 builder,
@@ -165,7 +180,7 @@ export function drawTray(
                 panelBottom + innerPadBot,
                 lay.panelW - innerPadX * 2,
                 innerH,
-                { fx: TRAY_INNER_SLICE },
+                { fx: uiFx.trayInner },
             );
         } else {
             builder.rect(lay.panelX + innerPadX, panelBottom + innerPadBot, lay.panelW - innerPadX * 2, innerH, {
@@ -225,7 +240,7 @@ export function drawTray(
     const dotOn = snap.trayActionableMask !== 0;
     // [WXG-T-1151 · T-Fix-02] 告警进度上提：微光点强化与面板描边共用同一包络量。
     const alert = snap.trayFullAlertProgress;
-    trayEmptySocketOpts.maskGauge = trayFilledSocketOpts.maskGauge = sizeSmall ? 'holeless' : 'holed';
+    trayEmptySocketOpts.maskGauge = trayFilledSocketOpts.maskGauge = beadStyleHoleGauge(snap.beadStyle);
     trayEmptySocketOpts.styleId = trayFilledSocketOpts.styleId = snap.beadStyle;
     trayEmptySocketOpts.tintBasePainted = trayFilledSocketOpts.tintBasePainted = tintArm;
     trayFilledSocketOpts.tintSocketSize = socketFace;
@@ -448,8 +463,8 @@ export function drawTray(
             tb.drawInset = trayInset;
             // EP11-S5 作用域（2026-11-17 扩到托盘）：托盘珠**随风格 + 随豆径档**；
             // 小豆档 = 缩小 + 无孔，两参恒同步（同网格珠，⛔ 不得只传其一）。
-            tb.hideHole = sizeSmall;
-            tb.maskGauge = sizeSmall ? 'holeless' : 'holed';
+            tb.hideHole = isHolelessBeadStyle(snap.beadStyle);
+            tb.maskGauge = beadStyleHoleGauge(snap.beadStyle);
             // `[WXG-T-1122]` 撤 `forceVector`：托盘珠与空槽同走 tint blit（T-1096 容器
             // BlitLayerUI 排在默认通道之后 ⇒ 压过 graphics 面板）。代价：tint 臂只吃
             // `outer`，`liftScaleGain` / `tlScale` 放大消失；夹具未注入 tint runtime，流不变。
@@ -622,10 +637,11 @@ export function drawExpandButton(
     const cy = btnBottom + btn.h / 2;
     const deckCy = cy + EXPAND_BTN_DECK_CY_OFFSET;
     const textCy = deckCy - EXPAND_BTN_TEXT_INK_DY;
-    // 方案 D：压在底槽外框下沿，优先使用通用木钮 9-slice 纹理，左置广告图标 + 右置「扩展」。
-    if (menuBitmapReady(MENU_TEXTURES.btnConfirm9s)) {
-        builder.blit(MENU_TEXTURES.btnConfirm9s, btn.x - 2, btnBottom - 2, btn.w + 4, btn.h + 4, {
-            fx: nineSliceFx(48, 36),
+    const uiFx = uiTintFxForSkin(snap.skinId);
+    // 方案 D：压在底槽外框下沿，使用局内专用 L2 灰阶木钮 `playBtn9s` 随皮肤乘法换色（与弹窗 `btnConfirm9s` 隔离）。
+    if (menuBitmapReady(MENU_TEXTURES.playBtn9s)) {
+        builder.blit(MENU_TEXTURES.playBtn9s, btn.x - 2, btnBottom - 2, btn.w + 4, btn.h + 4, {
+            fx: uiFx.playBtn,
         });
     } else {
         drawButton(builder, palette, btn.x, btnBottom, btn.w, btn.h, 'wood', EXPAND_BTN_RADIUS, undefined, undefined, false, false, false);
@@ -635,7 +651,7 @@ export function drawExpandButton(
     if (free) {
         // 限免直开（无广告位首档 12 → 24）：「限免」两字在木钮台面光学居中，并加深色字影提辨识度。
         builder.text(btn.x + btn.w / 2, textCy, EXPAND_FREE_BTN_LABEL, {
-            fill: WOOD_CONTROL_INK.confirmText,
+            fill: uiFx.tokens.tintLightText,
             font: UI_FONT.sub,
             align: 'center',
             baseline: 'middle',
@@ -663,7 +679,7 @@ export function drawExpandButton(
             );
         }
         builder.text(startX + iconSize + iconGap, textCy, EXPAND_BTN_LABEL, {
-            fill: WOOD_CONTROL_INK.confirmText,
+            fill: uiFx.tokens.tintLightText,
             font: UI_FONT.sub,
             align: 'left',
             baseline: 'middle',

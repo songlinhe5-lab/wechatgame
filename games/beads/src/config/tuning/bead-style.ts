@@ -391,39 +391,78 @@ export const LINEART_EDGE_RADIUS = 0.08;
    三套风格模块各加一字段并牵动 C11 池门禁的层集 schema；本批取本文件既有分工（三个 `*_STYLE_ID`
    常量本就住这里 ⇒ 同文件引用、零跨模块字面量），并由 `tests/bead-style-settings.test.ts`
    机检「每个已注册 id 必须有 label」钉住本表不落后于池。 */
+export const BEAD_STYLE_HOLELESS_SUFFIX = '-holeless';
+export const FACET4_HOLELESS_STYLE_ID = `${FACET4_STYLE_ID}${BEAD_STYLE_HOLELESS_SUFFIX}`;
+export const MATTE_HOLELESS_STYLE_ID = `${MATTE_STYLE_ID}${BEAD_STYLE_HOLELESS_SUFFIX}`;
+export const JELLY_HOLELESS_STYLE_ID = `${JELLY_STYLE_ID}${BEAD_STYLE_HOLELESS_SUFFIX}`;
+export const PEARL_HOLELESS_STYLE_ID = `${PEARL_STYLE_ID}${BEAD_STYLE_HOLELESS_SUFFIX}`;
+export const WOOD_LACQUER_HOLELESS_STYLE_ID = `${WOOD_LACQUER_STYLE_ID}${BEAD_STYLE_HOLELESS_SUFFIX}`;
+export const CERAMIC_GLAZE_HOLELESS_STYLE_ID = `${CERAMIC_GLAZE_STYLE_ID}${BEAD_STYLE_HOLELESS_SUFFIX}`;
+export const CELADON_CRACKLE_HOLELESS_STYLE_ID = `${CELADON_CRACKLE_STYLE_ID}${BEAD_STYLE_HOLELESS_SUFFIX}`;
+export const AMBER_BEESWAX_HOLELESS_STYLE_ID = `${AMBER_BEESWAX_STYLE_ID}${BEAD_STYLE_HOLELESS_SUFFIX}`;
+
+export function isHolelessBeadStyle(styleId: string): boolean {
+  return styleId.endsWith(BEAD_STYLE_HOLELESS_SUFFIX);
+}
+
+export function baseBeadStyleId(styleId: string): string {
+  return isHolelessBeadStyle(styleId)
+    ? styleId.slice(0, -BEAD_STYLE_HOLELESS_SUFFIX.length)
+    : styleId;
+}
+
+export function beadStyleHoleGauge(styleId: string): 'holed' | 'holeless' {
+  return isHolelessBeadStyle(styleId) ? 'holeless' : 'holed';
+}
+
 /** styleId → 玩家侧标签（内部正名见各风格模块头注：`facet-4` = 复刻·四棱刻面）。 */
 export const BEAD_STYLE_LABELS: Readonly<Record<string, string>> = Object.freeze({
   [FACET4_STYLE_ID]: '经典四棱',
+  [FACET4_HOLELESS_STYLE_ID]: '经典四棱·无孔',
   [MATTE_STYLE_ID]: '磨砂哑光',
+  [MATTE_HOLELESS_STYLE_ID]: '磨砂哑光·无孔',
   [JELLY_STYLE_ID]: '水晶果冻',
+  [JELLY_HOLELESS_STYLE_ID]: '水晶果冻·无孔',
   [PEARL_STYLE_ID]: '珍珠贝母',
+  [PEARL_HOLELESS_STYLE_ID]: '珍珠贝母·无孔',
   [DUAL13_STYLE_ID]: '双色对角',
   [LINEART18_STYLE_ID]: '线稿描边',
   [HANDDRAWN_STYLE_ID]: '手绘轮廓',
   [DIAGONAL_FACET_STYLE_ID]: '对角四棱',
   [WOOD_LACQUER_STYLE_ID]: '原木漆豆',
+  [WOOD_LACQUER_HOLELESS_STYLE_ID]: '原木漆豆·无孔',
   [CERAMIC_GLAZE_STYLE_ID]: '素陶粗釉',
+  [CERAMIC_GLAZE_HOLELESS_STYLE_ID]: '素陶粗釉·无孔',
   [CELADON_CRACKLE_STYLE_ID]: '冰裂青瓷',
+  [CELADON_CRACKLE_HOLELESS_STYLE_ID]: '冰裂青瓷·无孔',
   [AMBER_BEESWAX_STYLE_ID]: '蜜蜡琥珀',
+  [AMBER_BEESWAX_HOLELESS_STYLE_ID]: '蜜蜡琥珀·无孔',
 });
 
 /**
- * 珠面风格买断价（装扮馆改造 · 按 styleId 建表，与 {@link SKIN_PRICES_COINS} 同构）。
- * 默认珠面 `facet-4` 不入表，走存档初值 `ownedBeadStyleIds = [DEFAULT_BEAD_STYLE_ID]`；
+ * 珠面风格买断价（装扮馆改造 · 方案 A：每材质拆为带孔 / 无孔双变体，各按原价 60% 定价）。
+ * 默认珠面 `facet-4` 与 `facet-4-holeless` 不入表，走存档初值 `ownedBeadStyleIds = [...DEFAULT_FREE_BEAD_STYLE_IDS]`；
  * 未列入本表的 styleId 视为不可购买。
  */
 export const BEAD_STYLE_PRICES_COINS: Readonly<Record<string, number>> = Object.freeze({
-  [MATTE_STYLE_ID]: 200,
-  [JELLY_STYLE_ID]: 300,
-  [PEARL_STYLE_ID]: 400,
+  [MATTE_STYLE_ID]: 120,
+  [MATTE_HOLELESS_STYLE_ID]: 120,
+  [JELLY_STYLE_ID]: 180,
+  [JELLY_HOLELESS_STYLE_ID]: 180,
+  [PEARL_STYLE_ID]: 240,
+  [PEARL_HOLELESS_STYLE_ID]: 240,
   [LINEART18_STYLE_ID]: 150,
   [DUAL13_STYLE_ID]: 200,
   [HANDDRAWN_STYLE_ID]: 250,
   [DIAGONAL_FACET_STYLE_ID]: 300,
-  [WOOD_LACQUER_STYLE_ID]: 600,
-  [CERAMIC_GLAZE_STYLE_ID]: 800,
-  [CELADON_CRACKLE_STYLE_ID]: 1000,
-  [AMBER_BEESWAX_STYLE_ID]: 1200,
+  [WOOD_LACQUER_STYLE_ID]: 360,
+  [WOOD_LACQUER_HOLELESS_STYLE_ID]: 360,
+  [CERAMIC_GLAZE_STYLE_ID]: 480,
+  [CERAMIC_GLAZE_HOLELESS_STYLE_ID]: 480,
+  [CELADON_CRACKLE_STYLE_ID]: 600,
+  [CELADON_CRACKLE_HOLELESS_STYLE_ID]: 600,
+  [AMBER_BEESWAX_STYLE_ID]: 720,
+  [AMBER_BEESWAX_HOLELESS_STYLE_ID]: 720,
 });
 
 /**

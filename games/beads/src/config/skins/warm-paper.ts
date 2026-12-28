@@ -11,11 +11,24 @@
  * 此处不适用（arch.md D1 判例：config 层持 hex 有 `palettes-data.ts` 先例）。
  */
 import { DEFAULT_PALETTE } from '../../view/palette.js';
-import type { BeadsSkin } from './registry.js';
+import type { BeadsSkin, SkinUiTintTokens } from './registry.js';
+
+export const WARM_PAPER_UI_TINT: SkinUiTintTokens = Object.freeze({
+    woodFrameTint: '#9A6232',
+    woodWellTint: '#6B3D1B',
+    btnConfirmTint: '#9C612B',
+    btnCancelTint: '#F7F3ED',
+    woodLinenTint: '#EFE2C9',
+    tintLightText: '#FFFAED',
+    tintDarkText: '#452408',
+});
 
 export const WARM_PAPER_SKIN: BeadsSkin = Object.freeze({
     id: 'warm-paper',
     label: '暖纸拼豆台',
     pattern: 'none',
+    tagline: '午后暖纸素面，回归手作本味',
+    posterStamp: '',
     tokens: DEFAULT_PALETTE,
+    uiTint: WARM_PAPER_UI_TINT,
 });

@@ -261,20 +261,12 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   // `[主界面边侧重排 v3]` 公告圆钮图标 = 已恢复入包的 `ui_icon_sound`（扩音喇叭，与设置同款圆底配置）。
   [MENU_TEXTURES.iconSound]: 'icons/ui_icon_sound@2x.png',
   [MENU_TEXTURES.iconCalendar]: 'icons/ui_icon_calendar@2x.png',
-  // `[2026-11-21]` v1 结算背板三件（木纹标题牌 / 9-slice 木框 / 纸面板）已清理；
-  // 下面两枚按钮底图是设置页缺图腿共用件 ⇒ 保留（`[WXG-T-1019]` 按下态专用纹已退场）。
-  [MENU_TEXTURES.btnPaper]: 'ui_btn_paper_9s.png',
   // `[WXG-T-949]` 结算面板新版四件（Figma `过关结算 269:44`，2026-11-15）。
   [MENU_TEXTURES.clearPanelBoard]: 'clear/ui_clear_panel_board@2x.png',
   [MENU_TEXTURES.clearStar]: 'clear/ui_clear_star@2x.png',
   // `[2026-11-20]` 双钮背景改九宫格件（端帽见 `CLEAR_NEXT_SLICE` / `CLEAR_MENU_SLICE`；派生 = design/ai-workflows/derive-clear-btn-9slice.py）。
   [MENU_TEXTURES.clearNextBtn]: 'clear/ui_btn_clear_next_9s@2x.png',
   [MENU_TEXTURES.clearMenuBtn]: 'clear/ui_btn_clear_menu_9s@2x.png',
-  // `[WXG-T-1170]` 暂停面板位图四件（Figma `暂停对话框 644:71`，2026-12-04 REST 节点导出 @2x）。
-  [MENU_TEXTURES.pauseBoard]: 'pause/ui_pause_board@2x.png',
-  [MENU_TEXTURES.pauseBtnResume]: 'pause/ui_btn_pause_resume@2x.png',
-  [MENU_TEXTURES.pauseBtnAssist]: 'pause/ui_btn_pause_assist@2x.png',
-  [MENU_TEXTURES.pauseBtnSmall]: 'pause/ui_btn_pause_small@2x.png',
   // `[WXG-T-938]` 设置弹窗按钮：选关「关闭」烘图（`detail/ui_level_select_close@2x`）派生的无字厚木 9-slice。
   [MENU_TEXTURES.btnSettings]: 'buttons/ui_btn_settings_9s@2x.png',
   // `[WXG-T-1337]` 主菜单侧钮族厚木切图（无字单张，320×216 @2x；按下态走程序化叠层）。
@@ -319,8 +311,7 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   [LEVEL_DETAIL_TEXTURES.start]: '/detail-assets/ui_detail_start@2x.png',
   [LEVEL_DETAIL_TEXTURES.starFilled]: '/detail-assets/ui_detail_star_filled@2x.png',
   [LEVEL_DETAIL_TEXTURES.starEmpty]: '/detail-assets/ui_detail_star_empty@2x.png',
-  // `[WXG-T-607]` 选关九宫格单格模板（Figma `176:19 grid-1` → `185:36` 木纹底，@2x 316×354）。
-  [LEVEL_SELECT_TEXTURES.cell]: '/detail-assets/ui_level_select_cell@2x.png',
+
   // `[WXG-T-1027]` 通用长背景 = 木牌图（与 plaque 同一件，独立键仅供选关容器走 UI 层）。
   [LEVEL_DETAIL_TEXTURES.dialogBg]: '/detail-assets/ui_dialog_bg_tall@2x.png',
   // `[WXG-T-609]` 橱窗面板（玻璃 + 射灯 + 圆台）；T-1025 曾被误改名为 ui_dialog_bg_tall，已还原。
@@ -357,9 +348,7 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   [DIALOG_CONTENT_TEXTURES.pauseResumeBg]: '/detail-assets/ui_pause_resume_bg@2x.png',
   [DIALOG_CONTENT_TEXTURES.pauseAssistBg]: '/detail-assets/ui_pause_assist_bg@2x.png',
   [DIALOG_CONTENT_TEXTURES.pausePlayIcon]: '/detail-assets/ui_pause_play_icon@2x.png',
-  // `[WXG-T-1294 · spec §3.5 P2-1]` 包 D1/D2 暖木演出 4 件（母版 = final/assets/play/）。
-  [DIALOG_CONTENT_TEXTURES.comboPlaqueWood]: '/play-assets/ui_combo_plaque_wood_9s.png',
-  [DIALOG_CONTENT_TEXTURES.comboPlaqueGold]: '/play-assets/ui_combo_plaque_gold_9s.png',
+  // `[WXG-T-1294 · spec §3.5 P2-1]` 包 D1/D2 暖木演出件（母版 = final/assets/play/）。
   [DIALOG_CONTENT_TEXTURES.newBestBadge]: '/play-assets/ui_badge_new_best.png',
   [DIALOG_CONTENT_TEXTURES.curtainLinen]: '/play-assets/ui_curtain_linen.png',
   // `[WXG-T-1443 · 版式 D Batch 2]` 展厅/印章册 5 件（母版 = final/assets/detail/ @2x）。

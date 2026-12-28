@@ -3,13 +3,14 @@ import { type RenderModelBuilder } from '../../../framework/index';
 import { BEAD_SIZE_SMALL, beadStyleHoleGauge, isHolelessBeadStyle } from '../../config/tuning/bead-style';
 import { BEAD_CELL } from '../../config/tuning/board-grid';
 import { TRAY_COLS, TRAY_SLOT, trayPreviewFits } from '../../config/tuning/board-tray';
-import { DESIGN_W, HUD_BAND, liveVisibleXMaxVal, liveVisibleXMinVal, PUZZLE_BAND, TRAY_BAND } from '../../config/tuning/layout';
+import { DESIGN_W, HUD_BAND, liveVisibleXMaxVal, liveVisibleXMinVal, TRAY_BAND } from '../../config/tuning/layout';
 import { COMBO_SWEEP_ALPHA_MAX, COMBO_TOAST_OFFSET_Y } from '../../config/tuning/motion-feedback';
 import { FLIGHT_ARC_DIST_RATIO, FLIGHT_ARC_MAX_PX, FLIGHT_ARC_MIN_PX, FLIGHT_KIND_BOARD_TO_BOARD, FLIGHT_KIND_BOARD_TO_TRAY, FLIGHT_KIND_TRAY_TO_BOARD, FLIGHT_POOL_MAX, FLOW_FEVER_RIM_PERIOD_MS } from '../../config/tuning/motion-flight';
 import { BEAD_DRAW_INSET, BEAD_DRAW_INSET_SMALL } from '../../config/tuning/visual';
 
 import type { BeadsSnapshot } from '../../game/state';
-import { COMBO_PLAQUE_INK, PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../config/wood-palette';
+import { COMBO_PLAQUE_INK, WOOD_CONTROL_INK } from '../../config/wood-palette';
+import { drawCeladonScreenRim } from './powerup/aim-overlay';
 import { DEFAULT_VFX_THEME, type VfxTheme } from '../../config/vfx-themes';
 import {
     comboBurst,
@@ -294,27 +295,6 @@ function drawUrgentScreenRim(builder: RenderModelBuilder, alpha: number): void {
     drawBand(0, 6, alpha); // 贴屏边缘主警示线（距边 0..6px）
 }
 
-/** `[WXG-T-1361]` 放大态青瓷细框（与 U1 同构）。 */
-function drawCeladonUTopRim(builder: RenderModelBuilder, alpha: number): void {
-    if (!(alpha > 0)) return;
-    const x0 = 0;
-    const x1 = DESIGN_W;
-    const yB = PUZZLE_BAND.yMin;
-    const yT = PUZZLE_BAND.yMax;
-    const bandW = DESIGN_W;
-    const bandH = yT - yB;
-    const inner = 4;
-    const outer = 8;
-    const solid = withAlpha(PLAY_PLAN_D_TOKENS.celadonRim, alpha);
-    const feather = withAlpha(PLAY_PLAN_D_TOKENS.celadonRim, alpha * 0.45);
-    builder.rect(x0, yT - outer, bandW, outer, { fill: feather });
-    builder.rect(x0, yB, outer, bandH, { fill: feather });
-    builder.rect(x1 - outer, yB, outer, bandH, { fill: feather });
-    builder.rect(x0, yT - inner, bandW, inner, { fill: solid });
-    builder.rect(x0, yB, inner, bandH, { fill: solid });
-    builder.rect(x1 - inner, yB, inner, bandH, { fill: solid });
-}
-
 /** 连击特效：盘缘优先级栈 + 三档主特效 + 续连微脉冲 + 四档飘字牌面/火星池。 */
 export function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot, theme: VfxTheme = DEFAULT_VFX_THEME): void {
     const rm = snap.reduceMotion;
@@ -326,8 +306,8 @@ export function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot, t
     const burstRimAllowed = !m2RimOn && !urgentRimOn && !feverRimOn;
     const burstRimOn = snap.comboVfxKind === 'burst' && snap.comboVfxProgress > 0;
     const auraRimOn = burstRimAllowed && !burstRimOn && snap.flowAuraGraduated;
-    if (m2RimOn && snap.panoramaMode !== 0) {
-        drawCeladonUTopRim(builder, celadonRimAlpha(snap));
+    if (m2RimOn) {
+        drawCeladonScreenRim(builder, celadonRimAlpha(snap));
     } else if (urgentRimOn) {
         // `[2026-12-26 选 A]` 普通态与放大态统一走全屏四边三阶柔光晕（取代旧锯齿多边形红框）。
         drawUrgentScreenRim(builder, urgentRimAlpha(snap));

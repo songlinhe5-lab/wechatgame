@@ -155,7 +155,7 @@ export function settingsCellParts(id: SettingsAction, data: SettingsContentData)
         case 'toggle-debug-guides':
             return { name: 'Debug', hint: '', toggle: data.debugGuides, icon: null };
         case 'toggle-debug-playtest':
-            return { name: '试玩全开', hint: '全关解锁 + 宽时间', toggle: !!data.debugPlaytest, icon: null };
+            return { name: '试玩全开', hint: '全关 + 按钮全开 + 10000豆 + 宽时间', toggle: !!data.debugPlaytest, icon: null };
         case 'reset-game':
             return { name: '重置游戏', hint: '清空全部进度与设置，从头再来', toggle: null, icon: null };
     }

@@ -229,4 +229,39 @@ describe('S3 bead-grid', () => {
     expect(game.snapshot.gridCols).toBe(6);
     expect(slotdbg().length, '调试档照写（归因用）').toBeGreaterThan(0);
   });
+
+  it('planGroupFill does not wrap visitStamp across row edges', async () => {
+    const { BeadGrid } = await import('../src/entities/grid.js');
+    const { planGroupFill, countEmptyColorRun } = await import('../src/systems/placement.js');
+
+    // 左边缘 (1,0) 扩展时，c=-1 不得误标上一行右边缘 (0,3)
+    const gridWrap = new BeadGrid([
+      '2211',
+      '1112',
+      '1222',
+    ]);
+    gridWrap.fill(1, 0, 1);
+    const filled = planGroupFill(gridWrap, 1, 0, 1, 10);
+    expect(filled.some((c) => c.row === 0 && c.col === 3)).toBe(true);
+    expect(filled).toHaveLength(5);
+
+    // 镜像：右边缘 (1,3) 扩展时，c=cols 不得误标下一行左边缘 (2,0)
+    const gridWrapRight = new BeadGrid([
+      '2221',
+      '2111',
+      '1122',
+    ]);
+    gridWrapRight.fill(1, 3, 1);
+    const filledRight = planGroupFill(gridWrapRight, 1, 3, 1, 10);
+    expect(filledRight.some((c) => c.row === 2 && c.col === 0)).toBe(true);
+    expect(filledRight).toHaveLength(5);
+
+    // countEmptyColorRun 复用 planGroupFill，边缘计数同样不得漏算
+    const countGrid = new BeadGrid([
+      '2211',
+      '1112',
+      '1222',
+    ]);
+    expect(countEmptyColorRun(countGrid, 1, 0, 1, 10)).toBe(6);
+  });
 });

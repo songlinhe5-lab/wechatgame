@@ -26,7 +26,10 @@ CCEffect %{
         flowParams: { value: [0.0, 0.065, 0.36, 0.92] }
         # x: frostMix [0=暖金流光, 1=青瓷冰裂霜框], y: cornerRound, z: coreEmissive, w: legacyAdditive
         styleParams: { value: [0.0, 0.08, 0.35, 0.0] }
+        # x: lutEnabled [0=程序渐变, 1=启用1D LUT], y: rimRowV, z: frostRowV, w: lutStrength
+        lutParams: { value: [0.0, 0.625, 0.375, 0.82] }
         noiseTexture: { value: white }
+        lutTexture: { value: white }
 }%
 
 CCProgram vs %{
@@ -60,9 +63,11 @@ CCProgram fs %{
     vec4 secondaryColor;
     vec4 flowParams;
     vec4 styleParams;
+    vec4 lutParams;
   };
 
   uniform sampler2D noiseTexture;
+  uniform sampler2D lutTexture;
 
   float sdRoundBox (vec2 p, vec2 b, float r) {
     vec2 q = abs(p) - b + vec2(r);
@@ -97,6 +102,12 @@ CCProgram fs %{
     vec3 darkRim = baseTint * 0.72;
     vec3 hiRim = mix(baseTint, secondaryColor.rgb, 0.78);
     vec3 rgb = mix(darkRim, hiRim, clamp(band * 0.68 + sharpWire * 0.55, 0.0, 1.0)) * intensity;
+    if (lutParams.x > 0.5) {
+      float lutU = clamp(band * 0.72 + sharpWire * 0.45, 0.02, 0.98);
+      float lutV = mix(lutParams.y, lutParams.z, frostMix);
+      vec3 lutCol = texture(lutTexture, vec2(lutU, lutV)).rgb * tintColor.rgb * v_color.rgb * intensity;
+      rgb = mix(rgb, lutCol, clamp(lutParams.w, 0.0, 1.0));
+    }
 
     float cov = rimMask * (0.42 + 0.58 * band) * tintColor.a * v_color.a;
     cov = clamp(cov + sharpWire * rimMask * 0.35 * v_color.a, 0.0, 1.0);

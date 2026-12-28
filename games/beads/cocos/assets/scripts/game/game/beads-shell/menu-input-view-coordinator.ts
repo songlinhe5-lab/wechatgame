@@ -378,6 +378,7 @@ export class MenuInputViewCoordinator {
         v.vibrate = play.vibrateOn;
         if (v.debugPlaytest !== play.debugPlaytest) {
             host.proj.refreshArcGate(host.menu.offset);
+            host.refreshProgressive();
         }
         v.debugInfo = play.debugInfo;
         v.debugGuides = play.debugGuides;

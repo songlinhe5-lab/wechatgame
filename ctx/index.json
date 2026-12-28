@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4643,
       "lines": 150,
-      "sha256": "3a0613f3614d550113a07994c9817c29ff5750f4bfab706f0ef165eb8370088c",
+      "sha256": "c887d9eb6a07f85fc4b0ba25676b95c054ea92ddcab7b7d66d05d28093c1bed5",
       "tier": "normal",
       "sections": [
         {
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "d57789719a21ab11ce895938f923b862a2aaa5b6b3fca29034f489f3677be517",
+      "sha256": "c27c61fea287cbf53c7930a19bc73b20dc10ed6793aa76ebf66c57eb2cd1f0d9",
       "tier": "normal",
       "sections": [
         {
@@ -33816,17 +33816,17 @@
     },
     {
       "path": "games/beads/design/gdd/input-control.md",
-      "tokens": 26335,
-      "lines": 219,
-      "sha256": "5833a447db4a91d033c3a2bb4123f417efb1c38141220e32b26d667a3e1401da",
+      "tokens": 26534,
+      "lines": 220,
+      "sha256": "663daa7e9cb7ae6df134791556fc0bdf6da2d4e5b4627f23e5a0546366156c7d",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§GDD · S2 输入与操控（Input Control）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 220,
-          "tokens": 26320,
+          "endLine": 221,
+          "tokens": 26518,
           "summary": "项目：games/beads · 版本 v2.19 · 任务号 WXG-T-1159（v2.19 = §2.1 相机惯性",
           "keywords": [
             "§2.1",
@@ -34006,8 +34006,8 @@
           "anchor": "§9 变更记录",
           "level": 2,
           "startLine": 191,
-          "endLine": 220,
-          "tokens": 8183,
+          "endLine": 221,
+          "tokens": 8382,
           "summary": "v2.10 2026-09-23 §2.1 路由 4b 取回落槽回退「自动归类」（WXG-T-204，推翻 v2.6 /",
           "keywords": [
             "§2.1",
@@ -34606,17 +34606,17 @@
     },
     {
       "path": "games/beads/design/gdd/powerups-v2.md",
-      "tokens": 158310,
-      "lines": 2381,
-      "sha256": "446ff79d690346a2fd8645bd28011bc7b4bfe363965a686d79617a64b686d149",
+      "tokens": 159124,
+      "lines": 2406,
+      "sha256": "50d479827d7297fa596a3c1c61ea6def1d55f088e2bdf5dcc9670ff6c825f8ba",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§GDD · S6 道具系统 v2（Powerups v2）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 2382,
-          "tokens": 158295,
+          "endLine": 2407,
+          "tokens": 159109,
           "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.7.2（v2.7 系延续，⛔ 不新开号）· 任务号 WXG-",
           "keywords": [
             "GDD",
@@ -35025,8 +35025,8 @@
           "anchor": "§9 变更记录",
           "level": 2,
           "startLine": 2253,
-          "endLine": 2382,
-          "tokens": 29794,
+          "endLine": 2384,
+          "tokens": 29795,
           "summary": "v2.7.2 2026-12-16 工程侧读数回填（WXG-T-1317 · 用户指令；⛔ 零机制改动、零设计值改动、判",
           "keywords": [
             "WXG",
@@ -35085,8 +35085,8 @@
           "anchor": "§9.4 本版未决（v2.3 重排：**按「等谁」分三类**，⛔ 别混着排期）",
           "level": 3,
           "startLine": 2339,
-          "endLine": 2382,
-          "tokens": 3256,
+          "endLine": 2384,
+          "tokens": 3257,
           "summary": "见 §5.2 变更单建议表 T-1 ～ T-29 共 29 条（v2.4 新增 T-24～T-28；v2.5 新增 T-",
           "keywords": [
             "§5.2",
@@ -35095,6 +35095,22 @@
             "等谁",
             "分三类",
             "别混着排期"
+          ]
+        },
+        {
+          "anchor": "§v2.8 追加修订（2026-12-28 · 道具心智重构 / 瞄准引导 / 零碎豆智能求解 / 中性 3D 图标）",
+          "level": 2,
+          "startLine": 2385,
+          "endLine": 2407,
+          "tokens": 777,
+          "summary": "遵循 K-053 只追加不删改旧条；旧 usePowerup(type) 直调 API 与 PowerupSystem.",
+          "keywords": [
+            "usePowerup",
+            "type",
+            "API",
+            "PowerupSystem",
+            "追加修订",
+            "道具心智重构"
           ]
         }
       ]
@@ -38382,6 +38398,276 @@
           "keywords": [
             "待二期拍板的",
             "开放决策"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/proposals/2026-12-27-table-mat-upgrade-design.md",
+      "tokens": 6022,
+      "lines": 190,
+      "sha256": "54e7ab68ba4f5bc011106acc31868f9c51d4a49d5fd3addd5077a8e6922feb5e",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§《千面拼豆》台面垫系统升级设计规格",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 191,
+          "tokens": 6004,
+          "summary": "版本：v1.1（按 2026-12-27 评审裁定修订）",
+          "keywords": [
+            "千面拼豆",
+            "台面垫系统升",
+            "级设计规格"
+          ]
+        },
+        {
+          "anchor": "§v1.1 修订摘要（相对 v1.0）",
+          "level": 3,
+          "startLine": 15,
+          "endLine": 21,
+          "tokens": 252,
+          "summary": "1. 一期收敛为 4 款（1 默认 + 3 轻量付费，无加成）：一期商店仅投放 warm-paper（0）、cool-v",
+          "keywords": [
+            "warm",
+            "paper",
+            "cool",
+            "修订摘要",
+            "相对"
+          ]
+        },
+        {
+          "anchor": "§1 背景、定位与单一主线",
+          "level": 2,
+          "startLine": 22,
+          "endLine": 48,
+          "tokens": 934,
+          "summary": "",
+          "keywords": [
+            "背景",
+            "定位与单一主"
+          ]
+        },
+        {
+          "anchor": "§1.1 现状诊断",
+          "level": 3,
+          "startLine": 24,
+          "endLine": 30,
+          "tokens": 284,
+          "summary": "当前台面垫仅靠 SKIN_SURFACE_TOKEN_KEYS（9 个浅色表面 token）与 drawTableMat",
+          "keywords": [
+            "SKIN_SURFACE_TOKEN_KEYS",
+            "token",
+            "drawTableMat",
+            "现状诊断"
+          ]
+        },
+        {
+          "anchor": "§1.2 确立单一主线与分期边界",
+          "level": 3,
+          "startLine": 31,
+          "endLine": 40,
+          "tokens": 324,
+          "summary": "为避免多系统强关联造成理解负担，台面垫升级严格收敛为单一主线：",
+          "keywords": [
+            "确立单一主线",
+            "与分期边界"
+          ]
+        },
+        {
+          "anchor": "§1.3 明确不做（Out of Scope）",
+          "level": 3,
+          "startLine": 41,
+          "endLine": 48,
+          "tokens": 295,
+          "summary": "不做夜间/暗黑模式台面垫：本游戏 16 色拼豆仅依赖「色相 + 明度」双编码（已移除符号层，systems-index.",
+          "keywords": [
+            "Out",
+            "Scope",
+            "systems",
+            "index",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§2 一期详细设计规格（可执行、可验收）",
+          "level": 2,
+          "startLine": 49,
+          "endLine": 146,
+          "tokens": 2855,
+          "summary": "",
+          "keywords": [
+            "一期详细设计",
+            "规格",
+            "可执行",
+            "可验收"
+          ]
+        },
+        {
+          "anchor": "§2.1 一期投放范围与存量衔接（`games/beads/src/config/skins/registry.ts`）",
+          "level": 3,
+          "startLine": 51,
+          "endLine": 75,
+          "tokens": 490,
+          "summary": "一期皮肤馆台面垫列表收敛为 4 款（1 默认 + 3 轻量付费，均无局内加成）：",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "skins",
+            "registry"
+          ]
+        },
+        {
+          "anchor": "§2.2 局内桌面轻装饰规格（`games/beads/src/view/wood-controls.ts`）",
+          "level": 3,
+          "startLine": 76,
+          "endLine": 106,
+          "tokens": 959,
+          "summary": "#### 2.2.1 视觉安全区与构图纪律（中区绝对静默）",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "wood",
+            "controls"
+          ]
+        },
+        {
+          "anchor": "§2.3 分享海报与预览弹窗双端差异化规格（`games/beads/src/view/poster-view.ts`）",
+          "level": 3,
+          "startLine": 107,
+          "endLine": 120,
+          "tokens": 435,
+          "summary": "分享差异是每个主题的必选能力，本期需补齐「分享卡」与「竖版预览弹窗」的一致性：",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "poster",
+            "分享海报与预"
+          ]
+        },
+        {
+          "anchor": "§2.4 皮肤馆预览与确认弹窗优化（`confirm-page.ts` & `theme-cards.ts`）",
+          "level": 3,
+          "startLine": 121,
+          "endLine": 130,
+          "tokens": 246,
+          "summary": "1. 确认弹窗补充 tagline（games/beads/src/view/skins-content/confirm",
+          "keywords": [
+            "confirm-page.ts",
+            "theme-cards.ts",
+            "confirm",
+            "page",
+            "theme",
+            "cards"
+          ]
+        },
+        {
+          "anchor": "§2.5 工程约束与一期验收标准（WHEN / THEN）",
+          "level": 3,
+          "startLine": 131,
+          "endLine": 146,
+          "tokens": 603,
+          "summary": "#### 工程与包体硬指标",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "工程约束与一",
+            "期验收标准"
+          ]
+        },
+        {
+          "anchor": "§3 二期规划蓝图：高定重展示 + 4 选池零分数微加成（独立里程碑）",
+          "level": 2,
+          "startLine": 147,
+          "endLine": 184,
+          "tokens": 1394,
+          "summary": "核心理念：对标「重炫耀、重展示 + 王者 +10 级同权重微加成」——二期高价款（1,200–2,000 豆档）的核心溢",
+          "keywords": [
+            "二期规划蓝图",
+            "高定重展示",
+            "选池零分数微",
+            "加成",
+            "独立里程碑"
+          ]
+        },
+        {
+          "anchor": "§3.1 系统平衡五条铁律（护栏）",
+          "level": 3,
+          "startLine": 151,
+          "endLine": 157,
+          "tokens": 282,
+          "summary": "1. 绝不触碰排行榜与结算分公式：不加任何结算分百分比加成、固定加分或得分乘子（明确排除「结算分 +2%」与 FLOW_",
+          "keywords": [
+            "FLOW_",
+            "系统平衡五条",
+            "铁律",
+            "护栏"
+          ]
+        },
+        {
+          "anchor": "§3.2 二期 4 选池「零分数微加成」清单（全池 0 分数影响）",
+          "level": 3,
+          "startLine": 158,
+          "endLine": 168,
+          "tokens": 444,
+          "summary": "1. 心流宽容（容错流） FLOW_COMBO_WINDOWS_S 全档 +0.2s（Lv0 3.2→3.4s，Lv4 ",
+          "keywords": [
+            "FLOW_COMBO_WINDOWS_S",
+            "Lv0",
+            "Lv4",
+            "二期",
+            "选池",
+            "零分数微加成"
+          ]
+        },
+        {
+          "anchor": "§3.3 二期高定款规划草案（承接预留 3 款 + 可扩第 4 款）",
+          "level": 3,
+          "startLine": 169,
+          "endLine": 177,
+          "tokens": 269,
+          "summary": "walnut-light（胡桃浅木垫） 1,200 双层榫卯木框压边 + 四角铜铆钉 + 仿木雕方印「匠艺案台」 取回续",
+          "keywords": [
+            "walnut",
+            "light",
+            "二期高定款规",
+            "划草案",
+            "承接预留",
+            "可扩第"
+          ]
+        },
+        {
+          "anchor": "§3.4 二期校验与远期演进",
+          "level": 3,
+          "startLine": 178,
+          "endLine": 184,
+          "tokens": 183,
+          "summary": "一期实测反哺：二期启动前先读取一期 4 款台面垫的购买率、切换率与海报分享率，校验玩家对展示溢价的真实买单意愿。",
+          "keywords": [
+            "二期校验与远",
+            "期演进"
+          ]
+        },
+        {
+          "anchor": "§4 下一步确认项",
+          "level": 2,
+          "startLine": 185,
+          "endLine": 191,
+          "tokens": 192,
+          "summary": "[x] 一期范围：已锁定为 1 默认 + 3 轻量付费（无加成）（warm-paper / cool-violet / ",
+          "keywords": [
+            "warm",
+            "paper",
+            "cool",
+            "violet",
+            "下一步确认项"
           ]
         }
       ]
@@ -54864,17 +55150,17 @@
     },
     {
       "path": "knowledge/CHANGELOG.md",
-      "tokens": 6642,
-      "lines": 231,
-      "sha256": "774c944992b6ffb33e5a726b321ec6dfb175195a3269688311a3ca510d312875",
+      "tokens": 6067,
+      "lines": 216,
+      "sha256": "8ff14ad0a4815378e995426bfb67722b773fe6f19e38c7b1d9d965eeac772e69",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§knowledge/CHANGELOG.md — 知识库变更日志",
           "level": 1,
           "startLine": 1,
-          "endLine": 232,
-          "tokens": 6628,
+          "endLine": 217,
+          "tokens": 6053,
           "summary": "本文件由 pnpm run kb:sync 生成，请勿手改（手改会被下次 sync 覆盖）。",
           "keywords": [
             "knowledge",
@@ -55545,40 +55831,6 @@
             "added",
             "inpainting",
             "mask"
-          ]
-        },
-        {
-          "anchor": "§2026-10-28",
-          "level": 2,
-          "startLine": 218,
-          "endLine": 232,
-          "tokens": 572,
-          "summary": "",
-          "keywords": []
-        },
-        {
-          "anchor": "§WXG-T-434",
-          "level": 3,
-          "startLine": 220,
-          "endLine": 227,
-          "tokens": 406,
-          "summary": "修改（updated）：K-197「宿主替身全绿 ≠ 真宿主能落盘：框架与 DOM 同名类型互相遮蔽，再加吞异常，一条存",
-          "keywords": [
-            "WXG",
-            "updated",
-            "DOM"
-          ]
-        },
-        {
-          "anchor": "§WXG-T-461",
-          "level": 3,
-          "startLine": 228,
-          "endLine": 232,
-          "tokens": 159,
-          "summary": "新增（added）：K-198「「三浏览器全干净」不等于真机干净：降级臂开关由资产齐不齐决定，浏览器可能从未走过真机路径",
-          "keywords": [
-            "WXG",
-            "added"
           ]
         }
       ]
@@ -111605,6 +111857,153 @@
       ]
     },
     {
+      "path": "production/plans/2026-12-27-beads-ui-quality-upgrade-plan.md",
+      "tokens": 3003,
+      "lines": 88,
+      "sha256": "16acfc9acebb11953b3d2e0cc2b765884e01cb098103476e1cd9d9c19dc1902e",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§《千面拼豆》UI 清晰化、核心元素统一与程序化补全规划（v2.0）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 89,
+          "tokens": 2975,
+          "summary": "日期：2026-12-27",
+          "keywords": [
+            "千面拼豆",
+            "清晰化",
+            "核心元素统一",
+            "与程序化补全",
+            "规划"
+          ]
+        },
+        {
+          "anchor": "§1 现状诊断与边界锁定",
+          "level": 2,
+          "startLine": 9,
+          "endLine": 36,
+          "tokens": 1003,
+          "summary": "全量盘点 games/beads/cocos/assets/（117 张图片，总计 2.02 MB）及 games/be",
+          "keywords": [
+            "games",
+            "beads",
+            "cocos",
+            "assets",
+            "现状诊断与边",
+            "界锁定"
+          ]
+        },
+        {
+          "anchor": "§1.1 视觉基准锁定（不改风格）",
+          "level": 3,
+          "startLine": 13,
+          "endLine": 16,
+          "tokens": 181,
+          "summary": "参考标杆：保持现有暖木作坊 / 焦糖实木雕刻风不变，直接以当前主界面（ui_menu_backdrop_expanded",
+          "keywords": [
+            "ui_menu_backdrop_expanded",
+            "视觉基准锁定",
+            "不改风格"
+          ]
+        },
+        {
+          "anchor": "§1.2 四类核心问题清单",
+          "level": 3,
+          "startLine": 17,
+          "endLine": 36,
+          "tokens": 744,
+          "summary": "1. 主界面参考图清晰度不足与瑕疵：",
+          "keywords": [
+            "四类核心问题",
+            "清单"
+          ]
+        },
+        {
+          "anchor": "§2 资产清晰化与体积控制预算表",
+          "level": 2,
+          "startLine": 37,
+          "endLine": 56,
+          "tokens": 843,
+          "summary": "所有纹理严守微信小游戏 4 MB 主包上限，通过「整图弹窗转 9-slice + 精准尺寸/压缩」实现高清化但总包体不增",
+          "keywords": [
+            "slice",
+            "资产清晰化与",
+            "体积控制预算"
+          ]
+        },
+        {
+          "anchor": "§3 分期落地计划",
+          "level": 2,
+          "startLine": 57,
+          "endLine": 84,
+          "tokens": 825,
+          "summary": "",
+          "keywords": [
+            "分期落地计划"
+          ]
+        },
+        {
+          "anchor": "§Phase 1（P0）：主界面 UI 清晰化与瑕疵修复（零锚点漂移）",
+          "level": 3,
+          "startLine": 59,
+          "endLine": 66,
+          "tokens": 254,
+          "summary": "1. 主界面背景大图清晰化：基于现有 ui_menu_backdrop_expanded.jpg 原图做高清修复与去糊（",
+          "keywords": [
+            "Phase",
+            "ui_menu_backdrop_expanded",
+            "jpg",
+            "主界面",
+            "清晰化与瑕疵",
+            "修复"
+          ]
+        },
+        {
+          "anchor": "§Phase 2（P1）：核心元素统一（按钮、标题面板、对话框、托盘与道具卡）",
+          "level": 3,
+          "startLine": 67,
+          "endLine": 73,
+          "tokens": 242,
+          "summary": "1. 统一实木按钮族：按同一套细腻暖木纹与倒角规范重出 ui_btn_confirm_9s、ui_btn_cancel_",
+          "keywords": [
+            "Phase",
+            "ui_btn_confirm_9s",
+            "ui_btn_cancel_",
+            "核心元素统一",
+            "按钮",
+            "标题面板"
+          ]
+        },
+        {
+          "anchor": "§Phase 3（P2）：按现有风格补全程序化 UI 与次级页面收口",
+          "level": 3,
+          "startLine": 74,
+          "endLine": 84,
+          "tokens": 246,
+          "summary": "1. 对局 HUD 与托盘程序化补全：",
+          "keywords": [
+            "Phase",
+            "HUD",
+            "按现有风格补",
+            "全程序化",
+            "与次级页面收"
+          ]
+        },
+        {
+          "anchor": "§4 回归与验收门禁",
+          "level": 2,
+          "startLine": 85,
+          "endLine": 89,
+          "tokens": 146,
+          "summary": "风格一致性：全屏及弹窗对照现有主界面截图并排目检，确保色温、木纹笔触、倒角高光、铜钉细节完全一致。",
+          "keywords": [
+            "回归与验收门"
+          ]
+        }
+      ]
+    },
+    {
       "path": "production/qa/asset-provenance.md",
       "tokens": 18461,
       "lines": 419,
@@ -165733,6 +166132,534 @@
       ]
     },
     {
+      "path": "production/specs/beads-powerup-gpu-vfx-polish-and-sync/checklist.md",
+      "tokens": 1221,
+      "lines": 40,
+      "sha256": "5d02196b14f3295e4ccad428e6442d46ae0b48121ca43ab7c5f82cf406db27dd",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: 四道具 GPU 真机锚定、零偏色、粒型爆发与体验抛光",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 41,
+          "tokens": 1196,
+          "summary": "关联：production/specs/beads-powerup-gpu-vfx-polish-and-sync/sp",
+          "keywords": [
+            "Checklist",
+            "GPU",
+            "production",
+            "specs",
+            "beads",
+            "powerup"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 12,
+          "tokens": 188,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（未触碰 WXG-T-1456/1457 专属目录与并",
+          "keywords": [
+            "§4",
+            "spec",
+            "WXG",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程与性能红线",
+          "level": 2,
+          "startLine": 13,
+          "endLine": 18,
+          "tokens": 205,
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta（powerup-vfx-coords.ts.",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "powerup",
+            "vfx",
+            "coords"
+          ]
+        },
+        {
+          "anchor": "§3 自动化门禁",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 26,
+          "tokens": 173,
+          "summary": "[x] powerup-gpu-vfx-polish.test.ts（238L ≤ 360L）覆盖 spec.md §6",
+          "keywords": [
+            "§6",
+            "powerup",
+            "gpu",
+            "vfx",
+            "polish",
+            "test"
+          ]
+        },
+        {
+          "anchor": "§4 Cocos 编辑器人工验收 `[R]`",
+          "level": 2,
+          "startLine": 27,
+          "endLine": 31,
+          "tokens": 177,
+          "summary": "[ ] [R] 打开 Cocos Creator 3.8.8 刷新资源库，自动签发 powerup-vfx-coords",
+          "keywords": [
+            "[R]",
+            "Cocos",
+            "Creator",
+            "powerup",
+            "vfx",
+            "coords"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 32,
+          "endLine": 35,
+          "tokens": 58,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        },
+        {
+          "anchor": "§6 独立盲审裁决（2026-12-28）",
+          "level": 2,
+          "startLine": 36,
+          "endLine": 41,
+          "tokens": 302,
+          "summary": "总体结论：PASS（零 P0/P1，2 项非阻断 P2 观察，留 [R] 人工实拍）。",
+          "keywords": [
+            "PASS",
+            "独立盲审裁决"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-powerup-gpu-vfx-polish-and-sync/spec.md",
+      "tokens": 3885,
+      "lines": 147,
+      "sha256": "6f54cbdbb194ad5202cea3e8bd1c0ec8455629e7fe2fb62754b306b4eee5e2b1",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§《千面拼豆》四道具 GPU 真机锚定、零偏色、粒型爆发与体验抛光 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 148,
+          "tokens": 3854,
+          "summary": "Feature: beads-powerup-gpu-vfx-polish-and-sync",
+          "keywords": [
+            "GPU",
+            "Spec",
+            "Feature",
+            "beads",
+            "powerup",
+            "gpu"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 28,
+          "endLine": 37,
+          "tokens": 421,
+          "summary": "在 WXG-T-1455 骨架闭环与 VfxLab 实拍审视中，定位到 4 处真机体验断层 与 M2 粒型爆发接入缺口：",
+          "keywords": [
+            "Why",
+            "WXG",
+            "VfxLab"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 38,
+          "endLine": 48,
+          "tokens": 414,
+          "summary": "新增纯函数模块 games/beads/src/view/powerup-vfx-coords.ts（≤ 140L，直连",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "src",
+            "view"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 49,
+          "endLine": 94,
+          "tokens": 1413,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 坐标锚定纯函数（`games/beads/src/view/powerup-vfx-coords.ts`，≤ 140L）",
+          "level": 3,
+          "startLine": 51,
+          "endLine": 59,
+          "tokens": 335,
+          "summary": "直连 config/tuning/layout.js、config/tuning/powerup-layout.js 等",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "powerup",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§3.2 材质零偏色契约（`games/beads/cocos/assets/scripts/vfx/vfx-theme-loader.ts`）",
+          "level": 3,
+          "startLine": 60,
+          "endLine": 63,
+          "tokens": 143,
+          "summary": "_rebuildMaterials 中将支持逐槽 sprite.color 染色的 matDissolve、matLit",
+          "keywords": [
+            "games",
+            "beads",
+            "cocos",
+            "assets",
+            "scripts",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§3.3 宿主全量联动契约（`BeadsBootstrap.ts` + `vfx-director.ts`）",
+          "level": 3,
+          "startLine": 64,
+          "endLine": 73,
+          "tokens": 240,
+          "summary": "BeadsVfxDirector 新增 setDesignSize(w: number, h: number): voi",
+          "keywords": [
+            "BeadsBootstrap.ts",
+            "vfx-director.ts",
+            "BeadsBootstrap",
+            "vfx",
+            "director",
+            "BeadsVfxDirector"
+          ]
+        },
+        {
+          "anchor": "§3.4 2D 因果弧线保留契约（`draw-powerup-band.ts` ≤ 490L + `vfx-burst.ts` ≤ 310L）",
+          "level": 3,
+          "startLine": 74,
+          "endLine": 77,
+          "tokens": 131,
+          "summary": "drawIronBurstAccent(builder, snap, p, accentHex, theme = DEF",
+          "keywords": [
+            "draw-powerup-band.ts",
+            "vfx-burst.ts",
+            "draw",
+            "powerup",
+            "band",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§3.5 四道具 M2 粒型与节奏抛光契约（`powerup-gpu-fx.ts` ≤ 360L + `vfx-pool-runner.ts` ≤ 340L）",
+          "level": 3,
+          "startLine": 78,
+          "endLine": 91,
+          "tokens": 380,
+          "summary": "PowerupGpuSpawnSpec 新增可选字段：widthPx?: number; heightPx?: numb",
+          "keywords": [
+            "powerup-gpu-fx.ts",
+            "vfx-pool-runner.ts",
+            "powerup",
+            "gpu",
+            "vfx",
+            "pool"
+          ]
+        },
+        {
+          "anchor": "§3.6 聚焦单测契约",
+          "level": 3,
+          "startLine": 92,
+          "endLine": 94,
+          "tokens": 43,
+          "summary": "新增 games/beads/tests/powerup-gpu-vfx-polish.test.ts（≤ 360L），",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "powerup",
+            "gpu",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 95,
+          "endLine": 120,
+          "tokens": 384,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 97,
+          "endLine": 101,
+          "tokens": 54,
+          "summary": "games/beads/src/view/powerup-vfx-coords.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "powerup",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 102,
+          "endLine": 113,
+          "tokens": 167,
+          "summary": "games/beads/src/view/play-page/draw-powerup-band.ts（严格 ≤ 490",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "play",
+            "page"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 114,
+          "endLine": 120,
+          "tokens": 144,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1；powerup-vfx-coords.ts.me",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "powerup",
+            "vfx",
+            "coords"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 121,
+          "endLine": 126,
+          "tokens": 66,
+          "summary": "❌ 不新增 .effect Shader 文件",
+          "keywords": [
+            "Out",
+            "Scope",
+            "effect",
+            "Shader",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 127,
+          "endLine": 148,
+          "tokens": 574,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario 1: 四道具坐标精准锚定与 Y 轴翻转",
+          "level": 3,
+          "startLine": 129,
+          "endLine": 132,
+          "tokens": 122,
+          "summary": "WHEN 分别对 windowRestore、randomRestore、trayRestore、hourglass 调",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "windowRestore",
+            "randomRestore",
+            "trayRestore",
+            "hourglass"
+          ]
+        },
+        {
+          "anchor": "§Scenario 2: GPU 退让门保留 2D `drawSwapArcs` 因果弧线",
+          "level": 3,
+          "startLine": 133,
+          "endLine": 136,
+          "tokens": 71,
+          "summary": "WHEN 以 gpuPowerupVfxActive = true 渲染包含换珠弧线的 windowRestore / ",
+          "keywords": [
+            "drawSwapArcs",
+            "Scenario",
+            "GPU",
+            "WHEN",
+            "gpuPowerupVfxActive",
+            "true"
+          ]
+        },
+        {
+          "anchor": "§Scenario 3: 材质 `tintColor` 纯白零偏色",
+          "level": 3,
+          "startLine": 137,
+          "endLine": 140,
+          "tokens": 69,
+          "summary": "WHEN 检查 vfx-theme-loader.ts _rebuildMaterials",
+          "keywords": [
+            "tintColor",
+            "Scenario",
+            "WHEN",
+            "vfx",
+            "theme",
+            "loader"
+          ]
+        },
+        {
+          "anchor": "§Scenario 4: `BeadsBootstrap` 主题 / `reduceMotion` / T0 与 `setDesignSize` 联动",
+          "level": 3,
+          "startLine": 141,
+          "endLine": 144,
+          "tokens": 86,
+          "summary": "WHEN 检查 BeadsBootstrap.ts 与 vfx-director.ts 源码及单测",
+          "keywords": [
+            "BeadsBootstrap",
+            "reduceMotion",
+            "setDesignSize",
+            "Scenario",
+            "WHEN",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§Scenario 5: M2 粒型爆发、沙漏延迟起爆与壳层红线",
+          "level": 3,
+          "startLine": 145,
+          "endLine": 148,
+          "tokens": 130,
+          "summary": "WHEN 运行 powerup-gpu-vfx-polish.test.ts 并检查 Cocos 壳层静态规范",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "powerup",
+            "gpu",
+            "vfx",
+            "polish"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-powerup-gpu-vfx-polish-and-sync/tasks.md",
+      "tokens": 2368,
+      "lines": 76,
+      "sha256": "c7ace9d0388c3df5e6599ae4b0a9ccf8731fe2629dec90487b21f65bef27ee2b",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: 四道具 GPU 真机锚定、零偏色、粒型爆发与体验抛光",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 77,
+          "tokens": 2343,
+          "summary": "关联 Spec：production/specs/beads-powerup-gpu-vfx-polish-and-sy",
+          "keywords": [
+            "Tasks",
+            "GPU",
+            "Spec",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 350,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 56,
+          "tokens": 1376,
+          "summary": "[x] Task 1: 坐标锚定纯函数与 2D 因果弧线保留",
+          "keywords": [
+            "Tasks",
+            "Task"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 57,
+          "endLine": 63,
+          "tokens": 40,
+          "summary": "本单强依赖 WXG-T-1456 与 WXG-T-1457",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 64,
+          "endLine": 77,
+          "tokens": 515,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
       "path": "production/specs/beads-powerup-inventory-loop/checklist.md",
       "tokens": 824,
       "lines": 30,
@@ -189583,6 +190510,521 @@
             "tests",
             "level",
             "flow"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-table-mat-phase1/checklist.md",
+      "tokens": 898,
+      "lines": 31,
+      "sha256": "e17e1f073fd62c7dc1243da164c703b230de1b265535c4ce0834e7da30be20ee",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§WXG-T-1453 · 台面垫一期可感升级与海报双端差异化（验收核对清单）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 32,
+          "tokens": 869,
+          "summary": "",
+          "keywords": [
+            "WXG",
+            "台面垫一期可",
+            "感升级与海报",
+            "双端差异化",
+            "验收核对清单"
+          ]
+        },
+        {
+          "anchor": "§1 白名单与并发脏文件隔离（K-045 / K-243）",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 8,
+          "tokens": 139,
+          "summary": "[x] 本单改动严格限定在 spec.md §4 硬白名单（7 份 src/ 文件 + 2 份 tests/ 文件 + ",
+          "keywords": [
+            "§4",
+            "spec",
+            "src",
+            "tests",
+            "白名单与并发",
+            "脏文件隔离"
+          ]
+        },
+        {
+          "anchor": "§2 功能与契约验收（`spec.md §3 & §6`）",
+          "level": 2,
+          "startLine": 9,
+          "endLine": 16,
+          "tokens": 332,
+          "summary": "[x] S1：registeredSkins() 精确返回一期 4 款（warm-paper, cool-violet,",
+          "keywords": [
+            "spec.md §3 & §6",
+            "§3",
+            "§6",
+            "spec",
+            "registeredSkins",
+            "warm"
+          ]
+        },
+        {
+          "anchor": "§3 代码质量与工程红线（L2–L5 / R-7）",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 21,
+          "tokens": 132,
+          "summary": "[x] table-mat-surface.ts 312L（≤320L），零裸 hex、零 Math.random()、",
+          "keywords": [
+            "table",
+            "mat",
+            "surface",
+            "hex",
+            "Math",
+            "random"
+          ]
+        },
+        {
+          "anchor": "§4 自动化门禁（执行端自验 + 盲审端复验）",
+          "level": 2,
+          "startLine": 22,
+          "endLine": 28,
+          "tokens": 135,
+          "summary": "[x] 定向 vitest：table-mat-phase1-upgrade 10/10、table-mats 14/1",
+          "keywords": [
+            "vitest",
+            "table",
+            "mat",
+            "phase1",
+            "upgrade",
+            "mats"
+          ]
+        },
+        {
+          "anchor": "§5 收口交接（规划/盲审端负责）",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 32,
+          "tokens": 48,
+          "summary": "[x] 二次盲审 PASS 后更新 production/TASKS.md 与 production/TASKS-DET",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DET",
+            "收口交接",
+            "规划"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-table-mat-phase1/spec.md",
+      "tokens": 5205,
+      "lines": 181,
+      "sha256": "b60effa32d2bd826a0d3e02fd1c4b04eac37c39581398f0213b9d92a4781f429",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§WXG-T-1453 · 台面垫一期可感升级与海报双端差异化（规格说明书）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 182,
+          "tokens": 5176,
+          "summary": "Task ID：WXG-T-1453",
+          "keywords": [
+            "WXG",
+            "Task",
+            "台面垫一期可",
+            "感升级与海报",
+            "双端差异化",
+            "规格说明书"
+          ]
+        },
+        {
+          "anchor": "§上下文读取预算声明（执行端 / 盲审端）",
+          "level": 2,
+          "startLine": 12,
+          "endLine": 26,
+          "tokens": 334,
+          "summary": "遵循 wxgame-handoff-plan 与 WXG-T-1400 纪律：本单所有直读文件总计 ~1,550 行 /",
+          "keywords": [
+            "wxgame",
+            "handoff",
+            "plan",
+            "WXG",
+            "上下文读取预",
+            "算声明"
+          ]
+        },
+        {
+          "anchor": "§1 背景与目标",
+          "level": 2,
+          "startLine": 27,
+          "endLine": 36,
+          "tokens": 439,
+          "summary": "现役《千面拼豆》台面垫系统虽已有 drawTableMatSurface 铺底，但存在四大问题：",
+          "keywords": [
+            "§1",
+            "drawTableMatSurface",
+            "背景与目标"
+          ]
+        },
+        {
+          "anchor": "§2 架构与棘轮防御决策",
+          "level": 2,
+          "startLine": 37,
+          "endLine": 47,
+          "tokens": 390,
+          "summary": "1. 抽离 view/table-mat-surface.ts（≤320L）防 wood-controls.ts 棘轮违",
+          "keywords": [
+            "§2",
+            "view",
+            "table",
+            "mat",
+            "surface",
+            "wood"
+          ]
+        },
+        {
+          "anchor": "§3 精确契约（TypeScript / 视觉 / 渲染）",
+          "level": 2,
+          "startLine": 48,
+          "endLine": 122,
+          "tokens": 2073,
+          "summary": "",
+          "keywords": [
+            "§3",
+            "TypeScript",
+            "精确契约",
+            "视觉",
+            "渲染"
+          ]
+        },
+        {
+          "anchor": "§3.1 `BeadsSkin` 与一期 4 款 / 二期 3 款数据契约",
+          "level": 3,
+          "startLine": 50,
+          "endLine": 83,
+          "tokens": 638,
+          "summary": "文件：games/beads/src/config/skins/registry.ts、warm-paper.ts、co",
+          "keywords": [
+            "BeadsSkin",
+            "§3.1",
+            "games",
+            "beads",
+            "src",
+            "config"
+          ]
+        },
+        {
+          "anchor": "§3.2 `view/table-mat-surface.ts` 程序化边缘轻装饰与海报辅助契约",
+          "level": 3,
+          "startLine": 84,
+          "endLine": 104,
+          "tokens": 1029,
+          "summary": "新建文件：games/beads/src/view/table-mat-surface.ts（≤320L，零裸 hex、",
+          "keywords": [
+            "view/table-mat-surface.ts",
+            "§3.2",
+            "view",
+            "table",
+            "mat",
+            "surface"
+          ]
+        },
+        {
+          "anchor": "§3.3 `view/poster-view.ts` 双端海报同步契约",
+          "level": 3,
+          "startLine": 105,
+          "endLine": 114,
+          "tokens": 182,
+          "summary": "1. buildPosterRenderModel（5:4 分享卡）：将既有 L177–185 内联 drawTable",
+          "keywords": [
+            "view/poster-view.ts",
+            "§3.3",
+            "view",
+            "poster",
+            "buildPosterRenderModel",
+            "L177"
+          ]
+        },
+        {
+          "anchor": "§3.4 `view/skins-content/confirm-page.ts` 确认页氛围短句契约",
+          "level": 3,
+          "startLine": 115,
+          "endLine": 122,
+          "tokens": 143,
+          "summary": "在 drawSkinConfirmContentLeg 中，紧随 if (vfxTheme !== null) 分支增加",
+          "keywords": [
+            "§3.4",
+            "view",
+            "skins",
+            "content",
+            "confirm",
+            "page"
+          ]
+        },
+        {
+          "anchor": "§4 改动文件硬白名单",
+          "level": 2,
+          "startLine": 123,
+          "endLine": 145,
+          "tokens": 623,
+          "summary": "",
+          "keywords": [
+            "§4",
+            "改动文件硬白",
+            "名单"
+          ]
+        },
+        {
+          "anchor": "§允许修改 / 新增的源码与测试文件",
+          "level": 3,
+          "startLine": 125,
+          "endLine": 135,
+          "tokens": 352,
+          "summary": "1. games/beads/src/config/skins/registry.ts（扩展 BeadsSkin、REG",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "skins",
+            "registry"
+          ]
+        },
+        {
+          "anchor": "§自动同步的 Cocos 镜像文件（仅由 `node tools/scripts/sync-framework-to-cocos.mjs` 生成，禁手改）",
+          "level": 3,
+          "startLine": 136,
+          "endLine": 140,
+          "tokens": 67,
+          "summary": "games/beads/cocos/assets/scripts/beads/config/skins/{registr",
+          "keywords": [
+            "Cocos",
+            "node",
+            "tools",
+            "scripts",
+            "sync",
+            "framework"
+          ]
+        },
+        {
+          "anchor": "§⛔ 并发脏文件隔离声明（K-045 / K-243，严禁触碰或暂存）",
+          "level": 3,
+          "startLine": 141,
+          "endLine": 145,
+          "tokens": 129,
+          "summary": "当前工作树存在并发珠面改造 WIP 脏文件（含 config/bead-styles/registry.ts、confi",
+          "keywords": [
+            "WIP",
+            "config",
+            "bead",
+            "styles",
+            "registry",
+            "confi"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（本单明确不做）",
+          "level": 2,
+          "startLine": 146,
+          "endLine": 155,
+          "tokens": 206,
+          "summary": "⛔ 不做夜间/暗色模式；不放宽 HSV S <= 0.12 && V >= 0.78 红线。",
+          "keywords": [
+            "§5",
+            "Out",
+            "Scope",
+            "HSV",
+            "本单明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 156,
+          "endLine": 174,
+          "tokens": 642,
+          "summary": "1. S1 · 一期 4 款纯净池与爷爷条款：",
+          "keywords": [
+            "§6",
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§7 必须遵守的架构与历史坑",
+          "level": 2,
+          "startLine": 175,
+          "endLine": 182,
+          "tokens": 276,
+          "summary": "K-045 / K-243：严禁触碰或暂存并发 WIP 脏文件；运行测试时若 skins-dual-tab.test.t",
+          "keywords": [
+            "§7",
+            "WIP",
+            "skins",
+            "dual",
+            "tab",
+            "test"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-table-mat-phase1/tasks.md",
+      "tokens": 2190,
+      "lines": 96,
+      "sha256": "f3ce9d63b34163fee0ccc6494a497fa87db3c8b35f0afa4f7a68c9470b595be0",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§WXG-T-1453 · 台面垫一期可感升级与海报双端差异化（执行任务清单）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 97,
+          "tokens": 2161,
+          "summary": "跨 IDE 执行提示词（可直接复制发给 Trae / Qoder / Cursor / CodeBuddy）：",
+          "keywords": [
+            "WXG",
+            "IDE",
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy"
+          ]
+        },
+        {
+          "anchor": "§拓扑执行清单（严格按序施工）",
+          "level": 2,
+          "startLine": 13,
+          "endLine": 79,
+          "tokens": 1542,
+          "summary": "",
+          "keywords": [
+            "拓扑执行清单",
+            "严格按序施工"
+          ]
+        },
+        {
+          "anchor": "§T1 · 扩展 `BeadsSkin` 纯表现字段并收敛一期 4 款活跃注册池",
+          "level": 3,
+          "startLine": 15,
+          "endLine": 25,
+          "tokens": 248,
+          "summary": "目标文件：",
+          "keywords": [
+            "BeadsSkin",
+            "扩展",
+            "纯表现字段并",
+            "收敛一期",
+            "款活跃注册池"
+          ]
+        },
+        {
+          "anchor": "§T2 · 新建 `view/table-mat-surface.ts`（抽离 + 边缘轻装饰 + 海报画芯/印章）并瘦身 `wood-controls.ts`",
+          "level": 3,
+          "startLine": 26,
+          "endLine": 36,
+          "tokens": 366,
+          "summary": "目标文件：",
+          "keywords": [
+            "view/table-mat-surface.ts",
+            "wood-controls.ts",
+            "view",
+            "table",
+            "mat",
+            "surface"
+          ]
+        },
+        {
+          "anchor": "§T3 · 修复 `view/poster-view.ts` 双端海报同步与专属印章",
+          "level": 3,
+          "startLine": 37,
+          "endLine": 44,
+          "tokens": 216,
+          "summary": "目标文件：games/beads/src/view/poster-view.ts",
+          "keywords": [
+            "view/poster-view.ts",
+            "view",
+            "poster",
+            "games",
+            "beads",
+            "src"
+          ]
+        },
+        {
+          "anchor": "§T4 · 在 `view/skins-content/confirm-page.ts` 渲染 `matSkin.tagline`",
+          "level": 3,
+          "startLine": 45,
+          "endLine": 50,
+          "tokens": 110,
+          "summary": "目标文件：games/beads/src/view/skins-content/confirm-page.ts",
+          "keywords": [
+            "matSkin.tagline",
+            "view",
+            "skins",
+            "content",
+            "confirm",
+            "page"
+          ]
+        },
+        {
+          "anchor": "§T5 · 随迁 `table-mats.test.ts` 并新增聚焦单测 `table-mat-phase1-upgrade.test.ts`",
+          "level": 3,
+          "startLine": 51,
+          "endLine": 62,
+          "tokens": 291,
+          "summary": "目标文件：",
+          "keywords": [
+            "table-mats.test.ts",
+            "table-mat-phase1-upgrade.test.ts",
+            "table",
+            "mats",
+            "test",
+            "mat"
+          ]
+        },
+        {
+          "anchor": "§T6 · Cocos 镜像同步与全量静态门禁收口",
+          "level": 3,
+          "startLine": 63,
+          "endLine": 79,
+          "tokens": 166,
+          "summary": "执行命令：",
+          "keywords": [
+            "Cocos",
+            "镜像同步与全",
+            "量静态门禁收"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 80,
+          "endLine": 97,
+          "tokens": 428,
+          "summary": "",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue"
+          ]
+        },
+        {
+          "anchor": "§T-Fix-01（P1 · 一审盲审退回 · 海报印章字号与框体溢出修复）",
+          "level": 3,
+          "startLine": 82,
+          "endLine": 97,
+          "tokens": 401,
+          "summary": "级别：P1（视觉溢出缺陷）",
+          "keywords": [
+            "Fix",
+            "一审盲审退回",
+            "海报印章字号",
+            "与框体溢出修"
           ]
         }
       ]

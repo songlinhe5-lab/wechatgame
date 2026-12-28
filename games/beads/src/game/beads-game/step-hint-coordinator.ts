@@ -66,6 +66,7 @@ export interface StepHintCoordinatorHost {
   readTutorialFlags?(): TutorialFlags; markTutorialFlag?(flag: TutorialFlagKey, value: boolean): void; completeOnboarding?(): void;
   // `[WXG-T-1428 · T-Fix-02]` Scene 4 经济直施校验（仅标量读）+ 效果落地后一次性提交扣次。
   powerupCastable?(type: AllPowerupType): boolean; commitTutorialScene4Consume?(): void;
+  routeAimingTap?(x: number, y: number): boolean;
 }
 
 /** 步进/提示协调器。方法序与拆分前 `#region step-loops-hints` 逐字一致。 */
@@ -543,6 +544,7 @@ export class StepHintCoordinator {
     }
     switch (this._host.phase) {
       case 'playing': {
+        if (this._host.routeAimingTap?.(x, y)) { this._host.consumedTap = true; return; }
         // `[WXG-T-1359 · T-Fix-01]` 派发前先清上一轮残留引导泡与主动寻珠暗罩（覆盖托盘/盘面/
         // PUZZLE_BAND 空白点击）；随后本次操作新触发的引导 / 新武装三拍不被当帧误清。
         this._host.fx.dismissLocateSpotlight();

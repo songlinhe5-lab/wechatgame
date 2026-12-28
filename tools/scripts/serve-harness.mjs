@@ -90,6 +90,8 @@ const ASSET_MAPS = [
   { prefix: '/play-assets/', dir: join(ROOT, 'games', 'beads', 'design', 'art', 'final', 'assets', 'play') },
   // `[WXG-T-1334 · P3-B2]` 咪豆双套 3 姿态（`design/art/final/assets/cat/style{2,5}/cat_midou_*.png`）。
   { prefix: '/cat-assets/', dir: join(ROOT, 'games', 'beads', 'design', 'art', 'final', 'assets', 'cat') },
+  // `[WXG-T-1201]` BGM 音频分包路径映射（`subpackages/audio/bgm_*.mp3` → `games/beads/audio/*`）。
+  { prefix: '/subpackages/audio/', dir: join(ROOT, 'games', 'beads', 'audio') },
 ];
 const HOST = argValue('--host', '127.0.0.1');
 const SKIP_BUILD = hasFlag('--no-build');
@@ -163,6 +165,7 @@ const MIME = {
   '.webp': 'image/webp',
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
+  '.mp3': 'audio/mpeg',
   '.txt': 'text/plain; charset=utf-8',
 };
 
