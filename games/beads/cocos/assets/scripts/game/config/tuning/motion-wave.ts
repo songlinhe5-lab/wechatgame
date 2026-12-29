@@ -151,32 +151,32 @@ export function nextBeadLod(cell: number, wasLow: boolean): boolean {
    （`FeedbackFx`）与视图侧（`scene-vfx::ironFinaleEnvelope`）**共用同一真源**。
    ⚠ 非 systems-index §3 冻结常量（Q2/Q3=A：§3 零修改）；`WAVE_MS = 800` 保留作
    `COLOR_WAVE_*` 派生真源与旧纯函数口径，⛔ 不再作过关窗长。 */
-/** 演出通道全长（拍1 落纸就位 + 拍2 热压半熔 + 拍3 揭纸亮面 + 拍4 定格亮相）。 */
-export const IRON_FINALE_MS = 1650;
-/** 拍1 落纸就位窗（0–280ms）：前半相机复位、后半助烫纸轻落贴合。 */
-export const IRON_STAGE1_MS = 280;
-/** 拍2 起点 = 拍1 终点（热压半熔起播帧，`onIronSteam` 触发点）。 */
+/** 演出通道全长（方案 3 慢享高定 `3200ms`，方案 1 备选 `3000ms`：拍1 归位锁边 + 拍2 1.1s 慢熔 + 拍3 揭纸封釉 + 拍4 1.15s 成品亮相与烟花）。 */
+export const IRON_FINALE_MS = 3200;
+/** 拍1 归位锁边窗（0–350ms）：相机丝滑归位全景 + 暖金温控边光亮起。 */
+export const IRON_STAGE1_MS = 350;
+/** 拍2 起点 = 拍1 终点（慢速热压熔合起播帧，`onIronSteam` 触发点）。 */
 export const IRON_STAGE2_START_MS = IRON_STAGE1_MS;
-/** 拍2 终点（1020ms，`ironFused` 置位帧）。 */
-export const IRON_STAGE2_END_MS = 1020;
-/** 拍3 起点 = 拍2 终点（揭纸亮面起播帧）。 */
+/** 拍2 终点（1450ms，`ironFused` 置位与 `onIronPeel` 揭纸触发帧；1100ms 完整慢熔看清豆面闭缝）。 */
+export const IRON_STAGE2_END_MS = 1450;
+/** 拍3 起点 = 拍2 终点（揭纸亮面封釉起播帧）。 */
 export const IRON_STAGE3_START_MS = IRON_STAGE2_END_MS;
-/** 拍3 终点（1380ms）。 */
-export const IRON_STAGE3_END_MS = 1380;
-/** 拍4 起点 = 拍3 终点（定格亮相起播帧）。 */
+/** 拍3 终点（2050ms，600ms 完整揭纸 + 清透瓷釉反光扫过）。 */
+export const IRON_STAGE3_END_MS = 2050;
+/** 拍4 起点 = 拍3 终点（成品无遮挡浮起亮相 + 3 朵真烟花礼花束绽放起播帧）。 */
 export const IRON_STAGE4_START_MS = IRON_STAGE3_END_MS;
-/** 拍4 终点 = 通道全长（1650ms，到点开结算面板）。 */
+/** 拍4 终点 = 通道全长（3200ms，留足 1150ms 欣赏成品豆面与烟花后再弹结算面板）。 */
 export const IRON_STAGE4_END_MS = IRON_FINALE_MS;
-/** `onIronDing`（`sfx_clear` 叮 + `success` 震动）触发帧（1280ms，拍3 揭纸高光段）。 */
-export const IRON_DING_MS = 1280;
-/** 单格融合窗（光带前沿扫过后 30→33px 闭缝 + holeless 切换的渐变时长）。 */
-export const IRON_CELL_FUSE_MS = 120;
-/** 快进解锁点：拍1 内点击忽略，此后任意点击跳至定型展示态（防穿透面板钮）。 */
-export const IRON_SKIP_UNLOCK_MS = IRON_STAGE1_MS;
+/** `onIronDing`（`sfx_clear` 叮 + `success` 震动 + 拍 4 烟花点火）触发帧（2050ms）。 */
+export const IRON_DING_MS = IRON_STAGE4_START_MS;
+/** 单格融合窗（180ms 从容去孔闭缝，让玩家肉眼看清逐排由有孔熔成光滑一体瓷面）。 */
+export const IRON_CELL_FUSE_MS = 180;
+/** 快进解锁点：500ms 起任意点击立即跳至定型展示态（不卡急着推关的老手，且防穿透面板钮）。 */
+export const IRON_SKIP_UNLOCK_MS = 500;
 /** D1（`reduceMotion`）退化窗：400ms 静态暖光晕 + 均匀去缝，随时可跳过。 */
 export const IRON_REDUCE_MOTION_MS = 400;
-/** 拍4 整幅轻抬峰值（单峰 0 往复：1.00 → 1.045 → 1.00）。 */
-export const IRON_LIFT_PEAK_SCALE = 1.045;
+/** 拍4 整幅轻抬峰值（单峰 0 往复：1.00 → 1.06 → 1.00，强化成品托离桌面质感）。 */
+export const IRON_LIFT_PEAK_SCALE = 1.06;
 /** 助烫纸暖白底罩稳态 α（拍1 终 / 拍2 稳态 / 拍3 起无缝一致，复用 `palette.panel` 色）。 */
 export const IRON_PAPER_BASE_ALPHA = 0.32;
 /** 45° 扫光锋线峰值 α（拍2 移动光带；D1 下不绘）。 */
@@ -190,8 +190,8 @@ export const IRON_STEAM_AUDIO_RATE = 0.65;
 /* [WXG-T-1177 / WXG-T-1353] 烫豆「熔融感知」升级——表现层常量，⛔ 非 systems-index §3 冻结常量。 */
 /** 鼓胀过冲峰值 px（保留导出兼容旧注；新渲染改走等比 `IRON_BULGE_RATIO`）。 */
 export const IRON_BULGE_PX = 3.2;
-/** 鼓胀过冲等比系数（`gridCell × 0.10 × sin(π·fuseP)`，仅 0<fuseP<1 且非 D1）。 */
-export const IRON_BULGE_RATIO = 0.10;
+/** 鼓胀过冲等比系数（`gridCell × 0.12 × sin(π·fuseP)`，仅 0<fuseP<1 且非 D1，强化热熔 Q 弹闭缝感）。 */
+export const IRON_BULGE_RATIO = 0.12;
 /** 拍3 光泽扫带峰值 α（复用 palette.woodSheen）。 */
 export const IRON_SHEEN_ALPHA = 0.62;
 /** 拍2 柔雾热汽枚数（确定性布点，⛔ Math.random，L4；严格钳在盘面内容包围盒内）。 */

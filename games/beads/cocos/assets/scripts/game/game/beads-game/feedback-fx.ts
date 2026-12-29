@@ -1,8 +1,4 @@
-/**
- * 反馈特效时钟（GAP-04/03/10 · G1 落座 / G3 扫光 / G4 波浪 / G6 彩带 / G7 轻压 · S7 连击 · BD-16 轻提示）。
- * 判例：表现层不被 PAUSED 冻结；单标量 / 定长槽 / 到点自清 ⇒ 零残留；`_pulseClock` 为单调毫秒时基。
- * Wave C6-R2（WXG-T-1394）：表现池下沉 `feedback-fx/`；快照字段赋值须留本文件（`snapshot-shards` 测试）。
- */
+/** 反馈特效时钟（G1/G3/G4/G6/G7 · S7 连击 · BD-16；表现层不被 PAUSED 冻结，单标量/定长槽零残留；快照字段赋值留本文件）。 */
 import type { ColorCueMode } from '../state';
 import type { SnapshotFx } from '../snapshot-shards';
 import { comboVfxProgress, type ComboVfxKind, type ComboVfxSpec } from '../../systems/combo-vfx';
@@ -127,17 +123,18 @@ export class FeedbackFx {
       hasPlaceFx: () => self._powerupLocate.placeBusy,
       onWaveBegin: () => {
         self._host.onWaveBegin?.();
-        self._emitGameplayVfx({ kind: 'iron-finale', stage: 1, durationMs: 1400 });
+        self._emitGameplayVfx({ kind: 'iron-finale', stage: 1, durationMs: 640 });
       },
       onIronSteam: () => {
         self._host.onIronSteam?.();
-        self._emitGameplayVfx({ kind: 'iron-finale', stage: 2, durationMs: 720 });
+        self._emitGameplayVfx({ kind: 'iron-finale', stage: 2, durationMs: 1050 });
       },
       onIronPeel: () => {
-        self._emitGameplayVfx({ kind: 'iron-finale', stage: 3, durationMs: 600 });
+        self._emitGameplayVfx({ kind: 'iron-finale', stage: 3, durationMs: 560 });
       },
       onIronDing: () => {
         self._host.onIronDing?.();
+        self._emitGameplayVfx({ kind: 'iron-finale', stage: 4, durationMs: 1150 });
       },
       colorCueClimax: (colorIdx) => {
         self._host.colorCueClimax?.(colorIdx);

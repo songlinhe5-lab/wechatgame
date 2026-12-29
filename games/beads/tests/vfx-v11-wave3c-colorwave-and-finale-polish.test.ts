@@ -111,8 +111,8 @@ describe('WXG-T-1474 S1 · color-wave 真实色块重心与去孤立大环', () 
     const cwBlock = runnerSrc.slice(cwStart, cwEnd);
     expect(cwBlock).not.toContain("'ring'");
     expect(cwBlock).not.toContain('460, 460');
-    expect(cwBlock).toContain("'sheen'");
-    expect(cwBlock).toContain('0.45');
+    // 单色正位扫光完全交给 2D 逐珠 cwFlash，GPU 侧不再发射无遮罩整盘矩形 sheen
+    expect(cwBlock).not.toContain("'sheen'");
     expect(cwBlock).toContain('d = 85 + (i % 2) * 36');
     expect(cwBlock).toContain('320, 1');
     expect(cwBlock).toContain('0.85');
@@ -190,16 +190,21 @@ describe('WXG-T-1474 S4 · 蒸汽柔和升腾、第 3 拍香槟金、8 星增显
     }
   });
 
-  it('updates vfx-pool-runner.ts steam, stage 3 sheen/stars, impact blend within 320L', () => {
+  it('updates vfx-pool-runner.ts steam, fireworks, impact blend, no full-board sheen & decoupled sheen peakAlpha within 320L', () => {
     const src = readFileSync(RUNNER_PATH, 'utf8');
     expect(src.replace(/\r?\n$/, '').split(/\r?\n/).length).toBeLessThanOrEqual(320);
-    expect(src).toContain('0.52, 1.92, 720');
-    expect(src).toContain('136, 136');
-    expect(src).toContain('0.42');
-    expect(src).toContain("pal.accentHex, bw, bh, 0, 0, 'white', 0, 0, 0, 0, 'inOutSine', false, 0.22");
-    expect(src).toContain('const big = i % 2 === 0, ss = big ? 86 : 62');
-    expect(src).toContain('big ? pal.primaryHex : pal.rimWarmHex, ss, ss');
-    expect(src).toContain('0.5, 1.25, 360, 1');
+    expect(src).toContain('0.45, 1.65, 680');
+    expect(src).toContain('108, 108');
+    expect(src).toContain('0.24');
+    // combo / color-wave / iron-finale 不再发射无遮罩整盘矩形 sheen，避免光带溢出到空白桌垫
+    const eventSection = src.slice(src.indexOf("if (ev.kind === 'combo')"), src.indexOf("if (ev.kind === 'victory-finale')"));
+    expect(eventSection).not.toContain("'sheen'");
+    // sheen 顶点进度解码与 peakAlpha 解耦（v_color.a 纯传 1-p，peakAlpha 缩放 rgb）
+    expect(src).toContain("slot.matKind === 'sheen' ? Math.round((1 - p) * 255)");
+    const sheenEff = readFileSync(resolve(ROOT, 'cocos/assets/bundles/vfx-common/effects/vfx-glaze-sheen.effect'), 'utf8');
+    expect(sheenEff).toContain('float rgbGain');
+    expect(sheenEff).toContain('normVertexRgb');
+    expect(src).toContain('emitFireworks');
     expect(src).toContain('blendFlightColorHex(ev.colorHex, manifest.ringProfile.tintHex, 0.45)');
     expect(src).toContain("0, 0, undefined, 0, 0, 0, 0, 'outCubic', false, 0.72");
   });

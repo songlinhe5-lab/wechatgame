@@ -18741,3 +18741,14 @@ tick 18.1  引 3.5  空 16.4 ms
   2. **第 2 拍去发雾洗色感**：`overlays-finale.ts` 将 GPU 激活态 2D 白色助烫纸蒙层系数由 `0.42` 压薄至 `0.15`；`vfx-pool-runner.ts`（`318L ≤ 320L`）移除拍 2 居中白色 `softGlow`，蒸汽改为暖米灰主导低亮连贯升腾（`136×136 / 0.42α / 720ms / step 68ms`）；双主题 `iron-steam.plist` 调优至 `startColorAlpha=0.30` 暖灰/樱雾色（预乘 `1/771`）。
   3. **第 3 拍压轻重复斜光 + 高反差四主四副 8 星**：`sheen` 收敛为 `0.22α / 300ms` 轻薄成品釉面微光；8 星升级为 `86×86` 主星（`pal.primaryHex`）+ `62×62` 副星（`pal.rimWarmHex`），`delay = 60 + i*26ms`、`dur = 360ms`，末星于 `1622ms < 1650ms` 弹窗打开前自然收场，彻底消除「下一关」按钮叠星穿帮。
 - **验证**：同步 3 份 Cocos 镜像，11 套 VFX/音频/彩带单测 **140/140**（含新增 `onIronPeel` `1020ms` 时序与 `< 1650ms` 收场断言）、`framework:sync:check`（目标 3 份一致）、`check:es5spread`、`check:arch`（目标文件 0 新增违例）、`typecheck`（目标文件 0 报错）全绿；`kb:sync` 活跃 269 / 新补 0 / `nextId: 273`。
+
+## WXG-T-1480
+
+- **标题**：beads·过关烫豆方案3慢享3.2s剪影瓷釉与B方案三朵真烟花重做
+- **负责**：本会话
+- **状态**：✅ 完成（2026-12-30 · 方案 3 `3200ms` 慢享高定 + 方案 B 三朵腾空真烟花礼花束；方案 1 `3000ms` 与方案 A 细金箔星雨留作备选）
+- **核心改动**：
+  1. **3.2 秒四拍慢享节奏与设计文档同步**：`motion-wave.ts` 与 `ux-spec.md §5` 升级为 `IRON_FINALE_MS = 3200`（拍 1 `0–350ms` 锁边 / 拍 2 `350–1450ms` `1.1s` 慢速热熔 `IRON_CELL_FUSE_MS = 180`、`IRON_BULGE_RATIO = 0.12` / 拍 3 `1450–2050ms` `0.6s` 揭纸封釉 / 拍 4 `2050–3200ms` `1.15s` 无遮挡浮起亮相 `IRON_LIFT_PEAK_SCALE = 1.06` + 烟花；`IRON_DING_MS = 2050`；`IRON_SKIP_UNLOCK_MS = 500` 随时快进）。
+  2. **逐珠剪影内瓷釉高光（彻底告别矩形溢光与发白洗色）**：`cell-filled-render.ts` 在 `fuseP > 0` 内落地拍 2 熔锋暖金亮边 + 拍 3 对角清透陶瓷反光（100% 锁在实豆内，零溢光到桌垫）且稳态轻釉收为 `0.42×` 保色不洗白；`overlays-finale.ts` GPU 态助烫纸压薄至 `0.06×`；`vfx-pool-runner.ts` 撤除 `combo`/`color-wave`/`iron-finale` 无遮罩整盘矩形 `sheen` 并同步 `vfx-glaze-sheen.effect` `rgbGain`/`normVertexRgb` 顶点进度解耦。
+  3. **B 方案三朵多点腾空真烟花礼花束**：`feedback-fx.ts`（压回 `≤12550 tok` 棘轮）于 `onIronDing`（`2050ms`）触发 `iron-finale stage: 4`；`vfx-pool-runner.ts`（`318L ≤ 320L`）发射 `IRON_FW_SHELLS` 3 朵错峰火箭彗尾（左上/右上/冠顶 `0/230/450ms`），每朵炸开暖金冲击环 + 瞬亮核 + 8 束重力垂落菊花星簇（`3×8=24` 满槽零抢槽）+ 顶冠粒子星尘，末星于 `3195ms < 3200ms` 弹窗打开前自然落幕。
+- **验证**：同步 4 份 Cocos 镜像，11 套 VFX/彩带/音震套件 **140/140**（同步 `confetti.test.ts` 与 `audio-dispatch.test.ts` 推进窗适配 3.2s）、`framework:sync:check`、`check:es5spread`、`check:arch`（目标文件 0 新增违例）、`typecheck`（目标文件 0 报错）全绿；`kb:sync` 活跃 269 / 新补 0 / `nextId: 273`。

@@ -39,7 +39,7 @@ export function renderFilledCell(
 ): void {
     const {
         tileOpts, hideBoard, hideBeads, dimMix, activeColor, beadDrawInset,
-        boardScale, ironGlazeMax, settleGlint, focusInk, blockCueOn, blockRingA, cue, solverHintA,
+        boardScale, ironGlazeMax, ironState, settleGlint, focusInk, blockCueOn, blockRingA, cue, solverHintA,
     } = ctx;
     const { popProgress, cwFlash, named, deniedP, fuseP, sx, sy, groupLift, dropLift, glHidden, flightHidden, impactFlashA, beadColor } = ev;
     const opts = ev.opts;
@@ -136,15 +136,32 @@ export function renderFilledCell(
             });
         }
         if (fuseP > 0) {
-            // `[WXG-T-1353 · M4]` 保留 `holeless` 珠面材质（严禁纯色死方块覆盖），
-            // 仅叠轻量材质分流融釉罩（facet-4/matte 0.22，光泽/器物 0.10）。
-            const glazeA = ironGlazeMax * fuseP;
-            if (glazeA > 0.005) {
-                const glazeSize = opts.size ?? (snap.gridPitch + TILE_BLEED * 2) * boardScale;
-                builder.rect(sx - glazeSize / 2, sy - glazeSize / 2, glazeSize, glazeSize, {
-                    fill: withAlpha(VFX_WARM_WHITE, glazeA),
+            // `[WXG-T-1353 → 方案3]` 逐珠剪影内融釉与瓷釉扫光（严格锁在实豆内，零矩形光带溢出空白桌垫）：
+            // ① 稳态轻釉（0.42× 保留高饱和珠色不洗白）；② 拍 2 熔锋温润金亮；③ 拍 3 对角清透瓷釉反光。
+            const glazeSize = opts.size ?? (snap.gridPitch + TILE_BLEED * 2) * boardScale;
+            const halfG = glazeSize / 2;
+            const baseGlazeA = ironGlazeMax * 0.42 * fuseP;
+            let sweepA = 0;
+            if (ironState.active && ironState.stage === 3 && !snap.reduceMotion) {
+                const diag = (i + j) / Math.max(1, snap.gridRows + snap.gridCols - 2);
+                const band = Math.max(0, 1 - Math.abs(diag - (ironState.peelProgress * 1.32 - 0.16)) / 0.15);
+                sweepA = band * band * 0.56;
+            }
+            const totalIvoryA = Math.min(0.68, baseGlazeA + sweepA);
+            if (totalIvoryA > 0.005) {
+                builder.rect(sx - halfG, sy - halfG, glazeSize, glazeSize, {
+                    fill: withAlpha(VFX_WARM_WHITE, totalIvoryA),
                     radius: 0,
                 });
+            }
+            if (fuseP < 1 && !snap.reduceMotion) {
+                const meltWarmA = Math.sin(Math.PI * fuseP) * 0.34;
+                if (meltWarmA > 0.005) {
+                    builder.rect(sx - halfG, sy - halfG, glazeSize, glazeSize, {
+                        fill: withAlpha(palette.woodSheen, meltWarmA),
+                        radius: 0,
+                    });
+                }
             }
         }
     }

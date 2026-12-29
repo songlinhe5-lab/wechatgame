@@ -22,7 +22,7 @@ import { trayTopY } from '../src/config/tuning/board-tray.js';
 import { BeadGrid } from '../src/entities/grid.js';
 import { WaveCelebrationFx } from '../src/game/beads-game/feedback-fx/wave-celebration-fx.js';
 import { IRON_DING_MS, IRON_STAGE2_END_MS } from '../src/config/tuning/motion-wave.js';
-import { BOARD_FIT_OUTLINE_PAD, computeFitZoom, fitCamera, resetFitTrayTop } from '../src/systems/board-camera.js';
+import { BOARD_FIT_OUTLINE_PAD, computeFitOffsetY, computeFitZoom, fitCamera, resetFitTrayTop } from '../src/systems/board-camera.js';
 import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
 import { buildBeadsView } from '../src/view/view-model.js';
 import { createBeadsHarness, simpleTestLevel } from './helpers.js';
@@ -73,6 +73,7 @@ describe('WXG-T-1475 S1 · 全景双向压缩对齐（四边 ≥ 1 豆宽间隙�
 
     for (const cfg of [
       { h: 1334, safeTop: 0, trayRows: 2 },
+      { h: 1334, safeTop: 24, trayRows: 2 },
       { h: 1692, safeTop: 84, trayRows: 2 },
       { h: 1696, safeTop: 70, trayRows: 2 },
       { h: 1696, safeTop: 70, trayRows: 4 },
@@ -107,19 +108,14 @@ describe('WXG-T-1475 S1 · 全景双向压缩对齐（四边 ≥ 1 豆宽间隙�
       const tightY = Math.abs(topGap - lay.pitch) <= 2 || Math.abs(bottomGap - lay.pitch) <= 2;
       expect(tightX || tightY).toBe(true);
 
-      if (cfg.h > DESIGN_H) {
-        const expectedMidY = (trayTop + barBottom) / 2;
-        expect((inkTop + inkBottom) / 2).toBeCloseTo(expectedMidY, 0);
-        // 上下视觉留白严格对称（误差 ≤ 1.5px）
-        expect(Math.abs(topGap - bottomGap)).toBeLessThanOrEqual(1.5);
-      } else {
-        expect(cam.offsetX).toBe(0);
-        expect(cam.offsetY).toBe(0);
-      }
+      const expectedMidY = (trayTop + barBottom) / 2;
+      expect((inkTop + inkBottom) / 2).toBeCloseTo(expectedMidY, 0);
+      // 全机型（含 iPad/1334 与全面屏）上下视觉留白严格对称（误差 ≤ 1.5px）
+      expect(Math.abs(topGap - bottomGap)).toBeLessThanOrEqual(1.5);
     }
   });
 
-  it('keeps wide maps width-bound, small maps clamped to CAMERA_ZOOM_MAX, and 1334 symmetric maps centered', () => {
+  it('keeps wide maps width-bound, small maps clamped to CAMERA_ZOOM_MAX, and 1334 symmetric maps centered in real corridor', () => {
     setLiveDesignHeight(DESIGN_H);
     setLiveSafeTop(0);
     expect(computeFitZoom(6, 5)).toBe(CAMERA_ZOOM_MAX);
@@ -128,7 +124,7 @@ describe('WXG-T-1475 S1 · 全景双向压缩对齐（四边 ≥ 1 豆宽间隙�
     const camW = { zoom: 1, offsetX: 0, offsetY: 0 };
     fitCamera(camW, wide.cols, wide.rows, wide.contentColSpan(), wide.contentRowSpan(), wide);
     expect(camW.offsetX).toBe(0);
-    expect(camW.offsetY).toBe(0);
+    expect(camW.offsetY).toBe(computeFitOffsetY(wide.rows, camW.zoom, wide));
     expect(camW.zoom).toBeLessThan(1);
   });
 });
@@ -192,18 +188,17 @@ describe('WXG-T-1475 S3/S4 · P2-2 蒸汽参数/包体预算 与 P2-3 主副 8 �
     expect(bundleSizeExclMeta(SAKURA_DIR)).toBeLessThanOrEqual(50 * 1024);
   });
 
-  it('uses high-contrast primary/secondary 8 stars in stage 3 completing before IRON_FINALE_MS within 320L', () => {
+  it('launches 3 staggered rising chrysanthemum fireworks in stage 4 completing before IRON_FINALE_MS within 320L', () => {
     const src = readFileSync(RUNNER_PATH, 'utf8');
     expect(src.replace(/\r?\n$/, '').split(/\r?\n/).length).toBeLessThanOrEqual(320);
-    expect(src).toContain('if (stg === 2) return emitSteam(0, 68, 8);');
-    expect(src).toContain('const big = i % 2 === 0, ss = big ? 86 : 62');
-    expect(src).toContain('big ? pal.primaryHex : pal.rimWarmHex, ss, ss');
-    expect(src).toContain('0.5, 1.25, 360, 1');
-    // 1020ms 揭纸起点 + 末星 delay (60 + 7*26 = 242ms) + dur 360ms = 1622ms < 1650ms 弹窗，零叠压下一关钮
-    expect(1020 + 60 + 7 * 26 + 360).toBeLessThan(1650);
+    expect(src).toContain('IRON_FW_SHELLS');
+    expect(src).toContain('if (stg === 4) return emitFireworks();');
+    expect(src).toContain("ev.kind === 'iron-finale' && ev.stage === 4");
+    // 2050ms 拍4起点 + 末朵发射 delay 450ms + 炸点 165ms + 持续 530ms = 3195ms < 3200ms 弹窗
+    expect(2050 + 450 + 165 + 530).toBeLessThan(3200);
   });
 
-  it('fires onIronPeel at IRON_STAGE2_END_MS (1020ms) ahead of onIronDing (1280ms)', () => {
+  it('fires onIronPeel at IRON_STAGE2_END_MS (1450ms) and onIronDing at IRON_DING_MS (2050ms)', () => {
     const events: string[] = [];
     const fx = new WaveCelebrationFx({
       hasFlyingFlights: () => false,

@@ -646,7 +646,7 @@ describe('A05-11/12/13 · 告急心跳（与 1000ms 视觉脉冲同周期同相�
     h.game.onPause();
     expect(h.game.phase).toBe('paused');
     clearPlayed(h);
-    for (let i = 0; i < 60 * 3; i++) tick(h, FRAME);
+    for (let i = 0; i < 60 * 5; i++) tick(h, FRAME);
     expect(h.audio.played.filter((id) => id === AUDIO_CLIP_URGENT_BEAT)).toHaveLength(0);
   });
 
@@ -662,7 +662,7 @@ describe('A05-11/12/13 · 告急心跳（与 1000ms 视觉脉冲同周期同相�
     expect(h.game.phase).toBe('playing');
     expect(h.game.remaining).toBeGreaterThan(TIMER_URGENT_T);
     clearPlayed(h);
-    for (let i = 0; i < 60 * 3; i++) tick(h, FRAME);
+    for (let i = 0; i < 60 * 5; i++) tick(h, FRAME);
     expect(h.audio.played.filter((id) => id === AUDIO_CLIP_URGENT_BEAT)).toHaveLength(0);
   });
 
@@ -741,7 +741,7 @@ describe('A05-18 · 面板入 / 出（[WXG-T-1171] 抽屉音退出播放，四�
     fillBoard(h);
     tick(h, 0.1);
     clearPlayed(h);
-    for (let i = 0; i < 60 * 3; i++) tick(h, FRAME);
+    for (let i = 0; i < 60 * 5; i++) tick(h, FRAME);
     const stars = h.audio.played.filter((id) => id === AUDIO_CLIP_STAR).length;
     expect(stars).toBeGreaterThan(0);
     expect(stars).toBeLessThanOrEqual(3);

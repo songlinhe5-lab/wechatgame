@@ -23,9 +23,9 @@ CCEffect %{
       properties:
         tintColor: { value: [1.0, 1.0, 1.0, 1.0], editor: { type: color } }
         # x: progress (<0 用 1-v_color.a), y: bandWidth, z: angleSlope, w: legacyAdditive
-        sheenParams: { value: [-1.0, 0.36, 0.62, 0.0] }
+        sheenParams: { value: [-1.0, 0.22, 0.62, 0.0] }
         # x: coreEmissive, y: grainStrength, z: softEdgePad, w: peakOpacity
-        styleParams: { value: [0.30, 0.28, 0.14, 0.78] }
+        styleParams: { value: [0.22, 0.22, 0.16, 0.64] }
         noiseTexture: { value: white }
 }%
 
@@ -66,7 +66,13 @@ CCProgram fs %{
   vec4 frag () {
     float useVertexProgress = step(sheenParams.x, -0.001);
     float progress = mix(clamp(sheenParams.x, 0.0, 1.0), clamp(1.0 - v_color.a, 0.0, 1.0), useVertexProgress);
-    float vertexAlpha = mix(v_color.a, 1.0, useVertexProgress);
+    // 顶点进度与亮度解耦：useVertexProgress 时由 v_color.rgb 峰值携带 peakAlpha 缩放
+    float rgbGain = max(max(v_color.r, v_color.g), v_color.b);
+    vec3 normVertexRgb = rgbGain > 0.001 ? (v_color.rgb / rgbGain) : vec3(1.0);
+    float vertexAlpha = mix(v_color.a, clamp(rgbGain, 0.0, 1.0), useVertexProgress);
+    // 顶点进度模式下 peakAlpha 经 v_color.rgb 缩放透传，避免污染 v_color.a 导致扫光半路起跳且满亮过曝
+    float rgbGain = mix(1.0, clamp(max(v_color.r, max(v_color.g, v_color.b)), 0.0, 1.0), useVertexProgress);
+    vec3 normVertexRgb = mix(v_color.rgb, v_color.rgb / max(rgbGain, 0.001), useVertexProgress);
 
     float bandW = max(0.08, sheenParams.y);
     float slope = sheenParams.z;
@@ -79,9 +85,10 @@ CCProgram fs %{
     float heatJitter = (noiseRgb.r - 0.5) * bandW * 0.32;
     float d = abs(diag - center + heatJitter);
 
-    // 单道宽柔暖金丝绒热浪（钟形高斯热浪 + 柔和中心带，彻底消除刺眼双白激光刀）
+    // 单道清透陶瓷/烤釉高光带（钟形柔热浪 + 细腻高光心 + 平行副釉反光，通透不糊白）
     float wave = exp(-pow(d / (bandW * 0.58), 2.0));
-    float core = exp(-pow(d / (bandW * 0.28), 2.0));
+    float core = exp(-pow(d / (bandW * 0.22), 2.0));
+    float glazeEcho = exp(-pow((abs(diag - center - bandW * 0.44 + heatJitter)) / (bandW * 0.18), 2.0)) * 0.26;
 
     // 圆角柔边 + 椭圆衰减，避免切出硬直框边界
     float pad = max(0.02, styleParams.z);
@@ -89,16 +96,16 @@ CCProgram fs %{
       * smoothstep(0.0, pad, v_uv.y) * smoothstep(0.0, pad, 1.0 - v_uv.y);
     float edgeFade = boxFade * (1.0 - smoothstep(0.72, 1.06, length((v_uv - vec2(0.5)) * 2.0)));
 
-    float shimmer = 1.0 - styleParams.y * (1.0 - noiseRgb.b) * 0.38;
+    float shimmer = 1.0 - styleParams.y * (1.0 - noiseRgb.b) * 0.32;
 
     float env = sin(3.14159265 * progress);
-    float cov = (wave * 0.72 + core * 0.34) * edgeFade * shimmer * env * styleParams.w * tintColor.a * vertexAlpha;
+    float cov = (wave * 0.58 + core * 0.36 + glazeEcho) * edgeFade * shimmer * env * styleParams.w * tintColor.a * vertexAlpha * rgbGain;
     cov = clamp(cov, 0.0, 1.0);
 
-    vec3 baseTint = tintColor.rgb * v_color.rgb;
-    vec3 warmTone = baseTint * 0.90;
-    vec3 specTone = mix(baseTint, vec3(1.0, 0.96, 0.86), 0.52);
-    vec3 rgb = mix(warmTone, specTone, clamp(core * 0.78, 0.0, 1.0));
+    vec3 baseTint = tintColor.rgb * normVertexRgb;
+    vec3 warmTone = baseTint * 0.92;
+    vec3 specTone = mix(baseTint, vec3(1.0, 0.97, 0.88), 0.42);
+    vec3 rgb = mix(warmTone, specTone, clamp(core * 0.72 + glazeEcho, 0.0, 1.0));
 
     float em = mix(0.06, clamp(styleParams.x, 0.0, 0.55), core);
     em = mix(em, 1.0, clamp(sheenParams.w, 0.0, 1.0));

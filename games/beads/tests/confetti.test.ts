@@ -330,14 +330,14 @@ describe('G6 彩带 · game 真链（arm = 延迟门开面板同帧 · 零事件
         h.audio.played.length = 0;
 
         let armed = -1;
-        for (let i = 0; i < 120; i++) {
+        for (let i = 0; i < 240; i++) {
             h.advance(FRAME);
             if (h.game.snapshot.confettiProgress > 0) {
                 armed = i;
                 break;
             }
         }
-        expect(armed, '1400ms 烫熨演出 + 1s 内未臂').toBeGreaterThanOrEqual(0);
+        expect(armed, 'IRON_FINALE_MS 烫熨演出 + 1s 内未臂').toBeGreaterThanOrEqual(0);
         expect(h.game.clearPanel.visible).toBe(true); // arm 与面板入场同帧（裁定 1 延迟门）
         const mid = h.game.snapshot.confettiProgress;
         h.advance(0.1);

@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4643,
       "lines": 150,
-      "sha256": "e4fc8a8bd87e91e836291dd8dc26d7741bc850324f3144782fd73a01e9633c0d",
+      "sha256": "ab2b9c8e8725fcc815023dd9b17122ebd12d6a642b8fd5ddfe876d2322c9d937",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 725194 18743 normal",
+          "summary": "1 production/TASKS-DETAIL.md 725828 18754 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "989c40e68b5b0bfe807f002228b7ffbaab5926fa5919d503e6d49033b3b70763",
+      "sha256": "0c999831b870a4a52b3f09f76ccd8f9f58720ee01168306a7de8f164b59b565b",
       "tier": "normal",
       "sections": [
         {
@@ -849,12 +849,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 748 行 / 232933 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 749 行 / 233304 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+749 · §待排（backlog，无号，立项时领取…=719+31",
+          "summary": "§WXG 任务台账（SSOT）=1+750 · §待排（backlog，无号，立项时领取…=720+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -945,7 +945,7 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/ux/ux-spec.md` — 545 行 / 45780 tok / 实测读 10 次",
+          "anchor": "§`games/beads/design/ux/ux-spec.md` — 545 行 / 45086 tok / 实测读 10 次",
           "level": 2,
           "startLine": 55,
           "endLine": 59,
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 18743 行 / 725194 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 18754 行 / 725828 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18744 · §WXG-T-1466=18571+14 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18755 · §WXG-T-1467=18585+18 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -51388,9 +51388,9 @@
     },
     {
       "path": "games/beads/design/ux/ux-spec.md",
-      "tokens": 45780,
+      "tokens": 45086,
       "lines": 545,
-      "sha256": "b64aca8a9d76acf7837f69f6bb2a9a7e47bcf97a84b9bf5a3e892679b52b70bd",
+      "sha256": "1c8d921dc08b1accfa33a1860ab4f259fb84e68d1afe1a390fbea4fef9568a32",
       "tier": "normal",
       "sections": [
         {
@@ -51398,7 +51398,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 546,
-          "tokens": 45771,
+          "tokens": 45077,
           "summary": "项目：games/beads（拼豆错位归位）· 版本 v1.65 · 任务号 WXG-T-1211（v1.65 = §5",
           "keywords": [
             "§5",
@@ -51584,7 +51584,7 @@
           "level": 2,
           "startLine": 374,
           "endLine": 431,
-          "tokens": 10494,
+          "tokens": 9800,
           "summary": "本次（WXG-T-081）新增三行「教学引导」同时接替 art/assets-spec.md §1.2 hint 行末尾",
           "keywords": [
             "§7",
@@ -86368,17 +86368,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 725194,
-      "lines": 18743,
-      "sha256": "89cf08e3b2243b62bc16499d1a8e4cd4bccc7a329161bbece42b1f8f727a112c",
+      "tokens": 725828,
+      "lines": 18754,
+      "sha256": "1598a979a9cd4dccd0bb87f83d2b376b4e831d9a0037c90a74327dd0c9bd2158",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18744,
-          "tokens": 725177,
+          "endLine": 18755,
+          "tokens": 725811,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -109492,22 +109492,34 @@
             "WXG",
             "beads"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1480",
+          "level": 2,
+          "startLine": 18745,
+          "endLine": 18755,
+          "tokens": 630,
+          "summary": "标题：beads·过关烫豆方案3慢享3.2s剪影瓷釉与B方案三朵真烟花重做",
+          "keywords": [
+            "WXG",
+            "beads"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 232933,
-      "lines": 748,
-      "sha256": "eb9354da82abfd1fd5fb63fc66e70b787bc587f8f6b307edbe3200a36cab4d78",
+      "tokens": 233304,
+      "lines": 749,
+      "sha256": "4389f41ed6a74b818a68a9002e0eedb53c85abe2ea8491c6efbb0a4acfb42923",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 749,
-          "tokens": 232924,
+          "endLine": 750,
+          "tokens": 233295,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -109520,8 +109532,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 719,
-          "endLine": 749,
+          "startLine": 720,
+          "endLine": 750,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
