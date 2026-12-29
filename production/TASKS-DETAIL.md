@@ -18623,3 +18623,19 @@ tick 18.1  引 3.5  空 16.4 ms
   3. 通过 `pnpm run framework:sync` 同步 2 份 Cocos 镜像脚本（`plaque-vfx.ts`、`draw-combo-vfx.ts`）；
   4. 测试：`games/beads/tests/combo-audio-sync.test.ts` 改为直引 `comboToastXMargin(2)` 取代旧硬编码 `TOAST_X_MARGIN = 90`；新增 `games/beads/tests/combo-toast-edge-clamp.test.ts`（170L），覆盖 12 列满宽盘左右极限列、Lv1–Lv4 程序化腿与位图腿（含 Lv4 皇冠）、弹入峰帧零水平抖动及中间列不误偏移。
 - **验证结果**：`framework:sync:check` / `check:es5spread` / `check:tasks` 全绿（退出码 0）；`check:arch` 本单 2 业务文件 0 违例；`typecheck` 本单全部改动文件 0 报错（唯一报错为既有脏文件 `table-mat-phase1-closeout.test.ts:36` TS6133）；3 套定向 Vitest（`combo-toast-edge-clamp` 4/4、`combo-audio-sync` 11/11、`flow-combo-score-and-tray-fix` 16/16）共 **31/31** 通过。工作树含既有并发未提交文件（`WXG-T-1465..1468` 等），按 K-045/K-243 隔离原则未做整树提交。
+
+
+## WXG-T-1470
+
+- **状态**：🔄 规划就绪（2026-12-29 · `beads-vfx-v11-lifecycle-and-dedupe` · 跨域编排子包 Wave 2 / 共 3 波 · 待执行端施工）
+- **Base Commit**：`3dbf41b409c46d1a9305f7213d6badca499e3deb`（`WXG-T-1465..1469` 已结单并推送 `origin/develop`）
+- **权威准则**：`games/beads/design/art/specs/vfx-design-principles.md`（v1.1，§3.2 / §3.5 / §9 第 6 项）
+- **规划包**：`production/specs/beads-vfx-v11-lifecycle-and-dedupe/{spec,tasks,checklist}.md`
+- **编号说明**：Wave 1 路线图原预估 Wave 2 使用 1469，因 `WXG-T-1469` 已用于连击木牌与飘字左右极限列防裁切，按单号不回收原则顺延领号 `WXG-T-1470`。
+- **本单核心契约**：
+  1. `vfx-event-coords.ts` 新增 `clipGameplayVfxToViewport`（与 `drawFlights` 同源屏外跳过/钳位）、`isPlayModalOpen` 与零分配 `evaluateVfxLifecycle`（全布尔入参严守 `check:arch §20-3`，零 `screen`/`overlay`/`phase` 字符串比较）；
+  2. `vfx-pool-runner.ts`（严守 `≤ 320L`）新增 `fadeOutActive(fadeMs, includeAllModal)` 与 `QuadSlot.fadeLeftMs/fadeDurMs`（相机变化仅 `70ms` 快淡出 `!isFlight && durationMs >= 300` 槽且重复拖动不重置，弹窗打开覆盖全池并停粒子；全字段复位守 K-258）；`vfx-director.ts`（严守 `≤ 260L`）暴露 `fadeOutBoardMediumFx` / `fadeOutForModal`；
+  3. `BeadsBootstrap.ts` 接入 `AppPluginContract.onAfterRender()` 逐帧同步离局/切关/重开清场、弹窗避让阻断与相机淡出，事件入口接入 `clipGameplayVfxToViewport`（严守 K-045 不动 `backLayer` 等既有脏区）；
+  4. `play-page.ts` / `draw-combo-vfx.ts` / `draw-grid.ts` / `draw-grid/overlays-locate.ts` 补齐 GPU 激活态 2D `combo` Lv3+ 爆发盘缘/斜扫与 `colorCompleteRing` 退让门，保留木牌、星芒与 5 级常驻状态盘缘；
+  5. 新增聚焦单测 `games/beads/tests/vfx-v11-lifecycle-and-dedupe.test.ts`（≤ 400L），覆盖 S1–S6 全场景。
+- **硬红线**：零新增 `src/`/`scripts/` `.ts` 与 `.meta`，`vfx-pool-runner ≤ 320L` / `vfx-director ≤ 260L` / `draw-grid ≤ 241L`，严守 K-045/K-243。

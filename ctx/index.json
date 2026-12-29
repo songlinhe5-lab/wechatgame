@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4643,
       "lines": 150,
-      "sha256": "11516e083864d22aca73357e0e492bb4a70337b21327960491cd8873190d5b70",
+      "sha256": "ffba063965d1a7716f0da6514f8f4986b5490cf0603d5c5d5fd6fc8af9a11647",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 720258 18625 normal",
+          "summary": "1 production/TASKS-DETAIL.md 720870 18641 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "f593c9352a16c6693f910b6dec2b4a814e658a845f85fd9769ea99feedda73cc",
+      "sha256": "c83c93fa09b9c62aa6b4fbd0e40b04fcd661601daabed3e703cb4a1d7c75927b",
       "tier": "normal",
       "sections": [
         {
@@ -849,12 +849,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 740 行 / 230602 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 741 行 / 230838 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+741 · §待排（backlog，无号，立项时领取…=711+31",
+          "summary": "§WXG 任务台账（SSOT）=1+742 · §待排（backlog，无号，立项时领取…=712+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 18625 行 / 720258 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 18641 行 / 720870 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18626 · §WXG-T-1458=18431+19 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18642 · §WXG-T-1459=18450+20 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -86213,17 +86213,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 720258,
-      "lines": 18625,
-      "sha256": "fba39019d225b62864b3be4912d90f1ddd13567cf5a260eabe561770b9f8e0b4",
+      "tokens": 720870,
+      "lines": 18641,
+      "sha256": "57b9e62a1ebd6527c8071cb99d4c12b435fd925fb040f0102384ac97c38a71c2",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18626,
-          "tokens": 720241,
+          "endLine": 18642,
+          "tokens": 720854,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -109225,28 +109225,44 @@
           "anchor": "§WXG-T-1469",
           "level": 2,
           "startLine": 18616,
-          "endLine": 18626,
+          "endLine": 18627,
           "tokens": 628,
           "summary": "状态：✅ 完成（2026-12-29 · 轻量单域 2D UI 修复 · 留 [R] 真机复核）",
           "keywords": [
             "WXG"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1470",
+          "level": 2,
+          "startLine": 18628,
+          "endLine": 18642,
+          "tokens": 609,
+          "summary": "状态：🔄 规划就绪（2026-12-29 · beads-vfx-v11-lifecycle-and-dedupe ·",
+          "keywords": [
+            "WXG",
+            "beads",
+            "vfx",
+            "v11",
+            "lifecycle",
+            "and"
           ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 230602,
-      "lines": 740,
-      "sha256": "6654b4b9f65fe83f7d2a0c486dab12389d577ccff89c9cf0fdf8a01c86c7ddda",
+      "tokens": 230838,
+      "lines": 741,
+      "sha256": "36ef6629044a380393bed6b8ccc767c6eabb3a89ff242cc1cdabd8ef7226511d",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 741,
-          "tokens": 230593,
+          "endLine": 742,
+          "tokens": 230829,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -109259,8 +109275,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 711,
-          "endLine": 741,
+          "startLine": 712,
+          "endLine": 742,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -203179,6 +203195,483 @@
             "Review",
             "Fix",
             "Queue"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-v11-lifecycle-and-dedupe/checklist.md",
+      "tokens": 858,
+      "lines": 30,
+      "sha256": "95a95e634ad3926530d1a93611c7a1351ffe7e64ac6bcca2350bdab0683813c6",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist — `WXG-T-1470`（`beads-vfx-v11-lifecycle-and-dedupe` · Wave 2）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 31,
+          "tokens": 837,
+          "summary": "",
+          "keywords": [
+            "WXG-T-1470",
+            "Checklist",
+            "WXG",
+            "beads",
+            "vfx",
+            "v11"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单自检",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 12,
+          "tokens": 350,
+          "summary": "[ ] 所有改动严格落在 spec.md §4 白名单内，零新增 src/ 或 scripts/ .ts 文件",
+          "keywords": [
+            "§4",
+            "spec",
+            "src",
+            "scripts",
+            "契约与白名单",
+            "自检"
+          ]
+        },
+        {
+          "anchor": "§2 工程铁律与静态红线",
+          "level": 2,
+          "startLine": 13,
+          "endLine": 17,
+          "tokens": 97,
+          "summary": "[ ] L1–L5 零违例；Cocos 脚本零 Math.random()、零裸 wx./tt.、零 .js 相对后缀",
+          "keywords": [
+            "Cocos",
+            "Math",
+            "random",
+            "工程铁律与静",
+            "态红线"
+          ]
+        },
+        {
+          "anchor": "§3 自动化门禁（执行端实跑并贴真实退出码）",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 25,
+          "tokens": 122,
+          "summary": "[ ] pnpm run framework:sync && pnpm run framework:sync:check",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "check",
+            "自动化门禁"
+          ]
+        },
+        {
+          "anchor": "§4 真机人工目检 `[R]`（留待真机实测勾核，执行端勿代勾）",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 31,
+          "tokens": 202,
+          "summary": "[ ] [R] 对局触发 Lv3+ 连击 / 单色齐备 / 烫熨道具后立即双指缩放或拖动盘面：盘面中长光框/扫光在 60",
+          "keywords": [
+            "[R]",
+            "Lv3",
+            "真机人工目检",
+            "留待真机实测",
+            "勾核",
+            "执行端勿代勾"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-v11-lifecycle-and-dedupe/spec.md",
+      "tokens": 5470,
+      "lines": 220,
+      "sha256": "491d6222b27def0bb580bcc9bb458e3d403a1331092104a07db1f2a9f8783460",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Spec — 《千面拼豆》光效 v1.1 重做 Wave 2：相机/弹窗/屏外生命周期同步与 2D 双轨去重",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 221,
+          "tokens": 5434,
+          "summary": "Feature: beads-vfx-v11-lifecycle-and-dedupe",
+          "keywords": [
+            "Spec",
+            "Wave",
+            "Feature",
+            "beads",
+            "vfx",
+            "v11"
+          ]
+        },
+        {
+          "anchor": "§上下文读取预算声明（`WXG-T-1400`）",
+          "level": 2,
+          "startLine": 13,
+          "endLine": 24,
+          "tokens": 191,
+          "summary": "执行端必读文件总估算约 19.5k tokens（远低于 60k 阈值，直接按行区间精准读）：",
+          "keywords": [
+            "WXG-T-1400",
+            "WXG",
+            "tokens",
+            "上下文读取预",
+            "算声明"
+          ]
+        },
+        {
+          "anchor": "§1 背景与目标",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 36,
+          "tokens": 580,
+          "summary": "Wave 1（WXG-T-1467 + WXG-T-1468）已完成 vfx-design-principles.md ",
+          "keywords": [
+            "§1",
+            "Wave",
+            "WXG",
+            "vfx",
+            "design",
+            "principles"
+          ]
+        },
+        {
+          "anchor": "§2 架构红线与既有约束",
+          "level": 2,
+          "startLine": 37,
+          "endLine": 51,
+          "tokens": 485,
+          "summary": "1. 零新增 src/ 与 scripts/ .ts 文件（避免 L1 .meta 债）；纯逻辑集中落入 games/b",
+          "keywords": [
+            "§2",
+            "src",
+            "scripts",
+            "meta",
+            "games",
+            "架构红线与既"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 52,
+          "endLine": 162,
+          "tokens": 2321,
+          "summary": "",
+          "keywords": [
+            "§3",
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 屏外退化与生命周期纯逻辑（`games/beads/src/view/vfx-event-coords.ts`）",
+          "level": 3,
+          "startLine": 54,
+          "endLine": 118,
+          "tokens": 1062,
+          "summary": "保留既有导出：resolveGameplayVfxDesignCoords(ev, snap, designH): Vf",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "vfx",
+            "event"
+          ]
+        },
+        {
+          "anchor": "§3.2 GPU 池分层快淡出（`vfx-pool-runner.ts` ≤ 320L & `vfx-director.ts` ≤ 260L）",
+          "level": 3,
+          "startLine": 119,
+          "endLine": 134,
+          "tokens": 530,
+          "summary": "vfx-pool-runner.ts：",
+          "keywords": [
+            "vfx-pool-runner.ts",
+            "vfx-director.ts",
+            "GPU",
+            "vfx",
+            "pool",
+            "runner"
+          ]
+        },
+        {
+          "anchor": "§3.3 宿主逐帧生命周期同步与屏外拦截（`BeadsBootstrap.ts`）",
+          "level": 3,
+          "startLine": 135,
+          "endLine": 150,
+          "tokens": 375,
+          "summary": "在 beads-powerup-gpu-vfx 插件内新增闭包状态 const vfxLifecycle = creat",
+          "keywords": [
+            "BeadsBootstrap.ts",
+            "BeadsBootstrap",
+            "beads",
+            "powerup",
+            "gpu",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§3.4 2D 双轨去重收口（`play-page.ts`、`draw-combo-vfx.ts`、`draw-grid.ts`、`draw-grid/overlays-locate.ts`）",
+          "level": 3,
+          "startLine": 151,
+          "endLine": 162,
+          "tokens": 245,
+          "summary": "draw-combo-vfx.ts：drawComboVfx(builder, snap, theme = DEFAUL",
+          "keywords": [
+            "play-page.ts",
+            "draw-combo-vfx.ts",
+            "draw-grid.ts",
+            "draw-grid/overlays-locate.ts",
+            "play",
+            "page"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 163,
+          "endLine": 190,
+          "tokens": 540,
+          "summary": "",
+          "keywords": [
+            "§4",
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许修改（业务与运行时，共 7 个源文件 + 4 个自动同步 Cocos 镜像 + 1 个宿主）",
+          "level": 3,
+          "startLine": 165,
+          "endLine": 174,
+          "tokens": 265,
+          "summary": "1. games/beads/src/view/vfx-event-coords.ts（+ Cocos 镜像 games",
+          "keywords": [
+            "Cocos",
+            "games",
+            "beads",
+            "src",
+            "view",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§允许新增（仅 1 个聚焦测试文件 ≤ 400L）",
+          "level": 3,
+          "startLine": 175,
+          "endLine": 177,
+          "tokens": 15,
+          "summary": "9. games/beads/tests/vfx-v11-lifecycle-and-dedupe.test.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "vfx",
+            "v11",
+            "lifecycle"
+          ]
+        },
+        {
+          "anchor": "§允许更新（交接自检与台账）",
+          "level": 3,
+          "startLine": 178,
+          "endLine": 182,
+          "tokens": 75,
+          "summary": "10. production/specs/beads-vfx-v11-lifecycle-and-dedupe/chec",
+          "keywords": [
+            "production",
+            "specs",
+            "beads",
+            "vfx",
+            "v11",
+            "lifecycle"
+          ]
+        },
+        {
+          "anchor": "§严格禁止触碰",
+          "level": 3,
+          "startLine": 183,
+          "endLine": 190,
+          "tokens": 111,
+          "summary": "⛔ 禁止新增任何 games/beads/src/.ts 或 games/beads/cocos/assets/scri",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "cocos",
+            "assets",
+            "scri"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（本单明确不做）",
+          "level": 2,
+          "startLine": 191,
+          "endLine": 199,
+          "tokens": 173,
+          "summary": "1. Wave 3 资源重制与 VfxLab 矩阵：双主题 8 格全量合图精修、1D LUT / .plist 混合重制",
+          "keywords": [
+            "§5",
+            "Out",
+            "Scope",
+            "Wave",
+            "VfxLab",
+            "LUT"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 200,
+          "endLine": 221,
+          "tokens": 761,
+          "summary": "S1（相机缩放/拖拽分层快淡出）：",
+          "keywords": [
+            "§6",
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-v11-lifecycle-and-dedupe/tasks.md",
+      "tokens": 2505,
+      "lines": 87,
+      "sha256": "1a1c3cc3015759bc8875293718f849355e5a4a6dae73bff2df73c01f84526967",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks — `WXG-T-1470`（`beads-vfx-v11-lifecycle-and-dedupe` · Wave 2）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 88,
+          "tokens": 2486,
+          "summary": "一键复制给执行端 IDE（Trae / Qoder / Cursor / CodeBuddy）的启动指令：",
+          "keywords": [
+            "WXG-T-1470",
+            "Tasks",
+            "WXG",
+            "beads",
+            "vfx",
+            "v11"
+          ]
+        },
+        {
+          "anchor": "§SubTasks（按依赖顺序执行）",
+          "level": 2,
+          "startLine": 20,
+          "endLine": 84,
+          "tokens": 1994,
+          "summary": "",
+          "keywords": [
+            "SubTasks",
+            "按依赖顺序执"
+          ]
+        },
+        {
+          "anchor": "§T-01：实现屏外裁剪与零分配生命周期状态机（`vfx-event-coords.ts`）",
+          "level": 3,
+          "startLine": 22,
+          "endLine": 30,
+          "tokens": 300,
+          "summary": "目标文件：games/beads/src/view/vfx-event-coords.ts",
+          "keywords": [
+            "vfx-event-coords.ts",
+            "vfx",
+            "event",
+            "coords",
+            "games",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§T-02：实现 GPU 池分层快淡出（`vfx-pool-runner.ts` ≤ 320L & `vfx-director.ts` ≤ 260L）",
+          "level": 3,
+          "startLine": 31,
+          "endLine": 44,
+          "tokens": 411,
+          "summary": "目标文件：",
+          "keywords": [
+            "vfx-pool-runner.ts",
+            "vfx-director.ts",
+            "GPU",
+            "vfx",
+            "pool",
+            "runner"
+          ]
+        },
+        {
+          "anchor": "§T-03：宿主逐帧生命周期同步与屏外拦截接线（`BeadsBootstrap.ts`）",
+          "level": 3,
+          "startLine": 45,
+          "endLine": 57,
+          "tokens": 355,
+          "summary": "目标文件：games/beads/cocos/assets/scripts/BeadsBootstrap.ts",
+          "keywords": [
+            "BeadsBootstrap.ts",
+            "BeadsBootstrap",
+            "games",
+            "beads",
+            "cocos",
+            "assets"
+          ]
+        },
+        {
+          "anchor": "§T-04：2D `combo` Lv3+ 与 `colorCompleteRing` 双轨去重 + 镜像同步",
+          "level": 3,
+          "startLine": 58,
+          "endLine": 69,
+          "tokens": 298,
+          "summary": "目标文件：",
+          "keywords": [
+            "combo",
+            "colorCompleteRing",
+            "Lv3",
+            "双轨去重",
+            "镜像同步"
+          ]
+        },
+        {
+          "anchor": "§T-05：新增 Wave 2 聚焦回归测试并跑齐门禁",
+          "level": 3,
+          "startLine": 70,
+          "endLine": 84,
+          "tokens": 506,
+          "summary": "目标文件：games/beads/tests/vfx-v11-lifecycle-and-dedupe.test.ts（",
+          "keywords": [
+            "Wave",
+            "games",
+            "beads",
+            "tests",
+            "vfx",
+            "v11"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 85,
+          "endLine": 88,
+          "tokens": 33,
+          "summary": "（由独立盲审端 wxgame-handoff-review 在发现 P0/P1 时追加 T-Fix-01..N；当前为空",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
           ]
         }
       ]
