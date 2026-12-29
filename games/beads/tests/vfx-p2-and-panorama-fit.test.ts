@@ -188,14 +188,16 @@ describe('WXG-T-1475 S3/S4 · P2-2 蒸汽参数/包体预算 与 P2-3 主副 8 �
     expect(bundleSizeExclMeta(SAKURA_DIR)).toBeLessThanOrEqual(50 * 1024);
   });
 
-  it('launches 3 staggered rising chrysanthemum fireworks in stage 4 completing before IRON_FINALE_MS within 320L', () => {
+  it('launches 3 staggered physical ParticleSystem2D chrysanthemum fireworks in stage 4 within 320L', () => {
     const src = readFileSync(RUNNER_PATH, 'utf8');
     expect(src.replace(/\r?\n$/, '').split(/\r?\n/).length).toBeLessThanOrEqual(320);
     expect(src).toContain('IRON_FW_SHELLS');
-    expect(src).toContain('if (stg === 4) return emitFireworks();');
-    expect(src).toContain("ev.kind === 'iron-finale' && ev.stage === 4");
-    // 2050ms 拍4起点 + 末朵发射 delay 450ms + 炸点 165ms + 持续 530ms = 3195ms < 3200ms 弹窗
-    expect(2050 + 450 + 165 + 530).toBeLessThan(3200);
+    expect(src).toContain('_spawnFireworkPs');
+    expect(src).toContain('ps.file = null; ps.custom = true;');
+    expect(src).toContain('ps.duration = 0.04;');
+    expect(src).toContain('const ae = s.elapsedMs - s.delayMs;');
+    // 2050ms 拍4起点 + 末朵发射 delay 500ms + 火箭 178ms = 2728ms 引爆，预留 472ms 充分绽放垂落
+    expect(2050 + 500 + 178).toBeLessThan(3200);
   });
 
   it('fires onIronPeel at IRON_STAGE2_END_MS (1450ms) and onIronDing at IRON_DING_MS (2050ms)', () => {

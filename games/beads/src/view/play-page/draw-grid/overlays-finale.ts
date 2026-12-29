@@ -38,27 +38,24 @@ export function drawGridOverlaysFinale(
     // 拍 2：稳态 α=0.32 助烫纸 + 三层柔边暖琥珀热浪锋线 + 盘面包围盒内 9 朵双圆柔雾热汽；
     // 拍 3：自 α=0.32 向右上卷角滑出 76px + 纸背投影 + woodSheen 斜掠高光；
     // 拍 4：描边随 boardScale 同缩放（已在格前发）+ 8 枚错峰四角星屑。
-    if (ironState.active && ironState.stage === 1 && !snap.reduceMotion && ironState.paperDropProgress > 0) {
+    if (!gpuVfxActive && ironState.active && ironState.stage === 1 && !snap.reduceMotion && ironState.paperDropProgress > 0) {
         const dropShift = (1 - ironState.paperDropProgress) * 28;
         const px1 = boardX0 - dropShift;
         const py1 = boardY0 + dropShift;
         builder.rect(px1, py1, boardW, boardH, {
-            fill: withAlpha(VFX_WARM_WHITE, gpuVfxActive ? ironState.paperAlpha * 0.06 : ironState.paperAlpha),
-            ...(gpuVfxActive
-                ? {}
-                : { stroke: withAlpha(palette.shadowInk, 0.22 * ironState.paperDropProgress), lineWidth: 1.5 }),
+            fill: withAlpha(VFX_WARM_WHITE, ironState.paperAlpha),
+            stroke: withAlpha(palette.shadowInk, 0.22 * ironState.paperDropProgress),
+            lineWidth: 1.5,
             radius: 0,
         });
     }
-    if (ironState.active && ironState.stage === 2 && ironState.paperAlpha > 0) {
+    if (!gpuVfxActive && ironState.active && ironState.stage === 2 && ironState.paperAlpha > 0) {
         builder.rect(boardX0, boardY0, boardW, boardH, {
-            fill: withAlpha(VFX_WARM_WHITE, gpuVfxActive ? ironState.paperAlpha * 0.06 : ironState.paperAlpha),
-            ...(snap.reduceMotion || gpuVfxActive
-                ? {}
-                : { stroke: withAlpha(palette.shadowInk, 0.20), lineWidth: 1.5 }),
+            fill: withAlpha(VFX_WARM_WHITE, ironState.paperAlpha),
+            ...(snap.reduceMotion ? {} : { stroke: withAlpha(palette.shadowInk, 0.20), lineWidth: 1.5 }),
             radius: 0,
         });
-        if (!snap.reduceMotion && !gpuVfxActive) {
+        if (!snap.reduceMotion) {
             // 三层柔边暖琥珀热浪锋线（Canvas2D/T0 兜底；GPU 激活时退让给丝绒热浪 sheen Shader）
             const bandW = SWEEP_WIDTHS[0] * 1.8;
             const uMin = boardX0 - (boardY0 + boardH);
@@ -101,39 +98,34 @@ export function drawGridOverlaysFinale(
             }
         }
     }
-    // 拍 3：助烫纸自 α=0.32 向右上卷角滑出 + 纸背投影 + woodSheen 釉面斜掠高光（非 D1；移除 peelProgress>0 守卫防 t=1020ms 断帧）
-    if (ironState.active && ironState.stage === 3 && !snap.reduceMotion) {
+    // 拍 3：助烫纸向右上卷角滑出（仅 Canvas2D/T0 兜底；GPU 态零矩形白方框，完全交由逐珠剪影半熔压纹与瓷釉反光表现）
+    if (!gpuVfxActive && ironState.active && ironState.stage === 3 && !snap.reduceMotion) {
         const p3 = ironState.peelProgress;
         const peelA = ironState.paperAlpha;
         if (peelA > 0.005) {
             const drift = IRON_PEEL_DRIFT_PX * p3;
-            // 纸背投影（仅 p3 > 0 时绘制，避免 t=1020ms drift=0 瞬跳）
-            if (p3 > 0 && !gpuVfxActive) {
+            if (p3 > 0) {
                 builder.rect(boardX0 + drift - 3, boardY0 + drift - 5, boardW, boardH, {
                     fill: withAlpha(palette.shadowInk, 0.14 * Math.min(1, p3 * 4) * (1 - p3)),
                     radius: 0,
                 });
             }
-            // 滑出纸面 + 浅胡桃折边（GPU 激活时轻量化并省去硬黑矩形外描边）
             builder.rect(boardX0 + drift, boardY0 + drift, boardW, boardH, {
-                fill: withAlpha(VFX_WARM_WHITE, gpuVfxActive ? peelA * 0.06 : peelA),
-                ...(gpuVfxActive
-                    ? {}
-                    : { stroke: withAlpha(palette.shadowInk, 0.18 * (1 - p3)), lineWidth: 1.5 }),
+                fill: withAlpha(VFX_WARM_WHITE, peelA),
+                stroke: withAlpha(palette.shadowInk, 0.18 * (1 - p3)),
+                lineWidth: 1.5,
                 radius: 0,
             });
         }
-        if (!gpuVfxActive) {
-            const sheenA = IRON_SHEEN_ALPHA * Math.sin(Math.PI * p3);
-            if (sheenA > 0.005) {
-                const bandW3 = SWEEP_WIDTHS[0] * 1.5;
-                const uMin3 = boardX0 - (boardY0 + boardH);
-                const uMax3 = boardX0 + boardW - boardY0;
-                const uc3 = uMin3 - bandW3 / 2 + p3 * (uMax3 - uMin3 + bandW3);
-                const n3 = ironBandQuad(boardX0, boardY0, boardW, boardH, uc3, bandW3);
-                if (n3 > 2) {
-                    builder.polygon(ironBandOut, { fill: withAlpha(palette.woodSheen, sheenA) }, n3 * 2);
-                }
+        const sheenA = IRON_SHEEN_ALPHA * Math.sin(Math.PI * p3);
+        if (sheenA > 0.005) {
+            const bandW3 = SWEEP_WIDTHS[0] * 1.5;
+            const uMin3 = boardX0 - (boardY0 + boardH);
+            const uMax3 = boardX0 + boardW - boardY0;
+            const uc3 = uMin3 - bandW3 / 2 + p3 * (uMax3 - uMin3 + bandW3);
+            const n3 = ironBandQuad(boardX0, boardY0, boardW, boardH, uc3, bandW3);
+            if (n3 > 2) {
+                builder.polygon(ironBandOut, { fill: withAlpha(palette.woodSheen, sheenA) }, n3 * 2);
             }
         }
     }

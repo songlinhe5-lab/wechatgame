@@ -190,12 +190,12 @@ describe('WXG-T-1474 S4 · 蒸汽柔和升腾、第 3 拍香槟金、8 星增显
     }
   });
 
-  it('updates vfx-pool-runner.ts steam, fireworks, impact blend, no full-board sheen & decoupled sheen peakAlpha within 320L', () => {
+  it('updates vfx-pool-runner.ts physical fireworks, impact blend, no full-board sheen & decoupled sheen peakAlpha within 320L', () => {
     const src = readFileSync(RUNNER_PATH, 'utf8');
     expect(src.replace(/\r?\n$/, '').split(/\r?\n/).length).toBeLessThanOrEqual(320);
-    expect(src).toContain('0.45, 1.65, 680');
-    expect(src).toContain('108, 108');
-    expect(src).toContain('0.24');
+    expect(src).toContain('_spawnFireworkPs');
+    expect(src).toContain('ps.radialAccel = radialAccel');
+    expect(src).toContain('const ae = s.elapsedMs - s.delayMs;');
     // combo / color-wave / iron-finale 不再发射无遮罩整盘矩形 sheen，避免光带溢出到空白桌垫
     const eventSection = src.slice(src.indexOf("if (ev.kind === 'combo')"), src.indexOf("if (ev.kind === 'victory-finale')"));
     expect(eventSection).not.toContain("'sheen'");
@@ -204,9 +204,11 @@ describe('WXG-T-1474 S4 · 蒸汽柔和升腾、第 3 拍香槟金、8 星增显
     const sheenEff = readFileSync(resolve(ROOT, 'cocos/assets/bundles/vfx-common/effects/vfx-glaze-sheen.effect'), 'utf8');
     expect(sheenEff).toContain('float rgbGain');
     expect(sheenEff).toContain('normVertexRgb');
-    expect(src).toContain('emitFireworks');
+    expect(src).toContain('IRON_FW_SHELLS');
     expect(src).toContain('blendFlightColorHex(ev.colorHex, manifest.ringProfile.tintHex, 0.45)');
-    expect(src).toContain("0, 0, undefined, 0, 0, 0, 0, 'outCubic', false, 0.72");
+    const impactBlock = src.slice(src.indexOf("if (ev.kind === 'impact')"), src.indexOf("if (ev.kind === 'combo')"));
+    expect(impactBlock).not.toContain("'ring'");
+    expect(impactBlock).not.toContain("'ringFrost'");
   });
 
   it('softens inner white filament weights in vfx-ring-dissolve.effect', () => {

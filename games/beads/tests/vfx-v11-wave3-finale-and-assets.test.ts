@@ -224,12 +224,12 @@ describe('WXG-T-1471 S3 · GPU 编排（零煎蛋零劈弹窗 + 烫豆 3 拍 + �
     expect(src).toContain('Math.min(52, Math.max(24, cell * 0.72)) * batch.ribbonWidthMul');
     expect(src).toContain('cDiam = Math.round(cell * 2.4)');
     expect(src).toContain('for (let i = 0; i < 6; i++)');
-    expect(src).toContain('for (let j = 0; j < 8; j++)');
-    expect(src).toContain('0.45, 1.65, 680');
+    expect(src).toContain('_spawnFireworkPs');
+    expect(src).toContain('ps.radialAccel = radialAccel');
     expect(src).toContain('Math.round(designW * 0.34), py = Math.round(designH * 0.16)');
-    // T-Fix-02: iron-finale Stage 1/2 严禁 emitSteam(...) || ...q( 短路导致 rim 永不调用（矩形 sheen 已下线防溢出空白桌垫）
-    expect(src).toContain('if (stg === 2) return emitSteam(120, 120, 6);');
-    expect(src).not.toMatch(/emitSteam\([^)]*\)\s*\|\|[^\n;]*\bq\(/);
+    // 过关烫豆去雾蒙版与矩形溢光，拍 4 走真实物理 ParticleSystem2D 烟花
+    expect(src).toContain('if (stg === 1 || stg === 2 || stg === 3 || reduceMotion) return false;');
+    expect(src).toContain("if (ev.kind === 'iron-finale' && (ev.stage === 4 || ev.stage === 0))");
   });
 
   it('evaluateVfxLifecycle 在 waveProgress > 0 期间豁免 VFX_LC_CAMERA_FADE', () => {

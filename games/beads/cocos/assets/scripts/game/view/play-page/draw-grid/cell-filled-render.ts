@@ -14,7 +14,7 @@ import { DENIED_PRESS_SHAKE_PX, DENIED_RING_LINEWIDTH } from '../../../config/tu
 import { TILE_BLEED } from '../../../config/tuning/board';
 import type { BeadsSnapshot } from '../../../game/state';
 import { drawEmptySocket, drawFilledBead, drawStateRing, drawTargetTile } from '../../bead-render';
-import { BEAD_HIGHLIGHT_HEX, VFX_WARM_WHITE, cueInkOf, withAlpha, type BeadInks, type BeadsPalette } from '../../palette';
+import { BEAD_HIGHLIGHT_HEX, VFX_WARM_WHITE, beadColorOf, cueInkOf, endpointOf, withAlpha, type BeadInks, type BeadsPalette } from '../../palette';
 import { drawSlotCornerBrackets, HINT_EFFECT_FLAGS } from '../../locate-vfx';
 import { drawIdleHintRing, drawLiftShadowOn, hintAlpha, ringFitRadius, ringFitSize } from '../shared';
 import type { FilledCellEval, GridFrameCtx } from './base-helpers';
@@ -39,7 +39,7 @@ export function renderFilledCell(
 ): void {
     const {
         tileOpts, hideBoard, hideBeads, dimMix, activeColor, beadDrawInset,
-        boardScale, ironGlazeMax, ironState, settleGlint, focusInk, blockCueOn, blockRingA, cue, solverHintA,
+        boardScale, ironState, settleGlint, focusInk, blockCueOn, blockRingA, cue, solverHintA,
     } = ctx;
     const { popProgress, cwFlash, named, deniedP, fuseP, sx, sy, groupLift, dropLift, glHidden, flightHidden, impactFlashA, beadColor } = ev;
     const opts = ev.opts;
@@ -136,29 +136,62 @@ export function renderFilledCell(
             });
         }
         if (fuseP > 0) {
-            // `[WXG-T-1353 → 方案3]` 逐珠剪影内融釉与瓷釉扫光（严格锁在实豆内，零矩形光带溢出空白桌垫）：
-            // ① 稳态轻釉（0.42× 保留高饱和珠色不洗白）；② 拍 2 熔锋温润金亮；③ 拍 3 对角清透瓷釉反光。
+            // `[方案A · 真半熔压纹烫豆]` 零白雾洗色！随 fuseP 用本豆纯正珠色渐进融平 82% 四棱尖影与格缝，
+            // 保留 ~18% 手工圆融微凹豆心 + 细密防粘烫布横竖压纹肌理 + 左上热熔柔光，严锁实豆剪影内零溢出。
             const glazeSize = opts.size ?? (snap.gridPitch + TILE_BLEED * 2) * boardScale;
             const halfG = glazeSize / 2;
-            const baseGlazeA = ironGlazeMax * 0.42 * fuseP;
-            let sweepA = 0;
-            if (ironState.active && ironState.stage === 3 && !snap.reduceMotion) {
-                const diag = (i + j) / Math.max(1, snap.gridRows + snap.gridCols - 2);
-                const band = Math.max(0, 1 - Math.abs(diag - (ironState.peelProgress * 1.32 - 0.16)) / 0.15);
-                sweepA = band * band * 0.56;
-            }
-            const totalIvoryA = Math.min(0.68, baseGlazeA + sweepA);
-            if (totalIvoryA > 0.005) {
-                builder.rect(sx - halfG, sy - halfG, glazeSize, glazeSize, {
-                    fill: withAlpha(VFX_WARM_WHITE, totalIvoryA),
+            const x0 = sx - halfG;
+            const y0 = sy - halfG;
+            const meltFlatA = 0.82 * fuseP;
+            if (meltFlatA > 0.005) {
+                builder.rect(x0, y0, glazeSize, glazeSize, {
+                    fill: withAlpha(beadColorOf(inks, beadColor), meltFlatA),
                     radius: 0,
                 });
             }
+            // 半熔手工圆融豆心（防死板平涂大色块）+ 左上热熔塑胶微润反光
+            const dimpleA = 0.17 * fuseP;
+            if (dimpleA > 0.005) {
+                builder.circle(sx, sy, glazeSize * 0.21, {
+                    fill: withAlpha(endpointOf(inks, beadColor).shadeMid, dimpleA),
+                });
+                builder.circle(sx - glazeSize * 0.19, sy + glazeSize * 0.19, glazeSize * 0.10, {
+                    fill: withAlpha(VFX_WARM_WHITE, 0.15 * fuseP),
+                });
+            }
+            // 热压防粘布交织微压纹（相邻格按奇偶错位相接，模拟真实铁氟龙布/助烫纸压出的细腻布纹）
+            if (fuseP > 0.25) {
+                const weaveK = (fuseP - 0.25) / 0.75;
+                const weaveInk = withAlpha(palette.shadowInk, 0.10 * weaveK);
+                const weaveHi = withAlpha(VFX_WARM_WHITE, 0.07 * weaveK);
+                const odd = ((i + j) & 1) === 1;
+                const step = glazeSize * 0.25;
+                const yA = y0 + (odd ? step : step * 2);
+                const yB = y0 + (odd ? step * 3 : step * 4 - 1);
+                const xA = x0 + (odd ? step * 2 : step);
+                const xB = x0 + (odd ? step * 4 - 1 : step * 3);
+                builder.line(x0 + 1, yA, x0 + glazeSize - 1, yA, weaveInk, 1);
+                builder.line(x0 + 1, yB, x0 + glazeSize - 1, yB, weaveHi, 1);
+                builder.line(xA, y0 + 1, xA, y0 + glazeSize - 1, weaveInk, 1);
+                builder.line(xB, y0 + 1, xB, y0 + glazeSize - 1, weaveHi, 1);
+            }
+            // 拍 2 活跃熔锋暖金微光 + 拍 3 剪影内清透瓷釉斜掠反光（零白雾、零矩形溢出）
             if (fuseP < 1 && !snap.reduceMotion) {
-                const meltWarmA = Math.sin(Math.PI * fuseP) * 0.34;
+                const meltWarmA = Math.sin(Math.PI * fuseP) * 0.24;
                 if (meltWarmA > 0.005) {
-                    builder.rect(sx - halfG, sy - halfG, glazeSize, glazeSize, {
+                    builder.rect(x0, y0, glazeSize, glazeSize, {
                         fill: withAlpha(palette.woodSheen, meltWarmA),
+                        radius: 0,
+                    });
+                }
+            }
+            if (ironState.active && ironState.stage === 3 && !snap.reduceMotion) {
+                const diag = (i + j) / Math.max(1, snap.gridRows + snap.gridCols - 2);
+                const band = Math.max(0, 1 - Math.abs(diag - (ironState.peelProgress * 1.32 - 0.16)) / 0.14);
+                const sweepA = band * band * 0.38;
+                if (sweepA > 0.005) {
+                    builder.rect(x0, y0, glazeSize, glazeSize, {
+                        fill: withAlpha(VFX_WARM_WHITE, sweepA),
                         radius: 0,
                     });
                 }

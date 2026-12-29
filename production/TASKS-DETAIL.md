@@ -18752,3 +18752,14 @@ tick 18.1  引 3.5  空 16.4 ms
   2. **逐珠剪影内瓷釉高光（彻底告别矩形溢光与发白洗色）**：`cell-filled-render.ts` 在 `fuseP > 0` 内落地拍 2 熔锋暖金亮边 + 拍 3 对角清透陶瓷反光（100% 锁在实豆内，零溢光到桌垫）且稳态轻釉收为 `0.42×` 保色不洗白；`overlays-finale.ts` GPU 态助烫纸压薄至 `0.06×`；`vfx-pool-runner.ts` 撤除 `combo`/`color-wave`/`iron-finale` 无遮罩整盘矩形 `sheen` 并同步 `vfx-glaze-sheen.effect` `rgbGain`/`normVertexRgb` 顶点进度解耦。
   3. **B 方案三朵多点腾空真烟花礼花束**：`feedback-fx.ts`（压回 `≤12550 tok` 棘轮）于 `onIronDing`（`2050ms`）触发 `iron-finale stage: 4`；`vfx-pool-runner.ts`（`318L ≤ 320L`）发射 `IRON_FW_SHELLS` 3 朵错峰火箭彗尾（左上/右上/冠顶 `0/230/450ms`），每朵炸开暖金冲击环 + 瞬亮核 + 8 束重力垂落菊花星簇（`3×8=24` 满槽零抢槽）+ 顶冠粒子星尘，末星于 `3195ms < 3200ms` 弹窗打开前自然落幕。
 - **验证**：同步 4 份 Cocos 镜像，11 套 VFX/彩带/音震套件 **140/140**（同步 `confetti.test.ts` 与 `audio-dispatch.test.ts` 推进窗适配 3.2s）、`framework:sync:check`、`check:es5spread`、`check:arch`（目标文件 0 新增违例）、`typecheck`（目标文件 0 报错）全绿；`kb:sync` 活跃 269 / 新补 0 / `nextId: 273`。
+
+## WXG-T-1481
+
+- **标题**：beads·真烫豆去雾蒙版、82%半熔防粘布压纹与物理粒子真烟花
+- **负责**：本会话
+- **状态**：✅ 完成（2026-12-30 · 方案 A：82% 经典半熔 + 防粘烫布压纹肌理 + 真实物理 `ParticleSystem2D` 烟花）
+- **核心改动**：
+  1. **彻底清零整体雾化蒙版与矩形框**：`overlays-finale.ts` 在 `gpuVfxActive=true` 时不再绘制任何 `(boardW × boardH)` 白色半透矩形；`vfx-pool-runner.ts`（`318L ≤ 320L`）撤除 `iron-finale` 拍 1–3 外接矩形 `rim`、`softGlow` 雾块与 `steamPuff` 雾斑。
+  2. **真·豆面物理半熔 + 烫布压纹肌理**：`cell-filled-render.ts` 随 `fuseP` 用本豆纯正珠色 `beadColorOf(inks, beadColor)` 融平 `82%` 四棱尖影与格缝（彻底解决 `facet-4` 无孔珠“烫完没变化”问题），同时保留 `17%` 圆融微凹豆心、`15%` 左上热熔塑胶微润反光与奇偶交错相接的细密防粘布横竖压纹肌理，拍 2 熔锋暖金与拍 3 对角瓷釉反光全部严锁实豆剪影内。
+  3. **真实物理 `ParticleSystem2D` 三朵烟花（彻底告别大卡通贴纸）**：复用闲置 6 槽 `_burstPsPool`，3 朵错峰（`0 / 260 / 500ms`）发射极细 `6px` 火箭彗尾 + `60px` 瞬亮爆核 + 双层物理粒子系统（外层 36 颗 `11→1.5px`、`radialAccel = -185` 空气阻力急刹 + `gravity = -145` 抛物线下垂；内层 18 颗 `7→1px` 余烬；`ps.file = null; ps.duration = 0.04` 瞬时炸开），并修复 `_tickPsArray` 非弧线延迟槽生命周期计算（`ae = s.elapsedMs - s.delayMs`）。
+- **验证**：同步 2 份 Cocos 镜像，11 套 VFX/彩带/音震套件 **140/140**、`framework:sync:check`、`check:es5spread`、`check:arch`（目标文件 0 新增违例）、`typecheck`（目标文件 0 报错）全绿；`kb:sync` 活跃 269 / 新补 0 / `nextId: 273`。

@@ -9,7 +9,7 @@ import type { PowerupEasingKind, PowerupGpuSpawnSpec } from './powerup-gpu-fx';
 import type { VfxSlotMatKind, VfxSpriteSlotKey, VfxThemeLoader } from './vfx-theme-loader';
 
 export const VFX_RIBBON_POOL_CAP = 40;
-const IRON_FW_SHELLS: readonly (readonly [number, number, number, number, number])[] = [[0.19, 0.23, 0.12, 0.52, 0], [0.81, 0.21, 0.88, 0.50, 230], [0.51, 0.17, 0.44, 0.42, 450]];
+const IRON_FW_SHELLS: readonly (readonly [number, number, number, number, number])[] = [[0.20, 0.23, 0.14, 0.54, 0], [0.80, 0.21, 0.86, 0.52, 260], [0.50, 0.17, 0.45, 0.44, 500]];
 
 interface QuadSlot { node: Node; sprite: Sprite; ui: UITransform; active: boolean; elapsedMs: number; durationMs: number; delayMs: number; fadeLeftMs: number; fadeDurMs: number; startX: number; startY: number; endX: number; endY: number; curveLiftPx: number; upArcOnly: boolean; baseScale: number; endScale: number; rotStartDeg: number; rotSpeedDeg: number; flipFreq: number; gravityY: number; easing: PowerupEasingKind; particleCount: number; peakAlpha: number; isFlight: boolean; isOverlay: boolean; useLiteShader: boolean; matKind: VfxSlotMatKind; }
 interface RibbonSlot { node: Node; sprite: Sprite; ui: UITransform; active: boolean; elapsedMs: number; durationMs: number; delayMs: number; peakAlpha: number; }
@@ -127,15 +127,14 @@ export class VfxPoolRunner {
       return ok;
     }
     if (ev.kind === 'impact') {
-      const diam = Math.round(cell * (st === 'jelly' ? 3.0 : 2.65)), col = st === 'celadon-crackle' ? '#6CC6B5' : blendFlightColorHex(ev.colorHex, manifest.ringProfile.tintHex, 0.45);
-      if (reduceMotion) return q('impact', sL.x, sL.y, sL.x, sL.y, 1, 1, 220, 0, 'ring', true, col, diam, diam, 0, 0, undefined, 0, 0, 0, 0, 'outCubic', false, 0.72);
+      const col = st === 'celadon-crackle' ? '#6CC6B5' : blendFlightColorHex(ev.colorHex, manifest.ringProfile.tintHex, 0.45);
+      if (reduceMotion) return q('impact', sL.x, sL.y, sL.x, sL.y, 0.9, 1.0, 160, 0, 'particle', false, col, cell * 1.12, cell * 1.12, 0, 0, 'softGlow', 0, 0, 0, 0, 'outCubic', false, 0.45);
       let ok = !skipSecondaryRing && q('impact', sL.x, sL.y, sL.x, sL.y, 0.55, st === 'jelly' ? 1.25 : 1.05, 75, 1, 'particle', false, st === 'jelly' ? '#FFFFFF' : pal.flashHex, cell * 1.12, cell * 1.12, 0, 0, 'softGlow', 0, 0, 0, 0, 'outExpo', false, 0.54);
-      ok = q('impact', sL.x, sL.y, sL.x, sL.y, 1, 1, 190, Math.min(4, count), st === 'celadon-crackle' ? 'ringFrost' : 'ring', useLite, col, diam, diam, 15, 0, undefined, 0, 0, 0, 0, 'outCubic', false, 0.72) || ok;
       const rawChips = Math.max(2, Math.min(5, Math.round((3 + ev.tier) * emitScale))), chips = skipSecondaryRing ? Math.min(2, rawChips) : rawChips;
       for (let i = 0; i < chips; i++) {
         const ang = (i / chips) * Math.PI * 2 + randFn() * 0.6, dist = cell * (0.65 + randFn() * (st === 'jelly' ? 1.05 : 0.78));
         const sk: VfxSpriteSlotKey = st === 'pearl' && i < 2 ? 'sparkle' : st === 'celadon-crackle' && i === 0 ? 'frostCrystal' : i % 2 === 0 ? 'primarySprite' : 'secondarySprite';
-        const ch = sk === 'frostCrystal' ? '#9FD8CE' : sk === 'sparkle' ? pal.flashHex : (i % 2 === 0 ? pal.accentHex : pal.secondaryHex);
+        const ch = sk === 'frostCrystal' ? '#9FD8CE' : sk === 'sparkle' ? pal.flashHex : (i % 2 === 0 ? col : pal.secondaryHex);
         ok = q('impact', sL.x, sL.y, sL.x + Math.cos(ang) * dist, sL.y + Math.sin(ang) * dist, 0.55, 0.95, 195 + Math.round(randFn() * 45), 1, 'particle', false, ch, 30, 30, 28 + i * 14, 0, sk, randFn() * 360, (randFn() - 0.5) * 260, sk === 'primarySprite' ? 3.5 : 0, 85) || ok;
       }
       return ok;
@@ -152,33 +151,14 @@ export class VfxPoolRunner {
       return ok;
     }
     if (ev.kind === 'iron-finale') {
-      const stg = ev.stage, hasPt = ev.x !== 0 || ev.y !== 0, cx = hasPt ? sL.x : bL.x, cy = hasPt ? sL.y : bL.y, rimCol = manifest.rimProfile.tintHex;
-      const emitSteam = (d0: number, step: number, maxN = 6): boolean => {
-        let hit = false;
-        if (!reduceMotion) for (let i = 0; i < Math.max(3, Math.min(6, Math.round(maxN * emitScale))); i++) { const side = i % 2 === 0 ? -1 : 1, px = cx + side * bw * (0.34 + randFn() * 0.16), py = cy + (randFn() - 0.5) * bh * 0.62; hit = q('impact', px, py, px + side * (22 + randFn() * 30), py + 175 + randFn() * 85, 0.45, 1.65, 680, 1, 'particle', false, pal.steamA, 108, 108, d0 + i * step, 0, 'steamPuff', randFn() * 360, (randFn() - 0.5) * 24, 0, 0, 'outQuad', false, 0.24) || hit; }
-        return hit;
-      };
-      const emitFireworks = (): boolean => {
-        if (reduceMotion) return false;
-        const ribSlot: VfxSpriteSlotKey = manifest.presets['victory-finale'].slot8 ?? 'foilRibbon'; let ok = false;
-        for (let k = 0; k < IRON_FW_SHELLS.length; k++) {
-          const [axR, ayR, lxR, lyR, d] = IRON_FW_SHELLS[k]!, cA = k === 1 ? pal.secondaryHex : pal.primaryHex, cB = k === 2 ? pal.rimWarmHex : pal.accentHex, ax = designW * (axR - 0.5), ay = designH * (0.5 - ayR);
-          ok = this.spawnRibbonArc(designW * lxR, designH * lyR, designW * axR, designH * ayR, 26, 185, cA, 5, 14, d, designW, designH, loader, 1, 0.85, 0.62, 0.38, true) || ok;
-          ok = q('iron-finale', ax, ay, ax, ay, 0.45, 1.28, 240, 1, 'particle', false, cB, 104, 104, d + 150, 0, 'softGlow', 0, 0, 0, 0, 'outExpo', false, 0.56) || ok;
-          ok = q('iron-finale', ax, ay, ax, ay, 1, 1, 340, 2, 'ring', useLite, cA, 176, 176, d + 155, 0, undefined, 0, 0, 0, 0, 'outCubic', false, 0.62) || ok;
-          for (let j = 0; j < 8; j++) { const a = (j / 8) * Math.PI * 2 + k * 0.31, r = 96 + (j % 2) * 44, isSp = j % 2 === 0; ok = q('impact', ax, ay, ax + Math.cos(a) * r, ay + Math.sin(a) * r, 0.52, 1.15, k === 2 ? 530 : 560, 1, 'particle', false, isSp ? cA : cB, isSp ? 58 : 46, isSp ? 58 : 46, d + 165 + (j % 4) * 14, 0, isSp ? 'sparkle' : ribSlot, j * 45, isSp ? 120 : (j % 4 < 2 ? 220 : -220), isSp ? 0 : 3.6, 180, 'outCubic', false, 1) || ok; }
-        }
-        return ok;
-      };
-      if (stg === 1) return (!useLite && !rimFlowMuted && !reduceMotion && q('iron-finale', cx, cy, cx, cy, 1, 1, 640, 2, 'rim', false, rimCol, bw + 12, bh + 12, 0, 0, undefined, 0, 0, 0, 0, 'inOutSine')) || q('iron-finale', cx, cy, cx, cy, 0.92, 1.04, 340, 1, 'particle', false, pal.accentHex, bw * 0.5, bh * 0.4, 0, 0, 'softGlow', 0, 0, 0, 0, 'inOutSine', false, 0.16);
-      if (stg === 2) return emitSteam(120, 120, 6);
-      if (stg === 3) {
-        let ok = !useLite && !rimFlowMuted && !reduceMotion && q('iron-finale', cx, cy, cx, cy, 1, 1, 520, 2, 'rim', false, pal.primaryHex, bw + 10, bh + 10, 0, 0, undefined, 0, 0, 0, 0, 'inOutSine');
-        if (!reduceMotion) for (let i = 0; i < 4; i++) { const ang = (i / 4) * Math.PI * 2 + 0.78, sx = cx + Math.cos(ang) * bw * 0.42, sy = cy + Math.sin(ang) * bh * 0.40; ok = q('impact', sx, sy, sx, sy + 16, 0.45, 1.15, 420, 1, 'particle', false, i % 2 === 0 ? pal.primaryHex : pal.accentHex, 52, 52, 80 + i * 70, 0, 'sparkle', i * 35, 100, 0, 0, 'outCubic', false, 0.88) || ok; }
-        return ok;
+      const stg = ev.stage; if (stg === 1 || stg === 2 || stg === 3 || reduceMotion) return false;
+      let ok = false;
+      for (let k = 0; k < IRON_FW_SHELLS.length; k++) {
+        const [axR, ayR, lxR, lyR, d] = IRON_FW_SHELLS[k]!, cA = k === 1 ? pal.secondaryHex : pal.primaryHex, ax = designW * (axR - 0.5), ay = designH * (0.5 - ayR);
+        ok = this.spawnRibbonArc(designW * lxR, designH * lyR, designW * axR, designH * ayR, 22, 185, cA, 6, 6, d, designW, designH, loader, 1, 0.90, 0.55, 0.45, true) || ok;
+        ok = q('iron-finale', ax, ay, ax, ay, 0.35, 1.15, 120, 1, 'particle', false, pal.flashHex, 60, 60, d + 175, 0, 'softGlow', 0, 0, 0, 0, 'outExpo', false, 0.82) || ok;
       }
-      if (stg === 4) return emitFireworks();
-      const st0 = emitSteam(120, 120, 6); return emitFireworks() || st0;
+      return ok;
     }
     if (ev.kind === 'victory-finale') {
       const edgeX = Math.round(designW * 0.40), baseY = Math.round(-designH * 0.02), ribSlot: VfxSpriteSlotKey = manifest.presets['victory-finale'].slot8 ?? 'foilRibbon'; let ok = false;
@@ -190,7 +170,13 @@ export class VfxPoolRunner {
   }
   spawnParticleBurst(ev: VfxEmitEvent, designW: number, designH: number, emitScale: number, shortBurst: boolean, loader: VfxThemeLoader): boolean {
     if (ev.kind === 'iron-finale' && (ev.stage === 1 || ev.stage === 3)) return false;
-    if (ev.kind === 'iron-finale' && ev.stage === 4) return !this._lastReduceMotion && this.spawnParticlePreset('victory-finale', designW * 0.5, designH * 0.2, resolveVfxThemePalette(loader.ensureAssets().manifest).primaryHex, emitScale, designW, designH, true, loader, undefined, undefined, 0, 155, 220);
+    if (ev.kind === 'iron-finale' && ev.stage === 2) return false;
+    if (ev.kind === 'iron-finale' && (ev.stage === 4 || ev.stage === 0)) {
+      if (this._lastReduceMotion || emitScale <= 0) return false;
+      const pal = resolveVfxThemePalette(loader.ensureAssets().manifest); let ok = false;
+      for (let k = 0; k < IRON_FW_SHELLS.length; k++) { const [axR, ayR, , , d] = IRON_FW_SHELLS[k]!, cOut = k === 1 ? pal.secondaryHex : pal.primaryHex, cEnd = k === 2 ? pal.rimWarmHex : pal.accentHex; ok = this._spawnFireworkPs(designW * axR, designH * ayR, cOut, cEnd, Math.max(16, Math.round(36 * emitScale)), 215, -185, -145, 11, 1.5, 0.68, d + 178, designW, designH, loader) || ok; ok = this._spawnFireworkPs(designW * axR, designH * ayR, pal.flashHex, cOut, Math.max(10, Math.round(18 * emitScale)), 98, -95, -85, 7, 1, 0.54, d + 185, designW, designH, loader) || ok; }
+      return ok;
+    }
     if (ev.kind === 'flight-start') { if (this._lastReduceMotion) return false; const batch = resolveFlightBatchPlan(ev.flightOrder, Math.max(1, ev.beadCount), Math.hypot(ev.toX - ev.x, ev.toY - ev.y), ev.stage === 2); if (!batch.emitTrailParticles) return false; const pal = resolveVfxThemePalette(loader.ensureAssets().manifest), mp = resolveFlightMaterialProfile(this._beadStyle); return this.spawnParticlePreset('flight-trail', ev.x, ev.y, blendFlightColorHex(ev.colorHex, pal.accentHex, mp.beadWeight), emitScale, designW, designH, shortBurst, loader, ev.toX, ev.toY, flightArcLiftPx(ev.toX - ev.x, ev.toY - ev.y), ev.durationMs > 0 ? ev.durationMs : 155, Math.max(0, ev.delayMs)); }
     const k = presetKeyForEvent(ev.kind); return k ? this.spawnParticlePreset(k, ev.x, ev.y, ev.colorHex, emitScale, designW, designH, shortBurst, loader) : false;
   }
@@ -298,11 +284,25 @@ export class VfxPoolRunner {
       this._tmpColor.set(c.r, c.g, c.b, Math.max(1, Math.min(255, aVal))); slot.sprite.color = this._tmpColor;
     }
   }
+  private _spawnFireworkPs(x: number, y: number, startHex: string, endHex: string, count: number, speed: number, radialAccel: number, gravityY: number, startSize: number, endSize: number, life: number, delayMs: number, designW: number, designH: number, loader: VfxThemeLoader): boolean {
+    const slot = this._acquirePs('impact'); if (!slot) return false;
+    const assets = loader.ensureAssets(), local = mapDesignToVfxLocal(x, y, designW, designH, this._tmpStart);
+    if (slot.active) this._activeParticles = Math.max(0, this._activeParticles - slot.count);
+    const ps = slot.ps, sCol = parseHexColor(startHex, this._tmpColor), eCol = parseHexColor(endHex, this._tmpEndColor); eCol.a = 0;
+    ps.file = null; ps.custom = true; ps.emitterMode = ParticleSystem2D.EmitterMode?.GRAVITY ?? 0; ps.positionType = ParticleSystem2D.PositionType?.FREE ?? 0;
+    ps.duration = 0.04; ps.life = life; ps.lifeVar = life * 0.22; ps.totalParticles = count; ps.emissionRate = Math.max(200, Math.round(count / 0.04));
+    ps.angle = 0; ps.angleVar = 180; ps.speed = speed; ps.speedVar = speed * 0.22; ps.radialAccel = radialAccel; ps.radialAccelVar = Math.abs(radialAccel) * 0.16;
+    this._tmpGravity.set(0, gravityY); this._tmpPosVar.set(4, 4); ps.gravity = this._tmpGravity; ps.posVar = this._tmpPosVar;
+    ps.startSize = startSize; ps.startSizeVar = startSize * 0.25; ps.endSize = endSize; ps.endSizeVar = 0.5; ps.startColor = sCol; ps.endColor = eCol; ps.spriteFrame = loader.frameForSlot('softGlow');
+    if (assets.matParticle && ps.customMaterial !== assets.matParticle) ps.customMaterial = assets.matParticle;
+    slot.followArc = false; slot.delayMs = Math.max(0, delayMs); slot.node.setPosition(local.x, local.y, 0); slot.active = true; slot.elapsedMs = 0; slot.count = count; slot.durationMs = Math.round((life * 1.25 + 0.08) * 1000); slot.started = slot.delayMs <= 0; slot.stopped = false; slot.node.active = slot.started; if (slot.started) ps.resetSystem();
+    this._activeParticles += count; return true;
+  }
   private _tickPsArray(pool: ParticleSlot[], dtMs: number): void {
     for (let i = 0; i < pool.length; i++) {
       const s = pool[i]; if (!s || !s.active) continue; s.elapsedMs += dtMs;
       if (!s.started) { if (s.elapsedMs < s.delayMs) continue; s.started = true; s.node.active = true; s.ps.resetSystem(); }
-      const ae = s.followArc ? s.elapsedMs - s.delayMs : s.elapsedMs;
+      const ae = s.elapsedMs - s.delayMs;
       if (s.followArc) {
         const p = Math.min(1, ae / Math.max(1, s.durationMs)), e = 1 - (1 - p) * (1 - p), u = 1 - e, cx = (s.sx + s.ex) * 0.5, cy = (s.sy + s.ey) * 0.5 + s.lift;
         s.node.setPosition(u * u * s.sx + 2 * u * e * cx + e * e * s.ex, u * u * s.sy + 2 * u * e * cy + e * e * s.ey, 0);
