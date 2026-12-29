@@ -131,11 +131,13 @@ export class FeedbackFx {
       },
       onIronSteam: () => {
         self._host.onIronSteam?.();
-        self._emitGameplayVfx({ kind: 'iron-finale', stage: 2, durationMs: 650 });
+        self._emitGameplayVfx({ kind: 'iron-finale', stage: 2, durationMs: 720 });
+      },
+      onIronPeel: () => {
+        self._emitGameplayVfx({ kind: 'iron-finale', stage: 3, durationMs: 600 });
       },
       onIronDing: () => {
         self._host.onIronDing?.();
-        self._emitGameplayVfx({ kind: 'iron-finale', stage: 3, durationMs: 500 });
       },
       colorCueClimax: (colorIdx) => {
         self._host.colorCueClimax?.(colorIdx);

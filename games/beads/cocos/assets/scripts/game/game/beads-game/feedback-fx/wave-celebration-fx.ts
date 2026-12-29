@@ -28,6 +28,8 @@ export interface WaveCelebrationFxHost {
   onWaveBegin?(): void;
   /** 段 2 起点：热烫音一次（D1 不触发）。 */
   onIronSteam?(): void;
+  /** 拍 3 起点（`IRON_STAGE2_END_MS` 揭纸定型帧）：触发 GPU 揭纸釉光与高反差 8 星。 */
+  onIronPeel?(): void;
   /** 拍 3 / 快进 / 到点保底："叮" + success 震动一次。 */
   onIronDing?(): void;
   /** 单色齐备引爆帧（让位门释放）：调用方播和弦音 + medium 触觉。 */
@@ -237,6 +239,7 @@ export class WaveCelebrationFx {
         }
         if (!this._ironFused && this._waveElapsedMs >= IRON_STAGE2_END_MS) {
           this._ironFused = true;
+          this._host.onIronPeel?.();
         }
         if (!this._ironDingFired && this._waveElapsedMs >= IRON_DING_MS) {
           this._ironDingFired = true;

@@ -43,7 +43,7 @@ export function drawGridOverlaysFinale(
         const px1 = boardX0 - dropShift;
         const py1 = boardY0 + dropShift;
         builder.rect(px1, py1, boardW, boardH, {
-            fill: withAlpha(VFX_WARM_WHITE, gpuVfxActive ? ironState.paperAlpha * 0.42 : ironState.paperAlpha),
+            fill: withAlpha(VFX_WARM_WHITE, gpuVfxActive ? ironState.paperAlpha * 0.15 : ironState.paperAlpha),
             ...(gpuVfxActive
                 ? {}
                 : { stroke: withAlpha(palette.shadowInk, 0.22 * ironState.paperDropProgress), lineWidth: 1.5 }),
@@ -52,7 +52,7 @@ export function drawGridOverlaysFinale(
     }
     if (ironState.active && ironState.stage === 2 && ironState.paperAlpha > 0) {
         builder.rect(boardX0, boardY0, boardW, boardH, {
-            fill: withAlpha(VFX_WARM_WHITE, gpuVfxActive ? ironState.paperAlpha * 0.42 : ironState.paperAlpha),
+            fill: withAlpha(VFX_WARM_WHITE, gpuVfxActive ? ironState.paperAlpha * 0.15 : ironState.paperAlpha),
             ...(snap.reduceMotion || gpuVfxActive
                 ? {}
                 : { stroke: withAlpha(palette.shadowInk, 0.20), lineWidth: 1.5 }),
@@ -116,7 +116,7 @@ export function drawGridOverlaysFinale(
             }
             // 滑出纸面 + 浅胡桃折边（GPU 激活时轻量化并省去硬黑矩形外描边）
             builder.rect(boardX0 + drift, boardY0 + drift, boardW, boardH, {
-                fill: withAlpha(VFX_WARM_WHITE, gpuVfxActive ? peelA * 0.42 : peelA),
+                fill: withAlpha(VFX_WARM_WHITE, gpuVfxActive ? peelA * 0.15 : peelA),
                 ...(gpuVfxActive
                     ? {}
                     : { stroke: withAlpha(palette.shadowInk, 0.18 * (1 - p3)), lineWidth: 1.5 }),

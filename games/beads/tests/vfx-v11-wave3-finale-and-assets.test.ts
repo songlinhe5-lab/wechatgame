@@ -225,11 +225,11 @@ describe('WXG-T-1471 S3 · GPU 编排（零煎蛋零劈弹窗 + 烫豆 3 拍 + �
     expect(src).toContain('cDiam = Math.round(cell * 2.4)');
     expect(src).toContain('for (let i = 0; i < 6; i++)');
     expect(src).toContain('for (let i = 0; i < 8; i++)');
-    expect(src).toContain('0.58, 1.78, 960');
+    expect(src).toContain('0.52, 1.92, 720');
     expect(src).toContain('Math.round(designW * 0.34), py = Math.round(designH * 0.16)');
-    // T-Fix-02: iron-finale Stage 1/2 严禁 emitSteam(...) || ...q( 短路导致 rim/softGlow 永不调用
-    expect(src).toContain('return emitSteam(80, 46, 4) || r || s;');
-    expect(src).toContain('return emitSteam(0, 40, 10) || g;');
+    // T-Fix-02: iron-finale Stage 1/2 严禁 emitSteam(...) || ...q( 短路导致 rim/sheen 永不调用
+    expect(src).toContain('return emitSteam(160, 70, 4) || r || s;');
+    expect(src).toContain('if (stg === 2) return emitSteam(0, 68, 8);');
     expect(src).not.toMatch(/emitSteam\([^)]*\)\s*\|\|[^\n;]*\bq\(/);
   });
 

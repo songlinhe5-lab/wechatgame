@@ -20,6 +20,8 @@ import {
 import { setLiveTrayTop } from '../src/config/tuning/layout.js';
 import { trayTopY } from '../src/config/tuning/board-tray.js';
 import { BeadGrid } from '../src/entities/grid.js';
+import { WaveCelebrationFx } from '../src/game/beads-game/feedback-fx/wave-celebration-fx.js';
+import { IRON_DING_MS, IRON_STAGE2_END_MS } from '../src/config/tuning/motion-wave.js';
 import { BOARD_FIT_OUTLINE_PAD, computeFitZoom, fitCamera, resetFitTrayTop } from '../src/systems/board-camera.js';
 import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
 import { buildBeadsView } from '../src/view/view-model.js';
@@ -182,7 +184,7 @@ describe('WXG-T-1475 S3/S4 · P2-2 蒸汽参数/包体预算 与 P2-3 主副 8 �
       const xml = readFileSync(join(dir, 'particles/iron-steam.plist'), 'utf8');
       expect(plistReal(xml, 'maxParticles')).toBe(18);
       expect(plistReal(xml, 'emissionRate')).toBe(30);
-      expect(plistReal(xml, 'startColorAlpha')).toBeCloseTo(0.38, 4);
+      expect(plistReal(xml, 'startColorAlpha')).toBeCloseTo(0.3, 4);
       expect(plistReal(xml, 'blendFuncSource')).toBe(1);
       expect(plistReal(xml, 'blendFuncDestination')).toBe(771);
     }
@@ -190,11 +192,36 @@ describe('WXG-T-1475 S3/S4 · P2-2 蒸汽参数/包体预算 与 P2-3 主副 8 �
     expect(bundleSizeExclMeta(SAKURA_DIR)).toBeLessThanOrEqual(50 * 1024);
   });
 
-  it('uses primary/secondary 8 stars in stage 3 within 320 lines', () => {
+  it('uses high-contrast primary/secondary 8 stars in stage 3 completing before IRON_FINALE_MS within 320L', () => {
     const src = readFileSync(RUNNER_PATH, 'utf8');
     expect(src.replace(/\r?\n$/, '').split(/\r?\n/).length).toBeLessThanOrEqual(320);
-    expect(src).toContain('const big = i % 2 === 0, ss = big ? 64 : 48');
-    expect(src).toContain('big ? pal.flashHex : pal.accentHex, ss, ss');
-    expect(src).toContain('0.45, 1.2, 580, 1');
+    expect(src).toContain('if (stg === 2) return emitSteam(0, 68, 8);');
+    expect(src).toContain('const big = i % 2 === 0, ss = big ? 86 : 62');
+    expect(src).toContain('big ? pal.primaryHex : pal.rimWarmHex, ss, ss');
+    expect(src).toContain('0.5, 1.25, 360, 1');
+    // 1020ms 揭纸起点 + 末星 delay (60 + 7*26 = 242ms) + dur 360ms = 1622ms < 1650ms 弹窗，零叠压下一关钮
+    expect(1020 + 60 + 7 * 26 + 360).toBeLessThan(1650);
+  });
+
+  it('fires onIronPeel at IRON_STAGE2_END_MS (1020ms) ahead of onIronDing (1280ms)', () => {
+    const events: string[] = [];
+    const fx = new WaveCelebrationFx({
+      hasFlyingFlights: () => false,
+      hasPlacementFlights: () => false,
+      hasLegacyGroupBusy: () => false,
+      hasPlaceFx: () => false,
+      onWaveBegin: () => events.push('begin'),
+      onIronSteam: () => events.push('steam'),
+      onIronPeel: () => events.push('peel'),
+      onIronDing: () => events.push('ding'),
+    });
+    fx.startWave();
+    expect(events).toEqual(['begin']);
+    fx.stepWave((IRON_STAGE2_END_MS - 10) / 1000);
+    expect(events).toEqual(['begin', 'steam']);
+    fx.stepWave(0.02);
+    expect(events).toEqual(['begin', 'steam', 'peel']);
+    fx.stepWave((IRON_DING_MS - IRON_STAGE2_END_MS) / 1000);
+    expect(events).toEqual(['begin', 'steam', 'peel', 'ding']);
   });
 });

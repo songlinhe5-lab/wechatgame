@@ -179,7 +179,7 @@ describe('WXG-T-1474 S4 · 蒸汽柔和升腾、第 3 拍香槟金、8 星增显
       const xml = readFileSync(path, 'utf8');
       expect(plistReal(xml, 'maxParticles')).toBe(18);
       expect(plistReal(xml, 'emissionRate')).toBe(30);
-      expect(plistReal(xml, 'startColorAlpha')).toBeCloseTo(0.38, 4);
+      expect(plistReal(xml, 'startColorAlpha')).toBeCloseTo(0.3, 4);
       expect(plistReal(xml, 'startParticleSize')).toBe(56);
       expect(plistReal(xml, 'finishParticleSize')).toBe(132);
       expect(plistReal(xml, 'gravityy')).toBe(120);
@@ -193,13 +193,13 @@ describe('WXG-T-1474 S4 · 蒸汽柔和升腾、第 3 拍香槟金、8 星增显
   it('updates vfx-pool-runner.ts steam, stage 3 sheen/stars, impact blend within 320L', () => {
     const src = readFileSync(RUNNER_PATH, 'utf8');
     expect(src.replace(/\r?\n$/, '').split(/\r?\n/).length).toBeLessThanOrEqual(320);
-    expect(src).toContain('0.58, 1.78, 960');
-    expect(src).toContain('150, 150');
-    expect(src).toContain('0.56');
-    expect(src).toContain('pal.accentHex, bw, bh, 0, 0, \'white\', 0, 0, 0, 0, \'inOutSine\', false, 0.45');
-    expect(src).toContain('const big = i % 2 === 0, ss = big ? 64 : 48');
-    expect(src).toContain('big ? pal.flashHex : pal.accentHex, ss, ss');
-    expect(src).toContain('0.45, 1.2, 580, 1');
+    expect(src).toContain('0.52, 1.92, 720');
+    expect(src).toContain('136, 136');
+    expect(src).toContain('0.42');
+    expect(src).toContain("pal.accentHex, bw, bh, 0, 0, 'white', 0, 0, 0, 0, 'inOutSine', false, 0.22");
+    expect(src).toContain('const big = i % 2 === 0, ss = big ? 86 : 62');
+    expect(src).toContain('big ? pal.primaryHex : pal.rimWarmHex, ss, ss');
+    expect(src).toContain('0.5, 1.25, 360, 1');
     expect(src).toContain('blendFlightColorHex(ev.colorHex, manifest.ringProfile.tintHex, 0.45)');
     expect(src).toContain("0, 0, undefined, 0, 0, 0, 0, 'outCubic', false, 0.72");
   });

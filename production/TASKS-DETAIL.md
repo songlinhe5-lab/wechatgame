@@ -18730,3 +18730,14 @@ tick 18.1  引 3.5  空 16.4 ms
   2. `board-camera.ts` 新增 `BOARD_FIT_OUTLINE_PAD = 5`、`resetFitTrayTop()`、`fitTrayTopY()`，走廊下界切为实际托盘顶缘并在 `fitW`/`fitH` 分母计入 `2 * BOARD_FIT_OUTLINE_PAD`。
   3. `board-camera-controller.ts` `resetForAssembly()` 0 行增量调用 `resetFitTrayTop()`；`run-flow-coordinator.ts` `expandTray()` 同步 `setLiveTrayTop(...)`；同步 5 份 Cocos 镜像与 2 套单测。
 - **验证**：`vfx-p2-and-panorama-fit`（含 1334 / 1692×2行402 / 1696×2行402 / 1696×4行450 上下对称误差 ≤1.5px 与浮标零碰外框）+ 5 套 VFX/相机单测 **61/61**、`board-camera` fit 组 **7/7**、`es5spread`/`check:tasks`/`typecheck`（目标文件 0 报错）全绿。
+
+## WXG-T-1479
+
+- **标题**：beads·过关烫豆三拍节奏衔接、去白雾与高反差8星收口（方案A）
+- **负责**：本会话
+- **状态**：✅ 完成（2026-12-29 · 轻量单域微调，基于真机录屏 `SVID_20261229_213440_1.mp4` 逐帧复盘与用户拍板方案 A）
+- **核心改动**：
+  1. **消灭 0.4s 死寂空窗与弹窗腰斩**：`wave-celebration-fx.ts` 新增 `onIronPeel` 回调于 `IRON_STAGE2_END_MS`（`1020ms`）触发，`feedback-fx.ts` 将 GPU `iron-finale stage: 3` 迁至 `onIronPeel`（保留 `onIronDing` `1280ms` 音震独占与所有冻结常量零修改），为拍 3 腾出 `630ms` 完整高潮窗。
+  2. **第 2 拍去发雾洗色感**：`overlays-finale.ts` 将 GPU 激活态 2D 白色助烫纸蒙层系数由 `0.42` 压薄至 `0.15`；`vfx-pool-runner.ts`（`318L ≤ 320L`）移除拍 2 居中白色 `softGlow`，蒸汽改为暖米灰主导低亮连贯升腾（`136×136 / 0.42α / 720ms / step 68ms`）；双主题 `iron-steam.plist` 调优至 `startColorAlpha=0.30` 暖灰/樱雾色（预乘 `1/771`）。
+  3. **第 3 拍压轻重复斜光 + 高反差四主四副 8 星**：`sheen` 收敛为 `0.22α / 300ms` 轻薄成品釉面微光；8 星升级为 `86×86` 主星（`pal.primaryHex`）+ `62×62` 副星（`pal.rimWarmHex`），`delay = 60 + i*26ms`、`dur = 360ms`，末星于 `1622ms < 1650ms` 弹窗打开前自然收场，彻底消除「下一关」按钮叠星穿帮。
+- **验证**：同步 3 份 Cocos 镜像，11 套 VFX/音频/彩带单测 **140/140**（含新增 `onIronPeel` `1020ms` 时序与 `< 1650ms` 收场断言）、`framework:sync:check`（目标 3 份一致）、`check:es5spread`、`check:arch`（目标文件 0 新增违例）、`typecheck`（目标文件 0 报错）全绿；`kb:sync` 活跃 269 / 新补 0 / `nextId: 273`。

@@ -28,10 +28,10 @@
   <key>sourcePositionVariancey</key><real>70</real>
   <key>speed</key><real>72</real>
   <key>speedVariance</key><real>35</real>
-  <key>startColorAlpha</key><real>0.38</real>
-  <key>startColorBlue</key><real>0.8</real>
-  <key>startColorGreen</key><real>0.93</real>
-  <key>startColorRed</key><real>1</real>
+  <key>startColorAlpha</key><real>0.3</real>
+  <key>startColorBlue</key><real>0.74</real>
+  <key>startColorGreen</key><real>0.83</real>
+  <key>startColorRed</key><real>0.9</real>
   <key>startParticleSize</key><real>56</real>
   <key>startParticleSizeVariance</key><real>4</real>
 </dict>

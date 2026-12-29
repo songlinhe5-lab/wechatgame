@@ -155,24 +155,24 @@ export class VfxPoolRunner {
     }
     if (ev.kind === 'iron-finale') {
       const stg = ev.stage, hasPt = ev.x !== 0 || ev.y !== 0, cx = hasPt ? sL.x : bL.x, cy = hasPt ? sL.y : bL.y, rimCol = manifest.rimProfile.tintHex;
-      const emitSteam = (d0: number, step: number, maxN = 10): boolean => {
+      const emitSteam = (d0: number, step: number, maxN = 8): boolean => {
         let hit = false;
-        if (!reduceMotion) for (let i = 0; i < Math.max(4, Math.min(11, Math.round(maxN * emitScale))); i++) {
-          const px = cx + (randFn() - 0.5) * bw * 0.84, py = cy + (randFn() - 0.5) * bh * 0.58;
-          hit = q('impact', px, py, px + (randFn() - 0.5) * 60, py + 150 + randFn() * 90, 0.58, 1.78, 960, 2, 'particle', false, i % 2 === 0 ? pal.steamA : pal.steamB, 150, 150, d0 + i * step, 0, 'steamPuff', randFn() * 360, (randFn() - 0.5) * 28, 0, 0, 'outQuad', false, 0.56) || hit;
+        if (!reduceMotion) for (let i = 0; i < Math.max(4, Math.min(9, Math.round(maxN * emitScale))); i++) {
+          const px = cx + (randFn() - 0.5) * bw * 0.86, py = cy + (randFn() - 0.5) * bh * 0.66;
+          hit = q('impact', px, py, px + (randFn() - 0.5) * 64, py + 170 + randFn() * 90, 0.52, 1.92, 720, 2, 'particle', false, i % 3 === 0 ? pal.steamB : pal.steamA, 136, 136, d0 + i * step, 0, 'steamPuff', randFn() * 360, (randFn() - 0.5) * 28, 0, 0, 'outQuad', false, 0.42) || hit;
         }
         return hit;
       };
-      if (stg === 1) { const s = q('iron-finale', cx, cy, cx, cy, 1, 1, 680, 3, 'sheen', false, rimCol, bw, bh, 40, 0, 'white', 0, 0, 0, 0, 'inOutSine', false, 0.85), r = !useLite && !rimFlowMuted && !reduceMotion && q('iron-finale', cx, cy, cx, cy, 1, 1, 640, 2, 'rim', false, rimCol, bw + 12, bh + 12, 0, 0, undefined, 0, 0, 0, 0, 'inOutSine'); return emitSteam(80, 46, 4) || r || s; }
-      if (stg === 2) { const g = q('iron-finale', cx, cy, cx, cy, 0.85, 1.05, 520, 2, 'particle', false, pal.steamB, bw * 0.72, bh * 0.56, 0, 0, 'softGlow', 0, 0, 0, 0, 'inOutSine', false, 0.34); return emitSteam(0, 40, 10) || g; }
+      if (stg === 1) { const s = q('iron-finale', cx, cy, cx, cy, 1, 1, 680, 3, 'sheen', false, rimCol, bw, bh, 40, 0, 'white', 0, 0, 0, 0, 'inOutSine', false, 0.85), r = !useLite && !rimFlowMuted && !reduceMotion && q('iron-finale', cx, cy, cx, cy, 1, 1, 640, 2, 'rim', false, rimCol, bw + 12, bh + 12, 0, 0, undefined, 0, 0, 0, 0, 'inOutSine'); return emitSteam(160, 70, 4) || r || s; }
+      if (stg === 2) return emitSteam(0, 68, 8);
       if (stg === 3) {
-        let ok = q('iron-finale', cx, cy, cx, cy, 1, 1, 420, 3, 'sheen', false, pal.accentHex, bw, bh, 0, 0, 'white', 0, 0, 0, 0, 'inOutSine', false, 0.45);
-        if (!reduceMotion) for (let i = 0; i < 8; i++) { const big = i % 2 === 0, ss = big ? 64 : 48, ang = (i / 8) * Math.PI * 2 + 0.3, sx = cx + Math.cos(ang) * bw * 0.42, sy = cy + Math.sin(ang) * bh * 0.42; ok = q('impact', sx, sy, sx, sy + 18, 0.45, 1.2, 580, 1, 'particle', false, big ? pal.flashHex : pal.accentHex, ss, ss, i * 38, 0, 'sparkle', i * 25, 95, 0, 0, 'outCubic', false, 0.95) || ok; }
+        let ok = q('iron-finale', cx, cy, cx, cy, 1, 1, 300, 3, 'sheen', false, pal.accentHex, bw, bh, 0, 0, 'white', 0, 0, 0, 0, 'inOutSine', false, 0.22);
+        if (!reduceMotion) for (let i = 0; i < 8; i++) { const big = i % 2 === 0, ss = big ? 86 : 62, ang = (i / 8) * Math.PI * 2 + 0.3, sx = cx + Math.cos(ang) * bw * 0.46, sy = cy + Math.sin(ang) * bh * 0.44; ok = q('impact', sx, sy, sx, sy + 22, 0.5, 1.25, 360, 1, 'particle', false, big ? pal.primaryHex : pal.rimWarmHex, ss, ss, 60 + i * 26, 0, 'sparkle', i * 25, 110, 0, 0, 'outCubic', false, 1) || ok; }
         return ok;
       }
       const r0 = !useLite && !rimFlowMuted && q('iron-finale', cx, cy, cx, cy, 1.04, 1.0, 760, 3, 'rim', false, pal.rimWarmHex, bw + 8, bh + 8, 0, 0, undefined, 0, 0, 0, 0, 'outCubic');
-      const s1 = q('iron-finale', cx, cy, cx, cy, 1, 1, 680, 4, 'sheen', false, rimCol, bw, bh, 50, 0, 'white', 0, 0, 0, 0, 'inOutSine', false, 0.85), s2 = q('iron-finale', cx, cy, cx, cy, 1, 1, 440, 3, 'sheen', false, pal.accentHex, bw, bh, 720, 0, 'white', 0, 0, 0, 0, 'inOutSine', false, 0.45);
-      return emitSteam(100, 48, 10) || s2 || s1 || r0;
+      const s1 = q('iron-finale', cx, cy, cx, cy, 1, 1, 680, 4, 'sheen', false, rimCol, bw, bh, 50, 0, 'white', 0, 0, 0, 0, 'inOutSine', false, 0.85), s2 = q('iron-finale', cx, cy, cx, cy, 1, 1, 300, 3, 'sheen', false, pal.accentHex, bw, bh, 720, 0, 'white', 0, 0, 0, 0, 'inOutSine', false, 0.22);
+      return emitSteam(120, 68, 8) || s2 || s1 || r0;
     }
     if (ev.kind === 'victory-finale') {
       const edgeX = Math.round(designW * 0.40), baseY = Math.round(-designH * 0.02), ribSlot: VfxSpriteSlotKey = manifest.presets['victory-finale'].slot8 ?? 'foilRibbon';
