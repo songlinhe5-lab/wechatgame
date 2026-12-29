@@ -34,6 +34,8 @@ import { defaultBeadsMeta, normalizeBeadsMeta } from '../src/game/meta-save-sche
 import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
 import { drawPlayPage } from '../src/view/play-page.js';
 import { resolveGameplayVfxDesignCoords } from '../src/view/vfx-event-coords.js';
+import { TRAY_COLS, trayPreviewFits } from '../src/config/tuning/board-tray.js';
+import { flightTrayLayoutFor } from '../src/view/play-page/shared.js';
 import { createBeadsHarness, simpleTestLevel } from './helpers.js';
 
 const ROOT = resolve(__dirname, '..');
@@ -185,7 +187,9 @@ describe('WXG-T-1459 M3 —— 非道具事件坐标换算（Y-up → Y-down）'
     fillGameplayVfxEvent(ev, { kind: 'flight-start', anchorRow: 0, anchorCol: 1, rectX: 2, stage: 1 });
     resolveGameplayVfxDesignCoords(ev, snap, DESIGN_H);
     expect(ev.toX).toBeCloseTo(snap.gridLeft + snap.gridCell * 0.5 + snap.gridPitch * 1, 3);
-    expect(ev.y).toBeCloseTo(DESIGN_H * 0.78, 3);
+    const unlockedRows = Math.max(1, Math.ceil((snap.traySlots?.length || TRAY_COLS) / TRAY_COLS));
+    const rows = unlockedRows + (snap.trayCanExpand && trayPreviewFits(unlockedRows) ? 1 : 0);
+    expect(ev.y).toBeCloseTo(DESIGN_H - flightTrayLayoutFor(rows).slotCenterY(0), 3);
 
     fillGameplayVfxEvent(ev, { kind: 'victory-finale', durationMs: 2200 });
     resolveGameplayVfxDesignCoords(ev, snap, DESIGN_H);
@@ -246,6 +250,6 @@ describe('WXG-T-1459 M3 —— GPU 激活态 2D 退让门与宿主静态接线',
     expect(src).toContain('resolveActiveVfxThemeId');
     expect(src).toContain('d.switchTheme(');
     expect(src).toContain('d.setReduceMotion(');
-    expect(src).toContain('getHudStats().tier > 0');
+    expect(src).toContain('this._vfxDirector.tier > 0');
   });
 });

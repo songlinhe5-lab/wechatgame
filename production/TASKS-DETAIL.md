@@ -18554,3 +18554,72 @@ tick 18.1  引 3.5  空 16.4 ms
 - **工作树隔离声明（K-045 / K-243）**：全程未修改、未暂存、未还原仓内 16 份无关既有脏文件（GPU VFX / `draw-powerup-band` / `shared` / `package.json` 等）。
 
 
+## WXG-T-1465
+
+- **状态**：✅ 完成（2026-12-29 · `beads-vfx-flight-start-polish` · 二次盲审 PASS，`T-Fix-01..05` 清零，8 套 GPU VFX 单测 68/68 全绿）
+- **Base Commit**：`68378b26eb4f53b79f185b25e0862d146c4d1e98`
+- **规划包**：`production/specs/beads-vfx-flight-start-polish/{spec,tasks,checklist}.md`
+- **目标范围（P0 + P1 + P2）**：
+  1. **P0（对齐与同步）**：托盘起点收口至 `flightTrayLayoutFor(rows)` 单源；`feedback-fx.ts` 补全 `colorIdx` / `durationMs` / `delayMs` / `flightOrder` / `beadCount`；`vfx-event-coords.ts` 在视图层解析 `colorIdx → colorHex`（保 L6）；`blendFlightColorHex` 按珠色 55% + 主题强调色 45% 混合（`#FFFFFF`/空色回落主题强调色）；二次贝塞尔控制点抬升对齐 `drawFlights`（`flightArcLiftPx(dx, dy) = 2 * clamp(hypot(dx, dy) * 0.18, 18, 42)`）。
+  2. **P1（核心视觉质感）**：`ParticleSystem2D` `PositionType.FREE` 随弧发射 + `delayMs` 延时起播 + 调优双主题 `flight-trail.plist`（`vfx-classic` / `vfx-sakura`）；彗星头大尾细单调渐细丝带（`flightRibbonTaperWidth`、`segDur = dur * 0.65`、柔和加法透明 `0.60 * matProf.alphaMul`）；`beadCount >= 3` 批量聚合（`resolveFlightBatchPlan`）；丝带池槽位 `VFX_RIBBON_POOL_CAP` 24 → 40（0 额外 DrawCall）。
+  3. **P2（材质抛光）**：70ms 起点微闪（复用 quad 池，仅首珠/小批触发）；按珠面材质微分化（`resolveFlightMaterialProfile` 覆盖 `facet-4` / `jelly` / `pearl` / `celadon-crackle`）；`pushBoardToTray` 保持克制无重拖尾。
+- **架构红线与约束**：
+  - 零新增 `.ts` 文件（避免 L1 `.meta` 债）；5 个纯计算 helper 集中落 `games/beads/src/config/vfx-events.ts` 并随 `framework:sync` 镜像。
+  - 严守静态门禁 `vfx-pool-runner.ts ≤ 320L`（当前 319L）、零 `Math.random`、零裸 `wx.`/`tt.`、零 `.js` 相对后缀（Cocos 脚本）、零硬编码主题 ID。
+- **工作树隔离声明（K-045 / K-243）**：当前仓库存在既有未提交脏文件（`dev/harness/*`、`tools/scripts/record-vfx-compare.mjs`、`BeadsBootstrap.ts`、`vfx-director.ts`、`vfx-theme-loader.ts`、`vfx-pool-runner.ts` 等）；执行端仅在白名单内增量施工，严禁还原、暂存或改动白名单外既有脏文件。
+
+## WXG-T-1466
+
+- **状态**：✅ 完成（2026-12-29 · `beads-vfx-flight-start-boost` · 白名单 4 档施工完成，8 套 GPU VFX 单测 41/41 全绿，已由 v1.1 重做真机闭环承接）
+- **Base Commit**：`68378b26eb4f53b79f185b25e0862d146c4d1e98`
+- **前序单**：`WXG-T-1465`（已二次盲审 PASS；真机目检确认轨迹对齐与双珠面材质均正常，反馈拖尾偏收像细弧线、期望效果更夸张饱满）
+- **规划包**：`production/specs/beads-vfx-flight-start-boost/{spec,tasks,checklist}.md`
+- **目标范围（4 杠杆微调 + 回收窗口修复）**：
+  1. **随弧粒子发射率修复与回收宽限延长**：`vfx-pool-runner.ts` `spawnParticlePreset` 仅在 `followArc === true` 时改用 `Math.max(40, Math.round(count / Math.max(0.08, arcDurMs * 0.001)))` 解除 `count * 2.2` 瓶颈（非随弧保持不变）；`_tickPsArray` 随弧回收宽限由 `s.durationMs + 360` 扩至 `s.durationMs + 640` 防止长寿命粒子被提前截断。
+  2. **双主题 `flight-trail.plist` 粒子放大**：保持 `maxParticlesT3`（12/14）不变，放大 `vfx-classic` / `vfx-sakura` 的 `maxParticles`（14/16）、`emissionRate`（85）、`startParticleSize`（18/22）、`particleLifespan`（0.38/0.50s）、`speed`（36/44）与 `sourcePositionVariance`（14/18）。
+  3. **丝带加宽提亮与滞留延长**：`spawnRibbonArc` 峰值透明钳制由 `0.72` 提至 `0.86`；`flight-start` 丝带 `bw0` 扩至 `min(32, max(22, cell * 0.62)) * batch.ribbonWidthMul`、`peakAlphaMul = min(0.86, 0.80 * mp.alphaMul)`、`segDurRatio = 0.80`、`delaySpanRatio = 0.30`。
+  4. **起飞闪光强化 + 随弧彗星头光核**：起飞闪光升级至 `120ms` / `cell * 1.45 * mp.flashScale` / `0.50 → 1.35`；在 `batch.emitLaunchFlash || batch.emitTrailParticles` 时复用 `_flightPool` 新增随弧 `softGlow` 彗星头光核（`cell * 1.25 * mp.flashScale`、`0.85 → 1.15`），并在 `QuadSlot` / `_tickQuadArray` 引入 `upArcOnly` 标志确保纯向上贝塞尔轨迹与 `drawFlights`/丝带/粒子完全重合且不影响其他弯弧特效。
+- **硬白名单（4 档）**：`vfx-pool-runner.ts`（严守 ≤ 320L）、双主题 `flight-trail.plist`、`vfx-flight-start-polish.test.ts`（同步更新 `.plist` 断言与补强新行为回归）。零新增 `.ts`、零 `.meta` 手改、零 `vfx-events.ts` 改动、严守 K-045/K-243 脏树隔离。
+
+
+## WXG-T-1467
+
+- **状态**：✅ 完成（2026-12-29 · `beads-vfx-v11-core-remake` · 跨域编排子包 Wave 1 / 共 3 波 · 盲审 PASS 零 P0/P1 + 真机双视频验证通过）
+- **Base Commit**：`5ec4d732fa5d6cb292a774f1bbb8116a5fb66f0b`（已单独提交 `vfx-design-principles.md` v1.1）
+- **权威准则**：`games/beads/design/art/specs/vfx-design-principles.md`（v1.1，已入仓）
+- **规划包**：`production/specs/beads-vfx-v11-core-remake/{spec,tasks,checklist}.md`
+- **重做三波路线图**：
+  - **Wave 1（本单 `WXG-T-1467`）**：核心轨迹、色域钳位、8 珠面 4 光学材质族、时间/空间解耦丝带、分层余韵（Quad 轻尘 + `trail=2`）、20 颗满批零抢占与 `impact` 节奏收紧；
+  - **Wave 2（后续领号）**：相机缩放/拖拽 `60–80ms` 快淡出、弹窗/暂停/屏外生命周期同步与 2D `combo` Lv3+ 去重；
+  - **Wave 3（后续领号）**：双主题 8 格合图（`≥4px` 安全边 + 预乘硬剪影）、1D LUT 与 `.plist` 重制及 `VfxLab` 3×3×3 验收矩阵。
+- **本单核心契约**：
+  1. `draw-combo-vfx.ts` 将 `BOARD_TO_BOARD` 的 `arcSign = -1` 改为 `+1`（真正 Y-up 上拱），同步更新 `flight-fx.test.ts` 断言；
+  2. `vfx-events.ts`（严守 `≤ 500L`）新增 `normalizeVfxBeadColorHex`（黑豆 `L<0.25` 提亮至 `≥0.35` / 白豆 `L>0.85` 压边至 `≤0.78`）、8 珠面 4 光学族 `resolveFlightMaterialProfile`、`flightRibbonWakeDelayMs`（`outQuad`）、`flightRibbonSpatialScale`、`flightRibbonAgeScale`、`flightRibbonAgeAlpha` 及带 `dustCount` + `isBoardToBoard` 的 20 颗零抢占 `resolveFlightBatchPlan`（`∑segs ≤ 40`、`∑trail ≤ 2`）；
+  3. `vfx-theme-manifest.ts` 将 `VFX_PARTICLE_POOL_CAPS.trail` 收回 `2`、`flight-trail.maxParticlesT3` 收回 `12/14`；
+  4. `vfx-pool-runner.ts`（严守 `≤ 320L`）落地时间维彗星渐细、主尾 `≤ 260ms` 快收、Quad 空气余韵微尘（`α ≤ 0.22`, `320–390ms`）、随弧粒子宽限 `+240ms`、`impact` 收紧（环 `190ms` / 屑 `≤ 240ms`）与 `color-wave` 亮度钳位。
+- **硬红线**：零新增 `src/`/`scripts/` `.ts` 文件，零手工改 `.meta`/`.plist`/`.effect`/PNG，严守 K-045/K-243 脏树隔离。
+
+
+## WXG-T-1468
+
+- **状态**：✅ 完成（2026-12-29 · `beads-vfx-v11-visual-polish` · 轻量单域 · 二次盲审 PASS 零缺陷 + 真机录屏复核通过）
+- **Base Commit**：`5ec4d732fa5d6cb292a774f1bbb8116a5fb66f0b`（在 `WXG-T-1467` 盲审 PASS 工作树上增量施工）
+- **规划包**：`production/specs/beads-vfx-v11-visual-polish/{spec,tasks,checklist}.md`
+- **4 项真机录屏拔高内容**：
+  1. **双主题 `ribbonBrush` 有效厚度重制 + 4px 安全边**：新增确定性脚本 `tools/scripts/patch-vfx-classic-ribbon.py` 原地重绘 `atlas_classic_512x256.png` 仅 `ribbonBrush` 格（其余 7 格像素不动），同步升级 `gen-vfx-sakura-atlas8.py` 至 4px 留白与厚实笔触（有效厚度 50%–62%），`vfx-pool-runner.ts` `bw0` 回调至 `24–34px` 精致比例；
+  2. **Classic 飞豆粒子切 `sparkle` 四角星芒**：`vfx-classic/theme-manifest.json` 与 `DEFAULT_CLASSIC_MANIFEST` 将 `flight-trail.slot8` 由 `'secondarySprite'`（木刨花卷钩）改为 `'sparkle'`，Quad 微尘按 manifest 数据驱动，Sakura 保持樱瓣不变；
+  3. **消除连击环压糊木牌文字**：`combo` GPU 环收敛为 `Math.round(cell * 3.1)` / `260ms` / `peakAlpha = 0.62`，保证 `×19 / +3420` 牌面数字清晰可读；
+  4. **柔化落座 `softGlow` + 修复首帧 alpha（清盲审 P2）**：`impact` 首帧 `softGlow` 收至 `cell * 1.12` / `75ms` / `peakAlpha = 0.54`，`_activateQuad` 首帧即乘 `peakAlpha`、`clearActiveSlots` 复位 `peakAlpha` 与 `upArcOnly`。
+- **硬红线**：零新增 `src/`/`scripts/` `.ts` 与 `.meta`，`vfx-pool-runner.ts ≤ 320L`，双分包守住 `52KB / 50KB` 预算，严守 K-045/K-243。
+
+
+## WXG-T-1469
+
+- **状态**：✅ 完成（2026-12-29 · 轻量单域 2D UI 修复 · 留 `[R]` 真机复核）
+- **背景与现象**：`WXG-T-1468` 二次真机录屏（`SVID_20261229_113452_1.mp4` 05.125–05.375s）在最左列触发 `一气呵成 ×39` 时，木牌左缘贴屏并裁掉半个“一”字。根因：`draw-combo-vfx.ts` 沿用 `WXG-T-1286` 无牌面时期的 `COMBO_TOAST_X_MARGIN = 90`，小于 `WXG-T-1428` 实装的四档木牌半宽（Lv1 `100` / Lv2 `118` / Lv3 `136` / Lv4 `158`，弹入峰值 `×1.22` 时最高达 `193px`）。
+- **核心改动（零新增业务 `.ts`、零 `.meta` 债）**：
+  1. `games/beads/src/view/play-page/combo/plaque-vfx.ts`（254L → 269L）：导出 `COMBO_TOAST_MAX_SCALE = 1.22`、`comboPlaqueHalfWidth(tier, sc)` 与 `comboToastXMargin(tier)`（`Math.ceil(comboPlaqueHalfWidth(tier, 1.22) + 12)`，按峰值缩放定常避免弹入过冲期水平抖动：Lv1=`134` / Lv2=`156` / Lv3=`178` / Lv4=`205`）；
+  2. `games/beads/src/view/play-page/draw-combo-vfx.ts`（572L）：移除 `COMBO_TOAST_X_MARGIN = 90`，改为按 `comboToastXMargin(tier)` 钳制 `tx ∈ [marginX, DESIGN_W - marginX]`，并复用 `COMBO_TOAST_MAX_SCALE`；
+  3. 通过 `pnpm run framework:sync` 同步 2 份 Cocos 镜像脚本（`plaque-vfx.ts`、`draw-combo-vfx.ts`）；
+  4. 测试：`games/beads/tests/combo-audio-sync.test.ts` 改为直引 `comboToastXMargin(2)` 取代旧硬编码 `TOAST_X_MARGIN = 90`；新增 `games/beads/tests/combo-toast-edge-clamp.test.ts`（170L），覆盖 12 列满宽盘左右极限列、Lv1–Lv4 程序化腿与位图腿（含 Lv4 皇冠）、弹入峰帧零水平抖动及中间列不误偏移。
+- **验证结果**：`framework:sync:check` / `check:es5spread` / `check:tasks` 全绿（退出码 0）；`check:arch` 本单 2 业务文件 0 违例；`typecheck` 本单全部改动文件 0 报错（唯一报错为既有脏文件 `table-mat-phase1-closeout.test.ts:36` TS6133）；3 套定向 Vitest（`combo-toast-edge-clamp` 4/4、`combo-audio-sync` 11/11、`flow-combo-score-and-tray-fix` 16/16）共 **31/31** 通过。工作树含既有并发未提交文件（`WXG-T-1465..1468` 等），按 K-045/K-243 隔离原则未做整树提交。

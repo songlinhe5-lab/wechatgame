@@ -56,6 +56,7 @@ import {
 import { MATERIAL_PLACE_RATE_MAX } from '../src/config/bead-material-feedback.js';
 import { BEADS_AUDIO_VOICES } from '../src/config/audio-voices.js';
 import { comboToastText } from '../src/systems/combo-vfx.js';
+import { comboToastXMargin } from '../src/view/play-page/combo/plaque-vfx.js';
 import { neighborRippleScale } from '../src/view/scene-vfx.js';
 import { setBeadTintRuntime, type BeadTintRuntime } from '../src/view/bead-render.js';
 import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
@@ -67,8 +68,6 @@ import { createSnapshot, type BeadsSnapshot } from '../src/game/state.js';
 const FRAME = 1 / 60;
 /** G7 轻压谷帧进度（`[WXG-T-1428]` 40/180，denied-press 判例同值）。 */
 const TROUGH_P = DENIED_PRESS_TROUGH_MS / DENIED_PRESS_MS;
-/** 飘字横向钳制边距（play-page 模块常量镜像，spec §3.4：x ∈ [90, DESIGN_W − 90]）。 */
-const TOAST_X_MARGIN = 90;
 
 /** 6×5 可填盘（place-combo 判例同款，够放 10 连 + 直填 + 取回各腿）。 */
 function mk(saveKey: string) {
@@ -650,9 +649,10 @@ describe('S5 三档渲染命令数、D6 负臂文案、飘字钳制、reduceMoti
     const ay = base.gridTop - base.gridCell / 2 - base.gridPitch * 0;
     const expectedY = Math.min(yHi, Math.max(yLo, ay + COMBO_TOAST_OFFSET_Y + COMBO_TOAST_FLOAT_Y * 0.9));
     const ax = base.gridLeft + base.gridCell / 2 + base.gridPitch * 0;
-    const expectedX = Math.min(DESIGN_W - TOAST_X_MARGIN, Math.max(TOAST_X_MARGIN, ax));
+    const marginX = comboToastXMargin(2);
+    const expectedX = Math.min(DESIGN_W - marginX, Math.max(marginX, ax));
     for (const t of texts) {
-      expect(t.x, 'x 钳制 [90, DESIGN_W−90]').toBeCloseTo(expectedX, 6);
+      expect(t.x, 'x 按档位牌面半宽+安全留白钳制 [marginX, DESIGN_W−marginX]').toBeCloseTo(expectedX, 6);
       expect(t.y).toBeGreaterThanOrEqual(yLo - 1.01); // 影命令 ty−1
       expect(t.y).toBeLessThanOrEqual(yHi + 0.01);
       expect(t.text).not.toContain('分');

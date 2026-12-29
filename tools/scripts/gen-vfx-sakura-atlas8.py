@@ -61,10 +61,10 @@ def finalize_cell(r: np.ndarray, g: np.ndarray, b: np.ndarray, a: np.ndarray) ->
     out[:, :, 1] = np.round(np.clip(g, 0.0, 1.0) * 255.0).astype(np.uint8)
     out[:, :, 2] = np.round(np.clip(b, 0.0, 1.0) * 255.0).astype(np.uint8)
     out[:, :, 3] = np.round(a_c * 255.0).astype(np.uint8)
-    out[:2, :, 3] = 0
-    out[-2:, :, 3] = 0
-    out[:, :2, 3] = 0
-    out[:, -2:, 3] = 0
+    out[:4, :, 3] = 0
+    out[-4:, :, 3] = 0
+    out[:, :4, 3] = 0
+    out[:, -4:, 3] = 0
     out[out[:, :, 3] < 4, 3] = 0
     return bleed_rgb(out, passes=3)
 
@@ -130,10 +130,10 @@ def build_slots() -> list[tuple[str, int, int, np.ndarray]]:
         puff * 0.90,
     )
 
-    # 5. ribbonBrush: 水平渐变樱粉金丝带笔触（供 24 槽贝塞尔丝带池拉伸）
-    rib_x = 1.0 - smoothstep(0.72, 0.96, np.abs(u))
-    rib_y = np.exp(-(v * v) * 14.0)
-    rib_core = np.exp(-(v * v) * 42.0)
+    # 5. ribbonBrush: 水平渐变樱粉金丝带笔触（厚实 50%–62%，消除细线与中轴硬折痕）
+    rib_x = 1.0 - smoothstep(0.72, 0.94, np.abs(u))
+    rib_y = np.exp(-(v * v) * 4.5)
+    rib_core = np.exp(-(v * v) * 14.0)
     rib_a = np.clip(rib_x * rib_y, 0.0, 1.0)
     ribbon_brush = finalize_cell(
         np.full_like(rib_a, 1.0),
@@ -193,7 +193,7 @@ def main() -> None:
         print(f"  [{name:15s}] @ ({x:3d},{y:3d}) warm-paper deltaE={de:5.1f}")
 
     img = Image.fromarray(atlas, mode="RGBA")
-    q = img.quantize(colors=128, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
+    q = img.quantize(colors=160, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     q.save(out_path, format="PNG", optimize=True)
     print(f"Generated {out_path}: {out_path.stat().st_size} B")

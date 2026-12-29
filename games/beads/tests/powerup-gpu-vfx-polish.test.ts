@@ -174,9 +174,10 @@ describe('Scenario 2: GPU 退让门保留 2D drawSwapArcs 因果弧线', () => {
 describe('Scenario 3: 材质 tintColor 纯白零偏色', () => {
   it('vfx-theme-loader.ts 将 matDissolve/matLite/matRimFlow 染色统一置 Color.WHITE', () => {
     const loaderSrc = readText('games/beads/cocos/assets/scripts/vfx/vfx-theme-loader.ts');
-    expect(loaderSrc).toContain("assets.matDissolve.setProperty('tintColor', Color.WHITE)");
-    expect(loaderSrc).toContain("assets.matLite.setProperty('tintColor', Color.WHITE)");
-    expect(loaderSrc).toContain("assets.matRimFlow.setProperty('tintColor', Color.WHITE)");
+    expect(loaderSrc).toContain("mat.setProperty('tintColor', Color.WHITE)");
+    expect(loaderSrc).toContain("assets.matDissolve = mk('dissolve'");
+    expect(loaderSrc).toContain("assets.matLite = mk('lite'");
+    expect(loaderSrc).toContain("assets.matRimFlow = mk('rim'");
     expect(loaderSrc).toContain("assets.matRimFlow.setProperty('secondaryColor', Color.WHITE)");
     expect(loaderSrc).not.toContain('hexToColor(rp.tintHex)');
     expect(loaderSrc).not.toContain('hexToColor(rim.tintHex)');
@@ -186,7 +187,7 @@ describe('Scenario 3: 材质 tintColor 纯白零偏色', () => {
 describe('Scenario 4: BeadsBootstrap 主题 / reduceMotion / T0 与 setDesignSize 联动', () => {
   it('BeadsBootstrap 增量同步状态并加 tier > 0 守卫；vfx-director 暴露 setDesignSize 与 spawnParticlePreset', () => {
     const bootSrc = readText('games/beads/cocos/assets/scripts/BeadsBootstrap.ts');
-    expect(bootSrc).toContain('this._vfxDirector?.isReady === true && this._vfxDirector.getHudStats().tier > 0');
+    expect(bootSrc).toContain('this._vfxDirector?.isReady === true && this._vfxDirector.tier > 0');
     expect(bootSrc).toContain('resolveActiveVfxThemeId(snap.vfxThemeId)');
     expect(bootSrc).toContain('d.switchTheme(nextTheme)');
     expect(bootSrc).toContain('d.setReduceMotion(snap.reduceMotion)');
@@ -207,7 +208,7 @@ describe('Scenario 5: M2 粒型爆发、沙漏延迟起爆与壳层红线', () =
     }
     expect(fxSrc).toContain('rw, rh');
     expect(fxSrc).toContain('240, 0');
-    expect(fxSrc).toContain('-96');
+    expect(fxSrc).toContain('-110');
 
     const runnerSrc = readText('games/beads/cocos/assets/scripts/vfx/vfx-pool-runner.ts');
     expect(runnerSrc).toContain('slot.delayMs');

@@ -90,9 +90,20 @@ export interface VfxRimProfile {
   readonly bandWidth: number;
 }
 
+export interface VfxThemePalette {
+  readonly primaryHex: string;
+  readonly accentHex: string;
+  readonly secondaryHex: string;
+  readonly flashHex: string;
+  readonly steamA: string;
+  readonly steamB: string;
+  readonly rimWarmHex: string;
+}
+
 export interface VfxParticlePresetSpec {
   readonly plistPath: string;
   readonly quadrant: VfxAtlasQuadrant;
+  readonly slot8?: VfxAtlas8Slot;
   readonly maxParticlesT3: number;
 }
 
@@ -107,8 +118,29 @@ export interface VfxThemeManifest {
   readonly finaleTemplate: VfxFinaleTemplate;
   readonly ringProfile: VfxRingProfile;
   readonly rimProfile: VfxRimProfile;
+  readonly palette?: VfxThemePalette;
   readonly presets: Readonly<Record<VfxParticlePresetKey, VfxParticlePresetSpec>>;
 }
+
+const DEFAULT_CLASSIC_PALETTE: VfxThemePalette = Object.freeze({
+  primaryHex: '#E5A62E',
+  accentHex: '#F0B642',
+  secondaryHex: '#BD7D40',
+  flashHex: '#FFF7E6',
+  steamA: '#DFC8A6',
+  steamB: '#F2E5CE',
+  rimWarmHex: '#C87628',
+});
+
+const DEFAULT_SAKURA_PALETTE: VfxThemePalette = Object.freeze({
+  primaryHex: '#FF9EB8',
+  accentHex: '#FFB7CE',
+  secondaryHex: '#E87A9E',
+  flashHex: '#FFF5F8',
+  steamA: '#F5DCE6',
+  steamB: '#FFF0F5',
+  rimWarmHex: '#E86E95',
+});
 
 export const DEFAULT_CLASSIC_MANIFEST: VfxThemeManifest = Object.freeze({
   schemaVersion: 1,
@@ -131,13 +163,14 @@ export const DEFAULT_CLASSIC_MANIFEST: VfxThemeManifest = Object.freeze({
     flowSpeed: 0.36,
     bandWidth: 0.06,
   }),
+  palette: DEFAULT_CLASSIC_PALETTE,
   presets: Object.freeze({
-    impact: Object.freeze({ plistPath: 'particles/impact', quadrant: 'primarySprite', maxParticlesT3: 18 }),
-    'flight-trail': Object.freeze({ plistPath: 'particles/flight-trail', quadrant: 'sparkle', maxParticlesT3: 12 }),
-    'combo-burst': Object.freeze({ plistPath: 'particles/combo-burst', quadrant: 'sparkle', maxParticlesT3: 28 }),
-    'color-wave': Object.freeze({ plistPath: 'particles/color-wave', quadrant: 'softGlow', maxParticlesT3: 24 }),
-    'iron-steam': Object.freeze({ plistPath: 'particles/iron-steam', quadrant: 'secondarySprite', maxParticlesT3: 32 }),
-    'victory-finale': Object.freeze({ plistPath: 'particles/victory-finale', quadrant: 'primarySprite', maxParticlesT3: 64 }),
+    impact: Object.freeze({ plistPath: 'particles/impact', quadrant: 'primarySprite', slot8: 'primarySprite', maxParticlesT3: 18 }),
+    'flight-trail': Object.freeze({ plistPath: 'particles/flight-trail', quadrant: 'sparkle', slot8: 'sparkle', maxParticlesT3: 12 }),
+    'combo-burst': Object.freeze({ plistPath: 'particles/combo-burst', quadrant: 'sparkle', slot8: 'sparkle', maxParticlesT3: 28 }),
+    'color-wave': Object.freeze({ plistPath: 'particles/color-wave', quadrant: 'softGlow', slot8: 'sparkle', maxParticlesT3: 24 }),
+    'iron-steam': Object.freeze({ plistPath: 'particles/iron-steam', quadrant: 'secondarySprite', slot8: 'steamPuff', maxParticlesT3: 32 }),
+    'victory-finale': Object.freeze({ plistPath: 'particles/victory-finale', quadrant: 'primarySprite', slot8: 'foilRibbon', maxParticlesT3: 64 }),
   }),
 });
 
@@ -161,13 +194,14 @@ export const DEFAULT_SAKURA_MANIFEST: VfxThemeManifest = Object.freeze({
     flowSpeed: 0.28,
     bandWidth: 0.065,
   }),
+  palette: DEFAULT_SAKURA_PALETTE,
   presets: Object.freeze({
-    impact: Object.freeze({ plistPath: 'particles/impact', quadrant: 'primarySprite', maxParticlesT3: 22 }),
-    'flight-trail': Object.freeze({ plistPath: 'particles/flight-trail', quadrant: 'secondarySprite', maxParticlesT3: 14 }),
-    'combo-burst': Object.freeze({ plistPath: 'particles/combo-burst', quadrant: 'primarySprite', maxParticlesT3: 32 }),
-    'color-wave': Object.freeze({ plistPath: 'particles/color-wave', quadrant: 'softGlow', maxParticlesT3: 28 }),
-    'iron-steam': Object.freeze({ plistPath: 'particles/iron-steam', quadrant: 'sparkle', maxParticlesT3: 32 }),
-    'victory-finale': Object.freeze({ plistPath: 'particles/victory-finale', quadrant: 'secondarySprite', maxParticlesT3: 72 }),
+    impact: Object.freeze({ plistPath: 'particles/impact', quadrant: 'primarySprite', slot8: 'primarySprite', maxParticlesT3: 22 }),
+    'flight-trail': Object.freeze({ plistPath: 'particles/flight-trail', quadrant: 'secondarySprite', slot8: 'secondarySprite', maxParticlesT3: 14 }),
+    'combo-burst': Object.freeze({ plistPath: 'particles/combo-burst', quadrant: 'primarySprite', slot8: 'sparkle', maxParticlesT3: 32 }),
+    'color-wave': Object.freeze({ plistPath: 'particles/color-wave', quadrant: 'softGlow', slot8: 'sparkle', maxParticlesT3: 28 }),
+    'iron-steam': Object.freeze({ plistPath: 'particles/iron-steam', quadrant: 'sparkle', slot8: 'steamPuff', maxParticlesT3: 32 }),
+    'victory-finale': Object.freeze({ plistPath: 'particles/victory-finale', quadrant: 'secondarySprite', slot8: 'secondarySprite', maxParticlesT3: 72 }),
   }),
 });
 
@@ -175,8 +209,15 @@ const VALID_THEME_IDS: ReadonlySet<string> = new Set<VfxThemeId>(['classic', 'wi
 const VALID_QUADRANTS: ReadonlySet<string> = new Set<VfxAtlasQuadrant>([
   'softGlow', 'primarySprite', 'secondarySprite', 'sparkle',
 ]);
+const VALID_ATLAS_8_SLOTS: ReadonlySet<string> = new Set<VfxAtlas8Slot>([
+  'softGlow', 'primarySprite', 'secondarySprite', 'sparkle',
+  'steamPuff', 'ribbonBrush', 'frostCrystal', 'foilRibbon',
+]);
 const VALID_FINALE_TEMPLATES: ReadonlySet<string> = new Set<VfxFinaleTemplate>([
   'burst-confetti', 'ambient-rain', 'radial-bloom',
+]);
+const PALETTE_KEYS: readonly (keyof VfxThemePalette)[] = Object.freeze([
+  'primaryHex', 'accentHex', 'secondaryHex', 'flashHex', 'steamA', 'steamB', 'rimWarmHex',
 ]);
 const HEX_COLOR_RE = /^#[0-9A-Fa-f]{6}$/;
 
@@ -191,6 +232,12 @@ export function resolveActiveVfxThemeId(rawId: string | null | undefined): VfxTh
 
 export function getDefaultVfxThemeManifest(themeId: VfxThemeId): VfxThemeManifest {
   return themeId === 'window-sakura' ? DEFAULT_SAKURA_MANIFEST : DEFAULT_CLASSIC_MANIFEST;
+}
+
+/** 读取主题语义色板；若 manifest 省略 `palette`，按主题 ID 回退至内置默认色板。 */
+export function resolveVfxThemePalette(manifest: VfxThemeManifest): VfxThemePalette {
+  if (manifest.palette) return manifest.palette;
+  return manifest.themeId === 'window-sakura' ? DEFAULT_SAKURA_PALETTE : DEFAULT_CLASSIC_PALETTE;
 }
 
 /** 校验 `theme-manifest.json` 原始对象是否符合固定框架 v1 契约。 */
@@ -211,6 +258,12 @@ export function validateVfxThemeManifest(
   }
   if (typeof obj.atlasPath !== 'string' || obj.atlasPath.trim().length === 0) {
     errors.push('atlasPath must be a non-empty string');
+  }
+  for (const optPath of ['atlas8Path', 'catPawPath', 'lutRampPath'] as const) {
+    const val = obj[optPath];
+    if (val !== undefined && (typeof val !== 'string' || val.trim().length === 0)) {
+      errors.push(`${optPath} must be a non-empty string when provided`);
+    }
   }
   if (typeof obj.finaleTemplate !== 'string' || !VALID_FINALE_TEMPLATES.has(obj.finaleTemplate)) {
     errors.push('finaleTemplate must be burst-confetti, ambient-rain, or radial-bloom');
@@ -236,6 +289,20 @@ export function validateVfxThemeManifest(
     if (!isFiniteRange(rim.bandWidth, 0.01, 0.3)) errors.push('rimProfile.bandWidth out of [0.01, 0.3]');
   }
 
+  if (obj.palette !== undefined) {
+    const pal = obj.palette as Record<string, unknown> | null;
+    if (!pal || typeof pal !== 'object') {
+      errors.push('palette must be an object when provided');
+    } else {
+      for (let i = 0; i < PALETTE_KEYS.length; i++) {
+        const pk = PALETTE_KEYS[i];
+        if (typeof pal[pk] !== 'string' || !HEX_COLOR_RE.test(pal[pk] as string)) {
+          errors.push(`palette.${pk} invalid`);
+        }
+      }
+    }
+  }
+
   const presets = obj.presets as Record<string, unknown> | undefined;
   if (!presets || typeof presets !== 'object') {
     errors.push('presets is required');
@@ -252,6 +319,9 @@ export function validateVfxThemeManifest(
       }
       if (typeof spec.quadrant !== 'string' || !VALID_QUADRANTS.has(spec.quadrant)) {
         errors.push(`presets.${key}.quadrant invalid`);
+      }
+      if (spec.slot8 !== undefined && (typeof spec.slot8 !== 'string' || !VALID_ATLAS_8_SLOTS.has(spec.slot8))) {
+        errors.push(`presets.${key}.slot8 invalid`);
       }
       if (!isFiniteRange(spec.maxParticlesT3, 1, 160)) {
         errors.push(`presets.${key}.maxParticlesT3 out of [1, 160]`);

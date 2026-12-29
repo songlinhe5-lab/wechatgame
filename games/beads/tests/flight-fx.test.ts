@@ -442,10 +442,9 @@ describe('TODO-FLOW-04 · 首帧隐藏、落座与屏外退化', () => {
     const expectedArc = Math.max(18, Math.min(FLIGHT_ARC_MAX_PX, Math.hypot(to.x - from.x, to.y - from.y) * 0.18));
     const eased = 1 - (1 - 0.5) * (1 - 0.5);
     expect(blit.x + blit.w / 2).toBeCloseTo(from.x + (to.x - from.x) * eased, 6);
-    // [BUGFIX 2026-12-04] 盘→盘弧线**上凸**（`−arc`）：row 0 = 珠面最下行，下凸会把珠子
-    // 压进底槽面板上方（`flights` 在 `BlitLayerUI` 顶层 ⇒ 视觉「珠子骑在底槽上面」）。
+    // [v1.1] Y-up 坐标系 +Y 为真正向上拱，与 TRAY_TO_BOARD 及 GPU upArcOnly 同源；
     // 弧高跟主轴 eased 同步收口（避免末段错位），上限由 `FLIGHT_ARC_MAX_PX` 统一收拢。
-    expect(blit.y + blit.h / 2).toBeCloseTo(from.y + (to.y - from.y) * eased - Math.sin(Math.PI * eased) * expectedArc, 6);
+    expect(blit.y + blit.h / 2).toBeCloseTo(from.y + (to.y - from.y) * eased + Math.sin(Math.PI * eased) * expectedArc, 6);
   });
 
   it('I4：取走其他珠导致托盘压缩时，在途盘→托目标随身份重映射', () => {

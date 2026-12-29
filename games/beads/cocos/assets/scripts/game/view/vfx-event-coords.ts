@@ -6,8 +6,12 @@
  * `powerup-sweep` 留空透传（由道具坐标锚定链独立处理，零冲突）。
  */
 import type { VfxEmitEvent } from '../config/vfx-events';
+import { TRAY_COLS, trayPreviewFits } from '../config/tuning/board-tray';
 import { DESIGN_W } from '../config/tuning/layout';
+import { LEVELS_DATA } from '../config/data-facade';
 import type { BeadsSnapshot } from '../game/state';
+import { BEAD_HIGHLIGHT_HEX, beadColorOf, beadInksFor, DEMO_BEAD_INKS } from './palette';
+import { flightTrayLayoutFor } from './play-page/shared';
 
 function cellCenterX(snap: Readonly<BeadsSnapshot>, col: number): number {
   return snap.gridLeft + snap.gridCell * 0.5 + snap.gridPitch * col;
@@ -48,11 +52,18 @@ export function resolveGameplayVfxDesignCoords(
       srcX = cellCenterX(snap, ev.rectX);
       srcY = cellCenterYDown(snap, ev.rectY, designH);
     } else if (ev.stage === 1 && ev.rectX >= 0) {
-      const slot = ev.rectX;
-      const slotCount = Math.max(1, snap.traySlots?.length || 6);
-      const colIdx = slot % Math.min(6, slotCount);
-      srcX = 110 + colIdx * 106;
-      srcY = designH * 0.78;
+      const unlockedRows = Math.max(1, Math.ceil((snap.traySlots?.length || TRAY_COLS) / TRAY_COLS));
+      const rows = unlockedRows + (snap.trayCanExpand && trayPreviewFits(unlockedRows) ? 1 : 0);
+      const lay = flightTrayLayoutFor(rows);
+      const safeSlot = Math.max(0, Math.floor(ev.rectX));
+      const slotRow = Math.min(Math.max(0, rows - 1), Math.floor(safeSlot / TRAY_COLS));
+      srcX = lay.slotCenterX(safeSlot % TRAY_COLS);
+      srcY = designH - lay.slotCenterY(slotRow);
+    }
+    if (ev.colorIdx > 0 && (!ev.colorHex || ev.colorHex.toUpperCase() === BEAD_HIGHLIGHT_HEX)) {
+      const level = LEVELS_DATA.levels[snap.levelIndex];
+      const inks = level ? beadInksFor(level) : DEMO_BEAD_INKS;
+      ev.colorHex = beadColorOf(inks, ev.colorIdx);
     }
     ev.x = srcX;
     ev.y = srcY;

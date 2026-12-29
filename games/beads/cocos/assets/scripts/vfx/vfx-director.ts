@@ -22,8 +22,8 @@ import { VfxThemeLoader } from './vfx-theme-loader';
 
 export { mapDesignToVfxLocal };
 
-const { ccclass } = _decorator;
-type AnyObj = Record<string, any>;
+const { ccclass } = _decorator; type AnyObj = Record<string, any>;
+const VFX_STREAK_STORAGE_KEY = 'beads_vfx_downgrade_streak_v1';
 
 export interface VfxDirectorHudStats {
   fps: number; p90Ms: number; drawCalls: number; activeParticles: number;
@@ -61,6 +61,12 @@ function readDeviceProbe(): DeviceCapabilityProbe {
   }
   return { benchmarkLevel, platform, model, pixelRatio, screenWidth, screenHeight, webgl2, maxTextureSize };
 }
+function readDowngradeStreak(): number {
+  try { const g = globalThis as AnyObj; const raw = typeof g['wx']?.getStorageSync === 'function' ? g['wx'].getStorageSync(VFX_STREAK_STORAGE_KEY) : g['localStorage']?.getItem(VFX_STREAK_STORAGE_KEY); const n = Number(raw); return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0; } catch { return 0; }
+}
+function saveDowngradeStreak(streak: number): void {
+  try { const g = globalThis as AnyObj; const v = String(Math.max(0, Math.floor(streak))); if (typeof g['wx']?.setStorageSync === 'function') g['wx'].setStorageSync(VFX_STREAK_STORAGE_KEY, v); else g['localStorage']?.setItem(VFX_STREAK_STORAGE_KEY, v); } catch { /* noop */ }
+}
 
 @ccclass('BeadsVfxDirector')
 export class BeadsVfxDirector extends Component {
@@ -78,6 +84,7 @@ export class BeadsVfxDirector extends Component {
   private readonly _randBound: () => number = () => this._nextRand();
 
   get isReady(): boolean { return this._prewarmed; }
+  get tier(): VfxQualityTier { return this._ensureGovernor().getMetrics(this._nowMs).tier; }
   get legacyAdditiveMode(): boolean { return this._loader.legacyAdditiveMode; }
   get catPawEasterEggEnabled(): boolean { return this._runner.catPawEasterEggEnabled; }
   get beadStyle(): string { return this._runner.beadStyle; }
@@ -106,6 +113,8 @@ export class BeadsVfxDirector extends Component {
       wxApi.offMemoryWarning(this._memWarnBound);
     }
     this._memWarnBound = null;
+    this._runner.clearActiveSlots();
+    this._loader.dispose();
   }
 
   prewarmTheme(themeId: VfxThemeId = this._themeId): Promise<void> {
@@ -113,29 +122,29 @@ export class BeadsVfxDirector extends Component {
     this._themeId = resolveActiveVfxThemeId(themeId);
     this._ensureLayersAndPools();
     return new Promise<void>((resolve) => {
-      this._loader.loadTheme(this._themeId, () => {
-        this._loader.mountPrewarm(this._overlayLayer, (root) => {
-          this.scheduleOnce(() => { if (root && root.isValid) root.active = false; }, 0);
-        });
-        this._prewarmMs = Math.max(0, Date.now() - startMs);
-        this._prewarmed = true;
+      this._loader.loadTheme(this._themeId, (_assets, cancelled) => {
+        if (!cancelled) {
+          this._loader.mountPrewarm(this._overlayLayer, (root) => {
+            this.scheduleOnce(() => { if (root && root.isValid) root.active = false; }, 0);
+          });
+          this._prewarmMs = Math.max(0, Date.now() - startMs);
+          this._prewarmed = true;
+        }
         resolve();
-      });
+      }, () => this._runner.clearActiveSlots());
     });
   }
 
   switchTheme(themeId: VfxThemeId): Promise<void> { return this.prewarmTheme(themeId); }
   setTierOverride(tier: VfxQualityTier | null): void { this._ensureGovernor().setTierOverride(tier); }
   setTimeScale(scale: number): void { this._timeScale = Math.max(0.05, Math.min(2.0, scale)); }
-  setDesignSize(w: number, h: number): void {
-    if (w > 0 && w !== this._designW) this._designW = w;
-    if (h > 0 && h !== this._designH) this._designH = h;
-  }
+  setDesignSize(w: number, h: number): void { if (w > 0 && w !== this._designW) this._designW = w; if (h > 0 && h !== this._designH) this._designH = h; }
   setPaused(paused: boolean): void { this._paused = paused; }
   setReduceMotion(enabled: boolean): void { this._reduceMotion = enabled; this._ensureGovernor().setReduceMotion(enabled); }
   setLegacyAdditiveMode(enabled: boolean): void { this._loader.setLegacyAdditiveMode(enabled); }
   setCatPawEasterEggEnabled(enabled: boolean): void { this._runner.setCatPawEasterEggEnabled(enabled); }
   setBeadStyle(style: string): void { this._runner.setBeadStyle(style); }
+  resetForNewLevel(): void { const g = this._ensureGovernor(); g.resetForNewLevel(); saveDowngradeStreak(g.getMetrics(this._nowMs).historicalDowngradeStreak); this._runner.clearActiveSlots(); }
   stepOnce(dtMs = 16.67): void { this._runner.tick(dtMs * this._timeScale, this._loader); }
 
   emit(ev: VfxEmitEvent, beadStyle?: string): boolean {
@@ -143,6 +152,7 @@ export class BeadsVfxDirector extends Component {
     const requested = this._requestedParticleCount(ev);
     const frameDtMs = this._fpsSmoothed > 0 ? 1000 / this._fpsSmoothed : 16.67;
     const gov = this._ensureGovernor();
+    const rimMuted = gov.isRimFlowMuted(this._nowMs);
     const decision = gov.decideEmit(ev.kind, this._nowMs, frameDtMs, this._runner.activeParticles, requested);
     if (!decision.allowed) return false;
     if (ev.kind === 'powerup-sweep' && isVfxPowerupKind(ev.powerupKind)) {
@@ -151,6 +161,7 @@ export class BeadsVfxDirector extends Component {
     const quadOk = this._runner.spawnEventQuad(
       ev, this._designW, this._designH, requested,
       decision.emitScale, decision.useLiteRingShader, this._randBound, this._loader, this._reduceMotion,
+      decision.skipSecondaryRing, rimMuted,
     );
     const shortBurst = VFX_TIER_BUDGETS[gov.getMetrics(this._nowMs).tier].victoryBurstShort;
     const psOk = this._runner.spawnParticleBurst(
@@ -189,21 +200,12 @@ export class BeadsVfxDirector extends Component {
   }
 
   private _ensureGovernor(): VfxQualityGovernor {
-    if (!this._governor) this._governor = new VfxQualityGovernor(resolveStaticVfxTier(readDeviceProbe(), 'auto', false), false, 0);
+    if (!this._governor) { const streak = readDowngradeStreak(); const p = readDeviceProbe(); p.historicalDowngradeStreak = streak; this._governor = new VfxQualityGovernor(resolveStaticVfxTier(p, 'auto', false), false, streak); }
     return this._governor;
   }
-
   private _ensureLayersAndPools(): void {
-    if (!this._boardLayer) {
-      this._boardLayer = new Node('VfxLayer_Board');
-      this._boardLayer.layer = this.node.layer;
-      this.node.addChild(this._boardLayer);
-    }
-    if (!this._overlayLayer) {
-      this._overlayLayer = new Node('VfxLayer_Overlay');
-      this._overlayLayer.layer = this.node.layer;
-      this.node.addChild(this._overlayLayer);
-    }
+    if (!this._boardLayer) { this._boardLayer = new Node('VfxLayer_Board'); this._boardLayer.layer = this.node.layer; this.node.addChild(this._boardLayer); }
+    if (!this._overlayLayer) { this._overlayLayer = new Node('VfxLayer_Overlay'); this._overlayLayer.layer = this.node.layer; this.node.addChild(this._overlayLayer); }
     this._runner.ensurePools(this._boardLayer, this._overlayLayer, this._loader);
   }
 
@@ -215,6 +217,8 @@ export class BeadsVfxDirector extends Component {
         get reduceMotion() { return self._reduceMotion; },
         get designW() { return self._designW; },
         get designH() { return self._designH; },
+        get rimFlowMuted() { return self._ensureGovernor().isRimFlowMuted(self._nowMs); },
+        get allowRimFlow() { return VFX_TIER_BUDGETS[self.tier].allowRimFlow && !self._reduceMotion; },
         nextRand: () => self._nextRand(),
         markFullscreenOverdraw: () => self._ensureGovernor().markFullscreenOverdraw(self._nowMs),
         spawnSlot: (spec) => self._runner.spawnPowerupSlot(spec, self._designW, self._designH, self._loader),

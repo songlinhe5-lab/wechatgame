@@ -1,7 +1,7 @@
 /**
  * 《千面拼豆》GPU 光效主题加载器与 8 格/4 格合图切片器（Cocos 3.8.8 壳层）。
- * 加载 5 个预乘 Shader（含 vfx-glaze-sheen）与 RGB 三通道噪声，构建 7 套材质并支持实时 A/B 切换；
- * 优先加载 512×256 8 格合图与 64×64 猫爪微章，缺省无损回退 256×256 4 象限合图。
+ * 加载 5 个预乘 Shader（含 vfx-glaze-sheen）与 RGB 噪声，构建 7 套材质并支持实时 A/B 切换；
+ * 优先 512×256 8 格合图与 64×64 猫爪微章，缺省回退 256×256 4 象限；含防竞态版本号与旧主题显存回收。
  */
 import {
   assetManager, Color, EffectAsset, ImageAsset, JsonAsset, Material, Node,
@@ -19,15 +19,11 @@ export type VfxSlotMatKind = 'ring' | 'ringFrost' | 'rim' | 'rimFrost' | 'sheen'
 export type VfxSpriteSlotKey = VfxAtlas8Slot | 'catPaw' | 'white';
 
 export interface VfxThemeRuntimeAssets {
-  manifest: VfxThemeManifest;
-  quadrants: Record<VfxAtlasQuadrant, SpriteFrame>;
-  slots: Record<VfxAtlas8Slot, SpriteFrame>;
-  catPawFrame: SpriteFrame | null;
-  whiteFrame: SpriteFrame; ringFrame: SpriteFrame; rectFrame: SpriteFrame;
+  manifest: VfxThemeManifest; quadrants: Record<VfxAtlasQuadrant, SpriteFrame>; slots: Record<VfxAtlas8Slot, SpriteFrame>;
+  catPawFrame: SpriteFrame | null; whiteFrame: SpriteFrame; ringFrame: SpriteFrame; rectFrame: SpriteFrame;
   presets: Partial<Record<VfxParticlePresetKey, ParticleAsset>>;
   matDissolve: Material | null; matRingFrost: Material | null; matLite: Material | null;
-  matParticle: Material | null; matCatPaw: Material | null; matRimFlow: Material | null; matRimFrost: Material | null;
-  matGlazeSheen: Material | null;
+  matParticle: Material | null; matCatPaw: Material | null; matRimFlow: Material | null; matRimFrost: Material | null; matGlazeSheen: Material | null;
 }
 
 const COMMON_EFFECTS: readonly { key: 'dissolve' | 'lite' | 'particle' | 'rim' | 'sheen'; path: string }[] = [
@@ -41,45 +37,39 @@ function makeFrame(size: number, fillFn: (x: number, y: number, h: number) => nu
     const idx = (y * size + x) * 4;
     data[idx] = data[idx + 1] = data[idx + 2] = 255; data[idx + 3] = Math.round(fillFn(x, y, half) * 255);
   }
-  const tex = new Texture2D();
-  tex.reset({ width: size, height: size, format: Texture2D.PixelFormat.RGBA8888 });
-  tex.uploadData(data);
+  const tex = new Texture2D(); tex.reset({ width: size, height: size, format: Texture2D.PixelFormat.RGBA8888 }); tex.uploadData(data);
   const sf = new SpriteFrame(); sf.texture = tex; return sf;
 }
-
-function sliceAtlasQuadrants(tex: Texture2D, fallback: SpriteFrame): Record<VfxAtlasQuadrant, SpriteFrame> {
+function sliceAtlasQuadrants(tex: Texture2D, fallback: SpriteFrame, owned?: SpriteFrame[]): Record<VfxAtlasQuadrant, SpriteFrame> {
   const keys: readonly VfxAtlasQuadrant[] = ['softGlow', 'primarySprite', 'secondarySprite', 'sparkle'];
   const out = {} as Record<VfxAtlasQuadrant, SpriteFrame>;
   for (let i = 0; i < keys.length; i++) {
     const q = keys[i], r = VFX_ATLAS_QUADRANTS[q];
     if (tex.width >= r.x + r.w && tex.height >= r.y + r.h) {
       const sf = new SpriteFrame(); sf.texture = tex; sf.rect = new Rect(r.x, r.y, r.w, r.h); sf.originalSize = new Size(r.w, r.h);
-      out[q] = sf;
+      if (owned) owned.push(sf); out[q] = sf;
     } else { out[q] = fallback; }
   }
   return out;
 }
-
 function map4To8Slots(q: Record<VfxAtlasQuadrant, SpriteFrame>): Record<VfxAtlas8Slot, SpriteFrame> {
   return {
     softGlow: q.softGlow, primarySprite: q.primarySprite, secondarySprite: q.secondarySprite, sparkle: q.sparkle,
     steamPuff: q.secondarySprite, ribbonBrush: q.softGlow, frostCrystal: q.sparkle, foilRibbon: q.primarySprite,
   };
 }
-
-function sliceAtlas8Slots(tex: Texture2D, fallback: SpriteFrame): Record<VfxAtlas8Slot, SpriteFrame> {
+function sliceAtlas8Slots(tex: Texture2D, fallback: SpriteFrame, owned?: SpriteFrame[]): Record<VfxAtlas8Slot, SpriteFrame> {
   const keys: readonly VfxAtlas8Slot[] = ['softGlow', 'primarySprite', 'secondarySprite', 'sparkle', 'steamPuff', 'ribbonBrush', 'frostCrystal', 'foilRibbon'];
   const out = {} as Record<VfxAtlas8Slot, SpriteFrame>;
   for (let i = 0; i < keys.length; i++) {
     const k = keys[i], r = VFX_ATLAS_8_SLOTS[k];
     if (tex.width >= r.x + r.w && tex.height >= r.y + r.h) {
       const sf = new SpriteFrame(); sf.texture = tex; sf.rect = new Rect(r.x, r.y, r.w, r.h); sf.originalSize = new Size(r.w, r.h);
-      out[k] = sf;
+      if (owned) owned.push(sf); out[k] = sf;
     } else { out[k] = fallback; }
   }
   return out;
 }
-
 function isBundleRegistered(bundleName: string): boolean {
   if (assetManager.bundles.get(bundleName)) return true;
   const projectBundles = settings.querySettings('assets', 'projectBundles') as string[] | undefined;
@@ -87,38 +77,25 @@ function isBundleRegistered(bundleName: string): boolean {
 }
 
 export class VfxThemeLoader {
-  private _softDot: SpriteFrame | null = null;
-  private _whiteFrame: SpriteFrame | null = null;
-  private _ringFrame: SpriteFrame | null = null; private _rectFrame: SpriteFrame | null = null; private _noiseTex: Texture2D | null = null; private _lutTex: Texture2D | null = null;
-  private _effectsLoaded = false;
-  private _legacyAdditiveMode = false;
+  private _softDot: SpriteFrame | null = null; private _whiteFrame: SpriteFrame | null = null;
+  private _ringFrame: SpriteFrame | null = null; private _rectFrame: SpriteFrame | null = null;
+  private _noiseTex: Texture2D | null = null; private _lutTex: Texture2D | null = null;
+  private _effectsLoaded = false; private _legacyAdditiveMode = false; private _loadSeq = 0; private _loadedThemeId: VfxThemeId | null = null;
   private readonly _effects: Record<string, EffectAsset | null> = {};
-  private _prewarmRoot: Node | null = null;
-  private readonly _v4 = new Vec4();
-  private _assets: VfxThemeRuntimeAssets | null = null;
+  private _prewarmRoot: Node | null = null; private readonly _v4 = new Vec4(); private _assets: VfxThemeRuntimeAssets | null = null;
+  private _themeOwnedTextures: Texture2D[] = []; private _themeOwnedFrames: SpriteFrame[] = []; private _themeOwnedMaterials: Material[] = [];
 
   get legacyAdditiveMode(): boolean { return this._legacyAdditiveMode; }
-  setLegacyAdditiveMode(enabled: boolean): void {
-    this._legacyAdditiveMode = enabled;
-    if (this._assets) this._applyLegacyFlagToMaterials(this._assets);
-  }
+  setLegacyAdditiveMode(enabled: boolean): void { this._legacyAdditiveMode = enabled; if (this._assets) this._applyLegacyFlagToMaterials(this._assets); }
 
   ensureAssets(themeId: VfxThemeId = 'classic'): VfxThemeRuntimeAssets {
     if (!this._softDot) this._softDot = makeFrame(32, (x, y, h) => { const t = Math.max(0, 1 - Math.hypot((x + 0.5 - h) / h, (y + 0.5 - h) / h)); return t * t; });
     if (!this._whiteFrame) this._whiteFrame = makeFrame(4, () => 1);
     if (!this._ringFrame) this._ringFrame = makeFrame(64, (x, y, h) => { const b = Math.max(0, 1 - Math.abs(Math.hypot((x + 0.5 - h) / h, (y + 0.5 - h) / h) - 0.8) / 0.14); return b * b; });
     if (!this._rectFrame) this._rectFrame = makeFrame(64, (x, y, h) => { const ax = Math.abs((x + 0.5 - h) / h), ay = Math.abs((y + 0.5 - h) / h), s = Math.hypot(Math.max(ax - 0.72, 0), Math.max(ay - 0.72, 0)) + Math.min(Math.max(ax - 0.72, ay - 0.72), 0) - 0.18, b = Math.max(0, 1 - Math.abs(s) / 0.09); return b * b; });
-    if (!this._assets) {
-      const dot = this._softDot, quads: Record<VfxAtlasQuadrant, SpriteFrame> = { softGlow: dot, primarySprite: dot, secondarySprite: dot, sparkle: dot };
-      this._assets = {
-        manifest: getDefaultVfxThemeManifest(themeId), quadrants: quads, slots: map4To8Slots(quads),
-        catPawFrame: null, whiteFrame: this._whiteFrame, ringFrame: this._ringFrame, rectFrame: this._rectFrame,
-        presets: {}, matDissolve: null, matRingFrost: null, matLite: null, matParticle: null, matCatPaw: null, matRimFlow: null, matRimFrost: null, matGlazeSheen: null,
-      };
-    }
+    if (!this._assets) this._assets = this._createEmptyAssets(themeId);
     return this._assets;
   }
-
   selectMaterial(matKind: VfxSlotMatKind, useLite: boolean): Material | null {
     const a = this._assets; if (!a) return null;
     if (matKind === 'ring') return useLite ? a.matLite : a.matDissolve;
@@ -141,19 +118,35 @@ export class VfxThemeLoader {
     if (slot === 'catPaw') return a.catPawFrame ?? a.slots.softGlow;
     return a.slots[slot] ?? a.slots.softGlow;
   }
-  loadTheme(themeId: VfxThemeId, onDone: (assets: VfxThemeRuntimeAssets) => void): void {
-    const assets = this.ensureAssets(themeId);
-    assets.manifest = getDefaultVfxThemeManifest(themeId); assets.presets = {}; assets.catPawFrame = null; this._lutTex = null;
+  loadTheme(themeId: VfxThemeId, onDone: (assets: VfxThemeRuntimeAssets, cancelled?: boolean) => void, onBeforeCommit?: () => void): void {
+    const cur = this.ensureAssets(themeId);
+    if (this._loadedThemeId === themeId && this._effectsLoaded) { onDone(cur, false); return; }
+    const seq = ++this._loadSeq, nextAssets = this._createEmptyAssets(themeId);
+    const ownedTex: Texture2D[] = [], ownedFrames: SpriteFrame[] = [], ownedMats: Material[] = [];
+    let nextLut: Texture2D | null = null, mainTex: Texture2D | null = null, settled = false;
+    const stale = (): boolean => seq !== this._loadSeq;
+    const abortStale = (): void => { this._destroyThemeOwned(ownedTex, ownedFrames, ownedMats); if (!settled) { settled = true; onDone(this._assets ?? nextAssets, true); } };
+    const commit = (): void => {
+      if (stale()) { abortStale(); return; }
+      if (settled) return;
+      settled = true;
+      this._rebuildMaterials(nextAssets, mainTex ?? ((this._softDot?.texture as Texture2D | null) ?? null), ownedMats);
+      const oldTex = this._themeOwnedTextures, oldFrames = this._themeOwnedFrames, oldMats = this._themeOwnedMaterials;
+      this._assets = nextAssets; this._lutTex = nextLut; this._loadedThemeId = themeId;
+      this._themeOwnedTextures = ownedTex; this._themeOwnedFrames = ownedFrames; this._themeOwnedMaterials = ownedMats;
+      this._applyLutToMaterials(nextAssets); onBeforeCommit?.(); this._destroyThemeOwned(oldTex, oldFrames, oldMats);
+      onDone(nextAssets, false);
+    };
     this._ensureCommonLoaded(() => {
-      this._rebuildMaterials(assets, (this._softDot?.texture as Texture2D | null) ?? null);
-      if (!isBundleRegistered(assets.manifest.bundleName)) { onDone(assets); return; }
-      assetManager.loadBundle(assets.manifest.bundleName, (err, bundle) => {
-        if (err || !bundle) { onDone(assets); return; }
-        this._loadThemeBundleContent(bundle, assets, () => onDone(assets));
+      if (stale()) { abortStale(); return; }
+      if (!isBundleRegistered(nextAssets.manifest.bundleName)) { commit(); return; }
+      assetManager.loadBundle(nextAssets.manifest.bundleName, (err, bundle) => {
+        if (stale()) { abortStale(); return; }
+        if (err || !bundle) { commit(); return; }
+        this._loadThemeBundleContent(bundle, nextAssets, ownedTex, ownedFrames, stale, (t) => { mainTex = t; }, (lt) => { nextLut = lt; }, commit, abortStale);
       });
     });
   }
-
   mountPrewarm(overlayLayer: Node | null, scheduleHide: (root: Node) => void): void {
     const a = this._assets; if (!overlayLayer || !a) return;
     if (!this._prewarmRoot) {
@@ -167,19 +160,40 @@ export class VfxThemeLoader {
     this._mountQuad('PW_Sheen', a.matGlazeSheen, 12); this._mountQuad('PW_CatPaw', a.matCatPaw, 14);
     this._prewarmRoot.active = true; scheduleHide(this._prewarmRoot);
   }
-
+  dispose(): void {
+    this._loadSeq++; this._loadedThemeId = null; this._destroyThemeOwned(this._themeOwnedTextures, this._themeOwnedFrames, this._themeOwnedMaterials); this._lutTex = null;
+    if (this._noiseTex?.isValid) this._noiseTex.destroy();
+    this._noiseTex = null;
+    const baseFrames = [this._softDot, this._whiteFrame, this._ringFrame, this._rectFrame];
+    for (let i = 0; i < baseFrames.length; i++) { const sf = baseFrames[i]; if (sf?.isValid) { const t = sf.texture as Texture2D | null; sf.destroy(); if (t?.isValid) t.destroy(); } }
+    this._softDot = this._whiteFrame = this._ringFrame = this._rectFrame = null;
+    if (this._prewarmRoot?.isValid) this._prewarmRoot.destroy();
+    this._prewarmRoot = null; this._assets = null;
+  }
+  private _createEmptyAssets(themeId: VfxThemeId): VfxThemeRuntimeAssets {
+    const dot = this._softDot!, quads: Record<VfxAtlasQuadrant, SpriteFrame> = { softGlow: dot, primarySprite: dot, secondarySprite: dot, sparkle: dot };
+    return {
+      manifest: getDefaultVfxThemeManifest(themeId), quadrants: quads, slots: map4To8Slots(quads),
+      catPawFrame: null, whiteFrame: this._whiteFrame!, ringFrame: this._ringFrame!, rectFrame: this._rectFrame!,
+      presets: {}, matDissolve: null, matRingFrost: null, matLite: null, matParticle: null, matCatPaw: null, matRimFlow: null, matRimFrost: null, matGlazeSheen: null,
+    };
+  }
+  private _destroyThemeOwned(texs: Texture2D[], frames: SpriteFrame[], mats: Material[]): void {
+    for (let i = 0; i < mats.length; i++) if (mats[i]?.isValid) mats[i].destroy();
+    for (let i = 0; i < frames.length; i++) if (frames[i]?.isValid) frames[i].destroy();
+    for (let i = 0; i < texs.length; i++) if (texs[i]?.isValid) texs[i].destroy();
+    mats.length = 0; frames.length = 0; texs.length = 0;
+  }
   private _mountQuad(name: string, mat: Material | null, offsetX: number): void {
     if (!this._prewarmRoot) return;
     let node = this._prewarmRoot.getChildByName(name);
     if (!node) {
       node = new Node(name); node.layer = this._prewarmRoot.layer; node.setPosition(offsetX, 0, 0);
       node.addComponent(UITransform).setContentSize(1, 1);
-      const sp = node.addComponent(Sprite); sp.sizeMode = Sprite.SizeMode.CUSTOM; sp.spriteFrame = this._softDot;
-      this._prewarmRoot.addChild(node);
+      const sp = node.addComponent(Sprite); sp.sizeMode = Sprite.SizeMode.CUSTOM; sp.spriteFrame = this._softDot; this._prewarmRoot.addChild(node);
     }
     const sp = node.getComponent(Sprite); if (sp && mat) sp.customMaterial = mat;
   }
-
   private _ensureCommonLoaded(done: () => void): void {
     if (this._effectsLoaded) { done(); return; }
     assetManager.loadBundle('vfx-common', (err, bundle) => {
@@ -190,62 +204,39 @@ export class VfxThemeLoader {
         if (!nErr && img) { const t = new Texture2D(); t.image = img; this._noiseTex = t; tick(); return; }
         bundle.load('textures/noise_perlin_128', Texture2D, (tErr: unknown, tex: Texture2D) => { if (!tErr && tex) this._noiseTex = tex; tick(); });
       });
-      for (let i = 0; i < COMMON_EFFECTS.length; i++) {
-        const def = COMMON_EFFECTS[i];
-        bundle.load(def.path, EffectAsset, (eErr: unknown, eff: EffectAsset) => { if (!eErr && eff) this._effects[def.key] = eff; tick(); });
-      }
+      for (let i = 0; i < COMMON_EFFECTS.length; i++) { const def = COMMON_EFFECTS[i]; bundle.load(def.path, EffectAsset, (eErr: unknown, eff: EffectAsset) => { if (!eErr && eff) this._effects[def.key] = eff; tick(); }); }
     });
   }
-
-  private _loadThemeBundleContent(bundle: AnyObj, assets: VfxThemeRuntimeAssets, done: () => void): void {
+  private _loadThemeBundleContent(bundle: AnyObj, assets: VfxThemeRuntimeAssets, ownedTex: Texture2D[], ownedFrames: SpriteFrame[], stale: () => boolean, setMainTex: (t: Texture2D) => void, setLutTex: (t: Texture2D) => void, done: () => void, onStale: () => void): void {
     bundle.load('theme-manifest', JsonAsset, (mErr: unknown, jsonAsset: JsonAsset) => {
+      if (stale()) { onStale(); return; }
       if (!mErr && jsonAsset && jsonAsset.json) { const check = validateVfxThemeManifest(jsonAsset.json); if (check.ok) assets.manifest = check.value; }
       const p8 = assets.manifest.atlas8Path, pPaw = assets.manifest.catPawPath, pLut = assets.manifest.lutRampPath;
       let pending = 1 + (pPaw ? 1 : 0) + (pLut ? 1 : 0) + VFX_PARTICLE_PRESET_KEYS.length;
-      const tick = (): void => { if (--pending <= 0) done(); };
+      const tick = (): void => { if (stale()) { onStale(); return; } if (--pending <= 0) done(); };
       const load4 = (): void => {
         bundle.load(assets.manifest.atlasPath, ImageAsset, (aErr: unknown, img: ImageAsset) => {
-          if (!aErr && img && this._softDot) {
-            const tex = new Texture2D(); tex.image = img;
-            assets.quadrants = sliceAtlasQuadrants(tex, this._softDot); assets.slots = map4To8Slots(assets.quadrants);
-            this._rebuildMaterials(assets, tex);
-          }
+          if (!stale() && !aErr && img && this._softDot) { const tex = new Texture2D(); tex.image = img; ownedTex.push(tex); setMainTex(tex); assets.quadrants = sliceAtlasQuadrants(tex, this._softDot, ownedFrames); assets.slots = map4To8Slots(assets.quadrants); }
           tick();
         });
       };
       if (p8) {
         bundle.load(p8, ImageAsset, (e8: unknown, img8: ImageAsset) => {
-          if (!e8 && img8 && this._softDot && img8.width >= 512 && img8.height >= 256) {
-            const tex = new Texture2D(); tex.image = img8;
-            assets.slots = sliceAtlas8Slots(tex, this._softDot);
-            assets.quadrants = { softGlow: assets.slots.softGlow, primarySprite: assets.slots.primarySprite, secondarySprite: assets.slots.secondarySprite, sparkle: assets.slots.sparkle };
-            this._rebuildMaterials(assets, tex); tick();
-          } else { load4(); }
+          if (stale()) { onStale(); return; }
+          if (!e8 && img8 && this._softDot && img8.width >= 512 && img8.height >= 256) { const tex = new Texture2D(); tex.image = img8; ownedTex.push(tex); setMainTex(tex); assets.slots = sliceAtlas8Slots(tex, this._softDot, ownedFrames); assets.quadrants = { softGlow: assets.slots.softGlow, primarySprite: assets.slots.primarySprite, secondarySprite: assets.slots.secondarySprite, sparkle: assets.slots.sparkle }; tick(); }
+          else { load4(); }
         });
       } else { load4(); }
-      if (pPaw) {
-        bundle.load(pPaw, ImageAsset, (pe: unknown, pImg: ImageAsset) => {
-          if (!pe && pImg) {
-            const t = new Texture2D(); t.image = pImg; const sf = new SpriteFrame(); sf.texture = t; assets.catPawFrame = sf;
-            const eff = this._effects['particle'];
-            if (eff) { const pm = new Material(); pm.initialize({ effectAsset: eff }); pm.setProperty('mainTexture', t); pm.setProperty('tintColor', Color.WHITE); assets.matCatPaw = pm; this._applyLegacyFlagToMaterials(assets); }
-          }
-          tick();
-        });
-      }
-      if (pLut) bundle.load(pLut, ImageAsset, (le: unknown, lImg: ImageAsset) => { if (!le && lImg) { const lt = new Texture2D(); lt.image = lImg; this._lutTex = lt; this._applyLutToMaterials(assets); } tick(); });
-      for (let i = 0; i < VFX_PARTICLE_PRESET_KEYS.length; i++) {
-        const key = VFX_PARTICLE_PRESET_KEYS[i];
-        bundle.load(assets.manifest.presets[key].plistPath, ParticleAsset, (pErr: unknown, pa: ParticleAsset) => { if (!pErr && pa) assets.presets[key] = pa; tick(); });
-      }
+      if (pPaw) bundle.load(pPaw, ImageAsset, (pe: unknown, pImg: ImageAsset) => { if (!stale() && !pe && pImg) { const t = new Texture2D(); t.image = pImg; ownedTex.push(t); const sf = new SpriteFrame(); sf.texture = t; ownedFrames.push(sf); assets.catPawFrame = sf; } tick(); });
+      if (pLut) bundle.load(pLut, ImageAsset, (le: unknown, lImg: ImageAsset) => { if (!stale() && !le && lImg) { const lt = new Texture2D(); lt.image = lImg; ownedTex.push(lt); setLutTex(lt); } tick(); });
+      for (let i = 0; i < VFX_PARTICLE_PRESET_KEYS.length; i++) { const key = VFX_PARTICLE_PRESET_KEYS[i]; bundle.load(assets.manifest.presets[key].plistPath, ParticleAsset, (pErr: unknown, pa: ParticleAsset) => { if (!stale() && !pErr && pa) assets.presets[key] = pa; tick(); }); }
     });
   }
-
-  private _rebuildMaterials(assets: VfxThemeRuntimeAssets, mainTex: Texture2D | null): void {
+  private _rebuildMaterials(assets: VfxThemeRuntimeAssets, mainTex: Texture2D | null, ownedMats: Material[]): void {
     const rp = assets.manifest.ringProfile, rim = assets.manifest.rimProfile;
     const mk = (key: string, tex: Texture2D | null, noise: boolean): Material | null => {
       const eff = this._effects[key]; if (!eff) return null;
-      const mat = new Material(); mat.initialize({ effectAsset: eff });
+      const mat = new Material(); mat.initialize({ effectAsset: eff }); ownedMats.push(mat);
       if (tex) mat.setProperty('mainTexture', tex);
       if (noise && this._noiseTex) mat.setProperty('noiseTexture', this._noiseTex);
       mat.setProperty('tintColor', Color.WHITE); return mat;
@@ -261,7 +252,6 @@ export class VfxThemeLoader {
     if (assets.matGlazeSheen) { this._v4.set(0.58, 0.22, 0.06, 0.82); assets.matGlazeSheen.setProperty('styleParams', this._v4); }
     this._applyLegacyFlagToMaterials(assets);
   }
-
   private _applyLegacyFlagToMaterials(assets: VfxThemeRuntimeAssets): void {
     const leg = this._legacyAdditiveMode ? 1.0 : 0.0, rp = assets.manifest.ringProfile;
     const setV = (m: Material | null, p: string, x: number, y: number, z: number, w: number): void => { if (m) { this._v4.set(x, y, z, w); m.setProperty(p, this._v4); } };

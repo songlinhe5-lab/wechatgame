@@ -16,7 +16,7 @@ import { AUDIO_PLACE_PENTATONIC_RATES, AUDIO_TRAY_LAND_DUAL_MIN_COUNT, AUDIO_TRA
 import type { PowerupType } from '../../config/tuning/gameplay-powerups.js';
 import { COMBO_PULSE_MS, FILL_POP_MS, SELECT_LIFT_MS, TIMER_BONUS_FLASH_MS, TIMER_BONUS_LABEL_MS, WRONG_FX_MS } from '../../config/tuning/motion-feedback.js';
 import { TutorialDirector } from '../../systems/tutorial-director.js';
-import { BATCH_PULSE_BIG_MS, BATCH_PULSE_MED_MS, COLOR_COMPLETE_RING_MS, DESELECT_DROP_MS, ENDGAME_AUDIO_UNPLACED_MAX, FLOW_COMBO_CRIT_TOTAL_MS, IMPACT_RING_MS, LEVEL_ENTER_CURTAIN_HOLD_MS, LEVEL_ENTER_CURTAIN_MS, LOCATE_ACTIVE_CUTOUT_END_MS, LOCATE_ACTIVE_CUTOUT_START_MS, LOCATE_ACTIVE_HOLD_START_MS, LOCATE_ACTIVE_TOTAL_MS, LOCATE_HOLD_MS, LOCATE_PULSE_MS, OPENING_TAG_MS, TIME_FLY_MS, TIMER_BOUNCE_MS, TRAY_EXPAND_MS } from '../../config/tuning/motion-flight.js';
+import { BATCH_PULSE_BIG_MS, BATCH_PULSE_MED_MS, COLOR_COMPLETE_RING_MS, DESELECT_DROP_MS, ENDGAME_AUDIO_UNPLACED_MAX, FLIGHT_BOARD_TO_BOARD_MS, FLIGHT_TRAY_TO_BOARD_MS, FLOW_COMBO_CRIT_TOTAL_MS, IMPACT_RING_MS, LEVEL_ENTER_CURTAIN_HOLD_MS, LEVEL_ENTER_CURTAIN_MS, LOCATE_ACTIVE_CUTOUT_END_MS, LOCATE_ACTIVE_CUTOUT_START_MS, LOCATE_ACTIVE_HOLD_START_MS, LOCATE_ACTIVE_TOTAL_MS, LOCATE_HOLD_MS, LOCATE_PULSE_MS, OPENING_TAG_MS, placementFlightDelayMs, TIME_FLY_MS, TIMER_BOUNCE_MS, TRAY_EXPAND_MS } from '../../config/tuning/motion-flight.js';
 import { CONFETTI_MS, DENIED_MAX_CELLS, DENIED_PRESS_MS, FOCUS_DIM_MS } from '../../config/tuning/motion-hint.js';
 import { POWERUP_FX_HOURGLASS_MS, POWERUP_PLAQUE_MS, SWEEP_MS } from '../../config/tuning/motion-solver.js';
 import { createVfxEmitEvent, fillGameplayVfxEvent, type VfxEmitEvent } from '../../config/vfx-events.js';
@@ -358,38 +358,20 @@ export class FeedbackFx {
     return this._flightPool.pushBoardToTray(fromRow, fromCol, slot, colorIdx, order, count);
   }
 
-  /** [WXG-T-1149] 托→盘：整串错峰逐颗触底。 */
   pushTrayToBoard(slot: number, toRow: number, toCol: number, colorIdx: number, order = 0, count = 1): boolean {
     const ok = this._flightPool.pushTrayToBoard(slot, toRow, toCol, colorIdx, order, count);
-    if (ok) {
-      this._emitGameplayVfx({
-        kind: 'flight-start',
-        anchorRow: toRow,
-        anchorCol: toCol,
-        rectX: slot,
-        rectY: 0,
-        stage: 1,
-        beadCount: count,
-      });
-    }
+    if (ok) this._emitFlightVfx(1, slot, 0, toRow, toCol, colorIdx, order, count, FLIGHT_TRAY_TO_BOARD_MS);
     return ok;
   }
 
-  /** [WXG-T-1149] 盘→盘：来源/目标严格按调用方给出的配对序逐颗登记。 */
   pushBoardToBoard(fromRow: number, fromCol: number, toRow: number, toCol: number, colorIdx: number, order = 0, count = 1): boolean {
     const ok = this._flightPool.pushBoardToBoard(fromRow, fromCol, toRow, toCol, colorIdx, order, count);
-    if (ok) {
-      this._emitGameplayVfx({
-        kind: 'flight-start',
-        anchorRow: toRow,
-        anchorCol: toCol,
-        rectX: fromCol,
-        rectY: fromRow,
-        stage: 2,
-        beadCount: count,
-      });
-    }
+    if (ok) this._emitFlightVfx(2, fromCol, fromRow, toRow, toCol, colorIdx, order, count, FLIGHT_BOARD_TO_BOARD_MS);
     return ok;
+  }
+
+  private _emitFlightVfx(stage: number, rx: number, ry: number, r: number, c: number, ci: number, ord: number, cnt: number, dur: number): void {
+    this._emitGameplayVfx({ kind: 'flight-start', anchorRow: r, anchorCol: c, rectX: rx, rectY: ry, stage, beadCount: cnt, colorIdx: ci, durationMs: dur, delayMs: Math.round(placementFlightDelayMs(ord)), flightOrder: ord });
   }
 
   private _emitGameplayVfx(params: Parameters<typeof fillGameplayVfxEvent>[1]): void {

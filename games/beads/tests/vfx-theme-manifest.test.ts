@@ -7,6 +7,7 @@ import {
   DEFAULT_SAKURA_MANIFEST,
   getDefaultVfxThemeManifest,
   resolveActiveVfxThemeId,
+  resolveVfxThemePalette,
   validateVfxThemeManifest,
   VFX_ATLAS_QUADRANTS,
   VFX_ATLAS_SIZE_PX,
@@ -128,5 +129,60 @@ describe('三模块拆分、ParticleSystem2D 池与工程红线（M2-0 Scenario 
     expect(loader).toContain('sliceAtlasQuadrants');
     expect(loader).toContain('VFX_ATLAS_QUADRANTS');
     expect(loader).toContain('ParticleAsset');
+  });
+
+  it('P1 数据驱动门禁：双主题 JSON 含合法 palette/slot8，且 vfx-pool-runner 零主题 ID 硬编码与零硬编码棋盘中心', () => {
+    const bundlesDir = resolve(REPO_ROOT, 'games/beads/cocos/assets/bundles');
+    for (const dir of ['vfx-classic', 'vfx-sakura']) {
+      const parsed = JSON.parse(readText(resolve(bundlesDir, dir, 'theme-manifest.json')));
+      const res = validateVfxThemeManifest(parsed);
+      expect(res.ok, `${dir}/theme-manifest.json invalid`).toBe(true);
+      if (res.ok) {
+        expect(res.value.palette).toBeDefined();
+        expect(resolveVfxThemePalette(res.value)).toEqual(res.value.palette);
+        expect(res.value.presets['victory-finale'].slot8).toBeDefined();
+      }
+    }
+
+    const { palette: _omitted, ...noPalette } = DEFAULT_SAKURA_MANIFEST;
+    expect(resolveVfxThemePalette(noPalette).primaryHex).toBe('#FF9EB8');
+
+    const badPal = validateVfxThemeManifest({
+      ...DEFAULT_CLASSIC_MANIFEST,
+      palette: { ...DEFAULT_CLASSIC_MANIFEST.palette!, primaryHex: 'not-hex' },
+      presets: {
+        ...DEFAULT_CLASSIC_MANIFEST.presets,
+        impact: { ...DEFAULT_CLASSIC_MANIFEST.presets.impact, slot8: 'badSlot' },
+      },
+    });
+    expect(badPal.ok).toBe(false);
+    if (!badPal.ok) {
+      expect(badPal.errors.some((e) => e.includes('palette.primaryHex'))).toBe(true);
+      expect(badPal.errors.some((e) => e.includes('presets.impact.slot8'))).toBe(true);
+    }
+
+    const runner = readText(resolve(VFX_DIR, 'vfx-pool-runner.ts'));
+    expect(runner).not.toMatch(/themeId\s*===\s*['"](?:window-sakura|classic)['"]/);
+    expect(runner).not.toContain('setPosition(0, 150, 0)');
+    expect(runner).not.toContain('setPosition(320,');
+  });
+
+  it('P2 健壮性与性能门禁：四道具零硬编码暖金、对象池空闲优先、同主题幂等短路与降档连续计数持久化', () => {
+    const powerup = readText(resolve(VFX_DIR, 'powerup-gpu-fx.ts'));
+    for (const hex of ['#D98E34', '#E8A848', '#E0B866', '#BD7D40', '#F0B642', '#E59B5E']) {
+      expect(powerup, `powerup-gpu-fx.ts still hardcodes ${hex}`).not.toContain(hex);
+    }
+    const runner = readText(resolve(VFX_DIR, 'vfx-pool-runner.ts'));
+    expect(runner).toContain('_pickSlot');
+    expect(runner).toContain('!s.active');
+
+    const loader = readText(resolve(VFX_DIR, 'vfx-theme-loader.ts'));
+    expect(loader).toContain('_loadedThemeId');
+    expect(loader).toContain('this._loadedThemeId === themeId && this._effectsLoaded');
+
+    const director = readText(resolve(VFX_DIR, 'vfx-director.ts'));
+    expect(director).toContain('VFX_STREAK_STORAGE_KEY');
+    expect(director).toContain('readDowngradeStreak');
+    expect(director).toContain('saveDowngradeStreak');
   });
 });

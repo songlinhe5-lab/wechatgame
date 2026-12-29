@@ -18,35 +18,50 @@
     "flowSpeed": 0.28,
     "bandWidth": 0.065
   },
+  "palette": {
+    "primaryHex": "#FF9EB8",
+    "accentHex": "#FFB7CE",
+    "secondaryHex": "#E87A9E",
+    "flashHex": "#FFF5F8",
+    "steamA": "#F5DCE6",
+    "steamB": "#FFF0F5",
+    "rimWarmHex": "#E86E95"
+  },
   "presets": {
     "impact": {
       "plistPath": "particles/impact",
       "quadrant": "primarySprite",
+      "slot8": "primarySprite",
       "maxParticlesT3": 22
     },
     "flight-trail": {
       "plistPath": "particles/flight-trail",
       "quadrant": "secondarySprite",
-      "maxParticlesT3": 14
+      "slot8": "secondarySprite",
+      "maxParticlesT3": 24
     },
     "combo-burst": {
       "plistPath": "particles/combo-burst",
       "quadrant": "primarySprite",
+      "slot8": "sparkle",
       "maxParticlesT3": 32
     },
     "color-wave": {
       "plistPath": "particles/color-wave",
       "quadrant": "softGlow",
+      "slot8": "sparkle",
       "maxParticlesT3": 28
     },
     "iron-steam": {
       "plistPath": "particles/iron-steam",
       "quadrant": "sparkle",
+      "slot8": "steamPuff",
       "maxParticlesT3": 32
     },
     "victory-finale": {
       "plistPath": "particles/victory-finale",
       "quadrant": "secondarySprite",
+      "slot8": "secondarySprite",
       "maxParticlesT3": 72
     }
   }

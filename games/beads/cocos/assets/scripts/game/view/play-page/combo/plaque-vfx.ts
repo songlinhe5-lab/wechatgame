@@ -29,6 +29,21 @@ const COMBO_PLAQUE_TEX = [
     DIALOG_CONTENT_TEXTURES.comboPlaqueLv4Molten,
 ] as const;
 const COMBO_PLAQUE_W = [FLOW_TOAST_PLATE_W_LV1, FLOW_TOAST_PLATE_W_LV2, FLOW_TOAST_PLATE_W_LV3, FLOW_TOAST_PLATE_W_LV4] as const;
+/** 连击飘字弹入峰值缩放上限（与 `draw-combo-vfx.ts` 同源）。 */
+export const COMBO_TOAST_MAX_SCALE = 1.22;
+const COMBO_TOAST_EDGE_PAD = 12;
+
+/** 单档连击牌面在给定缩放 `sc` 下的半宽（design px；单源派生，热路径零分配）。 */
+export function comboPlaqueHalfWidth(tier: number, sc = 1): number {
+    const idx = tier >= 4 ? 3 : tier === 3 ? 2 : tier === 2 ? 1 : 0;
+    return COMBO_PLAQUE_W[idx]! * sc * 0.5;
+}
+
+/** `[WXG-T-1469]` 连击飘字横向安全钳制边距（design px）：按峰值缩放 `COMBO_TOAST_MAX_SCALE` 定常，
+ * 避免弹入过冲期水平抖动，并保证 Lv1–Lv4 木牌与文案在左右极限列均不贴边裁切。 */
+export function comboToastXMargin(tier: number): number {
+    return Math.ceil(comboPlaqueHalfWidth(tier, COMBO_TOAST_MAX_SCALE) + COMBO_TOAST_EDGE_PAD);
+}
 const comboSparkX = new Float32Array(COMBO_SPARK_COUNTS[3]!);
 const comboSparkY = new Float32Array(COMBO_SPARK_COUNTS[3]!);
 const comboCrownVerts = new Float32Array(12);

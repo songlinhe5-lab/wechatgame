@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4643,
       "lines": 150,
-      "sha256": "4e93109e9294d998084947c08939d701024bb6df890e90e4f3d03494a0c44793",
+      "sha256": "11516e083864d22aca73357e0e492bb4a70337b21327960491cd8873190d5b70",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 717160 18556 normal",
+          "summary": "1 production/TASKS-DETAIL.md 720258 18625 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "cd209ce03104bc5f2bbcc25873d112723c3fba63fe8e9717687d6bb7a1eaa6d1",
+      "sha256": "f593c9352a16c6693f910b6dec2b4a814e658a845f85fd9769ea99feedda73cc",
       "tier": "normal",
       "sections": [
         {
@@ -849,12 +849,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 735 行 / 229621 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 740 行 / 230602 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+736 · §待排（backlog，无号，立项时领取…=706+31",
+          "summary": "§WXG 任务台账（SSOT）=1+741 · §待排（backlog，无号，立项时领取…=711+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 18556 行 / 717160 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 18625 行 / 720258 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18557 · §WXG-T-1453=18356+18 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18626 · §WXG-T-1458=18431+19 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -86213,17 +86213,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 717160,
-      "lines": 18556,
-      "sha256": "e183a393e913ad8b3b7b16114ce823a8ea3648b202931e1ff332175972512d3f",
+      "tokens": 720258,
+      "lines": 18625,
+      "sha256": "fba39019d225b62864b3be4912d90f1ddd13567cf5a260eabe561770b9f8e0b4",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18557,
-          "tokens": 717143,
+          "endLine": 18626,
+          "tokens": 720241,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -109145,7 +109145,7 @@
           "anchor": "§WXG-T-1464",
           "level": 2,
           "startLine": 18543,
-          "endLine": 18557,
+          "endLine": 18556,
           "tokens": 623,
           "summary": "状态：✅ 完成（2026-12-28 · beads-table-mat-phase1-polish · 轻量单域 · ",
           "keywords": [
@@ -109156,22 +109156,97 @@
             "phase1",
             "polish"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1465",
+          "level": 2,
+          "startLine": 18557,
+          "endLine": 18570,
+          "tokens": 664,
+          "summary": "状态：✅ 完成（2026-12-29 · beads-vfx-flight-start-polish · 二次盲审 PA",
+          "keywords": [
+            "WXG",
+            "beads",
+            "vfx",
+            "flight",
+            "start",
+            "polish"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1466",
+          "level": 2,
+          "startLine": 18571,
+          "endLine": 18584,
+          "tokens": 684,
+          "summary": "状态：✅ 完成（2026-12-29 · beads-vfx-flight-start-boost · 白名单 4 档施",
+          "keywords": [
+            "WXG",
+            "beads",
+            "vfx",
+            "flight",
+            "start",
+            "boost"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1467",
+          "level": 2,
+          "startLine": 18585,
+          "endLine": 18602,
+          "tokens": 631,
+          "summary": "状态：✅ 完成（2026-12-29 · beads-vfx-v11-core-remake · 跨域编排子包 Wave",
+          "keywords": [
+            "WXG",
+            "beads",
+            "vfx",
+            "v11",
+            "core",
+            "remake"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1468",
+          "level": 2,
+          "startLine": 18603,
+          "endLine": 18615,
+          "tokens": 475,
+          "summary": "状态：✅ 完成（2026-12-29 · beads-vfx-v11-visual-polish · 轻量单域 · 二次",
+          "keywords": [
+            "WXG",
+            "beads",
+            "vfx",
+            "v11",
+            "visual",
+            "polish"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1469",
+          "level": 2,
+          "startLine": 18616,
+          "endLine": 18626,
+          "tokens": 628,
+          "summary": "状态：✅ 完成（2026-12-29 · 轻量单域 2D UI 修复 · 留 [R] 真机复核）",
+          "keywords": [
+            "WXG"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 229621,
-      "lines": 735,
-      "sha256": "e87173a1cb3bb004c1a183dee57582ea9089337b91015316d1f9fc87add2fbc0",
+      "tokens": 230602,
+      "lines": 740,
+      "sha256": "6654b4b9f65fe83f7d2a0c486dab12389d577ccff89c9cf0fdf8a01c86c7ddda",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 736,
-          "tokens": 229612,
+          "endLine": 741,
+          "tokens": 230593,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -109184,8 +109259,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 706,
-          "endLine": 736,
+          "startLine": 711,
+          "endLine": 741,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -200010,6 +200085,780 @@
       ]
     },
     {
+      "path": "production/specs/beads-vfx-flight-start-boost/checklist.md",
+      "tokens": 762,
+      "lines": 27,
+      "sha256": "6515f749993c2f2ac5bb691bbc5fa39fbc7c6f978b33d0a0bbfed020b033d818",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§WXG-T-1466 验收清单（`beads-vfx-flight-start-boost`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 28,
+          "tokens": 745,
+          "summary": "标注说明：[A] = 自动化测试/静态门禁可验证；[R] = 须人工在 Cocos 模拟器或微信真机目检签字。",
+          "keywords": [
+            "beads-vfx-flight-start-boost",
+            "WXG",
+            "beads",
+            "vfx",
+            "flight",
+            "start"
+          ]
+        },
+        {
+          "anchor": "§1 静态门禁与架构红线 `[A]`",
+          "level": 2,
+          "startLine": 7,
+          "endLine": 16,
+          "tokens": 255,
+          "summary": "[x] [A] 白名单零越界：git diff --name-only 相对施工前仅改动 vfx-pool-runner",
+          "keywords": [
+            "[A]",
+            "git",
+            "diff",
+            "name",
+            "only",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§2 自动化单测验证 `[A]`",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 21,
+          "tokens": 176,
+          "summary": "[x] [A] tests/vfx-flight-start-polish.test.ts 全绿（11/11；覆盖 em",
+          "keywords": [
+            "[A]",
+            "tests",
+            "vfx",
+            "flight",
+            "start",
+            "polish"
+          ]
+        },
+        {
+          "anchor": "§3 真机 / 模拟器视觉目检 `[R]`（执行端保留未勾，由人工实测签核）",
+          "level": 2,
+          "startLine": 22,
+          "endLine": 28,
+          "tokens": 219,
+          "summary": "[ ] [R] 单颗飞豆（经典工坊）：能清晰看到起飞瞬闪、宽而饱满的彗星拖尾、随豆移动的头部光核，以及沿弧线撒出的明显星",
+          "keywords": [
+            "[R]",
+            "真机",
+            "模拟器视觉目",
+            "执行端保留未",
+            "由人工实测签"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-flight-start-boost/spec.md",
+      "tokens": 2918,
+      "lines": 139,
+      "sha256": "23146107d4d3e5a58f35ddd5ad4b8c554bb5f1c31f56d487753721c4e9e27311",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§WXG-T-1466 规格书：飞豆拖尾 `flight-start` 张力增强与粒子释放修复",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 140,
+          "tokens": 2892,
+          "summary": "Task ID: WXG-T-1466",
+          "keywords": [
+            "flight-start",
+            "WXG",
+            "flight",
+            "start",
+            "Task",
+            "规格书"
+          ]
+        },
+        {
+          "anchor": "§1 背景与真机问题诊断",
+          "level": 2,
+          "startLine": 12,
+          "endLine": 23,
+          "tokens": 392,
+          "summary": "WXG-T-1465 真机实测确认：飞豆轨迹对齐、珠色混合与两套珠面材质均正常，但整体视觉反馈偏收，「轨迹看起来像一条弧",
+          "keywords": [
+            "WXG",
+            "背景与真机问",
+            "题诊断"
+          ]
+        },
+        {
+          "anchor": "§2 上下文读取预算与顺序",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 33,
+          "tokens": 118,
+          "summary": "执行端开工前只需按序读取以下 4 份文件（总计约 700 行，严禁盲扫无关目录）：",
+          "keywords": [
+            "上下文读取预",
+            "算与顺序"
+          ]
+        },
+        {
+          "anchor": "§3 核心数值与行为契约",
+          "level": 2,
+          "startLine": 34,
+          "endLine": 100,
+          "tokens": 1267,
+          "summary": "",
+          "keywords": [
+            "核心数值与行",
+            "为契约"
+          ]
+        },
+        {
+          "anchor": "§3.1 解除随弧粒子发射率瓶颈并延长自然消散宽限（`vfx-pool-runner.ts`）",
+          "level": 3,
+          "startLine": 36,
+          "endLine": 48,
+          "tokens": 223,
+          "summary": "发射率动态计算（spawnParticlePreset）：",
+          "keywords": [
+            "vfx-pool-runner.ts",
+            "vfx",
+            "pool",
+            "runner",
+            "spawnParticlePreset",
+            "解除随弧粒子"
+          ]
+        },
+        {
+          "anchor": "§3.2 双主题 `flight-trail.plist` 粒子张力放大",
+          "level": 3,
+          "startLine": 49,
+          "endLine": 72,
+          "tokens": 348,
+          "summary": "保持 vfx-theme-manifest.ts 与 theme-manifest.json 的 maxParticle",
+          "keywords": [
+            "flight-trail.plist",
+            "flight",
+            "trail",
+            "plist",
+            "vfx",
+            "theme"
+          ]
+        },
+        {
+          "anchor": "§3.3 丝带加宽、提亮与滞留延长（`vfx-pool-runner.ts`）",
+          "level": 3,
+          "startLine": 73,
+          "endLine": 83,
+          "tokens": 204,
+          "summary": "spawnRibbonArc 内部峰值透明钳制：",
+          "keywords": [
+            "vfx-pool-runner.ts",
+            "vfx",
+            "pool",
+            "runner",
+            "spawnRibbonArc",
+            "丝带加宽"
+          ]
+        },
+        {
+          "anchor": "§3.4 起飞闪光强化 + 随弧彗星头光核（`vfx-pool-runner.ts`）",
+          "level": 3,
+          "startLine": 84,
+          "endLine": 100,
+          "tokens": 401,
+          "summary": "起飞闪光（batch.emitLaunchFlash）：",
+          "keywords": [
+            "vfx-pool-runner.ts",
+            "vfx",
+            "pool",
+            "runner",
+            "batch",
+            "emitLaunchFlash"
+          ]
+        },
+        {
+          "anchor": "§4 硬白名单与红线约束",
+          "level": 2,
+          "startLine": 101,
+          "endLine": 118,
+          "tokens": 344,
+          "summary": "",
+          "keywords": [
+            "硬白名单与红",
+            "线约束"
+          ]
+        },
+        {
+          "anchor": "§4.1 允许修改的文件（硬白名单）",
+          "level": 3,
+          "startLine": 103,
+          "endLine": 109,
+          "tokens": 108,
+          "summary": "1. games/beads/cocos/assets/scripts/vfx/vfx-pool-runner.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "cocos",
+            "assets",
+            "scripts",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§4.2 不可突破的工程红线",
+          "level": 3,
+          "startLine": 110,
+          "endLine": 118,
+          "tokens": 209,
+          "summary": "vfx-pool-runner.ts 行数上限 ≤ 320 行（当前 311 行，修改后须严格 ≤ 320 行，严禁触发",
+          "keywords": [
+            "vfx",
+            "pool",
+            "runner",
+            "不可突破的工",
+            "程红线"
+          ]
+        },
+        {
+          "anchor": "§5 范围外（Out of Scope）",
+          "level": 2,
+          "startLine": 119,
+          "endLine": 127,
+          "tokens": 103,
+          "summary": "不改 games/beads/src/config/vfx-events.ts、vfx-theme-manifest.t",
+          "keywords": [
+            "Out",
+            "Scope",
+            "games",
+            "beads",
+            "src",
+            "config"
+          ]
+        },
+        {
+          "anchor": "§6 可验证场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 128,
+          "endLine": 140,
+          "tokens": 491,
+          "summary": "1. WHEN 触发 flight-start 且 reduceMotion = false（cellSize = 56",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "flight",
+            "start",
+            "reduceMotion",
+            "false"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-flight-start-boost/tasks.md",
+      "tokens": 1524,
+      "lines": 83,
+      "sha256": "b5c5e4cfcd40c6a212f525dbdd831e85153dfda99198d6ece20967445b24536b",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§WXG-T-1466 任务拆解与施工指引（`beads-vfx-flight-start-boost`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 84,
+          "tokens": 1502,
+          "summary": "Task ID: WXG-T-1466",
+          "keywords": [
+            "beads-vfx-flight-start-boost",
+            "WXG",
+            "beads",
+            "vfx",
+            "flight",
+            "start"
+          ]
+        },
+        {
+          "anchor": "§1 任务清单",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 67,
+          "tokens": 1086,
+          "summary": "",
+          "keywords": [
+            "任务清单"
+          ]
+        },
+        {
+          "anchor": "§T-01 调优 `vfx-pool-runner.ts`（发射率修复 + 丝带放大 + 闪光与随弧彗星头光核 + 回收宽限）",
+          "level": 3,
+          "startLine": 13,
+          "endLine": 27,
+          "tokens": 457,
+          "summary": "目标文件：games/beads/cocos/assets/scripts/vfx/vfx-pool-runner.ts",
+          "keywords": [
+            "vfx-pool-runner.ts",
+            "vfx",
+            "pool",
+            "runner",
+            "games",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§T-02 调优双主题 `flight-trail.plist`",
+          "level": 3,
+          "startLine": 28,
+          "endLine": 33,
+          "tokens": 103,
+          "summary": "目标文件：",
+          "keywords": [
+            "flight-trail.plist",
+            "flight",
+            "trail",
+            "plist",
+            "调优双主题"
+          ]
+        },
+        {
+          "anchor": "§T-03 更新并补强单元测试",
+          "level": 3,
+          "startLine": 34,
+          "endLine": 43,
+          "tokens": 236,
+          "summary": "目标文件：games/beads/tests/vfx-flight-start-polish.test.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "vfx",
+            "flight",
+            "start"
+          ]
+        },
+        {
+          "anchor": "§T-04 门禁验收与台账回填",
+          "level": 3,
+          "startLine": 44,
+          "endLine": 67,
+          "tokens": 218,
+          "summary": "必跑验证命令：",
+          "keywords": [
+            "门禁验收与台",
+            "账回填"
+          ]
+        },
+        {
+          "anchor": "§2 执行端启动指令（可直接复制粘贴至执行 IDE）",
+          "level": 2,
+          "startLine": 68,
+          "endLine": 80,
+          "tokens": 279,
+          "summary": "",
+          "keywords": [
+            "IDE",
+            "执行端启动指",
+            "可直接复制粘",
+            "贴至执行"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 81,
+          "endLine": 84,
+          "tokens": 32,
+          "summary": "盲审未开始；若盲审发现 P0/P1 缺陷，将由盲审轨按 T-Fix-01..N 写入本节。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-flight-start-polish/checklist.md",
+      "tokens": 1285,
+      "lines": 42,
+      "sha256": "50514ec34465afbe300afd763038d99118d62220429b61057b9dd5cee222c8cc",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist — `beads-vfx-flight-start-polish`（`WXG-T-1465`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 43,
+          "tokens": 1269,
+          "summary": "人工项规则：带 [R] 标记的条目只能由用户/QA 在微信开发者工具模拟器或真机目检确认后勾选，执行端禁止代勾。",
+          "keywords": [
+            "beads-vfx-flight-start-polish",
+            "WXG-T-1465",
+            "Checklist",
+            "beads",
+            "vfx",
+            "flight"
+          ]
+        },
+        {
+          "anchor": "§1 契约与架构红线",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 15,
+          "tokens": 429,
+          "summary": "[x] VfxEmitEvent 新增 delayMs、flightOrder、colorIdx 且 createVfx",
+          "keywords": [
+            "VfxEmitEvent",
+            "delayMs",
+            "flightOrder",
+            "colorIdx",
+            "createVfx",
+            "契约与架构红"
+          ]
+        },
+        {
+          "anchor": "§2 自动化门禁（执行端实跑并贴结果）",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 31,
+          "tokens": 368,
+          "summary": "[x] pnpm run framework:sync & pnpm run framework:sync:check ",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "check",
+            "自动化门禁"
+          ]
+        },
+        {
+          "anchor": "§3 人工视觉验收 `[R]`（模拟器 / 真机）",
+          "level": 2,
+          "startLine": 32,
+          "endLine": 37,
+          "tokens": 196,
+          "summary": "[ ] [R] 单颗托→盘 / 盘→盘：光尾严格从对应托盘槽心或原格心出发，沿豆子抛物线中点贴合飞入目标格，呈现「珠色 ",
+          "keywords": [
+            "[R]",
+            "人工视觉验收",
+            "模拟器",
+            "真机"
+          ]
+        },
+        {
+          "anchor": "§4 白名单追认扩单与存量红披露",
+          "level": 2,
+          "startLine": 38,
+          "endLine": 43,
+          "tokens": 166,
+          "summary": "已追认扩单（2026-12-28，写入 spec.md §4 #13–#14）：",
+          "keywords": [
+            "§4",
+            "spec",
+            "白名单追认扩",
+            "单与存量红披"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-flight-start-polish/spec.md",
+      "tokens": 6010,
+      "lines": 199,
+      "sha256": "c8d0e13cc3ac1320a73dbbd7fc1ffa09dfb1ba792580172729e669aa0f73ade6",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Spec — `beads-vfx-flight-start-polish`（飞豆拖尾 `flight-start` 行业最佳实践对齐与质感升级）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 200,
+          "tokens": 5977,
+          "summary": "Task ID：WXG-T-1465",
+          "keywords": [
+            "beads-vfx-flight-start-polish",
+            "flight-start",
+            "Spec",
+            "beads",
+            "vfx",
+            "flight"
+          ]
+        },
+        {
+          "anchor": "§1 背景与目标",
+          "level": 2,
+          "startLine": 28,
+          "endLine": 39,
+          "tokens": 479,
+          "summary": "基于当前真机/Cocos 端 flight-start 特效评审，现有实现存在 4 类核心体验断点：",
+          "keywords": [
+            "§1",
+            "Cocos",
+            "flight",
+            "start",
+            "背景与目标"
+          ]
+        },
+        {
+          "anchor": "§2 冻结不变项与工程红线",
+          "level": 2,
+          "startLine": 40,
+          "endLine": 50,
+          "tokens": 471,
+          "summary": "1. 零新增 .ts 文件（规避 L1 .meta 债务）：禁止在 games/beads/src/ 与 games/b",
+          "keywords": [
+            "§2",
+            "meta",
+            "games",
+            "beads",
+            "src",
+            "冻结不变项与"
+          ]
+        },
+        {
+          "anchor": "§3 接口与契约锁定",
+          "level": 2,
+          "startLine": 51,
+          "endLine": 149,
+          "tokens": 2757,
+          "summary": "",
+          "keywords": [
+            "§3",
+            "接口与契约锁"
+          ]
+        },
+        {
+          "anchor": "§3.1 `games/beads/src/config/vfx-events.ts`（同步镜像至 `cocos/assets/scripts/game/config/vfx-events.ts`）",
+          "level": 3,
+          "startLine": 53,
+          "endLine": 84,
+          "tokens": 1062,
+          "summary": "1. 扩展 VfxEmitEvent（3 个扁平数值字段）：",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "vfx",
+            "events"
+          ]
+        },
+        {
+          "anchor": "§3.2 `games/beads/src/game/beads-game/feedback-fx.ts`",
+          "level": 3,
+          "startLine": 85,
+          "endLine": 93,
+          "tokens": 215,
+          "summary": "导入 FLIGHT_BOARD_TO_BOARD_MS、FLIGHT_TRAY_TO_BOARD_MS、placemen",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "feedback",
+            "FLIGHT_BOARD_TO_BOARD_MS"
+          ]
+        },
+        {
+          "anchor": "§3.3 `games/beads/src/view/vfx-event-coords.ts`",
+          "level": 3,
+          "startLine": 94,
+          "endLine": 112,
+          "tokens": 388,
+          "summary": "直连导入：TRAY_COLS, trayPreviewFits（../config/tuning/board-tray.",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "vfx",
+            "event"
+          ]
+        },
+        {
+          "anchor": "§3.4 `games/beads/cocos/assets/scripts/vfx/vfx-pool-runner.ts`（严格 ≤ 320 行）",
+          "level": 3,
+          "startLine": 113,
+          "endLine": 132,
+          "tokens": 771,
+          "summary": "1. 丝带池扩容：VFX_RIBBON_POOL_CAP 从 24 提升至 40（复用同一丝带材质与合批，0 新增 Dr",
+          "keywords": [
+            "games",
+            "beads",
+            "cocos",
+            "assets",
+            "scripts",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§3.5 双主题 `flight-trail.plist` 参数调优（零 `.meta` 改动）",
+          "level": 3,
+          "startLine": 133,
+          "endLine": 149,
+          "tokens": 218,
+          "summary": "games/beads/cocos/assets/bundles/vfx-classic/particles/fligh",
+          "keywords": [
+            "flight-trail.plist",
+            ".meta",
+            "flight",
+            "trail",
+            "plist",
+            "meta"
+          ]
+        },
+        {
+          "anchor": "§4 文件白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 150,
+          "endLine": 169,
+          "tokens": 415,
+          "summary": "仅允许修改/新增以下路径，超出即属越界：",
+          "keywords": [
+            "§4",
+            "Hard",
+            "Whitelist",
+            "文件白名单"
+          ]
+        },
+        {
+          "anchor": "§5 范围外（Out of Scope）",
+          "level": 2,
+          "startLine": 170,
+          "endLine": 179,
+          "tokens": 166,
+          "summary": "不改 Harness 2D Canvas 预览层（dev/harness/*）与对比录制脚本（tools/scripts",
+          "keywords": [
+            "§5",
+            "Out",
+            "Scope",
+            "Harness",
+            "Canvas",
+            "dev"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 180,
+          "endLine": 200,
+          "tokens": 872,
+          "summary": "1. S1 · 托盘→盘面与盘面→盘面坐标/颜色/时序全量对齐",
+          "keywords": [
+            "§6",
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-flight-start-polish/tasks.md",
+      "tokens": 3516,
+      "lines": 113,
+      "sha256": "b1de76d7e061a9c0d2cb5b304dce84e695525fcd2a0ccd7b051198070929e044",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks — `beads-vfx-flight-start-polish`（`WXG-T-1465`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 114,
+          "tokens": 3500,
+          "summary": "执行前请先阅读 production/specs/beads-vfx-flight-start-polish/spec.",
+          "keywords": [
+            "beads-vfx-flight-start-polish",
+            "WXG-T-1465",
+            "Tasks",
+            "beads",
+            "vfx",
+            "flight"
+          ]
+        },
+        {
+          "anchor": "§Task 1：纯 TS 事件契约与飞行光效原语（`vfx-events.ts`）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 12,
+          "tokens": 183,
+          "summary": "目标文件：games/beads/src/config/vfx-events.ts",
+          "keywords": [
+            "vfx-events.ts",
+            "Task",
+            "vfx",
+            "events",
+            "games",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§Task 2：逻辑层事件透传与视图层真坐标/真色解析",
+          "level": 2,
+          "startLine": 13,
+          "endLine": 23,
+          "tokens": 282,
+          "summary": "目标文件：",
+          "keywords": [
+            "Task",
+            "逻辑层事件透",
+            "传与视图层真",
+            "坐标",
+            "真色解析"
+          ]
+        },
+        {
+          "anchor": "§Task 3：Cocos 飞行丝带、粒子随弧与双主题 `.plist` 调优",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 38,
+          "tokens": 430,
+          "summary": "目标文件：",
+          "keywords": [
+            ".plist",
+            "Task",
+            "Cocos",
+            "plist",
+            "飞行丝带",
+            "粒子随弧与双"
+          ]
+        },
+        {
+          "anchor": "§Task 4：专项单测、全门禁验证与台账收口",
+          "level": 2,
+          "startLine": 39,
+          "endLine": 60,
+          "tokens": 587,
+          "summary": "目标文件：",
+          "keywords": [
+            "Task",
+            "专项单测",
+            "全门禁验证与",
+            "台账收口"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue（2026-12-28 盲审 Neon 退回）",
+          "level": 2,
+          "startLine": 61,
+          "endLine": 114,
+          "tokens": 1846,
+          "summary": "本轮盲审结论：FAIL（需返工）。请按以下队列逐项修复，修复后必须重跑全量受影响门禁与 8 套定向 Vitest，确认真",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "Neon",
+            "FAIL",
+            "Vitest"
+          ]
+        }
+      ]
+    },
+    {
       "path": "production/specs/beads-vfx-gpu-foundation-and-lab/checklist.md",
       "tokens": 1049,
       "lines": 36,
@@ -201950,6 +202799,766 @@
             "wxgame",
             "handoff",
             "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-v11-core-remake/checklist.md",
+      "tokens": 966,
+      "lines": 26,
+      "sha256": "baac84ee4a5963978989197de82821d79eea49532ccdececc20b68760d0716fc",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist — `beads-vfx-v11-core-remake`（`WXG-T-1467` · Wave 1）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 27,
+          "tokens": 948,
+          "summary": "人工项规则：带 [R] 标记的条目只能由用户/QA 在微信开发者工具模拟器或真机目检后勾选，执行端禁止代勾。",
+          "keywords": [
+            "beads-vfx-v11-core-remake",
+            "WXG-T-1467",
+            "Checklist",
+            "beads",
+            "vfx",
+            "v11"
+          ]
+        },
+        {
+          "anchor": "§1 契约与工程红线 `[A]`",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 13,
+          "tokens": 381,
+          "summary": "[x] [A] draw-combo-vfx.ts 中 BOARD_TO_BOARD 改为 arcSign = 1（真正",
+          "keywords": [
+            "[A]",
+            "draw",
+            "combo",
+            "vfx",
+            "BOARD_TO_BOARD",
+            "arcSign"
+          ]
+        },
+        {
+          "anchor": "§2 自动化门禁 `[A]`（执行端实跑并贴真实退出码）",
+          "level": 2,
+          "startLine": 14,
+          "endLine": 21,
+          "tokens": 221,
+          "summary": "[x] [A] pnpm run framework:sync & pnpm run framework:sync:ch",
+          "keywords": [
+            "[A]",
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "自动化门禁"
+          ]
+        },
+        {
+          "anchor": "§3 真机 / 模拟器视觉目检 `[R]`（执行端保留未勾）",
+          "level": 2,
+          "startLine": 22,
+          "endLine": 27,
+          "tokens": 241,
+          "summary": "[ ] [R] 托→盘与盘→盘弧线对齐：两种路径均呈自然向上拱起，实体豆与丝带/头光核全程零错位、零抢跑，拖尾呈“头宽尾",
+          "keywords": [
+            "[R]",
+            "真机",
+            "模拟器视觉目",
+            "执行端保留未"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-v11-core-remake/spec.md",
+      "tokens": 4617,
+      "lines": 160,
+      "sha256": "118298e5c7ef3e360bfb10cd578bd092dd862458e79c0c65f67617b571c9a2ce",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Spec — `beads-vfx-v11-core-remake`（按 v1.1 总纲重做核心飞豆/落点光效引擎）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 161,
+          "tokens": 4589,
+          "summary": "Task ID：WXG-T-1467",
+          "keywords": [
+            "beads-vfx-v11-core-remake",
+            "Spec",
+            "beads",
+            "vfx",
+            "v11",
+            "core"
+          ]
+        },
+        {
+          "anchor": "§1 重做三波路线图与本单（Wave 1）目标",
+          "level": 2,
+          "startLine": 27,
+          "endLine": 37,
+          "tokens": 274,
+          "summary": "按 vfx-design-principles.md v1.1 §9，整套光效重做拆为 3 个可独立验证与盲审的串行子包",
+          "keywords": [
+            "§1",
+            "§9",
+            "Wave",
+            "vfx",
+            "design",
+            "principles"
+          ]
+        },
+        {
+          "anchor": "§2 冻结不变项与工程红线",
+          "level": 2,
+          "startLine": 38,
+          "endLine": 47,
+          "tokens": 266,
+          "summary": "1. 零新增业务 .ts / .meta 文件（L1）：所有新增纯 TS 计算函数全部落入既有 games/beads/",
+          "keywords": [
+            "§2",
+            "meta",
+            "games",
+            "beads",
+            "冻结不变项与",
+            "工程红线"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 48,
+          "endLine": 112,
+          "tokens": 2248,
+          "summary": "",
+          "keywords": [
+            "§3",
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 `games/beads/src/view/play-page/draw-combo-vfx.ts`（§9 #1）",
+          "level": 3,
+          "startLine": 50,
+          "endLine": 53,
+          "tokens": 111,
+          "summary": "在 drawFlights 的 FLIGHT_KIND_BOARD_TO_BOARD 分支，将 arcSign = -1",
+          "keywords": [
+            "§9",
+            "games",
+            "beads",
+            "src",
+            "view",
+            "play"
+          ]
+        },
+        {
+          "anchor": "§3.2 `games/beads/src/config/vfx-events.ts`（§9 #2–#5）",
+          "level": 3,
+          "startLine": 54,
+          "endLine": 91,
+          "tokens": 1362,
+          "summary": "1. 极端珠色亮度钳位（§2.3 & §5.2）：",
+          "keywords": [
+            "§9",
+            "§2.3",
+            "§5.2",
+            "games",
+            "beads",
+            "src"
+          ]
+        },
+        {
+          "anchor": "§3.3 `games/beads/src/config/vfx-theme-manifest.ts`（§4.1）",
+          "level": 3,
+          "startLine": 92,
+          "endLine": 95,
+          "tokens": 112,
+          "summary": "VFX_PARTICLE_POOL_CAPS.trail 从 5 收回 2（严格满足并发 ParticleSystem2",
+          "keywords": [
+            "§4.1",
+            "games",
+            "beads",
+            "src",
+            "config",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§3.4 `games/beads/cocos/assets/scripts/vfx/vfx-pool-runner.ts`（严守 ≤ 320 行）",
+          "level": 3,
+          "startLine": 96,
+          "endLine": 112,
+          "tokens": 589,
+          "summary": "1. 丝带时间/空间解耦与 ≤ 260ms 快收：",
+          "keywords": [
+            "games",
+            "beads",
+            "cocos",
+            "assets",
+            "scripts",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 113,
+          "endLine": 132,
+          "tokens": 368,
+          "summary": "仅允许新增或修改以下路径（超出即越界）：",
+          "keywords": [
+            "§4",
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§5 范围外（Out of Scope）",
+          "level": 2,
+          "startLine": 133,
+          "endLine": 140,
+          "tokens": 93,
+          "summary": "相机缩放/拖拽 60–80ms 快淡出、弹窗避让、暂停/屏外同步与 2D combo Lv3+ 去重（归 Wave 2）",
+          "keywords": [
+            "§5",
+            "Out",
+            "Scope",
+            "combo",
+            "Lv3",
+            "Wave"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 141,
+          "endLine": 161,
+          "tokens": 719,
+          "summary": "1. S1 · BOARD_TO_BOARD 2D/GPU 统一上拱 +Y",
+          "keywords": [
+            "§6",
+            "WHEN",
+            "THEN",
+            "BOARD_TO_BOARD",
+            "GPU",
+            "验收场景"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-v11-core-remake/tasks.md",
+      "tokens": 2248,
+      "lines": 104,
+      "sha256": "b60e7b61f64e262e28499634273a326cbd76c99f14d5244d4d3360ffacab4b8d",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks — `beads-vfx-v11-core-remake`（`WXG-T-1467` · Wave 1）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 105,
+          "tokens": 2231,
+          "summary": "执行前请先阅读 production/specs/beads-vfx-v11-core-remake/spec.md 与",
+          "keywords": [
+            "beads-vfx-v11-core-remake",
+            "WXG-T-1467",
+            "Tasks",
+            "beads",
+            "vfx",
+            "v11"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（可直接复制给 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 23,
+          "tokens": 354,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "可直接复制给"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 29,
+          "tokens": 58,
+          "summary": "Task 1 (2D BOARD_TO_BOARD 上拱) + Task 2 (vfx-events.ts + vfx-",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "BOARD_TO_BOARD",
+            "vfx",
+            "events"
+          ]
+        },
+        {
+          "anchor": "§Task 1：统一 2D `BOARD_TO_BOARD` 上拱弧线（`+Y`）",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 38,
+          "tokens": 187,
+          "summary": "目标文件：",
+          "keywords": [
+            "BOARD_TO_BOARD",
+            "+Y",
+            "Task",
+            "统一",
+            "上拱弧线"
+          ]
+        },
+        {
+          "anchor": "§Task 2：纯 TS 色彩钳位、8 珠面材质族、解耦曲线与 20 颗零抢占预算",
+          "level": 2,
+          "startLine": 39,
+          "endLine": 53,
+          "tokens": 468,
+          "summary": "目标文件：",
+          "keywords": [
+            "Task",
+            "色彩钳位",
+            "珠面材质族",
+            "解耦曲线与",
+            "颗零抢占预算"
+          ]
+        },
+        {
+          "anchor": "§Task 3：`vfx-pool-runner.ts` 按 v1.1 重做飞行、余韵轻尘、`impact` 与 `color-wave`",
+          "level": 2,
+          "startLine": 54,
+          "endLine": 68,
+          "tokens": 441,
+          "summary": "目标文件：games/beads/cocos/assets/scripts/vfx/vfx-pool-runner.ts",
+          "keywords": [
+            "vfx-pool-runner.ts",
+            "impact",
+            "color-wave",
+            "Task",
+            "vfx",
+            "pool"
+          ]
+        },
+        {
+          "anchor": "§Task 4：专项单测、全门禁自验与台账回填",
+          "level": 2,
+          "startLine": 69,
+          "endLine": 101,
+          "tokens": 487,
+          "summary": "目标文件：",
+          "keywords": [
+            "Task",
+            "专项单测",
+            "全门禁自验与",
+            "台账回填"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 102,
+          "endLine": 105,
+          "tokens": 32,
+          "summary": "盲审未开始；若盲审发现 P0/P1 缺陷，将由盲审轨按 T-Fix-01..N 写入本节。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-v11-visual-polish/checklist.md",
+      "tokens": 781,
+      "lines": 24,
+      "sha256": "f411aa15ea4da67e5ead2cef58a74abd9a14b4c9d517a54a71b5f6d5fa031bda",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist — `beads-vfx-v11-visual-polish`（`WXG-T-1468`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 25,
+          "tokens": 765,
+          "summary": "人工项规则：带 [R] 标记的条目只能由用户/QA 在微信开发者工具模拟器或真机目检后勾选，执行端禁止代勾。",
+          "keywords": [
+            "beads-vfx-v11-visual-polish",
+            "WXG-T-1468",
+            "Checklist",
+            "beads",
+            "vfx",
+            "v11"
+          ]
+        },
+        {
+          "anchor": "§1 契约与工程红线 `[A]`",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 12,
+          "tokens": 325,
+          "summary": "[x] [A] atlas_classic_512x256.png 仅原地更新 ribbonBrush 格（其余 7 格",
+          "keywords": [
+            "[A]",
+            "atlas_classic_512x256",
+            "png",
+            "ribbonBrush",
+            "契约与工程红"
+          ]
+        },
+        {
+          "anchor": "§2 自动化门禁 `[A]`（执行端实跑并贴真实退出码）",
+          "level": 2,
+          "startLine": 13,
+          "endLine": 19,
+          "tokens": 125,
+          "summary": "[x] [A] pnpm run framework:sync & pnpm run framework:sync:ch",
+          "keywords": [
+            "[A]",
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "自动化门禁"
+          ]
+        },
+        {
+          "anchor": "§3 真机 / 模拟器视觉目检 `[R]`（执行端保留未勾）",
+          "level": 2,
+          "startLine": 20,
+          "endLine": 25,
+          "tokens": 211,
+          "summary": "[ ] [R] 丝带宽度与体量：经典与樱花双主题丝带均从“2–4px 细针线”升级为饱满柔和的宽彗星光带（~18–22p",
+          "keywords": [
+            "[R]",
+            "真机",
+            "模拟器视觉目",
+            "执行端保留未"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-v11-visual-polish/spec.md",
+      "tokens": 3677,
+      "lines": 122,
+      "sha256": "33171af3d91987d8b944dfbb8d627c24fd327f8e52585ced545befd3b01080cd",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Spec — `beads-vfx-v11-visual-polish`（真机录屏 4 项视觉质感拔高：宽丝带笔触、星尘粒子、连击环避让与通透落座闪）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 123,
+          "tokens": 3631,
+          "summary": "Task ID：WXG-T-1468",
+          "keywords": [
+            "beads-vfx-v11-visual-polish",
+            "Spec",
+            "beads",
+            "vfx",
+            "v11",
+            "visual"
+          ]
+        },
+        {
+          "anchor": "§1 背景与 4 项真机录屏诊断",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 34,
+          "tokens": 410,
+          "summary": "基于 WXG-T-1467 真机 20fps 逐帧复核（00:04.25–04.70 2 颗蓝豆、00:09.55–10",
+          "keywords": [
+            "§1",
+            "WXG",
+            "fps",
+            "背景与",
+            "项真机录屏诊"
+          ]
+        },
+        {
+          "anchor": "§2 冻结不变项与工程红线",
+          "level": 2,
+          "startLine": 35,
+          "endLine": 43,
+          "tokens": 295,
+          "summary": "1. 零新增 src//scripts/ .ts 文件，零编辑 .scene/.prefab/.meta（L1）：原地覆",
+          "keywords": [
+            "§2",
+            "src",
+            "scripts",
+            "scene",
+            "prefab",
+            "meta"
+          ]
+        },
+        {
+          "anchor": "§3 详细改动契约",
+          "level": 2,
+          "startLine": 44,
+          "endLine": 80,
+          "tokens": 1312,
+          "summary": "",
+          "keywords": [
+            "§3",
+            "详细改动契约"
+          ]
+        },
+        {
+          "anchor": "§3.1 拔高点 #1：重制双主题 `ribbonBrush` 格厚度与 4px 安全边",
+          "level": 3,
+          "startLine": 46,
+          "endLine": 58,
+          "tokens": 623,
+          "summary": "1. Classic 合图原地修补脚本 tools/scripts/patch-vfx-classic-ribbon.p",
+          "keywords": [
+            "ribbonBrush",
+            "Classic",
+            "tools",
+            "scripts",
+            "patch",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§3.2 拔高点 #2：Classic 飞豆颗粒切至 `sparkle` 四角星芒（纯数据驱动）",
+          "level": 3,
+          "startLine": 59,
+          "endLine": 65,
+          "tokens": 226,
+          "summary": "1. games/beads/src/config/vfx-theme-manifest.ts & games/bead",
+          "keywords": [
+            "sparkle",
+            "Classic",
+            "games",
+            "beads",
+            "src",
+            "config"
+          ]
+        },
+        {
+          "anchor": "§3.3 拔高点 #3：`combo` 环尺寸/透明/时长收敛，消除压糊 `×19` 木牌文字",
+          "level": 3,
+          "startLine": 66,
+          "endLine": 70,
+          "tokens": 162,
+          "summary": "vfx-pool-runner.ts（ev.kind === 'combo' 分支）：",
+          "keywords": [
+            "combo",
+            "×19",
+            "vfx",
+            "pool",
+            "runner",
+            "kind"
+          ]
+        },
+        {
+          "anchor": "§3.4 拔高点 #4：柔化落座 `softGlow` 并修复 `_activateQuad` 首帧 `peakAlpha`（清除盲审 P2）",
+          "level": 3,
+          "startLine": 71,
+          "endLine": 80,
+          "tokens": 185,
+          "summary": "vfx-pool-runner.ts：",
+          "keywords": [
+            "softGlow",
+            "_activateQuad",
+            "peakAlpha",
+            "activateQuad",
+            "vfx",
+            "pool"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 81,
+          "endLine": 100,
+          "tokens": 430,
+          "summary": "仅允许新增或修改以下路径：",
+          "keywords": [
+            "§4",
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§5 范围外（Out of Scope）",
+          "level": 2,
+          "startLine": 101,
+          "endLine": 108,
+          "tokens": 98,
+          "summary": "相机缩放/拖拽 60–80ms 快淡出、弹窗避让、暂停/屏外同步与 2D combo Lv3+ 去重（留待后续 Wave",
+          "keywords": [
+            "§5",
+            "Out",
+            "Scope",
+            "combo",
+            "Lv3",
+            "Wave"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 109,
+          "endLine": 123,
+          "tokens": 508,
+          "summary": "1. S1 · 双主题 ribbonBrush 像素厚度与 4px 安全边验证",
+          "keywords": [
+            "§6",
+            "WHEN",
+            "THEN",
+            "ribbonBrush",
+            "验收场景"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-v11-visual-polish/tasks.md",
+      "tokens": 2045,
+      "lines": 105,
+      "sha256": "d15f246681ef483464ba1e8f7eb7cfc78a2e4a4aabf0ee6a3b4eb692ce780849",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks — `beads-vfx-v11-visual-polish`（`WXG-T-1468`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 106,
+          "tokens": 2029,
+          "summary": "执行前请先阅读 production/specs/beads-vfx-v11-visual-polish/spec.md",
+          "keywords": [
+            "beads-vfx-v11-visual-polish",
+            "WXG-T-1468",
+            "Tasks",
+            "beads",
+            "vfx",
+            "v11"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（可直接复制给 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 23,
+          "tokens": 382,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "可直接复制给"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 29,
+          "tokens": 56,
+          "summary": "Task 1 (双主题 ribbonBrush 合图重绘) + Task 2 (Classic flight-trail",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "ribbonBrush",
+            "Classic",
+            "flight",
+            "trail"
+          ]
+        },
+        {
+          "anchor": "§Task 1：重制双主题 8 格合图的 `ribbonBrush` 厚度与 4px 安全边",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 45,
+          "tokens": 380,
+          "summary": "目标文件：",
+          "keywords": [
+            "ribbonBrush",
+            "Task",
+            "重制双主题",
+            "格合图的",
+            "厚度与",
+            "安全边"
+          ]
+        },
+        {
+          "anchor": "§Task 2：Classic `flight-trail` 颗粒切换至 `sparkle` 四角星芒",
+          "level": 2,
+          "startLine": 46,
+          "endLine": 55,
+          "tokens": 164,
+          "summary": "目标文件：",
+          "keywords": [
+            "flight-trail",
+            "sparkle",
+            "Task",
+            "Classic",
+            "flight",
+            "trail"
+          ]
+        },
+        {
+          "anchor": "§Task 3：`vfx-pool-runner.ts` 4 项回调、避让与首帧 alpha 修复（≤ 320L）",
+          "level": 2,
+          "startLine": 56,
+          "endLine": 68,
+          "tokens": 339,
+          "summary": "目标文件：games/beads/cocos/assets/scripts/vfx/vfx-pool-runner.ts",
+          "keywords": [
+            "vfx-pool-runner.ts",
+            "Task",
+            "vfx",
+            "pool",
+            "runner",
+            "alpha"
+          ]
+        },
+        {
+          "anchor": "§Task 4：像素/契约专项单测、全门禁自验与台账回填",
+          "level": 2,
+          "startLine": 69,
+          "endLine": 102,
+          "tokens": 491,
+          "summary": "目标文件：",
+          "keywords": [
+            "Task",
+            "像素",
+            "契约专项单测",
+            "全门禁自验与",
+            "台账回填"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 103,
+          "endLine": 106,
+          "tokens": 32,
+          "summary": "盲审未开始；若盲审发现 P0/P1 缺陷，将由盲审轨按 T-Fix-01..N 写入本节。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue"
           ]
         }
       ]

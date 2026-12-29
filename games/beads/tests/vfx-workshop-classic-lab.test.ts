@@ -108,7 +108,7 @@ describe('WXG-T-1460 午后工坊 VfxLab 黄金样板契约与静态红线门禁
     }
 
     const runnerSrc = readFileSync(resolve(VFX_SCRIPTS_DIR, 'vfx-pool-runner.ts'), 'utf8');
-    expect(runnerSrc).toContain('VFX_RIBBON_POOL_CAP = 24');
+    expect(runnerSrc).toContain('VFX_RIBBON_POOL_CAP = 40');
     expect(runnerSrc).toContain('catPaw');
     expect(runnerSrc).toContain('foilRibbon');
     expect(runnerSrc).not.toMatch(/isOverlay\s*\?\s*9\.0/);

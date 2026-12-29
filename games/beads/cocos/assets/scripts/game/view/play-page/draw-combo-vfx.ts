@@ -23,7 +23,7 @@ import {
     type ComboToastSample,
 } from '../../systems/combo-vfx';
 import { drawFilledBead, type FilledBeadOptions } from '../bead-render';
-import { drawComboPlaque, drawComboSparks } from './combo/plaque-vfx';
+import { COMBO_TOAST_MAX_SCALE, comboToastXMargin, drawComboPlaque, drawComboSparks } from './combo/plaque-vfx';
 import {
     BEAD_HIGHLIGHT_HEX,
     DEMO_BEAD_INKS,
@@ -141,7 +141,7 @@ export function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, in
       toY = boardCenterY(snap, snap.flightToRows[i]!);
       fromSize = snap.gridCell;
       toSize = snap.gridCell;
-      arcSign = -1; // [BUGFIX] 盘→盘弧线向上凸（⛔ 下凸穿越底槽区域）
+      arcSign = 1; // [v1.1] Y-up 坐标系 +Y 真正向上拱，与 TRAY_TO_BOARD 及 GPU upArcOnly 同源
       if (!onScreen(fromX, fromY, fromSize, builder.height)) {
         const half = fromSize / 2;
         fromX = Math.min(Math.max(fromX, liveVisibleXMinVal() + half), liveVisibleXMaxVal() - half);
@@ -196,7 +196,6 @@ const TIME_FLY_PLATE_H = 42;
 const TIME_FLY_LABEL_FONT = 'bold 28px sans-serif';
 const comboStarVerts: number[] = new Array(8).fill(0);
 const comboSweepVerts: number[] = new Array(8).fill(0);
-const COMBO_TOAST_X_MARGIN = 90;
 const COMBO_TOAST_FONT_BASE = 34;
 const COMBO_HALO_W = 14;
 const COMBO_HALO_ALPHAS = [0.20, 0.12, 0.06] as const;
@@ -468,9 +467,10 @@ export function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot, t
             const ay = trow >= 0
                 ? comboCellCenterY(snap, trow)
                 : comboCellCenterY(snap, (snap.gridRows - 1) / 2);
-            const tx = Math.min(DESIGN_W - COMBO_TOAST_X_MARGIN, Math.max(COMBO_TOAST_X_MARGIN, ax));
+            const marginX = comboToastXMargin(tier);
+            const tx = Math.min(DESIGN_W - marginX, Math.max(marginX, ax));
             const ty = Math.min(yHi, Math.max(yLo, ay + COMBO_TOAST_OFFSET_Y + comboToastSample.dy));
-            const sc = Math.min(1.22, Math.max(0, comboToastSample.scale));
+            const sc = Math.min(COMBO_TOAST_MAX_SCALE, Math.max(0, comboToastSample.scale));
             const points = snap.comboToastPoints[i] ?? 0;
             if (sc > 0) {
                 drawComboPlaque(builder, tier, tx, ty, sc, a, rm, snap.comboToastProgress[i]!, haloGlow);
