@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4643,
       "lines": 150,
-      "sha256": "3af74b8af90505066ff6800d189cb8799c6f04ed077fc0bd09863d5c2770af0b",
+      "sha256": "14ab51088fc5fd71707ac42fe857874a973af27854fe136f88a463fc88791392",
       "tier": "normal",
       "sections": [
         {
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "76852e2bd2d06471cc62f7eb87a8ded7b9ac97d58a8b5a0d030fb8c9a0a7df7f",
+      "sha256": "8ed2d37addfc1bbef79d8285d1519770d79f7cc9660ca824f4f78e4b2c4943a2",
       "tier": "normal",
       "sections": [
         {
@@ -849,7 +849,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 746 行 / 232274 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 746 行 / 232305 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -39815,6 +39815,161 @@
             "png",
             "已拍板决策记",
             "用户确认"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/proposals/2026-12-29-powerup-reserve-and-loadout.md",
+      "tokens": 2309,
+      "lines": 88,
+      "sha256": "b27f49f40a67a4b61d7f045aa155a6078a3ed828f8597e01181efa13c549488f",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§千面拼豆 · 二期储备道具池与可替换道具槽（Loadout）提案",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 89,
+          "tokens": 2283,
+          "summary": "状态：📋 提案留档 / 未排期（WXG-T-1477，2026-12-29）",
+          "keywords": [
+            "Loadout",
+            "WXG",
+            "千面拼豆",
+            "二期储备道具",
+            "池与可替换道",
+            "具槽"
+          ]
+        },
+        {
+          "anchor": "§1 现状四件覆盖矩阵与空白轴",
+          "level": 2,
+          "startLine": 8,
+          "endLine": 20,
+          "tokens": 229,
+          "summary": "当前一期 4 件道具已覆盖 4 个基础救场维度，但存在两个高爽感空白轴与一个禅意废槽痛点：",
+          "keywords": [
+            "现状四件覆盖",
+            "矩阵与空白轴"
+          ]
+        },
+        {
+          "anchor": "§2 二期储备道具池（3 项候选）",
+          "level": 2,
+          "startLine": 21,
+          "endLine": 57,
+          "tokens": 955,
+          "summary": "",
+          "keywords": [
+            "二期储备道具",
+            "项候选"
+          ]
+        },
+        {
+          "anchor": "§2.1 首选储备 #5：点彩吸笔 / 分色磁笔（`colorRestore`）— 色系定向收割轴",
+          "level": 3,
+          "startLine": 23,
+          "endLine": 33,
+          "tokens": 344,
+          "summary": "行业对标：*Royal Match* 彩球（Light Ball）、*Match Factory* 吸铁石（Magnet",
+          "keywords": [
+            "colorRestore",
+            "Royal",
+            "Match",
+            "Light",
+            "Ball",
+            "Factory"
+          ]
+        },
+        {
+          "anchor": "§2.2 次选储备 #6A：连珠磁环 / 巧手护符（`chainBuff`）— 主动操作流 Buff 轴",
+          "level": 3,
+          "startLine": 34,
+          "endLine": 41,
+          "tokens": 247,
+          "summary": "行业对标：*Royal Match* Super 增益、*Match Factory* 连击加速。",
+          "keywords": [
+            "chainBuff",
+            "Buff",
+            "Royal",
+            "Match",
+            "Super",
+            "Factory"
+          ]
+        },
+        {
+          "anchor": "§2.3 次选储备 #6B：十字压尺 / 经纬尺（`crossRestore`）— 轴向几何收割轴",
+          "level": 3,
+          "startLine": 42,
+          "endLine": 47,
+          "tokens": 150,
+          "summary": "行业对标：*Candy Crush* 条纹糖、*Royal Match* 火箭。",
+          "keywords": [
+            "crossRestore",
+            "Candy",
+            "Crush",
+            "Royal",
+            "Match",
+            "次选储备"
+          ]
+        },
+        {
+          "anchor": "§2.4 明确淘汰项（不纳入储备）",
+          "level": 3,
+          "startLine": 48,
+          "endLine": 57,
+          "tokens": 111,
+          "summary": "托盘扩槽道具 与现有 S4 激励视频 btn_expand（托盘扩容）直接冲突",
+          "keywords": [
+            "btn_expand",
+            "明确淘汰项",
+            "不纳入储备"
+          ]
+        },
+        {
+          "anchor": "§3 可替换道具槽（Loadout）设计原则",
+          "level": 2,
+          "startLine": 58,
+          "endLine": 67,
+          "tokens": 265,
+          "summary": "休闲益智品类忌讳把换装做成重型 RPG 背包页，遵循 「中期解锁 + 两处极简换装点 + 局内槽数收敛」：",
+          "keywords": [
+            "Loadout",
+            "RPG",
+            "可替换道具槽",
+            "设计原则"
+          ]
+        },
+        {
+          "anchor": "§4 一期 Phase 2 低成本架构预埋清单（不写二期玩法）",
+          "level": 2,
+          "startLine": 68,
+          "endLine": 77,
+          "tokens": 225,
+          "summary": "在不提前实现任何二期新道具与换装 UI 的前提下，Phase 2 施工时顺手完成以下 3 项低成本解耦，避免二期返工：",
+          "keywords": [
+            "Phase",
+            "一期",
+            "低成本架构预",
+            "埋清单",
+            "不写二期玩法"
+          ]
+        },
+        {
+          "anchor": "§5 待拍板议题：局内道具槽位数量（3 槽 vs 4 槽 vs 3→4 渐进扩槽）",
+          "level": 2,
+          "startLine": 78,
+          "endLine": 89,
+          "tokens": 401,
+          "summary": "现役 powerup-layout.ts 已同时具备 3 槽（176×116, gap 60, 总宽 648px）与 4",
+          "keywords": [
+            "powerup",
+            "layout",
+            "gap",
+            "待拍板议题",
+            "局内道具槽位",
+            "数量"
           ]
         }
       ]
@@ -86188,17 +86343,17 @@
     },
     {
       "path": "production/BACKLOG.md",
-      "tokens": 12637,
-      "lines": 50,
-      "sha256": "a8ca70b8649869e71e760cdf9a15570aed6b6ef2b485979504765e911914cf2b",
+      "tokens": 12767,
+      "lines": 51,
+      "sha256": "1324dc7c846dffac754bbfa270d8a4a736de37b38241ccf69c407aa7e2c58bbd",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§未排期提案与留档（BACKLOG）",
           "level": 1,
           "startLine": 1,
-          "endLine": 51,
-          "tokens": 12624,
+          "endLine": 52,
+          "tokens": 12754,
           "summary": "从 production/TASKS.md 拆出（WXG-T-407，2026-10-26 用户裁「拆 BACKLOG ",
           "keywords": [
             "BACKLOG",
@@ -109318,9 +109473,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 232274,
+      "tokens": 232305,
       "lines": 746,
-      "sha256": "85d9d9cae6f9ea68dcca6b40d13e1d8ad7c15137797045c710bb563ee7e92745",
+      "sha256": "4dfa209962c38997ed9714e7019cca9109a04072fb6df355a7f5fffc850e79cc",
       "tier": "hot",
       "sections": [
         {
@@ -109328,7 +109483,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 747,
-          "tokens": 232265,
+          "tokens": 232296,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
