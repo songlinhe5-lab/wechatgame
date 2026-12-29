@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4643,
       "lines": 150,
-      "sha256": "f91670dc2ed8d1743938699fa45755f9e47b043114613d89ad1e0707a4cc3033",
+      "sha256": "4e93109e9294d998084947c08939d701024bb6df890e90e4f3d03494a0c44793",
       "tier": "normal",
       "sections": [
         {
@@ -465,7 +465,7 @@
           "startLine": 1,
           "endLine": 151,
           "tokens": 4630,
-          "summary": "生成：2026-12-28 · 由 tools/scripts/build-context-index.mjs 自动生成",
+          "summary": "生成：2026-12-29 · 由 tools/scripts/build-context-index.mjs 自动生成",
           "keywords": [
             "ctx",
             "BUDGET",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "94148860cfc15ed54523f695c2aa0e1833b50f05388a9eb2e67e438721495bfe",
+      "sha256": "cd209ce03104bc5f2bbcc25873d112723c3fba63fe8e9717687d6bb7a1eaa6d1",
       "tier": "normal",
       "sections": [
         {
@@ -30843,6 +30843,235 @@
             "harness",
             "shape",
             "CPU"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/specs/vfx-design-principles.md",
+      "tokens": 7978,
+      "lines": 220,
+      "sha256": "29f2275ff20f9f7ca373cf63304fb427d20d8f6b65f79a4bd020c873a75e1e55",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§《千面拼豆》光效与粒子设计总纲（VFX Design Principles）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 221,
+          "tokens": 7955,
+          "summary": "版本：v1.1（2026-12-29 评审定稿，作为本轮 GPU/2D 光效重做唯一准则）",
+          "keywords": [
+            "VFX",
+            "Design",
+            "Principles",
+            "GPU",
+            "千面拼豆",
+            "光效与粒子设"
+          ]
+        },
+        {
+          "anchor": "§1 核心定位与品类气质",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 27,
+          "tokens": 238,
+          "summary": "《千面拼豆》的光效服务于“午后工坊实体手作拼豆”的触感，而不是奇幻魔法弹道。所有光效与粒子必须同时满足三项底层标准：",
+          "keywords": [
+            "核心定位与品",
+            "类气质"
+          ]
+        },
+        {
+          "anchor": "§2 美学与视听基础原则（8 条基线）",
+          "level": 2,
+          "startLine": 28,
+          "endLine": 62,
+          "tokens": 1319,
+          "summary": "1. 80 / 15 / 5 能量层级",
+          "keywords": [
+            "美学与视听基",
+            "础原则",
+            "条基线"
+          ]
+        },
+        {
+          "anchor": "§3 动画轨迹、双轨均衡与空间边界原则（5 条协同铁律）",
+          "level": 2,
+          "startLine": 63,
+          "endLine": 115,
+          "tokens": 2059,
+          "summary": "",
+          "keywords": [
+            "动画轨迹",
+            "双轨均衡与空",
+            "间边界原则",
+            "条协同铁律"
+          ]
+        },
+        {
+          "anchor": "§3.1 轨迹、方向与时间/空间解耦律（Trajectory & Taper Lock）",
+          "level": 3,
+          "startLine": 65,
+          "endLine": 72,
+          "tokens": 493,
+          "summary": "统一上拱方向（Y-up +Y）：RenderModel 与 Cocos 局部空间均为 Y-up（+Y 朝顶栏 HUD）。",
+          "keywords": [
+            "Trajectory",
+            "Taper",
+            "Lock",
+            "RenderModel",
+            "Cocos",
+            "HUD"
+          ]
+        },
+        {
+          "anchor": "§3.2 2D 物理 × GPU 光感单一职责律（No-Overlap Split）",
+          "level": 3,
+          "startLine": 73,
+          "endLine": 78,
+          "tokens": 257,
+          "summary": "同一交互事件严禁在 2D 画布与 GPU 侧重复绘制同一种图形：",
+          "keywords": [
+            "GPU",
+            "Overlap",
+            "Split",
+            "物理",
+            "光感单一职责"
+          ]
+        },
+        {
+          "anchor": "§3.3 分层时长黄金比例律（Layered Tempo Budget）",
+          "level": 3,
+          "startLine": 79,
+          "endLine": 86,
+          "tokens": 252,
+          "summary": "高频日常操作严守“主结构快收 + 空气余韵分层”，既保证快手连点干脆不遮格，又保留工坊/樱花的灵动存在感：",
+          "keywords": [
+            "Layered",
+            "Tempo",
+            "Budget",
+            "分层时长黄金",
+            "比例律"
+          ]
+        },
+        {
+          "anchor": "§3.4 密度曲线、路径分级与舒适红线均衡律",
+          "level": 3,
+          "startLine": 87,
+          "endLine": 100,
+          "tokens": 407,
+          "summary": "贴合三次错峰密度曲线：批量放置采用 placementFlightDelayMs(order) = 220 * (1 -",
+          "keywords": [
+            "placementFlightDelayMs",
+            "order",
+            "密度曲线",
+            "路径分级与舒",
+            "适红线均衡律"
+          ]
+        },
+        {
+          "anchor": "§3.5 层级（Z-Order）、相机缩放/拖拽、屏外与生命周期红线",
+          "level": 3,
+          "startLine": 101,
+          "endLine": 115,
+          "tokens": 544,
+          "summary": "1. Z-Order 层级护栏：",
+          "keywords": [
+            "Order",
+            "层级",
+            "相机缩放",
+            "拖拽",
+            "屏外与生命周",
+            "期红线"
+          ]
+        },
+        {
+          "anchor": "§4 性能与资源硬预算（微信小游戏红线）",
+          "level": 2,
+          "startLine": 116,
+          "endLine": 134,
+          "tokens": 573,
+          "summary": "1. Sprite/Quad 合批优先，ParticleSystem2D 严控并发",
+          "keywords": [
+            "Sprite",
+            "Quad",
+            "ParticleSystem2D",
+            "性能与资源硬",
+            "预算",
+            "微信小游戏红"
+          ]
+        },
+        {
+          "anchor": "§5 功能指示与玩法可读性铁律（Playability First）",
+          "level": 2,
+          "startLine": 135,
+          "endLine": 156,
+          "tokens": 726,
+          "summary": "1. 空间因果牵引（从哪来 → 落去哪）",
+          "keywords": [
+            "Playability",
+            "First",
+            "功能指示与玩",
+            "法可读性铁律"
+          ]
+        },
+        {
+          "anchor": "§6 渲染管线、混合模式与资产生产硬契约（重做接口规范）",
+          "level": 2,
+          "startLine": 157,
+          "endLine": 175,
+          "tokens": 614,
+          "summary": "1. 统一预乘混合红线（Single-Pass Premul）",
+          "keywords": [
+            "Single",
+            "Pass",
+            "Premul",
+            "渲染管线",
+            "混合模式与资",
+            "产生产硬契约"
+          ]
+        },
+        {
+          "anchor": "§7 全事件「动画 × 光效 × 性能 × 指示」落地总表",
+          "level": 2,
+          "startLine": 176,
+          "endLine": 192,
+          "tokens": 780,
+          "summary": "TRAY_TO_BOARD（P3） 155ms outQuad + 上拱 +Y + 1.12× 实体豆位移与透视缩放 按",
+          "keywords": [
+            "TRAY_TO_BOARD",
+            "outQuad",
+            "全事件",
+            "动画",
+            "光效",
+            "性能"
+          ]
+        },
+        {
+          "anchor": "§8 量化验收基准与 `VfxLab` 对照剧本",
+          "level": 2,
+          "startLine": 193,
+          "endLine": 209,
+          "tokens": 438,
+          "summary": "所有基于本总纲重做的光效，必须通过以下固定对照验收后方可合入：",
+          "keywords": [
+            "VfxLab",
+            "量化验收基准",
+            "对照剧本"
+          ]
+        },
+        {
+          "anchor": "§9 现网对齐待改造清单（v1.1 重做路线图）",
+          "level": 2,
+          "startLine": 210,
+          "endLine": 221,
+          "tokens": 586,
+          "summary": "对照本总纲检查现网代码，重做分以下 7 项按序推进：",
+          "keywords": [
+            "现网对齐待改",
+            "造清单",
+            "重做路线图"
           ]
         }
       ]
@@ -61712,7 +61941,7 @@
       "path": "memory/INDEX.md",
       "tokens": 15712,
       "lines": 374,
-      "sha256": "9da02c8d1258606bdf97f9863dddb247f5013f6fdf91c641e2ef80154589b316",
+      "sha256": "cf270b19968917f1fab4dd09fbb1ff1a43d3ee8c5e1504f6120169f9b5d34942",
       "tier": "normal",
       "sections": [
         {
@@ -61803,7 +62032,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-12-18.md` — 321 tok｜1 节｜**蒸馏到期 2027-01-17**（剩 20 天）",
+          "anchor": "§`memory/2026-12-18.md` — 321 tok｜1 节｜**蒸馏到期 2027-01-17**（剩 19 天）",
           "level": 3,
           "startLine": 73,
           "endLine": 78,
@@ -61819,7 +62048,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-12-13.md` — 2,022 tok｜5 节｜**蒸馏到期 2027-01-12**（剩 15 天）",
+          "anchor": "§`memory/2026-12-13.md` — 2,022 tok｜5 节｜**蒸馏到期 2027-01-12**（剩 14 天）",
           "level": 3,
           "startLine": 79,
           "endLine": 88,
@@ -61835,7 +62064,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-22.md` — 398 tok｜0 节｜**蒸馏已到期（2026-11-21，已过期 37 天）**",
+          "anchor": "§`memory/2026-10-22.md` — 398 tok｜0 节｜**蒸馏已到期（2026-11-21，已过期 38 天）**",
           "level": 3,
           "startLine": 89,
           "endLine": 93,
@@ -61850,7 +62079,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-21.md` — 5,478 tok｜10 节｜**蒸馏已到期（2026-11-20，已过期 38 天）**",
+          "anchor": "§`memory/2026-10-21.md` — 5,478 tok｜10 节｜**蒸馏已到期（2026-11-20，已过期 39 天）**",
           "level": 3,
           "startLine": 94,
           "endLine": 108,
@@ -61866,7 +62095,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-20.md` — 1,785 tok｜4 节｜**蒸馏已到期（2026-11-19，已过期 39 天）**",
+          "anchor": "§`memory/2026-10-20.md` — 1,785 tok｜4 节｜**蒸馏已到期（2026-11-19，已过期 40 天）**",
           "level": 3,
           "startLine": 109,
           "endLine": 117,
@@ -61882,7 +62111,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-14.md` — 142 tok｜2 节｜2 节已外移｜**蒸馏已到期（2026-11-13，已过期 45 天）**",
+          "anchor": "§`memory/2026-10-14.md` — 142 tok｜2 节｜2 节已外移｜**蒸馏已到期（2026-11-13，已过期 46 天）**",
           "level": 3,
           "startLine": 118,
           "endLine": 124,
@@ -61898,7 +62127,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-13.md` — 4,542 tok｜8 节｜5 节已外移｜**蒸馏已到期（2026-11-12，已过期 46 天）**",
+          "anchor": "§`memory/2026-10-13.md` — 4,542 tok｜8 节｜5 节已外移｜**蒸馏已到期（2026-11-12，已过期 47 天）**",
           "level": 3,
           "startLine": 125,
           "endLine": 137,
@@ -61914,7 +62143,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-12.md` — 6,315 tok｜7 节｜**蒸馏已到期（2026-11-11，已过期 47 天）**",
+          "anchor": "§`memory/2026-10-12.md` — 6,315 tok｜7 节｜**蒸馏已到期（2026-11-11，已过期 48 天）**",
           "level": 3,
           "startLine": 138,
           "endLine": 149,
@@ -61930,7 +62159,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-10.md` — 2,825 tok｜2 节｜**蒸馏已到期（2026-11-09，已过期 49 天）**",
+          "anchor": "§`memory/2026-10-10.md` — 2,825 tok｜2 节｜**蒸馏已到期（2026-11-09，已过期 50 天）**",
           "level": 3,
           "startLine": 150,
           "endLine": 156,
@@ -61945,7 +62174,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-09.md` — 358 tok｜0 节｜**蒸馏已到期（2026-11-08，已过期 50 天）**",
+          "anchor": "§`memory/2026-10-09.md` — 358 tok｜0 节｜**蒸馏已到期（2026-11-08，已过期 51 天）**",
           "level": 3,
           "startLine": 157,
           "endLine": 161,
@@ -61960,7 +62189,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-07.md` — 5,905 tok｜4 节｜**蒸馏已到期（2026-11-06，已过期 52 天）**",
+          "anchor": "§`memory/2026-10-07.md` — 5,905 tok｜4 节｜**蒸馏已到期（2026-11-06，已过期 53 天）**",
           "level": 3,
           "startLine": 162,
           "endLine": 170,
@@ -61976,7 +62205,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-06.md` — 2,680 tok｜2 节｜**蒸馏已到期（2026-11-05，已过期 53 天）**",
+          "anchor": "§`memory/2026-10-06.md` — 2,680 tok｜2 节｜**蒸馏已到期（2026-11-05，已过期 54 天）**",
           "level": 3,
           "startLine": 171,
           "endLine": 177,
@@ -61992,7 +62221,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-05.md` — 4,344 tok｜0 节｜**蒸馏已到期（2026-11-04，已过期 54 天）**",
+          "anchor": "§`memory/2026-10-05.md` — 4,344 tok｜0 节｜**蒸馏已到期（2026-11-04，已过期 55 天）**",
           "level": 3,
           "startLine": 178,
           "endLine": 182,
@@ -62007,7 +62236,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-04.md` — 28,255 tok｜14 节｜14 节已外移｜**蒸馏已到期（2026-11-03，已过期 55 天）**",
+          "anchor": "§`memory/2026-10-04.md` — 28,255 tok｜14 节｜14 节已外移｜**蒸馏已到期（2026-11-03，已过期 56 天）**",
           "level": 3,
           "startLine": 183,
           "endLine": 201,
@@ -62023,7 +62252,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-03.md` — 79 tok｜1 节｜1 节已外移｜**蒸馏已到期（2026-11-02，已过期 56 天）**",
+          "anchor": "§`memory/2026-10-03.md` — 79 tok｜1 节｜1 节已外移｜**蒸馏已到期（2026-11-02，已过期 57 天）**",
           "level": 3,
           "startLine": 202,
           "endLine": 207,
@@ -62039,7 +62268,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-29.md` — 7,239 tok｜0 节｜**蒸馏已到期（2026-10-29，已过期 60 天）**",
+          "anchor": "§`memory/2026-09-29.md` — 7,239 tok｜0 节｜**蒸馏已到期（2026-10-29，已过期 61 天）**",
           "level": 3,
           "startLine": 208,
           "endLine": 212,
@@ -62054,7 +62283,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-28.md` — 1,352 tok｜10 节｜9 节已外移｜**蒸馏已到期（2026-10-28，已过期 61 天）**",
+          "anchor": "§`memory/2026-09-28.md` — 1,352 tok｜10 节｜9 节已外移｜**蒸馏已到期（2026-10-28，已过期 62 天）**",
           "level": 3,
           "startLine": 213,
           "endLine": 227,
@@ -62070,7 +62299,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-27.md` — 6,212 tok｜3 节｜**蒸馏已到期（2026-10-27，已过期 62 天）**",
+          "anchor": "§`memory/2026-09-27.md` — 6,212 tok｜3 节｜**蒸馏已到期（2026-10-27，已过期 63 天）**",
           "level": 3,
           "startLine": 228,
           "endLine": 235,
@@ -62086,7 +62315,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-22.md` — 1,263 tok｜1 节｜**蒸馏已到期（2026-10-22，已过期 67 天）**",
+          "anchor": "§`memory/2026-09-22.md` — 1,263 tok｜1 节｜**蒸馏已到期（2026-10-22，已过期 68 天）**",
           "level": 3,
           "startLine": 236,
           "endLine": 241,
@@ -62102,7 +62331,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-17.md` — 6,817 tok｜12 节｜**蒸馏已到期（2026-10-17，已过期 72 天）**",
+          "anchor": "§`memory/2026-09-17.md` — 6,817 tok｜12 节｜**蒸馏已到期（2026-10-17，已过期 73 天）**",
           "level": 3,
           "startLine": 242,
           "endLine": 258,
@@ -62118,7 +62347,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-16.md` — 4,236 tok｜7 节｜1 节已外移｜**蒸馏已到期（2026-10-16，已过期 73 天）**",
+          "anchor": "§`memory/2026-09-16.md` — 4,236 tok｜7 节｜1 节已外移｜**蒸馏已到期（2026-10-16，已过期 74 天）**",
           "level": 3,
           "startLine": 259,
           "endLine": 270,
@@ -62134,7 +62363,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-15.md` — 3,449 tok｜12 节｜6 节已外移｜**蒸馏已到期（2026-10-15，已过期 74 天）**",
+          "anchor": "§`memory/2026-09-15.md` — 3,449 tok｜12 节｜6 节已外移｜**蒸馏已到期（2026-10-15，已过期 75 天）**",
           "level": 3,
           "startLine": 271,
           "endLine": 287,
@@ -62150,7 +62379,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-14.md` — 6,911 tok｜23 节｜7 节已外移｜**蒸馏已到期（2026-10-14，已过期 75 天）**",
+          "anchor": "§`memory/2026-09-14.md` — 6,911 tok｜23 节｜7 节已外移｜**蒸馏已到期（2026-10-14，已过期 76 天）**",
           "level": 3,
           "startLine": 288,
           "endLine": 315,
@@ -62166,7 +62395,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-13.md` — 6,645 tok｜16 节｜**蒸馏已到期（2026-10-13，已过期 76 天）**",
+          "anchor": "§`memory/2026-09-13.md` — 6,645 tok｜16 节｜**蒸馏已到期（2026-10-13，已过期 77 天）**",
           "level": 3,
           "startLine": 316,
           "endLine": 336,
@@ -62182,7 +62411,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-12.md` — 3,132 tok｜13 节｜4 节已外移｜**蒸馏已到期（2026-10-12，已过期 77 天）**",
+          "anchor": "§`memory/2026-09-12.md` — 3,132 tok｜13 节｜4 节已外移｜**蒸馏已到期（2026-10-12，已过期 78 天）**",
           "level": 3,
           "startLine": 337,
           "endLine": 354,
@@ -62198,7 +62427,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-11.md` — 5,617 tok｜11 节｜**蒸馏已到期（2026-10-11，已过期 78 天）**",
+          "anchor": "§`memory/2026-09-11.md` — 5,617 tok｜11 节｜**蒸馏已到期（2026-10-11，已过期 79 天）**",
           "level": 3,
           "startLine": 355,
           "endLine": 375,
