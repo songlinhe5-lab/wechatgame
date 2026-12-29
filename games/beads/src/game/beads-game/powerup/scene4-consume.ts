@@ -36,6 +36,10 @@ export class TutorialScene4Consume {
    */
   canAfford(type: AllPowerupType): boolean {
     if (type === 'hourglass') return false; // Scene 4 只点名老三件；沙漏另有 Scene 4B
+    // 生产库存化模式（注入了库存读口）：以真实库存为准，避免旧账号免费标在迁移后仍返 true 误入瞄准态。
+    if (this._host.hasPowerupInventoryReader) {
+      return (this._host.powerupInventoryCount?.(type) ?? 0) > 0;
+    }
     if (this._host.powerups.freeUses(type) > 0) return true;
     return (this._host.powerupInventoryCount?.(type) ?? 0) > 0;
   }

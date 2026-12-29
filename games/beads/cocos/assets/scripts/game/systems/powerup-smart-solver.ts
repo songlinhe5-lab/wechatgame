@@ -36,11 +36,21 @@ export interface AnchoredWindowResult {
   readonly cells: AffectedCell[];
 }
 
+export interface BestWindowAnchorResult extends AnchoredWindowResult {
+  readonly anchorRow: number;
+  readonly anchorCol: number;
+}
+
 export interface LocalSieveResult {
   readonly cells: AffectedCell[];
   readonly radiusCells: number;
   /** 圈内 1 颗孤豆数量（瞄准预览反馈用）。 */
   readonly fragCount: number;
+}
+
+export interface BestSieveAnchorResult extends LocalSieveResult {
+  readonly anchorRow: number;
+  readonly anchorCol: number;
 }
 
 /**
@@ -122,16 +132,7 @@ export function computeAnchoredWindowRect(
   return { row: top, col: left, rows: winRows, cols: winCols };
 }
 
-/**
- * 熨贴片锚定窗口选珠：窗口内所有错位珠按对角波前 `(r + c)` 升序排列（行主序破平）。
- */
-export function selectAnchoredWindow(
-  grid: BeadGrid,
-  anchorRow: number,
-  anchorCol: number,
-  winDim: readonly [number, number],
-): AnchoredWindowResult {
-  const rect = computeAnchoredWindowRect(grid, anchorRow, anchorCol, winDim);
+function collectWindowCells(grid: BeadGrid, rect: PowerupWindowRect): AffectedCell[] {
   const cells: AffectedCell[] = [];
   const rEnd = rect.row + rect.rows;
   const cEnd = rect.col + rect.cols;
@@ -147,7 +148,110 @@ export function selectAnchoredWindow(
     if (a.row !== b.row) return a.row - b.row;
     return a.col - b.col;
   });
-  return { rect, cells };
+  return cells;
+}
+
+/**
+ * 熨贴片锚定窗口选珠：窗口内所有错位珠按对角波前 `(r + c)` 升序排列（行主序破平）。
+ * 非方窗（如 Lv2 `6×7`）自动比较横/竖两种朝向，取错位珠更多者（平票保原朝向）。
+ */
+export function selectAnchoredWindow(
+  grid: BeadGrid,
+  anchorRow: number,
+  anchorCol: number,
+  winDim: readonly [number, number],
+): AnchoredWindowResult {
+  const rectA = computeAnchoredWindowRect(grid, anchorRow, anchorCol, winDim);
+  const cellsA = collectWindowCells(grid, rectA);
+  if (winDim[0] !== winDim[1]) {
+    const rectB = computeAnchoredWindowRect(grid, anchorRow, anchorCol, [winDim[1], winDim[0]]);
+    const cellsB = collectWindowCells(grid, rectB);
+    if (cellsB.length > cellsA.length) return { rect: rectB, cells: cellsB };
+  }
+  return { rect: rectA, cells: cellsA };
+}
+
+/**
+ * 熨贴片最优锚点搜索（确定性、零 RNG）：扫全盘找错位珠最密集窗口（非方窗扫横/竖双朝向），
+ * 平票按朝向优先 → 行小 → 列小破平，供 1A 付费/广告直发与瞄准默认预选共用。
+ */
+export function findBestWindowAnchor(
+  grid: BeadGrid,
+  winDim: readonly [number, number],
+): BestWindowAnchorResult {
+  const rows = grid.rows;
+  const cols = grid.cols;
+  const [dh, dw] = winDim;
+  const shapes: readonly (readonly [number, number])[] = dh === dw ? [[dh, dw]] : [[dh, dw], [dw, dh]];
+  let bestRect: PowerupWindowRect = computeAnchoredWindowRect(grid, Math.floor(rows * 0.5), Math.floor(cols * 0.5), winDim);
+  let bestCount = -1;
+  for (let si = 0; si < shapes.length; si++) {
+    const sh = Math.min(rows, Math.max(1, shapes[si]![0]));
+    const sw = Math.min(cols, Math.max(1, shapes[si]![1]));
+    for (let r0 = 0; r0 + sh <= rows; r0++) {
+      for (let c0 = 0; c0 + sw <= cols; c0++) {
+        let count = 0;
+        for (let r = r0; r < r0 + sh; r++) {
+          for (let c = c0; c < c0 + sw; c++) {
+            if (grid.isMisplaced(r, c)) count += 1;
+          }
+        }
+        if (count > bestCount) {
+          bestCount = count;
+          bestRect = { row: r0, col: c0, rows: sh, cols: sw };
+        }
+      }
+    }
+  }
+  const anchorRow = Math.floor(bestRect.row + (bestRect.rows - 1) * 0.5);
+  const anchorCol = Math.floor(bestRect.col + (bestRect.cols - 1) * 0.5);
+  return { anchorRow, anchorCol, rect: bestRect, cells: collectWindowCells(grid, bestRect) };
+}
+
+/**
+ * 抖豆筛最优锚点搜索（确定性、零 RNG）：以错位珠为候选中心，最大化「圈内孤豆×10 + 圈内错位珠」，
+ * 平票按行主序破平，供 1A 付费/广告直发与瞄准默认预选共用。
+ */
+export function findBestSieveAnchor(
+  grid: BeadGrid,
+  count: number,
+  radiusCells: number,
+): BestSieveAnchorResult {
+  const rows = grid.rows;
+  const cols = grid.cols;
+  const sizes = computeMisplacedClusterSizes(grid);
+  const r2 = radiusCells * radiusCells;
+  const misR: number[] = [];
+  const misC: number[] = [];
+  const misFrag: number[] = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (!grid.isMisplaced(r, c)) continue;
+      misR.push(r);
+      misC.push(c);
+      misFrag.push(sizes[r * cols + c] === 1 ? 1 : 0);
+    }
+  }
+  let bestR = Math.floor(rows * 0.5);
+  let bestC = Math.floor(cols * 0.5);
+  let bestScore = -1;
+  for (let i = 0; i < misR.length; i++) {
+    const ar = misR[i]!;
+    const ac = misC[i]!;
+    let score = 0;
+    for (let j = 0; j < misR.length; j++) {
+      const dr = misR[j]! - ar;
+      const dc = misC[j]! - ac;
+      if (dr * dr + dc * dc <= r2) score += misFrag[j]! ? 11 : 1;
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      bestR = ar;
+      bestC = ac;
+    }
+  }
+  const res = selectLocalIsolatedSieve(grid, bestR, bestC, count, radiusCells);
+  return { anchorRow: bestR, anchorCol: bestC, cells: res.cells, radiusCells: res.radiusCells, fragCount: res.fragCount };
 }
 
 /**

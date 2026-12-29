@@ -343,6 +343,12 @@ export class PowerupSystem {
     if (consumeFree) this._freeDepleted[type] = true;
   }
 
+  /** 付费/激励视频走智能执行链时的记账（同步推进 `_bought` 与 `_usedThisLevel`，不动免费额度）。 */
+  recordExternalPurchase(type: PowerupType): void {
+    this._bought[type] += 1;
+    this._usedThisLevel[type] += 1;
+  }
+
   /**
    * 豆子购买一次：点名规则与 {@link request} 同源，只是**不动免费额度**而推进
    * 购买计数。调用方须先 {@link canPurchase} 且已完成扣款 —— 本方法仅在真的

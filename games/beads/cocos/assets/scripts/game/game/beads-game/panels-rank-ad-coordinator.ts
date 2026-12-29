@@ -12,7 +12,7 @@ import {
 import { BEADS_AD_PLACEMENTS } from '../../config/ad-placements';
 import { AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_UI_TAP } from '../../config/tuning/audio';
 import type { GridLayout } from '../../config/tuning/board-camera';
-import { POWERUP_BUY_DENIED_HINT, type AllPowerupType, type PowerupLevel, type PowerupType } from '../../config/tuning/gameplay-powerups';
+import type { AllPowerupType, PowerupType } from '../../config/tuning/gameplay-powerups';
 import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_EXHAUSTED_HINT } from '../../config/tuning/gameplay-scoring';
 import { REVIVE_MAX_PER_LEVEL, reviveBonusFor } from '../../config/tuning/gameplay-timer';
 import { DESIGN_H } from '../../config/tuning/layout';
@@ -25,9 +25,7 @@ import type { ClearPanel } from '../../systems/clear-panel';
 import type { FinishPanel } from '../../systems/finish-panel';
 import type { RankPanel, RankPanelAction, RankPanelView } from '../../systems/rank-panel';
 import type { GameTimer } from '../../systems/timer';
-import type {
-  PowerupSystem, MisplacedBead, PowerupInputs, PowerupOutcome,
-} from '../../systems/powerups';
+import type { PowerupSystem } from '../../systems/powerups';
 import type { BoardCameraController } from './board-camera-controller';
 import { DBG_CAP_30 } from '../../config/debug-flags';
 import type { ControlMap } from './control-map';
@@ -85,11 +83,8 @@ export interface PanelsRankAdCoordinatorHost {
   setAssist(mode: 'off' | 'bot'): void; armLevelEnterCurtain(): void; expandTray(): boolean;
   panelRoute(phase: BeadsPhase, x: number, y: number): boolean;
   hitGridCell(x: number, y: number): { row: number; col: number } | null;
-  powerupMisplacedBeads(): MisplacedBead[];
   powerupAdPlacement(type: PowerupType): string;
-  powerupInputs(levelOverride?: PowerupLevel, type?: AllPowerupType): PowerupInputs;
-  powerupApplyUse(outcome: Extract<PowerupOutcome, { kind: 'used' }>, preferredColors?: readonly number[]): void;
-  reportPowerupCommand(type: PowerupType, effectiveLevel?: PowerupLevel): void;
+  powerupExecAdReward(type: PowerupType): boolean;
 }
 
 /** 面板 / 榜单 / 广告 / 调试装扮协调器（方法序与拆分前迁出段逐字一致）。 */
@@ -418,19 +413,9 @@ export class PanelsRankAdCoordinator {
       this._host.pendingBuy = null;
       this._host.buyConfirmModal.reset();
       if (!type || this._host.abandoned || this._host.phase !== 'playing' || this._host.mode === 'zen') return;
-      const pool = this._host.powerupMisplacedBeads();
-      if (pool.length === 0 || !this._host.powerups.canPurchase(type)) {
-        this._host.showHint(POWERUP_BUY_DENIED_HINT, 0, 'warning');
-        return;
-      }
-      // v2.38 继承玩家升阶等级。
-      const inputs = this._host.powerupInputs(undefined, type);
-      const outcome = this._host.powerups.purchase(type, pool, inputs);
-      if (outcome.kind !== 'used') return;
+      if (!this._host.powerupExecAdReward(type)) return;
       this._host.emit('iaa:rewarded', { placement: this._host.powerupAdPlacement(type) });
       this._host.onAdRewardedAny?.();
-      this._host.powerupApplyUse(outcome, inputs.preferredColors);
-      this._host.reportPowerupCommand(type, outcome.effectiveLevel);
       return;
     }
     if (kind === 'trayExpand') {

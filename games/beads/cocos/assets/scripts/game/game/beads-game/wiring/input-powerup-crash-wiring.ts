@@ -137,6 +137,7 @@ export function buildPowerupCoordinatorHost(t: InputPowerupCrashWiringTarget): P
     get levelIndex() { return t._play._levelIndex; },
     get services() { return t._services; },
     get reduceMotion() { return t._settings.values.reduceMotion; },
+    get powerupAimingEnabled() { return t._play._powerupAimingEnabled; },
     get fx() { return t._fx; },
     get conservation() { return t._conservation; },
     get pendingBuy() { return t._pendingBuy; },
@@ -147,6 +148,7 @@ export function buildPowerupCoordinatorHost(t: InputPowerupCrashWiringTarget): P
     get onConsumePowerupInventory() { return t._onConsumePowerupInventory; },
     // `[WXG-T-1428 · T-Fix-02]` 非破坏性库存读数（构造期建一次稳定闭包、调用时惰性读 getter，零每帧分配）。
     powerupInventoryCount: (type: AllPowerupType): number => t._getPowerupInventory?.()[type] ?? 0,
+    get hasPowerupInventoryReader() { return t._getPowerupInventory !== undefined; },
     get onPowerupFreeSpent() { return t._progress._onPowerupFreeSpent; },
     get onPowerupPurchase() { return t._onPowerupPurchase; },
     get onHourglassPurchase() { return t._onHourglassPurchase; },

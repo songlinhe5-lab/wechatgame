@@ -31,7 +31,7 @@ import { DESIGN_H, DESIGN_W } from '../src/config/tuning/layout.js';
 import { powerupCardRects } from '../src/config/tuning/powerup-layout.js';
 import { BeadsGame } from '../src/game/beads-game.js';
 import { renderPlayPage } from '../src/ui/play-binding.js';
-import { boardCenterX, boardCenterY, flightTrayLayoutFor } from '../src/view/play-page/shared.js';
+import { boardCenterX, boardCenterY } from '../src/view/play-page/shared.js';
 import { simpleTestLevel } from './helpers.js';
 
 const ROOT = resolve(__dirname, '../../..');
@@ -139,7 +139,7 @@ describe('Scenario 1: 四道具事件真链与零分配载荷', () => {
     expect(randEv.durationMs).toBe(620);
     expect(randEv.radiusPx).toBeGreaterThan(0);
 
-    // 3) trayRestore（构造托盘持珠 + 空格）
+    // 3) trayRestore（决策 2A：1 键直发，构造托盘持珠 + 空格）
     const hTray = setupGame('wxgame.beads.test.gpu-vfx-tray');
     const tg = hTray.game.grid;
     const req0 = tg.requiredColor(0, 0);
@@ -147,9 +147,7 @@ describe('Scenario 1: 四道具事件真链与零分配载荷', () => {
     hTray.game.tray.insertGrouped(req0);
     const trayRect = cards[2]!;
     expect(hTray.game.tapDesign(trayRect.x + trayRect.w / 2, trayRect.bottom + trayRect.h / 2)).toBe(true);
-    expect(hTray.game.snapshot.aimingPowerup).toBe('trayRestore');
-    const trayLay = flightTrayLayoutFor(Math.max(1, Math.ceil(hTray.game.snapshot.traySlots.length / 12)));
-    expect(hTray.game.tapDesign(trayLay.slotCenterX(0), trayLay.slotCenterY(0))).toBe(true);
+    expect(hTray.game.snapshot.aimingPowerup).toBe('');
     const trayEv = hTray.emitted.find((e) => e.powerupKind === 'trayRestore');
     expect(trayEv).toBeDefined();
     expect(trayEv!.kind).toBe('powerup-sweep');

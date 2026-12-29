@@ -55,7 +55,7 @@ export function drawSweep(builder: RenderModelBuilder, snap: BeadsSnapshot, them
         if (p <= 0 || p >= 1) return; // 未起播 / 已到点 ⇒ 零图元
         if (kind === 'windowRestore') drawIronPowerupFx(builder, snap, p, theme, gpuPowerupVfxActive);
         else if (kind === 'randomRestore') drawSievePowerupFx(builder, snap, p, theme, gpuPowerupVfxActive);
-        else drawBrushPowerupFx(builder, snap, p, theme);
+        else drawBrushPowerupFx(builder, snap, p, theme, gpuPowerupVfxActive);
         return;
     }
     if (snap.sweepProgress <= 0 || snap.reduceMotion) return;
@@ -96,12 +96,16 @@ function drawIronPowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p: 
     const mcy = (cyBot + cyTop) * 0.5;
     const sw = w * ironFxScratch.pressScale;
     const sh = h * ironFxScratch.pressScale;
-    // 压框 + 暖光底（`rect` y = 下缘）。`frameAlpha` 走描边、`fillAlpha ≤ 0.16` 走内衬。
+    // 压框 + 暖光底（GPU 启用且非 reduceMotion 时退让 2D 内衬/热波/蒸汽，只留极轻校准外框，杜绝双轨重影）。
+    const gpuClean = gpuPowerupVfxActive && !snap.reduceMotion;
     builder.rect(mcx - sw / 2, mcy - sh / 2, sw, sh, {
-        fill: withAlpha(fillHex, ironFxScratch.fillAlpha), stroke: withAlpha(accentHex, ironFxScratch.frameAlpha),
-        lineWidth: 3, radius: Math.round(cell * 0.28),
+        fill: gpuClean ? undefined : withAlpha(fillHex, ironFxScratch.fillAlpha),
+        stroke: withAlpha(accentHex, gpuClean ? ironFxScratch.frameAlpha * 0.55 : ironFxScratch.frameAlpha),
+        lineWidth: gpuClean ? 2 : 3,
+        radius: Math.round(cell * 0.28),
     });
     drawIronBurstAccent(builder, snap, p, accentHex, theme, gpuPowerupVfxActive);
+    if (gpuClean) return;
     // 框内 45° 热波（`u = x − y` 半平面双裁 ∩ 矩形），仅在压合后窗（`waveAlpha > 0`）。
     const wa = ironFxScratch.waveAlpha;
     if (wa > 0.005) {
@@ -167,7 +171,7 @@ function drawSievePowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p:
  * 盘面 `(powerupBrushToRow, powerupBrushToCol)` 格心的 `STRANDS` 束暖金流线弧段 + `MOTE_COUNT`
  * 枚随行微粒。`reduceMotion` ⇒ 目标簇一瞬静态柔金环。全复用 `brushPtScratch`（`brushStreamlinePointInto` 写点）。
  */
-function drawBrushPowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p: number, theme: VfxTheme): void {
+function drawBrushPowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p: number, theme: VfxTheme, gpuPowerupVfxActive = false): void {
     const from = snap.powerupBrushFromSlot, toRow = snap.powerupBrushToRow, toCol = snap.powerupBrushToCol;
     if (from < 0 || toRow < 0 || toCol < 0) return;
     const rm = snap.reduceMotion;
@@ -182,6 +186,8 @@ function drawBrushPowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p:
         drawStateRing(builder, x1, y1, ringFitSize(snap.gridCell * 1.06, POWERUP_FX_RING_LINEWIDTH, snap.gridPitch), accentHex, 1, POWERUP_FX_RING_LINEWIDTH);
         return;
     }
+    // GPU 启用时由 `dispatchTrayRestore` 渲染 3 束贝塞尔麦穗丝带与星芒，2D 侧完整让位。
+    if (gpuPowerupVfxActive) return;
     const unlockedRows = Math.ceil(snap.traySlots.length / TRAY_COLS);
     const rows = unlockedRows + (snap.trayCanExpand && trayPreviewFits(unlockedRows) ? 1 : 0);
     const lay = flightTrayLayoutFor(rows);

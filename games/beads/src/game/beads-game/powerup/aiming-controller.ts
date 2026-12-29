@@ -17,6 +17,8 @@ import {
 } from '../../../config/tuning/gameplay-powerups.js';
 import {
   SIEVE_LOCAL_RADIUS_BY_LEVEL,
+  findBestSieveAnchor,
+  findBestWindowAnchor,
   selectAnchoredWindow,
   selectLocalIsolatedSieve,
 } from '../../../systems/powerup-smart-solver.js';
@@ -33,17 +35,43 @@ export class PowerupAimingController {
   enter(type: PowerupType): void {
     const h = this._host;
     h.cancelSmartSelect();
+    const lv = h.powerupLevels[type];
+    if (type === 'windowRestore') {
+      const best = findBestWindowAnchor(h.grid, WINDOW_RESTORE_DIMS[lv]);
+      h.fx.powerupVfx.setAiming('windowRestore', best.anchorRow, best.anchorCol, best.cells.length, 0);
+      return;
+    }
+    if (type === 'randomRestore') {
+      const best = findBestSieveAnchor(h.grid, RANDOM_RESTORE_COUNTS[lv], SIEVE_LOCAL_RADIUS_BY_LEVEL[lv]);
+      h.fx.powerupVfx.setAiming('randomRestore', best.anchorRow, best.anchorCol, best.cells.length, best.fragCount);
+      return;
+    }
     const row = Math.floor(h.grid.rows * 0.5);
     const col = Math.floor(h.grid.cols * 0.5);
     this.updatePreview(type, row, col);
   }
 
-  request(type: PowerupType, canAffordDirect: boolean, fallbackUse: () => boolean): boolean {
+  request(
+    type: PowerupType,
+    canAffordDirect: boolean,
+    fallbackUse: () => boolean,
+    execDirect?: (t: PowerupType, r: number, c: number, slot: number) => boolean,
+  ): boolean {
     const h = this._host;
     if (h.mode === 'zen' || h.phase !== 'playing') return false;
-    if (type === 'trayRestore' && h.tray.holdingCount === 0) {
-      h.showHint(POWERUP_TRAY_EMPTY_HINT, 1600, 'warning');
-      return false;
+    // Scene 4 强引导期：直走 `usePowerup` 的落地后扣次通道，避免进入瞄准态被引导挖洞锁死。
+    if (!h.replaySandbox && h.fx.tutorial.scene === 'scene4_stuck_powerup') {
+      return fallbackUse();
+    }
+    if (type === 'trayRestore') {
+      if (h.tray.holdingCount === 0) {
+        h.showHint(POWERUP_TRAY_EMPTY_HINT, 1600, 'warning');
+        return false;
+      }
+      if (this.active !== '') this.cancel();
+      // 决策 2A：扫豆刷属全局托盘救援道具，有库存/免费额时 1 键直发（取消多余二次点托盘）。
+      if (canAffordDirect && execDirect) return execDirect('trayRestore', 0, 0, -1);
+      return fallbackUse();
     }
     if (this.active === type) {
       this.cancel();

@@ -38,7 +38,7 @@ import { recordSolverLand, type SolverFxQueue } from './solver-fx-queue';
 import { TutorialScene4Consume } from './powerup/scene4-consume';
 import { HourglassFlow } from './powerup/hourglass-flow';
 import { PowerupAimingController } from './powerup/aiming-controller';
-import { collectMisplacedBeads, computeBrushAnchor, executeAnchoredPowerup } from './powerup/smart-exec';
+import { collectMisplacedBeads, computeBrushAnchor, emitPowerupSweepVfx, executeAnchoredPowerup, executePreauthorizedSmartPowerup } from './powerup/smart-exec';
 
 /** 主类装配给道具协调器的宿主面（只读字段经 getter 惰性回指，写口与回调单点委派）。 */
 export interface PowerupCoordinatorHost {
@@ -48,12 +48,14 @@ export interface PowerupCoordinatorHost {
   readonly powerups: PowerupSystem; readonly powerupLevels: PowerupLevels;
   readonly levels: readonly BeadsLevelRaw[]; readonly levelIndex: number;
   readonly services: GameServices | null; readonly reduceMotion: boolean;
+  readonly powerupAimingEnabled?: boolean;
   readonly fx: FeedbackFx; readonly conservation: BeadConservation;
   readonly pendingBuy: AllPowerupType | null; readonly watchingAd: boolean;
   readonly freezeRemainingSec: number; readonly castFreezeCountThisLevel: number;
   readonly onConsumePowerupInventory?: (type: AllPowerupType) => boolean;
   /** `[WXG-T-1428 · T-Fix-02]` 非破坏件读取某型道具库存件数（Scene 4 挂起腿判定「先库存后免费」优先级用，⛔ 不扣减）。 */
   readonly powerupInventoryCount?: (type: AllPowerupType) => number;
+  readonly hasPowerupInventoryReader?: boolean;
   readonly onPowerupFreeSpent?: (depleted: Readonly<Record<PowerupType, boolean>>) => void;
   readonly onPowerupPurchase?: (type: PowerupType) => boolean;
   readonly onHourglassPurchase?: () => boolean;
@@ -89,7 +91,14 @@ export class PowerupCoordinator {
   get aimingActive(): '' | PowerupType { return this._aiming.active; }
   cancelAiming(): void { this._aiming.cancel(); }
   hitAimCancelBanner(x: number, y: number, hudDy: number): boolean { return this._aiming.hitCancelBanner(x, y, hudDy); }
-  requestAiming(type: PowerupType): boolean { return this._aiming.request(type, this.canAffordDirect(type), () => this.usePowerup(type)); }
+  requestAiming(type: PowerupType): boolean {
+    return this._aiming.request(
+      type,
+      this.canAffordDirect(type),
+      () => this.usePowerup(type),
+      (t, r, c, s) => this.usePowerupAnchored(t, r, c, s),
+    );
+  }
   routeAimingTap(x: number, y: number, hudDy: number, trayCap: number, trayRows: number, width: number, hit: (px: number, py: number) => { row: number; col: number } | null): boolean {
     return this._aiming.routeTap(x, y, hudDy, trayCap, trayRows, width, hit, (t, r, c, s) => this.usePowerupAnchored(t, r, c, s));
   }
@@ -272,6 +281,10 @@ export class PowerupCoordinator {
     }
     this._host.setPendingBuy(null);
     this._host.resetBuyConfirmModal(); // `[WXG-T-1222]` 包 3：确认腿关窗即硬复位 Q 弹时钟
+    // 决策 1A：生产瞄准/智能轨开启时，付费直通最优锚点智能执行 + GPU 光效 + 成果浮牌。
+    if (this._host.powerupAimingEnabled) {
+      return executePreauthorizedSmartPowerup(this._host, type, 'purchase');
+    }
     // `[WXG-T-1356 · T-Fix-05]` 复用扣豆前的 `inputs`（同帧快照，⛔ 二次扫描）。
     const outcome = this._host.powerups.purchase(type, pool, inputs);
     if (outcome.kind !== 'used') return false;
@@ -296,20 +309,27 @@ export class PowerupCoordinator {
     this._host.resetBuyConfirmModal(); // `[WXG-T-1222]` 包 3：Q 弹时钟随关窗硬复位
   }
 
+  private _isCastable(type: PowerupType, pool: readonly MisplacedBead[], inputs: PowerupInputs): boolean {
+    return pool.length > 0 && (type !== 'trayRestore' || ((inputs.tray?.length ?? 0) > 0 && (inputs.empties?.length ?? 0) > 0));
+  }
+
+  private _showDeniedHint(type: PowerupType, inputs: PowerupInputs): void {
+    const emptyTray = type === 'trayRestore' && (inputs.tray?.length ?? 0) === 0;
+    this._host.showHint(emptyTray ? POWERUP_TRAY_EMPTY_HINT : POWERUP_BUY_DENIED_HINT, emptyTray ? 1600 : 0, 'warning');
+  }
+
   /**
    * 双通道弹窗「看视频」腿（`powerups-v2 §2.6`，无每日次数上限）：
-   * 仅 `onRewarded` 生效道具（不扣豆、不写 `_freeDepleted`）；`onDismissed` / `onError`
-   * 不发奖，保留弹窗以便改走豆子购买或重试。
+   * 仅 `onRewarded` 生效道具；`onDismissed`/`onError` 不发奖并保留弹窗。
    */
   watchPowerupAd(): boolean {
     if (this._host.mode === 'zen') return false;
     const type = this._host.pendingBuy;
-    if (!type || type === 'hourglass' || this._host.phase !== 'playing') return false;
-    if (this._host.watchingAd) return false;
-    const pool = this.misplacedBeads();
-    if (pool.length === 0 || !this._host.powerups.canPurchase(type)) {
+    if (!type || type === 'hourglass' || this._host.phase !== 'playing' || this._host.watchingAd) return false;
+    const pool = this.misplacedBeads(), inputs = this.buildInputs(undefined, type);
+    if (!this._isCastable(type, pool, inputs) || !this._host.powerups.canPurchase(type)) {
       this.cancelPowerupBuy();
-      this._host.showHint(POWERUP_BUY_DENIED_HINT, 0, 'warning');
+      this._showDeniedHint(type, inputs);
       return false;
     }
     const services = this._host.services;
@@ -320,6 +340,21 @@ export class PowerupCoordinator {
       return false;
     }
     this._host.startPowerupAd(type, placement);
+    return true;
+  }
+
+  /** 激励视频看完发奖腿：决策 1A 下直通最优锚点智能执行 + GPU 光效 + 浮牌；旧轨保持逐位兼容。 */
+  execRewardedAdPowerup(type: PowerupType): boolean {
+    const pool = this.misplacedBeads(), inputs = this.buildInputs(undefined, type);
+    if (!this._isCastable(type, pool, inputs) || !this._host.powerups.canPurchase(type)) {
+      this._showDeniedHint(type, inputs);
+      return false;
+    }
+    if (this._host.powerupAimingEnabled) return executePreauthorizedSmartPowerup(this._host, type, 'ad');
+    const outcome = this._host.powerups.purchase(type, pool, inputs);
+    if (outcome.kind !== 'used') return false;
+    this.applyPowerupUse(outcome, inputs.preferredColors);
+    this._host.reportPowerupCommand(type, outcome.effectiveLevel);
     return true;
   }
 
@@ -357,14 +392,18 @@ export class PowerupCoordinator {
     if (outcome.effectiveLevel !== undefined) payload.effectiveLevel = outcome.effectiveLevel;
     this._host.emit('powerup:used', payload);
     this._host.fx.startSweep(); // G3 扫光（表现层，不影响裁决）：与 §1.6.2a 解环器归位同帧启动
-    // `[WXG-T-1290 · spec §3.4]` 同帧起三道具专属手作演出（包 C；表现层，⛔ 不影响玩法裁决）。
-    if (outcome.type === 'windowRestore') {
-      this._host.fx.startPowerupFx(outcome.type, outcome.windowRect ? { ironRect: outcome.windowRect } : undefined);
-    } else if (outcome.type === 'trayRestore') {
-      this._host.fx.startPowerupFx(outcome.type, computeBrushAnchor(outcome.traySlots, outcome.affectedCells));
-    } else {
-      this._host.fx.startPowerupFx(outcome.type);
-    }
+    const anchor = computeBrushAnchor(outcome.traySlots, outcome.affectedCells);
+    const wr = outcome.windowRect;
+    this._host.fx.startPowerupFx(
+      outcome.type,
+      outcome.type === 'windowRestore' ? (wr ? { ironRect: wr } : undefined) : outcome.type === 'trayRestore' ? anchor : undefined,
+    );
+    emitPowerupSweepVfx(this._host, outcome.type, {
+      anchorRow: outcome.type === 'windowRestore' && wr ? Math.floor(wr.row + wr.rows * 0.5) : anchor.brushToRow,
+      anchorCol: outcome.type === 'windowRestore' && wr ? Math.floor(wr.col + wr.cols * 0.5) : anchor.brushToCol,
+      beadCount: outcome.affectedCells.length,
+      windowRect: wr,
+    });
     // `[WXG-T-1358 · T-Fix-02]` `_execTrayPlan` 返回本批是否触发通关/过 stage：冲刺模式
     // 同步切入下一 Stage 会装入全新未完成棋盘，不能再用 `!this._grid.isComplete()` 判通关。
     const trayCompleted = outcome.trayPlan ? this.execTrayPlan(outcome.trayPlan) : false;

@@ -7,7 +7,7 @@ import type { BeadsPhase, GameMode } from '../../state';
 import type { ToastTone } from '../../../view/toast-view';
 import type { BeadsEvents, ReplayCommandArgs, ReplayCommandType } from '../../beads-game-types';
 import type { FlowAdKind, RunFlowCoordinator, RunFlowCoordinatorHost } from '../run-flow-coordinator';
-import type { PowerupInputs, PowerupOutcome, PowerupSystem } from '../../../systems/powerups';
+import type { PowerupInputs, PowerupSystem } from '../../../systems/powerups';
 import type { ClearCoinGrant } from '../../meta-state';
 import type { AdFlowKind, PanelsRankAdCoordinator, PanelsRankAdCoordinatorHost } from '../panels-rank-ad-coordinator';
 import type { BoardCameraController } from '../board-camera-controller';
@@ -285,10 +285,7 @@ export function buildPanelsRankAdHost(t: FlowPanelsWiringTarget): PanelsRankAdCo
     expandTray() { return t._runFlow.expandTray(); },
     panelRoute(phase: BeadsPhase, x: number, y: number) { return t._panelRouter.route(phase, x, y); },
     hitGridCell(x: number, y: number) { return t._hitGridCell(x, y); },
-    powerupMisplacedBeads() { return t._powerupCoord.misplacedBeads(); },
     powerupAdPlacement(type: PowerupType) { return t._powerupCoord.powerupAdPlacement(type); },
-    powerupInputs(levelOverride?: PowerupLevel, type?: AllPowerupType) { return t._powerupInputs(levelOverride, type); },
-    powerupApplyUse(outcome: Extract<PowerupOutcome, { kind: 'used' }>, preferredColors?: readonly number[]) { t._powerupCoord.applyPowerupUse(outcome, preferredColors); },
-    reportPowerupCommand(type: PowerupType, effectiveLevel?: PowerupLevel) { t._reportPowerupCommand(type, effectiveLevel); },
+    powerupExecAdReward(type: PowerupType) { return t._powerupCoord.execRewardedAdPowerup(type); },
   };
 }

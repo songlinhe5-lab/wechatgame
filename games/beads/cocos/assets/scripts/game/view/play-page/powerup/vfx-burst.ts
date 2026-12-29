@@ -26,7 +26,7 @@ import { boardCenterX, boardCenterY, hudTimerCy } from '../shared';
 const starScratch: number[] = new Array(16).fill(0);
 const plaqueYBase = PUZZLE_BAND.yMax - 116;
 
-/** 绘制定长池中的换珠抛物弧线（`swapArcCount > 0` 才产图元）。 */
+/** 绘制定长池中的换珠抛物弧线（WXG-T-1458 裁定：GPU 退让门下保留因果弧线，仅退让叠加面片/热波/流线）。 */
 export function drawSwapArcs(
   builder: RenderModelBuilder,
   snap: BeadsSnapshot,

@@ -18705,3 +18705,16 @@ tick 18.1  引 3.5  空 16.4 ms
   3. **P2-2 烫豆蒸汽降叠亮 + 暖灰底影**：双主题 `iron-steam.plist` 调为 `18 / 30 / 0.38α`（预乘 `1/771`）；`patch-vfx-classic-atlas8.py` 从 `HEAD` 还原 4 格原手绘后加深 `steamPuff` 暖灰底影并重生成（`vfx-classic ≤ 52 KB`）。
   4. **P2-3 Stage 3 主副 8 星**：`vfx-pool-runner.ts`（≤ 320L）Stage 3 8 星改为 4 大主星（`64×64`, `pal.flashHex`）+ 4 副星（`48×48`, `pal.accentHex`）`580ms` 错峰闪耀。
 - **门禁**：同步既有相机/光效断言并新增 `vfx-p2-and-panorama-fit.test.ts`（≤ 300L），跑齐 26 套 Vitest 与全部静态门禁。
+
+
+## WXG-T-1476
+
+- **标题**：beads·道具体系Phase1统一执行管线与GPU特效去重
+- **负责**：本会话（Antigravity）
+- **状态**：✅ 完成（2026-12-29 · 道具系统整体 Review 后 Phase 1 落地，用户拍板决策 1A / 2A；独立工作树干净入库）
+- **核心改动**：
+  1. **决策 1A（三入口执行管线统一）**：`smart-exec.ts` 抽出 `emitPowerupSweepVfx` 与 `executePreauthorizedSmartPowerup`；`powerup-coordinator.ts` 与 `panels-rank-ad-coordinator.ts` 将局内豆币直购（`confirmPowerupBuy`）与激励广告（`execRewardedAdPowerup`）统一收口至 Smart Pull-In + GPU `powerup-sweep` + 收益木牌管线；`powerups.ts` 新增 `recordExternalPurchase`。
+  2. **决策 2A（2 选区 + 2 一键直发 & 智能默认锚）**：`aiming-controller.ts` 将 `trayRestore`（扫豆刷）与 `hourglass`（定格沙漏）收为 1-tap 直发，仅 `windowRestore`（熨贴片）与 `randomRestore`（抖豆筛）保留 2 步智能选区；`powerup-smart-solver.ts` 新增 `findBestWindowAnchor`（Lv2 `6×7`/`7×6` 自适应横竖旋转）与 `findBestSieveAnchor`（优先最高孤立碎片区）；`powerup-coordinator.ts` 为 `trayRestore` 增加空托盘看广告阻断守卫。
+  3. **P0 缺陷与引导兼容修复**：`smart-exec.ts` 修复 `executeTrayAnchored` 逐出落点撞目标格 P0（预占位 `usedTargets` 守恒）并优先消孤立碎片；`scene4-consume.ts` 修复库存模式下 `canAfford` 误读旧 `freeUses` 导致 0 库存误入瞄准态；`aiming-controller.ts` 放行 Scene 4 卡关引导直发。
+  4. **2D × GPU 特效去重**：`draw-powerup-band.ts` 补齐 `gpuPowerupVfxActive` 退让门，避让重复 2D 填色/热浪/蒸汽与扫豆刷三股拖尾/微粒，保留 `drawSwapArcs` 因果飞行弧（守 `WXG-T-1458` 契约）；`vfx-quality-governor.ts` 400ms 互斥豁免已在基线 `4f194fa75` 落地。
+- **验证与镜像**：`pnpm run framework:sync` 同步 11 份 Cocos 镜像；新增 `powerup-phase1-unification.test.ts`（8/8）并更新 `powerup-gpu-vfx-events.test.ts`（6/6）；11/12 道具套件 163/164 全绿（唯一红为基线 `4f194fa75` 既有 `powerup-bar-m2-ui-and-shell.test.ts:350`）；`typecheck` / `check:es5spread` / `cocos:check` / `harness:build` / `check:links` / `check:tasks` 全绿，11 份改动源码零新增 `check:arch` 违例。
