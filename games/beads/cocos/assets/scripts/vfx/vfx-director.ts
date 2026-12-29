@@ -145,6 +145,8 @@ export class BeadsVfxDirector extends Component {
   setCatPawEasterEggEnabled(enabled: boolean): void { this._runner.setCatPawEasterEggEnabled(enabled); }
   setBeadStyle(style: string): void { this._runner.setBeadStyle(style); }
   resetForNewLevel(): void { const g = this._ensureGovernor(); g.resetForNewLevel(); saveDowngradeStreak(g.getMetrics(this._nowMs).historicalDowngradeStreak); this._runner.clearActiveSlots(); }
+  fadeOutBoardMediumFx(fadeMs = 70): void { this._runner.fadeOutActive(fadeMs, false); }
+  fadeOutForModal(fadeMs = 70): void { this._runner.fadeOutActive(fadeMs, true); }
   stepOnce(dtMs = 16.67): void { this._runner.tick(dtMs * this._timeScale, this._loader); }
 
   emit(ev: VfxEmitEvent, beadStyle?: string): boolean {

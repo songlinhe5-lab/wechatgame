@@ -150,12 +150,13 @@ export function drawPlayPage(
         if (!replayMode && (dbg & DBG_HIDE_CARDS) === 0 && snap.mode !== 'zen') drawPowerupBand(builder, snap, palette);
         if (theme.isClassic) {
             drawSweep(builder, snap, theme, gpuPowerupVfxActive); // G3 道具生效扫光（§1.6.3）：叠在珠面上、面板与 HUD 之下
-            drawComboVfx(builder, snap);
+            if (!gpuPowerupVfxActive) drawComboVfx(builder, snap);
+            else drawComboVfx(builder, snap, theme, gpuPowerupVfxActive);
             drawTimeBonusFlies(builder, snap);
             if (!replayMode && !gpuPowerupVfxActive && snap.confettiProgress > 0) drawFinaleFireworks(builder, snap);
         } else {
             drawSweep(builder, snap, theme, gpuPowerupVfxActive);
-            drawComboVfx(builder, snap, theme);
+            drawComboVfx(builder, snap, theme, gpuPowerupVfxActive);
             drawTimeBonusFlies(builder, snap, theme);
             if (!replayMode && !gpuPowerupVfxActive && snap.confettiProgress > 0) drawFinaleFireworks(builder, snap, theme);
         }

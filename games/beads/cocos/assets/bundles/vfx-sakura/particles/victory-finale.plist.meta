@@ -9,13 +9,13 @@
   ],
   "subMetas": {},
   "userData": {
-    "totalParticles": 72,
-    "life": 1.45,
+    "totalParticles": 64,
+    "life": 1.15,
     "lifeVar": 0.35,
-    "emissionRate": 66,
-    "duration": 1.1,
-    "srcBlendFactor": 770,
-    "dstBlendFactor": 1,
+    "emissionRate": 75,
+    "duration": 0.9,
+    "srcBlendFactor": 1,
+    "dstBlendFactor": 771,
     "startColor": {
       "_data": {
         "0": 255,
@@ -48,9 +48,9 @@
         "3": 0
       }
     },
-    "startSize": 24,
+    "startSize": 28,
     "startSizeVar": 4,
-    "endSize": 12,
+    "endSize": 16,
     "endSizeVar": 2,
     "positionType": 0,
     "sourcePos": {
@@ -58,7 +58,7 @@
       "y": 0
     },
     "posVar": {
-      "x": 340,
+      "x": 260,
       "y": 24
     },
     "angle": 250,
@@ -70,9 +70,9 @@
     "emitterMode": 0,
     "gravity": {
       "x": -38,
-      "y": -65
+      "y": -210
     },
-    "speed": 95,
+    "speed": 260,
     "speedVar": 38,
     "radialAccel": 0,
     "radialAccelVar": 0,

@@ -16,6 +16,8 @@ import {
   createGesture,
   resetCamera,
   fitCamera,
+  computeFitOffsetX,
+  computeFitOffsetY,
   computeFitZoom,
   sliderTFromZoom,
   zoomAtPoint,
@@ -130,7 +132,14 @@ describe('computeFitZoom / fitCamera（issue 3 初始适配）', () => {
     // 旧口径按名义列钉托盘 ⇒ 空边进比例，圆图案只占托盘宽 80%。新口径同选关格 T-1055 / 详情 T-1052。
     const fNom = computeFitZoom(30, 30);
     const fInk = computeFitZoom(30, 30, 24);
-    expect(fInk).toBeCloseTo(TRAY_PANEL_WIDTH / (24 * BEAD_PITCH - BEAD_GAP), 12);
+    expect(fInk).toBeCloseTo(
+      Math.min(
+        TRAY_PANEL_WIDTH / (24 * BEAD_PITCH - BEAD_GAP),
+        (750 + BEAD_GAP) / ((24 + 2) * BEAD_PITCH),
+        (724 + BEAD_GAP) / ((30 + 2) * BEAD_PITCH),
+      ),
+      12,
+    );
     expect(fInk, '墨界 < 名义列 ⇒ 初始放大').toBeGreaterThan(fNom);
     expect(computeFitZoom(BC, BR, BC), '无空边 ⇒ 与名义口径逐位相同').toBe(computeFitZoom(BC, BR));
     expect(computeFitZoom(30, 30, 0), '无墨 ⇒ 回落名义阵').toBe(fNom);
@@ -151,11 +160,10 @@ describe('computeFitZoom / fitCamera（issue 3 初始适配）', () => {
     expect(computeFitZoom(TOP_COLS, TOP_ROWS)).toBeGreaterThanOrEqual(1);
     expect(computeFitZoom(TOP_COLS - 1, TOP_ROWS - 1)).toBeGreaterThan(1);
     expect(computeFitZoom(GRID_MIN_COLS, GRID_MIN_ROWS)).toBe(CAMERA_ZOOM_MAX); // 6×5 越上钳钉格
-    // 越列一档必缩；行数不参与 fit（v1.65 高度腿退役，新长盘初屏上下溢出：带外行
-    // 照画 + 平移拖动可见（上限口径见 clampCamera 族），v1.67/68）。
+    // 越列或超高一档均会受双向适配（四边 ≥ 1 豆宽间隙）约束；1334 基准对称盘 offset = 0
     expect(computeFitZoom(TOP_COLS + 1, TOP_ROWS)).toBeLessThan(1);
-    expect(computeFitZoom(TOP_COLS, TOP_ROWS + 1)).toBe(computeFitZoom(TOP_COLS, TOP_ROWS));
-    expect(computeFitZoom(TOP_COLS, 40)).toBe(computeFitZoom(TOP_COLS, TOP_ROWS));
+    expect(computeFitZoom(TOP_COLS, TOP_ROWS + 1)).toBeLessThanOrEqual(computeFitZoom(TOP_COLS, TOP_ROWS));
+    expect(computeFitZoom(TOP_COLS, 40)).toBeLessThan(computeFitZoom(TOP_COLS, TOP_ROWS));
     // ⛔ 本例**不**钉“出货关表逐关 fit=1”：那又是对关表内容的巧合耦合（本文件 :236-238
     // 已登记 v1.46 关表重置失配的教训）。“现 8 关均 ≤ 顶格档”是变更单 §2.2 的
     // 文档结论，它属 `levels.test.ts` 的规模闸职责，不属相机公式本例。
@@ -319,9 +327,11 @@ function dirtyCamera(game: BeadsGame): void {
 /** 新口径核心断言：zoom 逐位等于当前棋盘的 fit（非 toBeCloseTo），offset 归零。 */
 function expectFitReset(game: BeadsGame): void {
   const c = cameraOf(game);
-  expect(c.zoom).toBe(computeFitZoom(game.grid.cols, game.grid.rows, game.grid.contentColSpan()));
-  expect(c.offsetX).toBe(0);
-  expect(c.offsetY).toBe(0);
+  expect(c.zoom).toBe(
+    computeFitZoom(game.grid.cols, game.grid.rows, game.grid.contentColSpan(), game.grid.contentRowSpan()),
+  );
+  expect(c.offsetX).toBe(computeFitOffsetX(game.grid.cols, c.zoom, game.grid));
+  expect(c.offsetY).toBe(computeFitOffsetY(game.grid.rows, c.zoom, game.grid));
 }
 
 /** 冲刺换 stage 的复位点是私有装配函数（无公开入口；本单不为其扩 API）。 */
@@ -380,8 +390,8 @@ describe('复位落点 = fit 初始（WXG-T-172 / ADR-0015 §3.4 · TC-CAM-08）
     dirtyCamera(h.game);
     h.game.goToLevel(0);
     expect(h.game.grid.cols).toBe(30);
-    expect(cameraOf(h.game).zoom, '初始 zoom 按内容列跨度（24）钉托盘，⛔ 名义 30 列摊薄').toBe(
-      computeFitZoom(30, 30, 24),
+    expect(cameraOf(h.game).zoom, '初始 zoom 按内容行列跨度（24×24）双向适配，⛔ 名义 30×30 摊薄').toBe(
+      computeFitZoom(30, 30, 24, 24),
     );
     expect(cameraOf(h.game).zoom).toBeGreaterThan(computeFitZoom(30, 30));
   });

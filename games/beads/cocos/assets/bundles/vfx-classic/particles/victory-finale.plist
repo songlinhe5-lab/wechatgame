@@ -4,35 +4,35 @@
 <dict>
   <key>angle</key><real>90</real>
   <key>angleVariance</key><real>55</real>
-  <key>blendFuncDestination</key><real>1</real>
-  <key>blendFuncSource</key><real>770</real>
-  <key>duration</key><real>0.8</real>
-  <key>emissionRate</key><real>80</real>
+  <key>blendFuncDestination</key><real>771</real>
+  <key>blendFuncSource</key><real>1</real>
+  <key>duration</key><real>0.90</real>
+  <key>emissionRate</key><real>75</real>
   <key>emitterType</key><real>0</real>
   <key>finishColorAlpha</key><real>0</real>
   <key>finishColorBlue</key><real>0.82</real>
   <key>finishColorGreen</key><real>0.96</real>
   <key>finishColorRed</key><real>1</real>
-  <key>finishParticleSize</key><real>8</real>
+  <key>finishParticleSize</key><real>16</real>
   <key>finishParticleSizeVariance</key><real>2</real>
   <key>gravityx</key><real>0</real>
-  <key>gravityy</key><real>-240</real>
+  <key>gravityy</key><real>-210</real>
   <key>maxParticles</key><real>64</real>
-  <key>particleLifespan</key><real>1.05</real>
+  <key>particleLifespan</key><real>1.15</real>
   <key>particleLifespanVariance</key><real>0.25</real>
   <key>rotationEnd</key><real>0</real>
   <key>rotationEndVariance</key><real>180</real>
   <key>rotationStart</key><real>0</real>
   <key>rotationStartVariance</key><real>140</real>
-  <key>sourcePositionVariancex</key><real>90</real>
+  <key>sourcePositionVariancex</key><real>260</real>
   <key>sourcePositionVariancey</key><real>16</real>
-  <key>speed</key><real>295</real>
+  <key>speed</key><real>260</real>
   <key>speedVariance</key><real>70</real>
   <key>startColorAlpha</key><real>1</real>
   <key>startColorBlue</key><real>0.48</real>
   <key>startColorGreen</key><real>0.84</real>
   <key>startColorRed</key><real>1</real>
-  <key>startParticleSize</key><real>22</real>
+  <key>startParticleSize</key><real>28</real>
   <key>startParticleSizeVariance</key><real>4</real>
 </dict>
 </plist>

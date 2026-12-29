@@ -171,11 +171,11 @@ describe('WXG-T-1468 S3 · combo 环避让、impact 柔化与首帧 alpha 修复
     const lines = src.split(/\r?\n/).length;
     expect(lines).toBeLessThanOrEqual(320);
 
-    expect(src).toContain("Math.min(34, Math.max(24, cell * 0.66)) * batch.ribbonWidthMul");
+    expect(src).toContain("Math.min(52, Math.max(24, cell * 0.72)) * batch.ribbonWidthMul");
     expect(src).toContain("manifest.presets['flight-trail'].slot8 ?? 'sparkle'");
     expect(src).toContain("i % 2 === 0 ? 'sparkle' : trailSlot");
-    expect(src).toContain('cDiam = Math.round(cell * 3.1)');
-    expect(src).toContain("260, count, 'ring', useLite, manifest.ringProfile.tintHex, cDiam, cDiam, 0, 0, undefined, 0, 0, 0, 0, 'outCubic', false, 0.62");
+    expect(src).toContain('cDiam = Math.round(cell * 2.4)');
+    expect(src).toContain("220, count, 'ring', useLite, manifest.ringProfile.tintHex, cDiam, cDiam, 0, 0, undefined, 0, 0, 0, 0, 'outCubic', false, 0.45");
     expect(src).toContain("75, 1, 'particle', false, st === 'jelly' ? '#FFFFFF' : pal.flashHex, cell * 1.12, cell * 1.12, 0, 0, 'softGlow', 0, 0, 0, 0, 'outExpo', false, 0.54");
     expect(src).toContain('Math.max(1, Math.min(255, Math.round(255 * peakAlpha)))');
     expect(src).toContain('s.peakAlpha = 1; s.upArcOnly = false;');

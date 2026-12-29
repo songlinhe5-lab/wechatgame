@@ -107,8 +107,8 @@ Wave 1（`WXG-T-1467` + `WXG-T-1468`）已完成 `vfx-design-principles.md` v1.1
     isPlaying: boolean,
   ): number;
   ```
-  - `isPlayModalOpen(snap, metaOverlayOpen)` 精确判定：
-    `metaOverlayOpen || snap.panelVisible || snap.clearPanelVisible || snap.finishPanelVisible || snap.sprintSettleVisible || snap.failOverlayActive || snap.buyConfirmModalState !== 'closed' || snap.rankPanel?.visible === true`。
+  - `isPlayModalOpen(snap, metaOverlayOpen)` 精确判定（一轮盲审 P1 纠偏：排除 `clearPanelVisible`，因 `panels-rank-ad-coordinator.ts:248-250` 在打开结算面板同帧启动 `victory-finale` 彩带，若纳入将在 70ms 内误杀通关彩带；通关彩带由点击下一关/重玩/回主菜单时的 `VFX_LC_RESET_LEVEL` 即时清场）：
+    `metaOverlayOpen || snap.panelVisible || snap.finishPanelVisible || snap.sprintSettleVisible || snap.failOverlayActive || snap.buyConfirmModalState !== 'closed' || snap.rankPanel?.visible === true`。
   - `evaluateVfxLifecycle` 规则：
     1. 若 `!inPlay || !snap`：若 `state.wasInPlay` 为 `true`，置 `VFX_LC_RESET_LEVEL`；复位 `wasInPlay = false`、`hasLevel = false`、`hasCamera = false`、`wasTerminal = false`、`modalOpen = false`，返回 flags。
     2. `levelChanged = state.hasLevel && (snap.mode !== state.mode || snap.levelIndex !== state.levelIndex || snap.levelId !== state.levelId)`；`restarted = state.wasTerminal && isPlaying`；若 `levelChanged || restarted`，置 `VFX_LC_RESET_LEVEL` 并重置 `hasCamera = false`（不误触发相机淡出）。

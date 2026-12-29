@@ -51,7 +51,7 @@ export function refreshNavigation(st: BoardCameraState, ops: BoardCameraOps): vo
   ) {
     return;
   }
-  const fit = computeFitZoom(grid.cols, grid.rows, grid.contentColSpan());
+  const fit = computeFitZoom(grid.cols, grid.rows, grid.contentColSpan(), typeof grid.contentRowSpan === 'function' ? grid.contentRowSpan() : undefined);
   if (!st.memoryActive) {
     st.panoramaMode = st.cam.zoom > fit + PANORAMA_SHOW_DELTA - 1e-9 ? 1 : 0;
   }

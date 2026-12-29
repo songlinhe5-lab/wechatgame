@@ -6,7 +6,7 @@
  */
 import { SaveManager, type GameServices, type DrawCostReading, type OpenDataProvider } from '../../../framework/index';
 import { validateBeadsLevel, type BeadsLevelRaw } from '../../config/levels';
-import { liveDesignHeight } from '../../config/tuning/layout';
+import { liveDesignHeight, setLiveSafeTop } from '../../config/tuning/layout';
 import { menuAnchors } from '../../config/tuning/menu-wall';
 
 import { dbgChipAt, perfPanelHit, PERF_UI_REFRESH_FRAMES } from '../../config/perf-panel';
@@ -81,6 +81,7 @@ export class LifecycleDebugCoordinator {
         designHeight: vp.designHeight,
       });
       this._host._safeTop = anchors.st;
+      setLiveSafeTop(anchors.st);
       this._host._capsuleBottom = anchors.H - anchors.btTopY;
       this._host._safeBottom = anchors.sb;
     }

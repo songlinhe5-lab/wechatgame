@@ -110,7 +110,7 @@ describe('Scenario 1: resolveStaticVfxTier', () => {
   });
 
   it('enforces webgl1 cap, high-dpi penalty, low maxTextureSize penalty, history streak, and reduceMotion', () => {
-    expect(resolveStaticVfxTier(baseProbe({ webgl2: false }))).toBe(0);
+    expect(resolveStaticVfxTier(baseProbe({ webgl2: false }))).toBe(2);
     // High-DPI penalty for tier <= 2
     expect(
       resolveStaticVfxTier(
@@ -190,9 +190,12 @@ describe('Scenario 2: inner-loop instant anti-jank decisions', () => {
     const wave = gov.decideEmit('color-wave', 500, 16, 0, 20);
     expect(wave.allowed).toBe(true);
     expect(gov.isRimFlowMuted(700)).toBe(true);
-    const blockedWave = gov.decideEmit('powerup-sweep', 700, 16, 0, 10);
-    expect(blockedWave.allowed).toBe(false);
-    expect(blockedWave.reason).toBe('overdraw-mutex');
+    // 被动 color-wave 在 400ms 互斥窗内拦截，但主动道具 powerup-sweep 绝不被被动 color-wave 误杀
+    const blockedColorWave = gov.decideEmit('color-wave', 700, 16, 0, 10);
+    expect(blockedColorWave.allowed).toBe(false);
+    expect(blockedColorWave.reason).toBe('overdraw-mutex');
+    const allowedPowerup = gov.decideEmit('powerup-sweep', 700, 16, 0, 10);
+    expect(allowedPowerup.allowed).toBe(true);
     expect(gov.isRimFlowMuted(950)).toBe(false);
 
     expect(gov.decideEmit('impact', 1000, 40, 0, 8).reason).toBe('dt-spike');
@@ -227,9 +230,9 @@ describe('Scenario 2: inner-loop instant anti-jank decisions', () => {
 });
 
 describe('Scenario 3: outer-loop 30-frame P90 hysteresis and downgrade-only lock', () => {
-  it('filters >250ms outliers, downgrades after 2 consecutive high windows, never upgrades mid-level', () => {
+  it('filters >250ms outliers, downgrades after 3 consecutive high windows, never upgrades mid-level', () => {
     const gov = new VfxQualityGovernor(3);
-    const highWindow = [...Array(26).fill(16), ...Array(4).fill(25)];
+    const highWindow = [...Array(26).fill(16), ...Array(4).fill(35)];
 
     // Outlier frames must be ignored
     expect(gov.recordFrameMs(500)).toBe(false);
@@ -241,7 +244,12 @@ describe('Scenario 3: outer-loop 30-frame P90 hysteresis and downgrade-only lock
     expect(gov.getMetrics().tier).toBe(3);
     expect(gov.getMetrics().consecutiveHighWindows).toBe(1);
 
-    // 2nd consecutive high window: downgrade to T2
+    // 2nd consecutive high window: still no downgrade (threshold is 3 windows)
+    expect(feedWindow(gov, highWindow)).toBe(false);
+    expect(gov.getMetrics().tier).toBe(3);
+    expect(gov.getMetrics().consecutiveHighWindows).toBe(2);
+
+    // 3rd consecutive high window: downgrade to T2
     expect(feedWindow(gov, highWindow)).toBe(true);
     expect(gov.getMetrics().tier).toBe(2);
     expect(gov.getMetrics().downgradedThisLevel).toBe(true);

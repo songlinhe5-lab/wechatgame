@@ -51,6 +51,7 @@ export class BeadGrid {
   /** `[WXG-T-1056]` 非 void 格的**列轴跨度**（含 `x` 锁定格，口径同缩略墨界 T-1055）；全 void ⇒ `cols`。
    * 构造期一次算好 ⇒ 初始 fit 读它零扫描、零分配。 */
   private readonly _contentCols: number;
+  private readonly _contentRows: number;
   /** 非 void 实豆包围盒（构造期一次计算，含端点；相机边界夹取用）。 */
   readonly contentMinRow: number;
   readonly contentMaxRow: number;
@@ -108,11 +109,17 @@ export class BeadGrid {
     this.contentMinCol = inkMaxC < 0 ? 0 : inkMinC;
     this.contentMaxCol = inkMaxC < 0 ? Math.max(0, this.cols - 1) : inkMaxC;
     this._contentCols = inkMaxC < 0 ? this.cols : inkMaxC - inkMinC + 1;
+    this._contentRows = inkMaxR < 0 ? this.rows : inkMaxR - inkMinR + 1;
   }
 
   /** 内容列跨度（非 void 格的最小/最大列含端点差 + 1）⇒ 初始 fit 的墨界基准（WXG-T-1056）。 */
   contentColSpan(): number {
     return this._contentCols;
+  }
+
+  /** 内容行跨度（非 void 格的最小/最大行含端点差 + 1）⇒ 双向 fit 的墨界基准（WXG-T-1475）。 */
+  contentRowSpan(): number {
+    return this._contentRows;
   }
 
   /** `[WXG-T-1396]` 写版本号（构造为 1，每次实际改盘 +1；只读）。 */

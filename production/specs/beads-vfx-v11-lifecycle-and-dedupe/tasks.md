@@ -84,4 +84,22 @@
 
 ## Review Fix Queue
 
-> （由独立盲审端 `wxgame-handoff-review` 在发现 P0/P1 时追加 `T-Fix-01..N`；当前为空。）
+### T-Fix-01 [P1 · 一轮盲审规格纠偏：防止 `clearPanelVisible` 在 70ms 内误杀通关彩带 `victory-finale`]
+- **目标文件**：
+  - `games/beads/src/view/vfx-event-coords.ts`（同步镜像 `games/beads/cocos/assets/scripts/game/view/vfx-event-coords.ts`）
+  - `games/beads/tests/vfx-v11-lifecycle-and-dedupe.test.ts`
+- **根因**：`panels-rank-ad-coordinator.ts:248-250` 与 `step-hint-coordinator.ts:608-609` 在打开过关结算面板（`clearPanelVisible = true`）的同一帧启动 `fx.startConfetti()` 发射 `victory-finale`（且 2D `drawFinaleFireworks` 已退让给 GPU）；若 `isPlayModalOpen` 包含 `snap.clearPanelVisible`，同帧 `onAfterRender()` 会立即触发 `VFX_LC_MODAL_FADE` → `fadeOutForModal(70)`，把刚起播的 `1280ms` 通关彩带在 70ms 内误杀。
+- **具体改法**：
+  1. 在 `vfx-event-coords.ts` 的 `isPlayModalOpen` 中移除 `|| snap.clearPanelVisible`，保留其余 7 类阻断性模态弹窗（`metaOverlayOpen` / `panelVisible` / `finishPanelVisible` / `sprintSettleVisible` / `failOverlayActive` / `buyConfirmModalState !== 'closed'` / `rankPanel?.visible === true`）；通关彩带在玩家点击下一关、重玩或退出回主菜单时由 `VFX_LC_RESET_LEVEL` 即时清场；
+  2. 更新 `vfx-v11-lifecycle-and-dedupe.test.ts` S2 用例：明确断言 `clearPanelVisible: true` 时 `isPlayModalOpen` 为 `false`、不触发 `VFX_LC_MODAL_FADE`（放行 `victory-finale`），随后切下一关/重玩/离局立即返回 `VFX_LC_RESET_LEVEL`。
+- **验证命令**：
+  - `pnpm run framework:sync && pnpm run framework:sync:check`
+  - `pnpm --filter @wxgame/beads exec vitest run tests/vfx-v11-lifecycle-and-dedupe.test.ts tests/vfx-m3-full-cutover.test.ts`
+
+### T-Fix-02 [P2 · 热路径零分配优化]
+- **目标文件**：`games/beads/src/view/vfx-event-coords.ts`（同步镜像）
+- **具体改法**：将 `clipGameplayVfxToViewport` 内逐次调用分配的局部箭头闭包 `const inVp = (x, y) => ...` 外提为模块级纯函数 `function isInVfxViewport(x: number, y: number, visMin: number, visMax: number, designH: number, half: number): boolean`，保持 20 颗批飞热路径零分配（同 `WXG-T-1434 T-Fix-02` 判例）。
+- **验证命令**：
+  - `pnpm run framework:sync && pnpm run framework:sync:check`
+  - `pnpm run check:es5spread && pnpm run check:arch`
+  - `pnpm --filter @wxgame/beads exec vitest run tests/vfx-v11-lifecycle-and-dedupe.test.ts`

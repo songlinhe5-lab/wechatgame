@@ -13,7 +13,7 @@
  */
 
 import type { RenderModelBuilder } from '../../framework/index';
-import { DESIGN_W, liveDesignHeight } from '../config/tuning/layout';
+import { DESIGN_W, hudProgressBarBottomY, liveDesignHeight } from '../config/tuning/layout';
 
 import type { BeadsSnapshot } from '../game/state';
 import { COPY_TOKENS } from '../config/copy-tokens';
@@ -26,6 +26,7 @@ import {
   type MutableDialogButtonSpec,
 } from './dialog-template';
 // `T-Fix-01`：木面内容框（`contentFrame: true` 档）内文字统一奶油白 + 深投影（单源 wood-controls）。
+import { WOOD_CONTROL_INK } from '../config/wood-palette';
 import { TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT } from './wood-controls';
 // `[WXG-T-1222]` 包 3：平级前置遮罩（`{name}:scrim` 容器）取色/采样单源。
 import { DIALOG_SCRIM, sampleDialogMotion, type MutableDialogMotionSample } from '../config/tuning/dialog';
@@ -76,10 +77,11 @@ export function buildBeadsView(
   }
   // `[WXG-T-1342]` 回放页：跳过结算彩带 / 相位横幅 / 买确认（它们属对局相位，不属回放画面）。
   if (replayMode) return;
+  const gpuVfxActive = options?.gpuPowerupVfxActive === true;
   // G6 MAIN 36 枚：结算彩带的「远处」一半，恒在相位面板容器**之下**（§1.6.6 sandwich 的下半）。
-  drawConfetti(builder, snap, false);
+  if (!gpuVfxActive) drawConfetti(builder, snap, false);
   // 相位横幅：面板可见时自身早退 ⇒ 落页面层与旧序等价。
-  drawBanners(builder, snap, palette);
+  drawBanners(builder, snap, palette, gpuVfxActive);
   // 买确认与相位正交（只在 `playing` 出现）⇒ 仍属页面层。
   // `[WXG-T-1222]` 包 3：拆**平级前置** `'buy:scrim'` 容器（深蓝灰 `DIALOG_SCRIM` ×
   // Q 弹 `scrimAlphaMul`；T-1028 通道翻转判例：容器内联遮罩会罩暗 BlitLayerUI 木牌）+
@@ -110,6 +112,7 @@ export function buildPhasePanel(
   snap: BeadsSnapshot,
   palette: BeadsPalette,
   name: PlayPanelName,
+  gpuPowerupVfxActive = false,
 ): void {
   // 暂停 / 结算 / 通关的退出确认态：只画共用确认对话框，不叠画下层相位面板与彩带。
   if (snap.failConfirming && (name === 'pause' || name === 'clear' || name === 'finish')) {
@@ -119,7 +122,7 @@ export function buildPhasePanel(
   switch (name) {
     case 'clear':
       drawClearPanel(builder, snap, palette);
-      drawConfetti(builder, snap, true); // G6 FG 8 枚（近处）：结算面板之上，入禁飞带不画
+      if (!gpuPowerupVfxActive) drawConfetti(builder, snap, true); // G6 FG 8 枚（近处）：结算面板之上，入禁飞带不画
       break;
     case 'finish':
       drawConfetti(builder, snap, true);
@@ -309,6 +312,7 @@ function drawBanners(
   builder: RenderModelBuilder,
   snap: BeadsSnapshot,
   palette: BeadsPalette,
+  gpuVfxActive = false,
 ): void {
   // The pause dialog carries its own 暂停 title — don't double-print the phase
   // banner on top of it (ux-spec §3.3 shows one caption, not two).
@@ -320,6 +324,26 @@ function drawBanners(
     snap.sprintSettleVisible ||
     usesFailOverlay(snap)
   ) {
+    return;
+  }
+  // [WXG-T-1474/1475] 烫豆过渡态与 GPU 演出期间退让全宽灰幕布，改为贴进度条下沿的瘦身暖胡桃金边胶囊（严守 §20-3）。
+  if (gpuVfxActive && (snap.waveProgress > 0 || snap.subBanner !== '')) {
+    const pillW = 188;
+    const pillH = 34;
+    const barBottom = hudProgressBarBottomY(snap.safeTop, liveDesignHeight());
+    const pillY = barBottom - 18;
+    builder.rect((DESIGN_W - pillW) / 2, pillY - pillH / 2, pillW, pillH, {
+      fill: withAlpha(WOOD_CONTROL_INK.walnutInset, 0.90),
+      stroke: WOOD_CONTROL_INK.goldAccent,
+      lineWidth: 2,
+      radius: pillH / 2,
+    });
+    builder.text(DESIGN_W / 2, pillY, snap.banner, {
+      fill: WOOD_CONTROL_INK.contentText,
+      font: UI_FONT.body,
+      align: 'center',
+      baseline: 'middle',
+    });
     return;
   }
   const bannerY = 700;

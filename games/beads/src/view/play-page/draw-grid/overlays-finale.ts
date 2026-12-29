@@ -43,22 +43,23 @@ export function drawGridOverlaysFinale(
         const px1 = boardX0 - dropShift;
         const py1 = boardY0 + dropShift;
         builder.rect(px1, py1, boardW, boardH, {
-            fill: withAlpha(VFX_WARM_WHITE, ironState.paperAlpha),
-            stroke: withAlpha(palette.shadowInk, 0.22 * ironState.paperDropProgress),
-            lineWidth: 1.5,
+            fill: withAlpha(VFX_WARM_WHITE, gpuVfxActive ? ironState.paperAlpha * 0.42 : ironState.paperAlpha),
+            ...(gpuVfxActive
+                ? {}
+                : { stroke: withAlpha(palette.shadowInk, 0.22 * ironState.paperDropProgress), lineWidth: 1.5 }),
             radius: 0,
         });
     }
     if (ironState.active && ironState.stage === 2 && ironState.paperAlpha > 0) {
         builder.rect(boardX0, boardY0, boardW, boardH, {
-            fill: withAlpha(VFX_WARM_WHITE, ironState.paperAlpha),
-            ...(snap.reduceMotion
+            fill: withAlpha(VFX_WARM_WHITE, gpuVfxActive ? ironState.paperAlpha * 0.42 : ironState.paperAlpha),
+            ...(snap.reduceMotion || gpuVfxActive
                 ? {}
                 : { stroke: withAlpha(palette.shadowInk, 0.20), lineWidth: 1.5 }),
             radius: 0,
         });
-        if (!snap.reduceMotion) {
-            // 三层柔边暖琥珀热浪锋线（外柔 / 中暖 / 核心高光，两刀 Sutherland–Hodgman 裁剪零越界）
+        if (!snap.reduceMotion && !gpuVfxActive) {
+            // 三层柔边暖琥珀热浪锋线（Canvas2D/T0 兜底；GPU 激活时退让给丝绒热浪 sheen Shader）
             const bandW = SWEEP_WIDTHS[0] * 1.8;
             const uMin = boardX0 - (boardY0 + boardH);
             const uMax = boardX0 + boardW - boardY0;
@@ -75,30 +76,28 @@ export function drawGridOverlaysFinale(
             if (coreN > 2) {
                 builder.polygon(ironBandOut, { fill: withAlpha(palette.woodSheen, IRON_PAPER_EDGE_ALPHA * 0.85) }, coreN * 2);
             }
-            if (!gpuVfxActive) {
-                // 9 朵双圆柔雾热汽（Canvas2D/T0 兜底；GPU 激活时由 iron-steam 粒子接管）
-                const steamOff = (uc - (boardCx - boardCy)) / 2;
-                const steamPx = boardCx + steamOff;
-                const steamPy = boardCy - steamOff;
-                const steamL = Math.min(boardW, boardH) * 0.85;
-                for (let k = 0; k < IRON_STEAM_COUNT; k++) {
-                    const phase = (k * CONFETTI_GOLDEN_ANGLE / 360) % 1;
-                    const life = (ironState.sweepProgress * IRON_STEAM_CYCLES + phase) % 1;
-                    const t = ((k + 0.5) / IRON_STEAM_COUNT - 0.5) * steamL;
-                    const sr = IRON_STEAM_R_PX * (0.5 + 0.5 * life);
-                    const minX = boardX0 + sr;
-                    const maxX = boardX0 + boardW - sr;
-                    const minY = boardY0 + sr;
-                    const maxY = boardY0 + boardH - sr;
-                    const rawX = steamPx + t / Math.SQRT2;
-                    const rawY = steamPy + t / Math.SQRT2 + life * IRON_STEAM_RISE_PX;
-                    const sxp = minX <= maxX ? Math.max(minX, Math.min(maxX, rawX)) : boardCx;
-                    const syp = minY <= maxY ? Math.max(minY, Math.min(maxY, rawY)) : boardCy;
-                    const sa = Math.min(0.65, IRON_PAPER_BASE_ALPHA * 1.45) * Math.sin(Math.PI * life);
-                    if (sa <= 0.005) continue;
-                    builder.circle(sxp, syp, sr, { fill: withAlpha(VFX_WARM_WHITE, sa * 0.65) });
-                    builder.circle(sxp + sr * 0.25, syp + sr * 0.2, sr * 0.55, { fill: withAlpha(VFX_WARM_WHITE, sa) });
-                }
+            // 9 朵双圆柔雾热汽（Canvas2D/T0 兜底；GPU 激活时由 iron-steam 粒子接管）
+            const steamOff = (uc - (boardCx - boardCy)) / 2;
+            const steamPx = boardCx + steamOff;
+            const steamPy = boardCy - steamOff;
+            const steamL = Math.min(boardW, boardH) * 0.85;
+            for (let k = 0; k < IRON_STEAM_COUNT; k++) {
+                const phase = (k * CONFETTI_GOLDEN_ANGLE / 360) % 1;
+                const life = (ironState.sweepProgress * IRON_STEAM_CYCLES + phase) % 1;
+                const t = ((k + 0.5) / IRON_STEAM_COUNT - 0.5) * steamL;
+                const sr = IRON_STEAM_R_PX * (0.5 + 0.5 * life);
+                const minX = boardX0 + sr;
+                const maxX = boardX0 + boardW - sr;
+                const minY = boardY0 + sr;
+                const maxY = boardY0 + boardH - sr;
+                const rawX = steamPx + t / Math.SQRT2;
+                const rawY = steamPy + t / Math.SQRT2 + life * IRON_STEAM_RISE_PX;
+                const sxp = minX <= maxX ? Math.max(minX, Math.min(maxX, rawX)) : boardCx;
+                const syp = minY <= maxY ? Math.max(minY, Math.min(maxY, rawY)) : boardCy;
+                const sa = Math.min(0.65, IRON_PAPER_BASE_ALPHA * 1.45) * Math.sin(Math.PI * life);
+                if (sa <= 0.005) continue;
+                builder.circle(sxp, syp, sr, { fill: withAlpha(VFX_WARM_WHITE, sa * 0.65) });
+                builder.circle(sxp + sr * 0.25, syp + sr * 0.2, sr * 0.55, { fill: withAlpha(VFX_WARM_WHITE, sa) });
             }
         }
     }
@@ -109,29 +108,32 @@ export function drawGridOverlaysFinale(
         if (peelA > 0.005) {
             const drift = IRON_PEEL_DRIFT_PX * p3;
             // 纸背投影（仅 p3 > 0 时绘制，避免 t=1020ms drift=0 瞬跳）
-            if (p3 > 0) {
+            if (p3 > 0 && !gpuVfxActive) {
                 builder.rect(boardX0 + drift - 3, boardY0 + drift - 5, boardW, boardH, {
                     fill: withAlpha(palette.shadowInk, 0.14 * Math.min(1, p3 * 4) * (1 - p3)),
                     radius: 0,
                 });
             }
-            // 滑出纸面 + 浅胡桃折边
+            // 滑出纸面 + 浅胡桃折边（GPU 激活时轻量化并省去硬黑矩形外描边）
             builder.rect(boardX0 + drift, boardY0 + drift, boardW, boardH, {
-                fill: withAlpha(VFX_WARM_WHITE, peelA),
-                stroke: withAlpha(palette.shadowInk, 0.18 * (1 - p3)),
-                lineWidth: 1.5,
+                fill: withAlpha(VFX_WARM_WHITE, gpuVfxActive ? peelA * 0.42 : peelA),
+                ...(gpuVfxActive
+                    ? {}
+                    : { stroke: withAlpha(palette.shadowInk, 0.18 * (1 - p3)), lineWidth: 1.5 }),
                 radius: 0,
             });
         }
-        const sheenA = IRON_SHEEN_ALPHA * Math.sin(Math.PI * p3);
-        if (sheenA > 0.005) {
-            const bandW3 = SWEEP_WIDTHS[0] * 1.5;
-            const uMin3 = boardX0 - (boardY0 + boardH);
-            const uMax3 = boardX0 + boardW - boardY0;
-            const uc3 = uMin3 - bandW3 / 2 + p3 * (uMax3 - uMin3 + bandW3);
-            const n3 = ironBandQuad(boardX0, boardY0, boardW, boardH, uc3, bandW3);
-            if (n3 > 2) {
-                builder.polygon(ironBandOut, { fill: withAlpha(palette.woodSheen, sheenA) }, n3 * 2);
+        if (!gpuVfxActive) {
+            const sheenA = IRON_SHEEN_ALPHA * Math.sin(Math.PI * p3);
+            if (sheenA > 0.005) {
+                const bandW3 = SWEEP_WIDTHS[0] * 1.5;
+                const uMin3 = boardX0 - (boardY0 + boardH);
+                const uMax3 = boardX0 + boardW - boardY0;
+                const uc3 = uMin3 - bandW3 / 2 + p3 * (uMax3 - uMin3 + bandW3);
+                const n3 = ironBandQuad(boardX0, boardY0, boardW, boardH, uc3, bandW3);
+                if (n3 > 2) {
+                    builder.polygon(ironBandOut, { fill: withAlpha(palette.woodSheen, sheenA) }, n3 * 2);
+                }
             }
         }
     }

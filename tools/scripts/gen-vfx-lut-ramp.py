@@ -23,24 +23,24 @@ Stop = Tuple[float, Tuple[int, int, int]]
 
 THEMES: dict[str, List[List[Stop]]] = {
     "vfx-classic": [
-        # Row 0: primary ring / impact (warm honey amber on #F1E8D8 paper)
-        [(0.00, (124, 75, 28)), (0.38, (217, 148, 56)), (0.76, (247, 211, 136)), (1.00, (255, 248, 232))],
+        # Row 0: primary ring / impact (deeper warm honey amber on #F1E8D8 paper)
+        [(0.00, (112, 62, 20)), (0.38, (206, 132, 42)), (0.76, (242, 198, 114)), (1.00, (255, 246, 224))],
         # Row 1: secondary / frost / steam (celadon mist)
         [(0.00, (79, 123, 120)), (0.40, (139, 192, 184)), (0.78, (203, 232, 227)), (1.00, (246, 253, 252))],
         # Row 2: rim flow / combo aura (caramel to sunlit amber)
         [(0.00, (158, 93, 32)), (0.38, (224, 152, 58)), (0.74, (255, 216, 138)), (1.00, (255, 248, 235))],
-        # Row 3: glaze / finale highlight (antique bronze to warm gold leaf)
-        [(0.00, (138, 90, 43)), (0.42, (227, 176, 75)), (0.78, (255, 234, 176)), (1.00, (255, 253, 245))],
+        # Row 3: glaze / finale highlight (rich antique bronze to warm gold leaf)
+        [(0.00, (128, 76, 30)), (0.42, (224, 166, 62)), (0.78, (255, 228, 156)), (1.00, (255, 251, 238))],
     ],
     "vfx-sakura": [
-        # Row 0: primary ring / impact (deep rose to blush silk)
-        [(0.00, (143, 59, 91)), (0.38, (255, 143, 171)), (0.76, (255, 209, 222)), (1.00, (255, 246, 249))],
+        # Row 0: primary ring / impact (deeper rose to blush silk)
+        [(0.00, (130, 44, 78)), (0.38, (242, 122, 154)), (0.76, (255, 198, 214)), (1.00, (255, 244, 248))],
         # Row 1: secondary / frost / steam (dusk lavender to cool pearl)
         [(0.00, (110, 91, 136)), (0.40, (191, 170, 212)), (0.78, (234, 221, 242)), (1.00, (250, 247, 253))],
         # Row 2: rim flow / combo aura (crimson petal to coral sakura)
         [(0.00, (181, 72, 111)), (0.38, (255, 133, 166)), (0.74, (255, 196, 214)), (1.00, (255, 244, 247))],
-        # Row 3: glaze / finale highlight (dusty rosewood to petal gold)
-        [(0.00, (157, 78, 108)), (0.42, (244, 166, 190)), (0.78, (255, 224, 234)), (1.00, (255, 250, 252))],
+        # Row 3: glaze / finale highlight (rich dusty rosewood to petal gold)
+        [(0.00, (148, 62, 96)), (0.42, (244, 154, 182)), (0.78, (255, 216, 228)), (1.00, (255, 248, 250))],
     ],
 }
 

@@ -188,7 +188,7 @@ const FLOW_AURA_RIM_PERIOD_MS = 2400;
 const FLOW_AURA_RIM_ALPHA_MID = 0.16;
 const FLOW_AURA_RIM_ALPHA_AMP = 0.06;
 const FLOW_AURA_RIM_ALPHA_STATIC = 0.14;
-const FLOW_TOAST_POINTS_FONT_SIZE = 20;
+const FLOW_TOAST_POINTS_FONT_SIZE = 22;
 // 皇冠占顶缘 ⇒ 主文字基线下移≈ 7dp（@2x +14px）作皇冠正下方视觉居中（§7.1 T_offset）。
 const FLOW_TOAST_LV4_TEXT_DROP = 7;
 const TIME_FLY_PLATE_W = 76;
@@ -295,7 +295,12 @@ function drawUrgentScreenRim(builder: RenderModelBuilder, alpha: number): void {
 }
 
 /** 连击特效：盘缘优先级栈 + 三档主特效 + 续连微脉冲 + 四档飘字牌面/火星池。 */
-export function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot, theme: VfxTheme = DEFAULT_VFX_THEME): void {
+export function drawComboVfx(
+    builder: RenderModelBuilder,
+    snap: BeadsSnapshot,
+    theme: VfxTheme = DEFAULT_VFX_THEME,
+    gpuVfxActive = false,
+): void {
     const rm = snap.reduceMotion;
     const starAccent = theme.isClassic ? WOOD_CONTROL_INK.goldAccent : theme.vfxAccent;
     const haloGlow = theme.isClassic ? WOOD_CONTROL_INK.goldAccent : theme.vfxGlow;
@@ -375,7 +380,7 @@ export function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot, t
             });
         } else if (snap.comboVfxKind === 'burst') {
             const burst = comboBurst(p);
-            if (burstRimAllowed) {
+            if (burstRimAllowed && !gpuVfxActive) {
                 for (let layer = COMBO_HALO_ALPHAS.length - 1; layer >= 0; layer--) { // 外→内
                     drawBoardHalo(
                         builder,
@@ -404,7 +409,7 @@ export function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot, t
                     );
                 }
             }
-            if (!rm) {
+            if (!rm && !gpuVfxActive) {
                 const glow = 1 - Math.abs(burst.wave - 0.5) * 2; // 中段最亮
                 comboBoardRectInto(snap, comboBoardRect);
                 const half = 48; // 带半宽（x 向）⇒ 全带宽 96，与旧波浪带同量级
@@ -495,6 +500,12 @@ export function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot, t
             builder.text(tx, ty - lv4Drop, label, { fill: withAlpha(textInk, a), font, align: 'center', baseline: 'middle' });
             if (points > 0) {
                 const ptsFont = 'bold ' + Math.max(8, Math.round(FLOW_TOAST_POINTS_FONT_SIZE * comboToastSample.scale)) + 'px sans-serif';
+                builder.text(tx, ty - 26 * sc - 1, `+${points}`, {
+                    fill: withAlpha(WOOD_CONTROL_INK.confirmTop, 0.55 * a),
+                    font: ptsFont,
+                    align: 'center',
+                    baseline: 'middle',
+                });
                 builder.text(tx, ty - 26 * sc, `+${points}`, {
                     fill: withAlpha(tier === 3 ? COMBO_PLAQUE_INK.lv3Text : WOOD_CONTROL_INK.confirmText, a),
                     font: ptsFont,

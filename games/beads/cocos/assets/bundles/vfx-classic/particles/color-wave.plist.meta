@@ -12,15 +12,15 @@
     "totalParticles": 24,
     "life": 0.55,
     "lifeVar": 0.15,
-    "emissionRate": 96,
-    "duration": 0.25,
-    "srcBlendFactor": 770,
-    "dstBlendFactor": 1,
+    "emissionRate": 80,
+    "duration": 0.36,
+    "srcBlendFactor": 1,
+    "dstBlendFactor": 771,
     "startColor": {
       "_data": {
         "0": 255,
-        "1": 209,
-        "2": 112,
+        "1": 237,
+        "2": 204,
         "3": 255
       }
     },
@@ -35,8 +35,8 @@
     "endColor": {
       "_data": {
         "0": 255,
-        "1": 242,
-        "2": 204,
+        "1": 250,
+        "2": 235,
         "3": 0
       }
     },
@@ -48,7 +48,7 @@
         "3": 0
       }
     },
-    "startSize": 26,
+    "startSize": 24,
     "startSizeVar": 4,
     "endSize": 10,
     "endSizeVar": 2,
@@ -58,8 +58,8 @@
       "y": 0
     },
     "posVar": {
-      "x": 40,
-      "y": 40
+      "x": 150,
+      "y": 110
     },
     "angle": 90,
     "angleVar": 180,
@@ -72,7 +72,7 @@
       "x": 0,
       "y": -40
     },
-    "speed": 120,
+    "speed": 155,
     "speedVar": 40,
     "radialAccel": 0,
     "radialAccelVar": 0,

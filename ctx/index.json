@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4643,
       "lines": 150,
-      "sha256": "ffba063965d1a7716f0da6514f8f4986b5490cf0603d5c5d5fd6fc8af9a11647",
+      "sha256": "656651d3092a1f9935ec8091a8c121687a5048afd6c8b081487629f5f1058d3b",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 720870 18641 normal",
+          "summary": "1 production/TASKS-DETAIL.md 723490 18707 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "c83c93fa09b9c62aa6b4fbd0e40b04fcd661601daabed3e703cb4a1d7c75927b",
+      "sha256": "1e1f9a47c0d4cad4c6da7458a7f84b99a48762a7bdfd1fcc98762596fece73ee",
       "tier": "normal",
       "sections": [
         {
@@ -849,12 +849,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 741 行 / 230838 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 745 行 / 231901 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+742 · §待排（backlog，无号，立项时领取…=712+31",
+          "summary": "§WXG 任务台账（SSOT）=1+746 · §待排（backlog，无号，立项时领取…=716+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 18641 行 / 720870 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 18707 行 / 723490 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18642 · §WXG-T-1459=18450+20 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18708 · §WXG-T-1463=18524+19 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -86213,17 +86213,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 720870,
-      "lines": 18641,
-      "sha256": "57b9e62a1ebd6527c8071cb99d4c12b435fd925fb040f0102384ac97c38a71c2",
+      "tokens": 723490,
+      "lines": 18707,
+      "sha256": "340e02d407da58bdbc8bdc33a98b1b180dbf8b19f0b03a89a27b07cb725e0319",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18642,
-          "tokens": 720854,
+          "endLine": 18708,
+          "tokens": 723474,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -109236,9 +109236,9 @@
           "anchor": "§WXG-T-1470",
           "level": 2,
           "startLine": 18628,
-          "endLine": 18642,
-          "tokens": 609,
-          "summary": "状态：🔄 规划就绪（2026-12-29 · beads-vfx-v11-lifecycle-and-dedupe ·",
+          "endLine": 18643,
+          "tokens": 651,
+          "summary": "状态：✅ 完成（2026-12-29 · beads-vfx-v11-lifecycle-and-dedupe · 跨域",
           "keywords": [
             "WXG",
             "beads",
@@ -109247,22 +109247,74 @@
             "lifecycle",
             "and"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1471",
+          "level": 2,
+          "startLine": 18644,
+          "endLine": 18658,
+          "tokens": 808,
+          "summary": "状态：✅ 完成（2026-12-29 · beads-vfx-v11-wave3-finale-and-assets ·",
+          "keywords": [
+            "WXG",
+            "beads",
+            "vfx",
+            "v11",
+            "wave3",
+            "finale"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1473",
+          "level": 2,
+          "startLine": 18659,
+          "endLine": 18674,
+          "tokens": 561,
+          "summary": "标题：beads·光效v1.1真机T0双轨撕裂修复与烫豆横幅礼花优化",
+          "keywords": [
+            "WXG",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1474",
+          "level": 2,
+          "startLine": 18675,
+          "endLine": 18692,
+          "tokens": 545,
+          "summary": "标题：beads·光效v1.1单色去大环过关避字与烫豆蒸汽落点精修",
+          "keywords": [
+            "WXG",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1475",
+          "level": 2,
+          "startLine": 18693,
+          "endLine": 18708,
+          "tokens": 650,
+          "summary": "标题：beads·光效v1.1三项P2精修与全景图案双向留白适配",
+          "keywords": [
+            "WXG",
+            "beads"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 230838,
-      "lines": 741,
-      "sha256": "36ef6629044a380393bed6b8ccc767c6eabb3a89ff242cc1cdabd8ef7226511d",
+      "tokens": 231901,
+      "lines": 745,
+      "sha256": "7449dbf8750887450fbd0b88c1824f95b6e2e88a7fc92ae8629baeeda927847a",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 742,
-          "tokens": 230829,
+          "endLine": 746,
+          "tokens": 231893,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -109275,8 +109327,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 712,
-          "endLine": 742,
+          "startLine": 716,
+          "endLine": 746,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -203201,9 +203253,9 @@
     },
     {
       "path": "production/specs/beads-vfx-v11-lifecycle-and-dedupe/checklist.md",
-      "tokens": 858,
+      "tokens": 894,
       "lines": 30,
-      "sha256": "95a95e634ad3926530d1a93611c7a1351ffe7e64ac6bcca2350bdab0683813c6",
+      "sha256": "58c834441e2581d57b05319e14b734e26261d9420c09db7d07d756ad675fb5ac",
       "tier": "normal",
       "sections": [
         {
@@ -203211,7 +203263,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 31,
-          "tokens": 837,
+          "tokens": 874,
           "summary": "",
           "keywords": [
             "WXG-T-1470",
@@ -203228,7 +203280,7 @@
           "startLine": 3,
           "endLine": 12,
           "tokens": 350,
-          "summary": "[ ] 所有改动严格落在 spec.md §4 白名单内，零新增 src/ 或 scripts/ .ts 文件",
+          "summary": "[x] 所有改动严格落在 spec.md §4 白名单内，零新增 src/ 或 scripts/ .ts 文件",
           "keywords": [
             "§4",
             "spec",
@@ -203244,7 +203296,7 @@
           "startLine": 13,
           "endLine": 17,
           "tokens": 97,
-          "summary": "[ ] L1–L5 零违例；Cocos 脚本零 Math.random()、零裸 wx./tt.、零 .js 相对后缀",
+          "summary": "[x] L1–L5 零违例；Cocos 脚本零 Math.random()、零裸 wx./tt.、零 .js 相对后缀",
           "keywords": [
             "Cocos",
             "Math",
@@ -203259,7 +203311,7 @@
           "startLine": 18,
           "endLine": 25,
           "tokens": 122,
-          "summary": "[ ] pnpm run framework:sync && pnpm run framework:sync:check",
+          "summary": "[x] pnpm run framework:sync && pnpm run framework:sync:check",
           "keywords": [
             "pnpm",
             "run",
@@ -203270,28 +203322,28 @@
           ]
         },
         {
-          "anchor": "§4 真机人工目检 `[R]`（留待真机实测勾核，执行端勿代勾）",
+          "anchor": "§4 真机人工目检 `[R]`（真机录屏 `163905`/`191228`/`201923` 已核验）",
           "level": 2,
           "startLine": 26,
           "endLine": 31,
-          "tokens": 202,
-          "summary": "[ ] [R] 对局触发 Lv3+ 连击 / 单色齐备 / 烫熨道具后立即双指缩放或拖动盘面：盘面中长光框/扫光在 60",
+          "tokens": 239,
+          "summary": "[x] [R] 对局触发 Lv3+ 连击 / 单色齐备 / 烫熨道具后立即双指缩放或拖动盘面：盘面中长光框/扫光在 60",
           "keywords": [
             "[R]",
+            "163905",
+            "191228",
+            "201923",
             "Lv3",
-            "真机人工目检",
-            "留待真机实测",
-            "勾核",
-            "执行端勿代勾"
+            "真机人工目检"
           ]
         }
       ]
     },
     {
       "path": "production/specs/beads-vfx-v11-lifecycle-and-dedupe/spec.md",
-      "tokens": 5470,
+      "tokens": 5553,
       "lines": 220,
-      "sha256": "491d6222b27def0bb580bcc9bb458e3d403a1331092104a07db1f2a9f8783460",
+      "sha256": "b2d8b9e8c93b39556b032e10dae149deb6cff263a9d21a3a5b5d8ad75bcadb35",
       "tier": "normal",
       "sections": [
         {
@@ -203299,7 +203351,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 221,
-          "tokens": 5434,
+          "tokens": 5518,
           "summary": "Feature: beads-vfx-v11-lifecycle-and-dedupe",
           "keywords": [
             "Spec",
@@ -203362,7 +203414,7 @@
           "level": 2,
           "startLine": 52,
           "endLine": 162,
-          "tokens": 2321,
+          "tokens": 2404,
           "summary": "",
           "keywords": [
             "§3",
@@ -203375,7 +203427,7 @@
           "level": 3,
           "startLine": 54,
           "endLine": 118,
-          "tokens": 1062,
+          "tokens": 1146,
           "summary": "保留既有导出：resolveGameplayVfxDesignCoords(ev, snap, designH): Vf",
           "keywords": [
             "games",
@@ -203546,17 +203598,17 @@
     },
     {
       "path": "production/specs/beads-vfx-v11-lifecycle-and-dedupe/tasks.md",
-      "tokens": 2505,
-      "lines": 87,
-      "sha256": "1a1c3cc3015759bc8875293718f849355e5a4a6dae73bff2df73c01f84526967",
+      "tokens": 3149,
+      "lines": 105,
+      "sha256": "ccbe5046c8af827d70266bb29e49a91cfe8342552cd6648742fdd6b457c5f6e6",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks — `WXG-T-1470`（`beads-vfx-v11-lifecycle-and-dedupe` · Wave 2）",
           "level": 1,
           "startLine": 1,
-          "endLine": 88,
-          "tokens": 2486,
+          "endLine": 106,
+          "tokens": 3129,
           "summary": "一键复制给执行端 IDE（Trae / Qoder / Cursor / CodeBuddy）的启动指令：",
           "keywords": [
             "WXG-T-1470",
@@ -203662,16 +203714,513 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 85,
-          "endLine": 88,
-          "tokens": 33,
-          "summary": "（由独立盲审端 wxgame-handoff-review 在发现 P0/P1 时追加 T-Fix-01..N；当前为空",
+          "endLine": 106,
+          "tokens": 677,
+          "summary": "",
           "keywords": [
             "Review",
             "Fix",
-            "Queue",
-            "wxgame",
-            "handoff",
-            "review"
+            "Queue"
+          ]
+        },
+        {
+          "anchor": "§T-Fix-01 [P1 · 一轮盲审规格纠偏：防止 `clearPanelVisible` 在 70ms 内误杀通关彩带 `victory-finale`]",
+          "level": 3,
+          "startLine": 87,
+          "endLine": 98,
+          "tokens": 444,
+          "summary": "目标文件：",
+          "keywords": [
+            "clearPanelVisible",
+            "victory-finale",
+            "Fix",
+            "victory",
+            "finale",
+            "一轮盲审规格"
+          ]
+        },
+        {
+          "anchor": "§T-Fix-02 [P2 · 热路径零分配优化]",
+          "level": 3,
+          "startLine": 99,
+          "endLine": 106,
+          "tokens": 183,
+          "summary": "目标文件：games/beads/src/view/vfx-event-coords.ts（同步镜像）",
+          "keywords": [
+            "Fix",
+            "games",
+            "beads",
+            "src",
+            "view",
+            "vfx"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-v11-p2-polish-and-panorama-fit/checklist.md",
+      "tokens": 864,
+      "lines": 21,
+      "sha256": "0549d98eca417f70a8b77bfcec2458ee89e3dac81132f0ca896029919367aae6",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist — `WXG-T-1475`（`beads-vfx-v11-p2-polish-and-panorama-fit`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 22,
+          "tokens": 844,
+          "summary": "",
+          "keywords": [
+            "WXG-T-1475",
+            "Checklist",
+            "WXG",
+            "beads",
+            "vfx",
+            "v11"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单自检",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 10,
+          "tokens": 331,
+          "summary": "[x] 所有改动严格落在 spec.md §4 白名单内，零新增 src//scripts/ .ts 文件，零手改 .m",
+          "keywords": [
+            "§4",
+            "spec",
+            "src",
+            "scripts",
+            "契约与白名单",
+            "自检"
+          ]
+        },
+        {
+          "anchor": "§2 行数、预算与自动化门禁（执行端实跑并贴真实退出码）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 18,
+          "tokens": 324,
+          "summary": "[x] vfx-pool-runner.ts = 318L (≤ 320L)、board-camera-controll",
+          "keywords": [
+            "vfx",
+            "pool",
+            "runner",
+            "board",
+            "camera",
+            "controll"
+          ]
+        },
+        {
+          "anchor": "§3 真机实拍人工目检 `[R]`（执行端勿代勾）",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 22,
+          "tokens": 133,
+          "summary": "[ ] [R] 修长图形（如第 2-4 关玫瑰）开局、点「全景」与过关回全景时，自动在顶部进度条与底部托盘之间压缩居中，",
+          "keywords": [
+            "[R]",
+            "真机实拍人工",
+            "目检",
+            "执行端勿代勾"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-v11-p2-polish-and-panorama-fit/spec.md",
+      "tokens": 4112,
+      "lines": 160,
+      "sha256": "76024dc7bac8c31f2d0e3bdbb1fdfd5c178a83ca85641ec81030eb78241de0b7",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Spec — 《千面拼豆》光效 v1.1 3 项 P2 精修 + 全景图案上下左右双向适配（≥1 豆宽留白）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 161,
+          "tokens": 4075,
+          "summary": "Feature: beads-vfx-v11-p2-polish-and-panorama-fit",
+          "keywords": [
+            "Spec",
+            "Feature",
+            "beads",
+            "vfx",
+            "v11",
+            "polish"
+          ]
+        },
+        {
+          "anchor": "§上下文读取预算声明（`WXG-T-1400`）",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 29,
+          "tokens": 235,
+          "summary": "执行端必读文件总估算约 16k tokens（远低于 60k 阈值）：",
+          "keywords": [
+            "WXG-T-1400",
+            "WXG",
+            "tokens",
+            "上下文读取预",
+            "算声明"
+          ]
+        },
+        {
+          "anchor": "§1 本单目标（2 大块 · 4 项交付）",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 45,
+          "tokens": 608,
+          "summary": "1. 全景图案（初始开局 / 点击「全景」/ 过关 snapFinale）上下左右双向压缩对齐（P0 体验升级）：",
+          "keywords": [
+            "§1",
+            "snapFinale",
+            "本单目标",
+            "大块",
+            "项交付"
+          ]
+        },
+        {
+          "anchor": "§2 架构红线与既有约束",
+          "level": 2,
+          "startLine": 46,
+          "endLine": 57,
+          "tokens": 243,
+          "summary": "1. 零新增 src/ 与 scripts/ .ts 文件，零手改 .scene/.prefab/.meta；",
+          "keywords": [
+            "§2",
+            "src",
+            "scripts",
+            "scene",
+            "prefab",
+            "meta"
+          ]
+        },
+        {
+          "anchor": "§3 详细契约",
+          "level": 2,
+          "startLine": 58,
+          "endLine": 105,
+          "tokens": 1404,
+          "summary": "",
+          "keywords": [
+            "§3",
+            "详细契约"
+          ]
+        },
+        {
+          "anchor": "§3.1 运行时 `safeTop` 单源与 `BeadGrid.contentRowSpan()`",
+          "level": 3,
+          "startLine": 60,
+          "endLine": 69,
+          "tokens": 240,
+          "summary": "1. games/beads/src/config/tuning/layout.ts：",
+          "keywords": [
+            "safeTop",
+            "BeadGrid.contentRowSpan()",
+            "BeadGrid",
+            "contentRowSpan",
+            "games",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§3.2 全景双向适配与走廊居中（`games/beads/src/systems/board-camera.ts`）",
+          "level": 3,
+          "startLine": 70,
+          "endLine": 90,
+          "tokens": 695,
+          "summary": "1. 净空走廊计算（纯标量）：",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "systems",
+            "board",
+            "camera"
+          ]
+        },
+        {
+          "anchor": "§3.3 3 项 P2 光效精修",
+          "level": 3,
+          "startLine": 91,
+          "endLine": 105,
+          "tokens": 416,
+          "summary": "1. P2-1（games/beads/src/view/view-model.ts）：",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "model",
+            "光效精修"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 106,
+          "endLine": 135,
+          "tokens": 507,
+          "summary": "",
+          "keywords": [
+            "§4",
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 108,
+          "endLine": 123,
+          "tokens": 362,
+          "summary": "1. games/beads/src/config/tuning/layout.ts（+ Cocos 镜像）",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning",
+            "layout"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 124,
+          "endLine": 126,
+          "tokens": 22,
+          "summary": "15. games/beads/tests/vfx-p2-and-panorama-fit.test.ts（≤ 300L",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "vfx",
+            "and",
+            "panorama"
+          ]
+        },
+        {
+          "anchor": "§允许更新（自检与台账）",
+          "level": 3,
+          "startLine": 127,
+          "endLine": 129,
+          "tokens": 36,
+          "summary": "16. production/specs/beads-vfx-v11-p2-polish-and-panorama-fi",
+          "keywords": [
+            "production",
+            "specs",
+            "beads",
+            "vfx",
+            "v11",
+            "polish"
+          ]
+        },
+        {
+          "anchor": "§严格禁止触碰",
+          "level": 3,
+          "startLine": 130,
+          "endLine": 135,
+          "tokens": 57,
+          "summary": "⛔ 禁止改动 systems-index.md §3 冻结常量值、beads-shell.ts、feedback-fx.",
+          "keywords": [
+            "§3",
+            "systems",
+            "index",
+            "beads",
+            "shell",
+            "feedback"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope",
+          "level": 2,
+          "startLine": 136,
+          "endLine": 142,
+          "tokens": 57,
+          "summary": "1. 不修改双指缩放倍率上下限 [0.2, 2.0] 与 clampCamera 平移 2 格可见规则。",
+          "keywords": [
+            "§5",
+            "Out",
+            "Scope",
+            "clampCamera"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 143,
+          "endLine": 161,
+          "tokens": 560,
+          "summary": "S1（全景双向压缩对齐，四边 ≥ 1 豆宽间隙）：",
+          "keywords": [
+            "§6",
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-v11-p2-polish-and-panorama-fit/tasks.md",
+      "tokens": 2846,
+      "lines": 98,
+      "sha256": "b2ed3571ad12d10c8523f6ff9e1ea8a4401b54e8b39d6cb362114dd198a1c6d5",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks — `WXG-T-1475`（`beads-vfx-v11-p2-polish-and-panorama-fit`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 99,
+          "tokens": 2827,
+          "summary": "一键复制给执行端 IDE（Trae / Qoder / Cursor / CodeBuddy）的启动指令：",
+          "keywords": [
+            "WXG-T-1475",
+            "Tasks",
+            "WXG",
+            "beads",
+            "vfx",
+            "v11"
+          ]
+        },
+        {
+          "anchor": "§SubTasks（按依赖顺序执行）",
+          "level": 2,
+          "startLine": 20,
+          "endLine": 75,
+          "tokens": 1604,
+          "summary": "",
+          "keywords": [
+            "SubTasks",
+            "按依赖顺序执"
+          ]
+        },
+        {
+          "anchor": "§T-01：新增 `hudProgressBarBottomY` / `setLiveSafeTop` 与 `BeadGrid.contentRowSpan()`",
+          "level": 3,
+          "startLine": 22,
+          "endLine": 31,
+          "tokens": 173,
+          "summary": "目标文件：",
+          "keywords": [
+            "hudProgressBarBottomY",
+            "setLiveSafeTop",
+            "BeadGrid.contentRowSpan()",
+            "BeadGrid",
+            "contentRowSpan",
+            "新增"
+          ]
+        },
+        {
+          "anchor": "§T-02：升级全景双向适配与走廊居中（`board-camera.ts` 及全链路调用点）",
+          "level": 3,
+          "startLine": 32,
+          "endLine": 41,
+          "tokens": 308,
+          "summary": "目标文件：",
+          "keywords": [
+            "board-camera.ts",
+            "board",
+            "camera",
+            "升级全景双向",
+            "适配与走廊居",
+            "及全链路调用"
+          ]
+        },
+        {
+          "anchor": "§T-03：P2-1 顶部「过关！」瘦身胶囊 + 镜像同步",
+          "level": 3,
+          "startLine": 42,
+          "endLine": 48,
+          "tokens": 136,
+          "summary": "目标文件：games/beads/src/view/view-model.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "model",
+            "顶部"
+          ]
+        },
+        {
+          "anchor": "§T-04：P2-2 蒸汽降重叠提亮 & `steamPuff` 暖灰底影 + P2-3 Stage 3 主副 8 星",
+          "level": 3,
+          "startLine": 49,
+          "endLine": 58,
+          "tokens": 267,
+          "summary": "目标文件：",
+          "keywords": [
+            "steamPuff",
+            "Stage",
+            "蒸汽降重叠提",
+            "暖灰底影",
+            "主副"
+          ]
+        },
+        {
+          "anchor": "§T-05：同步既有断言、新增聚焦测试并跑齐 26 套 Vitest 与静态门禁",
+          "level": 3,
+          "startLine": 59,
+          "endLine": 75,
+          "tokens": 591,
+          "summary": "目标文件：",
+          "keywords": [
+            "Vitest",
+            "同步既有断言",
+            "新增聚焦测试",
+            "并跑齐",
+            "与静态门禁"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 76,
+          "endLine": 99,
+          "tokens": 712,
+          "summary": "",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue"
+          ]
+        },
+        {
+          "anchor": "§T-Fix-01 [P0 · 既有单测 Mock 崩溃回归] `nav-search.ts:54` 兼容缺省 `contentRowSpan` 的精简 Mock Grid",
+          "level": 3,
+          "startLine": 78,
+          "endLine": 87,
+          "tokens": 258,
+          "summary": "目标文件：games/beads/src/game/beads-game/board-camera/nav-search",
+          "keywords": [
+            "nav-search.ts:54",
+            "contentRowSpan",
+            "Fix",
+            "Mock",
+            "nav",
+            "search"
+          ]
+        },
+        {
+          "anchor": "§T-Fix-02 [P1 · 顶部浮标 1.16px 几何交叠消除] 收紧 `drawBanners` 浮标为 `188×34`（`pillY = barBottom - 18`）实现严格零重叠",
+          "level": 3,
+          "startLine": 88,
+          "endLine": 99,
+          "tokens": 376,
+          "summary": "目标文件：",
+          "keywords": [
+            "drawBanners",
+            "188×34",
+            "pillY = barBottom - 18",
+            "Fix",
+            "pillY",
+            "barBottom"
           ]
         }
       ]
@@ -204052,6 +204601,1475 @@
             "Review",
             "Fix",
             "Queue"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-v11-wave3-finale-and-assets/checklist.md",
+      "tokens": 970,
+      "lines": 24,
+      "sha256": "1ec41ce38a7ff4d6f1942979d8990d944d63a810b2107b4db50f5eebc03ded4b",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist — `WXG-T-1471`（`beads-vfx-v11-wave3-finale-and-assets` · Wave 3）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 25,
+          "tokens": 949,
+          "summary": "",
+          "keywords": [
+            "WXG-T-1471",
+            "Checklist",
+            "WXG",
+            "beads",
+            "vfx",
+            "v11"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单自检",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 11,
+          "tokens": 370,
+          "summary": "[x] 所有改动严格落在 spec.md §4 白名单内，零新增 src//scripts/ .ts 文件，零手改 .m",
+          "keywords": [
+            "§4",
+            "spec",
+            "src",
+            "scripts",
+            "契约与白名单",
+            "自检"
+          ]
+        },
+        {
+          "anchor": "§2 预算、行数与自动化门禁（执行端实跑并贴真实退出码）",
+          "level": 2,
+          "startLine": 12,
+          "endLine": 19,
+          "tokens": 240,
+          "summary": "[x] vfx-classic 整包 ≤ 52 KB（实测：41852 B / 40.87 KB，Bayer 4×4 单",
+          "keywords": [
+            "vfx",
+            "classic",
+            "Bayer",
+            "预算",
+            "行数与自动化",
+            "门禁"
+          ]
+        },
+        {
+          "anchor": "§3 真机与 VfxLab 人工目检 `[R]`（真机实拍 `191228`/`201923` 已验前 3 项，VfxLab 留待编辑器）",
+          "level": 2,
+          "startLine": 20,
+          "endLine": 25,
+          "tokens": 266,
+          "summary": "[x] [R] 过关烫豆 3 拍实机录屏：无死白方框/褐色斜棍/白激光，暖金热浪推进 + 蓬松上升白蒸汽 + 揭纸金星闪",
+          "keywords": [
+            "[R]",
+            "191228",
+            "201923",
+            "VfxLab",
+            "真机与",
+            "人工目检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-v11-wave3-finale-and-assets/spec.md",
+      "tokens": 6121,
+      "lines": 197,
+      "sha256": "ebde25d271af8f6fa0b612711762f4303eb6075b87723f47db77263fcb1a87a6",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Spec — 《千面拼豆》光效 v1.1 重做 Wave 3：烫豆/过关爽感仪式重做、Shader/合图/LUT/plist 美学升级与 VfxLab 3×3×3",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 198,
+          "tokens": 6078,
+          "summary": "Feature: beads-vfx-v11-wave3-finale-and-assets",
+          "keywords": [
+            "Spec",
+            "Wave",
+            "Shader",
+            "LUT",
+            "plist",
+            "VfxLab"
+          ]
+        },
+        {
+          "anchor": "§上下文读取预算声明（`WXG-T-1400`）",
+          "level": 2,
+          "startLine": 13,
+          "endLine": 25,
+          "tokens": 190,
+          "summary": "执行端必读文件总估算约 24k tokens（远低于 60k 阈值）：",
+          "keywords": [
+            "WXG-T-1400",
+            "WXG",
+            "tokens",
+            "上下文读取预",
+            "算声明"
+          ]
+        },
+        {
+          "anchor": "§1 真机实拍缺陷基线与本单目标（方案 B · 爽感仪式感）",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 56,
+          "tokens": 1217,
+          "summary": "基于 3 分 35 秒真机录屏（SVID_20261229_134653_1.mp4）逐帧审计，本单一次根治全部 8 项",
+          "keywords": [
+            "§1",
+            "SVID_20261229_134653_1",
+            "mp4",
+            "真机实拍缺陷",
+            "基线与本单目",
+            "方案"
+          ]
+        },
+        {
+          "anchor": "§2 架构红线与既有约束",
+          "level": 2,
+          "startLine": 57,
+          "endLine": 69,
+          "tokens": 316,
+          "summary": "1. 零新增 src/ 与 scripts/ .ts 文件（防 L1 .meta 债）；Python 生成脚本放 too",
+          "keywords": [
+            "§2",
+            "src",
+            "scripts",
+            "meta",
+            "Python",
+            "too"
+          ]
+        },
+        {
+          "anchor": "§3 接口、资产与数值契约",
+          "level": 2,
+          "startLine": 70,
+          "endLine": 138,
+          "tokens": 2521,
+          "summary": "",
+          "keywords": [
+            "§3",
+            "接口",
+            "资产与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 两个公共 Shader 升级（`games/beads/cocos/assets/bundles/vfx-common/effects/`）",
+          "level": 3,
+          "startLine": 72,
+          "endLine": 85,
+          "tokens": 482,
+          "summary": "1. vfx-glaze-sheen.effect（彻底去双白激光刀 → 宽柔暖金丝绒热浪）：",
+          "keywords": [
+            "Shader",
+            "games",
+            "beads",
+            "cocos",
+            "assets",
+            "bundles"
+          ]
+        },
+        {
+          "anchor": "§3.2 双主题 8 格合图、1D LUT 与 12 份 `.plist` 资产重制",
+          "level": 3,
+          "startLine": 86,
+          "endLine": 103,
+          "tokens": 880,
+          "summary": "1. 双主题 8 格合图（512×256，每格 128×128，四周 ≥ 4px 绝对透明 + RGB 外溢）：",
+          "keywords": [
+            ".plist",
+            "LUT",
+            "plist",
+            "RGB",
+            "双主题",
+            "格合图"
+          ]
+        },
+        {
+          "anchor": "§3.3 GPU 导演编排与相机淡出豁免（`vfx-pool-runner.ts` ≤ 320L & `vfx-event-coords.ts`）",
+          "level": 3,
+          "startLine": 104,
+          "endLine": 121,
+          "tokens": 635,
+          "summary": "1. vfx-event-coords.ts：",
+          "keywords": [
+            "vfx-pool-runner.ts",
+            "vfx-event-coords.ts",
+            "GPU",
+            "vfx",
+            "pool",
+            "runner"
+          ]
+        },
+        {
+          "anchor": "§3.4 2D 烫豆退让与连击跳分精修（`overlays-finale.ts` & `draw-combo-vfx.ts`）",
+          "level": 3,
+          "startLine": 122,
+          "endLine": 131,
+          "tokens": 254,
+          "summary": "1. games/beads/src/view/play-page/draw-grid/overlays-finale.",
+          "keywords": [
+            "overlays-finale.ts",
+            "draw-combo-vfx.ts",
+            "overlays",
+            "finale",
+            "draw",
+            "combo"
+          ]
+        },
+        {
+          "anchor": "§3.5 `VfxLab` 3×3×3 验收矩阵升级（`vfx-lab-controller.ts`）",
+          "level": 3,
+          "startLine": 132,
+          "endLine": 138,
+          "tokens": 147,
+          "summary": "在 vfx-lab-controller.ts 新增三极端测试豆色循环表 EXTREME_BEAD_COLORS（纯黑 ",
+          "keywords": [
+            "VfxLab",
+            "vfx-lab-controller.ts",
+            "vfx",
+            "lab",
+            "controller",
+            "EXTREME_BEAD_COLORS"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 139,
+          "endLine": 173,
+          "tokens": 693,
+          "summary": "",
+          "keywords": [
+            "§4",
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许修改（资产、Shader、脚本、源码、测试）",
+          "level": 3,
+          "startLine": 141,
+          "endLine": 159,
+          "tokens": 443,
+          "summary": "1. games/beads/cocos/assets/bundles/vfx-common/effects/vfx-g",
+          "keywords": [
+            "Shader",
+            "games",
+            "beads",
+            "cocos",
+            "assets",
+            "bundles"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 160,
+          "endLine": 163,
+          "tokens": 61,
+          "summary": "18. tools/scripts/patch-vfx-classic-atlas8.py（确定性无随机重绘 Class",
+          "keywords": [
+            "tools",
+            "scripts",
+            "patch",
+            "vfx",
+            "classic",
+            "atlas8"
+          ]
+        },
+        {
+          "anchor": "§允许更新（自检与台账）",
+          "level": 3,
+          "startLine": 164,
+          "endLine": 166,
+          "tokens": 35,
+          "summary": "20. production/specs/beads-vfx-v11-wave3-finale-and-assets/{",
+          "keywords": [
+            "production",
+            "specs",
+            "beads",
+            "vfx",
+            "v11",
+            "wave3"
+          ]
+        },
+        {
+          "anchor": "§严格禁止触碰",
+          "level": 3,
+          "startLine": 167,
+          "endLine": 173,
+          "tokens": 108,
+          "summary": "⛔ 禁止新增任何 src//scripts/ .ts 文件，禁止手改任何 .scene/.prefab/.meta；",
+          "keywords": [
+            "src",
+            "scripts",
+            "scene",
+            "prefab",
+            "meta",
+            "严格禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope",
+          "level": 2,
+          "startLine": 174,
+          "endLine": 181,
+          "tokens": 112,
+          "summary": "1. 重绘 2D 连击木牌 PNG 位图（ui_combo_plaque_lv2_bronze_9s.png 等属独立 ",
+          "keywords": [
+            "§5",
+            "Out",
+            "Scope",
+            "PNG",
+            "ui_combo_plaque_lv2_bronze_9s",
+            "png"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 182,
+          "endLine": 198,
+          "tokens": 624,
+          "summary": "S1（Shader 质感改造）：vfx-glaze-sheen.effect 无 razor/subRidge 双白激光",
+          "keywords": [
+            "§6",
+            "WHEN",
+            "THEN",
+            "Shader",
+            "vfx",
+            "glaze"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-v11-wave3-finale-and-assets/tasks.md",
+      "tokens": 4148,
+      "lines": 127,
+      "sha256": "804399ddfff260556325b6e107697a0fa0a8b53ac9b2bd2e873061a438ae8c19",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks — `WXG-T-1471`（`beads-vfx-v11-wave3-finale-and-assets` · Wave 3）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 128,
+          "tokens": 4128,
+          "summary": "一键复制给执行端 IDE（Trae / Qoder / Cursor / CodeBuddy）的启动指令：",
+          "keywords": [
+            "WXG-T-1471",
+            "Tasks",
+            "WXG",
+            "beads",
+            "vfx",
+            "v11"
+          ]
+        },
+        {
+          "anchor": "§SubTasks（按依赖顺序执行）",
+          "level": 2,
+          "startLine": 20,
+          "endLine": 87,
+          "tokens": 2100,
+          "summary": "",
+          "keywords": [
+            "SubTasks",
+            "按依赖顺序执"
+          ]
+        },
+        {
+          "anchor": "§T-01：升级公共 Shader（`vfx-glaze-sheen.effect` & `vfx-ring-dissolve.effect`）",
+          "level": 3,
+          "startLine": 22,
+          "endLine": 29,
+          "tokens": 218,
+          "summary": "目标文件：",
+          "keywords": [
+            "vfx-glaze-sheen.effect",
+            "vfx-ring-dissolve.effect",
+            "Shader",
+            "vfx",
+            "glaze",
+            "sheen"
+          ]
+        },
+        {
+          "anchor": "§T-02：重制双主题 8 格合图、1D LUT 与全量 12 份 `.plist`",
+          "level": 3,
+          "startLine": 30,
+          "endLine": 42,
+          "tokens": 485,
+          "summary": "目标文件：",
+          "keywords": [
+            ".plist",
+            "LUT",
+            "plist",
+            "重制双主题",
+            "格合图",
+            "与全量"
+          ]
+        },
+        {
+          "anchor": "§T-03：重做 GPU `iron-finale`/`victory-finale` 与日常飞豆/连击/单色编排（`vfx-pool-runner.ts` ≤ 320L）",
+          "level": 3,
+          "startLine": 43,
+          "endLine": 52,
+          "tokens": 330,
+          "summary": "目标文件：games/beads/cocos/assets/scripts/vfx/vfx-pool-runner.ts",
+          "keywords": [
+            "iron-finale",
+            "victory-finale",
+            "vfx-pool-runner.ts",
+            "GPU",
+            "iron",
+            "finale"
+          ]
+        },
+        {
+          "anchor": "§T-04：修复烫豆期相机淡出误杀 + 2D 烫豆退让 + 跳分投影 + 镜像同步",
+          "level": 3,
+          "startLine": 53,
+          "endLine": 63,
+          "tokens": 240,
+          "summary": "目标文件：",
+          "keywords": [
+            "修复烫豆期相",
+            "机淡出误杀",
+            "烫豆退让",
+            "跳分投影",
+            "镜像同步"
+          ]
+        },
+        {
+          "anchor": "§T-05：升级 `VfxLab` 3×3×3 验收矩阵（`vfx-lab-controller.ts`）",
+          "level": 3,
+          "startLine": 64,
+          "endLine": 70,
+          "tokens": 163,
+          "summary": "目标文件：games/beads/cocos/assets/scripts/vfx/vfx-lab-controller",
+          "keywords": [
+            "VfxLab",
+            "vfx-lab-controller.ts",
+            "vfx",
+            "lab",
+            "controller",
+            "games"
+          ]
+        },
+        {
+          "anchor": "§T-06：新增 Wave 3 聚焦测试、同步既有断言并跑齐 15 套 Vitest 与门禁",
+          "level": 3,
+          "startLine": 71,
+          "endLine": 87,
+          "tokens": 504,
+          "summary": "目标文件：",
+          "keywords": [
+            "Wave",
+            "Vitest",
+            "新增",
+            "聚焦测试",
+            "同步既有断言",
+            "并跑齐"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 88,
+          "endLine": 128,
+          "tokens": 1555,
+          "summary": "",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue"
+          ]
+        },
+        {
+          "anchor": "§T-Fix-01 [P0 · 既有单测回归] 同步 `flow-combo-score-and-tray-fix.test.ts` 连击跳分投影文本计数",
+          "level": 3,
+          "startLine": 90,
+          "endLine": 98,
+          "tokens": 294,
+          "summary": "目标文件：games/beads/tests/flow-combo-score-and-tray-fix.test.ts",
+          "keywords": [
+            "Fix",
+            "flow",
+            "combo",
+            "score",
+            "and",
+            "tray"
+          ]
+        },
+        {
+          "anchor": "§T-Fix-02 [P1 · 运行时逻辑 Bug] 修复 `iron-finale` Stage 1/2 的 JS `||` 短路死代码",
+          "level": 3,
+          "startLine": 99,
+          "endLine": 113,
+          "tokens": 485,
+          "summary": "目标文件：",
+          "keywords": [
+            "iron-finale",
+            "||",
+            "Fix",
+            "Bug",
+            "iron",
+            "finale"
+          ]
+        },
+        {
+          "anchor": "§T-Fix-03 [P1 · K-261 量化色带] 消除双主题 8 格合图无效 PIL 抖动引发的阶梯色带",
+          "level": 3,
+          "startLine": 114,
+          "endLine": 128,
+          "tokens": 681,
+          "summary": "目标文件：",
+          "keywords": [
+            "Fix",
+            "PIL",
+            "量化色带",
+            "消除双主题",
+            "格合图无效",
+            "抖动引发的阶"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-v11-wave3b-tier-and-finale-fix/checklist.md",
+      "tokens": 872,
+      "lines": 21,
+      "sha256": "e78ee16bd67a5071b1c7ecf59d441a175fb35c68da863eb922a7316d58d07e3a",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist — `WXG-T-1473`（`beads-vfx-v11-wave3b-tier-and-finale-fix`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 22,
+          "tokens": 852,
+          "summary": "",
+          "keywords": [
+            "WXG-T-1473",
+            "Checklist",
+            "WXG",
+            "beads",
+            "vfx",
+            "v11"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单自检",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 10,
+          "tokens": 303,
+          "summary": "[x] 所有改动严格落在 spec.md §4 白名单内，零新增 src//scripts/ .ts 文件，零手改 .m",
+          "keywords": [
+            "§4",
+            "spec",
+            "src",
+            "scripts",
+            "契约与白名单",
+            "自检"
+          ]
+        },
+        {
+          "anchor": "§2 行数与自动化门禁（执行端实跑并贴真实退出码）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 17,
+          "tokens": 247,
+          "summary": "[x] vfx-pool-runner.ts 318L (≤ 320L)、vfx-events.ts 491L (≤ 5",
+          "keywords": [
+            "vfx",
+            "pool",
+            "runner",
+            "events",
+            "行数与自动化",
+            "门禁"
+          ]
+        },
+        {
+          "anchor": "§3 真机实拍人工目检 `[R]`（真机录屏 `SVID_20261229_191228_1.mp4` / `201923_1.mp4` 已核验）",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 22,
+          "tokens": 237,
+          "summary": "[x] [R] 真机对局处于 T2（或 T1），落点呈现柔化有机 vfx-ring-dissolve 环，彻底消失 2p",
+          "keywords": [
+            "[R]",
+            "SVID_20261229_191228_1.mp4",
+            "201923_1.mp4",
+            "SVID_20261229_191228_1",
+            "mp4",
+            "vfx"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-v11-wave3b-tier-and-finale-fix/spec.md",
+      "tokens": 3610,
+      "lines": 156,
+      "sha256": "b0c1501fc8a84da9b9eff9adb2bfd8dec81cfe711e9b67f2d6ab4b478a704bf4",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Spec — 《千面拼豆》光效 v1.1 真机 T0 双轨撕裂修复、2D 彩纸退让与烫豆横幅/礼花优化",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 157,
+          "tokens": 3573,
+          "summary": "Feature: beads-vfx-v11-wave3b-tier-and-finale-fix",
+          "keywords": [
+            "Spec",
+            "Feature",
+            "beads",
+            "vfx",
+            "v11",
+            "wave3b"
+          ]
+        },
+        {
+          "anchor": "§上下文读取预算声明（`WXG-T-1400`）",
+          "level": 2,
+          "startLine": 13,
+          "endLine": 26,
+          "tokens": 188,
+          "summary": "执行端必读文件总估算约 14k tokens（远低于 60k 阈值）：",
+          "keywords": [
+            "WXG-T-1400",
+            "WXG",
+            "tokens",
+            "上下文读取预",
+            "算声明"
+          ]
+        },
+        {
+          "anchor": "§1 真机实拍根因与本单目标（选项 A）",
+          "level": 2,
+          "startLine": 27,
+          "endLine": 42,
+          "tokens": 591,
+          "summary": "在 SVID_20261229_163905_1.mp4 真机验证中发现 1 个架构级 P0 根因 Bug 与 2 项独",
+          "keywords": [
+            "§1",
+            "SVID_20261229_163905_1",
+            "mp4",
+            "Bug",
+            "真机实拍根因",
+            "与本单目标"
+          ]
+        },
+        {
+          "anchor": "§2 架构红线与既有约束",
+          "level": 2,
+          "startLine": 43,
+          "endLine": 56,
+          "tokens": 324,
+          "summary": "1. 零新增 src/ 与 scripts/ .ts 文件（防 L1 .meta 债）；禁止手改 .scene/.pre",
+          "keywords": [
+            "§2",
+            "src",
+            "scripts",
+            "meta",
+            "scene",
+            "pre"
+          ]
+        },
+        {
+          "anchor": "§3 接口与数值契约",
+          "level": 2,
+          "startLine": 57,
+          "endLine": 106,
+          "tokens": 1136,
+          "summary": "",
+          "keywords": [
+            "§3",
+            "接口与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 Governor 降档与 WebGL1 策略（`vfx-events.ts` & `vfx-quality-governor.ts`）",
+          "level": 3,
+          "startLine": 59,
+          "endLine": 68,
+          "tokens": 255,
+          "summary": "1. games/beads/src/config/vfx-events.ts（VFX_GOVERNOR_TUNING）",
+          "keywords": [
+            "vfx-events.ts",
+            "vfx-quality-governor.ts",
+            "Governor",
+            "WebGL1",
+            "vfx",
+            "events"
+          ]
+        },
+        {
+          "anchor": "§3.2 `BeadsBootstrap.ts` T0 总线互斥守卫",
+          "level": 3,
+          "startLine": 69,
+          "endLine": 77,
+          "tokens": 135,
+          "summary": "保持 get gpuPowerupVfxActive(): boolean 仍为 return this._vfxDir",
+          "keywords": [
+            "BeadsBootstrap.ts",
+            "BeadsBootstrap",
+            "get",
+            "gpuPowerupVfxActive",
+            "boolean",
+            "return"
+          ]
+        },
+        {
+          "anchor": "§3.3 2D 彩纸退让与烫豆顶部浮标（`view-model.ts` / `play-binding.ts` / `beads-shell.ts`）",
+          "level": 3,
+          "startLine": 78,
+          "endLine": 96,
+          "tokens": 516,
+          "summary": "1. games/beads/src/view/view-model.ts：",
+          "keywords": [
+            "view-model.ts",
+            "play-binding.ts",
+            "beads-shell.ts",
+            "view",
+            "model",
+            "play"
+          ]
+        },
+        {
+          "anchor": "§3.4 过关外圈礼花侧翼环抱微调（`vfx-pool-runner.ts` ≤ 320L）",
+          "level": 3,
+          "startLine": 97,
+          "endLine": 106,
+          "tokens": 139,
+          "summary": "在 ev.kind === 'victory-finale' 中（保持 0 新增行）：",
+          "keywords": [
+            "vfx-pool-runner.ts",
+            "vfx",
+            "pool",
+            "runner",
+            "kind",
+            "victory"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 107,
+          "endLine": 131,
+          "tokens": 366,
+          "summary": "",
+          "keywords": [
+            "§4",
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 109,
+          "endLine": 118,
+          "tokens": 165,
+          "summary": "1. games/beads/src/config/vfx-events.ts（+ Cocos 镜像）",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "vfx",
+            "events"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 119,
+          "endLine": 121,
+          "tokens": 25,
+          "summary": "9. games/beads/tests/vfx-v11-wave3b-tier-and-finale-fix.test",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "vfx",
+            "v11",
+            "wave3b"
+          ]
+        },
+        {
+          "anchor": "§允许更新（自检与台账）",
+          "level": 3,
+          "startLine": 122,
+          "endLine": 124,
+          "tokens": 36,
+          "summary": "10. production/specs/beads-vfx-v11-wave3b-tier-and-finale-fi",
+          "keywords": [
+            "production",
+            "specs",
+            "beads",
+            "vfx",
+            "v11",
+            "wave3b"
+          ]
+        },
+        {
+          "anchor": "§严格禁止触碰",
+          "level": 3,
+          "startLine": 125,
+          "endLine": 131,
+          "tokens": 110,
+          "summary": "⛔ 禁止新增任何 src//scripts/ .ts 文件，禁止手改 .scene/.prefab/.meta；",
+          "keywords": [
+            "src",
+            "scripts",
+            "scene",
+            "prefab",
+            "meta",
+            "严格禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope",
+          "level": 2,
+          "startLine": 132,
+          "endLine": 139,
+          "tokens": 80,
+          "summary": "1. 不重绘任何合图 PNG、LUT 或 .plist（Wave 3 已盲审 PASS）。",
+          "keywords": [
+            "§5",
+            "Out",
+            "Scope",
+            "PNG",
+            "LUT",
+            "plist"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 140,
+          "endLine": 157,
+          "tokens": 557,
+          "summary": "S1（WebGL1 不锁 T0 + P90 合理放宽）：",
+          "keywords": [
+            "§6",
+            "WHEN",
+            "THEN",
+            "WebGL1",
+            "P90",
+            "验收场景"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-v11-wave3b-tier-and-finale-fix/tasks.md",
+      "tokens": 1894,
+      "lines": 74,
+      "sha256": "3aa55d362b2c3f6273d1ee66a7d292b7f105f03a0ea2a4f10f51258c677e847d",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks — `WXG-T-1473`（`beads-vfx-v11-wave3b-tier-and-finale-fix`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 75,
+          "tokens": 1876,
+          "summary": "一键复制给执行端 IDE（Trae / Qoder / Cursor / CodeBuddy）的启动指令：",
+          "keywords": [
+            "WXG-T-1473",
+            "Tasks",
+            "WXG",
+            "beads",
+            "vfx",
+            "v11"
+          ]
+        },
+        {
+          "anchor": "§SubTasks（按依赖顺序执行）",
+          "level": 2,
+          "startLine": 20,
+          "endLine": 71,
+          "tokens": 1349,
+          "summary": "",
+          "keywords": [
+            "SubTasks",
+            "按依赖顺序执"
+          ]
+        },
+        {
+          "anchor": "§T-01：修复 WebGL1 封顶与 P90 降档阈值（`vfx-events.ts` & `vfx-quality-governor.ts`）",
+          "level": 3,
+          "startLine": 22,
+          "endLine": 29,
+          "tokens": 150,
+          "summary": "目标文件：",
+          "keywords": [
+            "vfx-events.ts",
+            "vfx-quality-governor.ts",
+            "WebGL1",
+            "P90",
+            "vfx",
+            "events"
+          ]
+        },
+        {
+          "anchor": "§T-02：`BeadsBootstrap.ts` 补齐 `T0` 总线互斥守卫",
+          "level": 3,
+          "startLine": 30,
+          "endLine": 35,
+          "tokens": 107,
+          "summary": "目标文件：games/beads/cocos/assets/scripts/BeadsBootstrap.ts",
+          "keywords": [
+            "BeadsBootstrap.ts",
+            "T0",
+            "BeadsBootstrap",
+            "games",
+            "beads",
+            "cocos"
+          ]
+        },
+        {
+          "anchor": "§T-03：2D 彩纸退让与烫豆期间「过关！」上移浮标（`view-model.ts` / `play-binding.ts` / `beads-shell.ts`）",
+          "level": 3,
+          "startLine": 36,
+          "endLine": 49,
+          "tokens": 408,
+          "summary": "目标文件：",
+          "keywords": [
+            "view-model.ts",
+            "play-binding.ts",
+            "beads-shell.ts",
+            "view",
+            "model",
+            "play"
+          ]
+        },
+        {
+          "anchor": "§T-04：微调 `victory-finale` 侧翼礼花环抱（`vfx-pool-runner.ts` ≤ 320L）",
+          "level": 3,
+          "startLine": 50,
+          "endLine": 55,
+          "tokens": 120,
+          "summary": "目标文件：games/beads/cocos/assets/scripts/vfx/vfx-pool-runner.ts",
+          "keywords": [
+            "victory-finale",
+            "vfx-pool-runner.ts",
+            "victory",
+            "finale",
+            "vfx",
+            "pool"
+          ]
+        },
+        {
+          "anchor": "§T-05：同步既有 Governor 断言、新增聚焦测试并跑齐 19 套 Vitest 与门禁",
+          "level": 3,
+          "startLine": 56,
+          "endLine": 71,
+          "tokens": 426,
+          "summary": "目标文件：",
+          "keywords": [
+            "Governor",
+            "Vitest",
+            "同步既有",
+            "断言",
+            "新增聚焦测试",
+            "并跑齐"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 72,
+          "endLine": 75,
+          "tokens": 33,
+          "summary": "（由独立盲审端 wxgame-handoff-review 在发现 P0/P1 时追加 T-Fix-01..N；当前为空",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-v11-wave3c-colorwave-and-finale-polish/checklist.md",
+      "tokens": 923,
+      "lines": 22,
+      "sha256": "2b73772229cf55b893979e0887fb4a53039ab2970c90547cea3ed808bfc22a82",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist — `WXG-T-1474`（`beads-vfx-v11-wave3c-colorwave-and-finale-polish`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 23,
+          "tokens": 901,
+          "summary": "",
+          "keywords": [
+            "WXG-T-1474",
+            "Checklist",
+            "WXG",
+            "beads",
+            "vfx",
+            "v11"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单自检",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 10,
+          "tokens": 381,
+          "summary": "[x] 所有改动严格落在 spec.md §4 白名单内，零新增 src//scripts/ .ts 文件，零手改 .m",
+          "keywords": [
+            "§4",
+            "spec",
+            "src",
+            "scripts",
+            "契约与白名单",
+            "自检"
+          ]
+        },
+        {
+          "anchor": "§2 行数与自动化门禁（执行端实跑并贴真实退出码）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 17,
+          "tokens": 208,
+          "summary": "[x] vfx-pool-runner.ts = 318L (≤ 320L)、新单测 vfx-v11-wave3c-co",
+          "keywords": [
+            "vfx",
+            "pool",
+            "runner",
+            "v11",
+            "wave3c",
+            "行数与自动化"
+          ]
+        },
+        {
+          "anchor": "§3 真机实拍人工目检 `[R]`（真机录屏 `SVID_20261229_201923_1.mp4` 已核验）",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 23,
+          "tokens": 251,
+          "summary": "[x] [R] 单色正位（color-wave）：屏幕中央不再凭空出现孤立大光圈，色块自身脉冲 + 重心处 6 枚珠色星",
+          "keywords": [
+            "[R]",
+            "SVID_20261229_201923_1.mp4",
+            "SVID_20261229_201923_1",
+            "mp4",
+            "color",
+            "wave"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-v11-wave3c-colorwave-and-finale-polish/spec.md",
+      "tokens": 3462,
+      "lines": 137,
+      "sha256": "c2d90565c71c1f1c8b20e105f7a4fec4484bfb5736d8a45d3f43a0fcc8569af8",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Spec — 《千面拼豆》光效 v1.1 单色正位去孤立大环、过关礼花避文字与烫豆蒸汽/收光/落点精修",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 138,
+          "tokens": 3421,
+          "summary": "Feature: beads-vfx-v11-wave3c-colorwave-and-finale-polish",
+          "keywords": [
+            "Spec",
+            "Feature",
+            "beads",
+            "vfx",
+            "v11",
+            "wave3c"
+          ]
+        },
+        {
+          "anchor": "§上下文读取预算声明（`WXG-T-1400`）",
+          "level": 2,
+          "startLine": 13,
+          "endLine": 24,
+          "tokens": 167,
+          "summary": "执行端必读文件总估算约 14k tokens（远低于 60k 阈值）：",
+          "keywords": [
+            "WXG-T-1400",
+            "WXG",
+            "tokens",
+            "上下文读取预",
+            "算声明"
+          ]
+        },
+        {
+          "anchor": "§1 真机实拍缺陷与本单目标（选项 1 · 6 项收口）",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 49,
+          "tokens": 953,
+          "summary": "基于 SVID_20261229_191228_1.mp4 真机实拍逐帧 Review，一次收口以下 6 项问题：",
+          "keywords": [
+            "§1",
+            "SVID_20261229_191228_1",
+            "mp4",
+            "Review",
+            "真机实拍缺陷",
+            "与本单目标"
+          ]
+        },
+        {
+          "anchor": "§2 架构红线与既有约束",
+          "level": 2,
+          "startLine": 50,
+          "endLine": 59,
+          "tokens": 208,
+          "summary": "1. 零新增 src/ 与 scripts/ .ts 文件，零手改 .scene/.prefab/.meta；",
+          "keywords": [
+            "§2",
+            "src",
+            "scripts",
+            "scene",
+            "prefab",
+            "meta"
+          ]
+        },
+        {
+          "anchor": "§3 详细契约",
+          "level": 2,
+          "startLine": 60,
+          "endLine": 92,
+          "tokens": 829,
+          "summary": "",
+          "keywords": [
+            "§3",
+            "详细契约"
+          ]
+        },
+        {
+          "anchor": "§3.1 `games/beads/src/view/vfx-event-coords.ts`",
+          "level": 3,
+          "startLine": 62,
+          "endLine": 67,
+          "tokens": 144,
+          "summary": "resolveGameplayVfxDesignCoords 中新增 ev.kind === 'color-wave' ",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "vfx",
+            "event"
+          ]
+        },
+        {
+          "anchor": "§3.2 `games/beads/cocos/assets/scripts/vfx/vfx-pool-runner.ts`（严守 `≤ 320L`）",
+          "level": 3,
+          "startLine": 68,
+          "endLine": 82,
+          "tokens": 364,
+          "summary": "1. impact：",
+          "keywords": [
+            "≤ 320L",
+            "games",
+            "beads",
+            "cocos",
+            "assets",
+            "scripts"
+          ]
+        },
+        {
+          "anchor": "§3.3 `games/beads/src/view/view-model.ts`",
+          "level": 3,
+          "startLine": 83,
+          "endLine": 86,
+          "tokens": 124,
+          "summary": "引入 WOOD_CONTROL_INK（from '../config/wood-palette.js'）；",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "model",
+            "WOOD_CONTROL_INK"
+          ]
+        },
+        {
+          "anchor": "§3.4 `vfx-ring-dissolve.effect` & 双主题 `iron-steam.plist`",
+          "level": 3,
+          "startLine": 87,
+          "endLine": 92,
+          "tokens": 132,
+          "summary": "vfx-ring-dissolve.effect：highlightRgb = mix(baseTint, vec3(1",
+          "keywords": [
+            "vfx-ring-dissolve.effect",
+            "iron-steam.plist",
+            "vfx",
+            "ring",
+            "dissolve",
+            "effect"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 93,
+          "endLine": 115,
+          "tokens": 316,
+          "summary": "",
+          "keywords": [
+            "§4",
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 95,
+          "endLine": 103,
+          "tokens": 153,
+          "summary": "1. games/beads/src/view/vfx-event-coords.ts（+ Cocos 镜像）",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "vfx",
+            "event"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 104,
+          "endLine": 106,
+          "tokens": 27,
+          "summary": "8. games/beads/tests/vfx-v11-wave3c-colorwave-and-finale-pol",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "vfx",
+            "v11",
+            "wave3c"
+          ]
+        },
+        {
+          "anchor": "§允许更新（自检与台账）",
+          "level": 3,
+          "startLine": 107,
+          "endLine": 109,
+          "tokens": 38,
+          "summary": "9. production/specs/beads-vfx-v11-wave3c-colorwave-and-final",
+          "keywords": [
+            "production",
+            "specs",
+            "beads",
+            "vfx",
+            "v11",
+            "wave3c"
+          ]
+        },
+        {
+          "anchor": "§严格禁止触碰",
+          "level": 3,
+          "startLine": 110,
+          "endLine": 115,
+          "tokens": 68,
+          "summary": "⛔ 禁止改动 feedback-fx.ts、beads-shell.ts、vfx-events.ts、vfx-direc",
+          "keywords": [
+            "feedback",
+            "beads",
+            "shell",
+            "vfx",
+            "events",
+            "direc"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope",
+          "level": 2,
+          "startLine": 116,
+          "endLine": 122,
+          "tokens": 83,
+          "summary": "1. 不重绘 atlas_classic_512x256.png / atlas_sakura_512x256.png（",
+          "keywords": [
+            "§5",
+            "Out",
+            "Scope",
+            "atlas_classic_512x256",
+            "png",
+            "atlas_sakura_512x256"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 123,
+          "endLine": 138,
+          "tokens": 553,
+          "summary": "S1（color-wave 去 460px 中心大环 + 真实色块重心）：",
+          "keywords": [
+            "§6",
+            "WHEN",
+            "THEN",
+            "color",
+            "wave",
+            "验收场景"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-vfx-v11-wave3c-colorwave-and-finale-polish/tasks.md",
+      "tokens": 1878,
+      "lines": 69,
+      "sha256": "4a2e4a9511bd7722a34fc3e4708fff0ded7ff69e2b7b1c2e3364f61cfe5b4709",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks — `WXG-T-1474`（`beads-vfx-v11-wave3c-colorwave-and-finale-polish`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 70,
+          "tokens": 1857,
+          "summary": "一键复制给执行端 IDE（Trae / Qoder / Cursor / CodeBuddy）的启动指令：",
+          "keywords": [
+            "WXG-T-1474",
+            "Tasks",
+            "WXG",
+            "beads",
+            "vfx",
+            "v11"
+          ]
+        },
+        {
+          "anchor": "§SubTasks（按依赖顺序执行）",
+          "level": 2,
+          "startLine": 20,
+          "endLine": 66,
+          "tokens": 1336,
+          "summary": "",
+          "keywords": [
+            "SubTasks",
+            "按依赖顺序执"
+          ]
+        },
+        {
+          "anchor": "§T-01：`color-wave` 锚点改为真实色块重心（`vfx-event-coords.ts`）",
+          "level": 3,
+          "startLine": 22,
+          "endLine": 26,
+          "tokens": 117,
+          "summary": "目标文件：games/beads/src/view/vfx-event-coords.ts",
+          "keywords": [
+            "color-wave",
+            "vfx-event-coords.ts",
+            "color",
+            "wave",
+            "vfx",
+            "event"
+          ]
+        },
+        {
+          "anchor": "§T-02：消除 0.2s 灰条闪跳并升级暖胡桃木浮标（`view-model.ts`）",
+          "level": 3,
+          "startLine": 27,
+          "endLine": 33,
+          "tokens": 168,
+          "summary": "目标文件：games/beads/src/view/view-model.ts",
+          "keywords": [
+            "view-model.ts",
+            "view",
+            "model",
+            "games",
+            "beads",
+            "src"
+          ]
+        },
+        {
+          "anchor": "§T-03：升级 `vfx-pool-runner.ts`（≤ 320L）：去 `color-wave` 大环、过关粒子上移顶拱、蒸汽/第3拍/落点精修",
+          "level": 3,
+          "startLine": 34,
+          "endLine": 42,
+          "tokens": 293,
+          "summary": "目标文件：games/beads/cocos/assets/scripts/vfx/vfx-pool-runner.ts",
+          "keywords": [
+            "vfx-pool-runner.ts",
+            "color-wave",
+            "vfx",
+            "pool",
+            "runner",
+            "color"
+          ]
+        },
+        {
+          "anchor": "§T-04：柔化 `vfx-ring-dissolve.effect` 与升级双主题 `iron-steam.plist`",
+          "level": 3,
+          "startLine": 43,
+          "endLine": 51,
+          "tokens": 186,
+          "summary": "目标文件：",
+          "keywords": [
+            "vfx-ring-dissolve.effect",
+            "iron-steam.plist",
+            "vfx",
+            "ring",
+            "dissolve",
+            "effect"
+          ]
+        },
+        {
+          "anchor": "§T-05：同步 1 处既有字面量断言、新增聚焦测试并跑齐 22 套 Vitest 与静态门禁",
+          "level": 3,
+          "startLine": 52,
+          "endLine": 66,
+          "tokens": 427,
+          "summary": "目标文件：",
+          "keywords": [
+            "Vitest",
+            "同步",
+            "处既有字面量",
+            "断言",
+            "新增聚焦测试",
+            "并跑齐"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 67,
+          "endLine": 70,
+          "tokens": 33,
+          "summary": "（由独立盲审端 wxgame-handoff-review 在发现 P0/P1 时追加 T-Fix-01..N；当前为空",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
           ]
         }
       ]

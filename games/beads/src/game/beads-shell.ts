@@ -386,7 +386,7 @@ export class BeadsShell implements Game {
             play: (b) => renderPlayPage(this.play, b, options.isGpuPowerupVfxActive?.() === true),
             replay: (b) => this._replayCoord.render(b),
             modal: (b) => buildMetaModal(b, this._metaViewData(), this.play.palette),
-            panel: (b, name) => renderPlayPanel(this.play, b, name),
+            panel: (b, name) => renderPlayPanel(this.play, b, name, options.isGpuPowerupVfxActive?.() === true),
             panelTap: (name, x, y) => name === 'rank'
                 ? this.play.tapRankPanel(x, y)
                 : this.play.routePanelTap(PANEL_PHASE[name], x, y),

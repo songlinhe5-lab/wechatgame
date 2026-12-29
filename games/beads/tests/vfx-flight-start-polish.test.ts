@@ -297,13 +297,13 @@ describe('WXG-T-1465 S4 · Cocos 运行时契约、双主题 plist 与 320 行�
     expect(src).toContain('followArc ? Math.max(40, Math.round(count / Math.max(0.08, arcDurMs * 0.001))) : Math.max(4, count * 2.2)');
     expect(src).toContain('ae >= s.durationMs + 240');
     expect(src).toContain('Math.min(0.86, peakAlphaMul)');
-    expect(src).toContain('Math.min(34, Math.max(24, cell * 0.66)) * batch.ribbonWidthMul');
+    expect(src).toContain('Math.min(52, Math.max(24, cell * 0.72)) * batch.ribbonWidthMul');
     expect(src).toContain('flightRibbonAgeScale(p)');
     expect(src).toContain('flightRibbonAgeAlpha(p)');
     expect(src).toContain('Math.min(0.86, 0.80 * mp.alphaMul), 0.72, 0.30, true');
     expect(src).toContain('0.50, 1.35, 100, 1, \'particle\', false, pal.flashHex, cell * 1.45 * mp.flashScale');
     expect(src).toContain('if (batch.emitLaunchFlash || batch.emitTrailParticles)');
-    expect(src).toContain('cell * 1.25 * mp.flashScale, cell * 1.25 * mp.flashScale, del, lift, \'softGlow\', 0, 0, 0, 0, \'outQuad\', true');
+    expect(src).toContain('cell * 1.05 * mp.flashScale, cell * 1.05 * mp.flashScale, del, lift, \'softGlow\', 0, 0, 0, 0, \'outQuad\', true, 0.62');
     expect(src).toContain('slot.upArcOnly');
   });
 });

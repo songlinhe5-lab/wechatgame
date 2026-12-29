@@ -799,13 +799,13 @@ describe('S5 静态默认帧零新增图元、Lv1–Lv4 胶囊/飘字/盘缘/飞
     expect(deltaKind(t1, weak, 'rect'), 'Lv1 暖橡牌：底框 + 底缘高光条').toBe(2);
     expect(deltaKind(t1, weak, 'polygon'), 'Lv1 4 角星屑 2 枚').toBe(2);
     expect(deltaKind(t1, weak, 'circle'), 'Lv1 非星火星 4 + 暖白圆心 1').toBe(5);
-    expect(deltaKind(t1, weak, 'text')).toBe(3);
+    expect(deltaKind(t1, weak, 'text'), '含 +{points} 1px 投影（WXG-T-1471）').toBe(4);
     expect(textsOf(renderSnap(t1))).toContain('+120');
     const t2 = toastSnap(2, 6);
     expect(deltaKind(t2, weak, 'rect'), 'Lv2 古铜牌 1 底框').toBe(1);
     expect(deltaKind(t2, weak, 'circle'), 'Lv2 四角铜锈钉 4 + 火星圆 8').toBe(12);
     expect(deltaKind(t2, weak, 'polygon'), 'Lv2 4 角星屑 4 枚').toBe(4);
-    expect(deltaKind(t2, weak, 'text')).toBe(3);
+    expect(deltaKind(t2, weak, 'text'), '含 +{points} 1px 投影（WXG-T-1471）').toBe(4);
     expect(textsOf(renderSnap(t2))).toContain('一气呵成 ×6');
     const t3 = toastSnap(3, 10);
     expect(deltaKind(t3, weak, 'rect'), 'Lv3 2 层光晕 + 底框 + 内压边').toBe(4);

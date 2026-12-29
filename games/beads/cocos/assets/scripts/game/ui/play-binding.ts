@@ -72,6 +72,7 @@ export function renderPlayPanel(
     play: PlayRenderSource,
     builder: RenderModelBuilder,
     name: PlayPanelName,
+    gpuPowerupVfxActive = false,
 ): void {
-    buildPhasePanel(builder, play.snapshot, play.palette, name);
+    buildPhasePanel(builder, play.snapshot, play.palette, name, gpuPowerupVfxActive);
 }

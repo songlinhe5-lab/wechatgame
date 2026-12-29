@@ -61,6 +61,7 @@ export function drawGridOverlaysLocate(
     palette: BeadsPalette,
     inks: BeadInks,
     ctx: GridFrameCtx,
+    gpuVfxActive = false,
 ): void {
     // `[WXG-T-1359 · spec §2.1/§2.2]` 主动寻珠 4 矩形抠窗暗罩（120–780ms；跟随相机实算 lx/ly）。
     if (
@@ -204,6 +205,7 @@ export function drawGridOverlaysLocate(
     // `[WXG-T-1350 · E5]` 单色齐备末珠 1.4× 珠色柔光扩环（与过关烫熨互斥；静态 progress=0 零图元）。
     if (
         HINT_EFFECT_FLAGS.colorCompleteRing &&
+        !gpuVfxActive &&
         !ctx.ironOn &&
         snap.colorCompleteRingProgress > 0 &&
         snap.colorCompleteRingRow >= 0 &&

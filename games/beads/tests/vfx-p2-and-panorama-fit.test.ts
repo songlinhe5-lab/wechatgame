@@ -1,0 +1,189 @@
+/**
+ * WXG-T-1475 — 光效 v1.1 3 项 P2 精修 + 全景图案上下左右双向适配（≥1 豆宽留白）
+ * 覆盖 spec.md §6 验收场景 S1–S4。
+ */
+
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { RenderModelBuilder, type RectCommand, type TextCommand } from '@wxgame/framework';
+import {
+  CAMERA_ZOOM_MAX,
+  DESIGN_H,
+  DESIGN_W,
+  TRAY_BAND,
+  TRAY_PANEL_WIDTH,
+  gridLayoutFor,
+  hudProgressBarBottomY,
+  setLiveDesignHeight,
+  setLiveSafeTop,
+} from '../src/config/tuning.js';
+import { BeadGrid } from '../src/entities/grid.js';
+import { computeFitZoom, fitCamera } from '../src/systems/board-camera.js';
+import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
+import { buildBeadsView } from '../src/view/view-model.js';
+import { createBeadsHarness, simpleTestLevel } from './helpers.js';
+
+const ROOT = resolve(process.cwd());
+const RUNNER_PATH = resolve(ROOT, 'cocos/assets/scripts/vfx/vfx-pool-runner.ts');
+const CLASSIC_DIR = resolve(ROOT, 'cocos/assets/bundles/vfx-classic');
+const SAKURA_DIR = resolve(ROOT, 'cocos/assets/bundles/vfx-sakura');
+
+function bundleSizeExclMeta(dir: string): number {
+  let total = 0;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const fp = join(dir, entry.name);
+    if (entry.isDirectory()) total += bundleSizeExclMeta(fp);
+    else if (!entry.name.endsWith('.meta')) total += statSync(fp).size;
+  }
+  return total;
+}
+
+function plistReal(xml: string, key: string): number {
+  const m = xml.match(new RegExp(`<key>${key}</key>\\s*<real>(-?[0-9.]+)</real>`));
+  if (!m) throw new Error(`Missing plist real key: ${key}`);
+  return Number(m[1]);
+}
+
+function makeRoseLikeGrid(): BeadGrid {
+  // 29×29 盘面，墨界 17×27（col 6..22, row 1..27）
+  const rows = Array.from({ length: 29 }, (_v, r) => {
+    if (r < 1 || r > 27) return '.'.repeat(29);
+    return '.'.repeat(6) + '1'.repeat(17) + '.'.repeat(6);
+  });
+  return new BeadGrid(rows);
+}
+
+afterEach(() => {
+  setLiveDesignHeight(DESIGN_H);
+  setLiveSafeTop(0);
+});
+
+describe('WXG-T-1475 S1 · 全景双向压缩对齐（四边 ≥ 1 豆宽间隙）', () => {
+  it('fits tall rose pattern with >= 1 bead pitch margin on all 4 sides at 1334 and 1696 (safeTop=70)', () => {
+    const grid = makeRoseLikeGrid();
+    expect(grid.contentColSpan()).toBe(17);
+    expect(grid.contentRowSpan()).toBe(27);
+
+    for (const cfg of [
+      { h: 1334, safeTop: 0 },
+      { h: 1696, safeTop: 70 },
+    ]) {
+      setLiveDesignHeight(cfg.h);
+      setLiveSafeTop(cfg.safeTop);
+      const cam = { zoom: 1, offsetX: 0, offsetY: 0 };
+      fitCamera(cam, grid.cols, grid.rows, grid.contentColSpan(), grid.contentRowSpan(), grid);
+      const lay = gridLayoutFor(grid.cols, grid.rows, cam);
+
+      const inkLeft = lay.left + grid.contentMinCol * lay.pitch;
+      const inkRight = lay.left + grid.contentMaxCol * lay.pitch + lay.cell;
+      const inkTop = lay.top - grid.contentMinRow * lay.pitch;
+      const inkBottom = lay.top - grid.contentMaxRow * lay.pitch - lay.cell;
+
+      const barBottom = hudProgressBarBottomY(cfg.safeTop, cfg.h);
+      const leftGap = inkLeft;
+      const rightGap = DESIGN_W - inkRight;
+      const topGap = barBottom - inkTop;
+      const bottomGap = inkBottom - TRAY_BAND.yMax;
+
+      expect(leftGap).toBeGreaterThanOrEqual(lay.pitch - 0.5);
+      expect(rightGap).toBeGreaterThanOrEqual(lay.pitch - 0.5);
+      expect(topGap).toBeGreaterThanOrEqual(lay.pitch - 0.5);
+      expect(bottomGap).toBeGreaterThanOrEqual(lay.pitch - 0.5);
+
+      const inkW = inkRight - inkLeft;
+      const tightX = Math.abs(leftGap - lay.pitch) <= 2 || Math.abs(inkW - TRAY_PANEL_WIDTH) <= 2;
+      const tightY = Math.abs(topGap - lay.pitch) <= 2 || Math.abs(bottomGap - lay.pitch) <= 2;
+      expect(tightX || tightY).toBe(true);
+
+      if (cfg.h === 1696) {
+        const expectedMidY = (TRAY_BAND.yMax + barBottom) / 2;
+        expect((inkTop + inkBottom) / 2).toBeCloseTo(expectedMidY, 0);
+      } else {
+        expect(cam.offsetX).toBe(0);
+        expect(cam.offsetY).toBe(0);
+      }
+    }
+  });
+
+  it('keeps wide maps width-bound, small maps clamped to CAMERA_ZOOM_MAX, and 1334 symmetric maps centered', () => {
+    setLiveDesignHeight(DESIGN_H);
+    setLiveSafeTop(0);
+    expect(computeFitZoom(6, 5)).toBe(CAMERA_ZOOM_MAX);
+
+    const wide = new BeadGrid(Array.from({ length: 14 }, () => '1'.repeat(24)));
+    const camW = { zoom: 1, offsetX: 0, offsetY: 0 };
+    fitCamera(camW, wide.cols, wide.rows, wide.contentColSpan(), wide.contentRowSpan(), wide);
+    expect(camW.offsetX).toBe(0);
+    expect(camW.offsetY).toBe(0);
+    expect(camW.zoom).toBeLessThan(1);
+  });
+});
+
+describe('WXG-T-1475 S2 · P2-1 顶部「过关！」瘦身浮标不碰修长花瓣', () => {
+  it('renders 188x36 pill right below progress bar and above 1696 rose inkTop', () => {
+    setLiveDesignHeight(1696);
+    setLiveSafeTop(70);
+    const grid = makeRoseLikeGrid();
+    const cam = { zoom: 1, offsetX: 0, offsetY: 0 };
+    fitCamera(cam, grid.cols, grid.rows, grid.contentColSpan(), grid.contentRowSpan(), grid);
+    const lay = gridLayoutFor(grid.cols, grid.rows, cam);
+    const roseInkTop = lay.top - grid.contentMinRow * lay.pitch;
+
+    const h = createBeadsHarness({
+      noAssemble: true,
+      levels: [simpleTestLevel()],
+      saveKey: 't1475-pill-test',
+    });
+    const snap = {
+      ...h.game.snapshot,
+      banner: '过关！',
+      subBanner: '下一关来了…',
+      waveProgress: 0.4,
+      safeTop: 70,
+      clearPanelVisible: false,
+      panelVisible: false,
+      finishPanelVisible: false,
+      sprintSettleVisible: false,
+      failOverlayActive: false,
+    };
+    const b = new RenderModelBuilder(DESIGN_W, 1696);
+    b.begin();
+    buildBeadsView(b, snap, DEFAULT_PALETTE, DEMO_BEAD_INKS, { gpuPowerupVfxActive: true });
+    const cmds = b.end().commands;
+    const pill = cmds.find(
+      (c): c is RectCommand => c.kind === 'rect' && c.w === 188 && c.h === 34 && c.radius === 17,
+    );
+    expect(pill).toBeTruthy();
+    const expectedY = hudProgressBarBottomY(70, 1696) - 18;
+    expect(pill!.y + pill!.h / 2).toBeCloseTo(expectedY, 2);
+    // 胶囊底缘 1477 > 27 行玫瑰顶缘 1475.16，严格零重叠
+    expect(pill!.y).toBeGreaterThan(roseInkTop);
+    const label = cmds.find((c): c is TextCommand => c.kind === 'text' && c.text === '过关！');
+    expect(label).toBeTruthy();
+    expect(label!.y).toBeCloseTo(expectedY, 2);
+  });
+});
+
+describe('WXG-T-1475 S3/S4 · P2-2 蒸汽参数/包体预算 与 P2-3 主副 8 星', () => {
+  it('updates both iron-steam.plist files and keeps bundle budgets <= 52KB / 50KB', () => {
+    for (const dir of [CLASSIC_DIR, SAKURA_DIR]) {
+      const xml = readFileSync(join(dir, 'particles/iron-steam.plist'), 'utf8');
+      expect(plistReal(xml, 'maxParticles')).toBe(18);
+      expect(plistReal(xml, 'emissionRate')).toBe(30);
+      expect(plistReal(xml, 'startColorAlpha')).toBeCloseTo(0.38, 4);
+      expect(plistReal(xml, 'blendFuncSource')).toBe(1);
+      expect(plistReal(xml, 'blendFuncDestination')).toBe(771);
+    }
+    expect(bundleSizeExclMeta(CLASSIC_DIR)).toBeLessThanOrEqual(52 * 1024);
+    expect(bundleSizeExclMeta(SAKURA_DIR)).toBeLessThanOrEqual(50 * 1024);
+  });
+
+  it('uses primary/secondary 8 stars in stage 3 within 320 lines', () => {
+    const src = readFileSync(RUNNER_PATH, 'utf8');
+    expect(src.replace(/\r?\n$/, '').split(/\r?\n/).length).toBeLessThanOrEqual(320);
+    expect(src).toContain('const big = i % 2 === 0, ss = big ? 64 : 48');
+    expect(src).toContain('big ? pal.flashHex : pal.accentHex, ss, ss');
+    expect(src).toContain('0.45, 1.2, 580, 1');
+  });
+});

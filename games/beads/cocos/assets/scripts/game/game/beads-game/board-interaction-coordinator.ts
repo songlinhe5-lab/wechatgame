@@ -133,7 +133,9 @@ export class BoardInteractionCoordinator {
   /**
    * `[WXG-T-1205 · spec §3.5]` 已选中托盘槽再次轻点 ⇒ 零按钮雷达定位（触摸路由 4a′ 手势腿）。
    * 零网格/托盘写入、不增动作计数、不上报录制命令（低层 `selectTraySlot` 幂等保持，
-   * bot/replay 不受影响）。命中目标：脉冲 → 放大且带外才推镜头 → UI tap 音 → 停顿重计。
+   * bot/replay 不受影响）。仅定位可直落的同色空格（无同色空格时不回退指向挡路豆，
+   * 避免手拿 A 色却指向 B 色豆的语义跳跃与满槽无效提示）。命中空格：脉冲 → 放大且带外
+   * 才推镜头 → UI tap 音 → 停顿重计。
    */
   locateSelectedTrayTarget(): void {
     if (this._host.phase !== 'playing' || this._host.tray.selectedSlot < 0) return;
@@ -144,14 +146,16 @@ export class BoardInteractionCoordinator {
       return;
     }
     const t = this._host.locateScratch;
+    // 仅定位可直落的同色空格；0 空格时静默不触发挡路豆提示。
+    if (t.kind !== 'empty') return;
     // `[WXG-T-1359 · spec §2.1/§2.2]` 主动寻珠飞萤起点 = 已选托盘槽心（设计坐标）。
     const lay = trayLayout(this._host.trayDrawRows(), this._host.tuning.width);
     const originX = lay.slotCenterX(this._host.tray.selectedSlot % TRAY_COLS);
     const originY = lay.slotCenterY(Math.floor(this._host.tray.selectedSlot / TRAY_COLS));
-    // `[WXG-T-1349 · spec §3.4/§3.5]` 主动定位腿 source=1，`kind` 按目标类型（1=空格 2=挡路豆）。
-    this._host.armLocateHint(t.row, t.col, color, 1, t.kind === 'empty' ? 1 : 2, originX, originY);
+    // `[WXG-T-1349 · spec §3.4/§3.5]` 主动定位腿 source=1，kind=1（空格）。
+    this._host.armLocateHint(t.row, t.col, color, 1, 1, originX, originY);
     // 放大态且目标带外 ⇒ 相机平滑聚焦（fit 档 / 目标在带内不推镜头，防视角抢动）。
-    const fit = computeFitZoom(this._host.grid.cols, this._host.grid.rows, this._host.grid.contentColSpan());
+    const fit = computeFitZoom(this._host.grid.cols, this._host.grid.rows, this._host.grid.contentColSpan(), this._host.grid.contentRowSpan());
     if (this._host.board.camera.zoom > fit + PANORAMA_SHOW_DELTA && !isPickInBand(this._host.layout, t.row, t.col)) {
       this._host.board.focusCell(t.row, t.col);
     }
@@ -226,7 +230,7 @@ export class BoardInteractionCoordinator {
    * fit 档 / 目标在带内不推镜头（防视角抢动）。
    */
   _focusLocateCellIfZoomedOut(row: number, col: number): void {
-    const fit = computeFitZoom(this._host.grid.cols, this._host.grid.rows, this._host.grid.contentColSpan());
+    const fit = computeFitZoom(this._host.grid.cols, this._host.grid.rows, this._host.grid.contentColSpan(), this._host.grid.contentRowSpan());
     if (this._host.board.camera.zoom > fit + PANORAMA_SHOW_DELTA && !isPickInBand(this._host.layout, row, col)) {
       this._host.board.focusCell(row, col);
     }

@@ -23,11 +23,11 @@ CCEffect %{
       properties:
         tintColor: { value: [1.0, 1.0, 1.0, 1.0], editor: { type: color } }
         # x: progress (<0 启用顶点色 1-v_color.a 合批进度), y: ringWidth, z: softness, w: dissolveStrength
-        ringParams: { value: [-1.0, 0.14, 0.06, 0.52] }
+        ringParams: { value: [-1.0, 0.20, 0.085, 0.62] }
         # x: frostCrackleMix [0=暖雾, 1=青瓷冰裂], y: coreEmissive, z: paperGrain, w: legacyAdditive
-        styleParams: { value: [0.0, 0.42, 0.18, 0.0] }
+        styleParams: { value: [0.0, 0.28, 0.22, 0.0] }
         # x: lutEnabled [0=程序渐变, 1=启用1D LUT], y: warmRowV, z: frostRowV, w: lutStrength
-        lutParams: { value: [0.0, 0.125, 0.375, 0.85] }
+        lutParams: { value: [0.0, 0.125, 0.375, 0.90] }
         mainTexture: { value: white }
         noiseTexture: { value: white }
         lutTexture: { value: white }
@@ -89,7 +89,7 @@ CCProgram fs %{
     vec2 polarUv = vec2(angle * 3.0 + progress * 0.16, radius * 1.15 - progress * 0.32);
     vec3 noiseRgb = texture(noiseTexture, polarUv).rgb;
     float paper = texture(noiseTexture, v_uv * 2.5).b;
-    float radialJitter = (noiseRgb.r - 0.5) * 0.065 * dissolveStrength;
+    float radialJitter = (noiseRgb.r - 0.5) * 0.11 * dissolveStrength;
 
     float frontR = mix(0.14, 0.94, progress) + radialJitter;
     float outer = 1.0 - smoothstep(frontR - softness, frontR + softness, radius);
@@ -115,8 +115,8 @@ CCProgram fs %{
     vec3 baseTint = tintColor.rgb * v_color.rgb;
     // 外圈略加深保浅底立体轮廓，内锋提亮为奶油白金/冰白
     vec3 pigmentRgb = mix(baseTint * 0.76, baseTint * 1.05, smoothstep(0.1, 0.8, activeNoise));
-    vec3 highlightRgb = mix(baseTint, vec3(1.0, 0.98, 0.92), 0.75);
-    vec3 finalAlbedo = mix(pigmentRgb, highlightRgb, clamp(innerFilament * 0.85 + crackleBoost, 0.0, 1.0));
+    vec3 highlightRgb = mix(baseTint, vec3(1.0, 0.96, 0.86), 0.30);
+    vec3 finalAlbedo = mix(pigmentRgb, highlightRgb, clamp(innerFilament * 0.28 + crackleBoost, 0.0, 1.0));
     if (lutParams.x > 0.5) {
       float lutU = clamp(activeNoise * 0.55 + innerFilament * 0.52 + crackleBoost * 0.35, 0.02, 0.98);
       float lutV = mix(lutParams.y, lutParams.z, frostMix);

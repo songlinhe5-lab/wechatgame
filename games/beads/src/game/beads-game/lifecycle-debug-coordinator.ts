@@ -6,7 +6,7 @@
  */
 import { SaveManager, type GameServices, type DrawCostReading, type OpenDataProvider } from '@wxgame/framework';
 import { validateBeadsLevel, type BeadsLevelRaw } from '../../config/levels.js';
-import { liveDesignHeight } from '../../config/tuning/layout.js';
+import { liveDesignHeight, setLiveSafeTop } from '../../config/tuning/layout.js';
 import { menuAnchors } from '../../config/tuning/menu-wall.js';
 
 import { dbgChipAt, perfPanelHit, PERF_UI_REFRESH_FRAMES } from '../../config/perf-panel.js';
@@ -81,6 +81,7 @@ export class LifecycleDebugCoordinator {
         designHeight: vp.designHeight,
       });
       this._host._safeTop = anchors.st;
+      setLiveSafeTop(anchors.st);
       this._host._capsuleBottom = anchors.H - anchors.btTopY;
       this._host._safeBottom = anchors.sb;
     }

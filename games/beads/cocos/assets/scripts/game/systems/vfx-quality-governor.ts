@@ -115,7 +115,6 @@ export function resolveStaticVfxTier(
     tier = 0;
   }
 
-  if (!probe.webgl2) return 0;
   if (probe.maxTextureSize > 0 && probe.maxTextureSize < 4096) tier -= 1;
 
   const physicalPixels =
@@ -125,6 +124,7 @@ export function resolveStaticVfxTier(
   if ((probe.historicalDowngradeStreak ?? 0) >= VFX_GOVERNOR_TUNING.historyDowngradeStreakThreshold) {
     tier -= 1;
   }
+  if (!probe.webgl2) tier = Math.min(tier, 2);
   return clampTier(tier);
 }
 
@@ -222,7 +222,9 @@ export class VfxQualityGovernor {
 
     const isFullscreenOverdraw =
       kind === 'color-wave' || kind === 'iron-finale' || kind === 'victory-finale';
-    if ((kind === 'color-wave' || kind === 'powerup-sweep') && nowMs < this._overdrawMutexUntilMs) {
+    // 主动道具（powerup-sweep）是玩家消耗库存/付费的强反馈动作，禁止被被动 color-wave 的 400ms 互斥锁静默吞掉；
+    // 被动 color-wave 仍受 400ms 互斥窗约束（含沙漏 markFullscreenOverdraw 后），防止全屏叠爆。
+    if (kind === 'color-wave' && nowMs < this._overdrawMutexUntilMs) {
       d.allowed = false;
       d.reason = 'overdraw-mutex';
       d.emitScale = 0;

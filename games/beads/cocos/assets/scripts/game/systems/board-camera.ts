@@ -28,7 +28,7 @@
 import { CAMERA_ZOOM_MAX, CAMERA_ZOOM_MIN, gridLayoutFor, hitGridCell, IDENTITY_CAMERA, type BoardCamera } from '../config/tuning/board-camera';
 import { BEAD_GAP, BEAD_PITCH } from '../config/tuning/board-grid';
 import { TRAY_PANEL_WIDTH } from '../config/tuning/board-tray';
-import { DESIGN_W, liveDesignHeight, liveVisibleXMaxVal, liveVisibleXMinVal, PUZZLE_BAND } from '../config/tuning/layout';
+import { DESIGN_H, DESIGN_W, hudProgressBarBottomY, liveDesignHeight, liveVisibleXMaxVal, liveVisibleXMinVal, PUZZLE_BAND, TRAY_BAND } from '../config/tuning/layout';
 
 
 /**
@@ -121,11 +121,51 @@ function boardPx(cols: number, rows: number, zoom: number): { w: number; h: numb
  * 名义阵摊薄（fit 666/958≈0.70 → 666/766≈0.87）。缺省 / ≤0 ⇒ 名义列（逐字节旧口径）；
  * 墨界 = 名义列的盘（现池其余关）换算不变。平移夹取 / 命中仍按名义阵（⛔ 玩法域不改）。
  */
-export function computeFitZoom(cols: number, _rows: number, contentCols?: number): number {
-  // v1.65：行高不再参与 fit（形参保留，调用面不扩）
-  const span = contentCols !== undefined && contentCols > 0 && contentCols < cols ? contentCols : cols;
-  const natW = span * BEAD_PITCH - BEAD_GAP;
-  return Math.min(CAMERA_ZOOM_MAX, TRAY_PANEL_WIDTH / natW);
+function fitCorridorMidY(): number {
+  if (liveDesignHeight() > DESIGN_H) {
+    return Math.round((TRAY_BAND.yMax + hudProgressBarBottomY()) / 2);
+  }
+  return BAND_MID_Y;
+}
+
+function fitCorridorAvailH(): number {
+  const clearBottom = TRAY_BAND.yMax;
+  const clearTop = hudProgressBarBottomY();
+  if (liveDesignHeight() > DESIGN_H) {
+    return Math.max(320, clearTop - clearBottom);
+  }
+  return Math.max(320, 2 * Math.min(BAND_MID_Y - clearBottom, clearTop - BAND_MID_Y));
+}
+
+export function computeFitZoom(
+  cols: number,
+  rows: number,
+  contentCols?: number,
+  contentRows?: number,
+): number {
+  const spanC = contentCols !== undefined && contentCols > 0 && contentCols < cols ? contentCols : cols;
+  const spanR = contentRows !== undefined && contentRows > 0 && contentRows < rows ? contentRows : rows;
+  const natW = spanC * BEAD_PITCH - BEAD_GAP;
+  const fitW = Math.min(TRAY_PANEL_WIDTH / natW, (DESIGN_W + BEAD_GAP) / ((spanC + 2) * BEAD_PITCH));
+  const fitH = (fitCorridorAvailH() + BEAD_GAP) / ((spanR + 2) * BEAD_PITCH);
+  return Math.min(CAMERA_ZOOM_MAX, fitW, fitH);
+}
+
+/** 计算适配居中 X 偏移（有墨界时将墨界中心对齐屏中；归零 `-0`）。 */
+export function computeFitOffsetX(cols: number, zoom: number, bounds?: BoardContentBounds): number {
+  if (!bounds) return 0;
+  const ox = ((cols - 1) * 0.5 - (bounds.contentMinCol + bounds.contentMaxCol) * 0.5) * BEAD_PITCH * zoom;
+  return ox === 0 ? 0 : ox;
+}
+
+/** 计算适配居中 Y 偏移（高屏对齐进度条↔托盘走廊中点，1334 对称盘恒为 0；归零 `-0`）。 */
+export function computeFitOffsetY(rows: number, zoom: number, bounds?: BoardContentBounds): number {
+  const baseY = fitCorridorMidY() - BAND_MID_Y;
+  const inkY = bounds
+    ? ((bounds.contentMinRow + bounds.contentMaxRow) * 0.5 - (rows - 1) * 0.5) * BEAD_PITCH * zoom
+    : 0;
+  const oy = baseY + inkY;
+  return oy === 0 ? 0 : oy;
 }
 
 /** Reset a camera to identity in place (tests / neutral baseline). */
@@ -136,10 +176,17 @@ export function resetCamera(cam: BoardCamera): void {
 }
 
 /** Set a camera to the fitting, centred initial view for a board (开局 / 换关 / 重试 / 冲刺换 stage)。 */
-export function fitCamera(cam: BoardCamera, cols: number, rows: number, contentCols?: number): void {
-  cam.zoom = computeFitZoom(cols, rows, contentCols);
-  cam.offsetX = 0;
-  cam.offsetY = 0;
+export function fitCamera(
+  cam: BoardCamera,
+  cols: number,
+  rows: number,
+  contentCols?: number,
+  contentRows?: number,
+  bounds?: BoardContentBounds,
+): void {
+  cam.zoom = computeFitZoom(cols, rows, contentCols, contentRows);
+  cam.offsetX = computeFitOffsetX(cols, cam.zoom, bounds);
+  cam.offsetY = computeFitOffsetY(rows, cam.zoom, bounds);
 }
 
 /**

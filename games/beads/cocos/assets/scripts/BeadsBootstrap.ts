@@ -33,7 +33,15 @@ import { resolveActiveVfxThemeId } from './game/config/vfx-theme-manifest';
 import { createBeadsAppPlugins, createBeadsShell, type BeadsShell } from './game/index';
 import { RANK_OPEN_DATA_TEXTURE } from './game/systems/rank-panel';
 import { resolvePowerupVfxDesignCoords } from './game/view/powerup-vfx-coords';
-import { resolveGameplayVfxDesignCoords } from './game/view/vfx-event-coords';
+import {
+  clipGameplayVfxToViewport,
+  createVfxLifecycleState,
+  evaluateVfxLifecycle,
+  resolveGameplayVfxDesignCoords,
+  VFX_LC_CAMERA_FADE,
+  VFX_LC_MODAL_FADE,
+  VFX_LC_RESET_LEVEL,
+} from './game/view/vfx-event-coords';
 import { createShowcaseClip, maybeCreateBeadsBlitCarrier } from './host/beads-blit-carrier';
 import { installBeadFieldSpike } from './spike/bead-field-host';
 import { maybeInstallCarrierBench } from './spike/carrier-bench';
@@ -138,7 +146,7 @@ export class BeadsBootstrap extends Bootstrap {
   private _lastReduceMotion = false;
   /** 供渲染侧退让门读取：仅当 GPU 导演预热就绪且档位高于 T0 时为 true，防双轨静默。 */
   get gpuPowerupVfxActive(): boolean {
-    return this._vfxDirector?.isReady === true && this._vfxDirector.getHudStats().tier > 0;
+    return this._vfxDirector?.isReady === true && this._vfxDirector.tier > 0;
   }
 
   private _ensureVfxDirector(): BeadsVfxDirector | null {
@@ -194,14 +202,16 @@ export class BeadsBootstrap extends Bootstrap {
     });
     const self = this;
     let offVfx: (() => void) | null = null;
+    const vfxLifecycle = createVfxLifecycleState();
     plugins.push({
       id: 'beads-powerup-gpu-vfx',
       onInit(ctx): void {
         self._ensureVfxDirector();
         offVfx = ctx.services.events.on(VFX_EVENT_BUS_TOPIC, (payload: unknown) => {
-          const d = self._ensureVfxDirector();
-          if (!d || !d.isReady) return;
           const ev = payload as VfxEmitEvent;
+          if (vfxLifecycle.modalOpen && ev.kind !== 'victory-finale') return;
+          const d = self._ensureVfxDirector();
+          if (!d || !d.isReady || d.tier <= 0) return;
           const snap = self._shell?.play?.snapshot;
           const designH = liveDesignHeight();
           d.setDesignSize(DESIGN_W, designH);
@@ -219,10 +229,44 @@ export class BeadsBootstrap extends Bootstrap {
               resolvePowerupVfxDesignCoords(ev, snap, designH);
             } else {
               resolveGameplayVfxDesignCoords(ev, snap, designH);
+              if (!clipGameplayVfxToViewport(ev, snap, designH)) return;
             }
           }
           d.emit(ev, snap?.beadStyle);
         });
+      },
+      onAfterRender(): void {
+        const d = self._vfxDirector;
+        const shell = self._shell;
+        const snap = shell?.play?.snapshot ?? null;
+        const inPlay = shell?.screen === 'play';
+        if (!d || !d.isReady) return;
+        const metaOpen = (shell?.overlay ?? 'none') !== 'none';
+        const isTerminal = snap
+          ? (snap.phase === 'level-clear' || snap.phase === 'game-over' || snap.phase === 'finish')
+          : false;
+        const isPlaying = snap?.phase === 'playing';
+        const flags = evaluateVfxLifecycle(vfxLifecycle, snap, inPlay, metaOpen, isTerminal, isPlaying);
+        if ((flags & VFX_LC_RESET_LEVEL) !== 0) {
+          d.resetForNewLevel();
+        } else if ((flags & VFX_LC_MODAL_FADE) !== 0) {
+          d.fadeOutForModal(70);
+        } else if ((flags & VFX_LC_CAMERA_FADE) !== 0) {
+          d.fadeOutBoardMediumFx(70);
+        }
+        d.setDesignSize(DESIGN_W, liveDesignHeight());
+        if (snap) {
+          const nextTheme = resolveActiveVfxThemeId(snap.vfxThemeId);
+          if (nextTheme !== self._lastVfxTheme) {
+            self._lastVfxTheme = nextTheme;
+            void d.switchTheme(nextTheme);
+          }
+          if (snap.reduceMotion !== self._lastReduceMotion) {
+            self._lastReduceMotion = snap.reduceMotion;
+            d.setReduceMotion(snap.reduceMotion);
+          }
+          if (snap.beadStyle) d.setBeadStyle(snap.beadStyle);
+        }
       },
       onDispose(): void {
         offVfx?.();

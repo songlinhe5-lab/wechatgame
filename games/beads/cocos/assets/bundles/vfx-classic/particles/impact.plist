@@ -4,8 +4,8 @@
 <dict>
   <key>angle</key><real>90</real>
   <key>angleVariance</key><real>180</real>
-  <key>blendFuncDestination</key><real>1</real>
-  <key>blendFuncSource</key><real>770</real>
+  <key>blendFuncDestination</key><real>771</real>
+  <key>blendFuncSource</key><real>1</real>
   <key>duration</key><real>0.12</real>
   <key>emissionRate</key><real>150</real>
   <key>emitterType</key><real>0</real>

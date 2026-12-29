@@ -222,6 +222,6 @@ export function drawGrid(
         }
     }
     // 格循环后叠层：寻珠组（暗罩 → E1–E3 → 飞萤 → E5）→ 收尾组（M4 四拍 → DEBUG → 冲击）。
-    drawGridOverlaysLocate(builder, snap, palette, inks, ctx);
+    drawGridOverlaysLocate(builder, snap, palette, inks, ctx, gpuVfxActive);
     drawGridOverlaysFinale(builder, snap, palette, inks, theme, ctx, gpuVfxActive);
 }

@@ -86,6 +86,12 @@ const BEAD_STYLES: readonly { id: string; label: string }[] = [
   { id: 'celadon-crackle', label: '青瓷开片' },
 ];
 
+const EXTREME_BEAD_COLORS: readonly { label: string; hex: string }[] = [
+  { label: '纯黑', hex: '#1C1C22' },
+  { label: '纯白', hex: '#FBFBF8' },
+  { label: '饱和红', hex: '#D9483B' },
+];
+
 const LAB_EVENTS: readonly VfxEventKind[] = [
   'flight-start', 'flight-end', 'impact', 'combo',
   'color-wave', 'powerup-sweep', 'iron-finale', 'victory-finale',
@@ -118,6 +124,9 @@ interface ScriptCue {
   readonly label?: string;
   readonly powerup?: VfxPowerupKind;
   readonly tier?: number;
+  readonly stage?: number;
+  readonly flightOrder?: number;
+  readonly beadCount?: number;
   readonly x?: number;
   readonly y?: number;
   readonly toX?: number;
@@ -125,27 +134,40 @@ interface ScriptCue {
 }
 
 const SCRIPT_A_DAILY: readonly ScriptCue[] = [
-  { atMs: 0, kind: 'flight-start', label: 'A:飞珠', x: 267, y: 798, toX: 275, toY: 517 },
-  { atMs: 180, kind: 'impact', label: 'A:落豆1', tier: 1, x: 275, y: 517 },
-  { atMs: 320, kind: 'flight-start', label: 'A:飞珠', x: 339, y: 798, toX: 375, toY: 517 },
-  { atMs: 500, kind: 'impact', label: 'A:落豆2', tier: 2, x: 375, y: 517 },
-  { atMs: 700, kind: 'combo', label: 'A:连击Lv2', tier: 2, x: 375, y: 517 },
-  { atMs: 1020, kind: 'combo', label: 'A:连击Lv4', tier: 4, x: 375, y: 517 },
-  { atMs: 1520, kind: 'color-wave', label: 'A:单色齐备', tier: 2, x: 375, y: 517 },
+  { atMs: 0, kind: 'flight-start', label: 'A:高频1', stage: 1, flightOrder: 0, beadCount: 1, x: 230, y: 798, toX: 275, toY: 517 },
+  { atMs: 140, kind: 'impact', label: 'A:落豆1', tier: 1, x: 275, y: 517 },
+  { atMs: 210, kind: 'flight-start', label: 'A:高频2', stage: 1, flightOrder: 0, beadCount: 1, x: 302, y: 798, toX: 345, toY: 485 },
+  { atMs: 350, kind: 'impact', label: 'A:落豆2', tier: 2, x: 345, y: 485 },
+  { atMs: 420, kind: 'flight-start', label: 'A:高频3', stage: 1, flightOrder: 0, beadCount: 1, x: 374, y: 798, toX: 415, toY: 517 },
+  { atMs: 560, kind: 'impact', label: 'A:落豆3', tier: 2, x: 415, y: 517 },
+  { atMs: 680, kind: 'combo', label: 'A:连击Lv2', tier: 2, x: 415, y: 517 },
+  { atMs: 920, kind: 'flight-start', label: 'A:高频4', stage: 2, flightOrder: 0, beadCount: 1, x: 446, y: 540, toX: 375, toY: 450 },
+  { atMs: 1080, kind: 'impact', label: 'A:落豆4', tier: 2, x: 375, y: 450 },
 ];
 
-const SCRIPT_B_POWERUPS: readonly ScriptCue[] = [
-  { atMs: 0, kind: 'powerup-sweep', label: 'B:熨贴片', powerup: 'windowRestore' },
-  { atMs: 1000, kind: 'powerup-sweep', label: 'B:抖豆筛', powerup: 'randomRestore' },
-  { atMs: 2050, kind: 'powerup-sweep', label: 'B:扫豆刷', powerup: 'trayRestore' },
-  { atMs: 3100, kind: 'powerup-sweep', label: 'B:定格沙漏', powerup: 'hourglass' },
-];
+/** v1.1 §8 升级：剧本 B 由旧 SCRIPT_B_POWERUPS 升级为 SCRIPT_B_BATCH20（20 颗满批并发，含 TRAY_TO_BOARD + BOARD_TO_BOARD）。 */
+const SCRIPT_B_BATCH20: readonly ScriptCue[] = Array.from({ length: 20 }, (_, i) => ({
+  atMs: Math.floor(i / 4) * 90,
+  kind: 'flight-start' as const,
+  label: `B:满批${i + 1}/20`,
+  stage: i < 12 ? 1 : 2,
+  flightOrder: i,
+  beadCount: 20,
+  x: i < 12 ? 195 + (i % 6) * 72 : 210 + ((i - 12) % 4) * 95,
+  y: i < 12 ? 798 : 610 - Math.floor((i - 12) / 4) * 70,
+  toX: 225 + (i % 5) * 75,
+  toY: 390 + Math.floor(i / 5) * 72,
+}));
 
 const SCRIPT_C_FINALE: readonly ScriptCue[] = [
-  { atMs: 0, kind: 'flight-start', label: 'C:收官落豆', x: 411, y: 798, toX: 375, toY: 517 },
-  { atMs: 180, kind: 'impact', label: 'C:收官落豆', tier: 3, x: 375, y: 517 },
-  { atMs: 420, kind: 'iron-finale', label: 'C:满盘烫熨', tier: 3, x: 375, y: 517 },
-  { atMs: 1680, kind: 'victory-finale', label: 'C:装裱仪式', tier: 4, x: 375, y: 517 },
+  { atMs: 0, kind: 'combo', label: 'C:连击Lv3', tier: 3, x: 375, y: 517 },
+  { atMs: 320, kind: 'combo', label: 'C:连击Lv4', tier: 4, x: 375, y: 517 },
+  { atMs: 640, kind: 'powerup-sweep', label: 'C:熨贴片', powerup: 'windowRestore' },
+  { atMs: 1220, kind: 'color-wave', label: 'C:单色齐备', tier: 2, x: 375, y: 517 },
+  { atMs: 1760, kind: 'iron-finale', label: 'C:烫豆拍1', stage: 1, tier: 3, x: 375, y: 517 },
+  { atMs: 2420, kind: 'iron-finale', label: 'C:烫豆拍2', stage: 2, tier: 3, x: 375, y: 517 },
+  { atMs: 3120, kind: 'iron-finale', label: 'C:烫豆拍3', stage: 3, tier: 3, x: 375, y: 517 },
+  { atMs: 3680, kind: 'victory-finale', label: 'C:外圈礼花', tier: 4, x: 375, y: 517 },
 ];
 
 const LAB_POWERUPS: readonly VfxPowerupKind[] = ['windowRestore', 'randomRestore', 'trayRestore', 'hourglass'];
@@ -174,12 +196,14 @@ export class VfxLabController extends Component {
   private _carrier: CocosBlitCarrierLike | null = null;
   private _bgBtnLabel: Label | null = null;
   private _styleBtnLabel: Label | null = null;
+  private _beadColorBtnLabel: Label | null = null;
   private _abBtnLabel: Label | null = null;
   private _pawBtnLabel: Label | null = null;
 
   private _theme: VfxThemeId = 'classic';
   private _bgIdx = 0; // 默认 0 = #F1E8D8 暖米棉纸真机底
   private _styleIdx = 0;
+  private _beadColorIdx = 2; // 默认饱和红，循环 纯黑/纯白/饱和红
   private _timeScale = 1.0;
   private _paused = false;
   private _stressActive = false;
@@ -408,36 +432,41 @@ export class VfxLabController extends Component {
     panel.setPosition(0, -458, 0);
     this.node.addChild(panel);
 
-    // 第 1 排（y=+224）：真实台面垫切换 / 珠面材质 / A/B 模式对照 / 猫爪彩蛋开关
-    this._bgBtnLabel = this._addButton(panel, '底色:暖米棉纸', -255, 224, 168, () => {
+    // 第 1 排（y=+224）：真实台面垫 / 珠面材质 / 三极端豆色 / A/B 对照 / 猫爪
+    this._bgBtnLabel = this._addButton(panel, '底色:暖米棉纸', -280, 224, 146, () => {
       this._bgIdx = (this._bgIdx + 1) % BG_PRESETS.length;
       if (this._bgBtnLabel) this._bgBtnLabel.string = `底色:${BG_PRESETS[this._bgIdx].label}`;
       this._redrawStage();
     });
-    this._styleBtnLabel = this._addButton(panel, '珠面:四棱晶豆', -85, 224, 162, () => {
+    this._styleBtnLabel = this._addButton(panel, '珠面:四棱晶豆', -132, 224, 138, () => {
       this._styleIdx = (this._styleIdx + 1) % BEAD_STYLES.length;
       const st = BEAD_STYLES[this._styleIdx];
       if (this._styleBtnLabel) this._styleBtnLabel.string = `珠面:${st.label}`;
       this._director?.setBeadStyle(st.id);
       this._redrawStage();
     });
-    this._abBtnLabel = this._addButton(panel, '模式:午后工坊', 90, 224, 174, () => {
+    this._beadColorBtnLabel = this._addButton(panel, '豆色:饱和红', 10, 224, 134, () => {
+      this._beadColorIdx = (this._beadColorIdx + 1) % EXTREME_BEAD_COLORS.length;
+      const bc = EXTREME_BEAD_COLORS[this._beadColorIdx];
+      if (this._beadColorBtnLabel) this._beadColorBtnLabel.string = `豆色:${bc.label}`;
+    });
+    this._abBtnLabel = this._addButton(panel, '模式:午后工坊', 152, 224, 140, () => {
       if (!this._director) return;
       const next = !this._director.legacyAdditiveMode;
       this._director.setLegacyAdditiveMode(next);
       if (this._abBtnLabel) this._abBtnLabel.string = next ? '模式:旧Additive' : '模式:午后工坊';
     });
-    this._pawBtnLabel = this._addButton(panel, '猫爪:ON', 268, 224, 152, () => {
+    this._pawBtnLabel = this._addButton(panel, '猫爪:ON', 292, 224, 126, () => {
       if (!this._director) return;
       const next = !this._director.catPawEasterEggEnabled;
       this._director.setCatPawEasterEggEnabled(next);
       if (this._pawBtnLabel) this._pawBtnLabel.string = next ? '猫爪:ON' : '猫爪:OFF';
     });
 
-    // 第 2 排（y=+170）：3 套沉浸连播剧本钮
-    this._addButton(panel, '剧本A:手作日常', -235, 170, 220, () => this._startScript(SCRIPT_A_DAILY));
-    this._addButton(panel, '剧本B:四器连展', 0, 170, 220, () => this._startScript(SCRIPT_B_POWERUPS));
-    this._addButton(panel, '剧本C:装裱高潮', 235, 170, 220, () => this._startScript(SCRIPT_C_FINALE));
+    // 第 2 排（y=+170）：3 套 §8 验收连播剧本钮
+    this._addButton(panel, '剧本A:高频连点', -235, 170, 220, () => this._startScript(SCRIPT_A_DAILY));
+    this._addButton(panel, '剧本B:20颗满批', 0, 170, 220, () => this._startScript(SCRIPT_B_BATCH20));
+    this._addButton(panel, '剧本C:烫豆过关', 235, 170, 220, () => this._startScript(SCRIPT_C_FINALE));
 
     // 第 3 排（y=+116）：四道具一键触发
     const powerups: ReadonlyArray<{ label: string; kind: VfxPowerupKind }> = [
@@ -546,13 +575,17 @@ export class VfxLabController extends Component {
     this._squashMs = 140;
   }
 
-  triggerEvent(kind: VfxEventKind, x = 375, y = 517, tier = 2, toX = 375, toY = 517): void {
+  triggerEvent(kind: VfxEventKind, x = 375, y = 517, tier = 2, toX = 375, toY = 517, stage?: number, flightOrder = 0, beadCount = 1): void {
     if (!this._director) return;
     const ev = resetVfxEmitEvent(this._reusableEvent, kind);
     ev.x = x; ev.y = y; ev.toX = toX; ev.toY = toY;
     ev.cellSize = 50;
-    ev.colorHex = this._theme === 'window-sakura' ? '#FF9EB8' : '#D99438';
-    ev.tier = tier; ev.stage = kind === 'iron-finale' ? 0 : 1;
+    const injectBead = kind === 'flight-start' || kind === 'impact' || kind === 'color-wave';
+    ev.colorHex = injectBead
+      ? EXTREME_BEAD_COLORS[this._beadColorIdx].hex
+      : (this._theme === 'window-sakura' ? '#FF9EB8' : '#D99438');
+    ev.tier = tier; ev.stage = stage ?? (kind === 'iron-finale' ? 0 : 1);
+    ev.flightOrder = flightOrder; ev.beadCount = beadCount;
     ev.rectX = 125; ev.rectY = 267; ev.rectW = 500; ev.rectH = 500;
     if (this._director.emit(ev, BEAD_STYLES[this._styleIdx].id)) {
       this._triggerCount++;
@@ -610,7 +643,7 @@ export class VfxLabController extends Component {
           this.triggerPowerup(cue.powerup);
         } else {
           if (cue.kind === 'impact') this._playBoardSquash();
-          this.triggerEvent(cue.kind, cue.x ?? 375, cue.y ?? 517, cue.tier ?? 2, cue.toX ?? 375, cue.toY ?? 517);
+          this.triggerEvent(cue.kind, cue.x ?? 375, cue.y ?? 517, cue.tier ?? 2, cue.toX ?? 375, cue.toY ?? 517, cue.stage, cue.flightOrder ?? 0, cue.beadCount ?? 1);
         }
       }
       if (this._scriptCursor >= this._activeScript.length) this._activeScript = null;

@@ -51,6 +51,25 @@ export function liveVisibleXMaxVal(): number {
   return liveVisibleXMax;
 }
 
+/** 逐机实际顶部安全区（设计 px，默认 0；由 `lifecycle-debug-coordinator` 同点写入）。 */
+let liveSafeTop = 0;
+
+export function setLiveSafeTop(safeTopPx: number): void {
+  liveSafeTop = Number.isFinite(safeTopPx) && safeTopPx > 0 ? Math.round(safeTopPx) : 0;
+}
+
+export function liveSafeTopVal(): number {
+  return liveSafeTop;
+}
+
+/** 顶部进度条底缘 Y（设计坐标 Y-up，与 `drawHud` / `drawHudProgressBar` 逐像素同源）。 */
+export function hudProgressBarBottomY(
+  safeTopPx = liveSafeTop,
+  designH = liveDesignH,
+): number {
+  return safeTopPx > 0 ? designH - safeTopPx - 114 : designH - 132;
+}
+
 /**
  * 居中对话框的**底缘位移**（设计 px）= 顶部多出量之半。基准档与更矮档恒 **0** ⇒ 1334 夹具逐字
  * 不变（金样本十态零漂移）；1625 档 = 146。底缘加它 ⇔ 面板中心从 667 移到实际屏中心。

@@ -14,13 +14,13 @@
     "lifeVar": 0.1,
     "emissionRate": 150,
     "duration": 0.12,
-    "srcBlendFactor": 770,
-    "dstBlendFactor": 1,
+    "srcBlendFactor": 1,
+    "dstBlendFactor": 771,
     "startColor": {
       "_data": {
         "0": 255,
-        "1": 214,
-        "2": 122,
+        "1": 237,
+        "2": 204,
         "3": 255
       }
     },
@@ -35,8 +35,8 @@
     "endColor": {
       "_data": {
         "0": 255,
-        "1": 245,
-        "2": 209,
+        "1": 250,
+        "2": 235,
         "3": 0
       }
     },

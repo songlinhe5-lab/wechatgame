@@ -17,7 +17,7 @@ import {
   hitGridCell,
 } from '../../../config/tuning/board-camera.js';
 import { DESIGN_W, PUZZLE_BAND } from '../../../config/tuning/layout.js';
-import { applyPan, clampCamera, computeFitZoom } from '../../../systems/board-camera.js';
+import { applyPan, clampCamera, computeFitOffsetX, computeFitOffsetY, computeFitZoom, fitCamera } from '../../../systems/board-camera.js';
 import type { BoardCameraOps, BoardCameraState, CameraTweenKind } from './state.js';
 
 /**
@@ -223,9 +223,9 @@ export function activatePanorama(st: BoardCameraState, ops: BoardCameraOps): boo
   st.panoramaMode = 2;
   st.returnTtl = PANORAMA_RETURN_MS / 1000;
   const to = st.focusTo;
-  to.zoom = computeFitZoom(ops.host.grid.cols, ops.host.grid.rows, ops.host.grid.contentColSpan());
-  to.ox = 0;
-  to.oy = 0;
+  to.zoom = computeFitZoom(ops.host.grid.cols, ops.host.grid.rows, ops.host.grid.contentColSpan(), ops.host.grid.contentRowSpan());
+  to.ox = computeFitOffsetX(ops.host.grid.cols, to.zoom, ops.host.grid);
+  to.oy = computeFitOffsetY(ops.host.grid.rows, to.zoom, ops.host.grid);
   startTween(st, ops, 'panorama', PANORAMA_MS / 1000);
   return true;
 }
@@ -250,10 +250,8 @@ export function tweenToFit(st: BoardCameraState, ops: BoardCameraOps, durationMs
   from.ox = st.cam.offsetX;
   from.oy = st.cam.offsetY;
   const cam = st.cam;
-  cam.zoom = computeFitZoom(cols, rows, ops.host.grid.contentColSpan());
-  cam.offsetX = 0;
-  cam.offsetY = 0;
-  clampCamera(cam, cols, rows);
+  fitCamera(cam, cols, rows, ops.host.grid.contentColSpan(), ops.host.grid.contentRowSpan(), ops.host.grid);
+  clampCamera(cam, cols, rows, ops.host.grid);
   const to = st.focusTo;
   to.zoom = cam.zoom;
   to.ox = cam.offsetX;

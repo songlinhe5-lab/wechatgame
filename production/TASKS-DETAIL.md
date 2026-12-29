@@ -18627,7 +18627,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1470
 
-- **状态**：🔄 规划就绪（2026-12-29 · `beads-vfx-v11-lifecycle-and-dedupe` · 跨域编排子包 Wave 2 / 共 3 波 · 待执行端施工）
+- **状态**：✅ 完成（2026-12-29 · `beads-vfx-v11-lifecycle-and-dedupe` · 跨域编排子包 Wave 2 / 共 3 波 · 二次盲审 PASS 零缺陷，`T-Fix-01/02` 清零，13 套定向 Vitest **107/107** 全绿 + 真机录屏 `191228`/`201923` 实测通过，随 `WXG-T-1475` 统一入库）
 - **Base Commit**：`3dbf41b409c46d1a9305f7213d6badca499e3deb`（`WXG-T-1465..1469` 已结单并推送 `origin/develop`）
 - **权威准则**：`games/beads/design/art/specs/vfx-design-principles.md`（v1.1，§3.2 / §3.5 / §9 第 6 项）
 - **规划包**：`production/specs/beads-vfx-v11-lifecycle-and-dedupe/{spec,tasks,checklist}.md`
@@ -18639,3 +18639,69 @@ tick 18.1  引 3.5  空 16.4 ms
   4. `play-page.ts` / `draw-combo-vfx.ts` / `draw-grid.ts` / `draw-grid/overlays-locate.ts` 补齐 GPU 激活态 2D `combo` Lv3+ 爆发盘缘/斜扫与 `colorCompleteRing` 退让门，保留木牌、星芒与 5 级常驻状态盘缘；
   5. 新增聚焦单测 `games/beads/tests/vfx-v11-lifecycle-and-dedupe.test.ts`（≤ 400L），覆盖 S1–S6 全场景。
 - **硬红线**：零新增 `src/`/`scripts/` `.ts` 与 `.meta`，`vfx-pool-runner ≤ 320L` / `vfx-director ≤ 260L` / `draw-grid ≤ 241L`，严守 K-045/K-243。
+
+
+## WXG-T-1471
+
+- **状态**：✅ 完成（2026-12-29 · `beads-vfx-v11-wave3-finale-and-assets` · 跨域编排子包 Wave 3 / 共 3 波 · 二次盲审 PASS 零 P0/P1，`T-Fix-01..03` 清零，17 套定向 Vitest **139/139** 全绿 + 真机录屏 `201923` 实测通过，留 `VfxLab` `[R]`，随 `WXG-T-1475` 统一入库）
+- **Base Commit**：`242732dce71a1fbd6a8361decc6948521d49639a`（承接工作树内已二次盲审 PASS 的 Wave 2 `WXG-T-1470`，待联合真机验收后统一结单入库）
+- **权威准则与真机依据**：`games/beads/design/art/specs/vfx-design-principles.md`（v1.1 §2/§3.2/§3.5/§6/§8/§9）+ 3 分 35 秒真机实拍录屏 `SVID_20261229_134653_1.mp4` 逐帧复盘
+- **规划包**：`production/specs/beads-vfx-v11-wave3-finale-and-assets/{spec,tasks,checklist}.md`
+- **本单核心契约**：
+  1. **Shader 美学升级**：`vfx-glaze-sheen.effect` 移除双白激光刀改为单道宽柔暖金丝绒热浪 + 圆角/椭圆柔边；`vfx-ring-dissolve.effect` 加宽有机承色带并降低死白内锋，消除 CAD 白圈感；
+  2. **双主题资产全量重制**：新增确定性 `patch-vfx-classic-atlas8.py`（重绘 `softGlow`/`steamPuff`/`ribbonBrush`/`foilRibbon`，保留其余 4 格手绘像素）并升级 `gen-vfx-sakura-atlas8.py`（消除全 8 格量化色带与 `ribbonBrush` 青色中缝，全格 4px 全透明安全边，守 K-261）；刷新 `gen-vfx-lut-ramp.py`；全部 12 份 `.plist` 统一预乘 `blendFuncSource=1 / blendFuncDestination=771`，调优 `iron-steam`（`38→96px` 膨大上升）、`victory-finale`（外圈礼花）与 `color-wave`；整包守 `vfx-classic ≤ 52KB` / `vfx-sakura ≤ 50KB`；
+  3. **烫豆爽感 3 拍与过关零穿帮（`vfx-pool-runner.ts ≤ 320L`）**：删除 `victory-finale` 顶部 `637×460` 巨型 `softGlow` 煎蛋与压结算弹窗的双 `sheen`/`rim`，改为外圈 16 枚礼花 + 顶拱 6 星芒 + 右上猫爪；`iron-finale` 落地 3 拍爽感仪式感（热浪+丰盈膨大蒸汽+8 边缘金星），`vfx-event-coords.ts` 在 `snap.waveProgress > 0` 期间豁免 `VFX_LC_CAMERA_FADE`；`overlays-finale.ts` 在 GPU 激活时轻量化助烫纸并退让 2D `ironBandQuad` 褐色斜棍；
+  4. **日常对局 4 项精修 + VfxLab 3×3×3**：`flight-start` 放大态 `bw0` 上限升至 `52` 并降头光核 `peakAlpha=0.62`、`combo` 环收敛至 `cell*2.4 / 0.45α`、`color-wave` 补 6 枚径向珠色星芒、`draw-combo-vfx.ts` 跳分升至 22px + 1px 深影、`vfx-lab-controller.ts` 接入 3 极端豆色与 §8 3 套验收剧本；
+  5. 新增聚焦单测 `games/beads/tests/vfx-v11-wave3-finale-and-assets.test.ts`（≤ 400L），全量 15 套 Vitest 与静态门禁全绿。
+- **硬红线**：零新增 `src/`/`scripts/` `.ts` 与 `.meta`，`vfx-pool-runner ≤ 320L`，严守 K-045/K-243。
+
+
+## WXG-T-1473
+
+- **标题**：beads·光效v1.1真机T0双轨撕裂修复与烫豆横幅礼花优化
+- **负责**：规划端（Antigravity / Neon）→ 执行端 IDE
+- **状态**：✅ 完成（2026-12-29 · `beads-vfx-v11-wave3b-tier-and-finale-fix` · 轻量单域 · 一轮盲审 PASS 零缺陷，21/22 套件 176/176 全绿 + 真机录屏 `191228`/`201923` 实测通过，随 `WXG-T-1475` 统一入库）
+- **Base Commit**：`242732dce71a1fbd6a8361decc6948521d49639a`
+- **权威准则**：`games/beads/design/art/specs/vfx-design-principles.md`（v1.1）、`games/beads/src/config/vfx-events.ts`、真机录屏 `SVID_20261229_163905_1.mp4`
+- **规划包**：`production/specs/beads-vfx-v11-wave3b-tier-and-finale-fix/{spec,tasks,checklist}.md`
+- **核心改动**：
+  1. **根治真机误降 `T0`**：`vfx-quality-governor.ts` 取消 `!probe.webgl2` 一刀切返回 `0`（改为扣分后封顶 `T2`），`vfx-events.ts` 放宽 `p90DowngradeThresholdMs: 22 → 32` 与 `p90ConsecutiveWindows: 2 → 3`。
+  2. **根治 `T0` GPU+2D 双轨撕裂**：`BeadsBootstrap.ts` 保持 `gpuPowerupVfxActive` 逐字不变，在 `VFX_EVENT_BUS_TOPIC` 回调加 `d.tier <= 0` 早退互斥守卫。
+  3. **2D 杂色彩纸退让 + 烫豆期横幅上移**：`view-model.ts` / `play-binding.ts` / `beads-shell.ts`（0 行增量）在 `gpuPowerupVfxActive=true` 时退让 `drawConfetti(false/true)`，并将烫豆期（`waveProgress > 0`）「过关！」横幅由 `y=700` 全宽灰条改为盘面上方紧凑暖胡桃浮标胶囊（默认 `false` 逐字节不变保金样）。
+  4. **过关外圈礼花侧翼环抱**：`vfx-pool-runner.ts`（≤ 320L）微收 `victory-finale` 侧翼发射点（`0.44→0.40`）并略放缓上抛与延长滞空（`1180+380`）。
+- **门禁**：同步 `vfx-quality-governor.test.ts` 2 处断言并新增聚焦单测 `vfx-v11-wave3b-tier-and-finale-fix.test.ts`（≤ 300L），跑齐 19 套 Vitest（含 `confetti`、`ui-golden`）与全部静态门禁。
+
+
+## WXG-T-1474
+
+- **标题**：beads·光效v1.1单色去大环过关避字与烫豆蒸汽落点精修
+- **负责**：规划端（Antigravity / Neon）→ 执行端 IDE
+- **状态**：✅ 完成（2026-12-29 · `beads-vfx-v11-wave3c-colorwave-and-finale-polish` · 轻量单域 · 一轮盲审 PASS 零缺陷，22/22 套件 181/181 全绿 + 真机录屏 `201923` 实测通过，随 `WXG-T-1475` 统一入库）
+- **Base Commit**：`242732dce71a1fbd6a8361decc6948521d49639a`
+- **权威准则**：`games/beads/design/art/specs/vfx-design-principles.md`（v1.1）、`games/beads/src/config/wood-palette.ts`、真机录屏 `SVID_20261229_191228_1.mp4`
+- **规划包**：`production/specs/beads-vfx-v11-wave3c-colorwave-and-finale-polish/{spec,tasks,checklist}.md`
+- **6 项收口**：
+  1. `color-wave` 去 `460×460` 中心孤立大环，`vfx-event-coords.ts` 零分配计算真实色块重心，只留柔和斜扫（`0.45α`）+ 重心 6 星芒；
+  2. `victory-finale` 粒子发射器统一抬至顶拱 `(0, designH*0.36)`（涵盖 `celebration-burst`），侧翼 Quad 内射程收为 `70+95`，彻底不压 `+35 豆` 文字；
+  3. `view-model.ts` `drawBanners` 在 `gpuVfxActive && (waveProgress > 0 || subBanner !== '')` 时画暖胡桃木金边浮标（零 `snap.phase` 守 §20-3），消除 0.2s 灰条闪跳；
+  4. 双主题 `iron-steam.plist` 升级 `56→132px / 0.52α / gravityy=120`，`emitSteam` 升级 `150×150 / 960ms / 0.56α`，告别过曝白灯珠；
+  5. Stage 3 `sheen` 改为温暖香槟金 `pal.accentHex / 0.45α`，8 枚星芒升至 `56×56 / 560ms` 交替高反差暖金；
+  6. `impact` 环改珠色混暖金 `0.72α`，`vfx-ring-dissolve.effect` 压低纯白内丝权重（`0.28 / 0.30`）。
+- **门禁**：同步 `vfx-v11-wave3-finale-and-assets.test.ts` 1 处蒸汽字面量，新增 `vfx-v11-wave3c-colorwave-and-finale-polish.test.ts`（≤ 300L），跑齐 22 套 Vitest 与全部静态门禁。
+
+
+## WXG-T-1475
+
+- **标题**：beads·光效v1.1三项P2精修与全景图案双向留白适配
+- **负责**：规划端（Antigravity / Neon）→ 执行端 IDE
+- **状态**：✅ 完成（2026-12-29 · `beads-vfx-v11-p2-polish-and-panorama-fit` · 轻量单域 · 二次盲审 PASS 零缺陷，`T-Fix-01/02` 清零，21/22 定向 Vitest **192/192** 全绿，留 `[R]` 真机复核，与 `1470`/`1471`/`1473`/`1474` 统一结单入库）
+- **实测修订（T-Fix-01/02）**：`nav-search.ts:54` 增加 `typeof grid.contentRowSpan === 'function'` 守卫；`view-model.ts` 暖胡桃「过关！」浮标收紧为 `188×34`（`radius=17`、`pillY=barBottom-18`），1696 屏底缘 `1477 > 1475.16` 零碰玫瑰顶瓣。
+- **Base Commit**：`242732dce71a1fbd6a8361decc6948521d49639a`
+- **权威准则**：用户 2026-12-29 裁决（基于 `SVID_20261229_201923_1.mp4` 实拍）、`systems-index.md §3.1/§3.3`（零改冻结数值）
+- **规划包**：`production/specs/beads-vfx-v11-p2-polish-and-panorama-fit/{spec,tasks,checklist}.md`
+- **核心改动**：
+  1. **全景双向适配与走廊居中**：`layout.ts` 新增 `setLiveSafeTop`/`liveSafeTopVal`/`hudProgressBarBottomY`，`grid.ts` 新增 `contentRowSpan()`，`board-camera.ts` 恢复 `computeFitZoom` 纵向高度腿（顶部进度条↔底部托盘之间四边留 ≥ 1 豆宽间隙）并在高屏/非对称墨界下居中对齐，全链路透传至开局、`全景` 钮与过关 `tweenToFit`。
+  2. **P2-1 顶部浮标瘦身**：`view-model.ts` `drawBanners` 将暖胡桃「过关！」胶囊收为 `188×36`（`radius=18`）贴进度条下沿 `barBottom - 20`，零碰修长花瓣。
+  3. **P2-2 烫豆蒸汽降叠亮 + 暖灰底影**：双主题 `iron-steam.plist` 调为 `18 / 30 / 0.38α`（预乘 `1/771`）；`patch-vfx-classic-atlas8.py` 从 `HEAD` 还原 4 格原手绘后加深 `steamPuff` 暖灰底影并重生成（`vfx-classic ≤ 52 KB`）。
+  4. **P2-3 Stage 3 主副 8 星**：`vfx-pool-runner.ts`（≤ 320L）Stage 3 8 星改为 4 大主星（`64×64`, `pal.flashHex`）+ 4 副星（`48×48`, `pal.accentHex`）`580ms` 错峰闪耀。
+- **门禁**：同步既有相机/光效断言并新增 `vfx-p2-and-panorama-fit.test.ts`（≤ 300L），跑齐 26 套 Vitest 与全部静态门禁。

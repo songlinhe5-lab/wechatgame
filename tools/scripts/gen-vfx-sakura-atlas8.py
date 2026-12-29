@@ -92,12 +92,12 @@ def build_slots() -> list[tuple[str, int, int, np.ndarray]]:
     u, v = make_grid()
     rad = np.hypot(u, v)
 
-    # 0. softGlow: 柔粉樱雾核
-    soft = np.power(np.clip(1.0 - rad, 0.0, 1.0), 1.9)
+    # 0. softGlow: 柔粉樱奶白平滑高斯核（零同心色带阶梯）
+    soft = np.exp(-rad * rad * 3.8) * (1.0 - smoothstep(0.70, 0.95, rad))
     soft_glow = finalize_cell(
-        np.full_like(soft, 0.99),
-        0.58 + 0.34 * soft,
-        0.72 + 0.24 * soft,
+        np.full_like(soft, 1.0),
+        0.74 + 0.25 * soft,
+        0.84 + 0.16 * soft,
         soft,
     )
 
@@ -118,27 +118,39 @@ def build_slots() -> list[tuple[str, int, int, np.ndarray]]:
     sp_a = np.clip((star + core) * (1.0 - smoothstep(0.70, 0.96, rad)), 0.0, 1.0)
     sparkle = finalize_cell(np.full_like(sp_a, 1.0), np.full_like(sp_a, 0.84), np.full_like(sp_a, 0.91), sp_a)
 
-    # 4. steamPuff: 暖樱白软云蒸汽（三叶重叠水彩云团）
-    p1 = np.power(np.clip(1.0 - np.hypot(u + 0.22, v - 0.06) / 0.58, 0.0, 1.0), 1.5)
-    p2 = np.power(np.clip(1.0 - np.hypot(u - 0.20, v + 0.08) / 0.56, 0.0, 1.0), 1.5)
-    p3 = np.power(np.clip(1.0 - np.hypot(u, v + 0.18) / 0.52, 0.0, 1.0), 1.6)
-    puff = np.clip(p1 * 0.72 + p2 * 0.72 + p3 * 0.65, 0.0, 1.0) * (1.0 - smoothstep(0.78, 0.98, rad))
+    # 4. steamPuff: 6 瓣蓬松体积感暖樱白云团（底部樱灰体积阴影 + 顶部亮樱白高光）
+    lobes = [
+        (0.00, -0.06, 0.58, 0.94),
+        (-0.32, 0.06, 0.48, 0.86),
+        (0.32, 0.08, 0.46, 0.84),
+        (-0.20, -0.26, 0.42, 0.80),
+        (0.22, -0.24, 0.42, 0.80),
+        (0.02, 0.26, 0.46, 0.76),
+    ]
+    puff = np.zeros_like(rad)
+    for lx, ly, lr, lw in lobes:
+        d = np.hypot(u - lx, v - ly) / lr
+        lobe_val = np.power(np.clip(1.0 - d, 0.0, 1.0), 1.35) * lw
+        puff = np.maximum(puff, lobe_val)
+    puff_core = np.exp(-rad * rad * 2.2) * 0.28
+    puff_a = np.clip((puff + puff_core) * (1.0 - smoothstep(0.78, 0.96, rad)), 0.0, 1.0)
+    shade = np.clip(0.5 - v * 0.55 + puff * 0.22, 0.0, 1.0)
     steam_puff = finalize_cell(
-        0.99 - 0.02 * (1.0 - puff),
-        0.86 + 0.11 * puff,
-        0.90 + 0.08 * puff,
-        puff * 0.90,
+        0.88 + 0.12 * shade,
+        0.78 + 0.18 * shade,
+        0.84 + 0.14 * shade,
+        puff_a * 0.96,
     )
 
-    # 5. ribbonBrush: 水平渐变樱粉金丝带笔触（厚实 50%–62%，消除细线与中轴硬折痕）
-    rib_x = 1.0 - smoothstep(0.72, 0.94, np.abs(u))
-    rib_y = np.exp(-(v * v) * 4.5)
+    # 5. ribbonBrush: 水平渐变樱奶金丝绒笔触（52%–62%，彻底消除中轴青色断缝与色带）
+    rib_x = 1.0 - smoothstep(0.74, 0.94, np.abs(u))
+    rib_y = np.exp(-(v * v) * 4.2)
     rib_core = np.exp(-(v * v) * 14.0)
     rib_a = np.clip(rib_x * rib_y, 0.0, 1.0)
     ribbon_brush = finalize_cell(
         np.full_like(rib_a, 1.0),
-        0.64 + 0.30 * rib_core,
-        0.78 + 0.18 * rib_core,
+        0.76 + 0.22 * rib_core,
+        0.86 + 0.13 * rib_core,
         rib_a,
     )
 
@@ -154,16 +166,17 @@ def build_slots() -> list[tuple[str, int, int, np.ndarray]]:
         crys_mask * 0.92,
     )
 
-    # 7. foilRibbon: 樱金折光彩带（S 型微卷丝带，供胜利终章礼带）
-    wave = v - 0.18 * np.sin(u * 4.2)
-    f_x = 1.0 - smoothstep(0.68, 0.86, np.abs(u))
+    # 7. foilRibbon: 樱红+香槟金双色立体折光花笺彩带（无竖向量化条纹）
+    wave = v - 0.18 * np.sin(u * 4.0)
+    f_x = 1.0 - smoothstep(0.70, 0.88, np.abs(u))
     f_y = 1.0 - smoothstep(0.18, 0.28, np.abs(wave))
     foil_mask = np.clip(f_x * f_y, 0.0, 1.0)
-    sheen = 0.5 + 0.5 * np.cos(u * 3.1 - 0.4)
+    sheen = 0.5 + 0.5 * np.cos(u * 3.4 - 0.45)
+    edge_dark = 1.0 - 0.30 * smoothstep(0.10, 0.26, np.abs(wave))
     foil_ribbon = finalize_cell(
-        0.98 + 0.02 * sheen,
-        0.62 + 0.28 * sheen,
-        0.74 + 0.18 * sheen,
+        np.clip((0.95 + 0.05 * sheen) * (0.88 + 0.12 * edge_dark), 0.0, 1.0),
+        np.clip((0.46 + 0.38 * sheen) * (0.82 + 0.18 * edge_dark), 0.0, 1.0),
+        np.clip((0.58 + 0.22 * sheen) * (0.80 + 0.20 * edge_dark), 0.0, 1.0),
         foil_mask,
     )
 
@@ -192,11 +205,53 @@ def main() -> None:
             de = float(np.mean(np.linalg.norm(comp - WARM_PAPER_RGB[None, :], axis=1)))
         print(f"  [{name:15s}] @ ({x:3d},{y:3d}) warm-paper deltaE={de:5.1f}")
 
-    img = Image.fromarray(atlas, mode="RGBA")
-    q = img.quantize(colors=160, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
+    for gy in (0, 128):
+        for gx in (0, 128, 256, 384):
+            atlas[gy : gy + 4, gx : gx + CELL, 3] = 0
+            atlas[gy + CELL - 4 : gy + CELL, gx : gx + CELL, 3] = 0
+            atlas[gy : gy + CELL, gx : gx + 4, 3] = 0
+            atlas[gy : gy + CELL, gx + CELL - 4 : gx + CELL, 3] = 0
+
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    q.save(out_path, format="PNG", optimize=True)
-    print(f"Generated {out_path}: {out_path.stat().st_size} B")
+    bundle_dir = out_path.parent
+    budget_bytes = 51200  # vfx-sakura <= 50 KB
+
+    # K-261: 首选无损 32-bit RGBA PNG（optimize=True），彻底告别无效 PIL 抖动与二次硬量化色带
+    Image.fromarray(atlas, mode="RGBA").save(out_path, format="PNG", optimize=True)
+    total = sum(p.stat().st_size for p in bundle_dir.rglob("*") if p.is_file() and not p.name.endswith(".meta"))
+    mode = "lossless-RGBA32"
+
+    if total > budget_bytes:
+        # 仅超预算时才用确定性 numpy 4×4 Bayer 有序抖动单次量化
+        bayer = (
+            np.array(
+                [
+                    [0, 8, 2, 10],
+                    [12, 4, 14, 6],
+                    [3, 11, 1, 9],
+                    [15, 7, 13, 5],
+                ],
+                dtype=np.float32,
+            )
+            / 16.0
+            - 0.5
+        )
+        tile = np.tile(bayer, (atlas.shape[0] // 4, atlas.shape[1] // 4))[:, :, None]
+        dithered = np.clip(atlas.astype(np.float32) + tile * 9.0, 0.0, 255.0).astype(np.uint8)
+        for gy in (0, 128):
+            for gx in (0, 128, 256, 384):
+                dithered[gy : gy + 4, gx : gx + CELL, 3] = 0
+                dithered[gy + CELL - 4 : gy + CELL, gx : gx + CELL, 3] = 0
+                dithered[gy : gy + CELL, gx : gx + 4, 3] = 0
+                dithered[gy : gy + CELL, gx + CELL - 4 : gx + CELL, 3] = 0
+        q = Image.fromarray(dithered, mode="RGBA").quantize(
+            colors=240, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE
+        )
+        q.save(out_path, format="PNG", optimize=True)
+        total = sum(p.stat().st_size for p in bundle_dir.rglob("*") if p.is_file() and not p.name.endswith(".meta"))
+        mode = "bayer4x4-single-quant"
+
+    print(f"Generated {out_path} [{mode}]: {out_path.stat().st_size} B (vfx-sakura bundle total excl .meta = {total} B / {total/1024:.2f} KB, budget = {budget_bytes} B)")
 
 
 if __name__ == "__main__":

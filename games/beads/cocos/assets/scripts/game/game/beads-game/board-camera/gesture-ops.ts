@@ -53,7 +53,7 @@ export function zoomDown(
     clampCamera(st.cam, ops.host.grid.cols, ops.host.grid.rows);
     ops.changed();
   } else if (hit === 'fit') {
-    fitCamera(st.cam, ops.host.grid.cols, ops.host.grid.rows, ops.host.grid.contentColSpan());
+    fitCamera(st.cam, ops.host.grid.cols, ops.host.grid.rows, ops.host.grid.contentColSpan(), ops.host.grid.contentRowSpan(), ops.host.grid);
     ops.changed();
   } else {
     applySlider(st, ops, x);
@@ -203,7 +203,7 @@ export function boardHeld(
       if (
         st.memoryActive &&
         st.cam.zoom >
-          computeFitZoom(ops.host.grid.cols, ops.host.grid.rows, ops.host.grid.contentColSpan()) +
+          computeFitZoom(ops.host.grid.cols, ops.host.grid.rows, ops.host.grid.contentColSpan(), ops.host.grid.contentRowSpan()) +
             PANORAMA_SHOW_DELTA -
             1e-9
       ) {
