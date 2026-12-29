@@ -104,6 +104,8 @@ export interface FxSnapshotFields {
   waveProgress: number;
   /** [WXG-T-1164] 烫熨融合定型位（保持到离开 `level-clear`）。 */
   ironFused: boolean;
+  /** `[WXG-T-1482]` 过关结算三阶段档位：`true` = 首次 3★ 完整尊享版（熨斗 + 3 组烟花）；`false` = 缩减版。 */
+  ironFinaleGrand?: boolean;
   /** [T-244] 单色齐备进度 0..1（`jump` 让位期恒 0）+ 主角色 + 表达档（view 只读）。 */
   colorWaveProgress: number;
   colorWaveColorIdx: number;
@@ -270,6 +272,7 @@ export function createFxShard(): FxSnapshotFields {
     confettiProgress: 0,
     waveProgress: 0,
     ironFused: false,
+    ironFinaleGrand: false,
     colorWaveProgress: 0,
     colorWaveColorIdx: 0,
     colorCueMode: 'pulse',

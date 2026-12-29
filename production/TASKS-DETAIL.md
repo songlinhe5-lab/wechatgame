@@ -18656,6 +18656,22 @@ tick 18.1  引 3.5  空 16.4 ms
 - **硬红线**：零新增 `src/`/`scripts/` `.ts` 与 `.meta`，`vfx-pool-runner ≤ 320L`，严守 K-045/K-243。
 
 
+## WXG-T-1472
+
+- **状态**：✅ 完成（2026-12-29 · `beads-table-mat-v2` · Wave 1 复审 PASS 零缺陷 + 真机 19.5:9 录屏复核修正；待随前置 `WXG-T-1465` 一并入库提交）
+- **实测与复审摘要**：一轮盲审检出 2 P0 + 4 P1（`T-Fix-01..06`）已全部返工闭环，复审 PASS；并结合真机录屏 `SVID_20261229_191228_1.mp4` 修复 19.5:9 全面屏 `tr` 锚点下坠与移除缺图实心大圆盘占位。`pnpm run cocos:check`、`framework:sync:check`、`check:es5spread`、`check:links`、`check:tasks` 与 V2.1 定向 5 套件 **50/50** 全绿；`draw-tray.ts` 626L、`table-mat-surface.ts` 461L、`back-ambient-controller.ts` 235L、`table-mat-v2-breathing.test.ts` 301L 全部达标；`kb:sync` 活跃 269 / 新补 0（nextId K-273）。`[R]` 留待编辑器签发 `back-ambient-controller.ts.meta` 与 Wave 2 17 张新 PNG 入库。
+- **Base Commit**：`242732dce71a1fbd6a8361decc6948521d49639a`
+- **权威准则**：`games/beads/design/proposals/2026-12-29-table-mat-v2-breathing-themes.md`（V2.1 定稿版）、`worldview-bible.md §2.1/§4.2`、`systems-index.md §3.1/§3.8`、`ADR-0029`/`ADR-0030`/`ADR-0040`
+- **规划包**：`production/specs/beads-table-mat-v2/{spec,tasks,checklist}.md`
+- **本单核心契约（三项用户拍板裁决落码）**：
+  1. **色表与 8 键 `uiTint`**：升级 `sakura-linen`（樱窗日光）/ `cool-violet`（晴空泡泡，保旧 ID 兼容存档）/ `celadon-cloth`（林间晴光）27 枚静底色至 `S ∈ [0.08, 0.11]` 黄金区（全过 `S_hsv <= 0.12 && V >= 0.78`）；`SkinUiTintTokens` 新增 `progressFillTint`（全量 7 款皮肤补齐且通过 WCAG 2.1 AA `>= 4.5:1`）。
+  2. **局内 UI 染色统一**：`draw-tray.ts` 移除 `!theme.isClassic` 托盘覆写分支（并收进 `≤ 702L` 棘轮），`hud/widgets.ts::drawHudProgressBar` 接入 `uiTint`（默认暖纸 `#FFD65A` 保金样零漂移）；托盘/木框/进度条/计时牌/道具卡/局内按钮统一归口台面垫，`VfxTheme` 专注粒子光效。
+  3. **真实可见区 4 槽定制与零改框架**：`mat-variants.ts` 收口 V2.1 18 枚纹理清单（3 高白底纹 + 12 定制可见区 `tl/tr/wl/wr` + 3 呼吸精灵），去除设置页 `cycle-mat-variant` 行并保 `save-schema.ts` 旧档兼容；`table-mat-surface.ts`（`≤ 500L`）实现高白底纹 `mulTintFx`、`tr` 避让微信胶囊、`wl/wr` 落 `y ∈ [450, 560]` 腰带两翼与零 `clip` 缩微桌面预览卡。
+  4. **Cocos 交互式微呼吸与海报导出修复**：新增 `back-ambient-controller.ts`（`≤ 350L`，`.ts.meta` 留 `[R]`，6 槽常驻池、30 FPS、普通 Alpha 禁 Additive、查表相位零随机、订阅 `vfx:emit` 驱动 `pulseEnergy` 脉冲、接入 `VfxQualityGovernor` 与离局显隐隔离）；`poster-export.ts` 接入 `textureRegistry` 与 `createTintBlitResolver` 修复 5:4 离屏海报导出。
+  5. **测试覆盖**：同步既有 5 套断言并新增聚焦单测 `games/beads/tests/table-mat-v2-breathing.test.ts`（`≤ 400L`）覆盖 S1–S6。
+- **硬红线与波次边界**：零改动 `packages/framework/src/**`、零手改 `.meta`、`draw-tray ≤ 702L` / `table-mat-surface ≤ 500L` / `settings-content ≤ 566L`、严守 K-045 隔离并发 WIP；Wave 2（17 张新 PNG 美术切图 + 编辑器签发 `.meta` + 清理 109 张旧图）与 Wave 3（台面垫「试用 1 局」3 钮状态机）另单推进。
+
+
 ## WXG-T-1473
 
 - **标题**：beads·光效v1.1真机T0双轨撕裂修复与烫豆横幅礼花优化
@@ -18763,3 +18779,14 @@ tick 18.1  引 3.5  空 16.4 ms
   2. **真·豆面物理半熔 + 烫布压纹肌理**：`cell-filled-render.ts` 随 `fuseP` 用本豆纯正珠色 `beadColorOf(inks, beadColor)` 融平 `82%` 四棱尖影与格缝（彻底解决 `facet-4` 无孔珠“烫完没变化”问题），同时保留 `17%` 圆融微凹豆心、`15%` 左上热熔塑胶微润反光与奇偶交错相接的细密防粘布横竖压纹肌理，拍 2 熔锋暖金与拍 3 对角瓷釉反光全部严锁实豆剪影内。
   3. **真实物理 `ParticleSystem2D` 三朵烟花（彻底告别大卡通贴纸）**：复用闲置 6 槽 `_burstPsPool`，3 朵错峰（`0 / 260 / 500ms`）发射极细 `6px` 火箭彗尾 + `60px` 瞬亮爆核 + 双层物理粒子系统（外层 36 颗 `11→1.5px`、`radialAccel = -185` 空气阻力急刹 + `gravity = -145` 抛物线下垂；内层 18 颗 `7→1px` 余烬；`ps.file = null; ps.duration = 0.04` 瞬时炸开），并修复 `_tickPsArray` 非弧线延迟槽生命周期计算（`ae = s.elapsedMs - s.delayMs`）。
 - **验证**：同步 2 份 Cocos 镜像，11 套 VFX/彩带/音震套件 **140/140**、`framework:sync:check`、`check:es5spread`、`check:arch`（目标文件 0 新增违例）、`typecheck`（目标文件 0 报错）全绿；`kb:sync` 活跃 269 / 新补 0 / `nextId: 273`。
+
+## WXG-T-1482
+
+- **标题**：beads·结算三阶段分档（首次3★尊享熨斗+3烟花 vs 其余1.7s缩减版）
+- **负责**：本会话
+- **状态**：✅ 完成（2026-12-30 · 用户拍板：首次 3★ 完整三阶段加冕 + 其余 1.7s 缩减版 + 纯净去豆小熨斗位图零程序化兜底）
+- **核心改动**：
+  1. **纯净去豆小熨斗位图资产（零程序化兜底）**：基于 `powerup_restore_icon_window@4x.png` 经形态学开运算精准去除右下 3 颗豆子与外缘投影残丝，并中和金属斜边三色反光回纯香槟金，落盘 `games/beads/cocos/assets/textures/vfx_iron_sweeper.png`（160×160 RGBA / 11.7KB，同步留底 `design/art/final/assets/vfx/vfx_iron_sweeper.png`，待编辑器签发 `.meta`）；在 `beads-blit-carrier.ts` 注册 `IRON_SWEEPER_TEXTURE`（`BlitLayerUI` 层恒压盘面珠与布纹之上）。
+  2. **玩法真链三阶段分档判定**：`state-machine-builder.ts` 进 `level-clear` 时严格按 `mode === 'normal' && stars === 3 && prevStars < 3` 计算 `ironFinaleGrand`；`wave-celebration-fx.ts` / `feedback-fx.ts` / `motion-wave.ts` 新增 `compact` 1700ms 四拍常量（`200 / 820 / 1120 / 1700ms`，`IRON_COMPACT_CELL_FUSE_MS = 130`，`IRON_COMPACT_LIFT_PEAK_SCALE = 1.04`）并通过 `iron-finale stage: 4` 的 `tier`（`1=compact / 2=grand`）透传至 GPU 导演；`finale-and-confetti.ts`（489L ≤ 500L）双包络同源。
+  3. **纯净位图滑行与烟花分档**：`overlays-finale.ts` 在 `grand && !reduceMotion && menuBitmapReady(IRON_SWEEPER_TEXTURE)` 时绘制小熨斗：拍 1 左上轻落入场 → 拍 2 沿对角熔融波前柔滑微摆压过 → 拍 3 前半段右上轻抬淡出，未签发/缩减/D1 零绘制零兜底；`vfx-pool-runner.ts`（318L ≤ 320L）按 `ev.tier === 1` 发射 1 组居中顶空双层物理菊花烟花（54 粒），`grand` 保持 3 组错峰礼花（162 粒）。
+- **验证**：同步 10 份 Cocos 镜像，`iron-finale-staged-sweeper.test.ts` + 11 套既有套件 **12/12（170/170）**、`framework:sync:check`、`check:es5spread`、`check:arch`（目标文件 0 新增违例）、`typecheck`（目标文件 0 报错）全绿；`kb:sync` 活跃 269 / 新补 0 / `nextId: 273`。

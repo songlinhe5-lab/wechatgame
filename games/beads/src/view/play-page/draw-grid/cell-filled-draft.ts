@@ -329,7 +329,7 @@ export function evalFilledCell(
         ? snap.ironFused
             ? 1
             : ironState.active
-                ? ironCellFuseProgress(i, j, snap.gridRows, snap.gridCols, ironState.elapsedMs, snap.reduceMotion)
+                ? ironCellFuseProgress(i, j, snap.gridRows, snap.gridCols, ironState.elapsedMs, snap.reduceMotion, snap.ironFinaleGrand !== false)
                 : 0
         : 0;
     let sx = bx;

@@ -155,8 +155,8 @@ export const FX_SHARD_FIELDS = [
     'flightKinds', 'flightFromRows', 'flightFromCols', 'flightToRows', 'flightToCols',
     'flightSlots', 'flightColors', 'flightProgress', 'flightPopProgress', 'flightCount',
     'sweepProgress', 'confettiProgress', 'waveProgress',
-    // [WXG-T-1164] 烫熨融合定型位（`FeedbackFx` 计时写出 ⇒ 特效片）。
-    'ironFused',
+    // [WXG-T-1164 / WXG-T-1482] 烫熨融合定型位 + 首次 3★ 尊享档标志（`FeedbackFx` 计时写出 ⇒ 特效片）。
+    'ironFused', 'ironFinaleGrand',
     'colorWaveProgress', 'colorWaveColorIdx', 'colorCueMode', 'colorLockedMask',
     'deniedRows', 'deniedCols', 'deniedProgress', 'deniedCount',
     // `[WXG-T-1151 · TODO-FLOW-05 DEC-1]` 满槽呼吸告警进度（`FeedbackFx` 计时写出 ⇒ 特效片）。

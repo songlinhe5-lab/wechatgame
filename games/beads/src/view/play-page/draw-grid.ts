@@ -76,7 +76,7 @@ export function drawGrid(
     const ironState = ironStateScratch;
     // 无条件调用（[T-Fix-03]）：`waveProgress ≤ 0` 分支由包络自身把全字段归零，
     // 与模块级 scratch 组合 ⇒ 静态帧零分配且无跨帧残值。
-    ironFinaleEnvelope(snap.waveProgress, snap.reduceMotion, ironState);
+    ironFinaleEnvelope(snap.waveProgress, snap.reduceMotion, ironState, snap.ironFinaleGrand !== false);
     const boardScale = ironState.active ? ironState.liftScale : 1;
     const boardW = snap.gridPitch * (snap.gridCols - 1) + snap.gridCell;
     const boardH = snap.gridPitch * (snap.gridRows - 1) + snap.gridCell;

@@ -34,7 +34,7 @@ import {
 } from '../framework/adapters/canvas2d/tint-sprite-cache';
 import { MASK_CANONICAL_SIZE } from '../framework/core/bake/mask-spec';
 import { MASK_TILE_SUFFIX, maskTileInnerPx } from '../framework/core/bake/mask-tile';
-import { ALL_POWERUP_TILE_TEXTURES, BEAD_PITCH, BELOW_GRAPHICS_TEXTURE_IDS, BOSS_THUMB_TEXTURES, LEVEL_DETAIL_TEXTURES, LEVEL_SELECT_TEXTURES, MENU_TEXTURES, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES, SHOP_CAT_TEXTURES, TILE_BLEED, TIMEOUT_TEXTURES } from '../game/config/tuning';
+import { ALL_POWERUP_TILE_TEXTURES, BEAD_PITCH, BELOW_GRAPHICS_TEXTURE_IDS, BOSS_THUMB_TEXTURES, IRON_SWEEPER_TEXTURE, LEVEL_DETAIL_TEXTURES, LEVEL_SELECT_TEXTURES, MENU_TEXTURES, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES, SHOP_CAT_TEXTURES, TILE_BLEED, TIMEOUT_TEXTURES } from '../game/config/tuning';
 import { DIALOG_CONTENT_TEXTURES, DIALOG_SHORT_TEXTURE } from '../game/config/tuning/dialog';
 import { OPEN_ARCS } from '../game/config/arcs';
 import { parseTintColor, tintFxBase, tintFxDimRead } from '../framework/core/bake/tint-composite';
@@ -285,6 +285,8 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     [POWERUP_TILE_TEXTURES.randomRestore]: { path: 'powerup_restore_icon_random' },
     [POWERUP_TILE_TEXTURES.trayRestore]: { path: 'powerup_restore_icon_tray' },
     [ALL_POWERUP_TILE_TEXTURES.hourglass]: { path: 'ui_powerup_hourglass' },
+    // `[WXG-T-1482]` 首次 3★ 尊享版结算物理小熨斗（纯净去豆位图；未签发 .meta 时不绘，零程序化兜底）。
+    [IRON_SWEEPER_TEXTURE]: { path: 'vfx_iron_sweeper' },
 
     // `[WXG-T-602]` 关卡详情四件（投放件均 @2x：木牌 1162×2088 / 开始钮 652×308 / 星 116×120）。
     // 未导入 `textures` Bundle ⇒ 不登记 ⇒ 详情页逐元素回退（纸面板 / 通用主钮 / 文字星），零回归。

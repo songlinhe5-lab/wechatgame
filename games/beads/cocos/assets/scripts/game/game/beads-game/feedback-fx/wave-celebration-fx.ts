@@ -9,7 +9,20 @@
  */
 import type { ColorCueMode } from '../../state';
 import { CONFETTI_MS } from '../../../config/tuning/motion-hint';
-import { COLOR_WAVE_MS, COLOR_WAVE_SWEEP_MS, IRON_DING_MS, IRON_FINALE_MS, IRON_REDUCE_MOTION_MS, IRON_SKIP_UNLOCK_MS, IRON_STAGE2_END_MS, IRON_STAGE2_START_MS } from '../../../config/tuning/motion-wave';
+import {
+  COLOR_WAVE_MS,
+  COLOR_WAVE_SWEEP_MS,
+  IRON_COMPACT_DING_MS,
+  IRON_COMPACT_FINALE_MS,
+  IRON_COMPACT_STAGE2_END_MS,
+  IRON_COMPACT_STAGE2_START_MS,
+  IRON_DING_MS,
+  IRON_FINALE_MS,
+  IRON_REDUCE_MOTION_MS,
+  IRON_SKIP_UNLOCK_MS,
+  IRON_STAGE2_END_MS,
+  IRON_STAGE2_START_MS,
+} from '../../../config/tuning/motion-wave';
 
 
 /** `WaveCelebrationFx` 宿主接口（⛔ 反向 import `feedback-fx.js`，全部经回调触达）。 */
@@ -53,6 +66,8 @@ export class WaveCelebrationFx {
   private _ironDingFired = false;
   /** [WXG-T-1164] 融合定型位：段2 扫完 / 快进 / 到点置真，离开 `level-clear` 或换关清零。 */
   private _ironFused = false;
+  /** `[WXG-T-1482]` 结算分档：`true` = 首次 3★ 完整尊享版（3200ms + 熨斗 + 3 烟花）；`false` = 缩减版（1700ms）。 */
+  private _ironFinaleGrand = false;
   /** [T-244 十六批] 单色对齐波浪：`-1` = 未播放。时长/错峰按档分派（`_colorWaveTotalMs`）。 */
   private _colorWaveElapsedMs = -1;
   /** 本条波浪的主角色（`_colorWaveElapsedMs >= 0` 时有效，0 = 无）。 */
@@ -76,6 +91,11 @@ export class WaveCelebrationFx {
   /** [WXG-T-1164] 融合定型位（view 在 `waveProgress` 归零后仍按定型态绘制盘面）。 */
   get ironFused(): boolean {
     return this._ironFused;
+  }
+
+  /** `[WXG-T-1482]` 当前过关结算是否为完整尊享版（首次 3★）。 */
+  get ironFinaleGrand(): boolean {
+    return this._ironFinaleGrand;
   }
 
   /** 庆祝波浪是否在播或在等末珠触底（结算面板延迟门读它）。 */
@@ -160,14 +180,15 @@ export class WaveCelebrationFx {
   }
 
   /**
-   * 通关庆祝起播（[WXG-T-1164] = 3 段式烫熨演出，D1 亦起播、只是窗长退化）；
+   * 通关庆祝起播（[WXG-T-1164 / WXG-T-1482] 首次 3★ 走 `grand` 完整三阶段，其余走 `compact` 缩减版）；
    * 有末珠在飞时先挂起（触底点火门）。
    */
-  startWave(): void {
+  startWave(grand = true): void {
     this._wavePending = true;
     this._ironSteamFired = false;
     this._ironDingFired = false;
     this._ironFused = false;
+    this._ironFinaleGrand = grand;
     if (!this._host.hasFlyingFlights()) this._beginWave();
   }
 
@@ -176,6 +197,7 @@ export class WaveCelebrationFx {
     this._wavePending = false;
     this._waveElapsedMs = -1;
     this._ironFused = false;
+    this._ironFinaleGrand = false;
     this._ironSteamFired = false;
     this._ironDingFired = false;
   }
@@ -214,9 +236,10 @@ export class WaveCelebrationFx {
 
   // ───────────────────────────── 推进 ─────────────────────────────
 
-  /** 通道总长按 D1 分派：正常 `IRON_FINALE_MS`（1400）/ 退化 `IRON_REDUCE_MOTION_MS`（400）。 */
+  /** 通道总长按 D1 与分档分派：D1 400ms / 完整尊享 3200ms / 缩减 1700ms。 */
   _waveTotalMs(): number {
-    return this._host.reduceMotion ? IRON_REDUCE_MOTION_MS : IRON_FINALE_MS;
+    if (this._host.reduceMotion) return IRON_REDUCE_MOTION_MS;
+    return this._ironFinaleGrand ? IRON_FINALE_MS : IRON_COMPACT_FINALE_MS;
   }
 
   /**
@@ -233,15 +256,18 @@ export class WaveCelebrationFx {
       this._waveElapsedMs += Math.max(0, dt) * 1000;
       const d1 = this._host.reduceMotion === true;
       if (!d1) {
-        if (!this._ironSteamFired && this._waveElapsedMs >= IRON_STAGE2_START_MS) {
+        const s2Start = this._ironFinaleGrand ? IRON_STAGE2_START_MS : IRON_COMPACT_STAGE2_START_MS;
+        const s2End = this._ironFinaleGrand ? IRON_STAGE2_END_MS : IRON_COMPACT_STAGE2_END_MS;
+        const dingMs = this._ironFinaleGrand ? IRON_DING_MS : IRON_COMPACT_DING_MS;
+        if (!this._ironSteamFired && this._waveElapsedMs >= s2Start) {
           this._ironSteamFired = true;
           this._host.onIronSteam?.();
         }
-        if (!this._ironFused && this._waveElapsedMs >= IRON_STAGE2_END_MS) {
+        if (!this._ironFused && this._waveElapsedMs >= s2End) {
           this._ironFused = true;
           this._host.onIronPeel?.();
         }
-        if (!this._ironDingFired && this._waveElapsedMs >= IRON_DING_MS) {
+        if (!this._ironDingFired && this._waveElapsedMs >= dingMs) {
           this._ironDingFired = true;
           this._host.onIronDing?.();
         }

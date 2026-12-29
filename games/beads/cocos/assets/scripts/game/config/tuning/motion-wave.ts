@@ -171,6 +171,30 @@ export const IRON_STAGE4_END_MS = IRON_FINALE_MS;
 export const IRON_DING_MS = IRON_STAGE4_START_MS;
 /** 单格融合窗（180ms 从容去孔闭缝，让玩家肉眼看清逐排由有孔熔成光滑一体瓷面）。 */
 export const IRON_CELL_FUSE_MS = 180;
+/** 缩减版 `compact`（非首次 3★ / 复刷 / 非普通模式）通道总长：1700ms 轻快定型防审美疲劳。 */
+export const IRON_COMPACT_FINALE_MS = 1700;
+/** 缩减版拍 1 归位窗（0–200ms）。 */
+export const IRON_COMPACT_STAGE1_MS = 200;
+/** 缩减版拍 2 起点（200ms）。 */
+export const IRON_COMPACT_STAGE2_START_MS = IRON_COMPACT_STAGE1_MS;
+/** 缩减版拍 2 终点（820ms，620ms 快速热熔压平出布纹，无熨斗本体）。 */
+export const IRON_COMPACT_STAGE2_END_MS = 820;
+/** 缩减版拍 3 起点（820ms）。 */
+export const IRON_COMPACT_STAGE3_START_MS = IRON_COMPACT_STAGE2_END_MS;
+/** 缩减版拍 3 终点（1120ms，300ms 轻快瓷釉斜掠）。 */
+export const IRON_COMPACT_STAGE3_END_MS = 1120;
+/** 缩减版拍 4 起点 / 叮响与单组烟花点火帧（1120ms）。 */
+export const IRON_COMPACT_STAGE4_START_MS = IRON_COMPACT_STAGE3_END_MS;
+/** 缩减版拍 4 终点（1700ms）。 */
+export const IRON_COMPACT_STAGE4_END_MS = IRON_COMPACT_FINALE_MS;
+/** 缩减版 `onIronDing` 触发帧（1120ms）。 */
+export const IRON_COMPACT_DING_MS = IRON_COMPACT_STAGE4_START_MS;
+/** 缩减版单格融合窗（130ms）。 */
+export const IRON_COMPACT_CELL_FUSE_MS = 130;
+/** 缩减版拍 4 轻抬峰值（1.04×）。 */
+export const IRON_COMPACT_LIFT_PEAK_SCALE = 1.04;
+/** 完整尊享版（首次 3★）物理小熨斗位图键（纯净去豆版，零程序化兜底）。 */
+export const IRON_SWEEPER_TEXTURE = 'bitmap__vfx_iron_sweeper';
 /** 快进解锁点：500ms 起任意点击立即跳至定型展示态（不卡急着推关的老手，且防穿透面板钮）。 */
 export const IRON_SKIP_UNLOCK_MS = 500;
 /** D1（`reduceMotion`）退化窗：400ms 静态暖光晕 + 均匀去缝，随时可跳过。 */

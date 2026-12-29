@@ -1,0 +1,237 @@
+/**
+ * `[WXG-T-1482]` 过关结算三阶段分档（首次 3★ 完整尊享版 vs 其余缩减版）与纯净物理小熨斗位图单测。
+ *
+ * 覆盖：
+ *  1. 玩法真链分档：首通 3★ → grand(3200ms, tier=2)；1★/2★ → compact(1700ms, tier=1)；
+ *     2★ 升 3★（首次 3★）→ grand；已 3★ 复刷 → compact；
+ *  2. 视图纯净位图滑行：grand + bitmap ready → 拍 1 落斗 / 拍 2 对角压平 / 拍 3 抬斗淡出 / 拍 4 零遮挡；
+ *     bitmap 未签发 → 零位图零程序化兜底；compact / D1 → 零熨斗；
+ *  3. 纯函数双包络（3200ms vs 1700ms）与末格闭缝对齐；
+ *  4. GPU `vfx-pool-runner.ts` ≤ 320L 烟花分档（tier=1 居中单组 / tier=2 三组错峰）与位图注册。
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { RenderModelBuilder, type BlitCommand } from '@wxgame/framework';
+import {
+    FLIGHT_TRAY_TO_BOARD_MS,
+    IRON_COMPACT_FINALE_MS,
+    IRON_COMPACT_LIFT_PEAK_SCALE,
+    IRON_COMPACT_STAGE1_MS,
+    IRON_COMPACT_STAGE2_END_MS,
+    IRON_COMPACT_STAGE3_END_MS,
+    IRON_FINALE_MS,
+    IRON_LIFT_PEAK_SCALE,
+    IRON_STAGE1_MS,
+    IRON_STAGE2_END_MS,
+    IRON_STAGE3_END_MS,
+    IRON_STAGE4_START_MS,
+    IRON_SWEEPER_TEXTURE,
+} from '../src/config/tuning.js';
+import { VFX_EVENT_BUS_TOPIC, type VfxEmitEvent } from '../src/config/vfx-events.js';
+import { setMenuBitmapResolver } from '../src/view/bitmap-ready.js';
+import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
+import { ironCellFuseProgress, ironFinaleEnvelope, type IronFinaleState } from '../src/view/scene-vfx.js';
+import { buildBeadsFrame } from '../src/view/view-model.js';
+import type { BeadsSnapshot } from '../src/game/state.js';
+import { createBeadsHarness, simpleTestLevel, type Harness } from './helpers.js';
+
+function fillBoard(harness: Harness): void {
+    const grid = harness.game.grid;
+    for (let r = 0; r < grid.rows; r++) {
+        for (let c = 0; c < grid.cols; c++) {
+            if (!grid.isFillable(r, c)) continue;
+            const slot = harness.game.giveTrayBead(grid.requiredColor(r, c));
+            if (slot < 0) throw new Error(`tray full at (${r},${c})`);
+            harness.game.selectTraySlot(slot);
+            if (!harness.game.tapGridCell(r, c)) throw new Error(`place failed at (${r},${c})`);
+        }
+    }
+}
+
+function renderBlits(snap: BeadsSnapshot): BlitCommand[] {
+    const builder = new RenderModelBuilder(750, 1334);
+    builder.begin();
+    buildBeadsFrame(builder, snap, DEFAULT_PALETTE, DEMO_BEAD_INKS, undefined, true);
+    return builder.end().commands.filter((c): c is BlitCommand => c.kind === 'blit');
+}
+
+afterEach(() => {
+    setMenuBitmapResolver(null);
+});
+
+describe('WXG-T-1482 三阶段分档纯函数包络（grand 3200ms vs compact 1700ms）', () => {
+    const fresh = (): IronFinaleState => ({
+        active: false, stage: 0, elapsedMs: 0, sweepProgress: 0,
+        paperAlpha: 0, paperDropProgress: 0, peelProgress: 0, liftScale: 1, sparkleProgress: 0,
+    });
+
+    it('compact(1700ms) 四拍段界精确且拍 4 轻抬峰值为 1.04×', () => {
+        const s = fresh();
+        ironFinaleEnvelope(100 / IRON_COMPACT_FINALE_MS, false, s, false);
+        expect(s.stage).toBe(1);
+        ironFinaleEnvelope(500 / IRON_COMPACT_FINALE_MS, false, s, false);
+        expect(s.stage).toBe(2);
+        expect(s.sweepProgress).toBeGreaterThan(0);
+        ironFinaleEnvelope(950 / IRON_COMPACT_FINALE_MS, false, s, false);
+        expect(s.stage).toBe(3);
+        ironFinaleEnvelope((IRON_COMPACT_STAGE3_END_MS + (IRON_COMPACT_FINALE_MS - IRON_COMPACT_STAGE3_END_MS) * 0.5) / IRON_COMPACT_FINALE_MS, false, s, false);
+        expect(s.stage).toBe(4);
+        expect(s.liftScale).toBeCloseTo(IRON_COMPACT_LIFT_PEAK_SCALE, 5);
+    });
+
+    it('compact 与 grand 末格 (r-1,c-1) 均恰好在各自 Stage 2 终点达到 fuseP === 1', () => {
+        expect(ironCellFuseProgress(7, 7, 8, 8, IRON_COMPACT_STAGE2_END_MS, false, false)).toBe(1);
+        expect(ironCellFuseProgress(7, 7, 8, 8, IRON_COMPACT_STAGE2_END_MS - 60, false, false)).toBeLessThan(1);
+        expect(ironCellFuseProgress(7, 7, 8, 8, IRON_STAGE2_END_MS, false, true)).toBe(1);
+        const s = fresh();
+        ironFinaleEnvelope((IRON_STAGE4_START_MS + (IRON_FINALE_MS - IRON_STAGE4_START_MS) * 0.5) / IRON_FINALE_MS, false, s, true);
+        expect(s.liftScale).toBeCloseTo(IRON_LIFT_PEAK_SCALE, 5);
+    });
+});
+
+describe('WXG-T-1482 玩法真链分档判定：仅首次 3★ 走 grand，其余走 compact', () => {
+    it('首通 3★ → grand(3200ms, tier=2)；已 3★ 复刷 → compact(1700ms, tier=1)', () => {
+        const events: VfxEmitEvent[] = [];
+        const h = createBeadsHarness({
+            noAssemble: true,
+            levels: [simpleTestLevel()],
+            saveKey: 'wxgame.beads.test.wxg1482-first3-vs-repeat',
+        });
+        h.services.events.on(VFX_EVENT_BUS_TOPIC, (ev) => events.push({ ...(ev as VfxEmitEvent) }));
+
+        // 第 1 次快速通关 → 首次 3★ → grand
+        fillBoard(h);
+        expect(h.game.phase).toBe('level-clear');
+        expect(h.game.snapshot.clearStars).toBe(3);
+        expect(h.game.snapshot.ironFinaleGrand).toBe(true);
+        // 推进 1.9s（> compact 1700ms 但 < grand 3200ms）→ 面板仍未开
+        h.advance((FLIGHT_TRAY_TO_BOARD_MS + 1900) / 1000);
+        expect(h.game.clearPanel.visible).toBe(false);
+        // 再推 1.4s 过 3200ms → 面板开，阶段 4 发射 tier=2
+        h.advance(1.4);
+        expect(h.game.clearPanel.visible).toBe(true);
+        const grandStage4 = events.filter((e) => e.kind === 'iron-finale' && e.stage === 4);
+        expect(grandStage4.length).toBe(1);
+        expect(grandStage4[0]!.tier).toBe(2);
+
+        // 第 2 次重玩同关（prevStars 已为 3）→ 即使仍 3★ 也走 compact(1700ms, tier=1)
+        events.length = 0;
+        h.game.retryLevel();
+        fillBoard(h);
+        expect(h.game.snapshot.clearStars).toBe(3);
+        expect(h.game.snapshot.ironFinaleGrand).toBe(false);
+        // 推进 1.85s（> compact 1700ms）→ 面板直接开启，无需等到 3200ms
+        h.advance((FLIGHT_TRAY_TO_BOARD_MS + IRON_COMPACT_FINALE_MS + 150) / 1000);
+        expect(h.game.clearPanel.visible).toBe(true);
+        const compactStage4 = events.filter((e) => e.kind === 'iron-finale' && e.stage === 4);
+        expect(compactStage4.length).toBe(1);
+        expect(compactStage4[0]!.tier).toBe(1);
+    });
+
+    it('首通 2★ → compact(1700ms)；随后重玩冲到首次 3★ → 触发 grand(3200ms)', () => {
+        const lvl = simpleTestLevel({ time: 60 }); // 3★ <= 36s, 2★ <= 48s
+        const h = createBeadsHarness({
+            noAssemble: true,
+            levels: [lvl],
+            saveKey: 'wxgame.beads.test.wxg1482-2star-upgrade-3star',
+        });
+        // 拖到 40s 再归位 → 拿到 2★（prevStars=0 → stars=2）→ compact
+        h.advance(40);
+        fillBoard(h);
+        expect(h.game.snapshot.clearStars).toBe(2);
+        expect(h.game.snapshot.ironFinaleGrand).toBe(false);
+        h.advance((FLIGHT_TRAY_TO_BOARD_MS + IRON_COMPACT_FINALE_MS + 150) / 1000);
+        expect(h.game.clearPanel.visible).toBe(true);
+
+        // 重玩速通拿到 3★（prevStars=2 < 3 → stars=3）→ 触发 grand 完整加冕！
+        h.game.retryLevel();
+        fillBoard(h);
+        expect(h.game.snapshot.clearStars).toBe(3);
+        expect(h.game.snapshot.ironFinaleGrand).toBe(true);
+        h.advance((FLIGHT_TRAY_TO_BOARD_MS + 1900) / 1000);
+        expect(h.game.clearPanel.visible).toBe(false);
+        h.advance(1.4);
+        expect(h.game.clearPanel.visible).toBe(true);
+    });
+});
+
+describe('WXG-T-1482 物理小熨斗纯净位图滑行（零程序化兜底）', () => {
+    function makeSnap(): BeadsSnapshot {
+        const h = createBeadsHarness({
+            noAssemble: true,
+            levels: [simpleTestLevel()],
+            saveKey: 'wxgame.beads.test.wxg1482-view',
+        });
+        fillBoard(h);
+        h.advance((FLIGHT_TRAY_TO_BOARD_MS + 50) / 1000);
+        return h.game.snapshot;
+    }
+
+    it('grand + 位图就绪：拍 1 落斗 → 拍 2 左上至右下对角滑行 → 拍 3 抬斗淡出 → 拍 4 消失', () => {
+        setMenuBitmapResolver((id) => id === IRON_SWEEPER_TEXTURE);
+        const base = makeSnap();
+
+        const b1 = renderBlits({ ...base, ironFinaleGrand: true, waveProgress: (IRON_STAGE1_MS * 0.5) / IRON_FINALE_MS }).filter((c) => c.textureId === IRON_SWEEPER_TEXTURE);
+        expect(b1.length).toBe(1);
+        expect(b1[0]!.alpha).toBeGreaterThan(0);
+        expect(b1[0]!.alpha).toBeLessThan(1);
+
+        const b2Early = renderBlits({ ...base, ironFinaleGrand: true, waveProgress: (IRON_STAGE1_MS + 120) / IRON_FINALE_MS }).filter((c) => c.textureId === IRON_SWEEPER_TEXTURE);
+        const b2Late = renderBlits({ ...base, ironFinaleGrand: true, waveProgress: (IRON_STAGE2_END_MS - 120) / IRON_FINALE_MS }).filter((c) => c.textureId === IRON_SWEEPER_TEXTURE);
+        expect(b2Early.length).toBe(1);
+        expect(b2Late.length).toBe(1);
+        expect(b2Early[0]!.alpha).toBe(1);
+        expect(b2Late[0]!.x).toBeGreaterThan(b2Early[0]!.x);
+        expect(b2Late[0]!.y).toBeLessThan(b2Early[0]!.y); // Y-up：从左上滑向右下
+
+        const b3Mid = renderBlits({ ...base, ironFinaleGrand: true, waveProgress: (IRON_STAGE2_END_MS + 150) / IRON_FINALE_MS }).filter((c) => c.textureId === IRON_SWEEPER_TEXTURE);
+        expect(b3Mid.length).toBe(1);
+        expect(b3Mid[0]!.alpha).toBeLessThan(1);
+
+        const b3Done = renderBlits({ ...base, ironFinaleGrand: true, waveProgress: (IRON_STAGE3_END_MS - 30) / IRON_FINALE_MS }).filter((c) => c.textureId === IRON_SWEEPER_TEXTURE);
+        expect(b3Done.length).toBe(0);
+
+        const b4 = renderBlits({ ...base, ironFinaleGrand: true, waveProgress: (IRON_STAGE4_START_MS + 200) / IRON_FINALE_MS }).filter((c) => c.textureId === IRON_SWEEPER_TEXTURE);
+        expect(b4.length).toBe(0);
+    });
+
+    it('位图未就绪 / compact / reduceMotion 均严禁绘制熨斗位图或程序化兜底', () => {
+        const base = makeSnap();
+        // 1. 位图未就绪（零兜底）
+        setMenuBitmapResolver(() => false);
+        const noTex = renderBlits({ ...base, ironFinaleGrand: true, waveProgress: 700 / IRON_FINALE_MS }).filter((c) => c.textureId === IRON_SWEEPER_TEXTURE);
+        expect(noTex.length).toBe(0);
+
+        // 2. 位图就绪但 compact 档 → 零熨斗
+        setMenuBitmapResolver((id) => id === IRON_SWEEPER_TEXTURE);
+        const compact = renderBlits({ ...base, ironFinaleGrand: false, waveProgress: (IRON_COMPACT_STAGE1_MS + 200) / IRON_COMPACT_FINALE_MS }).filter((c) => c.textureId === IRON_SWEEPER_TEXTURE);
+        expect(compact.length).toBe(0);
+
+        // 3. 位图就绪但 reduceMotion → 零熨斗
+        const rm = renderBlits({ ...base, ironFinaleGrand: true, reduceMotion: true, waveProgress: 0.5 }).filter((c) => c.textureId === IRON_SWEEPER_TEXTURE);
+        expect(rm.length).toBe(0);
+    });
+});
+
+describe('WXG-T-1482 Cocos 位图注册、资产与烟花分档静态契约', () => {
+    const repoRoot = path.resolve(import.meta.dirname, '../../..');
+
+    it('纯净小熨斗位图已落盘且体量紧凑（< 20KB），beads-blit-carrier 已注册', () => {
+        const pngPath = path.join(repoRoot, 'games/beads/cocos/assets/textures/vfx_iron_sweeper.png');
+        expect(fs.existsSync(pngPath)).toBe(true);
+        const stat = fs.statSync(pngPath);
+        expect(stat.size).toBeGreaterThan(2000);
+        expect(stat.size).toBeLessThan(20000);
+
+        const carrier = fs.readFileSync(path.join(repoRoot, 'games/beads/cocos/assets/scripts/host/beads-blit-carrier.ts'), 'utf8');
+        expect(carrier).toContain("[IRON_SWEEPER_TEXTURE]: { path: 'vfx_iron_sweeper' }");
+    });
+
+    it('vfx-pool-runner.ts 严格 ≤ 320L 且按 ev.tier === 1 分派居中单组 vs 3 组烟花', () => {
+        const runner = fs.readFileSync(path.join(repoRoot, 'games/beads/cocos/assets/scripts/vfx/vfx-pool-runner.ts'), 'utf8');
+        expect(runner.split('\n').length).toBeLessThanOrEqual(320);
+        expect(runner).toContain('ev.tier === 1 ? 2 : 0');
+        expect(runner).toContain('ev.tier === 1 ? 0 : rawD');
+    });
+});

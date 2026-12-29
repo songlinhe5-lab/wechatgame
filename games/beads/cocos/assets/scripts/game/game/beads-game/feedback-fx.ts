@@ -134,7 +134,8 @@ export class FeedbackFx {
       },
       onIronDing: () => {
         self._host.onIronDing?.();
-        self._emitGameplayVfx({ kind: 'iron-finale', stage: 4, durationMs: 1150 });
+        const g = self._waveFx.ironFinaleGrand;
+        self._emitGameplayVfx({ kind: 'iron-finale', stage: 4, tier: g ? 2 : 1, durationMs: g ? 1150 : 580 });
       },
       colorCueClimax: (colorIdx) => {
         self._host.colorCueClimax?.(colorIdx);
@@ -273,7 +274,7 @@ export class FeedbackFx {
   clearComboPresentations(): void { this._comboImpact.clearComboPresentations(); }
 
   /** 通关庆祝起播（[WXG-T-1164] 3 段式烫熨演出，D1 亦起播、只是窗长退化）。 */
-  startWave(): void { this._waveFx.startWave(); }
+  startWave(grand = true): void { this._waveFx.startWave(grand); }
 
   /** 离开结算相位即弃波浪（否则残留延迟门可能在别的相位掀开面板）。 */
   cancelWave(): void { this._waveFx.cancelWave(); }
@@ -522,6 +523,7 @@ export class FeedbackFx {
     const waveElapsedMs = this._waveFx.waveElapsedMs;
     s.waveProgress = waveElapsedMs < 0 ? 0 : Math.min(1, waveElapsedMs / this._waveFx._waveTotalMs());
     s.ironFused = this._waveFx.ironFused;
+    s.ironFinaleGrand = this._waveFx.ironFinaleGrand;
     // `[WXG-T-1290]` 三道具演出（包 C）写面：种类 + 0–1 进度 + 锚点。
     const pl = this._powerupLocate; const pv = this.powerupVfx;
     s.powerupFxKind = pl.powerupFxKind;

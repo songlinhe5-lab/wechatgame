@@ -11,30 +11,12 @@
  */
 
 import {
-    CONFETTI_FALL_FACTOR,
-    CONFETTI_FADE_START,
-    CONFETTI_GOLDEN_ANGLE,
-    CONFETTI_GOLDEN_RATIO,
-    CONFETTI_H,
-    CONFETTI_MAIN_COUNT,
-    CONFETTI_SPAWN_STEP_Y,
-    CONFETTI_SPIN_TURNS,
-    CONFETTI_SWAY_CYCLES,
-    CONFETTI_SWAY_PX,
-    CONFETTI_W,
-    DENIED_PRESS_MS,
-    DENIED_PRESS_SCALE_TROUGH,
-    DENIED_PRESS_TROUGH_MS,
-    FINALE_CANNON_GRAVITY_PX,
-    FINALE_CANNON_RANGE_PX,
-    FINALE_CANNON_SPREAD_RAD,
-    FINALE_CONFETTI_CANNONS,
-    FINALE_CONFETTI_PER_SIDE,
-    FINALE_FIREWORK_ROCKETS,
-    FINALE_FIREWORK_SPARKS,
-    FINALE_FIREWORK_TRAIL,
-    FINALE_POOL_MAX,
-    FINALE_ROCKET_DELAYS,
+    CONFETTI_FALL_FACTOR, CONFETTI_FADE_START, CONFETTI_GOLDEN_ANGLE, CONFETTI_GOLDEN_RATIO,
+    CONFETTI_H, CONFETTI_MAIN_COUNT, CONFETTI_SPAWN_STEP_Y, CONFETTI_SPIN_TURNS, CONFETTI_SWAY_CYCLES,
+    CONFETTI_SWAY_PX, CONFETTI_W, DENIED_PRESS_MS, DENIED_PRESS_SCALE_TROUGH, DENIED_PRESS_TROUGH_MS,
+    FINALE_CANNON_GRAVITY_PX, FINALE_CANNON_RANGE_PX, FINALE_CANNON_SPREAD_RAD, FINALE_CONFETTI_CANNONS,
+    FINALE_CONFETTI_PER_SIDE, FINALE_FIREWORK_ROCKETS, FINALE_FIREWORK_SPARKS, FINALE_FIREWORK_TRAIL,
+    FINALE_POOL_MAX, FINALE_ROCKET_DELAYS,
 } from '../../config/tuning/motion-hint.js';
 import type { RenderModelBuilder } from '@wxgame/framework';
 import { DESIGN_H, DESIGN_W } from '../../config/tuning/layout.js';
@@ -43,18 +25,12 @@ import { DEFAULT_VFX_THEME, type VfxTheme } from '../../config/vfx-themes.js';
 import type { BeadsSnapshot } from '../../game/state.js';
 import { withAlpha } from '../palette.js';
 import {
-    IRON_CELL_FUSE_MS,
-    IRON_FINALE_MS,
-    IRON_LIFT_PEAK_SCALE,
-    IRON_PAPER_BASE_ALPHA,
-    IRON_REDUCE_MOTION_MS,
-    IRON_STAGE1_MS,
-    IRON_STAGE2_END_MS,
-    IRON_STAGE2_START_MS,
-    IRON_STAGE3_END_MS,
-    IRON_STAGE3_START_MS,
-    IRON_STAGE4_END_MS,
-    IRON_STAGE4_START_MS,
+    IRON_CELL_FUSE_MS, IRON_COMPACT_CELL_FUSE_MS, IRON_COMPACT_FINALE_MS, IRON_COMPACT_LIFT_PEAK_SCALE,
+    IRON_COMPACT_STAGE1_MS, IRON_COMPACT_STAGE2_END_MS, IRON_COMPACT_STAGE2_START_MS, IRON_COMPACT_STAGE3_END_MS,
+    IRON_COMPACT_STAGE3_START_MS, IRON_COMPACT_STAGE4_END_MS, IRON_COMPACT_STAGE4_START_MS,
+    IRON_FINALE_MS, IRON_LIFT_PEAK_SCALE, IRON_PAPER_BASE_ALPHA, IRON_REDUCE_MOTION_MS,
+    IRON_STAGE1_MS, IRON_STAGE2_END_MS, IRON_STAGE2_START_MS, IRON_STAGE3_END_MS, IRON_STAGE3_START_MS,
+    IRON_STAGE4_END_MS, IRON_STAGE4_START_MS,
 } from '../../config/tuning/motion-wave.js';
 
 /** ease-in（§1.6.2/§1.6.4 的「落下 / 被吸走」侧）：`p²`。 */
@@ -115,6 +91,7 @@ export function ironFinaleEnvelope(
     progress: number,
     reduceMotion: boolean,
     out: IronFinaleState,
+    grand = true,
 ): void {
     if (progress <= 0) {
         out.active = false;
@@ -141,10 +118,19 @@ export function ironFinaleEnvelope(
         out.sparkleProgress = 0;
         return;
     }
-    const t = p * IRON_FINALE_MS;
+    const totalMs = grand ? IRON_FINALE_MS : IRON_COMPACT_FINALE_MS;
+    const s1End = grand ? IRON_STAGE1_MS : IRON_COMPACT_STAGE1_MS;
+    const s2Start = grand ? IRON_STAGE2_START_MS : IRON_COMPACT_STAGE2_START_MS;
+    const s2End = grand ? IRON_STAGE2_END_MS : IRON_COMPACT_STAGE2_END_MS;
+    const s3Start = grand ? IRON_STAGE3_START_MS : IRON_COMPACT_STAGE3_START_MS;
+    const s3End = grand ? IRON_STAGE3_END_MS : IRON_COMPACT_STAGE3_END_MS;
+    const s4Start = grand ? IRON_STAGE4_START_MS : IRON_COMPACT_STAGE4_START_MS;
+    const s4End = grand ? IRON_STAGE4_END_MS : IRON_COMPACT_STAGE4_END_MS;
+    const liftPeak = grand ? IRON_LIFT_PEAK_SCALE : IRON_COMPACT_LIFT_PEAK_SCALE;
+    const t = p * totalMs;
     out.elapsedMs = t;
-    if (t < IRON_STAGE1_MS) {
-        const half = IRON_STAGE1_MS * 0.5;
+    if (t < s1End) {
+        const half = s1End * 0.5;
         out.stage = 1;
         out.sweepProgress = 0;
         out.paperDropProgress = clamp01((t - half) / half);
@@ -152,8 +138,8 @@ export function ironFinaleEnvelope(
         out.peelProgress = 0;
         out.liftScale = 1;
         out.sparkleProgress = 0;
-    } else if (t < IRON_STAGE2_END_MS) {
-        const u2 = (t - IRON_STAGE2_START_MS) / (IRON_STAGE2_END_MS - IRON_STAGE2_START_MS);
+    } else if (t < s2End) {
+        const u2 = (t - s2Start) / (s2End - s2Start);
         out.stage = 2;
         out.sweepProgress = easeInOutSine(u2);
         out.paperDropProgress = 1;
@@ -161,8 +147,8 @@ export function ironFinaleEnvelope(
         out.peelProgress = 0;
         out.liftScale = 1;
         out.sparkleProgress = 0;
-    } else if (t < IRON_STAGE3_END_MS) {
-        const p3 = clamp01((t - IRON_STAGE3_START_MS) / (IRON_STAGE3_END_MS - IRON_STAGE3_START_MS));
+    } else if (t < s3End) {
+        const p3 = clamp01((t - s3Start) / (s3End - s3Start));
         out.stage = 3;
         out.sweepProgress = 1;
         out.paperDropProgress = 1;
@@ -171,13 +157,13 @@ export function ironFinaleEnvelope(
         out.liftScale = 1;
         out.sparkleProgress = 0;
     } else {
-        const p4 = clamp01((t - IRON_STAGE4_START_MS) / (IRON_STAGE4_END_MS - IRON_STAGE4_START_MS));
+        const p4 = clamp01((t - s4Start) / (s4End - s4Start));
         out.stage = 4;
         out.sweepProgress = 1;
         out.paperDropProgress = 1;
         out.peelProgress = 1;
         out.paperAlpha = 0;
-        out.liftScale = 1 + (IRON_LIFT_PEAK_SCALE - 1) * Math.sin(Math.PI * p4);
+        out.liftScale = 1 + (liftPeak - 1) * Math.sin(Math.PI * p4);
         out.sparkleProgress = p4;
     }
 }
@@ -197,12 +183,16 @@ export function ironCellFuseProgress(
     cols: number,
     elapsedMs: number,
     reduceMotion: boolean,
+    grand = true,
 ): number {
     if (reduceMotion) return clamp01(elapsedMs / IRON_REDUCE_MOTION_MS);
+    const s2Start = grand ? IRON_STAGE2_START_MS : IRON_COMPACT_STAGE2_START_MS;
+    const s2End = grand ? IRON_STAGE2_END_MS : IRON_COMPACT_STAGE2_END_MS;
+    const cellFuseMs = grand ? IRON_CELL_FUSE_MS : IRON_COMPACT_CELL_FUSE_MS;
     const d = (row + col) / Math.max(1, rows + cols - 2);
-    const travelSpan = IRON_STAGE2_END_MS - IRON_STAGE2_START_MS - IRON_CELL_FUSE_MS;
-    const tArrive = IRON_STAGE2_START_MS + d * travelSpan;
-    return clamp01((elapsedMs - tArrive) / IRON_CELL_FUSE_MS);
+    const travelSpan = s2End - s2Start - cellFuseMs;
+    const tArrive = s2Start + d * travelSpan;
+    return clamp01((elapsedMs - tArrive) / cellFuseMs);
 }
 
 // G7 `vfx_denied_press`（§1.6.7）：分段逐帧公式的正本在规格卡，**零位移/零 α/零描边/零色变**

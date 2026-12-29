@@ -4,7 +4,7 @@
  * 退让 2D 冲击环与烫熨热汽/星屑（交由 GPU 导演渲染），Canvas2D/T0 保留轻量兜底。
  */
 import type { RenderModelBuilder } from '../../../../framework/index';
-import { IRON_PAPER_BASE_ALPHA, IRON_PAPER_EDGE_ALPHA, IRON_PEEL_DRIFT_PX, IRON_SHEEN_ALPHA, IRON_SPARKLE_COUNT, IRON_STEAM_COUNT, IRON_STEAM_CYCLES, IRON_STEAM_RISE_PX, IRON_STEAM_R_PX } from '../../../config/tuning/motion-wave';
+import { IRON_PAPER_BASE_ALPHA, IRON_PAPER_EDGE_ALPHA, IRON_PEEL_DRIFT_PX, IRON_SHEEN_ALPHA, IRON_SPARKLE_COUNT, IRON_STAGE1_MS, IRON_STAGE2_END_MS, IRON_STAGE2_START_MS, IRON_STEAM_COUNT, IRON_STEAM_CYCLES, IRON_STEAM_RISE_PX, IRON_STEAM_R_PX, IRON_SWEEPER_TEXTURE } from '../../../config/tuning/motion-wave';
 import { SWEEP_WIDTHS } from '../../../config/tuning/motion-solver';
 import { CONFETTI_GOLDEN_ANGLE, CONFETTI_W } from '../../../config/tuning/motion-hint';
 import { IMPACT_SPARK_BIG_COUNT, IMPACT_SPARK_MED_COUNT } from '../../../config/tuning/motion-flight';
@@ -12,6 +12,7 @@ import { WOOD_CONTROL_INK } from '../../../config/wood-palette';
 import { type VfxTheme } from '../../../config/vfx-themes';
 import type { BeadsSnapshot } from '../../../game/state';
 import { drawDebugCellOutline } from '../../bead-render';
+import { menuBitmapReady } from '../../bitmap-ready';
 import { VFX_WARM_WHITE, endpointOf, withAlpha, type BeadInks, type BeadsPalette } from '../../palette';
 import { impactRingEnvelope, type ImpactRingState } from '../../scene-vfx';
 import { starPointsInto } from '../../shape-utils';
@@ -21,6 +22,8 @@ import type { GridFrameCtx } from './base-helpers';
 const ironStarPts: number[] = new Array(16).fill(0);
 // `[WXG-T-1285 · spec §3.5]` J1-1 冲击环包络 scratch（模块级复用，⛔ 不进 drawGrid 每帧新建）。
 const impactRingScratch: ImpactRingState = { radiusRatio: 0, alpha: 0 };
+// `[WXG-T-1482]` 尊享版物理小熨斗位图 alpha 复用槽（热路径零分配）。
+const ironSweeperOpts: { alpha: number } = { alpha: 1 };
 
 /** 格循环后收尾叠层：M4 四拍烫熨 → DEBUG 轮廓 → 冲击特效（GPU 激活时退让 2D 粒子/环）。 */
 export function drawGridOverlaysFinale(
@@ -127,6 +130,54 @@ export function drawGridOverlaysFinale(
             if (n3 > 2) {
                 builder.polygon(ironBandOut, { fill: withAlpha(palette.woodSheen, sheenA) }, n3 * 2);
             }
+        }
+    }
+    // `[WXG-T-1482]` 阶段 1 物理小熨斗（仅首次 3★ 完整尊享版 + 纯位图，零程序化兜底）：
+    // 拍 1 左上轻柔落斗 → 拍 2 沿对角熔融波前柔滑压过（微摆手腕感）→ 拍 3 前半段右上轻抬淡出离场。
+    if (
+        snap.ironFinaleGrand === true &&
+        !snap.reduceMotion &&
+        ironState.active &&
+        ironState.stage >= 1 &&
+        ironState.stage <= 3 &&
+        menuBitmapReady(IRON_SWEEPER_TEXTURE)
+    ) {
+        const baseSize = Math.max(116, Math.min(176, Math.round(Math.min(boardW, boardH) * 0.34)));
+        let soleX = boardX0 + boardW * 0.06;
+        let soleY = boardY0 + boardH * 0.94;
+        let ironScale = 1;
+        let ironAlpha = 1;
+        if (ironState.stage === 1) {
+            const e1 = Math.max(0, Math.min(1, ironState.elapsedMs / IRON_STAGE1_MS));
+            const ease1 = 1 - (1 - e1) * (1 - e1);
+            soleX -= 36 * (1 - ease1);
+            soleY += 48 * (1 - ease1);
+            ironScale = 1.10 - 0.10 * ease1;
+            ironAlpha = Math.min(1, e1 * 1.45);
+        } else if (ironState.stage === 2) {
+            const u2 = Math.max(0, Math.min(1, (ironState.elapsedMs - IRON_STAGE2_START_MS) / (IRON_STAGE2_END_MS - IRON_STAGE2_START_MS)));
+            const sway = Math.sin(Math.PI * 3 * u2) * Math.sin(Math.PI * u2) * Math.min(boardW, boardH) * 0.13;
+            soleX = boardX0 + boardW * (0.06 + 0.88 * u2) + sway * 0.707;
+            soleY = boardY0 + boardH * (0.94 - 0.88 * u2) + sway * 0.707;
+        } else {
+            const u3 = Math.max(0, Math.min(1, ironState.peelProgress / 0.55));
+            const e3 = u3 * u3;
+            soleX = boardX0 + boardW * 0.94 + 44 * e3;
+            soleY = boardY0 + boardH * 0.06 + 64 * e3;
+            ironScale = 1 + 0.10 * e3;
+            ironAlpha = 1 - u3;
+        }
+        if (ironAlpha > 0.01) {
+            const drawSz = baseSize * ironScale;
+            ironSweeperOpts.alpha = ironAlpha;
+            builder.blit(
+                IRON_SWEEPER_TEXTURE,
+                soleX - drawSz * 0.48,
+                soleY - drawSz * 0.24,
+                drawSz,
+                drawSz,
+                ironSweeperOpts,
+            );
         }
     }
     // 拍 4：8 枚错峰四角星屑（Canvas2D/T0 兜底；GPU 激活时由 iron-finale 接管；D1 不画）

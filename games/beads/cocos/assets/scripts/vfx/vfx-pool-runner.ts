@@ -152,9 +152,9 @@ export class VfxPoolRunner {
     }
     if (ev.kind === 'iron-finale') {
       const stg = ev.stage; if (stg === 1 || stg === 2 || stg === 3 || reduceMotion) return false;
-      let ok = false;
-      for (let k = 0; k < IRON_FW_SHELLS.length; k++) {
-        const [axR, ayR, lxR, lyR, d] = IRON_FW_SHELLS[k]!, cA = k === 1 ? pal.secondaryHex : pal.primaryHex, ax = designW * (axR - 0.5), ay = designH * (0.5 - ayR);
+      const s0 = ev.tier === 1 ? 2 : 0; let ok = false;
+      for (let k = s0; k < IRON_FW_SHELLS.length; k++) {
+        const [axR, ayR, lxR, lyR, rawD] = IRON_FW_SHELLS[k]!, d = ev.tier === 1 ? 0 : rawD, cA = k === 1 ? pal.secondaryHex : pal.primaryHex, ax = designW * (axR - 0.5), ay = designH * (0.5 - ayR);
         ok = this.spawnRibbonArc(designW * lxR, designH * lyR, designW * axR, designH * ayR, 22, 185, cA, 6, 6, d, designW, designH, loader, 1, 0.90, 0.55, 0.45, true) || ok;
         ok = q('iron-finale', ax, ay, ax, ay, 0.35, 1.15, 120, 1, 'particle', false, pal.flashHex, 60, 60, d + 175, 0, 'softGlow', 0, 0, 0, 0, 'outExpo', false, 0.82) || ok;
       }
@@ -173,8 +173,8 @@ export class VfxPoolRunner {
     if (ev.kind === 'iron-finale' && ev.stage === 2) return false;
     if (ev.kind === 'iron-finale' && (ev.stage === 4 || ev.stage === 0)) {
       if (this._lastReduceMotion || emitScale <= 0) return false;
-      const pal = resolveVfxThemePalette(loader.ensureAssets().manifest); let ok = false;
-      for (let k = 0; k < IRON_FW_SHELLS.length; k++) { const [axR, ayR, , , d] = IRON_FW_SHELLS[k]!, cOut = k === 1 ? pal.secondaryHex : pal.primaryHex, cEnd = k === 2 ? pal.rimWarmHex : pal.accentHex; ok = this._spawnFireworkPs(designW * axR, designH * ayR, cOut, cEnd, Math.max(16, Math.round(36 * emitScale)), 215, -185, -145, 11, 1.5, 0.68, d + 178, designW, designH, loader) || ok; ok = this._spawnFireworkPs(designW * axR, designH * ayR, pal.flashHex, cOut, Math.max(10, Math.round(18 * emitScale)), 98, -95, -85, 7, 1, 0.54, d + 185, designW, designH, loader) || ok; }
+      const pal = resolveVfxThemePalette(loader.ensureAssets().manifest), s0 = ev.tier === 1 ? 2 : 0; let ok = false;
+      for (let k = s0; k < IRON_FW_SHELLS.length; k++) { const [axR, ayR, , , rawD] = IRON_FW_SHELLS[k]!, d = ev.tier === 1 ? 0 : rawD, cOut = k === 1 ? pal.secondaryHex : pal.primaryHex, cEnd = k === 2 ? pal.rimWarmHex : pal.accentHex; ok = this._spawnFireworkPs(designW * axR, designH * ayR, cOut, cEnd, Math.max(16, Math.round(36 * emitScale)), 215, -185, -145, 11, 1.5, 0.68, d + 178, designW, designH, loader) || ok; ok = this._spawnFireworkPs(designW * axR, designH * ayR, pal.flashHex, cOut, Math.max(10, Math.round(18 * emitScale)), 98, -95, -85, 7, 1, 0.54, d + 185, designW, designH, loader) || ok; }
       return ok;
     }
     if (ev.kind === 'flight-start') { if (this._lastReduceMotion) return false; const batch = resolveFlightBatchPlan(ev.flightOrder, Math.max(1, ev.beadCount), Math.hypot(ev.toX - ev.x, ev.toY - ev.y), ev.stage === 2); if (!batch.emitTrailParticles) return false; const pal = resolveVfxThemePalette(loader.ensureAssets().manifest), mp = resolveFlightMaterialProfile(this._beadStyle); return this.spawnParticlePreset('flight-trail', ev.x, ev.y, blendFlightColorHex(ev.colorHex, pal.accentHex, mp.beadWeight), emitScale, designW, designH, shortBurst, loader, ev.toX, ev.toY, flightArcLiftPx(ev.toX - ev.x, ev.toY - ev.y), ev.durationMs > 0 ? ev.durationMs : 155, Math.max(0, ev.delayMs)); }

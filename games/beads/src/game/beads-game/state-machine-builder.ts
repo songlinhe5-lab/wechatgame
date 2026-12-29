@@ -337,7 +337,8 @@ export function buildBeadsStateMachine(game: StateMachineBuilderHost): StateMach
         // 进相当帧清选区/锚 ⇒ Focus Dim 与状态环即刻消隐（段1 判据，ux-spec §5）。
         game._tray.deselectAll();
         game._boardSelected = null;
-        game._fx.startWave();
+        // `[WXG-T-1482]` 结算分档：仅普通关首次达成 3★ 播完整三阶段（熨斗 + 3 组烟花）；其余走缩减版。
+        game._fx.startWave(game._mode === 'normal' && stars === 3 && prevStars < 3);
         game._clearPanelPending = true;
       },
       onUpdate: (game, dt) => {
