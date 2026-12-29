@@ -11,15 +11,16 @@ import {
   CAMERA_ZOOM_MAX,
   DESIGN_H,
   DESIGN_W,
-  TRAY_BAND,
   TRAY_PANEL_WIDTH,
   gridLayoutFor,
   hudProgressBarBottomY,
   setLiveDesignHeight,
   setLiveSafeTop,
 } from '../src/config/tuning.js';
+import { setLiveTrayTop } from '../src/config/tuning/layout.js';
+import { trayTopY } from '../src/config/tuning/board-tray.js';
 import { BeadGrid } from '../src/entities/grid.js';
-import { computeFitZoom, fitCamera } from '../src/systems/board-camera.js';
+import { BOARD_FIT_OUTLINE_PAD, computeFitZoom, fitCamera, resetFitTrayTop } from '../src/systems/board-camera.js';
 import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
 import { buildBeadsView } from '../src/view/view-model.js';
 import { createBeadsHarness, simpleTestLevel } from './helpers.js';
@@ -57,48 +58,58 @@ function makeRoseLikeGrid(): BeadGrid {
 afterEach(() => {
   setLiveDesignHeight(DESIGN_H);
   setLiveSafeTop(0);
+  resetFitTrayTop();
 });
 
 describe('WXG-T-1475 S1 · 全景双向压缩对齐（四边 ≥ 1 豆宽间隙）', () => {
-  it('fits tall rose pattern with >= 1 bead pitch margin on all 4 sides at 1334 and 1696 (safeTop=70)', () => {
+  it('fits tall rose pattern with >= 1 bead pitch visual margin on all 4 sides at 1334, 1692 (2-row tray=402) and 1696 (4-row tray=450)', () => {
     const grid = makeRoseLikeGrid();
     expect(grid.contentColSpan()).toBe(17);
     expect(grid.contentRowSpan()).toBe(27);
+    expect(trayTopY(2)).toBe(402);
+    expect(trayTopY(4)).toBe(450);
 
     for (const cfg of [
-      { h: 1334, safeTop: 0 },
-      { h: 1696, safeTop: 70 },
+      { h: 1334, safeTop: 0, trayRows: 2 },
+      { h: 1692, safeTop: 84, trayRows: 2 },
+      { h: 1696, safeTop: 70, trayRows: 2 },
+      { h: 1696, safeTop: 70, trayRows: 4 },
     ]) {
       setLiveDesignHeight(cfg.h);
       setLiveSafeTop(cfg.safeTop);
+      setLiveTrayTop(cfg.trayRows === 2 ? 0 : trayTopY(cfg.trayRows));
       const cam = { zoom: 1, offsetX: 0, offsetY: 0 };
       fitCamera(cam, grid.cols, grid.rows, grid.contentColSpan(), grid.contentRowSpan(), grid);
       const lay = gridLayoutFor(grid.cols, grid.rows, cam);
+      const rim = BOARD_FIT_OUTLINE_PAD * cam.zoom;
 
-      const inkLeft = lay.left + grid.contentMinCol * lay.pitch;
-      const inkRight = lay.left + grid.contentMaxCol * lay.pitch + lay.cell;
-      const inkTop = lay.top - grid.contentMinRow * lay.pitch;
-      const inkBottom = lay.top - grid.contentMaxRow * lay.pitch - lay.cell;
+      const inkLeft = lay.left + grid.contentMinCol * lay.pitch - rim;
+      const inkRight = lay.left + grid.contentMaxCol * lay.pitch + lay.cell + rim;
+      const inkTop = lay.top - grid.contentMinRow * lay.pitch + rim;
+      const inkBottom = lay.top - grid.contentMaxRow * lay.pitch - lay.cell - rim;
 
       const barBottom = hudProgressBarBottomY(cfg.safeTop, cfg.h);
+      const trayTop = trayTopY(cfg.trayRows);
       const leftGap = inkLeft;
       const rightGap = DESIGN_W - inkRight;
       const topGap = barBottom - inkTop;
-      const bottomGap = inkBottom - TRAY_BAND.yMax;
+      const bottomGap = inkBottom - trayTop;
 
-      expect(leftGap).toBeGreaterThanOrEqual(lay.pitch - 0.5);
-      expect(rightGap).toBeGreaterThanOrEqual(lay.pitch - 0.5);
-      expect(topGap).toBeGreaterThanOrEqual(lay.pitch - 0.5);
-      expect(bottomGap).toBeGreaterThanOrEqual(lay.pitch - 0.5);
+      expect(leftGap).toBeGreaterThanOrEqual(lay.pitch - 0.6);
+      expect(rightGap).toBeGreaterThanOrEqual(lay.pitch - 0.6);
+      expect(topGap).toBeGreaterThanOrEqual(lay.pitch - 0.6);
+      expect(bottomGap).toBeGreaterThanOrEqual(lay.pitch - 0.6);
 
-      const inkW = inkRight - inkLeft;
+      const inkW = inkRight - inkLeft - 2 * rim;
       const tightX = Math.abs(leftGap - lay.pitch) <= 2 || Math.abs(inkW - TRAY_PANEL_WIDTH) <= 2;
       const tightY = Math.abs(topGap - lay.pitch) <= 2 || Math.abs(bottomGap - lay.pitch) <= 2;
       expect(tightX || tightY).toBe(true);
 
-      if (cfg.h === 1696) {
-        const expectedMidY = (TRAY_BAND.yMax + barBottom) / 2;
+      if (cfg.h > DESIGN_H) {
+        const expectedMidY = (trayTop + barBottom) / 2;
         expect((inkTop + inkBottom) / 2).toBeCloseTo(expectedMidY, 0);
+        // 上下视觉留白严格对称（误差 ≤ 1.5px）
+        expect(Math.abs(topGap - bottomGap)).toBeLessThanOrEqual(1.5);
       } else {
         expect(cam.offsetX).toBe(0);
         expect(cam.offsetY).toBe(0);
@@ -128,7 +139,7 @@ describe('WXG-T-1475 S2 · P2-1 顶部「过关！」瘦身浮标不碰修长花
     const cam = { zoom: 1, offsetX: 0, offsetY: 0 };
     fitCamera(cam, grid.cols, grid.rows, grid.contentColSpan(), grid.contentRowSpan(), grid);
     const lay = gridLayoutFor(grid.cols, grid.rows, cam);
-    const roseInkTop = lay.top - grid.contentMinRow * lay.pitch;
+    const roseVisualTop = lay.top - grid.contentMinRow * lay.pitch + BOARD_FIT_OUTLINE_PAD * cam.zoom;
 
     const h = createBeadsHarness({
       noAssemble: true,
@@ -157,8 +168,8 @@ describe('WXG-T-1475 S2 · P2-1 顶部「过关！」瘦身浮标不碰修长花
     expect(pill).toBeTruthy();
     const expectedY = hudProgressBarBottomY(70, 1696) - 18;
     expect(pill!.y + pill!.h / 2).toBeCloseTo(expectedY, 2);
-    // 胶囊底缘 1477 > 27 行玫瑰顶缘 1475.16，严格零重叠
-    expect(pill!.y).toBeGreaterThan(roseInkTop);
+    // 胶囊底缘 1477 > 27 行玫瑰视觉外描边顶缘，严格零重叠
+    expect(pill!.y).toBeGreaterThan(roseVisualTop);
     const label = cmds.find((c): c is TextCommand => c.kind === 'text' && c.text === '过关！');
     expect(label).toBeTruthy();
     expect(label!.y).toBeCloseTo(expectedY, 2);

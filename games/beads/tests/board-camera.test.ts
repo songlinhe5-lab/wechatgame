@@ -19,6 +19,7 @@ import {
   computeFitOffsetX,
   computeFitOffsetY,
   computeFitZoom,
+  BOARD_FIT_OUTLINE_PAD,
   sliderTFromZoom,
   zoomAtPoint,
   zoomFromSliderT,
@@ -135,8 +136,8 @@ describe('computeFitZoom / fitCamera（issue 3 初始适配）', () => {
     expect(fInk).toBeCloseTo(
       Math.min(
         TRAY_PANEL_WIDTH / (24 * BEAD_PITCH - BEAD_GAP),
-        (750 + BEAD_GAP) / ((24 + 2) * BEAD_PITCH),
-        (724 + BEAD_GAP) / ((30 + 2) * BEAD_PITCH),
+        (750 + BEAD_GAP) / ((24 + 2) * BEAD_PITCH + 2 * BOARD_FIT_OUTLINE_PAD),
+        (724 + BEAD_GAP) / ((30 + 2) * BEAD_PITCH + 2 * BOARD_FIT_OUTLINE_PAD),
       ),
       12,
     );

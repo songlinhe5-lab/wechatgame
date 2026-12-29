@@ -18718,3 +18718,15 @@ tick 18.1  引 3.5  空 16.4 ms
   3. **P0 缺陷与引导兼容修复**：`smart-exec.ts` 修复 `executeTrayAnchored` 逐出落点撞目标格 P0（预占位 `usedTargets` 守恒）并优先消孤立碎片；`scene4-consume.ts` 修复库存模式下 `canAfford` 误读旧 `freeUses` 导致 0 库存误入瞄准态；`aiming-controller.ts` 放行 Scene 4 卡关引导直发。
   4. **2D × GPU 特效去重**：`draw-powerup-band.ts` 补齐 `gpuPowerupVfxActive` 退让门，避让重复 2D 填色/热浪/蒸汽与扫豆刷三股拖尾/微粒，保留 `drawSwapArcs` 因果飞行弧（守 `WXG-T-1458` 契约）；`vfx-quality-governor.ts` 400ms 互斥豁免已在基线 `4f194fa75` 落地。
 - **验证与镜像**：`pnpm run framework:sync` 同步 11 份 Cocos 镜像；新增 `powerup-phase1-unification.test.ts`（8/8）并更新 `powerup-gpu-vfx-events.test.ts`（6/6）；11/12 道具套件 163/164 全绿（唯一红为基线 `4f194fa75` 既有 `powerup-bar-m2-ui-and-shell.test.ts:350`）；`typecheck` / `check:es5spread` / `cocos:check` / `harness:build` / `check:links` / `check:tasks` 全绿，11 份改动源码零新增 `check:arch` 违例。
+
+## WXG-T-1478
+
+- **标题**：beads·全景纵向走廊对齐实际托盘顶缘与外描边对称一豆留白
+- **负责**：本会话
+- **状态**：✅ 完成（2026-12-29 · 轻量单域微调，承接 `WXG-T-1475` 真机玫瑰实拍复核；礼让远端已占用的 `1476`/`1477` 号段）
+- **根因**：`board-camera.ts` 旧实现把纵向走廊下界写死为 `TRAY_BAND.yMax = 450`（仅 48 槽 4 行满扩态才顶到 450），而默认开局与 24 槽态 2 行托盘实际顶缘仅 `402`（`panelBottom 276 + panelH 126`），凭空多留 `48 px`（≈1.3 豆）并把中点抬高 `24 px`；且 `computeFitZoom` 未扣盘面外剪影描边 `OUTLINE_BASE_WIDTH(4) + TILE_BLEED(1) = 5`，导致顶部花瓣外框距进度条仅 `0.75 豆` 而底部距托盘达 `2.17 豆`。
+- **核心改动**：
+  1. `board-tray.ts` 新增 `trayTopY(rows)` 与 `trayDisplayRowsForCapacity(capacity, canExpand)`，`layout.ts` 新增 `setLiveTrayTop` / `liveTrayTopVal`。
+  2. `board-camera.ts` 新增 `BOARD_FIT_OUTLINE_PAD = 5`、`resetFitTrayTop()`、`fitTrayTopY()`，走廊下界切为实际托盘顶缘并在 `fitW`/`fitH` 分母计入 `2 * BOARD_FIT_OUTLINE_PAD`。
+  3. `board-camera-controller.ts` `resetForAssembly()` 0 行增量调用 `resetFitTrayTop()`；`run-flow-coordinator.ts` `expandTray()` 同步 `setLiveTrayTop(...)`；同步 5 份 Cocos 镜像与 2 套单测。
+- **验证**：`vfx-p2-and-panorama-fit`（含 1334 / 1692×2行402 / 1696×2行402 / 1696×4行450 上下对称误差 ≤1.5px 与浮标零碰外框）+ 5 套 VFX/相机单测 **61/61**、`board-camera` fit 组 **7/7**、`es5spread`/`check:tasks`/`typecheck`（目标文件 0 报错）全绿。

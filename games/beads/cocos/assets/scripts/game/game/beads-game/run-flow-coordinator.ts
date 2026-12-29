@@ -2,7 +2,8 @@
  * 权威状态留宿主（`RunFlowCoordinatorHost` getter 回指）；事件载荷 / RNG 序 / 广告时序逐行等价。 */
 import { type GameServices } from '../../../framework/index';
 import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../../config/ad-placements';
-import { TRAY_BASE_SLOTS, TRAY_COLS } from '../../config/tuning/board-tray';
+import { TRAY_BASE_SLOTS, TRAY_COLS, trayDisplayRowsForCapacity, trayTopY } from '../../config/tuning/board-tray';
+import { setLiveTrayTop } from '../../config/tuning/layout';
 import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_EXHAUSTED_HINT } from '../../config/tuning/gameplay-scoring';
 import { REVIVE_MAX_PER_LEVEL } from '../../config/tuning/gameplay-timer';
 import { calmSecondsFor } from '../../config/tuning/gameplay';
@@ -81,6 +82,7 @@ export class RunFlowCoordinator {
     const prevRows = Math.ceil(this._host.tray.capacity / TRAY_COLS);
     const firstTier = this._host.tray.capacity === TRAY_BASE_SLOTS;
     if (!this._host.tray.expand()) return false;
+    setLiveTrayTop(trayTopY(trayDisplayRowsForCapacity(this._host.tray.capacity, this._host.tray.canExpand)));
     // `[WXG-T-1428 · spec §3.1]` 首档首次限免：记「已使用首免」+「教程扩槽已完成」两枚持久化布尔（幂等）。
     if (firstTier && this._host.tutorialEnabled === true) {
       this._host.markTutorialFlag?.('trayExpandFirstFreeUsed', true);

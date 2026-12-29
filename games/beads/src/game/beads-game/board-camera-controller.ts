@@ -28,7 +28,7 @@ import { TOUCH_MIN } from '../../config/tuning/board-tray.js';
 import { DESIGN_W, liveDesignHeight, liveVisibleXMaxVal, liveVisibleXMinVal, PUZZLE_BAND } from '../../config/tuning/layout.js';
 
 import type { BeadGrid } from '../../entities/grid.js';
-import { clampCamera, fitCamera, resetGesture } from '../../systems/board-camera.js';
+import { clampCamera, fitCamera, resetFitTrayTop, resetGesture } from '../../systems/board-camera.js';
 import type { IdleHintPick } from '../../systems/idle-hint.js';
 import {
   createBoardCameraState,
@@ -221,7 +221,7 @@ export class BoardCameraController {
   resetForAssembly(): void {
     const st = this._st;
     // `[WXG-T-1056]` 初始 fit 按内容列跨度钉托盘（墨界，口径同缩略 T-1055）；无空边盘与旧口径逐位相同。
-    fitCamera(st.cam, this._host.grid.cols, this._host.grid.rows, this._host.grid.contentColSpan(), this._host.grid.contentRowSpan(), this._host.grid);
+    resetFitTrayTop(); fitCamera(st.cam, this._host.grid.cols, this._host.grid.rows, this._host.grid.contentColSpan(), this._host.grid.contentRowSpan(), this._host.grid);
     resetGesture(st.gesture);
     // `[WXG-T-1148]` 换关/重试不留惯性在途（否则上一局的滑行速度会把新盘拖出 fit 心）。
     st.state = 'idle';

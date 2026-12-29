@@ -248,6 +248,18 @@ export function trayPreviewFits(unlockedRows: number): boolean {
   return trayLayout(unlockedRows + 1).slotCenterY(unlockedRows) - TRAY_SLOT / 2 >= btnTop;
 }
 
+/** 由托盘容量与可扩态推导实际绘制行数（含虚线预览行，与 `drawTray` / `trayDrawRows` 同源）。 */
+export function trayDisplayRowsForCapacity(capacity: number, canExpand: boolean): number {
+  const unlocked = Math.ceil(capacity / TRAY_COLS);
+  return unlocked + (canExpand && trayPreviewFits(unlocked) ? 1 : 0);
+}
+
+/** 托盘面板视觉顶缘 Y（设计坐标 Y-up；1/2 行态 348/402，3/4 行态 450 = `TRAY_BAND.yMax`）。 */
+export function trayTopY(rows: number): number {
+  const lay = trayLayout(rows);
+  return lay.panelBottom + lay.panelH;
+}
+
 
 /**
  * `btn_expand` 几何（§3.4 v1.20）：带**下沿**居底，视觉 132×48 居中于 132×88 热区。

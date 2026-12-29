@@ -62,6 +62,17 @@ export function liveSafeTopVal(): number {
   return liveSafeTop;
 }
 
+/** 当前对局托盘视觉顶缘（设计 px，0 = 未写入时由相机回落默认 2 行托盘顶缘 402）。 */
+let liveTrayTop = 0;
+
+export function setLiveTrayTop(trayTopPx: number): void {
+  liveTrayTop = Number.isFinite(trayTopPx) && trayTopPx > 0 ? Math.round(trayTopPx) : 0;
+}
+
+export function liveTrayTopVal(): number {
+  return liveTrayTop;
+}
+
 /** 顶部进度条底缘 Y（设计坐标 Y-up，与 `drawHud` / `drawHudProgressBar` 逐像素同源）。 */
 export function hudProgressBarBottomY(
   safeTopPx = liveSafeTop,

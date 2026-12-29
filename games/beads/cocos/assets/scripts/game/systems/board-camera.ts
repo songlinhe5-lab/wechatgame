@@ -27,8 +27,8 @@
  */
 import { CAMERA_ZOOM_MAX, CAMERA_ZOOM_MIN, gridLayoutFor, hitGridCell, IDENTITY_CAMERA, type BoardCamera } from '../config/tuning/board-camera';
 import { BEAD_GAP, BEAD_PITCH } from '../config/tuning/board-grid';
-import { TRAY_PANEL_WIDTH } from '../config/tuning/board-tray';
-import { DESIGN_H, DESIGN_W, hudProgressBarBottomY, liveDesignHeight, liveVisibleXMaxVal, liveVisibleXMinVal, PUZZLE_BAND, TRAY_BAND } from '../config/tuning/layout';
+import { TRAY_PANEL_WIDTH, trayTopY } from '../config/tuning/board-tray';
+import { DESIGN_H, DESIGN_W, hudProgressBarBottomY, liveDesignHeight, liveTrayTopVal, liveVisibleXMaxVal, liveVisibleXMinVal, PUZZLE_BAND, setLiveTrayTop } from '../config/tuning/layout';
 
 
 /**
@@ -121,15 +121,29 @@ function boardPx(cols: number, rows: number, zoom: number): { w: number; h: numb
  * 名义阵摊薄（fit 666/958≈0.70 → 666/766≈0.87）。缺省 / ≤0 ⇒ 名义列（逐字节旧口径）；
  * 墨界 = 名义列的盘（现池其余关）换算不变。平移夹取 / 命中仍按名义阵（⛔ 玩法域不改）。
  */
+/** 盘面外剪影描边 + 砖片微溢在 1:1 下的单边外扩量（`OUTLINE_BASE_WIDTH 4 + TILE_BLEED 1`，随 zoom 线性缩放）。 */
+export const BOARD_FIT_OUTLINE_PAD = 5;
+
+/** 复位实时托盘顶缘覆盖（换关/重开装配时调用，回落默认 2 行托盘顶缘 402）。 */
+export function resetFitTrayTop(): void {
+  setLiveTrayTop(0);
+}
+
+/** 当前全景适配走廊下界：优先取实时托盘视觉顶缘（如 48 槽 4 行 = 450），缺省回落默认 2 行托盘顶缘 402。 */
+export function fitTrayTopY(): number {
+  const live = liveTrayTopVal();
+  return live > 0 ? live : trayTopY(2);
+}
+
 function fitCorridorMidY(): number {
   if (liveDesignHeight() > DESIGN_H) {
-    return Math.round((TRAY_BAND.yMax + hudProgressBarBottomY()) / 2);
+    return Math.round((fitTrayTopY() + hudProgressBarBottomY()) / 2);
   }
   return BAND_MID_Y;
 }
 
 function fitCorridorAvailH(): number {
-  const clearBottom = TRAY_BAND.yMax;
+  const clearBottom = fitTrayTopY();
   const clearTop = hudProgressBarBottomY();
   if (liveDesignHeight() > DESIGN_H) {
     return Math.max(320, clearTop - clearBottom);
@@ -146,8 +160,9 @@ export function computeFitZoom(
   const spanC = contentCols !== undefined && contentCols > 0 && contentCols < cols ? contentCols : cols;
   const spanR = contentRows !== undefined && contentRows > 0 && contentRows < rows ? contentRows : rows;
   const natW = spanC * BEAD_PITCH - BEAD_GAP;
-  const fitW = Math.min(TRAY_PANEL_WIDTH / natW, (DESIGN_W + BEAD_GAP) / ((spanC + 2) * BEAD_PITCH));
-  const fitH = (fitCorridorAvailH() + BEAD_GAP) / ((spanR + 2) * BEAD_PITCH);
+  const rim = 2 * BOARD_FIT_OUTLINE_PAD;
+  const fitW = Math.min(TRAY_PANEL_WIDTH / natW, (DESIGN_W + BEAD_GAP) / ((spanC + 2) * BEAD_PITCH + rim));
+  const fitH = (fitCorridorAvailH() + BEAD_GAP) / ((spanR + 2) * BEAD_PITCH + rim);
   return Math.min(CAMERA_ZOOM_MAX, fitW, fitH);
 }
 
