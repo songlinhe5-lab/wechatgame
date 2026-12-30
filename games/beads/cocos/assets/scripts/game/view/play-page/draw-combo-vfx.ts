@@ -4,7 +4,7 @@ import { BEAD_SIZE_SMALL, beadStyleHoleGauge, isHolelessBeadStyle } from '../../
 import { BEAD_CELL } from '../../config/tuning/board-grid';
 import { TRAY_COLS, TRAY_SLOT, trayPreviewFits } from '../../config/tuning/board-tray';
 import { DESIGN_W, HUD_BAND, liveVisibleXMaxVal, liveVisibleXMinVal, TRAY_BAND } from '../../config/tuning/layout';
-import { COMBO_SWEEP_ALPHA_MAX, COMBO_TOAST_OFFSET_Y } from '../../config/tuning/motion-feedback';
+import { COMBO_SWEEP_ALPHA_MAX, COMBO_TOAST_OFFSET_Y, SELECT_LIFT_ANGLE, SELECT_LIFT_PX } from '../../config/tuning/motion-feedback';
 import { FLIGHT_ARC_DIST_RATIO, FLIGHT_ARC_MAX_PX, FLIGHT_ARC_MIN_PX, FLIGHT_KIND_BOARD_TO_BOARD, FLIGHT_KIND_BOARD_TO_TRAY, FLIGHT_KIND_TRAY_TO_BOARD, FLIGHT_POOL_MAX, FLOW_FEVER_RIM_PERIOD_MS } from '../../config/tuning/motion-flight';
 import { BEAD_DRAW_INSET, BEAD_DRAW_INSET_SMALL } from '../../config/tuning/visual';
 
@@ -37,6 +37,7 @@ import {
     celadonRimAlpha,
     comboBoardRect,
     comboBoardRectInto,
+    drawLiftShadowOn,
     flightTrayLayoutFor,
     hudTimerCy,
     PLAN_D_URGENT_GLOW,
@@ -154,32 +155,46 @@ export function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, in
     const eased = 1 - (1 - progress) * (1 - progress);
     const dx = toX - fromX;
     const dy = toY - fromY;
+    const drawInset = sizeSmall ? BEAD_DRAW_INSET_SMALL : BEAD_DRAW_INSET;
     const isPlaceFlight = kind !== FLIGHT_KIND_BOARD_TO_TRAY && !snap.reduceMotion;
-    // `[WXG-T-1489]` 落子飞豆真 Z 轴“悬停对齐 → 垂直按入”：收紧弧高防越出盘外，
-    // 先快对齐目标槽心，后 35% 陡降，并画收敛落地投影。
-    const moveT = isPlaceFlight ? 1 - Math.pow(1 - progress, 2.35) : eased;
-    const x = fromX + dx * moveT;
-    const y = fromY + dy * moveT;
-    const arc = Math.max(FLIGHT_ARC_MIN_PX, Math.min(FLIGHT_ARC_MAX_PX, Math.hypot(dx, dy) * FLIGHT_ARC_DIST_RATIO));
-    const placeArc = Math.max(10, Math.min(22, Math.hypot(dx, dy) * 0.12));
-    const arcPhase = isPlaceFlight
-      ? (progress < 0.65 ? (progress / 0.65) * 0.5 : 0.5 + 0.5 * Math.pow((progress - 0.65) / 0.35, 2.0))
-      : eased;
-    const size = fromSize + (toSize - fromSize) * moveT;
-    const arcS = isPlaceFlight
-      ? 1 + 0.08 * (1 - progress * progress)
-      : flightArcScale(eased, snap.reduceMotion);
-    if (isPlaceFlight && progress >= 0.40) {
-      const shU = (progress - 0.40) / 0.60;
-      const shOff = (1 - shU) * toSize * 0.16;
-      const shR = toSize * (0.40 - 0.06 * shU);
-      builder.circle(toX + shOff, toY - shOff, shR, { fill: withAlpha(WOOD_CONTROL_INK.shadowInk, 0.08 + 0.30 * shU) });
+    let drawX: number;
+    let drawY: number;
+    let drawSize: number;
+    if (isPlaceFlight) {
+      // `[WXG-T-1489]` 二拍“先飞抵抬起位 → 沿 15° 轴直落入槽”，复刻真实抬起收回手感。
+      const liftScale = toSize / BEAD_CELL;
+      const hoverLift = SELECT_LIFT_PX * liftScale * 1.45;
+      const liftTan = Math.tan((SELECT_LIFT_ANGLE * Math.PI) / 180);
+      const hoverX = toX - hoverLift * liftTan;
+      const hoverY = toY + hoverLift;
+      if (progress < 0.66) {
+        const u1 = progress / 0.66;
+        const e1 = 1 - (1 - u1) * (1 - u1);
+        const lowArc = Math.max(8, Math.min(18, Math.hypot(dx, dy) * 0.09));
+        drawX = fromX + (hoverX - fromX) * e1;
+        drawY = fromY + (hoverY - fromY) * e1 + arcSign * Math.sin(Math.PI * e1) * lowArc;
+        drawSize = (fromSize + (toSize - fromSize) * e1) * (1 + 0.06 * Math.sin(Math.PI * e1 * 0.5));
+        if (progress >= 0.52) drawLiftShadowOn(builder, toX, toY, colorIdx, inks, toSize, drawInset, hoverLift);
+      } else {
+        const u2 = (progress - 0.66) / 0.34;
+        const dropEased = Math.pow(u2, 2.2);
+        const curLift = hoverLift * (1 - dropEased);
+        drawX = toX - curLift * liftTan;
+        drawY = toY + curLift;
+        drawSize = toSize * (1 + 0.06 * (1 - dropEased));
+        if (curLift > 0.05) drawLiftShadowOn(builder, toX, toY, colorIdx, inks, toSize, drawInset, curLift);
+      }
+    } else {
+      const arc = Math.max(FLIGHT_ARC_MIN_PX, Math.min(FLIGHT_ARC_MAX_PX, Math.hypot(dx, dy) * FLIGHT_ARC_DIST_RATIO));
+      drawX = fromX + dx * eased;
+      drawY = fromY + dy * eased + arcSign * Math.sin(Math.PI * eased) * arc;
+      drawSize = (fromSize + (toSize - fromSize) * eased) * flightArcScale(eased, snap.reduceMotion);
     }
     flightDraft.targetColorIdx = colorIdx;
-    flightDraft.size = size * arcS;
+    flightDraft.size = drawSize;
     flightDraft.inks = inks;
     flightDraft.styleId = snap.beadStyle;
-    flightDraft.drawInset = sizeSmall ? BEAD_DRAW_INSET_SMALL : BEAD_DRAW_INSET;
+    flightDraft.drawInset = drawInset;
     flightDraft.hideHole = isHolelessBeadStyle(snap.beadStyle);
     flightDraft.maskGauge = beadStyleHoleGauge(snap.beadStyle);
     flightDraft.dimMix = 0;
@@ -187,7 +202,7 @@ export function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, in
     flightDraft.liftX = 0;
     flightDraft.scale = 1;
     // 大批量并发飞豆时移除多重 Graphics 圆光尾：消除轨迹残影圆点并降低单帧矢量重绘开销。
-    drawFilledBead(builder, x, y + arcSign * Math.sin(Math.PI * arcPhase) * (isPlaceFlight ? placeArc : arc), colorIdx, flightDraft);
+    drawFilledBead(builder, drawX, drawY, colorIdx, flightDraft);
   }
   if (toTray) builder.endContainer();
 }
