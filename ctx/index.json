@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4679,
       "lines": 151,
-      "sha256": "1fa227c1f4832a7d97358eff26ff140268a28d87c4f30554caeaa1d247898108",
+      "sha256": "3f399079f19e5586d7333ee5408a2e91c17d54cc4c2543e6b293e52b74bb0c63",
       "tier": "normal",
       "sections": [
         {
@@ -465,7 +465,7 @@
           "startLine": 1,
           "endLine": 152,
           "tokens": 4666,
-          "summary": "生成：2026-12-30 · 由 tools/scripts/build-context-index.mjs 自动生成",
+          "summary": "生成：2026-12-31 · 由 tools/scripts/build-context-index.mjs 自动生成",
           "keywords": [
             "ctx",
             "BUDGET",
@@ -127231,9 +127231,9 @@
     },
     {
       "path": "production/qa/token-plan-usage-ledger.md",
-      "tokens": 4471,
-      "lines": 36,
-      "sha256": "7ab8f98cbf6055413095cd19fe7ec80df6ec794e7b1cd80afb548884d79afc92",
+      "tokens": 4670,
+      "lines": 38,
+      "sha256": "7d0b4b74c3b79935dc6571416d0e2016a8b95989c4f956ba66455c4c72f40fad",
       "tier": "normal",
       "sections": []
     },
