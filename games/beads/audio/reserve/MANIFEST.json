@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-27",
+  "updatedAt": "2026-12-30",
   "baselineClips": {
     "total": 38,
     "sfx": 35,
@@ -650,6 +650,34 @@
           "KB": 11.9,
           "characterCost": 7,
           "prompt": "gentle muted party popper puff bursting into a twinkling warm harp sparkle shower in G major, joyful cozy celebration, clearly audible, dry close studio recording, no background music"
+        }
+      ]
+    },
+    {
+      "id": "sfx_place_variants",
+      "phase": 2,
+      "capMs": 1000,
+      "file": "reserve/sfx/sfx_place_orig.mp3",
+      "status": "archived_variants",
+      "prompt": "soft warm wooden bead dropping onto a wooden tray, single short click, mellow, no music, dry close recording",
+      "durationSeconds": 1.0,
+      "KB": 16.8,
+      "candidates": [
+        {
+          "variant": "orig_uncut",
+          "style": "原版完整落盘木珠（含 +165ms 尾弹）",
+          "file": "reserve/sfx/sfx_place_orig.mp3",
+          "durationSeconds": 1.0,
+          "KB": 16.8,
+          "prompt": "soft warm wooden bead dropping onto a wooden tray, single short click, mellow, no music, dry close recording"
+        },
+        {
+          "variant": "v2_take4",
+          "style": "浑厚低沉暖木按压（<300Hz 72.6%，适配哑光/漆木/软胶珠面或解压备选）",
+          "file": "reserve/sfx/sfx_place_v2_take4.mp3",
+          "durationSeconds": 0.8,
+          "KB": 13.5,
+          "prompt": "tactile wooden puzzle peg pushed firmly into a tight wooden socket, soft warm double-step wooden click-seat sound, mellow hollow wood resonance, satisfying gentle pop-thock, dry close studio foley, no sharp treble, no music"
         }
       ]
     }

@@ -79,7 +79,8 @@ const keyName = PROVIDER === 'eleven' ? 'ELEVENLABS_API_KEY' : 'STABILITY_API_KE
  * 直接落 `sfx-raw/<id>.mp3`，不再依赖首词错开映射）。
  */
 export const PROMPTS = {
-  sfx_place: { prompt: 'tactile wooden puzzle peg pushed firmly into a tight wooden socket, soft warm double-step wooden click-seat sound, mellow hollow wood resonance, satisfying gentle pop-thock, dry close studio foley, no sharp treble, no music', seconds: 0.8 },
+  // 现役 sfx_place.mp3 为原版精裁 125–255ms + 25ms 淡出（保留 34ms 双瞬态「咯哒」）；原版完整版与 v2_take4 归档在 games/beads/audio/reserve/sfx/。
+  sfx_place: { prompt: 'soft warm wooden bead dropping onto a wooden tray, single short click, mellow, no music, dry close recording', seconds: 1 },
   sfx_select: { prompt: 'light wooden tap with a tiny upward pitch blip, soft, single hit, no music', seconds: 0.5 },
   sfx_reject: { prompt: 'gentle low wooden knock, dull and non-threatening, single hit, no music', seconds: 0.7 },
   sfx_denied: { prompt: 'a single soft airy fabric tap, gentle quiet puff sound, clearly audible, dry close recording, no music', seconds: 0.8 },
