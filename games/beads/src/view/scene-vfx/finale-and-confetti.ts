@@ -28,7 +28,7 @@ import {
     IRON_CELL_FUSE_MS, IRON_COMPACT_CELL_FUSE_MS, IRON_COMPACT_FINALE_MS, IRON_COMPACT_LIFT_PEAK_SCALE,
     IRON_COMPACT_STAGE1_MS, IRON_COMPACT_STAGE2_END_MS, IRON_COMPACT_STAGE2_START_MS, IRON_COMPACT_STAGE3_END_MS,
     IRON_COMPACT_STAGE3_START_MS, IRON_COMPACT_STAGE4_END_MS, IRON_COMPACT_STAGE4_START_MS,
-    IRON_FINALE_MS, IRON_LIFT_PEAK_SCALE, IRON_PAPER_BASE_ALPHA, IRON_REDUCE_MOTION_MS,
+    IRON_FINALE_MS, IRON_FRAME_FIT_SCALE, IRON_LIFT_PEAK_SCALE, IRON_PAPER_BASE_ALPHA, IRON_REDUCE_MOTION_MS,
     IRON_STAGE1_MS, IRON_STAGE2_END_MS, IRON_STAGE2_START_MS, IRON_STAGE3_END_MS, IRON_STAGE3_START_MS,
     IRON_STAGE4_END_MS, IRON_STAGE4_START_MS,
 } from '../../config/tuning/motion-wave.js';
@@ -149,30 +149,17 @@ export function ironFinaleEnvelope(
         out.sparkleProgress = 0;
     } else if (t < s3End) {
         const p3 = clamp01((t - s3Start) / (s3End - s3Start));
-        out.stage = 3;
-        out.sweepProgress = 1;
-        out.paperDropProgress = 1;
-        out.peelProgress = p3;
+        out.stage = 3; out.sweepProgress = 1; out.paperDropProgress = 1; out.peelProgress = p3;
         out.paperAlpha = IRON_PAPER_BASE_ALPHA * (1 - p3);
-        out.liftScale = 1;
-        out.sparkleProgress = 0;
+        out.liftScale = 1 - (1 - IRON_FRAME_FIT_SCALE) * easeInOutSine(p3); out.sparkleProgress = 0;
     } else {
         const p4 = clamp01((t - s4Start) / (s4End - s4Start));
-        out.stage = 4;
-        out.sweepProgress = 1;
-        out.paperDropProgress = 1;
-        out.peelProgress = 1;
-        out.paperAlpha = 0;
-        if (grand) {
-            out.liftScale = p4 < 0.28
-                ? 1 + (liftPeak - 1) * (1 - (1 - p4 / 0.28) * (1 - p4 / 0.28))
-                : p4 < 0.60
-                    ? liftPeak - (liftPeak - 1.04) * easeInOutSine((p4 - 0.28) / 0.32)
-                    : 1.04 - 0.015 * ((p4 - 0.60) / 0.40);
-        } else {
-            out.liftScale = 1 + (liftPeak - 1) * Math.sin(Math.PI * p4);
-        }
-        out.sparkleProgress = p4;
+        out.stage = 4; out.sweepProgress = 1; out.paperDropProgress = 1; out.peelProgress = 1; out.paperAlpha = 0;
+        const pulse = grand
+            ? (p4 < 0.26 ? 1 + 0.055 * (1 - (1 - p4 / 0.26) * (1 - p4 / 0.26))
+                : p4 < 0.56 ? 1.055 - 0.04 * easeInOutSine((p4 - 0.26) / 0.30) : 1.015 - 0.015 * ((p4 - 0.56) / 0.44))
+            : 1 + (liftPeak - 1) * Math.sin(Math.PI * p4);
+        out.liftScale = IRON_FRAME_FIT_SCALE * pulse; out.sparkleProgress = p4;
     }
 }
 

@@ -18824,3 +18824,14 @@ tick 18.1  引 3.5  空 16.4 ms
   2. **收集系统联动成品装裱装饰**：`play-page/shared.ts`（`485L≤500L`）新增 `computeIronMountFrame`（扫描非 `void` 实际图案包围盒，严钳在 `[46, DESIGN_W-46]` 与进度条/托盘之间）；`base-helpers.ts` 在拍 3→4 背后（全部 `back: true`，圆角矩形替代无 `back` 契约的 `circle`）绘制展厅同源实木外框、亚麻画芯、细金线、黄铜挂环与四角铆钉，拍 4 叠加三层暖金聚光晕与 12 道旋转日光射线（`hashBackPolys` 每帧重算动态旋转）；`overlays-finale.ts` 拍 4 弹性盖印金色猫爪火漆章（`memorialSeal` 内缩至 `fx+fw-30, fy+30` 零裁切）与底框「已收录 · 关名」名牌。
   3. **拍 2 局部热烫反馈与拍 4 92 粒三层高潮**：`overlays-finale.ts` 增加熨斗底动态接触阴影、暖琥珀热晕与底板边缘 8 缕轻量蒸汽（零整盘白雾）；`motion-wave.ts` 升 `IRON_LIFT_PEAK_SCALE = 1.09`，`finale-and-confetti.ts`（`498L≤500L`）实现 `grand` 弹性落定曲线（`1.00→1.09→1.04→1.025`）；`vfx-pool-runner.ts`（`318L≤320L`）扩容 Quad 池（`_impactPool` 24→64、`_overlayPool` 8→24，保持 `VFX_RIBBON_POOL_CAP = 40`），拍 2 补 8 缕局部 GPU `steamPuff` + 6 枚暖金微星，拍 4 发射 92 粒（双波 4 弧 24 段丝带 + 2 炮口金光 + 36 彩箔彩带 + 16 环绕星簇 + 14 漂浮金尘）。
 - **验证**：同步 Cocos 镜像（`framework:sync:check` OK）、`check:es5spread` OK、`typecheck` 三包 0 报错、`check:arch` 目标 8 文件 0 违例（`menu-signage.ts` 698L、`shared.ts` 485L、`finale-and-confetti.ts` 498L、`vfx-pool-runner.ts` 318L）；12 套 VFX/结算 Vitest **105/105**；Cocos 实录 **v9**（`ironTexLoaded: true`、`memorialSealLoaded: true`、`VfxDirector.isReady: true`）目检通过并上传 Google Drive（`1jkk2OdgINvDdcPNvTCPmp0J4Y-rPkrbl`）。
+
+## WXG-T-1486
+
+- **标题**：beads·相框装裱0.84x缩豆适配、垫同源花纹画芯、玻璃蒙版反光与夸张火漆盖印
+- **负责**：本会话
+- **状态**：✅ 完成（2026-12-30 · 经 Cocos 3.8.8 预览自动录屏 **v10** `tier: 2, gpuActive: true` 核验通过）
+- **核心改动**：
+  1. **豆面缩小适配相框**：`motion-wave.ts` 新增 `IRON_FRAME_FIT_SCALE = 0.84`；`finale-and-confetti.ts`（`485L≤500L`）拍 3 顺滑缩豆 `1.00→0.84`，拍 4 同拍弹性脉动（`grand`: `0.84 × [1.00→1.055→1.015→1.00]`，`compact`: `0.84 × [1.00→1.04→1.00]`）；`shared.ts`（`493L≤500L`）`computeIronMountFrame` 按 `1.00` 非 `void` 轮廓 + 拍 4 `fS` 缩放建框，确保缩小豆面四周留白对称且严钳于 `[42, DESIGN_W-42]` 与进度条/托盘之间。
+  2. **台面垫同源花纹画芯与四角装饰**：`base-helpers.ts`（`348L≤500L`）新增 `drawMountMatInterior`（全部 `back: true`），按当前穿戴 `skin.pattern` 绘制对应底纹（暖纸亚麻十字纹+洞洞点 / 樱窗花瓣 / 晴空方格泡泡 / `celadon-weave` 青瓷织纹 / 胡桃木纹 / 冬绒 / 格纹），外框同步随付费垫主题色微染，叠加双层金线内框、四角 L 形金线花饰与四边菱点。
+  3. **博物馆玻璃蒙版与夸张三段式火漆盖印**：`overlays-finale.ts`（`424L≤500L`）拍 3→4 叠加超透光学玻璃（内凹暗边 + `ironBandQuad` 严裁三道动态对角反光 + 高光边与左上角星闪）；拍 4 金色猫爪火漆章（`memorialSeal`，基尺 `82×104`）实现高空重砸物理（`2.95→0.80→1.18→0.95→1.00`）+ 动态坠落阴影 + 接触闪光圆 + 双层扩张金波 + 10 射线金星迸发。
+- **验证**：同步 Cocos 镜像（`framework:sync:check` OK）、`check:es5spread` OK、`typecheck` 三包 0 报错、`check:arch` 目标 5 文件 0 违例；12 套 VFX/结算 Vitest **106/106**（含新增 `WXG-T-1486` 玻璃斜反光/夸张印章缩放/三皮肤画芯单测）；Cocos 实录 **v10**（`tier: 2, gpuActive: true`）目检通过并上传 Google Drive（`10UaD0AonBzxEXjgDJcOOaxruswer-TKR`）。

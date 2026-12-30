@@ -24,7 +24,7 @@ import {
     IRON_COMPACT_STAGE2_END_MS,
     IRON_COMPACT_STAGE3_END_MS,
     IRON_FINALE_MS,
-    IRON_LIFT_PEAK_SCALE,
+    IRON_FRAME_FIT_SCALE,
     IRON_STAGE1_MS,
     IRON_STAGE2_END_MS,
     IRON_STAGE3_END_MS,
@@ -81,7 +81,7 @@ describe('WXG-T-1482 三阶段分档纯函数包络（grand 3200ms vs compact 17
         expect(s.stage).toBe(3);
         ironFinaleEnvelope((IRON_COMPACT_STAGE3_END_MS + (IRON_COMPACT_FINALE_MS - IRON_COMPACT_STAGE3_END_MS) * 0.5) / IRON_COMPACT_FINALE_MS, false, s, false);
         expect(s.stage).toBe(4);
-        expect(s.liftScale).toBeCloseTo(IRON_COMPACT_LIFT_PEAK_SCALE, 5);
+        expect(s.liftScale).toBeCloseTo(IRON_FRAME_FIT_SCALE * IRON_COMPACT_LIFT_PEAK_SCALE, 5);
     });
 
     it('compact 与 grand 末格 (r-1,c-1) 均恰好在各自 Stage 2 终点达到 fuseP === 1，且按自上而下行序推进', () => {
@@ -91,13 +91,16 @@ describe('WXG-T-1482 三阶段分档纯函数包络（grand 3200ms vs compact 17
         const midT = (IRON_STAGE1_MS + IRON_STAGE2_END_MS) * 0.5;
         expect(ironCellFuseProgress(0, 7, 8, 8, midT, false, true)).toBeGreaterThan(ironCellFuseProgress(7, 0, 8, 8, midT, false, true));
         const s = fresh();
+        ironFinaleEnvelope((IRON_STAGE2_END_MS + (IRON_STAGE3_END_MS - IRON_STAGE2_END_MS)) / IRON_FINALE_MS - 0.001, false, s, true);
+        expect(s.stage).toBe(3);
+        expect(s.liftScale).toBeCloseTo(IRON_FRAME_FIT_SCALE, 2);
         const s4Span = IRON_FINALE_MS - IRON_STAGE4_START_MS;
-        ironFinaleEnvelope((IRON_STAGE4_START_MS + s4Span * 0.28) / IRON_FINALE_MS, false, s, true);
-        expect(s.liftScale).toBeCloseTo(IRON_LIFT_PEAK_SCALE, 5);
-        ironFinaleEnvelope((IRON_STAGE4_START_MS + s4Span * 0.60) / IRON_FINALE_MS, false, s, true);
-        expect(s.liftScale).toBeCloseTo(1.04, 4);
+        ironFinaleEnvelope((IRON_STAGE4_START_MS + s4Span * 0.26) / IRON_FINALE_MS, false, s, true);
+        expect(s.liftScale).toBeCloseTo(IRON_FRAME_FIT_SCALE * 1.055, 4);
+        ironFinaleEnvelope((IRON_STAGE4_START_MS + s4Span * 0.56) / IRON_FINALE_MS, false, s, true);
+        expect(s.liftScale).toBeCloseTo(IRON_FRAME_FIT_SCALE * 1.015, 4);
         ironFinaleEnvelope((IRON_STAGE4_START_MS + s4Span * 0.99) / IRON_FINALE_MS, false, s, true);
-        expect(s.liftScale).toBeGreaterThan(1.02);
+        expect(s.liftScale).toBeCloseTo(IRON_FRAME_FIT_SCALE, 3);
     });
 });
 
@@ -281,5 +284,42 @@ describe('WXG-T-1482 Cocos 位图注册、资产与烟花分档静态契约', ()
         drawBeadFace(faceBuilder, simpleTestLevel(), 20, 20, 200, 200, DEFAULT_PALETTE, DEMO_BEAD_INKS, 'facet-4', 'full', 'center', false, undefined, true);
         const faceCmds = faceBuilder.end().commands;
         expect(faceCmds.some((c) => c.kind === 'line')).toBe(true);
+    });
+
+    it('WXG-T-1486 玻璃蒙版斜反光 + 夸张火漆盖印冲击波 + 台面垫同源底纹画芯', () => {
+        const h = createBeadsHarness({
+            noAssemble: true,
+            levels: [simpleTestLevel()],
+            saveKey: 'wxgame.beads.test.wxg1486-glass-seal',
+        });
+        fillBoard(h);
+        h.advance((FLIGHT_TRAY_TO_BOARD_MS + 50) / 1000);
+        setMenuBitmapResolver((id) => id === DIALOG_CONTENT_TEXTURES.memorialSeal);
+
+        const s4Span = IRON_FINALE_MS - IRON_STAGE4_START_MS;
+        const renderAt = (p4: number, skinId?: string) => {
+            const b = new RenderModelBuilder(750, 1334);
+            b.begin();
+            buildBeadsFrame(b, { ...h.game.snapshot, skinId: skinId ?? h.game.snapshot.skinId, ironFinaleGrand: true, waveProgress: (IRON_STAGE4_START_MS + s4Span * p4) / IRON_FINALE_MS }, DEFAULT_PALETTE, DEMO_BEAD_INKS);
+            return b.end().commands;
+        };
+
+        const slamEarly = renderAt(0.06);
+        const settled = renderAt(0.50);
+        const sealEarly = slamEarly.find((c): c is BlitCommand => c.kind === 'blit' && c.textureId === DIALOG_CONTENT_TEXTURES.memorialSeal);
+        const sealSettled = settled.find((c): c is BlitCommand => c.kind === 'blit' && c.textureId === DIALOG_CONTENT_TEXTURES.memorialSeal);
+        expect(sealEarly).toBeDefined();
+        expect(sealSettled).toBeDefined();
+        expect(sealEarly!.w).toBeGreaterThan(sealSettled!.w * 2.2);
+
+        const impactFrame = renderAt(0.25);
+        const impactCircles = impactFrame.filter((c) => c.kind === 'circle');
+        expect(impactCircles.length).toBeGreaterThanOrEqual(4);
+        expect(impactFrame.filter((c) => c.kind === 'polygon' && !c.back).length).toBeGreaterThanOrEqual(3);
+
+        for (const skin of ['sakura-linen', 'cool-violet', 'celadon-cloth']) {
+            const cmds = renderAt(0.50, skin);
+            expect(cmds.filter((c) => c.kind === 'line' && c.back === true).length).toBeGreaterThan(8);
+        }
     });
 });

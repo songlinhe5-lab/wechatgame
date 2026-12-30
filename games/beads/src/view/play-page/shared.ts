@@ -19,6 +19,7 @@ import { SELECT_LIFT_ANGLE } from '../../config/tuning/motion-feedback.js';
 import { FLIGHT_KIND_BOARD_TO_TRAY, FLIGHT_POOL_MAX, FLOW_COMBO_CRIT_BOUNCE_MS, FLOW_COMBO_CRIT_PARTICLE_BASE_RAD, FLOW_COMBO_CRIT_PARTICLE_COUNT, FLOW_COMBO_CRIT_PARTICLE_R0_PX, FLOW_COMBO_CRIT_PARTICLE_R1_PX, FLOW_COMBO_CRIT_PARTICLE_REACH_PX, FLOW_COMBO_CRIT_PARTICLE_SPREAD_DEG, FLOW_COMBO_CRIT_REDUCE_HIGHLIGHT_MS, FLOW_COMBO_CRIT_SCALE_MAX, FLOW_COMBO_CRIT_TOTAL_MS, FLOW_FEVER_RIM_PERIOD_MS } from '../../config/tuning/motion-flight.js';
 import { DIALOG_CONTENT_TEXTURES } from '../../config/tuning/dialog.js';
 import { HINT_PULSE_MS } from '../../config/tuning/motion-hint.js';
+import { IRON_FRAME_FIT_SCALE } from '../../config/tuning/motion-wave.js';
 
 import type { BeadsSnapshot } from '../../game/state.js';
 import { drawLiftBeadShadow, type FillPopEnvelope } from '../bead-render.js';
@@ -467,28 +468,23 @@ export function drawTimerBonusLabel(builder: RenderModelBuilder, snap: BeadsSnap
 }
 
 export interface IronMountFrameRect { x: number; y: number; w: number; h: number; cx: number; cy: number; inset: number; }
-/** 计算成品展厅木框包围盒（Y-up）：紧包非 void 实际图案，严钳在进度条下沿与托盘上沿之间。 */
+/** 计算成品展厅木框包围盒（Y-up）：按 1.00 非 void 图案包围盒 + 拍 4 脉冲缩放，严钳于进度条与托盘间。 */
 export function computeIronMountFrame(
-    snap: BeadsSnapshot, boardScale: number, trayTopY: number, hudBottomY: number, out: IronMountFrameRect,
+    snap: BeadsSnapshot, boardScale: number, trayTopY: number, hudBottomY: number, out: IronMountFrameRect, stage = 4,
 ): IronMountFrameRect {
     const rows = snap.gridRows, cols = snap.gridCols, pitch = snap.gridPitch, cell = snap.gridCell;
     const bCx = snap.gridLeft + (pitch * (cols - 1) + cell) * 0.5;
     const bCy = snap.gridTop - (pitch * (rows - 1) + cell) * 0.5;
     let rMin = rows, rMax = -1, cMin = cols, cMax = -1;
     for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) {
-        if (!snap.cells[i * cols + j]!.void) {
-            if (i < rMin) rMin = i; if (i > rMax) rMax = i;
-            if (j < cMin) cMin = j; if (j > cMax) cMax = j;
-        }
+        if (!snap.cells[i * cols + j]!.void) { if (i < rMin) rMin = i; if (i > rMax) rMax = i; if (j < cMin) cMin = j; if (j > cMax) cMax = j; }
     }
     if (rMax < rMin) { rMin = 0; rMax = rows - 1; cMin = 0; cMax = cols - 1; }
-    const xL = bCx + (snap.gridLeft + pitch * cMin - bCx) * boardScale;
-    const xR = bCx + (snap.gridLeft + pitch * cMax + cell - bCx) * boardScale;
-    const yT = bCy + (snap.gridTop - pitch * rMin - bCy) * boardScale;
-    const yB = bCy + (snap.gridTop - pitch * rMax - cell - bCy) * boardScale;
-    const padX = Math.max(44, cell * 1.4), padTop = Math.max(30, cell * 0.9), padBot = Math.max(34, cell * 1.0);
-    const x0 = Math.max(46, xL - padX), x1 = Math.min(DESIGN_W - 46, xR + padX);
-    const y0 = Math.max(trayTopY + 12, yB - padBot), y1 = Math.min(hudBottomY - 12, yT + padTop);
+    const fS = stage === 4 ? Math.max(1, boardScale / IRON_FRAME_FIT_SCALE) : 1;
+    const padX = Math.max(46, cell * 1.45), padTop = Math.max(28, cell * 0.95), padBot = Math.max(36, cell * 1.15);
+    const xL = bCx + (snap.gridLeft + pitch * cMin - padX - bCx) * fS, xR = bCx + (snap.gridLeft + pitch * cMax + cell + padX - bCx) * fS;
+    const yB = bCy + (snap.gridTop - pitch * rMax - cell - padBot - bCy) * fS, yT = bCy + (snap.gridTop - pitch * rMin + padTop - bCy) * fS;
+    const x0 = Math.max(42, xL), x1 = Math.min(DESIGN_W - 42, xR), y0 = Math.max(trayTopY + 12, yB), y1 = Math.min(hudBottomY - 12, yT);
     const w = Math.max(160, x1 - x0), h = Math.max(160, y1 - y0);
     out.x = x0; out.y = y0; out.w = w; out.h = h; out.cx = x0 + w * 0.5; out.cy = y0 + h * 0.5;
     out.inset = Math.max(16, Math.min(22, Math.round(Math.min(w, h) * 0.045)));
