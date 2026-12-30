@@ -17,6 +17,7 @@ import { SKIN_PRICES_COINS } from '../../config/tuning/menu-meta.js';
 import { discountedCosmeticPrice, VFX_THEME_PRICES_COINS } from '../../config/tuning/menu-shop-cat.js';
 import { DIALOG_CONTENT_TEXTURES, type DialogTitleKey } from '../../config/tuning/dialog.js';
 import { DEFAULT_BEAD_STYLE_ID, skinHallStyleIds } from '../../config/bead-styles/registry.js';
+import type { TableMatVariant } from '../../config/skins/mat-variants.js';
 import { registeredSkins, type BeadsSkin } from '../../config/skins/registry.js';
 import { registeredVfxThemes, type VfxTheme } from '../../config/vfx-themes.js';
 import { WOOD_CONTROL_INK } from '../../config/wood-palette.js';
@@ -43,7 +44,7 @@ import { TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT } from '../wood-controls.js';
 export interface ConfirmPageDeps {
     readonly powerupIcon: (builder: RenderModelBuilder, type: AllPowerupType, cx: number, cy: number, size: number, geo: ModalFrameGeometry) => void;
     readonly effectShort: (type: AllPowerupType, level: number) => string;
-    readonly tableMatTrayRaw: (builder: RenderModelBuilder, x: number, y: number, sw: number, sh: number, skin: BeadsSkin, beadStyleId: string, beadSizePx: number, geo: ModalFrameGeometry) => void;
+    readonly tableMatTrayRaw: (builder: RenderModelBuilder, x: number, y: number, sw: number, sh: number, skin: BeadsSkin, beadStyleId: string, beadSizePx: number, geo: ModalFrameGeometry, matVariant?: TableMatVariant) => void;
     readonly vfxThemeTrayRaw: (builder: RenderModelBuilder, x: number, y: number, sw: number, sh: number, theme: VfxTheme, beadStyleId: string, beadSizePx: number, geo: ModalFrameGeometry) => void;
     readonly fourPreviewBeads: (builder: RenderModelBuilder, cx: number, cy: number, beadSize: number, beadGap: number, styleId: string) => void;
     readonly titleKeys: { readonly buy: DialogTitleKey; readonly equip: DialogTitleKey };
@@ -198,7 +199,7 @@ function drawSkinConfirmContentLeg(
         const tw = frameLen(geo, CONFIRM_MAT_TRAY_W);
         const th = frameLen(geo, CONFIRM_MAT_TRAY_H);
         deps.tableMatTrayRaw(builder, cx - tw / 2, beadsY - th / 2, tw, th, matSkin, styleId,
-            frameLen(geo, CONFIRM_MAT_BEAD), geo);
+            frameLen(geo, CONFIRM_MAT_BEAD), geo, data.matVariant);
     } else {
         // 4 颗并排放大珠子（按当前目标珠面 styleId 绘制）
         deps.fourPreviewBeads(builder, cx, beadsY,

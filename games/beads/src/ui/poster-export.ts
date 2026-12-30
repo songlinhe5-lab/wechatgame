@@ -7,12 +7,16 @@
  */
 import {
   Canvas2DRenderer,
+  createTintBlitResolver,
   NullSocialPort,
   RenderModelBuilder,
   Viewport,
+  type BlitResolver,
   type Canvas2DLike,
   type GameServices,
   type ShareOptions,
+  type TextureRegistry,
+  type TintSpriteCache,
 } from '@wxgame/framework';
 import { POSTER_H, POSTER_SHARE_TITLE_MAX, POSTER_W, SHARE_IMAGE_REL } from '../config/tuning/poster.js';
 
@@ -35,6 +39,20 @@ export interface OffscreenCanvasLike {
 
 /** 宿主注入的离屏画布工厂（`BeadsBootstrap` = `hostEnv.createOffscreenCanvas`；harness = `document.createElement('canvas')`）。 */
 export type OffscreenCanvasFactory = (width: number, height: number) => unknown | null;
+
+/** `[WXG-T-1472]` 离屏海报导出纹理与染色解析器选项（缺失时安全回退无纹理路径）。 */
+export interface PosterExportRenderOptions {
+  readonly textureRegistry?: TextureRegistry;
+  readonly blitResolver?: BlitResolver;
+}
+
+const EMPTY_TINT_CACHE = { get: () => undefined } as unknown as TintSpriteCache;
+let _hostTextureRegistry: TextureRegistry | undefined;
+
+/** 宿主侧登记已装载纹理注册表，供 `exportPosterImage` 默认消费（传入 `undefined` 清空）。 */
+export function setPosterTextureRegistry(registry?: TextureRegistry): void {
+  _hostTextureRegistry = registry;
+}
 
 export interface PosterExportResult {
   readonly kind: 'wx-temp' | 'data-url' | 'fallback';
@@ -90,6 +108,7 @@ export function exportPosterImage(
   model: PosterCardModel,
   palette: BeadsPalette,
   factory?: OffscreenCanvasFactory,
+  options?: PosterExportRenderOptions,
 ): PosterExportResult {
   const title = buildPosterShareTitle(model);
   const query = `from=poster&level=${encodeURIComponent(model.level.uid ?? String(model.levelSeq))}`;
@@ -109,8 +128,25 @@ export function exportPosterImage(
     const builder = new RenderModelBuilder(POSTER_W, POSTER_H);
     builder.begin();
     buildPosterRenderModel(builder, model, palette);
-    new Canvas2DRenderer(ctx, viewport, { applyViewportTransform: true, pixelRatio: 1 })
-      .draw(builder.end());
+    const textureRegistry = options?.textureRegistry ?? _hostTextureRegistry;
+    const blitResolver = options?.blitResolver ?? (
+      textureRegistry
+        ? createTintBlitResolver(EMPTY_TINT_CACHE, textureRegistry, (w, h) => {
+          const c = factory(w, h) as OffscreenCanvasLike;
+          if (c) {
+            c.width = w;
+            c.height = h;
+          }
+          return c as never;
+        })
+        : undefined
+    );
+    new Canvas2DRenderer(ctx, viewport, {
+      applyViewportTransform: true,
+      pixelRatio: 1,
+      ...(textureRegistry ? { textureRegistry } : {}),
+      ...(blitResolver ? { blitResolver } : {}),
+    }).draw(builder.end());
     if (typeof canvas.toTempFilePathSync === 'function') {
       const path = canvas.toTempFilePathSync({
         x: 0, y: 0, width: POSTER_W, height: POSTER_H,

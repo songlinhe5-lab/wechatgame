@@ -10,33 +10,34 @@ import type { BeadsSkin, SkinUiTintTokens } from './registry';
 
 const COOL_VIOLET_TOKENS: BeadsPalette = Object.freeze({
     ...DEFAULT_PALETTE,
-    background: '#ECEAF3',
-    panel: '#FFFFFF',
-    panelBorder: '#E2DFF0',
-    slot: '#F7F6FB',
-    slotBorder: '#D8D5E6',
-    slotDashed: '#C9C5DA',
-    cardPressed: '#F7F6FB',
-    cardDisabled: '#F7F6FB',
-    cardDisabledBorder: '#D8D5E6',
+    background: '#DFEFFA',
+    panel: '#F4FAFE',
+    panelBorder: '#D2E2ED',
+    slot: '#ECF6FC',
+    slotBorder: '#CCDCE6',
+    slotDashed: '#C0CFD9',
+    cardPressed: '#ECF6FC',
+    cardDisabled: '#ECF6FC',
+    cardDisabledBorder: '#D2E2ED',
 });
 
 const COOL_VIOLET_UI_TINT: SkinUiTintTokens = Object.freeze({
-    woodFrameTint: '#696187',
-    woodWellTint: '#494362',
-    btnConfirmTint: '#6B5FA0',
-    btnCancelTint: '#F4F2FA',
-    woodLinenTint: '#EAE7F5',
-    tintLightText: '#FAF8FF',
-    tintDarkText: '#2C2742',
+    woodFrameTint: '#487696',
+    woodWellTint: '#2E526B',
+    btnConfirmTint: '#3D7299',
+    btnCancelTint: '#F2F9FD',
+    woodLinenTint: '#E3F2FA',
+    tintLightText: '#F5FBFF',
+    tintDarkText: '#1A364A',
+    progressFillTint: '#8DD0F8',
 });
 
 export const COOL_VIOLET_SKIN: BeadsSkin = Object.freeze({
     id: 'cool-violet',
-    label: '冷紫灰',
+    label: '晴空泡泡',
     pattern: 'studio-grid',
-    tagline: '静谧灰紫网格，专注每一颗落点',
-    posterStamp: '静心手作',
+    tagline: '海盐晴空微云，轻盈泡泡慢浮桌',
+    posterStamp: '晴空泡泡',
     tokens: COOL_VIOLET_TOKENS,
     uiTint: COOL_VIOLET_UI_TINT,
 });

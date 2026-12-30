@@ -18,6 +18,7 @@ import { BEAD_DRAW_INSET, BEAD_DRAW_INSET_SMALL } from '../../config/tuning/visu
 import type { BeadsSnapshot } from '../../game/state.js';
 import { DIALOG_CONTENT_TEXTURES } from '../../config/tuning/dialog.js';
 import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../config/wood-palette.js';
+import { DEFAULT_SKIN_ID, skinById } from '../../config/skins/registry.js';
 import { DEFAULT_VFX_THEME, type VfxTheme } from '../../config/vfx-themes.js';
 import { SELECTED_SHADOW_ALPHA, drawEmptySocket, drawFilledBead, drawSocketTintBase, drawStateRing, fillPopEnvelope, socketTintArmActive, type EmptySocketTintOptions, type FilledBeadOptions } from '../bead-render.js';
 import { menuBitmapReady } from '../meta-widgets.js';
@@ -32,6 +33,22 @@ import { breathe, drawIdleHintRing, drawLiftShadowOn, drawWoodFrame9s, flightInd
 function idleRingForTray(snap: BeadsSnapshot, slot: number): boolean {
     for (let i = 0; i < snap.idleHintCount; i++) {
         if (snap.idleHintSlots[i] === slot) return true;
+    }
+    return false;
+}
+
+/** 盘→托飞行中（`flightProgress < 1`）或旧错峰未轮到的槽：数据已入槽但珠尚未落地显示，槽底须保持满槽尺寸避免提前缩小。 */
+function isTraySlotIncomingHidden(snap: BeadsSnapshot, idx: number): boolean {
+    const flightIdx = flightIndexForTray(snap, idx);
+    if (flightIdx >= 0) return snap.flightProgress[flightIdx]! < 1 && !snap.reduceMotion;
+    if (snap.trayLandCount > 0) {
+        for (let k = 0; k < snap.trayLandCount; k++) {
+            if (snap.trayLandSlots[k] === idx) {
+                const tlStep = snap.trayLandSteps[k]!;
+                const tlMax = snap.trayLandSteps[snap.trayLandCount - 1]!;
+                return tlStep > 0 && snap.trayLandElapsedMs - groupLandOffsetMs(tlStep, tlMax) <= 0;
+            }
+        }
     }
     return false;
 }
@@ -103,99 +120,60 @@ export function drawTray(
     const sizeSmall = snap.beadSize === BEAD_SIZE_SMALL;
     const trayInset = sizeSmall ? BEAD_DRAW_INSET_SMALL : BEAD_DRAW_INSET;
 
-    // White rounded panel behind the slots（面板**贴上沿** ⇒ 带下沿让给 `btn_expand`）。
-    // [WXG-T-237 v6.0 · 用户 2026-10-04 裁定「托盘还是还原之前颜色」] 面板**回中性** `palette.panel`。
-    // 沿革留档：v5.0 曾改「面板底 = 格底（关卡主色 `edge`）」⇒ 托盘与盘面同色同档（实测 #964763 ≡ 格底 97.5），
-    //   但用户看图后裁「还原」⇒ **托盘保持中性收纳区的读感**，与盘面的彩色目标底**刻意区分**。
-    //   ⛔ 该裁定同时撤掉 `mainColorIdx`（关卡主色）字段：随 v5.0 回滚而无人消费 ⇒ 一并删除（不留死代码）。
-    // [EP12-S2/S3 · 2026-10-07 用户裁 P-3=24] 外壳改走 T1 通用绘制面：投影（+3px，shadowInk α0.10）
-    //   + 面 + 1px panelBorder 描边 + **圆角 18→24**（assets-spec §1.3 口径收敛，漂移正式消除）；
-    //   仍打 `back`（桌面通道，blit 之下，S5′-4 判例不动）；内部三段微拱内阴影随后叠上（ink 暖化）。
-    // `[WXG-T-1074]` 托盘面板**不再沉底**（用户 2026-11-25 选 B：盘面豆子溢出到托盘区时须被面板遮住）。
-    // 旧口径 `back: true` 会把面板与内阴影送到宿主 `backGraphics`（节点树最底层、blit 载体之下）
-    // ⇒ 盘面豆子恒压在托盘之上。play 帧全是矢量图元（同层按绘制序），改为普通 Graphics 后
-    // `drawGrid → drawTray(面板→内阴影→槽→珠)` 的顺序即层序，托盘恒在盘面之前绘制的珠面之上。
-    // `[WXG-T-1081]` 面板**回到 `back`**（撤销 T-1074 的层序改动）：真机 tint 臂下托盘槽底与珠子是
-    // **blit**，而 `graphics` 恒在 `blit` 之上 ⇒ 面板一旦提到普通 Graphics 就会盖住槽底（用户报
-    // 「底槽里的珠子底色被背景板覆盖」，珠孔透出的正是被盖住的槽底）。「盘面豆子溢出托盘区要被遮」
-    // 改由**相机平移边界**承担（盘面底缘不得下探到托盘带；零图元，见 `drawPlayPage` 那段注）。
-    // 方案 D：底槽外框 9s（实底暖木）+ 底槽内框 9s（纯色深胡桃凹槽 #5E3619），
-    // 优先走 9-slice 位图 blit，缺图腿保留程序化矢量回退。
+    // 托盘面板维持中性收纳区，回落 `back` 通道（盘面防溢出由相机平移边界承担）。
+    // 方案 D：底槽外框 9s（实底暖木）+ 内框 9s（深胡桃凹槽）；[WXG-T-1472] 染色统一归口台面垫 `uiTint`。
     const uiFx = uiTintFxForSkin(snap.skinId);
-    if (theme.isClassic) {
-        // L2 灰阶底纹 + 运行时乘法 Tint；四角黄铜铆钉走 L1 固定色程序化叠层避免被主题染灰。
-        if (menuBitmapReady(MENU_TEXTURES.trayOuter9s)) {
-            builder.blit(MENU_TEXTURES.trayOuter9s, lay.panelX, panelBottom, lay.panelW, panelH, { fx: uiFx.trayOuter });
-            const rvInset = 11;
-            const rvStroke = WOOD_CONTROL_INK.confirmStroke;
-            const rvHi = withAlpha(BEAD_HIGHLIGHT_HEX, 0.65);
-            const xL = lay.panelX + rvInset;
-            const xR = lay.panelX + lay.panelW - rvInset;
-            const yB = panelBottom + rvInset;
-            const yT = panelBottom + panelH - rvInset;
-            builder.circle(xL, yT, 3.5, { fill: PLAN_D_BRASS_RIVET, stroke: rvStroke, lineWidth: 1 });
-            builder.circle(xL - 1, yT + 1, 1.1, { fill: rvHi });
-            builder.circle(xR, yT, 3.5, { fill: PLAN_D_BRASS_RIVET, stroke: rvStroke, lineWidth: 1 });
-            builder.circle(xR - 1, yT + 1, 1.1, { fill: rvHi });
-            builder.circle(xL, yB, 3.5, { fill: PLAN_D_BRASS_RIVET, stroke: rvStroke, lineWidth: 1 });
-            builder.circle(xL - 1, yB + 1, 1.1, { fill: rvHi });
-            builder.circle(xR, yB, 3.5, { fill: PLAN_D_BRASS_RIVET, stroke: rvStroke, lineWidth: 1 });
-            builder.circle(xR - 1, yB + 1, 1.1, { fill: rvHi });
-        } else {
-            drawWoodFrame9s(
-                builder,
-                lay.panelX,
-                panelBottom,
-                lay.panelW,
-                panelH,
-                UI_CONTAINER.radiusPanel,
-                3,
-                12,
-                10,
-                0.35,
-            );
-        }
+    const isWarmDefault = snap.skinId === undefined || (skinById(snap.skinId)?.id ?? DEFAULT_SKIN_ID) === DEFAULT_SKIN_ID;
+    if (menuBitmapReady(MENU_TEXTURES.trayOuter9s)) {
+        builder.blit(MENU_TEXTURES.trayOuter9s, lay.panelX, panelBottom, lay.panelW, panelH, { fx: uiFx.trayOuter });
+        const rvInset = 11;
+        const rvStroke = WOOD_CONTROL_INK.confirmStroke;
+        const rvHi = withAlpha(BEAD_HIGHLIGHT_HEX, 0.65);
+        const xL = lay.panelX + rvInset;
+        const xR = lay.panelX + lay.panelW - rvInset;
+        const yB = panelBottom + rvInset;
+        const yT = panelBottom + panelH - rvInset;
+        builder.circle(xL, yT, 3.5, { fill: PLAN_D_BRASS_RIVET, stroke: rvStroke, lineWidth: 1 });
+        builder.circle(xL - 1, yT + 1, 1.1, { fill: rvHi });
+        builder.circle(xR, yT, 3.5, { fill: PLAN_D_BRASS_RIVET, stroke: rvStroke, lineWidth: 1 });
+        builder.circle(xR - 1, yT + 1, 1.1, { fill: rvHi });
+        builder.circle(xL, yB, 3.5, { fill: PLAN_D_BRASS_RIVET, stroke: rvStroke, lineWidth: 1 });
+        builder.circle(xL - 1, yB + 1, 1.1, { fill: rvHi });
+        builder.circle(xR, yB, 3.5, { fill: PLAN_D_BRASS_RIVET, stroke: rvStroke, lineWidth: 1 });
+        builder.circle(xR - 1, yB + 1, 1.1, { fill: rvHi });
+    } else if (isWarmDefault) {
+        drawWoodFrame9s(
+            builder, lay.panelX, panelBottom, lay.panelW, panelH,
+            UI_CONTAINER.radiusPanel, 3, 12, 10, 0.35,
+        );
     } else {
-        // 非默认 4 套：程序化外框出彩 + 顶部 3px 细高光条（0 PNG，不遮内容）。
         builder.rect(lay.panelX, panelBottom, lay.panelW, panelH, {
-            fill: theme.trayOuterFrame,
-            stroke: theme.trayOuterBorder,
+            fill: uiFx.tokens.woodFrameTint,
+            stroke: uiFx.tokens.woodWellTint,
             lineWidth: 2.5,
             radius: UI_CONTAINER.radiusPanel,
-        });
-        builder.rect(lay.panelX + 8, panelBottom + panelH - 3, lay.panelW - 16, 3, {
-            fill: withAlpha(theme.trayOuterHighlight, 0.45),
-            radius: 1.5,
         });
     }
     const innerPadX = 10;
     const innerPadTop = 10;
     const innerPadBot = 10;
     const innerH = Math.max(40, panelH - innerPadTop - innerPadBot);
-    if (theme.isClassic) {
-        if (menuBitmapReady(MENU_TEXTURES.trayInner9s)) {
-            builder.blit(
-                MENU_TEXTURES.trayInner9s,
-                lay.panelX + innerPadX,
-                panelBottom + innerPadBot,
-                lay.panelW - innerPadX * 2,
-                innerH,
-                { fx: uiFx.trayInner },
-            );
-        } else {
-            builder.rect(lay.panelX + innerPadX, panelBottom + innerPadBot, lay.panelW - innerPadX * 2, innerH, {
-                fill: PLAN_D_TRAY_INNER_BG,
-                stroke: WOOD_CONTROL_INK.confirmShadow,
-                lineWidth: 2,
-                radius: 14,
-            });
-        }
+    if (menuBitmapReady(MENU_TEXTURES.trayInner9s)) {
+        builder.blit(
+            MENU_TEXTURES.trayInner9s,
+            lay.panelX + innerPadX,
+            panelBottom + innerPadBot,
+            lay.panelW - innerPadX * 2,
+            innerH,
+            { fx: uiFx.trayInner },
+        );
     } else {
-        // 非默认 4 套：哑光内槽 + 顶暗凹边 + 底柔反光条。
-        const ix = lay.panelX + innerPadX, iy = panelBottom + innerPadBot, iw = lay.panelW - innerPadX * 2;
-        builder.rect(ix, iy, iw, innerH, { fill: theme.trayInnerWell, stroke: theme.trayOuterBorder, lineWidth: 2, radius: 14 });
-        builder.rect(ix + 8, iy + innerH - 7, iw - 16, 5, { fill: withAlpha(theme.trayOuterBorder, 0.14), radius: 2.5 });
-        builder.rect(ix + 12, iy + 3, iw - 24, 3, { fill: withAlpha(theme.trayOuterHighlight, 0.22), radius: 1.5 });
+        builder.rect(lay.panelX + innerPadX, panelBottom + innerPadBot, lay.panelW - innerPadX * 2, innerH, {
+            fill: isWarmDefault ? PLAN_D_TRAY_INNER_BG : uiFx.tokens.woodWellTint,
+            stroke: isWarmDefault ? WOOD_CONTROL_INK.confirmShadow : uiFx.tokens.woodFrameTint,
+            lineWidth: 2,
+            radius: 14,
+        });
     }
 
     // `[WXG-T-1096 · 用户 2026-11-26 裁「槽底走 tint，面板保持压盘面珠」破层序互斥]`
@@ -221,7 +199,8 @@ export function drawTray(
                 if (row >= unlockedRows) continue;
                 drawSocketTintBase(builder, lay.slotCenterX(col), lay.slotCenterY(row), TRAY_SLOT, palette.traySlot);
             } else {
-                drawSocketTintBase(builder, lay.slotCenterX(col), lay.slotCenterY(row), socketFace, palette.traySlot);
+                const baseSize = isTraySlotIncomingHidden(snap, idx) ? TRAY_SLOT : socketFace;
+                drawSocketTintBase(builder, lay.slotCenterX(col), lay.slotCenterY(row), baseSize, palette.traySlot);
             }
         }
         if (rows > unlockedRows) {
@@ -338,50 +317,14 @@ export function drawTray(
             : 0;
         // §5 斜上 15°（2026-09-27 用户拍板）：托盘珠同步斜上，与板上同口径。
         const liftX = (selected || deselectTray) ? -lift * Math.tan((SELECT_LIFT_ANGLE * Math.PI) / 180) : 0;
-        // [WXG-T-240 · 2026-10-04 用户报「点击珠子选择时候，下面的槽没有显示」]
-        //
-        // 病因：上方 `if (slot.state === 'free')` 才画槽 ⇒ **有珠的槽从不画坑**。静息时珠正好盖住坑，
-        // 看不出来；但**选中时珠抬起 `TRAY_SELECTED_LIFT_PX`** ⇒ 坑底位置暴露成一片空白 ⇒ 读作「悬空」。
-        //
-        // 修法：**选中态在珠之前补画槽**。口径与空槽路径**逐字同源**（同 `TRAY_SLOT` / 同
-        // `BEAD_DRAW_INSET` / 同 `maskGauge` / 同 `styleId` / 同 `trayZone`）⇒ 不引入第二套坑绘制。
-        // ⛔ **必须画在 `drawFilledBead` 之前**：画在之后会被珠面完全盖住 = 等于没画
-        //   （同 WXG-T-236 盘面「抬起格也画坑底」的层序结论）。
-        // [WXG-T-240 第二轮 · 2026-10-04 用户续报「托盘上珠子**非抬起状态**，没有槽绘制」]
-        // ⇒ 范围由「仅选中态」扩到「**所有有珠的槽**」：静息时珠面 26 / 格面 30 本该露出 **4dp 坑沿**，
-        //   此前不画槽 ⇒ 珠四周什么都没有（读作浮在面板上）；现在静息也见坑沿（珠「坐进」坑里），
-        //   抬起时珠从坑里升起 ⇒ 两种状态语言一致。
-        // [T-244 十四批 · 用户报「托盘珠发白」· 实测孔心 托盘 (172,172,175) vs 盘面 (142,37,34)]
-        // **[已推翻 → 2026-10-05 新裁定，见本块下方]** 【以下三条为当时理据，原文照录】
-        // **有珠的槽必须带色**。tint 臂的珠孔是**真透**（mask ⌀12 alpha ⇒ 透出下层格面 blit，
-        // 实测孔心 = 下层基色 × 0.70）⇒ 这里 `colorIdx` 传 `undefined` 时 socket 落 `palette.slot`
-        // （#F7F6FB 近白）⇒ 托盘珠的孔读作「贴在珠面上的浅灰贴纸」，而盘面珠透的是**目标色**格底（深）
-        // ⇒ 同一颗珠、同一条绘制序，两个域两种话。矢量臂无此病灶（`facet-4` 自画实色孔底
-        // `pit(targetColorIdx ?? colorIdx)`）⇒ **本缺陷只存在于 tint 臂 = 生产臂**。
-        // ⇒ 口径 = 矢量臂契约的同一回落：**托盘没有目标色 ⇒ 用珠自己的颜色**。
-        // ⚠ **空槽不受本批影响**（上方 `state === 'free'` 分支恒 `undefined` = 中性）⇒ v6.0
-        //   「托盘保持中性收纳区读感」的裁定不动，本批改的只是**有珠处透出什么色**。
-        // [T-244 十四批 · 2026-10-04] 曾把 `slot.colorIdx` 传下来 ⇒ 格底 = 珠色，修的是「托盘珠孔发白」。
-        // [用户 2026-10-05 裁定「格子底色和托盘底色一样，取托盘颜色」]**格底回中性** `palette.slot`
-        // ⇒ 有珠槽与 22 个空槽**同一张图**（珠四周不再是一块珠色方片）。
-        // ⚠ 十四批的病灶并未被撤销：tint 臂的珠孔**真透**（孔色 = 下层基色 × 0.70），格底回中性
-        //   就会透出近白 ⇒ 2026-10-05 曾由**珠自己补 live 孔**承担（`liveHole`，尺与墨 = 烘焙臂同一条
-        //   `drawLiveHole`）。[WXG-T-261 二批 · 用户 2026-10-06 裁「孔需要透明透底」] 槽底已加深为
-        //   `traySlot` 深灰 ⇒ 病灶前提（透出近白）消失 ⇒ **补孔撤除**，真透直接透出槽底本身。
-        //   矢量臂本就不补（风格层集自画实色孔底）⇒ 本二批只动 tint 臂调用参，矢量字节锁零扰动。
-        // ⛔ 一张格面 tile 只有**一个**基色 ⇒ 环与孔共用；要两者异色得扩 mask 合成（已登记，未开批）。
-        // `[WXG-T-1083 · 用户 2026-11-25 令]`「珠面图层应该在底槽下面」⇒ 有珠的槽**不再按珠体尺寸
-        // 内缩坑底**（`beadInset` 传 0 = 坑外廓回到格位 `TRAY_SLOT`）：坑恒比珠大一圈 ⇒ 珠落槽后四周
-        // 露出坑沿，读作「珠子嵌在底槽里」。此前传 `trayInset` ⇒ 坑与珠同尺寸 ⇒ 珠把坑整块盖住
-        // （实帧确认：托盘里前三颗珠只剩珠面，槽沿完全消失）。⚠ 空槽支不受影响（仍按 `trayInset`）。
+        // [WXG-T-240/T-244] 所有有珠槽在珠之前补画坑底（格底回中性 palette.slot，孔区真透）。
+        const incomingHidden = flightHidden || (!flightOwnsTarget && snap.trayLandCount > 0 && isTraySlotIncomingHidden(snap, idx));
         drawEmptySocket(
             builder, cx, cy, palette, TRAY_SLOT, undefined, inks, false, trayInset,
             // `[WXG-T-1096 · 用户 2026-11-26 令「有豆子时候，豆底图案不要超过豆子的轮廓」]`
-            // 有珠槽回 tint 臂（撤 T-1088 的 `forceVector`——它本就未被本函数消费，槽意外
-            // 走 tint 落全局 blit 被面板盖住），mask blit 用 `tintSocketSize` 缩到**珠面尺寸**
-            // ⇒ 坑图案全藏珠下（真透露底）、四周不越珠轮廓；垫底 base rect 同尺寸（容器外预铺）。
-            // 珠（矢量）与槽沿（rim ≡ 珠轮廓）在容器 Graphics 通道压其上，绘制序不变。
-            trayFilledSocketOpts,
+            // 有珠槽回 tint 臂，mask blit 用 `tintSocketSize` 缩到**珠面尺寸** ⇒ 坑图案全藏珠下、
+            // 四周不越珠轮廓；但珠仍在盘→托飞行中（`incomingHidden`）时视觉上为空槽，须保持满槽尺寸。
+            incomingHidden ? trayEmptySocketOpts : trayFilledSocketOpts,
         );
         // `[WXG-T-1357 · spec §2.6]` 非默认主题解锁行槽位深墨细环（随 rowAlpha 渐显）。
         // `[T-Fix-01]` 层序：内槽之后、珠体与分离影之前（避免槽环压画在珠面上）。
@@ -484,18 +427,7 @@ export function drawTray(
             tb.lodLayers = tb.dimMix = tb.forceVector = tb.flight = tb.melt = undefined;
             drawFilledBead(builder, cx, cy, slot.colorIdx, tb);
         }
-        // 方案 D：深胡桃内槽底上不再绘制浅灰 slotBorder 外圈白边，保留珠子自然嵌入式观感。
-        // [T-244 十五批 · 用户裁「框与珠子轮廓对不上 ⇒ 删除」] 原「选中态状态环」（`df18e04` 为
-        // 「抬起 14dp 仍看不清」加的保底）已删：环钉在**槽径 30** 而珠面 26 ⇒ 一圈永远浮在珠外沿
-        // 之外；且盘面早在 WXG-T-165 就裁撤了「错位珠恒亮白环」⇒ 留着 = 托盘独占一种盘面不说的语言。
-        // ⇒ 选中信号回到与盘面**同一套**：抬起 + 分离影 + 孔底透出。
-        // [WXG-T-240 · 2026-10-04 用户裁「蓝点 去掉」] ⛔ **原 F6 选中点已删除**：
-        //   原实现 = `builder.circle(cx, slotBottom - 8, 4, { fill: palette.hintBlue })`
-        //   （F6「选中点 → accent_blue，§3.5 环状提示 ≤8px 圆点」）。
-        //   裁撤理由：**该点正好落在同批补画的坑底上**（WXG-T-240 ①）⇒ 读作「坑底里有个蓝点」，
-        //   与坑的明暗语言混在一起；且抬起动画已足够表达选中。
-        //   ⇒ 选中态的信号改为**纯几何语言**：珠抬起 + 坑可见（见上方 `if (selected) drawEmptySocket`）。
-        //   ⛔ 规格侧同步留档：`ux-spec §3.5` F6 行标「已被用户裁撤（WXG-T-240）」。
+        // 深胡桃内槽底不再绘浅灰外圈白边；选中态以抬起 + 分离影 + 孔底透出表达。
         // GAP-03 引导：首珠所在槽外描边脉冲呼吸（与目标格 `hint` 同周期、同色）。
         if (snap.onboarding && idx === snap.guideSlot) {
             drawStateRing(builder, cx, cy, TRAY_SLOT, palette.hintBlue, hintAlpha(snap.pulseClock, snap.reduceMotion));

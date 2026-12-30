@@ -30,9 +30,10 @@ import { fileURLToPath } from 'node:url';
 
 import { MENU_TEXTURES, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES,
   ALL_POWERUP_TILE_TEXTURES, LEVEL_DETAIL_TEXTURES, LEVEL_SELECT_TEXTURES,
-  TIMEOUT_TEXTURES, SHOP_CAT_TEXTURES } from '../../games/beads/src/config/tuning.ts';
+  TIMEOUT_TEXTURES, SHOP_CAT_TEXTURES, IRON_SWEEPER_TEXTURE } from '../../games/beads/src/config/tuning.ts';
 import { DIALOG_CONTENT_TEXTURES, DIALOG_SHORT_TEXTURE } from '../../games/beads/src/config/tuning/dialog.ts';
 import { OPEN_ARCS } from '../../games/beads/src/config/arcs.ts';
+import { TABLE_MAT_ASSET_ENTRIES } from '../../games/beads/src/config/skins/mat-variants.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '../..');
@@ -51,6 +52,7 @@ const CONST_TABLES = {
   MENU_TEXTURES, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES,
   ALL_POWERUP_TILE_TEXTURES, LEVEL_DETAIL_TEXTURES, LEVEL_SELECT_TEXTURES,
   TIMEOUT_TEXTURES, DIALOG_SHORT_TEXTURE, DIALOG_CONTENT_TEXTURES, SHOP_CAT_TEXTURES,
+  IRON_SWEEPER_TEXTURE,
 };
 const KEY_VALUES = {};
 for (const [name, tbl] of Object.entries(CONST_TABLES)) {
@@ -85,9 +87,14 @@ const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\
 function parseHarnessMenuFile(src) {
   const block = tableBlock(src, 'MENU_FILE');
   if (!block) throw new Error('harness MENU_FILE 表解析失败');
+  const stripped = stripComments(block);
   const out = {};
-  for (const m of stripComments(block).matchAll(/(?:\[([A-Za-z0-9_.]+)\]|'([^']+)')\s*:\s*'([^']+)'/g)) {
+  for (const m of stripped.matchAll(/(?:\[([A-Za-z0-9_.]+)\]|'([^']+)')\s*:\s*'([^']+)'/g)) {
     out[resolveKey(m[1] ?? m[2])] = m[3];
+  }
+  const spread = stripped.match(/Object\.fromEntries\(\s*TABLE_MAT_ASSET_ENTRIES\.map\(\s*\(e\)\s*=>\s*\[\s*e\.id\s*,\s*`([^`]*)\$\{e\.path\}([^`]*)`\s*\]\s*\)\s*\)/);
+  if (spread) {
+    for (const e of TABLE_MAT_ASSET_ENTRIES) out[e.id] = `${spread[1]}${e.path}${spread[2]}`;
   }
   return out;
 }
@@ -103,34 +110,39 @@ function parseHarnessMaskFile(src) {
 function parseCocosBitmapAssets(src) {
   const block = tableBlock(src, 'BITMAP_ASSETS');
   if (!block) throw new Error('Cocos BITMAP_ASSETS 表解析失败');
+  const stripped = stripComments(block);
   const out = {};
-  for (const m of stripComments(block).matchAll(
+  for (const m of stripped.matchAll(
     /\[([A-Za-z0-9_.]+)\]:\s*\{\s*path:\s*'([^']+)'(?:[^}]*?bundle:\s*'([^']+)')?\s*\}/g)) {
     out[resolveKey(m[1])] = { path: m[2], bundle: m[3] || 'textures' };
   }
+  if (/Object\.fromEntries\(\s*TABLE_MAT_ASSET_ENTRIES\.map\(/.test(stripped)) {
+    for (const e of TABLE_MAT_ASSET_ENTRIES) out[e.id] = { path: e.path, bundle: 'textures' };
+  }
   return out;
 }
-/** Cocos `MASK_ASSETS`（无后缀 mask 逻辑名 → { uuid, path }）。 */
+/** Cocos `MASK_ASSETS`（无后缀 mask 逻辑名 → { uuid, path, bundle }）。 */
 function parseCocosMaskAssets(src) {
   const block = tableBlock(src, 'MASK_ASSETS');
   if (!block) throw new Error('Cocos MASK_ASSETS 表解析失败');
   const out = {};
   for (const m of stripComments(block).matchAll(
-    /'([^']+)'\s*:\s*\{\s*uuid:\s*'([0-9a-f-]{36})',\s*path:\s*'([^']+)'\s*\}/g)) {
-    out[m[1]] = { uuid: m[2], path: m[3] };
+    /'([^']+)'\s*:\s*\{\s*uuid:\s*'([0-9a-f-]{36})',\s*path:\s*'([^']+)'(?:,\s*bundle:\s*'([^']+)')?\s*\}/g)) {
+    out[m[1]] = { uuid: m[2], path: m[3], bundle: m[4] || 'mainres' };
   }
   return out;
 }
 
 /** 与 `serve-harness.mjs` ASSET_MAPS 同源的白名单前缀映射（含回退根）。 */
 const ASSET_MAPS = [
-  { prefix: '/mask-assets/', dirs: ['tools/mask-preview/cocos-assets', 'games/beads/cocos/assets/mainres'] },
+  { prefix: '/mask-assets/', dirs: ['tools/mask-preview/cocos-assets', 'games/beads/cocos/assets/mainres', 'games/beads/cocos/assets/textures'] },
   { prefix: '/menu-assets/', dirs: ['games/beads/design/art/final/assets/menu', 'games/beads/design/art/final/v1/assets/menu'] },
   { prefix: '/level-assets/', dirs: ['games/beads/design/levels/assets'] },
   { prefix: '/powerup-assets/', dirs: ['games/beads/design/art/final/assets/powerup'] },
   { prefix: '/detail-assets/', dirs: ['games/beads/design/art/final/assets/detail'] },
   { prefix: '/play-assets/', dirs: ['games/beads/design/art/final/assets/play'] },
   { prefix: '/cat-assets/', dirs: ['games/beads/design/art/final/assets/cat'] },
+  { prefix: '/cocos-textures/', dirs: ['games/beads/cocos/assets/textures'] },
 ];
 function resolveHarnessAsset(file) {
   const full = file.startsWith('/') ? file : `/menu-assets/${file}`;
@@ -263,6 +275,8 @@ function selftest(data, runtime) {
       { ...base, cocosBitmap: { ...base.cocosBitmap, bitmap__ghost: { path: 'ghost', bundle: 'textures' } } }, 1],
     ['A·harness 多出一条未豁免键',
       { ...base, harnessMenu: { ...base.harnessMenu, bitmap__ghost: 'ui_ghost.png' } }, 1],
+    ['A·台面垫展开项在 harness 漏登记',
+      { ...base, harnessMenu: Object.fromEntries(Object.entries(base.harnessMenu).filter(([k]) => k !== 'table-mat:decor:sakura:tl')) }, 1],
     ['B·mask 表少一条',
       { ...base, cocosMask: Object.fromEntries(Object.entries(base.cocosMask).slice(1)) }, 1],
     ['B·mask 底图名漂移',

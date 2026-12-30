@@ -26,6 +26,7 @@ import { drawBeadFace } from './menu-signage.js';
 import { STAR_LABELS, isPressed } from './meta-widgets.js';
 import { formatDurationMmSs } from './gallery-view.js';
 import { DEFAULT_SKIN_ID, skinById } from '../config/skins/registry.js';
+import type { TableMatVariant } from '../config/skins/mat-variants.js';
 import { drawTableMatPosterMat } from './table-mat-surface.js';
 import { TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT, drawShopCat, drawWoodActionButton, drawWoodContentFrame } from './wood-controls.js';
 import { UI_FONT, scrimFill } from './ui-theme.js';
@@ -53,6 +54,8 @@ export interface PosterCardModel {
   readonly shopCat?: ShopCatViewData;
   /** `[WXG-T-1446]` 当前穿戴台面垫 id（用于装裱画芯底色与质感联动；缺省回落默认暖纸）。 */
   readonly skinId?: string;
+  /** `[WXG-T-1465]` 台面垫 A/B/C 款型（缺省回落 `'a'`）。 */
+  readonly matVariant?: TableMatVariant;
 }
 
 const PEGBOARD_HOLE_COLOR = withAlpha(WOOD_CONTROL_INK.shadowInk, 0.56);
@@ -196,7 +199,7 @@ export function buildPosterRenderModel(
       radius: 10,
     });
   }
-  drawTableMatPosterMat(builder, matSkin, af.x + 14, af.y + 14, Math.max(1, af.w - 28), Math.max(1, af.h - 28), 0.45, 8);
+  drawTableMatPosterMat(builder, matSkin, af.x + 14, af.y + 14, Math.max(1, af.w - 28), Math.max(1, af.h - 28), 0.45, 8, model.matVariant);
   drawBeadFace(builder, model.level, g.artFace.x, g.artFace.y, g.artFace.w, g.artFace.h, palette,
     undefined, model.beadStyle, model.beadSize as BeadSizeKind, 'center', false, undefined, true);
 
@@ -438,7 +441,7 @@ export function drawPosterPreviewPage(
       radius: 10,
     });
   }
-  drawTableMatPosterMat(builder, previewMatSkin, fx + 14, fy + 14, frameSize - 28, frameSize - 28, 0.52, 8);
+  drawTableMatPosterMat(builder, previewMatSkin, fx + 14, fy + 14, frameSize - 28, frameSize - 28, 0.52, 8, data.matVariant);
   const level = data.galleryCardLevel;
   const beadSize = 212;
   if (level !== undefined) {

@@ -36,6 +36,8 @@ import { MASK_CANONICAL_SIZE } from '../framework/core/bake/mask-spec';
 import { MASK_TILE_SUFFIX, maskTileInnerPx } from '../framework/core/bake/mask-tile';
 import { ALL_POWERUP_TILE_TEXTURES, BEAD_PITCH, BELOW_GRAPHICS_TEXTURE_IDS, BOSS_THUMB_TEXTURES, IRON_SWEEPER_TEXTURE, LEVEL_DETAIL_TEXTURES, LEVEL_SELECT_TEXTURES, MENU_TEXTURES, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES, SHOP_CAT_TEXTURES, TILE_BLEED, TIMEOUT_TEXTURES } from '../game/config/tuning';
 import { DIALOG_CONTENT_TEXTURES, DIALOG_SHORT_TEXTURE } from '../game/config/tuning/dialog';
+import { TABLE_MAT_ASSET_ENTRIES, TABLE_MAT_CORNER_TEXTURE_IDS, TABLE_MAT_TEXTURES } from '../game/config/skins/mat-variants';
+import { setPosterTextureRegistry } from '../game/ui/poster-export';
 import { OPEN_ARCS } from '../game/config/arcs';
 import { parseTintColor, tintFxBase, tintFxDimRead } from '../framework/core/bake/tint-composite';
 import { frostGrayCombined, frostPixels, frostRead, grayFxRead, grayWipeRead } from '../framework/core/bake/gray-fx';
@@ -236,6 +238,7 @@ const ARC_TEXTURE_IDS: ReadonlySet<string> = new Set(
 const NO_TRIM_TEXTURE_IDS: ReadonlySet<string> = new Set<string>([
     ...ARC_TEXTURE_IDS,
     MENU_TEXTURES.signboard,
+    ...TABLE_MAT_CORNER_TEXTURE_IDS,
 ]);
 
 const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>> = {
@@ -422,6 +425,9 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     [SHOP_CAT_TEXTURES.style5Sunbathe]: { path: 'cat/style5/cat_midou_sunbathe' },
     [SHOP_CAT_TEXTURES.style5Nap]: { path: 'cat/style5/cat_midou_nap' },
     [SHOP_CAT_TEXTURES.style5Pounce]: { path: 'cat/style5/cat_midou_pounce' },
+    // `[WXG-T-1472]` 台面垫 V2.1 18 张资产（3 底纹 + 12 定制可见区贴片 + 3 微呼吸精灵）；
+    // 投放于 `textures` 分包 `table-mats/`，待 Wave 2 美术入库与 Cocos 编辑器签发 `.meta`（L1）；未就绪时自动走程序化降级。
+    ...Object.fromEntries(TABLE_MAT_ASSET_ENTRIES.map((e) => [e.id, { path: e.path }])),
 };
 
 /**
@@ -625,6 +631,9 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
     private _atlasNodeRef: Node | null = null;
     /** `[WXG-T-1122]` 整格底 tile 的独立底层节点：建一次即恒在珠图集之下，热路径零兄弟重排。 */
     private _tileNodeRef: Node | null = null;
+    /** `[WXG-T-1465]` 台面垫第 1 层（通铺底纹）与第 2 层（边角水彩）固定子容器，零逐帧兄弟重排。 */
+    private _backTileNodeRef: Node | null = null;
+    private _backCornerNodeRef: Node | null = null;
     private _ready = false;
     /** [WXG-T-1005] Bootstrap launch 拿它 await 再 start loop，避免菜单第一帧闪 v1 矢量腿。 */
     public warmupPromise: Promise<number> | null = null;
@@ -654,6 +663,7 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         private readonly _uiLayer: Node,
         private readonly _clipLayer: Node | null = null,
         private readonly _hostEnv?: EngineHostEnv,
+        private readonly _backLayer: Node | null = null,
     ) { }
     /** 裁切期间的 blit 改挂到蒙版下（坐标与 UI 层相同）。 */
     private _clipOn = false;
@@ -726,7 +736,7 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
                 return false;
             }
             this._bitmaps.set(texId, sf);
-            if (PIXEL_BAKE_TEXTURE_IDS.has(texId)) {
+            if (PIXEL_BAKE_TEXTURE_IDS.has(texId) || texId.indexOf('table-mat:') === 0) {
                 const img = await loadBitmapImage(a.path, a.bundle);
                 if (img) this._bitmapImages.set(texId, img);
             }
@@ -752,6 +762,8 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         });
         // `[WXG-T-280]` 菜单腿同源：按 id 查存在性 ⇒ 缺件只退该元素程序化腿，不影响其余。
         setMenuBitmapResolver((textureId: string) => this._bitmaps.has(textureId));
+        // `[WXG-T-1472]` 同步已装载位图至海报离屏导出注册表（缺图自动安全回退）。
+        setPosterTextureRegistry({ get: (id: string) => this._bitmapImages.get(id) });
         return loaded;
     }
 
@@ -1071,14 +1083,20 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         // `_uiLayer`，以节点身份区分；框架不透传「是否默认」这一信息）。未容器化 tint
         // （世界珠腿）与 `BELOW_GRAPHICS_TEXTURE_IDS` 白名单腿行为逐字节不变。
         // （`scoped` / `unscooped` / `tileBlit` 已上移至世界腿分流处，`[WXG-T-1257]`。）
+        const backBlit = cmd.back === true && !this._clipOn;
+        const backTileBlit = backBlit && cmd.textureId.indexOf('table-mat:tile:') === 0;
         const below = (base !== undefined && unscooped) || BELOW_GRAPHICS_TEXTURE_IDS.has(cmd.textureId);
         // `[WXG-T-1122]` tile 走独立底层节点：与珠图集分属两个父节点，层序由节点树固定，
         // ⛔ 不再逐帧 setSiblingIndex(0)（真机每帧几百次父节点兄弟数组重排 ⇒ 位 65ms）。
+        // `[WXG-T-1465]` `cmd.back === true`（台面垫通铺底纹与边角水彩）分挂 `_backLayer` 下的固定
+        // `BackTiles`（index 0）与 `BackCorners` 子节点，由节点树固定层序，跳过下方 `!below` 钉位。
         const parent = this._clipOn && this._clipLayer
             ? this._clipLayer
-            : tileBlit ? this._tileNode()
-                : below ? this._atlasNode()
-                    : (scoped ?? this._uiLayer);
+            : backBlit && this._backLayer
+                ? (backTileBlit ? this._backTileNode() : this._backCornerNode())
+                : tileBlit ? this._tileNode()
+                    : below ? this._atlasNode()
+                        : (scoped ?? this._uiLayer);
         if (sp.node.parent !== parent) {
             sp.node.setParent(parent);
             _setterHits.setParent += 1;
@@ -1090,8 +1108,8 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         // `[WXG-T-1048]` 跨容器池位复用后兄弟序会残留旧容器的追加历史：详情帧借走 dialogBg/
         // cellNormal 等池位挂到详情容器，返回帧它们 setParent 回选关容器时插到锁之后 ⇒ 不透明
         // 格底盖住锁。above 池位每帧按命令序（= 借位序）钉死兄弟位，⛔ 不依赖 setParent 追加历史。
-        // below 腿保持原样（珠层垫底语义不变）。
-        if (!below && sp.node.parent === parent) {
+        // below 腿与 backBlit（已由 BackTiles/BackCorners 固定分层）跳过重钉。
+        if (!below && !backBlit && sp.node.parent === parent) {
             const sib = this._used - 1;
             // `[WXG-T-951 修订]` **池位钉位档案**：只在「该槽位上次钉的父节点 / 目标序」变了才调
             // `setSiblingIndex`。真机 `__BLITSTAT` 实测：详情页 921 条 blit 里 **908 条每帧都在重钉**
@@ -1654,6 +1672,64 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
     }
 
     /**
+     * `[WXG-T-1465]` 台面垫第 1 层（无缝通铺底纹）固定底层容器，恒钉在 `_backLayer` 首位。
+     * 与 `_backCornerNode()` 分父后，热路径无需对 68~90 个背景精灵做 `setSiblingIndex` 重排。
+     */
+    private _backTileNode(): Node {
+        if (this._backTileNodeRef && this._backTileNodeRef.isValid) return this._backTileNodeRef;
+        const layer = this._backLayer ?? this._layer;
+        const name = 'BackTiles';
+        const existing = layer.getChildByName(name);
+        if (existing) {
+            this._backTileNodeRef = existing;
+            return existing;
+        }
+        const node = new Node(name);
+        node.addComponent(UITransform);
+        layer.addChild(node);
+        node.setSiblingIndex(0);
+        this._backTileNodeRef = node;
+        return node;
+    }
+
+    /**
+     * `[WXG-T-1465]` 台面垫第 2 层（对角水彩角贴）固定容器，恒排在 `BackTiles` 之后。
+     */
+    private _backCornerNode(): Node {
+        if (this._backCornerNodeRef && this._backCornerNodeRef.isValid) return this._backCornerNodeRef;
+        const layer = this._backLayer ?? this._layer;
+        const name = 'BackCorners';
+        const existing = layer.getChildByName(name);
+        if (existing) {
+            this._backTileNode();
+            existing.setSiblingIndex(1);
+            this._backCornerNodeRef = existing;
+            return existing;
+        }
+        // 确保 BackTiles 先建立且占据 index 0
+        this._backTileNode();
+        const node = new Node(name);
+        node.addComponent(UITransform);
+        layer.addChild(node);
+        node.setSiblingIndex(1);
+        this._backCornerNodeRef = node;
+        return node;
+    }
+
+    /** `[WXG-T-1472]` 供 `BackAmbientController` 读取已装载的 SpriteFrame（未就绪返回 undefined）。 */
+    getSpriteFrame(textureId: string): SpriteFrame | undefined {
+        return this._bitmaps.get(textureId);
+    }
+
+    /** `[WXG-T-1472]` 供 `BackAmbientController` 挂载到 `BackBlitLayer` 下固定节点。 */
+    getBackLayerNode(): Node | null {
+        if (!this._backLayer) return null;
+        this._backTileNode();
+        this._backCornerNode();
+        return this._backLayer;
+    }
+
+    /**
      * 图集画布 + 纹理（与节点无关）。
      *
      * ⚠ **必须先于首格可用**：旧写法把建纹理放在 `_atlasNode()` 里，而 `_atlasNode()`
@@ -1874,12 +1950,13 @@ export function maybeCreateBeadsBlitCarrier(
     hostEnv?: EngineHostEnv,
     openData?: OpenDataProvider | null,
     openDataTextureId?: string,
+    backLayer?: Node | null,
 ): CocosBlitCarrierLike | null {
     const dbgQ = hostEnv?.getLaunchQuery().blitdbg;
     if (dbgQ === '1' || dbgQ === 'true') _blitDbg = true;
     else if (dbgQ === '0' || dbgQ === 'false') _blitDbg = false;
     if (!carrierSwitchOn(hostEnv)) return null;
-    const carrier = new BeadsBlitCarrier(layer, uiLayer, clipLayer ?? null, hostEnv);
+    const carrier = new BeadsBlitCarrier(layer, uiLayer, clipLayer ?? null, hostEnv, backLayer ?? null);
     if (openData && openDataTextureId) {
         carrier.registerDynamicTexture(openDataTextureId, () => {
             const canvas = (openData as { sharedCanvas?: unknown }).sharedCanvas;

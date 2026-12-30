@@ -10,6 +10,7 @@
 import type { BeadSizeKind } from '../config/tuning/bead-style.js';
 import type { AllPowerupType } from '../config/tuning/gameplay-powerups.js';
 import type { ShopCatStyleSet } from '../config/tuning/menu-shop-cat.js';
+import type { TableMatVariant } from '../config/skins/mat-variants.js';
 import type { MenuAnchors } from '../config/tuning/menu-wall.js';
 
 import type { ModalPhase } from '@wxgame/framework';
@@ -138,6 +139,8 @@ export interface MetaViewData {
     readonly beadSize: BeadSizeKind;
     /** EP12-S8 行4 第三钮回显（与暂停面板共读同一 game getter ⇒ 两入口恒一致）。 */
     readonly skinId: string;
+    /** `[WXG-T-1465]` 台面垫一期 A/B/C 款型（设置页切换、装扮馆预览、海报复用）。 */
+    readonly matVariant?: TableMatVariant;
     /** `[WXG-T-1357]` 光效托盘主题 id 与 S12 良工 9 折券余额（壳层每帧只读投影）。 */
     readonly vfxThemeId?: string;
     readonly stampDiscountTickets?: number;

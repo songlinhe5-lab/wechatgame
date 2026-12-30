@@ -25,6 +25,7 @@ import { SMART_AUTO_SELECT_DEFAULT } from '../config/tuning/motion-flight';
 // `'warm-paper'` 字面量。
 import { DEFAULT_BEAD_STYLE_ID, isRegisteredStyleId } from '../config/bead-styles/registry';
 import { DEFAULT_SKIN_ID, skinById } from '../config/skins/registry';
+import { DEFAULT_MAT_VARIANT, isTableMatVariant, type TableMatVariant } from '../config/skins/mat-variants';
 import { DEFAULT_VFX_THEME_ID, isRegisteredVfxThemeId } from '../config/vfx-themes';
 
 /**
@@ -92,6 +93,10 @@ export interface BeadsSettings {
    * ⛔ **SAVE_VERSION 不 bump**（同上判例）。
    */
   readonly skinId: string;
+  /**
+   * `[WXG-T-1465]` 台面垫一期两层无框 A/B/C 款型（默认 `'a'`，逐字段降级，⛔ 不 bump `SAVE_VERSION`）。
+   */
+  readonly matVariant: TableMatVariant;
   /**
    * `[WXG-T-1357]` 整套光效主题与托盘皮肤 id（默认 `DEFAULT_VFX_THEME_ID`；
    * 非法值逐字段回落默认，⛔ `SAVE_VERSION` 不 bump）。
@@ -286,6 +291,7 @@ export function defaultBeadsSave(): BeadsSave {
       beadStyle: DEFAULT_BEAD_STYLE_ID,
       beadSize: BEAD_SIZE_DEFAULT,
       skinId: DEFAULT_SKIN_ID,
+      matVariant: DEFAULT_MAT_VARIANT,
       vfxThemeId: DEFAULT_VFX_THEME_ID,
     },
   };
@@ -318,6 +324,7 @@ export function normalizeSettings(raw: unknown): BeadsSettings {
   const styleRaw = isRecord(raw) ? raw['beadStyle'] : undefined;
   const sizeRaw = isRecord(raw) ? raw['beadSize'] : undefined;
   const skinRaw = isRecord(raw) ? raw['skinId'] : undefined;
+  const matRaw = isRecord(raw) ? raw['matVariant'] : undefined;
   const vfxRaw = isRecord(raw) ? raw['vfxThemeId'] : undefined;
   return {
     bgmMuted: boolField(raw, 'bgmMuted', false),
@@ -342,6 +349,7 @@ export function normalizeSettings(raw: unknown): BeadsSettings {
       typeof skinRaw === 'string' && skinRaw !== '' && skinById(skinRaw) !== undefined
         ? skinRaw
         : DEFAULT_SKIN_ID,
+    matVariant: isTableMatVariant(matRaw) ? matRaw : DEFAULT_MAT_VARIANT,
     vfxThemeId:
       typeof vfxRaw === 'string' && isRegisteredVfxThemeId(vfxRaw)
         ? vfxRaw
@@ -655,6 +663,7 @@ function settingsEqual(a: BeadsSettings, b: BeadsSettings): boolean {
     a.beadStyle === b.beadStyle &&
     a.beadSize === b.beadSize &&
     a.skinId === b.skinId &&
+    a.matVariant === b.matVariant &&
     a.vfxThemeId === b.vfxThemeId
   );
 }

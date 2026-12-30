@@ -101,7 +101,7 @@ export function drawPlayPage(
     if (activeSkin && activeSkin.pattern !== 'none') {
         const matX = Math.min(0, visXMin);
         const matW = Math.max(DESIGN_W, visXMax) - matX;
-        drawTableMatSurface(builder, activeSkin, matX, 0, matW, builder.height, true, false, 1);
+        drawTableMatSurface(builder, activeSkin, matX, 0, matW, builder.height, true, false, 1, undefined, snap.matVariant);
     }
     // `[WXG-T-1086 · 用户 2026-11-26 实帧]` ⛔ HUD **不在盘面之前**画：旧顺序 HUD→盘面 ⇒ 盘面珠压在
     // 时间胶囊/帮助钮之上（截图里 `04:35` 被珠子遮住）。HUD 是常驻 UI，必须恒在最上层 ⇒ 移到末尾。

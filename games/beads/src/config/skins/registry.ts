@@ -86,6 +86,8 @@ export interface SkinUiTintTokens {
     readonly tintLightText: string;
     /** 浅色次钮与亚麻卡心上的深字色。 */
     readonly tintDarkText: string;
+    /** `[WXG-T-1472]` 完成度进度条亮色填充与末端小珠色。 */
+    readonly progressFillTint: string;
 }
 
 export interface BeadsSkin {
@@ -109,62 +111,64 @@ export interface BeadsSkin {
 
 const SAKURA_LINEN_TOKENS: BeadsPalette = Object.freeze({
     ...DEFAULT_PALETTE,
-    background: '#F4E7EA',
-    panel: '#FCF7F8',
-    panelBorder: '#E6D6DA',
-    slot: '#F8F0F2',
-    slotBorder: '#DFCFD3',
-    slotDashed: '#D2C1C6',
-    cardPressed: '#F8F0F2',
-    cardDisabled: '#F8F0F2',
-    cardDisabledBorder: '#E6D6DA',
+    background: '#F7E3EA',
+    panel: '#FDF5F7',
+    panelBorder: '#EAD5DC',
+    slot: '#FAF0F3',
+    slotBorder: '#E3CCD4',
+    slotDashed: '#D6BFC7',
+    cardPressed: '#FAF0F3',
+    cardDisabled: '#FAF0F3',
+    cardDisabledBorder: '#EAD5DC',
 });
 const SAKURA_LINEN_UI_TINT: SkinUiTintTokens = Object.freeze({
     woodFrameTint: '#9B606B',
     woodWellTint: '#6E3F49',
     btnConfirmTint: '#A35666',
     btnCancelTint: '#FCF3F5',
-    woodLinenTint: '#F5E7EA',
+    woodLinenTint: '#F6E6EB',
     tintLightText: '#FFF8F9',
     tintDarkText: '#4A232C',
+    progressFillTint: '#F7B0C0',
 });
 export const SAKURA_LINEN_SKIN: BeadsSkin = Object.freeze({
     id: 'sakura-linen',
-    label: '浅樱亚麻',
+    label: '樱窗日光',
     pattern: 'sakura-linen',
-    tagline: '窗边微风落樱，轻盈柔和桌面',
-    posterStamp: '樱窗小记',
+    tagline: '午后窗光落樱，甜暖治愈手作台',
+    posterStamp: '樱窗日光',
     tokens: SAKURA_LINEN_TOKENS,
     uiTint: SAKURA_LINEN_UI_TINT,
 });
 
 const CELADON_CLOTH_TOKENS: BeadsPalette = Object.freeze({
     ...DEFAULT_PALETTE,
-    background: '#E2EFE9',
-    panel: '#F5FAF7',
-    panelBorder: '#CFE0D8',
-    slot: '#EEF6F2',
-    slotBorder: '#C7D8D0',
-    slotDashed: '#B8CBC2',
-    cardPressed: '#EEF6F2',
-    cardDisabled: '#EEF6F2',
-    cardDisabledBorder: '#CFE0D8',
+    background: '#DCEFD9',
+    panel: '#F3FAF2',
+    panelBorder: '#CAE0C7',
+    slot: '#EAF5E8',
+    slotBorder: '#C3D9C0',
+    slotDashed: '#B7CCB4',
+    cardPressed: '#EAF5E8',
+    cardDisabled: '#EAF5E8',
+    cardDisabledBorder: '#CAE0C7',
 });
 const CELADON_CLOTH_UI_TINT: SkinUiTintTokens = Object.freeze({
-    woodFrameTint: '#4A786D',
-    woodWellTint: '#32564E',
-    btnConfirmTint: '#3F7467',
-    btnCancelTint: '#F2F9F6',
-    woodLinenTint: '#E5F2EC',
-    tintLightText: '#F5FFFA',
-    tintDarkText: '#1E3B34',
+    woodFrameTint: '#4D7B59',
+    woodWellTint: '#32573C',
+    btnConfirmTint: '#41764F',
+    btnCancelTint: '#F2FAF3',
+    woodLinenTint: '#E2F1E3',
+    tintLightText: '#F5FFF6',
+    tintDarkText: '#1D3B24',
+    progressFillTint: '#9ED48A',
 });
 export const CELADON_CLOTH_SKIN: BeadsSkin = Object.freeze({
     id: 'celadon-cloth',
-    label: '青瓷素布',
+    label: '林间晴光',
     pattern: 'celadon-weave',
-    tagline: '温润青瓷布纹，清雅安神一局',
-    posterStamp: '青瓷雅集',
+    tagline: '树影斑驳细麻，清新护眼午后桌',
+    posterStamp: '林间晴光',
     tokens: CELADON_CLOTH_TOKENS,
     uiTint: CELADON_CLOTH_UI_TINT,
 });
@@ -189,6 +193,7 @@ const WALNUT_LIGHT_UI_TINT: SkinUiTintTokens = Object.freeze({
     woodLinenTint: '#EAE0D1',
     tintLightText: '#FFF7EB',
     tintDarkText: '#361E0F',
+    progressFillTint: '#F0C37B',
 });
 export const WALNUT_LIGHT_SKIN: BeadsSkin = Object.freeze({
     id: 'walnut-light',
@@ -220,6 +225,7 @@ const WINTER_FLEECE_UI_TINT: SkinUiTintTokens = Object.freeze({
     woodLinenTint: '#E6E9F0',
     tintLightText: '#F7F9FC',
     tintDarkText: '#262B3A',
+    progressFillTint: '#B8C4E8',
 });
 export const WINTER_FLEECE_SKIN: BeadsSkin = Object.freeze({
     id: 'winter-fleece',
@@ -251,6 +257,7 @@ const GINGHAM_LINEN_UI_TINT: SkinUiTintTokens = Object.freeze({
     woodLinenTint: '#EFEAE0',
     tintLightText: '#FFFBF2',
     tintDarkText: '#3E2A16',
+    progressFillTint: '#F2C883',
 });
 export const GINGHAM_LINEN_SKIN: BeadsSkin = Object.freeze({
     id: 'gingham-linen',

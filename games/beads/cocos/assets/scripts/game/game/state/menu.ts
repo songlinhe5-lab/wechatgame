@@ -9,6 +9,7 @@ import { BEAD_SIZE_DEFAULT, FACET4_STYLE_ID, type BeadSizeKind } from '../../con
 import { VIBRATE_DEFAULT } from '../../config/tuning/menu-meta';
 
 import { DEFAULT_SKIN_ID } from '../../config/skins/registry';
+import { DEFAULT_MAT_VARIANT, type TableMatVariant } from '../../config/skins/mat-variants';
 import { DEFAULT_VFX_THEME_ID } from '../../config/vfx-themes';
 
 export interface MenuSnapshotFields {
@@ -40,6 +41,8 @@ export interface MenuSnapshotFields {
    * `save-schema::normalizeSettings` 降级为默认肤 ⇒ view 可直接消费。
    */
   skinId: string;
+  /** `[WXG-T-1465]` 台面垫一期两层无框 A/B/C 款型（真源 = `GameSettings`）。 */
+  matVariant: TableMatVariant;
   /** `[WXG-T-1357]` 整套光效主题与托盘皮肤 id（view 查 `config/vfx-themes` 渲染）。 */
   vfxThemeId: string;
 
@@ -65,6 +68,7 @@ export function createMenuShard(): MenuSnapshotFields {
     beadSize: BEAD_SIZE_DEFAULT,
     // 默认肤与存档层同一真源（`registry.DEFAULT_SKIN_ID`），⛔ 不得另写字面量。
     skinId: DEFAULT_SKIN_ID,
+    matVariant: DEFAULT_MAT_VARIANT,
     vfxThemeId: DEFAULT_VFX_THEME_ID,
     starsTotal: 0,
   };

@@ -33,12 +33,6 @@ function capture(w: number, h: number, fn: (b: RenderModelBuilder) => void): rea
     return b.end().commands;
 }
 
-function parseAlpha(color: string | undefined): number {
-    if (!color) return 1;
-    const m = /^rgba\([^,]+,[^,]+,[^,]+,\s*([0-9.]+)\)$/i.exec(color.trim());
-    return m ? Number(m[1]) : 1;
-}
-
 function makeHarness() {
     return createBeadsHarness({
         noAssemble: true,
@@ -53,54 +47,30 @@ describe('WXG-T-1463 · S1 局内真路径（drawPlayPage）接线闭合', () =>
         expect(registeredSkinIds()).toEqual(['warm-paper', 'cool-violet', 'sakura-linen', 'celadon-cloth']);
     });
 
-    it('drawPlayPage 渲染 cool-violet / sakura-linen / celadon-cloth 时输出对应 back: true 外缘轻装饰', () => {
+    it('drawPlayPage 渲染 cool-violet / sakura-linen / celadon-cloth 时输出两层无框 back: true 装饰', () => {
         const h = makeHarness();
         const baseSnap = h.game.snapshot;
 
-        // cool-violet：16 条 alpha ≈ 0.22 的四角准星与左右刻度
-        const violetCmds = capture(DESIGN_W, DESIGN_H, (b) =>
-            drawPlayPage(b, { ...baseSnap, skinId: 'cool-violet' }, DEFAULT_PALETTE, DEMO_BEAD_INKS, true),
-        );
-        const violetDeco = violetCmds.filter(
-            (c): c is Extract<DrawCommand, { kind: 'line' }> =>
-                c.kind === 'line' && c.back === true && Math.abs(parseAlpha(c.stroke) - 0.22) < 0.01,
-        );
-        expect(violetDeco.length).toBe(16);
-
-        // sakura-linen：10 个 alpha ≈ 0.20 的 4 瓣小樱花圆盘 rect + 1 条外实框 + back 亚麻虚线内框
-        const sakuraCmds = capture(DESIGN_W, DESIGN_H, (b) =>
-            drawPlayPage(b, { ...baseSnap, skinId: 'sakura-linen' }, DEFAULT_PALETTE, DEMO_BEAD_INKS, true),
-        );
-        const sakuraDiscs = sakuraCmds.filter(
-            (c): c is Extract<DrawCommand, { kind: 'rect' }> =>
-                c.kind === 'rect'
-                && c.back === true
-                && c.fill !== undefined
-                && c.radius !== undefined
-                && Math.abs(c.radius * 2 - c.w) < 0.01
-                && Math.abs(parseAlpha(c.fill) - 0.20) < 0.01,
-        );
-        expect(sakuraDiscs.length).toBe(10);
-        const sakuraFrames = sakuraCmds.filter(
-            (c): c is Extract<DrawCommand, { kind: 'rect' }> =>
-                c.kind === 'rect' && c.back === true && c.stroke !== undefined,
-        );
-        expect(sakuraFrames.length).toBe(1);
-        const sakuraDashed = sakuraCmds.filter(
-            (c): c is Extract<DrawCommand, { kind: 'line' }> =>
-                c.kind === 'line' && c.back === true && Math.abs(parseAlpha(c.stroke) - 0.22) < 0.01,
-        );
-        expect(sakuraDashed.length).toBeGreaterThanOrEqual(32);
-
-        // celadon-cloth：16 条 alpha ≈ 0.24 的四角中式直角回纹正交线段
-        const celadonCmds = capture(DESIGN_W, DESIGN_H, (b) =>
-            drawPlayPage(b, { ...baseSnap, skinId: 'celadon-cloth' }, DEFAULT_PALETTE, DEMO_BEAD_INKS, true),
-        );
-        const celadonHuiwen = celadonCmds.filter(
-            (c): c is Extract<DrawCommand, { kind: 'line' }> =>
-                c.kind === 'line' && c.back === true && Math.abs(parseAlpha(c.stroke) - 0.24) < 0.01,
-        );
-        expect(celadonHuiwen.length).toBe(16);
+        for (const skinId of ['cool-violet', 'sakura-linen', 'celadon-cloth'] as const) {
+            const cmds = capture(DESIGN_W, DESIGN_H, (b) =>
+                drawPlayPage(b, { ...baseSnap, skinId }, DEFAULT_PALETTE, DEMO_BEAD_INKS, true),
+            );
+            const backRects = cmds.filter(
+                (c): c is Extract<DrawCommand, { kind: 'rect' }> => c.kind === 'rect' && c.back === true,
+            );
+            // 无外框描边矩形
+            expect(backRects.some((r) => r.stroke !== undefined), `${skinId} 不得有外框描边`).toBe(false);
+            // V2.1 缺图降级：无外框描边、无 6 枚大圆盘占位，仍保留底层轻盈通铺纹理线
+            const discs = backRects.filter(
+                (r) => r.fill !== undefined && r.radius !== undefined && Math.abs(r.radius * 2 - r.w) < 0.01,
+            );
+            expect(discs.length, `${skinId} 不得再绘旧 6 枚角部圆盘占位`).toBe(0);
+            // 仍保留轻盈底纹线
+            const backLines = cmds.filter(
+                (c): c is Extract<DrawCommand, { kind: 'line' }> => c.kind === 'line' && c.back === true,
+            );
+            expect(backLines.length, `${skinId} 应含底层通铺纹理`).toBeGreaterThan(10);
+        }
     });
 });
 
@@ -108,64 +78,28 @@ describe('WXG-T-1463 · S2 装扮馆预览卡三面同源与 K-186 缩放', () =
     const geoFull = { cx: 0, cy: 0, x: 0, y: 0, w: 0, h: 0, scale: 1 };
     const geoHalf = { cx: 0, cy: 0, x: 0, y: 0, w: 0, h: 0, scale: 0.5 };
 
-    it('一期 4 款预览样本与局内视觉同源（去冗余独创元素）且 scale=0.5/1 命令数一致', () => {
+    it('一期 4 款预览样本仅呈现底色与底纹平铺（零线条、零上层点缀）且 scale=0.5/1 命令数一致', () => {
         const warmFull = capture(DESIGN_W, DESIGN_H, (b) =>
             drawTableMatTrayRaw(b, 100, 200, 216, 128, WARM_PAPER_SKIN, 'matte', 24, geoFull),
         );
         const warmHalf = capture(DESIGN_W, DESIGN_H, (b) =>
             drawTableMatTrayRaw(b, 100, 200, 108, 64, WARM_PAPER_SKIN, 'matte', 12, geoHalf),
         );
-        expect(warmFull.length).toBeGreaterThanOrEqual(8);
+        expect(warmFull.length).toBe(2);
         expect(warmHalf.length).toBe(warmFull.length);
-        expect(warmFull.some((c) => c.kind === 'circle' || c.kind === 'polygon')).toBe(false);
+        expect(warmFull.some((c) => c.kind === 'line' || c.kind === 'circle' || c.kind === 'polygon')).toBe(false);
 
-        const violetFull = capture(DESIGN_W, DESIGN_H, (b) =>
-            drawTableMatTrayRaw(b, 100, 200, 216, 128, COOL_VIOLET_SKIN, 'matte', 24, geoFull),
-        );
-        const violetHalf = capture(DESIGN_W, DESIGN_H, (b) =>
-            drawTableMatTrayRaw(b, 100, 200, 108, 64, COOL_VIOLET_SKIN, 'matte', 12, geoHalf),
-        );
-        expect(violetFull.some((c) => c.kind === 'circle')).toBe(false);
-        expect(
-            violetFull.filter(
-                (c): c is Extract<DrawCommand, { kind: 'line' }> =>
-                    c.kind === 'line' && Math.abs(parseAlpha(c.stroke) - 0.48) < 0.01,
-            ).length,
-        ).toBe(16);
-        expect(violetHalf.length).toBe(violetFull.length);
-
-        const sakuraFull = capture(DESIGN_W, DESIGN_H, (b) =>
-            drawTableMatTrayRaw(b, 100, 200, 216, 128, SAKURA_LINEN_SKIN, 'matte', 24, geoFull),
-        );
-        const sakuraHalf = capture(DESIGN_W, DESIGN_H, (b) =>
-            drawTableMatTrayRaw(b, 100, 200, 108, 64, SAKURA_LINEN_SKIN, 'matte', 12, geoHalf),
-        );
-        const swatchDiscs = sakuraFull.filter(
-            (c): c is Extract<DrawCommand, { kind: 'rect' }> =>
-                c.kind === 'rect' && c.fill !== undefined && c.radius !== undefined && Math.abs(c.radius * 2 - c.w) < 0.01,
-        );
-        expect(swatchDiscs.length).toBe(10);
-        const swatchDashed = sakuraFull.filter(
-            (c): c is Extract<DrawCommand, { kind: 'line' }> =>
-                c.kind === 'line' && Math.abs(parseAlpha(c.stroke) - 0.40) < 0.01,
-        );
-        expect(swatchDashed.length).toBe(32);
-        expect(sakuraHalf.length).toBe(sakuraFull.length);
-
-        const celadonFull = capture(DESIGN_W, DESIGN_H, (b) =>
-            drawTableMatTrayRaw(b, 100, 200, 216, 128, CELADON_CLOTH_SKIN, 'matte', 24, geoFull),
-        );
-        const celadonHalf = capture(DESIGN_W, DESIGN_H, (b) =>
-            drawTableMatTrayRaw(b, 100, 200, 108, 64, CELADON_CLOTH_SKIN, 'matte', 12, geoHalf),
-        );
-        expect(celadonFull.some((c) => c.kind === 'polygon')).toBe(false);
-        expect(
-            celadonFull.filter(
-                (c): c is Extract<DrawCommand, { kind: 'line' }> =>
-                    c.kind === 'line' && Math.abs(parseAlpha(c.stroke) - 0.52) < 0.01,
-            ).length,
-        ).toBe(16);
-        expect(celadonHalf.length).toBe(celadonFull.length);
+        for (const skin of [COOL_VIOLET_SKIN, SAKURA_LINEN_SKIN, CELADON_CLOTH_SKIN] as const) {
+            const full = capture(DESIGN_W, DESIGN_H, (b) =>
+                drawTableMatTrayRaw(b, 100, 200, 216, 128, skin, 'matte', 24, geoFull),
+            );
+            const half = capture(DESIGN_W, DESIGN_H, (b) =>
+                drawTableMatTrayRaw(b, 100, 200, 108, 64, skin, 'matte', 12, geoHalf),
+            );
+            expect(full.some((c) => c.kind === 'clip' || c.kind === 'line')).toBe(false);
+            expect(full.length).toBeGreaterThan(warmFull.length);
+            expect(half.length).toBe(full.length);
+        }
     });
 });
 
@@ -210,9 +144,9 @@ describe('WXG-T-1463 · S3 双端海报画芯与暖纸零漂移', () => {
             .toEqual(capture(DESIGN_W, DESIGN_H, (b) => drawPosterPreviewPage(b, makePreview(undefined), DEFAULT_PALETTE, emptyLayout)));
 
         for (const [skin, stamp] of [
-            [COOL_VIOLET_SKIN, '静心手作'],
-            [SAKURA_LINEN_SKIN, '樱窗小记'],
-            [CELADON_CLOTH_SKIN, '青瓷雅集'],
+            [COOL_VIOLET_SKIN, '晴空泡泡'],
+            [SAKURA_LINEN_SKIN, '樱窗日光'],
+            [CELADON_CLOTH_SKIN, '林间晴光'],
         ] as const) {
             const cardCmds = capture(POSTER_W, POSTER_H, (b) => buildPosterRenderModel(b, makeCard(skin.id), DEFAULT_PALETTE));
             expect(cardCmds.some((c) => c.kind === 'clip')).toBe(true);
@@ -250,14 +184,13 @@ describe('WXG-T-1463 · S4 边界回落与零尺寸安全保护', () => {
 describe('WXG-T-1463 · S5 全量 7 款 S6 零嵌套裁切不变量', () => {
     const idGeo = { cx: 0, cy: 0, x: 0, y: 0, w: 0, h: 0, scale: 1 };
 
-    it('allKnownSkins() 全量 7 款均零 clip/unclip/blit 且图元数 >= 8', () => {
+    it('allKnownSkins() 全量 7 款均零 clip/unclip 且图元数 >= 2', () => {
         for (const skin of allKnownSkins()) {
             const cmds = capture(DESIGN_W, DESIGN_H, (b) =>
                 drawTableMatTrayRaw(b, 100, 200, 216, 128, skin, 'matte', 24, idGeo),
             );
             expect(cmds.some((c) => c.kind === 'clip' || c.kind === 'unclip')).toBe(false);
-            expect(cmds.some((c) => c.kind === 'blit')).toBe(false);
-            expect(cmds.length).toBeGreaterThanOrEqual(8);
+            expect(cmds.length).toBeGreaterThanOrEqual(2);
         }
     });
 });

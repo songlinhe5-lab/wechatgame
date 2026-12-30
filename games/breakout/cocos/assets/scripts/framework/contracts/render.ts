@@ -19,6 +19,8 @@ export type BlitFx = Readonly<Record<string, BlitFxValue>>;
 export interface BlitOptions {
   readonly alpha?: number;
   readonly fx?: BlitFx;
+  /** `[WXG-T-1465]` true ⇒ 落到静态底衬层 BackBlitLayer（Background 之上、BoardOutline/BlitLayer 之下，不随盘面缩放平移）。 */
+  readonly back?: boolean;
 }
 
 export type UiSegment = 'page' | 'hud' | 'modal' | 'toast';
@@ -107,6 +109,7 @@ export interface BlitCommand {
   readonly h: number;
   readonly alpha?: number;
   readonly fx?: BlitFx;
+  readonly back?: boolean;
 }
 
 export interface ClipCommand {

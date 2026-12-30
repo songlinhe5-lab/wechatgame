@@ -113,6 +113,8 @@ export class Bootstrap extends Component {
   private _graphics: Graphics | null = null;
   /** `[WXG-T-256]` 底图提交体（`model.background` 的全屏 rect），恒在珠下。 */
   private _back: Graphics | null = null;
+  /** `[WXG-T-1465]` 背景位图层：Background 之上、BoardOutline 之下（台面垫通铺底纹与边角水彩）。 */
+  private _backBlitLayer: Node | null = null;
   /** `[WXG-T-1115]` Outline 静态层（盘面剪影描边），Background 之上、BlitLayer 之下。 */
   private _outline: Graphics | null = null;
   /** `[WXG-T-1122]` 抬起影矢量层：BlitTiles 之上、BlitAtlas 之下。 */
@@ -203,6 +205,7 @@ export class Bootstrap extends Component {
     _clipLayer?: Node,
     _hostEnv?: EngineHostEnv,
     _openData?: OpenDataProvider | null,
+    _backLayer?: Node,
   ): CocosBlitCarrierLike | null {
     return null;
   }
@@ -436,6 +439,11 @@ export class Bootstrap extends Component {
     root.addChild(backNode);
     this._back = backNode.addComponent(Graphics);
 
+    // `[WXG-T-1465]` 背景位图层：夹在 Background 与 BoardOutline 之间，供 `blit({ back: true })` 落位。
+    const backBlitLayer = new Node('BackBlitLayer');
+    root.addChild(backBlitLayer);
+    this._backBlitLayer = backBlitLayer;
+
     // `[WXG-T-1115]` Outline 静态层：盘面剪影描边（back polygon）的专属提交体，
     // 位于 Background 之上、BlitLayer 之下（= 旧 back polygon 的观感层序）。
     // 冻结协议见 `CocosRendererOptions.outlineGraphics`：几何不变时只平移本节点。
@@ -630,6 +638,7 @@ export class Bootstrap extends Component {
         this._menuClip?.blitLayer,
         this._hostEnv ?? undefined,
         this._app.services.openData ?? null,
+        this._backBlitLayer ?? undefined,
       )
       : null;
     // [WXG-T-1005] 拿 warmupPromise 等它 resolve 再 start loop —— 菜单第一帧不闪 v1 矢量腿。

@@ -15,6 +15,7 @@ import { BEAD_CELL } from '../../config/tuning/board-grid.js';
 import { SKIN_PRICES_COINS } from '../../config/tuning/menu-meta.js';
 import { UI_CONTAINER, VFX_THEME_PRICES_COINS } from '../../config/tuning/menu-shop-cat.js';
 import { skinHallStyleIds } from '../../config/bead-styles/registry.js';
+import { DEFAULT_MAT_VARIANT, type TableMatVariant } from '../../config/skins/mat-variants.js';
 import { registeredSkins, type BeadsSkin } from '../../config/skins/registry.js';
 import { registeredVfxThemes, type VfxTheme } from '../../config/vfx-themes.js';
 import { drawFilledBead } from '../bead-render.js';
@@ -98,6 +99,7 @@ function tableMatStatusText(skin: BeadsSkin, currentSkinId: string): string {
 export function drawTableMatTrayRaw(
     builder: RenderModelBuilder, x: number, y: number, sw: number, sh: number,
     skin: BeadsSkin, _beadStyleId: string, _beadSizePx: number, geo: ModalFrameGeometry,
+    matVariant: TableMatVariant = DEFAULT_MAT_VARIANT,
 ): void {
     drawTableMatPreviewSwatch(
         builder, skin, x, y, sw, sh,
@@ -107,17 +109,19 @@ export function drawTableMatTrayRaw(
         frameLen(geo, 1.8),
         frameLen(geo, 2.5),
         frameLen(geo, 8),
+        matVariant,
     );
 }
 
 function drawTableMatTray(
     builder: RenderModelBuilder, cx: number, cy: number, w: number, h: number,
     skin: BeadsSkin, beadStyleId: string, beadSize: number, geo: ModalFrameGeometry,
+    matVariant: TableMatVariant = DEFAULT_MAT_VARIANT,
 ): void {
     const sw = frameLen(geo, w);
     const sh = frameLen(geo, h);
     drawTableMatTrayRaw(builder, frameX(geo, cx) - sw / 2, frameY(geo, cy) - sh / 2, sw, sh,
-        skin, beadStyleId, frameLen(geo, beadSize), geo);
+        skin, beadStyleId, frameLen(geo, beadSize), geo, matVariant);
 }
 
 /** 画一张台面垫卡（与珠面卡同卡槽几何：名称 + 低饱和色板托盘 + 底部状态钮）。 */
@@ -130,6 +134,7 @@ export function drawTableMatCard(
     pressed: boolean,
     reduceMotion: boolean,
     geo: ModalFrameGeometry = IDENTITY_GEO,
+    matVariant: TableMatVariant = DEFAULT_MAT_VARIANT,
 ): void {
     const skin = registeredSkins()[skinIndex];
     if (!skin) return;
@@ -150,7 +155,7 @@ export function drawTableMatCard(
     const trayW = card.w - CARD_PAD * 2;
     const trayH = Math.min(TABLE_MAT_CARD_TRAY_H, midTop - midBottom - 8);
     drawTableMatTray(builder, card.x + card.w / 2, (midTop + midBottom) / 2 + dy, trayW, trayH,
-        skin, beadStyleId, TABLE_MAT_CARD_BEAD, geo);
+        skin, beadStyleId, TABLE_MAT_CARD_BEAD, geo, matVariant);
 
     drawSkinActionButton(builder, frameX(geo, card.x + CARD_PAD), frameY(geo, card.y + CARD_PAD + dy),
         frameLen(geo, card.w - CARD_PAD * 2), frameLen(geo, CARD_BTN_H),

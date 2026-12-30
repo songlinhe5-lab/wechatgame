@@ -478,8 +478,8 @@ describe('WXG-T-1357 S2 —— 经典态零漂移与未注册 id 回落', () => 
 
 // ══════════════════════════════════════════════════════════════ S3 程序化托盘皮肤
 
-describe('WXG-T-1357 S3 —— 非默认 4 套程序化托盘皮肤（0 PNG）与扩容兼容', () => {
-    it('逐套出现外框 / 高光条 / 内槽 / 槽环，0 托盘纹理 blit', () => {
+describe('WXG-T-1357 S3 —— 托盘染色统一归口台面垫 uiTint（V2.1 解耦 VfxTheme 覆写）', () => {
+    it('非经典 VfxTheme 下仍保留槽环，托盘外框/内槽不再被 VfxTheme 覆写（零托盘 9s blit 缺图时走默认暖木回退）', () => {
         const base = baseSnap();
         for (const theme of NON_CLASSIC_THEMES) {
             const snap: Snap = {
@@ -492,29 +492,15 @@ describe('WXG-T-1357 S3 —— 非默认 4 套程序化托盘皮肤（0 PNG）�
             };
             const cmds = render(snap).commands;
 
-            const outer = rectsOf(cmds).find(
-                (r) => r.fill === theme.trayOuterFrame
-                    && r.stroke === theme.trayOuterBorder
-                    && r.lineWidth === 2.5
-                    && r.radius === UI_CONTAINER.radiusPanel,
+            const outerOverride = rectsOf(cmds).find(
+                (r) => r.fill === theme.trayOuterFrame && r.stroke === theme.trayOuterBorder,
             );
-            expect(outer, `${theme.id} 外框`).toBeDefined();
+            expect(outerOverride, `${theme.id} 不应再覆写托盘外框`).toBeUndefined();
 
-            const highlight = rectsOf(cmds).find(
-                (r) => r.fill === withAlpha(theme.trayOuterHighlight, 0.45)
-                    && r.h === 3
-                    && r.radius === 1.5
-                    && outer !== undefined && r.w === outer.w - 16,
+            const wellOverride = rectsOf(cmds).find(
+                (r) => r.fill === theme.trayInnerWell && r.stroke === theme.trayOuterBorder,
             );
-            expect(highlight, `${theme.id} 顶部高光条`).toBeDefined();
-
-            const well = rectsOf(cmds).find(
-                (r) => r.fill === theme.trayInnerWell
-                    && r.stroke === theme.trayOuterBorder
-                    && r.lineWidth === 2
-                    && r.radius === 14,
-            );
-            expect(well, `${theme.id} 内槽`).toBeDefined();
+            expect(wellOverride, `${theme.id} 不应再覆写托盘内槽`).toBeUndefined();
 
             const rings = circlesOf(cmds).filter(
                 (c) => c.stroke === withAlpha(theme.traySlotRing, 0.28)
@@ -558,11 +544,7 @@ describe('WXG-T-1357 S3 —— 非默认 4 套程序化托盘皮肤（0 PNG）�
             );
         expect(rings).toHaveLength(slots.length);
         const wellIdx = cmds.findIndex(
-            (c) => c.kind === 'rect'
-                && c.fill === theme.trayInnerWell
-                && c.stroke === theme.trayOuterBorder
-                && c.lineWidth === 2
-                && c.radius === 14,
+            (c) => c.kind === 'rect' && c.radius === 14 && c.lineWidth === 2,
         );
         expect(wellIdx).toBeGreaterThanOrEqual(0);
 
@@ -593,10 +575,7 @@ describe('WXG-T-1357 S3 —— 非默认 4 套程序化托盘皮肤（0 PNG）�
         const theme = vfxThemeById('window-sakura')!;
         const outerH = (cmds: readonly DrawCommand[]): number => {
             const outer = rectsOf(cmds).find(
-                (r) => r.fill === theme.trayOuterFrame
-                    && r.stroke === theme.trayOuterBorder
-                    && r.lineWidth === 2.5
-                    && r.radius === UI_CONTAINER.radiusPanel,
+                (r) => r.radius === UI_CONTAINER.radiusPanel && r.w > 400,
             );
             if (!outer) throw new Error('outer frame not found');
             return outer.h;

@@ -5,6 +5,7 @@
 import { BEAD_SIZE_LABELS, beadStyleLabel, type BeadSizeKind } from '../config/tuning/bead-style.js';
 import type { ShopCatStyleSet } from '../config/tuning/menu-shop-cat.js';
 import { skinLabel } from '../config/skins/registry.js';
+import type { TableMatVariant } from '../config/skins/mat-variants.js';
 
 /**
  * `[WXG-T-434]` E4 幽灵符号开关。v1.8（WXG-T-934）起随暂停面板去设置化迁入菜单设置
@@ -61,6 +62,8 @@ export interface SettingsContentData {
     readonly beadStyle: string;
     readonly beadSize: BeadSizeKind;
     readonly skinId: string;
+    /** 历史台面垫款型投影字段（仅保留旧档兼容，设置页已退场；可选，缺省 = `'a'`）。 */
+    readonly matVariant?: TableMatVariant;
     /** `[WXG-T-1335 P3-C4]` 当前咪豆双套（`'cycle-cat-style'` 行文案数据源；可选，缺省判读 = 暖绒三花）。 */
     readonly catStyleSet?: ShopCatStyleSet;
     /** 当前按住的钮（只读；无则 `null`）。 */

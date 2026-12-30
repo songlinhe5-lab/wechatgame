@@ -50,7 +50,7 @@ function mulGray(luma: number, hex: string): [number, number, number] {
 describe('多主题 L2 uiTint 对比度门禁（WCAG 2.1 AA ≥ 4.5:1）', () => {
     const skins = allKnownSkins();
 
-    it('全部已注册皮肤均具备完整的 7 键 uiTint 色表且通过 AA 对比度门禁', () => {
+    it('全部已注册皮肤均具备完整的 8 键 uiTint 色表且通过 AA 对比度门禁', () => {
         expect(skins.length).toBeGreaterThanOrEqual(4);
         for (const skin of skins) {
             const t = skin.uiTint;
@@ -70,6 +70,10 @@ describe('多主题 L2 uiTint 对比度门禁（WCAG 2.1 AA ≥ 4.5:1）', () =>
             const linenCr = contrastRatio(darkText, mulGray(185, t.woodLinenTint));
             expect(cancelCr, `${skin.id} btnCancel @ L=185`).toBeGreaterThanOrEqual(4.5);
             expect(linenCr, `${skin.id} woodLinen @ L=185`).toBeGreaterThanOrEqual(4.5);
+
+            // `[WXG-T-1472]` 进度条亮色填充 vs 凹槽深底 ≥ 4.5:1
+            const progressCr = contrastRatio(parseHex(t.progressFillTint), parseHex(t.woodWellTint));
+            expect(progressCr, `${skin.id} progressFill vs woodWell`).toBeGreaterThanOrEqual(4.5);
         }
     });
 });
@@ -88,10 +92,11 @@ describe('uiTintFxForSkin 零分配查表与局内/弹窗资源物理隔离不�
         const cool = uiTintFxForSkin('cool-violet');
         expect(cool).not.toBe(warm);
         expect(uiTintFxForSkin('cool-violet')).toBe(cool);
-        expect(mulTintFxRead(cool.trayOuter)).toBe('#696187');
+        expect(mulTintFxRead(cool.trayOuter)).toBe('#487696');
         expect(nineSliceFxRead(cool.trayOuter)).toEqual({ capX: 64, capY: 64 });
-        expect(mulTintFxRead(cool.playBtn)).toBe('#6B5FA0');
+        expect(mulTintFxRead(cool.playBtn)).toBe('#3D7299');
         expect(nineSliceFxRead(cool.playBtn)).toEqual({ capX: 48, capY: 36 });
+        expect(mulTintFxRead(cool.matTile)).toBe('#DFEFFA');
     });
 
     it('drawHud：常态计时木牌施加 L2 主题 mulTint，告急态 hudTimerUrgent 严守 L1 零 tint', () => {
@@ -112,7 +117,7 @@ describe('uiTintFxForSkin 零分配查表与局内/弹窗资源物理隔离不�
             );
             expect(normalWoodBlit).toBeDefined();
             if (normalWoodBlit?.kind === 'blit') {
-                expect(mulTintFxRead(normalWoodBlit.fx)).toBe('#696187');
+                expect(mulTintFxRead(normalWoodBlit.fx)).toBe('#487696');
             }
 
             // 2. 告急态 + 暮紫皮肤 ⇒ hudTimerUrgent 不带任何 mulTint（L1 语义告急红）
@@ -157,7 +162,7 @@ describe('uiTintFxForSkin 零分配查表与局内/弹窗资源物理隔离不�
             );
             expect(navBlit).toBeDefined();
             if (navBlit?.kind === 'blit') {
-                expect(mulTintFxRead(navBlit.fx)).toBe('#6B5FA0');
+                expect(mulTintFxRead(navBlit.fx)).toBe('#3D7299');
                 expect(nineSliceFxRead(navBlit.fx)).toEqual({ capX: 48, capY: 36 });
             }
 
@@ -173,7 +178,7 @@ describe('uiTintFxForSkin 零分配查表与局内/弹窗资源物理隔离不�
             );
             expect(expBlit).toBeDefined();
             if (expBlit?.kind === 'blit') {
-                expect(mulTintFxRead(expBlit.fx)).toBe('#6B5FA0');
+                expect(mulTintFxRead(expBlit.fx)).toBe('#3D7299');
                 expect(nineSliceFxRead(expBlit.fx)).toEqual({ capX: 48, capY: 36 });
             }
         } finally {

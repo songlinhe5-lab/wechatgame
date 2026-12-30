@@ -394,6 +394,7 @@ export class MenuInputViewCoordinator {
         v.beadStyle = play.beadStyle;
         v.beadSize = play.beadSize;
         v.skinId = play.skinId;
+        v.matVariant = play.matVariant;
         // `[WXG-T-1357]` 光效托盘主题与 S12 良工 9 折券余额投影（每帧只读，零分配）。
         v.vfxThemeId = play.vfxThemeId;
         v.stampDiscountTickets = m ? m.stampDiscountTickets : 0;

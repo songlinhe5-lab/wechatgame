@@ -125,7 +125,7 @@ export const MENU_SHARD_FIELDS = [
     'bgmMuted', 'sfxMuted', 'reduceMotion', 'largeText', 'vibrate',
     // `[WXG-T-434]` E4 幽灵符号开关同属设置档 ⇒ 归本片（虽供对局页渲染，口径同 `beadStyle`）。
     'ghostSymbol',
-    'beadStyle', 'beadSize', 'skinId',
+    'beadStyle', 'beadSize', 'skinId', 'matVariant',
     // `[WXG-T-1357]` 光效主题 id 同属设置档（白名单扩单 +1 行，经用户授权）。
     'vfxThemeId',
     'starsTotal',

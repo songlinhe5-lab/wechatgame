@@ -115,6 +115,7 @@ type BlitSlot = {
   h: number;
   alpha?: number;
   fx?: BlitFx;
+  back?: boolean;
 };
 
 /** {@link RenderModelBuilder.endLive} 复用外壳的**可变**形态（消费侧只读）。 */
@@ -507,6 +508,7 @@ export class RenderModelBuilder {
       slot.h = h;
       slot.alpha = out;
       slot.fx = opts?.fx;
+      slot.back = opts?.back;
       this._commands.push(slot);
       return;
     }
@@ -514,6 +516,7 @@ export class RenderModelBuilder {
       kind: 'blit', textureId, x, y, w, h,
       ...(out !== undefined ? { alpha: out } : {}),
       ...(opts?.fx !== undefined ? { fx: opts.fx } : {}),
+      ...(opts?.back !== undefined ? { back: opts.back } : {}),
     });
   }
 
@@ -752,9 +755,15 @@ export class RenderModelBuilder {
           sigMixNum(cmd.h);
           const alpha = cmd.alpha;
           const fx = cmd.fx;
-          sigMixU32((alpha !== undefined ? 1 : 0) | (fx !== undefined ? 2 : 0));
+          const back = cmd.back;
+          sigMixU32(
+            (alpha !== undefined ? 1 : 0)
+            | (fx !== undefined ? 2 : 0)
+            | (back !== undefined ? 4 : 0),
+          );
           if (alpha !== undefined) sigMixNum(alpha);
           if (fx !== undefined) sigMixFx(fx);
+          if (back !== undefined) sigMixNum(back ? 1 : 0);
           break;
         }
         case 'clip': {

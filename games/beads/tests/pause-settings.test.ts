@@ -371,6 +371,8 @@ describe('S9 pause & settings', () => {
       skinId: 'warm-paper',
       // [WXG-T-1357] 本腿未触光效托盘 ⇒ 主题 id 保持经典原木默认。
       vfxThemeId: 'classic',
+      // [WXG-T-1465] 本腿未触台面款型 ⇒ 默认保持 A 款。
+      matVariant: 'a',
     });
 
     // Relaunch on the same storage → both toggles echo back.

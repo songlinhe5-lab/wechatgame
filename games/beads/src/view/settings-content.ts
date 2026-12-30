@@ -93,6 +93,7 @@ const MENU_ORDER: readonly SettingsAction[] = [
     'edit-nickname',
     // `[WXG-T-1335 P3-C4]` 咪豆双套行（索引 11；scroll=0 时落在视窗外 ⇒ 既有金样本零漂移）。
     'cycle-cat-style',
+    // `[WXG-T-1472]` 移除 A/B/C 台面款型切换行（收敛为唯一 V2.1 黄金 4 槽；保留 save-schema 读档兼容）。
     'toggle-debug-guides',
     'toggle-debug-playtest',
     // 玩家「重置游戏」行（索引 14；scroll=0 时落在视窗外 ⇒ 既有金样本零漂移）。

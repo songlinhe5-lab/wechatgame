@@ -31,14 +31,21 @@ import {
   maskTileInnerPx,
   tintFx,
 } from '@wxgame/framework';
-import { ALL_POWERUP_TILE_TEXTURES, BEAD_PITCH, LEVEL_DETAIL_TEXTURES, LEVEL_SELECT_TEXTURES, MENU_TEXTURES, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES, SHOP_CAT_TEXTURES, TILE_BLEED, TIMEOUT_TEXTURES } from '../../games/beads/src/config/tuning.js';
-import { setDevSafeInsets, setShowSafeGuides } from '../../games/beads/src/config/tuning/layout.js';
+import { ALL_POWERUP_TILE_TEXTURES, BEAD_PITCH, IRON_SWEEPER_TEXTURE, LEVEL_DETAIL_TEXTURES, LEVEL_SELECT_TEXTURES, MENU_TEXTURES, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES, SHOP_CAT_TEXTURES, TILE_BLEED, TIMEOUT_TEXTURES } from '../../games/beads/src/config/tuning.js';
+import { TABLE_MAT_ASSET_ENTRIES } from '../../games/beads/src/config/skins/mat-variants.js';
+import { DESIGN_W, liveDesignHeight, setDevSafeInsets, setShowSafeGuides } from '../../games/beads/src/config/tuning/layout.js';
 import { OPEN_ARCS } from '../../games/beads/src/config/arcs.js';
+import { VFX_EVENT_BUS_TOPIC, type VfxEmitEvent, type VfxQualityTier, type VfxThemeId } from '../../games/beads/src/config/vfx-events.js';
+import { resolveActiveVfxThemeId } from '../../games/beads/src/config/vfx-theme-manifest.js';
+import { resolvePowerupVfxDesignCoords } from '../../games/beads/src/view/powerup-vfx-coords.js';
+import { resolveGameplayVfxDesignCoords } from '../../games/beads/src/view/vfx-event-coords.js';
 import { setMenuBitmapResolver } from '../../games/beads/src/view/meta-view.js';
+import { setPosterTextureRegistry } from '../../games/beads/src/ui/poster-export.js';
 import { extraStyleTintMaskIds, requiredTintMaskIds } from '../../games/beads/src/view/bead-tint-mask.js';
 import { setBeadTintRuntime, createWhitelistBeadTintRuntime } from '../../games/beads/src/view/bead-render.js';
 import { createBreakoutGame, type BreakoutGame } from '../../games/breakout/src/index.js';
 import { createBeadsAppPlugins, createBeadsShell, DIALOG_CONTENT_TEXTURES, DIALOG_SHORT_TEXTURE, type BeadsShell } from '../../games/beads/src/index.js';
+import { BeadsHarnessVfxOverlay } from './beads-vfx-overlay.js';
 import { mountDialogTemplatePreview, type DialogPreviewHandle } from './dialog-template-preview.js';
 
 // ─────────────────────────────────────────────────────────────── DOM handles
@@ -99,6 +106,11 @@ if (/^(off|0|false)$/i.test(harnessParams.get('hud') ?? '')) document.body?.clas
 const isBeads = harnessParams.get('game') === 'beads';
 const dialogPreviewParam = isBeads ? harnessParams.get('dialogPreview') : null;
 const isDialogPreview = dialogPreviewParam !== null;
+const vfxEnabled = isBeads && !isDialogPreview && harnessParams.get('vfx') !== 'off';
+const qVfxTier = qNum('vfxTier');
+const vfxOverlay: BeadsHarnessVfxOverlay | null = vfxEnabled
+  ? new BeadsHarnessVfxOverlay(qVfxTier !== null && qVfxTier >= 0 && qVfxTier <= 3 ? (Math.round(qVfxTier) as VfxQualityTier) : null)
+  : null;
 // `?meta=menu` boots beads straight into the shell's main menu (批0 路由验证)；
 // 默认 'play' 保持首启直进玩法红线。
 const game = isBeads
@@ -109,6 +121,8 @@ const game = isBeads
     hourglassSlotEnabled: true,
     // `[WXG-T-1362 · spec §2.4]` harness 入口显式开启道具升级 UI + 毕业灵光光韵（默认 false）。
     powerupUpgradeEnabled: true,
+    // 与 Cocos BeadsBootstrap 同源：VFX 覆盖层预热就绪且 tier > 0 时开启 2D 退让门。
+    isGpuPowerupVfxActive: () => vfxOverlay?.isActive === true,
     initialScreen: harnessParams.get('meta') === 'menu' ? 'menu' : 'play',
     // ?studio=http://localhost:8787 ⇒ 主菜单设置页出「导入」钮（WXG-T-179 beads-studio 在线导入）。
     ...(harnessParams.get('studio') ? { studio: { baseUrl: harnessParams.get('studio')! } } : {}),
@@ -156,11 +170,57 @@ const app = new App({
   dynamicHeight: isBeads,
   seed: 'harness',
   plugins: isBeads
-    ? createBeadsAppPlugins(beadsShell, {
-      debugAllowed: true,
-      autoStartMotion: false,
-      readMotionPos: boardCamX,
-    })
+    ? [
+      ...createBeadsAppPlugins(beadsShell, {
+        debugAllowed: true,
+        autoStartMotion: false,
+        readMotionPos: boardCamX,
+      }),
+      ...(vfxOverlay
+        ? [(() => {
+          let offVfx: (() => void) | null = null;
+          let lastTheme: VfxThemeId = 'classic';
+          let lastReduceMotion = false;
+          let lastLevelKey: string | null = null;
+          return {
+            id: 'beads-powerup-gpu-vfx',
+            onInit(initCtx: { services: { events: { on: (topic: string, fn: (payload: unknown) => void) => () => void } } }): void {
+              const initSnap = beadsShell.play.snapshot;
+              lastTheme = resolveActiveVfxThemeId(initSnap?.vfxThemeId ?? beadsShell.play.vfxThemeId);
+              if (initSnap) {
+                lastReduceMotion = initSnap.reduceMotion;
+                vfxOverlay.setReduceMotion(initSnap.reduceMotion);
+                if (initSnap.beadStyle) vfxOverlay.setBeadStyle(initSnap.beadStyle);
+              }
+              void vfxOverlay.prewarmTheme(lastTheme);
+              offVfx = initCtx.services.events.on(VFX_EVENT_BUS_TOPIC, (payload: unknown) => {
+                if (!vfxOverlay.isReady) return;
+                const ev = payload as VfxEmitEvent;
+                const snap = beadsShell.play.snapshot;
+                const designH = liveDesignHeight();
+                vfxOverlay.setDesignSize(DESIGN_W, designH);
+                if (snap) {
+                  const levelKey = `${snap.mode}:${snap.levelIndex}:${snap.levelId}`;
+                  if (lastLevelKey !== null && levelKey !== lastLevelKey) vfxOverlay.resetForNewLevel();
+                  lastLevelKey = levelKey;
+                  const nextTheme = resolveActiveVfxThemeId(snap.vfxThemeId);
+                  if (nextTheme !== lastTheme) { lastTheme = nextTheme; void vfxOverlay.switchTheme(nextTheme); }
+                  if (snap.reduceMotion !== lastReduceMotion) { lastReduceMotion = snap.reduceMotion; vfxOverlay.setReduceMotion(snap.reduceMotion); }
+                  if (ev.kind === 'powerup-sweep') resolvePowerupVfxDesignCoords(ev, snap, designH);
+                  else resolveGameplayVfxDesignCoords(ev, snap, designH);
+                }
+                vfxOverlay.emit(ev, snap?.beadStyle);
+              });
+            },
+            onDispose(): void {
+              offVfx?.();
+              offVfx = null;
+              vfxOverlay.clearActiveSlots();
+            },
+          };
+        })()]
+        : []),
+    ]
     : [new ErrorMonitorPlugin(), new PerfTelemetryPlugin(), new DevConsolePlugin()],
 });
 
@@ -365,17 +425,24 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   // `[WXG-T-1446 · Nano Banana 3]` G04 竖版海报洞洞板底与燕尾金缎带 2 件（母版 = final/assets/detail/ @2x）。
   [DIALOG_CONTENT_TEXTURES.posterBgPegboard]: '/detail-assets/ui_poster_bg_pegboard@2x.png',
   [DIALOG_CONTENT_TEXTURES.posterRibbonGold]: '/detail-assets/ui_poster_ribbon_gold@2x.png',
-  // 方案 D 对局页暖木作坊纹理（Figma 321:36）。
-  [MENU_TEXTURES.trayOuter9s]: '/detail-assets/ui_tray_outer_9s@2x.png',
-  [MENU_TEXTURES.trayInner9s]: '/detail-assets/ui_tray_inner_9s@2x.png',
-  [MENU_TEXTURES.powerupCard9s]: '/detail-assets/ui_powerup_card_9s@2x.png',
-  [MENU_TEXTURES.hudTimerWood]: '/detail-assets/ui_hud_timer_wood@2x.png',
+  // 方案 D 对局页暖木作坊纹理（L2 染色底图改指 Cocos 同源 S=0.00 灰阶投放件；告急红为 L1 固定色保持母版）。
+  [MENU_TEXTURES.trayOuter9s]: '/cocos-textures/detail/ui_tray_outer_9s.png',
+  [MENU_TEXTURES.trayInner9s]: '/cocos-textures/detail/ui_tray_inner_9s.png',
+  [MENU_TEXTURES.powerupCard9s]: '/cocos-textures/detail/ui_powerup_card_9s.png',
+  [MENU_TEXTURES.hudTimerWood]: '/cocos-textures/detail/ui_hud_timer_wood.png',
   [MENU_TEXTURES.hudTimerUrgent]: '/detail-assets/ui_hud_timer_urgent@2x.png',
-  // `[WXG-T-1424 · Wave2 9-slice]` 提示体系四件（harness 先接；Cocos 缺 `.meta` 时走程序化降级腿）。
-  [MENU_TEXTURES.hintBubble9s]: '/play-assets/play_hint_bubble_9s@2x.png',
-  [MENU_TEXTURES.openingTag9s]: '/play-assets/play_opening_tag_9s@2x.png',
-  [MENU_TEXTURES.assistBadge9s]: '/play-assets/play_assist_badge_9s@2x.png',
+  // `[WXG-T-1424 · Wave2 9-slice]` 提示体系四件（三件 L2 染色件对齐 Cocos 同源灰阶投放件）。
+  [MENU_TEXTURES.hintBubble9s]: '/cocos-textures/play_hint_bubble_9s.png',
+  [MENU_TEXTURES.openingTag9s]: '/cocos-textures/play_opening_tag_9s.png',
+  [MENU_TEXTURES.assistBadge9s]: '/cocos-textures/play_assist_badge_9s.png',
   [MENU_TEXTURES.lockedCapsule9s]: '/menu-assets/ui_locked_capsule_9s@2x.png',
+  // 补登 Cocos BITMAP_ASSETS 已在册、harness 漏登的 4 件（含第 8 件 L2 灰阶染色资产 playBtn9s）。
+  [MENU_TEXTURES.playBtn9s]: '/cocos-textures/detail/ui_play_btn_9s.png',
+  [IRON_SWEEPER_TEXTURE]: '/cocos-textures/vfx_iron_sweeper.png',
+  [MENU_TEXTURES.btnPagerPrev]: '/cocos-textures/detail/ui_btn_pager_prev.png',
+  [MENU_TEXTURES.btnPagerNext]: '/cocos-textures/detail/ui_btn_pager_next.png',
+  // 台面垫 V2.1 全量 18 张资产（与 Cocos `beads-blit-carrier.ts` 同源展开）。
+  ...Object.fromEntries(TABLE_MAT_ASSET_ENTRIES.map((e) => [e.id, `/cocos-textures/${e.path}.png`])),
   // `[WXG-T-1428 · spec §3.2/§3.3]` v3 猫爪通知泡 + 连击 4 档牌面（最终切图在 `design/art/final/assets/`）。
   [MENU_TEXTURES.catPawBubble9s]: '/menu-assets/ui_cat_paw_bubble_9s@2x.png',
   [DIALOG_CONTENT_TEXTURES.comboPlaqueLv1Wood]: '/play-assets/ui_combo_plaque_lv1_wood_9s@2x.png',
@@ -505,6 +572,7 @@ if (isBeads && harnessParams.get('menu') !== 'off') {
     }),
   ).then(() => {
     setMenuBitmapResolver((textureId: string) => menuRegistry.has(textureId));
+    setPosterTextureRegistry(blitSource);
     console.info(`[menu] 位图腿就绪：${menuRegistry.size}/${Object.keys(MENU_FILE).length}`);
   });
 }
@@ -594,6 +662,14 @@ const renderer = new Canvas2DRenderer(ctx, app.viewport, {
   blitResolver,
 });
 const renderPipeline = new RenderPipeline({ target: renderer });
+if (vfxOverlay) {
+  renderPipeline.addPass({
+    id: 'beads-vfx-overlay',
+    afterDraw() {
+      vfxOverlay.render(ctx, app.viewport, dpr);
+    },
+  });
+}
 app.setRenderer(renderPipeline);
 
 /**
@@ -771,12 +847,15 @@ function renderHud(): void {
           : ' · tint 加载中…'))
       : ' · tint off';
     if (t.ready) t.refresh();
+    const vfxLine = vfxOverlay
+      ? (() => { const vs = vfxOverlay.getHudStats(); return ` · vfx T${vs.tier} ${vs.themeId} p=${vs.activeParticles} pool=${vs.poolInUse}`; })()
+      : ' · vfx off';
     hud.textContent =
       `[beads] phase ${s.phase} · ${s.mode} · ${where} · ` +
       `${Math.ceil(s.remaining)}s${s.urgent ? ' !!!' : ''} · ` +
       `score ${s.score} · ×${s.multiplier} (streak ${s.streak}) · ` +
       `tray ${holding}/${s.traySlots.length}${s.trayExpanded ? '+扩展' : ''}` +
-      tintLine;
+      tintLine + vfxLine;
     return;
   }
   const s = breakout.snapshot;
@@ -841,6 +920,14 @@ function frame(): void {
   lastFrame = now;
 
   applyKeyboard(dt);
+  if (vfxOverlay) {
+    const hadVfx = vfxOverlay.countInUse() > 0;
+    vfxOverlay.tick(dt * 1000);
+    const hasVfx = vfxOverlay.countInUse() > 0;
+    // 光效活跃期间（含归零清屏帧）临时绕过 App.dirtyGate，保证 Harness 逐帧刷新光效；
+    // 无光效时恢复 dirtyGate = true，零空闲重绘开销。
+    app.dirtyGate = !(hadVfx || hasVfx);
+  }
   renderHud();
   requestAnimationFrame(frame);
 }
@@ -874,6 +961,13 @@ if (isDialogPreview) {
   // 注：`?dbg=off` 同时关掉两者；`?dbg=info` 单独给出 outlines+info 组合（dev 页面可接受）。
   if (isBeads && new URLSearchParams(harnessQuery).get('dbg') === 'info') {
     beads.setDebugInfo(true);
+  }
+}
+
+{
+  const skinParam = new URLSearchParams(harnessQuery).get('skin');
+  if (isBeads && !isDialogPreview && skinParam) {
+    (beads as unknown as { _settings?: { applySkin?: (id: string) => void } })._settings?.applySkin?.(skinParam);
   }
 }
 
@@ -1001,6 +1095,7 @@ Object.assign(window as unknown as Record<string, unknown>, {
     tint: { stats: tintStats, registry: maskRegistry, cache: tintCache, resolver: blitResolver },
     // `[WXG-T-280]` 菜单位图臂自诊断：`__beads.menu.registry`（textureId → img）。
     menu: { registry: menuRegistry, files: MENU_FILE },
+    ...(vfxOverlay ? { vfx: vfxOverlay } : {}),
     ...(dialogPreviewHandle ? { dialogPreview: dialogPreviewHandle } : {}),
   },
 });

@@ -4,10 +4,12 @@
  * - {@link drawHudProgressBar}：暖木嵌金 12px 立体凹槽完成度进度条（避开左上设置齿轮 + 末端小珠 + 右侧百分比）
  */
 import type { RenderModelBuilder } from '@wxgame/framework';
+import { DEFAULT_SKIN_ID, skinById } from '../../../config/skins/registry.js';
 import { WOOD_CONTROL_INK } from '../../../config/wood-palette.js';
 import type { BeadsSnapshot } from '../../../game/state.js';
 import { withAlpha, type BeadsPalette } from '../../palette.js';
 import { UI_FONT } from '../../ui-theme.js';
+import { uiTintFxForSkin } from '../../ui-tint-fx.js';
 
 export function drawHudAlarmClock(
     builder: RenderModelBuilder,
@@ -48,6 +50,12 @@ export function drawHudProgressBar(
     infoY: number,
 ): void {
     const m5Done = Math.min(1, Math.max(0, 1 - snap.remainingUnplaced / Math.max(1, snap.fillableTotal)));
+    const isWarmDefault = snap.skinId === undefined || (skinById(snap.skinId)?.id ?? DEFAULT_SKIN_ID) === DEFAULT_SKIN_ID;
+    const uiTokens = isWarmDefault ? null : uiTintFxForSkin(snap.skinId).tokens;
+    const wellColor = uiTokens ? uiTokens.woodWellTint : WOOD_CONTROL_INK.walnutInset;
+    const borderColor = uiTokens ? uiTokens.woodFrameTint : WOOD_CONTROL_INK.walnutInsetBorder;
+    const fillColor = uiTokens ? uiTokens.progressFillTint : WOOD_CONTROL_INK.goldAccent;
+    const textColor = uiTokens ? uiTokens.tintDarkText : WOOD_CONTROL_INK.cancelText;
     const barX = 116;
     const barW = 518;
     const barH = 12;
@@ -55,12 +63,12 @@ export function drawHudProgressBar(
     const barR = barH / 2;
     const inset = 1.5;
     builder.rect(barX, barY - 1.5, barW, barH, {
-        fill: withAlpha(WOOD_CONTROL_INK.walnutInset, 0.25),
+        fill: withAlpha(wellColor, 0.25),
         radius: barR,
     });
     builder.rect(barX, barY, barW, barH, {
-        fill: withAlpha(WOOD_CONTROL_INK.walnutInset, 0.85),
-        stroke: WOOD_CONTROL_INK.walnutInsetBorder,
+        fill: withAlpha(wellColor, 0.85),
+        stroke: borderColor,
         lineWidth: 2,
         radius: barR,
     });
@@ -70,7 +78,7 @@ export function drawHudProgressBar(
         const fillW = Math.max(innerH, innerMaxW * m5Done);
         const innerY = barY + inset;
         builder.rect(barX + inset, innerY, fillW, innerH, {
-            fill: WOOD_CONTROL_INK.goldAccent,
+            fill: fillColor,
             radius: innerH / 2,
         });
         builder.rect(barX + inset + 2, innerY + innerH - 3.5, Math.max(0, fillW - 4), 2.5, {
@@ -81,8 +89,8 @@ export function drawHudProgressBar(
             const beadX = barX + inset + fillW - innerH / 2;
             const beadY = barY + barH / 2;
             builder.circle(beadX, beadY, innerH * 0.62, {
-                fill: WOOD_CONTROL_INK.goldAccent,
-                stroke: WOOD_CONTROL_INK.walnutInsetBorder,
+                fill: fillColor,
+                stroke: borderColor,
                 lineWidth: 1.5,
             });
             builder.circle(beadX - 1.2, beadY + 1.5, 2.2, {
@@ -92,7 +100,7 @@ export function drawHudProgressBar(
     }
     const pct = Math.round(m5Done * 100);
     builder.text(barX + barW + 12, barY + barH / 2, `${pct}%`, {
-        fill: WOOD_CONTROL_INK.cancelText,
+        fill: textColor,
         font: UI_FONT.hudSmall,
         align: 'left',
         baseline: 'middle',

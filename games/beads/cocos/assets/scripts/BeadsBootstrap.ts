@@ -27,7 +27,7 @@ import {
   type RawPlatformRuntimeConfig,
 } from './game/config/ad-placements';
 import { TELEMETRY_ENDPOINT } from './game/config/tuning';
-import { DESIGN_W, liveDesignHeight, setLiveVisibleXBounds } from './game/config/tuning/layout';
+import { DESIGN_W, liveDesignHeight, liveVisibleXMaxVal, liveVisibleXMinVal, setLiveDesignHeight, setLiveVisibleXBounds } from './game/config/tuning/layout';
 import { VFX_EVENT_BUS_TOPIC, type VfxEmitEvent, type VfxThemeId } from './game/config/vfx-events';
 import { resolveActiveVfxThemeId } from './game/config/vfx-theme-manifest';
 import { createBeadsAppPlugins, createBeadsShell, type BeadsShell } from './game/index';
@@ -42,6 +42,7 @@ import {
   VFX_LC_MODAL_FADE,
   VFX_LC_RESET_LEVEL,
 } from './game/view/vfx-event-coords';
+import { BackAmbientController } from './host/back-ambient-controller';
 import { createShowcaseClip, maybeCreateBeadsBlitCarrier } from './host/beads-blit-carrier';
 import { installBeadFieldSpike } from './spike/bead-field-host';
 import { maybeInstallCarrierBench } from './spike/carrier-bench';
@@ -144,6 +145,42 @@ export class BeadsBootstrap extends Bootstrap {
   private _shell: BeadsShell | null = null;
   private _lastVfxTheme: VfxThemeId = 'classic';
   private _lastReduceMotion = false;
+  private _blitCarrier: { getSpriteFrame?(id: string): SpriteFrame | undefined; getBackLayerNode?(): Node | null } | null = null;
+  private _ambientCtrl: BackAmbientController | null = null;
+  private _ensureAmbientCtrl(): BackAmbientController | null {
+    if (this._ambientCtrl) return this._ambientCtrl;
+    const carrier = this._blitCarrier;
+    const backLayer = carrier?.getBackLayerNode?.();
+    if (!backLayer || !backLayer.isValid || !carrier?.getSpriteFrame) return null;
+    this._ambientCtrl = new BackAmbientController(backLayer, (id) => carrier.getSpriteFrame!(id));
+    return this._ambientCtrl;
+  }
+  private _syncAmbientState(): BackAmbientController | null {
+    const ambient = this._ensureAmbientCtrl();
+    if (!ambient) return null;
+    const d = this._vfxDirector;
+    const shell = this._shell;
+    const snap = shell?.play?.snapshot ?? null;
+    const inPlay = shell?.screen === 'play';
+    const metaOpen = (shell?.overlay ?? 'none') !== 'none';
+    const phase = snap?.phase;
+    const inActivePlay = inPlay && !metaOpen && (phase === 'playing' || phase === 'level-clear');
+    const lowTier = d !== null && d.isReady && d.tier === 0;
+    ambient.syncState(
+      inActivePlay,
+      snap?.skinId ?? 'warm-paper',
+      snap?.reduceMotion ?? false,
+      lowTier,
+      liveVisibleXMinVal(),
+      liveVisibleXMaxVal(),
+      liveDesignHeight(),
+    );
+    return ambient;
+  }
+  update(dt: number): void {
+    const ambient = this._syncAmbientState();
+    if (ambient) ambient.tick(dt);
+  }
   /** 供渲染侧退让门读取：仅当 GPU 导演预热就绪且档位高于 T0 时为 true，防双轨静默。 */
   get gpuPowerupVfxActive(): boolean {
     return this._vfxDirector?.isReady === true && this._vfxDirector.tier > 0;
@@ -210,6 +247,7 @@ export class BeadsBootstrap extends Bootstrap {
         offVfx = ctx.services.events.on(VFX_EVENT_BUS_TOPIC, (payload: unknown) => {
           const ev = payload as VfxEmitEvent;
           if (vfxLifecycle.modalOpen && ev.kind !== 'victory-finale') return;
+          self._ambientCtrl?.onVfxEvent(ev.kind);
           const d = self._ensureVfxDirector();
           if (!d || !d.isReady || d.tier <= 0) return;
           const snap = self._shell?.play?.snapshot;
@@ -240,6 +278,7 @@ export class BeadsBootstrap extends Bootstrap {
         const shell = self._shell;
         const snap = shell?.play?.snapshot ?? null;
         const inPlay = shell?.screen === 'play';
+        self._syncAmbientState();
         if (!d || !d.isReady) return;
         const metaOpen = (shell?.overlay ?? 'none') !== 'none';
         const isTerminal = snap
@@ -271,6 +310,8 @@ export class BeadsBootstrap extends Bootstrap {
       onDispose(): void {
         offVfx?.();
         offVfx = null;
+        self._ambientCtrl?.dispose();
+        self._ambientCtrl = null;
       },
     });
     return plugins;
@@ -331,15 +372,19 @@ export class BeadsBootstrap extends Bootstrap {
     clipLayer?: Node,
     hostEnv?: EngineHostEnv,
     openData?: OpenDataProvider | null,
+    backLayer?: Node,
   ): CocosBlitCarrierLike | null {
-    return maybeCreateBeadsBlitCarrier(
+    const carrier = maybeCreateBeadsBlitCarrier(
       layer,
       uiLayer,
       clipLayer,
       hostEnv ?? this.getHostEnv(),
       openData ?? null,
       RANK_OPEN_DATA_TEXTURE,
+      backLayer ?? null,
     );
+    this._blitCarrier = carrier as { getSpriteFrame?(id: string): SpriteFrame | undefined; getBackLayerNode?(): Node | null } | null;
+    return carrier;
   }
 
   protected createMenuClip(parent: Node): { host: CocosClipHostLike; blitLayer: Node } {

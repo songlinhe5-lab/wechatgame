@@ -76,7 +76,10 @@ function syncCocosMirror() {
 const ASSET_MAPS = [
   // `[WXG-T-1335 P3-C4]` 器物匠艺 4 款 tint mask 只在 Cocos 投放目录 `mainres`（⛔ 零复制 PNG）⇒ 主根未命中时回退 mainres。
   { prefix: '/mask-assets/', dir: join(ROOT, 'tools', 'mask-preview', 'cocos-assets'),
-    fallbacks: [join(ROOT, 'games', 'beads', 'cocos', 'assets', 'mainres')] },
+    fallbacks: [
+      join(ROOT, 'games', 'beads', 'cocos', 'assets', 'mainres'),
+      join(ROOT, 'games', 'beads', 'cocos', 'assets', 'textures'),
+    ] },
   // `[WXG-T-1061]` v1 存档回退根：裸名缺图腿共用件（ui_btn_wood_9s / ui_btn_paper_9s / ui_menu_beam）
   // 现役目录已无（仅 final/v1 存档，Cocos 投放件同源），主根未命中时逐回退根再试 ⇒ 消 harness 3 个 404。
   { prefix: '/menu-assets/', dir: join(ROOT, 'games', 'beads', 'design', 'art', 'final', 'assets', 'menu'),
@@ -92,6 +95,10 @@ const ASSET_MAPS = [
   { prefix: '/cat-assets/', dir: join(ROOT, 'games', 'beads', 'design', 'art', 'final', 'assets', 'cat') },
   // `[WXG-T-1201]` BGM 音频分包路径映射（`subpackages/audio/bgm_*.mp3` → `games/beads/audio/*`）。
   { prefix: '/subpackages/audio/', dir: join(ROOT, 'games', 'beads', 'audio') },
+  // GPU VFX 双主题合图与清单只读映射（与 Cocos `bundles/vfx-*` 同源，零副本）。
+  { prefix: '/vfx-assets/', dir: join(ROOT, 'games', 'beads', 'cocos', 'assets', 'bundles') },
+  // Cocos 投放纹理只读映射（台面垫 V2.1 18 张 + L2 灰阶染色底图 + 仅落 Cocos 的 UI 件，与真机同源、零副本）。
+  { prefix: '/cocos-textures/', dir: join(ROOT, 'games', 'beads', 'cocos', 'assets', 'textures') },
 ];
 const HOST = argValue('--host', '127.0.0.1');
 const SKIP_BUILD = hasFlag('--no-build');

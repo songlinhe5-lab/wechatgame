@@ -433,6 +433,7 @@ export class GalleryDailyCoordinator {
             beadCount: diff.n,
             tierLabel: diff.label,
             skinId: this.play.skinId,
+            matVariant: this.play.matVariant,
             // `[WXG-T-1335 · P3-C4]` 海报出镜咪豆：静态庆祝姿（⛔ 不依赖 FSM 瞬态；装扮/双套随档）。
             shopCat: {
                 visible: true,

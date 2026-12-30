@@ -13,6 +13,7 @@ import { SMART_AUTO_SELECT_DEFAULT, URGENT_BGM_DUCK_VOLUME } from '../../config/
 import { DENIED_PRESS_RESTART_GATE_MS } from '../../config/tuning/motion-hint.js';
 
 import { DEFAULT_SKIN, DEFAULT_SKIN_ID, registeredSkins, skinById } from '../../config/skins/registry.js';
+import { DEFAULT_MAT_VARIANT } from '../../config/skins/mat-variants.js';
 import type { PausePanelAction } from '../../systems/pause-panel.js';
 import { DEFAULT_BEAD_STYLE_ID, isRegisteredStyleId, registeredStyleIds } from '../../config/bead-styles/registry.js';
 import { DEFAULT_VFX_THEME_ID, isRegisteredVfxThemeId } from '../../config/vfx-themes.js';
@@ -79,6 +80,7 @@ export class GameSettings {
     beadStyle: DEFAULT_BEAD_STYLE_ID,
     beadSize: BEAD_SIZE_DEFAULT,
     skinId: DEFAULT_SKIN_ID,
+    matVariant: DEFAULT_MAT_VARIANT,
     vfxThemeId: DEFAULT_VFX_THEME_ID,
   };
 

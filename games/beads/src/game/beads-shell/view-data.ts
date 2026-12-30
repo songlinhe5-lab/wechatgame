@@ -12,6 +12,7 @@ import type { AllPowerupType } from '../../config/tuning/gameplay-powerups.js';
 import type { BeadsLevelRaw } from '../../config/data-contract.js';
 import type { AnnouncementEntry } from '../../config/announcements.js';
 import { DEFAULT_SKIN_ID } from '../../config/skins/registry.js';
+import { DEFAULT_MAT_VARIANT, type TableMatVariant } from '../../config/skins/mat-variants.js';
 import { DEFAULT_VFX_THEME_ID } from '../../config/vfx-themes.js';
 import type { PowerupInventory } from '../../systems/powerup-inventory.js';
 import type { PowerupLevels } from '../../systems/powerup-upgrade.js';
@@ -70,6 +71,7 @@ export function createBeadsShellViewData() {
         beadSize: BEAD_SIZE_DEFAULT,
         // EP12-S8 行4 第三钮（初值 = 默认肤，真实值每帧从 play getter 覆盖）。
         skinId: DEFAULT_SKIN_ID,
+        matVariant: DEFAULT_MAT_VARIANT as TableMatVariant,
         /** `[WXG-T-1357]` 光效托盘主题与 S12 良工 9 折券余额投影（每帧从 play / meta 覆写）。 */
         vfxThemeId: DEFAULT_VFX_THEME_ID as string,
         stampDiscountTickets: 0,

@@ -50,6 +50,7 @@ import type { BeadsPalette } from '../view/palette'; // WXG-T-420 T9：只取类
  // `[WXG-T-1116/1119/1120]` 面板与 chip 命中（与绘制同源；T9 门 ⇒ 不经 view）/ 覆层数值降频周期 / 归因位表
 // **EP12-S8**：整套皮肤的注册真源（注册序即循环序；`DEFAULT_SKIN_ID` = 默认肤，⛔ 不另写字面量）。
 import { DEFAULT_SKIN, DEFAULT_SKIN_ID, skinById } from '../config/skins/registry';
+import type { TableMatVariant } from '../config/skins/mat-variants';
  // `[WXG-T-1191]` 试用珠面合法性校验（同 normalizeSettings 门）
 import type { UiDebugState, UiToastState } from '../ui/ui-host';
 import type { ToastTone } from '../view/toast-view';
@@ -522,6 +523,8 @@ export class BeadsGame {
   get smartAutoSelect(): boolean { return this._settings.values.smartAutoSelect; }
   /** 当前整套皮肤 id（EP12-S8；shell 菜单回显与暂停面板共用同一 getter ⇒ 两入口恒一致）。 */
   get skinId(): string { return this._settings.values.skinId; }
+  /** `[WXG-T-1465]` 台面垫 A/B/C 款型（shell 菜单回显、快照投影与设置面板共用同一 getter）。 */
+  get matVariant(): TableMatVariant { return this._settings.values.matVariant; }
   /** `[WXG-T-1357]` 当前光效主题与托盘皮肤 id（shell 回显与 `play-page` 渲染共用）。 */
   get vfxThemeId(): string { return this._settings.values.vfxThemeId; }
   /** BOOT validation failures ('' when the level data is clean). */

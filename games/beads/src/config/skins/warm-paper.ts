@@ -21,6 +21,7 @@ export const WARM_PAPER_UI_TINT: SkinUiTintTokens = Object.freeze({
     woodLinenTint: '#EFE2C9',
     tintLightText: '#FFFAED',
     tintDarkText: '#452408',
+    progressFillTint: '#FFD65A',
 });
 
 export const WARM_PAPER_SKIN: BeadsSkin = Object.freeze({

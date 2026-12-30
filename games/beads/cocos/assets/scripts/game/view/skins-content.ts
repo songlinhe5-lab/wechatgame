@@ -183,6 +183,7 @@ function drawSkinsContentLeg(builder: RenderModelBuilder, _content: DialogBox, g
                 data.pressed === b,
                 data.reduceMotion,
                 geo,
+                data.matVariant,
             );
         } else {
             drawSkinCard(

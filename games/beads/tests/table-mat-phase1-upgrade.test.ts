@@ -71,12 +71,6 @@ function makePreviewData(skinId?: string): MetaViewData {
 
 const EMPTY_LAYOUT: MetaLayout = { buttons: [] } as unknown as MetaLayout;
 
-function parseAlpha(color: string | undefined): number {
-    if (!color) return 1;
-    const m = /^rgba\([^,]+,[^,]+,[^,]+,\s*([0-9.]+)\)$/i.exec(color.trim());
-    return m ? Number(m[1]) : 1;
-}
-
 describe('WXG-T-1453 · S1 一期 4 款纯净池与二期预留爷爷条款', () => {
     it('registeredSkins() 精确返回 4 款，tagline 非空，posterStamp 符合规范', () => {
         const skins = registeredSkins();
@@ -124,77 +118,37 @@ describe('WXG-T-1453 · S2 默认暖纸金样零漂移', () => {
     });
 });
 
-describe('WXG-T-1453 · S3 三款一期付费垫边缘轻装饰与安全区', () => {
+describe('WXG-T-1453 · S3 三款一期付费垫两层无框轻装饰与安全区（WXG-T-1465 升级）', () => {
     const W = 750;
     const H = 1334;
 
-    it('cool-violet 含四角 L 型准星 + 左右外缘刻度短线，全带 back: true 且位于外缘 ≤10%', () => {
-        const cmds = capture(W, H, (b) => drawTableMatSurface(b, COOL_VIOLET_SKIN, 0, 0, W, H, true, false, 1));
-        const lines = cmds.filter((c): c is Extract<DrawCommand, { kind: 'line' }> => c.kind === 'line');
-        expect(lines.length).toBeGreaterThan(20);
+    it.each([
+        ['cool-violet', COOL_VIOLET_SKIN],
+        ['sakura-linen', SAKURA_LINEN_SKIN],
+        ['celadon-cloth', CELADON_CLOTH_SKIN],
+    ] as const)('%s 两层无框：零外框描边矩形，全部图元带 back: true 且角部水彩团位于外缘安全区', (_id, skin) => {
+        const cmds = capture(W, H, (b) => drawTableMatSurface(b, skin, 0, 0, W, H, true, false, 1));
+        expect(cmds.length).toBeGreaterThan(10);
         for (const c of cmds) {
-            if (c.kind === 'line' || c.kind === 'rect') expect(c.back).toBe(true);
+            if (c.kind === 'line' || c.kind === 'rect' || c.kind === 'blit') expect(c.back).toBe(true);
         }
-        const decoLines = lines.filter((l) => Math.abs(parseAlpha(l.stroke) - 0.22) < 0.01);
-        expect(decoLines.length).toBe(16);
-        for (const l of decoLines) {
-            const minX = Math.min(l.x1, l.x2);
-            const maxX = Math.max(l.x1, l.x2);
-            const minY = Math.min(l.y1, l.y2);
-            const maxY = Math.max(l.y1, l.y2);
-            expect(minX <= W * 0.1 || maxX >= W * 0.9 || minY <= H * 0.1 || maxY >= H * 0.9).toBe(true);
-        }
-    });
-
-    it('sakura-linen 含外实框、亚麻虚线内框与左上/右下 4 瓣几何小樱花（圆盘 rect 支持 back），全位于外缘 ≤10%', () => {
-        const cmds = capture(W, H, (b) => drawTableMatSurface(b, SAKURA_LINEN_SKIN, 0, 0, W, H, true, false, 1));
-        for (const c of cmds) {
-            if (c.kind === 'line' || c.kind === 'rect') expect(c.back).toBe(true);
-        }
+        // 两层无框硬约束：不得存在外边框描边 rect
+        const strokedRects = cmds.filter((c): c is Extract<DrawCommand, { kind: 'rect' }> => c.kind === 'rect' && c.stroke !== undefined);
+        expect(strokedRects.length).toBe(0);
+        // 缺图降级下不绘制生硬的实心大圆盘占位（保持干净静底 + 极淡底纹，待正式 PNG 入库即自动点亮）
         const discs = cmds.filter(
             (c): c is Extract<DrawCommand, { kind: 'rect' }> =>
                 c.kind === 'rect' && c.fill !== undefined && c.radius !== undefined && Math.abs(c.radius * 2 - c.w) < 0.01,
         );
-        expect(discs.length).toBe(10);
-        for (const d of discs) {
-            expect(Math.abs(parseAlpha(d.fill) - 0.20)).toBeLessThan(0.01);
-            const cx = d.x + d.w / 2;
-            const cy = d.y + d.h / 2;
-            const inTopLeft = cx < W * 0.1 && cy > H * 0.9;
-            const inBotRight = cx > W * 0.9 && cy < H * 0.1;
-            expect(inTopLeft || inBotRight).toBe(true);
-        }
-        const strokedRects = cmds.filter((c): c is Extract<DrawCommand, { kind: 'rect' }> => c.kind === 'rect' && c.stroke !== undefined);
-        expect(strokedRects.length).toBe(1);
-        const dashedLines = cmds.filter(
-            (c): c is Extract<DrawCommand, { kind: 'line' }> =>
-                c.kind === 'line' && c.back === true && Math.abs(parseAlpha(c.stroke) - 0.22) < 0.01,
-        );
-        expect(dashedLines.length).toBeGreaterThanOrEqual(32);
-    });
-
-    it('celadon-cloth 含四角极简直角回纹正交线段，全带 back: true 且位于外缘 ≤10%', () => {
-        const cmds = capture(W, H, (b) => drawTableMatSurface(b, CELADON_CLOTH_SKIN, 0, 0, W, H, true, false, 1));
-        for (const c of cmds) {
-            if (c.kind === 'line' || c.kind === 'rect') expect(c.back).toBe(true);
-        }
-        const lines = cmds.filter((c): c is Extract<DrawCommand, { kind: 'line' }> => c.kind === 'line');
-        const huiwen = lines.filter((l) => Math.abs(parseAlpha(l.stroke) - 0.24) < 0.01);
-        expect(huiwen.length).toBe(16);
-        for (const l of huiwen) {
-            const isCorner =
-                (Math.max(l.x1, l.x2) <= W * 0.1 || Math.min(l.x1, l.x2) >= W * 0.9) &&
-                (Math.max(l.y1, l.y2) <= H * 0.1 || Math.min(l.y1, l.y2) >= H * 0.9);
-            expect(isCorner).toBe(true);
-        }
+        expect(discs.length).toBe(0);
     });
 });
 
 describe('WXG-T-1453 · S4 双端海报画芯同步与印章避让火漆章', () => {
     it.each([
-        [COOL_VIOLET_SKIN, '静心手作'],
-        [SAKURA_LINEN_SKIN, '樱窗小记'],
-        [CELADON_CLOTH_SKIN, '青瓷雅集'],
+        [COOL_VIOLET_SKIN, '晴空泡泡'],
+        [SAKURA_LINEN_SKIN, '樱窗日光'],
+        [CELADON_CLOTH_SKIN, '林间晴光'],
     ])('穿戴 $id 时 5:4 分享卡与竖版预览弹窗均绘制画芯与左下角印章 %s', (skin, stamp) => {
         const cardCmds = capture(POSTER_W, POSTER_H, (b) => buildPosterRenderModel(b, makePosterModel(skin.id), DEFAULT_PALETTE));
         expect(cardCmds.some((c) => c.kind === 'clip')).toBe(true);
@@ -263,17 +217,16 @@ describe('WXG-T-1453 · S5 确认页氛围短句展示与 K-186 缩放', () => {
     });
 });
 
-describe('WXG-T-1453 · S6 台面垫预览卡纯壁纸无嵌套 clip 防回归', () => {
+describe('WXG-T-1453 · S6 台面垫预览卡纯底色与底纹平铺无嵌套 clip 防回归', () => {
     const idGeo = { cx: 0, cy: 0, x: 0, y: 0, w: 0, h: 0, scale: 1 };
 
-    it('全量 7 款台面垫预览均零 clip/unclip、零 blit 遮挡且含独立花纹图元', () => {
+    it('全量 7 款台面垫预览均零 clip/unclip，一期 4 款无多余线条与角部点缀', () => {
         for (const skin of allKnownSkins()) {
             const cmds = capture(DESIGN_W, DESIGN_H, (b) =>
                 drawTableMatTrayRaw(b, 100, 200, 216, 128, skin, 'matte', 24, idGeo),
             );
             expect(cmds.some((c) => c.kind === 'clip' || c.kind === 'unclip'), `${skin.id} 禁止嵌套 clip`).toBe(false);
-            expect(cmds.some((c) => c.kind === 'blit'), `${skin.id} 禁止位图被 Graphics 盖住`).toBe(false);
-            expect(cmds.length, `${skin.id} 应含底面与花纹图元`).toBeGreaterThanOrEqual(8);
+            expect(cmds.length, `${skin.id} 应含底面图元`).toBeGreaterThanOrEqual(2);
         }
     });
 });

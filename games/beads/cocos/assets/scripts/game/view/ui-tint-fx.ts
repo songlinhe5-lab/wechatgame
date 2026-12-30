@@ -35,9 +35,11 @@ export interface SkinUiTintFxSet {
     readonly assistBadge: BlitFx;
     /** 局内引导泡 9-slice（`hintBubble9s`, cap 72×48）× `woodLinenTint`。 */
     readonly hintBubble: BlitFx;
+    /** `[WXG-T-1472]` 高白无缝底纹运行时乘法色（`mulTintFx(skin.tokens.background)`，预建冻结零分配）。 */
+    readonly matTile: BlitFx;
 }
 
-function buildFxSet(tokens: SkinUiTintTokens): SkinUiTintFxSet {
+function buildFxSet(tokens: SkinUiTintTokens, background: string): SkinUiTintFxSet {
     return Object.freeze({
         tokens,
         trayOuter: Object.freeze(nineSliceTintFx(64, 64, tokens.woodFrameTint)),
@@ -48,12 +50,13 @@ function buildFxSet(tokens: SkinUiTintTokens): SkinUiTintFxSet {
         openingTag: Object.freeze(nineSliceTintFx(64, 40, tokens.woodLinenTint)),
         assistBadge: Object.freeze(nineSliceTintFx(60, 36, tokens.woodLinenTint)),
         hintBubble: Object.freeze(nineSliceTintFx(72, 48, tokens.woodLinenTint)),
+        matTile: Object.freeze(mulTintFx(background)),
     });
 }
 
-const DEFAULT_FX_SET: SkinUiTintFxSet = buildFxSet(DEFAULT_SKIN.uiTint);
+const DEFAULT_FX_SET: SkinUiTintFxSet = buildFxSet(DEFAULT_SKIN.uiTint, DEFAULT_SKIN.tokens.background);
 const FX_BY_SKIN_ID: ReadonlyMap<string, SkinUiTintFxSet> = new Map(
-    allKnownSkins().map((skin) => [skin.id, skin.id === DEFAULT_SKIN.id ? DEFAULT_FX_SET : buildFxSet(skin.uiTint)]),
+    allKnownSkins().map((skin) => [skin.id, skin.id === DEFAULT_SKIN.id ? DEFAULT_FX_SET : buildFxSet(skin.uiTint, skin.tokens.background)]),
 );
 
 /**
