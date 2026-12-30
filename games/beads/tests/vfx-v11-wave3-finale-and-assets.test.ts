@@ -224,10 +224,10 @@ describe('WXG-T-1471 S3 · GPU 编排（零煎蛋零劈弹窗 + 烫豆 3 拍 + �
     expect(src).toContain('Math.min(52, Math.max(24, cell * 0.72)) * batch.ribbonWidthMul');
     expect(src).toContain('cDiam = Math.round(cell * 2.4)');
     expect(src).toContain('for (let i = 0; i < 6; i++)');
-    expect(src).toContain('IRON_FW_SHELLS');
-    expect(src).toContain("outer ? 'sparkle' : 'primarySprite'");
+    expect(src).toContain('IRON_POPPER_PAL');
+    expect(src).toContain("const compact = ev.tier === 1, pieces = compact ? 10 : 24, stars = compact ? 2 : 6, ribSlot: VfxSpriteSlotKey = manifest.presets['victory-finale'].slot8 ?? 'foilRibbon';");
     expect(src).toContain('Math.round(designW * 0.34), py = Math.round(designH * 0.16)');
-    // 过关烫豆去雾蒙版与矩形溢光，拍 4 走预乘 Sprite 池高对比菊花烟花（避免 Cocos 动态合图与 PS 丢图）
+    // 过关烫豆去雾蒙版与矩形溢光，拍 4 走预乘 Sprite 池双侧高定礼花炮（避免 Cocos 动态合图与 PS 丢图）
     expect(src).toContain('if (stg === 1 || stg === 2 || stg === 3 || reduceMotion) return false;');
     expect(src).toContain("if (ev.kind === 'iron-finale') return false;");
   });

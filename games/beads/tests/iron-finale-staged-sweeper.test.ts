@@ -52,12 +52,12 @@ function fillBoard(harness: Harness): void {
 function renderBlits(snap: BeadsSnapshot): BlitCommand[] {
     const builder = new RenderModelBuilder(750, 1334);
     builder.begin();
-    buildBeadsFrame(builder, snap, DEFAULT_PALETTE, DEMO_BEAD_INKS, undefined, true);
+    buildBeadsFrame(builder, snap, DEFAULT_PALETTE, DEMO_BEAD_INKS);
     return builder.end().commands.filter((c): c is BlitCommand => c.kind === 'blit');
 }
 
 afterEach(() => {
-    setMenuBitmapResolver(null);
+    setMenuBitmapResolver(undefined);
 });
 
 describe('WXG-T-1482 三阶段分档纯函数包络（grand 3200ms vs compact 1700ms）', () => {
@@ -80,10 +80,12 @@ describe('WXG-T-1482 三阶段分档纯函数包络（grand 3200ms vs compact 17
         expect(s.liftScale).toBeCloseTo(IRON_COMPACT_LIFT_PEAK_SCALE, 5);
     });
 
-    it('compact 与 grand 末格 (r-1,c-1) 均恰好在各自 Stage 2 终点达到 fuseP === 1', () => {
+    it('compact 与 grand 末格 (r-1,c-1) 均恰好在各自 Stage 2 终点达到 fuseP === 1，且按自上而下行序推进', () => {
         expect(ironCellFuseProgress(7, 7, 8, 8, IRON_COMPACT_STAGE2_END_MS, false, false)).toBe(1);
         expect(ironCellFuseProgress(7, 7, 8, 8, IRON_COMPACT_STAGE2_END_MS - 60, false, false)).toBeLessThan(1);
         expect(ironCellFuseProgress(7, 7, 8, 8, IRON_STAGE2_END_MS, false, true)).toBe(1);
+        const midT = (IRON_STAGE1_MS + IRON_STAGE2_END_MS) * 0.5;
+        expect(ironCellFuseProgress(0, 7, 8, 8, midT, false, true)).toBeGreaterThan(ironCellFuseProgress(7, 0, 8, 8, midT, false, true));
         const s = fresh();
         ironFinaleEnvelope((IRON_STAGE4_START_MS + (IRON_FINALE_MS - IRON_STAGE4_START_MS) * 0.5) / IRON_FINALE_MS, false, s, true);
         expect(s.liftScale).toBeCloseTo(IRON_LIFT_PEAK_SCALE, 5);
@@ -232,11 +234,11 @@ describe('WXG-T-1482 Cocos 位图注册、资产与烟花分档静态契约', ()
         expect(carrier).toContain("[IRON_SWEEPER_TEXTURE]: { path: 'vfx_iron_sweeper' }");
     });
 
-    it('vfx-pool-runner.ts 严格 ≤ 320L 且按 ev.tier === 1 分派居中单组 vs 3 组烟花；vfx-theme-loader 禁动态合图', () => {
+    it('vfx-pool-runner.ts 严格 ≤ 320L 且按 ev.tier === 1 分派双侧高定礼花炮规模；vfx-theme-loader 禁动态合图', () => {
         const runner = fs.readFileSync(path.join(repoRoot, 'games/beads/cocos/assets/scripts/vfx/vfx-pool-runner.ts'), 'utf8');
         expect(runner.split('\n').length).toBeLessThanOrEqual(320);
-        expect(runner).toContain('ev.tier === 1 ? 2 : 0');
-        expect(runner).toContain('ev.tier === 1 ? 0 : rawD');
+        expect(runner).toContain('const compact = ev.tier === 1');
+        expect(runner).toContain('IRON_POPPER_PAL');
         const loader = fs.readFileSync(path.join(repoRoot, 'games/beads/cocos/assets/scripts/vfx/vfx-theme-loader.ts'), 'utf8');
         expect(loader).toContain('sf.packable = false;');
         const boot = fs.readFileSync(path.join(repoRoot, 'games/beads/cocos/assets/scripts/BeadsBootstrap.ts'), 'utf8');

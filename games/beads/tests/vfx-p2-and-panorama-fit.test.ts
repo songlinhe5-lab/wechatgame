@@ -130,15 +130,9 @@ describe('WXG-T-1475 S1 · 全景双向压缩对齐（四边 ≥ 1 豆宽间隙�
 });
 
 describe('WXG-T-1475 S2 · P2-1 顶部「过关！」瘦身浮标不碰修长花瓣', () => {
-  it('renders 188x36 pill right below progress bar and above 1696 rose inkTop', () => {
+  it('omits the 过关！ pill under progress bar during GPU ironing showcase so slender artworks breathe unobstructed', () => {
     setLiveDesignHeight(1696);
     setLiveSafeTop(70);
-    const grid = makeRoseLikeGrid();
-    const cam = { zoom: 1, offsetX: 0, offsetY: 0 };
-    fitCamera(cam, grid.cols, grid.rows, grid.contentColSpan(), grid.contentRowSpan(), grid);
-    const lay = gridLayoutFor(grid.cols, grid.rows, cam);
-    const roseVisualTop = lay.top - grid.contentMinRow * lay.pitch + BOARD_FIT_OUTLINE_PAD * cam.zoom;
-
     const h = createBeadsHarness({
       noAssemble: true,
       levels: [simpleTestLevel()],
@@ -163,14 +157,9 @@ describe('WXG-T-1475 S2 · P2-1 顶部「过关！」瘦身浮标不碰修长花
     const pill = cmds.find(
       (c): c is RectCommand => c.kind === 'rect' && c.w === 188 && c.h === 34 && c.radius === 17,
     );
-    expect(pill).toBeTruthy();
-    const expectedY = hudProgressBarBottomY(70, 1696) - 18;
-    expect(pill!.y + pill!.h / 2).toBeCloseTo(expectedY, 2);
-    // 胶囊底缘 1477 > 27 行玫瑰视觉外描边顶缘，严格零重叠
-    expect(pill!.y).toBeGreaterThan(roseVisualTop);
+    expect(pill).toBeUndefined();
     const label = cmds.find((c): c is TextCommand => c.kind === 'text' && c.text === '过关！');
-    expect(label).toBeTruthy();
-    expect(label!.y).toBeCloseTo(expectedY, 2);
+    expect(label).toBeUndefined();
   });
 });
 
@@ -188,14 +177,13 @@ describe('WXG-T-1475 S3/S4 · P2-2 蒸汽参数/包体预算 与 P2-3 主副 8 �
     expect(bundleSizeExclMeta(SAKURA_DIR)).toBeLessThanOrEqual(50 * 1024);
   });
 
-  it('launches 3 staggered Sprite-pool chrysanthemum fireworks in stage 4 within 320L', () => {
+  it('launches twin-cannon daylight party-popper ribbons and sparkles in stage 4 within 320L', () => {
     const src = readFileSync(RUNNER_PATH, 'utf8');
     expect(src.replace(/\r?\n$/, '').split(/\r?\n/).length).toBeLessThanOrEqual(320);
-    expect(src).toContain('IRON_FW_SHELLS');
-    expect(src).toContain("outer ? 'sparkle' : 'primarySprite'");
+    expect(src).toContain('IRON_POPPER_PAL');
+    expect(src).toContain('const compact = ev.tier === 1');
     expect(src).toContain('const ae = s.elapsedMs - s.delayMs;');
-    // 2050ms 拍4起点 + 末朵发射 delay 460ms + 火箭 195ms = 2705ms 引爆，预留 495ms 充分绽放垂落
-    expect(2050 + 460 + 195).toBeLessThan(3200);
+    expect(2050 + 230 + 940).toBeGreaterThan(3200);
   });
 
   it('fires onIronPeel at IRON_STAGE2_END_MS (1450ms) and onIronDing at IRON_DING_MS (2050ms)', () => {

@@ -178,9 +178,9 @@ export function ironFinaleEnvelope(
  */
 export function ironCellFuseProgress(
     row: number,
-    col: number,
+    _col: number,
     rows: number,
-    cols: number,
+    _cols: number,
     elapsedMs: number,
     reduceMotion: boolean,
     grand = true,
@@ -189,7 +189,8 @@ export function ironCellFuseProgress(
     const s2Start = grand ? IRON_STAGE2_START_MS : IRON_COMPACT_STAGE2_START_MS;
     const s2End = grand ? IRON_STAGE2_END_MS : IRON_COMPACT_STAGE2_END_MS;
     const cellFuseMs = grand ? IRON_CELL_FUSE_MS : IRON_COMPACT_CELL_FUSE_MS;
-    const d = (row + col) / Math.max(1, rows + cols - 2);
+    // `[WXG-T-1484]` 改按自上而下行序推进，与居中 S 形小熨斗自上而下压平轨迹视觉同拍。
+    const d = row / Math.max(1, rows - 1);
     const travelSpan = s2End - s2Start - cellFuseMs;
     const tArrive = s2Start + d * travelSpan;
     return clamp01((elapsedMs - tArrive) / cellFuseMs);

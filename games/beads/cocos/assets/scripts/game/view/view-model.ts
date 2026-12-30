@@ -13,7 +13,7 @@
  */
 
 import type { RenderModelBuilder } from '../../framework/index';
-import { DESIGN_W, hudProgressBarBottomY, liveDesignHeight } from '../config/tuning/layout';
+import { DESIGN_W, liveDesignHeight } from '../config/tuning/layout';
 
 import type { BeadsSnapshot } from '../game/state';
 import { COPY_TOKENS } from '../config/copy-tokens';
@@ -26,7 +26,6 @@ import {
   type MutableDialogButtonSpec,
 } from './dialog-template';
 // `T-Fix-01`：木面内容框（`contentFrame: true` 档）内文字统一奶油白 + 深投影（单源 wood-controls）。
-import { WOOD_CONTROL_INK } from '../config/wood-palette';
 import { TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT } from './wood-controls';
 // `[WXG-T-1222]` 包 3：平级前置遮罩（`{name}:scrim` 容器）取色/采样单源。
 import { DIALOG_SCRIM, sampleDialogMotion, type MutableDialogMotionSample } from '../config/tuning/dialog';
@@ -326,24 +325,8 @@ function drawBanners(
   ) {
     return;
   }
-  // [WXG-T-1474/1475] 烫豆过渡态与 GPU 演出期间退让全宽灰幕布，改为贴进度条下沿的瘦身暖胡桃金边胶囊（严守 §20-3）。
+  // [WXG-T-1484] GPU 过关定型展示期不再在进度条下硬插「过关!」胶囊（避免压到修长作品顶缘，1s 后直接弹结算大木牌）。
   if (gpuVfxActive && (snap.waveProgress > 0 || snap.subBanner !== '')) {
-    const pillW = 188;
-    const pillH = 34;
-    const barBottom = hudProgressBarBottomY(snap.safeTop, liveDesignHeight());
-    const pillY = barBottom - 18;
-    builder.rect((DESIGN_W - pillW) / 2, pillY - pillH / 2, pillW, pillH, {
-      fill: withAlpha(WOOD_CONTROL_INK.walnutInset, 0.90),
-      stroke: WOOD_CONTROL_INK.goldAccent,
-      lineWidth: 2,
-      radius: pillH / 2,
-    });
-    builder.text(DESIGN_W / 2, pillY, snap.banner, {
-      fill: WOOD_CONTROL_INK.contentText,
-      font: UI_FONT.body,
-      align: 'center',
-      baseline: 'middle',
-    });
     return;
   }
   const bannerY = 700;

@@ -9,8 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { RenderModelBuilder, type RectCommand, type TextCommand } from '@wxgame/framework';
 import { DESIGN_W, liveDesignHeight } from '../src/config/tuning.js';
 import { createVfxEmitEvent } from '../src/config/vfx-events.js';
-import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
-import { DEFAULT_PALETTE, DEMO_BEAD_INKS, withAlpha } from '../src/view/palette.js';
+import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
 import { resolveGameplayVfxDesignCoords } from '../src/view/vfx-event-coords.js';
 import { buildBeadsView } from '../src/view/view-model.js';
 import { createBeadsHarness, simpleTestLevel } from './helpers.js';
@@ -155,7 +154,7 @@ describe('WXG-T-1474 S3 · 烫豆前 0.2s 无灰条闪跳与暖胡桃木浮标',
     const defaultRects = bDefault.end().commands.filter((c): c is RectCommand => c.kind === 'rect');
     expect(defaultRects.some((r) => r.w === DESIGN_W && r.h === 200)).toBe(true);
 
-    // gpuPowerupVfxActive=true 直接绘制暖胡桃木金边浮标胶囊
+    // gpuPowerupVfxActive=true 既不绘制 200px 灰幕布，也不再在进度条下硬插「过关！」胶囊
     const bGpu = new RenderModelBuilder(DESIGN_W, dh);
     bGpu.begin();
     buildBeadsView(bGpu, snap, DEFAULT_PALETTE, DEMO_BEAD_INKS, { gpuPowerupVfxActive: true });
@@ -163,13 +162,8 @@ describe('WXG-T-1474 S3 · 烫豆前 0.2s 无灰条闪跳与暖胡桃木浮标',
     const gpuRects = gpuCmds.filter((c): c is RectCommand => c.kind === 'rect');
     const gpuTexts = gpuCmds.filter((c): c is TextCommand => c.kind === 'text');
     expect(gpuRects.some((r) => r.w === DESIGN_W && r.h === 200)).toBe(false);
-
-    const pill = gpuRects.find((r) => r.w === 188 && r.h === 34 && r.radius === 17);
-    expect(pill).toBeTruthy();
-    expect(pill!.fill).toBe(withAlpha(WOOD_CONTROL_INK.walnutInset, 0.90));
-    expect(pill!.stroke).toBe(WOOD_CONTROL_INK.goldAccent);
-    expect(pill!.lineWidth).toBe(2);
-    expect(gpuTexts.some((t) => t.text === '过关！' && t.fill === WOOD_CONTROL_INK.contentText)).toBe(true);
+    expect(gpuRects.find((r) => r.w === 188 && r.h === 34 && r.radius === 17)).toBeUndefined();
+    expect(gpuTexts.some((t) => t.text === '过关！')).toBe(false);
   });
 });
 
@@ -190,10 +184,11 @@ describe('WXG-T-1474 S4 · 蒸汽柔和升腾、第 3 拍香槟金、8 星增显
     }
   });
 
-  it('updates vfx-pool-runner.ts Sprite-pool fireworks, impact blend, no full-board sheen & decoupled sheen peakAlpha within 320L', () => {
+  it('updates vfx-pool-runner.ts twin-cannon daylight party-popper, impact blend, no full-board sheen & decoupled sheen peakAlpha within 320L', () => {
     const src = readFileSync(RUNNER_PATH, 'utf8');
     expect(src.replace(/\r?\n$/, '').split(/\r?\n/).length).toBeLessThanOrEqual(320);
-    expect(src).toContain("outer ? 'sparkle' : 'primarySprite'");
+    expect(src).toContain('IRON_POPPER_PAL');
+    expect(src).toContain("const compact = ev.tier === 1, pieces = compact ? 10 : 24, stars = compact ? 2 : 6, ribSlot: VfxSpriteSlotKey = manifest.presets['victory-finale'].slot8 ?? 'foilRibbon';");
     expect(src).toContain('const ae = s.elapsedMs - s.delayMs;');
     // combo / color-wave / iron-finale 不再发射无遮罩整盘矩形 sheen，避免光带溢出到空白桌垫
     const eventSection = src.slice(src.indexOf("if (ev.kind === 'combo')"), src.indexOf("if (ev.kind === 'victory-finale')"));
@@ -203,7 +198,6 @@ describe('WXG-T-1474 S4 · 蒸汽柔和升腾、第 3 拍香槟金、8 星增显
     const sheenEff = readFileSync(resolve(ROOT, 'cocos/assets/bundles/vfx-common/effects/vfx-glaze-sheen.effect'), 'utf8');
     expect(sheenEff).toContain('float rgbGain');
     expect(sheenEff).toContain('normVertexRgb');
-    expect(src).toContain('IRON_FW_SHELLS');
     expect(src).toContain('blendFlightColorHex(ev.colorHex, manifest.ringProfile.tintHex, 0.45)');
     const impactBlock = src.slice(src.indexOf("if (ev.kind === 'impact')"), src.indexOf("if (ev.kind === 'combo')"));
     expect(impactBlock).not.toContain("'ring'");

@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { RenderModelBuilder, type DrawCommand, type PolygonCommand, type RectCommand, type TextCommand } from '@wxgame/framework';
-import { CONFETTI_FG_COUNT, CONFETTI_MAIN_COUNT, DESIGN_W, hudProgressBarBottomY, liveDesignHeight } from '../src/config/tuning.js';
+import { CONFETTI_FG_COUNT, CONFETTI_MAIN_COUNT, DESIGN_W, liveDesignHeight } from '../src/config/tuning.js';
 import { VFX_GOVERNOR_TUNING } from '../src/config/vfx-events.js';
 import { resolveStaticVfxTier, VfxQualityGovernor, type DeviceCapabilityProbe } from '../src/systems/vfx-quality-governor.js';
 import { CONFETTI_COLORS, DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
@@ -184,12 +184,9 @@ describe('WXG-T-1473: S3 2D confetti yield & S4 iron banner pill', () => {
     const gpuRects = gpuCmds.filter((c): c is RectCommand => c.kind === 'rect');
     const gpuTexts = gpuCmds.filter((c): c is TextCommand => c.kind === 'text');
     expect(gpuRects.some((r) => r.w === DESIGN_W && r.h === 200)).toBe(false);
-
-    const pill = gpuRects.find((r) => r.w === 188 && r.h === 34 && r.radius === 17);
-    expect(pill).toBeTruthy();
-    const expectedCenterY = hudProgressBarBottomY(snap.safeTop, liveDesignHeight()) - 18;
-    expect(pill!.y + pill!.h / 2).toBeCloseTo(expectedCenterY, 2);
-    expect(gpuTexts.some((t) => t.text === '过关！' && Math.abs(t.y - expectedCenterY) < 0.1)).toBe(true);
+    // [WXG-T-1484] GPU 过关展示期不再在进度条下硬插「过关！」胶囊，避免压住修长作品顶缘
+    expect(gpuRects.find((r) => r.w === 188 && r.h === 34 && r.radius === 17)).toBeUndefined();
+    expect(gpuTexts.some((t) => t.text === '过关！')).toBe(false);
   });
 });
 

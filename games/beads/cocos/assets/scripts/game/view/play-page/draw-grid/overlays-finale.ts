@@ -147,8 +147,8 @@ export function drawGridOverlaysFinale(
         const baseSize = 156;
         const cx = DESIGN_W * 0.5;
         const cy = (fitTrayTopY() + hudProgressBarBottomY()) * 0.5;
-        const ampX = 96;
-        const ampY = 96;
+        const ampX = 94;
+        const ampY = 118;
         let soleX = cx - ampX;
         let soleY = cy + ampY;
         let ironScale = 1;
@@ -162,9 +162,10 @@ export function drawGridOverlaysFinale(
             ironAlpha = Math.min(1, e1 * 1.45);
         } else if (ironState.stage === 2) {
             const u2 = Math.max(0, Math.min(1, (ironState.elapsedMs - IRON_STAGE2_START_MS) / (IRON_STAGE2_END_MS - IRON_STAGE2_START_MS)));
-            // 柔和 S 形两趟示意（左上 → 右上 → 左下 → 右下），全程稳锁画面正中、绝不飘出屏外
+            // `[WXG-T-1484]` 居中 S 形两趟示意（自上而下与行序熔平同拍）+ 往返按压微弹性（1.00↔0.96）
             soleX = cx - ampX * Math.cos(Math.PI * 2.5 * u2);
             soleY = cy + ampY - ampY * 2 * u2;
+            ironScale = 1 - 0.04 * Math.abs(Math.sin(Math.PI * 2.5 * u2));
         } else {
             const u3 = Math.max(0, Math.min(1, ironState.peelProgress / 0.52));
             const e3 = u3 * u3;

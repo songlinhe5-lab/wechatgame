@@ -18802,3 +18802,14 @@ tick 18.1  引 3.5  空 16.4 ms
   3. **固定居中 S 形熨斗示意 + 去拍 4 矩形灰影**：`overlays-finale.ts` 按用户拍板改为走廊正中固定尺寸（156px）柔和 S 形两趟示意（`cx±96, cy±96`），不随大图 void 空白区飞出屏外；`base-helpers.ts` 移除拍 4 `boardW×boardH` 灰矩形底影。
   4. **全景视口高度同步**：`BeadsBootstrap.ts::fitCover()` 补 `setLiveDesignHeight(ch)`，修复预览器/窗口 resize 后 `liveDesignHeight()` 滞留首帧旧值导致全景越过进度条问题；同步入库编辑器签发的 `vfx_iron_sweeper.png.meta`。
 - **验证**：13 套 Vitest 套件全绿、`framework:sync:check`、`check:es5spread`、`check:arch`（目标文件 0 违例）、`typecheck`（目标文件 0 报错）、`kb:sync`/`kb:audit`/`kb:check` 全绿；新增 K-273；Cocos 实录 v6 MP4 + 20 帧总览确认全项达标。
+
+## WXG-T-1484
+
+- **标题**：beads·套餐1过关收口：行序同拍熔平、去顶胶囊与左右高定礼花炮
+- **负责**：本会话
+- **状态**：✅ 完成（2026-12-30 · 用户拍板套餐 1，经 Cocos 3.8.8 预览自动录屏 **v7** 核验通过）
+- **核心改动**：
+  1. **自上而下行序熔平 + 熨斗按压弹性**：`finale-and-confetti.ts`（`490L ≤ 500L`）将 `ironCellFuseProgress` 由 45° 斜线改按 `row / Math.max(1, rows - 1)` 推进；`overlays-finale.ts` 扩展居中 S 形小熨斗纵向幅度（`ampX=94, ampY=118`）并在拍 2 加入往返按压微弹性（`1.00 ↔ 0.96`），实录确认熨斗底板以上全平带布纹、以下仍为锐利棱面豆。
+  2. **去掉压花顶的「过关！」胶囊**：`view-model.ts` 在 `gpuVfxActive && (waveProgress > 0 || subBanner !== '')` 时直接早退（并移除未用 `hudProgressBarBottomY`/`WOOD_CONTROL_INK` 导入），进度条至成品顶缘 100% 干净呼吸留白。
+  3. **双侧白昼高定礼花炮替代夜空散星烟花**：`vfx-pool-runner.ts`（`309L ≤ 320L`）使用高饱和节庆色板 `IRON_POPPER_PAL`（朱红/琥珀/玫红/松石/翠绿/暖金），左右留白区斜向上喷出彩箔丝带 + 翻飞花瓣 + 星屑（`grand` 24 枚 + 6 留白星 / 含 +230ms 二波，`compact` 10 枚 + 2 星），完全避开中心玫瑰主体。
+- **验证**：同步 3 份 Cocos 镜像，13 套 Vitest 套件 **176/176**（含更新 `vfx-v11-wave3b`/`3c`/`vfx-p2`/`vfx-v11-wave3`/`iron-finale-staged-sweeper` 断言并修复 `iron-finale-staged-sweeper.test.ts` 既有 2 处 TS 签名），`framework:sync:check`、`check:es5spread`、`check:arch`（目标文件 0 违例）、`typecheck`（目标文件 0 报错）全绿；Cocos 实录 **v7** MP4 已上传 Google Drive。
