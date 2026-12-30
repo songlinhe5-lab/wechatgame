@@ -454,17 +454,17 @@
     },
     {
       "path": "ctx/BUDGET.md",
-      "tokens": 4643,
-      "lines": 150,
-      "sha256": "edc7a3b377f005b39e588b7fa69827a3dc747ca8754fc8c8020c8f82dcad1790",
+      "tokens": 4679,
+      "lines": 151,
+      "sha256": "aef10c50e885e510410313461d7cec804d0f964b5027fc9f871206be75087932",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§上下文预算报表（ctx/BUDGET.md）",
           "level": 1,
           "startLine": 1,
-          "endLine": 151,
-          "tokens": 4630,
+          "endLine": 152,
+          "tokens": 4666,
           "summary": "生成：2026-12-30 · 由 tools/scripts/build-context-index.mjs 自动生成",
           "keywords": [
             "ctx",
@@ -508,8 +508,8 @@
           "anchor": "§3 超限清单（超过所属类别上限）",
           "level": 2,
           "startLine": 46,
-          "endLine": 125,
-          "tokens": 3137,
+          "endLine": 126,
+          "tokens": 3173,
           "summary": "上限按文档类别分档（WXG-T-377）：spec 8000（判据/规格/提案/ADR/GDD/UX/skill，未放松",
           "keywords": [
             "WXG",
@@ -523,8 +523,8 @@
         {
           "anchor": "§4 真实最常用章节与分布加权节省率（估算）",
           "level": 2,
-          "startLine": 126,
-          "endLine": 151,
+          "startLine": 127,
+          "endLine": 152,
           "tokens": 612,
           "summary": "数据源：ctx/usage-distribution.json（真实读事件账本），样本 457 次读取 / 20 会话；",
           "keywords": [
@@ -39888,161 +39888,6 @@
       ]
     },
     {
-      "path": "games/beads/design/proposals/2026-12-29-powerup-reserve-and-loadout.md",
-      "tokens": 2309,
-      "lines": 88,
-      "sha256": "b27f49f40a67a4b61d7f045aa155a6078a3ed828f8597e01181efa13c549488f",
-      "tier": "normal",
-      "sections": [
-        {
-          "anchor": "§千面拼豆 · 二期储备道具池与可替换道具槽（Loadout）提案",
-          "level": 1,
-          "startLine": 1,
-          "endLine": 89,
-          "tokens": 2283,
-          "summary": "状态：📋 提案留档 / 未排期（WXG-T-1477，2026-12-29）",
-          "keywords": [
-            "Loadout",
-            "WXG",
-            "千面拼豆",
-            "二期储备道具",
-            "池与可替换道",
-            "具槽"
-          ]
-        },
-        {
-          "anchor": "§1 现状四件覆盖矩阵与空白轴",
-          "level": 2,
-          "startLine": 8,
-          "endLine": 20,
-          "tokens": 229,
-          "summary": "当前一期 4 件道具已覆盖 4 个基础救场维度，但存在两个高爽感空白轴与一个禅意废槽痛点：",
-          "keywords": [
-            "现状四件覆盖",
-            "矩阵与空白轴"
-          ]
-        },
-        {
-          "anchor": "§2 二期储备道具池（3 项候选）",
-          "level": 2,
-          "startLine": 21,
-          "endLine": 57,
-          "tokens": 955,
-          "summary": "",
-          "keywords": [
-            "二期储备道具",
-            "项候选"
-          ]
-        },
-        {
-          "anchor": "§2.1 首选储备 #5：点彩吸笔 / 分色磁笔（`colorRestore`）— 色系定向收割轴",
-          "level": 3,
-          "startLine": 23,
-          "endLine": 33,
-          "tokens": 344,
-          "summary": "行业对标：*Royal Match* 彩球（Light Ball）、*Match Factory* 吸铁石（Magnet",
-          "keywords": [
-            "colorRestore",
-            "Royal",
-            "Match",
-            "Light",
-            "Ball",
-            "Factory"
-          ]
-        },
-        {
-          "anchor": "§2.2 次选储备 #6A：连珠磁环 / 巧手护符（`chainBuff`）— 主动操作流 Buff 轴",
-          "level": 3,
-          "startLine": 34,
-          "endLine": 41,
-          "tokens": 247,
-          "summary": "行业对标：*Royal Match* Super 增益、*Match Factory* 连击加速。",
-          "keywords": [
-            "chainBuff",
-            "Buff",
-            "Royal",
-            "Match",
-            "Super",
-            "Factory"
-          ]
-        },
-        {
-          "anchor": "§2.3 次选储备 #6B：十字压尺 / 经纬尺（`crossRestore`）— 轴向几何收割轴",
-          "level": 3,
-          "startLine": 42,
-          "endLine": 47,
-          "tokens": 150,
-          "summary": "行业对标：*Candy Crush* 条纹糖、*Royal Match* 火箭。",
-          "keywords": [
-            "crossRestore",
-            "Candy",
-            "Crush",
-            "Royal",
-            "Match",
-            "次选储备"
-          ]
-        },
-        {
-          "anchor": "§2.4 明确淘汰项（不纳入储备）",
-          "level": 3,
-          "startLine": 48,
-          "endLine": 57,
-          "tokens": 111,
-          "summary": "托盘扩槽道具 与现有 S4 激励视频 btn_expand（托盘扩容）直接冲突",
-          "keywords": [
-            "btn_expand",
-            "明确淘汰项",
-            "不纳入储备"
-          ]
-        },
-        {
-          "anchor": "§3 可替换道具槽（Loadout）设计原则",
-          "level": 2,
-          "startLine": 58,
-          "endLine": 67,
-          "tokens": 265,
-          "summary": "休闲益智品类忌讳把换装做成重型 RPG 背包页，遵循 「中期解锁 + 两处极简换装点 + 局内槽数收敛」：",
-          "keywords": [
-            "Loadout",
-            "RPG",
-            "可替换道具槽",
-            "设计原则"
-          ]
-        },
-        {
-          "anchor": "§4 一期 Phase 2 低成本架构预埋清单（不写二期玩法）",
-          "level": 2,
-          "startLine": 68,
-          "endLine": 77,
-          "tokens": 225,
-          "summary": "在不提前实现任何二期新道具与换装 UI 的前提下，Phase 2 施工时顺手完成以下 3 项低成本解耦，避免二期返工：",
-          "keywords": [
-            "Phase",
-            "一期",
-            "低成本架构预",
-            "埋清单",
-            "不写二期玩法"
-          ]
-        },
-        {
-          "anchor": "§5 待拍板议题：局内道具槽位数量（3 槽 vs 4 槽 vs 3→4 渐进扩槽）",
-          "level": 2,
-          "startLine": 78,
-          "endLine": 89,
-          "tokens": 401,
-          "summary": "现役 powerup-layout.ts 已同时具备 3 槽（176×116, gap 60, 总宽 648px）与 4",
-          "keywords": [
-            "powerup",
-            "layout",
-            "gap",
-            "待拍板议题",
-            "局内道具槽位",
-            "数量"
-          ]
-        }
-      ]
-    },
-    {
       "path": "games/beads/design/proposals/2026-12-29-table-mat-v2-breathing-themes.md",
       "tokens": 7377,
       "lines": 214,
@@ -55921,17 +55766,17 @@
     },
     {
       "path": "knowledge/CHANGELOG.md",
-      "tokens": 6168,
-      "lines": 223,
-      "sha256": "785adcef5ac5a585c5a031cc5552c764ff8773eae107c477cbd48c5ff5114bec",
+      "tokens": 6321,
+      "lines": 235,
+      "sha256": "87e537abca59427a53fd98f678b8e92c55320f2d0ea22d61117918f91648e659",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§knowledge/CHANGELOG.md — 知识库变更日志",
           "level": 1,
           "startLine": 1,
-          "endLine": 224,
-          "tokens": 6154,
+          "endLine": 236,
+          "tokens": 6307,
           "summary": "本文件由 pnpm run kb:sync 生成，请勿手改（手改会被下次 sync 覆盖）。",
           "keywords": [
             "knowledge",
@@ -55946,8 +55791,8 @@
           "anchor": "§2026-12-30",
           "level": 2,
           "startLine": 10,
-          "endLine": 16,
-          "tokens": 98,
+          "endLine": 28,
+          "tokens": 251,
           "summary": "",
           "keywords": []
         },
@@ -55968,10 +55813,58 @@
           ]
         },
         {
+          "anchor": "§WXG-T-1485",
+          "level": 3,
+          "startLine": 17,
+          "endLine": 20,
+          "tokens": 47,
+          "summary": "修改（updated）：K-273「Cocos 动态合图（packable=true 默认）与显式 uniform sa",
+          "keywords": [
+            "WXG",
+            "updated",
+            "Cocos",
+            "packable",
+            "true",
+            "uniform"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1486",
+          "level": 3,
+          "startLine": 21,
+          "endLine": 24,
+          "tokens": 47,
+          "summary": "修改（updated）：K-273「Cocos 动态合图（packable=true 默认）与显式 uniform sa",
+          "keywords": [
+            "WXG",
+            "updated",
+            "Cocos",
+            "packable",
+            "true",
+            "uniform"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1487",
+          "level": 3,
+          "startLine": 25,
+          "endLine": 28,
+          "tokens": 47,
+          "summary": "修改（updated）：K-273「Cocos 动态合图（packable=true 默认）与显式 uniform sa",
+          "keywords": [
+            "WXG",
+            "updated",
+            "Cocos",
+            "packable",
+            "true",
+            "uniform"
+          ]
+        },
+        {
           "anchor": "§2026-12-24",
           "level": 2,
-          "startLine": 17,
-          "endLine": 22,
+          "startLine": 29,
+          "endLine": 34,
           "tokens": 89,
           "summary": "",
           "keywords": []
@@ -55979,8 +55872,8 @@
         {
           "anchor": "§WXG-T-1413",
           "level": 3,
-          "startLine": 19,
-          "endLine": 22,
+          "startLine": 31,
+          "endLine": 34,
           "tokens": 85,
           "summary": "新增（added）：K-271「R-1 同级切片隔离的新边合规通道只有三条改引路，⛔ 动 legacySiblingEd",
           "keywords": [
@@ -55992,8 +55885,8 @@
         {
           "anchor": "§2026-12-22",
           "level": 2,
-          "startLine": 23,
-          "endLine": 32,
+          "startLine": 35,
+          "endLine": 44,
           "tokens": 127,
           "summary": "",
           "keywords": []
@@ -56001,8 +55894,8 @@
         {
           "anchor": "§WXG-T-1363",
           "level": 3,
-          "startLine": 25,
-          "endLine": 28,
+          "startLine": 37,
+          "endLine": 40,
           "tokens": 61,
           "summary": "新增（added）：K-269「check:cocos-mask 长期红项多半只是「产物陈旧」，一条非沙箱 CLI 重构",
           "keywords": [
@@ -56017,8 +55910,8 @@
         {
           "anchor": "§WXG-T-1364",
           "level": 3,
-          "startLine": 29,
-          "endLine": 32,
+          "startLine": 41,
+          "endLine": 44,
           "tokens": 59,
           "summary": "新增（added）：K-270「云端多文档回灌下的派生投影，每条回调腿必须各自重算；只有「单腿夹具」能把这种漏刷钉成会红",
           "keywords": [
@@ -56029,8 +55922,8 @@
         {
           "anchor": "§2026-12-15",
           "level": 2,
-          "startLine": 33,
-          "endLine": 39,
+          "startLine": 45,
+          "endLine": 51,
           "tokens": 151,
           "summary": "",
           "keywords": []
@@ -56038,8 +55931,8 @@
         {
           "anchor": "§WXG-T-1316",
           "level": 3,
-          "startLine": 35,
-          "endLine": 39,
+          "startLine": 47,
+          "endLine": 51,
           "tokens": 147,
           "summary": "新增（added）：K-267「重抓金样夹具只治\"当前那条判据\"，钉死旧读数的兄弟判据会滞后到下一次全量才集中暴红」、K",
           "keywords": [
@@ -56050,8 +55943,8 @@
         {
           "anchor": "§2026-12-14",
           "level": 2,
-          "startLine": 40,
-          "endLine": 58,
+          "startLine": 52,
+          "endLine": 70,
           "tokens": 485,
           "summary": "",
           "keywords": []
@@ -56059,8 +55952,8 @@
         {
           "anchor": "§WXG-T-1264",
           "level": 3,
-          "startLine": 42,
-          "endLine": 46,
+          "startLine": 54,
+          "endLine": 58,
           "tokens": 137,
           "summary": "新增（added）：K-260「Agent 沙箱内跑 build:cocos：编辑器写自身用户数据目录 EACCES 崩",
           "keywords": [
@@ -56075,8 +55968,8 @@
         {
           "anchor": "§WXG-T-1270",
           "level": 3,
-          "startLine": 47,
-          "endLine": 50,
+          "startLine": 59,
+          "endLine": 62,
           "tokens": 119,
           "summary": "新增（added）：K-265「远端 develop 被并行会话快进后直接 push 退化全量包（~3.5GB / 36",
           "keywords": [
@@ -56089,8 +55982,8 @@
         {
           "anchor": "§WXG-T-1271",
           "level": 3,
-          "startLine": 51,
-          "endLine": 54,
+          "startLine": 63,
+          "endLine": 66,
           "tokens": 62,
           "summary": "新增（added）：K-261「RGBA UI 件量化 ⛔ 用 PIL FASTOCTREE 直出（调色板 alpha ",
           "keywords": [
@@ -56105,8 +55998,8 @@
         {
           "anchor": "§WXG-T-1272",
           "level": 3,
-          "startLine": 55,
-          "endLine": 58,
+          "startLine": 67,
+          "endLine": 70,
           "tokens": 152,
           "summary": "新增（added）：K-262「git rebase --continue 误报「您必须编辑所有的合并冲突」而 git ",
           "keywords": [
@@ -56120,8 +56013,8 @@
         {
           "anchor": "§2026-12-12",
           "level": 2,
-          "startLine": 59,
-          "endLine": 64,
+          "startLine": 71,
+          "endLine": 76,
           "tokens": 68,
           "summary": "",
           "keywords": []
@@ -56129,8 +56022,8 @@
         {
           "anchor": "§WXG-T-1259",
           "level": 3,
-          "startLine": 61,
-          "endLine": 64,
+          "startLine": 73,
+          "endLine": 76,
           "tokens": 64,
           "summary": "新增（added）：K-259「微信小游戏 WebAudioContext「首响冷启动」：BGM 走 InnerAudi",
           "keywords": [
@@ -56144,8 +56037,8 @@
         {
           "anchor": "§2026-12-10",
           "level": 2,
-          "startLine": 65,
-          "endLine": 75,
+          "startLine": 77,
+          "endLine": 87,
           "tokens": 249,
           "summary": "",
           "keywords": []
@@ -56153,8 +56046,8 @@
         {
           "anchor": "§（无任务号）",
           "level": 3,
-          "startLine": 67,
-          "endLine": 70,
+          "startLine": 79,
+          "endLine": 82,
           "tokens": 70,
           "summary": "修改（updated）：K-246「隔离工作树里把主仓 node_modules 整目录软链进来 ⇒ bare spec",
           "keywords": [
@@ -56168,8 +56061,8 @@
         {
           "anchor": "§WXG-T-1220",
           "level": 3,
-          "startLine": 71,
-          "endLine": 75,
+          "startLine": 83,
+          "endLine": 87,
           "tokens": 168,
           "summary": "新增（added）：K-257「金样对拍出现「帧内命令数大跌」时，先做同帧结构对齐定性「缺陷 or 漂移」，⛔ 直接重抓",
           "keywords": [
@@ -56180,8 +56073,8 @@
         {
           "anchor": "§2026-12-09",
           "level": 2,
-          "startLine": 76,
-          "endLine": 81,
+          "startLine": 88,
+          "endLine": 93,
           "tokens": 57,
           "summary": "",
           "keywords": []
@@ -56189,8 +56082,8 @@
         {
           "anchor": "§WXG-T-1216",
           "level": 3,
-          "startLine": 78,
-          "endLine": 81,
+          "startLine": 90,
+          "endLine": 93,
           "tokens": 53,
           "summary": "新增（added）：K-256「「帧尾只收本帧活跃集」的池回收 × 条件兜底门 × 脏帧门 = 弃用层永久残留（弹窗关闭",
           "keywords": [
@@ -56201,8 +56094,8 @@
         {
           "anchor": "§2026-12-08",
           "level": 2,
-          "startLine": 82,
-          "endLine": 88,
+          "startLine": 94,
+          "endLine": 100,
           "tokens": 266,
           "summary": "",
           "keywords": []
@@ -56210,8 +56103,8 @@
         {
           "anchor": "§WXG-T-1210",
           "level": 3,
-          "startLine": 84,
-          "endLine": 88,
+          "startLine": 96,
+          "endLine": 100,
           "tokens": 262,
           "summary": "新增（added）：K-253「官采金样 rig 不注位图 resolver ⇒ 纹理腿恒不入命令流；「投放资产 = 金",
           "keywords": [
@@ -56224,8 +56117,8 @@
         {
           "anchor": "§2026-12-06",
           "level": 2,
-          "startLine": 89,
-          "endLine": 102,
+          "startLine": 101,
+          "endLine": 114,
           "tokens": 613,
           "summary": "",
           "keywords": []
@@ -56233,8 +56126,8 @@
         {
           "anchor": "§WXG-T-1179",
           "level": 3,
-          "startLine": 91,
-          "endLine": 102,
+          "startLine": 103,
+          "endLine": 114,
           "tokens": 609,
           "summary": "新增（added）：K-250「真机小喇叭辐射下限 ~180–250Hz ⇒「音乐让位 ≥170Hz 给心跳」让了个空位",
           "keywords": [
@@ -56245,8 +56138,8 @@
         {
           "anchor": "§2026-12-05",
           "level": 2,
-          "startLine": 103,
-          "endLine": 120,
+          "startLine": 115,
+          "endLine": 132,
           "tokens": 1037,
           "summary": "",
           "keywords": []
@@ -56254,8 +56147,8 @@
         {
           "anchor": "§WXG-T-1145",
           "level": 3,
-          "startLine": 105,
-          "endLine": 111,
+          "startLine": 117,
+          "endLine": 123,
           "tokens": 733,
           "summary": "新增（added）：K-246「隔离工作树里把主仓 node_modules 整目录软链进来 ⇒ bare specif",
           "keywords": [
@@ -56269,8 +56162,8 @@
         {
           "anchor": "§WXG-T-1149",
           "level": 3,
-          "startLine": 112,
-          "endLine": 116,
+          "startLine": 124,
+          "endLine": 128,
           "tokens": 152,
           "summary": "新增（added）：K-249「固定槽位动效池的「完成后的装饰性占用段」会把占用窗撑到远大于可视窗；池满兜底必须优先回收",
           "keywords": [
@@ -56281,8 +56174,8 @@
         {
           "anchor": "§WXG-T-1174",
           "level": 3,
-          "startLine": 117,
-          "endLine": 120,
+          "startLine": 129,
+          "endLine": 132,
           "tokens": 141,
           "summary": "新增（added）：K-244「盲审合取门先推状态机互斥性：A && B 中两态若互斥（进入其一必清另一）则分支永不生效",
           "keywords": [
@@ -56293,8 +56186,8 @@
         {
           "anchor": "§2026-12-03",
           "level": 2,
-          "startLine": 121,
-          "endLine": 126,
+          "startLine": 133,
+          "endLine": 138,
           "tokens": 172,
           "summary": "",
           "keywords": []
@@ -56302,8 +56195,8 @@
         {
           "anchor": "§WXG-T-1161",
           "level": 3,
-          "startLine": 123,
-          "endLine": 126,
+          "startLine": 135,
+          "endLine": 138,
           "tokens": 168,
           "summary": "新增（added）：K-240「走盘生成器从 readdirSync 升级 git ls-files 时必须叠加磁盘软链",
           "keywords": [
@@ -56317,8 +56210,8 @@
         {
           "anchor": "§2026-11-30",
           "level": 2,
-          "startLine": 127,
-          "endLine": 141,
+          "startLine": 139,
+          "endLine": 153,
           "tokens": 884,
           "summary": "",
           "keywords": []
@@ -56326,8 +56219,8 @@
         {
           "anchor": "§（无任务号） (2)",
           "level": 3,
-          "startLine": 129,
-          "endLine": 133,
+          "startLine": 141,
+          "endLine": 145,
           "tokens": 508,
           "summary": "新增（added）：K-238「生图返回的「纯黑 mask 底」并非 #000000（实测 [1,1,0] 附近杂值）⇒",
           "keywords": [
@@ -56339,8 +56232,8 @@
         {
           "anchor": "§WXG-T-1136",
           "level": 3,
-          "startLine": 134,
-          "endLine": 141,
+          "startLine": 146,
+          "endLine": 153,
           "tokens": 365,
           "summary": "新增（added）：K-231「紧裁的 bbox ⛔ 不能按「非零 alpha」取：边缘 AA 光晕散点会把框撑满整图」",
           "keywords": [
@@ -56353,8 +56246,8 @@
         {
           "anchor": "§2026-11-28",
           "level": 2,
-          "startLine": 142,
-          "endLine": 148,
+          "startLine": 154,
+          "endLine": 160,
           "tokens": 85,
           "summary": "",
           "keywords": []
@@ -56362,8 +56255,8 @@
         {
           "anchor": "§WXG-T-1122",
           "level": 3,
-          "startLine": 144,
-          "endLine": 148,
+          "startLine": 156,
+          "endLine": 160,
           "tokens": 81,
           "summary": "新增（added）：K-230「修 Cocos 层序不要逐帧钉全量兄弟位：建独立父节点把层级一次固定」",
           "keywords": [
@@ -56375,8 +56268,8 @@
         {
           "anchor": "§2026-11-26",
           "level": 2,
-          "startLine": 149,
-          "endLine": 154,
+          "startLine": 161,
+          "endLine": 166,
           "tokens": 109,
           "summary": "",
           "keywords": []
@@ -56384,8 +56277,8 @@
         {
           "anchor": "§WXG-T-1060",
           "level": 3,
-          "startLine": 151,
-          "endLine": 154,
+          "startLine": 163,
+          "endLine": 166,
           "tokens": 105,
           "summary": "新增（added）：K-227「档位卡边关（D 距档界 < 0.2）只准拆色，靠补珠凑色数必跨档」、K-228「stud",
           "keywords": [
@@ -56397,8 +56290,8 @@
         {
           "anchor": "§2026-11-25",
           "level": 2,
-          "startLine": 155,
-          "endLine": 178,
+          "startLine": 167,
+          "endLine": 190,
           "tokens": 446,
           "summary": "",
           "keywords": []
@@ -56406,8 +56299,8 @@
         {
           "anchor": "§WXG-T-1065",
           "level": 3,
-          "startLine": 157,
-          "endLine": 160,
+          "startLine": 169,
+          "endLine": 172,
           "tokens": 160,
           "summary": "新增（added）：K-219「NEAREST 统缩会悄悄破掉上一步做好的强制镜像；收尾镜次的轴必须取画布中心，⛔ 用 ",
           "keywords": [
@@ -56419,8 +56312,8 @@
         {
           "anchor": "§WXG-T-1068",
           "level": 3,
-          "startLine": 161,
-          "endLine": 165,
+          "startLine": 173,
+          "endLine": 177,
           "tokens": 109,
           "summary": "新增（added）：K-222「关卡 pattern 与 misplaced 不能各自做镜像收尾：游戏侧「珠色守恒」校验",
           "keywords": [
@@ -56433,8 +56326,8 @@
         {
           "anchor": "§WXG-T-1069",
           "level": 3,
-          "startLine": 166,
-          "endLine": 170,
+          "startLine": 178,
+          "endLine": 182,
           "tokens": 48,
           "summary": "新增（added）：K-223「人工实测时长回流定价要锚」",
           "keywords": [
@@ -56445,8 +56338,8 @@
         {
           "anchor": "§WXG-T-1076",
           "level": 3,
-          "startLine": 171,
-          "endLine": 174,
+          "startLine": 183,
+          "endLine": 186,
           "tokens": 55,
           "summary": "新增（added）：K-225「性能面板「帧耗时稳定」不能证伪卡顿——耗时量的是每帧成本，卡顿感来自位移在时间轴上的分布",
           "keywords": [
@@ -56457,8 +56350,8 @@
         {
           "anchor": "§WXG-T-1077",
           "level": 3,
-          "startLine": 175,
-          "endLine": 178,
+          "startLine": 187,
+          "endLine": 190,
           "tokens": 56,
           "summary": "新增（added）：K-226「在嵌入式/后台浏览器里跑帧节奏类取样，拿不到读数不是「仪表坏了」——hidden 页面的",
           "keywords": [
@@ -56470,8 +56363,8 @@
         {
           "anchor": "§2026-11-16",
           "level": 2,
-          "startLine": 179,
-          "endLine": 185,
+          "startLine": 191,
+          "endLine": 197,
           "tokens": 145,
           "summary": "",
           "keywords": []
@@ -56479,8 +56372,8 @@
         {
           "anchor": "§WXG-T-964",
           "level": 3,
-          "startLine": 181,
-          "endLine": 185,
+          "startLine": 193,
+          "endLine": 197,
           "tokens": 141,
           "summary": "新增（added）：K-218「门禁脚本用 execFileSync / spawnSync 捕获 stdout 时必须",
           "keywords": [
@@ -56494,8 +56387,8 @@
         {
           "anchor": "§2026-11-12",
           "level": 2,
-          "startLine": 186,
-          "endLine": 199,
+          "startLine": 198,
+          "endLine": 211,
           "tokens": 238,
           "summary": "",
           "keywords": []
@@ -56503,8 +56396,8 @@
         {
           "anchor": "§WXG-T-615",
           "level": 3,
-          "startLine": 188,
-          "endLine": 191,
+          "startLine": 200,
+          "endLine": 203,
           "tokens": 66,
           "summary": "修改（updated）：K-215「IDE 内置浏览器视图处于 hidden 时，位图腿永远加载不完、截图接口直接报无可",
           "keywords": [
@@ -56517,8 +56410,8 @@
         {
           "anchor": "§WXG-T-617",
           "level": 3,
-          "startLine": 192,
-          "endLine": 195,
+          "startLine": 204,
+          "endLine": 207,
           "tokens": 103,
           "summary": "新增（added）：K-216「宿主腿静默回退回归只能靠宿主腿控制台守卫抓：harness 腿自预烘对引擎腿死分支结构性",
           "keywords": [
@@ -56530,8 +56423,8 @@
         {
           "anchor": "§WXG-T-618",
           "level": 3,
-          "startLine": 196,
-          "endLine": 199,
+          "startLine": 208,
+          "endLine": 211,
           "tokens": 58,
           "summary": "修改（updated）：K-137「拆分件写好的「待主理人批准后粘贴」不会自动落地：五批代码已入库，主表与 Epic 宿",
           "keywords": [
@@ -56543,8 +56436,8 @@
         {
           "anchor": "§2026-11-11",
           "level": 2,
-          "startLine": 200,
-          "endLine": 206,
+          "startLine": 212,
+          "endLine": 218,
           "tokens": 219,
           "summary": "",
           "keywords": []
@@ -56552,8 +56445,8 @@
         {
           "anchor": "§WXG-T-614",
           "level": 3,
-          "startLine": 202,
-          "endLine": 206,
+          "startLine": 214,
+          "endLine": 218,
           "tokens": 216,
           "summary": "新增（added）：K-213「量化脚本 docstring 里的「⛔ 不再作为产出」有批次射程：跨批沿用前先查它防的是",
           "keywords": [
@@ -56565,8 +56458,8 @@
         {
           "anchor": "§2026-11-03",
           "level": 2,
-          "startLine": 207,
-          "endLine": 212,
+          "startLine": 219,
+          "endLine": 224,
           "tokens": 185,
           "summary": "",
           "keywords": []
@@ -56574,8 +56467,8 @@
         {
           "anchor": "§WXG-T-569",
           "level": 3,
-          "startLine": 209,
-          "endLine": 212,
+          "startLine": 221,
+          "endLine": 224,
           "tokens": 182,
           "summary": "新增（added）：K-209「\"逐字节复刻\"类文件（mask-field.ts 等）不能一步拆分 835 行——必须逐",
           "keywords": [
@@ -56588,8 +56481,8 @@
         {
           "anchor": "§2026-11-02",
           "level": 2,
-          "startLine": 213,
-          "endLine": 218,
+          "startLine": 225,
+          "endLine": 230,
           "tokens": 95,
           "summary": "",
           "keywords": []
@@ -56597,8 +56490,8 @@
         {
           "anchor": "§WXG-T-537",
           "level": 3,
-          "startLine": 215,
-          "endLine": 218,
+          "startLine": 227,
+          "endLine": 230,
           "tokens": 91,
           "summary": "新增（added）：K-207「参考 UI 件的立体感可能来自方向光而非描边 ⇒ 加深色描边前先比「环均值 vs 面均值",
           "keywords": [
@@ -56609,8 +56502,8 @@
         {
           "anchor": "§2026-11-01",
           "level": 2,
-          "startLine": 219,
-          "endLine": 224,
+          "startLine": 231,
+          "endLine": 236,
           "tokens": 78,
           "summary": "",
           "keywords": []
@@ -56618,8 +56511,8 @@
         {
           "anchor": "§WXG-T-535",
           "level": 3,
-          "startLine": 221,
-          "endLine": 224,
+          "startLine": 233,
+          "endLine": 236,
           "tokens": 74,
           "summary": "新增（added）：K-205「inpainting 的成败由 mask 是否「刚好覆盖」决定，膨胀没有统一安全值」、K",
           "keywords": [
@@ -57117,17 +57010,17 @@
     },
     {
       "path": "knowledge/lessons/engine-cocos.md",
-      "tokens": 7999,
-      "lines": 98,
-      "sha256": "49e1c13f1a0aaec3004136869c8bec52d81020d43d0724371415545dfa457823",
+      "tokens": 8371,
+      "lines": 103,
+      "sha256": "14d198b3f77e05a54b437e5f738cdc0685468c2833f3105b98bf363508b764a1",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§lessons · `engine-cocos` 分片（标签 `引擎Cocos`）",
           "level": 1,
           "startLine": 1,
-          "endLine": 99,
-          "tokens": 7982,
+          "endLine": 104,
+          "tokens": 8354,
           "summary": "新标签 = 新片（WXG-T-169 沉淀批建，2026-09-26）：引擎Cocos 早列在 knowledge/IN",
           "keywords": [
             "engine-cocos",
@@ -57142,8 +57035,8 @@
           "anchor": "§引擎Cocos",
           "level": 2,
           "startLine": 8,
-          "endLine": 99,
-          "tokens": 7823,
+          "endLine": 104,
+          "tokens": 8195,
           "summary": "[引擎Cocos][K-077] 给既有渲染路径加缩放/档位能力时，必须盘点该路径所有「绝对像素量」——凡与比例制几何同",
           "keywords": [
             "Cocos",
@@ -86755,17 +86648,17 @@
     },
     {
       "path": "production/BACKLOG.md",
-      "tokens": 12767,
-      "lines": 51,
-      "sha256": "1324dc7c846dffac754bbfa270d8a4a736de37b38241ccf69c407aa7e2c58bbd",
+      "tokens": 12637,
+      "lines": 50,
+      "sha256": "a8ca70b8649869e71e760cdf9a15570aed6b6ef2b485979504765e911914cf2b",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§未排期提案与留档（BACKLOG）",
           "level": 1,
           "startLine": 1,
-          "endLine": 52,
-          "tokens": 12754,
+          "endLine": 51,
+          "tokens": 12624,
           "summary": "从 production/TASKS.md 拆出（WXG-T-407，2026-10-26 用户裁「拆 BACKLOG ",
           "keywords": [
             "BACKLOG",

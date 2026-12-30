@@ -96,3 +96,8 @@
   现象：玩若干关后豆变不透明、底槽串色；harness 与金样全绿。
   根因：图集画布长驻，溢出自愈清键且格号归零 ⇒ 同格被 `drawImage`（只叠不覆写）二次写入，mask 真透区透出旧 sprite。
   规避/做法：① 病灶只在「画布长期持有」×「格号可复用」同时成立处，排查按此双轴收敛（新建画布的烘图腿天然干净）；② 复用格贴新图前对目标矩形 `clearRect`；③ 此类像素残留 harness 测不出（同 K-256），用静态门锁「长驻画布字段只图集一枚」。
+
+- **[引擎Cocos][K-273] 动态合图（`packable=true` 默认）与显式 `uniform sampler2D mainTexture` 冲突 ⇒ 全量 VFX 精灵隐身**（来源 WXG-T-1483，2026-12-30）
+  现象：Cocos Creator 3.8.8 实机/预览下，使用自定义 Shader（显式声明 `uniform sampler2D mainTexture` 并绑定 `512×256` 8 格合图）的 `Sprite` 粒子/烟花/冲击碎片全部不可见，但同节点池中用程序化极坐标计算 UV 的 `ring` 却正常显示；Node 单测全绿测不出。
+  根因：运行时 `new SpriteFrame()` 默认 `packable = true`，Cocos DynamicAtlasManager 自动把 128×128 切片 `SpriteFrame` 打包进 `2048×2048` 动态图集（实测 `sf.rect` 被改写为 `[628, 2, 128, 128]`），导致顶点 `a_texCoord` 落在 2048 空间，而自定义材质 `mainTexture` 仍绑在原 `512×256` 纹理 ⇒ 采样落到透明留白像素。
+  规避/做法：① 凡绑定自定义材质 `mainTexture` 的运行时 `SpriteFrame`（`vfx-theme-loader.ts` 全套切片与程序化帧）必须显式设 `sf.packable = false`；② 用静态单测守卫锁定 `sf.packable = false` 防回归；③ 遇到「逻辑活跃数正常但画面隐身」优先在 Cocos 预览打印 `sf.rect` 与材质 `mainTexture.width` 对拍。
