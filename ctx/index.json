@@ -40207,6 +40207,89 @@
       ]
     },
     {
+      "path": "games/beads/design/proposals/2026-12-31-vfx-impact-benchmark-and-backlog.md",
+      "tokens": 1732,
+      "lines": 61,
+      "sha256": "4ed71d4ca8f874a58518209ddb5b95b940994748410a58860ffe7be73a8668c8",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§《千面拼豆》落珠动效 / 光效 / 音效标杆封板与后续优化归档（WXG-T-1489）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 62,
+          "tokens": 1701,
+          "summary": "状态：✅ 已封板为标杆基线（自评 9.2 / 10，2026-12-31）",
+          "keywords": [
+            "WXG",
+            "千面拼豆",
+            "落珠动效",
+            "光效",
+            "音效标杆封板",
+            "与后续优化归"
+          ]
+        },
+        {
+          "anchor": "§1 封板提交链",
+          "level": 2,
+          "startLine": 8,
+          "endLine": 20,
+          "tokens": 289,
+          "summary": "ba807bea5 微距光学卡扣落子光效三层重做（撤除冗余白雾与独立 ParticleSystem2D、补回斜阳双锋环、",
+          "keywords": [
+            "ba807bea5",
+            "ParticleSystem2D",
+            "封板提交链"
+          ]
+        },
+        {
+          "anchor": "§2 标杆四支柱规格快照（防回归对照）",
+          "level": 2,
+          "startLine": 21,
+          "endLine": 41,
+          "tokens": 610,
+          "summary": "1. 两拍入槽运动（物理按压感）",
+          "keywords": [
+            "标杆四支柱规",
+            "格快照",
+            "防回归对照"
+          ]
+        },
+        {
+          "anchor": "§3 验证与工程避坑备忘",
+          "level": 2,
+          "startLine": 42,
+          "endLine": 53,
+          "tokens": 308,
+          "summary": "音频烘焙：执行 node my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs ",
+          "keywords": [
+            "node",
+            "skills",
+            "wxgame",
+            "audio",
+            "gen",
+            "scripts"
+          ]
+        },
+        {
+          "anchor": "§4 后续优化方向归档（Backlog）",
+          "level": 2,
+          "startLine": 54,
+          "endLine": 62,
+          "tokens": 356,
+          "summary": "OPT-1 P1 微信真机闭环验收 桌面 WebGL 已封板，后续拿真机实测「手指点按 + wx.vibrateShor",
+          "keywords": [
+            "Backlog",
+            "OPT",
+            "WebGL",
+            "vibrateShor",
+            "后续优化方向",
+            "归档"
+          ]
+        }
+      ]
+    },
+    {
       "path": "games/beads/design/proposals/ads-revive.md",
       "tokens": 6774,
       "lines": 362,
