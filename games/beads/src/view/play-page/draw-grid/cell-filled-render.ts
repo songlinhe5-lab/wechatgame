@@ -103,32 +103,55 @@ export function renderFilledCell(
         : 0;
     if (!glHidden && !flightHidden && !hideBeads) {
         drawFilledBead(builder, sx + deniedShakeX, sy, beadColor, opts);
-        // `[WXG-T-1350 · M1]` 落座 120ms 材质分流微光（1–2 图元零分配；D1 / 静态帧跳过）。
-        // `hole-seal`：珠心暖白点 r 0.22→0 / α 0.75→0 急速闭合；`surface-sheen`：左上斜阳极细釉面斜掠高光 α 0.55→0。
+        // `[WXG-T-1489]` Layer 1 · 入钉聚光（GPU 激活时撤掉白方块与大实心白圆，收紧到 0–55ms 形态贴合反光）；
+        // Canvas2D 兜底（gpuVfxActive=false）保持既有逐字节口径。
         if (popProgress > 0 && !snap.reduceMotion) {
-            const glintT = 1 - popProgress;
-            if (settleGlint === 'hole-seal') {
-                const gr = snap.gridCell * 0.22 * glintT;
-                if (gr > 0.01) {
-                    builder.circle(sx, sy, gr, { fill: withAlpha(BEAD_HIGHLIGHT_HEX, 0.75 * glintT) });
+            if (ctx.gpuVfxActive) {
+                if (popProgress < 0.46) {
+                    const u = popProgress / 0.46;
+                    const gc = snap.gridCell;
+                    if (!opts.hideHole && settleGlint === 'hole-seal') {
+                        const gr = gc * (0.24 - 0.14 * u);
+                        builder.circle(sx, sy, gr, {
+                            stroke: withAlpha(BEAD_HIGHLIGHT_HEX, 0.85 * (1 - u)),
+                            lineWidth: 1.6,
+                        });
+                    } else {
+                        const shift = (u - 0.35) * gc * 0.24;
+                        glintSheenPts[0] = sx - gc * 0.32 + shift;
+                        glintSheenPts[1] = sy + gc * 0.08 + shift;
+                        glintSheenPts[2] = sx - gc * 0.08 + shift;
+                        glintSheenPts[3] = sy + gc * 0.32 + shift;
+                        glintSheenPts[4] = sx - gc * 0.03 + shift;
+                        glintSheenPts[5] = sy + gc * 0.29 + shift;
+                        glintSheenPts[6] = sx - gc * 0.27 + shift;
+                        glintSheenPts[7] = sy + gc * 0.05 + shift;
+                        builder.polygon(glintSheenPts, { fill: withAlpha(BEAD_HIGHLIGHT_HEX, 0.72 * (1 - u)) }, 8);
+                    }
                 }
             } else {
-                const gc = snap.gridCell;
-                glintSheenPts[0] = sx - gc * 0.34;
-                glintSheenPts[1] = sy + gc * 0.10;
-                glintSheenPts[2] = sx - gc * 0.06;
-                glintSheenPts[3] = sy + gc * 0.34;
-                glintSheenPts[4] = sx + gc * 0.02;
-                glintSheenPts[5] = sy + gc * 0.32;
-                glintSheenPts[6] = sx - gc * 0.26;
-                glintSheenPts[7] = sy + gc * 0.08;
-                builder.polygon(glintSheenPts, { fill: withAlpha(BEAD_HIGHLIGHT_HEX, 0.55 * glintT) }, 8);
+                const glintT = 1 - popProgress;
+                if (settleGlint === 'hole-seal') {
+                    const gr = snap.gridCell * 0.22 * glintT;
+                    if (gr > 0.01) {
+                        builder.circle(sx, sy, gr, { fill: withAlpha(BEAD_HIGHLIGHT_HEX, 0.75 * glintT) });
+                    }
+                } else {
+                    const gc = snap.gridCell;
+                    glintSheenPts[0] = sx - gc * 0.34;
+                    glintSheenPts[1] = sy + gc * 0.10;
+                    glintSheenPts[2] = sx - gc * 0.06;
+                    glintSheenPts[3] = sy + gc * 0.34;
+                    glintSheenPts[4] = sx + gc * 0.02;
+                    glintSheenPts[5] = sy + gc * 0.32;
+                    glintSheenPts[6] = sx - gc * 0.26;
+                    glintSheenPts[7] = sy + gc * 0.08;
+                    builder.polygon(glintSheenPts, { fill: withAlpha(BEAD_HIGHLIGHT_HEX, 0.55 * glintT) }, 8);
+                }
             }
         }
-        // `[WXG-T-1285 · spec §3.5]` J1-1 触底暖白高光闪（单峰 0 往复；墨复用
-        // `BEAD_HIGHLIGHT_HEX` 既有色档，⛔ 零裸 hex）。`<= 0.005` 不画 ⇒
-        // 静态默认帧零新增图元（封箱零漂移红线）。
-        if (impactFlashA > 0.005) {
+        // `[WXG-T-1285 · spec §3.5]` J1-1 触底暖白高光闪（仅 Canvas2D 兜底绘制；GPU 态交由三层卡扣消除白闪叠压）。
+        if (!ctx.gpuVfxActive && impactFlashA > 0.005) {
             const flashHalf = (opts.size ?? snap.gridCell) * 0.35;
             builder.rect(sx - flashHalf, sy - flashHalf, flashHalf * 2, flashHalf * 2, {
                 fill: withAlpha(BEAD_HIGHLIGHT_HEX, impactFlashA),

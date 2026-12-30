@@ -101,14 +101,8 @@ export class FeedbackFx {
         self._fireFlightBeatAt(batchId, batchBase, order, lastInBatch, batchSize),
       registerFlightImpact: (row, col, colorIdx, lastInBatch, batchSize) => {
         self._comboImpact._registerFlightImpact(row, col, colorIdx, lastInBatch, batchSize);
-        self._emitGameplayVfx({ kind: 'flight-end', anchorRow: row, anchorCol: col, beadCount: batchSize });
-        self._emitGameplayVfx({
-          kind: 'impact',
-          anchorRow: row,
-          anchorCol: col,
-          tier: batchSize >= 6 ? 2 : batchSize >= 3 ? 1 : 0,
-          beadCount: batchSize,
-        });
+        self._emitGameplayVfx({ kind: 'flight-end', anchorRow: row, anchorCol: col, beadCount: batchSize, colorIdx });
+        self._emitGameplayVfx({ kind: 'impact', anchorRow: row, anchorCol: col, tier: batchSize >= 6 ? 2 : batchSize >= 3 ? 1 : 0, stage: lastInBatch ? 1 : 0, beadCount: batchSize, colorIdx });
       },
       fireTrayLandBeat: (order, lastInBatch, batchSize) => self._fireTrayLandBeat(order, lastInBatch, batchSize),
       fireGroupLandBeat: (order, lastInBatch, count) => self._fireGroupLandBeat(order, lastInBatch, count),
@@ -316,7 +310,7 @@ export class FeedbackFx {
   /** `[WXG-T-1290]` 单格轻冲击环（`tier = 0`）：供 `_solveMisplaced` 错峰落座补冲击。 */
   registerCellImpact(row: number, col: number, colorIdx: number): void {
     this._comboImpact.registerCellImpact(row, col, colorIdx);
-    this._emitGameplayVfx({ kind: 'impact', anchorRow: row, anchorCol: col, tier: 0, beadCount: 1 });
+    this._emitGameplayVfx({ kind: 'impact', anchorRow: row, anchorCol: col, tier: 0, stage: 1, beadCount: 1, colorIdx });
   }
 
   /** S7 连击特效起播：三档随倍率档触发，重叠时只播**最高档**。 */
@@ -335,7 +329,7 @@ export class FeedbackFx {
   armPlace(row: number, col: number, colorIdx = 0): void {
     this._powerupLocate.armPlace(row, col, colorIdx);
     if (colorIdx > 0) {
-      this._emitGameplayVfx({ kind: 'impact', anchorRow: row, anchorCol: col, tier: 0, beadCount: 1 });
+      this._emitGameplayVfx({ kind: 'impact', anchorRow: row, anchorCol: col, tier: 0, stage: 1, beadCount: 1, colorIdx });
     }
   }
 

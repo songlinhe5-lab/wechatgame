@@ -7,6 +7,8 @@
 
 import type { Viewport } from '@wxgame/framework';
 import {
+  blendFlightColorHex,
+  normalizeVfxBeadColorHex,
   resolvePowerupGpuPalette,
   VFX_GOVERNOR_TUNING,
   VFX_TIER_BUDGETS,
@@ -18,6 +20,8 @@ import {
 import {
   getDefaultVfxThemeManifest,
   resolveActiveVfxThemeId,
+  resolveImpactBatchPlan,
+  resolveImpactMaterialProfile,
   resolveVfxThemePalette,
   validateVfxThemeManifest,
   VFX_ATLAS_8_SLOTS,
@@ -78,6 +82,7 @@ interface QuadSlot {
   easing: EasingKind;
   colorHex: string;
   particles: number;
+  peakAlpha: number;
   matKind: MatKind;
   slotKey: SpriteSlotKey;
   useLite: boolean;
@@ -248,7 +253,7 @@ function makeQuadSlot(): QuadSlot {
     sx: 0, sy: 0, ex: 0, ey: 0, curveLiftPx: 0,
     baseScale: 1, endScale: 1, w: 64, h: 64,
     rotStartDeg: 0, rotSpeedDeg: 0, flipFreq: 0, gravityY: 0,
-    easing: 'outCubic', colorHex: '#FFFFFF', particles: 0,
+    easing: 'outCubic', colorHex: '#FFFFFF', particles: 0, peakAlpha: 1,
     matKind: 'particle', slotKey: 'softGlow', useLite: false,
   };
 }
@@ -426,7 +431,7 @@ export class BeadsHarnessVfxOverlay {
     }
     const quadOk = this._spawnEventQuad(ev, requested, decision.emitScale, decision.useLiteRingShader, decision.skipSecondaryRing, rimMuted);
     const shortBurst = VFX_TIER_BUDGETS[this.tier].victoryBurstShort;
-    const psOk = !(ev.kind === 'iron-finale' && (ev.stage === 1 || ev.stage === 3))
+    const psOk = !(ev.kind === 'impact' || ev.kind === 'flight-end' || (ev.kind === 'iron-finale' && (ev.stage === 1 || ev.stage === 3)))
       && this._spawnParticleBurst(ev, decision.emitScale, shortBurst);
     return quadOk || psOk;
   }
@@ -535,7 +540,7 @@ export class BeadsHarnessVfxOverlay {
     baseScale: number, endScale: number, durationMs: number, particles: number,
     matKind: MatKind, useLite: boolean, colorHex: string,
     w = 64, h = 64, delayMs = 0, curveLiftPx = 0, slotKey: SpriteSlotKey = 'softGlow',
-    rotStartDeg = 0, rotSpeedDeg = 0, flipFreq = 0, gravityY = 0, easing: EasingKind = 'outCubic',
+    rotStartDeg = 0, rotSpeedDeg = 0, flipFreq = 0, gravityY = 0, easing: EasingKind = 'outCubic', peakAlpha = 1,
   ): boolean {
     const slot = this._acquireQuad(poolKind);
     if (slot.active) this._activeParticles = Math.max(0, this._activeParticles - slot.particles);
@@ -545,7 +550,7 @@ export class BeadsHarnessVfxOverlay {
     slot.baseScale = fixedRing ? 1 : baseScale; slot.endScale = fixedRing ? 1 : endScale;
     slot.w = w > 0 ? w : 64; slot.h = h > 0 ? h : 64;
     slot.rotStartDeg = rotStartDeg; slot.rotSpeedDeg = rotSpeedDeg; slot.flipFreq = flipFreq; slot.gravityY = gravityY;
-    slot.easing = easing; slot.colorHex = colorHex; slot.particles = Math.max(0, particles);
+    slot.easing = easing; slot.colorHex = colorHex; slot.particles = Math.max(0, particles); slot.peakAlpha = peakAlpha;
     slot.matKind = matKind; slot.slotKey = slotKey; slot.useLite = useLite;
     this._activeParticles += slot.particles;
     return true;
@@ -659,20 +664,50 @@ export class BeadsHarnessVfxOverlay {
       if (st === 'pearl') this._spawnQuad('flight', ev.x, ev.y, ev.toX, ev.toY, 0.45, 0.9, 230, 1, 'particle', false, pal.flashHex, 34, 34, 0, -38, 'sparkle', 0, 120, 0, 0, 'outQuad');
       return ok;
     }
+    if (ev.kind === 'flight-end') return false;
     if (ev.kind === 'impact') {
-      const diam = Math.round(cell * (st === 'jelly' ? 3.0 : 2.65));
-      const col = st === 'celadon-crackle' ? '#6CC6B5' : (ev.colorHex || manifest.ringProfile.tintHex);
-      if (this._reduceMotion) return this._spawnQuad('impact', ev.x, ev.y, ev.x, ev.y, 1, 1, 220, 0, 'ring', true, col, diam, diam);
-      let ok = !skipSecondaryRing && this._spawnQuad('impact', ev.x, ev.y, ev.x, ev.y, 0.55, st === 'jelly' ? 1.25 : 1.05, 95, 1, 'particle', false, st === 'jelly' ? '#FFFFFF' : pal.flashHex, cell * 1.4, cell * 1.4, 0, 0, 'softGlow', 0, 0, 0, 0, 'outExpo');
-      ok = this._spawnQuad('impact', ev.x, ev.y, ev.x, ev.y, 1, 1, 260, Math.min(4, count), st === 'celadon-crackle' ? 'ringFrost' : 'ring', useLite, col, diam, diam, 15) || ok;
-      const rawChips = Math.max(2, Math.min(5, Math.round((3 + ev.tier) * emitScale)));
-      const chips = skipSecondaryRing ? Math.min(2, rawChips) : rawChips;
-      for (let i = 0; i < chips; i++) {
-        const ang = (i / chips) * Math.PI * 2 + this._nextRand() * 0.6;
-        const dist = cell * (0.65 + this._nextRand() * (st === 'jelly' ? 1.05 : 0.78));
-        const sk: SpriteSlotKey = st === 'pearl' && i < 2 ? 'sparkle' : st === 'celadon-crackle' && i === 0 ? 'frostCrystal' : i % 2 === 0 ? 'primarySprite' : 'secondarySprite';
-        const ch = sk === 'frostCrystal' ? '#9FD8CE' : sk === 'sparkle' ? pal.flashHex : (i % 2 === 0 ? pal.accentHex : pal.secondaryHex);
-        ok = this._spawnQuad('impact', ev.x, ev.y, ev.x + Math.cos(ang) * dist, ev.y + Math.sin(ang) * dist, 0.55, 0.95, 310 + Math.round(this._nextRand() * 90), 1, 'particle', false, ch, 30, 30, 28 + i * 14, 0, sk, this._nextRand() * 360, (this._nextRand() - 0.5) * 260, sk === 'primarySprite' ? 3.5 : 0, 85) || ok;
+      const mp = resolveImpactMaterialProfile(st);
+      const bp = resolveImpactBatchPlan(ev.beadCount, ev.stage !== 0 || ev.beadCount <= 1, skipSecondaryRing);
+      const bc = normalizeVfxBeadColorHex(ev.colorHex, pal.accentHex);
+      const rc = mp.useFrostRing ? '#6CC6B5' : blendFlightColorHex(bc, manifest.ringProfile.tintHex, 0.55);
+      const diam = Math.round(cell * mp.ringScale * bp.ringScaleMul);
+      const rDur = bp.ringDurMs || mp.ringDurMs;
+      const rMk: MatKind = mp.useFrostRing ? 'ringFrost' : 'ring';
+      if (this._reduceMotion) return this._spawnQuad('impact', ev.x, ev.y, ev.x, ev.y, 1, 1, 150, 0, 'ring', true, bc, diam, diam, 0, 0, 'softGlow', 0, 0, 0, 0, 'outCubic', 0.55);
+      let ok = this._spawnQuad('impact', ev.x, ev.y, ev.x, ev.y, 1, 1, rDur, 1, rMk, useLite, rc, diam, diam, 0, 0, 'softGlow', 0, 0, 0, 0, 'outCubic', mp.ringPeakAlpha * bp.ringAlphaMul);
+      if (bp.finisherDoubleRing) {
+        const d2 = Math.round(diam * 0.86);
+        ok = this._spawnQuad('impact', ev.x, ev.y, ev.x, ev.y, 1, 1, rDur + 10, 1, rMk, useLite, pal.accentHex, d2, d2, 32, 0, 'softGlow', 0, 0, 0, 0, 'outCubic', mp.ringPeakAlpha * 0.88) || ok;
+      }
+      if (mp.causticAlpha > 0) {
+        ok = this._spawnQuad('impact', ev.x, ev.y, ev.x, ev.y, 0.72, 1.08, mp.causticDurMs, 0, 'particle', false, bc, cell * mp.causticScale, cell * mp.causticScale, 0, 0, 'softGlow', 0, 0, 0, 0, 'outCubic', mp.causticAlpha) || ok;
+      }
+      if ((mp.accentStar && bp.emitChips) || bp.finisherStar) {
+        const starSz = cell * (bp.finisherStar ? 0.82 : 0.62);
+        ok = this._spawnQuad('impact', ev.x, ev.y, ev.x, ev.y, 0.45, bp.finisherStar ? 1.18 : 1.02, bp.finisherStar ? 155 : 100, 0, 'particle', false, pal.flashHex, starSz, starSz, 0, 0, 'sparkle', 45, 0, 0, 0, 'outExpo', mp.mutedSpecular ? 0.45 : 0.94) || ok;
+      }
+      if (bp.emitNeighborEcho && ev.neighborMask > 0) {
+        const half = cell * 0.52;
+        for (let b = 0; b < 4; b++) {
+          if ((ev.neighborMask & (1 << b)) === 0) continue;
+          const ox = b === 1 ? half : b === 3 ? -half : 0;
+          const oy = b === 0 ? -half : b === 2 ? half : 0;
+          ok = this._spawnQuad('impact', ev.x + ox, ev.y + oy, ev.x + ox, ev.y + oy, 0.72, 1.08, 120, 0, 'particle', false, b % 2 === 0 ? pal.accentHex : bc, cell * 0.68, Math.max(7, cell * 0.24), 0, 0, 'ribbonBrush', b % 2 === 0 ? 0 : 90, 0, 0, 0, 'outExpo', 0.96) || ok;
+        }
+      }
+      if (bp.emitChips) {
+        const isSak = manifest.finaleTemplate === 'ambient-rain';
+        const chips = bp.chipTarget > 0 ? bp.chipTarget : Math.max(2, Math.min(5, Math.round((mp.chipCountBase + (ev.tier > 0 ? 1 : 0)) * emitScale)));
+        for (let i = 0; i < chips; i++) {
+          const ang = (i / chips) * Math.PI * 2 + this._nextRand() * 0.55;
+          const r0 = cell * 0.42;
+          const dist = cell * (0.94 + this._nextRand() * 0.34) * mp.chipSpeedMul;
+          const sz = mp.chipSizeMin + this._nextRand() * (mp.chipSizeMax - mp.chipSizeMin);
+          const sk: SpriteSlotKey = mp.useFrostRing && i === 0 ? 'frostCrystal' : mp.pinpointSparkle && i < 2 ? 'sparkle' : i % 2 === 0 ? 'primarySprite' : 'secondarySprite';
+          const ch = sk === 'frostCrystal' ? '#9FD8CE' : sk === 'sparkle' ? pal.flashHex : (i % 2 === 0 ? bc : pal.accentHex);
+          const chipSz = isSak && sk === 'primarySprite' ? sz + 3 : sz;
+          ok = this._spawnQuad('impact', ev.x + Math.cos(ang) * r0, ev.y + Math.sin(ang) * r0, ev.x + Math.cos(ang) * dist, ev.y + Math.sin(ang) * dist, 1.0, 0.58, mp.chipDurMs + (isSak ? 40 : 0) + Math.round(this._nextRand() * 25), 1, 'particle', false, ch, chipSz, chipSz, 0, 0, sk, this._nextRand() * 360, (this._nextRand() - 0.5) * 240, isSak || sk === 'primarySprite' ? 3.0 : 0, -mp.chipGravity, 'outExpo', mp.mutedSpecular ? 0.78 : 0.98) || ok;
+        }
       }
       return ok;
     }
@@ -878,7 +913,7 @@ export class BeadsHarnessVfxOverlay {
       const sc = s.baseScale + (s.endScale - s.baseScale) * ease;
       const scY = s.flipFreq > 0 ? sc * Math.max(0.2, Math.abs(Math.cos(p * s.flipFreq * Math.PI))) : sc;
       const lin = s.matKind === 'ring' || s.matKind === 'ringFrost' || s.matKind === 'sheen';
-      const alpha = Math.max(0, Math.min(1, lin ? (1 - p) : Math.sin(Math.min(1, p * 1.15) * Math.PI * 0.5) * (1 - p * p)));
+      const alpha = Math.max(0, Math.min(1, (lin ? (1 - p) : Math.sin(Math.min(1, p * 1.15) * Math.PI * 0.5) * (1 - p * p)) * s.peakAlpha));
 
       ctx.save();
       ctx.translate(px, py);
@@ -891,10 +926,10 @@ export class BeadsHarnessVfxOverlay {
       if (s.matKind === 'ring' || s.matKind === 'ringFrost') {
         const isFrost = s.matKind === 'ringFrost';
         const maxR = Math.min(s.w, s.h) * 0.5;
-        // Match Cocos vfx-ring-dissolve.effect: linear p, frontR = mix(0.14, 0.94, p)
-        const frontR = maxR * (0.14 + 0.80 * p);
-        const lw = Math.max(2.5, maxR * Math.max(0.02, 0.14 * (1 - 0.35 * p)));
-        const ringAlpha = smoothstep(0, 0.08, p) * (1 - smoothstep(0.55, 1.0, p));
+        // Match Cocos vfx-ring-dissolve.effect: frontR = mix(0.46, 0.94, p) + afternoon sun directional dual tone
+        const frontR = maxR * (0.46 + 0.48 * p);
+        const lw = Math.max(2.0, maxR * Math.max(0.02, 0.14 * (1 - 0.35 * p)));
+        const ringAlpha = smoothstep(0, 0.08, p) * (1 - smoothstep(0.55, 1.0, p)) * s.peakAlpha;
         const seed = i * 1.37 + (isFrost ? 3.1 : 0.7);
         const segs = s.useLite ? 32 : 48;
         const jitterAmp = s.useLite ? 0 : maxR * (isFrost ? 0.042 : 0.026) * (0.55 + 0.45 * p);
@@ -916,20 +951,25 @@ export class BeadsHarnessVfxOverlay {
           }
           ctx.closePath();
         };
-        // Outer pigment dissolve band
+        // Directional gradient matching afternoon 3pm sun (top-left cream highlight -> bottom-right warm shade)
+        const sunGrad = ctx.createLinearGradient(-frontR, -frontR, frontR, frontR);
+        sunGrad.addColorStop(0, isFrost ? 'rgba(232,248,244,0.92)' : 'rgba(255,244,210,0.90)');
+        sunGrad.addColorStop(0.45, s.colorHex);
+        sunGrad.addColorStop(1, isFrost ? '#3A7D72' : '#7A4B23');
         ctx.globalAlpha = ringAlpha * 0.92;
-        ctx.strokeStyle = s.colorHex;
+        ctx.strokeStyle = sunGrad;
         ctx.lineWidth = lw;
         ctx.lineJoin = 'round';
         traceRing(frontR, 1.0);
         ctx.stroke();
-        // Inner luminous filament (28-32% width, cream/ice white)
+        // Top-left inner luminous filament arc (balanced to Cocos premul output)
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = ringAlpha * 0.86;
-        ctx.strokeStyle = isFrost ? '#EFFAF7' : '#FFFBF0';
-        ctx.lineWidth = Math.max(1.5, lw * 0.30);
-        traceRing(frontR * 0.96, 0.55);
+        ctx.globalAlpha = ringAlpha * 0.46;
+        ctx.strokeStyle = isFrost ? '#E8F8F4' : '#FFF4D8';
+        ctx.lineWidth = Math.max(1.1, lw * 0.24);
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.max(2, frontR * 0.96), Math.PI * 0.78, Math.PI * 1.72);
         ctx.stroke();
         if (isFrost && !s.useLite) {
           ctx.globalAlpha = ringAlpha * 0.62;

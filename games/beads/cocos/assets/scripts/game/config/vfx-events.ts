@@ -58,6 +58,7 @@ export interface VfxEmitEvent {
   delayMs: number;
   flightOrder: number;
   colorIdx: number;
+  neighborMask: number;
 }
 
 export interface VfxTierBudget {
@@ -177,6 +178,7 @@ export function createVfxEmitEvent(): VfxEmitEvent {
     delayMs: 0,
     flightOrder: 0,
     colorIdx: 0,
+    neighborMask: 0,
   };
 }
 
@@ -204,6 +206,7 @@ export function resetVfxEmitEvent(ev: VfxEmitEvent, kind: VfxEventKind): VfxEmit
   ev.delayMs = 0;
   ev.flightOrder = 0;
   ev.colorIdx = 0;
+  ev.neighborMask = 0;
   return ev;
 }
 
@@ -273,7 +276,7 @@ export function fillGameplayVfxEvent(
     readonly rectX?: number; readonly rectY?: number; readonly rectW?: number; readonly rectH?: number;
     readonly tier?: number; readonly stage?: number; readonly durationMs?: number;
     readonly colorHex?: string; readonly beadCount?: number;
-    readonly delayMs?: number; readonly flightOrder?: number; readonly colorIdx?: number;
+    readonly delayMs?: number; readonly flightOrder?: number; readonly colorIdx?: number; readonly neighborMask?: number;
   },
 ): VfxEmitEvent {
   resetVfxEmitEvent(out, params.kind);
@@ -290,6 +293,7 @@ export function fillGameplayVfxEvent(
   out.delayMs = params.delayMs ?? 0;
   out.flightOrder = params.flightOrder ?? 0;
   out.colorIdx = params.colorIdx ?? 0;
+  out.neighborMask = params.neighborMask ?? 0;
   if (params.colorHex !== undefined) out.colorHex = params.colorHex;
   return out;
 }

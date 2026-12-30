@@ -49,7 +49,7 @@ const gridCtx: GridFrameCtx = {
     cue: 'pulse', cwT: -1, cwWindow: 0, cwFlashDelay: 0, cwColor: 0, solverN: 0, solverT: -1, solverHintA: 0,
     sizeSmall: false, beadDrawInset: 0, dimMix: 0, activeColor: -1, dimOn: false, focusInk: '',
     blockCueOn: false, blockRingA: 0, liftScale: 1, groupLastRank: 0, hideBoard: false, hideBeads: false,
-    settleGlint: 'hole-seal', ironGlazeMax: 0, impactRingGold: false,
+    settleGlint: 'hole-seal', ironGlazeMax: 0, impactRingGold: false, gpuVfxActive: false,
     boardFlightCount: 0, bfMinR: 0, bfMaxR: -1, bfMinC: 0, bfMaxC: -1,
 };
 
@@ -163,7 +163,7 @@ export function drawGrid(
     ctx.blockCueOn = blockCueOn; ctx.blockRingA = blockRingA;
     ctx.liftScale = liftScale; ctx.groupLastRank = groupLastRank;
     ctx.hideBoard = hideBoard; ctx.hideBeads = hideBeads;
-    ctx.settleGlint = settleGlint; ctx.ironGlazeMax = ironGlazeMax; ctx.impactRingGold = impactRingGold;
+    ctx.settleGlint = settleGlint; ctx.ironGlazeMax = ironGlazeMax; ctx.impactRingGold = impactRingGold; ctx.gpuVfxActive = gpuVfxActive;
     ctx.boardFlightCount = 0; ctx.bfMinR = 0; ctx.bfMaxR = -1; ctx.bfMinC = 0; ctx.bfMaxC = -1;
     // 格循环前底图层（告急宽光晕 → 抬升投影 → 剪影描边 → 落盘飞行包围盒 → 残局多点暖纸亮晕）。
     drawGridPreBase(builder, snap, palette, ctx);

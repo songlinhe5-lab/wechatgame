@@ -184,11 +184,15 @@ describe('WXG-T-1467 S5 · Runner 预算、契约与硬门禁', () => {
     expect(runner).toContain('batch.ribbonSegs > 0');
     expect(runner).toContain('batch.dustCount');
     expect(runner).toContain('s.durationMs + 240');
-    expect(runner).toContain('195 + Math.round(randFn() * 45)');
-    // 正常落子仅保留光效微闪与微粒，不发射冲击环
+    expect(runner).toContain("if (ev.kind === 'flight-end') return false;");
+    expect(runner).toContain("if (ev.kind === 'iron-finale' || ev.kind === 'impact') return false;");
+    // WXG-T-1489 微距光学卡扣：恢复极坐标双锋环 + 四材质族 + 尾豆定音 + 邻珠咬合微光
     const impactBlock = runner.slice(runner.indexOf("if (ev.kind === 'impact')"), runner.indexOf("if (ev.kind === 'combo')"));
-    expect(impactBlock).not.toContain("'ring'");
-    expect(impactBlock).not.toContain("'ringFrost'");
+    expect(impactBlock).toContain('resolveImpactMaterialProfile');
+    expect(impactBlock).toContain('resolveImpactBatchPlan');
+    expect(impactBlock).toContain("'ringFrost'");
+    expect(impactBlock).toContain("'ring'");
+    expect(impactBlock).toContain("'ribbonBrush'");
     expect(runner).toContain('ev.stage === 2');
     expect(runner).toContain('0.18 + randFn() * 0.04');
     expect(runner).not.toContain('Math.random');

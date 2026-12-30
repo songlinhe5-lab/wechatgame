@@ -332,3 +332,117 @@ export function validateVfxThemeManifest(
   if (errors.length > 0) return { ok: false, errors };
   return { ok: true, value: raw as VfxThemeManifest };
 }
+
+/** 四大光学材质族：高反切面 / 半透胶冻 / 温润釉光 / 哑光器物。 */
+export type ImpactMaterialFamily = 'facet' | 'jelly' | 'glaze' | 'matte';
+
+/** 单款珠面的微距光学卡扣落子参数档案（全冻结静态对象，热路径零分配）。 */
+export interface ImpactMaterialProfile {
+  readonly family: ImpactMaterialFamily;
+  readonly ringScale: number;
+  readonly ringDurMs: number;
+  readonly ringPeakAlpha: number;
+  readonly useFrostRing: boolean;
+  readonly causticAlpha: number;
+  readonly causticScale: number;
+  readonly causticDurMs: number;
+  readonly accentStar: boolean;
+  readonly pinpointSparkle: boolean;
+  readonly chipCountBase: number;
+  readonly chipSizeMin: number;
+  readonly chipSizeMax: number;
+  readonly chipSpeedMul: number;
+  readonly chipDurMs: number;
+  readonly chipGravity: number;
+  readonly mutedSpecular: boolean;
+}
+
+const IMPACT_MAT_FACET: ImpactMaterialProfile = Object.freeze({
+  family: 'facet', ringScale: 1.55, ringDurMs: 155, ringPeakAlpha: 0.96,
+  useFrostRing: false, causticAlpha: 0, causticScale: 1, causticDurMs: 0,
+  accentStar: true, pinpointSparkle: false,
+  chipCountBase: 3, chipSizeMin: 11, chipSizeMax: 15, chipSpeedMul: 1.18, chipDurMs: 175, chipGravity: 26,
+  mutedSpecular: false,
+});
+const IMPACT_MAT_JELLY: ImpactMaterialProfile = Object.freeze({
+  family: 'jelly', ringScale: 1.55, ringDurMs: 175, ringPeakAlpha: 0.86,
+  useFrostRing: false, causticAlpha: 0.78, causticScale: 1.58, causticDurMs: 165,
+  accentStar: false, pinpointSparkle: false,
+  chipCountBase: 2, chipSizeMin: 11, chipSizeMax: 15, chipSpeedMul: 0.88, chipDurMs: 195, chipGravity: -38,
+  mutedSpecular: false,
+});
+const IMPACT_MAT_GLAZE: ImpactMaterialProfile = Object.freeze({
+  family: 'glaze', ringScale: 1.55, ringDurMs: 168, ringPeakAlpha: 0.90,
+  useFrostRing: false, causticAlpha: 0, causticScale: 1, causticDurMs: 0,
+  accentStar: false, pinpointSparkle: true,
+  chipCountBase: 2, chipSizeMin: 11, chipSizeMax: 15, chipSpeedMul: 0.98, chipDurMs: 180, chipGravity: 10,
+  mutedSpecular: false,
+});
+const IMPACT_MAT_CELADON: ImpactMaterialProfile = Object.freeze({
+  family: 'glaze', ringScale: 1.55, ringDurMs: 170, ringPeakAlpha: 0.92,
+  useFrostRing: true, causticAlpha: 0, causticScale: 1, causticDurMs: 0,
+  accentStar: false, pinpointSparkle: true,
+  chipCountBase: 2, chipSizeMin: 11, chipSizeMax: 15, chipSpeedMul: 0.98, chipDurMs: 180, chipGravity: 10,
+  mutedSpecular: false,
+});
+const IMPACT_MAT_MATTE: ImpactMaterialProfile = Object.freeze({
+  family: 'matte', ringScale: 1.52, ringDurMs: 155, ringPeakAlpha: 0.86,
+  useFrostRing: false, causticAlpha: 0, causticScale: 1, causticDurMs: 0,
+  accentStar: false, pinpointSparkle: false,
+  chipCountBase: 2, chipSizeMin: 10, chipSizeMax: 13, chipSpeedMul: 0.84, chipDurMs: 165, chipGravity: 42,
+  mutedSpecular: true,
+});
+
+/** 8 款现役珠面（含 `-holeless`）→ 四大光学材质族落子档案（零分配，未知回落 facet-4）。 */
+export function resolveImpactMaterialProfile(beadStyle: string): ImpactMaterialProfile {
+  const key = beadStyle && beadStyle.endsWith('-holeless') ? beadStyle.slice(0, -9) : beadStyle;
+  if (key === 'jelly' || key === 'amber-beeswax') return IMPACT_MAT_JELLY;
+  if (key === 'celadon-crackle') return IMPACT_MAT_CELADON;
+  if (key === 'pearl' || key === 'ceramic-glaze') return IMPACT_MAT_GLAZE;
+  if (key === 'matte' || key === 'wood-lacquer') return IMPACT_MAT_MATTE;
+  return IMPACT_MAT_FACET;
+}
+
+/** 单颗 / 批量过程豆 / 批量尾豆定音 的落子乐句节奏方案（全冻结静态对象）。 */
+export interface ImpactBatchPlan {
+  readonly ringScaleMul: number;
+  readonly ringDurMs: number;
+  readonly ringAlphaMul: number;
+  readonly emitChips: boolean;
+  readonly chipTarget: number;
+  readonly finisherDoubleRing: boolean;
+  readonly finisherStar: boolean;
+  readonly emitNeighborEcho: boolean;
+}
+
+const IMPACT_PLAN_SINGLE: ImpactBatchPlan = Object.freeze({
+  ringScaleMul: 1.0, ringDurMs: 0, ringAlphaMul: 1.0,
+  emitChips: true, chipTarget: 0, finisherDoubleRing: false, finisherStar: false, emitNeighborEcho: true,
+});
+const IMPACT_PLAN_SINGLE_SKIP: ImpactBatchPlan = Object.freeze({
+  ringScaleMul: 0.94, ringDurMs: 0, ringAlphaMul: 0.88,
+  emitChips: true, chipTarget: 2, finisherDoubleRing: false, finisherStar: false, emitNeighborEcho: true,
+});
+const IMPACT_PLAN_MID: ImpactBatchPlan = Object.freeze({
+  ringScaleMul: 0.88, ringDurMs: 110, ringAlphaMul: 0.78,
+  emitChips: false, chipTarget: 0, finisherDoubleRing: false, finisherStar: false, emitNeighborEcho: true,
+});
+const IMPACT_PLAN_MID_SKIP: ImpactBatchPlan = Object.freeze({
+  ringScaleMul: 0.88, ringDurMs: 110, ringAlphaMul: 0.78,
+  emitChips: false, chipTarget: 0, finisherDoubleRing: false, finisherStar: false, emitNeighborEcho: false,
+});
+const IMPACT_PLAN_FINISHER: ImpactBatchPlan = Object.freeze({
+  ringScaleMul: 1.0, ringDurMs: 0, ringAlphaMul: 1.0,
+  emitChips: true, chipTarget: 5, finisherDoubleRing: true, finisherStar: true, emitNeighborEcho: true,
+});
+const IMPACT_PLAN_FINISHER_SKIP: ImpactBatchPlan = Object.freeze({
+  ringScaleMul: 1.0, ringDurMs: 0, ringAlphaMul: 1.0,
+  emitChips: true, chipTarget: 2, finisherDoubleRing: true, finisherStar: true, emitNeighborEcho: true,
+});
+
+/** 根据批大小与是否尾豆解析「清脆珠链 + 尾豆定音」方案（零分配）。 */
+export function resolveImpactBatchPlan(beadCount: number, isFinisher: boolean, skipSecondary: boolean): ImpactBatchPlan {
+  if (beadCount <= 1) return skipSecondary ? IMPACT_PLAN_SINGLE_SKIP : IMPACT_PLAN_SINGLE;
+  if (!isFinisher) return skipSecondary ? IMPACT_PLAN_MID_SKIP : IMPACT_PLAN_MID;
+  return skipSecondary ? IMPACT_PLAN_FINISHER_SKIP : IMPACT_PLAN_FINISHER;
+}

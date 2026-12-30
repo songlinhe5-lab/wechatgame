@@ -82,8 +82,12 @@ const BG_PRESETS: readonly BgPreset[] = [
 const BEAD_STYLES: readonly { id: string; label: string }[] = [
   { id: 'facet-4', label: '四棱晶豆' },
   { id: 'jelly', label: '果冻透豆' },
+  { id: 'amber-beeswax', label: '琥珀蜜蜡' },
   { id: 'pearl', label: '贝母珠光' },
+  { id: 'ceramic-glaze', label: '窑釉陶瓷' },
   { id: 'celadon-crackle', label: '青瓷开片' },
+  { id: 'matte', label: '哑光磨砂' },
+  { id: 'wood-lacquer', label: '木漆器物' },
 ];
 
 const EXTREME_BEAD_COLORS: readonly { label: string; hex: string }[] = [
@@ -127,6 +131,7 @@ interface ScriptCue {
   readonly stage?: number;
   readonly flightOrder?: number;
   readonly beadCount?: number;
+  readonly neighborMask?: number;
   readonly x?: number;
   readonly y?: number;
   readonly toX?: number;
@@ -134,15 +139,15 @@ interface ScriptCue {
 }
 
 const SCRIPT_A_DAILY: readonly ScriptCue[] = [
-  { atMs: 0, kind: 'flight-start', label: 'A:高频1', stage: 1, flightOrder: 0, beadCount: 1, x: 230, y: 798, toX: 275, toY: 517 },
-  { atMs: 140, kind: 'impact', label: 'A:落豆1', tier: 1, x: 275, y: 517 },
-  { atMs: 210, kind: 'flight-start', label: 'A:高频2', stage: 1, flightOrder: 0, beadCount: 1, x: 302, y: 798, toX: 345, toY: 485 },
-  { atMs: 350, kind: 'impact', label: 'A:落豆2', tier: 2, x: 345, y: 485 },
-  { atMs: 420, kind: 'flight-start', label: 'A:高频3', stage: 1, flightOrder: 0, beadCount: 1, x: 374, y: 798, toX: 415, toY: 517 },
-  { atMs: 560, kind: 'impact', label: 'A:落豆3', tier: 2, x: 415, y: 517 },
-  { atMs: 680, kind: 'combo', label: 'A:连击Lv2', tier: 2, x: 415, y: 517 },
-  { atMs: 920, kind: 'flight-start', label: 'A:高频4', stage: 2, flightOrder: 0, beadCount: 1, x: 446, y: 540, toX: 375, toY: 450 },
-  { atMs: 1080, kind: 'impact', label: 'A:落豆4', tier: 2, x: 375, y: 450 },
+  { atMs: 0, kind: 'flight-start', label: 'A:高频1', stage: 1, flightOrder: 0, beadCount: 4, x: 230, y: 798, toX: 275, toY: 517 },
+  { atMs: 140, kind: 'impact', label: 'A:连落1', tier: 1, stage: 0, beadCount: 4, neighborMask: 2, x: 275, y: 517 },
+  { atMs: 210, kind: 'flight-start', label: 'A:高频2', stage: 1, flightOrder: 1, beadCount: 4, x: 302, y: 798, toX: 345, toY: 485 },
+  { atMs: 350, kind: 'impact', label: 'A:连落2', tier: 1, stage: 0, beadCount: 4, neighborMask: 10, x: 345, y: 485 },
+  { atMs: 420, kind: 'flight-start', label: 'A:高频3', stage: 1, flightOrder: 2, beadCount: 4, x: 374, y: 798, toX: 415, toY: 517 },
+  { atMs: 560, kind: 'impact', label: 'A:尾豆定音', tier: 2, stage: 1, beadCount: 4, neighborMask: 13, x: 415, y: 517 },
+  { atMs: 740, kind: 'combo', label: 'A:连击Lv2', tier: 2, x: 415, y: 517 },
+  { atMs: 980, kind: 'flight-start', label: 'A:单颗', stage: 2, flightOrder: 0, beadCount: 1, x: 446, y: 540, toX: 375, toY: 450 },
+  { atMs: 1140, kind: 'impact', label: 'A:咬合微光', tier: 0, stage: 1, beadCount: 1, neighborMask: 11, x: 375, y: 450 },
 ];
 
 /** v1.1 §8 升级：剧本 B 由旧 SCRIPT_B_POWERUPS 升级为 SCRIPT_B_BATCH20（20 颗满批并发，含 TRAY_TO_BOARD + BOARD_TO_BOARD）。 */
@@ -575,7 +580,7 @@ export class VfxLabController extends Component {
     this._squashMs = 140;
   }
 
-  triggerEvent(kind: VfxEventKind, x = 375, y = 517, tier = 2, toX = 375, toY = 517, stage?: number, flightOrder = 0, beadCount = 1): void {
+  triggerEvent(kind: VfxEventKind, x = 375, y = 517, tier = 2, toX = 375, toY = 517, stage?: number, flightOrder = 0, beadCount = 1, neighborMask = 0): void {
     if (!this._director) return;
     const ev = resetVfxEmitEvent(this._reusableEvent, kind);
     ev.x = x; ev.y = y; ev.toX = toX; ev.toY = toY;
@@ -585,7 +590,7 @@ export class VfxLabController extends Component {
       ? EXTREME_BEAD_COLORS[this._beadColorIdx].hex
       : (this._theme === 'window-sakura' ? '#FF9EB8' : '#D99438');
     ev.tier = tier; ev.stage = stage ?? (kind === 'iron-finale' ? 0 : 1);
-    ev.flightOrder = flightOrder; ev.beadCount = beadCount;
+    ev.flightOrder = flightOrder; ev.beadCount = beadCount; ev.neighborMask = neighborMask;
     ev.rectX = 125; ev.rectY = 267; ev.rectW = 500; ev.rectH = 500;
     if (this._director.emit(ev, BEAD_STYLES[this._styleIdx].id)) {
       this._triggerCount++;
@@ -643,7 +648,7 @@ export class VfxLabController extends Component {
           this.triggerPowerup(cue.powerup);
         } else {
           if (cue.kind === 'impact') this._playBoardSquash();
-          this.triggerEvent(cue.kind, cue.x ?? 375, cue.y ?? 517, cue.tier ?? 2, cue.toX ?? 375, cue.toY ?? 517, cue.stage, cue.flightOrder ?? 0, cue.beadCount ?? 1);
+          this.triggerEvent(cue.kind, cue.x ?? 375, cue.y ?? 517, cue.tier ?? 2, cue.toX ?? 375, cue.toY ?? 517, cue.stage, cue.flightOrder ?? 0, cue.beadCount ?? 1, cue.neighborMask ?? 0);
         }
       }
       if (this._scriptCursor >= this._activeScript.length) this._activeScript = null;

@@ -84,6 +84,33 @@ export function resolveGameplayVfxDesignCoords(
   if (ev.kind === 'impact' || ev.kind === 'flight-end' || ev.kind === 'combo') {
     ev.x = ev.anchorCol >= 0 ? cellCenterX(snap, ev.anchorCol) : boardCx;
     ev.y = ev.anchorRow >= 0 ? cellCenterYDown(snap, ev.anchorRow, designH) : boardCyDown;
+    if (ev.kind === 'impact') {
+      const cells = snap.cells;
+      const ar = ev.anchorRow;
+      const ac = ev.anchorCol;
+      let ci = ev.colorIdx;
+      if (ci <= 0 && ar >= 0 && ar < rows && ac >= 0 && ac < cols) {
+        const selfCell = cells[ar * cols + ac];
+        if (selfCell && !selfCell.void) ci = selfCell.beadColorIdx || selfCell.colorIdx;
+      }
+      if (ci > 0 && (!ev.colorHex || ev.colorHex.toUpperCase() === BEAD_HIGHLIGHT_HEX)) {
+        const level = LEVELS_DATA.levels[snap.levelIndex];
+        const inks = level ? beadInksFor(level) : DEMO_BEAD_INKS;
+        if (ci <= inks.hexes.length) ev.colorHex = beadColorOf(inks, ci);
+      }
+      if (ev.neighborMask === 0 && ar >= 0 && ar < rows && ac >= 0 && ac < cols && ci > 0) {
+        let mask = 0;
+        const u = ar > 0 ? cells[(ar - 1) * cols + ac] : undefined;
+        if (u && !u.void && u.state !== 'empty' && (u.beadColorIdx || u.colorIdx) === ci) mask |= 1;
+        const ri = ac + 1 < cols ? cells[ar * cols + (ac + 1)] : undefined;
+        if (ri && !ri.void && ri.state !== 'empty' && (ri.beadColorIdx || ri.colorIdx) === ci) mask |= 2;
+        const d = ar + 1 < rows ? cells[(ar + 1) * cols + ac] : undefined;
+        if (d && !d.void && d.state !== 'empty' && (d.beadColorIdx || d.colorIdx) === ci) mask |= 4;
+        const l = ac > 0 ? cells[ar * cols + (ac - 1)] : undefined;
+        if (l && !l.void && l.state !== 'empty' && (l.beadColorIdx || l.colorIdx) === ci) mask |= 8;
+        ev.neighborMask = mask;
+      }
+    }
     return ev;
   }
 

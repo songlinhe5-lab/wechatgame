@@ -200,10 +200,11 @@ describe('WXG-T-1474 S4 · 蒸汽柔和升腾、第 3 拍香槟金、8 星增显
     const sheenEff = readFileSync(resolve(ROOT, 'cocos/assets/bundles/vfx-common/effects/vfx-glaze-sheen.effect'), 'utf8');
     expect(sheenEff).toContain('float rgbGain');
     expect(sheenEff).toContain('normVertexRgb');
-    expect(src).toContain('blendFlightColorHex(ev.colorHex, manifest.ringProfile.tintHex, 0.45)');
+    expect(src).toContain('blendFlightColorHex(bc, manifest.ringProfile.tintHex, 0.55)');
     const impactBlock = src.slice(src.indexOf("if (ev.kind === 'impact')"), src.indexOf("if (ev.kind === 'combo')"));
-    expect(impactBlock).not.toContain("'ring'");
-    expect(impactBlock).not.toContain("'ringFrost'");
+    expect(impactBlock).toContain("'ring'");
+    expect(impactBlock).toContain("'ringFrost'");
+    expect(impactBlock).toContain('bp.finisherDoubleRing');
   });
 
   it('softens inner white filament weights in vfx-ring-dissolve.effect', () => {

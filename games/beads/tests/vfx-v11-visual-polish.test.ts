@@ -176,7 +176,9 @@ describe('WXG-T-1468 S3 · combo 环避让、impact 柔化与首帧 alpha 修复
     expect(src).toContain("i % 2 === 0 ? 'sparkle' : trailSlot");
     expect(src).toContain('cDiam = Math.round(cell * 2.4)');
     expect(src).toContain("220, count, 'ring', useLite, manifest.ringProfile.tintHex, cDiam, cDiam, 0, 0, undefined, 0, 0, 0, 0, 'outCubic', false, 0.45");
-    expect(src).toContain("75, 1, 'particle', false, st === 'jelly' ? '#FFFFFF' : pal.flashHex, cell * 1.12, cell * 1.12, 0, 0, 'softGlow', 0, 0, 0, 0, 'outExpo', false, 0.54");
+    expect(src).toContain("if (ev.kind === 'flight-end') return false;");
+    expect(src).toContain("if (ev.kind === 'iron-finale' || ev.kind === 'impact') return false;");
+    expect(src).toContain('resolveImpactMaterialProfile(st)');
     expect(src).toContain('Math.max(1, Math.min(255, Math.round(255 * peakAlpha)))');
     expect(src).toContain('s.peakAlpha = 1; s.upArcOnly = false;');
     expect(src).not.toContain('Math.random');

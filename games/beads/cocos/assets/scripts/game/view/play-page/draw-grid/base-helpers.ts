@@ -76,6 +76,8 @@ export interface GridFrameCtx {
     ironGlazeMax: number;
     /** `[WXG-T-1285 · spec §3.5]` 材质弹性档：`pearl` 冲击环走暖金墨。 */
     impactRingGold: boolean;
+    /** `[WXG-T-1489]` GPU 光效激活标志：true 时 Layer 1 撤掉白方块，切为 55ms 入钉聚光。 */
+    gpuVfxActive: boolean;
     /** 落盘飞行目标行列包围盒预计算（`drawGridPreBase` 回填，draft 切片短路消费）。 */
     boardFlightCount: number;
     bfMinR: number;

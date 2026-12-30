@@ -85,7 +85,7 @@ const TIMELINE = [
   {
     atMs: 250,
     label: 'classic-impact',
-    captureOffsetMs: 140,
+    captureOffsetMs: 80,
     action: 'emit',
     ev: makeBaseEvent({ kind: 'impact', x: 375, y: 660, colorHex: '#F27D63', durationMs: 420 }),
   },

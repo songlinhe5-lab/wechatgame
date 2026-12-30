@@ -18856,3 +18856,19 @@ tick 18.1  引 3.5  空 16.4 ms
   3. **镜头走廊去 DESIGN_H 分支 + locate 门槛修正**：`board-camera.ts` 的 `fitCorridorMidY/fitCorridorAvailH` 恒走 `Math.round((fitTrayTopY() + hudProgressBarBottomY()) / 2)` / `Math.max(320, clearTop - clearBottom)`，去掉 `DESIGN_H` 分支与 import；`board-interaction-coordinator.ts` 的 `locateSelectedTrayTarget()` 增加 `!(sprint.streak > 0 && sprint.windowRemaining > 0)` 早退，combo 窗口期内不抢占镜头。
   4. **双端 VFX 录屏对比链路**：新增 `tools/scripts/record-vfx-compare.mjs`（零依赖，同时驱动 Cocos 预览与浏览器 harness 录制同一关卡序列）与 `dev/harness/preview/vfx-compare/` 产物（双端 mp4、并排对比 mp4、关键帧 jpg/png、compare-report.json）。
 - **验证**：beads 双镜像同步、`typecheck` 0 错；`games/beads/package.json` version 1.0.376→1.0.403。定向 6 套 Vitest 工作树 16 红，经干净 HEAD worktree 对照（17 红）确认为存量他轨收敛中（board-camera/camera-glide/flow-hint 相机可见格数夹取类断言），非本批引入；本批净修复 colorwave 1 条。
+
+## WXG-T-1489
+
+- **标题**：beads·微距光学卡扣落子光效三层重做与双端实拍验证
+- **负责**：本会话
+- **状态**：✅ 完成（2026-12-30）
+- **核心改动**：
+  1. **事件与坐标链补齐**：`vfx-events.ts`（495L ≤ 500L）新增 `neighborMask`（4 位掩码：上=1/右=2/下=4/左=8）；`feedback-fx.ts` 的 `registerFlightImpact`/`registerCellImpact`/`armPlace` 零分配透传 `colorIdx` 与 `stage`（过程豆 0 / 单颗与尾豆 1）；`vfx-event-coords.ts` 回填真实珠色 `colorHex` 并计算 4 邻格同色咬合掩码（保留外部显式注入值）。
+  2. **纯数据驱动材质族与连落节奏**：`vfx-theme-manifest.ts` 新增 `resolveImpactMaterialProfile`（全覆盖 8 款现役珠面含 `-holeless`，分高反切面/半透胶冻/温润釉光/哑光器物 4 族）与 `resolveImpactBatchPlan`（单颗完整 / 过程豆去屑去星芒轻薄 110ms 细环 / 尾豆双环 + 5 微尘 + 收腰主星芒定音）。
+  3. **三层光学卡扣落地与冗余清理**：`draw-grid/base-helpers.ts`、`draw-grid.ts`（227L ≤ 241L）、`draw-grid/cell-filled-render.ts` 在 `gpuVfxActive=true` 时撤除 `impactFlashA` 圆角白方块并收紧为 0–55ms 收缩孔环/刀锋斜掠（`gpuVfxActive=false` 保持旧口径）；`vfx-ring-dissolve.effect` 与 `vfx-ring-lite.effect` 新增 `sunDot`/`sunWeight` 午后三点斜阳方向受光与 `frontR = mix(0.46, 0.94, progress)`；`vfx-pool-runner.ts`（319L ≤ 320L）与 `dev/harness/beads-vfx-overlay.ts` 静默 `flight-end` 默认白雾、停用 `impact` 独立 `ParticleSystem2D`、落地 4 材质族/同色邻珠接缝微光桥/11–15px 零延迟切角微屑与尾豆双环星芒；`vfx-lab-controller.ts` 扩展 8 珠面切换并升级剧本 A 连落咬合演示。
+  4. **经典合图微距粒度精修**：新增 `tools/scripts/patch-vfx-classic-impact-motes.py` 重绘 `primarySprite`（切角拉丝金箔微片）与 `secondarySprite`（琥珀细木微屑），全部 8 格 4px 全透明安全边 0 泄漏，合图 14,646 B、整包 36,116 B ≤ 48 KB（保留 Cocos CLI 自动签发的 `.meta`）。
+  5. **双端实拍验证与二次目检精调**：因本机 `/usr/local/bin/ffmpeg` 为纯音频精简构建（无 `libx264`），新增 `tools/scripts/compose-vfx-impact-sheets.py` 并升级 `tools/scripts/record-vfx-impact-verify.mjs`（自动探测 libx264，缺省改由 Pillow 生成 PNG 拼图/胶片条/0.35x 慢放 GIF）；首次目检后精准补齐 4 项调优（微屑 8–13→11–15px、`jelly` 焦散晕 0.42→0.78、接缝微光桥加厚至 0.68×0.24 / α 0.96、过程豆屏蔽十字星芒及均衡 Harness 左上亮弧）。
+- **验证证据**：
+  - 定向单测：7 套 GPU VFX 套件 **50/50** 全绿（含新增 `vfx-impact-macro-snap.test.ts` 9/9）；`impact-and-flight-feel.test.ts` / `v4-urgent-hint-vfx-ui.test.ts` 存量失败与本批无关（`hole-seal`/`surface-sheen` L940/L962 通过）。
+  - 双端实拍：产物落盘 `dev/harness/preview/vfx-impact-verify/`（`impact-verify-ab-old-vs-new.png` / `impact-verify-matrix.png` / `impact-verify-filmstrip.png` / `impact-verify-slow.gif` / `impact-verify-report.json`）；总线冒烟双端逐像素一致（`target {r:1,c:12,ci:4}` → `colorHex: #0FAE58, neighborMask: 6, x: 346, y: 180`）；Cocos WebGL 442 帧（~59.7fps）、DC=21、p90=17.4ms、peakParticles=7、peakPool=10、prewarmMs=62ms；Harness `pageErrors: []`。
+  - 已知披露：Cocos WebGL 启动/切换阶段存在 1 条非阻断 `getStencilStage / autoMergeBatches` 空指针日志（不影响 59.7fps 连续渲染）；共享工作树另含并行会话道具槽位 WIP（已严格隔离不混入本提交）。

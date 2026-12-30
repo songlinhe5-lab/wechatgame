@@ -4,7 +4,7 @@
  */
 import { Color, Node, ParticleSystem2D, Sprite, SpriteFrame, UITransform, Vec2, Vec4 } from 'cc';
 import { blendFlightColorHex, flightArcLiftPx, flightRibbonAgeAlpha, flightRibbonAgeScale, flightRibbonSpatialScale, flightRibbonTaperWidth, flightRibbonWakeDelayMs, normalizeVfxBeadColorHex, resolveFlightBatchPlan, resolveFlightMaterialProfile, VFX_GOVERNOR_TUNING, type VfxEmitEvent } from '../game/config/vfx-events';
-import { resolveVfxThemePalette, VFX_PARTICLE_POOL_CAPS, type VfxAtlas8Slot, type VfxFinaleTemplate, type VfxParticlePresetKey } from '../game/config/vfx-theme-manifest';
+import { resolveImpactBatchPlan, resolveImpactMaterialProfile, resolveVfxThemePalette, VFX_PARTICLE_POOL_CAPS, type VfxAtlas8Slot, type VfxFinaleTemplate, type VfxParticlePresetKey } from '../game/config/vfx-theme-manifest';
 import type { PowerupEasingKind, PowerupGpuSpawnSpec } from './powerup-gpu-fx';
 import type { VfxSlotMatKind, VfxSpriteSlotKey, VfxThemeLoader } from './vfx-theme-loader';
 
@@ -126,17 +126,18 @@ export class VfxPoolRunner {
       }
       return ok;
     }
+    if (ev.kind === 'flight-end') return false;
     if (ev.kind === 'impact') {
-      const col = st === 'celadon-crackle' ? '#6CC6B5' : blendFlightColorHex(ev.colorHex, manifest.ringProfile.tintHex, 0.45);
-      if (reduceMotion) return q('impact', sL.x, sL.y, sL.x, sL.y, 0.9, 1.0, 160, 0, 'particle', false, col, cell * 1.12, cell * 1.12, 0, 0, 'softGlow', 0, 0, 0, 0, 'outCubic', false, 0.45);
-      let ok = !skipSecondaryRing && q('impact', sL.x, sL.y, sL.x, sL.y, 0.55, st === 'jelly' ? 1.25 : 1.05, 75, 1, 'particle', false, st === 'jelly' ? '#FFFFFF' : pal.flashHex, cell * 1.12, cell * 1.12, 0, 0, 'softGlow', 0, 0, 0, 0, 'outExpo', false, 0.54);
-      const rawChips = Math.max(2, Math.min(5, Math.round((3 + ev.tier) * emitScale))), chips = skipSecondaryRing ? Math.min(2, rawChips) : rawChips;
-      for (let i = 0; i < chips; i++) {
-        const ang = (i / chips) * Math.PI * 2 + randFn() * 0.6, dist = cell * (0.65 + randFn() * (st === 'jelly' ? 1.05 : 0.78));
-        const sk: VfxSpriteSlotKey = st === 'pearl' && i < 2 ? 'sparkle' : st === 'celadon-crackle' && i === 0 ? 'frostCrystal' : i % 2 === 0 ? 'primarySprite' : 'secondarySprite';
-        const ch = sk === 'frostCrystal' ? '#9FD8CE' : sk === 'sparkle' ? pal.flashHex : (i % 2 === 0 ? col : pal.secondaryHex);
-        ok = q('impact', sL.x, sL.y, sL.x + Math.cos(ang) * dist, sL.y + Math.sin(ang) * dist, 0.55, 0.95, 195 + Math.round(randFn() * 45), 1, 'particle', false, ch, 30, 30, 28 + i * 14, 0, sk, randFn() * 360, (randFn() - 0.5) * 260, sk === 'primarySprite' ? 3.5 : 0, 85) || ok;
-      }
+      const mp = resolveImpactMaterialProfile(st), bp = resolveImpactBatchPlan(ev.beadCount, ev.stage !== 0 || ev.beadCount <= 1, skipSecondaryRing);
+      const bc = normalizeVfxBeadColorHex(ev.colorHex, pal.accentHex), rc = mp.useFrostRing ? '#6CC6B5' : blendFlightColorHex(bc, manifest.ringProfile.tintHex, 0.55);
+      const diam = Math.round(cell * mp.ringScale * bp.ringScaleMul), rDur = bp.ringDurMs || mp.ringDurMs, rMk: VfxSlotMatKind = mp.useFrostRing ? 'ringFrost' : 'ring';
+      if (reduceMotion) return q('impact', sL.x, sL.y, sL.x, sL.y, 1, 1, 150, 0, 'ring', true, bc, diam, diam, 0, 0, undefined, 0, 0, 0, 0, 'outCubic', false, 0.55);
+      let ok = q('impact', sL.x, sL.y, sL.x, sL.y, 1, 1, rDur, 1, rMk, useLite, rc, diam, diam, 0, 0, undefined, 0, 0, 0, 0, 'outCubic', false, mp.ringPeakAlpha * bp.ringAlphaMul);
+      if (bp.finisherDoubleRing) ok = q('impact', sL.x, sL.y, sL.x, sL.y, 1, 1, rDur + 10, 1, rMk, useLite, pal.accentHex, Math.round(diam * 0.86), Math.round(diam * 0.86), 32, 0, undefined, 0, 0, 0, 0, 'outCubic', false, mp.ringPeakAlpha * 0.88) || ok;
+      if (mp.causticAlpha > 0) ok = q('impact', sL.x, sL.y, sL.x, sL.y, 0.72, 1.08, mp.causticDurMs, 0, 'particle', false, bc, cell * mp.causticScale, cell * mp.causticScale, 0, 0, 'softGlow', 0, 0, 0, 0, 'outCubic', false, mp.causticAlpha) || ok;
+      if ((mp.accentStar && bp.emitChips) || bp.finisherStar) ok = q('impact', sL.x, sL.y, sL.x, sL.y, 0.45, bp.finisherStar ? 1.18 : 1.02, bp.finisherStar ? 155 : 100, 0, 'particle', false, pal.flashHex, cell * (bp.finisherStar ? 0.82 : 0.62), cell * (bp.finisherStar ? 0.82 : 0.62), 0, 0, 'sparkle', 45, 0, 0, 0, 'outExpo', false, mp.mutedSpecular ? 0.45 : 0.94) || ok;
+      if (bp.emitNeighborEcho && ev.neighborMask > 0) { const half = cell * 0.52; for (let b = 0; b < 4; b++) if ((ev.neighborMask & (1 << b)) !== 0) { const ox = b === 1 ? half : b === 3 ? -half : 0, oy = b === 0 ? half : b === 2 ? -half : 0; ok = q('impact', sL.x + ox, sL.y + oy, sL.x + ox, sL.y + oy, 0.72, 1.08, 120, 0, 'particle', false, b % 2 === 0 ? pal.accentHex : bc, cell * 0.68, Math.max(7, cell * 0.24), 0, 0, 'ribbonBrush', b % 2 === 0 ? 0 : 90, 0, 0, 0, 'outExpo', false, 0.96) || ok; } }
+      if (bp.emitChips) { const isSak = manifest.finaleTemplate === 'ambient-rain', chips = bp.chipTarget > 0 ? bp.chipTarget : Math.max(2, Math.min(5, Math.round((mp.chipCountBase + (ev.tier > 0 ? 1 : 0)) * emitScale))); for (let i = 0; i < chips; i++) { const ang = (i / chips) * Math.PI * 2 + randFn() * 0.55, r0 = cell * 0.42, dist = cell * (0.94 + randFn() * 0.34) * mp.chipSpeedMul, sz = mp.chipSizeMin + randFn() * (mp.chipSizeMax - mp.chipSizeMin), sk: VfxSpriteSlotKey = mp.useFrostRing && i === 0 ? 'frostCrystal' : mp.pinpointSparkle && i < 2 ? 'sparkle' : i % 2 === 0 ? 'primarySprite' : 'secondarySprite', ch = sk === 'frostCrystal' ? '#9FD8CE' : sk === 'sparkle' ? pal.flashHex : (i % 2 === 0 ? bc : pal.accentHex); ok = q('impact', sL.x + Math.cos(ang) * r0, sL.y + Math.sin(ang) * r0, sL.x + Math.cos(ang) * dist, sL.y + Math.sin(ang) * dist, 1.0, 0.58, mp.chipDurMs + (isSak ? 40 : 0) + Math.round(randFn() * 25), 1, 'particle', false, ch, isSak && sk === 'primarySprite' ? sz + 3 : sz, isSak && sk === 'primarySprite' ? sz + 3 : sz, 0, 0, sk, randFn() * 360, (randFn() - 0.5) * 240, isSak || sk === 'primarySprite' ? 3.0 : 0, mp.chipGravity, 'outExpo', false, mp.mutedSpecular ? 0.78 : 0.98) || ok; } }
       return ok;
     }
     if (ev.kind === 'combo') {
@@ -190,7 +191,7 @@ export class VfxPoolRunner {
     return q(ev.kind, sL.x, sL.y, sL.x, sL.y, 0.7, 1.15, 240, count, 'particle', useLite, ev.colorHex || manifest.ringProfile.tintHex, 56, 56, 0, 0, 'softGlow');
   }
   spawnParticleBurst(ev: VfxEmitEvent, designW: number, designH: number, emitScale: number, shortBurst: boolean, loader: VfxThemeLoader): boolean {
-    if (ev.kind === 'iron-finale') return false;
+    if (ev.kind === 'iron-finale' || ev.kind === 'impact') return false;
     if (ev.kind === 'flight-start') { if (this._lastReduceMotion) return false; const batch = resolveFlightBatchPlan(ev.flightOrder, Math.max(1, ev.beadCount), Math.hypot(ev.toX - ev.x, ev.toY - ev.y), ev.stage === 2); if (!batch.emitTrailParticles) return false; const pal = resolveVfxThemePalette(loader.ensureAssets().manifest), mp = resolveFlightMaterialProfile(this._beadStyle); return this.spawnParticlePreset('flight-trail', ev.x, ev.y, blendFlightColorHex(ev.colorHex, pal.accentHex, mp.beadWeight), emitScale, designW, designH, shortBurst, loader, ev.toX, ev.toY, flightArcLiftPx(ev.toX - ev.x, ev.toY - ev.y), ev.durationMs > 0 ? ev.durationMs : 155, Math.max(0, ev.delayMs)); }
     const k = presetKeyForEvent(ev.kind); return k ? this.spawnParticlePreset(k, ev.x, ev.y, ev.colorHex, emitScale, designW, designH, shortBurst, loader) : false;
   }
