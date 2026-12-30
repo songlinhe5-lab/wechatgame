@@ -114,6 +114,13 @@ function audit(game) {
     if (existsSync(arcs)) {
         for (const m of readFileSync(arcs, 'utf8').matchAll(/art:\s*["']([^"']+)["']/g)) refs.add(m[1]);
     }
+    const matVariants = join(gameDir, 'src/config/skins/mat-variants.ts');
+    if (existsSync(matVariants) && stripComments(carrierTxt).includes('TABLE_MAT_ASSET_ENTRIES')) {
+        const matSrc = stripComments(readFileSync(matVariants, 'utf8'));
+        const entryStart = matSrc.indexOf('TABLE_MAT_ASSET_ENTRIES');
+        const entrySlice = entryStart >= 0 ? matSrc.slice(entryStart, matSrc.indexOf(']);', entryStart)) : '';
+        for (const m of entrySlice.matchAll(/path:\s*'([^']+)'/g)) refs.add(m[1]);
+    }
     const { orphan, broken } = diff(have, refs);
 
     // 死登记：只查 `[XXX.key]: { path: '...' }` 字面条；OPEN_ARCS 展开条无 key，交给差集腿。

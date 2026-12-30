@@ -7,6 +7,7 @@ import { resolve } from 'node:path';
 import { mulTintFxRead, RenderModelBuilder, type BlitCommand, type Canvas2DLike, type DrawCommand } from '@wxgame/framework';
 import {
     ambientPulseDelta,
+    matVariantSpec,
     stepAmbientPulseEnergy,
     tableMatAmbientPreset,
     TABLE_MAT_TEXTURES,
@@ -95,13 +96,15 @@ describe('S2: 4 槽真实可见区避让与零 clip 缩微预览卡', () => {
         }
     });
 
-    it('drawTableMatPreviewSwatch 零 clip 并含配套木框/进度条缩影', () => {
+    it('drawTableMatPreviewSwatch 零 clip、含真实微缩 tl 角景与配套木框/进度条缩影', () => {
         setMenuBitmapResolver(() => true);
         for (const skin of PAID_SKINS) {
             const cmds = capture(DESIGN_W, DESIGN_H, (b) =>
                 drawTableMatPreviewSwatch(b, skin, 80, 120, 216, 128, 12, 2.5, 1.2, 1.8, 2.5, 8),
             );
+            const tlId = matVariantSpec(skin.id)!.corners[0]!.textureId;
             expect(cmds.some((c) => c.kind === 'clip' || c.kind === 'unclip')).toBe(false);
+            expect(cmds.some((c) => c.kind === 'blit' && c.textureId === tlId)).toBe(true);
             expect(cmds.some((c) => c.kind === 'rect' && c.fill === skin.uiTint.woodFrameTint)).toBe(true);
             expect(cmds.some((c) => c.kind === 'rect' && c.fill === skin.uiTint.progressFillTint)).toBe(true);
         }

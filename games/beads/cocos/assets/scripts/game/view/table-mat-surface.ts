@@ -423,19 +423,18 @@ export function drawTableMatPreviewSwatch(
             builder.blit(tileId, ix + cw, iy, cw, ih, _tileBlitUiOpts);
         }
         if (isPaid) {
-            // 主题微景（安全区内缩，不碰边框）
-            const iconId = skin.id === 'sakura-linen'
-                ? TABLE_MAT_TEXTURES.ambientPetal
-                : skin.id === 'cool-violet'
-                    ? TABLE_MAT_TEXTURES.ambientBubble
-                    : TABLE_MAT_TEXTURES.ambientLightSoft;
-            const iconSize = Math.max(12, Math.round(Math.min(iw, ih) * 0.32));
-            const ax = ix + Math.round(iw * 0.08);
-            const ay = iy + ih - iconSize - Math.round(ih * 0.08);
-            if (menuBitmapReady(iconId)) {
-                _cornerBlitUiOpts.alpha = 0.82;
-                builder.blit(iconId, ax, ay, iconSize, iconSize, _cornerBlitUiOpts);
+            // 主题实景角饰（优先贴绘真实微缩 tl 角景，内缩安全区零 clip；缺图回落柔和圆点）
+            const spec = matVariantSpec(skin.id, variant);
+            const tlId = spec?.corners[0]?.textureId;
+            if (tlId !== undefined && menuBitmapReady(tlId)) {
+                const cw = Math.max(16, Math.round(iw * 0.48));
+                const ch = Math.max(12, Math.min(Math.round(cw * 0.75), Math.round(ih * 0.68)));
+                _cornerBlitUiOpts.alpha = 0.92;
+                builder.blit(tlId, ix + 2, iy + ih - ch - 2, cw, ch, _cornerBlitUiOpts);
             } else {
+                const iconSize = Math.max(12, Math.round(Math.min(iw, ih) * 0.32));
+                const ax = ix + Math.round(iw * 0.08);
+                const ay = iy + ih - iconSize - Math.round(ih * 0.08);
                 const r = iconSize * 0.42;
                 builder.circle(ax + r, ay + r, r, { fill: withAlpha(uiFx.tokens.progressFillTint, 0.34) });
             }
