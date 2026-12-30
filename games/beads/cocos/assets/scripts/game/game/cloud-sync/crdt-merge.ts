@@ -68,19 +68,31 @@ function unionStringLists(a: readonly string[], b: readonly string[]): string[] 
   return Array.from(set);
 }
 
-/** [WXG-T-1186] 首通账确定性择优：早时间戳 → 短耗时 → 高星；单边记录直接保留。 */
+/** [WXG-T-1186 / WXG-T-1492] 首通账确定性择优：首通指标取早者；装裱样式按 remadeAtMs ?? clearedAtMs 取新者（LWW）。 */
 function earlierFirstClear(
   a: FirstClearRecord | undefined,
   b: FirstClearRecord | undefined,
 ): FirstClearRecord | undefined {
   if (!a) return b;
   if (!b) return a;
-  if (a.clearedAtMs > 0 && b.clearedAtMs > 0 && a.clearedAtMs !== b.clearedAtMs) {
-    return a.clearedAtMs < b.clearedAtMs ? a : b;
-  }
-  if ((a.clearedAtMs > 0) !== (b.clearedAtMs > 0)) return a.clearedAtMs > 0 ? a : b;
-  if (a.elapsedMs !== b.elapsedMs) return a.elapsedMs < b.elapsedMs ? a : b;
-  return a.stars >= b.stars ? a : b;
+  let base = a;
+  if (a.clearedAtMs > 0 && b.clearedAtMs > 0 && a.clearedAtMs !== b.clearedAtMs) base = a.clearedAtMs < b.clearedAtMs ? a : b;
+  else if ((a.clearedAtMs > 0) !== (b.clearedAtMs > 0)) base = a.clearedAtMs > 0 ? a : b;
+  else if (a.elapsedMs !== b.elapsedMs) base = a.elapsedMs < b.elapsedMs ? a : b;
+  else base = a.stars >= b.stars ? a : b;
+  const ta = a.remadeAtMs ?? (a.beadStyle || a.skinId ? a.clearedAtMs : -1);
+  const tb = b.remadeAtMs ?? (b.beadStyle || b.skinId ? b.clearedAtMs : -1);
+  const look = tb > ta ? b : a;
+  if (look.beadStyle === undefined && look.skinId === undefined && look.matVariant === undefined && look.remadeAtMs === undefined) return base;
+  return {
+    elapsedMs: base.elapsedMs,
+    stars: base.stars,
+    clearedAtMs: base.clearedAtMs,
+    ...(look.beadStyle !== undefined ? { beadStyle: look.beadStyle } : {}),
+    ...(look.skinId !== undefined ? { skinId: look.skinId } : {}),
+    ...(look.matVariant !== undefined ? { matVariant: look.matVariant } : {}),
+    ...(look.remadeAtMs !== undefined ? { remadeAtMs: look.remadeAtMs } : {}),
+  };
 }
 
 /**

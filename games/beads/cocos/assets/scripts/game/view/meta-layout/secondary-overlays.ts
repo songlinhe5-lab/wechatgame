@@ -359,6 +359,7 @@ export function galleryCardLayout(): MetaLayout {
         buttons.push({ id: GALLERY_CARD_BTN_IDS[i]!, box: dlg.buttons[i]!.hit as Box });
     }
     buttons.push(
+        { id: 'gallery-remake-artwork', box: mkBox(c.x + c.w - 116, top - 112, 114, 46) },
         { id: 'close-gallery-card', box: dlg.closeHit as Box },
         ...dismissBand(dlg.plate, 'dismiss-gallery-card'),
     );

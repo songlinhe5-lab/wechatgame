@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4679,
       "lines": 151,
-      "sha256": "bdab5e2c8ef7354649e9316abbc969e1fe1e0b89a86ad07696dc7ebd002477e7",
+      "sha256": "1fa227c1f4832a7d97358eff26ff140268a28d87c4f30554caeaa1d247898108",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 733810 18898 normal",
+          "summary": "1 production/TASKS-DETAIL.md 734586 18909 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "7d0804977570648ba94d677b6ad3c01abab8146f9d0f4c0f9ee497ffcdd8b68b",
+      "sha256": "c0e1bc574dd0a0836c6d55f30fd690f5d56ab6afcc93c443a2a96c254c2e9f02",
       "tier": "normal",
       "sections": [
         {
@@ -849,12 +849,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 761 行 / 237986 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 762 行 / 238581 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+762 · §待排（backlog，无号，立项时领取…=732+31",
+          "summary": "§WXG 任务台账（SSOT）=1+763 · §待排（backlog，无号，立项时领取…=733+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 18898 行 / 733810 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 18909 行 / 734586 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18899 · §WXG-T-1480=18761+11 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+18910 · §WXG-T-1481=18772+11 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -86673,17 +86673,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 733810,
-      "lines": 18898,
-      "sha256": "815f6691d364aaf65ba0eabc9cb71744b79d65066175476dd073e48afbcc92eb",
+      "tokens": 734586,
+      "lines": 18909,
+      "sha256": "a47c57f5b60cf9d4235e080cc0bdcdb7c370cadecf48191ad5838e0dc9eca306",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18899,
-          "tokens": 733794,
+          "endLine": 18910,
+          "tokens": 734569,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -109963,22 +109963,35 @@
             "WXG",
             "beads"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1492",
+          "level": 2,
+          "startLine": 18900,
+          "endLine": 18910,
+          "tokens": 772,
+          "summary": "标题：beads·方案C手绘镂空9-slice橡木框、三端同源玻璃装裱与收集定格/30豆重制",
+          "keywords": [
+            "WXG",
+            "beads",
+            "slice"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 237986,
-      "lines": 761,
-      "sha256": "f55d9add5a11ff653c685f76e6e89977d47d37d8425ff645420101667749bd8d",
+      "tokens": 238581,
+      "lines": 762,
+      "sha256": "e25b761f9cd1fa766adf073e8aa314cb805f6f227b08cd4229fdb1265d5a8f2c",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 762,
-          "tokens": 237977,
+          "endLine": 763,
+          "tokens": 238572,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -109991,8 +110004,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 732,
-          "endLine": 762,
+          "startLine": 733,
+          "endLine": 763,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -113086,17 +113099,17 @@
     },
     {
       "path": "production/qa/asset-provenance.md",
-      "tokens": 18876,
-      "lines": 428,
-      "sha256": "1f2c5cd62b8b8df2c0038298b582a95e37a41a0d7491d3ec4f7f5bc3bb0ed510",
+      "tokens": 19066,
+      "lines": 434,
+      "sha256": "ad06b11bfc36ae6f356fda1e8cb6a294195aab4b046468d65f1140e9279f2e47",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§归档资源生成史（Asset Provenance）",
           "level": 1,
           "startLine": 1,
-          "endLine": 429,
-          "tokens": 18862,
+          "endLine": 435,
+          "tokens": 19052,
           "summary": "本件是「每张进 final/ 的图从哪来」的唯一正本。 建件 = 用户 2026-11-01 令「统一使用图片生成文档，",
           "keywords": [
             "Asset",
@@ -113624,6 +113637,22 @@
             "Gen",
             "tiles",
             "tile"
+          ]
+        },
+        {
+          "anchor": "§镂空 9-slice 博物馆手绘实木相框批（2026-12-30 · WXG-T-1492 · image-generator）",
+          "level": 2,
+          "startLine": 430,
+          "endLine": 435,
+          "tokens": 162,
+          "summary": "detail/ui_gallery_frame_card.png（双端 @2x 同源） 192×192 RGBA（9-s",
+          "keywords": [
+            "slice",
+            "WXG",
+            "image",
+            "generator",
+            "detail",
+            "ui_gallery_frame_card"
           ]
         }
       ]

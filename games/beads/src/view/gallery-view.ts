@@ -31,6 +31,7 @@ import type { BeadsPalette } from './palette.js';
 import { withAlpha } from './palette.js';
 import type { Box, GalleryModalTab, MetaButton, MetaLayout, MetaViewData } from './meta-types.js';
 import { drawBeadFace } from './menu-signage.js';
+import { drawGalleryMatBackdrop, drawGalleryRemakePill, drawHollowGalleryFrame, drawMuseumGlassSheen, GALLERY_REMAKE_COST_COINS } from './gallery-artwork-frame.js';
 import { menuBitmapReady } from './bitmap-ready.js';
 import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame.js';
 import { STAR_LABELS, isPressed } from './meta-widgets.js';
@@ -41,8 +42,6 @@ export const GALLERY_TITLE = '拼豆展厅';
 export const GALLERY_CARD_TITLE = '完成纪念卡';
 
 // ── [WXG-T-1246] 暖木内容区色（单源 = `config/wood-palette.ts`；模块级预派生 ⇒ 热路径零分配）。
-const LINEN_BG = WOOD_CONTROL_INK.linenBg;
-const LINEN_BORDER = WOOD_CONTROL_INK.linenBorder;
 const WALNUT_INSET = WOOD_CONTROL_INK.walnutInset;
 const WALNUT_INSET_BORDER = WOOD_CONTROL_INK.walnutInsetBorder;
 const GOLD_ACCENT = WOOD_CONTROL_INK.goldAccent;
@@ -50,7 +49,6 @@ const WARM_CREAM_SUB = WOOD_CONTROL_INK.warmCreamSub;
 const EMPTY_CELL_TEXT = withAlpha(WOOD_CONTROL_INK.warmCreamSub, 0.65);
 const EMPTY_SLOT_STROKE = withAlpha(WOOD_CONTROL_INK.walnutInsetBorder, 0.5);
 const TRAY_BG_SLICE = nineSliceFx(36, 36);
-const FRAME_CARD_SLICE = nineSliceFx(32, 32);
 const STAMP_CARD_SLICE = nineSliceFx(28, 28);
 const PILL_SLICE = nineSliceFx(24, 16);
 const CERT_PANEL_SLICE = nineSliceFx(28, 28);
@@ -472,24 +470,14 @@ function drawGalleryWallLeg(builder: RenderModelBuilder, content: DialogBox, geo
     const fx = x + (w - fw) / 2;
     const fy = y + h - fh;
     if (level !== undefined && cleared) {
-      const artInset = frameLen(geo, 18);
-      const matX = fx + artInset;
-      const matY = fy + artInset;
-      const matW = fw - artInset * 2;
-      const matH = fh - artInset * 2;
-      if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.galleryFrameCard)) {
-        builder.blit(DIALOG_CONTENT_TEXTURES.galleryFrameCard, fx, fy, fw, fh, { fx: FRAME_CARD_SLICE });
-      } else {
-        drawWoodContentFrame(builder, fx, fy, fw, fh, false);
-        builder.rect(fx + frameLen(geo, 8), fy + frameLen(geo, 8), fw - frameLen(geo, 16), fh - frameLen(geo, 16), {
-          fill: LINEN_BG,
-          stroke: LINEN_BORDER,
-          lineWidth: frameLen(geo, 1),
-          radius: frameLen(geo, c.matRadius),
-        });
-      }
-      drawBeadFace(builder, level, matX, matY, matW, matH, pal,
-        undefined, data.beadStyle, data.beadSize, 'center', false, undefined, true);
+      const rec = data.gallerySlotFirstClears?.[slot];
+      const artInset = frameLen(geo, 22);
+      const padIn = frameLen(geo, 12);
+      drawGalleryMatBackdrop(builder, rec?.skinId ?? data.skinId, rec?.matVariant ?? data.matVariant, fx + padIn, fy + padIn, fw - padIn * 2, fh - padIn * 2);
+      drawHollowGalleryFrame(builder, fx, fy, fw, fh);
+      drawBeadFace(builder, level, fx + artInset, fy + artInset, fw - artInset * 2, fh - artInset * 2, pal,
+        undefined, rec?.beadStyle ?? data.beadStyle, data.beadSize, 'center', false, undefined, true);
+      drawMuseumGlassSheen(builder, fx + artInset, fy + artInset, fw - artInset * 2, fh - artInset * 2, 0.48, 4);
       drawGalleryStarRow(builder, x + w / 2, fy - frameLen(geo, 16), data.starsByLevel[levelIdx] ?? 0, geo, 1.16);
     } else {
       if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.gallerySlotEmpty)) {
@@ -805,20 +793,29 @@ function drawCardContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
     lineWidth: frameLen(geo, 2.5),
     radius: frameLen(geo, 12),
   });
-  if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.galleryFrameCard)) {
-    builder.blit(DIALOG_CONTENT_TEXTURES.galleryFrameCard, frameL, frameB, frameSize, frameSize, { fx: FRAME_CARD_SLICE });
-  } else {
-    drawWoodContentFrame(builder, frameL, frameB, frameSize, frameSize, false);
-    const matInset = frameLen(geo, band.frameInset);
-    builder.rect(frameL + matInset, frameB + matInset, frameSize - matInset * 2, frameSize - matInset * 2, {
-      fill: LINEN_BG,
-      radius: frameLen(geo, band.frameRadius),
-    });
-  }
+  const artSkin = data.galleryCardFirstClear?.skinId ?? data.skinId;
+  const artMat = data.galleryCardFirstClear?.matVariant ?? data.matVariant;
+  const padIn = frameLen(geo, 12);
+  drawGalleryMatBackdrop(builder, artSkin, artMat, frameL + padIn, frameB + padIn, frameSize - padIn * 2, frameSize - padIn * 2);
+  drawHollowGalleryFrame(builder, frameL, frameB, frameSize, frameSize);
   const bead = frameLen(geo, band.beadSize);
   if (level !== undefined) {
     drawBeadFace(builder, level, cx - bead / 2, top - frameLen(geo, band.beadTopDown) - bead,
-      bead, bead, pal, undefined, data.galleryPreviewStyle ?? data.beadStyle, data.beadSize, 'center', false, undefined, true);
+      bead, bead, pal, undefined, data.galleryPreviewStyle ?? data.galleryCardFirstClear?.beadStyle ?? data.beadStyle, data.beadSize, 'center', false, undefined, true);
+  }
+  const gIn = frameLen(geo, 24);
+  drawMuseumGlassSheen(builder, frameL + gIn, frameB + gIn, frameSize - gIn * 2, frameSize - gIn * 2, 0.72, 8, true, 0);
+  // 右上角「重制 30豆」胶囊钮（热区与 galleryCardLayout 对齐）
+  const rmBtn = _galleryLayout.find((b) => b.id === 'gallery-remake-artwork');
+  if (rmBtn !== undefined) {
+    drawGalleryRemakePill(
+      builder, frameX(geo, rmBtn.box.x), frameY(geo, rmBtn.box.y), frameLen(geo, rmBtn.box.w), frameLen(geo, rmBtn.box.h),
+      data.galleryRemakeCost ?? GALLERY_REMAKE_COST_COINS,
+      data.galleryCardCanRemake === true,
+      data.coins ?? 0,
+      isPressed(data, 'gallery-remake-artwork'),
+      data.reduceMotion, geo,
+    );
   }
   // `[WXG-T-1446]` 单行横滑材质胶囊（509px 可视 2.5 颗，支持左右拖动查看全部 8 款材质）。
   const styles = hallStyles();
@@ -826,9 +823,7 @@ function drawCardContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
   const st = g.cardStyles;
   const scrollX = Math.max(0, data.galleryStyleScrollX ?? 0);
   const stripY = top - frameLen(geo, band.stylesTopDown + st.h);
-  // `[WXG-T-1446]` 外层 `drawDialogTemplate(clipContent: true)` 已按 `content.x / content.w` 裁切；
-  // 禁在此嵌套第二次 `builder.clip/unclip`（Cocos `UiScopeTree` 同容器每帧只支持一次裁切，嵌套会触发
-  // 全局 `clipHost` 回退且被内层 `unclip` 错杀外层 `_scopedClip`，导致胶囊/证书/星章全沉底遮挡）。
+  // 展厅详情卡片横滑材质胶囊（外层 `drawDialogTemplate` 已裁切，禁嵌套第二次 `clip/unclip`）。
   for (let i = 0; i < _galleryLayout.length; i += 1) {
     const button = _galleryLayout[i]!;
     if (button.id !== 'gallery-select-style') continue;
@@ -1003,10 +998,6 @@ function drawCardContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
     ? data.galleryLockedHint
     : data.galleryShareHint !== '' && data.galleryShareHint !== undefined ? data.galleryShareHint : '';
   if (hint !== '') {
-    // T-Fix-05 ① / `[WXG-T-1187][T-Fix-03]`：锁提示与分享状态提示互斥占同一槽，
-    // 居中于珠面底缘与 pill 视觉顶缘之间（零重叠，见 `GALLERY_GEO.cardBand`）。
-    // 字色：锁 = `palette.danger`；分享 = `palette.text`（非 `WOOD_CONTENT_TEXT`：矢量回退态
-    // 纸白底上奶油白仅 1.06:1，暗墨高对比双态可读）。
     builder.text(cx, top - frameLen(geo, g.cardBand.hintCyDown), hint, {
       fill: hint === data.galleryLockedHint ? pal.danger : pal.text,
       font: frameFont(geo, UI_FONT.cell), align: 'center', baseline: 'middle',

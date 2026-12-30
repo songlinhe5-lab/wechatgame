@@ -74,24 +74,10 @@ export interface BeadsSettings {
    * ⛔ SAVE_VERSION 不 bump，同 `debugInfo` 判例）。
    */
   readonly smartAutoSelect: boolean;
-  /**
-   * 换肤两字段（**EP11-S5 / S8 v1.1 §8-11~13**）：珠子风格与豆径档的末值。
-   * - `beadStyle`：string styleId，默认 `DEFAULT_BEAD_STYLE_ID`（= `facet-4`）；
-   * - `beadSize`：枚举 BeadSizeKind，默认 BEAD_SIZE_DEFAULT（= 'full' 满豆）。
-   * 两者均住 `settings` 对象，随**即写**落盘（§2.5 即写族，与四开关同一写入通道），
-   * **不新造事件名**，**不存历史栈**（只存末值）。
-   * ⛔ **SAVE_VERSION 不 bump**：逐字段降级 = debugInfo 判例，缺字段按单字段默认处理，
-   *   无需版本迁移（S8 §8-12「version 无需为此 bump」）。
-   */
+  /** 换肤字段：珠面风格与豆径档（默认 facet-4 / full，逐字段降级，不升 SAVE_VERSION）。 */
   readonly beadStyle: string;
   readonly beadSize: BeadSizeKind;
-  /**
-   * **整套皮肤 id**（EP12-S8 · WXG-T-268 批 2 裁定①；T-267 mvp 批 1）：
-   * string skinId，默认 `DEFAULT_SKIN_ID`（= `'warm-paper'`，注册序首位即默认肤）。
-   * 与 `beadStyle`（珠体风格）**正交两维**（arch.md D5：不合并）；随**即写**落盘
-   * （同上族），不存历史栈。非法值逐字段降级（四构造同 `beadStyle` 判例），
-   * ⛔ **SAVE_VERSION 不 bump**（同上判例）。
-   */
+  /** 整套皮肤 id（默认 warm-paper；与 beadStyle 正交，逐字段降级，不升 SAVE_VERSION）。 */
   readonly skinId: string;
   /**
    * `[WXG-T-1465]` 台面垫一期两层无框 A/B/C 款型（默认 `'a'`，逐字段降级，⛔ 不 bump `SAVE_VERSION`）。
@@ -104,11 +90,15 @@ export interface BeadsSettings {
   readonly vfxThemeId: string;
 }
 
-/** [WXG-T-1186] 首次通关纪念（只写一次，复刷不覆写）。 */
+/** [WXG-T-1186 / WXG-T-1492] 首次通关纪念（首通写入，复刷不覆写；展厅重制仅更新装裱快照与 remadeAtMs）。 */
 export interface FirstClearRecord {
   readonly elapsedMs: number;
   readonly stars: number;
   readonly clearedAtMs: number;
+  readonly beadStyle?: string;
+  readonly skinId?: string;
+  readonly matVariant?: TableMatVariant;
+  readonly remadeAtMs?: number;
 }
 
 export interface BeadsSave extends SaveDocument {
@@ -123,12 +113,7 @@ export interface BeadsSave extends SaveDocument {
    */
   onboarded: boolean;
   /**
-   * 已解锁最远关的**稳定身份 token**（ADR-0034 **DEC-7** / S-2b）——「解锁位」。
-   * `''` = 无身份指针（出厂默认 / 尚无推进）。⛔ 存 1-based 位置数：位置会在
-   * 「章内插一关 / 调展示序」时把语义挪到别的关（§8-23）；数值形态只剩 v4 旧档的
-   * **一次性入口**（旧键 `maxUnlockedLevel`，写回时点名清除）。
-   * 身份只住档内：BOOT 由 `normalizeBeadsSave` 解析成 **0-based 下标镜像**，
-   * 视图契约继续吃 1-based 数值（L5 零改动）。
+   * 已解锁最远关的稳定身份 token（ADR-0034 DEC-7）；`''` = 出厂默认。
    */
   maxUnlockedKey: string;
   /** 续玩点的身份 token（「推进位」）；`''` 同义。与解锁位**各自判定、各自降级**（DEC-7）。 */
@@ -637,6 +622,10 @@ function normalizeFirstClearLedger(
       elapsedMs,
       stars: Math.max(1, Math.min(STAR_MAX, Math.floor(stars))),
       clearedAtMs,
+      ...(typeof value['beadStyle'] === 'string' && value['beadStyle'] !== '' ? { beadStyle: value['beadStyle'] } : {}),
+      ...(typeof value['skinId'] === 'string' && value['skinId'] !== '' ? { skinId: value['skinId'] } : {}),
+      ...(value['matVariant'] === 'a' || value['matVariant'] === 'b' || value['matVariant'] === 'c' ? { matVariant: value['matVariant'] } : {}),
+      ...(typeof value['remadeAtMs'] === 'number' && Number.isFinite(value['remadeAtMs']) && value['remadeAtMs'] > 0 ? { remadeAtMs: Math.floor(value['remadeAtMs']) } : {}),
     };
     out[key] = record;
     if (

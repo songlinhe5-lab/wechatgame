@@ -69,3 +69,6 @@ export const GALLERY_GEO = {
     emptyStroke: 1,
   },
 } as const;
+
+/** `[WXG-T-1492]` 展厅重制装裱快照消耗豆子数（放 `config/` 供 game/view 同源引用，守 L6）。 */
+export const GALLERY_REMAKE_COST_COINS = 30;

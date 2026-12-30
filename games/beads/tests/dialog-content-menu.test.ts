@@ -226,10 +226,10 @@ describe('WXG-T-1246 Scenario 2 —— 装饰图双腿渲染与 M11 无白板', 
     expect(arcLine, '章名行改 goldAccent').toBeDefined();
     expect(texts(cmds).some((t) => t.text === '未收藏' && t.fill === EMPTY_CELL_TEXT)).toBe(true);
     expect(rects(cmds).some((c) => c.fill === WALNUT_INSET)).toBe(true);
-    // 真腿：已收藏格展陈内衬（linenBg）+ 暖金星行在册。
+    // 真腿：已收藏格手绘镂空 9-slice 橡木框（galleryFrameCard）+ 暖金星行在册。
     setMenuBitmapResolver(() => true);
     cmds = frame(r.shell);
-    expect(rects(cmds).some((c) => c.fill === WOOD_CONTROL_INK.linenBg)).toBe(true);
+    expect(blits(cmds, DIALOG_CONTENT_TEXTURES.galleryFrameCard).length).toBeGreaterThan(0);
     expect(texts(cmds).some((t) => t.fill === GOLD_ACCENT && t.text === '★★★')).toBe(true);
     r.shell.dispose();
   });

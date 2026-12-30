@@ -325,7 +325,7 @@ describe('WXG-T-1482 Cocos 位图注册、资产与烟花分档静态契约', ()
         }
     });
 
-    it('WXG-T-1488 结算定格留屏：ironFused && waveProgress===0 持续保持 0.84 缩放、3D斜接木框、玻璃蒙版、火漆章与名牌', () => {
+    it('WXG-T-1492 结算定格留屏：ironFused && waveProgress===0 持续保持 0.84 缩放、手绘镂空 9-slice 橡木相框、玻璃蒙版、火漆章与名牌', () => {
         const h = createBeadsHarness({
             noAssemble: true,
             levels: [simpleTestLevel()],
@@ -333,7 +333,7 @@ describe('WXG-T-1482 Cocos 位图注册、资产与烟花分档静态契约', ()
         });
         fillBoard(h);
         h.advance((FLIGHT_TRAY_TO_BOARD_MS + IRON_FINALE_MS + 150) / 1000);
-        setMenuBitmapResolver((id) => id === DIALOG_CONTENT_TEXTURES.memorialSeal);
+        setMenuBitmapResolver((id) => id === DIALOG_CONTENT_TEXTURES.memorialSeal || id === DIALOG_CONTENT_TEXTURES.galleryFrameCard);
 
         const base = h.game.snapshot;
         expect(base.ironFused).toBe(true);
@@ -345,11 +345,10 @@ describe('WXG-T-1482 Cocos 位图注册、资产与烟花分档静态契约', ()
         buildBeadsFrame(b, { ...base, ironFinaleGrand: true, reduceMotion: false }, DEFAULT_PALETTE, DEMO_BEAD_INKS);
         const cmds = b.end().commands;
 
-        // 3D 45°斜接实木相框纯走 Background rect/line（back: true），避免 BoardOutline 缩放错位
-        const backRects = cmds.filter((c) => c.kind === 'rect' && c.back === true);
-        const backLines = cmds.filter((c) => c.kind === 'line' && c.back === true);
-        expect(backRects.length).toBeGreaterThanOrEqual(20);
-        expect(backLines.length).toBeGreaterThanOrEqual(24);
+        // 手绘镂空 9-slice 橡木相框走 back: true 位图 blit（零程序化木条）
+        const frameBlit = cmds.find((c): c is BlitCommand => c.kind === 'blit' && c.textureId === DIALOG_CONTENT_TEXTURES.galleryFrameCard);
+        expect(frameBlit).toBeDefined();
+        expect(frameBlit!.back).toBe(true);
         // 博物馆玻璃蒙版前向斜反光 polygon
         const frontPolys = cmds.filter((c) => c.kind === 'polygon' && !c.back);
         expect(frontPolys.length).toBeGreaterThanOrEqual(3);

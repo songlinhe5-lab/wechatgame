@@ -426,3 +426,9 @@ python3 games/beads/design/ai-workflows/trace-figma-icons.py
 | `corners/corner-{cool-violet,sakura-linen,celadon-cloth}-{a,b,c}-{tl,br|tr,bl}.png` | 18 张 `256×256`（9 套 × 对角 2 张） | RGBA / **242.2 KB**（单张 2.9–22.1 KB） | Gemini Image Gen 纯白 `#FFFFFF` 底水彩母图 × 9 → Python/NumPy 去白底反预乘（零白边）+ 24px 内缘羽化 + PIL `FASTOCTREE` 128 色 RGBA 量化 | 同上 | WXG-T-1465 Stage 1 |
 
 > **说明**：21 张贴图全量进包合计 **245.9 KB**（远低于剩余主包余量，待 Stage 4 真机比选定稿每款保留 1 套后预计裁剪至 **≈ 80 KB**）。已通过 9 套合成质检总览图校验无缝平铺、无白边及 `16:9` / `19.5:9` / `4:3` 三种屏幕比例下的安全区避让；`.meta` 文件待用户打开 Cocos Creator 自动签发（遵守 L1 规则，未手改 `.meta`）。
+
+## 镂空 9-slice 博物馆手绘实木相框批（2026-12-30 · WXG-T-1492 · image-generator）
+
+| 入库文件 | 尺寸与模式 | 体积 / α 核验 | 生成与后处理 | 留档目录 | 关联 |
+|---|---|---|---|---|---|
+| `detail/ui_gallery_frame_card.png`（双端 `@2x` 同源） | `192×192` RGBA（9-slice `32px`） | **22.2 KB** (`22,773 B`) / 中心 `138×138` α0 **`100.00%`** | Antigravity `image-generator` 纯 `#FF00FF` 底正视 45°原木斜接 + 哑光香槟金内棱线 → `build-hollow-gallery-frame.py` 去品红溢色、烘培 `4px` 柔和外投影与 `9px` 影箱内凹影 | `games/beads/design/art/proposals/wxg1492-hollow-oak-frame/` | WXG-T-1492 |

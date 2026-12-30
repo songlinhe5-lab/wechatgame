@@ -414,7 +414,8 @@ export class BeadsGame {
   get starsByLevelRaw(): readonly number[] { return this._starsByLevel; }
   /** [WXG-T-1186] 首通纪念账只读引用（零分配）。 */
   get firstClearByUid(): Readonly<Record<string, FirstClearRecord>> { return this._progress._firstClearByUid; }
-  firstClearForLevel(index: number): FirstClearRecord | undefined { const key = this._levelKeys[index]; return key === undefined || key === '' ? undefined : this._progress._firstClearByUid[key]; }
+  firstClearForLevel(index: number): FirstClearRecord | undefined { const k = this._levelKeys[index]; return k ? this._progress._firstClearByUid[k] : undefined; }
+  remakeGalleryArtwork(index: number, beadStyle: string, skinId: string, matVariant: TableMatVariant): boolean { const k = this._levelKeys[index], s = this._starsByLevel[index] ?? 0; if (!k || s <= 0) return false; const p = this._progress._firstClearByUid[k], now = Math.max(1, Math.floor(this._progress._clock())); this._progress._firstClearByUid[k] = { elapsedMs: p?.elapsedMs ?? 0, stars: p?.stars ?? s, clearedAtMs: p?.clearedAtMs ?? now, beadStyle, skinId, matVariant, remadeAtMs: now }; this._persistProgress(); return true; }
   settleBestForLevel(index: number): number { const key = this._levelKeys[index]; return key === undefined || key === '' ? 0 : this._progress._settleBestByUid[key] ?? 0; }
   /** `[WXG-T-1291 · spec §3.4]` 单关历史最高连击（内存镜像；未知关 = 0）。 */
   bestComboForLevel(index: number): number { const key = this._levelKeys[index]; return key === undefined || key === '' ? 0 : this._progress._bestComboByUid[key] ?? 0; }
@@ -466,24 +467,20 @@ export class BeadsGame {
   setPowerupLevels(levels: Partial<Record<AllPowerupType, PowerupLevel>>): void { this._progression.setPowerupLevels(levels); }
   get powerupLevels(): PowerupLevels { return this._play._powerupLevels; }
   setFlowAuraActive(armed: boolean): void { this._progression.setFlowAuraActive(armed); }
-  /** `[WXG-T-1358 · spec §2.4]` 本局灵光是否生效（仅 `normal` 且待激活）。 */
+  /** 本局灵光是否生效（仅 `normal` 且待激活）。 */
   get flowAuraActive(): boolean { return this._play._mode === 'normal' && this._play._flowAuraArmed; }
   getReplayModifiers(): ReturnType<ProgressionGuideCoordinator['getReplayModifiers']> { return this._progression.getReplayModifiers(); }
   private _refreshApprenticeFlow(): void { this._progression._refreshApprenticeFlow(); }
   applyApprenticeFlowModifiers(rank: number, hasDingXinSeal: boolean, s12HandedOff = rank >= 4): void { this._progression.applyApprenticeFlowModifiers(rank, hasDingXinSeal, s12HandedOff); }
   setInRunGuidesEnabled(enabled: boolean): void { this._progression.setInRunGuidesEnabled(enabled); }
   setHourglassInventoryCount(count: number): void { this._progression.setHourglassInventoryCount(count); }
-  /** `[WXG-T-1356 · spec §2.4-2 A3=A]` 沙漏槽位兼容门（默认 false ⇒ 4 槽视图不接线，Wave 3-B 壳层开启）。 */
   get hourglassSlotEnabled(): boolean { return this._play._hourglassSlotEnabled; }
   setHourglassSlotEnabled(enabled: boolean): void { this._progression.setHourglassSlotEnabled(enabled); }
   get activePowerupSlots(): PowerupLoadout { return this._play._activePowerupSlots; }
   setActivePowerupSlots(slots: PowerupLoadout): void { this._progression.setActivePowerupSlots(slots); }
-  /** `[WXG-T-1359 · spec §2.4]` 学徒阶开局轻飘暖木小标文案（按阶给能力名；无阶 ⇒ ''）。
-   *  `[WXG-T-1362 · spec §2.3-3]` 普通关且灵光激活时优先展示灵光短句（未毕业 / 毕业两档）。 */
   private _openingTagText(): string { return this._progression._openingTagText(); }
   setSeenGuideMask(mask: number): void { this._progression.setSeenGuideMask(mask); }
   get seenGuideMask(): number { return this._inRunGuideGate.seenGuideMask; }
-  /** `[WXG-T-1351]` 当前同屏局内引导位索引（`-1` = 无；供快照投影）。 */
   get activeInRunGuideId(): number { return this._inRunGuideGate.activeGuideId; }
   tryInRunGuide(id: number | InRunGuideName): boolean { return this._progression.tryInRunGuide(id); }
   dismissInRunGuide(): boolean { return this._progression.dismissInRunGuide(); }

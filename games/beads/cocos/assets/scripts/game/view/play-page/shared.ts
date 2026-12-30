@@ -485,10 +485,10 @@ export function computeIronMountFrame(
     const artX0 = bCx + (snap.gridLeft + pitch * cMin - bCx) * fitS, artX1 = bCx + (snap.gridLeft + pitch * cMax + cell - bCx) * fitS;
     const artY0 = bCy + (snap.gridTop - pitch * rMax - cell - bCy) * fitS, artY1 = bCy + (snap.gridTop - pitch * rMin - bCy) * fitS;
     const minArt = Math.max(120, Math.min(artX1 - artX0, artY1 - artY0));
-    const ins = Math.max(20, Math.min(28, Math.round(minArt * 0.075)));
-    const matX = Math.max(24, Math.min(38, Math.round(minArt * 0.11))), matTop = Math.max(22, Math.min(34, Math.round(minArt * 0.095))), matBot = Math.max(36, Math.min(48, Math.round(minArt * 0.13)));
-    const x0 = Math.max(28, artX0 - matX - ins), x1 = Math.min(DESIGN_W - 28, artX1 + matX + ins);
-    const y0 = Math.max(trayTopY + 10, artY0 - matBot - ins), y1 = Math.min(hudBottomY - 10, artY1 + matTop + ins);
+    const ins = Math.max(22, Math.min(30, Math.round(minArt * 0.085)));
+    const matX = Math.max(22, Math.min(34, Math.round(minArt * 0.10))), matTop = Math.max(20, Math.min(32, Math.round(minArt * 0.09))), matBot = Math.max(36, Math.min(48, Math.round(minArt * 0.13)));
+    const x0 = Math.max(24, artX0 - matX - ins), x1 = Math.min(DESIGN_W - 24, artX1 + matX + ins);
+    const y0 = Math.max(trayTopY + 8, artY0 - matBot - ins), y1 = Math.min(hudBottomY - 8, artY1 + matTop + ins);
     const w = Math.max(160, x1 - x0), h = Math.max(160, y1 - y0);
     out.x = x0; out.y = y0; out.w = w; out.h = h; out.cx = x0 + w * 0.5; out.cy = y0 + h * 0.5; out.inset = ins;
     return out;

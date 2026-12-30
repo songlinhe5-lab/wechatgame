@@ -25,6 +25,9 @@ import type { ProgressiveUnlockState } from '../../systems/progressive-unlock.js
 import type { PhaseRouteBinder } from '../../ui/phase-route-binder.js';
 import type { BeadsGame } from '../beads-game.js';
 import type { MetaState } from '../meta-state.js';
+import { AUDIO_CLIP_STAMP_SEAL } from '../../config/tuning/audio.js';
+import { GALLERY_REMAKE_COST_COINS } from '../../config/tuning/gallery.js';
+import type { FirstClearRecord } from '../save-schema.js';
 import { difficultyOf } from '../difficulty.js';
 type MutableMetaViewData = { -readonly [K in keyof MetaViewData]: MetaViewData[K] } & { galleryOwnedStyles: readonly boolean[]; galleryCardLevelIndex: number };
 /** 最小单向宿主接口（`BeadsShell` 结构实现）：只读 getter + 写口 + 壳层动作回调。 */
@@ -57,6 +60,7 @@ export class GalleryDailyCoordinator {
     private _galleryPreviewStyle = FACET4_STYLE_ID;
     private readonly _gallerySlots = new Array<number>(9).fill(-1);
     private readonly _galleryLevels = new Array<BeadsLevelRaw | undefined>(9).fill(undefined);
+    private readonly _gallerySlotFirstClears = new Array<FirstClearRecord | undefined>(9).fill(undefined);
     private readonly _galleryOwnedStyles = new Array<boolean>(4).fill(false);
     /** `[WXG-T-1190 · TODO-MT-04]` 每日投影缓存日期键。 */
     private _dailyKey = '';
@@ -119,15 +123,9 @@ export class GalleryDailyCoordinator {
         }
         // T-Fix-03：`arc.levelRefs` 是 1-based 闭区间数组（非单关），必须双层展开逐关填槽
         // （口径同 `_prepareArcPrev`）；先清缓冲再填，热路径零分配。
-        const slots = this._gallerySlots;
-        const levels = this._galleryLevels;
-        for (let i = 0; i < slots.length; i += 1) {
-            slots[i] = -1;
-            levels[i] = undefined;
-        }
-        let cleared = 0;
-        let total = 0;
-        let slot = 0;
+        const slots = this._gallerySlots, levels = this._galleryLevels, fcs = this._gallerySlotFirstClears;
+        for (let i = 0; i < slots.length; i += 1) { slots[i] = -1; levels[i] = undefined; fcs[i] = undefined; }
+        let cleared = 0, total = 0, slot = 0;
         const refs = arc?.levelRefs;
         if (refs) {
             for (let r = 0; r < refs.length && slot < slots.length; r += 1) {
@@ -135,68 +133,57 @@ export class GalleryDailyCoordinator {
                 for (let lv = range[0]; lv <= range[1] && slot < slots.length; lv += 1) {
                     const index = lv - 1;
                     if (index < 0 || index >= this._host.wallBaseLevels.length) break;
-                    slots[slot] = index;
-                    levels[slot] = this._host.wallBaseLevels[index];
-                    total += 1;
-                    if ((stars[index] ?? 0) > 0) cleared += 1;
-                    slot += 1;
+                    slots[slot] = index; levels[slot] = this._host.wallBaseLevels[index]; fcs[slot] = this.play.firstClearForLevel(index);
+                    total += 1; if ((stars[index] ?? 0) > 0) cleared += 1; slot += 1;
                 }
             }
         }
         const v = this._viewData;
-        v.galleryArcIndex = this._host.galleryArc;
-        v.galleryArcCount = OPEN_ARCS.length;
-        v.galleryArcTitle = arc?.title;
-        v.galleryArcCleared = cleared;
-        v.galleryArcTotal = total;
-        v.galleryTotalCleared = totalCleared;
-        v.galleryTotalLevels = stars.length;
-        v.galleryTotalStars = totalStars;
-        v.galleryMaxStars = stars.length * STAR_MAX;
-        v.gallerySlots = this._gallerySlots;
-        v.galleryLevels = this._galleryLevels;
+        v.galleryArcIndex = this._host.galleryArc; v.galleryArcCount = OPEN_ARCS.length; v.galleryArcTitle = arc?.title;
+        v.galleryArcCleared = cleared; v.galleryArcTotal = total; v.galleryTotalCleared = totalCleared;
+        v.galleryTotalLevels = stars.length; v.galleryTotalStars = totalStars; v.galleryMaxStars = stars.length * STAR_MAX;
+        v.gallerySlots = this._gallerySlots; v.galleryLevels = this._galleryLevels; v.gallerySlotFirstClears = this._gallerySlotFirstClears;
+    }
+    private _syncCanRemake(): void {
+        const v = this._viewData, rec = v.galleryCardFirstClear;
+        v.galleryRemakeCost = GALLERY_REMAKE_COST_COINS;
+        v.galleryCardCanRemake = v.galleryCardLevelIndex >= 0 && (this._galleryPreviewStyle !== (rec?.beadStyle ?? this.play.beadStyle) || this.play.skinId !== (rec?.skinId ?? this.play.skinId) || this.play.matVariant !== (rec?.matVariant ?? this.play.matVariant));
     }
     openGalleryCard(slot: number): boolean {
         const index = this._gallerySlots[slot];
         if (index === undefined || index < 0 || (this.play.starsByLevelRaw[index] ?? 0) <= 0) return false;
-        const level = this._host.wallBaseLevels[index];
-        if (!level) return false;
-        const diff = difficultyOf(level);
-        const arc = OPEN_ARCS[this._host.galleryArc];
-        const v = this._viewData;
-        v.galleryCardLevelIndex = index;
-        v.galleryCardLevel = level;
-        v.galleryCardChapterTitle = arc?.title;
-        // T-Fix-04 ①：馆藏号 = 1-based **全局**关号（`index + 1`），非章内槽号（§3.3 / §6 Scenario 4）。
-        v.galleryCardSeq = index + 1;
-        v.galleryCardTierLabel = diff.label;
-        v.galleryCardColorCount = diff.c;
-        v.galleryCardBeadCount = diff.n;
-        v.galleryCardBestStars = this.play.starsByLevelRaw[index] ?? 0;
-        v.galleryCardBestSettle = this.play.settleBestForLevel(index);
-        v.galleryCardFirstClear = this.play.firstClearForLevel(index);
-        v.galleryPreviewStyle = this._galleryPreviewStyle;
-        v.galleryLockedHint = '';
-        v.galleryShareHint = '';
-        this._phase.openModal('gallery-card');
-        this._host.emitOverlay(true);
-        this._host.beginMenuEnter();
+        const level = this._host.wallBaseLevels[index]; if (!level) return false;
+        const diff = difficultyOf(level), arc = OPEN_ARCS[this._host.galleryArc], fc = this.play.firstClearForLevel(index), v = this._viewData;
+        this._galleryPreviewStyle = fc?.beadStyle ?? this.play.beadStyle;
+        v.galleryCardLevelIndex = index; v.galleryCardLevel = level; v.galleryCardChapterTitle = arc?.title;
+        v.galleryCardSeq = index + 1; v.galleryCardTierLabel = diff.label; v.galleryCardColorCount = diff.c; v.galleryCardBeadCount = diff.n;
+        v.galleryCardBestStars = this.play.starsByLevelRaw[index] ?? 0; v.galleryCardBestSettle = this.play.settleBestForLevel(index);
+        v.galleryCardFirstClear = fc; v.galleryPreviewStyle = this._galleryPreviewStyle;
+        v.galleryLockedHint = ''; v.galleryShareHint = ''; this._syncCanRemake();
+        this._phase.openModal('gallery-card'); this._host.emitOverlay(true); this._host.beginMenuEnter();
         return true;
     }
     selectGalleryStyle(slot: number): void {
-        const styleId = skinHallStyleIds()[slot];
-        if (!styleId) return;
+        const styleId = skinHallStyleIds()[slot]; if (!styleId) return;
         const v = this._viewData;
-        const has = v.galleryOwnedStyles[slot] === true;
-        if (!has) {
-            v.galleryLockedHint = `「${beadStyleLabel(styleId)}」需在装扮馆解锁`;
-            v.galleryShareHint = '';
-            return;
-        }
-        this._galleryPreviewStyle = styleId;
-        v.galleryPreviewStyle = styleId;
-        v.galleryLockedHint = '';
-        v.galleryShareHint = '';
+        if (v.galleryOwnedStyles[slot] !== true) { v.galleryLockedHint = `「${beadStyleLabel(styleId)}」需在装扮馆解锁`; v.galleryShareHint = ''; return; }
+        this._galleryPreviewStyle = styleId; v.galleryPreviewStyle = styleId; v.galleryLockedHint = ''; v.galleryShareHint = ''; this._syncCanRemake();
+    }
+    remakeGalleryCardArtwork(): boolean {
+        const v = this._viewData, idx = v.galleryCardLevelIndex, cost = GALLERY_REMAKE_COST_COINS;
+        if (idx < 0 || (this.play.starsByLevelRaw[idx] ?? 0) <= 0) return false;
+        this._syncCanRemake();
+        if (!v.galleryCardCanRemake) { this._host.showShellToast('样式未变化，请先切换材质或桌垫', 2000, 'warning'); return false; }
+        const m = this.meta;
+        if (m && !m.spendCoins(cost)) { this._host.showShellToast(`豆子不足（需 ${cost} 豆）`, 2000, 'warning'); return false; }
+        const ok = this.play.remakeGalleryArtwork(idx, this._galleryPreviewStyle, this.play.skinId, this.play.matVariant);
+        if (!ok) return false;
+        v.galleryCardFirstClear = this.play.firstClearForLevel(idx);
+        const slot = this._gallerySlots.indexOf(idx); if (slot >= 0) this._gallerySlotFirstClears[slot] = v.galleryCardFirstClear;
+        this._syncCanRemake();
+        this._services?.audio?.play?.(AUDIO_CLIP_STAMP_SEAL);
+        this._host.showShellToast(`已重制装裱（-${cost} 豆）`, 2200, 'info');
+        return true;
     }
     closeGalleryCard(): void {
         this._viewData.galleryCardLevelIndex = -1;
@@ -239,81 +226,43 @@ export class GalleryDailyCoordinator {
         this._viewData.daily = p;
         this.play.syncDailyDateKey(today);
     }
-    /**
-     * `[WXG-T-1335 · P3-C4]` 备料单投影刷新（spec §3.6）：只在事件/进页签腿调（⛔ 非每帧）；
-     * `canSwapTaskAd` 入参 = 广告位能力门（槽位/日限内判已由 `getDailyPrepViewData` 内置）。
-     */
     refreshDailyPrep(): void {
-        const services = this._services;
-        const m = this.meta;
-        if (!m) {
-            this._host.dailyPrepCache = null;
-            return;
-        }
-        // `[WXG-T-1360 · spec §2.6-7]` 渐进开启：透传 DailyPrepUnlockFilter（未开每日 / 3★ 关数过滤）。
+        const services = this._services, m = this.meta;
+        if (!m) { this._host.dailyPrepCache = null; return; }
         if (this._host.progressiveUnlock && this._host.unlockDirty) this._host.refreshProgressive();
         const filter = this._host.progressiveUnlock && this._host.unlockFlags !== undefined
             ? { dailyUnlocked: this._host.unlockFlags.openDaily, threeStarCount: this._host.threeStarCount() }
             : undefined;
-        this._host.dailyPrepCache = m.getDailyPrepViewData(
-            services !== undefined && isPlacementAdUsable(services, BEADS_AD_PLACEMENTS.dailyPrepSwap),
-            filter,
-        );
+        this._host.dailyPrepCache = m.getDailyPrepViewData(services !== undefined && isPlacementAdUsable(services, BEADS_AD_PLACEMENTS.dailyPrepSwap), filter);
     }
-    /** `[WXG-T-1335 · P3-C4]` 印章投影刷新（解锁/开厅/进页签腿；每帧只读引用赋值）。 */
     refreshStamps(): void {
         this._host.stampsCache = this.meta?.getStampsViewData() ?? null;
-        if (this._host.progressiveUnlock) {
-            this._host.apprenticeSummaryBadge = this._host.stampsUnlocked ? `学徒 ${this._host.apprenticeRank} 阶` : '';
-        }
+        if (this._host.progressiveUnlock) this._host.apprenticeSummaryBadge = this._host.stampsUnlocked ? `学徒 ${this._host.apprenticeRank} 阶` : '';
     }
-    /** `[WXG-T-1335 · P3-C4]` 16 枚印章自动评估闭环（spec §3.6；渐进开启走 `evaluateStampsWithGate`）。 */
     evaluateAndUnlockStamps(): void {
-        const m = this.meta;
-        if (!m) return;
-        const save = m.saveManager.data;
-        const stars = this.play.starsByLevelRaw;
-        let cleared = 0;
-        let total = 0;
-        for (let i = 0; i < stars.length; i += 1) {
-            const s = stars[i] ?? 0;
-            if (s > 0) cleared += 1;
-            total += s;
-        }
+        const m = this.meta; if (!m) return;
+        const save = m.saveManager.data, stars = this.play.starsByLevelRaw;
+        let cleared = 0, total = 0;
+        for (let i = 0; i < stars.length; i += 1) { const s = stars[i] ?? 0; if (s > 0) cleared += 1; total += s; }
         const ownedBeadFamilies = new Set<string>();
-        for (let i = 0; i < save.ownedBeadStyleIds.length; i += 1) {
-            ownedBeadFamilies.add(baseBeadStyleId(save.ownedBeadStyleIds[i]!));
-        }
+        for (let i = 0; i < save.ownedBeadStyleIds.length; i += 1) ownedBeadFamilies.add(baseBeadStyleId(save.ownedBeadStyleIds[i]!));
         const facts: StampEvalFacts = {
-            clearedLevels: cleared,
-            totalStars: total,
-            ownedMatCount: save.ownedSkinIds.length,
-            ownedBeadStyleCount: ownedBeadFamilies.size,
-            maxComboTierReached: this._host.maxComboTierReached,
-            artisanOrderCount: save.artisanOrderUids.length,
-            // 印章判据 = 「曾完成每日挑战」（desc：完成 1 次），⛔ 当日口径：
-            // 跨午夜通关与阶段 3 上线前已通关的老玩家不得被要求再通一次（盲审 P2-1）。
-            hasDailyClear: m.dailyClearedDate !== '',
-            catPetTotalDays: m.catPetTotalDays,
-            signinClaims: save.signinClaims,
-            weeklyChestClaims: save.weeklyChestClaims,
+            clearedLevels: cleared, totalStars: total, ownedMatCount: save.ownedSkinIds.length,
+            ownedBeadStyleCount: ownedBeadFamilies.size, maxComboTierReached: this._host.maxComboTierReached,
+            artisanOrderCount: save.artisanOrderUids.length, hasDailyClear: m.dailyClearedDate !== '',
+            catPetTotalDays: m.catPetTotalDays, signinClaims: save.signinClaims, weeklyChestClaims: save.weeklyChestClaims,
         };
         if (this._host.progressiveUnlock) {
             this._host.refreshProgressive();
             const stampsUnlocked = this._host.unlockFlags?.stampsUnlocked === true;
             m.evaluateStampsWithGate(facts, stampsUnlocked);
-            // L09 已开 ⇒ 追溯消费暂存事实（`evaluateStampsWithGate` 已含 flush，此处幂等兜底）。
             if (stampsUnlocked) m.flushDeferredStamps(facts);
-            this._host.markProgressiveDirty();
-            this._host.refreshProgressive();
-            // `[WXG-T-1360 · T-Fix-05]` 去冗余双刷：单次刷新投影（新章 / 解锁 / 徽章一并同步）。
-            this.refreshStamps();
+            this._host.markProgressiveDirty(); this._host.refreshProgressive(); this.refreshStamps();
             return;
         }
         const ids = evaluateStampUnlockIds(facts, new Set(m.unlockedStampIds));
         if (ids.length === 0) return;
-        m.unlockStamps(ids);
-        this.refreshStamps();
+        m.unlockStamps(ids); this.refreshStamps();
     }
     /** `[WXG-T-1360 · spec §2.6-8]` 结算「去装扮」：回厅并打开 `skins` 覆盖层。 */
     openSkinsFromClear(): void {
@@ -330,20 +279,11 @@ export class GalleryDailyCoordinator {
     shareClearPostcard(): void {
         this.shareFinishPoster();
     }
-    /**
-     * `[WXG-T-1335 · P3-C4]` 看广告换任务（spec §3.6 P2 硬收口）：四门——广告位可用 +
-     * 投影 `canSwapTaskAd` + 目标槽「未领且未完成」+ 单飞；全过 ⇒ 记在途槽 + click 漏斗 + 拉广告。
-     * 收口经 handlers 腿与 init 广播腿双路共用 `_finishPrepSwap*`（口径同材质试用 T-Fix-02）。
-     */
     requestPrepSwap(slot: number): void {
-        const services = this._services;
-        const m = this.meta;
-        const prep = this._host.dailyPrepCache;
-        if (!services || !m || !prep || this._host.prepSwapPendingSlot !== -1) return;
-        if (slot < 0 || slot > 2 || !prep.canSwapTaskAd) return;
+        const services = this._services, m = this.meta, prep = this._host.dailyPrepCache;
+        if (!services || !m || !prep || this._host.prepSwapPendingSlot !== -1 || slot < 0 || slot > 2 || !prep.canSwapTaskAd) return;
         const task = prep.tasks[slot];
-        if (!task || task.claimed || task.completed) return;
-        if (!isPlacementAdUsable(services, BEADS_AD_PLACEMENTS.dailyPrepSwap)) return;
+        if (!task || task.claimed || task.completed || !isPlacementAdUsable(services, BEADS_AD_PLACEMENTS.dailyPrepSwap)) return;
         this._host.prepSwapPendingSlot = slot;
         emitIaaFunnel(services.events, 'click', { placement: BEADS_AD_PLACEMENTS.dailyPrepSwap });
         requestRewardedAd(services, BEADS_AD_PLACEMENTS.dailyPrepSwap, {
@@ -352,7 +292,6 @@ export class GalleryDailyCoordinator {
             onError: () => this.finishPrepSwapError(),
         });
     }
-    /** `[WXG-T-1335 · P3-C4]` 换单发奖收口：⛔ 不靠闭包（广播腿可达）；看完即重置插屏冷却。 */
     finishPrepSwapRewarded(): void {
         const slot = this._host.prepSwapPendingSlot;
         if (slot === -1) return;
@@ -376,11 +315,6 @@ export class GalleryDailyCoordinator {
         if (services) emitIaaFunnel(services.events, 'error', { placement: BEADS_AD_PLACEMENTS.dailyPrepSwap });
         this._host.showShellToast(AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, 'warning');
     }
-    /**
-     * `[WXG-T-1190 · TODO-MT-04]` 每日弹窗「开始挑战 / 再刷高分」（spec §6 Scenario 3）：
-     * **0 心免体力直进**（⛔ 不检查/不扣体力、不拉广告，判例同 `_startGalleryZen`），
-     * 关弹窗 → 切 `play` → `startDailyLevel(缓存关, 开局日期键)`。无投影 ⇒ `false` 零切屏。
-     */
     startDaily(): boolean {
         this.refreshDaily(false);
         const p = this._dailyCache;
@@ -393,11 +327,6 @@ export class GalleryDailyCoordinator {
         this.play.armLevelEnterCurtain(); // `[WXG-T-1294 · spec §3.3]` 进关亚麻卷帘轻转场
         return true;
     }
-    /**
-     * `[WXG-T-1189 · TODO-MT-03]` 纪念卡「禅意重拼」入口（Q1=A 单入口、Q2=A 免体力）：
-     * 只认**已通关**画作（`starsByLevelRaw > 0`），0 心亦放行（⛔ 不检查/不扣体力、不拉广告）；
-     * 置回展厅标志 → 切 `play` → `startZenLevel(index)`。校验不过 ⇒ `false` 零切屏。
-     */
     startGalleryZen(): boolean {
         const index = this._viewData.galleryCardLevelIndex;
         const level = this._host.wallBaseLevels[index];
@@ -448,11 +377,9 @@ export class GalleryDailyCoordinator {
     }
     /** 纪念卡「分享海报」：当前局部预览材质 → 导出 → 派发 → 非侵入提示（零玩法副作用）。 */
     shareGalleryPoster(): boolean {
-        const v = this._viewData;
-        const level = v.galleryCardLevel;
-        const index = v.galleryCardLevelIndex;
+        const v = this._viewData, level = v.galleryCardLevel, index = v.galleryCardLevelIndex;
         if (level === undefined || index < 0) return false;
-        const model = this.posterModel(level, index, v.galleryCardChapterTitle ?? '', this._galleryPreviewStyle);
+        const model = this.posterModel(level, index, v.galleryCardChapterTitle ?? '', v.galleryCardFirstClear?.beadStyle ?? this._galleryPreviewStyle);
         const result = exportPosterImage(model, this._host.play.palette, this._host.createOffscreenCanvas);
         sharePoster(this._services, result);
         this._host.onPosterExported?.(result);

@@ -18896,3 +18896,14 @@ tick 18.1  引 3.5  空 16.4 ms
   2. **3D 45°斜接实木相框质感升级（规避 `BoardOutline` 缩放错位）**：首轮 `polygon(..., { back: true })` 在 Cocos 实录中发现落入 `BoardOutline` 并受 `boardScale=0.84` 缩放而错位缩进画芯；改为纯 `rect`/`line(..., back: true)` 同落 `Background` 1:1 屏幕层，包含双层外投影、深胡桃外廓、四向受光实木条、四角真实 45°斜接拼缝三角带、外凸高光脊与中脊刻槽、顺纹木丝、45°斜接暗缝、5px 鎏金画框内衬线及四角做旧黄铜 L 形包角护片与钉帽（并随主题桌垫皮肤联动染色）。
   3. **按豆面非 void 尺寸自适应裁框**：`games/beads/src/view/play-page/shared.ts` 重算 `computeIronMountFrame`，基于实际缩放（`IRON_FRAME_FIT_SCALE` 及拍 4 脉冲）后的非 `void` 豆面精确包围盒与 `minArt` 比例派生厚实木框宽 `inset∈[20,28]` 与画芯留白（`matX∈[24,38]`, `matTop∈[22,34]`, `matBot∈[36,48]`），严钳于进度条与托盘间。
 - **验证**：`framework:sync` + `framework:sync:check` + `check:es5spread` + `typecheck`（三包 0 错）；`check:arch` 4 目标文件 0 违例；9 套 VFX/结算 Vitest **81/81**（含新增 `WXG-T-1491` 定格留屏 + 尺寸自适应单测）；Cocos Creator 3.8.8 实录 **v11**（`tier: 2, gpuActive: true`）目检 `f4_stage3_lift_glaze.png`、`f5_stage4_fireworks.png`、`f6_clear_panel.png` 全绿并上传 Google Drive（`1YmUb9eqgzJZ6GKiURdqmk7_reymip_K3`）。
+
+## WXG-T-1492
+
+- **标题**：beads·方案C手绘镂空9-slice橡木框、三端同源玻璃装裱与收集定格/30豆重制
+- **负责**：本会话
+- **状态**：✅ 完成（2026-12-30）
+- **核心改动**：
+  1. **AI 重绘手绘镂空 9-slice 博物馆橡木相框（零程序化框）**：`image-generator` 生成纯 `#FF00FF` 底正视 45° 原木斜接 + 哑光香槟金极细内棱（无包角/无挂环）；`games/beads/design/ai-workflows/build-hollow-gallery-frame.py` 确定性去品红溢色、烘培 `4px` 柔和外投影与 `9px` 影箱内凹影，产出 `192×192` RGBA（**22.2 KB**，较旧 `53 KB` 减半；中心 `138×138` α0=`100.00%`；`SLICE=32`），同步落盘双端 `ui_gallery_frame_card` 并留档 `proposals/wxg1492-hollow-oak-frame/` 与 `production/qa/asset-provenance.md`；`beads-blit-carrier.ts` 加入 `NO_TRIM_TEXTURE_IDS`。
+  2. **四端视觉 100% 同源**：新增 `games/beads/src/view/gallery-artwork-frame.ts`（Cocos 编辑器自动签发 `.meta`）；删除 `base-helpers.ts`（−164L）全部程序化木框/包角/底纹代码；结算、展厅作品墙、展厅详情卡与纪念海报统一复用「定格台面垫 + 镂空 9-slice 橡木框 + `drawBeadFace(..., ironed=true)` + 对角玻璃斜反光」，海报保留付费台面垫 `drawTableMatPosterMat` 专属四字方印。
+  3. **收集装裱快照定格与 30 豆重制**：`save-schema.ts` `FirstClearRecord` 扁平追加可选 `beadStyle/skinId/matVariant/remadeAtMs`（不升 `SAVE_VERSION`），首通写入复刷不覆写；`crdt-merge.ts` 保留最早首通时间并按 `remadeAtMs ?? clearedAtMs` LWW 合并装裱样式；`GALLERY_REMAKE_COST_COINS=30` 收口于 `config/tuning/gallery.ts`（零 `game→view` 违规）；展厅详情右上增设 `重制 30豆` 胶囊（`gallery-remake-artwork`，位于画框右上外侧空白带零叠压），样式未变/豆不足零扣豆拦截，豆足原子扣 `30` 豆更新快照与墙/详情/海报。
+- **验证**：`typecheck`（三包 0 错）、`framework:sync:check`、`check:es5spread`（457 件）、`check:texture-parity`（136/136 `STATUS: OK`）；`check:arch` 313 文件仅余既有无关 `BeadsBootstrap.ts:502`（本单全部新增/修改文件 0 违例）；12 套定向单测 **113/114** 通过（`gallery-artwork-freeze-remake` 5/5、`iron-finale-staged-sweeper` 12/12、`table-mat-phase1-upgrade` 11/11、`zen-mode` 8/8 等全绿；唯一红为既有 `dialog-content-menu.test.ts:233` `★★★` 文本断言）；Cocos 实录 **v12**（`tier: 2, gpuActive: true`）+ 展厅墙/详情截图目检全绿并上传 Google Drive（`1IfSxayRsJxuQkQqcYrWmHW7C3Sl2eK8l`）。

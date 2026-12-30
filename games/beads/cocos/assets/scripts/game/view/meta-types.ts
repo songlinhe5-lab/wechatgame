@@ -172,37 +172,11 @@ export interface MetaViewData {
      * ⛔ 不拷贝、不持有、不排序（L5）。
      */
     readonly wallLevels: readonly (BeadsLevelRaw | undefined)[];
-    /**
-     * `[WXG-T-1179]` **槽位 → 难/超难角标文案**（与 {@link wallSlots} 同序同长）：
-     * tier≥2 ⇒ `DIFFICULTY_TIERS.LABELS[tier]`，否则 `undefined`。shell 随墙序**一次性缓存**重建
-     * （`beads-shell.ts::_wallSlotsFor`），每帧只读引用，⛔ 每帧 `difficultyOf`、⛔ 视图自查关表（L5）。
-     * optional ⇒ 旧测试字面量免补；缺省 ⇒ 零角标命令。
-     */
+    /** `[WXG-T-1179]` 槽位 → 难/超难角标文案（与 `wallSlots` 同序同长）。 */
     readonly wallTierBadges?: readonly (string | undefined)[];
-    /**
-     * `[WXG-T-345]` **章入口闸门**只读布尔（S-4；`ux v1.10 §4.1（3-补）` 的「章锁态」）。
-     * = 该章页门票成立 ∨ 既有推进位已越过章首（棘轮 I7）；首章无前置 ⇒ `true`。
-     *
-     * `[WXG-T-921]` 视图侧**不再消费**本字段：门票腿已并入 shell 的解锁前沿
-     * （`_unlockedFrontier`，T-920）⇒ 选关格锁判据只剩 `maxUnlockedLevel` 一套。
-     * 本字段保留为 shell 入口闸门 / 测试观测信号（`_openLevelsFromMenu` 读它）。
-     * ⚠ 视觉呈现（是否画锁、画在哪）归美术批；本字段只给判断，⛔ 新热区、⛔ 弹窗。
-     * 缺省（旧调用方 / 合成数据）⇒ `undefined`。
-     */
+    /** `[WXG-T-345]` 章入口闸门只读布尔（shell 入口闸门 / 测试观测）。 */
     readonly arcTicketOpen?: boolean;
-    /**
-     * `[WXG-T-345]` **累计星进度件 已得/门槛**（S-4；`ux v1.11 §4.1` 甲臂）的分子 / 分母，**只读**。
-     * 已得 = 该章历史最高星求和；门槛 = 满星容量 − floor(关数 × 2 / 3)（1–2 关短章 = 关数）。
-     *
-     * ⚠ **取值归属**（C 拍定）：恒指**阻断该页入口的上一章**（⛔ 被锁页自身：它恒 0★、无色可读）。
-     * ⚠ **不创建**：门槛=0 / 首章无阻断 / 门票已达成 / 入口已得 ⇒ 两个字段均为 `undefined`
-     * （⛔ 造 `0/0`）——「有进度件」的唯一标志 = `arcStarNeed !== undefined`。
-     * ⚠ **落码读数**：现只渲染**一处** —— 选关页空带章名下方（`LEVELS_NAV_H / 2` 派生），数字直拼
-     * `★ n/门槛`（与顶栏 `❤ n/n` 同族，⛔ 新文案令牌）。WXG-T-346 原有的「走马灯木牌次行」那条腿，
-     * 已由 `[WXG-T-598]`（2026-11-07 用户令「应该是关序『第 N 关』」）换成关序 ⇒ **木牌不再消费本组**。
-     * 锁图元未画：字段仅在未达成时创建 ⇒ 锁恒真、零信息量；位置与尺寸待 art 批（`§8.2 TODO-11`）。
-     * 文案前缀 / 字号的视觉微调仍归 art 批（`§8.2 TODO-8`）。
-     */
+    /** `[WXG-T-345]` 累计星进度件 已得/门槛（仅阻断入口的上一章；不创建则 undefined）。 */
     readonly arcStarGot?: number;
     readonly arcStarNeed?: number;
     /**
@@ -382,6 +356,7 @@ export interface MetaViewData {
     readonly galleryMaxStars?: number;
     readonly gallerySlots?: readonly number[];
     readonly galleryLevels?: readonly (BeadsLevelRaw | undefined)[];
+    readonly gallerySlotFirstClears?: readonly (import('../game/save-schema').FirstClearRecord | undefined)[];
     readonly galleryCardLevelIndex?: number;
     readonly galleryCardLevel?: BeadsLevelRaw;
     readonly galleryCardChapterTitle?: string;
@@ -392,6 +367,8 @@ export interface MetaViewData {
     readonly galleryCardBestStars?: number;
     readonly galleryCardBestSettle?: number;
     readonly galleryCardFirstClear?: import('../game/save-schema').FirstClearRecord;
+    readonly galleryCardCanRemake?: boolean;
+    readonly galleryRemakeCost?: number;
     readonly galleryPreviewStyle?: string;
     readonly galleryOwnedStyles?: readonly boolean[];
     /** `[WXG-T-1446]` 纪念卡单行材质胶囊横向滚动偏移（设计 px，≥0）。 */
@@ -525,6 +502,7 @@ export type MetaAction =
     | 'gallery-select-style'
     // [WXG-T-1187] 纪念卡「分享海报」确认钮（动态海报导出 + 微信分享，壳层消费）。
     | 'gallery-share-poster'
+    | 'gallery-remake-artwork'
     // [WXG-T-1189 · TODO-MT-03] 纪念卡「禅意重拼」钮（已通关画作免体力进 zen 模式，壳层消费）。
     | 'gallery-start-zen'
     | 'close-gallery-card'

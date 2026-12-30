@@ -12,14 +12,15 @@ import type { RenderModelBuilder } from '../../../../framework/index';
 import { FLIGHT_KIND_BOARD_TO_TRAY, FLIGHT_POOL_MAX } from '../../../config/tuning/motion-flight';
 import { FOCUS_BLOCK_RING_ALPHA_MAX, FOCUS_BLOCK_RING_ALPHA_MIN, FOCUS_BLOCK_RING_ALPHA_STATIC, FOCUS_RING_PERIOD_MS } from '../../../config/tuning/motion-hint';
 import { hudProgressBarBottomY } from '../../../config/tuning/layout';
-import { DEFAULT_SKIN_ID, skinById, type BeadsSkin } from '../../../config/skins/registry';
+import { DEFAULT_SKIN_ID, skinById } from '../../../config/skins/registry';
 import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../../config/wood-palette';
 import { fitTrayTopY } from '../../../systems/board-camera';
 import type { BeadSettleGlint } from '../../../config/bead-material-feedback';
 import type { BeadsSnapshot } from '../../../game/state';
 import type { FillPopEnvelope, FilledBeadOptions, TargetTileOptions } from '../../bead-render';
 import { drawBoardOutline, drawBoardRimHalo } from '../../bead-outline';
-import { VFX_WARM_WHITE, withAlpha, type BeadsPalette } from '../../palette';
+import { withAlpha, type BeadsPalette } from '../../palette';
+import { drawHollowGalleryFrame } from '../../gallery-artwork-frame';
 import type { IronFinaleState, WaveEnvelope } from '../../scene-vfx';
 import { drawEndgameMultiGlow } from '../../locate-vfx';
 import { uiTintFxForSkin } from '../../ui-tint-fx';
@@ -182,16 +183,14 @@ export function drawGridPreBase(
         }
         // `[WXG-T-1482]` 移除拍 4 整盘 `boardW×boardH` 矩形灰影（浅米桌垫上会露出方形灰框边界），保持成品纯粹浮起。
         const isWarmDefault = snap.skinId === undefined || (skinById(snap.skinId)?.id ?? DEFAULT_SKIN_ID) === DEFAULT_SKIN_ID;
-        const activeSkin = skinById(snap.skinId) ?? skinById(DEFAULT_SKIN_ID)!;
-        // `[WXG-T-1485 / WXG-T-1486 / WXG-T-1488]` 拍 3→4 与结算定格态：3D 45°斜接实木相框 + 桌垫同源底纹画芯 + 四角金线花饰（全部 `back: true`）。
+        // `[WXG-T-1492]` 结算相框与展厅/海报 100% 同源：手绘镂空 9-slice 橡木框（`back: true` 落 BackBlitLayer，天然透出底层真实台面垫）。
         const ironState = ctx.ironState;
         const frameVisible = (ironState.active && ironState.stage >= 3 && !snap.reduceMotion) || ctx.ironSettled;
         if (frameVisible) {
             const frameStage = ctx.ironSettled ? 4 : ironState.stage;
             const mountP = !ctx.ironSettled && ironState.stage === 3 ? 1 - (1 - ironState.peelProgress) * (1 - ironState.peelProgress) : 1;
-            const hudBottom = hudProgressBarBottomY();
-            computeIronMountFrame(snap, boardScale, fitTrayTopY(), hudBottom, _mountFrame, frameStage);
-            const fx = _mountFrame.x, fy = _mountFrame.y, fw = _mountFrame.w, fh = _mountFrame.h, ins = _mountFrame.inset;
+            computeIronMountFrame(snap, boardScale, fitTrayTopY(), hudProgressBarBottomY(), _mountFrame, frameStage);
+            const fx = _mountFrame.x, fy = _mountFrame.y, fw = _mountFrame.w, fh = _mountFrame.h;
             if (!ctx.ironSettled && ironState.active && ironState.stage === 4) {
                 const auraK = Math.min(1, ironState.sparkleProgress * 3.8);
                 const maxD = Math.max(fw, fh), mcx = _mountFrame.cx, mcy = _mountFrame.cy;
@@ -211,16 +210,7 @@ export function drawGridPreBase(
                     }
                 }
             }
-            // 全部使用 rect/line（back: true）同落 Background 1:1 屏幕层，规避 BoardOutline 随 boardScale 缩放错位。
-            builder.rect(fx + 5, fy - 11, fw, fh, { fill: withAlpha(palette.shadowInk, 0.22 * mountP), radius: 8, back: true });
-            builder.rect(fx + 2, fy - 5, fw, fh, { fill: withAlpha(WOOD_CONTROL_INK.btnDropShadow, 0.28 * mountP), radius: 6, back: true });
-            if (fy + fh + 18 <= hudBottom - 2) {
-                builder.rect(_mountFrame.cx - 10, fy + fh - 4, 20, 20, { stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, mountP), lineWidth: 3.5, radius: 10, back: true });
-                builder.rect(_mountFrame.cx - 3.5, fy + fh - 5.5, 7, 7, { fill: withAlpha(WOOD_CONTROL_INK.confirmHighlight, 0.9 * mountP), radius: 3.5, back: true });
-            }
-            drawMiteredOakFrame(builder, activeSkin, isWarmDefault, fx, fy, fw, fh, ins, mountP);
-            drawMountMatInterior(builder, activeSkin, fx + ins, fy + ins, fw - ins * 2, fh - ins * 2, mountP);
-            drawFrameBrassCorners(builder, fx, fy, fw, fh, ins, mountP);
+            drawHollowGalleryFrame(builder, fx, fy, fw, fh, mountP, true);
         }
         const outlineColor = isWarmDefault ? WOOD_CONTROL_INK.walnutInsetBorder : uiTintFxForSkin(snap.skinId).tokens.woodFrameTint;
         drawBoardOutline(builder, snap, outlineColor, boardScale);
@@ -269,160 +259,5 @@ export function drawGridPreBase(
             const gy = snap.gridTop - snap.gridCell / 2 - snap.gridPitch * hr;
             drawEndgameMultiGlow(builder, gx, gy, snap.gridCell, palette, snap.pulseClock, snap.reduceMotion);
         }
-    }
-}
-
-/** `[WXG-T-1486]` 相框内画芯：与当前穿戴台面垫同源底纹 + 双层金线框 + 四角 L 花饰与四边菱点（全部 `back: true`）。 */
-function drawMountMatInterior(
-    builder: RenderModelBuilder, skin: BeadsSkin, mx: number, my: number, mw: number, mh: number, mountP: number,
-): void {
-    const t = skin.tokens;
-    const isWarm = skin.pattern === 'none';
-    const baseFill = isWarm ? WOOD_CONTROL_INK.linenBg : t.background;
-    const borderInk = isWarm ? WOOD_CONTROL_INK.linenBorder : t.panelBorder;
-    builder.rect(mx, my, mw, mh, { fill: withAlpha(baseFill, 0.97 * mountP), stroke: withAlpha(borderInk, 0.85 * mountP), lineWidth: 1.5, radius: 8, back: true });
-    const px0 = mx + 2, py0 = my + 2, px1 = mx + mw - 2, py1 = my + mh - 2;
-    if (isWarm) {
-        const warp = withAlpha(WOOD_CONTROL_INK.linenBorder, 0.22 * mountP), weft = withAlpha(VFX_WARM_WHITE, 0.26 * mountP);
-        for (let gx = px0 + 14; gx < px1; gx += 22) builder.line(gx, py0, gx, py1, warp, 0.9, undefined, true);
-        for (let gy = py0 + 14; gy < py1; gy += 22) builder.line(px0, gy, px1, gy, weft, 0.9, undefined, true);
-        const dotFill = withAlpha(WOOD_CONTROL_INK.walnutInsetBorder, 0.10 * mountP);
-        for (let gy = py0 + 20; gy < py1 - 10; gy += 28) for (let gx = px0 + 20; gx < px1 - 10; gx += 28) {
-            builder.rect(gx - 1.2, gy - 1.2, 2.4, 2.4, { fill: dotFill, radius: 1.2, back: true });
-        }
-    } else if (skin.pattern === 'sakura-linen') {
-        const warp = withAlpha(t.panelBorder, 0.26 * mountP), weft = withAlpha(t.slotDashed, 0.18 * mountP);
-        for (let gx = px0 + 14; gx < px1; gx += 22) builder.line(gx, py0, gx, py1, warp, 0.9, undefined, true);
-        for (let gy = py0 + 14; gy < py1; gy += 22) builder.line(px0, gy, px1, gy, weft, 0.9, undefined, true);
-        const petal = withAlpha(t.panelBorder, 0.42 * mountP);
-        for (let c = 0; c < 4; c++) {
-            const cx = c % 2 === 0 ? mx + 26 : mx + mw - 26, cy = c < 2 ? my + 26 : my + mh - 26;
-            builder.rect(cx - 5, cy - 3, 10, 6, { fill: petal, radius: 3, back: true });
-            builder.rect(cx - 3, cy - 5, 6, 10, { fill: petal, radius: 3, back: true });
-        }
-    } else if (skin.pattern === 'studio-grid') {
-        const gInk = withAlpha(t.slotDashed, 0.24 * mountP);
-        for (let gx = px0 + 16; gx < px1; gx += 26) builder.line(gx, py0, gx, py1, gInk, 0.9, undefined, true);
-        for (let gy = py0 + 16; gy < py1; gy += 26) builder.line(px0, gy, px1, gy, gInk, 0.9, undefined, true);
-        const bInk = withAlpha(t.slotBorder, 0.36 * mountP);
-        for (let c = 0; c < 4; c++) {
-            const cx = c % 2 === 0 ? mx + 26 : mx + mw - 26, cy = c < 2 ? my + 26 : my + mh - 26;
-            builder.rect(cx - 5, cy - 5, 10, 10, { stroke: bInk, lineWidth: 1.4, radius: 5, back: true });
-        }
-    } else if (skin.pattern === 'celadon-weave') {
-        const bandFill = withAlpha(t.panelBorder, 0.16 * mountP), weft = withAlpha(t.slotBorder, 0.22 * mountP);
-        for (let gy = py0, row = 0; gy < py1; gy += 26, row++) {
-            if (row % 2 === 0) builder.rect(px0, gy, px1 - px0, Math.min(26, py1 - gy), { fill: bandFill, back: true });
-            if (row > 0) builder.line(px0, gy, px1, gy, weft, 0.9, undefined, true);
-        }
-    } else if (skin.pattern === 'walnut-plank') {
-        const seam = withAlpha(t.slotDashed, 0.28 * mountP), alt = withAlpha(t.panel, 0.18 * mountP);
-        for (let gx = px0, col = 0; gx < px1; gx += 42, col++) {
-            if (col % 2 === 0) builder.rect(gx, py0, Math.min(42, px1 - gx), py1 - py0, { fill: alt, back: true });
-            if (col > 0) builder.line(gx, py0, gx, py1, seam, 1.0, undefined, true);
-        }
-    } else if (skin.pattern === 'winter-fleece') {
-        const rib = withAlpha(t.slotBorder, 0.26 * mountP);
-        for (let gy = py0 + 14; gy < py1; gy += 20) builder.line(px0, gy, px1, gy, rib, 1.0, undefined, true);
-    } else {
-        const chk = withAlpha(t.slotDashed, 0.18 * mountP);
-        for (let gx = px0; gx < px1; gx += 48) builder.rect(gx, py0, Math.min(24, px1 - gx), py1 - py0, { fill: chk, back: true });
-        for (let gy = py0; gy < py1; gy += 48) builder.rect(px0, gy, px1 - px0, Math.min(24, py1 - gy), { fill: chk, back: true });
-    }
-    const goldInk = withAlpha(WOOD_CONTROL_INK.goldAccent, 0.72 * mountP);
-    const subInk = withAlpha(borderInk, 0.48 * mountP);
-    builder.rect(mx + 6, my + 6, mw - 12, mh - 12, { stroke: goldInk, lineWidth: 1.3, radius: 6, back: true });
-    builder.rect(mx + 11, my + 11, mw - 22, mh - 22, { stroke: subInk, lineWidth: 0.9, radius: 4, back: true });
-    const arm = 22, cOff = 12, dotFill = withAlpha(WOOD_CONTROL_INK.goldAccent, 0.85 * mountP);
-    for (let c = 0; c < 4; c++) {
-        const sx = c % 2 === 0 ? 1 : -1, sy = c < 2 ? 1 : -1;
-        const ox = c % 2 === 0 ? mx + cOff : mx + mw - cOff, oy = c < 2 ? my + cOff : my + mh - cOff;
-        builder.line(ox, oy, ox + sx * arm, oy, goldInk, 2.0, undefined, true);
-        builder.line(ox, oy, ox, oy + sy * arm, goldInk, 2.0, undefined, true);
-        builder.rect(ox + sx * 5 - 2.5, oy + sy * 5 - 2.5, 5, 5, { fill: dotFill, radius: 1.2, back: true });
-    }
-    const midX = mx + mw * 0.5, midY = my + mh * 0.5;
-    builder.rect(midX - 3, my + 9, 6, 6, { fill: dotFill, radius: 1.5, back: true });
-    builder.rect(midX - 3, my + mh - 15, 6, 6, { fill: dotFill, radius: 1.5, back: true });
-    builder.rect(mx + 9, midY - 3, 6, 6, { fill: dotFill, radius: 1.5, back: true });
-    builder.rect(mx + mw - 15, midY - 3, 6, 6, { fill: dotFill, radius: 1.5, back: true });
-}
-
-/** `[WXG-T-1488]` 3D 45°斜接雕花实木相框：纯 rect/line（`back: true`）落 Background 1:1 屏幕层，严保 Cocos/Canvas2D 一致。 */
-function drawMiteredOakFrame(
-    builder: RenderModelBuilder, skin: BeadsSkin, isWarm: boolean,
-    fx: number, fy: number, fw: number, fh: number, ins: number, mountP: number,
-): void {
-    const tTop = withAlpha(isWarm ? WOOD_CONTROL_INK.confirmTop : skin.uiTint.woodFrameTint, 0.98 * mountP);
-    const tLeft = withAlpha(isWarm ? WOOD_CONTROL_INK.confirmBg : skin.uiTint.btnCancelTint, 0.98 * mountP);
-    const tRight = withAlpha(isWarm ? WOOD_CONTROL_INK.confirmBot : skin.uiTint.woodWellTint, 0.98 * mountP);
-    const tBot = withAlpha(isWarm ? WOOD_CONTROL_INK.walnutRowAlt : WOOD_CONTROL_INK.walnutInset, 0.99 * mountP);
-    // 1. 深胡桃外廓 + 四向受光实木条
-    builder.rect(fx, fy, fw, fh, { fill: withAlpha(WOOD_CONTROL_INK.confirmStroke, 0.96 * mountP), radius: 5, back: true });
-    builder.rect(fx + 2, fy + 2, fw - 4, ins - 2, { fill: tBot, back: true });
-    builder.rect(fx + fw - ins, fy + 2, ins - 2, fh - 4, { fill: tRight, back: true });
-    builder.rect(fx + 2, fy + 2, ins - 2, fh - 4, { fill: tLeft, back: true });
-    builder.rect(fx + 2, fy + fh - ins, fw - 4, ins - 2, { fill: tTop, back: true });
-    // 2. 四角真实 45° 斜接拼缝三角带
-    for (let k = 2; k < ins; k += 2) {
-        builder.line(fx + k, fy + k, fx + ins, fy + k, tBot, 2.2, undefined, true);
-        builder.line(fx + fw - ins, fy + k, fx + fw - k, fy + k, tBot, 2.2, undefined, true);
-        builder.line(fx + fw - k, fy + fh - k, fx + fw - 2, fy + fh - k, tRight, 2.2, undefined, true);
-        builder.line(fx + 2, fy + fh - k, fx + k, fy + fh - k, tLeft, 2.2, undefined, true);
-    }
-    // 3. 立体雕花倒角光影（外凸高光脊 + 外侧暗槽 + 中脊刻槽 + 内棱反光）
-    builder.rect(fx + 4, fy + fh - ins * 0.36, fw - 8, ins * 0.22, { fill: withAlpha(WOOD_CONTROL_INK.confirmHighlight, 0.38 * mountP), back: true });
-    builder.rect(fx + ins * 0.14, fy + 4, ins * 0.22, fh - 8, { fill: withAlpha(WOOD_CONTROL_INK.confirmHighlight, 0.22 * mountP), back: true });
-    builder.rect(fx + fw - ins * 0.36, fy + 4, ins * 0.22, fh - 8, { fill: withAlpha(WOOD_CONTROL_INK.confirmShadow, 0.28 * mountP), back: true });
-    builder.rect(fx + 4, fy + ins * 0.14, fw - 8, ins * 0.22, { fill: withAlpha(WOOD_CONTROL_INK.confirmShadow, 0.36 * mountP), back: true });
-    builder.rect(fx + ins * 0.56, fy + ins * 0.56, fw - ins * 1.12, fh - ins * 1.12, { stroke: withAlpha(WOOD_CONTROL_INK.confirmShadow, 0.45 * mountP), lineWidth: 2.0, back: true });
-    builder.rect(fx + ins * 0.56 + 1.5, fy + ins * 0.56 - 1.5, fw - ins * 1.12, fh - ins * 1.12, { stroke: withAlpha(WOOD_CONTROL_INK.confirmHighlight, 0.26 * mountP), lineWidth: 1.2, back: true });
-    // 4. 顺纹木丝（距两端内缩 ins）
-    const gDark = withAlpha(WOOD_CONTROL_INK.confirmShadow, 0.16 * mountP);
-    const gLite = withAlpha(WOOD_CONTROL_INK.confirmHighlight, 0.14 * mountP);
-    for (let s = 0; s < 2; s++) {
-        const off = s === 0 ? ins * 0.30 : ins * 0.68, gInk = s === 0 ? gDark : gLite;
-        builder.line(fx + ins, fy + fh - off, fx + fw - ins, fy + fh - off, gInk, 1.3, undefined, true);
-        builder.line(fx + ins, fy + off, fx + fw - ins, fy + off, gInk, 1.3, undefined, true);
-        builder.line(fx + off, fy + ins, fx + off, fy + fh - ins, gInk, 1.3, undefined, true);
-        builder.line(fx + fw - off, fy + ins, fx + fw - off, fy + fh - ins, gInk, 1.3, undefined, true);
-    }
-    // 5. 四角 45° 斜接暗缝线
-    const seam = withAlpha(WOOD_CONTROL_INK.confirmStroke, 0.72 * mountP);
-    builder.line(fx + 1, fy + 1, fx + ins, fy + ins, seam, 1.4, undefined, true);
-    builder.line(fx + fw - 1, fy + 1, fx + fw - ins, fy + ins, seam, 1.4, undefined, true);
-    builder.line(fx + 1, fy + fh - 1, fx + ins, fy + fh - ins, seam, 1.4, undefined, true);
-    builder.line(fx + fw - 1, fy + fh - 1, fx + fw - ins, fy + fh - ins, seam, 1.4, undefined, true);
-    // 6. 内嵌 5px 鎏金画框内衬线
-    const fLip = ins - 5;
-    builder.rect(fx + fLip, fy + fLip, fw - fLip * 2, fh - fLip * 2, { fill: withAlpha(WOOD_CONTROL_INK.contentBorder, 0.96 * mountP), stroke: withAlpha(WOOD_CONTROL_INK.confirmShadow, 0.78 * mountP), lineWidth: 1.4, back: true });
-    const gx0 = fx + ins - 2.5, gx1 = fx + fw - ins + 2.5, gy0 = fy + ins - 2.5, gy1 = fy + fh - ins + 2.5;
-    const shadeGold = withAlpha(WOOD_CONTROL_INK.amberTabBot, 0.85 * mountP), litGold = withAlpha(WOOD_CONTROL_INK.goldAccent, 0.98 * mountP);
-    builder.line(gx0, gy1, gx1, gy1, shadeGold, 2.0, undefined, true);
-    builder.line(gx0, gy0, gx0, gy1, shadeGold, 2.0, undefined, true);
-    builder.line(gx0, gy0, gx1, gy0, litGold, 2.2, undefined, true);
-    builder.line(gx1, gy0, gx1, gy1, litGold, 2.2, undefined, true);
-}
-
-/** `[WXG-T-1488]` 四角做旧黄铜 L 形包角护片 + 高光钉帽（画于画芯之上，`back: true`）。 */
-function drawFrameBrassCorners(
-    builder: RenderModelBuilder, fx: number, fy: number, fw: number, fh: number, ins: number, mountP: number,
-): void {
-    const arm = Math.round(ins * 1.45), thick = Math.max(5.5, ins * 0.28);
-    const bFill = withAlpha(PLAY_PLAN_D_TOKENS.brassRivet, 0.96 * mountP);
-    const bStroke = withAlpha(WOOD_CONTROL_INK.confirmShadow, 0.85 * mountP);
-    const capFill = withAlpha(WOOD_CONTROL_INK.goldAccent, 0.92 * mountP);
-    for (let c = 0; c < 4; c++) {
-        const left = c % 2 === 0, bot = c < 2;
-        const ox = left ? fx : fx + fw, oy = bot ? fy : fy + fh;
-        const hx = left ? ox : ox - arm, hy = bot ? oy : oy - thick;
-        const vx = left ? ox : ox - thick, vy = bot ? oy : oy - arm;
-        builder.rect(hx, hy, arm, thick, { fill: bFill, stroke: bStroke, lineWidth: 1.1, back: true });
-        builder.rect(vx, vy, thick, arm, { fill: bFill, stroke: bStroke, lineWidth: 1.1, back: true });
-        builder.rect(left ? ox : ox - 4.5, bot ? oy : oy - 4.5, 4.5, 4.5, { fill: capFill, back: true });
-        const nx1 = left ? ox + arm - 5.5 : ox - arm + 5.5, ny1 = bot ? oy + thick * 0.5 : oy - thick * 0.5;
-        const nx2 = left ? ox + thick * 0.5 : ox - thick * 0.5, ny2 = bot ? oy + arm - 5.5 : oy - arm + 5.5;
-        builder.rect(nx1 - 1.8, ny1 - 1.8, 3.6, 3.6, { fill: bStroke, radius: 1.8, back: true });
-        builder.rect(nx2 - 1.8, ny2 - 1.8, 3.6, 3.6, { fill: bStroke, radius: 1.8, back: true });
     }
 }

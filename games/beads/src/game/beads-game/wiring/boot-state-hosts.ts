@@ -195,6 +195,9 @@ export interface BootStateWiringTarget {
   _watchingAd: boolean;
   actionsThisLevel: number;
   activeBeadStyle: string;
+  beadStyle: string;
+  skinId: string;
+  matVariant: import('../../../config/skins/mat-variants.js').TableMatVariant;
   clearDoubleAvailable: boolean;
   elapsedPlayingMs: number;
   revived: boolean;
@@ -212,6 +215,7 @@ export function buildStateMachineHost(t: BootStateWiringTarget): StateMachineBui
     get revived() { return t.revived; }, get elapsedPlayingMs() { return t.elapsedPlayingMs; },
     get tapsThisLevel() { return t.tapsThisLevel; }, get actionsThisLevel() { return t.actionsThisLevel; },
     get clearDoubleAvailable() { return t.clearDoubleAvailable; },
+    get beadStyle() { return t.beadStyle; }, get skinId() { return t.skinId; }, get matVariant() { return t.matVariant; },
     get _pauseIntent() { return t._progress._pauseIntent; }, set _pauseIntent(v) { t._progress._pauseIntent = v; }, get _lastReportedRankTotal() { return t._session._lastReportedRankTotal; }, set _lastReportedRankTotal(v) { t._session._lastReportedRankTotal = v; }, get _failConfirming() { return t._session._failConfirming; }, set _failConfirming(v) { t._session._failConfirming = v; }, get _finishReturnToClear() { return t._progress._finishReturnToClear; }, set _finishReturnToClear(v) { t._progress._finishReturnToClear = v; }, get _clearDoubled() { return t._progress._clearDoubled; }, set _clearDoubled(v) { t._progress._clearDoubled = v; }, get _failStreakCount() { return t._play._failStreakCount; }, set _failStreakCount(v) { t._play._failStreakCount = v; }, get _failStreakLevelKey() { return t._play._failStreakLevelKey; }, set _failStreakLevelKey(v) { t._play._failStreakLevelKey = v; }, get _boardSelected() { return t._play._boardSelected; }, set _boardSelected(v) { t._play._boardSelected = v; },
     get _clearPanelPending() { return t._session._clearPanelPending; }, set _clearPanelPending(v) { t._session._clearPanelPending = v; }, get _clearStarsAnnounced() { return t._session._clearStarsAnnounced; }, set _clearStarsAnnounced(v) { t._session._clearStarsAnnounced = v; }, get _clearElapsed() { return t._clearElapsed; }, set _clearElapsed(v) { t._clearElapsed = v; }, get _lastStars() { return t._lastStars; }, set _lastStars(v) { t._lastStars = v; }, get _clearCoins() { return t._session._clearCoins; }, set _clearCoins(v) { t._session._clearCoins = v; }, get _clearIsNewBest() { return t._session._clearIsNewBest; }, set _clearIsNewBest(v) { t._session._clearIsNewBest = v; }, get _clearScorePrevBest() { return t._session._clearScorePrevBest; }, set _clearScorePrevBest(v) { t._session._clearScorePrevBest = v; }, get _clearDifficultyMul() { return t._session._clearDifficultyMul; }, set _clearDifficultyMul(v) { t._session._clearDifficultyMul = v; },
     get _clearPanelAgeMs() { return t._session._clearPanelAgeMs; }, set _clearPanelAgeMs(v) { t._session._clearPanelAgeMs = v; }, get _lastSettleScore() { return t._lastSettleScore; }, set _lastSettleScore(v) { t._lastSettleScore = v; }, get _clearArtisanOrderTitle() { return t._session._clearArtisanOrderTitle; }, set _clearArtisanOrderTitle(v) { t._session._clearArtisanOrderTitle = v; }, get _clearArtisanOrderFirst() { return t._session._clearArtisanOrderFirst; }, set _clearArtisanOrderFirst(v) { t._session._clearArtisanOrderFirst = v; }, get _finishRowsAnnounced() { return t._progress._finishRowsAnnounced; }, set _finishRowsAnnounced(v) { t._progress._finishRowsAnnounced = v; },

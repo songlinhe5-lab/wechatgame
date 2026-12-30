@@ -22,6 +22,7 @@ import type { FirstClearRecord } from '../game/save-schema.js';
 import { beadColorOf, beadInksFor, withAlpha, type BeadsPalette } from './palette.js';
 import type { MetaLayout, MetaViewData, ShopCatViewData } from './meta-types.js';
 import { menuBitmapReady } from './bitmap-ready.js';
+import { drawGalleryMatBackdrop, drawHollowGalleryFrame, drawMuseumGlassSheen } from './gallery-artwork-frame.js';
 import { drawBeadFace } from './menu-signage.js';
 import { STAR_LABELS, isPressed } from './meta-widgets.js';
 import { formatDurationMmSs } from './gallery-view.js';
@@ -74,7 +75,6 @@ const SEAL_FALLBACK_OUTER = withAlpha(WOOD_CONTROL_INK.goldAccent, 0.92);
 const SEAL_FALLBACK_INNER = withAlpha(WOOD_CONTROL_INK.dangerText, 0.88);
 const BEAD_HOLE_FILL = WOOD_CONTROL_INK.walnutInset;
 const POSTER_SLICE = nineSliceFx(28, 28);
-const POSTER_FRAME_SLICE = nineSliceFx(32, 32);
 const POSTER_HALO_OUTER = withAlpha(WOOD_CONTROL_INK.goldAccent, 0.24);
 const POSTER_HALO_INNER = withAlpha(WOOD_CONTROL_INK.amberTabBorder, 0.56);
 const _ribbonLeftPts = new Float32Array(10);
@@ -185,23 +185,17 @@ export function buildPosterRenderModel(
     }
   }
 
-  // 左侧博物馆装裱画框 + 台面垫装裱画芯 + 闭缝烫熨豆画
+  // 左侧博物馆装裱画框（定格快照台面垫 + 手绘镂空 9-slice 橡木框 + 热熔豆画 + 玻璃斜反光）
   const af = g.artFrame;
-  const matSkin = skinById(model.skinId ?? DEFAULT_SKIN_ID);
-  if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.galleryFrameCard)) {
-    builder.blit(DIALOG_CONTENT_TEXTURES.galleryFrameCard, af.x, af.y, af.w, af.h);
-  } else {
-    drawWoodContentFrame(builder, af.x, af.y, af.w, af.h, false);
-    builder.rect(af.x + 10, af.y + 10, af.w - 20, af.h - 20, {
-      fill: matSkin && matSkin.pattern !== 'none' ? matSkin.tokens.panel : WOOD_CONTROL_INK.linenBg,
-      stroke: WOOD_CONTROL_INK.linenBorder,
-      lineWidth: 1.5,
-      radius: 10,
-    });
-  }
-  drawTableMatPosterMat(builder, matSkin, af.x + 14, af.y + 14, Math.max(1, af.w - 28), Math.max(1, af.h - 28), 0.45, 8, model.matVariant);
+  const artSkin = model.firstClear?.skinId ?? model.skinId ?? DEFAULT_SKIN_ID;
+  const artMat = model.firstClear?.matVariant ?? model.matVariant;
+  const artStyle = model.firstClear?.beadStyle ?? model.beadStyle;
+  drawGalleryMatBackdrop(builder, artSkin, artMat, af.x + 12, af.y + 12, Math.max(1, af.w - 24), Math.max(1, af.h - 24));
+  drawTableMatPosterMat(builder, skinById(artSkin), af.x + 14, af.y + 14, Math.max(1, af.w - 28), Math.max(1, af.h - 28), 0.45, 8, artMat);
+  drawHollowGalleryFrame(builder, af.x, af.y, af.w, af.h);
   drawBeadFace(builder, model.level, g.artFace.x, g.artFace.y, g.artFace.w, g.artFace.h, palette,
-    undefined, model.beadStyle, model.beadSize as BeadSizeKind, 'center', false, undefined, true);
+    undefined, artStyle, model.beadSize as BeadSizeKind, 'center', false, undefined, true);
+  drawMuseumGlassSheen(builder, af.x + 24, af.y + 24, Math.max(1, af.w - 48), Math.max(1, af.h - 48), 0.65, 6);
 
   // 左下角猫爪火漆章（DS_G04 仪式感徽记）
   const sealX = af.x + af.w - 46;
@@ -429,25 +423,18 @@ export function drawPosterPreviewPage(
     lineWidth: 2,
     radius: 12,
   });
-  const previewMatSkin = skinById(data.skinId ?? DEFAULT_SKIN_ID);
-  if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.galleryFrameCard)) {
-    builder.blit(DIALOG_CONTENT_TEXTURES.galleryFrameCard, fx, fy, frameSize, frameSize, { fx: POSTER_FRAME_SLICE });
-  } else {
-    drawWoodContentFrame(builder, fx, fy, frameSize, frameSize, false);
-    builder.rect(fx + 12, fy + 12, frameSize - 24, frameSize - 24, {
-      fill: previewMatSkin && previewMatSkin.pattern !== 'none' ? previewMatSkin.tokens.panel : WOOD_CONTROL_INK.linenBg,
-      stroke: WOOD_CONTROL_INK.linenBorder,
-      lineWidth: 1.5,
-      radius: 10,
-    });
-  }
-  drawTableMatPosterMat(builder, previewMatSkin, fx + 14, fy + 14, frameSize - 28, frameSize - 28, 0.52, 8, data.matVariant);
+  const pvSkin = data.galleryCardFirstClear?.skinId ?? data.skinId ?? DEFAULT_SKIN_ID;
+  const pvMat = data.galleryCardFirstClear?.matVariant ?? data.matVariant;
+  drawGalleryMatBackdrop(builder, pvSkin, pvMat, fx + 12, fy + 12, frameSize - 24, frameSize - 24);
+  drawTableMatPosterMat(builder, skinById(pvSkin), fx + 14, fy + 14, frameSize - 28, frameSize - 28, 0.52, 8, pvMat);
+  drawHollowGalleryFrame(builder, fx, fy, frameSize, frameSize);
   const level = data.galleryCardLevel;
   const beadSize = 212;
   if (level !== undefined) {
     drawBeadFace(builder, level, cx - beadSize / 2, fy + (frameSize - beadSize) / 2, beadSize, beadSize, palette,
-      undefined, data.galleryPreviewStyle ?? data.beadStyle, data.beadSize as BeadSizeKind, 'center', false, undefined, true);
+      undefined, data.galleryCardFirstClear?.beadStyle ?? data.galleryPreviewStyle ?? data.beadStyle, data.beadSize as BeadSizeKind, 'center', false, undefined, true);
   }
+  drawMuseumGlassSheen(builder, fx + 24, fy + 24, frameSize - 48, frameSize - 48, 0.72, 8, true);
   const sealW = 80;
   const sealH = 102;
   const sealX = fx + frameSize - 38;

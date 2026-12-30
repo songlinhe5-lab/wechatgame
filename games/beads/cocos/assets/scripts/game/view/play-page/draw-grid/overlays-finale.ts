@@ -21,6 +21,7 @@ import { impactRingEnvelope, type ImpactRingState } from '../../scene-vfx';
 import { starPointsInto } from '../../shape-utils';
 import { UI_FONT } from '../../ui-theme';
 import { computeIronMountFrame, ironBandOut, ironBandQuad, type IronMountFrameRect } from '../shared';
+import { drawMuseumGlassSheen } from '../../gallery-artwork-frame';
 import type { GridFrameCtx } from './base-helpers';
 
 const ironStarPts: number[] = new Array(16).fill(0);
@@ -223,37 +224,25 @@ export function drawGridOverlaysFinale(
             );
         }
     }
-    // `[WXG-T-1486 / WXG-T-1488]` 拍 3→4 与结算定格态：博物馆玻璃蒙版（影箱内凹暗边 + 三道对角光学反光 + 角标星闪，严裁在画芯内）
+    // `[WXG-T-1486 / WXG-T-1492]` 拍 3→4 与结算定格态：同源博物馆玻璃斜反光（柔和内凹影已烘培进镂空橡木框 PNG）
     const showGlass = (ironState.active && ironState.stage >= 3 && !snap.reduceMotion) || ctx.ironSettled;
     if (showGlass) {
         const frameStage = ctx.ironSettled ? 4 : ironState.stage;
         computeIronMountFrame(snap, boardScale, fitTrayTopY(), hudProgressBarBottomY(), _overlayMountFrame, frameStage);
-        const gx = _overlayMountFrame.x + _overlayMountFrame.inset;
-        const gy = _overlayMountFrame.y + _overlayMountFrame.inset;
-        const gw = _overlayMountFrame.w - _overlayMountFrame.inset * 2;
-        const gh = _overlayMountFrame.h - _overlayMountFrame.inset * 2;
+        const ins = _overlayMountFrame.inset;
         const glassA = ctx.ironSettled ? 1 : ironState.stage === 3 ? Math.max(0, Math.min(1, (ironState.peelProgress - 0.30) / 0.70)) : 1;
-        if (glassA > 0.01) {
-            builder.rect(gx, gy, gw, gh, { fill: withAlpha(VFX_WARM_WHITE, 0.045 * glassA), radius: 7 });
-            builder.rect(gx, gy + gh - 6, gw, 6, { fill: withAlpha(palette.shadowInk, 0.16 * glassA), radius: 0 });
-            builder.rect(gx, gy, 5, gh, { fill: withAlpha(palette.shadowInk, 0.13 * glassA), radius: 0 });
-            const drift = ctx.ironSettled ? 8 : ironState.stage === 4 ? (ironState.sparkleProgress - 0.35) * 44 : (ironState.peelProgress - 0.5) * 28;
-            const uMid = (gx + gw * 0.5) - (gy + gh * 0.5);
-            const minD = Math.min(gw, gh);
-            const bw1 = minD * 0.22, uc1 = uMid - gw * 0.28 + drift;
-            const n1 = ironBandQuad(gx, gy, gw, gh, uc1, bw1);
-            if (n1 > 2) builder.polygon(ironBandOut, { fill: withAlpha(VFX_WARM_WHITE, 0.16 * glassA) }, n1 * 2);
-            const bw2 = minD * 0.065, uc2 = uc1 + bw1 + minD * 0.055;
-            const n2 = ironBandQuad(gx, gy, gw, gh, uc2, bw2);
-            if (n2 > 2) builder.polygon(ironBandOut, { fill: withAlpha(VFX_WARM_WHITE, 0.28 * glassA) }, n2 * 2);
-            const bw3 = minD * 0.10, uc3 = uMid + gw * 0.32 + drift * 0.6;
-            const n3 = ironBandQuad(gx, gy, gw, gh, uc3, bw3);
-            if (n3 > 2) builder.polygon(ironBandOut, { fill: withAlpha(VFX_WARM_WHITE, 0.11 * glassA) }, n3 * 2);
-            builder.rect(gx + 1, gy + 1, gw - 2, gh - 2, { stroke: withAlpha(VFX_WARM_WHITE, 0.34 * glassA), lineWidth: 1.5, radius: 6 });
-            const starR = ctx.ironSettled ? 10 : 10 + 3 * Math.sin(ironState.sparkleProgress * Math.PI * 2);
-            starPointsInto(ironStarPts, gx + 22, gy + gh - 22, starR, 4, 15);
-            builder.polygon(ironStarPts, { fill: withAlpha(VFX_WARM_WHITE, 0.52 * glassA) }, 8);
-        }
+        const drift = ctx.ironSettled ? 8 : ironState.stage === 4 ? (ironState.sparkleProgress - 0.35) * 44 : (ironState.peelProgress - 0.5) * 28;
+        drawMuseumGlassSheen(
+            builder,
+            _overlayMountFrame.x + ins,
+            _overlayMountFrame.y + ins,
+            _overlayMountFrame.w - ins * 2,
+            _overlayMountFrame.h - ins * 2,
+            glassA,
+            drift,
+            true,
+            ctx.ironSettled ? 0 : ironState.sparkleProgress,
+        );
     }
     // `[WXG-T-1485 / WXG-T-1486 / WXG-T-1488]` 拍 4 与结算定格态：右下角金色猫爪火漆章 + 底木框居中「已收录」名牌
     const showSealAndTag = (ironState.active && ironState.stage === 4 && !snap.reduceMotion) || ctx.ironSettled;

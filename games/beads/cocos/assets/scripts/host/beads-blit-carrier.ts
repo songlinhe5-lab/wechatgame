@@ -238,6 +238,7 @@ const ARC_TEXTURE_IDS: ReadonlySet<string> = new Set(
 const NO_TRIM_TEXTURE_IDS: ReadonlySet<string> = new Set<string>([
     ...ARC_TEXTURE_IDS,
     MENU_TEXTURES.signboard,
+    DIALOG_CONTENT_TEXTURES.galleryFrameCard,
     ...TABLE_MAT_CORNER_TEXTURE_IDS,
 ]);
 

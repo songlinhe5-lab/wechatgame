@@ -52,7 +52,7 @@ export interface MetaActionCoordinatorHost {
     emitOverlay(open: boolean): void; beginMenuEnter(): void; beginLevelsExit(): void; cancelPageFx(): void;
     showShellToast(text: string, ttlMs: number, tone: ToastTone): void; forwardSettingsAction(action: MetaAction): void;
     openGallery(preserveArc?: boolean): void; stepGalleryArc(delta: number): void; openGalleryCard(slot: number): boolean;
-    closeGalleryCard(): void; closeGallery(): void; selectGalleryStyle(slot: number): void; shareGalleryPoster(): boolean; startGalleryZen(): boolean;
+    closeGalleryCard(): void; closeGallery(): void; selectGalleryStyle(slot: number): void; remakeGalleryCardArtwork(): boolean; shareGalleryPoster(): boolean; startGalleryZen(): boolean;
     refreshDaily(force: boolean): void; refreshDailyPrep(): void; refreshStamps(): void; evaluateAndUnlockStamps(): void;
     requestPrepSwap(slot: number): void; startDaily(): boolean; clearDetailLevel(): void; clearSkinConfirm(): void;
     requestResetGame(): void;
@@ -147,9 +147,8 @@ export class MetaActionCoordinator {
             case 'dismiss-gallery':
                 this._host.closeGallery();
                 return true;
-            case 'gallery-select-style':
-                this._host.selectGalleryStyle(btn.slot ?? -1);
-                return true;
+            case 'gallery-select-style': this._host.selectGalleryStyle(btn.slot ?? -1); return true;
+            case 'gallery-remake-artwork': return this._host.remakeGalleryCardArtwork();
             // [WXG-T-1187 / WXG-T-1445] 纪念卡「分享海报」：先全屏预览海报，再由玩家点击「确认分享」或「返回」。
             case 'gallery-share-poster':
                 this._phase.openModal('poster-preview');

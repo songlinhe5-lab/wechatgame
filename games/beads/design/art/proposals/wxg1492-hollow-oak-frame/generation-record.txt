@@ -1,0 +1,13 @@
+WXG-T-1492 · Hollow 9-slice Museum Oak Frame (ui_gallery_frame_card)
+==================================================================
+Date: 2026-12-30
+Raw image: games/beads/design/art/proposals/wxg1492-hollow-oak-frame/hollow_oak_frame_raw.jpg
+Model/Channel: Antigravity image-generator (Nano Banana)
+Source output: /Users/stephenhe/.gemini/antigravity/brain/92759be7-a8a9-4581-8abb-a1d4a120c3b6/hollow_oak_frame_raw_1798612607239.jpg
+Post-process script: games/beads/design/ai-workflows/build-hollow-gallery-frame.py
+Output spec: 192x192 RGBA PNG, 4px outer shadow apron, 23px oak molding, 138x138 hollow transparent center (alpha == 0 = 100.00%), 9px recessed shadowbox inner shadow, 9-slice border = 32px
+Delivered paths:
+  - games/beads/cocos/assets/textures/detail/ui_gallery_frame_card.png (22773 bytes)
+  - games/beads/design/art/final/assets/detail/ui_gallery_frame_card@2x.png (22773 bytes)
+Prompt summary:
+  Strictly orthographic front-facing 2D square honey-oak & light walnut museum picture frame with 45-degree mitered corners, restrained matte champagne-gold inner fillet trim, straight 9-slice-friendly middle rails, zero brass brackets/hanging loops/nails/carvings/text, solid #FF00FF chroma-key background outside and inside.

@@ -17,6 +17,7 @@ import { artisanOrderForLevel, evaluateArtisanOrder, type ArtisanOrderKind, type
 import { PHASE_TRANSITIONS, type BeadsPhase, type GameMode } from '../state';
 import type { BeadsEvents } from '../beads-game-types';
 import type { ClearCoinGrant } from '../meta-state';
+import type { TableMatVariant } from '../../config/skins/mat-variants';
 import type { FirstClearRecord } from '../save-schema';
 import type { BeadGrid } from '../../entities/grid';
 import type { Tray } from '../../entities/tray';
@@ -46,7 +47,7 @@ export interface StateMachineBuilderHost {
   readonly _onClearCoins?: (stars: number, isBoss: boolean, prevStars: number) => ClearCoinGrant | undefined;
   readonly _onArtisanOrderComplete?: (levelId: string, kind: ArtisanOrderKind) => boolean;
   readonly revived: boolean; readonly elapsedPlayingMs: number; readonly tapsThisLevel: number;
-  readonly actionsThisLevel: number; readonly clearDoubleAvailable: boolean;
+  readonly actionsThisLevel: number; readonly clearDoubleAvailable: boolean; readonly beadStyle: string; readonly skinId: string; readonly matVariant: TableMatVariant;
   _pauseIntent: 'manual' | 'system' | null; _lastReportedRankTotal: number; _failConfirming: boolean;
   _finishReturnToClear: boolean; _clearDoubled: boolean; _failStreakCount: number; _failStreakLevelKey: string;
   _boardSelected: BoardAnchor | null; _clearPanelPending: boolean; _clearStarsAnnounced: number;
@@ -283,6 +284,9 @@ export function buildBeadsStateMachine(game: StateMachineBuilderHost): StateMach
             elapsedMs: Math.max(0, Math.round(game.elapsedPlayingMs)),
             stars,
             clearedAtMs: Math.max(0, Math.floor(game._clock())),
+            beadStyle: game.beadStyle,
+            skinId: game.skinId,
+            matVariant: game.matVariant,
           };
         }
         if (settleKey !== '') {

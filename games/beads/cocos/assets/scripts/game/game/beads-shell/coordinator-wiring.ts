@@ -274,6 +274,7 @@ export function buildMetaActionsHost(w: CoordinatorWiringTarget): MetaActionCoor
         closeGalleryCard: () => { w._galleryDaily.closeGalleryCard(); },
         closeGallery: () => { w._galleryDaily.closeGallery(); },
         selectGalleryStyle: (slot) => { w._galleryDaily.selectGalleryStyle(slot); },
+        remakeGalleryCardArtwork: () => w._galleryDaily.remakeGalleryCardArtwork(),
         shareGalleryPoster: () => w._galleryDaily.shareGalleryPoster(),
         startGalleryZen: () => w._galleryDaily.startGalleryZen(),
         refreshDaily: (force) => { w._galleryDaily.refreshDaily(force); },
