@@ -9,10 +9,10 @@
   ],
   "subMetas": {},
   "userData": {
-    "totalParticles": 32,
+    "totalParticles": 18,
     "life": 0.9,
     "lifeVar": 0.15,
-    "emissionRate": 55,
+    "emissionRate": 30,
     "duration": 0.65,
     "srcBlendFactor": 1,
     "dstBlendFactor": 771,
@@ -21,8 +21,12 @@
         "0": 255,
         "1": 204,
         "2": 224,
-        "3": 133
-      }
+        "3": 97
+      },
+      "r": 229.5,
+      "g": 211.64999999999998,
+      "b": 188.7,
+      "a": 76.5
     },
     "startColorVar": {
       "_data": {
@@ -30,7 +34,11 @@
         "1": 0,
         "2": 0,
         "3": 0
-      }
+      },
+      "r": 0,
+      "g": 0,
+      "b": 0,
+      "a": 0
     },
     "endColor": {
       "_data": {
@@ -38,7 +46,11 @@
         "1": 245,
         "2": 250,
         "3": 0
-      }
+      },
+      "r": 255,
+      "g": 249.9,
+      "b": 234.60000000000002,
+      "a": 0
     },
     "endColorVar": {
       "_data": {
@@ -46,7 +58,11 @@
         "1": 0,
         "2": 0,
         "3": 0
-      }
+      },
+      "r": 0,
+      "g": 0,
+      "b": 0,
+      "a": 0
     },
     "startSize": 56,
     "startSizeVar": 4,

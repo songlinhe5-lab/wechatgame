@@ -47,6 +47,7 @@ import {
 import {
   MIN_VISIBLE_CELLS,
   clampCamera,
+  computeFitOffsetY,
   computeFitZoom,
 } from '../src/systems/board-camera.js';
 
@@ -450,7 +451,7 @@ describe('[WXG-T-1159] Q2 补间中途全景记忆', () => {
     for (let i = 0; i < tweenFrames(PANORAMA_MS); i++) gframe(h, []);
     expect(c.zoom, '全景到位 fit').toBeCloseTo(fit, 6);
     expect(c.offsetX, '全景到位 offsetX=0').toBeCloseTo(0, 6);
-    expect(c.offsetY, '全景到位 offsetY=0').toBeCloseTo(0, 6);
+    expect(c.offsetY, '全景到位 offsetY').toBeCloseTo(computeFitOffsetY(BR, fit, h.game.grid), 6);
     // THEN-4：返回 ⇒ 精确落到 expectedTo。
     capsuleTap(h);
     for (let i = 0; i < tweenFrames(PANORAMA_MS); i++) gframe(h, []);

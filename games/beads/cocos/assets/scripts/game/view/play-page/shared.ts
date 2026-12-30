@@ -214,13 +214,14 @@ export function drawWoodFrame9s(
     rivetSize: number,
     rivetInset: number,
     shadowAlpha: number,
+    frameFill: string = WOOD_CONTROL_INK.confirmBg,
 ): void {
     builder.rect(x, y - 3, w, h, {
         fill: withAlpha(WOOD_CONTROL_INK.btnDropShadow, shadowAlpha),
         radius,
     });
     builder.rect(x, y, w, h, {
-        fill: WOOD_CONTROL_INK.confirmBg,
+        fill: frameFill,
         stroke: WOOD_CONTROL_INK.confirmStroke,
         lineWidth: strokeWidth,
         radius,

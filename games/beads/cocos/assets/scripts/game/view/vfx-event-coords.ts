@@ -88,6 +88,14 @@ export function resolveGameplayVfxDesignCoords(
   }
 
   if (ev.kind === 'color-wave') {
+    const waveColorIdx = ev.colorIdx > 0 ? ev.colorIdx : ev.tier;
+    if (waveColorIdx > 0 && (!ev.colorHex || ev.colorHex.toUpperCase() === BEAD_HIGHLIGHT_HEX)) {
+      const level = LEVELS_DATA.levels[snap.levelIndex];
+      const inks = level ? beadInksFor(level) : DEMO_BEAD_INKS;
+      if (waveColorIdx <= inks.hexes.length) {
+        ev.colorHex = beadColorOf(inks, waveColorIdx);
+      }
+    }
     if (ev.anchorCol >= 0 && ev.anchorRow >= 0) {
       ev.x = cellCenterX(snap, ev.anchorCol);
       ev.y = cellCenterYDown(snap, ev.anchorRow, designH);

@@ -28,7 +28,7 @@
 import { CAMERA_ZOOM_MAX, CAMERA_ZOOM_MIN, gridLayoutFor, hitGridCell, IDENTITY_CAMERA, type BoardCamera } from '../config/tuning/board-camera';
 import { BEAD_GAP, BEAD_PITCH } from '../config/tuning/board-grid';
 import { TRAY_PANEL_WIDTH, trayTopY } from '../config/tuning/board-tray';
-import { DESIGN_H, DESIGN_W, hudProgressBarBottomY, liveDesignHeight, liveTrayTopVal, liveVisibleXMaxVal, liveVisibleXMinVal, PUZZLE_BAND, setLiveTrayTop } from '../config/tuning/layout';
+import { DESIGN_W, hudProgressBarBottomY, liveDesignHeight, liveTrayTopVal, liveVisibleXMaxVal, liveVisibleXMinVal, PUZZLE_BAND, setLiveTrayTop } from '../config/tuning/layout';
 
 
 /**
@@ -136,19 +136,13 @@ export function fitTrayTopY(): number {
 }
 
 function fitCorridorMidY(): number {
-  if (liveDesignHeight() > DESIGN_H) {
-    return Math.round((fitTrayTopY() + hudProgressBarBottomY()) / 2);
-  }
-  return BAND_MID_Y;
+  return Math.round((fitTrayTopY() + hudProgressBarBottomY()) / 2);
 }
 
 function fitCorridorAvailH(): number {
   const clearBottom = fitTrayTopY();
   const clearTop = hudProgressBarBottomY();
-  if (liveDesignHeight() > DESIGN_H) {
-    return Math.max(320, clearTop - clearBottom);
-  }
-  return Math.max(320, 2 * Math.min(BAND_MID_Y - clearBottom, clearTop - BAND_MID_Y));
+  return Math.max(320, clearTop - clearBottom);
 }
 
 export function computeFitZoom(

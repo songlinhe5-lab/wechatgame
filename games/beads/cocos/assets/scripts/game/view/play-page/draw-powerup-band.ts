@@ -5,7 +5,7 @@
  * 热路径零分配（scratch 全模块级）、零裸 hex；命令流与 Base 逐字节等价。
  */
 import type { RenderModelBuilder } from '../../../framework/index';
-import { ALL_POWERUP_TILE_TEXTURES, ALL_POWERUP_TYPES, CONFETTI_GOLDEN_ANGLE, HOURGLASS_MAX_USES_PER_LEVEL, POWERUP_BADGE_GLYPH_EDGE, POWERUP_BADGE_INSET, POWERUP_BADGE_RADIUS, POWERUP_BADGE_SIZE, POWERUP_BRUSH_MOTE_COUNT, POWERUP_BRUSH_STRANDS, POWERUP_CARD_RADIUS, POWERUP_IRON_STEAM_COUNT, POWERUP_IRON_STEAM_RISE_PX, POWERUP_SIEVE_SPARKLE_COUNT, POWERUP_TYPES, SWEEP_ALPHAS, TRAY_COLS, MENU_TEXTURES, powerupCardRects, powerupLabelY, trayPreviewFits } from '../../config/tuning';
+import { ALL_POWERUP_TILE_TEXTURES, ALL_POWERUP_TYPES, CONFETTI_GOLDEN_ANGLE, HOURGLASS_MAX_USES_PER_LEVEL, POWERUP_BADGE_GLYPH_EDGE, POWERUP_BADGE_INSET, POWERUP_BADGE_RADIUS, POWERUP_BADGE_SIZE, POWERUP_BRUSH_MOTE_COUNT, POWERUP_BRUSH_STRANDS, POWERUP_CARD_RADIUS, POWERUP_IRON_STEAM_COUNT, POWERUP_IRON_STEAM_RISE_PX, POWERUP_SIEVE_SPARKLE_COUNT, POWERUP_TYPES, SWEEP_ALPHAS, TRAY_COLS, powerupCardRects, powerupLabelY, trayPreviewFits } from '../../config/tuning';
 import type { BeadsSnapshot } from '../../game/state';
 import { DIALOG_CONTENT_TEXTURES } from '../../config/tuning/dialog';
 import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../config/wood-palette';
@@ -18,7 +18,7 @@ import { SWEEP_LAYER_COUNT, brushStreamlinePointInto, ironPowerupEnvelopeInto, s
 import { arcPoints, starPoints, starPointsInto } from '../shape-utils';
 import { UI_FONT, bodyFont } from '../ui-theme';
 import { uiTintFxForSkin } from '../ui-tint-fx';
-import { boardCenterX, boardCenterY, clipXmY, drawWoodFrame9s, flightTrayLayoutFor, PLAN_D_BRASS_RIVET, ringFitSize } from './shared';
+import { boardCenterX, boardCenterY, clipXmY, drawWoodFrame9s, flightTrayLayoutFor, ringFitSize } from './shared';
 import { drawIronBurstAccent, drawSieveBurstAccent, drawSwapArcs } from './powerup/vfx-burst';
 import { drawPowerupCardCrisisGlow } from './powerup/aim-overlay';
 const POWERUP_FX_RING_LINEWIDTH = 3; // [WXG-T-1424 · 裁定 B] 道具演出柔金环线宽（环尺寸经 ringFitSize 钳位）
@@ -39,8 +39,8 @@ const sweepQuadScratch: number[] = new Array(8).fill(0);
 const sweepPaint: { fill: string } = { fill: '' };
 
 // #endregion
-// 方案 D 9-slice 端帽由 `uiTintFxForSkin` 预建。
-const POWERUP_ICON_BLIT_SIZE = 68;
+// 方案 D 道具卡图标尺寸（内衬净高 96px，84px 居中饱满且四周留白均匀）。
+const POWERUP_ICON_BLIT_SIZE = 84;
 // #region powerup-sweep-band 道具扫光与道具带
 // ───────────────────────────── G3 道具生效扫光（assets-spec §1.6.3 · WXG-T-146）
 
@@ -240,54 +240,43 @@ export function drawPowerupBand(
         const hourglassUsedOut = type === 'hourglass' && snap.hourglassUsedThisLevel >= HOURGLASS_MAX_USES_PER_LEVEL;
         const iconDim = hourglassUsedOut ? 0.45 : 1;
 
-        // 方案 D 道具卡：L2 灰阶木框乘 woodFrameTint + 独立亚麻内衬 woodLinenTint + 四角 L1 黄铜铆钉。
+        // 方案 D 道具卡：木框 + 贴近壁纸的浅色内衬 + 四角黄铜铆钉全走 Graphics，
+        // 避免主场景 BlitLayerUI(powerupCard9s) 盖死 Graphics 内衬；图标在 BlitLayerUI 上自然叠在内衬正上方。
         drawPowerupCardCrisisGlow(builder, snap, type, x, bottom, w, h);
-        if (menuBitmapReady(MENU_TEXTURES.powerupCard9s)) {
-            builder.blit(MENU_TEXTURES.powerupCard9s, x, bottom, w, h, {
-                fx: uiFx.powerupCard,
-            });
-            builder.rect(x + 10, bottom + 10, w - 20, h - 20, {
-                fill: uiFx.tokens.woodLinenTint,
-                radius: 14,
-            });
-            const rv = 7;
-            const rvStroke = WOOD_CONTROL_INK.confirmStroke;
-            builder.circle(x + rv, bottom + h - rv, 2.6, { fill: PLAN_D_BRASS_RIVET, stroke: rvStroke, lineWidth: 1 });
-            builder.circle(x + w - rv, bottom + h - rv, 2.6, { fill: PLAN_D_BRASS_RIVET, stroke: rvStroke, lineWidth: 1 });
-            builder.circle(x + rv, bottom + rv, 2.6, { fill: PLAN_D_BRASS_RIVET, stroke: rvStroke, lineWidth: 1 });
-            builder.circle(x + w - rv, bottom + rv, 2.6, { fill: PLAN_D_BRASS_RIVET, stroke: rvStroke, lineWidth: 1 });
-        } else {
-            drawWoodFrame9s(builder, x, bottom, w, h, POWERUP_CARD_RADIUS, 2.5, 10, 8, 0.30);
-            builder.rect(x + 10, bottom + 10, w - 20, h - 20, {
-                fill: uiFx.tokens.woodLinenTint,
-                stroke: withAlpha(WOOD_CONTROL_INK.linenBorder, 0.9),
-                lineWidth: 1.5,
-                radius: 14,
-            });
-        }
+        drawWoodFrame9s(
+            builder, x, bottom, w, h,
+            POWERUP_CARD_RADIUS, 2.5, 6, 4, 0.30,
+            uiFx.tokens.woodFrameTint,
+        );
+        builder.rect(x + 10, bottom + 10, w - 20, h - 20, {
+            fill: palette.background,
+            stroke: withAlpha(WOOD_CONTROL_INK.linenBorder, 0.9),
+            lineWidth: 1.5,
+            radius: 14,
+        });
 
-        // 用尽时不置灰、也不在卡底叠「已用完」胶囊；4 槽模式按卡宽缩放图标，3 槽原值不变保金样。
+        // 用尽时不置灰、也不在卡底叠「已用完」胶囊；图标按内衬净高饱满缩放并严格居中。
         const iconTex = ALL_POWERUP_TILE_TEXTURES[type];
         const iconSize = fourSlots
-            ? Math.min(POWERUP_ICON_BLIT_SIZE, Math.round(w * 0.56))
+            ? Math.min(POWERUP_ICON_BLIT_SIZE, Math.round(Math.min(w, h) * 0.72))
             : POWERUP_ICON_BLIT_SIZE;
         if (menuBitmapReady(iconTex)) {
             builder.blit(
                 iconTex,
                 x + w / 2 - iconSize / 2,
-                bottom + h / 2 + 6 - iconSize / 2,
+                bottom + h / 2 - iconSize / 2,
                 iconSize,
                 iconSize,
                 iconDim < 1 ? { alpha: iconDim } : undefined,
             );
         } else {
-            drawPowerupGlyph(builder, i, x + w / 2, bottom + h / 2 + 6, iconDim);
+            drawPowerupGlyph(builder, i, x + w / 2, bottom + h / 2, iconDim);
         }
 
-        // 右上角角标：有库存时深棕金边数字角标；0 库存时老三件沿用广告/红 0，沙漏不显广告角标（仅红 0）。
-        const badgeSize = POWERUP_BADGE_SIZE + 2;
-        const badgeX = x + w - POWERUP_BADGE_INSET - badgeSize - 4;
-        const badgeY = bottom + h - POWERUP_BADGE_INSET - badgeSize - 4;
+        // 右上角角标：贴近右上角边沿避免遮挡放大后的图标；有库存时深棕金边数字角标，0 库存沿用广告/红 0。
+        const badgeSize = POWERUP_BADGE_SIZE;
+        const badgeX = x + w - POWERUP_BADGE_INSET - badgeSize;
+        const badgeY = bottom + h - POWERUP_BADGE_INSET - badgeSize;
         if (hasStock) {
             builder.beginContainer('powerupBadge');
             builder.rect(badgeX, badgeY, badgeSize, badgeSize, {

@@ -126,7 +126,7 @@ describe('computeFitZoom / fitCamera（issue 3 初始适配）', () => {
     fitCamera(c, BC, BR);
     expect(c.zoom).toBeCloseTo(computeFitZoom(BC, BR), 9);
     expect(c.offsetX).toBe(0);
-    expect(c.offsetY).toBe(0);
+    expect(c.offsetY).toBe(computeFitOffsetY(BR, c.zoom));
   });
   it('`[WXG-T-1056]` fit 基准 = **内容列跨度**（墨界钉托盘）：30 列盘四周各 3 空列 ⇒ 墨 24 列口径放大', () => {
     // 用户 2026-11-25 真机裁「初始盘面偏小，缩放比例不对」（L9 曼陀罗名义 30×30、墨 24×24）：
@@ -137,7 +137,7 @@ describe('computeFitZoom / fitCamera（issue 3 初始适配）', () => {
       Math.min(
         TRAY_PANEL_WIDTH / (24 * BEAD_PITCH - BEAD_GAP),
         (750 + BEAD_GAP) / ((24 + 2) * BEAD_PITCH + 2 * BOARD_FIT_OUTLINE_PAD),
-        (724 + BEAD_GAP) / ((30 + 2) * BEAD_PITCH + 2 * BOARD_FIT_OUTLINE_PAD),
+        (800 + BEAD_GAP) / ((30 + 2) * BEAD_PITCH + 2 * BOARD_FIT_OUTLINE_PAD),
       ),
       12,
     );
@@ -1345,7 +1345,7 @@ describe('[WXG-T-1148 S3] 全景/返回记忆胶囊', () => {
     advance(h, 220);
     expect(c.zoom).toBeCloseTo(fit, 6);
     expect(c.offsetX).toBeCloseTo(0, 6);
-    expect(c.offsetY).toBeCloseTo(0, 6);
+    expect(c.offsetY).toBeCloseTo(computeFitOffsetY(rows, fit, h.game.grid), 6);
   });
 
   it('返回记忆 4 秒过期；远区点击立即取消', () => {

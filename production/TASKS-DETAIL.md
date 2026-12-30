@@ -18844,3 +18844,15 @@ tick 18.1  引 3.5  空 16.4 ms
 - **根因**：`UiScopeTree` 旧实现中 `raise` 将 `frame.order` 推进至 `_frameMaxOrder + 1`（可超过 `_frames.size`），而新建弹窗容器仍按 `_frames.size` 初始化 `order`（但在 Cocos 中经 `addChild` 物理落在 `UiContainers.children` 末位，盖住先前已 `raise` 的 `toast`）；随后 `toast` 重入时因 `toast.order <= _frameMaxOrder` 误判为 `false` 而跳过 `raise`，导致 Toast 被弹窗遮盖。此外先 `enter` 未落笔、后于其他容器首绘的容器会沿用旧 `sibling` 插在后面。
 - **修复**：`packages/framework/src/adapters/cocos/ui-scope-tree.ts` 新增单调计数器 `_nextOrder = 0`；`_ownScope` 首建非 `topMost` 容器时若 `_nextOrder > frame.sibling` 则传 `UI_SCOPE_TOP_MOST_SIBLING` 并赋 `frame.order = _nextOrder++`；`enterContainer` 仅在 `frame.own` 存在且 `frame.order <= _frameMaxOrder` 时 `raise` 并赋 `frame.order = _nextOrder++`，严格维护 `frame.order ↔ 物理兄弟序` 双射。
 - **验证**：`framework:sync` 同步至 `games/beads` 与 `games/breakout` 镜像（`framework:sync:check` OK）、`check:es5spread` OK、`typecheck` 三包 0 报错；`packages/framework` `cocos-ui-scope-tree.test.ts`（新增 3 条物理兄弟列表回归）+ `cocos-ui-scope.test.ts` **30/30**，`games/beads` `toast-view` + `ui-root` + `vfx-theme-phase1-effects` **14/14** 全绿。
+
+## WXG-T-1488
+
+- **标题**：beads·道具卡内衬直绘、彩波取色、镜头走廊与locate门槛修正及双端VFX录屏对比链路
+- **负责**：本会话
+- **状态**：✅ 完成（2026-12-30）
+- **核心改动**：
+  1. **道具卡弃位图腿改 Graphics 内衬直绘**：`draw-powerup-band.ts` 移除 `powerupCard9s` 位图（避免 BlitLayerUI 盖死内衬细节），改纯 Graphics 内衬直绘；`POWERUP_ICON_BLIT_SIZE` 68→84；`shared.ts` 的 `drawWoodFrame9s` 增加可选参 `frameFill: string = WOOD_CONTROL_INK.confirmBg` 供直绘腿定制底色。
+  2. **color-wave 关卡墨色取色**：`vfx-event-coords.ts` 在事件无显式色时按 `colorIdx > 0 ? colorIdx : tier` 从 `beadInksFor(level)` 取色，彩波与关卡豆色同源。
+  3. **镜头走廊去 DESIGN_H 分支 + locate 门槛修正**：`board-camera.ts` 的 `fitCorridorMidY/fitCorridorAvailH` 恒走 `Math.round((fitTrayTopY() + hudProgressBarBottomY()) / 2)` / `Math.max(320, clearTop - clearBottom)`，去掉 `DESIGN_H` 分支与 import；`board-interaction-coordinator.ts` 的 `locateSelectedTrayTarget()` 增加 `!(sprint.streak > 0 && sprint.windowRemaining > 0)` 早退，combo 窗口期内不抢占镜头。
+  4. **双端 VFX 录屏对比链路**：新增 `tools/scripts/record-vfx-compare.mjs`（零依赖，同时驱动 Cocos 预览与浏览器 harness 录制同一关卡序列）与 `dev/harness/preview/vfx-compare/` 产物（双端 mp4、并排对比 mp4、关键帧 jpg/png、compare-report.json）。
+- **验证**：beads 双镜像同步、`typecheck` 0 错；`games/beads/package.json` version 1.0.376→1.0.403。定向 6 套 Vitest 工作树 16 红，经干净 HEAD worktree 对照（17 红）确认为存量他轨收敛中（board-camera/camera-glide/flow-hint 相机可见格数夹取类断言），非本批引入；本批净修复 colorwave 1 条。

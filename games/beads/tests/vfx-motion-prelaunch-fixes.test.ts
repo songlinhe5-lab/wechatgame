@@ -138,6 +138,50 @@ describe('[WXG-T-1416] E2 tint 臂 scaleX/scaleY 透传', () => {
         expect(popped.h / rest.h).toBeCloseTo(env.scale, 6);
     });
 
+    it('drawTray：盘→托飞行中（flightProgress < 1）槽底与垫底保持满槽尺寸不提前缩小，落槽后再缩至珠面尺寸', () => {
+        stubTintRuntime();
+        const h = mkHarness('t1416-tray-flight-socket-size');
+        const slot = h.game.giveTrayBead(1);
+        expect(slot).toBeGreaterThanOrEqual(0);
+        const base = h.game.snapshot;
+
+        const withFlight = (progress: number): BeadsSnapshot => {
+            const flightKinds = base.flightKinds.slice();
+            const flightSlots = base.flightSlots.slice();
+            const flightProgress = base.flightProgress.slice();
+            const flightPopProgress = base.flightPopProgress.slice();
+            flightKinds[0] = FLIGHT_KIND_BOARD_TO_TRAY;
+            flightSlots[0] = slot;
+            flightProgress[0] = progress;
+            flightPopProgress[0] = 0;
+            return { ...base, flightCount: 1, flightKinds, flightSlots, flightProgress, flightPopProgress };
+        };
+
+        const socketSizesOf = (snap: BeadsSnapshot) => {
+            const model = buildModel((b) => drawTray(b, snap, DEFAULT_PALETTE, DEMO_BEAD_INKS));
+            const cellBlits = model.commands.filter(
+                (c) => c.kind === 'blit' && c.textureId.startsWith('tex:cell:'),
+            ) as Array<{ w: number; h: number }>;
+            const baseRects = model.commands.filter(
+                (c): c is RectCommand => c.kind === 'rect' && c.fill === DEFAULT_PALETTE.traySlot,
+            );
+            return {
+                slotCellW: cellBlits[slot]!.w,
+                freeCellW: cellBlits[slot + 1]!.w,
+                slotBaseW: baseRects[slot]!.w,
+                freeBaseW: baseRects[slot + 1]!.w,
+            };
+        };
+
+        const flying = socketSizesOf(withFlight(0.5));
+        expect(flying.slotCellW).toBeCloseTo(flying.freeCellW, 6);
+        expect(flying.slotBaseW).toBeCloseTo(flying.freeBaseW, 6);
+
+        const landed = socketSizesOf(withFlight(1));
+        expect(landed.slotCellW).toBeLessThan(landed.freeCellW);
+        expect(landed.slotBaseW).toBeLessThan(landed.freeBaseW);
+    });
+
     it('drawGrid：单色 jump 波浪 isWave 同步写入 scaleX/scaleY（tint 臂 blit 宽高同步放大）', () => {
         stubTintRuntime();
         const h = mkHarness('t1416-grid-wave');

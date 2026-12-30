@@ -64,7 +64,7 @@ describe('WXG-T-1474 S1 · color-wave 真实色块重心与去孤立大环', () 
     const boardCx = snap.gridLeft + (snap.gridPitch * (cols - 1) + snap.gridCell) * 0.5;
     const boardCyDown = (dh - snap.gridTop) + boardH * 0.5;
 
-    // 仅下半部（row 2, 3）为 colorIdx = 2，重心 yDown 应显著大于 boardCyDown
+    // 仅下半部（row 2, 3）为 colorIdx = 2，重心 yDown 应显著大于 boardCyDown，且回填真实珠色 colorHex
     const evCentroid = createVfxEmitEvent();
     evCentroid.kind = 'color-wave';
     evCentroid.tier = 2;
@@ -73,6 +73,8 @@ describe('WXG-T-1474 S1 · color-wave 真实色块重心与去孤立大环', () 
     resolveGameplayVfxDesignCoords(evCentroid, snap, dh);
     expect(evCentroid.y).toBeGreaterThan(boardCyDown + 40);
     expect(evCentroid.x).toBeCloseTo(boardCx, 2);
+    expect(evCentroid.colorHex).not.toBe('#FFF3D9');
+    expect(evCentroid.colorHex).toMatch(/^#[0-9A-Fa-f]{6}$/);
 
     // 无匹配颜色回落盘面中心
     const evFallback = createVfxEmitEvent();

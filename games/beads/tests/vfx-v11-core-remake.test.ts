@@ -185,7 +185,10 @@ describe('WXG-T-1467 S5 · Runner 预算、契约与硬门禁', () => {
     expect(runner).toContain('batch.dustCount');
     expect(runner).toContain('s.durationMs + 240');
     expect(runner).toContain('195 + Math.round(randFn() * 45)');
-    expect(runner).toContain("1, 1, 190, Math.min(4, count)");
+    // 正常落子仅保留光效微闪与微粒，不发射冲击环
+    const impactBlock = runner.slice(runner.indexOf("if (ev.kind === 'impact')"), runner.indexOf("if (ev.kind === 'combo')"));
+    expect(impactBlock).not.toContain("'ring'");
+    expect(impactBlock).not.toContain("'ringFrost'");
     expect(runner).toContain('ev.stage === 2');
     expect(runner).toContain('0.18 + randFn() * 0.04');
     expect(runner).not.toContain('Math.random');

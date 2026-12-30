@@ -1,11 +1,9 @@
 {
   "ver": "1.7.1",
   "importer": "effect",
-  "imported": true,
+  "imported": false,
   "uuid": "5b3c71a6-6174-4195-8401-fa89b2927a91",
-  "files": [
-    ".json"
-  ],
+  "files": [],
   "subMetas": {},
   "userData": {}
 }

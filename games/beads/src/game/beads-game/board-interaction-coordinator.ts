@@ -138,7 +138,7 @@ export class BoardInteractionCoordinator {
    * 才推镜头 → UI tap 音 → 停顿重计。
    */
   locateSelectedTrayTarget(): void {
-    if (this._host.phase !== 'playing' || this._host.tray.selectedSlot < 0) return;
+    if (this._host.phase !== 'playing' || this._host.tray.selectedSlot < 0 || !(this._host.sprint.streak > 0 && this._host.sprint.windowRemaining > 0)) return;
     const color = this._host.tray.slot(this._host.tray.selectedSlot)!.colorIdx;
     const bandCx = DESIGN_W / 2;
     const bandCy = (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2;

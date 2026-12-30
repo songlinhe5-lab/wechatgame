@@ -237,6 +237,7 @@ describe('WXG-T-1205 · spec §6-3：已选中托盘槽再点 = 雷达定位（�
     expect(game.retrieveBead(0, 0)).toBe(true); // 洞 (0,0) base1
     const slot = game.giveTrayBead(1);
     expect(game.selectTraySlot(slot)).toBe(true);
+    game.sprintTracker.onPlaced(); // 仅 combo 窗口内允许再点定位
     const gridBefore = game.grid.misplacedCount;
     const tapsBefore = game.tapsThisLevel;
     const actionsBefore = game.actionsThisLevel;
@@ -277,6 +278,7 @@ describe('WXG-T-1205 · spec §6-3：已选中托盘槽再点 = 雷达定位（�
     expect(game.retrieveBead(0, 0)).toBe(true); // 洞 (0,0) base1（20 列盘 base 随列循环）
     const slot = game.giveTrayBead(1);
     expect(game.selectTraySlot(slot)).toBe(true);
+    game.sprintTracker.onPlaced(); // 仅 combo 窗口内允许再点定位
     g._board.setZoom(1.5); // fit ≈ 0.7 ⇒ 1.5 > fit + PANORAMA_SHOW_DELTA = 放大态
     g._board.camera.offsetY = 400; // 行 0 珠心推出 PUZZLE_BAND（判例 = smart-cadence 树③负例）
     g._recomputeLayout();
@@ -292,7 +294,7 @@ describe('WXG-T-1205 · spec §6-3：已选中托盘槽再点 = 雷达定位（�
     expect(g._board.camera.offsetY).toBeLessThan(400); // 相机已向目标平滑移动
   });
 
-  it('盘面 0 空格有挡路豆 ⇒ 脉冲指向最近挡路豆，零写入', () => {
+  it('盘面 0 空格有挡路豆 ⇒ 静默不触发脉冲，零写入、不播 ui_tap', () => {
     const h = mkHarness('wxgame.beads.test.fh-sc3-c');
     const game = h.game;
     fillBoardInPlace(game); // 全盘在位 ⇒ 0 空格
@@ -304,15 +306,39 @@ describe('WXG-T-1205 · spec §6-3：已选中托盘槽再点 = 雷达定位（�
 
     const p = traySlotPoint(game, slot);
     game.tapDesign(p.x, p.y);
-    // `[WXG-T-1359]` 主动寻珠独立三拍：120–780ms 夹心环收拢段才有 progress。
     h.advance(0.15);
-    h.services.audio.flush(1 / 60); // harness 不代 flush（先例 = iron-finale/audio-cadence）
+    h.services.audio.flush(1 / 60);
     const snap = game.snapshot;
-    expect([snap.locatePulseRow, snap.locatePulseCol]).toEqual([0, 3]);
-    expect(snap.locatePulseColorIdx).toBe(1);
+    expect([snap.locatePulseRow, snap.locatePulseCol]).toEqual([-1, -1]);
+    expect(snap.locatePulseColorIdx).toBe(0);
     expect(game.grid.misplacedCount).toBe(1); // 挡路豆原样（零写入）
     expect(game.tapsThisLevel).toBe(tapsBefore + 1); // 物理触摸 +1，locate 零额外指令
-    expect(h.audio.played).toContain(AUDIO_CLIP_UI_TAP);
+    expect(h.audio.played).not.toContain(AUDIO_CLIP_UI_TAP);
+  });
+
+  it('非 combo 期（streak=0）再点已选托盘槽 ⇒ 静默不触发脉冲与移镜头', () => {
+    const h = mkWideHarness('wxgame.beads.test.fh-sc3-no-combo');
+    const game = h.game;
+    const g = internalsOf(game);
+    fillBoardInPlace(game);
+    game.grid.setBead(0, 0, 5);
+    expect(game.retrieveBead(0, 0)).toBe(true);
+    const slot = game.giveTrayBead(1);
+    expect(game.selectTraySlot(slot)).toBe(true);
+    expect(game.sprintTracker.streak).toBe(0);
+    g._board.setZoom(1.5);
+    g._board.camera.offsetY = 400;
+    g._recomputeLayout();
+    h.audio.played.length = 0;
+
+    const p = traySlotPoint(game, slot);
+    game.tapDesign(p.x, p.y);
+    h.advance(0.15);
+    h.services.audio.flush(1 / 60);
+    const snap = game.snapshot;
+    expect([snap.locatePulseRow, snap.locatePulseCol]).toEqual([-1, -1]);
+    expect(g._board._focusActive).toBe(false);
+    expect(h.audio.played).not.toContain(AUDIO_CLIP_UI_TAP);
   });
 });
 
