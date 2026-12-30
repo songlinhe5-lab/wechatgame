@@ -27,7 +27,7 @@ export type MatCornerAnchor = MatDecorAnchor;
 export type MatAmbientZone = 'tl' | 'tc' | 'tr' | 'ml' | 'mr' | 'bl' | 'bc' | 'br';
 export type AmbientMotionKind = 'breathe' | 'fall-diag' | 'rise';
 
-/** V2.3 19 枚纹理 ID：Layer 1（3 底纹）+ Layer 2（12 定制四角贴片）+ Layer 3（4 环境精灵）。 */
+/** V2.4 22 枚纹理 ID：Layer 1（3 底纹）+ Layer 2（12 定制四角贴片）+ Layer 3（7 光影与环境精灵）。 */
 export const TABLE_MAT_TEXTURES = Object.freeze({
   // Layer 1（3）：默认暖纸 + 2 高白微暗无缝底纹（配 mulTintFx）
   tileWarmPaper: 'table-mat:tile:warm-paper',
@@ -46,8 +46,11 @@ export const TABLE_MAT_TEXTURES = Object.freeze({
   decorForestTr: 'table-mat:decor:forest:tr',
   decorForestBl: 'table-mat:decor:forest:bl',
   decorForestBr: 'table-mat:decor:forest:br',
-  // Layer 3（4）：通用微动效精灵（普通 Alpha，严禁 Additive）
+  // Layer 3（7）：斜光束 + 3 款主题投影 + 3 款流动精灵（普通 Alpha，严禁 Additive）
   ambientLightSoft: 'table-mat:ambient:light-soft',
+  ambientShadowWindow: 'table-mat:ambient:shadow-window',
+  ambientShadowCaustic: 'table-mat:ambient:shadow-caustic',
+  ambientShadowCanopy: 'table-mat:ambient:shadow-canopy',
   ambientBubble: 'table-mat:ambient:bubble',
   ambientPetal: 'table-mat:ambient:petal',
   ambientLeaf: 'table-mat:ambient:leaf',
@@ -68,6 +71,9 @@ export const TABLE_MAT_CORNER_TEXTURE_IDS: readonly string[] = Object.freeze([
   TABLE_MAT_TEXTURES.decorForestBl,
   TABLE_MAT_TEXTURES.decorForestBr,
   TABLE_MAT_TEXTURES.ambientLightSoft,
+  TABLE_MAT_TEXTURES.ambientShadowWindow,
+  TABLE_MAT_TEXTURES.ambientShadowCaustic,
+  TABLE_MAT_TEXTURES.ambientShadowCanopy,
   TABLE_MAT_TEXTURES.ambientBubble,
   TABLE_MAT_TEXTURES.ambientPetal,
   TABLE_MAT_TEXTURES.ambientLeaf,
@@ -78,7 +84,7 @@ export interface TableMatAssetEntry {
   readonly path: string;
 }
 
-/** 19 张 V2.3 纹理资产注册表（与 `textures/table-mats/` 路径一一对应）。 */
+/** 22 张 V2.4 纹理资产注册表（与 `textures/table-mats/` 路径一一对应）。 */
 export const TABLE_MAT_ASSET_ENTRIES: readonly TableMatAssetEntry[] = Object.freeze([
   { id: TABLE_MAT_TEXTURES.tileWarmPaper, path: 'table-mats/tiles/tile-warm-paper' },
   { id: TABLE_MAT_TEXTURES.tileLinenNeutral, path: 'table-mats/tiles/tile-linen-neutral' },
@@ -96,6 +102,9 @@ export const TABLE_MAT_ASSET_ENTRIES: readonly TableMatAssetEntry[] = Object.fre
   { id: TABLE_MAT_TEXTURES.decorForestBl, path: 'table-mats/corners/forest-bl' },
   { id: TABLE_MAT_TEXTURES.decorForestBr, path: 'table-mats/corners/forest-br' },
   { id: TABLE_MAT_TEXTURES.ambientLightSoft, path: 'table-mats/ambient/ambient-light-soft' },
+  { id: TABLE_MAT_TEXTURES.ambientShadowWindow, path: 'table-mats/ambient/ambient-shadow-window' },
+  { id: TABLE_MAT_TEXTURES.ambientShadowCaustic, path: 'table-mats/ambient/ambient-shadow-caustic' },
+  { id: TABLE_MAT_TEXTURES.ambientShadowCanopy, path: 'table-mats/ambient/ambient-shadow-canopy' },
   { id: TABLE_MAT_TEXTURES.ambientBubble, path: 'table-mats/ambient/ambient-bubble' },
   { id: TABLE_MAT_TEXTURES.ambientPetal, path: 'table-mats/ambient/ambient-petal' },
   { id: TABLE_MAT_TEXTURES.ambientLeaf, path: 'table-mats/ambient/ambient-leaf' },
@@ -240,28 +249,33 @@ export interface TableMatAmbientSlotSpec {
 
 const EMPTY_AMBIENT_PRESET: readonly TableMatAmbientSlotSpec[] = Object.freeze([]);
 
-// 槽位严格按 textureId 连续分组以保证 Cocos 2 DC 合批（全覆盖 8 方向未遮挡可视带）。
+// 槽位严格按 textureId 连续分组以保证 Cocos 3 DC 合批（2 斜光束 + 2 主题投影 + 8 常驻流动 + 2 脉冲 = 14 槽）。
 const SAKURA_AMBIENT_PRESET: readonly TableMatAmbientSlotSpec[] = Object.freeze([
-  // light-soft (3 枚暖金粉柔光，3.6–4.8s 明显呼吸)
+  // light-soft (2 枚斜射暖金粉光柱，缓慢扫动呼吸)
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientLightSoft, zone: 'tl', motion: 'breathe',
-    offsetX: 98, offsetY: -120, size: 185, driftX: 14, driftY: 12,
-    phaseRad: 0.2, periodSec: 4.0, baseAlpha: 0.52, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.14, allowRotate: false,
-    tintRgb: Object.freeze([255, 162, 138] as const),
+    offsetX: 118, offsetY: -120, size: 280, driftX: 28, driftY: 14,
+    phaseRad: 0.2, periodSec: 4.4, baseAlpha: 0.70, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.08, allowRotate: false,
+    tintRgb: Object.freeze([255, 198, 132] as const),
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientLightSoft, zone: 'mr', motion: 'breathe',
-    offsetX: -102, offsetY: -230, size: 175, driftX: 14, driftY: 12,
-    phaseRad: 2.3, periodSec: 4.6, baseAlpha: 0.46, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.14, allowRotate: false,
-    tintRgb: Object.freeze([255, 188, 128] as const),
+    offsetX: -124, offsetY: -226, size: 260, driftX: 26, driftY: 12,
+    phaseRad: 2.5, periodSec: 5.2, baseAlpha: 0.62, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.08, allowRotate: false,
+    tintRgb: Object.freeze([255, 170, 146] as const),
+  }),
+  // shadow-window (2 枚午后木窗格 + 樱枝柔影)
+  Object.freeze({
+    textureId: TABLE_MAT_TEXTURES.ambientShadowWindow, zone: 'tl', motion: 'breathe',
+    offsetX: 110, offsetY: -140, size: 280, driftX: 20, driftY: 10,
+    phaseRad: 1.0, periodSec: 5.4, baseAlpha: 0.48, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.05, allowRotate: false,
   }),
   Object.freeze({
-    textureId: TABLE_MAT_TEXTURES.ambientLightSoft, zone: 'br', motion: 'breathe',
-    offsetX: -88, offsetY: 112, size: 165, driftX: 14, driftY: 12,
-    phaseRad: 4.2, periodSec: 3.6, baseAlpha: 0.48, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.14, allowRotate: false,
-    tintRgb: Object.freeze([255, 162, 138] as const),
+    textureId: TABLE_MAT_TEXTURES.ambientShadowWindow, zone: 'br', motion: 'breathe',
+    offsetX: -116, offsetY: 124, size: 250, driftX: 18, driftY: 10,
+    phaseRad: 3.8, periodSec: 6.2, baseAlpha: 0.44, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.05, allowRotate: false,
   }),
-  // petal (9 常驻覆盖 8 方向未遮挡区 + 2 脉冲)
+  // petal (8 常驻覆盖 8 方向未遮挡区 + 2 脉冲)
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientPetal, zone: 'tl', motion: 'fall-diag',
     offsetX: 62, offsetY: -140, size: 48, driftX: 12, driftY: 6, travelX: 52, travelY: 74,
@@ -281,11 +295,6 @@ const SAKURA_AMBIENT_PRESET: readonly TableMatAmbientSlotSpec[] = Object.freeze(
     textureId: TABLE_MAT_TEXTURES.ambientPetal, zone: 'ml', motion: 'fall-diag',
     offsetX: 30, offsetY: 112, size: 44, driftX: 8, driftY: 6, travelX: 22, travelY: 96,
     phaseRad: 3.1, periodSec: 7.0, baseAlpha: 0.90, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.12, allowRotate: true,
-  }),
-  Object.freeze({
-    textureId: TABLE_MAT_TEXTURES.ambientPetal, zone: 'ml', motion: 'fall-diag',
-    offsetX: 88, offsetY: -228, size: 48, driftX: 12, driftY: 6, travelX: 52, travelY: 54,
-    phaseRad: 5.2, periodSec: 6.8, baseAlpha: 0.88, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.14, allowRotate: true,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientPetal, zone: 'mr', motion: 'fall-diag',
@@ -313,33 +322,38 @@ const SAKURA_AMBIENT_PRESET: readonly TableMatAmbientSlotSpec[] = Object.freeze(
     phaseRad: 0.6, periodSec: 5.2, baseAlpha: 0.0, pulseAlphaBoost: 0.88, pulseScaleBoost: 0.16, allowRotate: true, pulseOnly: true,
   }),
   Object.freeze({
-    textureId: TABLE_MAT_TEXTURES.ambientPetal, zone: 'mr', motion: 'fall-diag',
-    offsetX: -94, offsetY: -228, size: 46, driftX: 12, driftY: 6, travelX: 44, travelY: 54,
+    textureId: TABLE_MAT_TEXTURES.ambientPetal, zone: 'ml', motion: 'fall-diag',
+    offsetX: 88, offsetY: -228, size: 48, driftX: 12, driftY: 6, travelX: 52, travelY: 54,
     phaseRad: 3.6, periodSec: 5.6, baseAlpha: 0.0, pulseAlphaBoost: 0.86, pulseScaleBoost: 0.16, allowRotate: true, pulseOnly: true,
   }),
 ]);
 
 const SKY_AMBIENT_PRESET: readonly TableMatAmbientSlotSpec[] = Object.freeze([
-  // light-soft (3 枚天青/薰衣草柔光，3.8–5.0s 明显呼吸)
+  // light-soft (2 枚清透天光斜束)
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientLightSoft, zone: 'tr', motion: 'breathe',
-    offsetX: -102, offsetY: -54, size: 180, driftX: 14, driftY: 12,
-    phaseRad: 0.5, periodSec: 4.2, baseAlpha: 0.50, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.14, allowRotate: false,
-    tintRgb: Object.freeze([108, 188, 255] as const),
+    offsetX: -120, offsetY: -66, size: 280, driftX: 26, driftY: 12,
+    phaseRad: 0.5, periodSec: 4.6, baseAlpha: 0.66, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.08, allowRotate: false,
+    tintRgb: Object.freeze([130, 206, 255] as const),
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientLightSoft, zone: 'ml', motion: 'breathe',
-    offsetX: 102, offsetY: -228, size: 170, driftX: 14, driftY: 10,
-    phaseRad: 2.5, periodSec: 4.8, baseAlpha: 0.44, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.14, allowRotate: false,
-    tintRgb: Object.freeze([148, 174, 255] as const),
+    offsetX: 122, offsetY: -226, size: 260, driftX: 24, driftY: 12,
+    phaseRad: 2.8, periodSec: 5.4, baseAlpha: 0.58, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.08, allowRotate: false,
+    tintRgb: Object.freeze([168, 196, 255] as const),
+  }),
+  // shadow-caustic (2 枚水波焦散折光纹 + 冷蓝水影)
+  Object.freeze({
+    textureId: TABLE_MAT_TEXTURES.ambientShadowCaustic, zone: 'tr', motion: 'breathe',
+    offsetX: -112, offsetY: -86, size: 270, driftX: 22, driftY: 14,
+    phaseRad: 1.2, periodSec: 4.8, baseAlpha: 0.54, pulseAlphaBoost: 0.18, pulseScaleBoost: 0.06, allowRotate: false,
   }),
   Object.freeze({
-    textureId: TABLE_MAT_TEXTURES.ambientLightSoft, zone: 'bl', motion: 'breathe',
-    offsetX: 88, offsetY: 112, size: 160, driftX: 12, driftY: 10,
-    phaseRad: 4.3, periodSec: 3.8, baseAlpha: 0.46, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.14, allowRotate: false,
-    tintRgb: Object.freeze([108, 188, 255] as const),
+    textureId: TABLE_MAT_TEXTURES.ambientShadowCaustic, zone: 'bl', motion: 'breathe',
+    offsetX: 112, offsetY: 122, size: 250, driftX: 20, driftY: 14,
+    phaseRad: 4.1, periodSec: 5.6, baseAlpha: 0.48, pulseAlphaBoost: 0.18, pulseScaleBoost: 0.06, allowRotate: false,
   }),
-  // bubble (9 常驻覆盖 8 方向未遮挡区 + 2 脉冲，禁旋转保高光)
+  // bubble (8 常驻覆盖 8 方向未遮挡区 + 2 脉冲，禁旋转保高光)
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientBubble, zone: 'tl', motion: 'rise',
     offsetX: 66, offsetY: -136, size: 54, driftX: 14, driftY: 5, travelY: 76,
@@ -359,11 +373,6 @@ const SKY_AMBIENT_PRESET: readonly TableMatAmbientSlotSpec[] = Object.freeze([
     textureId: TABLE_MAT_TEXTURES.ambientBubble, zone: 'ml', motion: 'rise',
     offsetX: 30, offsetY: 112, size: 46, driftX: 8, driftY: 5, travelY: 96,
     phaseRad: 3.7, periodSec: 7.4, baseAlpha: 0.90, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.14, allowRotate: false,
-  }),
-  Object.freeze({
-    textureId: TABLE_MAT_TEXTURES.ambientBubble, zone: 'ml', motion: 'rise',
-    offsetX: 90, offsetY: -228, size: 56, driftX: 14, driftY: 5, travelY: 56,
-    phaseRad: 5.1, periodSec: 6.8, baseAlpha: 0.88, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.16, allowRotate: false,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientBubble, zone: 'mr', motion: 'rise',
@@ -386,8 +395,8 @@ const SKY_AMBIENT_PRESET: readonly TableMatAmbientSlotSpec[] = Object.freeze([
     phaseRad: 4.8, periodSec: 5.6, baseAlpha: 0.90, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.16, allowRotate: false,
   }),
   Object.freeze({
-    textureId: TABLE_MAT_TEXTURES.ambientBubble, zone: 'bl', motion: 'rise',
-    offsetX: 106, offsetY: 86, size: 46, driftX: 14, driftY: 6, travelY: 76,
+    textureId: TABLE_MAT_TEXTURES.ambientBubble, zone: 'ml', motion: 'rise',
+    offsetX: 90, offsetY: -228, size: 52, driftX: 14, driftY: 6, travelY: 56,
     phaseRad: 1.7, periodSec: 5.4, baseAlpha: 0.0, pulseAlphaBoost: 0.86, pulseScaleBoost: 0.18, allowRotate: false, pulseOnly: true,
   }),
   Object.freeze({
@@ -398,30 +407,29 @@ const SKY_AMBIENT_PRESET: readonly TableMatAmbientSlotSpec[] = Object.freeze([
 ]);
 
 const FOREST_AMBIENT_PRESET: readonly TableMatAmbientSlotSpec[] = Object.freeze([
-  // light-soft (4 枚四角林间暖金光晕，3.4–4.6s 明显呼吸)
+  // light-soft (2 枚午后暖金阳光斜束)
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientLightSoft, zone: 'tl', motion: 'breathe',
-    offsetX: 92, offsetY: -120, size: 185, driftX: 14, driftY: 12,
-    phaseRad: 0.3, periodSec: 3.8, baseAlpha: 0.56, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.14, allowRotate: false,
-    tintRgb: Object.freeze([255, 206, 86] as const),
-  }),
-  Object.freeze({
-    textureId: TABLE_MAT_TEXTURES.ambientLightSoft, zone: 'tr', motion: 'breathe',
-    offsetX: -96, offsetY: -54, size: 175, driftX: 14, driftY: 12,
-    phaseRad: 2.1, periodSec: 4.4, baseAlpha: 0.52, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.14, allowRotate: false,
-    tintRgb: Object.freeze([188, 218, 102] as const),
-  }),
-  Object.freeze({
-    textureId: TABLE_MAT_TEXTURES.ambientLightSoft, zone: 'bl', motion: 'breathe',
-    offsetX: 84, offsetY: 112, size: 160, driftX: 14, driftY: 12,
-    phaseRad: 3.7, periodSec: 3.4, baseAlpha: 0.48, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.14, allowRotate: false,
-    tintRgb: Object.freeze([255, 206, 86] as const),
+    offsetX: 122, offsetY: -120, size: 300, driftX: 28, driftY: 14,
+    phaseRad: 0.3, periodSec: 4.2, baseAlpha: 0.72, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.08, allowRotate: false,
+    tintRgb: Object.freeze([255, 224, 112] as const),
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientLightSoft, zone: 'br', motion: 'breathe',
-    offsetX: -84, offsetY: 112, size: 155, driftX: 14, driftY: 12,
-    phaseRad: 5.0, periodSec: 4.6, baseAlpha: 0.50, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.14, allowRotate: false,
-    tintRgb: Object.freeze([188, 218, 102] as const),
+    offsetX: -116, offsetY: 120, size: 260, driftX: 26, driftY: 12,
+    phaseRad: 2.6, periodSec: 5.0, baseAlpha: 0.64, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.08, allowRotate: false,
+    tintRgb: Object.freeze([220, 236, 132] as const),
+  }),
+  // shadow-canopy (2 枚摇曳斑驳树叶浅影，allowRotate: true 轻摆 ±5°)
+  Object.freeze({
+    textureId: TABLE_MAT_TEXTURES.ambientShadowCanopy, zone: 'tl', motion: 'breathe',
+    offsetX: 110, offsetY: -136, size: 280, driftX: 18, driftY: 14,
+    phaseRad: 1.4, periodSec: 5.0, baseAlpha: 0.54, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.05, allowRotate: true,
+  }),
+  Object.freeze({
+    textureId: TABLE_MAT_TEXTURES.ambientShadowCanopy, zone: 'tr', motion: 'breathe',
+    offsetX: -116, offsetY: -76, size: 270, driftX: 18, driftY: 14,
+    phaseRad: 3.9, periodSec: 5.8, baseAlpha: 0.48, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.05, allowRotate: true,
   }),
   // leaf (8 常驻覆盖 8 方向未遮挡区 + 2 脉冲)
   Object.freeze({

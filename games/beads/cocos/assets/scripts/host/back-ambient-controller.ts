@@ -260,12 +260,12 @@ export class BackAmbientController {
         const breathe01 = 0.5 + 0.5 * wave;
         px += spec.driftX * sway;
         py += spec.driftY * wave;
-        // 柔光呼吸：在 35% ↔ 100% 间明显明暗起伏，缩放 ±14%。
+        // 光影呼吸：在 35% ↔ 100% 间明显明暗起伏，缩放 ±8%（避免窗格/树影过度畸变），树影轻摆 ±5°。
         alphaFloat = this._frozen
           ? Math.min(0.22, spec.baseAlpha * 0.6)
           : Math.min(1, spec.baseAlpha * (0.35 + 0.65 * breathe01) + spec.pulseAlphaBoost * energy);
-        scale = 1 + (this._frozen ? 0 : 0.14 * wave + spec.pulseScaleBoost * energy);
-        angleDeg = !this._frozen && spec.allowRotate ? 14 * sway : 0;
+        scale = 1 + (this._frozen ? 0 : 0.08 * wave + spec.pulseScaleBoost * energy);
+        angleDeg = !this._frozen && spec.allowRotate ? 5 * sway : 0;
       }
       if (alphaFloat <= 0.004) {
         if (slot.node.active) slot.node.active = false;
