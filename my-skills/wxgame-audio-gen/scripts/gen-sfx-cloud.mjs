@@ -79,7 +79,7 @@ const keyName = PROVIDER === 'eleven' ? 'ELEVENLABS_API_KEY' : 'STABILITY_API_KE
  * 直接落 `sfx-raw/<id>.mp3`，不再依赖首词错开映射）。
  */
 export const PROMPTS = {
-  sfx_place: { prompt: 'warm wooden bead pressing down into a snug wooden board socket with a single clean crisp click and gentle muted wooden thud, tactile button-like snap fit, cozy craft ASMR, clearly audible, dry close studio recording, no reverb, no music', seconds: 0.5 },
+  sfx_place: { prompt: 'tactile wooden puzzle peg pushed firmly into a tight wooden socket, soft warm double-step wooden click-seat sound, mellow hollow wood resonance, satisfying gentle pop-thock, dry close studio foley, no sharp treble, no music', seconds: 0.8 },
   sfx_select: { prompt: 'light wooden tap with a tiny upward pitch blip, soft, single hit, no music', seconds: 0.5 },
   sfx_reject: { prompt: 'gentle low wooden knock, dull and non-threatening, single hit, no music', seconds: 0.7 },
   sfx_denied: { prompt: 'a single soft airy fabric tap, gentle quiet puff sound, clearly audible, dry close recording, no music', seconds: 0.8 },
