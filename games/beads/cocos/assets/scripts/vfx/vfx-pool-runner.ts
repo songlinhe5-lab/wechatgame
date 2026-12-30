@@ -9,7 +9,7 @@ import type { PowerupEasingKind, PowerupGpuSpawnSpec } from './powerup-gpu-fx';
 import type { VfxSlotMatKind, VfxSpriteSlotKey, VfxThemeLoader } from './vfx-theme-loader';
 
 export const VFX_RIBBON_POOL_CAP = 40;
-const IRON_POPPER_PAL: readonly string[] = ['#E64838', '#E8921C', '#D83A7C', '#1E8BA8', '#2B9E6E', '#F2B233'];
+const IRON_POPPER_PAL: readonly string[] = ['#E64838', '#E8921C', '#D83A7C', '#1E8BA8', '#2B9E6E', '#F2B233', '#7B4FD6'];
 
 interface QuadSlot { node: Node; sprite: Sprite; ui: UITransform; active: boolean; elapsedMs: number; durationMs: number; delayMs: number; fadeLeftMs: number; fadeDurMs: number; startX: number; startY: number; endX: number; endY: number; curveLiftPx: number; upArcOnly: boolean; baseScale: number; endScale: number; rotStartDeg: number; rotSpeedDeg: number; flipFreq: number; gravityY: number; easing: PowerupEasingKind; particleCount: number; peakAlpha: number; isFlight: boolean; isOverlay: boolean; useLiteShader: boolean; matKind: VfxSlotMatKind; }
 interface RibbonSlot { node: Node; sprite: Sprite; ui: UITransform; active: boolean; elapsedMs: number; durationMs: number; delayMs: number; peakAlpha: number; }
@@ -52,13 +52,13 @@ export class VfxPoolRunner {
   get beadStyle(): string { return this._beadStyle; }
   setCatPawEasterEggEnabled(enabled: boolean): void { this._catPawEnabled = enabled; }
   setBeadStyle(style: string): void { if (style) this._beadStyle = style.endsWith('-holeless') ? style.slice(0, -9) : style; }
-  get totalCapacity(): number { return Math.max(24, VFX_GOVERNOR_TUNING.poolCapImpact * 3) + Math.max(8, VFX_GOVERNOR_TUNING.poolCapFlight * 2) + Math.max(8, VFX_GOVERNOR_TUNING.poolCapOverlay * 8) + VFX_RIBBON_POOL_CAP + VFX_PARTICLE_POOL_CAPS.burst + VFX_PARTICLE_POOL_CAPS.trail + VFX_PARTICLE_POOL_CAPS.finale; }
+  get totalCapacity(): number { return Math.max(64, VFX_GOVERNOR_TUNING.poolCapImpact * 8) + Math.max(8, VFX_GOVERNOR_TUNING.poolCapFlight * 2) + Math.max(24, VFX_GOVERNOR_TUNING.poolCapOverlay * 24) + VFX_RIBBON_POOL_CAP + VFX_PARTICLE_POOL_CAPS.burst + VFX_PARTICLE_POOL_CAPS.trail + VFX_PARTICLE_POOL_CAPS.finale; }
   ensurePools(boardLayer: Node, overlayLayer: Node, loader: VfxThemeLoader): void {
     if (this._impactPool.length > 0) return;
     const dot = loader.ensureAssets().slots.softGlow, ribSf = loader.frameForSlot('ribbonBrush');
-    this._createQuadPool(boardLayer, this._impactPool, Math.max(24, VFX_GOVERNOR_TUNING.poolCapImpact * 3), 'VfxImpact', false, false, dot);
+    this._createQuadPool(boardLayer, this._impactPool, Math.max(64, VFX_GOVERNOR_TUNING.poolCapImpact * 8), 'VfxImpact', false, false, dot);
     this._createQuadPool(boardLayer, this._flightPool, Math.max(8, VFX_GOVERNOR_TUNING.poolCapFlight * 2), 'VfxFlight', true, false, dot);
-    this._createQuadPool(overlayLayer, this._overlayPool, Math.max(8, VFX_GOVERNOR_TUNING.poolCapOverlay * 8), 'VfxOverlay', false, true, dot);
+    this._createQuadPool(overlayLayer, this._overlayPool, Math.max(24, VFX_GOVERNOR_TUNING.poolCapOverlay * 24), 'VfxOverlay', false, true, dot);
     for (let i = 0; i < VFX_RIBBON_POOL_CAP; i++) {
       const node = new Node(`VfxRibbon_${i}`); node.layer = boardLayer.layer; node.active = false;
       const ui = node.addComponent(UITransform); ui.setContentSize(40, 16);
@@ -151,24 +151,33 @@ export class VfxPoolRunner {
       return ok;
     }
     if (ev.kind === 'iron-finale') {
-      const stg = ev.stage; if (stg === 1 || stg === 2 || stg === 3 || reduceMotion) return false;
-      const compact = ev.tier === 1, pieces = compact ? 10 : 24, stars = compact ? 2 : 6, ribSlot: VfxSpriteSlotKey = manifest.presets['victory-finale'].slot8 ?? 'foilRibbon';
-      const edgeX = Math.round(designW * 0.43), baseY = Math.round(-designH * 0.04); let ok = false;
-      for (let side = 0; side < 2; side++) {
-        const left = side === 0, lx = left ? designW * 0.06 : designW * 0.94, tx = left ? designW * 0.26 : designW * 0.74;
-        ok = this.spawnRibbonArc(lx, designH * 0.54, tx, designH * 0.22, 34, 210, left ? IRON_POPPER_PAL[0]! : IRON_POPPER_PAL[1]!, 6, 14, side * 50, designW, designH, loader, 1, 0.94, 0.62, 0.42, true) || ok;
-        ok = q('iron-finale', left ? -edgeX : edgeX, baseY + 12, left ? -edgeX : edgeX, baseY + 12, 0.45, 1.35, 180, 1, 'particle', false, IRON_POPPER_PAL[5]!, 86, 86, side * 50, 0, 'softGlow', 0, 0, 0, 0, 'outExpo', false, 0.90) || ok;
+      const stg = ev.stage; if (stg === 1 || stg === 3 || reduceMotion) return false;
+      let ok = false;
+      if (stg === 2) {
+        for (let i = 0; i < 8; i++) { const u = i / 7, sx = -94 * Math.cos(Math.PI * 2.5 * u), sy = bL.y + 118 - 236 * u, dir = i % 2 === 0 ? -1 : 1, del = 80 + Math.round(u * 860); ok = q('iron-finale', sx + dir * 24, sy - 6, sx + dir * 56, sy + 52, 0.55, 1.35, 420, 1, 'particle', false, '#FFF3D9', 42, 42, del, dir * 14, 'steamPuff', i * 40, dir * 32, 0, -24, 'outCubic', false, 0.34 + (i % 3) * 0.05) || ok; }
+        for (let i = 0; i < 6; i++) { const u = (i + 0.5) / 6, sx = -94 * Math.cos(Math.PI * 2.5 * u), sy = bL.y + 118 - 236 * u; ok = q('impact', sx, sy, sx + (i % 2 === 0 ? -28 : 28), sy + 28, 0.45, 1.15, 290, 0, 'particle', false, '#F2B233', 26, 26, 110 + i * 140, 0, 'sparkle', i * 50, 120, 0, 0, 'outCubic', false, 0.68) || ok; }
+        return ok;
+      }
+      const compact = ev.tier === 1, waves = compact ? 1 : 2, pieces = compact ? 12 : 36, stars = compact ? 4 : 16, dust = compact ? 4 : 14;
+      const ribSlot: VfxSpriteSlotKey = manifest.presets['victory-finale'].slot8 ?? 'foilRibbon', edgeX = Math.round(designW * 0.44), baseY = Math.round(-designH * 0.05);
+      for (let wv = 0; wv < waves; wv++) for (let side = 0; side < 2; side++) {
+        const left = side === 0, lx = left ? designW * 0.05 : designW * 0.95, tx = left ? designW * (0.28 + wv * 0.08) : designW * (0.72 - wv * 0.08);
+        ok = this.spawnRibbonArc(lx, designH * (0.55 - wv * 0.04), tx, designH * (0.19 - wv * 0.03), 42, 230, IRON_POPPER_PAL[(wv * 2 + side) % IRON_POPPER_PAL.length]!, 6, 15, wv * 220 + side * 45, designW, designH, loader, 1, 0.96, 0.64, 0.42, true) || ok;
+        if (wv === 0) ok = q('iron-finale', left ? -edgeX : edgeX, baseY + 12, left ? -edgeX : edgeX, baseY + 12, 0.48, 1.42, 210, 1, 'particle', false, IRON_POPPER_PAL[5]!, 104, 104, side * 45, 0, 'softGlow', 0, 0, 0, 0, 'outExpo', false, 0.94) || ok;
       }
       for (let i = 0; i < pieces; i++) {
-        const left = i % 2 === 0, wave2 = !compact && i >= 14, dir = left ? 1 : -1, sx = left ? -edgeX : edgeX, sy = baseY + (i % 4) * 28;
-        const dx = dir * (58 + (i % 5) * 34 + randFn() * 28), dy = (wave2 ? 320 : 245) + (i % 4) * 62 + randFn() * 48;
-        const sk: VfxSpriteSlotKey = i % 3 === 0 ? ribSlot : i % 3 === 1 ? 'primarySprite' : 'sparkle', sz = sk === ribSlot ? 54 : sk === 'primarySprite' ? 42 : 34;
-        const del = (wave2 ? 230 : 0) + Math.floor((i % 14) / 2) * 22, col = IRON_POPPER_PAL[i % IRON_POPPER_PAL.length]!;
-        ok = q('impact', sx, sy, sx + dx, sy + dy, 0.72, 1.02, compact ? 540 : 940 + (i % 4) * 45, 1, 'particle', false, col, sz, sz, del, dir * (52 + (i % 3) * 18), sk, randFn() * 360, dir * (160 + (i % 3) * 55), sk === ribSlot ? 4.2 : 2.6, 225, 'outCubic', false, 0.98) || ok;
+        const left = i % 2 === 0, wave2 = !compact && i >= 18, dir = left ? 1 : -1, sx = left ? -edgeX : edgeX, sy = baseY + (i % 5) * 26;
+        const dx = dir * (56 + (i % 6) * 32 + randFn() * 32), dy = (wave2 ? 335 : 255) + (i % 5) * 58 + randFn() * 52;
+        const sk: VfxSpriteSlotKey = i % 3 === 0 ? ribSlot : i % 3 === 1 ? 'primarySprite' : 'sparkle', sz = sk === ribSlot ? 58 : sk === 'primarySprite' ? 44 : 34;
+        ok = q('impact', sx, sy, sx + dx, sy + dy, 0.72, 1.04, compact ? 560 : 920 + (i % 5) * 48, 1, 'particle', false, IRON_POPPER_PAL[i % IRON_POPPER_PAL.length]!, sz, sz, (wave2 ? 210 : 0) + Math.floor((i % 18) / 2) * 18, dir * (56 + (i % 3) * 20), sk, randFn() * 360, dir * (170 + (i % 3) * 55), sk === ribSlot ? 4.4 : 3.2, 230, 'outCubic', false, 0.98) || ok;
       }
       for (let k = 0; k < stars; k++) {
-        const left = k % 2 === 0, sx = (left ? -1 : 1) * designW * (0.29 + (k % 3) * 0.06), sy = designH * (0.28 - (k % 3) * 0.07);
-        ok = q('iron-finale', sx, sy, sx, sy + 26, 0.42, 1.15, compact ? 420 : 660, 1, 'particle', false, IRON_POPPER_PAL[(k * 2 + 1) % IRON_POPPER_PAL.length]!, 40, 40, 150 + k * 75, 0, 'sparkle', k * 35, 95, 0, 0, 'outCubic', false, 0.96) || ok;
+        const ang = (k / stars) * Math.PI * 2 + 0.2, sx = Math.cos(ang) * designW * (0.31 + (k % 3) * 0.05), sy = bL.y + Math.sin(ang) * designH * (0.20 + (k % 2) * 0.05), sz = k % 3 === 0 ? 52 : k % 3 === 1 ? 38 : 26;
+        ok = q('iron-finale', sx, sy, sx, sy + 24, 0.36, 1.18, compact ? 440 : 520 + (k % 3) * 110, 1, 'particle', false, IRON_POPPER_PAL[(k * 2 + 1) % IRON_POPPER_PAL.length]!, sz, sz, 40 + (k * 38) % 600, 0, 'sparkle', k * 35, (k % 2 === 0 ? 1 : -1) * 105, 0, 0, 'outCubic', false, 0.96) || ok;
+      }
+      for (let d = 0; d < dust; d++) {
+        const dx = ((d * 0.618) % 1 - 0.5) * designW * 0.84, dy = bL.y + ((d * 0.381) % 1 - 0.5) * designH * 0.42, sz = 18 + (d % 3) * 5;
+        ok = q('impact', dx, dy, dx + (d % 2 === 0 ? 18 : -18), dy + 45 + (d % 4) * 13, 0.65, 0.95, 680 + (d % 4) * 75, 0, 'particle', false, d % 2 === 0 ? '#F2B233' : '#FFF3D9', sz, sz, 160 + d * 42, 0, d % 2 === 0 ? 'softGlow' : 'sparkle', d * 28, 45, 0, -18, 'inOutSine', false, 0.72 + (d % 3) * 0.06) || ok;
       }
       return ok;
     }

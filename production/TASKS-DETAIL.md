@@ -18813,3 +18813,14 @@ tick 18.1  引 3.5  空 16.4 ms
   2. **去掉压花顶的「过关！」胶囊**：`view-model.ts` 在 `gpuVfxActive && (waveProgress > 0 || subBanner !== '')` 时直接早退（并移除未用 `hudProgressBarBottomY`/`WOOD_CONTROL_INK` 导入），进度条至成品顶缘 100% 干净呼吸留白。
   3. **双侧白昼高定礼花炮替代夜空散星烟花**：`vfx-pool-runner.ts`（`309L ≤ 320L`）使用高饱和节庆色板 `IRON_POPPER_PAL`（朱红/琥珀/玫红/松石/翠绿/暖金），左右留白区斜向上喷出彩箔丝带 + 翻飞花瓣 + 星屑（`grand` 24 枚 + 6 留白星 / 含 +230ms 二波，`compact` 10 枚 + 2 星），完全避开中心玫瑰主体。
 - **验证**：同步 3 份 Cocos 镜像，13 套 Vitest 套件 **176/176**（含更新 `vfx-v11-wave3b`/`3c`/`vfx-p2`/`vfx-v11-wave3`/`iron-finale-staged-sweeper` 断言并修复 `iron-finale-staged-sweeper.test.ts` 既有 2 处 TS 签名），`framework:sync:check`、`check:es5spread`、`check:arch`（目标文件 0 违例）、`typecheck`（目标文件 0 报错）全绿；Cocos 实录 **v7** MP4 已上传 Google Drive。
+
+## WXG-T-1485
+
+- **标题**：beads·质感A完整热熔布纹、展厅装裱火漆联动、拍2局部蒸汽影与拍4 92粒高潮
+- **负责**：本会话
+- **状态**：✅ 完成（2026-12-30 · 经 Cocos 3.8.8 预览自动录屏 **v8→v9** 实帧核验通过）
+- **核心改动**：
+  1. **质感 A（完整热熔实色 + 细密铁氟龙布纹 + 3D 剪影倒角，收集同源）**：`cell-filled-render.ts` 与 `menu-signage.ts`（`ironed=true` 分支同步）移除旧 17% 灰凹中心圆点，改为 96% 无缝实色熔平 + 连续跨格细密三线铁氟龙布纹（`0.18/0.50/0.82`，v8 实帧检出粗棋盘格后已移除整格交替色块）+ 四向 `void` 邻格 3D 塑胶倒角高光/暗唇 + 拍 2 暖金熔锋 + 拍 3 缎面斜掠高光。
+  2. **收集系统联动成品装裱装饰**：`play-page/shared.ts`（`485L≤500L`）新增 `computeIronMountFrame`（扫描非 `void` 实际图案包围盒，严钳在 `[46, DESIGN_W-46]` 与进度条/托盘之间）；`base-helpers.ts` 在拍 3→4 背后（全部 `back: true`，圆角矩形替代无 `back` 契约的 `circle`）绘制展厅同源实木外框、亚麻画芯、细金线、黄铜挂环与四角铆钉，拍 4 叠加三层暖金聚光晕与 12 道旋转日光射线（`hashBackPolys` 每帧重算动态旋转）；`overlays-finale.ts` 拍 4 弹性盖印金色猫爪火漆章（`memorialSeal` 内缩至 `fx+fw-30, fy+30` 零裁切）与底框「已收录 · 关名」名牌。
+  3. **拍 2 局部热烫反馈与拍 4 92 粒三层高潮**：`overlays-finale.ts` 增加熨斗底动态接触阴影、暖琥珀热晕与底板边缘 8 缕轻量蒸汽（零整盘白雾）；`motion-wave.ts` 升 `IRON_LIFT_PEAK_SCALE = 1.09`，`finale-and-confetti.ts`（`498L≤500L`）实现 `grand` 弹性落定曲线（`1.00→1.09→1.04→1.025`）；`vfx-pool-runner.ts`（`318L≤320L`）扩容 Quad 池（`_impactPool` 24→64、`_overlayPool` 8→24，保持 `VFX_RIBBON_POOL_CAP = 40`），拍 2 补 8 缕局部 GPU `steamPuff` + 6 枚暖金微星，拍 4 发射 92 粒（双波 4 弧 24 段丝带 + 2 炮口金光 + 36 彩箔彩带 + 16 环绕星簇 + 14 漂浮金尘）。
+- **验证**：同步 Cocos 镜像（`framework:sync:check` OK）、`check:es5spread` OK、`typecheck` 三包 0 报错、`check:arch` 目标 8 文件 0 违例（`menu-signage.ts` 698L、`shared.ts` 485L、`finale-and-confetti.ts` 498L、`vfx-pool-runner.ts` 318L）；12 套 VFX/结算 Vitest **105/105**；Cocos 实录 **v9**（`ironTexLoaded: true`、`memorialSealLoaded: true`、`VfxDirector.isReady: true`）目检通过并上传 Google Drive（`1jkk2OdgINvDdcPNvTCPmp0J4Y-rPkrbl`）。

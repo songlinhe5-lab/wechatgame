@@ -11,8 +11,10 @@
 import type { RenderModelBuilder } from '../../../../framework/index';
 import { FLIGHT_KIND_BOARD_TO_TRAY, FLIGHT_POOL_MAX } from '../../../config/tuning/motion-flight';
 import { FOCUS_BLOCK_RING_ALPHA_MAX, FOCUS_BLOCK_RING_ALPHA_MIN, FOCUS_BLOCK_RING_ALPHA_STATIC, FOCUS_RING_PERIOD_MS } from '../../../config/tuning/motion-hint';
+import { hudProgressBarBottomY } from '../../../config/tuning/layout';
 import { DEFAULT_SKIN_ID, skinById } from '../../../config/skins/registry';
 import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../../config/wood-palette';
+import { fitTrayTopY } from '../../../systems/board-camera';
 import type { BeadSettleGlint } from '../../../config/bead-material-feedback';
 import type { BeadsSnapshot } from '../../../game/state';
 import type { FillPopEnvelope, FilledBeadOptions, TargetTileOptions } from '../../bead-render';
@@ -21,7 +23,10 @@ import { withAlpha, type BeadsPalette } from '../../palette';
 import type { IronFinaleState, WaveEnvelope } from '../../scene-vfx';
 import { drawEndgameMultiGlow } from '../../locate-vfx';
 import { uiTintFxForSkin } from '../../ui-tint-fx';
-import { breathe, celadonRimAlpha } from '../shared';
+import { breathe, celadonRimAlpha, computeIronMountFrame, type IronMountFrameRect } from '../shared';
+
+const _mountFrame: IronMountFrameRect = { x: 0, y: 0, w: 0, h: 0, cx: 0, cy: 0, inset: 14 };
+const _sunRayPts: number[] = new Array(6).fill(0);
 
 /**
  * 帧级共享包络/派生槽（`drawGrid` 循环外建一次，⛔ 不进逐格分支重算）。宿主 `draw-grid.ts`
@@ -172,6 +177,55 @@ export function drawGridPreBase(
             // 移除逐格多边形 `stroke` 的锯齿红三角描边。
         }
         // `[WXG-T-1482]` 移除拍 4 整盘 `boardW×boardH` 矩形灰影（浅米桌垫上会露出方形灰框边界），保持成品纯粹浮起。
+        // `[WXG-T-1485]` 拍 3→4 展厅同源装裱木框 + 黄铜挂环 + 亚麻画芯 + 拍 4 背后暖金日光射线（全部 `back: true`）。
+        const ironState = ctx.ironState;
+        if (ironState.active && ironState.stage >= 3 && !snap.reduceMotion) {
+            const mountP = ironState.stage === 3 ? 1 - (1 - ironState.peelProgress) * (1 - ironState.peelProgress) : 1;
+            const hudBottom = hudProgressBarBottomY();
+            computeIronMountFrame(snap, boardScale, fitTrayTopY(), hudBottom, _mountFrame);
+            const fx = _mountFrame.x, fy = _mountFrame.y, fw = _mountFrame.w, fh = _mountFrame.h, ins = _mountFrame.inset;
+            if (ironState.stage === 4) {
+                const auraK = Math.min(1, ironState.sparkleProgress * 3.8);
+                const maxD = Math.max(fw, fh);
+                const mcx = _mountFrame.cx, mcy = _mountFrame.cy;
+                const r1 = maxD * 0.72, r2 = maxD * 0.56, r3 = maxD * 0.40;
+                builder.rect(mcx - r1, mcy - r1, r1 * 2, r1 * 2, { fill: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.12 * auraK), radius: r1, back: true });
+                builder.rect(mcx - r2, mcy - r2, r2 * 2, r2 * 2, { fill: withAlpha(palette.woodSheen, 0.15 * auraK), radius: r2, back: true });
+                builder.rect(mcx - r3, mcy - r3, r3 * 2, r3 * 2, { fill: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.14 * auraK), radius: r3, back: true });
+                if (snap.ironFinaleGrand === true) {
+                    const rayR = maxD * 0.80;
+                    const halfAng = 0.085;
+                    const spin = ironState.sparkleProgress * 0.22;
+                    for (let k = 0; k < 12; k++) {
+                        const a = k * (Math.PI * 2 / 12) + spin;
+                        _sunRayPts[0] = mcx;
+                        _sunRayPts[1] = mcy;
+                        _sunRayPts[2] = mcx + Math.cos(a - halfAng) * rayR;
+                        _sunRayPts[3] = mcy + Math.sin(a - halfAng) * rayR;
+                        _sunRayPts[4] = mcx + Math.cos(a + halfAng) * rayR;
+                        _sunRayPts[5] = mcy + Math.sin(a + halfAng) * rayR;
+                        const rayInk = k % 2 === 0 ? withAlpha(WOOD_CONTROL_INK.goldAccent, 0.15 * auraK) : withAlpha(palette.woodSheen, 0.11 * auraK);
+                        builder.polygon(_sunRayPts, { fill: rayInk, back: true }, 6);
+                    }
+                }
+            }
+            builder.rect(fx + 2, fy - 7, fw, fh, { fill: withAlpha(palette.shadowInk, 0.24 * mountP), radius: 16, back: true });
+            if (fy + fh + 18 <= hudBottom - 2) {
+                builder.rect(_mountFrame.cx - 10, fy + fh - 4, 20, 20, { stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, mountP), lineWidth: 3.5, radius: 10, back: true });
+                builder.rect(_mountFrame.cx - 3.5, fy + fh - 5.5, 7, 7, { fill: withAlpha(WOOD_CONTROL_INK.confirmHighlight, 0.9 * mountP), radius: 3.5, back: true });
+            }
+            builder.rect(fx, fy, fw, fh, { fill: withAlpha(WOOD_CONTROL_INK.confirmBg, 0.96 * mountP), stroke: withAlpha(WOOD_CONTROL_INK.walnutInsetBorder, 0.92 * mountP), lineWidth: 2.5, radius: 15, back: true });
+            builder.rect(fx + 3, fy + 3, fw - 6, fh - 6, { fill: withAlpha(WOOD_CONTROL_INK.confirmBot, 0.88 * mountP), stroke: withAlpha(WOOD_CONTROL_INK.confirmHighlight, 0.52 * mountP), lineWidth: 1.5, radius: 12, back: true });
+            builder.rect(fx + ins, fy + ins, fw - ins * 2, fh - ins * 2, { fill: withAlpha(WOOD_CONTROL_INK.linenBg, 0.96 * mountP), stroke: withAlpha(WOOD_CONTROL_INK.linenBorder, 0.85 * mountP), lineWidth: 1.5, radius: 8, back: true });
+            builder.rect(fx + ins + 5, fy + ins + 5, fw - (ins + 5) * 2, fh - (ins + 5) * 2, { stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.58 * mountP), lineWidth: 1.2, radius: 6, back: true });
+            const rOff = ins * 0.5;
+            const rv = 3.2;
+            const rivetFill = withAlpha(WOOD_CONTROL_INK.goldAccent, 0.86 * mountP);
+            builder.rect(fx + rOff - rv, fy + rOff - rv, rv * 2, rv * 2, { fill: rivetFill, radius: rv, back: true });
+            builder.rect(fx + fw - rOff - rv, fy + rOff - rv, rv * 2, rv * 2, { fill: rivetFill, radius: rv, back: true });
+            builder.rect(fx + rOff - rv, fy + fh - rOff - rv, rv * 2, rv * 2, { fill: rivetFill, radius: rv, back: true });
+            builder.rect(fx + fw - rOff - rv, fy + fh - rOff - rv, rv * 2, rv * 2, { fill: rivetFill, radius: rv, back: true });
+        }
         const isWarmDefault = snap.skinId === undefined || (skinById(snap.skinId)?.id ?? DEFAULT_SKIN_ID) === DEFAULT_SKIN_ID;
         const outlineColor = isWarmDefault ? WOOD_CONTROL_INK.walnutInsetBorder : uiTintFxForSkin(snap.skinId).tokens.woodFrameTint;
         drawBoardOutline(builder, snap, outlineColor, boardScale);

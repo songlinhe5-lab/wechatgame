@@ -465,3 +465,32 @@ export function drawTimerBonusLabel(builder: RenderModelBuilder, snap: BeadsSnap
     });
     builder.text(cx, cy, label, { fill: withAlpha(WOOD_CONTROL_INK.goldAccent, a), font, align: 'center', baseline: 'middle' });
 }
+
+export interface IronMountFrameRect { x: number; y: number; w: number; h: number; cx: number; cy: number; inset: number; }
+/** 计算成品展厅木框包围盒（Y-up）：紧包非 void 实际图案，严钳在进度条下沿与托盘上沿之间。 */
+export function computeIronMountFrame(
+    snap: BeadsSnapshot, boardScale: number, trayTopY: number, hudBottomY: number, out: IronMountFrameRect,
+): IronMountFrameRect {
+    const rows = snap.gridRows, cols = snap.gridCols, pitch = snap.gridPitch, cell = snap.gridCell;
+    const bCx = snap.gridLeft + (pitch * (cols - 1) + cell) * 0.5;
+    const bCy = snap.gridTop - (pitch * (rows - 1) + cell) * 0.5;
+    let rMin = rows, rMax = -1, cMin = cols, cMax = -1;
+    for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) {
+        if (!snap.cells[i * cols + j]!.void) {
+            if (i < rMin) rMin = i; if (i > rMax) rMax = i;
+            if (j < cMin) cMin = j; if (j > cMax) cMax = j;
+        }
+    }
+    if (rMax < rMin) { rMin = 0; rMax = rows - 1; cMin = 0; cMax = cols - 1; }
+    const xL = bCx + (snap.gridLeft + pitch * cMin - bCx) * boardScale;
+    const xR = bCx + (snap.gridLeft + pitch * cMax + cell - bCx) * boardScale;
+    const yT = bCy + (snap.gridTop - pitch * rMin - bCy) * boardScale;
+    const yB = bCy + (snap.gridTop - pitch * rMax - cell - bCy) * boardScale;
+    const padX = Math.max(44, cell * 1.4), padTop = Math.max(30, cell * 0.9), padBot = Math.max(34, cell * 1.0);
+    const x0 = Math.max(46, xL - padX), x1 = Math.min(DESIGN_W - 46, xR + padX);
+    const y0 = Math.max(trayTopY + 12, yB - padBot), y1 = Math.min(hudBottomY - 12, yT + padTop);
+    const w = Math.max(160, x1 - x0), h = Math.max(160, y1 - y0);
+    out.x = x0; out.y = y0; out.w = w; out.h = h; out.cx = x0 + w * 0.5; out.cy = y0 + h * 0.5;
+    out.inset = Math.max(16, Math.min(22, Math.round(Math.min(w, h) * 0.045)));
+    return out;
+}

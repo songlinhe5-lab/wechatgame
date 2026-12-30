@@ -12,7 +12,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { RenderModelBuilder, type BlitCommand } from '@wxgame/framework';
+import { RenderModelBuilder, type BlitCommand, type RectCommand } from '@wxgame/framework';
+import {
+    DIALOG_CONTENT_TEXTURES,
+} from '../src/config/tuning/dialog.js';
 import {
     FLIGHT_TRAY_TO_BOARD_MS,
     IRON_COMPACT_FINALE_MS,
@@ -30,6 +33,7 @@ import {
 } from '../src/config/tuning.js';
 import { VFX_EVENT_BUS_TOPIC, type VfxEmitEvent } from '../src/config/vfx-events.js';
 import { setMenuBitmapResolver } from '../src/view/bitmap-ready.js';
+import { drawBeadFace } from '../src/view/menu-signage.js';
 import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
 import { ironCellFuseProgress, ironFinaleEnvelope, type IronFinaleState } from '../src/view/scene-vfx.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
@@ -87,8 +91,13 @@ describe('WXG-T-1482 三阶段分档纯函数包络（grand 3200ms vs compact 17
         const midT = (IRON_STAGE1_MS + IRON_STAGE2_END_MS) * 0.5;
         expect(ironCellFuseProgress(0, 7, 8, 8, midT, false, true)).toBeGreaterThan(ironCellFuseProgress(7, 0, 8, 8, midT, false, true));
         const s = fresh();
-        ironFinaleEnvelope((IRON_STAGE4_START_MS + (IRON_FINALE_MS - IRON_STAGE4_START_MS) * 0.5) / IRON_FINALE_MS, false, s, true);
+        const s4Span = IRON_FINALE_MS - IRON_STAGE4_START_MS;
+        ironFinaleEnvelope((IRON_STAGE4_START_MS + s4Span * 0.28) / IRON_FINALE_MS, false, s, true);
         expect(s.liftScale).toBeCloseTo(IRON_LIFT_PEAK_SCALE, 5);
+        ironFinaleEnvelope((IRON_STAGE4_START_MS + s4Span * 0.60) / IRON_FINALE_MS, false, s, true);
+        expect(s.liftScale).toBeCloseTo(1.04, 4);
+        ironFinaleEnvelope((IRON_STAGE4_START_MS + s4Span * 0.99) / IRON_FINALE_MS, false, s, true);
+        expect(s.liftScale).toBeGreaterThan(1.02);
     });
 });
 
@@ -239,9 +248,38 @@ describe('WXG-T-1482 Cocos 位图注册、资产与烟花分档静态契约', ()
         expect(runner.split('\n').length).toBeLessThanOrEqual(320);
         expect(runner).toContain('const compact = ev.tier === 1');
         expect(runner).toContain('IRON_POPPER_PAL');
+        expect(runner).toContain('Math.max(64, VFX_GOVERNOR_TUNING.poolCapImpact * 8)');
+        expect(runner).toContain('Math.max(24, VFX_GOVERNOR_TUNING.poolCapOverlay * 24)');
+        expect(runner).toContain("if (stg === 2)");
         const loader = fs.readFileSync(path.join(repoRoot, 'games/beads/cocos/assets/scripts/vfx/vfx-theme-loader.ts'), 'utf8');
         expect(loader).toContain('sf.packable = false;');
         const boot = fs.readFileSync(path.join(repoRoot, 'games/beads/cocos/assets/scripts/BeadsBootstrap.ts'), 'utf8');
         expect(boot).toContain('setLiveDesignHeight(ch);');
+    });
+
+    it('WXG-T-1485 拍 3→4 展厅木框 + 拍 4 火漆盖印 + 质感 A ironed 布纹画法一致性', () => {
+        const h = createBeadsHarness({
+            noAssemble: true,
+            levels: [simpleTestLevel()],
+            saveKey: 'wxgame.beads.test.wxg1485-gallery-frame',
+        });
+        fillBoard(h);
+        h.advance((FLIGHT_TRAY_TO_BOARD_MS + 50) / 1000);
+        setMenuBitmapResolver((id) => id === DIALOG_CONTENT_TEXTURES.memorialSeal);
+
+        const builder = new RenderModelBuilder(750, 1334);
+        builder.begin();
+        buildBeadsFrame(builder, { ...h.game.snapshot, ironFinaleGrand: true, waveProgress: (IRON_STAGE4_START_MS + 500) / IRON_FINALE_MS }, DEFAULT_PALETTE, DEMO_BEAD_INKS);
+        const cmds = builder.end().commands;
+        const backRects = cmds.filter((c): c is RectCommand => c.kind === 'rect' && c.back === true);
+        expect(backRects.length).toBeGreaterThanOrEqual(4);
+        const sealBlits = cmds.filter((c): c is BlitCommand => c.kind === 'blit' && c.textureId === DIALOG_CONTENT_TEXTURES.memorialSeal);
+        expect(sealBlits.length).toBe(1);
+
+        const faceBuilder = new RenderModelBuilder(240, 240);
+        faceBuilder.begin();
+        drawBeadFace(faceBuilder, simpleTestLevel(), 20, 20, 200, 200, DEFAULT_PALETTE, DEMO_BEAD_INKS, 'facet-4', 'full', 'center', false, undefined, true);
+        const faceCmds = faceBuilder.end().commands;
+        expect(faceCmds.some((c) => c.kind === 'line')).toBe(true);
     });
 });

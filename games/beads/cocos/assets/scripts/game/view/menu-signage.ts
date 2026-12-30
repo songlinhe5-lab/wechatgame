@@ -1,42 +1,7 @@
 /**
  * 菜单屏珠拼图元（`beadText` 招牌 + 作品格珠拼缩略）— WXG-T-269-S6 · 子单 T-2B。
- *
- * ## 为什么单独成文件（而不是住在 `meta-view.ts`）
- * `meta-view.ts` 的既有职能 = **版面 / 热区 / 容器**（真源 `menu-architecture §5.1–§5.4`）；本文件的职能 =
- * **把布尔位表与关卡 `pattern` 翻成珠体命令**（真源 `games/beads/design/art/specs/menu-wall-signage-spec.md` T-1）。
- * 两个真源、两种变更节奏（档位随 art 回写搬家、版面随 ux 回写搬家），混在一处会让「菜单帧图元差分」（K-6）
- * 与热区表互相牵动。判例形状 = `view/bead-styles/*`（层集住风格文件、调用侧只调）。
- * **装配点仍在 `meta-view::buildMetaView`** ⇒ 本模块不自行决定「画不画、画在哪一带」（L5 同族纪律）。
- *
- * ## S0 五条硬接线约束（`games/beads/design/art/proposals/ui-style-redesign/screens.md` §42–§47）逐条落点
- * ① **招牌腿复用珠体绘制、⛔ 不改珠面 recipe**：招牌 `beadText` 只调 `bead-render.ts::drawFilledBead`（与盘面/托盘珠
- *   **同一通道**）⇒ 系 数恒 **7 命令/颗**（`facet-4` = 1 `rect` plate + 4 `polygon` 扇 + 2 `circle` 孔，
- *   T-1 §0.3）；层集 / 系数 / 倒角 / 风格池零涉入，蜡笔不入。
- *   **缩略腿（作品格 / Boss 图位回退 / 通关书架）自 WXG-T-502 起改为「只画盘面」**：保留 5×5 聚合表，
- *   每块 = **1 条纯色 `rect`**（不画珠子描边/体积）⇒ 缩略图不随珠子样式变化，指令数从 7/颗降到 1/块（用户 2026-10-29 裁）。
- *   ⚠ **缩略默认不传 `maskGauge` ⇒ tint 臂不命中**（`bead-render.ts` 分流注「不传（默认）⇒ tint 臂永不命中
- *   ⇒ 矢量臂逐字节 = 今日」）；烘焙运行时在本仓从未注入（T-221 八裁归档）⇒ 恒走矢量臂
- *   ⇒ 菜单帧图元数**确定可复算**（K-6 的前提）。`[WXG-T-620]` 缩略珠面同走该通道。
- *   `[WXG-T-951 修订 · 用户 2026-12-11 拍板]` **唯一例外 = 详情橱窗**（槽比选关格大 4 倍）：
- *   传 `tintArm = true` ⇒ 珠体与底块同走 mask sprite，矢量臂 8 命令/珠 → 1 条 blit。
- * ② 新增只有布尔位表 ⇒ 位图 +0 KB：字模住 `config/sign-glyphs.ts`，本文件零资产引用、零字体。
- * ③ 只取既有 `palette` 珠色：招牌走 `DEMO_BEAD_INKS`、缩略走 `beadInksFor(level)`，都经 `endpointOf`
- *   （缩略在 `drawFilledBead` 内部）⇒ **零新 hex**（色表锁 46 条 / `68a4b509bb65` 不触动）；
- *   ⛔ 不取 UI token（`text`/`accent_*`），那会把 UI 墨混进珠色族、破坏 C3 色源唯一（T-1 §1.7）。
- * ④ 封箱：本文件只**调用** `drawFilledBead`（招牌 + 缩略珠面），不改其层集/下游 ⇒ 珠面 seal 不触发；
- *   菜单帧的实测口径由 `tests/menu-primitives-capture.ts`（K-6 装置）出数，⛔ 不引纸面值（K-051）。
- * ⑤ **⛔ 不进玩法 `buildRenderModel` 的盘面/托盘命令流**：本模块**只被 `view/meta-view.ts` 引用**，
- *   由 import 图 + 「playing 帧四键 = 封箱基准」双向钉住（`tests/menu-primitives-k6.test.ts`）。
- *
- * ## 热路径纪律（`control-manifest §2` / L4）
- * - **位表渲染零分配**：逐格 `charCodeAt` 比较；入参选项住**模块级复用槽** `beadOpts` / `faceOpts`
- *   （判例 = `bead-render.ts` 的 `styleInput` / `polyWorld` / `tintBlitOpts`；C2 机械锚见测试）。
- * - **缩略聚合一次性缓存**：`WeakMap<关卡, Map<n, 表>>`（判例 = `palette.ts::inksCache`），每帧只 `get`；
- *   表本体 = `number[]` 扁平三元组 `(r, c, colorIdx)` ⇒ 绘制侧零属性解构、零分配。
- * - **零 RNG（L4）**：切块 `floor`、平票取**最小 `colorIdx`**（T-1 §3.1「确定性、可复现；⛔ 禁 Math.random、
- *   ⛔ 禁依赖扫描顺序」——本实现的平票语义由「升序扫 + 严格 `>`」结构性保证）。
- *
- * 层级：view（L3 clean：无 `cc` / DOM / `wx`；⛔ 不 import `game/**` ⇒ L5 视图不持状态）。
+ * 只调 `drawFilledBead`（招牌/详情橱窗）或纯色块（选关格），零新 hex、零 RNG、零 game 依赖（L3/L4/L5）。
+ * 选项槽与缩略缓存均模块级复用/WeakMap，热路径零分配；`ironed = true` 走质感 A 实色热熔 + 铁氟龙布纹。
  */
 
 import type { RenderModelBuilder } from '../../framework/index';
@@ -55,10 +20,12 @@ import type { BeadsLevelRaw } from '../config/data-contract';
 import { drawThumbOutline, thumbOutlineWidth } from './bead-outline';
 import {
     DEMO_BEAD_INKS,
+    VFX_WARM_WHITE,
     beadColorOf,
     beadDimInksFor,
     beadInksFor,
     relativeLuminance,
+    withAlpha,
     type BeadInks,
     type BeadsPalette,
 } from './palette';
@@ -632,7 +599,12 @@ export function drawBeadFace(
         const cy = top - (locked[i]! + 0.5) * pitch;
         drawLockedBead(builder, cx, cy, palette, shaped ? beadEdge : block, 1);
     }
-    // pass 2：珠体 / 方块（必须晚于全部底块，见函数头注）。
+    // pass 2：珠体 / 方块（必须晚于全部底块，见函数头注）；ironed=true 时统一走质感 A 实色热熔 + 细密铁氟龙布纹。
+    const ironWeaveInk = ironed && pitch >= 5 ? withAlpha(palette.shadowInk, 0.13) : '';
+    const ironWeaveHi = ironed && pitch >= 5 ? withAlpha(VFX_WARM_WHITE, 0.12) : '';
+    const ironLineW = Math.max(0.65, pitch * 0.045);
+    const ironSz = pitch + 0.6;
+    const ironHalf = ironSz * 0.5;
     for (let i = 0; i < cells.length; i += 3) {
         const r = cells[i]!;
         const c = cells[i + 1]!;
@@ -640,7 +612,20 @@ export function drawBeadFace(
         const cx = left + (c + 0.5) * pitch;
         const cy = top - (r + 0.5) * pitch;
         const cellInks = dimInks !== undefined && cy > revealTop ? dimInks : inks;
-        if (shaped) {
+        if (ironed) {
+            const x0 = cx - ironHalf;
+            const y0 = cy - ironHalf;
+            builder.rect(x0, y0, ironSz, ironSz, { fill: beadColorOf(cellInks, idx), radius: 0 });
+            if (pitch >= 5) {
+                const s1 = ironSz * 0.18, s2 = ironSz * 0.50, s3 = ironSz * 0.82;
+                builder.line(x0, y0 + s1, x0 + ironSz, y0 + s1, ironWeaveInk, ironLineW);
+                builder.line(x0, y0 + s2, x0 + ironSz, y0 + s2, ironWeaveHi, ironLineW);
+                builder.line(x0, y0 + s3, x0 + ironSz, y0 + s3, ironWeaveInk, ironLineW);
+                builder.line(x0 + s1, y0, x0 + s1, y0 + ironSz, ironWeaveHi, ironLineW);
+                builder.line(x0 + s2, y0, x0 + s2, y0 + ironSz, ironWeaveInk, ironLineW);
+                builder.line(x0 + s3, y0, x0 + s3, y0 + ironSz, ironWeaveHi, ironLineW);
+            }
+        } else if (shaped) {
             faceOpts.inks = cellInks;
             drawFilledBead(builder, cx, cy, idx, faceOpts);
         } else {

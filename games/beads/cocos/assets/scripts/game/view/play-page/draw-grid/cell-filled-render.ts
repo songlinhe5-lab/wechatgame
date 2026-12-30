@@ -14,7 +14,7 @@ import { DENIED_PRESS_SHAKE_PX, DENIED_RING_LINEWIDTH } from '../../../config/tu
 import { TILE_BLEED } from '../../../config/tuning/board';
 import type { BeadsSnapshot } from '../../../game/state';
 import { drawEmptySocket, drawFilledBead, drawStateRing, drawTargetTile } from '../../bead-render';
-import { BEAD_HIGHLIGHT_HEX, VFX_WARM_WHITE, beadColorOf, cueInkOf, endpointOf, withAlpha, type BeadInks, type BeadsPalette } from '../../palette';
+import { BEAD_HIGHLIGHT_HEX, VFX_WARM_WHITE, beadColorOf, cueInkOf, withAlpha, type BeadInks, type BeadsPalette } from '../../palette';
 import { drawSlotCornerBrackets, HINT_EFFECT_FLAGS } from '../../locate-vfx';
 import { drawIdleHintRing, drawLiftShadowOn, hintAlpha, ringFitRadius, ringFitSize } from '../shared';
 import type { FilledCellEval, GridFrameCtx } from './base-helpers';
@@ -136,51 +136,74 @@ export function renderFilledCell(
             });
         }
         if (fuseP > 0) {
-            // `[方案A · 真半熔压纹烫豆]` 零白雾洗色！随 fuseP 用本豆纯正珠色渐进融平 82% 四棱尖影与格缝，
-            // 保留 ~18% 手工圆融微凹豆心 + 细密防粘烫布横竖压纹肌理 + 左上热熔柔光，严锁实豆剪影内零溢出。
+            // `[WXG-T-1485 · 质感 A]` 96% 无缝一体实色熔平（零中心灰凹点）+ 连续跨格哑光铁氟龙布纹压印
+            // + 剪影边缘 3D 塑胶倒角厚度高光/暗唇 + 拍 2 暖金熔锋 + 拍 3 缎面斜掠高光。
             const glazeSize = opts.size ?? (snap.gridPitch + TILE_BLEED * 2) * boardScale;
             const halfG = glazeSize / 2;
             const x0 = sx - halfG;
             const y0 = sy - halfG;
-            const meltFlatA = 0.82 * fuseP;
+            const meltFlatA = 0.96 * fuseP;
             if (meltFlatA > 0.005) {
                 builder.rect(x0, y0, glazeSize, glazeSize, {
                     fill: withAlpha(beadColorOf(inks, beadColor), meltFlatA),
                     radius: 0,
                 });
             }
-            // 半熔手工圆融豆心（防死板平涂大色块）+ 左上热熔塑胶微润反光
-            const dimpleA = 0.17 * fuseP;
-            if (dimpleA > 0.005) {
-                builder.circle(sx, sy, glazeSize * 0.21, {
-                    fill: withAlpha(endpointOf(inks, beadColor).shadeMid, dimpleA),
-                });
-                builder.circle(sx - glazeSize * 0.19, sy + glazeSize * 0.19, glazeSize * 0.10, {
-                    fill: withAlpha(VFX_WARM_WHITE, 0.15 * fuseP),
-                });
+            if (fuseP > 0.20) {
+                const weaveK = (fuseP - 0.20) / 0.80;
+                const weaveInk = withAlpha(palette.shadowInk, 0.14 * weaveK);
+                const weaveHi = withAlpha(VFX_WARM_WHITE, 0.14 * weaveK);
+                const s1 = glazeSize * 0.18, s2 = glazeSize * 0.50, s3 = glazeSize * 0.82;
+                const lw = Math.max(0.85, Math.min(1.15, glazeSize * 0.04));
+                builder.line(x0, y0 + s1, x0 + glazeSize, y0 + s1, weaveInk, lw);
+                builder.line(x0, y0 + s2, x0 + glazeSize, y0 + s2, weaveHi, lw);
+                builder.line(x0, y0 + s3, x0 + glazeSize, y0 + s3, weaveInk, lw);
+                builder.line(x0 + s1, y0, x0 + s1, y0 + glazeSize, weaveHi, lw);
+                builder.line(x0 + s2, y0, x0 + s2, y0 + glazeSize, weaveInk, lw);
+                builder.line(x0 + s3, y0, x0 + s3, y0 + glazeSize, weaveHi, lw);
             }
-            // 热压防粘布交织微压纹（相邻格按奇偶错位相接，模拟真实铁氟龙布/助烫纸压出的细腻布纹）
-            if (fuseP > 0.25) {
-                const weaveK = (fuseP - 0.25) / 0.75;
-                const weaveInk = withAlpha(palette.shadowInk, 0.10 * weaveK);
-                const weaveHi = withAlpha(VFX_WARM_WHITE, 0.07 * weaveK);
-                const odd = ((i + j) & 1) === 1;
-                const step = glazeSize * 0.25;
-                const yA = y0 + (odd ? step : step * 2);
-                const yB = y0 + (odd ? step * 3 : step * 4 - 1);
-                const xA = x0 + (odd ? step * 2 : step);
-                const xB = x0 + (odd ? step * 4 - 1 : step * 3);
-                builder.line(x0 + 1, yA, x0 + glazeSize - 1, yA, weaveInk, 1);
-                builder.line(x0 + 1, yB, x0 + glazeSize - 1, yB, weaveHi, 1);
-                builder.line(xA, y0 + 1, xA, y0 + glazeSize - 1, weaveInk, 1);
-                builder.line(xB, y0 + 1, xB, y0 + glazeSize - 1, weaveHi, 1);
+            if (fuseP > 0.35) {
+                const rimK = (fuseP - 0.35) / 0.65;
+                const rimT = Math.max(2, glazeSize * 0.13);
+                const cols = snap.gridCols;
+                const topVoid = i === 0 || snap.cells[(i - 1) * cols + j]!.void;
+                const botVoid = i === snap.gridRows - 1 || snap.cells[(i + 1) * cols + j]!.void;
+                const leftVoid = j === 0 || snap.cells[i * cols + (j - 1)]!.void;
+                const rightVoid = j === cols - 1 || snap.cells[i * cols + (j + 1)]!.void;
+                if (topVoid) {
+                    builder.rect(x0, y0 + glazeSize - rimT, glazeSize, rimT, {
+                        fill: withAlpha(VFX_WARM_WHITE, 0.32 * rimK),
+                        radius: 0,
+                    });
+                }
+                if (leftVoid) {
+                    builder.rect(x0, y0, rimT * 0.85, glazeSize, {
+                        fill: withAlpha(VFX_WARM_WHITE, 0.24 * rimK),
+                        radius: 0,
+                    });
+                }
+                if (botVoid) {
+                    builder.rect(x0, y0, glazeSize, rimT * 1.05, {
+                        fill: withAlpha(palette.shadowInk, 0.28 * rimK),
+                        radius: 0,
+                    });
+                }
+                if (rightVoid) {
+                    builder.rect(x0 + glazeSize - rimT * 0.85, y0, rimT * 0.85, glazeSize, {
+                        fill: withAlpha(palette.shadowInk, 0.20 * rimK),
+                        radius: 0,
+                    });
+                }
             }
-            // 拍 2 活跃熔锋暖金微光 + 拍 3 剪影内清透瓷釉斜掠反光（零白雾、零矩形溢出）
             if (fuseP < 1 && !snap.reduceMotion) {
-                const meltWarmA = Math.sin(Math.PI * fuseP) * 0.24;
-                if (meltWarmA > 0.005) {
+                const heatWave = Math.sin(Math.PI * fuseP);
+                if (heatWave > 0.01) {
                     builder.rect(x0, y0, glazeSize, glazeSize, {
-                        fill: withAlpha(palette.woodSheen, meltWarmA),
+                        fill: withAlpha(palette.woodSheen, heatWave * 0.42),
+                        radius: 0,
+                    });
+                    builder.rect(x0, y0, glazeSize, glazeSize, {
+                        fill: withAlpha(VFX_WARM_WHITE, heatWave * heatWave * 0.24),
                         radius: 0,
                     });
                 }
@@ -188,7 +211,7 @@ export function renderFilledCell(
             if (ironState.active && ironState.stage === 3 && !snap.reduceMotion) {
                 const diag = (i + j) / Math.max(1, snap.gridRows + snap.gridCols - 2);
                 const band = Math.max(0, 1 - Math.abs(diag - (ironState.peelProgress * 1.32 - 0.16)) / 0.14);
-                const sweepA = band * band * 0.38;
+                const sweepA = band * band * 0.48;
                 if (sweepA > 0.005) {
                     builder.rect(x0, y0, glazeSize, glazeSize, {
                         fill: withAlpha(VFX_WARM_WHITE, sweepA),

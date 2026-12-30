@@ -188,7 +188,7 @@ describe('WXG-T-1474 S4 · 蒸汽柔和升腾、第 3 拍香槟金、8 星增显
     const src = readFileSync(RUNNER_PATH, 'utf8');
     expect(src.replace(/\r?\n$/, '').split(/\r?\n/).length).toBeLessThanOrEqual(320);
     expect(src).toContain('IRON_POPPER_PAL');
-    expect(src).toContain("const compact = ev.tier === 1, pieces = compact ? 10 : 24, stars = compact ? 2 : 6, ribSlot: VfxSpriteSlotKey = manifest.presets['victory-finale'].slot8 ?? 'foilRibbon';");
+    expect(src).toContain('const compact = ev.tier === 1, waves = compact ? 1 : 2, pieces = compact ? 12 : 36, stars = compact ? 4 : 16, dust = compact ? 4 : 14;');
     expect(src).toContain('const ae = s.elapsedMs - s.delayMs;');
     // combo / color-wave / iron-finale 不再发射无遮罩整盘矩形 sheen，避免光带溢出到空白桌垫
     const eventSection = src.slice(src.indexOf("if (ev.kind === 'combo')"), src.indexOf("if (ev.kind === 'victory-finale')"));

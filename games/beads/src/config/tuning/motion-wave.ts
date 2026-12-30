@@ -199,8 +199,8 @@ export const IRON_SWEEPER_TEXTURE = 'bitmap__vfx_iron_sweeper';
 export const IRON_SKIP_UNLOCK_MS = 500;
 /** D1（`reduceMotion`）退化窗：400ms 静态暖光晕 + 均匀去缝，随时可跳过。 */
 export const IRON_REDUCE_MOTION_MS = 400;
-/** 拍4 整幅轻抬峰值（单峰 0 往复：1.00 → 1.06 → 1.00，强化成品托离桌面质感）。 */
-export const IRON_LIFT_PEAK_SCALE = 1.06;
+/** 拍4 整幅轻抬峰值（`grand` 弹性托起定格：1.00 → 1.09 → 1.04 → 1.025，强化成品装裱亮相质感）。 */
+export const IRON_LIFT_PEAK_SCALE = 1.09;
 /** 助烫纸暖白底罩稳态 α（拍1 终 / 拍2 稳态 / 拍3 起无缝一致，复用 `palette.panel` 色）。 */
 export const IRON_PAPER_BASE_ALPHA = 0.32;
 /** 45° 扫光锋线峰值 α（拍2 移动光带；D1 下不绘）。 */

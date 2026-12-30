@@ -5,6 +5,7 @@
  */
 import type { RenderModelBuilder } from '@wxgame/framework';
 import { IRON_PAPER_BASE_ALPHA, IRON_PAPER_EDGE_ALPHA, IRON_PEEL_DRIFT_PX, IRON_SHEEN_ALPHA, IRON_SPARKLE_COUNT, IRON_STAGE1_MS, IRON_STAGE2_END_MS, IRON_STAGE2_START_MS, IRON_STEAM_COUNT, IRON_STEAM_CYCLES, IRON_STEAM_RISE_PX, IRON_STEAM_R_PX, IRON_SWEEPER_TEXTURE } from '../../../config/tuning/motion-wave.js';
+import { DIALOG_CONTENT_TEXTURES } from '../../../config/tuning/dialog.js';
 import { DESIGN_W, hudProgressBarBottomY } from '../../../config/tuning/layout.js';
 import { fitTrayTopY } from '../../../systems/board-camera.js';
 import { SWEEP_WIDTHS } from '../../../config/tuning/motion-solver.js';
@@ -18,7 +19,8 @@ import { menuBitmapReady } from '../../bitmap-ready.js';
 import { VFX_WARM_WHITE, endpointOf, withAlpha, type BeadInks, type BeadsPalette } from '../../palette.js';
 import { impactRingEnvelope, type ImpactRingState } from '../../scene-vfx.js';
 import { starPointsInto } from '../../shape-utils.js';
-import { ironBandOut, ironBandQuad } from '../shared.js';
+import { UI_FONT } from '../../ui-theme.js';
+import { computeIronMountFrame, ironBandOut, ironBandQuad, type IronMountFrameRect } from '../shared.js';
 import type { GridFrameCtx } from './base-helpers.js';
 
 const ironStarPts: number[] = new Array(16).fill(0);
@@ -26,6 +28,8 @@ const ironStarPts: number[] = new Array(16).fill(0);
 const impactRingScratch: ImpactRingState = { radiusRatio: 0, alpha: 0 };
 // `[WXG-T-1482]` 尊享版物理小熨斗位图 alpha 复用槽（热路径零分配）。
 const ironSweeperOpts: { alpha: number } = { alpha: 1 };
+const _overlayMountFrame: IronMountFrameRect = { x: 0, y: 0, w: 0, h: 0, cx: 0, cy: 0, inset: 14 };
+const _sealOpts: { alpha: number } = { alpha: 1 };
 
 /** 格循环后收尾叠层：M4 四拍烫熨 → DEBUG 轮廓 → 冲击特效（GPU 激活时退让 2D 粒子/环）。 */
 export function drawGridOverlaysFinale(
@@ -176,6 +180,38 @@ export function drawGridOverlaysFinale(
         }
         if (ironAlpha > 0.01) {
             const drawSz = baseSize * ironScale;
+            // `[WXG-T-1485]` 熨斗底接触阴影 + 拍 2 暖琥珀热晕 + 仅限底板边缘的 8 缕轻量蒸汽（零整盘白雾）
+            const liftLift = ironState.stage === 1
+                ? 1 - Math.min(1, ironState.elapsedMs / IRON_STAGE1_MS)
+                : ironState.stage === 3 ? Math.min(1, ironState.peelProgress / 0.52) : 0;
+            const shW = drawSz * 0.66;
+            const shH = drawSz * 0.28;
+            builder.rect(soleX + 4 + liftLift * 14 - shW * 0.5, soleY - 4 - liftLift * 16 - shH * 0.5, shW, shH, {
+                fill: withAlpha(palette.shadowInk, 0.28 * (1 - 0.55 * liftLift) * ironAlpha),
+                radius: drawSz * 0.14,
+            });
+            if (ironState.stage === 2) {
+                const haloW = drawSz * 0.72;
+                const haloH = drawSz * 0.34;
+                builder.rect(soleX - haloW * 0.5, soleY - haloH * 0.5, haloW, haloH, {
+                    fill: withAlpha(palette.woodSheen, 0.24),
+                    radius: haloH * 0.5,
+                });
+                const u2 = Math.max(0, Math.min(1, (ironState.elapsedMs - IRON_STAGE2_START_MS) / (IRON_STAGE2_END_MS - IRON_STAGE2_START_MS)));
+                for (let k = 0; k < 8; k++) {
+                    const phase = (k * CONFETTI_GOLDEN_ANGLE / 360) % 1;
+                    const life = (u2 * 3 + phase) % 1;
+                    const sa = 0.42 * Math.sin(Math.PI * life);
+                    if (sa <= 0.01) continue;
+                    const side = k % 2 === 0 ? -1 : 1;
+                    const frac = ((k * 0.618) % 1);
+                    const wx = soleX + side * (32 + frac * 28);
+                    const wy = soleY - 8 + life * 44;
+                    const wr = 6 + 9 * life;
+                    builder.circle(wx, wy, wr, { fill: withAlpha(VFX_WARM_WHITE, sa * 0.7) });
+                    builder.circle(wx + side * wr * 0.3, wy + wr * 0.25, wr * 0.6, { fill: withAlpha(VFX_WARM_WHITE, sa) });
+                }
+            }
             ironSweeperOpts.alpha = ironAlpha;
             builder.blit(
                 IRON_SWEEPER_TEXTURE,
@@ -185,6 +221,50 @@ export function drawGridOverlaysFinale(
                 drawSz,
                 ironSweeperOpts,
             );
+        }
+    }
+    // `[WXG-T-1485]` 拍 4 展厅联动：右下角金色猫爪火漆章盖印 + 底框「已收录」名牌飘带
+    if (ironState.active && ironState.stage === 4 && !snap.reduceMotion) {
+        const grand = snap.ironFinaleGrand === true;
+        computeIronMountFrame(snap, boardScale, fitTrayTopY(), hudProgressBarBottomY(), _overlayMountFrame);
+        const sealCx = _overlayMountFrame.x + _overlayMountFrame.w - 30;
+        const sealCy = _overlayMountFrame.y + 30;
+        if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.memorialSeal)) {
+            const sU = Math.min(1, ironState.sparkleProgress / 0.26);
+            const sealScale = grand
+                ? (sU < 0.72 ? 1.52 - 0.58 * (sU / 0.72) : 0.94 + 0.06 * ((sU - 0.72) / 0.28))
+                : 1.18 - 0.18 * sU;
+            const sw = (grand ? 70 : 54) * sealScale;
+            const sh = (grand ? 88 : 68) * sealScale;
+            _sealOpts.alpha = Math.min(1, sU * 1.4);
+            builder.blit(DIALOG_CONTENT_TEXTURES.memorialSeal, sealCx - sw * 0.5, sealCy - sh * 0.5, sw, sh, _sealOpts);
+            if (ironState.sparkleProgress > 0.15 && ironState.sparkleProgress < 0.45) {
+                const rp = (ironState.sparkleProgress - 0.15) / 0.30;
+                builder.circle(sealCx, sealCy, 24 + 28 * rp, {
+                    stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.72 * (1 - rp)),
+                    lineWidth: 2.5,
+                });
+            }
+        }
+        const tagA = Math.min(1, Math.max(0, (ironState.sparkleProgress - 0.10) / 0.20));
+        if (tagA > 0.01) {
+            const label = snap.levelName ? `已收录 · ${snap.levelName}` : '已收录展厅';
+            const tagH = 30;
+            const tagW = Math.min(_overlayMountFrame.w - 110, Math.max(146, label.length * 19 + 38));
+            const tagCx = _overlayMountFrame.cx - 18;
+            const tagCy = _overlayMountFrame.y + 8;
+            builder.rect(tagCx - tagW * 0.5, tagCy - tagH * 0.5, tagW, tagH, {
+                fill: withAlpha(WOOD_CONTROL_INK.walnutInset, 0.98 * tagA),
+                stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.95 * tagA),
+                lineWidth: 1.8,
+                radius: 15,
+            });
+            builder.text(tagCx, tagCy, label, {
+                fill: withAlpha(WOOD_CONTROL_INK.warmCreamSub, tagA),
+                font: UI_FONT.cell,
+                align: 'center',
+                baseline: 'middle',
+            });
         }
     }
     // 拍 4：8 枚错峰四角星屑（Canvas2D/T0 兜底；GPU 激活时由 iron-finale 接管；D1 不画）

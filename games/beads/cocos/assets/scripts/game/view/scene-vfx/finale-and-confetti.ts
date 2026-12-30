@@ -163,7 +163,15 @@ export function ironFinaleEnvelope(
         out.paperDropProgress = 1;
         out.peelProgress = 1;
         out.paperAlpha = 0;
-        out.liftScale = 1 + (liftPeak - 1) * Math.sin(Math.PI * p4);
+        if (grand) {
+            out.liftScale = p4 < 0.28
+                ? 1 + (liftPeak - 1) * (1 - (1 - p4 / 0.28) * (1 - p4 / 0.28))
+                : p4 < 0.60
+                    ? liftPeak - (liftPeak - 1.04) * easeInOutSine((p4 - 0.28) / 0.32)
+                    : 1.04 - 0.015 * ((p4 - 0.60) / 0.40);
+        } else {
+            out.liftScale = 1 + (liftPeak - 1) * Math.sin(Math.PI * p4);
+        }
         out.sparkleProgress = p4;
     }
 }
