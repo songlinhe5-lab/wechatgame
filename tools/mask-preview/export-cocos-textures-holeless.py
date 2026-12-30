@@ -234,17 +234,17 @@ sd_g = (np.hypot(np.clip(q_x, 0, None), np.clip(q_y, 0, None))
         + np.minimum(np.maximum(q_x, q_y), 0) - SLOT_CORNER_DP * PX)
 edge_g = (sd_g >= -EDGE_DP * PX) & (sd_g <= 0)                 # 槽内边沿 3dp 斜面
 t_in = np.clip(-sd_g / (EDGE_DP * PX), 0, 1)                   # 0=槽口棱 → 1=贴槽底
-# 斜面光照（同 v1.0）：受光=仅下内壁 0.70 亮；背光=上+左+右 0.32 暗
+# 斜面光照（同有孔档 v1.1）：受光=仅下内壁 0.70 亮；背光=上+左+右 0.32 暗
 d_edge = 0.70 - 0.38 * np.clip(1.0 - uyg, 0, 1)
-d_val = d_edge + (0.32 - d_edge) * t_in                        # 内缘渐入槽底 0.32
+d_val = d_edge + (0.70 - d_edge) * t_in                        # 内缘渐入槽底 0.70（=格底色）
 l_val = LIT_L * down_w * (1.0 - t_in)                          # 下壁受光提亮（棱最强）
 gm[..., 0][edge_g] = (np.clip(d_val, 0, 1)[edge_g] * 255).astype(np.uint8)
 gm[..., 1][edge_g] = (np.clip(l_val, 0, 1)[edge_g] * 255).astype(np.uint8)
 gm[..., 2][edge_g] = 255                                           # 槽内 3dp 斜面：shape 满幅
-# 槽底（斜面以内）= −0.68 纯色（0.32）。⚠ **本档不跟随有孔档 v1.1 的「槽底→格底色」变更**
-#（用户 2026-09-29）：无孔珠**不透底**，「孔透坑底死黑」问题在本档不存在 ⇒ 深坑深度感保留。
-gm[..., 0][sd_g < -EDGE_DP * PX] = int(0.32 * 255)
-gm[..., 2][sd_g < -EDGE_DP * PX] = 255                             # 槽底：shape 满幅（⛔ holeless 深坑 0.32 必须保住 ⇒ I-5 分叉）
+# 槽底（斜面以内）= 格底色 0.70（−0.30，对齐有孔档 v1.1 + WXG-T-258：盘面与底槽空槽不再显深黑坑，
+# 槽凹感由 3dp 斜面环承担，cell 形态槽底 B=0 真透以透出下层 base 色，tile 形态读 R=0.70）。
+gm[..., 0][sd_g < -EDGE_DP * PX] = int(0.70 * 255)
+gm[..., 2][sd_g < -EDGE_DP * PX] = 0                               # 槽底真透（128 空间同样只留 3dp 环）
 grid_mask = Image.fromarray(gm, "RGBA")
 
 OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -258,23 +258,18 @@ for name, img in (
     ch = 2 if "mask" in name else 3
     arr = np.array(img, dtype=np.uint8).copy()
     arr[:, :, ch] = np.where(arr[:, :, ch] < SHAPE_RINGING_FLOOR, 0, arr[:, :, ch])
-    # [WXG-T-237 v7.0] **格面 mask 的 B(shape) 在 128 空间直接判定**（不经 LANCZOS 缩放）。
-    # 理由：v7.0 让格外 shape=0 ⇒ 0↔255 硬台阶长达一整圈，而 **PIL 的 LANCZOS 与 TS 侧自实现
-    # LANCZOS 对硬边的振铃幅度不同**（实测残留 1–9/255）⇒ 单靠 `SHAPE_RINGING_FLOOR` 无法让
-    # 两边逐字节一致（对拍门禁 `mask-diff.test.ts` 会红）。治根 = 不缩放：形状本就是二值语义，
-    # 无需抗锯齿（AA 由 R/G 的斜面光照承担）。⛔ 槽口内（3dp 斜面 + 槽底）仍 255 —— 无孔档槽底
-    # 0.32 深坑必须保住（判据 I-5 分叉）。
+    # [WXG-T-237 v7.0 / WXG-T-258 统一] **格面 mask 的 B(shape) 在 128 空间直接判定**（不经 LANCZOS 缩放）：
+    # 无孔档与有孔档统一只留 3dp 斜面环 B=255，槽底与格外一律真透 B=0，使槽底色与 base 趋同。
     if "grid" in name and "mask" in name:
         ys8, xs8 = np.mgrid[0:OUT, 0:OUT]
         pxs = OUT / CELL_DP
         dx8, dy8 = xs8 - OUT / 2, ys8 - OUT / 2
-        # ⚠ 用**本档自身**的槽口参数（无孔档 22dp/角 7dp，⛔ 不可硬编码有孔档的 12/8 —— 那会让
-        # shape 平面比槽口大 1dp ⇒ 与 TS 侧 `spec.slotHalfDp/slotCornerDp` 不一致 ⇒ 对拍门禁红）。
+        # ⚠ 用**本档自身**的槽口参数（无孔档 22dp/角 7dp，与 TS 侧 `spec.slotHalfDp/slotCornerDp` 同源）。
         qx8 = np.abs(dx8) - (SLOT_HALF_DP - SLOT_CORNER_DP) * pxs
         qy8 = np.abs(dy8) - (SLOT_HALF_DP - SLOT_CORNER_DP) * pxs
         sd8 = (np.hypot(np.clip(qx8, 0, None), np.clip(qy8, 0, None))
                + np.minimum(np.maximum(qx8, qy8), 0) - SLOT_CORNER_DP * pxs)
-        arr[:, :, 2] = np.where(sd8 <= 0, 255, 0).astype(np.uint8)
+        arr[:, :, 2] = np.where((sd8 <= 0) & (sd8 >= -EDGE_DP * pxs), 255, 0).astype(np.uint8)
     img = Image.fromarray(arr, "RGBA")
     img.save(OUT_DIR / name)
     print(f"✅ {OUT_DIR / name}")

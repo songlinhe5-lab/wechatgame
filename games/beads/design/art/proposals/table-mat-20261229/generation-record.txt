@@ -1,0 +1,39 @@
+# Table Mat V2.1 Wave 2 资产生成记录（2026-12-29 · WXG-T-1472 · 定稿版）
+
+- **参考基线**：`games/beads/design/art/proposals/table-mat-20261229/concept-{sakura,sky,forest}-sunlight.jpg`
+- **视觉验收合图**：`games/beads/design/art/proposals/table-mat-20261229/wave2-3themes-preview.jpg`（7 组候选对照：`wave2-compare-7.jpg`）
+- **投放目录**：`games/beads/cocos/assets/textures/table-mats/{tiles,corners,ambient}/`（微信分包 `textures`，主包 0 KB 增量）
+- **最终总体积**：18 张 V2.1 PNG 合计 **100.8 KB**（其中 17 张新图 **84.0 KB**，1 张沿用 `tile-warm-paper.png` 16.9 KB）
+
+## 最终定稿渠道与报数汇总
+- **程序化确定性合成（Python / NumPy，0 元）**：锁定 **4 张**（2 张严格四边无缝高白底纹 + 2 张光学/柔光呼吸精灵）
+- **内置 Nano Banana 3（`image-generator`）**：锁定 **7 张**（`sakura-tl/tr/wl/wr` 全套 + `ambient-petal` + `sky-tr` + `forest-wl`）
+- **Token Plan 云端（`dashscope-generate.py --profile token-plan`）**：
+  - `qwen-image-3.0-pro`：**6 次调用 / 出图 6 张 / 浪费 0 张 / 锁定 6 张**（seeds `3001–3006`：`sky-tl/wl/wr`、`forest-tl/tr/wr`）
+  - 首轮 `wan2.7-image`：**7 次调用 / 出图 7 张 / 对比后全部由上述 NB3(1)+Qwen3.0-Pro(6) 替换**
+- **Figma AI**：0 次调用
+
+## 逐件定稿清单与验收读数
+| 路径（相对 `textures/table-mats/`） | 尺寸 | 定稿渠道 / Seed | 体积 | 验收指标 |
+|---|---:|---|---:|---|
+| `tiles/tile-linen-neutral.png` | 128×128 RGB | 程序化周期亚麻（seed 20261230） | 7.8 KB | min=238, max=255, mean=249.22（≥246） |
+| `tiles/tile-paper-neutral.png` | 128×128 RGB | 程序化冷压水彩纸（seed 401-404） | 6.9 KB | min=236, max=255, mean=249.21（≥246） |
+| `corners/sakura-tl.png` | 256×192 pal-256 RGBA | Nano Banana 3（zoom 1.30） | 6.6 KB | alpha0=87.2% |
+| `corners/sakura-tr.png` | 256×192 pal-256 RGBA | Nano Banana 3（zoom 1.05） | 5.5 KB | alpha0=90.6% |
+| `corners/sakura-wl.png` | 160×160 pal-256 RGBA | Nano Banana 3（zoom 1.45） | 2.7 KB | alpha0=93.1% |
+| `corners/sakura-wr.png` | 160×160 pal-256 RGBA | Nano Banana 3（zoom 1.35，二轮替换） | 2.9 KB | alpha0=92.7% |
+| `corners/sky-tl.png` | 256×192 pal-256 RGBA | Token Plan `qwen-image-3.0-pro` seed=3001 | 5.6 KB | alpha0=81.9% |
+| `corners/sky-tr.png` | 256×192 pal-256 RGBA | Nano Banana 3（top_soft 1.5） | 4.5 KB | alpha0=85.6% |
+| `corners/sky-wl.png` | 160×160 pal-256 RGBA | Token Plan `qwen-image-3.0-pro` seed=3002 | 3.7 KB | alpha0=77.8% |
+| `corners/sky-wr.png` | 160×160 pal-256 RGBA | Token Plan `qwen-image-3.0-pro` seed=3003 | 4.9 KB | alpha0=74.0% |
+| `corners/forest-tl.png` | 256×192 pal-256 RGBA | Token Plan `qwen-image-3.0-pro` seed=3004 | 7.0 KB | alpha0=83.3% |
+| `corners/forest-tr.png` | 256×192 pal-256 RGBA | Token Plan `qwen-image-3.0-pro` seed=3005 | 7.9 KB | alpha0=82.7% |
+| `corners/forest-wl.png` | 160×160 pal-256 RGBA | Nano Banana 3（zoom 1.45） | 3.7 KB | alpha0=85.2% |
+| `corners/forest-wr.png` | 160×160 pal-256 RGBA | Token Plan `qwen-image-3.0-pro` seed=3006 | 3.2 KB | alpha0=90.8% |
+| `ambient/ambient-light-soft.png` | 128×128 RGBA | 程序化暖金柔光斑（普通 Alpha） | 4.8 KB | alpha0=53.6% |
+| `ambient/ambient-bubble.png` | 64×64 RGBA | 程序化 4×超采样光学彩虹泡泡 | 6.6 KB | alpha0=34.2% |
+| `ambient/ambient-petal.png` | 48×48 RGBA | Nano Banana 3（zoom 1.35） | 1.8 KB | alpha0=78.6% |
+
+## 编辑器人工操作项（L1 / K-120）
+1. 打开 Cocos Creator 编辑器刷新，自动为上述 **17 张新 PNG** 及 `back-ambient-controller.ts` 签发 `.meta`（禁止手造 `.meta`）。
+2. 在 Cocos 编辑器资源管理器内删除 `textures/table-mats/` 下不再引用的旧版 PNG（仅保留上述 18 张 V2.1 资产），编辑器会自动成对清理 `.meta`（净省包体 `> 1.5 MB`）。

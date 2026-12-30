@@ -229,7 +229,7 @@ export const HOLED_MASK_SPEC: MaskGaugeSpec = {
     beadLayers: HOLED_BEAD_LAYERS,
 };
 
-/** 无孔档 —— **定稿 v1.0-holeless**（槽底 0.32 深坑保留；⛔ 不跟随有孔档的槽底变更）。 */
+/** 无孔档 —— 槽底对齐有孔档 v1.1（0.70 格底色 + 3dp 斜面环真透槽底，消除盘面与底槽深色坑）。 */
 export const HOLeless_MASK_SPEC: MaskGaugeSpec = {
     gauge: 'holeless',
     cellDp: 30,
@@ -245,7 +245,7 @@ export const HOLeless_MASK_SPEC: MaskGaugeSpec = {
     slotHalfDp: 11,
     slotCornerDp: 7,
     slotEdgeDp: 3,
-    slotFloorD: 0.32,
+    slotFloorD: 0.7,
     outsideD: 0.7,
     beadLayers: HOLeless_BEAD_LAYERS,
 };

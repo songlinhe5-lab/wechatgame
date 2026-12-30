@@ -54,7 +54,7 @@ describe('MaskSpec · 层集同源（DEC-3「⛔ 不得手写第二份系数」�
         expect(HOLeless_MASK_SPEC.beadLayers).toEqual(layerSource('layers-holeless.json').beadLayers);
     });
 
-    it('两档定稿口径：珠 26/24dp、孔 ⌀12/无孔、frame 1dp、四扇 0.70/0.63/0.52/0.42、槽底 0.70/0.32', () => {
+    it('两档定稿口径：珠 26/24dp、孔 ⌀12/无孔、frame 1dp、四扇 0.70/0.63/0.52/0.42、槽底统一 0.70', () => {
         expect(HOLED_MASK_SPEC.beadDp).toBe(26);
         expect(HOLED_MASK_SPEC.holeDp).toBe(12);
         expect(HOLED_MASK_SPEC.holeRingDp).toBe(1);
@@ -63,7 +63,7 @@ describe('MaskSpec · 层集同源（DEC-3「⛔ 不得手写第二份系数」�
         expect(HOLED_MASK_SPEC.outsideD).toBe(0.7);
         expect(HOLeless_MASK_SPEC.beadDp).toBe(24);
         expect(HOLeless_MASK_SPEC.holeDp).toBe(0);
-        expect(HOLeless_MASK_SPEC.slotFloorD).toBe(0.32);
+        expect(HOLeless_MASK_SPEC.slotFloorD).toBe(0.7);
         expect(HOLeless_MASK_SPEC.outsideD).toBe(0.7);
         // 外框四扇：0.42 + 0.28×(1.0 | 0.75 | 0.35) = 0.70 / 0.63 / 0.52（冻结值）
         expect(0.42 + 0.28 * 1.0).toBeCloseTo(0.7, 10);
@@ -189,16 +189,16 @@ describe('computeMaskField · 编码不变式（DEC-6，承 ADR-0028 §2.1）', 
     //      起格底改真透，只剩斜面环）。
     //  ② **格外** B = 0 ⇒ 透明 ⇒ 露出调用方在下方画的 `−0.30` 底色层。
     //  ③ 零中间带（无振铃残留）⇒ 形状是**纯二值**，格面边界不会糊。
-    it('I-4 格面 B：斜面环 255 / 格外 0（有孔档格底亦真透，纯二值零振铃）', () => {
+    it('I-4 格面 B：斜面环 255 / 槽底与格外 0（两档统一格底真透，纯二值零振铃）', () => {
         const c = Math.floor(w / 2);
         for (const gauge of ['holed', 'holeless'] as const) {
-            const f = computeMaskField('cell', maskSpecFor(gauge), w);
-            // ① 槽心（格底）：`[WXG-T-258]` 有孔档 = **真透**（格面 mask 只剩 3dp 斜面环结构件，
-            //   格底纯色由下层 L0 底 tile / 托盘 base rect 承担）；无孔档 = 255（0.32 深坑 = 假孔，属结构件）。
-            expect(f.data[(c * w + c) * 4 + 2], `${gauge} 槽底 shape`).toBe(gauge === 'holed' ? 0 : 255);
-            // ①b 斜面环带中点（10.5dp ∈ 无孔槽口 11dp / 有孔环带 9–12dp）两档都必须不透明
-            //   ⇒ 钉住「结构件没被抹平」（否则本批改法会退化成「整格透明」而门仍绿）。
-            const ring = Math.round(c + 10.5 * (w / 30));
+            const spec = maskSpecFor(gauge);
+            const f = computeMaskField('cell', spec, w);
+            // ① 槽心（格底）：两档统一真透（格面 mask 只剩 3dp 斜面环结构件，格底纯色由下层承担）。
+            expect(f.data[(c * w + c) * 4 + 2], `${gauge} 槽底 shape`).toBe(0);
+            // ①b 斜面环带中点（有孔 10.5dp / 无孔 9.5dp）两档都必须不透明 ⇒ 钉住结构件未被抹平。
+            const ringMidDp = spec.slotHalfDp - spec.slotEdgeDp / 2;
+            const ring = Math.round(c + ringMidDp * (w / 30));
             expect(f.data[(c * w + ring) * 4 + 2], `${gauge} 斜面环 shape`).toBe(255);
             // ② 格外（四角 + 边缘中点）= 0
             for (const [x, y] of [[1, 1], [1, c], [c, 1], [w - 2, c], [c, w - 2], [w - 2, w - 2]] as const) {
@@ -212,12 +212,12 @@ describe('computeMaskField · 编码不变式（DEC-6，承 ADR-0028 §2.1）', 
         }
     });
 
-    it('I-5/I-6 槽底按档定值（holed 0.70 / holeless 0.32）· 格外 0.70', () => {
+    it('I-5/I-6 槽底与格外两档统一 0.70（格底色）', () => {
         const holed = computeMaskField('cell', HOLED_MASK_SPEC, w);
         const holeless = computeMaskField('cell', HOLeless_MASK_SPEC, w);
         const c = Math.floor(w / 2);
         expect(Math.abs(px(holed, c, c, 0) - Math.trunc(0.7 * 255))).toBeLessThanOrEqual(1);
-        expect(Math.abs(px(holeless, c, c, 0) - Math.trunc(0.32 * 255))).toBeLessThanOrEqual(1);
+        expect(Math.abs(px(holeless, c, c, 0) - Math.trunc(0.7 * 255))).toBeLessThanOrEqual(1);
         expect(Math.abs(px(holed, 1, 1, 0) - Math.trunc(0.7 * 255))).toBeLessThanOrEqual(1);
         expect(Math.abs(px(holeless, 1, 1, 0) - Math.trunc(0.7 * 255))).toBeLessThanOrEqual(1);
     });

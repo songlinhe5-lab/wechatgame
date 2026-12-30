@@ -106,22 +106,17 @@ function invariantFailures(kind, gauge, spec, field) {
     if (kind === 'cell') {
         const bAt = (x, y) => data[(y * w + x) * 4 + 2];
         const c = Math.floor(w / 2);
-        if (spec.gauge === 'holeless') {
-            if (bAt(c, c) !== 255) {
-                fails.push(`I-4 槽底 B≠255 @px${c},${c} = ${bAt(c, c)}（无孔档槽底 = 0.32 深坑，结构件必须不透明：判据 I-5 分叉）`);
-            }
-        } else if (bAt(c, c) !== 0) {
-            fails.push(`I-4 槽底 B≠0 @px${c},${c} = ${bAt(c, c)}（[WXG-T-258] 有孔档格底真透，与纯色底混合）`);
+        if (bAt(c, c) !== 0) {
+            fails.push(`I-4 槽底 B≠0 @px${c},${c} = ${bAt(c, c)}（有孔与无孔档统一格底真透，与纯色底混合）`);
         }
         if (bAt(1, 1) !== 0) {
             fails.push(`I-4 格外 B≠0 @px1,1 = ${bAt(1, 1)}（格外须透明以露出 −0.30 底色层）`);
         }
-        if (spec.gauge !== 'holeless') {
-            // 环带正向腿：中心正上 10.5dp 处（槽口半宽 12dp、环深 3dp ⇒ sd = −1.5dp ∈ 环带内）。
-            const ry = c - Math.round((10.5 / spec.cellDp) * w);
-            if (bAt(c, ry) !== 255) {
-                fails.push(`I-4 斜面环 B≠255 @px${c},${ry} = ${bAt(c, ry)}（正向腿：3dp 环带必须不透明，防「整格透明」假绿）`);
-            }
+        // 环带正向腿：中心正上 (slotHalfDp - slotEdgeDp/2) 处（有孔 10.5dp / 无孔 9.5dp ∈ 3dp 环带内）。
+        const ringMidDp = spec.slotHalfDp - spec.slotEdgeDp / 2;
+        const ry = c - Math.round((ringMidDp / spec.cellDp) * w);
+        if (bAt(c, ry) !== 255) {
+            fails.push(`I-4 斜面环 B≠255 @px${c},${ry} = ${bAt(c, ry)}（正向腿：3dp 环带必须不透明，防「整格透明」假绿）`);
         }
         for (let i = 0; i < w * w; i++) {
             const b = data[i * 4 + 2];

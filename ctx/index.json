@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4643,
       "lines": 150,
-      "sha256": "df516eb0d135c1d899c29ff0019c53b64306eaf523c49caffb0652ad0d01cd22",
+      "sha256": "dad6d00204ce0daa0693486093ef7ce16d125e72194f2cea9f16a6a3124cfd23",
       "tier": "normal",
       "sections": [
         {
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "d00fc7c7007417f302597a1cc453602c5d04809c78d21a5df64656db6a241cd6",
+      "sha256": "65ac0dcaf0e311cebbaecd23d48da5e70a87a81417325847e5b41f5f7d2ff594",
       "tier": "normal",
       "sections": [
         {
@@ -22724,6 +22724,61 @@
       ]
     },
     {
+      "path": "games/beads/design/art/proposals/table-mat-20261228/README.md",
+      "tokens": 779,
+      "lines": 29,
+      "sha256": "1a573dcd639caf55f4640a7d9a9101bef835184e01f65e91b755d5d14fa9cef8",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§台面垫设计提案图档（2026-12-28）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 30,
+          "tokens": 765,
+          "summary": "关联上位规格：games/beads/design/proposals/2026-12-27-table-mat-upg",
+          "keywords": [
+            "games",
+            "beads",
+            "design",
+            "proposals",
+            "table",
+            "mat"
+          ]
+        },
+        {
+          "anchor": "§一、一期定调：轻盈两层无框方案（A/B/C 全量实现供真机对比）",
+          "level": 2,
+          "startLine": 9,
+          "endLine": 20,
+          "tokens": 416,
+          "summary": "2026-12-28 拍板：默认款 warm-paper 保持纯色背景、一期不做设计；一期 3 款付费主题取消第二层框架",
+          "keywords": [
+            "warm",
+            "paper",
+            "一期定调",
+            "轻盈两层无框",
+            "方案",
+            "全量实现供真"
+          ]
+        },
+        {
+          "anchor": "§二、历史探索与二期高定参考留档（不纳入一期实现）",
+          "level": 2,
+          "startLine": 21,
+          "endLine": 30,
+          "tokens": 176,
+          "summary": "以下图档保留作为 二期高定款（1,200–2,000 豆档，升级 9-Slice 工艺厚框 + 双线海报印章） 的视觉参",
+          "keywords": [
+            "Slice",
+            "历史探索与二",
+            "期高定参考留",
+            "不纳入一期实"
+          ]
+        }
+      ]
+    },
+    {
       "path": "games/beads/design/art/proposals/ui-style-redesign/art-bible-proposal.md",
       "tokens": 7745,
       "lines": 216,
@@ -38633,18 +38688,18 @@
     },
     {
       "path": "games/beads/design/proposals/2026-12-27-table-mat-upgrade-design.md",
-      "tokens": 6022,
-      "lines": 190,
-      "sha256": "54e7ab68ba4f5bc011106acc31868f9c51d4a49d5fd3addd5077a8e6922feb5e",
+      "tokens": 6448,
+      "lines": 200,
+      "sha256": "b62c4cfff5567d4f5134b2a6915c6053b9781454d34a8bcf0c0d9d45c95aee2f",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§《千面拼豆》台面垫系统升级设计规格",
           "level": 1,
           "startLine": 1,
-          "endLine": 191,
-          "tokens": 6004,
-          "summary": "版本：v1.1（按 2026-12-27 评审裁定修订）",
+          "endLine": 201,
+          "tokens": 6431,
+          "summary": "版本：v1.2（按 2026-12-28 视觉方案评审修订）",
           "keywords": [
             "千面拼豆",
             "台面垫系统升",
@@ -38652,10 +38707,23 @@
           ]
         },
         {
+          "anchor": "§v1.2 修订摘要（2026-12-28 拍板 · 相对 v1.1）",
+          "level": 3,
+          "startLine": 16,
+          "endLine": 24,
+          "tokens": 356,
+          "summary": "1. 一期降噪为「轻盈两层无框」结构，第二层框架留作二期高定档位：",
+          "keywords": [
+            "修订摘要",
+            "拍板",
+            "相对"
+          ]
+        },
+        {
           "anchor": "§v1.1 修订摘要（相对 v1.0）",
           "level": 3,
-          "startLine": 15,
-          "endLine": 21,
+          "startLine": 25,
+          "endLine": 31,
           "tokens": 252,
           "summary": "1. 一期收敛为 4 款（1 默认 + 3 轻量付费，无加成）：一期商店仅投放 warm-paper（0）、cool-v",
           "keywords": [
@@ -38669,8 +38737,8 @@
         {
           "anchor": "§1 背景、定位与单一主线",
           "level": 2,
-          "startLine": 22,
-          "endLine": 48,
+          "startLine": 32,
+          "endLine": 58,
           "tokens": 934,
           "summary": "",
           "keywords": [
@@ -38681,8 +38749,8 @@
         {
           "anchor": "§1.1 现状诊断",
           "level": 3,
-          "startLine": 24,
-          "endLine": 30,
+          "startLine": 34,
+          "endLine": 40,
           "tokens": 284,
           "summary": "当前台面垫仅靠 SKIN_SURFACE_TOKEN_KEYS（9 个浅色表面 token）与 drawTableMat",
           "keywords": [
@@ -38695,8 +38763,8 @@
         {
           "anchor": "§1.2 确立单一主线与分期边界",
           "level": 3,
-          "startLine": 31,
-          "endLine": 40,
+          "startLine": 41,
+          "endLine": 50,
           "tokens": 324,
           "summary": "为避免多系统强关联造成理解负担，台面垫升级严格收敛为单一主线：",
           "keywords": [
@@ -38707,8 +38775,8 @@
         {
           "anchor": "§1.3 明确不做（Out of Scope）",
           "level": 3,
-          "startLine": 41,
-          "endLine": 48,
+          "startLine": 51,
+          "endLine": 58,
           "tokens": 295,
           "summary": "不做夜间/暗黑模式台面垫：本游戏 16 色拼豆仅依赖「色相 + 明度」双编码（已移除符号层，systems-index.",
           "keywords": [
@@ -38722,8 +38790,8 @@
         {
           "anchor": "§2 一期详细设计规格（可执行、可验收）",
           "level": 2,
-          "startLine": 49,
-          "endLine": 146,
+          "startLine": 59,
+          "endLine": 156,
           "tokens": 2855,
           "summary": "",
           "keywords": [
@@ -38736,8 +38804,8 @@
         {
           "anchor": "§2.1 一期投放范围与存量衔接（`games/beads/src/config/skins/registry.ts`）",
           "level": 3,
-          "startLine": 51,
-          "endLine": 75,
+          "startLine": 61,
+          "endLine": 85,
           "tokens": 490,
           "summary": "一期皮肤馆台面垫列表收敛为 4 款（1 默认 + 3 轻量付费，均无局内加成）：",
           "keywords": [
@@ -38752,8 +38820,8 @@
         {
           "anchor": "§2.2 局内桌面轻装饰规格（`games/beads/src/view/wood-controls.ts`）",
           "level": 3,
-          "startLine": 76,
-          "endLine": 106,
+          "startLine": 86,
+          "endLine": 116,
           "tokens": 959,
           "summary": "#### 2.2.1 视觉安全区与构图纪律（中区绝对静默）",
           "keywords": [
@@ -38768,8 +38836,8 @@
         {
           "anchor": "§2.3 分享海报与预览弹窗双端差异化规格（`games/beads/src/view/poster-view.ts`）",
           "level": 3,
-          "startLine": 107,
-          "endLine": 120,
+          "startLine": 117,
+          "endLine": 130,
           "tokens": 435,
           "summary": "分享差异是每个主题的必选能力，本期需补齐「分享卡」与「竖版预览弹窗」的一致性：",
           "keywords": [
@@ -38784,8 +38852,8 @@
         {
           "anchor": "§2.4 皮肤馆预览与确认弹窗优化（`confirm-page.ts` & `theme-cards.ts`）",
           "level": 3,
-          "startLine": 121,
-          "endLine": 130,
+          "startLine": 131,
+          "endLine": 140,
           "tokens": 246,
           "summary": "1. 确认弹窗补充 tagline（games/beads/src/view/skins-content/confirm",
           "keywords": [
@@ -38800,8 +38868,8 @@
         {
           "anchor": "§2.5 工程约束与一期验收标准（WHEN / THEN）",
           "level": 3,
-          "startLine": 131,
-          "endLine": 146,
+          "startLine": 141,
+          "endLine": 156,
           "tokens": 603,
           "summary": "#### 工程与包体硬指标",
           "keywords": [
@@ -38814,8 +38882,8 @@
         {
           "anchor": "§3 二期规划蓝图：高定重展示 + 4 选池零分数微加成（独立里程碑）",
           "level": 2,
-          "startLine": 147,
-          "endLine": 184,
+          "startLine": 157,
+          "endLine": 194,
           "tokens": 1394,
           "summary": "核心理念：对标「重炫耀、重展示 + 王者 +10 级同权重微加成」——二期高价款（1,200–2,000 豆档）的核心溢",
           "keywords": [
@@ -38829,8 +38897,8 @@
         {
           "anchor": "§3.1 系统平衡五条铁律（护栏）",
           "level": 3,
-          "startLine": 151,
-          "endLine": 157,
+          "startLine": 161,
+          "endLine": 167,
           "tokens": 282,
           "summary": "1. 绝不触碰排行榜与结算分公式：不加任何结算分百分比加成、固定加分或得分乘子（明确排除「结算分 +2%」与 FLOW_",
           "keywords": [
@@ -38843,8 +38911,8 @@
         {
           "anchor": "§3.2 二期 4 选池「零分数微加成」清单（全池 0 分数影响）",
           "level": 3,
-          "startLine": 158,
-          "endLine": 168,
+          "startLine": 168,
+          "endLine": 178,
           "tokens": 444,
           "summary": "1. 心流宽容（容错流） FLOW_COMBO_WINDOWS_S 全档 +0.2s（Lv0 3.2→3.4s，Lv4 ",
           "keywords": [
@@ -38859,8 +38927,8 @@
         {
           "anchor": "§3.3 二期高定款规划草案（承接预留 3 款 + 可扩第 4 款）",
           "level": 3,
-          "startLine": 169,
-          "endLine": 177,
+          "startLine": 179,
+          "endLine": 187,
           "tokens": 269,
           "summary": "walnut-light（胡桃浅木垫） 1,200 双层榫卯木框压边 + 四角铜铆钉 + 仿木雕方印「匠艺案台」 取回续",
           "keywords": [
@@ -38875,8 +38943,8 @@
         {
           "anchor": "§3.4 二期校验与远期演进",
           "level": 3,
-          "startLine": 178,
-          "endLine": 184,
+          "startLine": 188,
+          "endLine": 194,
           "tokens": 183,
           "summary": "一期实测反哺：二期启动前先读取一期 4 款台面垫的购买率、切换率与海报分享率，校验玩家对展示溢价的真实买单意愿。",
           "keywords": [
@@ -38887,8 +38955,8 @@
         {
           "anchor": "§4 下一步确认项",
           "level": 2,
-          "startLine": 185,
-          "endLine": 191,
+          "startLine": 195,
+          "endLine": 201,
           "tokens": 192,
           "summary": "[x] 一期范围：已锁定为 1 默认 + 3 轻量付费（无加成）（warm-paper / cool-violet / ",
           "keywords": [
@@ -113075,17 +113143,17 @@
     },
     {
       "path": "production/qa/asset-provenance.md",
-      "tokens": 18461,
-      "lines": 419,
-      "sha256": "2674e55c23316ac2b4c2c89f8483d2fd121c28f3fa52b8f2772e4c8b13ed9439",
+      "tokens": 18876,
+      "lines": 428,
+      "sha256": "1f2c5cd62b8b8df2c0038298b582a95e37a41a0d7491d3ec4f7f5bc3bb0ed510",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§归档资源生成史（Asset Provenance）",
           "level": 1,
           "startLine": 1,
-          "endLine": 420,
-          "tokens": 18448,
+          "endLine": 429,
+          "tokens": 18862,
           "summary": "本件是「每张进 final/ 的图从哪来」的唯一正本。 建件 = 用户 2026-11-01 令「统一使用图片生成文档，",
           "keywords": [
             "Asset",
@@ -113597,6 +113665,22 @@
             "Flare",
             "play",
             "ui_combo_plaque_lv1_wood_9s"
+          ]
+        },
+        {
+          "anchor": "§台面垫一期轻盈两层无框 A/B/C 贴图批（2026-12-28 · WXG-T-1465 · Gemini Image Gen）",
+          "level": 2,
+          "startLine": 421,
+          "endLine": 429,
+          "tokens": 385,
+          "summary": "tiles/tile-{cool-violet,sakura-linen,celadon-cloth}.png 3 张 ",
+          "keywords": [
+            "WXG",
+            "Gemini",
+            "Image",
+            "Gen",
+            "tiles",
+            "tile"
           ]
         }
       ]
@@ -127143,9 +127227,9 @@
     },
     {
       "path": "production/qa/token-plan-usage-ledger.md",
-      "tokens": 4043,
-      "lines": 32,
-      "sha256": "e76bf42381b12641ad9485a49daff5e286ff1934c25de1fef86a66abcf79ad41",
+      "tokens": 4471,
+      "lines": 36,
+      "sha256": "7ab8f98cbf6055413095cd19fe7ec80df6ec794e7b1cd80afb548884d79afc92",
       "tier": "normal",
       "sections": []
     },
@@ -191580,6 +191664,391 @@
             "tests",
             "level",
             "flow"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-table-mat-phase1-abc-comparison/checklist.md",
+      "tokens": 728,
+      "lines": 25,
+      "sha256": "80325ad48503e8e5af2def70fd130f8c8980abb9fcda87a297e77f8a2f56e7e6",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Acceptance Checklist: beads-table-mat-phase1-abc-comparison (`WXG-T-1465` 规划稿)",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 26,
+          "tokens": 705,
+          "summary": "",
+          "keywords": [
+            "WXG-T-1465",
+            "Acceptance",
+            "Checklist",
+            "beads",
+            "table",
+            "mat"
+          ]
+        },
+        {
+          "anchor": "§1 设计与资产门禁",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 7,
+          "tokens": 134,
+          "summary": "[ ] 3 份无框轻盈对比稿已落档于 games/beads/design/art/proposals/table-ma",
+          "keywords": [
+            "§1",
+            "games",
+            "beads",
+            "design",
+            "art",
+            "proposals"
+          ]
+        },
+        {
+          "anchor": "§2 工程与功能不变量",
+          "level": 2,
+          "startLine": 8,
+          "endLine": 14,
+          "tokens": 279,
+          "summary": "[ ] BlitCommand.back?: boolean 缺省态与旧版逐字节一致；back: true 贴图在 Ha",
+          "keywords": [
+            "§2",
+            "BlitCommand",
+            "back",
+            "boolean",
+            "true",
+            "工程与功能不"
+          ]
+        },
+        {
+          "anchor": "§3 自动化门禁（执行完成时回填证据）",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 21,
+          "tokens": 71,
+          "summary": "[ ] pnpm run framework:sync:check",
+          "keywords": [
+            "§3",
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "check"
+          ]
+        },
+        {
+          "anchor": "§4 真机目检 `[R]`（不可自动化，需真机实测勾选）",
+          "level": 2,
+          "startLine": 22,
+          "endLine": 26,
+          "tokens": 161,
+          "summary": "[ ] [R] 微信开发者工具 / 真机进入设置弹窗，验证「台面垫款式」A/B/C 切换流畅、重启读档保留当前档位。",
+          "keywords": [
+            "[R]",
+            "§4",
+            "真机目检",
+            "不可自动化",
+            "需真机实测勾"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-table-mat-phase1-abc-comparison/spec.md",
+      "tokens": 3270,
+      "lines": 113,
+      "sha256": "2cd2a8482fc48cf717b4f6956bbb562645b0a971a82850eed566af481da42ef4",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Feature Spec: beads-table-mat-phase1-abc-comparison",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 114,
+          "tokens": 3257,
+          "summary": "Feature：beads-table-mat-phase1-abc-comparison",
+          "keywords": [
+            "Feature",
+            "Spec",
+            "beads",
+            "table",
+            "mat",
+            "phase1"
+          ]
+        },
+        {
+          "anchor": "§1 背景与目标",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 23,
+          "tokens": 265,
+          "summary": "对照 2026-12-28 最新设计拍板：",
+          "keywords": [
+            "背景与目标"
+          ]
+        },
+        {
+          "anchor": "§2 9 套方案资产与切图矩阵",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 44,
+          "tokens": 623,
+          "summary": "",
+          "keywords": [
+            "套方案资产与",
+            "切图矩阵"
+          ]
+        },
+        {
+          "anchor": "§2.1 三主题 × 三方案清单",
+          "level": 3,
+          "startLine": 26,
+          "endLine": 33,
+          "tokens": 257,
+          "summary": "cool-violet（冷紫灰） 淡影薰衣草：绒纸底纹 + 对角水彩薰衣草枝 星月微光：细麻紫雾 + 对角新月、微光星芒",
+          "keywords": [
+            "cool",
+            "violet",
+            "三主题",
+            "三方案清单"
+          ]
+        },
+        {
+          "anchor": "§2.2 切图规格与包体预算（严守 4096 KB 主包红线）",
+          "level": 3,
+          "startLine": 34,
+          "endLine": 44,
+          "tokens": 333,
+          "summary": "第一层 · 无缝平铺底纹（Seamless Tile）：",
+          "keywords": [
+            "Seamless",
+            "Tile",
+            "切图规格与包",
+            "体预算",
+            "严守",
+            "主包红线"
+          ]
+        },
+        {
+          "anchor": "§3 核心工程契约",
+          "level": 2,
+          "startLine": 45,
+          "endLine": 83,
+          "tokens": 1394,
+          "summary": "",
+          "keywords": [
+            "核心工程契约"
+          ]
+        },
+        {
+          "anchor": "§3.1 框架最小扩展：`BlitCommand.back?: boolean`（L0 + 渲染后端）",
+          "level": 3,
+          "startLine": 47,
+          "endLine": 54,
+          "tokens": 309,
+          "summary": "现状 packages/framework/src/contracts/render.ts 的 BlitCommand ",
+          "keywords": [
+            "BlitCommand.back?: boolean",
+            "BlitCommand",
+            "back",
+            "boolean",
+            "packages",
+            "framework"
+          ]
+        },
+        {
+          "anchor": "§3.2 设置弹窗 A/B/C 实时切换开关（沿 `cycle-cat-style` 先例）",
+          "level": 3,
+          "startLine": 55,
+          "endLine": 64,
+          "tokens": 317,
+          "summary": "1. 类型与存档契约（免升版本号）：",
+          "keywords": [
+            "cycle-cat-style",
+            "cycle",
+            "cat",
+            "style",
+            "设置弹窗",
+            "实时切换开关"
+          ]
+        },
+        {
+          "anchor": "§3.3 台面垫渲染改造与多屏尺寸适配（`table-mat-surface.ts`）",
+          "level": 3,
+          "startLine": 65,
+          "endLine": 83,
+          "tokens": 697,
+          "summary": "多屏尺寸与异形比例适配硬契约（覆盖 16:9 750×1334、超长全面屏 19.5:9 / 20:9 如 750×16",
+          "keywords": [
+            "table-mat-surface.ts",
+            "table",
+            "mat",
+            "surface",
+            "台面垫渲染改",
+            "造与多屏尺寸"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更预估白名单",
+          "level": 2,
+          "startLine": 84,
+          "endLine": 106,
+          "tokens": 363,
+          "summary": "",
+          "keywords": [
+            "文件变更预估",
+            "白名单"
+          ]
+        },
+        {
+          "anchor": "§框架层（最小扩展）",
+          "level": 3,
+          "startLine": 86,
+          "endLine": 91,
+          "tokens": 69,
+          "summary": "packages/framework/src/contracts/render.ts",
+          "keywords": [
+            "packages",
+            "framework",
+            "src",
+            "contracts",
+            "render",
+            "框架层"
+          ]
+        },
+        {
+          "anchor": "§业务与视图层（`games/beads/src/` + Cocos 自动镜像）",
+          "level": 3,
+          "startLine": 92,
+          "endLine": 100,
+          "tokens": 203,
+          "summary": "games/beads/src/config/skins/mat-variants.ts（新增：A/B/C 9 套方案纹",
+          "keywords": [
+            "games/beads/src/",
+            "games",
+            "beads",
+            "src",
+            "Cocos",
+            "config"
+          ]
+        },
+        {
+          "anchor": "§资产与测试",
+          "level": 3,
+          "startLine": 101,
+          "endLine": 106,
+          "tokens": 54,
+          "summary": "games/beads/cocos/assets/resources/textures/table-mats/{tile",
+          "keywords": [
+            "games",
+            "beads",
+            "cocos",
+            "assets",
+            "resources",
+            "textures"
+          ]
+        },
+        {
+          "anchor": "§5 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 107,
+          "endLine": 114,
+          "tokens": 353,
+          "summary": "1. S1 · 默认暖纸纯净无漂移：WHEN 穿戴 warm-paper 且任意切换 matVariant = 'a' ",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "warm",
+            "paper",
+            "matVariant",
+            "验收场景"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-table-mat-phase1-abc-comparison/tasks.md",
+      "tokens": 968,
+      "lines": 28,
+      "sha256": "6e24b5afa917a14dd84467666e67091439c130671fe3b4fb5a4ea0a012eb8de2",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: beads-table-mat-phase1-abc-comparison (`WXG-T-1465` 规划稿)",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 29,
+          "tokens": 949,
+          "summary": "关联规格：production/specs/beads-table-mat-phase1-abc-comparison/",
+          "keywords": [
+            "WXG-T-1465",
+            "Tasks",
+            "beads",
+            "table",
+            "mat",
+            "phase1"
+          ]
+        },
+        {
+          "anchor": "§Stage 1 · 美术资产生产与进包（A/B/C 共 9 套）",
+          "level": 2,
+          "startLine": 9,
+          "endLine": 13,
+          "tokens": 195,
+          "summary": "[x] T1.1 生成并裁切 3 款主题无缝平铺底纹贴图（128×128 无缝 PNG：绒纸 0.39 KB / 细密亚",
+          "keywords": [
+            "Stage",
+            "PNG",
+            "美术资产生产",
+            "与进包"
+          ]
+        },
+        {
+          "anchor": "§Stage 2 · 渲染通道与设置切换底座",
+          "level": 2,
+          "startLine": 14,
+          "endLine": 18,
+          "tokens": 197,
+          "summary": "[x] T2.1 扩展框架 BlitCommand / BlitOptions / RenderModelBuilder",
+          "keywords": [
+            "Stage",
+            "BlitCommand",
+            "BlitOptions",
+            "RenderModelBuilder",
+            "渲染通道与设",
+            "置切换底座"
+          ]
+        },
+        {
+          "anchor": "§Stage 3 · 一期两层无框台面垫落码与双端同步",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 25,
+          "tokens": 250,
+          "summary": "[x] T3.1 改造 games/beads/src/view/table-mat-surface.ts：",
+          "keywords": [
+            "Stage",
+            "games",
+            "beads",
+            "src",
+            "view",
+            "table"
+          ]
+        },
+        {
+          "anchor": "§Stage 4 · 真机 A/B/C 对比与定稿收尾",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 29,
+          "tokens": 141,
+          "summary": "[ ] T4.1 [R] 真机 / 微信开发者工具在标准屏（16:9）、全面长屏（19.5:9/20:9）与宽屏/平板（",
+          "keywords": [
+            "Stage",
+            "真机",
+            "对比与定稿收"
           ]
         }
       ]

@@ -233,7 +233,6 @@ function cellShapePlane(spec: MaskGaugeSpec, size: number): Uint8Array {
     const c = size / 2;
     const q = (spec.slotHalfDp - spec.slotCornerDp) * px;
     const cornerPx = spec.slotCornerDp * px;
-    const ringOnly = spec.gauge !== 'holeless';
     const edgePx = spec.slotEdgeDp * px;
     for (let y = 0; y < size; y += 1) {
         const dy = y - c;
@@ -242,7 +241,7 @@ function cellShapePlane(spec: MaskGaugeSpec, size: number): Uint8Array {
             const qx = Math.abs(dx) - q;
             const qy = Math.abs(dy) - q;
             const sd = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - cornerPx;
-            out[y * size + x] = sd <= 0 && (!ringOnly || sd >= -edgePx) ? 255 : 0;
+            out[y * size + x] = sd <= 0 && sd >= -edgePx ? 255 : 0;
         }
     }
     return out;

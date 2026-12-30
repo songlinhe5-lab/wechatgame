@@ -1,16 +1,26 @@
 # 《千面拼豆》台面垫系统升级设计规格
 
-- **版本**：v1.1（按 2026-12-27 评审裁定修订）
-- **日期**：2026-12-27
-- **状态**：方向已定稿 · 一期待启动实现
+- **版本**：v1.2（按 2026-12-28 视觉方案评审修订）
+- **日期**：2026-12-28
+- **状态**：方向已定稿 · 一期两层无框 A/B/C 真机比选方案待启动
 - **所属模块**：`games/beads` — 皮肤馆（台面垫）/ 对局桌面 / 成品分享海报
 - **权威依据**：
   - `games/beads/design/worldview-bible.md`（§2.1 午后日光色温、§3 四层材质宪法、§4.2 台面垫红线）
   - `games/beads/design/gdd/systems-index.md`（v2.38，§3.1 布局带、§3.3 全景导航、§3.6 道具、§3.7 星级、§3.8 无障碍双编码、§3.10 心流连击）
   - `games/beads/design/proposals/star-economy-and-retention.md`（§17 一期 30 天经济模型与中后期吸豆承接）
+  - `games/beads/design/art/proposals/table-mat-20261228/README.md`（2026-12-28 一期两层无框 A/B/C 落档设计图）
   - `games/beads/src/config/skins/registry.ts` & `cool-violet.ts`（台面垫注册表与 HSV 机械门禁）
-  - `games/beads/src/view/wood-controls.ts`、`play-page.ts`、`poster-view.ts`、`skins-content/confirm-page.ts`、`skins-content/theme-cards.ts`
+  - `games/beads/src/view/table-mat-surface.ts`、`play-page.ts`、`poster-view.ts`、`settings-content.ts`、`skins-content/confirm-page.ts`、`skins-content/theme-cards.ts`
   - `production/plans/2026-12-24-beads-prelaunch-master-plan.md`（包体红线与渲染约束）
+
+### v1.2 修订摘要（2026-12-28 拍板 · 相对 v1.1）
+1. **一期降噪为「轻盈两层无框」结构，第二层框架留作二期高定档位**：
+   - 默认款 `warm-paper` 保持纯色静底，一期不做额外图案/框架设计；
+   - 一期 3 款付费垫（`cool-violet` / `sakura-linen` / `celadon-cloth`）**取消第二层框架绘制**，改为「**第一层 · 轻盈纹理通铺（无缝静底）+ 第二层 · 淡雅边角图案点缀（2D 水彩透明贴花）**」，整体更淡、更通透，HUD 仅改色不改样式；
+   - 带立体厚度感的 9-Slice 工艺包边框架保留给二期高定款，拉出一期轻量款与二期高定款的视觉层级差。
+2. **A/B/C 三套方向全量实现 + 设置页实时切换比选**：
+   - 3 款付费垫各自落档的 A/B/C 共 9 套轻盈无框方案（`design/art/proposals/table-mat-20261228/p1-light-*.jpg`）全部接入工程实现；
+   - 在设置弹窗新增「台面垫款式（方案 A / 方案 B / 方案 C）」切换行（沿 `cycle-cat-style` 先例，位于初始视窗外零金样漂移），供真机实测对比并敲定最终线上保留款，定稿后再清理落选切图释放包体。
 
 ### v1.1 修订摘要（相对 v1.0）
 1. **一期收敛为 4 款（1 默认 + 3 轻量付费，无加成）**：一期商店仅投放 `warm-paper`（0）、`cool-violet`（150）、`sakura-linen`（250）、`celadon-cloth`（350）；其余 3 款（`walnut-light`、`winter-fleece`、`gingham-linen`）升格留作二期高定功能款。

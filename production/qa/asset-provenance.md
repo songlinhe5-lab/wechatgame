@@ -417,3 +417,12 @@ python3 games/beads/design/ai-workflows/trace-figma-icons.py
 | `menu/ui_cat_paw_bubble_9s@2x.png` | `380×128` RGBA / **53.3 KiB** (`54,585 B`) | α0 `5.5%` / α255 `92.5%` | 同上 | `969:76` · `proposals/hint-v3-20261225/` | WXG-T-1427 → WXG-T-1428 |
 
 > **说明**：Figma AI credits 消耗 `gpt-image-2.5-flare` × 5 次调用、出图 5 张、浪费 0 张（未调 Sunburst）；5 枚合计 **`275,042 B`（`268.6 KiB` ≤ `300 KiB`）**，全件 `leak(1..6)=0`、无内嵌文字。对照板与脚本留档于 `games/beads/design/art/proposals/hint-v3-20261225/`（`generation-record.txt` / `finalize-v3-assets.py` / `v3-comparison-board.png`）。
+
+## 台面垫一期轻盈两层无框 A/B/C 贴图批（2026-12-28 · WXG-T-1465 · Gemini Image Gen）
+
+| 入库目录（`games/beads/cocos/assets/resources/textures/table-mats/`） | 数量与尺寸 | 模式 / 合计体积 | 生成与处理方式 | 设计稿留档 | 关联 |
+|---|---|---|---|---|---|
+| `tiles/tile-{cool-violet,sakura-linen,celadon-cloth}.png` | 3 张 `128×128` | RGB / **3.7 KB**（0.39 / 1.92 / 1.35 KB） | Gemini Image Gen 生成 3 张细微底纹母图 → Python/PIL 环形 2D 镜像混合无缝化 + 8-bit 调色板量化 | `games/beads/design/art/proposals/table-mat-20261228/p1-light-*-3options.jpg` | WXG-T-1465 Stage 1 |
+| `corners/corner-{cool-violet,sakura-linen,celadon-cloth}-{a,b,c}-{tl,br|tr,bl}.png` | 18 张 `256×256`（9 套 × 对角 2 张） | RGBA / **242.2 KB**（单张 2.9–22.1 KB） | Gemini Image Gen 纯白 `#FFFFFF` 底水彩母图 × 9 → Python/NumPy 去白底反预乘（零白边）+ 24px 内缘羽化 + PIL `FASTOCTREE` 128 色 RGBA 量化 | 同上 | WXG-T-1465 Stage 1 |
+
+> **说明**：21 张贴图全量进包合计 **245.9 KB**（远低于剩余主包余量，待 Stage 4 真机比选定稿每款保留 1 套后预计裁剪至 **≈ 80 KB**）。已通过 9 套合成质检总览图校验无缝平铺、无白边及 `16:9` / `19.5:9` / `4:3` 三种屏幕比例下的安全区避让；`.meta` 文件待用户打开 Cocos Creator 自动签发（遵守 L1 规则，未手改 `.meta`）。
