@@ -30,16 +30,16 @@ import {
 import { NodePlatform } from '../../../packages/framework/src/platform/node.js';
 import {
   ALL_POWERUP_TILE_TEXTURES,
-  ALL_POWERUP_TYPES,
+  DEFAULT_POWERUP_LOADOUT,
   DEFAULT_TUNING,
   DESIGN_H,
   DESIGN_W,
   HOURGLASS_THAW_WARN_S,
-  POWERUP_4_CARD_GAP,
-  POWERUP_4_CARD_W,
   POWERUP_BUY_PRICE_HOURGLASS,
   POWERUP_CARD_GAP,
   POWERUP_CARD_W,
+  POWERUP_COMPACT_3_CARD_GAP,
+  POWERUP_COMPACT_3_CARD_W,
   POWERUP_HOURGLASS_TEXTURE,
   POWERUP_TILE_TEXTURES,
   powerupCardRects,
@@ -126,13 +126,17 @@ function hasGoldHaloFill(cmds: readonly Record<string, unknown>[]): boolean {
   const prefixSpaced = prefix.replaceAll(',', ', ');
   return cmds.some((c) => {
     if (c.kind !== 'rect' || typeof c.fill !== 'string') return false;
+    const w = typeof c.w === 'number' ? c.w : 0;
+    const h = typeof c.h === 'number' ? c.h : 0;
+    // 排除顶栏 1.5px 闹钟暖金分隔线等非光晕细线，仅检盘缘 Fever 光晕带（厚 ≥ 14px 且长 ≥ 14px）。
+    if (Math.min(w, h) < 14 || Math.max(w, h) < 14) return false;
     const f = c.fill.toLowerCase();
     return f.includes(prefix) || f.includes(prefixSpaced);
   });
 }
 
-describe('WXG-T-1361 场景 1：4 槽排布几何与 3 槽兼容门', () => {
-  it('默认 3 槽保持 176/60 逐位不变；4 槽为 148/24 总宽 664px 居中', () => {
+describe('WXG-T-1361 / 2026-12-30 方案 A：紧凑 3 槽排布几何与 4 选 3 兼容门', () => {
+  it('默认宽 3 槽保持 176/60 逐位不变；紧凑 3 槽为 132/18 总宽 432px 居中（左右各露 159px）', () => {
     const r3 = powerupCardRects();
     expect(r3).toHaveLength(3);
     expect(r3[0]!.w).toBe(POWERUP_CARD_W);
@@ -140,21 +144,23 @@ describe('WXG-T-1361 场景 1：4 槽排布几何与 3 槽兼容门', () => {
     expect(Object.keys(POWERUP_TILE_TEXTURES)).toHaveLength(3);
     expect(ALL_POWERUP_TILE_TEXTURES.hourglass).toBe(POWERUP_HOURGLASS_TEXTURE);
 
-    const r4 = powerupCardRects(true);
-    expect(r4).toHaveLength(4);
-    expect(r4[0]!.w).toBe(POWERUP_4_CARD_W);
-    expect(r4[1]!.x - (r4[0]!.x + r4[0]!.w)).toBe(POWERUP_4_CARD_GAP);
-    const totalW = r4[3]!.x + r4[3]!.w - r4[0]!.x;
-    expect(totalW).toBe(664);
-    expect(r4[0]!.x).toBe((DESIGN_W - totalW) / 2);
+    const rc = powerupCardRects(true);
+    expect(rc).toHaveLength(3);
+    expect(rc[0]!.w).toBe(POWERUP_COMPACT_3_CARD_W);
+    expect(rc[1]!.x - (rc[0]!.x + rc[0]!.w)).toBe(POWERUP_COMPACT_3_CARD_GAP);
+    const totalW = rc[2]!.x + rc[2]!.w - rc[0]!.x;
+    expect(totalW).toBe(432);
+    expect(rc[0]!.x).toBe((DESIGN_W - totalW) / 2);
 
-    // 命中与绘制同源
-    for (let i = 0; i < r4.length; i++) {
-      const r = r4[i]!;
-      expect(hitPowerupCard(r.x + r.w / 2, r.bottom + r.h / 2, true)).toBe(ALL_POWERUP_TYPES[i]);
+    // 命中与绘制同源（默认槽 & 含沙漏槽）
+    for (let i = 0; i < rc.length; i++) {
+      const r = rc[i]!;
+      expect(hitPowerupCard(r.x + r.w / 2, r.bottom + r.h / 2, true)).toBe(DEFAULT_POWERUP_LOADOUT[i]);
     }
-    // 3 槽模式永远不会命中 'hourglass'（落在原右卡范围内仍返 'trayRestore'）
-    expect(hitPowerupCard(r4[3]!.x + r4[3]!.w / 2, r4[3]!.bottom + r4[3]!.h / 2, false)).toBe('trayRestore');
+    const equippedHg = ['windowRestore', 'randomRestore', 'hourglass'] as const;
+    expect(hitPowerupCard(rc[2]!.x + rc[2]!.w / 2, rc[2]!.bottom + rc[2]!.h / 2, true, equippedHg)).toBe('hourglass');
+    // 宽 3 槽兼容模式永远不会命中 'hourglass'
+    expect(hitPowerupCard(rc[2]!.x + rc[2]!.w / 2, rc[2]!.bottom + rc[2]!.h / 2, false, equippedHg)).toBe('trayRestore');
   });
 
   it('禅意模式隐藏全栏且无道具标签绘制', () => {
@@ -170,6 +176,7 @@ describe('WXG-T-1361 场景 2：库存角标读数与沙漏矢量兜底', () => 
     const m = render(
       makeSnap({
         hourglassSlotEnabled: true,
+        activePowerupSlots: ['windowRestore', 'randomRestore', 'hourglass'],
         powerupInventoryMode: true,
         powerupAdUsable: true,
         powerupInventory: { windowRestore: 2, randomRestore: 1, trayRestore: 0, hourglass: 0 },
@@ -242,11 +249,12 @@ describe('WXG-T-1361 场景 3：B2=A 0 库存定格沙漏购买确认弹窗', ()
     expect(events.some((e) => e.type === 'powerup_inventory_used' && (e.payload as { source: string }).source === 'purchase')).toBe(true);
   });
 
-  it('T-Fix-03：replaySandbox 短路直激不弹窗；真实 tapDesign / ControlMap.hitUi 命中 4 槽与 powerupBarVisible:false 拦截', () => {
-    const r4 = powerupCardRects(true);
-    const hg = r4[3]!;
+  it('T-Fix-03：replaySandbox 短路直激不弹窗；真实 tapDesign / ControlMap.hitUi 命中紧凑 3 槽已上阵沙漏与 powerupBarVisible:false 拦截', () => {
+    const rc = powerupCardRects(true);
+    const hg = rc[2]!;
     const cx = hg.x + hg.w / 2;
     const cy = hg.bottom + hg.h / 2;
+    const slotsWithHg = ['windowRestore', 'randomRestore', 'hourglass'] as const;
 
     // 1) 回放沙箱短路
     const sandboxEvents: Array<{ type: string; payload: unknown }> = [];
@@ -277,6 +285,7 @@ describe('WXG-T-1361 场景 3：B2=A 0 库存定格沙漏购买确认弹窗', ()
       noBootAssembly: true,
       armClockOnStart: true,
       hourglassSlotEnabled: true,
+      activePowerupSlots: slotsWithHg,
       onConsumePowerupInventory: (t) => {
         if (t !== 'hourglass' || stock <= 0) return false;
         stock -= 1;
@@ -308,6 +317,7 @@ describe('WXG-T-1361 场景 3：B2=A 0 库存定格沙漏购买确认弹窗', ()
       noBootAssembly: true,
       armClockOnStart: true,
       hourglassSlotEnabled: true,
+      activePowerupSlots: slotsWithHg,
       onConsumePowerupInventory: () => false,
       onHourglassPurchase: () => false,
     });

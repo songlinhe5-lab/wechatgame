@@ -191,13 +191,13 @@ function gotoPowerupTab(shell: BeadsShell): void {
 // ─────────────────────────────────────────────────────────────── 场景 1：门关默认
 
 describe('WXG-T-1362 场景 1：门关默认 = 3 页签装扮馆 + 零灵光结算', () => {
-    it('开装扮馆仅 珠面/台面垫/光效托盘 三页签；layout 无 skins-tab-powerup 热区', () => {
+    it('开装扮馆仅 珠面/台面垫/光效 三页签；layout 无 skins-tab-powerup 热区', () => {
         const r = rig();
         openSkins(r.shell);
         const texts = textsOf(settledFrame(r.shell));
         expect(texts).toContain('珠面');
         expect(texts).toContain('台面垫');
-        expect(texts).toContain('光效托盘');
+        expect(texts).toContain('光效');
         expect(texts).not.toContain('道具');
         const ids = metaLayout('skins', WALL_ROWS, r.shell.menuAnchors, true).buttons
             .map((b) => b.id);
@@ -325,20 +325,23 @@ describe('WXG-T-1362 场景 2：门开 4 页签 + 道具升级页渲染契约', 
         expect(layout.buttons.some((b) => b.id === 'skins-page-prev' || b.id === 'skins-page-next')).toBe(false);
     });
 
-    // `[T-Fix-01 / WXG-T-1451]` 横向 4 行卡：116×116 铆钉木框图标与右区 54×28 LvX 暖金胶囊零重叠。
-    it('四行 LvX 暖金胶囊位于 116×116 铆钉框右侧净空（零重叠）', () => {
+    // `[T-Fix-01 / WXG-T-1451 / 2026-12-30 方案 A]` 顶部「上阵 3/3」条 + 紧凑 4 行卡（高 146 / 步距 156）：
+    // 88×88 铆钉木框图标与右区 52×26 LvX 暖金胶囊零重叠。
+    it('四行 LvX 暖金胶囊位于 88×88 铆钉框右侧净空（零重叠）', () => {
         const r = rig({ powerupUpgradeEnabled: true });
         gotoPowerupTab(r.shell);
         const cmds = settledFrame(r.shell);
         const rects = rectsOf(cmds);
         const goldFill = String(WOOD_CONTROL_INK.goldAccent);
-        const pills = rects.filter((c) => c.fill === goldFill && c.w === 54 && c.h === 28);
+        const pills = rects.filter((c) => c.fill === goldFill && c.w === 52 && c.h === 26);
         expect(pills.length).toBe(4);
         const content = computeDialogLayout('tall', 0, true).content;
+        const stripY = content.y + content.h - 74 - 78;
+        const rowsTop = stripY - 10;
+        const iconRight = content.x + 14 + 52 + 44;
         for (let i = 0; i < 4; i += 1) {
-            const rowY = content.y + content.h - 80 - 166 - i * 180;
-            const iconRight = content.x + 16 + 116;
-            const pill = pills.find((c) => Math.abs(c.y - (rowY + 166 - 36 - 14)) < 1e-6);
+            const rowY = rowsTop - 146 - i * 156;
+            const pill = pills.find((c) => Math.abs(c.y - (rowY + 146 - 34 - 13)) < 1e-6);
             expect(pill, `pill for row ${i}`).toBeDefined();
             expect(pill!.x).toBeGreaterThan(iconRight);
         }
@@ -439,9 +442,9 @@ describe('WXG-T-1362 场景 4：layoutCacheKey 门维度与钳位', () => {
     const SWAPS: Array<[boolean, number]> = [[false, 0], [true, 0], [true, 1], [true, 2], [true, 3], [true, 4], [true, 5], [true, 6], [true, 7]];
     const STAMPS: Array<[number, number]> = [[0, 16], [1, 32], [15, 255], [2, 16]];
 
-    it('LAYOUT_KEY_SPAN = 2×5×4×64×3×9×3×256×256 且 < MAX_SAFE_INTEGER', () => {
-        expect(LAYOUT_KEY_SPAN).toBe(2 * 5 * 4 * 64 * 3 * 9 * 3 * 256 * 256);
-        expect(LAYOUT_KEY_SPAN).toBe(13_589_544_960);
+    it('LAYOUT_KEY_SPAN = 2×2×5×4×64×3×9×3×256×256 且 < MAX_SAFE_INTEGER', () => {
+        expect(LAYOUT_KEY_SPAN).toBe(2 * 2 * 5 * 4 * 64 * 3 * 9 * 3 * 256 * 256);
+        expect(LAYOUT_KEY_SPAN).toBe(27_179_089_920);
         expect(LAYOUT_KEY_SPAN).toBeLessThan(Number.MAX_SAFE_INTEGER);
     });
 
@@ -640,6 +643,7 @@ describe('WXG-T-1362 场景 6：drawPowerupBand 的 Lv2/Lv3 左上角标', () =>
     it('lv>=2 才绘制：2×Lv2 + 1×Lv3 容器内 goldAccent 胶囊 + 文本坐标同源；Lv1 零绘制', () => {
         const snap = makeSnap({
             hourglassSlotEnabled: true,
+            activePowerupSlots: ['windowRestore', 'randomRestore', 'hourglass'],
             powerupBarVisible: true,
             powerupInventoryMode: true,
             powerupLevels: { windowRestore: 2, randomRestore: 3, trayRestore: 1, hourglass: 2 },
@@ -655,12 +659,12 @@ describe('WXG-T-1362 场景 6：drawPowerupBand 的 Lv2/Lv3 左上角标', () =>
         const badgeSegs = containerSegments(cmds, 'powerupBadge').filter((s) => rectsOf(cmds.slice(s.start, s.end))
             .some((c) => c.fill === goldFill));
         expect(badgeSegs.length).toBe(3);
-        const rects4 = powerupCardRects(true);
+        const rects3 = powerupCardRects(true);
         const lvBadgeW = 44;
         const expected = [
-            { rect: rects4[0]!, label: 'Lv2' },
-            { rect: rects4[1]!, label: 'Lv3' },
-            { rect: rects4[3]!, label: 'Lv2' },
+            { rect: rects3[0]!, label: 'Lv2' },
+            { rect: rects3[1]!, label: 'Lv3' },
+            { rect: rects3[2]!, label: 'Lv2' },
         ];
         for (let i = 0; i < expected.length; i += 1) {
             const { rect, label } = expected[i]!;
@@ -681,9 +685,20 @@ describe('WXG-T-1362 场景 6：drawPowerupBand 的 Lv2/Lv3 左上角标', () =>
             expect(txt!.x).toBe(bx + lvBadgeW / 2);
             expect(txt!.y).toBe(by + POWERUP_BADGE_SIZE / 2);
         }
-        // trayRestore（slot 2，Lv1）槽位无 goldAccent 角标
-        const trayRect = rects4[2]!;
-        const inTray = badgeSegs.some((s) => rectsOf(cmds.slice(s.start, s.end))
+        // 若 trayRestore（Lv1）上阵在 slot 2，则该槽位无 goldAccent 角标
+        const lv1Snap = makeSnap({
+            hourglassSlotEnabled: true,
+            activePowerupSlots: ['windowRestore', 'randomRestore', 'trayRestore'],
+            powerupBarVisible: true,
+            powerupInventoryMode: true,
+            powerupLevels: { windowRestore: 2, randomRestore: 3, trayRestore: 1, hourglass: 2 },
+            powerupInventory: { windowRestore: 1, randomRestore: 2, trayRestore: 3, hourglass: 1 },
+        });
+        const lv1Cmds = renderSnap(lv1Snap);
+        const lv1BadgeSegs = containerSegments(lv1Cmds, 'powerupBadge').filter((s) => rectsOf(lv1Cmds.slice(s.start, s.end))
+            .some((c) => c.fill === goldFill));
+        const trayRect = rects3[2]!;
+        const inTray = lv1BadgeSegs.some((s) => rectsOf(lv1Cmds.slice(s.start, s.end))
             .some((c) => c.fill === goldFill && c.x >= trayRect.x && c.x < trayRect.x + trayRect.w));
         expect(inTray).toBe(false);
     });

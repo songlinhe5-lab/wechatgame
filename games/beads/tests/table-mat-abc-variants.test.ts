@@ -25,8 +25,6 @@ import {
     CAPSULE_AVOID,
     DESIGN_H,
     DESIGN_W,
-    PUZZLE_BAND,
-    TRAY_BAND,
     setLiveDesignHeight,
     setLiveVisibleXBounds,
 } from '../src/config/tuning/layout.js';
@@ -71,7 +69,7 @@ describe('WXG-T-1472 · V2.1 18 张资产规格表与默认暖纸守卫', () => 
             const specC = matVariantSpec(skin.id, 'c')!;
             expect(specA).toBe(specB);
             expect(specB).toBe(specC);
-            expect(specA.corners.map((c) => c.anchor)).toEqual(['tl', 'tr', 'wl', 'wr']);
+            expect(specA.corners.map((c) => c.anchor)).toEqual(['tl', 'tr', 'bl', 'br']);
             expect(tableMatTileTextureId(skin.id, 'b')).toBe(specA.tileId);
             for (const c of specA.corners) seenDecors.add(c.textureId);
         }
@@ -119,7 +117,7 @@ describe('WXG-T-1472 · Cocos carrier 静态接线与 4 槽真实可见区多屏
         { name: '4:3 (1000×1334)', w: 1000, h: 1334, xMin: -125, xMax: 875 },
     ] as const;
 
-    it.each(VIEWPORTS)('$name：Layer 1 携带 mulTintFx，Layer 2 发射 4 枚 tl/tr/wl/wr 且严格避让胶囊与中心', (vp) => {
+    it.each(VIEWPORTS)('$name：Layer 1 携带 mulTintFx，Layer 2 发射 4 枚 tl/tr/bl/br 且严格避让胶囊与中心', (vp) => {
         setMenuBitmapResolver(() => true);
         setLiveDesignHeight(vp.h);
         setLiveVisibleXBounds(vp.xMin, vp.xMax);
@@ -145,12 +143,12 @@ describe('WXG-T-1472 · Cocos carrier 静态接线与 4 槽真实可见区多屏
             const trCapsuleTop = vp.h - (DESIGN_H - CAPSULE_AVOID.yMin) + 12;
             expect(tr.y + tr.h).toBe(trCapsuleTop);
             expect(tr.y + tr.h).toBeGreaterThanOrEqual(vp.h - 140);
-            const wl = decors[2]!;
-            const wr = decors[3]!;
-            expect(wl.y + wl.h * 0.5).toBeGreaterThanOrEqual(TRAY_BAND.yMax);
-            expect(wl.y + wl.h * 0.5).toBeLessThanOrEqual(PUZZLE_BAND.yMin);
-            expect(wr.y + wr.h * 0.5).toBeGreaterThanOrEqual(TRAY_BAND.yMax);
-            expect(wr.y + wr.h * 0.5).toBeLessThanOrEqual(PUZZLE_BAND.yMin);
+            const bl = decors[2]!;
+            const br = decors[3]!;
+            expect(bl.y).toBe(0);
+            expect(br.y).toBe(0);
+            expect(bl.x).toBe(vp.xMin);
+            expect(br.x + br.w).toBe(vp.xMax);
         }
     });
 });

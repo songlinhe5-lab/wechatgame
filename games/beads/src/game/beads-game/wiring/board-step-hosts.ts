@@ -258,6 +258,7 @@ export function buildStepHintHost(t: BoardStepWiringTarget, opts: { onboardingEn
     get safeTop() { return t._safeTop; },
     get capsuleBottom() { return t._capsuleBottom; },
     get hourglassSlotEnabled() { return t._play._hourglassSlotEnabled; },
+    get activePowerupSlots() { return t._play._activePowerupSlots; },
     readTutorialFlags() { return t._getTutorialFlags(); },
     markTutorialFlag(flag: TutorialFlagKey, value: boolean) { t._markTutorialFlag(flag, value); },
     completeOnboarding() { t._boardInteraction._completeOnboarding(); },

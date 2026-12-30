@@ -4,6 +4,7 @@
  * 协调器与 wiring 经窄接口（`t._play.字段`）读写。
  */
 import { gridLayoutFor, type GridLayout } from '../../config/tuning/board-camera';
+import { normalizePowerupLoadout, type AllPowerupType } from '../../config/tuning/gameplay-powerups';
 import { IDLE_HINT_DELAY_MS } from '../../config/tuning/motion-hint';
 import { Tray } from '../../entities/tray';
 import { defaultPowerupLevels, type PowerupLevels } from '../../systems/powerup-upgrade';
@@ -87,6 +88,8 @@ export class RunStatePlay {
 
   /** `[WXG-T-1356 · A3=A]` 沙漏槽位兼容门（默认 `false` 保 3 槽金样零漂移；视图消费归 Wave 3-B）。 */
   _hourglassSlotEnabled = false;
+  /** `[2026-12-30 用户拍板 A]` 局内 4 选 3 携带槽（真源 = shell `MetaState.activePowerupSlots`）。 */
+  _activePowerupSlots: [AllPowerupType, AllPowerupType, AllPowerupType] = normalizePowerupLoadout(undefined);
   /** 道具两步瞄准引导开关（默认 `false` 保旧单测兼容；壳层随 4 槽开启）。 */
   _powerupAimingEnabled = false;
 
@@ -208,5 +211,6 @@ export class RunStatePlay {
   constructor(options: BeadsGameOptions = {}) {
     this._hourglassSlotEnabled = options.hourglassSlotEnabled === true;
     this._powerupAimingEnabled = options.powerupAimingEnabled === true;
+    this._activePowerupSlots = normalizePowerupLoadout(options.activePowerupSlots);
   }
 }

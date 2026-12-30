@@ -11,7 +11,7 @@
  * 返回 `'pass'` 时由 `BeadsGame` 继续相位分派（托盘 / 网格 / 面板）。
  */
 import { AUDIO_CLIP_UI_TAP } from '../../config/tuning/audio.js';
-import type { PowerupType } from '../../config/tuning/gameplay-powerups.js';
+import type { PowerupLoadout, PowerupType } from '../../config/tuning/gameplay-powerups.js';
 
 import type { BeadsPhase, GameMode } from '../state.js';
 import type { BoardCameraController } from './board-camera-controller.js';
@@ -44,8 +44,9 @@ export interface HudRouterHost {
   readonly showLocateHint: boolean;
   /** `[WXG-T-1359 · spec §2.5/§3.1]` 道具栏可见门（默认 `true`；隐藏期道具卡零误触）。 */
   readonly powerupBarVisible: boolean;
-  /** `[WXG-T-1361 · B3=A]` 4 槽沙漏开关（决定 `hitPowerupCard` 用 3 槽或 4 槽）。 */
+  /** `[WXG-T-1361 · B3=A]` 紧凑 3 槽携带开关（决定 `hitPowerupCard` 用宽 3 槽或紧凑 3 槽 + `activePowerupSlots`）。 */
   readonly hourglassSlotEnabled: boolean;
+  readonly activePowerupSlots?: PowerupLoadout;
   /** `[WXG-T-1361 · B2=A]` HUD 点击沙漏槽（库存优先；0 库存弹 100 豆确认窗）。 */
   requestHourglassFromHud(): void;
   /** 道具两步瞄准引导开关（默认 false）；开启时点击道具卡进入瞄准态。 */
@@ -104,7 +105,7 @@ export class HudRouter {
     // 3. 道具卡。（托管中 ⇒ 玩家接管：吞点击、不触发道具，bot §8-10）
     // `[WXG-T-1359]` 道具栏隐藏期（L01–L03）整段跳过 ⇒ 零误触。
     if (h.powerupBarVisible) {
-      const card = hitPowerupCard(x, y, h.hourglassSlotEnabled);
+      const card = hitPowerupCard(x, y, h.hourglassSlotEnabled, h.activePowerupSlots);
       if (card) {
         if (h.takeOverFromBot()) return 'swallowed';
         h.sfx(AUDIO_CLIP_UI_TAP);

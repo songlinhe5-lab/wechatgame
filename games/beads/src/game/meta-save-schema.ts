@@ -6,7 +6,7 @@
 
 import type { SaveDocument } from '@wxgame/framework';
 import { CRAFT_STAMPS, DAILY_PREP_WEEKLY_TARGET } from '../config/tuning/daily-challenge.js';
-import { ALL_POWERUP_TYPES, type AllPowerupType, type PowerupLevel } from '../config/tuning/gameplay-powerups.js';
+import { ALL_POWERUP_TYPES, normalizePowerupLoadout, type AllPowerupType, type PowerupLevel } from '../config/tuning/gameplay-powerups.js';
 import { SETTLE_SCORE_MAX } from '../config/tuning/gameplay-scoring.js';
 import { ASSIST_AD_DAILY_LIMIT, CLEAR_DOUBLE_AD_DAILY_LIMIT, MATERIAL_TRIAL_AD_DAILY_LIMIT } from '../config/tuning/gameplay-timer.js';
 import { HEART_AD_DAILY_LIMIT, HEART_AD_GAIN, STAMINA_MAX } from '../config/tuning/menu-meta.js';
@@ -214,6 +214,8 @@ export interface BeadsMeta extends SaveDocument {
     /** `[WXG-T-1428]` Layer A 强引导 4 布尔（扁平追加、不升版本；老档缺省 false；CRDT `||` 合并）。 */
     trayExpandFirstFreeUsed?: boolean; tutorialTrayExpandDone?: boolean;
     tutorialPowerupDone?: boolean; tutorialHourglassDone?: boolean;
+    /** `[2026-12-30 用户拍板 A]` 局内 4 选 3 携带槽（扁平追加、不升版本；老档缺省老三件；CRDT LWW）。 */
+    activePowerupSlots?: [AllPowerupType, AllPowerupType, AllPowerupType];
 }
 
 /** 昵称最大字符数（`[WXG-T-1265]` spec §3.1；按字符截断，不拆代理对）。 */
@@ -341,6 +343,7 @@ export function defaultBeadsMeta(): BeadsMeta {
         flowAuraCoinsToday: 0,
         trayExpandFirstFreeUsed: false, tutorialTrayExpandDone: false,
         tutorialPowerupDone: false, tutorialHourglassDone: false,
+        activePowerupSlots: normalizePowerupLoadout(undefined),
     };
 }
 
@@ -687,6 +690,8 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
         // `[WXG-T-1428]` Layer A 强引导 4 布尔（老档缺失/脏值一律 false）。
         trayExpandFirstFreeUsed: flag(raw['trayExpandFirstFreeUsed']), tutorialTrayExpandDone: flag(raw['tutorialTrayExpandDone']),
         tutorialPowerupDone: flag(raw['tutorialPowerupDone']), tutorialHourglassDone: flag(raw['tutorialHourglassDone']),
+        // `[2026-12-30 用户拍板 A]` 4 选 3 携带槽（老档缺失/脏值回落老三件）。
+        activePowerupSlots: normalizePowerupLoadout(raw['activePowerupSlots']),
     };
 
     const changed =
@@ -752,7 +757,8 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
         raw['flowAuraCoinsToday'] !== meta.flowAuraCoinsToday ||
         // `[WXG-T-1428]` Layer A 强引导 4 布尔对账。
         raw['trayExpandFirstFreeUsed'] !== meta.trayExpandFirstFreeUsed || raw['tutorialTrayExpandDone'] !== meta.tutorialTrayExpandDone ||
-        raw['tutorialPowerupDone'] !== meta.tutorialPowerupDone || raw['tutorialHourglassDone'] !== meta.tutorialHourglassDone;
+        raw['tutorialPowerupDone'] !== meta.tutorialPowerupDone || raw['tutorialHourglassDone'] !== meta.tutorialHourglassDone ||
+        !sameTuple(raw['activePowerupSlots'], meta.activePowerupSlots ?? []);
 
     return { meta, changed };
 }

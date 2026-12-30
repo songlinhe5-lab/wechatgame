@@ -116,6 +116,7 @@ export function buildPlayGameOptions(w: PlayWiringTarget, options: PlayShellOpti
             ? {
                 hourglassSlotEnabled: true,
                 powerupAimingEnabled: true,
+                activePowerupSlots: w.meta?.activePowerupSlots,
                 onConsumePowerupInventory: (type) => w.meta?.consumePowerup(type) ?? false,
                 onHourglassPurchase: () => w.meta?.spendCoins(POWERUP_BUY_PRICE_HOURGLASS) ?? false,
                 getPowerupInventory: () =>

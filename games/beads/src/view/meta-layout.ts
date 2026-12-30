@@ -21,7 +21,8 @@ import { skinsTabBoxes } from './skins-geometry.js';
 import type { Box, GalleryModalTab, MetaButton, MetaLayout, MetaOverlay, SigninModalTab, SkinConfirmMode, SkinsTabKind } from './meta-types.js';
 // `[WXG-T-1402]` 两个正交子片（⛔ 反引宿主 / ⛔ 同级互引；宿主只聚合、不回注）。
 import { DEFAULT_MENU_ANCHORS, menuLayoutAnchored } from './meta-layout/menu-anchored.js';
-import { announcementsLayout, dailyLayout, dismissBand, galleryCardLayout, galleryLayout, galleryStyleViewport, LAYOUT_KEY_SPAN, layoutCacheKey, levelDetailLayout, noticeAlertLayout, posterPreviewLayout, resetConfirmLayout, resumeConfirmLayout, settingsLayout, skinConfirmLayout, skinsLayout, staminaEmptyLayout } from './meta-layout/secondary-overlays.js';
+import { announcementsLayout, dailyLayout, dismissBand, galleryCardLayout, galleryLayout, galleryStyleViewport, LAYOUT_KEY_SPAN, layoutCacheKey, levelDetailLayout, noticeAlertLayout, posterPreviewLayout, resetConfirmLayout, resumeConfirmLayout, settingsLayout, skinConfirmLayout, staminaEmptyLayout } from './meta-layout/secondary-overlays.js';
+import { skinsLayout } from './meta-layout/skins-layout.js';
 // `[WXG-T-1402 §3.2]` 既有导出全集显式转发（调用方 / 测试 import 路径零改动）。
 export { DEFAULT_MENU_ANCHORS, anchoredGeo, shopCatMenuHitBox } from './meta-layout/menu-anchored.js';
 export type { AnchoredMenuGeo } from './meta-layout/menu-anchored.js';
@@ -339,6 +340,7 @@ const LAYOUT_BUILDERS: Record<MetaOverlay, (
     stampsTotalCount: number,
     dailyPrepSwapMask: number,
     powerupUpgradeEnabled: boolean,
+    detailLoadoutEnabled: boolean,
 ) => MetaLayout> = {
     none: (_rows, a) => menuLayoutAnchored(a),
     signin: (_rows, _a, _dbg, _mode, _tab, _page, signinTab, dailyPrepCanSwap, _galleryTab, _stampsPage, _stampsTotal, dailyPrepSwapMask) => signinLayout(signinTab, dailyPrepCanSwap, dailyPrepSwapMask),
@@ -346,7 +348,7 @@ const LAYOUT_BUILDERS: Record<MetaOverlay, (
     levels: (rows) => levelsLayout(rows),
     skins: (_rows, _a, _dbg, _mode, tab, page, _sTab, _swap, _gTab, _sPage, _sTotal, _swapMask, powerupUpgradeEnabled) => skinsLayout(tab, page, powerupUpgradeEnabled),
     'skin-confirm': (_rows, _a, _includeDebug, skinConfirmMode) => skinConfirmLayout(skinConfirmMode),
-    'level-detail': () => levelDetailLayout(levelDetailBand()),
+    'level-detail': (_rows, _a, _dbg, _mode, _tab, _page, _sTab, _swap, _gTab, _sPage, _sTotal, _swapMask, _pu, detailLoadoutEnabled) => levelDetailLayout(levelDetailBand(), detailLoadoutEnabled),
     'stamina-empty': () => staminaEmptyLayout(),
     gallery: (_rows, _a, _dbg, _mode, _tab, _page, _sTab, _swap, galleryTab, stampsPage, stampsTotalCount) => galleryLayout(galleryTab, stampsPage, stampsTotalCount),
     'gallery-card': () => galleryCardLayout(),
@@ -380,6 +382,7 @@ export function metaLayout(
     stampsTotalCount = 16,
     dailyPrepSwapMask = 7,
     powerupUpgradeEnabled = false,
+    detailLoadoutEnabled = false,
 ): MetaLayout {
     syncDesignHeightCache();
     // 锚定档（shell 实链路传逐机 anchors；直调缺省 ⇒ 模块级兜底档，⛔ 不存在第二套菜单几何）。
@@ -387,7 +390,7 @@ export function metaLayout(
     const cacheKey = layoutCacheKey(
         skinConfirmMode, skinsTab, skinsPage,
         signinTab, dailyPrepCanSwap, dailyPrepSwapMask, galleryTab, stampsPage, stampsTotalCount,
-        powerupUpgradeEnabled,
+        powerupUpgradeEnabled, detailLoadoutEnabled,
     );
     if (rows === WALL_ROWS) {
         const cache = includeDebug ? _layoutsByAnchors : _layoutsByAnchorsNoDebug;
@@ -406,7 +409,7 @@ export function metaLayout(
             layout = LAYOUT_BUILDERS[overlay](
                 rows, a, includeDebug, skinConfirmMode, skinsTab, skinsPage,
                 signinTab, dailyPrepCanSwap, galleryTab, stampsPage, stampsTotalCount, dailyPrepSwapMask,
-                powerupUpgradeEnabled,
+                powerupUpgradeEnabled, detailLoadoutEnabled,
             );
             byMode.set(cacheKey, layout);
         }
@@ -425,7 +428,7 @@ export function metaLayout(
     const layout = LAYOUT_BUILDERS[overlay](
         rows, DEFAULT_MENU_ANCHORS, includeDebug, skinConfirmMode, skinsTab, skinsPage,
         signinTab, dailyPrepCanSwap, galleryTab, stampsPage, stampsTotalCount, dailyPrepSwapMask,
-        powerupUpgradeEnabled,
+        powerupUpgradeEnabled, detailLoadoutEnabled,
     );
     if (includeDebug) byRows.set(rowKey, layout);
     return layout;
@@ -448,6 +451,10 @@ const CONTENT_VIEWPORT: Partial<Record<MetaOverlay, () => Box>> = {
     settings: settingsViewport,
 };
 
+const STYLE_VIEWPORT: Partial<Record<MetaOverlay, () => Box>> = {
+    'gallery-card': galleryStyleViewport,
+};
+
 export function hitTestMeta(
     overlay: MetaOverlay,
     x: number,
@@ -466,18 +473,20 @@ export function hitTestMeta(
     dailyPrepSwapMask = 7,
     powerupUpgradeEnabled = false,
     galleryStyleScrollX = 0,
+    detailLoadoutEnabled = false,
 ): MetaButton | null {
     const buttons = metaLayout(
         overlay, WALL_ROWS, anchors, includeDebug, skinConfirmMode, skinsTab, skinsPage,
         signinTab, dailyPrepCanSwap, galleryTab, stampsPage, stampsTotalCount, dailyPrepSwapMask,
-        powerupUpgradeEnabled,
+        powerupUpgradeEnabled, detailLoadoutEnabled,
     ).buttons;
     // `[WXG-T-935]` 设置内容 = 中间可视窗内的滚动列表：命中点先换算回内容坐标（−scroll，与绘制 +scroll 互逆），
     // 且必须落在窗内；返回 / 在线导入固定不滚（窗外的点照旧按原位判）。
     const viewportOf = CONTENT_VIEWPORT[overlay];
     const viewport = viewportOf ? viewportOf() : null;
     const inViewport = viewport !== null && y >= viewport.y && y <= viewport.y + viewport.h;
-    const styleVp = overlay === 'gallery-card' ? galleryStyleViewport() : null;
+    const styleVpOf = STYLE_VIEWPORT[overlay];
+    const styleVp = styleVpOf ? styleVpOf() : null;
     const inStyleVp = styleVp !== null && inBox(styleVp, x, y);
     for (const b of buttons) {
         if (b.id === 'gallery-select-style' && styleVp !== null) {

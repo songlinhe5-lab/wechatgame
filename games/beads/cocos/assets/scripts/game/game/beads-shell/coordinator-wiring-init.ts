@@ -7,6 +7,7 @@
  */
 
 import type { FeatureRegistry, GameServices, ModalLifecycle } from '../../../framework/index';
+import type { AllPowerupType } from '../../config/tuning/gameplay-powerups';
 import type { BeadsFeatureContext } from '../../features/index';
 import type {
     ApprenticeStudyView,
@@ -123,6 +124,8 @@ export interface CoordinatorInitWiringTarget {
     _stampsPage: number;
     _skinsTab: SkinsTabKind;
     _skinsPage: number;
+    _powerupSwapPendingSlot: 0 | 1 | 2 | null;
+    _powerupSwapPendingType: AllPowerupType | null;
     _settingsScroll: number;
     _zenReturnToGallery: boolean;
     _replay: ReplayRecorder;
@@ -166,6 +169,7 @@ export function buildMenuStartHost(w: CoordinatorInitWiringTarget): MenuStartCoo
         get signinTab() { return w._signinTab; }, get galleryTab() { return w._galleryTab; },
         get stampsPage() { return w._stampsPage; }, get skinsTab() { return w._skinsTab; },
         get skinsPage() { return w._skinsPage; }, get powerupUpgradeEnabled() { return w._powerupUpgradeEnabled; },
+        get hourglassSlotEnabled() { return w._hourglassSlotEnabled; },
         get settingsScroll() { return w._settingsScroll; }, set settingsScroll(v) { w._settingsScroll = v; },
         get zenReturnToGallery() { return w._zenReturnToGallery; }, set zenReturnToGallery(v) { w._zenReturnToGallery = v; },
         get materialTrialPending() { return w._materialTrialPending; }, set materialTrialPending(v) { w._materialTrialPending = v; },
@@ -203,6 +207,9 @@ export function buildInputViewHost(w: CoordinatorInitWiringTarget): MenuInputVie
         get galleryTab() { return w._galleryTab; }, get stampsPage() { return w._stampsPage; },
         get skinsTab() { return w._skinsTab; }, get skinsPage() { return w._skinsPage; },
         get powerupUpgradeEnabled() { return w._powerupUpgradeEnabled; },
+        get hourglassSlotEnabled() { return w._hourglassSlotEnabled; },
+        get powerupSwapPendingSlot() { return w._powerupSwapPendingSlot; },
+        get powerupSwapPendingType() { return w._powerupSwapPendingType; },
         get dailyPrepCache() { return w._dailyPrepCache; }, get stampsCache() { return w._stampsCache; },
         get cachedVisibleAnnouncements() { return w._cachedVisibleAnnouncements; },
         get catCtrl() { return w._catCtrl; }, catProjArg: w._catProjArg,

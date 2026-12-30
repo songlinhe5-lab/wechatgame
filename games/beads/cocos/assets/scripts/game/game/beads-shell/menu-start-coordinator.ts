@@ -43,6 +43,7 @@ export interface MenuStartCoordinatorHost {
     readonly dailyPrepCache: DailyPrepViewData | null;
     readonly signinTab: SigninModalTab; readonly galleryTab: GalleryModalTab; readonly stampsPage: number;
     readonly skinsTab: SkinsTabKind; readonly skinsPage: number; readonly powerupUpgradeEnabled: boolean;
+    readonly hourglassSlotEnabled: boolean;
     settingsScroll: number; zenReturnToGallery: boolean;
     materialTrialPending: boolean; materialTrialStyleId: string | null;
     discardReplay(): void; refreshDaily(force: boolean): void; openGallery(preserveArc?: boolean): void;
@@ -422,11 +423,12 @@ export class MenuStartCoordinator {
         const hitStampsTotal = host.progressiveUnlock && host.galleryRightTab === 'apprentice'
             ? 0
             : (host.stampsCache?.totalCount ?? 16);
+        const detailLoadoutEnabled = host.hourglassSlotEnabled && host.viewData.detailDemo !== true;
         const btn = hitTestMeta(
             host.phase.overlay, x, y, host.viewData.anchors, host.settingsScroll, host.debugAllowed,
             host.viewData.skinConfirmMode ?? 'buy', host.skinsTab, host.skinsPage, hitSigninTab,
             prepCanSwap, host.galleryTab, host.stampsPage, hitStampsTotal, prepSwapMask,
-            host.powerupUpgradeEnabled, host.viewData.galleryStyleScrollX ?? 0,
+            host.powerupUpgradeEnabled, host.viewData.galleryStyleScrollX ?? 0, detailLoadoutEnabled,
         );
         if (btn !== null && btn.id === 'open-announcements' && !host.announcementsVisible) return null;
         if (btn !== null && this.hiddenByProgressive(btn.id)) return null;

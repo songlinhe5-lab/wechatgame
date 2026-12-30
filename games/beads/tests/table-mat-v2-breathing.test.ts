@@ -71,7 +71,7 @@ describe('S2: 4 槽真实可见区避让与零 clip 缩微预览卡', () => {
         { name: '16:9', h: 1334, xMin: 0, xMax: 750 },
         { name: '19.5:9', h: 1624, xMin: 0, xMax: 750 },
         { name: '4:3', h: 1334, xMin: -125, xMax: 875 },
-    ])('$name 视口：底纹 mulTintFx 生效，tr 避让胶囊，wl/wr 居中腰带', (vp) => {
+    ])('$name 视口：底纹 mulTintFx 生效，tr 避让胶囊，bl/br 锚定底角', (vp) => {
         setMenuBitmapResolver(() => true);
         setLiveDesignHeight(vp.h);
         setLiveVisibleXBounds(vp.xMin, vp.xMax);
@@ -89,10 +89,10 @@ describe('S2: 4 槽真实可见区避让与零 clip 缩微预览卡', () => {
             const trCapsuleTop = vp.h - (DESIGN_H - CAPSULE_AVOID.yMin) + 12;
             expect(decors[1]!.y + decors[1]!.h).toBe(trCapsuleTop);
             expect(decors[1]!.y + decors[1]!.h).toBeGreaterThanOrEqual(vp.h - 140);
-            expect(decors[2]!.y + decors[2]!.h * 0.5).toBeGreaterThanOrEqual(TRAY_BAND.yMax);
-            expect(decors[2]!.y + decors[2]!.h * 0.5).toBeLessThanOrEqual(PUZZLE_BAND.yMin);
-            expect(decors[3]!.y + decors[3]!.h * 0.5).toBeGreaterThanOrEqual(TRAY_BAND.yMax);
-            expect(decors[3]!.y + decors[3]!.h * 0.5).toBeLessThanOrEqual(PUZZLE_BAND.yMin);
+            expect(decors[2]!.y).toBe(0);
+            expect(decors[2]!.x).toBe(vp.xMin);
+            expect(decors[3]!.y).toBe(0);
+            expect(decors[3]!.x + decors[3]!.w).toBe(vp.xMax);
         }
     });
 

@@ -5,7 +5,7 @@
  * 热路径零分配（scratch 全模块级）、零裸 hex；命令流与 Base 逐字节等价。
  */
 import type { RenderModelBuilder } from '@wxgame/framework';
-import { ALL_POWERUP_TILE_TEXTURES, ALL_POWERUP_TYPES, CONFETTI_GOLDEN_ANGLE, HOURGLASS_MAX_USES_PER_LEVEL, POWERUP_BADGE_GLYPH_EDGE, POWERUP_BADGE_INSET, POWERUP_BADGE_RADIUS, POWERUP_BADGE_SIZE, POWERUP_BRUSH_MOTE_COUNT, POWERUP_BRUSH_STRANDS, POWERUP_CARD_RADIUS, POWERUP_IRON_STEAM_COUNT, POWERUP_IRON_STEAM_RISE_PX, POWERUP_SIEVE_SPARKLE_COUNT, POWERUP_TYPES, SWEEP_ALPHAS, TRAY_COLS, powerupCardRects, powerupLabelY, trayPreviewFits } from '../../config/tuning.js';
+import { ALL_POWERUP_TILE_TEXTURES, CONFETTI_GOLDEN_ANGLE, HOURGLASS_MAX_USES_PER_LEVEL, POWERUP_BADGE_GLYPH_EDGE, POWERUP_BADGE_INSET, POWERUP_BADGE_RADIUS, POWERUP_BADGE_SIZE, POWERUP_BRUSH_MOTE_COUNT, POWERUP_BRUSH_STRANDS, POWERUP_CARD_RADIUS, POWERUP_IRON_STEAM_COUNT, POWERUP_IRON_STEAM_RISE_PX, POWERUP_SIEVE_SPARKLE_COUNT, POWERUP_TYPES, SWEEP_ALPHAS, TRAY_COLS, powerupCardRects, powerupLabelY, trayPreviewFits, type AllPowerupType } from '../../config/tuning.js';
 import type { BeadsSnapshot } from '../../game/state.js';
 import { DIALOG_CONTENT_TEXTURES } from '../../config/tuning/dialog.js';
 import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../config/wood-palette.js';
@@ -226,9 +226,9 @@ export function drawPowerupBand(
     // `[WXG-T-1359 / WXG-T-1361]` 禅意模式隐藏全栏；道具栏隐藏期（L01–L03）整段跳过；默认 true 零漂移。
     if (snap.mode === 'zen' || !snap.powerupBarVisible) return;
     const uiFx = uiTintFxForSkin(snap.skinId);
-    const fourSlots = snap.hourglassSlotEnabled;
-    const rects = powerupCardRects(fourSlots);
-    const types = fourSlots ? ALL_POWERUP_TYPES : POWERUP_TYPES;
+    const compactLoadout = snap.hourglassSlotEnabled;
+    const rects = powerupCardRects(compactLoadout);
+    const types: readonly AllPowerupType[] = compactLoadout ? snap.activePowerupSlots : POWERUP_TYPES;
     for (let i = 0; i < rects.length; i++) {
         const { x, bottom, w, h } = rects[i]!;
         const type = types[i];
@@ -257,8 +257,8 @@ export function drawPowerupBand(
 
         // 用尽时不置灰、也不在卡底叠「已用完」胶囊；图标按内衬净高饱满缩放并严格居中。
         const iconTex = ALL_POWERUP_TILE_TEXTURES[type];
-        const iconSize = fourSlots
-            ? Math.min(POWERUP_ICON_BLIT_SIZE, Math.round(Math.min(w, h) * 0.72))
+        const iconSize = compactLoadout
+            ? Math.min(POWERUP_ICON_BLIT_SIZE, Math.round(Math.min(w, h) * 0.68))
             : POWERUP_ICON_BLIT_SIZE;
         if (menuBitmapReady(iconTex)) {
             builder.blit(
@@ -270,7 +270,7 @@ export function drawPowerupBand(
                 iconDim < 1 ? { alpha: iconDim } : undefined,
             );
         } else {
-            drawPowerupGlyph(builder, i, x + w / 2, bottom + h / 2, iconDim);
+            drawPowerupGlyph(builder, type, x + w / 2, bottom + h / 2, iconDim);
         }
 
         // 右上角角标：贴近右上角边沿避免遮挡放大后的图标；有库存时深棕金边数字角标，0 库存沿用广告/红 0。
@@ -369,7 +369,7 @@ export function drawPowerupBand(
  */
 function drawPowerupGlyph(
     builder: RenderModelBuilder,
-    index: number,
+    type: AllPowerupType,
     cx: number,
     cy: number,
     dim: number,
@@ -378,7 +378,7 @@ function drawPowerupGlyph(
     // §1.4 的图标形状定义在 64×64 参考框内；本卡高 110 ⇒ 1:1 取用即可（留白充足）。
     const u = (v: number): number => v;
 
-    if (index === 0) {
+    if (type === 'windowRestore') {
         // 魔法棒：6×40 斜置 −45° + 顶端五角星 r=12（§1.4 #1）。
         const len = u(40);
         const half = u(3);
@@ -401,7 +401,7 @@ function drawPowerupGlyph(
         return;
     }
 
-    if (index === 1) {
+    if (type === 'randomRestore') {
         // 扫帚：柄 5×34 斜置 −30° + 扇形刷毛 + 3 条分缝线（§1.4 #2）。
         const len = u(34);
         const half = u(2.5);
@@ -432,7 +432,7 @@ function drawPowerupGlyph(
         return;
     }
 
-    if (index === 3) {
+    if (type === 'hourglass') {
         // `[WXG-T-1361 · B1=A]` 定格沙漏矢量兜底：胡桃木上下框 + 青瓷玻璃腰 + 暖金沙堆（零分配）。
         const halfW = u(15);
         const halfH = u(20);

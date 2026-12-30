@@ -18,7 +18,7 @@ import { levelIdOf, type BeadsLevelRaw } from '../../config/levels.js';
 import { ARCS } from '../../config/arcs.js';
 import { arcIndexOfLevel } from './menu-projection.js';
 import type { GridLayout } from '../../config/tuning/board-camera.js';
-import { powerupBuyPrice, type AllPowerupType } from '../../config/tuning/gameplay-powerups.js';
+import { powerupBuyPrice, type AllPowerupType, type PowerupLoadout } from '../../config/tuning/gameplay-powerups.js';
 import { REVIVE_MAX_PER_LEVEL, TIMER_URGENT_T } from '../../config/tuning/gameplay-timer.js';
 import { URGENT_SPRINT_S } from '../../config/tuning/motion-flight.js';
 import { IDLE_HINT_MAX_COLORS, type HintStyleTier } from '../../config/tuning/motion-hint.js';
@@ -141,6 +141,7 @@ export interface SnapshotSource {
     readonly hourglassUsedThisLevel: number;
     readonly hourglassSlotEnabled: boolean;
     readonly castFreezeActive: boolean;
+    readonly activePowerupSlots: PowerupLoadout;
     /** `[WXG-T-1358 · spec §2.4]` 轨道二【灵光心流 A′】只读投影（真源 = `BeadsGame`，投影只抄 ⇒ L5）。 */
     readonly flowAuraActive: boolean;
     readonly flowAuraGraduated: boolean;
@@ -349,6 +350,10 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
     s.hourglassUsedThisLevel = src.hourglassUsedThisLevel;
     s.hourglassSlotEnabled = src.hourglassSlotEnabled;
     s.castFreezeActive = src.castFreezeActive;
+    // `[2026-12-30 用户拍板 A]` 4 选 3 携带槽原地拷贝（热路径零分配）。
+    s.activePowerupSlots[0] = src.activePowerupSlots[0];
+    s.activePowerupSlots[1] = src.activePowerupSlots[1];
+    s.activePowerupSlots[2] = src.activePowerupSlots[2];
     // `[WXG-T-1358 · spec §2.4]` 轨道二【灵光心流 A′】只读标量投影（默认 false，金样零漂移）。
     s.flowAuraActive = src.flowAuraActive;
     s.flowAuraGraduated = src.flowAuraGraduated;

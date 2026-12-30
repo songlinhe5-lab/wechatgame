@@ -8,7 +8,7 @@
 import type { ModalPhase } from '../../../framework/index';
 import { FACET4_STYLE_ID, BEAD_SIZE_DEFAULT } from '../../config/tuning/bead-style';
 import type { MenuAnchors } from '../../config/tuning/menu-wall';
-import type { AllPowerupType } from '../../config/tuning/gameplay-powerups';
+import type { AllPowerupType, PowerupLoadout } from '../../config/tuning/gameplay-powerups';
 import type { BeadsLevelRaw } from '../../config/data-contract';
 import type { AnnouncementEntry } from '../../config/announcements';
 import { DEFAULT_SKIN_ID } from '../../config/skins/registry';
@@ -163,6 +163,9 @@ export function createBeadsShellViewData() {
         powerupUpgradeEnabled: false,
         powerupLevels: undefined as PowerupLevels | undefined,
         powerupInventory: undefined as PowerupInventory | undefined,
+        activePowerupSlots: undefined as PowerupLoadout | undefined,
+        powerupSwapPendingSlot: null as 0 | 1 | 2 | null,
+        powerupSwapPendingType: null as AllPowerupType | null,
         powerupConfirmType: null as AllPowerupType | null,
         // `[WXG-T-1191]` 材质试用钮投影槽（`_metaViewData` 每帧就地覆写，零分配）。
         materialTrialAdsLeft: 0,

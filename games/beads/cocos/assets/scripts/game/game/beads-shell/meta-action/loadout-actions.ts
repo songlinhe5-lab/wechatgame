@@ -1,0 +1,129 @@
+/**
+ * `[2026-12-30]` 装扮馆·道具页 / 关卡详情弹窗 4 选 3 携带槽换装动作处理器
+ * （自 `meta-action-coordinator.ts` 切出，保持协调器低于 R-7 体积棘轮）。
+ *
+ * 纪律：⛔ 反引 `beads-shell.ts`；tuning 直连 `config/tuning/*.js`（零 barrel）。
+ */
+import { ALL_POWERUP_TYPES, benchPowerupOf, type AllPowerupType } from '../../../config/tuning/gameplay-powerups';
+import { AUDIO_CLIP_REWARD_CLAIM, AUDIO_CLIP_UI_TAP } from '../../../config/tuning/audio';
+import { ALL_POWERUP_LABELS } from '../../../systems/powerups';
+import type { MetaAction, MetaButton, MetaViewData } from '../../../view/meta-types';
+import type { ToastTone } from '../../../view/toast-view';
+import type { BeadsGame } from '../../beads-game';
+import type { MetaState } from '../../meta-state';
+
+export type PowerupLoadoutViewData = Pick<
+    { -readonly [K in keyof MetaViewData]: MetaViewData[K] },
+    'powerupSwapPendingSlot' | 'powerupSwapPendingType'
+>;
+
+export interface PowerupLoadoutActionHost {
+    readonly meta: MetaState | undefined;
+    readonly play: BeadsGame;
+    readonly powerupUpgradeEnabled: boolean;
+    readonly hourglassSlotEnabled: boolean;
+    powerupSwapPendingSlot: 0 | 1 | 2 | null;
+    powerupSwapPendingType: AllPowerupType | null;
+    showShellToast(text: string, durationMs?: number, tone?: ToastTone): void;
+}
+
+/** 复位装扮馆·道具页挂起的交换态（切页签 / 关闭弹窗 / 返回主菜单时复用）。 */
+export function clearPowerupSwapPending(
+    host: PowerupLoadoutActionHost,
+    viewData: PowerupLoadoutViewData,
+): void {
+    host.powerupSwapPendingSlot = null;
+    host.powerupSwapPendingType = null;
+    viewData.powerupSwapPendingSlot = null;
+    viewData.powerupSwapPendingType = null;
+}
+
+/** 分发 4 选 3 携带槽换装动作；非本域动作返回 `null`，命中返回是否消费成功。 */
+export function handlePowerupLoadoutAction(
+    action: MetaAction,
+    btn: MetaButton,
+    host: PowerupLoadoutActionHost,
+    viewData: PowerupLoadoutViewData,
+    playSfx: (clip: string) => void,
+): boolean | null {
+    switch (action) {
+        case 'skin-powerup-equip': {
+            const slot = btn.slot ?? -1;
+            const m = host.meta;
+            const type = ALL_POWERUP_TYPES[slot];
+            if (!host.powerupUpgradeEnabled || !m || !type) return false;
+            const pendingSlot = host.powerupSwapPendingSlot;
+            if (pendingSlot !== null) {
+                host.play.setActivePowerupSlots(m.setPowerupSlot(pendingSlot, type));
+                clearPowerupSwapPending(host, viewData);
+                playSfx(AUDIO_CLIP_REWARD_CLAIM);
+                host.showShellToast(`已将「${ALL_POWERUP_LABELS[type]}」放入槽位 ${pendingSlot + 1}`, 1800, 'success');
+                return true;
+            }
+            const equippedIdx = m.activePowerupSlots.indexOf(type);
+            if (equippedIdx < 0) {
+                host.powerupSwapPendingType = type;
+                viewData.powerupSwapPendingType = type;
+                playSfx(AUDIO_CLIP_UI_TAP);
+                host.showShellToast(`点击上方任一槽位替换为「${ALL_POWERUP_LABELS[type]}」`, 2000, 'info');
+                return true;
+            }
+            const nextSlot = (equippedIdx === 0 || equippedIdx === 1 || equippedIdx === 2) ? equippedIdx : null;
+            host.powerupSwapPendingSlot = nextSlot;
+            host.powerupSwapPendingType = null;
+            viewData.powerupSwapPendingSlot = nextSlot;
+            viewData.powerupSwapPendingType = null;
+            playSfx(AUDIO_CLIP_UI_TAP);
+            return true;
+        }
+        case 'skin-powerup-slot': {
+            const rawSlot = btn.slot ?? -1;
+            const m = host.meta;
+            if (!host.powerupUpgradeEnabled || !m || (rawSlot !== 0 && rawSlot !== 1 && rawSlot !== 2)) return false;
+            const pendingType = host.powerupSwapPendingType;
+            const pendingSlot = host.powerupSwapPendingSlot;
+            if (pendingType !== null) {
+                host.play.setActivePowerupSlots(m.setPowerupSlot(rawSlot, pendingType));
+                clearPowerupSwapPending(host, viewData);
+                playSfx(AUDIO_CLIP_REWARD_CLAIM);
+                host.showShellToast(`已换上「${ALL_POWERUP_LABELS[pendingType]}」`, 1800, 'success');
+                return true;
+            }
+            if (pendingSlot !== null && pendingSlot !== rawSlot) {
+                const incoming = m.activePowerupSlots[pendingSlot];
+                host.play.setActivePowerupSlots(m.setPowerupSlot(rawSlot, incoming));
+                clearPowerupSwapPending(host, viewData);
+                playSfx(AUDIO_CLIP_UI_TAP);
+                host.showShellToast('已对调槽位顺序', 1500, 'info');
+                return true;
+            }
+            const toggled = pendingSlot === rawSlot ? null : rawSlot;
+            host.powerupSwapPendingSlot = toggled;
+            host.powerupSwapPendingType = null;
+            viewData.powerupSwapPendingSlot = toggled;
+            viewData.powerupSwapPendingType = null;
+            playSfx(AUDIO_CLIP_UI_TAP);
+            return true;
+        }
+        case 'detail-powerup-slot': {
+            const rawSlot = btn.slot ?? -1;
+            const m = host.meta;
+            if (!host.hourglassSlotEnabled || !m || (rawSlot !== 0 && rawSlot !== 1 && rawSlot !== 2)) return false;
+            const incoming = benchPowerupOf(m.activePowerupSlots);
+            host.play.setActivePowerupSlots(m.swapPowerupSlotWithBench(rawSlot));
+            playSfx(AUDIO_CLIP_REWARD_CLAIM);
+            host.showShellToast(`已换上「${ALL_POWERUP_LABELS[incoming]}」`, 1800, 'success');
+            return true;
+        }
+        case 'detail-powerup-bench': {
+            const m = host.meta;
+            if (!host.hourglassSlotEnabled || !m) return false;
+            const bench = benchPowerupOf(m.activePowerupSlots);
+            playSfx(AUDIO_CLIP_UI_TAP);
+            host.showShellToast(`点击左侧任一槽位即可换上「${ALL_POWERUP_LABELS[bench]}」`, 2000, 'info');
+            return true;
+        }
+        default:
+            return null;
+    }
+}

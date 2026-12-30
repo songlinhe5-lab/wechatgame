@@ -224,7 +224,10 @@ export class ShellInitCoordinator {
         meta.ensureBeadStyleOwnership(host.play.beadStyle);
         meta.ensureVfxThemeOwnership(host.play.vfxThemeId);
         meta.ensureCraftsmanDiscountTicket(); // `[WXG-T-1357]` S12 良工 9 折券：老档 ≥8 枚印章幂等补发。
-        if (host.hourglassSlotEnabled) meta.migrateLegacyPowerupFreeOnce(); // `[WXG-T-1361 · B3=A]`
+        if (host.hourglassSlotEnabled) {
+            meta.migrateLegacyPowerupFreeOnce(); // `[WXG-T-1361 · B3=A]`
+            host.play.setActivePowerupSlots(meta.activePowerupSlots);
+        }
         // `[WXG-T-1362 · spec §2.4]` 门开：冷启注入道具等级与灵光激活态（门关零影响）。
         if (host.powerupUpgradeEnabled) {
             host.play.setPowerupLevels(meta.powerupLevels);
@@ -275,7 +278,10 @@ export class ShellInitCoordinator {
                         host.refreshProgressive();
                         host.applyApprenticeFlow();
                     }
-                    if (host.hourglassSlotEnabled) host.meta?.migrateLegacyPowerupFreeOnce();
+                    if (host.hourglassSlotEnabled) {
+                        host.meta?.migrateLegacyPowerupFreeOnce();
+                        if (host.meta) host.play.setActivePowerupSlots(host.meta.activePowerupSlots);
+                    }
                     if (host.powerupUpgradeEnabled && host.meta) {
                         host.play.setPowerupLevels(host.meta.powerupLevels);
                         host.play.setFlowAuraActive(host.meta.flowAuraState.armed);

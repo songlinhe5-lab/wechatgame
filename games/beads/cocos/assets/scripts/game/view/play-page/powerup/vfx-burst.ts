@@ -179,7 +179,8 @@ export function drawHourglassBurstFx(builder: RenderModelBuilder, snap: BeadsSna
   if (p <= 0 || p >= 1) return;
   const color = PLAY_PLAN_D_TOKENS.celadonRim;
   const rects = powerupCardRects(snap.hourglassSlotEnabled);
-  const hgCard = rects[3] ?? rects[rects.length - 1]!;
+  const hgIdx = snap.hourglassSlotEnabled ? snap.activePowerupSlots.indexOf('hourglass') : -1;
+  const hgCard = (hgIdx >= 0 ? rects[hgIdx] : undefined) ?? rects[rects.length - 1]!;
   const sx = hgCard.x + (hgCard.w || POWERUP_4_CARD_W) * 0.5;
   const sy = hgCard.bottom + (hgCard.h || POWERUP_CARD_H) * 0.5;
   const tx = DESIGN_W * 0.5;

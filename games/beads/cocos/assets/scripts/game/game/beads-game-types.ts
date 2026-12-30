@@ -10,7 +10,7 @@
  * 同处，拆开反而割裂内聚（且 `SolverFxQueue` 是 knowledge/lessons/criteria.md 的判例锚点）。
  */
 
-import type { AllPowerupType, PowerupLevel, PowerupType } from '../config/tuning/gameplay-powerups';
+import type { AllPowerupType, PowerupLevel, PowerupLoadout, PowerupType } from '../config/tuning/gameplay-powerups';
 import type { BeadsTuning, StageParams } from '../config/tuning/gameplay-scoring';
 
 import type { BeadsLevelRaw } from '../config/levels';
@@ -228,6 +228,8 @@ export interface BeadsGameOptions {
     readonly hourglassSlotEnabled?: boolean;
     /** 道具两步瞄准引导开关（默认 `false` 保旧单测兼容；壳层随 4 槽开启）。 */
     readonly powerupAimingEnabled?: boolean;
+    /** `[2026-12-30 用户拍板 A]` 局内 4 选 3 携带槽初始值（缺省老三件）。 */
+    readonly activePowerupSlots?: PowerupLoadout;
     /**
      * `[WXG-T-1262]` 购买确认弹窗**余额读数**腿（`powerups-v2 §2.6`「面板须显示单价与余额」）：
      * shell 返回 `MetaState.coins`；缺省（无 shell）⇒ 投影 0（面板不印余额行）。

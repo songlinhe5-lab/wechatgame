@@ -97,8 +97,10 @@ describe('Scenario 1: 四道具坐标精准锚定与 Y 轴翻转（零分配）'
     expect(ev.toY).toBeCloseTo(DESIGN_H - boardCenterY(snap, 2), 4);
 
     fillPowerupVfxEvent(ev, { powerupKind: 'hourglass', x: 0, y: 0, durationMs: 680 });
+    snap.hourglassSlotEnabled = true;
+    snap.activePowerupSlots = ['windowRestore', 'randomRestore', 'hourglass'];
     resolvePowerupVfxDesignCoords(ev, snap, DESIGN_H);
-    const card = powerupCardRects(true)[3]!;
+    const card = powerupCardRects(true)[2]!;
     expect(ev.x).toBeCloseTo(card.x + card.w * 0.5, 4);
     expect(ev.y).toBeCloseTo(DESIGN_H - (card.bottom + card.h * 0.5), 4);
     expect(ev.toX).toBeCloseTo(DESIGN_W * 0.5, 4);

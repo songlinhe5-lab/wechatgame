@@ -5,7 +5,8 @@
  */
 import type { GameServices } from '../../../framework/index';
 import { BEAD_STYLE_PRICES_COINS } from '../../config/tuning/bead-style';
-import { ALL_POWERUP_TYPES, POWERUP_MAX_LEVEL } from '../../config/tuning/gameplay-powerups';
+import { ALL_POWERUP_TYPES, POWERUP_MAX_LEVEL, type AllPowerupType } from '../../config/tuning/gameplay-powerups';
+import { clearPowerupSwapPending, handlePowerupLoadoutAction } from './meta-action/loadout-actions';
 import { ALL_POWERUP_LABELS } from '../../systems/powerups';
 import { SKIN_PRICES_COINS, STAMINA_START_COST } from '../../config/tuning/menu-meta';
 import { VFX_THEME_PRICES_COINS, discountedCosmeticPrice } from '../../config/tuning/menu-shop-cat';
@@ -37,9 +38,10 @@ export interface MetaActionCoordinatorHost {
     readonly viewData: MutableMetaViewData; readonly play: BeadsGame; readonly meta: MetaState | undefined;
     readonly proj: MenuProjection; readonly phase: PhaseRouteBinder; readonly services: GameServices | undefined;
     readonly wallBaseLevels: readonly BeadsLevelRaw[]; readonly levelsPurpose: 'play' | 'demo'; readonly progressiveUnlock: boolean;
-    readonly powerupUpgradeEnabled: boolean; readonly debugInfiniteStamina: boolean; readonly announcementsVisible: boolean; readonly catCtrl: ShopCatController | null;
+    readonly powerupUpgradeEnabled: boolean; readonly hourglassSlotEnabled: boolean; readonly debugInfiniteStamina: boolean; readonly announcementsVisible: boolean; readonly catCtrl: ShopCatController | null;
     readonly dailyDateKey: string; readonly stampsCache: StampsViewData | null; readonly unlockFlags: ProgressiveUnlockState | undefined; readonly l09TransitionNoticeBit: number;
     signinTab: SigninModalTab; skinsTab: SkinsTabKind; skinsPage: number; galleryTab: GalleryModalTab; stampsPage: number; showL09Bubble: boolean;
+    powerupSwapPendingSlot: 0 | 1 | 2 | null; powerupSwapPendingType: AllPowerupType | null;
     settingsScroll: number; settingsPressInView: boolean; settingsDragging: boolean;
     materialTrialPending: boolean; materialTrialStyleId: string | null; zenReturnToGallery: boolean;
     hiddenByProgressive(action: MetaAction): boolean; startGame(): boolean; openLevelsFromMenu(purpose?: 'play' | 'demo'): boolean; nudgeMenu(direction: -1 | 1): void;
@@ -273,6 +275,7 @@ export class MetaActionCoordinator {
                 // `[WXG-T-1331]` 重开装扮馆复位到「珠面」第 0 页。
                 this._host.skinsTab = 'bead-style';
                 this._host.skinsPage = 0;
+                clearPowerupSwapPending(this._host, this._viewData);
                 this._viewData.skinsTab = 'bead-style';
                 this._viewData.skinsPage = 0;
                 this._phase.openModal('skins');
@@ -291,6 +294,7 @@ export class MetaActionCoordinator {
                         : action === 'skins-tab-mat' ? 'table-mat' : 'bead-style';
                 this._host.skinsTab = tab;
                 this._host.skinsPage = 0;
+                clearPowerupSwapPending(this._host, this._viewData);
                 this._viewData.skinsTab = tab;
                 this._viewData.skinsPage = 0;
                 return true;
@@ -345,6 +349,11 @@ export class MetaActionCoordinator {
                 this._host.beginMenuEnter();
                 return true;
             }
+            case 'skin-powerup-equip':
+            case 'skin-powerup-slot':
+            case 'detail-powerup-slot':
+            case 'detail-powerup-bench':
+                return handlePowerupLoadoutAction(action, btn, this._host, this._viewData, (clip) => this._playSfx(clip)) ?? false;
             // `[WXG-T-363 · ux v1.59]` 装扮馆点卡：已穿戴恒等零操作；否则弹出二次确认对话框。
             case 'skin-tap': {
                 const slot = btn.slot ?? -1;
@@ -579,6 +588,7 @@ export class MetaActionCoordinator {
                     // `[WXG-T-601]` 关卡详情返回 ⇒ 清详情态（防「重开弹窗闪旧关」）。
                     this._host.clearDetailLevel();
                     this._host.clearSkinConfirm();
+                    clearPowerupSwapPending(this._host, this._viewData);
                     this._phase.close();
                     this._host.emitOverlay(false);
                 }

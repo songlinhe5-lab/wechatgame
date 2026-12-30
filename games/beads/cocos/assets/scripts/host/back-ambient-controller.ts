@@ -15,7 +15,7 @@ import {
   type MatDecorAnchor,
   type TableMatAmbientSlotSpec,
 } from '../game/config/skins/mat-variants';
-import { CAPSULE_AVOID, DESIGN_H, DESIGN_W, PUZZLE_BAND, TRAY_BAND } from '../game/config/tuning/layout';
+import { CAPSULE_AVOID, DESIGN_H } from '../game/config/tuning/layout';
 
 const POOL_SIZE = 6;
 const STEP_INTERVAL_SEC = 1 / 30;
@@ -48,9 +48,8 @@ function computeAnchorOrigin(
     _anchorOut.ay = designH - (DESIGN_H - CAPSULE_AVOID.yMin) + 12;
     return;
   }
-  const midY = (TRAY_BAND.yMax + PUZZLE_BAND.yMin) * 0.5;
-  _anchorOut.ax = zone === 'wl' ? visXMin : visXMax;
-  _anchorOut.ay = midY;
+  _anchorOut.ax = zone === 'bl' ? visXMin : visXMax;
+  _anchorOut.ay = 0;
 }
 
 function isAmbientPulseKind(kind: string): kind is AmbientPulseKind {

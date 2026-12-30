@@ -5,7 +5,7 @@
  * 本片自持字段声明与初值工厂；⛔ 互引其他分片；引 `state.ts` 类型一律 `import type`。
  */
 
-import { POWERUP_FREE_USES, type AllPowerupType, type PowerupLevel, type PowerupType } from '../../config/tuning/gameplay-powerups';
+import { DEFAULT_POWERUP_LOADOUT, POWERUP_FREE_USES, type AllPowerupType, type PowerupLevel, type PowerupType } from '../../config/tuning/gameplay-powerups';
 import type { BeadsTuning } from '../../config/tuning/gameplay-scoring';
 import type { HintStyleTier } from '../../config/tuning/motion-hint';
 
@@ -78,6 +78,8 @@ export interface PlaySnapshotFields {
   hourglassUsedThisLevel: number;
   hourglassSlotEnabled: boolean;
   castFreezeActive: boolean;
+  /** `[2026-12-30 用户拍板 A]` 局内 4 选 3 携带槽位（下标 = 底栏左→右 0..2；热路径原地覆写）。 */
+  activePowerupSlots: [AllPowerupType, AllPowerupType, AllPowerupType];
   /**
    * `[WXG-T-1358 · spec §2.4]` 轨道二【灵光心流 A′】只读投影（真源 = `BeadsGame` ⇒ play 片；
    * 默认 `false` 保金样零漂移；视图消费归 Wave 5-B `WXG-T-1362`）。
@@ -298,6 +300,7 @@ export function createPlayShard(tuning: BeadsTuning): PlaySnapshotFields {
     hourglassUsedThisLevel: 0,
     hourglassSlotEnabled: false,
     castFreezeActive: false,
+    activePowerupSlots: [DEFAULT_POWERUP_LOADOUT[0], DEFAULT_POWERUP_LOADOUT[1], DEFAULT_POWERUP_LOADOUT[2]],
     // `[WXG-T-1358]` 轨道二【灵光心流 A′】中性初值（false ⇒ 金样零漂移）。
     flowAuraActive: false,
     flowAuraGraduated: false,

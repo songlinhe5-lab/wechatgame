@@ -8,7 +8,7 @@
  */
 
 import type { BeadSizeKind } from '../config/tuning/bead-style';
-import type { AllPowerupType } from '../config/tuning/gameplay-powerups';
+import type { AllPowerupType, PowerupLoadout } from '../config/tuning/gameplay-powerups';
 import type { ShopCatStyleSet } from '../config/tuning/menu-shop-cat';
 import type { TableMatVariant } from '../config/skins/mat-variants';
 import type { MenuAnchors } from '../config/tuning/menu-wall';
@@ -356,6 +356,11 @@ export interface MetaViewData {
     readonly powerupLevels?: PowerupLevels;
     /** `[WXG-T-1450]` 四型道具背包库存只读投影。 */
     readonly powerupInventory?: PowerupInventory;
+    /** `[2026-12-30 用户拍板 A]` 局内 4 选 3 携带槽只读投影（缺省 `undefined` ⇒ 不启用详情快捷条，保金样）。 */
+    readonly activePowerupSlots?: PowerupLoadout;
+    /** 装扮馆·道具页替换暂存态（纯 UI 瞬态，关窗/切页签清零）。 */
+    readonly powerupSwapPendingSlot?: 0 | 1 | 2 | null;
+    readonly powerupSwapPendingType?: AllPowerupType | null;
     /** `[WXG-T-1362]` 升级确认弹窗当前道具型（仅 `'upgrade-powerup'` 档位读）。 */
     readonly powerupConfirmType?: AllPowerupType | null;
     /** `[WXG-T-1331]` 装扮馆当前页签 / 页码（缺省 `'bead-style'` / `0`）。 */
@@ -617,6 +622,10 @@ export type MetaAction =
     | 'dismiss-skins'
     | 'skin-powerup-buy'
     | 'skin-powerup-upgrade'
+    | 'skin-powerup-slot'
+    | 'skin-powerup-equip'
+    | 'detail-powerup-slot'
+    | 'detail-powerup-bench'
     | 'skin-confirm-ok'
     | 'skin-confirm-buy-powerup'
     | 'skin-confirm-cancel'

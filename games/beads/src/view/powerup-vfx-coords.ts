@@ -60,7 +60,8 @@ export function resolvePowerupVfxDesignCoords(
     }
     case 'hourglass': {
       const rects = powerupCardRects(snap.hourglassSlotEnabled);
-      const card = rects[3] ?? rects[rects.length - 1]!;
+      const hgIdx = snap.hourglassSlotEnabled ? snap.activePowerupSlots.indexOf('hourglass') : -1;
+      const card = (hgIdx >= 0 ? rects[hgIdx] : undefined) ?? rects[rects.length - 1]!;
       ev.x = card.x + card.w * 0.5;
       ev.y = designH - (card.bottom + card.h * 0.5);
       ev.toX = DESIGN_W * 0.5;

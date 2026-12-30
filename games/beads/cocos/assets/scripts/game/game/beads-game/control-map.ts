@@ -21,6 +21,7 @@ import { hitFinishPanel, type FinishPanel } from '../../systems/finish-panel';
 import { hitSprintSettle, type SprintSettlePanel } from '../../systems/sprint-settle';
 import { pausePanelLayout, rectContains, type PausePanel } from '../../systems/pause-panel';
 import { hitBuyConfirm, buyConfirmLayout, rectContains as rectContainsBuy } from '../../systems/buy-confirm-panel';
+import type { PowerupLoadout } from '../../config/tuning/gameplay-powerups';
 import type { BeadsPhase, GameMode } from '../state';
 import type { BoardCameraController } from './board-camera-controller';
 import { hitExpandButton, hitGear, hitLocateHintButton, hitPowerupCard } from './hit-test';
@@ -83,8 +84,9 @@ export interface ControlMapHost {
   readonly assistAdUsable?: boolean;
   /** `[WXG-T-1376 · B6]` 寻珠钮可见门（与 `HudRouterHost` 同源；缺省按 `true` 兼容独立夹具）。 */
   readonly showLocateHint?: boolean;
-  /** `[WXG-T-1361]` 与 `HudRouter` 同源的 4 槽开关与道具栏可见门。 */
+  /** `[WXG-T-1361]` 与 `HudRouter` 同源的紧凑 3 槽开关、携带槽与道具栏可见门。 */
   readonly hourglassSlotEnabled: boolean;
+  readonly activePowerupSlots?: PowerupLoadout;
   readonly powerupBarVisible: boolean;
 }
 
@@ -128,7 +130,7 @@ export class ControlMap {
       // `[WXG-T-1189]` 禅意：道具卡 / 扩槽钮按下腿整段让位（与 `HudRouter.route` 同序同门）。
       if (this._host.mode !== 'zen') {
         if (this._host.powerupBarVisible) {
-          const card = hitPowerupCard(x, y, this._host.hourglassSlotEnabled);
+          const card = hitPowerupCard(x, y, this._host.hourglassSlotEnabled, this._host.activePowerupSlots);
           if (card) return card; // 'windowRestore' | 'randomRestore' | 'trayRestore' | 'hourglass'
         }
         if (hitExpandButton(x, y, this._host.trayCanExpand)) return 'expand';

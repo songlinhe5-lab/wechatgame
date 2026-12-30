@@ -18872,3 +18872,16 @@ tick 18.1  引 3.5  空 16.4 ms
   - 定向单测：7 套 GPU VFX 套件 **50/50** 全绿（含新增 `vfx-impact-macro-snap.test.ts` 9/9）；`impact-and-flight-feel.test.ts` / `v4-urgent-hint-vfx-ui.test.ts` 存量失败与本批无关（`hole-seal`/`surface-sheen` L940/L962 通过）。
   - 双端实拍：产物落盘 `dev/harness/preview/vfx-impact-verify/`（`impact-verify-ab-old-vs-new.png` / `impact-verify-matrix.png` / `impact-verify-filmstrip.png` / `impact-verify-slow.gif` / `impact-verify-report.json`）；总线冒烟双端逐像素一致（`target {r:1,c:12,ci:4}` → `colorHex: #0FAE58, neighborMask: 6, x: 346, y: 180`）；Cocos WebGL 442 帧（~59.7fps）、DC=21、p90=17.4ms、peakParticles=7、peakPool=10、prewarmMs=62ms；Harness `pageErrors: []`。
   - 已知披露：Cocos WebGL 启动/切换阶段存在 1 条非阻断 `getStencilStage / autoMergeBatches` 空指针日志（不影响 59.7fps 连续渲染）；共享工作树另含并行会话道具槽位 WIP（已严格隔离不混入本提交）。
+
+## WXG-T-1490
+
+- **标题**：beads·紧凑3槽道具栏、4选3双入口换装与桌面垫四角重绘
+- **负责**：本会话
+- **状态**：✅ 完成（2026-12-30）
+- **核心改动**：
+  1. **紧凑 3 槽 + 4 选 3 Loadout**：`gameplay-powerups.ts` / `powerup-layout.ts` 新增 `PowerupLoadout` 纯函数与居中紧凑 3 槽（`132×116` / `gap 18` / `startX 159`，左右下角各露 `159px`，中槽对齐扩展钮）；`meta-save-schema.ts`（不升版本号）与 `crdt-merge.ts`（LWW）持久化 `activePowerupSlots`；默认携带 `['windowRestore', 'randomRestore', 'trayRestore']`。
+  2. **局内动态槽位 / VFX / 强引导**：`draw-powerup-band.ts` / `powerup-vfx-coords.ts` / `vfx-burst.ts` / `tutorial-director.ts` 全链路动态跟随携带槽；沙漏未上阵时屏蔽 `scene4b_urgent_hourglass`。
+  3. **双换装入口**：装扮馆 · 道具页顶部「上阵 3/3」+ 4 行紧凑卡（`146px`/步距 `156px`）；关卡详情弹窗新增极简 3 槽 + 替补快换条（`hourglassSlotEnabled && !detailDemo`）。
+  4. **桌面垫 `bl`/`br` 四角水彩**：新生成 6 张 `sakura/sky/forest` `bl`/`br`（`224×256` RGBA PNG）替换退役 `wl`/`wr`，已由 Cocos Creator 编辑器签发 6 份 `.meta`（零手造）；同步更新 `mat-variants.ts` / `table-mat-surface.ts` / `back-ambient-controller.ts`。
+  5. **增量切片瘦身与棘轮收口**：新切 `loadout-actions.ts` / `skins-layout.ts` / `powerup-loadout.ts`（`secondary-overlays.ts` 与 `shop-inventory.ts` 降至 ≤500L），`meta-layout.ts` 消除 `§20-3`（改走 `STYLE_VIEWPORT` 表查）；更新 `tools/scripts/arch-baseline.json`（42→49）及 `check-architecture.mjs` 结构自检断言。
+- **验证**：`framework:sync:check`、`typecheck`（四包）、`check:es5spread`（456 件）、`check:texture-parity`（136/136 `STATUS: OK`）、`check-architecture --selftest`（100/100）、`harness:build && harness:smoke`、定向 10 套 Vitest（104/104）全绿；`check:arch` 仅余既有无关 `BeadsBootstrap.ts:502`（`L2-channel-leak`）。

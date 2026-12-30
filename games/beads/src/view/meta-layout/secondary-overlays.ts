@@ -14,11 +14,10 @@ import { DESIGN_W, liveDesignHeight } from '../../config/tuning/layout.js';
 import { TOUCH_MIN } from '../../config/tuning/board-tray.js';
 import { WALL_COLS, WALL_ROWS } from '../../config/tuning/menu-wall.js';
 import { LEVEL_DETAIL_GEO } from '../../config/tuning/level-detail.js';
-import { ALL_POWERUP_TYPES } from '../../config/tuning/gameplay-powerups.js';
 import { skinHallStyleIds } from '../../config/bead-styles/registry.js';
 import { GALLERY_GEO } from '../../config/tuning/gallery.js';
 import { computeDialogLayout, type DialogBox, type DialogButtonCount } from '../../config/tuning/dialog.js';
-import { SKINS_PAGE_SIZE, skinCardBoxesFor, skins3TabBoxes, skins4TabBoxes, skinsPagerBoxes, skinsTabBoxes, skinsTotalPages } from '../skins-geometry.js';
+import { skinsTabBoxes } from '../skins-geometry.js';
 import { GALLERY_TAB_OFFSET, stampsPagerBoxes, stampsTotalPages } from '../gallery-view.js';
 import { settingsContentButtons } from '../settings-content.js';
 import type { Box, GalleryModalTab, MetaAction, MetaButton, MetaLayout, SigninModalTab, SkinConfirmMode, SkinsTabKind } from '../meta-types.js';
@@ -89,7 +88,8 @@ const SKINS_TAB_KEY_DIM = 4;
 const SIGNIN_TAB_KEY_DIM = 3;
 const SIGNIN_SWAP_KEY_DIM = 9;
 const GALLERY_TAB_KEY_DIM = 3;
-export const LAYOUT_KEY_SPAN = POWERUP_UPGRADE_KEY_DIM * SKIN_CONFIRM_MODE_KEY_DIM * SKINS_TAB_KEY_DIM
+const DETAIL_LOADOUT_KEY_DIM = 2;
+export const LAYOUT_KEY_SPAN = DETAIL_LOADOUT_KEY_DIM * POWERUP_UPGRADE_KEY_DIM * SKIN_CONFIRM_MODE_KEY_DIM * SKINS_TAB_KEY_DIM
     * SKINS_PAGE_KEY_STRIDE * SIGNIN_TAB_KEY_DIM * SIGNIN_SWAP_KEY_DIM * GALLERY_TAB_KEY_DIM
     * STAMPS_KEY_STRIDE * STAMPS_KEY_STRIDE;
 
@@ -124,12 +124,14 @@ export function layoutCacheKey(
     stampsPage: number,
     stampsTotalCount: number,
     powerupUpgradeEnabled = false,
+    detailLoadoutEnabled = false,
 ): number {
     const modeIdx = SKIN_CONFIRM_MODE_INDEX[mode];
     const tabIdx = tab === 'powerup-upgrade' ? 3 : tab === 'vfx-tray' ? 2 : tab === 'table-mat' ? 1 : 0;
     const p = clampKeyIndex(page, SKINS_PAGE_KEY_STRIDE - 1);
     const powerupIdx = powerupUpgradeEnabled ? 1 : 0;
-    const skinsPart = (((powerupIdx * SKIN_CONFIRM_MODE_KEY_DIM + modeIdx) * SKINS_TAB_KEY_DIM + tabIdx)
+    const detailIdx = detailLoadoutEnabled ? 1 : 0;
+    const skinsPart = ((((detailIdx * POWERUP_UPGRADE_KEY_DIM + powerupIdx) * SKIN_CONFIRM_MODE_KEY_DIM + modeIdx) * SKINS_TAB_KEY_DIM + tabIdx)
         * SKINS_PAGE_KEY_STRIDE + p);
     const swapIdx = dailyPrepCanSwap ? clampSwapMask(dailyPrepSwapMask) + 1 : 0;
     const sPage = clampKeyIndex(stampsPage, STAMPS_KEY_STRIDE - 1);
@@ -184,30 +186,54 @@ interface DetailBandInput {
  * 内容带几何单源 = `config/tuning/level-detail.ts`，⛔ 本文件不另写数字。
  * `[WXG-T-1402]` `band` 由宿主 `levelDetailBand()` 传参注入（缓存单源仍住宿主）。
  */
-export function levelDetailLayout(band: DetailBandInput): MetaLayout {
+export function levelDetailLayout(band: DetailBandInput, detailLoadoutEnabled = false): MetaLayout {
     // `[WXG-T-1220 §3.2-2]` 开始大钮 / ✕ 锚定 tall 模版内容带单源（`levelDetailBand()`）；
     // ✕ 热区 = `closeHit`（88²）与模版绘制同引用（§20-4）。
+    // `[2026-12-30 用户拍板 A2]` 开启详情页极简 3 槽快捷换装条时：主钮下移至 y=160/h=128，
+    // 换装条落 y=296..356（热区 y=292..360，零重叠）。
     const start = LEVEL_DETAIL_GEO.start;
     const dlg = computeDialogLayout('tall', 0, true);
     const plate = dlg.plate;
-    const startHitH = Math.max(start.h, TOUCH_MIN);
-    return {
-        buttons: [
-            {
-                id: 'start-detail',
-                box: mkBox(band.startX, band.startY - (startHitH - start.h) / 2, start.w, startHitH),
-            },
-            // `[主界面边侧重排 v2]` 关卡详情页「看演示」辅助钮（主钮右侧，96×startHitH，严格落在内容框内且与 start-detail 零重叠）。
-            {
-                id: 'demo-detail',
-                box: mkBox(band.startX + start.w + 6, band.startY + (start.h - startHitH) / 2, 96, startHitH),
-            },
-            { id: 'close-detail', box: dlg.closeHit as Box }, // 刻槽恒取 88 同心包裹
-            // 点木牌外空白 = 关闭：四条贴边带（⛔ 不做全屏钮 —— 会把牌内空白点击也吞掉）。
-            ...dismissBand(plate, 'dismiss-detail'),
-        ],
-        signinCells: [],
-    };
+    const startY = detailLoadoutEnabled ? band.startY - 12 : band.startY;
+    const startH = detailLoadoutEnabled ? 128 : start.h;
+    const startHitH = Math.max(startH, TOUCH_MIN);
+    const buttons: MetaButton[] = [
+        {
+            id: 'start-detail',
+            box: mkBox(band.startX, startY - (startHitH - startH) / 2, start.w, startHitH),
+        },
+        // `[主界面边侧重排 v2]` 关卡详情页「看演示」辅助钮（主钮右侧，96×startHitH，严格落在内容框内且与 start-detail 零重叠）。
+        {
+            id: 'demo-detail',
+            box: mkBox(band.startX + start.w + 6, startY + (startH - startHitH) / 2, 96, startHitH),
+        },
+    ];
+    if (detailLoadoutEnabled) {
+        const cx = dlg.content.x + dlg.content.w / 2;
+        const barW = 346;
+        const slotW = 76;
+        const slotGap = 8;
+        const barX = cx - barW / 2;
+        const hitY = 292;
+        const hitH = 60;
+        for (let i = 0; i < 3; i += 1) {
+            buttons.push({
+                id: 'detail-powerup-slot',
+                slot: i,
+                box: mkBox(barX + i * (slotW + slotGap), hitY, slotW, hitH),
+            });
+        }
+        buttons.push({
+            id: 'detail-powerup-bench',
+            box: mkBox(barX + barW - slotW, hitY, slotW, hitH),
+        });
+    }
+    buttons.push(
+        { id: 'close-detail', box: dlg.closeHit as Box }, // 刻槽恒取 88 同心包裹
+        // 点木牌外空白 = 关闭：四条贴边带（⛔ 不做全屏钮 —— 会把牌内空白点击也吞掉）。
+        ...dismissBand(plate, 'dismiss-detail'),
+    );
+    return { buttons, signinCells: [] };
 }
 
 /**
@@ -431,64 +457,5 @@ export function settingsLayout(includeDebug = true): MetaLayout {
     buttons.push({ id: 'close-settings', box: dlg.closeHit as Box });
     // 点木牌外空白 = 关闭：四条贴边带（⛔ 不做全屏钮 —— 会把牌内空白点击也吞掉）。
     buttons.push(...dismissBand(plate, 'dismiss-settings'));
-    return { buttons, signinCells: [] };
-}
-
-/**
- * `[WXG-T-363 · ux v1.57]` 装扮馆弹窗：复用关卡详情木牌 `levelDetailPlate()` + 卡区热区 +
- * 右上角凹槽 ✕（`close-skins`）+ 牌外四条贴边带关闭（`dismiss-skins`）。
- */
-export function skinsLayout(tab: SkinsTabKind = 'bead-style', page = 0, powerupUpgradeEnabled = false): MetaLayout {
-    // `[WXG-T-1220 §3.2-1]` 卡区 / ✕ / 牌外四带全读 tall 模版单源；卡列锚定 `content`
-    // （顶缘不再越出模版内容带 ⇒ `clipContent` 下零裁切）。
-    const dlg = computeDialogLayout('tall', 0, true);
-    const content = dlg.content;
-    // `[WXG-T-1362]` 门关时强制回落旧 3 页签口径（保旧测试与金样零漂移）。
-    const effectiveTab: SkinsTabKind = !powerupUpgradeEnabled && tab === 'powerup-upgrade' ? 'bead-style' : tab;
-    const total = skinsTotalPages(effectiveTab);
-    const p = Math.max(0, Math.min(total - 1, page | 0));
-    const buttons: MetaButton[] = [];
-    if (powerupUpgradeEnabled) {
-        const tabBoxes = skins4TabBoxes(content);
-        buttons.push(
-            { id: 'skins-tab-bead', box: tabBoxes[0] },
-            { id: 'skins-tab-mat', box: tabBoxes[1] },
-            { id: 'skins-tab-vfx', box: tabBoxes[2] },
-            { id: 'skins-tab-powerup', box: tabBoxes[3] },
-        );
-    } else {
-        const tabBoxes = skins3TabBoxes(content);
-        buttons.push(
-            { id: 'skins-tab-bead', box: tabBoxes[0] },
-            { id: 'skins-tab-mat', box: tabBoxes[1] },
-            { id: 'skins-tab-vfx', box: tabBoxes[2] },
-        );
-    }
-    if (effectiveTab === 'powerup-upgrade') {
-        const btnX = content.x + content.w - 14 - 158;
-        for (let i = 0; i < ALL_POWERUP_TYPES.length; i++) {
-            const rowY = content.y + content.h - 80 - 166 - i * 180;
-            buttons.push(
-                { id: 'skin-powerup-buy', slot: i, box: mkBox(btnX, rowY + 89, 158, 58) },
-                { id: 'skin-powerup-upgrade', slot: i, box: mkBox(btnX, rowY + 19, 158, 58) },
-            );
-        }
-    } else {
-        const cards = skinCardBoxesFor(content, effectiveTab, p);
-        for (let i = 0; i < cards.length; i++) {
-            buttons.push({ id: 'skin-tap', slot: p * SKINS_PAGE_SIZE + i, box: cards[i]! });
-        }
-    }
-    if (total > 1) {
-        const pager = skinsPagerBoxes(content);
-        buttons.push(
-            { id: 'skins-page-prev', box: pager.prev },
-            { id: 'skins-page-next', box: pager.next },
-        );
-    }
-    buttons.push(
-        { id: 'close-skins', box: dlg.closeHit as Box },
-        ...dismissBand(dlg.plate, 'dismiss-skins'),
-    );
     return { buttons, signinCells: [] };
 }

@@ -5,7 +5,7 @@
  * 宿主，经 `StepHintCoordinatorHost` 单向注入（getter 惰性回指）；跨协调器交互一律经宿主回调。
  */
 import { gridLayoutFor, type GridLayout } from '../../config/tuning/board-camera.js';
-import { HOURGLASS_THAW_WARN_S, type AllPowerupType } from '../../config/tuning/gameplay-powerups.js';
+import { HOURGLASS_THAW_WARN_S, type AllPowerupType, type PowerupLoadout } from '../../config/tuning/gameplay-powerups.js';
 import type { BeadsTuning } from '../../config/tuning/gameplay-scoring.js';
 import { DESIGN_W, PUZZLE_BAND } from '../../config/tuning/layout.js';
 import { ERROR_HINT_BLIND_STREAK, ERROR_HINT_WRONG_STREAK, LOCATE_AUTO_SUPPRESS_GAP_MS, LOCATE_SELECTED_REPEAT_MS, URGENT_VISUAL_HYSTERESIS_S, visualUrgentThresholdSec } from '../../config/tuning/motion-flight.js';
@@ -62,7 +62,7 @@ export interface StepHintCoordinatorHost {
   retrieveSelectedGroup(): boolean; triggerTrayFullAlert(): void; focusLocateCellIfZoomedOut(row: number, col: number): void;
   // `[WXG-T-1428 · spec §3.1]` Layer A 强引导接线（可选：缺省 ⇒ 整层关闭，独立单测零受扰）。
   readonly tutorialEnabled?: boolean; readonly replaySandbox?: boolean; readonly level1ClearedBefore?: boolean;
-  readonly hudDy?: number; readonly safeTop?: number; readonly capsuleBottom?: number; readonly hourglassSlotEnabled?: boolean;
+  readonly hudDy?: number; readonly safeTop?: number; readonly capsuleBottom?: number; readonly hourglassSlotEnabled?: boolean; readonly activePowerupSlots?: PowerupLoadout;
   readTutorialFlags?(): TutorialFlags; markTutorialFlag?(flag: TutorialFlagKey, value: boolean): void; completeOnboarding?(): void;
   // `[WXG-T-1428 · T-Fix-02]` Scene 4 经济直施校验（仅标量读）+ 效果落地后一次性提交扣次。
   powerupCastable?(type: AllPowerupType): boolean; commitTutorialScene4Consume?(): void;

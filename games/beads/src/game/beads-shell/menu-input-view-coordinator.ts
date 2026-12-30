@@ -20,6 +20,7 @@ import type { MetaState, ShopCatController } from '../meta-state.js';
 import type { MetaButton, MetaViewData } from '../../view/meta-types.js';
 import type { GalleryRightTab, ProgressiveUnlockState } from '../../systems/progressive-unlock.js';
 import type { DailyPrepViewData, GalleryModalTab, SigninModalTab, SkinsTabKind, StampsViewData } from '../../view/meta-types.js';
+import type { AllPowerupType } from '../../config/tuning/gameplay-powerups.js';
 import type { AnnouncementEntry } from '../../config/announcements.js';
 import type { RankPanelAction } from '../../systems/rank-panel.js';
 
@@ -40,6 +41,9 @@ export interface MenuInputViewCoordinatorHost {
     readonly apprenticeSummaryBadge: string; readonly showL09Bubble: boolean;
     readonly signinTab: SigninModalTab; readonly galleryTab: GalleryModalTab; readonly stampsPage: number;
     readonly skinsTab: SkinsTabKind; readonly skinsPage: number; readonly powerupUpgradeEnabled: boolean;
+    readonly hourglassSlotEnabled: boolean;
+    readonly powerupSwapPendingSlot: 0 | 1 | 2 | null;
+    readonly powerupSwapPendingType: AllPowerupType | null;
     readonly dailyPrepCache: DailyPrepViewData | null; readonly stampsCache: StampsViewData | null;
     readonly cachedVisibleAnnouncements: readonly AnnouncementEntry[];
     readonly catCtrl: ShopCatController | null; readonly catProjArg: CatProjArg; readonly catTimeSec: number;
@@ -355,6 +359,9 @@ export class MenuInputViewCoordinator {
         v.powerupUpgradeEnabled = host.powerupUpgradeEnabled;
         v.powerupLevels = host.powerupUpgradeEnabled && m ? m.powerupLevels : undefined;
         v.powerupInventory = host.powerupUpgradeEnabled && m ? m.powerupInventory : undefined;
+        v.activePowerupSlots = host.hourglassSlotEnabled && m ? m.activePowerupSlots : undefined;
+        v.powerupSwapPendingSlot = host.powerupUpgradeEnabled ? host.powerupSwapPendingSlot : null;
+        v.powerupSwapPendingType = host.powerupUpgradeEnabled ? host.powerupSwapPendingType : null;
         // `[WXG-T-1220]` 菜单弹窗 Q 弹相位/进度投影（测试后门绕过 `_beginMenuEnter` 直压栈
         // （`phase === 'closed'`）⇒ 回退 `'open'/1` 稳态，不画空）。
         if (host.phase.overlay === 'none') {

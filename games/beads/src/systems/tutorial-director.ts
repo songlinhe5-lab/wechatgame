@@ -7,7 +7,7 @@
  */
 import { LOCATE_HINT_RECT, type GridLayout } from '../config/tuning/board-camera.js';
 import { TRAY_BASE_SLOTS, TRAY_COLS, TRAY_SLOT, TOUCH_MIN, expandButtonLayout, trayLayout } from '../config/tuning/board-tray.js';
-import { ALL_POWERUP_TYPES, POWERUP_TYPES, type AllPowerupType, type PowerupType } from '../config/tuning/gameplay-powerups.js';
+import { DEFAULT_POWERUP_LOADOUT, POWERUP_TYPES, type AllPowerupType, type PowerupLoadout, type PowerupType } from '../config/tuning/gameplay-powerups.js';
 import { DESIGN_H, DESIGN_W } from '../config/tuning/layout.js';
 import { TIMER_CAPSULE } from '../config/tuning/menu-shop-cat.js';
 import { MENU_PLACEMENT } from '../config/tuning/menu-showcase.js';
@@ -78,6 +78,7 @@ export interface TutorialRunHost {
   readonly level1ClearedBefore?: boolean;
   readonly hourglassInventoryCount: number;
   readonly hourglassSlotEnabled?: boolean;
+  readonly activePowerupSlots?: PowerupLoadout;
   readonly tray: Tray;
   readonly grid: BeadGrid;
   readonly layout: GridLayout;
@@ -288,9 +289,11 @@ export class TutorialDirector {
     c.stuck = h.tray.freeCount === 0 && !this._trayHasDirectPlacement(h);
     c.castablePowerups = castable === '' ? 0 : 1;
     c.remainingSec = h.timer.remaining;
-    // `[WXG-T-1428 · T-Fix-03]` Scene 4B 仅在 HUD 沙漏槽位启用（4 槽）时可触发：3 槽模式无沙漏卡,
-    // 挖洞会落空导致暗区死锁 ⇒ 强制 `hourglassCount = 0` 屏蔽本场景。
-    c.hourglassCount = h.hourglassSlotEnabled === true ? h.hourglassInventoryCount : 0;
+    // `[2026-12-30 用户拍板 A]` Scene 4B 仅在沙漏槽门开启且沙漏实际**已上阵携带**时可触发；
+    // 未携带沙漏时强行挖洞会落空导致暗区死锁 ⇒ 强制 `hourglassCount = 0` 屏蔽本场景。
+    const slots = h.activePowerupSlots ?? DEFAULT_POWERUP_LOADOUT;
+    const hourglassEquipped = h.hourglassSlotEnabled === true && slots.indexOf('hourglass') >= 0;
+    c.hourglassCount = hourglassEquipped ? h.hourglassInventoryCount : 0;
     if (this.tryTrigger(c) === '') return;
     this._targetStep = -1; this._vacatedColor = 0; this._step5Color = 0; this._scene4Type = '';
     this.clearMissTaps();
@@ -521,9 +524,9 @@ export class TutorialDirector {
     this.setHoleRect(cx - size / 2, cy - size / 2, size, size);
   }
   private _powerupHole(h: TutorialRunHost, type: AllPowerupType): void {
-    const four = h.hourglassSlotEnabled === true;
-    const rects = powerupCardRects(four);
-    const types = four ? ALL_POWERUP_TYPES : POWERUP_TYPES;
+    const compact = h.hourglassSlotEnabled === true;
+    const rects = powerupCardRects(compact);
+    const types: readonly AllPowerupType[] = compact ? (h.activePowerupSlots ?? DEFAULT_POWERUP_LOADOUT) : POWERUP_TYPES;
     let idx = 0;
     for (let i = 0; i < types.length; i++) { if (types[i] === type) { idx = i; break; } }
     const r = rects[idx] ?? rects[0]!;

@@ -98,6 +98,7 @@ export interface RankSnapshotWiringTarget {
   _getPowerupInventory?: () => Readonly<Record<AllPowerupType, number>>;
   _grid: BeadGrid;
   _hourglassSlotEnabled: boolean;
+  _activePowerupSlots: [AllPowerupType, AllPowerupType, AllPowerupType];
   _hudDy(): number;
   _idleHintCount: number;
   _idlePicks: IdleHintPick[];
@@ -322,6 +323,7 @@ export function buildSnapshotSource(t: RankSnapshotWiringTarget, opts: { onboard
     get hourglassFreezeTotalSec() { return t._freezeTotalSec; },
     get hourglassUsedThisLevel() { return t._powerups.hourglassUsedThisLevel; },
     get hourglassSlotEnabled() { return t._play._hourglassSlotEnabled; },
+    get activePowerupSlots() { return t._play._activePowerupSlots; },
     get castFreezeActive() { return t._castFreezeRemainingSec > 0; },
     // `[WXG-T-1358 · spec §2.4]` 轨道二【灵光心流 A′】只读投影源（daily/sprint/zen 恒 false 收口）。
     get flowAuraActive() { return t._play._mode === 'normal' && t._play._flowAuraArmed; },

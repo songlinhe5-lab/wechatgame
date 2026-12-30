@@ -74,6 +74,7 @@ export interface CoreSystemsWiringTarget {
   _grid: BeadGrid;
   _hasEmptyOfColor(color: number): boolean;
   _hourglassSlotEnabled: boolean;
+  _activePowerupSlots: [AllPowerupType, AllPowerupType, AllPowerupType];
   _hudDy(): number;
   _idleHintCount: number;
   _idlePicks: IdleHintPick[];
@@ -291,6 +292,7 @@ export function buildHudRouterHost(t: CoreSystemsWiringTarget): HudRouterHost {
     // `[WXG-T-1359 · spec §2.5/§3.1]` 道具栏可见门（真源 = `_powerupBarVisible`；隐藏期道具卡零误触）。
     get powerupBarVisible() { return t._play._powerupBarVisible; },
     get hourglassSlotEnabled() { return t._play._hourglassSlotEnabled; },
+    get activePowerupSlots() { return t._play._activePowerupSlots; },
     get powerupAimingEnabled() { return t._play._powerupAimingEnabled; },
     requestAiming(type: PowerupType) { t._powerupCoord.requestAiming(type); },
     requestHourglassFromHud() { t.requestHourglassFromHud(); },
@@ -372,6 +374,7 @@ export function buildControlMapHost(t: CoreSystemsWiringTarget): ControlMapHost 
     get buyConfirmOpen() { return t._pendingBuy !== null; },
     get buyConfirmAdUsable() { return t._powerupCoord.buyConfirmAdUsable(); },
     get hourglassSlotEnabled() { return t._play._hourglassSlotEnabled; },
+    get activePowerupSlots() { return t._play._activePowerupSlots; },
     get powerupBarVisible() { return t._play._powerupBarVisible; },
     // `[WXG-T-1222]` 包 3：放弃确认态（hitUi / pressedButton 走 hitFailConfirm 含右上叉）。
     get failConfirming() { return t._session._failConfirming; },

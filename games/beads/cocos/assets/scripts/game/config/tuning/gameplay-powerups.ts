@@ -178,3 +178,82 @@ export const FLOW_AURA_MIN_COMBO_TIER = 2;
 export const FLOW_AURA_GRADUATED_COINS = 10;
 /** 灵光心流 A′ 毕业赏豆每日上限（`[WXG-T-1358 · spec §2.4]`）。 */
 export const FLOW_AURA_DAILY_COIN_CAP = 30;
+
+// ──────────────────────────────────────────────────────── §3.6 4 选 3 携带槽（Loadout）
+/** 局内道具携带槽位数（`[2026-12-30 用户拍板 A]`：3 槽紧凑居中露出左右下角给台面垫）。 */
+export const POWERUP_LOADOUT_SIZE = 3;
+/** 局内携带的 3 件唯一道具类型元组（下标即底栏左→右槽位）。 */
+export type PowerupLoadout = readonly [AllPowerupType, AllPowerupType, AllPowerupType];
+/** 默认携带老三件（熨贴片 / 抖豆筛 / 扫豆刷；定格沙漏作第 4 件替补自由替换）。 */
+export const DEFAULT_POWERUP_LOADOUT: PowerupLoadout = Object.freeze([
+  'windowRestore',
+  'randomRestore',
+  'trayRestore',
+]);
+
+function isAllPowerupType(value: unknown): value is AllPowerupType {
+  for (let i = 0; i < ALL_POWERUP_TYPES.length; i += 1) {
+    if (ALL_POWERUP_TYPES[i] === value) return true;
+  }
+  return false;
+}
+
+/** 归一化携带槽：去重保序保留合法型（最多 3 件），缺位按默认槽序→全表补齐。 */
+export function normalizePowerupLoadout(raw: unknown): [AllPowerupType, AllPowerupType, AllPowerupType] {
+  const out: AllPowerupType[] = [];
+  if (Array.isArray(raw)) {
+    for (let i = 0; i < raw.length && out.length < POWERUP_LOADOUT_SIZE; i += 1) {
+      const item = raw[i];
+      if (!isAllPowerupType(item)) continue;
+      if (out.indexOf(item) >= 0) continue;
+      out.push(item);
+    }
+  }
+  for (let i = 0; i < DEFAULT_POWERUP_LOADOUT.length && out.length < POWERUP_LOADOUT_SIZE; i += 1) {
+    const item = DEFAULT_POWERUP_LOADOUT[i]!;
+    if (out.indexOf(item) < 0) out.push(item);
+  }
+  for (let i = 0; i < ALL_POWERUP_TYPES.length && out.length < POWERUP_LOADOUT_SIZE; i += 1) {
+    const item = ALL_POWERUP_TYPES[i]!;
+    if (out.indexOf(item) < 0) out.push(item);
+  }
+  return [out[0]!, out[1]!, out[2]!];
+}
+
+/** 返回当前未上阵的唯一替补道具（4 选 3 下恒存在 1 件）。 */
+export function benchPowerupOf(loadout: PowerupLoadout): AllPowerupType {
+  for (let i = 0; i < ALL_POWERUP_TYPES.length; i += 1) {
+    const candidate = ALL_POWERUP_TYPES[i]!;
+    if (loadout[0] !== candidate && loadout[1] !== candidate && loadout[2] !== candidate) {
+      return candidate;
+    }
+  }
+  return ALL_POWERUP_TYPES[ALL_POWERUP_TYPES.length - 1]!;
+}
+
+/** 将 `incoming` 放入 `slotIndex`：若已在其他槽位则对调两槽，否则直接替换（保持 3 件唯一）。 */
+export function swapPowerupSlot(
+  loadout: PowerupLoadout,
+  slotIndex: 0 | 1 | 2,
+  incoming: AllPowerupType,
+): [AllPowerupType, AllPowerupType, AllPowerupType] {
+  const next: [AllPowerupType, AllPowerupType, AllPowerupType] = [loadout[0], loadout[1], loadout[2]];
+  const existingIdx = next.indexOf(incoming);
+  if (existingIdx === slotIndex) return next;
+  if (existingIdx >= 0) {
+    const prev = next[slotIndex];
+    next[slotIndex] = incoming;
+    next[existingIdx] = prev;
+    return next;
+  }
+  next[slotIndex] = incoming;
+  return next;
+}
+
+/** 一键将指定槽位与当前替补道具互换。 */
+export function swapSlotWithBench(
+  loadout: PowerupLoadout,
+  slotIndex: 0 | 1 | 2,
+): [AllPowerupType, AllPowerupType, AllPowerupType] {
+  return swapPowerupSlot(loadout, slotIndex, benchPowerupOf(loadout));
+}

@@ -14,6 +14,7 @@ import { ShopCatMetaController, type ShopCatMetaHost } from './meta-state/shop-c
 import { StampsDailyPrepController, type StampsDailyPrepHost } from './meta-state/stamps-daily-prep.js';
 import { DailyAdsController, type DailyAdsHost, type DailyClearRecordResult } from './meta-state/daily-ads.js';
 import { ShopInventoryController, type BuyPowerupInventoryOutcome, type ShopInventoryHost, type SigninReward } from './meta-state/shop-inventory.js';
+import { PowerupLoadoutController } from './meta-state/powerup-loadout.js';
 import {
     META_MIGRATIONS,
     META_SAVE_KEY,
@@ -24,7 +25,7 @@ import {
     type BeadsMeta,
 } from './meta-save-schema.js';
 import type { DailyPrepTaskKind } from '../config/tuning/daily-challenge.js';
-import type { AllPowerupType, PowerupLevel } from '../config/tuning/gameplay-powerups.js';
+import type { AllPowerupType, PowerupLevel, PowerupLoadout } from '../config/tuning/gameplay-powerups.js';
 import type { ShopCatStyleSet } from '../config/tuning/menu-shop-cat.js';
 
 import type {
@@ -82,6 +83,7 @@ export class MetaState {
     private readonly _stamps: StampsDailyPrepController;
     private readonly _ads: DailyAdsController;
     private readonly _inventory: ShopInventoryController;
+    private readonly _loadout: PowerupLoadoutController;
 
     // In-memory mirrors of the persisted doc (fast reads; written through on change).
     private _coins: number;
@@ -154,11 +156,13 @@ export class MetaState {
         this._stamps = new StampsDailyPrepController(shared);
         this._ads = new DailyAdsController(shared);
         this._inventory = new ShopInventoryController(shared);
+        this._loadout = new PowerupLoadoutController(shared);
         this._stamina.syncFromMeta(d, true);
         this._cat.syncFromMeta(d);
         this._stamps.syncFromMeta(d);
         this._ads.syncFromMeta(d);
         this._inventory.syncFromMeta(d);
+        this._loadout.syncFromMeta(d);
     }
 
     get saveManager(): SaveManager<BeadsMeta> {
@@ -183,6 +187,7 @@ export class MetaState {
         this._stamps.syncFromMeta(d);
         this._ads.syncFromMeta(d);
         this._inventory.syncFromMeta(d);
+        this._loadout.syncFromMeta(d);
         this._emit('wallet:changed', { coins: this._coins });
         this._emit('stamina:changed', { cur: this.stamina, max: this.staminaMax });
     }
@@ -247,6 +252,9 @@ export class MetaState {
     powerupLevel(type: AllPowerupType): PowerupLevel { return this._inventory.powerupLevel(type); }
     powerupUpgradeCost(type: AllPowerupType): number | null { return this._inventory.powerupUpgradeCost(type); }
     upgradePowerup(type: AllPowerupType): { ok: boolean; levels: PowerupLevels; coins: number; cost: number } { return this._inventory.upgradePowerup(type); }
+    get activePowerupSlots(): PowerupLoadout { return this._loadout.activePowerupSlots; }
+    setPowerupSlot(slotIndex: 0 | 1 | 2, type: AllPowerupType): PowerupLoadout { return this._loadout.setPowerupSlot(slotIndex, type); }
+    swapPowerupSlotWithBench(slotIndex: 0 | 1 | 2): PowerupLoadout { return this._loadout.swapPowerupSlotWithBench(slotIndex); }
     get flowAuraState(): FlowAuraState { return this._inventory.flowAuraState; }
     settleFlowAuraOnClear(input: FlowAuraSettleInput): FlowAuraSettleOutcome { return this._inventory.settleFlowAuraOnClear(input); }
     claimMilestonePowerupGift(bit: number, type: AllPowerupType): boolean { return this._inventory.claimMilestonePowerupGift(bit, type); }

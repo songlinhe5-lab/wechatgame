@@ -1102,7 +1102,7 @@ function runSelftest() {
     if (b.legacyBackwardEdges?.length !== 10) structProblems.push(`legacyBackwardEdges=${b.legacyBackwardEdges?.length}`);
     if (b.tuningBarrelMaxFanIn !== 40) structProblems.push(`tuningBarrelMaxFanIn=${b.tuningBarrelMaxFanIn}`);
     const ratchetKeys = Object.keys(b.fileRatchets ?? {});
-    if (ratchetKeys.length !== 42) structProblems.push(`fileRatchets=${ratchetKeys.length}`);
+    if (ratchetKeys.length !== 49) structProblems.push(`fileRatchets=${ratchetKeys.length}`);
     if (JSON.stringify(ratchetKeys) !== JSON.stringify([...ratchetKeys].sort())) structProblems.push('fileRatchets 键未字典序');
     const genSet = new Set(b.generatedPayloads?.files ?? []);
     if (ratchetKeys.some((k) => genSet.has(k))) structProblems.push('fileRatchets 混入生成载荷');

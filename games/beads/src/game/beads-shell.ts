@@ -31,7 +31,7 @@ import { AUDIO_CLIP_BGM } from '../config/tuning/audio.js';
 // `[WXG-T-1335 P3-C4]` 咪豆双套缺省档（壳层投影/海报出镜兜底）。
 import { SHOP_CAT_DEFAULT_STYLE_SET, type ShopCatStyleSet } from '../config/tuning/menu-shop-cat.js';
 import type { MenuAnchors } from '../config/tuning/menu-wall.js';
-import type { PowerupType } from '../config/tuning/gameplay-powerups.js';
+import type { AllPowerupType, PowerupType } from '../config/tuning/gameplay-powerups.js';
 import {
   type InterstitialPacer,
 } from './beads-game/effects-dispatch.js';
@@ -306,6 +306,8 @@ export class BeadsShell implements Game {
     /** `[WXG-T-1331]` 装扮馆纯 UI 瞬态：当前页签与页码（每帧投影至 `_viewData.skinsTab/skinsPage`）。 */
     private _skinsTab: SkinsTabKind = 'bead-style';
     private _skinsPage = 0;
+    private _powerupSwapPendingSlot: 0 | 1 | 2 | null = null;
+    private _powerupSwapPendingType: AllPowerupType | null = null;
     /** `[WXG-T-1335 · P3-C4]` 咪豆控制器：init 建 meta 后实例化；⛔ 对局期不 tick（场景相位门）。 */
     private _catCtrl: ShopCatController | null = null;
     /** `[WXG-T-1335 · P3-C4]` 菜单停留秒数（咪豆待机/气泡时序输入；进菜单腿不重置，纯相位驱动）。 */
@@ -573,7 +575,7 @@ export class BeadsShell implements Game {
     init(services: GameServices): void {
         this._shellInit.init(services);
         // `[WXG-T-1409]` 接线自证：下列成员仅由装配切片读写（tsc 不可见），init 末求值；⛔ 删成员同步删引用。
-        void [this._saveKey,this._metaKey,this._progressiveUnlock,this._hourglassSlotEnabled,this._powerupUpgradeEnabled,this._noticeActive,this._cachedVisibleAnnouncements,this._menuModal,this._studio,this._createOffscreenCanvas,this._onPosterExported,this._studioBusy,this._wallBaseLevels,this._pointer,this._galleryArc,this._zenReturnToGallery,this._skinsTab,this._skinsPage,this._catProjArg,this._signinTab,this._dailyPrepCache,this._galleryTab,this._stampsPage,this._stampsCache,this._prepSwapPendingSlot,this._maxComboTierReached,this._uiDebug,this._forwardSettingsAction,this._promptNickname,this._debugAllowed,this._startLevel,this._requestStaminaRefill,this._materialTrialAdUsable,this._finishMaterialTrialRewarded,this._finishMaterialTrialDismissed,this._finishMaterialTrialError,this._showShellToast,this._readToastState
+        void [this._saveKey,this._metaKey,this._progressiveUnlock,this._hourglassSlotEnabled,this._powerupUpgradeEnabled,this._noticeActive,this._cachedVisibleAnnouncements,this._menuModal,this._studio,this._createOffscreenCanvas,this._onPosterExported,this._studioBusy,this._wallBaseLevels,this._pointer,this._galleryArc,this._zenReturnToGallery,this._skinsTab,this._skinsPage,this._powerupSwapPendingSlot,this._powerupSwapPendingType,this._catProjArg,this._signinTab,this._dailyPrepCache,this._galleryTab,this._stampsPage,this._stampsCache,this._prepSwapPendingSlot,this._maxComboTierReached,this._uiDebug,this._forwardSettingsAction,this._promptNickname,this._debugAllowed,this._startLevel,this._requestStaminaRefill,this._materialTrialAdUsable,this._finishMaterialTrialRewarded,this._finishMaterialTrialDismissed,this._finishMaterialTrialError,this._showShellToast,this._readToastState
              ,this._buyPowerup,this._maybeTriggerNaturalBreakInterstitial,this._pacer,this._hitMetaGated,this._hiddenByProgressive,this._settingsScroll,this._settingsPressInView,this._settingsDragging,this._levelsPurpose,this._debugUnlockAll,this._debugInfiniteStamina,this._openLevelsFromMenu,this._wallSlotsFor,this._applyMetaAction,this._refreshDailyPrep,this._evaluateAndUnlockStamps,this._markProgressiveDirty,this._threeStarCount,this._refreshProgressive,this._pumpMetaNotice,this._dismissMetaNotice,this._applyApprenticeFlow,this._shouldChargeStartStamina,this._tryApprenticeTeaBreak,this._onProgressiveClear,this._beginLevelsExit,this._cancelPageFx,this._importFromStudio,this._unlockFlags,this._unlockDirty,this._apprenticeRank,this._galleryRightTab,this._stampsUnlocked,this._apprenticeStudy,this._apprenticeSummaryBadge
              ,this._showL09Bubble,this._materialTrialPending,this._materialTrialStyleId,this._shareClearPostcard];
     }

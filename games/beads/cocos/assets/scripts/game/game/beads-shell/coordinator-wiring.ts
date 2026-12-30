@@ -8,6 +8,7 @@
  */
 
 import type { GameServices } from '../../../framework/index';
+import type { AllPowerupType } from '../../config/tuning/gameplay-powerups';
 import type {
     DailyPrepViewData,
     GalleryModalTab,
@@ -73,6 +74,9 @@ export interface CoordinatorWiringTarget {
     _skinsPage: number;
     _levelsPurpose: 'play' | 'demo';
     _powerupUpgradeEnabled: boolean;
+    _hourglassSlotEnabled: boolean;
+    _powerupSwapPendingSlot: 0 | 1 | 2 | null;
+    _powerupSwapPendingType: AllPowerupType | null;
     readonly _debugInfiniteStamina: boolean;
     readonly announcementsVisible: boolean;
     _catCtrl: ShopCatController | null;
@@ -217,6 +221,11 @@ export function buildMetaActionsHost(w: CoordinatorWiringTarget): MetaActionCoor
         set skinsTab(v) { w._skinsTab = v; },
         get skinsPage() { return w._skinsPage; },
         set skinsPage(v) { w._skinsPage = v; },
+        get powerupSwapPendingSlot() { return w._powerupSwapPendingSlot; },
+        set powerupSwapPendingSlot(v) { w._powerupSwapPendingSlot = v; },
+        get powerupSwapPendingType() { return w._powerupSwapPendingType; },
+        set powerupSwapPendingType(v) { w._powerupSwapPendingType = v; },
+        get hourglassSlotEnabled() { return w._hourglassSlotEnabled; },
         get settingsScroll() { return w._settingsScroll; },
         set settingsScroll(v) { w._settingsScroll = v; },
         get settingsPressInView() { return w._settingsPressInView; },

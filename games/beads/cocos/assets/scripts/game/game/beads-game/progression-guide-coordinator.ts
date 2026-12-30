@@ -10,7 +10,7 @@ import { resolveRunFlowModifiers, type RunFlowModifiers } from '../../systems/fl
 import { apprenticeFlowModifiers, type ApprenticeRank } from '../../systems/apprentice-track';
 import type { InRunGuideGate, InRunGuideName } from '../../systems/progressive-unlock';
 import { isRegisteredStyleId } from '../../config/bead-styles/registry';
-import type { AllPowerupType, PowerupLevel } from '../../config/tuning/gameplay-powerups';
+import { normalizePowerupLoadout, type AllPowerupType, type PowerupLevel, type PowerupLoadout } from '../../config/tuning/gameplay-powerups';
 
 import type { BeadsLevelRaw } from '../../config/levels';
 import type { Tray } from '../../entities/tray';
@@ -31,6 +31,7 @@ export interface ProgressionGuideCoordinatorHost {
   _apprenticeRank: ApprenticeRank; _powerupLevels: PowerupLevels; _flowAuraArmed: boolean;
   _hasApprenticeFlow: boolean; _apprenticeFlowSeal: boolean; _apprenticeFlowHandedOff: boolean;
   _inRunGuidesEnabled: boolean; _hourglassInventoryCount: number; _hourglassSlotEnabled: boolean;
+  _activePowerupSlots: [AllPowerupType, AllPowerupType, AllPowerupType];
   _trialBeadStyle: string | null; readonly _runClockMs: number; _sprintBestScore: number;
   _sprintBestStage: number; _maxUnlockedIndex: number; _lastPlayedIndex: number; _onboardDone: boolean;
   _hydrateLedgerMirrors(save: BeadsSave): void; _hasEmptyOfColor(color: number): boolean;
@@ -161,6 +162,10 @@ export class ProgressionGuideCoordinator {
 
   setHourglassSlotEnabled(enabled: boolean): void {
     this._host._hourglassSlotEnabled = enabled === true;
+  }
+
+  setActivePowerupSlots(slots: PowerupLoadout): void {
+    this._host._activePowerupSlots = normalizePowerupLoadout(slots);
   }
 
   _openingTagText(): string {

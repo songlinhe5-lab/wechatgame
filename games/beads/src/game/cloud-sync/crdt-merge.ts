@@ -7,6 +7,7 @@
  */
 
 import type { ConflictMeta } from '@wxgame/framework';
+import { normalizePowerupLoadout } from '../../config/tuning/gameplay-powerups.js';
 import { normalizeBeadsMeta, type BeadsMeta } from '../meta-save-schema.js';
 import {
   normalizeBeadsSave,
@@ -408,6 +409,10 @@ export function mergeBeadsMeta(
     flowAuraArmed: flowAura.armed,
     flowAuraCoinDate: flowAura.coinDate,
     flowAuraCoinsToday: flowAura.coinsToday,
+    // `[2026-12-30 用户拍板 A]` 4 选 3 携带槽 CRDT：LWW（较新侧胜出）。
+    activePowerupSlots: normalizePowerupLoadout(
+      remoteFresher ? remote.activePowerupSlots : local.activePowerupSlots,
+    ),
   };
 
   return normalizeBeadsMeta(candidate).meta;

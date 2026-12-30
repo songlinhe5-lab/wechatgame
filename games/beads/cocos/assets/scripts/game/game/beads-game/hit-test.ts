@@ -10,7 +10,7 @@
  */
 import { LOCATE_HINT_HIT_RECT } from '../../config/tuning/board-camera';
 import { expandButtonLayout, TOUCH_MIN, TRAY_COLS, trayLayout } from '../../config/tuning/board-tray';
-import { ALL_POWERUP_TYPES, POWERUP_TYPES, type AllPowerupType, type PowerupType } from '../../config/tuning/gameplay-powerups';
+import { DEFAULT_POWERUP_LOADOUT, POWERUP_TYPES, type AllPowerupType, type PowerupLoadout, type PowerupType } from '../../config/tuning/gameplay-powerups';
 import { DESIGN_H, MENU_TOPBAR_X } from '../../config/tuning/layout';
 import { GEAR_HIT_SIZE } from '../../config/tuning/menu-clear';
 import { MENU_PLACEMENT } from '../../config/tuning/menu-showcase';
@@ -44,16 +44,16 @@ export function hitLocateHintButton(x: number, y: number): boolean {
 }
 
 /**
- * 道具卡热区 = 绘制矩形本身（`powerupCardRects(fourSlots)`，§3.8：卡高 ≥ TOUCH_MIN，无需额外扩张；
+ * 道具卡热区 = 绘制矩形本身（`powerupCardRects(compactLoadout)`，§3.8：卡高 ≥ TOUCH_MIN，无需额外扩张；
  * 与托盘 / 棋盘带不会歧义）。返回道具种类，未命中为 `null`。
- * 默认 `fourSlots = false` 仅查 3 槽（返回 `PowerupType | null`，保兼容）；`true` 查 4 槽。
+ * 默认 `compactLoadout = false` 仅查旧 3 槽宽卡（返回 `PowerupType | null`，保兼容）；`true` 查紧凑 3 槽携带数组。
  */
-export function hitPowerupCard(x: number, y: number, fourSlots?: false): PowerupType | null;
-export function hitPowerupCard(x: number, y: number, fourSlots: true): AllPowerupType | null;
-export function hitPowerupCard(x: number, y: number, fourSlots: boolean): AllPowerupType | null;
-export function hitPowerupCard(x: number, y: number, fourSlots = false): AllPowerupType | null {
-  const rects = powerupCardRects(fourSlots);
-  const types: readonly AllPowerupType[] = fourSlots ? ALL_POWERUP_TYPES : POWERUP_TYPES;
+export function hitPowerupCard(x: number, y: number, compactLoadout?: false, activeSlots?: PowerupLoadout): PowerupType | null;
+export function hitPowerupCard(x: number, y: number, compactLoadout: true, activeSlots?: PowerupLoadout): AllPowerupType | null;
+export function hitPowerupCard(x: number, y: number, compactLoadout: boolean, activeSlots?: PowerupLoadout): AllPowerupType | null;
+export function hitPowerupCard(x: number, y: number, compactLoadout = false, activeSlots?: PowerupLoadout): AllPowerupType | null {
+  const rects = powerupCardRects(compactLoadout);
+  const types: readonly AllPowerupType[] = compactLoadout ? (activeSlots ?? DEFAULT_POWERUP_LOADOUT) : POWERUP_TYPES;
   for (let i = 0; i < rects.length; i++) {
     const r = rects[i]!;
     if (x >= r.x && x <= r.x + r.w && y >= r.bottom && y <= r.bottom + r.h) {

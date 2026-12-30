@@ -20,11 +20,11 @@ export function nextTableMatVariant(current: TableMatVariant): TableMatVariant {
   return 'a';
 }
 
-/** V2.1 真实可见区 4 槽锚点（放弃会被托盘/道具带遮挡的底部 bl/br）。 */
-export type MatDecorAnchor = 'tl' | 'tr' | 'wl' | 'wr';
+/** V2.2 真实可见区四角锚点（`bl`/`br` 由紧凑 3 槽道具栏露出左右下角 159px 承接）。 */
+export type MatDecorAnchor = 'tl' | 'tr' | 'bl' | 'br';
 export type MatCornerAnchor = MatDecorAnchor;
 
-/** V2.1 18 枚纹理 ID：Layer 1（3 底纹）+ Layer 2（12 定制贴片）+ Layer 3（3 呼吸精灵）。 */
+/** V2.2 18 枚纹理 ID：Layer 1（3 底纹）+ Layer 2（12 定制四角贴片）+ Layer 3（3 呼吸精灵）。 */
 export const TABLE_MAT_TEXTURES = Object.freeze({
   // Layer 1（3）：默认暖纸 + 2 高白微暗无缝底纹（配 mulTintFx）
   tileWarmPaper: 'table-mat:tile:warm-paper',
@@ -33,16 +33,16 @@ export const TABLE_MAT_TEXTURES = Object.freeze({
   // Layer 2（12 = 3 × 4）：真实可见区定制水彩贴片（午后左上统一受光、零镜像）
   decorSakuraTl: 'table-mat:decor:sakura:tl',
   decorSakuraTr: 'table-mat:decor:sakura:tr',
-  decorSakuraWl: 'table-mat:decor:sakura:wl',
-  decorSakuraWr: 'table-mat:decor:sakura:wr',
+  decorSakuraBl: 'table-mat:decor:sakura:bl',
+  decorSakuraBr: 'table-mat:decor:sakura:br',
   decorSkyTl: 'table-mat:decor:sky:tl',
   decorSkyTr: 'table-mat:decor:sky:tr',
-  decorSkyWl: 'table-mat:decor:sky:wl',
-  decorSkyWr: 'table-mat:decor:sky:wr',
+  decorSkyBl: 'table-mat:decor:sky:bl',
+  decorSkyBr: 'table-mat:decor:sky:br',
   decorForestTl: 'table-mat:decor:forest:tl',
   decorForestTr: 'table-mat:decor:forest:tr',
-  decorForestWl: 'table-mat:decor:forest:wl',
-  decorForestWr: 'table-mat:decor:forest:wr',
+  decorForestBl: 'table-mat:decor:forest:bl',
+  decorForestBr: 'table-mat:decor:forest:br',
   // Layer 3（3）：通用微动效精灵（普通 Alpha，严禁 Additive）
   ambientLightSoft: 'table-mat:ambient:light-soft',
   ambientBubble: 'table-mat:ambient:bubble',
@@ -53,16 +53,16 @@ export const TABLE_MAT_TEXTURES = Object.freeze({
 export const TABLE_MAT_CORNER_TEXTURE_IDS: readonly string[] = Object.freeze([
   TABLE_MAT_TEXTURES.decorSakuraTl,
   TABLE_MAT_TEXTURES.decorSakuraTr,
-  TABLE_MAT_TEXTURES.decorSakuraWl,
-  TABLE_MAT_TEXTURES.decorSakuraWr,
+  TABLE_MAT_TEXTURES.decorSakuraBl,
+  TABLE_MAT_TEXTURES.decorSakuraBr,
   TABLE_MAT_TEXTURES.decorSkyTl,
   TABLE_MAT_TEXTURES.decorSkyTr,
-  TABLE_MAT_TEXTURES.decorSkyWl,
-  TABLE_MAT_TEXTURES.decorSkyWr,
+  TABLE_MAT_TEXTURES.decorSkyBl,
+  TABLE_MAT_TEXTURES.decorSkyBr,
   TABLE_MAT_TEXTURES.decorForestTl,
   TABLE_MAT_TEXTURES.decorForestTr,
-  TABLE_MAT_TEXTURES.decorForestWl,
-  TABLE_MAT_TEXTURES.decorForestWr,
+  TABLE_MAT_TEXTURES.decorForestBl,
+  TABLE_MAT_TEXTURES.decorForestBr,
   TABLE_MAT_TEXTURES.ambientLightSoft,
   TABLE_MAT_TEXTURES.ambientBubble,
   TABLE_MAT_TEXTURES.ambientPetal,
@@ -73,23 +73,23 @@ export interface TableMatAssetEntry {
   readonly path: string;
 }
 
-/** 18 张 V2.1 纹理资产注册表（与 `textures/table-mats/` 路径一一对应）。 */
+/** 18 张 V2.2 纹理资产注册表（与 `textures/table-mats/` 路径一一对应）。 */
 export const TABLE_MAT_ASSET_ENTRIES: readonly TableMatAssetEntry[] = Object.freeze([
   { id: TABLE_MAT_TEXTURES.tileWarmPaper, path: 'table-mats/tiles/tile-warm-paper' },
   { id: TABLE_MAT_TEXTURES.tileLinenNeutral, path: 'table-mats/tiles/tile-linen-neutral' },
   { id: TABLE_MAT_TEXTURES.tilePaperNeutral, path: 'table-mats/tiles/tile-paper-neutral' },
   { id: TABLE_MAT_TEXTURES.decorSakuraTl, path: 'table-mats/corners/sakura-tl' },
   { id: TABLE_MAT_TEXTURES.decorSakuraTr, path: 'table-mats/corners/sakura-tr' },
-  { id: TABLE_MAT_TEXTURES.decorSakuraWl, path: 'table-mats/corners/sakura-wl' },
-  { id: TABLE_MAT_TEXTURES.decorSakuraWr, path: 'table-mats/corners/sakura-wr' },
+  { id: TABLE_MAT_TEXTURES.decorSakuraBl, path: 'table-mats/corners/sakura-bl' },
+  { id: TABLE_MAT_TEXTURES.decorSakuraBr, path: 'table-mats/corners/sakura-br' },
   { id: TABLE_MAT_TEXTURES.decorSkyTl, path: 'table-mats/corners/sky-tl' },
   { id: TABLE_MAT_TEXTURES.decorSkyTr, path: 'table-mats/corners/sky-tr' },
-  { id: TABLE_MAT_TEXTURES.decorSkyWl, path: 'table-mats/corners/sky-wl' },
-  { id: TABLE_MAT_TEXTURES.decorSkyWr, path: 'table-mats/corners/sky-wr' },
+  { id: TABLE_MAT_TEXTURES.decorSkyBl, path: 'table-mats/corners/sky-bl' },
+  { id: TABLE_MAT_TEXTURES.decorSkyBr, path: 'table-mats/corners/sky-br' },
   { id: TABLE_MAT_TEXTURES.decorForestTl, path: 'table-mats/corners/forest-tl' },
   { id: TABLE_MAT_TEXTURES.decorForestTr, path: 'table-mats/corners/forest-tr' },
-  { id: TABLE_MAT_TEXTURES.decorForestWl, path: 'table-mats/corners/forest-wl' },
-  { id: TABLE_MAT_TEXTURES.decorForestWr, path: 'table-mats/corners/forest-wr' },
+  { id: TABLE_MAT_TEXTURES.decorForestBl, path: 'table-mats/corners/forest-bl' },
+  { id: TABLE_MAT_TEXTURES.decorForestBr, path: 'table-mats/corners/forest-br' },
   { id: TABLE_MAT_TEXTURES.ambientLightSoft, path: 'table-mats/ambient/ambient-light-soft' },
   { id: TABLE_MAT_TEXTURES.ambientBubble, path: 'table-mats/ambient/ambient-bubble' },
   { id: TABLE_MAT_TEXTURES.ambientPetal, path: 'table-mats/ambient/ambient-petal' },
@@ -120,8 +120,8 @@ const PAID_MAT_V2_SPECS: Readonly<Record<string, TableMatVariantSpec>> = Object.
     corners: Object.freeze([
       Object.freeze({ anchor: 'tl' as const, textureId: TABLE_MAT_TEXTURES.decorSakuraTl, alpha: 1.0 }),
       Object.freeze({ anchor: 'tr' as const, textureId: TABLE_MAT_TEXTURES.decorSakuraTr, alpha: 1.0 }),
-      Object.freeze({ anchor: 'wl' as const, textureId: TABLE_MAT_TEXTURES.decorSakuraWl, alpha: 1.0 }),
-      Object.freeze({ anchor: 'wr' as const, textureId: TABLE_MAT_TEXTURES.decorSakuraWr, alpha: 1.0 }),
+      Object.freeze({ anchor: 'bl' as const, textureId: TABLE_MAT_TEXTURES.decorSakuraBl, alpha: 1.0 }),
+      Object.freeze({ anchor: 'br' as const, textureId: TABLE_MAT_TEXTURES.decorSakuraBr, alpha: 1.0 }),
     ]),
   }),
   'cool-violet': Object.freeze({
@@ -133,8 +133,8 @@ const PAID_MAT_V2_SPECS: Readonly<Record<string, TableMatVariantSpec>> = Object.
     corners: Object.freeze([
       Object.freeze({ anchor: 'tl' as const, textureId: TABLE_MAT_TEXTURES.decorSkyTl, alpha: 1.0 }),
       Object.freeze({ anchor: 'tr' as const, textureId: TABLE_MAT_TEXTURES.decorSkyTr, alpha: 1.0 }),
-      Object.freeze({ anchor: 'wl' as const, textureId: TABLE_MAT_TEXTURES.decorSkyWl, alpha: 1.0 }),
-      Object.freeze({ anchor: 'wr' as const, textureId: TABLE_MAT_TEXTURES.decorSkyWr, alpha: 1.0 }),
+      Object.freeze({ anchor: 'bl' as const, textureId: TABLE_MAT_TEXTURES.decorSkyBl, alpha: 1.0 }),
+      Object.freeze({ anchor: 'br' as const, textureId: TABLE_MAT_TEXTURES.decorSkyBr, alpha: 1.0 }),
     ]),
   }),
   'celadon-cloth': Object.freeze({
@@ -146,8 +146,8 @@ const PAID_MAT_V2_SPECS: Readonly<Record<string, TableMatVariantSpec>> = Object.
     corners: Object.freeze([
       Object.freeze({ anchor: 'tl' as const, textureId: TABLE_MAT_TEXTURES.decorForestTl, alpha: 1.0 }),
       Object.freeze({ anchor: 'tr' as const, textureId: TABLE_MAT_TEXTURES.decorForestTr, alpha: 1.0 }),
-      Object.freeze({ anchor: 'wl' as const, textureId: TABLE_MAT_TEXTURES.decorForestWl, alpha: 1.0 }),
-      Object.freeze({ anchor: 'wr' as const, textureId: TABLE_MAT_TEXTURES.decorForestWr, alpha: 1.0 }),
+      Object.freeze({ anchor: 'bl' as const, textureId: TABLE_MAT_TEXTURES.decorForestBl, alpha: 1.0 }),
+      Object.freeze({ anchor: 'br' as const, textureId: TABLE_MAT_TEXTURES.decorForestBr, alpha: 1.0 }),
     ]),
   }),
 });
@@ -246,7 +246,7 @@ const SAKURA_AMBIENT_PRESET: readonly TableMatAmbientSlotSpec[] = Object.freeze(
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientPetal,
-    zone: 'wl', offsetX: 52, offsetY: 6, size: 26, driftX: 12, driftY: 14,
+    zone: 'bl', offsetX: 58, offsetY: 112, size: 26, driftX: 12, driftY: 14,
     phaseRad: 4.1, periodSec: 10.2, baseAlpha: 0.24, pulseAlphaBoost: 0.08, pulseScaleBoost: 0.05, allowRotate: true,
   }),
   Object.freeze({
@@ -279,17 +279,17 @@ const SKY_AMBIENT_PRESET: readonly TableMatAmbientSlotSpec[] = Object.freeze([
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientBubble,
-    zone: 'wl', offsetX: 48, offsetY: 0, size: 32, driftX: 8, driftY: 14,
+    zone: 'bl', offsetX: 56, offsetY: 118, size: 32, driftX: 8, driftY: 14,
     phaseRad: 3.9, periodSec: 9.2, baseAlpha: 0.25, pulseAlphaBoost: 0.09, pulseScaleBoost: 0.09, allowRotate: false,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientBubble,
-    zone: 'wr', offsetX: -48, offsetY: 4, size: 28, driftX: 8, driftY: 12,
+    zone: 'br', offsetX: -56, offsetY: 108, size: 28, driftX: 8, driftY: 12,
     phaseRad: 5.1, periodSec: 6.9, baseAlpha: 0.22, pulseAlphaBoost: 0.09, pulseScaleBoost: 0.09, allowRotate: false,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientBubble,
-    zone: 'wl', offsetX: 78, offsetY: -12, size: 26, driftX: 10, driftY: 18,
+    zone: 'bl', offsetX: 80, offsetY: 96, size: 26, driftX: 10, driftY: 18,
     phaseRad: 1.7, periodSec: 6.2, baseAlpha: 0.0, pulseAlphaBoost: 0.30, pulseScaleBoost: 0.09, allowRotate: false, pulseOnly: true,
   }),
 ]);
@@ -307,12 +307,12 @@ const FOREST_AMBIENT_PRESET: readonly TableMatAmbientSlotSpec[] = Object.freeze(
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientLightSoft,
-    zone: 'wl', offsetX: 52, offsetY: 4, size: 112, driftX: 8, driftY: 8,
+    zone: 'bl', offsetX: 60, offsetY: 112, size: 112, driftX: 8, driftY: 8,
     phaseRad: 3.7, periodSec: 7.4, baseAlpha: 0.13, pulseAlphaBoost: 0.07, pulseScaleBoost: 0.06, allowRotate: false,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientLightSoft,
-    zone: 'wr', offsetX: -54, offsetY: -4, size: 108, driftX: 8, driftY: 8,
+    zone: 'br', offsetX: -62, offsetY: 104, size: 108, driftX: 8, driftY: 8,
     phaseRad: 5.0, periodSec: 10.4, baseAlpha: 0.12, pulseAlphaBoost: 0.07, pulseScaleBoost: 0.06, allowRotate: false,
   }),
 ]);

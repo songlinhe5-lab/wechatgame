@@ -17,7 +17,7 @@ import {
 } from '@wxgame/framework';
 import { AUDIO_CLIP_UI_TAP } from '../config/tuning/audio.js';
 import type { BeadSizeKind } from '../config/tuning/bead-style.js';
-import type { AllPowerupType, PowerupLevel, PowerupType } from '../config/tuning/gameplay-powerups.js';
+import type { AllPowerupType, PowerupLevel, PowerupLoadout, PowerupType } from '../config/tuning/gameplay-powerups.js';
 import { DEFAULT_TUNING, type BeadsTuning } from '../config/tuning/gameplay-scoring.js';
 import { ASSIST_AD_DAILY_LIMIT } from '../config/tuning/gameplay-timer.js';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices.js';
@@ -476,6 +476,8 @@ export class BeadsGame {
   /** `[WXG-T-1356 · spec §2.4-2 A3=A]` 沙漏槽位兼容门（默认 false ⇒ 4 槽视图不接线，Wave 3-B 壳层开启）。 */
   get hourglassSlotEnabled(): boolean { return this._play._hourglassSlotEnabled; }
   setHourglassSlotEnabled(enabled: boolean): void { this._progression.setHourglassSlotEnabled(enabled); }
+  get activePowerupSlots(): PowerupLoadout { return this._play._activePowerupSlots; }
+  setActivePowerupSlots(slots: PowerupLoadout): void { this._progression.setActivePowerupSlots(slots); }
   /** `[WXG-T-1359 · spec §2.4]` 学徒阶开局轻飘暖木小标文案（按阶给能力名；无阶 ⇒ ''）。
    *  `[WXG-T-1362 · spec §2.3-3]` 普通关且灵光激活时优先展示灵光短句（未毕业 / 毕业两档）。 */
   private _openingTagText(): string { return this._progression._openingTagText(); }

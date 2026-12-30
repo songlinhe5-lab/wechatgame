@@ -16,7 +16,7 @@ import {
     type TableMatVariant,
 } from '../config/skins/mat-variants.js';
 import type { BeadsSkin } from '../config/skins/registry.js';
-import { CAPSULE_AVOID, DESIGN_H, PUZZLE_BAND, TRAY_BAND } from '../config/tuning/layout.js';
+import { CAPSULE_AVOID, DESIGN_H, PUZZLE_BAND } from '../config/tuning/layout.js';
 import { menuBitmapReady } from './bitmap-ready.js';
 import { withAlpha } from './palette.js';
 import { UI_FONT } from './ui-theme.js';
@@ -24,9 +24,9 @@ import { uiTintFxForSkin } from './ui-tint-fx.js';
 
 const TILE_BASE_SIZE = 128;
 
-/** V2.1 真实可见区 4 槽自适应夹逼参数（`750×1334` y-up，精修放大一档）。 */
+/** V2.2 真实可见区四角自适应夹逼参数（`750×1334` y-up；底角适配紧凑 3 槽道具栏两侧 `159px` 空白袋）。 */
 const CORNER_TOP_W = { min: 300, max: 350, ratio: 0.42 } as const;
-const WAIST_SIZE = { min: 168, max: 204, ratio: 0.24 } as const;
+const BOTTOM_CORNER_W = { min: 184, max: 224, ratio: 0.28 } as const;
 const TOP_RIGHT_AVOID_PAD = 12;
 const TOP_LEFT_PUZZLE_PAD = 20;
 
@@ -39,10 +39,10 @@ const _cornerBlitBackOpts = { alpha: 1.0, back: true };
 const _cornerBlitUiOpts = { alpha: 1.0 };
 
 /**
- * 计算 V2.1 真实可见区 4 槽（`tl`/`tr`/`wl`/`wr`）的宽高与左下角设计坐标（Cocos Y 轴向上），写入 `_cornerBox`。
- * - `tl`：贴左上，宽 `clamp(minSide * 0.34, 240, 290)`、高 `round(w * 0.75)`，底缘安全钳制 `≥ PUZZLE_BAND.yMax - 20`；
- * - `tr`：贴右上肩部，主动避让微信胶囊（`CAPSULE_AVOID.yMin = 1214`），顶部锚定至 `min(yTop - 100, CAPSULE_AVOID.yMin + 12)`；
- * - `wl` / `wr`：贴左右边缘，垂直居中于腰带 `y ∈ [TRAY_BAND.yMax, PUZZLE_BAND.yMin]`，边长 `clamp(minSide * 0.21, 140, 176)`。
+ * 计算 V2.2 真实可见区四角（`tl`/`tr`/`bl`/`br`）的宽高与左下角设计坐标（Cocos Y 轴向上），写入 `_cornerBox`。
+ * - `tl`：贴左上，底缘安全钳制 `≥ PUZZLE_BAND.yMax - 20`；
+ * - `tr`：贴右上肩部，主动避让微信胶囊（`CAPSULE_AVOID.yMin = 1214`）；
+ * - `bl` / `br`：贴真实视口左下 / 右下底角，宽 `clamp(minSide * 0.28, 184, 224)`、高 `round(cw * 1.12)`。
  */
 function writeCornerBox(
     anchor: MatDecorAnchor,
@@ -50,17 +50,15 @@ function writeCornerBox(
     fullViewport: boolean,
 ): { readonly cx: number; readonly cy: number; readonly cw: number; readonly ch: number } {
     const minSide = Math.min(w, h);
-    if (anchor === 'wl' || anchor === 'wr') {
-        const size = fullViewport
-            ? Math.max(WAIST_SIZE.min, Math.min(WAIST_SIZE.max, Math.round(minSide * WAIST_SIZE.ratio)))
-            : Math.max(20, Math.round(minSide * 0.24));
-        const midY = fullViewport
-            ? (TRAY_BAND.yMax + PUZZLE_BAND.yMin) * 0.5
-            : y + h * 0.42;
-        _cornerBox.cx = anchor === 'wl' ? x : (x + w) - size;
-        _cornerBox.cy = Math.round(midY - size * 0.5);
-        _cornerBox.cw = size;
-        _cornerBox.ch = size;
+    if (anchor === 'bl' || anchor === 'br') {
+        const cw = fullViewport
+            ? Math.max(BOTTOM_CORNER_W.min, Math.min(BOTTOM_CORNER_W.max, Math.round(minSide * BOTTOM_CORNER_W.ratio)))
+            : Math.max(24, Math.round(w * 0.30));
+        const ch = Math.round(cw * 1.12);
+        _cornerBox.cx = anchor === 'bl' ? x : (x + w) - cw;
+        _cornerBox.cy = Math.round(y);
+        _cornerBox.cw = cw;
+        _cornerBox.ch = ch;
         return _cornerBox;
     }
     const cw = fullViewport
@@ -423,7 +421,7 @@ export function drawTableMatPreviewSwatch(
             builder.blit(tileId, ix + cw, iy, cw, ih, _tileBlitUiOpts);
         }
         if (isPaid) {
-            // 主题实景角饰（优先贴绘真实微缩 tl 角景，内缩安全区零 clip；缺图回落柔和圆点）
+            // 主题实景角饰（优先贴绘真实微缩 tl + br 对角景，内缩安全区零 clip；缺图回落柔和圆点）
             const spec = matVariantSpec(skin.id, variant);
             const tlId = spec?.corners[0]?.textureId;
             if (tlId !== undefined && menuBitmapReady(tlId)) {
@@ -437,6 +435,13 @@ export function drawTableMatPreviewSwatch(
                 const ay = iy + ih - iconSize - Math.round(ih * 0.08);
                 const r = iconSize * 0.42;
                 builder.circle(ax + r, ay + r, r, { fill: withAlpha(uiFx.tokens.progressFillTint, 0.34) });
+            }
+            const brId = spec?.corners[3]?.textureId;
+            if (brId !== undefined && menuBitmapReady(brId)) {
+                const bw = Math.max(14, Math.round(iw * 0.30));
+                const bh = Math.max(14, Math.min(Math.round(bw * 1.12), Math.round(ih * 0.58)));
+                _cornerBlitUiOpts.alpha = 0.92;
+                builder.blit(brId, ix + iw - bw - 2, iy + 2, bw, bh, _cornerBlitUiOpts);
             }
             // 底部迷你木框/托盘/进度条缩影
             const barW = Math.round(iw * 0.72);
