@@ -234,233 +234,245 @@ export interface TableMatAmbientSlotSpec {
   readonly allowRotate: boolean;
   /** 是否仅在脉冲能量 > 0 时浮现的备用槽。 */
   readonly pulseOnly?: boolean;
+  /** 可选染色 RGB（`0..255`，经 `Sprite.color` 零分配染色，同纹理保 2 DC 合批）。 */
+  readonly tintRgb?: readonly [number, number, number];
 }
 
 const EMPTY_AMBIENT_PRESET: readonly TableMatAmbientSlotSpec[] = Object.freeze([]);
 
-// 槽位严格按 textureId 连续分组以保证 Cocos 2 DC 合批（全覆盖 8 方向）。
+// 槽位严格按 textureId 连续分组以保证 Cocos 2 DC 合批（全覆盖 8 方向未遮挡可视带）。
 const SAKURA_AMBIENT_PRESET: readonly TableMatAmbientSlotSpec[] = Object.freeze([
-  // light-soft (2)
+  // light-soft (3 枚暖金粉柔光，3.6–4.8s 明显呼吸)
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientLightSoft, zone: 'tl', motion: 'breathe',
-    offsetX: 90, offsetY: -70, size: 160, driftX: 12, driftY: 10,
-    phaseRad: 0.2, periodSec: 9.2, baseAlpha: 0.28, pulseAlphaBoost: 0.14, pulseScaleBoost: 0.08, allowRotate: false,
+    offsetX: 98, offsetY: -120, size: 185, driftX: 14, driftY: 12,
+    phaseRad: 0.2, periodSec: 4.0, baseAlpha: 0.52, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.14, allowRotate: false,
+    tintRgb: Object.freeze([255, 162, 138] as const),
+  }),
+  Object.freeze({
+    textureId: TABLE_MAT_TEXTURES.ambientLightSoft, zone: 'mr', motion: 'breathe',
+    offsetX: -102, offsetY: -230, size: 175, driftX: 14, driftY: 12,
+    phaseRad: 2.3, periodSec: 4.6, baseAlpha: 0.46, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.14, allowRotate: false,
+    tintRgb: Object.freeze([255, 188, 128] as const),
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientLightSoft, zone: 'br', motion: 'breathe',
-    offsetX: -84, offsetY: 84, size: 150, driftX: 12, driftY: 10,
-    phaseRad: 3.1, periodSec: 10.0, baseAlpha: 0.24, pulseAlphaBoost: 0.14, pulseScaleBoost: 0.08, allowRotate: false,
+    offsetX: -88, offsetY: 112, size: 165, driftX: 14, driftY: 12,
+    phaseRad: 4.2, periodSec: 3.6, baseAlpha: 0.48, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.14, allowRotate: false,
+    tintRgb: Object.freeze([255, 162, 138] as const),
   }),
-  // petal (10 常驻 + 2 脉冲，覆盖 8 方向)
+  // petal (9 常驻覆盖 8 方向未遮挡区 + 2 脉冲)
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientPetal, zone: 'tl', motion: 'fall-diag',
-    offsetX: 52, offsetY: -46, size: 46, driftX: 14, driftY: 8, travelX: 58, travelY: 102,
-    phaseRad: 0.4, periodSec: 6.2, baseAlpha: 0.58, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.12, allowRotate: true,
+    offsetX: 62, offsetY: -140, size: 48, driftX: 12, driftY: 6, travelX: 52, travelY: 74,
+    phaseRad: 0.4, periodSec: 6.2, baseAlpha: 0.90, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.14, allowRotate: true,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientPetal, zone: 'tc', motion: 'fall-diag',
-    offsetX: -118, offsetY: -18, size: 40, driftX: 12, driftY: 6, travelX: 48, travelY: 82,
-    phaseRad: 1.5, periodSec: 6.8, baseAlpha: 0.52, pulseAlphaBoost: 0.22, pulseScaleBoost: 0.10, allowRotate: true,
+    offsetX: -176, offsetY: -156, size: 42, driftX: 10, driftY: 5, travelX: 44, travelY: 52,
+    phaseRad: 1.5, periodSec: 6.6, baseAlpha: 0.84, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.12, allowRotate: true,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientPetal, zone: 'tr', motion: 'fall-diag',
-    offsetX: -116, offsetY: -22, size: 44, driftX: 14, driftY: 8, travelX: 52, travelY: 96,
-    phaseRad: 2.3, periodSec: 5.8, baseAlpha: 0.56, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.12, allowRotate: true,
+    offsetX: -90, offsetY: -56, size: 46, driftX: 12, driftY: 6, travelX: 46, travelY: 64,
+    phaseRad: 2.3, periodSec: 5.8, baseAlpha: 0.88, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.14, allowRotate: true,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientPetal, zone: 'ml', motion: 'fall-diag',
-    offsetX: 28, offsetY: 140, size: 48, driftX: 14, driftY: 8, travelX: 46, travelY: 108,
-    phaseRad: 3.1, periodSec: 7.2, baseAlpha: 0.60, pulseAlphaBoost: 0.22, pulseScaleBoost: 0.12, allowRotate: true,
+    offsetX: 30, offsetY: 112, size: 44, driftX: 8, driftY: 6, travelX: 22, travelY: 96,
+    phaseRad: 3.1, periodSec: 7.0, baseAlpha: 0.90, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.12, allowRotate: true,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientPetal, zone: 'ml', motion: 'fall-diag',
-    offsetX: 38, offsetY: -60, size: 38, driftX: 12, driftY: 6, travelX: 42, travelY: 92,
-    phaseRad: 5.2, periodSec: 7.8, baseAlpha: 0.50, pulseAlphaBoost: 0.20, pulseScaleBoost: 0.10, allowRotate: true,
+    offsetX: 88, offsetY: -228, size: 48, driftX: 12, driftY: 6, travelX: 52, travelY: 54,
+    phaseRad: 5.2, periodSec: 6.8, baseAlpha: 0.88, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.14, allowRotate: true,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientPetal, zone: 'mr', motion: 'fall-diag',
-    offsetX: -72, offsetY: 120, size: 46, driftX: 14, driftY: 8, travelX: 46, travelY: 112,
-    phaseRad: 1.9, periodSec: 6.4, baseAlpha: 0.58, pulseAlphaBoost: 0.22, pulseScaleBoost: 0.12, allowRotate: true,
-  }),
-  Object.freeze({
-    textureId: TABLE_MAT_TEXTURES.ambientPetal, zone: 'mr', motion: 'fall-diag',
-    offsetX: -62, offsetY: -78, size: 36, driftX: 12, driftY: 6, travelX: 38, travelY: 84,
-    phaseRad: 4.1, periodSec: 8.2, baseAlpha: 0.48, pulseAlphaBoost: 0.20, pulseScaleBoost: 0.10, allowRotate: true,
+    offsetX: -30, offsetY: 84, size: 44, driftX: 8, driftY: 6, travelX: 20, travelY: 96,
+    phaseRad: 1.9, periodSec: 6.4, baseAlpha: 0.88, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.12, allowRotate: true,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientPetal, zone: 'bl', motion: 'fall-diag',
-    offsetX: 44, offsetY: 158, size: 44, driftX: 12, driftY: 6, travelX: 54, travelY: 88,
-    phaseRad: 0.9, periodSec: 6.6, baseAlpha: 0.56, pulseAlphaBoost: 0.22, pulseScaleBoost: 0.12, allowRotate: true,
+    offsetX: 66, offsetY: 126, size: 46, driftX: 12, driftY: 6, travelX: 48, travelY: 72,
+    phaseRad: 0.9, periodSec: 6.2, baseAlpha: 0.90, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.14, allowRotate: true,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientPetal, zone: 'bc', motion: 'fall-diag',
-    offsetX: -24, offsetY: 156, size: 40, driftX: 14, driftY: 6, travelX: 60, travelY: 68,
-    phaseRad: 2.9, periodSec: 7.4, baseAlpha: 0.50, pulseAlphaBoost: 0.22, pulseScaleBoost: 0.10, allowRotate: true,
+    offsetX: -128, offsetY: 198, size: 40, driftX: 10, driftY: 4, travelX: 38, travelY: 28,
+    phaseRad: 2.9, periodSec: 6.4, baseAlpha: 0.82, pulseAlphaBoost: 0.18, pulseScaleBoost: 0.12, allowRotate: true,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientPetal, zone: 'br', motion: 'fall-diag',
-    offsetX: -94, offsetY: 148, size: 46, driftX: 12, driftY: 6, travelX: 48, travelY: 86,
-    phaseRad: 4.7, periodSec: 5.4, baseAlpha: 0.60, pulseAlphaBoost: 0.22, pulseScaleBoost: 0.12, allowRotate: true,
+    offsetX: -76, offsetY: 124, size: 48, driftX: 12, driftY: 6, travelX: 48, travelY: 72,
+    phaseRad: 4.7, periodSec: 5.4, baseAlpha: 0.92, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.14, allowRotate: true,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientPetal, zone: 'tc', motion: 'fall-diag',
-    offsetX: 128, offsetY: -20, size: 46, driftX: 16, driftY: 8, travelX: 56, travelY: 96,
-    phaseRad: 0.6, periodSec: 5.2, baseAlpha: 0.0, pulseAlphaBoost: 0.56, pulseScaleBoost: 0.14, allowRotate: true, pulseOnly: true,
+    offsetX: 176, offsetY: -158, size: 46, driftX: 12, driftY: 6, travelX: 46, travelY: 54,
+    phaseRad: 0.6, periodSec: 5.2, baseAlpha: 0.0, pulseAlphaBoost: 0.88, pulseScaleBoost: 0.16, allowRotate: true, pulseOnly: true,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientPetal, zone: 'mr', motion: 'fall-diag',
-    offsetX: -84, offsetY: 18, size: 42, driftX: 14, driftY: 8, travelX: 48, travelY: 90,
-    phaseRad: 3.6, periodSec: 5.6, baseAlpha: 0.0, pulseAlphaBoost: 0.54, pulseScaleBoost: 0.14, allowRotate: true, pulseOnly: true,
+    offsetX: -94, offsetY: -228, size: 46, driftX: 12, driftY: 6, travelX: 44, travelY: 54,
+    phaseRad: 3.6, periodSec: 5.6, baseAlpha: 0.0, pulseAlphaBoost: 0.86, pulseScaleBoost: 0.16, allowRotate: true, pulseOnly: true,
   }),
 ]);
 
 const SKY_AMBIENT_PRESET: readonly TableMatAmbientSlotSpec[] = Object.freeze([
-  // light-soft (2)
+  // light-soft (3 枚天青/薰衣草柔光，3.8–5.0s 明显呼吸)
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientLightSoft, zone: 'tr', motion: 'breathe',
-    offsetX: -90, offsetY: -54, size: 155, driftX: 12, driftY: 10,
-    phaseRad: 0.5, periodSec: 9.8, baseAlpha: 0.26, pulseAlphaBoost: 0.14, pulseScaleBoost: 0.08, allowRotate: false,
+    offsetX: -102, offsetY: -54, size: 180, driftX: 14, driftY: 12,
+    phaseRad: 0.5, periodSec: 4.2, baseAlpha: 0.50, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.14, allowRotate: false,
+    tintRgb: Object.freeze([108, 188, 255] as const),
+  }),
+  Object.freeze({
+    textureId: TABLE_MAT_TEXTURES.ambientLightSoft, zone: 'ml', motion: 'breathe',
+    offsetX: 102, offsetY: -228, size: 170, driftX: 14, driftY: 10,
+    phaseRad: 2.5, periodSec: 4.8, baseAlpha: 0.44, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.14, allowRotate: false,
+    tintRgb: Object.freeze([148, 174, 255] as const),
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientLightSoft, zone: 'bl', motion: 'breathe',
-    offsetX: 88, offsetY: 92, size: 145, driftX: 10, driftY: 8,
-    phaseRad: 3.3, periodSec: 10.4, baseAlpha: 0.22, pulseAlphaBoost: 0.14, pulseScaleBoost: 0.08, allowRotate: false,
+    offsetX: 88, offsetY: 112, size: 160, driftX: 12, driftY: 10,
+    phaseRad: 4.3, periodSec: 3.8, baseAlpha: 0.46, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.14, allowRotate: false,
+    tintRgb: Object.freeze([108, 188, 255] as const),
   }),
-  // bubble (10 常驻 + 2 脉冲，禁旋转保高光，覆盖 8 方向)
+  // bubble (9 常驻覆盖 8 方向未遮挡区 + 2 脉冲，禁旋转保高光)
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientBubble, zone: 'tl', motion: 'rise',
-    offsetX: 54, offsetY: -148, size: 54, driftX: 18, driftY: 6, travelY: 96,
-    phaseRad: 0.6, periodSec: 6.4, baseAlpha: 0.60, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.14, allowRotate: false,
+    offsetX: 66, offsetY: -136, size: 54, driftX: 14, driftY: 5, travelY: 76,
+    phaseRad: 0.6, periodSec: 6.4, baseAlpha: 0.90, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.16, allowRotate: false,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientBubble, zone: 'tc', motion: 'rise',
-    offsetX: -120, offsetY: -116, size: 42, driftX: 16, driftY: 6, travelY: 78,
-    phaseRad: 1.8, periodSec: 7.2, baseAlpha: 0.52, pulseAlphaBoost: 0.22, pulseScaleBoost: 0.12, allowRotate: false,
+    offsetX: -178, offsetY: -158, size: 42, driftX: 12, driftY: 5, travelY: 54,
+    phaseRad: 1.8, periodSec: 7.0, baseAlpha: 0.84, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.14, allowRotate: false,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientBubble, zone: 'tr', motion: 'rise',
-    offsetX: -72, offsetY: -138, size: 48, driftX: 16, driftY: 6, travelY: 90,
-    phaseRad: 2.9, periodSec: 6.0, baseAlpha: 0.58, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.14, allowRotate: false,
+    offsetX: -84, offsetY: -62, size: 50, driftX: 14, driftY: 5, travelY: 66,
+    phaseRad: 2.9, periodSec: 6.0, baseAlpha: 0.88, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.16, allowRotate: false,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientBubble, zone: 'ml', motion: 'rise',
-    offsetX: 40, offsetY: 60, size: 58, driftX: 20, driftY: 8, travelY: 118,
-    phaseRad: 3.7, periodSec: 7.8, baseAlpha: 0.62, pulseAlphaBoost: 0.22, pulseScaleBoost: 0.14, allowRotate: false,
+    offsetX: 30, offsetY: 112, size: 46, driftX: 8, driftY: 5, travelY: 96,
+    phaseRad: 3.7, periodSec: 7.4, baseAlpha: 0.90, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.14, allowRotate: false,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientBubble, zone: 'ml', motion: 'rise',
-    offsetX: 48, offsetY: -120, size: 38, driftX: 16, driftY: 6, travelY: 92,
-    phaseRad: 5.1, periodSec: 8.4, baseAlpha: 0.48, pulseAlphaBoost: 0.20, pulseScaleBoost: 0.12, allowRotate: false,
+    offsetX: 90, offsetY: -228, size: 56, driftX: 14, driftY: 5, travelY: 56,
+    phaseRad: 5.1, periodSec: 6.8, baseAlpha: 0.88, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.16, allowRotate: false,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientBubble, zone: 'mr', motion: 'rise',
-    offsetX: -46, offsetY: 40, size: 52, driftX: 18, driftY: 8, travelY: 112,
-    phaseRad: 1.2, periodSec: 6.8, baseAlpha: 0.58, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.14, allowRotate: false,
-  }),
-  Object.freeze({
-    textureId: TABLE_MAT_TEXTURES.ambientBubble, zone: 'mr', motion: 'rise',
-    offsetX: -40, offsetY: -140, size: 40, driftX: 14, driftY: 6, travelY: 86,
-    phaseRad: 4.3, periodSec: 8.8, baseAlpha: 0.46, pulseAlphaBoost: 0.20, pulseScaleBoost: 0.12, allowRotate: false,
+    offsetX: -30, offsetY: 88, size: 46, driftX: 8, driftY: 5, travelY: 96,
+    phaseRad: 1.2, periodSec: 6.6, baseAlpha: 0.88, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.14, allowRotate: false,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientBubble, zone: 'bl', motion: 'rise',
-    offsetX: 52, offsetY: 56, size: 50, driftX: 16, driftY: 6, travelY: 102,
-    phaseRad: 0.3, periodSec: 6.2, baseAlpha: 0.60, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.14, allowRotate: false,
+    offsetX: 66, offsetY: 116, size: 52, driftX: 14, driftY: 5, travelY: 76,
+    phaseRad: 0.3, periodSec: 6.2, baseAlpha: 0.90, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.16, allowRotate: false,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientBubble, zone: 'bc', motion: 'rise',
-    offsetX: 14, offsetY: 96, size: 42, driftX: 22, driftY: 6, travelY: 72,
-    phaseRad: 2.5, periodSec: 7.4, baseAlpha: 0.50, pulseAlphaBoost: 0.22, pulseScaleBoost: 0.12, allowRotate: false,
+    offsetX: 128, offsetY: 198, size: 42, driftX: 12, driftY: 4, travelY: 28,
+    phaseRad: 2.5, periodSec: 6.8, baseAlpha: 0.80, pulseAlphaBoost: 0.18, pulseScaleBoost: 0.14, allowRotate: false,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientBubble, zone: 'br', motion: 'rise',
-    offsetX: -54, offsetY: 52, size: 48, driftX: 16, driftY: 6, travelY: 98,
-    phaseRad: 4.8, periodSec: 5.6, baseAlpha: 0.58, pulseAlphaBoost: 0.22, pulseScaleBoost: 0.14, allowRotate: false,
+    offsetX: -76, offsetY: 118, size: 50, driftX: 14, driftY: 5, travelY: 74,
+    phaseRad: 4.8, periodSec: 5.6, baseAlpha: 0.90, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.16, allowRotate: false,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientBubble, zone: 'bl', motion: 'rise',
-    offsetX: 90, offsetY: 44, size: 46, driftX: 18, driftY: 8, travelY: 112,
-    phaseRad: 1.7, periodSec: 5.4, baseAlpha: 0.0, pulseAlphaBoost: 0.56, pulseScaleBoost: 0.16, allowRotate: false, pulseOnly: true,
+    offsetX: 106, offsetY: 86, size: 46, driftX: 14, driftY: 6, travelY: 76,
+    phaseRad: 1.7, periodSec: 5.4, baseAlpha: 0.0, pulseAlphaBoost: 0.86, pulseScaleBoost: 0.18, allowRotate: false, pulseOnly: true,
   }),
   Object.freeze({
-    textureId: TABLE_MAT_TEXTURES.ambientBubble, zone: 'br', motion: 'rise',
-    offsetX: -88, offsetY: 44, size: 42, driftX: 16, driftY: 8, travelY: 106,
-    phaseRad: 3.9, periodSec: 5.8, baseAlpha: 0.0, pulseAlphaBoost: 0.54, pulseScaleBoost: 0.16, allowRotate: false, pulseOnly: true,
+    textureId: TABLE_MAT_TEXTURES.ambientBubble, zone: 'mr', motion: 'rise',
+    offsetX: -94, offsetY: -228, size: 48, driftX: 14, driftY: 6, travelY: 56,
+    phaseRad: 3.9, periodSec: 5.8, baseAlpha: 0.0, pulseAlphaBoost: 0.86, pulseScaleBoost: 0.18, allowRotate: false, pulseOnly: true,
   }),
 ]);
 
 const FOREST_AMBIENT_PRESET: readonly TableMatAmbientSlotSpec[] = Object.freeze([
-  // light-soft (4 枚四角林间斑驳暖光)
+  // light-soft (4 枚四角林间暖金光晕，3.4–4.6s 明显呼吸)
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientLightSoft, zone: 'tl', motion: 'breathe',
-    offsetX: 84, offsetY: -68, size: 160, driftX: 16, driftY: 14,
-    phaseRad: 0.3, periodSec: 8.4, baseAlpha: 0.36, pulseAlphaBoost: 0.18, pulseScaleBoost: 0.10, allowRotate: false,
+    offsetX: 92, offsetY: -120, size: 185, driftX: 14, driftY: 12,
+    phaseRad: 0.3, periodSec: 3.8, baseAlpha: 0.56, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.14, allowRotate: false,
+    tintRgb: Object.freeze([255, 206, 86] as const),
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientLightSoft, zone: 'tr', motion: 'breathe',
-    offsetX: -88, offsetY: -58, size: 150, driftX: 16, driftY: 14,
-    phaseRad: 2.1, periodSec: 9.2, baseAlpha: 0.32, pulseAlphaBoost: 0.18, pulseScaleBoost: 0.10, allowRotate: false,
+    offsetX: -96, offsetY: -54, size: 175, driftX: 14, driftY: 12,
+    phaseRad: 2.1, periodSec: 4.4, baseAlpha: 0.52, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.14, allowRotate: false,
+    tintRgb: Object.freeze([188, 218, 102] as const),
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientLightSoft, zone: 'bl', motion: 'breathe',
-    offsetX: 68, offsetY: 108, size: 138, driftX: 14, driftY: 14,
-    phaseRad: 3.7, periodSec: 7.6, baseAlpha: 0.30, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.09, allowRotate: false,
+    offsetX: 84, offsetY: 112, size: 160, driftX: 14, driftY: 12,
+    phaseRad: 3.7, periodSec: 3.4, baseAlpha: 0.48, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.14, allowRotate: false,
+    tintRgb: Object.freeze([255, 206, 86] as const),
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientLightSoft, zone: 'br', motion: 'breathe',
-    offsetX: -68, offsetY: 104, size: 132, driftX: 14, driftY: 14,
-    phaseRad: 5.0, periodSec: 10.2, baseAlpha: 0.28, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.09, allowRotate: false,
+    offsetX: -84, offsetY: 112, size: 155, driftX: 14, driftY: 12,
+    phaseRad: 5.0, periodSec: 4.6, baseAlpha: 0.50, pulseAlphaBoost: 0.24, pulseScaleBoost: 0.14, allowRotate: false,
+    tintRgb: Object.freeze([188, 218, 102] as const),
   }),
-  // leaf (8 常驻覆盖 8 方向 + 2 脉冲)
+  // leaf (8 常驻覆盖 8 方向未遮挡区 + 2 脉冲)
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientLeaf, zone: 'tl', motion: 'fall-diag',
-    offsetX: 48, offsetY: -44, size: 52, driftX: 14, driftY: 8, travelX: 56, travelY: 102,
-    phaseRad: 0.5, periodSec: 6.4, baseAlpha: 0.62, pulseAlphaBoost: 0.22, pulseScaleBoost: 0.12, allowRotate: true,
+    offsetX: 64, offsetY: -138, size: 52, driftX: 12, driftY: 6, travelX: 52, travelY: 74,
+    phaseRad: 0.5, periodSec: 6.4, baseAlpha: 0.86, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.14, allowRotate: true,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientLeaf, zone: 'tc', motion: 'fall-diag',
-    offsetX: -124, offsetY: -18, size: 42, driftX: 12, driftY: 6, travelX: 46, travelY: 82,
-    phaseRad: 1.7, periodSec: 7.2, baseAlpha: 0.54, pulseAlphaBoost: 0.22, pulseScaleBoost: 0.10, allowRotate: true,
+    offsetX: -178, offsetY: -158, size: 42, driftX: 10, driftY: 5, travelX: 44, travelY: 52,
+    phaseRad: 1.7, periodSec: 7.0, baseAlpha: 0.78, pulseAlphaBoost: 0.18, pulseScaleBoost: 0.12, allowRotate: true,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientLeaf, zone: 'tr', motion: 'fall-diag',
-    offsetX: -112, offsetY: -22, size: 48, driftX: 14, driftY: 8, travelX: 50, travelY: 96,
-    phaseRad: 2.6, periodSec: 6.0, baseAlpha: 0.58, pulseAlphaBoost: 0.22, pulseScaleBoost: 0.12, allowRotate: true,
+    offsetX: -90, offsetY: -56, size: 48, driftX: 12, driftY: 6, travelX: 46, travelY: 62,
+    phaseRad: 2.6, periodSec: 6.0, baseAlpha: 0.82, pulseAlphaBoost: 0.18, pulseScaleBoost: 0.14, allowRotate: true,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientLeaf, zone: 'ml', motion: 'fall-diag',
-    offsetX: 30, offsetY: 110, size: 54, driftX: 14, driftY: 8, travelX: 44, travelY: 108,
-    phaseRad: 3.4, periodSec: 7.8, baseAlpha: 0.64, pulseAlphaBoost: 0.22, pulseScaleBoost: 0.12, allowRotate: true,
+    offsetX: 30, offsetY: 112, size: 46, driftX: 8, driftY: 6, travelX: 20, travelY: 96,
+    phaseRad: 3.4, periodSec: 7.4, baseAlpha: 0.88, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.14, allowRotate: true,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientLeaf, zone: 'mr', motion: 'fall-diag',
-    offsetX: -72, offsetY: 96, size: 50, driftX: 14, driftY: 8, travelX: 44, travelY: 106,
-    phaseRad: 1.1, periodSec: 6.8, baseAlpha: 0.60, pulseAlphaBoost: 0.22, pulseScaleBoost: 0.12, allowRotate: true,
+    offsetX: -30, offsetY: 88, size: 46, driftX: 8, driftY: 6, travelX: 20, travelY: 96,
+    phaseRad: 1.1, periodSec: 6.8, baseAlpha: 0.84, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.14, allowRotate: true,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientLeaf, zone: 'bl', motion: 'fall-diag',
-    offsetX: 44, offsetY: 158, size: 46, driftX: 12, driftY: 6, travelX: 50, travelY: 86,
-    phaseRad: 4.3, periodSec: 8.4, baseAlpha: 0.56, pulseAlphaBoost: 0.20, pulseScaleBoost: 0.10, allowRotate: true,
+    offsetX: 66, offsetY: 124, size: 48, driftX: 12, driftY: 6, travelX: 48, travelY: 72,
+    phaseRad: 4.3, periodSec: 7.8, baseAlpha: 0.84, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.12, allowRotate: true,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientLeaf, zone: 'bc', motion: 'fall-diag',
-    offsetX: -20, offsetY: 154, size: 38, driftX: 14, driftY: 6, travelX: 58, travelY: 66,
-    phaseRad: 2.9, periodSec: 8.8, baseAlpha: 0.48, pulseAlphaBoost: 0.20, pulseScaleBoost: 0.10, allowRotate: true,
+    offsetX: -128, offsetY: 198, size: 40, driftX: 10, driftY: 4, travelX: 38, travelY: 28,
+    phaseRad: 2.9, periodSec: 8.2, baseAlpha: 0.74, pulseAlphaBoost: 0.18, pulseScaleBoost: 0.12, allowRotate: true,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientLeaf, zone: 'br', motion: 'fall-diag',
-    offsetX: -94, offsetY: 148, size: 48, driftX: 12, driftY: 6, travelX: 46, travelY: 84,
-    phaseRad: 5.2, periodSec: 5.8, baseAlpha: 0.60, pulseAlphaBoost: 0.22, pulseScaleBoost: 0.12, allowRotate: true,
+    offsetX: -76, offsetY: 122, size: 48, driftX: 12, driftY: 6, travelX: 46, travelY: 72,
+    phaseRad: 5.2, periodSec: 5.8, baseAlpha: 0.86, pulseAlphaBoost: 0.16, pulseScaleBoost: 0.14, allowRotate: true,
   }),
   Object.freeze({
-    textureId: TABLE_MAT_TEXTURES.ambientLeaf, zone: 'tl', motion: 'fall-diag',
-    offsetX: 112, offsetY: -56, size: 48, driftX: 16, driftY: 8, travelX: 60, travelY: 102,
-    phaseRad: 0.8, periodSec: 5.6, baseAlpha: 0.0, pulseAlphaBoost: 0.56, pulseScaleBoost: 0.14, allowRotate: true, pulseOnly: true,
+    textureId: TABLE_MAT_TEXTURES.ambientLeaf, zone: 'ml', motion: 'fall-diag',
+    offsetX: 96, offsetY: -228, size: 48, driftX: 12, driftY: 6, travelX: 48, travelY: 54,
+    phaseRad: 0.8, periodSec: 5.6, baseAlpha: 0.0, pulseAlphaBoost: 0.86, pulseScaleBoost: 0.16, allowRotate: true, pulseOnly: true,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientLeaf, zone: 'mr', motion: 'fall-diag',
-    offsetX: -86, offsetY: -40, size: 44, driftX: 14, driftY: 8, travelX: 48, travelY: 90,
-    phaseRad: 3.9, periodSec: 6.2, baseAlpha: 0.0, pulseAlphaBoost: 0.54, pulseScaleBoost: 0.14, allowRotate: true, pulseOnly: true,
+    offsetX: -94, offsetY: -228, size: 46, driftX: 12, driftY: 6, travelX: 44, travelY: 54,
+    phaseRad: 3.9, periodSec: 6.2, baseAlpha: 0.0, pulseAlphaBoost: 0.84, pulseScaleBoost: 0.16, allowRotate: true, pulseOnly: true,
   }),
 ]);
 

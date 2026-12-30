@@ -129,6 +129,15 @@ describe('S3: 交互微呼吸脉冲增量、指数衰减与泡泡禁旋转', () 
         expect(tableMatAmbientPreset(DEFAULT_SKIN_ID)).toEqual([]);
         expect(tableMatAmbientPreset('unknown-id')).toEqual([]);
         const allZones = ['tl', 'tc', 'tr', 'ml', 'mr', 'bl', 'bc', 'br'];
+        const anchorOf = (zone: string): [number, number] => {
+            if (zone === 'tl') return [0, DESIGN_H];
+            if (zone === 'tc') return [DESIGN_W * 0.5, DESIGN_H];
+            if (zone === 'tr') return [DESIGN_W, DESIGN_H - (DESIGN_H - CAPSULE_AVOID.yMin) + 12];
+            if (zone === 'ml') return [0, DESIGN_H * 0.55];
+            if (zone === 'mr') return [DESIGN_W, DESIGN_H * 0.55];
+            if (zone === 'bc') return [DESIGN_W * 0.5, 0];
+            return [zone === 'bl' ? 0 : DESIGN_W, 0];
+        };
         for (const skin of PAID_SKINS) {
             const preset = tableMatAmbientPreset(skin.id);
             expect(preset.length).toBeGreaterThan(0);
@@ -137,7 +146,7 @@ describe('S3: 交互微呼吸脉冲增量、指数衰减与泡泡禁旋转', () 
             const seenTexOrder: string[] = [];
             for (const slot of preset) {
                 covered.add(slot.zone);
-                expect(slot.periodSec).toBeGreaterThanOrEqual(5);
+                expect(slot.periodSec).toBeGreaterThanOrEqual(3);
                 expect(slot.periodSec).toBeLessThanOrEqual(11);
                 if (slot.textureId === TABLE_MAT_TEXTURES.ambientBubble) {
                     expect(slot.allowRotate).toBe(false);
@@ -145,6 +154,17 @@ describe('S3: 交互微呼吸脉冲增量、指数衰减与泡泡禁旋转', () 
                 if (seenTexOrder[seenTexOrder.length - 1] !== slot.textureId) {
                     expect(seenTexOrder.includes(slot.textureId), `${skin.id} textureId 必须连续分组以保合批`).toBe(false);
                     seenTexOrder.push(slot.textureId);
+                }
+                if (!slot.pulseOnly && slot.motion !== 'breathe') {
+                    const [ax, ay] = anchorOf(slot.zone);
+                    const x = ax + slot.offsetX;
+                    const y = ay + slot.offsetY;
+                    const inBoard = x > 65 && x < 685 && y > 565 && y < 1115;
+                    const inTray = x > 55 && x < 695 && y > 225 && y < 440;
+                    const inPowerups = x > 162 && x < 588 && y > 46 && y < 158;
+                    expect(inBoard, `${skin.id} ${slot.zone} (${x},${y}) 不应被棋盘遮挡`).toBe(false);
+                    expect(inTray, `${skin.id} ${slot.zone} (${x},${y}) 不应被托盘遮挡`).toBe(false);
+                    expect(inPowerups, `${skin.id} ${slot.zone} (${x},${y}) 不应被道具栏遮挡`).toBe(false);
                 }
             }
             for (const z of allZones) {

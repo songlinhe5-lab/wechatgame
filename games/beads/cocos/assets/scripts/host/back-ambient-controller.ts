@@ -235,7 +235,10 @@ export class BackAmbientController {
       if (spec.motion === 'fall-diag' || spec.motion === 'rise') {
         const rawU = t / spec.periodSec + spec.phaseRad / TWO_PI;
         const u = this._frozen ? 0.5 : rawU - Math.floor(rawU);
-        const env = Math.sin(Math.PI * u);
+        // 梯形平滑包络：前 14% 淡入、中间 72% 全亮度清晰展示、末 14% 淡出。
+        let env = 1;
+        if (u < 0.14) env = Math.sin((u / 0.14) * (Math.PI * 0.5));
+        else if (u > 0.86) env = Math.sin(((1 - u) / 0.14) * (Math.PI * 0.5));
         const sway = Math.sin(TWO_PI * u * 1.5 + spec.phaseRad);
         const travelX = spec.travelX ?? 0;
         const travelY = spec.travelY ?? 0;
@@ -247,24 +250,35 @@ export class BackAmbientController {
           py += travelY * (u - 0.5);
         }
         alphaFloat = this._frozen
-          ? Math.min(0.18, spec.baseAlpha * 0.5)
-          : (spec.baseAlpha + spec.pulseAlphaBoost * energy) * env;
-        scale = 1 + (this._frozen ? 0 : 0.06 * Math.sin(TWO_PI * u) + spec.pulseScaleBoost * energy);
+          ? Math.min(0.22, spec.baseAlpha * 0.5)
+          : Math.min(1, spec.baseAlpha + spec.pulseAlphaBoost * energy) * env;
+        scale = 1 + (this._frozen ? 0 : 0.08 * Math.sin(TWO_PI * u) + spec.pulseScaleBoost * energy);
         angleDeg = !this._frozen && spec.allowRotate ? 22 * sway : 0;
       } else {
         const wave = Math.sin((TWO_PI * t) / spec.periodSec + spec.phaseRad);
         const sway = Math.cos((TWO_PI * t) / (spec.periodSec * 1.17) + spec.phaseRad);
+        const breathe01 = 0.5 + 0.5 * wave;
         px += spec.driftX * sway;
         py += spec.driftY * wave;
+        // 柔光呼吸：在 35% ↔ 100% 间明显明暗起伏，缩放 ±14%。
         alphaFloat = this._frozen
-          ? Math.min(0.16, spec.baseAlpha * 0.6)
-          : spec.baseAlpha * (0.80 + 0.20 * wave) + spec.pulseAlphaBoost * energy;
-        scale = 1 + (this._frozen ? 0 : 0.04 * wave + spec.pulseScaleBoost * energy);
+          ? Math.min(0.22, spec.baseAlpha * 0.6)
+          : Math.min(1, spec.baseAlpha * (0.35 + 0.65 * breathe01) + spec.pulseAlphaBoost * energy);
+        scale = 1 + (this._frozen ? 0 : 0.14 * wave + spec.pulseScaleBoost * energy);
         angleDeg = !this._frozen && spec.allowRotate ? 14 * sway : 0;
       }
       if (alphaFloat <= 0.004) {
         if (slot.node.active) slot.node.active = false;
         continue;
+      }
+
+      const rgb = spec.tintRgb;
+      const wr = rgb ? rgb[0] : 255;
+      const wg = rgb ? rgb[1] : 255;
+      const wb = rgb ? rgb[2] : 255;
+      if (slot.color.r !== wr || slot.color.g !== wg || slot.color.b !== wb) {
+        slot.color.set(wr, wg, wb, 255);
+        slot.sp.color = slot.color;
       }
 
       slot.uiT.setContentSize(spec.size, spec.size);
