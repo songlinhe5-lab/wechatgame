@@ -260,6 +260,8 @@ describe('WXG-T-1489 · 四大光学材质族与批量连落定音纯数据表',
     expect(fin.chipTarget).toBe(5);
     expect(fin.finisherDoubleRing).toBe(true);
     expect(fin.finisherStar).toBe(true);
+    expect(fin.ringScaleMul).toBeGreaterThan(single.ringScaleMul);
+    expect(fin.ringDurMs).toBeGreaterThan(mid.ringDurMs);
   });
 });
 

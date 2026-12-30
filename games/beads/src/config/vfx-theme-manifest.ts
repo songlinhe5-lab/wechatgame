@@ -432,12 +432,12 @@ const IMPACT_PLAN_MID_SKIP: ImpactBatchPlan = Object.freeze({
   emitChips: false, chipTarget: 0, finisherDoubleRing: false, finisherStar: false, emitNeighborEcho: false,
 });
 const IMPACT_PLAN_FINISHER: ImpactBatchPlan = Object.freeze({
-  ringScaleMul: 1.0, ringDurMs: 0, ringAlphaMul: 1.0,
+  ringScaleMul: 1.12, ringDurMs: 185, ringAlphaMul: 1.0,
   emitChips: true, chipTarget: 5, finisherDoubleRing: true, finisherStar: true, emitNeighborEcho: true,
 });
 const IMPACT_PLAN_FINISHER_SKIP: ImpactBatchPlan = Object.freeze({
-  ringScaleMul: 1.0, ringDurMs: 0, ringAlphaMul: 1.0,
-  emitChips: true, chipTarget: 2, finisherDoubleRing: true, finisherStar: true, emitNeighborEcho: true,
+  ringScaleMul: 1.10, ringDurMs: 180, ringAlphaMul: 1.0,
+  emitChips: true, chipTarget: 3, finisherDoubleRing: true, finisherStar: true, emitNeighborEcho: true,
 });
 
 /** 根据批大小与是否尾豆解析「清脆珠链 + 尾豆定音」方案（零分配）。 */

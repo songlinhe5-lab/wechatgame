@@ -262,34 +262,34 @@ describe('WXG-T-1465 S4 · Cocos 运行时契约、双主题 plist 与 320 行�
     expect(plistReal(classic, 'speedVariance')).toBe(16);
     expect(plistReal(classic, 'gravityx')).toBe(0);
     expect(plistReal(classic, 'gravityy')).toBe(-22);
-    expect(plistReal(classic, 'startParticleSize')).toBe(26);
-    expect(plistReal(classic, 'startParticleSizeVariance')).toBe(6);
-    expect(plistReal(classic, 'finishParticleSize')).toBe(6);
+    expect(plistReal(classic, 'startParticleSize')).toBe(18);
+    expect(plistReal(classic, 'startParticleSizeVariance')).toBe(4);
+    expect(plistReal(classic, 'finishParticleSize')).toBe(4);
     expect(plistReal(classic, 'finishParticleSizeVariance')).toBe(1);
     expect(plistReal(classic, 'duration')).toBe(0.18);
     expect(plistReal(classic, 'emissionRate')).toBe(120);
-    expect(plistReal(classic, 'particleLifespan')).toBe(0.38);
-    expect(plistReal(classic, 'particleLifespanVariance')).toBe(0.10);
+    expect(plistReal(classic, 'particleLifespan')).toBe(0.22);
+    expect(plistReal(classic, 'particleLifespanVariance')).toBe(0.06);
     expect(plistReal(classic, 'maxParticles')).toBe(20);
-    expect(plistReal(classic, 'sourcePositionVariancex')).toBe(26);
-    expect(plistReal(classic, 'sourcePositionVariancey')).toBe(26);
+    expect(plistReal(classic, 'sourcePositionVariancex')).toBe(16);
+    expect(plistReal(classic, 'sourcePositionVariancey')).toBe(16);
 
     const sakura = readFileSync(SAKURA_PLIST, 'utf8');
     expect(plistReal(sakura, 'speed')).toBe(44);
     expect(plistReal(sakura, 'speedVariance')).toBe(18);
     expect(plistReal(sakura, 'gravityx')).toBe(-22);
     expect(plistReal(sakura, 'gravityy')).toBe(-26);
-    expect(plistReal(sakura, 'startParticleSize')).toBe(30);
-    expect(plistReal(sakura, 'startParticleSizeVariance')).toBe(7);
-    expect(plistReal(sakura, 'finishParticleSize')).toBe(8);
+    expect(plistReal(sakura, 'startParticleSize')).toBe(20);
+    expect(plistReal(sakura, 'startParticleSizeVariance')).toBe(5);
+    expect(plistReal(sakura, 'finishParticleSize')).toBe(5);
     expect(plistReal(sakura, 'finishParticleSizeVariance')).toBe(2);
     expect(plistReal(sakura, 'duration')).toBe(0.20);
     expect(plistReal(sakura, 'emissionRate')).toBe(130);
-    expect(plistReal(sakura, 'particleLifespan')).toBe(0.50);
-    expect(plistReal(sakura, 'particleLifespanVariance')).toBe(0.14);
+    expect(plistReal(sakura, 'particleLifespan')).toBe(0.28);
+    expect(plistReal(sakura, 'particleLifespanVariance')).toBe(0.08);
     expect(plistReal(sakura, 'maxParticles')).toBe(24);
-    expect(plistReal(sakura, 'sourcePositionVariancex')).toBe(30);
-    expect(plistReal(sakura, 'sourcePositionVariancey')).toBe(30);
+    expect(plistReal(sakura, 'sourcePositionVariancex')).toBe(18);
+    expect(plistReal(sakura, 'sourcePositionVariancey')).toBe(18);
   });
 
   it('WXG-T-1466/1467 发射率解除、回收宽限 240ms、加宽丝带、100ms 闪光与随弧彗星头光核契约', () => {
