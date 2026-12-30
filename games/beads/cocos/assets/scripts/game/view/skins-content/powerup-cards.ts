@@ -166,7 +166,6 @@ export function drawPowerupRowCards(
             const bw = frameLen(geo, btn.box.w);
             const bh = frameLen(geo, btn.box.h);
             builder.rect(bx, by, bw, bh, {
-                fill: isHi ? WOOD_CONTROL_INK.contentBg : WALNUT_INSET,
                 stroke: isHi ? GOLD_ACCENT : WOOD_CONTROL_INK.contentBorder,
                 lineWidth: frameLen(geo, isHi ? 3 : 2),
                 radius: frameLen(geo, 12),

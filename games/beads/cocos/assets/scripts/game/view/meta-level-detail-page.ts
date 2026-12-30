@@ -230,12 +230,11 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
             const sh = frameLen(geo, slotH);
             const pressedSlot = data.pressed?.id === 'detail-powerup-slot' && data.pressed.slot === i;
             builder.rect(sx, sy, sw, sh, {
-                fill: pressedSlot ? WOOD_CONTROL_INK.contentBg : WOOD_CONTROL_INK.walnutInset,
                 stroke: pressedSlot ? WOOD_CONTROL_INK.goldAccent : WOOD_CONTROL_INK.contentBorder,
                 lineWidth: frameLen(geo, pressedSlot ? 3 : 2),
                 radius: frameLen(geo, 12),
             });
-            drawPowerupIcon(builder, type, sx + sw / 2, sy + sh / 2, frameLen(geo, 42), geo);
+            drawPowerupIcon(builder, type, sx + sw / 2, sy + sh / 2, frameLen(geo, 44), geo);
             if (inv !== undefined) {
                 const count = inv[type] ?? 0;
                 const bSize = frameLen(geo, 20);
@@ -266,14 +265,13 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
         const bw = frameLen(geo, slotW);
         const bh = frameLen(geo, slotH);
         builder.rect(bx, by, bw, bh, {
-            fill: withAlpha(WOOD_CONTROL_INK.walnutInset, 0.52),
-            stroke: withAlpha(WOOD_CONTROL_INK.contentBorder, 0.65),
+            stroke: withAlpha(WOOD_CONTROL_INK.contentBorder, 0.72),
             lineWidth: frameLen(geo, 2),
             radius: frameLen(geo, 12),
         });
-        drawPowerupIcon(builder, bench, bx + bw / 2, by + bh * 0.58, frameLen(geo, 36), geo);
+        drawPowerupIcon(builder, bench, bx + bw / 2, by + bh * 0.62, frameLen(geo, 36), geo);
         builder.text(bx + bw / 2, by + frameLen(geo, 10), '替补', {
-            fill: WOOD_CONTROL_INK.warmCreamSub,
+            fill: palette.plateTitleInk,
             font: frameFont(geo, UI_FONT.badge),
             align: 'center',
             baseline: 'middle',

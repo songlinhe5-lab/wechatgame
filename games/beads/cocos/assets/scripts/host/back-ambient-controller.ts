@@ -15,7 +15,7 @@ import {
   type MatDecorAnchor,
   type TableMatAmbientSlotSpec,
 } from '../game/config/skins/mat-variants';
-import { CAPSULE_AVOID, DESIGN_H } from '../game/config/tuning/layout';
+import { CAPSULE_AVOID, DESIGN_H, DESIGN_W } from '../game/config/tuning/layout';
 
 const POOL_SIZE = 6;
 const STEP_INTERVAL_SEC = 1 / 30;

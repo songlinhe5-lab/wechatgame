@@ -1861,10 +1861,22 @@ async function loadImageAsset(entry: { uuid?: string; path: string; bundle?: str
 async function loadBitmapSpriteFrame(path: string, bundleName: string = SUB_BUNDLE): Promise<SpriteFrame | undefined> {
     const bundle = await ensureNamedBundle(bundleName);
     if (!bundle) return undefined;
-    const sf = await new Promise<SpriteFrame | null>((resolve) =>
+    let sf = await new Promise<SpriteFrame | null>((resolve) =>
         assetManager.loadAny({ bundle: bundleName, path: `${path}/spriteFrame` },
             (err: Error | null, a: SpriteFrame) => resolve(err ? null : a)),
     );
+    if (!sf) {
+        // 兼容编辑器按 `type: "texture"` 导入的新 PNG（仅有 @6c48a 无 @f9941 subMeta），不手改 .meta（L1）。
+        const rawTex = await new Promise<Texture2D | null>((resolve) =>
+            assetManager.loadAny({ bundle: bundleName, path: `${path}/texture` },
+                (err: Error | null, a: Texture2D) => resolve(err ? null : a)),
+        );
+        if (rawTex && rawTex.width > 0 && rawTex.height > 0) {
+            const wrapped = new SpriteFrame();
+            wrapped.texture = rawTex;
+            sf = wrapped;
+        }
+    }
     const tex = sf?.texture;
     if (!sf || !tex || tex.width === 0 || tex.height === 0) {
         console.warn(`[BeadsBlitCarrier] bundle \`${bundleName}\` 里解不出位图 \`${path}\`（未导入或尺寸为 0）`);
