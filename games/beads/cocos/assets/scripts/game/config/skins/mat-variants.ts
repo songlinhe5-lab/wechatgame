@@ -118,10 +118,10 @@ const PAID_MAT_V2_SPECS: Readonly<Record<string, TableMatVariantSpec>> = Object.
     tileId: TABLE_MAT_TEXTURES.tileLinenNeutral,
     tileAlpha: 1.0,
     corners: Object.freeze([
-      Object.freeze({ anchor: 'tl' as const, textureId: TABLE_MAT_TEXTURES.decorSakuraTl, alpha: 0.90 }),
-      Object.freeze({ anchor: 'tr' as const, textureId: TABLE_MAT_TEXTURES.decorSakuraTr, alpha: 0.88 }),
-      Object.freeze({ anchor: 'wl' as const, textureId: TABLE_MAT_TEXTURES.decorSakuraWl, alpha: 0.84 }),
-      Object.freeze({ anchor: 'wr' as const, textureId: TABLE_MAT_TEXTURES.decorSakuraWr, alpha: 0.84 }),
+      Object.freeze({ anchor: 'tl' as const, textureId: TABLE_MAT_TEXTURES.decorSakuraTl, alpha: 1.0 }),
+      Object.freeze({ anchor: 'tr' as const, textureId: TABLE_MAT_TEXTURES.decorSakuraTr, alpha: 1.0 }),
+      Object.freeze({ anchor: 'wl' as const, textureId: TABLE_MAT_TEXTURES.decorSakuraWl, alpha: 1.0 }),
+      Object.freeze({ anchor: 'wr' as const, textureId: TABLE_MAT_TEXTURES.decorSakuraWr, alpha: 1.0 }),
     ]),
   }),
   'cool-violet': Object.freeze({
@@ -131,10 +131,10 @@ const PAID_MAT_V2_SPECS: Readonly<Record<string, TableMatVariantSpec>> = Object.
     tileId: TABLE_MAT_TEXTURES.tilePaperNeutral,
     tileAlpha: 1.0,
     corners: Object.freeze([
-      Object.freeze({ anchor: 'tl' as const, textureId: TABLE_MAT_TEXTURES.decorSkyTl, alpha: 0.90 }),
-      Object.freeze({ anchor: 'tr' as const, textureId: TABLE_MAT_TEXTURES.decorSkyTr, alpha: 0.88 }),
-      Object.freeze({ anchor: 'wl' as const, textureId: TABLE_MAT_TEXTURES.decorSkyWl, alpha: 0.84 }),
-      Object.freeze({ anchor: 'wr' as const, textureId: TABLE_MAT_TEXTURES.decorSkyWr, alpha: 0.84 }),
+      Object.freeze({ anchor: 'tl' as const, textureId: TABLE_MAT_TEXTURES.decorSkyTl, alpha: 1.0 }),
+      Object.freeze({ anchor: 'tr' as const, textureId: TABLE_MAT_TEXTURES.decorSkyTr, alpha: 1.0 }),
+      Object.freeze({ anchor: 'wl' as const, textureId: TABLE_MAT_TEXTURES.decorSkyWl, alpha: 1.0 }),
+      Object.freeze({ anchor: 'wr' as const, textureId: TABLE_MAT_TEXTURES.decorSkyWr, alpha: 1.0 }),
     ]),
   }),
   'celadon-cloth': Object.freeze({
@@ -144,10 +144,10 @@ const PAID_MAT_V2_SPECS: Readonly<Record<string, TableMatVariantSpec>> = Object.
     tileId: TABLE_MAT_TEXTURES.tileLinenNeutral,
     tileAlpha: 1.0,
     corners: Object.freeze([
-      Object.freeze({ anchor: 'tl' as const, textureId: TABLE_MAT_TEXTURES.decorForestTl, alpha: 0.90 }),
-      Object.freeze({ anchor: 'tr' as const, textureId: TABLE_MAT_TEXTURES.decorForestTr, alpha: 0.88 }),
-      Object.freeze({ anchor: 'wl' as const, textureId: TABLE_MAT_TEXTURES.decorForestWl, alpha: 0.84 }),
-      Object.freeze({ anchor: 'wr' as const, textureId: TABLE_MAT_TEXTURES.decorForestWr, alpha: 0.84 }),
+      Object.freeze({ anchor: 'tl' as const, textureId: TABLE_MAT_TEXTURES.decorForestTl, alpha: 1.0 }),
+      Object.freeze({ anchor: 'tr' as const, textureId: TABLE_MAT_TEXTURES.decorForestTr, alpha: 1.0 }),
+      Object.freeze({ anchor: 'wl' as const, textureId: TABLE_MAT_TEXTURES.decorForestWl, alpha: 1.0 }),
+      Object.freeze({ anchor: 'wr' as const, textureId: TABLE_MAT_TEXTURES.decorForestWr, alpha: 1.0 }),
     ]),
   }),
 });

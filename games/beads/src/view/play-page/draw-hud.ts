@@ -7,12 +7,13 @@
 import type { RenderModelBuilder } from '@wxgame/framework';
 import { LOCATE_HINT_RECT, PANORAMA_RECT, ZOOM_CONTROLS_VISIBLE, zoomControlLayout } from '../../config/tuning/board-camera.js';
 import { TOUCH_MIN } from '../../config/tuning/board-tray.js';
-import { DESIGN_H, DESIGN_W, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_X, PUZZLE_BAND, SAFE_EDGE_MARGIN } from '../../config/tuning/layout.js';
+import { DESIGN_H, DESIGN_W, MENU_TOPBAR_X, PUZZLE_BAND, SAFE_EDGE_MARGIN } from '../../config/tuning/layout.js';
 import { TIMER_CAPSULE, TIMER_CAPSULE_SHADOW_DY, UI_CONTAINER } from '../../config/tuning/menu-shop-cat.js';
-import { MENU_PLACEMENT, MENU_TOPBAR_ICON_D } from '../../config/tuning/menu-showcase.js';
+import { MENU_PLACEMENT } from '../../config/tuning/menu-showcase.js';
 import { MENU_TEXTURES } from '../../config/tuning/menu-textures.js';
 import { TIMER_BOUNCE_SCALE_MAX } from '../../config/tuning/motion-flight.js';
 import { ASSIST_BADGE } from '../../config/tuning/replay-ui.js';
+import { DEFAULT_SKIN, skinById } from '../../config/skins/registry.js';
 
 import type { BeadsSnapshot } from '../../game/state.js';
 import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../config/wood-palette.js';
@@ -38,7 +39,6 @@ import { timerBounceScale, urgentClockEnvelope } from '../scene-vfx.js';
 import {
     breathe,
     drawFlowComboCapsule,
-    drawGear,
     drawTimerBonusLabel,
     hudTimerCy,
     PLAN_D_BRASS_RIVET,
@@ -500,25 +500,20 @@ export function drawHud(
         });
     }
 
-    const circleTex = MENU_TEXTURES.btnCircle;
-    const iconTex = MENU_TEXTURES.iconSettings;
-    if (menuBitmapReady(circleTex)) {
-        const r = MENU_TOPBAR_VISUAL_D / 2;
-        builder.blit(circleTex, gearCx - r, gearCy - r, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_VISUAL_D);
-    } else {
-        const r = MENU_TOPBAR_VISUAL_D / 2;
-        builder.circle(gearCx, gearCy, r, {
-            fill: WOOD_CONTROL_INK.confirmBg,
-            stroke: WOOD_CONTROL_INK.confirmStroke,
-            lineWidth: 2.5,
-        });
-    }
-    if (menuBitmapReady(iconTex)) {
-        const id = MENU_TOPBAR_ICON_D;
-        builder.blit(iconTex, gearCx - id / 2, gearCy - id / 2, id, id);
-    } else {
-        drawGear(builder, gearCx, gearCy, palette);
-    }
+    // 方案 A：左上轻透明微圆钮暂停按钮（Ø50 视觉、同心保留 88×88 隐形热区，随台面垫 uiTint 染色）。
+    const activeSkin = skinById(snap.skinId) ?? DEFAULT_SKIN;
+    const pauseR = 25;
+    builder.circle(gearCx, gearCy, pauseR, {
+        fill: withAlpha(activeSkin.tokens.panel, 0.74),
+        stroke: withAlpha(uiFx.tokens.woodFrameTint, 0.45),
+        lineWidth: 1.5,
+    });
+    const barW = 5;
+    const barH = 18;
+    const barGap = 6;
+    const barFill = withAlpha(uiFx.tokens.woodFrameTint, 0.88);
+    builder.rect(gearCx - barGap / 2 - barW, gearCy - barH / 2, barW, barH, { fill: barFill, radius: 2.5 });
+    builder.rect(gearCx + barGap / 2, gearCy - barH / 2, barW, barH, { fill: barFill, radius: 2.5 });
 
     const levelBase =
         snap.mode === 'sprint'

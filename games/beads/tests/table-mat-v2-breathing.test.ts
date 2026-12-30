@@ -15,6 +15,7 @@ import { CELADON_CLOTH_SKIN, DEFAULT_SKIN_ID, SAKURA_LINEN_SKIN } from '../src/c
 import { COOL_VIOLET_SKIN } from '../src/config/skins/cool-violet.js';
 import { WARM_PAPER_SKIN } from '../src/config/skins/warm-paper.js';
 import { CAPSULE_AVOID, DESIGN_H, DESIGN_W, PUZZLE_BAND, TRAY_BAND, setLiveDesignHeight, setLiveVisibleXBounds } from '../src/config/tuning/layout.js';
+import { MENU_TEXTURES } from '../src/config/tuning/menu-textures.js';
 import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
 import { LEVELS } from '../src/config/levels.js';
 import { normalizeSettings } from '../src/game/save-schema.js';
@@ -299,5 +300,47 @@ describe('S5 & S6: 暖纸零漂移、缺图降级、设置退场与静态熔断�
         expect(emitIdx).toBeGreaterThan(0);
         expect(emitIdx).toBeLessThan(readyIdx);
         expect(emitIdx).toBeLessThan(clipIdx);
+    });
+});
+
+describe('S7: 方案 A 轻透明暂停微圆钮、盘框跟色与顶带日光柔晕', () => {
+    it('局内不再绘旧齿轮/厚木圆钮，改绘 Ø50 半透明主题暂停钮；盘框跟随 woodFrameTint，暖纸保持原木', () => {
+        setMenuBitmapResolver(() => true);
+        const h = createBeadsHarness({ noAssemble: true, levels: [simpleTestLevel()], saveKey: 'wxgame.beads.test.v21.s7' });
+        const warmCmds = capture(DESIGN_W, DESIGN_H, (b) =>
+            drawPlayPage(b, { ...h.game.snapshot, skinId: 'warm-paper' }, DEFAULT_PALETTE, DEMO_BEAD_INKS, true),
+        );
+        const skyCmds = capture(DESIGN_W, DESIGN_H, (b) =>
+            drawPlayPage(b, { ...h.game.snapshot, skinId: 'cool-violet' }, DEFAULT_PALETTE, DEMO_BEAD_INKS, true),
+        );
+
+        const skyBlits = skyCmds.filter((c): c is BlitCommand => c.kind === 'blit');
+        expect(skyBlits.some((b) => b.textureId === MENU_TEXTURES.btnCircle || b.textureId === MENU_TEXTURES.iconSettings)).toBe(false);
+
+        const pauseCircles = skyCmds.filter(
+            (c): c is Extract<DrawCommand, { kind: 'circle' }> =>
+                c.kind === 'circle' && c.r === 25 && c.fill === withAlpha(COOL_VIOLET_SKIN.tokens.panel, 0.74),
+        );
+        expect(pauseCircles.length).toBe(1);
+        const pauseBars = skyCmds.filter(
+            (c): c is Extract<DrawCommand, { kind: 'rect' }> =>
+                c.kind === 'rect' && c.w === 5 && c.h === 18 && c.fill === withAlpha(COOL_VIOLET_SKIN.uiTint.woodFrameTint, 0.88),
+        );
+        expect(pauseBars.length).toBe(2);
+
+        const skyOutlinePolys = skyCmds.filter(
+            (c): c is Extract<DrawCommand, { kind: 'polygon' }> =>
+                c.kind === 'polygon' && c.back === true && c.fill === COOL_VIOLET_SKIN.uiTint.woodFrameTint,
+        );
+        expect(skyOutlinePolys.length).toBeGreaterThan(0);
+        const warmOutlinePolys = warmCmds.filter(
+            (c): c is Extract<DrawCommand, { kind: 'polygon' }> =>
+                c.kind === 'polygon' && c.back === true && c.fill === WOOD_CONTROL_INK.walnutInsetBorder,
+        );
+        expect(warmOutlinePolys.length).toBeGreaterThan(0);
+
+        const topGlows = skyBlits.filter((b) => b.back === true && b.textureId === TABLE_MAT_TEXTURES.ambientLightSoft);
+        expect(topGlows.length).toBe(1);
+        expect(topGlows[0]!.y).toBeGreaterThan(1000);
     });
 });

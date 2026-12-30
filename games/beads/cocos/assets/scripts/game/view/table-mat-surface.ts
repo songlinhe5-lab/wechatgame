@@ -24,9 +24,9 @@ import { uiTintFxForSkin } from './ui-tint-fx';
 
 const TILE_BASE_SIZE = 128;
 
-/** V2.1 真实可见区 4 槽自适应夹逼参数（`750×1334` y-up）。 */
-const CORNER_TOP_W = { min: 240, max: 290, ratio: 0.34 } as const;
-const WAIST_SIZE = { min: 140, max: 176, ratio: 0.21 } as const;
+/** V2.1 真实可见区 4 槽自适应夹逼参数（`750×1334` y-up，精修放大一档）。 */
+const CORNER_TOP_W = { min: 300, max: 350, ratio: 0.42 } as const;
+const WAIST_SIZE = { min: 168, max: 204, ratio: 0.24 } as const;
 const TOP_RIGHT_AVOID_PAD = 12;
 const TOP_LEFT_PUZZLE_PAD = 20;
 
@@ -34,8 +34,9 @@ const TOP_LEFT_PUZZLE_PAD = 20;
 const _cornerBox = { cx: 0, cy: 0, cw: 0, ch: 0 };
 const _tileBlitBackOpts: { alpha: number; back: boolean; fx?: BlitFx } = { alpha: 1.0, back: true };
 const _tileBlitUiOpts: { alpha: number; fx?: BlitFx } = { alpha: 1.0 };
-const _cornerBlitBackOpts = { alpha: 0.90, back: true };
-const _cornerBlitUiOpts = { alpha: 0.90 };
+const _topGlowBlitOpts = { alpha: 0.28, back: true };
+const _cornerBlitBackOpts = { alpha: 1.0, back: true };
+const _cornerBlitUiOpts = { alpha: 1.0 };
 
 /**
  * 计算 V2.1 真实可见区 4 槽（`tl`/`tr`/`wl`/`wr`）的宽高与左下角设计坐标（Cocos Y 轴向上），写入 `_cornerBox`。
@@ -206,6 +207,19 @@ export function drawTableMatSurface(
         }
 
         const fullViewport = back && w >= 600 && h >= 800;
+        if (fullViewport && menuBitmapReady(TABLE_MAT_TEXTURES.ambientLightSoft)) {
+            const glowW = Math.round(w * 0.72);
+            const glowH = Math.round(h * 0.21);
+            _topGlowBlitOpts.alpha = skin.id === 'cool-violet' ? 0.22 : skin.id === 'celadon-cloth' ? 0.34 : 0.30;
+            builder.blit(
+                TABLE_MAT_TEXTURES.ambientLightSoft,
+                x - Math.round(w * 0.06),
+                y + h - glowH,
+                glowW,
+                glowH,
+                _topGlowBlitOpts,
+            );
+        }
         const cornerOpts = back ? _cornerBlitBackOpts : _cornerBlitUiOpts;
         for (let i = 0; i < spec.corners.length; i += 1) {
             const slot = spec.corners[i]!;

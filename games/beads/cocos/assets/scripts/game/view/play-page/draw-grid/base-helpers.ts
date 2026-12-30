@@ -11,6 +11,7 @@
 import type { RenderModelBuilder } from '../../../../framework/index';
 import { FLIGHT_KIND_BOARD_TO_TRAY, FLIGHT_POOL_MAX } from '../../../config/tuning/motion-flight';
 import { FOCUS_BLOCK_RING_ALPHA_MAX, FOCUS_BLOCK_RING_ALPHA_MIN, FOCUS_BLOCK_RING_ALPHA_STATIC, FOCUS_RING_PERIOD_MS } from '../../../config/tuning/motion-hint';
+import { DEFAULT_SKIN_ID, skinById } from '../../../config/skins/registry';
 import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../../config/wood-palette';
 import type { BeadSettleGlint } from '../../../config/bead-material-feedback';
 import type { BeadsSnapshot } from '../../../game/state';
@@ -19,6 +20,7 @@ import { drawBoardOutline, drawBoardRimHalo } from '../../bead-outline';
 import { withAlpha, type BeadsPalette } from '../../palette';
 import type { IronFinaleState, WaveEnvelope } from '../../scene-vfx';
 import { drawEndgameMultiGlow } from '../../locate-vfx';
+import { uiTintFxForSkin } from '../../ui-tint-fx';
 import { breathe, celadonRimAlpha } from '../shared';
 
 /**
@@ -147,7 +149,7 @@ export function drawGridPreBase(
     palette: BeadsPalette,
     ctx: GridFrameCtx,
 ): void {
-    const { hideBoard, boardScale, boardW, boardH, boardCx, boardCy } = ctx;
+    const { hideBoard, boardScale } = ctx;
     // `[WXG-T-1106 · 用户 2026-11-27 令]`「描边应该与珠子底图整体绘制，再绘制珠槽和珠面」：
     // 盘面剪影描边画在**格循环之前**，且每次 `polygon` 打 `back: true`（底图通道）。
     // ⚠ 真机复验：`graphics` 恒在 blit 之上（珠 / 底 tile 是 tint blit）⇒ **命令先后不决定层序**，
@@ -170,7 +172,9 @@ export function drawGridPreBase(
             // 移除逐格多边形 `stroke` 的锯齿红三角描边。
         }
         // `[WXG-T-1482]` 移除拍 4 整盘 `boardW×boardH` 矩形灰影（浅米桌垫上会露出方形灰框边界），保持成品纯粹浮起。
-        drawBoardOutline(builder, snap, WOOD_CONTROL_INK.walnutInsetBorder, boardScale);
+        const isWarmDefault = snap.skinId === undefined || (skinById(snap.skinId)?.id ?? DEFAULT_SKIN_ID) === DEFAULT_SKIN_ID;
+        const outlineColor = isWarmDefault ? WOOD_CONTROL_INK.walnutInsetBorder : uiTintFxForSkin(snap.skinId).tokens.woodFrameTint;
+        drawBoardOutline(builder, snap, outlineColor, boardScale);
     }
     /**
      * `[WXG-T-1162 · TODO-UX-03 H2]` **落盘飞行包围盒短路**：旧写法每个 filled 格调一次

@@ -39976,17 +39976,17 @@
     },
     {
       "path": "games/beads/design/proposals/2026-12-29-table-mat-v2-breathing-themes.md",
-      "tokens": 7169,
-      "lines": 211,
-      "sha256": "cf2cf3ad672afdbad32acac926ee1aae440687585417d4946d6bdcd2f693f516",
+      "tokens": 7377,
+      "lines": 214,
+      "sha256": "a5e29b00dc44f643a1f92455ee6658558d238aadbd60dbe71373cf16b52ef414",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§《千面拼豆》台面垫 V2.1 主题重构、UI 染色统一与交互式微呼吸方案",
           "level": 1,
           "startLine": 1,
-          "endLine": 212,
-          "tokens": 7139,
+          "endLine": 215,
+          "tokens": 7347,
           "summary": "版本：V2.1（2026-12-29 评审修订定稿）",
           "keywords": [
             "千面拼豆",
@@ -40000,8 +40000,8 @@
           "anchor": "§0 V2.1 评审修订与三项拍板裁决",
           "level": 2,
           "startLine": 10,
-          "endLine": 20,
-          "tokens": 432,
+          "endLine": 23,
+          "tokens": 639,
           "summary": "针对 V2 初稿与现役代码（layout.ts、beads-blit-carrier.ts、draw-tray.ts、h",
           "keywords": [
             "layout",
@@ -40015,8 +40015,8 @@
         {
           "anchor": "§1 复盘结论：为什么要重构一期主题？",
           "level": 2,
-          "startLine": 21,
-          "endLine": 31,
+          "startLine": 24,
+          "endLine": 34,
           "tokens": 480,
           "summary": "从舒服、耐看、吸引眼球、讨喜与真实对局遮挡五个维度审视旧一期方案（冷紫灰 / 浅樱亚麻 / 青瓷素布 + A/B/C 三",
           "keywords": [
@@ -40028,8 +40028,8 @@
         {
           "anchor": "§2 一期 1+3 主题定稿矩阵与精确色表",
           "level": 2,
-          "startLine": 32,
-          "endLine": 84,
+          "startLine": 35,
+          "endLine": 87,
           "tokens": 1608,
           "summary": "全部严格遵守 worldview-bible §4.2 静底护眼机械门禁（9 枚静底键全满足 S_hsv <= 0.12",
           "keywords": [
@@ -40044,8 +40044,8 @@
         {
           "anchor": "§2.1 9 枚静底 Token 冻结色表（全过 `S_hsv <= 0.12 && V >= 0.78` 门禁）",
           "level": 3,
-          "startLine": 47,
-          "endLine": 60,
+          "startLine": 50,
+          "endLine": 63,
           "tokens": 259,
           "summary": "background #F7E3EA (S=0.081, V=0.969) #DFEFFA (S=0.108, V=0.",
           "keywords": [
@@ -40060,8 +40060,8 @@
         {
           "anchor": "§2.2 局内 UI 染色色表（全过 WCAG 2.1 AA `≥ 4.5:1` 机械门禁）",
           "level": 3,
-          "startLine": 61,
-          "endLine": 84,
+          "startLine": 64,
+          "endLine": 87,
           "tokens": 481,
           "summary": "在现有 7 枚 SkinUiTintTokens 基础上新增 1 枚 progressFillTint（完成度进度条亮色",
           "keywords": [
@@ -40076,8 +40076,8 @@
         {
           "anchor": "§3 贴图预算与真实可见区构图规格（共 18 张，零改动冻结契约）",
           "level": 2,
-          "startLine": 85,
-          "endLine": 113,
+          "startLine": 88,
+          "endLine": 116,
           "tokens": 1275,
           "summary": "",
           "keywords": [
@@ -40090,8 +40090,8 @@
         {
           "anchor": "§3.1 总贴图清单（共 18 张，相比磁盘现存 109 张净减 83%）",
           "level": 3,
-          "startLine": 87,
-          "endLine": 98,
+          "startLine": 90,
+          "endLine": 101,
           "tokens": 718,
           "summary": "Layer 1 底纹（3 张：1 已有 + 2 新增） tiles/tile-warm-paper.png（已有）<br",
           "keywords": [
@@ -40106,8 +40106,8 @@
         {
           "anchor": "§3.2 真实可见区锚点坐标（`750×1334` y-up，多屏自适应）",
           "level": 3,
-          "startLine": 99,
-          "endLine": 113,
+          "startLine": 102,
+          "endLine": 116,
           "tokens": 508,
           "summary": "彻底放弃会被托盘和道具带遮死的底部 bl/br 主景，4 枚贴片锚定在对局中 100% 持续可见的安全留白带：",
           "keywords": [
@@ -40120,8 +40120,8 @@
         {
           "anchor": "§4 零性能压力的「交互式微呼吸」架构（不破 `dirtyGate`）",
           "level": 2,
-          "startLine": 114,
-          "endLine": 155,
+          "startLine": 117,
+          "endLine": 158,
           "tokens": 1072,
           "summary": "",
           "keywords": [
@@ -40135,8 +40135,8 @@
         {
           "anchor": "§4.1 层级与节点树（Cocos 端）",
           "level": 3,
-          "startLine": 116,
-          "endLine": 126,
+          "startLine": 119,
+          "endLine": 129,
           "tokens": 171,
           "summary": "维持不进入 RenderModelBuilder 的核心原则（保住 dirtyGate 静帧跳绘，不触发 ~900 条 ",
           "keywords": [
@@ -40149,8 +40149,8 @@
         {
           "anchor": "§4.2 双态驱动：静息慢呼吸 + 归位/连击微脉冲",
           "level": 3,
-          "startLine": 127,
-          "endLine": 144,
+          "startLine": 130,
+          "endLine": 147,
           "tokens": 548,
           "summary": "BackAmbientController 仅维护 6 个预建常驻 Sprite 节点（缓存 UITransform、U",
           "keywords": [
@@ -40165,8 +40165,8 @@
         {
           "anchor": "§4.3 生命周期、降级与双端一致性护栏",
           "level": 3,
-          "startLine": 145,
-          "endLine": 155,
+          "startLine": 148,
+          "endLine": 158,
           "tokens": 303,
           "summary": "1. 显式页面态显隐（防主菜单/展厅泄漏）：",
           "keywords": [
@@ -40178,8 +40178,8 @@
         {
           "anchor": "§5 局内 UI 染色所有权统一收口（托盘 / 木框 / 进度条 vs `VfxTheme`）",
           "level": 2,
-          "startLine": 156,
-          "endLine": 169,
+          "startLine": 159,
+          "endLine": 172,
           "tokens": 490,
           "summary": "彻底厘清「台面垫」与「光效主题」的职责边界，杜绝混搭撞色：",
           "keywords": [
@@ -40194,8 +40194,8 @@
         {
           "anchor": "§6 装扮馆展示升级、试用转化与海报导出闭环",
           "level": 2,
-          "startLine": 170,
-          "endLine": 187,
+          "startLine": 173,
+          "endLine": 190,
           "tokens": 650,
           "summary": "",
           "keywords": [
@@ -40207,8 +40207,8 @@
         {
           "anchor": "§6.1 装扮馆 2×2 预览卡（零 `clip` 安全方案）",
           "level": 3,
-          "startLine": 172,
-          "endLine": 178,
+          "startLine": 175,
+          "endLine": 181,
           "tokens": 300,
           "summary": "因 drawTableMatPreviewSwatch 严禁调用 clip/unclip（防打断外层 drawDialo",
           "keywords": [
@@ -40223,8 +40223,8 @@
         {
           "anchor": "§6.2 确认弹窗补充「试用 1 局」转化钩子",
           "level": 3,
-          "startLine": 179,
-          "endLine": 181,
+          "startLine": 182,
+          "endLine": 184,
           "tokens": 111,
           "summary": "在 skins-content/confirm-page.ts 中，为未拥有的台面垫确认弹窗开放「看视频免费试用 1 局",
           "keywords": [
@@ -40239,8 +40239,8 @@
         {
           "anchor": "§6.3 修复 5:4 微信分享海报导出断链（`poster-export.ts`）",
           "level": 3,
-          "startLine": 182,
-          "endLine": 187,
+          "startLine": 185,
+          "endLine": 190,
           "tokens": 180,
           "summary": "现状缺陷：games/beads/cocos/assets/scripts/game/ui/poster-export.",
           "keywords": [
@@ -40255,8 +40255,8 @@
         {
           "anchor": "§7 分阶段实施与验收标准",
           "level": 2,
-          "startLine": 188,
-          "endLine": 212,
+          "startLine": 191,
+          "endLine": 215,
           "tokens": 889,
           "summary": "",
           "keywords": [
@@ -40267,8 +40267,8 @@
         {
           "anchor": "§7.1 实施顺序",
           "level": 3,
-          "startLine": 190,
-          "endLine": 204,
+          "startLine": 193,
+          "endLine": 207,
           "tokens": 417,
           "summary": "1. 阶段 A · 贴图生产与旧图清理：",
           "keywords": [
@@ -40278,8 +40278,8 @@
         {
           "anchor": "§7.2 核心验收判据（WHEN / THEN）",
           "level": 3,
-          "startLine": 205,
-          "endLine": 212,
+          "startLine": 208,
+          "endLine": 215,
           "tokens": 452,
           "summary": "1. 色表与对比度门禁：WHEN 运行 table-mats.test.ts 与 ui-theme-tint.test.",
           "keywords": [

@@ -137,7 +137,7 @@ describe('WXG-T-1472 · Cocos carrier 静态接线与 4 槽真实可见区多屏
             );
             const matBlits = cmds.filter((c): c is BlitCommand => c.kind === 'blit' && c.back === true);
             const tiles = matBlits.filter((c) => c.textureId === spec.tileId);
-            const decors = matBlits.filter((c) => c.textureId !== spec.tileId);
+            const decors = matBlits.filter((c) => c.textureId.startsWith('table-mat:decor:'));
             expect(tiles.length).toBeGreaterThan(0);
             expect(tiles.every((t) => mulTintFxRead(t.fx) === skin.tokens.background && t.alpha === 1.0)).toBe(true);
             expect(decors.length).toBe(4);
