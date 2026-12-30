@@ -90,7 +90,7 @@ const FACET4: BeadMaterialFeedbackProfile = Object.freeze({
   placeHaptic: 'light',
   lastBeatHaptic: 'light',
   hapticBeatStride: 2,
-  impact: Object.freeze({ squashX: 1.07, squashY: 0.93, reboundX: 0.98, reboundY: 1.03, flashMul: 1.0, ringGoldTint: false, detentSinkPx: 2.2 }),
+  impact: Object.freeze({ squashX: 0.90, squashY: 0.89, reboundX: 1.015, reboundY: 1.015, flashMul: 1.0, ringGoldTint: false, detentSinkPx: 1.4 }),
   settleGlint: 'hole-seal',
   ironGlazeAlpha: 0.22,
 });
@@ -101,7 +101,7 @@ const MATTE: BeadMaterialFeedbackProfile = Object.freeze({
   placeHaptic: 'light',
   lastBeatHaptic: 'light',
   hapticBeatStride: 3,
-  impact: Object.freeze({ squashX: 1.04, squashY: 0.96, reboundX: 0.99, reboundY: 1.015, flashMul: 0.72, ringGoldTint: false, detentSinkPx: 1.9 }),
+  impact: Object.freeze({ squashX: 0.92, squashY: 0.92, reboundX: 1.01, reboundY: 1.01, flashMul: 0.72, ringGoldTint: false, detentSinkPx: 1.2 }),
   settleGlint: 'hole-seal',
   ironGlazeAlpha: 0.22,
 });
@@ -112,7 +112,7 @@ const JELLY: BeadMaterialFeedbackProfile = Object.freeze({
   placeHaptic: 'light',
   lastBeatHaptic: 'light',
   hapticBeatStride: 1,
-  impact: Object.freeze({ squashX: 1.16, squashY: 0.84, reboundX: 0.95, reboundY: 1.06, flashMul: 1.05, ringGoldTint: false, detentSinkPx: 1.4 }),
+  impact: Object.freeze({ squashX: 1.06, squashY: 0.84, reboundX: 0.97, reboundY: 1.04, flashMul: 1.05, ringGoldTint: false, detentSinkPx: 1.0 }),
   settleGlint: 'hole-seal',
   ironGlazeAlpha: 0.10,
 });
@@ -123,7 +123,7 @@ const PEARL: BeadMaterialFeedbackProfile = Object.freeze({
   placeHaptic: 'light',
   lastBeatHaptic: 'medium',
   hapticBeatStride: 2,
-  impact: Object.freeze({ squashX: 1.06, squashY: 0.94, reboundX: 0.98, reboundY: 1.025, flashMul: 1.0, ringGoldTint: true, detentSinkPx: 2.1 }),
+  impact: Object.freeze({ squashX: 0.91, squashY: 0.90, reboundX: 1.015, reboundY: 1.015, flashMul: 1.0, ringGoldTint: true, detentSinkPx: 1.3 }),
   settleGlint: 'surface-sheen',
   ironGlazeAlpha: 0.10,
 });
@@ -137,7 +137,7 @@ const WOOD_LACQUER: BeadMaterialFeedbackProfile = Object.freeze({
   placeHaptic: 'light',
   lastBeatHaptic: 'light',
   hapticBeatStride: 2,
-  impact: Object.freeze({ squashX: 1.05, squashY: 0.95, reboundX: 0.985, reboundY: 1.02, flashMul: 0.85, ringGoldTint: false, detentSinkPx: 2.2 }),
+  impact: Object.freeze({ squashX: 0.91, squashY: 0.91, reboundX: 1.01, reboundY: 1.01, flashMul: 0.85, ringGoldTint: false, detentSinkPx: 1.3 }),
   settleGlint: 'surface-sheen',
   ironGlazeAlpha: 0.10,
 });
@@ -148,7 +148,7 @@ const CERAMIC_GLAZE: BeadMaterialFeedbackProfile = Object.freeze({
   placeHaptic: 'light',
   lastBeatHaptic: 'light',
   hapticBeatStride: 2,
-  impact: Object.freeze({ squashX: 1.06, squashY: 0.94, reboundX: 0.98, reboundY: 1.025, flashMul: 0.82, ringGoldTint: false, detentSinkPx: 2.1 }),
+  impact: Object.freeze({ squashX: 0.90, squashY: 0.90, reboundX: 1.015, reboundY: 1.015, flashMul: 0.82, ringGoldTint: false, detentSinkPx: 1.3 }),
   settleGlint: 'surface-sheen',
   ironGlazeAlpha: 0.10,
 });
@@ -159,7 +159,7 @@ const CELADON_CRACKLE: BeadMaterialFeedbackProfile = Object.freeze({
   placeHaptic: 'light',
   lastBeatHaptic: 'medium',
   hapticBeatStride: 2,
-  impact: Object.freeze({ squashX: 1.07, squashY: 0.93, reboundX: 0.98, reboundY: 1.03, flashMul: 1.02, ringGoldTint: false, detentSinkPx: 2.3 }),
+  impact: Object.freeze({ squashX: 0.89, squashY: 0.89, reboundX: 1.02, reboundY: 1.02, flashMul: 1.02, ringGoldTint: false, detentSinkPx: 1.5 }),
   settleGlint: 'surface-sheen',
   ironGlazeAlpha: 0.10,
 });
@@ -170,7 +170,7 @@ const AMBER_BEESWAX: BeadMaterialFeedbackProfile = Object.freeze({
   placeHaptic: 'light',
   lastBeatHaptic: 'medium',
   hapticBeatStride: 2,
-  impact: Object.freeze({ squashX: 1.12, squashY: 0.88, reboundX: 0.96, reboundY: 1.04, flashMul: 1.05, ringGoldTint: true, detentSinkPx: 1.6 }),
+  impact: Object.freeze({ squashX: 1.03, squashY: 0.88, reboundX: 0.98, reboundY: 1.03, flashMul: 1.05, ringGoldTint: true, detentSinkPx: 1.1 }),
   settleGlint: 'surface-sheen',
   ironGlazeAlpha: 0.10,
 });

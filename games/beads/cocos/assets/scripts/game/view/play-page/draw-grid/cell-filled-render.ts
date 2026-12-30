@@ -130,10 +130,15 @@ export function renderFilledCell(
                         builder.polygon(glintSheenPts, { fill: withAlpha(BEAD_HIGHLIGHT_HEX, 0.72 * (1 - u)) }, 8);
                     }
                     if (cell.beadColorIdx === cell.colorIdx) {
+                        const pressK = Math.sin((Math.PI * Math.min(0.44, popProgress)) / 0.44);
                         builder.rect(sx - gc * 0.46, sy - gc * 0.46, gc * 0.92, gc * 0.92, {
-                            stroke: withAlpha(BEAD_HIGHLIGHT_HEX, 0.34 * (1 - u)),
-                            lineWidth: 1.2,
+                            stroke: withAlpha(palette.shadowInk, 0.44 * pressK),
+                            lineWidth: 2.2,
                             radius: gc * 0.22,
+                        });
+                        builder.rect(sx - gc * 0.38, by - gc * 0.38, gc * 0.76, gc * 0.76, {
+                            fill: withAlpha(palette.shadowInk, 0.16 * pressK),
+                            radius: gc * 0.20,
                         });
                     }
                 }

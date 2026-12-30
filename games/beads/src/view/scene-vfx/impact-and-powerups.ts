@@ -108,8 +108,8 @@ export function impactSquashEnvelope(
     return out;
   }
   if (p <= IMPACT_SQUASH_PRESS_RATIO) {
-    // 压实段：1 → (squashX, squashY)
-    const t = p / IMPACT_SQUASH_PRESS_RATIO;
+    // 压入段：easeOut 快速沉入槽底并在谷底停顿一拍（硬质珠呈真 Z 轴内缩）
+    const t = easeOut(p / IMPACT_SQUASH_PRESS_RATIO);
     out.scaleX = 1 + (impact.squashX - 1) * t;
     out.scaleY = 1 + (impact.squashY - 1) * t;
   } else if (p <= IMPACT_SQUASH_REBOUND_RATIO) {

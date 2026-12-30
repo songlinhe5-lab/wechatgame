@@ -25,7 +25,7 @@ import { FeedbackFx } from '../src/game/beads-game/feedback-fx.js';
 import { BEAD_HIGHLIGHT_HEX, DEFAULT_PALETTE, DEMO_BEAD_INKS, withAlpha } from '../src/view/palette.js';
 import { drawGrid } from '../src/view/play-page/draw-grid.js';
 import { resolveGameplayVfxDesignCoords } from '../src/view/vfx-event-coords.js';
-import { impactDetentDy, neighborRippleScale } from '../src/view/scene-vfx.js';
+import { impactDetentDy, impactSquashEnvelope, neighborRippleScale } from '../src/view/scene-vfx.js';
 import {
   FLIGHT_TRAY_TO_BOARD_MS,
   IMPACT_TIER_BIG_MIN,
@@ -236,7 +236,7 @@ describe('WXG-T-1489 · 四大光学材质族与批量连落定音纯数据表',
 
     for (const p of [facet, jelly, pearl, celadon, matte]) {
       expect(Object.isFrozen(p)).toBe(true);
-      expect(p.ringScale).toBeLessThanOrEqual(1.55);
+      expect(p.ringScale).toBeLessThanOrEqual(1.66);
       expect(p.chipSizeMin).toBeGreaterThanOrEqual(8);
       expect(p.chipSizeMax).toBeLessThanOrEqual(15);
     }
@@ -370,12 +370,22 @@ describe('WXG-T-1489 · 吧嗒入槽微沉卡扣与防共振邻珠轻震', () =>
     expect(impactDetentDy(0.30, 'facet-4', true)).toBe(0);
     const facetHoldA = impactDetentDy(0.28, 'facet-4', false);
     const facetHoldB = impactDetentDy(0.38, 'facet-4', false);
-    expect(facetHoldA).toBeCloseTo(-2.2, 6);
+    expect(facetHoldA).toBeCloseTo(-1.4, 6);
     expect(facetHoldB).toBeCloseTo(facetHoldA, 6);
     expect(Math.abs(impactDetentDy(0.30, 'celadon-crackle', false))).toBeGreaterThan(
       Math.abs(impactDetentDy(0.30, 'jelly', false)),
     );
     expect(impactDetentDy(0.78, 'facet-4', false)).toBeGreaterThan(0);
+    // 硬质珠真 Z 轴内缩（scaleX < 1 && scaleY < 1），软质胶冻保留横向 Q 弹（scaleX > 1 > scaleY）
+    const out = { scaleX: 1, scaleY: 1, flashAlpha: 0 };
+    for (const hard of ['facet-4', 'matte', 'celadon-crackle']) {
+      impactSquashEnvelope(0.22, hard, false, out);
+      expect(out.scaleX, `${hard} scaleX < 1`).toBeLessThan(1);
+      expect(out.scaleY, `${hard} scaleY < 1`).toBeLessThan(1);
+    }
+    impactSquashEnvelope(0.22, 'jelly', false, out);
+    expect(out.scaleX).toBeGreaterThan(1);
+    expect(out.scaleY).toBeLessThan(1);
   });
 
   it('防共振邻珠轻震：单颗 tier=1、快速连点不抢槽、中批 4 颗零涟漪、大批 tier=2 可晋升', () => {
