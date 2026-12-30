@@ -26,6 +26,14 @@
 
 - **修改**（updated）：K-273「Cocos 动态合图（`packable=true` 默认）与显式 `uniform sampler2D mainTexture` 冲突 ⇒ 全量 VFX 精灵隐身」
 
+### WXG-T-1491
+
+- **修改**（updated）：K-273「Cocos 动态合图（`packable=true` 默认）与显式 `uniform sampler2D mainTexture` 冲突 ⇒ 全量 VFX 精灵隐身」
+
+### WXG-T-1492
+
+- **修改**（updated）：K-273「Cocos 动态合图（`packable=true` 默认）与显式 `uniform sampler2D mainTexture` 冲突 ⇒ 全量 VFX 精灵隐身」
+
 ## 2026-12-24
 
 ### WXG-T-1413
