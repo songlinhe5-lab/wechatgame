@@ -190,11 +190,10 @@ describe('WXG-T-1474 S4 · 蒸汽柔和升腾、第 3 拍香槟金、8 星增显
     }
   });
 
-  it('updates vfx-pool-runner.ts physical fireworks, impact blend, no full-board sheen & decoupled sheen peakAlpha within 320L', () => {
+  it('updates vfx-pool-runner.ts Sprite-pool fireworks, impact blend, no full-board sheen & decoupled sheen peakAlpha within 320L', () => {
     const src = readFileSync(RUNNER_PATH, 'utf8');
     expect(src.replace(/\r?\n$/, '').split(/\r?\n/).length).toBeLessThanOrEqual(320);
-    expect(src).toContain('_spawnFireworkPs');
-    expect(src).toContain('ps.radialAccel = radialAccel');
+    expect(src).toContain("outer ? 'sparkle' : 'primarySprite'");
     expect(src).toContain('const ae = s.elapsedMs - s.delayMs;');
     // combo / color-wave / iron-finale 不再发射无遮罩整盘矩形 sheen，避免光带溢出到空白桌垫
     const eventSection = src.slice(src.indexOf("if (ev.kind === 'combo')"), src.indexOf("if (ev.kind === 'victory-finale')"));

@@ -5,6 +5,8 @@
  */
 import type { RenderModelBuilder } from '../../../../framework/index';
 import { IRON_PAPER_BASE_ALPHA, IRON_PAPER_EDGE_ALPHA, IRON_PEEL_DRIFT_PX, IRON_SHEEN_ALPHA, IRON_SPARKLE_COUNT, IRON_STAGE1_MS, IRON_STAGE2_END_MS, IRON_STAGE2_START_MS, IRON_STEAM_COUNT, IRON_STEAM_CYCLES, IRON_STEAM_RISE_PX, IRON_STEAM_R_PX, IRON_SWEEPER_TEXTURE } from '../../../config/tuning/motion-wave';
+import { DESIGN_W, hudProgressBarBottomY } from '../../../config/tuning/layout';
+import { fitTrayTopY } from '../../../systems/board-camera';
 import { SWEEP_WIDTHS } from '../../../config/tuning/motion-solver';
 import { CONFETTI_GOLDEN_ANGLE, CONFETTI_W } from '../../../config/tuning/motion-hint';
 import { IMPACT_SPARK_BIG_COUNT, IMPACT_SPARK_MED_COUNT } from '../../../config/tuning/motion-flight';
@@ -133,7 +135,7 @@ export function drawGridOverlaysFinale(
         }
     }
     // `[WXG-T-1482]` 阶段 1 物理小熨斗（仅首次 3★ 完整尊享版 + 纯位图，零程序化兜底）：
-    // 拍 1 左上轻柔落斗 → 拍 2 沿对角熔融波前柔滑压过（微摆手腕感）→ 拍 3 前半段右上轻抬淡出离场。
+    // 固定居中示意轨迹（不追随大图边角 void 空白）：拍 1 左上轻落 → 拍 2 走廊居中柔和 S 形往返熨平 → 拍 3 前半段右上轻抬淡出。
     if (
         snap.ironFinaleGrand === true &&
         !snap.reduceMotion &&
@@ -142,29 +144,33 @@ export function drawGridOverlaysFinale(
         ironState.stage <= 3 &&
         menuBitmapReady(IRON_SWEEPER_TEXTURE)
     ) {
-        const baseSize = Math.max(116, Math.min(176, Math.round(Math.min(boardW, boardH) * 0.34)));
-        let soleX = boardX0 + boardW * 0.06;
-        let soleY = boardY0 + boardH * 0.94;
+        const baseSize = 156;
+        const cx = DESIGN_W * 0.5;
+        const cy = (fitTrayTopY() + hudProgressBarBottomY()) * 0.5;
+        const ampX = 96;
+        const ampY = 96;
+        let soleX = cx - ampX;
+        let soleY = cy + ampY;
         let ironScale = 1;
         let ironAlpha = 1;
         if (ironState.stage === 1) {
             const e1 = Math.max(0, Math.min(1, ironState.elapsedMs / IRON_STAGE1_MS));
             const ease1 = 1 - (1 - e1) * (1 - e1);
-            soleX -= 36 * (1 - ease1);
-            soleY += 48 * (1 - ease1);
-            ironScale = 1.10 - 0.10 * ease1;
+            soleX -= 32 * (1 - ease1);
+            soleY += 46 * (1 - ease1);
+            ironScale = 1.12 - 0.12 * ease1;
             ironAlpha = Math.min(1, e1 * 1.45);
         } else if (ironState.stage === 2) {
             const u2 = Math.max(0, Math.min(1, (ironState.elapsedMs - IRON_STAGE2_START_MS) / (IRON_STAGE2_END_MS - IRON_STAGE2_START_MS)));
-            const sway = Math.sin(Math.PI * 3 * u2) * Math.sin(Math.PI * u2) * Math.min(boardW, boardH) * 0.13;
-            soleX = boardX0 + boardW * (0.06 + 0.88 * u2) + sway * 0.707;
-            soleY = boardY0 + boardH * (0.94 - 0.88 * u2) + sway * 0.707;
+            // 柔和 S 形两趟示意（左上 → 右上 → 左下 → 右下），全程稳锁画面正中、绝不飘出屏外
+            soleX = cx - ampX * Math.cos(Math.PI * 2.5 * u2);
+            soleY = cy + ampY - ampY * 2 * u2;
         } else {
-            const u3 = Math.max(0, Math.min(1, ironState.peelProgress / 0.55));
+            const u3 = Math.max(0, Math.min(1, ironState.peelProgress / 0.52));
             const e3 = u3 * u3;
-            soleX = boardX0 + boardW * 0.94 + 44 * e3;
-            soleY = boardY0 + boardH * 0.06 + 64 * e3;
-            ironScale = 1 + 0.10 * e3;
+            soleX = cx + 42 * e3;
+            soleY = cy - ampY + 56 * e3;
+            ironScale = 1 + 0.08 * e3;
             ironAlpha = 1 - u3;
         }
         if (ironAlpha > 0.01) {

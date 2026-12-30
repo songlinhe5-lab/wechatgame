@@ -18790,3 +18790,15 @@ tick 18.1  引 3.5  空 16.4 ms
   2. **玩法真链三阶段分档判定**：`state-machine-builder.ts` 进 `level-clear` 时严格按 `mode === 'normal' && stars === 3 && prevStars < 3` 计算 `ironFinaleGrand`；`wave-celebration-fx.ts` / `feedback-fx.ts` / `motion-wave.ts` 新增 `compact` 1700ms 四拍常量（`200 / 820 / 1120 / 1700ms`，`IRON_COMPACT_CELL_FUSE_MS = 130`，`IRON_COMPACT_LIFT_PEAK_SCALE = 1.04`）并通过 `iron-finale stage: 4` 的 `tier`（`1=compact / 2=grand`）透传至 GPU 导演；`finale-and-confetti.ts`（489L ≤ 500L）双包络同源。
   3. **纯净位图滑行与烟花分档**：`overlays-finale.ts` 在 `grand && !reduceMotion && menuBitmapReady(IRON_SWEEPER_TEXTURE)` 时绘制小熨斗：拍 1 左上轻落入场 → 拍 2 沿对角熔融波前柔滑微摆压过 → 拍 3 前半段右上轻抬淡出，未签发/缩减/D1 零绘制零兜底；`vfx-pool-runner.ts`（318L ≤ 320L）按 `ev.tier === 1` 发射 1 组居中顶空双层物理菊花烟花（54 粒），`grand` 保持 3 组错峰礼花（162 粒）。
 - **验证**：同步 10 份 Cocos 镜像，`iron-finale-staged-sweeper.test.ts` + 11 套既有套件 **12/12（170/170）**、`framework:sync:check`、`check:es5spread`、`check:arch`（目标文件 0 新增违例）、`typecheck`（目标文件 0 报错）全绿；`kb:sync` 活跃 269 / 新补 0 / `nextId: 273`。
+
+## WXG-T-1483
+
+- **标题**：beads·Cocos动态合图UV根修、居中固定S形熨斗示意与全景走廊同步
+- **负责**：本会话
+- **状态**：✅ 完成（2026-12-30 · 经 Cocos 3.8.8 预览自动录屏实帧核验 v1→v6 通过）
+- **核心改动**：
+  1. **根修 Cocos 动态合图导致全量粒子/烟花隐身（K-273）**：通过 Cocos 预览实时探针发现 8 格合图 `SpriteFrame` 被 DynamicAtlasManager 自动打包至 2048 动态图集（`sf.rect = [628, 2, 128, 128]`）与材质显式 `mainTexture(512×256)` 错位；在 `vfx-theme-loader.ts` 全量 `new SpriteFrame()` 处显式设 `sf.packable = false`，立现飞豆落点碎星、过关礼花与金箔彩带。
+  2. **烟花改走预乘 Sprite 池高对比星芒垂落**：`vfx-pool-runner.ts`（`306L ≤ 320L`）移除 `ParticleSystem2D` `hasSf:false` 路径与遮挡花瓣的空心大环，三组错峰礼花落点避开主体至留白区（朱砂红/琥珀金/玫红/松石蓝），`outCubic` + `gravityY` 垂落清晰绽放。
+  3. **固定居中 S 形熨斗示意 + 去拍 4 矩形灰影**：`overlays-finale.ts` 按用户拍板改为走廊正中固定尺寸（156px）柔和 S 形两趟示意（`cx±96, cy±96`），不随大图 void 空白区飞出屏外；`base-helpers.ts` 移除拍 4 `boardW×boardH` 灰矩形底影。
+  4. **全景视口高度同步**：`BeadsBootstrap.ts::fitCover()` 补 `setLiveDesignHeight(ch)`，修复预览器/窗口 resize 后 `liveDesignHeight()` 滞留首帧旧值导致全景越过进度条问题；同步入库编辑器签发的 `vfx_iron_sweeper.png.meta`。
+- **验证**：13 套 Vitest 套件全绿、`framework:sync:check`、`check:es5spread`、`check:arch`（目标文件 0 违例）、`typecheck`（目标文件 0 报错）、`kb:sync`/`kb:audit`/`kb:check` 全绿；新增 K-273；Cocos 实录 v6 MP4 + 20 帧总览确认全项达标。

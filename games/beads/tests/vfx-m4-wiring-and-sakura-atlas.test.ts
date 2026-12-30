@@ -62,7 +62,7 @@ describe('WXG-T-1461 M4 收尾：iron-finale 三拍、主局冷启与珠面透�
     expect(src).toContain('stg === 1');
     expect(src).toContain('stg === 2');
     expect(src).toContain('stg === 3');
-    expect(src).toContain("ev.kind === 'iron-finale' && (ev.stage === 1 || ev.stage === 3)");
+    expect(src).toContain("if (ev.kind === 'iron-finale') return false;");
     expect(src).toContain("style.endsWith('-holeless')");
     expect(src).toContain('assets.manifest.atlas8Path ? presetSlotFor8Atlas');
   });

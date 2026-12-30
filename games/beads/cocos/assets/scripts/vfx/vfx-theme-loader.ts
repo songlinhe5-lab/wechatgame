@@ -38,7 +38,7 @@ function makeFrame(size: number, fillFn: (x: number, y: number, h: number) => nu
     data[idx] = data[idx + 1] = data[idx + 2] = 255; data[idx + 3] = Math.round(fillFn(x, y, half) * 255);
   }
   const tex = new Texture2D(); tex.reset({ width: size, height: size, format: Texture2D.PixelFormat.RGBA8888 }); tex.uploadData(data);
-  const sf = new SpriteFrame(); sf.texture = tex; return sf;
+  const sf = new SpriteFrame(); sf.packable = false; sf.texture = tex; return sf;
 }
 function sliceAtlasQuadrants(tex: Texture2D, fallback: SpriteFrame, owned?: SpriteFrame[]): Record<VfxAtlasQuadrant, SpriteFrame> {
   const keys: readonly VfxAtlasQuadrant[] = ['softGlow', 'primarySprite', 'secondarySprite', 'sparkle'];
@@ -46,7 +46,7 @@ function sliceAtlasQuadrants(tex: Texture2D, fallback: SpriteFrame, owned?: Spri
   for (let i = 0; i < keys.length; i++) {
     const q = keys[i], r = VFX_ATLAS_QUADRANTS[q];
     if (tex.width >= r.x + r.w && tex.height >= r.y + r.h) {
-      const sf = new SpriteFrame(); sf.texture = tex; sf.rect = new Rect(r.x, r.y, r.w, r.h); sf.originalSize = new Size(r.w, r.h);
+      const sf = new SpriteFrame(); sf.packable = false; sf.texture = tex; sf.rect = new Rect(r.x, r.y, r.w, r.h); sf.originalSize = new Size(r.w, r.h);
       if (owned) owned.push(sf); out[q] = sf;
     } else { out[q] = fallback; }
   }
@@ -64,7 +64,7 @@ function sliceAtlas8Slots(tex: Texture2D, fallback: SpriteFrame, owned?: SpriteF
   for (let i = 0; i < keys.length; i++) {
     const k = keys[i], r = VFX_ATLAS_8_SLOTS[k];
     if (tex.width >= r.x + r.w && tex.height >= r.y + r.h) {
-      const sf = new SpriteFrame(); sf.texture = tex; sf.rect = new Rect(r.x, r.y, r.w, r.h); sf.originalSize = new Size(r.w, r.h);
+      const sf = new SpriteFrame(); sf.packable = false; sf.texture = tex; sf.rect = new Rect(r.x, r.y, r.w, r.h); sf.originalSize = new Size(r.w, r.h);
       if (owned) owned.push(sf); out[k] = sf;
     } else { out[k] = fallback; }
   }
@@ -227,7 +227,7 @@ export class VfxThemeLoader {
           else { load4(); }
         });
       } else { load4(); }
-      if (pPaw) bundle.load(pPaw, ImageAsset, (pe: unknown, pImg: ImageAsset) => { if (!stale() && !pe && pImg) { const t = new Texture2D(); t.image = pImg; ownedTex.push(t); const sf = new SpriteFrame(); sf.texture = t; ownedFrames.push(sf); assets.catPawFrame = sf; } tick(); });
+      if (pPaw) bundle.load(pPaw, ImageAsset, (pe: unknown, pImg: ImageAsset) => { if (!stale() && !pe && pImg) { const t = new Texture2D(); t.image = pImg; ownedTex.push(t); const sf = new SpriteFrame(); sf.packable = false; sf.texture = t; ownedFrames.push(sf); assets.catPawFrame = sf; } tick(); });
       if (pLut) bundle.load(pLut, ImageAsset, (le: unknown, lImg: ImageAsset) => { if (!stale() && !le && lImg) { const lt = new Texture2D(); lt.image = lImg; ownedTex.push(lt); setLutTex(lt); } tick(); });
       for (let i = 0; i < VFX_PARTICLE_PRESET_KEYS.length; i++) { const key = VFX_PARTICLE_PRESET_KEYS[i]; bundle.load(assets.manifest.presets[key].plistPath, ParticleAsset, (pErr: unknown, pa: ParticleAsset) => { if (!stale() && !pErr && pa) assets.presets[key] = pa; tick(); }); }
     });

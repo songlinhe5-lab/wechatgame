@@ -224,12 +224,12 @@ describe('WXG-T-1471 S3 · GPU 编排（零煎蛋零劈弹窗 + 烫豆 3 拍 + �
     expect(src).toContain('Math.min(52, Math.max(24, cell * 0.72)) * batch.ribbonWidthMul');
     expect(src).toContain('cDiam = Math.round(cell * 2.4)');
     expect(src).toContain('for (let i = 0; i < 6; i++)');
-    expect(src).toContain('_spawnFireworkPs');
-    expect(src).toContain('ps.radialAccel = radialAccel');
+    expect(src).toContain('IRON_FW_SHELLS');
+    expect(src).toContain("outer ? 'sparkle' : 'primarySprite'");
     expect(src).toContain('Math.round(designW * 0.34), py = Math.round(designH * 0.16)');
-    // 过关烫豆去雾蒙版与矩形溢光，拍 4 走真实物理 ParticleSystem2D 烟花
+    // 过关烫豆去雾蒙版与矩形溢光，拍 4 走预乘 Sprite 池高对比菊花烟花（避免 Cocos 动态合图与 PS 丢图）
     expect(src).toContain('if (stg === 1 || stg === 2 || stg === 3 || reduceMotion) return false;');
-    expect(src).toContain("if (ev.kind === 'iron-finale' && (ev.stage === 4 || ev.stage === 0))");
+    expect(src).toContain("if (ev.kind === 'iron-finale') return false;");
   });
 
   it('evaluateVfxLifecycle 在 waveProgress > 0 期间豁免 VFX_LC_CAMERA_FADE', () => {

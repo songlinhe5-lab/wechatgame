@@ -182,8 +182,12 @@ describe('WXG-T-1482 物理小熨斗纯净位图滑行（零程序化兜底）',
         expect(b2Early.length).toBe(1);
         expect(b2Late.length).toBe(1);
         expect(b2Early[0]!.alpha).toBe(1);
-        expect(b2Late[0]!.x).toBeGreaterThan(b2Early[0]!.x);
-        expect(b2Late[0]!.y).toBeLessThan(b2Early[0]!.y); // Y-up：从左上滑向右下
+        // 固定居中 S 形往返示意：严锁画面中心区（不飞出屏幕边缘）且纵向自上而下推进
+        expect(b2Early[0]!.x).toBeGreaterThan(150);
+        expect(b2Early[0]!.x).toBeLessThan(550);
+        expect(b2Late[0]!.x).toBeGreaterThan(150);
+        expect(b2Late[0]!.x).toBeLessThan(550);
+        expect(b2Late[0]!.y).toBeLessThan(b2Early[0]!.y); // Y-up：自上而下推进
 
         const b3Mid = renderBlits({ ...base, ironFinaleGrand: true, waveProgress: (IRON_STAGE2_END_MS + 150) / IRON_FINALE_MS }).filter((c) => c.textureId === IRON_SWEEPER_TEXTURE);
         expect(b3Mid.length).toBe(1);
@@ -228,10 +232,14 @@ describe('WXG-T-1482 Cocos 位图注册、资产与烟花分档静态契约', ()
         expect(carrier).toContain("[IRON_SWEEPER_TEXTURE]: { path: 'vfx_iron_sweeper' }");
     });
 
-    it('vfx-pool-runner.ts 严格 ≤ 320L 且按 ev.tier === 1 分派居中单组 vs 3 组烟花', () => {
+    it('vfx-pool-runner.ts 严格 ≤ 320L 且按 ev.tier === 1 分派居中单组 vs 3 组烟花；vfx-theme-loader 禁动态合图', () => {
         const runner = fs.readFileSync(path.join(repoRoot, 'games/beads/cocos/assets/scripts/vfx/vfx-pool-runner.ts'), 'utf8');
         expect(runner.split('\n').length).toBeLessThanOrEqual(320);
         expect(runner).toContain('ev.tier === 1 ? 2 : 0');
         expect(runner).toContain('ev.tier === 1 ? 0 : rawD');
+        const loader = fs.readFileSync(path.join(repoRoot, 'games/beads/cocos/assets/scripts/vfx/vfx-theme-loader.ts'), 'utf8');
+        expect(loader).toContain('sf.packable = false;');
+        const boot = fs.readFileSync(path.join(repoRoot, 'games/beads/cocos/assets/scripts/BeadsBootstrap.ts'), 'utf8');
+        expect(boot).toContain('setLiveDesignHeight(ch);');
     });
 });

@@ -188,16 +188,14 @@ describe('WXG-T-1475 S3/S4 · P2-2 蒸汽参数/包体预算 与 P2-3 主副 8 �
     expect(bundleSizeExclMeta(SAKURA_DIR)).toBeLessThanOrEqual(50 * 1024);
   });
 
-  it('launches 3 staggered physical ParticleSystem2D chrysanthemum fireworks in stage 4 within 320L', () => {
+  it('launches 3 staggered Sprite-pool chrysanthemum fireworks in stage 4 within 320L', () => {
     const src = readFileSync(RUNNER_PATH, 'utf8');
     expect(src.replace(/\r?\n$/, '').split(/\r?\n/).length).toBeLessThanOrEqual(320);
     expect(src).toContain('IRON_FW_SHELLS');
-    expect(src).toContain('_spawnFireworkPs');
-    expect(src).toContain('ps.file = null; ps.custom = true;');
-    expect(src).toContain('ps.duration = 0.04;');
+    expect(src).toContain("outer ? 'sparkle' : 'primarySprite'");
     expect(src).toContain('const ae = s.elapsedMs - s.delayMs;');
-    // 2050ms 拍4起点 + 末朵发射 delay 500ms + 火箭 178ms = 2728ms 引爆，预留 472ms 充分绽放垂落
-    expect(2050 + 500 + 178).toBeLessThan(3200);
+    // 2050ms 拍4起点 + 末朵发射 delay 460ms + 火箭 195ms = 2705ms 引爆，预留 495ms 充分绽放垂落
+    expect(2050 + 460 + 195).toBeLessThan(3200);
   });
 
   it('fires onIronPeel at IRON_STAGE2_END_MS (1450ms) and onIronDing at IRON_DING_MS (2050ms)', () => {

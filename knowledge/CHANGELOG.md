@@ -7,6 +7,13 @@
 > 日期倒序，同一日期内按 Task ID 分组。
 > **时间窗**：只渲染最近 60 天事件（ctx `generated` 门要求有界）；全量历史恒在 `ledger.json::events`，无数据丢失。
 
+## 2026-12-30
+
+### WXG-T-1483
+
+- **新增**（added）：K-273「Cocos 动态合图（`packable=true` 默认）与显式 `uniform sampler2D mainTexture` 冲突 ⇒ 全量 VFX 精灵隐身」
+- **修改**（updated）：K-273「Cocos 动态合图（`packable=true` 默认）与显式 `uniform sampler2D mainTexture` 冲突 ⇒ 全量 VFX 精灵隐身」
+
 ## 2026-12-24
 
 ### WXG-T-1413

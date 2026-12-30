@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "nextId": 273,
+  "nextId": 274,
   "thresholds": {
     "archiveIdleDays": 90,
     "archiveMaxAccess": 1,
@@ -4591,6 +4591,23 @@
       "archivedDate": null,
       "archiveReason": null,
       "reactivatedDate": null
+    },
+    {
+      "id": "K-273",
+      "state": "active",
+      "file": "knowledge/lessons/motion-runtime.md",
+      "category": "动效运行时",
+      "title": "Cocos 动态合图（`packable=true` 默认）与显式 `uniform sampler2D mainTexture` 冲突 ⇒ 全量 VFX 精灵隐身",
+      "contentHash": "1be0d3aa888348da02da1cb34c7a46ca8cca0783df0bfd493c05513ecb43cb9c",
+      "sourceTask": "WXG-T-1483",
+      "addedDate": "2026-12-30",
+      "lastAccess": "2026-12-30",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
     }
   ],
   "events": [
@@ -7348,6 +7365,24 @@
       "ids": [
         "K-271",
         "K-272"
+      ],
+      "note": null
+    },
+    {
+      "date": "2026-12-30",
+      "taskId": "WXG-T-1483",
+      "kind": "added",
+      "ids": [
+        "K-273"
+      ],
+      "note": null
+    },
+    {
+      "date": "2026-12-30",
+      "taskId": "WXG-T-1483",
+      "kind": "updated",
+      "ids": [
+        "K-273"
       ],
       "note": null
     }

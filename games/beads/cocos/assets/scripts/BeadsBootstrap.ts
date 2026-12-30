@@ -443,6 +443,8 @@ function installLetterboxBackdrop(canvas: Node | null): void {
     // 同步当前屏幕的实际水平可见区间（偏宽屏左右各多出 extraW/2，竖屏恒 0..750）
     const extraW = Math.max(0, cw - DESIGN_BASE_W);
     setLiveVisibleXBounds(-extraW / 2, DESIGN_BASE_W + extraW / 2);
+    // 同步当前屏幕实际设计高（防预览器顶栏/折叠屏 resize 后 `liveDesignHeight()` 滞留在首帧旧值导致全景越界）。
+    setLiveDesignHeight(ch);
     // 外层模糊底衬始终按 cover 铺满整个窗口（兜住超宽折叠屏 / PC 横拉窗口）
     const blurScale = Math.max(cw / blurW, ch / blurH);
     blurUiT.setContentSize(blurW * blurScale, blurH * blurScale);

@@ -169,16 +169,7 @@ export function drawGridPreBase(
             // `[2026-12-26 选 A]` 告急红光统一由 `drawComboVfx::drawUrgentScreenRim` 沿全屏四边绘制，
             // 移除逐格多边形 `stroke` 的锯齿红三角描边。
         }
-        if (ctx.ironState.active && ctx.ironState.stage === 4 && !snap.reduceMotion && boardScale > 1) {
-            const liftShadowW = boardW * boardScale;
-            const liftShadowH = boardH * boardScale;
-            const liftOffset = (boardScale - 1) * 120;
-            builder.rect(boardCx - liftShadowW / 2 + liftOffset * 0.35, boardCy - liftShadowH / 2 - liftOffset, liftShadowW, liftShadowH, {
-                fill: withAlpha(palette.shadowInk, 0.14),
-                radius: 8,
-                back: true,
-            });
-        }
+        // `[WXG-T-1482]` 移除拍 4 整盘 `boardW×boardH` 矩形灰影（浅米桌垫上会露出方形灰框边界），保持成品纯粹浮起。
         drawBoardOutline(builder, snap, WOOD_CONTROL_INK.walnutInsetBorder, boardScale);
     }
     /**

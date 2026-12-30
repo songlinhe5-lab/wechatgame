@@ -18,3 +18,8 @@
   根因：`as` 抹掉了「字段缺失」这一类型信号，而消费者是用 `cell.levelIdx === undefined` / `cell.level === undefined` 判分支 ⇒ 恒走锁格 + 空槽降级腿；静态类型看不见，只有渲染命令流能看见（immediate-mode canvas2d 下 harness 全绿也能漏，K-030 同族）。
   规避：① 槽位类型用映射类型派生 `-readonly [K in keyof VM]: K extends 'box' ? MutableBox : VM[K]`，缺字段直接编译不过；② 帧内整只搬运 `Object.assign(t, c)` 后只覆写需换算的字段（VM 将来加字段自动跟上，⛔ 手写字段白名单）；③ 换算几何写进自有预分配盒，⛔ 回写 VM 的布局 / 命中缓存（L5 + §20-4）；④ 门 = 断「补间帧与静息帧同命令数 + 同 kind 计数」，别只断缩放同比；并配一条删搬运行的变异自证。
   判例引用：`games/beads/src/view/level-select-view.ts`（`MutableAnimCell` 派生格 + `_animBoxes` 自有盒）、`games/beads/tests/dialog-template-menu.test.ts`（补间帧不截断例）、`docs/architecture/ui-architecture-beads.md §12` 包 2 行 G10；同族 K-186（整体缩放四件套，入 `判据渲染` 片）、K-249（固定槽位动效池）、K-257（同帧结构对齐定性缺陷 / 漂移）。
+
+- **[动效运行时][K-273] Cocos 动态合图（`packable=true` 默认）与显式 `uniform sampler2D mainTexture` 冲突 ⇒ 全量 VFX 精灵隐身**（来源 WXG-T-1483，2026-12-30）
+  现象：Cocos Creator 3.8.8 实机/预览下，使用自定义 Shader（显式声明 `uniform sampler2D mainTexture` 并绑定 `512×256` 8 格合图）的 `Sprite` 粒子/烟花/冲击碎片全部不可见，但同节点池中用程序化极坐标计算 UV 的 `ring` 却正常显示；Node 单测全绿测不出。
+  根因：运行时 `new SpriteFrame()` 默认 `packable = true`，Cocos DynamicAtlasManager 自动把 128×128 切片 `SpriteFrame` 打包进 `2048×2048` 动态图集（实测 `sf.rect` 被改写为 `[628, 2, 128, 128]`），导致顶点 `a_texCoord` 落在 2048 空间，而自定义材质 `mainTexture` 仍绑在原 `512×256` 纹理 ⇒ 采样落到透明留白像素。
+  规避/做法：① 凡绑定自定义材质 `mainTexture` 的运行时 `SpriteFrame`（`vfx-theme-loader.ts` 全套切片与程序化帧）必须显式设 `sf.packable = false`；② 用静态单测守卫锁定 `sf.packable = false` 防回归；③ 遇到「逻辑活跃数正常但画面隐身」优先在 Cocos 预览打印 `sf.rect` 与材质 `mainTexture.width` 对拍。
