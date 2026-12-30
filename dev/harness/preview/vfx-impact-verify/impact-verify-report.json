@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-30T04:33:16.269Z",
-  "mp4Exported": false,
+  "generatedAt": "2026-12-30T05:07:06.441Z",
+  "mp4Exported": true,
   "outputs": {
-    "sideBySide": null,
-    "sideBySideSlow": null,
+    "sideBySide": "/Users/stephenhe/Development/wechatgame/dev/harness/preview/vfx-impact-verify/impact-verify-side-by-side.mp4",
+    "sideBySideSlow": "/Users/stephenhe/Development/wechatgame/dev/harness/preview/vfx-impact-verify/impact-verify-side-by-side-slow.mp4",
     "abSheet": "/Users/stephenhe/Development/wechatgame/dev/harness/preview/vfx-impact-verify/impact-verify-ab-old-vs-new.png",
     "matrixSheet": "/Users/stephenhe/Development/wechatgame/dev/harness/preview/vfx-impact-verify/impact-verify-matrix.png",
     "filmstrip": "/Users/stephenhe/Development/wechatgame/dev/harness/preview/vfx-impact-verify/impact-verify-filmstrip.png",
@@ -12,11 +12,11 @@
   "harness": {
     "frames": 117,
     "fps": 15.8,
-    "peakParticles": 7,
+    "peakParticles": 8,
     "peakPool": 10,
     "lastStats": {
       "fps": 60,
-      "p90Ms": 17.3,
+      "p90Ms": 17.6,
       "activeParticles": 7,
       "poolInUse": 10,
       "poolCapacity": 73,
@@ -25,7 +25,7 @@
       "tier": 3,
       "baseTier": 3,
       "themeId": "window-sakura",
-      "prewarmMs": 3.9,
+      "prewarmMs": 9.6,
       "prewarmed": true,
       "downgradedThisLevel": false,
       "rimFlowMuted": false,
@@ -53,11 +53,11 @@
   "cocos": {
     "frames": 442,
     "fps": 59.7,
-    "peakParticles": 7,
+    "peakParticles": 8,
     "peakPool": 10,
     "lastStats": {
       "fps": 60,
-      "p90Ms": 17.4,
+      "p90Ms": 17.2,
       "drawCalls": 21,
       "activeParticles": 7,
       "poolInUse": 10,
@@ -67,7 +67,7 @@
       "tier": 3,
       "baseTier": 2,
       "themeId": "window-sakura",
-      "prewarmMs": 62,
+      "prewarmMs": 73,
       "prewarmed": true,
       "downgradedThisLevel": false,
       "rimFlowMuted": false,
@@ -91,7 +91,7 @@
       }
     },
     "pageErrors": [
-      "TypeError: Cannot read properties of null (reading '0')\n    at e.getStencilStage (http://127.0.0.1:61012/cocos-js/cc.js:1:1007163)\n    at e.autoMergeBatches (http://127.0.0.1:61012/cocos-js/cc.js:1:1021026)\n    at e.update (http://127.0.0.1"
+      "TypeError: Cannot read properties of null (reading '0')\n    at e.getStencilStage (http://127.0.0.1:62324/cocos-js/cc.js:1:1007163)\n    at e.autoMergeBatches (http://127.0.0.1:62324/cocos-js/cc.js:1:1021026)\n    at e.update (http://127.0.0.1"
     ]
   }
 }
