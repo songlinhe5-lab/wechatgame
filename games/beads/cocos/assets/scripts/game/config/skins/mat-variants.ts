@@ -249,18 +249,13 @@ export interface TableMatAmbientSlotSpec {
 
 const EMPTY_AMBIENT_PRESET: readonly TableMatAmbientSlotSpec[] = Object.freeze([]);
 
-// 槽位严格按 textureId 连续分组以保证 Cocos 2 DC 合批（2 AI 光影一体图 + 8 常驻 8 方向流动 + 2 脉冲 = 12 槽）。
+// 槽位严格按 textureId 连续分组以保证 Cocos 2 DC 合批（樱窗单侧主窗影 11 槽；晴空/林间 12 槽）。
 const SAKURA_AMBIENT_PRESET: readonly TableMatAmbientSlotSpec[] = Object.freeze([
-  // shadow-window (2 枚 AI 精绘午后木窗格 + 樱枝柔影，克制优雅不脏画面)
+  // shadow-window (仅保留左上单侧主窗影，自然不重复，右下留给纯花瓣与水彩)
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientShadowWindow, zone: 'tl', motion: 'breathe',
-    offsetX: 112, offsetY: -136, size: 260, driftX: 16, driftY: 8,
-    phaseRad: 0.4, periodSec: 5.6, baseAlpha: 0.34, pulseAlphaBoost: 0.14, pulseScaleBoost: 0.04, allowRotate: false,
-  }),
-  Object.freeze({
-    textureId: TABLE_MAT_TEXTURES.ambientShadowWindow, zone: 'br', motion: 'breathe',
-    offsetX: -112, offsetY: 118, size: 240, driftX: 14, driftY: 8,
-    phaseRad: 3.4, periodSec: 6.4, baseAlpha: 0.30, pulseAlphaBoost: 0.14, pulseScaleBoost: 0.04, allowRotate: false,
+    offsetX: 122, offsetY: -146, size: 290, driftX: 18, driftY: 8,
+    phaseRad: 0.4, periodSec: 5.8, baseAlpha: 0.38, pulseAlphaBoost: 0.14, pulseScaleBoost: 0.04, allowRotate: false,
   }),
   // petal (8 常驻覆盖 8 方向未遮挡区 + 2 脉冲)
   Object.freeze({
@@ -316,16 +311,16 @@ const SAKURA_AMBIENT_PRESET: readonly TableMatAmbientSlotSpec[] = Object.freeze(
 ]);
 
 const SKY_AMBIENT_PRESET: readonly TableMatAmbientSlotSpec[] = Object.freeze([
-  // shadow-caustic (2 枚 AI 精绘细腻水波焦散折光丝网)
+  // shadow-caustic (2 枚 AI 精绘细腻水波焦散折光丝网，略提对比增强小屏微光感)
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientShadowCaustic, zone: 'tr', motion: 'breathe',
-    offsetX: -112, offsetY: -82, size: 260, driftX: 18, driftY: 12,
-    phaseRad: 0.8, periodSec: 5.0, baseAlpha: 0.44, pulseAlphaBoost: 0.18, pulseScaleBoost: 0.05, allowRotate: false,
+    offsetX: -112, offsetY: -82, size: 270, driftX: 18, driftY: 12,
+    phaseRad: 0.8, periodSec: 5.0, baseAlpha: 0.54, pulseAlphaBoost: 0.18, pulseScaleBoost: 0.05, allowRotate: false,
   }),
   Object.freeze({
     textureId: TABLE_MAT_TEXTURES.ambientShadowCaustic, zone: 'bl', motion: 'breathe',
-    offsetX: 110, offsetY: 120, size: 245, driftX: 18, driftY: 12,
-    phaseRad: 3.7, periodSec: 5.8, baseAlpha: 0.38, pulseAlphaBoost: 0.18, pulseScaleBoost: 0.05, allowRotate: false,
+    offsetX: 110, offsetY: 120, size: 255, driftX: 18, driftY: 12,
+    phaseRad: 3.7, periodSec: 5.8, baseAlpha: 0.48, pulseAlphaBoost: 0.18, pulseScaleBoost: 0.05, allowRotate: false,
   }),
   // bubble (8 常驻覆盖 8 方向未遮挡区 + 2 脉冲，禁旋转保高光)
   Object.freeze({
