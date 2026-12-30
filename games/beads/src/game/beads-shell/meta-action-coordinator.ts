@@ -6,7 +6,7 @@
 import type { GameServices } from '@wxgame/framework';
 import { BEAD_STYLE_PRICES_COINS } from '../../config/tuning/bead-style.js';
 import { ALL_POWERUP_TYPES, POWERUP_MAX_LEVEL, type AllPowerupType } from '../../config/tuning/gameplay-powerups.js';
-import { clearPowerupSwapPending, handlePowerupLoadoutAction } from './meta-action/loadout-actions.js';
+import { clearPowerupSwapPending, closeSkinsOverlay, handlePowerupLoadoutAction, openPowerupsFromDetail } from './meta-action/loadout-actions.js';
 import { ALL_POWERUP_LABELS } from '../../systems/powerups.js';
 import { SKIN_PRICES_COINS, STAMINA_START_COST } from '../../config/tuning/menu-meta.js';
 import { VFX_THEME_PRICES_COINS, discountedCosmeticPrice } from '../../config/tuning/menu-shop-cat.js';
@@ -59,6 +59,7 @@ export interface MetaActionCoordinatorHost {
 }
 export class MetaActionCoordinator {
     private readonly _host: MetaActionCoordinatorHost;
+    private _skinsReturnToDetail = false;
     private get _viewData(): MutableMetaViewData { return this._host.viewData; }
     private get _proj(): MenuProjection { return this._host.proj; }
     private get _phase(): PhaseRouteBinder { return this._host.phase; }
@@ -272,15 +273,10 @@ export class MetaActionCoordinator {
                 return true;
             // `[WXG-T-363]` 装扮馆入口（设置弹窗行5 左格，钮面与原换肤循环钮同串）。
             case 'open-skins':
-                // `[WXG-T-1331]` 重开装扮馆复位到「珠面」第 0 页。
-                this._host.skinsTab = 'bead-style';
-                this._host.skinsPage = 0;
+                this._skinsReturnToDetail = false; this._host.skinsTab = 'bead-style'; this._host.skinsPage = 0;
                 clearPowerupSwapPending(this._host, this._viewData);
-                this._viewData.skinsTab = 'bead-style';
-                this._viewData.skinsPage = 0;
-                this._phase.openModal('skins');
-                this._host.emitOverlay(true);
-                this._host.beginMenuEnter();
+                this._viewData.skinsTab = 'bead-style'; this._viewData.skinsPage = 0;
+                this._phase.openModal('skins'); this._host.emitOverlay(true); this._host.beginMenuEnter();
                 return true;
             case 'skins-tab-bead':
             case 'skins-tab-mat':
@@ -349,10 +345,10 @@ export class MetaActionCoordinator {
                 this._host.beginMenuEnter();
                 return true;
             }
+            case 'detail-open-powerups':
+                return openPowerupsFromDetail(this._host, this._viewData, (clip) => this._playSfx(clip)) && (this._skinsReturnToDetail = true);
             case 'skin-powerup-equip':
             case 'skin-powerup-slot':
-            case 'detail-powerup-slot':
-            case 'detail-powerup-bench':
                 return handlePowerupLoadoutAction(action, btn, this._host, this._viewData, (clip) => this._playSfx(clip)) ?? false;
             // `[WXG-T-363 · ux v1.59]` 装扮馆点卡：已穿戴恒等零操作；否则弹出二次确认对话框。
             case 'skin-tap': {
@@ -566,17 +562,17 @@ export class MetaActionCoordinator {
                 this._phase.close();
                 this._host.emitOverlay(false);
                 return true;
-            // `[WXG-T-604]` 关卡详情关闭：右上 ✕ / 点木牌外空白 ⇒ 与「返回」同语义（回选关页、清详情态）。
-            // `[WXG-T-605]` 选关弹窗同款凹槽 ✕ / 牌外点击 ⇒ 同「返回」（回主菜单，详情态本就为空）。
             case 'close-detail':
             case 'dismiss-detail':
             case 'close-levels':
             case 'dismiss-levels':
-            // `[WXG-T-936]` 设置弹窗：右上 ✕ / 点木牌外空白 ⇒ 同「返回」关设置。
             case 'close-settings':
             case 'dismiss-settings':
-            case 'close-skins':
-            case 'dismiss-skins':
+            case 'close-skins': case 'dismiss-skins': {
+                const backToDetail = this._skinsReturnToDetail;
+                this._skinsReturnToDetail = false;
+                return closeSkinsOverlay(backToDetail, this._host, this._viewData);
+            }
             // `[WXG-T-1220]` 签到右上 ✕ / 牌外四边带 ⇒ 与既有组同语义（同步出栈，`_emitOverlay(false)` 收口时钟）。
             case 'close-signin':
             case 'dismiss-signin':
@@ -585,7 +581,7 @@ export class MetaActionCoordinator {
                 if (this._phase.overlay === 'levels') {
                     this._host.beginLevelsExit();
                 } else {
-                    // `[WXG-T-601]` 关卡详情返回 ⇒ 清详情态（防「重开弹窗闪旧关」）。
+                    this._skinsReturnToDetail = false;
                     this._host.clearDetailLevel();
                     this._host.clearSkinConfirm();
                     clearPowerupSwapPending(this._host, this._viewData);

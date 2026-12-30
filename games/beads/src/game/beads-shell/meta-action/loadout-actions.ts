@@ -4,7 +4,7 @@
  *
  * 纪律：⛔ 反引 `beads-shell.ts`；tuning 直连 `config/tuning/*.js`（零 barrel）。
  */
-import { ALL_POWERUP_TYPES, benchPowerupOf, type AllPowerupType } from '../../../config/tuning/gameplay-powerups.js';
+import { ALL_POWERUP_TYPES, type AllPowerupType } from '../../../config/tuning/gameplay-powerups.js';
 import { AUDIO_CLIP_REWARD_CLAIM, AUDIO_CLIP_UI_TAP } from '../../../config/tuning/audio.js';
 import { ALL_POWERUP_LABELS } from '../../../systems/powerups.js';
 import type { MetaAction, MetaButton, MetaViewData } from '../../../view/meta-types.js';
@@ -36,6 +36,57 @@ export function clearPowerupSwapPending(
     host.powerupSwapPendingType = null;
     viewData.powerupSwapPendingSlot = null;
     viewData.powerupSwapPendingType = null;
+}
+
+/** 从关卡详情跳转至装扮馆·道具页（保留 `detailLevel` 以便关闭后返回原关卡）。 */
+export function openPowerupsFromDetail(
+    host: PowerupLoadoutActionHost & {
+        skinsTab: string;
+        skinsPage: number;
+        emitOverlay(open: boolean): void;
+        beginMenuEnter(): void;
+        readonly phase: { openModal(name: 'skins'): void };
+    },
+    viewData: PowerupLoadoutViewData & { skinsTab?: string; skinsPage?: number },
+    playSfx: (clip: string) => void,
+): boolean {
+    if (!host.powerupUpgradeEnabled) return false;
+    host.skinsTab = 'powerup-upgrade';
+    host.skinsPage = 0;
+    viewData.skinsTab = 'powerup-upgrade';
+    viewData.skinsPage = 0;
+    clearPowerupSwapPending(host, viewData);
+    host.phase.openModal('skins');
+    host.emitOverlay(true);
+    host.beginMenuEnter();
+    playSfx(AUDIO_CLIP_UI_TAP);
+    return true;
+}
+
+/** 关闭装扮馆：若从关卡详情跳入且详情关卡仍在，则返回原关卡详情页，否则彻底关窗。 */
+export function closeSkinsOverlay(
+    returnToDetail: boolean,
+    host: PowerupLoadoutActionHost & {
+        clearDetailLevel(): void;
+        clearSkinConfirm(): void;
+        emitOverlay(open: boolean): void;
+        beginMenuEnter(): void;
+        readonly phase: { openModal(name: 'level-detail'): void; close(): void };
+    },
+    viewData: PowerupLoadoutViewData & { detailLevel?: unknown },
+): boolean {
+    clearPowerupSwapPending(host, viewData);
+    if (returnToDetail && viewData.detailLevel !== undefined) {
+        host.phase.openModal('level-detail');
+        host.emitOverlay(true);
+        host.beginMenuEnter();
+        return true;
+    }
+    host.clearDetailLevel();
+    host.clearSkinConfirm();
+    host.phase.close();
+    host.emitOverlay(false);
+    return true;
 }
 
 /** 分发 4 选 3 携带槽换装动作；非本域动作返回 `null`，命中返回是否消费成功。 */
@@ -103,24 +154,6 @@ export function handlePowerupLoadoutAction(
             viewData.powerupSwapPendingSlot = toggled;
             viewData.powerupSwapPendingType = null;
             playSfx(AUDIO_CLIP_UI_TAP);
-            return true;
-        }
-        case 'detail-powerup-slot': {
-            const rawSlot = btn.slot ?? -1;
-            const m = host.meta;
-            if (!host.hourglassSlotEnabled || !m || (rawSlot !== 0 && rawSlot !== 1 && rawSlot !== 2)) return false;
-            const incoming = benchPowerupOf(m.activePowerupSlots);
-            host.play.setActivePowerupSlots(m.swapPowerupSlotWithBench(rawSlot));
-            playSfx(AUDIO_CLIP_REWARD_CLAIM);
-            host.showShellToast(`已换上「${ALL_POWERUP_LABELS[incoming]}」`, 1800, 'success');
-            return true;
-        }
-        case 'detail-powerup-bench': {
-            const m = host.meta;
-            if (!host.hourglassSlotEnabled || !m) return false;
-            const bench = benchPowerupOf(m.activePowerupSlots);
-            playSfx(AUDIO_CLIP_UI_TAP);
-            host.showShellToast(`点击左侧任一槽位即可换上「${ALL_POWERUP_LABELS[bench]}」`, 2000, 'info');
             return true;
         }
         default:

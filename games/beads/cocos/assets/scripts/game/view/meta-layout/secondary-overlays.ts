@@ -189,43 +189,24 @@ interface DetailBandInput {
 export function levelDetailLayout(band: DetailBandInput, detailLoadoutEnabled = false): MetaLayout {
     // `[WXG-T-1220 §3.2-2]` 开始大钮 / ✕ 锚定 tall 模版内容带单源（`levelDetailBand()`）；
     // ✕ 热区 = `closeHit`（88²）与模版绘制同引用（§20-4）。
-    // `[2026-12-30 用户拍板 A2]` 开启详情页极简 3 槽快捷换装条时：主钮下移至 y=160/h=128，
-    // 换装条落 y=296..356（热区 y=292..360，零重叠）。
+    // `[2026-12-30 用户再拍板]` 移除「看演示」入口（底层储备）与内嵌道具快换条；
+    // 「开始」恢复原尺寸 300×142，右侧放置独立入口钮「配道具」直达装扮馆道具页。
     const start = LEVEL_DETAIL_GEO.start;
     const dlg = computeDialogLayout('tall', 0, true);
     const plate = dlg.plate;
-    const startY = detailLoadoutEnabled ? band.startY - 12 : band.startY;
-    const startH = detailLoadoutEnabled ? 128 : start.h;
+    const startY = band.startY;
+    const startH = start.h;
     const startHitH = Math.max(startH, TOUCH_MIN);
     const buttons: MetaButton[] = [
         {
             id: 'start-detail',
             box: mkBox(band.startX, startY - (startHitH - startH) / 2, start.w, startHitH),
         },
-        // `[主界面边侧重排 v2]` 关卡详情页「看演示」辅助钮（主钮右侧，96×startHitH，严格落在内容框内且与 start-detail 零重叠）。
-        {
-            id: 'demo-detail',
-            box: mkBox(band.startX + start.w + 6, startY + (startH - startHitH) / 2, 96, startHitH),
-        },
     ];
     if (detailLoadoutEnabled) {
-        const cx = dlg.content.x + dlg.content.w / 2;
-        const barW = 346;
-        const slotW = 76;
-        const slotGap = 8;
-        const barX = cx - barW / 2;
-        const hitY = 292;
-        const hitH = 60;
-        for (let i = 0; i < 3; i += 1) {
-            buttons.push({
-                id: 'detail-powerup-slot',
-                slot: i,
-                box: mkBox(barX + i * (slotW + slotGap), hitY, slotW, hitH),
-            });
-        }
         buttons.push({
-            id: 'detail-powerup-bench',
-            box: mkBox(barX + barW - slotW, hitY, slotW, hitH),
+            id: 'detail-open-powerups',
+            box: mkBox(band.startX + start.w + 6, startY + (startH - startHitH) / 2, 96, startHitH),
         });
     }
     buttons.push(

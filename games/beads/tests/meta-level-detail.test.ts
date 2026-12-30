@@ -30,13 +30,11 @@ import { NodePlatform } from '../../../packages/framework/src/platform/node.js';
 import { createBeadsShell, type BeadsShell } from '../src/game/beads-shell.js';
 import { defaultBeadsMeta } from '../src/game/meta-save-schema.js';
 import { defaultBeadsSave } from '../src/game/save-schema.js';
-import { hitTestMeta, metaLayout, setMenuBitmapResolver, type MetaViewData } from '../src/view/meta-view.js';
-import { drawLevelDetailPage } from '../src/view/meta-level-detail-page.js';
+import { hitTestMeta, metaLayout, setMenuBitmapResolver } from '../src/view/meta-view.js';
 import { levelDetailBand, levelDetailPlate } from '../src/view/meta-layout.js';
 import { COPY_TOKENS } from '../src/config/copy-tokens.js';
 import { LEVEL_DETAIL_TIPS } from '../src/config/detail-tips.js';
 import { DEFAULT_PALETTE, withAlpha } from '../src/view/palette.js';
-import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
 import { UI_FONT } from '../src/view/ui-theme.js';
 import { DESIGN_H, DESIGN_W, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXT_ALPHA, LEVEL_DETAIL_TEXTURES, LEVEL_DETAIL_TITLE_SHADOW, MENU_TEXTURES, STAMINA_START_COST, WALL_ROWS } from '../src/config/tuning.js';
 
@@ -48,7 +46,7 @@ interface Rig {
     readonly overlayEvents: { open: boolean; name: string }[];
 }
 
-function rig(): Rig {
+function rig(opts?: { powerupUpgradeEnabled?: boolean }): Rig {
     const now = 1_700_000_000_000;
     const platform = new NodePlatform({ width: DESIGN_W, height: DESIGN_H, pixelRatio: 2 });
     const storage = platform.createStorage();
@@ -70,7 +68,12 @@ function rig(): Rig {
     (events as unknown as { on: (t: string, cb: (p: unknown) => void) => void }).on('meta:overlay', (p) =>
         overlayEvents.push(p as { open: boolean; name: string }),
     );
-    const shell = createBeadsShell({ clock: () => now, metaKey: META_KEY, play: { saveKey: PLAY_KEY } });
+    const shell = createBeadsShell({
+        clock: () => now,
+        metaKey: META_KEY,
+        powerupUpgradeEnabled: opts?.powerupUpgradeEnabled ?? false,
+        play: { saveKey: PLAY_KEY },
+    });
     shell.init(services);
     return { shell, overlayEvents };
 }
@@ -348,40 +351,41 @@ describe('[WXG-T-602] 关卡详情弹窗 — 绘制面', () => {
         expect(seen.size, '24 次重开应抽到不止一条（确实随机）').toBeGreaterThan(1);
     });
 
-    it('[主界面边侧重排 v2] 关卡详情「看演示」辅助钮：零重叠、常态象牙白 / 卡关高亮暖金、零体力进演示', () => {
-        const startBox = btn('level-detail', 'start-detail').box;
-        const demoBox = btn('level-detail', 'demo-detail').box;
-        expect(demoBox.x, '位于 start-detail 右侧不重叠').toBeGreaterThanOrEqual(startBox.x + startBox.w);
-        expect(demoBox.h, '满足触控最小高 88').toBeGreaterThanOrEqual(88);
+    it('[2026-12-30] 关卡详情移除「看演示」入口，右侧改放「配道具」直达装扮馆道具页并支持返回原关', () => {
+        const defaultBtns = metaLayout('level-detail', WALL_ROWS).buttons;
+        expect(defaultBtns.some((b) => b.id === 'demo-detail'), '移除 demo-detail 热区').toBe(false);
+        expect(defaultBtns.some((b) => b.id === 'detail-open-powerups'), '门关不露出配道具热区').toBe(false);
 
-        const r = rig();
+        const startBox = btn('level-detail', 'start-detail').box;
+        const onBtns = metaLayout(
+            'level-detail', WALL_ROWS, undefined, true, 'buy', 'bead-style', 0,
+            undefined, false, undefined, 0, 16, 7, true, true,
+        ).buttons;
+        const puBox = onBtns.find((b) => b.id === 'detail-open-powerups')!.box;
+        expect(puBox.x, '位于 start-detail 右侧不重叠').toBeGreaterThanOrEqual(startBox.x + startBox.w);
+        expect(puBox.h, '满足触控最小高 88').toBeGreaterThanOrEqual(88);
+
+        const r = rig({ powerupUpgradeEnabled: true });
         openLevels(r.shell);
         openDetail(r.shell, 0);
         for (let k = 0; k < 40; k += 1) r.shell.update(1 / 60);
-        const stamina = r.shell.meta!.stamina;
-        const cmdsNormal = frame(r.shell);
-        const demoTxtNormal = cmdsNormal.find((c) => c.kind === 'text' && c.text === '看演示');
-        expect(demoTxtNormal, '常态显示「看演示」辅助钮').toBeDefined();
-        expect(demoTxtNormal!.fill, '常态为象牙白 cancel 字色').toBe(WOOD_CONTROL_INK.cancelText);
+        const texts = frame(r.shell).filter((c) => c.kind === 'text').map((c) => c.text ?? '');
+        expect(texts.includes('看演示'), '不再渲染「看演示」文案').toBe(false);
+        expect(texts.includes('配道具'), '显示「配道具」入口按钮').toBe(true);
 
-        const bHi = new RenderModelBuilder(750, 1334);
-        bHi.begin();
-        const vdHi = {
-            overlay: 'level-detail',
-            detailLevel: LEVELS[0],
-            detailLevelIndex: 0,
-            starsByLevel: [0],
-            detailDemoHighlight: true,
-        } as unknown as MetaViewData;
-        drawLevelDetailPage(bHi, vdHi, DEFAULT_PALETTE);
-        const cmdsHi = bHi.end().commands as unknown as { kind: string; text?: string; fill?: string; stroke?: string }[];
-        const demoTxtHi = cmdsHi.find((c) => c.kind === 'text' && c.text === '看演示');
-        expect(demoTxtHi, '高亮态仍显示「看演示」').toBeDefined();
-        expect(cmdsHi.some((c) => c.stroke === WOOD_CONTROL_INK.confirmHiStroke), '卡关高亮态应发出暖金 confirmHiStroke').toBe(true);
+        const [px, py] = center({ box: puBox });
+        expect(r.shell.tapMeta(px, py)).toBe(true);
+        expect(r.shell.overlay).toBe('skins');
+        for (let k = 0; k < 40; k += 1) r.shell.update(1 / 60);
+        const skinsTexts = frame(r.shell).filter((c) => c.kind === 'text').map((c) => c.text ?? '');
+        expect(skinsTexts.includes('上阵 3/3'), '直接落在装扮馆道具页').toBe(true);
 
-        const [dx, dy] = center(btn('level-detail', 'demo-detail'));
-        expect(r.shell.tapMeta(dx, dy)).toBe(true);
-        expect(r.shell.screen).toBe('replay');
-        expect(r.shell.meta!.stamina).toBe(stamina);
+        const closeBtn = metaLayout(
+            'skins', WALL_ROWS, undefined, true, 'buy', 'powerup-upgrade', 0,
+            undefined, false, undefined, 0, 16, 7, true,
+        ).buttons.find((b) => b.id === 'close-skins')!;
+        const [cx, cy] = center(closeBtn);
+        expect(r.shell.tapMeta(cx, cy)).toBe(true);
+        expect(r.shell.overlay).toBe('level-detail');
     });
 });

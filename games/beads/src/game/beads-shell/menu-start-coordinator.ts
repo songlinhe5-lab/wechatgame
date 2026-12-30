@@ -423,7 +423,7 @@ export class MenuStartCoordinator {
         const hitStampsTotal = host.progressiveUnlock && host.galleryRightTab === 'apprentice'
             ? 0
             : (host.stampsCache?.totalCount ?? 16);
-        const detailLoadoutEnabled = host.hourglassSlotEnabled && host.viewData.detailDemo !== true;
+        const detailLoadoutEnabled = host.powerupUpgradeEnabled && host.viewData.detailDemo !== true;
         const btn = hitTestMeta(
             host.phase.overlay, x, y, host.viewData.anchors, host.settingsScroll, host.debugAllowed,
             host.viewData.skinConfirmMode ?? 'buy', host.skinsTab, host.skinsPage, hitSigninTab,

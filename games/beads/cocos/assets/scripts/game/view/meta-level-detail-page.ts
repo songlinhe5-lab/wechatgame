@@ -17,7 +17,6 @@
  */
 
 import { BEAD_GAP } from '../config/tuning/board-grid';
-import { benchPowerupOf } from '../config/tuning/gameplay-powerups';
 import { LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXT_ALPHA, LEVEL_DETAIL_TEXTURES } from '../config/tuning/level-detail';
 
 import { DIALOG_BUTTON_ROW } from '../config/tuning/dialog';
@@ -26,7 +25,6 @@ import { type RenderModelBuilder } from '../../framework/index';
 import { withAlpha, type BeadsPalette } from './palette';
 import { UI_FONT } from './ui-theme';
 import { drawBeadFace } from './menu-signage';
-import { drawPowerupIcon } from './skins-content/powerup-cards';
 import { STAR_LABELS, isPressed, label, menuBitmapReady } from './meta-widgets';
 import { drawButton } from './ui-widgets';
 // `[WXG-T-1220]` 包 2：外壳四件直调退场，整版走 `drawDialogTemplate` 唯一入口。
@@ -56,8 +54,8 @@ let _detailPalette: BeadsPalette | null = null;
  */
 const DETAIL_EXTRA_BUF: DialogExtraButtonSpec[] = [
     { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.label, x: 0, y: 0, w: 0, h: 0, visible: false },
-    // `[主界面边侧重排 v2]` 正常关详情页右下「看演示」辅助钮（卡关/连续失败时高亮为 confirm 暖金档）。
-    { label: '看演示', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.plateSub, x: 0, y: 0, w: 0, h: 0, visible: false },
+    // `[2026-12-30 用户再拍板]` 关卡详情页右下独立入口钮「配道具」，跳转装扮馆独立道具页（「看演示」入口已储备撤下）。
+    { label: '配道具', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.plateSub, x: 0, y: 0, w: 0, h: 0, visible: false },
 ];
 
 /** 内容腿：全部落位 = `levelDetailBand()` 静止坐标过 `frame*`（静息帧恒等，零漂移）。 */
@@ -190,10 +188,6 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
         });
     }
 
-    // `[2026-12-30 用户拍板 A2]` 明确覆盖 `WXG-T-1344` 对道具条的限制：仅当壳层传入
-    // `activePowerupSlots` 且非演示关时，在主钮上方插入极简 3 槽 + 替补快捷换装条（保旧单测与金样零漂移）。
-    const loadoutEnabled = data.activePowerupSlots !== undefined && data.detailDemo !== true;
-
     // `[2026-12-26]` 合并信息行：难度 + 色 + 豆 + 时间合并成同一行，
     // 字段缺省时优雅退化，不画空分隔符。
     const minutes = Math.max(1, Math.round(level.time / 60));
@@ -205,78 +199,14 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
     const mergedInfo = data.detailTierLabel
         ? `难度：${data.detailTierLabel} · ${baseInfo}`
         : baseInfo;
-    builder.text(frameX(geo, band.cx), frameY(geo, loadoutEnabled ? band.showcaseY + 43 : band.infoCy), mergedInfo, {
+    builder.text(frameX(geo, band.cx), frameY(geo, band.infoCy), mergedInfo, {
         fill: palette.plateTitleInk,
-        font: frameFont(geo, loadoutEnabled ? UI_FONT.detailHint : UI_FONT.cell),
+        font: frameFont(geo, UI_FONT.cell),
         align: 'center',
         baseline: 'middle',
     });
 
-    if (loadoutEnabled) {
-        const active = data.activePowerupSlots!;
-        const bench = benchPowerupOf(active);
-        const inv = data.powerupInventory;
-        const barW = 346;
-        const slotW = 76;
-        const slotH = 56;
-        const slotGap = 8;
-        const barX = band.cx - barW / 2;
-        const barY = 292;
-        for (let i = 0; i < 3; i += 1) {
-            const type = active[i]!;
-            const sx = frameX(geo, barX + i * (slotW + slotGap));
-            const sy = frameY(geo, barY);
-            const sw = frameLen(geo, slotW);
-            const sh = frameLen(geo, slotH);
-            const pressedSlot = data.pressed?.id === 'detail-powerup-slot' && data.pressed.slot === i;
-            builder.rect(sx, sy, sw, sh, {
-                stroke: pressedSlot ? WOOD_CONTROL_INK.goldAccent : WOOD_CONTROL_INK.contentBorder,
-                lineWidth: frameLen(geo, pressedSlot ? 3 : 2),
-                radius: frameLen(geo, 12),
-            });
-            drawPowerupIcon(builder, type, sx + sw / 2, sy + sh / 2, frameLen(geo, 44), geo);
-            if (inv !== undefined) {
-                const count = inv[type] ?? 0;
-                const bSize = frameLen(geo, 20);
-                const bx = sx + sw - bSize - frameLen(geo, 2);
-                const by = sy + sh - bSize - frameLen(geo, 2);
-                builder.rect(bx, by, bSize, bSize, {
-                    fill: count > 0 ? WOOD_CONTROL_INK.goldAccent : palette.danger,
-                    radius: bSize / 2,
-                });
-                builder.text(bx + bSize / 2, by + bSize / 2, `${count}`, {
-                    fill: count > 0 ? WOOD_CONTROL_INK.walnutInset : WOOD_CONTROL_INK.confirmText,
-                    font: frameFont(geo, UI_FONT.badge),
-                    align: 'center',
-                    baseline: 'middle',
-                });
-            }
-        }
-        // 中间互换指示符
-        builder.text(frameX(geo, barX + 244 + 13), frameY(geo, barY + slotH / 2), '⇄', {
-            fill: palette.plateTitleInk,
-            font: frameFont(geo, UI_FONT.plateSub),
-            align: 'center',
-            baseline: 'middle',
-        });
-        // 右侧替补道具槽（微暗淡虚边感，提示点左侧槽位换上）
-        const bx = frameX(geo, barX + barW - slotW);
-        const by = frameY(geo, barY);
-        const bw = frameLen(geo, slotW);
-        const bh = frameLen(geo, slotH);
-        builder.rect(bx, by, bw, bh, {
-            stroke: withAlpha(WOOD_CONTROL_INK.contentBorder, 0.72),
-            lineWidth: frameLen(geo, 2),
-            radius: frameLen(geo, 12),
-        });
-        drawPowerupIcon(builder, bench, bx + bw / 2, by + bh * 0.62, frameLen(geo, 36), geo);
-        builder.text(bx + bw / 2, by + frameLen(geo, 10), '替补', {
-            fill: palette.plateTitleInk,
-            font: frameFont(geo, UI_FONT.badge),
-            align: 'center',
-            baseline: 'middle',
-        });
-    } else if (data.detailTip) {
+    if (data.detailTip) {
         // `[2026-12-26]` 最底教学提示行（`band.tipCy = 331`）：前置「提示：」明确是提示内容。
         const tipText = data.detailTip.startsWith('提示：') ? data.detailTip : `提示：${data.detailTip}`;
         builder.text(frameX(geo, band.cx), frameY(geo, band.tipCy), tipText, {
@@ -287,13 +217,12 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
         });
     }
 
-    // 「开始」：稿 326×154 整枚烘字，底缘贴内容框底（band.startX/startY 单源）；
-    // 开启详情快捷换装条时下移至 y=160/h=128 与 `levelDetailLayout(band, true)` 同源。
+    // 「开始」：稿 326×154 整枚烘字，底缘贴内容框底（band.startX/startY 单源）。
     const st = GEO.start;
     const startX = frameX(geo, band.startX);
-    const startY = frameY(geo, loadoutEnabled ? band.startY - 12 : band.startY);
+    const startY = frameY(geo, band.startY);
     const startW = frameLen(geo, st.w);
-    const startH = frameLen(geo, loadoutEnabled ? 128 : st.h);
+    const startH = frameLen(geo, st.h);
     const startPressed = isPressed(data, 'start-detail');
     // `[WXG-T-1343]` 正常关走烘焙「开始游戏」位图；缺图回退同几何 `drawButton('accent')`。
     // `[WXG-T-1344]` 演示关（`detailDemo`）由模版 `extraButtons` 统一绘通用对话框 confirm 钮 ⇒ 此处不绘。
@@ -337,20 +266,16 @@ export function drawLevelDetailPage(
         extra.w = w;
         extra.h = h;
     }
-    const demoExtra = DETAIL_EXTRA_BUF[1]!;
-    demoExtra.visible = data.detailDemo !== true;
-    if (demoExtra.visible) {
-        const loadoutEnabled = data.activePowerupSlots !== undefined;
-        const sY = loadoutEnabled ? band.startY - 12 : band.startY;
-        const sH = loadoutEnabled ? 128 : st.h;
-        const hi = data.detailDemoHighlight === true;
-        demoExtra.variant = hi ? 'confirm' : 'cancel';
-        demoExtra.highlighted = hi;
-        demoExtra.pressed = isPressed(data, 'demo-detail');
-        demoExtra.w = 96;
-        demoExtra.h = 56;
-        demoExtra.x = band.startX + st.w + 6;
-        demoExtra.y = sY + (sH - demoExtra.h) / 2;
+    const powerupExtra = DETAIL_EXTRA_BUF[1]!;
+    powerupExtra.visible = data.powerupUpgradeEnabled === true && data.detailDemo !== true;
+    if (powerupExtra.visible) {
+        powerupExtra.variant = 'cancel';
+        powerupExtra.highlighted = false;
+        powerupExtra.pressed = isPressed(data, 'detail-open-powerups');
+        powerupExtra.w = 96;
+        powerupExtra.h = 56;
+        powerupExtra.x = band.startX + st.w + 6;
+        powerupExtra.y = band.startY + (st.h - powerupExtra.h) / 2;
     }
     drawDialogTemplate(builder, palette, computeDialogLayout('tall', 0, true), {
         titleKey: 'levelDetail',

@@ -205,7 +205,7 @@ describe('装扮馆·道具页 与 关卡详情弹窗 双入口换装', () => {
     expect(shell.meta!.activePowerupSlots).toEqual(['windowRestore', 'hourglass', 'trayRestore']);
     expect(shell.play.activePowerupSlots).toEqual(['windowRestore', 'hourglass', 'trayRestore']);
 
-    // 关装扮馆 → 进选关 → 开详情 → 一键点槽 0 换回替补 randomRestore
+    // 关装扮馆 → 进选关 → 开详情 → 点「配道具」直达装扮馆道具页完成替换 → 关闭自动返回详情页
     const closeBtn = skinsBtns.find((b) => b.id === 'close-skins')!;
     shell.tapMeta(closeBtn.box.x + closeBtn.box.w / 2, closeBtn.box.y + closeBtn.box.h / 2);
     const levelsBtn = metaLayout('none', WALL_ROWS).buttons.find((b) => b.id === 'open-levels')!;
@@ -214,10 +214,21 @@ describe('装扮馆·道具页 与 关卡详情弹窗 双入口换装', () => {
     shell.tapMeta(cell0.box.x + cell0.box.w / 2, cell0.box.y + cell0.box.h / 2);
     expect(shell.overlay).toBe('level-detail');
 
-    const detailBtns = metaLayout('level-detail', WALL_ROWS, undefined, true, 'buy', 'bead-style', 0, undefined, false, undefined, 0, 16, 7, false, true).buttons;
-    const detailSlot0 = detailBtns.find((b) => b.id === 'detail-powerup-slot' && b.slot === 0)!;
-    shell.tapMeta(detailSlot0.box.x + detailSlot0.box.w / 2, detailSlot0.box.y + detailSlot0.box.h / 2);
+    const detailBtns = metaLayout('level-detail', WALL_ROWS, undefined, true, 'buy', 'bead-style', 0, undefined, false, undefined, 0, 16, 7, true, true).buttons;
+    const openPuBtn = detailBtns.find((b) => b.id === 'detail-open-powerups')!;
+    shell.tapMeta(openPuBtn.box.x + openPuBtn.box.w / 2, openPuBtn.box.y + openPuBtn.box.h / 2);
+    expect(shell.overlay).toBe('skins');
+
+    // 点第 2 行 randomRestore（替补）→ 点槽 0 完成替换
+    const rrEquip = skinsBtns.find((b) => b.id === 'skin-powerup-equip' && b.slot === 1)!;
+    const slot0 = skinsBtns.find((b) => b.id === 'skin-powerup-slot' && b.slot === 0)!;
+    shell.tapMeta(rrEquip.box.x + rrEquip.box.w / 2, rrEquip.box.y + rrEquip.box.h / 2);
+    shell.tapMeta(slot0.box.x + slot0.box.w / 2, slot0.box.y + slot0.box.h / 2);
     expect(shell.meta!.activePowerupSlots).toEqual(['randomRestore', 'hourglass', 'trayRestore']);
     expect(shell.play.activePowerupSlots).toEqual(['randomRestore', 'hourglass', 'trayRestore']);
+
+    // 关闭装扮馆应自动返回原关卡详情页
+    shell.tapMeta(closeBtn.box.x + closeBtn.box.w / 2, closeBtn.box.y + closeBtn.box.h / 2);
+    expect(shell.overlay).toBe('level-detail');
   });
 });
