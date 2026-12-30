@@ -208,6 +208,10 @@ export const NEIGHBOR_RIPPLE_DELAY_MS = 30;
 export const NEIGHBOR_RIPPLE_MS = 160;
 /** 邻珠涟漪峰值放大比。 */
 export const NEIGHBOR_RIPPLE_SCALE_PEAK = 1.05;
+/** `[WXG-T-1489]` 单颗落入正确槽时的轻邻珠微震（4 向正交，防连片共振）。 */
+export const NEIGHBOR_RIPPLE_SINGLE_DELAY_MS = 20;
+export const NEIGHBOR_RIPPLE_SINGLE_MS = 110;
+export const NEIGHBOR_RIPPLE_SINGLE_SCALE_PEAK = 1.026;
 
 /* J4-1 飞行透视缩放与定长光尾 */
 /** 飞行弧线高度透视缩放峰值（`1 + 0.12·sin(πp)`，中心坐标逐像素不变）。 */

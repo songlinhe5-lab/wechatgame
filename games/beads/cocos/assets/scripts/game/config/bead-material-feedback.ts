@@ -48,6 +48,8 @@ export interface BeadMaterialImpactProfile {
   readonly flashMul: number;
   /** 冲击环是否走暖金墨（`WOOD_CONTROL_INK.goldAccent`）；`false` = 珠色 `lit` 端点。 */
   readonly ringGoldTint: boolean;
+  /** `[WXG-T-1489]` 吧嗒入槽微沉深度（设计 px，Y-up 负向压入凸钉槽；软质略浅、硬质利落）。 */
+  readonly detentSinkPx?: number;
 }
 
 /** 单款珠面的音画反馈档案：落子/选珠两路调制 + 落子节拍触觉三量。 */
@@ -88,7 +90,7 @@ const FACET4: BeadMaterialFeedbackProfile = Object.freeze({
   placeHaptic: 'light',
   lastBeatHaptic: 'light',
   hapticBeatStride: 2,
-  impact: Object.freeze({ squashX: 1.14, squashY: 0.86, reboundX: 0.96, reboundY: 1.05, flashMul: 1.0, ringGoldTint: false }),
+  impact: Object.freeze({ squashX: 1.07, squashY: 0.93, reboundX: 0.98, reboundY: 1.03, flashMul: 1.0, ringGoldTint: false, detentSinkPx: 2.2 }),
   settleGlint: 'hole-seal',
   ironGlazeAlpha: 0.22,
 });
@@ -99,7 +101,7 @@ const MATTE: BeadMaterialFeedbackProfile = Object.freeze({
   placeHaptic: 'light',
   lastBeatHaptic: 'light',
   hapticBeatStride: 3,
-  impact: Object.freeze({ squashX: 1.08, squashY: 0.92, reboundX: 0.98, reboundY: 1.02, flashMul: 0.72, ringGoldTint: false }),
+  impact: Object.freeze({ squashX: 1.04, squashY: 0.96, reboundX: 0.99, reboundY: 1.015, flashMul: 0.72, ringGoldTint: false, detentSinkPx: 1.9 }),
   settleGlint: 'hole-seal',
   ironGlazeAlpha: 0.22,
 });
@@ -110,7 +112,7 @@ const JELLY: BeadMaterialFeedbackProfile = Object.freeze({
   placeHaptic: 'light',
   lastBeatHaptic: 'light',
   hapticBeatStride: 1,
-  impact: Object.freeze({ squashX: 1.18, squashY: 0.82, reboundX: 0.94, reboundY: 1.07, flashMul: 1.05, ringGoldTint: false }),
+  impact: Object.freeze({ squashX: 1.16, squashY: 0.84, reboundX: 0.95, reboundY: 1.06, flashMul: 1.05, ringGoldTint: false, detentSinkPx: 1.4 }),
   settleGlint: 'hole-seal',
   ironGlazeAlpha: 0.10,
 });
@@ -121,7 +123,7 @@ const PEARL: BeadMaterialFeedbackProfile = Object.freeze({
   placeHaptic: 'light',
   lastBeatHaptic: 'medium',
   hapticBeatStride: 2,
-  impact: Object.freeze({ squashX: 1.12, squashY: 0.88, reboundX: 0.97, reboundY: 1.04, flashMul: 1.0, ringGoldTint: true }),
+  impact: Object.freeze({ squashX: 1.06, squashY: 0.94, reboundX: 0.98, reboundY: 1.025, flashMul: 1.0, ringGoldTint: true, detentSinkPx: 2.1 }),
   settleGlint: 'surface-sheen',
   ironGlazeAlpha: 0.10,
 });
@@ -135,7 +137,7 @@ const WOOD_LACQUER: BeadMaterialFeedbackProfile = Object.freeze({
   placeHaptic: 'light',
   lastBeatHaptic: 'light',
   hapticBeatStride: 2,
-  impact: Object.freeze({ squashX: 1.10, squashY: 0.90, reboundX: 0.97, reboundY: 1.03, flashMul: 0.85, ringGoldTint: false }),
+  impact: Object.freeze({ squashX: 1.05, squashY: 0.95, reboundX: 0.985, reboundY: 1.02, flashMul: 0.85, ringGoldTint: false, detentSinkPx: 2.2 }),
   settleGlint: 'surface-sheen',
   ironGlazeAlpha: 0.10,
 });
@@ -146,7 +148,7 @@ const CERAMIC_GLAZE: BeadMaterialFeedbackProfile = Object.freeze({
   placeHaptic: 'light',
   lastBeatHaptic: 'light',
   hapticBeatStride: 2,
-  impact: Object.freeze({ squashX: 1.11, squashY: 0.89, reboundX: 0.97, reboundY: 1.03, flashMul: 0.82, ringGoldTint: false }),
+  impact: Object.freeze({ squashX: 1.06, squashY: 0.94, reboundX: 0.98, reboundY: 1.025, flashMul: 0.82, ringGoldTint: false, detentSinkPx: 2.1 }),
   settleGlint: 'surface-sheen',
   ironGlazeAlpha: 0.10,
 });
@@ -157,7 +159,7 @@ const CELADON_CRACKLE: BeadMaterialFeedbackProfile = Object.freeze({
   placeHaptic: 'light',
   lastBeatHaptic: 'medium',
   hapticBeatStride: 2,
-  impact: Object.freeze({ squashX: 1.15, squashY: 0.85, reboundX: 0.95, reboundY: 1.05, flashMul: 1.02, ringGoldTint: false }),
+  impact: Object.freeze({ squashX: 1.07, squashY: 0.93, reboundX: 0.98, reboundY: 1.03, flashMul: 1.02, ringGoldTint: false, detentSinkPx: 2.3 }),
   settleGlint: 'surface-sheen',
   ironGlazeAlpha: 0.10,
 });
@@ -168,7 +170,7 @@ const AMBER_BEESWAX: BeadMaterialFeedbackProfile = Object.freeze({
   placeHaptic: 'light',
   lastBeatHaptic: 'medium',
   hapticBeatStride: 2,
-  impact: Object.freeze({ squashX: 1.13, squashY: 0.87, reboundX: 0.96, reboundY: 1.04, flashMul: 1.05, ringGoldTint: true }),
+  impact: Object.freeze({ squashX: 1.12, squashY: 0.88, reboundX: 0.96, reboundY: 1.04, flashMul: 1.05, ringGoldTint: true, detentSinkPx: 1.6 }),
   settleGlint: 'surface-sheen',
   ironGlazeAlpha: 0.10,
 });

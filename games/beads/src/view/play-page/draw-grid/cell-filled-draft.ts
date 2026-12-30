@@ -26,6 +26,7 @@ import {
     groupLandOffsetMs,
     groupLandPerBeadMs,
     impactSquashEnvelope,
+    impactDetentDy,
     ironCellFuseProgress,
     liftEase,
     liftStaggerPhase,
@@ -86,6 +87,7 @@ const evalSlot: FilledCellEval = {
     glHidden: false,
     flightHidden: false,
     impactFlashA: 0,
+    detentDy: 0,
     beadColor: 0,
 };
 
@@ -305,10 +307,8 @@ export function evalFilledCell(
         draft.scaleX = deniedS;
         draft.scaleY = deniedS;
     }
-    // `[WXG-T-1285 · spec §3.5]` J1-2 邻珠 1 圈轻弹：大批末珠触底 ⇒ 车比雪夫距 1 圈
-    // **已就位同色珠**单峰轻弹（错位珠 / 空格 / 落座格 / 波浪格不参与；零位移零额外图元）。
-    // `[WXG-T-1286 · P2-1]` 补 `deniedP <= 0` 且仅 `rs !== 1` 才写：30ms 延迟窗内
-    // `rs === 1` 会把同格 G7 轻压的 `deniedS` 覆写回 1（短暂抹平轻压）⇒ 涟漪让位。
+    // `[WXG-T-1285 · spec §3.5]` J1-2 邻珠涟漪：`[WXG-T-1489]` 收紧为 4 向正交（与 GPU 接缝微光同源），
+    // 并透传 `rippleTier`（单颗 = 1 轻震 1.026×，大批尾豆 = 2）；零位移零额外图元。
     if (
         snap.rippleElapsedMs >= 0 &&
         !snap.reduceMotion &&
@@ -316,9 +316,9 @@ export function evalFilledCell(
         !isWave &&
         deniedP <= 0 &&
         cell.beadColorIdx === cell.colorIdx &&
-        Math.max(Math.abs(i - snap.rippleCenterRow), Math.abs(j - snap.rippleCenterCol)) === 1
+        Math.abs(i - snap.rippleCenterRow) + Math.abs(j - snap.rippleCenterCol) === 1
     ) {
-        const rs = neighborRippleScale(snap.rippleElapsedMs, false);
+        const rs = neighborRippleScale(snap.rippleElapsedMs, false, snap.rippleTier === 1 ? 1 : 2);
         if (rs !== 1) {
             draft.scaleX = rs;
             draft.scaleY = rs;
@@ -367,6 +367,9 @@ export function evalFilledCell(
     evalSlot.glHidden = glHidden;
     evalSlot.flightHidden = flightHidden;
     evalSlot.impactFlashA = impactFlashA;
+    evalSlot.detentDy = popProgress > 0 && !snap.reduceMotion && cell.beadColorIdx === cell.colorIdx
+        ? impactDetentDy(popProgress, snap.beadStyle, false) * liftScale
+        : 0;
     evalSlot.beadColor = cell.beadColorIdx || cell.colorIdx;
     return evalSlot;
 }

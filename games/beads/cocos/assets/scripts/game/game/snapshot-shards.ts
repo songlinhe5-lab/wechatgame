@@ -173,7 +173,7 @@ export const FX_SHARD_FIELDS = [
     // 整盘零位移轻缩脉冲与邻珠 1 圈涟漪（`FeedbackFx` 计时写出 ⇒ 特效片）。
     'impactCount', 'impactRows', 'impactCols', 'impactColors', 'impactProgress', 'impactTiers',
     'batchPulseProgress', 'batchPulseTier',
-    'rippleCenterRow', 'rippleCenterCol', 'rippleElapsedMs',
+    'rippleCenterRow', 'rippleCenterCol', 'rippleElapsedMs', 'rippleTier',
     // `[WXG-T-1286 · beads-phase2-combo-audio-sync spec §3.4]` 短瞬工艺飘字池（4 槽）与
     // 高档续连微脉冲单槽（`FeedbackFx` 计时写出 ⇒ 特效片）。
     'comboToastCount', 'comboToastStreaks', 'comboToastTiers', 'comboToastRows',

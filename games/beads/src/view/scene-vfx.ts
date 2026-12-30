@@ -4,7 +4,7 @@
  * 规格正本：`art/assets-spec.md` §1.6.3（`vfx_powerup_sweep`）与 §1.6.4（`vfx_complete_wave`）；
  * 毫秒真源：`design/ux/ux-spec.md` §5「道具生效」400ms /「过关庆祝」800ms + 20ms/列。
  *
- * 本模块只放**纯函数**（进度 → 几何/幅值），不 import `cc`/DOM/`wx`、不持任何状态（L3/L5）；
+ * 纯函数（进度→几何/幅值），零状态/零 cc/DOM/wx。
  * 命令发射留在 `view-model.ts`，逐帧计时槽留在 `game/beads-game.ts`。
  *
  * G2′（§1.6.2a 解环器归位）的相 B **不在此重列落座公式** —— 规格写「逐字复用 §1.6.1」
@@ -59,11 +59,8 @@ export type { IronFinaleState, ConfettiBeadState } from './scene-vfx/finale-and-
 
 // #region impact-and-powerups
 export {
-    impactSquashEnvelope,
-    impactRingEnvelope,
-    batchPulseScale,
-    neighborRippleScale,
-    flightArcScale,
+    impactSquashEnvelope, impactDetentDy, impactRingEnvelope,
+    batchPulseScale, neighborRippleScale, flightArcScale,
     ironPowerupEnvelopeInto,
     sieveRattleOffsetX,
     sieveHopLiftPx,

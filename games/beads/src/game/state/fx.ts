@@ -154,6 +154,7 @@ export interface FxSnapshotFields {
   rippleCenterRow: number;
   rippleCenterCol: number;
   rippleElapsedMs: number;
+  rippleTier: number;
   /** `[WXG-T-1286]` 工艺飘字池（`COMBO_TOAST_POOL_MAX` = 4；`streak/tier` 供文案，零分数）。 */
   comboToastCount: number;
   comboToastStreaks: number[];
@@ -315,6 +316,7 @@ export function createFxShard(): FxSnapshotFields {
     rippleCenterRow: -1,
     rippleCenterCol: -1,
     rippleElapsedMs: -1,
+    rippleTier: 0,
     // 工艺飘字池（定长 4 槽）+ 续连微脉冲单槽（初始全空）。
     comboToastCount: 0,
     comboToastStreaks: new Array<number>(COMBO_TOAST_POOL_MAX).fill(0),

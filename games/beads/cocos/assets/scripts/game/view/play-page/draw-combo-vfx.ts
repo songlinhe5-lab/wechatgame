@@ -158,10 +158,15 @@ export function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, in
     const dy = toY - fromY;
     const arc = Math.max(FLIGHT_ARC_MIN_PX, Math.min(FLIGHT_ARC_MAX_PX, Math.hypot(dx, dy) * FLIGHT_ARC_DIST_RATIO));
     const size = fromSize + (toSize - fromSize) * eased;
-    // 弧高与透视缩放统一跟主轴 eased 同步收口：避免末段主轴已贴合目标格心、弧高仍偏离造成“错位才消失”。
+    // `[WXG-T-1489]` 落子飞豆末段吸扣：前 65% 轻抛微弧，后 35% 加速下压扣入格心，末 18% 微收贴合槽径；取回路径保持原曲线。
+    const isPlaceFlight = kind !== FLIGHT_KIND_BOARD_TO_TRAY && !snap.reduceMotion;
+    const arcPhase = isPlaceFlight
+      ? (progress < 0.65 ? (progress / 0.65) * 0.5 : 0.5 + 0.5 * Math.pow((progress - 0.65) / 0.35, 1.85))
+      : eased;
+    const snapFit = isPlaceFlight && progress > 0.82 ? 1 - 0.025 * ((progress - 0.82) / 0.18) : 1;
     const arcS = flightArcScale(eased, snap.reduceMotion);
     flightDraft.targetColorIdx = colorIdx;
-    flightDraft.size = size * arcS;
+    flightDraft.size = size * arcS * snapFit;
     flightDraft.inks = inks;
     flightDraft.styleId = snap.beadStyle;
     flightDraft.drawInset = sizeSmall ? BEAD_DRAW_INSET_SMALL : BEAD_DRAW_INSET;
@@ -172,7 +177,7 @@ export function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, in
     flightDraft.liftX = 0;
     flightDraft.scale = 1;
     // 大批量并发飞豆时移除多重 Graphics 圆光尾：消除轨迹残影圆点并降低单帧矢量重绘开销。
-    drawFilledBead(builder, x, y + arcSign * Math.sin(Math.PI * eased) * arc, colorIdx, flightDraft);
+    drawFilledBead(builder, x, y + arcSign * Math.sin(Math.PI * arcPhase) * arc, colorIdx, flightDraft);
   }
   if (toTray) builder.endContainer();
 }

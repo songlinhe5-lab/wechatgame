@@ -88,7 +88,8 @@ CCProgram fs %{
     // 午后三点斜阳方向权重（Cocos Sprite UV 左上 (0,0)）：左上弧段受光奶油白金锐利高光，右下弧段低饱和暗影承色
     float sunDot = dot(normalize(centered + vec2(0.0001)), vec2(-0.7071, -0.7071));
     float sunWeight = clamp(sunDot * 0.5 + 0.5, 0.0, 1.0);
-    float sunShade = mix(0.66, 1.12, sunWeight);
+    float sunShade = mix(0.64, 1.24, sunWeight);
+    float earlySnap = (1.0 - smoothstep(0.0, 0.36, progress)) * 0.28 * sunWeight;
 
     // 极坐标采样：避免大环放大时出现粗块锯齿；R=fBM 暖雾，G=Worley 冰裂，B=棉纸肌理
     vec2 polarUv = vec2(angle * 3.0 + progress * 0.16, radius * 1.15 - progress * 0.32);
@@ -131,7 +132,7 @@ CCProgram fs %{
       finalAlbedo = mix(finalAlbedo, lutCol * sunShade, clamp(lutParams.w, 0.0, 1.0));
     }
 
-    float em = mix(0.05, clamp(styleParams.y, 0.0, 0.95), clamp(sunFil + crackleBoost * 0.8, 0.0, 1.0));
+    float em = mix(0.05, clamp(styleParams.y, 0.0, 0.95), clamp(sunFil + crackleBoost * 0.8 + earlySnap, 0.0, 1.0));
     em = mix(em, 1.0, clamp(styleParams.w, 0.0, 1.0));
 
     // 保留 mainTexture 引用避免部分驱动裁剪采样器槽

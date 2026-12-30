@@ -358,38 +358,38 @@ export interface ImpactMaterialProfile {
 }
 
 const IMPACT_MAT_FACET: ImpactMaterialProfile = Object.freeze({
-  family: 'facet', ringScale: 1.55, ringDurMs: 155, ringPeakAlpha: 0.96,
+  family: 'facet', ringScale: 1.55, ringDurMs: 155, ringPeakAlpha: 1.0,
   useFrostRing: false, causticAlpha: 0, causticScale: 1, causticDurMs: 0,
   accentStar: true, pinpointSparkle: false,
-  chipCountBase: 3, chipSizeMin: 11, chipSizeMax: 15, chipSpeedMul: 1.18, chipDurMs: 175, chipGravity: 26,
+  chipCountBase: 3, chipSizeMin: 9, chipSizeMax: 15, chipSpeedMul: 1.18, chipDurMs: 175, chipGravity: 26,
   mutedSpecular: false,
 });
 const IMPACT_MAT_JELLY: ImpactMaterialProfile = Object.freeze({
-  family: 'jelly', ringScale: 1.55, ringDurMs: 175, ringPeakAlpha: 0.86,
+  family: 'jelly', ringScale: 1.55, ringDurMs: 175, ringPeakAlpha: 0.94,
   useFrostRing: false, causticAlpha: 0.78, causticScale: 1.58, causticDurMs: 165,
   accentStar: false, pinpointSparkle: false,
-  chipCountBase: 2, chipSizeMin: 11, chipSizeMax: 15, chipSpeedMul: 0.88, chipDurMs: 195, chipGravity: -38,
+  chipCountBase: 2, chipSizeMin: 9, chipSizeMax: 15, chipSpeedMul: 0.88, chipDurMs: 195, chipGravity: -38,
   mutedSpecular: false,
 });
 const IMPACT_MAT_GLAZE: ImpactMaterialProfile = Object.freeze({
-  family: 'glaze', ringScale: 1.55, ringDurMs: 168, ringPeakAlpha: 0.90,
+  family: 'glaze', ringScale: 1.55, ringDurMs: 168, ringPeakAlpha: 0.95,
   useFrostRing: false, causticAlpha: 0, causticScale: 1, causticDurMs: 0,
   accentStar: false, pinpointSparkle: true,
-  chipCountBase: 2, chipSizeMin: 11, chipSizeMax: 15, chipSpeedMul: 0.98, chipDurMs: 180, chipGravity: 10,
+  chipCountBase: 2, chipSizeMin: 9, chipSizeMax: 15, chipSpeedMul: 0.98, chipDurMs: 180, chipGravity: 10,
   mutedSpecular: false,
 });
 const IMPACT_MAT_CELADON: ImpactMaterialProfile = Object.freeze({
-  family: 'glaze', ringScale: 1.55, ringDurMs: 170, ringPeakAlpha: 0.92,
+  family: 'glaze', ringScale: 1.55, ringDurMs: 170, ringPeakAlpha: 0.96,
   useFrostRing: true, causticAlpha: 0, causticScale: 1, causticDurMs: 0,
   accentStar: false, pinpointSparkle: true,
-  chipCountBase: 2, chipSizeMin: 11, chipSizeMax: 15, chipSpeedMul: 0.98, chipDurMs: 180, chipGravity: 10,
+  chipCountBase: 2, chipSizeMin: 9, chipSizeMax: 15, chipSpeedMul: 0.98, chipDurMs: 180, chipGravity: 10,
   mutedSpecular: false,
 });
 const IMPACT_MAT_MATTE: ImpactMaterialProfile = Object.freeze({
-  family: 'matte', ringScale: 1.52, ringDurMs: 155, ringPeakAlpha: 0.86,
+  family: 'matte', ringScale: 1.52, ringDurMs: 155, ringPeakAlpha: 0.93,
   useFrostRing: false, causticAlpha: 0, causticScale: 1, causticDurMs: 0,
   accentStar: false, pinpointSparkle: false,
-  chipCountBase: 2, chipSizeMin: 10, chipSizeMax: 13, chipSpeedMul: 0.84, chipDurMs: 165, chipGravity: 42,
+  chipCountBase: 2, chipSizeMin: 8, chipSizeMax: 13, chipSpeedMul: 0.84, chipDurMs: 165, chipGravity: 42,
   mutedSpecular: true,
 });
 

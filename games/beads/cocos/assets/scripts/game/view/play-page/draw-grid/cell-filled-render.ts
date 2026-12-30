@@ -41,7 +41,7 @@ export function renderFilledCell(
         tileOpts, hideBoard, hideBeads, dimMix, activeColor, beadDrawInset,
         boardScale, ironState, settleGlint, focusInk, blockCueOn, blockRingA, cue, solverHintA,
     } = ctx;
-    const { popProgress, cwFlash, named, deniedP, fuseP, sx, sy, groupLift, dropLift, glHidden, flightHidden, impactFlashA, beadColor } = ev;
+    const { popProgress, cwFlash, named, deniedP, fuseP, sx, sy, groupLift, dropLift, glHidden, flightHidden, impactFlashA, detentDy, beadColor } = ev;
     const opts = ev.opts;
     // B0 连续目标色底图：与 empty 分支同图元同色档 ⇒ 整片谜面一张图（v1.5-r8）。
     // ⛔ 锁格心、不吃 lift / scale / pop 包络（§1.6.1 P0 陷阱 #2）。
@@ -102,7 +102,8 @@ export function renderFilledCell(
         ? DENIED_PRESS_SHAKE_PX * Math.sin(deniedP * Math.PI * 4) * (1 - deniedP)
         : 0;
     if (!glHidden && !flightHidden && !hideBeads) {
-        drawFilledBead(builder, sx + deniedShakeX, sy, beadColor, opts);
+        const by = sy + detentDy;
+        drawFilledBead(builder, sx + deniedShakeX, by, beadColor, opts);
         // `[WXG-T-1489]` Layer 1 · 入钉聚光（GPU 激活时撤掉白方块与大实心白圆，收紧到 0–55ms 形态贴合反光）；
         // Canvas2D 兜底（gpuVfxActive=false）保持既有逐字节口径。
         if (popProgress > 0 && !snap.reduceMotion) {
@@ -111,22 +112,29 @@ export function renderFilledCell(
                     const u = popProgress / 0.46;
                     const gc = snap.gridCell;
                     if (!opts.hideHole && settleGlint === 'hole-seal') {
-                        const gr = gc * (0.24 - 0.14 * u);
-                        builder.circle(sx, sy, gr, {
-                            stroke: withAlpha(BEAD_HIGHLIGHT_HEX, 0.85 * (1 - u)),
-                            lineWidth: 1.6,
+                        const gr = gc * (0.26 - 0.14 * u);
+                        builder.circle(sx, by, gr, {
+                            stroke: withAlpha(BEAD_HIGHLIGHT_HEX, 0.90 * (1 - u)),
+                            lineWidth: 1.9,
                         });
                     } else {
                         const shift = (u - 0.35) * gc * 0.24;
                         glintSheenPts[0] = sx - gc * 0.32 + shift;
-                        glintSheenPts[1] = sy + gc * 0.08 + shift;
+                        glintSheenPts[1] = by + gc * 0.08 + shift;
                         glintSheenPts[2] = sx - gc * 0.08 + shift;
-                        glintSheenPts[3] = sy + gc * 0.32 + shift;
+                        glintSheenPts[3] = by + gc * 0.32 + shift;
                         glintSheenPts[4] = sx - gc * 0.03 + shift;
-                        glintSheenPts[5] = sy + gc * 0.29 + shift;
+                        glintSheenPts[5] = by + gc * 0.29 + shift;
                         glintSheenPts[6] = sx - gc * 0.27 + shift;
-                        glintSheenPts[7] = sy + gc * 0.05 + shift;
+                        glintSheenPts[7] = by + gc * 0.05 + shift;
                         builder.polygon(glintSheenPts, { fill: withAlpha(BEAD_HIGHLIGHT_HEX, 0.72 * (1 - u)) }, 8);
+                    }
+                    if (cell.beadColorIdx === cell.colorIdx) {
+                        builder.rect(sx - gc * 0.46, sy - gc * 0.46, gc * 0.92, gc * 0.92, {
+                            stroke: withAlpha(BEAD_HIGHLIGHT_HEX, 0.34 * (1 - u)),
+                            lineWidth: 1.2,
+                            radius: gc * 0.22,
+                        });
                     }
                 }
             } else {

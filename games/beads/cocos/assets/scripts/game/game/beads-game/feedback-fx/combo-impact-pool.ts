@@ -8,7 +8,7 @@
  * 热路径零分配：所有定长池构造期一次预分配，逐帧只写值。
  */
 import { COMBO_PULSE_MS, COMBO_TOAST_LV1_MS, COMBO_TOAST_LV2_MS, COMBO_TOAST_LV3_MS, COMBO_TOAST_POOL_MAX, TIMER_BONUS_FLASH_MS, TIMER_BONUS_LABEL_MS, TIMER_BONUS_MERGE_MS } from '../../../config/tuning/motion-feedback';
-import { BATCH_PULSE_BIG_MS, BATCH_PULSE_MED_MS, COLOR_COMPLETE_RING_MS, COMBO_TOAST_LV4_MS, IMPACT_POOL_MAX, IMPACT_RING_MS, IMPACT_TIER_BIG_MIN, IMPACT_TIER_MED_MIN, NEIGHBOR_RIPPLE_DELAY_MS, NEIGHBOR_RIPPLE_MS, TIME_FLY_MS, TIME_FLY_POOL_MAX, TIMER_BOUNCE_MS } from '../../../config/tuning/motion-flight';
+import { BATCH_PULSE_BIG_MS, BATCH_PULSE_MED_MS, COLOR_COMPLETE_RING_MS, COMBO_TOAST_LV4_MS, IMPACT_POOL_MAX, IMPACT_RING_MS, IMPACT_TIER_BIG_MIN, IMPACT_TIER_MED_MIN, NEIGHBOR_RIPPLE_DELAY_MS, NEIGHBOR_RIPPLE_MS, NEIGHBOR_RIPPLE_SINGLE_DELAY_MS, NEIGHBOR_RIPPLE_SINGLE_MS, TIME_FLY_MS, TIME_FLY_POOL_MAX, TIMER_BOUNCE_MS } from '../../../config/tuning/motion-flight';
 
 
 // ───────────────────────────────── 类型（自宿主原样迁出） ─────────────────────────────────
@@ -83,10 +83,11 @@ export class ComboImpactPool {
   /** `[WXG-T-1285]` 整盘零位移轻缩脉冲：`-1` = 未播放；`tier` 1/2 分档（高档覆盖低档不降档）。 */
   private _batchPulseElapsedMs = -1;
   private _batchPulseTier = 0;
-  /** `[WXG-T-1285]` 邻珠 1 圈涟漪：`-1` = 未播放；中心格 = 末珠触底格。 */
+  /** `[WXG-T-1285]` 邻珠涟漪：`-1` = 未播放；`tier=1` 单颗轻震、`tier=2` 大批尾豆。 */
   private _rippleElapsedMs = -1;
   private _rippleCenterRow = -1;
   private _rippleCenterCol = -1;
+  private _rippleTier = 0;
   /** [WXG-T-1286] 高档续连微脉冲单槽（`-1` = 未播放，200ms 单峰光环）。 */
   private _comboPulseElapsedMs = -1;
   private _comboPulseTier = 0;
@@ -142,6 +143,7 @@ export class ComboImpactPool {
   get rippleElapsedMs(): number { return this._rippleElapsedMs; }
   get rippleCenterRow(): number { return this._rippleCenterRow; }
   get rippleCenterCol(): number { return this._rippleCenterCol; }
+  get rippleTier(): number { return this._rippleTier; }
   get comboToasts(): readonly ComboToastSlot[] { return this._comboToasts; }
   get comboPulseElapsedMs(): number { return this._comboPulseElapsedMs; }
   get comboPulseTier(): number { return this._comboPulseTier; }
@@ -326,7 +328,8 @@ export class ComboImpactPool {
     const tier = lastInBatch ? (n >= IMPACT_TIER_BIG_MIN ? 2 : n >= IMPACT_TIER_MED_MIN ? 1 : 0) : 0;
     this._registerImpact(row, col, colorIdx, tier);
     if (lastInBatch && n >= IMPACT_TIER_MED_MIN) this._armBatchPulse(tier);
-    if (lastInBatch && n >= IMPACT_TIER_BIG_MIN) this._armNeighborRipple(row, col);
+    if (lastInBatch && n === 1) this._armNeighborRipple(row, col, 1);
+    if (lastInBatch && n >= IMPACT_TIER_BIG_MIN) this._armNeighborRipple(row, col, 2);
   }
 
   /** 整盘轻缩脉冲起播：在播高档不被低档/同档覆盖（spec §3.4「高档覆盖低档，不降档」）。 */
@@ -336,11 +339,10 @@ export class ComboImpactPool {
     this._batchPulseTier = tier;
   }
 
-  /** 邻珠 1 圈涟漪起播：中心 = 末珠触底格、`elapsedMs = 0`（渲染侧 30ms 延迟窗后单峰轻弹）。 */
-  private _armNeighborRipple(row: number, col: number): void {
-    this._rippleElapsedMs = 0;
-    this._rippleCenterRow = row;
-    this._rippleCenterCol = col;
+  /** 邻珠涟漪起播（防连片共振/防抢槽）：在播同档或高档不被低/同档覆写重置；`tier=2` 可晋升 `tier=1`。 */
+  private _armNeighborRipple(row: number, col: number, tier: 1 | 2): void {
+    if (this._rippleElapsedMs >= 0 && tier <= this._rippleTier) return;
+    this._rippleElapsedMs = 0; this._rippleCenterRow = row; this._rippleCenterCol = col; this._rippleTier = tier;
   }
 
   // ───────────────────────────── 推进 ─────────────────────────────
@@ -379,11 +381,8 @@ export class ComboImpactPool {
   _stepRipple(stepMs: number): void {
     if (this._rippleElapsedMs < 0 || stepMs <= 0) return;
     this._rippleElapsedMs += stepMs;
-    if (this._rippleElapsedMs >= NEIGHBOR_RIPPLE_DELAY_MS + NEIGHBOR_RIPPLE_MS) {
-      this._rippleElapsedMs = -1;
-      this._rippleCenterRow = -1;
-      this._rippleCenterCol = -1;
-    }
+    const limit = this._rippleTier === 1 ? NEIGHBOR_RIPPLE_SINGLE_DELAY_MS + NEIGHBOR_RIPPLE_SINGLE_MS : NEIGHBOR_RIPPLE_DELAY_MS + NEIGHBOR_RIPPLE_MS;
+    if (this._rippleElapsedMs >= limit) { this._rippleElapsedMs = -1; this._rippleCenterRow = -1; this._rippleCenterCol = -1; this._rippleTier = 0; }
   }
 
   /** [WXG-T-1286 · spec §3.4] 工艺飘字池推进：各槽独立计时，按 tier 派生时长到点自清。 */
@@ -475,6 +474,7 @@ export class ComboImpactPool {
     this._rippleElapsedMs = -1;
     this._rippleCenterRow = -1;
     this._rippleCenterCol = -1;
+    this._rippleTier = 0;
     // [WXG-T-1286 · spec §3.4] 换关 / 重试 ⇒ 工艺飘字池与续连微脉冲全部清零（旧格坐标失效）。
     for (let i = 0; i < this._comboToasts.length; i++) this._comboToasts[i]!.active = false;
     this._comboPulseElapsedMs = -1;

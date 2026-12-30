@@ -24,6 +24,9 @@ import {
     NEIGHBOR_RIPPLE_DELAY_MS,
     NEIGHBOR_RIPPLE_MS,
     NEIGHBOR_RIPPLE_SCALE_PEAK,
+    NEIGHBOR_RIPPLE_SINGLE_DELAY_MS,
+    NEIGHBOR_RIPPLE_SINGLE_MS,
+    NEIGHBOR_RIPPLE_SINGLE_SCALE_PEAK,
 } from '../../config/tuning/motion-flight.js';
 import {
     POWERUP_BRUSH_STRANDS,
@@ -163,19 +166,41 @@ export function batchPulseScale(
 }
 
 /**
- * J1-2 邻珠 1 圈涟漪（仅 scale、零位移）：`elapsedMs <= NEIGHBOR_RIPPLE_DELAY_MS`
- * 或 `>= NEIGHBOR_RIPPLE_DELAY_MS + NEIGHBOR_RIPPLE_MS` 或 `reduceMotion` 恒 `1`；
- * 窗内单峰 `1 + NEIGHBOR_RIPPLE_SCALE_PEAK 增量 × sin(πp)`（0 往复）。
+ * `[WXG-T-1489]` 吧嗒入槽微沉卡扣位移（Y-up：负值 = 压入凸钉槽底）：
+ * `[0, 0.24]` 快沉 → `(0.24, 0.40]` 1 帧机械咬合停顿 → `(0.40, 0.78]` 脆弹过冲 `+0.22×sink` → 收平 0。
+ * 非法/越界/`reduceMotion` 恒 0。
+ */
+export function impactDetentDy(
+  popProgress: number,
+  materialId: string | undefined,
+  reduceMotion: boolean,
+): number {
+  const p = popProgress;
+  if (reduceMotion || !Number.isFinite(p) || p <= 0 || p >= 1) return 0;
+  const sink = resolveBeadMaterialImpact(materialId).detentSinkPx ?? 2.0;
+  if (p <= 0.24) return -sink * easeOut(p / 0.24);
+  if (p <= 0.40) return -sink;
+  if (p <= 0.78) return -sink + sink * 1.22 * easeOut((p - 0.40) / 0.38);
+  return sink * 0.22 * (1 - (p - 0.78) / 0.22);
+}
+
+/**
+ * J1-2 邻珠 1 圈涟漪（仅 scale、零位移）：`tier === 1` 为单颗轻邻珠微震（20ms 延迟 / 110ms / 1.026×），
+ * 默认 `tier = 2` 为大批尾豆涟漪（30ms / 160ms / 1.05×）；窗外或 `reduceMotion` 恒 `1`（0 往复）。
  */
 export function neighborRippleScale(
   elapsedMs: number,
   reduceMotion: boolean,
+  tier = 2,
 ): number {
-  if (reduceMotion || !Number.isFinite(elapsedMs) || elapsedMs <= NEIGHBOR_RIPPLE_DELAY_MS) return 1;
-  const end = NEIGHBOR_RIPPLE_DELAY_MS + NEIGHBOR_RIPPLE_MS;
+  const delay = tier === 1 ? NEIGHBOR_RIPPLE_SINGLE_DELAY_MS : NEIGHBOR_RIPPLE_DELAY_MS;
+  const dur = tier === 1 ? NEIGHBOR_RIPPLE_SINGLE_MS : NEIGHBOR_RIPPLE_MS;
+  const peak = tier === 1 ? NEIGHBOR_RIPPLE_SINGLE_SCALE_PEAK : NEIGHBOR_RIPPLE_SCALE_PEAK;
+  if (reduceMotion || !Number.isFinite(elapsedMs) || elapsedMs <= delay) return 1;
+  const end = delay + dur;
   if (elapsedMs >= end) return 1;
-  const p = (elapsedMs - NEIGHBOR_RIPPLE_DELAY_MS) / NEIGHBOR_RIPPLE_MS;
-  return 1 + (NEIGHBOR_RIPPLE_SCALE_PEAK - 1) * Math.sin(Math.PI * p);
+  const p = (elapsedMs - delay) / dur;
+  return 1 + (peak - 1) * Math.sin(Math.PI * p);
 }
 
 /**

@@ -25,6 +25,15 @@ import { FeedbackFx } from '../src/game/beads-game/feedback-fx.js';
 import { BEAD_HIGHLIGHT_HEX, DEFAULT_PALETTE, DEMO_BEAD_INKS, withAlpha } from '../src/view/palette.js';
 import { drawGrid } from '../src/view/play-page/draw-grid.js';
 import { resolveGameplayVfxDesignCoords } from '../src/view/vfx-event-coords.js';
+import { impactDetentDy, neighborRippleScale } from '../src/view/scene-vfx.js';
+import {
+  FLIGHT_TRAY_TO_BOARD_MS,
+  IMPACT_TIER_BIG_MIN,
+  NEIGHBOR_RIPPLE_SINGLE_DELAY_MS,
+  NEIGHBOR_RIPPLE_SINGLE_MS,
+  NEIGHBOR_RIPPLE_SINGLE_SCALE_PEAK,
+} from '../src/config/tuning/motion-flight.js';
+import { setBeadTintRuntime } from '../src/view/bead-render.js';
 import { createBeadsHarness, simpleTestLevel } from './helpers.js';
 
 const REPO_ROOT = resolve(__dirname, '../../..');
@@ -350,5 +359,100 @@ describe('WXG-T-1489 · Shader 斜阳受光、Runner 红线与经典合图预算
     const bytes = bundleSizeExclMeta(CLASSIC_DIR);
     expect(bytes).toBeLessThanOrEqual(48 * 1024);
     expect(bytes).toBeLessThanOrEqual(VFX_THEME_BUNDLE_BUDGET_BYTES.classic);
+  });
+});
+
+describe('WXG-T-1489 · 吧嗒入槽微沉卡扣与防共振邻珠轻震', () => {
+  it('impactDetentDy：硬质沉得更深、0.24..0.40 咬合停顿、软质更浅、边界与 D1 恒 0', () => {
+    for (const p of [0, 1, -0.1, 1.2, Number.NaN]) {
+      expect(impactDetentDy(p, 'facet-4', false)).toBe(0);
+    }
+    expect(impactDetentDy(0.30, 'facet-4', true)).toBe(0);
+    const facetHoldA = impactDetentDy(0.28, 'facet-4', false);
+    const facetHoldB = impactDetentDy(0.38, 'facet-4', false);
+    expect(facetHoldA).toBeCloseTo(-2.2, 6);
+    expect(facetHoldB).toBeCloseTo(facetHoldA, 6);
+    expect(Math.abs(impactDetentDy(0.30, 'celadon-crackle', false))).toBeGreaterThan(
+      Math.abs(impactDetentDy(0.30, 'jelly', false)),
+    );
+    expect(impactDetentDy(0.78, 'facet-4', false)).toBeGreaterThan(0);
+  });
+
+  it('防共振邻珠轻震：单颗 tier=1、快速连点不抢槽、中批 4 颗零涟漪、大批 tier=2 可晋升', () => {
+    const baseSnap = createBeadsHarness({ noAssemble: true, levels: [simpleTestLevel()], saveKey: 't1489-r1' }).game.snapshot;
+    // 单颗（n=1）触发 tier=1 轻震；第 2 颗延迟 70ms 起飞（落座时第 1 波仍在 20..130ms 活跃窗）⇒ 不得抢槽
+    const fx = new FeedbackFx({ playing: true });
+    fx.pushTrayToBoard(0, 2, 2, 1, 0, 1);
+    for (let i = 0; i < 7; i++) fx.stepPresentation(0.01, false);
+    fx.pushTrayToBoard(1, 0, 0, 1, 0, 1);
+    for (let i = 0; i < 12; i++) fx.stepPresentation(0.01, false); // t=190ms，第 1 波 elapsed≈35ms
+    const s1 = { ...baseSnap };
+    fx.writeSnapshot(s1);
+    expect(s1.rippleElapsedMs).toBeGreaterThanOrEqual(0);
+    expect(s1.rippleTier).toBe(1);
+    expect(s1.rippleCenterRow).toBe(2);
+    const prevElapsed = s1.rippleElapsedMs;
+
+    for (let i = 0; i < 5; i++) fx.stepPresentation(0.01, false); // t=240ms，第 2 颗已触底但第 1 波仍活跃
+    const s2 = { ...s1 };
+    fx.writeSnapshot(s2);
+    expect(s2.rippleCenterRow).toBe(2);
+    expect(s2.rippleElapsedMs).toBeGreaterThan(prevElapsed);
+
+    // 中批（4 颗）全程零涟漪（防连片果冻抖动）
+    const fxMid = new FeedbackFx({ playing: true });
+    for (let i = 0; i < 4; i++) fxMid.pushBoardToBoard(i, 0, i, 3, 1, i, 4);
+    for (let i = 0; i < Math.ceil((FLIGHT_TRAY_TO_BOARD_MS + 120) / 16); i++) fxMid.stepPresentation(0.016, false);
+    const sMid = { ...baseSnap };
+    fxMid.writeSnapshot(sMid);
+    expect(sMid.rippleElapsedMs).toBe(-1);
+    expect(sMid.rippleTier).toBe(0);
+
+    // 大批（>= IMPACT_TIER_BIG_MIN）尾豆可武装 tier=2（9 颗 bezier 错峰 ~190ms + 飞行 160ms ≈ 350ms）
+    const fxBig = new FeedbackFx({ playing: true });
+    for (let i = 0; i < IMPACT_TIER_BIG_MIN; i++) fxBig.pushBoardToBoard(i, 0, i, 3, 1, i, IMPACT_TIER_BIG_MIN);
+    for (let i = 0; i < Math.ceil(390 / 16); i++) fxBig.stepPresentation(0.016, false);
+    const sBig = { ...baseSnap };
+    fxBig.writeSnapshot(sBig);
+    expect(sBig.rippleElapsedMs).toBeGreaterThanOrEqual(0);
+    expect(sBig.rippleTier).toBe(2);
+
+    // 轻震曲线参数验证
+    expect(neighborRippleScale(NEIGHBOR_RIPPLE_SINGLE_DELAY_MS, false, 1)).toBe(1);
+    expect(neighborRippleScale(NEIGHBOR_RIPPLE_SINGLE_DELAY_MS + NEIGHBOR_RIPPLE_SINGLE_MS / 2, false, 1)).toBeCloseTo(
+      NEIGHBOR_RIPPLE_SINGLE_SCALE_PEAK,
+      6,
+    );
+    expect(neighborRippleScale(NEIGHBOR_RIPPLE_SINGLE_DELAY_MS + NEIGHBOR_RIPPLE_SINGLE_MS, false, 1)).toBe(1);
+  });
+
+  it('4 向正交邻珠与正确槽：对角线不震，错位落座零微沉', () => {
+    setBeadTintRuntime({
+      getMaskId: (kind) => (kind === 'bead' ? 'mock-bead-mask' : undefined),
+      allowTint: () => true,
+    });
+    try {
+      const h = createBeadsHarness({ noAssemble: true, levels: [simpleTestLevel()], saveKey: 't1489-4way' });
+      const cells = h.game.snapshot.cells.map((c) => ({ ...c, state: 'filled' as const, colorIdx: 1, beadColorIdx: 1, void: false }));
+      const snap = {
+        ...h.game.snapshot,
+        cells,
+        rippleCenterRow: 2,
+        rippleCenterCol: 2,
+        rippleElapsedMs: NEIGHBOR_RIPPLE_SINGLE_DELAY_MS + NEIGHBOR_RIPPLE_SINGLE_MS / 2,
+        rippleTier: 1,
+      };
+      const b = new RenderModelBuilder(DESIGN_W, DESIGN_H);
+      b.begin();
+      drawGrid(b, snap, DEFAULT_PALETTE, DEMO_BEAD_INKS, undefined, true);
+      const blits = b.end().commands.filter((c) => c.kind === 'blit' && c.textureId === 'mock-bead-mask') as Array<{
+        x: number; y: number; w: number; h: number;
+      }>;
+      const widened = blits.filter((bl) => bl.w > snap.gridCell + 0.01);
+      // 中心 (2,2) 4 向正交邻珠最多 4 颗（不含对角线）
+      expect(widened.length).toBe(4);
+    } finally {
+      setBeadTintRuntime(undefined);
+    }
   });
 });

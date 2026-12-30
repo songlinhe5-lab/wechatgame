@@ -615,10 +615,10 @@ export class FeedbackFx {
     s.batchPulseProgress = pulseActive ? Math.min(1, pulseElapsedMs / pulseTotal) : 0;
     s.batchPulseTier = pulseActive ? this._comboImpact.batchPulseTier : 0;
     // 邻珠 1 圈涟漪（非激活期恒 -1/-1/-1）。
-    const rippleElapsedMs = this._comboImpact.rippleElapsedMs;
-    s.rippleCenterRow = rippleElapsedMs >= 0 ? this._comboImpact.rippleCenterRow : -1;
-    s.rippleCenterCol = rippleElapsedMs >= 0 ? this._comboImpact.rippleCenterCol : -1;
-    s.rippleElapsedMs = rippleElapsedMs;
+    const re = this._comboImpact.rippleElapsedMs;
+    s.rippleCenterRow = re >= 0 ? this._comboImpact.rippleCenterRow : -1;
+    s.rippleCenterCol = re >= 0 ? this._comboImpact.rippleCenterCol : -1;
+    s.rippleElapsedMs = re; s.rippleTier = re >= 0 ? this._comboImpact.rippleTier : 0;
     // [WXG-T-1286] 工艺飘字池：活跃槽紧凑前置写入（播完自清 ⇒ 静态默认帧零漂移）。
     let toastActive = 0;
     const toasts = this._comboImpact.comboToasts;
