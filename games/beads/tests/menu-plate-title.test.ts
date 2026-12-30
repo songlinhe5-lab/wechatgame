@@ -188,13 +188,18 @@ describe('[WXG-T-1208] 菜单侧外壳入口零残留（静态源扫）', () => 
         }
     });
 
-    it('弹窗级按钮零残留：drawWoodActionButton( 直调只剩展厅翻页钮一处（内容区在册）', () => {
+    it('弹窗级按钮零残留：drawWoodActionButton( 直调仅剩详情面板内容区「配置道具」一处', () => {
         let hits = 0;
         for (const f of MIGRATED) {
             const n = SRC(f).split('drawWoodActionButton(').length - 1;
-            if (n > 0) expect(f, `${f} 弹窗级钮必须走 drawDialogActionButton`).toBe('gallery-view.ts');
+            if (n > 0) {
+                expect(
+                    f === 'gallery-view.ts' || f === 'meta-level-detail-page.ts',
+                    `${f} 弹窗级钮必须走 drawDialogActionButton`,
+                ).toBe(true);
+            }
             hits += n;
         }
-        expect(hits, '翻页钮 = 唯一在册内容区直调').toBe(1);
+        expect(hits, '详情面板配置道具钮 = 唯一在册内容区直调').toBe(1);
     });
 });

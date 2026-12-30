@@ -9,7 +9,7 @@
  */
 
 import { DESIGN_H, DESIGN_W, dialogShiftY, liveDesignHeight } from '../config/tuning/layout';
-import { LEVEL_DETAIL_CONTENT_BAND, LEVEL_DETAIL_GEO } from '../config/tuning/level-detail';
+import { computeDetailBand, type DetailBand } from '../config/tuning/level-detail';
 import { LEVEL_SELECT_GEO } from '../config/tuning/level-select';
 import { WALL_COLS, WALL_ROWS, type MenuAnchors } from '../config/tuning/menu-wall';
 
@@ -122,39 +122,12 @@ export function levelDetailPlate(): Box {
  * `content`）：数值推导全部在 `LEVEL_DETAIL_CONTENT_BAND`（tuning）；逐机 `dialogShiftY`
  * 随 `content` 自带 ⇒ 消费侧不再叠 shift。
  */
-export interface DetailBand {
-    readonly cx: number; readonly top: number; readonly bottom: number;
-    readonly subtitleCy: number;
-    readonly showcaseX: number; readonly showcaseY: number; readonly showcaseW: number; readonly showcaseH: number;
-    readonly trayY: number; readonly captionCy: number; readonly starsTop: number;
-    readonly infoCy: number; readonly tipCy: number;
-    readonly startX: number; readonly startY: number;
-}
+export type { DetailBand };
 let _detailBand: DetailBand | null = null;
 export function levelDetailBand(): DetailBand {
     syncDesignHeightCache();
     if (_detailBand === null) {
-        const c = computeDialogLayout('tall', 0, true).content;
-        const b = LEVEL_DETAIL_CONTENT_BAND;
-        const cx = c.x + c.w / 2;
-        const top = c.y + c.h;
-        const subtitleCy = top - b.subtitleTop;
-        const showcaseY = subtitleCy - b.subtitleHalf - b.showcaseGapTop - b.showcaseH;
-        _detailBand = Object.freeze({
-            cx, top, bottom: c.y,
-            subtitleCy,
-            showcaseX: cx - LEVEL_DETAIL_GEO.showcase.w / 2,
-            showcaseY,
-            showcaseW: LEVEL_DETAIL_GEO.showcase.w,
-            showcaseH: b.showcaseH,
-            trayY: showcaseY + b.thumbRise,
-            captionCy: showcaseY + b.captionRise,
-            starsTop: showcaseY + b.starsRise,
-            infoCy: showcaseY + b.infoRise,
-            tipCy: showcaseY + b.tipRise,
-            startX: cx - LEVEL_DETAIL_GEO.start.w / 2,
-            startY: c.y + b.startShiftY,
-        });
+        _detailBand = computeDetailBand(computeDialogLayout('tall', 0, true).content);
     }
     return _detailBand;
 }

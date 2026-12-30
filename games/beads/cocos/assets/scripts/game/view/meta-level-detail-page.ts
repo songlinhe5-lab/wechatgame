@@ -17,10 +17,10 @@
  */
 
 import { BEAD_GAP } from '../config/tuning/board-grid';
-import { LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXT_ALPHA, LEVEL_DETAIL_TEXTURES } from '../config/tuning/level-detail';
+import { LEVEL_DETAIL_CONTENT_BAND, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXTURES } from '../config/tuning/level-detail';
 
 import { DIALOG_BUTTON_ROW } from '../config/tuning/dialog';
-import { WOOD_CONTROL_INK } from '../config/wood-palette';
+import { WOOD_CONTROL_INK, WOOD_TOAST_INK } from '../config/wood-palette';
 import { type RenderModelBuilder } from '../../framework/index';
 import { withAlpha, type BeadsPalette } from './palette';
 import { UI_FONT } from './ui-theme';
@@ -33,11 +33,26 @@ import { computeDialogLayout, drawDialogTemplate, type DialogBox, type DialogExt
 import { levelDetailBand } from './meta-layout';
 import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame';
 import type { MetaViewData } from './meta-types';
+import { TEXT_SHADOW_DARK, drawWoodActionButton, drawWoodContentFrame, estimateLabelWidth } from './wood-controls';
 
 const GEO = LEVEL_DETAIL_GEO;
 
 /** 星级行合宽（3 枚 + 两缝）与中轴；文字回退档据此居中。 */
 const STARS_W = GEO.stars.count * GEO.stars.size + (GEO.stars.count - 1) * GEO.stars.gap;
+const TIER_BADGE_W = 88;
+const TIER_BADGE_H = 38;
+const TIER_BADGE_GAP = 12;
+const DIVIDER_COLOR = withAlpha(WOOD_CONTROL_INK.walnutDivider, 0.7);
+const ORDER_GOLD_FILL = withAlpha(WOOD_CONTROL_INK.goldAccent, 0.24);
+const TEXT_SHADOW_OPT = Object.freeze({ color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 });
+
+/** 难度胶囊语义色（零裸 hex，全读 `WOOD_CONTROL_INK` / `WOOD_TOAST_INK`）。 */
+function tierBadgeColors(tierLabel: string): readonly [string, string, boolean] {
+    if (tierLabel === '简单') return [WOOD_TOAST_INK.badgeSuccessBg, WOOD_TOAST_INK.badgeDarkGlyph, false];
+    if (tierLabel === '超难') return [WOOD_CONTROL_INK.dangerText, WOOD_TOAST_INK.badgeDarkGlyph, false];
+    if (tierLabel === '难') return [WOOD_CONTROL_INK.amberTabTop, WOOD_CONTROL_INK.confirmText, true];
+    return [WOOD_CONTROL_INK.goldAccent, WOOD_TOAST_INK.badgeDarkGlyph, false];
+}
 
 /**
  * 热路径零分配：`drawDialogTemplate` 内容回调为模块级函数 ⇒ 页面入参经模块级槽位
@@ -46,16 +61,11 @@ const STARS_W = GEO.stars.count * GEO.stars.size + (GEO.stars.count - 1) * GEO.s
 let _detailData: MetaViewData | null = null;
 let _detailPalette: BeadsPalette | null = null;
 /**
- * `[WXG-T-1344]` 演示态「看演示」特化写槽（`[WXG-T-1222 后续]` `extraButtons` 先例）：
- * 复用通用对话框 confirm 木面钮，⛔ 不再在内容腿用 `drawButton('accent')` 自绘。
- * 几何 / 字号同通用底部单钮档（`DIALOG_BUTTON_ROW.one.w`×`btnH`、`UI_FONT.label`），居中于
- * 「开始」热区中心（正常关仍用烘焙「开始游戏」300×142 位图 / 缺图回退）。
+ * `[WXG-T-1344]` 演示态「看演示」特化写槽（已撤入口，仅储备）：
  * 仅 `detailDemo === true` 时可见。
  */
 const DETAIL_EXTRA_BUF: DialogExtraButtonSpec[] = [
     { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.label, x: 0, y: 0, w: 0, h: 0, visible: false },
-    // `[2026-12-30 用户再拍板]` 关卡详情页右下独立入口钮「配道具」，跳转装扮馆独立道具页（「看演示」入口已储备撤下）。
-    { label: '配道具', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.plateSub, x: 0, y: 0, w: 0, h: 0, visible: false },
 ];
 
 /** 内容腿：全部落位 = `levelDetailBand()` 静止坐标过 `frame*`（静息帧恒等，零漂移）。 */
@@ -162,58 +172,127 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
         );
     }
 
-    // `[2026-12-26]` 匠人订单胶囊移到三颗星正下方（`orderCy = showcaseY + 76 = 396`，高 34 ⇒ 379..413，
-    // 彻底离开玻璃橱窗圆台底边；未满 3★ / 关闭详情恒 undefined ⇒ 零图元）。
+    // `[2026-12-30]` 深胡桃木信息面板（位于三颗星下方，干净压住橱窗底部裙边，不遮三颗星）。
+    const p = band.panel;
+    drawWoodContentFrame(builder, frameX(geo, p.x), frameY(geo, p.y), frameLen(geo, p.w), frameLen(geo, p.h));
+
+    const padX = LEVEL_DETAIL_CONTENT_BAND.panelPadX;
+    const innerLeft = p.x + padX;
+    const innerRight = p.x + p.w - padX;
+    const showPowerupBtn = data.powerupUpgradeEnabled === true && data.detailDemo !== true;
+
+    const minutes = Math.max(1, Math.round(level.time / 60));
+    const hasCounts = data.detailColorCount !== undefined && data.detailBeadCount !== undefined;
+    const primaryStat = hasCounts
+        ? `${data.detailColorCount}色 · ${data.detailBeadCount}豆`
+        : `约${minutes}分钟`;
+    const tierLabel = data.detailTierLabel;
+
+    // 主视觉行（重点放大：难度语义胶囊 + bold 28px 关键规模指标）。
+    const statW = estimateLabelWidth(primaryStat, UI_FONT.detailDifficulty);
+    const groupW = tierLabel ? TIER_BADGE_W + TIER_BADGE_GAP + statW : statW;
+    const rowLeft = showPowerupBtn ? innerLeft : band.cx - groupW / 2;
+    let statX = rowLeft;
+    if (tierLabel) {
+        const [badgeFill, badgeInk, useShadow] = tierBadgeColors(tierLabel);
+        builder.rect(
+            frameX(geo, rowLeft),
+            frameY(geo, band.infoCy - TIER_BADGE_H / 2),
+            frameLen(geo, TIER_BADGE_W),
+            frameLen(geo, TIER_BADGE_H),
+            { fill: badgeFill, radius: frameLen(geo, TIER_BADGE_H / 2) },
+        );
+        builder.text(frameX(geo, rowLeft + TIER_BADGE_W / 2), frameY(geo, band.infoCy), tierLabel, {
+            fill: badgeInk,
+            font: frameFont(geo, UI_FONT.detailDifficulty),
+            align: 'center',
+            baseline: 'middle',
+            ...(useShadow ? { shadow: TEXT_SHADOW_OPT } : {}),
+        });
+        statX = rowLeft + TIER_BADGE_W + TIER_BADGE_GAP;
+    }
+    builder.text(frameX(geo, statX), frameY(geo, band.infoCy), primaryStat, {
+        fill: WOOD_CONTROL_INK.contentText,
+        font: frameFont(geo, UI_FONT.detailDifficulty),
+        align: 'left',
+        baseline: 'middle',
+        shadow: TEXT_SHADOW_OPT,
+    });
+
+    // 次要元信息行（预计用时，24px 暖奶油副字）。
+    if (hasCounts) {
+        builder.text(
+            frameX(geo, showPowerupBtn ? innerLeft + 2 : band.cx),
+            frameY(geo, band.metaCy),
+            `预计用时 · 约${minutes}分钟`,
+            {
+                fill: WOOD_CONTROL_INK.warmCreamSub,
+                font: frameFont(geo, UI_FONT.detailHint),
+                align: showPowerupBtn ? 'left' : 'center',
+                baseline: 'middle',
+                shadow: TEXT_SHADOW_OPT,
+            },
+        );
+    }
+
+    // 面板右上操作钮「配置道具」（与装扮馆同源木面 confirm 钮，位于面板内部）。
+    if (showPowerupBtn) {
+        const pb = band.powerupBtn;
+        drawWoodActionButton(
+            builder,
+            frameX(geo, pb.x),
+            frameY(geo, pb.y),
+            frameLen(geo, pb.w),
+            frameLen(geo, pb.h),
+            '配置道具',
+            frameFont(geo, UI_FONT.levelCellName),
+            'confirm',
+            false,
+            isPressed(data, 'detail-open-powerups'),
+            data.reduceMotion,
+        );
+    }
+
+    // 面板内部水平细分隔线。
+    builder.line(
+        frameX(geo, innerLeft),
+        frameY(geo, band.dividerY),
+        frameX(geo, innerRight),
+        frameY(geo, band.dividerY),
+        DIVIDER_COLOR,
+        frameLen(geo, 1.5),
+    );
+
+    // 底栏次级区：3★ 匠人订单优先，否则显示教学提示（暖奶油副字，对深胡桃木 WCAG ≥ 5.9:1）。
     const order = data.detailArtisanOrder;
     if (order !== undefined) {
         const orderW = 396;
         const orderH = 34;
-        const orderCy = band.showcaseY + 76;
         const completed = order.completed === true;
         const ox = frameX(geo, band.cx - orderW / 2);
-        const oy = frameY(geo, orderCy - orderH / 2);
+        const oy = frameY(geo, band.tipCy - orderH / 2);
         const ow = frameLen(geo, orderW);
         const oh = frameLen(geo, orderH);
         builder.rect(ox, oy, ow, oh, {
-            fill: completed ? withAlpha(WOOD_CONTROL_INK.goldAccent, 0.22) : withAlpha(palette.woodEdge, 0.16),
-            stroke: completed ? WOOD_CONTROL_INK.goldAccent : withAlpha(palette.woodEdge, 0.55),
+            fill: completed ? ORDER_GOLD_FILL : WOOD_CONTROL_INK.walnutInset,
+            stroke: completed ? WOOD_CONTROL_INK.goldAccent : WOOD_CONTROL_INK.walnutInsetBorder,
             lineWidth: frameLen(geo, 1.5),
             radius: frameLen(geo, 17),
         });
         builder.text(ox + ow / 2, oy + oh / 2, completed ? `✦ 匠人徽记 · ${order.title}` : `匠人订单 · ${order.title}（${order.desc}）`, {
-            fill: palette.plateTitleInk,
+            fill: WOOD_CONTROL_INK.contentText,
             font: frameFont(geo, UI_FONT.cell),
             align: 'center',
             baseline: 'middle',
         });
-    }
-
-    // `[2026-12-26]` 合并信息行：难度 + 色 + 豆 + 时间合并成同一行，
-    // 字段缺省时优雅退化，不画空分隔符。
-    const minutes = Math.max(1, Math.round(level.time / 60));
-    const timeText = `约${minutes}分钟`;
-    const baseInfo =
-        data.detailColorCount !== undefined && data.detailBeadCount !== undefined
-            ? `${data.detailColorCount}色·${data.detailBeadCount}豆·${timeText}`
-            : timeText;
-    const mergedInfo = data.detailTierLabel
-        ? `难度：${data.detailTierLabel} · ${baseInfo}`
-        : baseInfo;
-    builder.text(frameX(geo, band.cx), frameY(geo, band.infoCy), mergedInfo, {
-        fill: palette.plateTitleInk,
-        font: frameFont(geo, UI_FONT.cell),
-        align: 'center',
-        baseline: 'middle',
-    });
-
-    if (data.detailTip) {
-        // `[2026-12-26]` 最底教学提示行（`band.tipCy = 331`）：前置「提示：」明确是提示内容。
+    } else if (data.detailTip) {
         const tipText = data.detailTip.startsWith('提示：') ? data.detailTip : `提示：${data.detailTip}`;
         builder.text(frameX(geo, band.cx), frameY(geo, band.tipCy), tipText, {
-            fill: withAlpha(palette.plateTitleInk, LEVEL_DETAIL_TEXT_ALPHA.tip),
+            fill: WOOD_CONTROL_INK.warmCreamSub,
             font: frameFont(geo, UI_FONT.detailHint),
             align: 'center',
             baseline: 'middle',
+            shadow: TEXT_SHADOW_OPT,
         });
     }
 
@@ -265,17 +344,6 @@ export function drawLevelDetailPage(
         extra.y = band.startY + (st.h - h) / 2;
         extra.w = w;
         extra.h = h;
-    }
-    const powerupExtra = DETAIL_EXTRA_BUF[1]!;
-    powerupExtra.visible = data.powerupUpgradeEnabled === true && data.detailDemo !== true;
-    if (powerupExtra.visible) {
-        powerupExtra.variant = 'cancel';
-        powerupExtra.highlighted = false;
-        powerupExtra.pressed = isPressed(data, 'detail-open-powerups');
-        powerupExtra.w = 96;
-        powerupExtra.h = 56;
-        powerupExtra.x = band.startX + st.w + 6;
-        powerupExtra.y = band.startY + (st.h - powerupExtra.h) / 2;
     }
     drawDialogTemplate(builder, palette, computeDialogLayout('tall', 0, true), {
         titleKey: 'levelDetail',

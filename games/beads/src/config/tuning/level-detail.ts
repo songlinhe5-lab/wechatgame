@@ -46,7 +46,7 @@ export const LEVEL_DETAIL_GEO = {
      * h=360 ⇒ 顶 ≈ 164（亮椭圆 y≈76..124 整颗露出，下方留 ≈40 资产px ≈ 21 设计px 间隙）；
      * ⛔ 上限 h ≤ 380（再大顶进椭圆；spec §12 旧档「h ≤ 313」系 580/190 旧参口径，已随 T-1220 失效）。
      */
-  thumbFit: { w: 360, h: 360 },
+  thumbFit: { w: 296, h: 296 },
   /**
    * `[WXG-T-1179]` 橱窗说明行「N 色 · M 豆」中线（spec §3.3）：22px 字面 820..842，
    * 距珠面底缘 805 净空 15、距星行顶 858 净空 16。
@@ -98,15 +98,96 @@ export const LEVEL_DETAIL_TITLE_SHADOW = { dx: 6, dyDown: 5, blur: 2, alpha: 0.5
 export const LEVEL_DETAIL_CONTENT_BAND = Object.freeze({
     subtitleTop: 22,       // 副标题中心 y_up=971（两页同源位置方案 A，胶囊占 950..992 落在 content 内）
     subtitleHalf: 16,      // 32px 行半高（Figma 718:356 h=32）
-    showcaseGapTop: 17,    // 橱窗顶缘 y_up=938（距胶囊底缘 950 正净空 +12px，消除旧 -7px 压框 P0）
-    showcaseH: 618,        // 橱窗高 618（320..938，底缘距开始钮顶 314）
-    thumbRise: 223,        // 珠面底缘（托盘接触线）= 橱窗底缘 + 223（y_up=543）
-    tipRise: 11,           // 第四行「提示：…」中线 = 橱窗底缘 + 11（y_up=331，距合并信息行底 17、距开始钮顶 7）
-    captionRise: 40,       // 与 infoRise 同高（2026-12-26 合并难度 + 色豆 + 时间成一行）
-    starsRise: 158,        // 第一行星行顶缘（58×60）= 橱窗底缘 + 158（y_up=478，底 418；匠人订单胶囊在其下 y=380..412）
-    infoRise: 40,          // 第三行合并信息「难度 · 色 · 豆 · 时间」中线 = 橱窗底缘 + 40（y_up=360）
-    startShiftY: -27,      // 「开始」主钮（300×142 @y_up=172，顶 314）
+    showcaseGapTop: 13,    // 橱窗顶缘 y_up=942（距胶囊底缘 950 正净空 +8px）
+    showcaseW: 492,        // 橱窗宽 492（x=129..621，左右各比信息面板内缩 8px）
+    showcaseH: 508,        // 橱窗高 508（y=434..942，底部裙边被信息面板 cleanly 压住）
+    thumbRise: 183,        // 珠面底缘（托盘接触线）= 橱窗底缘 + 183（y_up=617；183/508=0.3602 对齐圆台）
+    starsRise: 126,        // 三颗星顶缘（58×60）= 橱窗底缘 + 126（y_up=560，占 500..560，高于面板顶 492）
+    panelW: 508,           // 深胡桃木信息面板宽（对齐装扮馆卡 509）
+    panelH: 172,           // 深胡桃木信息面板高（y=320..492）
+    panelBottomOffset: 121,// 面板底缘 = content.y + 121（y_up=320；距开始顶 314 净空 +6px）
+    panelPadX: 18,         // 面板左右安全内边距（innerLeft=139, innerRight=611, innerW=472）
+    infoOffsetY: 134,      // 主视觉行（难度胶囊 + 色豆）中线 = panel.y + 134（y_up=454）
+    metaOffsetY: 90,       // 次要用时行中线 = panel.y + 90（y_up=410）
+    dividerOffsetY: 66,    // 水平分隔线 y = panel.y + 66（y_up=386）
+    tipOffsetY: 36,        // 底栏提示/订单胶囊中线 = panel.y + 36（y_up=356）
+    captionRise: 20,       // 兼容旧字段：约等于 panel.y + 134 − showcaseY
+    infoRise: 20,          // 兼容旧字段
+    tipRise: -78,          // 兼容旧字段
+    powerupBtnW: 148,      // 面板内「配置道具」钮宽
+    powerupBtnH: 66,       // 面板内「配置道具」钮视觉高
+    powerupBtnYOffset: 84, // 面板内「配置道具」钮底缘 = panel.y + 84（y_up=404..470）
+    startShiftY: -27,      // 「开始」主钮（300×142 @y_up=172，顶 314）独享底部居中
 } as const);
+
+export interface DetailBandBox {
+    readonly x: number;
+    readonly y: number;
+    readonly w: number;
+    readonly h: number;
+}
+
+export interface DetailBand {
+    readonly cx: number;
+    readonly top: number;
+    readonly bottom: number;
+    readonly subtitleCy: number;
+    readonly showcaseX: number;
+    readonly showcaseY: number;
+    readonly showcaseW: number;
+    readonly showcaseH: number;
+    readonly trayY: number;
+    readonly captionCy: number;
+    readonly starsTop: number;
+    readonly panel: DetailBandBox;
+    readonly powerupBtn: DetailBandBox;
+    readonly infoCy: number;
+    readonly metaCy: number;
+    readonly dividerY: number;
+    readonly tipCy: number;
+    readonly startX: number;
+    readonly startY: number;
+}
+
+/**
+ * 关卡详情内容带纯计算（绘制 / 命中 / 测试唯一几何真源，锚定 tall 模版 `content`）。
+ */
+export function computeDetailBand(content: DetailBandBox): DetailBand {
+    const b = LEVEL_DETAIL_CONTENT_BAND;
+    const cx = content.x + content.w / 2;
+    const top = content.y + content.h;
+    const subtitleCy = top - b.subtitleTop;
+    const showcaseY = subtitleCy - b.subtitleHalf - b.showcaseGapTop - b.showcaseH;
+    const panelX = cx - b.panelW / 2;
+    const panelY = content.y + b.panelBottomOffset;
+    const infoCy = panelY + b.infoOffsetY;
+    return Object.freeze({
+        cx,
+        top,
+        bottom: content.y,
+        subtitleCy,
+        showcaseX: cx - b.showcaseW / 2,
+        showcaseY,
+        showcaseW: b.showcaseW,
+        showcaseH: b.showcaseH,
+        trayY: showcaseY + b.thumbRise,
+        captionCy: infoCy,
+        starsTop: showcaseY + b.starsRise,
+        panel: Object.freeze({ x: panelX, y: panelY, w: b.panelW, h: b.panelH }),
+        powerupBtn: Object.freeze({
+            x: panelX + b.panelW - b.panelPadX - b.powerupBtnW,
+            y: panelY + b.powerupBtnYOffset,
+            w: b.powerupBtnW,
+            h: b.powerupBtnH,
+        }),
+        infoCy,
+        metaCy: panelY + b.metaOffsetY,
+        dividerY: panelY + b.dividerOffsetY,
+        tipCy: panelY + b.tipOffsetY,
+        startX: cx - LEVEL_DETAIL_GEO.start.w / 2,
+        startY: content.y + b.startShiftY,
+    });
+}
 
 /**
  * `[WXG-T-1344]` 详情信息带弱化墨透明度（主墨 = `palette.plateTitleInk`）：难度行 1.0（全墨）→

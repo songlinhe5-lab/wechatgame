@@ -34,7 +34,8 @@ import { hitTestMeta, metaLayout, setMenuBitmapResolver } from '../src/view/meta
 import { levelDetailBand, levelDetailPlate } from '../src/view/meta-layout.js';
 import { COPY_TOKENS } from '../src/config/copy-tokens.js';
 import { LEVEL_DETAIL_TIPS } from '../src/config/detail-tips.js';
-import { DEFAULT_PALETTE, withAlpha } from '../src/view/palette.js';
+import { DEFAULT_PALETTE } from '../src/view/palette.js';
+import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
 import { UI_FONT } from '../src/view/ui-theme.js';
 import { DESIGN_H, DESIGN_W, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXT_ALPHA, LEVEL_DETAIL_TEXTURES, LEVEL_DETAIL_TITLE_SHADOW, MENU_TEXTURES, STAMINA_START_COST, WALL_ROWS } from '../src/config/tuning.js';
 
@@ -200,9 +201,11 @@ describe('[WXG-T-602] 关卡详情弹窗 — 版面不变式（`[WXG-T-1220 §3.
         expect(hitTestMeta('level-detail', 20, plate.y + plate.h / 2)?.id, '左边空白').toBe('dismiss-detail');
         expect(hitTestMeta('level-detail', 375, plate.y + plate.h - 20), '牌内空白').toBeNull();
 
-        // 内容带（band 单源）：四行信息（星 / 难度 / 其它 / 教学提示）都在开始钮之上、落在橱窗面板内；标题中线低于牌顶。
-        expect(band.tipCy - 9, '教学提示行与开始钮不抢位').toBeGreaterThan(cta.y + cta.h);
-        expect(band.tipCy - 9, '教学提示行底缘落在橱窗面板内').toBeGreaterThanOrEqual(band.showcaseY);
+        // 内容带（band 单源）：三颗星在面板之上，深胡桃木信息面板在「开始」之上，互不重叠；标题中线低于牌顶。
+        const starBottom = band.starsTop - LEVEL_DETAIL_GEO.stars.h;
+        expect(starBottom, '三颗星底缘严格高于信息面板顶缘').toBeGreaterThanOrEqual(band.panel.y + band.panel.h);
+        expect(band.panel.y, '信息面板底缘高于开始钮顶缘').toBeGreaterThan(cta.y + cta.h);
+        expect(band.tipCy - 12, '底栏提示行在面板内且不压开始钮').toBeGreaterThan(band.panel.y);
         expect(plate.y + 934, '板标题在牌内').toBeLessThan(plate.y + plate.h);
 
         // 稿面几何表自证：三颗星放大突出 58×60 / 净距 12；详情页不放道具（无 items 项）。
@@ -211,10 +214,10 @@ describe('[WXG-T-602] 关卡详情弹窗 — 版面不变式（`[WXG-T-1220 §3.
         expect(LEVEL_DETAIL_GEO.stars.gap).toBe(12);
         expect('items' in LEVEL_DETAIL_GEO, '详情页不放道具信息').toBe(false);
 
-        // 四行自上而下：星行（58×60）→ 匠人订单槽（showcaseY+76）→ 合并信息行（22）→ 提示行（提示：…），逐行不压。
-        expect(band.starsTop - LEVEL_DETAIL_GEO.stars.h - (band.infoCy + 11), '星行底距合并信息行顶').toBeGreaterThanOrEqual(40);
-        expect(band.infoCy - 11 - (band.tipCy + 9), '合并信息行底距提示行顶').toBeGreaterThanOrEqual(5);
-        expect(band.tipCy - 9 - (cta.y + cta.h), '提示行底距开始钮顶').toBeGreaterThanOrEqual(7);
+        // 面板内自上而下：主视觉行（infoCy）→ 次级用时行（metaCy）→ 分隔线（dividerY）→ 底栏提示（tipCy）。
+        expect(band.infoCy - 14, '主视觉行底在次级用时行之上').toBeGreaterThan(band.metaCy + 12);
+        expect(band.metaCy - 12, '次级用时行底在分隔线之上').toBeGreaterThan(band.dividerY);
+        expect(band.dividerY, '分隔线在底栏提示之上').toBeGreaterThan(band.tipCy + 12);
     });
 });
 
@@ -230,19 +233,23 @@ describe('[WXG-T-602] 关卡详情弹窗 — 绘制面', () => {
         expect(texts, '副标题 = 大关名·小关名').toContain(`初见集·${LEVELS[8]!.name}`);
         expect(texts, '板标题').toContain('关卡详情');
         expect(texts, 'CTA 文案复用主菜单令牌').toContain(COPY_TOKENS.btn_start_label);
-        expect(texts.some((t) => /^难度：(简单|中等|难|超难) · \d+色·\d+豆·约\d+分钟$/.test(t)), '合并信息行').toBe(true);
-        expect(texts.filter((t) => t.startsWith('提示：') && LEVEL_DETAIL_TIPS.includes(t.slice(3))).length, '最底教学提示恰一行（前置提示：）').toBe(1);
+        expect(texts.some((t) => /^(简单|中等|难|超难)$/.test(t)), '难度胶囊主视觉标签').toBe(true);
+        expect(texts.some((t) => /^\d+色 · \d+豆$/.test(t)), '主规模指标（N色 · M豆）').toBe(true);
+        expect(texts.some((t) => /^预计用时 · 约\d+分钟$/.test(t)), '次级用时行').toBe(true);
+        expect(texts.filter((t) => t.startsWith('提示：') && LEVEL_DETAIL_TIPS.includes(t.slice(3))).length, '底栏教学提示恰一行（前置提示：）').toBe(1);
         expect(texts, '无星 ⇒ 空心文字档').toContain('☆☆☆');
 
-        // `[2026-12-26]` 合并信息行全墨 22 + 提示行前置「提示：」
-        const diffCmd = cmds.find((c) => c.kind === 'text' && /^难度：/.test(c.text ?? ''));
-        expect(diffCmd!.font, '合并信息字号 = 22').toBe(UI_FONT.cell);
-        expect(diffCmd!.fill, '合并信息 = 全墨').toBe(DEFAULT_PALETTE.plateTitleInk);
+        // `[2026-12-30]` 主视觉行（难度胶囊 + 规模指标 = bold 28px）与底栏提示（warmCreamSub 24px）
+        const tierCmd = cmds.find((c) => c.kind === 'text' && /^(简单|中等|难|超难)$/.test(c.text ?? ''));
+        const statCmd = cmds.find((c) => c.kind === 'text' && /^\d+色 · \d+豆$/.test(c.text ?? ''));
+        expect(tierCmd!.font, '难度胶囊字号 = bold 28px').toBe(UI_FONT.detailDifficulty);
+        expect(statCmd!.font, '规模指标字号 = bold 28px').toBe(UI_FONT.detailDifficulty);
+        expect(statCmd!.fill, '规模指标 = 亮奶油主字').toBe(WOOD_CONTROL_INK.contentText);
         const tipCmd = cmds.find((c) => c.kind === 'text' && (c.text ?? '').startsWith('提示：') && LEVEL_DETAIL_TIPS.includes((c.text ?? '').slice(3)));
         expect(tipCmd!.x, '提示行中心 = band.cx').toBe(levelDetailBand().cx);
-        expect(tipCmd!.y, '提示行中线 = band.tipCy（最底）').toBe(levelDetailBand().tipCy);
+        expect(tipCmd!.y, '提示行中线 = band.tipCy（底栏）').toBe(levelDetailBand().tipCy);
         expect(tipCmd!.font, '提示字体').toBe(UI_FONT.detailHint);
-        expect(tipCmd!.fill, '提示墨').toBe(withAlpha(DEFAULT_PALETTE.plateTitleInk, LEVEL_DETAIL_TEXT_ALPHA.tip));
+        expect(tipCmd!.fill, '提示墨 = 深胡桃木上的暖奶油副字').toBe(WOOD_CONTROL_INK.warmCreamSub);
 
         // 板标题投影（Figma 95:59 DROP_SHADOW +9,+7 blur3）：单条文字命令携带 shadow。
         const titles = cmds.filter((c) => c.kind === 'text' && c.text === '关卡详情');
@@ -268,8 +275,7 @@ describe('[WXG-T-602] 关卡详情弹窗 — 绘制面', () => {
     });
 
     it('`[WXG-T-1428 T-Fix-06]` detailHint 墨色对浅米纸面板 WCAG 对比度 ≥4.5:1', () => {
-        // spec §3.3 正文阈值。tip 墨 = plateTitleInk × LEVEL_DETAIL_TEXT_ALPHA.tip，
-        // 半透明墨先与面板色 alpha 合成（blend=ink*a+bg*(1-a)）再算 WCAG。
+        // `[2026-12-30]` 深胡桃木面板上 warmCreamSub 对 contentBg 对比度 ≥ 4.5:1。
         const hex = (h: string): [number, number, number] => {
             const n = parseInt(h.slice(1), 16);
             return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
@@ -280,9 +286,17 @@ describe('[WXG-T-602] 关卡详情弹窗 — 绘制面', () => {
             const l1 = lum(a); const l2 = lum(b);
             return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
         };
+        expect(
+            ratio(hex(WOOD_CONTROL_INK.warmCreamSub), hex(WOOD_CONTROL_INK.contentBg)),
+            'warmCreamSub vs contentBg ≥ 4.5:1',
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+            ratio(hex(WOOD_CONTROL_INK.contentText), hex(WOOD_CONTROL_INK.contentBg)),
+            'contentText vs contentBg ≥ 4.5:1',
+        ).toBeGreaterThanOrEqual(4.5);
+        // 保留既有浅米纸常量对比度门（LEVEL_DETAIL_TEXT_ALPHA.tip 未回退）。
         const ink = hex(DEFAULT_PALETTE.plateTitleInk);
         const a = LEVEL_DETAIL_TEXT_ALPHA.tip;
-        // 面板候选：详情模态浅暖色（背景暖米纸 / 木面米白字底）。
         for (const bgHex of ['#F1E8D8', '#FFF6E8', '#E9D9BE']) {
             const bg = hex(bgHex);
             const composite = ink.map((v, i) => v * a + bg[i] * (1 - a)) as [number, number, number];
@@ -309,28 +323,30 @@ describe('[WXG-T-602] 关卡详情弹窗 — 绘制面', () => {
         expect(ids.some((id) => (id ?? '').startsWith('bitmap__powerup_')), '⛔ 详情页不放道具（零道具图标 blit）').toBe(false);
     });
 
-    it('`[WXG-T-1179/T-1344]` 第三行说明行「N色·M豆·约X分钟」：恰一条居中于 band.cx / captionCy，净空达标', () => {
+    it('`[2026-12-30]` 主规模指标「N色 · M豆」：恰一条位于信息面板主行 band.infoCy，字号 bold 28px', () => {
         const r = rig();
         openLevels(r.shell);
         openDetail(r.shell, 8);
         for (let i = 0; i < 40; i += 1) r.shell.update(1 / 60);
 
         const cmds = frame(r.shell);
-        const caps = cmds.filter((c) => c.kind === 'text' && /^难度：(简单|中等|难|超难) · \d+色·\d+豆·约\d+分钟$/.test(c.text ?? ''));
-        expect(caps, '合并信息行恰一条（shell 投影齐）').toHaveLength(1);
+        const caps = cmds.filter((c) => c.kind === 'text' && /^\d+色 · \d+豆$/.test(c.text ?? ''));
+        expect(caps, '主规模指标恰一条（shell 投影齐）').toHaveLength(1);
         const band = levelDetailBand();
-        expect(caps[0]!.x, '中心 = 内容轴 band.cx').toBe(band.cx);
         expect(caps[0]!.y, '中线 = band.infoCy').toBe(band.infoCy);
-        expect(band.infoCy - 11 - (band.tipCy + 9), '距提示行顶净空').toBeGreaterThanOrEqual(5);
+        expect(caps[0]!.font, '字号 = bold 28px').toBe(UI_FONT.detailDifficulty);
+        expect(band.metaCy - 12 - (band.dividerY), '次级用时行在分隔线之上').toBeGreaterThan(0);
     });
 
-    it('[2026-12-26] 四行自上而下：星行 → 匠人订单槽 → 合并信息行 → 提示行，与开始钮不抢位', () => {
+    it('[2026-12-30] 分层结构自上而下：星行 → 深胡桃木面板（主行 → 用时 → 分隔线 → 底栏）→ 开始钮独享底部', () => {
         const band = levelDetailBand();
         const cta = btn('level-detail', 'start-detail').box;
         const starBottom = band.starsTop - LEVEL_DETAIL_GEO.stars.h;
-        expect(starBottom - (band.infoCy + 11), '合并信息行顶距星行底留足订单槽').toBeGreaterThanOrEqual(40);
-        expect(band.infoCy - 11 - (band.tipCy + 9), '合并信息行底距提示行顶').toBeGreaterThanOrEqual(5);
-        expect(band.tipCy - 9 - (cta.y + cta.h), '提示行底距开始钮顶').toBeGreaterThanOrEqual(7);
+        expect(starBottom, '星底缘高于面板顶缘（不被 contentBox9s 遮挡）').toBeGreaterThanOrEqual(band.panel.y + band.panel.h);
+        expect(band.infoCy, '主行在用时行之上').toBeGreaterThan(band.metaCy);
+        expect(band.metaCy, '用时行在分隔线之上').toBeGreaterThan(band.dividerY);
+        expect(band.dividerY, '分隔线在底栏提示之上').toBeGreaterThan(band.tipCy);
+        expect(band.panel.y, '面板底缘高于开始钮顶缘').toBeGreaterThan(cta.y + cta.h);
     });
 
     it('[WXG-T-1344] 随机教学提示：每次开详情从池中抽一行（前置「提示：」），重开多次可抽到不同行；关闭详情即清', () => {
@@ -351,18 +367,23 @@ describe('[WXG-T-602] 关卡详情弹窗 — 绘制面', () => {
         expect(seen.size, '24 次重开应抽到不止一条（确实随机）').toBeGreaterThan(1);
     });
 
-    it('[2026-12-30] 关卡详情移除「看演示」入口，右侧改放「配道具」直达装扮馆道具页并支持返回原关', () => {
+    it('[2026-12-30] 关卡详情移除「看演示」入口，「配置道具」嵌入信息面板内直达装扮馆道具页并支持返回原关', () => {
         const defaultBtns = metaLayout('level-detail', WALL_ROWS).buttons;
         expect(defaultBtns.some((b) => b.id === 'demo-detail'), '移除 demo-detail 热区').toBe(false);
-        expect(defaultBtns.some((b) => b.id === 'detail-open-powerups'), '门关不露出配道具热区').toBe(false);
+        expect(defaultBtns.some((b) => b.id === 'detail-open-powerups'), '门关不露出配置道具热区').toBe(false);
 
+        const band = levelDetailBand();
         const startBox = btn('level-detail', 'start-detail').box;
         const onBtns = metaLayout(
             'level-detail', WALL_ROWS, undefined, true, 'buy', 'bead-style', 0,
             undefined, false, undefined, 0, 16, 7, true, true,
         ).buttons;
         const puBox = onBtns.find((b) => b.id === 'detail-open-powerups')!.box;
-        expect(puBox.x, '位于 start-detail 右侧不重叠').toBeGreaterThanOrEqual(startBox.x + startBox.w);
+        expect(puBox.x, '位于面板左边界内').toBeGreaterThanOrEqual(band.panel.x);
+        expect(puBox.x + puBox.w, '位于面板右边界内').toBeLessThanOrEqual(band.panel.x + band.panel.w);
+        expect(puBox.y, '位于面板底边界内且严格高于开始钮').toBeGreaterThanOrEqual(band.panel.y);
+        expect(puBox.y, '不再位于开始钮旁').toBeGreaterThanOrEqual(startBox.y + startBox.h);
+        expect(puBox.y + puBox.h, '位于面板顶边界内').toBeLessThanOrEqual(band.panel.y + band.panel.h);
         expect(puBox.h, '满足触控最小高 88').toBeGreaterThanOrEqual(88);
 
         const r = rig({ powerupUpgradeEnabled: true });
@@ -371,7 +392,7 @@ describe('[WXG-T-602] 关卡详情弹窗 — 绘制面', () => {
         for (let k = 0; k < 40; k += 1) r.shell.update(1 / 60);
         const texts = frame(r.shell).filter((c) => c.kind === 'text').map((c) => c.text ?? '');
         expect(texts.includes('看演示'), '不再渲染「看演示」文案').toBe(false);
-        expect(texts.includes('配道具'), '显示「配道具」入口按钮').toBe(true);
+        expect(texts.includes('配置道具'), '显示「配置道具」入口按钮').toBe(true);
 
         const [px, py] = center({ box: puBox });
         expect(r.shell.tapMeta(px, py)).toBe(true);

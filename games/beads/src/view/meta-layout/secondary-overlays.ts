@@ -177,6 +177,7 @@ export function resetConfirmLayout(): MetaLayout {
 interface DetailBandInput {
     readonly startX: number;
     readonly startY: number;
+    readonly powerupBtn: { readonly x: number; readonly y: number; readonly w: number; readonly h: number };
 }
 
 /**
@@ -204,9 +205,11 @@ export function levelDetailLayout(band: DetailBandInput, detailLoadoutEnabled = 
         },
     ];
     if (detailLoadoutEnabled) {
+        const pb = band.powerupBtn;
+        const hitH = Math.max(pb.h, TOUCH_MIN);
         buttons.push({
             id: 'detail-open-powerups',
-            box: mkBox(band.startX + start.w + 6, startY + (startH - startHitH) / 2, 96, startHitH),
+            box: mkBox(pb.x, pb.y - (hitH - pb.h) / 2, pb.w, hitH),
         });
     }
     buttons.push(
