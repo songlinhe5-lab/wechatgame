@@ -52,10 +52,10 @@ afterEach(() => {
 });
 
 describe('WXG-T-1472 · V2.1 18 张资产规格表与默认暖纸守卫', () => {
-    it('共 18 张贴图（3 底纹 + 12 定制可见区贴片 + 3 微呼吸精灵），每套付费主题统一 4 槽 tl/tr/wl/wr', () => {
+    it('共 19 张贴图（3 底纹 + 12 定制可见区贴片 + 4 环境精灵），每套付费主题统一 4 槽 tl/tr/bl/br', () => {
         expect(TABLE_MAT_VARIANTS).toEqual(['a', 'b', 'c']);
-        expect(TABLE_MAT_ASSET_ENTRIES.length).toBe(18);
-        expect(TABLE_MAT_CORNER_TEXTURE_IDS.length).toBe(15);
+        expect(TABLE_MAT_ASSET_ENTRIES.length).toBe(19);
+        expect(TABLE_MAT_CORNER_TEXTURE_IDS.length).toBe(16);
         expect(tableMatTileTextureId('warm-paper')).toBe(TABLE_MAT_TEXTURES.tileWarmPaper);
         expect(tableMatTileTextureId('warm-paper', 'b')).toBe(TABLE_MAT_TEXTURES.tileWarmPaper);
         for (const v of TABLE_MAT_VARIANTS) {

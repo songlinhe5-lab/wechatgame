@@ -125,19 +125,30 @@ describe('S3: 交互微呼吸脉冲增量、指数衰减与泡泡禁旋转', () 
         expect(stepAmbientPulseEnergy(-0.2, 0.5)).toBe(0);
     });
 
-    it('所有付费主题槽数 ≤ 6、暖纸空数组、泡泡槽恒不旋转、零 Math.random', () => {
+    it('所有付费主题槽数 ≤ 14、覆盖 8 方向且同 textureId 连续分组（保 2 DC 合批）、暖纸空数组、泡泡槽恒不旋转、零 Math.random', () => {
         expect(tableMatAmbientPreset(DEFAULT_SKIN_ID)).toEqual([]);
         expect(tableMatAmbientPreset('unknown-id')).toEqual([]);
+        const allZones = ['tl', 'tc', 'tr', 'ml', 'mr', 'bl', 'bc', 'br'];
         for (const skin of PAID_SKINS) {
             const preset = tableMatAmbientPreset(skin.id);
             expect(preset.length).toBeGreaterThan(0);
-            expect(preset.length).toBeLessThanOrEqual(6);
+            expect(preset.length).toBeLessThanOrEqual(14);
+            const covered = new Set<string>();
+            const seenTexOrder: string[] = [];
             for (const slot of preset) {
-                expect(slot.periodSec).toBeGreaterThanOrEqual(6);
+                covered.add(slot.zone);
+                expect(slot.periodSec).toBeGreaterThanOrEqual(5);
                 expect(slot.periodSec).toBeLessThanOrEqual(11);
                 if (slot.textureId === TABLE_MAT_TEXTURES.ambientBubble) {
                     expect(slot.allowRotate).toBe(false);
                 }
+                if (seenTexOrder[seenTexOrder.length - 1] !== slot.textureId) {
+                    expect(seenTexOrder.includes(slot.textureId), `${skin.id} textureId 必须连续分组以保合批`).toBe(false);
+                    seenTexOrder.push(slot.textureId);
+                }
+            }
+            for (const z of allZones) {
+                expect(covered.has(z), `${skin.id} 应覆盖方向 ${z}`).toBe(true);
             }
         }
         const ctrlSrc = readFileSync(

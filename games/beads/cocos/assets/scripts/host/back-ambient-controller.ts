@@ -12,15 +12,15 @@ import {
   stepAmbientPulseEnergy,
   tableMatAmbientPreset,
   type AmbientPulseKind,
-  type MatDecorAnchor,
+  type MatAmbientZone,
   type TableMatAmbientSlotSpec,
 } from '../game/config/skins/mat-variants';
 import { CAPSULE_AVOID, DESIGN_H, DESIGN_W } from '../game/config/tuning/layout';
 
-const POOL_SIZE = 6;
+const POOL_SIZE = 14;
 const STEP_INTERVAL_SEC = 1 / 30;
 const TWO_PI = Math.PI * 2;
-const STATIC_FROZEN_COUNT = 2;
+const STATIC_FROZEN_COUNT = 3;
 
 interface AmbientSlot {
   readonly node: Node;
@@ -33,19 +33,40 @@ interface AmbientSlot {
 const _anchorOut = { ax: 0, ay: 0 };
 
 function computeAnchorOrigin(
-  zone: MatDecorAnchor,
+  zone: MatAmbientZone,
   visXMin: number,
   visXMax: number,
   designH: number,
 ): void {
+  const cx = (visXMin + visXMax) * 0.5;
   if (zone === 'tl') {
     _anchorOut.ax = visXMin;
+    _anchorOut.ay = designH;
+    return;
+  }
+  if (zone === 'tc') {
+    _anchorOut.ax = cx;
     _anchorOut.ay = designH;
     return;
   }
   if (zone === 'tr') {
     _anchorOut.ax = visXMax;
     _anchorOut.ay = designH - (DESIGN_H - CAPSULE_AVOID.yMin) + 12;
+    return;
+  }
+  if (zone === 'ml') {
+    _anchorOut.ax = visXMin;
+    _anchorOut.ay = designH * 0.55;
+    return;
+  }
+  if (zone === 'mr') {
+    _anchorOut.ax = visXMax;
+    _anchorOut.ay = designH * 0.55;
+    return;
+  }
+  if (zone === 'bc') {
+    _anchorOut.ax = cx;
+    _anchorOut.ay = 0;
     return;
   }
   _anchorOut.ax = zone === 'bl' ? visXMin : visXMax;
@@ -167,8 +188,8 @@ export class BackAmbientController {
     if (this._accumSec < STEP_INTERVAL_SEC && !this._dirty) return;
     const stepDt = this._accumSec;
     this._accumSec = 0;
-    // 脉冲期间温和加速时间推进，模拟微风轻拂 / 气泡轻浮
-    this._timeSec += stepDt * (1 + 0.8 * this._pulseEnergy);
+    // 脉冲期间温和加速时间推进，增强花瓣轻拂 / 气泡轻浮 / 嫩叶摇曳反馈
+    this._timeSec += stepDt * (1 + 1.1 * this._pulseEnergy);
     this._pulseEnergy = stepAmbientPulseEnergy(this._pulseEnergy, stepDt);
     this._applyFrame();
   }
@@ -205,26 +226,52 @@ export class BackAmbientController {
       }
       if (slot.sp.spriteFrame !== frame) slot.sp.spriteFrame = frame;
       const t = this._frozen ? 0 : this._timeSec;
-      const wave = Math.sin((TWO_PI * t) / spec.periodSec + spec.phaseRad);
-      const sway = Math.cos((TWO_PI * t) / (spec.periodSec * 1.17) + spec.phaseRad);
-      const alphaFloat = this._frozen
-        ? Math.min(0.14, spec.baseAlpha * 0.65)
-        : spec.baseAlpha * (0.82 + 0.18 * wave) + spec.pulseAlphaBoost * energy;
+      computeAnchorOrigin(spec.zone, this._visXMin, this._visXMax, this._designH);
+      let px = _anchorOut.ax + spec.offsetX;
+      let py = _anchorOut.ay + spec.offsetY;
+      let alphaFloat = 0;
+      let scale = 1;
+      let angleDeg = 0;
+      if (spec.motion === 'fall-diag' || spec.motion === 'rise') {
+        const rawU = t / spec.periodSec + spec.phaseRad / TWO_PI;
+        const u = this._frozen ? 0.5 : rawU - Math.floor(rawU);
+        const env = Math.sin(Math.PI * u);
+        const sway = Math.sin(TWO_PI * u * 1.5 + spec.phaseRad);
+        const travelX = spec.travelX ?? 0;
+        const travelY = spec.travelY ?? 0;
+        if (spec.motion === 'fall-diag') {
+          px += travelX * (u - 0.5) + spec.driftX * sway;
+          py += -travelY * (u - 0.5);
+        } else {
+          px += spec.driftX * sway;
+          py += travelY * (u - 0.5);
+        }
+        alphaFloat = this._frozen
+          ? Math.min(0.18, spec.baseAlpha * 0.5)
+          : (spec.baseAlpha + spec.pulseAlphaBoost * energy) * env;
+        scale = 1 + (this._frozen ? 0 : 0.06 * Math.sin(TWO_PI * u) + spec.pulseScaleBoost * energy);
+        angleDeg = !this._frozen && spec.allowRotate ? 22 * sway : 0;
+      } else {
+        const wave = Math.sin((TWO_PI * t) / spec.periodSec + spec.phaseRad);
+        const sway = Math.cos((TWO_PI * t) / (spec.periodSec * 1.17) + spec.phaseRad);
+        px += spec.driftX * sway;
+        py += spec.driftY * wave;
+        alphaFloat = this._frozen
+          ? Math.min(0.16, spec.baseAlpha * 0.6)
+          : spec.baseAlpha * (0.80 + 0.20 * wave) + spec.pulseAlphaBoost * energy;
+        scale = 1 + (this._frozen ? 0 : 0.04 * wave + spec.pulseScaleBoost * energy);
+        angleDeg = !this._frozen && spec.allowRotate ? 14 * sway : 0;
+      }
       if (alphaFloat <= 0.004) {
         if (slot.node.active) slot.node.active = false;
         continue;
       }
-      computeAnchorOrigin(spec.zone, this._visXMin, this._visXMax, this._designH);
-      const px = _anchorOut.ax + spec.offsetX + spec.driftX * sway;
-      const py = _anchorOut.ay + spec.offsetY + spec.driftY * wave;
-      const scale = 1 + (this._frozen ? 0 : 0.03 * wave + spec.pulseScaleBoost * energy);
 
       slot.uiT.setContentSize(spec.size, spec.size);
       // BackBlitLayer 位于 Canvas 中心 (0, 0)，设计系（左下原点）转居中本地系须减半宽/半高
       slot.node.setPosition(px - DESIGN_W * 0.5, py - this._designH * 0.5, 0);
       slot.node.setScale(scale, scale, 1);
       // 泡泡恒不旋转，保持彩虹高光方向一致
-      const angleDeg = !this._frozen && spec.allowRotate ? 14 * sway : 0;
       slot.node.angle = angleDeg;
       const wantO = Math.max(0, Math.min(255, Math.round(alphaFloat * 255)));
       if (slot.uiO.opacity !== wantO) slot.uiO.opacity = wantO;
