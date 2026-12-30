@@ -137,6 +137,8 @@ export class UiScopeTree implements CocosUiScopeHostLike {
    * 本游标让**重入**的早建容器 `raise` 回后来者之上，正常按序帧零额外引擎调用。
    */
   private _frameMaxOrder = -1;
+  /** `[WXG-T-1487]` 全局单调物理层序计数器，保证 `frame.order ↔ Cocos 物理兄弟序` 严格双射。 */
+  private _nextOrder = 0;
 
   constructor(private readonly _hooks: UiScopeTreeHooks) {}
 
@@ -183,11 +185,13 @@ export class UiScopeTree implements CocosUiScopeHostLike {
     }
     // `[WXG-T-1154 · P0-6]` 帧内单调序校验：本容器早先帧首建得更晚（兄弟位被后建者顶高），
     // 当前帧绘制序却被逆转 ⇒ 重入时 `raise` 压回后来者之上并推进游标；正常按序帧零 `raise`。
-    if (frame.own && frame.order <= this._frameMaxOrder) {
-      this._hooks.raise?.(frame.own);
-      frame.order = this._frameMaxOrder + 1;
+    if (frame.own) {
+      if (frame.order <= this._frameMaxOrder) {
+        this._hooks.raise?.(frame.own);
+        frame.order = this._nextOrder++;
+      }
+      if (frame.order > this._frameMaxOrder) this._frameMaxOrder = frame.order;
     }
-    if (frame.order > this._frameMaxOrder) this._frameMaxOrder = frame.order;
   }
 
   /** 未进容器时开段 = 语义错误：忽略（warn-once），仍画默认层，⛔ 不猜父层。 */
@@ -288,10 +292,17 @@ export class UiScopeTree implements CocosUiScopeHostLike {
   private _ownScope(frame: ContainerFrame): UiScopeChannels {
     const hit = frame.own;
     if (hit) return hit;
-    const sibling = frame.key === this._hooks.topMost ? UI_SCOPE_TOP_MOST_SIBLING : frame.sibling;
+    const isTop = frame.key === this._hooks.topMost;
+    // `[WXG-T-1487]` 若已有容器先建或曾 raise 推进 `_nextOrder`，新建容器在 Cocos 物理落于末位，
+    // 必须取 `UI_SCOPE_TOP_MOST_SIBLING` 且分配单调 `_nextOrder`，保持 `frame.order ↔ 物理兄弟序` 严格双射。
+    const sibling = isTop || this._nextOrder > frame.sibling ? UI_SCOPE_TOP_MOST_SIBLING : frame.sibling;
     const scope = this._hooks.create(frame.key, this._hooks.root, sibling);
     frame.own = scope;
     this._all.push(scope);
+    if (!isTop) {
+      frame.order = this._nextOrder++;
+      if (frame.order > this._frameMaxOrder) this._frameMaxOrder = frame.order;
+    }
     return scope;
   }
 }

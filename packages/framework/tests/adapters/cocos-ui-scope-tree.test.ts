@@ -398,3 +398,80 @@ describe('WXG-T-1154 P0-6 — 延迟首建容器不再恒压先建弹窗', () =>
     expect(raised, '调试层每次进入都压回末位（既有语义不变）').toEqual([UI_DEBUG_SCOPE_ID]);
   });
 });
+
+describe('WXG-T-1487 — toast 曾被 raise 后再开新弹窗仍必须置顶于新弹窗之上', () => {
+  function makePhysicalTree() {
+    const children: string[] = [];
+    const raised: string[] = [];
+    const defaultGraphics = { clear: () => undefined } as unknown as CocosGraphicsLike;
+    const defaultLabels = { acquire: () => { throw new Error('unused'); }, releaseAll: () => undefined } as unknown as CocosLabelSource;
+    const tree = new UiScopeTree({
+      root: { name: 'root' },
+      defaultScope: { graphics: defaultGraphics, labels: defaultLabels },
+      defaultBlitParent: { name: 'blit-ui' },
+      create: (key, _parent, sibling): UiScopeChannels => {
+        const idx = Math.max(0, Math.min(sibling, children.length));
+        children.splice(idx, 0, key);
+        const handle = { name: key };
+        return {
+          handle, blitParent: handle, group: handle,
+          graphics: { clear: () => undefined } as unknown as CocosGraphicsLike,
+          labels: { acquire: () => { throw new Error('unused'); }, releaseAll: () => undefined } as unknown as CocosLabelSource,
+        };
+      },
+      raise: (scope) => {
+        const key = String((scope.handle as { name: string }).name);
+        raised.push(key);
+        const i = children.indexOf(key);
+        if (i >= 0) { children.splice(i, 1); children.push(key); }
+      },
+    });
+    return { tree, children, raised };
+  }
+
+  it('toast 首建 → dialogA 顶起 toast → 再开新 dialogB → toast 必再次 raise 且稳态零 raise', () => {
+    const { tree, children, raised } = makePhysicalTree();
+    tree.beginFrame(); tree.enterContainer('toast'); void tree.current; tree.exitContainer();
+    tree.beginFrame();
+    tree.enterContainer('dialogA'); void tree.current; tree.exitContainer();
+    tree.enterContainer('toast'); void tree.current; tree.exitContainer();
+    expect(children[children.length - 1]).toBe('toast');
+    expect(raised).toEqual(['toast']);
+
+    tree.beginFrame();
+    tree.enterContainer('dialogB'); void tree.current; tree.exitContainer();
+    expect(children[children.length - 1]).toBe('dialogB');
+
+    tree.beginFrame();
+    tree.enterContainer('dialogB'); void tree.current; tree.exitContainer();
+    tree.enterContainer('toast'); void tree.current; tree.exitContainer();
+    expect(children[children.length - 1]).toBe('toast');
+    expect(raised).toEqual(['toast', 'toast']);
+
+    // 稳态帧：不再重复 raise
+    tree.beginFrame();
+    tree.enterContainer('dialogB'); void tree.current; tree.exitContainer();
+    tree.enterContainer('toast'); void tree.current; tree.exitContainer();
+    expect(raised).toEqual(['toast', 'toast']);
+  });
+
+  it('连续切换 dialogA → dialogB → dialogC 时 toast 每次均物理置顶', () => {
+    const { tree, children } = makePhysicalTree();
+    for (const dlg of ['dialogA', 'dialogB', 'dialogC']) {
+      tree.beginFrame();
+      tree.enterContainer(dlg); void tree.current; tree.exitContainer();
+      tree.enterContainer('toast'); void tree.current; tree.exitContainer();
+      expect(children[children.length - 1], `${dlg} 后 toast 必在末位`).toBe('toast');
+    }
+  });
+
+  it('先 enter 未落笔的延迟容器，后于其他容器首次落笔时物理落在末位', () => {
+    const { tree, children } = makePhysicalTree();
+    tree.beginFrame();
+    tree.enterContainer('panel'); tree.exitContainer();
+    tree.beginFrame();
+    tree.enterContainer('dialog'); void tree.current; tree.exitContainer();
+    tree.enterContainer('panel'); void tree.current; tree.exitContainer();
+    expect(children).toEqual(['dialog', 'panel']);
+  });
+});

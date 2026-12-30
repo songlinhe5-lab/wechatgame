@@ -18835,3 +18835,12 @@ tick 18.1  引 3.5  空 16.4 ms
   2. **台面垫同源花纹画芯与四角装饰**：`base-helpers.ts`（`348L≤500L`）新增 `drawMountMatInterior`（全部 `back: true`），按当前穿戴 `skin.pattern` 绘制对应底纹（暖纸亚麻十字纹+洞洞点 / 樱窗花瓣 / 晴空方格泡泡 / `celadon-weave` 青瓷织纹 / 胡桃木纹 / 冬绒 / 格纹），外框同步随付费垫主题色微染，叠加双层金线内框、四角 L 形金线花饰与四边菱点。
   3. **博物馆玻璃蒙版与夸张三段式火漆盖印**：`overlays-finale.ts`（`424L≤500L`）拍 3→4 叠加超透光学玻璃（内凹暗边 + `ironBandQuad` 严裁三道动态对角反光 + 高光边与左上角星闪）；拍 4 金色猫爪火漆章（`memorialSeal`，基尺 `82×104`）实现高空重砸物理（`2.95→0.80→1.18→0.95→1.00`）+ 动态坠落阴影 + 接触闪光圆 + 双层扩张金波 + 10 射线金星迸发。
 - **验证**：同步 Cocos 镜像（`framework:sync:check` OK）、`check:es5spread` OK、`typecheck` 三包 0 报错、`check:arch` 目标 5 文件 0 违例；12 套 VFX/结算 Vitest **106/106**（含新增 `WXG-T-1486` 玻璃斜反光/夸张印章缩放/三皮肤画芯单测）；Cocos 实录 **v10**（`tier: 2, gpuActive: true`）目检通过并上传 Google Drive（`10UaD0AonBzxEXjgDJcOOaxruswer-TKR`）。
+
+## WXG-T-1487
+
+- **标题**：framework·修复Toast被后建弹窗压底：UiScopeTree单调_nextOrder物理层序双射
+- **负责**：本会话
+- **状态**：✅ 完成（2026-12-30）
+- **根因**：`UiScopeTree` 旧实现中 `raise` 将 `frame.order` 推进至 `_frameMaxOrder + 1`（可超过 `_frames.size`），而新建弹窗容器仍按 `_frames.size` 初始化 `order`（但在 Cocos 中经 `addChild` 物理落在 `UiContainers.children` 末位，盖住先前已 `raise` 的 `toast`）；随后 `toast` 重入时因 `toast.order <= _frameMaxOrder` 误判为 `false` 而跳过 `raise`，导致 Toast 被弹窗遮盖。此外先 `enter` 未落笔、后于其他容器首绘的容器会沿用旧 `sibling` 插在后面。
+- **修复**：`packages/framework/src/adapters/cocos/ui-scope-tree.ts` 新增单调计数器 `_nextOrder = 0`；`_ownScope` 首建非 `topMost` 容器时若 `_nextOrder > frame.sibling` 则传 `UI_SCOPE_TOP_MOST_SIBLING` 并赋 `frame.order = _nextOrder++`；`enterContainer` 仅在 `frame.own` 存在且 `frame.order <= _frameMaxOrder` 时 `raise` 并赋 `frame.order = _nextOrder++`，严格维护 `frame.order ↔ 物理兄弟序` 双射。
+- **验证**：`framework:sync` 同步至 `games/beads` 与 `games/breakout` 镜像（`framework:sync:check` OK）、`check:es5spread` OK、`typecheck` 三包 0 报错；`packages/framework` `cocos-ui-scope-tree.test.ts`（新增 3 条物理兄弟列表回归）+ `cocos-ui-scope.test.ts` **30/30**，`games/beads` `toast-view` + `ui-root` + `vfx-theme-phase1-effects` **14/14** 全绿。
