@@ -6,7 +6,7 @@
 import type { RenderModelBuilder } from '../../../framework/index';
 import { BEAD_SIZE_SMALL, beadStyleHoleGauge } from '../../config/tuning/bead-style';
 import { BEAD_DRAW_INSET, BEAD_DRAW_INSET_SMALL } from '../../config/tuning/visual';
-import { COLOR_WAVE_COL_DELAY_MS, COLOR_WAVE_MS, COLOR_WAVE_SWEEP_MS, colorWaveColDelayMs } from '../../config/tuning/motion-wave';
+import { COLOR_WAVE_COL_DELAY_MS, COLOR_WAVE_MS, COLOR_WAVE_SWEEP_MS, IRON_FRAME_FIT_SCALE, colorWaveColDelayMs } from '../../config/tuning/motion-wave';
 import { solverSequenceMs } from '../../config/tuning/motion-solver';
 import { WRONG_SHAKE_PX } from '../../config/tuning/motion-feedback';
 import { liveVisibleXMaxVal, liveVisibleXMinVal } from '../../config/tuning/layout';
@@ -44,7 +44,7 @@ const popScratch: FillPopEnvelope = { scale: 1, contactAlpha: 0, contactWidth: 0
 const waveScratch: WaveEnvelope = { scale: 1, dy: 0, active: false };
 const tileOptsScratch: { -readonly [K in keyof TargetTileOptions]: TargetTileOptions[K] } = { maskGauge: 'holed', styleId: '' };
 const gridCtx: GridFrameCtx = {
-    pop: popScratch, wave: waveScratch, tileOpts: tileOptsScratch, ironOn: false, ironState: ironStateScratch,
+    pop: popScratch, wave: waveScratch, tileOpts: tileOptsScratch, ironOn: false, ironSettled: false, ironState: ironStateScratch,
     boardX0: 0, boardY0: 0, boardW: 0, boardH: 0, boardCx: 0, boardCy: 0, boardScale: 1,
     cue: 'pulse', cwT: -1, cwWindow: 0, cwFlashDelay: 0, cwColor: 0, solverN: 0, solverT: -1, solverHintA: 0,
     sizeSmall: false, beadDrawInset: 0, dimMix: 0, activeColor: -1, dimOn: false, focusInk: '',
@@ -77,7 +77,8 @@ export function drawGrid(
     // 无条件调用（[T-Fix-03]）：`waveProgress ≤ 0` 分支由包络自身把全字段归零，
     // 与模块级 scratch 组合 ⇒ 静态帧零分配且无跨帧残值。
     ironFinaleEnvelope(snap.waveProgress, snap.reduceMotion, ironState, snap.ironFinaleGrand !== false);
-    const boardScale = ironState.active ? ironState.liftScale : 1;
+    const ironSettled = !ironState.active && snap.ironFused && !snap.reduceMotion;
+    const boardScale = ironState.active ? ironState.liftScale : ironSettled ? IRON_FRAME_FIT_SCALE : 1;
     const boardW = snap.gridPitch * (snap.gridCols - 1) + snap.gridCell;
     const boardH = snap.gridPitch * (snap.gridRows - 1) + snap.gridCell;
     const boardX0 = snap.gridLeft;
@@ -153,7 +154,7 @@ export function drawGrid(
     const hideBeads = (dbg & DBG_HIDE_BEADS) !== 0;
     // 帧级共享槽全字段覆写（模块级 `gridCtx` 复用；`boardFlight*` 由 `drawGridPreBase` 回填）。
     const ctx = gridCtx;
-    ctx.ironOn = ironOn; ctx.ironState = ironState;
+    ctx.ironOn = ironOn; ctx.ironSettled = ironSettled; ctx.ironState = ironState;
     ctx.boardX0 = boardX0; ctx.boardY0 = boardY0; ctx.boardW = boardW; ctx.boardH = boardH;
     ctx.boardCx = boardCx; ctx.boardCy = boardCy; ctx.boardScale = boardScale;
     ctx.cue = cue; ctx.cwT = cwT; ctx.cwWindow = cwWindow; ctx.cwFlashDelay = cwFlashDelay; ctx.cwColor = cwColor;

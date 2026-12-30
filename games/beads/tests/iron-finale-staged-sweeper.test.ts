@@ -37,6 +37,8 @@ import { drawBeadFace } from '../src/view/menu-signage.js';
 import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
 import { ironCellFuseProgress, ironFinaleEnvelope, type IronFinaleState } from '../src/view/scene-vfx.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
+import { computeIronMountFrame, type IronMountFrameRect } from '../src/view/play-page/shared.js';
+import { DESIGN_W } from '../src/config/tuning/layout.js';
 import type { BeadsSnapshot } from '../src/game/state.js';
 import { createBeadsHarness, simpleTestLevel, type Harness } from './helpers.js';
 
@@ -321,5 +323,79 @@ describe('WXG-T-1482 Cocos 位图注册、资产与烟花分档静态契约', ()
             const cmds = renderAt(0.50, skin);
             expect(cmds.filter((c) => c.kind === 'line' && c.back === true).length).toBeGreaterThan(8);
         }
+    });
+
+    it('WXG-T-1488 结算定格留屏：ironFused && waveProgress===0 持续保持 0.84 缩放、3D斜接木框、玻璃蒙版、火漆章与名牌', () => {
+        const h = createBeadsHarness({
+            noAssemble: true,
+            levels: [simpleTestLevel()],
+            saveKey: 'wxgame.beads.test.wxg1488-settled-freeze',
+        });
+        fillBoard(h);
+        h.advance((FLIGHT_TRAY_TO_BOARD_MS + IRON_FINALE_MS + 150) / 1000);
+        setMenuBitmapResolver((id) => id === DIALOG_CONTENT_TEXTURES.memorialSeal);
+
+        const base = h.game.snapshot;
+        expect(base.ironFused).toBe(true);
+        expect(base.waveProgress).toBe(0);
+        expect(h.game.clearPanel.visible).toBe(true);
+
+        const b = new RenderModelBuilder(750, 1334);
+        b.begin();
+        buildBeadsFrame(b, { ...base, ironFinaleGrand: true, reduceMotion: false }, DEFAULT_PALETTE, DEMO_BEAD_INKS);
+        const cmds = b.end().commands;
+
+        // 3D 45°斜接实木相框纯走 Background rect/line（back: true），避免 BoardOutline 缩放错位
+        const backRects = cmds.filter((c) => c.kind === 'rect' && c.back === true);
+        const backLines = cmds.filter((c) => c.kind === 'line' && c.back === true);
+        expect(backRects.length).toBeGreaterThanOrEqual(20);
+        expect(backLines.length).toBeGreaterThanOrEqual(24);
+        // 博物馆玻璃蒙版前向斜反光 polygon
+        const frontPolys = cmds.filter((c) => c.kind === 'polygon' && !c.back);
+        expect(frontPolys.length).toBeGreaterThanOrEqual(3);
+        // 火漆章与「已收录」名牌持续定格
+        const sealBlit = cmds.find((c): c is BlitCommand => c.kind === 'blit' && c.textureId === DIALOG_CONTENT_TEXTURES.memorialSeal);
+        expect(sealBlit).toBeDefined();
+        expect(cmds.some((c) => c.kind === 'text' && c.text.startsWith('已收录'))).toBe(true);
+
+        // 豆面缩放保持 IRON_FRAME_FIT_SCALE（而非跳回 1.00）：验证已填珠子居中聚集程度小于未融合态
+        const fusedBeads = cmds.filter((c): c is BlitCommand => c.kind === 'blit' && c.textureId.startsWith('bead:'));
+        const bNormal = new RenderModelBuilder(750, 1334);
+        bNormal.begin();
+        buildBeadsFrame(bNormal, { ...base, ironFused: false, waveProgress: 0, reduceMotion: false }, DEFAULT_PALETTE, DEMO_BEAD_INKS);
+        const normalBeads = bNormal.end().commands.filter((c): c is BlitCommand => c.kind === 'blit' && c.textureId.startsWith('bead:'));
+        if (fusedBeads.length > 0 && normalBeads.length > 0) {
+            expect(fusedBeads[0]!.w).toBeLessThan(normalBeads[0]!.w * 0.92);
+        }
+    });
+
+    it('WXG-T-1488 computeIronMountFrame 按非 void 缩放后尺寸自适应裁框并严守边距与 inset 比例', () => {
+        const h = createBeadsHarness({
+            noAssemble: true,
+            levels: [simpleTestLevel()],
+            saveKey: 'wxgame.beads.test.wxg1488-frame-fit',
+        });
+        const snap = h.game.snapshot;
+        const makeGrid = (rows: number, cols: number, activeR0: number, activeR1: number, activeC0: number, activeC1: number): BeadsSnapshot => {
+            const tpl = snap.cells[0]!;
+            const cells = Array.from({ length: rows * cols }, (_, idx) => {
+                const r = Math.floor(idx / cols), c = idx % cols;
+                const isVoid = r < activeR0 || r > activeR1 || c < activeC0 || c > activeC1;
+                return { ...tpl, state: isVoid ? 'empty' : 'filled', void: isVoid } satisfies BeadsSnapshot['cells'][number];
+            });
+            return { ...snap, gridRows: rows, gridCols: cols, gridPitch: 30, gridCell: 28, gridLeft: 165, gridTop: 1050, cells };
+        };
+        const outSmall: IronMountFrameRect = { x: 0, y: 0, w: 0, h: 0, cx: 0, cy: 0, inset: 0 };
+        const outTall: IronMountFrameRect = { x: 0, y: 0, w: 0, h: 0, cx: 0, cy: 0, inset: 0 };
+        computeIronMountFrame(makeGrid(14, 14, 4, 9, 4, 9), IRON_FRAME_FIT_SCALE, 340, 1140, outSmall, 4);
+        computeIronMountFrame(makeGrid(20, 14, 0, 19, 1, 12), IRON_FRAME_FIT_SCALE, 340, 1140, outTall, 4);
+
+        expect(outSmall.w).toBeLessThan(outTall.w);
+        expect(outSmall.h).toBeLessThan(outTall.h);
+        expect(outSmall.inset).toBeGreaterThanOrEqual(20);
+        expect(outSmall.inset).toBeLessThanOrEqual(28);
+        expect(outTall.x).toBeGreaterThanOrEqual(28);
+        expect(outTall.x + outTall.w).toBeLessThanOrEqual(DESIGN_W - 28);
+        expect(outSmall.inset).toBeLessThanOrEqual(outTall.inset);
     });
 });

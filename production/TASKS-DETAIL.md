@@ -18885,3 +18885,14 @@ tick 18.1  引 3.5  空 16.4 ms
   4. **桌面垫 `bl`/`br` 四角水彩**：新生成 6 张 `sakura/sky/forest` `bl`/`br`（`224×256` RGBA PNG）替换退役 `wl`/`wr`，已由 Cocos Creator 编辑器签发 6 份 `.meta`（零手造）；同步更新 `mat-variants.ts` / `table-mat-surface.ts` / `back-ambient-controller.ts`。
   5. **增量切片瘦身与棘轮收口**：新切 `loadout-actions.ts` / `skins-layout.ts` / `powerup-loadout.ts`（`secondary-overlays.ts` 与 `shop-inventory.ts` 降至 ≤500L），`meta-layout.ts` 消除 `§20-3`（改走 `STYLE_VIEWPORT` 表查）；更新 `tools/scripts/arch-baseline.json`（42→49）及 `check-architecture.mjs` 结构自检断言。
 - **验证**：`framework:sync:check`、`typecheck`（四包）、`check:es5spread`（456 件）、`check:texture-parity`（136/136 `STATUS: OK`）、`check-architecture --selftest`（100/100）、`harness:build && harness:smoke`、定向 10 套 Vitest（104/104）全绿；`check:arch` 仅余既有无关 `BeadsBootstrap.ts:502`（`L2-channel-leak`）。
+
+## WXG-T-1491
+
+- **标题**：beads·结算相框画定格留屏、3D 45°斜接实木画框质感与豆面尺寸自适应
+- **负责**：本会话
+- **状态**：✅ 完成（2026-12-30）
+- **核心改动**：
+  1. **结算定格留屏（弹窗后持续保留装裱成品）**：`games/beads/src/view/play-page/draw-grid.ts` 新增 `ironSettled = !ironState.active && snap.ironFused && !snap.reduceMotion`，结算弹窗期间保持 `boardScale = IRON_FRAME_FIT_SCALE`（`0.84`）；`base-helpers.ts` 与 `overlays-finale.ts` 在 `ironSettled` 下持续定格渲染 3D 实木相框、桌垫同源底纹画芯、博物馆玻璃蒙版、落定金色猫爪火漆章与底木框居中「已收录 · <关名>」名牌（停止动态日光射线与冲击波）。
+  2. **3D 45°斜接实木相框质感升级（规避 `BoardOutline` 缩放错位）**：首轮 `polygon(..., { back: true })` 在 Cocos 实录中发现落入 `BoardOutline` 并受 `boardScale=0.84` 缩放而错位缩进画芯；改为纯 `rect`/`line(..., back: true)` 同落 `Background` 1:1 屏幕层，包含双层外投影、深胡桃外廓、四向受光实木条、四角真实 45°斜接拼缝三角带、外凸高光脊与中脊刻槽、顺纹木丝、45°斜接暗缝、5px 鎏金画框内衬线及四角做旧黄铜 L 形包角护片与钉帽（并随主题桌垫皮肤联动染色）。
+  3. **按豆面非 void 尺寸自适应裁框**：`games/beads/src/view/play-page/shared.ts` 重算 `computeIronMountFrame`，基于实际缩放（`IRON_FRAME_FIT_SCALE` 及拍 4 脉冲）后的非 `void` 豆面精确包围盒与 `minArt` 比例派生厚实木框宽 `inset∈[20,28]` 与画芯留白（`matX∈[24,38]`, `matTop∈[22,34]`, `matBot∈[36,48]`），严钳于进度条与托盘间。
+- **验证**：`framework:sync` + `framework:sync:check` + `check:es5spread` + `typecheck`（三包 0 错）；`check:arch` 4 目标文件 0 违例；9 套 VFX/结算 Vitest **81/81**（含新增 `WXG-T-1491` 定格留屏 + 尺寸自适应单测）；Cocos Creator 3.8.8 实录 **v11**（`tier: 2, gpuActive: true`）目检 `f4_stage3_lift_glaze.png`、`f5_stage4_fireworks.png`、`f6_clear_panel.png` 全绿并上传 Google Drive（`1YmUb9eqgzJZ6GKiURdqmk7_reymip_K3`）。

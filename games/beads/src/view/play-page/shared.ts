@@ -469,7 +469,7 @@ export function drawTimerBonusLabel(builder: RenderModelBuilder, snap: BeadsSnap
 }
 
 export interface IronMountFrameRect { x: number; y: number; w: number; h: number; cx: number; cy: number; inset: number; }
-/** 计算成品展厅木框包围盒（Y-up）：按 1.00 非 void 图案包围盒 + 拍 4 脉冲缩放，严钳于进度条与托盘间。 */
+/** 计算成品展厅木框包围盒（Y-up）：按实际缩放后的非 void 豆面精确包围盒 + 比例画芯留白与厚实木框宽，严钳于进度条与托盘间。 */
 export function computeIronMountFrame(
     snap: BeadsSnapshot, boardScale: number, trayTopY: number, hudBottomY: number, out: IronMountFrameRect, stage = 4,
 ): IronMountFrameRect {
@@ -481,13 +481,15 @@ export function computeIronMountFrame(
         if (!snap.cells[i * cols + j]!.void) { if (i < rMin) rMin = i; if (i > rMax) rMax = i; if (j < cMin) cMin = j; if (j > cMax) cMax = j; }
     }
     if (rMax < rMin) { rMin = 0; rMax = rows - 1; cMin = 0; cMax = cols - 1; }
-    const fS = stage === 4 ? Math.max(1, boardScale / IRON_FRAME_FIT_SCALE) : 1;
-    const padX = Math.max(46, cell * 1.45), padTop = Math.max(28, cell * 0.95), padBot = Math.max(36, cell * 1.15);
-    const xL = bCx + (snap.gridLeft + pitch * cMin - padX - bCx) * fS, xR = bCx + (snap.gridLeft + pitch * cMax + cell + padX - bCx) * fS;
-    const yB = bCy + (snap.gridTop - pitch * rMax - cell - padBot - bCy) * fS, yT = bCy + (snap.gridTop - pitch * rMin + padTop - bCy) * fS;
-    const x0 = Math.max(42, xL), x1 = Math.min(DESIGN_W - 42, xR), y0 = Math.max(trayTopY + 12, yB), y1 = Math.min(hudBottomY - 12, yT);
+    const fitS = stage === 4 ? Math.max(IRON_FRAME_FIT_SCALE, boardScale) : IRON_FRAME_FIT_SCALE;
+    const artX0 = bCx + (snap.gridLeft + pitch * cMin - bCx) * fitS, artX1 = bCx + (snap.gridLeft + pitch * cMax + cell - bCx) * fitS;
+    const artY0 = bCy + (snap.gridTop - pitch * rMax - cell - bCy) * fitS, artY1 = bCy + (snap.gridTop - pitch * rMin - bCy) * fitS;
+    const minArt = Math.max(120, Math.min(artX1 - artX0, artY1 - artY0));
+    const ins = Math.max(20, Math.min(28, Math.round(minArt * 0.075)));
+    const matX = Math.max(24, Math.min(38, Math.round(minArt * 0.11))), matTop = Math.max(22, Math.min(34, Math.round(minArt * 0.095))), matBot = Math.max(36, Math.min(48, Math.round(minArt * 0.13)));
+    const x0 = Math.max(28, artX0 - matX - ins), x1 = Math.min(DESIGN_W - 28, artX1 + matX + ins);
+    const y0 = Math.max(trayTopY + 10, artY0 - matBot - ins), y1 = Math.min(hudBottomY - 10, artY1 + matTop + ins);
     const w = Math.max(160, x1 - x0), h = Math.max(160, y1 - y0);
-    out.x = x0; out.y = y0; out.w = w; out.h = h; out.cx = x0 + w * 0.5; out.cy = y0 + h * 0.5;
-    out.inset = Math.max(16, Math.min(22, Math.round(Math.min(w, h) * 0.045)));
+    out.x = x0; out.y = y0; out.w = w; out.h = h; out.cx = x0 + w * 0.5; out.cy = y0 + h * 0.5; out.inset = ins;
     return out;
 }

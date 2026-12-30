@@ -223,19 +223,21 @@ export function drawGridOverlaysFinale(
             );
         }
     }
-    // `[WXG-T-1486]` 拍 3→4 博物馆玻璃蒙版（影箱内凹暗边 + 三道对角光学反光 + 角标星闪，严裁在画芯内）
-    if (ironState.active && ironState.stage >= 3 && !snap.reduceMotion) {
-        computeIronMountFrame(snap, boardScale, fitTrayTopY(), hudProgressBarBottomY(), _overlayMountFrame, ironState.stage);
+    // `[WXG-T-1486 / WXG-T-1488]` 拍 3→4 与结算定格态：博物馆玻璃蒙版（影箱内凹暗边 + 三道对角光学反光 + 角标星闪，严裁在画芯内）
+    const showGlass = (ironState.active && ironState.stage >= 3 && !snap.reduceMotion) || ctx.ironSettled;
+    if (showGlass) {
+        const frameStage = ctx.ironSettled ? 4 : ironState.stage;
+        computeIronMountFrame(snap, boardScale, fitTrayTopY(), hudProgressBarBottomY(), _overlayMountFrame, frameStage);
         const gx = _overlayMountFrame.x + _overlayMountFrame.inset;
         const gy = _overlayMountFrame.y + _overlayMountFrame.inset;
         const gw = _overlayMountFrame.w - _overlayMountFrame.inset * 2;
         const gh = _overlayMountFrame.h - _overlayMountFrame.inset * 2;
-        const glassA = ironState.stage === 3 ? Math.max(0, Math.min(1, (ironState.peelProgress - 0.30) / 0.70)) : 1;
+        const glassA = ctx.ironSettled ? 1 : ironState.stage === 3 ? Math.max(0, Math.min(1, (ironState.peelProgress - 0.30) / 0.70)) : 1;
         if (glassA > 0.01) {
             builder.rect(gx, gy, gw, gh, { fill: withAlpha(VFX_WARM_WHITE, 0.045 * glassA), radius: 7 });
             builder.rect(gx, gy + gh - 6, gw, 6, { fill: withAlpha(palette.shadowInk, 0.16 * glassA), radius: 0 });
             builder.rect(gx, gy, 5, gh, { fill: withAlpha(palette.shadowInk, 0.13 * glassA), radius: 0 });
-            const drift = ironState.stage === 4 ? (ironState.sparkleProgress - 0.35) * 44 : (ironState.peelProgress - 0.5) * 28;
+            const drift = ctx.ironSettled ? 8 : ironState.stage === 4 ? (ironState.sparkleProgress - 0.35) * 44 : (ironState.peelProgress - 0.5) * 28;
             const uMid = (gx + gw * 0.5) - (gy + gh * 0.5);
             const minD = Math.min(gw, gh);
             const bw1 = minD * 0.22, uc1 = uMid - gw * 0.28 + drift;
@@ -248,38 +250,42 @@ export function drawGridOverlaysFinale(
             const n3 = ironBandQuad(gx, gy, gw, gh, uc3, bw3);
             if (n3 > 2) builder.polygon(ironBandOut, { fill: withAlpha(VFX_WARM_WHITE, 0.11 * glassA) }, n3 * 2);
             builder.rect(gx + 1, gy + 1, gw - 2, gh - 2, { stroke: withAlpha(VFX_WARM_WHITE, 0.34 * glassA), lineWidth: 1.5, radius: 6 });
-            starPointsInto(ironStarPts, gx + 22, gy + gh - 22, 10 + 3 * Math.sin(ironState.sparkleProgress * Math.PI * 2), 4, 15);
+            const starR = ctx.ironSettled ? 10 : 10 + 3 * Math.sin(ironState.sparkleProgress * Math.PI * 2);
+            starPointsInto(ironStarPts, gx + 22, gy + gh - 22, starR, 4, 15);
             builder.polygon(ironStarPts, { fill: withAlpha(VFX_WARM_WHITE, 0.52 * glassA) }, 8);
         }
     }
-    // `[WXG-T-1485 / WXG-T-1486]` 拍 4 展厅联动：右下角夸张三段式金色猫爪火漆章重锤盖印 + 底框「已收录」名牌
-    if (ironState.active && ironState.stage === 4 && !snap.reduceMotion) {
+    // `[WXG-T-1485 / WXG-T-1486 / WXG-T-1488]` 拍 4 与结算定格态：右下角金色猫爪火漆章 + 底木框居中「已收录」名牌
+    const showSealAndTag = (ironState.active && ironState.stage === 4 && !snap.reduceMotion) || ctx.ironSettled;
+    if (showSealAndTag) {
         const grand = snap.ironFinaleGrand === true;
-        const p4 = ironState.sparkleProgress;
-        const sealCx = _overlayMountFrame.x + _overlayMountFrame.w - 34;
-        const sealCy = _overlayMountFrame.y + 34;
+        const p4 = ctx.ironSettled ? 1 : ironState.sparkleProgress;
+        const sealCx = _overlayMountFrame.x + _overlayMountFrame.w - _overlayMountFrame.inset - 14;
+        const sealCy = _overlayMountFrame.y + _overlayMountFrame.inset + 18;
         if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.memorialSeal) && p4 >= 0.03) {
             let sealScale = 1, liftX = 0, liftY = 0, sealAlpha = 1;
-            if (grand) {
-                if (p4 < 0.20) {
-                    const u = (p4 - 0.03) / 0.17, accel = u * u * u;
-                    sealScale = 2.95 - 2.15 * accel; liftX = 18 * (1 - accel); liftY = 44 * (1 - accel); sealAlpha = Math.min(1, 0.18 + u * 1.15);
-                } else if (p4 < 0.29) {
-                    const u = (p4 - 0.20) / 0.09; sealScale = 0.80 + 0.38 * (1 - (1 - u) * (1 - u));
-                } else if (p4 < 0.37) {
-                    sealScale = 1.18 - 0.23 * ((p4 - 0.29) / 0.08);
-                } else if (p4 < 0.43) {
-                    sealScale = 0.95 + 0.05 * ((p4 - 0.37) / 0.06);
+            if (!ctx.ironSettled) {
+                if (grand) {
+                    if (p4 < 0.20) {
+                        const u = (p4 - 0.03) / 0.17, accel = u * u * u;
+                        sealScale = 2.95 - 2.15 * accel; liftX = 18 * (1 - accel); liftY = 44 * (1 - accel); sealAlpha = Math.min(1, 0.18 + u * 1.15);
+                    } else if (p4 < 0.29) {
+                        const u = (p4 - 0.20) / 0.09; sealScale = 0.80 + 0.38 * (1 - (1 - u) * (1 - u));
+                    } else if (p4 < 0.37) {
+                        sealScale = 1.18 - 0.23 * ((p4 - 0.29) / 0.08);
+                    } else if (p4 < 0.43) {
+                        sealScale = 0.95 + 0.05 * ((p4 - 0.37) / 0.06);
+                    }
+                } else {
+                    const u = Math.min(1, p4 / 0.24), e = u * u;
+                    sealScale = 1.85 - 0.85 * e; liftY = 20 * (1 - e); sealAlpha = Math.min(1, u * 1.5);
                 }
-            } else {
-                const u = Math.min(1, p4 / 0.24), e = u * u;
-                sealScale = 1.85 - 0.85 * e; liftY = 20 * (1 - e); sealAlpha = Math.min(1, u * 1.5);
             }
             const hNorm = Math.min(1, liftY / 44);
             builder.circle(sealCx + 3 + liftX * 0.5, sealCy - 4 - liftY * 0.35, (grand ? 34 : 26) * (0.9 + 0.35 * hNorm), {
                 fill: withAlpha(palette.shadowInk, (0.30 - 0.20 * hNorm) * sealAlpha),
             });
-            if (p4 >= 0.19 && p4 <= 0.62) {
+            if (!ctx.ironSettled && p4 >= 0.19 && p4 <= 0.62) {
                 if (p4 < 0.32) {
                     const fu = (p4 - 0.19) / 0.13;
                     builder.circle(sealCx, sealCy, 26 + 38 * fu, { fill: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.64 * (1 - fu)) });
@@ -311,13 +317,13 @@ export function drawGridOverlaysFinale(
             _sealOpts.alpha = sealAlpha;
             builder.blit(DIALOG_CONTENT_TEXTURES.memorialSeal, sealCx + liftX - sw * 0.5, sealCy + liftY - sh * 0.5, sw, sh, _sealOpts);
         }
-        const tagA = Math.min(1, Math.max(0, (p4 - 0.10) / 0.20));
+        const tagA = ctx.ironSettled ? 1 : Math.min(1, Math.max(0, (p4 - 0.10) / 0.20));
         if (tagA > 0.01) {
             const label = snap.levelName ? `已收录 · ${snap.levelName}` : '已收录展厅';
             const tagH = 30;
-            const tagW = Math.min(_overlayMountFrame.w - 110, Math.max(146, label.length * 19 + 38));
-            const tagCx = _overlayMountFrame.cx - 18;
-            const tagCy = _overlayMountFrame.y + 8;
+            const tagW = Math.min(_overlayMountFrame.w - _overlayMountFrame.inset * 2 - 44, Math.max(136, label.length * 19 + 34));
+            const tagCx = _overlayMountFrame.cx - 12;
+            const tagCy = _overlayMountFrame.y + _overlayMountFrame.inset * 0.5;
             builder.rect(tagCx - tagW * 0.5, tagCy - tagH * 0.5, tagW, tagH, {
                 fill: withAlpha(WOOD_CONTROL_INK.walnutInset, 0.98 * tagA),
                 stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.95 * tagA),
