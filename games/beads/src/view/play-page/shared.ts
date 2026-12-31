@@ -25,7 +25,7 @@ import type { BeadsSnapshot } from '../../game/state.js';
 import { drawLiftBeadShadow, type FillPopEnvelope } from '../bead-render.js';
 import { menuBitmapReady } from '../bitmap-ready.js';
 import { withAlpha, type BeadInks, type BeadsPalette } from '../palette.js';
-import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../config/wood-palette.js';
+import { COMBO_PLAQUE_INK, PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../config/wood-palette.js';
 import { estimateLabelWidth } from '../wood-controls.js';
 export { ringFitRadius, drawIdleHintRing } from '../locate-vfx.js';
 export const PLAN_D_URGENT_GLOW = PLAY_PLAN_D_TOKENS.urgentGlow;
@@ -316,17 +316,16 @@ export const flightPopScratch: FillPopEnvelope = {
   shadowDy: 0,
 };
 
-/** `[WXG-T-1291 · spec §3.5-2]` 暖木心流胶囊几何（188×34，锚在闹钟胶囊正下方 10px 净空）。 */
-const FLOW_CAPSULE_W = 188;
-const FLOW_CAPSULE_H = 34;
+/** `[WXG-T-1291 · spec §3.5-2 / WXG-T-1489]` 暖木心流胶囊几何（236×42，放大字号+严格居中）。 */
+const FLOW_CAPSULE_W = 236;
+const FLOW_CAPSULE_H = 42;
 const FLOW_CAPSULE_GAP = 10;
-const FLOW_CAPSULE_BADGE_W = 54;
+const FLOW_CAPSULE_BADGE_W = 62;
 const FLOW_CAPSULE_BAR_H = 5;
-const FLOW_CAPSULE_FONT = 'bold 18px sans-serif';
-const FLOW_CAPSULE_BADGE_FONT = 'bold 17px sans-serif';
-const FLOW_CAPSULE_FONT_CRIT = 'bold 21px sans-serif';
-const FLOW_CAPSULE_BADGE_FONT_CRIT = 'bold 20px sans-serif';
-const FLOW_CAPSULE_BADGE_TEXT_X_OFFSET = 12;
+const FLOW_CAPSULE_FONT = 'bold 22px sans-serif';
+const FLOW_CAPSULE_BADGE_FONT = 'bold 19px sans-serif';
+const FLOW_CAPSULE_FONT_CRIT = 'bold 25px sans-serif';
+const FLOW_CAPSULE_BADGE_FONT_CRIT = 'bold 22px sans-serif';
 /** `[WXG-T-1424 · #18]` 暴击暖金粒子模块级定长池（`x,y` 交错；⚠ 立即消费，热路径零分配）。 */
 const _critParticleXY = new Float32Array(FLOW_COMBO_CRIT_PARTICLE_COUNT * 2);
 const CRIT_SPREAD_RAD = (FLOW_COMBO_CRIT_PARTICLE_SPREAD_DEG * Math.PI) / 180;
@@ -364,13 +363,14 @@ export function drawFlowComboCapsule(builder: RenderModelBuilder, snap: BeadsSna
     const h = FLOW_CAPSULE_H * cs;
     const x = cs === 1 ? x0 : DESIGN_W / 2 - w / 2;
     const y = cs === 1 ? y0 : cy0 - h / 2;
-    const cy = cy0;
     // 暗胡桃木底 + 锻金描边（`[WXG-T-1291 · spec §3.5-8]` K-253 双腿：Lv1–Lv2 暖木 9-slice /
     // Lv3–Lv4 锻金 9-slice；缺图走程序化暗胡桃木圆角）。
     const capsuleTex = snap.flowComboTier >= 3
         ? DIALOG_CONTENT_TEXTURES.comboPlaqueLv3Gold
         : DIALOG_CONTENT_TEXTURES.comboPlaqueLv1Wood;
-    if (menuBitmapReady(capsuleTex)) {
+    const hasBitmap = menuBitmapReady(capsuleTex);
+    const onGoldBitmap = snap.flowComboTier >= 3 && hasBitmap;
+    if (hasBitmap) {
         builder.blit(capsuleTex, x, y, w, h, {
             fx: snap.flowComboTier >= 3 ? FLOW_PLAQUE_GOLD_SLICE : FLOW_PLAQUE_WOOD_SLICE,
         });
@@ -382,28 +382,31 @@ export function drawFlowComboCapsule(builder: RenderModelBuilder, snap: BeadsSna
             radius: h / 2,
         });
     }
-    // 左侧倍率徽标（×1.5 / ×2.5 / ×4 / ×5，零字符串分配查档）。
-    const badgeX = x + 7 * cs;
-    const badgeY = y + (h - 22 * cs) / 2;
-    builder.rect(badgeX, badgeY, FLOW_CAPSULE_BADGE_W * cs, 22 * cs, {
+    const textCy = y + 9 * cs + (h - 9 * cs) * 0.5;
+    // 左侧倍率徽标（×1.5 / ×2.5 / ×4 / ×5；金底走深咖高对比字色，避免被位图压底发虚）。
+    const badgeX = x + 10 * cs;
+    const badgeH = 24 * cs;
+    const badgeY = textCy - badgeH / 2;
+    builder.rect(badgeX, badgeY, FLOW_CAPSULE_BADGE_W * cs, badgeH, {
         fill: WOOD_CONTROL_INK.confirmBg,
         stroke: WOOD_CONTROL_INK.amberTabBorder,
         lineWidth: 1.5,
-        radius: 11 * cs,
+        radius: badgeH / 2,
     });
     const mult = snap.flowComboMultiplier;
     const multLabel = mult >= 5 ? '×5' : mult >= 4 ? '×4' : mult >= 2.5 ? '×2.5' : '×1.5';
-    builder.text(badgeX + (FLOW_CAPSULE_BADGE_W * cs) / 2, cy, multLabel, {
-        fill: WOOD_CONTROL_INK.goldAccent,
+    builder.text(badgeX + (FLOW_CAPSULE_BADGE_W * cs) / 2, textCy, multLabel, {
+        fill: onGoldBitmap ? COMBO_PLAQUE_INK.lv3Text : WOOD_CONTROL_INK.goldAccent,
         font: critFont ? FLOW_CAPSULE_BADGE_FONT_CRIT : FLOW_CAPSULE_BADGE_FONT,
         align: 'center',
         baseline: 'middle',
     });
-    // 右侧「连击 ×N」。
-    builder.text(x + w - FLOW_CAPSULE_BADGE_TEXT_X_OFFSET * cs, cy + cs, `连击 ×${snap.flowComboStreak}`, {
-        fill: WOOD_CONTROL_INK.contentText,
+    // 右侧「连击 ×N」：在右半区严格水平 + 垂直居中，金底切深咖高对比字色。
+    const rightCx = x + (10 + FLOW_CAPSULE_BADGE_W + 6) * cs + (w - (26 + FLOW_CAPSULE_BADGE_W) * cs) * 0.5;
+    builder.text(rightCx, textCy, `连击 ×${snap.flowComboStreak}`, {
+        fill: onGoldBitmap ? COMBO_PLAQUE_INK.lv3Text : WOOD_CONTROL_INK.contentText,
         font: critFont ? FLOW_CAPSULE_FONT_CRIT : FLOW_CAPSULE_FONT,
-        align: 'right',
+        align: 'center',
         baseline: 'middle',
     });
     // 底部 5px 实时收缩熔金进度条（reduceMotion 静态同终值）。

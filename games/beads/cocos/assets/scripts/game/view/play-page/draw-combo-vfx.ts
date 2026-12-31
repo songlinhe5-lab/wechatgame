@@ -336,6 +336,31 @@ function drawUrgentScreenRim(builder: RenderModelBuilder, alpha: number): void {
     drawBand(0, 6, alpha); // 贴屏边缘主警示线（距边 0..6px）
 }
 
+/** `[WXG-T-1489]` 高连击（Fever）极柔贴屏外缘暖阳晕：取代硬矩形大框，不切割花朵剪影与进度条。 */
+function drawFeverScreenVignette(builder: RenderModelBuilder, alpha: number, accent: string): void {
+    if (!(alpha > 0)) return;
+    const visXMin = liveVisibleXMinVal();
+    const visXMax = liveVisibleXMaxVal();
+    const fullW = visXMax - visXMin;
+    const fullH = builder.height;
+    const drawBand = (inset: number, thick: number, bandAlpha: number): void => {
+        if (thick <= 0 || bandAlpha <= 0) return;
+        const fill = withAlpha(accent, bandAlpha);
+        const sideY = inset + thick;
+        const sideH = Math.max(0, fullH - sideY * 2);
+        const innerW = Math.max(0, fullW - inset * 2);
+        builder.rect(visXMin + inset, fullH - inset - thick, innerW, thick, { fill });
+        builder.rect(visXMin + inset, inset, innerW, thick, { fill });
+        if (sideH > 0) {
+            builder.rect(visXMin + inset, sideY, thick, sideH, { fill });
+            builder.rect(visXMax - inset - thick, sideY, thick, sideH, { fill });
+        }
+    };
+    drawBand(24, 18, alpha * 0.14);
+    drawBand(10, 14, alpha * 0.32);
+    drawBand(0, 10, alpha * 0.58);
+}
+
 /** 连击特效：盘缘优先级栈 + 三档主特效 + 续连微脉冲 + 四档飘字牌面/火星池。 */
 export function drawComboVfx(
     builder: RenderModelBuilder,
@@ -363,8 +388,12 @@ export function drawComboVfx(
             ? FLOW_FEVER_RIM_ALPHA_STATIC
             : FLOW_FEVER_RIM_ALPHA_MID
               + FLOW_FEVER_RIM_ALPHA_AMP * Math.sin((snap.phaseElapsed * 1000 / FLOW_FEVER_RIM_PERIOD_MS) * Math.PI * 2);
-        drawBoardHalo(builder, snap, feverAlpha, 0, COMBO_HALO_W, haloGlow);
-        drawBoardHalo(builder, snap, feverAlpha * 0.6, COMBO_HALO_W + 2, COMBO_HALO_W, haloGlow);
+        if (gpuVfxActive) {
+            drawFeverScreenVignette(builder, feverAlpha * 0.65, haloGlow);
+        } else {
+            drawBoardHalo(builder, snap, feverAlpha, 0, COMBO_HALO_W, haloGlow);
+            drawBoardHalo(builder, snap, feverAlpha * 0.6, COMBO_HALO_W + 2, COMBO_HALO_W, haloGlow);
+        }
     }
     if (auraRimOn) {
         const auraAlpha = rm
@@ -523,41 +552,74 @@ export function drawComboVfx(
             const ty = Math.min(yHi, Math.max(yLo, rawTy));
             const sc = Math.min(COMBO_TOAST_MAX_SCALE, Math.max(0, comboToastSample.scale));
             const points = snap.comboToastPoints[i] ?? 0;
-            if (sc > 0) {
-                drawComboPlaque(builder, tier, tx, ty, sc, a, rm, snap.comboToastProgress[i]!, haloGlow, gpuVfxActive);
-                drawComboSparks(builder, tx, ty, tier, snap.comboToastProgress[i]!, a, sc, starAccent, rm);
-            }
-            const font = 'bold ' + Math.max(8, Math.round(COMBO_TOAST_FONT_BASE * comboToastSample.scale)) + 'px sans-serif';
-            // `[WXG-T-1428 T-Fix-06/07]` Lv4 皇冠占顶缘 ⇒ 主文字下移 7dp 避让（其余档零偏移；y-up 下减 y 才是下移）。
-            const lv4Drop = tier >= 4 ? FLOW_TOAST_LV4_TEXT_DROP * sc : 0;
-            const textInk = tier >= 4
-                ? COMBO_PLAQUE_INK.lv4Text
-                : tier === 3
-                    ? COMBO_PLAQUE_INK.lv3Text
-                    : tier === 2
-                        ? COMBO_PLAQUE_INK.lv2Text
-                        : COMBO_PLAQUE_INK.lv1Text;
-            builder.text(tx, ty - 1 - lv4Drop, label, {
-                fill: withAlpha(tier === 3 ? COMBO_PLAQUE_INK.lv3Edge : WOOD_CONTROL_INK.confirmTop, 0.55 * a),
-                font,
-                align: 'center',
-                baseline: 'middle',
-            });
-            builder.text(tx, ty - lv4Drop, label, { fill: withAlpha(textInk, a), font, align: 'center', baseline: 'middle' });
-            if (points > 0) {
-                const ptsFont = 'bold ' + Math.max(8, Math.round(FLOW_TOAST_POINTS_FONT_SIZE * comboToastSample.scale)) + 'px sans-serif';
-                builder.text(tx, ty - 26 * sc - 1, `+${points}`, {
-                    fill: withAlpha(WOOD_CONTROL_INK.confirmTop, 0.55 * a),
-                    font: ptsFont,
+            if (gpuVfxActive) {
+                // `[WXG-T-1489 · 方案 A]` GPU 生产态改为无框立体描边飘字，去掉盘中厚重雕花大牌遮挡。
+                if (sc > 0) {
+                    drawComboSparks(builder, tx, ty, tier, snap.comboToastProgress[i]!, a * 0.85, sc * 0.72, starAccent, rm);
+                }
+                const basePx = tier >= 4 ? 38 : tier === 3 ? 35 : tier === 2 ? 32 : 28;
+                const font = 'bold ' + Math.max(10, Math.round(basePx * sc)) + 'px sans-serif';
+                const outline = withAlpha(COMBO_PLAQUE_INK.lv2Fill, 0.88 * a);
+                const mainFill = tier >= 4
+                    ? COMBO_PLAQUE_INK.lv4Stroke
+                    : tier === 3
+                        ? COMBO_PLAQUE_INK.lv3Fill
+                        : tier === 2
+                            ? COMBO_PLAQUE_INK.lv3Stroke
+                            : COMBO_PLAQUE_INK.lv1Text;
+                builder.text(tx, ty - 3, label, { fill: withAlpha(WOOD_CONTROL_INK.confirmTop, 0.55 * a), font, align: 'center', baseline: 'middle' });
+                builder.text(tx - 2, ty, label, { fill: outline, font, align: 'center', baseline: 'middle' });
+                builder.text(tx + 2, ty, label, { fill: outline, font, align: 'center', baseline: 'middle' });
+                builder.text(tx, ty - 2, label, { fill: outline, font, align: 'center', baseline: 'middle' });
+                builder.text(tx, ty + 2, label, { fill: outline, font, align: 'center', baseline: 'middle' });
+                builder.text(tx, ty, label, { fill: withAlpha(mainFill, a), font, align: 'center', baseline: 'middle' });
+                if (points > 0) {
+                    const py = ty - 32 * sc;
+                    const ptsFont = 'bold ' + Math.max(9, Math.round(22 * sc)) + 'px sans-serif';
+                    const ptsOut = withAlpha(COMBO_PLAQUE_INK.lv2Fill, 0.85 * a);
+                    builder.text(tx - 1.5, py, `+${points}`, { fill: ptsOut, font: ptsFont, align: 'center', baseline: 'middle' });
+                    builder.text(tx + 1.5, py, `+${points}`, { fill: ptsOut, font: ptsFont, align: 'center', baseline: 'middle' });
+                    builder.text(tx, py - 1.5, `+${points}`, { fill: ptsOut, font: ptsFont, align: 'center', baseline: 'middle' });
+                    builder.text(tx, py + 1.5, `+${points}`, { fill: ptsOut, font: ptsFont, align: 'center', baseline: 'middle' });
+                    builder.text(tx, py, `+${points}`, { fill: withAlpha(COMBO_PLAQUE_INK.lv1Text, a), font: ptsFont, align: 'center', baseline: 'middle' });
+                }
+            } else {
+                if (sc > 0) {
+                    drawComboPlaque(builder, tier, tx, ty, sc, a, rm, snap.comboToastProgress[i]!, haloGlow, false);
+                    drawComboSparks(builder, tx, ty, tier, snap.comboToastProgress[i]!, a, sc, starAccent, rm);
+                }
+                const font = 'bold ' + Math.max(8, Math.round(COMBO_TOAST_FONT_BASE * comboToastSample.scale)) + 'px sans-serif';
+                // `[WXG-T-1428 T-Fix-06/07]` Lv4 皇冠占顶缘 ⇒ 主文字下移 7dp 避让（其余档零偏移；y-up 下减 y 才是下移）。
+                const lv4Drop = tier >= 4 ? FLOW_TOAST_LV4_TEXT_DROP * sc : 0;
+                const textInk = tier >= 4
+                    ? COMBO_PLAQUE_INK.lv4Text
+                    : tier === 3
+                        ? COMBO_PLAQUE_INK.lv3Text
+                        : tier === 2
+                            ? COMBO_PLAQUE_INK.lv2Text
+                            : COMBO_PLAQUE_INK.lv1Text;
+                builder.text(tx, ty - 1 - lv4Drop, label, {
+                    fill: withAlpha(tier === 3 ? COMBO_PLAQUE_INK.lv3Edge : WOOD_CONTROL_INK.confirmTop, 0.55 * a),
+                    font,
                     align: 'center',
                     baseline: 'middle',
                 });
-                builder.text(tx, ty - 26 * sc, `+${points}`, {
-                    fill: withAlpha(tier === 3 ? COMBO_PLAQUE_INK.lv3Text : WOOD_CONTROL_INK.confirmText, a),
-                    font: ptsFont,
-                    align: 'center',
-                    baseline: 'middle',
-                });
+                builder.text(tx, ty - lv4Drop, label, { fill: withAlpha(textInk, a), font, align: 'center', baseline: 'middle' });
+                if (points > 0) {
+                    const ptsFont = 'bold ' + Math.max(8, Math.round(FLOW_TOAST_POINTS_FONT_SIZE * comboToastSample.scale)) + 'px sans-serif';
+                    builder.text(tx, ty - 26 * sc - 1, `+${points}`, {
+                        fill: withAlpha(WOOD_CONTROL_INK.confirmTop, 0.55 * a),
+                        font: ptsFont,
+                        align: 'center',
+                        baseline: 'middle',
+                    });
+                    builder.text(tx, ty - 26 * sc, `+${points}`, {
+                        fill: withAlpha(tier === 3 ? COMBO_PLAQUE_INK.lv3Text : WOOD_CONTROL_INK.confirmText, a),
+                        font: ptsFont,
+                        align: 'center',
+                        baseline: 'middle',
+                    });
+                }
             }
         }
     }
@@ -583,15 +645,16 @@ export function drawTimeBonusFlies(
         const col = snap.timeFlyCols[i]!;
         if (row < 0 || col < 0) continue;
         const x0 = comboCellCenterX(snap, col);
+        const startX = snap.comboToastCount > 0 ? Math.min(DESIGN_W - 60, x0 + 46) : x0;
         const y0 = comboCellCenterY(snap, row);
         const p = snap.timeFlyProgress[i]!;
-        let px = x0;
+        let px = startX;
         let py = y0 + 34;
         let alpha = 1;
         if (rm) {
             alpha = Math.max(0, 1 - p);
         } else {
-            timeFlyPointInto(p, x0, y0, targetX, targetY, timeFlyPoint);
+            timeFlyPointInto(p, startX, y0, targetX, targetY, timeFlyPoint);
             px = timeFlyPoint.x;
             py = timeFlyPoint.y;
             alpha = timeFlyPoint.alpha;
