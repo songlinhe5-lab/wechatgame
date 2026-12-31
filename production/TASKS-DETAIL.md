@@ -18943,5 +18943,17 @@ tick 18.1  引 3.5  空 16.4 ms
   3. **P2-3 浮牌避让与音效乐句分层**：`vfx-burst.ts::drawPowerupPlaque` 自适应避让高盘面、沙漏冻结条与上方连击飘字并钳位不低于 `TRAY_BAND.yMax + 72`；`solver-fx-queue.ts` 暴露 `visualActive` 并透传 `(waveIdx, waveTotal)`；`boot-state-hosts.ts` 与 `snapshot-ops.ts` 接入 `visualActive` 抑制门；`core-systems-wiring.ts::onVisualWaveImpact` 随波前奏响升调五声音阶与尾波定音（首波 `light` / ≥3 末波 `medium`）；`smart-exec.ts` 统一先 push/arm 后 emit `bead:placed` 消除 t=0 抢拍。
 - **验证**：`framework:sync:check` / `typecheck`（0 错）/ `check:es5spread`（458 件）/ `check:tasks` / `kb:check` 全绿；`powerup-p2-polish` 5/5 及 8 套既有套件（`powerup-p0-bugfixes`、`powerup-gpu-vfx-polish`、`powerup-gpu-vfx-events`、`powerup-v2-aiming-and-smart-vfx`、`powerup-phase1-unification`、`powerup-inventory-and-hourglass`、`effects-dispatch`、`replay-facility`）全绿。如实披露：`powerup-p1-visual-and-haptic` 中 `trayRestore` `delay >= 45` 条数受并行提交 `800a3376a`（改 Beat 2 短风弧 `delay: 42/74/106`）影响为 2/3；`powerup-upgrade-and-flow-aura` S7 轨道二有 3 项既有无关红灯；`check:arch` 5 项均为未触碰文件存量债。
 
+## WXG-T-1496
+
+- **标题**：beads·修复高锚点抖豆筛浮牌避让筛圈上沿
+- **负责**：本会话
+- **状态**：✅ 完成（2026-12-31）
+- **核心改动**：
+  1. `powerup-vfx-state.ts`：将 `sieveRow / sieveCol / sieveRadius` 清理门细化为 `!fxActive && this.plaqueElapsedMs < 0`（`swapArcCount` 仍在 `!fxActive` 时即清），避免浮牌播期筛圈锚点提前归零引起位置跳变。
+  2. `vfx-burst.ts::drawPowerupPlaque`：当 `kind === 'randomRestore'` 且筛圈与浮牌水平重叠、纵向落入 `[sieveY - sieveR - 36, sieveY + sieveR + 36]` 时，优先上移至 `aboveY <= safeTop`，否则下移至 `Math.max(minY, sieveY - sieveR - 36)`。
+  3. `powerup-p2-polish.test.ts`：补齐高锚点筛圈避让与 `PowerupVfxState.step` 延迟清理回归用例。
+- **验证**：`framework:sync:check` / `typecheck` / `check:es5spread` / `check:tasks` / `kb:check` 全绿；3 套单测 **27/27** 全绿（`powerup-p2-polish` 6/6、`powerup-v2-aiming-and-smart-vfx` 13/13、`powerup-gpu-vfx-polish` 8/8）。
+
+
 
 

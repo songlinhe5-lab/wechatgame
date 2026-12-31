@@ -179,7 +179,7 @@ export class PowerupVfxState {
     }
     if (!fxActive) {
       if (this.swapArcCount > 0) this.swapArcCount = 0;
-      if (this.sieveRadius > 0) {
+      if (this.plaqueElapsedMs < 0 && this.sieveRadius > 0) {
         this.sieveRow = -1;
         this.sieveCol = -1;
         this.sieveRadius = 0;

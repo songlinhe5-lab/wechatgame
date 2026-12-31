@@ -31,8 +31,10 @@ import {
 import { DESIGN_H, DESIGN_W, TRAY_BAND } from '../src/config/tuning/layout.js';
 import { POWERUP_SWAP_ARC_MAX } from '../src/config/tuning/motion-solver.js';
 import { BeadsGame } from '../src/game/beads-game.js';
+import { PowerupVfxState } from '../src/game/beads-game/feedback-fx/powerup-vfx-state.js';
 import { createSnapshot } from '../src/game/state.js';
 import { findBestWindowAnchor } from '../src/systems/powerup-smart-solver.js';
+import { boardCenterY } from '../src/view/play-page/shared.js';
 import { drawPowerupPlaque, drawSwapArcs } from '../src/view/play-page/powerup/vfx-burst.js';
 import { simpleTestLevel } from './helpers.js';
 
@@ -226,6 +228,36 @@ describe('P2-3: 浮牌智能避让与音效乐句分层', () => {
     expect(yFreeze).toBeLessThanOrEqual(yBase);
     expect(yCombo).toBeLessThan(yBase);
     expect(yCombo).toBeGreaterThanOrEqual(TRAY_BAND.yMax + 40);
+  });
+
+  it('高锚点 randomRestore 浮牌避开筛圈上沿，且筛圈锚点在浮牌播完前不清零', () => {
+    const snap = makeSnap();
+    snap.powerupPlaqueText = '筛出 20 颗';
+    snap.powerupPlaqueKind = 'randomRestore';
+    snap.powerupPlaqueProgress = 0.5;
+    snap.gridTop = 1040;
+    snap.powerupSieveRow = 2;
+    snap.powerupSieveCol = 5;
+    snap.powerupSieveRadius = 4.6;
+    const sieveY = boardCenterY(snap, snap.powerupSieveRow);
+    const sieveR = snap.powerupSieveRadius * snap.gridCell * 1.08;
+
+    const b = new RenderModelBuilder(DESIGN_W, DESIGN_H);
+    b.begin();
+    drawPowerupPlaque(b, snap);
+    const txt = b.end().commands.find((c) => c.kind === 'text') as { y: number };
+    const avoided = txt.y <= sieveY - sieveR - 26 || txt.y >= sieveY + sieveR + 26;
+    expect(avoided).toBe(true);
+    expect(txt.y).toBeGreaterThanOrEqual(TRAY_BAND.yMax + 40);
+
+    const vfx = new PowerupVfxState();
+    vfx.setSievePreview(2, 5, 4.6);
+    vfx.startPlaque('筛出 20 颗', 'randomRestore');
+    vfx.step(0.5, false);
+    expect(vfx.sieveRadius).toBeCloseTo(4.6, 4);
+    vfx.step(0.6, false);
+    expect(vfx.sieveRadius).toBe(0);
+    expect(vfx.sieveRow).toBe(-1);
   });
 
   it('三道具 t=0 仅播器物音不抢发 sfx_place；windowRestore 波前推进奏响升调五声音阶', () => {

@@ -279,7 +279,23 @@ export function drawPowerupPlaque(
   const w = Math.max(180, text.length * 24 + 54) * scale;
   const h = 52 * scale;
   const x = (DESIGN_W - w) * 0.5;
-  const y = Math.min(safeTop, baseY + rise) - h * 0.5;
+  let cy = Math.min(safeTop, baseY + rise);
+  if (
+    kind === 'randomRestore'
+    && snap.powerupSieveRow >= 0
+    && snap.powerupSieveCol >= 0
+    && snap.powerupSieveRadius > 0
+  ) {
+    const sieveX = boardCenterX(snap, snap.powerupSieveCol);
+    const sieveY = boardCenterY(snap, snap.powerupSieveRow);
+    const sieveR = snap.powerupSieveRadius * snap.gridCell * 1.08;
+    const xOverlap = sieveX + sieveR >= x && sieveX - sieveR <= x + w;
+    if (xOverlap && cy >= sieveY - sieveR - 36 && cy <= sieveY + sieveR + 36) {
+      const aboveY = sieveY + sieveR + 36;
+      cy = aboveY <= safeTop ? aboveY : Math.max(minY, sieveY - sieveR - 36);
+    }
+  }
+  const y = cy - h * 0.5;
   const borderHex = kind === 'hourglass'
     ? PLAY_PLAN_D_TOKENS.celadonRim
     : !theme.isClassic
