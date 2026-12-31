@@ -73,6 +73,7 @@ export function drawComboPlaque(
     rm: boolean,
     p: number,
     haloGlow: string,
+    gpuVfxActive = false,
 ): void {
     const idx = tier >= 4 ? 3 : tier === 3 ? 2 : tier === 2 ? 1 : 0;
     const plateW = COMBO_PLAQUE_W[idx]! * sc;
@@ -194,7 +195,7 @@ export function drawComboPlaque(
         plaqueSweepVerts[6] = x0t; plaqueSweepVerts[7] = yT;
         builder.polygon(plaqueSweepVerts, { fill: withAlpha(COMBO_PLAQUE_INK.lv3Stroke, (idx === 3 ? 0.45 : 0.4) * a) }, 8);
     }
-    if (idx === 3 && p > 0 && p < COMBO_LV4_WAVE_END) {
+    if (!gpuVfxActive && idx === 3 && p > 0 && p < COMBO_LV4_WAVE_END) {
         const sp = p / COMBO_LV4_WAVE_END;
         const fade = 1 - sp;
         builder.circle(tx, ty, (0.55 + 0.35 * sp) * plateW, {

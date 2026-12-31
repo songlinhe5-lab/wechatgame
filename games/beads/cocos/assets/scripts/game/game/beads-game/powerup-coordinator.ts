@@ -398,11 +398,23 @@ export class PowerupCoordinator {
       outcome.type,
       outcome.type === 'windowRestore' ? (wr ? { ironRect: wr } : undefined) : outcome.type === 'trayRestore' ? anchor : undefined,
     );
+    let traySpan: { minSlot: number; maxSlot: number } | undefined;
+    if (outcome.type === 'trayRestore' && outcome.traySlots && outcome.traySlots.length > 0) {
+      let minSlot = outcome.traySlots[0]!;
+      let maxSlot = outcome.traySlots[0]!;
+      for (let i = 1; i < outcome.traySlots.length; i++) {
+        const s = outcome.traySlots[i]!;
+        if (s < minSlot) minSlot = s;
+        if (s > maxSlot) maxSlot = s;
+      }
+      traySpan = { minSlot, maxSlot };
+    }
     emitPowerupSweepVfx(this._host, outcome.type, {
       anchorRow: outcome.type === 'windowRestore' && wr ? Math.floor(wr.row + wr.rows * 0.5) : anchor.brushToRow,
       anchorCol: outcome.type === 'windowRestore' && wr ? Math.floor(wr.col + wr.cols * 0.5) : anchor.brushToCol,
       beadCount: outcome.affectedCells.length,
       windowRect: wr,
+      traySpan,
     });
     // `[WXG-T-1358 · T-Fix-02]` `_execTrayPlan` 返回本批是否触发通关/过 stage：冲刺模式
     // 同步切入下一 Stage 会装入全新未完成棋盘，不能再用 `!this._grid.isComplete()` 判通关。
@@ -446,7 +458,14 @@ export class PowerupCoordinator {
   execTrayPlan(plan: readonly TrayMove[]): boolean {
     // [WXG-T-1166 · TODO-AV-03] trayRestore 归位批前开批（`plan.length > 0` 一次；plan 与动手
     // 同帧、理论必落 ≥1 颗，防御 `continue` 全灭为不可达面）。
-    if (plan.length > 0) this._host.fx.beginPlaceBatch();
+    if (plan.length > 0) {
+      this._host.fx.powerupVfx.clearSwapArcs();
+      this._host.fx.beginPlaceBatch();
+    }
+    const executed: Array<{
+      slot: number; color: number; targetRow: number; targetCol: number;
+      evictRow: number; evictCol: number; evicted: number;
+    }> = [];
     for (let i = plan.length - 1; i >= 0; i--) {
       const m = plan[i]!;
       this._host.conservation.mark(); // 哨兵入口（托→盘）
@@ -454,11 +473,12 @@ export class PowerupCoordinator {
       const bead = slot && slot.state !== 'free' ? slot.colorIdx : 0;
       if (!bead) continue; // 防御：plan 与动手同帧，理论不可达
       const target = this._host.grid.cell(m.targetRow, m.targetCol)!;
+      let evicted = 0;
       if (target.state === 'empty') {
         if (!this._host.grid.fill(m.targetRow, m.targetCol, bead)) continue;
       } else if (m.evictRow >= 0) {
         // 换出：被占珠落 evict 空格（fill），托盘珠进目标格（setBead 改珠色）。
-        const evicted = target.beadColorIdx;
+        evicted = target.beadColorIdx;
         if (!this._host.grid.fill(m.evictRow, m.evictCol, evicted)) continue;
         this._host.grid.setBead(m.targetRow, m.targetCol, bead);
       } else {
@@ -470,9 +490,30 @@ export class PowerupCoordinator {
       // [WXG-T-1147] 先 push 后 emit：批量抑制门（`attachAudioCues` 读 `fx.groupLanding`）
       // 在发事件时必须已见队列 ⇒ 本批发声改由触底拍接管。事件序逐颗不变。
       this._host.fx.pushGroupLand(m.targetRow, m.targetCol, i);
-      this._host.fx.pushTrayToBoard(m.slot, m.targetRow, m.targetCol, bead, plan.length - 1 - i, plan.length);
+      executed.push({
+        slot: m.slot, color: bead, targetRow: m.targetRow, targetCol: m.targetCol,
+        evictRow: m.evictRow, evictCol: m.evictCol, evicted,
+      });
       this._host.emit('bead:placed', { row: m.targetRow, col: m.targetCol, colorIdx: bead, slot: m.slot });
       this._host.conservation.check('trayRestore 归位');
+    }
+    // 因果双拍发射（`[WXG-T-1489]`）：①被挤错位珠先静音跳出腾坑 ②托盘珠左→右顺扫入槽。
+    executed.reverse();
+    let evictCount = 0;
+    for (let i = 0; i < executed.length; i++) if (executed[i]!.evictRow >= 0) evictCount += 1;
+    let evIdx = 0;
+    for (let i = 0; i < executed.length; i++) {
+      const ex = executed[i]!;
+      if (ex.evictRow >= 0) {
+        this._host.fx.pushBoardToBoard(ex.targetRow, ex.targetCol, ex.evictRow, ex.evictCol, ex.evicted, evIdx, evictCount, 0, true, 135);
+        this._host.fx.powerupVfx.pushSwapArc(ex.targetRow, ex.targetCol, ex.evictRow, ex.evictCol, ex.evicted);
+        evIdx += 1;
+      }
+    }
+    const sweepBaseDelayMs = evictCount > 0 ? 75 : 20;
+    for (let i = 0; i < executed.length; i++) {
+      const ex = executed[i]!;
+      this._host.fx.pushTrayToBoard(ex.slot, ex.targetRow, ex.targetCol, ex.color, i, executed.length, sweepBaseDelayMs);
     }
     // 同帧可能达成零错位 ⇒ cleared-priority（与 SolverFxController.step 序列末同判例）。
     const completed = this._host.grid.isComplete();

@@ -39,6 +39,8 @@ export type FlightSlot = {
   batchBase: number;
   /** `[WXG-T-1285 · spec §3.4]` 本批总颗数：触底帧按它分档冲击（0/1/2）、脉冲（≥4）与涟漪（≥9）。 */
   batchSize: number;
+  /** `[WXG-T-1489]` 静音腾坑飞行（被换出错位珠先跳开让位：零落子音、零庆祝冲击环）。 */
+  silent: boolean;
 };
 
 /**
@@ -70,7 +72,7 @@ export class FlightPool {
   private readonly _flights: FlightSlot[] = Array.from({ length: FLIGHT_POOL_MAX }, () => ({
     active: false, kind: 0, fromRow: -1, fromCol: -1, toRow: -1, toCol: -1, slot: -1,
     colorIdx: 0, order: 0, lastInBatch: true, delayMs: 0, durationMs: 0, elapsedMs: 0,
-    popMs: 0, beatFired: false, batchId: -1, batchBase: 0, batchSize: 1,
+    popMs: 0, beatFired: false, batchId: -1, batchBase: 0, batchSize: 1, silent: false,
   }));
   /** [T-244] 组批量落座队列（定长 `GROUP_LAND_MAX`，首次登记惰性建）。 */
   private _groupLandFx: GroupLandFx | null = null;
@@ -184,26 +186,31 @@ export class FlightPool {
   }
 
   /** 托→盘：按三次 ease-out 贝塞尔曲线错峰（前段间隔长、后段渐短，≥20 颗几乎同时起飞）。 */
-  pushTrayToBoard(slot: number, toRow: number, toCol: number, colorIdx: number, order = 0, count = 1): boolean {
+  pushTrayToBoard(slot: number, toRow: number, toCol: number, colorIdx: number, order = 0, count = 1, baseDelayMs = 0): boolean {
     const n = Math.max(1, count);
-    const delay = n <= 1 ? 0 : placementFlightDelayMs(order);
-    return this._pushFlight(FLIGHT_KIND_TRAY_TO_BOARD, -1, -1, toRow, toCol, slot, colorIdx, order, n, delay, FLIGHT_TRAY_TO_BOARD_MS);
+    const delay = Math.max(0, baseDelayMs) + (n <= 1 ? 0 : placementFlightDelayMs(order));
+    return this._pushFlight(FLIGHT_KIND_TRAY_TO_BOARD, -1, -1, toRow, toCol, slot, colorIdx, order, n, delay, FLIGHT_TRAY_TO_BOARD_MS, false);
   }
 
-  /** 盘→盘：来源/目标严格按调用方给出的配对序逐颗登记，错峰曲线同 `pushTrayToBoard`。 */
-  pushBoardToBoard(fromRow: number, fromCol: number, toRow: number, toCol: number, colorIdx: number, order = 0, count = 1): boolean {
+  /** 盘→盘：来源/目标严格按调用方给出的配对序逐颗登记，错峰曲线同 `pushTrayToBoard`；`silent` 用于腾坑让位。 */
+  pushBoardToBoard(
+    fromRow: number, fromCol: number, toRow: number, toCol: number, colorIdx: number,
+    order = 0, count = 1, baseDelayMs = 0, silent = false, durationMs = FLIGHT_BOARD_TO_BOARD_MS,
+  ): boolean {
     const n = Math.max(1, count);
-    const delay = n <= 1 ? 0 : placementFlightDelayMs(order);
-    return this._pushFlight(FLIGHT_KIND_BOARD_TO_BOARD, fromRow, fromCol, toRow, toCol, -1, colorIdx, order, n, delay, FLIGHT_BOARD_TO_BOARD_MS);
+    const stagger = silent ? Math.max(0, order) * 22 : (n <= 1 ? 0 : placementFlightDelayMs(order));
+    const delay = Math.max(0, baseDelayMs) + stagger;
+    return this._pushFlight(FLIGHT_KIND_BOARD_TO_BOARD, fromRow, fromCol, toRow, toCol, -1, colorIdx, order, n, delay, durationMs, silent);
   }
 
   private _pushFlight(
     kind: number, fromRow: number, fromCol: number, toRow: number, toCol: number,
     slot: number, colorIdx: number, order: number, count: number, delayMs: number, durationMs: number,
+    silent = false,
   ): boolean {
     // `[WXG-T-1166 · TODO-AV-03]` 落子批首颗（`order === 0`）⇒ 批领用/自动开批先于池判定
-    //（池满即时落拍同批同基准，⛔ 游标串批）。取回（`BOARD_TO_TRAY`）零音阶语义。
-    if (kind !== FLIGHT_KIND_BOARD_TO_TRAY && Math.max(0, order) === 0) this._claimFlightBatch();
+    //（池满即时落拍同批同基准，⛔ 游标串批）。取回（`BOARD_TO_TRAY`）与腾坑静音飞行零音阶语义。
+    if (kind !== FLIGHT_KIND_BOARD_TO_TRAY && !silent && Math.max(0, order) === 0) this._claimFlightBatch();
     let target: FlightSlot | null = null;
     for (let i = 0; i < this._flights.length; i++) {
       const candidate = this._flights[i]!;
@@ -230,14 +237,14 @@ export class FlightPool {
       // 池满且全部在途（单帧 >32 颗极端并发）⇒ 旧口径：原地落座即真实触底帧；
       // 同时作废调用方先登记的旧动画项，避免目标继续被遮。
       this._cancelLegacyForImmediateLanding(kind, toRow, toCol, slot);
-      // `[WXG-T-1154 · P0-3]` 取回（`BOARD_TO_TRAY`）⛔ 不落子音/音阶游标。
-      if (kind !== FLIGHT_KIND_BOARD_TO_TRAY) {
+      // `[WXG-T-1154 · P0-3]` 取回（`BOARD_TO_TRAY`）与腾坑静音飞行 ⛔ 不落子音/音阶游标。
+      if (kind !== FLIGHT_KIND_BOARD_TO_TRAY && !silent) {
         const lastInBatch = Math.max(0, order) >= n - 1;
         this._host.fireFlightBeatAt(this._curFlightBatchId, this._curFlightBatchBase, Math.max(0, order), lastInBatch, n);
         // `[WXG-T-1285 · spec §3.4]` 即时落座退化路径 = 真实触底帧 ⇒ 冲击环 / 批量脉冲 /
         // 邻珠涟漪与正常触底同口径登记（⛔ 不因池满丢手感）。
         this._host.registerFlightImpact(toRow, toCol, colorIdx, lastInBatch, n);
-      } else {
+      } else if (kind === FLIGHT_KIND_BOARD_TO_TRAY) {
         // `[WXG-T-1290 · spec §3.3]` 池满即时落座 = 取回真实触底帧 ⇒ 触槽拍（同口径，不因池满丢手感）。
         this._host.fireTrayLandBeat(Math.max(0, order), Math.max(0, order) >= n - 1, n);
       }
@@ -257,9 +264,10 @@ export class FlightPool {
     // 仍被 `hasFlyingFlights` 判在途 ⇒ 触底门滞后 1 帧）。
     target.popMs = -1;
     target.beatFired = false;
+    target.silent = silent;
     // [WXG-T-1166] 批归属快照：order>0 后续颗沿用最近 order===0 领用的批（同调用栈串行推送）。
-    target.batchId = kind === FLIGHT_KIND_BOARD_TO_TRAY ? -1 : this._curFlightBatchId;
-    target.batchBase = kind === FLIGHT_KIND_BOARD_TO_TRAY ? 0 : this._curFlightBatchBase;
+    target.batchId = kind === FLIGHT_KIND_BOARD_TO_TRAY || silent ? -1 : this._curFlightBatchId;
+    target.batchBase = kind === FLIGHT_KIND_BOARD_TO_TRAY || silent ? 0 : this._curFlightBatchBase;
     // `[WXG-T-1285 · spec §3.4]` 本批总颗数入槽：触底帧据此分档冲击/脉冲/涟漪。
     target.batchSize = n;
     this._markGroupLandFlightOwned(kind, toRow, toCol);
@@ -466,17 +474,20 @@ export class FlightPool {
       if (localMs < f.durationMs) continue;
       if (!f.beatFired) {
         f.beatFired = true;
-        // `[WXG-T-1154 · P0-3]` 仅落子路径发触底拍；取回（`BOARD_TO_TRAY`）⛔ 零 `placeBeat`。
-        if (f.kind !== FLIGHT_KIND_BOARD_TO_TRAY) {
-          this._fireFlightBeat(f);
-          // `[WXG-T-1285 · spec §3.4]` 触底帧登记冲击环 + 按批规模分档驱动整盘脉冲/邻珠涟漪。
-          this._host.registerFlightImpact(f.toRow, f.toCol, f.colorIdx, f.lastInBatch, f.batchSize);
-          // [WXG-T-1286 · spec §3.3] 末珠真实触底帧**同帧**引爆待点火动作拍连击
-          //（`fireFlightBeatAt` / `registerFlightImpact` 之后同拍；K-052 触底时刻属玩法时序）。
-          if (f.lastInBatch) this._host.placeBatchLanded(f.batchId, f.toRow, f.toCol);
-        } else {
-          // `[WXG-T-1290 · spec §3.3]` 取回（`BOARD_TO_TRAY`）触底帧 ⇒ 触槽拍（与落子音阶硬隔离）。
-          this._host.fireTrayLandBeat(f.order, f.lastInBatch, f.batchSize);
+        // `[WXG-T-1489]` 静音腾坑让位飞行：零落子音、零庆祝冲击环、零末拍引爆。
+        if (!f.silent) {
+          // `[WXG-T-1154 · P0-3]` 仅落子路径发触底拍；取回（`BOARD_TO_TRAY`）⛔ 零 `placeBeat`。
+          if (f.kind !== FLIGHT_KIND_BOARD_TO_TRAY) {
+            this._fireFlightBeat(f);
+            // `[WXG-T-1285 · spec §3.4]` 触底帧登记冲击环 + 按批规模分档驱动整盘脉冲/邻珠涟漪。
+            this._host.registerFlightImpact(f.toRow, f.toCol, f.colorIdx, f.lastInBatch, f.batchSize);
+            // [WXG-T-1286 · spec §3.3] 末珠真实触底帧**同帧**引爆待点火动作拍连击
+            //（`fireFlightBeatAt` / `registerFlightImpact` 之后同拍；K-052 触底时刻属玩法时序）。
+            if (f.lastInBatch) this._host.placeBatchLanded(f.batchId, f.toRow, f.toCol);
+          } else {
+            // `[WXG-T-1290 · spec §3.3]` 取回（`BOARD_TO_TRAY`）触底帧 ⇒ 触槽拍（与落子音阶硬隔离）。
+            this._host.fireTrayLandBeat(f.order, f.lastInBatch, f.batchSize);
+          }
         }
       }
       f.popMs = Math.max(0, localMs - f.durationMs);

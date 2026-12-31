@@ -207,7 +207,7 @@ function dispatchRandomRestore(
   return ok;
 }
 
-/** 扫豆刷：Beat 1 托盘暖金起刷 → Beat 2 五束高对比拱形麦穗丝带+飞屑 → Beat 3 嵌套双环与斜角星芒收束 */
+/** 扫豆刷：Beat 1 沿真实占位槽从左到右横扫起刷 → Beat 2 轻盈尾风丝带护送真豆入槽（零空气双环） */
 function dispatchTrayRestore(
   ev: VfxEmitEvent, host: PowerupGpuFxHost, decision: PowerupFxDecision,
 ): boolean {
@@ -221,52 +221,46 @@ function dispatchTrayRestore(
   const color = ev.colorHex && ev.colorHex !== '#FFFFFF' ? ev.colorHex : pal.primaryHex;
 
   if (host.reduceMotion) {
-    return emitSpawn(host, 'impact', 'ring', true, tx, ty, tx, ty, 1, 1, 220, color, 0, 200, 200);
+    return emitSpawn(host, 'impact', 'ring', true, sx, sy, sx, sy, 1, 1, 200, color, 0, 160, 160);
   }
   let ok = false;
-  // Beat 1: 暖饱和托盘起刷光晕 + 2 粒轻扬起刷微屑
-  ok = emitSpawn(host, 'impact', 'particle', false, sx, sy, sx, sy, 0.65, 1.25, 140, color, 2, 112, 112, 'softGlow', 0, 0, 0, 0, 0, 0, 'outExpo') || ok;
-  for (let i = 0; i < 2; i++) {
-    const dir = i === 0 ? -1 : 1;
-    ok = emitSpawn(host, 'impact', 'particle', false, sx + dir * 24, sy, sx + dir * 56, sy - 26, 0.85, 0.45, 220, deepStroke, 1, 16, 16, 'primarySprite', 12, 18, i * 110, dir * 180, 0, 0, 'outQuad') || ok;
-  }
-  // Beat 2: 5 束错峰拱形高对比麦穗丝带（避免淡奶油线在米纸底隐身）+ 5 粒随弧扫回微屑
-  const strands = Math.max(2, Math.min(5, Math.round(5 * decision.emitScale)));
-  const mid = (strands - 1) * 0.5;
+  const spanHalf = ev.rectW > 10 ? ev.rectW * 0.5 : 170;
+  const leftX = sx - spanHalf;
+  const rightX = sx + spanHalf;
   const segs = decision.useLiteRingShader ? 5 : 6;
-  const ribDur = Math.round(dur * 0.64);
-  for (let i = 0; i < strands; i++) {
-    const d = i - mid;
-    const spread = d * 74;
-    const lift = 78 + d * 46;
-    const w = i === Math.floor(mid) ? 40 : (Math.abs(d) <= 1 ? 32 : 26);
-    const col = i % 3 === 0 ? color : (i % 3 === 1 ? deepStroke : pal.secondaryHex);
-    ok = host.spawnRibbonArc(
-      sx + spread, sy, tx + spread * 0.24, ty,
-      lift, ribDur, col, segs, w, 28 + i * 28, 0.86,
-    ) || ok;
-  }
-  for (let i = 0; i < 5; i++) {
-    const d = i - 2;
-    const sz = i === 2 ? 18 : 14 + (i % 2) * 2;
+  // Beat 1 (0–230ms): 沿真实占用托盘槽从左向右横扫刷痕 + 4 粒依次扬起微屑 + 托盘扫出粒子
+  ok = host.spawnRibbonArc(leftX, sy, rightX, sy, -16, 220, color, segs, 32, 0, 0.88) || ok;
+  ok = host.spawnRibbonArc(leftX + 10, sy + 6, rightX, sy + 4, -10, 210, deepStroke, segs, 18, 22, 0.78) || ok;
+  for (let i = 0; i < 4; i++) {
+    const u = i / 3;
+    const mx = leftX + (rightX - leftX) * u;
+    const sz = i % 2 === 0 ? 16 : 13;
     ok = emitSpawn(
       host, 'impact', 'particle', false,
-      sx + d * 46, sy, tx + d * 18, ty,
-      0.95, 0.55, ribDur, i % 2 === 0 ? deepStroke : pal.flashHex, 1, sz, sz,
-      i % 2 === 0 ? 'primarySprite' : 'sparkle', 34 + i * 24, 72 + d * 32,
-      45 + i * 32, d * 140, 0, 0, 'outQuad',
+      mx, sy, mx + 12 + (i - 1.5) * 14, sy - 44,
+      0.9, 0.42, 220, i % 2 === 0 ? deepStroke : pal.flashHex, 1, sz, sz,
+      i % 2 === 0 ? 'primarySprite' : 'sparkle', 16 + i * 28, 12,
+      30 + i * 35, (i % 2 === 0 ? 1 : -1) * 130, 0, 0, 'outQuad',
     ) || ok;
   }
-  // Beat 3: 靶点嵌套双极坐标环 + 4 枚精巧斜角星芒收束
-  ok = emitSpawn(host, 'impact', 'ring', decision.useLiteRingShader, tx, ty, tx, ty, 1.0, 1.0, 320, color, Math.max(1, Math.ceil(4 * decision.emitScale)), 240, 240, undefined, 230, 0, 0, 0, 0, 0, 'outCubic') || ok;
-  if (!decision.useLiteRingShader && !decision.skipSecondaryRing) {
-    ok = emitSpawn(host, 'impact', 'ring', false, tx, ty, tx, ty, 1.0, 1.0, 270, deepStroke, 2, 176, 176, undefined, 280, 0, 0, 0, 0, 0, 'outCubic') || ok;
+  ok = host.spawnParticlePreset('impact', sx, sy, pal.secondaryHex, decision.emitScale * 0.55) || ok;
+  // Beat 2 (45–350ms): 3 缕半透明轻量尾风丝带从真实槽跨度升起护送真豆（不炸中心空气双环）
+  const breezeCount = decision.useLiteRingShader ? 2 : 3;
+  const ribDur = Math.round(dur * 0.56);
+  const startXs = breezeCount === 2
+    ? [leftX + spanHalf * 0.4, rightX - spanHalf * 0.4]
+    : [leftX + spanHalf * 0.3, sx, rightX - spanHalf * 0.3];
+  for (let i = 0; i < startXs.length; i++) {
+    const bx = startXs[i]!;
+    const mid = (startXs.length - 1) * 0.5;
+    const d = i - mid;
+    const col = i % 2 === 0 ? color : pal.secondaryHex;
+    const w = Math.abs(d) < 0.1 ? 24 : 18;
+    ok = host.spawnRibbonArc(
+      bx, sy - 6, tx + d * spanHalf * 0.35, ty,
+      44 + d * 24, ribDur, col, segs, w, 45 + i * 28, 0.52,
+    ) || ok;
   }
-  for (let i = 0; i < 4; i++) {
-    const ang = (i / 4) * Math.PI * 2 + 0.4;
-    ok = emitSpawn(host, 'impact', 'particle', false, tx + Math.cos(ang) * 24, ty + Math.sin(ang) * 24, tx + Math.cos(ang) * 58, ty + Math.sin(ang) * 58, 0.45, 1.05, 250, pal.flashHex, 1, 26, 26, 'sparkle', 255 + i * 22, 0, 45, 55, 0, 0, 'outCubic') || ok;
-  }
-  ok = host.spawnParticlePreset('impact', tx, ty, pal.secondaryHex, decision.emitScale * 0.6) || ok;
   return ok;
 }
 

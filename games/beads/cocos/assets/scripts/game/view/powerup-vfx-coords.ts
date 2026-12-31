@@ -51,9 +51,25 @@ export function resolvePowerupVfxDesignCoords(
       const unlockedRows = Math.max(1, Math.ceil(snap.traySlots.length / TRAY_COLS));
       const rows = unlockedRows + (snap.trayCanExpand && trayPreviewFits(unlockedRows) ? 1 : 0);
       const lay = flightTrayLayoutFor(rows);
-      const trayCenterYUp = (lay.slotCenterY(0) + lay.slotCenterY(Math.max(0, rows - 1))) * 0.5;
-      ev.x = DESIGN_W * 0.5;
-      ev.y = designH - trayCenterYUp;
+      if (ev.rectW > 0) {
+        const minSlot = Math.max(0, Math.floor(ev.rectX));
+        const maxSlot = Math.max(minSlot, Math.floor(ev.rectX + ev.rectW - 1));
+        const r0 = Math.floor(minSlot / TRAY_COLS);
+        const r1 = Math.floor(maxSlot / TRAY_COLS);
+        const c0 = r1 > r0 ? 0 : (minSlot % TRAY_COLS);
+        const c1 = r1 > r0 ? TRAY_COLS - 1 : (maxSlot % TRAY_COLS);
+        const leftX = lay.slotCenterX(c0);
+        const rightX = lay.slotCenterX(c1);
+        const spanYUp = (lay.slotCenterY(r0) + lay.slotCenterY(r1)) * 0.5;
+        ev.x = (leftX + rightX) * 0.5;
+        ev.y = designH - spanYUp;
+        ev.rectX = leftX;
+        ev.rectW = Math.max(80, rightX - leftX + lay.pitch * 0.9);
+      } else {
+        const trayCenterYUp = (lay.slotCenterY(0) + lay.slotCenterY(Math.max(0, rows - 1))) * 0.5;
+        ev.x = DESIGN_W * 0.5;
+        ev.y = designH - trayCenterYUp;
+      }
       ev.toX = boardCenterX(snap, ev.anchorCol);
       ev.toY = designH - boardCenterY(snap, ev.anchorRow);
       return ev;

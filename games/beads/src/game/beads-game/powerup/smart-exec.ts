@@ -47,9 +47,17 @@ const _powerupVfxEvent = createVfxEmitEvent();
 export function emitPowerupSweepVfx(
   host: PowerupCoordinatorHost,
   type: PowerupType,
-  opts: { readonly anchorRow: number; readonly anchorCol: number; readonly beadCount: number; readonly windowRect?: PowerupWindowRect; readonly radiusCells?: number },
+  opts: {
+    readonly anchorRow: number;
+    readonly anchorCol: number;
+    readonly beadCount: number;
+    readonly windowRect?: PowerupWindowRect;
+    readonly radiusCells?: number;
+    readonly traySpan?: { readonly minSlot: number; readonly maxSlot: number };
+  },
 ): void {
   const r = opts.windowRect;
+  const ts = opts.traySpan;
   const ev = type === 'windowRestore'
     ? fillPowerupVfxEvent(_powerupVfxEvent, {
         powerupKind: 'windowRestore', x: 0, y: 0, rectX: r ? r.col : 0, rectY: r ? r.row : 0,
@@ -63,6 +71,8 @@ export function emitPowerupSweepVfx(
         })
       : fillPowerupVfxEvent(_powerupVfxEvent, {
           powerupKind: 'trayRestore', x: 0, y: 0, toX: 0, toY: 0,
+          rectX: ts ? ts.minSlot : 0,
+          rectW: ts ? Math.max(1, ts.maxSlot - ts.minSlot + 1) : 0,
           anchorRow: opts.anchorRow, anchorCol: opts.anchorCol, beadCount: opts.beadCount, durationMs: 560,
         });
   host.services?.events.emit(VFX_EVENT_BUS_TOPIC, ev);
@@ -203,6 +213,8 @@ function executeTrayAnchored(
   const grid = host.grid;
   const tray = host.tray;
   const empties: AffectedCell[] = [];
+  const emptyByColor: AffectedCell[][] = [];
+  const misplacedByColor: AffectedCell[][] = [];
   const byColor: AffectedCell[][] = [];
   let misplacedCount = 0;
 
@@ -213,9 +225,25 @@ function executeTrayAnchored(
       const req = grid.requiredColor(r, c);
       const mis = cell.state === 'filled' && grid.isMisplaced(r, c);
       if (mis) misplacedCount += 1;
-      if (cell.state === 'empty') empties.push({ row: r, col: c });
-      if (cell.state === 'empty' || mis) (byColor[req] ??= []).push({ row: r, col: c });
+      if (cell.state === 'empty') {
+        const pt = { row: r, col: c };
+        empties.push(pt);
+        (emptyByColor[req] ??= []).push(pt);
+      } else if (mis) {
+        (misplacedByColor[req] ??= []).push({ row: r, col: c });
+      }
     }
+  }
+  // 空位优先：同色有空槽时绝不挤占错位珠，杜绝多余换出动画。
+  const colorLen = Math.max(emptyByColor.length, misplacedByColor.length);
+  for (let colIdx = 0; colIdx < colorLen; colIdx++) {
+    const eList = emptyByColor[colIdx];
+    const mList = misplacedByColor[colIdx];
+    if (!eList && !mList) continue;
+    const merged: AffectedCell[] = [];
+    if (eList) for (let j = 0; j < eList.length; j++) merged.push(eList[j]!);
+    if (mList) for (let j = 0; j < mList.length; j++) merged.push(mList[j]!);
+    byColor[colIdx] = merged;
   }
   if (tray.holdingCount <= 0 || empties.length <= 0) {
     host.showHint(POWERUP_TRAY_EMPTY_HINT, 1600, 'warning');
@@ -295,35 +323,61 @@ function executeTrayAnchored(
   host.fx.beginPlaceBatch();
   const affected: AffectedCell[] = [];
   const traySlots: number[] = [];
+  const executed: Array<{
+    slot: number; color: number; targetRow: number; targetCol: number;
+    evictRow: number; evictCol: number; evicted: number;
+  }> = [];
   let rowSum = 0;
   let colSum = 0;
-  const totalFlights = plan.length;
+  let minSlot = Number.POSITIVE_INFINITY;
+  let maxSlot = -1;
   for (let i = plan.length - 1; i >= 0; i--) {
     const m = plan[i]!;
     host.conservation.mark();
     const target = grid.cell(m.targetRow, m.targetCol)!;
-    const order = plan.length - 1 - i;
+    let evicted = 0;
     if (target.state === 'empty') {
       if (!grid.fill(m.targetRow, m.targetCol, m.color)) continue;
     } else if (m.evictRow >= 0) {
-      const evicted = target.beadColorIdx;
+      evicted = target.beadColorIdx;
       if (!grid.fill(m.evictRow, m.evictCol, evicted)) continue;
       grid.setBead(m.targetRow, m.targetCol, m.color);
-      host.fx.pushBoardToBoard(m.targetRow, m.targetCol, m.evictRow, m.evictCol, evicted, Math.min(totalFlights + 2, order + 2), totalFlights + 3);
-      host.fx.powerupVfx.pushSwapArc(m.targetRow, m.targetCol, m.evictRow, m.evictCol, evicted);
     } else {
       continue;
     }
     if (tray.takeBead(m.slot)) host.fx.shiftTrayFlightTargets(m.slot, -1);
     host.setClockArmed();
     host.fx.pushGroupLand(m.targetRow, m.targetCol, i);
-    host.fx.pushTrayToBoard(m.slot, m.targetRow, m.targetCol, m.color, order, totalFlights);
     host.emit('bead:placed', { row: m.targetRow, col: m.targetCol, colorIdx: m.color, slot: m.slot });
     host.conservation.check('trayRestore smart');
     affected.push({ row: m.targetRow, col: m.targetCol });
     traySlots.push(m.slot);
+    if (m.slot < minSlot) minSlot = m.slot;
+    if (m.slot > maxSlot) maxSlot = m.slot;
+    executed.push({
+      slot: m.slot, color: m.color, targetRow: m.targetRow, targetCol: m.targetCol,
+      evictRow: m.evictRow, evictCol: m.evictCol, evicted,
+    });
     rowSum += m.targetRow;
     colSum += m.targetCol;
+  }
+  // 因果双拍发射：倒序原子改写后反转成左→右顺扫序；①被挤错位珠先静音跳出腾坑 ②托盘珠顺扫入槽。
+  executed.reverse();
+  let evictCount = 0;
+  for (let i = 0; i < executed.length; i++) if (executed[i]!.evictRow >= 0) evictCount += 1;
+  let evIdx = 0;
+  for (let i = 0; i < executed.length; i++) {
+    const ex = executed[i]!;
+    if (ex.evictRow >= 0) {
+      host.fx.pushBoardToBoard(ex.targetRow, ex.targetCol, ex.evictRow, ex.evictCol, ex.evicted, evIdx, evictCount, 0, true, 135);
+      host.fx.powerupVfx.pushSwapArc(ex.targetRow, ex.targetCol, ex.evictRow, ex.evictCol, ex.evicted);
+      evIdx += 1;
+    }
+  }
+  const sweepBaseDelayMs = evictCount > 0 ? 75 : 20;
+  for (let i = 0; i < executed.length; i++) {
+    const ex = executed[i]!;
+    host.fx.pushTrayToBoard(ex.slot, ex.targetRow, ex.targetCol, ex.color, i, executed.length, sweepBaseDelayMs);
   }
 
   const moved = affected.length;
@@ -352,7 +406,10 @@ function executeTrayAnchored(
   host.emit('powerup:used', { type: 'trayRestore', affectedCells: affected, traySlots, effectiveLevel: level });
   host.fx.startSweep();
   host.fx.startPowerupFx('trayRestore', { brushFromSlot: anchorSlot >= 0 ? anchorSlot : (traySlots[0] ?? 0), brushToRow: toRow, brushToCol: toCol });
-  emitPowerupSweepVfx(host, 'trayRestore', { anchorRow: toRow, anchorCol: toCol, beadCount: moved + bonusFixed });
+  emitPowerupSweepVfx(host, 'trayRestore', {
+    anchorRow: toRow, anchorCol: toCol, beadCount: moved + bonusFixed,
+    traySpan: maxSlot >= 0 ? { minSlot, maxSlot } : undefined,
+  });
   const label = bonusFixed > 0 ? `扫回 ${moved}+${bonusFixed} 颗` : `扫回 ${moved} 颗`;
   host.fx.powerupVfx.startPlaque(label, 'trayRestore');
   if (host.castFreezeCountThisLevel < POWERUP_CAST_FREEZE_MAX_PER_LEVEL) {

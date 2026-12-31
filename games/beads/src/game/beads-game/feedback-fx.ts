@@ -352,20 +352,27 @@ export class FeedbackFx {
     return this._flightPool.pushBoardToTray(fromRow, fromCol, slot, colorIdx, order, count);
   }
 
-  pushTrayToBoard(slot: number, toRow: number, toCol: number, colorIdx: number, order = 0, count = 1): boolean {
-    const ok = this._flightPool.pushTrayToBoard(slot, toRow, toCol, colorIdx, order, count);
-    if (ok) this._emitFlightVfx(1, slot, 0, toRow, toCol, colorIdx, order, count, FLIGHT_TRAY_TO_BOARD_MS);
+  pushTrayToBoard(slot: number, toRow: number, toCol: number, colorIdx: number, order = 0, count = 1, baseDelayMs = 0): boolean {
+    const ok = this._flightPool.pushTrayToBoard(slot, toRow, toCol, colorIdx, order, count, baseDelayMs);
+    const delayMs = Math.round(Math.max(0, baseDelayMs) + (count <= 1 ? 0 : placementFlightDelayMs(order)));
+    if (ok) this._emitFlightVfx(1, slot, 0, toRow, toCol, colorIdx, order, count, FLIGHT_TRAY_TO_BOARD_MS, delayMs);
     return ok;
   }
 
-  pushBoardToBoard(fromRow: number, fromCol: number, toRow: number, toCol: number, colorIdx: number, order = 0, count = 1): boolean {
-    const ok = this._flightPool.pushBoardToBoard(fromRow, fromCol, toRow, toCol, colorIdx, order, count);
-    if (ok) this._emitFlightVfx(2, fromCol, fromRow, toRow, toCol, colorIdx, order, count, FLIGHT_BOARD_TO_BOARD_MS);
+  pushBoardToBoard(
+    fromRow: number, fromCol: number, toRow: number, toCol: number, colorIdx: number,
+    order = 0, count = 1, baseDelayMs = 0, silent = false, durationMs = FLIGHT_BOARD_TO_BOARD_MS,
+  ): boolean {
+    const ok = this._flightPool.pushBoardToBoard(fromRow, fromCol, toRow, toCol, colorIdx, order, count, baseDelayMs, silent, durationMs);
+    if (ok && !silent) {
+      const delayMs = Math.round(Math.max(0, baseDelayMs) + (count <= 1 ? 0 : placementFlightDelayMs(order)));
+      this._emitFlightVfx(2, fromCol, fromRow, toRow, toCol, colorIdx, order, count, durationMs, delayMs);
+    }
     return ok;
   }
 
-  private _emitFlightVfx(stage: number, rx: number, ry: number, r: number, c: number, ci: number, ord: number, cnt: number, dur: number): void {
-    this._emitGameplayVfx({ kind: 'flight-start', anchorRow: r, anchorCol: c, rectX: rx, rectY: ry, stage, beadCount: cnt, colorIdx: ci, durationMs: dur, delayMs: Math.round(placementFlightDelayMs(ord)), flightOrder: ord });
+  private _emitFlightVfx(stage: number, rx: number, ry: number, r: number, c: number, ci: number, ord: number, cnt: number, dur: number, delayOverrideMs?: number): void {
+    this._emitGameplayVfx({ kind: 'flight-start', anchorRow: r, anchorCol: c, rectX: rx, rectY: ry, stage, beadCount: cnt, colorIdx: ci, durationMs: dur, delayMs: delayOverrideMs ?? Math.round(placementFlightDelayMs(ord)), flightOrder: ord });
   }
 
   private _emitGameplayVfx(params: Parameters<typeof fillGameplayVfxEvent>[1]): void {

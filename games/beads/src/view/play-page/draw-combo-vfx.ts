@@ -504,11 +504,15 @@ export function drawComboVfx(
                 : comboCellCenterY(snap, (snap.gridRows - 1) / 2);
             const marginX = comboToastXMargin(tier);
             const tx = Math.min(DESIGN_W - marginX, Math.max(marginX, ax));
-            const ty = Math.min(yHi, Math.max(yLo, ay + COMBO_TOAST_OFFSET_Y + comboToastSample.dy));
+            const toastOffY = gpuVfxActive ? COMBO_TOAST_OFFSET_Y + 46 : COMBO_TOAST_OFFSET_Y;
+            const rawTy = gpuVfxActive && ay + toastOffY + 24 > HUD_BAND.yMin - 24
+                ? ay - toastOffY - comboToastSample.dy * 0.35
+                : ay + toastOffY + comboToastSample.dy;
+            const ty = Math.min(yHi, Math.max(yLo, rawTy));
             const sc = Math.min(COMBO_TOAST_MAX_SCALE, Math.max(0, comboToastSample.scale));
             const points = snap.comboToastPoints[i] ?? 0;
             if (sc > 0) {
-                drawComboPlaque(builder, tier, tx, ty, sc, a, rm, snap.comboToastProgress[i]!, haloGlow);
+                drawComboPlaque(builder, tier, tx, ty, sc, a, rm, snap.comboToastProgress[i]!, haloGlow, gpuVfxActive);
                 drawComboSparks(builder, tx, ty, tier, snap.comboToastProgress[i]!, a, sc, starAccent, rm);
             }
             const font = 'bold ' + Math.max(8, Math.round(COMBO_TOAST_FONT_BASE * comboToastSample.scale)) + 'px sans-serif';
