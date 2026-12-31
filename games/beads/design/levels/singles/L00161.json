@@ -116,14 +116,14 @@
   "palette": "artkal-s",
   "paletteCodes": [
     "S21",
-    "S27",
-    "S41",
+    "S90",
+    "S47",
     "S66",
     "S91",
-    "SP4",
-    "SP8",
-    "ST5",
-    "SE06"
+    "S02",
+    "S154",
+    "S118",
+    "S105"
   ],
   "starTierK": [
     1,

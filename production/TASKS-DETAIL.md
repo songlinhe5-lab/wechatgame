@@ -15,6 +15,17 @@
 
 ---
 
+## WXG-T-1509
+
+**beads·第16-20章方向1落盘45关并退场全库demo（B30+A2九+A1六）** · 负责：本会话 · 状态：✅ **完成（2026-12-31）**
+
+- **落盘范围（共 45 关；至此第 1–20 章 180 关全部收口，且全库 207 关 100% `artkal-s`、零 `demo` 残留）**：
+  - **B 级 30 关**：纯方向 1 调色（零改格，`lightEdgePct=0%`，`ΔE` 全绿；含 3 关 `demo→artkal-s` 双射重映射 `L00139/143/145` 及纳入走查的 `L00165 茶杯`、`L00166 沙发`；`L00177 青花瓶` 恢复经典青花蓝白；自检修正 6 关误转绿色/薰衣草映射）。
+  - **A2 级 9 关**（`L00138/140/142/144/151/153/160/168/170`）：外科微修+连片满错豆（`F=0`）+`beads-bot --patch`；`L00138 石巨人` 恢复真石灰+苔绿+蓝眼、`L00140/151` 恢复暖金、`L00140/153` 修齐回 `N=450`。
+  - **A1 级 6 关（全员 A 槽，零额外 Stage 3 API 调用）**：`L00146-A 巨龙宝藏`（`40×40·C=13·N=827·max=17.9%·isl8=0.24%·ΔE=22.3·time=844s·clamped=false`，`colorShiftCol` 降步）、`L00150-A 麦穗`（`26×26·C=5·N=262·S16/S48/S47/S118/S66·max=42.4%·isl8=0.76%·ΔE=36.2·time=267s`，重分 5 色麦束纹理）、`L00163-A 马戏帐篷`（替 `彩纹陀螺`，`34×34·C=9·N=534·max=32.4%·isl8=0.0%·ΔE=22.9·time=455s`，`spiral+asc sh=267` 过门禁⑫）、`L00169-A 床`（`30×30·C=6·N=374·max=40.1%·isl8=0.0%·ΔE=28.3·time=251s`）、`L00179-A 画卷`（`31×31·C=9·N=604·max=30.1%·isl8=0.99%·ΔE=22.9·time=488s`，轻清 4 孤点过门禁⑫）、`L00181-A 古灯`（`42×42·C=9·N=531·max=33.5%·isl8=0.56%·ΔE=22.9·time=614s`）。
+- **测试断言与产物同步**：更新 `tools/scripts/level-face-review.test.mjs` 断言全库 207 关 100% `artkal-s`（零 `demo` 残留）；`levels:sync` 更新 `games/beads/src/config/levels-data.ts`；`framework:sync` 同步 `games/beads/cocos/assets/scripts/game/config/levels-data.ts`（写入 1、未变 442）。
+- **验证**：`check:secrets`、`levels:check`、`framework:sync:check`、`typecheck` (4/4)、`check:es5spread`、`check:links`、`kb:check`、`harness:build && harness:smoke`、`level-face-review.test.mjs` (12/12)、7 组 Beads Vitest（`60 passed / 6 skipped`）全绿。
+
 ## WXG-T-1508
 
 **beads·收口第11-15章最后3关（L00096-F/L00097-E/L00095-E）** · 负责：本会话 · 状态：✅ **完成（2026-12-31）**

@@ -82,20 +82,19 @@ test('buildIronMarks：检测 4 邻孤点、1 格细丝、小针眼内孔、近�
   assert.equal(im.aspectRatio, 1);
 });
 
-test('色值解析：品牌关 L00012 走 artkal-s，demo 关 L00138 走 palette.json', () => {
+test('色值解析：全库 207 关均走 artkal-s（零 demo 残留），L00012/L00138 色值与规格一致', () => {
   const model = loadFaceReviewModel();
   const artkal = JSON.parse(readFileSync(join(repoRoot, 'games', 'beads', 'design', 'art', 'specs', 'artkal-s.json'), 'utf8'));
-  const l12 = model.levels.find((l) => l.uid === 'L00012');
-  assert.equal(l12.palette, 'artkal-s');
-  const src = JSON.parse(readFileSync(join(levelsDir, 'singles', 'L00012.json'), 'utf8'));
-  assert.deepEqual(
-    l12.hexes,
-    src.paletteCodes.map((c) => artkal.palette[artkal.codes.indexOf(c)])
-  );
-  const demo = JSON.parse(readFileSync(join(levelsDir, 'palette.json'), 'utf8')).palette;
-  const l138 = model.levels.find((l) => l.uid === 'L00138');
-  assert.equal(l138.palette, null);
-  assert.deepEqual(l138.hexes, demo);
+  assert.ok(model.levels.every((l) => l.palette === 'artkal-s'));
+  for (const uid of ['L00012', 'L00138']) {
+    const lv = model.levels.find((l) => l.uid === uid);
+    assert.equal(lv.palette, 'artkal-s');
+    const src = JSON.parse(readFileSync(join(levelsDir, 'singles', `${uid}.json`), 'utf8'));
+    assert.deepEqual(
+      lv.hexes,
+      src.paletteCodes.map((c) => artkal.palette[artkal.codes.indexOf(c)])
+    );
+  }
 });
 
 test('misplaced：全库 ≥1 处错位；`.`/`x` 不计色不计珠', () => {
