@@ -295,6 +295,9 @@ export function evalFilledCell(
     if (snap.solverPowerupKind === 'randomRestore' && solverStep >= 0 && solverPopP > 0) {
         draft.lift = (draft.lift ?? 0) + sieveHopLiftPx(solverPopP, snap.reduceMotion);
     }
+    if (snap.solverPowerupKind === 'windowRestore' && solverStep >= 0 && solverPopP > 0 && !snap.reduceMotion) {
+        draft.lift = (draft.lift ?? 0) - Math.sin(Math.PI * solverPopP) * 3.5;
+    }
     // G7 轻压（§1.6.7）：就位格。优先级 pop/wave > denied（同格重叠窗口让位；
     // 实际上就位格不会进 pop/wave，防御性排序）。scale 只进珠体 = `draft.scale`
     //（G1 同通道，⛔ 不乘 outer ⇒ L11 垫不参与，§1.6.1 层序死结论）；D1 退环无 scale。

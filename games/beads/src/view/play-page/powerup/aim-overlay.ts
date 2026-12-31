@@ -101,6 +101,11 @@ export function drawAimOverlay(
       stroke: withAlpha(accent, 0.92 * pulse),
       lineWidth: 3.5,
     });
+    const tickCol = withAlpha(accent, 0.92 * pulse);
+    builder.line(cx + radius - 6, cy, cx + radius + 5, cy, tickCol, 2.5);
+    builder.line(cx - radius + 6, cy, cx - radius - 5, cy, tickCol, 2.5);
+    builder.line(cx, cy + radius - 6, cx, cy + radius + 5, tickCol, 2.5);
+    builder.line(cx, cy - radius + 6, cx, cy - radius - 5, tickCol, 2.5);
     builder.circle(cx, cy, Math.max(8, cell * 0.45), {
       stroke: withAlpha(palette.hintBlue, 0.85 * pulse),
       lineWidth: 2,

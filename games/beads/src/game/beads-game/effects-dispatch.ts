@@ -86,6 +86,8 @@ const HAPTIC_MAP: ReadonlyMap<string, HapticKind> = new Map<string, HapticKind>(
   ['combo:break', 'heavy'],
   ['level:failed', 'warning'],
   ['powerup:used', 'medium'],
+  ['hourglass:activated', 'medium'],
+  ['hourglass:thaw-warn', 'light'],
   // `[WXG-T-1291 · spec §3.5-7]` 飞钟到达闹钟帧 light / 结算破纪录盖印 success。
   ['timer:bonus-arrived', 'light'],
   ['clear:new-best', 'success'],

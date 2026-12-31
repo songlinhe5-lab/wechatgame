@@ -48,8 +48,9 @@ describe('Scenario 1: 四道具坐标精准锚定与 Y 轴翻转（零分配）'
     const expCyUp = (boardCenterY(snap, 3) + cell * 0.5 + boardCenterY(snap, 5) - cell * 0.5) * 0.5;
     expect(out.x).toBeCloseTo(expCx, 4);
     expect(out.y).toBeCloseTo(DESIGN_H - expCyUp, 4);
-    expect(out.rectW).toBe(160);
-    expect(out.rectH).toBe(120);
+    // 含 gridPitch 槽距：4×40 + 3×(44-40) = 172；3×40 + 2×(44-40) = 128
+    expect(out.rectW).toBeCloseTo(172, 4);
+    expect(out.rectH).toBeCloseTo(128, 4);
 
     // rectW <= 0 回落 anchorRow/anchorCol
     fillPowerupVfxEvent(ev, {

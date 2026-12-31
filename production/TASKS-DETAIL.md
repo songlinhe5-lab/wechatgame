@@ -18920,3 +18920,16 @@ tick 18.1  引 3.5  空 16.4 ms
   4. `run-flow-ops.ts` 新增 `PowerupCommandMeta` 透传 `smart: 1` 与 `(anchorRow, anchorCol, anchorSlot)`；`beads-game.ts`（压回棘轮 token 内）新增 `usePowerupAnchored`；`replay/player.ts` 精确还原智能锚定道具。
 - **验证**：`framework:sync:check` / `typecheck`（三包 0 错）/ `check:es5spread`（458 件）全绿；5 套定向单测 **54/54** 全绿（`powerup-p0-bugfixes` 5/5、`powerup-phase1-unification` 8/8、`powerup-v2-aiming-and-smart-vfx` 13/13、`powerup-gpu-vfx-events` 6/6、`replay-facility` 22/22）。既有的 `craft-audio-and-powerup-vfx`（期望 35 vs 38）、`solver-vfx`（339 vs 341）及 `check:arch` 中的 `BeadsBootstrap.ts:502` / `flight-pool.ts` / `feedback-fx.ts` / `powerup-coordinator.ts`（HEAD 原已超 693L 为 716L）均如实记录。
 
+## WXG-T-1494
+
+- **标题**：beads·提升道具P1四项视觉与手感（扫刷落点/熨压对齐/竹筛/沙漏冰波触觉）
+- **负责**：本会话
+- **状态**：✅ 完成（2026-12-31）
+- **核心改动**：
+  1. **P1-1 扫豆刷**：`smart-exec.ts` 移除冗余 `pushGroupLand`，`(toRow, toCol)` 改为离几何质心最近的真实落点格，新增 `targetColSpan`；`powerup-vfx-coords.ts` 解析 `rectY/rectH` 为像素跨度；`powerup-gpu-fx.ts` Beat 2 尾风丝带终点对齐真实目标跨度（无跨度收敛 `tx ± 16`）。
+  2. **P1-2 熨贴片**：`powerup-vfx-coords.ts` 改用 `x1 - x0` / `yTop - yBot` 精确含 `gridPitch` 槽距；`powerup-gpu-fx.ts` 三拍对齐对角波前（Beat 1 全窗接触闪 + `1.10→1.00 outExpo` 压框、Beat 2 `sheen` 延迟 150ms + 对角热锋丝带、Beat 3 `steamPuff` ≥280ms + 四角星芒 ≥340ms）；`cell-filled-draft.ts` 补 `windowRestore` 归位窗内 `lift` 下沉 `-3.5×sin(πp)`（`reduceMotion` 为 0）。
+  3. **P1-3 抖豆筛**：`powerup-gpu-fx.ts` 解除 Lv3 `440px` 硬钳（改 `designW - 24` 上限），Beat 1 补双条反向竹金筛缘弧线，Beat 3 木花/金箔改为从筛缘甩出；`aim-overlay.ts` 预览筛圈补四向短刻度线。
+  4. **P1-4 定格沙漏**：`powerup-gpu-fx.ts` 保留顶环 `240ms` 并新增全盘覆盖 `ringFrost`（直径 ≥ `max(designW×1.48, designH×0.96)`，`285ms`）及四角缓漂 `frostCrystal`；`effects-dispatch.ts` `HAPTIC_MAP` 补 `hourglass:activated → medium` 与 `hourglass:thaw-warn → light`。
+- **验证**：`framework:sync:check` / `typecheck`（0 错）/ `check:es5spread`（458 件）/ `check:tasks` / `kb:check` 全绿；10 套定向单测 **128/128** 全绿（含新 `powerup-p1-visual-and-haptic` 7/7、已更新 `powerup-gpu-vfx-polish` 8/8）；本次改动文件 `check:arch` 0 新增违规（存量 5 项均来自未触碰文件）。
+
+

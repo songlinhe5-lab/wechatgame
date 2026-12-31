@@ -31,8 +31,8 @@ export function resolvePowerupVfxDesignCoords(
         const yBot = boardCenterY(snap, ev.rectY + ev.rectH - 1) - cell * 0.5;
         ev.x = (x0 + x1) * 0.5;
         ev.y = designH - (yBot + yTop) * 0.5;
-        ev.rectW = ev.rectW * cell;
-        ev.rectH = ev.rectH * cell;
+        ev.rectW = x1 - x0;
+        ev.rectH = yTop - yBot;
       } else {
         ev.x = boardCenterX(snap, ev.anchorCol);
         ev.y = designH - boardCenterY(snap, ev.anchorRow);
@@ -69,6 +69,12 @@ export function resolvePowerupVfxDesignCoords(
         const trayCenterYUp = (lay.slotCenterY(0) + lay.slotCenterY(Math.max(0, rows - 1))) * 0.5;
         ev.x = DESIGN_W * 0.5;
         ev.y = designH - trayCenterYUp;
+      }
+      if (ev.rectH > 0) {
+        const minTargetCol = Math.max(0, Math.floor(ev.rectY));
+        const maxTargetCol = Math.min(snap.gridCols - 1, Math.max(minTargetCol, Math.floor(ev.rectY + ev.rectH - 1)));
+        ev.rectY = boardCenterX(snap, minTargetCol);
+        ev.rectH = Math.max(0, boardCenterX(snap, maxTargetCol) - ev.rectY);
       }
       ev.toX = boardCenterX(snap, ev.anchorCol);
       ev.toY = designH - boardCenterY(snap, ev.anchorRow);

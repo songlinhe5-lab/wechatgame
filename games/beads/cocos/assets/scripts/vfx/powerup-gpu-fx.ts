@@ -134,14 +134,15 @@ function dispatchWindowRestore(
     return emitSpawn(host, 'impact', 'ring', true, cx, cy, cx, cy, 1, 1, 260, color, 0, Math.max(rw, rh), Math.max(rw, rh));
   }
   let ok = false;
-  // Beat 1: 压合白热闪核 + 暖铜压框（1.08 → 1.00 沉实压下）
-  ok = emitSpawn(host, 'impact', 'particle', false, cx, cy, cx, cy, 0.9, 1.5, 160, pal.flashHex, Math.max(1, Math.ceil(4 * decision.emitScale)), 110, 110, 'softGlow', 0, 0, 0, 0, 0, 0, 'outExpo') || ok;
+  // Beat 1 (0–180ms): 贴合窗口的暖光接触闪 + 暖铜压框（1.10 → 1.00 利落压实）
+  ok = emitSpawn(host, 'impact', 'particle', false, cx, cy, cx, cy, 0.94, 1.04, 180, pal.flashHex, Math.max(1, Math.ceil(4 * decision.emitScale)), rw * 0.94, rh * 0.94, 'softGlow', 0, 0, 0, 0, 0, 0, 'outExpo') || ok;
   if (!decision.useLiteRingShader && !host.rimFlowMuted) {
-    ok = emitSpawn(host, 'impact', 'rim', false, cx, cy, cx, cy, 1.08, 1.0, dur, color, Math.max(1, Math.ceil(6 * decision.emitScale)), rw, rh, undefined, 0, 0, 0, 0, 0, 0, 'outCubic') || ok;
+    ok = emitSpawn(host, 'impact', 'rim', false, cx, cy, cx, cy, 1.10, 1.0, dur, color, Math.max(1, Math.ceil(6 * decision.emitScale)), rw, rh, undefined, 0, 0, 0, 0, 0, 0, 'outExpo') || ok;
   }
-  // Beat 2: 框内精确裁切的陶瓷烤釉斜向热浪扫光
-  ok = emitSpawn(host, 'overlay', 'sheen', false, cx, cy, cx, cy, 1.0, 1.0, 360, pal.primaryHex, Math.max(1, Math.ceil(4 * decision.emitScale)), rw, rh, 'white', 90, 0, 0, 0, 0, 0, 'inOutSine') || ok;
-  // Beat 3: 多簇手绘水彩 steamPuff 热汽缓升消散 + 四角封边星芒
+  // Beat 2 (150–530ms): 烤釉斜向热浪扫光 + 对角热锋丝带（与四波归位同拍）
+  ok = emitSpawn(host, 'overlay', 'sheen', false, cx, cy, cx, cy, 1.0, 1.0, 380, pal.primaryHex, Math.max(1, Math.ceil(4 * decision.emitScale)), rw, rh, 'white', 150, 0, 0, 0, 0, 0, 'inOutSine') || ok;
+  ok = host.spawnRibbonArc(cx - rw * 0.42, cy - rh * 0.42, cx + rw * 0.42, cy + rh * 0.42, -14, 320, pal.flashHex, decision.useLiteRingShader ? 5 : 6, Math.max(18, Math.min(30, Math.min(rw, rh) * 0.11)), 155, 0.72) || ok;
+  // Beat 3 (280–680ms): 压后水彩热汽缓升 + 四角封边星芒
   const puffCount = Math.max(2, Math.min(6, Math.round(6 * decision.emitScale)));
   for (let i = 0; i < puffCount; i++) {
     const px = cx + (host.nextRand() - 0.5) * rw * 0.82;
@@ -152,7 +153,7 @@ function dispatchWindowRestore(
       host, 'impact', 'particle', false,
       px, py, px + driftX, py + riseY,
       0.55, 1.25, 480 + Math.round(host.nextRand() * 140), pal.secondaryHex,
-      2, 88, 88, 'steamPuff', 150 + i * 28, 0,
+      2, 88, 88, 'steamPuff', 280 + i * 32, 0,
       host.nextRand() * 360, (host.nextRand() - 0.5) * 35, 0, 0, 'outQuad',
     ) || ok;
   }
@@ -160,7 +161,7 @@ function dispatchWindowRestore(
   const hx = rw * 0.45, hy = rh * 0.45;
   for (let i = 0; i < 4; i++) {
     const ox = i & 1 ? hx : -hx, oy = i & 2 ? hy : -hy;
-    ok = emitSpawn(host, 'impact', 'particle', false, cx + ox, cy + oy, cx + ox, cy + oy - 16, 0.4, 1.05, 320, pal.flashHex, 1, 56, 56, 'sparkle', 170 + i * 25, 0, 0, 45, 0, 0, 'outCubic') || ok;
+    ok = emitSpawn(host, 'impact', 'particle', false, cx + ox, cy + oy, cx + ox, cy + oy - 16, 0.4, 1.05, 320, pal.flashHex, 1, 56, 56, 'sparkle', 340 + i * 28, 0, 0, 45, 0, 0, 'outCubic') || ok;
   }
   return ok;
 }
@@ -173,34 +174,39 @@ function dispatchRandomRestore(
   const cx = defaultCx(ev, host), cy = defaultCy(ev, host);
   const dur = Math.min(650, ev.durationMs > 0 ? ev.durationMs : 620);
   const color = ev.colorHex && ev.colorHex !== '#FFFFFF' ? ev.colorHex : pal.primaryHex;
-  const rawDiam = ev.radiusPx > 20 ? ev.radiusPx * 2.4 : (ev.radiusPx > 0 ? ev.radiusPx * 92 : 300);
-  const ringDiam = Math.max(220, Math.min(440, Math.round(rawDiam)));
+  const rawDiam = ev.radiusPx > 20 ? ev.radiusPx * 2.08 : (ev.radiusPx > 0 ? ev.radiusPx * 92 : 300);
+  const ringDiam = Math.max(220, Math.min(host.designW - 24, Math.round(rawDiam)));
 
   if (host.reduceMotion) {
     return emitSpawn(host, 'impact', 'ring', true, cx, cy, cx, cy, 1, 1, 240, color, 0, ringDiam, ringDiam);
   }
   let ok = false;
-  // Beat 1: 轻颤微光蓄力
+  // Beat 1 (0–210ms): 轻颤微光 + 竹金筛缘双向弧线抖动蓄力
   ok = emitSpawn(host, 'impact', 'particle', false, cx, cy, cx, cy, 0.65, 1.15, 130, pal.flashHex, 2, 110, 110, 'softGlow', 0, 0, 0, 0, 0, 0, 'outQuad') || ok;
-  // Beat 2: 双重交错固定尺寸极坐标竹金波（零缩放拉伸发糊）
-  ok = emitSpawn(host, 'impact', 'ring', decision.useLiteRingShader, cx, cy, cx, cy, 1.0, 1.0, Math.round(dur * 0.72), color, Math.max(1, Math.ceil(6 * decision.emitScale)), ringDiam, ringDiam, undefined, 70, 0, 0, 0, 0, 0, 'outCubic') || ok;
+  const rimR = ringDiam * 0.46;
+  const rimSegs = decision.useLiteRingShader ? 5 : 6;
+  ok = host.spawnRibbonArc(cx - rimR, cy, cx + rimR, cy, -rimR * 0.55, 210, color, rimSegs, 16, 0, 0.76) || ok;
+  ok = host.spawnRibbonArc(cx + rimR, cy, cx - rimR, cy, -rimR * 0.55, 210, pal.secondaryHex, rimSegs, 16, 35, 0.76) || ok;
+  // Beat 2 (140–520ms): 双重交错固定尺寸极坐标竹金波（零缩放拉伸发糊）
+  ok = emitSpawn(host, 'impact', 'ring', decision.useLiteRingShader, cx, cy, cx, cy, 1.0, 1.0, Math.round(dur * 0.72), color, Math.max(1, Math.ceil(6 * decision.emitScale)), ringDiam, ringDiam, undefined, 140, 0, 0, 0, 0, 0, 'outCubic') || ok;
   if (!decision.useLiteRingShader && !decision.skipSecondaryRing) {
-    ok = emitSpawn(host, 'impact', 'ring', false, cx, cy, cx, cy, 1.0, 1.0, Math.round(dur * 0.68), pal.secondaryHex, 4, Math.round(ringDiam * 0.78), Math.round(ringDiam * 0.78), undefined, 145, 0, 0, 0, 0, 0, 'outCubic') || ok;
+    ok = emitSpawn(host, 'impact', 'ring', false, cx, cy, cx, cy, 1.0, 1.0, Math.round(dur * 0.68), pal.secondaryHex, 4, Math.round(ringDiam * 0.70), Math.round(ringDiam * 0.70), undefined, 205, 0, 0, 0, 0, 0, 'outCubic') || ok;
   }
-  ok = host.spawnParticlePreset('combo-burst', cx, cy, pal.primaryHex, decision.emitScale) || ok;
-  // Beat 3: 确定性抛物跃起 + 3D 翻滚木花与金箔
+  ok = host.spawnParticlePreset('combo-burst', cx, cy, pal.primaryHex, decision.emitScale * 0.75) || ok;
+  // Beat 3 (175–620ms): 从筛圈边缘抖落甩出的 3D 翻滚木花与金箔
   const count = Math.max(2, Math.min(8, Math.round(7 * decision.emitScale)));
   for (let i = 0; i < count; i++) {
     const ang = (i / count) * Math.PI * 2 + host.nextRand() * 0.45;
-    const dist = 54 + host.nextRand() * (ringDiam * 0.34);
+    const r0 = ringDiam * 0.34;
+    const r1 = ringDiam * (0.48 + host.nextRand() * 0.20);
     const isWood = i % 2 === 0;
     ok = emitSpawn(
       host, 'impact', 'particle', false,
-      cx, cy, cx + Math.cos(ang) * dist, cy + Math.sin(ang) * dist - 18,
+      cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0, cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1 - 18,
       0.55, 0.95, 420 + Math.round(host.nextRand() * 120),
       isWood ? pal.secondaryHex : pal.primaryHex, 2, 42, 42,
       isWood ? 'secondarySprite' : 'primarySprite',
-      130 + i * 16, 0, host.nextRand() * 360, (host.nextRand() - 0.5) * 260,
+      175 + i * 16, 0, host.nextRand() * 360, (host.nextRand() - 0.5) * 260,
       3.5 + host.nextRand() * 2.0, 110, 'outCubic',
     ) || ok;
   }
@@ -250,14 +256,20 @@ function dispatchTrayRestore(
   const startXs = breezeCount === 2
     ? [leftX + spanHalf * 0.4, rightX - spanHalf * 0.4]
     : [leftX + spanHalf * 0.3, sx, rightX - spanHalf * 0.3];
+  const hasTargetSpan = ev.rectH > 10;
+  const tLeft = hasTargetSpan ? ev.rectY : tx;
+  const tRight = hasTargetSpan ? ev.rectY + ev.rectH : tx;
   for (let i = 0; i < startXs.length; i++) {
     const bx = startXs[i]!;
     const mid = (startXs.length - 1) * 0.5;
     const d = i - mid;
+    const targetX = hasTargetSpan
+      ? (breezeCount === 2 ? (i === 0 ? tLeft : tRight) : (i === 0 ? tLeft : (i === 2 ? tRight : tx)))
+      : (tx + d * 16);
     const col = i % 2 === 0 ? color : pal.secondaryHex;
     const w = Math.abs(d) < 0.1 ? 24 : 18;
     ok = host.spawnRibbonArc(
-      bx, sy - 6, tx + d * spanHalf * 0.35, ty,
+      bx, sy - 6, targetX, ty,
       44 + d * 24, ribDur, col, segs, w, 45 + i * 28, 0.52,
     ) || ok;
   }
@@ -289,12 +301,20 @@ function dispatchHourglass(
     const fy = sy + (ty - sy) * t + (host.nextRand() - 0.5) * 36;
     ok = emitSpawn(host, 'impact', 'particle', false, fx, fy, fx + (host.nextRand() - 0.5) * 28, fy + 26, 0.5, 0.9, 440, '#9FD8CE', 2, 46, 46, 'frostCrystal', Math.round(t * 200), 0, host.nextRand() * 180, (host.nextRand() - 0.5) * 90, 0, 0, 'outQuad') || ok;
   }
-  // Beat 2: 抵顶星核 + 固定尺寸全屏青瓷 Worley 冰裂扩散环（760×760 固定尺寸，零暴力缩放）
+  // Beat 2a: 抵顶星核 + 顶环青瓷 Worley 冰裂扩散环（固定尺寸 620×620）
   ok = emitSpawn(host, 'impact', 'particle', false, tx, ty, tx, ty, 0.6, 1.3, 220, '#EFFAF7', 2, 110, 110, 'sparkle', 230, 0, 0, 45, 0, 0, 'outExpo') || ok;
-  ok = emitSpawn(host, 'overlay', 'ringFrost', decision.useLiteRingShader, tx, ty, tx, ty, 1.0, 1.0, dur, pal.primaryHex, Math.max(1, Math.ceil(10 * decision.emitScale)), 760, 760, undefined, 240, 0, 0, 0, 0, 0, 'outCubic') || ok;
-  // Beat 3: 屏幕边缘青瓷霜纹流光框 + 悬停漂浮六棱冰晶
+  ok = emitSpawn(host, 'overlay', 'ringFrost', decision.useLiteRingShader, tx, ty, tx, ty, 1.0, 1.0, dur, pal.primaryHex, Math.max(1, Math.ceil(10 * decision.emitScale)), 620, 620, undefined, 240, 0, 0, 0, 0, 0, 'outCubic') || ok;
+  // Beat 2b: 全盘覆盖固定尺寸青瓷冰霜波（确保横扫整块棋盘与托盘）
+  const fullDiam = Math.round(Math.max(host.designW * 1.48, host.designH * 0.96));
+  ok = emitSpawn(host, 'overlay', 'ringFrost', decision.useLiteRingShader, host.designW * 0.5, host.designH * 0.46, host.designW * 0.5, host.designH * 0.46, 1.0, 1.0, Math.max(620, dur), pal.secondaryHex, Math.max(1, Math.ceil(6 * decision.emitScale)), fullDiam, fullDiam, undefined, 285, 0, 0, 0, 0, 0, 'outCubic') || ok;
+  // Beat 3: 屏幕边缘青瓷霜纹流光框 + 盘面四角缓漂六棱冰晶
   if (!decision.useLiteRingShader && host.allowRimFlow) {
     ok = emitSpawn(host, 'overlay', 'rimFrost', false, host.designW * 0.5, host.designH * 0.5, host.designW * 0.5, host.designH * 0.5, 1.0, 1.0, 900, pal.primaryHex, 4, host.designW - 24, host.designH - 24, undefined, 320, 0, 0, 0, 0, 0, 'inOutSine') || ok;
+  }
+  for (let i = 0; i < 4; i++) {
+    const cx = i & 1 ? host.designW * 0.84 : host.designW * 0.16;
+    const cy = i & 2 ? host.designH * 0.68 : host.designH * 0.28;
+    ok = emitSpawn(host, 'impact', 'particle', false, cx, cy, cx + (i & 1 ? -14 : 14), cy + 28, 0.55, 0.95, 560, '#9FD8CE', 1, 46, 46, 'frostCrystal', 340 + i * 35, 0, i * 45, (i & 1 ? -1 : 1) * 55, 0, 0, 'inOutSine') || ok;
   }
   ok = host.spawnParticlePreset('color-wave', tx, ty, pal.primaryHex, decision.emitScale) || ok;
   return ok;

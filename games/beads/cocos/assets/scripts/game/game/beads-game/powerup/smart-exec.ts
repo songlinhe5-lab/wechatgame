@@ -25,14 +25,14 @@ const _powerupVfxEvent = createVfxEmitEvent();
 /** 统一发射老三件 GPU `powerup-sweep` 事件（热路径零分配，供智能链与旧链共用）。 */
 export function emitPowerupSweepVfx(
   host: PowerupCoordinatorHost, type: PowerupType,
-  opts: { readonly anchorRow: number; readonly anchorCol: number; readonly beadCount: number; readonly windowRect?: PowerupWindowRect; readonly radiusCells?: number; readonly traySpan?: { readonly minSlot: number; readonly maxSlot: number } },
+  opts: { readonly anchorRow: number; readonly anchorCol: number; readonly beadCount: number; readonly windowRect?: PowerupWindowRect; readonly radiusCells?: number; readonly traySpan?: { readonly minSlot: number; readonly maxSlot: number }; readonly targetColSpan?: { readonly minCol: number; readonly maxCol: number } },
 ): void {
-  const r = opts.windowRect; const ts = opts.traySpan;
+  const r = opts.windowRect; const ts = opts.traySpan; const tcs = opts.targetColSpan;
   const ev = type === 'windowRestore'
     ? fillPowerupVfxEvent(_powerupVfxEvent, { powerupKind: 'windowRestore', x: 0, y: 0, rectX: r ? r.col : 0, rectY: r ? r.row : 0, rectW: r ? r.cols : 0, rectH: r ? r.rows : 0, anchorRow: opts.anchorRow, anchorCol: opts.anchorCol, beadCount: opts.beadCount, durationMs: 650 })
     : type === 'randomRestore'
       ? fillPowerupVfxEvent(_powerupVfxEvent, { powerupKind: 'randomRestore', x: 0, y: 0, radiusPx: opts.radiusCells ?? 0, anchorRow: opts.anchorRow, anchorCol: opts.anchorCol, beadCount: opts.beadCount, durationMs: 620 })
-      : fillPowerupVfxEvent(_powerupVfxEvent, { powerupKind: 'trayRestore', x: 0, y: 0, toX: 0, toY: 0, rectX: ts ? ts.minSlot : 0, rectW: ts ? Math.max(1, ts.maxSlot - ts.minSlot + 1) : 0, anchorRow: opts.anchorRow, anchorCol: opts.anchorCol, beadCount: opts.beadCount, durationMs: 560 });
+      : fillPowerupVfxEvent(_powerupVfxEvent, { powerupKind: 'trayRestore', x: 0, y: 0, toX: 0, toY: 0, rectX: ts ? ts.minSlot : 0, rectW: ts ? Math.max(1, ts.maxSlot - ts.minSlot + 1) : 0, rectY: tcs ? tcs.minCol : 0, rectH: tcs ? Math.max(1, tcs.maxCol - tcs.minCol + 1) : 0, anchorRow: opts.anchorRow, anchorCol: opts.anchorCol, beadCount: opts.beadCount, durationMs: 560 });
   host.services?.events.emit(VFX_EVENT_BUS_TOPIC, ev);
 }
 
@@ -249,7 +249,6 @@ function executeTrayAnchored(host: PowerupCoordinatorHost, anchorSlot: number, l
     }
     if (tray.takeBead(m.slot)) host.fx.shiftTrayFlightTargets(m.slot, -1);
     host.setClockArmed();
-    host.fx.pushGroupLand(m.targetRow, m.targetCol, i);
     host.emit('bead:placed', { row: m.targetRow, col: m.targetCol, colorIdx: m.color, slot: m.slot });
     host.conservation.check('trayRestore smart');
     affected.push({ row: m.targetRow, col: m.targetCol });
@@ -303,14 +302,27 @@ function executeTrayAnchored(host: PowerupCoordinatorHost, anchorSlot: number, l
     }
   }
 
-  const toRow = moved > 0 ? Math.round(rowSum / moved) : 0;
-  const toCol = moved > 0 ? Math.round(colSum / moved) : 0;
+  let toRow = 0; let toCol = 0;
+  let minTargetCol = Number.POSITIVE_INFINITY; let maxTargetCol = -1;
+  if (executed.length > 0) {
+    const avgR = rowSum / executed.length; const avgC = colSum / executed.length;
+    let bestD2 = Number.POSITIVE_INFINITY;
+    for (let i = 0; i < executed.length; i++) {
+      const ex = executed[i]!;
+      if (ex.targetCol < minTargetCol) minTargetCol = ex.targetCol;
+      if (ex.targetCol > maxTargetCol) maxTargetCol = ex.targetCol;
+      const dr = ex.targetRow - avgR; const dc = ex.targetCol - avgC;
+      const d2 = dr * dr + dc * dc;
+      if (d2 < bestD2) { bestD2 = d2; toRow = ex.targetRow; toCol = ex.targetCol; }
+    }
+  }
   host.emit('powerup:used', { type: 'trayRestore', affectedCells: affected, traySlots, effectiveLevel: level });
   host.fx.startSweep();
   host.fx.startPowerupFx('trayRestore', { brushFromSlot: anchorSlot >= 0 ? anchorSlot : (traySlots[0] ?? 0), brushToRow: toRow, brushToCol: toCol });
   emitPowerupSweepVfx(host, 'trayRestore', {
     anchorRow: toRow, anchorCol: toCol, beadCount: moved + bonusFixed,
     traySpan: maxSlot >= 0 ? { minSlot, maxSlot } : undefined,
+    targetColSpan: maxTargetCol >= 0 ? { minCol: minTargetCol, maxCol: maxTargetCol } : undefined,
   });
   const label = bonusFixed > 0 ? `扫回 ${moved}+${bonusFixed} 颗` : `扫回 ${moved} 颗`;
   host.fx.powerupVfx.startPlaque(label, 'trayRestore');
