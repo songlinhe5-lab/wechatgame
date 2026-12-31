@@ -93,6 +93,7 @@ export class HourglassFlow {
         toX: 0,
         toY: 0,
         freezeSec: duration,
+        tier: this._host.powerupLevels.hourglass,
         durationMs: 680,
       }),
     );

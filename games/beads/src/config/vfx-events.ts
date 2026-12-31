@@ -244,6 +244,7 @@ export function fillPowerupVfxEvent(
     readonly toX?: number; readonly toY?: number; readonly rectX?: number; readonly rectY?: number;
     readonly rectW?: number; readonly rectH?: number; readonly anchorRow?: number; readonly anchorCol?: number;
     readonly radiusPx?: number; readonly beadCount?: number; readonly freezeSec?: number;
+    readonly tier?: number;
     readonly durationMs: number; readonly colorHex?: string;
   },
 ): VfxEmitEvent {
@@ -262,6 +263,7 @@ export function fillPowerupVfxEvent(
   out.radiusPx = params.radiusPx ?? 0;
   out.beadCount = params.beadCount ?? 0;
   out.freezeSec = params.freezeSec ?? 0;
+  out.tier = params.tier ?? 1;
   out.durationMs = params.durationMs;
   if (params.colorHex !== undefined) out.colorHex = params.colorHex;
   return out;

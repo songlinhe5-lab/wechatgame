@@ -25,14 +25,14 @@ const _powerupVfxEvent = createVfxEmitEvent();
 /** 统一发射老三件 GPU `powerup-sweep` 事件（热路径零分配，供智能链与旧链共用）。 */
 export function emitPowerupSweepVfx(
   host: PowerupCoordinatorHost, type: PowerupType,
-  opts: { readonly anchorRow: number; readonly anchorCol: number; readonly beadCount: number; readonly windowRect?: PowerupWindowRect; readonly radiusCells?: number; readonly traySpan?: { readonly minSlot: number; readonly maxSlot: number }; readonly targetColSpan?: { readonly minCol: number; readonly maxCol: number } },
+  opts: { readonly anchorRow: number; readonly anchorCol: number; readonly beadCount: number; readonly level?: PowerupLevel; readonly windowRect?: PowerupWindowRect; readonly radiusCells?: number; readonly traySpan?: { readonly minSlot: number; readonly maxSlot: number }; readonly targetColSpan?: { readonly minCol: number; readonly maxCol: number } },
 ): void {
-  const r = opts.windowRect; const ts = opts.traySpan; const tcs = opts.targetColSpan;
+  const r = opts.windowRect; const ts = opts.traySpan; const tcs = opts.targetColSpan; const tier = opts.level ?? 1;
   const ev = type === 'windowRestore'
-    ? fillPowerupVfxEvent(_powerupVfxEvent, { powerupKind: 'windowRestore', x: 0, y: 0, rectX: r ? r.col : 0, rectY: r ? r.row : 0, rectW: r ? r.cols : 0, rectH: r ? r.rows : 0, anchorRow: opts.anchorRow, anchorCol: opts.anchorCol, beadCount: opts.beadCount, durationMs: 650 })
+    ? fillPowerupVfxEvent(_powerupVfxEvent, { powerupKind: 'windowRestore', x: 0, y: 0, rectX: r ? r.col : 0, rectY: r ? r.row : 0, rectW: r ? r.cols : 0, rectH: r ? r.rows : 0, anchorRow: opts.anchorRow, anchorCol: opts.anchorCol, beadCount: opts.beadCount, tier, durationMs: 650 })
     : type === 'randomRestore'
-      ? fillPowerupVfxEvent(_powerupVfxEvent, { powerupKind: 'randomRestore', x: 0, y: 0, radiusPx: opts.radiusCells ?? 0, anchorRow: opts.anchorRow, anchorCol: opts.anchorCol, beadCount: opts.beadCount, durationMs: 620 })
-      : fillPowerupVfxEvent(_powerupVfxEvent, { powerupKind: 'trayRestore', x: 0, y: 0, toX: 0, toY: 0, rectX: ts ? ts.minSlot : 0, rectW: ts ? Math.max(1, ts.maxSlot - ts.minSlot + 1) : 0, rectY: tcs ? tcs.minCol : 0, rectH: tcs ? Math.max(1, tcs.maxCol - tcs.minCol + 1) : 0, anchorRow: opts.anchorRow, anchorCol: opts.anchorCol, beadCount: opts.beadCount, durationMs: 560 });
+      ? fillPowerupVfxEvent(_powerupVfxEvent, { powerupKind: 'randomRestore', x: 0, y: 0, radiusPx: opts.radiusCells ?? 0, anchorRow: opts.anchorRow, anchorCol: opts.anchorCol, beadCount: opts.beadCount, tier, durationMs: 620 })
+      : fillPowerupVfxEvent(_powerupVfxEvent, { powerupKind: 'trayRestore', x: 0, y: 0, toX: 0, toY: 0, rectX: ts ? ts.minSlot : 0, rectW: ts ? Math.max(1, ts.maxSlot - ts.minSlot + 1) : 0, rectY: tcs ? tcs.minCol : 0, rectH: tcs ? Math.max(1, tcs.maxCol - tcs.minCol + 1) : 0, anchorRow: opts.anchorRow, anchorCol: opts.anchorCol, beadCount: opts.beadCount, tier, durationMs: 560 });
   host.services?.events.emit(VFX_EVENT_BUS_TOPIC, ev);
 }
 
@@ -332,7 +332,7 @@ function executeTrayAnchored(host: PowerupCoordinatorHost, anchorSlot: number, l
   host.fx.startSweep();
   host.fx.startPowerupFx('trayRestore', { brushFromSlot: anchorSlot >= 0 ? anchorSlot : (traySlots[0] ?? 0), brushToRow: toRow, brushToCol: toCol });
   emitPowerupSweepVfx(host, 'trayRestore', {
-    anchorRow: toRow, anchorCol: toCol, beadCount: moved + bonusFixed,
+    anchorRow: toRow, anchorCol: toCol, beadCount: moved + bonusFixed, level,
     traySpan: maxSlot >= 0 ? { minSlot, maxSlot } : undefined,
     targetColSpan: maxTargetCol >= 0 ? { minCol: minTargetCol, maxCol: maxTargetCol } : undefined,
   });
@@ -443,7 +443,7 @@ export function executeAnchoredPowerup(
   if (isWindow && 'rect' in sel) {
     host.fx.startPowerupFx('windowRestore', { ironRect: sel.rect });
     host.fx.powerupVfx.startPlaque(`归位 ${fixed} 颗`, 'windowRestore');
-    emitPowerupSweepVfx(host, 'windowRestore', { anchorRow, anchorCol, beadCount: fixed, windowRect: sel.rect });
+    emitPowerupSweepVfx(host, 'windowRestore', { anchorRow, anchorCol, beadCount: fixed, level, windowRect: sel.rect });
     if (host.castFreezeCountThisLevel < POWERUP_CAST_FREEZE_MAX_PER_LEVEL) {
       host.armCastFreeze(POWERUP_CAST_FREEZE_S);
     }
@@ -451,7 +451,7 @@ export function executeAnchoredPowerup(
     host.fx.powerupVfx.setSievePreview(anchorRow, anchorCol, radius);
     host.fx.startPowerupFx('randomRestore');
     host.fx.powerupVfx.startPlaque(`筛出 ${fixed} 颗`, 'randomRestore');
-    emitPowerupSweepVfx(host, 'randomRestore', { anchorRow, anchorCol, beadCount: fixed, radiusCells: radius });
+    emitPowerupSweepVfx(host, 'randomRestore', { anchorRow, anchorCol, beadCount: fixed, level, radiusCells: radius });
   }
   finalizeSpend(host, type, source, level, anchorRow, anchorCol, -1);
   if (host.grid.isComplete()) {

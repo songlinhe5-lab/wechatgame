@@ -115,7 +115,25 @@ describe('Scenario 1: 四道具事件真链与零分配载荷', () => {
     expect(slot.radiusPx).toBe(0);
     expect(slot.rectW).toBe(6);
     expect(slot.beadCount).toBe(5);
+    expect(slot.tier).toBe(1);
     expect(slot.durationMs).toBe(650);
+
+    fillPowerupVfxEvent(slot, { powerupKind: 'trayRestore', x: 0, y: 0, tier: 3, durationMs: 560 });
+    expect(slot.tier).toBe(3);
+  });
+
+  it('[WXG-T-1489] trayRestore Lv1 / Lv2 / Lv3 透传 effectiveLevel 至 powerup-sweep ev.tier', () => {
+    for (const lv of [1, 2, 3] as const) {
+      const h = setupGame(`wxgame.beads.test.gpu-vfx-tier-${lv}`);
+      const g = h.game.grid;
+      const req0 = g.requiredColor(0, 0);
+      g.clearCell(0, 0);
+      h.game.tray.insertGrouped(req0);
+      expect(h.game.usePowerup('trayRestore', lv)).toBe(true);
+      const ev = h.emitted.find((e) => e.powerupKind === 'trayRestore');
+      expect(ev).toBeDefined();
+      expect(ev!.tier, `Lv${lv} 事件应透传 tier=${lv}`).toBe(lv);
+    }
   });
 
   it('windowRestore / randomRestore / hourglass 触发时各发射 1 次 powerup-sweep', () => {

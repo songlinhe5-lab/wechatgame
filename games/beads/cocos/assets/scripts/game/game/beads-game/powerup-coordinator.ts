@@ -422,6 +422,7 @@ export class PowerupCoordinator {
       anchorRow: outcome.type === 'windowRestore' && wr ? Math.floor(wr.row + wr.rows * 0.5) : anchor.brushToRow,
       anchorCol: outcome.type === 'windowRestore' && wr ? Math.floor(wr.col + wr.cols * 0.5) : anchor.brushToCol,
       beadCount: outcome.affectedCells.length,
+      level: outcome.effectiveLevel ?? this._host.powerupLevels[outcome.type],
       windowRect: wr,
       traySpan,
     });
