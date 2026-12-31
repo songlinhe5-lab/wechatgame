@@ -54,7 +54,7 @@ import { ALL_POWERUP_LABELS } from '../src/systems/powerups.js';
 import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
 import { skinCardBoxesFor, skins4TabBoxes, skinsTotalPages } from '../src/view/skins-geometry.js';
 import { createSnapshot, type BeadsSnapshot } from '../src/game/state.js';
-import { DEFAULT_PALETTE, DEMO_BEAD_INKS, withAlpha } from '../src/view/palette.js';
+import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
 import { drawPlayPage } from '../src/view/play-page.js';
 import { defaultFlowAuraState, settleFlowAuraOnClear } from '../src/systems/flow-aura.js';
 import { simpleTestLevel } from './helpers.js';
@@ -64,8 +64,6 @@ const NOW = 1796524800000;
 const TAB_TOP_PAD = 8;
 const TAB_H = 56;
 const TAB4_GAP = 8;
-// `play-page.ts` 模块私有呼吸常数（同源硬编码）
-const AURA_RIM_PERIOD = 2400;
 
 type TextCmd = Extract<DrawCommand, { kind: 'text' }>;
 type RectCmd = Extract<DrawCommand, { kind: 'rect' }>;
@@ -533,80 +531,19 @@ function renderSnap(snap: BeadsSnapshot): readonly DrawCommand[] {
     return b.end().commands;
 }
 
-const GOLD = WOOD_CONTROL_INK.goldAccent;
-
-/** 取两帧差集中 fill 命中给定 rgba 前缀的 rect 集。 */
-function haloRects(cmds: readonly DrawCommand[], fills: string[]): RectCmd[] {
-    return rectsOf(cmds).filter((c) => typeof c.fill === 'string' && fills.indexOf(c.fill) >= 0);
-}
-
-describe('WXG-T-1362 场景 5：毕业灵光盘框光韵（第 5 位栈）', () => {
-    it('未毕业↔毕业差分恰 8 条 halo rect（内层 α + 外层 α×0.6 各 4 条）且几何同源', () => {
-        const PE = 0.6; // sin(π/2)=1 ⇒ α = 0.16+0.06 = 0.22
-        const alpha = 0.16 + 0.06 * Math.sin((PE * 1000 / AURA_RIM_PERIOD) * Math.PI * 2);
-        const innerFill = withAlpha(GOLD, alpha);
-        const outerFill = withAlpha(GOLD, alpha * 0.6);
-        const off = renderSnap(makeSnap({ phaseElapsed: PE, flowAuraGraduated: false }));
-        const on = renderSnap(makeSnap({ phaseElapsed: PE, flowAuraGraduated: true }));
-        // 基线零 aura halo：未毕业侧不存在这两组 α 的 goldAccent rect
-        expect(haloRects(off, [innerFill, outerFill]).length).toBe(0);
-        const added = rectsOf(on).filter((c) => typeof c.fill === 'string' && (c.fill === innerFill || c.fill === outerFill));
-        const before = new Set(rectsOf(off).map((c) => `${c.x},${c.y},${c.w},${c.h},${c.fill}`));
-        const diff = added.filter((c) => !before.has(`${c.x},${c.y},${c.w},${c.h},${c.fill}`));
-        expect(diff.length).toBe(8);
-        // 几何单源（drawBoardHalo）：盘面 rect x0=100/x1=336/yB=464/yT=700，w=14；
-        // 内层 outset=0 ⇒ 下条 y=450，左右条 y=464 h=236；外层 outset=16 ⇒ 再外扩到 x=70 / y=434
-        const inner = diff.filter((c) => c.fill === innerFill);
-        const outer = diff.filter((c) => c.fill === outerFill);
-        expect(inner.length).toBe(4);
-        expect(outer.length).toBe(4);
-        const geom = (cs: RectCmd[]): string[] => cs
-            .map((c) => `${c.x},${c.y},${c.w},${c.h}`)
-            .sort();
-        expect(geom(inner)).toEqual([
-            '336,464,14,236', '86,450,264,14', '86,464,14,236', '86,700,264,14',
-        ]);
-        expect(geom(outer)).toEqual([
-            '352,448,14,268', '70,434,296,14', '70,448,14,268', '70,716,296,14',
-        ]);
-    });
-
-    it('α 呼吸 2400ms 周期 ∈ [0.10,0.22] 并触及两端；D1 静态 0.14', () => {
-        const alphaAt = (pe: number): number => {
+describe('WXG-T-1512 场景 5：移除毕业灵光盘面常驻方框', () => {
+    it('未毕业↔毕业在常规态与不同相位下逐字节相等（零盘面方框叠加）', () => {
+        for (const pe of [0, 0.6, 1.2, 1.8, 2.4]) {
             const off = renderSnap(makeSnap({ phaseElapsed: pe, flowAuraGraduated: false }));
             const on = renderSnap(makeSnap({ phaseElapsed: pe, flowAuraGraduated: true }));
-            const before = new Set(rectsOf(off).map((c) => `${c.x},${c.y},${c.w},${c.h},${c.fill}`));
-            const added = rectsOf(on).filter((c) => c.kind === 'rect' && !before.has(`${c.x},${c.y},${c.w},${c.h},${c.fill}`));
-            expect(added.length).toBe(8);
-            const inner = added.filter((c) => c.y === 700 || (c.x === 100 && c.y !== 700 && c.w === 14));
-            const target = inner.length > 0 ? inner[0]! : added[0]!;
-            const m = /^rgba\(\d+,\d+,\d+,([\d.]+)\)$/.exec(String(target.fill));
-            return Number(m![1]);
-        };
-        expect(Math.abs(alphaAt(0.6) - 0.22) < 1e-9).toBe(true);
-        expect(Math.abs(alphaAt(1.8) - 0.1) < 1e-9).toBe(true);
-        let lo = Infinity;
-        let hi = -Infinity;
-        for (let pe = 0; pe <= 2.4; pe += 0.1) {
-            const a = alphaAt(Math.round(pe * 10) / 10);
-            expect(a).toBeGreaterThanOrEqual(0.1 - 1e-9);
-            expect(a).toBeLessThanOrEqual(0.22 + 1e-9);
-            lo = Math.min(lo, a);
-            hi = Math.max(hi, a);
+            expect(sig(on), `pe=${pe}`).toBe(sig(off));
         }
-        expect(Math.abs(lo - 0.1) < 1e-9).toBe(true);
-        expect(Math.abs(hi - 0.22) < 1e-9).toBe(true);
-        // D1：reduceMotion ⇒ 静态 0.14（无呼吸）
         const rmOff = renderSnap(makeSnap({ reduceMotion: true, phaseElapsed: 0.6, flowAuraGraduated: false }));
         const rmOn = renderSnap(makeSnap({ reduceMotion: true, phaseElapsed: 0.6, flowAuraGraduated: true }));
-        const rmAdded = haloRects(rmOn, [withAlpha(GOLD, 0.14), withAlpha(GOLD, 0.14 * 0.6)]);
-        const beforeRm = new Set(rectsOf(rmOff).map((c) => `${c.x},${c.y},${c.w},${c.h},${c.fill}`));
-        expect(rmAdded.filter((c) => !beforeRm.has(`${c.x},${c.y},${c.w},${c.h},${c.fill}`)).length).toBe(8);
-        // 静态态与 phaseElapsed 无关（呼吸冻结）
-        expect(sig(rmOn)).toBe(sig(renderSnap(makeSnap({ reduceMotion: true, phaseElapsed: 1.8, flowAuraGraduated: true }))));
+        expect(sig(rmOn)).toBe(sig(rmOff));
     });
 
-    it('M2/U1/Fever/Burst 任一命中 ⇒ 毕业与未毕业逐字节相等（单通道互斥）', () => {
+    it('M2/U1/Fever/Burst 任一命中 ⇒ 毕业与未毕业逐字节相等', () => {
         const legs: Array<[string, Partial<BeadsSnapshot>]> = [
             ['M2', { hourglassFreezeRemainingSec: 1.5 }],
             ['U1', { urgentVisual: true }],

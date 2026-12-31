@@ -226,10 +226,6 @@ const timeFlyPoint: TimeFlyPoint = { x: 0, y: 0, alpha: 0 };
 const FLOW_FEVER_RIM_ALPHA_MID = 0.25;
 const FLOW_FEVER_RIM_ALPHA_AMP = 0.09;
 const FLOW_FEVER_RIM_ALPHA_STATIC = 0.24;
-const FLOW_AURA_RIM_PERIOD_MS = 2400;
-const FLOW_AURA_RIM_ALPHA_MID = 0.16;
-const FLOW_AURA_RIM_ALPHA_AMP = 0.06;
-const FLOW_AURA_RIM_ALPHA_STATIC = 0.14;
 const FLOW_TOAST_POINTS_FONT_SIZE = 22;
 // 皇冠占顶缘 ⇒ 主文字基线下移≈ 7dp（@2x +14px）作皇冠正下方视觉居中（§7.1 T_offset）。
 const FLOW_TOAST_LV4_TEXT_DROP = 7;
@@ -375,8 +371,6 @@ export function drawComboVfx(
     const urgentRimOn = !m2RimOn && snap.urgentVisual;
     const feverRimOn = !m2RimOn && !urgentRimOn && snap.flowComboTier >= 4 && snap.flowComboWindowRatio > 0;
     const burstRimAllowed = !m2RimOn && !urgentRimOn && !feverRimOn;
-    const burstRimOn = snap.comboVfxKind === 'burst' && snap.comboVfxProgress > 0;
-    const auraRimOn = burstRimAllowed && !burstRimOn && snap.flowAuraGraduated;
     if (m2RimOn) {
         drawCeladonScreenRim(builder, celadonRimAlpha(snap));
     } else if (urgentRimOn) {
@@ -395,14 +389,7 @@ export function drawComboVfx(
             drawBoardHalo(builder, snap, feverAlpha * 0.6, COMBO_HALO_W + 2, COMBO_HALO_W, haloGlow);
         }
     }
-    if (auraRimOn) {
-        const auraAlpha = rm
-            ? FLOW_AURA_RIM_ALPHA_STATIC
-            : FLOW_AURA_RIM_ALPHA_MID
-              + FLOW_AURA_RIM_ALPHA_AMP * Math.sin((snap.phaseElapsed * 1000 / FLOW_AURA_RIM_PERIOD_MS) * Math.PI * 2);
-        drawBoardHalo(builder, snap, auraAlpha, 0, COMBO_HALO_W, haloGlow);
-        drawBoardHalo(builder, snap, auraAlpha * 0.6, COMBO_HALO_W + 2, COMBO_HALO_W, haloGlow);
-    }
+    // `[WXG-T-1512]` 已移除毕业灵光（flowAuraGraduated）常驻盘面双层矩形光框；结算 +10 豆逻辑保持不变。
     if (!gpuVfxActive && snap.comboVfxKind && snap.comboVfxProgress > 0) {
         const p = snap.comboVfxProgress;
         const anchored = snap.comboVfxRow >= 0 && snap.comboVfxCol >= 0;

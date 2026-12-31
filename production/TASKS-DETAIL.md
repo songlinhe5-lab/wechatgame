@@ -15,6 +15,16 @@
 
 ---
 
+## WXG-T-1512
+
+**beads·移除毕业灵光常驻盘面双层矩形光框** · 负责：本会话 · 状态：✅ **完成（2027-01-01）**
+
+- **改动**：
+  - `games/beads/src/view/play-page/draw-combo-vfx.ts`：移除 `flowAuraGraduated` 的 `auraRimOn` 分支、`drawBoardHalo` 双层暖金矩形方框绘制与 4 个不再使用的 `FLOW_AURA_RIM_*` 常量（同步至 Cocos 拷贝件）；后台 `flow-aura.ts` 过关 `+10` 豆结算逻辑与 `snapshot.flowAuraGraduated` 状态位保持不变。
+  - `games/beads/tests/powerup-upgrade-ui-and-aura-shell.test.ts`：更新场景 5 断言为常规态/多相位/D1 减动效及 M2/U1/Fever/Burst 下毕业与未毕业渲染命令流逐字节相等，清理未使用 `withAlpha`/`AURA_RIM_PERIOD`/`GOLD`/`haloRects`。
+  - `games/beads/package.json`：随 `v1.0.411` release 重建递增版本号。
+- **验证**：`powerup-upgrade-ui-and-aura-shell.test.ts`（22/22）、`vfx-v11-lifecycle-and-dedupe.test.ts`（10/10）、`typecheck`、`check:es5spread`、`framework:sync:check`、`build:cocos`（36.3s，`v1.0.411`）、`check:size`、`check:cocos-mask` 全绿。注：`powerup-upgrade-and-flow-aura.test.ts` 3 条既有 `_flowModifiers` 延迟数值旧断言红与本单无关（K-243 只报不修）。
+
 ## WXG-T-1511
 
 **framework,beads·修复真机BGM分包竞态与首屏资源入主包** · 负责：本会话 · 状态：✅ **完成（2027-01-01）**
