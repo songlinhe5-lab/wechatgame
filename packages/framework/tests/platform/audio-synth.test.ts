@@ -1139,3 +1139,162 @@ describe('[WXG-T-1259] 解锁静音预热', () => {
     expect(warmupSources(h.rec)[0]!.stops.length).toBeGreaterThan(0);
   });
 });
+
+describe('分包预载竞态门控与 InnerAudio onError 注册顺序', () => {
+  const SUBPKG_VOICES: AudioVoices = {
+    bgm_main: {
+      durationMs: 4000,
+      loopMs: 4000,
+      bus: 'music',
+      gain: 0.3,
+      assetFile: 'subpackages/audio/bgm_menu.mp3',
+      notes: [{ freq: 300, durMs: 4000 }],
+    },
+  };
+
+  function makeFakeInner(events: string[]): SynthInnerAudio & { played: number; destroyed: number; triggerError: (msg: string) => void } {
+    let errCb: ((msg: string) => void) | null = null;
+    const inner: SynthInnerAudio & { played: number; destroyed: number; triggerError: (msg: string) => void } = {
+      src: '',
+      loop: false,
+      volume: 1,
+      played: 0,
+      destroyed: 0,
+      play() {
+        events.push('play');
+        inner.played += 1;
+      },
+      onError(cb) {
+        events.push('onError');
+        errCb = cb;
+      },
+      pause() {
+        events.push('pause');
+      },
+      stop() {
+        events.push('stop');
+      },
+      destroy() {
+        events.push('destroy');
+        inner.destroyed += 1;
+      },
+      triggerError(msg: string) {
+        errCb?.(msg);
+      },
+    };
+    return inner;
+  }
+
+  it('pending 期间 unlock + play 不提前建播放器也不落合成；resolveSubpackage(true) 后立即起播真实 MP3', () => {
+    const { ctx, rec } = fakeAudio();
+    const events: string[] = [];
+    const created: ReturnType<typeof makeFakeInner>[] = [];
+    const b = new SynthAudioBackend(
+      () => ctx,
+      SUBPKG_VOICES,
+      {},
+      () => {
+        const inner = makeFakeInner(events);
+        created.push(inner);
+        return inner;
+      },
+    );
+    b.markSubpackagePending('audio');
+    b.unlock();
+    b.play('bgm_main', { volume: 0.8, loop: true });
+    expect(created).toHaveLength(0);
+    expect(rec.sources.filter((s) => s.loop)).toHaveLength(0);
+
+    b.resolveSubpackage('audio', true);
+    expect(created).toHaveLength(1);
+    expect(created[0]!.src).toBe('subpackages/audio/bgm_menu.mp3');
+    expect(created[0]!.played).toBe(1);
+    expect(rec.sources.filter((s) => s.loop)).toHaveLength(0);
+    expect(b.activeLoops()).toEqual(['bgm_main']);
+  });
+
+  it('pending 期间 unlock + play，resolveSubpackage(false) 后立即回退合成循环（不静音）', () => {
+    const { ctx, rec } = fakeAudio();
+    const created: ReturnType<typeof makeFakeInner>[] = [];
+    const b = new SynthAudioBackend(
+      () => ctx,
+      SUBPKG_VOICES,
+      {},
+      () => {
+        const inner = makeFakeInner([]);
+        created.push(inner);
+        return inner;
+      },
+    );
+    b.markSubpackagePending('audio');
+    b.unlock();
+    b.play('bgm_main', { volume: 0.8, loop: true });
+    expect(created).toHaveLength(0);
+
+    b.resolveSubpackage('audio', false);
+    expect(created).toHaveLength(0);
+    expect(rec.sources.filter((s) => s.loop)).toHaveLength(1);
+    expect(b.activeLoops()).toEqual(['bgm_main']);
+  });
+
+  it('inner.onError 必须在 inner.play() 之前注册，且同步 play() 抛错时安全回退合成', () => {
+    const { ctx, rec } = fakeAudio();
+    const events: string[] = [];
+    const b = new SynthAudioBackend(
+      () => ctx,
+      SUBPKG_VOICES,
+      {},
+      () => makeFakeInner(events),
+    );
+    b.unlock();
+    b.play('bgm_main', { volume: 0.9, loop: true });
+    expect(events.indexOf('onError')).toBeGreaterThanOrEqual(0);
+    expect(events.indexOf('onError')).toBeLessThan(events.indexOf('play'));
+
+    const { ctx: ctx2, rec: rec2 } = fakeAudio();
+    const events2: string[] = [];
+    const b2 = new SynthAudioBackend(
+      () => ctx2,
+      SUBPKG_VOICES,
+      {},
+      () => {
+        const inner = makeFakeInner(events2);
+        inner.play = () => {
+          events2.push('play-throw');
+          throw new Error('sync fail');
+        };
+        return inner;
+      },
+    );
+    b2.unlock();
+    b2.play('bgm_main', { volume: 0.9, loop: true });
+    expect(events2).toEqual(['onError', 'play-throw', 'destroy']);
+    expect(rec2.sources.filter((s) => s.loop)).toHaveLength(1);
+    expect(rec.sources.filter((s) => s.loop)).toHaveLength(0);
+  });
+
+  it('分包曾失败回退合成后，resolveSubpackage(true) 会清掉旧黑名单并自动升级回文件路线', () => {
+    const { ctx, rec } = fakeAudio();
+    const created: ReturnType<typeof makeFakeInner>[] = [];
+    const b = new SynthAudioBackend(
+      () => ctx,
+      SUBPKG_VOICES,
+      {},
+      () => {
+        const inner = makeFakeInner([]);
+        created.push(inner);
+        return inner;
+      },
+    );
+    b.unlock();
+    b.play('bgm_main', { volume: 0.8, loop: true });
+    expect(created).toHaveLength(1);
+    created[0]!.triggerError('errCode=10002 not ready yet');
+    expect(rec.sources.filter((s) => s.loop)).toHaveLength(1);
+
+    b.resolveSubpackage('audio', true);
+    expect(created).toHaveLength(2);
+    expect(created[1]!.played).toBe(1);
+    expect(b.activeLoops()).toEqual(['bgm_main']);
+  });
+});

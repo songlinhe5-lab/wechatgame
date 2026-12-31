@@ -388,7 +388,7 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     [MENU_TEXTURES.assistBadge9s]: { path: 'play_assist_badge_9s' },
     [MENU_TEXTURES.lockedCapsule9s]: { path: 'ui_locked_capsule_9s' },
     // `[WXG-T-1428 · spec §3.2/§3.3]` v3 猫爪通知泡 + 连击 4 档牌面（`.meta` 未就绪时走程序化降级腿）。
-    [MENU_TEXTURES.catPawBubble9s]: { path: 'ui_cat_paw_bubble_9s' },
+    [MENU_TEXTURES.catPawBubble9s]: { path: 'ui_cat_paw_bubble_9s', bundle: 'mainres' },
     [DIALOG_CONTENT_TEXTURES.comboPlaqueLv1Wood]: { path: 'ui_combo_plaque_lv1_wood_9s' },
     [DIALOG_CONTENT_TEXTURES.comboPlaqueLv2Bronze]: { path: 'ui_combo_plaque_lv2_bronze_9s' },
     [DIALOG_CONTENT_TEXTURES.comboPlaqueLv3Gold]: { path: 'ui_combo_plaque_lv3_gold_9s' },
@@ -402,8 +402,8 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     // `.meta` 已由 Cocos 编辑器签发（uuid `6eb9947a-1b98-45d2-a21d-03e569e7a751`，2026-11-16）
     // ⇒ 本条已注册，设置腿自 `btnWood` 过渡换正式底板（`settings-content.ts::drawSettingsWoodButton`）。
     [MENU_TEXTURES.btnSettings]: { path: 'ui_btn_settings_9s' },
-    // `[WXG-T-1337]` 主菜单侧钮族厚木切图（无字单张；320×216 @2x，pal-256 8.1KB 落 textures 分包；按下态走程序化叠层）。
-    [MENU_TEXTURES.btnSideWood]: { path: 'ui_btn_side_wood_normal' },
+    // `[WXG-T-1337]` 主菜单侧钮族厚木切图（无字单张；320×216 @2x，pal-256 8.1KB 落主包 mainres；按下态走程序化叠层）。
+    [MENU_TEXTURES.btnSideWood]: { path: 'ui_btn_side_wood_normal', bundle: 'mainres' },
     // 通用对话框关闭叉按钮（单张 108×108 @2x，pal-256 3.3KB 落 textures 分包；按下态走程序化叠层）。
     [MENU_TEXTURES.btnDialogClose]: { path: 'ui_btn_dialog_close' },
     // `[2026-11-20]` 结算双钮九宫格（端帽见 `CLEAR_NEXT_SLICE` / `CLEAR_MENU_SLICE`；.meta 已由编辑器签发）。
@@ -420,12 +420,12 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     [MENU_TEXTURES.settingsToggleOn]: { path: 'ui_toggle_on' },
     [MENU_TEXTURES.settingsToggleOff]: { path: 'ui_toggle_off' },
     // `[WXG-T-1334 · P3-B2]` 镇店三花猫「咪豆」双套 3 姿态（spec `beads-phase3-cat-stamps-prep-ui §3.1`）。
-    [SHOP_CAT_TEXTURES.style2Sunbathe]: { path: 'cat/style2/cat_midou_sunbathe' },
-    [SHOP_CAT_TEXTURES.style2Nap]: { path: 'cat/style2/cat_midou_nap' },
-    [SHOP_CAT_TEXTURES.style2Pounce]: { path: 'cat/style2/cat_midou_pounce' },
-    [SHOP_CAT_TEXTURES.style5Sunbathe]: { path: 'cat/style5/cat_midou_sunbathe' },
-    [SHOP_CAT_TEXTURES.style5Nap]: { path: 'cat/style5/cat_midou_nap' },
-    [SHOP_CAT_TEXTURES.style5Pounce]: { path: 'cat/style5/cat_midou_pounce' },
+    [SHOP_CAT_TEXTURES.style2Sunbathe]: { path: 'cat/style2/cat_midou_sunbathe', bundle: 'mainres' },
+    [SHOP_CAT_TEXTURES.style2Nap]: { path: 'cat/style2/cat_midou_nap', bundle: 'mainres' },
+    [SHOP_CAT_TEXTURES.style2Pounce]: { path: 'cat/style2/cat_midou_pounce', bundle: 'mainres' },
+    [SHOP_CAT_TEXTURES.style5Sunbathe]: { path: 'cat/style5/cat_midou_sunbathe', bundle: 'mainres' },
+    [SHOP_CAT_TEXTURES.style5Nap]: { path: 'cat/style5/cat_midou_nap', bundle: 'mainres' },
+    [SHOP_CAT_TEXTURES.style5Pounce]: { path: 'cat/style5/cat_midou_pounce', bundle: 'mainres' },
     // `[WXG-T-1472]` 台面垫 V2.1 18 张资产（3 底纹 + 12 定制可见区贴片 + 3 微呼吸精灵）；
     // 投放于 `textures` 分包 `table-mats/`，待 Wave 2 美术入库与 Cocos 编辑器签发 `.meta`（L1）；未就绪时自动走程序化降级。
     ...Object.fromEntries(TABLE_MAT_ASSET_ENTRIES.map((e) => [e.id, { path: e.path }])),

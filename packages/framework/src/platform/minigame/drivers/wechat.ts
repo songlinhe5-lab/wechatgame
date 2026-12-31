@@ -340,17 +340,38 @@ export class WechatMiniGameDriver implements MiniGameDriver {
     const ctx = this._wx?.createInnerAudioContext?.();
     if (!ctx) return null;
     let prepared = false;
+    let src = '';
+    let loop = false;
+    let volume = 1;
     const handle: SynthInnerAudio = {
-      src: '',
-      loop: false,
-      volume: 1,
+      get src(): string {
+        return src;
+      },
+      set src(v: string) {
+        src = v;
+        if (prepared) ctx.src = v;
+      },
+      get loop(): boolean {
+        return loop;
+      },
+      set loop(v: boolean) {
+        loop = v;
+        ctx.loop = v;
+      },
+      get volume(): number {
+        return volume;
+      },
+      set volume(v: number) {
+        volume = v;
+        ctx.volume = v;
+      },
       play: () => {
         if (!prepared) {
-          ctx.src = handle.src;
+          ctx.src = src;
           prepared = true;
         }
-        ctx.loop = handle.loop;
-        ctx.volume = handle.volume;
+        ctx.loop = loop;
+        ctx.volume = volume;
         ctx.play();
       },
       onError: (cb) => {

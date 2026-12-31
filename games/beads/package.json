@@ -1,6 +1,6 @@
 {
   "name": "@wxgame/beads",
-  "version": "1.0.407",
+  "version": "1.0.410",
   "private": true,
   "type": "module",
   "description": "Beads (拼豆填色消除) — game logic, levels and view model for the WeChat mini-game matrix.",
@@ -14,11 +14,16 @@
     "separateEngine": true,
     "resizable": true,
     "subpackages": [
-      "textures"
+      "textures",
+      "vfx-common",
+      "vfx-classic",
+      "vfx-sakura"
     ],
     "parallelPreload": [
       "textures",
-      "audio"
+      "audio",
+      "vfx-common",
+      "vfx-classic"
     ]
   },
   "scripts": {

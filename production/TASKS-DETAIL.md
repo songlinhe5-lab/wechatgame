@@ -15,6 +15,20 @@
 
 ---
 
+## WXG-T-1511
+
+**framework,beads·修复真机BGM分包竞态与首屏资源入主包** · 负责：本会话 · 状态：✅ **完成（2027-01-01）**
+
+- **根因与修复（真机 BGM 回退程序化合成音乐）**：
+  - `packages/framework/src/platform/audio-synth.ts`：新增 `subpackageOfAsset()`、`markSubpackagePending()`、`resolveSubpackage()`；分包加载中暂缓打开 `InnerAudioContext`（不误入 `_fileFailed`），预载成功后自动清理旧失败标记并将期望中的循环切换回真实 MP3，预载失败才回退合成。将 `inner.onError(...)` 调整到 `inner.play()` 前注册并防重入。
+  - `packages/framework/src/platform/minigame/minigame-platform.ts`：`createAudioBackend()` 接线 `markSubpackagePending` 与 `resolveSubpackage`。
+  - `packages/framework/src/platform/minigame/drivers/{wechat,douyin}.ts`：`createInnerAudioContext()` 的 `src`/`loop`/`volume` 改为 getter/setter，`volume`/`loop` 实时穿透原生 `ctx`，`src` 首次延后到 `play()` 赋值确保 `onError` 先行生效。
+  - 单测：`packages/framework/tests/platform/{audio-synth,minigame-drivers}.test.ts` 新增 6 条回归用例。
+- **首屏资源入主包与分包调整**：
+  - 连同编辑器原 `.meta` 整文件迁移 `ui_btn_side_wood_normal.png`、`ui_cat_paw_bubble_9s.png`、`cat/`（6 张咪豆精灵）从 `textures/` 至 `mainres/`，更新 `beads-blit-carrier.ts` 的 `BITMAP_ASSETS`（8 项补 `bundle: 'mainres'`）。
+  - `games/beads/package.json`：`cocosRelease.subpackages` 增加 `vfx-common`/`vfx-classic`/`vfx-sakura`，`parallelPreload` 配 `["textures", "audio", "vfx-common", "vfx-classic"]`，版本递增至 `1.0.410`。
+- **验证**：`@wxgame/framework` 71/71（828/828）、`audio-dispatch` 47/47、`check:es5spread`、`typecheck`、`framework:sync:check`、`check:size`（beads 主包 `3767.1 KB / 129 文件`，距 4096 KB 余量 `328.9 KB`；`textures` `1940.6 KB`、`audio` `1407.7 KB`、`vfx-common` `55.7 KB`、`vfx-sakura` `50.6 KB`、`vfx-classic` `43.3 KB`）、`check:cocos-mask`（18/18 mask + 46/46 菜单纹理）全绿。
+
 ## WXG-T-1510
 
 **beads·收官最后27关A20-A22方向1全库207关齐清（B16+A2四+A1七）** · 负责：本会话 · 状态：✅ **完成（2026-12-31）**

@@ -275,4 +275,104 @@ describe('MiniGame drivers & MiniGamePlatform', () => {
       }),
     ).toEqual(['audio', 'voice']);
   });
+
+  it('forwards WeChat InnerAudioContext volume/loop updates after play and defers ctx.src until play', () => {
+    const srcWrites: string[] = [];
+    let rawSrc = '';
+    const ctx = {
+      get src() { return rawSrc; },
+      set src(v: string) {
+        rawSrc = v;
+        srcWrites.push(v);
+      },
+      loop: false,
+      volume: 1,
+      play: vi.fn(),
+      pause: vi.fn(),
+      stop: vi.fn(),
+      destroy: vi.fn(),
+      onError: vi.fn(),
+    };
+    const wx = makeMockWx();
+    wx.createInnerAudioContext = () => ctx;
+    const driver = new WechatMiniGameDriver(wx);
+    const handle = driver.createInnerAudioContext();
+    expect(handle).not.toBeNull();
+    handle!.src = 'subpackages/audio/bgm_menu.mp3';
+    expect(srcWrites).toEqual([]); // deferred until play() so onError is registered first
+    handle!.play();
+    expect(srcWrites).toEqual(['subpackages/audio/bgm_menu.mp3']);
+    handle!.volume = 0.21;
+    handle!.loop = true;
+    expect(ctx.volume).toBeCloseTo(0.21, 6);
+    expect(ctx.loop).toBe(true);
+  });
+
+  it('waits for wx.loadSubpackage(audio) before opening InnerAudioContext and upgrades once ready', async () => {
+    let resolveLoad!: (res?: unknown) => void;
+    const innerCreated: Array<{ src: string; play: ReturnType<typeof vi.fn> }> = [];
+    const wx = makeMockWx();
+    wx.createWebAudioContext = () => ({
+      currentTime: 0,
+      sampleRate: 44100,
+      state: 'running',
+      destination: { connect: () => {} },
+      createGain: () => ({ gain: { value: 1 }, connect: () => {}, disconnect: () => {} }),
+      createBuffer: (_c: number, len: number, sr: number) => ({
+        length: len,
+        sampleRate: sr,
+        getChannelData: () => new Float32Array(len),
+      }),
+      createBufferSource: () => ({
+        buffer: null,
+        loop: false,
+        connect: () => {},
+        disconnect: () => {},
+        start: () => {},
+        stop: () => {},
+      }),
+      resume: () => {},
+    });
+    wx.createInnerAudioContext = () => {
+      const ctx = {
+        src: '',
+        loop: false,
+        volume: 1,
+        play: vi.fn(),
+        pause: vi.fn(),
+        stop: vi.fn(),
+        destroy: vi.fn(),
+        onError: vi.fn(),
+      };
+      innerCreated.push(ctx);
+      return ctx;
+    };
+    wx.loadSubpackage = ({ success }) => {
+      resolveLoad = () => success?.({});
+    };
+
+    const platform = new MiniGamePlatform(new WechatMiniGameDriver(wx));
+    const backend = platform.createAudioBackend({
+      voices: {
+        bgm_main: {
+          durationMs: 4000,
+          loopMs: 4000,
+          bus: 'music',
+          gain: 0.3,
+          assetFile: 'subpackages/audio/bgm_menu.mp3',
+          notes: [{ freq: 220, durMs: 1000 }],
+        },
+      },
+    });
+    (backend as unknown as { unlock(): void }).unlock();
+    backend.play('bgm_main', { volume: 1, loop: true });
+    expect(innerCreated).toHaveLength(0);
+
+    resolveLoad();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(innerCreated).toHaveLength(1);
+    expect(innerCreated[0]!.src).toBe('subpackages/audio/bgm_menu.mp3');
+    expect(innerCreated[0]!.play).toHaveBeenCalledTimes(1);
+  });
 });

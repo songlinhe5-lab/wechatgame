@@ -196,10 +196,14 @@ export class MiniGamePlatform extends BasePlatform {
     const subpackages = subpackageNamesOf(voices);
     for (let i = 0; i < subpackages.length; i += 1) {
       const name = subpackages[i]!;
-      void this._driver.loadSubpackage?.(name).then((ok) => {
+      const pending = this._driver.loadSubpackage?.(name);
+      if (!pending) continue;
+      backend.markSubpackagePending(name);
+      void pending.then((ok) => {
         if (!ok) {
           this.log('warn', `[audio] 分包 \`${name}\` 预载失败 ⇒ BGM 将回退合成路线`);
         }
+        backend.resolveSubpackage(name, ok);
       });
     }
 

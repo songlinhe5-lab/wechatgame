@@ -230,6 +230,12 @@ function sampleWave(wave: string, phase: number): number {
   return Math.sin(2 * Math.PI * p);
 }
 
+/** 识别 `subpackages/<name>/...` 形式的音频资源所属分包名；非分包路径返回 null。 */
+function subpackageOfAsset(src?: string): string | null {
+  const m = /^subpackages\/([^/]+)\//.exec(src ?? '');
+  return m ? m[1]! : null;
+}
+
 export class SynthAudioBackend implements AudioBackend {
   private _ctx: SynthContext | null = null;
   private _unlocked = false;
@@ -256,6 +262,10 @@ export class SynthAudioBackend implements AudioBackend {
   private readonly _innerPaused = new Set<string>();
   /** 运行期报错过的文件 clip ⇒ 此后不再走文件路线（避免反复失败与递归重起）。 */
   private readonly _fileFailed = new Set<string>();
+  /** 仍在异步加载中的音频分包（未就绪前暂缓打开文件，避免误入 `_fileFailed`）。 */
+  private readonly _pendingSubpackages = new Set<string>();
+  /** 已确认预载失败的音频分包（直接走合成回退，不静音）。 */
+  private readonly _failedSubpackages = new Set<string>();
   private readonly _warned = new Set<string>();
   private readonly _clipVolume = new Map<string, number>();
   /** [WXG-T-1194] BGM Ducking 当前倍率（1.0 = 无 ducking；静态值，绝不进时间轴自动化）。 */
@@ -289,6 +299,47 @@ export class SynthAudioBackend implements AudioBackend {
     this._inner.forEach((_v, id) => out.push(id));
     this._loops.forEach((_v, id) => out.push(id));
     return out;
+  }
+
+  /** 声明某音频分包正在预载：就绪前暂缓打开该分包下的 `assetFile`，防止竞态报错永久拉黑。 */
+  markSubpackagePending(name: string): void {
+    if (!name) return;
+    this._pendingSubpackages.add(name);
+    this._failedSubpackages.delete(name);
+  }
+
+  /** 分包预载完成通知：成功则清除该分包下旧失败记录并自动升级/起播期望中的真实 MP3；失败则立即回退合成。 */
+  resolveSubpackage(name: string, ok: boolean): void {
+    if (!name) return;
+    this._pendingSubpackages.delete(name);
+    if (ok) {
+      this._failedSubpackages.delete(name);
+      const failed = Array.from(this._fileFailed);
+      for (let i = 0; i < failed.length; i += 1) {
+        const clipId = failed[i]!;
+        if (subpackageOfAsset(this._voices[clipId]?.assetFile) === name) {
+          this._fileFailed.delete(clipId);
+        }
+      }
+      const ctx = this._ctx;
+      if (!this._unlocked || !ctx) return;
+      const wanted = Array.from(this._wantedLoops);
+      for (let i = 0; i < wanted.length; i += 1) {
+        const [clipId, base] = wanted[i]!;
+        const voice = this._voices[clipId];
+        if (!voice || subpackageOfAsset(voice.assetFile) !== name) continue;
+        if (this._inner.has(clipId)) continue;
+        if (this._loops.has(clipId)) {
+          this.stop(clipId, { keepWanted: true });
+        }
+        this._startLoop(clipId, voice, base, ctx);
+      }
+      return;
+    }
+    this._failedSubpackages.add(name);
+    if (this._unlocked && this._ctx) {
+      this._startWantedLoops();
+    }
   }
 
   /**
@@ -894,6 +945,9 @@ export class SynthAudioBackend implements AudioBackend {
     const make = this._openInnerAudio;
     const src = voice.assetFile;
     if (!make || !src) return false;
+    const pkg = subpackageOfAsset(src);
+    if (pkg && this._pendingSubpackages.has(pkg)) return true; // 分包加载中：等待 resolveSubpackage 升级起播，不拉黑也不退合成
+    if (pkg && this._failedSubpackages.has(pkg)) return false; // 分包已确认失败：直接回退合成路线
     let inner: SynthInnerAudio | null = null;
     try {
       inner = make(src);
@@ -906,9 +960,41 @@ export class SynthAudioBackend implements AudioBackend {
     inner.loop = true;
     // [WXG-T-1194] Ducking 期新起文件循环同样按当前倍率落位。
     inner.volume = Math.max(0, base * (this._clipVolume.get(clipId) ?? 1) * (voice.gain ?? 1) * this._musicDuck);
+    let handled = false;
+    const failAndFallback = (message: string, warnText: string): void => {
+      if (handled) return;
+      handled = true;
+      this._warnOnce(warnText);
+      this._fileFailed.add(clipId);
+      if (this._inner.get(clipId) === inner) this._inner.delete(clipId);
+      try {
+        inner!.stop();
+      } catch {
+        /* 已经错了，停不掉也不影响回退 */
+      }
+      try {
+        inner!.destroy();
+      } catch {
+        /* 同上 */
+      }
+      void message;
+      const ctx2 = this._ctx;
+      const base2 = this._wantedLoops.get(clipId) ?? base;
+      if (ctx2 && this._wantedLoops.has(clipId)) this._startLoop(clipId, voice, base2, ctx2);
+    };
+    this._inner.set(clipId, inner);
+    inner.onError?.((message: string) => {
+      // 真机最常见的是「文件没进包 / 路径不对」：报出来 + 永久回退合成，绝不静默没声。
+      failAndFallback(
+        message,
+        `assetFile 播放失败（clip=${clipId} src=${src}）⇒ 本 clip 回退合成路线：${message}`,
+      );
+    });
     try {
       inner.play();
     } catch {
+      handled = true;
+      if (this._inner.get(clipId) === inner) this._inner.delete(clipId);
       try {
         inner.destroy();
       } catch {
@@ -917,26 +1003,6 @@ export class SynthAudioBackend implements AudioBackend {
       this._warnOnce(`assetFile play() 抛错（clip=${clipId}）⇒ 回退合成路线`);
       return false;
     }
-    this._inner.set(clipId, inner);
-    inner.onError?.((message: string) => {
-      // 真机最常见的是「文件没进包 / 路径不对」：报出来 + 永久回退合成，绝不静默没声。
-      this._warnOnce(`assetFile 播放失败（clip=${clipId} src=${src}）⇒ 本 clip 回退合成路线：${message}`);
-      this._fileFailed.add(clipId);
-      if (this._inner.get(clipId) === inner) this._inner.delete(clipId);
-      try {
-        inner.stop();
-      } catch {
-        /* 已经错了，停不掉也不影响回退 */
-      }
-      try {
-        inner.destroy();
-      } catch {
-        /* 同上 */
-      }
-      const ctx2 = this._ctx;
-      const base2 = this._wantedLoops.get(clipId) ?? base;
-      if (ctx2 && this._wantedLoops.has(clipId)) this._startLoop(clipId, voice, base2, ctx2);
-    });
     return true;
   }
 
