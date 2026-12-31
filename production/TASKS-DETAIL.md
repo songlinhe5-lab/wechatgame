@@ -15,6 +15,16 @@
 
 ---
 
+## WXG-T-1508
+
+**beads·收口第11-15章最后3关（L00096-F/L00097-E/L00095-E）** · 负责：本会话 · 状态：✅ **完成（2026-12-31）**
+
+- **落盘范围（零新增生图调用；至此第 11–15 章 45 关及第 1–15 章共 135 关全部收口）**：
+  - `L00096-F 中国结`（T0，`28×28·C=5·N=255·S154/S16/S57/S91/SP3`）：深胡桃棕勾边+对称金/深暗编织分流主红至 `46.7%`、`isl8=0.0%`、`ΔE=30.8`、`LE=0.0%`、`F=0`，`beads-bot --patch`（`cleared=true, time=197s, flow=146s`）。
+  - `L00097-E 月饼`（T1，`24×24·C=6·N=343·S04/S154/S16/S47/SL1/S48`）：缩放收口过门禁⑫（`A10:L00093->L00097` 由 `2.31×` 降至 `1.87×`）、`max=41.7%`、`isl8=0.87%`、`ΔE=32.6`、`LE=0.0%`、`F=0`，`beads-bot --patch`（`cleared=true, time=290s, flow=205s`）。
+  - `L00095-E 鞭炮串`（T1，`38×38·C=6·N=430·S05/S16/S95/S108/S91/SP3`）：BFS 剥净纯白内框背景、深棕勾边分流主红至 `48.8%`、`isl8=0.47%`、`ΔE=28.6`、`LE=0.0%`、`F=0`，`beads-bot --patch`（`cleared=true, time=413s, flow=318s`）。
+- **同步与验证**：`levels:sync` 更新 `games/beads/src/config/levels-data.ts`；`framework:sync` 同步 `games/beads/cocos/assets/scripts/game/config/levels-data.ts`（`beads` 写入 1、未变 442）；`check:secrets`、`levels:check`、`framework:sync:check`、`typecheck` (4/4)、`check:es5spread`、`check:links`、`kb:check`、`check:tasks`、`harness:build && harness:smoke`、`level-face-review.test.mjs` (12/12)、5 组 Vitest (`105 passed` / `4 skipped`) 全绿。
+
 ## WXG-T-1507
 
 **beads·第11-15章方向1暖愈绘本风落盘42关（B26+A2五+A1十一+L00120改名望远镜）** · 负责：本会话 · 状态：✅ **完成（2026-12-31）**
