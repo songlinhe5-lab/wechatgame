@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30 15:53:08",
+  "generatedAt": "2026-12-31 08:14:31",
   "assetSr": 22050,
   "kbps": 24,
   "clips": {
@@ -166,7 +166,7 @@
     "sfx_color_complete": {
       "srcMs": 789.8,
       "outMs": 789.8,
-      "peak": 0.5479,
+      "peak": 0.548,
       "rms": 0.0973,
       "sr": 22050,
       "kbps": 24
@@ -188,26 +188,26 @@
       "kbps": 24
     },
     "sfx_powerup_iron": {
-      "srcMs": 359.1,
-      "outMs": 359.1,
-      "peak": 0.4298,
-      "rms": 0.0666,
+      "srcMs": 493.2,
+      "outMs": 493.2,
+      "peak": 0.7659,
+      "rms": 0.1085,
       "sr": 22050,
       "kbps": 24
     },
     "sfx_powerup_sieve": {
-      "srcMs": 783,
-      "outMs": 783,
-      "peak": 0.5646,
-      "rms": 0.0346,
+      "srcMs": 597,
+      "outMs": 597,
+      "peak": 0.8043,
+      "rms": 0.116,
       "sr": 22050,
       "kbps": 24
     },
     "sfx_powerup_brush": {
-      "srcMs": 757.6,
-      "outMs": 757.6,
-      "peak": 0.305,
-      "rms": 0.0491,
+      "srcMs": 529,
+      "outMs": 529,
+      "peak": 0.5956,
+      "rms": 0.1331,
       "sr": 22050,
       "kbps": 24
     },

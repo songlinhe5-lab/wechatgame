@@ -289,6 +289,7 @@ function executeTrayAnchored(host: PowerupCoordinatorHost, anchorSlot: number, l
   const moved = affected.length;
   let bonusFixed = 0;
   const bonusBudget = TRAY_RESTORE_BONUS_COUNTS[level] ?? 0;
+  const bonusDelayMs = sweepBaseDelayMs + (executed.length > 0 ? 110 : 0);
   if (bonusBudget > 0 && !grid.isComplete()) {
     for (let k = 0; k < bonusBudget; k++) {
       const sizes = computeMisplacedClusterSizes(grid);
@@ -303,7 +304,8 @@ function executeTrayAnchored(host: PowerupCoordinatorHost, anchorSlot: number, l
         if (pickedSize === 1) break;
       }
       if (!picked) break;
-      if (pullInOne(host, picked.row, picked.col, new Set<number>(), true, 'bonus', k, bonusBudget, 0, k < 4)) {
+      const bMode = evictCount + executed.length + bonusFixed < FLIGHT_POOL_MAX ? 'flight' : 'bonus';
+      if (pullInOne(host, picked.row, picked.col, new Set<number>(), true, bMode, bonusFixed, bonusBudget, bMode === 'flight' ? bonusDelayMs : 0, bonusFixed < 4)) {
         bonusFixed += 1;
         let dup = false;
         for (let ai = 0; ai < affected.length; ai++) {

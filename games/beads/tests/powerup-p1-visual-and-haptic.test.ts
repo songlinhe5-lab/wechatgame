@@ -210,13 +210,15 @@ describe('P1-1: 扫豆刷真实落点簇与去冗余 groupLand', () => {
     expect(ev.rectY).toBeCloseTo(minX, 4);
     expect(ev.rectH).toBeCloseTo(maxX - minX, 4);
 
-    // GPU Beat 2 尾风丝带（delay >= 45ms）终点严格落在 [minX, maxX] 真实目标跨度
+    // GPU Beat 2 短风弧（delay >= 42ms）：贴着托盘上沿向上扬起即散开，横向覆盖托盘跨度
     const gpu = createFakeGpuHost();
     expect(dispatchPowerupGpuFx(ev, gpu.host, FULL_DECISION)).toBe(true);
-    const breeze = gpu.ribbons.filter((r) => r.delay >= 45);
+    const breeze = gpu.ribbons.filter((r) => r.delay >= 42);
     expect(breeze.length).toBe(3);
-    expect(breeze[0]!.ex).toBeCloseTo(minX, 4);
-    expect(breeze[2]!.ex).toBeCloseTo(maxX, 4);
+    for (const r of breeze) {
+      expect(r.ey).toBeLessThan(r.sy);
+    }
+    expect(breeze[0]!.sx).toBeLessThan(breeze[2]!.sx);
   });
 });
 
@@ -398,6 +400,41 @@ describe('P1-4: 定格沙漏全盘覆盖冰霜波与双触觉闭环', () => {
       const l3 = run(kind, 3);
       expect(l2.spawns + l2.ribbons, `${kind} Lv2 > Lv1`).toBeGreaterThan(l1.spawns + l1.ribbons);
       expect(l3.spawns + l3.ribbons, `${kind} Lv3 > Lv2`).toBeGreaterThan(l2.spawns + l2.ribbons);
+    }
+  });
+
+  it('[WXG-T-1499] window-sakura 下沙漏 Lv1-Lv3 恒锁青瓷冷色系且 reduceMotion 全阶退化为单环', async () => {
+    const dispatchPowerupGpuFx = await loadDispatch();
+    const isCeladonOrFrost = (hex: string): boolean => {
+      const h = hex.replace('#', '');
+      if (h.length !== 6) return false;
+      const r = parseInt(h.slice(0, 2), 16);
+      const g = parseInt(h.slice(2, 4), 16);
+      const b = parseInt(h.slice(4, 6), 16);
+      // 青瓷/霜白特征：G 通道 ≥ R 且 B 通道 ≥ R（零暖金/樱粉泄漏）
+      return g >= r && b >= r;
+    };
+    for (const tier of [1, 2, 3] as const) {
+      const gpu = createFakeGpuHost();
+      const sakuraHost: PowerupGpuFxHost = { ...gpu.host, themeId: 'window-sakura' };
+      const ev = createVfxEmitEvent();
+      fillPowerupVfxEvent(ev, {
+        powerupKind: 'hourglass', x: 620, y: 1180, toX: 375, toY: 120, freezeSec: 20, tier, durationMs: 680,
+      });
+      expect(dispatchPowerupGpuFx(ev, sakuraHost, FULL_DECISION)).toBe(true);
+      for (const s of gpu.spawns) expect(isCeladonOrFrost(s.colorHex), `spawn ${s.colorHex}`).toBe(true);
+      for (const r of gpu.ribbons) expect(isCeladonOrFrost(r.color), `ribbon ${r.color}`).toBe(true);
+    }
+    for (const kind of ['windowRestore', 'randomRestore', 'trayRestore', 'hourglass'] as const) {
+      const gpu = createFakeGpuHost({ reduceMotion: true });
+      const ev = createVfxEmitEvent();
+      fillPowerupVfxEvent(ev, {
+        powerupKind: kind, x: 375, y: 640, toX: 375, toY: 120, rectW: 260, rectH: 260, radiusPx: 140, tier: 3, durationMs: 650,
+      });
+      expect(dispatchPowerupGpuFx(ev, gpu.host, FULL_DECISION)).toBe(true);
+      expect(gpu.spawns.length, `${kind} reduceMotion 仅 1 环`).toBe(1);
+      expect(gpu.ribbons.length, `${kind} reduceMotion 零丝带`).toBe(0);
+      expect(gpu.spawns[0]!.matKind).toBe(kind === 'hourglass' ? 'ringFrost' : 'ring');
     }
   });
 });

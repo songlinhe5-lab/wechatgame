@@ -285,10 +285,10 @@ function dispatchTrayRestore(
   const gustRiseBase = lv === 3 ? 178 : lv === 2 ? 160 : 142;
   const gustAlpha = lv === 3 ? 0.70 : lv === 2 ? 0.64 : 0.56;
 
-  // Beat 1 (0–245ms): 三层横扫起铲+右端上挑收锋（Lv1 基线 / Lv2 加实+双星+回锋 / Lv3 双锋复刷+暖金底晕+刷尖定音环）
+  // Beat 1 (0–245ms): 三层横扫起铲+右端上挑收锋（Lv1 提亮对比 / Lv2 加实+双星+回锋 / Lv3 双锋复刷+暖金底晕+紧凑定音环）
   ok = host.spawnRibbonArc(leftX - 18, sy + 6, rightX + 34, sy - 44, -22, 240, pal.flashHex, segs, Math.round(46 * widthMul), 0, 0.94) || ok;
-  ok = host.spawnRibbonArc(leftX - 12, sy + 10, rightX + 26, sy - 34, -26, 235, color, segs, Math.round(54 * widthMul), 14, 0.88) || ok;
-  ok = host.spawnRibbonArc(leftX - 4, sy + 14, rightX + 18, sy - 24, -20, 220, deepStroke, segs, Math.round(22 * widthMul), 28, 0.82) || ok;
+  ok = host.spawnRibbonArc(leftX - 12, sy + 10, rightX + 26, sy - 34, -26, 235, color, segs, Math.round(54 * widthMul), 14, 0.92) || ok;
+  ok = host.spawnRibbonArc(leftX - 4, sy + 14, rightX + 18, sy - 24, -20, 220, deepStroke, segs, Math.round(22 * widthMul), 28, 0.86) || ok;
   if (lv >= 3) {
     ok = host.spawnRibbonArc(leftX - 24, sy - 4, rightX + 44, sy - 58, -24, 230, pal.flashHex, segs, 36, 32, 0.92) || ok;
     ok = emitSpawn(host, 'impact', 'particle', false, sx, sy, sx, sy, 0.85, 1.15, 210, pal.flashHex, 1, 156, 72, 'softGlow', 20, 0, 0, 0, 0, 0, 'outExpo') || ok;
@@ -313,7 +313,7 @@ function dispatchTrayRestore(
     ok = emitSpawn(host, 'impact', 'particle', false, rightX + 4, sy - 54, rightX + 12, sy - 64, 0.45, 1.05, 185, pal.flashHex, 1, lv === 3 ? 22 : 20, lv === 3 ? 22 : 20, 'sparkle', 185, 0, 0, -55, 0, 0, 'outExpo') || ok;
   }
   if (lv >= 3 && !decision.skipSecondaryRing) {
-    ok = emitSpawn(host, 'impact', 'ring', decision.useLiteRingShader, rightX + 24, sy - 38, rightX + 24, sy - 38, 1, 1, 240, color, 1, 120, 120, undefined, 145, 0, 0, 0, 0, 0, 'outCubic') || ok;
+    ok = emitSpawn(host, 'impact', 'ring', decision.useLiteRingShader, rightX + 8, sy - 58, rightX + 8, sy - 58, 1, 1, 240, color, 1, 104, 104, undefined, 145, 0, 0, 0, 0, 0, 'outCubic') || ok;
   }
   // Lv2/Lv3 二段回锋（呼应 Lv2 +4 / Lv3 +8 额外尾扫豆）
   if (lv === 2) {

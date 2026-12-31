@@ -18976,6 +18976,27 @@ tick 18.1  引 3.5  空 16.4 ms
   3. 提交 `games/beads/package.json` 版本号递增 `1.0.403 → 1.0.406`。
 - **验证**：`check:tasks` / `kb:check` 全绿，零手改 `.meta`。
 
+## WXG-T-1499
+
+- **标题**：beads·扫刷尾扫短弧飞行、三道具音效提亮与全链路纯Cocos实拍
+- **负责**：本会话
+- **状态**：✅ 完成（2026-12-31）
+- **核心改动**：
+  1. 保留并同步 `origin/develop@c22321cb5`（熨贴片/抖豆筛/沙漏 Lv1–Lv3 GPU 分层）；微调 `games/beads/cocos/assets/scripts/vfx/powerup-gpu-fx.ts` 扫豆刷主刷/深锋对比度（`0.88→0.92` / `0.82→0.86`），Lv3 刷尖定音环收紧至 `rightX + 8, sy - 58`（`104×104`）。
+  2. `games/beads/src/game/beads-game/powerup/smart-exec.ts`（493L≤500L）：扫豆刷 Lv2/Lv3 bonus 尾扫珠在飞行池余量充足时改走 `BOARD_TO_BOARD` 短弧飞入（`bonusDelayMs = sweepBaseDelayMs + 110`），满池自动回退 `bonus` 保守恒。
+  3. 备份 `sfx_powerup_{iron,sieve,brush}_orig.mp3` 至 `games/beads/audio/reserve/sfx/`，经 `ffmpeg` 温和动态压缩/限幅提亮后以 `gen-sfx.mjs --asset-sr 22050 --raw-trim` 重烘（禁 `--raw-lowpass`）：
+     - `sfx_powerup_iron`：peak `0.4298→0.7659 (-2.3dB)` / rms `0.0666→0.1085 (-19.3dB)` / `300–3.5kHz` `57.1%→65.7%`
+     - `sfx_powerup_sieve`：peak `0.5646→0.8043 (-1.9dB)` / rms `0.0346→0.1160 (-18.7dB)`
+     - `sfx_powerup_brush`：peak `0.3050→0.5956 (-4.5dB)` / rms `0.0491→0.1331 (-17.5dB)`
+     - `audioAssets.ts` `109.6 KB ≤ 120 KB`。
+  4. 修复 `powerup-p1-visual-and-haptic.test.ts:211-220` 既有 `breeze` 断言红灯；补充 `window-sakura` 下沙漏 Lv1–Lv3 青瓷硬锁、`reduceMotion` 全阶单环退化与 `trayRestore` Lv3 尾扫飞行回归测试。
+  5. 新增 `tools/scripts/record-powerup-vfx-verify.mjs`，重建 Cocos 3.8.8 `web-mobile` 并产出：
+     - `dev/harness/preview/vfx-compare-after/cocos-powerups-all4-classic-verify.mp4`（750×1334, 18.53s, h264+aac 44.1kHz mono）
+     - `dev/harness/preview/vfx-compare-after/cocos-tray-restore-levels-compare.mp4`
+     - `dev/harness/preview/vfx-compare-after/cocos-powerups-sakura-keyframes.png`
+     眼审发现：`window-sakura` 下 `windowRestore` 在相机上推时蒸汽粒子偏白亮（可作后续微调候选，不阻塞本单）。
+- **验证**：`framework:sync:check` / `typecheck` / `cocos:check` / `check:tasks` / `verify` 全绿；定向 8 套单测 **119/119** 全绿。
+
 
 
 

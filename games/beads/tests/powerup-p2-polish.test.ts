@@ -29,6 +29,7 @@ import {
   AUDIO_CLIP_POWERUP_SIEVE,
 } from '../src/config/tuning/audio.js';
 import { DESIGN_H, DESIGN_W, TRAY_BAND } from '../src/config/tuning/layout.js';
+import { FLIGHT_KIND_BOARD_TO_BOARD } from '../src/config/tuning/motion-flight.js';
 import { POWERUP_SWAP_ARC_MAX } from '../src/config/tuning/motion-solver.js';
 import { BeadsGame } from '../src/game/beads-game.js';
 import { PowerupVfxState } from '../src/game/beads-game/feedback-fx/powerup-vfx-state.js';
@@ -161,11 +162,11 @@ describe('P2-2: 智能链 Lv2/Lv3 focusColor 加权与直归珠入 affectedCells
     expect(pickBot.rect.col).toBeGreaterThanOrEqual(cMax - 2);
   });
 
-  it('trayRestore Lv2/Lv3 额外直归珠计入 powerup:used.affectedCells', () => {
-    const { game, powerupEvents } = setupGame('wxgame.beads.test.p2-tray-bonus-cells');
+  it('trayRestore Lv2/Lv3 额外直归珠计入 powerup:used.affectedCells 且走 BOARD_TO_BOARD 短弧飞入', () => {
+    const { game, powerupEvents, rec } = setupGame('wxgame.beads.test.p2-tray-bonus-cells');
     const g = game.grid;
     fillBoard(game);
-    // 清 1 个空格给托盘珠，并制造 2 颗错位珠给 Lv3 bonus（TRAY_RESTORE_BONUS_COUNTS[3] = 2）
+    // 清 1 个空格给托盘珠，并制造 2 颗错位珠给 Lv3 bonus（TRAY_RESTORE_BONUS_COUNTS[3] = 8）
     const req0 = g.requiredColor(0, 0);
     g.clearCell(0, 0);
     game.tray.insertGrouped(req0);
@@ -188,6 +189,21 @@ describe('P2-2: 智能链 Lv2/Lv3 focusColor 加权与直归珠入 affectedCells
     const ev = powerupEvents.find((e) => e.type === 'trayRestore')!;
     expect(ev).toBeDefined();
     expect(ev.affectedCells.length).toBeGreaterThanOrEqual(2);
+    const snap = game.snapshot;
+    expect(snap.groupLandCount).toBe(0);
+    let b2bFlights = 0;
+    for (let i = 0; i < snap.flightKinds.length; i++) {
+      if (snap.flightKinds[i] === FLIGHT_KIND_BOARD_TO_BOARD) b2bFlights += 1;
+    }
+    expect(b2bFlights).toBeGreaterThanOrEqual(1);
+    rec.scheduler.flush(1 / 60);
+    expect(rec.plays.some((p) => p.clipId === AUDIO_CLIP_POWERUP_BRUSH)).toBe(true);
+    expect(rec.plays.some((p) => p.clipId === AUDIO_CLIP_PLACE)).toBe(false);
+    for (let i = 0; i < 45; i++) {
+      game.update(1 / 60);
+      rec.scheduler.flush(1 / 60);
+    }
+    expect(rec.plays.some((p) => p.clipId === AUDIO_CLIP_PLACE)).toBe(true);
   });
 });
 
