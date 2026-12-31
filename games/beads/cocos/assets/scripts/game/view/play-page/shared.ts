@@ -16,7 +16,7 @@ import { DESIGN_H, DESIGN_W } from '../../config/tuning/layout';
 import { GEAR_HOLE_R, GEAR_HUB_R, GEAR_TEETH, GEAR_TEETH_R0, GEAR_TEETH_R1, GEAR_TEETH_W, TIMER_CAPSULE } from '../../config/tuning/menu-shop-cat';
 import { MENU_PLACEMENT } from '../../config/tuning/menu-showcase';
 import { SELECT_LIFT_ANGLE } from '../../config/tuning/motion-feedback';
-import { FLIGHT_KIND_BOARD_TO_TRAY, FLIGHT_POOL_MAX, FLOW_COMBO_CRIT_BOUNCE_MS, FLOW_COMBO_CRIT_PARTICLE_BASE_RAD, FLOW_COMBO_CRIT_PARTICLE_COUNT, FLOW_COMBO_CRIT_PARTICLE_R0_PX, FLOW_COMBO_CRIT_PARTICLE_R1_PX, FLOW_COMBO_CRIT_PARTICLE_REACH_PX, FLOW_COMBO_CRIT_PARTICLE_SPREAD_DEG, FLOW_COMBO_CRIT_REDUCE_HIGHLIGHT_MS, FLOW_COMBO_CRIT_SCALE_MAX, FLOW_COMBO_CRIT_TOTAL_MS, FLOW_FEVER_RIM_PERIOD_MS } from '../../config/tuning/motion-flight';
+import { FLIGHT_KIND_BOARD_TO_TRAY, FLIGHT_KIND_TRAY_TO_BOARD, FLIGHT_POOL_MAX, FLOW_COMBO_CRIT_BOUNCE_MS, FLOW_COMBO_CRIT_PARTICLE_BASE_RAD, FLOW_COMBO_CRIT_PARTICLE_COUNT, FLOW_COMBO_CRIT_PARTICLE_R0_PX, FLOW_COMBO_CRIT_PARTICLE_R1_PX, FLOW_COMBO_CRIT_PARTICLE_REACH_PX, FLOW_COMBO_CRIT_PARTICLE_SPREAD_DEG, FLOW_COMBO_CRIT_REDUCE_HIGHLIGHT_MS, FLOW_COMBO_CRIT_SCALE_MAX, FLOW_COMBO_CRIT_TOTAL_MS, FLOW_FEVER_RIM_PERIOD_MS } from '../../config/tuning/motion-flight';
 import { DIALOG_CONTENT_TEXTURES } from '../../config/tuning/dialog';
 import { HINT_PULSE_MS } from '../../config/tuning/motion-hint';
 import { IRON_FRAME_FIT_SCALE } from '../../config/tuning/motion-wave';
@@ -291,6 +291,19 @@ export function flightIndexForTray(snap: BeadsSnapshot, slot: number): number {
   if (snap.flightCount <= 0) return -1;
   for (let i = 0; i < FLIGHT_POOL_MAX; i++) {
     if (snap.flightKinds[i] === FLIGHT_KIND_BOARD_TO_TRAY && snap.flightSlots[i] === slot) return i;
+  }
+  return -1;
+}
+
+/** 托→盘在途且仍在错峰等待起飞（`flightProgress <= 0`）：珠应留在原槽可见，直到刷子扫过才离槽。 */
+export function waitingTrayTakeoffFlight(snap: Readonly<BeadsSnapshot>, slot: number): number {
+  if (snap.flightCount <= 0 || snap.reduceMotion) return -1;
+  for (let i = 0; i < FLIGHT_POOL_MAX; i++) {
+    if (
+      snap.flightKinds[i] === FLIGHT_KIND_TRAY_TO_BOARD &&
+      snap.flightSlots[i] === slot &&
+      snap.flightProgress[i]! <= 0
+    ) return i;
   }
   return -1;
 }

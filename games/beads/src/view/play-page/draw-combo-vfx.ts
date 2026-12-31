@@ -113,6 +113,7 @@ export function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, in
         fromY = Math.min(Math.max(fromY, half), builder.height - half);
       }
     } else if (kind === FLIGHT_KIND_TRAY_TO_BOARD) {
+      if (progress <= 0) continue; // 等待起飞期间由 drawTray 在原槽绘制静止珠体
       const slot = snap.flightSlots[i]!;
       fromX = lay.slotCenterX(slot % TRAY_COLS);
       fromY = lay.slotCenterY(Math.floor(slot / TRAY_COLS));

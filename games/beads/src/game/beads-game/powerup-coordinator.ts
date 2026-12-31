@@ -561,7 +561,9 @@ export class PowerupCoordinator {
         : type !== undefined
           ? this._host.powerupLevels[type]
           : 1;
-    // 单次行主序扫描：按色收集候选格（下标 = colorIdx）+ 全量空格清单 + 错位珠按色计数。
+    // 单次行主序扫描：空位优先，按色分离收集 emptyByColor 与 misplacedByColor（同色有空槽绝不挤占错位珠）。
+    const emptyByColor: AffectedCell[][] = [];
+    const misplacedByColor: AffectedCell[][] = [];
     const byColor: AffectedCell[][] = [];
     const empties: AffectedCell[] = [];
     const emptyReqs: number[] = [];
@@ -577,16 +579,29 @@ export class PowerupCoordinator {
         const req = grid.requiredColor(row, col);
         const misplaced = cell.state === 'filled' && grid.isMisplaced(row, col);
         if (cell.state === 'empty') {
-          empties.push({ row, col });
+          const pt = { row, col };
+          empties.push(pt);
           emptyReqs.push(req);
           // `trayRestore` 换出落点偏好：避开当前选中色归宿格（取回后可即时落座）。
-          if (selColor >= 0 && req !== selColor) preferredEmpties.push({ row, col });
+          if (selColor >= 0 && req !== selColor) preferredEmpties.push(pt);
+          (emptyByColor[req] ??= []).push(pt);
+        } else if (misplaced) {
+          // `[WXG-T-1356 · T-Fix-03]` 错位珠按**实际珠色**计数（与 `drawRandomPreferred`
+          // 按 `colorIdx` 匹配的契约同源）；⛔ 目标色 `req`（错位珠的珠色≠目标色）。
+          if (cell.beadColorIdx >= 0) misCount[cell.beadColorIdx] = (misCount[cell.beadColorIdx] ?? 0) + 1;
+          (misplacedByColor[req] ??= []).push({ row, col });
         }
-        // `[WXG-T-1356 · T-Fix-03]` 错位珠按**实际珠色**计数（与 `drawRandomPreferred`
-        // 按 `colorIdx` 匹配的契约同源）；⛔ 目标色 `req`（错位珠的珠色≠目标色）。
-        if (misplaced && cell.beadColorIdx >= 0) misCount[cell.beadColorIdx] = (misCount[cell.beadColorIdx] ?? 0) + 1;
-        if (cell.state === 'empty' || misplaced) (byColor[req] ??= []).push({ row, col });
       }
+    }
+    const colorLen = Math.max(emptyByColor.length, misplacedByColor.length);
+    for (let c = 0; c < colorLen; c++) {
+      const eList = emptyByColor[c];
+      const mList = misplacedByColor[c];
+      if (!eList && !mList) continue;
+      const merged: AffectedCell[] = [];
+      if (eList) for (let j = 0; j < eList.length; j++) merged.push(eList[j]!);
+      if (mList) for (let j = 0; j < mList.length; j++) merged.push(mList[j]!);
+      byColor[c] = merged;
     }
     const tray: TrayBead[] = [];
     // `randomRestore` 优先色：托盘全部持色（含无归宿留槽珠）+ 盘面最稀缺错位色。

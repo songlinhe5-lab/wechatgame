@@ -603,9 +603,12 @@ describe('S6 §8-27(c) 候选集为空 ⇒ 该珠 skipped（现号；本批前�
     const h = mk(saveKey);
     const grid = h.game.grid;
     for (let r = 0; r < grid.rows; r++) {
-      for (let c = 0; c < grid.cols; c++) if (grid.requiredColor(r, c) === 2) grid.fill(r, c, 2);
+      for (let c = 0; c < grid.cols; c++) {
+        const req = grid.requiredColor(r, c);
+        if (req === 2 || (req === 1 && !(r === 0 && c === 0))) grid.fill(r, c, req);
+      }
     }
-    grid.fill(0, 0, 3); // (0,0) 要求色 1、填色 3 ⇒ 行主序第一个色 1 归宿格被占
+    grid.fill(0, 0, 3); // (0,0) 要求色 1、填色 3 ⇒ 唯一剩余色 1 归宿格被占 ⇒ 触发换出腿
     expect(grid.isMisplaced(0, 0)).toBe(true);
     const spy = rngSpy('s6-8-27c'); // 两臂同 seed ⇒ 换出落点必须逐位相同
     h.game.powerups.attach(spy.rng);
@@ -655,6 +658,30 @@ describe('S6 §8-27(c) 候选集为空 ⇒ 该珠 skipped（现号；本批前�
     expect(c.h.game.tray.holdingCount, '不存在「归位了一半」的中间态').toBe(1);
     expect(gridDigest(c.h)).toBe(gridBefore);
     expect(c.spy.calls).toEqual([]);
+  });
+
+  it('[WXG-T-1489] 同色前排已填错位格 + 后排已有空格 ⇒ trayRestore 优先直填空槽，绝不挤占错位格', () => {
+    const h = mk('wxgame.beads.test.wxg1489-empty-first');
+    const grid = h.game.grid;
+    // (0,0) 要求色 1、填入色 3（错位）；后排留出要求色 1 的空格。
+    grid.fill(0, 0, 3);
+    let emptyColor1: { row: number; col: number } | null = null;
+    for (let r = 0; r < grid.rows && !emptyColor1; r++) {
+      for (let c = 0; c < grid.cols && !emptyColor1; c++) {
+        if (grid.requiredColor(r, c) === 1 && grid.cell(r, c)!.state === 'empty') {
+          emptyColor1 = { row: r, col: c };
+        }
+      }
+    }
+    expect(emptyColor1).not.toBeNull();
+    h.game.giveTrayBead(1);
+    const spy = rngSpy('wxg1489-empty-first');
+    h.game.powerups.attach(spy.rng);
+
+    expect(h.game.usePowerup('trayRestore')).toBe(true);
+    expect(grid.cell(emptyColor1!.row, emptyColor1!.col)!.beadColorIdx, '后排同色空槽应被直填').toBe(1);
+    expect(grid.cell(0, 0)!.beadColorIdx, '前排已填错位格不应被无谓挤占').toBe(3);
+    expect(spy.calls, '走直填路径，零换出随机消费').toEqual([]);
   });
 });
 

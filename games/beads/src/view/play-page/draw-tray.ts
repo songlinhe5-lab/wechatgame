@@ -28,7 +28,7 @@ import { UI_FONT } from '../ui-theme.js';
 import { uiTintFxForSkin } from '../ui-tint-fx.js';
 import { drawButton, drawDashedRect } from '../ui-widgets.js';
 import { estimateLabelWidth } from '../wood-controls.js';
-import { breathe, drawIdleHintRing, drawLiftShadowOn, drawWoodFrame9s, flightIndexForTray, flightPopScratch, hintAlpha, PLAN_D_BRASS_RIVET } from './shared.js';
+import { breathe, drawIdleHintRing, drawLiftShadowOn, drawWoodFrame9s, flightIndexForTray, flightPopScratch, hintAlpha, PLAN_D_BRASS_RIVET, waitingTrayTakeoffFlight } from './shared.js';
 
 function idleRingForTray(snap: BeadsSnapshot, slot: number): boolean {
     for (let i = 0; i < snap.idleHintCount; i++) {
@@ -197,7 +197,8 @@ export function drawTray(
             const col = idx % TRAY_COLS;
             if (slot.state === 'free') {
                 if (row >= unlockedRows) continue;
-                drawSocketTintBase(builder, lay.slotCenterX(col), lay.slotCenterY(row), TRAY_SLOT, palette.traySlot);
+                const baseSize = waitingTrayTakeoffFlight(snap, idx) >= 0 ? socketFace : TRAY_SLOT;
+                drawSocketTintBase(builder, lay.slotCenterX(col), lay.slotCenterY(row), baseSize, palette.traySlot);
             } else {
                 const baseSize = isTraySlotIncomingHidden(snap, idx) ? TRAY_SLOT : socketFace;
                 drawSocketTintBase(builder, lay.slotCenterX(col), lay.slotCenterY(row), baseSize, palette.traySlot);
@@ -249,20 +250,47 @@ export function drawTray(
                 // RenderModel has no dash stroke — synthesize 6/4 segments (arch §4).
                 drawDashedRect(builder, cx - TRAY_SLOT / 2, slotBottom, TRAY_SLOT, TRAY_SLOT, palette.slotBorder);
             } else {
-                // [WXG-T-237 v4.0 · 1:1 格面] 托盘槽**与盘面格同图元同色档**：走 `cell` mask，
-                // `beadInset` 与盘面同（`BEAD_DRAW_INSET`）⇒ 坑外沿 ≡ 珠面轮廓（与盘面同一恒等式）；
-                // `trayZone: true` 放宽 tint 门的 `colorIdx` 条件（空槽无目标色 ⇒ `base = palette.slot` 中性）。
-                // ⛔ 不传 `tilePainted`：托盘没有 B0 底图 rect，槽需自带亮底（与盘面相反）。
-                // `[WXG-T-1083]` 空槽与「有珠槽」同尺寸（坑 = 格位 `TRAY_SLOT`，不按珠体内缩）：
-                // 否则珠落进/取出时坑会一大一小跳变，且空槽明显比有珠槽小一圈（实帧可见）。
-                // `[WXG-T-1096 · 用户 2026-11-26 令「不用豆面置灰，直接展示豆底图案」]`
-                // mask 回 `cell`（格底图案，弃 T-1093 的珠面刻面置灰）。
-                drawEmptySocket(
-                    builder, cx, cy, palette, TRAY_SLOT, undefined, inks, false, trayInset,
-                    // `tintBasePainted`：槽底已由上方（容器外）预铺 ⇒ tint 臂跳过自带的 back 底 rect
-                    //（容器内矢量 rect 会落 Graphics 通道盖住自己的 mask，见容器开 lazy 处注）。
-                    trayEmptySocketOpts,
-                );
+                const takeoffIdx = waitingTrayTakeoffFlight(snap, idx);
+                if (takeoffIdx >= 0) {
+                    // `[WXG-T-1489]` 扫豆刷错峰等待起飞期间，原槽继续渲染静止珠体，直到刷子扫过才离槽。
+                    const takeoffColor = snap.flightColors[takeoffIdx]!;
+                    drawEmptySocket(
+                        builder, cx, cy, palette, TRAY_SLOT, undefined, inks, false, trayInset,
+                        trayFilledSocketOpts,
+                    );
+                    const tb = trayBeadDraft;
+                    tb.size = TRAY_SLOT;
+                    tb.targetColorIdx = takeoffColor;
+                    tb.drawInset = trayInset;
+                    tb.hideHole = isHolelessBeadStyle(snap.beadStyle);
+                    tb.maskGauge = beadStyleHoleGauge(snap.beadStyle);
+                    tb.lift = 0;
+                    tb.liftX = 0;
+                    tb.scale = 1;
+                    tb.scaleX = 1;
+                    tb.scaleY = 1;
+                    tb.inks = inks;
+                    tb.styleId = snap.beadStyle;
+                    tb.shadowAlpha = undefined;
+                    tb.contactAlpha = tb.contactWidth = tb.shadowDy = undefined;
+                    tb.lodLayers = tb.dimMix = tb.forceVector = tb.flight = tb.melt = undefined;
+                    drawFilledBead(builder, cx, cy, takeoffColor, tb);
+                } else {
+                    // [WXG-T-237 v4.0 · 1:1 格面] 托盘槽**与盘面格同图元同色档**：走 `cell` mask，
+                    // `beadInset` 与盘面同（`BEAD_DRAW_INSET`）⇒ 坑外沿 ≡ 珠面轮廓（与盘面同一恒等式）；
+                    // `trayZone: true` 放宽 tint 门的 `colorIdx` 条件（空槽无目标色 ⇒ `base = palette.slot` 中性）。
+                    // ⛔ 不传 `tilePainted`：托盘没有 B0 底图 rect，槽需自带亮底（与盘面相反）。
+                    // `[WXG-T-1083]` 空槽与「有珠槽」同尺寸（坑 = 格位 `TRAY_SLOT`，不按珠体内缩）：
+                    // 否则珠落进/取出时坑会一大一小跳变，且空槽明显比有珠槽小一圈（实帧可见）。
+                    // `[WXG-T-1096 · 用户 2026-11-26 令「不用豆面置灰，直接展示豆底图案」]`
+                    // mask 回 `cell`（格底图案，弃 T-1093 的珠面刻面置灰）。
+                    drawEmptySocket(
+                        builder, cx, cy, palette, TRAY_SLOT, undefined, inks, false, trayInset,
+                        // `tintBasePainted`：槽底已由上方（容器外）预铺 ⇒ tint 臂跳过自带的 back 底 rect
+                        //（容器内矢量 rect 会落 Graphics 通道盖住自己的 mask，见容器开 lazy 处注）。
+                        trayEmptySocketOpts,
+                    );
+                }
             }
             // `[WXG-T-1357 · spec §2.6]` 非默认主题解锁行槽位深墨细环（随 rowAlpha 渐显）。
             if (!theme.isClassic && !dashed) {
