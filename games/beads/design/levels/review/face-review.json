@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "gameId": "beads",
-  "updatedAt": "2026-12-31T10:16:22.742Z",
+  "updatedAt": "2026-12-31T11:25:30.378Z",
   "levels": {
     "L00001": {
       "status": "confirmed",
@@ -230,8 +230,8 @@
     },
     "L00048": {
       "status": "confirmed",
-      "note": "base有点低，看不太清楚形状 【生图 2026-12-16】R4 Figma AI flare 重出（蝉，26×26，C=4，N=286，artkal-s）",
-      "updatedAt": "2026-12-16T16:48:48.883Z"
+      "note": "base有点低，看不太清楚形状 【生图 2026-12-16】R4 Figma AI flare 重出（蝉，26×26，C=4，N=286，artkal-s）；WXG-T-1506 Token Plan qwen-image-3.0-pro 补抽C（抱枝收翅蝉）已确认（26x26 C=4 N=261 S104/S16/S80/SP3 ΔE=38.2 solo4=0/holes=0 风险14→6 F=0/s8=0 time=162s flow=103s）",
+      "updatedAt": "2026-12-31T11:25:30.378Z"
     },
     "L00049": {
       "status": "confirmed",
@@ -374,9 +374,9 @@
       "updatedAt": "2026-12-17T18:05:38.528Z"
     },
     "L00077": {
-      "status": "refined",
-      "note": "看不太清楚形状；【生图 2026-12-16】Figma v1+镶边微调（30×30，C=7，N=290，tier 1），双蓝精装书+书签+苹果铅笔，fails=[] minΔE=39.4\n【豆数范围调整 2026-12-17】base 30→32，N 290→352，M 290→352（新档位区间）",
-      "updatedAt": "2026-12-17T13:52:27.103Z"
+      "status": "confirmed",
+      "note": "看不太清楚形状；【生图 2026-12-16】Figma v1+镶边微调（30×30，C=7，N=290，tier 1），双蓝精装书+书签+苹果铅笔，fails=[] minΔE=39.4\n【豆数范围调整 2026-12-17】base 30→32，N 290→352，M 290→352（新档位区间）；WXG-T-1506 Token Plan qwen-image-3.0-pro 第3轮F（--ref B 焦糖皮质爱心绘本，去顶/底1px孤尖N=450）已确认（30x30 C=7 N=450 S105/S154/S85/S16/S66/S118/SP3 ΔE=32.8 主色42.0% solo4=0/holes=0 风险0 F=0/s8=0）",
+      "updatedAt": "2026-12-31T11:25:30.378Z"
     },
     "L00078": {
       "status": "confirmed",

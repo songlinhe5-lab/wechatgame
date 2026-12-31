@@ -19076,3 +19076,12 @@ tick 18.1  引 3.5  空 16.4 ms
   - A1 级 6 关 Token Plan `qwen-image-3.0-pro` 定稿 + 安全清 `solo4` + 连片满错豆 + `beads-bot --patch`：`L00055-B`（`36×36, N=487`）、`L00058-B`（`24×24, N=280`）、`L00061-A`（`30×30, N=334`）、`L00059-B`（`30×30, N=359`）、`L00064-B`（`34×34, N=483`）、`L00090-A`（`32×32, N=407`）。
   - 未动生产盘：`L00048.json`、`L00077.json`（内置 Nano Banana 3 触发 HTTP 429 `RESOURCE_EXHAUSTED`，约 4h 后重置，待用户拍板备选方案）。
 - **台账**：已更新 `games/beads/design/levels/review/face-review.json` 与 `production/qa/token-plan-usage-ledger.md`。
+
+## WXG-T-1506
+- **标题**：beads·收口第 6–10 章最后 2 关（`L00048-C` 蝉 + `L00077-F` 焦糖皮质爱心绘本）
+- **日期**：2026-12-31
+- **范围**：
+  - `L00048 蝉`：Token Plan `qwen-image-3.0-pro` 补抽 `C`（`seed=4803`），`26×26, C=4, N=261, maxShare=48.3%, solo4=0, holes=0, ΔE=38.2, 风险 14→6`，色板 `S104,S16,S80,SP3`，`F=0/s8=0`，`time=162s / flow=103s / D=18`。
+  - `L00077 书本`：Token Plan `qwen-image-3.0-pro` 第 3 轮 `F`（`--ref L00077-B.png`, `seed=7706`），`30×30, C=7, N=450, maxShare=42.0%, solo4=0, holes=0, ΔE=32.8, 风险 0`（去顶/底两处 1px 孤尖以落入 T1 `[300,450]`），色板 `S105,S154,S85,S16,S66,S118,SP3`，`F=0/s8=0`，`time=328s / flow=244s / D=36`。
+  - 第 1–10 章（`mandala, A01–A09`）共 90 关全部完成体检与方向 1 暖愈绘本风精修收口（`WXG-T-1502..1506`）。
+- **台账**：已更新 `games/beads/design/levels/review/face-review.json` 与 `production/qa/token-plan-usage-ledger.md`。
