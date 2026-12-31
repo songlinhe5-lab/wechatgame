@@ -19066,3 +19066,13 @@ tick 18.1  引 3.5  空 16.4 ms
   - `L00042 孔雀`：原图上修 100% 保头终稿（锁头 `r≤8,c≤9` 0 格改动，仅邻接尾侧 `(6,9)` 孤点同化 `2→3`），`24×24`, `C=4`, `N=261`, `maxShare=40.2%`, `针孔 15→0 / 孤点 21→0 / 风险 202→15`，方向 1 色板 `S64,S21,SP3,S105`（`minΔE=35.9`），`F=0/solo8=0`，`time=162s / flow=119s / D=18`（同属 WARN，无 blocker）。
   - 本步零新增生图调用；前 5 章精修（WXG-T-1502 10 关 + WXG-T-1503 5 关中含重复调色 `L00015/L00032` + WXG-T-1504 2 关 = **全部 15 个目标关**）收口完毕。
 - **同步产物**：`games/beads/src/config/levels-data.ts`、Cocos 镜像、`games/beads/design/levels/review/face-review.json`、`production/qa/token-plan-usage-ledger.md`。
+
+## WXG-T-1505
+- **标题**：beads·第 6–10 章（`A05–A09`）方向 1 暖愈绘本风落盘 39 关（B 26 + A2 7 + A1 6）
+- **日期**：2026-12-31
+- **范围**：
+  - B 级 26 关纯方向 1 调色（零改格 / 错豆 / 时长，全过门禁⑪ `ΔE` 与 `浅缘=0%`）：`L00049/54/53/56/57/63/65/70/72/68/73/71/74/78/75/76/79/81/82/84/87/85/86/88/89/91`。
+  - A2 级 7 关外科微修 + 连片满错豆 + `beads-bot --patch`：`L00051/50/62/69/80/83/92`（其中 `L00092` 近色糊团 `23%→0%`、`L00069` 隐形白草莓改为暖珊瑚粉）。
+  - A1 级 6 关 Token Plan `qwen-image-3.0-pro` 定稿 + 安全清 `solo4` + 连片满错豆 + `beads-bot --patch`：`L00055-B`（`36×36, N=487`）、`L00058-B`（`24×24, N=280`）、`L00061-A`（`30×30, N=334`）、`L00059-B`（`30×30, N=359`）、`L00064-B`（`34×34, N=483`）、`L00090-A`（`32×32, N=407`）。
+  - 未动生产盘：`L00048.json`、`L00077.json`（内置 Nano Banana 3 触发 HTTP 429 `RESOURCE_EXHAUSTED`，约 4h 后重置，待用户拍板备选方案）。
+- **台账**：已更新 `games/beads/design/levels/review/face-review.json` 与 `production/qa/token-plan-usage-ledger.md`。
