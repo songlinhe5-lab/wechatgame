@@ -100,7 +100,7 @@ export class VfxPoolRunner {
     const slot = this._acquireQuad(spec.kind === 'flight' ? 'flight-start' : spec.kind === 'overlay' ? 'color-wave' : 'impact');
     if (!slot) return false;
     const sL = mapDesignToVfxLocal(spec.x, spec.y, designW, designH, this._tmpStart), eL = mapDesignToVfxLocal(spec.toX, spec.toY, designW, designH, this._tmpEnd);
-    return this._activateQuad(slot, sL.x, sL.y, eL.x, eL.y, spec.baseScale, spec.endScale, spec.durationMs > 0 ? spec.durationMs : 480, Math.max(0, spec.particles), spec.matKind, spec.useLiteShader, spec.colorHex, loader, spec.widthPx ?? 0, spec.heightPx ?? 0, spec.delayMs ?? 0, spec.curveLiftPx ?? 0, spec.slot, spec.rotStartDeg ?? 0, spec.rotSpeedDeg ?? 0, spec.flipFreq ?? 0, spec.gravityY ?? 0, spec.easing ?? 'outCubic');
+    return this._activateQuad(slot, sL.x, sL.y, eL.x, eL.y, spec.baseScale, spec.endScale, spec.durationMs > 0 ? spec.durationMs : 480, Math.max(0, spec.particles), spec.matKind, spec.useLiteShader, spec.colorHex, loader, spec.widthPx ?? 0, spec.heightPx ?? 0, spec.delayMs ?? 0, spec.curveLiftPx ?? 0, spec.slot, spec.rotStartDeg ?? 0, spec.rotSpeedDeg ?? 0, spec.flipFreq ?? 0, spec.gravityY ?? 0, spec.easing ?? 'outCubic', false, spec.peakAlpha ?? 1);
   }
   spawnEventQuad(ev: VfxEmitEvent, designW: number, designH: number, requested: number, emitScale: number, useLite: boolean, randFn: () => number, loader: VfxThemeLoader, reduceMotion = false, skipSecondaryRing = false, rimFlowMuted = false): boolean {
     const manifest = loader.ensureAssets().manifest, pal = resolveVfxThemePalette(manifest), count = emitScale <= 0 ? 0 : Math.max(1, Math.ceil(requested * emitScale));
