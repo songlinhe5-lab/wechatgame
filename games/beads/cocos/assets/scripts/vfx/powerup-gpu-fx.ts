@@ -213,7 +213,7 @@ function dispatchRandomRestore(
   return ok;
 }
 
-/** 扫豆刷：Beat 1 沿真实占位槽从左到右横扫起刷 → Beat 2 轻盈尾风丝带护送真豆入槽（零空气双环） */
+/** 扫豆刷：Beat 1 三层书法式横扫起铲+右端上挑收锋 → Beat 2 托盘上沿短扬风弧轻盈散开（零质心假线/空气双环） */
 function dispatchTrayRestore(
   ev: VfxEmitEvent, host: PowerupGpuFxHost, decision: PowerupFxDecision,
 ): boolean {
@@ -221,9 +221,6 @@ function dispatchTrayRestore(
   const deepStroke = host.themeId === 'window-sakura' ? '#D95C86' : '#B86928';
   const sx = ev.x !== 0 || ev.y !== 0 ? ev.x : host.designW * 0.5;
   const sy = ev.x !== 0 || ev.y !== 0 ? ev.y : host.designH * 0.78;
-  const tx = ev.toX !== 0 || ev.toY !== 0 ? ev.toX : host.designW * 0.5;
-  const ty = ev.toX !== 0 || ev.toY !== 0 ? ev.toY : host.designH * 0.45;
-  const dur = Math.min(600, ev.durationMs > 0 ? ev.durationMs : 560);
   const color = ev.colorHex && ev.colorHex !== '#FFFFFF' ? ev.colorHex : pal.primaryHex;
 
   if (host.reduceMotion) {
@@ -233,44 +230,45 @@ function dispatchTrayRestore(
   const spanHalf = ev.rectW > 10 ? ev.rectW * 0.5 : 170;
   const leftX = sx - spanHalf;
   const rightX = sx + spanHalf;
-  const segs = decision.useLiteRingShader ? 5 : 6;
-  // Beat 1 (0–230ms): 沿真实占用托盘槽从左向右横扫刷痕 + 4 粒依次扬起微屑 + 托盘扫出粒子
-  ok = host.spawnRibbonArc(leftX, sy, rightX, sy, -16, 220, color, segs, 32, 0, 0.88) || ok;
-  ok = host.spawnRibbonArc(leftX + 10, sy + 6, rightX, sy + 4, -10, 210, deepStroke, segs, 18, 22, 0.78) || ok;
-  for (let i = 0; i < 4; i++) {
-    const u = i / 3;
+  const segs = decision.useLiteRingShader ? 6 : 8;
+  // Beat 1 (0–245ms): 三层横扫起铲+右端上挑收锋（亮金高光前锋 + 主题色主刷身 + 深墨尾缘刷毛）
+  ok = host.spawnRibbonArc(leftX - 18, sy + 6, rightX + 34, sy - 44, -22, 240, pal.flashHex, segs, 46, 0, 0.94) || ok;
+  ok = host.spawnRibbonArc(leftX - 12, sy + 10, rightX + 26, sy - 34, -26, 235, color, segs, 54, 14, 0.88) || ok;
+  ok = host.spawnRibbonArc(leftX - 4, sy + 14, rightX + 18, sy - 24, -20, 220, deepStroke, segs, 22, 28, 0.82) || ok;
+  for (let i = 0; i < 5; i++) {
+    const u = i / 4;
     const mx = leftX + (rightX - leftX) * u;
-    const sz = i % 2 === 0 ? 16 : 13;
+    const sz = i % 2 === 0 ? 16 : 12;
     ok = emitSpawn(
       host, 'impact', 'particle', false,
-      mx, sy, mx + 12 + (i - 1.5) * 14, sy - 44,
-      0.9, 0.42, 220, i % 2 === 0 ? deepStroke : pal.flashHex, 1, sz, sz,
-      i % 2 === 0 ? 'primarySprite' : 'sparkle', 16 + i * 28, 12,
-      30 + i * 35, (i % 2 === 0 ? 1 : -1) * 130, 0, 0, 'outQuad',
+      mx, sy, mx + 26, sy - 58,
+      0.95, 0.4, 225, i % 2 === 0 ? deepStroke : pal.flashHex, 1, sz, sz,
+      i % 2 === 0 ? 'primarySprite' : 'sparkle', 14 + i * 26, 12,
+      30 + i * 32, (i % 2 === 0 ? 1 : -1) * 140, 0, 0, 'outQuad',
     ) || ok;
   }
+  ok = emitSpawn(
+    host, 'impact', 'particle', false,
+    rightX + 24, sy - 38, rightX + 32, sy - 48,
+    0.55, 1.15, 190, pal.flashHex, 1, 24, 24,
+    'sparkle', 150, 0, 45, 65, 0, 0, 'outExpo',
+  ) || ok;
   ok = host.spawnParticlePreset('impact', sx, sy, pal.secondaryHex, decision.emitScale * 0.55) || ok;
-  // Beat 2 (45–350ms): 3 缕半透明轻量尾风丝带从真实槽跨度升起护送真豆（不炸中心空气双环）
+  // Beat 2 (42–290ms): 贴着托盘上沿向上扬起 130–156px 即散开的短风弧（不指盘面质心/花茎）
   const breezeCount = decision.useLiteRingShader ? 2 : 3;
-  const ribDur = Math.round(dur * 0.56);
   const startXs = breezeCount === 2
-    ? [leftX + spanHalf * 0.4, rightX - spanHalf * 0.4]
-    : [leftX + spanHalf * 0.3, sx, rightX - spanHalf * 0.3];
-  const hasTargetSpan = ev.rectH > 10;
-  const tLeft = hasTargetSpan ? ev.rectY : tx;
-  const tRight = hasTargetSpan ? ev.rectY + ev.rectH : tx;
+    ? [leftX + spanHalf * 0.3, rightX - spanHalf * 0.3]
+    : [leftX + spanHalf * 0.25, sx, rightX - spanHalf * 0.25];
   for (let i = 0; i < startXs.length; i++) {
     const bx = startXs[i]!;
     const mid = (startXs.length - 1) * 0.5;
     const d = i - mid;
-    const targetX = hasTargetSpan
-      ? (breezeCount === 2 ? (i === 0 ? tLeft : tRight) : (i === 0 ? tLeft : (i === 2 ? tRight : tx)))
-      : (tx + d * 16);
     const col = i % 2 === 0 ? color : pal.secondaryHex;
     const w = Math.abs(d) < 0.1 ? 24 : 18;
+    const rise = 142 + (i % 2) * 14;
     ok = host.spawnRibbonArc(
-      bx, sy - 6, targetX, ty,
-      44 + d * 24, ribDur, col, segs, w, 45 + i * 28, 0.52,
+      bx, sy - 8, bx + 34 + d * 22, sy - rise,
+      24, 230, col, decision.useLiteRingShader ? 5 : 6, w, 42 + i * 32, 0.56,
     ) || ok;
   }
   return ok;
