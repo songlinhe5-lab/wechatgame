@@ -224,8 +224,8 @@ export class BeadsVfxDirector extends Component {
         nextRand: () => self._nextRand(),
         markFullscreenOverdraw: () => self._ensureGovernor().markFullscreenOverdraw(self._nowMs),
         spawnSlot: (spec) => self._runner.spawnPowerupSlot(spec, self._designW, self._designH, self._loader),
-        spawnRibbonArc: (sx, sy, ex, ey, lift, dur, col, segs, w, delay) =>
-          self._runner.spawnRibbonArc(sx, sy, ex, ey, lift, dur, col, segs, w, delay, self._designW, self._designH, self._loader),
+        spawnRibbonArc: (sx, sy, ex, ey, lift, dur, col, segs, w, delay, peakAlphaMul) =>
+          self._runner.spawnRibbonArc(sx, sy, ex, ey, lift, dur, col, segs, w, delay, self._designW, self._designH, self._loader, 1, peakAlphaMul ?? 0.72),
         spawnParticlePreset: (presetKey, x, y, colorHex, emitScale) => {
           const shortBurst = VFX_TIER_BUDGETS[self._ensureGovernor().getMetrics(self._nowMs).tier].victoryBurstShort;
           return self._runner.spawnParticlePreset(presetKey, x, y, colorHex, emitScale, self._designW, self._designH, shortBurst, self._loader);

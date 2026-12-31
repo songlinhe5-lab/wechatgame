@@ -66,13 +66,10 @@ CCProgram fs %{
   vec4 frag () {
     float useVertexProgress = step(sheenParams.x, -0.001);
     float progress = mix(clamp(sheenParams.x, 0.0, 1.0), clamp(1.0 - v_color.a, 0.0, 1.0), useVertexProgress);
-    // 顶点进度与亮度解耦：useVertexProgress 时由 v_color.rgb 峰值携带 peakAlpha 缩放
-    float rgbGain = max(max(v_color.r, v_color.g), v_color.b);
-    vec3 normVertexRgb = rgbGain > 0.001 ? (v_color.rgb / rgbGain) : vec3(1.0);
-    float vertexAlpha = mix(v_color.a, clamp(rgbGain, 0.0, 1.0), useVertexProgress);
-    // 顶点进度模式下 peakAlpha 经 v_color.rgb 缩放透传，避免污染 v_color.a 导致扫光半路起跳且满亮过曝
+    // 顶点进度与亮度解耦：useVertexProgress 时由 v_color.rgb 峰值携带 peakAlpha 缩放，v_color.a 纯传 1-p
     float rgbGain = mix(1.0, clamp(max(v_color.r, max(v_color.g, v_color.b)), 0.0, 1.0), useVertexProgress);
-    vec3 normVertexRgb = mix(v_color.rgb, v_color.rgb / max(rgbGain, 0.001), useVertexProgress);
+    vec3 normVertexRgb = mix(v_color.rgb, rgbGain > 0.001 ? (v_color.rgb / rgbGain) : vec3(1.0), useVertexProgress);
+    float vertexAlpha = mix(v_color.a, 1.0, useVertexProgress);
 
     float bandW = max(0.08, sheenParams.y);
     float slope = sheenParams.z;

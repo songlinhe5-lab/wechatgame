@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path';
 import { inflateSync } from 'node:zlib';
 import { RenderModelBuilder } from '@wxgame/framework';
 import { describe, expect, it } from 'vitest';
+import { DESIGN_W, liveDesignHeight } from '../src/config/tuning/layout.js';
 import { VFX_THEME_BUNDLE_BUDGET_BYTES } from '../src/config/vfx-theme-manifest.js';
 import { drawComboVfx } from '../src/view/play-page/draw-combo-vfx.js';
 import type { GridFrameCtx } from '../src/view/play-page/draw-grid/base-helpers.js';
@@ -129,7 +130,7 @@ function makeTestSnap(overrides?: Partial<BeadsSnapshot>): BeadsSnapshot {
 }
 
 describe('WXG-T-1471 S1 · 公共 Shader 质感升级（去双白激光 + 软化有机环）', () => {
-  it('vfx-glaze-sheen.effect 去掉 razor/subRidge 双白激光并具备椭圆柔边与单道宽柔热浪', () => {
+  it('vfx-glaze-sheen.effect 去掉 razor/subRidge 双白激光并具备椭圆柔边与单道宽柔热浪，且无变量重复声明', () => {
     const src = readFileSync(resolve(COMMON_EFFECTS, 'vfx-glaze-sheen.effect'), 'utf8');
     expect(src).not.toMatch(/\brazor\b/);
     expect(src).not.toMatch(/\bsubRidge\b/);
@@ -138,6 +139,34 @@ describe('WXG-T-1471 S1 · 公共 Shader 质感升级（去双白激光 + 软化
     expect(src).toContain('blendDst: one_minus_src_alpha');
     expect(src).toContain('exp(-pow(d / (bandW * 0.58), 2.0))');
     expect(src).toContain('smoothstep(0.72, 1.06');
+    expect(src.match(/\bfloat\s+rgbGain\b/g)?.length).toBe(1);
+    expect(src.match(/\bvec3\s+normVertexRgb\b/g)?.length).toBe(1);
+  });
+
+  it('drawComboVfx 在 gpuVfxActive=true 下退让 2D comboVfx/comboPulse 重复星星与圆环', () => {
+    const snap = makeTestSnap({
+      comboVfxKind: 'burst',
+      comboVfxProgress: 0.4,
+      comboVfxRow: 0,
+      comboVfxCol: 0,
+      comboPulseProgress: 0.4,
+      comboPulseRow: 0,
+      comboPulseCol: 0,
+      comboPulseTier: 3,
+      reduceMotion: false,
+    });
+    const b2d = new RenderModelBuilder(DESIGN_W, liveDesignHeight());
+    b2d.begin();
+    drawComboVfx(b2d, snap, DEFAULT_VFX_THEME, false);
+    const cmds2d = b2d.end().commands;
+
+    const bGpu = new RenderModelBuilder(DESIGN_W, liveDesignHeight());
+    bGpu.begin();
+    drawComboVfx(bGpu, snap, DEFAULT_VFX_THEME, true);
+    const cmdsGpu = bGpu.end().commands;
+
+    expect(cmds2d.length).toBeGreaterThan(0);
+    expect(cmdsGpu.length).toBeLessThan(cmds2d.length);
   });
 
   it('vfx-ring-dissolve.effect 加宽 ringWidth>=0.18、保留 lutTexture/lutParams 与预乘混合', () => {
@@ -222,7 +251,7 @@ describe('WXG-T-1471 S3 · GPU 编排（零煎蛋零劈弹窗 + 烫豆 3 拍 + �
     expect(src).not.toContain('designW * 0.85');
     expect(src).not.toContain('designH * 0.345');
     expect(src).toContain('Math.min(52, Math.max(24, cell * 0.72)) * batch.ribbonWidthMul');
-    expect(src).toContain('cDiam = Math.round(cell * 2.4)');
+    expect(src).toContain('cDiam = Math.round(cell * (1.85 + tCap * 0.25))');
     expect(src).toContain('for (let i = 0; i < 6; i++)');
     expect(src).toContain('IRON_POPPER_PAL');
     expect(src).toContain('const compact = ev.tier === 1, waves = compact ? 1 : 2, pieces = compact ? 12 : 36, stars = compact ? 4 : 16, dust = compact ? 4 : 14;');

@@ -65,6 +65,7 @@ export interface PowerupGpuFxHost {
     sx: number, sy: number, ex: number, ey: number,
     curveLiftPx: number, durationMs: number, colorHex: string,
     segments: number, widthPx: number, delayMs: number,
+    peakAlphaMul?: number,
   ): boolean;
   spawnParticlePreset(
     presetKey: VfxParticlePresetKey, x: number, y: number, colorHex: string, emitScale: number,
@@ -206,11 +207,12 @@ function dispatchRandomRestore(
   return ok;
 }
 
-/** 扫豆刷：Beat 1 托盘起刷闪光 → Beat 2 三束错峰连续贝塞尔麦穗丝带 → Beat 3 落点收束波与星芒 */
+/** 扫豆刷：Beat 1 托盘暖金起刷 → Beat 2 五束高对比拱形麦穗丝带+飞屑 → Beat 3 嵌套双环与斜角星芒收束 */
 function dispatchTrayRestore(
   ev: VfxEmitEvent, host: PowerupGpuFxHost, decision: PowerupFxDecision,
 ): boolean {
   const pal = resolvePowerupGpuPalette('trayRestore', host.themeId);
+  const deepStroke = host.themeId === 'window-sakura' ? '#D95C86' : '#B86928';
   const sx = ev.x !== 0 || ev.y !== 0 ? ev.x : host.designW * 0.5;
   const sy = ev.x !== 0 || ev.y !== 0 ? ev.y : host.designH * 0.78;
   const tx = ev.toX !== 0 || ev.toY !== 0 ? ev.toX : host.designW * 0.5;
@@ -222,27 +224,49 @@ function dispatchTrayRestore(
     return emitSpawn(host, 'impact', 'ring', true, tx, ty, tx, ty, 1, 1, 220, color, 0, 200, 200);
   }
   let ok = false;
-  // Beat 1: 起刷微闪
-  ok = emitSpawn(host, 'impact', 'particle', false, sx, sy, sx, sy, 0.6, 1.2, 130, pal.flashHex, 2, 96, 96, 'softGlow', 0, 0, 0, 0, 0, 0, 'outExpo') || ok;
-  // Beat 2: 3 束错峰 40ms 的连续贝塞尔麦穗丝带（走 24 槽 RibbonPool）
-  const strands = Math.max(1, Math.min(3, Math.round(3 * decision.emitScale)));
-  const segs = decision.useLiteRingShader ? 6 : 7;
+  // Beat 1: 暖饱和托盘起刷光晕 + 2 粒轻扬起刷微屑
+  ok = emitSpawn(host, 'impact', 'particle', false, sx, sy, sx, sy, 0.65, 1.25, 140, color, 2, 112, 112, 'softGlow', 0, 0, 0, 0, 0, 0, 'outExpo') || ok;
+  for (let i = 0; i < 2; i++) {
+    const dir = i === 0 ? -1 : 1;
+    ok = emitSpawn(host, 'impact', 'particle', false, sx + dir * 24, sy, sx + dir * 56, sy - 26, 0.85, 0.45, 220, deepStroke, 1, 16, 16, 'primarySprite', 12, 18, i * 110, dir * 180, 0, 0, 'outQuad') || ok;
+  }
+  // Beat 2: 5 束错峰拱形高对比麦穗丝带（避免淡奶油线在米纸底隐身）+ 5 粒随弧扫回微屑
+  const strands = Math.max(2, Math.min(5, Math.round(5 * decision.emitScale)));
+  const mid = (strands - 1) * 0.5;
+  const segs = decision.useLiteRingShader ? 5 : 6;
+  const ribDur = Math.round(dur * 0.64);
   for (let i = 0; i < strands; i++) {
-    const spread = (i - (strands - 1) * 0.5) * 68;
-    const lift = (i - (strands - 1) * 0.5) * 62 + (i === 1 ? -28 : 0);
+    const d = i - mid;
+    const spread = d * 74;
+    const lift = 78 + d * 46;
+    const w = i === Math.floor(mid) ? 40 : (Math.abs(d) <= 1 ? 32 : 26);
+    const col = i % 3 === 0 ? color : (i % 3 === 1 ? deepStroke : pal.secondaryHex);
     ok = host.spawnRibbonArc(
-      sx + spread, sy, tx + spread * 0.25, ty,
-      lift, Math.round(dur * 0.66), i === 1 ? pal.flashHex : color,
-      segs, i === 1 ? 26 : 20, 40 + i * 40,
+      sx + spread, sy, tx + spread * 0.24, ty,
+      lift, ribDur, col, segs, w, 28 + i * 28, 0.86,
     ) || ok;
   }
-  // Beat 3: 靶点收束极坐标暖金波 + 锐利星芒收尾
-  ok = emitSpawn(host, 'impact', 'ring', decision.useLiteRingShader, tx, ty, tx, ty, 1.0, 1.0, 320, color, Math.max(1, Math.ceil(4 * decision.emitScale)), 220, 220, undefined, 260, 0, 0, 0, 0, 0, 'outCubic') || ok;
+  for (let i = 0; i < 5; i++) {
+    const d = i - 2;
+    const sz = i === 2 ? 18 : 14 + (i % 2) * 2;
+    ok = emitSpawn(
+      host, 'impact', 'particle', false,
+      sx + d * 46, sy, tx + d * 18, ty,
+      0.95, 0.55, ribDur, i % 2 === 0 ? deepStroke : pal.flashHex, 1, sz, sz,
+      i % 2 === 0 ? 'primarySprite' : 'sparkle', 34 + i * 24, 72 + d * 32,
+      45 + i * 32, d * 140, 0, 0, 'outQuad',
+    ) || ok;
+  }
+  // Beat 3: 靶点嵌套双极坐标环 + 4 枚精巧斜角星芒收束
+  ok = emitSpawn(host, 'impact', 'ring', decision.useLiteRingShader, tx, ty, tx, ty, 1.0, 1.0, 320, color, Math.max(1, Math.ceil(4 * decision.emitScale)), 240, 240, undefined, 230, 0, 0, 0, 0, 0, 'outCubic') || ok;
+  if (!decision.useLiteRingShader && !decision.skipSecondaryRing) {
+    ok = emitSpawn(host, 'impact', 'ring', false, tx, ty, tx, ty, 1.0, 1.0, 270, deepStroke, 2, 176, 176, undefined, 280, 0, 0, 0, 0, 0, 'outCubic') || ok;
+  }
   for (let i = 0; i < 4; i++) {
     const ang = (i / 4) * Math.PI * 2 + 0.4;
-    ok = emitSpawn(host, 'impact', 'particle', false, tx + Math.cos(ang) * 28, ty + Math.sin(ang) * 28, tx + Math.cos(ang) * 64, ty + Math.sin(ang) * 64, 0.4, 1.05, 280, pal.flashHex, 1, 52, 52, 'sparkle', 280 + i * 24, 0, 0, 70, 0, 0, 'outCubic') || ok;
+    ok = emitSpawn(host, 'impact', 'particle', false, tx + Math.cos(ang) * 24, ty + Math.sin(ang) * 24, tx + Math.cos(ang) * 58, ty + Math.sin(ang) * 58, 0.45, 1.05, 250, pal.flashHex, 1, 26, 26, 'sparkle', 255 + i * 22, 0, 45, 55, 0, 0, 'outCubic') || ok;
   }
-  ok = host.spawnParticlePreset('impact', tx, ty, pal.secondaryHex, decision.emitScale) || ok;
+  ok = host.spawnParticlePreset('impact', tx, ty, pal.secondaryHex, decision.emitScale * 0.6) || ok;
   return ok;
 }
 

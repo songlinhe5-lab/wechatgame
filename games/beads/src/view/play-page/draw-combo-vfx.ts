@@ -362,7 +362,7 @@ export function drawComboVfx(
         drawBoardHalo(builder, snap, auraAlpha, 0, COMBO_HALO_W, haloGlow);
         drawBoardHalo(builder, snap, auraAlpha * 0.6, COMBO_HALO_W + 2, COMBO_HALO_W, haloGlow);
     }
-    if (snap.comboVfxKind && snap.comboVfxProgress > 0) {
+    if (!gpuVfxActive && snap.comboVfxKind && snap.comboVfxProgress > 0) {
         const p = snap.comboVfxProgress;
         const anchored = snap.comboVfxRow >= 0 && snap.comboVfxCol >= 0;
         if (snap.comboVfxKind === 'particles' && anchored) {
@@ -461,7 +461,7 @@ export function drawComboVfx(
             }
         }
     }
-    if (snap.comboPulseProgress > 0) {
+    if (!gpuVfxActive && snap.comboPulseProgress > 0) {
         const pe = comboPulseEnvelope(snap.comboPulseProgress, rm);
         const anchored = snap.comboPulseRow >= 0 && snap.comboPulseCol >= 0;
         if (anchored) {

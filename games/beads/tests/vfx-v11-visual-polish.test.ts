@@ -174,8 +174,8 @@ describe('WXG-T-1468 S3 · combo 环避让、impact 柔化与首帧 alpha 修复
     expect(src).toContain("Math.min(52, Math.max(24, cell * 0.72)) * batch.ribbonWidthMul");
     expect(src).toContain("manifest.presets['flight-trail'].slot8 ?? 'sparkle'");
     expect(src).toContain("i % 2 === 0 ? 'sparkle' : trailSlot");
-    expect(src).toContain('cDiam = Math.round(cell * 2.4)');
-    expect(src).toContain("220, count, 'ring', useLite, manifest.ringProfile.tintHex, cDiam, cDiam, 0, 0, undefined, 0, 0, 0, 0, 'outCubic', false, 0.45");
+    expect(src).toContain('cDiam = Math.round(cell * (1.85 + tCap * 0.25))');
+    expect(src).toContain("210, count, 'ring', useLite, manifest.ringProfile.tintHex, cDiam, cDiam, 0, 0, undefined, 0, 0, 0, 0, 'outCubic', false, Math.min(0.92, 0.64 + tier * 0.07)");
     expect(src).toContain("if (ev.kind === 'flight-end') return false;");
     expect(src).toContain("if (ev.kind === 'iron-finale' || ev.kind === 'impact') return false;");
     expect(src).toContain('resolveImpactMaterialProfile(st)');
