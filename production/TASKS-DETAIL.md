@@ -19057,3 +19057,12 @@ tick 18.1  引 3.5  空 16.4 ms
   - 未动生产盘：`L00024.json`、`L00042.json`（已转内置 Nano Banana 3 试抽，待用户看图拍板）。
 - **台账**：已更新 `games/beads/design/levels/review/face-review.json` 与 `production/qa/token-plan-usage-ledger.md`。
 - **同步产物**：`games/beads/src/config/levels-data.ts`（`pnpm run levels:sync`）。
+
+## WXG-T-1504
+- **标题**：beads·收口前 5 章最后 2 关（L00024 NB3-B 5 色焦糖垂耳 + L00042 原图上修 100% 保头去孔）
+- **日期**：2026-12-31
+- **范围**：
+  - `L00024 兔子`：`NB3-B` 方案 1（`24×24`, `C=5`, `N=237`, `maxShare=44.3%`, `solo4=0/thin=0/holes=0`, `风险 46→0`），色板 `S154,S87,S21,S16,S47`（`minΔE=32.6`），`F=0/solo8=0`，`time=167s / flow=128s / D=19`（注：bot 提示 3★ 预算紧，属 WARN，无 blocker）。
+  - `L00042 孔雀`：原图上修 100% 保头终稿（锁头 `r≤8,c≤9` 0 格改动，仅邻接尾侧 `(6,9)` 孤点同化 `2→3`），`24×24`, `C=4`, `N=261`, `maxShare=40.2%`, `针孔 15→0 / 孤点 21→0 / 风险 202→15`，方向 1 色板 `S64,S21,SP3,S105`（`minΔE=35.9`），`F=0/solo8=0`，`time=162s / flow=119s / D=18`（同属 WARN，无 blocker）。
+  - 本步零新增生图调用；前 5 章精修（WXG-T-1502 10 关 + WXG-T-1503 5 关中含重复调色 `L00015/L00032` + WXG-T-1504 2 关 = **全部 15 个目标关**）收口完毕。
+- **同步产物**：`games/beads/src/config/levels-data.ts`、Cocos 镜像、`games/beads/design/levels/review/face-review.json`、`production/qa/token-plan-usage-ledger.md`。
