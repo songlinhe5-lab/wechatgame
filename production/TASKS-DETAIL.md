@@ -18965,6 +18965,17 @@ tick 18.1  引 3.5  空 16.4 ms
   3. 更新单测：`daily-challenge.test.ts`、`menu-side-btn-bitmap.test.ts`、`progressive-ui-and-shell.test.ts`。
 - **验证**：`framework:sync:check` / `typecheck`（3/3 包 0 错）/ `check:es5spread`（458 件）/ `check:tasks` / `kb:check` 全绿；3 套定向单测 **65/65** 全绿（`daily-challenge` 27/27、`menu-side-btn-bitmap` 5/5、`progressive-ui-and-shell` 33/33）；`check:arch` 对本批文件 0 新增违例（5 项既有存量均来自未触碰文件）。
 
+## WXG-T-1498
+
+- **标题**：beads·同步VFX与环境贴图meta及版本号（并发遗留清账）
+- **负责**：本会话代清账（并发遗留）
+- **状态**：✅ 完成（2026-12-31）
+- **核心改动**：
+  1. 原样暂存 Cocos 编辑器重导入生成的 7 份 VFX `.meta`：`bundles/vfx-classic/particles/{combo-burst,flight-trail,impact}.plist.meta`、`bundles/vfx-common/effects/vfx-glaze-sheen.effect.meta`（`imported: true`）、`bundles/vfx-sakura/particles/{combo-burst,flight-trail,impact}.plist.meta`（承接 `a1bf29851`，零手改 `.meta`）。
+  2. 原样暂存 2 份台面环境贴图 `.png.meta`：`textures/table-mats/ambient/{ambient-bubble,ambient-light-soft}.png.meta`（64×64 无裁切，承接 `6739c9e9f`，零手改 `.meta`）。
+  3. 提交 `games/beads/package.json` 版本号递增 `1.0.403 → 1.0.406`。
+- **验证**：`check:tasks` / `kb:check` 全绿，零手改 `.meta`。
+
 
 
 

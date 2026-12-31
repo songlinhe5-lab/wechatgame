@@ -9,10 +9,10 @@
   ],
   "subMetas": {},
   "userData": {
-    "totalParticles": 22,
-    "life": 0.55,
-    "lifeVar": 0.16,
-    "emissionRate": 155,
+    "totalParticles": 12,
+    "life": 0.28,
+    "lifeVar": 0.08,
+    "emissionRate": 105,
     "duration": 0.14,
     "srcBlendFactor": 1,
     "dstBlendFactor": 771,
@@ -64,9 +64,9 @@
       "b": 0,
       "a": 0
     },
-    "startSize": 22,
-    "startSizeVar": 4,
-    "endSize": 10,
+    "startSize": 14,
+    "startSizeVar": 3,
+    "endSize": 5,
     "endSizeVar": 2,
     "positionType": 0,
     "sourcePos": {
@@ -88,7 +88,7 @@
       "x": -38,
       "y": -65
     },
-    "speed": 125,
+    "speed": 115,
     "speedVar": 42,
     "radialAccel": 0,
     "radialAccelVar": 0,

@@ -10,8 +10,8 @@
   "subMetas": {},
   "userData": {
     "totalParticles": 24,
-    "life": 0.5,
-    "lifeVar": 0.14,
+    "life": 0.28,
+    "lifeVar": 0.08,
     "emissionRate": 130,
     "duration": 0.2,
     "srcBlendFactor": 1,
@@ -64,9 +64,9 @@
       "b": 0,
       "a": 0
     },
-    "startSize": 30,
-    "startSizeVar": 7,
-    "endSize": 8,
+    "startSize": 20,
+    "startSizeVar": 5,
+    "endSize": 5,
     "endSizeVar": 2,
     "positionType": 0,
     "sourcePos": {
@@ -74,8 +74,8 @@
       "y": 0
     },
     "posVar": {
-      "x": 30,
-      "y": 30
+      "x": 18,
+      "y": 18
     },
     "angle": 255,
     "angleVar": 40,
