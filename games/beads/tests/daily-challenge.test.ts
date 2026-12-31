@@ -512,7 +512,7 @@ describe('WXG-T-1190 Scenario 2 · 7 日连胜周期、同日复刷、Meta v2→
 // ═════════════════════════════════ Scenario 3 · 主菜单入口 ═════════════════════════════════
 
 describe('WXG-T-1190 Scenario 3 · 主菜单「每日」纸钮、红点与 0 心进关', () => {
-  it('12 枚菜单钮（主界面重排 v3，撤除 bot-demo）两两热区零重叠；dailyBox 100×88、左列第 3 行、热区=视觉', () => {
+  it('12 枚菜单钮（主界面重排 v3，撤除 bot-demo）两两热区零重叠；dailyBox 88×88 圆钮（2026-12-30 改侧钮族同款）、左列第 4 行、热区=视觉', () => {
     const r = dailyRig();
     const layout = metaLayout('none', WALL_ROWS, r.shell.menuAnchors);
     expect(layout.buttons).toHaveLength(12);
@@ -525,7 +525,7 @@ describe('WXG-T-1190 Scenario 3 · 主菜单「每日」纸钮、红点与 0 心
     }
     const g = anchoredGeo(r.shell.menuAnchors!);
     expect(DAILY_MENU_BTN.x).toBe(586);
-    expect(g.dailyBox.w).toBe(100);
+    expect(g.dailyBox.w).toBe(88);
     expect(g.dailyBox.h).toBe(88);
     expect(g.dailyBox.x).toBe(14);
     expect(g.dailyBox.y).toBe(g.skinsHit.y - 114);

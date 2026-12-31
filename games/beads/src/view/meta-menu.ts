@@ -20,6 +20,7 @@ import { type BeadsPalette } from './palette.js';
 import { drawBeadText, drawShowcaseFace } from './menu-signage.js';
 import { drawShopCat } from './wood-controls.js';
 import { drawGear } from './play-page.js';
+import { drawDailyMenuButton } from './menu-daily-icon.js';
 import { type BeadsLevelRaw } from '../config/data-contract.js';
 import { UI_FONT } from './ui-theme.js';
 import { drawButton } from './ui-widgets.js';
@@ -791,22 +792,9 @@ export function drawMenuAnchored(
             builder.circle(gcx + fw * 0.2, gcy + fh * 0.18, 3, { fill: palette.plateTitleInk });
         }
     }
-    // `[WXG-T-1190 · TODO-MT-04]` 每日钮（Q2=A）：主界面边侧重排 v3 起落左列第 3 行，共用侧钮族厚木切图。
+    // `[WXG-T-1190 · TODO-MT-04]` 每日钮（左列第 4 行；`[2026-12-30]` 改侧钮族同款圆底 + 程序化日历星标，绘制外移 `menu-daily-icon.ts`）。
     if (flags === undefined || flags.openDaily) {
-        const dailyPressed = isPressed(data, 'open-daily');
-        drawButton(builder, palette, g.dailyBox.x, g.dailyBox.y + pressDy(data, dailyPressed),
-            g.dailyBox.w, g.dailyBox.h, 'wood', UI_CONTAINER.radiusCard,
-            label('open-daily', data), UI_FONT.label, dailyPressed, false, true, MENU_TEXTURES.btnSideWood);
-        // 未完成当日 ⇒ 右上小红点（画法对齐签到红点：`palette.danger` + `MENU_SIGNIN_DOT_R`，零新色）。
-        // `daily` 缺省（无 meta 宿主）⇒ 恒视为未完成（红点常驻，点击仍可由壳层放行弹窗）。
-        if (data.daily === undefined || data.daily === null || !data.daily.clearedToday) {
-            builder.circle(g.dailyBox.x + g.dailyBox.w - MENU_SIGNIN_DOT_R - 2,
-                g.dailyBox.y + g.dailyBox.h - MENU_SIGNIN_DOT_R - 2, MENU_SIGNIN_DOT_R, {
-                    fill: palette.danger,
-                    stroke: palette.panel,
-                    lineWidth: 2,
-                });
-        }
+        drawDailyMenuButton(builder, data, palette, g.dailyBox);
     }
     // `[主界面边侧重排 v3]` 公告钮已上提顶栏右上角（绘制并入 `drawTopbar`），此处不再画侧钮厚木切图。
     // `[WXG-T-432]` 好友榜入口原为 CTA 左侧纸钮（T1 纸面 + 文字），`WXG-T-487` 上提为顶栏圆钮，
@@ -822,7 +810,7 @@ export function drawMenuAnchored(
     if (notice !== null && notice !== undefined && notice.text !== '') {
         const anchor = noticeAnchorBox(g, notice.anchorBtnId, flags);
         if (anchor !== undefined) {
-            drawCatPawSpotlightBubble(builder, anchor, notice.text, palette, data.reduceMotion === true, pawBubbleDirFor(anchor));
+            drawCatPawSpotlightBubble(builder, anchor, notice.text, palette, data.reduceMotion === true, pawBubbleDirFor(anchor), g.barBox);
         }
     }
 }

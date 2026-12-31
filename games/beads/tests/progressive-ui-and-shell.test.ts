@@ -36,8 +36,10 @@ import { LEVELS, levelIdentityKeys } from '../src/config/levels.js';
 import { ARCS } from '../src/config/arcs.js';
 import { COPY_TOKENS } from '../src/config/copy-tokens.js';
 import { DESIGN_H, DESIGN_W, STAMINA_MAX, STAMINA_START_COST, WALL_ROWS } from '../src/config/tuning.js';
+import { menuAnchors } from '../src/config/tuning/menu-wall.js';
 import { metaLayout, type MetaAction, type MetaOverlay } from '../src/view/meta-view.js';
 import { anchoredGeo } from '../src/view/meta-layout.js';
+import { drawCatPawSpotlightBubble, pawBubbleDirFor } from '../src/view/progressive-ui.js';
 import type { MetaViewData } from '../src/view/meta-types.js';
 import {
     clearApprenticeUnlockText,
@@ -149,6 +151,14 @@ function viewDataOf(shell: BeadsShell): MetaViewData {
     return (shell as unknown as { _metaViewData(): MetaViewData })._metaViewData();
 }
 
+function renderModelOf(shell: BeadsShell): ReturnType<RenderModelBuilder['end']> {
+    shell.update(0.25);
+    const builder = new RenderModelBuilder(DESIGN_W, DESIGN_H);
+    builder.begin();
+    shell.buildRenderModel(builder);
+    return builder.end();
+}
+
 function renderTexts(shell: BeadsShell): string[] {
     // 弹窗入场补间 200ms：首帧 alpha=0 不画内容（同 skins-dual-tab / replay-page 单测口径）。
     shell.update(0.25);
@@ -225,7 +235,19 @@ describe('WXG-T-1360 §6-1 渐进开启矩阵与五帧命令流', () => {
             const texts = renderTexts(r.shell);
             expect(texts.includes(COPY_TOKENS.btn_gallery_label)).toBe(false); // 圆钮 + 图标（无文字）
             expect(texts.includes(COPY_TOKENS.btn_bot_demo_label)).toBe(false);
-            expect(texts.includes(COPY_TOKENS.btn_daily_label)).toBe(e.daily);
+            // `[2026-12-30]` 每日钮改圆钮 + 图标（无文字）⇒ 恒不出「每日」字样；可见性由 btnCircle 落点断言。
+            expect(texts.includes(COPY_TOKENS.btn_daily_label)).toBe(false);
+            const dg = anchoredGeo(r.shell.menuAnchors!);
+            // 单色深棕五角星 polygon（`plateTitleInk`）落于 dailyBox 内 ⇔ 每日钮可见（与位图腿是否就绪无关）。
+            const vt = renderModelOf(r.shell);
+            let star = false;
+            for (const c of vt.commands) {
+                if (c.kind !== 'polygon' || c.fill !== DEFAULT_PALETTE.plateTitleInk) continue;
+                const px = vt.vertices[c.offset]!;
+                const py = vt.vertices[c.offset + 1]!;
+                if (px >= dg.dailyBox.x && px <= dg.dailyBox.x + dg.dailyBox.w && py >= dg.dailyBox.y && py <= dg.dailyBox.y + dg.dailyBox.h) star = true;
+            }
+            expect(star).toBe(e.daily);
         }
     });
 
@@ -575,7 +597,7 @@ describe('WXG-T-1360 §6-7 旧开关零漂移（默认 progressiveUnlock=false�
         const texts = renderTexts(r.shell);
         // `[2026-12-26]` 展厅已改为圆钮 + 图标（无文字标签）。
         expect(texts.includes(COPY_TOKENS.btn_bot_demo_label)).toBe(false);
-        expect(texts.includes(COPY_TOKENS.btn_daily_label)).toBe(true);
+        expect(texts.includes(COPY_TOKENS.btn_daily_label)).toBe(false); // `[2026-12-30]` 每日亦改圆钮 + 图标
         const g = anchoredGeo(r.shell.menuAnchors!);
         expect(r.shell.tapMeta(g.galleryBox.x + g.galleryBox.w / 2, g.galleryBox.y + g.galleryBox.h / 2)).toBe(true);
         expect(r.shell.overlay).toBe('gallery');
@@ -901,5 +923,71 @@ describe('试玩全开（toggle-debug-playtest）联动主界面按钮全开', (
         forward('toggle-debug-playtest');
         expect(r.shell.play.debugPlaytest).toBe(false);
         expect(r.shell.meta!.coins).toBe(10050);
+    });
+});
+
+describe('2026-12-30 每日挑战气泡双向避让资源条', () => {
+    const AVOID_PAD = 8;
+
+    function renderBubble(H: number, safeTopDp: number, capsuleBottomDp: number) {
+        const anchors = menuAnchors({
+            safeTopDp,
+            capsuleBottomDp,
+            safeBottomDp: 0,
+            windowWidthDp: 375,
+            designHeight: H,
+        });
+        const g = anchoredGeo(anchors);
+        const builder = new RenderModelBuilder(DESIGN_W, H);
+        builder.begin();
+        drawCatPawSpotlightBubble(
+            builder,
+            g.dailyBox,
+            '每日挑战已开启',
+            DEFAULT_PALETTE,
+            true,
+            pawBubbleDirFor(g.dailyBox),
+            g.barBox,
+        );
+        const model = builder.end();
+        const bubble = model.commands.find((c) => c.kind === 'rect' && c.radius === 24);
+        const arrow = model.commands.find((c) => c.kind === 'polygon');
+        expect(bubble && bubble.kind === 'rect').toBe(true);
+        expect(arrow && arrow.kind === 'polygon').toBe(true);
+        const br = bubble as { x: number; y: number; w: number; h: number };
+        const tipY = model.vertices[(arrow as { offset: number }).offset + 5]!;
+        return { g, br, tipY };
+    }
+
+    it('长屏有安全区（H=1700）：气泡向下避让资源条，零重叠且尾针指向每日钮', () => {
+        const { g, br, tipY } = renderBubble(1700, 55, 87);
+        const bubbleBox = { xMin: br.x, xMax: br.x + br.w, yMin: br.y, yMax: br.y + br.h };
+        const avoidBox = {
+            xMin: g.barBox.x - AVOID_PAD,
+            xMax: g.barBox.x + g.barBox.w + AVOID_PAD,
+            yMin: g.barBox.y - AVOID_PAD,
+            yMax: g.barBox.y + g.barBox.h + AVOID_PAD,
+        };
+        expect(rectsOverlap(bubbleBox, avoidBox)).toBe(false);
+        expect(br.y + br.h).toBeLessThanOrEqual(avoidBox.yMin);
+        expect(br.y).toBeGreaterThanOrEqual(8);
+        expect(tipY).toBeGreaterThanOrEqual(g.dailyBox.y);
+        expect(tipY).toBeLessThanOrEqual(g.dailyBox.y + g.dailyBox.h);
+    });
+
+    it('长屏无安全区（H=1700, st=0, cap=0）：气泡向上避让资源条，零重叠且尾针指向每日钮', () => {
+        const { g, br, tipY } = renderBubble(1700, 0, 0);
+        const bubbleBox = { xMin: br.x, xMax: br.x + br.w, yMin: br.y, yMax: br.y + br.h };
+        const avoidBox = {
+            xMin: g.barBox.x - AVOID_PAD,
+            xMax: g.barBox.x + g.barBox.w + AVOID_PAD,
+            yMin: g.barBox.y - AVOID_PAD,
+            yMax: g.barBox.y + g.barBox.h + AVOID_PAD,
+        };
+        expect(rectsOverlap(bubbleBox, avoidBox)).toBe(false);
+        expect(br.y).toBeGreaterThanOrEqual(avoidBox.yMax);
+        expect(br.y + br.h).toBeLessThanOrEqual(DESIGN_H - 8);
+        expect(tipY).toBeGreaterThanOrEqual(g.dailyBox.y);
+        expect(tipY).toBeLessThanOrEqual(g.dailyBox.y + g.dailyBox.h);
     });
 });

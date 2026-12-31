@@ -66,9 +66,8 @@ export interface AnchoredMenuGeo {
     readonly galleryBox: Box;
     readonly galleryHit: Box;
     /**
-     * `[WXG-T-1190 · TODO-MT-04]` 主菜单「每日」纸钮（Q2=A）：展厅正上方叠放，
-     * `y = ctaBox.y + 96`（= 展厅顶缘 + `DAILY_MENU_BTN.gapY` 8），`140×88 ≥ TOUCH_MIN`
-     * ⇒ 热区与视觉同对象（{@link dailyHit} 即本框）。
+     * `[WXG-T-1190 · TODO-MT-04]` 主菜单「每日」圆钮（Q2=A）：`[2026-12-30]` 改侧钮族同款
+     * 左列第 4 行 `88×88` 圆钮（热区 = 视觉同对象 {@link dailyHit}，视觉圆 Ø80 居中）。
      */
     readonly dailyBox: Box;
     readonly dailyHit: Box;
@@ -186,7 +185,7 @@ function anchoredGeoV2(a: MenuAnchors): AnchoredMenuGeo {
     const galleryBox = mkBox(MENU_TOPBAR_X.gallery, btTop - TOUCH_MIN - railPitch, TOUCH_MIN, TOUCH_MIN);
     const skinsHit = mkBox(MENU_TOPBAR_X.skins, btTop - TOUCH_MIN - railPitch * 2, TOUCH_MIN, TOUCH_MIN);
     const rankBox = mkBox(MENU_TOPBAR_X.rank, btTop - TOUCH_MIN - railPitch * 2, TOUCH_MIN, TOUCH_MIN);
-    const dailyBox = mkBox(MENU_TOPBAR_X.settings, btTop - TOUCH_MIN - railPitch * 3, 100, TOUCH_MIN);
+    const dailyBox = mkBox(MENU_TOPBAR_X.settings, btTop - TOUCH_MIN - railPitch * 3, TOUCH_MIN, TOUCH_MIN);
     // `bot-demo` 已从主界面撤除（迁关卡详情页 / L1 引导），仅保留零矩形字段兼容类型签名。
     const demoBox = mkBox(0, 0, 0, 0);
     // `[WXG-T-1334]` 咪豆主界面场景框 / 气泡框（图内 y-down → 设计 y-up）。

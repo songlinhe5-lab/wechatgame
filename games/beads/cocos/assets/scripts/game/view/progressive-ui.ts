@@ -44,6 +44,7 @@ const PAW_BUBBLE_MIN_W = 190;
 const PAW_BUBBLE_MAX_W = 480;
 const PAW_BUBBLE_PAD_X = 44;
 const PAW_BUBBLE_GAP = 8;
+const PAW_BUBBLE_AVOID_PAD = 8;
 const PAW_BUBBLE_MARGIN = 8;
 const PAW_ARROW_HALF_W = 14;
 const PAW_ARROW_H = 16;
@@ -116,6 +117,7 @@ export function drawCatPawSpotlightBubble(
     _palette: BeadsPalette,
     reduceMotion: boolean,
     dir?: PawBubbleDir,
+    avoid?: Box,
 ): void {
     if (text === '') return;
     const font = UI_FONT.labelBold;
@@ -131,6 +133,21 @@ export function drawCatPawSpotlightBubble(
     else cx = anchor.x - PAW_BUBBLE_GAP - w / 2;
     cx = Math.max(w / 2 + PAW_BUBBLE_MARGIN, Math.min(DESIGN_W - w / 2 - PAW_BUBBLE_MARGIN, cx));
     cy = Math.max(h / 2 + PAW_BUBBLE_MARGIN, Math.min(DESIGN_H - h / 2 - PAW_BUBBLE_MARGIN, cy));
+    // `[2026-12-30]` 横向泡双向避让（如长屏下每日钮泡压住资源条「❤ 8/8」）：
+    // 对 `avoid` 四周外扩 `PAW_BUBBLE_AVOID_PAD` 覆盖背板已烘胶囊边距，相交时按相对中心上下让开，
+    // 尾针仍按 `tipY` 夹取指向锚点。
+    if (avoid !== undefined && (arrowDir === 'left' || arrowDir === 'right')) {
+        const ax0 = avoid.x - PAW_BUBBLE_AVOID_PAD;
+        const ax1 = avoid.x + avoid.w + PAW_BUBBLE_AVOID_PAD;
+        const ay0 = avoid.y - PAW_BUBBLE_AVOID_PAD;
+        const ay1 = avoid.y + avoid.h + PAW_BUBBLE_AVOID_PAD;
+        if (cx - w / 2 < ax1 && cx + w / 2 > ax0 && cy - h / 2 < ay1 && cy + h / 2 > ay0) {
+            const avoidCy = avoid.y + avoid.h / 2;
+            cy = avoidCy >= cy
+                ? Math.max(h / 2 + PAW_BUBBLE_MARGIN, ay0 - PAW_BUBBLE_GAP - h / 2)
+                : Math.min(DESIGN_H - h / 2 - PAW_BUBBLE_MARGIN, ay1 + PAW_BUBBLE_GAP + h / 2);
+        }
+    }
     const x = cx - w / 2;
     const y = cy - h / 2;
     // 尾针先于气泡绘制（根部被气泡遮住，接缝无描边线）。

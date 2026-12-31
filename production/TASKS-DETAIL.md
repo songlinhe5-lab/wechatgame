@@ -18954,6 +18954,17 @@ tick 18.1  引 3.5  空 16.4 ms
   3. `powerup-p2-polish.test.ts`：补齐高锚点筛圈避让与 `PowerupVfxState.step` 延迟清理回归用例。
 - **验证**：`framework:sync:check` / `typecheck` / `check:es5spread` / `check:tasks` / `kb:check` 全绿；3 套单测 **27/27** 全绿（`powerup-p2-polish` 6/6、`powerup-v2-aiming-and-smart-vfx` 13/13、`powerup-gpu-vfx-polish` 8/8）。
 
+## WXG-T-1497
+
+- **标题**：beads·每日挑战圆钮与气泡双向避让资源条（并发遗留清账）
+- **负责**：本会话代清账（并发遗留）
+- **状态**：✅ 完成（2026-12-31）
+- **核心改动**：
+  1. 新增 `games/beads/src/view/menu-daily-icon.ts`（及 Cocos 镜像 `games/beads/cocos/assets/scripts/game/view/menu-daily-icon.ts` 和编辑器签发 `.meta`），将主菜单每日挑战钮改为 `88×88` 侧钮族同款 `btnCircle` 圆底 + 程序化单色深棕镂空日历星标与未完成红点。
+  2. `meta-layout/menu-anchored.ts`、`meta-menu.ts`、`progressive-ui.ts`（及三份 Cocos 镜像）同步接入 `drawDailyMenuButton`，并新增横向猫爪气泡 `avoid` 参数双向避让顶部资源条。
+  3. 更新单测：`daily-challenge.test.ts`、`menu-side-btn-bitmap.test.ts`、`progressive-ui-and-shell.test.ts`。
+- **验证**：`framework:sync:check` / `typecheck`（3/3 包 0 错）/ `check:es5spread`（458 件）/ `check:tasks` / `kb:check` 全绿；3 套定向单测 **65/65** 全绿（`daily-challenge` 27/27、`menu-side-btn-bitmap` 5/5、`progressive-ui-and-shell` 33/33）；`check:arch` 对本批文件 0 新增违例（5 项既有存量均来自未触碰文件）。
+
 
 
 
