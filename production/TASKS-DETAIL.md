@@ -19042,3 +19042,18 @@ tick 18.1  引 3.5  空 16.4 ms
 
 
 
+
+## WXG-T-1503
+- **标题**：beads·前 5 章方向 1 暖愈手作绘本风落盘 5 关（L00002/15/32/33/39）
+- **日期**：2026-12-31
+- **范围**：
+  - 改格 + 方向 1 配色 + 连片满错豆 + 真引擎重定价（3 关）：
+    - `L00002 小花`：路线②微修（`27×27`, `N=221→231`, `solo4=0/thin=0/holes=0`, `风险52→0`），色板 `S90,S16,S87,S21`（`minΔE=36.1`），`F=0/solo8=0`，`time=144s / flow=100s`
+    - `L00033 章鱼`：路线②微修（`24×24`, `N=222→235`, `AR=1.00`, `solo4=0/thin=0/holes=0`, `风险54→0`），色板 `SP3,S16,S73,S66`（`minΔE=40.1`），`F=0/solo8=0`，`time=146s / flow=113s`
+    - `L00039 燕子`：Token Plan `qwen-image-3.0-pro` 抽卡 A（`seed=3901`）+ 5 格极微清理（`28×28`, `N=256`, `AR=1.14`, `solo4=0`, `maxCnt=127≤128`），色板 `S105,S154,S66,S64`（`minΔE=35.9`），`F=0/solo8=0`，`time=159s / flow=94s`
+  - 纯方向 1 调色（2 关，零改格/错豆/时长）：
+    - `L00015 玫瑰`：`S122,S158,S88,SP4` → `S118,S16,S05,S02`（`minΔE=36.2`）
+    - `L00032 海豚`：`S30,S03,S66,S12,SE06,S69` → `S93,SP3,S66,S60,S105,S64`（`minΔE=35.9`）
+  - 未动生产盘：`L00024.json`、`L00042.json`（已转内置 Nano Banana 3 试抽，待用户看图拍板）。
+- **台账**：已更新 `games/beads/design/levels/review/face-review.json` 与 `production/qa/token-plan-usage-ledger.md`。
+- **同步产物**：`games/beads/src/config/levels-data.ts`（`pnpm run levels:sync`）。
