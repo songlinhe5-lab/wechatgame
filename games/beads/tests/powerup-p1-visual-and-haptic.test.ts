@@ -378,4 +378,26 @@ describe('P1-4: 定格沙漏全盘覆盖冰霜波与双触觉闭环', () => {
     }
     expect(haptics.some((h) => h.kind === 'light')).toBe(true);
   });
+
+  it('[WXG-T-1489] windowRestore / randomRestore / hourglass 均按 ev.tier 实现 Lv1 < Lv2 < Lv3 视觉阶梯', async () => {
+    const dispatchPowerupGpuFx = await loadDispatch();
+    const run = (kind: 'windowRestore' | 'randomRestore' | 'hourglass', tier: number) => {
+      const ev = createVfxEmitEvent();
+      fillPowerupVfxEvent(ev, {
+        powerupKind: kind,
+        x: 375, y: 640, toX: 375, toY: 120,
+        rectW: 260, rectH: 260, radiusPx: 140, freezeSec: 18, tier, durationMs: 650,
+      });
+      const gpu = createFakeGpuHost();
+      expect(dispatchPowerupGpuFx(ev, gpu.host, FULL_DECISION)).toBe(true);
+      return { spawns: gpu.spawns.length, ribbons: gpu.ribbons.length };
+    };
+    for (const kind of ['windowRestore', 'randomRestore', 'hourglass'] as const) {
+      const l1 = run(kind, 1);
+      const l2 = run(kind, 2);
+      const l3 = run(kind, 3);
+      expect(l2.spawns + l2.ribbons, `${kind} Lv2 > Lv1`).toBeGreaterThan(l1.spawns + l1.ribbons);
+      expect(l3.spawns + l3.ribbons, `${kind} Lv3 > Lv2`).toBeGreaterThan(l2.spawns + l2.ribbons);
+    }
+  });
 });

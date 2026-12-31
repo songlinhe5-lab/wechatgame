@@ -122,7 +122,7 @@ describe('Scenario 1: 四道具事件真链与零分配载荷', () => {
     expect(slot.tier).toBe(3);
   });
 
-  it('[WXG-T-1489] trayRestore Lv1 / Lv2 / Lv3 透传 effectiveLevel 至 powerup-sweep ev.tier', () => {
+  it('[WXG-T-1489] 四道具 Lv1 / Lv2 / Lv3 均透传 effectiveLevel 至 powerup-sweep ev.tier', () => {
     for (const lv of [1, 2, 3] as const) {
       const h = setupGame(`wxgame.beads.test.gpu-vfx-tier-${lv}`);
       const g = h.game.grid;
@@ -132,7 +132,12 @@ describe('Scenario 1: 四道具事件真链与零分配载荷', () => {
       expect(h.game.usePowerup('trayRestore', lv)).toBe(true);
       const ev = h.emitted.find((e) => e.powerupKind === 'trayRestore');
       expect(ev).toBeDefined();
-      expect(ev!.tier, `Lv${lv} 事件应透传 tier=${lv}`).toBe(lv);
+      expect(ev!.tier, `trayRestore Lv${lv} 事件应透传 tier=${lv}`).toBe(lv);
+
+      h.game.setPowerupLevels({ windowRestore: lv, randomRestore: lv, trayRestore: lv, hourglass: lv });
+      expect(h.game.useHourglass()).toBe(true);
+      const hgEv = h.emitted.find((e) => e.powerupKind === 'hourglass');
+      expect(hgEv?.tier, `hourglass Lv${lv} 事件应透传 tier=${lv}`).toBe(lv);
     }
   });
 
