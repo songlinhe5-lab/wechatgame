@@ -15,6 +15,17 @@
 
 ---
 
+## WXG-T-1507
+
+**beads·第11-15章方向1暖愈绘本风落盘42关（B26+A2五+A1十一+L00120改名望远镜）** · 负责：本会话 · 状态：✅ **完成（2026-12-31）**
+
+- **落盘范围（共 42 关，`L00096/L00097/L00095` 三关待 `E/F` 重做拍板未动）**：
+  - **B 级 26 关**：纯方向 1 调色（零改格，`lightEdgePct=0%`；12 关 `demo` 按 1 对 1 双射转 `artkal-s`，含 `L00102/117` 及精确保值的 `L00129 N=197` / `L00131 N=318`）。
+  - **A2 级 5 关**（`L00119/125/133/134/135`）：外科微修（`L00133` 仅并翼尖 2 碎点以保 `C=6/tier=1/island=1.3%`）+ 全错排 `F=0` + `beads-bot --patch`。
+  - **A1 级 11 关**：`L00098-A / L00101-A / L00103-D（26×26·C=5·N=300·主色46.7%·isl8=0.0%·ΔE=28.8·time=224s） / L00107-B / L00108-B / L00111-B / L00118-A / L00120-B（改名望远镜消除与 L00116 热气球重名） / L00122-B / L00124-B / L00136-B`，16/16 改格关均过色数硬定档、`N` 区间、`maxShare≤50%`、`isl8≤cap`、`F=0`、`cleared=true`（`L00118/136` 去 1px 噪点过门禁⑦）。
+- **测试锚点与产物同步**：`tools/scripts/level-face-review.test.mjs` 的 `demo` 样本由 `L00102` 切换为 `L00138`；`levels:sync` 更新 `games/beads/src/config/levels-data.ts`；`framework:sync` 同步 `games/beads/cocos/assets/scripts/game/config/levels-data.ts`（`beads` 写入 1、未变 442）。
+- **验证**：`check:secrets`、`levels:check`、`framework:sync:check`、`typecheck` (4/4)、`check:es5spread`、`check:links`、`kb:check`、`check:tasks`、`harness:build && harness:smoke`、`level-face-review.test.mjs` (12/12)、5 组 Vitest (`105 passed` / `4 skipped`) 全绿。
+
 ## WXG-T-1446
 
 **beads·展厅四页（G01-G04）Sunburst 高保真视觉还原与竖版海报预览** · 负责：Antigravity（工具轨） · 状态：✅ **完成（CONCERNS，2026-12-26）**

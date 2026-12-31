@@ -82,7 +82,7 @@ test('buildIronMarks：检测 4 邻孤点、1 格细丝、小针眼内孔、近�
   assert.equal(im.aspectRatio, 1);
 });
 
-test('色值解析：品牌关 L00012 走 artkal-s，demo 关 L00102 走 palette.json', () => {
+test('色值解析：品牌关 L00012 走 artkal-s，demo 关 L00138 走 palette.json', () => {
   const model = loadFaceReviewModel();
   const artkal = JSON.parse(readFileSync(join(repoRoot, 'games', 'beads', 'design', 'art', 'specs', 'artkal-s.json'), 'utf8'));
   const l12 = model.levels.find((l) => l.uid === 'L00012');
@@ -93,9 +93,9 @@ test('色值解析：品牌关 L00012 走 artkal-s，demo 关 L00102 走 palette
     src.paletteCodes.map((c) => artkal.palette[artkal.codes.indexOf(c)])
   );
   const demo = JSON.parse(readFileSync(join(levelsDir, 'palette.json'), 'utf8')).palette;
-  const l102 = model.levels.find((l) => l.uid === 'L00102');
-  assert.equal(l102.palette, null);
-  assert.deepEqual(l102.hexes, demo);
+  const l138 = model.levels.find((l) => l.uid === 'L00138');
+  assert.equal(l138.palette, null);
+  assert.deepEqual(l138.hexes, demo);
 });
 
 test('misplaced：全库 ≥1 处错位；`.`/`x` 不计色不计珠', () => {
