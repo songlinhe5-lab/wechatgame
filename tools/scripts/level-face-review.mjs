@@ -103,6 +103,127 @@ export function buildReviewMarks(uid, pattern, misplaced, colorCount, beadCount,
   };
 }
 
+function hexToRgb(h) {
+  const s = String(h || FALLBACK_HEX).replace('#', '');
+  if (s.length !== 6) return [51, 51, 61];
+  return [parseInt(s.slice(0, 2), 16), parseInt(s.slice(2, 4), 16), parseInt(s.slice(4, 6), 16)];
+}
+function rgbDist(a, b) {
+  return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+}
+function rgbLum(a) {
+  return (0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2]) / 255;
+}
+
+// 装裱烫豆态纯数据风险体检（不阻断确认，供分批精品化精修定位优先级）
+export function buildIronMarks(pattern, hexes) {
+  const rows = pattern.length;
+  const cols = rows > 0 ? pattern[0].length : 0;
+  const isBead = (r, c) => r >= 0 && r < rows && c >= 0 && c < cols && !!charToIndex(pattern[r][c]);
+  const rgbAt = (ch) => {
+    const idx = charToIndex(ch);
+    return idx && hexes && hexes[idx - 1] ? hexToRgb(hexes[idx - 1]) : hexToRgb(FALLBACK_HEX);
+  };
+  let solo4 = 0, thin1px = 0, edgeCells = 0, lightEdges = 0, diffPairs = 0, closePairs = 0;
+  let minR = rows, maxR = -1, minC = cols, maxC = -1;
+  const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const ch = pattern[r][c];
+      if (!charToIndex(ch)) continue;
+      if (r < minR) minR = r;
+      if (r > maxR) maxR = r;
+      if (c < minC) minC = c;
+      if (c > maxC) maxC = c;
+      const rgb = rgbAt(ch);
+      let same = 0, occ = 0;
+      for (const [dr, dc] of dirs) {
+        const nr = r + dr, nc = c + dc;
+        if (!isBead(nr, nc)) continue;
+        occ++;
+        const nch = pattern[nr][nc];
+        if (nch === ch) same++;
+        else {
+          diffPairs++;
+          if (rgbDist(rgb, rgbAt(nch)) < 38) closePairs++;
+        }
+      }
+      if (same === 0) solo4++;
+      if (occ < 4) {
+        edgeCells++;
+        if (rgbLum(rgb) > 0.80) lightEdges++;
+      }
+      const up = isBead(r - 1, c), dn = isBead(r + 1, c), lt = isBead(r, c - 1), rt = isBead(r, c + 1);
+      if ((!up && !dn) || (!lt && !rt)) thin1px++;
+    }
+  }
+  // 封闭内部空洞连通块（面积 1..4 视为小针眼）
+  const vis = Array.from({ length: rows }, () => new Uint8Array(cols));
+  const q = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if ((r === 0 || r === rows - 1 || c === 0 || c === cols - 1) && pattern[r][c] === '.') {
+        vis[r][c] = 1;
+        q.push([r, c]);
+      }
+    }
+  }
+  for (let qi = 0; qi < q.length; qi++) {
+    const [r, c] = q[qi];
+    for (const [dr, dc] of dirs) {
+      const nr = r + dr, nc = c + dc;
+      if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && !vis[nr][nc] && pattern[nr][nc] === '.') {
+        vis[nr][nc] = 1;
+        q.push([nr, nc]);
+      }
+    }
+  }
+  let smallHoleCount = 0, smallHoleCells = 0;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (pattern[r][c] !== '.' || vis[r][c]) continue;
+      const hq = [[r, c]];
+      vis[r][c] = 1;
+      for (let hi = 0; hi < hq.length; hi++) {
+        const [hr, hc] = hq[hi];
+        for (const [dr, dc] of dirs) {
+          const nr = hr + dr, nc = hc + dc;
+          if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && !vis[nr][nc] && pattern[nr][nc] === '.') {
+            vis[nr][nc] = 1;
+            hq.push([nr, nc]);
+          }
+        }
+      }
+      if (hq.length >= 1 && hq.length <= 4) {
+        smallHoleCount++;
+        smallHoleCells += hq.length;
+      }
+    }
+  }
+  const closeAdjPct = diffPairs > 0 ? Math.round((closePairs / diffPairs) * 100) : 0;
+  const lightEdgePct = edgeCells > 0 ? Math.round((lightEdges / edgeCells) * 100) : 0;
+  const spanR = maxR >= minR ? maxR - minR + 1 : 0;
+  const spanC = maxC >= minC ? maxC - minC + 1 : 0;
+  const aspectRatio = spanR > 0 && spanC > 0
+    ? Math.round((Math.max(spanR, spanC) / Math.min(spanR, spanC)) * 100) / 100
+    : 1;
+  const riskScore = solo4 * 4
+    + (thin1px >= 6 ? thin1px * 2 : thin1px)
+    + smallHoleCount * 5
+    + (closeAdjPct >= 12 ? closeAdjPct * 2 : 0)
+    + (lightEdgePct >= 35 ? lightEdgePct : 0)
+    + (aspectRatio > 1.35 ? 10 : 0);
+  return {
+    solo4,
+    thin1px,
+    smallHoles: { count: smallHoleCount, cells: smallHoleCells },
+    closeAdjPct,
+    lightEdgePct,
+    aspectRatio,
+    riskScore,
+  };
+}
+
 function applySwaps(pattern, swaps) {
   const g = pattern.map((row) => row.split(''));
   for (const [r1, c1, r2, c2] of swaps || []) {
@@ -182,6 +303,7 @@ export function loadFaceReviewModel(opts = {}) {
       }
     }
     const v = judge(analyze(pattern));
+    const hexes = resolveHexes(j, root, game, demoPalette, brandCache);
     byOrder[e.uid] = {
       uid: e.uid,
       name: j.name,
@@ -196,9 +318,10 @@ export function loadFaceReviewModel(opts = {}) {
       pattern,
       misplaced,
       palette: j.palette || null,
-      hexes: resolveHexes(j, root, game, demoPalette, brandCache),
+      hexes,
       legibility: { ok: v.ok, hits: v.fails.map((f) => f.k) },
       marks: buildReviewMarks(e.uid, pattern, misplaced, colors.size, beads, misplacedCount, chapterPosOf.get(e.uid) || 0),
+      ironMarks: buildIronMarks(pattern, hexes),
     };
   }
   // 排序 = 章顺序（章内按 manifest.order）+ 无章归属按 order 追加
@@ -266,12 +389,18 @@ summary{cursor:pointer;color:#1a73e8}
 .acts button.on{background:#202124;color:#fff;border-color:#202124}
 textarea{display:block;width:100%;max-width:640px;min-height:56px;margin-top:8px;font:inherit;padding:6px;border:1px solid #bdc1c6;border-radius:6px;box-sizing:border-box}
 .err{color:#d93025;margin-left:8px}
-.grid2{display:flex;gap:16px;flex-wrap:wrap}
+.grid2{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.iron-wrap{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.iron-box{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5f6368}
+canvas.iron-cv{image-rendering:auto;width:auto;max-width:none;border:none;border-radius:4px;background:transparent}
+.badge.iron{background:#ede7f6;color:#4527a0}
+.hide{display:none!important}
 `;
 
 const PAGE_JS = `
 const UIDS = MODEL.levels.map(l=>l.uid);
 const KEY='beads-level-face-review:v1';
+const MAT_BG={warm:'#F5EFE6',sakura:'#F7E3EA',sky:'#DFEFFA',forest:'#DCEFD9'};
 let ledger=JSON.parse(JSON.stringify(MODEL.ledger));
 try{
   const d=JSON.parse(localStorage.getItem(KEY)||'null');
@@ -279,15 +408,25 @@ try{
     for(const u of UIDS){const e=d.ledger.levels[u];if(e&&['pending','confirmed','issue','refined'].includes(e.status))ledger.levels[u]={status:e.status,note:typeof e.note==='string'?e.note:'',updatedAt:typeof e.updatedAt==='string'?e.updatedAt:''};}
   }
 }catch(e){}
-let filterStatus='all',filterChapter='all',filterIssue='all',query='';
+let filterStatus='all',filterChapter='all',filterIssue='all',viewMode='both',matSkin='warm',query='';
+function hasIronRisk(im){
+  if(!im)return false;
+  return im.thin1px>=6||im.closeAdjPct>=12||(im.smallHoles&&im.smallHoles.count>0)||im.lightEdgePct>=35;
+}
 function issueHit(lv){
   const m=lv.marks||{};
+  const im=lv.ironMarks||{};
   if(filterIssue==='solo')return !!(m.solo&&m.solo.length);
   if(filterIssue==='soloPattern')return !!(m.soloPattern&&m.soloPattern.length);
   if(filterIssue==='tierViol')return !!m.tierViol;
   if(filterIssue==='heartDev')return !!m.heartDev;
   if(filterIssue==='notFull')return !!m.notFull;
   if(filterIssue==='lowRatio')return !!m.lowRatio;
+  if(filterIssue==='ironAny')return hasIronRisk(im);
+  if(filterIssue==='thin1px')return im.thin1px>=6;
+  if(filterIssue==='closeAdj')return im.closeAdjPct>=12;
+  if(filterIssue==='smallHoles')return !!(im.smallHoles&&im.smallHoles.count>0);
+  if(filterIssue==='lightEdge')return im.lightEdgePct>=35;
   return true;
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify({baseGeneratedAt:MODEL.generatedAt,ledger}))}catch(e){}}
@@ -323,11 +462,80 @@ function drawMisplaced(cv,lv){
   }
   drawSoloMarks(g,lv.marks&&lv.marks.solo,s);
 }
+function drawIronedFramed(cv,lv,boxSize,matKey){
+  cv.width=boxSize;cv.height=boxSize;
+  const g=cv.getContext('2d');
+  const frameB=Math.round(boxSize*0.095);
+  const pad=Math.round(boxSize*0.055);
+  // 橡木外框 + 金内棱
+  g.fillStyle='#8C6239';g.fillRect(0,0,boxSize,boxSize);
+  g.strokeStyle='#5D3D20';g.lineWidth=Math.max(1,boxSize*0.012);g.strokeRect(0.5,0.5,boxSize-1,boxSize-1);
+  g.strokeStyle='#D9B56D';g.lineWidth=Math.max(1,boxSize*0.010);
+  g.strokeRect(frameB-1,frameB-1,boxSize-frameB*2+2,boxSize-frameB*2+2);
+  // 画芯底色
+  const ix=frameB,iy=frameB,iw=boxSize-frameB*2,ih=boxSize-frameB*2;
+  g.fillStyle=MAT_BG[matKey]||MAT_BG.warm;g.fillRect(ix,iy,iw,ih);
+  // 有墨包围盒居中适配
+  let minR=lv.rows,maxR=-1,minC=lv.cols,maxC=-1;
+  for(let r=0;r<lv.rows;r++)for(let c=0;c<lv.cols;c++){
+    if(idxOf(lv.pattern[r][c])){if(r<minR)minR=r;if(r>maxR)maxR=r;if(c<minC)minC=c;if(c>maxC)maxC=c;}
+  }
+  if(maxR>=minR){
+    const spanR=maxR-minR+1,spanC=maxC-minC+1;
+    const availW=iw-pad*2,availH=ih-pad*2;
+    const p=Math.min(availW/spanC,availH/spanR);
+    const ox=ix+(iw-spanC*p)/2-minC*p;
+    const oy=iy+(ih-spanR*p)/2-minR*p;
+    const isB=(r,c)=>r>=0&&r<lv.rows&&c>=0&&c<lv.cols&&!!idxOf(lv.pattern[r][c]);
+    const ow=Math.max(1,p*0.125);
+    // 外置暖可可黑剪影描边（不啃外圈豆面）
+    g.fillStyle='#3D2E1E';
+    for(let r=minR;r<=maxR;r++)for(let c=minC;c<=maxC;c++){
+      if(!isB(r,c))continue;
+      const x=ox+c*p,y=oy+r*p;
+      if(!isB(r-1,c))g.fillRect(x-ow,y-ow,p+ow*2,ow+0.6);
+      if(!isB(r+1,c))g.fillRect(x-ow,y+p-0.6,p+ow*2,ow+0.6);
+      if(!isB(r,c-1))g.fillRect(x-ow,y-ow,ow+0.6,p+ow*2);
+      if(!isB(r,c+1))g.fillRect(x+p-0.6,y-ow,ow+0.6,p+ow*2);
+    }
+    // 实色熔平 + 铁氟龙布纹 + 3D 边缘倒角
+    for(let r=minR;r<=maxR;r++)for(let c=minC;c<=maxC;c++){
+      const ch=lv.pattern[r][c];
+      if(!idxOf(ch))continue;
+      const x=ox+c*p,y=oy+r*p,sz=p+0.35;
+      g.fillStyle=hexFor(lv,ch);g.fillRect(x,y,sz,sz);
+      if(p>=4.5){
+        g.strokeStyle='rgba(61,46,30,0.13)';g.lineWidth=Math.max(0.5,p*0.045);
+        g.beginPath();
+        g.moveTo(x,y+sz*0.2);g.lineTo(x+sz,y+sz*0.2);
+        g.moveTo(x+sz*0.5,y);g.lineTo(x+sz*0.5,y+sz);
+        g.stroke();
+        g.strokeStyle='rgba(255,252,245,0.12)';
+        g.beginPath();
+        g.moveTo(x,y+sz*0.55);g.lineTo(x+sz,y+sz*0.55);
+        g.stroke();
+      }
+      const rim=Math.max(0.8,sz*0.13);
+      if(!isB(r-1,c)){g.fillStyle='rgba(255,252,245,0.32)';g.fillRect(x,y,sz,rim);}
+      if(!isB(r,c-1)){g.fillStyle='rgba(255,252,245,0.24)';g.fillRect(x,y,rim*0.85,sz);}
+      if(!isB(r+1,c)){g.fillStyle='rgba(61,46,30,0.28)';g.fillRect(x,y+sz-rim,sz,rim);}
+      if(!isB(r,c+1)){g.fillStyle='rgba(61,46,30,0.20)';g.fillRect(x+sz-rim*0.85,y,rim*0.85,sz);}
+    }
+  }
+  // 博物馆玻璃斜反光
+  g.save();g.beginPath();g.rect(ix,iy,iw,ih);g.clip();
+  g.fillStyle='rgba(255,252,245,0.15)';
+  g.beginPath();g.moveTo(ix+iw*0.12,iy);g.lineTo(ix+iw*0.36,iy);g.lineTo(ix,iy+ih*0.36);g.lineTo(ix,iy+ih*0.12);g.closePath();g.fill();
+  g.fillStyle='rgba(255,252,245,0.22)';
+  g.beginPath();g.moveTo(ix+iw*0.42,iy);g.lineTo(ix+iw*0.49,iy);g.lineTo(ix,iy+ih*0.49);g.lineTo(ix,iy+ih*0.42);g.closePath();g.fill();
+  g.restore();
+}
 function card(lv){
   const st=ledger.levels[lv.uid].status;
   const lg=lv.legibility.ok?'<span class="badge">豆面指标通过</span>':'<span class="badge warn">提示：'+lv.legibility.hits.join(',')+'</span>';
   const refined=st==='refined'?'<span class="badge refined">已精修·待复核</span>':'';
   const mk=lv.marks||{};
+  const im=lv.ironMarks||{solo4:0,thin1px:0,smallHoles:{count:0,cells:0},closeAdjPct:0,lightEdgePct:0,aspectRatio:1,riskScore:0};
   let prob='';
   if(mk.soloPattern&&mk.soloPattern.length)prob+='<span class="badge b1">①正位独豆×'+mk.soloPattern.length+'</span>';
   if(mk.solo&&mk.solo.length)prob+='<span class="badge b1">①错豆独豆×'+mk.solo.length+'</span>';
@@ -335,16 +543,28 @@ function card(lv){
   if(mk.heartDev)prob+='<span class="badge b2">②心流偏离</span>';
   if(mk.notFull)prob+='<span class="badge b3">③非全错豆 F='+mk.fixedCount+'</span>';
   if(mk.lowRatio)prob+='<span class="badge b3">③错豆&lt;95%</span>';
-  const hasProb=mk.soloPattern&&mk.soloPattern.length||mk.solo&&mk.solo.length||mk.tierViol||mk.heartDev||mk.notFull||mk.lowRatio;
+  if(im.thin1px>=6)prob+='<span class="badge iron">④细丝×'+im.thin1px+'</span>';
+  if(im.closeAdjPct>=12)prob+='<span class="badge iron">④近色 '+im.closeAdjPct+'%</span>';
+  if(im.smallHoles&&im.smallHoles.count>0)prob+='<span class="badge iron">④针眼×'+im.smallHoles.count+'</span>';
+  if(im.lightEdgePct>=35)prob+='<span class="badge iron">④浅缘 '+im.lightEdgePct+'%</span>';
+  const hasProb=(mk.soloPattern&&mk.soloPattern.length)||(mk.solo&&mk.solo.length)||mk.tierViol||mk.heartDev||mk.notFull||mk.lowRatio||hasIronRisk(im);
   const soloNote=(mk.soloPattern&&mk.soloPattern.length?'<div class="cellnote">①正位独豆位置(行,列,色)：'+mk.soloPattern.map(m=>'('+m.join(',')+')').join(' ')+'</div>':'')
     +((mk.solo&&mk.solo.length)?'<div class="cellnote">①错豆独豆位置(行,列,色)：'+mk.solo.map(m=>'('+m.join(',')+')').join(' ')+'</div>':'');
-  const extraNote='<div class="cellnote">档位：'+(mk.legacy?'legacy':'t'+(mk.tier+1))+' · 错豆 '+lv.misplacedCount+'/'+lv.beadCount+' ('+(mk.ratio*100).toFixed(1)+'%) · F='+mk.fixedCount+'</div>';
+  const extraNote='<div class="cellnote">档位：'+(mk.legacy?'legacy':'t'+(mk.tier+1))+' · 错豆 '+lv.misplacedCount+'/'+lv.beadCount+' ('+(mk.ratio*100).toFixed(1)+'%) · F='+mk.fixedCount
+    +' ｜ 烫豆：4邻孤点 '+im.solo4+' · 细丝 '+im.thin1px+' · 针眼 '+(im.smallHoles?im.smallHoles.count:0)+' · 近色 '+im.closeAdjPct+'% · 浅缘 '+im.lightEdgePct+'% · AR '+im.aspectRatio+' · 风险分 '+im.riskScore+'</div>';
   const note=(st==='issue'||st==='refined')?'<textarea data-note="'+lv.uid+'" placeholder="写清哪格/什么问题/期望效果">'+esc(ledger.levels[lv.uid].note)+'</textarea>':'';
+  const patCls=viewMode==='iron'?' class="hide"':'';
+  const ironCls=viewMode==='pattern'?' class="iron-wrap hide"':' class="iron-wrap"';
   return '<section class="card s-'+st+(hasProb?' problem':'')+'" data-uid="'+lv.uid+'">'
     +'<div class="ttl"><b>'+lv.uid+'</b><span>'+esc(lv.name)+'</span>'
     +'<span class="meta">'+esc(lv.chapterTitle||'无章')+' · '+lv.cols+'×'+lv.rows+' · '+lv.colorCount+' 色 · '+lv.beadCount+' 珠</span>'+lg+refined+prob+'</div>'
     +extraNote+soloNote
-    +'<div class="grid2"><div style="flex:1;min-width:240px"><canvas data-canvas="pattern" data-uid="'+lv.uid+'"></canvas></div></div>'
+    +'<div class="grid2">'
+    +'<div'+patCls+' style="flex:1;min-width:240px"><canvas data-canvas="pattern" data-uid="'+lv.uid+'"></canvas></div>'
+    +'<div'+ironCls+'>'
+    +'<div class="iron-box"><canvas class="iron-cv" data-canvas="iron-detail" data-uid="'+lv.uid+'"></canvas><span>装裱烫豆（详情 200px）</span></div>'
+    +'<div class="iron-box"><canvas class="iron-cv" data-canvas="iron-wall" data-uid="'+lv.uid+'"></canvas><span>3×3 墙（108px）</span></div>'
+    +'</div></div>'
     +'<details><summary>开局错位盘（'+lv.misplacedCount+' 处错位）</summary><canvas data-canvas="misplaced" data-uid="'+lv.uid+'"></canvas></details>'
     +'<div class="acts"><label>状态：</label>'
     +(st==='refined'
@@ -380,6 +600,10 @@ function render(){
     const p=document.querySelector('canvas[data-canvas=pattern][data-uid="'+lv.uid+'"]');
     if(!p)continue;
     drawPattern(p,lv);
+    const id=document.querySelector('canvas[data-canvas=iron-detail][data-uid="'+lv.uid+'"]');
+    if(id)drawIronedFramed(id,lv,200,matSkin);
+    const iw=document.querySelector('canvas[data-canvas=iron-wall][data-uid="'+lv.uid+'"]');
+    if(iw)drawIronedFramed(iw,lv,108,matSkin);
     const m=document.querySelector('canvas[data-canvas=misplaced][data-uid="'+lv.uid+'"]');
     if(m)drawMisplaced(m,lv);
   }
@@ -387,6 +611,8 @@ function render(){
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-status]');if(!b)return;filterStatus=b.dataset.status;for(const x of document.querySelectorAll('#tabs button'))x.classList.toggle('on',x===b);render()});
 document.getElementById('chapterSel').addEventListener('change',e=>{filterChapter=e.target.value;render()});
 document.getElementById('issueSel').addEventListener('change',e=>{filterIssue=e.target.value;render()});
+document.getElementById('viewSel').addEventListener('change',e=>{viewMode=e.target.value;render()});
+document.getElementById('matSel').addEventListener('change',e=>{matSkin=e.target.value;render()});
 document.getElementById('search').addEventListener('input',e=>{query=e.target.value.trim().toLowerCase();render()});
 document.getElementById('cards').addEventListener('click',e=>{
   const b=e.target.closest('button[data-act]');if(!b)return;
@@ -444,6 +670,22 @@ export function renderReviewHtml(model) {
 <option value="heartDev">② 心流档位偏离</option>
 <option value="notFull">③ 非全错豆</option>
 <option value="lowRatio">③ 错豆比例&lt;95%</option>
+<option value="ironAny">④ 烫豆风险（任一）</option>
+<option value="thin1px">④ 1格细丝(≥6)</option>
+<option value="closeAdj">④ 烫平近色糊团(≥12%)</option>
+<option value="smallHoles">④ 小针眼内孔</option>
+<option value="lightEdge">④ 浅色撞垫(≥35%)</option>
+</select>
+<select id="viewSel" aria-label="视图模式">
+<option value="both">对比（豆面+装裱烫豆）</option>
+<option value="pattern">仅豆面</option>
+<option value="iron">仅装裱烫豆</option>
+</select>
+<select id="matSel" aria-label="桌垫画芯底色">
+<option value="warm">暖纸 #F5EFE6</option>
+<option value="sakura">樱窗 #F7E3EA</option>
+<option value="sky">晴空 #DFEFFA</option>
+<option value="forest">林间 #DCEFD9</option>
 </select>
 <input type="search" id="search" placeholder="搜索 uid / 关卡名" aria-label="搜索">
 <button id="exportBtn">导出反馈 JSON</button>

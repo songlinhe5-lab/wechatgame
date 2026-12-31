@@ -107,11 +107,12 @@ export function drawThumbOutline(
     pitch: number,
     lockedFace: number,
     color: string,
+    outset = false,
 ): void {
-    const key = `${left}|${top}|${pitch}|${lockedFace}`;
+    const key = `${left}|${top}|${pitch}|${lockedFace}|${outset ? 1 : 0}`;
     let hit = _cache.get(level);
     if (!hit || hit.key !== key) {
-        hit = { key, shapes: buildShapes(level.pattern.length, level.cols, thumbOcc(level), thumbLocked(level), left, top, pitch, lockedFace, thumbOutlineWidth(pitch), false) };
+        hit = { key, shapes: buildShapes(level.pattern.length, level.cols, thumbOcc(level), thumbLocked(level), left, top, pitch, lockedFace, thumbOutlineWidth(pitch), outset) };
         _cache.set(level, hit);
     }
     for (const s of hit.shapes) builder.polygon(s.pts, { fill: color });

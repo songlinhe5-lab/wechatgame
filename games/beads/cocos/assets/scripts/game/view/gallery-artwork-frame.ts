@@ -9,12 +9,13 @@
  */
 import { nineSliceFx, type RenderModelBuilder } from '../../framework/index';
 import { DEFAULT_SKIN_ID, skinById } from '../config/skins/registry';
-import { DEFAULT_MAT_VARIANT, tableMatTileTextureId, type TableMatVariant } from '../config/skins/mat-variants';
+import { DEFAULT_MAT_VARIANT, matVariantSpec, tableMatTileTextureId, type TableMatVariant } from '../config/skins/mat-variants';
+import { baseBeadStyleId } from '../config/tuning/bead-style';
 import { DIALOG_CONTENT_TEXTURES } from '../config/tuning/dialog';
 import { WOOD_CONTROL_INK } from '../config/wood-palette';
 import { menuBitmapReady } from './bitmap-ready';
 import { frameFont, frameLen, type ModalFrameGeometry } from './modal-frame';
-import { VFX_WARM_WHITE, withAlpha } from './palette';
+import { VFX_WARM_WHITE, withAlpha, type BeadsPalette } from './palette';
 import { uiTintFxForSkin } from './ui-tint-fx';
 import { UI_FONT } from './ui-theme';
 
@@ -28,10 +29,163 @@ export const GALLERY_HOLLOW_FRAME_BORDER_PX = 27;
 const _bandPts = new Float32Array(12);
 const _star8 = new Float32Array(16);
 const _matOpts: { alpha: number; fx?: ReturnType<typeof uiTintFxForSkin>['matTile'] } = { alpha: 1 };
+const _matCornerOpts: { alpha: number } = { alpha: 0.46 };
 const _frameOpts: { fx: ReturnType<typeof nineSliceFx>; alpha: number; back?: boolean } = {
   fx: GALLERY_HOLLOW_FRAME_SLICE,
   alpha: 1,
 };
+
+/** 烫豆表面工艺配置（8 款正式珠面各有区分度，不含 `-holeless` 后缀）。 */
+export interface IronedFinishProfile {
+  readonly weaveInkA: number;
+  readonly weaveHiA: number;
+  readonly bevelHiA: number;
+  readonly bevelDarkA: number;
+  readonly sheenMode: 'none' | 'matte' | 'gloss' | 'pearl' | 'satin' | 'porcelain' | 'crackle' | 'honey';
+}
+
+const IRONED_FINISH_PROFILES: Readonly<Record<string, IronedFinishProfile>> = Object.freeze({
+  'facet-4': Object.freeze({ weaveInkA: 0.14, weaveHiA: 0.14, bevelHiA: 0.32, bevelDarkA: 0.28, sheenMode: 'none' }),
+  matte: Object.freeze({ weaveInkA: 0.10, weaveHiA: 0.08, bevelHiA: 0.22, bevelDarkA: 0.22, sheenMode: 'matte' }),
+  jelly: Object.freeze({ weaveInkA: 0.06, weaveHiA: 0.12, bevelHiA: 0.38, bevelDarkA: 0.24, sheenMode: 'gloss' }),
+  pearl: Object.freeze({ weaveInkA: 0.08, weaveHiA: 0.16, bevelHiA: 0.40, bevelDarkA: 0.22, sheenMode: 'pearl' }),
+  'wood-lacquer': Object.freeze({ weaveInkA: 0.16, weaveHiA: 0.10, bevelHiA: 0.30, bevelDarkA: 0.28, sheenMode: 'satin' }),
+  'ceramic-glaze': Object.freeze({ weaveInkA: 0.06, weaveHiA: 0.10, bevelHiA: 0.44, bevelDarkA: 0.30, sheenMode: 'porcelain' }),
+  'celadon-crackle': Object.freeze({ weaveInkA: 0.10, weaveHiA: 0.12, bevelHiA: 0.32, bevelDarkA: 0.24, sheenMode: 'crackle' }),
+  'amber-beeswax': Object.freeze({ weaveInkA: 0.08, weaveHiA: 0.14, bevelHiA: 0.36, bevelDarkA: 0.24, sheenMode: 'honey' }),
+});
+
+/** 根据材质 id（兼容 `-holeless`）解析烫后表面工艺。 */
+export function ironedFinishForStyle(styleId: string | undefined): IronedFinishProfile {
+  const key = styleId ? baseBeadStyleId(styleId) : 'facet-4';
+  return IRONED_FINISH_PROFILES[key] ?? IRONED_FINISH_PROFILES['facet-4']!;
+}
+
+/**
+ * 四端同源烫豆单格绘制原语（只用 `rect` / `line`，零 `circle`、零裸 hex、零分配）：
+ * 实色熔平 → 跨格三线铁氟龙布纹 → 材质差异化工艺高光/冰裂/缎面 → 剪影边缘 3D 塑胶倒角。
+ */
+export function drawIronedBeadCell(
+  builder: RenderModelBuilder,
+  x0: number,
+  y0: number,
+  size: number,
+  baseHex: string,
+  fuseP: number,
+  row: number,
+  col: number,
+  topVoid: boolean,
+  botVoid: boolean,
+  leftVoid: boolean,
+  rightVoid: boolean,
+  palette: BeadsPalette,
+  styleId: string | undefined,
+): void {
+  const profile = ironedFinishForStyle(styleId);
+  const meltFlatA = fuseP >= 1 ? 1 : 0.96 * fuseP;
+  if (meltFlatA > 0.005) {
+    builder.rect(x0, y0, size, size, {
+      fill: fuseP >= 1 ? baseHex : withAlpha(baseHex, meltFlatA),
+      radius: 0,
+    });
+  }
+  if (fuseP > 0.20 && size >= 5) {
+    const weaveK = fuseP >= 1 ? 1 : (fuseP - 0.20) / 0.80;
+    const weaveInk = withAlpha(palette.shadowInk, profile.weaveInkA * weaveK);
+    const weaveHi = withAlpha(VFX_WARM_WHITE, profile.weaveHiA * weaveK);
+    const s1 = size * 0.18;
+    const s2 = size * 0.50;
+    const s3 = size * 0.82;
+    const lw = Math.max(0.65, Math.min(1.15, size * 0.04));
+    builder.line(x0, y0 + s1, x0 + size, y0 + s1, weaveInk, lw);
+    builder.line(x0, y0 + s2, x0 + size, y0 + s2, weaveHi, lw);
+    builder.line(x0, y0 + s3, x0 + size, y0 + s3, weaveInk, lw);
+    builder.line(x0 + s1, y0, x0 + s1, y0 + size, weaveHi, lw);
+    builder.line(x0 + s2, y0, x0 + s2, y0 + size, weaveInk, lw);
+    builder.line(x0 + s3, y0, x0 + s3, y0 + size, weaveHi, lw);
+  }
+  if (fuseP > 0.30 && size >= 5 && profile.sheenMode !== 'none') {
+    const sk = fuseP >= 1 ? 1 : (fuseP - 0.30) / 0.70;
+    const lw = Math.max(0.7, Math.min(1.3, size * 0.055));
+    if (profile.sheenMode === 'matte') {
+      builder.rect(x0 + size * 0.10, y0 + size * 0.10, size * 0.80, size * 0.80, {
+        fill: withAlpha(palette.shadowInk, 0.06 * sk),
+        radius: 0,
+      });
+    } else if (profile.sheenMode === 'gloss') {
+      const gl = Math.max(1.2, size * 0.22);
+      builder.rect(x0 + size * 0.12, y0 + size * 0.66, gl, gl * 0.72, {
+        fill: withAlpha(VFX_WARM_WHITE, 0.34 * sk),
+        radius: 0,
+      });
+      builder.line(x0 + size * 0.14, y0 + size * 0.84, x0 + size * 0.56, y0 + size * 0.84, withAlpha(VFX_WARM_WHITE, 0.28 * sk), lw);
+    } else if (profile.sheenMode === 'pearl') {
+      builder.rect(x0 + size * 0.14, y0 + size * 0.58, size * 0.42, size * 0.22, {
+        fill: withAlpha(VFX_WARM_WHITE, 0.20 * sk),
+        radius: 0,
+      });
+      builder.rect(x0 + size * 0.20, y0 + size * 0.64, size * 0.22, size * 0.10, {
+        fill: withAlpha(VFX_WARM_WHITE, 0.34 * sk),
+        radius: 0,
+      });
+    } else if (profile.sheenMode === 'satin') {
+      builder.rect(x0, y0 + size * 0.42, size, Math.max(1.2, size * 0.18), {
+        fill: withAlpha(palette.woodSheen, 0.24 * sk),
+        radius: 0,
+      });
+    } else if (profile.sheenMode === 'porcelain') {
+      builder.line(x0 + size * 0.10, y0 + size * 0.80, x0 + size * 0.88, y0 + size * 0.80, withAlpha(VFX_WARM_WHITE, 0.42 * sk), lw * 1.15);
+      builder.rect(x0 + size * 0.16, y0 + size * 0.68, size * 0.30, Math.max(1, size * 0.08), {
+        fill: withAlpha(VFX_WARM_WHITE, 0.24 * sk),
+        radius: 0,
+      });
+    } else if (profile.sheenMode === 'crackle') {
+      const crackInk = withAlpha(VFX_WARM_WHITE, 0.28 * sk);
+      if (((row + col) & 1) === 0) {
+        builder.line(x0 + size * 0.12, y0 + size * 0.18, x0 + size * 0.82, y0 + size * 0.84, crackInk, lw);
+      } else {
+        builder.line(x0 + size * 0.16, y0 + size * 0.82, x0 + size * 0.84, y0 + size * 0.20, crackInk, lw);
+      }
+    } else if (profile.sheenMode === 'honey') {
+      builder.rect(x0 + size * 0.36, y0 + size * 0.10, size * 0.54, size * 0.34, {
+        fill: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.22 * sk),
+        radius: 0,
+      });
+      builder.rect(x0 + size * 0.10, y0 + size * 0.68, size * 0.24, size * 0.18, {
+        fill: withAlpha(VFX_WARM_WHITE, 0.30 * sk),
+        radius: 0,
+      });
+    }
+  }
+  if (fuseP > 0.35 && (topVoid || botVoid || leftVoid || rightVoid)) {
+    const rimK = fuseP >= 1 ? 1 : (fuseP - 0.35) / 0.65;
+    const rimT = Math.max(1.5, size * 0.13);
+    if (topVoid) {
+      builder.rect(x0, y0 + size - rimT, size, rimT, {
+        fill: withAlpha(VFX_WARM_WHITE, profile.bevelHiA * rimK),
+        radius: 0,
+      });
+    }
+    if (leftVoid) {
+      builder.rect(x0, y0, rimT * 0.85, size, {
+        fill: withAlpha(VFX_WARM_WHITE, profile.bevelHiA * 0.75 * rimK),
+        radius: 0,
+      });
+    }
+    if (botVoid) {
+      builder.rect(x0, y0, size, rimT * 1.05, {
+        fill: withAlpha(palette.shadowInk, profile.bevelDarkA * rimK),
+        radius: 0,
+      });
+    }
+    if (rightVoid) {
+      builder.rect(x0 + size - rimT * 0.85, y0, rimT * 0.85, size, {
+        fill: withAlpha(palette.shadowInk, profile.bevelDarkA * 0.72 * rimK),
+        radius: 0,
+      });
+    }
+  }
+}
 
 /** 数学裁切一条 45° 斜带（`u = x - y ∈ [uc - w/2, uc + w/2]`）到矩形 `(x0, y0, rw, rh)`，返回顶点数。 */
 function clipDiagBand(x0: number, y0: number, rw: number, rh: number, uc: number, bw: number): number {
@@ -100,6 +254,7 @@ export function drawGalleryMatBackdrop(
   my: number,
   mw: number,
   mh: number,
+  showCorners = true,
 ): void {
   const skin = skinById(skinId ?? DEFAULT_SKIN_ID) ?? skinById(DEFAULT_SKIN_ID)!;
   const isPaid = skin.id !== DEFAULT_SKIN_ID;
@@ -108,12 +263,29 @@ export function drawGalleryMatBackdrop(
     _matOpts.alpha = isPaid ? 1 : 0.96;
     _matOpts.fx = isPaid ? uiTintFxForSkin(skin.id).matTile : undefined;
     builder.blit(tileId, mx, my, mw, mh, _matOpts);
-    return;
+  } else {
+    builder.rect(mx, my, mw, mh, {
+      fill: isPaid ? skin.tokens.background : WOOD_CONTROL_INK.linenBg,
+      radius: 4,
+    });
   }
-  builder.rect(mx, my, mw, mh, {
-    fill: isPaid ? skin.tokens.background : WOOD_CONTROL_INK.linenBg,
-    radius: 4,
-  });
+  if (!isPaid || !showCorners || mw <= 16 || mh <= 16) return;
+  const spec = matVariantSpec(skin.id, matVariant ?? DEFAULT_MAT_VARIANT);
+  if (spec === null) return;
+  const tlId = spec.corners[0]?.textureId;
+  if (tlId !== undefined && menuBitmapReady(tlId)) {
+    const cw = Math.max(16, Math.round(mw * 0.42));
+    const ch = Math.min(Math.round(cw * 0.75), Math.round(mh * 0.46));
+    _matCornerOpts.alpha = 0.48;
+    builder.blit(tlId, mx, my + mh - ch, cw, ch, _matCornerOpts);
+  }
+  const brId = spec.corners[3]?.textureId;
+  if (brId !== undefined && menuBitmapReady(brId)) {
+    const cw = Math.max(14, Math.round(mw * 0.30));
+    const ch = Math.min(Math.round(cw * 1.12), Math.round(mh * 0.46));
+    _matCornerOpts.alpha = 0.44;
+    builder.blit(brId, mx + mw - cw, my, cw, ch, _matCornerOpts);
+  }
 }
 
 /**

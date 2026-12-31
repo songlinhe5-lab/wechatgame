@@ -8,6 +8,7 @@
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { AudioScheduler, EventBus, InputManager, NodePlatform, NullAssetProvider, NullAudioBackend, RenderModelBuilder, Viewport, createRng, type BlitCommand, type EventMap, type GameServices } from '@wxgame/framework';
+import { TABLE_MAT_TEXTURES } from '../src/config/skins/mat-variants.js';
 import { DIALOG_CONTENT_TEXTURES } from '../src/config/tuning/dialog.js';
 import { LEVELS, levelIdentityKeys } from '../src/config/levels.js';
 import { BeadsShell } from '../src/game/beads-shell.js';
@@ -15,7 +16,10 @@ import { mergeBeadsSave } from '../src/game/cloud-sync/crdt-merge.js';
 import { defaultBeadsMeta } from '../src/game/meta-save-schema.js';
 import { defaultBeadsSave, normalizeBeadsSave, type FirstClearRecord } from '../src/game/save-schema.js';
 import { setMenuBitmapResolver } from '../src/view/bitmap-ready.js';
-import { GALLERY_REMAKE_COST_COINS, drawGalleryMatBackdrop, drawHollowGalleryFrame, drawMuseumGlassSheen } from '../src/view/gallery-artwork-frame.js';
+import { drawThumbOutline } from '../src/view/bead-outline.js';
+import { GALLERY_REMAKE_COST_COINS, drawGalleryMatBackdrop, drawHollowGalleryFrame, drawMuseumGlassSheen, ironedFinishForStyle } from '../src/view/gallery-artwork-frame.js';
+import { drawBeadFace } from '../src/view/menu-signage.js';
+import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
 import { createBeadsHarness, simpleTestLevel, type Harness } from './helpers.js';
 
 function fillBoard(harness: Harness): void {
@@ -188,5 +192,67 @@ describe('WXG-T-1492 收集装裱快照固化、CRDT LWW 与 30 豆重制', () =
         expect(frameBlit).toBeDefined();
         expect(frameBlit!.back).toBe(true);
         expect(cmds.filter((c) => c.kind === 'polygon' && !c.back).length).toBeGreaterThanOrEqual(3);
+    });
+
+    it('drawGalleryMatBackdrop 在付费垫角饰就绪时绘制 tl/br 微缩角饰，showCorners=false 时跳过', () => {
+        setMenuBitmapResolver((id) =>
+            id === TABLE_MAT_TEXTURES.tileLinenNeutral
+            || id === TABLE_MAT_TEXTURES.decorSakuraTl
+            || id === TABLE_MAT_TEXTURES.decorSakuraBr,
+        );
+        const withCorners = new RenderModelBuilder(400, 400);
+        withCorners.begin();
+        drawGalleryMatBackdrop(withCorners, 'sakura-linen', 'a', 40, 40, 200, 200);
+        const c1 = withCorners.end().commands.filter((c): c is BlitCommand => c.kind === 'blit').map((c) => c.textureId);
+        expect(c1).toContain(TABLE_MAT_TEXTURES.tileLinenNeutral);
+        expect(c1).toContain(TABLE_MAT_TEXTURES.decorSakuraTl);
+        expect(c1).toContain(TABLE_MAT_TEXTURES.decorSakuraBr);
+
+        const noCorners = new RenderModelBuilder(400, 400);
+        noCorners.begin();
+        drawGalleryMatBackdrop(noCorners, 'sakura-linen', 'a', 40, 40, 200, 200, false);
+        const c2 = noCorners.end().commands.filter((c): c is BlitCommand => c.kind === 'blit').map((c) => c.textureId);
+        expect(c2).toEqual([TABLE_MAT_TEXTURES.tileLinenNeutral]);
+    });
+
+    it('drawBeadFace ironed 态按 8 材质区分工艺、含 3D 倒角 rect 且零 circle', () => {
+        expect(ironedFinishForStyle('pearl-holeless').sheenMode).toBe('pearl');
+        expect(ironedFinishForStyle('celadon-crackle').sheenMode).toBe('crackle');
+        const lv = simpleTestLevel();
+        const renderIroned = (styleId: string) => {
+            const b = new RenderModelBuilder(240, 240);
+            b.begin();
+            drawBeadFace(b, lv, 20, 20, 200, 200, DEFAULT_PALETTE, DEMO_BEAD_INKS, styleId, 'full', 'center', false, undefined, true);
+            return b.end().commands;
+        };
+        const facetCmds = renderIroned('facet-4');
+        const pearlCmds = renderIroned('pearl');
+        const crackleCmds = renderIroned('celadon-crackle');
+        expect(facetCmds.filter((c) => c.kind === 'circle').length).toBe(0);
+        expect(pearlCmds.filter((c) => c.kind === 'circle').length).toBe(0);
+        expect(crackleCmds.filter((c) => c.kind === 'circle').length).toBe(0);
+        expect(JSON.stringify(pearlCmds)).not.toBe(JSON.stringify(facetCmds));
+        expect(JSON.stringify(crackleCmds)).not.toBe(JSON.stringify(facetCmds));
+        // 含边缘 3D 倒角 rect（比纯底 tile + 1 张纯色熔平块更多）
+        expect(facetCmds.filter((c) => c.kind === 'rect').length).toBeGreaterThan(lv.rows * lv.cols * 2);
+    });
+
+    it('drawThumbOutline outset=true 与默认骑线缓存隔离且产出外置几何', () => {
+        const lv = {
+            ...simpleTestLevel(),
+            id: 99, name: '单格', cols: 1, rows: 1,
+            pattern: ['1'], misplaced: ['1'], swaps: [],
+        };
+        const renderOutline = (outset: boolean) => {
+            const b = new RenderModelBuilder(200, 200);
+            b.begin();
+            drawThumbOutline(b, lv, 80, 120, 20, 16, DEFAULT_PALETTE.shadowInk, outset);
+            return b.end().commands;
+        };
+        const straddle = renderOutline(false);
+        const outset = renderOutline(true);
+        expect(straddle.length).toBeGreaterThan(0);
+        expect(outset.length).toBe(straddle.length);
+        expect(JSON.stringify(outset)).not.toBe(JSON.stringify(straddle));
     });
 });

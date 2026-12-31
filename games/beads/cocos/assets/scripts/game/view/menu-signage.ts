@@ -18,14 +18,13 @@ import { DEFAULT_BEAD_STYLE_ID } from '../config/bead-styles/registry';
 import { colorIndexOfChar } from '../config/bead-charset';
 import type { BeadsLevelRaw } from '../config/data-contract';
 import { drawThumbOutline, thumbOutlineWidth } from './bead-outline';
+import { drawIronedBeadCell } from './gallery-artwork-frame';
 import {
     DEMO_BEAD_INKS,
-    VFX_WARM_WHITE,
     beadColorOf,
     beadDimInksFor,
     beadInksFor,
     relativeLuminance,
-    withAlpha,
     type BeadInks,
     type BeadsPalette,
 } from './palette';
@@ -599,12 +598,11 @@ export function drawBeadFace(
         const cy = top - (locked[i]! + 0.5) * pitch;
         drawLockedBead(builder, cx, cy, palette, shaped ? beadEdge : block, 1);
     }
-    // pass 2：珠体 / 方块（必须晚于全部底块，见函数头注）；ironed=true 时统一走质感 A 实色热熔 + 细密铁氟龙布纹。
-    const ironWeaveInk = ironed && pitch >= 5 ? withAlpha(palette.shadowInk, 0.13) : '';
-    const ironWeaveHi = ironed && pitch >= 5 ? withAlpha(VFX_WARM_WHITE, 0.12) : '';
-    const ironLineW = Math.max(0.65, pitch * 0.045);
+    // pass 2：珠体 / 方块（必须晚于全部底块）；ironed=true 统一走四端同源 drawIronedBeadCell（布纹+材质工艺+3D倒角）。
     const ironSz = pitch + 0.6;
     const ironHalf = ironSz * 0.5;
+    const pat = level.pattern;
+    const rowCount = pat.length;
     for (let i = 0; i < cells.length; i += 3) {
         const r = cells[i]!;
         const c = cells[i + 1]!;
@@ -613,18 +611,14 @@ export function drawBeadFace(
         const cy = top - (r + 0.5) * pitch;
         const cellInks = dimInks !== undefined && cy > revealTop ? dimInks : inks;
         if (ironed) {
-            const x0 = cx - ironHalf;
-            const y0 = cy - ironHalf;
-            builder.rect(x0, y0, ironSz, ironSz, { fill: beadColorOf(cellInks, idx), radius: 0 });
-            if (pitch >= 5) {
-                const s1 = ironSz * 0.18, s2 = ironSz * 0.50, s3 = ironSz * 0.82;
-                builder.line(x0, y0 + s1, x0 + ironSz, y0 + s1, ironWeaveInk, ironLineW);
-                builder.line(x0, y0 + s2, x0 + ironSz, y0 + s2, ironWeaveHi, ironLineW);
-                builder.line(x0, y0 + s3, x0 + ironSz, y0 + s3, ironWeaveInk, ironLineW);
-                builder.line(x0 + s1, y0, x0 + s1, y0 + ironSz, ironWeaveHi, ironLineW);
-                builder.line(x0 + s2, y0, x0 + s2, y0 + ironSz, ironWeaveInk, ironLineW);
-                builder.line(x0 + s3, y0, x0 + s3, y0 + ironSz, ironWeaveHi, ironLineW);
-            }
+            const topVoid = r === 0 || pat[r - 1]?.[c] === undefined || pat[r - 1]![c] === '.';
+            const botVoid = r === rowCount - 1 || pat[r + 1]?.[c] === undefined || pat[r + 1]![c] === '.';
+            const leftVoid = c === 0 || pat[r]?.[c - 1] === undefined || pat[r]![c - 1] === '.';
+            const rightVoid = c === cols - 1 || pat[r]?.[c + 1] === undefined || pat[r]![c + 1] === '.';
+            drawIronedBeadCell(
+                builder, cx - ironHalf, cy - ironHalf, ironSz, beadColorOf(cellInks, idx),
+                1, r, c, topVoid, botVoid, leftVoid, rightVoid, palette, resolvedStyleId,
+            );
         } else if (shaped) {
             faceOpts.inks = cellInks;
             drawFilledBead(builder, cx, cy, idx, faceOpts);
@@ -635,8 +629,8 @@ export function drawBeadFace(
             });
         }
     }
-    // `[WXG-T-928]` 轮廓压在珠面**之上**（末笔）：边界珠外缘 W 宽的黑线直接盖住珠面边沿。
-    drawThumbOutline(builder, level, left, top, pitch, shaped ? beadEdge : block, palette.shadowInk);
+    // 轮廓末笔：ironed 态开启外置描边（不啃外圈豆面）；普通缩略沿用骑线口径。
+    drawThumbOutline(builder, level, left, top, pitch, shaped ? beadEdge : block, palette.shadowInk, ironed);
 }
 
 /**

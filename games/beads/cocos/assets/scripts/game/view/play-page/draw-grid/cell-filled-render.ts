@@ -14,6 +14,7 @@ import { DENIED_PRESS_SHAKE_PX, DENIED_RING_LINEWIDTH } from '../../../config/tu
 import { TILE_BLEED } from '../../../config/tuning/board';
 import type { BeadsSnapshot } from '../../../game/state';
 import { drawEmptySocket, drawFilledBead, drawStateRing, drawTargetTile } from '../../bead-render';
+import { drawIronedBeadCell } from '../../gallery-artwork-frame';
 import { BEAD_HIGHLIGHT_HEX, VFX_WARM_WHITE, beadColorOf, cueInkOf, withAlpha, type BeadInks, type BeadsPalette } from '../../palette';
 import { drawSlotCornerBrackets, HINT_EFFECT_FLAGS } from '../../locate-vfx';
 import { drawIdleHintRing, drawLiftShadowOn, hintAlpha, ringFitRadius, ringFitSize } from '../shared';
@@ -172,65 +173,21 @@ export function renderFilledCell(
             });
         }
         if (fuseP > 0) {
-            // `[WXG-T-1485 · 质感 A]` 96% 无缝一体实色熔平（零中心灰凹点）+ 连续跨格哑光铁氟龙布纹压印
-            // + 剪影边缘 3D 塑胶倒角厚度高光/暗唇 + 拍 2 暖金熔锋 + 拍 3 缎面斜掠高光。
+            // 四端同源烫豆原语：实色熔平 + 铁氟龙布纹 + 材质差异化工艺 + 3D 剪影倒角，
+            // 叠加局内独有的拍 2 暖金熔锋与拍 3 缎面斜掠高光。
             const glazeSize = opts.size ?? (snap.gridPitch + TILE_BLEED * 2) * boardScale;
             const halfG = glazeSize / 2;
             const x0 = sx - halfG;
             const y0 = sy - halfG;
-            const meltFlatA = 0.96 * fuseP;
-            if (meltFlatA > 0.005) {
-                builder.rect(x0, y0, glazeSize, glazeSize, {
-                    fill: withAlpha(beadColorOf(inks, beadColor), meltFlatA),
-                    radius: 0,
-                });
-            }
-            if (fuseP > 0.20) {
-                const weaveK = (fuseP - 0.20) / 0.80;
-                const weaveInk = withAlpha(palette.shadowInk, 0.14 * weaveK);
-                const weaveHi = withAlpha(VFX_WARM_WHITE, 0.14 * weaveK);
-                const s1 = glazeSize * 0.18, s2 = glazeSize * 0.50, s3 = glazeSize * 0.82;
-                const lw = Math.max(0.85, Math.min(1.15, glazeSize * 0.04));
-                builder.line(x0, y0 + s1, x0 + glazeSize, y0 + s1, weaveInk, lw);
-                builder.line(x0, y0 + s2, x0 + glazeSize, y0 + s2, weaveHi, lw);
-                builder.line(x0, y0 + s3, x0 + glazeSize, y0 + s3, weaveInk, lw);
-                builder.line(x0 + s1, y0, x0 + s1, y0 + glazeSize, weaveHi, lw);
-                builder.line(x0 + s2, y0, x0 + s2, y0 + glazeSize, weaveInk, lw);
-                builder.line(x0 + s3, y0, x0 + s3, y0 + glazeSize, weaveHi, lw);
-            }
-            if (fuseP > 0.35) {
-                const rimK = (fuseP - 0.35) / 0.65;
-                const rimT = Math.max(2, glazeSize * 0.13);
-                const cols = snap.gridCols;
-                const topVoid = i === 0 || snap.cells[(i - 1) * cols + j]!.void;
-                const botVoid = i === snap.gridRows - 1 || snap.cells[(i + 1) * cols + j]!.void;
-                const leftVoid = j === 0 || snap.cells[i * cols + (j - 1)]!.void;
-                const rightVoid = j === cols - 1 || snap.cells[i * cols + (j + 1)]!.void;
-                if (topVoid) {
-                    builder.rect(x0, y0 + glazeSize - rimT, glazeSize, rimT, {
-                        fill: withAlpha(VFX_WARM_WHITE, 0.32 * rimK),
-                        radius: 0,
-                    });
-                }
-                if (leftVoid) {
-                    builder.rect(x0, y0, rimT * 0.85, glazeSize, {
-                        fill: withAlpha(VFX_WARM_WHITE, 0.24 * rimK),
-                        radius: 0,
-                    });
-                }
-                if (botVoid) {
-                    builder.rect(x0, y0, glazeSize, rimT * 1.05, {
-                        fill: withAlpha(palette.shadowInk, 0.28 * rimK),
-                        radius: 0,
-                    });
-                }
-                if (rightVoid) {
-                    builder.rect(x0 + glazeSize - rimT * 0.85, y0, rimT * 0.85, glazeSize, {
-                        fill: withAlpha(palette.shadowInk, 0.20 * rimK),
-                        radius: 0,
-                    });
-                }
-            }
+            const cols = snap.gridCols;
+            const topVoid = i === 0 || snap.cells[(i - 1) * cols + j]!.void;
+            const botVoid = i === snap.gridRows - 1 || snap.cells[(i + 1) * cols + j]!.void;
+            const leftVoid = j === 0 || snap.cells[i * cols + (j - 1)]!.void;
+            const rightVoid = j === cols - 1 || snap.cells[i * cols + (j + 1)]!.void;
+            drawIronedBeadCell(
+                builder, x0, y0, glazeSize, beadColorOf(inks, beadColor),
+                fuseP, i, j, topVoid, botVoid, leftVoid, rightVoid, palette, snap.beadStyle,
+            );
             if (fuseP < 1 && !snap.reduceMotion) {
                 const heatWave = Math.sin(Math.PI * fuseP);
                 if (heatWave > 0.01) {

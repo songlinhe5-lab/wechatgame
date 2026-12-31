@@ -19013,6 +19013,18 @@ tick 18.1  引 3.5  空 16.4 ms
   5. 双平台构建与验收：重建 `web-mobile` 刷新 3 份纯 Cocos 实拍并眼审通过；构建微信 release 包 `v1.0.407`（主包 `3842.1 KB ≤ 4096 KB`，`check:cocos-mask` OK）；CLI `preview` 两度在 `- Preview` 挂起（>120s / >90s，无输出文件），转由已登录微信开发者工具 GUI 打开/刷新 `games/beads/cocos/build/wechatgame` 点「预览」扫码真机验收。
 - **验证**：`framework:sync:check` / `typecheck` / `cocos:check` / `check:es5spread` / `check:tasks` / `kb:check` / `check:cocos-mask` 全绿；13 套定向单测 **155/155** 全绿；`check:size` 中 beads 达标（`3842.1 KB`，`block-blast` 未出包整体 SKIP）。
 
+## WXG-T-1501
+
+- **标题**：beads·方案C阶段1：桌垫清点、烫豆工艺升级与装裱审阅器
+- **负责**：本会话
+- **状态**：✅ 完成（2026-12-31）
+- **核心改动**（阶段 1 基建，严守 `face-review.md` §2 未修改任何 `games/beads/design/levels/singles/*.json`）：
+  1. **游戏垫微瑕收口**：4 连通分析清理 `sky-br.png` 左下角 2 颗孤立残点（62 px）及 `sky-tr.png` 3 处极小残点（6 px），原尺寸无损覆盖；`gallery-artwork-frame.ts` 扩展 `drawGalleryMatBackdrop(..., showCorners = true)`，在付费垫画芯内微缩贴绘 `tl`/`br` 水彩角饰（`alpha 0.48/0.44`，零 `clip/unclip`）；`poster-view.ts` 两处紧邻 `drawTableMatPosterMat` 的调用显式传 `false` 避免重复。
+  2. **四端同源烫豆渲染升级**：`gallery-artwork-frame.ts`（392L）新增 `ironedFinishForStyle` 与 `drawIronedBeadCell`（实色熔平 + 跨格三线铁氟龙布纹 + 8 款正式材质差异化工艺 + 3D 剪影边缘倒角，仅 `rect`/`line` 零 `circle` 零裸 hex）；`bead-outline.ts`（413L）为 `drawThumbOutline` 增加 `outset = false` 与独立缓存键；`menu-signage.ts`（691L≤713L）的 `ironed=true` 腿与 `cell-filled-render.ts`（291L）的 `fuseP > 0` 腿统一委托 `drawIronedBeadCell`，且展厅/海报烫豆态启用外置描边不啃外圈豆面。
+  3. **装裱收集规范固化**：`games/beads/design/levels/prompt-tier-spec.md` 新增 `§0.3 装裱收集视角四条补充准则`；`my-skills/wxgame-bead-level-gen/SKILL.md` 同步引用。
+  4. **装裱烫豆审阅器与前 5 章（45 关）排查出图**：升级 `tools/scripts/level-face-review.mjs` 新增 `buildIronMarks`（4 邻孤点 / 1 格细丝 / 1..4 格小针眼 / 近色糊团 / 浅色撞垫 / `AR` / `riskScore`）、视图模式切换、4 款桌垫底色切换与 200px/108px 装裱烫豆双尺预览；导出 `temp/level-face-review/batch1/{mandala,A01,A02,A03,A04}-framed-ironed.png`（不入 git）并完成 45 关目检与 A/B/C 分级清单。
+- **验证**：`framework:sync:check` / `typecheck`（4/4 包 0 错）/ `check:links` / `check:es5spread`（468 件）/ `kb:check`（270 活跃）/ `check:tasks` / `harness:build && harness:smoke` 全绿；`check:arch` 对本批触碰文件 **0 新增违例**（5 项既有存量均来自未触碰文件）；`level-face-review.test.mjs` **12/12**、`gallery-artwork-freeze-remake.test.ts` **8/8**、`iron-finale-staged-sweeper.test.ts` **12/12**、`table-mat-phase1-upgrade.test.ts` **11/11**、`table-mat-abc-variants.test.ts` 全绿（既有红 `thumb-outline.test.ts` 7 例与 `gallery.test.ts` 4 例均为 `develop` 历史改动存量，与本单无关）。
+
 
 
 

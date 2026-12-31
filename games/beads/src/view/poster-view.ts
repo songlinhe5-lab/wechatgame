@@ -190,7 +190,7 @@ export function buildPosterRenderModel(
   const artSkin = model.firstClear?.skinId ?? model.skinId ?? DEFAULT_SKIN_ID;
   const artMat = model.firstClear?.matVariant ?? model.matVariant;
   const artStyle = model.firstClear?.beadStyle ?? model.beadStyle;
-  drawGalleryMatBackdrop(builder, artSkin, artMat, af.x + 12, af.y + 12, Math.max(1, af.w - 24), Math.max(1, af.h - 24));
+  drawGalleryMatBackdrop(builder, artSkin, artMat, af.x + 12, af.y + 12, Math.max(1, af.w - 24), Math.max(1, af.h - 24), false);
   drawTableMatPosterMat(builder, skinById(artSkin), af.x + 14, af.y + 14, Math.max(1, af.w - 28), Math.max(1, af.h - 28), 0.45, 8, artMat);
   drawHollowGalleryFrame(builder, af.x, af.y, af.w, af.h);
   drawBeadFace(builder, model.level, g.artFace.x, g.artFace.y, g.artFace.w, g.artFace.h, palette,
@@ -425,7 +425,7 @@ export function drawPosterPreviewPage(
   });
   const pvSkin = data.galleryCardFirstClear?.skinId ?? data.skinId ?? DEFAULT_SKIN_ID;
   const pvMat = data.galleryCardFirstClear?.matVariant ?? data.matVariant;
-  drawGalleryMatBackdrop(builder, pvSkin, pvMat, fx + 12, fy + 12, frameSize - 24, frameSize - 24);
+  drawGalleryMatBackdrop(builder, pvSkin, pvMat, fx + 12, fy + 12, frameSize - 24, frameSize - 24, false);
   drawTableMatPosterMat(builder, skinById(pvSkin), fx + 14, fy + 14, frameSize - 28, frameSize - 28, 0.52, 8, pvMat);
   drawHollowGalleryFrame(builder, fx, fy, frameSize, frameSize);
   const level = data.galleryCardLevel;

@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4679,
       "lines": 151,
-      "sha256": "781f8648879ad45dde79d574be5ec4e0660a61eba46332ba3ff82aad44d5b5b3",
+      "sha256": "407eb30d545ff8f88059d258cc7df036a33359de5741b2193052f1f1b4be4350",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 738474 19018 normal",
+          "summary": "1 production/TASKS-DETAIL.md 739254 19030 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "a4ac270cab06e029a9ba011a38974b10d6d5c16dad8e7351c9ddeb0c3ab00fd7",
+      "sha256": "117dab4ef2c70b643749eda86762b506d7358e761e9a475be394bab6c6f64eec",
       "tier": "normal",
       "sections": [
         {
@@ -849,12 +849,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 770 行 / 240638 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 771 行 / 240990 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+771 · §待排（backlog，无号，立项时领取…=741+31",
+          "summary": "§WXG 任务台账（SSOT）=1+772 · §待排（backlog，无号，立项时领取…=742+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 19018 行 / 738474 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 19030 行 / 739254 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+19019 · §WXG-T-1489=18860+16 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+19031 · §WXG-T-1490=18876+13 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -38075,17 +38075,17 @@
     },
     {
       "path": "games/beads/design/levels/prompt-tier-spec.md",
-      "tokens": 4370,
-      "lines": 125,
-      "sha256": "b230020c91f826e3138f959b8f7ad86ba95670b1d1147cde1f96ad3aa06f06c0",
+      "tokens": 4822,
+      "lines": 132,
+      "sha256": "f145685784683a024050197c61b18be79d92080d8ce719d489c9e04b8ece02cf",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§分档关卡 AI 生图规范与 16 色分区配色模板（v2 · A07 标杆版）",
           "level": 1,
           "startLine": 1,
-          "endLine": 126,
-          "tokens": 4344,
+          "endLine": 133,
+          "tokens": 4795,
           "summary": "版本与适用阶段：v2（以 A07 果篮子为标杆，废除强制圆形徽章底牌，适用 A10+ 及后续重绘关，同时覆盖 Token",
           "keywords": [
             "A07",
@@ -38100,8 +38100,8 @@
           "anchor": "§0 主题选材与小关内容挑选规范（双流程源头控制）",
           "level": 2,
           "startLine": 7,
-          "endLine": 31,
-          "tokens": 798,
+          "endLine": 38,
+          "tokens": 1249,
           "summary": "豆面质量 70% 决定于选什么题和怎么写提示词；先选对题材，再按档位拆 9 个小关，Token Plan 与 Figma",
           "keywords": [
             "Token",
@@ -38128,8 +38128,8 @@
           "anchor": "§0.2 9 个小关（P1–P9）内容挑选原则",
           "level": 3,
           "startLine": 18,
-          "endLine": 31,
-          "tokens": 368,
+          "endLine": 29,
+          "tokens": 367,
           "summary": "按目标难度档挑选结构复杂度匹配的子图案，严禁「极简物硬拉成 Boss」或「多部件群像硬塞进 T0」：",
           "keywords": [
             "Boss",
@@ -38138,10 +38138,25 @@
           ]
         },
         {
+          "anchor": "§0.3 装裱收集视角四条补充准则（2026-12-31 · 展厅/结算/海报同源）",
+          "level": 3,
+          "startLine": 30,
+          "endLine": 38,
+          "tokens": 425,
+          "summary": "所有作品通关后均会以无珠缝热熔成品 + 1:1 镂空橡木相框 + 玻璃斜反光 + 四款浅色台面垫画芯长期陈列在展厅 3×",
+          "keywords": [
+            "装裱收集视角",
+            "四条补充准则",
+            "展厅",
+            "结算",
+            "海报同源"
+          ]
+        },
+        {
           "anchor": "§1 四档量化目标矩阵（A07 标杆校准）",
           "level": 2,
-          "startLine": 32,
-          "endLine": 44,
+          "startLine": 39,
+          "endLine": 51,
           "tokens": 403,
           "summary": "为什么不再强求高 fill 与低 base：A07 全章九关实测平均 boardFill = 0.41、bboxFill",
           "keywords": [
@@ -38156,8 +38171,8 @@
         {
           "anchor": "§2 构图与画风硬约束（A07 自然轮廓范式）",
           "level": 2,
-          "startLine": 45,
-          "endLine": 69,
+          "startLine": 52,
+          "endLine": 76,
           "tokens": 1018,
           "summary": "",
           "keywords": [
@@ -38170,8 +38185,8 @@
         {
           "anchor": "§规则 1（核心）：严禁圆形徽章底牌与人为加框",
           "level": 3,
-          "startLine": 47,
-          "endLine": 50,
+          "startLine": 54,
+          "endLine": 57,
           "tokens": 145,
           "summary": "硬禁：对非天然圆形的物体（如铅笔、剪刀、建筑、灯塔、风车、城堡、桥梁、动物、工具），禁止添加「圆形底牌」「满幅圆形徽章」",
           "keywords": [
@@ -38184,8 +38199,8 @@
         {
           "anchor": "§规则 2：A07「自然伴随物贴合增密法」（替代圆形底牌）",
           "level": 3,
-          "startLine": 51,
-          "endLine": 57,
+          "startLine": 58,
+          "endLine": 64,
           "tokens": 373,
           "summary": "当主题物本身偏细长、单薄或色块难拆分时（如铅笔、剪刀、灯塔、风车、教堂、钟楼），禁止加圆盘背景，改用 A07 已验证有效",
           "keywords": [
@@ -38199,8 +38214,8 @@
         {
           "anchor": "§规则 3：回归纯黑 `#000000` mask 背景 + `76%×74%` 居中留白",
           "level": 3,
-          "startLine": 58,
-          "endLine": 62,
+          "startLine": 65,
+          "endLine": 69,
           "tokens": 209,
           "summary": "统一回归 [series-spec.md](../art/proposals/levels-20arcs-selecti",
           "keywords": [
@@ -38215,8 +38230,8 @@
         {
           "anchor": "§规则 4：高邻接度平涂写法（反碎点、少单豆）",
           "level": 3,
-          "startLine": 63,
-          "endLine": 69,
+          "startLine": 70,
+          "endLine": 76,
           "tokens": 200,
           "summary": "画风词固定为：平涂矢量插画风格（删除「珐琅徽章」与 flat cel-shading 徽章引导词）。",
           "keywords": [
@@ -38231,8 +38246,8 @@
         {
           "anchor": "§3 16 色生产色板中文词典（对齐 `palette.json`）",
           "level": 2,
-          "startLine": 70,
-          "endLine": 96,
+          "startLine": 77,
+          "endLine": 103,
           "tokens": 608,
           "summary": "生图 Prompt 中的颜色描述不要泛写「五颜六色」，必须按目标色数从下表挑选并写明「部位 → 颜色 + Hex + 占",
           "keywords": [
@@ -38247,8 +38262,8 @@
         {
           "anchor": "§4 四档 Prompt 模板（A07 范式 · 可直接套用）",
           "level": 2,
-          "startLine": 97,
-          "endLine": 126,
+          "startLine": 104,
+          "endLine": 133,
           "tokens": 1225,
           "summary": "",
           "keywords": [
@@ -38263,8 +38278,8 @@
         {
           "anchor": "§固定首尾约束（所有档位统一套用）",
           "level": 3,
-          "startLine": 99,
-          "endLine": 102,
+          "startLine": 106,
+          "endLine": 109,
           "tokens": 231,
           "summary": "开头：平涂矢量插画风格，<主题物与伴随物完整自然组合描述>，所有部件边缘直接相接成一个单连通整体，无悬浮、无缝隙、无白色",
           "keywords": [
@@ -38276,8 +38291,8 @@
         {
           "anchor": "§提示词撰写自检清单（面向出豆与去碎点 · 双流程通用）",
           "level": 3,
-          "startLine": 103,
-          "endLine": 111,
+          "startLine": 110,
+          "endLine": 118,
           "tokens": 296,
           "summary": "1. 只写实体结构，不写氛围词：删除「梦幻、治愈、高级感、光影质感、细腻纹理」等诱导模型画渐变与噪点的形容词。",
           "keywords": [
@@ -38291,8 +38306,8 @@
         {
           "anchor": "§分档构图模版",
           "level": 3,
-          "startLine": 112,
-          "endLine": 126,
+          "startLine": 119,
+          "endLine": 133,
           "tokens": 648,
           "summary": "T0 简单（4–5 色 · base 20–26 · N 140–240）：",
           "keywords": [
@@ -84233,17 +84248,17 @@
     },
     {
       "path": "my-skills/wxgame-bead-level-gen/SKILL.md",
-      "tokens": 1931,
-      "lines": 81,
-      "sha256": "f395f9ff5e992566370412bb718e6f1ac80d4dde57da35f3961602bbb5089569",
+      "tokens": 2070,
+      "lines": 82,
+      "sha256": "2bc2f30c3edc4cfb64346fb5bd6ad6f2999a92f7ccb2dae15b7cb1856f3db179",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§拼豆关卡双管线制作流程（Token Plan & Figma）",
           "level": 1,
           "startLine": 6,
-          "endLine": 82,
-          "tokens": 1812,
+          "endLine": 83,
+          "tokens": 1951,
           "summary": "本 skill 将「选主题 → 写提示词 → 生图 → 出豆量化 → 精修验收」固化为两条可随时切换的执行管线。当用户指",
           "keywords": [
             "Token",
@@ -84274,8 +84289,8 @@
           "anchor": "§阶段 1：主题选材与小关内容规划（双管线共用）",
           "level": 2,
           "startLine": 29,
-          "endLine": 41,
-          "tokens": 303,
+          "endLine": 42,
+          "tokens": 397,
           "summary": "开工前先按 prompt-tier-spec.md §0 过选材关，避免源头结构就容易碎裂：",
           "keywords": [
             "§0",
@@ -84289,8 +84304,8 @@
         {
           "anchor": "§阶段 2：提示词撰写与自检（双管线共用）",
           "level": 2,
-          "startLine": 42,
-          "endLine": 52,
+          "startLine": 43,
+          "endLine": 53,
           "tokens": 246,
           "summary": "每条 Prompt 必须通过 prompt-tier-spec.md §4 自检清单：",
           "keywords": [
@@ -84305,8 +84320,8 @@
         {
           "anchor": "§阶段 3A：Token Plan 管线（云端生图 → 抠图 → 量化入关）",
           "level": 2,
-          "startLine": 53,
-          "endLine": 60,
+          "startLine": 54,
+          "endLine": 61,
           "tokens": 169,
           "summary": "1. 云端生图：调用 dashscope-generate.py --profile token-plan（qwen-i",
           "keywords": [
@@ -84321,8 +84336,8 @@
         {
           "anchor": "§阶段 3B：Figma 管线（矢量草图 → 自动转豆去碎点 → 画布精修）",
           "level": 2,
-          "startLine": 61,
-          "endLine": 70,
+          "startLine": 62,
+          "endLine": 71,
           "tokens": 284,
           "summary": "1. 准备画布与色板：在目标 Figma 文件（use_figma 先读 figma-use + figma-gener",
           "keywords": [
@@ -84337,9 +84352,9 @@
         {
           "anchor": "§阶段 4：质量验收与产物交付",
           "level": 2,
-          "startLine": 71,
-          "endLine": 82,
-          "tokens": 201,
+          "startLine": 72,
+          "endLine": 83,
+          "tokens": 245,
           "summary": "1. 量化门禁核验：",
           "keywords": [
             "阶段",
@@ -86788,17 +86803,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 738474,
-      "lines": 19018,
-      "sha256": "86c1d175a15658a647e2c9772729d35e49bc470b9ecc0f0a9ede1fbe0a4ad38b",
+      "tokens": 739254,
+      "lines": 19030,
+      "sha256": "e489b96bb136199472a6a9158337ed250d58c74086712883876d42759c9cbc67",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 19019,
-          "tokens": 738458,
+          "endLine": 19031,
+          "tokens": 739237,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -110183,9 +110198,21 @@
           "anchor": "§WXG-T-1500",
           "level": 2,
           "startLine": 19000,
-          "endLine": 19019,
-          "tokens": 614,
+          "endLine": 19015,
+          "tokens": 613,
           "summary": "标题：beads·樱花蒸汽去白团、2D弧线彗尾星芒、筛刷外放EQ与微信包",
+          "keywords": [
+            "WXG",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1501",
+          "level": 2,
+          "startLine": 19016,
+          "endLine": 19031,
+          "tokens": 777,
+          "summary": "标题：beads·方案C阶段1：桌垫清点、烫豆工艺升级与装裱审阅器",
           "keywords": [
             "WXG",
             "beads"
@@ -110195,17 +110222,17 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 240638,
-      "lines": 770,
-      "sha256": "e081f76904a8a9042523323fc33a8336f2030457265da38e5d5a03f5ff3ce75c",
+      "tokens": 240990,
+      "lines": 771,
+      "sha256": "e6ef34b96b2d5104e39a995c080f671c0be8aa86a3745b9e22a3e93a2e9c5c9b",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 771,
-          "tokens": 240629,
+          "endLine": 772,
+          "tokens": 240981,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -110218,8 +110245,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 741,
-          "endLine": 771,
+          "startLine": 742,
+          "endLine": 772,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [

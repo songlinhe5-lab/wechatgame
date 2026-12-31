@@ -11,6 +11,7 @@ import {
   normalizeLedger,
   charToIndex,
   buildReviewMarks,
+  buildIronMarks,
 } from './level-face-review.mjs';
 
 const repoRoot = join(import.meta.dirname, '..', '..');
@@ -56,6 +57,29 @@ test('正常生成 207 关 + HTML 结构完整且无外链', () => {
   // P2 防回归：refined 态只出「通过 / 仍有问题」两钮（spec §3.5）
   assert.ok(html.includes("st==='refined'") && html.includes('仍有问题'), 'refined two-button branch');
   assert.ok(!/https?:\/\//.test(html), 'HTML 不应含外部 URL');
+  // 装裱烫豆态预览控件与 canvas
+  assert.ok(html.includes('data-canvas="iron-detail"'));
+  assert.ok(html.includes('data-canvas="iron-wall"'));
+  assert.ok(html.includes('id="viewSel"') && html.includes('id="matSel"'));
+});
+
+test('buildIronMarks：检测 4 邻孤点、1 格细丝、小针眼内孔、近色糊团与浅色边缘', () => {
+  const pat = [
+    '11111',
+    '1.211',
+    '11111',
+    '111..',
+    '113..',
+  ];
+  const hexes = ['#FAFAFA', '#F2F2F2', '#112233'];
+  const im = buildIronMarks(pat, hexes);
+  assert.equal(im.solo4, 2); // '2' and '3'
+  assert.equal(im.smallHoles.count, 1);
+  assert.equal(im.smallHoles.cells, 1);
+  assert.ok(im.closeAdjPct > 0);
+  assert.ok(im.lightEdgePct > 50);
+  assert.ok(im.riskScore > 0);
+  assert.equal(im.aspectRatio, 1);
 });
 
 test('色值解析：品牌关 L00012 走 artkal-s，demo 关 L00102 走 palette.json', () => {
