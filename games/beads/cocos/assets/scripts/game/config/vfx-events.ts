@@ -224,7 +224,7 @@ const POWERUP_PALETTES_CLASSIC: Readonly<Record<Exclude<VfxPowerupKind, 'hourgla
 });
 
 const POWERUP_PALETTES_SAKURA: Readonly<Record<Exclude<VfxPowerupKind, 'hourglass'>, PowerupGpuPalette>> = Object.freeze({
-  windowRestore: Object.freeze({ primaryHex: '#FF9EB8', secondaryHex: '#FFE0EA', flashHex: '#FFF9FC', semanticLocked: false }),
+  windowRestore: Object.freeze({ primaryHex: '#FF9EB8', secondaryHex: '#E2A2B8', flashHex: '#FFF9FC', semanticLocked: false }),
   randomRestore: Object.freeze({ primaryHex: '#FFB0C8', secondaryHex: '#FFDCE8', flashHex: '#FFFFFF', semanticLocked: false }),
   trayRestore: Object.freeze({ primaryHex: '#F48FB1', secondaryHex: '#FFE3EC', flashHex: '#FFFFFF', semanticLocked: false }),
 });

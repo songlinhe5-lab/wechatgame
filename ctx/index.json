@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4679,
       "lines": 151,
-      "sha256": "1dffcb2820afaf672262e71cf305f0780e2010a8ce5b9000d1db2ed5ae8ffebe",
+      "sha256": "781f8648879ad45dde79d574be5ec4e0660a61eba46332ba3ff82aad44d5b5b3",
       "tier": "normal",
       "sections": [
         {
@@ -494,7 +494,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 737858 19002 normal",
+          "summary": "1 production/TASKS-DETAIL.md 738474 19018 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "7ca755cfc17a6f5bee6085f2fb509d6c96a92f6e5cff1f55f544782e0eddf0f9",
+      "sha256": "a4ac270cab06e029a9ba011a38974b10d6d5c16dad8e7351c9ddeb0c3ab00fd7",
       "tier": "normal",
       "sections": [
         {
@@ -849,12 +849,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 769 行 / 240322 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 770 行 / 240638 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+770 · §待排（backlog，无号，立项时领取…=740+31",
+          "summary": "§WXG 任务台账（SSOT）=1+771 · §待排（backlog，无号，立项时领取…=741+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1168,12 +1168,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 19002 行 / 737858 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 19018 行 / 738474 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+19003 · §WXG-T-1488=18848+12 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+19019 · §WXG-T-1489=18860+16 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -86788,17 +86788,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 737858,
-      "lines": 19002,
-      "sha256": "d6ff5799fc7e0dfc94f0199c42fd9cc53d552e7458b8a1f57d2950ac601f9112",
+      "tokens": 738474,
+      "lines": 19018,
+      "sha256": "86c1d175a15658a647e2c9772729d35e49bc470b9ecc0f0a9ede1fbe0a4ad38b",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 19003,
-          "tokens": 737841,
+          "endLine": 19019,
+          "tokens": 738458,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -110170,30 +110170,42 @@
           "anchor": "§WXG-T-1499",
           "level": 2,
           "startLine": 18979,
-          "endLine": 19003,
-          "tokens": 628,
+          "endLine": 18999,
+          "tokens": 627,
           "summary": "标题：beads·扫刷尾扫短弧飞行、三道具音效提亮与全链路纯Cocos实拍",
           "keywords": [
             "WXG",
             "beads",
             "Cocos"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1500",
+          "level": 2,
+          "startLine": 19000,
+          "endLine": 19019,
+          "tokens": 614,
+          "summary": "标题：beads·樱花蒸汽去白团、2D弧线彗尾星芒、筛刷外放EQ与微信包",
+          "keywords": [
+            "WXG",
+            "beads"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 240322,
-      "lines": 769,
-      "sha256": "35d6904380f4fe63dbcc83030301eb4a7342ab18b35d47e19b8d04a49116fc5d",
+      "tokens": 240638,
+      "lines": 770,
+      "sha256": "e081f76904a8a9042523323fc33a8336f2030457265da38e5d5a03f5ff3ce75c",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 770,
-          "tokens": 240313,
+          "endLine": 771,
+          "tokens": 240629,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -110206,8 +110218,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 740,
-          "endLine": 770,
+          "startLine": 741,
+          "endLine": 771,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [

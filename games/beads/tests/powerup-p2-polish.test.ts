@@ -135,9 +135,16 @@ describe('P2-1: 换珠弧线扩容至 49 与波前错峰显隐', () => {
     expect(mid).toBeLessThan(15);
     expect(late).toBeLessThan(15);
 
-    // 单弧兼容
+    // 单弧兼容：8 段彗尾渐细线 + 恰 1 个光晕圆点 + 1 枚旋转四角星芒
     snap.swapArcCount = 1;
     expect(countDotsAt(0.5)).toBe(1);
+    const singleB = new RenderModelBuilder(DESIGN_W, DESIGN_H);
+    singleB.begin();
+    drawSwapArcs(singleB, snap, 0.5, '#E0B866');
+    const singleCmds = singleB.end().commands;
+    expect(singleCmds.filter((c) => c.kind === 'line').length).toBe(8);
+    expect(singleCmds.filter((c) => c.kind === 'circle').length).toBe(1);
+    expect(singleCmds.filter((c) => c.kind === 'polygon').length).toBe(1);
   });
 });
 

@@ -26,7 +26,7 @@ import { boardCenterX, boardCenterY, hudTimerCy } from '../shared.js';
 const starScratch: number[] = new Array(16).fill(0);
 const plaqueYBase = PUZZLE_BAND.yMax - 116;
 
-/** 绘制定长池中的换珠抛物弧线（WXG-T-1458 裁定：GPU 退让门下保留因果弧线，仅退让叠加面片/热波/流线）。 */
+/** 绘制定长池中的换珠抛物弧线（WXG-T-1458 裁定：GPU 退让门下保留因果弧线；WXG-T-1500 升级为 8 段彗尾渐细 + 旋转四角星芒）。 */
 export function drawSwapArcs(
   builder: RenderModelBuilder,
   snap: BeadsSnapshot,
@@ -38,7 +38,8 @@ export function drawSwapArcs(
   if (count <= 0 || snap.reduceMotion || p <= 0 || p >= 1) return;
   const fade = Math.sin(Math.PI * p);
   if (fade <= 0.01) return;
-  const segs = 5;
+  const segs = 8;
+  const tailLen = 0.52;
   const span = count <= 1 ? 1 : count <= 6 ? 0.58 : count <= 16 ? 0.42 : 0.30;
   for (let i = 0; i < count; i++) {
     const start = count <= 1 ? 0 : (i / (count - 1)) * (1 - span);
@@ -74,18 +75,29 @@ export function drawSwapArcs(
       const u = 1 - t;
       const nx = u * u * x0 + 2 * u * t * cx + t * t * x1;
       const ny = u * u * y0 + 2 * u * t * cy + t * t * y1;
-      builder.line(px, py, nx, ny, accentHex, 2.2, 0.42 * lFade * (0.45 + 0.55 * t));
+      const tm = (s - 0.5) / segs;
+      const inTail = tm <= lp && (lp - tm) <= tailLen;
+      if (inTail) {
+        const tailW = 1 - (lp - tm) / tailLen;
+        builder.line(px, py, nx, ny, accentHex, 1.0 + 2.4 * tailW, 0.56 * lFade * (0.25 + 0.75 * tailW));
+      } else {
+        builder.line(px, py, nx, ny, accentHex, 1.2, 0.13 * lFade);
+      }
       px = nx;
       py = ny;
     }
-    // 沿弧推进的亮点
+    // 弧头暖金柔光点（严格 1 个 circle）+ 缓慢自转四角星芒
     const bt = lp;
     const bu = 1 - bt;
     const bx = bu * bu * x0 + 2 * bu * bt * cx + bt * bt * x1;
     const by = bu * bu * y0 + 2 * bu * bt * cy + bt * bt * y1;
-    builder.circle(bx, by, Math.max(3, snap.gridCell * 0.1), {
-      fill: withAlpha(WOOD_CONTROL_INK.warmCreamSub, 0.85 * lFade),
+    builder.circle(bx, by, Math.max(3.2, snap.gridCell * 0.11), {
+      fill: withAlpha(accentHex, 0.42 * lFade),
     });
+    starPointsInto(starScratch, bx, by, Math.max(4.5, snap.gridCell * 0.17), 4, lp * 120);
+    builder.polygon(starScratch, {
+      fill: withAlpha(WOOD_CONTROL_INK.warmCreamSub, 0.92 * lFade),
+    }, 16);
   }
 }
 

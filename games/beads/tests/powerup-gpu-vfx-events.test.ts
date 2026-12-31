@@ -219,6 +219,11 @@ describe('Scenario 2: 方案 1 双主题配色与沙漏语义锁色', () => {
     expect(hgS.primaryHex).toBe('#6CC6B5');
     expect(hgC.semanticLocked).toBe(true);
     expect(hgS.semanticLocked).toBe(true);
+
+    // WXG-T-1500：window-sakura 熨贴片蒸汽辅色不得为近纯白，防暖白底泛白糊团
+    const sakWin = resolvePowerupGpuPalette('windowRestore', 'window-sakura').secondaryHex.replace('#', '');
+    const lum = (0.2126 * parseInt(sakWin.slice(0, 2), 16) + 0.7152 * parseInt(sakWin.slice(2, 4), 16) + 0.0722 * parseInt(sakWin.slice(4, 6), 16)) / 255;
+    expect(lum).toBeLessThan(0.78);
   });
 });
 

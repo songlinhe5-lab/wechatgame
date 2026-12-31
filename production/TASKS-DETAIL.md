@@ -18997,6 +18997,22 @@ tick 18.1  引 3.5  空 16.4 ms
      眼审发现：`window-sakura` 下 `windowRestore` 在相机上推时蒸汽粒子偏白亮（可作后续微调候选，不阻塞本单）。
 - **验证**：`framework:sync:check` / `typecheck` / `cocos:check` / `check:tasks` / `verify` 全绿；定向 8 套单测 **119/119** 全绿。
 
+## WXG-T-1500
+
+- **标题**：beads·樱花蒸汽去白团、2D弧线彗尾星芒、筛刷外放EQ与微信包
+- **负责**：本会话
+- **状态**：✅ 完成（2026-12-31）
+- **核心改动**：
+  1. 樱花蒸汽去白雾：`vfx-sakura/particles/iron-steam.plist` 仅调 RGB（start `0.78/0.58/0.66`，finish `0.86/0.70/0.76`，其余 10 项单测锁死值零改动）；`vfx-events.ts` `POWERUP_PALETTES_SAKURA.windowRestore.secondaryHex` `#FFE0EA→#E2A2B8`；`powerup-gpu-fx.ts` `steamPuff` 缩至 `68/66/58px`、`alpha 0.56/0.52/0.42`、`baseScale 0.50→1.12`、`iron-steam` 倍率收至 `0.68/0.60/0.48`。
+  2. 2D 换珠弧线质感：`vfx-burst.ts::drawSwapArcs` 由 5 段折线+圆点升级为 8 段彗尾渐细弧线 + 弧头 1 光晕圆点 + 1 枚自转四角星芒（零堆分配，兼容单测 `countDotsAt(0.5) === 1`）。
+  3. 手机外放高频顺耳 EQ（从 `_orig.mp3` 预母带，`gen-sfx.mjs --asset-sr 22050 --raw-trim "sfx_powerup_iron=1.45,sfx_powerup_sieve=1.08,sfx_powerup_brush=1.45"`，禁 `--raw-lowpass`）：
+     - `sfx_powerup_brush`：`300–3.5kHz` `25.5%→52.6%`、`>6kHz` `48.1%→25.6%`，peak `0.6828 (-3.3dB)` / rms `0.1421 (-16.9dB)`
+     - `sfx_powerup_sieve`：`300–3.5kHz` `1.3%→15.0%`、`>6kHz` `84.6%→58.1%`，peak `0.6836 (-3.3dB)` / rms `0.0748 (-22.5dB)`
+     - `audioAssets.ts` `109.6 KB ≤ 120 KB`。
+  4. 单测补强：`powerup-p2-polish.test.ts`（8 线+1 圆+1 星芒）、`powerup-gpu-vfx-events.test.ts`（樱花熨贴辅色亮度 `<0.78`）。
+  5. 双平台构建与验收：重建 `web-mobile` 刷新 3 份纯 Cocos 实拍并眼审通过；构建微信 release 包 `v1.0.407`（主包 `3842.1 KB ≤ 4096 KB`，`check:cocos-mask` OK）；CLI `preview` 两度在 `- Preview` 挂起（>120s / >90s，无输出文件），转由已登录微信开发者工具 GUI 打开/刷新 `games/beads/cocos/build/wechatgame` 点「预览」扫码真机验收。
+- **验证**：`framework:sync:check` / `typecheck` / `cocos:check` / `check:es5spread` / `check:tasks` / `kb:check` / `check:cocos-mask` 全绿；13 套定向单测 **155/155** 全绿；`check:size` 中 beads 达标（`3842.1 KB`，`block-blast` 未出包整体 SKIP）。
+
 
 
 

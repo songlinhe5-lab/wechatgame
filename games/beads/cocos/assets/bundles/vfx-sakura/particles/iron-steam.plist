@@ -10,9 +10,9 @@
   <key>emissionRate</key><real>30</real>
   <key>emitterType</key><real>0</real>
   <key>finishColorAlpha</key><real>0</real>
-  <key>finishColorBlue</key><real>0.98</real>
-  <key>finishColorGreen</key><real>0.96</real>
-  <key>finishColorRed</key><real>1</real>
+  <key>finishColorBlue</key><real>0.76</real>
+  <key>finishColorGreen</key><real>0.70</real>
+  <key>finishColorRed</key><real>0.86</real>
   <key>finishParticleSize</key><real>132</real>
   <key>finishParticleSizeVariance</key><real>2</real>
   <key>gravityx</key><real>-24</real>
@@ -29,9 +29,9 @@
   <key>speed</key><real>72</real>
   <key>speedVariance</key><real>32</real>
   <key>startColorAlpha</key><real>0.3</real>
-  <key>startColorBlue</key><real>0.87</real>
-  <key>startColorGreen</key><real>0.82</real>
-  <key>startColorRed</key><real>0.95</real>
+  <key>startColorBlue</key><real>0.66</real>
+  <key>startColorGreen</key><real>0.58</real>
+  <key>startColorRed</key><real>0.78</real>
   <key>startParticleSize</key><real>56</real>
   <key>startParticleSizeVariance</key><real>4</real>
 </dict>

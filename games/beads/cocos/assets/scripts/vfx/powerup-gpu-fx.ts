@@ -194,8 +194,8 @@ function dispatchWindowRestore(
   // Beat 3 (280–680ms): 减雾提锐水彩热汽（确保归位豆子清晰透出）+ 封边星芒
   const basePuffs = lv === 3 ? 8 : lv === 2 ? 6 : 3;
   const puffCount = Math.max(2, Math.min(8, Math.round(basePuffs * decision.emitScale)));
-  const puffSz = lv === 3 ? 74 : lv === 2 ? 72 : 60;
-  const puffAlpha = lv === 3 ? 0.62 : lv === 2 ? 0.58 : 0.44;
+  const puffSz = lv === 3 ? 68 : lv === 2 ? 66 : 58;
+  const puffAlpha = lv === 3 ? 0.56 : lv === 2 ? 0.52 : 0.42;
   for (let i = 0; i < puffCount; i++) {
     const px = cx + (host.nextRand() - 0.5) * rw * 0.82;
     const py = cy + (host.nextRand() - 0.5) * rh * 0.65;
@@ -204,12 +204,12 @@ function dispatchWindowRestore(
     ok = emitSpawn(
       host, 'impact', 'particle', false,
       px, py, px + driftX, py + riseY,
-      0.55, 1.18, 460 + Math.round(host.nextRand() * 120), steamCol,
+      0.50, 1.12, 460 + Math.round(host.nextRand() * 120), steamCol,
       2, puffSz, puffSz, 'steamPuff', 280 + i * 32, 0,
       host.nextRand() * 360, (host.nextRand() - 0.5) * 35, 0, 0, 'outQuad', puffAlpha,
     ) || ok;
   }
-  ok = host.spawnParticlePreset('iron-steam', cx, cy, steamCol, decision.emitScale * (lv === 3 ? 0.95 : lv === 2 ? 0.85 : 0.50)) || ok;
+  ok = host.spawnParticlePreset('iron-steam', cx, cy, steamCol, decision.emitScale * (lv === 3 ? 0.68 : lv === 2 ? 0.60 : 0.48)) || ok;
   const hx = rw * 0.45, hy = rh * 0.45;
   const cornerSz = lv === 3 ? 66 : lv === 2 ? 54 : 24;
   const cornerAlpha = lv === 3 ? 1.0 : lv === 2 ? 0.92 : 0.50;

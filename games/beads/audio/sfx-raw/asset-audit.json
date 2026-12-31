@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31 08:14:31",
+  "generatedAt": "2026-12-31 08:53:57",
   "assetSr": 22050,
   "kbps": 24,
   "clips": {
@@ -196,18 +196,18 @@
       "kbps": 24
     },
     "sfx_powerup_sieve": {
-      "srcMs": 597,
-      "outMs": 597,
-      "peak": 0.8043,
-      "rms": 0.116,
+      "srcMs": 596.8,
+      "outMs": 596.8,
+      "peak": 0.6836,
+      "rms": 0.0748,
       "sr": 22050,
       "kbps": 24
     },
     "sfx_powerup_brush": {
-      "srcMs": 529,
-      "outMs": 529,
-      "peak": 0.5956,
-      "rms": 0.1331,
+      "srcMs": 523.9,
+      "outMs": 523.9,
+      "peak": 0.6828,
+      "rms": 0.1421,
       "sr": 22050,
       "kbps": 24
     },
