@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T05:07:06.441Z",
+  "generatedAt": "2026-12-30T05:17:52.804Z",
   "mp4Exported": true,
   "outputs": {
     "sideBySide": "/Users/stephenhe/Development/wechatgame/dev/harness/preview/vfx-impact-verify/impact-verify-side-by-side.mp4",
@@ -10,13 +10,13 @@
     "slowGif": "/Users/stephenhe/Development/wechatgame/dev/harness/preview/vfx-impact-verify/impact-verify-slow.gif"
   },
   "harness": {
-    "frames": 117,
-    "fps": 15.8,
+    "frames": 118,
+    "fps": 15.9,
     "peakParticles": 8,
     "peakPool": 10,
     "lastStats": {
       "fps": 60,
-      "p90Ms": 17.6,
+      "p90Ms": 17.3,
       "activeParticles": 7,
       "poolInUse": 10,
       "poolCapacity": 73,
@@ -25,7 +25,7 @@
       "tier": 3,
       "baseTier": 3,
       "themeId": "window-sakura",
-      "prewarmMs": 9.6,
+      "prewarmMs": 2.7,
       "prewarmed": true,
       "downgradedThisLevel": false,
       "rimFlowMuted": false,
@@ -53,7 +53,7 @@
   "cocos": {
     "frames": 442,
     "fps": 59.7,
-    "peakParticles": 8,
+    "peakParticles": 7,
     "peakPool": 10,
     "lastStats": {
       "fps": 60,
@@ -67,7 +67,7 @@
       "tier": 3,
       "baseTier": 2,
       "themeId": "window-sakura",
-      "prewarmMs": 73,
+      "prewarmMs": 75,
       "prewarmed": true,
       "downgradedThisLevel": false,
       "rimFlowMuted": false,
@@ -91,7 +91,7 @@
       }
     },
     "pageErrors": [
-      "TypeError: Cannot read properties of null (reading '0')\n    at e.getStencilStage (http://127.0.0.1:62324/cocos-js/cc.js:1:1007163)\n    at e.autoMergeBatches (http://127.0.0.1:62324/cocos-js/cc.js:1:1021026)\n    at e.update (http://127.0.0.1"
+      "TypeError: Cannot read properties of null (reading '0')\n    at e.getStencilStage (http://127.0.0.1:62909/cocos-js/cc.js:1:1007163)\n    at e.autoMergeBatches (http://127.0.0.1:62909/cocos-js/cc.js:1:1021026)\n    at e.update (http://127.0.0.1"
     ]
   }
 }
