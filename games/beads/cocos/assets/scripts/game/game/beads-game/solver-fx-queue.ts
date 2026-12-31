@@ -45,7 +45,7 @@ export interface SolverFxHost {
   isGridComplete(): boolean;
   completeStage(): void;
   transitionToClear(): void;
-  onVisualWaveImpact?(row: number, col: number, colorIdx: number): void;
+  onVisualWaveImpact?(row: number, col: number, colorIdx: number, waveIdx: number, waveTotal: number): void;
 }
 
 /**
@@ -113,6 +113,11 @@ export class SolverFxController {
   /** 是否处于在途序列（`FeedbackFx.stepPresentation` 的表现层互斥门用）。 */
   get active(): boolean {
     return this._active;
+  }
+
+  /** 是否处于智能链纯表现波前态（音频/触觉抑制 t=0 `bead:placed` 抢拍）。 */
+  get visualActive(): boolean {
+    return this._active && this._visualOnly;
   }
 
   /** 换关 / 重试 ⇒ 作废在途队列。 */
@@ -232,7 +237,7 @@ export class SolverFxController {
       for (let i = 0; i < this._waveCount; i++) {
         if (this._waveFired[i] === 0 && fx.elapsedMs >= SOLVER_HINT_MS + SOLVER_STAGGER_MS * this._waveStep[i]!) {
           this._waveFired[i] = 1;
-          this._host.onVisualWaveImpact?.(this._waveRow[i]!, this._waveCol[i]!, this._waveColor[i]!);
+          this._host.onVisualWaveImpact?.(this._waveRow[i]!, this._waveCol[i]!, this._waveColor[i]!, i, this._waveCount);
         }
       }
       if (fx.elapsedMs >= fx.totalMs) {

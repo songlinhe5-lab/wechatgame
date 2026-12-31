@@ -10,7 +10,7 @@
  *  - `drawBrushBurstAccent`：扫豆刷换出飞弧增强
  */
 import type { RenderModelBuilder } from '../../../../framework/index';
-import { DESIGN_W, PUZZLE_BAND } from '../../../config/tuning/layout';
+import { DESIGN_W, HUD_BAND, PUZZLE_BAND, TRAY_BAND } from '../../../config/tuning/layout';
 import { CONFETTI_GOLDEN_ANGLE } from '../../../config/tuning/motion-hint';
 import { POWERUP_SWAP_ARC_MAX } from '../../../config/tuning/motion-solver';
 import { POWERUP_4_CARD_W, powerupCardRects } from '../../../config/tuning/powerup-layout';
@@ -39,7 +39,13 @@ export function drawSwapArcs(
   const fade = Math.sin(Math.PI * p);
   if (fade <= 0.01) return;
   const segs = 5;
+  const span = count <= 1 ? 1 : count <= 6 ? 0.58 : count <= 16 ? 0.42 : 0.30;
   for (let i = 0; i < count; i++) {
+    const start = count <= 1 ? 0 : (i / (count - 1)) * (1 - span);
+    const lp = count <= 1 ? p : (p - start) / span;
+    if (lp <= 0 || lp >= 1) continue;
+    const lFade = Math.sin(Math.PI * lp);
+    if (lFade <= 0.01) continue;
     const base = i * 5;
     const fr = snap.swapArcData[base]!;
     const fc = snap.swapArcData[base + 1]!;
@@ -54,9 +60,10 @@ export function drawSwapArcs(
     const y0 = boardCenterY(snap, fr);
     const x1 = boardCenterX(snap, tc);
     const y1 = boardCenterY(snap, tr);
+    const dist = Math.hypot(x1 - x0, y1 - y0);
+    if (dist < 2) continue;
     const mx = (x0 + x1) * 0.5;
     const my = (y0 + y1) * 0.5;
-    const dist = Math.hypot(x1 - x0, y1 - y0);
     const lift = Math.min(84, Math.max(22, dist * 0.28));
     const cx = mx;
     const cy = my + lift;
@@ -67,17 +74,17 @@ export function drawSwapArcs(
       const u = 1 - t;
       const nx = u * u * x0 + 2 * u * t * cx + t * t * x1;
       const ny = u * u * y0 + 2 * u * t * cy + t * t * y1;
-      builder.line(px, py, nx, ny, accentHex, 2.2, 0.52 * fade);
+      builder.line(px, py, nx, ny, accentHex, 2.2, 0.42 * lFade * (0.45 + 0.55 * t));
       px = nx;
       py = ny;
     }
     // 沿弧推进的亮点
-    const bt = p;
+    const bt = lp;
     const bu = 1 - bt;
     const bx = bu * bu * x0 + 2 * bu * bt * cx + bt * bt * x1;
     const by = bu * bu * y0 + 2 * bu * bt * cy + bt * bt * y1;
     builder.circle(bx, by, Math.max(3, snap.gridCell * 0.1), {
-      fill: withAlpha(WOOD_CONTROL_INK.warmCreamSub, 0.85 * fade),
+      fill: withAlpha(WOOD_CONTROL_INK.warmCreamSub, 0.85 * lFade),
     });
   }
 }
@@ -253,10 +260,26 @@ export function drawPowerupPlaque(
       ? 0.72 + Math.sin((p / 0.18) * Math.PI * 0.65) * 0.36
       : 1;
   const rise = snap.reduceMotion ? 0 : p * 34;
+  let safeTop = HUD_BAND.yMin + snap.hudDy - 42;
+  if (snap.hourglassFreezeRemainingSec > 0) safeTop -= 26;
+  let baseY = snap.gridTop > 0 && snap.gridTop + 44 <= safeTop
+    ? Math.min(safeTop, Math.max(plaqueYBase, snap.gridTop + 44))
+    : Math.min(safeTop, plaqueYBase);
+  if (snap.comboToastCount > 0) {
+    const upperRowLimit = Math.floor(snap.gridRows * 0.35);
+    for (let i = 0; i < snap.comboToastCount; i++) {
+      if ((snap.comboToastProgress[i] ?? 0) > 0 && (snap.comboToastRows[i] ?? 99) <= upperRowLimit) {
+        baseY -= 68;
+        break;
+      }
+    }
+  }
+  const minY = TRAY_BAND.yMax + 72;
+  if (baseY < minY) baseY = minY;
   const w = Math.max(180, text.length * 24 + 54) * scale;
   const h = 52 * scale;
   const x = (DESIGN_W - w) * 0.5;
-  const y = plaqueYBase + rise - h * 0.5;
+  const y = Math.min(safeTop, baseY + rise) - h * 0.5;
   const borderHex = kind === 'hourglass'
     ? PLAY_PLAN_D_TOKENS.celadonRim
     : !theme.isClassic

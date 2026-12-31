@@ -18932,4 +18932,16 @@ tick 18.1  引 3.5  空 16.4 ms
   4. **P1-4 定格沙漏**：`powerup-gpu-fx.ts` 保留顶环 `240ms` 并新增全盘覆盖 `ringFrost`（直径 ≥ `max(designW×1.48, designH×0.96)`，`285ms`）及四角缓漂 `frostCrystal`；`effects-dispatch.ts` `HAPTIC_MAP` 补 `hourglass:activated → medium` 与 `hourglass:thaw-warn → light`。
 - **验证**：`framework:sync:check` / `typecheck`（0 错）/ `check:es5spread`（458 件）/ `check:tasks` / `kb:check` 全绿；10 套定向单测 **128/128** 全绿（含新 `powerup-p1-visual-and-haptic` 7/7、已更新 `powerup-gpu-vfx-polish` 8/8）；本次改动文件 `check:arch` 0 新增违规（存量 5 项均来自未触碰文件）。
 
+## WXG-T-1495
+
+- **标题**：beads·道具P2细节抛光（错峰弧线/升级特性/浮牌避让/音效乐句分层）
+- **负责**：本会话
+- **状态**：✅ 完成（2026-12-31）
+- **核心改动**：
+  1. **P2-1 换珠弧线扩容与错峰**：`motion-solver.ts` `POWERUP_SWAP_ARC_MAX` 由 24 提至 49（覆盖 Lv3 7×7）；`vfx-burst.ts::drawSwapArcs` 对 `count > 1` 分配波前错峰窗、跳过退化弧并沿推进方向渐亮（单弧兼容）。
+  2. **P2-2 智能链升级特性**：`powerup-smart-solver.ts::findBestWindowAnchor` 增可选 `focusColor` 加权（选色 3 分 / 异色 2 分）；`aiming-controller.ts` 与 `smart-exec.ts` 在 `cancelSmartSelect()` 前透传 Lv2/Lv3 选色；`smart-exec.ts` 将 `trayRestore` Lv2/Lv3 额外直归珠去重追加进 `powerup:used.affectedCells`。
+  3. **P2-3 浮牌避让与音效乐句分层**：`vfx-burst.ts::drawPowerupPlaque` 自适应避让高盘面、沙漏冻结条与上方连击飘字并钳位不低于 `TRAY_BAND.yMax + 72`；`solver-fx-queue.ts` 暴露 `visualActive` 并透传 `(waveIdx, waveTotal)`；`boot-state-hosts.ts` 与 `snapshot-ops.ts` 接入 `visualActive` 抑制门；`core-systems-wiring.ts::onVisualWaveImpact` 随波前奏响升调五声音阶与尾波定音（首波 `light` / ≥3 末波 `medium`）；`smart-exec.ts` 统一先 push/arm 后 emit `bead:placed` 消除 t=0 抢拍。
+- **验证**：`framework:sync:check` / `typecheck`（0 错）/ `check:es5spread`（458 件）/ `check:tasks` / `kb:check` 全绿；`powerup-p2-polish` 5/5 及 8 套既有套件（`powerup-p0-bugfixes`、`powerup-gpu-vfx-polish`、`powerup-gpu-vfx-events`、`powerup-v2-aiming-and-smart-vfx`、`powerup-phase1-unification`、`powerup-inventory-and-hourglass`、`effects-dispatch`、`replay-facility`）全绿。如实披露：`powerup-p1-visual-and-haptic` 中 `trayRestore` `delay >= 45` 条数受并行提交 `800a3376a`（改 Beat 2 短风弧 `delay: 42/74/106`）影响为 2/3；`powerup-upgrade-and-flow-aura` S7 轨道二有 3 项既有无关红灯；`check:arch` 5 项均为未触碰文件存量债。
+
+
 

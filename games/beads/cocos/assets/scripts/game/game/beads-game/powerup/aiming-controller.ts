@@ -35,10 +35,15 @@ export class PowerupAimingController {
 
   enter(type: PowerupType): void {
     const h = this._host;
-    h.cancelSmartSelect();
     const lv = h.powerupLevels[type];
+    const focusColor = lv >= 2
+      ? (h.tray.selectedSlot >= 0
+          ? h.tray.selectedColor
+          : (h.boardSelected ? (h.grid.cell(h.boardSelected.row, h.boardSelected.col)?.beadColorIdx ?? -1) : -1))
+      : -1;
+    h.cancelSmartSelect();
     if (type === 'windowRestore') {
-      const best = findBestWindowAnchor(h.grid, WINDOW_RESTORE_DIMS[lv]);
+      const best = findBestWindowAnchor(h.grid, WINDOW_RESTORE_DIMS[lv], focusColor >= 0 ? focusColor : undefined);
       h.fx.powerupVfx.setAiming('windowRestore', best.anchorRow, best.anchorCol, best.cells.length, 0);
       h.focusBoardCellIfOffscreen?.(best.anchorRow, best.anchorCol);
       return;

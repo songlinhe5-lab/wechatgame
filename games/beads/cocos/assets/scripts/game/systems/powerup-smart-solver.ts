@@ -178,26 +178,30 @@ export function selectAnchoredWindow(
 export function findBestWindowAnchor(
   grid: BeadGrid,
   winDim: readonly [number, number],
+  focusColor?: number,
 ): BestWindowAnchorResult {
   const rows = grid.rows;
   const cols = grid.cols;
   const [dh, dw] = winDim;
   const shapes: readonly (readonly [number, number])[] = dh === dw ? [[dh, dw]] : [[dh, dw], [dw, dh]];
+  const weighted = typeof focusColor === 'number' && focusColor >= 0;
   let bestRect: PowerupWindowRect = computeAnchoredWindowRect(grid, Math.floor(rows * 0.5), Math.floor(cols * 0.5), winDim);
-  let bestCount = -1;
+  let bestScore = -1;
   for (let si = 0; si < shapes.length; si++) {
     const sh = Math.min(rows, Math.max(1, shapes[si]![0]));
     const sw = Math.min(cols, Math.max(1, shapes[si]![1]));
     for (let r0 = 0; r0 + sh <= rows; r0++) {
       for (let c0 = 0; c0 + sw <= cols; c0++) {
-        let count = 0;
+        let score = 0;
         for (let r = r0; r < r0 + sh; r++) {
           for (let c = c0; c < c0 + sw; c++) {
-            if (grid.isMisplaced(r, c)) count += 1;
+            if (grid.isMisplaced(r, c)) {
+              score += !weighted ? 1 : grid.cell(r, c)!.beadColorIdx === focusColor ? 3 : 2;
+            }
           }
         }
-        if (count > bestCount) {
-          bestCount = count;
+        if (score > bestScore) {
+          bestScore = score;
           bestRect = { row: r0, col: c0, rows: sh, cols: sw };
         }
       }

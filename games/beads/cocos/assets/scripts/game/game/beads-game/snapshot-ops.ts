@@ -23,6 +23,7 @@ export interface SnapshotOpsHost {
   readonly _fx: FeedbackFx;
   readonly _board: BoardCameraController;
   readonly _grid: BeadGrid;
+  readonly _solverFx?: { readonly visualActive: boolean };
   /** 材质→触觉映射（宿主转发 `effects-dispatch.ts::hapticKindForMaterial`）。 */
   _hapticKindFor(type: string, payload: unknown): HapticKind | undefined;
 }
@@ -95,7 +96,7 @@ export function emitEvent<K extends keyof BeadsEvents>(g: SnapshotOpsHost, type:
   }
   // `[WXG-T-1154 · P0-4]` 批量落子进行中：`bead:placed` 帧 0 重复震动改由触底拍统一
   // 按「首拍 / 每 2 颗 / 末拍」节奏触发 light（⛔ 帧 0 抢跑 ⇒ 首拍提前 ~140ms）。
-  if (type === 'bead:placed' && g._fx.groupLanding) return;
+  if (type === 'bead:placed' && (g._fx.groupLanding || g._solverFx?.visualActive === true)) return;
   const kind = g._hapticKindFor(type as string, payload);
   if (kind !== undefined) {
     bus.emit('haptic:trigger', { kind });

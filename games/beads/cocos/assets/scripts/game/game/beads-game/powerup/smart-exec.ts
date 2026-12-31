@@ -126,11 +126,13 @@ function pullInOne(
     grid.retrieve(donor.row, donor.col);
     grid.fill(targetRow, targetCol, donorBead);
     host.setClockArmed();
-    host.emit('bead:placed', { row: targetRow, col: targetCol, colorIdx: donorBead });
     if (emitArc) host.fx.powerupVfx.pushSwapArc(donor.row, donor.col, targetRow, targetCol, donorBead);
-    if (mode === 'flight') host.fx.pushBoardToBoard(donor.row, donor.col, targetRow, targetCol, donorBead, flightOrder, flightTotal, baseDelayMs);
-    else if (mode === 'bonus') {
+    if (mode === 'flight') {
+      host.fx.pushBoardToBoard(donor.row, donor.col, targetRow, targetCol, donorBead, flightOrder, flightTotal, baseDelayMs);
+      host.emit('bead:placed', { row: targetRow, col: targetCol, colorIdx: donorBead });
+    } else if (mode === 'bonus') {
       host.fx.pushGroupLand(targetRow, targetCol, flightOrder);
+      host.emit('bead:placed', { row: targetRow, col: targetCol, colorIdx: donorBead });
       if (emitImpact) host.fx.registerCellImpact(targetRow, targetCol, donorBead);
     }
     host.conservation.check('smart pull-in fill');
@@ -140,13 +142,16 @@ function pullInOne(
   grid.setBead(targetRow, targetCol, donorBead);
   grid.setBead(donor.row, donor.col, targetBead);
   host.setClockArmed();
-  host.emit('bead:placed', { row: targetRow, col: targetCol, colorIdx: donorBead });
-  host.emit('bead:placed', { row: donor.row, col: donor.col, colorIdx: targetBead });
   if (emitArc) host.fx.powerupVfx.pushSwapArc(donor.row, donor.col, targetRow, targetCol, donorBead);
-  if (mode === 'flight') host.fx.pushBoardToBoard(donor.row, donor.col, targetRow, targetCol, donorBead, flightOrder, flightTotal, baseDelayMs);
-  else if (mode === 'bonus') {
+  if (mode === 'flight') {
+    host.fx.pushBoardToBoard(donor.row, donor.col, targetRow, targetCol, donorBead, flightOrder, flightTotal, baseDelayMs);
+    host.emit('bead:placed', { row: targetRow, col: targetCol, colorIdx: donorBead });
+    host.emit('bead:placed', { row: donor.row, col: donor.col, colorIdx: targetBead });
+  } else if (mode === 'bonus') {
     host.fx.pushGroupLand(targetRow, targetCol, flightOrder);
     host.fx.pushGroupLand(donor.row, donor.col, flightOrder);
+    host.emit('bead:placed', { row: targetRow, col: targetCol, colorIdx: donorBead });
+    host.emit('bead:placed', { row: donor.row, col: donor.col, colorIdx: targetBead });
     if (emitImpact) host.fx.registerCellImpact(targetRow, targetCol, donorBead);
   }
   host.conservation.check('smart pull-in swap');
@@ -249,7 +254,6 @@ function executeTrayAnchored(host: PowerupCoordinatorHost, anchorSlot: number, l
     }
     if (tray.takeBead(m.slot)) host.fx.shiftTrayFlightTargets(m.slot, -1);
     host.setClockArmed();
-    host.emit('bead:placed', { row: m.targetRow, col: m.targetCol, colorIdx: m.color, slot: m.slot });
     host.conservation.check('trayRestore smart');
     affected.push({ row: m.targetRow, col: m.targetCol });
     traySlots.push(m.slot);
@@ -279,6 +283,7 @@ function executeTrayAnchored(host: PowerupCoordinatorHost, anchorSlot: number, l
   for (let i = 0; i < executed.length; i++) {
     const ex = executed[i]!;
     host.fx.pushTrayToBoard(ex.slot, ex.targetRow, ex.targetCol, ex.color, i, executed.length, sweepBaseDelayMs);
+    host.emit('bead:placed', { row: ex.targetRow, col: ex.targetCol, colorIdx: ex.color, slot: ex.slot });
   }
 
   const moved = affected.length;
@@ -298,7 +303,14 @@ function executeTrayAnchored(host: PowerupCoordinatorHost, anchorSlot: number, l
         if (pickedSize === 1) break;
       }
       if (!picked) break;
-      if (pullInOne(host, picked.row, picked.col, new Set<number>(), true, 'bonus', k, bonusBudget, 0, k < 4)) bonusFixed += 1;
+      if (pullInOne(host, picked.row, picked.col, new Set<number>(), true, 'bonus', k, bonusBudget, 0, k < 4)) {
+        bonusFixed += 1;
+        let dup = false;
+        for (let ai = 0; ai < affected.length; ai++) {
+          if (affected[ai]!.row === picked.row && affected[ai]!.col === picked.col) { dup = true; break; }
+        }
+        if (!dup) affected.push({ row: picked.row, col: picked.col });
+      }
     }
   }
 
@@ -399,9 +411,9 @@ export function executeAnchoredPowerup(
       if (host.fx.pushBoardToBoard(m.row, m.col, m.donorRow, m.donorCol, m.targetBead, i, returns.length, baseDelayMs, true)) pushed += 1;
     }
   }
-  if (fixed > 0 && host.armVisualSolverFx) {
-    const landCells: AffectedCell[] = []; const landSteps: number[] = [];
-    if (isWindow) {
+  if (fixed > 0 && isWindow) {
+    if (host.armVisualSolverFx) {
+      const landCells: AffectedCell[] = []; const landSteps: number[] = [];
       let minD = 1e9; let maxD = -1e9;
       for (let i = 0; i < fixed; i++) { const d = fixedRes[i]!.row + fixedRes[i]!.col; if (d < minD) minD = d; if (d > maxD) maxD = d; }
       const span = Math.max(1, maxD - minD + 1);
@@ -414,10 +426,16 @@ export function executeAnchoredPowerup(
         if (!host.reduceMotion && !bandSeen[band]) { bandSeen[band] = true; waveImpacts.push({ step: band, row: r.row, col: r.col, colorIdx: r.donorBead }); }
       }
       host.armVisualSolverFx(targets, landCells, landSteps, 'windowRestore', waveImpacts);
-    } else {
-      for (let i = 0; i < fixed; i++) { landCells.push({ row: fixedRes[i]!.row, col: fixedRes[i]!.col }); landSteps.push(2); }
-      host.armVisualSolverFx(targets, landCells, landSteps, 'randomRestore');
     }
+    for (let i = 0; i < fixed; i++) {
+      const r = fixedRes[i]!;
+      host.emit('bead:placed', { row: r.row, col: r.col, colorIdx: r.donorBead });
+      if (r.swapped) host.emit('bead:placed', { row: r.donorRow, col: r.donorCol, colorIdx: r.targetBead });
+    }
+  } else if (fixed > 0 && host.armVisualSolverFx) {
+    const landCells: AffectedCell[] = []; const landSteps: number[] = [];
+    for (let i = 0; i < fixed; i++) { landCells.push({ row: fixedRes[i]!.row, col: fixedRes[i]!.col }); landSteps.push(2); }
+    host.armVisualSolverFx(targets, landCells, landSteps, 'randomRestore');
   }
 
   host.emit('powerup:used', { type, affectedCells: targets, effectiveLevel: level });
@@ -460,7 +478,12 @@ export function executePreauthorizedSmartPowerup(
     return executeAnchoredPowerup(host, 'trayRestore', 0, 0, -1, level, spendSource);
   }
   if (type === 'windowRestore') {
-    const best = findBestWindowAnchor(host.grid, WINDOW_RESTORE_DIMS[level]);
+    const focusColor = level >= 2
+      ? (host.tray.selectedSlot >= 0
+          ? host.tray.selectedColor
+          : (host.boardSelected ? (host.grid.cell(host.boardSelected.row, host.boardSelected.col)?.beadColorIdx ?? -1) : -1))
+      : -1;
+    const best = findBestWindowAnchor(host.grid, WINDOW_RESTORE_DIMS[level], focusColor >= 0 ? focusColor : undefined);
     return executeAnchoredPowerup(host, 'windowRestore', best.anchorRow, best.anchorCol, -1, level, spendSource);
   }
   const best = findBestSieveAnchor(host.grid, RANDOM_RESTORE_COUNTS[level], SIEVE_LOCAL_RADIUS_BY_LEVEL[level]);

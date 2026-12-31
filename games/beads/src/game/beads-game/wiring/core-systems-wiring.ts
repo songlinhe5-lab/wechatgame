@@ -7,7 +7,7 @@
 
 import { applyMaterialAudioRate, applyMaterialVolume, hapticForBatchImpact, resolveBeadMaterialFeedback } from '../../../config/bead-material-feedback.js';
 import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../../../config/ad-placements.js';
-import { AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_TRAY_LAND, AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL, AUDIO_TRAY_LAND_FIRST_RATE, AUDIO_TRAY_LAND_LAST_RATE, AUDIO_TRAY_LAND_MIN_INTERVAL, placeCadenceForBatch, placeVolumeForRate } from '../../../config/tuning/audio.js';
+import { AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_TRAY_LAND, AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL, AUDIO_TRAY_LAND_FIRST_RATE, AUDIO_TRAY_LAND_LAST_RATE, AUDIO_TRAY_LAND_MIN_INTERVAL, placeCadenceForBatch, placeVolumeForRate, samplePentatonicRate } from '../../../config/tuning/audio.js';
 import { IMPACT_TIER_BIG_MIN } from '../../../config/tuning/motion-flight.js';
 import { IRON_STAGE1_MS } from '../../../config/tuning/motion-wave.js';
 import { VFX_EVENT_BUS_TOPIC } from '../../../config/vfx-events.js';
@@ -150,7 +150,19 @@ export function buildSolverFxHost(t: CoreSystemsWiringTarget): SolverFxHost {
     isGridComplete() { return t._grid.isComplete(); },
     completeStage() { t._completeStage(); },
     transitionToClear() { t._machine.transition('level-clear'); },
-    onVisualWaveImpact(row, col, colorIdx) { t._fx.registerCellImpact(row, col, colorIdx); },
+    onVisualWaveImpact(row, col, colorIdx, waveIdx, waveTotal) {
+      t._fx.registerCellImpact(row, col, colorIdx);
+      const profile = resolveBeadMaterialFeedback(t._settings.values.beadStyle);
+      const isLast = waveIdx >= waveTotal - 1;
+      const finalRate = applyMaterialAudioRate(samplePentatonicRate(waveIdx), profile.place.rateMul);
+      t._sfx(AUDIO_CLIP_PLACE, {
+        rate: finalRate,
+        minInterval: isLast ? 0 : 0.04,
+        volume: applyMaterialVolume(profile.place.volumeMul * placeVolumeForRate(finalRate) * (isLast ? AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL : 1)),
+      });
+      if (isLast && waveTotal >= 3) t._emit('haptic:trigger', { kind: 'medium' });
+      else if (waveIdx === 0) t._emit('haptic:trigger', { kind: 'light' });
+    },
   };
 }
 

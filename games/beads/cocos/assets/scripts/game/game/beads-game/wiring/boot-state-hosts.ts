@@ -245,7 +245,7 @@ export function buildBootSetupHost(t: BootStateWiringTarget): BootSetupCoordinat
       return attachAudioCues(
         t._services.events,
         (clipId, opts) => t._sfx(clipId, opts),
-        () => t._fx.groupLanding,
+        () => t._fx.groupLanding || t._solverFx.visualActive,
         () => t._play._mode !== 'sprint',
         () => t.activeBeadStyle, // [WXG-T-1191] 试用面生效时 ASMR 材质随体验态（无试用 ⇒ 恒等旧值）
       );

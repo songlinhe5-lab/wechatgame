@@ -152,8 +152,8 @@ export const POWERUP_BRUSH_MOTE_COUNT = 4;
 export const POWERUP_FX_HOURGLASS_MS = 680;
 /** 道具结算奖励浮牌时长（ms；≤1.05s 爆发硬上限）。 */
 export const POWERUP_PLAQUE_MS = 1050;
-/** 道具换珠弧光池上限（构造期定长预分配）。 */
-export const POWERUP_SWAP_ARC_MAX = 24;
+/** 道具换珠弧光池上限（构造期定长预分配；扩容至 49 覆盖 Lv3 7×7 满格换珠）。 */
+export const POWERUP_SWAP_ARC_MAX = 49;
 /**
  * 扫光下/上沿。上沿取 `HUD_BAND.yMin` 而**不写字面 1214**（§3.1 顶部 HUD 带为冻结真源）：
  * 用户裁定「全屏」= 玩法全屏 `y∈[0, HUD_BAND.yMin]`，不得侵入 HUD 与胶囊避让区。
