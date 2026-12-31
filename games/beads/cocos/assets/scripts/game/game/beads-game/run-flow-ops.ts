@@ -121,13 +121,31 @@ export function reportCommand(g: RunFlowOpsHost, type: ReplayCommandType, args: 
   g._progress._onCommandApplied?.(type, args, g._play._playingMs);
 }
 
+export interface PowerupCommandMeta {
+  readonly smart?: 1;
+  readonly anchorRow?: number;
+  readonly anchorCol?: number;
+  readonly anchorSlot?: number;
+}
+
 /**
  * `[WXG-T-1358 · spec §2.3]` 道具命令上报：`effectiveLevel` 有值（显式 override 或玩家等级 > 1）
- * 时写 `level`（广告锁可辨），否则保持旧 `{ powerup }` 形状（旧录像逐字节兼容）。
+ * 时写 `level`（广告锁可辨）；`meta` 存在时补写智能锚点（零 spread，旧录像逐字节兼容）。
  */
-export function reportPowerupCommand(g: RunFlowOpsHost, type: PowerupType, effectiveLevel?: PowerupLevel): void {
+export function reportPowerupCommand(
+  g: RunFlowOpsHost,
+  type: PowerupType,
+  effectiveLevel?: PowerupLevel,
+  meta?: PowerupCommandMeta,
+): void {
   const args: Record<string, number | string> = { powerup: type };
   if (effectiveLevel !== undefined) args.level = effectiveLevel;
+  if (meta) {
+    if (meta.smart !== undefined) args.smart = meta.smart;
+    if (meta.anchorRow !== undefined) args.anchorRow = meta.anchorRow;
+    if (meta.anchorCol !== undefined) args.anchorCol = meta.anchorCol;
+    if (meta.anchorSlot !== undefined) args.anchorSlot = meta.anchorSlot;
+  }
   reportCommand(g, 'usePowerup', args);
 }
 

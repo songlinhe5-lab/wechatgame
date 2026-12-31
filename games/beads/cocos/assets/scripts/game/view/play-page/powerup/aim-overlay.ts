@@ -46,9 +46,9 @@ export function drawAimOverlay(
     ? `点托盘扫回 ${snap.aimingCount} 颗 · 点此取消`
     : aim === 'randomRestore'
       ? (snap.aimingFragCount > 0
-          ? `点棋盘筛 ${snap.aimingCount} 颗（孤豆 ${snap.aimingFragCount}）· 取消`
-          : `点棋盘筛出 ${snap.aimingCount} 颗 · 点此取消`)
-      : `点棋盘熨贴 ${snap.aimingCount} 颗 · 点此取消`;
+          ? `点圈内筛 ${snap.aimingCount} 颗(孤${snap.aimingFragCount}) · 点此取消`
+          : `点圈内筛出 ${snap.aimingCount} 颗 · 点此取消`)
+      : `点框内熨贴 ${snap.aimingCount} 颗 · 点此取消`;
   builder.rect(ban.x, ban.bottom - 3, ban.w, ban.h, {
     fill: withAlpha(WOOD_CONTROL_INK.btnDropShadow, 0.30),
     radius: ban.h * 0.5,

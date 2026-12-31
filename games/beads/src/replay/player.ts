@@ -209,12 +209,20 @@ export class ReplayPlayer {
       if (typeof bonus === 'number' && bonus > 0) sandbox.game.applySandboxRevive(bonus);
       return;
     }
-    // `[WXG-T-1358 · spec §2.5]` `usePowerup` 可选 `args.level`（1|2|3）：直调带覆盖的公开 API，
-    // 精确复现广告锁 Lv1 与高阶道具行为；缺省（旧录像）照走 `applyBotCommand`，由录像头等级或 `1` 生效。
+    // `[WXG-T-1358 · spec §2.5]` `usePowerup` 可选 `args.level`（1|2|3）；`args.smart === 1` 精确还原锚点。
     if (event.cmd === 'usePowerup') {
-      const level = event.args['level'];
-      if (level === 1 || level === 2 || level === 3) {
-        sandbox.game.usePowerup(String(event.args['powerup']) as PowerupType, level as PowerupLevel);
+      const rawLevel = event.args['level'];
+      const level = rawLevel === 1 || rawLevel === 2 || rawLevel === 3 ? (rawLevel as PowerupLevel) : undefined;
+      const powerup = String(event.args['powerup']) as PowerupType;
+      if (event.args['smart'] === 1) {
+        const anchorRow = typeof event.args['anchorRow'] === 'number' ? event.args['anchorRow'] : 0;
+        const anchorCol = typeof event.args['anchorCol'] === 'number' ? event.args['anchorCol'] : 0;
+        const anchorSlot = typeof event.args['anchorSlot'] === 'number' ? event.args['anchorSlot'] : -1;
+        sandbox.game.usePowerupAnchored(powerup, anchorRow, anchorCol, anchorSlot, level);
+        return;
+      }
+      if (level !== undefined) {
+        sandbox.game.usePowerup(powerup, level);
         return;
       }
     }

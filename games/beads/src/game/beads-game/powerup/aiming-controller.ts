@@ -17,6 +17,7 @@ import {
 } from '../../../config/tuning/gameplay-powerups.js';
 import {
   SIEVE_LOCAL_RADIUS_BY_LEVEL,
+  computeAnchoredWindowRect,
   findBestSieveAnchor,
   findBestWindowAnchor,
   selectAnchoredWindow,
@@ -39,11 +40,13 @@ export class PowerupAimingController {
     if (type === 'windowRestore') {
       const best = findBestWindowAnchor(h.grid, WINDOW_RESTORE_DIMS[lv]);
       h.fx.powerupVfx.setAiming('windowRestore', best.anchorRow, best.anchorCol, best.cells.length, 0);
+      h.focusBoardCellIfOffscreen?.(best.anchorRow, best.anchorCol);
       return;
     }
     if (type === 'randomRestore') {
       const best = findBestSieveAnchor(h.grid, RANDOM_RESTORE_COUNTS[lv], SIEVE_LOCAL_RADIUS_BY_LEVEL[lv]);
       h.fx.powerupVfx.setAiming('randomRestore', best.anchorRow, best.anchorCol, best.cells.length, best.fragCount);
+      h.focusBoardCellIfOffscreen?.(best.anchorRow, best.anchorCol);
       return;
     }
     const row = Math.floor(h.grid.rows * 0.5);
@@ -110,9 +113,31 @@ export class PowerupAimingController {
       return true;
     }
     const cell = hitGridCell(x, y);
-    if (cell) execAnchored(act, cell.row, cell.col, -1);
-    else this.cancel();
+    if (!cell) {
+      this.cancel();
+      return true;
+    }
+    if (this._isCellInCurrentPreview(act, cell.row, cell.col)) {
+      execAnchored(act, this._host.fx.powerupVfx.aimingRow, this._host.fx.powerupVfx.aimingCol, -1);
+    } else {
+      this.updatePreview(act, cell.row, cell.col);
+    }
     return true;
+  }
+
+  private _isCellInCurrentPreview(type: 'windowRestore' | 'randomRestore', row: number, col: number): boolean {
+    const h = this._host;
+    const aimR = h.fx.powerupVfx.aimingRow;
+    const aimC = h.fx.powerupVfx.aimingCol;
+    const lv = h.powerupLevels[type];
+    if (type === 'windowRestore') {
+      const rect = computeAnchoredWindowRect(h.grid, aimR, aimC, WINDOW_RESTORE_DIMS[lv]);
+      return row >= rect.row && row < rect.row + rect.rows && col >= rect.col && col < rect.col + rect.cols;
+    }
+    const r = SIEVE_LOCAL_RADIUS_BY_LEVEL[lv];
+    const dr = row - aimR;
+    const dc = col - aimC;
+    return dr * dr + dc * dc <= r * r;
   }
 
   updatePreview(type: PowerupType, row: number, col: number): void {

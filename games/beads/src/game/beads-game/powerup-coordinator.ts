@@ -34,6 +34,7 @@ import type { ToastTone } from '../../view/toast-view.js';
 import type { BoardAnchor } from './board-tap-router.js';
 import type { BeadConservation } from './bead-conservation.js';
 import type { FeedbackFx } from './feedback-fx.js';
+import type { PowerupCommandMeta } from './run-flow-ops.js';
 import { recordSolverLand, type SolverFxQueue } from './solver-fx-queue.js';
 import { TutorialScene4Consume } from './powerup/scene4-consume.js';
 import { HourglassFlow } from './powerup/hourglass-flow.js';
@@ -71,8 +72,16 @@ export interface PowerupCoordinatorHost {
   startPowerupAd(type: PowerupType, placement: string): void;
   cancelSmartSelect(): void; completeStage(): void; transitionToClear(): void;
   showHint(text: string, ttlMs: number, tone: ToastTone): void; clearHint(): void;
-  reportPowerupCommand(type: PowerupType, effectiveLevel?: PowerupLevel): void;
+  reportPowerupCommand(type: PowerupType, effectiveLevel?: PowerupLevel, meta?: PowerupCommandMeta): void;
   armSolverFx(cells: readonly { row: number; col: number }[], type?: PowerupType): void;
+  armVisualSolverFx?(
+    namedCells: readonly { readonly row: number; readonly col: number }[],
+    landCells: readonly { readonly row: number; readonly col: number }[],
+    landSteps: readonly number[],
+    type: 'windowRestore' | 'randomRestore',
+    waveImpacts?: readonly { readonly step: number; readonly row: number; readonly col: number; readonly colorIdx: number }[],
+  ): void;
+  focusBoardCellIfOffscreen?(row: number, col: number): void;
 }
 
 /**

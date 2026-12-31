@@ -8,73 +8,31 @@
  *  - 无 `Math.random()` / 无 `cc`/DOM / 无 `Set`/`Map` spread。
  */
 import { levelIdOf } from '../../../config/levels';
-import {
-  POWERUP_BUY_DENIED_HINT,
-  POWERUP_CAST_FREEZE_MAX_PER_LEVEL,
-  POWERUP_CAST_FREEZE_S,
-  POWERUP_TRAY_EMPTY_HINT,
-  RANDOM_RESTORE_COUNTS,
-  TRAY_RESTORE_BONUS_COUNTS,
-  WINDOW_RESTORE_DIMS,
-  type PowerupLevel,
-  type PowerupType,
-} from '../../../config/tuning/gameplay-powerups';
+import { POWERUP_BUY_DENIED_HINT, POWERUP_CAST_FREEZE_MAX_PER_LEVEL, POWERUP_CAST_FREEZE_S, POWERUP_TRAY_EMPTY_HINT, RANDOM_RESTORE_COUNTS, TRAY_RESTORE_BONUS_COUNTS, WINDOW_RESTORE_DIMS, type PowerupLevel, type PowerupType } from '../../../config/tuning/gameplay-powerups';
 import { PANEL_IN_MS } from '../../../config/tuning/menu-clear';
-import {
-  SIEVE_LOCAL_RADIUS_BY_LEVEL,
-  computeMisplacedClusterSizes,
-  encodeCellKeys,
-  findBestSieveAnchor,
-  findBestWindowAnchor,
-  findSmartPullInDonor,
-  pickSmartEvictLanding,
-  selectAnchoredWindow,
-  selectLocalIsolatedSieve,
-} from '../../../systems/powerup-smart-solver';
+import { FLIGHT_POOL_MAX } from '../../../config/tuning/motion-flight';
+import { SOLVER_HINT_MS } from '../../../config/tuning/motion-solver';
+import { SIEVE_LOCAL_RADIUS_BY_LEVEL, computeMisplacedClusterSizes, encodeCellKeys, findBestSieveAnchor, findBestWindowAnchor, findSmartPullInDonor, pickSmartEvictLanding, selectAnchoredWindow, selectLocalIsolatedSieve } from '../../../systems/powerup-smart-solver';
 import { normalizePowerupLevel } from '../../../systems/powerup-upgrade';
 import type { AffectedCell, MisplacedBead, PowerupWindowRect } from '../../../systems/powerups';
-import {
-  VFX_EVENT_BUS_TOPIC,
-  createVfxEmitEvent,
-  fillPowerupVfxEvent,
-} from '../../../config/vfx-events';
+import { VFX_EVENT_BUS_TOPIC, createVfxEmitEvent, fillPowerupVfxEvent } from '../../../config/vfx-events';
 import type { BeadGrid } from '../../../entities/grid';
 import type { PowerupCoordinatorHost } from '../powerup-coordinator';
+import type { PowerupCommandMeta } from '../run-flow-ops';
 
 const _powerupVfxEvent = createVfxEmitEvent();
 
 /** 统一发射老三件 GPU `powerup-sweep` 事件（热路径零分配，供智能链与旧链共用）。 */
 export function emitPowerupSweepVfx(
-  host: PowerupCoordinatorHost,
-  type: PowerupType,
-  opts: {
-    readonly anchorRow: number;
-    readonly anchorCol: number;
-    readonly beadCount: number;
-    readonly windowRect?: PowerupWindowRect;
-    readonly radiusCells?: number;
-    readonly traySpan?: { readonly minSlot: number; readonly maxSlot: number };
-  },
+  host: PowerupCoordinatorHost, type: PowerupType,
+  opts: { readonly anchorRow: number; readonly anchorCol: number; readonly beadCount: number; readonly windowRect?: PowerupWindowRect; readonly radiusCells?: number; readonly traySpan?: { readonly minSlot: number; readonly maxSlot: number } },
 ): void {
-  const r = opts.windowRect;
-  const ts = opts.traySpan;
+  const r = opts.windowRect; const ts = opts.traySpan;
   const ev = type === 'windowRestore'
-    ? fillPowerupVfxEvent(_powerupVfxEvent, {
-        powerupKind: 'windowRestore', x: 0, y: 0, rectX: r ? r.col : 0, rectY: r ? r.row : 0,
-        rectW: r ? r.cols : 0, rectH: r ? r.rows : 0, anchorRow: opts.anchorRow, anchorCol: opts.anchorCol,
-        beadCount: opts.beadCount, durationMs: 650,
-      })
+    ? fillPowerupVfxEvent(_powerupVfxEvent, { powerupKind: 'windowRestore', x: 0, y: 0, rectX: r ? r.col : 0, rectY: r ? r.row : 0, rectW: r ? r.cols : 0, rectH: r ? r.rows : 0, anchorRow: opts.anchorRow, anchorCol: opts.anchorCol, beadCount: opts.beadCount, durationMs: 650 })
     : type === 'randomRestore'
-      ? fillPowerupVfxEvent(_powerupVfxEvent, {
-          powerupKind: 'randomRestore', x: 0, y: 0, radiusPx: opts.radiusCells ?? 0,
-          anchorRow: opts.anchorRow, anchorCol: opts.anchorCol, beadCount: opts.beadCount, durationMs: 620,
-        })
-      : fillPowerupVfxEvent(_powerupVfxEvent, {
-          powerupKind: 'trayRestore', x: 0, y: 0, toX: 0, toY: 0,
-          rectX: ts ? ts.minSlot : 0,
-          rectW: ts ? Math.max(1, ts.maxSlot - ts.minSlot + 1) : 0,
-          anchorRow: opts.anchorRow, anchorCol: opts.anchorCol, beadCount: opts.beadCount, durationMs: 560,
-        });
+      ? fillPowerupVfxEvent(_powerupVfxEvent, { powerupKind: 'randomRestore', x: 0, y: 0, radiusPx: opts.radiusCells ?? 0, anchorRow: opts.anchorRow, anchorCol: opts.anchorCol, beadCount: opts.beadCount, durationMs: 620 })
+      : fillPowerupVfxEvent(_powerupVfxEvent, { powerupKind: 'trayRestore', x: 0, y: 0, toX: 0, toY: 0, rectX: ts ? ts.minSlot : 0, rectW: ts ? Math.max(1, ts.maxSlot - ts.minSlot + 1) : 0, anchorRow: opts.anchorRow, anchorCol: opts.anchorCol, beadCount: opts.beadCount, durationMs: 560 });
   host.services?.events.emit(VFX_EVENT_BUS_TOPIC, ev);
 }
 
@@ -126,64 +84,58 @@ function tryAuthorizeDirect(host: PowerupCoordinatorHost, type: PowerupType): Sp
 
 /** 计入使用统计 + 免费额度落档 + 库存/购豆埋点。 */
 function finalizeSpend(
-  host: PowerupCoordinatorHost,
-  type: PowerupType,
-  source: SpendSource,
-  level: PowerupLevel,
+  host: PowerupCoordinatorHost, type: PowerupType, source: SpendSource, level: PowerupLevel,
+  anchorRow: number, anchorCol: number, anchorSlot = -1,
 ): void {
-  if (source === 'purchase' || source === 'ad') {
-    host.powerups.recordExternalPurchase(type);
-  } else {
-    host.powerups.recordExternalUse(type, source === 'free');
-  }
+  if (source === 'purchase' || source === 'ad') host.powerups.recordExternalPurchase(type);
+  else host.powerups.recordExternalUse(type, source === 'free');
   if (source === 'free' && !host.replaySandbox) {
     host.onPowerupFreeSpent?.(host.powerups.freeDepleted);
   } else if ((source === 'inventory' || (source === 'purchase' && host.onConsumePowerupInventory)) && !host.replaySandbox) {
     const lv = host.levels[host.levelIndex];
     host.emit('powerup_inventory_used', {
-      type,
-      levelId: lv ? levelIdOf(lv) : '',
-      mode: host.mode,
-      source: source === 'purchase' ? 'purchase' : 'inventory',
+      type, levelId: lv ? levelIdOf(lv) : '', mode: host.mode, source: source === 'purchase' ? 'purchase' : 'inventory',
     });
   }
-  host.reportPowerupCommand(type, level);
+  const meta: PowerupCommandMeta = anchorSlot >= 0
+    ? { smart: 1, anchorRow, anchorCol, anchorSlot }
+    : { smart: 1, anchorRow, anchorCol };
+  host.reportPowerupCommand(type, level, meta);
 }
 
-/** 对目标格执行一次四级 Pull-In 归位（仅操作错位格 / 空格；守恒自检）。 */
+interface PullInResult {
+  readonly row: number; readonly col: number; readonly donorRow: number; readonly donorCol: number;
+  readonly donorBead: number; readonly targetBead: number; readonly swapped: boolean;
+}
+
+/** 对目标格执行一次四级 Pull-In 归位（仅操作错位格/空格；守恒自检）。 */
 function pullInOne(
-  host: PowerupCoordinatorHost,
-  targetRow: number,
-  targetCol: number,
-  protectedKeys: ReadonlySet<number>,
-  emitArc: boolean,
-  pushFlight: boolean,
-  flightOrder: number,
-  flightTotal: number,
-): boolean {
+  host: PowerupCoordinatorHost, targetRow: number, targetCol: number, protectedKeys: ReadonlySet<number>,
+  emitArc: boolean, mode: 'flight' | 'wave' | 'bonus', flightOrder: number, flightTotal: number,
+  baseDelayMs = 0, emitImpact = false,
+): PullInResult | null {
   const grid = host.grid;
   const targetCell = grid.cell(targetRow, targetCol);
-  if (!targetCell || targetCell.state === 'locked') return false;
-  if (targetCell.state === 'filled' && !grid.isMisplaced(targetRow, targetCol)) return false;
-
+  if (!targetCell || targetCell.state === 'locked') return null;
+  if (targetCell.state === 'filled' && !grid.isMisplaced(targetRow, targetCol)) return null;
   const donor = findSmartPullInDonor(grid, targetRow, targetCol, protectedKeys);
-  if (!donor) return false;
+  if (!donor) return null;
   const donorBead = grid.cell(donor.row, donor.col)!.beadColorIdx;
   host.conservation.mark();
-
   if (targetCell.state === 'empty') {
     grid.retrieve(donor.row, donor.col);
     grid.fill(targetRow, targetCol, donorBead);
     host.setClockArmed();
     host.emit('bead:placed', { row: targetRow, col: targetCol, colorIdx: donorBead });
     if (emitArc) host.fx.powerupVfx.pushSwapArc(donor.row, donor.col, targetRow, targetCol, donorBead);
-    if (pushFlight) host.fx.pushBoardToBoard(donor.row, donor.col, targetRow, targetCol, donorBead, flightOrder, flightTotal);
-    else host.fx.pushGroupLand(targetRow, targetCol, flightOrder);
-    host.fx.registerCellImpact(targetRow, targetCol, donorBead);
+    if (mode === 'flight') host.fx.pushBoardToBoard(donor.row, donor.col, targetRow, targetCol, donorBead, flightOrder, flightTotal, baseDelayMs);
+    else if (mode === 'bonus') {
+      host.fx.pushGroupLand(targetRow, targetCol, flightOrder);
+      if (emitImpact) host.fx.registerCellImpact(targetRow, targetCol, donorBead);
+    }
     host.conservation.check('smart pull-in fill');
-    return true;
+    return { row: targetRow, col: targetCol, donorRow: donor.row, donorCol: donor.col, donorBead, targetBead: 0, swapped: false };
   }
-
   const targetBead = targetCell.beadColorIdx;
   grid.setBead(targetRow, targetCol, donorBead);
   grid.setBead(donor.row, donor.col, targetBead);
@@ -191,33 +143,22 @@ function pullInOne(
   host.emit('bead:placed', { row: targetRow, col: targetCol, colorIdx: donorBead });
   host.emit('bead:placed', { row: donor.row, col: donor.col, colorIdx: targetBead });
   if (emitArc) host.fx.powerupVfx.pushSwapArc(donor.row, donor.col, targetRow, targetCol, donorBead);
-  if (pushFlight) {
-    host.fx.pushBoardToBoard(donor.row, donor.col, targetRow, targetCol, donorBead, flightOrder, flightTotal);
-  } else {
+  if (mode === 'flight') host.fx.pushBoardToBoard(donor.row, donor.col, targetRow, targetCol, donorBead, flightOrder, flightTotal, baseDelayMs);
+  else if (mode === 'bonus') {
     host.fx.pushGroupLand(targetRow, targetCol, flightOrder);
     host.fx.pushGroupLand(donor.row, donor.col, flightOrder);
+    if (emitImpact) host.fx.registerCellImpact(targetRow, targetCol, donorBead);
   }
-  host.fx.registerCellImpact(targetRow, targetCol, donorBead);
-  host.fx.registerCellImpact(donor.row, donor.col, targetBead);
   host.conservation.check('smart pull-in swap');
-  return true;
+  return { row: targetRow, col: targetCol, donorRow: donor.row, donorCol: donor.col, donorBead, targetBead, swapped: true };
 }
 
 /** 扫豆刷锚定执行：托盘空明确提示 + 预剔除全量目标格防倒序碰撞 + 智能换出落点 + 尾扫奖励。 */
-function executeTrayAnchored(
-  host: PowerupCoordinatorHost,
-  anchorSlot: number,
-  level: PowerupLevel,
-  preauthorizedSource?: 'purchase' | 'ad',
-): boolean {
-  const grid = host.grid;
-  const tray = host.tray;
-  const empties: AffectedCell[] = [];
-  const emptyByColor: AffectedCell[][] = [];
-  const misplacedByColor: AffectedCell[][] = [];
-  const byColor: AffectedCell[][] = [];
+function executeTrayAnchored(host: PowerupCoordinatorHost, anchorSlot: number, level: PowerupLevel, preauthorizedSource?: 'purchase' | 'ad'): boolean {
+  const grid = host.grid; const tray = host.tray;
+  const empties: AffectedCell[] = []; const emptyByColor: AffectedCell[][] = [];
+  const misplacedByColor: AffectedCell[][] = []; const byColor: AffectedCell[][] = [];
   let misplacedCount = 0;
-
   for (let r = 0; r < grid.rows; r++) {
     for (let c = 0; c < grid.cols; c++) {
       const cell = grid.cell(r, c)!;
@@ -225,98 +166,59 @@ function executeTrayAnchored(
       const req = grid.requiredColor(r, c);
       const mis = cell.state === 'filled' && grid.isMisplaced(r, c);
       if (mis) misplacedCount += 1;
-      if (cell.state === 'empty') {
-        const pt = { row: r, col: c };
-        empties.push(pt);
-        (emptyByColor[req] ??= []).push(pt);
-      } else if (mis) {
-        (misplacedByColor[req] ??= []).push({ row: r, col: c });
-      }
+      if (cell.state === 'empty') { const pt = { row: r, col: c }; empties.push(pt); (emptyByColor[req] ??= []).push(pt); }
+      else if (mis) (misplacedByColor[req] ??= []).push({ row: r, col: c });
     }
   }
   // 空位优先：同色有空槽时绝不挤占错位珠，杜绝多余换出动画。
   const colorLen = Math.max(emptyByColor.length, misplacedByColor.length);
   for (let colIdx = 0; colIdx < colorLen; colIdx++) {
-    const eList = emptyByColor[colIdx];
-    const mList = misplacedByColor[colIdx];
+    const eList = emptyByColor[colIdx]; const mList = misplacedByColor[colIdx];
     if (!eList && !mList) continue;
     const merged: AffectedCell[] = [];
     if (eList) for (let j = 0; j < eList.length; j++) merged.push(eList[j]!);
     if (mList) for (let j = 0; j < mList.length; j++) merged.push(mList[j]!);
     byColor[colIdx] = merged;
   }
-  if (tray.holdingCount <= 0 || empties.length <= 0) {
-    host.showHint(POWERUP_TRAY_EMPTY_HINT, 1600, 'warning');
-    return false;
-  }
+  if (tray.holdingCount <= 0 || empties.length <= 0) { host.showHint(POWERUP_TRAY_EMPTY_HINT, 1600, 'warning'); return false; }
   if (misplacedCount === 0 && empties.length === 0) return false;
-
-  // 第一阶段：先为全部托盘持珠分配互不重复的目标格并锁定 targetKeys，再过滤换出空格池，
-  // 杜绝前一颗换出珠占掉后一颗托盘珠的目标空格（对齐 `powerups.ts::planTray` 守恒不变式）。
+  // 第一阶段：先为全部托盘持珠分配互不重复的目标格并锁定 targetKeys，再过滤换出空格池。
   interface DraftAssign { slot: number; color: number; targetRow: number; targetCol: number; }
-  const assigned: DraftAssign[] = [];
-  const usedTargets = new Set<number>();
+  const assigned: DraftAssign[] = []; const usedTargets = new Set<number>();
   for (let slot = 0; slot < tray.capacity; slot++) {
     const s = tray.slot(slot);
     if (!s || s.state === 'free') continue;
     const cands = byColor[s.colorIdx];
     let picked: AffectedCell | null = null;
     while (cands && cands.length > 0) {
-      const next = cands.shift()!;
-      const k = next.row * 1024 + next.col;
+      const next = cands.shift()!; const k = next.row * 1024 + next.col;
       if (!usedTargets.has(k)) { picked = next; usedTargets.add(k); break; }
     }
     if (picked) assigned.push({ slot, color: s.colorIdx, targetRow: picked.row, targetCol: picked.col });
   }
-  if (assigned.length === 0) {
-    host.showHint(POWERUP_TRAY_EMPTY_HINT, 1600, 'warning');
-    return false;
-  }
-
+  if (assigned.length === 0) { host.showHint(POWERUP_TRAY_EMPTY_HINT, 1600, 'warning'); return false; }
   const source: SpendSource | null = preauthorizedSource ?? tryAuthorizeDirect(host, 'trayRestore');
   if (!source) {
-    if (!host.powerups.canPurchase('trayRestore')) {
-      host.showHint(POWERUP_BUY_DENIED_HINT, 0, 'warning');
-      return false;
-    }
-    host.clearHint();
-    host.setPendingBuy('trayRestore');
-    host.openBuyConfirmModal(host.reduceMotion ? 0 : PANEL_IN_MS);
-    return false;
+    if (!host.powerups.canPurchase('trayRestore')) { host.showHint(POWERUP_BUY_DENIED_HINT, 0, 'warning'); return false; }
+    host.clearHint(); host.setPendingBuy('trayRestore'); host.openBuyConfirmModal(host.reduceMotion ? 0 : PANEL_IN_MS); return false;
   }
-
   interface PlanItem { slot: number; color: number; targetRow: number; targetCol: number; evictRow: number; evictCol: number; }
-  const plan: PlanItem[] = [];
-  const freeEmpties: AffectedCell[] = [];
-  for (let i = 0; i < empties.length; i++) {
-    const e = empties[i]!;
-    if (!usedTargets.has(e.row * 1024 + e.col)) freeEmpties.push(e);
-  }
-  const takeEmptyIdx = (r: number, c: number): number => {
-    for (let i = 0; i < freeEmpties.length; i++) {
-      if (freeEmpties[i]!.row === r && freeEmpties[i]!.col === c) return i;
-    }
-    return -1;
-  };
+  const plan: PlanItem[] = []; const freeEmpties: AffectedCell[] = [];
+  for (let i = 0; i < empties.length; i++) { const e = empties[i]!; if (!usedTargets.has(e.row * 1024 + e.col)) freeEmpties.push(e); }
+  const takeEmptyIdx = (r: number, c: number): number => { for (let i = 0; i < freeEmpties.length; i++) if (freeEmpties[i]!.row === r && freeEmpties[i]!.col === c) return i; return -1; };
   for (let i = 0; i < assigned.length; i++) {
-    const a = assigned[i]!;
-    const cell = grid.cell(a.targetRow, a.targetCol)!;
-    let evictRow = -1;
-    let evictCol = -1;
+    const a = assigned[i]!; const cell = grid.cell(a.targetRow, a.targetCol)!;
+    let evictRow = -1; let evictCol = -1;
     if (cell.state !== 'empty') {
       const evict = pickSmartEvictLanding(grid, freeEmpties, cell.beadColorIdx);
       if (!evict) continue;
       const ei = takeEmptyIdx(evict.row, evict.col);
       if (ei >= 0) freeEmpties.splice(ei, 1);
-      evictRow = evict.row;
-      evictCol = evict.col;
+      evictRow = evict.row; evictCol = evict.col;
     }
     plan.push({ slot: a.slot, color: a.color, targetRow: a.targetRow, targetCol: a.targetCol, evictRow, evictCol });
   }
-  if (plan.length === 0) {
-    host.showHint(POWERUP_TRAY_EMPTY_HINT, 1600, 'warning');
-    return false;
-  }
+  if (plan.length === 0) { host.showHint(POWERUP_TRAY_EMPTY_HINT, 1600, 'warning'); return false; }
 
   host.clearHint();
   host.fx.powerupVfx.clearSwapArcs();
@@ -397,7 +299,7 @@ function executeTrayAnchored(
         if (pickedSize === 1) break;
       }
       if (!picked) break;
-      if (pullInOne(host, picked.row, picked.col, new Set<number>(), true, false, k, bonusBudget)) bonusFixed += 1;
+      if (pullInOne(host, picked.row, picked.col, new Set<number>(), true, 'bonus', k, bonusBudget, 0, k < 4)) bonusFixed += 1;
     }
   }
 
@@ -415,7 +317,7 @@ function executeTrayAnchored(
   if (host.castFreezeCountThisLevel < POWERUP_CAST_FREEZE_MAX_PER_LEVEL) {
     host.armCastFreeze(POWERUP_CAST_FREEZE_S);
   }
-  finalizeSpend(host, 'trayRestore', source, level);
+  finalizeSpend(host, 'trayRestore', source, level, toRow, toCol, anchorSlot);
   if (grid.isComplete()) {
     if (host.mode === 'sprint') host.completeStage();
     else host.transitionToClear();
@@ -468,12 +370,41 @@ export function executeAnchoredPowerup(
   host.fx.powerupVfx.clearSwapArcs();
   host.fx.beginPlaceBatch();
   const protectedKeys = encodeCellKeys(targets);
-  let fixed = 0;
+  const baseDelayMs = host.reduceMotion ? 0 : SOLVER_HINT_MS;
+  const fixedRes: PullInResult[] = [];
+  const returns: PullInResult[] = [];
   for (let i = 0; i < targets.length; i++) {
     const t = targets[i]!;
     if (!host.grid.isMisplaced(t.row, t.col)) continue;
-    if (pullInOne(host, t.row, t.col, protectedKeys, true, !isWindow, i, targets.length)) {
-      fixed += 1;
+    const res = pullInOne(host, t.row, t.col, protectedKeys, true, isWindow ? 'wave' : 'flight', fixedRes.length, targets.length, baseDelayMs, false);
+    if (res) { fixedRes.push(res); if (!isWindow && res.swapped) returns.push(res); }
+  }
+  const fixed = fixedRes.length;
+  if (!isWindow && returns.length > 0) {
+    let pushed = fixed;
+    for (let i = 0; i < returns.length && pushed < FLIGHT_POOL_MAX; i++) {
+      const m = returns[i]!;
+      if (host.fx.pushBoardToBoard(m.row, m.col, m.donorRow, m.donorCol, m.targetBead, i, returns.length, baseDelayMs, true)) pushed += 1;
+    }
+  }
+  if (fixed > 0 && host.armVisualSolverFx) {
+    const landCells: AffectedCell[] = []; const landSteps: number[] = [];
+    if (isWindow) {
+      let minD = 1e9; let maxD = -1e9;
+      for (let i = 0; i < fixed; i++) { const d = fixedRes[i]!.row + fixedRes[i]!.col; if (d < minD) minD = d; if (d > maxD) maxD = d; }
+      const span = Math.max(1, maxD - minD + 1);
+      const bandSeen = [false, false, false, false];
+      const waveImpacts: { step: number; row: number; col: number; colorIdx: number }[] = [];
+      for (let i = 0; i < fixed; i++) {
+        const r = fixedRes[i]!;
+        const band = Math.min(3, Math.floor(((r.row + r.col) - minD) * 4 / span));
+        landCells.push({ row: r.row, col: r.col }); landSteps.push(band);
+        if (!host.reduceMotion && !bandSeen[band]) { bandSeen[band] = true; waveImpacts.push({ step: band, row: r.row, col: r.col, colorIdx: r.donorBead }); }
+      }
+      host.armVisualSolverFx(targets, landCells, landSteps, 'windowRestore', waveImpacts);
+    } else {
+      for (let i = 0; i < fixed; i++) { landCells.push({ row: fixedRes[i]!.row, col: fixedRes[i]!.col }); landSteps.push(2); }
+      host.armVisualSolverFx(targets, landCells, landSteps, 'randomRestore');
     }
   }
 
@@ -492,7 +423,7 @@ export function executeAnchoredPowerup(
     host.fx.powerupVfx.startPlaque(`筛出 ${fixed} 颗`, 'randomRestore');
     emitPowerupSweepVfx(host, 'randomRestore', { anchorRow, anchorCol, beadCount: fixed, radiusCells: radius });
   }
-  finalizeSpend(host, type, source, level);
+  finalizeSpend(host, type, source, level, anchorRow, anchorCol, -1);
   if (host.grid.isComplete()) {
     if (host.mode === 'sprint') host.completeStage();
     else host.transitionToClear();

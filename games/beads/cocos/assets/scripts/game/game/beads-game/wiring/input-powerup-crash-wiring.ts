@@ -3,6 +3,8 @@
  * 依赖字面量逐行迁出（`self.`/`this.` → `t.`）。
  */
 
+import { PUZZLE_BAND, liveVisibleXMaxVal, liveVisibleXMinVal } from '../../../config/tuning/layout';
+import type { PowerupCommandMeta } from '../run-flow-ops';
 import { requestRewardedAd } from '../effects-dispatch';
 import type { BeadsPhase, GameMode } from '../../state';
 import type { InputRouterHost } from '../input-router';
@@ -80,7 +82,7 @@ export interface InputPowerupCrashWiringTarget {
   _powerupLevels: PowerupLevels;
   _powerups: PowerupSystem;
   _replaySandbox: boolean;
-  _reportPowerupCommand(type: PowerupType, effectiveLevel?: PowerupLevel): void;
+  _reportPowerupCommand(type: PowerupType, effectiveLevel?: PowerupLevel, meta?: PowerupCommandMeta): void;
   _reviveBonusSec: number;
   _reviveCount: number;
   _routeTap(x: number, y: number): void;
@@ -181,8 +183,25 @@ export function buildPowerupCoordinatorHost(t: InputPowerupCrashWiringTarget): P
     showHint(text, ttlMs, tone) { t._showHint(text, ttlMs, tone); },
     clearHint() { t._clearHint(); },
     emit(type, payload) { t._emit(type, payload); },
-    reportPowerupCommand(type, effectiveLevel) { t._reportPowerupCommand(type, effectiveLevel); },
+    reportPowerupCommand(type, effectiveLevel, meta) { t._reportPowerupCommand(type, effectiveLevel, meta); },
     armSolverFx(cells, type) { t._solverFx.arm(cells, type); },
+    armVisualSolverFx(namedCells, landCells, landSteps, type, waveImpacts) {
+      t._solverFx.armVisual(namedCells, landCells, landSteps, type, waveImpacts);
+    },
+    focusBoardCellIfOffscreen(row, col) {
+      const lay = t._play._layout;
+      const half = lay.cell * 0.5;
+      const cx = lay.left + half + lay.pitch * col;
+      const cy = lay.top - half - lay.pitch * row;
+      if (
+        cx < liveVisibleXMinVal() + half
+        || cx > liveVisibleXMaxVal() - half
+        || cy < PUZZLE_BAND.yMin + half
+        || cy > PUZZLE_BAND.yMax - half
+      ) {
+        t._board.focusCell(row, col);
+      }
+    },
     completeStage() { t._completeStage(); },
     transitionToClear() { t._machine.transition('level-clear'); },
   };

@@ -86,7 +86,7 @@ import { RunStateSession } from './beads-game/run-state-session.js';
 import { hapticKindForMaterial } from './beads-game/effects-dispatch.js';
 import type { HapticKind } from '@wxgame/framework';
 import { applyDragResidual, emitEvent, type SnapshotOpsHost } from './beads-game/snapshot-ops.js';
-import { applySettingsAction as opsApplySettingsAction, armDeniedFx, clearComboPresentations as opsClearComboPresentations, clearHint, countAction, giveTrayBead as opsGiveTrayBead, hitGridCellAt, maybeColorCue, openFailModal, pauseForAssistStop as opsPauseForAssistStop, reportCommand, reportPowerupCommand, resetOnboarding as opsResetOnboarding, setClearProgressiveMeta as opsSetClearProgressiveMeta, setFailConfirming, showHint, takeOverFromBot as opsTakeOverFromBot, trayCanExpand, trayDrawRows, trayExpandFree, type RunFlowOpsHost } from './beads-game/run-flow-ops.js';
+import { applySettingsAction as opsApplySettingsAction, armDeniedFx, clearComboPresentations as opsClearComboPresentations, clearHint, countAction, giveTrayBead as opsGiveTrayBead, hitGridCellAt, maybeColorCue, openFailModal, pauseForAssistStop as opsPauseForAssistStop, reportCommand, reportPowerupCommand, resetOnboarding as opsResetOnboarding, setClearProgressiveMeta as opsSetClearProgressiveMeta, setFailConfirming, showHint, takeOverFromBot as opsTakeOverFromBot, trayCanExpand, trayDrawRows, trayExpandFree, type PowerupCommandMeta, type RunFlowOpsHost } from './beads-game/run-flow-ops.js';
 import { projectSnapshot, type SnapshotSource } from './beads-game/snapshot-projection.js';
 import { buildRankPanelOptions, buildSnapshotSource, type RankSnapshotWiringTarget } from './beads-game/wiring/rank-snapshot-wiring.js';
 import { buildSolverFxHost, buildGameSettingsHost, buildFeedbackFxHost, buildBoardCameraHost, buildHudRouterHost, buildBoardTapRouterHost, buildControlMapHost, buildPanelRouterHost, type CoreSystemsWiringTarget } from './beads-game/wiring/core-systems-wiring.js';
@@ -580,19 +580,20 @@ export class BeadsGame {
   private _runSmartSelect(): void { this._boardInteraction._runSmartSelect(); }
   // #endregion
   // #region powerups-solver 道具与解环器（域实现见 `beads-game/powerup-coordinator.ts`）
-  /** S2 route 2 — 道具卡点击一次原子结算（powerups §2.3；库存→豆购→免费腿；域实现见 `powerup-coordinator.ts`）。 */
+  /** S2 route 2 — 道具卡点击原子结算（powerups §2.3）。 */
   usePowerup(type: PowerupType, levelOverride?: PowerupLevel): boolean { return this._powerupCoord.usePowerup(type, levelOverride); }
-  /** `[WXG-T-1356 · spec §2.4-2]` **定格沙漏**发动腿（I-3）：冻结主钟，库存腿→豆购腿；重入判据在协调器内。 */
+  usePowerupAnchored(type: PowerupType, row: number, col: number, slot = -1, levelOverride?: PowerupLevel): boolean { return this._powerupCoord.usePowerupAnchored(type, row, col, slot, levelOverride); }
+  /** 定格沙漏发动腿。 */
   useHourglass(): boolean { return this._powerupCoord.useHourglass(); }
-  /** `[WXG-T-1361 · B2=A]` HUD 点击定格沙漏入口：库存优先直用；未放行则开统一 100 豆购买确认窗（防误触）。 */
+  /** HUD 点击定格沙漏入口。 */
   requestHourglassFromHud(): boolean { return this._powerupCoord.requestHourglassFromHud(); }
-  /** 注入账号级免费额度耗尽标志（§3.6 v1.95；透传 {@link PowerupSystem.setFreeDepleted}）。 */
+  /** 注入账号级免费耗尽标志。 */
   setPowerupFreeDepleted(flags: Partial<Record<PowerupType, boolean>>): void { this._powerupCoord.setPowerupFreeDepleted(flags); }
-  /** 确认购买（双通道弹窗「豆子购买」）：扣豆一次 + 生效一次 + 关窗；不足 ⇒ 轻提示零扣款（powerups-v2 §2.6）。 */
+  /** 确认购买（豆购）。 */
   confirmPowerupBuy(): boolean { return this._powerupCoord.confirmPowerupBuy(); }
-  /** 取消购买（弹窗右上叉 / 点板外）：零副作用关窗。 */
+  /** 取消购买。 */
   cancelPowerupBuy(): void { this._powerupCoord.cancelPowerupBuy(); }
-  /** 双通道弹窗「看视频」腿（powerups-v2 §2.6）：仅 `onRewarded` 生效；`onDismissed`/`onError` 不发奖留窗。 */
+  /** 双通道弹窗「看视频」腿。 */
   watchPowerupAd(): boolean { return this._powerupCoord.watchPowerupAd(); }
   /** `[WXG-T-1222]` 包 3：fail 弹窗 Q 弹时钟起跳（体见 `run-flow-ops.ts`；重入由 `ModalLifecycle.open` 兜底）。 */
   protected _openFailModal(): void { openFailModal(this._wiring); }
@@ -632,7 +633,7 @@ export class BeadsGame {
   /** 录制上报（EP15-S3）：公开玩法命令**成功后**的单点透传（无钩子 = 零开销）。 */
   protected _reportCommand(type: ReplayCommandType, args: ReplayCommandArgs): void { reportCommand(this._wiring, type, args); }
   /** `[WXG-T-1358 · spec §2.3]` 道具命令上报（体见 `run-flow-ops.ts`；旧录像 `{ powerup }` 形状兼容）。 */
-  private _reportPowerupCommand(type: PowerupType, effectiveLevel?: PowerupLevel): void { reportPowerupCommand(this._wiring, type, effectiveLevel); }
+  private _reportPowerupCommand(type: PowerupType, effectiveLevel?: PowerupLevel, meta?: PowerupCommandMeta): void { reportPowerupCommand(this._wiring, type, effectiveLevel, meta); }
   /** Debug/dev hook: drop a specific colour into the tray（体见 `run-flow-ops.ts`；v2.0 后唯一 `tray:spawned` 入口，夹具/harness 专用）。 */
   giveTrayBead(colorIdx: number): number { return opsGiveTrayBead(this._wiring, colorIdx); }
   /** `[WXG-T-1153 · TODO-FLOW-06]` 重看首关软引导（体见 `run-flow-ops.ts`：清内存标记 + 有档落盘）。 */

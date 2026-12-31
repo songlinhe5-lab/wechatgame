@@ -6,6 +6,7 @@ import { TRAY_COLS, TRAY_SLOT, trayPreviewFits } from '../../config/tuning/board
 import { DESIGN_W, HUD_BAND, liveVisibleXMaxVal, liveVisibleXMinVal, TRAY_BAND } from '../../config/tuning/layout.js';
 import { COMBO_SWEEP_ALPHA_MAX, COMBO_TOAST_OFFSET_Y, SELECT_LIFT_ANGLE, SELECT_LIFT_PX } from '../../config/tuning/motion-feedback.js';
 import { FLIGHT_ARC_DIST_RATIO, FLIGHT_ARC_MAX_PX, FLIGHT_ARC_MIN_PX, FLIGHT_KIND_BOARD_TO_BOARD, FLIGHT_KIND_BOARD_TO_TRAY, FLIGHT_KIND_TRAY_TO_BOARD, FLIGHT_POOL_MAX, FLOW_FEVER_RIM_PERIOD_MS } from '../../config/tuning/motion-flight.js';
+import { solverSequenceMs } from '../../config/tuning/motion-solver.js';
 import { BEAD_DRAW_INSET, BEAD_DRAW_INSET_SMALL } from '../../config/tuning/visual.js';
 
 import type { BeadsSnapshot } from '../../game/state.js';
@@ -30,7 +31,7 @@ import {
     withAlpha,
     type BeadInks,
 } from '../palette.js';
-import { flightArcScale, timeFlyPointInto, type TimeFlyPoint } from '../scene-vfx.js';
+import { flightArcScale, sieveRattleOffsetX, timeFlyPointInto, type TimeFlyPoint } from '../scene-vfx.js';
 import {
     boardCenterX,
     boardCenterY,
@@ -189,6 +190,16 @@ export function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, in
       drawX = fromX + dx * eased;
       drawY = fromY + dy * eased + arcSign * Math.sin(Math.PI * eased) * arc;
       drawSize = (fromSize + (toSize - fromSize) * eased) * flightArcScale(eased, snap.reduceMotion);
+    }
+    if (
+      kind === FLIGHT_KIND_BOARD_TO_BOARD
+      && progress === 0
+      && snap.solverPowerupKind === 'randomRestore'
+      && snap.solverCellCount > 0
+      && snap.solverProgress > 0
+      && !snap.reduceMotion
+    ) {
+      drawX += sieveRattleOffsetX(snap.solverProgress * solverSequenceMs(snap.solverCellCount), i, false);
     }
     flightDraft.targetColorIdx = colorIdx;
     flightDraft.size = drawSize;

@@ -18907,3 +18907,16 @@ tick 18.1  引 3.5  空 16.4 ms
   2. **四端视觉 100% 同源**：新增 `games/beads/src/view/gallery-artwork-frame.ts`（Cocos 编辑器自动签发 `.meta`）；删除 `base-helpers.ts`（−164L）全部程序化木框/包角/底纹代码；结算、展厅作品墙、展厅详情卡与纪念海报统一复用「定格台面垫 + 镂空 9-slice 橡木框 + `drawBeadFace(..., ironed=true)` + 对角玻璃斜反光」，海报保留付费台面垫 `drawTableMatPosterMat` 专属四字方印。
   3. **收集装裱快照定格与 30 豆重制**：`save-schema.ts` `FirstClearRecord` 扁平追加可选 `beadStyle/skinId/matVariant/remadeAtMs`（不升 `SAVE_VERSION`），首通写入复刷不覆写；`crdt-merge.ts` 保留最早首通时间并按 `remadeAtMs ?? clearedAtMs` LWW 合并装裱样式；`GALLERY_REMAKE_COST_COINS=30` 收口于 `config/tuning/gallery.ts`（零 `game→view` 违规）；展厅详情右上增设 `重制 30豆` 胶囊（`gallery-remake-artwork`，位于画框右上外侧空白带零叠压），样式未变/豆不足零扣豆拦截，豆足原子扣 `30` 豆更新快照与墙/详情/海报。
 - **验证**：`typecheck`（三包 0 错）、`framework:sync:check`、`check:es5spread`（457 件）、`check:texture-parity`（136/136 `STATUS: OK`）；`check:arch` 313 文件仅余既有无关 `BeadsBootstrap.ts:502`（本单全部新增/修改文件 0 违例）；12 套定向单测 **113/114** 通过（`gallery-artwork-freeze-remake` 5/5、`iron-finale-staged-sweeper` 12/12、`table-mat-phase1-upgrade` 11/11、`zen-mode` 8/8 等全绿；唯一红为既有 `dialog-content-menu.test.ts:233` `★★★` 文本断言）；Cocos 实录 **v12**（`tier: 2, gpuActive: true`）+ 展厅墙/详情截图目检全绿并上传 Google Drive（`1IfSxayRsJxuQkQqcYrWmHW7C3Sl2eK8l`）。
+
+## WXG-T-1493
+
+- **标题**：beads·修复道具P0四项硬缺陷（节奏/冲击风暴/瞄准/录像锚点）
+- **负责**：本会话
+- **状态**：✅ 完成（2026-12-31）
+- **核心改动**：
+  1. `solver-fx-queue.ts` 新增 `armVisual(...)` 纯表现模式与 `VISUAL_WAVE_MAX = 8` 预分配波前冲击回调（`onVisualWaveImpact`），不二次改盘/不报 0 归位告警/不二次触发过关；恢复 `windowRestore` 对角波前压平与 `randomRestore` 微晃/跳落/金环表现通道。
+  2. `smart-exec.ts`（压回 ≤500L）重构 `pullInOne` 去掉无条件双 `registerCellImpact`：抖豆筛改为 200ms 蓄力后起飞 + `silent` 返程飞行（总飞行 ≤ `FLIGHT_POOL_MAX = 32`），落地帧统一发冲击；熨贴片改为 ≤4 档对角波前冲击（t=0 为 0 条）；扫豆刷额外直归仅 target 且最多前 4 颗；`draw-combo-vfx.ts` 补蓄力期待飞豆微晃（`sieveRattleOffsetX`）。
+  3. `aiming-controller.ts` 补齐两步瞄准「点框/圈外移动预览不扣次 / 点框/圈内严格按当前 `aimingRow/aimingCol` 执行 / 放大态最优锚点屏外自动 `focusCell`」；`aim-overlay.ts` 文案同步更新为「点框内 / 点圈内」。
+  4. `run-flow-ops.ts` 新增 `PowerupCommandMeta` 透传 `smart: 1` 与 `(anchorRow, anchorCol, anchorSlot)`；`beads-game.ts`（压回棘轮 token 内）新增 `usePowerupAnchored`；`replay/player.ts` 精确还原智能锚定道具。
+- **验证**：`framework:sync:check` / `typecheck`（三包 0 错）/ `check:es5spread`（458 件）全绿；5 套定向单测 **54/54** 全绿（`powerup-p0-bugfixes` 5/5、`powerup-phase1-unification` 8/8、`powerup-v2-aiming-and-smart-vfx` 13/13、`powerup-gpu-vfx-events` 6/6、`replay-facility` 22/22）。既有的 `craft-audio-and-powerup-vfx`（期望 35 vs 38）、`solver-vfx`（339 vs 341）及 `check:arch` 中的 `BeadsBootstrap.ts:502` / `flight-pool.ts` / `feedback-fx.ts` / `powerup-coordinator.ts`（HEAD 原已超 693L 为 716L）均如实记录。
+

@@ -45,6 +45,7 @@ export interface SolverFxHost {
   isGridComplete(): boolean;
   completeStage(): void;
   transitionToClear(): void;
+  onVisualWaveImpact?(row: number, col: number, colorIdx: number): void;
 }
 
 /**
@@ -65,17 +66,27 @@ export function recordSolverLand(
   fx.landCount = i + 1;
 }
 
+const VISUAL_WAVE_MAX = 8;
+
 /**
  * G2′ 起播 / 逐帧推进控制器。
  *
  * - `arm()`：`usePowerup` 只点名，本方法原地覆写构造期预分配的定长槽（`SOLVER_MAX_CELLS` / ×2）
  *   ⇒ 点击帧零对象 / 零数组分配，只写值。
+ * - `armVisual()`：智能链已改盘后只驱动纯表现波前 / 微晃 / 跳落 / 金环与限流冲击回调。
  * - `step()`：**不是表现层步进** —— `paused` 冻结不作废；其他非 `playing` 相位作废队列；
  *   逐颗按 `SOLVER_HINT_MS + SOLVER_STAGGER_MS × step` 到点，`while` 追帧；过关判定排在序列末。
  */
 export class SolverFxController {
   private readonly _slot: SolverFxQueue;
   private _active = false;
+  private _visualOnly = false;
+  private _waveCount = 0;
+  private readonly _waveStep = new Array<number>(VISUAL_WAVE_MAX).fill(0);
+  private readonly _waveRow = new Array<number>(VISUAL_WAVE_MAX).fill(-1);
+  private readonly _waveCol = new Array<number>(VISUAL_WAVE_MAX).fill(-1);
+  private readonly _waveColor = new Array<number>(VISUAL_WAVE_MAX).fill(0);
+  private readonly _waveFired = new Uint8Array(VISUAL_WAVE_MAX);
 
   constructor(private readonly _host: SolverFxHost) {
     this._slot = {
@@ -107,9 +118,13 @@ export class SolverFxController {
   /** 换关 / 重试 ⇒ 作废在途队列。 */
   reset(): void {
     this._active = false;
+    this._visualOnly = false;
+    this._waveCount = 0;
   }
 
   arm(cells: readonly { row: number; col: number }[], type?: PowerupType): void {
+    this._visualOnly = false;
+    this._waveCount = 0;
     const n = cells.length < SOLVER_MAX_CELLS ? cells.length : SOLVER_MAX_CELLS;
     if (n === 0) return; // `empty`/`invalid` 已由调用方早退；防御性不建空序列
     const slot = this._slot;
@@ -143,6 +158,64 @@ export class SolverFxController {
     this._active = true;
   }
 
+  armVisual(
+    namedCells: readonly { readonly row: number; readonly col: number }[],
+    landCells: readonly { readonly row: number; readonly col: number }[],
+    landSteps: readonly number[],
+    type: 'windowRestore' | 'randomRestore',
+    waveImpacts?: readonly { readonly step: number; readonly row: number; readonly col: number; readonly colorIdx: number }[],
+  ): void {
+    const slot = this._slot;
+    const n = namedCells.length < SOLVER_MAX_CELLS ? namedCells.length : SOLVER_MAX_CELLS;
+    const cellRows = slot.cellRows;
+    const cellCols = slot.cellCols;
+    for (let i = n; i < slot.count; i++) {
+      cellRows[i] = -1;
+      cellCols[i] = -1;
+    }
+    for (let i = 0; i < n; i++) {
+      cellRows[i] = namedCells[i]!.row;
+      cellCols[i] = namedCells[i]!.col;
+    }
+    const maxLand = slot.landRows.length;
+    const ln = landCells.length < maxLand ? landCells.length : maxLand;
+    const landRows = slot.landRows;
+    const landCols = slot.landCols;
+    const lSteps = slot.landSteps;
+    for (let i = ln; i < slot.landCount; i++) {
+      landRows[i] = -1;
+      landCols[i] = -1;
+      lSteps[i] = -1;
+    }
+    let maxStep = 0;
+    for (let i = 0; i < ln; i++) {
+      const st = landSteps[i] ?? 0;
+      landRows[i] = landCells[i]!.row;
+      landCols[i] = landCells[i]!.col;
+      lSteps[i] = st;
+      if (st > maxStep) maxStep = st;
+    }
+    slot.elapsedMs = 0;
+    slot.count = n;
+    slot.step = n;
+    slot.solved = n;
+    slot.landCount = ln;
+    slot.totalMs = solverSequenceMs(maxStep + 1);
+    slot.kind = type;
+    const wn = waveImpacts ? (waveImpacts.length < VISUAL_WAVE_MAX ? waveImpacts.length : VISUAL_WAVE_MAX) : 0;
+    this._waveCount = wn;
+    for (let i = 0; i < wn; i++) {
+      const w = waveImpacts![i]!;
+      this._waveStep[i] = w.step;
+      this._waveRow[i] = w.row;
+      this._waveCol[i] = w.col;
+      this._waveColor[i] = w.colorIdx;
+      this._waveFired[i] = 0;
+    }
+    this._visualOnly = true;
+    this._active = true;
+  }
+
   step(dt: number): void {
     if (!this._active) return;
     const fx = this._slot;
@@ -150,9 +223,25 @@ export class SolverFxController {
     if (phase === 'paused') return;
     if (phase !== 'playing') {
       this._active = false;
+      this._visualOnly = false;
+      this._waveCount = 0;
       return;
     }
     fx.elapsedMs += Math.max(0, dt) * 1000;
+    if (this._visualOnly) {
+      for (let i = 0; i < this._waveCount; i++) {
+        if (this._waveFired[i] === 0 && fx.elapsedMs >= SOLVER_HINT_MS + SOLVER_STAGGER_MS * this._waveStep[i]!) {
+          this._waveFired[i] = 1;
+          this._host.onVisualWaveImpact?.(this._waveRow[i]!, this._waveCol[i]!, this._waveColor[i]!);
+        }
+      }
+      if (fx.elapsedMs >= fx.totalMs) {
+        this._active = false;
+        this._visualOnly = false;
+        this._waveCount = 0;
+      }
+      return;
+    }
     while (fx.step < fx.count) {
       if (fx.elapsedMs < SOLVER_HINT_MS + SOLVER_STAGGER_MS * fx.step) break;
       // 预警窗口内玩家可能已自行取走该珠 ⇒ 静默跳过（不警告、不补动画）。

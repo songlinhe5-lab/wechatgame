@@ -3,6 +3,7 @@
  * L1256–1396 宿主面字面量逐行迁出（`self.`/`this.` → `t.`）。
  */
 
+import type { PowerupCommandMeta } from '../run-flow-ops';
 import type { BeadsPhase, GameMode } from '../../state';
 import type { ToastTone } from '../../../view/toast-view';
 import type { BeadsEvents, ReplayCommandArgs, ReplayCommandType } from '../../beads-game-types';
@@ -118,7 +119,7 @@ export interface FlowPanelsWiringTarget {
   _replayRevived: boolean;
   _replaySandbox: boolean;
   _reportCommand(type: ReplayCommandType, args: ReplayCommandArgs): void;
-  _reportPowerupCommand(type: PowerupType, effectiveLevel?: PowerupLevel): void;
+  _reportPowerupCommand(type: PowerupType, effectiveLevel?: PowerupLevel, meta?: PowerupCommandMeta): void;
   _reviveBonusSec: number;
   _reviveCount: number;
   _runFlow: RunFlowCoordinator;

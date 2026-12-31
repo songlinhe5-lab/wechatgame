@@ -150,6 +150,7 @@ export function buildSolverFxHost(t: CoreSystemsWiringTarget): SolverFxHost {
     isGridComplete() { return t._grid.isComplete(); },
     completeStage() { t._completeStage(); },
     transitionToClear() { t._machine.transition('level-clear'); },
+    onVisualWaveImpact(row, col, colorIdx) { t._fx.registerCellImpact(row, col, colorIdx); },
   };
 }
 
