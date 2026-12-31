@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>wxgame dev harness · breakout / beads</title>
+    <title>wxgame dev harness · breakout / beads / block-blast</title>
     <style>
       :root {
         color-scheme: dark;
@@ -140,6 +140,7 @@
     <div id="controls" class="panel">
       <a class="switch" href="./index.html">breakout</a>
       <a class="switch" href="./index.html?game=beads">beads</a>
+      <a class="switch" href="./index.html?game=block-blast">block-blast</a>
       <button data-level="1">L1</button>
       <button data-level="2">L2</button>
       <button data-level="3">L3</button>
@@ -152,6 +153,7 @@
     <div id="help" class="panel">
       <b>breakout：</b><b>← →</b> 或拖拽移动挡板　·　<b>空格</b> 发球 / 重试 / 继续　·　<b>1–5</b> 跳关
       <br /><b>beads：</b>点托盘珠选中 → 点棋盘落子　·　<b>空格</b> 暂停/继续　·　冲刺模式点「冲刺」按钮（?game=beads&amp;mode=sprint）
+      <br /><b>block-blast：</b>按住底部方块拖拽上移落位（预判高亮整行/列）　·　<b>F</b> 换一换　·　<b>R</b> 重新开始
     </div>
 
     <pre id="fatal"></pre>
@@ -179,7 +181,13 @@
         fatal.style.display = 'block';
         fatal.textContent = `harness boot failed (unhandled rejection):\n\n${String(event.reason)}`;
       });
+
+      const gameParam = new URLSearchParams(window.location.search).get('game');
+      const entry =
+        gameParam === 'block-blast'
+          ? './dist/dev/harness/block-blast-harness.js'
+          : './dist/dev/harness/main.js';
+      await import(entry);
     </script>
-    <script type="module" src="./dist/dev/harness/main.js"></script>
   </body>
 </html>

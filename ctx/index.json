@@ -52296,6 +52296,641 @@
       ]
     },
     {
+      "path": "games/block-blast/art/art-bible.md",
+      "tokens": 2840,
+      "lines": 102,
+      "sha256": "6b51322c3693a1804dcdbb7f6ab62b007564167247d4417dd05d80feb5a2ed24",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§《巧拼方块消除》美术圣经（Art Bible · v1.0）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 103,
+          "tokens": 2821,
+          "summary": "项目：巧拼方块消除（games/block-blast/ · AppID wx05dc5219138b14ce）",
+          "keywords": [
+            "Art",
+            "Bible",
+            "games",
+            "block",
+            "blast",
+            "AppID"
+          ]
+        },
+        {
+          "anchor": "§1 视觉锚点",
+          "level": 2,
+          "startLine": 9,
+          "endLine": 14,
+          "tokens": 105,
+          "summary": "沉静深海蓝玻璃棋盘上，折射柔光、Q 弹通透的彩色倒角果冻积木。",
+          "keywords": [
+            "视觉锚点"
+          ]
+        },
+        {
+          "anchor": "§2 情绪板（文字锚定）",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 20,
+          "tokens": 189,
+          "summary": "秩序与严丝合缝：深海蓝低眩光底板 + 清晰圆角凹槽网格，空位与实块明度层级一眼分明，0.5 秒内完成落点判断，消除视觉粘",
+          "keywords": [
+            "情绪板",
+            "文字锚定"
+          ]
+        },
+        {
+          "anchor": "§3 配色系统（WCAG 2.2 实测对比度）",
+          "level": 2,
+          "startLine": 21,
+          "endLine": 71,
+          "tokens": 1176,
+          "summary": "所有非文本图形对比度按 WCAG 2.2 SC 1.4.11（≥ 3:1）实测验算，文本对比度按 WCAG 2.2 SC",
+          "keywords": [
+            "WCAG",
+            "配色系统",
+            "实测对比度"
+          ]
+        },
+        {
+          "anchor": "§3.1 基础色板（方案 A：深海清透果冻）",
+          "level": 3,
+          "startLine": 25,
+          "endLine": 38,
+          "tokens": 267,
+          "summary": "background #0F1E3A 全局深海蓝背景 低眩光护眼基调",
+          "keywords": [
+            "background",
+            "F1E3A",
+            "基础色板",
+            "方案",
+            "深海清透果冻"
+          ]
+        },
+        {
+          "anchor": "§3.2 元素类型配色（7 色对应 `palette.ts` `colorId: 1..7`）",
+          "level": 3,
+          "startLine": 39,
+          "endLine": 50,
+          "tokens": 199,
+          "summary": "1 珊瑚红 CoralRed #FF5D6C 4.06:1 4.89:1 热烈、高焦点",
+          "keywords": [
+            "palette.ts",
+            "colorId: 1..7",
+            "palette",
+            "colorId",
+            "CoralRed",
+            "FF5D6C"
+          ]
+        },
+        {
+          "anchor": "§3.3 类型三重编码（色盲友好硬要求）",
+          "level": 3,
+          "startLine": 51,
+          "endLine": 64,
+          "tokens": 316,
+          "summary": "严禁仅靠颜色区分方块类型；每个 colorId 强制具备颜色 + 居中低透明微几何纹理（默认 24%~28% 透明度融入",
+          "keywords": [
+            "colorId",
+            "类型三重编码",
+            "色盲友好硬要"
+          ]
+        },
+        {
+          "anchor": "§3.4 特殊状态视觉语义锚定",
+          "level": 3,
+          "startLine": 65,
+          "endLine": 71,
+          "tokens": 261,
+          "summary": "拖拽吸附预览影：空格底槽上叠加当前拖拽块同色半透明投影（alpha 0.45）+ 柔和白边。",
+          "keywords": [
+            "alpha",
+            "特殊状态视觉",
+            "语义锚定"
+          ]
+        },
+        {
+          "anchor": "§4 构图与布局",
+          "level": 2,
+          "startLine": 72,
+          "endLine": 79,
+          "tokens": 265,
+          "summary": "设计分辨率与安全区：严格引用 systems-index.md §3.1 冻结常量（DESIGN_W、DESIGN_H、",
+          "keywords": [
+            "§3.1",
+            "systems",
+            "index",
+            "DESIGN_W",
+            "DESIGN_H",
+            "构图与布局"
+          ]
+        },
+        {
+          "anchor": "§5 形状语言",
+          "level": 2,
+          "startLine": 80,
+          "endLine": 84,
+          "tokens": 119,
+          "summary": "外圆内方、全圆角亲和：棋盘外框、单格方块、按钮与弹窗统一采用圆角矩形，杜绝锐利直角，贴合休闲解压的零焦虑气质。",
+          "keywords": [
+            "形状语言"
+          ]
+        },
+        {
+          "anchor": "§6 元素视觉语言（逐项）",
+          "level": 2,
+          "startLine": 85,
+          "endLine": 91,
+          "tokens": 293,
+          "summary": "标题首页（极简）：深海蓝背景 + 居中柔和光晕 + 4×4 彩色果冻块装饰徽标 + 《巧拼方块消除》大号圆润中文标题 +",
+          "keywords": [
+            "元素视觉语言",
+            "逐项"
+          ]
+        },
+        {
+          "anchor": "§7 动效气质",
+          "level": 2,
+          "startLine": 92,
+          "endLine": 98,
+          "tokens": 196,
+          "summary": "落位 Q 弹：短促轻快（约 180ms，1.0 → 1.15 → 1.0），不拖泥带水。",
+          "keywords": [
+            "动效气质"
+          ]
+        },
+        {
+          "anchor": "§8 材质与光照（程序化实现与包体承诺）",
+          "level": 2,
+          "startLine": 99,
+          "endLine": 103,
+          "tokens": 165,
+          "summary": "统一顶光源：所有方块与按钮统一采用「正上方偏左」柔和顶光——顶沿亮、底沿暗，模拟半透明果冻/糖果积木的厚度感。",
+          "keywords": [
+            "材质与光照",
+            "程序化实现与",
+            "包体承诺"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/block-blast/design/concept.md",
+      "tokens": 2453,
+      "lines": 107,
+      "sha256": "910eecdc3e8cc006a835649b85035e6be553152591946a0ae130dd8f55f03537",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§巧拼方块消除（Block Blast）微信小游戏 MVP 初步设计文档",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 108,
+          "tokens": 2429,
+          "summary": "文档落位：games/block-blast/design/concept.md",
+          "keywords": [
+            "Block",
+            "Blast",
+            "MVP",
+            "games",
+            "block",
+            "blast"
+          ]
+        },
+        {
+          "anchor": "§1 项目定位与约束",
+          "level": 2,
+          "startLine": 8,
+          "endLine": 15,
+          "tokens": 231,
+          "summary": "游戏类型：Block Blast 类（8×8 拖拽方块消除，俄罗斯方块变种）",
+          "keywords": [
+            "Block",
+            "Blast",
+            "项目定位与约"
+          ]
+        },
+        {
+          "anchor": "§2 MVP 范围界定（v1.0）",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 24,
+          "tokens": 197,
+          "summary": "游戏模式 经典无尽模式 + 轻量分数里程碑 关卡冒险模式、滑动模式、双人对战",
+          "keywords": [
+            "MVP",
+            "范围界定"
+          ]
+        },
+        {
+          "anchor": "§3 核心玩法与“爽感”设计",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 44,
+          "tokens": 547,
+          "summary": "",
+          "keywords": [
+            "核心玩法与",
+            "爽感",
+            "设计"
+          ]
+        },
+        {
+          "anchor": "§3.1 关键交互细节",
+          "level": 3,
+          "startLine": 27,
+          "endLine": 33,
+          "tokens": 220,
+          "summary": "拖拽偏移：手指按住底部方块拖动时，方块向指尖上方偏移 1.2 ~ 1.5 个格子高度，避免手指遮挡落点。",
+          "keywords": [
+            "关键交互细节"
+          ]
+        },
+        {
+          "anchor": "§3.2 核心壁垒：4 状态动态发牌引擎",
+          "level": 3,
+          "startLine": 34,
+          "endLine": 44,
+          "tokens": 302,
+          "summary": "通过棋盘空位率、Combo 状态与分数进度控制发牌节奏，而非纯随机：",
+          "keywords": [
+            "Combo",
+            "核心壁垒",
+            "状态动态发牌",
+            "引擎"
+          ]
+        },
+        {
+          "anchor": "§4 微信小游戏 IAA 商业化方案",
+          "level": 2,
+          "startLine": 45,
+          "endLine": 52,
+          "tokens": 177,
+          "summary": "激励视频（核心）：",
+          "keywords": [
+            "IAA",
+            "微信小游戏",
+            "商业化方案"
+          ]
+        },
+        {
+          "anchor": "§5 工程目录与架构分层",
+          "level": 2,
+          "startLine": 53,
+          "endLine": 94,
+          "tokens": 810,
+          "summary": "按仓库 monorepo 规范（pnpm-workspace.yaml 与 docs/agent/repo-layout",
+          "keywords": [
+            "monorepo",
+            "pnpm",
+            "workspace",
+            "yaml",
+            "docs",
+            "agent"
+          ]
+        },
+        {
+          "anchor": "§Core 层对外核心契约（`IGameCore`）",
+          "level": 3,
+          "startLine": 85,
+          "endLine": 94,
+          "tokens": 148,
+          "summary": "View 层不写任何规则判断，只调用以下方法并按返回的纯数据指令播动画：",
+          "keywords": [
+            "IGameCore",
+            "Core",
+            "View",
+            "层对外核心契"
+          ]
+        },
+        {
+          "anchor": "§6 四周排期与当前进度",
+          "level": 2,
+          "startLine": 95,
+          "endLine": 108,
+          "tokens": 314,
+          "summary": "Week 1 Core 核心逻辑 + 灰盒可玩原型 拖拽偏移顺滑、预判高亮准确、动态发牌通过 1000 局无界面模拟压测",
+          "keywords": [
+            "Week",
+            "Core",
+            "四周排期与当",
+            "前进度"
+          ]
+        },
+        {
+          "anchor": "§当前进度与下一步",
+          "level": 3,
+          "startLine": 104,
+          "endLine": 108,
+          "tokens": 100,
+          "summary": "已完成：MVP 产品方案、架构分层落地、games/block-blast/ 工程骨架与 core/ 核心模块、view",
+          "keywords": [
+            "MVP",
+            "games",
+            "block",
+            "blast",
+            "core",
+            "view"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/block-blast/design/gdd/review-2027-01-01.md",
+      "tokens": 1632,
+      "lines": 49,
+      "sha256": "0953fd4fc982c50cb1c09f59aa9cbd12cf2e9a564e4b9c2fed1ba9be3f4d67f6",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§MVP 玩法与防跑偏评审报告（`review-2027-01-01`）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 50,
+          "tokens": 1613,
+          "summary": "项目：巧拼方块消除（games/block-blast/ · AppID wx05dc5219138b14ce · 个人",
+          "keywords": [
+            "review-2027-01-01",
+            "MVP",
+            "review",
+            "games",
+            "block",
+            "blast"
+          ]
+        },
+        {
+          "anchor": "§1 审计输入清单（只读）",
+          "level": 2,
+          "startLine": 9,
+          "endLine": 17,
+          "tokens": 120,
+          "summary": "数值唯一真源 games/block-blast/design/gdd/systems-index.md（§3 冻结令，",
+          "keywords": [
+            "§3",
+            "games",
+            "block",
+            "blast",
+            "design",
+            "gdd"
+          ]
+        },
+        {
+          "anchor": "§2 漂移表（Drift & Gap Ledger）",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 27,
+          "tokens": 652,
+          "summary": "1 系统缺失 concept.md §4（死局 5 秒复活倒计时弹窗）+ 微信【小游戏备案】截图需含当前小游戏名《巧拼方",
+          "keywords": [
+            "§4",
+            "Drift",
+            "Gap",
+            "Ledger",
+            "concept",
+            "漂移表"
+          ]
+        },
+        {
+          "anchor": "§3 机器门禁记录（基线 `33bf7a480`）",
+          "level": 2,
+          "startLine": 28,
+          "endLine": 39,
+          "tokens": 258,
+          "summary": "./node_modules/.bin/tsc -p games/block-blast/tsconfig.json -",
+          "keywords": [
+            "33bf7a480",
+            "bf7a480",
+            "node_modules",
+            "bin",
+            "tsc",
+            "games"
+          ]
+        },
+        {
+          "anchor": "§4 已知风险与缓解",
+          "level": 2,
+          "startLine": 40,
+          "endLine": 44,
+          "tokens": 173,
+          "summary": "1. 备案截图被驳回风险（高）：当前灰盒包含英文调试字与“Banner 占位”字样，若直接截图提交【小游戏备案】极易被打",
+          "keywords": [
+            "Banner",
+            "已知风险与缓"
+          ]
+        },
+        {
+          "anchor": "§5 换皮前/同步必改项排序（下一施工单建议）",
+          "level": 2,
+          "startLine": 45,
+          "endLine": 50,
+          "tokens": 184,
+          "summary": "1. P1-1 状态机与正式 HUD：补极简《巧拼方块消除》标题首页 + 死局 5 秒复活倒计时 + 清除英文调试字与占",
+          "keywords": [
+            "HUD",
+            "换皮前",
+            "同步必改项排",
+            "下一施工单建"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/block-blast/design/gdd/systems-index.md",
+      "tokens": 2514,
+      "lines": 129,
+      "sha256": "a466fe6f5c0c521aef8e9bda4f55f4cd744f498eae4bbd7a929806b5e140eb84",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§系统清单与依赖索引（Systems Index）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 130,
+          "tokens": 2499,
+          "summary": "项目：block-blast · 版本 v1.0（MVP）",
+          "keywords": [
+            "Systems",
+            "Index",
+            "block",
+            "blast",
+            "MVP",
+            "系统清单与依"
+          ]
+        },
+        {
+          "anchor": "§1 系统清单",
+          "level": 2,
+          "startLine": 7,
+          "endLine": 17,
+          "tokens": 308,
+          "summary": "S1 棋盘与方块目录 src/core/BoardModel.ts / PieceCatalog.ts P0 8×8 棋",
+          "keywords": [
+            "src",
+            "core",
+            "BoardModel",
+            "PieceCatalog",
+            "系统清单"
+          ]
+        },
+        {
+          "anchor": "§2 依赖排序（Dependency Order）",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 30,
+          "tokens": 180,
+          "summary": "",
+          "keywords": [
+            "Dependency",
+            "Order",
+            "依赖排序"
+          ]
+        },
+        {
+          "anchor": "§3 全局数值基线（Global Constants）· ❄️ 冻结令",
+          "level": 2,
+          "startLine": 31,
+          "endLine": 107,
+          "tokens": 1443,
+          "summary": "唯一真源（Single Source of Truth）：本节覆盖 Block Blast MVP 的所有游戏数值与常量",
+          "keywords": [
+            "Global",
+            "Constants",
+            "Single",
+            "Source",
+            "Truth",
+            "Block"
+          ]
+        },
+        {
+          "anchor": "§3.1 画布、坐标与安全区",
+          "level": 3,
+          "startLine": 37,
+          "endLine": 47,
+          "tokens": 164,
+          "summary": "DESIGN_W 750 px 设计分辨率宽（竖屏）",
+          "keywords": [
+            "DESIGN_W",
+            "画布",
+            "坐标与安全区"
+          ]
+        },
+        {
+          "anchor": "§3.2 棋盘、方块与拖拽手感",
+          "level": 3,
+          "startLine": 48,
+          "endLine": 58,
+          "tokens": 193,
+          "summary": "BOARD_SIZE_FROZEN 8 棋盘边长（8×8 网格；代码契约导出 BOARD_SIZE = 8）",
+          "keywords": [
+            "BOARD_SIZE_FROZEN",
+            "BOARD_SIZE",
+            "棋盘",
+            "方块与拖拽手"
+          ]
+        },
+        {
+          "anchor": "§3.3 4 状态动态发牌与安全网 DFS",
+          "level": 3,
+          "startLine": 59,
+          "endLine": 84,
+          "tokens": 580,
+          "summary": "OPENING_MAX_ROUND 5 开局爽期轮次上限（round <= 5 或空位率 > OPENING_EMPTY",
+          "keywords": [
+            "DFS",
+            "OPENING_MAX_ROUND",
+            "round",
+            "OPENING_EMPTY",
+            "状态动态发牌",
+            "与安全网"
+          ]
+        },
+        {
+          "anchor": "§3.4 计分与道具",
+          "level": 3,
+          "startLine": 85,
+          "endLine": 92,
+          "tokens": 118,
+          "summary": "BASE_LINE_CLEAR_SCORE 10 单行/单列基础消除分；公式：placedCells + lines *",
+          "keywords": [
+            "BASE_LINE_CLEAR_SCORE",
+            "placedCells",
+            "lines",
+            "计分与道具"
+          ]
+        },
+        {
+          "anchor": "§3.5 IAA 商业化频控",
+          "level": 3,
+          "startLine": 93,
+          "endLine": 99,
+          "tokens": 72,
+          "summary": "INTERSTITIAL_MIN_GAMES 2 前 2 局结束不弹插屏广告（保护次留与首日体验）",
+          "keywords": [
+            "IAA",
+            "INTERSTITIAL_MIN_GAMES",
+            "商业化频控"
+          ]
+        },
+        {
+          "anchor": "§3.6 包体预算",
+          "level": 3,
+          "startLine": 100,
+          "endLine": 107,
+          "tokens": 92,
+          "summary": "微信主包红线 ≤ 4096 KB（4 MB） 平台硬约束，不可突破",
+          "keywords": [
+            "包体预算"
+          ]
+        },
+        {
+          "anchor": "§4 Core 对外契约（`IGameCore`）",
+          "level": 2,
+          "startLine": 108,
+          "endLine": 115,
+          "tokens": 158,
+          "summary": "startNewGame(seed?): 重置棋盘、分数与节奏，发首轮 3 块并返回初始存档快照。",
+          "keywords": [
+            "IGameCore",
+            "Core",
+            "startNewGame",
+            "seed",
+            "对外契约"
+          ]
+        },
+        {
+          "anchor": "§5 1000 局压测验证基线（v1.0 冻结依据）",
+          "level": 2,
+          "startLine": 116,
+          "endLine": 124,
+          "tokens": 159,
+          "summary": "命令：node games/block-blast/scripts/stress-test.mjs --games=10",
+          "keywords": [
+            "node",
+            "games",
+            "block",
+            "blast",
+            "scripts",
+            "stress"
+          ]
+        },
+        {
+          "anchor": "§6 变更记录",
+          "level": 2,
+          "startLine": 125,
+          "endLine": 130,
+          "tokens": 83,
+          "summary": "v1.0 2026-12-31 首版冻结：落位 6 大系统与 §3 全部 MVP 常量（画布/安全区/棋盘/4状态发牌与",
+          "keywords": [
+            "§3",
+            "MVP",
+            "变更记录"
+          ]
+        }
+      ]
+    },
+    {
       "path": "games/breakout/cocos/README.md",
       "tokens": 4032,
       "lines": 284,

@@ -1,0 +1,28 @@
+{
+  "name": "@wxgame/block-blast",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Block Blast (8x8 方块拖拽消除) — headless core, greybox view and platform adapters for the WeChat mini-game matrix.",
+  "license": "UNLICENSED",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "stress": "node scripts/stress-test.mjs",
+    "build:cocos": "node ../../tools/scripts/build-cocos.mjs",
+    "build:cocos:web": "node ../../tools/scripts/build-cocos.mjs --platform=web-mobile"
+  },
+  "dependencies": {
+    "@wxgame/framework": "file:../../packages/framework"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@vitest/coverage-v8": "^2.1.8",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
