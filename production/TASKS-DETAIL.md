@@ -19023,7 +19023,21 @@ tick 18.1  引 3.5  空 16.4 ms
   2. **四端同源烫豆渲染升级**：`gallery-artwork-frame.ts`（392L）新增 `ironedFinishForStyle` 与 `drawIronedBeadCell`（实色熔平 + 跨格三线铁氟龙布纹 + 8 款正式材质差异化工艺 + 3D 剪影边缘倒角，仅 `rect`/`line` 零 `circle` 零裸 hex）；`bead-outline.ts`（413L）为 `drawThumbOutline` 增加 `outset = false` 与独立缓存键；`menu-signage.ts`（691L≤713L）的 `ironed=true` 腿与 `cell-filled-render.ts`（291L）的 `fuseP > 0` 腿统一委托 `drawIronedBeadCell`，且展厅/海报烫豆态启用外置描边不啃外圈豆面。
   3. **装裱收集规范固化**：`games/beads/design/levels/prompt-tier-spec.md` 新增 `§0.3 装裱收集视角四条补充准则`；`my-skills/wxgame-bead-level-gen/SKILL.md` 同步引用。
   4. **装裱烫豆审阅器与前 5 章（45 关）排查出图**：升级 `tools/scripts/level-face-review.mjs` 新增 `buildIronMarks`（4 邻孤点 / 1 格细丝 / 1..4 格小针眼 / 近色糊团 / 浅色撞垫 / `AR` / `riskScore`）、视图模式切换、4 款桌垫底色切换与 200px/108px 装裱烫豆双尺预览；导出 `temp/level-face-review/batch1/{mandala,A01,A02,A03,A04}-framed-ironed.png`（不入 git）并完成 45 关目检与 A/B/C 分级清单。
-- **验证**：`framework:sync:check` / `typecheck`（4/4 包 0 错）/ `check:links` / `check:es5spread`（468 件）/ `kb:check`（270 活跃）/ `check:tasks` / `harness:build && harness:smoke` 全绿；`check:arch` 对本批触碰文件 **0 新增违例**（5 项既有存量均来自未触碰文件）；`level-face-review.test.mjs` **12/12**、`gallery-artwork-freeze-remake.test.ts` **8/8**、`iron-finale-staged-sweeper.test.ts` **12/12**、`table-mat-phase1-upgrade.test.ts` **11/11**、`table-mat-abc-variants.test.ts` 全绿（既有红 `thumb-outline.test.ts` 7 例与 `gallery.test.ts` 4 例均为 `develop` 历史改动存量，与本单无关）。
+- **验证**：`framework:sync:check` / `typecheck`（4/4 包 0 错）/ `check:links` / `check:es5spread`（468 件）/ `kb:check`（270 活跃）/ `check:tasks` / `harness:build && harness:smoke` 全绿；`check:arch` 本批触碰文件 **0 新增违例**（5 项既有存量均来自未触碰文件）；`level-face-review.test.mjs` **12/12**、`gallery-artwork-freeze-remake.test.ts` **8/8**、`iron-finale-staged-sweeper.test.ts` **12/12**、`table-mat-phase1-upgrade.test.ts` **11/11**、`table-mat-abc-variants.test.ts` 全绿（既有红 `thumb-outline.test.ts` 7 例与 `gallery.test.ts` 4 例均为 `develop` 历史改动存量，与本单无关）。
+
+## WXG-T-1502
+
+- **标题**：beads·落盘前5章10关装裱烫豆精修与重定价
+- **负责**：本会话
+- **状态**：✅ 完成（2026-12-31）
+- **核心改动**：
+  1. **严格仅落盘用户确认的 10 关**（未认可 5 关 `L00002 / L00024 / L00033 / L00039 / L00042` 保持原样一字节未动）：
+     - **A 级 5 关（改格 + 调色 + 重定价）**：`L00007 彩虹`（完整 5 彩拱+双云，`N=391, time=310s, steps=90`）、`L00015 玫瑰`（舒展双大叶 `AR 2.08→1.05`，`N=244, time=175s, steps=56`）、`L00029 鹿王`（鹿角加粗+填微缝，`N=710, time=725s, steps=125`）、`L00046 火烈鸟`（2px 双腿+粉羽，`N=519, time=385s, steps=89`）、`L00047 凤凰`（`SP8→SG1, S27→ST4` 消 18% 近色糊团+修尖刺，`N=788, time=804s, steps=198`）。
+     - **B 级 5 关（纯 `paletteCodes` 零改格）**：`L00012 雏菊`（`SP8→S153`）、`L00032 海豚`（`SP8→S30`）、`L00034 水母`（`SP8→SE7`）、`L00040 天鹅`（`SP8→S153`）、`L00041 老鹰`（`SP8→SG1`），浅缘撞垫全清至 `0%`。
+  2. **连片满错豆修复**：初版 120 次随机对换打散连片导致 `beads-bot` 步数暴增 2–4× 且 Boss 触顶 `900s`；改为纯行主序分桶按 `maxCnt` 循环位移（0 随机对换 + 确定性 `solo8` 修补），5 关全达 `F=0, solo8=0, cleared=true, blockers=[], clamped=false`。
+  3. **门禁⑪ ΔE 硬闸调校**：`levels:sync` 检出 `L00012`（`SG1↔SP4` ΔE=25.7<28）与 `L00046`（`SE16↔SP4` ΔE=11.1<22），分别改选 `S153`（`#BCC3E1`, minΔE=29.5, L=0.77）与 `S33`（`#C0B7D7`, minΔE=24.4, L=0.73）清零硬闸。
+  4. **台账与产物同步**：更新 `games/beads/design/levels/review/face-review.json` 10 关为 `confirmed`，同步 `levels-data.ts` 与 Cocos 镜像并刷新 `temp/level-face-review/index.html`。
+- **验证**：`levels:sync && levels:check` / `framework:sync:check` / `typecheck`（4/4 包 0 错）/ `check:es5spread`（468 件）/ `check:links` / `kb:check`（270 活跃）/ `check:tasks` / `harness:build && harness:smoke` 全绿；`level-face-review.test.mjs` **12/12**、4 套关卡 Vitest（`levels` / `level-content-quality` / `level-flow-quality` / `levels-dir-pipeline`）**39/39**（5 skipped）全绿。
 
 
 

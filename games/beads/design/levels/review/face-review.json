@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "gameId": "beads",
-  "updatedAt": "2026-12-20T16:48:18.149Z",
+  "updatedAt": "2026-12-31T09:32:03.095Z",
   "levels": {
     "L00001": {
       "status": "confirmed",
@@ -35,8 +35,8 @@
     },
     "L00007": {
       "status": "confirmed",
-      "note": "base宽高不够 【生图 2026-12-16】R1 定稿选 C（彩虹 22×22，C=4，N=134）\n【取消legacy豁免 2026-12-17】22×22→23×23；C4/N151/M151，落简单档 [120,500]\n【豆数范围调整 2026-12-17】base 23→28，N 151→218，M 151→218（新档位区间）\n【心流档色数对齐 2026-12-17】C 4→6，base 28→37，N 218→376，M 218→376\n【WXG-T-1352 原图重定量化 2026-12-20】33×33 N=310 C=6 time=208s；F=0/K-222 守恒；soloPat=0/soloMis=0\n【目视复核确认 WXG-T-1352 2026-12-21】用户目检确认 9 关新豆面（contact-sheet / 审阅页），refined→confirmed",
-      "updatedAt": "2026-12-20T16:48:18.149Z"
+      "note": "base宽高不够 【生图 2026-12-16】R1 定稿选 C（彩虹 22×22，C=4，N=134）\n【取消legacy豁免 2026-12-17】22×22→23×23；C4/N151/M151，落简单档 [120,500]\n【豆数范围调整 2026-12-17】base 23→28，N 151→218，M 151→218（新档位区间）\n【心流档色数对齐 2026-12-17】C 4→6，base 28→37，N 218→376，M 218→376\n【WXG-T-1352 原图重定量化 2026-12-20】33×33 N=310 C=6 time=208s；F=0/K-222 守恒；soloPat=0/soloMis=0\n【目视复核确认 WXG-T-1352 2026-12-21】用户目检确认 9 关新豆面（contact-sheet / 审阅页），refined→confirmed；WXG-T-1502 装裱烫豆精修已确认（重绘完整5彩拱+双云，连片满错豆重定价）",
+      "updatedAt": "2026-12-31T09:32:03.095Z"
     },
     "L00008": {
       "status": "confirmed",
@@ -50,8 +50,8 @@
     },
     "L00012": {
       "status": "confirmed",
-      "note": "",
-      "updatedAt": "2026-12-16T05:37:43.437Z"
+      "note": "WXG-T-1502 纯调色已确认（SP8→S153（门禁⑪ ΔE≥28 避让 SP4） 防浅缘撞垫）",
+      "updatedAt": "2026-12-31T09:32:03.095Z"
     },
     "L00013": {
       "status": "confirmed",
@@ -64,9 +64,9 @@
       "updatedAt": "2026-12-17T23:39:39.881Z"
     },
     "L00015": {
-      "status": "refined",
-      "note": "看不出玫瑰效果，可以适当提升一些base；【生图 2026-12-16】Token Plan v1 放大 26×26（过门禁⑫），C=4 N=169 F=0 cleared=true\n【豆数范围调整 2026-12-17】base 26→29，N 169→213，M 169→213（新档位区间）",
-      "updatedAt": "2026-12-17T13:52:27.103Z"
+      "status": "confirmed",
+      "note": "看不出玫瑰效果，可以适当提升一些base；【生图 2026-12-16】Token Plan v1 放大 26×26（过门禁⑫），C=4 N=169 F=0 cleared=true\n【豆数范围调整 2026-12-17】base 26→29，N 169→213，M 169→213（新档位区间）；WXG-T-1502 装裱烫豆精修已确认（舒展双大叶 AR 2.08→1.05，连片满错豆重定价）",
+      "updatedAt": "2026-12-31T09:32:03.095Z"
     },
     "L00016": {
       "status": "confirmed",
@@ -135,8 +135,8 @@
     },
     "L00029": {
       "status": "confirmed",
-      "note": "【base调整 2026-12-17】base 48→51（N/M 638→720，C=13），脱离超难档下界临界 [600,1300]\n【错豆独豆程序化修复 WXG-T-1326 Stage C 2026-12-18】目标 pattern 未改；misplaced 8邻独豆 7→0；换色 8 格；F/K-222 守恒\n【WXG-T-1352 原图重定量化 2026-12-20】49×49 N=694 C=12 time=708s（并 S69→SE17）；F=0/K-222 守恒；soloPat=0/soloMis=0\n【目视复核确认 WXG-T-1352 2026-12-21】用户目检确认 9 关新豆面（contact-sheet / 审阅页），refined→confirmed",
-      "updatedAt": "2026-12-20T16:48:18.149Z"
+      "note": "【base调整 2026-12-17】base 48→51（N/M 638→720，C=13），脱离超难档下界临界 [600,1300]\n【错豆独豆程序化修复 WXG-T-1326 Stage C 2026-12-18】目标 pattern 未改；misplaced 8邻独豆 7→0；换色 8 格；F/K-222 守恒\n【WXG-T-1352 原图重定量化 2026-12-20】49×49 N=694 C=12 time=708s（并 S69→SE17）；F=0/K-222 守恒；soloPat=0/soloMis=0\n【目视复核确认 WXG-T-1352 2026-12-21】用户目检确认 9 关新豆面（contact-sheet / 审阅页），refined→confirmed；WXG-T-1502 装裱烫豆精修已确认（鹿角细枝加粗+填微缝，连片满错豆重定价）",
+      "updatedAt": "2026-12-31T09:32:03.095Z"
     },
     "L00030": {
       "status": "confirmed",
@@ -149,9 +149,9 @@
       "updatedAt": "2026-12-16T16:48:10.637Z"
     },
     "L00032": {
-      "status": "refined",
-      "note": "【豆数范围调整 2026-12-17】base 32→37，N 280→370，M 280→370（新档位区间）\n【错豆独豆程序化修复 WXG-T-1326 Stage C 2026-12-18】目标 pattern 未改；misplaced 8邻独豆 1→0；换色 3 格；F/K-222 守恒",
-      "updatedAt": "2026-12-17T23:39:39.881Z"
+      "status": "confirmed",
+      "note": "【豆数范围调整 2026-12-17】base 32→37，N 280→370，M 280→370（新档位区间）\n【错豆独豆程序化修复 WXG-T-1326 Stage C 2026-12-18】目标 pattern 未改；misplaced 8邻独豆 1→0；换色 3 格；F/K-222 守恒；WXG-T-1502 纯调色已确认（SP8→S30 海雾青白防撞垫）",
+      "updatedAt": "2026-12-31T09:32:03.095Z"
     },
     "L00033": {
       "status": "confirmed",
@@ -160,8 +160,8 @@
     },
     "L00034": {
       "status": "confirmed",
-      "note": "【错豆独豆程序化修复 WXG-T-1326 Stage C 2026-12-18】目标 pattern 未改；misplaced 8邻独豆 2→0；换色 4 格；F/K-222 守恒",
-      "updatedAt": "2026-12-17T23:39:39.881Z"
+      "note": "【错豆独豆程序化修复 WXG-T-1326 Stage C 2026-12-18】目标 pattern 未改；misplaced 8邻独豆 2→0；换色 4 格；F/K-222 守恒；WXG-T-1502 纯调色已确认（SP8→SE7 柔丁香粉防撞垫）",
+      "updatedAt": "2026-12-31T09:32:03.095Z"
     },
     "L00035": {
       "status": "confirmed",
@@ -190,13 +190,13 @@
     },
     "L00040": {
       "status": "confirmed",
-      "note": "【错豆独豆程序化修复 WXG-T-1326 Stage C 2026-12-18】目标 pattern 未改；misplaced 8邻独豆 1→0；换色 2 格；F/K-222 守恒",
-      "updatedAt": "2026-12-17T23:39:39.881Z"
+      "note": "【错豆独豆程序化修复 WXG-T-1326 Stage C 2026-12-18】目标 pattern 未改；misplaced 8邻独豆 1→0；换色 2 格；F/K-222 守恒；WXG-T-1502 纯调色已确认（SP8→S153 冷鸽珠白防撞垫）",
+      "updatedAt": "2026-12-31T09:32:03.095Z"
     },
     "L00041": {
       "status": "confirmed",
-      "note": "【错豆独豆程序化修复 WXG-T-1326 Stage C 2026-12-18】目标 pattern 未改；misplaced 8邻独豆 2→0；换色 4 格；F/K-222 守恒",
-      "updatedAt": "2026-12-17T23:39:39.881Z"
+      "note": "【错豆独豆程序化修复 WXG-T-1326 Stage C 2026-12-18】目标 pattern 未改；misplaced 8邻独豆 2→0；换色 4 格；F/K-222 守恒；WXG-T-1502 纯调色已确认（SP8→SG1 暖羽象牙白防撞垫）",
+      "updatedAt": "2026-12-31T09:32:03.095Z"
     },
     "L00042": {
       "status": "confirmed",
@@ -220,13 +220,13 @@
     },
     "L00046": {
       "status": "confirmed",
-      "note": "【错豆独豆程序化修复 WXG-T-1326 Stage C 2026-12-18】目标 pattern 未改；misplaced 8邻独豆 3→0；换色 2 格；F/K-222 守恒",
-      "updatedAt": "2026-12-17T23:39:39.881Z"
+      "note": "【错豆独豆程序化修复 WXG-T-1326 Stage C 2026-12-18】目标 pattern 未改；misplaced 8邻独豆 3→0；换色 2 格；F/K-222 守恒；WXG-T-1502 装裱烫豆精修已确认（SP8→S33（门禁⑪ ΔE≥22 避让 SP4） 粉羽+双腿2px，连片满错豆重定价）",
+      "updatedAt": "2026-12-31T09:32:03.095Z"
     },
     "L00047": {
       "status": "confirmed",
-      "note": "【错豆独豆程序化修复 WXG-T-1326 Stage C 2026-12-18】目标 pattern 未改；misplaced 8邻独豆 1→0；换色 10 格；F/K-222 守恒",
-      "updatedAt": "2026-12-17T23:39:39.881Z"
+      "note": "【错豆独豆程序化修复 WXG-T-1326 Stage C 2026-12-18】目标 pattern 未改；misplaced 8邻独豆 1→0；换色 10 格；F/K-222 守恒；WXG-T-1502 装裱烫豆精修已确认（SP8→SG1,S27→ST4 消近色糊团+修尖刺，连片满错豆重定价）",
+      "updatedAt": "2026-12-31T09:32:03.095Z"
     },
     "L00048": {
       "status": "confirmed",
