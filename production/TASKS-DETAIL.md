@@ -15,6 +15,19 @@
 
 ---
 
+## WXG-T-1513
+
+**block-blast·M3商业化闭环、Banner适配、构建收口与删platform冗余** · 负责：本会话（规划轨） · 状态：🔄 **规划就绪/施工中（2027-01-01）**
+
+- **交接包**：`production/specs/block-blast-m3-iaa-wechat-release/{spec,tasks,checklist}.md`（`Orchestration Mode: 跨域编排子包`，Base Commit `fa9712a45ea8be759b8226c11a97cdc5396341d7`）。
+- **已拍板裁定**：A1（冷启动无 `adUnitId` 降级 = 纯每局免费 1 次换一换 & 复活，规避诱导分享）；A2（微信 release 构建档 = 默认引擎内联，仍支持 `--separate-engine` 显式开启）。
+- **Task 1–4 范围**：
+  - Task 1：框架层零 L0 改动扩展 `BannerAdPort`（`driver.ts`、`drivers/wechat.ts`、`banner-ad.ts`、`minigame-platform.ts`、`platform/index.ts`），`build-cocos.mjs` 补 `WECHAT_BANNER_AD_UNIT_ID` 注入。
+  - Task 2：新增 `ad-placements.ts` 与 `AdCoordinator.ts`，删除重复未接线的 `games/block-blast/platform/{AdAdapter,StorageAdapter}.ts` 并更新 `concept.md`。
+  - Task 3：`BlockBlastGame` 接入双态 IAA、动态 Banner 高度、主被动分享与 `dispose()`，顺收 M2 P2-1/P2-2（`'完美清盘 +200'`、刷新/复活 `onTrayDeal()`）；收口 `BlockBlastBootstrap.ts` 配置注入与动态高。
+  - Task 4：2 份聚焦单测（≤400L）、`framework:sync` 镜像同步与全套门禁（含 `check:contracts` 与 `build-cocos --no-build`）。
+- **Out of Scope**：修改 L0 冻结契约、强开 `separateEngine`、开放数据域排行榜/云开发/第二模式、真实密钥入仓、沙箱伪造 Cocos 构建。
+
 ## WXG-T-1512
 
 **block-blast·M2果冻弹簧物理、粒子飘字与7+1组离线PCM音效** · 负责：本会话（规划/盲审轨） · 状态：✅ **完成（2027-01-01）**
