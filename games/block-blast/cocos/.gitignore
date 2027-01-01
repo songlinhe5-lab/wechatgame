@@ -22,3 +22,5 @@ node_modules/
 # WebStorm
 #//////////////////////////
 .idea/
+# Local WeChat AppID template (ADR-0010 §4.2-5)
+build-templates/wechatgame/project.config.json

@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "ba6bc9c51f5dbf62f1190277d8ae4a4dbc566d964b40ccc98f6e57871bcba767",
+      "sha256": "057de0a5549c5f51cf4668a6db9afb3cd7718e86c8280f752e54df1fb20eaa61",
       "tier": "normal",
       "sections": [
         {
@@ -52297,17 +52297,17 @@
     },
     {
       "path": "games/block-blast/art/art-bible.md",
-      "tokens": 3467,
+      "tokens": 3374,
       "lines": 117,
-      "sha256": "30020dbffc88a9157b14f2ac80712103afe1cde4785832db1e9b559660c4dca4",
+      "sha256": "f74535195e248356f38457380d68ee3f19d2044ba91baf34f64affd649ed4254",
       "tier": "normal",
       "sections": [
         {
-          "anchor": "§《巧拼方块消除》美术圣经（Art Bible · v1.1 双维高定换肤版）",
+          "anchor": "§《巧拼方块消除》美术圣经（Art Bible · v1.2 深海青黛果冻版）",
           "level": 1,
           "startLine": 1,
           "endLine": 118,
-          "tokens": 3441,
+          "tokens": 3348,
           "summary": "项目：巧拼方块消除（games/block-blast/ · AppID wx05dc5219138b14ce）",
           "keywords": [
             "Art",
@@ -52323,9 +52323,10 @@
           "level": 2,
           "startLine": 11,
           "endLine": 17,
-          "tokens": 174,
-          "summary": "高辨识度 8×8 秩序棋盘 × 可自由混搭的「桌垫氛围 + 器物/果冻方块触感」高定桌面体验。",
+          "tokens": 152,
+          "summary": "深海青黛琉璃棋盘 × 软弹「duangduang」清透果冻积木 × 居中低透明几何微纹。",
           "keywords": [
+            "duangduang",
             "视觉锚点"
           ]
         },
@@ -52334,7 +52335,7 @@
           "level": 2,
           "startLine": 18,
           "endLine": 23,
-          "tokens": 202,
+          "tokens": 218,
           "summary": "严丝合缝的秩序感：棋盘外框、空格底槽与已落方块维持清晰明度层级，空格底槽与桌垫底色柔和收敛（不突兀发黑、不视觉粘连），0",
           "keywords": [
             "情绪板",
@@ -52346,7 +52347,7 @@
           "level": 2,
           "startLine": 24,
           "endLine": 87,
-          "tokens": 1730,
+          "tokens": 1663,
           "summary": "所有非文本图形对比度按 WCAG 2.2 SC 1.4.11（≥ 3:1）实测验算，常规文本对比度按 WCAG 2.2 ",
           "keywords": [
             "WCAG",
@@ -52360,7 +52361,7 @@
           "level": 3,
           "startLine": 28,
           "endLine": 40,
-          "tokens": 487,
+          "tokens": 420,
           "summary": "参考 beads 的三层台面垫结构（mat-variants.ts），每套桌垫由 3 个图层组成：",
           "keywords": [
             "src/config/skins/board-mats.ts",
@@ -52640,6 +52641,189 @@
       ]
     },
     {
+      "path": "games/block-blast/design/gdd/mvp-prd.md",
+      "tokens": 3416,
+      "lines": 95,
+      "sha256": "f40340903663a3e2bbb081987b5cdec2fb912b0b7fcff9860a9ee099cc5d75c2",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§《巧拼方块消除》MVP v1.0 完整策划需求文档（PRD）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 96,
+          "tokens": 3394,
+          "summary": "项目：巧拼方块消除（games/block-blast/ · 个人主体 · 休闲游戏 · 纯 IAA）",
+          "keywords": [
+            "MVP",
+            "PRD",
+            "games",
+            "block",
+            "blast",
+            "IAA"
+          ]
+        },
+        {
+          "anchor": "§1 产品定位与 MVP 边界",
+          "level": 2,
+          "startLine": 7,
+          "endLine": 14,
+          "tokens": 460,
+          "summary": "核心体验目标：将「抓起 → 预判 → 落块 duangduang → 连消升调 → 破纪录」这 30 秒单局心流 打磨到",
+          "keywords": [
+            "MVP",
+            "duangduang",
+            "产品定位与",
+            "边界"
+          ]
+        },
+        {
+          "anchor": "§2 用户旅程与页面状态机",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 37,
+          "tokens": 542,
+          "summary": "",
+          "keywords": [
+            "用户旅程与页",
+            "面状态机"
+          ]
+        },
+        {
+          "anchor": "§3 核心玩法、发牌与数值规则",
+          "level": 2,
+          "startLine": 38,
+          "endLine": 54,
+          "tokens": 700,
+          "summary": "",
+          "keywords": [
+            "核心玩法",
+            "发牌与数值规"
+          ]
+        },
+        {
+          "anchor": "§3.1 棋盘与计分",
+          "level": 3,
+          "startLine": 40,
+          "endLine": 45,
+          "tokens": 212,
+          "summary": "8×8 网格、每轮 3 块托盘、19 种经典方块，拖拽上移 DEFAULT_DRAG_OFFSET_CELLS 格、磁吸",
+          "keywords": [
+            "DEFAULT_DRAG_OFFSET_CELLS",
+            "棋盘与计分"
+          ]
+        },
+        {
+          "anchor": "§3.2 动态发牌修复与首局 15 秒钩子",
+          "level": 3,
+          "startLine": 46,
+          "endLine": 50,
+          "tokens": 304,
+          "summary": "修复 monetize 误锁 Bug：GameCore 在 startNewGame 锁定开局前的历史最高分 runSt",
+          "keywords": [
+            "monetize",
+            "Bug",
+            "GameCore",
+            "startNewGame",
+            "runSt",
+            "动态发牌修复"
+          ]
+        },
+        {
+          "anchor": "§3.3 道具规则（上限 2 个）",
+          "level": 3,
+          "startLine": 51,
+          "endLine": 54,
+          "tokens": 149,
+          "summary": "换一换（refresh_tray）：全账号历史首局赠送 FREE_REFRESH_FIRST_RUN_COUNT 次免费",
+          "keywords": [
+            "refresh_tray",
+            "FREE_REFRESH_FIRST_RUN_COUNT",
+            "道具规则",
+            "上限"
+          ]
+        },
+        {
+          "anchor": "§4 果冻 Duangduang 物理与 7 阶段视听震动规范",
+          "level": 2,
+          "startLine": 55,
+          "endLine": 80,
+          "tokens": 983,
+          "summary": "",
+          "keywords": [
+            "Duangduang",
+            "果冻",
+            "物理与",
+            "阶段视听震动",
+            "规范"
+          ]
+        },
+        {
+          "anchor": "§4.1 欠阻尼弹簧果冻形变模型（零 GC、60fps）",
+          "level": 3,
+          "startLine": 57,
+          "endLine": 65,
+          "tokens": 307,
+          "summary": "统一公式：wobble(t) = A · exp(-d · t) · sin(ω · t)，令 scaleX = 1 +",
+          "keywords": [
+            "fps",
+            "wobble",
+            "exp",
+            "sin",
+            "scaleX",
+            "欠阻尼弹簧果"
+          ]
+        },
+        {
+          "anchor": "§4.2 7 阶段程序化视听震动表（离线 PCM 零音频文件）",
+          "level": 3,
+          "startLine": 66,
+          "endLine": 80,
+          "tokens": 633,
+          "summary": "音效全部由 @wxgame/framework SynthAudioBackend 离线预渲染 PCM（严守微信 iOS",
+          "keywords": [
+            "PCM",
+            "wxgame",
+            "framework",
+            "SynthAudioBackend",
+            "iOS",
+            "阶段程序化视"
+          ]
+        },
+        {
+          "anchor": "§5 纯 IAA 商业化与微信合规要求",
+          "level": 2,
+          "startLine": 81,
+          "endLine": 87,
+          "tokens": 229,
+          "summary": "激励视频：仅挂接「死局 3×3 复活」与「换一换（首局免费用完后）」，严格校验 isEnded === true 才发奖",
+          "keywords": [
+            "IAA",
+            "isEnded",
+            "true",
+            "商业化与微信",
+            "合规要求"
+          ]
+        },
+        {
+          "anchor": "§6 研发排期与上线验收标准（DoD）",
+          "level": 2,
+          "startLine": 88,
+          "endLine": 96,
+          "tokens": 271,
+          "summary": "Day 1 修复 runStartBestScore、flow 双消优先、ALL_CLEAR_BONUS、首局 3 步引",
+          "keywords": [
+            "DoD",
+            "Day",
+            "runStartBestScore",
+            "flow",
+            "ALL_CLEAR_BONUS",
+            "研发排期与上"
+          ]
+        }
+      ]
+    },
+    {
       "path": "games/block-blast/design/gdd/review-2027-01-01.md",
       "tokens": 1632,
       "lines": 49,
@@ -52740,17 +52924,17 @@
     },
     {
       "path": "games/block-blast/design/gdd/systems-index.md",
-      "tokens": 2514,
-      "lines": 129,
-      "sha256": "a466fe6f5c0c521aef8e9bda4f55f4cd744f498eae4bbd7a929806b5e140eb84",
+      "tokens": 2993,
+      "lines": 148,
+      "sha256": "040b460957b3f28198df64ae1f9b77334eccbfe7a732a05d6a928372bc3828e3",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§系统清单与依赖索引（Systems Index）",
           "level": 1,
           "startLine": 1,
-          "endLine": 130,
-          "tokens": 2499,
+          "endLine": 149,
+          "tokens": 2978,
           "summary": "项目：block-blast · 版本 v1.0（MVP）",
           "keywords": [
             "Systems",
@@ -52793,8 +52977,8 @@
           "anchor": "§3 全局数值基线（Global Constants）· ❄️ 冻结令",
           "level": 2,
           "startLine": 31,
-          "endLine": 107,
-          "tokens": 1443,
+          "endLine": 125,
+          "tokens": 1867,
           "summary": "唯一真源（Single Source of Truth）：本节覆盖 Block Blast MVP 的所有游戏数值与常量",
           "keywords": [
             "Global",
@@ -52836,8 +53020,8 @@
           "anchor": "§3.3 4 状态动态发牌与安全网 DFS",
           "level": 3,
           "startLine": 59,
-          "endLine": 84,
-          "tokens": 580,
+          "endLine": 85,
+          "tokens": 642,
           "summary": "OPENING_MAX_ROUND 5 开局爽期轮次上限（round <= 5 或空位率 > OPENING_EMPTY",
           "keywords": [
             "DFS",
@@ -52851,9 +53035,9 @@
         {
           "anchor": "§3.4 计分与道具",
           "level": 3,
-          "startLine": 85,
-          "endLine": 92,
-          "tokens": 118,
+          "startLine": 86,
+          "endLine": 95,
+          "tokens": 202,
           "summary": "BASE_LINE_CLEAR_SCORE 10 单行/单列基础消除分；公式：placedCells + lines *",
           "keywords": [
             "BASE_LINE_CLEAR_SCORE",
@@ -52865,8 +53049,8 @@
         {
           "anchor": "§3.5 IAA 商业化频控",
           "level": 3,
-          "startLine": 93,
-          "endLine": 99,
+          "startLine": 96,
+          "endLine": 102,
           "tokens": 72,
           "summary": "INTERSTITIAL_MIN_GAMES 2 前 2 局结束不弹插屏广告（保护次留与首日体验）",
           "keywords": [
@@ -52878,8 +53062,8 @@
         {
           "anchor": "§3.6 包体预算",
           "level": 3,
-          "startLine": 100,
-          "endLine": 107,
+          "startLine": 103,
+          "endLine": 110,
           "tokens": 92,
           "summary": "微信主包红线 ≤ 4096 KB（4 MB） 平台硬约束，不可突破",
           "keywords": [
@@ -52887,10 +53071,25 @@
           ]
         },
         {
+          "anchor": "§3.7 体感、磁吸与果冻 Duangduang 动效常量",
+          "level": 3,
+          "startLine": 111,
+          "endLine": 125,
+          "tokens": 260,
+          "summary": "MAGNET_SNAP_RADIUS_CELLS 0.72 1 格邻域磁吸容错半径（格子边长倍率）",
+          "keywords": [
+            "Duangduang",
+            "MAGNET_SNAP_RADIUS_CELLS",
+            "体感",
+            "磁吸与果冻",
+            "动效常量"
+          ]
+        },
+        {
           "anchor": "§4 Core 对外契约（`IGameCore`）",
           "level": 2,
-          "startLine": 108,
-          "endLine": 115,
+          "startLine": 126,
+          "endLine": 133,
           "tokens": 158,
           "summary": "startNewGame(seed?): 重置棋盘、分数与节奏，发首轮 3 块并返回初始存档快照。",
           "keywords": [
@@ -52904,8 +53103,8 @@
         {
           "anchor": "§5 1000 局压测验证基线（v1.0 冻结依据）",
           "level": 2,
-          "startLine": 116,
-          "endLine": 124,
+          "startLine": 134,
+          "endLine": 142,
           "tokens": 159,
           "summary": "命令：node games/block-blast/scripts/stress-test.mjs --games=10",
           "keywords": [
@@ -52920,9 +53119,9 @@
         {
           "anchor": "§6 变更记录",
           "level": 2,
-          "startLine": 125,
-          "endLine": 130,
-          "tokens": 83,
+          "startLine": 143,
+          "endLine": 149,
+          "tokens": 138,
           "summary": "v1.0 2026-12-31 首版冻结：落位 6 大系统与 §3 全部 MVP 常量（画布/安全区/棋盘/4状态发牌与",
           "keywords": [
             "§3",

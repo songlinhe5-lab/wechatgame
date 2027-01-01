@@ -65,7 +65,8 @@ S1 棋盘与方块目录 ──► S2 动态发牌与安全网 ──► S3 核�
 | `FLOW_STREAK_MIN_ROUNDS` | 2 | 连续消除轮次达到此值进入 `flow` 心流期 |
 | `RESCUE_EMPTY_THRESHOLD` | 0.45 | 空位率低于 45% 触发 `rescue` 濒死拉扯期（启用安全网 DFS） |
 | `FRAGMENTED_EMPTY_THRESHOLD` | 0.55 | 棋盘无 3×3 连续空位且空位率低于 55% 时提前触发 `rescue` |
-| `MONETIZE_BEST_RATIO` | 0.85 | 当前分达到历史最高分 85% 触发 `monetize` 高压收割期 |
+| `MONETIZE_BEST_RATIO` | 0.85 | 当前分达到开局前历史最高分（`runStartBestScore`）85% 触发 `monetize` 高压收割期 |
+| `NEAR_BEST_MIN_SCORE` | 300 | 触发 `nearBest` 临近破纪录高压与提示的最低历史最高分门槛（防新号首局误触发） |
 | `MONETIZE_ROUND_THRESHOLD` | 22 | 单局达到第 22 轮触发 `monetize` 高压收割期（防安全网无限续命） |
 | `MAX_SAFETY_ATTEMPTS` | 24 | 安全网 DFS 随机采样最大重试次数（超限走确定性构造兜底） |
 | `MAX_FLOW_GUARD_ATTEMPTS` | 8 | `flow` 阶段单块可放保底最大重试次数（防连消中途突死） |
@@ -76,7 +77,7 @@ S1 棋盘与方块目录 ──► S2 动态发牌与安全网 ──► S3 核�
 | `WEIGHTS_MONETIZE` | **[10, 25, 35, 30]** | `monetize` 分级权重 `[small, medium, large, awkward]`（放宽安全网保底） |
 
 **阶段裁决优先级（自上而下命中即止）**：
-1. `monetize`：`bestScore > 0 && score >= bestScore * MONETIZE_BEST_RATIO` 或 `round >= MONETIZE_ROUND_THRESHOLD`
+1. `monetize`：`runStartBestScore >= NEAR_BEST_MIN_SCORE && score >= runStartBestScore * MONETIZE_BEST_RATIO` 或 `round >= MONETIZE_ROUND_THRESHOLD`
 2. `rescue`：`emptyRatio < RESCUE_EMPTY_THRESHOLD` 或（无 3×3 连续空位且 `emptyRatio < FRAGMENTED_EMPTY_THRESHOLD`）
 3. `flow`：`streakClearRounds >= FLOW_STREAK_MIN_ROUNDS`
 4. `opening`：`round <= OPENING_MAX_ROUND` 或 `emptyRatio > OPENING_EMPTY_THRESHOLD`
@@ -87,6 +88,8 @@ S1 棋盘与方块目录 ──► S2 动态发牌与安全网 ──► S3 核�
 | 常量 | 值 | 说明 |
 |---|---|---|
 | `BASE_LINE_CLEAR_SCORE` | 10 | 单行/单列基础消除分；公式：`placedCells + lines * BASE_LINE_CLEAR_SCORE * lines * max(1, combo)` |
+| `ALL_CLEAR_BONUS` | 200 | 完美清盘（All Clear，64 格全空）一次性固定奖励分（不乘 `combo`，防数值通胀） |
+| `FREE_REFRESH_FIRST_RUN_COUNT` | 1 | 全账号历史首局赠送的免费「换一换」体验次数（用完后永久走激励视频） |
 | `DEFAULT_MAX_REVIVES` | 2 | 单局激励视频复活最大次数（清空中心 3×3 + 刷新保底 3 块） |
 | `REVIVE_CLEAR_SIZE` | 3 | 复活清空中心区域边长（3×3，即 8×8 棋盘行 `2..4`、列 `2..4`） |
 
@@ -104,6 +107,21 @@ S1 棋盘与方块目录 ──► S2 动态发牌与安全网 ──► S3 核�
 | 微信主包红线 | ≤ 4096 KB（4 MB） | 平台硬约束，不可突破 |
 | 主包 + 分包合计红线 | ≤ 20480 KB（20 MB） | 平台硬约束（未开通体积扩展资质档） |
 | MVP 内部主包目标 | ≤ 2000 KB | 留足分包与换皮余量 |
+
+### 3.7 体感、磁吸与果冻 Duangduang 动效常量
+
+| 常量 | 值 | 说明 |
+|---|---|---|
+| `MAGNET_SNAP_RADIUS_CELLS` | 0.72 | 1 格邻域磁吸容错半径（格子边长倍率） |
+| `CANCEL_RETURN_MS` | 120 ms | 非法落点松手后滑回原托盘槽位的缓动时长 |
+| `HIT_STOP_MS` | 33 ms | 2+ 行齐消触发的微顿帧时长（约 2 帧 @60fps） |
+| `CLEAR_FLASH_MS` | 240 ms | 满行消除同色亮闪与缩散时长 |
+| `MAX_ACTIVE_PARTICLES` | 48 | 对象池果冻滴粒子同屏硬上限（保低端安卓 60fps） |
+| `JELLY_PLACE_WOBBLE_AMP` | 0.18 | 果冻落块欠阻尼弹簧初始振幅 |
+| `JELLY_PLACE_WOBBLE_MS` | 340 ms | 果冻落块欠阻尼余震总时长 |
+| `JELLY_NEIGHBOR_AMP` | 0.08 | 落块紧邻四周已落格传导抖动振幅 |
+| `JELLY_NEIGHBOR_DELAY_MS` | 28 ms | 邻格传导抖动延迟 |
+| `MAT_PULSE_HALF_LIFE_S` | 0.9 | 桌垫四角呼吸光晕脉冲指数衰减半衰期（秒） |
 
 ## 4. Core 对外契约（`IGameCore`）
 
@@ -127,3 +145,4 @@ S1 棋盘与方块目录 ──► S2 动态发牌与安全网 ──► S3 核�
 | 版本 | 日期 | 变更 | 依据 |
 |---|---|---|---|
 | v1.0 | 2026-12-31 | 首版冻结：落位 6 大系统与 §3 全部 MVP 常量（画布/安全区/棋盘/4状态发牌与安全网/计分道具/IAA频控/包体预算） | `concept.md` + 1000 局压测调优对比 |
+| v1.1 | 2027-01-01 | 增补 `NEAR_BEST_MIN_SCORE`、`ALL_CLEAR_BONUS`、`FREE_REFRESH_FIRST_RUN_COUNT` 及 §3.7 体感与果冻 Duangduang 动效常量 | `mvp-prd.md` 定稿与制作人评审 |
