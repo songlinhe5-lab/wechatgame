@@ -13,8 +13,11 @@ import {
   FLIGHT_TRAY_TO_BOARD_MS,
   placementFlightDelayMs,
   TRAY_COLS,
+  TRAY_SHIFT_MS,
+  TRAY_SHIFT_STAGGER_MAX_MS,
   trayLayout,
 } from '../src/config/tuning.js';
+import { drawTray } from '../src/view/play-page/draw-tray.js';
 import { DBG_HIDE_HUD } from '../src/config/debug-flags.js';
 import { FeedbackFx } from '../src/game/beads-game/feedback-fx.js';
 import { createSnapshot } from '../src/game/state.js';
@@ -192,11 +195,11 @@ describe('TODO-FLOW-04 · 定长飞行池', () => {
     expect(snapOf(fx).flightCount).toBe(0);
   });
 
-  it('三路径时长落在需求区间；盘→托整批 ≤220ms，托→盘 N>6 错峰 70–90ms', () => {
-    expect(FLIGHT_BOARD_TO_TRAY_MS).toBeGreaterThanOrEqual(160);
-    expect(FLIGHT_BOARD_TO_TRAY_MS).toBeLessThanOrEqual(190);
-    expect(FLIGHT_TRAY_TO_BOARD_MS).toBeGreaterThanOrEqual(140);
-    expect(FLIGHT_TRAY_TO_BOARD_MS).toBeLessThanOrEqual(170);
+  it('三路径时长落在需求区间；轻线性珠帘队列中后段保持 ≥16ms 间距', () => {
+    expect(FLIGHT_BOARD_TO_TRAY_MS).toBeGreaterThanOrEqual(200);
+    expect(FLIGHT_BOARD_TO_TRAY_MS).toBeLessThanOrEqual(240);
+    expect(FLIGHT_TRAY_TO_BOARD_MS).toBeGreaterThanOrEqual(200);
+    expect(FLIGHT_TRAY_TO_BOARD_MS).toBeLessThanOrEqual(240);
     expect(FLIGHT_BOARD_TO_BOARD_MS).toBeGreaterThanOrEqual(140);
     expect(FLIGHT_BOARD_TO_BOARD_MS).toBeLessThanOrEqual(180);
 
@@ -216,10 +219,11 @@ describe('TODO-FLOW-04 · 定长飞行池', () => {
     stepFx(toBoard, 4 / 1000);
     expect(snapOf(toBoard).flightPopProgress[7]).toBeGreaterThan(0);
 
-    // 贝塞尔错峰曲线特性：前段间隔大于后段，≥20 颗后收敛至总渐进跨度（几乎同时起飞）。
+    // 轻线性珠帘队列特性：前段略疏、中后段保持 ≥16ms 均匀排队，≥20 颗收束至总跨度上限。
     const gap01 = placementFlightDelayMs(1) - placementFlightDelayMs(0);
     const gap9_10 = placementFlightDelayMs(10) - placementFlightDelayMs(9);
     expect(gap01).toBeGreaterThan(gap9_10);
+    expect(gap9_10).toBeGreaterThanOrEqual(16);
     expect(placementFlightDelayMs(20)).toBe(FLIGHT_PLACE_BEZIER_SPREAD_MS);
     expect(placementFlightDelayMs(30)).toBe(FLIGHT_PLACE_BEZIER_SPREAD_MS);
   });
@@ -648,5 +652,49 @@ describe('TODO-FLOW-04 · 触底门', () => {
     expect(h.game.retrieveBead(0, 0)).toBe(true);
     expect(h.last('tray:stored')).toEqual({ slot: 0, colorIdx: 2, fromRow: 0, fromCol: 0 });
     expect(h.game.snapshot.flightKinds[0]).toBe(1);
+  });
+
+  it('WXG-T-1516 托盘滑行与跨行跳槽补位：合并连删起点、跨行产出上拱弧、到时归零且 reduceMotion 零滑行', () => {
+    const fx = new FeedbackFx({ playing: true });
+    fx.shiftTrayFlightTargets(10, -1);
+    fx.shiftTrayFlightTargets(10, -1);
+    const s0 = snapOf(fx);
+    expect(s0.trayShiftActive).toBe(true);
+    // 连删两次 10 号槽 ⇒ 现 10 号槽合并起点为 12（跨行 1 → 0）
+    expect(s0.trayShiftFrom[10]).toBe(12);
+
+    const drawSnap = { ...s0, reduceMotion: false, traySlots: Array.from({ length: 24 }, (_, i) => ({ state: i === 10 ? 'holding' as const : 'free' as const, colorIdx: i === 10 ? 2 : 0 })) };
+    drawSnap.trayShiftProgress = s0.trayShiftProgress.slice();
+    drawSnap.trayShiftProgress[10] = 0.5;
+    const b = new RenderModelBuilder(750, 1334);
+    b.begin();
+    drawTray(b, drawSnap, DEFAULT_PALETTE, DEMO_BEAD_INKS);
+    const model = b.end();
+    const cmds = model.commands;
+    const lay = trayLayout(2);
+    const e = 1 - Math.pow(0.5, 3);
+    const linearY = lay.slotCenterY(1) + (lay.slotCenterY(0) - lay.slotCenterY(1)) * e;
+    const hopBead = cmds.find((c) => c.kind === 'polygon' || c.kind === 'circle');
+    expect(hopBead).toBeDefined();
+    // 跨行跳槽珠体至少存在位于线性插值之上的图元（+sin(πe)*24px）
+    const verts = model.vertices;
+    let hasHopAbove = cmds.some((c) => c.kind === 'circle' && c.y > linearY + 4);
+    if (!hasHopAbove) {
+      for (const c of cmds) {
+        if (c.kind !== 'polygon') continue;
+        for (let k = 0; k < c.count; k++) {
+          if ((verts[c.offset + k * 2 + 1] ?? 0) > linearY + 4) { hasHopAbove = true; break; }
+        }
+        if (hasHopAbove) break;
+      }
+    }
+    expect(hasHopAbove).toBe(true);
+
+    stepFx(fx, (TRAY_SHIFT_MS + TRAY_SHIFT_STAGGER_MAX_MS + 20) / 1000);
+    expect(snapOf(fx).trayShiftActive).toBe(false);
+
+    const rmFx = new FeedbackFx({ playing: true, reduceMotion: true });
+    rmFx.shiftTrayFlightTargets(0, -1);
+    expect(snapOf(rmFx).trayShiftActive).toBe(false);
   });
 });

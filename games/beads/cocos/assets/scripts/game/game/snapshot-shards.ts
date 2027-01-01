@@ -202,6 +202,7 @@ export const FX_SHARD_FIELDS = [
     'curtainProgress',
     'deselectDropKind', 'deselectDropRow', 'deselectDropCol', 'deselectDropSlot', 'deselectDropLift',
     'trayExpandProgress', 'trayExpandFromRows',
+    'trayShiftActive', 'trayShiftFrom', 'trayShiftProgress',
 ] as const;
 
 /** 五片清单登记处（覆盖体检与投影拆分的唯一索引）。 */

@@ -5,7 +5,7 @@
 
 import type { AllPowerupType, PowerupType } from '../../config/tuning/gameplay-powerups';
 import { COMBO_TOAST_POOL_MAX } from '../../config/tuning/motion-feedback';
-import { FLIGHT_POOL_MAX, IMPACT_POOL_MAX, TIME_FLY_POOL_MAX } from '../../config/tuning/motion-flight';
+import { FLIGHT_POOL_MAX, IMPACT_POOL_MAX, TIME_FLY_POOL_MAX, TRAY_SHIFT_MAX_SLOTS } from '../../config/tuning/motion-flight';
 import { DENIED_MAX_CELLS } from '../../config/tuning/motion-hint';
 import { GROUP_LAND_MAX, POWERUP_SWAP_ARC_MAX, SOLVER_MAX_CELLS } from '../../config/tuning/motion-solver';
 
@@ -196,6 +196,10 @@ export interface FxSnapshotFields {
   /** `[WXG-T-1294]` 托盘抽屉展开进度 0..1 + 旧行数。 */
   trayExpandProgress: number;
   trayExpandFromRows: number;
+  /** 托盘重排滑行/跨行跳槽补位快照（默认 false / -1 / 0）。 */
+  trayShiftActive: boolean;
+  trayShiftFrom: number[];
+  trayShiftProgress: number[];
 }
 
 /** Build the fx shard's initial values (same object shape as the flattened snapshot). */
@@ -351,5 +355,8 @@ export function createFxShard(): FxSnapshotFields {
     deselectDropLift: 0,
     trayExpandProgress: 0,
     trayExpandFromRows: 0,
+    trayShiftActive: false,
+    trayShiftFrom: new Array<number>(TRAY_SHIFT_MAX_SLOTS).fill(-1),
+    trayShiftProgress: new Array<number>(TRAY_SHIFT_MAX_SLOTS).fill(0),
   };
 }

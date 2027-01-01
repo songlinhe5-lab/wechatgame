@@ -83,6 +83,15 @@ export function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, in
     if (!active) return;
     builder.beginContainer('flightsTray');
   }
+  let activeReadable = 0;
+  if (!toTray) {
+    for (let i = 0; i < FLIGHT_POOL_MAX; i++) {
+      const k = snap.flightKinds[i]!;
+      if ((k === FLIGHT_KIND_BOARD_TO_BOARD || (k === FLIGHT_KIND_TRAY_TO_BOARD && snap.powerupFxKind !== ''))
+        && snap.flightProgress[i]! > 0 && snap.flightProgress[i]! < 1) activeReadable += 1;
+    }
+  }
+  const showFlightLines = activeReadable <= 8;
   flightDraft.flight = true; // 模块级共享槽，本函数唯一消费者 ⇒ 置一次即可
   for (let i = 0; i < FLIGHT_POOL_MAX; i++) {
     const kind = snap.flightKinds[i]!;
@@ -215,27 +224,26 @@ export function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, in
       const arcSin = Math.sin(Math.PI * eased);
       drawSize = (fromSize + (toSize - fromSize) * eased) * (1 + 0.20 * arcSin);
       const trailAccent = isSwap ? WOOD_CONTROL_INK.goldAccent : WOOD_CONTROL_INK.amberTabBorder;
-      // 起终点光环（标示来源孔与落点目标）+ 5 段同步渐细彗尾 + 地面软阴影
-      if (progress < 0.92) {
-        builder.circle(fromX, fromY, fromSize * 0.44, { stroke: withAlpha(trailAccent, 0.52 * (1 - progress)), lineWidth: 2 });
-        builder.circle(toX, toY, toSize * (0.34 + 0.14 * progress), { stroke: withAlpha(WOOD_CONTROL_INK.warmCreamSub, 0.55 * progress), lineWidth: 2.2 });
-      }
-      const tailSpan = 0.34;
-      const segs = 5;
-      let txPrev = 0;
-      let tyPrev = 0;
-      for (let s = 0; s <= segs; s++) {
-        const tp = Math.max(0, progress - tailSpan * (1 - s / segs));
-        const te = tp < 0.5 ? 2 * tp * tp : 1 - 2 * (1 - tp) * (1 - tp);
-        const tu = 1 - te;
-        const tx = tu * tu * fromX + 2 * tu * te * midX + te * te * toX;
-        const ty = tu * tu * fromY + 2 * tu * te * midY + te * te * toY;
-        if (s > 0) {
-          const wFrac = s / segs;
-          builder.line(txPrev, tyPrev, tx, ty, s === segs ? WOOD_CONTROL_INK.warmCreamSub : trailAccent, 1 + 3.0 * wFrac, 0.18 + 0.56 * wFrac * Math.sin(Math.PI * Math.min(1, progress + 0.08)));
+      // 并发 ≤ 8 颗时绘制起终点光环与 5 段同步彗尾；> 8 颗（如熨贴片大窗）去线降噪突出珠浪。
+      if (showFlightLines) {
+        if (progress < 0.92) {
+          builder.circle(fromX, fromY, fromSize * 0.44, { stroke: withAlpha(trailAccent, 0.52 * (1 - progress)), lineWidth: 2 });
+          builder.circle(toX, toY, toSize * (0.34 + 0.14 * progress), { stroke: withAlpha(WOOD_CONTROL_INK.warmCreamSub, 0.55 * progress), lineWidth: 2.2 });
         }
-        txPrev = tx;
-        tyPrev = ty;
+        const tailSpan = 0.34, segs = 5;
+        let txPrev = 0, tyPrev = 0;
+        for (let s = 0; s <= segs; s++) {
+          const tp = Math.max(0, progress - tailSpan * (1 - s / segs));
+          const te = tp < 0.5 ? 2 * tp * tp : 1 - 2 * (1 - tp) * (1 - tp);
+          const tu = 1 - te;
+          const tx = tu * tu * fromX + 2 * tu * te * midX + te * te * toX;
+          const ty = tu * tu * fromY + 2 * tu * te * midY + te * te * toY;
+          if (s > 0) {
+            const wFrac = s / segs;
+            builder.line(txPrev, tyPrev, tx, ty, s === segs ? WOOD_CONTROL_INK.warmCreamSub : trailAccent, 1 + 3.0 * wFrac, 0.18 + 0.56 * wFrac * Math.sin(Math.PI * Math.min(1, progress + 0.08)));
+          }
+          txPrev = tx; tyPrev = ty;
+        }
       }
       const gx = fromX + dx * eased;
       const gy = fromY + dy * eased - 4 - 8 * arcSin;

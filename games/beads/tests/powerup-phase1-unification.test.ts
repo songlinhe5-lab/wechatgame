@@ -444,4 +444,28 @@ describe('WXG-T-1514 · 双向交换轨道、等待珠与预授权防丢单', ()
       expect(h2.game.snapshot.aimingPowerup).toBe('windowRestore');
     }
   });
+
+  it('WXG-T-1516 高并发降噪：>8 颗并发道具飞豆关闭彗尾连线与光环，仅留珠体与地面软投影', () => {
+    const h = setupGame('wxgame.beads.test.t1515-denoise');
+    const snap = { ...h.game.snapshot } as BeadsSnapshot;
+    const kinds = snap.flightKinds.slice();
+    const fr = snap.flightFromRows.slice();
+    const fc = snap.flightFromCols.slice();
+    const tr = snap.flightToRows.slice();
+    const tc = snap.flightToCols.slice();
+    const col = snap.flightColors.slice();
+    const prog = snap.flightProgress.slice();
+    for (let i = 0; i < 10; i++) {
+      kinds[i] = FLIGHT_KIND_BOARD_TO_BOARD;
+      fr[i] = 0; fc[i] = i % 5; tr[i] = 2; tc[i] = i % 5; col[i] = (i % 4) + 1; prog[i] = 0.5;
+    }
+    const denseSnap: BeadsSnapshot = {
+      ...snap, reduceMotion: false, flightCount: 10,
+      flightKinds: kinds, flightFromRows: fr, flightFromCols: fc,
+      flightToRows: tr, flightToCols: tc, flightColors: col, flightProgress: prog,
+    };
+    const cmds = cmdsOf((b) => drawFlights(b, denseSnap, DEMO_BEAD_INKS, false));
+    expect(cmds.some((c) => c.kind === 'line')).toBe(false);
+    expect(cmds.filter((c) => c.kind === 'circle').length).toBeGreaterThanOrEqual(10);
+  });
 });

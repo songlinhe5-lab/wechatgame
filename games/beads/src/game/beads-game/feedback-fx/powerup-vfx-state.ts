@@ -12,6 +12,10 @@ import {
   LEVEL_ENTER_CURTAIN_MS,
   LEVEL_ENTER_CURTAIN_STEP_CAP_MS,
   TRAY_EXPAND_MS,
+  TRAY_SHIFT_MAX_SLOTS,
+  TRAY_SHIFT_MS,
+  TRAY_SHIFT_STAGGER_MAX_MS,
+  TRAY_SHIFT_STAGGER_MS,
 } from '../../../config/tuning/motion-flight.js';
 import { POWERUP_FX_HOURGLASS_MS, POWERUP_PLAQUE_MS, POWERUP_SWAP_ARC_MAX } from '../../../config/tuning/motion-solver.js';
 
@@ -47,6 +51,71 @@ export class PowerupVfxState {
   trayExpandElapsedMs = -1;
   trayExpandFromRows = 0;
   flowComboCritElapsedMs = -1;
+  // 托盘滑行/跨行跳槽补位池（定长 48 槽，零热路径分配）。
+  readonly trayShiftFrom = new Array<number>(TRAY_SHIFT_MAX_SLOTS).fill(-1);
+  readonly trayShiftElapsed = new Array<number>(TRAY_SHIFT_MAX_SLOTS).fill(-1);
+  trayShiftActive = false;
+
+  clearTrayShift(): void {
+    this.trayShiftFrom.fill(-1);
+    this.trayShiftElapsed.fill(-1);
+    this.trayShiftActive = false;
+  }
+
+  recordTrayShift(fromSlot: number, delta: 1 | -1, reduceMotion = false): void {
+    if (reduceMotion) { this.clearTrayShift(); return; }
+    if (fromSlot < 0 || fromSlot >= TRAY_SHIFT_MAX_SLOTS) return;
+    if (delta === -1) {
+      for (let i = fromSlot; i < TRAY_SHIFT_MAX_SLOTS - 1; i++) {
+        const nextFrom = this.trayShiftFrom[i + 1]!;
+        const nextEl = this.trayShiftElapsed[i + 1]!;
+        if (nextFrom < 0) {
+          this.trayShiftFrom[i] = i + 1;
+          this.trayShiftElapsed[i] = -Math.min(TRAY_SHIFT_STAGGER_MAX_MS, (i - fromSlot) * TRAY_SHIFT_STAGGER_MS);
+        } else if (nextEl > TRAY_SHIFT_MS * 0.5) {
+          this.trayShiftFrom[i] = i + 1;
+          this.trayShiftElapsed[i] = 0;
+        } else {
+          this.trayShiftFrom[i] = nextFrom;
+          this.trayShiftElapsed[i] = nextEl;
+        }
+      }
+      this.trayShiftFrom[TRAY_SHIFT_MAX_SLOTS - 1] = -1;
+      this.trayShiftElapsed[TRAY_SHIFT_MAX_SLOTS - 1] = -1;
+    } else {
+      for (let i = TRAY_SHIFT_MAX_SLOTS - 1; i > fromSlot; i--) {
+        const prevFrom = this.trayShiftFrom[i - 1]!;
+        const prevEl = this.trayShiftElapsed[i - 1]!;
+        if (prevFrom < 0) {
+          this.trayShiftFrom[i] = i - 1;
+          this.trayShiftElapsed[i] = -Math.min(TRAY_SHIFT_STAGGER_MAX_MS, (i - fromSlot - 1) * TRAY_SHIFT_STAGGER_MS);
+        } else {
+          this.trayShiftFrom[i] = prevFrom;
+          this.trayShiftElapsed[i] = prevEl;
+        }
+      }
+      this.trayShiftFrom[fromSlot] = -1;
+      this.trayShiftElapsed[fromSlot] = -1;
+    }
+    this.trayShiftActive = true;
+  }
+
+  projectTrayShiftTo(s: { trayShiftActive: boolean; trayShiftFrom: number[]; trayShiftProgress: number[] }): void {
+    const wasActive = s.trayShiftActive;
+    s.trayShiftActive = this.trayShiftActive;
+    if (!this.trayShiftActive) {
+      if (wasActive) {
+        s.trayShiftFrom.fill(-1);
+        s.trayShiftProgress.fill(0);
+      }
+      return;
+    }
+    for (let i = 0; i < TRAY_SHIFT_MAX_SLOTS; i++) {
+      const from = this.trayShiftFrom[i]!;
+      s.trayShiftFrom[i] = from;
+      s.trayShiftProgress[i] = from >= 0 ? Math.max(0, Math.min(1, this.trayShiftElapsed[i]! / TRAY_SHIFT_MS)) : 0;
+    }
+  }
 
   armCurtain(): void {
     this.curtainElapsedMs = 0;
@@ -77,6 +146,7 @@ export class PowerupVfxState {
     this.deselectDropStartLift = 0;
     this.trayExpandElapsedMs = -1;
     this.trayExpandFromRows = 0;
+    this.clearTrayShift();
   }
 
   stepTransitions(impactStepMs: number): void {
@@ -106,6 +176,21 @@ export class PowerupVfxState {
         this.trayExpandElapsedMs = -1;
         this.trayExpandFromRows = 0;
       }
+    }
+    if (this.trayShiftActive) {
+      let any = false;
+      for (let i = 0; i < TRAY_SHIFT_MAX_SLOTS; i++) {
+        if (this.trayShiftFrom[i]! < 0) continue;
+        const el = this.trayShiftElapsed[i]! + impactStepMs;
+        if (el >= TRAY_SHIFT_MS) {
+          this.trayShiftFrom[i] = -1;
+          this.trayShiftElapsed[i] = -1;
+        } else {
+          this.trayShiftElapsed[i] = el;
+          any = true;
+        }
+      }
+      if (!any) this.trayShiftActive = false;
     }
   }
 
@@ -197,5 +282,6 @@ export class PowerupVfxState {
     this.sieveCol = -1;
     this.sieveRadius = 0;
     this.swapArcCount = 0;
+    this.clearTrayShift();
   }
 }

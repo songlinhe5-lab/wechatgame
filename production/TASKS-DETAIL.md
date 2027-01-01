@@ -15,6 +15,16 @@
 
 ---
 
+## WXG-T-1516
+- **标题**：beads·托盘滑行/跨行跳槽补位、轻线性珠帘队列与大批量道具飞豆去线降噪
+- **负责**：本会话 · **状态**：✅ 完成（2027-01-01）
+- **改动摘要**：
+  1. **托盘滑行与跨行跳槽补位**（`motion-flight.ts`、`powerup-vfx-state.ts`、`state/fx.ts`、`snapshot-shards.ts`、`feedback-fx.ts`、`draw-tray.ts`）：纯表现层定长 48 槽零分配池（`TRAY_SHIFT_MS=165ms`、微错峰 `12ms` 上限 `72ms`、跨行上拱 `24px`），挂接单点 `shiftTrayFlightTargets` 自动覆盖全部托盘增删并合并同批连删起点；`drawTray` 延后至容器顶层按 `easeOutCubic` 绘制滑行/跳槽珠体，`tintArm` 垫底与空槽一致，`reduceMotion` 零滑行。
+  2. **常规飞豆轻线性珠帘队列**（`motion-flight.ts`、`flight-fx.test.ts`、`impact-and-flight-feel.test.ts`）：`FLIGHT_BOARD_TO_TRAY_MS` 175→220、`FLIGHT_TRAY_TO_BOARD_MS` 155→220（区间 `200..240`）、`FLIGHT_PLACE_BEZIER_SPREAD_MS` 220→280；`placementFlightDelayMs` 改为前 4 颗略疏（+28/+26/+24/+22ms）+ 中后段均匀 `18ms/颗` 排队（封顶 `280ms`）。
+  3. **大批量道具飞豆去线降噪**（`draw-combo-vfx.ts`、`powerup-phase1-unification.test.ts`）：并发可读道具飞豆 `>8` 颗（如熨贴片大窗）时自动关闭细密彗尾连线与起终点光环，保留双向法向错车弧、`easeInOutQuad`、弧顶 `1.20×` 与地面软投影；`≤8` 颗保持完整彗尾与环。
+- **验证**：`framework:sync:check` / `typecheck` / `cocos:check` / `check:es5spread` / `check:tasks` / `kb:check` 全绿；`check:arch` 维持 4 项基线（零新增违规）；13/15 套件 + 脉冲时序修复断言全绿；微信 Release `v1.0.416` 主包 `3787.6 KB / 127 文件`（余量 `308.4 KB`），`check:cocos-mask` OK。
+- **备注**：原拟号 1515 撞并发提交 `be2f0b573`，已顺延为 `WXG-T-1516` 落盘 `origin/develop`。
+
 ## WXG-T-1515
 
 **tooling·build-cocos支持单游戏独立.env.local** · 负责：本会话 · 状态：✅ **完成（2027-01-01）**

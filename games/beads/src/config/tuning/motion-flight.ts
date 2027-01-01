@@ -13,37 +13,44 @@ export const FLIGHT_KIND_BOARD_TO_TRAY = 1;
 export const FLIGHT_KIND_TRAY_TO_BOARD = 2;
 export const FLIGHT_KIND_BOARD_TO_BOARD = 3;
 
-/** 盘→托：单颗 160–190ms；多颗总错峰 ≤60ms、整批 ≤220ms。 */
-export const FLIGHT_BOARD_TO_TRAY_MS_MIN = 160;
-export const FLIGHT_BOARD_TO_TRAY_MS_MAX = 190;
-export const FLIGHT_BOARD_TO_TRAY_MS = 175;
+/** 盘→托：单颗 200–240ms（轻线性珠帘节奏）。 */
+export const FLIGHT_BOARD_TO_TRAY_MS_MIN = 200;
+export const FLIGHT_BOARD_TO_TRAY_MS_MAX = 240;
+export const FLIGHT_BOARD_TO_TRAY_MS = 220;
 export const FLIGHT_BOARD_TO_TRAY_STAGGER_MS = 10;
 export const FLIGHT_BOARD_TO_TRAY_SPREAD_MAX_MS = 45;
 
-/** 托→盘：单颗 140–170ms；N>6 时整串错峰 70–90ms。 */
-export const FLIGHT_TRAY_TO_BOARD_MS_MIN = 140;
-export const FLIGHT_TRAY_TO_BOARD_MS_MAX = 170;
-export const FLIGHT_TRAY_TO_BOARD_MS = 155;
+/** 托→盘：单颗 200–240ms（与盘→托同拍，成串清晰可见）。 */
+export const FLIGHT_TRAY_TO_BOARD_MS_MIN = 200;
+export const FLIGHT_TRAY_TO_BOARD_MS_MAX = 240;
+export const FLIGHT_TRAY_TO_BOARD_MS = 220;
 export const FLIGHT_TRAY_TO_BOARD_LARGE_N = 6;
 export const FLIGHT_TRAY_TO_BOARD_SPREAD_MIN_MS = 70;
 export const FLIGHT_TRAY_TO_BOARD_SPREAD_MAX_MS = 90;
 export const FLIGHT_TRAY_TO_BOARD_SPREAD_MS = 80;
 
-/** 落子飞行三次 ease-out 贝塞尔错峰饱和颗数（≥该颗数后间隔趋近 0，几乎同时起飞）。 */
+/** 落子飞行轻线性珠帘队列饱和颗数与总跨度上限（ms）。 */
 export const FLIGHT_PLACE_BEZIER_SAT_COUNT = 20;
-/** 落子飞行三次 ease-out 贝塞尔错峰总渐进跨度（ms，收敛于 20 颗，兼顾扩散节奏与利落感）。 */
-export const FLIGHT_PLACE_BEZIER_SPREAD_MS = 220;
+export const FLIGHT_PLACE_BEZIER_SPREAD_MS = 280;
 
 /**
- * 落子飞豆错峰起飞延迟（三次 ease-out 贝塞尔曲线：`1 - (1 - t)^3`，`t = clamp(order / 20, 0, 1)`）。
- * 前段间隔大（首两颗约 31.4ms）、后段间隔迅速收窄，≥20 颗后几乎同时起飞。
+ * 落子/取回飞豆轻线性错峰延迟（闭式零分配）：
+ * 前 4 颗略疏（+28/+26/+24/+22ms），第 5 颗起保持 18ms/颗均匀排队，总跨度封顶 280ms。
  */
 export function placementFlightDelayMs(order: number): number {
   if (order <= 0) return 0;
-  const t = Math.min(1, order / FLIGHT_PLACE_BEZIER_SAT_COUNT);
-  const inv = 1 - t;
-  return FLIGHT_PLACE_BEZIER_SPREAD_MS * (1 - inv * inv * inv);
+  const k = Math.min(order, FLIGHT_PLACE_BEZIER_SAT_COUNT);
+  const head = Math.min(k, 4);
+  const lead = head * 10 - head * (head - 1);
+  return Math.min(FLIGHT_PLACE_BEZIER_SPREAD_MS, k * 18 + lead);
 }
+
+/** 托盘重排滑行 / 跨行跳槽补位动画常量（纯表现层，零 Tray 数据改动）。 */
+export const TRAY_SHIFT_MAX_SLOTS = 48;
+export const TRAY_SHIFT_MS = 165;
+export const TRAY_SHIFT_STAGGER_MS = 12;
+export const TRAY_SHIFT_STAGGER_MAX_MS = 72;
+export const TRAY_SHIFT_HOP_ARC_PX = 24;
 
 /** 盘→盘：单颗 140–180ms；低拱弧高度 clamp(dist×0.18,18,42)。 */
 export const FLIGHT_BOARD_TO_BOARD_MS_MIN = 140;

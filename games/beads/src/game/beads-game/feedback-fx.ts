@@ -383,9 +383,10 @@ export class FeedbackFx {
     this._host.emitVfx(fillGameplayVfxEvent(this._vfxEvent, params));
   }
 
-  /** [WXG-T-1149] 托盘插入/压缩后重映射在途盘→托目标，避免绝对槽号错绑。 */
+  /** [WXG-T-1149] 托盘插入/压缩后重映射在途飞行并触发托盘滑行/跨行跳槽动画。 */
   shiftTrayFlightTargets(fromSlot: number, delta: 1 | -1): void {
     this._flightPool.shiftTrayFlightTargets(fromSlot, delta);
+    this.powerupVfx.recordTrayShift(fromSlot, delta, this._host.reduceMotion);
   }
 
   /** `[T-244]` 某色全部珠子归位 ⇒ 锁定位图置位并按表达档起播（`pulse`/`jump` 进让位门）。 */
@@ -539,19 +540,16 @@ export class FeedbackFx {
     s.powerupPlaqueText = pv.plaqueText; s.powerupPlaqueKind = pv.plaqueKind; s.powerupPlaqueProgress = pv.plaqueElapsedMs < 0 ? 0 : Math.min(1, pv.plaqueElapsedMs / POWERUP_PLAQUE_MS);
     s.powerupSieveRow = pv.sieveRow; s.powerupSieveCol = pv.sieveCol; s.powerupSieveRadius = pv.sieveRadius;
     s.swapArcCount = pv.swapArcCount; pv.copySwapArcsTo(s.swapArcData); s.swapArcData[0] = pv.swapArcCount > 0 ? pv.swapArcData[0]! : -1;
-    // [T-244] 单色对齐波浪：分母 = `_colorWaveTotalMs()`（与通道同长）。
+    pv.projectTrayShiftTo(s);
+    // [T-244] 单色对齐波浪。
     const colorWaveElapsedMs = this._waveFx.colorWaveElapsedMs;
     s.colorWaveProgress = colorWaveElapsedMs < 0 ? 0 : Math.min(1, colorWaveElapsedMs / this._waveFx._colorWaveTotalMs());
     s.colorWaveColorIdx = this._waveFx.colorWaveIdx;
-    // [T-244] 表达档与常驻锁定态。
     s.colorCueMode = this._waveFx.colorCue;
     s.colorLockedMask = this._waveFx.colorLockMask;
-    // `[WXG-T-1151]` 满槽呼吸告警进度（非告警期恒 0 ⇒ 静态默认帧零图元）。
     s.trayFullAlertProgress = this.trayFullAlertProgress;
-    // `[WXG-T-1205]` 定位脉冲（非激活期恒 -1/-1/0/0 ⇒ 静态默认帧零漂移）。
     const lpElapsed = this._powerupLocate.locatePulseElapsedMs;
-    // `[WXG-T-1446]` 挡路豆持续提示：选中态超时（`source === 2 && kind === 2`）后，
-    // 即使单次脉冲计时器走完也持续保持坐标投影（直到玩家点掉/换选调 clearLocatePulse），彻底消除 3s 闪烁断档。
+    // `[WXG-T-1446]` 挡路豆持续提示保持坐标投影至点掉/换选。
     const lpPersistBlocker =
       this._powerupLocate.locatePulseSource === 2 &&
       this._powerupLocate.locatePulseKind === 2 &&

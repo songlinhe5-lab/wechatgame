@@ -11,6 +11,7 @@ import { EXPAND_BTN_DECK_CY_OFFSET, EXPAND_BTN_GLYPH_EDGE, EXPAND_BTN_LABEL, EXP
 import { UI_CONTAINER } from '../../config/tuning/menu-shop-cat.js';
 import { MENU_TEXTURES } from '../../config/tuning/menu-textures.js';
 import { SELECT_LIFT_ANGLE, SELECT_LIFT_PX } from '../../config/tuning/motion-feedback.js';
+import { TRAY_SHIFT_HOP_ARC_PX, TRAY_SHIFT_MAX_SLOTS } from '../../config/tuning/motion-flight.js';
 import { TRAY_DOT_ALPHA_MAX, TRAY_DOT_ALPHA_STATIC, TRAY_DOT_RADIUS_PX, TRAY_FULL_PULSE_MS } from '../../config/tuning/motion-hint.js';
 import { GROUP_LAND_DROP_PX } from '../../config/tuning/motion-solver.js';
 import { BEAD_DRAW_INSET, BEAD_DRAW_INSET_SMALL } from '../../config/tuning/visual.js';
@@ -89,6 +90,7 @@ const trayBeadDraft: { -readonly [K in keyof FilledBeadOptions]: FilledBeadOptio
 
 /** `[WXG-T-1096]` 托盘空槽容器 id（同 `BUY_SCOPE_ID`/'rank' 先例：序按出现序，id 仅供调试读）。 */
 const TRAY_SCOPE_ID = 'tray';
+const shiftedSlotsScratch: number[] = new Array<number>(TRAY_SHIFT_MAX_SLOTS).fill(-1);
 
 export function drawTray(
     builder: RenderModelBuilder,
@@ -200,7 +202,9 @@ export function drawTray(
                 const baseSize = waitingTrayTakeoffFlight(snap, idx) >= 0 ? socketFace : TRAY_SLOT;
                 drawSocketTintBase(builder, lay.slotCenterX(col), lay.slotCenterY(row), baseSize, palette.traySlot);
             } else {
-                const baseSize = isTraySlotIncomingHidden(snap, idx) ? TRAY_SLOT : socketFace;
+                const sf = snap.trayShiftActive && !snap.reduceMotion ? (snap.trayShiftFrom[idx] ?? -1) : -1;
+                const shiftPending = sf >= 0 && sf !== idx && sf < snap.traySlots.length;
+                const baseSize = isTraySlotIncomingHidden(snap, idx) || shiftPending ? TRAY_SLOT : socketFace;
                 drawSocketTintBase(builder, lay.slotCenterX(col), lay.slotCenterY(row), baseSize, palette.traySlot);
             }
         }
@@ -224,6 +228,7 @@ export function drawTray(
     trayEmptySocketOpts.styleId = trayFilledSocketOpts.styleId = snap.beadStyle;
     trayEmptySocketOpts.tintBasePainted = trayFilledSocketOpts.tintBasePainted = tintArm;
     trayFilledSocketOpts.tintSocketSize = socketFace;
+    let shiftedCount = 0;
     builder.beginContainer(TRAY_SCOPE_ID);
     for (let idx = 0; idx < snap.traySlots.length; idx++) {
         const slot = snap.traySlots[idx]!;
@@ -347,12 +352,12 @@ export function drawTray(
         const liftX = (selected || deselectTray) ? -lift * Math.tan((SELECT_LIFT_ANGLE * Math.PI) / 180) : 0;
         // [WXG-T-240/T-244] 所有有珠槽在珠之前补画坑底（格底回中性 palette.slot，孔区真透）。
         const incomingHidden = flightHidden || (!flightOwnsTarget && snap.trayLandCount > 0 && isTraySlotIncomingHidden(snap, idx));
+        const shiftFrom = !incomingHidden && snap.trayShiftActive && !snap.reduceMotion ? (snap.trayShiftFrom[idx] ?? -1) : -1;
+        const isShifting = shiftFrom >= 0 && shiftFrom !== idx && shiftFrom < snap.traySlots.length;
+        if (isShifting) shiftedSlotsScratch[shiftedCount++] = idx;
         drawEmptySocket(
             builder, cx, cy, palette, TRAY_SLOT, undefined, inks, false, trayInset,
-            // `[WXG-T-1096 · 用户 2026-11-26 令「有豆子时候，豆底图案不要超过豆子的轮廓」]`
-            // 有珠槽回 tint 臂，mask blit 用 `tintSocketSize` 缩到**珠面尺寸** ⇒ 坑图案全藏珠下、
-            // 四周不越珠轮廓；但珠仍在盘→托飞行中（`incomingHidden`）时视觉上为空槽，须保持满槽尺寸。
-            incomingHidden ? trayEmptySocketOpts : trayFilledSocketOpts,
+            (incomingHidden || isShifting) ? trayEmptySocketOpts : trayFilledSocketOpts,
         );
         // `[WXG-T-1357 · spec §2.6]` 非默认主题解锁行槽位深墨细环（随 rowAlpha 渐显）。
         // `[T-Fix-01]` 层序：内槽之后、珠体与分离影之前（避免槽环压画在珠面上）。
@@ -418,11 +423,8 @@ export function drawTray(
         //   下落包络的影仍属未闭项（影顶会跟不上快速下落的珠底）。
         // `[WXG-T-1350 · E6]` 满槽微抬 `alertLift` 只进珠体 `tb.lift`，不新增分离影 ⇒ 告警腿增量
         // 仍恰两枚（外环 + 面板告警描边，守 [WXG-T-1151 · T-Fix-02] 既有断言）。
-        if (!flightHidden) drawLiftShadowOn(builder, cx, cy, slot.colorIdx, inks, TRAY_SLOT, trayInset, lift);
-        // [T-244 十三批] 相位未到 ⇒ 整颗珠不画（同盘面 `glHidden`）；槽底已在上方画过 ⇒ 读作「坑先亮、珠后现」。
-        // `[WXG-T-1162 · TODO-UX-03 H3]` 复用循环外 `trayBeadDraft`（旧写法每槽新建字面量）。逐槽
-        // 无条件覆写全部常驻字段 + `shadowAlpha`（未选中复位 `undefined` = 旧 `...(selected?...)` 省略键）。
-        if (!tlHidden && !flightHidden) {
+        if (!flightHidden && !isShifting) drawLiftShadowOn(builder, cx, cy, slot.colorIdx, inks, TRAY_SLOT, trayInset, lift);
+        if (!tlHidden && !flightHidden && !isShifting) {
             const tb = trayBeadDraft;
             // [WXG-T-261 · 2026-10-06 用户裁「托盘整体放大」] `outer` = `TRAY_SLOT`（**48**，v4.0 的 1:1 已推翻），
             // 内缩按 `outer / BEAD_CELL` 等比 ⇒ 珠面 ≈ **41.6**（盘面珠面 26 的 1.6×）。mask 仍用**盘面那一张**
@@ -502,6 +504,35 @@ export function drawTray(
             }
         }
         if (rowFaded) builder.resetAlpha();
+    }
+    if (shiftedCount > 0) {
+        const tb = trayBeadDraft;
+        tb.size = TRAY_SLOT; tb.drawInset = trayInset; tb.hideHole = isHolelessBeadStyle(snap.beadStyle);
+        tb.maskGauge = beadStyleHoleGauge(snap.beadStyle); tb.scale = tb.scaleX = tb.scaleY = 1;
+        tb.inks = inks; tb.styleId = snap.beadStyle;
+        tb.contactAlpha = tb.contactWidth = tb.shadowDy = tb.lodLayers = tb.dimMix = tb.forceVector = tb.flight = tb.melt = undefined;
+        for (let k = 0; k < shiftedCount; k++) {
+            const idx = shiftedSlotsScratch[k]!;
+            const slot = snap.traySlots[idx]!;
+            const from = snap.trayShiftFrom[idx]!;
+            const t = Math.max(0, Math.min(1, snap.trayShiftProgress[idx] ?? 1));
+            const inv = 1 - t;
+            const e = 1 - inv * inv * inv;
+            const fromRow = Math.floor(from / TRAY_COLS), fromCol = from % TRAY_COLS;
+            const toRow = Math.floor(idx / TRAY_COLS), toCol = idx % TRAY_COLS;
+            const fx0 = lay.slotCenterX(fromCol), fy0 = lay.slotCenterY(fromRow);
+            const tx = lay.slotCenterX(toCol), ty = lay.slotCenterY(toRow);
+            const dx = fx0 + (tx - fx0) * e;
+            const hop = fromRow !== toRow ? Math.sin(Math.PI * e) * TRAY_SHIFT_HOP_ARC_PX : 0;
+            const dy = fy0 + (ty - fy0) * e + hop;
+            const sel = slot.state === 'selected';
+            const lift = sel ? SELECT_LIFT_PX * liftEase(snap.liftProgress) : 0;
+            const liftX = sel ? -lift * Math.tan((SELECT_LIFT_ANGLE * Math.PI) / 180) : 0;
+            drawLiftShadowOn(builder, dx, dy, slot.colorIdx, inks, TRAY_SLOT, trayInset, lift);
+            tb.targetColorIdx = slot.colorIdx; tb.lift = lift; tb.liftX = liftX;
+            tb.shadowAlpha = sel ? SELECTED_SHADOW_ALPHA : undefined;
+            drawFilledBead(builder, dx, dy, slot.colorIdx, tb);
+        }
     }
     if (rows > unlockedRows) {
         const previewCy = lay.slotCenterY(unlockedRows);

@@ -617,8 +617,8 @@ describe('S5 · 边界、溢出、零分配与静态默认帧（spec §6 Scenari
     expect(batchPulseScale(0.5, 0, false)).toBe(1);
     const fx = new FeedbackFx({ playing: true });
     for (let i = 0; i < IMPACT_TIER_BIG_MIN; i++) fx.pushBoardToBoard(i, 0, i, 4, 1, i, IMPACT_TIER_BIG_MIN);
-    // 末珠触底 = 错峰 80ms + 飞行 160ms = 240ms；推 300ms ⇒ 脉冲起播于 240ms、elapsed 60ms < 140ms 在播。
-    stepFrames(fx, 0.3);
+    // 末珠触底 = 轻线性错峰 172ms + 飞行 160ms = 332ms；推 380ms ⇒ 脉冲起播于 332ms、elapsed 48ms < 140ms 在播。
+    stepFrames(fx, 0.38);
     expect(snapOf(fx).batchPulseTier).toBe(2);
     // 大批脉冲在播期再来中批（5 颗）末珠触底 ⇒ 不降档（高档覆盖低档，⛔ 不回退）。
     for (let i = 0; i < 5; i++) fx.pushBoardToBoard(i, 0, i, 4, 1, i, 5);
