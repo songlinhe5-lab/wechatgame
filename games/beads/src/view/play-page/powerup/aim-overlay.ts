@@ -5,22 +5,22 @@
  * `trayUsed < 0.8 * cap`、`!urgentVisual`）全部早退，产出 **0 条** 绘制命令！
  */
 import type { RenderModelBuilder } from '@wxgame/framework';
-import { TRAY_COLS, trayPreviewFits } from '../../../config/tuning/board-tray.js';
+import { TRAY_COLS, trayPreviewFits, trayTopY } from '../../../config/tuning/board-tray.js';
 import {
   HOURGLASS_MAX_USES_PER_LEVEL,
   HOURGLASS_THAW_WARN_S,
   WINDOW_RESTORE_DIMS,
   type AllPowerupType,
 } from '../../../config/tuning/gameplay-powerups.js';
-import { liveVisibleXMaxVal, liveVisibleXMinVal } from '../../../config/tuning/layout.js';
-import { aimCancelBannerRect } from '../../../config/tuning/powerup-layout.js';
+import { liveDesignHeight, liveVisibleXMaxVal, liveVisibleXMinVal } from '../../../config/tuning/layout.js';
+import { aimCancelBannerRect, aimConfirmCapsuleRect } from '../../../config/tuning/powerup-layout.js';
 import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../../config/wood-palette.js';
 import type { BeadsSnapshot } from '../../../game/state.js';
 import {
   SIEVE_LOCAL_RADIUS_BY_LEVEL,
   computeAnchoredWindowRect,
 } from '../../../systems/powerup-smart-solver.js';
-import { withAlpha, type BeadsPalette } from '../../palette.js';
+import { BEAD_HIGHLIGHT_HEX, withAlpha, type BeadsPalette } from '../../palette.js';
 import { UI_FONT } from '../../ui-theme.js';
 import { boardCenterX, boardCenterY, flightTrayLayoutFor } from '../shared.js';
 
@@ -46,9 +46,9 @@ export function drawAimOverlay(
     ? `点托盘扫回 ${snap.aimingCount} 颗 · 点此取消`
     : aim === 'randomRestore'
       ? (snap.aimingFragCount > 0
-          ? `点圈内筛 ${snap.aimingCount} 颗(孤${snap.aimingFragCount}) · 点此取消`
-          : `点圈内筛出 ${snap.aimingCount} 颗 · 点此取消`)
-      : `点框内熨贴 ${snap.aimingCount} 颗 · 点此取消`;
+          ? `拖圈调位(${snap.aimingCount}颗/孤${snap.aimingFragCount}) · 点此取消`
+          : `拖圈调位 · 点确认筛出 · 点此取消`)
+      : `拖框调位 · 点确认熨贴 · 点此取消`;
   builder.rect(ban.x, ban.bottom - 3, ban.w, ban.h, {
     fill: withAlpha(WOOD_CONTROL_INK.btnDropShadow, 0.30),
     radius: ban.h * 0.5,
@@ -68,6 +68,28 @@ export function drawAimOverlay(
 
   // 2) 目标高亮预览
   const cell = snap.gridCell;
+  const unlockedRows = Math.ceil(snap.traySlots.length / TRAY_COLS);
+  const trayRows = unlockedRows + (snap.trayCanExpand && trayPreviewFits(unlockedRows) ? 1 : 0);
+  const visYMin = trayTopY(trayRows);
+  const drawConfirm = (box: { x0: number; x1: number; yBot: number; yTop: number }, label: string): void => {
+    const cap = aimConfirmCapsuleRect(box, snap.hudDy, visYMin);
+    builder.rect(cap.x, cap.bottom - 3, cap.w, cap.h, {
+      fill: withAlpha(WOOD_CONTROL_INK.btnDropShadow, 0.36),
+      radius: cap.h * 0.5,
+    });
+    builder.rect(cap.x, cap.bottom, cap.w, cap.h, {
+      fill: withAlpha(WOOD_CONTROL_INK.amberTabBorder, 0.96),
+      stroke: withAlpha(BEAD_HIGHLIGHT_HEX, 0.95),
+      lineWidth: 2.5,
+      radius: cap.h * 0.5,
+    });
+    builder.text(cap.x + cap.w * 0.5, cap.bottom + cap.h * 0.5, label, {
+      fill: WOOD_CONTROL_INK.walnutInset,
+      font: UI_FONT.cell,
+      align: 'center',
+      baseline: 'middle',
+    });
+  };
   if (aim === 'windowRestore') {
     const lv = snap.powerupLevels.windowRestore ?? 1;
     const dims = WINDOW_RESTORE_DIMS[lv];
@@ -81,12 +103,38 @@ export function drawAimOverlay(
     const x1 = boardCenterX(snap, rect.col + rect.cols - 1) + cell * 0.5;
     const yTop = boardCenterY(snap, rect.row) + cell * 0.5;
     const yBot = boardCenterY(snap, rect.row + rect.rows - 1) - cell * 0.5;
+    const visXMin = liveVisibleXMinVal();
+    const visXMax = liveVisibleXMaxVal();
+    const visYMax = liveDesignHeight() + snap.hudDy - 150;
+    const dimFill = withAlpha(WOOD_CONTROL_INK.walnutInset, 0.30);
+    if (yTop < visYMax) builder.rect(visXMin, yTop, visXMax - visXMin, visYMax - yTop, { fill: dimFill });
+    if (yBot > visYMin) builder.rect(visXMin, visYMin, visXMax - visXMin, yBot - visYMin, { fill: dimFill });
+    if (x0 > visXMin) builder.rect(visXMin, Math.max(visYMin, yBot), x0 - visXMin, Math.max(0, Math.min(visYMax, yTop) - Math.max(visYMin, yBot)), { fill: dimFill });
+    if (x1 < visXMax) builder.rect(x1, Math.max(visYMin, yBot), visXMax - x1, Math.max(0, Math.min(visYMax, yTop) - Math.max(visYMin, yBot)), { fill: dimFill });
+    const rad = Math.round(cell * 0.28);
     builder.rect(x0, yBot, x1 - x0, yTop - yBot, {
-      fill: withAlpha(accent, 0.14 * pulse),
-      stroke: withAlpha(accent, 0.92 * pulse),
-      lineWidth: 3.5,
-      radius: Math.round(cell * 0.28),
+      stroke: withAlpha(WOOD_CONTROL_INK.walnutInset, 0.62),
+      lineWidth: 6.5,
+      radius: rad,
     });
+    builder.rect(x0, yBot, x1 - x0, yTop - yBot, {
+      fill: withAlpha(BEAD_HIGHLIGHT_HEX, 0.10 * pulse),
+      stroke: withAlpha(accent, 0.96 * pulse),
+      lineWidth: 4,
+      radius: rad,
+    });
+    const tick = Math.min(18, cell * 0.45);
+    const cornerCol = withAlpha(BEAD_HIGHLIGHT_HEX, 0.96 * pulse);
+    builder.line(x0, yTop - tick, x0, yTop, cornerCol, 3.5); builder.line(x0, yTop, x0 + tick, yTop, cornerCol, 3.5);
+    builder.line(x1, yTop - tick, x1, yTop, cornerCol, 3.5); builder.line(x1, yTop, x1 - tick, yTop, cornerCol, 3.5);
+    builder.line(x0, yBot + tick, x0, yBot, cornerCol, 3.5); builder.line(x0, yBot, x0 + tick, yBot, cornerCol, 3.5);
+    builder.line(x1, yBot + tick, x1, yBot, cornerCol, 3.5); builder.line(x1, yBot, x1 - tick, yBot, cornerCol, 3.5);
+    const mcx = (x0 + x1) * 0.5;
+    const mcy = (yBot + yTop) * 0.5;
+    const dotCol = withAlpha(BEAD_HIGHLIGHT_HEX, 0.72 * pulse);
+    builder.circle(mcx, mcy + 8, 2.5, { fill: dotCol }); builder.circle(mcx, mcy - 8, 2.5, { fill: dotCol });
+    builder.circle(mcx + 8, mcy, 2.5, { fill: dotCol }); builder.circle(mcx - 8, mcy, 2.5, { fill: dotCol });
+    drawConfirm({ x0, x1, yBot, yTop }, `✓ 熨贴 ${snap.aimingCount} 颗`);
     return;
   }
 
@@ -97,30 +145,33 @@ export function drawAimOverlay(
     const cy = boardCenterY(snap, snap.aimingRow);
     const radius = rCells * cell;
     builder.circle(cx, cy, radius, {
-      fill: withAlpha(accent, 0.12 * pulse),
-      stroke: withAlpha(accent, 0.92 * pulse),
-      lineWidth: 3.5,
+      stroke: withAlpha(WOOD_CONTROL_INK.walnutInset, 0.58),
+      lineWidth: 6.5,
     });
-    const tickCol = withAlpha(accent, 0.92 * pulse);
-    builder.line(cx + radius - 6, cy, cx + radius + 5, cy, tickCol, 2.5);
-    builder.line(cx - radius + 6, cy, cx - radius - 5, cy, tickCol, 2.5);
-    builder.line(cx, cy + radius - 6, cx, cy + radius + 5, tickCol, 2.5);
-    builder.line(cx, cy - radius + 6, cx, cy - radius - 5, tickCol, 2.5);
+    builder.circle(cx, cy, radius, {
+      fill: withAlpha(accent, 0.14 * pulse),
+      stroke: withAlpha(accent, 0.96 * pulse),
+      lineWidth: 4,
+    });
+    const tickCol = withAlpha(BEAD_HIGHLIGHT_HEX, 0.94 * pulse);
+    builder.line(cx + radius - 6, cy, cx + radius + 6, cy, tickCol, 3);
+    builder.line(cx - radius + 6, cy, cx - radius - 6, cy, tickCol, 3);
+    builder.line(cx, cy + radius - 6, cx, cy + radius + 6, tickCol, 3);
+    builder.line(cx, cy - radius + 6, cx, cy - radius - 6, tickCol, 3);
     builder.circle(cx, cy, Math.max(8, cell * 0.45), {
-      stroke: withAlpha(palette.hintBlue, 0.85 * pulse),
-      lineWidth: 2,
+      stroke: withAlpha(palette.hintBlue, 0.88 * pulse),
+      lineWidth: 2.5,
     });
+    drawConfirm({ x0: cx - radius, x1: cx + radius, yBot: cy - radius, yTop: cy + radius }, `✓ 筛出 ${snap.aimingCount} 颗`);
     return;
   }
 
   // trayRestore：高亮托盘面板区域
-  const unlockedRows = Math.ceil(snap.traySlots.length / TRAY_COLS);
-  const rows = unlockedRows + (snap.trayCanExpand && trayPreviewFits(unlockedRows) ? 1 : 0);
-  const lay = flightTrayLayoutFor(rows);
+  const lay = flightTrayLayoutFor(trayRows);
   const left = lay.slotCenterX(0) - 42;
   const right = lay.slotCenterX(TRAY_COLS - 1) + 42;
   const top = lay.slotCenterY(0) + 42;
-  const bottom = lay.slotCenterY(Math.max(0, rows - 1)) - 42;
+  const bottom = lay.slotCenterY(Math.max(0, trayRows - 1)) - 42;
   builder.rect(left, bottom, right - left, top - bottom, {
     fill: withAlpha(accent, 0.10 * pulse),
     stroke: withAlpha(accent, 0.94 * pulse),

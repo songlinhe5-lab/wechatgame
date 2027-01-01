@@ -87,9 +87,7 @@ export interface BoardCameraHost {
   /** `[WXG-T-1349 · spec §3.4]` 托盘持豆数（残局统一口径 `grid.misplacedCount + trayHoldingCount`）。 */
   trayHoldingCount(): number;
   /** 棋盘 tap 的玩法入口（BeadsGame 的 `_handleTap`：计量 + 路由）。 */
-  handleTap(x: number, y: number): void;
-  /** 相机变化后：BeadsGame 重算 `_layout` 与 `_beadLod`。 */
-  layoutChanged(): void;
+  handleTap(x: number, y: number): void; layoutChanged(): void; isAiming?(): boolean; trayTopY?(): number; isPowerupBusy?(): boolean;
 }
 
 export type ZoomControlHit = 'reset' | 'fit' | 'track' | null;
@@ -366,9 +364,7 @@ export class BoardCameraController {
     colorIdx: number,
   ): void {
     const screenH = liveDesignHeight();
-    // `[WXG-T-1446]` 箭头贴靠真实屏幕可视边缘（底留 home 指示条净空，顶留 HUD 净空），
-    // 不再用偏居画面中部的 `PUZZLE_BAND`（560..1120）当落点边界。
-    const edgeBottom = 88;
+    const edgeBottom = (this._host.trayTopY ? this._host.trayTopY() : PUZZLE_BAND.yMin) + 36;
     const edgeTop = Math.max(PUZZLE_BAND.yMax, screenH - 180);
     const edgeInsetX = Math.max(OFFSCREEN_ARROW_INSET, 44);
     const cx = DESIGN_W / 2;
@@ -387,16 +383,7 @@ export class BoardCameraController {
     this._offscreenArrowVisible = true;
     this._offscreenArrowX = cx + dx * s;
     this._offscreenArrowY = cy + dy * s;
-    // `[WXG-T-1154 · P1-8]` 落点与全景胶囊重叠 ⇒ 上移 `h + 12` 避让（Y 向上设计坐标）。
-    const pr = PANORAMA_RECT;
-    if (
-      this._offscreenArrowX >= pr.x &&
-      this._offscreenArrowX <= pr.x + pr.w &&
-      this._offscreenArrowY >= pr.y &&
-      this._offscreenArrowY <= pr.y + pr.h
-    ) {
-      this._offscreenArrowY += pr.h + 12;
-    }
+    const pr = PANORAMA_RECT; if (this._offscreenArrowX >= pr.x && this._offscreenArrowX <= pr.x + pr.w && this._offscreenArrowY >= pr.y && this._offscreenArrowY <= pr.y + pr.h) this._offscreenArrowY += pr.h + 12;
     // `[WXG-T-1206 · beads-flow-hint-ui §3.2]` 落点与左侧「寻珠指路」胶囊重叠 ⇒ 同口径上移避让。
     const lr = LOCATE_HINT_RECT;
     if (

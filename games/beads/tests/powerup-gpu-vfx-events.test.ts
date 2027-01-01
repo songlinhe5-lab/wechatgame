@@ -286,4 +286,33 @@ describe('Scenario 5: Cocos 壳层静态规范与导演未就绪回退', () => {
     expect(bootSrc).toContain('get gpuPowerupVfxActive(): boolean');
     expect(bootSrc).toContain('d.isReady');
   });
+
+  it('WXG-T-1501 Req4: Lv1 windowRestore 清晰可见且降档触发兜底 ring', async () => {
+    const gpuFxPath = '../cocos/assets/scripts/vfx/powerup-gpu-fx.js';
+    const mod = (await import(/* @vite-ignore */ gpuFxPath)) as {
+      dispatchPowerupGpuFx: (ev: unknown, host: unknown, decision: unknown) => boolean;
+    };
+    const spawns: Array<{ matKind: string; slot?: string; peakAlpha?: number; colorHex: string; useLiteShader: boolean }> = [];
+    const ribbons: Array<{ peakAlphaMul?: number }> = [];
+    const host = {
+      themeId: 'classic' as const, reduceMotion: false, designW: 750, designH: 1334,
+      rimFlowMuted: false, allowRimFlow: true,
+      nextRand: () => 0.5, markFullscreenOverdraw: () => {},
+      spawnSlot: (s: { matKind: string; slot?: string; peakAlpha?: number; colorHex: string; useLiteShader: boolean }) => { spawns.push({ ...s }); return true; },
+      spawnRibbonArc: (_sx: number, _sy: number, _ex: number, _ey: number, _l: number, _d: number, _c: string, _n: number, _w: number, _dl: number, peakAlphaMul?: number) => { ribbons.push({ peakAlphaMul }); return true; },
+      spawnParticlePreset: () => true,
+    };
+    const ev = createVfxEmitEvent();
+    fillPowerupVfxEvent(ev, { powerupKind: 'windowRestore', x: 375, y: 600, rectW: 260, rectH: 260, tier: 1, durationMs: 650 });
+    expect(mod.dispatchPowerupGpuFx(ev, host, { allowed: true, emitScale: 1, useLiteRingShader: false, skipSecondaryRing: false })).toBe(true);
+    expect(spawns.find((s) => s.slot === 'softGlow')!.peakAlpha).toBeGreaterThanOrEqual(0.78);
+    expect(spawns.find((s) => s.matKind === 'rim')!.peakAlpha).toBeGreaterThanOrEqual(0.88);
+    expect(spawns.find((s) => s.matKind === 'sheen')!.peakAlpha).toBeGreaterThanOrEqual(0.80);
+    expect(ribbons[0]!.peakAlphaMul).toBeGreaterThanOrEqual(0.86);
+    expect(spawns.find((s) => s.slot === 'sparkle')!.peakAlpha).toBeGreaterThanOrEqual(0.90);
+
+    spawns.length = 0;
+    expect(mod.dispatchPowerupGpuFx(ev, host, { allowed: true, emitScale: 0.45, useLiteRingShader: true, skipSecondaryRing: true })).toBe(true);
+    expect(spawns.some((s) => s.matKind === 'ring' && s.useLiteShader)).toBe(true);
+  });
 });

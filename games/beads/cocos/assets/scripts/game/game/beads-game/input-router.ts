@@ -38,6 +38,11 @@ export interface InputRouterHost {
    * ⛔ 仍排除被托盘面板遮住的区域（`_hitGridCell` 内部已按面板矩形返回 null）。
    */
   hitBoardCellAt(x: number, y: number): boolean;
+  /** 瞄准态选框/筛圈直拖钩子（命中当前选框/筛圈时吞掉棋盘平移）。 */
+  beginAimDrag?(x: number, y: number, justUp: boolean): boolean;
+  moveAimDrag?(x: number, y: number): boolean;
+  endAimDrag?(): boolean;
+  cancelAimDrag?(): void;
   /** 路由分派（`BeadsGame._routeTap`）：计量之后调用，不在本类判定业务。 */
   dispatchTap(x: number, y: number): void;
 }
@@ -122,6 +127,9 @@ export class InputRouter {
         if (snap.justUp) this.commitUiTap();
         return;
       }
+      if (playing && this._host.beginAimDrag?.(this._pointer.x, this._pointer.y, !!snap.justUp)) {
+        return;
+      }
       // 棋盘区起手域 = PUZZLE_BAND 整块（不限「命中某格」）：真机拖拽可从盘面任意处起手。
       // `[WXG-T-1089]` 起手域 = 盘面带内 **或** 命中盘面格（大盘溢出到带外时仍走棋盘腿：
       // 抬起提交 + 可拖动）。⛔ 不要退回只判 y：那会让带外珠面按「区外非按钮」按下即提交且拖不动。
@@ -150,9 +158,15 @@ export class InputRouter {
     }
 
     if (this._host.board.sliderHeld(snap, vp)) return;
+    if (snap.isDown2) this._host.cancelAimDrag?.();
+    else if (snap.isDown) {
+      vp.screenToDesign(this._pointer, snap.x, snap.y);
+      if (this._host.moveAimDrag?.(this._pointer.x, this._pointer.y)) return;
+    }
     if (this._host.board.boardHeld(snap, vp)) return;
 
     if (snap.justUp) {
+      if (this._host.endAimDrag?.()) return;
       this._host.board.releaseTap(snap, vp); // 棋盘区 tap：抬起提交（v2.11 低倍档先过缩放门）
       this.commitUiTap(); // 区外按钮：抬起且仍是同一钮才提交，否则取消（WXG-T-295）
       this._host.board.endGesture();

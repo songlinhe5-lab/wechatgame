@@ -9,20 +9,26 @@
 import {
   PANORAMA_SHOW_DELTA,
 } from '../../../config/tuning/board-camera.js';
-import { DESIGN_W, liveVisibleXMaxVal, liveVisibleXMinVal, PUZZLE_BAND } from '../../../config/tuning/layout.js';
+import { DESIGN_W, liveDesignHeight, liveVisibleXMaxVal, liveVisibleXMinVal, PUZZLE_BAND } from '../../../config/tuning/layout.js';
 import { computeFitZoom } from '../../../systems/board-camera.js';
-// [WXG-T-1173 · spec §3.6] 箭头腿与投影共用同一在带判据（⛔ 不得改成整屏高）。
-import { isPickInBand } from '../../../systems/idle-hint.js';
 import type { BoardCameraLayout, BoardCameraOps, BoardCameraState } from './state.js';
 
 /**
  * `[WXG-T-1148 S3]` 每帧快照投影前刷新导航态；只读宿主布局，扫描零新增分配。
- * 全景胶囊按 fit 滞回；箭头仅在放大态、全部目标离屏时出现。
+ * 全景胶囊按 fit 滞回；箭头仅在放大态、全部目标离屏且非道具使用期时出现。
  */
 export function refreshNavigation(st: BoardCameraState, ops: BoardCameraOps): void {
   if (!ops.host.playing) {
     st.navValid = false;
     st.arrowPick.mode = 1; // 宿主收起（原 `_hideOffscreenArrow()`）
+    return;
+  }
+  const powerupBusy = ops.host.isPowerupBusy?.() === true;
+  if (powerupBusy) {
+    st.navValid = false;
+    st.arrowPick.mode = 1;
+    const fitBusy = computeFitZoom(ops.host.grid.cols, ops.host.grid.rows, ops.host.grid.contentColSpan(), typeof ops.host.grid.contentRowSpan === 'function' ? ops.host.grid.contentRowSpan() : undefined);
+    if (!st.memoryActive) st.panoramaMode = st.cam.zoom > fitBusy + PANORAMA_SHOW_DELTA - 1e-9 ? 1 : 0;
     return;
   }
   const grid = ops.host.grid;
@@ -32,6 +38,7 @@ export function refreshNavigation(st: BoardCameraState, ops: BoardCameraOps): vo
   const sel = ops.host.selectedColor();
   const selFired = ops.host.selectedIdleFired();
   const trayHold = ops.host.trayHoldingCount();
+  const visYMin = ops.host.trayTopY ? ops.host.trayTopY() : PUZZLE_BAND.yMin;
   if (
     ver !== undefined &&
     idleCount === 0 &&
@@ -47,7 +54,8 @@ export function refreshNavigation(st: BoardCameraState, ops: BoardCameraOps): vo
     st.navMemory === st.memoryActive &&
     st.navLayoutLeft === layout.left &&
     st.navLayoutTop === layout.top &&
-    st.navLayoutPitch === layout.pitch
+    st.navLayoutPitch === layout.pitch &&
+    st.navVisYMin === visYMin
   ) {
     return;
   }
@@ -55,7 +63,7 @@ export function refreshNavigation(st: BoardCameraState, ops: BoardCameraOps): vo
   if (!st.memoryActive) {
     st.panoramaMode = st.cam.zoom > fit + PANORAMA_SHOW_DELTA - 1e-9 ? 1 : 0;
   }
-  refreshOffscreenArrow(st, ops, fit);
+  refreshOffscreenArrow(st, ops, fit, visYMin);
   st.navGrid = grid;
   st.navGridVer = ver !== undefined ? ver : -1;
   st.navZoom = st.cam.zoom;
@@ -67,22 +75,26 @@ export function refreshNavigation(st: BoardCameraState, ops: BoardCameraOps): vo
   st.navLayoutLeft = layout.left;
   st.navLayoutTop = layout.top;
   st.navLayoutPitch = layout.pitch;
+  st.navVisYMin = visYMin;
   st.navValid = ver !== undefined && idleCount === 0 && !selFired;
 }
 
 /** `[WXG-T-1148 S3]` 扫描箭头目标：有选中色找同色空格；无选中时先看闲置锁存组（§3.6），否则仅终局少量错位珠。 */
-function refreshOffscreenArrow(st: BoardCameraState, ops: BoardCameraOps, fit: number): void {
+function refreshOffscreenArrow(st: BoardCameraState, ops: BoardCameraOps, fit: number, bandYMin: number): void {
   const pick = st.arrowPick;
   pick.mode = 1; // 原口径首行 `_hideOffscreenArrow()` ⇒ 先判收起，命中再升级为落位
   if (st.cam.zoom <= fit + PANORAMA_SHOW_DELTA) return;
   const grid = ops.host.grid;
   const selected = ops.host.selectedColor();
   const layout = ops.host.layout;
+  const bandYMax = Math.max(PUZZLE_BAND.yMax, liveDesignHeight() - 160);
+  const visXMin = liveVisibleXMinVal();
+  const visXMax = liveVisibleXMaxVal();
   // `[WXG-T-1446 · 方案 A]` 屏外箭头全面对齐学徒阶梯延时：
   // · 未选中态：仅走 `idleArrowPick`（`#9` 延时触发且全部候选都在带外时指路），废除残局零延时直亮；
   // · 选中态：门控 `selectedIdleFired()`（与 `#11/#6/#10` 同周期，不再选中瞬间秒指路）。
   if (selected < 0) {
-    const idle = idleArrowPick(st, ops, layout);
+    const idle = idleArrowPick(st, ops, layout, visXMin, visXMax, bandYMin, bandYMax);
     if (idle >= 0) {
       const p = ops.host.idleHintPick(idle);
       pick.mode = 2;
@@ -93,12 +105,6 @@ function refreshOffscreenArrow(st: BoardCameraState, ops: BoardCameraOps, fit: n
     return;
   }
   if (!ops.host.selectedIdleFired()) return;
-  // `[WXG-T-1154 · P1-8]` 可见性与锚框一律按**可视盘面带** `PUZZLE_BAND`（旧版用整屏高
-  // `liveDesignHeight()` ⇒ 落在 HUD / 托盘带的格被误判「在屏」，箭头该亮不亮）。
-  const bandYMin = PUZZLE_BAND.yMin;
-  const bandYMax = PUZZLE_BAND.yMax;
-  const visXMin = liveVisibleXMinVal();
-  const visXMax = liveVisibleXMaxVal();
   const cx = DESIGN_W / 2;
   const cy = (bandYMin + bandYMax) / 2;
   let nearest = Infinity;
@@ -180,18 +186,25 @@ function idleArrowPick(
   _st: BoardCameraState,
   ops: BoardCameraOps,
   layout: BoardCameraLayout,
+  visXMin: number,
+  visXMax: number,
+  bandYMin: number,
+  bandYMax: number,
 ): number {
   const n = ops.host.idleHintCount();
   if (n === 0) return -1;
   const cx = DESIGN_W / 2;
-  const cy = (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2;
+  const cy = (bandYMin + bandYMax) / 2;
   let best = -1;
   let bestD2 = Infinity;
   for (let i = 0; i < n; i++) {
     const p = ops.host.idleHintPick(i);
-    if (p.slot >= 0 || isPickInBand(layout, p.row, p.col)) return -1;
-    const dx = layout.colCenterX(p.col) - cx;
-    const dy = layout.rowCenterY(p.row) - cy;
+    if (p.slot >= 0) return -1;
+    const px = layout.colCenterX(p.col);
+    const py = layout.rowCenterY(p.row);
+    if (px >= visXMin && px <= visXMax && py >= bandYMin && py <= bandYMax) return -1;
+    const dx = px - cx;
+    const dy = py - cy;
     const d2 = dx * dx + dy * dy;
     if (d2 < bestD2) {
       bestD2 = d2;

@@ -718,6 +718,7 @@ export class BeadsGame {
   // #region step-loops-hints 逐帧推进与提示（域实现见 `beads-game/step-hint-coordinator.ts`，Wave C5-R2b）
   private _stepPlaying(dt: number): void { this._stepHint._stepPlaying(dt); }
   private _resetIdleHint(): void { this._stepHint._resetIdleHint(); }
+  protected _clearHintsForPowerup(): void { this._stepHint._clearHintsForPowerup(); this._board.refreshNavigation(); }
   private _resetSelectedIdle(resetKey = false): void { this._stepHint._resetSelectedIdle(resetKey); }
   private _unplacedTotal(): number { return this._stepHint._unplacedTotal(); }
   private _noteWrongTap(): void { this._stepHint._noteWrongTap(); }

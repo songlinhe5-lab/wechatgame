@@ -188,22 +188,38 @@ describe('WXG-T-1493 · P0-3 两步瞄准（框外移动预览 / 框内按预览
     expect(h.game.grid.isMisplaced(0, 0)).toBe(true);
   });
 
-  it('放大态最优锚点落屏外时，进入瞄准自动触发相机聚焦移动', () => {
+  it('放大态可视区有错位珠时就地选框不甩镜头；可视区已清零才回退全盘并聚焦', () => {
     const h = setupBigGame('wxgame.beads.test.p0-aim-focus', 12);
-    // 把相机放大并拖到右下，让左上最优锚点落到屏外
     h.game.setZoomForDebug(2.5);
-    const camBefore = { zoom: h.game.snapshot.camZoom, left: h.game.snapshot.gridLeft, top: h.game.snapshot.gridTop };
-    // 先把相机拉到右下角落（直接调用内部 pan 近似通过 focusCell(11,11)）
     (h.game as unknown as { _board: { focusCell(r: number, c: number): boolean } })._board.focusCell(11, 11);
     h.advance(0.4);
     const leftAtCorner = h.game.snapshot.gridLeft;
     const topAtCorner = h.game.snapshot.gridTop;
-    expect(leftAtCorner !== camBefore.left || topAtCorner !== camBefore.top).toBe(true);
 
     const cards = powerupCardRects(true);
     const ironCard = cards[0]!;
+    // 1) 右下可视区内仍有错位珠 ⇒ 就地锚在右下附近，不甩镜头回左上
     expect(h.game.tapDesign(ironCard.x + ironCard.w / 2, ironCard.bottom + ironCard.h / 2)).toBe(true);
     expect(h.game.snapshot.aimingPowerup).toBe('windowRestore');
+    expect(h.game.snapshot.aimingRow).toBeGreaterThanOrEqual(5);
+    expect(h.game.snapshot.aimingCol).toBeGreaterThanOrEqual(5);
+    h.advance(0.35);
+    expect(h.game.snapshot.gridLeft).toBeCloseTo(leftAtCorner, 1);
+    expect(h.game.snapshot.gridTop).toBeCloseTo(topAtCorner, 1);
+    // 再点道具卡取消瞄准
+    expect(h.game.tapDesign(ironCard.x + ironCard.w / 2, ironCard.bottom + ironCard.h / 2)).toBe(true);
+    expect(h.game.snapshot.aimingPowerup).toBe('');
+
+    // 2) 把右下可视区全部归位（仅留左上 0..5 错位）⇒ 回退全盘并自动聚焦移动镜头
+    for (let r = 0; r < h.game.grid.rows; r++) {
+      for (let c = 0; c < h.game.grid.cols; c++) {
+        if (r >= 4 || c >= 4) h.game.grid.setBead(r, c, h.game.grid.requiredColor(r, c));
+      }
+    }
+    expect(h.game.tapDesign(ironCard.x + ironCard.w / 2, ironCard.bottom + ironCard.h / 2)).toBe(true);
+    expect(h.game.snapshot.aimingPowerup).toBe('windowRestore');
+    expect(h.game.snapshot.aimingRow).toBeLessThan(5);
+    expect(h.game.snapshot.aimingCol).toBeLessThan(5);
     h.advance(0.4);
     expect(h.game.snapshot.gridLeft !== leftAtCorner || h.game.snapshot.gridTop !== topAtCorner).toBe(true);
   });

@@ -65,8 +65,7 @@ export interface StepHintCoordinatorHost {
   readonly hudDy?: number; readonly safeTop?: number; readonly capsuleBottom?: number; readonly hourglassSlotEnabled?: boolean; readonly activePowerupSlots?: PowerupLoadout;
   readTutorialFlags?(): TutorialFlags; markTutorialFlag?(flag: TutorialFlagKey, value: boolean): void; completeOnboarding?(): void;
   // `[WXG-T-1428 · T-Fix-02]` Scene 4 经济直施校验（仅标量读）+ 效果落地后一次性提交扣次。
-  powerupCastable?(type: AllPowerupType): boolean; commitTutorialScene4Consume?(): void;
-  routeAimingTap?(x: number, y: number): boolean;
+  powerupCastable?(type: AllPowerupType): boolean; commitTutorialScene4Consume?(): void; routeAimingTap?(x: number, y: number): boolean; readonly powerupBusy?: boolean;
 }
 
 /** 步进/提示协调器。方法序与拆分前 `#region step-loops-hints` 逐字一致。 */
@@ -168,7 +167,8 @@ export class StepHintCoordinator {
 
     // `[WXG-T-1349 · spec §3.6]` S12 `定心印` 开局提示倒计时（`-1` = 未启用/已撤；
     // 首次有效落点腿 `_settleIdleTap` 即撤）。到点轻亮一次可动错位珠，⛔ 不软选抢锚。
-    if (this._host.openingHintMs > 0) {
+    if (this._host.powerupBusy) this._clearHintsForPowerup();
+    else if (this._host.openingHintMs > 0) {
       this._host.openingHintMs -= Math.max(0, dt) * 1000;
       if (this._host.openingHintMs <= 0) {
         this._host.openingHintMs = -1;
@@ -196,6 +196,7 @@ export class StepHintCoordinator {
    * `[WXG-T-1205/1349/1319]` 选中态防卡壳单次脉冲，阈值读心流修饰器、到点直接强档蓝环（废 20s 退避）。
    */
   _stepIdleHint(dt: number): void {
+    if (this._host.powerupBusy) { this._clearHintsForPowerup(); return; }
     if (this._host.boardSelected !== null || this._host.tray.selectedSlot >= 0) {
       // 出现选中：只在有现场时清（稳态帧零开销）。
       if (this._host.idleHintCount > 0 || this._host.idleMs > 0 || this._host.idleAvoidMask !== 0) {
@@ -282,6 +283,10 @@ export class StepHintCoordinator {
   }
 
   /** `[WXG-T-1173]` 全清（spec §3.2 离开 playing / 出现选中）：环清、累加归零、间隔回本局默认档、避开位图清零。 */
+  _clearHintsForPowerup(): void {
+    this._resetIdleHint(); this._resetSelectedIdle(true); this._host.openingHintMs = -1;
+    this._host.fx.clearLocatePulse(); this._host.fx.clearDirectFillHint(); this._host.dismissInRunGuide();
+  }
   _resetIdleHint(): void {
     this._host.idleHintCount = 0;
     this._host.idleMs = 0;

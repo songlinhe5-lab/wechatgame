@@ -57,6 +57,9 @@ export interface BoardCameraHostRef {
   idleHintCount(): number;
   idleHintPick(i: number): IdleHintPick;
   trayHoldingCount(): number;
+  isAiming?(): boolean;
+  trayTopY?(): number;
+  isPowerupBusy?(): boolean;
   handleTap(x: number, y: number): void;
 }
 
@@ -118,7 +121,7 @@ export interface BoardCameraState {
   navGridVer: number;
   navZoom: number; navOx: number; navOy: number;
   navSel: number; navTrayHold: number; navMemory: boolean;
-  navLayoutLeft: number; navLayoutTop: number; navLayoutPitch: number;
+  navLayoutLeft: number; navLayoutTop: number; navLayoutPitch: number; navVisYMin: number;
   /** 调试专用逐帧累计（`debugGestureState` 读）：预分配常量字段，热路径零分配。 */
   dbgPan: { frames: number; dxSum: number; movedFrames: number };
   /** 离屏箭头输出槽（构造期预分配，⛔ 逐帧重建）。 */
@@ -170,6 +173,7 @@ export function createBoardCameraState(): BoardCameraState {
     navLayoutLeft: NaN,
     navLayoutTop: NaN,
     navLayoutPitch: NaN,
+    navVisYMin: NaN,
     dbgPan: { frames: 0, dxSum: 0, movedFrames: 0 },
     arrowPick: { mode: 0, row: -1, col: -1, colorIdx: -1 },
   };

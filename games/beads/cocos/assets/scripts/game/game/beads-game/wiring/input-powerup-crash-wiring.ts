@@ -3,13 +3,14 @@
  * 依赖字面量逐行迁出（`self.`/`this.` → `t.`）。
  */
 
-import { PUZZLE_BAND, liveVisibleXMaxVal, liveVisibleXMinVal } from '../../../config/tuning/layout';
+import { PUZZLE_BAND, liveDesignHeight, liveVisibleXMaxVal, liveVisibleXMinVal } from '../../../config/tuning/layout';
+import { trayTopY } from '../../../config/tuning/board-tray';
 import type { PowerupCommandMeta } from '../run-flow-ops';
 import { requestRewardedAd } from '../effects-dispatch';
 import type { BeadsPhase, GameMode } from '../../state';
 import type { InputRouterHost } from '../input-router';
 import type { BeadConservation, BeadConservationHost } from '../bead-conservation';
-import type { PowerupCoordinatorHost } from '../powerup-coordinator';
+import type { PowerupCoordinator, PowerupCoordinatorHost } from '../powerup-coordinator';
 import type { CrashSnapshotHost } from '../crash-snapshot-io';
 import type { BoardCameraController } from '../board-camera-controller';
 import type { BoardAnchor } from '../board-tap-router';
@@ -51,6 +52,11 @@ export interface InputPowerupCrashWiringTarget {
   _castFreezeCountThisLevel: number;
   _castFreezeRemainingSec: number;
   _clearHint(): void;
+  _clearHintsForPowerup(): void;
+  _trayDrawRows(): number;
+  _hudDy(): number;
+  _hitGridCell(x: number, y: number): { row: number; col: number } | null;
+  _powerupCoord: PowerupCoordinator;
   _clockArmed: boolean;
   _completeStage(): void;
   _conservation: BeadConservation;
@@ -110,6 +116,10 @@ export function buildInputRouterHost(t: InputPowerupCrashWiringTarget): InputRou
     // 底部导航条带重叠时误触切走关卡）。
     get buyConfirmOpen() { return t._pendingBuy !== null; },
     get tutorialActive() { return t._tutorialEnabled === true && t._fx.tutorial.active; },
+    beginAimDrag(x, y, justUp) { return t._powerupCoord.beginAimDrag(x, y, justUp, t._play._layout, t._trayDrawRows(), t._hudDy(), (px, py) => t._hitGridCell(px, py)); },
+    moveAimDrag(x, y) { return t._powerupCoord.moveAimDrag(x, y, t._play._layout); },
+    endAimDrag() { return t._powerupCoord.endAimDrag(); },
+    cancelAimDrag() { t._powerupCoord.cancelAimDrag(); },
     hitUiControl(x: number, y: number) { return t._controls.hitUi(x, y); },
     // `[WXG-T-1089]` 起手域扩展：带外命中盘面格也算棋盘腿（抬起提交 + 可拖动）。
     hitBoardCellAt(x: number, y: number) { return t.hitBoardCellAt(x, y); },
@@ -154,7 +164,7 @@ export function buildPowerupCoordinatorHost(t: InputPowerupCrashWiringTarget): P
     get onPowerupFreeSpent() { return t._progress._onPowerupFreeSpent; },
     get onPowerupPurchase() { return t._onPowerupPurchase; },
     get onHourglassPurchase() { return t._onHourglassPurchase; },
-    setPendingBuy(type) { t._pendingBuy = type; },
+    setPendingBuy(type) { t._pendingBuy = type; if (type !== null) t._clearHintsForPowerup(); },
     openBuyConfirmModal(durationMs) { t._buyConfirmModal.open(durationMs); },
     resetBuyConfirmModal() { t._buyConfirmModal.reset(); },
     setClockArmed() { t._clockArmed = true; }, // [WXG-T-1084] 真正落一步 ⇒ 起跑
@@ -188,16 +198,21 @@ export function buildPowerupCoordinatorHost(t: InputPowerupCrashWiringTarget): P
     armVisualSolverFx(namedCells, landCells, landSteps, type, waveImpacts) {
       t._solverFx.armVisual(namedCells, landCells, landSteps, type, waveImpacts);
     },
+    get boardLayout() { return t._play._layout; },
+    trayDrawRows: () => t._trayDrawRows(),
+    onClearAllHints: () => t._clearHintsForPowerup(),
     focusBoardCellIfOffscreen(row, col) {
       const lay = t._play._layout;
       const half = lay.cell * 0.5;
       const cx = lay.left + half + lay.pitch * col;
       const cy = lay.top - half - lay.pitch * row;
+      const visYMin = trayTopY(t._trayDrawRows());
+      const visYMax = Math.max(PUZZLE_BAND.yMax, liveDesignHeight() - 160);
       if (
         cx < liveVisibleXMinVal() + half
         || cx > liveVisibleXMaxVal() - half
-        || cy < PUZZLE_BAND.yMin + half
-        || cy > PUZZLE_BAND.yMax - half
+        || cy < visYMin + half
+        || cy > visYMax - half
       ) {
         t._board.focusCell(row, col);
       }

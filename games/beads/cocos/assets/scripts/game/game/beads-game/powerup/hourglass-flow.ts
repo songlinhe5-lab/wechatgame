@@ -79,6 +79,7 @@ export class HourglassFlow {
   activate(level: BeadsLevelRaw, source: 'inventory' | 'purchase'): void {
     this._host.powerups.recordHourglassUse(); // 调用前均已过 canUseHourglass 同判据闸门
     this._host.cancelSmartSelect(); // 老三件同口径：道具生效 ⇒ 清挂起软选槽
+    this._host.onClearAllHints?.();
     this._host.clearHint();
     const duration = hourglassFreezeSeconds(level.time, this._host.powerupLevels.hourglass);
     this._host.setFreezeState(duration);

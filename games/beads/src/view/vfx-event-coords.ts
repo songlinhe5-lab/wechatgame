@@ -297,7 +297,14 @@ export function evaluateVfxLifecycle(
     }
   }
 
-  if ((flags & VFX_LC_RESET_LEVEL) === 0 && !modal && state.hasCamera && !(snap.waveProgress > 0)) {
+  if (
+    (flags & VFX_LC_RESET_LEVEL) === 0
+    && !modal
+    && state.hasCamera
+    && !(snap.waveProgress > 0)
+    && snap.powerupFxKind === ''
+    && !(snap.hourglassFxProgress > 0 && snap.hourglassFxProgress < 1)
+  ) {
     if (
       Math.abs(snap.camZoom - state.camZoom) > 0.002
       || Math.abs(snap.gridLeft - state.gridLeft) > 1.5

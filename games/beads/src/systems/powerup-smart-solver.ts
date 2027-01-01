@@ -53,6 +53,16 @@ export interface BestSieveAnchorResult extends LocalSieveResult {
   readonly anchorCol: number;
 }
 
+/** 优选锚点可视区域（传入时优先在当前视野内寻优，同分取距视野中心最近者）。 */
+export interface PreferredAnchorRegion {
+  readonly rowMin: number;
+  readonly rowMax: number;
+  readonly colMin: number;
+  readonly colMax: number;
+  readonly centerRow: number;
+  readonly centerCol: number;
+}
+
 /**
  * 计算全盘错位珠的 8-连通同色团块大小（返回 `Int16Array`，长度 `rows * cols`）。
  * 非错位格恒为 0；孤豆（四周无同色错位珠）值为 1。
@@ -172,88 +182,72 @@ export function selectAnchoredWindow(
 }
 
 /**
- * 熨贴片最优锚点搜索（确定性、零 RNG）：扫全盘找错位珠最密集窗口（非方窗扫横/竖双朝向），
- * 平票按朝向优先 → 行小 → 列小破平，供 1A 付费/广告直发与瞄准默认预选共用。
+ * 熨贴片最优锚点搜索（确定性、零 RNG）：扫全盘找错位珠最密集窗口（非方窗扫横/竖双朝向）；
+ * 传入 `preferredRegion` 时先搜当前可视区（平票取距视野中心最近），可视区 0 错位才回退全盘。
  */
 export function findBestWindowAnchor(
-  grid: BeadGrid,
-  winDim: readonly [number, number],
-  focusColor?: number,
+  grid: BeadGrid, winDim: readonly [number, number], focusColor?: number, preferredRegion?: PreferredAnchorRegion,
 ): BestWindowAnchorResult {
-  const rows = grid.rows;
-  const cols = grid.cols;
-  const [dh, dw] = winDim;
+  const rows = grid.rows, cols = grid.cols, [dh, dw] = winDim;
   const shapes: readonly (readonly [number, number])[] = dh === dw ? [[dh, dw]] : [[dh, dw], [dw, dh]];
   const weighted = typeof focusColor === 'number' && focusColor >= 0;
   let bestRect: PowerupWindowRect = computeAnchoredWindowRect(grid, Math.floor(rows * 0.5), Math.floor(cols * 0.5), winDim);
-  let bestScore = -1;
-  for (let si = 0; si < shapes.length; si++) {
-    const sh = Math.min(rows, Math.max(1, shapes[si]![0]));
-    const sw = Math.min(cols, Math.max(1, shapes[si]![1]));
-    for (let r0 = 0; r0 + sh <= rows; r0++) {
-      for (let c0 = 0; c0 + sw <= cols; c0++) {
-        let score = 0;
-        for (let r = r0; r < r0 + sh; r++) {
-          for (let c = c0; c < c0 + sw; c++) {
-            if (grid.isMisplaced(r, c)) {
-              score += !weighted ? 1 : grid.cell(r, c)!.beadColorIdx === focusColor ? 3 : 2;
-            }
+  const scan = (useRegion: boolean): number => {
+    let bestScore = -1, bestDist2 = Infinity;
+    for (let si = 0; si < shapes.length; si++) {
+      const sh = Math.min(rows, Math.max(1, shapes[si]![0])), sw = Math.min(cols, Math.max(1, shapes[si]![1]));
+      for (let r0 = 0; r0 + sh <= rows; r0++) {
+        const cr = r0 + (sh - 1) * 0.5;
+        if (useRegion && preferredRegion && (cr < preferredRegion.rowMin || cr > preferredRegion.rowMax)) continue;
+        for (let c0 = 0; c0 + sw <= cols; c0++) {
+          const cc = c0 + (sw - 1) * 0.5;
+          if (useRegion && preferredRegion && (cc < preferredRegion.colMin || cc > preferredRegion.colMax)) continue;
+          let score = 0;
+          for (let r = r0; r < r0 + sh; r++) for (let c = c0; c < c0 + sw; c++) {
+            if (grid.isMisplaced(r, c)) score += !weighted ? 1 : grid.cell(r, c)!.beadColorIdx === focusColor ? 3 : 2;
           }
-        }
-        if (score > bestScore) {
-          bestScore = score;
-          bestRect = { row: r0, col: c0, rows: sh, cols: sw };
+          const d2 = preferredRegion ? (cr - preferredRegion.centerRow) ** 2 + (cc - preferredRegion.centerCol) ** 2 : Infinity;
+          if (score > bestScore || (preferredRegion && score === bestScore && d2 < bestDist2 - 1e-9)) {
+            bestScore = score; bestDist2 = d2; bestRect = { row: r0, col: c0, rows: sh, cols: sw };
+          }
         }
       }
     }
-  }
-  const anchorRow = Math.floor(bestRect.row + (bestRect.rows - 1) * 0.5);
-  const anchorCol = Math.floor(bestRect.col + (bestRect.cols - 1) * 0.5);
+    return bestScore;
+  };
+  if (!preferredRegion || scan(true) <= 0) scan(false);
+  const anchorRow = Math.floor(bestRect.row + (bestRect.rows - 1) * 0.5), anchorCol = Math.floor(bestRect.col + (bestRect.cols - 1) * 0.5);
   return { anchorRow, anchorCol, rect: bestRect, cells: collectWindowCells(grid, bestRect) };
 }
 
-/**
- * 抖豆筛最优锚点搜索（确定性、零 RNG）：以错位珠为候选中心，最大化「圈内孤豆×10 + 圈内错位珠」，
- * 平票按行主序破平，供 1A 付费/广告直发与瞄准默认预选共用。
- */
 export function findBestSieveAnchor(
-  grid: BeadGrid,
-  count: number,
-  radiusCells: number,
+  grid: BeadGrid, count: number, radiusCells: number, preferredRegion?: PreferredAnchorRegion,
 ): BestSieveAnchorResult {
-  const rows = grid.rows;
-  const cols = grid.cols;
-  const sizes = computeMisplacedClusterSizes(grid);
-  const r2 = radiusCells * radiusCells;
-  const misR: number[] = [];
-  const misC: number[] = [];
-  const misFrag: number[] = [];
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      if (!grid.isMisplaced(r, c)) continue;
-      misR.push(r);
-      misC.push(c);
-      misFrag.push(sizes[r * cols + c] === 1 ? 1 : 0);
-    }
+  const rows = grid.rows, cols = grid.cols, sizes = computeMisplacedClusterSizes(grid), r2 = radiusCells * radiusCells;
+  const misR: number[] = [], misC: number[] = [], misFrag: number[] = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    if (!grid.isMisplaced(r, c)) continue;
+    misR.push(r); misC.push(c); misFrag.push(sizes[r * cols + c] === 1 ? 1 : 0);
   }
-  let bestR = Math.floor(rows * 0.5);
-  let bestC = Math.floor(cols * 0.5);
-  let bestScore = -1;
-  for (let i = 0; i < misR.length; i++) {
-    const ar = misR[i]!;
-    const ac = misC[i]!;
-    let score = 0;
-    for (let j = 0; j < misR.length; j++) {
-      const dr = misR[j]! - ar;
-      const dc = misC[j]! - ac;
-      if (dr * dr + dc * dc <= r2) score += misFrag[j]! ? 11 : 1;
+  let bestR = Math.floor(rows * 0.5), bestC = Math.floor(cols * 0.5);
+  const scan = (useRegion: boolean): number => {
+    let bestScore = -1, bestDist2 = Infinity;
+    for (let i = 0; i < misR.length; i++) {
+      const ar = misR[i]!, ac = misC[i]!;
+      if (useRegion && preferredRegion && (ar < preferredRegion.rowMin || ar > preferredRegion.rowMax || ac < preferredRegion.colMin || ac > preferredRegion.colMax)) continue;
+      let score = 0;
+      for (let j = 0; j < misR.length; j++) {
+        const dr = misR[j]! - ar, dc = misC[j]! - ac;
+        if (dr * dr + dc * dc <= r2) score += misFrag[j]! ? 11 : 1;
+      }
+      const d2 = preferredRegion ? (ar - preferredRegion.centerRow) ** 2 + (ac - preferredRegion.centerCol) ** 2 : Infinity;
+      if (score > bestScore || (preferredRegion && score === bestScore && d2 < bestDist2 - 1e-9)) {
+        bestScore = score; bestDist2 = d2; bestR = ar; bestC = ac;
+      }
     }
-    if (score > bestScore) {
-      bestScore = score;
-      bestR = ar;
-      bestC = ac;
-    }
-  }
+    return bestScore;
+  };
+  if (!preferredRegion || scan(true) <= 0) scan(false);
   const res = selectLocalIsolatedSieve(grid, bestR, bestC, count, radiusCells);
   return { anchorRow: bestR, anchorCol: bestC, cells: res.cells, radiusCells: res.radiusCells, fragCount: res.fragCount };
 }

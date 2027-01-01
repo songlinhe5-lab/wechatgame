@@ -190,6 +190,13 @@ export class PowerupLocateFx {
     this._directFillCol = col;
   }
 
+  /** 清空直填引导闪烁（道具激活期清零）。 */
+  clearDirectFillHint(): void {
+    this._directFillElapsedMs = -1;
+    this._directFillRow = -1;
+    this._directFillCol = -1;
+  }
+
   /** `[WXG-T-1359]` 武装学徒阶开局 1.5s 轻飘暖木小标（空文案 ⇒ 等价清空）。 */
   armOpeningTag(text: string): void {
     if (typeof text !== 'string' || text === '') { this.clearOpeningTag(); return; }

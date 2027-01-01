@@ -23,6 +23,7 @@ import type { BeadsLevelRaw } from '../../../config/levels';
 import type { SaveManager, StateMachine } from '../../../../framework/index';
 import type { StateMachineBuilderHost } from '../state-machine-builder';
 import type { PowerupCoordinator } from '../powerup-coordinator';
+import type { SolverFxController } from '../solver-fx-queue';
 import type { RankPanel } from '../../../systems/rank-panel';
 import type { BeadsSave } from '../../save-schema';
 import type { GameSettings } from '../game-settings';
@@ -110,6 +111,7 @@ export interface BoardStepWiringTarget {
   _placeWindow: number;
   _playingMs: number;
   _powerupCoord: PowerupCoordinator;
+  _solverFx: SolverFxController;
   _rankPanel: RankPanel;
   _reportCommand(type: ReplayCommandType, args: ReplayCommandArgs): void;
   _retrieveExtendedSincePlace: boolean;
@@ -266,6 +268,7 @@ export function buildStepHintHost(t: BoardStepWiringTarget, opts: { onboardingEn
     powerupCastable(type: AllPowerupType) { return t._powerupCoord.canAffordDirect(type); },
     commitTutorialScene4Consume() { t._powerupCoord.commitTutorialScene4Consume(); },
     routeAimingTap(x: number, y: number) { return t._powerupCoord.routeAimingTap(x, y, t._hudDy(), t._play._tray.capacity, t._trayDrawRows(), t.tuning.width, (px, py) => t._hitGridCell(px, py)); },
+    get powerupBusy() { return t._fx.powerupVfx.aimingPowerup !== '' || t._fx.powerupFxActive || t._fx.powerupVfx.hourglassFxElapsedMs >= 0 || t._pendingBuy !== null || t._solverFx.active; },
     get boardSelected() { return t._play._boardSelected; }, set boardSelected(v: BoardAnchor | null) { t._play._boardSelected = v; },
     get idleHintCount() { return t._play._idleHintCount; }, set idleHintCount(v: number) { t._play._idleHintCount = v; },
     get idleMs() { return t._play._idleMs; }, set idleMs(v: number) { t._play._idleMs = v; },

@@ -19151,3 +19151,16 @@ tick 18.1  引 3.5  空 16.4 ms
   - `L00077 书本`：Token Plan `qwen-image-3.0-pro` 第 3 轮 `F`（`--ref L00077-B.png`, `seed=7706`），`30×30, C=7, N=450, maxShare=42.0%, solo4=0, holes=0, ΔE=32.8, 风险 0`（去顶/底两处 1px 孤尖以落入 T1 `[300,450]`），色板 `S105,S154,S85,S16,S66,S118,SP3`，`F=0/s8=0`，`time=328s / flow=244s / D=36`。
   - 第 1–10 章（`mandala, A01–A09`）共 90 关全部完成体检与方向 1 暖愈绘本风精修收口（`WXG-T-1502..1506`）。
 - **台账**：已更新 `games/beads/design/levels/review/face-review.json` 与 `production/qa/token-plan-usage-ledger.md`。
+
+## WXG-T-1513
+- **标题**：beads·烫贴片交互/特效重构、屏外箭头修正与道具期清提示
+- **负责**：本会话 · **状态**：✅ 完成（2027-01-01）
+- **背景**：对照真机录屏 `SVID_20270101_085606_1.mp4` 确认并一次性打包修复 6 项问题。
+- **核心改动**：
+  1. 默认落点视口优先：`powerup-smart-solver.ts` 新增 `PreferredAnchorRegion`，`findBestWindowAnchor` / `findBestSieveAnchor` 优先在当前视野内寻优（平票取距视野中心最近），仅视野内 0 错位时回退全盘并平滑聚焦；`aiming-controller.ts` 按真实 `trayTopY()` 计算可见区域，杜绝无端甩镜头去左上角。
+  2. 框内直拖 + 确认胶囊 + 高对比选框：`powerup-layout.ts` 新增单源几何 `aimConfirmCapsuleRect`；`aiming-controller.ts` 增加零分配标量拖拽态（`beginDrag`/`moveDrag`/`endDrag`/`cancelDrag`），按住框/圈内拖动移框不拖棋盘且松手不误放，轻点确认胶囊或框内立即释放；`input-router.ts` 在 `pressBoard`/`boardHeld`/`releaseTap` 前截流；`gesture-ops.ts::lowZoomGate` 对瞄准态豁免；`aim-overlay.ts` 升级为框外 4 块半透暗角 + 双重高对比边框/L 形转角 + 中心拖拽点 + 暖琥珀确认胶囊（零裸 hex）。
+  3. Lv1 GPU 特效提亮与防误杀：`powerup-gpu-fx.ts` 将 Lv1 `windowRestore`/`randomRestore` 提亮至清晰可读（全走 `pal.*` 变量，零硬编码禁色，兼容 `powerup-p1-visual-and-haptic` 全部时长/宽度契约），`useLiteRingShader || rimFlowMuted` 时补发轻量 `ring` 压框兜底；`vfx-event-coords.ts::evaluateVfxLifecycle` 在道具演出期屏蔽 `VFX_LC_CAMERA_FADE`。
+  4. 屏外箭头三修：`nav-search.ts` 与 `board-camera-controller.ts::_armArrowAt` 可见底界改用 `trayTopY()`（替换旧 `560`），箭头底边改至 `trayTopY() + 36`（不再压道具栏），道具忙碌期（`isPowerupBusy`）彻底隐藏屏外箭头。
+  5. 道具期间全提示清零：`powerup-locate-fx.ts` / `feedback-fx.ts` 新增 `clearDirectFillHint()`；`step-hint-coordinator.ts` 增加 `powerupBusy` 门与 `_clearHintsForPowerup()`，在进瞄准、施放、开购买窗与沙漏激活当帧立即清空全部提示倒计时与已出现效果，并在道具期保持归零。
+  6. 棘轮收口：`board-camera-controller.ts`、`powerup-smart-solver.ts`、`step-hint-coordinator.ts`、`powerup-coordinator.ts` 均压回基线内，`check:arch` 零新增违例。
+- **验证**：`framework:sync:check` / `typecheck` / `cocos:check` / `check:es5spread` / `check:tasks` / `kb:check` / `check:cocos-mask` 全绿；15 套定向 Vitest **175/175** 全绿；纯 Cocos WebGL 实拍复核通过（`cocos-powerups-sakura-keyframes.png` 等 3 件已刷新）；主工作区微信 release 包 `v1.0.413` 主包 **3776.3 KB / 129 文件（≤ 4096 KB）**。

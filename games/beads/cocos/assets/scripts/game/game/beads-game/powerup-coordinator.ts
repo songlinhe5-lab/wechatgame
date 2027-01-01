@@ -81,6 +81,8 @@ export interface PowerupCoordinatorHost {
     type: 'windowRestore' | 'randomRestore',
     waveImpacts?: readonly { readonly step: number; readonly row: number; readonly col: number; readonly colorIdx: number }[],
   ): void;
+  /** 宿主 `usePowerup` / `enter` 即时清零所有提示与倒计时（零同级互引）。 */
+  readonly boardLayout?: import('../../config/tuning/board-camera').GridLayout; readonly trayDrawRows?: () => number; onClearAllHints?(): void;
   focusBoardCellIfOffscreen?(row: number, col: number): void;
 }
 
@@ -100,17 +102,12 @@ export class PowerupCoordinator {
   get aimingActive(): '' | PowerupType { return this._aiming.active; }
   cancelAiming(): void { this._aiming.cancel(); }
   hitAimCancelBanner(x: number, y: number, hudDy: number): boolean { return this._aiming.hitCancelBanner(x, y, hudDy); }
-  requestAiming(type: PowerupType): boolean {
-    return this._aiming.request(
-      type,
-      this.canAffordDirect(type),
-      () => this.usePowerup(type),
-      (t, r, c, s) => this.usePowerupAnchored(t, r, c, s),
-    );
-  }
-  routeAimingTap(x: number, y: number, hudDy: number, trayCap: number, trayRows: number, width: number, hit: (px: number, py: number) => { row: number; col: number } | null): boolean {
-    return this._aiming.routeTap(x, y, hudDy, trayCap, trayRows, width, hit, (t, r, c, s) => this.usePowerupAnchored(t, r, c, s));
-  }
+  requestAiming(type: PowerupType): boolean { return this._aiming.request(type, this.canAffordDirect(type), () => this.usePowerup(type), (t, r, c, s) => this.usePowerupAnchored(t, r, c, s)); }
+  routeAimingTap(x: number, y: number, hudDy: number, trayCap: number, trayRows: number, width: number, hit: (px: number, py: number) => { row: number; col: number } | null): boolean { return this._aiming.routeTap(x, y, hudDy, trayCap, trayRows, width, hit, (t, r, c, s) => this.usePowerupAnchored(t, r, c, s)); }
+  beginAimDrag(x: number, y: number, justUp: boolean, lay: import('../../config/tuning/board-camera').GridLayout, trayRows: number, hudDy: number, hit: (px: number, py: number) => { row: number; col: number } | null): boolean { return this._aiming.beginDrag(x, y, justUp, lay, trayRows, hudDy, hit, (t, r, c, s) => this.usePowerupAnchored(t, r, c, s)); }
+  moveAimDrag(x: number, y: number, lay: import('../../config/tuning/board-camera').GridLayout): boolean { return this._aiming.moveDrag(x, y, lay); }
+  endAimDrag(): boolean { return this._aiming.endDrag((t, r, c, s) => this.usePowerupAnchored(t, r, c, s)); }
+  cancelAimDrag(): void { this._aiming.cancelDrag(); }
   usePowerupAnchored(type: PowerupType, row: number, col: number, slot = -1, lv?: PowerupLevel): boolean { return executeAnchoredPowerup(this._host, type, row, col, slot, lv); }
 
   /** `[WXG-T-1428 · T-Fix-02/06]` Scene 4 效果落地提交腿（转调 `_scene4.commit`）；无挂起 ⇒ 零副作用。 */
@@ -130,7 +127,7 @@ export class PowerupCoordinator {
   usePowerup(type: PowerupType, levelOverride?: PowerupLevel): boolean {
     if (this._host.mode === 'zen') return false; // [WXG-T-1189] 禅意禁用道具（Q2=A 双保险 API 腿）
     if (this._host.phase !== 'playing') return false;
-    this._host.cancelSmartSelect(); // [WXG-T-1151 · spec §3.4] 道具使用 ⇒ 立即清空挂起槽
+    this._host.cancelSmartSelect(); this._host.onClearAllHints?.(); // [WXG-T-1151 · spec §3.4] 道具使用 ⇒ 清挂起槽与提示
     const pool = this.misplacedBeads();
     // `[WXG-T-1428 · T-Fix-02]` **Scene 4 强引导挂起扣次腿**：命中 `tutorial.scene === 'scene4_stuck_powerup'`
     // 且道具当下可免费/有库存直施 ⇒ 先走 `requestAuthorized` 施放效果（不经库存扣减 / 不写

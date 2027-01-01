@@ -1,5 +1,5 @@
 import { POWERUP_BAND, POWERUP_CARD_GAP, POWERUP_CARD_H, POWERUP_CARD_W, POWERUP_LABEL_GAP, POWERUP_LABEL_H } from './visual';
-import { DESIGN_H, DESIGN_W } from './layout';
+import { DESIGN_H, DESIGN_W, liveVisibleXMaxVal, liveVisibleXMinVal } from './layout';
 import { POWERUP_LOADOUT_SIZE, POWERUP_TYPES, type AllPowerupType } from './gameplay';
 
 import type { PowerupType } from './gameplay';
@@ -110,4 +110,24 @@ export function aimCancelBannerRect(hudDy = 0): { x: number; bottom: number; w: 
     w,
     h,
   };
+}
+
+/** 道具瞄准选框/筛圈确认胶囊单一几何源（渲染与命中共用；优先置框上方，顶近横幅则翻转到下方）。 */
+export function aimConfirmCapsuleRect(
+  box: { readonly x0: number; readonly x1: number; readonly yBot: number; readonly yTop: number },
+  hudDy = 0,
+  minY = 402,
+): { x: number; bottom: number; w: number; h: number } {
+  const w = 196;
+  const h = 56;
+  const xMin = liveVisibleXMinVal() + 16;
+  const xMax = liveVisibleXMaxVal() - 16 - w;
+  const cx = (box.x0 + box.x1 - w) * 0.5;
+  const x = Math.max(xMin, Math.min(xMax, cx));
+  const maxTop = aimCancelBannerRect(hudDy).bottom - h - 10;
+  const above = box.yTop + 14;
+  const below = box.yBot - h - 14;
+  const rawBottom = above <= maxTop ? above : below;
+  const bottom = Math.max(minY + 12, Math.min(maxTop, rawBottom));
+  return { x, bottom, w, h };
 }

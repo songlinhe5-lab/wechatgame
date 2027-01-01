@@ -222,6 +222,9 @@ export class FeedbackFx {
   /** `[WXG-T-1205]` 清空定位脉冲（切关 / 重置 / 离开 playing 调用）。 */
   clearLocatePulse(): void { this._powerupLocate.clearLocatePulse(); }
 
+  /** 清空直填引导闪烁（道具激活期清零）。 */
+  clearDirectFillHint(): void { this._powerupLocate.clearDirectFillHint(); }
+
   /** `[WXG-T-1349]` 仅清驻留段（任意有效操作清零入口，幂等零副作用）。 */
   clearLocateHold(): void { this._powerupLocate.clearLocateHold(); }
 

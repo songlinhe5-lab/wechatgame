@@ -363,6 +363,7 @@ export function executeAnchoredPowerup(
 ): boolean {
   if (host.mode === 'zen' || host.phase !== 'playing') return false;
   host.cancelSmartSelect();
+  host.onClearAllHints?.();
   host.fx.powerupVfx.clearAiming();
   const level: PowerupLevel = levelOverride !== undefined
     ? normalizePowerupLevel(levelOverride)

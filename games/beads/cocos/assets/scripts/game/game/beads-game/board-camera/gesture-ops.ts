@@ -389,6 +389,7 @@ function commitTap(st: BoardCameraState, ops: BoardCameraOps, x: number, y: numb
  * false = 交宿主照常路由。智能放行判据与 `planGroupFill` 同源（`countEmptyColorRun`）。
  */
 function lowZoomGate(st: BoardCameraState, ops: BoardCameraOps, x: number, y: number): boolean {
+  if (ops.host.isAiming?.()) return false;
   const cols = ops.host.grid.cols;
   const rows = ops.host.grid.rows;
   const layout = gridLayoutFor(cols, rows, st.cam);
