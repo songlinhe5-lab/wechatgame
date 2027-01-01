@@ -17,7 +17,7 @@
 
 ## WXG-T-1512
 
-**block-blast·M2果冻弹簧物理、粒子飘字与7+1组离线PCM音效** · 负责：本会话（规划轨） · 状态：🔄 **规划就绪/施工中（2027-01-01）**
+**block-blast·M2果冻弹簧物理、粒子飘字与7+1组离线PCM音效** · 负责：本会话（规划/盲审轨） · 状态：✅ **完成（2027-01-01）**
 
 - **交接包**：`production/specs/block-blast-m2-jelly-juice-audio/{spec,tasks,checklist}.md`（`Orchestration Mode: 跨域编排子包`，Base Commit `20a9835acc6f58d2b6f38342414daec8822655b4`）。
 - **Task 1–4 范围**：
@@ -26,6 +26,7 @@
   - Task 3：`BlockBlastGame` 暴露 `audioVoices`、接入 7 阶段视听震动链与 `setReducedMotion()`、收口 M1 P2 魔数 `MAGNET_SNAP_RADIUS_CELLS`。
   - Task 4：2 份聚焦单测（≤400L）、`framework:sync` 镜像同步与全套门禁自验。
 - **Out of Scope**：拖拽斜切惯性、桌垫静息常驻呼吸、任何外部音频文件、M3 广告收口与删 `platform/`、改动 `src/core/**` 与 `systems-index.md §3`。
+- **二次盲审 PASS（2027-01-01）**：T-Fix-01..04 全清（合法格悬停 `sfx_snap`、回弹双影屏蔽、无消除破纪录 + `allClear`/`brokeRecord` 单次 `'medium'` 触感、`matPulseEnergy` 封顶 `1.0`）；5 套件 60/60 全绿、`tsc`（game+harness）0 错、`check-frozen-values --game=block-blast` 49/49 OK、`sync:check` 一致（game 22）、`check:es5spread` 480 文件 OK、`check:arch` 对 `games/block-blast/` 0 违规；新增外部音频 = 0 KB；`kb:sync` 沉淀统计：活跃 270 / 新增 0 / 修改 1（K-273）/ 激活 0 / 归档 0 / nextId 274；保留 3 条非阻断 P2 供后续打磨。
 
 ## WXG-T-1511
 

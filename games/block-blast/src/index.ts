@@ -1,4 +1,6 @@
 export * from './config/tuning.js';
+export * from './config/juice-tuning.js';
+export * from './config/audio-voices.js';
 export * from './config/skins/registry.js';
 export * from './core/types.js';
 export * from './core/TutorialPreset.js';
@@ -8,6 +10,8 @@ export * from './core/PieceGenerator.js';
 export * from './core/GameCore.js';
 export * from './game/ProfileStore.js';
 export * from './game/block-blast-game.js';
+export * from './juice/AudioController.js';
+export * from './juice/JuiceSystem.js';
 export * from './view/palette.js';
 export * from './view/Layout.js';
 export * from './view/InputHandler.js';

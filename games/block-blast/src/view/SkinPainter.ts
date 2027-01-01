@@ -11,15 +11,18 @@ import type { BoardMatSpec, ResolvedSkinTheme } from '../config/skins/registry.j
 
 /**
  * 绘制桌垫 Layer 2 四角高定轻装饰（Y-up 设计坐标系）。
+ * `pulseEnergy` 为连消注入的四角光晕能量脉冲（0 = 静息）。
  */
 export function drawMatCorners(
   builder: RenderModelBuilder,
   mat: BoardMatSpec,
   designW: number,
   designH: number,
+  pulseEnergy = 0,
 ): void {
-  const glowR = 110;
-  const glowAlpha = mat.isLightSurface ? 0.16 : 0.14;
+  const energy = pulseEnergy > 0 ? pulseEnergy : 0;
+  const glowR = 110 * (1 + energy * 0.12);
+  const glowAlpha = (mat.isLightSurface ? 0.16 : 0.14) + energy * 0.22;
   builder.circle(24, designH - 24, glowR, { fill: mat.cornerGlow, alpha: glowAlpha });
   builder.circle(designW - 24, designH - 24, glowR, { fill: mat.cornerGlow, alpha: glowAlpha });
   builder.circle(24, 24, glowR * 0.9, { fill: mat.cornerGlow, alpha: glowAlpha * 0.85 });
@@ -45,13 +48,15 @@ export function drawMatCorners(
 }
 
 /**
- * 绘制单格高定方块（Y-up 坐标：`yUp` 为方块底边 Y）。
+ * 绘制单格高定方块（独立 `w × h` 面积守恒形变；Y-up 坐标：`yUp` 为方块底边 Y）。
+ * 圆角 / 底影 / 顶光 / 微几何均按 `Math.min(w, h)` 安全限幅。
  */
-export function drawStyledBlockCell(
+export function drawStyledBlockCellRect(
   builder: RenderModelBuilder,
   x: number,
   yUp: number,
-  size: number,
+  w: number,
+  h: number,
   colorId: number,
   theme: ResolvedSkinTheme,
   alpha = 1,
@@ -64,10 +69,12 @@ export function drawStyledBlockCell(
   const strokeColor = theme.mat.isLightSurface
     ? style.lightSurfaceStrokeColors[idx]!
     : bottomShade;
-  const radius = Math.max(4, size * style.radiusRatio);
+  if (!(w > 0) || !(h > 0)) return;
+  const base = Math.max(1, Math.min(w, h));
+  const radius = Math.max(2, Math.min(base * style.radiusRatio, Math.min(w, h) / 2));
 
-  // Layer 1: 方块主体 + 浅色桌垫 1.5px 深框补偿
-  builder.rect(x, yUp, size, size, {
+  // Layer 1: 方块主体 + 浅色桌垫深框补偿
+  builder.rect(x, yUp, w, h, {
     fill,
     stroke: strokeColor,
     lineWidth: theme.mat.isLightSurface ? 1.6 : 1.2,
@@ -76,36 +83,52 @@ export function drawStyledBlockCell(
   });
 
   // Layer 2: 底部厚实暗影带（Y-up 底部即 yUp 起）
-  const lipH = Math.max(3, size * style.bottomLipRatio);
-  builder.rect(x + 1.5, yUp + 1, size - 3, lipH, {
+  const lipH = Math.min(Math.max(3, base * style.bottomLipRatio), h * 0.5);
+  builder.rect(x + Math.min(1.5, w * 0.1), yUp + Math.min(1, h * 0.1), Math.max(1, w - Math.min(3, w * 0.2)), lipH, {
     fill: bottomShade,
     alpha: alpha * 0.55,
     radius: Math.max(2, radius * 0.65),
   });
 
   // Layer 3: 顶部柔和反光条（统一左上顶光；不可放置置灰块收起顶光）
-  if (showHighlight && size >= 20) {
-    const hiH = Math.max(3, size * 0.14);
-    const hiInset = Math.max(4, size * 0.14);
-    builder.rect(x + hiInset, yUp + size - hiH - Math.max(3, size * 0.08), size - hiInset * 2, hiH, {
+  if (showHighlight && base >= 20) {
+    const hiH = Math.max(3, base * 0.14);
+    const hiInset = Math.max(4, base * 0.14);
+    builder.rect(x + hiInset, yUp + h - hiH - Math.max(3, base * 0.08), Math.max(1, w - hiInset * 2), hiH, {
       fill: style.topHighlightColor,
       alpha: alpha * style.topHighlightAlpha,
       radius: hiH / 2,
     });
   }
 
-  // Layer 4: 色盲友好居中低透明微几何纹理（大格与托盘中等格均清晰可见）
-  if (size >= 22) {
+  // Layer 4: 色盲友好居中低透明微几何纹理
+  if (base >= 22) {
     drawColorblindPattern(
       builder,
-      x + size / 2,
-      yUp + size / 2 + lipH * 0.15,
-      size * 0.34,
+      x + w / 2,
+      yUp + h / 2 + lipH * 0.15,
+      base * 0.34,
       idx,
       style.patternColor,
       alpha * style.patternAlpha,
     );
   }
+}
+
+/**
+ * 绘制单格高定方块（薄转发至 `drawStyledBlockCellRect`，保持等宽等高契约）。
+ */
+export function drawStyledBlockCell(
+  builder: RenderModelBuilder,
+  x: number,
+  yUp: number,
+  size: number,
+  colorId: number,
+  theme: ResolvedSkinTheme,
+  alpha = 1,
+  showHighlight = true,
+): void {
+  drawStyledBlockCellRect(builder, x, yUp, size, size, colorId, theme, alpha, showHighlight);
 }
 
 function drawColorblindPattern(

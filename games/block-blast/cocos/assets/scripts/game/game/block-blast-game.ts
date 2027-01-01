@@ -1,15 +1,29 @@
-import type { Game, GameServices, RenderModelBuilder } from '../../framework/index';
+import { createRng } from '../../framework/index';
+import type { Game, GameServices, RenderModelBuilder, Rng } from '../../framework/index';
 import {
   DEFAULT_DRAG_OFFSET_CELLS,
   DEFAULT_TOP_SAFE_INSET,
   DESIGN_H,
   DESIGN_W,
+  MAGNET_SNAP_RADIUS_CELLS,
+  MAX_ACTIVE_PARTICLES,
   MAX_REFRESH_PER_RUN,
   MONETIZE_BEST_RATIO,
   NEAR_BEST_MIN_SCORE,
   REVIVE_COUNTDOWN_S,
   REVIVE_RESUME_COUNTDOWN_S,
 } from '../config/tuning';
+import {
+  CONFETTI_POOL_SIZE,
+  DRAG_SHADOW_ALPHA,
+  DRAG_SHADOW_OFFSET_Y,
+  POPUP_POOL_SIZE,
+  PREVIEW_TREMBLE_AMP,
+  PREVIEW_TREMBLE_OMEGA,
+} from '../config/juice-tuning';
+import { BLOCK_BLAST_AUDIO_VOICES } from '../config/audio-voices';
+import { AudioController } from '../juice/AudioController';
+import { JuiceSystem } from '../juice/JuiceSystem';
 import {
   DEFAULT_SKIN_SELECTION,
   nextBlockStyleId,
@@ -28,7 +42,6 @@ import { TUTORIAL_GUIDE_STEPS } from '../core/TutorialPreset';
 import { BOARD_SIZE, TRAY_SIZE } from '../core/types';
 import type {
   GameSaveState,
-  GridCoord,
   PlacementPreview,
 } from '../core/types';
 import {
@@ -44,7 +57,7 @@ import { computeLayout, resolveTopSafeInset } from '../view/Layout';
 import type { LayoutMetrics, Rect } from '../view/Layout';
 import { resolvePieceColor } from '../view/palette';
 import type { ActiveDragState } from '../view/Renderer';
-import { drawMatCorners, drawStyledBlockCell } from '../view/SkinPainter';
+import { drawMatCorners, drawStyledBlockCell, drawStyledBlockCellRect } from '../view/SkinPainter';
 
 const SKIN_KEY = 'block-blast:skin:v1';
 const TIP_DURATION_S = 1.8;
@@ -52,19 +65,6 @@ const TIP_TEXT = '广告未完成，请稍后再试';
 
 export type BlockBlastScreen = 'title' | 'playing' | 'revive' | 'gameover';
 export type RewardedAdPlacement = 'refresh_tray' | 'revive_clear_3x3';
-
-interface PopAnim {
-  readonly cells: readonly GridCoord[];
-  elapsed: number;
-  readonly duration: number;
-}
-
-interface ClearFlash {
-  readonly cells: readonly GridCoord[];
-  readonly color: string;
-  elapsed: number;
-  readonly duration: number;
-}
 
 export interface BlockBlastGameOptions {
   readonly seed?: string | number;
@@ -138,10 +138,14 @@ function drawDashedRect(
  */
 export class BlockBlastGame implements Game {
   readonly id = 'block-blast';
+  readonly audioVoices = BLOCK_BLAST_AUDIO_VOICES;
 
   private readonly core: GameCore;
   private readonly fresh: boolean;
   private readonly showDebugSkinControls: boolean;
+  private readonly juice: JuiceSystem;
+  private readonly juiceRng: Rng;
+  private audioCtrl: AudioController | null = null;
   private readonly onRequestRewardedAd?: (
     placement: RewardedAdPlacement,
     onGranted: () => void,
@@ -159,8 +163,12 @@ export class BlockBlastGame implements Game {
   private hasResumableRun = false;
   private theme: ResolvedSkinTheme;
   private activeDrag: ActiveDragState | null = null;
-  private popAnim: PopAnim | null = null;
-  private clearFlash: ClearFlash | null = null;
+  private cancelPieceId: string | null = null;
+  private cancelTrayIndex = -1;
+  private cancelColorId = 1;
+  private snapActive = false;
+  private snapRow = -1;
+  private snapCol = -1;
   private reviveCountdown = 0;
   private adPending = false;
   private tipText = '';
@@ -180,13 +188,17 @@ export class BlockBlastGame implements Game {
       options.matId ?? DEFAULT_SKIN_SELECTION.matId,
       options.blockStyleId ?? DEFAULT_SKIN_SELECTION.blockStyleId,
     );
+    this.juiceRng = createRng(`block-blast-juice:${String(options.seed ?? 'block-blast-v1')}`);
+    this.juice = new JuiceSystem(this.juiceRng);
   }
 
   init(services: GameServices): void {
     this.services = services;
+    this.audioCtrl = new AudioController(services.audio, (kind) => this.services?.haptic?.(kind));
     this.syncLayout();
     this.loadPersistedSkin();
     this.profile = loadProfile(services.storage);
+    this.juice.setReducedMotion(this.profile.reducedMotion);
     services.audio.setMuted(this.profile.muted);
     this.core.syncBestScore(this.profile.bestScore);
 
@@ -246,6 +258,12 @@ export class BlockBlastGame implements Game {
     this.persistSkin();
   }
 
+  setReducedMotion(enabled: boolean): void {
+    this.profile = { ...this.profile, reducedMotion: enabled };
+    this.persistProfile();
+    this.juice.setReducedMotion(enabled);
+  }
+
   cycleBoardMat(): BoardMatId {
     const next = nextBoardMatId(this.theme.mat.id);
     this.setBoardMat(next);
@@ -268,8 +286,11 @@ export class BlockBlastGame implements Game {
 
   restartRun(): void {
     this.activeDrag = null;
-    this.popAnim = null;
-    this.clearFlash = null;
+    this.cancelPieceId = null;
+    this.cancelTrayIndex = -1;
+    this.snapActive = false;
+    this.juice.reset();
+    this.audioCtrl?.reset();
     this.reviveCountdown = 0;
     this.adPending = false;
     this.tipText = '';
@@ -293,6 +314,8 @@ export class BlockBlastGame implements Game {
       const res = this.core.applyPowerUp('refresh_tray');
       if (!res.applied) return;
       this.activeDrag = null;
+      this.cancelPieceId = null;
+      this.cancelTrayIndex = -1;
       if (!this.profile.freeRefreshUsed) {
         this.profile = { ...this.profile, freeRefreshUsed: true };
         this.persistProfile();
@@ -323,14 +346,20 @@ export class BlockBlastGame implements Game {
       if (!res.applied) return;
       applied = true;
       this.activeDrag = null;
+      this.cancelPieceId = null;
+      this.cancelTrayIndex = -1;
       this.reviveCountdown = 0;
       this.screen = 'playing';
-      this.clearFlash = {
-        cells: res.clearedCells,
-        color: this.theme.mat.clearHighlight,
-        elapsed: 0,
-        duration: 0.22,
-      };
+      this.juice.onClear(
+        res.clearedCells,
+        this.theme.mat.clearHighlight,
+        0,
+        0,
+        0,
+        this.layout.boardRect,
+        this.layout.cellSize,
+        this.juiceRng,
+      );
       this.services?.haptic?.(this.theme.blockStyle.clearHaptic);
       this.persistSave();
     };
@@ -350,19 +379,11 @@ export class BlockBlastGame implements Game {
   update(dt: number): void {
     this.elapsedSec += dt;
     this.syncLayout();
-
-    if (this.popAnim) {
-      this.popAnim.elapsed += dt;
-      if (this.popAnim.elapsed >= this.popAnim.duration) {
-        this.popAnim = null;
-      }
-    }
-
-    if (this.clearFlash) {
-      this.clearFlash.elapsed += dt;
-      if (this.clearFlash.elapsed >= this.clearFlash.duration) {
-        this.clearFlash = null;
-      }
+    this.juice.update(dt);
+    this.audioCtrl?.update(dt);
+    if (!this.juice.cancelReturnActive) {
+      this.cancelTrayIndex = -1;
+      this.cancelPieceId = null;
     }
 
     if (this.tipTimer > 0) {
@@ -380,7 +401,7 @@ export class BlockBlastGame implements Game {
     if (!this.services) return;
     const snap = this.services.input.snapshot;
     if (!snap.justDown && !snap.isDown && !snap.justUp) return;
-    if (this.adPending) return;
+    if (this.adPending || this.juice.hitStopActive) return;
 
     this.services.viewport.screenToDesign(this.designPt, snap.x, snap.y);
     const ptX = this.designPt.x;
@@ -413,7 +434,7 @@ export class BlockBlastGame implements Game {
   buildRenderModel(builder: RenderModelBuilder): void {
     const mat = this.theme.mat;
     builder.begin(mat.background);
-    drawMatCorners(builder, mat, this.designW, this.designH);
+    drawMatCorners(builder, mat, this.designW, this.designH, this.juice.matPulseEnergy);
 
     if (this.screen === 'title') {
       this.renderTitleScreen(builder);
@@ -617,6 +638,10 @@ export class BlockBlastGame implements Game {
     const H = this.designH;
     const yUp = (yDown: number, h: number): number => H - yDown - h;
     const preview = this.activeDrag?.preview?.valid ? this.activeDrag.preview : null;
+    const shakeX = this.juice.getShakeOffsetX();
+    const shakeY = this.juice.getShakeOffsetY();
+    const boardX = this.layout.boardRect.x + shakeX;
+    const boardY = this.layout.boardRect.y + shakeY;
 
     // ── 正式中文 HUD（无英文调试状态字）
     const hud = this.layout.hudRect;
@@ -657,6 +682,20 @@ export class BlockBlastGame implements Game {
         baseline: 'middle',
       });
     }
+    const recordSweep = this.juice.getRecordSweepProgress();
+    if (recordSweep >= 0) {
+      builder.rect(hud.x + hud.width * Math.min(1, recordSweep * 1.4) - 30, yUp(hud.y + 4, 30), 60, 30, {
+        fill: mat.clearHighlight,
+        alpha: 0.5 * (1 - recordSweep),
+        radius: 14,
+      });
+      builder.text(this.designW / 2, H - (hud.y + 40), '刷新纪录！', {
+        fill: mat.clearHighlight,
+        font: 'bold 26px sans-serif',
+        align: 'center',
+        baseline: 'middle',
+      });
+    }
 
     // ── 右上功能胶囊（换一换 / 静音 / 重开；调试开关才绘换肤）
     const actions = this.getActionButtons();
@@ -673,8 +712,8 @@ export class BlockBlastGame implements Game {
 
     // ── 8×8 棋盘外框
     const framePad = 12;
-    const frameX = this.layout.boardRect.x - framePad;
-    const frameY = this.layout.boardRect.y - framePad;
+    const frameX = boardX - framePad;
+    const frameY = boardY - framePad;
     const frameW = this.layout.boardRect.width + framePad * 2;
     const frameH = this.layout.boardRect.height + framePad * 2;
     builder.rect(frameX, yUp(frameY, frameH), frameW, frameH, {
@@ -693,24 +732,6 @@ export class BlockBlastGame implements Game {
       });
     }
 
-    // 非均匀挤压/回弹缩放（读取当前材质物理档案）
-    let scaleX = 1;
-    let scaleY = 1;
-    if (this.popAnim) {
-      const t = Math.min(1, this.popAnim.elapsed / this.popAnim.duration);
-      const imp = this.theme.blockStyle.impact;
-      if (t < 0.45) {
-        const k = t / 0.45;
-        scaleX = 1 + (imp.squashX - 1) * k;
-        scaleY = 1 + (imp.squashY - 1) * k;
-      } else {
-        const k = (t - 0.45) / 0.55;
-        const ease = Math.sin(k * Math.PI);
-        scaleX = 1 + (imp.reboundX - 1) * ease;
-        scaleY = 1 + (imp.reboundY - 1) * ease;
-      }
-    }
-
     const breathe = 0.55 + 0.45 * Math.sin(this.elapsedSec * 7.5);
     const draggedSlot = this.activeDrag ? this.core.getTraySlot(this.activeDrag.trayIndex) : null;
     const draggedColor = draggedSlot
@@ -722,8 +743,8 @@ export class BlockBlastGame implements Game {
     const baseCellSize = cs - cellPad * 2;
     for (let row = 0; row < BOARD_SIZE; row++) {
       for (let col = 0; col < BOARD_SIZE; col++) {
-        const baseX = this.layout.boardRect.x + col * cs;
-        const baseY = this.layout.boardRect.y + row * cs;
+        const baseX = boardX + col * cs;
+        const baseY = boardY + row * cs;
         const colorId = this.core.getCell(row, col);
         const isGhost = preview !== null && isPreviewCell(preview, row, col);
         const isHighlight = preview !== null && isClearHighlightCell(preview, row, col);
@@ -741,13 +762,18 @@ export class BlockBlastGame implements Game {
             radius: 10,
           });
         } else if (colorId > 0) {
-          const isPopping = this.isCellPopping(row, col);
-          const drawW = baseCellSize * (isPopping ? scaleX : 1);
-          const drawH = baseCellSize * (isPopping ? scaleY : 1);
-          const drawSize = Math.min(drawW, drawH);
-          const x = baseX + (cs - drawSize) / 2;
-          const y = baseY + (cs - drawSize) / 2;
-          drawStyledBlockCell(builder, x, yUp(y, drawSize), drawSize, colorId, this.theme, 1, true);
+          let sx = this.juice.getCellScaleX(row, col);
+          let sy = this.juice.getCellScaleY(row, col);
+          if (isHighlight && preview !== null && !this.juice.isReducedMotion) {
+            const tw = PREVIEW_TREMBLE_AMP * Math.sin(this.elapsedSec * PREVIEW_TREMBLE_OMEGA);
+            sx *= 1 + tw;
+            sy /= 1 + tw;
+          }
+          const drawW = baseCellSize * sx;
+          const drawH = baseCellSize * sy;
+          const x = baseX + (cs - drawW) / 2;
+          const y = baseY + (cs - drawH) / 2;
+          drawStyledBlockCellRect(builder, x, yUp(y, drawH), drawW, drawH, colorId, this.theme, 1, true);
         } else {
           builder.rect(baseX + cellPad, yUp(baseY + cellPad, baseCellSize), baseCellSize, baseCellSize, {
             fill: mat.cellEmpty,
@@ -769,19 +795,24 @@ export class BlockBlastGame implements Game {
       }
     }
 
-    // ── 满行消除瞬间亮闪
-    if (this.clearFlash) {
-      const t = Math.min(1, this.clearFlash.elapsed / this.clearFlash.duration);
-      const alpha = (1 - t) * 0.85;
-      for (let i = 0; i < this.clearFlash.cells.length; i++) {
-        const c = this.clearFlash.cells[i]!;
-        const x = this.layout.boardRect.x + c.col * cs + cellPad;
-        const y = this.layout.boardRect.y + c.row * cs + cellPad;
-        builder.rect(x, yUp(y, baseCellSize), baseCellSize, baseCellSize, {
-          fill: this.clearFlash.color,
-          alpha,
-          radius: 10,
-        });
+    // ── 满行消除瞬间亮闪与鼓胀（JuiceSystem 对象池）
+    const flashColor = this.juice.getClearFlashColor();
+    if (flashColor.length > 0) {
+      const swell = this.juice.getClearSwellScale();
+      const flashSize = baseCellSize * swell;
+      const inset = (baseCellSize - flashSize) / 2;
+      for (let row = 0; row < BOARD_SIZE; row++) {
+        for (let col = 0; col < BOARD_SIZE; col++) {
+          const alpha = this.juice.getClearFlashAlpha(row, col);
+          if (alpha <= 0) continue;
+          const x = boardX + col * cs + cellPad + inset;
+          const y = boardY + row * cs + cellPad + inset;
+          builder.rect(x, yUp(y, flashSize), flashSize, flashSize, {
+            fill: flashColor,
+            alpha,
+            radius: 10,
+          });
+        }
       }
     }
 
@@ -812,7 +843,8 @@ export class BlockBlastGame implements Game {
 
       const slot = this.core.getTraySlot(i);
       const hiddenByDrag = this.activeDrag?.trayIndex === i;
-      if (slot && !hiddenByDrag) {
+      const hiddenByCancel = this.juice.cancelReturnActive && this.cancelTrayIndex === i;
+      if (slot && !hiddenByDrag && !hiddenByCancel) {
         const placeable = this.core.isSlotPlaceable(i);
         const piece = getPieceById(slot.pieceId);
         const maxDim = Math.max(piece.rows, piece.cols, 3);
@@ -820,6 +852,7 @@ export class BlockBlastGame implements Game {
           34,
           Math.floor((Math.min(slotRect.width, slotRect.height) - 28) / maxDim),
         );
+        const entryScale = this.juice.getTrayEntryScale(i);
         this.drawPiece(
           builder,
           slot.pieceId,
@@ -829,27 +862,100 @@ export class BlockBlastGame implements Game {
           miniCell,
           placeable ? 1 : 0.36,
           placeable,
+          entryScale,
+          entryScale,
         );
       }
     }
 
     // 底部纯净留白安全区（≥44px，供微信 Banner 挂载，不渲染测试占位条）
 
-    // ── 正在拖拽的高定方块
+    // ── 正在拖拽的高定方块（投影 + 悬停放大/拎起弹动）
     if (this.activeDrag) {
       const slot = this.core.getTraySlot(this.activeDrag.trayIndex);
       if (slot) {
+        const vx = this.activeDrag.visualCenter.x;
+        const vy = this.activeDrag.visualCenter.y;
+        this.drawPieceShadow(builder, slot.pieceId, vx, vy, cs);
         this.drawPiece(
           builder,
           slot.pieceId,
           slot.colorId,
-          this.activeDrag.visualCenter.x,
-          this.activeDrag.visualCenter.y,
+          vx,
+          vy,
           cs,
           0.94,
           true,
+          this.juice.getDragScaleX(),
+          this.juice.getDragScaleY(),
         );
       }
+    } else if (this.juice.cancelReturnActive && this.cancelPieceId !== null) {
+      this.drawPiece(
+        builder,
+        this.cancelPieceId,
+        this.cancelColorId,
+        this.juice.cancelReturnX,
+        this.juice.cancelReturnY,
+        cs,
+        0.94,
+        true,
+      );
+    }
+
+    this.renderJuiceEffects(builder);
+  }
+
+  private renderJuiceEffects(builder: RenderModelBuilder): void {
+    const mat = this.theme.mat;
+    const H = this.designH;
+    const wave = this.juice.getAllClearWaveProgress();
+    if (wave >= 0) {
+      const rect = this.layout.boardRect;
+      const maxR = Math.sqrt(rect.width * rect.width + rect.height * rect.height) / 2;
+      builder.circle(rect.x + rect.width / 2, H - (rect.y + rect.height / 2), Math.max(4, maxR * wave), {
+        stroke: mat.clearHighlight,
+        lineWidth: 4,
+        alpha: (1 - wave) * 0.55,
+      });
+    }
+    for (let i = 0; i < MAX_ACTIVE_PARTICLES; i++) {
+      const alpha = this.juice.getParticleAlpha(i);
+      if (alpha <= 0) continue;
+      const color = this.juice.getParticleColor(i);
+      if (!color) continue;
+      builder.circle(
+        this.juice.getParticleX(i),
+        H - this.juice.getParticleY(i),
+        this.juice.getParticleRadius(i),
+        { fill: color, alpha },
+      );
+    }
+    for (let i = 0; i < CONFETTI_POOL_SIZE; i++) {
+      const alpha = this.juice.getConfettiAlpha(i);
+      if (alpha <= 0) continue;
+      const color = this.juice.getConfettiColor(i);
+      const size = this.juice.getConfettiSize(i);
+      if (!color || size <= 0) continue;
+      const cy = this.juice.getConfettiY(i);
+      builder.rect(this.juice.getConfettiX(i) - size / 2, H - cy - size, size, size * 1.4, {
+        fill: color,
+        alpha,
+        radius: 2,
+      });
+    }
+    for (let i = 0; i < POPUP_POOL_SIZE; i++) {
+      const alpha = this.juice.getPopupAlpha(i);
+      if (alpha <= 0) continue;
+      const text = this.juice.getPopupText(i);
+      if (!text) continue;
+      builder.text(this.juice.getPopupX(i), H - this.juice.getPopupY(i), text, {
+        fill: mat.clearHighlight,
+        font: 'bold 30px sans-serif',
+        align: 'center',
+        baseline: 'middle',
+        alpha,
+      });
     }
   }
 
@@ -1152,6 +1258,10 @@ export class BlockBlastGame implements Game {
     if (slotIdx < 0) return;
     if (!this.core.getTraySlot(slotIdx)) return;
 
+    this.audioCtrl?.playPick(this.theme.blockStyle);
+    this.juice.onPick();
+    this.snapActive = false;
+    this.services?.haptic?.('light');
     this.updateDragState(slotIdx, ptX, ptY);
   }
 
@@ -1189,7 +1299,27 @@ export class BlockBlastGame implements Game {
   private handlePointerUp(): void {
     const drag = this.activeDrag;
     this.activeDrag = null;
-    if (!drag || !drag.preview || !drag.preview.valid) return;
+    this.snapActive = false;
+    this.juice.onDragEnd();
+    if (!drag) return;
+    const style = this.theme.blockStyle;
+    if (!drag.preview || !drag.preview.valid) {
+      const slot = this.core.getTraySlot(drag.trayIndex);
+      const slotRect = this.layout.traySlotRects[drag.trayIndex];
+      if (slot && slotRect) {
+        this.cancelPieceId = slot.pieceId;
+        this.cancelColorId = slot.colorId;
+        this.cancelTrayIndex = drag.trayIndex;
+        this.juice.onCancelReturn(
+          drag.visualCenter.x,
+          drag.visualCenter.y,
+          slotRect.x + slotRect.width / 2,
+          slotRect.y + slotRect.height / 2,
+        );
+      }
+      this.audioCtrl?.playCancel(style);
+      return;
+    }
 
     const result = this.core.placePiece(
       drag.trayIndex,
@@ -1199,24 +1329,40 @@ export class BlockBlastGame implements Game {
     if (!result.accepted) return;
 
     this.hasResumableRun = !result.isGameOver;
-    this.popAnim = {
-      cells: result.placedCells,
-      elapsed: 0,
-      duration: 0.18,
-    };
+    this.juice.onPlace(result.placedCells, (row, col) => this.core.getCell(row, col) > 0);
+    this.audioCtrl?.playPlace(style);
 
     if (result.clearedCells.length > 0) {
+      const linesCleared = result.clearedRows.length + result.clearedCols.length;
       const color = resolvePieceColor(result.placedColorId, this.theme.palette);
-      this.clearFlash = {
-        cells: result.clearedCells,
+      this.juice.onClear(
+        result.clearedCells,
         color,
-        elapsed: 0,
-        duration: 0.22,
-      };
-      this.services?.haptic?.(this.theme.blockStyle.clearHaptic);
-    } else {
-      this.services?.haptic?.(this.theme.blockStyle.placeHaptic);
+        linesCleared,
+        result.scoreDelta,
+        result.combo,
+        this.layout.boardRect,
+        this.layout.cellSize,
+        this.juiceRng,
+      );
+      this.audioCtrl?.playClear(style, result.combo, linesCleared);
+      if (result.allClear) {
+        this.juice.onAllClear(this.layout.boardRect);
+        this.audioCtrl?.playAllClear(style);
+      }
     }
+    if (result.brokeRecord) {
+      this.juice.onNewRecord(this.designW, this.layout.hudRect.y, this.theme.palette, this.juiceRng);
+      this.audioCtrl?.playNewRecord(style);
+    }
+    if (result.allClear || result.brokeRecord) {
+      this.services?.haptic?.('medium');
+    } else {
+      this.services?.haptic?.(
+        result.clearedCells.length > 0 ? style.clearHaptic : style.placeHaptic,
+      );
+    }
+    if (result.trayRefilled) this.juice.onTrayDeal();
 
     this.updateProfileAfterMove(result.totalScore);
     this.persistSave();
@@ -1242,9 +1388,10 @@ export class BlockBlastGame implements Game {
     const piece = getPieceById(slot.pieceId);
     const drag = pointerToBoardAnchor({ x: ptX, y: ptY }, piece, this.layout, DEFAULT_DRAG_OFFSET_CELLS);
     let preview: PlacementPreview = this.core.preview(slotIdx, drag.anchor.row, drag.anchor.col);
+    let snapped: PlacementPreview | null = null;
 
     if (!preview.valid) {
-      const snapped = this.findNearestMagneticPreview(
+      snapped = this.findNearestMagneticPreview(
         slotIdx,
         piece.rows,
         piece.cols,
@@ -1254,6 +1401,16 @@ export class BlockBlastGame implements Game {
         drag.anchor.col,
       );
       if (snapped) preview = snapped;
+    }
+    if (preview.valid) {
+      if (!this.snapActive || this.snapRow !== preview.anchorRow || this.snapCol !== preview.anchorCol) {
+        this.snapActive = true;
+        this.snapRow = preview.anchorRow;
+        this.snapCol = preview.anchorCol;
+        this.audioCtrl?.playSnap(this.theme.blockStyle);
+      }
+    } else {
+      this.snapActive = false;
     }
 
     this.activeDrag = {
@@ -1273,7 +1430,8 @@ export class BlockBlastGame implements Game {
     baseCol: number,
   ): PlacementPreview | null {
     const cs = this.layout.cellSize;
-    const maxDistSq = cs * 0.72 * (cs * 0.72);
+    const radiusPx = cs * MAGNET_SNAP_RADIUS_CELLS;
+    const maxDistSq = radiusPx * radiusPx;
     let best: PlacementPreview | null = null;
     let bestDistSq = maxDistSq;
 
@@ -1299,13 +1457,32 @@ export class BlockBlastGame implements Game {
     return best;
   }
 
-  private isCellPopping(row: number, col: number): boolean {
-    if (!this.popAnim) return false;
-    for (let i = 0; i < this.popAnim.cells.length; i++) {
-      const c = this.popAnim.cells[i]!;
-      if (c.row === row && c.col === col) return true;
+  private drawPieceShadow(
+    builder: RenderModelBuilder,
+    pieceId: string,
+    centerX: number,
+    centerYDown: number,
+    cellPx: number,
+  ): void {
+    const piece = getPieceById(pieceId);
+    const totalW = piece.cols * cellPx;
+    const totalH = piece.rows * cellPx;
+    const originX = centerX - totalW / 2;
+    const originY = centerYDown - totalH / 2 + DRAG_SHADOW_OFFSET_Y;
+    const pad = Math.max(2, Math.floor(cellPx * 0.06));
+    const size = Math.max(1, cellPx - pad * 2);
+    const H = this.designH;
+    const radius = Math.max(4, size * this.theme.blockStyle.radiusRatio);
+    for (let i = 0; i < piece.cells.length; i++) {
+      const cell = piece.cells[i]!;
+      const x = originX + cell.col * cellPx + pad;
+      const yDown = originY + cell.row * cellPx + pad;
+      builder.rect(x, H - yDown - size, size, size, {
+        fill: this.theme.mat.overlayBackdrop,
+        alpha: DRAG_SHADOW_ALPHA,
+        radius,
+      });
     }
-    return false;
   }
 
   private drawPiece(
@@ -1317,21 +1494,26 @@ export class BlockBlastGame implements Game {
     cellPx: number,
     alpha: number,
     showHighlight: boolean,
+    scaleX = 1,
+    scaleY = 1,
   ): void {
     const piece = getPieceById(pieceId);
-    const totalW = piece.cols * cellPx;
-    const totalH = piece.rows * cellPx;
+    const cellW = cellPx * scaleX;
+    const cellH = cellPx * scaleY;
+    const totalW = piece.cols * cellW;
+    const totalH = piece.rows * cellH;
     const originX = centerX - totalW / 2;
     const originY = centerYDown - totalH / 2;
-    const pad = Math.max(2, Math.floor(cellPx * 0.06));
-    const size = cellPx - pad * 2;
+    const pad = Math.max(2, Math.floor(Math.min(cellW, cellH) * 0.06));
+    const w = Math.max(1, cellW - pad * 2);
+    const h = Math.max(1, cellH - pad * 2);
     const H = this.designH;
 
     for (let i = 0; i < piece.cells.length; i++) {
       const cell = piece.cells[i]!;
-      const x = originX + cell.col * cellPx + pad;
-      const yDown = originY + cell.row * cellPx + pad;
-      drawStyledBlockCell(builder, x, H - yDown - size, size, colorId, this.theme, alpha, showHighlight);
+      const x = originX + cell.col * cellW + pad;
+      const yDown = originY + cell.row * cellH + pad;
+      drawStyledBlockCellRect(builder, x, H - yDown - h, w, h, colorId, this.theme, alpha, showHighlight);
     }
   }
 
@@ -1345,6 +1527,9 @@ export class BlockBlastGame implements Game {
     } else {
       this.core.startNewGame(nextSeed);
     }
+    this.juice.onTrayDeal();
+    this.cancelTrayIndex = -1;
+    this.cancelPieceId = null;
   }
 
   private syncScreenWithRunState(): void {
