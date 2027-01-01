@@ -58,7 +58,7 @@ const JELLY_STYLE: BlockStyleProfile = Object.freeze({
   id: 'jelly',
   label: '清透果冻',
   pieceColors: Object.freeze([
-    '#1D3561',
+    '#163B4D',
     '#FF5D6C', // 1 珊瑚红
     '#FF9B3D', // 2 琥珀橙
     '#FFD84D', // 3 曜石黄
@@ -90,7 +90,7 @@ const JELLY_STYLE: BlockStyleProfile = Object.freeze({
   topHighlightColor: '#FFFFFF',
   topHighlightAlpha: 0.36,
   bottomLipRatio: 0.14,
-  radiusRatio: 0.2,
+  radiusRatio: 0.22,
   patternColor: '#FFFFFF',
   patternAlpha: 0.26,
   impact: Object.freeze({ squashX: 1.06, squashY: 0.84, reboundX: 0.97, reboundY: 1.04 }),

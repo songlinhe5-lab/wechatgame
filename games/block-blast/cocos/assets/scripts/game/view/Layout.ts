@@ -2,11 +2,45 @@ import {
   DEFAULT_BANNER_HEIGHT,
   DEFAULT_BANNER_SAFE_GAP,
   DEFAULT_TOP_SAFE_INSET,
+  DESIGN_W,
   MIN_BANNER_SAFE_GAP,
 } from '../config/tuning';
 import { BOARD_SIZE, TRAY_SIZE } from '../core/types';
 
 export { MIN_BANNER_SAFE_GAP };
+
+/** 安全区接口值换算到设计 px 后追加的呼吸间距（与 §3 默认值配套的表现层余量）。 */
+const TOP_SAFE_INSET_EXTRA = 12;
+
+/**
+ * 动态计算顶部安全避让高度（设计 px），严格遵循 K-124：
+ * 接口有效只信接口（胶囊底 dp 优先于 safeAreaTop），两者皆无效才回落默认常量，
+ * ⛔ 禁止 `Math.max(DEFAULT_TOP_SAFE_INSET, ...)` 用兜底常量抬高真机值。
+ */
+export function resolveTopSafeInset(
+  capsuleBottomDp: number | null | undefined,
+  safeAreaTopDp: number | null | undefined,
+  windowWidthDp: number,
+): number {
+  const scale = windowWidthDp > 0 ? DESIGN_W / windowWidthDp : 0;
+  if (
+    scale > 0 &&
+    typeof capsuleBottomDp === 'number' &&
+    Number.isFinite(capsuleBottomDp) &&
+    capsuleBottomDp > 0
+  ) {
+    return Math.round(capsuleBottomDp * scale) + TOP_SAFE_INSET_EXTRA;
+  }
+  if (
+    scale > 0 &&
+    typeof safeAreaTopDp === 'number' &&
+    Number.isFinite(safeAreaTopDp) &&
+    safeAreaTopDp > 0
+  ) {
+    return Math.round(safeAreaTopDp * scale) + TOP_SAFE_INSET_EXTRA;
+  }
+  return DEFAULT_TOP_SAFE_INSET;
+}
 
 export interface Rect {
   readonly x: number;

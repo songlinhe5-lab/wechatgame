@@ -140,16 +140,16 @@ S1 棋盘与方块目录 ──► S2 动态发牌与安全网 ──► S3 核�
 - `applyPowerUp('revive_clear_3x3' | 'refresh_tray')`: 执行复活或保底换一换。
 - 零拷贝只读视图访问器：`getCell(row, col)`、`getTraySlot(index)`、`isSlotPlaceable(index)`（仅在落子/发牌/读档/道具时刷新 3 位缓存，避免每帧 `exportSave()` 与暴力 `preview()` 分配）。
 
-## 5. 1000 局压测验证基线（v1.0 冻结依据）
+## 5. 1000 局压测验证基线（M1 落码复测）
 
-> ⚠️ 本基线为 v1.0 实测数据；M1 落码完成 `runStartBestScore` 修复、`FLOW_DOUBLE_CLEAR_PROB` 与 `ALL_CLEAR_BONUS` 后须重跑 `stress-test.mjs --games=1000` 并更新本节基线。
+> 本基线为 M1 落码（`runStartBestScore` 修复、`FLOW_DOUBLE_CLEAR_PROB` 双消优先与 `ALL_CLEAR_BONUS`）后 1000 局实测数据（WXG-T-1511）。
 
-命令：`node games/block-blast/scripts/stress-test.mjs --games=1000 --policy=greedy`（2026-12-31 实测）
+命令：`node games/block-blast/scripts/stress-test.mjs --games=1000 --policy=greedy`（2027-01-01 实测）
 
-- 稳定性：**PASS**（0 死循环 / 0 跑飞，总耗时 2121.4 ms，均值 2.121 ms/局，单步峰值 7.047 ms）。
-- 存活轮数：P25 = 21 · 中位 = 23 · 均值 = 21.59 · P90 = 26 · max = 39。
-- 得分与空位：得分中位 3205（P25 = 2102 / P90 = 5494）；死局空位率中位 45.3%。
-- 四阶段活跃度：`opening` 13.4% / `flow` 64.6% / `rescue` 12.3%（触达 76.7% 局）/ `monetize` 9.7%（触达 75.1% 局）。
+- 稳定性：**PASS**（0 死循环 / 0 跑飞，总耗时 3534.6 ms，均值 3.535 ms/局，单步峰值 2.489 ms）。
+- 存活轮数：P25 = 22 · 中位 = 23 · 均值 = 21.94 · P90 = 26 · max = 39。
+- 得分与空位：得分中位 3320（P25 = 2249 / P90 = 5749）；死局空位率中位 45.3%。
+- 四阶段活跃度：`opening` 13.3% / `flow` 64.8% / `rescue` 11.9%（触达 77.5% 局）/ `monetize` 10.1%（触达 77.7% 局）。
 
 ## 6. 变更记录
 
@@ -158,3 +158,4 @@ S1 棋盘与方块目录 ──► S2 动态发牌与安全网 ──► S3 核�
 | v1.0 | 2026-12-31 | 首版冻结：落位 6 大系统与 §3 全部 MVP 常量（画布/安全区/棋盘/4状态发牌与安全网/计分道具/IAA频控/包体预算） | `concept.md` + 1000 局压测调优对比 |
 | v1.1 | 2027-01-01 | 增补 `NEAR_BEST_MIN_SCORE`、`ALL_CLEAR_BONUS`、`FREE_REFRESH_FIRST_RUN_COUNT` 及 §3.7 体感与果冻 Duangduang 动效常量 | `mvp-prd.md` 定稿与制作人评审 |
 | v1.2 | 2027-01-01 | 增补 `FLOW_DOUBLE_CLEAR_PROB`、`MAX_REFRESH_PER_RUN`、`REVIVE_COUNTDOWN_S`、`REVIVE_RESUME_COUNTDOWN_S`、`REVIVE_RESCUE_BUFFER_ROUNDS`；收口平台能力至 `@wxgame/framework`；明确两级数值边界与零拷贝只读契约 | `mvp-prd.md` v1.1 评审定稿 |
+| v1.3 | 2027-01-01 | M1 复验注记：按 M1 落码重跑 1000 局压测并回填 §5 基线（中位轮数 23、单步峰值 2.489 ms、`monetize` 触达 77.7%），§3 常量未变更 | WXG-T-1511 M1 复验 |

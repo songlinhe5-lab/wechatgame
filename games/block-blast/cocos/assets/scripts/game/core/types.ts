@@ -1,6 +1,7 @@
 export const BOARD_SIZE = 8;
 export const TRAY_SIZE = 3;
-export const SAVE_SCHEMA_VERSION = 1;
+export const SAVE_SCHEMA_VERSION = 2;
+export const LEGACY_SAVE_SCHEMA_VERSION = 1;
 
 /** 0 = empty cell; 1..7 = color index mapped by view/palette.ts. */
 export type CellValue = number;
@@ -58,12 +59,18 @@ export interface MoveResult {
   readonly trayRefilled: boolean;
   readonly nextTray: readonly (TraySlot | null)[];
   readonly isGameOver: boolean;
+  readonly allClear: boolean;
+  readonly brokeRecord: boolean;
 }
 
 export interface PowerUpResult {
   readonly applied: boolean;
   readonly type: PowerUpType;
-  readonly reason?: 'revive_limit_reached' | 'not_game_over';
+  readonly reason?:
+    | 'revive_limit_reached'
+    | 'not_game_over'
+    | 'game_over'
+    | 'refresh_limit_reached';
   readonly clearedCells: readonly GridCoord[];
   readonly nextTray: readonly (TraySlot | null)[];
   readonly isGameOver: boolean;
@@ -86,6 +93,27 @@ export interface GameSaveState {
   readonly isGameOver: boolean;
   readonly pacingPhase: PacingPhase;
   readonly rngState: number;
+  readonly runStartBestScore: number;
+  readonly refreshesUsedInRun: number;
+  readonly rescueBufferPending: number;
+  readonly isTutorialRun: boolean;
+  readonly tutorialStep: number;
+}
+
+export interface ReadonlyRunState {
+  readonly score: number;
+  readonly bestScore: number;
+  readonly runStartBestScore: number;
+  readonly combo: number;
+  readonly streakClearRounds: number;
+  readonly round: number;
+  readonly revivesUsed: number;
+  readonly maxRevivesPerRun: number;
+  readonly refreshesUsedInRun: number;
+  readonly isGameOver: boolean;
+  readonly pacingPhase: PacingPhase;
+  readonly isTutorialRun: boolean;
+  readonly tutorialStep: number;
 }
 
 export interface GameCoreOptions {
@@ -96,9 +124,15 @@ export interface GameCoreOptions {
 
 export interface IGameCore {
   startNewGame(seed?: string | number): GameSaveState;
+  startTutorialGame(seed?: string | number): GameSaveState;
   loadSave(save: GameSaveState): void;
   exportSave(): GameSaveState;
   preview(trayIndex: number, anchorRow: number, anchorCol: number): PlacementPreview;
   placePiece(trayIndex: number, anchorRow: number, anchorCol: number): MoveResult;
   applyPowerUp(type: PowerUpType): PowerUpResult;
+  getCell(row: number, col: number): CellValue;
+  getTraySlot(index: number): TraySlot | null;
+  isSlotPlaceable(index: number): boolean;
+  getRunState(): ReadonlyRunState;
+  syncBestScore(bestScore: number): void;
 }

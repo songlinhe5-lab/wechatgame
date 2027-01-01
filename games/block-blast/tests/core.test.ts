@@ -210,7 +210,8 @@ describe('Greybox View Layout, InputHandler & RenderModel', () => {
     expect(game.activeScreen).toBe('playing');
     expect(renderedCmds).toBeGreaterThan(64);
     expect(game.snapshot.tray.filter((s) => s !== null).length).toBe(3);
-    expect(app.services.storage.get('block-blast:save:v1')).toBeTruthy();
+    expect(app.services.storage.get('block-blast:run:v1')).toBeTruthy();
+    expect(app.services.storage.get('block-blast:save:v1')).toBeNull();
 
     game.refreshTray();
     expect(game.snapshot.tray.filter((s) => s !== null).length).toBe(3);
@@ -262,6 +263,10 @@ describe('Dual-Axis Haute-Couture Skin System (Board Mat × Block Style)', () =>
       JSON.stringify({ matId: 'celadon-glaze', blockStyleId: 'celadon' }),
     );
 
+    // 账号首局免费换一换不触发激励视频；消耗后第二次才走激励。
+    game.enterPlay();
+    game.refreshTray();
+    expect(adCalls).toEqual([]);
     game.refreshTray();
     expect(adCalls).toEqual(['refresh_tray']);
     app.dispose();

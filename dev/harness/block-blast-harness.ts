@@ -47,6 +47,7 @@ for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-level]')) 
 const game = createBlockBlastGame({
   seed: params.get('seed') ?? 'block-blast-harness',
   fresh: params.get('fresh') === '1',
+  showDebugSkinControls: params.get('debugSkins') === '1',
 });
 
 const app = new App({

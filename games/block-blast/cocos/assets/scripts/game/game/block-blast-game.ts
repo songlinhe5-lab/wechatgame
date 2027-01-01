@@ -1,8 +1,14 @@
 import type { Game, GameServices, RenderModelBuilder } from '../../framework/index';
 import {
   DEFAULT_DRAG_OFFSET_CELLS,
+  DEFAULT_TOP_SAFE_INSET,
   DESIGN_H,
   DESIGN_W,
+  MAX_REFRESH_PER_RUN,
+  MONETIZE_BEST_RATIO,
+  NEAR_BEST_MIN_SCORE,
+  REVIVE_COUNTDOWN_S,
+  REVIVE_RESUME_COUNTDOWN_S,
 } from '../config/tuning';
 import {
   DEFAULT_SKIN_SELECTION,
@@ -18,25 +24,33 @@ import type {
 } from '../config/skins/registry';
 import { GameCore } from '../core/GameCore';
 import { getPieceById } from '../core/PieceCatalog';
-import { BOARD_SIZE } from '../core/types';
+import { TUTORIAL_GUIDE_STEPS } from '../core/TutorialPreset';
+import { BOARD_SIZE, TRAY_SIZE } from '../core/types';
 import type {
   GameSaveState,
   GridCoord,
   PlacementPreview,
 } from '../core/types';
+import {
+  LEGACY_RUN_STORAGE_KEY,
+  RUN_STORAGE_KEY,
+  createDefaultProfile,
+  loadProfile,
+  saveProfile,
+} from './ProfileStore';
+import type { PlayerProfile } from './ProfileStore';
 import { hitTestTraySlot, pointerToBoardAnchor } from '../view/InputHandler';
-import { computeLayout } from '../view/Layout';
+import { computeLayout, resolveTopSafeInset } from '../view/Layout';
 import type { LayoutMetrics, Rect } from '../view/Layout';
 import { resolvePieceColor } from '../view/palette';
-import { buildRenderModel } from '../view/Renderer';
 import type { ActiveDragState } from '../view/Renderer';
 import { drawMatCorners, drawStyledBlockCell } from '../view/SkinPainter';
 
-const SAVE_KEY = 'block-blast:save:v1';
 const SKIN_KEY = 'block-blast:skin:v1';
-const REVIVE_COUNTDOWN_SEC = 5;
+const TIP_DURATION_S = 1.8;
+const TIP_TEXT = '广告未完成，请稍后再试';
 
-export type BlockBlastScreen = 'title' | 'playing';
+export type BlockBlastScreen = 'title' | 'playing' | 'revive' | 'gameover';
 export type RewardedAdPlacement = 'refresh_tray' | 'revive_clear_3x3';
 
 interface PopAnim {
@@ -58,18 +72,68 @@ export interface BlockBlastGameOptions {
   readonly startInPlaying?: boolean;
   readonly matId?: BoardMatId;
   readonly blockStyleId?: BlockStyleId;
-  /** Week 3 激励视频回调钩子：返回 true 表示激励发放成功；未传入时直接生效。 */
-  readonly onRequestRewardedAd?: (placement: RewardedAdPlacement, onGranted: () => void) => void;
+  /** 正式包默认隐藏换肤切换入口；仅内部调试（?debugSkins=1）开启。 */
+  readonly showDebugSkinControls?: boolean;
+  /** 激励视频回调钩子：onGranted 发奖，onCancelled 表示中途取消/拉取失败。 */
+  readonly onRequestRewardedAd?: (
+    placement: RewardedAdPlacement,
+    onGranted: () => void,
+    onCancelled?: () => void,
+  ) => void;
 }
 
 function hitRect(px: number, py: number, rect: Rect): boolean {
   return px >= rect.x && px <= rect.x + rect.width && py >= rect.y && py <= rect.y + rect.height;
 }
 
+function isPreviewCell(preview: PlacementPreview, row: number, col: number): boolean {
+  for (let i = 0; i < preview.occupiedCells.length; i++) {
+    const c = preview.occupiedCells[i]!;
+    if (c.row === row && c.col === col) return true;
+  }
+  return false;
+}
+
+function isClearHighlightCell(preview: PlacementPreview, row: number, col: number): boolean {
+  for (let i = 0; i < preview.willClearRows.length; i++) {
+    if (preview.willClearRows[i] === row) return true;
+  }
+  for (let i = 0; i < preview.willClearCols.length; i++) {
+    if (preview.willClearCols[i] === col) return true;
+  }
+  return false;
+}
+
+function drawDashedRect(
+  builder: RenderModelBuilder,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  color: string,
+  lineWidth: number,
+  alpha: number,
+): void {
+  const dash = 14;
+  const gap = 10;
+  const stepLen = dash + gap;
+  for (let offset = 0; offset < w; offset += stepLen) {
+    const segW = Math.min(dash, w - offset);
+    builder.line(x + offset, y + h, x + offset + segW, y + h, color, lineWidth, alpha);
+    builder.line(x + offset, y, x + offset + segW, y, color, lineWidth, alpha);
+  }
+  for (let offset = 0; offset < h; offset += stepLen) {
+    const segH = Math.min(dash, h - offset);
+    builder.line(x, y + offset, x, y + offset + segH, color, lineWidth, alpha);
+    builder.line(x + w, y + offset, x + w, y + offset + segH, color, lineWidth, alpha);
+  }
+}
+
 /**
  * 引擎无关的《巧拼方块消除》`Game` 实现（`@wxgame/framework`）。
  *
- * 接入「桌垫 × 方块材质」双维高定换肤、极简中文首页、不可放置块置灰提示与 5 秒复活倒计时；
+ * 4 态路由（title | playing | revive | gameover）、双层本地持久化（账号档案 + 局内残局）、
+ * 首局 17 格 3 步自然引导、深海青黛玻璃正式视觉与零深拷贝只读渲染；
  * 零 `cc`、零 DOM、零 `wx`、零 `Math.random()`、零硬编码 `#rrggbb`。
  */
 export class BlockBlastGame implements Game {
@@ -77,19 +141,30 @@ export class BlockBlastGame implements Game {
 
   private readonly core: GameCore;
   private readonly fresh: boolean;
-  private readonly onRequestRewardedAd?: (placement: RewardedAdPlacement, onGranted: () => void) => void;
+  private readonly showDebugSkinControls: boolean;
+  private readonly onRequestRewardedAd?: (
+    placement: RewardedAdPlacement,
+    onGranted: () => void,
+    onCancelled?: () => void,
+  ) => void;
   private services: GameServices | null = null;
   private designW = DESIGN_W;
   private designH = DESIGN_H;
   private layout: LayoutMetrics = computeLayout(DESIGN_W, DESIGN_H);
+  private topSafeInset = DEFAULT_TOP_SAFE_INSET;
+  private lastScreenWidth = 0;
 
   private screen: BlockBlastScreen;
+  private profile: PlayerProfile = createDefaultProfile();
   private hasResumableRun = false;
   private theme: ResolvedSkinTheme;
   private activeDrag: ActiveDragState | null = null;
   private popAnim: PopAnim | null = null;
   private clearFlash: ClearFlash | null = null;
   private reviveCountdown = 0;
+  private adPending = false;
+  private tipText = '';
+  private tipTimer = 0;
   private elapsedSec = 0;
 
   // 复用坐标点，避免热路径分配
@@ -98,6 +173,7 @@ export class BlockBlastGame implements Game {
   constructor(options: BlockBlastGameOptions = {}) {
     this.core = new GameCore({ seed: options.seed ?? 'block-blast-v1' });
     this.fresh = options.fresh === true;
+    this.showDebugSkinControls = options.showDebugSkinControls === true;
     this.screen = options.startInPlaying === true ? 'playing' : 'title';
     this.onRequestRewardedAd = options.onRequestRewardedAd;
     this.theme = resolveSkinTheme(
@@ -110,25 +186,42 @@ export class BlockBlastGame implements Game {
     this.services = services;
     this.syncLayout();
     this.loadPersistedSkin();
+    this.profile = loadProfile(services.storage);
+    services.audio.setMuted(this.profile.muted);
+    this.core.syncBestScore(this.profile.bestScore);
 
     if (!this.fresh) {
       const saved = this.loadPersistedSave();
       if (saved) {
         try {
           this.core.loadSave(saved);
-          this.hasResumableRun = !saved.isGameOver && saved.score > 0;
-          if (saved.isGameOver && saved.revivesUsed < saved.maxRevivesPerRun) {
-            this.reviveCountdown = REVIVE_COUNTDOWN_SEC;
+          // 老玩家残局/历史分兜底（K-151 不丢历史）：回填最高分并跳过首局引导。
+          const savedBest = Number.isFinite(saved.bestScore) ? saved.bestScore : 0;
+          if (
+            savedBest > this.profile.bestScore ||
+            (savedBest > 0 && !this.profile.tutorialCompleted)
+          ) {
+            this.profile = {
+              ...this.profile,
+              bestScore: Math.max(this.profile.bestScore, savedBest),
+              tutorialCompleted: true,
+            };
+            this.persistProfile();
           }
+          this.core.syncBestScore(this.profile.bestScore);
+          this.hasResumableRun = !saved.isGameOver && saved.score > 0;
+          this.persistSave();
+          this.syncScreenWithRunState();
           return;
         } catch {
           // 忽略损坏存档，回落新局
         }
       }
     }
-    this.core.startNewGame();
+    this.startRun();
     this.hasResumableRun = false;
     this.persistSave();
+    this.syncScreenWithRunState();
   }
 
   get snapshot(): GameSaveState {
@@ -166,9 +259,9 @@ export class BlockBlastGame implements Game {
   }
 
   enterPlay(): void {
-    const state = this.core.exportSave();
-    if (state.isGameOver) {
+    if (this.core.getRunState().isGameOver) {
       this.restartRun();
+      return;
     }
     this.screen = 'playing';
   }
@@ -178,37 +271,60 @@ export class BlockBlastGame implements Game {
     this.popAnim = null;
     this.clearFlash = null;
     this.reviveCountdown = 0;
-    const nextSeed = this.services ? `bb-${this.services.rng.int(1, 0x7fffffff)}` : 'block-blast-v1';
-    this.core.startNewGame(nextSeed);
+    this.adPending = false;
+    this.tipText = '';
+    this.tipTimer = 0;
+    this.startRun();
     this.hasResumableRun = false;
     this.screen = 'playing';
     this.persistSave();
   }
 
   refreshTray(): void {
+    if (this.adPending) return;
+    if (this.screen !== 'playing') return;
+    const run = this.core.getRunState();
+    if (run.isGameOver) return;
+    if (run.refreshesUsedInRun >= MAX_REFRESH_PER_RUN) return;
+
+    const useFree = !this.profile.freeRefreshUsed;
     const execute = (): void => {
+      this.adPending = false;
+      const res = this.core.applyPowerUp('refresh_tray');
+      if (!res.applied) return;
       this.activeDrag = null;
-      this.core.applyPowerUp('refresh_tray');
+      if (!this.profile.freeRefreshUsed) {
+        this.profile = { ...this.profile, freeRefreshUsed: true };
+        this.persistProfile();
+      }
       this.services?.haptic?.(this.theme.blockStyle.placeHaptic);
       this.persistSave();
     };
-    if (this.onRequestRewardedAd) {
-      this.onRequestRewardedAd('refresh_tray', execute);
-    } else {
+
+    if (useFree || !this.onRequestRewardedAd) {
       execute();
+      return;
     }
+    this.adPending = true;
+    this.onRequestRewardedAd('refresh_tray', execute, () => {
+      this.adPending = false;
+      this.showTip();
+    });
   }
 
   revive(): boolean {
-    const state = this.core.exportSave();
-    if (!state.isGameOver || state.revivesUsed >= state.maxRevivesPerRun) return false;
+    if (this.screen !== 'revive' || this.adPending) return false;
+    const run = this.core.getRunState();
+    if (run.revivesUsed >= run.maxRevivesPerRun) return false;
     let applied = false;
     const execute = (): void => {
       const res = this.core.applyPowerUp('revive_clear_3x3');
+      this.adPending = false;
       if (!res.applied) return;
       applied = true;
       this.activeDrag = null;
       this.reviveCountdown = 0;
+      this.screen = 'playing';
       this.clearFlash = {
         cells: res.clearedCells,
         color: this.theme.mat.clearHighlight,
@@ -219,7 +335,12 @@ export class BlockBlastGame implements Game {
       this.persistSave();
     };
     if (this.onRequestRewardedAd) {
-      this.onRequestRewardedAd('revive_clear_3x3', execute);
+      this.adPending = true;
+      this.onRequestRewardedAd('revive_clear_3x3', execute, () => {
+        this.adPending = false;
+        this.reviveCountdown = REVIVE_RESUME_COUNTDOWN_S;
+        this.showTip();
+      });
       return true;
     }
     execute();
@@ -244,13 +365,22 @@ export class BlockBlastGame implements Game {
       }
     }
 
-    if (this.screen === 'playing' && this.reviveCountdown > 0) {
+    if (this.tipTimer > 0) {
+      this.tipTimer = Math.max(0, this.tipTimer - dt);
+      if (this.tipTimer === 0) this.tipText = '';
+    }
+
+    if (this.screen === 'revive' && !this.adPending && this.reviveCountdown > 0) {
       this.reviveCountdown = Math.max(0, this.reviveCountdown - dt);
+      if (this.reviveCountdown <= 0) {
+        this.enterGameOver(true);
+      }
     }
 
     if (!this.services) return;
     const snap = this.services.input.snapshot;
     if (!snap.justDown && !snap.isDown && !snap.justUp) return;
+    if (this.adPending) return;
 
     this.services.viewport.screenToDesign(this.designPt, snap.x, snap.y);
     const ptX = this.designPt.x;
@@ -258,6 +388,14 @@ export class BlockBlastGame implements Game {
 
     if (this.screen === 'title') {
       if (snap.justDown) this.handleTitlePointerDown(ptX, ptY);
+      return;
+    }
+    if (this.screen === 'revive') {
+      if (snap.justDown) this.handleRevivePointerDown(ptX, ptY);
+      return;
+    }
+    if (this.screen === 'gameover') {
+      if (snap.justDown) this.handleGameOverPointerDown(ptX, ptY);
       return;
     }
 
@@ -282,11 +420,24 @@ export class BlockBlastGame implements Game {
       return;
     }
     this.renderPlayingScreen(builder);
+    if (this.screen === 'revive') {
+      this.renderReviveModal(builder);
+    } else if (this.screen === 'gameover') {
+      this.renderGameOverModal(builder);
+    }
+    if (this.tipTimer > 0 && this.tipText) {
+      this.renderTip(builder);
+    }
   }
 
   // ─────────────────────────────────────────────────────────────── Title Screen
 
-  private getTitleButtons(): { playBtn: Rect; matBtn: Rect; styleBtn: Rect } {
+  private getTitleButtons(): {
+    playBtn: Rect;
+    matBtn: Rect;
+    styleBtn: Rect;
+    muteBtn: Rect;
+  } {
     const cx = this.designW / 2;
     const playW = 340;
     const playH = 82;
@@ -299,6 +450,7 @@ export class BlockBlastGame implements Game {
       playBtn: { x: cx - playW / 2, y: playY, width: playW, height: playH },
       matBtn: { x: cx - chipW - chipGap / 2, y: chipY, width: chipW, height: chipH },
       styleBtn: { x: cx + chipGap / 2, y: chipY, width: chipW, height: chipH },
+      muteBtn: { x: this.designW - 36 - 104, y: this.layout.hudRect.y + 6, width: 104, height: 50 },
     };
   }
 
@@ -309,6 +461,11 @@ export class BlockBlastGame implements Game {
       this.enterPlay();
       return;
     }
+    if (hitRect(ptX, ptY, btns.muteBtn)) {
+      this.toggleMute();
+      return;
+    }
+    if (!this.showDebugSkinControls) return;
     if (hitRect(ptX, ptY, btns.matBtn)) {
       this.services?.haptic?.('light');
       this.cycleBoardMat();
@@ -321,11 +478,12 @@ export class BlockBlastGame implements Game {
   }
 
   private renderTitleScreen(builder: RenderModelBuilder): void {
-    const state = this.core.exportSave();
+    const run = this.core.getRunState();
     const mat = this.theme.mat;
     const H = this.designH;
     const cx = this.designW / 2;
     const yUp = (yDown: number, h: number): number => H - yDown - h;
+    const bestScore = Math.max(this.profile.bestScore, run.bestScore);
 
     // 居中 4×4 当前高定材质徽标（与 144×144 正式头像同构）
     const cell = 56;
@@ -368,14 +526,14 @@ export class BlockBlastGame implements Game {
       baseline: 'top',
     });
 
-    builder.text(cx, H - (titleY + 70), `历史最高分  ${state.bestScore}`, {
+    builder.text(cx, H - (titleY + 70), `历史最高分  ${bestScore}`, {
       fill: mat.textMuted,
       font: '600 24px sans-serif',
       align: 'center',
       baseline: 'top',
     });
 
-    // 主按钮 + 双维高定快捷切换胶囊
+    // 主按钮 + 静音图标
     const btns = this.getTitleButtons();
     builder.rect(btns.playBtn.x, yUp(btns.playBtn.y, btns.playBtn.height), btns.playBtn.width, btns.playBtn.height, {
       fill: mat.buttonPrimaryFill,
@@ -393,6 +551,26 @@ export class BlockBlastGame implements Game {
       },
     );
 
+    builder.rect(btns.muteBtn.x, yUp(btns.muteBtn.y, btns.muteBtn.height), btns.muteBtn.width, btns.muteBtn.height, {
+      fill: mat.buttonSecondaryFill,
+      stroke: mat.buttonSecondaryBorder,
+      lineWidth: 2,
+      radius: 14,
+    });
+    builder.text(
+      btns.muteBtn.x + btns.muteBtn.width / 2,
+      H - (btns.muteBtn.y + btns.muteBtn.height / 2),
+      this.profile.muted ? '已静音' : '静音',
+      {
+        fill: mat.textPrimary,
+        font: '600 20px sans-serif',
+        align: 'center',
+        baseline: 'middle',
+      },
+    );
+
+    // 正式包隐藏换肤切换胶囊（仅内部调试开关可见）
+    if (!this.showDebugSkinControls) return;
     builder.rect(btns.matBtn.x, yUp(btns.matBtn.y, btns.matBtn.height), btns.matBtn.width, btns.matBtn.height, {
       fill: mat.buttonSecondaryFill,
       stroke: mat.buttonSecondaryBorder,
@@ -433,31 +611,32 @@ export class BlockBlastGame implements Game {
   // ─────────────────────────────────────────────────────────────── Playing Screen
 
   private renderPlayingScreen(builder: RenderModelBuilder): void {
-    const state = this.core.exportSave();
-    const vm = buildRenderModel(state, this.layout, this.activeDrag, this.theme.palette);
+    const run = this.core.getRunState();
     const mat = this.theme.mat;
     const cs = this.layout.cellSize;
     const H = this.designH;
     const yUp = (yDown: number, h: number): number => H - yDown - h;
+    const preview = this.activeDrag?.preview?.valid ? this.activeDrag.preview : null;
 
     // ── 正式中文 HUD（无英文调试状态字）
     const hud = this.layout.hudRect;
-    builder.text(hud.x, H - (hud.y + 8), `最高分 ${state.bestScore}`, {
+    const bestScore = Math.max(this.profile.bestScore, run.bestScore);
+    builder.text(hud.x, H - (hud.y + 8), `最高分 ${bestScore}`, {
       fill: mat.textMuted,
       font: '600 22px sans-serif',
       align: 'left',
       baseline: 'top',
     });
 
-    builder.text(hud.x, H - (hud.y + 42), `${state.score}`, {
+    builder.text(hud.x, H - (hud.y + 42), `${run.score}`, {
       fill: mat.textPrimary,
       font: 'bold 50px sans-serif',
       align: 'left',
       baseline: 'top',
     });
 
-    if (state.combo > 1) {
-      builder.text(hud.x + 188, H - (hud.y + 56), `连消 ×${state.combo}`, {
+    if (run.combo > 1) {
+      builder.text(hud.x + 188, H - (hud.y + 56), `连消 ×${run.combo}`, {
         fill: mat.clearHighlight,
         font: 'bold 26px sans-serif',
         align: 'left',
@@ -465,11 +644,32 @@ export class BlockBlastGame implements Game {
       });
     }
 
-    // ── 右上功能胶囊（换肤 / 换一换 / 主页）
+    // ── 破纪录临门提示（85%~99%）
+    const nearRecord =
+      run.runStartBestScore >= NEAR_BEST_MIN_SCORE &&
+      run.score >= run.runStartBestScore * MONETIZE_BEST_RATIO &&
+      run.score < run.runStartBestScore;
+    if (nearRecord) {
+      builder.text(this.designW / 2, H - (hud.y + 18), `距破纪录仅差 ${run.runStartBestScore - run.score} 分`, {
+        fill: mat.clearHighlight,
+        font: 'bold 22px sans-serif',
+        align: 'center',
+        baseline: 'middle',
+      });
+    }
+
+    // ── 右上功能胶囊（换一换 / 静音 / 重开；调试开关才绘换肤）
     const actions = this.getActionButtons();
-    this.drawHudPill(builder, actions.matBtn, `垫·${mat.label.slice(0, 2)}`);
-    this.drawHudPill(builder, actions.styleBtn, `块·${this.theme.blockStyle.label.slice(0, 2)}`);
-    this.drawHudPill(builder, actions.refreshBtn, '换一换');
+    const remaining = Math.max(0, MAX_REFRESH_PER_RUN - run.refreshesUsedInRun);
+    const freeRefresh = !this.profile.freeRefreshUsed && run.refreshesUsedInRun === 0;
+    const refreshLabel = freeRefresh ? '换一换(首局免费)' : `换一换(${remaining})`;
+    this.drawHudPill(builder, actions.refreshBtn, refreshLabel, remaining === 0 ? 0.4 : 1);
+    this.drawHudPill(builder, actions.muteBtn, this.profile.muted ? '已静音' : '静音');
+    this.drawHudPill(builder, actions.restartBtn, '重开');
+    if (this.showDebugSkinControls) {
+      this.drawHudPill(builder, actions.matBtn, `垫·${mat.label.slice(0, 2)}`);
+      this.drawHudPill(builder, actions.styleBtn, `块·${this.theme.blockStyle.label.slice(0, 2)}`);
+    }
 
     // ── 8×8 棋盘外框
     const framePad = 12;
@@ -483,6 +683,15 @@ export class BlockBlastGame implements Game {
       lineWidth: 2,
       radius: 18,
     });
+    if (nearRecord) {
+      const goldBreath = 0.45 + 0.45 * Math.sin(this.elapsedSec * Math.PI * 2 * 0.6);
+      builder.rect(frameX, yUp(frameY, frameH), frameW, frameH, {
+        stroke: mat.clearHighlight,
+        lineWidth: 3,
+        alpha: goldBreath,
+        radius: 18,
+      });
+    }
 
     // 非均匀挤压/回弹缩放（读取当前材质物理档案）
     let scaleX = 1;
@@ -503,57 +712,60 @@ export class BlockBlastGame implements Game {
     }
 
     const breathe = 0.55 + 0.45 * Math.sin(this.elapsedSec * 7.5);
-    const draggedSlot = this.activeDrag ? state.tray[this.activeDrag.trayIndex] : null;
+    const draggedSlot = this.activeDrag ? this.core.getTraySlot(this.activeDrag.trayIndex) : null;
     const draggedColor = draggedSlot
       ? resolvePieceColor(draggedSlot.colorId, this.theme.palette)
       : mat.accent;
 
-    // ── 8×8 网格与 4 层高定方块
+    // ── 8×8 网格与 4 层高定方块（零 exportSave 深拷贝）
     const cellPad = 3;
     const baseCellSize = cs - cellPad * 2;
-    for (let i = 0; i < vm.cells.length; i++) {
-      const cell = vm.cells[i]!;
-      const baseX = this.layout.boardRect.x + cell.col * cs;
-      const baseY = this.layout.boardRect.y + cell.row * cs;
-      const colorId = state.board[cell.row]![cell.col]!;
+    for (let row = 0; row < BOARD_SIZE; row++) {
+      for (let col = 0; col < BOARD_SIZE; col++) {
+        const baseX = this.layout.boardRect.x + col * cs;
+        const baseY = this.layout.boardRect.y + row * cs;
+        const colorId = this.core.getCell(row, col);
+        const isGhost = preview !== null && isPreviewCell(preview, row, col);
+        const isHighlight = preview !== null && isClearHighlightCell(preview, row, col);
 
-      if (cell.isPreviewGhost) {
-        builder.rect(baseX + cellPad, yUp(baseY + cellPad, baseCellSize), baseCellSize, baseCellSize, {
-          fill: mat.cellEmpty,
-          radius: 10,
-        });
-        builder.rect(baseX + cellPad, yUp(baseY + cellPad, baseCellSize), baseCellSize, baseCellSize, {
-          fill: draggedColor,
-          stroke: this.theme.blockStyle.topHighlightColor,
-          lineWidth: 1.5,
-          alpha: 0.45,
-          radius: 10,
-        });
-      } else if (colorId > 0) {
-        const isPopping = this.isCellPopping(cell.row, cell.col);
-        const drawW = baseCellSize * (isPopping ? scaleX : 1);
-        const drawH = baseCellSize * (isPopping ? scaleY : 1);
-        const drawSize = Math.min(drawW, drawH);
-        const x = baseX + (cs - drawSize) / 2;
-        const y = baseY + (cs - drawSize) / 2;
-        drawStyledBlockCell(builder, x, yUp(y, drawSize), drawSize, colorId, this.theme, 1, true);
-      } else {
-        builder.rect(baseX + cellPad, yUp(baseY + cellPad, baseCellSize), baseCellSize, baseCellSize, {
-          fill: mat.cellEmpty,
-          stroke: mat.cellGridLine,
-          lineWidth: 1,
-          radius: 10,
-        });
-      }
+        if (isGhost) {
+          builder.rect(baseX + cellPad, yUp(baseY + cellPad, baseCellSize), baseCellSize, baseCellSize, {
+            fill: mat.cellEmpty,
+            radius: 10,
+          });
+          builder.rect(baseX + cellPad, yUp(baseY + cellPad, baseCellSize), baseCellSize, baseCellSize, {
+            fill: draggedColor,
+            stroke: this.theme.blockStyle.topHighlightColor,
+            lineWidth: 1.5,
+            alpha: 0.45,
+            radius: 10,
+          });
+        } else if (colorId > 0) {
+          const isPopping = this.isCellPopping(row, col);
+          const drawW = baseCellSize * (isPopping ? scaleX : 1);
+          const drawH = baseCellSize * (isPopping ? scaleY : 1);
+          const drawSize = Math.min(drawW, drawH);
+          const x = baseX + (cs - drawSize) / 2;
+          const y = baseY + (cs - drawSize) / 2;
+          drawStyledBlockCell(builder, x, yUp(y, drawSize), drawSize, colorId, this.theme, 1, true);
+        } else {
+          builder.rect(baseX + cellPad, yUp(baseY + cellPad, baseCellSize), baseCellSize, baseCellSize, {
+            fill: mat.cellEmpty,
+            stroke: mat.cellGridLine,
+            lineWidth: 1,
+            radius: 10,
+          });
+        }
 
-      if (cell.isClearHighlight) {
-        builder.rect(baseX + cellPad, yUp(baseY + cellPad, baseCellSize), baseCellSize, baseCellSize, {
-          fill: mat.clearHighlight,
-          stroke: this.theme.blockStyle.topHighlightColor,
-          lineWidth: 2.5,
-          alpha: 0.28 + 0.36 * breathe,
-          radius: 10,
-        });
+        if (isHighlight) {
+          builder.rect(baseX + cellPad, yUp(baseY + cellPad, baseCellSize), baseCellSize, baseCellSize, {
+            fill: mat.clearHighlight,
+            stroke: this.theme.blockStyle.topHighlightColor,
+            lineWidth: 2.5,
+            alpha: 0.28 + 0.36 * breathe,
+            radius: 10,
+          });
+        }
       }
     }
 
@@ -573,10 +785,24 @@ export class BlockBlastGame implements Game {
       }
     }
 
+    // ── 首局引导呼吸虚线框（拖起即隐）
+    if (run.isTutorialRun && !this.activeDrag && run.tutorialStep < TUTORIAL_GUIDE_STEPS.length) {
+      const step = TUTORIAL_GUIDE_STEPS[run.tutorialStep];
+      if (step) {
+        const piece = getPieceById(step.pieceId);
+        const boxPad = 2;
+        const gx = this.layout.boardRect.x + step.targetCol * cs + boxPad;
+        const gy = this.layout.boardRect.y + step.targetRow * cs + boxPad;
+        const gw = piece.cols * cs - boxPad * 2;
+        const gh = piece.rows * cs - boxPad * 2;
+        const guideBreath = 0.45 + 0.45 * Math.sin(this.elapsedSec * Math.PI * 2 * 1.4);
+        drawDashedRect(builder, gx, yUp(gy, gh), gw, gh, mat.accent, 3, guideBreath);
+      }
+    }
+
     // ── 底部 3 槽托盘（不可放置块自动半透明变暗 + 收起高光）
-    for (let i = 0; i < vm.tray.length; i++) {
-      const item = vm.tray[i]!;
-      const slotRect = this.layout.traySlotRects[item.index]!;
+    for (let i = 0; i < TRAY_SIZE; i++) {
+      const slotRect = this.layout.traySlotRects[i]!;
       builder.rect(slotRect.x, yUp(slotRect.y, slotRect.height), slotRect.width, slotRect.height, {
         fill: mat.trayBackground,
         stroke: mat.trayBorder,
@@ -584,17 +810,20 @@ export class BlockBlastGame implements Game {
         radius: 16,
       });
 
-      if (item.slot && !item.hiddenByDrag) {
-        const placeable = this.isTraySlotPlaceable(item.index);
-        const maxDim = Math.max(item.rows, item.cols, 3);
+      const slot = this.core.getTraySlot(i);
+      const hiddenByDrag = this.activeDrag?.trayIndex === i;
+      if (slot && !hiddenByDrag) {
+        const placeable = this.core.isSlotPlaceable(i);
+        const piece = getPieceById(slot.pieceId);
+        const maxDim = Math.max(piece.rows, piece.cols, 3);
         const miniCell = Math.min(
           34,
           Math.floor((Math.min(slotRect.width, slotRect.height) - 28) / maxDim),
         );
         this.drawPiece(
           builder,
-          item.slot.pieceId,
-          item.slot.colorId,
+          slot.pieceId,
+          slot.colorId,
           slotRect.x + slotRect.width / 2,
           slotRect.y + slotRect.height / 2,
           miniCell,
@@ -608,7 +837,7 @@ export class BlockBlastGame implements Game {
 
     // ── 正在拖拽的高定方块
     if (this.activeDrag) {
-      const slot = state.tray[this.activeDrag.trayIndex];
+      const slot = this.core.getTraySlot(this.activeDrag.trayIndex);
       if (slot) {
         this.drawPiece(
           builder,
@@ -622,28 +851,22 @@ export class BlockBlastGame implements Game {
         );
       }
     }
-
-    // ── 死局：5 秒复活倒计时 / 结算磨砂卡片
-    if (state.isGameOver) {
-      this.renderGameOverModal(builder, state);
-    }
   }
 
-  private renderGameOverModal(builder: RenderModelBuilder, state: GameSaveState): void {
+  private renderReviveModal(builder: RenderModelBuilder): void {
     const mat = this.theme.mat;
     const H = this.designH;
     const yUp = (yDown: number, h: number): number => H - yDown - h;
-    const canRevive = state.revivesUsed < state.maxRevivesPerRun && this.reviveCountdown > 0;
+    const run = this.core.getRunState();
+    const cardW = 540;
+    const cardH = 400;
+    const cardX = (this.designW - cardW) / 2;
+    const cardY = (this.designH - cardH) / 2 - 20;
 
     builder.rect(0, 0, this.designW, this.designH, {
       fill: mat.overlayBackdrop,
       alpha: 0.72,
     });
-
-    const cardW = 540;
-    const cardH = canRevive ? 380 : 310;
-    const cardX = (this.designW - cardW) / 2;
-    const cardY = (this.designH - cardH) / 2 - 20;
     builder.rect(cardX, yUp(cardY, cardH), cardW, cardH, {
       fill: mat.modalCardFill,
       stroke: mat.boardFrameBorder,
@@ -652,73 +875,70 @@ export class BlockBlastGame implements Game {
     });
 
     const cx = this.designW / 2;
-    builder.text(cx, H - (cardY + 52), canRevive ? '差一点就破纪录！' : '本局结束', {
+    builder.text(cx, H - (cardY + 52), '复活机会', {
       fill: mat.textPrimary,
       font: 'bold 38px sans-serif',
       align: 'center',
       baseline: 'middle',
     });
-
-    builder.text(cx, H - (cardY + 104), `得分 ${state.score}   ·   最高分 ${state.bestScore}`, {
+    builder.text(cx, H - (cardY + 104), `得分 ${run.score}   ·   最高分 ${Math.max(this.profile.bestScore, run.bestScore)}`, {
       fill: mat.textMuted,
       font: '600 24px sans-serif',
       align: 'center',
       baseline: 'middle',
     });
 
-    if (canRevive) {
-      const barW = 380;
-      const barH = 12;
-      const barX = cx - barW / 2;
-      const barY = cardY + 148;
-      const ratio = Math.max(0, Math.min(1, this.reviveCountdown / REVIVE_COUNTDOWN_SEC));
-      builder.rect(barX, yUp(barY, barH), barW, barH, {
-        fill: mat.cellEmpty,
-        radius: 6,
-      });
-      builder.rect(barX, yUp(barY, barH), Math.max(12, barW * ratio), barH, {
-        fill: mat.clearHighlight,
-        radius: 6,
-      });
-      builder.text(cx, H - (barY + 34), `复活倒计时 ${Math.ceil(this.reviveCountdown)} 秒`, {
+    const barW = 380;
+    const barH = 12;
+    const barX = cx - barW / 2;
+    const barY = cardY + 148;
+    const ratio = Math.max(0, Math.min(1, this.reviveCountdown / REVIVE_COUNTDOWN_S));
+    builder.rect(barX, yUp(barY, barH), barW, barH, { fill: mat.cellEmpty, radius: 6 });
+    builder.rect(barX, yUp(barY, barH), Math.max(12, barW * ratio), barH, {
+      fill: mat.clearHighlight,
+      radius: 6,
+    });
+    builder.text(
+      cx,
+      H - (barY + 34),
+      this.adPending ? '广告加载中…' : `复活倒计时 ${Math.ceil(this.reviveCountdown)} 秒`,
+      {
         fill: mat.clearHighlight,
         font: 'bold 22px sans-serif',
         align: 'center',
         baseline: 'middle',
-      });
-    }
+      },
+    );
 
-    const modal = this.getModalButtons(canRevive, cardY, cardH);
-    if (canRevive) {
-      builder.rect(modal.reviveBtn.x, yUp(modal.reviveBtn.y, modal.reviveBtn.height), modal.reviveBtn.width, modal.reviveBtn.height, {
-        fill: mat.buttonPrimaryFill,
-        radius: 16,
-      });
-      builder.text(
-        modal.reviveBtn.x + modal.reviveBtn.width / 2,
-        H - (modal.reviveBtn.y + modal.reviveBtn.height / 2),
-        `清空 3×3 复活 (${state.maxRevivesPerRun - state.revivesUsed})`,
-        {
-          fill: mat.buttonPrimaryText,
-          font: 'bold 26px sans-serif',
-          align: 'center',
-          baseline: 'middle',
-        },
-      );
-    }
+    const btns = this.getReviveModalButtons(cardY);
+    builder.rect(btns.reviveBtn.x, yUp(btns.reviveBtn.y, btns.reviveBtn.height), btns.reviveBtn.width, btns.reviveBtn.height, {
+      fill: mat.buttonPrimaryFill,
+      radius: 16,
+    });
+    builder.text(
+      btns.reviveBtn.x + btns.reviveBtn.width / 2,
+      H - (btns.reviveBtn.y + btns.reviveBtn.height / 2),
+      `清空 3×3 复活 (${run.maxRevivesPerRun - run.revivesUsed})`,
+      {
+        fill: mat.buttonPrimaryText,
+        font: 'bold 26px sans-serif',
+        align: 'center',
+        baseline: 'middle',
+      },
+    );
 
-    builder.rect(modal.restartBtn.x, yUp(modal.restartBtn.y, modal.restartBtn.height), modal.restartBtn.width, modal.restartBtn.height, {
-      fill: canRevive ? mat.buttonSecondaryFill : mat.buttonPrimaryFill,
-      stroke: canRevive ? mat.buttonSecondaryBorder : mat.buttonPrimaryFill,
+    builder.rect(btns.abandonBtn.x, yUp(btns.abandonBtn.y, btns.abandonBtn.height), btns.abandonBtn.width, btns.abandonBtn.height, {
+      fill: mat.buttonSecondaryFill,
+      stroke: mat.buttonSecondaryBorder,
       lineWidth: 2,
       radius: 16,
     });
     builder.text(
-      modal.restartBtn.x + modal.restartBtn.width / 2,
-      H - (modal.restartBtn.y + modal.restartBtn.height / 2),
-      '重新开始',
+      btns.abandonBtn.x + btns.abandonBtn.width / 2,
+      H - (btns.abandonBtn.y + btns.abandonBtn.height / 2),
+      '放弃',
       {
-        fill: canRevive ? mat.textPrimary : mat.buttonPrimaryText,
+        fill: mat.textPrimary,
         font: 'bold 24px sans-serif',
         align: 'center',
         baseline: 'middle',
@@ -726,15 +946,110 @@ export class BlockBlastGame implements Game {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────── internals
-
-  private drawHudPill(builder: RenderModelBuilder, rect: Rect, label: string): void {
+  private renderGameOverModal(builder: RenderModelBuilder): void {
     const mat = this.theme.mat;
     const H = this.designH;
+    const yUp = (yDown: number, h: number): number => H - yDown - h;
+    const run = this.core.getRunState();
+    const cardW = 540;
+    const cardH = 340;
+    const cardX = (this.designW - cardW) / 2;
+    const cardY = (this.designH - cardH) / 2 - 20;
+
+    builder.rect(0, 0, this.designW, this.designH, {
+      fill: mat.overlayBackdrop,
+      alpha: 0.72,
+    });
+    builder.rect(cardX, yUp(cardY, cardH), cardW, cardH, {
+      fill: mat.modalCardFill,
+      stroke: mat.boardFrameBorder,
+      lineWidth: 2,
+      radius: 24,
+    });
+
+    const cx = this.designW / 2;
+    builder.text(cx, H - (cardY + 54), '本局结束', {
+      fill: mat.textPrimary,
+      font: 'bold 38px sans-serif',
+      align: 'center',
+      baseline: 'middle',
+    });
+    builder.text(cx, H - (cardY + 108), `得分 ${run.score}   ·   最高分 ${Math.max(this.profile.bestScore, run.bestScore)}`, {
+      fill: mat.textMuted,
+      font: '600 24px sans-serif',
+      align: 'center',
+      baseline: 'middle',
+    });
+
+    const btns = this.getGameOverModalButtons(cardY);
+    builder.rect(btns.shareBtn.x, yUp(btns.shareBtn.y, btns.shareBtn.height), btns.shareBtn.width, btns.shareBtn.height, {
+      fill: mat.buttonPrimaryFill,
+      radius: 16,
+    });
+    builder.text(
+      btns.shareBtn.x + btns.shareBtn.width / 2,
+      H - (btns.shareBtn.y + btns.shareBtn.height / 2),
+      '分享战绩',
+      {
+        fill: mat.buttonPrimaryText,
+        font: 'bold 26px sans-serif',
+        align: 'center',
+        baseline: 'middle',
+      },
+    );
+
+    builder.rect(btns.restartBtn.x, yUp(btns.restartBtn.y, btns.restartBtn.height), btns.restartBtn.width, btns.restartBtn.height, {
+      fill: mat.buttonSecondaryFill,
+      stroke: mat.buttonSecondaryBorder,
+      lineWidth: 2,
+      radius: 16,
+    });
+    builder.text(
+      btns.restartBtn.x + btns.restartBtn.width / 2,
+      H - (btns.restartBtn.y + btns.restartBtn.height / 2),
+      '再来一局',
+      {
+        fill: mat.textPrimary,
+        font: 'bold 24px sans-serif',
+        align: 'center',
+        baseline: 'middle',
+      },
+    );
+  }
+
+  private renderTip(builder: RenderModelBuilder): void {
+    const mat = this.theme.mat;
+    const H = this.designH;
+    const w = 420;
+    const h = 56;
+    const x = (this.designW - w) / 2;
+    const y = this.layout.trayRect.y - 84;
+    builder.rect(x, H - y - h, w, h, {
+      fill: mat.modalCardFill,
+      stroke: mat.buttonSecondaryBorder,
+      lineWidth: 1.5,
+      alpha: 0.94,
+      radius: 18,
+    });
+    builder.text(x + w / 2, H - (y + h / 2), this.tipText, {
+      fill: mat.textPrimary,
+      font: '600 22px sans-serif',
+      align: 'center',
+      baseline: 'middle',
+    });
+  }
+
+  // ─────────────────────────────────────────────────────────────── internals
+
+  private drawHudPill(builder: RenderModelBuilder, rect: Rect, label: string, alpha = 1): void {
+    const mat = this.theme.mat;
+    const H = this.designH;
+    const alphaOpt = alpha !== 1 ? { alpha } : {};
     builder.rect(rect.x, H - rect.y - rect.height, rect.width, rect.height, {
       fill: mat.buttonSecondaryFill,
       stroke: mat.buttonSecondaryBorder,
       lineWidth: 1.5,
+      ...alphaOpt,
       radius: 12,
     });
     builder.text(rect.x + rect.width / 2, H - (rect.y + rect.height / 2), label, {
@@ -742,6 +1057,7 @@ export class BlockBlastGame implements Game {
       font: '600 18px sans-serif',
       align: 'center',
       baseline: 'middle',
+      ...alphaOpt,
     });
   }
 
@@ -749,86 +1065,120 @@ export class BlockBlastGame implements Game {
     if (!this.services) return;
     const w = this.services.viewport.designWidth;
     const h = this.services.viewport.designHeight;
-    if (w !== this.designW || h !== this.designH) {
+    const screenWidth = this.services.viewport.fit.screenWidth;
+    if (w !== this.designW || h !== this.designH || screenWidth !== this.lastScreenWidth) {
       this.designW = w;
       this.designH = h;
-      this.layout = computeLayout(w, h);
+      this.lastScreenWidth = screenWidth;
+      const platform = this.services.platform;
+      this.topSafeInset = resolveTopSafeInset(
+        platform.capsuleBottomDp,
+        platform.safeAreaTop,
+        screenWidth,
+      );
+      this.layout = computeLayout(w, h, { topSafeInset: this.topSafeInset });
     }
   }
 
-  private getActionButtons(): { matBtn: Rect; styleBtn: Rect; refreshBtn: Rect } {
+  private getActionButtons(): {
+    matBtn: Rect;
+    styleBtn: Rect;
+    refreshBtn: Rect;
+    muteBtn: Rect;
+    restartBtn: Rect;
+  } {
     const btnH = 40;
     const gap = 8;
     const right = this.layout.hudRect.x + this.layout.hudRect.width;
     const topY = this.layout.hudRect.y + 6;
-    const botY = this.layout.hudRect.y + 56;
-    const w = 104;
+    const botY = this.layout.hudRect.y + 54;
+    const refreshW = 188;
+    const smallW = 84;
     return {
-      matBtn: { x: right - w * 2 - gap, y: topY, width: w, height: btnH },
-      styleBtn: { x: right - w, y: topY, width: w, height: btnH },
-      refreshBtn: { x: right - (w * 2 + gap), y: botY, width: w * 2 + gap, height: btnH },
+      refreshBtn: { x: right - refreshW, y: topY, width: refreshW, height: btnH },
+      restartBtn: { x: right - smallW, y: botY, width: smallW, height: btnH },
+      muteBtn: { x: right - smallW * 2 - gap, y: botY, width: smallW, height: btnH },
+      matBtn: { x: right - smallW * 2 - gap - 8 - 108, y: botY, width: 108, height: btnH },
+      styleBtn: { x: right - smallW * 2 - gap - 8 - 108 - 8 - 108, y: botY, width: 108, height: btnH },
     };
   }
 
-  private getModalButtons(
-    canRevive: boolean,
-    cardY?: number,
-    cardH?: number,
-  ): { reviveBtn: Rect; restartBtn: Rect } {
-    const h = cardH ?? (canRevive ? 380 : 310);
-    const y = cardY ?? (this.designH - h) / 2 - 20;
+  private getReviveModalButtons(cardY: number): { reviveBtn: Rect; abandonBtn: Rect } {
     const cx = this.designW / 2;
     const btnW = 360;
-    if (canRevive) {
-      return {
-        reviveBtn: { x: cx - btnW / 2, y: y + 210, width: btnW, height: 64 },
-        restartBtn: { x: cx - btnW / 2, y: y + 290, width: btnW, height: 54 },
-      };
-    }
     return {
-      reviveBtn: { x: -999, y: -999, width: 0, height: 0 },
-      restartBtn: { x: cx - btnW / 2, y: y + 188, width: btnW, height: 64 },
+      reviveBtn: { x: cx - btnW / 2, y: cardY + 210, width: btnW, height: 64 },
+      abandonBtn: { x: cx - btnW / 2, y: cardY + 292, width: btnW, height: 54 },
+    };
+  }
+
+  private getGameOverModalButtons(cardY: number): { shareBtn: Rect; restartBtn: Rect } {
+    const cx = this.designW / 2;
+    const btnW = 360;
+    return {
+      shareBtn: { x: cx - btnW / 2, y: cardY + 166, width: btnW, height: 64 },
+      restartBtn: { x: cx - btnW / 2, y: cardY + 248, width: btnW, height: 58 },
     };
   }
 
   private handlePointerDown(ptX: number, ptY: number): void {
-    const state = this.core.exportSave();
-
-    if (state.isGameOver) {
-      const canRevive = state.revivesUsed < state.maxRevivesPerRun && this.reviveCountdown > 0;
-      const modal = this.getModalButtons(canRevive);
-      if (canRevive && hitRect(ptX, ptY, modal.reviveBtn)) {
-        this.revive();
-        return;
-      }
-      if (hitRect(ptX, ptY, modal.restartBtn)) {
-        this.restartRun();
-        return;
-      }
-      return;
-    }
-
     const actions = this.getActionButtons();
-    if (hitRect(ptX, ptY, actions.matBtn)) {
-      this.services?.haptic?.('light');
-      this.cycleBoardMat();
-      return;
-    }
-    if (hitRect(ptX, ptY, actions.styleBtn)) {
-      this.services?.haptic?.('light');
-      this.cycleBlockStyle();
-      return;
-    }
     if (hitRect(ptX, ptY, actions.refreshBtn)) {
       this.refreshTray();
       return;
     }
+    if (hitRect(ptX, ptY, actions.muteBtn)) {
+      this.toggleMute();
+      return;
+    }
+    if (hitRect(ptX, ptY, actions.restartBtn)) {
+      this.restartRun();
+      return;
+    }
+    if (this.showDebugSkinControls) {
+      if (hitRect(ptX, ptY, actions.matBtn)) {
+        this.services?.haptic?.('light');
+        this.cycleBoardMat();
+        return;
+      }
+      if (hitRect(ptX, ptY, actions.styleBtn)) {
+        this.services?.haptic?.('light');
+        this.cycleBlockStyle();
+        return;
+      }
+    }
 
     const slotIdx = hitTestTraySlot({ x: ptX, y: ptY }, this.layout);
     if (slotIdx < 0) return;
-    if (!state.tray[slotIdx]) return;
+    if (!this.core.getTraySlot(slotIdx)) return;
 
     this.updateDragState(slotIdx, ptX, ptY);
+  }
+
+  private handleRevivePointerDown(ptX: number, ptY: number): void {
+    const cardH = 400;
+    const cardY = (this.designH - cardH) / 2 - 20;
+    const btns = this.getReviveModalButtons(cardY);
+    if (hitRect(ptX, ptY, btns.reviveBtn)) {
+      this.revive();
+      return;
+    }
+    if (hitRect(ptX, ptY, btns.abandonBtn)) {
+      this.enterGameOver(true);
+    }
+  }
+
+  private handleGameOverPointerDown(ptX: number, ptY: number): void {
+    const cardH = 340;
+    const cardY = (this.designH - cardH) / 2 - 20;
+    const btns = this.getGameOverModalButtons(cardY);
+    if (hitRect(ptX, ptY, btns.shareBtn)) {
+      this.shareScore();
+      return;
+    }
+    if (hitRect(ptX, ptY, btns.restartBtn)) {
+      this.restartRun();
+    }
   }
 
   private handlePointerMove(ptX: number, ptY: number): void {
@@ -868,30 +1218,23 @@ export class BlockBlastGame implements Game {
       this.services?.haptic?.(this.theme.blockStyle.placeHaptic);
     }
 
-    if (result.isGameOver) {
-      const save = this.core.exportSave();
-      this.reviveCountdown = save.revivesUsed < save.maxRevivesPerRun ? REVIVE_COUNTDOWN_SEC : 0;
-    }
-
+    this.updateProfileAfterMove(result.totalScore);
     this.persistSave();
-  }
 
-  private isTraySlotPlaceable(slotIdx: number): boolean {
-    const state = this.core.exportSave();
-    const slot = state.tray[slotIdx];
-    if (!slot) return false;
-    const piece = getPieceById(slot.pieceId);
-    for (let r = 0; r <= BOARD_SIZE - piece.rows; r++) {
-      for (let c = 0; c <= BOARD_SIZE - piece.cols; c++) {
-        if (this.core.preview(slotIdx, r, c).valid) return true;
+    const run = this.core.getRunState();
+    if (result.isGameOver) {
+      if (run.revivesUsed < run.maxRevivesPerRun) {
+        this.screen = 'revive';
+        this.reviveCountdown = REVIVE_COUNTDOWN_S;
+        this.adPending = false;
+      } else {
+        this.enterGameOver(true);
       }
     }
-    return false;
   }
 
   private updateDragState(slotIdx: number, ptX: number, ptY: number): void {
-    const state = this.core.exportSave();
-    const slot = state.tray[slotIdx];
+    const slot = this.core.getTraySlot(slotIdx);
     if (!slot) {
       this.activeDrag = null;
       return;
@@ -992,8 +1335,97 @@ export class BlockBlastGame implements Game {
     }
   }
 
+  private startRun(): void {
+    this.core.syncBestScore(this.profile.bestScore);
+    const nextSeed = this.services
+      ? `bb-${this.services.rng.int(1, 0x7fffffff)}`
+      : 'block-blast-v1';
+    if (!this.profile.tutorialCompleted) {
+      this.core.startTutorialGame(nextSeed);
+    } else {
+      this.core.startNewGame(nextSeed);
+    }
+  }
+
+  private syncScreenWithRunState(): void {
+    if (this.screen === 'title') return;
+    const run = this.core.getRunState();
+    if (run.isGameOver) {
+      if (run.revivesUsed < run.maxRevivesPerRun) {
+        if (this.screen !== 'revive') {
+          this.screen = 'revive';
+          this.reviveCountdown = REVIVE_COUNTDOWN_S;
+        }
+      } else if (this.screen !== 'gameover') {
+        this.enterGameOver(false);
+      }
+      return;
+    }
+    if (this.screen !== 'playing') {
+      this.screen = 'playing';
+    }
+  }
+
+  private enterGameOver(countCompletion: boolean): void {
+    this.screen = 'gameover';
+    this.reviveCountdown = 0;
+    this.adPending = false;
+    this.activeDrag = null;
+    if (countCompletion) {
+      const run = this.core.getRunState();
+      this.profile = {
+        ...this.profile,
+        bestScore: Math.max(this.profile.bestScore, run.bestScore, run.score),
+        completedGames: this.profile.completedGames + 1,
+      };
+      this.persistProfile();
+    }
+    this.persistSave();
+  }
+
+  private updateProfileAfterMove(totalScore: number): void {
+    let next = this.profile;
+    let changed = false;
+    if (totalScore > next.bestScore) {
+      next = { ...next, bestScore: totalScore };
+      changed = true;
+    }
+    if (!next.tutorialCompleted) {
+      const run = this.core.getRunState();
+      if (!run.isTutorialRun || run.tutorialStep >= TUTORIAL_GUIDE_STEPS.length) {
+        next = { ...next, tutorialCompleted: true };
+        changed = true;
+      }
+    }
+    if (changed) {
+      this.profile = next;
+      this.persistProfile();
+    }
+  }
+
+  private toggleMute(): void {
+    this.profile = { ...this.profile, muted: !this.profile.muted };
+    this.persistProfile();
+    this.services?.audio.setMuted(this.profile.muted);
+    this.services?.haptic?.('light');
+  }
+
+  private showTip(): void {
+    this.tipText = TIP_TEXT;
+    this.tipTimer = TIP_DURATION_S;
+  }
+
+  private shareScore(): void {
+    const run = this.core.getRunState();
+    this.services?.share?.({
+      title: `我在《巧拼方块消除》拿了 ${run.score} 分，来挑战我吧！`,
+    });
+  }
+
   private loadPersistedSave(): GameSaveState | null {
-    const raw = this.services?.storage.get(SAVE_KEY);
+    const storage = this.services?.storage;
+    if (!storage) return null;
+    const raw = storage.get(RUN_STORAGE_KEY) ?? storage.get(LEGACY_RUN_STORAGE_KEY);
     if (!raw) return null;
     try {
       return JSON.parse(raw) as GameSaveState;
@@ -1005,7 +1437,16 @@ export class BlockBlastGame implements Game {
   private persistSave(): void {
     if (!this.services) return;
     try {
-      this.services.storage.set(SAVE_KEY, JSON.stringify(this.core.exportSave()));
+      this.services.storage.set(RUN_STORAGE_KEY, JSON.stringify(this.core.exportSave()));
+    } catch {
+      // 忽略存储配额错误
+    }
+  }
+
+  private persistProfile(): void {
+    if (!this.services) return;
+    try {
+      saveProfile(this.services.storage, this.profile);
     } catch {
       // 忽略存储配额错误
     }

@@ -17,7 +17,7 @@
 
 ## WXG-T-1511
 
-**block-blast·M1可提审核心闭环（发牌/双层存档/首局引导/正式视觉）** · 负责：本会话（规划轨） · 状态：🔄 **规划就绪/施工中（2027-01-01）**
+**block-blast·M1可提审核心闭环（发牌/双层存档/首局引导/正式视觉）** · 负责：本会话（规划/盲审轨） · 状态：✅ **完成（2027-01-01）**
 
 - **交接包**：`production/specs/block-blast-m1-submittable-core/{spec,tasks,checklist}.md`（`Orchestration Mode: 跨域编排子包`，Base Commit `7cff18b654612359935f58ad30d4b0ab83aeb19e`）。
 - **Task 1–4 范围**：
@@ -25,6 +25,11 @@
   - Task 2：双层账号档案 `ProfileStore.ts` 与 K-124 动态安全区 `resolveTopSafeInset`。
   - Task 3：深海青黛玻璃配色（`art-bible.md` v1.3）、4 态状态机（`title/playing/revive/gameover`）、正式版隐藏换肤入口与零深拷贝渲染。
   - Task 4：2 份聚焦单测（≤400L）、1000 局压测重锁 `systems-index.md §5`、`framework:sync` 镜像同步与门禁自验。
+- **二次盲审 PASS（2027-01-01）**：
+  - 返工清零：`T-Fix-01`（静音态冷启动恢复与 `toggleMute` 同步 `services.audio.setMuted`）、`T-Fix-02`（`GameCore.syncBestScore` + 老玩家 v1 残局回填 `profile.bestScore`/`tutorialCompleted` + `startRun` 同步注入 `runStartBestScore`）、`T-Fix-03`（`refreshTray` `adPending` 防重入锁 + HUD 剩余次数与耗尽置灰）。
+  - 实测：`vitest` 3 套件 **37/37** 全绿；1000 局压测 `0` 死循环 / 中位 `23` 轮 / `monetize` 触达 `77.7%`（`rescue` `77.5%`）；`check-frozen-values --game=block-blast` **49/49**；`framework:sync:check` `block-blast（framework 129 + game 18）`；`tsc` / `check:es5spread` / `check:links` / `check:tasks` 全绿；`check:arch` 对 `block-blast` 0 违规（全仓 5 条均为 `beads` 存量）。
+  - 沉淀统计（`kb:sync -- --task=WXG-T-1511`）：新增 `0` / 修改 `1`（存量 `K-273`）/ 激活 `0` / 归档 `0`。
+  - 3 项不阻断 P2 观察留给 M2/后续：`findNearestMagneticPreview` 魔数 `0.72` 改引 `MAGNET_SNAP_RADIUS_CELLS`、v1 迁移 `tutorialStep` 默认 `0`、压测偶发 GC 单步峰值。
 - **Out of Scope**：M2 果冻弹簧物理/粒子/飘字/PCM 音频、M3 删除冗余 `platform/` 与框架 `BannerAdPort`/真实微信广告对接、二期功能。
 
 ## WXG-T-1510

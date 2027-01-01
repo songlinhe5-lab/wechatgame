@@ -1,12 +1,14 @@
 import type { Rng } from '../../framework/index';
 import {
   DFS_BRANCH_CAP,
+  FLOW_DOUBLE_CLEAR_PROB,
   FLOW_STREAK_MIN_ROUNDS,
   FRAGMENTED_EMPTY_THRESHOLD,
   MAX_FLOW_GUARD_ATTEMPTS,
   MAX_SAFETY_ATTEMPTS,
   MONETIZE_BEST_RATIO,
   MONETIZE_ROUND_THRESHOLD,
+  NEAR_BEST_MIN_SCORE,
   OPENING_EMPTY_THRESHOLD,
   OPENING_MAX_ROUND,
   RESCUE_EMPTY_THRESHOLD,
@@ -24,6 +26,8 @@ export interface PacingContext {
   readonly score: number;
   readonly bestScore: number;
   readonly has3x3Space?: boolean;
+  readonly runStartBestScore?: number;
+  readonly rescueBufferPending?: number;
 }
 
 export interface DealResult {
@@ -35,7 +39,12 @@ export interface DealResult {
 const TIERS: readonly PieceTier[] = ['small', 'medium', 'large', 'awkward'];
 
 export function determinePacingPhase(ctx: PacingContext): PacingPhase {
-  const nearBest = ctx.bestScore > 0 && ctx.score >= ctx.bestScore * MONETIZE_BEST_RATIO;
+  // 复活缓冲优先于 monetize：刚看完激励复活的一轮强制回到 rescue。
+  if ((ctx.rescueBufferPending ?? 0) > 0) {
+    return 'rescue';
+  }
+  const baseBest = ctx.runStartBestScore ?? ctx.bestScore ?? 0;
+  const nearBest = baseBest >= NEAR_BEST_MIN_SCORE && ctx.score >= baseBest * MONETIZE_BEST_RATIO;
   if (nearBest || ctx.round >= MONETIZE_ROUND_THRESHOLD) {
     return 'monetize';
   }
@@ -151,7 +160,7 @@ export class PieceGenerator {
     const pieces: PieceDef[] = [];
     for (let i = 0; i < TRAY_SIZE; i++) {
       if ((phase === 'flow' || phase === 'opening') && i === 0) {
-        const clearHelper = this.pickClearHelper(board, rng);
+        const clearHelper = this.pickClearHelper(board, rng, phase);
         if (clearHelper) {
           pieces.push(clearHelper);
           continue;
@@ -168,13 +177,25 @@ export class PieceGenerator {
     return pieces;
   }
 
-  private pickClearHelper(board: BoardModel, rng: Rng): PieceDef | null {
+  private pickClearHelper(
+    board: BoardModel,
+    rng: Rng,
+    phase: PacingPhase,
+  ): PieceDef | null {
     const helpers: PieceDef[] = [];
+    const doubleHelpers: PieceDef[] = [];
     for (let i = 0; i < PIECE_CATALOG.length; i++) {
       const piece = PIECE_CATALOG[i]!;
-      if (board.bestClearPotential(piece) > 0) {
+      const potential = board.bestClearPotential(piece);
+      if (potential > 0) {
         helpers.push(piece);
+        if (potential >= 2) {
+          doubleHelpers.push(piece);
+        }
       }
+    }
+    if (phase === 'flow' && doubleHelpers.length > 0 && rng.bool(FLOW_DOUBLE_CLEAR_PROB)) {
+      return rng.pick(doubleHelpers);
     }
     if (helpers.length === 0) return null;
     return rng.pick(helpers);
