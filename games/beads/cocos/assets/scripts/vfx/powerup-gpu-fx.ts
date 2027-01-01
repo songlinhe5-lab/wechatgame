@@ -122,209 +122,113 @@ function defaultCy(ev: VfxEmitEvent, host: PowerupGpuFxHost): number {
   return ev.x !== 0 || ev.y !== 0 ? ev.y : host.designH * 0.52;
 }
 
-/** 熨贴片：按等级跨色相与构型分化（Lv1 素暖铜 40% / Lv2 鎏金双锋 70% / Lv3 鎏金紫漆 X 型双熨+减雾透珠+8 点星芒 100%） */
+/** 熨贴片（v11 方案 A 协同层）：克制外框暖金呼吸(0–860ms) + 外缘淡暖白蒸汽(220–740ms) + 揭纸收尾对角细星(880–1160ms)，零 sheen 双轨叠画 */
 function dispatchWindowRestore(
   ev: VfxEmitEvent, host: PowerupGpuFxHost, decision: PowerupFxDecision,
 ): boolean {
-  const pal = resolvePowerupGpuPalette('windowRestore', host.themeId);
   const cx = defaultCx(ev, host), cy = defaultCy(ev, host);
-  const dur = Math.min(680, ev.durationMs > 0 ? ev.durationMs : 650);
   const rw = ev.rectW > 20 ? ev.rectW : 260;
   const rh = ev.rectH > 20 ? ev.rectH : 260;
   const lv = Math.max(1, Math.min(3, Math.round(ev.tier || 1)));
-  const color = lv === 1 ? pal.primaryHex : lv === 2 ? '#E5A00D' : '#8E3BB8';
+  const rimCol = lv === 1 ? '#D9963A' : lv === 2 ? '#E8AE38' : '#F3C24A';
+  const flashCol = '#FFF8E6';
+  const steamCol = '#FFF9EE';
 
   if (host.reduceMotion) {
-    return emitSpawn(host, 'impact', 'ring', true, cx, cy, cx, cy, 1, 1, 260, color, 0, Math.max(rw, rh), Math.max(rw, rh));
+    return emitSpawn(host, 'impact', 'ring', true, cx, cy, cx, cy, 1, 1, 260, rimCol, 0, Math.max(rw, rh), Math.max(rw, rh));
   }
   let ok = false;
-  const flashCol = lv === 1 ? pal.flashHex : lv === 2 ? '#FFF5D6' : '#FFF8DC';
-  const sheenCol = lv === 1 ? pal.flashHex : lv === 2 ? '#F7CA48' : '#C65AE0';
-  const steamCol = lv === 1 ? pal.secondaryHex : lv === 2 ? pal.secondaryHex : '#F3E6FA';
-  const ribSegs = decision.useLiteRingShader ? 5 : 6;
 
-  // Beat 1 (0–210ms): 贴合窗口的接触闪 + 压框（1.10 → 1.00 利落压实；降档兜底 ring 保可见）
-  ok = emitSpawn(
-    host, 'impact', 'particle', false, cx, cy, cx, cy, 0.94, 1.04, lv === 1 ? 210 : 180, flashCol,
-    Math.max(1, Math.ceil((lv === 1 ? 3 : lv === 2 ? 4 : 6) * decision.emitScale)),
-    rw * 0.94, rh * 0.94, 'softGlow', 0, 0, 0, 0, 0, 0, 'outExpo',
-    lv === 1 ? 0.78 : lv === 2 ? 0.78 : 0.85,
-  ) || ok;
-  if (lv >= 3) {
-    ok = emitSpawn(host, 'impact', 'particle', false, cx, cy, cx, cy, 0.88, 1.02, 195, '#C65AE0', 3, rw * 0.76, rh * 0.76, 'softGlow', 40, 0, 0, 0, 0, 0, 'outExpo', 0.62) || ok;
-  }
+  // Beat 1–2 (0–860ms): 克制的贴边暖金柔框（840ms 开始揭纸时自然淡出，不与翻折纸角冲突）
+  const rimDur = 860;
   if (!decision.useLiteRingShader && !host.rimFlowMuted) {
-    const rimDur = lv === 1 ? Math.round(dur * 0.90) : dur;
     ok = emitSpawn(
-      host, 'impact', 'rim', false, cx, cy, cx, cy, 1.10, 1.0, rimDur, color,
-      Math.max(1, Math.ceil(6 * decision.emitScale)), rw, rh, undefined, 0, 0, 0, 0, 0, 0, 'outExpo',
-      lv === 1 ? 0.88 : lv === 2 ? 0.92 : 1.0,
+      host, 'impact', 'rim', false, cx, cy, cx, cy, 1.04, 1.0, rimDur, rimCol,
+      Math.max(1, Math.ceil(4 * decision.emitScale)), rw, rh, undefined, 0, 0, 0, 0, 0, 0, 'outExpo',
+      lv === 1 ? 0.44 : lv === 2 ? 0.48 : 0.52,
     ) || ok;
-    if (lv >= 3) {
-      ok = emitSpawn(host, 'impact', 'rim', false, cx, cy, cx, cy, 1.06, 1.0, Math.round(dur * 0.88), '#FFD036', 3, rw * 0.86, rh * 0.86, undefined, 70, 0, 0, 0, 0, 0, 'outExpo', 0.86) || ok;
-    }
   } else {
-    const fbDiam = Math.round(Math.max(rw, rh) * 1.06);
-    ok = emitSpawn(host, 'impact', 'ring', true, cx, cy, cx, cy, 1, 1, Math.round(dur * 0.72), color, 2, fbDiam, fbDiam, undefined, 0, 0, 0, 0, 0, 0, 'outCubic', 0.78) || ok;
+    const fbDiam = Math.round(Math.max(rw, rh) * 1.04);
+    ok = emitSpawn(host, 'impact', 'ring', true, cx, cy, cx, cy, 1, 1, 700, rimCol, 2, fbDiam, fbDiam, undefined, 0, 0, 0, 0, 0, 0, 'outCubic', 0.48) || ok;
   }
 
-  // Beat 2 (150–530ms): 烤釉扫光 + 对角热锋丝带（Lv1 单亮金带 / Lv2 鎏金双股平行 / Lv3 鎏金紫漆 X 型交叉双熨 + 外扩热浪环）
-  ok = emitSpawn(
-    host, 'overlay', 'sheen', false, cx, cy, cx, cy, 1.0, 1.0, 380, sheenCol,
-    Math.max(1, Math.ceil(4 * decision.emitScale)), rw, rh, 'white', 150, 0, 0, 0, 0, 0, 'inOutSine',
-    lv === 1 ? 0.80 : lv === 2 ? 0.82 : 0.85,
-  ) || ok;
-  if (lv === 1) {
-    const w1 = Math.max(18, Math.min(24, Math.min(rw, rh) * 0.09));
-    ok = host.spawnRibbonArc(cx - rw * 0.42, cy - rh * 0.42, cx + rw * 0.42, cy + rh * 0.42, -14, 300, flashCol, ribSegs, w1, 155, 0.86) || ok;
-  } else if (lv === 2) {
-    ok = host.spawnRibbonArc(cx - rw * 0.42, cy - rh * 0.42, cx + rw * 0.42, cy + rh * 0.42, -14, 320, '#FFF5D6', ribSegs, 24, 155, 0.86) || ok;
-    ok = host.spawnRibbonArc(cx - rw * 0.42, cy - rh * 0.42, cx + rw * 0.42, cy + rh * 0.42, -20, 310, '#E5A00D', ribSegs, 18, 197, 0.86) || ok;
-  } else {
-    ok = emitSpawn(host, 'overlay', 'sheen', false, cx, cy, cx, cy, 1.0, 1.0, 340, '#FFF8DC', 2, rw, rh, 'white', 245, 0, 0, 0, 0, 0, 'inOutSine', 0.88) || ok;
-    ok = host.spawnRibbonArc(cx - rw * 0.42, cy - rh * 0.42, cx + rw * 0.42, cy + rh * 0.42, -14, 320, '#FFF8DC', ribSegs, 30, 155, 0.92) || ok;
-    ok = host.spawnRibbonArc(cx - rw * 0.42, cy - rh * 0.42, cx + rw * 0.42, cy + rh * 0.42, -22, 305, '#8E3BB8', ribSegs, 20, 180, 0.88) || ok;
-    ok = host.spawnRibbonArc(cx + rw * 0.42, cy - rh * 0.42, cx - rw * 0.42, cy + rh * 0.42, 14, 320, '#FFF8DC', ribSegs, 30, 235, 0.92) || ok;
-    ok = host.spawnRibbonArc(cx + rw * 0.42, cy - rh * 0.42, cx - rw * 0.42, cy + rh * 0.42, 22, 305, '#8E3BB8', ribSegs, 20, 260, 0.88) || ok;
-    if (!decision.skipSecondaryRing) {
-      const waveDiam = Math.round(Math.max(rw, rh) * 1.32);
-      const sealDiam = Math.round(Math.min(rw, rh) * 0.92);
-      ok = emitSpawn(host, 'impact', 'ring', decision.useLiteRingShader, cx, cy, cx, cy, 1, 1, 360, '#8E3BB8', 3, waveDiam, waveDiam, undefined, 210, 0, 0, 0, 0, 0, 'outCubic', 1.0) || ok;
-      ok = emitSpawn(host, 'impact', 'ring', decision.useLiteRingShader, cx, cy, cx, cy, 1, 1, 320, '#FFD036', 2, sealDiam, sealDiam, undefined, 280, 0, 0, 0, 0, 0, 'outCubic', 1.0) || ok;
-    }
-  }
-
-  // Beat 3 (280–680ms): 减雾提锐水彩热汽（确保归位豆子清晰透出）+ 封边星芒
-  const basePuffs = lv === 3 ? 8 : lv === 2 ? 6 : 5;
-  const puffCount = Math.max(2, Math.min(8, Math.round(basePuffs * decision.emitScale)));
-  const puffSz = lv === 3 ? 68 : lv === 2 ? 66 : 64;
-  const puffAlpha = lv === 3 ? 0.56 : lv === 2 ? 0.52 : 0.50;
+  // Beat 2 外缘暖白蒸汽 (220–740ms): 仅沿方框外缘飘散，框内豆子零遮挡
+  const basePuffs = lv === 3 ? 6 : lv === 2 ? 5 : 4;
+  const puffCount = Math.max(2, Math.min(6, Math.round(basePuffs * decision.emitScale)));
+  const puffSz = lv === 3 ? 48 : lv === 2 ? 44 : 40;
+  const puffAlpha = lv === 3 ? 0.30 : lv === 2 ? 0.27 : 0.24;
   for (let i = 0; i < puffCount; i++) {
-    const px = cx + (host.nextRand() - 0.5) * rw * 0.82;
-    const py = cy + (host.nextRand() - 0.5) * rh * 0.65;
-    const driftX = (host.nextRand() - 0.5) * 44;
-    const riseY = -(52 + host.nextRand() * 48);
+    const edge = i % 4;
+    let px = cx;
+    let py = cy;
+    let driftX = 0;
+    let riseY = 0;
+    const t = ((i / Math.max(1, puffCount - 1)) - 0.5) * 0.72;
+    if (edge === 0) {
+      px = cx + t * rw; py = cy + rh * 0.54; driftX = (host.nextRand() - 0.5) * 16; riseY = 28 + host.nextRand() * 14;
+    } else if (edge === 1) {
+      px = cx + rw * 0.54; py = cy + t * rh; driftX = 20 + host.nextRand() * 14; riseY = 18 + host.nextRand() * 14;
+    } else if (edge === 2) {
+      px = cx + t * rw; py = cy - rh * 0.54; driftX = (host.nextRand() - 0.5) * 16; riseY = -(22 + host.nextRand() * 12);
+    } else {
+      px = cx - rw * 0.54; py = cy + t * rh; driftX = -(20 + host.nextRand() * 14); riseY = 18 + host.nextRand() * 14;
+    }
     ok = emitSpawn(
       host, 'impact', 'particle', false,
       px, py, px + driftX, py + riseY,
-      0.50, 1.12, 460 + Math.round(host.nextRand() * 120), steamCol,
-      2, puffSz, puffSz, 'steamPuff', 280 + i * 32, 0,
-      host.nextRand() * 360, (host.nextRand() - 0.5) * 35, 0, 0, 'outQuad', puffAlpha,
+      0.55, 1.08, 340 + Math.round(host.nextRand() * 80), steamCol,
+      1, puffSz, puffSz, 'steamPuff', 220 + i * 36, 0,
+      host.nextRand() * 360, (host.nextRand() - 0.5) * 24, 0, 0, 'outQuad', puffAlpha,
     ) || ok;
   }
-  ok = host.spawnParticlePreset('iron-steam', cx, cy, steamCol, decision.emitScale * (lv === 3 ? 0.68 : lv === 2 ? 0.60 : 0.62)) || ok;
-  const hx = rw * 0.45, hy = rh * 0.45;
-  const cornerSz = lv === 3 ? 66 : lv === 2 ? 54 : 44;
-  const cornerAlpha = lv === 3 ? 1.0 : lv === 2 ? 0.92 : 0.90;
+
+  // Beat 3 揭纸收尾对角细星 (880–1160ms): TL → TR/BL → BR
+  const hx = rw * 0.49, hy = rh * 0.49;
+  const cornerSz = lv === 3 ? 42 : lv === 2 ? 38 : 34;
+  // i: 0=BL(-,-), 1=BR(+,-), 2=TL(-,+), 3=TR(+,+) (y-up)
+  const diagDelays: readonly number[] = [960, 1060, 880, 960];
   for (let i = 0; i < 4; i++) {
     const ox = i & 1 ? hx : -hx, oy = i & 2 ? hy : -hy;
-    const diagDelay = lv === 2 ? (i === 0 || i === 3 ? 340 : 385) : 340 + i * 28;
-    ok = emitSpawn(host, 'impact', 'particle', false, cx + ox, cy + oy, cx + ox, cy + oy - 16, 0.4, 1.05, 320, flashCol, 1, cornerSz, cornerSz, 'sparkle', diagDelay, 0, 0, 45, 0, 0, 'outCubic', cornerAlpha) || ok;
-    if (lv >= 3) {
-      ok = emitSpawn(host, 'impact', 'particle', false, cx + ox, cy + oy, cx + ox, cy + oy - 16, 0.4, 1.08, 320, '#C65AE0', 1, 48, 48, 'sparkle', diagDelay + 12, 0, 45, -45, 0, 0, 'outCubic', 1.0) || ok;
-    }
-  }
-  if (lv >= 3) {
-    const midCoords: readonly [number, number][] = [[0, -hy], [hx, 0], [0, hy], [-hx, 0]];
-    for (let i = 0; i < 4; i++) {
-      const [mx, my] = midCoords[i]!;
-      ok = emitSpawn(host, 'impact', 'particle', false, cx + mx, cy + my, cx + mx, cy + my - 12, 0.4, 1.05, 300, '#FFD036', 1, 42, 42, 'sparkle', 385 + i * 24, 0, 45, 55, 0, 0, 'outCubic', 0.95) || ok;
-    }
+    ok = emitSpawn(
+      host, 'impact', 'particle', false,
+      cx + ox, cy + oy, cx + ox, cy + oy + 8,
+      0.4, 1.05, 260, flashCol, 1, cornerSz, cornerSz, 'sparkle', diagDelays[i]!, 0, 0, 45, 0, 0, 'outCubic', 0.80,
+    ) || ok;
   }
   return ok;
 }
 
-/** 挑色盘（原抖豆筛）：按等级跨色相与构型分化（围绕正位归位质心发射星芒与共振波） */
+/** 挑色盘（v15 实体分豆碟协同层）：零圆环、零水汽云雾，仅留落碟一瞬柔和暖金微晕 + 聚齐起筛 4 枚碟口香槟金细星 */
 function dispatchRandomRestore(
   ev: VfxEmitEvent, host: PowerupGpuFxHost, decision: PowerupFxDecision,
 ): boolean {
   const cx = defaultCx(ev, host), cy = defaultCy(ev, host);
-  const dur = Math.min(650, ev.durationMs > 0 ? ev.durationMs : 620);
-  const rawDiam = ev.radiusPx > 20 ? ev.radiusPx * 2.08 : (ev.radiusPx > 0 ? ev.radiusPx * 92 : 240);
-  const ringDiam = Math.max(220, Math.min(host.designW - 24, Math.round(rawDiam)));
-  const pal = resolvePowerupGpuPalette('randomRestore', host.themeId);
-  const lv = Math.max(1, Math.min(3, Math.round(ev.tier || 1)));
-  const primary = lv === 1 ? pal.primaryHex : lv === 2 ? '#E5A00D' : '#8E3BB8';
-  const secondary = lv === 1 ? pal.secondaryHex : lv === 2 ? '#F5C23B' : '#FFD036';
-  const flash = lv === 1 ? pal.flashHex : lv === 2 ? '#FFF5CC' : '#FFF8DC';
+  const flash = '#FFF8E6';
+  const gold = '#EBC46E';
 
   if (host.reduceMotion) {
-    return emitSpawn(host, 'impact', 'ring', true, cx, cy, cx, cy, 1, 1, 240, primary, 0, ringDiam, ringDiam);
+    return emitSpawn(host, 'impact', 'ring', true, cx, cy, cx, cy, 1, 1, 240, gold, 0, 152, 152);
   }
   let ok = false;
-  // Beat 1 (0–210ms): 筛心微光 + 筛缘弧线（Lv1 素竹亮弧 / Lv2 鎏金双弧 / Lv3 6 道紫金旋风弧）
+  // 落碟瞬间（delayMs=160）极柔和暖金接触微晕
   ok = emitSpawn(
-    host, 'impact', 'particle', false, cx, cy, cx, cy, 0.65, 1.15, 130, flash, 2,
-    lv === 3 ? 160 : lv === 2 ? 120 : 96, lv === 3 ? 160 : lv === 2 ? 120 : 96,
-    'softGlow', 0, 0, 0, 0, 0, 0, 'outQuad', lv === 3 ? 0.94 : lv === 2 ? 0.80 : 0.72,
+    host, 'impact', 'particle', false, cx, cy, cx, cy, 0.85, 1.08, 220, flash, 1,
+    132, 132, 'softGlow', 160, 0, 0, 0, 0, 0, 'outQuad', 0.20,
   ) || ok;
-  const rimR = ringDiam * 0.46;
-  const rimSegs = decision.useLiteRingShader ? 5 : 6;
-  const arcW = lv === 3 ? 28 : lv === 2 ? 22 : 16;
-  const arcAlpha = lv === 3 ? 0.94 : lv === 2 ? 0.84 : 0.78;
-  ok = host.spawnRibbonArc(cx - rimR, cy, cx + rimR, cy, -rimR * 0.55, 210, primary, rimSegs, arcW, 0, arcAlpha) || ok;
-  ok = host.spawnRibbonArc(cx + rimR, cy, cx - rimR, cy, -rimR * 0.55, 210, secondary, rimSegs, arcW, 35, arcAlpha) || ok;
-  if (lv >= 3) {
-    const diagR = rimR * 0.78;
-    ok = host.spawnRibbonArc(cx, cy - rimR, cx, cy + rimR, -rimR * 0.55, 220, flash, rimSegs, arcW, 45, 0.94) || ok;
-    ok = host.spawnRibbonArc(cx, cy + rimR, cx, cy - rimR, -rimR * 0.55, 220, primary, rimSegs, arcW, 75, 0.94) || ok;
-    ok = host.spawnRibbonArc(cx - diagR, cy - diagR, cx + diagR, cy + diagR, -rimR * 0.45, 220, secondary, rimSegs, 26, 58, 0.92) || ok;
-    ok = host.spawnRibbonArc(cx + diagR, cy - diagR, cx - diagR, cy + diagR, rimR * 0.45, 220, flash, rimSegs, 26, 88, 0.92) || ok;
-  }
-
-  // Beat 2 (140–520ms): 固定尺寸极坐标共振波
-  if (lv === 1) {
-    ok = emitSpawn(host, 'impact', 'ring', decision.useLiteRingShader, cx, cy, cx, cy, 1.0, 1.0, Math.round(dur * 0.56), primary, Math.max(1, Math.ceil(4 * decision.emitScale)), ringDiam, ringDiam, undefined, 140, 0, 0, 0, 0, 0, 'outCubic', 0.82) || ok;
-    if (!decision.useLiteRingShader && !decision.skipSecondaryRing) {
-      ok = emitSpawn(host, 'impact', 'ring', false, cx, cy, cx, cy, 1.0, 1.0, Math.round(dur * 0.50), secondary, 2, Math.round(ringDiam * 0.66), Math.round(ringDiam * 0.66), undefined, 205, 0, 0, 0, 0, 0, 'outCubic', 0.68) || ok;
-    }
-  } else if (lv === 2) {
-    const d1 = Math.min(host.designW - 18, Math.round(ringDiam * 1.04));
-    ok = emitSpawn(host, 'impact', 'ring', decision.useLiteRingShader, cx, cy, cx, cy, 1.0, 1.0, Math.round(dur * 0.72), primary, Math.max(1, Math.ceil(6 * decision.emitScale)), d1, d1, undefined, 140, 0, 0, 0, 0, 0, 'outCubic', 1.0) || ok;
-    if (!decision.useLiteRingShader && !decision.skipSecondaryRing) {
-      ok = emitSpawn(host, 'impact', 'ring', false, cx, cy, cx, cy, 1.0, 1.0, Math.round(dur * 0.68), secondary, 4, Math.round(ringDiam * 0.74), Math.round(ringDiam * 0.74), undefined, 200, 0, 0, 0, 0, 0, 'outCubic', 1.0) || ok;
-      ok = emitSpawn(host, 'impact', 'ring', false, cx, cy, cx, cy, 1.0, 1.0, Math.round(dur * 0.56), flash, 2, Math.round(ringDiam * 0.48), Math.round(ringDiam * 0.48), undefined, 260, 0, 0, 0, 0, 0, 'outCubic', 1.0) || ok;
-    }
-  } else {
-    const d1 = Math.min(host.designW - 10, Math.round(ringDiam * 1.24));
-    ok = emitSpawn(host, 'impact', 'ring', decision.useLiteRingShader, cx, cy, cx, cy, 1.0, 1.0, Math.round(dur * 0.78), primary, Math.max(1, Math.ceil(8 * decision.emitScale)), d1, d1, undefined, 140, 0, 0, 0, 0, 0, 'outCubic', 1.0) || ok;
-    if (!decision.useLiteRingShader && !decision.skipSecondaryRing) {
-      ok = emitSpawn(host, 'impact', 'ring', false, cx, cy, cx, cy, 1.0, 1.0, Math.round(dur * 0.70), secondary, 5, Math.round(ringDiam * 0.92), Math.round(ringDiam * 0.92), undefined, 195, 0, 0, 0, 0, 0, 'outCubic', 1.0) || ok;
-      ok = emitSpawn(host, 'impact', 'ring', false, cx, cy, cx, cy, 1.0, 1.0, Math.round(dur * 0.58), flash, 3, Math.round(ringDiam * 0.58), Math.round(ringDiam * 0.58), undefined, 250, 0, 0, 0, 0, 0, 'outCubic', 1.0) || ok;
-    }
-    ok = emitSpawn(host, 'impact', 'particle', false, cx, cy, cx, cy, 0.5, 1.22, 280, flash, 2, 82, 82, 'sparkle', 165, 0, 0, 55, 0, 0, 'outExpo', 1.0) || ok;
-    ok = emitSpawn(host, 'impact', 'particle', false, cx, cy, cx, cy, 0.5, 1.18, 280, '#C65AE0', 1, 64, 64, 'sparkle', 175, 0, 45, -55, 0, 0, 'outExpo', 1.0) || ok;
-  }
-  ok = host.spawnParticlePreset('combo-burst', cx, cy, primary, decision.emitScale * (lv === 3 ? 1.25 : lv === 2 ? 0.88 : 0.62)) || ok;
-
-  // Beat 3 (175–620ms): 3D 翻滚木花与金箔/紫金屑
-  const baseChips = lv === 3 ? 12 : lv === 2 ? 9 : 5;
-  const count = Math.max(2, Math.min(12, Math.round(baseChips * decision.emitScale)));
-  const chipAlpha = lv === 3 ? 1.0 : lv === 2 ? 0.90 : 0.78;
-  for (let i = 0; i < count; i++) {
-    const ang = (i / count) * Math.PI * 2 + host.nextRand() * 0.45;
-    const r0 = ringDiam * 0.34;
-    const r1 = ringDiam * (0.48 + host.nextRand() * 0.20);
-    const isWood = i % 2 === 0;
-    const chipSz = lv === 1 ? 24 : lv === 2 ? 28 : (isWood ? 32 : 38);
+  // 聚齐起筛瞬间（delayMs=620）沿香槟金碟口轻闪 4 枚细小金星
+  const sparkCount = Math.max(2, Math.min(4, Math.round(4 * decision.emitScale)));
+  for (let i = 0; i < sparkCount; i++) {
+    const ang = i * (Math.PI * 0.5) + 0.785;
+    const r0 = 60;
+    const r1 = 72;
     ok = emitSpawn(
       host, 'impact', 'particle', false,
-      cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0, cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1 - 18,
-      0.55, 0.95, 420 + Math.round(host.nextRand() * 120),
-      isWood ? secondary : primary, 2, chipSz, chipSz,
-      isWood ? 'secondarySprite' : 'primarySprite',
-      175 + i * 16, 0, host.nextRand() * 360, (host.nextRand() - 0.5) * 260,
-      3.5 + host.nextRand() * 2.0, 110, 'outCubic', chipAlpha,
+      cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0,
+      cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1 + 4,
+      0.45, 1.05, 260, i % 2 === 0 ? gold : flash, 1,
+      22, 22, 'sparkle', 620 + i * 28, 0,
+      0, 36, 0, 0, 'outCubic', 0.65,
     ) || ok;
-  }
-  if (lv >= 2) {
-    const sparkCount = lv === 3 ? 8 : 4;
-    const sparkSz = lv === 3 ? 36 : 32;
-    const sparkAlpha = lv === 3 ? 1.0 : 0.92;
-    for (let i = 0; i < sparkCount; i++) {
-      const ang = (i / sparkCount) * Math.PI * 2 + Math.PI * 0.25;
-      ok = emitSpawn(host, 'impact', 'particle', false, cx + Math.cos(ang) * rimR, cy + Math.sin(ang) * rimR, cx + Math.cos(ang) * (rimR + 22), cy + Math.sin(ang) * (rimR + 22), 0.45, 1.08, 290, flash, 1, sparkSz, sparkSz, 'sparkle', 215 + i * 20, 0, 45, 65, 0, 0, 'outCubic', sparkAlpha) || ok;
-    }
   }
   return ok;
 }

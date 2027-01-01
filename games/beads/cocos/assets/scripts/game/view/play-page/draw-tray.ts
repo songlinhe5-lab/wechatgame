@@ -204,7 +204,7 @@ export function drawTray(
             } else {
                 const sf = snap.trayShiftActive && !snap.reduceMotion ? (snap.trayShiftFrom[idx] ?? -1) : -1;
                 const shiftPending = sf >= 0 && sf !== idx && sf < snap.traySlots.length;
-                const baseSize = isTraySlotIncomingHidden(snap, idx) || shiftPending ? TRAY_SLOT : socketFace;
+                const baseSize = isTraySlotIncomingHidden(snap, idx) || (shiftPending && waitingTrayTakeoffFlight(snap, idx) < 0) ? TRAY_SLOT : socketFace;
                 drawSocketTintBase(builder, lay.slotCenterX(col), lay.slotCenterY(row), baseSize, palette.traySlot);
             }
         }
@@ -354,11 +354,22 @@ export function drawTray(
         const incomingHidden = flightHidden || (!flightOwnsTarget && snap.trayLandCount > 0 && isTraySlotIncomingHidden(snap, idx));
         const shiftFrom = !incomingHidden && snap.trayShiftActive && !snap.reduceMotion ? (snap.trayShiftFrom[idx] ?? -1) : -1;
         const isShifting = shiftFrom >= 0 && shiftFrom !== idx && shiftFrom < snap.traySlots.length;
+        const shiftTakeoffIdx = isShifting ? waitingTrayTakeoffFlight(snap, idx) : -1;
         if (isShifting) shiftedSlotsScratch[shiftedCount++] = idx;
         drawEmptySocket(
             builder, cx, cy, palette, TRAY_SLOT, undefined, inks, false, trayInset,
-            (incomingHidden || isShifting) ? trayEmptySocketOpts : trayFilledSocketOpts,
+            (incomingHidden || (isShifting && shiftTakeoffIdx < 0)) ? trayEmptySocketOpts : trayFilledSocketOpts,
         );
+        if (shiftTakeoffIdx >= 0) {
+            // 留槽余豆延迟补位期间，原被扫珠仍在等待起飞 ⇒ 继续渲染原槽待起飞珠体直至刷子扫过离槽。
+            const takeoffColor = snap.flightColors[shiftTakeoffIdx]!;
+            const tb = trayBeadDraft;
+            tb.size = TRAY_SLOT; tb.targetColorIdx = takeoffColor; tb.drawInset = trayInset;
+            tb.hideHole = isHolelessBeadStyle(snap.beadStyle); tb.maskGauge = beadStyleHoleGauge(snap.beadStyle);
+            tb.lift = tb.liftX = 0; tb.scale = tb.scaleX = tb.scaleY = 1; tb.inks = inks; tb.styleId = snap.beadStyle;
+            tb.shadowAlpha = tb.contactAlpha = tb.contactWidth = tb.shadowDy = tb.lodLayers = tb.dimMix = tb.forceVector = tb.flight = tb.melt = undefined;
+            drawFilledBead(builder, cx, cy, takeoffColor, tb);
+        }
         // `[WXG-T-1357 · spec §2.6]` 非默认主题解锁行槽位深墨细环（随 rowAlpha 渐显）。
         // `[T-Fix-01]` 层序：内槽之后、珠体与分离影之前（避免槽环压画在珠面上）。
         if (!theme.isClassic && !dashed) {

@@ -174,14 +174,10 @@ describe('Phase 1 · 决策 1A：付费与广告腿统一智能执行 + GPU 光�
     expect(h.game.snapshot.powerupPlaqueText).toContain('归位 ');
     expect(h.game.powerups.bought('windowRestore')).toBe(1);
     expect(h.game.snapshot.powerupInventory.windowRestore).toBe(0);
-    expect(h.game.snapshot.flightCount).toBeGreaterThan(0);
-    const dstSet = new Set<string>();
-    for (let i = 0; i < h.game.snapshot.flightKinds.length; i++) {
-      if (h.game.snapshot.flightKinds[i] !== 3) continue;
-      const key = `${h.game.snapshot.flightToRows[i]},${h.game.snapshot.flightToCols[i]}`;
-      expect(dstSet.has(key)).toBe(false);
-      dstSet.add(key);
-    }
+    // v11 方案 A「烘焙烫纸贴片」不再发 2× 交换飞豆，改为框内原地 A→暖白高亮→B + 烫纸揭开。
+    expect(h.game.snapshot.powerupFxKind).toBe('windowRestore');
+    expect(h.game.snapshot.powerupIronRows).toBeGreaterThan(0);
+    expect(h.game.snapshot.powerupIronCols).toBeGreaterThan(0);
   });
 
   it('0 库存点抖豆筛 → 看激励视频发奖 ⇒ 先进入可拖动筛圈框选，确认后发射 GPU powerup-sweep 并展示筛出浮牌', () => {

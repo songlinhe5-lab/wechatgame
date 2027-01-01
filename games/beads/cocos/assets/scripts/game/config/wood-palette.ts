@@ -179,3 +179,25 @@ export const COMBO_PLAQUE_INK = {
     lv4Crown: '#FFF6E8',
     lv4Text: '#FFF6E8',
 } as const;
+
+/** `[WXG-T-1519]` 烘焙烫纸熨贴片色单源（纸面、折耳、热锋、釉面清光与珠面暖白高亮）。 */
+export const IRON_PARCHMENT_INK = {
+    paperFill: '#FFFDF4',
+    paperBack: '#FFFDF9',
+    paperBorder: '#C99D5A',
+    paperStitch: '#D9B67C',
+    paperShadow: '#4A341B',
+    heatGold: '#FFE294',
+    heatCore: '#FFFDF5',
+    sheenHalo: '#FFF8E4',
+    sheenCore: '#FFFFFF',
+    beadGlowFill: '#FFF9E8',
+    beadGlowStroke: '#FFD56B',
+} as const;
+
+/** `[WXG-T-1519]` 挑色盘胡桃木镶金分豆碟程序化兜底色单源（贴图未就绪时使用）。 */
+export const SIEVE_DISH_INK = {
+    outerWood: '#5A3418',
+    goldRim: '#EBC46E',
+    innerWell: '#3C200D',
+} as const;

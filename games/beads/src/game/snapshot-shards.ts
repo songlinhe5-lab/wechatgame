@@ -148,7 +148,7 @@ export const FX_SHARD_FIELDS = [
     // `[WXG-T-1146]` Focus Dim 退让斜坡（与抬起同时钟触发点 ⇒ 特效片，`FeedbackFx` 写出）。
     'focusDimProgress',
     'solverProgress', 'solverCellRows', 'solverCellCols', 'solverCellCount',
-    'solverLandRows', 'solverLandCols', 'solverLandSteps', 'solverLandCount',
+    'solverLandRows', 'solverLandCols', 'solverLandSteps', 'solverLandOldColors', 'solverLandCount',
     'groupLandRows', 'groupLandCols', 'groupLandSteps', 'groupLandCount', 'groupLandElapsedMs',
     'trayLandSlots', 'trayLandSteps', 'trayLandCount', 'trayLandElapsedMs',
     // [WXG-T-1149 · TODO-FLOW-04] 三路径独立飞行池 + 到达后 fillPop。
@@ -196,6 +196,9 @@ export const FX_SHARD_FIELDS = [
     'aimingColorIdx', 'aimingTotalForColor', 'aimingCanFinishColor', 'aimingColorCount', 'aimingColors', 'aimingColorFinishMask',
     'aimingTrayMaskLo', 'aimingTrayMaskHi', 'aimingTrayCap', 'aimingTrayHolding',
     'sieveRasterElapsedMs', 'sieveRasterColorIdx', 'sieveRasterCount', 'sieveRasterCells', 'sieveRasterMinDiag', 'sieveRasterSpanDiag',
+    'sieveFunnelElapsedMs', 'sieveFunnelTotalMs', 'sieveFunnelGatherMs', 'sieveFunnelChurnEndMs',
+    'sieveFunnelHubRow', 'sieveFunnelHubCol', 'sieveFunnelColorIdx', 'sieveFunnelCount',
+    'sieveFunnelSrcKind', 'sieveFunnelSrcA', 'sieveFunnelSrcB',
     'hourglassFxProgress',
     'powerupPlaqueText', 'powerupPlaqueProgress', 'powerupPlaqueKind',
     'powerupSieveRow', 'powerupSieveCol', 'powerupSieveRadius',

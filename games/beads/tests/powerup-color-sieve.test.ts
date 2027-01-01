@@ -263,9 +263,9 @@ describe('WXG-T-1517 · 零误触切色、确认触发、托盘顺补与光栅/�
     expect(priv._fx.powerupVfx.sieveRasterPending).toBe(true);
     expect(game.snapshot.colorWaveProgress).toBe(0);
 
-    // 推进直到飞行全部落地 → 进入光栅播放期
+    // 推进直到飞行全部落地 → 进入光栅播放期（v12 舒缓漏斗+吐豆 ≈ 2.1s）
     let enteredRaster = false;
-    for (let i = 0; i < 120; i++) {
+    for (let i = 0; i < 220; i++) {
       game.update(0.016);
       const s = game.snapshot;
       if (s.sieveRasterElapsedMs >= 0) {

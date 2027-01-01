@@ -435,7 +435,15 @@ export class PowerupAimingController {
       return;
     }
     const sel = selectTraySweepSlots(h.grid, h.tray, TRAY_RESTORE_SLOT_CAPS[lv]);
-    h.fx.powerupVfx.setAimingTraySweep(sel.slots, sel.holdingTotal, sel.cap);
+    let emptyCount = 0;
+    for (let gr = 0; gr < h.grid.rows; gr++) {
+      for (let gc = 0; gc < h.grid.cols; gc++) {
+        const cell = h.grid.cell(gr, gc);
+        if (cell && !cell.void && cell.state === 'empty') emptyCount += 1;
+      }
+    }
+    const previewSlots = sel.slots.length > emptyCount ? sel.slots.slice(0, emptyCount) : sel.slots;
+    h.fx.powerupVfx.setAimingTraySweep(previewSlots, sel.holdingTotal, sel.cap);
   }
 
   cancel(): void {

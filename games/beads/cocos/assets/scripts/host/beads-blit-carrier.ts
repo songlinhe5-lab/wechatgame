@@ -393,6 +393,10 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     [DIALOG_CONTENT_TEXTURES.comboPlaqueLv2Bronze]: { path: 'ui_combo_plaque_lv2_bronze_9s' },
     [DIALOG_CONTENT_TEXTURES.comboPlaqueLv3Gold]: { path: 'ui_combo_plaque_lv3_gold_9s' },
     [DIALOG_CONTENT_TEXTURES.comboPlaqueLv4Molten]: { path: 'ui_combo_plaque_lv4_molten_9s' },
+    // `[v15 · Figma Sunburst]` 挑色盘一体式工具条 + 手作胡桃木镶金分豆碟。
+    [DIALOG_CONTENT_TEXTURES.sieveDockBg9s]: { path: 'ui_sieve_dock_bg_9s' },
+    [DIALOG_CONTENT_TEXTURES.sieveDockConfirm9s]: { path: 'ui_sieve_dock_confirm_9s' },
+    [DIALOG_CONTENT_TEXTURES.sieveSortingDish]: { path: 'vfx_sieve_sorting_dish' },
 
     // `[2026-11-21]` v2 结算整张木牌 + 金星入包（sharp 调色板量化，`.meta` 由编辑器 asset-db 签发）。
     // 配套投放金星：木牌挂容器 `BlitLayerUI`，程序化五角星（`Graphics`）会被整片不透明木牌盖住。
@@ -1163,6 +1167,9 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
             this._poolSizeH[slot] = drawH;
         }
         if (sp.node.scale.x !== fit) { sp.node.setScale(fit, fit, 1); _setterHits.setScale += 1; }
+        const rawRot = cmd.fx !== undefined ? cmd.fx['rotDeg'] : undefined;
+        const wantAngle = typeof rawRot === 'number' && Number.isFinite(rawRot) ? rawRot : 0;
+        if (sp.node.angle !== wantAngle) sp.node.angle = wantAngle;
         if (sp.spriteFrame !== frame) { sp.spriteFrame = frame; _setterHits.setSpriteFrame += 1; }
         // blit 的 x/y 是左下角（设计系），Sprite 锚点是中心 ⇒ 补半宽高。
         // `[WXG-T-1112]` 引擎 `setPosition` **无等值短路**（3.8.8 实核：每次必走

@@ -195,8 +195,8 @@ export function buildPowerupCoordinatorHost(t: InputPowerupCrashWiringTarget): P
     emit(type, payload) { t._emit(type, payload); },
     reportPowerupCommand(type, effectiveLevel, meta) { t._reportPowerupCommand(type, effectiveLevel, meta); },
     armSolverFx(cells, type) { t._solverFx.arm(cells, type); },
-    armVisualSolverFx(namedCells, landCells, landSteps, type, waveImpacts) {
-      t._solverFx.armVisual(namedCells, landCells, landSteps, type, waveImpacts);
+    armVisualSolverFx(namedCells, landCells, landSteps, type, waveImpacts, landOldColors) {
+      t._solverFx.armVisual(namedCells, landCells, landSteps, type, waveImpacts, landOldColors);
     },
     get boardLayout() { return t._play._layout; },
     trayDrawRows: () => t._trayDrawRows(),

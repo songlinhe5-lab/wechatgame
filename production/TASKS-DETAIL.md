@@ -15,6 +15,16 @@
 
 ---
 
+## WXG-T-1519
+- **标题**：beads·道具动效定稿(烫纸熨贴/撞球扫刷/胡桃木分豆碟与DockC)
+- **负责**：本会话 · **状态**：✅ 完成（2027-01-02）
+- **改动摘要**：
+  1. **熨贴片（`windowRestore`）**：定稿方案 A「烘焙烫纸贴片」（覆压 0–220ms → 透纸热变 `A→暖白高亮→B` 160–860ms → 顺角揭纸 840–1160ms → 整块清透釉光 900–1280ms），外缘轻蒸汽 + 四角微星，大小窗统一无飞豆对冲。
+  2. **扫豆刷（`trayRestore`）**：定稿舒缓加长 Accelerando 节奏（`620ms` 主飞程 / `400ms` 76% 撞球弹开 / `90ms` 基准间隔 + 前 4 颗额外延迟 / `2150ms` 封顶），逐行清扫、越木框起飞、留槽余豆延迟补位。
+  3. **挑色盘（`randomRestore`）**：接入 Figma `gpt-image-2.5-sunburst` 产出的 3 套成品贴图及 Cocos CLI 自动签发 `.meta`——**Dock C** 一体式胡桃木镶金工具条底板 `ui_sieve_dock_bg_9s`（53 KiB）+ 鎏金确认胶囊 `ui_sieve_dock_confirm_9s`（37 KiB）+ **胡桃木镶金分豆碟 B** `vfx_sieve_sorting_dish`（34 KiB，`256×256` RGBA，`leak(1..6)=0`）；渲染层新增独立 `'sieveDish'` 容器封装（胡桃木碟 → 碟内真拼豆 → 入碟/出碟飞行豆），实现「轻落碟 → 散豆入碟可见堆放 → 圆周轻筛 → 逐颗弹出真实递减 + 76% 撞球弹开 → 空碟抬收退场 → 45° 光栅」；`beads-blit-carrier.ts` 支持 `rotDeg` 轻摆；`powerup-gpu-fx.ts` 移除旧水汽云雾改为落碟微晕 + 碟口细金星。
+  4. **全局体验铁律**：全部落珠（单颗手动 & 道具批量）取消圆形光圈；动画期间绝不冻结倒计时；`powerup-color-sieve.test.ts` 等待帧上限由 120 调至 220 适配加长节奏；同步拆分 `sieve-dish-vfx.ts` / `parchment-iron-vfx.ts` / `sieve-funnel-state.ts` 并将裸 hex 收入 `wood-palette.ts`（`IRON_PARCHMENT_INK` / `SIEVE_DISH_INK`），`check:arch` 降至 3 项存量基线（0 新增违规）。
+- **验证**：`v15` 纯 Cocos 3.8.8 (WebGL) 实拍视频（`powerup-02-random-restore-v15-dish.mp4`，526 帧 / 8.8s）与 `v13` 全六段演示（`01/01b/02/03/03b/04`）均经用户确认满意；6 组核心定向单测（`powerup-tray-cap` / `powerup-color-sieve` / `snapshot-projection` / `powerup-phase1-unification` / `powerup-gpu-vfx-polish` / `vfx-workshop-classic-lab`）46/46 全绿；`framework:sync:check` / `typecheck` / `check:es5spread` / `check:secrets` / `check:links` / `cocos:check` / `check:texture-parity`（125/125 & 143/143）/ `check:tasks` / `harness:build` / `harness:smoke` / `kb:check` 全绿；`check:arch` 3 项（均系 `origin/develop` 既有基线，`BeadsBootstrap.ts:507`、`powerup-coordinator.ts`、`shared.ts`）；其余存量门禁债（`check:assets` 孤儿 `ui_menu_backdrop_blur`、`check:contracts` `render.ts`、`check:frozen-values` 与 `ui-golden`/`bead-style-seal`/`save-schema`）均原样保留未动。
+
 ## WXG-T-1518
 - **标题**：beads·扫豆刷纯底槽分阶上限24/36/48、三主动道具统一100豆与全三件统一预览确认
 - **负责**：本会话 · **状态**：✅ 完成（2027-01-01）

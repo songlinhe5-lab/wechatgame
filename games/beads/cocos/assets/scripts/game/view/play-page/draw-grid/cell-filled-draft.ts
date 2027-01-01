@@ -12,7 +12,7 @@
  */
 import { beadStyleHoleGauge, isHolelessBeadStyle } from '../../../config/tuning/bead-style';
 import { COLOR_WAVE_COL_DELAY_MS, COLOR_WAVE_FLASH_MS, COLOR_WAVE_LIFT_PX, IRON_BULGE_RATIO, WAVE_BEAD_LOD_LAYERS } from '../../../config/tuning/motion-wave';
-import { GROUP_LAND_DROP_PX } from '../../../config/tuning/motion-solver';
+import { GROUP_LAND_DROP_PX, IRON_GLOW_BAND_GAP_MS, IRON_GLOW_BEAD_MS, IRON_GLOW_OUTSIDE_DELAY_MS, IRON_GLOW_START_MS } from '../../../config/tuning/motion-solver';
 import { SELECT_LIFT_ANGLE, SELECT_LIFT_PX } from '../../../config/tuning/motion-feedback';
 import { FLIGHT_KIND_BOARD_TO_TRAY, FLIGHT_POOL_MAX } from '../../../config/tuning/motion-flight';
 import { TILE_BLEED } from '../../../config/tuning/board';
@@ -37,7 +37,7 @@ import {
     waveEnvelope,
     type ImpactSquashState,
 } from '../../scene-vfx';
-import { solverLandStep } from '../shared';
+import { solverLandIndex } from '../shared';
 import type { FilledCellEval, GridFrameCtx } from './base-helpers';
 
 // `[WXG-T-1285 · spec §3.5]` J1-1 冲击包络 scratch（模块级复用，⛔ 不进 drawGrid 每帧新建）；
@@ -87,6 +87,7 @@ const evalSlot: FilledCellEval = {
     glHidden: false,
     flightHidden: false,
     impactFlashA: 0,
+    ironGlowA: 0,
     detentDy: 0,
     beadColor: 0,
 };
@@ -147,7 +148,8 @@ export function evalFilledCell(
     const popActive = isPop && !isWave;
     // G2′ 相 B：本格若是落座格 ⇒ 走**逐颗队列**通道（每颗一份完整 120ms 包络、
     // 由 `SOLVER_STAGGER_MS` 错位起播），与 G1 单槽互斥（game 侧已保证不重叠）。
-    const solverStep = solverLandStep(snap, i, j);
+    const solverIdx = solverLandIndex(snap, i, j);
+    const solverStep = solverIdx >= 0 ? snap.solverLandSteps[solverIdx]! : -1;
     const solverPopP = solverStep >= 0 && solverT > 0 ? solverBeadProgress(solverT, solverStep) : 0;
     // [T-244 七批] 组落座：`step` = **落珠序号** ⟹ 每颗等差错峰（80ms 预算内均分，总时长恒 200ms）。
     // 「由近及远」由 `planGroupFill` 填充序保证（被点格 + BFS）。
@@ -295,8 +297,31 @@ export function evalFilledCell(
     if (snap.solverPowerupKind === 'randomRestore' && solverStep >= 0 && solverPopP > 0) {
         draft.lift = (draft.lift ?? 0) + sieveHopLiftPx(solverPopP, snap.reduceMotion);
     }
-    if (snap.solverPowerupKind === 'windowRestore' && solverStep >= 0 && solverPopP > 0 && !snap.reduceMotion) {
-        draft.lift = (draft.lift ?? 0) - Math.sin(Math.PI * solverPopP) * 3.5;
+    let ironFlipColor = 0;
+    let ironGlowA = 0;
+    if (snap.solverPowerupKind === 'windowRestore' && solverIdx >= 0 && !snap.reduceMotion) {
+        // v10 统一过渡：A色 → 暖白高亮 → B色（零压扁翻转；10+band 为框外被动换色源豆，柔和略延）。
+        const oldCol = snap.solverLandOldColors[solverIdx] ?? 0;
+        const isOutside = solverStep >= 10;
+        const band = isOutside ? solverStep - 10 : solverStep;
+        const startMs = IRON_GLOW_START_MS + band * IRON_GLOW_BAND_GAP_MS + (isOutside ? IRON_GLOW_OUTSIDE_DELAY_MS : 0);
+        const localMs = solverT - startMs;
+        if (localMs < 0) {
+            if (oldCol > 0) ironFlipColor = oldCol;
+        } else if (localMs < IRON_GLOW_BEAD_MS) {
+            const u = localMs / IRON_GLOW_BEAD_MS;
+            let glow = 0;
+            if (u < 0.45) {
+                if (oldCol > 0) ironFlipColor = oldCol;
+                glow = Math.sin((u / 0.45) * Math.PI * 0.5);
+            } else {
+                glow = Math.cos(((u - 0.45) / 0.55) * Math.PI * 0.5);
+            }
+            ironGlowA = glow * (isOutside ? 0.68 : 0.90);
+            const s = 1 + (isOutside ? 0.04 : 0.07) * glow;
+            draft.scaleX = s;
+            draft.scaleY = s;
+        }
     }
     // G7 轻压（§1.6.7）：就位格。优先级 pop/wave > denied（同格重叠窗口让位；
     // 实际上就位格不会进 pop/wave，防御性排序）。scale 只进珠体 = `draft.scale`
@@ -370,10 +395,11 @@ export function evalFilledCell(
     evalSlot.glHidden = glHidden;
     evalSlot.flightHidden = flightHidden;
     evalSlot.impactFlashA = impactFlashA;
+    evalSlot.ironGlowA = ironGlowA;
     evalSlot.detentDy = popProgress > 0 && !snap.reduceMotion && cell.beadColorIdx === cell.colorIdx
         ? impactDetentDy(popProgress, snap.beadStyle, false) * liftScale
         : 0;
-    evalSlot.beadColor = cell.beadColorIdx || cell.colorIdx;
+    evalSlot.beadColor = ironFlipColor > 0 ? ironFlipColor : (cell.beadColorIdx || cell.colorIdx);
     return evalSlot;
 }
 

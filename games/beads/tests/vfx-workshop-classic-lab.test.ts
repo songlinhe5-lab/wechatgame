@@ -116,7 +116,7 @@ describe('WXG-T-1460 午后工坊 VfxLab 黄金样板契约与静态红线门禁
     const powerupSrc = readFileSync(resolve(VFX_SCRIPTS_DIR, 'powerup-gpu-fx.ts'), 'utf8');
     expect(powerupSrc).toContain("'ringFrost'");
     expect(powerupSrc).toContain("'rimFrost'");
-    expect(powerupSrc).toContain("'sheen'");
+    expect(powerupSrc).toContain("'softGlow'");
     expect(powerupSrc).toContain('spawnRibbonArc');
     expect(powerupSrc).not.toContain('1.4, 9.6');
 

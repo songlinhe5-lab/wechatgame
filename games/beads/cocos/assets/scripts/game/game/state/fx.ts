@@ -72,6 +72,17 @@ export interface FxSnapshotFields {
   sieveRasterCells: number[];
   sieveRasterMinDiag: number;
   sieveRasterSpanDiag: number;
+  sieveFunnelElapsedMs: number;
+  sieveFunnelTotalMs: number;
+  sieveFunnelGatherMs: number;
+  sieveFunnelChurnEndMs: number;
+  sieveFunnelHubRow: number;
+  sieveFunnelHubCol: number;
+  sieveFunnelColorIdx: number;
+  sieveFunnelCount: number;
+  sieveFunnelSrcKind: number[];
+  sieveFunnelSrcA: number[];
+  sieveFunnelSrcB: number[];
   /** 定格沙漏跨屏彗星与冰霜波进度（0 = 非激活）。 */
   hourglassFxProgress: number;
   /** 道具结算浮牌（空串/0 = 非激活）。 */
@@ -90,6 +101,7 @@ export interface FxSnapshotFields {
   solverLandRows: number[];
   solverLandCols: number[];
   solverLandSteps: number[];
+  solverLandOldColors: number[];
   solverLandCount: number;
   /** [T-244] 组归位落座队列（`step` = BFS 序号；`elapsedMs` 单调时钟）。 */
   groupLandRows: number[];
@@ -272,6 +284,17 @@ export function createFxShard(): FxSnapshotFields {
     sieveRasterCells: new Array<number>(SIEVE_RASTER_MAX_CELLS * 2).fill(-1),
     sieveRasterMinDiag: 0,
     sieveRasterSpanDiag: 1,
+    sieveFunnelElapsedMs: -1,
+    sieveFunnelTotalMs: 0,
+    sieveFunnelGatherMs: 420,
+    sieveFunnelChurnEndMs: 760,
+    sieveFunnelHubRow: -1,
+    sieveFunnelHubCol: -1,
+    sieveFunnelColorIdx: -1,
+    sieveFunnelCount: 0,
+    sieveFunnelSrcKind: new Array<number>(48).fill(0),
+    sieveFunnelSrcA: new Array<number>(48).fill(-1),
+    sieveFunnelSrcB: new Array<number>(48).fill(-1),
     hourglassFxProgress: 0,
     powerupPlaqueText: '',
     powerupPlaqueProgress: 0,
@@ -285,6 +308,7 @@ export function createFxShard(): FxSnapshotFields {
     solverLandRows: new Array<number>(SOLVER_MAX_CELLS * 2).fill(-1),
     solverLandCols: new Array<number>(SOLVER_MAX_CELLS * 2).fill(-1),
     solverLandSteps: new Array<number>(SOLVER_MAX_CELLS * 2).fill(-1),
+    solverLandOldColors: new Array<number>(SOLVER_MAX_CELLS * 2).fill(0),
     solverLandCount: 0,
     // 与 game 侧队列同一常量（GROUP_LAND_MAX）。
     groupLandRows: new Array<number>(GROUP_LAND_MAX).fill(-1),

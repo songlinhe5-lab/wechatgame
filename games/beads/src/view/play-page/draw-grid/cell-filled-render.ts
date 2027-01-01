@@ -11,7 +11,7 @@
 import type { RenderModelBuilder } from '@wxgame/framework';
 import { COLOR_WAVE_GLAZE_ALPHA, COLOR_WAVE_LOCK_RING_ALPHA, COLOR_WAVE_RING_ALPHA, COLOR_WAVE_RING_LINEWIDTH } from '../../../config/tuning/motion-wave.js';
 import { SIEVE_RASTER_CELL_WINDOW_MS, SIEVE_RASTER_START_DELAY_MS, SIEVE_RASTER_SWEEP_MS } from '../../../config/tuning/motion-solver.js';
-import { WOOD_CONTROL_INK } from '../../../config/wood-palette.js';
+import { IRON_PARCHMENT_INK, WOOD_CONTROL_INK } from '../../../config/wood-palette.js';
 import { DENIED_PRESS_SHAKE_PX, DENIED_RING_LINEWIDTH } from '../../../config/tuning/motion-hint.js';
 import { TILE_BLEED } from '../../../config/tuning/board.js';
 import type { BeadsSnapshot } from '../../../game/state.js';
@@ -90,7 +90,7 @@ export function renderFilledCell(
         tileOpts, hideBoard, hideBeads, dimMix, activeColor, beadDrawInset,
         boardScale, ironState, settleGlint, focusInk, blockCueOn, blockRingA, cue, solverHintA,
     } = ctx;
-    const { popProgress, cwFlash, named, deniedP, fuseP, sx, sy, groupLift, dropLift, glHidden, flightHidden, impactFlashA, detentDy, beadColor } = ev;
+    const { popProgress, cwFlash, named, deniedP, fuseP, sx, sy, groupLift, dropLift, glHidden, flightHidden, impactFlashA, ironGlowA, detentDy, beadColor } = ev;
     const opts = ev.opts;
     // B0 连续目标色底图：与 empty 分支同图元同色档 ⇒ 整片谜面一张图（v1.5-r8）。
     // ⛔ 锁格心、不吃 lift / scale / pop 包络（§1.6.1 P0 陷阱 #2）。
@@ -218,6 +218,17 @@ export function renderFilledCell(
             builder.rect(sx - flashHalf, sy - flashHalf, flashHalf * 2, flashHalf * 2, {
                 fill: withAlpha(BEAD_HIGHLIGHT_HEX, impactFlashA),
                 radius: flashHalf * 0.8,
+            });
+        }
+        // v10 熨贴片 A色 → 暖白高亮 → B色 罩层（双端无条件渲染，同容器 graphics 通道位于 bead blit 之上）。
+        if (ironGlowA > 0.01) {
+            const sz = (opts.size ?? snap.gridCell) * (opts.scaleX ?? 1);
+            const half = sz * 0.44;
+            builder.rect(sx - half, sy - half, half * 2, half * 2, {
+                fill: withAlpha(IRON_PARCHMENT_INK.beadGlowFill, ironGlowA),
+                stroke: withAlpha(IRON_PARCHMENT_INK.beadGlowStroke, ironGlowA * 0.72),
+                lineWidth: 2,
+                radius: half * 0.36,
             });
         }
         if (fuseP > 0) {

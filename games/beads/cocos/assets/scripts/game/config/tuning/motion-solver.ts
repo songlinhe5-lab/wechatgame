@@ -117,6 +117,14 @@ export function solverSequenceMs(count: number): number {
   return SOLVER_HINT_MS + SOLVER_STAGGER_MS * (n - 1) + SOLVER_PER_BEAD_MS;
 }
 
+/** 熨贴片 v11 统一过渡时长真源（game/view 共用，消除 solverT 3.25× 错位加速）：A色 → 暖白高亮 → B色，配合烘焙烫纸三拍（覆压 0–220ms / 透纸热变 160–840ms / 顺角揭纸+釉光 840–1280ms）。 */
+export const IRON_GLOW_START_MS = 180;
+export const IRON_GLOW_BAND_GAP_MS = 58;
+export const IRON_GLOW_OUTSIDE_DELAY_MS = 70;
+export const IRON_GLOW_BEAD_MS = 340;
+export const IRON_GLOW_TOTAL_MS =
+  IRON_GLOW_START_MS + 8 * IRON_GLOW_BAND_GAP_MS + IRON_GLOW_OUTSIDE_DELAY_MS + IRON_GLOW_BEAD_MS;
+
 /* G3 `vfx_powerup_sweep` — 道具生效扫光（WXG-T-146，T-128 动态质感章落码②）。
    规格正本 = assets-spec §1.6.3；毫秒真源 = ux-spec §5「道具生效」行（400ms）。
    同样属表现层动效参数 ⇒ 落 tuning，**不进 systems-index §3**。 */
@@ -131,7 +139,7 @@ export const SWEEP_X_TO = 1010;
 /* [WXG-T-1290 · spec §3.4] 三道具专属手作演出（包 C）——纯表现层动效参数 ⇒ 落 tuning，
    **不进 systems-index §3**（与 SWEEP_* / SOLVER_* 同口径）。保持 SWEEP_MS / SOLVER_* 原值不动。 */
 /** 烫熨（windowRestore）演出全长 / 压框压下窗 / 压框峰值缩放 / 暖光底 α 上阈 / 热波 α 上阈 / 蒸汽数 / 上飘像素。 */
-export const POWERUP_FX_IRON_MS = 480;
+export const POWERUP_FX_IRON_MS = 1280;
 export const POWERUP_IRON_PRESS_MS = 160;
 export const POWERUP_IRON_PRESS_SCALE = 1.08;
 export const POWERUP_IRON_FILL_ALPHA = 0.16;
@@ -160,9 +168,9 @@ export const POWERUP_SWAP_ARC_MAX = 49;
  * → 呼吸间隔 `POST_GAP_MS` → 若整色齐整再释放 `colorWave`。
  */
 export const SIEVE_RASTER_START_DELAY_MS = 40;
-export const SIEVE_RASTER_SWEEP_MS = 420;
-export const SIEVE_RASTER_CELL_WINDOW_MS = 220;
-export const SIEVE_RASTER_POST_GAP_MS = 180;
+export const SIEVE_RASTER_SWEEP_MS = 540;
+export const SIEVE_RASTER_CELL_WINDOW_MS = 280;
+export const SIEVE_RASTER_POST_GAP_MS = 220;
 export const SIEVE_RASTER_MAX_CELLS = 64;
 /**
  * 扫光下/上沿。上沿取 `HUD_BAND.yMin` 而**不写字面 1214**（§3.1 顶部 HUD 带为冻结真源）：

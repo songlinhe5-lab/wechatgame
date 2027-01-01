@@ -13,62 +13,84 @@ export const FLIGHT_KIND_BOARD_TO_TRAY = 1;
 export const FLIGHT_KIND_TRAY_TO_BOARD = 2;
 export const FLIGHT_KIND_BOARD_TO_BOARD = 3;
 
-/** 盘→托：单颗 200–240ms（轻线性珠帘节奏）。 */
-export const FLIGHT_BOARD_TO_TRAY_MS_MIN = 200;
-export const FLIGHT_BOARD_TO_TRAY_MS_MAX = 240;
-export const FLIGHT_BOARD_TO_TRAY_MS = 220;
-export const FLIGHT_BOARD_TO_TRAY_STAGGER_MS = 10;
-export const FLIGHT_BOARD_TO_TRAY_SPREAD_MAX_MS = 45;
+/** 盘→托：单颗 240–320ms（清晰珠帘节奏）。 */
+export const FLIGHT_BOARD_TO_TRAY_MS_MIN = 240;
+export const FLIGHT_BOARD_TO_TRAY_MS_MAX = 320;
+export const FLIGHT_BOARD_TO_TRAY_MS = 280;
+export const FLIGHT_BOARD_TO_TRAY_STAGGER_MS = 24;
+export const FLIGHT_BOARD_TO_TRAY_SPREAD_MAX_MS = 240;
 
-/** 托→盘：单颗 200–240ms（与盘→托同拍，成串清晰可见）。 */
-export const FLIGHT_TRAY_TO_BOARD_MS_MIN = 200;
-export const FLIGHT_TRAY_TO_BOARD_MS_MAX = 240;
-export const FLIGHT_TRAY_TO_BOARD_MS = 220;
+/** 托→盘：单颗 240–320ms（与盘→托同拍，成串清晰可见）。 */
+export const FLIGHT_TRAY_TO_BOARD_MS_MIN = 240;
+export const FLIGHT_TRAY_TO_BOARD_MS_MAX = 320;
+export const FLIGHT_TRAY_TO_BOARD_MS = 280;
 export const FLIGHT_TRAY_TO_BOARD_LARGE_N = 6;
-export const FLIGHT_TRAY_TO_BOARD_SPREAD_MIN_MS = 70;
-export const FLIGHT_TRAY_TO_BOARD_SPREAD_MAX_MS = 90;
-export const FLIGHT_TRAY_TO_BOARD_SPREAD_MS = 80;
+export const FLIGHT_TRAY_TO_BOARD_SPREAD_MIN_MS = 140;
+export const FLIGHT_TRAY_TO_BOARD_SPREAD_MAX_MS = 240;
+export const FLIGHT_TRAY_TO_BOARD_SPREAD_MS = 180;
 
 /** 落子飞行轻线性珠帘队列饱和颗数与总跨度上限（ms）。 */
 export const FLIGHT_PLACE_BEZIER_SAT_COUNT = 20;
-export const FLIGHT_PLACE_BEZIER_SPREAD_MS = 280;
+export const FLIGHT_PLACE_BEZIER_SPREAD_MS = 720;
 
 /**
  * 落子/取回飞豆轻线性错峰延迟（闭式零分配）：
- * 前 4 颗略疏（+28/+26/+24/+22ms），第 5 颗起保持 18ms/颗均匀排队，总跨度封顶 280ms。
+ * 前 4 颗略疏（+28/+26/+24/+22ms），第 5 颗起保持 36ms/颗均匀排队，总跨度封顶 720ms。
  */
 export function placementFlightDelayMs(order: number): number {
   if (order <= 0) return 0;
   const k = Math.min(order, FLIGHT_PLACE_BEZIER_SAT_COUNT);
   const head = Math.min(k, 4);
   const lead = head * 10 - head * (head - 1);
-  return Math.min(FLIGHT_PLACE_BEZIER_SPREAD_MS, k * 18 + lead);
+  return Math.min(FLIGHT_PLACE_BEZIER_SPREAD_MS, k * 36 + lead);
 }
 
 /** 托盘重排滑行 / 跨行跳槽补位动画常量（纯表现层，零 Tray 数据改动）。 */
 export const TRAY_SHIFT_MAX_SLOTS = 48;
-export const TRAY_SHIFT_MS = 165;
+export const TRAY_SHIFT_MS = 260;
 export const TRAY_SHIFT_STAGGER_MS = 12;
 export const TRAY_SHIFT_STAGGER_MAX_MS = 72;
 export const TRAY_SHIFT_HOP_ARC_PX = 24;
 
-/** 盘→盘：单颗 140–180ms；低拱弧高度 clamp(dist×0.18,18,42)。 */
-export const FLIGHT_BOARD_TO_BOARD_MS_MIN = 140;
-export const FLIGHT_BOARD_TO_BOARD_MS_MAX = 180;
-export const FLIGHT_BOARD_TO_BOARD_MS = 160;
+/** 盘→盘：单颗 200–260ms；低拱弧高度 clamp(dist×0.18,18,42)。 */
+export const FLIGHT_BOARD_TO_BOARD_MS_MIN = 200;
+export const FLIGHT_BOARD_TO_BOARD_MS_MAX = 260;
+export const FLIGHT_BOARD_TO_BOARD_MS = 230;
 export const FLIGHT_ARC_DIST_RATIO = 0.18;
 export const FLIGHT_ARC_MIN_PX = 18;
 export const FLIGHT_ARC_MAX_PX = 42;
 
-/** 道具专属清晰可读飞行与波浪错峰时序（不影响手动操作 155–175ms 节拍）。 */
-export const POWERUP_IRON_FLIGHT_MS = 340;
-export const POWERUP_IRON_WAVE_GAP_MS = 85;
-export const POWERUP_SIEVE_FLIGHT_MS = 320;
-export const POWERUP_SIEVE_PAIR_GAP_MS = 48;
-export const POWERUP_BRUSH_EVICT_MS = 230;
-export const POWERUP_BRUSH_SWEEP_MS = 290;
-export const POWERUP_BRUSH_SWEEP_GAP_MS = 34;
-export const POWERUP_STAGGER_MAX_MS = 240;
+/** 道具专属清晰可读飞行与波浪错峰时序（v12 舒缓清晰 · 业界上限甜区，不影响手动操作 155–280ms 节拍）。 */
+export const POWERUP_IRON_FLIGHT_MS = 460;
+export const POWERUP_IRON_WAVE_GAP_MS = 80;
+export const POWERUP_SIEVE_FLIGHT_MS = 620;
+export const POWERUP_SIEVE_PAIR_GAP_MS = 88;
+export const POWERUP_BRUSH_EVICT_MS = 400;
+export const POWERUP_BRUSH_SWEEP_MS = 620;
+export const POWERUP_BRUSH_SWEEP_GAP_MS = 90;
+export const POWERUP_STAGGER_MAX_MS = 2150;
+
+function rawPowerupOffsetMs(k: number, baseGapMs: number): number {
+  if (k <= 0) return 0;
+  const head = k < 4 ? k : 4;
+  // 前 4 步增量：24, 18, 12, 6 → 前 head 步累加 = head * (27 - 3 * head)
+  const headExtra = head * (27 - 3 * head);
+  return k * baseGapMs + headExtra;
+}
+
+/** 道具飞豆「前慢后顺（Accelerando）」闭式零分配发车偏移（ms）。 */
+export function powerupStaggerDelayMs(
+  index: number,
+  count: number,
+  baseGapMs: number,
+  maxSpreadMs: number,
+): number {
+  if (index <= 0 || count <= 1) return 0;
+  const raw = rawPowerupOffsetMs(index, baseGapMs);
+  const rawLast = rawPowerupOffsetMs(count - 1, baseGapMs);
+  if (rawLast <= maxSpreadMs || rawLast <= 0) return raw;
+  return Math.round((raw * maxSpreadMs) / rawLast);
+}
 
 /**
  * `[WXG-T-1151 · TODO-FLOW-05 DEC-2]` 智能续选软切入延迟（计划 §3.1 / §3.2-1）。

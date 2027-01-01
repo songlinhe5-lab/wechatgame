@@ -206,9 +206,12 @@ describe('Scenario 4: BeadsBootstrap 主题 / reduceMotion / T0 与 setDesignSiz
 describe('Scenario 5: M2 粒型爆发、沙漏延迟起爆与壳层红线', () => {
   it('powerup-gpu-fx 接入四预设粒子池、真实尺寸、弯弧与沙漏 240ms 延迟；壳层满足 L1–L5 红线', () => {
     const fxSrc = readText('games/beads/cocos/assets/scripts/vfx/powerup-gpu-fx.ts');
-    for (const preset of ["'iron-steam'", "'combo-burst'", "'impact'", "'color-wave'"]) {
+    for (const preset of ["'impact'", "'color-wave'"]) {
       expect(fxSrc).toContain(`spawnParticlePreset(${preset}`);
     }
+    expect(fxSrc).toContain("'softGlow'");
+    expect(fxSrc).toContain("'steamPuff'");
+    expect(fxSrc).toContain("'sparkle'");
     expect(fxSrc).toContain('rw, rh');
     expect(fxSrc).toContain('240, 0');
     expect(fxSrc).toContain('-110');

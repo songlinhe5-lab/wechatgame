@@ -5,7 +5,7 @@
  * 热路径零分配（scratch 全模块级）、零裸 hex；命令流与 Base 逐字节等价。
  */
 import type { RenderModelBuilder } from '@wxgame/framework';
-import { ALL_POWERUP_TILE_TEXTURES, CONFETTI_GOLDEN_ANGLE, HOURGLASS_MAX_USES_PER_LEVEL, POWERUP_BADGE_GLYPH_EDGE, POWERUP_BADGE_INSET, POWERUP_BADGE_RADIUS, POWERUP_BADGE_SIZE, POWERUP_BRUSH_MOTE_COUNT, POWERUP_BRUSH_STRANDS, POWERUP_CARD_RADIUS, POWERUP_IRON_STEAM_COUNT, POWERUP_IRON_STEAM_RISE_PX, POWERUP_SIEVE_SPARKLE_COUNT, POWERUP_TYPES, SWEEP_ALPHAS, TRAY_COLS, powerupCardRects, powerupLabelY, trayPreviewFits, type AllPowerupType } from '../../config/tuning.js';
+import { ALL_POWERUP_TILE_TEXTURES, CONFETTI_GOLDEN_ANGLE, HOURGLASS_MAX_USES_PER_LEVEL, POWERUP_BADGE_GLYPH_EDGE, POWERUP_BADGE_INSET, POWERUP_BADGE_RADIUS, POWERUP_BADGE_SIZE, POWERUP_BRUSH_MOTE_COUNT, POWERUP_BRUSH_STRANDS, POWERUP_CARD_RADIUS, POWERUP_SIEVE_SPARKLE_COUNT, POWERUP_TYPES, SWEEP_ALPHAS, TRAY_COLS, powerupCardRects, powerupLabelY, trayPreviewFits, type AllPowerupType } from '../../config/tuning.js';
 import type { BeadsSnapshot } from '../../game/state.js';
 import { DIALOG_CONTENT_TEXTURES } from '../../config/tuning/dialog.js';
 import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../config/wood-palette.js';
@@ -14,25 +14,21 @@ import { ALL_POWERUP_LABELS } from '../../systems/powerups.js';
 import { drawStateRing } from '../bead-render.js';
 import { menuBitmapReady } from '../meta-widgets.js';
 import { BEAD_HIGHLIGHT_HEX, POWERUP_BADGE_GLYPH, POWERUP_INK_CAP, POWERUP_INK_MAGNET, POWERUP_INK_STAR, POWERUP_INK_STRAW, POWERUP_INK_WAND, withAlpha, type BeadsPalette } from '../palette.js';
-import { SWEEP_LAYER_COUNT, brushStreamlinePointInto, ironPowerupEnvelopeInto, sweepCenterX, sweepQuad, type IronPowerupEnvelope } from '../scene-vfx.js';
+import { SWEEP_LAYER_COUNT, brushStreamlinePointInto, sweepCenterX, sweepQuad } from '../scene-vfx.js';
 import { arcPoints, starPoints, starPointsInto } from '../shape-utils.js';
 import { UI_FONT, bodyFont } from '../ui-theme.js';
 import { uiTintFxForSkin } from '../ui-tint-fx.js';
-import { boardCenterX, boardCenterY, clipXmY, drawWoodFrame9s, flightTrayLayoutFor, ringFitSize } from './shared.js';
-import { drawIronBurstAccent, drawSieveBurstAccent, drawSwapArcs } from './powerup/vfx-burst.js';
+import { boardCenterX, boardCenterY, drawWoodFrame9s, flightTrayLayoutFor, ringFitSize } from './shared.js';
+import { drawSieveBurstAccent, drawSwapArcs } from './powerup/vfx-burst.js';
+import { drawIronPowerupFx } from './powerup/parchment-iron-vfx.js';
 import { drawPowerupCardCrisisGlow } from './powerup/aim-overlay.js';
 const POWERUP_FX_RING_LINEWIDTH = 3; // [WXG-T-1424 · 裁定 B] 道具演出柔金环线宽（环尺寸经 ringFitSize 钳位）
 
 // #region iron-sweep-scratch 烫熨扫光顶点缓存
 // ───────────── 烫熨扫光带 / 星屑顶点 scratch（WXG-T-1164）─────────────────────
 
-// `[WXG-T-1290 · spec §3.4]` 三道具专属演出 scratch（模块级复用，⛔ 不进 drawSweep 每帧新建）。
-// 烫熨包络槽 / 扫豆刷采样点 / 压框矩形 / 热波多边形（裁切前 + 裁后） / 星屑顶点。
-const ironFxScratch: IronPowerupEnvelope = { pressScale: 1, frameAlpha: 0, fillAlpha: 0, waveProgress: 0, waveAlpha: 0, steamProgress: 0 };
+// `[WXG-T-1290 · spec §3.4]` + v11 方案 A 烘焙烫纸三拍演出 scratch（模块级复用，零热路径分配）。
 const brushPtScratch: { x: number; y: number } = { x: 0, y: 0 };
-const cfxRect: number[] = new Array(8).fill(0);
-const cfxWave: number[] = new Array(20).fill(0);
-const cfxWaveClip: number[] = new Array(20).fill(0);
 const cfxStar: number[] = new Array(16).fill(0);
 // G3 白扫复用槽（`polygon()` 建令即拷贝 ⇒ 值语义；每层三层共用同一 8-float 数组逐层覆写）。
 const sweepQuadScratch: number[] = new Array(8).fill(0);
@@ -67,71 +63,6 @@ export function drawSweep(builder: RenderModelBuilder, snap: BeadsSnapshot, them
         sweepQuad(i, cx, sweepQuadScratch, snap.hudDy);
         sweepPaint.fill = withAlpha(sweepHex, SWEEP_ALPHAS[i]!);
         builder.polygon(sweepQuadScratch, sweepPaint, 8);
-    }
-}
-
-/**
- * `[WXG-T-1290 · spec §3.4]` 烫熨（`windowRestore`）演出：窗口锚 6×6 暖铜圆角压框
- * （`1.08×→1.00×` 贴合 + 暖光底 α ≤ 0.16）+ 框内裁切 45° 暖热波（α ≤ 0.22）+ 5 枚
- * 确定性蒸汽微粒上飘。`reduceMotion` ⇒ 静态 1.00× 暖金柔框（包络内已置 0 热波/蒸汽）。
- * 全复用模块级 scratch（`ironFxScratch` / `cfxRect` / `cfxWave` / `cfxWaveClip`）；零裸 hex（`WOOD_CONTROL_INK`）。
- */
-function drawIronPowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p: number, theme: VfxTheme, gpuPowerupVfxActive: boolean): void {
-    const rows = snap.powerupIronRows;
-    const cols = snap.powerupIronCols;
-    if (rows <= 0 || cols <= 0 || snap.powerupIronRow < 0 || snap.powerupIronCol < 0) return;
-    ironPowerupEnvelopeInto(p, snap.reduceMotion, ironFxScratch);
-    const accentHex = theme.isClassic ? WOOD_CONTROL_INK.goldAccent : theme.vfxAccent;
-    const fillHex = theme.isClassic ? WOOD_CONTROL_INK.amberTabTop : theme.vfxGlow;
-    const waveHex = theme.isClassic ? WOOD_CONTROL_INK.amberTabBorder : theme.vfxSecondary;
-    const cell = snap.gridCell;
-    // y-up 窗口矩形（格心 ± 半格；row 小 = 上方 = y 大）。
-    const cx0 = boardCenterX(snap, snap.powerupIronCol) - cell / 2;
-    const cx1 = boardCenterX(snap, snap.powerupIronCol + cols - 1) + cell / 2;
-    const cyTop = boardCenterY(snap, snap.powerupIronRow) + cell / 2;
-    const cyBot = boardCenterY(snap, snap.powerupIronRow + rows - 1) - cell / 2;
-    const w = cx1 - cx0;
-    const h = cyTop - cyBot;
-    const mcx = (cx0 + cx1) * 0.5;
-    const mcy = (cyBot + cyTop) * 0.5;
-    const sw = w * ironFxScratch.pressScale;
-    const sh = h * ironFxScratch.pressScale;
-    // 压框 + 暖光底（GPU 启用且非 reduceMotion 时退让 2D 内衬/热波/蒸汽，只留极轻校准外框，杜绝双轨重影）。
-    const gpuClean = gpuPowerupVfxActive && !snap.reduceMotion;
-    builder.rect(mcx - sw / 2, mcy - sh / 2, sw, sh, {
-        fill: gpuClean ? undefined : withAlpha(fillHex, ironFxScratch.fillAlpha),
-        stroke: withAlpha(accentHex, gpuClean ? ironFxScratch.frameAlpha * 0.55 : ironFxScratch.frameAlpha),
-        lineWidth: gpuClean ? 2 : 3,
-        radius: Math.round(cell * 0.28),
-    });
-    drawIronBurstAccent(builder, snap, p, accentHex, theme, gpuPowerupVfxActive);
-    if (gpuClean) return;
-    // 框内 45° 热波（`u = x − y` 半平面双裁 ∩ 矩形），仅在压合后窗（`waveAlpha > 0`）。
-    const wa = ironFxScratch.waveAlpha;
-    if (wa > 0.005) {
-        const r = cfxRect;
-        r[0] = cx0; r[1] = cyBot; r[2] = cx1; r[3] = cyBot; r[4] = cx1; r[5] = cyTop; r[6] = cx0; r[7] = cyTop;
-        const bandW = (w > h ? w : h) * 0.5;
-        const uMin = cx0 - cyTop;
-        const uMax = cx1 - cyBot;
-        const uc = uMin - bandW + ironFxScratch.waveProgress * (uMax - uMin + bandW);
-        const n1 = clipXmY(r, 4, cfxWave, uc, true);
-        const n2 = clipXmY(cfxWave, n1, cfxWaveClip, uc + bandW, false);
-        if (n2 > 2) {
-            builder.polygon(cfxWaveClip, { fill: withAlpha(waveHex, wa) }, n2 * 2);
-        }
-    }
-    // 蒸汽：`STEAM_COUNT` 枚暖乳微粒自窗心一带等距上飘，α 单峰 `sin(π·sp)` 0 往复。
-    const sp = ironFxScratch.steamProgress;
-    if (sp > 0 && sp < 1) {
-        const steamEnv = Math.sin(Math.PI * sp);
-        const count = POWERUP_IRON_STEAM_COUNT;
-        for (let i = 0; i < count; i++) {
-            const gx = count > 1 ? i / (count - 1) : 0.5;
-            const sx = cx0 + w * (0.2 + 0.6 * gx);
-            const sy = mcy + sh * 0.1 + sp * POWERUP_IRON_STEAM_RISE_PX;
-            builder.circle(sx, sy, cell * 0.09, { fill: withAlpha(WOOD_CONTROL_INK.warmCreamSub, 0.5 * steamEnv) });
-        }
     }
 }
 

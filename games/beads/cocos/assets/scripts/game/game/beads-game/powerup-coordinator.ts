@@ -70,6 +70,7 @@ export interface PowerupCoordinatorHost {
     landSteps: readonly number[],
     type: 'windowRestore' | 'randomRestore',
     waveImpacts?: readonly { readonly step: number; readonly row: number; readonly col: number; readonly colorIdx: number }[],
+    landOldColors?: readonly number[],
   ): void;
   /** 宿主 `usePowerup` / `enter` 即时清零所有提示与倒计时（零同级互引）。 */
   readonly boardLayout?: import('../../config/tuning/board-camera').GridLayout; readonly trayDrawRows?: () => number; onClearAllHints?(): void;

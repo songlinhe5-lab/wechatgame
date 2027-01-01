@@ -157,7 +157,7 @@ export function dispatchIronWaveFlights(
   return pushed;
 }
 
-/** 抖豆筛：按目标序线性错峰发射，互换对共享同一 `delayMs` 清晰同步交换。 */
+/** 挑色盘（原抖豆筛）：1× 非对称单色流（只飞目标色归位豆，被挤出路人豆原地静默换位，消除 2× 对撞噪点）。 */
 export function dispatchSieveOrderedFlights(
   host: PowerupCoordinatorHost,
   displacements: readonly BeadDisplacement[],
@@ -166,31 +166,21 @@ export function dispatchSieveOrderedFlights(
 ): number {
   const n = displacements.length;
   if (n === 0) return 0;
-  const partner = buildSwapPartners(displacements);
-  const visited = new Uint8Array(n);
+  let targetTotal = 0;
+  for (let i = 0; i < n; i++) {
+    const d = displacements[i]!;
+    if (targetKeys.has(d.toRow * 1024 + d.toCol)) targetTotal += 1;
+  }
+  if (targetTotal === 0) return 0;
   let pushed = 0;
-  let pairIdx = 0;
   for (let i = 0; i < n && pushed < FLIGHT_POOL_MAX; i++) {
-    if (visited[i]) continue;
     const a = displacements[i]!;
-    const j = partner[i]!;
-    visited[i] = 1;
-    const delayMs = baseDelayMs + Math.min(POWERUP_STAGGER_MAX_MS, pairIdx * POWERUP_SIEVE_PAIR_GAP_MS);
-    pairIdx += 1;
-    const aIn = targetKeys.has(a.toRow * 1024 + a.toCol);
+    if (!targetKeys.has(a.toRow * 1024 + a.toCol)) continue;
+    const delayMs = baseDelayMs + Math.min(POWERUP_STAGGER_MAX_MS, pushed * POWERUP_SIEVE_PAIR_GAP_MS);
     if (host.fx.pushBoardToBoard(
       a.fromRow, a.fromCol, a.toRow, a.toCol, a.colorIdx,
-      pushed, n, 0, !aIn, POWERUP_SIEVE_FLIGHT_MS, delayMs,
+      pushed, targetTotal, 0, false, POWERUP_SIEVE_FLIGHT_MS, delayMs,
     )) pushed += 1;
-    if (j >= 0 && pushed < FLIGHT_POOL_MAX) {
-      visited[j] = 1;
-      const b = displacements[j]!;
-      const bIn = targetKeys.has(b.toRow * 1024 + b.toCol);
-      if (host.fx.pushBoardToBoard(
-        b.fromRow, b.fromCol, b.toRow, b.toCol, b.colorIdx,
-        pushed, n, 0, !bIn, POWERUP_SIEVE_FLIGHT_MS, delayMs,
-      )) pushed += 1;
-    }
   }
   return pushed;
 }

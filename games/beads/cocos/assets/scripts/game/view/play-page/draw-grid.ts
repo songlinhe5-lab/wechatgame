@@ -7,7 +7,7 @@ import type { RenderModelBuilder } from '../../../framework/index';
 import { BEAD_SIZE_SMALL, beadStyleHoleGauge } from '../../config/tuning/bead-style';
 import { BEAD_DRAW_INSET, BEAD_DRAW_INSET_SMALL } from '../../config/tuning/visual';
 import { COLOR_WAVE_COL_DELAY_MS, COLOR_WAVE_MS, COLOR_WAVE_SWEEP_MS, IRON_FRAME_FIT_SCALE, colorWaveColDelayMs } from '../../config/tuning/motion-wave';
-import { solverSequenceMs } from '../../config/tuning/motion-solver';
+import { IRON_GLOW_TOTAL_MS, solverSequenceMs } from '../../config/tuning/motion-solver';
 import { WRONG_SHAKE_PX } from '../../config/tuning/motion-feedback';
 import { liveVisibleXMaxVal, liveVisibleXMinVal } from '../../config/tuning/layout';
 import { DBG_HIDE_BEADS, DBG_HIDE_BOARD } from '../../config/debug-flags';
@@ -104,7 +104,8 @@ export function drawGrid(
     // ⚠️ 相 A 不受 `reduceMotion` 关停（纯 α 通道，§1.6.2a D1 行）；相 B 的曲线退化
     // 已包在 `fillPopEnvelope` 里。`solverT < 0` = 本帧无序列。
     const solverN = snap.solverCellCount;
-    const solverT = solverN > 0 && snap.solverProgress > 0 ? snap.solverProgress * solverSequenceMs(solverN) : -1;
+    const solverDur = snap.solverPowerupKind === 'windowRestore' ? IRON_GLOW_TOTAL_MS : solverSequenceMs(solverN);
+    const solverT = solverN > 0 && snap.solverProgress > 0 ? snap.solverProgress * solverDur : -1;
     const solverHintA = solverT > 0 ? solverHintAlpha(solverT) : 0;
     // EP11-S5 行4 右格：**豆径档只读一次**（循环外派生，⛔ 不进逐珠分支重算）。
     // 作用域 = 网格珠珠体（含已填态）+ 托盘珠（2026-11-17 起随档，见 `drawTray`）；

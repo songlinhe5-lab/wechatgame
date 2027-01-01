@@ -9,16 +9,52 @@
  *
  * 零裸 hex（全走 `palette.ts` / `wood-palette.ts`）；热路径使用模块级 scratch 多边形零分配。
  */
-import type { RenderModelBuilder } from '@wxgame/framework';
+import { nineSliceFx, type RenderModelBuilder } from '@wxgame/framework';
+import { beadStyleHoleGauge, isHolelessBeadStyle } from '../../../config/tuning/bead-style.js';
+import { DIALOG_CONTENT_TEXTURES } from '../../../config/tuning/dialog.js';
 import { sieveDockLayout } from '../../../config/tuning/powerup-layout.js';
+import { BEAD_DRAW_INSET } from '../../../config/tuning/visual.js';
 import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../../config/wood-palette.js';
 import type { BeadsSnapshot } from '../../../game/state.js';
+import { drawFilledBead, type FilledBeadOptions } from '../../bead-render.js';
+import { menuBitmapReady } from '../../bitmap-ready.js';
 import { BEAD_HIGHLIGHT_HEX, VFX_WARM_WHITE, beadColorOf, withAlpha, type BeadInks, type BeadsPalette } from '../../palette.js';
+import { starPointsInto } from '../../shape-utils.js';
 import { UI_FONT } from '../../ui-theme.js';
 import { boardCenterX, boardCenterY } from '../shared.js';
 
-/** 瞄准期目标格轻斜向预览光带 scratch（8 float，热路径零分配）。 */
+/** 瞄准期目标格轻斜向预览光带 & 齐整金星 scratch（热路径零分配）。 */
 const previewRasterPts: number[] = new Array(8).fill(0);
+const finishStarPts: number[] = new Array(16).fill(0);
+const SIEVE_DOCK_BG_SLICE = nineSliceFx(82, 30);
+const SIEVE_DOCK_CONFIRM_SLICE = nineSliceFx(62, 24);
+const swatchBeadDraft: {
+  size: number;
+  targetColorIdx: number;
+  inks: BeadInks | undefined;
+  styleId: string;
+  drawInset: number;
+  hideHole: boolean;
+  maskGauge: ReturnType<typeof beadStyleHoleGauge> | undefined;
+  dimMix: number;
+  lift: number;
+  liftX: number;
+  scale: number;
+  flight: boolean;
+} = {
+  size: 40,
+  targetColorIdx: 1,
+  inks: undefined,
+  styleId: '',
+  drawInset: BEAD_DRAW_INSET,
+  hideHole: false,
+  maskGauge: undefined,
+  dimMix: 0,
+  lift: 0,
+  liftX: 0,
+  scale: 1,
+  flight: false,
+};
 
 /** 在 `[cx-h, cx+h]×[cy-h, cy+h]` 内绘制 45° 斜向光栅条（严格夹在格边界内）。 */
 function emitDiagonalBand(
@@ -112,19 +148,89 @@ export function drawAimSieveOverlay(
     }
   }
 
-  // 底部独立停靠条：左侧未完成色珠选色条 + 右侧独立确认胶囊（与棋盘/色板物理隔离）。
+  // 底部一体式工坊工具条（Dock C）：胡桃木镶金 _9s 底板 + 细黄铜竖分隔条 + 动态拼豆色块 + 内嵌鎏金确认钮。
+  // 严格遵守 Cocos 层序 `BlitLayerUI < Graphics < Labels`（选中光环/金星/分隔线只描边或落 Graphics 层，绝不遮死底图）。
   const dock = sieveDockLayout(snap.aimingColorCount, trayRows, snap.hudDy);
+  const fullBox = dock.dockRect;
   const swBox = dock.swatchDockRect;
-  builder.rect(swBox.x, swBox.bottom - 3, swBox.w, swBox.h, {
-    fill: withAlpha(WOOD_CONTROL_INK.btnDropShadow, 0.34),
-    radius: swBox.h * 0.5,
-  });
-  builder.rect(swBox.x, swBox.bottom, swBox.w, swBox.h, {
-    fill: withAlpha(WOOD_CONTROL_INK.walnutInset, 0.92),
-    stroke: withAlpha(WOOD_CONTROL_INK.amberTabBorder, 0.65),
-    lineWidth: 2,
-    radius: swBox.h * 0.5,
-  });
+  const cf = dock.confirmRect;
+  const finish = snap.aimingCanFinishColor;
+  const label = finish
+    ? `✓ 齐整 ${snap.aimingCount} 颗`
+    : `✓ 归位 ${snap.aimingCount}/${snap.aimingTotalForColor}`;
+  const hasBgBitmap = menuBitmapReady(DIALOG_CONTENT_TEXTURES.sieveDockBg9s);
+  const hasConfirmBitmap = menuBitmapReady(DIALOG_CONTENT_TEXTURES.sieveDockConfirm9s);
+
+  builder.beginContainer('sieveDock');
+
+  // 1) BlitLayerUI: 底板 / 内嵌确认钮 / 真实珠面拼豆色块 + 按钮左侧小色珠
+  if (hasBgBitmap) {
+    builder.blit(DIALOG_CONTENT_TEXTURES.sieveDockBg9s, fullBox.x, fullBox.bottom, fullBox.w, fullBox.h, {
+      fx: SIEVE_DOCK_BG_SLICE,
+    });
+  } else {
+    builder.rect(fullBox.x, fullBox.bottom - 3, fullBox.w, fullBox.h, {
+      fill: withAlpha(WOOD_CONTROL_INK.btnDropShadow, 0.36),
+      radius: fullBox.h * 0.5,
+    });
+    builder.rect(fullBox.x, fullBox.bottom, fullBox.w, fullBox.h, {
+      fill: withAlpha(WOOD_CONTROL_INK.walnutInset, 0.94),
+      stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.85),
+      lineWidth: 2.5,
+      radius: fullBox.h * 0.5,
+    });
+  }
+
+  if (hasConfirmBitmap) {
+    builder.blit(DIALOG_CONTENT_TEXTURES.sieveDockConfirm9s, cf.x, cf.bottom, cf.w, cf.h, {
+      fx: SIEVE_DOCK_CONFIRM_SLICE,
+    });
+  } else {
+    builder.rect(cf.x, cf.bottom - 2, cf.w, cf.h, {
+      fill: withAlpha(WOOD_CONTROL_INK.btnDropShadow, 0.38),
+      radius: cf.h * 0.5,
+    });
+    builder.rect(cf.x, cf.bottom, cf.w, cf.h, {
+      fill: withAlpha(finish ? WOOD_CONTROL_INK.goldAccent : WOOD_CONTROL_INK.amberTabBorder, 0.97),
+      stroke: withAlpha(BEAD_HIGHLIGHT_HEX, 0.95),
+      lineWidth: 2.2,
+      radius: cf.h * 0.5,
+    });
+  }
+
+  const useRealBeads = hasBgBitmap && hasConfirmBitmap;
+  if (useRealBeads) {
+    swatchBeadDraft.inks = inks;
+    swatchBeadDraft.styleId = snap.beadStyle;
+    swatchBeadDraft.hideHole = isHolelessBeadStyle(snap.beadStyle);
+    swatchBeadDraft.maskGauge = beadStyleHoleGauge(snap.beadStyle);
+    for (let i = 0; i < dock.swatches.length; i++) {
+      const sw = dock.swatches[i]!;
+      const cIdx = snap.aimingColors[sw.idx] ?? -1;
+      if (cIdx <= 0) continue;
+      const isSelected = cIdx === targetColor;
+      swatchBeadDraft.targetColorIdx = cIdx;
+      swatchBeadDraft.size = Math.round(sw.r * (isSelected ? 1.88 : 1.56));
+      swatchBeadDraft.scale = 1;
+      drawFilledBead(builder, sw.cx, sw.cy, cIdx, swatchBeadDraft as FilledBeadOptions);
+    }
+    // 确认钮左侧小色珠指示（真实珠面纹理）
+    swatchBeadDraft.targetColorIdx = targetColor;
+    swatchBeadDraft.size = 24;
+    drawFilledBead(builder, cf.x + 28, cf.bottom + cf.h * 0.5, targetColor, swatchBeadDraft as FilledBeadOptions);
+  }
+
+  // 2) Graphics: 细黄铜竖分隔条 + 选中双金环 + 四角齐整金星 + 推荐青瓷微点
+  const dividerX = Math.round((swBox.x + swBox.w + cf.x) * 0.5);
+  builder.line(
+    dividerX,
+    fullBox.bottom + 14,
+    dividerX,
+    fullBox.bottom + fullBox.h - 14,
+    withAlpha(WOOD_CONTROL_INK.goldAccent, 0.72),
+    2,
+    1,
+  );
 
   for (let i = 0; i < dock.swatches.length; i++) {
     const sw = dock.swatches[i]!;
@@ -132,67 +238,62 @@ export function drawAimSieveOverlay(
     if (cIdx <= 0) continue;
     const isSelected = cIdx === targetColor;
     const canFinish = cIdx < 31 && ((snap.aimingColorFinishMask >> cIdx) & 1) !== 0;
-    const drawR = isSelected ? sw.r + 2 : sw.r - 2;
-    if (isSelected) {
-      builder.circle(sw.cx, sw.cy, drawR + 5, {
-        stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.96 * pulse),
-        lineWidth: 3,
+    const drawR = isSelected ? sw.r + 1 : sw.r - 2;
+    if (!useRealBeads) {
+      builder.circle(sw.cx, sw.cy - 2, drawR, {
+        fill: withAlpha(palette.shadowInk, 0.34),
       });
-      builder.circle(sw.cx, sw.cy, drawR + 2, {
-        stroke: withAlpha(BEAD_HIGHLIGHT_HEX, 0.92),
-        lineWidth: 1.5,
+      builder.circle(sw.cx, sw.cy, drawR, {
+        fill: beadColorOf(inks, cIdx),
+        stroke: withAlpha(BEAD_HIGHLIGHT_HEX, isSelected ? 0.95 : 0.45),
+        lineWidth: isSelected ? 2 : 1,
       });
     }
-    builder.circle(sw.cx, sw.cy - 2, drawR, {
-      fill: withAlpha(palette.shadowInk, 0.34),
-    });
-    builder.circle(sw.cx, sw.cy, drawR, {
-      fill: beadColorOf(inks, cIdx),
-      stroke: withAlpha(BEAD_HIGHLIGHT_HEX, isSelected ? 0.95 : 0.45),
-      lineWidth: isSelected ? 2 : 1,
-    });
+    if (isSelected) {
+      const ringR = useRealBeads ? sw.r + 2 : drawR + 5;
+      builder.circle(sw.cx, sw.cy, ringR + 2.5, {
+        stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.96 * pulse),
+        lineWidth: 2.6,
+      });
+      builder.circle(sw.cx, sw.cy, ringR, {
+        stroke: withAlpha(BEAD_HIGHLIGHT_HEX, 0.92),
+        lineWidth: 1.4,
+      });
+    }
     // 第 0 项为默认推荐「孤豆最多色」：底部极简青瓷微点标示。
     if (sw.idx === 0) {
-      builder.circle(sw.cx, sw.cy - drawR - 5, 3, {
+      builder.circle(sw.cx, sw.cy - (isSelected ? sw.r + 7 : sw.r + 2), 3, {
         fill: PLAY_PLAN_D_TOKENS.celadonRim,
       });
     }
-    // 可一次 100% 齐整该色：右上角暖金小星标。
+    // 可一次 100% 齐整该色：右上角精致四角金星。
     if (canFinish) {
-      builder.circle(sw.cx + drawR * 0.72, sw.cy + drawR * 0.72, 4.5, {
+      const sx = sw.cx + (isSelected ? sw.r * 0.85 : sw.r * 0.72);
+      const sy = sw.cy + (isSelected ? sw.r * 0.82 : sw.r * 0.72);
+      starPointsInto(finishStarPts, sx, sy, 6.8, 4, 0);
+      builder.polygon(finishStarPts, {
         fill: WOOD_CONTROL_INK.goldAccent,
         stroke: WOOD_CONTROL_INK.walnutInset,
-        lineWidth: 1.2,
-      });
+        lineWidth: 1,
+      }, 16);
     }
   }
 
-  // 右侧独立专属确认胶囊（唯一施放出口）
-  const cf = dock.confirmRect;
-  const finish = snap.aimingCanFinishColor;
-  const label = finish
-    ? `✓ 齐整 ${snap.aimingCount} 颗`
-    : `✓ 归位 ${snap.aimingCount}/${snap.aimingTotalForColor}`;
-  builder.rect(cf.x, cf.bottom - 3, cf.w, cf.h, {
-    fill: withAlpha(WOOD_CONTROL_INK.btnDropShadow, 0.38),
-    radius: cf.h * 0.5,
-  });
-  builder.rect(cf.x, cf.bottom, cf.w, cf.h, {
-    fill: withAlpha(finish ? WOOD_CONTROL_INK.goldAccent : WOOD_CONTROL_INK.amberTabBorder, 0.97),
-    stroke: withAlpha(BEAD_HIGHLIGHT_HEX, 0.95),
-    lineWidth: 2.5,
-    radius: cf.h * 0.5,
-  });
-  // 胶囊左侧附当前选中色小珠指示，直观确认要筛哪一色。
-  builder.circle(cf.x + 26, cf.bottom + cf.h * 0.5, 11, {
-    fill: targetHex,
-    stroke: WOOD_CONTROL_INK.walnutInset,
-    lineWidth: 1.8,
-  });
-  builder.text(cf.x + cf.w * 0.5 + 10, cf.bottom + cf.h * 0.5, label, {
+  if (!useRealBeads) {
+    builder.circle(cf.x + 28, cf.bottom + cf.h * 0.5, 11, {
+      fill: targetHex,
+      stroke: WOOD_CONTROL_INK.walnutInset,
+      lineWidth: 1.8,
+    });
+  }
+
+  // 3) Labels: 确认胶囊高对比深胡桃木文案（最上层）
+  builder.text(cf.x + cf.w * 0.5 + 12, cf.bottom + cf.h * 0.5, label, {
     fill: WOOD_CONTROL_INK.walnutInset,
     font: UI_FONT.cell,
     align: 'center',
     baseline: 'middle',
   });
+
+  builder.endContainer();
 }

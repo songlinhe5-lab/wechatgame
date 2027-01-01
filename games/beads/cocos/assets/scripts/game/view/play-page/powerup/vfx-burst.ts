@@ -25,6 +25,11 @@ import { boardCenterX, boardCenterY, hudTimerCy } from '../shared';
 
 const starScratch: number[] = new Array(16).fill(0);
 const plaqueYBase = PUZZLE_BAND.yMax - 116;
+let cachedIronX0 = 0;
+let cachedIronX1 = 0;
+let cachedIronYBot = 0;
+let cachedIronYTop = 0;
+let cachedIronValid = false;
 
 /** 绘制定长池中的换珠抛物弧线（WXG-T-1458 裁定：GPU 退让门下保留因果弧线；WXG-T-1500 升级为 8 段彗尾渐细 + 旋转四角星芒）。 */
 export function drawSwapArcs(
@@ -262,16 +267,39 @@ export function drawPowerupPlaque(
   const p = snap.powerupPlaqueProgress;
   const text = snap.powerupPlaqueText;
   const kind = snap.powerupPlaqueKind;
-  if (!text || p <= 0 || p >= 1) return;
-  if (kind !== 'windowRestore' && kind !== 'randomRestore' && kind !== 'trayRestore' && kind !== 'hourglass') return;
-  const alpha = p < 0.16 ? p / 0.16 : p > 0.72 ? Math.max(0, (1 - p) / 0.28) : 1;
+  if (!text || p <= 0 || p >= 1) {
+    cachedIronValid = false;
+    return;
+  }
+  if (kind !== 'windowRestore' && kind !== 'randomRestore' && kind !== 'trayRestore' && kind !== 'hourglass') {
+    cachedIronValid = false;
+    return;
+  }
+  if (kind === 'windowRestore' && snap.powerupIronRows > 0 && snap.powerupIronCols > 0 && snap.powerupIronRow >= 0) {
+    const cell = snap.gridCell;
+    cachedIronX0 = boardCenterX(snap, snap.powerupIronCol) - cell * 0.5;
+    cachedIronX1 = boardCenterX(snap, snap.powerupIronCol + snap.powerupIronCols - 1) + cell * 0.5;
+    cachedIronYTop = boardCenterY(snap, snap.powerupIronRow) + cell * 0.5;
+    cachedIronYBot = boardCenterY(snap, snap.powerupIronRow + snap.powerupIronRows - 1) - cell * 0.5;
+    cachedIronValid = true;
+  } else if (kind !== 'windowRestore') {
+    cachedIronValid = false;
+  }
+  if (kind === 'windowRestore' && p <= 0.34) return;
+  if (kind === 'randomRestore' && p <= 0.35) return;
+  const ep = kind === 'windowRestore'
+    ? (p - 0.34) / 0.66
+    : kind === 'randomRestore'
+      ? (p - 0.35) / 0.65
+      : p;
+  const alpha = ep < 0.16 ? ep / 0.16 : ep > 0.72 ? Math.max(0, (1 - ep) / 0.28) : 1;
   if (alpha <= 0.01) return;
   const scale = snap.reduceMotion
     ? 1
-    : p < 0.18
-      ? 0.72 + Math.sin((p / 0.18) * Math.PI * 0.65) * 0.36
+    : ep < 0.18
+      ? 0.72 + Math.sin((ep / 0.18) * Math.PI * 0.65) * 0.36
       : 1;
-  const rise = snap.reduceMotion ? 0 : p * 34;
+  const rise = snap.reduceMotion ? 0 : ep * 34;
   let safeTop = HUD_BAND.yMin + snap.hudDy - 42;
   if (snap.hourglassFreezeRemainingSec > 0) safeTop -= 26;
   let baseY = snap.gridTop > 0 && snap.gridTop + 44 <= safeTop
@@ -292,6 +320,14 @@ export function drawPowerupPlaque(
   const h = 52 * scale;
   const x = (DESIGN_W - w) * 0.5;
   let cy = Math.min(safeTop, baseY + rise);
+  if (kind === 'windowRestore' && cachedIronValid) {
+    const xOverlap = cachedIronX1 >= x && cachedIronX0 <= x + w;
+    if (xOverlap && cy >= cachedIronYBot - 40 && cy <= cachedIronYTop + 40) {
+      const belowY = cachedIronYBot - 46;
+      const aboveY = cachedIronYTop + 46;
+      cy = belowY >= minY ? belowY : Math.min(safeTop, aboveY);
+    }
+  }
   if (
     kind === 'randomRestore'
     && snap.powerupSieveRow >= 0

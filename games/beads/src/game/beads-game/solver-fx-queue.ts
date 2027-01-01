@@ -7,7 +7,7 @@
  */
 import type { BeadsPhase, GameMode } from '../state.js';
 import type { PowerupType } from '../../config/tuning/gameplay-powerups.js';
-import { SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, solverSequenceMs } from '../../config/tuning/motion-solver.js';
+import { IRON_GLOW_BAND_GAP_MS, IRON_GLOW_START_MS, IRON_GLOW_TOTAL_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, solverSequenceMs } from '../../config/tuning/motion-solver.js';
 
 
 /**
@@ -33,6 +33,7 @@ export interface SolverFxQueue {
   readonly landRows: number[];
   readonly landCols: number[];
   readonly landSteps: number[];
+  readonly landOldColors: number[];
   /** `[WXG-T-1290 · spec §3.4]` 点名道具种（`arm` 传入；`randomRestore` 驱动筛豆微晃）。 */
   kind?: 'windowRestore' | 'randomRestore';
 }
@@ -101,6 +102,7 @@ export class SolverFxController {
       landRows: new Array<number>(SOLVER_MAX_CELLS * 2).fill(-1),
       landCols: new Array<number>(SOLVER_MAX_CELLS * 2).fill(-1),
       landSteps: new Array<number>(SOLVER_MAX_CELLS * 2).fill(-1),
+      landOldColors: new Array<number>(SOLVER_MAX_CELLS * 2).fill(0),
       kind: undefined,
     };
   }
@@ -138,6 +140,7 @@ export class SolverFxController {
     const landRows = slot.landRows;
     const landCols = slot.landCols;
     const landSteps = slot.landSteps;
+    const landOldColors = slot.landOldColors;
     // 清上轮残留尾槽：点名区 [n..prevCount) 与已写落座区 [0..prevLandCount)。
     for (let i = n; i < slot.count; i++) {
       cellRows[i] = -1;
@@ -147,6 +150,7 @@ export class SolverFxController {
       landRows[i] = -1;
       landCols[i] = -1;
       landSteps[i] = -1;
+      landOldColors[i] = 0;
     }
     for (let i = 0; i < n; i++) {
       cellRows[i] = cells[i]!.row;
@@ -169,6 +173,7 @@ export class SolverFxController {
     landSteps: readonly number[],
     type: 'windowRestore' | 'randomRestore',
     waveImpacts?: readonly { readonly step: number; readonly row: number; readonly col: number; readonly colorIdx: number }[],
+    landOldColors?: readonly number[],
   ): void {
     const slot = this._slot;
     const n = namedCells.length < SOLVER_MAX_CELLS ? namedCells.length : SOLVER_MAX_CELLS;
@@ -187,10 +192,12 @@ export class SolverFxController {
     const landRows = slot.landRows;
     const landCols = slot.landCols;
     const lSteps = slot.landSteps;
+    const lOld = slot.landOldColors;
     for (let i = ln; i < slot.landCount; i++) {
       landRows[i] = -1;
       landCols[i] = -1;
       lSteps[i] = -1;
+      lOld[i] = 0;
     }
     let maxStep = 0;
     for (let i = 0; i < ln; i++) {
@@ -198,6 +205,7 @@ export class SolverFxController {
       landRows[i] = landCells[i]!.row;
       landCols[i] = landCells[i]!.col;
       lSteps[i] = st;
+      lOld[i] = landOldColors ? (landOldColors[i] ?? 0) : 0;
       if (st > maxStep) maxStep = st;
     }
     slot.elapsedMs = 0;
@@ -205,7 +213,7 @@ export class SolverFxController {
     slot.step = n;
     slot.solved = n;
     slot.landCount = ln;
-    slot.totalMs = solverSequenceMs(maxStep + 1);
+    slot.totalMs = type === 'windowRestore' ? IRON_GLOW_TOTAL_MS : solverSequenceMs(maxStep + 1);
     slot.kind = type;
     const wn = waveImpacts ? (waveImpacts.length < VISUAL_WAVE_MAX ? waveImpacts.length : VISUAL_WAVE_MAX) : 0;
     this._waveCount = wn;
@@ -235,7 +243,10 @@ export class SolverFxController {
     fx.elapsedMs += Math.max(0, dt) * 1000;
     if (this._visualOnly) {
       for (let i = 0; i < this._waveCount; i++) {
-        if (this._waveFired[i] === 0 && fx.elapsedMs >= SOLVER_HINT_MS + SOLVER_STAGGER_MS * this._waveStep[i]!) {
+        const triggerMs = fx.kind === 'windowRestore'
+          ? IRON_GLOW_START_MS + IRON_GLOW_BAND_GAP_MS * this._waveStep[i]!
+          : SOLVER_HINT_MS + SOLVER_STAGGER_MS * this._waveStep[i]!;
+        if (this._waveFired[i] === 0 && fx.elapsedMs >= triggerMs) {
           this._waveFired[i] = 1;
           this._host.onVisualWaveImpact?.(this._waveRow[i]!, this._waveCol[i]!, this._waveColor[i]!, i, this._waveCount);
         }

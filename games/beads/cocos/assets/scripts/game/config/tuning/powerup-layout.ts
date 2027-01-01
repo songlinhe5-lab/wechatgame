@@ -147,26 +147,28 @@ export function sieveDockLayout(swatchCount: number, trayRows: number, _hudDy = 
   const visCount = Math.max(0, Math.min(SIEVE_MAX_VISIBLE_SWATCHES, swatchCount));
   const xMin = liveVisibleXMinVal() + 16;
   const xMax = liveVisibleXMaxVal() - 16;
-  const dockH = 68;
-  const bottom = trayTopY(trayRows) + 12;
-  const totalW = Math.max(320, xMax - xMin);
-  const gap = 18;
-  const confirmW = Math.min(224, Math.max(188, Math.floor(totalW * 0.34)));
-  const confirmH = 58;
-  const swatchDockW = Math.max(120, totalW - confirmW - gap);
-  const swatchDockRect = { x: xMin, bottom, w: swatchDockW, h: dockH };
+  const dockH = 78;
+  const insetX = 14;
+  const insetY = 10;
+  const dividerGap = 16;
+  const bottom = trayTopY(trayRows) + 10;
+  const totalW = Math.max(340, xMax - xMin);
+  const innerH = dockH - insetY * 2;
+  const confirmW = Math.min(220, Math.max(186, Math.floor((totalW - insetX * 2) * 0.32)));
+  const swatchDockW = Math.max(120, totalW - insetX * 2 - confirmW - dividerGap);
+  const swatchDockRect = { x: xMin + insetX, bottom: bottom + insetY, w: swatchDockW, h: innerH };
   const confirmRect = {
-    x: xMin + swatchDockW + gap,
-    bottom: bottom + Math.floor((dockH - confirmH) * 0.5),
+    x: xMax - insetX - confirmW,
+    bottom: bottom + insetY,
     w: confirmW,
-    h: confirmH,
+    h: innerH,
   };
   const swatches: { cx: number; cy: number; r: number; idx: number }[] = [];
   if (visCount > 0) {
     const innerPad = 14;
     const availW = Math.max(44, swatchDockW - innerPad * 2);
-    const step = visCount === 1 ? 0 : Math.min(52, (availW - 44) / Math.max(1, visCount - 1));
-    const r = Math.min(23, Math.max(18, visCount > 1 ? Math.floor((step - 4) * 0.5) : 22));
+    const step = visCount === 1 ? 0 : Math.min(54, (availW - 44) / Math.max(1, visCount - 1));
+    const r = Math.min(22, Math.max(18, visCount > 1 ? Math.floor((step - 6) * 0.5) : 21));
     const span = step * Math.max(0, visCount - 1);
     const startX = swatchDockRect.x + swatchDockW * 0.5 - span * 0.5;
     const cy = bottom + dockH * 0.5;

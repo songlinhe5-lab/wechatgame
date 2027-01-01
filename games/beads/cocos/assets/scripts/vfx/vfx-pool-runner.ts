@@ -129,11 +129,11 @@ export class VfxPoolRunner {
     if (ev.kind === 'flight-end') return false;
     if (ev.kind === 'impact') {
       const mp = resolveImpactMaterialProfile(st), bp = resolveImpactBatchPlan(ev.beadCount, ev.stage !== 0 || ev.beadCount <= 1, skipSecondaryRing);
-      const bc = normalizeVfxBeadColorHex(ev.colorHex, pal.accentHex), rc = mp.useFrostRing ? '#6CC6B5' : blendFlightColorHex(bc, manifest.ringProfile.tintHex, 0.55);
-      const diam = Math.round(cell * mp.ringScale * bp.ringScaleMul), rDur = bp.ringDurMs || mp.ringDurMs, rMk: VfxSlotMatKind = mp.useFrostRing ? 'ringFrost' : 'ring';
-      if (reduceMotion) return q('impact', sL.x, sL.y, sL.x, sL.y, 1, 1, 150, 0, 'ring', true, bc, diam, diam, 0, 0, undefined, 0, 0, 0, 0, 'outCubic', false, 0.55);
-      let ok = q('impact', sL.x, sL.y, sL.x, sL.y, 1, 1, rDur, 1, rMk, useLite, rc, diam, diam, 26, 0, undefined, 0, 0, 0, 0, 'outCubic', false, mp.ringPeakAlpha * bp.ringAlphaMul);
-      if (bp.finisherDoubleRing) ok = q('impact', sL.x, sL.y, sL.x, sL.y, 1, 1, rDur + 10, 1, rMk, useLite, pal.accentHex, Math.round(diam * 0.78), Math.round(diam * 0.78), 50, 0, undefined, 0, 0, 0, 0, 'outCubic', false, mp.ringPeakAlpha * 0.96) || ok;
+      const bc = normalizeVfxBeadColorHex(ev.colorHex, pal.accentHex);
+      if (reduceMotion) return false;
+      // v10：全部落珠去掉外扩圆形光圈，仅保留珠体压弹/下沉卡位与细腻触底光效。
+      let ok = false;
+      if (false && bp.finisherDoubleRing) ok = false;
       if (mp.causticAlpha > 0) ok = q('impact', sL.x, sL.y, sL.x, sL.y, 0.72, 1.08, mp.causticDurMs, 0, 'particle', false, bc, cell * mp.causticScale, cell * mp.causticScale, 26, 0, 'softGlow', 0, 0, 0, 0, 'outCubic', false, mp.causticAlpha) || ok;
       if ((mp.accentStar && bp.emitChips) || bp.finisherStar) ok = q('impact', sL.x - cell * 0.24, sL.y + cell * 0.24, sL.x - cell * 0.24, sL.y + cell * 0.24, 0.45, bp.finisherStar ? 1.24 : 1.0, bp.finisherStar ? 185 : 90, 0, 'particle', false, pal.flashHex, cell * (bp.finisherStar ? 0.84 : 0.48), cell * (bp.finisherStar ? 0.84 : 0.48), 26, 0, 'sparkle', 45, bp.finisherStar ? 42 : 0, 0, 0, 'outExpo', false, mp.mutedSpecular ? 0.45 : 0.94) || ok;
       if (bp.emitNeighborEcho && ev.neighborMask > 0) { const half = cell * 0.52; for (let b = 0; b < 4; b++) if ((ev.neighborMask & (1 << b)) !== 0) { const ox = b === 1 ? half : b === 3 ? -half : 0, oy = b === 0 ? half : b === 2 ? -half : 0; ok = q('impact', sL.x + ox, sL.y + oy, sL.x + ox, sL.y + oy, 0.72, 1.08, 120, 0, 'particle', false, b % 2 === 0 ? pal.accentHex : bc, cell * 0.68, Math.max(5, cell * 0.17), 26, 0, 'ribbonBrush', b % 2 === 0 ? 0 : 90, 0, 0, 0, 'outExpo', false, 0.96) || ok; } }

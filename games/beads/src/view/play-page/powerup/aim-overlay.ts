@@ -162,8 +162,10 @@ export function drawAimOverlay(
     const slot = snap.traySlots[s];
     if (!slot || slot.state === 'free') continue;
     const picked = s < 32 ? ((lo >>> s) & 1) !== 0 : (s < 48 ? ((hi >>> (s - 32)) & 1) !== 0 : false);
-    const sx = lay.slotCenterX(s);
-    const sy = lay.slotCenterY(s);
+    const col = s % TRAY_COLS;
+    const row = Math.floor(s / TRAY_COLS);
+    const sx = lay.slotCenterX(col);
+    const sy = lay.slotCenterY(row);
     if (picked) {
       builder.rect(sx - 23, sy - 23, 46, 46, {
         stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.95 * pulse),

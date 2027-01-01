@@ -12,7 +12,7 @@ import { AUDIO_PLACE_PENTATONIC_RATES, AUDIO_TRAY_LAND_DUAL_MIN_COUNT, AUDIO_TRA
 import type { PowerupType } from '../../config/tuning/gameplay-powerups';
 import { COMBO_PULSE_MS, FILL_POP_MS, SELECT_LIFT_MS, TIMER_BONUS_FLASH_MS, TIMER_BONUS_LABEL_MS, WRONG_FX_MS } from '../../config/tuning/motion-feedback';
 import { TutorialDirector } from '../../systems/tutorial-director';
-import { BATCH_PULSE_BIG_MS, BATCH_PULSE_MED_MS, COLOR_COMPLETE_RING_MS, DESELECT_DROP_MS, ENDGAME_AUDIO_UNPLACED_MAX, FLIGHT_BOARD_TO_BOARD_MS, FLIGHT_TRAY_TO_BOARD_MS, FLOW_COMBO_CRIT_TOTAL_MS, IMPACT_RING_MS, LEVEL_ENTER_CURTAIN_HOLD_MS, LEVEL_ENTER_CURTAIN_MS, LOCATE_ACTIVE_CUTOUT_END_MS, LOCATE_ACTIVE_CUTOUT_START_MS, LOCATE_ACTIVE_HOLD_START_MS, LOCATE_ACTIVE_TOTAL_MS, LOCATE_HOLD_MS, LOCATE_PULSE_MS, OPENING_TAG_MS, placementFlightDelayMs, TIME_FLY_MS, TIMER_BOUNCE_MS, TRAY_EXPAND_MS } from '../../config/tuning/motion-flight';
+import { BATCH_PULSE_BIG_MS, BATCH_PULSE_MED_MS, COLOR_COMPLETE_RING_MS, DESELECT_DROP_MS, ENDGAME_AUDIO_UNPLACED_MAX, FLIGHT_BOARD_TO_BOARD_MS, FLIGHT_KIND_BOARD_TO_BOARD, FLIGHT_TRAY_TO_BOARD_MS, FLOW_COMBO_CRIT_TOTAL_MS, IMPACT_RING_MS, LEVEL_ENTER_CURTAIN_HOLD_MS, LEVEL_ENTER_CURTAIN_MS, LOCATE_ACTIVE_CUTOUT_END_MS, LOCATE_ACTIVE_CUTOUT_START_MS, LOCATE_ACTIVE_HOLD_START_MS, LOCATE_ACTIVE_TOTAL_MS, LOCATE_HOLD_MS, LOCATE_PULSE_MS, OPENING_TAG_MS, placementFlightDelayMs, TIME_FLY_MS, TIMER_BOUNCE_MS, TRAY_EXPAND_MS } from '../../config/tuning/motion-flight';
 import { CONFETTI_MS, DENIED_MAX_CELLS, DENIED_PRESS_MS, FOCUS_DIM_MS } from '../../config/tuning/motion-hint';
 import { POWERUP_FX_HOURGLASS_MS, POWERUP_PLAQUE_MS, SWEEP_MS } from '../../config/tuning/motion-solver';
 import { createVfxEmitEvent, fillGameplayVfxEvent, type VfxEmitEvent } from '../../config/vfx-events';
@@ -44,7 +44,6 @@ export interface FeedbackFxHost {
 }
 
 type ComboFx = { spec: ComboVfxSpec; elapsedMs: number; row: number; col: number };
-// 飞行域类型（FlightSlot / GroupLandFx / TrayLandFx）已迁至 `feedback-fx/flight-pool.ts`（WXG-T-1385）。
 /** 无进珠动画时写进快照的共享空数组（WXG-T-420 T8）：逐帧 `: []` 会每帧造两个新数组。 */
 const NO_TRAY_LAND_SLOTS: number[] = [];
 const NO_TRAY_LAND_STEPS: number[] = [];
@@ -91,7 +90,6 @@ export class FeedbackFx {
   private readonly _vfxEvent: VfxEmitEvent = createVfxEmitEvent();
 
   constructor(private readonly _host: FeedbackFxHost) {
-    // `[WXG-T-1385]` 飞行域子模块装配（构造期一次；回调与剥离前同一实现，⛔ 子模块不反引宿主）。
     const self = this;
     this._flightPool = new FlightPool({
       get playing() { return self._host.playing; },
@@ -108,7 +106,6 @@ export class FeedbackFx {
       fireGroupLandBeat: (order, lastInBatch, count) => self._fireGroupLandBeat(order, lastInBatch, count),
       placeBatchLanded: (batchId, row, col) => self._host.onPlaceBatchLanded?.(batchId, row, col),
     });
-    // `[WXG-T-1394]` 三表现池装配（构造期一次；彼此零互引，经本类回调面/只读口触达）。
     this._waveFx = new WaveCelebrationFx({
       get reduceMotion() { return self._host.reduceMotion; },
       hasFlyingFlights: () => self._flightPool.hasFlyingFlights(),
@@ -147,7 +144,6 @@ export class FeedbackFx {
       registerImpact: (row, col, colorIdx, tier) => self._comboImpact._registerImpact(row, col, colorIdx, tier),
     });
   }
-  // ───────── 白盒兼容探针（spec §2.2 判例：既有单测直读私有面，⛔ 生产禁读） ─────────
   get _flights(): readonly FlightSlot[] { return this._flightPool.slots; }
   get _groupLandFx(): GroupLandFx | null { return this._flightPool.groupLand; }
   get _trayLandFx(): TrayLandFx | null { return this._flightPool.trayLand; }
@@ -424,20 +420,18 @@ export class FeedbackFx {
 
   /** 其余表现计时统一推进（`_update` 面板动画之后；顺序同原序；`solverBusy` = 解环器队列在播）。 */
   stepPresentation(dt: number, solverBusy: boolean): void {
-    // 飞行推进入口唯一：生产 update 每帧调用本方法一次，PLAYING / LEVEL_CLEAR / PAUSED 同速。
     this._flightPool.stepFlights(dt);
     if (!this._host.playing) this._flightPool.clearOnNonPlaying();
     this._stepCombo(dt);
     this._pulseClock += Math.max(0, dt) * 1000; // 循环脉冲基准（同判例不冻结）
-    // §5 抬起斜坡 / [WXG-T-1146] Focus Dim 斜坡：同判例钳上限（到位后不无界累加）。
     this._liftElapsedMs = Math.min(SELECT_LIFT_MS, this._liftElapsedMs + Math.max(0, dt) * 1000);
     this._dimElapsedMs = Math.min(FOCUS_DIM_MS, this._dimElapsedMs + Math.max(0, dt) * 1000);
     this._powerupLocate._stepWrong(dt); this._powerupLocate._stepPlace(dt); this._powerupLocate._stepDenied(dt);
     this._powerupLocate._stepSweep(dt); this._powerupLocate._stepPowerupFx(dt); this.powerupVfx.step(dt, this._powerupLocate.powerupFxElapsedMs >= 0);
+    this.powerupVfx.stepSieveFunnel(dt);
     this.powerupVfx.stepSieveRaster(dt, this._flightPool.hasPlacementFlights());
     this._waveFx._stepConfetti(dt); this._waveFx._stepColorWave(dt, solverBusy || this.powerupVfx.isSieveRasterBlockingColorWave); this._powerupLocate._stepHints(dt);
     this._comboImpact._stepColorCompleteRing(dt);
-    // 冲击环池 / 批量脉冲 / 邻珠涟漪 / 飘字 / 续连 / 飞钟 / 弹跳：定长标量推进，到点自清。
     const impactStepMs = Math.max(0, dt) * 1000;
     this._comboImpact._stepImpacts(impactStepMs);
     this._comboImpact._stepBatchPulse(impactStepMs);
@@ -459,7 +453,6 @@ export class FeedbackFx {
       : 0;
     s.comboVfxRow = this._comboVfx ? this._comboVfx.row : -1;
     s.comboVfxCol = this._comboVfx ? this._comboVfx.col : -1;
-    // GAP-04/03/10 反馈态相位（WXG-T-087）：表现时钟 + wrong 进度 + 落座进度。
     s.pulseClock = this._pulseClock;
     const wfx = this._powerupLocate.wrongFx;
     s.wrongRow = wfx ? wfx.row : -1;
@@ -489,7 +482,9 @@ export class FeedbackFx {
       s.flightFromCols[i] = f.active ? f.fromCol : -1;
       s.flightToRows[i] = f.active ? f.toRow : -1;
       s.flightToCols[i] = f.active ? f.toCol : -1;
-      s.flightSlots[i] = f.active ? f.slot : -1;
+      s.flightSlots[i] = f.active
+        ? (f.kind === FLIGHT_KIND_BOARD_TO_BOARD && f.silent ? -2 : f.slot)
+        : -1;
       s.flightColors[i] = f.active ? f.colorIdx : 0;
       s.flightProgress[i] = f.active
         ? f.popMs > 0

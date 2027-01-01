@@ -10,7 +10,7 @@
 import { levelIdOf } from '../../../config/levels';
 import { POWERUP_BUY_DENIED_HINT, POWERUP_CAST_FREEZE_MAX_PER_LEVEL, POWERUP_CAST_FREEZE_S, POWERUP_TRAY_EMPTY_HINT, TRAY_RESTORE_SLOT_CAPS, WINDOW_RESTORE_DIMS, type PowerupLevel, type PowerupType } from '../../../config/tuning/gameplay-powerups';
 import { PANEL_IN_MS } from '../../../config/tuning/menu-clear';
-import { POWERUP_BRUSH_EVICT_MS, POWERUP_BRUSH_SWEEP_GAP_MS, POWERUP_BRUSH_SWEEP_MS, POWERUP_SIEVE_FLIGHT_MS, POWERUP_STAGGER_MAX_MS } from '../../../config/tuning/motion-flight';
+import { POWERUP_BRUSH_EVICT_MS, POWERUP_BRUSH_SWEEP_GAP_MS, POWERUP_BRUSH_SWEEP_MS, POWERUP_SIEVE_FLIGHT_MS, POWERUP_STAGGER_MAX_MS, powerupStaggerDelayMs } from '../../../config/tuning/motion-flight';
 import { SOLVER_HINT_MS } from '../../../config/tuning/motion-solver';
 import { encodeCellKeys, findBestWindowAnchor, findSmartPullInDonor, pickSmartEvictLanding, selectAnchoredWindow } from '../../../systems/powerup-smart-solver';
 import { selectTraySweepSlots } from '../../../systems/powerup-color-sieve';
@@ -21,7 +21,7 @@ import { VFX_EVENT_BUS_TOPIC, createVfxEmitEvent, fillPowerupVfxEvent } from '..
 import type { BeadGrid } from '../../../entities/grid';
 import type { PowerupCoordinatorHost } from '../powerup-coordinator';
 import type { PowerupCommandMeta } from '../run-flow-ops';
-import { BeadOriginTracker, dispatchIronWaveFlights } from './flight-choreography';
+import type { BeadOriginTracker } from './flight-choreography';
 
 const _powerupVfxEvent = createVfxEmitEvent();
 
@@ -182,6 +182,9 @@ function executeTrayAnchored(host: PowerupCoordinatorHost, anchorSlot: number, l
   interface DraftAssign { slot: number; color: number; targetRow: number; targetCol: number; }
   const assigned: DraftAssign[] = []; const usedTargets = new Set<number>();
   for (let i = 0; i < sel.slots.length; i++) {
+    // 严格按托盘槽序守恒封顶：每颗移入盘面的托盘豆恰好消耗 1 个盘面空位（直填或挤出换位均计 1），
+    // 防止后排直填空槽提前占走 empties，导致前排槽位因 freeEmpties 不足而被跳过。
+    if (assigned.length >= empties.length) break;
     const slot = sel.slots[i]!;
     const s = tray.slot(slot);
     if (!s || s.state === 'free') continue;
@@ -258,25 +261,27 @@ function executeTrayAnchored(host: PowerupCoordinatorHost, anchorSlot: number, l
     rowSum += m.targetRow;
     colSum += m.targetCol;
   }
-  // 因果双拍发射：倒序原子改写后反转成左→右顺扫序；①被挤错位珠先静音跳出腾坑 ②托盘珠顺扫入槽。
+  // 因果同步发射：倒序原子改写后反转成左→右顺扫序；每颗托盘珠飞抵前 150ms 对应错位豆原地让位，
+  // 且延迟余豆补位滑行直到最后一颗托盘珠离槽（零穿模撞车、零 t=0 双倍乱跳）。
   executed.reverse();
-  let evictCount = 0;
-  for (let i = 0; i < executed.length; i++) if (executed[i]!.evictRow >= 0) evictCount += 1;
-  let evIdx = 0;
+  const sweepBaseDelayMs = 25;
   for (let i = 0; i < executed.length; i++) {
     const ex = executed[i]!;
-    if (ex.evictRow >= 0) {
-      host.fx.pushBoardToBoard(ex.targetRow, ex.targetCol, ex.evictRow, ex.evictCol, ex.evicted, evIdx, evictCount, 0, true, POWERUP_BRUSH_EVICT_MS, evIdx * 28);
-      host.fx.powerupVfx.pushSwapArc(ex.targetRow, ex.targetCol, ex.evictRow, ex.evictCol, ex.evicted);
-      evIdx += 1;
-    }
-  }
-  const sweepBaseDelayMs = evictCount > 0 ? 130 : 25;
-  for (let i = 0; i < executed.length; i++) {
-    const ex = executed[i]!;
-    const delayMs = sweepBaseDelayMs + Math.min(POWERUP_STAGGER_MAX_MS, i * POWERUP_BRUSH_SWEEP_GAP_MS);
+    const delayMs = sweepBaseDelayMs + powerupStaggerDelayMs(i, executed.length, POWERUP_BRUSH_SWEEP_GAP_MS, POWERUP_STAGGER_MAX_MS);
     host.fx.pushTrayToBoard(ex.slot, ex.targetRow, ex.targetCol, ex.color, i, executed.length, 0, POWERUP_BRUSH_SWEEP_MS, delayMs);
+    if (ex.evictRow >= 0) {
+      // 撞球弹开（Billiard Bump）：主角托盘珠飞抵 76% 即将入坑瞬间，才顶出原错位豆低快静音让位。
+      const bumpDelayMs = delayMs + Math.round(POWERUP_BRUSH_SWEEP_MS * 0.76);
+      host.fx.pushBoardToBoard(
+        ex.targetRow, ex.targetCol, ex.evictRow, ex.evictCol, ex.evicted,
+        i, executed.length, 0, true, POWERUP_BRUSH_EVICT_MS, bumpDelayMs,
+      );
+    }
     host.emit('bead:placed', { row: ex.targetRow, col: ex.targetCol, colorIdx: ex.color, slot: ex.slot });
+  }
+  if (executed.length > 0) {
+    const lastTakeoffMs = sweepBaseDelayMs + powerupStaggerDelayMs(executed.length - 1, executed.length, POWERUP_BRUSH_SWEEP_GAP_MS, POWERUP_STAGGER_MAX_MS);
+    host.fx.powerupVfx.deferTrayShift(lastTakeoffMs + 100);
   }
 
   const moved = affected.length;
@@ -369,37 +374,65 @@ export function executeAnchoredPowerup(
   host.fx.beginPlaceBatch();
   const protectedKeys = encodeCellKeys(targets);
   const baseDelayMs = host.reduceMotion ? 0 : SOLVER_HINT_MS;
-  const tracker = new BeadOriginTracker(host.grid);
+  const grid = host.grid;
+  const cols = grid.cols;
+  const beforeColors = new Uint8Array(grid.rows * cols);
+  for (let r = 0; r < grid.rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const cell = grid.cell(r, c);
+      if (cell && !cell.void && cell.state === 'filled') beforeColors[r * cols + c] = cell.beadColorIdx;
+    }
+  }
   const fixedRes: PullInResult[] = [];
   for (let i = 0; i < targets.length; i++) {
     const t = targets[i]!;
-    if (!host.grid.isMisplaced(t.row, t.col)) continue;
-    const res = pullInOne(host, t.row, t.col, protectedKeys, true, 'flight', fixedRes.length, targets.length, baseDelayMs, false, tracker);
+    if (!grid.isMisplaced(t.row, t.col)) continue;
+    const res = pullInOne(host, t.row, t.col, protectedKeys, false, 'wave', fixedRes.length, targets.length, baseDelayMs, false, null);
     if (res) fixedRes.push(res);
   }
   const fixed = fixedRes.length;
-  const displacements = tracker.extractDisplacements(host.grid);
-  dispatchIronWaveFlights(host, displacements, sel.rect, baseDelayMs);
-  // 飞行入池后再发 bead:placed（此时 isBatchLanding=true，避免 t=0 抢播单发 sfx_place）。
   for (let i = 0; i < fixed; i++) {
     const r = fixedRes[i]!;
     host.emit('bead:placed', { row: r.row, col: r.col, colorIdx: r.donorBead });
     if (r.swapped) host.emit('bead:placed', { row: r.donorRow, col: r.donorCol, colorIdx: r.targetBead });
   }
+  // v10 统一方案（不论颗数大小）：所有发生变化的豆子（框内 + 框外被换色源豆）统一走 A色 → 暖白高亮 → B色。
   if (fixed > 0 && host.armVisualSolverFx) {
-    const landCells: AffectedCell[] = []; const landSteps: number[] = [];
-    let minD = 1e9; let maxD = -1e9;
-    for (let i = 0; i < fixed; i++) { const d = fixedRes[i]!.row + fixedRes[i]!.col; if (d < minD) minD = d; if (d > maxD) maxD = d; }
-    const span = Math.max(1, maxD - minD + 1);
-    const bandSeen = [false, false, false, false];
-    const waveImpacts: { step: number; row: number; col: number; colorIdx: number }[] = [];
+    let minD = 1e9;
+    let maxD = -1e9;
     for (let i = 0; i < fixed; i++) {
-      const r = fixedRes[i]!;
-      const band = Math.min(3, Math.floor(((r.row + r.col) - minD) * 4 / span));
-      landCells.push({ row: r.row, col: r.col }); landSteps.push(band);
-      if (!host.reduceMotion && !bandSeen[band]) { bandSeen[band] = true; waveImpacts.push({ step: band, row: r.row, col: r.col, colorIdx: r.donorBead }); }
+      const d = fixedRes[i]!.row + fixedRes[i]!.col;
+      if (d < minD) minD = d;
+      if (d > maxD) maxD = d;
     }
-    host.armVisualSolverFx(targets, landCells, landSteps, 'windowRestore', waveImpacts);
+    const span = Math.max(1, maxD - minD + 1);
+    const landCells: AffectedCell[] = [];
+    const landSteps: number[] = [];
+    const landOldColors: number[] = [];
+    const bandSeen = [false, false, false, false, false, false, false, false, false];
+    const waveImpacts: { step: number; row: number; col: number; colorIdx: number }[] = [];
+    for (let r = 0; r < grid.rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const oldCol = beforeColors[r * cols + c]!;
+        if (oldCol <= 0) continue;
+        const cell = grid.cell(r, c);
+        if (!cell || cell.void || cell.state !== 'filled') continue;
+        if (cell.beadColorIdx === oldCol) continue;
+        const isInside = protectedKeys.has(r * 1024 + c);
+        const rawBand = Math.floor(((r + c) - minD) * 9 / span);
+        const band = Math.max(0, Math.min(8, rawBand));
+        landCells.push({ row: r, col: c });
+        landSteps.push(isInside ? band : 10 + band);
+        landOldColors.push(oldCol);
+        if (isInside && !host.reduceMotion && !bandSeen[band] && (band === 0 || band === 3 || band === 6 || band === 8)) {
+          bandSeen[band] = true;
+          waveImpacts.push({ step: band, row: r, col: c, colorIdx: cell.beadColorIdx });
+        }
+      }
+    }
+    if (landCells.length > 0) {
+      host.armVisualSolverFx(targets, landCells, landSteps, 'windowRestore', waveImpacts, landOldColors);
+    }
   }
 
   host.emit('powerup:used', { type, affectedCells: targets, effectiveLevel: level });

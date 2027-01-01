@@ -106,6 +106,7 @@ export interface FilledCellEval {
     glHidden: boolean;
     flightHidden: boolean;
     impactFlashA: number;
+    ironGlowA: number;
     detentDy: number;
     beadColor: number;
 }

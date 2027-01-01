@@ -460,21 +460,18 @@ export const DIALOG_CONTENT_TEXTURES = Object.freeze({
   rankEmptyCat: 'bitmap__ui_rank_empty_cat',
   /** 全游统一「看广告」图标（方案 1 暖木胶片放映标，128² @2x / 4.0 KB pal-256；覆盖全游 6 处）。 */
   adIcon: 'bitmap__ui_icon_ad',
-  // ── [WXG-T-1247] 包 2 · 对局侧 3 键（spec `beads-dialog-content-play §3.1`）：
   /** P05 过关结算奖励行金豆币（@1x `56×56`；缺图腿程序化暖金双环小圆豆币）。 */
   clearBeadCoin: 'bitmap__ui_clear_bead_coin',
   /** P06 冲刺结算 NEW BEST 荣誉彩带（@1x `220×78`；缺图腿暖金双层彩带胶囊 + 28px 固定字）。 */
   sprintNewBest: 'bitmap__ui_sprint_new_best',
   /** P07 通关画面顶部荣誉金月桂环带（@1x `194×150`；缺图腿程序化暖金荣誉椭圆环标）。 */
   finishLaurel: 'bitmap__ui_finish_laurel',
-  // ── [WXG-T-1248] 包 3 · P01 暂停方案 A 3 键（spec `beads-detail-pause-assist §3.2`）：
   /** P01 继续主钮底（@1x `456×112`；缺图腿暖琥珀木质圆角药丸）。 */
   pauseResumeBg: 'bitmap__ui_pause_resume_bg',
   /** P01 托管按钮底（@1x `456×112`；缺图腿奶油枫木金边圆角药丸）。 */
   pauseAssistBg: 'bitmap__ui_pause_assist_bg',
   /** P01 继续钮左侧播放小标（@1x `34×42`；缺图腿程序化象牙白三角；托管左标复用 `adIcon` 净省 3.0 KB）。 */
   pausePlayIcon: 'bitmap__ui_pause_play_icon',
-  // ── [WXG-T-1291 · spec §3.5-8] 包 D1 暖木演出（旧 comboPlaqueWood/Gold 已由 WXG-T-1428 lv1/lv3 替代）：
   // `[WXG-T-1428 · spec §3.3]` 连击 4 档牌面（`@2x` 9-slice；annex 见 `hint-feedback-art-spec §7.1`；缺图走高保真程序化降级腿）。
   comboPlaqueLv1Wood: 'bitmap__ui_combo_plaque_lv1_wood_9s',
   comboPlaqueLv2Bronze: 'bitmap__ui_combo_plaque_lv2_bronze_9s',
@@ -484,7 +481,6 @@ export const DIALOG_CONTENT_TEXTURES = Object.freeze({
   newBestBadge: 'bitmap__ui_badge_new_best',
   /** `[WXG-T-1294 · spec §3.1]` 进关亚麻卷帘（`ui_curtain_linen.jpg`，375×667 全铺；缺图腿程序化暖燕麦亚麻）。 */
   curtainLinen: 'bitmap__ui_curtain_linen',
-  // ── [WXG-T-1443 · 版式 D Batch 2] 展厅/印章册 5 件（母版 `final/assets/detail/`，合计 60 KB）。
   galleryFrameCard: 'bitmap__ui_gallery_frame_card',
   gallerySlotEmpty: 'bitmap__ui_gallery_slot_empty',
   stampCardUnlocked9s: 'bitmap__ui_stamp_card_unlocked_9s',
@@ -495,7 +491,7 @@ export const DIALOG_CONTENT_TEXTURES = Object.freeze({
   galleryPillOwned9s: 'bitmap__ui_gallery_pill_owned_9s',
   galleryPillDark9s: 'bitmap__ui_gallery_pill_dark_9s',
   galleryCertPanel9s: 'bitmap__ui_gallery_cert_panel_9s',
-  // ── [WXG-T-1446 · Nano Banana 3] G04 竖版海报洞洞板底与燕尾金缎带 2 件（待编辑器签发 `.meta`）。
   posterBgPegboard: 'bitmap__ui_poster_bg_pegboard',
   posterRibbonGold: 'bitmap__ui_poster_ribbon_gold',
+  sieveDockBg9s: 'bitmap__ui_sieve_dock_bg_9s', sieveDockConfirm9s: 'bitmap__ui_sieve_dock_confirm_9s', sieveSortingDish: 'bitmap__vfx_sieve_sorting_dish',
 } as const);

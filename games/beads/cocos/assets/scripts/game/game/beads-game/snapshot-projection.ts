@@ -59,6 +59,7 @@ export interface SolverFxView {
     readonly landRows: readonly number[];
     readonly landCols: readonly number[];
     readonly landSteps: readonly number[];
+    readonly landOldColors?: readonly number[];
     /** `[WXG-T-1290 · spec §3.4]` 点名道具种（`_armSolverFx` 传入；`randomRestore` 驱动筛豆微晃）。 */
     readonly kind?: 'windowRestore' | 'randomRestore';
 }
@@ -68,7 +69,6 @@ export interface SolverFxView {
  * 由 `BeadsGame` 在构造期一次性装配（`get` 闭包回指 `self._X`）⇒ 逐帧读不建。
  */
 export interface SnapshotSource {
-    // 相位机：泛型持 BeadsGame ⇒ 只结构化投影读的两字段（current/elapsed），不回指主类型。
     readonly machine: { readonly current: BeadsPhase; readonly elapsed: number };
     readonly mode: GameMode;
     /** EP15-S2：托管标记（快照只读投影）。 */
@@ -235,8 +235,6 @@ export interface SnapshotSource {
  * 先写后用；原本跨块读 `s.phase` 的三处（banner / revive 门 / 引导门）改直读权威源
  * `src.machine.current`（`projectPlayShard` 已在本帧先写入同值 ⇒ 逐字节不变）。
  */
-// `[WXG-T-1130]` `debugLog` = 是否写 `[slotdbg]` 落珠/消除计数日志（**生产恒 false**）。
-// 由 `_syncSnapshot` 传 `this.debugInfo`：这条日志此前**没有闸门**，每次落珠/消除都拼串写
 // console（真机 console 走调试通道，是实打实的开销 + 撑大日志缓冲）。
 // ⚠ 签名刻意保持**单行且行末 `{`**：`tests/snapshot-shards.test.ts::fnBody` 按「含 `name(` 且行末 `{`」
 // 定位定义行（多行签名会让那条契约腿当场抛「函数定义未找到」）。
@@ -753,5 +751,6 @@ function projectFxShard(s: SnapshotFx, src: SnapshotSource): void {
         s.solverLandRows[i] = sfx && i < sfx.landCount ? sfx.landRows[i]! : -1;
         s.solverLandCols[i] = sfx && i < sfx.landCount ? sfx.landCols[i]! : -1;
         s.solverLandSteps[i] = sfx && i < sfx.landCount ? sfx.landSteps[i]! : -1;
+        s.solverLandOldColors[i] = sfx && i < sfx.landCount && sfx.landOldColors ? (sfx.landOldColors[i] ?? 0) : 0;
     }
 }

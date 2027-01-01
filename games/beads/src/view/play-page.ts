@@ -122,19 +122,15 @@ export function drawPlayPage(
     } else {
         drawGrid(builder, snap, palette, inks, theme, gpuPowerupVfxActive);
     }
-    // `[WXG-T-1169 · 用户 2026-12-04 裁定]` 飞行层序按**目的地**拆两路：飞进珠面的槽
-    //（tray→board / board→board）画在托盘面板**之前** ⇒ 越过托盘区被面板遮住（⛔ 不得骑在底槽上）；
-    // 飞进托盘的槽（board→tray）画在托盘**之后** ⇒ 骑在面板上落进坑（见下方 `flightsTray`）。
-    // 缩放控件条仍先于飞行珠（与旧序一致，珠飞越控件带不被控件盖）。
-    // [WXG-T-1119/1121] 隐 HUD：总开关（HUD）一键关整组；细分位（托 / 卡 / 顶）各关一块
-    // —— 真机读数显示 HUD ≈ 16.4ms，需要知道落在哪里（`debugInfo` 关时 `debugFlags` 恒 0）。
+    // `[WXG-T-1169 · 用户 2026-12-04 裁定]` 盘内互换与撞球弹开配角留在 `'board'` 层画在托盘之前；
+    // 托盘起飞（tray→board）与挑色盘实体小碟容器 `'sieveDish'` 归入 `'fromTray'` 阶段（位于托盘之后、道具带之前），
+    // 确保托盘同色豆飞越木框、碟内拼豆压在胡桃木底之上、弹出归位豆压过香槟金碟边飞往盘面。
+    drawFlights(builder, snap, inks, 'board');
     const dbg = snap.debugFlags;
     const hudOff = (dbg & DBG_HIDE_HUD) !== 0;
     if (!hudOff) {
         drawZoomControls(builder, snap, palette, zoomControlsVisible); // 缩放控件条（盘面下方净空带，不遮珠）
     }
-    // 飞入盘面格：托盘之下（调试开关不得让已隐藏目标失去可见性 ⇒ 门在 hudOff 之外）。
-    drawFlights(builder, snap, inks, false);
     if (!hudOff && (dbg & DBG_HIDE_TRAY) === 0) {
         if (theme.isClassic) {
             drawTray(builder, snap, palette, inks);
@@ -143,8 +139,10 @@ export function drawPlayPage(
         }
         if (!replayMode) drawExpandButton(builder, snap, palette);
     }
+    // 托盘→盘面起飞珠（`'flights'`）与挑色盘分豆碟（`'sieveDish'`）：位于 `'tray'` 之后，层序严格压过木框。
+    drawFlights(builder, snap, inks, 'fromTray');
     // [WXG-T-1149] 飞入托盘槽：盘/托之上、HUD 之下；空池直接早退 ⇒ 静态封箱零增量。
-    drawFlights(builder, snap, inks, true);
+    drawFlights(builder, snap, inks, 'toTray');
     if (!hudOff) {
         // [WXG-T-1189] 禅意局隐藏道具带（Q2=A：禁用 + 不画，防误触额度/豆）。
         if (!replayMode && (dbg & DBG_HIDE_CARDS) === 0 && snap.mode !== 'zen') drawPowerupBand(builder, snap, palette);

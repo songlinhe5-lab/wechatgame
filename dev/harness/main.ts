@@ -449,6 +449,10 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   [DIALOG_CONTENT_TEXTURES.comboPlaqueLv2Bronze]: '/play-assets/ui_combo_plaque_lv2_bronze_9s@2x.png',
   [DIALOG_CONTENT_TEXTURES.comboPlaqueLv3Gold]: '/play-assets/ui_combo_plaque_lv3_gold_9s@2x.png',
   [DIALOG_CONTENT_TEXTURES.comboPlaqueLv4Molten]: '/play-assets/ui_combo_plaque_lv4_molten_9s@2x.png',
+  // `[v15 · Figma Sunburst]` 挑色盘一体式工具条 + 手作胡桃木镶金分豆碟。
+  [DIALOG_CONTENT_TEXTURES.sieveDockBg9s]: '/play-assets/ui_sieve_dock_bg_9s@2x.png',
+  [DIALOG_CONTENT_TEXTURES.sieveDockConfirm9s]: '/play-assets/ui_sieve_dock_confirm_9s@2x.png',
+  [DIALOG_CONTENT_TEXTURES.sieveSortingDish]: '/play-assets/vfx_sieve_sorting_dish@2x.png',
   // `[WXG-T-1334 · P3-B2]` 咪豆双套 3 姿态（spec `beads-phase3-cat-stamps-prep-ui §3.1`）。
   [SHOP_CAT_TEXTURES.style2Sunbathe]: '/cat-assets/style2/cat_midou_sunbathe.png',
   [SHOP_CAT_TEXTURES.style2Nap]: '/cat-assets/style2/cat_midou_nap.png',

@@ -89,14 +89,20 @@ export function comboBoardRectInto(snap: BeadsSnapshot, out: number[]): void {
     out[3] = snap.gridTop;
 }
 
-/** G2′ 相 B：本格的落座序号（`-1` = 不在本序列的落座格里）。同样线性扫（≤6）。 */
-export function solverLandStep(snap: BeadsSnapshot, row: number, col: number): number {
+/** G2′ 相 B：本格在 `solverLand*` 中的索引（`-1` = 不在本序列的落座格里）。 */
+export function solverLandIndex(snap: BeadsSnapshot, row: number, col: number): number {
     for (let k = 0; k < snap.solverLandCount; k++) {
         if (snap.solverLandRows[k] === row && snap.solverLandCols[k] === col) {
-            return snap.solverLandSteps[k]!;
+            return k;
         }
     }
     return -1;
+}
+
+/** G2′ 相 B：本格的落座序号（`-1` = 不在本序列的落座格里）。同样线性扫（≤6）。 */
+export function solverLandStep(snap: BeadsSnapshot, row: number, col: number): number {
+    const k = solverLandIndex(snap, row, col);
+    return k >= 0 ? snap.solverLandSteps[k]! : -1;
 }
 
 /**

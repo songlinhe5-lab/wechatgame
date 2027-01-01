@@ -20,9 +20,8 @@ import {
   POWERUP_BRUSH_EVICT_MS,
   POWERUP_SIEVE_FLIGHT_MS,
   POWERUP_SIEVE_PAIR_GAP_MS,
-  POWERUP_STAGGER_MAX_MS,
+  powerupStaggerDelayMs,
 } from '../../../config/tuning/motion-flight.js';
-import { SOLVER_HINT_MS } from '../../../config/tuning/motion-solver.js';
 import {
   countTrayColors,
   isColorFullyRestored,
@@ -36,7 +35,7 @@ import {
 } from '../../../systems/powerup-smart-solver.js';
 import type { AffectedCell } from '../../../systems/powerups.js';
 import type { PowerupCoordinatorHost } from '../powerup-coordinator.js';
-import { BeadOriginTracker, dispatchSieveOrderedFlights } from './flight-choreography.js';
+import { BeadOriginTracker } from './flight-choreography.js';
 
 export type SieveSpendSource = 'inventory' | 'free' | 'sandbox' | 'purchase' | 'ad';
 
@@ -127,7 +126,6 @@ export function executeColorSieve(
   host.fx.powerupVfx.clearSwapArcs();
   host.fx.beginPlaceBatch();
   const protectedKeys = encodeCellKeys(targets);
-  const baseDelayMs = host.reduceMotion ? 0 : SOLVER_HINT_MS;
   const tracker = new BeadOriginTracker(grid);
 
   const restoredTargets: AffectedCell[] = [];
@@ -232,27 +230,82 @@ export function executeColorSieve(
   const fixed = restoredTargets.length;
   if (fixed === 0) return false;
 
-  // 飞行编排：先盘面错位珠帘，再托盘顺补飞珠（腾坑短跳先行）。
+  // 飞行编排（v9 收束混沌云 + 顺序吐出 + 76% 撞球弹开）：
+  // ① 收集：只把目标色散豆吸进中央混沌云（异色挡路豆原地留守）；
+  // ② 翻滚：云团沸腾 360ms；
+  // ③ 顺序吐出：从上到下/从左到右逐颗飞入正位；落点原有异色豆在 76% 进度时缩至 0.82x 低快静音弹开。
   const displacements = tracker.extractDisplacements(grid);
-  let pushed = dispatchSieveOrderedFlights(host, displacements, protectedKeys, baseDelayMs);
-  for (let i = 0; i < trayFlights.length && pushed < FLIGHT_POOL_MAX; i++) {
+  const funnelSources: { kind: 0 | 1; a: number; b: number }[] = [];
+  const ejectTargets: AffectedCell[] = [];
+  const bumpByTargetKey = new Map<number, { fromRow: number; fromCol: number; toRow: number; toCol: number; colorIdx: number }>();
+  let rowSum = 0;
+  let colSum = 0;
+  for (let i = 0; i < displacements.length; i++) {
+    const d = displacements[i]!;
+    const dstKey = d.toRow * 1024 + d.toCol;
+    const srcKey = d.fromRow * 1024 + d.fromCol;
+    if (protectedKeys.has(dstKey)) {
+      funnelSources.push({ kind: 0, a: d.fromRow, b: d.fromCol });
+      ejectTargets.push({ row: d.toRow, col: d.toCol });
+      rowSum += d.toRow;
+      colSum += d.toCol;
+    } else if (protectedKeys.has(srcKey)) {
+      bumpByTargetKey.set(srcKey, { fromRow: d.fromRow, fromCol: d.fromCol, toRow: d.toRow, toCol: d.toCol, colorIdx: d.colorIdx });
+    }
+  }
+  for (let i = 0; i < trayFlights.length; i++) {
     const tf = trayFlights[i]!;
+    funnelSources.push({ kind: 1, a: tf.slot, b: 0 });
+    ejectTargets.push({ row: tf.toRow, col: tf.toCol });
+    rowSum += tf.toRow;
+    colSum += tf.toCol;
     if (tf.evictRow >= 0) {
-      host.fx.pushBoardToBoard(
-        tf.toRow, tf.toCol, tf.evictRow, tf.evictCol, tf.evicted,
-        pushed, Math.max(1, fixed), 0, true, POWERUP_BRUSH_EVICT_MS, baseDelayMs + i * 24,
-      );
+      bumpByTargetKey.set(tf.toRow * 1024 + tf.toCol, {
+        fromRow: tf.toRow, fromCol: tf.toCol, toRow: tf.evictRow, toCol: tf.evictCol, colorIdx: tf.evicted,
+      });
+    }
+  }
+  ejectTargets.sort((a, b) => (a.row - b.row) || (a.col - b.col));
+  const totalEject = ejectTargets.length;
+  const rawHubRow = totalEject > 0 ? Math.round(rowSum / totalEject) : Math.floor(grid.rows * 0.5);
+  const rawHubCol = totalEject > 0 ? Math.round(colSum / totalEject) : Math.floor(grid.cols * 0.5);
+  const anchorRow = Math.max(Math.floor(grid.rows * 0.25), Math.min(Math.floor(grid.rows * 0.72), rawHubRow));
+  const anchorCol = Math.max(Math.floor(grid.cols * 0.25), Math.min(Math.floor(grid.cols * 0.75), rawHubCol));
+
+  const CHURN_END_MS = 1000;
+  const EJECT_FLIGHT_MS = POWERUP_SIEVE_FLIGHT_MS;
+  const ejectStartMs = host.reduceMotion ? 0 : CHURN_END_MS;
+  let pushed = 0;
+  for (let k = 0; k < totalEject && pushed < FLIGHT_POOL_MAX; k++) {
+    const t = ejectTargets[k]!;
+    const offsetMs = powerupStaggerDelayMs(k, totalEject, POWERUP_SIEVE_PAIR_GAP_MS, 1850);
+    if (host.fx.pushBoardToBoard(
+      anchorRow, anchorCol, t.row, t.col, colorIdx,
+      k, totalEject, 0, false, EJECT_FLIGHT_MS, ejectStartMs + offsetMs,
+    )) {
       pushed += 1;
     }
   }
-  const trayDelayBase = baseDelayMs + Math.min(POWERUP_STAGGER_MAX_MS, Math.max(0, displacements.length) * 18);
-  for (let i = 0; i < trayFlights.length && pushed < FLIGHT_POOL_MAX; i++) {
-    const tf = trayFlights[i]!;
-    const delayMs = trayDelayBase + Math.min(POWERUP_STAGGER_MAX_MS, i * POWERUP_SIEVE_PAIR_GAP_MS);
-    if (host.fx.pushTrayToBoard(tf.slot, tf.toRow, tf.toCol, colorIdx, i, trayFlights.length, 0, POWERUP_SIEVE_FLIGHT_MS, delayMs)) {
+  const bumpOffsetMs = Math.round(EJECT_FLIGHT_MS * 0.76);
+  for (let k = 0; k < totalEject && pushed < FLIGHT_POOL_MAX; k++) {
+    const t = ejectTargets[k]!;
+    const bump = bumpByTargetKey.get(t.row * 1024 + t.col);
+    if (!bump) continue;
+    const offsetMs = powerupStaggerDelayMs(k, totalEject, POWERUP_SIEVE_PAIR_GAP_MS, 1850);
+    if (host.fx.pushBoardToBoard(
+      bump.fromRow, bump.fromCol, bump.toRow, bump.toCol, bump.colorIdx,
+      k, totalEject, 0, true, POWERUP_BRUSH_EVICT_MS, ejectStartMs + offsetMs + bumpOffsetMs,
+    )) {
       pushed += 1;
     }
   }
+  const lastEjectOffset = totalEject > 1
+    ? powerupStaggerDelayMs(totalEject - 1, totalEject, POWERUP_SIEVE_PAIR_GAP_MS, 1850)
+    : 0;
+  // v15 实体挑色小碟：容器生命周期覆盖至最后一颗弹射豆落地（零切换跳变），空碟自身在最后一颗离开后 40ms 即起抬收走。
+  const funnelTotalMs = CHURN_END_MS + lastEjectOffset + EJECT_FLIGHT_MS + 40;
+  if (trayFlights.length > 0) host.fx.powerupVfx.deferTrayShift(620);
+  host.fx.powerupVfx.armSieveFunnel(anchorRow, anchorCol, colorIdx, funnelSources, funnelTotalMs, host.reduceMotion);
 
   // 武装正位置珠面 45° 光栅（必须在 emit('bead:placed') 之前，确保整色齐整波被光栅+180ms 间隔拦住）。
   host.fx.powerupVfx.armSieveRaster(restoredTargets, colorIdx, host.reduceMotion);
@@ -272,20 +325,11 @@ export function executeColorSieve(
     host.armVisualSolverFx(restoredTargets, landCells, landSteps, 'randomRestore');
   }
 
-  // 质心锚点（供 GPU VFX 与统计记录）。
-  let rowSum = 0;
-  let colSum = 0;
-  for (let i = 0; i < fixed; i++) {
-    rowSum += restoredTargets[i]!.row;
-    colSum += restoredTargets[i]!.col;
-  }
-  const anchorRow = Math.round(rowSum / fixed);
-  const anchorCol = Math.round(colSum / fixed);
   const colorFinished = isColorFullyRestored(grid, colorIdx);
 
   host.emit('powerup:used', { type: 'randomRestore', affectedCells: restoredTargets, effectiveLevel: level });
   host.fx.startSweep();
-  host.fx.powerupVfx.setSievePreview(anchorRow, anchorCol, 0);
+  host.fx.powerupVfx.setSievePreview(anchorRow, anchorCol, 3.8);
   host.fx.startPowerupFx('randomRestore');
   host.fx.powerupVfx.startPlaque(
     colorFinished ? `挑色盘 · 整色齐整 ${fixed} 颗` : `挑色盘 · 归位 ${fixed} 颗`,

@@ -27,6 +27,7 @@ import {
   SIEVE_RASTER_SWEEP_MS,
 } from '../../../config/tuning/motion-solver';
 import { SIEVE_MAX_CANDIDATE_COLORS } from '../../../systems/powerup-color-sieve';
+import { SieveFunnelState, type SieveFunnelSnapshotTarget } from '../../../systems/sieve-funnel-state';
 
 export class PowerupVfxState {
   aimingPowerup: '' | PowerupType = '';
@@ -54,6 +55,7 @@ export class PowerupVfxState {
   readonly sieveRasterCells = new Array<number>(SIEVE_RASTER_MAX_CELLS * 2).fill(-1);
   sieveRasterMinDiag = 0;
   sieveRasterSpanDiag = 1;
+  private readonly _sieveFunnel = new SieveFunnelState();
 
   hourglassFxElapsedMs = -1;
 
@@ -89,6 +91,17 @@ export class PowerupVfxState {
     this.trayShiftFrom.fill(-1);
     this.trayShiftElapsed.fill(-1);
     this.trayShiftActive = false;
+  }
+
+  /** 延迟留槽珠补位滑行（等待扫豆刷/挑色盘托盘珠逐颗起飞完再平稳滑向前排空槽，零穿模撞车）。 */
+  deferTrayShift(delayMs: number): void {
+    if (!this.trayShiftActive || delayMs <= 0) return;
+    let rank = 0;
+    for (let i = 0; i < TRAY_SHIFT_MAX_SLOTS; i++) {
+      if (this.trayShiftFrom[i]! < 0) continue;
+      this.trayShiftElapsed[i] = -(delayMs + rank * 22);
+      rank += 1;
+    }
   }
 
   recordTrayShift(fromSlot: number, delta: 1 | -1, reduceMotion = false): void {
@@ -371,6 +384,12 @@ export class PowerupVfxState {
     this.sieveRasterSpanDiag = 1;
   }
 
+  clearSieveFunnel(): void { this._sieveFunnel.clear(); }
+  armSieveFunnel(hubRow: number, hubCol: number, colorIdx: number, sources: readonly { readonly kind: 0 | 1; readonly a: number; readonly b: number }[], totalMs: number, reduceMotion: boolean): void {
+    this._sieveFunnel.arm(hubRow, hubCol, colorIdx, sources, totalMs, reduceMotion);
+  }
+  stepSieveFunnel(dt: number): void { this._sieveFunnel.step(dt); }
+
   stepSieveRaster(dt: number, hasPlacementFlights: boolean): void {
     if (this.sieveRasterPending) {
       if (hasPlacementFlights) return;
@@ -388,7 +407,7 @@ export class PowerupVfxState {
     return this.sieveRasterPending || this.sieveRasterElapsedMs >= 0;
   }
 
-  projectSieveTo(s: {
+  projectSieveTo(s: SieveFunnelSnapshotTarget & {
     aimingColorIdx: number;
     aimingTotalForColor: number;
     aimingCanFinishColor: boolean;
@@ -425,6 +444,7 @@ export class PowerupVfxState {
       const len = this.sieveRasterCount * 2;
       for (let i = 0; i < len; i++) s.sieveRasterCells[i] = this.sieveRasterCells[i]!;
     }
+    this._sieveFunnel.projectTo(s);
   }
 
   clearAiming(): void {
@@ -472,6 +492,7 @@ export class PowerupVfxState {
     this.sieveRadius = 0;
     this.swapArcCount = 0;
     this.clearSieveRaster();
+    this.clearSieveFunnel();
     this.clearTrayShift();
   }
 }

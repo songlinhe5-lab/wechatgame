@@ -8,7 +8,6 @@ import { COMBO_SWEEP_ALPHA_MAX, COMBO_TOAST_OFFSET_Y, SELECT_LIFT_ANGLE, SELECT_
 import { FLIGHT_ARC_DIST_RATIO, FLIGHT_ARC_MAX_PX, FLIGHT_ARC_MIN_PX, FLIGHT_KIND_BOARD_TO_BOARD, FLIGHT_KIND_BOARD_TO_TRAY, FLIGHT_KIND_TRAY_TO_BOARD, FLIGHT_POOL_MAX, FLOW_FEVER_RIM_PERIOD_MS } from '../../config/tuning/motion-flight.js';
 import { solverSequenceMs } from '../../config/tuning/motion-solver.js';
 import { BEAD_DRAW_INSET, BEAD_DRAW_INSET_SMALL } from '../../config/tuning/visual.js';
-
 import type { BeadsSnapshot } from '../../game/state.js';
 import { COMBO_PLAQUE_INK, WOOD_CONTROL_INK } from '../../config/wood-palette.js';
 import { drawCeladonScreenRim } from './powerup/aim-overlay.js';
@@ -24,6 +23,7 @@ import {
     type ComboToastSample,
 } from '../../systems/combo-vfx.js';
 import { drawFilledBead, type FilledBeadOptions } from '../bead-render.js';
+import { drawSieveDishAndEjects } from './powerup/sieve-dish-vfx.js';
 import { COMBO_TOAST_MAX_SCALE, comboToastXMargin, drawComboPlaque, drawComboSparks } from './combo/plaque-vfx.js';
 import {
     BEAD_HIGHLIGHT_HEX,
@@ -49,17 +49,8 @@ import {
 // ────────────────────────────────────────────── TODO-FLOW-04 飞行珠顶层绘制
 
 const flightDraft: { -readonly [K in keyof FilledBeadOptions]: FilledBeadOptions[K] } = {
-  targetColorIdx: 0,
-  size: BEAD_CELL,
-  inks: DEMO_BEAD_INKS,
-  styleId: '',
-  drawInset: BEAD_DRAW_INSET,
-  hideHole: false,
-  maskGauge: 'holed',
-  dimMix: 0,
-  lift: 0,
-  liftX: 0,
-  scale: 1,
+  targetColorIdx: 0, size: BEAD_CELL, inks: DEMO_BEAD_INKS, styleId: '', drawInset: BEAD_DRAW_INSET,
+  hideHole: false, maskGauge: 'holed', dimMix: 0, lift: 0, liftX: 0, scale: 1,
 };
 
 function onScreen(x: number, y: number, size: number, height: number): boolean {
@@ -67,28 +58,56 @@ function onScreen(x: number, y: number, size: number, height: number): boolean {
   return x >= liveVisibleXMinVal() - half && x <= liveVisibleXMaxVal() + half && y >= -half && y <= height + half;
 }
 
-/** `[WXG-T-1149]` 三路径飞行珠：只读快照，toTray 分路与容器成对门见 `[WXG-T-1169/1182]`。 */
-export function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, inks: BeadInks, toTray: boolean): void {
-  if (snap.flightCount <= 0 || snap.reduceMotion) return;
+/** `[WXG-T-1149]` 三路径飞行珠：只读快照，toTray / fromTray / sieveDish 分路与容器成对门见 `[WXG-T-1169/1182]`。 */
+export function drawFlights(
+  builder: RenderModelBuilder,
+  snap: BeadsSnapshot,
+  inks: BeadInks,
+  pass: boolean | 'board' | 'fromTray' | 'toTray',
+): void {
+  const mode = pass === true ? 'toTray' : pass === false ? 'allNonTray' : pass;
+  const toTray = mode === 'toTray';
+  const drawBoard = mode === 'board' || mode === 'allNonTray';
+  const drawFromTray = mode === 'fromTray' || mode === 'allNonTray';
+  const sieveFunnelActive = snap.sieveFunnelElapsedMs >= 0
+    && snap.sieveFunnelTotalMs > snap.sieveFunnelElapsedMs
+    && snap.sieveFunnelCount > 0
+    && !snap.reduceMotion;
+  const runSieveDish = drawFromTray && sieveFunnelActive;
+  if (!runSieveDish && (snap.flightCount <= 0 || snap.reduceMotion)) return;
   const unlockedRows = Math.ceil(snap.traySlots.length / TRAY_COLS);
   const rows = unlockedRows + (snap.trayCanExpand && trayPreviewFits(unlockedRows) ? 1 : 0);
   const lay = flightTrayLayoutFor(rows);
   const sizeSmall = snap.beadSize === BEAD_SIZE_SMALL;
-  // 仅 toTray 路开容器，且本路有活跃珠才成对开容器（`[WXG-T-1169/1182]`）。
+
+  // 若本帧仅有挑色盘分豆碟演出、无其他飞行珠，直接绘制分豆碟并返回
+  if (snap.flightCount <= 0 || snap.reduceMotion) {
+    if (runSieveDish) drawSieveDishAndEjects(builder, snap, inks, lay, sizeSmall);
+    return;
+  }
+  // 容器层序（`[WXG-T-1169/1182]`）：toTray 进 'flightsTray'，fromTray 进 'flights'（压过 'tray' 木框）；
+  // 预扫零活跃跳过普通飞行容器（但仍执行后续独立的 'sieveDish' 容器）。
+  let openedContainer = false;
+  let skipPoolLoop = false;
   if (toTray) {
     let active = false;
-    for (let i = 0; i < FLIGHT_POOL_MAX; i++) {
-      if (snap.flightKinds[i] === FLIGHT_KIND_BOARD_TO_TRAY && snap.flightProgress[i]! < 1) { active = true; break; }
-    }
+    for (let i = 0; i < FLIGHT_POOL_MAX; i++) if (snap.flightKinds[i] === FLIGHT_KIND_BOARD_TO_TRAY && snap.flightProgress[i]! < 1) { active = true; break; }
     if (!active) return;
-    builder.beginContainer('flightsTray');
+    builder.beginContainer('flightsTray'); openedContainer = true;
+  } else if (mode === 'fromTray') {
+    let active = false;
+    for (let i = 0; i < FLIGHT_POOL_MAX; i++) if (snap.flightKinds[i] === FLIGHT_KIND_TRAY_TO_BOARD && snap.flightProgress[i]! > 0 && snap.flightProgress[i]! < 1) { active = true; break; }
+    if (active) { builder.beginContainer('flights'); openedContainer = true; } else skipPoolLoop = true;
   }
+  if (!skipPoolLoop) {
   let activeReadable = 0;
   if (!toTray) {
     for (let i = 0; i < FLIGHT_POOL_MAX; i++) {
       const k = snap.flightKinds[i]!;
-      if ((k === FLIGHT_KIND_BOARD_TO_BOARD || (k === FLIGHT_KIND_TRAY_TO_BOARD && snap.powerupFxKind !== ''))
-        && snap.flightProgress[i]! > 0 && snap.flightProgress[i]! < 1) activeReadable += 1;
+      const isBumped = k === FLIGHT_KIND_BOARD_TO_BOARD && snap.flightSlots[i] === -2;
+      const matchKind = (drawBoard && k === FLIGHT_KIND_BOARD_TO_BOARD && !isBumped && !sieveFunnelActive)
+        || (drawFromTray && k === FLIGHT_KIND_TRAY_TO_BOARD && snap.powerupFxKind !== '');
+      if (matchKind && snap.flightProgress[i]! > 0 && snap.flightProgress[i]! < 1) activeReadable += 1;
     }
   }
   const showFlightLines = activeReadable <= 8;
@@ -96,17 +115,17 @@ export function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, in
   for (let i = 0; i < FLIGHT_POOL_MAX; i++) {
     const kind = snap.flightKinds[i]!;
     if (kind === 0) continue; // 物理槽空洞 ≠ 活跃序列前缀
-    if ((kind === FLIGHT_KIND_BOARD_TO_TRAY) !== toTray) continue;
+    if (toTray && kind !== FLIGHT_KIND_BOARD_TO_TRAY) continue;
+    if (mode === 'fromTray' && kind !== FLIGHT_KIND_TRAY_TO_BOARD) continue;
+    if (mode === 'board' && kind !== FLIGHT_KIND_BOARD_TO_BOARD) continue;
+    if (mode === 'allNonTray' && kind === FLIGHT_KIND_BOARD_TO_TRAY) continue;
     const progress = snap.flightProgress[i]!;
     if (progress >= 1) continue; // 已触底 ⇒ 目标格自己画 + fillPop
+    // 挑色盘实体小碟激活期：主归位飞行豆统一转交 'sieveDish' 容器绘制（压过金边），撞球弹开配角留在 'board' 层
+    if (sieveFunnelActive && kind === FLIGHT_KIND_BOARD_TO_BOARD && snap.flightSlots[i] !== -2) continue;
     const colorIdx = snap.flightColors[i]!;
-    let fromX: number;
-    let fromY: number;
-    let toX: number;
-    let toY: number;
-    let fromSize: number;
-    let toSize: number;
-    let arcSign = 1;
+    let fromX: number, fromY: number, toX: number, toY: number;
+    let fromSize: number, toSize: number, arcSign = 1;
 
     if (kind === FLIGHT_KIND_BOARD_TO_TRAY) {
       fromX = boardCenterX(snap, snap.flightFromCols[i]!);
@@ -132,19 +151,11 @@ export function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, in
       toSize = snap.gridCell;
       // 屏外目标 ⇒ 瞬落（仍发目标珠命令）。
       if (!onScreen(toX, toY, toSize, builder.height)) {
-        flightDraft.targetColorIdx = colorIdx;
-        flightDraft.size = toSize;
-        flightDraft.inks = inks;
-        flightDraft.styleId = snap.beadStyle;
+        flightDraft.targetColorIdx = colorIdx; flightDraft.size = toSize; flightDraft.inks = inks; flightDraft.styleId = snap.beadStyle;
         flightDraft.drawInset = sizeSmall ? BEAD_DRAW_INSET_SMALL : BEAD_DRAW_INSET;
-        flightDraft.hideHole = isHolelessBeadStyle(snap.beadStyle);
-        flightDraft.maskGauge = beadStyleHoleGauge(snap.beadStyle);
-        flightDraft.dimMix = 0;
-        flightDraft.lift = 0;
-        flightDraft.liftX = 0;
-        flightDraft.scale = 1;
-        drawFilledBead(builder, toX, toY, colorIdx, flightDraft);
-        continue;
+        flightDraft.hideHole = isHolelessBeadStyle(snap.beadStyle); flightDraft.maskGauge = beadStyleHoleGauge(snap.beadStyle);
+        flightDraft.dimMix = flightDraft.lift = flightDraft.liftX = 0; flightDraft.scale = 1;
+        drawFilledBead(builder, toX, toY, colorIdx, flightDraft); continue;
       }
     } else if (kind === FLIGHT_KIND_BOARD_TO_BOARD) {
       fromX = boardCenterX(snap, snap.flightFromCols[i]!);
@@ -165,19 +176,15 @@ export function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, in
 
     const powerupFlight = snap.powerupFxKind !== '';
     const isSwap = kind === FLIGHT_KIND_BOARD_TO_BOARD;
+    const isBumpedSecondary = isSwap && snap.flightSlots[i] === -2;
     if (isSwap && progress <= 0) {
+      // 挑色盘漏斗旋涡期：待射出目标色豆已由 Chaos Cloud 持有展示，异色被挤配角豆仍留在原格等待撞球弹开。
+      if (!isBumpedSecondary && snap.sieveFunnelElapsedMs >= 0 && snap.sieveFunnelCount > 0 && !snap.reduceMotion) continue;
       // 等待波浪起飞期间在原格绘制原色珠体：消除提前变色与空洞，起飞瞬间再沿弧错车。
-      flightDraft.targetColorIdx = colorIdx;
-      flightDraft.size = fromSize;
-      flightDraft.inks = inks;
-      flightDraft.styleId = snap.beadStyle;
+      flightDraft.targetColorIdx = colorIdx; flightDraft.size = fromSize; flightDraft.inks = inks; flightDraft.styleId = snap.beadStyle;
       flightDraft.drawInset = sizeSmall ? BEAD_DRAW_INSET_SMALL : BEAD_DRAW_INSET;
-      flightDraft.hideHole = isHolelessBeadStyle(snap.beadStyle);
-      flightDraft.maskGauge = beadStyleHoleGauge(snap.beadStyle);
-      flightDraft.dimMix = 0;
-      flightDraft.lift = 0;
-      flightDraft.liftX = 0;
-      flightDraft.scale = 1;
+      flightDraft.hideHole = isHolelessBeadStyle(snap.beadStyle); flightDraft.maskGauge = beadStyleHoleGauge(snap.beadStyle);
+      flightDraft.dimMix = flightDraft.lift = flightDraft.liftX = 0; flightDraft.scale = 1;
       let waitX = fromX;
       if (snap.solverPowerupKind === 'randomRestore' && snap.solverCellCount > 0 && snap.solverProgress > 0 && !snap.reduceMotion) {
         waitX += sieveRattleOffsetX(snap.solverProgress * solverSequenceMs(snap.solverCellCount), i, false);
@@ -187,10 +194,7 @@ export function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, in
     }
     let hasPartner = false;
     if (isSwap && progress > 0) {
-      const fr = snap.flightFromRows[i]!;
-      const fc = snap.flightFromCols[i]!;
-      const tr = snap.flightToRows[i]!;
-      const tc = snap.flightToCols[i]!;
+      const fr = snap.flightFromRows[i]!, fc = snap.flightFromCols[i]!, tr = snap.flightToRows[i]!, tc = snap.flightToCols[i]!;
       for (let j = 0; j < FLIGHT_POOL_MAX; j++) {
         if (j === i || snap.flightKinds[j] !== FLIGHT_KIND_BOARD_TO_BOARD) continue;
         if (snap.flightFromRows[j] === tr && snap.flightFromCols[j] === tc && snap.flightToRows[j] === fr && snap.flightToCols[j] === fc) {
@@ -199,21 +203,41 @@ export function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, in
         }
       }
     }
-    const useReadableArc = isSwap || (kind === FLIGHT_KIND_TRAY_TO_BOARD && powerupFlight);
-    const eased = useReadableArc
-      ? (progress < 0.5 ? 2 * progress * progress : 1 - 2 * (1 - progress) * (1 - progress))
-      : 1 - (1 - progress) * (1 - progress);
-    const dx = toX - fromX;
-    const dy = toY - fromY;
-    const dist = Math.hypot(dx, dy);
+    const useReadableArc = (isSwap && !isBumpedSecondary) || (kind === FLIGHT_KIND_TRAY_TO_BOARD && powerupFlight);
+    const eased = isBumpedSecondary
+      ? 1 - Math.pow(1 - progress, 2.4)
+      : useReadableArc
+        ? (progress < 0.5 ? 2 * progress * progress : 1 - 2 * (1 - progress) * (1 - progress))
+        : 1 - (1 - progress) * (1 - progress);
+    const dx = toX - fromX, dy = toY - fromY, dist = Math.hypot(dx, dy);
     const drawInset = sizeSmall ? BEAD_DRAW_INSET_SMALL : BEAD_DRAW_INSET;
     const isPlaceFlight = kind !== FLIGHT_KIND_BOARD_TO_TRAY && !snap.reduceMotion;
-    let drawX: number;
-    let drawY: number;
-    let drawSize: number;
-    if (useReadableArc && progress > 0) {
-      // 清晰交换/道具飞豆轨道：互换对沿垂直左法向反向错车（A→B 与 B→A 自动分居两侧），单向保持上拱。
-      const arcH = Math.max(26, Math.min(68, dist * 0.30));
+    let drawX: number, drawY: number, drawSize: number, drawDimMix = 0;
+    if (isBumpedSecondary && progress > 0) {
+      // 撞球弹开配角（被挤错位豆）：缩小 0.82x、轻降亮、低快短弧、无拖尾无光环，突出主角归位豆。
+      const arcH = Math.max(14, Math.min(28, dist * 0.16));
+      const midX = (fromX + toX) * 0.5;
+      const midY = (fromY + toY) * 0.5 + arcH;
+      const u = 1 - eased;
+      drawX = u * u * fromX + 2 * u * eased * midX + eased * eased * toX;
+      drawY = u * u * fromY + 2 * u * eased * midY + eased * eased * toY;
+      drawSize = fromSize * (0.82 + 0.08 * Math.sin(Math.PI * progress));
+      drawDimMix = 0.24;
+      const gx = fromX + dx * eased;
+      const gy = fromY + dy * eased - 3;
+      builder.circle(gx, gy, drawSize * 0.30, { fill: withAlpha(WOOD_CONTROL_INK.btnDropShadow, 0.14) });
+    } else if (useReadableArc && progress > 0) {
+      // 清晰交换/道具飞豆轨道：互换对沿垂直法向分居两侧（主方向高外弧 + 反向低内弧），去粗圆环只留淡细彗尾。
+      const isPrimaryPair = isSwap && hasPartner && (
+        snap.flightFromRows[i]! < snap.flightToRows[i]!
+        || (snap.flightFromRows[i]! === snap.flightToRows[i]! && snap.flightFromCols[i]! < snap.flightToCols[i]!)
+      );
+      const isReversePartner = isSwap && hasPartner && !isPrimaryPair;
+      const arcH = isPrimaryPair
+        ? Math.max(30, Math.min(72, dist * 0.32))
+        : isReversePartner
+          ? Math.max(18, Math.min(44, dist * 0.20))
+          : Math.max(26, Math.min(68, dist * 0.30));
       const nx = hasPartner && dist > 1 ? -dy / dist : 0;
       const ny = hasPartner && dist > 1 ? dx / dist : 1;
       const midX = (fromX + toX) * 0.5 + nx * arcH;
@@ -222,15 +246,16 @@ export function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, in
       drawX = u * u * fromX + 2 * u * eased * midX + eased * eased * toX;
       drawY = u * u * fromY + 2 * u * eased * midY + eased * eased * toY;
       const arcSin = Math.sin(Math.PI * eased);
-      drawSize = (fromSize + (toSize - fromSize) * eased) * (1 + 0.20 * arcSin);
+      const baseSize = fromSize + (toSize - fromSize) * eased;
+      drawSize = isReversePartner
+        ? baseSize * (0.90 + 0.08 * arcSin)
+        : isPrimaryPair
+          ? baseSize * (1 + 0.16 * arcSin)
+          : baseSize * (1 + 0.18 * arcSin);
       const trailAccent = isSwap ? WOOD_CONTROL_INK.goldAccent : WOOD_CONTROL_INK.amberTabBorder;
-      // 并发 ≤ 8 颗时绘制起终点光环与 5 段同步彗尾；> 8 颗（如熨贴片大窗）去线降噪突出珠浪。
+      // 并发 ≤ 10 颗时仅保留极淡细流光尾（去掉起终点粗圆环）。
       if (showFlightLines) {
-        if (progress < 0.92) {
-          builder.circle(fromX, fromY, fromSize * 0.44, { stroke: withAlpha(trailAccent, 0.52 * (1 - progress)), lineWidth: 2 });
-          builder.circle(toX, toY, toSize * (0.34 + 0.14 * progress), { stroke: withAlpha(WOOD_CONTROL_INK.warmCreamSub, 0.55 * progress), lineWidth: 2.2 });
-        }
-        const tailSpan = 0.34, segs = 5;
+        const tailSpan = 0.30, segs = 5;
         let txPrev = 0, tyPrev = 0;
         for (let s = 0; s <= segs; s++) {
           const tp = Math.max(0, progress - tailSpan * (1 - s / segs));
@@ -240,7 +265,7 @@ export function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, in
           const ty = tu * tu * fromY + 2 * tu * te * midY + te * te * toY;
           if (s > 0) {
             const wFrac = s / segs;
-            builder.line(txPrev, tyPrev, tx, ty, s === segs ? WOOD_CONTROL_INK.warmCreamSub : trailAccent, 1 + 3.0 * wFrac, 0.18 + 0.56 * wFrac * Math.sin(Math.PI * Math.min(1, progress + 0.08)));
+            builder.line(txPrev, tyPrev, tx, ty, s === segs ? WOOD_CONTROL_INK.warmCreamSub : trailAccent, 0.9 + 1.8 * wFrac, 0.14 + 0.42 * wFrac * Math.sin(Math.PI * Math.min(1, progress + 0.08)));
           }
           txPrev = tx; tyPrev = ty;
         }
@@ -288,21 +313,15 @@ export function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, in
     ) {
       drawX += sieveRattleOffsetX(snap.solverProgress * solverSequenceMs(snap.solverCellCount), i, false);
     }
-    flightDraft.targetColorIdx = colorIdx;
-    flightDraft.size = drawSize;
-    flightDraft.inks = inks;
-    flightDraft.styleId = snap.beadStyle;
-    flightDraft.drawInset = drawInset;
-    flightDraft.hideHole = isHolelessBeadStyle(snap.beadStyle);
-    flightDraft.maskGauge = beadStyleHoleGauge(snap.beadStyle);
-    flightDraft.dimMix = 0;
-    flightDraft.lift = 0;
-    flightDraft.liftX = 0;
-    flightDraft.scale = 1;
+    flightDraft.targetColorIdx = colorIdx; flightDraft.size = drawSize; flightDraft.inks = inks; flightDraft.styleId = snap.beadStyle;
+    flightDraft.drawInset = drawInset; flightDraft.hideHole = isHolelessBeadStyle(snap.beadStyle); flightDraft.maskGauge = beadStyleHoleGauge(snap.beadStyle);
+    flightDraft.dimMix = drawDimMix; flightDraft.lift = flightDraft.liftX = 0; flightDraft.scale = 1;
     // 大批量并发飞豆时移除多重 Graphics 圆光尾：消除轨迹残影圆点并降低单帧矢量重绘开销。
     drawFilledBead(builder, drawX, drawY, colorIdx, flightDraft);
   }
-  if (toTray) builder.endContainer();
+  } // end if (!skipPoolLoop)
+  if (openedContainer) builder.endContainer();
+  if (runSieveDish) drawSieveDishAndEjects(builder, snap, inks, lay, sizeSmall);
 }
 // #endregion
 // #region combo-vfx 连击特效与时间飞字
