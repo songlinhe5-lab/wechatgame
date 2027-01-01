@@ -32,6 +32,7 @@ import type { Storage } from '../../core/save/storage.js';
 import { SynthAudioBackend, type SynthContext } from '../audio-synth.js';
 import { createCloudPortFromConfig } from '../cloud/index.js';
 import { BasePlatform, type AdServiceHooks, type FrameHandle, type ScreenSize } from '../platform.js';
+import { MiniGameBannerAdPort, NoopBannerAdPort, type BannerAdPort } from './banner-ad.js';
 import type { MiniGameDriver } from './driver.js';
 
 /**
@@ -224,6 +225,15 @@ export class MiniGamePlatform extends BasePlatform {
       onAfterShow: resumeAudio,
       analytics: hooks.analytics,
     });
+  }
+
+  /** Thin banner port; hosts without an ad unit id or banner API degrade to Noop. */
+  createBannerAdPort(adUnitId?: string): BannerAdPort {
+    const id = typeof adUnitId === 'string' ? adUnitId.trim() : '';
+    if (!id || typeof this._driver.createBannerAd !== 'function') {
+      return new NoopBannerAdPort();
+    }
+    return new MiniGameBannerAdPort(this._driver, id);
   }
 
   override createAnalyticsPort(): AnalyticsPort {

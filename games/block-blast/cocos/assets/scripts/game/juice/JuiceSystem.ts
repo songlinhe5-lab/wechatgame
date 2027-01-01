@@ -149,7 +149,7 @@ export class JuiceSystem {
   }
 
   onAllClear(boardRect: Rect): void {
-    this.spawnPopup('太棒了', boardRect.x + boardRect.width / 2, boardRect.y + boardRect.height / 2);
+    this.spawnPopup('完美清盘 +200', boardRect.x + boardRect.width / 2, boardRect.y + boardRect.height / 2);
     if (!this.reduced) this.waveRemain = ALL_CLEAR_WAVE_MS * MS;
   }
 

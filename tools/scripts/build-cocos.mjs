@@ -510,6 +510,7 @@ function stagePlatformConfig({ gameDir, productDir, env }) {
   const gatewayFn = (merged.WECHAT_CLOUD_GATEWAY_FN ?? '').trim();
   const adUnitIds = parseJsonMap(merged.WECHAT_AD_UNIT_IDS_JSON);
   const interstitialAdUnitIds = parseJsonMap(merged.WECHAT_INTERSTITIAL_AD_UNIT_IDS_JSON);
+  const bannerAdUnitId = (merged.WECHAT_BANNER_AD_UNIT_ID ?? '').trim();
   // `[WXG-T-1365]` 环境判据：构建档随产物注入，release ⇒ debugAllowed=false（线上包 debug 腿零挂载）。
   // `[WXG-T-1367]` `--qa-debug-legs` 例外：release 尺寸档 + debugAllowed=true（仅 QA 清档用）。
   const buildEnv = DEBUG || QA_DEBUG_LEGS
@@ -521,6 +522,7 @@ function stagePlatformConfig({ gameDir, productDir, env }) {
     ...(gatewayFn ? { cloudGatewayFunction: gatewayFn } : {}),
     ...(Object.keys(adUnitIds).length > 0 ? { adUnitIds } : {}),
     ...(Object.keys(interstitialAdUnitIds).length > 0 ? { interstitialAdUnitIds } : {}),
+    ...(bannerAdUnitId ? { bannerAdUnitId } : {}),
   };
   const cfgPath = join(productDir, 'platform-config.js');
   writeFileSync(cfgPath, `// [WXG-T-1202] 构建期注入（源 = .env.local/CI env，⛔ 不入仓）。生成物，勿手改。\nglobalThis.__WXGAME_PLATFORM_CONFIG__ = ${JSON.stringify(raw)};\n`, 'utf8');
@@ -532,7 +534,7 @@ function stagePlatformConfig({ gameDir, productDir, env }) {
       writeFileSync(gameJs, head + text, 'utf8');
     }
   }
-  console.log(`  🔑 平台配置注入：platform-config.js（buildEnv=${DEBUG || QA_DEBUG_LEGS ? 'dev' : 'release'}${QA_DEBUG_LEGS ? '·qa' : ''}、envId=${envId ? '有' : '无'}、激励位 ${Object.keys(adUnitIds).length} 个、插屏位 ${Object.keys(interstitialAdUnitIds).length} 个）`);
+  console.log(`  🔑 平台配置注入：platform-config.js（buildEnv=${DEBUG || QA_DEBUG_LEGS ? 'dev' : 'release'}${QA_DEBUG_LEGS ? '·qa' : ''}、envId=${envId ? '有' : '无'}、激励位 ${Object.keys(adUnitIds).length} 个、插屏位 ${Object.keys(interstitialAdUnitIds).length} 个、Banner位 ${bannerAdUnitId ? '有' : '无'}）`);
 }
 
 /** 极简 `.env.local` 读取（KEY=VALUE 行；# 注释与空行跳过；不存在 ⇒ {}）。 */

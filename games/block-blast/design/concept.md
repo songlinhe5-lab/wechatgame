@@ -54,7 +54,7 @@
 
 ## 5. 工程目录与架构分层
 
-按仓库 monorepo 规范（`pnpm-workspace.yaml` 与 `docs/agent/repo-layout.md`）落位于 `games/block-blast/`，同时严格遵守架构守卫（`src/` 零 `cc`/DOM/`wx`/`Math.random`，色值集中于 `src/view/palette.ts`，微信平台 API 隔离在 `platform/`）：
+按仓库 monorepo 规范（`pnpm-workspace.yaml` 与 `docs/agent/repo-layout.md`）落位于 `games/block-blast/`，同时严格遵守架构守卫（`src/` 零 `cc`/DOM/`wx`/`Math.random`，色值集中于 `src/view/palette.ts`，微信平台 API 由 `@wxgame/framework` 平台层与 `BlockBlastBootstrap.ts` 隔离）：
 
 ```text
 games/block-blast/
@@ -77,9 +77,6 @@ games/block-blast/
 │       ├── Layout.ts           # 750×1334 及长屏自适应尺寸 + Banner 安全区
 │       ├── InputHandler.ts     # 拖拽偏移与网格落点换算
 │       └── Renderer.ts         # 棋盘、槽位、预览影、呼吸高亮与消除动效渲染模型
-├── platform/                   # 微信平台薄封装（与 src/ 隔离，满足架构守卫）
-│   ├── StorageAdapter.ts       # 本地残局存档（wx.getStorageSync / setStorageSync）
-│   └── AdAdapter.ts            # 激励视频 / 插屏 / Banner 封装
 ├── tests/                      # 纯 Node Vitest 单测与压测
 └── cocos/                      # 仅 Bootstrap 启动壳（禁止手写 .scene/.prefab/.meta）
 ```

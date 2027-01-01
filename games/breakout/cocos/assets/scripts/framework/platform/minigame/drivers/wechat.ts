@@ -18,7 +18,13 @@ import {
   WeappOpenDataProviderImpl,
   type WxOpenDataContext,
 } from '../weapp-open-data';
-import type { MiniGameDriver, RawMemoryMetrics, RawWindowMetrics } from '../driver';
+import type {
+  MiniGameDriver,
+  RawBannerAdInstance,
+  RawBannerAdStyle,
+  RawMemoryMetrics,
+  RawWindowMetrics,
+} from '../driver';
 
 export interface WxWindowInfo {
   windowWidth?: number;
@@ -105,6 +111,7 @@ export interface WxApi {
   loadSubpackage?(opts: { name: string; success?: (res?: unknown) => void; fail?: (res?: unknown) => void }): unknown;
   createRewardedVideoAd?(opts?: { adUnitId?: string }): WxRewardedVideoAd;
   createInterstitialAd?(opts?: { adUnitId?: string }): RawInterstitialAdInstance;
+  createBannerAd?(opts: { adUnitId: string; style: RawBannerAdStyle }): RawBannerAdInstance;
   vibrateShort?(opts?: { type?: 'light' | 'medium' | 'heavy' }): void;
   vibrateLong?(): void;
   shareAppMessage?(opts: { title?: string; imageUrl?: string; query?: string }): void;
@@ -211,6 +218,7 @@ function buildWechatCaps(wx?: WxApi): ReadonlySet<PlatformCapability> {
   if (!wx) return caps;
   if (typeof wx.createRewardedVideoAd === 'function') caps.add('rewarded-ad');
   if (typeof wx.createInterstitialAd === 'function') caps.add('interstitial-ad');
+  if (typeof wx.createBannerAd === 'function') caps.add('banner-ad');
   if (typeof wx.shareAppMessage === 'function') caps.add('share');
   if (typeof wx.getUpdateManager === 'function') caps.add('ota-update');
   if (typeof wx.onMemoryWarning === 'function') caps.add('memory-warning');
@@ -411,6 +419,17 @@ export class WechatMiniGameDriver implements MiniGameDriver {
     const create = this._wx?.createInterstitialAd;
     if (typeof create !== 'function') return null;
     return create.call(this._wx, { adUnitId });
+  }
+
+  createBannerAd(adUnitId: string, style: RawBannerAdStyle): RawBannerAdInstance | null {
+    const create = this._wx?.createBannerAd;
+    if (typeof create !== 'function') return null;
+    if (typeof adUnitId !== 'string' || adUnitId.trim().length === 0) return null;
+    try {
+      return create.call(this._wx, { adUnitId, style });
+    } catch {
+      return null;
+    }
   }
 
   share(opts: ShareOptions): void {

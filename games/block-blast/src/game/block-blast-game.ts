@@ -7,7 +7,6 @@ import {
   DESIGN_W,
   MAGNET_SNAP_RADIUS_CELLS,
   MAX_ACTIVE_PARTICLES,
-  MAX_REFRESH_PER_RUN,
   MONETIZE_BEST_RATIO,
   NEAR_BEST_MIN_SCORE,
   REVIVE_COUNTDOWN_S,
@@ -22,6 +21,7 @@ import {
   PREVIEW_TREMBLE_OMEGA,
 } from '../config/juice-tuning.js';
 import { BLOCK_BLAST_AUDIO_VOICES } from '../config/audio-voices.js';
+import { DEFAULT_BLOCK_BLAST_SHARE } from '../config/ad-placements.js';
 import { AudioController } from '../juice/AudioController.js';
 import { JuiceSystem } from '../juice/JuiceSystem.js';
 import {
@@ -52,6 +52,8 @@ import {
   saveProfile,
 } from './ProfileStore.js';
 import type { PlayerProfile } from './ProfileStore.js';
+import { AdCoordinator } from './AdCoordinator.js';
+import type { BannerAdPortLike } from './AdCoordinator.js';
 import { hitTestTraySlot, pointerToBoardAnchor } from '../view/InputHandler.js';
 import { computeLayout, resolveTopSafeInset } from '../view/Layout.js';
 import type { LayoutMetrics, Rect } from '../view/Layout.js';
@@ -80,6 +82,8 @@ export interface BlockBlastGameOptions {
     onGranted: () => void,
     onCancelled?: () => void,
   ) => void;
+  /** 平台层薄 Banner 端口（未配置时传 Noop 或省略，保持默认 100px 留白）。 */
+  readonly bannerAd?: BannerAdPortLike;
 }
 
 function hitRect(px: number, py: number, rect: Rect): boolean {
@@ -152,6 +156,9 @@ export class BlockBlastGame implements Game {
     onCancelled?: () => void,
   ) => void;
   private services: GameServices | null = null;
+  private readonly bannerAd: BannerAdPortLike | null;
+  private adCoordinator: AdCoordinator | null = null;
+  private bannerHeightDp = 0;
   private designW = DESIGN_W;
   private designH = DESIGN_H;
   private layout: LayoutMetrics = computeLayout(DESIGN_W, DESIGN_H);
@@ -184,6 +191,7 @@ export class BlockBlastGame implements Game {
     this.showDebugSkinControls = options.showDebugSkinControls === true;
     this.screen = options.startInPlaying === true ? 'playing' : 'title';
     this.onRequestRewardedAd = options.onRequestRewardedAd;
+    this.bannerAd = options.bannerAd ?? null;
     this.theme = resolveSkinTheme(
       options.matId ?? DEFAULT_SKIN_SELECTION.matId,
       options.blockStyleId ?? DEFAULT_SKIN_SELECTION.blockStyleId,
@@ -194,13 +202,26 @@ export class BlockBlastGame implements Game {
 
   init(services: GameServices): void {
     this.services = services;
+    this.adCoordinator = new AdCoordinator({
+      services,
+      onRequestRewardedAd: this.onRequestRewardedAd,
+      bannerAd: this.bannerAd,
+    });
+    this.bannerHeightDp = this.bannerAd?.heightDp ?? 0;
     this.audioCtrl = new AudioController(services.audio, (kind) => this.services?.haptic?.(kind));
-    this.syncLayout();
+    this.syncLayout(true);
     this.loadPersistedSkin();
     this.profile = loadProfile(services.storage);
     this.juice.setReducedMotion(this.profile.reducedMotion);
     services.audio.setMuted(this.profile.muted);
     this.core.syncBestScore(this.profile.bestScore);
+
+    this.adCoordinator.preloadAll();
+    services.capabilities?.social?.setPassiveShare?.(DEFAULT_BLOCK_BLAST_SHARE);
+    this.adCoordinator.bindBannerResize((heightDp) => {
+      this.bannerHeightDp = heightDp;
+      this.syncLayout(true);
+    });
 
     if (!this.fresh) {
       const saved = this.loadPersistedSave();
@@ -224,6 +245,7 @@ export class BlockBlastGame implements Game {
           this.hasResumableRun = !saved.isGameOver && saved.score > 0;
           this.persistSave();
           this.syncScreenWithRunState();
+          this.syncBannerVisibility();
           return;
         } catch {
           // 忽略损坏存档，回落新局
@@ -234,6 +256,12 @@ export class BlockBlastGame implements Game {
     this.hasResumableRun = false;
     this.persistSave();
     this.syncScreenWithRunState();
+    this.syncBannerVisibility();
+  }
+
+  dispose(): void {
+    this.adCoordinator?.dispose();
+    this.adCoordinator = null;
   }
 
   get snapshot(): GameSaveState {
@@ -282,6 +310,7 @@ export class BlockBlastGame implements Game {
       return;
     }
     this.screen = 'playing';
+    this.syncBannerVisibility();
   }
 
   restartRun(): void {
@@ -299,14 +328,17 @@ export class BlockBlastGame implements Game {
     this.hasResumableRun = false;
     this.screen = 'playing';
     this.persistSave();
+    this.syncBannerVisibility();
   }
 
   refreshTray(): void {
     if (this.adPending) return;
     if (this.screen !== 'playing') return;
+    const coordinator = this.adCoordinator;
+    if (!coordinator) return;
     const run = this.core.getRunState();
     if (run.isGameOver) return;
-    if (run.refreshesUsedInRun >= MAX_REFRESH_PER_RUN) return;
+    if (run.refreshesUsedInRun >= coordinator.getMaxRefreshesPerRun()) return;
 
     const useFree = !this.profile.freeRefreshUsed;
     const execute = (): void => {
@@ -320,16 +352,17 @@ export class BlockBlastGame implements Game {
         this.profile = { ...this.profile, freeRefreshUsed: true };
         this.persistProfile();
       }
+      this.juice.onTrayDeal();
       this.services?.haptic?.(this.theme.blockStyle.placeHaptic);
       this.persistSave();
     };
 
-    if (useFree || !this.onRequestRewardedAd) {
+    if (useFree) {
       execute();
       return;
     }
     this.adPending = true;
-    this.onRequestRewardedAd('refresh_tray', execute, () => {
+    coordinator.requestRewarded('refresh_tray', execute, () => {
       this.adPending = false;
       this.showTip();
     });
@@ -337,8 +370,10 @@ export class BlockBlastGame implements Game {
 
   revive(): boolean {
     if (this.screen !== 'revive' || this.adPending) return false;
+    const coordinator = this.adCoordinator;
+    if (!coordinator) return false;
     const run = this.core.getRunState();
-    if (run.revivesUsed >= run.maxRevivesPerRun) return false;
+    if (run.revivesUsed >= coordinator.getMaxRevivesPerRun(run.maxRevivesPerRun)) return false;
     let applied = false;
     const execute = (): void => {
       const res = this.core.applyPowerUp('revive_clear_3x3');
@@ -350,6 +385,7 @@ export class BlockBlastGame implements Game {
       this.cancelTrayIndex = -1;
       this.reviveCountdown = 0;
       this.screen = 'playing';
+      this.juice.onTrayDeal();
       this.juice.onClear(
         res.clearedCells,
         this.theme.mat.clearHighlight,
@@ -362,17 +398,19 @@ export class BlockBlastGame implements Game {
       );
       this.services?.haptic?.(this.theme.blockStyle.clearHaptic);
       this.persistSave();
+      this.syncBannerVisibility();
     };
-    if (this.onRequestRewardedAd) {
+    const onCancelled = (): void => {
+      this.adPending = false;
+      this.reviveCountdown = REVIVE_RESUME_COUNTDOWN_S;
+      this.showTip();
+    };
+    if (coordinator.isRewardedConfigured('revive_clear_3x3')) {
       this.adPending = true;
-      this.onRequestRewardedAd('revive_clear_3x3', execute, () => {
-        this.adPending = false;
-        this.reviveCountdown = REVIVE_RESUME_COUNTDOWN_S;
-        this.showTip();
-      });
+      coordinator.requestRewarded('revive_clear_3x3', execute, onCancelled);
       return true;
     }
-    execute();
+    coordinator.requestRewarded('revive_clear_3x3', execute, onCancelled);
     return applied;
   }
 
@@ -699,9 +737,17 @@ export class BlockBlastGame implements Game {
 
     // ── 右上功能胶囊（换一换 / 静音 / 重开；调试开关才绘换肤）
     const actions = this.getActionButtons();
-    const remaining = Math.max(0, MAX_REFRESH_PER_RUN - run.refreshesUsedInRun);
+    const maxRefreshes = this.adCoordinator?.getMaxRefreshesPerRun() ?? 0;
+    const remaining = Math.max(0, maxRefreshes - run.refreshesUsedInRun);
     const freeRefresh = !this.profile.freeRefreshUsed && run.refreshesUsedInRun === 0;
-    const refreshLabel = freeRefresh ? '换一换(首局免费)' : `换一换(${remaining})`;
+    let refreshLabel: string;
+    if (freeRefresh) {
+      refreshLabel = '换一换(首局免费)';
+    } else if (this.adCoordinator?.isRewardedConfigured('refresh_tray')) {
+      refreshLabel = `换一换(${remaining})`;
+    } else {
+      refreshLabel = remaining > 0 ? '换一换(免费)' : '换一换(0)';
+    }
     this.drawHudPill(builder, actions.refreshBtn, refreshLabel, remaining === 0 ? 0.4 : 1);
     this.drawHudPill(builder, actions.muteBtn, this.profile.muted ? '已静音' : '静音');
     this.drawHudPill(builder, actions.restartBtn, '重开');
@@ -1024,7 +1070,7 @@ export class BlockBlastGame implements Game {
     builder.text(
       btns.reviveBtn.x + btns.reviveBtn.width / 2,
       H - (btns.reviveBtn.y + btns.reviveBtn.height / 2),
-      `清空 3×3 复活 (${run.maxRevivesPerRun - run.revivesUsed})`,
+      this.getReviveButtonLabel(run.maxRevivesPerRun - run.revivesUsed),
       {
         fill: mat.buttonPrimaryText,
         font: 'bold 26px sans-serif',
@@ -1167,12 +1213,32 @@ export class BlockBlastGame implements Game {
     });
   }
 
-  private syncLayout(): void {
+  private getReviveButtonLabel(coreRemaining: number): string {
+    if (this.adCoordinator?.isRewardedConfigured('revive_clear_3x3')) {
+      return `清空 3×3 复活 (${Math.max(0, coreRemaining)})`;
+    }
+    return '免费清空 3×3 复活';
+  }
+
+  private getMaxRevives(coreMax: number): number {
+    return this.adCoordinator ? this.adCoordinator.getMaxRevivesPerRun(coreMax) : coreMax;
+  }
+
+  private syncBannerVisibility(): void {
+    this.adCoordinator?.syncBannerVisibility(this.screen);
+  }
+
+  private syncLayout(force = false): void {
     if (!this.services) return;
     const w = this.services.viewport.designWidth;
     const h = this.services.viewport.designHeight;
     const screenWidth = this.services.viewport.fit.screenWidth;
-    if (w !== this.designW || h !== this.designH || screenWidth !== this.lastScreenWidth) {
+    if (
+      force ||
+      w !== this.designW ||
+      h !== this.designH ||
+      screenWidth !== this.lastScreenWidth
+    ) {
       this.designW = w;
       this.designH = h;
       this.lastScreenWidth = screenWidth;
@@ -1182,7 +1248,14 @@ export class BlockBlastGame implements Game {
         platform.safeAreaTop,
         screenWidth,
       );
-      this.layout = computeLayout(w, h, { topSafeInset: this.topSafeInset });
+      const bannerHeight =
+        this.bannerHeightDp > 0 && screenWidth > 0
+          ? Math.round(this.bannerHeightDp * (DESIGN_W / screenWidth))
+          : undefined;
+      this.layout = computeLayout(w, h, {
+        topSafeInset: this.topSafeInset,
+        ...(bannerHeight !== undefined ? { bannerHeight } : {}),
+      });
     }
   }
 
@@ -1369,10 +1442,11 @@ export class BlockBlastGame implements Game {
 
     const run = this.core.getRunState();
     if (result.isGameOver) {
-      if (run.revivesUsed < run.maxRevivesPerRun) {
+      if (run.revivesUsed < this.getMaxRevives(run.maxRevivesPerRun)) {
         this.screen = 'revive';
         this.reviveCountdown = REVIVE_COUNTDOWN_S;
         this.adPending = false;
+        this.syncBannerVisibility();
       } else {
         this.enterGameOver(true);
       }
@@ -1536,10 +1610,11 @@ export class BlockBlastGame implements Game {
     if (this.screen === 'title') return;
     const run = this.core.getRunState();
     if (run.isGameOver) {
-      if (run.revivesUsed < run.maxRevivesPerRun) {
+      if (run.revivesUsed < this.getMaxRevives(run.maxRevivesPerRun)) {
         if (this.screen !== 'revive') {
           this.screen = 'revive';
           this.reviveCountdown = REVIVE_COUNTDOWN_S;
+          this.syncBannerVisibility();
         }
       } else if (this.screen !== 'gameover') {
         this.enterGameOver(false);
@@ -1548,6 +1623,7 @@ export class BlockBlastGame implements Game {
     }
     if (this.screen !== 'playing') {
       this.screen = 'playing';
+      this.syncBannerVisibility();
     }
   }
 
@@ -1566,6 +1642,17 @@ export class BlockBlastGame implements Game {
       this.persistProfile();
     }
     this.persistSave();
+    this.syncBannerVisibility();
+    if (countCompletion) {
+      void this.adCoordinator?.maybeShowInterstitial(
+        this.profile,
+        this.services?.clock?.() ?? 0,
+        (ts) => {
+          this.profile = { ...this.profile, lastInterstitialAtMs: ts };
+          this.persistProfile();
+        },
+      );
+    }
   }
 
   private updateProfileAfterMove(totalScore: number): void {
@@ -1574,6 +1661,9 @@ export class BlockBlastGame implements Game {
     if (totalScore > next.bestScore) {
       next = { ...next, bestScore: totalScore };
       changed = true;
+      this.services?.capabilities?.social?.setPassiveShare?.({
+        title: `我在《巧拼方块消除》挑战了 ${totalScore} 分，来挑战我吧！`,
+      });
     }
     if (!next.tutorialCompleted) {
       const run = this.core.getRunState();
@@ -1602,9 +1692,12 @@ export class BlockBlastGame implements Game {
 
   private shareScore(): void {
     const run = this.core.getRunState();
-    this.services?.share?.({
-      title: `我在《巧拼方块消除》拿了 ${run.score} 分，来挑战我吧！`,
-    });
+    const opts = { title: `我在《巧拼方块消除》拿了 ${run.score} 分，来挑战我吧！` };
+    if (this.services?.share) {
+      this.services.share(opts);
+      return;
+    }
+    this.services?.capabilities?.social?.share?.(opts);
   }
 
   private loadPersistedSave(): GameSaveState | null {

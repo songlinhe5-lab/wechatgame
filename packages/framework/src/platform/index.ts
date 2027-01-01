@@ -36,12 +36,21 @@ export { NodePlatform } from './node.js';
 export { WebPlatform } from './web.js';
 export { WeappPlatform, WeappStorage, WxgRewardedAdProvider, isWeapp, subpackageNamesOf } from './weapp.js';
 export { MiniGamePlatform } from './minigame/minigame-platform.js';
+export { MiniGameBannerAdPort, NoopBannerAdPort } from './minigame/banner-ad.js';
+export type { BannerAdPort } from './minigame/banner-ad.js';
 export { WeappOpenDataProviderImpl } from './minigame/weapp-open-data.js';
 export type {
   WeappOpenDataProvider,
   WxOpenDataContext,
 } from './minigame/weapp-open-data.js';
-export type { MiniGameDriver, RawMemoryMetrics, RawWindowMetrics } from './minigame/driver.js';
+export type {
+  MiniGameDriver,
+  RawBannerAdInstance,
+  RawBannerAdResizeEvent,
+  RawBannerAdStyle,
+  RawMemoryMetrics,
+  RawWindowMetrics,
+} from './minigame/driver.js';
 export { WechatMiniGameDriver } from './minigame/drivers/wechat.js';
 export type {
   WxApi,

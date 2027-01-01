@@ -1,6 +1,7 @@
 export * from './config/tuning';
 export * from './config/juice-tuning';
 export * from './config/audio-voices';
+export * from './config/ad-placements';
 export * from './config/skins/registry';
 export * from './core/types';
 export * from './core/TutorialPreset';
@@ -9,6 +10,7 @@ export * from './core/BoardModel';
 export * from './core/PieceGenerator';
 export * from './core/GameCore';
 export * from './game/ProfileStore';
+export * from './game/AdCoordinator';
 export * from './game/block-blast-game';
 export * from './juice/AudioController';
 export * from './juice/JuiceSystem';

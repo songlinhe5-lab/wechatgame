@@ -17,7 +17,7 @@
 
 ## WXG-T-1513
 
-**block-blast·M3商业化闭环、Banner适配、构建收口与删platform冗余** · 负责：本会话（规划轨） · 状态：🔄 **规划就绪/施工中（2027-01-01）**
+**block-blast·M3商业化闭环、Banner适配、构建收口与删platform冗余** · 负责：本会话（规划/盲审轨） · 状态：✅ **完成（2027-01-01）**
 
 - **交接包**：`production/specs/block-blast-m3-iaa-wechat-release/{spec,tasks,checklist}.md`（`Orchestration Mode: 跨域编排子包`，Base Commit `fa9712a45ea8be759b8226c11a97cdc5396341d7`）。
 - **已拍板裁定**：A1（冷启动无 `adUnitId` 降级 = 纯每局免费 1 次换一换 & 复活，规避诱导分享）；A2（微信 release 构建档 = 默认引擎内联，仍支持 `--separate-engine` 显式开启）。
@@ -27,6 +27,7 @@
   - Task 3：`BlockBlastGame` 接入双态 IAA、动态 Banner 高度、主被动分享与 `dispose()`，顺收 M2 P2-1/P2-2（`'完美清盘 +200'`、刷新/复活 `onTrayDeal()`）；收口 `BlockBlastBootstrap.ts` 配置注入与动态高。
   - Task 4：2 份聚焦单测（≤400L）、`framework:sync` 镜像同步与全套门禁（含 `check:contracts` 与 `build-cocos --no-build`）。
 - **Out of Scope**：修改 L0 冻结契约、强开 `separateEngine`、开放数据域排行榜/云开发/第二模式、真实密钥入仓、沙箱伪造 Cocos 构建。
+- **一轮盲审 PASS（2027-01-01）**：0 P0 / 0 P1 / 3 P2（preloadAll 含插屏键、dispose 晚到 Promise、Bootstrap `_platform` 结构视图断言）；零 L0 冻结契约改动（`check:contracts` 仅报 `0827d8d26` 既有 `render.ts` 存量）；`packages/framework` 72 套件 830/830、`games/block-blast` 6 套件 70/70、3×`tsc` 0 错、`check-frozen-values --game=block-blast` 49/49 OK、`sync:check` 一致（framework 130 + game 24）、`check:es5spread` 483 文件 OK、`build-cocos --no-build` PASS、`check:arch` 对 `games/block-blast/` 0 违规；`games/block-blast/platform/` 已删除；`kb:sync` 沉淀统计：活跃 270 / 新增 0 / 修改 1（K-273）/ 激活 0 / 归档 0 / nextId 274；留 `[R]` 非沙箱执行 `build:cocos`、`check:size` 与真机冒烟。
 
 ## WXG-T-1512
 

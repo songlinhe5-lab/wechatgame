@@ -34,6 +34,29 @@ export interface RawMemoryMetrics {
   readonly totalJSHeapSize?: number;
 }
 
+export interface RawBannerAdStyle {
+  left: number;
+  top: number;
+  width: number;
+  height?: number;
+}
+
+export interface RawBannerAdResizeEvent {
+  readonly width?: number;
+  readonly height?: number;
+}
+
+export interface RawBannerAdInstance {
+  style?: { left?: number; top?: number; width?: number; height?: number };
+  show(): Promise<unknown> | void;
+  hide(): void;
+  destroy?(): void;
+  onResize?(cb: (res: RawBannerAdResizeEvent) => void): void;
+  offResize?(cb: (res: RawBannerAdResizeEvent) => void): void;
+  onError?(cb: (err: { errMsg?: string; errCode?: number }) => void): void;
+  offError?(cb: (err: { errMsg?: string; errCode?: number }) => void): void;
+}
+
 export interface MiniGameDriver {
   readonly channel: PlatformChannel;
   readonly capabilities: ReadonlySet<PlatformCapability>;
@@ -54,6 +77,7 @@ export interface MiniGameDriver {
   hasRewardedAdApi(): boolean;
   createRewardedVideoAd?(adUnitId: string): RawRewardedAdInstance | null;
   createInterstitialAd?(adUnitId: string): RawInterstitialAdInstance | null;
+  createBannerAd?(adUnitId: string, style: RawBannerAdStyle): RawBannerAdInstance | null;
 
   share?(opts: ShareOptions): void;
   onPassiveShare?(cb: () => ShareOptions): void;
