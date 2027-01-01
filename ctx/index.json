@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4679,
       "lines": 151,
-      "sha256": "6918f5b7da88aef6bd88bc42408cfcef6d65f1f3a721d8f087371dfc1750d123",
+      "sha256": "c81eec9c0b0187a3e1a21a3f71c7bc48dc838447dc7f0c23ae575ad4fdd7cab2",
       "tier": "normal",
       "sections": [
         {
@@ -465,7 +465,7 @@
           "startLine": 1,
           "endLine": 152,
           "tokens": 4666,
-          "summary": "生成：2027-01-01 · 由 tools/scripts/build-context-index.mjs 自动生成",
+          "summary": "生成：2027-01-02 · 由 tools/scripts/build-context-index.mjs 自动生成",
           "keywords": [
             "ctx",
             "BUDGET",
@@ -30903,19 +30903,98 @@
       ]
     },
     {
+      "path": "games/beads/design/art/specs/vfx-design-principles-qa-and-log.md",
+      "tokens": 2043,
+      "lines": 62,
+      "sha256": "7edb6bd9129596483ee3cd4d73b77e99a99b733117c18ea7c35a3246f2c34099",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§《千面拼豆》光效与粒子设计总纲 — 验收剧本、历史路线图与变更记录",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 63,
+          "tokens": 2011,
+          "summary": "本文件为 [vfx-design-principles.md](./vfx-design-principles.md)（",
+          "keywords": [
+            "vfx",
+            "design",
+            "principles",
+            "千面拼豆",
+            "光效与粒子设",
+            "计总纲"
+          ]
+        },
+        {
+          "anchor": "§6 渲染管线、混合模式与资产生产硬契约（重做接口规范）",
+          "level": 2,
+          "startLine": 7,
+          "endLine": 25,
+          "tokens": 614,
+          "summary": "1. 统一预乘混合红线（Single-Pass Premul）",
+          "keywords": [
+            "Single",
+            "Pass",
+            "Premul",
+            "渲染管线",
+            "混合模式与资",
+            "产生产硬契约"
+          ]
+        },
+        {
+          "anchor": "§8 量化验收基准与 `VfxLab` 对照剧本",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 42,
+          "tokens": 438,
+          "summary": "所有基于本总纲重做的光效，必须通过以下固定对照验收后方可合入：",
+          "keywords": [
+            "VfxLab",
+            "量化验收基准",
+            "对照剧本"
+          ]
+        },
+        {
+          "anchor": "§9 现网对齐待改造清单（v1.1 历史路线图）",
+          "level": 2,
+          "startLine": 43,
+          "endLine": 56,
+          "tokens": 602,
+          "summary": "对照 v1.1 总纲检查现网代码，重做分以下 7 项按序推进：",
+          "keywords": [
+            "现网对齐待改",
+            "造清单",
+            "历史路线图"
+          ]
+        },
+        {
+          "anchor": "§10 版本变更记录",
+          "level": 2,
+          "startLine": 57,
+          "endLine": 63,
+          "tokens": 212,
+          "summary": "v1.1 2026-12-29 初版评审定稿：建立 GPU/2D 双轨协同、统一 +Y 上拱、分层时长、极端珠色亮度钳位",
+          "keywords": [
+            "GPU",
+            "版本变更记录"
+          ]
+        }
+      ]
+    },
+    {
       "path": "games/beads/design/art/specs/vfx-design-principles.md",
-      "tokens": 7978,
-      "lines": 220,
-      "sha256": "29f2275ff20f9f7ca373cf63304fb427d20d8f6b65f79a4bd020c873a75e1e55",
+      "tokens": 7950,
+      "lines": 219,
+      "sha256": "860f406897c92db138316efe4b40d6cf8224c6040e00d169b3e7bce060d30f38",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§《千面拼豆》光效与粒子设计总纲（VFX Design Principles）",
           "level": 1,
           "startLine": 1,
-          "endLine": 221,
-          "tokens": 7955,
-          "summary": "版本：v1.1（2026-12-29 评审定稿，作为本轮 GPU/2D 光效重做唯一准则）",
+          "endLine": 220,
+          "tokens": 7927,
+          "summary": "版本：v2.0（2027-01-02 评审定稿，在 v1.1 GPU/2D 光效总纲基础上补齐「动效编排六原则」与三件主",
           "keywords": [
             "VFX",
             "Design",
@@ -30928,8 +31007,8 @@
         {
           "anchor": "§1 核心定位与品类气质",
           "level": 2,
-          "startLine": 18,
-          "endLine": 27,
+          "startLine": 15,
+          "endLine": 24,
           "tokens": 238,
           "summary": "《千面拼豆》的光效服务于“午后工坊实体手作拼豆”的触感，而不是奇幻魔法弹道。所有光效与粒子必须同时满足三项底层标准：",
           "keywords": [
@@ -30940,9 +31019,9 @@
         {
           "anchor": "§2 美学与视听基础原则（8 条基线）",
           "level": 2,
-          "startLine": 28,
-          "endLine": 62,
-          "tokens": 1319,
+          "startLine": 25,
+          "endLine": 84,
+          "tokens": 2438,
           "summary": "1. 80 / 15 / 5 能量层级",
           "keywords": [
             "美学与视听基",
@@ -30951,11 +31030,24 @@
           ]
         },
         {
+          "anchor": "§2.9 动效编排六原则（v2.0 核心定案 · 防跑偏硬尺子）",
+          "level": 3,
+          "startLine": 58,
+          "endLine": 84,
+          "tokens": 1098,
+          "summary": "弥补 v1.1「只管光效粒子、不管多豆编排」的空白，作为三件主动道具及后续新增道具的唯一验收标尺：",
+          "keywords": [
+            "动效编排六原",
+            "核心定案",
+            "防跑偏硬尺子"
+          ]
+        },
+        {
           "anchor": "§3 动画轨迹、双轨均衡与空间边界原则（5 条协同铁律）",
           "level": 2,
-          "startLine": 63,
-          "endLine": 115,
-          "tokens": 2059,
+          "startLine": 85,
+          "endLine": 139,
+          "tokens": 2325,
           "summary": "",
           "keywords": [
             "动画轨迹",
@@ -30967,8 +31059,8 @@
         {
           "anchor": "§3.1 轨迹、方向与时间/空间解耦律（Trajectory & Taper Lock）",
           "level": 3,
-          "startLine": 65,
-          "endLine": 72,
+          "startLine": 87,
+          "endLine": 94,
           "tokens": 493,
           "summary": "统一上拱方向（Y-up +Y）：RenderModel 与 Cocos 局部空间均为 Y-up（+Y 朝顶栏 HUD）。",
           "keywords": [
@@ -30983,9 +31075,9 @@
         {
           "anchor": "§3.2 2D 物理 × GPU 光感单一职责律（No-Overlap Split）",
           "level": 3,
-          "startLine": 73,
-          "endLine": 78,
-          "tokens": 257,
+          "startLine": 95,
+          "endLine": 100,
+          "tokens": 280,
           "summary": "同一交互事件严禁在 2D 画布与 GPU 侧重复绘制同一种图形：",
           "keywords": [
             "GPU",
@@ -30998,10 +31090,10 @@
         {
           "anchor": "§3.3 分层时长黄金比例律（Layered Tempo Budget）",
           "level": 3,
-          "startLine": 79,
-          "endLine": 86,
-          "tokens": 252,
-          "summary": "高频日常操作严守“主结构快收 + 空气余韵分层”，既保证快手连点干脆不遮格，又保留工坊/樱花的灵动存在感：",
+          "startLine": 101,
+          "endLine": 109,
+          "tokens": 361,
+          "summary": "高频日常操作严守“主结构快收 + 空气余韵分层”，既保证快手连点干脆不遮格，又保留工坊/樱花的灵动存在感；道具批量调度按",
           "keywords": [
             "Layered",
             "Tempo",
@@ -31013,13 +31105,12 @@
         {
           "anchor": "§3.4 密度曲线、路径分级与舒适红线均衡律",
           "level": 3,
-          "startLine": 87,
-          "endLine": 100,
-          "tokens": 407,
-          "summary": "贴合三次错峰密度曲线：批量放置采用 placementFlightDelayMs(order) = 220 * (1 -",
+          "startLine": 110,
+          "endLine": 123,
+          "tokens": 459,
+          "summary": "贴合三次错峰密度曲线（仅限日常手操批量放置）：~~所有~~日常批量放置采用 placementFlightDelayMs",
           "keywords": [
             "placementFlightDelayMs",
-            "order",
             "密度曲线",
             "路径分级与舒",
             "适红线均衡律"
@@ -31028,9 +31119,9 @@
         {
           "anchor": "§3.5 层级（Z-Order）、相机缩放/拖拽、屏外与生命周期红线",
           "level": 3,
-          "startLine": 101,
-          "endLine": 115,
-          "tokens": 544,
+          "startLine": 124,
+          "endLine": 139,
+          "tokens": 626,
           "summary": "1. Z-Order 层级护栏：",
           "keywords": [
             "Order",
@@ -31044,8 +31135,8 @@
         {
           "anchor": "§4 性能与资源硬预算（微信小游戏红线）",
           "level": 2,
-          "startLine": 116,
-          "endLine": 134,
+          "startLine": 140,
+          "endLine": 158,
           "tokens": 573,
           "summary": "1. Sprite/Quad 合批优先，ParticleSystem2D 严控并发",
           "keywords": [
@@ -31060,9 +31151,9 @@
         {
           "anchor": "§5 功能指示与玩法可读性铁律（Playability First）",
           "level": 2,
-          "startLine": 135,
-          "endLine": 156,
-          "tokens": 726,
+          "startLine": 159,
+          "endLine": 180,
+          "tokens": 711,
           "summary": "1. 空间因果牵引（从哪来 → 落去哪）",
           "keywords": [
             "Playability",
@@ -31074,25 +31165,25 @@
         {
           "anchor": "§6 渲染管线、混合模式与资产生产硬契约（重做接口规范）",
           "level": 2,
-          "startLine": 157,
-          "endLine": 175,
-          "tokens": 614,
-          "summary": "1. 统一预乘混合红线（Single-Pass Premul）",
+          "startLine": 181,
+          "endLine": 186,
+          "tokens": 30,
+          "summary": "已外移分册：[vfx-design-principles-qa-and-log.md §6](./vfx-design-",
           "keywords": [
-            "Single",
-            "Pass",
-            "Premul",
-            "渲染管线",
-            "混合模式与资",
-            "产生产硬契约"
+            "§6",
+            "vfx",
+            "design",
+            "principles",
+            "and",
+            "log"
           ]
         },
         {
           "anchor": "§7 全事件「动画 × 光效 × 性能 × 指示」落地总表",
           "level": 2,
-          "startLine": 176,
-          "endLine": 192,
-          "tokens": 780,
+          "startLine": 187,
+          "endLine": 204,
+          "tokens": 887,
           "summary": "TRAY_TO_BOARD（P3） 155ms outQuad + 上拱 +Y + 1.12× 实体豆位移与透视缩放 按",
           "keywords": [
             "TRAY_TO_BOARD",
@@ -31106,27 +31197,49 @@
         {
           "anchor": "§8 量化验收基准与 `VfxLab` 对照剧本",
           "level": 2,
-          "startLine": 193,
-          "endLine": 209,
-          "tokens": 438,
-          "summary": "所有基于本总纲重做的光效，必须通过以下固定对照验收后方可合入：",
+          "startLine": 205,
+          "endLine": 210,
+          "tokens": 30,
+          "summary": "已外移分册：[vfx-design-principles-qa-and-log.md §8](./vfx-design-",
           "keywords": [
             "VfxLab",
-            "量化验收基准",
-            "对照剧本"
+            "§8",
+            "vfx",
+            "design",
+            "principles",
+            "and"
           ]
         },
         {
-          "anchor": "§9 现网对齐待改造清单（v1.1 重做路线图）",
+          "anchor": "§9 现网对齐待改造清单（v1.1 历史路线图）",
           "level": 2,
-          "startLine": 210,
-          "endLine": 221,
-          "tokens": 586,
-          "summary": "对照本总纲检查现网代码，重做分以下 7 项按序推进：",
+          "startLine": 211,
+          "endLine": 216,
+          "tokens": 30,
+          "summary": "已外移分册：[vfx-design-principles-qa-and-log.md §9](./vfx-design-",
           "keywords": [
-            "现网对齐待改",
-            "造清单",
-            "重做路线图"
+            "§9",
+            "vfx",
+            "design",
+            "principles",
+            "and",
+            "log"
+          ]
+        },
+        {
+          "anchor": "§10 版本变更记录",
+          "level": 2,
+          "startLine": 217,
+          "endLine": 220,
+          "tokens": 29,
+          "summary": "已外移分册：[vfx-design-principles-qa-and-log.md §10](./vfx-design",
+          "keywords": [
+            "§10",
+            "vfx",
+            "design",
+            "principles",
+            "and",
+            "log"
           ]
         }
       ]
