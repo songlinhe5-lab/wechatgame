@@ -9,7 +9,6 @@ import { LOCATE_HINT_RECT, PANORAMA_RECT, ZOOM_CONTROLS_VISIBLE, zoomControlLayo
 import { TOUCH_MIN } from '../../config/tuning/board-tray';
 import { DESIGN_H, DESIGN_W, MENU_TOPBAR_X, PUZZLE_BAND, SAFE_EDGE_MARGIN } from '../../config/tuning/layout';
 import { TIMER_CAPSULE, TIMER_CAPSULE_SHADOW_DY, UI_CONTAINER } from '../../config/tuning/menu-shop-cat';
-import { MENU_PLACEMENT } from '../../config/tuning/menu-showcase';
 import { MENU_TEXTURES } from '../../config/tuning/menu-textures';
 import { TIMER_BOUNCE_SCALE_MAX } from '../../config/tuning/motion-flight';
 import { ASSIST_BADGE } from '../../config/tuning/replay-ui';
@@ -305,11 +304,10 @@ export function drawHud(
     snap: BeadsSnapshot,
     palette: BeadsPalette,
 ): void {
-    // 左上角设置按钮与主界面位置规则一致：x = MENU_TOPBAR_X.settings + TOUCH_MIN/2 (58)，
-    // 顶缘距胶囊底 MENU_PLACEMENT.safeGap (12)。
+    // 左上角暂停钮中心 Y 与顶部闹钟胶囊严格水平齐平（单源 = hudTimerCy）。
     const gearCx = MENU_TOPBAR_X.settings + TOUCH_MIN / 2;
-    const gearCy = DESIGN_H + snap.hudDy - MENU_PLACEMENT.safeGap - TOUCH_MIN / 2;
     const timerCy = hudTimerCy(snap);
+    const gearCy = timerCy;
 
     const bs = timerBounceScale(snap.timerBounceProgress, snap.reduceMotion);
     // `[WXG-T-1428]` 告急同频：背板静止（ts = bs，无摇摆/缩放），单一节拍包络驱动图标急摇与红晕。

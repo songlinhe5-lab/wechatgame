@@ -44,6 +44,9 @@ import {
   selectAnchoredWindow,
 } from '../src/systems/powerup-smart-solver.js';
 import { drawSweep } from '../src/view/play-page/draw-powerup-band.js';
+import { drawFlights } from '../src/view/play-page/draw-combo-vfx.js';
+import { DEMO_BEAD_INKS } from '../src/view/palette.js';
+import { FLIGHT_KIND_BOARD_TO_BOARD } from '../src/config/tuning/motion-flight.js';
 import { simpleTestLevel } from './helpers.js';
 
 function makeFilledGrid(pattern: readonly string[]): BeadGrid {
@@ -138,7 +141,7 @@ function setupGame(saveKey: string, extraOpts: Partial<BeadsGameOptions> = {}) {
 }
 
 describe('Phase 1 · 决策 1A：付费与广告腿统一智能执行 + GPU 光效 + 成果浮牌', () => {
-  it('0 库存点熨贴片 → 确认豆购 ⇒ 走智能执行、发射 GPU powerup-sweep 并展示成果浮牌', () => {
+  it('0 库存点熨贴片 → 确认豆购 ⇒ 先进入可拖动框选（不立即施放），确认框选后发射 GPU powerup-sweep、展示成果浮牌并发射双向交换飞行', () => {
     const h = setupGame('wxgame.beads.test.p1-paid-win');
     const cards = powerupCardRects(true);
     const ironCard = cards[0]!;
@@ -148,15 +151,40 @@ describe('Phase 1 · 决策 1A：付费与广告腿统一智能执行 + GPU 光�
     expect(h.game.snapshot.aimingPowerup).toBe('');
 
     expect(h.game.confirmPowerupBuy()).toBe(true);
+    // 购买后应进入框选态，绝不立即触发或发射特效
+    expect(h.game.snapshot.buyConfirmPrice).toBe(0);
+    expect(h.game.snapshot.aimingPowerup).toBe('windowRestore');
+    expect(h.emittedVfx.some((e) => e.powerupKind === 'windowRestore')).toBe(false);
+
+    // 取消框选 ⇒ 预授权保留、角标显示 1，再点道具卡直接重进框选（不弹买窗）
+    (h.game as unknown as { _powerupCoord: { cancelAiming(): void } })._powerupCoord.cancelAiming();
+    expect(h.game.snapshot.aimingPowerup).toBe('');
+    expect(h.game.snapshot.powerupInventory.windowRestore).toBe(1);
+    h.game.tapDesign(ironCard.x + ironCard.w / 2, ironCard.bottom + ironCard.h / 2);
+    expect(h.game.snapshot.buyConfirmPrice).toBe(0);
+    expect(h.game.snapshot.aimingPowerup).toBe('windowRestore');
+
+    // 确认执行锚定窗 ⇒ 发射 GPU powerup-sweep + 成果浮牌 + 真实 BOARD_TO_BOARD 飞行（零重复目标）
+    const coord = (h.game as unknown as { _powerupCoord: { usePowerupAnchored(t: string, r: number, c: number, s?: number): boolean } })._powerupCoord;
+    expect(coord.usePowerupAnchored('windowRestore', h.game.snapshot.aimingRow, h.game.snapshot.aimingCol, -1)).toBe(true);
     const ev = h.emittedVfx.find((e) => e.powerupKind === 'windowRestore');
     expect(ev).toBeDefined();
     expect(ev!.kind).toBe('powerup-sweep');
     expect(ev!.rectW).toBeGreaterThan(0);
     expect(h.game.snapshot.powerupPlaqueText).toContain('归位 ');
     expect(h.game.powerups.bought('windowRestore')).toBe(1);
+    expect(h.game.snapshot.powerupInventory.windowRestore).toBe(0);
+    expect(h.game.snapshot.flightCount).toBeGreaterThan(0);
+    const dstSet = new Set<string>();
+    for (let i = 0; i < h.game.snapshot.flightKinds.length; i++) {
+      if (h.game.snapshot.flightKinds[i] !== 3) continue;
+      const key = `${h.game.snapshot.flightToRows[i]},${h.game.snapshot.flightToCols[i]}`;
+      expect(dstSet.has(key)).toBe(false);
+      dstSet.add(key);
+    }
   });
 
-  it('0 库存点抖豆筛 → 看激励视频发奖 ⇒ 走智能执行、发射 GPU powerup-sweep 并展示筛出浮牌', () => {
+  it('0 库存点抖豆筛 → 看激励视频发奖 ⇒ 先进入可拖动筛圈框选，确认后发射 GPU powerup-sweep 并展示筛出浮牌', () => {
     const h = setupGame('wxgame.beads.test.p1-ad-sieve');
     const cards = powerupCardRects(true);
     const sieveCard = cards[1]!;
@@ -167,6 +195,12 @@ describe('Phase 1 · 决策 1A：付费与广告腿统一智能执行 + GPU 光�
     expect(h.getAdLoaded()).toBe(1);
     h.triggerAdRewarded();
 
+    expect(h.game.snapshot.aimingPowerup).toBe('randomRestore');
+    expect(h.emittedVfx.some((e) => e.powerupKind === 'randomRestore')).toBe(false);
+    expect(h.game.snapshot.powerupInventory.randomRestore).toBe(1);
+
+    const coord = (h.game as unknown as { _powerupCoord: { usePowerupAnchored(t: string, r: number, c: number, s?: number): boolean } })._powerupCoord;
+    expect(coord.usePowerupAnchored('randomRestore', h.game.snapshot.aimingRow, h.game.snapshot.aimingCol, -1)).toBe(true);
     const ev = h.emittedVfx.find((e) => e.powerupKind === 'randomRestore');
     expect(ev).toBeDefined();
     expect(ev!.kind).toBe('powerup-sweep');
@@ -322,5 +356,92 @@ describe('Phase 1 · 2D × GPU No-Overlap Split（熨贴片/扫豆刷冗余面�
     // 退让 3 束 2D 流线(18 line) + 4 微粒，但保留 swapArc 因果弧线(5 line + 1 circle)
     expect(brushGpu.length).toBeLessThan(brush2d.length);
     expect(brushGpu.some((c) => c.kind === 'line')).toBe(true);
+  });
+});
+
+describe('WXG-T-1514 · 双向交换轨道、等待珠与预授权防丢单', () => {
+  const cmdsOf = (fn: (b: RenderModelBuilder) => void): readonly DrawCommand[] => {
+    const b = new RenderModelBuilder(DESIGN_W, DESIGN_H);
+    b.begin(); fn(b); return b.end().commands;
+  };
+
+  it('drawFlights：互换对在 progress=0.5 分居连线两侧（双向错车）并含彗尾与阴影；progress=0 画原色等待珠', () => {
+    const h = setupGame('wxgame.beads.test.t1514-dual-lane');
+    const snap = { ...h.game.snapshot } as BeadsSnapshot;
+    const kinds = snap.flightKinds.slice();
+    const fr = snap.flightFromRows.slice();
+    const fc = snap.flightFromCols.slice();
+    const tr = snap.flightToRows.slice();
+    const tc = snap.flightToCols.slice();
+    const col = snap.flightColors.slice();
+    const prog = snap.flightProgress.slice();
+    kinds[0] = FLIGHT_KIND_BOARD_TO_BOARD; fr[0] = 0; fc[0] = 0; tr[0] = 0; tc[0] = 3; col[0] = 1; prog[0] = 0.5;
+    kinds[1] = FLIGHT_KIND_BOARD_TO_BOARD; fr[1] = 0; fc[1] = 3; tr[1] = 0; tc[1] = 0; col[1] = 2; prog[1] = 0.5;
+    const midSnap: BeadsSnapshot = {
+      ...snap, reduceMotion: false, flightCount: 2,
+      flightKinds: kinds, flightFromRows: fr, flightFromCols: fc,
+      flightToRows: tr, flightToCols: tc, flightColors: col, flightProgress: prog,
+    };
+    const midCmds = cmdsOf((b) => drawFlights(b, midSnap, DEMO_BEAD_INKS, false));
+    // 含彗尾线段 + 起终点环与投影圆
+    expect(midCmds.filter((c) => c.kind === 'line').length).toBeGreaterThanOrEqual(10);
+    expect(midCmds.filter((c) => c.kind === 'circle').length).toBeGreaterThanOrEqual(6);
+    // 2 条彗尾末段落在各自弧顶附近，分居水平连线上下两侧
+    const lines = midCmds.filter((c) => c.kind === 'line') as Array<{ kind: 'line'; x1: number; y1: number; x2: number; y2: number }>;
+    const rowY = snap.gridTop - snap.gridCell / 2;
+    const head0Y = lines[4]!.y2;
+    const head1Y = lines[9]!.y2;
+    expect((head0Y - rowY) * (head1Y - rowY)).toBeLessThan(0);
+
+    // progress=0 ⇒ 不画彗尾线段，仅在原点画等待珠（消除空洞与提前变色）
+    const waitProg = prog.slice();
+    waitProg[0] = 0; waitProg[1] = 0;
+    const waitCmds = cmdsOf((b) => drawFlights(b, { ...midSnap, flightProgress: waitProg }, DEMO_BEAD_INKS, false));
+    expect(waitCmds.some((c) => c.kind === 'line')).toBe(false);
+    expect(waitCmds.length).toBeGreaterThan(0);
+  });
+
+  it('trayRestore 豆购仍 1 键直发（不进瞄准）；windowRestore 锚在 0 错位区不消耗预授权', () => {
+    const h = setupGame('wxgame.beads.test.t1514-tray-direct');
+    const g = h.game.grid;
+    const empty = (() => {
+      for (let r = 0; r < g.rows; r++) for (let c = 0; c < g.cols; c++) {
+        const cell = g.cell(r, c);
+        if (cell && !cell.void) return { r, c, req: g.requiredColor(r, c) };
+      }
+      return null;
+    })()!;
+    g.clearCell(empty.r, empty.c);
+    h.game.tray.reset();
+    h.game.tray.insertGrouped(empty.req);
+    const brushCard = powerupCardRects(true)[2]!;
+    h.game.tapDesign(brushCard.x + brushCard.w / 2, brushCard.bottom + brushCard.h / 2);
+    expect(h.game.confirmPowerupBuy()).toBe(true);
+    expect(h.game.snapshot.aimingPowerup).toBe('');
+    expect(h.emittedVfx.some((e) => e.powerupKind === 'trayRestore')).toBe(true);
+
+    // 购买 windowRestore 后，若在全正确区域确认执行 ⇒ 不消耗预授权且保留角标 1
+    const h2 = setupGame('wxgame.beads.test.t1514-keep-preauth');
+    const g2 = h2.game.grid;
+    for (let r = 0; r < g2.rows; r++) for (let c = 0; c < g2.cols; c++) {
+      const cell = g2.cell(r, c);
+      if (cell && !cell.void) g2.setBead(r, c, g2.requiredColor(r, c));
+    }
+    // 仅留一对在右下角错位（0,0 附近 3×3 无错位豆）
+    const rMax = g2.rows - 1;
+    const cMax = g2.cols - 1;
+    const ca = g2.requiredColor(rMax, cMax);
+    const cb = g2.requiredColor(rMax, cMax - 1);
+    if (ca !== cb) { g2.setBead(rMax, cMax, cb); g2.setBead(rMax, cMax - 1, ca); }
+    const ironCard = powerupCardRects(true)[0]!;
+    h2.game.tapDesign(ironCard.x + ironCard.w / 2, ironCard.bottom + ironCard.h / 2);
+    expect(h2.game.confirmPowerupBuy()).toBe(true);
+    const coord = (h2.game as unknown as { _powerupCoord: { usePowerupAnchored(t: string, r: number, c: number, s?: number): boolean } })._powerupCoord;
+    // 在远离错位豆处尝试触发：返回 false 且保留预授权与角标 1
+    if (g2.rows >= 6 && g2.cols >= 6) {
+      expect(coord.usePowerupAnchored('windowRestore', 0, 0, -1)).toBe(false);
+      expect(h2.game.snapshot.powerupInventory.windowRestore).toBe(1);
+      expect(h2.game.snapshot.aimingPowerup).toBe('windowRestore');
+    }
   });
 });

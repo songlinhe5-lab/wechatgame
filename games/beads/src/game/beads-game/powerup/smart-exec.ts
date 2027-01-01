@@ -10,7 +10,7 @@
 import { levelIdOf } from '../../../config/levels.js';
 import { POWERUP_BUY_DENIED_HINT, POWERUP_CAST_FREEZE_MAX_PER_LEVEL, POWERUP_CAST_FREEZE_S, POWERUP_TRAY_EMPTY_HINT, RANDOM_RESTORE_COUNTS, TRAY_RESTORE_BONUS_COUNTS, WINDOW_RESTORE_DIMS, type PowerupLevel, type PowerupType } from '../../../config/tuning/gameplay-powerups.js';
 import { PANEL_IN_MS } from '../../../config/tuning/menu-clear.js';
-import { FLIGHT_POOL_MAX } from '../../../config/tuning/motion-flight.js';
+import { FLIGHT_POOL_MAX, POWERUP_BRUSH_EVICT_MS, POWERUP_BRUSH_SWEEP_GAP_MS, POWERUP_BRUSH_SWEEP_MS, POWERUP_SIEVE_FLIGHT_MS, POWERUP_STAGGER_MAX_MS } from '../../../config/tuning/motion-flight.js';
 import { SOLVER_HINT_MS } from '../../../config/tuning/motion-solver.js';
 import { SIEVE_LOCAL_RADIUS_BY_LEVEL, computeMisplacedClusterSizes, encodeCellKeys, findBestSieveAnchor, findBestWindowAnchor, findSmartPullInDonor, pickSmartEvictLanding, selectAnchoredWindow, selectLocalIsolatedSieve } from '../../../systems/powerup-smart-solver.js';
 import { normalizePowerupLevel } from '../../../systems/powerup-upgrade.js';
@@ -19,6 +19,7 @@ import { VFX_EVENT_BUS_TOPIC, createVfxEmitEvent, fillPowerupVfxEvent } from '..
 import type { BeadGrid } from '../../../entities/grid.js';
 import type { PowerupCoordinatorHost } from '../powerup-coordinator.js';
 import type { PowerupCommandMeta } from '../run-flow-ops.js';
+import { BeadOriginTracker, dispatchIronWaveFlights, dispatchSieveOrderedFlights } from './flight-choreography.js';
 
 const _powerupVfxEvent = createVfxEmitEvent();
 
@@ -112,7 +113,7 @@ interface PullInResult {
 function pullInOne(
   host: PowerupCoordinatorHost, targetRow: number, targetCol: number, protectedKeys: ReadonlySet<number>,
   emitArc: boolean, mode: 'flight' | 'wave' | 'bonus', flightOrder: number, flightTotal: number,
-  baseDelayMs = 0, emitImpact = false,
+  baseDelayMs = 0, emitImpact = false, tracker?: BeadOriginTracker | null,
 ): PullInResult | null {
   const grid = host.grid;
   const targetCell = grid.cell(targetRow, targetCol);
@@ -123,37 +124,24 @@ function pullInOne(
   const donorBead = grid.cell(donor.row, donor.col)!.beadColorIdx;
   host.conservation.mark();
   if (targetCell.state === 'empty') {
-    grid.retrieve(donor.row, donor.col);
-    grid.fill(targetRow, targetCol, donorBead);
+    grid.retrieve(donor.row, donor.col); grid.fill(targetRow, targetCol, donorBead); tracker?.recordMove(donor.row, donor.col, targetRow, targetCol);
     host.setClockArmed();
     if (emitArc) host.fx.powerupVfx.pushSwapArc(donor.row, donor.col, targetRow, targetCol, donorBead);
-    if (mode === 'flight') {
-      host.fx.pushBoardToBoard(donor.row, donor.col, targetRow, targetCol, donorBead, flightOrder, flightTotal, baseDelayMs);
+    if (mode === 'flight' && !tracker) {
+      host.fx.pushBoardToBoard(donor.row, donor.col, targetRow, targetCol, donorBead, flightOrder, flightTotal, 0, false, POWERUP_SIEVE_FLIGHT_MS, baseDelayMs + Math.min(POWERUP_STAGGER_MAX_MS, flightOrder * 42));
       host.emit('bead:placed', { row: targetRow, col: targetCol, colorIdx: donorBead });
-    } else if (mode === 'bonus') {
-      host.fx.pushGroupLand(targetRow, targetCol, flightOrder);
-      host.emit('bead:placed', { row: targetRow, col: targetCol, colorIdx: donorBead });
-      if (emitImpact) host.fx.registerCellImpact(targetRow, targetCol, donorBead);
-    }
+    } else if (mode === 'bonus') { host.fx.pushGroupLand(targetRow, targetCol, flightOrder); host.emit('bead:placed', { row: targetRow, col: targetCol, colorIdx: donorBead }); if (emitImpact) host.fx.registerCellImpact(targetRow, targetCol, donorBead); }
     host.conservation.check('smart pull-in fill');
     return { row: targetRow, col: targetCol, donorRow: donor.row, donorCol: donor.col, donorBead, targetBead: 0, swapped: false };
   }
   const targetBead = targetCell.beadColorIdx;
-  grid.setBead(targetRow, targetCol, donorBead);
-  grid.setBead(donor.row, donor.col, targetBead);
+  grid.setBead(targetRow, targetCol, donorBead); grid.setBead(donor.row, donor.col, targetBead); tracker?.recordSwap(donor.row, donor.col, targetRow, targetCol);
   host.setClockArmed();
   if (emitArc) host.fx.powerupVfx.pushSwapArc(donor.row, donor.col, targetRow, targetCol, donorBead);
-  if (mode === 'flight') {
-    host.fx.pushBoardToBoard(donor.row, donor.col, targetRow, targetCol, donorBead, flightOrder, flightTotal, baseDelayMs);
-    host.emit('bead:placed', { row: targetRow, col: targetCol, colorIdx: donorBead });
-    host.emit('bead:placed', { row: donor.row, col: donor.col, colorIdx: targetBead });
-  } else if (mode === 'bonus') {
-    host.fx.pushGroupLand(targetRow, targetCol, flightOrder);
-    host.fx.pushGroupLand(donor.row, donor.col, flightOrder);
-    host.emit('bead:placed', { row: targetRow, col: targetCol, colorIdx: donorBead });
-    host.emit('bead:placed', { row: donor.row, col: donor.col, colorIdx: targetBead });
-    if (emitImpact) host.fx.registerCellImpact(targetRow, targetCol, donorBead);
-  }
+  if (mode === 'flight' && !tracker) {
+    host.fx.pushBoardToBoard(donor.row, donor.col, targetRow, targetCol, donorBead, flightOrder, flightTotal, 0, false, POWERUP_SIEVE_FLIGHT_MS, baseDelayMs + Math.min(POWERUP_STAGGER_MAX_MS, flightOrder * 42));
+    host.emit('bead:placed', { row: targetRow, col: targetCol, colorIdx: donorBead }); host.emit('bead:placed', { row: donor.row, col: donor.col, colorIdx: targetBead });
+  } else if (mode === 'bonus') { host.fx.pushGroupLand(targetRow, targetCol, flightOrder); host.fx.pushGroupLand(donor.row, donor.col, flightOrder); host.emit('bead:placed', { row: targetRow, col: targetCol, colorIdx: donorBead }); host.emit('bead:placed', { row: donor.row, col: donor.col, colorIdx: targetBead }); if (emitImpact) host.fx.registerCellImpact(targetRow, targetCol, donorBead); }
   host.conservation.check('smart pull-in swap');
   return { row: targetRow, col: targetCol, donorRow: donor.row, donorCol: donor.col, donorBead, targetBead, swapped: true };
 }
@@ -274,22 +262,23 @@ function executeTrayAnchored(host: PowerupCoordinatorHost, anchorSlot: number, l
   for (let i = 0; i < executed.length; i++) {
     const ex = executed[i]!;
     if (ex.evictRow >= 0) {
-      host.fx.pushBoardToBoard(ex.targetRow, ex.targetCol, ex.evictRow, ex.evictCol, ex.evicted, evIdx, evictCount, 0, true, 135);
+      host.fx.pushBoardToBoard(ex.targetRow, ex.targetCol, ex.evictRow, ex.evictCol, ex.evicted, evIdx, evictCount, 0, true, POWERUP_BRUSH_EVICT_MS, evIdx * 28);
       host.fx.powerupVfx.pushSwapArc(ex.targetRow, ex.targetCol, ex.evictRow, ex.evictCol, ex.evicted);
       evIdx += 1;
     }
   }
-  const sweepBaseDelayMs = evictCount > 0 ? 75 : 20;
+  const sweepBaseDelayMs = evictCount > 0 ? 130 : 25;
   for (let i = 0; i < executed.length; i++) {
     const ex = executed[i]!;
-    host.fx.pushTrayToBoard(ex.slot, ex.targetRow, ex.targetCol, ex.color, i, executed.length, sweepBaseDelayMs);
+    const delayMs = sweepBaseDelayMs + Math.min(POWERUP_STAGGER_MAX_MS, i * POWERUP_BRUSH_SWEEP_GAP_MS);
+    host.fx.pushTrayToBoard(ex.slot, ex.targetRow, ex.targetCol, ex.color, i, executed.length, 0, POWERUP_BRUSH_SWEEP_MS, delayMs);
     host.emit('bead:placed', { row: ex.targetRow, col: ex.targetCol, colorIdx: ex.color, slot: ex.slot });
   }
 
   const moved = affected.length;
   let bonusFixed = 0;
   const bonusBudget = TRAY_RESTORE_BONUS_COUNTS[level] ?? 0;
-  const bonusDelayMs = sweepBaseDelayMs + (executed.length > 0 ? 110 : 0);
+  const bonusDelayMs = sweepBaseDelayMs + Math.min(POWERUP_STAGGER_MAX_MS, executed.length * POWERUP_BRUSH_SWEEP_GAP_MS) + (executed.length > 0 ? 90 : 0);
   if (bonusBudget > 0 && !grid.isComplete()) {
     for (let k = 0; k < bonusBudget; k++) {
       const sizes = computeMisplacedClusterSizes(grid);
@@ -398,21 +387,23 @@ export function executeAnchoredPowerup(
   host.fx.beginPlaceBatch();
   const protectedKeys = encodeCellKeys(targets);
   const baseDelayMs = host.reduceMotion ? 0 : SOLVER_HINT_MS;
+  const tracker = new BeadOriginTracker(host.grid);
   const fixedRes: PullInResult[] = [];
-  const returns: PullInResult[] = [];
   for (let i = 0; i < targets.length; i++) {
     const t = targets[i]!;
     if (!host.grid.isMisplaced(t.row, t.col)) continue;
-    const res = pullInOne(host, t.row, t.col, protectedKeys, true, isWindow ? 'wave' : 'flight', fixedRes.length, targets.length, baseDelayMs, false);
-    if (res) { fixedRes.push(res); if (!isWindow && res.swapped) returns.push(res); }
+    const res = pullInOne(host, t.row, t.col, protectedKeys, true, 'flight', fixedRes.length, targets.length, baseDelayMs, false, tracker);
+    if (res) fixedRes.push(res);
   }
   const fixed = fixedRes.length;
-  if (!isWindow && returns.length > 0) {
-    let pushed = fixed;
-    for (let i = 0; i < returns.length && pushed < FLIGHT_POOL_MAX; i++) {
-      const m = returns[i]!;
-      if (host.fx.pushBoardToBoard(m.row, m.col, m.donorRow, m.donorCol, m.targetBead, i, returns.length, baseDelayMs, true)) pushed += 1;
-    }
+  const displacements = tracker.extractDisplacements(host.grid);
+  if (isWindow && 'rect' in sel) dispatchIronWaveFlights(host, displacements, sel.rect, baseDelayMs);
+  else dispatchSieveOrderedFlights(host, displacements, protectedKeys, baseDelayMs);
+  // 飞行入池后再发 bead:placed（此时 isBatchLanding=true，避免 t=0 抢播单发 sfx_place）。
+  for (let i = 0; i < fixed; i++) {
+    const r = fixedRes[i]!;
+    host.emit('bead:placed', { row: r.row, col: r.col, colorIdx: r.donorBead });
+    if (r.swapped) host.emit('bead:placed', { row: r.donorRow, col: r.donorCol, colorIdx: r.targetBead });
   }
   if (fixed > 0 && isWindow) {
     if (host.armVisualSolverFx) {
@@ -429,11 +420,6 @@ export function executeAnchoredPowerup(
         if (!host.reduceMotion && !bandSeen[band]) { bandSeen[band] = true; waveImpacts.push({ step: band, row: r.row, col: r.col, colorIdx: r.donorBead }); }
       }
       host.armVisualSolverFx(targets, landCells, landSteps, 'windowRestore', waveImpacts);
-    }
-    for (let i = 0; i < fixed; i++) {
-      const r = fixedRes[i]!;
-      host.emit('bead:placed', { row: r.row, col: r.col, colorIdx: r.donorBead });
-      if (r.swapped) host.emit('bead:placed', { row: r.donorRow, col: r.donorCol, colorIdx: r.targetBead });
     }
   } else if (fixed > 0 && host.armVisualSolverFx) {
     const landCells: AffectedCell[] = []; const landSteps: number[] = [];

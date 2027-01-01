@@ -6,8 +6,8 @@
  * 这些时长决定「真实触底帧」⇒ 属玩法时序，不只是观感参数（K-052）。
  */
 
-/** 定长零分配飞行槽容量；第 33 颗起原地落座。 */
-export const FLIGHT_POOL_MAX = 32;
+/** 定长零分配飞行槽容量；第 65 颗起原地落座（覆盖 6×6/7×6 烫熨全窗双车道换珠）。 */
+export const FLIGHT_POOL_MAX = 64;
 /** 路径 id（快照只读整数）。 */
 export const FLIGHT_KIND_BOARD_TO_TRAY = 1;
 export const FLIGHT_KIND_TRAY_TO_BOARD = 2;
@@ -52,6 +52,16 @@ export const FLIGHT_BOARD_TO_BOARD_MS = 160;
 export const FLIGHT_ARC_DIST_RATIO = 0.18;
 export const FLIGHT_ARC_MIN_PX = 18;
 export const FLIGHT_ARC_MAX_PX = 42;
+
+/** 道具专属清晰可读飞行与波浪错峰时序（不影响手动操作 155–175ms 节拍）。 */
+export const POWERUP_IRON_FLIGHT_MS = 340;
+export const POWERUP_IRON_WAVE_GAP_MS = 85;
+export const POWERUP_SIEVE_FLIGHT_MS = 320;
+export const POWERUP_SIEVE_PAIR_GAP_MS = 48;
+export const POWERUP_BRUSH_EVICT_MS = 230;
+export const POWERUP_BRUSH_SWEEP_MS = 290;
+export const POWERUP_BRUSH_SWEEP_GAP_MS = 34;
+export const POWERUP_STAGGER_MAX_MS = 240;
 
 /**
  * `[WXG-T-1151 · TODO-FLOW-05 DEC-2]` 智能续选软切入延迟（计划 §3.1 / §3.2-1）。

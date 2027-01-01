@@ -10,11 +10,10 @@
 
 import { nineSliceFx, type RenderModelBuilder } from '@wxgame/framework';
 import { BEAD_CELL } from '../../config/tuning/board-grid.js';
-import { TOUCH_MIN, trayLayout } from '../../config/tuning/board-tray.js';
+import { trayLayout } from '../../config/tuning/board-tray.js';
 import { HOURGLASS_THAW_WARN_S } from '../../config/tuning/gameplay-powerups.js';
-import { DESIGN_H, DESIGN_W } from '../../config/tuning/layout.js';
-import { GEAR_HOLE_R, GEAR_HUB_R, GEAR_TEETH, GEAR_TEETH_R0, GEAR_TEETH_R1, GEAR_TEETH_W, TIMER_CAPSULE } from '../../config/tuning/menu-shop-cat.js';
-import { MENU_PLACEMENT } from '../../config/tuning/menu-showcase.js';
+import { DESIGN_W } from '../../config/tuning/layout.js';
+import { GEAR_HOLE_R, GEAR_HUB_R, GEAR_TEETH, GEAR_TEETH_R0, GEAR_TEETH_R1, GEAR_TEETH_W, hudTopRowCy, TIMER_CAPSULE } from '../../config/tuning/menu-shop-cat.js';
 import { SELECT_LIFT_ANGLE } from '../../config/tuning/motion-feedback.js';
 import { FLIGHT_KIND_BOARD_TO_TRAY, FLIGHT_KIND_TRAY_TO_BOARD, FLIGHT_POOL_MAX, FLOW_COMBO_CRIT_BOUNCE_MS, FLOW_COMBO_CRIT_PARTICLE_BASE_RAD, FLOW_COMBO_CRIT_PARTICLE_COUNT, FLOW_COMBO_CRIT_PARTICLE_R0_PX, FLOW_COMBO_CRIT_PARTICLE_R1_PX, FLOW_COMBO_CRIT_PARTICLE_REACH_PX, FLOW_COMBO_CRIT_PARTICLE_SPREAD_DEG, FLOW_COMBO_CRIT_REDUCE_HIGHLIGHT_MS, FLOW_COMBO_CRIT_SCALE_MAX, FLOW_COMBO_CRIT_TOTAL_MS, FLOW_FEVER_RIM_PERIOD_MS } from '../../config/tuning/motion-flight.js';
 import { DIALOG_CONTENT_TEXTURES } from '../../config/tuning/dialog.js';
@@ -241,13 +240,9 @@ export function drawWoodFrame9s(
     builder.circle(cxR, cyB, r, { fill: PLAN_D_BRASS_RIVET, stroke: WOOD_CONTROL_INK.confirmStroke, lineWidth: 1 });
 }
 
-/** 顶部闹钟胶囊垂直中心：小游戏真机有 safeTop/capsuleBottom 时紧贴安全区域 top 下方，静态基线回落齿轮同高。 */
+/** 顶部闹钟胶囊垂直中心（单源 = `hudTopRowCy`，与左上暂停钮绘制/命中同值）。 */
 export function hudTimerCy(snap: BeadsSnapshot): number {
-    const gearCy = DESIGN_H + snap.hudDy - MENU_PLACEMENT.safeGap - TOUCH_MIN / 2;
-    if (!(snap.safeTop > 0 || snap.capsuleBottom > 0)) return gearCy;
-    const screenH = DESIGN_H + snap.hudDy + snap.capsuleBottom;
-    const safeTopLimit = screenH - (snap.safeTop > 0 ? snap.safeTop : 0) - MENU_PLACEMENT.safeGap;
-    return safeTopLimit - TIMER_CAPSULE.h / 2;
+    return hudTopRowCy(snap.hudDy, snap.safeTop, snap.capsuleBottom);
 }
 
 /** F7② 8 齿齿轮（accent_purple，Ø48）：hub + 均匀齿线 + 中心孔（程序化，零资产）。

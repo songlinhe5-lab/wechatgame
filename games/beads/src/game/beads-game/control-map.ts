@@ -52,6 +52,8 @@ export interface ControlMapHost {
   readonly services: GameServices | null;
   readonly board: BoardCameraController;
   readonly hudDy: number;
+  readonly safeTop?: number;
+  readonly capsuleBottom?: number;
   readonly trayExpanded: boolean;
   /** 还能再升一档容量（12→24→48，§3.4 v1.83）。 */
   readonly trayCanExpand: boolean;
@@ -126,7 +128,7 @@ export class ControlMap {
       // `[WXG-T-1206]` 免费「寻珠指路」钮：与 `HudRouter.route` 逐条同序（navigationHit 之后、
       // hitGear 之前）；全模式可用（含禅意），⛔ 不进下方禅意让位段。
       if ((this._host.showLocateHint ?? true) && hitLocateHintButton(x, y)) return 'locateHint';
-      if (hitGear(x, y, this._host.hudDy)) return 'gear';
+      if (hitGear(x, y, this._host.hudDy, this._host.safeTop, this._host.capsuleBottom)) return 'gear';
       // `[WXG-T-1189]` 禅意：道具卡 / 扩槽钮按下腿整段让位（与 `HudRouter.route` 同序同门）。
       if (this._host.mode !== 'zen') {
         if (this._host.powerupBarVisible) {

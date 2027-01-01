@@ -1,5 +1,8 @@
 // [WXG-T-1372] Wave B1 拆分片：UI 控件 token、镇店三花猫与光效主题/折扣常量（原 `config/tuning/menu.ts`，由 barrel 重导出）。
 
+import { TOUCH_MIN } from './board-tray';
+import { DESIGN_H } from './layout';
+import { MENU_PLACEMENT } from './menu-showcase';
 import { UI_PRESS_SINK } from './menu-textures';
 
 /* ── [EP12-S2 · 控件语言] 容器几何 token（2026-10-07 用户裁 P-3=24 同批）──
@@ -59,6 +62,14 @@ export const UI_CONTAINER = Object.freeze({
 // art-bible §6 HUD：倒计时白胶囊（F7①）+ 设置 8 齿齿轮（F7②）。
 /** `[2026-12-25]` 顶栏时钟木牌：h 64 → 52（对齐微信胶囊高度与木牌原生修长比例）。 */
 export const TIMER_CAPSULE = { w: 220, h: 52, radius: 26 } as const;
+/** 顶栏单行垂直中心（闹钟胶囊与左上暂停钮共用）：真机安全区下紧贴 safeTop 下方，静态回落齿轮基线。 */
+export function hudTopRowCy(hudDy: number, safeTop = 0, capsuleBottom = 0): number {
+  if (safeTop > 0 || capsuleBottom > 0) {
+    const screenH = DESIGN_H + hudDy + capsuleBottom;
+    return screenH - (safeTop > 0 ? safeTop : 0) - MENU_PLACEMENT.safeGap - TIMER_CAPSULE.h / 2;
+  }
+  return DESIGN_H + hudDy - MENU_PLACEMENT.safeGap - TOUCH_MIN / 2;
+}
 /** 胶囊投影偏移 (0,−2) / α 0.10。 */
 export const TIMER_CAPSULE_SHADOW_DY = 2;
 export const TIMER_CAPSULE_SHADOW_ALPHA = 0.1;

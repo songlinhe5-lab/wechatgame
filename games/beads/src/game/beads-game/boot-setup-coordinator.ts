@@ -1,9 +1,4 @@
-/**
- * 启动订阅与关卡装配协调（协作模块）—— 自 `beads-game.ts` `#region boot-setup` 抽出
- * （BOOT 路由、事件订阅、道具复位、普通关 / 冲刺装配与归位连击动作拍；Wave C5-R2c ·
- * WXG-T-1393，pure-refactor）。权威状态真源一律在宿主，经 Host 接口单向注入（getter
- * 惰性回指，⛔ 反向引宿主、⛔ 同级协调器互引，跨协调器腿一律走 Host 回调）。逐行等价搬移。
- */
+/** 启动与关卡装配协调（Wave C5-R2c · WXG-T-1393）；权威状态经 Host 单向注入，禁反引与同级互引。 */
 import { levelIdOf, buildStagePattern, decoyColorIndices, type BeadsLevelRaw } from '../../config/levels.js';
 import { AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_REJECT, bgmClipForTier } from '../../config/tuning/audio.js';
 import { gridLayoutFor, type GridLayout } from '../../config/tuning/board-camera.js';
@@ -64,11 +59,10 @@ export interface BootSetupCoordinatorHost {
   _placeUpFrame: number; _emit<K extends keyof BeadsEvents>(type: K, payload: BeadsEvents[K]): void;
   _sfx(clipId: string, opts?: { rate?: number; minInterval?: number; volume?: number }): void;
   _maybeColorCue(colorIdx: number, row: number, col: number): void; _onAdRewarded(): void; _onAdError(): void;
-  _clearHint(): void; _resetIdleHint(): void; _resetSelectedIdle(resetKey?: boolean): void;
+  _clearHint(): void; _clearPreauthorizedPowerups?(): void; _resetIdleHint(): void; _resetSelectedIdle(resetKey?: boolean): void;
   _refreshApprenticeFlow(): void; setFlowModifiers(raw?: Partial<RunFlowModifiers>): void;
-  _tryShowInRunGuide(id: InRunGuideName | number): void; _openingTagText(): string;
-  _cancelSmartSelect(): void; _clearReviveBookkeeping(): void;
-  /** 音频派发腿（effects-dispatch::attachAudioCues 由宿主回接，⛔ 本模块不直引同级文件）。 */
+  _tryShowInRunGuide(id: InRunGuideName | number): void; _openingTagText(): string; _cancelSmartSelect(): void; _clearReviveBookkeeping(): void;
+  /** 音频派发腿（effects-dispatch::attachAudioCues 由宿主回接）。 */
   _attachAudioCues(): (() => void)[];
 }
 
@@ -172,7 +166,7 @@ export class BootSetupCoordinator {
     this._host._freezeThawWarned = false;
     this._host._castFreezeRemainingSec = 0;
     this._host._castFreezeCountThisLevel = 0;
-    this._host._clearHint();
+    this._host._clearHint(); this._host._clearPreauthorizedPowerups?.();
     this._host._pendingBuy = null; // 换关 / 重试 / 新局一律关掉购买确认（ux-spec §3.7 闸门）
     this._host._buyConfirmModal.reset(); // `[WXG-T-1222]` 包 3：Q 弹时钟随关窗硬复位
   }

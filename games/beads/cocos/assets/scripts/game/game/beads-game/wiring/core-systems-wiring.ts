@@ -60,6 +60,7 @@ export interface CoreSystemsWiringTarget {
   _board: BoardCameraController;
   _boardSelected: BoardAnchor | null;
   _cancelSelectionOnVoid(tapX?: number, tapY?: number): boolean;
+  _capsuleBottom: number;
   _castFreezeRemainingSec: number;
   _clearPanel: ClearPanel;
   _completeStage(): void;
@@ -108,6 +109,7 @@ export interface CoreSystemsWiringTarget {
   _resetLevelForArtifact(): void;
   _reviveAvailable(): boolean;
   _runClockMs: number;
+  _safeTop: number;
   _save: SaveManager<BeadsSave> | null;
   _services: GameServices | null;
   _setFailConfirming(yes: boolean): void;
@@ -293,6 +295,8 @@ export function buildHudRouterHost(t: CoreSystemsWiringTarget): HudRouterHost {
   return {
     get board() { return t._board; },
     get hudDy() { return t._hudDy(); },
+    get safeTop() { return t._play._safeTop; },
+    get capsuleBottom() { return t._capsuleBottom; },
     get mode() { return t._play._mode; }, // [WXG-T-1189] 禅意跳过道具卡/扩槽钮命中
     get trayExpanded() { return t._play._tray.expanded; },
     // [WXG-T-1189] 禅意锁 12 槽 / 未配扩槽广告位 ⇒ 扩槽钮不可见/不可点（Q2=A 双保险触摸腿）。
@@ -371,6 +375,8 @@ export function buildControlMapHost(t: CoreSystemsWiringTarget): ControlMapHost 
     get services() { return t._services; },
     get board() { return t._board; },
     get hudDy() { return t._hudDy(); },
+    get safeTop() { return t._play._safeTop; },
+    get capsuleBottom() { return t._capsuleBottom; },
     get trayExpanded() { return t._play._tray.expanded; },
     // [WXG-T-1189] 同 HudRouter 口径：禅意或未配广告位下扩槽钮热区与显隐一并失效。
     get trayCanExpand() { return t._trayCanExpand(); },

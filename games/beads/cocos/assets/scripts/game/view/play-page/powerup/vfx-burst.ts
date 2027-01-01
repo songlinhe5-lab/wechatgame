@@ -35,7 +35,7 @@ export function drawSwapArcs(
 ): void {
   const maxByData = Math.floor(snap.swapArcData.length / 5);
   const count = Math.min(snap.swapArcCount, POWERUP_SWAP_ARC_MAX, maxByData);
-  if (count <= 0 || snap.reduceMotion || p <= 0 || p >= 1) return;
+  if (count <= 0 || snap.reduceMotion || snap.flightCount > 0 || p <= 0 || p >= 1) return;
   const fade = Math.sin(Math.PI * p);
   if (fade <= 0.01) return;
   const segs = 8;

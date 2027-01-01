@@ -154,15 +154,93 @@ export function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, in
       continue;
     }
 
-    const eased = 1 - (1 - progress) * (1 - progress);
+    const powerupFlight = snap.powerupFxKind !== '';
+    const isSwap = kind === FLIGHT_KIND_BOARD_TO_BOARD;
+    if (isSwap && progress <= 0) {
+      // 等待波浪起飞期间在原格绘制原色珠体：消除提前变色与空洞，起飞瞬间再沿弧错车。
+      flightDraft.targetColorIdx = colorIdx;
+      flightDraft.size = fromSize;
+      flightDraft.inks = inks;
+      flightDraft.styleId = snap.beadStyle;
+      flightDraft.drawInset = sizeSmall ? BEAD_DRAW_INSET_SMALL : BEAD_DRAW_INSET;
+      flightDraft.hideHole = isHolelessBeadStyle(snap.beadStyle);
+      flightDraft.maskGauge = beadStyleHoleGauge(snap.beadStyle);
+      flightDraft.dimMix = 0;
+      flightDraft.lift = 0;
+      flightDraft.liftX = 0;
+      flightDraft.scale = 1;
+      let waitX = fromX;
+      if (snap.solverPowerupKind === 'randomRestore' && snap.solverCellCount > 0 && snap.solverProgress > 0 && !snap.reduceMotion) {
+        waitX += sieveRattleOffsetX(snap.solverProgress * solverSequenceMs(snap.solverCellCount), i, false);
+      }
+      drawFilledBead(builder, waitX, fromY, colorIdx, flightDraft);
+      continue;
+    }
+    let hasPartner = false;
+    if (isSwap && progress > 0) {
+      const fr = snap.flightFromRows[i]!;
+      const fc = snap.flightFromCols[i]!;
+      const tr = snap.flightToRows[i]!;
+      const tc = snap.flightToCols[i]!;
+      for (let j = 0; j < FLIGHT_POOL_MAX; j++) {
+        if (j === i || snap.flightKinds[j] !== FLIGHT_KIND_BOARD_TO_BOARD) continue;
+        if (snap.flightFromRows[j] === tr && snap.flightFromCols[j] === tc && snap.flightToRows[j] === fr && snap.flightToCols[j] === fc) {
+          hasPartner = true;
+          break;
+        }
+      }
+    }
+    const useReadableArc = isSwap || (kind === FLIGHT_KIND_TRAY_TO_BOARD && powerupFlight);
+    const eased = useReadableArc
+      ? (progress < 0.5 ? 2 * progress * progress : 1 - 2 * (1 - progress) * (1 - progress))
+      : 1 - (1 - progress) * (1 - progress);
     const dx = toX - fromX;
     const dy = toY - fromY;
+    const dist = Math.hypot(dx, dy);
     const drawInset = sizeSmall ? BEAD_DRAW_INSET_SMALL : BEAD_DRAW_INSET;
     const isPlaceFlight = kind !== FLIGHT_KIND_BOARD_TO_TRAY && !snap.reduceMotion;
     let drawX: number;
     let drawY: number;
     let drawSize: number;
-    if (isPlaceFlight) {
+    if (useReadableArc && progress > 0) {
+      // 清晰交换/道具飞豆轨道：互换对沿垂直左法向反向错车（A→B 与 B→A 自动分居两侧），单向保持上拱。
+      const arcH = Math.max(26, Math.min(68, dist * 0.30));
+      const nx = hasPartner && dist > 1 ? -dy / dist : 0;
+      const ny = hasPartner && dist > 1 ? dx / dist : 1;
+      const midX = (fromX + toX) * 0.5 + nx * arcH;
+      const midY = (fromY + toY) * 0.5 + ny * arcH;
+      const u = 1 - eased;
+      drawX = u * u * fromX + 2 * u * eased * midX + eased * eased * toX;
+      drawY = u * u * fromY + 2 * u * eased * midY + eased * eased * toY;
+      const arcSin = Math.sin(Math.PI * eased);
+      drawSize = (fromSize + (toSize - fromSize) * eased) * (1 + 0.20 * arcSin);
+      const trailAccent = isSwap ? WOOD_CONTROL_INK.goldAccent : WOOD_CONTROL_INK.amberTabBorder;
+      // 起终点光环（标示来源孔与落点目标）+ 5 段同步渐细彗尾 + 地面软阴影
+      if (progress < 0.92) {
+        builder.circle(fromX, fromY, fromSize * 0.44, { stroke: withAlpha(trailAccent, 0.52 * (1 - progress)), lineWidth: 2 });
+        builder.circle(toX, toY, toSize * (0.34 + 0.14 * progress), { stroke: withAlpha(WOOD_CONTROL_INK.warmCreamSub, 0.55 * progress), lineWidth: 2.2 });
+      }
+      const tailSpan = 0.34;
+      const segs = 5;
+      let txPrev = 0;
+      let tyPrev = 0;
+      for (let s = 0; s <= segs; s++) {
+        const tp = Math.max(0, progress - tailSpan * (1 - s / segs));
+        const te = tp < 0.5 ? 2 * tp * tp : 1 - 2 * (1 - tp) * (1 - tp);
+        const tu = 1 - te;
+        const tx = tu * tu * fromX + 2 * tu * te * midX + te * te * toX;
+        const ty = tu * tu * fromY + 2 * tu * te * midY + te * te * toY;
+        if (s > 0) {
+          const wFrac = s / segs;
+          builder.line(txPrev, tyPrev, tx, ty, s === segs ? WOOD_CONTROL_INK.warmCreamSub : trailAccent, 1 + 3.0 * wFrac, 0.18 + 0.56 * wFrac * Math.sin(Math.PI * Math.min(1, progress + 0.08)));
+        }
+        txPrev = tx;
+        tyPrev = ty;
+      }
+      const gx = fromX + dx * eased;
+      const gy = fromY + dy * eased - 4 - 8 * arcSin;
+      builder.circle(gx, gy, drawSize * 0.36, { fill: withAlpha(WOOD_CONTROL_INK.btnDropShadow, 0.18 + 0.10 * (1 - arcSin)) });
+    } else if (isPlaceFlight) {
       // `[WXG-T-1489]` 二拍“先飞抵抬起位 → 沿 15° 轴直落入槽”，复刻真实抬起收回手感。
       const liftScale = toSize / BEAD_CELL;
       const hoverLift = SELECT_LIFT_PX * liftScale * 1.45;
@@ -172,7 +250,7 @@ export function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, in
       if (progress < 0.66) {
         const u1 = progress / 0.66;
         const e1 = 1 - (1 - u1) * (1 - u1);
-        const lowArc = Math.max(8, Math.min(18, Math.hypot(dx, dy) * 0.09));
+        const lowArc = Math.max(8, Math.min(18, dist * 0.09));
         drawX = fromX + (hoverX - fromX) * e1;
         drawY = fromY + (hoverY - fromY) * e1 + arcSign * Math.sin(Math.PI * e1) * lowArc;
         drawSize = (fromSize + (toSize - fromSize) * e1) * (1 + 0.06 * Math.sin(Math.PI * e1 * 0.5));
@@ -187,7 +265,7 @@ export function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, in
         if (curLift > 0.05) drawLiftShadowOn(builder, toX, toY, colorIdx, inks, toSize, drawInset, curLift);
       }
     } else {
-      const arc = Math.max(FLIGHT_ARC_MIN_PX, Math.min(FLIGHT_ARC_MAX_PX, Math.hypot(dx, dy) * FLIGHT_ARC_DIST_RATIO));
+      const arc = Math.max(FLIGHT_ARC_MIN_PX, Math.min(FLIGHT_ARC_MAX_PX, dist * FLIGHT_ARC_DIST_RATIO));
       drawX = fromX + dx * eased;
       drawY = fromY + dy * eased + arcSign * Math.sin(Math.PI * eased) * arc;
       drawSize = (fromSize + (toSize - fromSize) * eased) * flightArcScale(eased, snap.reduceMotion);

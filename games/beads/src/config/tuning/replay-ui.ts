@@ -9,9 +9,9 @@
  * 动态适配长屏与安全区；顶部对齐 `drawHud` 的 `gearCx/gearCy` 与 `hudTimerCy` 规则。
  */
 
-import { DESIGN_H, MENU_TOPBAR_X, SAFE_BOTTOM_H, TRAY_BAND } from './layout.js';
+import { MENU_TOPBAR_X, SAFE_BOTTOM_H, TRAY_BAND } from './layout.js';
 import { TOUCH_MIN } from './board.js';
-import { MENU_PLACEMENT, TIMER_CAPSULE } from './menu.js';
+import { hudTopRowCy, TIMER_CAPSULE } from './menu.js';
 
 export interface ReplayRect {
   readonly x: number;
@@ -92,12 +92,10 @@ export function replayChromeLayout(m?: ReplaySafeMetrics): ReplayChromeLayout {
     return _cachedLayout;
   }
 
-  // 顶部：与 `drawHud` / `hudTimerCy` 逐字同式。
+  // 顶部：退出钮与状态牌共用 `hudTopRowCy` 水平齐平；关标在状态牌正下方 `LEVEL_INFO_GAP`。
   const gearCx = MENU_TOPBAR_X.settings + TOUCH_MIN / 2;
-  const gearCy = DESIGN_H + hudDy - MENU_PLACEMENT.safeGap - TOUCH_MIN / 2;
-  const statusCy = safeTop > 0 || capsuleBottom > 0
-    ? DESIGN_H + hudDy + capsuleBottom - (safeTop > 0 ? safeTop : 0) - MENU_PLACEMENT.safeGap - TIMER_CAPSULE.h / 2
-    : gearCy;
+  const statusCy = hudTopRowCy(hudDy, safeTop, capsuleBottom);
+  const gearCy = statusCy;
   const exitRect = rect(gearCx - EXIT_SIZE / 2, gearCy - EXIT_SIZE / 2, EXIT_SIZE, EXIT_SIZE);
   const levelInfoY = statusCy - TIMER_CAPSULE.h / 2 - LEVEL_INFO_GAP;
 

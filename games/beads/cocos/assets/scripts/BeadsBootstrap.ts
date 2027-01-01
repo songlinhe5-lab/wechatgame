@@ -37,6 +37,7 @@ import {
   clipGameplayVfxToViewport,
   createVfxLifecycleState,
   evaluateVfxLifecycle,
+  isPlayModalOpen,
   resolveGameplayVfxDesignCoords,
   VFX_LC_CAMERA_FADE,
   VFX_LC_MODAL_FADE,
@@ -246,11 +247,15 @@ export class BeadsBootstrap extends Bootstrap {
         self._ensureVfxDirector();
         offVfx = ctx.services.events.on(VFX_EVENT_BUS_TOPIC, (payload: unknown) => {
           const ev = payload as VfxEmitEvent;
-          if (vfxLifecycle.modalOpen && ev.kind !== 'victory-finale') return;
+          const shell = self._shell;
+          const snap = shell?.play?.snapshot;
+          const metaOpen = (shell?.overlay ?? 'none') !== 'none';
+          const modalOpenNow = snap ? isPlayModalOpen(snap, metaOpen) : vfxLifecycle.modalOpen;
+          if (ev.kind !== 'victory-finale' && ev.kind !== 'powerup-sweep' && modalOpenNow) return;
+          if (ev.kind === 'powerup-sweep' && !metaOpen) vfxLifecycle.modalOpen = false;
           self._ambientCtrl?.onVfxEvent(ev.kind);
           const d = self._ensureVfxDirector();
           if (!d || !d.isReady || d.tier <= 0) return;
-          const snap = self._shell?.play?.snapshot;
           const designH = liveDesignHeight();
           d.setDesignSize(DESIGN_W, designH);
           if (snap) {

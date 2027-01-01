@@ -23,8 +23,10 @@ export type HudTapResult = 'pass' | 'consumed' | 'swallowed';
 /** 宿主接口：界面控件路由需要的面（由 `BeadsGame` 以 getter / 方法接线）。 */
 export interface HudRouterHost {
   readonly board: BoardCameraController;
-  /** HUD 带上移量（热区与渲染同源，见 `BeadsGame._hudDy`）。 */
+  /** HUD 带上移量与安全区指标（热区与渲染同源，见 `hudTopRowCy`）。 */
   readonly hudDy: number;
+  readonly safeTop?: number;
+  readonly capsuleBottom?: number;
   /** `[WXG-T-1189]` 禅意局跳过道具卡与扩槽钮命中（Q2=A 双保险触摸腿）。 */
   readonly mode: GameMode;
   readonly trayExpanded: boolean;
@@ -89,7 +91,7 @@ export class HudRouter {
       return 'consumed';
     }
 
-    if (hitGear(x, y, h.hudDy)) {
+    if (hitGear(x, y, h.hudDy, h.safeTop, h.capsuleBottom)) {
       if (playing) {
         h.pauseManual();
         return 'consumed';

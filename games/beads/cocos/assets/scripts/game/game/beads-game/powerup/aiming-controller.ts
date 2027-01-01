@@ -37,11 +37,31 @@ export class PowerupAimingController {
   private _dragStartY = 0;
   private _grabRowOff = 0;
   private _grabColOff = 0;
+  private _preauth: Partial<Record<PowerupType, 'purchase' | 'ad'>> = {};
 
   constructor(private readonly _host: PowerupCoordinatorHost) {}
 
   get active(): '' | PowerupType {
     return this._host.fx.powerupVfx.aimingPowerup;
+  }
+
+  armPreauthorized(type: PowerupType, source: 'purchase' | 'ad'): void {
+    this._preauth[type] = source;
+  }
+
+  hasPreauthorized(type: PowerupType): boolean {
+    return this._preauth[type] !== undefined;
+  }
+
+  takePreauthorized(type: PowerupType): 'purchase' | 'ad' | null {
+    const src = this._preauth[type];
+    if (!src) return null;
+    delete this._preauth[type];
+    return src;
+  }
+
+  clearAllPreauthorized(): void {
+    this._preauth = {};
   }
 
   private _visibleRegion(lay: GridLayout, trayRows: number): PreferredAnchorRegion {
@@ -319,8 +339,12 @@ export class PowerupAimingController {
   }
 
   cancel(): void {
+    const act = this.active;
     this.cancelDrag();
     this._host.fx.powerupVfx.clearAiming();
+    if (act !== '' && this.hasPreauthorized(act)) {
+      this._host.showHint('道具已就绪，点击可重新框选', 1800, 'info');
+    }
   }
 
   hitCancelBanner(x: number, y: number, hudDy: number): boolean {

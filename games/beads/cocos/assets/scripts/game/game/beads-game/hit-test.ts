@@ -9,21 +9,17 @@
  * 函数，否则「按下判 A、抬起判 B」会造成热区漂移。
  */
 import { LOCATE_HINT_HIT_RECT } from '../../config/tuning/board-camera';
-import { expandButtonLayout, TOUCH_MIN, TRAY_COLS, trayLayout } from '../../config/tuning/board-tray';
+import { expandButtonLayout, TRAY_COLS, trayLayout } from '../../config/tuning/board-tray';
 import { DEFAULT_POWERUP_LOADOUT, POWERUP_TYPES, type AllPowerupType, type PowerupLoadout, type PowerupType } from '../../config/tuning/gameplay-powerups';
-import { DESIGN_H, MENU_TOPBAR_X } from '../../config/tuning/layout';
+import { MENU_TOPBAR_X } from '../../config/tuning/layout';
 import { GEAR_HIT_SIZE } from '../../config/tuning/menu-clear';
-import { MENU_PLACEMENT } from '../../config/tuning/menu-showcase';
+import { hudTopRowCy } from '../../config/tuning/menu-shop-cat';
 import { powerupCardRects } from '../../config/tuning/powerup-layout';
 
 
-/**
- * 齿轮热区：与主界面左上角设置钮位置规则一致（`MENU_TOPBAR_X.settings = 14`，
- * 顶缘距胶囊底 `MENU_PLACEMENT.safeGap = 12`，热区尺寸 `TOUCH_MIN = 88`），
- * 随 `hudDy` 整体平移（渲染与热区同源）。
- */
-export function hitGear(x: number, y: number, hudDy: number): boolean {
-  const gearCy = DESIGN_H + hudDy - MENU_PLACEMENT.safeGap - TOUCH_MIN / 2;
+/** 暂停钮热区（与 `hudTimerCy` 共用 `hudTopRowCy`，水平齐平且热区与渲染同源）。 */
+export function hitGear(x: number, y: number, hudDy: number, safeTop = 0, capsuleBottom = 0): boolean {
+  const gearCy = hudTopRowCy(hudDy, safeTop, capsuleBottom);
   const half = GEAR_HIT_SIZE / 2;
   return (
     x >= MENU_TOPBAR_X.settings

@@ -154,6 +154,7 @@ export interface BootStateWiringTarget {
   _placeWindow: number;
   _placeWindowMax: number;
   _playingMs: number;
+  _powerupCoord: { clearAllPreauthorized(): void };
   _powerups: PowerupSystem;
   _progression: ProgressionGuideCoordinator;
   _recordSprintEnd(): void;
@@ -236,6 +237,7 @@ export function buildBootSetupHost(t: BootStateWiringTarget): BootSetupCoordinat
     _sfx(clipId, opts) { t._sfx(clipId, opts); },
     _maybeColorCue(colorIdx, row, col) { t._maybeColorCue(colorIdx, row, col); },
     _onAdRewarded() { t._onAdRewarded(); }, _onAdError() { t._onAdError(); }, _clearHint() { t._clearHint(); },
+    _clearPreauthorizedPowerups() { t._powerupCoord.clearAllPreauthorized(); },
     // [WXG-T-1393] 音频派发腿：boot-setup ⛔ 不直引 effects-dispatch（同级协调器互引红线），经本类回接。
     _attachAudioCues() {
       if (!t._services) return [];

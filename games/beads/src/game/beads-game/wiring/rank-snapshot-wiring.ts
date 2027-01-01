@@ -255,6 +255,10 @@ export function buildSnapshotSource(t: RankSnapshotWiringTarget, opts: { onboard
     get powerupBalance() { return t._progress._getPowerupBalance?.() ?? 0; },
     get powerupInventory() { return t._getPowerupInventory?.() ?? null; },
     get powerupInventoryMode() { return t._getPowerupInventory !== undefined; },
+    get powerupPreauthMask() {
+      return (t._powerupCoord.hasPreauthorized('windowRestore') ? 1 : 0)
+        | (t._powerupCoord.hasPreauthorized('randomRestore') ? 2 : 0);
+    },
     // `[WXG-T-1362]` 四型道具等级只读投影源（真源 = 本类 `_powerupLevels`）。
     get powerupLevels() { return t._play._powerupLevels; },
     get clearPanel() { return t._clearPanel; },

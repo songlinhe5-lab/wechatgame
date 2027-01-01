@@ -1,14 +1,4 @@
-/**
- * 道具与解环器协调（协作模块）—— 自 `beads-game.ts` `#region powerups-solver` 抽出
- * （Wave C5 · WXG-T-1384，pure-refactor）。边界：本模块持有老三件 + 定格沙漏的「库存优先 →
- * 豆购 / 广告确认 → 生效腿 → 同帧动手 / G2′ 队列」全链时序，以及 S6 输入装配
- * （{@link PowerupCoordinator.buildInputs}）与解环器归位原语
- * （{@link PowerupCoordinator.solveMisplaced}）。权威状态（棋盘 / 托盘 / 相位 / 冻结账 /
- * 弹窗时钟 / 库存与购买回调）仍留在 `BeadsGame`，经 {@link PowerupCoordinatorHost} 单向注入；
- * ⛔ 本模块严禁 `import '../beads-game.js'`（`R-1-child-to-host`）。失败弹窗
- * （`_openFailModal` / `_setFailConfirming`）不属道具域，按规格留在宿主。
- * 逐行等价搬移：RNG 消费序、双腿闸门、广告锁、事件与录制载荷形状零变化。
- */
+/** 道具与解环器协调（Wave C5 · WXG-T-1384）；权威状态留在宿主，禁反引 `../beads-game.js`。 */
 import { type GameServices } from '../../../framework/index';
 import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../../config/ad-placements';
 import { POWERUP_BUY_DENIED_HINT, POWERUP_CAST_FREEZE_MAX_PER_LEVEL, POWERUP_CAST_FREEZE_S, POWERUP_TRAY_EMPTY_HINT, type AllPowerupType, type PowerupLevel, type PowerupType } from '../../config/tuning/gameplay-powerups';
@@ -91,24 +81,31 @@ export interface PowerupCoordinatorHost {
  * （`_openFailModal` / `_setFailConfirming` 除外，留在 `BeadsGame`）。
  */
 export class PowerupCoordinator {
-  /** `[WXG-T-1428 · T-Fix-06]` Scene 4 强引导「落地后扣次」状态机（抽离到 `powerup/scene4-consume.ts`）。 */
+  /** `[WXG-T-1428]` Scene 4 强引导「落地后扣次」状态机。 */
   private readonly _scene4: TutorialScene4Consume;
-  /** `[WXG-T-1428 · T-Fix-06]` 定格沙漏发动链（抽离到 `powerup/hourglass-flow.ts`）。 */
+  /** `[WXG-T-1428]` 定格沙漏发动链。 */
   private readonly _hourglass: HourglassFlow;
   private readonly _aiming: PowerupAimingController;
   constructor(private readonly _host: PowerupCoordinatorHost) {
     this._scene4 = new TutorialScene4Consume(_host); this._hourglass = new HourglassFlow(_host); this._aiming = new PowerupAimingController(_host);
   }
   get aimingActive(): '' | PowerupType { return this._aiming.active; }
+  hasPreauthorized(type: PowerupType): boolean { return this._aiming.hasPreauthorized(type); }
+  clearAllPreauthorized(): void { this._aiming.clearAllPreauthorized(); }
   cancelAiming(): void { this._aiming.cancel(); }
   hitAimCancelBanner(x: number, y: number, hudDy: number): boolean { return this._aiming.hitCancelBanner(x, y, hudDy); }
-  requestAiming(type: PowerupType): boolean { return this._aiming.request(type, this.canAffordDirect(type), () => this.usePowerup(type), (t, r, c, s) => this.usePowerupAnchored(t, r, c, s)); }
+  requestAiming(type: PowerupType): boolean { return this._aiming.request(type, this.canAffordDirect(type) || this._aiming.hasPreauthorized(type), () => this.usePowerup(type), (t, r, c, s) => this.usePowerupAnchored(t, r, c, s)); }
   routeAimingTap(x: number, y: number, hudDy: number, trayCap: number, trayRows: number, width: number, hit: (px: number, py: number) => { row: number; col: number } | null): boolean { return this._aiming.routeTap(x, y, hudDy, trayCap, trayRows, width, hit, (t, r, c, s) => this.usePowerupAnchored(t, r, c, s)); }
   beginAimDrag(x: number, y: number, justUp: boolean, lay: import('../../config/tuning/board-camera').GridLayout, trayRows: number, hudDy: number, hit: (px: number, py: number) => { row: number; col: number } | null): boolean { return this._aiming.beginDrag(x, y, justUp, lay, trayRows, hudDy, hit, (t, r, c, s) => this.usePowerupAnchored(t, r, c, s)); }
   moveAimDrag(x: number, y: number, lay: import('../../config/tuning/board-camera').GridLayout): boolean { return this._aiming.moveDrag(x, y, lay); }
   endAimDrag(): boolean { return this._aiming.endDrag((t, r, c, s) => this.usePowerupAnchored(t, r, c, s)); }
   cancelAimDrag(): void { this._aiming.cancelDrag(); }
-  usePowerupAnchored(type: PowerupType, row: number, col: number, slot = -1, lv?: PowerupLevel): boolean { return executeAnchoredPowerup(this._host, type, row, col, slot, lv); }
+  usePowerupAnchored(type: PowerupType, row: number, col: number, slot = -1, lv?: PowerupLevel): boolean {
+    const pre = this._aiming.takePreauthorized(type);
+    const ok = executeAnchoredPowerup(this._host, type, row, col, slot, lv, pre ?? undefined);
+    if (!ok && pre !== null) { this._aiming.armPreauthorized(type, pre); this._aiming.enter(type); this._host.showHint('该区域暂无错位豆，请移动框选', 1600, 'warning'); }
+    return ok;
+  }
 
   /** `[WXG-T-1428 · T-Fix-02/06]` Scene 4 效果落地提交腿（转调 `_scene4.commit`）；无挂起 ⇒ 零副作用。 */
   commitTutorialScene4Consume(): void {
@@ -285,11 +282,10 @@ export class PowerupCoordinator {
       this._host.showHint(POWERUP_BUY_DENIED_HINT, 0, 'warning');
       return false;
     }
-    this._host.setPendingBuy(null);
-    this._host.resetBuyConfirmModal(); // `[WXG-T-1222]` 包 3：确认腿关窗即硬复位 Q 弹时钟
-    // 决策 1A：生产瞄准/智能轨开启时，付费直通最优锚点智能执行 + GPU 光效 + 成果浮牌。
+    this._host.setPendingBuy(null); this._host.resetBuyConfirmModal();
     if (this._host.powerupAimingEnabled) {
-      return executePreauthorizedSmartPowerup(this._host, type, 'purchase');
+      if (type === 'trayRestore') return executePreauthorizedSmartPowerup(this._host, type, 'purchase');
+      this._aiming.armPreauthorized(type, 'purchase'); this._aiming.enter(type); return true;
     }
     // `[WXG-T-1356 · T-Fix-05]` 复用扣豆前的 `inputs`（同帧快照，⛔ 二次扫描）。
     const outcome = this._host.powerups.purchase(type, pool, inputs);
@@ -356,7 +352,10 @@ export class PowerupCoordinator {
       this._showDeniedHint(type, inputs);
       return false;
     }
-    if (this._host.powerupAimingEnabled) return executePreauthorizedSmartPowerup(this._host, type, 'ad');
+    if (this._host.powerupAimingEnabled) {
+      if (type === 'trayRestore') return executePreauthorizedSmartPowerup(this._host, type, 'ad');
+      this._aiming.armPreauthorized(type, 'ad'); this._aiming.enter(type); return true;
+    }
     const outcome = this._host.powerups.purchase(type, pool, inputs);
     if (outcome.kind !== 'used') return false;
     this.applyPowerupUse(outcome, inputs.preferredColors);

@@ -185,21 +185,20 @@ export class FlightPool {
     return this._pushFlight(FLIGHT_KIND_BOARD_TO_TRAY, fromRow, fromCol, -1, -1, slot, colorIdx, order, n, delay, FLIGHT_BOARD_TO_TRAY_MS);
   }
 
-  /** 托→盘：按三次 ease-out 贝塞尔曲线错峰（前段间隔长、后段渐短，≥20 颗几乎同时起飞）。 */
-  pushTrayToBoard(slot: number, toRow: number, toCol: number, colorIdx: number, order = 0, count = 1, baseDelayMs = 0): boolean {
+  /** 托→盘：默认三次 ease-out 错峰；传 `durationMs`/`exactDelayMs` 供道具清晰顺扫。 */
+  pushTrayToBoard(slot: number, toRow: number, toCol: number, colorIdx: number, order = 0, count = 1, baseDelayMs = 0, durationMs = FLIGHT_TRAY_TO_BOARD_MS, exactDelayMs?: number): boolean {
     const n = Math.max(1, count);
-    const delay = Math.max(0, baseDelayMs) + (n <= 1 ? 0 : placementFlightDelayMs(order));
-    return this._pushFlight(FLIGHT_KIND_TRAY_TO_BOARD, -1, -1, toRow, toCol, slot, colorIdx, order, n, delay, FLIGHT_TRAY_TO_BOARD_MS, false);
+    const delay = exactDelayMs !== undefined ? Math.max(0, exactDelayMs) : Math.max(0, baseDelayMs) + (n <= 1 ? 0 : placementFlightDelayMs(order));
+    return this._pushFlight(FLIGHT_KIND_TRAY_TO_BOARD, -1, -1, toRow, toCol, slot, colorIdx, order, n, delay, durationMs, false);
   }
 
-  /** 盘→盘：来源/目标严格按调用方给出的配对序逐颗登记，错峰曲线同 `pushTrayToBoard`；`silent` 用于腾坑让位。 */
+  /** 盘→盘：支持 `silent` 腾坑与 `exactDelayMs` 精确波浪/同步错峰。 */
   pushBoardToBoard(
     fromRow: number, fromCol: number, toRow: number, toCol: number, colorIdx: number,
-    order = 0, count = 1, baseDelayMs = 0, silent = false, durationMs = FLIGHT_BOARD_TO_BOARD_MS,
+    order = 0, count = 1, baseDelayMs = 0, silent = false, durationMs = FLIGHT_BOARD_TO_BOARD_MS, exactDelayMs?: number,
   ): boolean {
     const n = Math.max(1, count);
-    const stagger = silent ? Math.max(0, order) * 22 : (n <= 1 ? 0 : placementFlightDelayMs(order));
-    const delay = Math.max(0, baseDelayMs) + stagger;
+    const delay = exactDelayMs !== undefined ? Math.max(0, exactDelayMs) : Math.max(0, baseDelayMs) + (silent ? Math.max(0, order) * 22 : (n <= 1 ? 0 : placementFlightDelayMs(order)));
     return this._pushFlight(FLIGHT_KIND_BOARD_TO_BOARD, fromRow, fromCol, toRow, toCol, -1, colorIdx, order, n, delay, durationMs, silent);
   }
 
@@ -208,8 +207,7 @@ export class FlightPool {
     slot: number, colorIdx: number, order: number, count: number, delayMs: number, durationMs: number,
     silent = false,
   ): boolean {
-    // `[WXG-T-1166 · TODO-AV-03]` 落子批首颗（`order === 0`）⇒ 批领用/自动开批先于池判定
-    //（池满即时落拍同批同基准，⛔ 游标串批）。取回（`BOARD_TO_TRAY`）与腾坑静音飞行零音阶语义。
+    // `[WXG-T-1166]` 批首颗先领用/开批（池满即时落拍同批）；取回与腾坑零音阶。
     if (kind !== FLIGHT_KIND_BOARD_TO_TRAY && !silent && Math.max(0, order) === 0) this._claimFlightBatch();
     let target: FlightSlot | null = null;
     for (let i = 0; i < this._flights.length; i++) {
@@ -221,9 +219,7 @@ export class FlightPool {
     }
     const n = Math.max(1, count);
     if (!target) {
-      // `[BUGFIX 2026-12-05 · 用户报「移动豆子超过20颗时部分豆子直接出现在空槽」]`
-      // 池满先回收**已触底走 fillPop 回弹**的槽（取回弹最久者 = 剩余最少）：该珠已画在
-      // 目标位、触底拍已奏 ⇒ 回收只截断回弹尾巴，⛔ 无视觉瞬移 ⇒ 新珠照常入池飞行。
+      // 池满优先回收已触底走 fillPop 回弹的槽（只截断回弹尾巴，无瞬移）。
       let bestPopMs = -1;
       for (let i = 0; i < this._flights.length; i++) {
         const candidate = this._flights[i]!;

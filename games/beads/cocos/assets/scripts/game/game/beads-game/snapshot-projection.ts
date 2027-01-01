@@ -102,6 +102,7 @@ export interface SnapshotSource {
     /** `[WXG-T-1361]` 四型库存读数与库存模式开关（投影原地覆写，热路径零分配）。 */
     readonly powerupInventory: Readonly<Record<AllPowerupType, number>> | null;
     readonly powerupInventoryMode: boolean;
+    readonly powerupPreauthMask?: number;
     /** `[WXG-T-1362]` 四型道具 Lv1–Lv3 等级（投影逐 4 键写标量，热路径零分配）。 */
     readonly powerupLevels: PowerupLevels;
     readonly clearPanel: ClearPanel;
@@ -427,23 +428,20 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
     s.offscreenArrowAngle = src.board.offscreenArrowAngle;
     s.offscreenArrowColorIdx = src.board.offscreenArrowColorIdx;
 
-    // S6 cards: remaining free uses per powerup（v1.95 = 账号级永久额度，0 ⇒ 视图
-    // 压暗卡片并走双通道面板）+ the one-shot over-limit hint.
-    s.powerupFreeUses.windowRestore = src.powerups.freeUses('windowRestore');
-    s.powerupFreeUses.randomRestore = src.powerups.freeUses('randomRestore');
+    // S6 cards: free uses + preauthorized aim credits + inventory + hint.
+    const pm = src.powerupPreauthMask ?? 0;
+    s.powerupFreeUses.windowRestore = src.powerups.freeUses('windowRestore') + (pm & 1 ? 1 : 0);
+    s.powerupFreeUses.randomRestore = src.powerups.freeUses('randomRestore') + (pm & 2 ? 1 : 0);
     s.powerupFreeUses.trayRestore = src.powerups.freeUses('trayRestore');
     const inv = src.powerupInventory;
-    s.powerupInventory.windowRestore = inv ? (inv.windowRestore ?? 0) : 0;
-    s.powerupInventory.randomRestore = inv ? (inv.randomRestore ?? 0) : 0;
-    s.powerupInventory.trayRestore = inv ? (inv.trayRestore ?? 0) : 0;
-    s.powerupInventory.hourglass = inv ? (inv.hourglass ?? 0) : 0;
+    s.powerupInventory.windowRestore = (inv ? (inv.windowRestore ?? 0) : 0) + (pm & 1 ? 1 : 0);
+    s.powerupInventory.randomRestore = (inv ? (inv.randomRestore ?? 0) : 0) + (pm & 2 ? 1 : 0);
+    s.powerupInventory.trayRestore = inv ? (inv.trayRestore ?? 0) : 0; s.powerupInventory.hourglass = inv ? (inv.hourglass ?? 0) : 0;
     s.powerupInventoryMode = src.powerupInventoryMode;
     // `[WXG-T-1362]` 逐 4 键写标量（预分配对象原地覆写，热路径零分配）。
     const lv = src.powerupLevels;
-    s.powerupLevels.windowRestore = lv.windowRestore;
-    s.powerupLevels.randomRestore = lv.randomRestore;
-    s.powerupLevels.trayRestore = lv.trayRestore;
-    s.powerupLevels.hourglass = lv.hourglass;
+    s.powerupLevels.windowRestore = lv.windowRestore; s.powerupLevels.randomRestore = lv.randomRestore;
+    s.powerupLevels.trayRestore = lv.trayRestore; s.powerupLevels.hourglass = lv.hourglass;
     s.powerupAdUsable = src.powerupAdUsable;
     s.powerupHint = src.powerupHint;
 

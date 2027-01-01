@@ -19152,6 +19152,17 @@ tick 18.1  引 3.5  空 16.4 ms
   - 第 1–10 章（`mandala, A01–A09`）共 90 关全部完成体检与方向 1 暖愈绘本风精修收口（`WXG-T-1502..1506`）。
 - **台账**：已更新 `games/beads/design/levels/review/face-review.json` 与 `production/qa/token-plan-usage-ledger.md`。
 
+## WXG-T-1514
+- **标题**：beads·道具买后进框选防丢单、关窗同帧GPU特效修复、双向换珠飞行编排与暂停钮齐平闹钟
+- **负责**：本会话 · **状态**：✅ 完成（2027-01-01）
+- **改动摘要**：
+  1. **买/看广告后进框选 + 防丢单**（`aiming-controller.ts`、`powerup-coordinator.ts`、`snapshot-projection.ts`、`rank-snapshot-wiring.ts`、`boot-setup-coordinator.ts`、`boot-state-hosts.ts`）：`windowRestore`/`randomRestore` 确认豆购或激励视频发奖后先存预授权凭证 `_preauth` 并进入可拖动框选（不立即施放）；取消框选保留凭证与提示、快照角标 `+1`、再次点卡直接重进框选不重复扣豆；在 0 错位区域触发不消耗凭证；`trayRestore` 保持 1 键直发；换关/重置清理凭证。
+  2. **修复关窗同帧 GPU 特效被吞**（`BeadsBootstrap.ts`）：`offVfx` 改用实时 `isPlayModalOpen(snap, metaOpen)` 门控，豁免 `powerup-sweep` 并在 `!metaOpen` 时即时复位 `vfxLifecycle.modalOpen = false`，消除买完道具后 GPU `softGlow/rim/sheen/steam/ribbon` 全被上一帧残留 `modalOpen` 拦截的问题。
+  3. **双向换珠与全道具清晰飞行编排**（`motion-flight.ts`、新增 `powerup/flight-choreography.ts`、`flight-pool.ts`、`feedback-fx.ts`、`smart-exec.ts`、`draw-combo-vfx.ts`、`vfx-burst.ts`）：`FLIGHT_POOL_MAX` 32→64；新增 `BeadOriginTracker` 合并链式交换保证每格至多 1 入 1 出；`windowRestore` 改 4 道对角波浪真实 `BOARD_TO_BOARD` 双向交换（`340ms` / `85ms`），`randomRestore` 改线性对序错峰（`320ms` / `48ms`），`trayRestore` 改两拍清晰腾坑与左→右线性扫入（`230ms` / `290ms` / `34ms`）；`emit('bead:placed')` 后移至飞行入池后以防 t=0 抢发单音；`drawFlights` 增加 `progress<=0` 原色等待珠（含抖豆筛微晃）、互换对法向反向双车道弧、easeInOutQuad、弧顶 `1.20×`、投影、起终点环与 5 段同步彗尾；`flightCount>0` 时 `drawSwapArcs` 退让防重影。
+  4. **暂停按钮与闹钟面板水平齐平**（`menu-shop-cat.ts`、`shared.ts`、`draw-hud.ts`、`hit-test.ts`、`hud-router.ts`、`control-map.ts`、`core-systems-wiring.ts`、`replay-ui.ts`）：抽单源 `hudTopRowCy(hudDy, safeTop, capsuleBottom)`，统一绘制/命中/回放退出钮 Y 坐标。
+- **验证**：`framework:sync` / `typecheck` / `cocos:check` / `check:es5spread` 全绿；`check:arch` 降至 4 项（消除 `flight-pool.ts` 超基线，零新增违规）；11/11 道具/回放/视图套件（176/176）全绿；纯 Cocos WebGL 录屏目视验收通过；微信 Release `v1.0.415` 主包 `3784.4 KB / 129 文件`（余量 `311.6 KB`），`check:cocos-mask` OK。
+- **同步注明**：主仓当前因并发会话停在 `block-blast/develop`，本次改动经独立 worktree 干净合入并推送 `origin/develop`，未触碰任何 `block-blast` 并发文件。
+
 ## WXG-T-1513
 - **标题**：beads·烫贴片交互/特效重构、屏外箭头修正与道具期清提示
 - **负责**：本会话 · **状态**：✅ 完成（2027-01-01）

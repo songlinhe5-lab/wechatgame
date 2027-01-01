@@ -355,20 +355,20 @@ export class FeedbackFx {
     return this._flightPool.pushBoardToTray(fromRow, fromCol, slot, colorIdx, order, count);
   }
 
-  pushTrayToBoard(slot: number, toRow: number, toCol: number, colorIdx: number, order = 0, count = 1, baseDelayMs = 0): boolean {
-    const ok = this._flightPool.pushTrayToBoard(slot, toRow, toCol, colorIdx, order, count, baseDelayMs);
-    const delayMs = Math.round(Math.max(0, baseDelayMs) + (count <= 1 ? 0 : placementFlightDelayMs(order)));
-    if (ok) this._emitFlightVfx(1, slot, 0, toRow, toCol, colorIdx, order, count, FLIGHT_TRAY_TO_BOARD_MS, delayMs);
+  pushTrayToBoard(slot: number, toRow: number, toCol: number, colorIdx: number, order = 0, count = 1, baseDelayMs = 0, durationMs = FLIGHT_TRAY_TO_BOARD_MS, exactDelayMs?: number): boolean {
+    const ok = this._flightPool.pushTrayToBoard(slot, toRow, toCol, colorIdx, order, count, baseDelayMs, durationMs, exactDelayMs);
+    const delayMs = Math.round(exactDelayMs !== undefined ? Math.max(0, exactDelayMs) : Math.max(0, baseDelayMs) + (count <= 1 ? 0 : placementFlightDelayMs(order)));
+    if (ok) this._emitFlightVfx(1, slot, 0, toRow, toCol, colorIdx, order, count, durationMs, delayMs);
     return ok;
   }
 
   pushBoardToBoard(
     fromRow: number, fromCol: number, toRow: number, toCol: number, colorIdx: number,
-    order = 0, count = 1, baseDelayMs = 0, silent = false, durationMs = FLIGHT_BOARD_TO_BOARD_MS,
+    order = 0, count = 1, baseDelayMs = 0, silent = false, durationMs = FLIGHT_BOARD_TO_BOARD_MS, exactDelayMs?: number,
   ): boolean {
-    const ok = this._flightPool.pushBoardToBoard(fromRow, fromCol, toRow, toCol, colorIdx, order, count, baseDelayMs, silent, durationMs);
+    const ok = this._flightPool.pushBoardToBoard(fromRow, fromCol, toRow, toCol, colorIdx, order, count, baseDelayMs, silent, durationMs, exactDelayMs);
     if (ok && !silent) {
-      const delayMs = Math.round(Math.max(0, baseDelayMs) + (count <= 1 ? 0 : placementFlightDelayMs(order)));
+      const delayMs = Math.round(exactDelayMs !== undefined ? Math.max(0, exactDelayMs) : Math.max(0, baseDelayMs) + (count <= 1 ? 0 : placementFlightDelayMs(order)));
       this._emitFlightVfx(2, fromCol, fromRow, toRow, toCol, colorIdx, order, count, durationMs, delayMs);
     }
     return ok;
