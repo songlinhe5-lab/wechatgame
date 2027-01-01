@@ -1,5 +1,7 @@
 # 巧拼方块消除（Block Blast）微信小游戏 MVP 初步设计文档
 
+> ⚠️ **文档状态**：本文为 2026-12-31 立项初期概念稿（历史留档）；现行 MVP v1.0 唯一策划正本见 [mvp-prd.md](./gdd/mvp-prd.md)，数值唯一真源见 [systems-index.md](./gdd/systems-index.md) §3（微信好友榜已移出 v1.0 范围）。
+
 > 文档落位：`games/block-blast/design/concept.md`
 > 所属仓库：`wechatgame` pnpm monorepo（共用框架 `@wxgame/framework`，工程包 `@wxgame/block-blast`）
 > 正式名称 / AppID：`巧拼方块消除` / `wx05dc5219138b14ce`（个人主体 · 休闲游戏 · 纯 IAA）

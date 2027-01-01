@@ -39,7 +39,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const argv = process.argv.slice(2);
 const SELFTEST = argv.includes('--selftest');
 const GAME_OPT = (argv.find((a) => a.startsWith('--game=')) || '').slice(7);
-const GAMES = (GAME_OPT ? [GAME_OPT] : ['beads', 'breakout']).filter((g) =>
+const GAMES = (GAME_OPT ? [GAME_OPT] : ['beads', 'breakout', 'block-blast']).filter((g) =>
   existsSync(join(ROOT, `games/${g}/design/gdd/systems-index.md`)),
 );
 

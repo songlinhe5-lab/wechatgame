@@ -34,6 +34,7 @@ export const MONETIZE_ROUND_THRESHOLD = 22;
 export const MAX_SAFETY_ATTEMPTS = 24;
 export const MAX_FLOW_GUARD_ATTEMPTS = 8;
 export const DFS_BRANCH_CAP = 12;
+export const FLOW_DOUBLE_CLEAR_PROB = 0.65;
 
 /** Tier weight tables ordered as [small, medium, large, awkward]. */
 export const WEIGHTS_OPENING = [15, 40, 35, 10] as const;
@@ -72,8 +73,12 @@ export const TIER_WEIGHTS: Readonly<Record<PacingPhase, Readonly<Record<PieceTie
 export const BASE_LINE_CLEAR_SCORE = 10;
 export const ALL_CLEAR_BONUS = 200;
 export const FREE_REFRESH_FIRST_RUN_COUNT = 1;
+export const MAX_REFRESH_PER_RUN = 3;
 export const DEFAULT_MAX_REVIVES = 2;
 export const REVIVE_CLEAR_SIZE = 3;
+export const REVIVE_COUNTDOWN_S = 5;
+export const REVIVE_RESUME_COUNTDOWN_S = 3;
+export const REVIVE_RESCUE_BUFFER_ROUNDS = 1;
 
 // §3.5 IAA 商业化频控
 export const INTERSTITIAL_MIN_GAMES = 2;

@@ -1,6 +1,6 @@
 # 系统清单与依赖索引（Systems Index）
 
-- 项目：`block-blast` · 版本 v1.0（MVP）
+- 项目：`block-blast` · 版本 v1.2（MVP）
 - 用途：定义系统边界、依赖顺序，以及**全局数值基线（唯一真源）**；后续所有 GDD / UX / 美术 / QA 文档与代码均以此为准，避免数值漂移。
 - 自动化对账：`node tools/scripts/check-frozen-values.mjs --game=block-blast`
 
@@ -12,8 +12,8 @@
 | S2 | 动态发牌与安全网 | `src/core/PieceGenerator.ts` | P0 | 4 状态节奏发牌（`opening/flow/rescue/monetize`）+ Safety Net DFS 防死局 |
 | S3 | 核心门面与计分 | `src/core/GameCore.ts` | P0 | 串联棋盘/发牌/Combo 计分/道具/JSON 存档快照，对外暴露 `IGameCore` |
 | S4 | 灰盒布局与输入 | `src/view/Layout.ts` / `InputHandler.ts` | P0 | 750×1334 及长屏自适应、Banner ≥40px 安全区、拖拽上移偏移与网格吸附 |
-| S5 | 渲染模型与换皮 | `src/view/Renderer.ts` / `palette.ts` | P0 | 纯只读 `buildRenderModel()`，支撑灰盒验证与后续材质换皮 |
-| S6 | 平台存档与 IAA 广告 | `platform/StorageAdapter.ts` / `AdAdapter.ts` | P1 | 微信本地实时残局存档 + 激励视频/插屏频控/Banner 封装 |
+| S5 | 渲染模型与换皮 | `src/view/Renderer.ts` / `palette.ts` | P0 | 纯只读渲染模型（只读访问 `IGameCore` 零拷贝查询与缓存位，禁止每帧 `exportSave()` 深拷贝），支撑灰盒验证与后续材质换皮 |
+| S6 | 平台存档、账号档案与 IAA 广告 | 统一复用 `@wxgame/framework`（`services.storage / capabilities.ad / share`）+ 框架 `BannerAdPort` | P1 | 双层本地 JSON 持久化（账号档案 `PlayerProfile` + 局内残局 `GameSaveState`）、激励视频单飞锁、插屏频控、Banner 显隐与微信分享（废弃重复的 `platform/AdAdapter.ts` 与 `platform/StorageAdapter.ts`） |
 
 ## 2. 依赖排序（Dependency Order）
 
@@ -71,6 +71,7 @@ S1 棋盘与方块目录 ──► S2 动态发牌与安全网 ──► S3 核�
 | `MAX_SAFETY_ATTEMPTS` | 24 | 安全网 DFS 随机采样最大重试次数（超限走确定性构造兜底） |
 | `MAX_FLOW_GUARD_ATTEMPTS` | 8 | `flow` 阶段单块可放保底最大重试次数（防连消中途突死） |
 | `DFS_BRANCH_CAP` | 12 | 安全网 DFS 每步落点分支上限（锁死单步延迟 < 10ms） |
+| `FLOW_DOUBLE_CLEAR_PROB` | 0.65 | `flow` 阶段优先选用单步可消 ≥2 行解牌的概率（其余回落单消解牌） |
 | `WEIGHTS_OPENING` | **[15, 40, 35, 10]** | `opening` 分级权重 `[small, medium, large, awkward]` |
 | `WEIGHTS_FLOW` | **[25, 50, 10, 15]** | `flow` 分级权重 `[small, medium, large, awkward]`（无 3×3 空位时避发 `sq_3x3`） |
 | `WEIGHTS_RESCUE` | **[55, 35, 5, 5]** | `rescue` 分级权重 `[small, medium, large, awkward]` |
@@ -90,8 +91,12 @@ S1 棋盘与方块目录 ──► S2 动态发牌与安全网 ──► S3 核�
 | `BASE_LINE_CLEAR_SCORE` | 10 | 单行/单列基础消除分；公式：`placedCells + lines * BASE_LINE_CLEAR_SCORE * lines * max(1, combo)` |
 | `ALL_CLEAR_BONUS` | 200 | 完美清盘（All Clear，64 格全空）一次性固定奖励分（不乘 `combo`，防数值通胀） |
 | `FREE_REFRESH_FIRST_RUN_COUNT` | 1 | 全账号历史首局赠送的免费「换一换」体验次数（用完后永久走激励视频） |
+| `MAX_REFRESH_PER_RUN` | 3 | 单局「换一换」最大使用次数（含账号首局免费体验那 1 次；仅对局中可用，死局禁用） |
 | `DEFAULT_MAX_REVIVES` | 2 | 单局激励视频复活最大次数（清空中心 3×3 + 刷新保底 3 块） |
 | `REVIVE_CLEAR_SIZE` | 3 | 复活清空中心区域边长（3×3，即 8×8 棋盘行 `2..4`、列 `2..4`） |
+| `REVIVE_COUNTDOWN_S` | 5 s | 死局复活弹窗初始倒计时（秒） |
+| `REVIVE_RESUME_COUNTDOWN_S` | 3 s | 激励视频中途取消或拉取失败后，复活弹窗重置给予的二次决策倒计时（秒） |
+| `REVIVE_RESCUE_BUFFER_ROUNDS` | 1 | 复活成功后强制给予的 `rescue` 节奏缓冲轮数（避免刚看广复活即撞 `monetize` 恶牌） |
 
 ### 3.5 IAA 商业化频控
 
@@ -123,15 +128,21 @@ S1 棋盘与方块目录 ──► S2 动态发牌与安全网 ──► S3 核�
 | `JELLY_NEIGHBOR_DELAY_MS` | 28 ms | 邻格传导抖动延迟 |
 | `MAT_PULSE_HALF_LIFE_S` | 0.9 | 桌垫四角呼吸光晕脉冲指数衰减半衰期（秒） |
 
+> **数值两级管理边界**：玩法/节奏/商业化/安全区/时序硬边界常量冻结于 §3 并同步 `src/config/tuning.ts`；纯表现层动画曲线参数（弹簧阻尼 `d`/角频率 `ω`、拎起弹动、飘字位移、粒子重力、桌垫能量增量等）统一置于 `src/config/juice-tuning.ts`，不纳入 §3 冻结表，但严禁反向决定任何玩法逻辑时序（K-052）。
+
 ## 4. Core 对外契约（`IGameCore`）
 
 - `startNewGame(seed?)`: 重置棋盘、分数与节奏，发首轮 3 块并返回初始存档快照。
+- `startTutorialGame()`: 使用确定性 17 格首局引导预置盘与固定首轮 3 块开局。
 - `loadSave(save)` / `exportSave()`: 完整序列化/恢复棋盘、托盘、节奏与确定性 `rngState`。
 - `preview(trayIndex, anchorRow, anchorCol)`: 无副作用返回落点合法性、影子格与即将消除行列。
 - `placePiece(trayIndex, anchorRow, anchorCol)`: 执行落子、消除、计分、Combo 维护与死局判定。
 - `applyPowerUp('revive_clear_3x3' | 'refresh_tray')`: 执行复活或保底换一换。
+- 零拷贝只读视图访问器：`getCell(row, col)`、`getTraySlot(index)`、`isSlotPlaceable(index)`（仅在落子/发牌/读档/道具时刷新 3 位缓存，避免每帧 `exportSave()` 与暴力 `preview()` 分配）。
 
 ## 5. 1000 局压测验证基线（v1.0 冻结依据）
+
+> ⚠️ 本基线为 v1.0 实测数据；M1 落码完成 `runStartBestScore` 修复、`FLOW_DOUBLE_CLEAR_PROB` 与 `ALL_CLEAR_BONUS` 后须重跑 `stress-test.mjs --games=1000` 并更新本节基线。
 
 命令：`node games/block-blast/scripts/stress-test.mjs --games=1000 --policy=greedy`（2026-12-31 实测）
 
@@ -146,3 +157,4 @@ S1 棋盘与方块目录 ──► S2 动态发牌与安全网 ──► S3 核�
 |---|---|---|---|
 | v1.0 | 2026-12-31 | 首版冻结：落位 6 大系统与 §3 全部 MVP 常量（画布/安全区/棋盘/4状态发牌与安全网/计分道具/IAA频控/包体预算） | `concept.md` + 1000 局压测调优对比 |
 | v1.1 | 2027-01-01 | 增补 `NEAR_BEST_MIN_SCORE`、`ALL_CLEAR_BONUS`、`FREE_REFRESH_FIRST_RUN_COUNT` 及 §3.7 体感与果冻 Duangduang 动效常量 | `mvp-prd.md` 定稿与制作人评审 |
+| v1.2 | 2027-01-01 | 增补 `FLOW_DOUBLE_CLEAR_PROB`、`MAX_REFRESH_PER_RUN`、`REVIVE_COUNTDOWN_S`、`REVIVE_RESUME_COUNTDOWN_S`、`REVIVE_RESCUE_BUFFER_ROUNDS`；收口平台能力至 `@wxgame/framework`；明确两级数值边界与零拷贝只读契约 | `mvp-prd.md` v1.1 评审定稿 |
