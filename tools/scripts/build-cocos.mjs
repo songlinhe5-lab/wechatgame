@@ -321,7 +321,7 @@ stageShareAssets({ gameDir, productDir });
 // [WXG-T-1202] TODO-CLD-03/AD-04：可选构建期宿主生产配置注入（仓内零敏感值，全空 ⇒ 零产物变化）。
 // T-Fix-02：仅微信小游戏平台注入（web 预览不消费 globalThis 配置）。
 if (platform === 'wechatgame' || platform === 'wechat-mini-game') {
-  stagePlatformConfig({ productDir, env: process.env });
+  stagePlatformConfig({ gameDir, productDir, env: process.env });
   // [WXG-T-1272] 首屏并行预取分包（cocosRelease.parallelPreload 声明 ⇒ game.json 键）。
   declareParallelPreload(productDir, RELEASE_PROFILE.parallelPreload);
   // 宽屏 / iPad / 鸿蒙平板横竖屏旋转与 PC 窗口缩放（cocosRelease.resizable 声明 ⇒ game.json.resizable）。
@@ -470,7 +470,8 @@ function stageShareAssets({ gameDir, productDir }) {
 /**
  * 构建期宿主生产配置注入（WXG-T-1202 / TODO-CLD-03 + TODO-AD-04）。
  *
- * 真值（云 `envId`、流量主 `adUnitId`）**只住本机** `.env.local`（不入仓）或 CI 环境变量；
+ * 真值（AppID、云 `envId`、流量主 `adUnitId`）**只住本机** `.env.local`（不入仓）或 CI 环境变量；
+ * 优先级：`process.env` > `games/<game>/.env.local` > 仓库根 `.env.local`（多游戏独立 AppID/配置）。
  * 构建档判据 `buildEnv` 恒注入（release ⇒ `debugAllowed:false`，debug ⇒ `dev/true`）；
  * 有任一有效值时同写：
  *   1. 产物根写 `platform-config.js`（`globalThis.__WXGAME_PLATFORM_CONFIG__ = {...}`）；
@@ -478,9 +479,18 @@ function stageShareAssets({ gameDir, productDir }) {
  * `BeadsBootstrap.createPlatformConfig()` 读该
  * 全局并走 `resolveBeadsPlatformConfig` 白名单解析（脏键/空串安全忽略）。
  */
-function stagePlatformConfig({ productDir, env }) {
-  const merged = { ...readEnvLocal(ROOT), ...env };
+function stagePlatformConfig({ gameDir, productDir, env }) {
+  const rootEnv = readEnvLocal(ROOT);
+  const gameEnv = gameDir ? readEnvLocal(gameDir) : {};
+  const merged = { ...rootEnv, ...gameEnv, ...env };
   const appId = (merged.WECHAT_APPID ?? '').trim();
+  const appIdSource = (env?.WECHAT_APPID ?? '').trim()
+    ? 'env'
+    : (gameEnv.WECHAT_APPID ?? '').trim()
+      ? 'games/<game>/.env.local'
+      : (rootEnv.WECHAT_APPID ?? '').trim()
+        ? 'root .env.local'
+        : '';
   if (appId) {
     const projCfgPath = join(productDir, 'project.config.json');
     if (existsSync(projCfgPath)) {
@@ -489,7 +499,7 @@ function stagePlatformConfig({ productDir, env }) {
         if (projCfg && typeof projCfg === 'object' && projCfg.appid !== appId) {
           projCfg.appid = appId;
           writeFileSync(projCfgPath, JSON.stringify(projCfg, null, 4));
-          console.log('  🆔 产物 AppID 注入：project.config.json（已从 WECHAT_APPID 覆盖默认占位）');
+          console.log(`  🆔 产物 AppID 注入：project.config.json（来源 = ${appIdSource}，已覆盖默认占位）`);
         }
       } catch {
         console.log('  ⚠️ project.config.json 解析失败 ⇒ 未覆盖 appid');
