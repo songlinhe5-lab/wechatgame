@@ -62,6 +62,10 @@ export interface FxSnapshotFields {
   aimingColorCount: number;
   aimingColors: number[];
   aimingColorFinishMask: number;
+  aimingTrayMaskLo: number;
+  aimingTrayMaskHi: number;
+  aimingTrayCap: number;
+  aimingTrayHolding: number;
   sieveRasterElapsedMs: number;
   sieveRasterColorIdx: number;
   sieveRasterCount: number;
@@ -258,6 +262,10 @@ export function createFxShard(): FxSnapshotFields {
     aimingColorCount: 0,
     aimingColors: new Array<number>(SIEVE_MAX_CANDIDATE_COLORS).fill(-1),
     aimingColorFinishMask: 0,
+    aimingTrayMaskLo: 0,
+    aimingTrayMaskHi: 0,
+    aimingTrayCap: 0,
+    aimingTrayHolding: 0,
     sieveRasterElapsedMs: -1,
     sieveRasterColorIdx: -1,
     sieveRasterCount: 0,

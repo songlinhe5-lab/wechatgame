@@ -304,7 +304,7 @@ describe('WXG-T-1362 场景 2：门开 4 页签 + 道具升级页渲染契约', 
         expect(texts.filter((t) => t === 'Lv1').length).toBe(4);
         expect(texts).toContain('5×5 密集窗');
         expect(texts).toContain('按色归 24 颗');
-        expect(texts).toContain('清托盘+避选色');
+        expect(texts).toContain('最多清 24 槽');
         expect(texts).toContain('冻结 15–30 秒');
         expect(texts).toContain('买1件 100豆');
         expect(texts).toContain('升Lv2 250豆');

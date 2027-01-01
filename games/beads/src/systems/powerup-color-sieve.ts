@@ -219,3 +219,94 @@ export function isColorFullyRestored(grid: BeadGrid, colorIdx: number): boolean 
   }
   return seen;
 }
+
+export interface TraySweepSlotPlan {
+  readonly slots: number[];
+  readonly holdingTotal: number;
+  readonly cap: number;
+}
+
+/**
+ * 扫豆刷（`trayRestore`）纯底槽挑槽算法（确定性、零 RNG、只读）：
+ *  - `holdingTotal <= cap` 时全选；
+ *  - 超上限时按色分组：优先直落空格（`emptyByColor >= group.length`）→ 能整组塞入剩余名额
+ *    → 组内颗数降序 → 首个槽号升序；最终返回升序槽号清单。
+ */
+export function selectTraySweepSlots(
+  grid: BeadGrid,
+  tray: Tray,
+  cap: number,
+): TraySweepSlotPlan {
+  const maxCap = Math.max(0, Math.floor(cap));
+  const occupied: { slot: number; color: number }[] = [];
+  for (let i = 0; i < tray.capacity; i++) {
+    const s = tray.slot(i);
+    if (!s || s.state === 'free' || s.colorIdx <= 0) continue;
+    occupied.push({ slot: i, color: s.colorIdx });
+  }
+  const holdingTotal = occupied.length;
+  if (maxCap === 0 || holdingTotal === 0) return { slots: [], holdingTotal, cap: maxCap };
+  if (holdingTotal <= maxCap) {
+    return { slots: occupied.map((it) => it.slot), holdingTotal, cap: maxCap };
+  }
+
+  const emptyByColor = new Map<number, number>();
+  for (let r = 0; r < grid.rows; r++) {
+    for (let c = 0; c < grid.cols; c++) {
+      const cell = grid.cell(r, c);
+      if (!cell || cell.void || cell.state !== 'empty') continue;
+      emptyByColor.set(cell.colorIdx, (emptyByColor.get(cell.colorIdx) ?? 0) + 1);
+    }
+  }
+
+  const groups = new Map<number, number[]>();
+  for (let i = 0; i < occupied.length; i++) {
+    const it = occupied[i]!;
+    const arr = groups.get(it.color);
+    if (arr) arr.push(it.slot);
+    else groups.set(it.color, [it.slot]);
+  }
+
+  interface ColorGroup {
+    color: number;
+    slots: number[];
+    fitsDirect: boolean;
+    firstSlot: number;
+  }
+  const list: ColorGroup[] = [];
+  groups.forEach((slots, color) => {
+    list.push({
+      color,
+      slots,
+      fitsDirect: (emptyByColor.get(color) ?? 0) >= slots.length,
+      firstSlot: slots[0]!,
+    });
+  });
+
+  const picked: number[] = [];
+  const used = new Uint8Array(list.length);
+  while (picked.length < maxCap) {
+    const remain = maxCap - picked.length;
+    let bestIdx = -1;
+    for (let i = 0; i < list.length; i++) {
+      if (used[i]) continue;
+      const g = list[i]!;
+      if (bestIdx < 0) { bestIdx = i; continue; }
+      const b = list[bestIdx]!;
+      if (g.fitsDirect !== b.fitsDirect) { if (g.fitsDirect) bestIdx = i; continue; }
+      const gFits = g.slots.length <= remain;
+      const bFits = b.slots.length <= remain;
+      if (gFits !== bFits) { if (gFits) bestIdx = i; continue; }
+      if (g.slots.length !== b.slots.length) { if (g.slots.length > b.slots.length) bestIdx = i; continue; }
+      if (g.firstSlot < b.firstSlot) bestIdx = i;
+    }
+    if (bestIdx < 0) break;
+    used[bestIdx] = 1;
+    const g = list[bestIdx]!;
+    for (let j = 0; j < g.slots.length && picked.length < maxCap; j++) {
+      picked.push(g.slots[j]!);
+    }
+  }
+  picked.sort((a, b) => a - b);
+  return { slots: picked, holdingTotal, cap: maxCap };
+}

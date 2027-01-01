@@ -246,10 +246,12 @@ describe('Phase 1 · P0 守恒与门禁回归（扫豆刷目标格防碰撞 + 1 
     h.game.tray.insertGrouped(a.req);
     h.game.tray.insertGrouped(b.req);
 
-    // 决策 2A：单次点击扫豆刷直接清槽，不进瞄准态
+    // 统一预览确认：先点扫豆刷卡进入托盘预览，再点确认胶囊执行清槽。
     const cards = powerupCardRects(true);
     const brushCard = cards[2]!;
     expect(h.game.tapDesign(brushCard.x + brushCard.w / 2, brushCard.bottom + brushCard.h / 2)).toBe(true);
+    expect(h.game.snapshot.aimingPowerup).toBe('trayRestore');
+    expect(h.game.usePowerupAnchored('trayRestore', 0, 0, -1)).toBe(true);
     expect(h.game.snapshot.aimingPowerup).toBe('');
     expect(h.game.tray.holdingCount).toBe(0);
     expect(h.emittedVfx.some((e) => e.powerupKind === 'trayRestore')).toBe(true);
@@ -417,6 +419,8 @@ describe('WXG-T-1514 · 双向交换轨道、等待珠与预授权防丢单', ()
     const brushCard = powerupCardRects(true)[2]!;
     h.game.tapDesign(brushCard.x + brushCard.w / 2, brushCard.bottom + brushCard.h / 2);
     expect(h.game.confirmPowerupBuy()).toBe(true);
+    expect(h.game.snapshot.aimingPowerup).toBe('trayRestore');
+    expect(h.game.usePowerupAnchored('trayRestore', 0, 0, -1)).toBe(true);
     expect(h.game.snapshot.aimingPowerup).toBe('');
     expect(h.emittedVfx.some((e) => e.powerupKind === 'trayRestore')).toBe(true);
 

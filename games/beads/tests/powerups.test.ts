@@ -887,12 +887,12 @@ describe('§3.6 v1.95 · 豆子购买（§8-18 / §8-31：统一 100 豆、不�
     expect(sys.freeUses('windowRestore')).toBe(0); // ⛔ 不回满
   });
 
-  it('三型对等 100 / 100 / 90（§3.6 v2.39 冻结，WXG-T-1517）', () => {
+  it('三型对等 100 / 100 / 100（§3.6 v2.40 冻结，WXG-T-1518）', () => {
     expect(powerupBuyPrice('windowRestore')).toBe(POWERUP_BUY_PRICE_WINDOW);
     expect(powerupBuyPrice('randomRestore')).toBe(POWERUP_BUY_PRICE_RANDOM);
     expect(powerupBuyPrice('trayRestore')).toBe(POWERUP_BUY_PRICE_TRAY);
     expect(POWERUP_BUY_PRICE_WINDOW).toBe(100);
     expect(POWERUP_BUY_PRICE_RANDOM).toBe(100);
-    expect(POWERUP_BUY_PRICE_TRAY).toBe(90);
+    expect(POWERUP_BUY_PRICE_TRAY).toBe(100);
   });
 });

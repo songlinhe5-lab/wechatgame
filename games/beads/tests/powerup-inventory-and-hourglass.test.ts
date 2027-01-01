@@ -113,9 +113,9 @@ describe('S1 §3.6 v2.37 冻结常量对账（spec §5-1）', () => {
     expect(ALL_POWERUP_TYPES).toEqual(['windowRestore', 'randomRestore', 'trayRestore', 'hourglass']);
     expect(POWERUP_BUY_PRICE_WINDOW).toBe(100);
     expect(POWERUP_BUY_PRICE_RANDOM).toBe(100);
-    expect(POWERUP_BUY_PRICE_TRAY).toBe(90);
-    expect(POWERUP_BUY_PRICE_HOURGLASS).toBe(90); // v2.39: 100→80→90
-    expect(ALL_POWERUP_BUY_PRICES).toEqual({ windowRestore: 100, randomRestore: 100, trayRestore: 90, hourglass: 90 });
+    expect(POWERUP_BUY_PRICE_TRAY).toBe(100);
+    expect(POWERUP_BUY_PRICE_HOURGLASS).toBe(90); // v2.40: 100→80→90
+    expect(ALL_POWERUP_BUY_PRICES).toEqual({ windowRestore: 100, randomRestore: 100, trayRestore: 100, hourglass: 90 });
     expect(HOURGLASS_FREEZE_RATIO).toBe(0.15);
     expect(HOURGLASS_FREEZE_MIN_S).toBe(15);
     expect(HOURGLASS_FREEZE_MAX_S).toBe(30);
@@ -125,7 +125,7 @@ describe('S1 §3.6 v2.37 冻结常量对账（spec §5-1）', () => {
     expect(POWERUP_CAST_FREEZE_MAX_PER_LEVEL).toBe(2);
     expect(POWERUP_INV_CAP_PER_TYPE).toBe(3);
     expect(POWERUP_INV_CAP_TOTAL).toBe(8);
-    expect(POWERUP_WEEKLY_BUDGET_COINS).toBe(280);
+    expect(POWERUP_WEEKLY_BUDGET_COINS).toBe(300);
     expect(POWERUP_OVERFLOW_CONVERT_COINS).toBe(20);
     expect(powerupBuyPrice('hourglass')).toBe(90);
     // 不升版追加字段 ⇒ 存档版本必须仍为 v3（spec §2.4-7）。
@@ -165,14 +165,14 @@ describe('S2 库存上限、固定折豆与周预算（spec §5-2）', () => {
     expect(d.convertedCoins).toBe(POWERUP_OVERFLOW_CONVERT_COINS);
   });
 
-  it('daily_drop 恰等于 280 豆/周放行；超 280 整笔拒收零新增零折豆', () => {
-    const a = grantPowerupItem(defaultPowerupInventory(), [], 'trayRestore', 1, 'daily_drop', TODAY); // 90
-    const b = grantPowerupItem(a.inventory, a.weeklyGrants, 'hourglass', 1, 'daily_drop', TODAY); // +90 = 180
-    const exact = grantPowerupItem(b.inventory, b.weeklyGrants, 'randomRestore', 1, 'daily_drop', TODAY); // +100 = 280
+  it('daily_drop 恰等于 300 豆/周放行；超 300 整笔拒收零新增零折豆', () => {
+    const a = grantPowerupItem(defaultPowerupInventory(), [], 'windowRestore', 1, 'daily_drop', TODAY); // 100
+    const b = grantPowerupItem(a.inventory, a.weeklyGrants, 'trayRestore', 1, 'daily_drop', TODAY); // +100 = 200
+    const exact = grantPowerupItem(b.inventory, b.weeklyGrants, 'randomRestore', 1, 'daily_drop', TODAY); // +100 = 300
     expect(exact.blockedByBudget).toBe(false);
     expect(exact.added).toBe(1);
     expect(weeklyBudgetUsed(exact.weeklyGrants, TODAY)).toBe(POWERUP_WEEKLY_BUDGET_COINS);
-    const blocked = grantPowerupItem(exact.inventory, exact.weeklyGrants, 'trayRestore', 1, 'daily_drop', TODAY); // +90 > 280
+    const blocked = grantPowerupItem(exact.inventory, exact.weeklyGrants, 'trayRestore', 1, 'daily_drop', TODAY); // +100 > 300
     expect(blocked.blockedByBudget).toBe(true);
     expect(blocked.added).toBe(0);
     expect(blocked.convertedCoins).toBe(0);

@@ -8,11 +8,12 @@
  *  - 无 `Math.random()` / 无 `cc`/DOM / 无 `Set`/`Map` spread。
  */
 import { levelIdOf } from '../../../config/levels';
-import { POWERUP_BUY_DENIED_HINT, POWERUP_CAST_FREEZE_MAX_PER_LEVEL, POWERUP_CAST_FREEZE_S, POWERUP_TRAY_EMPTY_HINT, TRAY_RESTORE_BONUS_COUNTS, WINDOW_RESTORE_DIMS, type PowerupLevel, type PowerupType } from '../../../config/tuning/gameplay-powerups';
+import { POWERUP_BUY_DENIED_HINT, POWERUP_CAST_FREEZE_MAX_PER_LEVEL, POWERUP_CAST_FREEZE_S, POWERUP_TRAY_EMPTY_HINT, TRAY_RESTORE_SLOT_CAPS, WINDOW_RESTORE_DIMS, type PowerupLevel, type PowerupType } from '../../../config/tuning/gameplay-powerups';
 import { PANEL_IN_MS } from '../../../config/tuning/menu-clear';
-import { FLIGHT_POOL_MAX, POWERUP_BRUSH_EVICT_MS, POWERUP_BRUSH_SWEEP_GAP_MS, POWERUP_BRUSH_SWEEP_MS, POWERUP_SIEVE_FLIGHT_MS, POWERUP_STAGGER_MAX_MS } from '../../../config/tuning/motion-flight';
+import { POWERUP_BRUSH_EVICT_MS, POWERUP_BRUSH_SWEEP_GAP_MS, POWERUP_BRUSH_SWEEP_MS, POWERUP_SIEVE_FLIGHT_MS, POWERUP_STAGGER_MAX_MS } from '../../../config/tuning/motion-flight';
 import { SOLVER_HINT_MS } from '../../../config/tuning/motion-solver';
-import { computeMisplacedClusterSizes, encodeCellKeys, findBestWindowAnchor, findSmartPullInDonor, pickSmartEvictLanding, selectAnchoredWindow } from '../../../systems/powerup-smart-solver';
+import { encodeCellKeys, findBestWindowAnchor, findSmartPullInDonor, pickSmartEvictLanding, selectAnchoredWindow } from '../../../systems/powerup-smart-solver';
+import { selectTraySweepSlots } from '../../../systems/powerup-color-sieve';
 import { executeColorSieve } from './sieve-color-exec';
 import { normalizePowerupLevel } from '../../../systems/powerup-upgrade';
 import type { AffectedCell, MisplacedBead, PowerupWindowRect } from '../../../systems/powerups';
@@ -176,10 +177,12 @@ function executeTrayAnchored(host: PowerupCoordinatorHost, anchorSlot: number, l
   }
   if (tray.holdingCount <= 0 || empties.length <= 0) { host.showHint(POWERUP_TRAY_EMPTY_HINT, 1600, 'warning'); return false; }
   if (misplacedCount === 0 && empties.length === 0) return false;
-  // 第一阶段：先为全部托盘持珠分配互不重复的目标格并锁定 targetKeys，再过滤换出空格池。
+  // 第一阶段：按等级底槽上限（24/36/48）挑选本次要清理的槽位，分配互不重复目标格并锁定 targetKeys。
+  const sel = selectTraySweepSlots(grid, tray, TRAY_RESTORE_SLOT_CAPS[level]);
   interface DraftAssign { slot: number; color: number; targetRow: number; targetCol: number; }
   const assigned: DraftAssign[] = []; const usedTargets = new Set<number>();
-  for (let slot = 0; slot < tray.capacity; slot++) {
+  for (let i = 0; i < sel.slots.length; i++) {
+    const slot = sel.slots[i]!;
     const s = tray.slot(slot);
     if (!s || s.state === 'free') continue;
     const cands = byColor[s.colorIdx];
@@ -277,35 +280,6 @@ function executeTrayAnchored(host: PowerupCoordinatorHost, anchorSlot: number, l
   }
 
   const moved = affected.length;
-  let bonusFixed = 0;
-  const bonusBudget = TRAY_RESTORE_BONUS_COUNTS[level] ?? 0;
-  const bonusDelayMs = sweepBaseDelayMs + Math.min(POWERUP_STAGGER_MAX_MS, executed.length * POWERUP_BRUSH_SWEEP_GAP_MS) + (executed.length > 0 ? 90 : 0);
-  if (bonusBudget > 0 && !grid.isComplete()) {
-    for (let k = 0; k < bonusBudget; k++) {
-      const sizes = computeMisplacedClusterSizes(grid);
-      let picked: AffectedCell | null = null;
-      let pickedSize = 1e9;
-      for (let r = 0; r < grid.rows; r++) {
-        for (let c = 0; c < grid.cols; c++) {
-          if (!grid.isMisplaced(r, c)) continue;
-          const sz = sizes[r * grid.cols + c] || 1;
-          if (sz < pickedSize) { pickedSize = sz; picked = { row: r, col: c }; if (sz === 1) break; }
-        }
-        if (pickedSize === 1) break;
-      }
-      if (!picked) break;
-      const bMode = evictCount + executed.length + bonusFixed < FLIGHT_POOL_MAX ? 'flight' : 'bonus';
-      if (pullInOne(host, picked.row, picked.col, new Set<number>(), true, bMode, bonusFixed, bonusBudget, bMode === 'flight' ? bonusDelayMs : 0, bonusFixed < 4)) {
-        bonusFixed += 1;
-        let dup = false;
-        for (let ai = 0; ai < affected.length; ai++) {
-          if (affected[ai]!.row === picked.row && affected[ai]!.col === picked.col) { dup = true; break; }
-        }
-        if (!dup) affected.push({ row: picked.row, col: picked.col });
-      }
-    }
-  }
-
   let toRow = 0; let toCol = 0;
   let minTargetCol = Number.POSITIVE_INFINITY; let maxTargetCol = -1;
   if (executed.length > 0) {
@@ -324,11 +298,11 @@ function executeTrayAnchored(host: PowerupCoordinatorHost, anchorSlot: number, l
   host.fx.startSweep();
   host.fx.startPowerupFx('trayRestore', { brushFromSlot: anchorSlot >= 0 ? anchorSlot : (traySlots[0] ?? 0), brushToRow: toRow, brushToCol: toCol });
   emitPowerupSweepVfx(host, 'trayRestore', {
-    anchorRow: toRow, anchorCol: toCol, beadCount: moved + bonusFixed, level,
+    anchorRow: toRow, anchorCol: toCol, beadCount: moved, level,
     traySpan: maxSlot >= 0 ? { minSlot, maxSlot } : undefined,
     targetColSpan: maxTargetCol >= 0 ? { minCol: minTargetCol, maxCol: maxTargetCol } : undefined,
   });
-  const label = bonusFixed > 0 ? `扫回 ${moved}+${bonusFixed} 颗` : `扫回 ${moved} 颗`;
+  const label = sel.holdingTotal > moved ? `扫豆刷 · 扫回 ${moved}/${sel.holdingTotal} 槽` : `扫豆刷 · 扫清 ${moved} 槽`;
   host.fx.powerupVfx.startPlaque(label, 'trayRestore');
   if (host.castFreezeCountThisLevel < POWERUP_CAST_FREEZE_MAX_PER_LEVEL) {
     host.armCastFreeze(POWERUP_CAST_FREEZE_S);

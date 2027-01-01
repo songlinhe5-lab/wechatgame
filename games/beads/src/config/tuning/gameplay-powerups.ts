@@ -64,8 +64,8 @@ export const AD_PLACEMENTS = 4;
 export const POWERUP_BUY_PRICE_WINDOW = 100;
 /** 挑色盘（`randomRestore`）豆子购买单价（§3.6 v2.39：80→100，原「抖豆筛」）。 */
 export const POWERUP_BUY_PRICE_RANDOM = 100;
-/** 扫豆刷（`trayRestore`）豆子购买单价（§3.6 v2.39：60→90）。 */
-export const POWERUP_BUY_PRICE_TRAY = 90;
+/** 扫豆刷（`trayRestore`）豆子购买单价（§3.6 v2.40：90→100，三件主动道具统一 100 豆）。 */
+export const POWERUP_BUY_PRICE_TRAY = 100;
 /**
  * ~~每关豆子购买合计上限~~ / ~~每型每关子限~~ ⛔ v1.95 作废（WXG-T-429 冻结表
  * 已划线）：「不设上限、只靠价格」为用户明示取舍。死值删除（无复用前景），
@@ -104,7 +104,7 @@ export function powerupBuyPrice(type: AllPowerupType): number {
 export const ALL_POWERUP_TYPES = ['windowRestore', 'randomRestore', 'trayRestore', 'hourglass'] as const;
 /** 全 4 型联合（§3.6 v2.37 派生类型）。 */
 export type AllPowerupType = (typeof ALL_POWERUP_TYPES)[number];
-/** 定格沙漏（`hourglass`）豆子购买单价（§3.6 v2.39 四档 90/90/100/100：80→90）。 */
+/** 定格沙漏（`hourglass`）豆子购买单价（§3.6 v2.40 四档 100/100/100/90）。 */
 export const POWERUP_BUY_PRICE_HOURGLASS = 90;
 /**
  * 全 4 型冻结价表（§3.6 v2.37/v2.38）：纯派生，数值真源只在上方四原子行（K-174）。
@@ -139,8 +139,8 @@ export const POWERUP_CAST_FREEZE_MAX_PER_LEVEL = 2;
 export const POWERUP_INV_CAP_PER_TYPE = 3;
 /** 常规库存总上限（§3.6 v2.37；四型合计，Soft Cap 源绕过）。 */
 export const POWERUP_INV_CAP_TOTAL = 8;
-/** 近 7 自然日滚动周预算（豆/周，§3.6 v2.39：240→280；仅 `daily_drop` 计入并拦截，匹配 90+90+100）。 */
-export const POWERUP_WEEKLY_BUDGET_COINS = 280;
+/** 近 7 自然日滚动周预算（豆/周，§3.6 v2.40：280→300；仅 `daily_drop` 计入并拦截，匹配 100+90+100=290）。 */
+export const POWERUP_WEEKLY_BUDGET_COINS = 300;
 /** 常规投放溢出件固定折豆（豆/件，§3.6 v2.37）。 */
 export const POWERUP_OVERFLOW_CONVERT_COINS = 20;
 
@@ -164,8 +164,10 @@ export const WINDOW_RESTORE_DIMS: Readonly<Record<PowerupLevel, readonly [number
 export const WINDOW_RESTORE_SIDES: Readonly<Record<PowerupLevel, number>> = Object.freeze({ 1: SIDE, 2: SIDE, 3: 6 });
 /** `randomRestore`（挑色盘）各阶归位颗数上限（Lv1 = 24，Lv2 = 30，Lv3 = 36；`[WXG-T-1517]` v2.39）。 */
 export const RANDOM_RESTORE_COUNTS: Readonly<Record<PowerupLevel, number>> = Object.freeze({ 1: RANDOM_RESTORE_COUNT, 2: 30, 3: 36 });
-/** `trayRestore`（扫豆刷）各阶额外直归颗数（24 满托盘 + 0/6/12 = 24/30/36；`[WXG-T-1517]` v2.39）。 */
-export const TRAY_RESTORE_BONUS_COUNTS: Readonly<Record<PowerupLevel, number>> = Object.freeze({ 1: 0, 2: 6, 3: 12 });
+/** `trayRestore`（扫豆刷）各阶最大清理底槽数（Lv1 = 24，Lv2 = 36，Lv3 = 48；`[WXG-T-1518]` v2.40）。 */
+export const TRAY_RESTORE_SLOT_CAPS: Readonly<Record<PowerupLevel, number>> = Object.freeze({ 1: 24, 2: 36, 3: 48 });
+/** `trayRestore`（扫豆刷）各阶额外盘面尾扫颗数（v2.40 取消尾扫归零，保留导出兼容）。 */
+export const TRAY_RESTORE_BONUS_COUNTS: Readonly<Record<PowerupLevel, number>> = Object.freeze({ 1: 0, 2: 0, 3: 0 });
 /** 沙漏各阶冻结区间加成 `[minB, maxB]`（秒；Lv1=[0,0], Lv2=[5,8], Lv3=[10,15]；`[WXG-T-1448]`）。 */
 export const HOURGLASS_FREEZE_LEVEL_RANGE_BONUS_S: Readonly<Record<PowerupLevel, readonly [number, number]>> = Object.freeze({ 1: [0, 0], 2: [5, 8], 3: [10, 15] });
 /** 沙漏各阶冻结时长下限加成（秒；Lv1 = 0，Lv2 = +5，Lv3 = +10；兼容旧读口）。 */

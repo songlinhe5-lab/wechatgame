@@ -14,6 +14,7 @@
 
 import type { RenderModelBuilder } from '@wxgame/framework';
 import { DESIGN_W, liveDesignHeight } from '../config/tuning/layout.js';
+import { TRAY_RESTORE_SLOT_CAPS } from '../config/tuning/gameplay-powerups.js';
 
 import type { BeadsSnapshot } from '../game/state.js';
 import { COPY_TOKENS } from '../config/copy-tokens.js';
@@ -210,22 +211,30 @@ const BUY_ROW_1_BTN: MutableDialogButtonSpec[] = [
 let _buyPrice = 0;
 /** `[WXG-T-1262]` 余额读数槽位（`snap.buyConfirmBalance` 同帧抄写，热路径零分配）。 */
 let _buyBalance = 0;
+/** `[WXG-T-1518]` 扫豆刷等级上限提示槽位（非扫豆刷为空串，零影响既有两行布局）。 */
+let _buyCapHint = '';
 
 /**
- * 购买确认内容腿：价格行 + 余额行上下成对居中于内容区（`T-Fix-01`：木面内容框内奶油白 + 深投影）。
- * `[WXG-T-1262]`：`powerups-v2 §2.6` L1239「面板须显示单价与余额」⇒ 456×74 内容框内
- * 30px 两行各偏 ±17（半行 15 + 行距余量，⛔ 不出框）。
+ * 购买确认内容腿：非扫豆刷维持既有两行（价格/余额）；
+ * 扫豆刷在 456×74 内容框内以两行紧凑呈现「LvX · 最多清 Y 槽(当前 Z 颗)」与「价格 · 余额」（零裁切）。
  */
 function drawBuyConfirmContent(b: RenderModelBuilder, content: DialogBox, geo: ModalFrameGeometry): void {
   const cy = content.y + content.h / 2;
   const cx = content.x + content.w / 2;
   const opt = {
     fill: WOOD_CONTENT_TEXT,
-    font: frameFont(geo, UI_FONT.panelButton),
+    font: frameFont(geo, _buyCapHint !== '' ? UI_FONT.cell : UI_FONT.panelButton),
     align: 'center' as const,
     baseline: 'middle' as const,
     shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
   };
+  if (_buyCapHint !== '') {
+    b.text(cx, cy + 17, _buyCapHint, opt);
+    const pTxt = COPY_TOKENS.powerup_buy_confirm_price.replace('{n}', `${_buyPrice}`);
+    const bTxt = COPY_TOKENS.powerup_buy_confirm_balance.replace('{n}', `${_buyBalance}`);
+    b.text(cx, cy - 17, `${pTxt} · ${bTxt}`, opt);
+    return;
+  }
   b.text(cx, cy + 17, COPY_TOKENS.powerup_buy_confirm_price.replace('{n}', `${_buyPrice}`), opt);
   b.text(cx, cy - 17, COPY_TOKENS.powerup_buy_confirm_balance.replace('{n}', `${_buyBalance}`), opt);
 }
@@ -248,6 +257,20 @@ function drawBuyConfirm(builder: RenderModelBuilder, snap: BeadsSnapshot, palett
   }
   _buyPrice = price;
   _buyBalance = snap.buyConfirmBalance;
+  if (snap.buyConfirmType === 'trayRestore') {
+    const lv = snap.powerupLevels.trayRestore ?? 1;
+    const cap = TRAY_RESTORE_SLOT_CAPS[lv];
+    let holding = 0;
+    for (let i = 0; i < snap.traySlots.length; i++) {
+      const slot = snap.traySlots[i];
+      if (slot && slot.state !== 'free') holding += 1;
+    }
+    _buyCapHint = holding > cap
+      ? `扫豆刷 Lv${lv} · 最多清 ${cap} 槽 (当前 ${holding} 颗)`
+      : `扫豆刷 Lv${lv} · 最多清 ${cap} 槽`;
+  } else {
+    _buyCapHint = '';
+  }
   drawDialogTemplate(
     builder,
     palette,

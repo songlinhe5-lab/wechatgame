@@ -26,7 +26,7 @@ export const DAILY_STREAK_MILESTONES: ReadonlyArray<{
   { day: 7, bonusCoins: 80 },
 ];
 
-/** 每日挑战 7 日连胜周期道具投放（走 `daily_drop`：Day 3 扫豆刷 90 + Day 7 沙漏 90）。 */
+/** 每日挑战 7 日连胜周期道具投放（走 `daily_drop`：Day 3 扫豆刷 100 + Day 7 沙漏 90）。 */
 export const DAILY_STREAK_POWERUP_DROPS: Readonly<Record<number, AllPowerupType>> = Object.freeze({
   3: 'trayRestore',
   7: 'hourglass',
@@ -134,7 +134,7 @@ export const DAILY_PREP_TASK_REWARD_COINS = 20;
 export const DAILY_PREP_WEEKLY_TARGET = 7;
 /** 周宝箱奖励豆数。 */
 export const DAILY_PREP_WEEKLY_CHEST_COINS = 100;
-/** 每日备料单周宝箱附赠道具（走 `daily_drop`：挑色盘 100；三项周合计 90+90+100=280 ≤ 280）。 */
+/** 每日备料单周宝箱附赠道具（走 `daily_drop`：挑色盘 100；三项周合计 100+90+100=290 ≤ 300）。 */
 export const DAILY_PREP_WEEKLY_CHEST_POWERUP: AllPowerupType = 'randomRestore';
 /** 每日看广告换任务上限（D-9）。 */
 export const DAILY_PREP_SWAP_AD_DAILY_LIMIT = 1;

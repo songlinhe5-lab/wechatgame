@@ -5,7 +5,7 @@
  *  - `trayRestore`：托盘珠全部归位，换出珠随机落剩余空格（托盘只读，由 S4 执行）。
  * 边界：只点名不写网格/托盘、不碰时钟、无状态纯函数；免费额度为账号级永久每型 1 次；Rng 唯一来源（L4）。
  */
-import { HOURGLASS_MAX_USES_PER_LEVEL, POWERUP_FREE_USES, POWERUP_TYPES, RANDOM_RESTORE_COUNTS, TRAY_RESTORE_BONUS_COUNTS, WINDOW_RESTORE_DIMS, type AllPowerupType, type PowerupLevel, type PowerupType } from '../config/tuning/gameplay-powerups.js';
+import { HOURGLASS_MAX_USES_PER_LEVEL, POWERUP_FREE_USES, POWERUP_TYPES, RANDOM_RESTORE_COUNTS, TRAY_RESTORE_BONUS_COUNTS, TRAY_RESTORE_SLOT_CAPS, WINDOW_RESTORE_DIMS, type AllPowerupType, type PowerupLevel, type PowerupType } from '../config/tuning/gameplay-powerups.js';
 
 import type { Rng } from '@wxgame/framework';
 import { normalizePowerupLevel } from './powerup-upgrade.js';
@@ -533,7 +533,10 @@ export class PowerupSystem {
       return null;
     }
     const secondary = level >= 2 ? extra?.preferredEmptiesSecondary : undefined;
-    const tray = this.planTray(extra?.tray ?? [], extra?.empties ?? [], extra?.preferredEmpties, secondary);
+    const rawTray = extra?.tray ?? [];
+    const slotCap = TRAY_RESTORE_SLOT_CAPS[level];
+    const cappedTray = rawTray.length > slotCap ? rawTray.slice(0, slotCap) : rawTray;
+    const tray = this.planTray(cappedTray, extra?.empties ?? [], extra?.preferredEmpties, secondary);
     const selected: SelectedPowerup = {
       cells: tray.cells,
       trayPlan: tray.trayPlan,

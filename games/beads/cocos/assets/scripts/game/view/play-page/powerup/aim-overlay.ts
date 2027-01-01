@@ -13,7 +13,7 @@ import {
   type AllPowerupType,
 } from '../../../config/tuning/gameplay-powerups';
 import { liveDesignHeight, liveVisibleXMaxVal, liveVisibleXMinVal } from '../../../config/tuning/layout';
-import { aimCancelBannerRect, aimConfirmCapsuleRect } from '../../../config/tuning/powerup-layout';
+import { aimCancelBannerRect, aimConfirmCapsuleRect, trayConfirmCapsuleRect } from '../../../config/tuning/powerup-layout';
 import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../../config/wood-palette';
 import type { BeadsSnapshot } from '../../../game/state';
 import { computeAnchoredWindowRect } from '../../../systems/powerup-smart-solver';
@@ -41,8 +41,12 @@ export function drawAimOverlay(
 
   // 1) 顶部取消横幅（与 AimingController.hitCancelBanner 共用单源几何）
   const ban = aimCancelBannerRect(snap.hudDy);
+  const trayLv = snap.powerupLevels.trayRestore ?? 1;
+  const trayCapVal = snap.aimingTrayCap > 0 ? snap.aimingTrayCap : 24;
   const tip = aim === 'trayRestore'
-    ? `点托盘扫回 ${snap.aimingCount} 颗 · 点此取消`
+    ? (snap.aimingTrayHolding > trayCapVal
+        ? `扫豆刷 Lv${trayLv}(最多清${trayCapVal}槽) · 点此取消`
+        : `扫豆刷 Lv${trayLv}(最多清${trayCapVal}槽) · 点确认扫回 · 点此取消`)
     : aim === 'randomRestore'
       ? `点色块或棋盘切色 · 点确认归位 · 点此取消`
       : `拖框调位 · 点确认熨贴 · 点此取消`;
@@ -140,17 +144,58 @@ export function drawAimOverlay(
     return;
   }
 
-  // trayRestore：高亮托盘面板区域
+  // trayRestore：高亮托盘面板 + 逐槽预览（选中暖金亮框 / 超上限有珠轻暗罩）+ 托盘上方独立确认胶囊
   const lay = flightTrayLayoutFor(trayRows);
   const left = lay.slotCenterX(0) - 42;
   const right = lay.slotCenterX(TRAY_COLS - 1) + 42;
   const top = lay.slotCenterY(0) + 42;
   const bottom = lay.slotCenterY(Math.max(0, trayRows - 1)) - 42;
   builder.rect(left, bottom, right - left, top - bottom, {
-    fill: withAlpha(accent, 0.10 * pulse),
+    fill: withAlpha(accent, 0.08 * pulse),
     stroke: withAlpha(accent, 0.94 * pulse),
     lineWidth: 4,
     radius: 22,
+  });
+  const lo = snap.aimingTrayMaskLo;
+  const hi = snap.aimingTrayMaskHi;
+  for (let s = 0; s < snap.traySlots.length; s++) {
+    const slot = snap.traySlots[s];
+    if (!slot || slot.state === 'free') continue;
+    const picked = s < 32 ? ((lo >>> s) & 1) !== 0 : (s < 48 ? ((hi >>> (s - 32)) & 1) !== 0 : false);
+    const sx = lay.slotCenterX(s);
+    const sy = lay.slotCenterY(s);
+    if (picked) {
+      builder.rect(sx - 23, sy - 23, 46, 46, {
+        stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.95 * pulse),
+        lineWidth: 2.6,
+        radius: 10,
+      });
+    } else {
+      builder.rect(sx - 23, sy - 23, 46, 46, {
+        fill: withAlpha(WOOD_CONTROL_INK.walnutInset, 0.45),
+        radius: 10,
+      });
+    }
+  }
+  const tcap = trayConfirmCapsuleRect(trayRows, snap.hudDy);
+  const tLabel = snap.aimingTrayHolding > snap.aimingCount
+    ? `✓ 扫回 ${snap.aimingCount}/${snap.aimingTrayHolding} 槽`
+    : `✓ 扫清 ${snap.aimingCount} 槽`;
+  builder.rect(tcap.x, tcap.bottom - 3, tcap.w, tcap.h, {
+    fill: withAlpha(WOOD_CONTROL_INK.btnDropShadow, 0.36),
+    radius: tcap.h * 0.5,
+  });
+  builder.rect(tcap.x, tcap.bottom, tcap.w, tcap.h, {
+    fill: withAlpha(WOOD_CONTROL_INK.amberTabBorder, 0.96),
+    stroke: withAlpha(BEAD_HIGHLIGHT_HEX, 0.95),
+    lineWidth: 2.5,
+    radius: tcap.h * 0.5,
+  });
+  builder.text(tcap.x + tcap.w * 0.5, tcap.bottom + tcap.h * 0.5, tLabel, {
+    fill: WOOD_CONTROL_INK.walnutInset,
+    font: UI_FONT.cell,
+    align: 'center',
+    baseline: 'middle',
   });
 }
 

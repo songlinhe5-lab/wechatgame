@@ -114,16 +114,16 @@ describe('WXG-T-1517 · GDD §3.6 v2.39 三道具对等与更名「挑色盘」'
     expect(ALL_POWERUP_BUY_PRICES).toEqual({
       windowRestore: 100,
       randomRestore: 100,
-      trayRestore: 90,
+      trayRestore: 100,
       hourglass: 90,
     });
-    expect(POWERUP_WEEKLY_BUDGET_COINS).toBe(280);
+    expect(POWERUP_WEEKLY_BUDGET_COINS).toBe(300);
     expect(SIDE).toBe(5);
     expect(WINDOW_RESTORE_DIMS).toEqual({ 1: [5, 5], 2: [5, 6], 3: [6, 6] });
     expect(WINDOW_RESTORE_SIDES).toEqual({ 1: 5, 2: 5, 3: 6 });
     expect(RANDOM_RESTORE_COUNT).toBe(24);
     expect(RANDOM_RESTORE_COUNTS).toEqual({ 1: 24, 2: 30, 3: 36 });
-    expect(TRAY_RESTORE_BONUS_COUNTS).toEqual({ 1: 0, 2: 6, 3: 12 });
+    expect(TRAY_RESTORE_BONUS_COUNTS).toEqual({ 1: 0, 2: 0, 3: 0 });
   });
 });
 

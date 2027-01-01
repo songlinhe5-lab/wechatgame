@@ -60,18 +60,18 @@ describe('v2.39 冻结常量与按型升阶对等（WXG-T-1517）', () => {
   it('四档价 90/90/100/100、周预算 280、挑色盘 24/30/36、扫豆刷额外 0/6/12', () => {
     expect(RANDOM_RESTORE_COUNT).toBe(24);
     expect(RANDOM_RESTORE_COUNTS).toEqual({ 1: 24, 2: 30, 3: 36 });
-    expect(TRAY_RESTORE_BONUS_COUNTS).toEqual({ 1: 0, 2: 6, 3: 12 });
+    expect(TRAY_RESTORE_BONUS_COUNTS).toEqual({ 1: 0, 2: 0, 3: 0 });
     expect(POWERUP_BUY_PRICE_HOURGLASS).toBe(90);
     expect(ALL_POWERUP_BUY_PRICES).toEqual({
       windowRestore: 100,
       randomRestore: 100,
-      trayRestore: 90,
+      trayRestore: 100,
       hourglass: 90,
     });
     expect(HOURGLASS_FREEZE_RATIO).toBe(0.15);
     expect(HOURGLASS_FREEZE_MIN_S).toBe(15);
     expect(HOURGLASS_FREEZE_MAX_S).toBe(30);
-    expect(POWERUP_WEEKLY_BUDGET_COINS).toBe(280);
+    expect(POWERUP_WEEKLY_BUDGET_COINS).toBe(300);
     expect(WINDOW_RESTORE_DIMS).toEqual({ 1: [5, 5], 2: [5, 6], 3: [6, 6] });
     expect(HOURGLASS_FREEZE_LEVEL_RANGE_BONUS_S).toEqual({ 1: [0, 0], 2: [5, 8], 3: [10, 15] });
   });

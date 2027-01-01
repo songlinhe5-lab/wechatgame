@@ -41,6 +41,11 @@ export class PowerupVfxState {
   aimingColorCount = 0;
   readonly aimingColors = new Array<number>(SIEVE_MAX_CANDIDATE_COLORS).fill(-1);
   aimingColorFinishMask = 0;
+  // 扫豆刷（trayRestore）底槽预览选中掩码（低 32 + 高 16 位标量，零数组分配）。
+  aimingTrayMaskLo = 0;
+  aimingTrayMaskHi = 0;
+  aimingTrayCap = 0;
+  aimingTrayHolding = 0;
   // 挑色盘正位置珠面 45° 光栅状态（定长 64 格 stride 2，与整色齐整波前清晰分隔）。
   sieveRasterPending = false;
   sieveRasterElapsedMs = -1;
@@ -263,6 +268,34 @@ export class PowerupVfxState {
     this.aimingCount = count;
     this.aimingFragCount = fragCount;
     if (type !== 'randomRestore') this._clearSieveAimFields();
+    if (type !== 'trayRestore') this._clearTrayAimFields();
+  }
+
+  setAimingTraySweep(slots: readonly number[], holdingTotal: number, cap: number): void {
+    this._clearSieveAimFields();
+    let lo = 0;
+    let hi = 0;
+    for (let i = 0; i < slots.length; i++) {
+      const s = slots[i]!;
+      if (s >= 0 && s < 32) lo |= (1 << s);
+      else if (s >= 32 && s < 48) hi |= (1 << (s - 32));
+    }
+    this.aimingPowerup = 'trayRestore';
+    this.aimingRow = 0;
+    this.aimingCol = 0;
+    this.aimingCount = slots.length;
+    this.aimingFragCount = 0;
+    this.aimingTrayMaskLo = lo;
+    this.aimingTrayMaskHi = hi;
+    this.aimingTrayHolding = holdingTotal;
+    this.aimingTrayCap = cap;
+  }
+
+  private _clearTrayAimFields(): void {
+    this.aimingTrayMaskLo = 0;
+    this.aimingTrayMaskHi = 0;
+    this.aimingTrayCap = 0;
+    this.aimingTrayHolding = 0;
   }
 
   setAimingColorSieve(
@@ -362,6 +395,10 @@ export class PowerupVfxState {
     aimingColorCount: number;
     aimingColors: number[];
     aimingColorFinishMask: number;
+    aimingTrayMaskLo: number;
+    aimingTrayMaskHi: number;
+    aimingTrayCap: number;
+    aimingTrayHolding: number;
     sieveRasterElapsedMs: number;
     sieveRasterColorIdx: number;
     sieveRasterCount: number;
@@ -375,6 +412,10 @@ export class PowerupVfxState {
     s.aimingColorCount = this.aimingColorCount;
     for (let i = 0; i < SIEVE_MAX_CANDIDATE_COLORS; i++) s.aimingColors[i] = this.aimingColors[i]!;
     s.aimingColorFinishMask = this.aimingColorFinishMask;
+    s.aimingTrayMaskLo = this.aimingTrayMaskLo;
+    s.aimingTrayMaskHi = this.aimingTrayMaskHi;
+    s.aimingTrayCap = this.aimingTrayCap;
+    s.aimingTrayHolding = this.aimingTrayHolding;
     s.sieveRasterElapsedMs = this.sieveRasterElapsedMs;
     s.sieveRasterColorIdx = this.sieveRasterColorIdx;
     s.sieveRasterCount = this.sieveRasterCount;
@@ -393,6 +434,7 @@ export class PowerupVfxState {
     this.aimingCount = 0;
     this.aimingFragCount = 0;
     this._clearSieveAimFields();
+    this._clearTrayAimFields();
   }
 
   step(dt: number, fxActive: boolean): void {

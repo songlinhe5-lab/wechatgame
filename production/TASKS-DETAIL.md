@@ -15,6 +15,15 @@
 
 ---
 
+## WXG-T-1518
+- **标题**：beads·扫豆刷纯底槽分阶上限24/36/48、三主动道具统一100豆与全三件统一预览确认
+- **负责**：本会话 · **状态**：✅ 完成（2027-01-01）
+- **改动摘要**：
+  1. **GDD §3.6 v2.40**：`POWERUP_BUY_PRICE_TRAY` `90 → 100`（三主动道具统一 **100 豆**、沙漏 `90`）；`POWERUP_WEEKLY_BUDGET_COINS` `280 → 300`（周投放 `100+90+100=290 ≤ 300`）；取消盘面额外尾扫（`TRAY_RESTORE_BONUS_COUNTS = 0/0/0`），新增纯底槽分阶上限 **`TRAY_RESTORE_SLOT_CAPS = { 1: 24, 2: 36, 3: 48 }`**；装扮馆短句更新为「最多清 24/36/48 槽」。
+  2. **确定性挑槽算法**（`powerup-color-sieve.ts::selectTraySweepSlots`、`powerups.ts`、`smart-exec.ts`）：底槽超上限时优先直落空格同色组、能整组塞进剩余名额优先、组大优先、槽号升序。
+  3. **三件主动道具统一预览确认**（`powerup-coordinator.ts`、`aiming-controller.ts`、`powerup-layout.ts`、`aim-overlay.ts`、`view-model.ts`）：库存/免费/买豆/看广告发奖后全部统一先进入托盘预览（选中槽暖金亮框、超上限留存槽轻暗罩 + 托盘上方独立 `✓ 扫回 X/Y 槽` / `✓ 扫清 X 槽` 胶囊）；购买确认弹窗对 `trayRestore` 明确显示 `扫豆刷 LvX · 最多清 Y 槽 (当前 Z 颗)`。
+- **验证**：`typecheck` / `check:links` / `check:cocos-mask` / `check:size` 全绿；`check:arch` 维持 4 项基线（0 新增违规）；新建 `powerup-tray-cap.test.ts` 4/4 及 9/10 相关套件 127/128 通过（仅 1 条既有无关 `L00206` 时长断言）；微信 Release `v1.0.418` 已同步回主仓供预览。
+
 ## WXG-T-1517
 - **标题**：beads·抖豆筛重塑为挑色盘(A+C全盘按色收孤豆)、三道具价格能力对等(v2.39)与正位光栅动效
 - **负责**：本会话 · **状态**：✅ 完成（2027-01-01）

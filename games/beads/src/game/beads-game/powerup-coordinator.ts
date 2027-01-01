@@ -29,7 +29,7 @@ import { recordSolverLand, type SolverFxQueue } from './solver-fx-queue.js';
 import { TutorialScene4Consume } from './powerup/scene4-consume.js';
 import { HourglassFlow } from './powerup/hourglass-flow.js';
 import { PowerupAimingController } from './powerup/aiming-controller.js';
-import { collectMisplacedBeads, computeBrushAnchor, emitPowerupSweepVfx, executeAnchoredPowerup, executePreauthorizedSmartPowerup } from './powerup/smart-exec.js';
+import { collectMisplacedBeads, computeBrushAnchor, emitPowerupSweepVfx, executeAnchoredPowerup } from './powerup/smart-exec.js';
 
 /** 主类装配给道具协调器的宿主面（只读字段经 getter 惰性回指，写口与回调单点委派）。 */
 export interface PowerupCoordinatorHost {
@@ -284,7 +284,6 @@ export class PowerupCoordinator {
     }
     this._host.setPendingBuy(null); this._host.resetBuyConfirmModal();
     if (this._host.powerupAimingEnabled) {
-      if (type === 'trayRestore') return executePreauthorizedSmartPowerup(this._host, type, 'purchase');
       this._aiming.armPreauthorized(type, 'purchase'); this._aiming.enter(type); return true;
     }
     // `[WXG-T-1356 · T-Fix-05]` 复用扣豆前的 `inputs`（同帧快照，⛔ 二次扫描）。
@@ -353,7 +352,6 @@ export class PowerupCoordinator {
       return false;
     }
     if (this._host.powerupAimingEnabled) {
-      if (type === 'trayRestore') return executePreauthorizedSmartPowerup(this._host, type, 'ad');
       this._aiming.armPreauthorized(type, 'ad'); this._aiming.enter(type); return true;
     }
     const outcome = this._host.powerups.purchase(type, pool, inputs);

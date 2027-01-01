@@ -181,3 +181,18 @@ export function sieveDockLayout(swatchCount: number, trayRows: number, _hudDy = 
     swatches,
   };
 }
+
+/** 扫豆刷（`trayRestore`）托盘上方独立确认胶囊单一几何源（渲染与命中共用）。 */
+export function trayConfirmCapsuleRect(
+  trayRows: number,
+  hudDy = 0,
+): { readonly x: number; readonly bottom: number; readonly w: number; readonly h: number } {
+  const w = 236;
+  const h = 58;
+  const xMin = liveVisibleXMinVal() + 16;
+  const xMax = liveVisibleXMaxVal() - 16 - w;
+  const x = Math.max(xMin, Math.min(xMax, (DESIGN_W - w) * 0.5));
+  const maxTop = aimCancelBannerRect(hudDy).bottom - h - 10;
+  const bottom = Math.min(maxTop, trayTopY(trayRows) + 12);
+  return { x, bottom, w, h };
+}

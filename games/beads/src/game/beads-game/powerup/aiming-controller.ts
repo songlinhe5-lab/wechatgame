@@ -8,13 +8,14 @@
  *
  * 顶部取消横幅几何与 view 侧共用 `aimCancelBannerRect(hudDy)`（单源防偏移）。
  */
-import { SIEVE_MAX_VISIBLE_SWATCHES, aimCancelBannerRect, aimConfirmCapsuleRect, sieveDockLayout } from '../../../config/tuning/powerup-layout.js';
+import { SIEVE_MAX_VISIBLE_SWATCHES, aimCancelBannerRect, aimConfirmCapsuleRect, sieveDockLayout, trayConfirmCapsuleRect } from '../../../config/tuning/powerup-layout.js';
 import { BOARD_TAP_MOVE_THRESHOLD, type GridLayout } from '../../../config/tuning/board-camera.js';
 import { trayTopY } from '../../../config/tuning/board-tray.js';
 import { PUZZLE_BAND, liveDesignHeight, liveVisibleXMaxVal, liveVisibleXMinVal } from '../../../config/tuning/layout.js';
 import {
   POWERUP_TRAY_EMPTY_HINT,
   RANDOM_RESTORE_COUNTS,
+  TRAY_RESTORE_SLOT_CAPS,
   WINDOW_RESTORE_DIMS,
   type PowerupType,
 } from '../../../config/tuning/gameplay-powerups.js';
@@ -29,9 +30,10 @@ import {
   countTrayColors,
   planColorSieveTargets,
   rankSieveColors,
+  selectTraySweepSlots,
   type SieveColorCandidate,
 } from '../../../systems/powerup-color-sieve.js';
-import { hitTrayPanel, hitTraySlot } from '../hit-test.js';
+import { hitTraySlot } from '../hit-test.js';
 import type { PowerupCoordinatorHost } from '../powerup-coordinator.js';
 
 export class PowerupAimingController {
@@ -148,7 +150,7 @@ export class PowerupAimingController {
     type: PowerupType,
     canAffordDirect: boolean,
     fallbackUse: () => boolean,
-    execDirect?: (t: PowerupType, r: number, c: number, slot: number) => boolean,
+    _execDirect?: (t: PowerupType, r: number, c: number, slot: number) => boolean,
   ): boolean {
     const h = this._host;
     if (h.mode === 'zen' || h.phase !== 'playing') return false;
@@ -161,9 +163,14 @@ export class PowerupAimingController {
         h.showHint(POWERUP_TRAY_EMPTY_HINT, 1600, 'warning');
         return false;
       }
-      if (this.active !== '') this.cancel();
-      // 决策 2A：扫豆刷属全局托盘救援道具，有库存/免费额时 1 键直发（取消多余二次点托盘）。
-      if (canAffordDirect && execDirect) return execDirect('trayRestore', 0, 0, -1);
+      if (this.active === 'trayRestore') {
+        this.cancel();
+        return true;
+      }
+      if (canAffordDirect) {
+        this.enter('trayRestore');
+        return true;
+      }
       return fallbackUse();
     }
     if (this.active === type) {
@@ -245,6 +252,10 @@ export class PowerupAimingController {
     if (act === 'randomRestore') {
       const dock = sieveDockLayout(this._host.fx.powerupVfx.aimingColorCount, trayRows, hudDy);
       const r = dock.confirmRect;
+      return x >= r.x && x <= r.x + r.w && y >= r.bottom && y <= r.bottom + r.h;
+    }
+    if (act === 'trayRestore') {
+      const r = trayConfirmCapsuleRect(trayRows, hudDy);
       return x >= r.x && x <= r.x + r.w && y >= r.bottom && y <= r.bottom + r.h;
     }
     if (!lay || act !== 'windowRestore') return false;
@@ -377,11 +388,9 @@ export class PowerupAimingController {
       return true;
     }
     if (act === 'trayRestore') {
-      const ts = hitTraySlot(x, y, trayCap, width, trayRows);
-      if (ts >= 0 || hitTrayPanel(x, y, trayRows, width)) {
-        execAnchored('trayRestore', 0, 0, ts);
-      } else {
-        this.cancel();
+      const r = trayConfirmCapsuleRect(trayRows, hudDy);
+      if (x >= r.x && x <= r.x + r.w && y >= r.bottom && y <= r.bottom + r.h) {
+        execAnchored('trayRestore', 0, 0, -1);
       }
       return true;
     }
@@ -425,8 +434,8 @@ export class PowerupAimingController {
       this._applySieveSelection(ranked, targetColor);
       return;
     }
-    const trayCount = h.tray.holdingCount;
-    h.fx.powerupVfx.setAiming('trayRestore', 0, 0, trayCount, 0);
+    const sel = selectTraySweepSlots(h.grid, h.tray, TRAY_RESTORE_SLOT_CAPS[lv]);
+    h.fx.powerupVfx.setAimingTraySweep(sel.slots, sel.holdingTotal, sel.cap);
   }
 
   cancel(): void {

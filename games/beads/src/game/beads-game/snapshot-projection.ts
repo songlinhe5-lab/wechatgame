@@ -579,6 +579,7 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
 function projectPanelShard(s: SnapshotPanel, src: SnapshotSource): void {
     // 购买确认弹窗（ux-spec §3.7）：0 = 关；>0 = 该型单价，视图直接印进标题。
     s.buyConfirmPrice = src.pendingBuy ? powerupBuyPrice(src.pendingBuy) : 0;
+    s.buyConfirmType = src.pendingBuy ?? '';
     // `[WXG-T-1262]` 余额读数同门控（`powerups-v2 §2.6`：面板须显示单价与余额）。
     s.buyConfirmBalance = src.pendingBuy ? src.powerupBalance : 0;
     s.buyConfirmAdUsable = src.buyConfirmAdUsable;

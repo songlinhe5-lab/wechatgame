@@ -43,18 +43,18 @@ function createMeta(initialClockMs = dayMs(2026, 12, 21), metaKey = 'test.inv.lo
 }
 
 describe('WXG-T-1449 免费投放映射与周经济闭环', () => {
-  it('投放真源表与周预算 280 <= 280 一致', () => {
+  it('投放真源表与周预算 290 <= 300 一致', () => {
     expect(DAILY_STREAK_POWERUP_DROPS).toEqual({ 3: 'trayRestore', 7: 'hourglass' });
     expect(DAILY_PREP_WEEKLY_CHEST_POWERUP).toBe('randomRestore');
     const sum =
       powerupBuyPrice(DAILY_STREAK_POWERUP_DROPS[3]!) +
       powerupBuyPrice(DAILY_STREAK_POWERUP_DROPS[7]!) +
       powerupBuyPrice(DAILY_PREP_WEEKLY_CHEST_POWERUP);
-    expect(sum).toBe(280);
+    expect(sum).toBe(290);
     expect(sum).toBeLessThanOrEqual(POWERUP_WEEKLY_BUDGET_COINS);
   });
 
-  it('正常主路径：Day 3 + Day 7 + 周宝箱累计耗 280<=280，随后囤货购买不占免费预算', () => {
+  it('正常主路径：Day 3 + Day 7 + 周宝箱累计耗 290<=300，随后囤货购买不占免费预算', () => {
     const { meta, events, setClock } = createMeta(dayMs(2026, 12, 21), 'test.inv.loop.normal');
     // 预置连胜 2 天（昨日通关）→ 今日首通即第 3 天
     meta.applyMergedMeta({
@@ -95,9 +95,9 @@ describe('WXG-T-1449 免费投放映射与周经济闭环', () => {
     const chestEv = events.find((e) => e.type === 'daily_prep:weekly_chest');
     expect(chestEv).toBeDefined();
 
-    // 7 日周预算累计 = 90 + 90 + 100 = 280 <= 280
+    // 7 日周预算累计 = 100 + 90 + 100 = 290 <= 300
     const used = weeklyBudgetUsed(meta.saveManager.data.powerupWeeklyGrants ?? [], '2026-12-25');
-    expect(used).toBe(280);
+    expect(used).toBe(290);
 
     // 囤货购买 windowRestore（100 豆）：不占免费预算
     const coinsBeforeBuy = meta.coins;
@@ -107,7 +107,7 @@ describe('WXG-T-1449 免费投放映射与周经济闭环', () => {
     expect(buy.price).toBe(100);
     expect(buy.coins).toBe(coinsBeforeBuy - 100);
     expect(meta.powerupInventory.windowRestore).toBe(1);
-    expect(weeklyBudgetUsed(meta.saveManager.data.powerupWeeklyGrants ?? [], '2026-12-25')).toBe(280);
+    expect(weeklyBudgetUsed(meta.saveManager.data.powerupWeeklyGrants ?? [], '2026-12-25')).toBe(290);
   });
 });
 

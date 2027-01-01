@@ -244,15 +244,15 @@ function buyOnce(rig: BuyRig, type: 'windowRestore' | 'randomRestore' | 'trayRes
 
 // ─────────────────────────────────────────── 场景 1
 
-describe('§6-1 道具价格对等全链扣款与边界（100 / 100 / 90）', () => {
+describe('§6-1 道具价格对等全链扣款与边界（100 / 100 / 100）', () => {
   it('三型单价 = 原子行；冻结查表纯派生', () => {
     expect(POWERUP_BUY_PRICE_WINDOW).toBe(100);
     expect(POWERUP_BUY_PRICE_RANDOM).toBe(100);
-    expect(POWERUP_BUY_PRICE_TRAY).toBe(90);
+    expect(POWERUP_BUY_PRICE_TRAY).toBe(100);
     expect(powerupBuyPrice('windowRestore')).toBe(100);
     expect(powerupBuyPrice('randomRestore')).toBe(100);
-    expect(powerupBuyPrice('trayRestore')).toBe(90);
-    expect(POWERUP_BUY_PRICES).toEqual({ windowRestore: 100, randomRestore: 100, trayRestore: 90 });
+    expect(powerupBuyPrice('trayRestore')).toBe(100);
+    expect(POWERUP_BUY_PRICES).toEqual({ windowRestore: 100, randomRestore: 100, trayRestore: 100 });
     expect(Object.isFrozen(POWERUP_BUY_PRICES)).toBe(true);
   });
 
@@ -260,10 +260,10 @@ describe('§6-1 道具价格对等全链扣款与边界（100 / 100 / 90）', ()
     const rig = buyRig('test.calm.buy.chain', 1000);
     expect(buyOnce(rig, 'windowRestore'), '熨贴片扣 100').toBe(1000 - POWERUP_BUY_PRICE_WINDOW);
     expect(buyOnce(rig, 'randomRestore'), '挑色盘扣 100').toBe(1000 - 100 - POWERUP_BUY_PRICE_RANDOM);
-    expect(buyOnce(rig, 'trayRestore'), '扫豆刷扣 90').toBe(1000 - 100 - 100 - POWERUP_BUY_PRICE_TRAY);
+    expect(buyOnce(rig, 'trayRestore'), '扫豆刷扣 100').toBe(1000 - 100 - 100 - POWERUP_BUY_PRICE_TRAY);
   });
 
-  it('余额边界：99 拒熨贴片（面板不关） / 100 成挑色盘 / 89 拒扫豆刷', () => {
+  it('余额边界：99 拒熨贴片（面板不关） / 100 成挑色盘 / 99 拒扫豆刷', () => {
     const poor = buyRig('test.calm.buy.99', 99);
     buildMisplaced(poor.harness, 4);
     expect(poor.game.usePowerup('windowRestore'), '先耗免费腿').toBe(true);
@@ -277,7 +277,7 @@ describe('§6-1 道具价格对等全链扣款与边界（100 / 100 / 90）', ()
     const mid = buyRig('test.calm.buy.100', 100);
     expect(buyOnce(mid, 'randomRestore'), '100 恰好买得起挑色盘').toBe(0);
 
-    const broke = buyRig('test.calm.buy.89', 89);
+    const broke = buyRig('test.calm.buy.99', 99);
     buildMisplaced(broke.harness, 4);
     seedTray(broke.game);
     expect(broke.game.usePowerup('trayRestore'), '先耗免费腿').toBe(true);
@@ -287,7 +287,7 @@ describe('§6-1 道具价格对等全链扣款与边界（100 / 100 / 90）', ()
     expect(broke.game.usePowerup('trayRestore')).toBe(false);
     broke.game.tapDesign(buyConfirmCenter().x, buyConfirmCenter().y);
     expect(broke.game.pendingPowerupBuy).toBe('trayRestore');
-    expect(broke.meta.coins, '89 < 90 ⇒ 拒扣').toBe(89);
+    expect(broke.meta.coins, '99 < 100 ⇒ 拒扣').toBe(99);
   });
 });
 

@@ -4,6 +4,7 @@
  */
 
 import type { ModalPhase } from '../../../framework/index';
+import type { AllPowerupType } from '../../config/tuning/gameplay-powerups';
 import { ASSIST_AD_DAILY_LIMIT } from '../../config/tuning/gameplay-timer';
 
 import type { BeadsLevelRaw } from '../../config/data-contract';
@@ -48,6 +49,8 @@ export interface PanelSnapshotFields {
 
   /** 道具购买确认弹窗：**>0 = 打开**（值为单价）；`0` = 关闭（只读）。 */
   buyConfirmPrice: number;
+  /** 购买确认弹窗当前道具类型（`''` = 关闭）。 */
+  buyConfirmType: '' | AllPowerupType;
   /** `[WXG-T-1262]` 购买确认弹窗余额读数（`MetaState.coins` 投影，关闭 = 0）。 */
   buyConfirmBalance: number;
   /** 购买确认弹窗「看视频」入口是否可用（无激励 API ⇒ false）。 */
@@ -141,6 +144,7 @@ export function createPanelShard(): PanelSnapshotFields {
     panelInteractive: false,
     panelModalState: 'closed',
     buyConfirmPrice: 0,
+    buyConfirmType: '',
     buyConfirmBalance: 0,
     buyConfirmAdUsable: true,
     buyConfirmModalState: 'closed',
