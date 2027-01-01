@@ -15,6 +15,18 @@
 
 ---
 
+## WXG-T-1512
+
+**block-blast·M2果冻弹簧物理、粒子飘字与7+1组离线PCM音效** · 负责：本会话（规划轨） · 状态：🔄 **规划就绪/施工中（2027-01-01）**
+
+- **交接包**：`production/specs/block-blast-m2-jelly-juice-audio/{spec,tasks,checklist}.md`（`Orchestration Mode: 跨域编排子包`，Base Commit `20a9835acc6f58d2b6f38342414daec8822655b4`）。
+- **Task 1–4 范围**：
+  - Task 1：新增纯表现层曲线配置 `juice-tuning.ts`、7+1 组 BD-51 离线 PCM 配方 `audio-voices.ts` 与无 `setTimeout` 延迟补震控制器 `AudioController.ts`。
+  - Task 2：新增全定长预分配对象池 `JuiceSystem.ts`（面积守恒弹簧/邻格传导/48 粒子/8 飘字/24 彩屑/顿帧/微震/脉冲归零停帧）；扩展 `SkinPainter.ts` 支持独立 `(w, h)` 与桌垫脉冲。
+  - Task 3：`BlockBlastGame` 暴露 `audioVoices`、接入 7 阶段视听震动链与 `setReducedMotion()`、收口 M1 P2 魔数 `MAGNET_SNAP_RADIUS_CELLS`。
+  - Task 4：2 份聚焦单测（≤400L）、`framework:sync` 镜像同步与全套门禁自验。
+- **Out of Scope**：拖拽斜切惯性、桌垫静息常驻呼吸、任何外部音频文件、M3 广告收口与删 `platform/`、改动 `src/core/**` 与 `systems-index.md §3`。
+
 ## WXG-T-1511
 
 **block-blast·M1可提审核心闭环（发牌/双层存档/首局引导/正式视觉）** · 负责：本会话（规划/盲审轨） · 状态：✅ **完成（2027-01-01）**
