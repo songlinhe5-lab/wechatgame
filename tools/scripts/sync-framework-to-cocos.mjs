@@ -268,7 +268,9 @@ function main() {
   const problems = [];
 
   for (const spec of discoverGames()) {
-    if (!existsSync(spec.cocosDir)) {
+    // 只有带 `cocos/assets/` 的才算真正建了工程；仅剩 `library/temp/profiles` 的编辑器缓存目录
+    //（如误开的空工程）不应阻断同步校验。
+    if (!existsSync(spec.cocosDir) || !existsSync(join(spec.cocosDir, 'assets'))) {
       skipped.push(spec.game);
       continue;
     }

@@ -19184,3 +19184,10 @@ tick 18.1  引 3.5  空 16.4 ms
   5. 道具期间全提示清零：`powerup-locate-fx.ts` / `feedback-fx.ts` 新增 `clearDirectFillHint()`；`step-hint-coordinator.ts` 增加 `powerupBusy` 门与 `_clearHintsForPowerup()`，在进瞄准、施放、开购买窗与沙漏激活当帧立即清空全部提示倒计时与已出现效果，并在道具期保持归零。
   6. 棘轮收口：`board-camera-controller.ts`、`powerup-smart-solver.ts`、`step-hint-coordinator.ts`、`powerup-coordinator.ts` 均压回基线内，`check:arch` 零新增违例。
 - **验证**：`framework:sync:check` / `typecheck` / `cocos:check` / `check:es5spread` / `check:tasks` / `kb:check` / `check:cocos-mask` 全绿；15 套定向 Vitest **175/175** 全绿；纯 Cocos WebGL 实拍复核通过（`cocos-powerups-sakura-keyframes.png` 等 3 件已刷新）；主工作区微信 release 包 `v1.0.413` 主包 **3776.3 KB / 129 文件（≤ 4096 KB）**。
+
+## WXG-T-1516
+
+- **状态**：✅ 完成（2027-01-02）
+- **目标与范围**：用户 `build:cocos` 前置检查报「拷贝件与源码不一致」，`framework:sync --check` 实际报 `block-blast: 有 cocos/ 工程但缺 src/`。`games/block-blast/cocos` 仅为误开空工程留下的 `library/profiles/temp` 缓存（无 `assets/`、无 `src/`），被 `discoverGames` 当成真实工程。
+- **改动**：`tools/scripts/sync-framework-to-cocos.mjs` 仅在 `cocos/` 且 `cocos/assets/` 存在时才视为工程；否则归入 skipped。
+- **验收**：`sync-framework-to-cocos.mjs --check` 通过（beads/breakout 一致、block-blast 跳过）；`build:cocos --no-build` 前置检查全过。`verify` 中 6 项红为分支既有 WIP 问题（arch 棘轮/通道、frozen-values、assets 孤儿等），与本改动无关。
