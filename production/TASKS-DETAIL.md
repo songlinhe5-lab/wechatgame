@@ -15,6 +15,18 @@
 
 ---
 
+## WXG-T-1511
+
+**block-blast·M1可提审核心闭环（发牌/双层存档/首局引导/正式视觉）** · 负责：本会话（规划轨） · 状态：🔄 **规划就绪/施工中（2027-01-01）**
+
+- **交接包**：`production/specs/block-blast-m1-submittable-core/{spec,tasks,checklist}.md`（`Orchestration Mode: 跨域编排子包`，Base Commit `7cff18b654612359935f58ad30d4b0ab83aeb19e`）。
+- **Task 1–4 范围**：
+  - Task 1：Core 规则修复（`runStartBestScore`、`rescueBufferPending`、`FLOW_DOUBLE_CLEAR_PROB`、`ALL_CLEAR_BONUS`、道具/复活边界防护）、17 格首局引导（`TutorialPreset.ts`）、v1→v2 存档迁移与零拷贝只读访问器。
+  - Task 2：双层账号档案 `ProfileStore.ts` 与 K-124 动态安全区 `resolveTopSafeInset`。
+  - Task 3：深海青黛玻璃配色（`art-bible.md` v1.3）、4 态状态机（`title/playing/revive/gameover`）、正式版隐藏换肤入口与零深拷贝渲染。
+  - Task 4：2 份聚焦单测（≤400L）、1000 局压测重锁 `systems-index.md §5`、`framework:sync` 镜像同步与门禁自验。
+- **Out of Scope**：M2 果冻弹簧物理/粒子/飘字/PCM 音频、M3 删除冗余 `platform/` 与框架 `BannerAdPort`/真实微信广告对接、二期功能。
+
 ## WXG-T-1510
 
 **beads·收官最后27关A20-A22方向1全库207关齐清（B16+A2四+A1七）** · 负责：本会话 · 状态：✅ **完成（2026-12-31）**
