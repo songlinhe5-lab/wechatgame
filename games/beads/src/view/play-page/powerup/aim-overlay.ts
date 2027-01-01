@@ -7,28 +7,27 @@
 import type { RenderModelBuilder } from '@wxgame/framework';
 import { TRAY_COLS, trayPreviewFits, trayTopY } from '../../../config/tuning/board-tray.js';
 import {
+  WINDOW_RESTORE_DIMS,
   HOURGLASS_MAX_USES_PER_LEVEL,
   HOURGLASS_THAW_WARN_S,
-  WINDOW_RESTORE_DIMS,
   type AllPowerupType,
 } from '../../../config/tuning/gameplay-powerups.js';
 import { liveDesignHeight, liveVisibleXMaxVal, liveVisibleXMinVal } from '../../../config/tuning/layout.js';
 import { aimCancelBannerRect, aimConfirmCapsuleRect } from '../../../config/tuning/powerup-layout.js';
 import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../../config/wood-palette.js';
 import type { BeadsSnapshot } from '../../../game/state.js';
-import {
-  SIEVE_LOCAL_RADIUS_BY_LEVEL,
-  computeAnchoredWindowRect,
-} from '../../../systems/powerup-smart-solver.js';
-import { BEAD_HIGHLIGHT_HEX, withAlpha, type BeadsPalette } from '../../palette.js';
+import { computeAnchoredWindowRect } from '../../../systems/powerup-smart-solver.js';
+import { BEAD_HIGHLIGHT_HEX, withAlpha, type BeadInks, type BeadsPalette } from '../../palette.js';
 import { UI_FONT } from '../../ui-theme.js';
 import { boardCenterX, boardCenterY, flightTrayLayoutFor } from '../shared.js';
+import { drawAimSieveOverlay } from './aim-sieve-overlay.js';
 
 /** 道具瞄准顶部取消横幅 + 棋盘预览框/筛圈/托盘高亮。 */
 export function drawAimOverlay(
   builder: RenderModelBuilder,
   snap: BeadsSnapshot,
   palette: BeadsPalette,
+  inks?: BeadInks,
 ): void {
   const aim = snap.aimingPowerup;
   if (aim === '') return;
@@ -45,9 +44,7 @@ export function drawAimOverlay(
   const tip = aim === 'trayRestore'
     ? `点托盘扫回 ${snap.aimingCount} 颗 · 点此取消`
     : aim === 'randomRestore'
-      ? (snap.aimingFragCount > 0
-          ? `拖圈调位(${snap.aimingCount}颗/孤${snap.aimingFragCount}) · 点此取消`
-          : `拖圈调位 · 点确认筛出 · 点此取消`)
+      ? `点色块或棋盘切色 · 点确认归位 · 点此取消`
       : `拖框调位 · 点确认熨贴 · 点此取消`;
   builder.rect(ban.x, ban.bottom - 3, ban.w, ban.h, {
     fill: withAlpha(WOOD_CONTROL_INK.btnDropShadow, 0.30),
@@ -139,30 +136,7 @@ export function drawAimOverlay(
   }
 
   if (aim === 'randomRestore') {
-    const lv = snap.powerupLevels.randomRestore ?? 1;
-    const rCells = SIEVE_LOCAL_RADIUS_BY_LEVEL[lv];
-    const cx = boardCenterX(snap, snap.aimingCol);
-    const cy = boardCenterY(snap, snap.aimingRow);
-    const radius = rCells * cell;
-    builder.circle(cx, cy, radius, {
-      stroke: withAlpha(WOOD_CONTROL_INK.walnutInset, 0.58),
-      lineWidth: 6.5,
-    });
-    builder.circle(cx, cy, radius, {
-      fill: withAlpha(accent, 0.14 * pulse),
-      stroke: withAlpha(accent, 0.96 * pulse),
-      lineWidth: 4,
-    });
-    const tickCol = withAlpha(BEAD_HIGHLIGHT_HEX, 0.94 * pulse);
-    builder.line(cx + radius - 6, cy, cx + radius + 6, cy, tickCol, 3);
-    builder.line(cx - radius + 6, cy, cx - radius - 6, cy, tickCol, 3);
-    builder.line(cx, cy + radius - 6, cx, cy + radius + 6, tickCol, 3);
-    builder.line(cx, cy - radius + 6, cx, cy - radius - 6, tickCol, 3);
-    builder.circle(cx, cy, Math.max(8, cell * 0.45), {
-      stroke: withAlpha(palette.hintBlue, 0.88 * pulse),
-      lineWidth: 2.5,
-    });
-    drawConfirm({ x0: cx - radius, x1: cx + radius, yBot: cy - radius, yTop: cy + radius }, `✓ 筛出 ${snap.aimingCount} 颗`);
+    if (inks) drawAimSieveOverlay(builder, snap, palette, inks, trayRows);
     return;
   }
 

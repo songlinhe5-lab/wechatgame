@@ -111,11 +111,11 @@ const WEEK_EDGE_OUT = '2026-12-14'; // TODAY−7：窗外
 describe('S1 §3.6 v2.37 冻结常量对账（spec §5-1）', () => {
   it('四档价 / 比例 / 上限 / 沙漏档值与 GDD §3.6 一致', () => {
     expect(ALL_POWERUP_TYPES).toEqual(['windowRestore', 'randomRestore', 'trayRestore', 'hourglass']);
-    expect(POWERUP_BUY_PRICE_WINDOW).toBe(150);
-    expect(POWERUP_BUY_PRICE_RANDOM).toBe(80);
-    expect(POWERUP_BUY_PRICE_TRAY).toBe(60);
-    expect(POWERUP_BUY_PRICE_HOURGLASS).toBe(80); // v2.38: 100→80
-    expect(ALL_POWERUP_BUY_PRICES).toEqual({ windowRestore: 150, randomRestore: 80, trayRestore: 60, hourglass: 80 });
+    expect(POWERUP_BUY_PRICE_WINDOW).toBe(100);
+    expect(POWERUP_BUY_PRICE_RANDOM).toBe(100);
+    expect(POWERUP_BUY_PRICE_TRAY).toBe(90);
+    expect(POWERUP_BUY_PRICE_HOURGLASS).toBe(90); // v2.39: 100→80→90
+    expect(ALL_POWERUP_BUY_PRICES).toEqual({ windowRestore: 100, randomRestore: 100, trayRestore: 90, hourglass: 90 });
     expect(HOURGLASS_FREEZE_RATIO).toBe(0.15);
     expect(HOURGLASS_FREEZE_MIN_S).toBe(15);
     expect(HOURGLASS_FREEZE_MAX_S).toBe(30);
@@ -125,9 +125,9 @@ describe('S1 §3.6 v2.37 冻结常量对账（spec §5-1）', () => {
     expect(POWERUP_CAST_FREEZE_MAX_PER_LEVEL).toBe(2);
     expect(POWERUP_INV_CAP_PER_TYPE).toBe(3);
     expect(POWERUP_INV_CAP_TOTAL).toBe(8);
-    expect(POWERUP_WEEKLY_BUDGET_COINS).toBe(240);
+    expect(POWERUP_WEEKLY_BUDGET_COINS).toBe(280);
     expect(POWERUP_OVERFLOW_CONVERT_COINS).toBe(20);
-    expect(powerupBuyPrice('hourglass')).toBe(80);
+    expect(powerupBuyPrice('hourglass')).toBe(90);
     // 不升版追加字段 ⇒ 存档版本必须仍为 v3（spec §2.4-7）。
     expect(META_SAVE_VERSION).toBe(3);
   });
@@ -165,12 +165,14 @@ describe('S2 库存上限、固定折豆与周预算（spec §5-2）', () => {
     expect(d.convertedCoins).toBe(POWERUP_OVERFLOW_CONVERT_COINS);
   });
 
-  it('daily_drop 恰等于 240 豆/周放行；超 240 整笔拒收零新增零折豆', () => {
-    const exact = grantPowerupItem(defaultPowerupInventory(), [], 'randomRestore', 3, 'daily_drop', TODAY); // 3×80 = 240
+  it('daily_drop 恰等于 280 豆/周放行；超 280 整笔拒收零新增零折豆', () => {
+    const a = grantPowerupItem(defaultPowerupInventory(), [], 'trayRestore', 1, 'daily_drop', TODAY); // 90
+    const b = grantPowerupItem(a.inventory, a.weeklyGrants, 'hourglass', 1, 'daily_drop', TODAY); // +90 = 180
+    const exact = grantPowerupItem(b.inventory, b.weeklyGrants, 'randomRestore', 1, 'daily_drop', TODAY); // +100 = 280
     expect(exact.blockedByBudget).toBe(false);
-    expect(exact.added).toBe(3);
+    expect(exact.added).toBe(1);
     expect(weeklyBudgetUsed(exact.weeklyGrants, TODAY)).toBe(POWERUP_WEEKLY_BUDGET_COINS);
-    const blocked = grantPowerupItem(exact.inventory, exact.weeklyGrants, 'trayRestore', 1, 'daily_drop', TODAY); // +60 > 240
+    const blocked = grantPowerupItem(exact.inventory, exact.weeklyGrants, 'trayRestore', 1, 'daily_drop', TODAY); // +90 > 280
     expect(blocked.blockedByBudget).toBe(true);
     expect(blocked.added).toBe(0);
     expect(blocked.convertedCoins).toBe(0);
@@ -487,9 +489,9 @@ describe('S6 I-5 演出短冻结（spec §5-6）', () => {
 describe('S7 提质、匠人、双音效与埋点（spec §5-7）', () => {
   const bead = (row: number, col: number, colorIdx: number): MisplacedBead => ({ row, col, colorIdx });
 
-  it('randomRestore 传 preferredColors：优先覆盖偏好色并维持 12 颗', () => {
+  it('randomRestore 传 preferredColors：优先覆盖偏好色并维持 RANDOM_RESTORE_COUNT 颗', () => {
     const pool: MisplacedBead[] = [];
-    for (let i = 0; i < 10; i++) pool.push(bead(0, i, 1));
+    for (let i = 0; i < 20; i++) pool.push(bead(0, i, 1));
     for (let i = 0; i < 10; i++) pool.push(bead(1, i, 2));
     const sys = new PowerupSystem();
     sys.attach(createRng('s7-preferred'));
@@ -500,7 +502,7 @@ describe('S7 提质、匠人、双音效与埋点（spec §5-7）', () => {
     const chosen = new Set(cells.map((c) => c.row * 100 + c.col));
     let preferredHits = 0;
     for (const b of pool) if (b.colorIdx === 2 && chosen.has(b.row * 100 + b.col)) preferredHits++;
-    expect(preferredHits).toBe(10); // 偏好池 10 < 12 ⇒ 全覆盖后补其余
+    expect(preferredHits).toBe(10); // 偏好池 10 < 24 ⇒ 全覆盖后补其余
   });
 
   it('未传 preferredColors ⇒ 旧随机腿逐位等价（旧 seed 断言向后兼容）', () => {

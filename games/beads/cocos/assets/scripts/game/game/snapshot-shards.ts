@@ -193,6 +193,8 @@ export const FX_SHARD_FIELDS = [
     'powerupIronRow', 'powerupIronCol', 'powerupIronRows', 'powerupIronCols',
     'powerupBrushFromSlot', 'powerupBrushToRow', 'powerupBrushToCol',
     'aimingPowerup', 'aimingRow', 'aimingCol', 'aimingCount', 'aimingFragCount',
+    'aimingColorIdx', 'aimingTotalForColor', 'aimingCanFinishColor', 'aimingColorCount', 'aimingColors', 'aimingColorFinishMask',
+    'sieveRasterElapsedMs', 'sieveRasterColorIdx', 'sieveRasterCount', 'sieveRasterCells', 'sieveRasterMinDiag', 'sieveRasterSpanDiag',
     'hourglassFxProgress',
     'powerupPlaqueText', 'powerupPlaqueProgress', 'powerupPlaqueKind',
     'powerupSieveRow', 'powerupSieveCol', 'powerupSieveRadius',

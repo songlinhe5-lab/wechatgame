@@ -434,7 +434,8 @@ export class FeedbackFx {
     this._dimElapsedMs = Math.min(FOCUS_DIM_MS, this._dimElapsedMs + Math.max(0, dt) * 1000);
     this._powerupLocate._stepWrong(dt); this._powerupLocate._stepPlace(dt); this._powerupLocate._stepDenied(dt);
     this._powerupLocate._stepSweep(dt); this._powerupLocate._stepPowerupFx(dt); this.powerupVfx.step(dt, this._powerupLocate.powerupFxElapsedMs >= 0);
-    this._waveFx._stepConfetti(dt); this._waveFx._stepColorWave(dt, solverBusy); this._powerupLocate._stepHints(dt);
+    this.powerupVfx.stepSieveRaster(dt, this._flightPool.hasPlacementFlights());
+    this._waveFx._stepConfetti(dt); this._waveFx._stepColorWave(dt, solverBusy || this.powerupVfx.isSieveRasterBlockingColorWave); this._powerupLocate._stepHints(dt);
     this._comboImpact._stepColorCompleteRing(dt);
     // 冲击环池 / 批量脉冲 / 邻珠涟漪 / 飘字 / 续连 / 飞钟 / 弹跳：定长标量推进，到点自清。
     const impactStepMs = Math.max(0, dt) * 1000;
@@ -541,6 +542,7 @@ export class FeedbackFx {
     s.powerupSieveRow = pv.sieveRow; s.powerupSieveCol = pv.sieveCol; s.powerupSieveRadius = pv.sieveRadius;
     s.swapArcCount = pv.swapArcCount; pv.copySwapArcsTo(s.swapArcData); s.swapArcData[0] = pv.swapArcCount > 0 ? pv.swapArcData[0]! : -1;
     pv.projectTrayShiftTo(s);
+    pv.projectSieveTo(s);
     // [T-244] 单色对齐波浪。
     const colorWaveElapsedMs = this._waveFx.colorWaveElapsedMs;
     s.colorWaveProgress = colorWaveElapsedMs < 0 ? 0 : Math.min(1, colorWaveElapsedMs / this._waveFx._colorWaveTotalMs());

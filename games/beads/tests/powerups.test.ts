@@ -162,8 +162,8 @@ describe('S6 §3.6 常量镜像（v1.95）', () => {
     // 原：['solver','solverPlus','solverRandom'] + SOLVER_*_COUNT；
     // 改：§3.6 v1.95 换版 ⇒ 三件新道具 + SIDE / RANDOM_RESTORE_COUNT（旧值死值留档 tuning）。
     expect(POWERUP_TYPES).toEqual(['windowRestore', 'randomRestore', 'trayRestore']);
-    expect(SIDE).toBe(6);
-    expect(RANDOM_RESTORE_COUNT).toBe(16);
+    expect(SIDE).toBe(5);
+    expect(RANDOM_RESTORE_COUNT).toBe(24);
     expect(POWERUP_FREE_USES).toBe(1); // 值未动；语义 = 账号级永久每型 1 次（另有用例锁）
     expect(AD_PLACEMENTS).toBe(4); // 3 道具 + 扩展（布局 A）
     // §8-23 守卫：升版必须带迁移（漏注册 = 整档回落老玩家经济，§3.6 v1.95 最高危）。
@@ -299,8 +299,8 @@ describe('S6 §8-16(a)(c) + §8-15 randomRestore 唯一随机源 = 注入 rng（
   }
 
   it('is deterministic per seed and draws exactly RANDOM_RESTORE_COUNT（不足不补）', () => {
-    expect(draw('s6-uniform', 5, 20)).toEqual(draw('s6-uniform', 5, 20));
-    for (const cells of draw('s6-uniform', 20, 20)) {
+    expect(draw('s6-uniform', 5, 24)).toEqual(draw('s6-uniform', 5, 24));
+    for (const cells of draw('s6-uniform', 24, 24)) {
       expect(cells).toHaveLength(RANDOM_RESTORE_COUNT);
     }
   });
@@ -887,12 +887,12 @@ describe('§3.6 v1.95 · 豆子购买（§8-18 / §8-31：统一 100 豆、不�
     expect(sys.freeUses('windowRestore')).toBe(0); // ⛔ 不回满
   });
 
-  it('三型梯度 150 / 80 / 60（§3.6 v2.23 冻结，WXG-T-1270）', () => {
+  it('三型对等 100 / 100 / 90（§3.6 v2.39 冻结，WXG-T-1517）', () => {
     expect(powerupBuyPrice('windowRestore')).toBe(POWERUP_BUY_PRICE_WINDOW);
     expect(powerupBuyPrice('randomRestore')).toBe(POWERUP_BUY_PRICE_RANDOM);
     expect(powerupBuyPrice('trayRestore')).toBe(POWERUP_BUY_PRICE_TRAY);
-    expect(POWERUP_BUY_PRICE_WINDOW).toBe(150);
-    expect(POWERUP_BUY_PRICE_RANDOM).toBe(80);
-    expect(POWERUP_BUY_PRICE_TRAY).toBe(60);
+    expect(POWERUP_BUY_PRICE_WINDOW).toBe(100);
+    expect(POWERUP_BUY_PRICE_RANDOM).toBe(100);
+    expect(POWERUP_BUY_PRICE_TRAY).toBe(90);
   });
 });

@@ -1,3 +1,4 @@
+import { trayTopY } from './board-tray';
 import { POWERUP_BAND, POWERUP_CARD_GAP, POWERUP_CARD_H, POWERUP_CARD_W, POWERUP_LABEL_GAP, POWERUP_LABEL_H } from './visual';
 import { DESIGN_H, DESIGN_W, liveVisibleXMaxVal, liveVisibleXMinVal } from './layout';
 import { POWERUP_LOADOUT_SIZE, POWERUP_TYPES, type AllPowerupType } from './gameplay';
@@ -130,4 +131,53 @@ export function aimConfirmCapsuleRect(
   const rawBottom = above <= maxTop ? above : below;
   const bottom = Math.max(minY + 12, Math.min(maxTop, rawBottom));
   return { x, bottom, w, h };
+}
+
+/** 挑色盘（`randomRestore`）底部色板选色条 + 独立确认胶囊单一几何源（渲染与命中共用）。 */
+export interface SieveDockLayout {
+  readonly dockRect: { readonly x: number; readonly bottom: number; readonly w: number; readonly h: number };
+  readonly swatchDockRect: { readonly x: number; readonly bottom: number; readonly w: number; readonly h: number };
+  readonly confirmRect: { readonly x: number; readonly bottom: number; readonly w: number; readonly h: number };
+  readonly swatches: readonly { readonly cx: number; readonly cy: number; readonly r: number; readonly idx: number }[];
+}
+
+export const SIEVE_MAX_VISIBLE_SWATCHES = 8;
+
+export function sieveDockLayout(swatchCount: number, trayRows: number, _hudDy = 0): SieveDockLayout {
+  const visCount = Math.max(0, Math.min(SIEVE_MAX_VISIBLE_SWATCHES, swatchCount));
+  const xMin = liveVisibleXMinVal() + 16;
+  const xMax = liveVisibleXMaxVal() - 16;
+  const dockH = 68;
+  const bottom = trayTopY(trayRows) + 12;
+  const totalW = Math.max(320, xMax - xMin);
+  const gap = 18;
+  const confirmW = Math.min(224, Math.max(188, Math.floor(totalW * 0.34)));
+  const confirmH = 58;
+  const swatchDockW = Math.max(120, totalW - confirmW - gap);
+  const swatchDockRect = { x: xMin, bottom, w: swatchDockW, h: dockH };
+  const confirmRect = {
+    x: xMin + swatchDockW + gap,
+    bottom: bottom + Math.floor((dockH - confirmH) * 0.5),
+    w: confirmW,
+    h: confirmH,
+  };
+  const swatches: { cx: number; cy: number; r: number; idx: number }[] = [];
+  if (visCount > 0) {
+    const innerPad = 14;
+    const availW = Math.max(44, swatchDockW - innerPad * 2);
+    const step = visCount === 1 ? 0 : Math.min(52, (availW - 44) / Math.max(1, visCount - 1));
+    const r = Math.min(23, Math.max(18, visCount > 1 ? Math.floor((step - 4) * 0.5) : 22));
+    const span = step * Math.max(0, visCount - 1);
+    const startX = swatchDockRect.x + swatchDockW * 0.5 - span * 0.5;
+    const cy = bottom + dockH * 0.5;
+    for (let i = 0; i < visCount; i++) {
+      swatches.push({ cx: startX + i * step, cy, r, idx: i });
+    }
+  }
+  return {
+    dockRect: { x: xMin, bottom, w: totalW, h: dockH },
+    swatchDockRect,
+    confirmRect,
+    swatches,
+  };
 }

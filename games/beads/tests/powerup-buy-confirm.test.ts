@@ -221,7 +221,7 @@ describe('§3.6 v1.80 · 道具购买确认弹窗', () => {
     expect(r.game.tapDesign(c.x, c.y), '点在「确定」上').toBe(true);
     expect(r.game.pendingPowerupBuy).toBeNull();
     expect(r.meta.coins).toBe(200 - POWERUP_BUY_PRICE_WINDOW);
-    expect(POWERUP_BUY_PRICE_WINDOW, '熨贴片梯度价（§3.6 v2.23）').toBe(150);
+    expect(POWERUP_BUY_PRICE_WINDOW, '熨贴片对等价（§3.6 v2.39）').toBe(100);
     expect(usedCount(r.harness)).toBe(usedBefore + 1);
     expect(r.game.powerups.bought('windowRestore')).toBe(1);
   });

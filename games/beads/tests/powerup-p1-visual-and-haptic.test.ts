@@ -28,7 +28,7 @@ import { createVfxEmitEvent, fillPowerupVfxEvent, VFX_EVENT_BUS_TOPIC, type VfxE
 import { BeadsGame } from '../src/game/beads-game.js';
 import { hapticKindFor } from '../src/game/beads-game/effects-dispatch.js';
 import { createSnapshot } from '../src/game/state.js';
-import { DEFAULT_PALETTE, beadInksFor } from '../src/view/palette.js';
+import { DEFAULT_PALETTE, DEMO_BEAD_INKS, beadInksFor } from '../src/view/palette.js';
 import { evalFilledCell } from '../src/view/play-page/draw-grid/cell-filled-draft.js';
 import type { GridFrameCtx } from '../src/view/play-page/draw-grid/base-helpers.js';
 import { drawAimOverlay } from '../src/view/play-page/powerup/aim-overlay.js';
@@ -335,17 +335,21 @@ describe('P1-3: 抖豆筛解除 440px 截断、筛缘弧线/甩屑与瞄准刻�
     }
   });
 
-  it('randomRestore 瞄准预览绘制 4 条竹筛短刻度线', () => {
+  it('randomRestore 瞄准预览绘制色板停靠条与独立确认胶囊', () => {
     const snap = makeSnap();
     snap.aimingPowerup = 'randomRestore';
-    snap.aimingRow = 5;
-    snap.aimingCol = 5;
+    snap.aimingColorIdx = 1;
+    snap.aimingColorCount = 2;
+    snap.aimingColors[0] = 1;
+    snap.aimingColors[1] = 2;
     snap.aimingCount = 6;
+    snap.aimingTotalForColor = 8;
     const b = new RenderModelBuilder(DESIGN_W, DESIGN_H);
     b.begin();
-    drawAimOverlay(b, snap, DEFAULT_PALETTE);
-    const lines = b.end().commands.filter((c) => c.kind === 'line');
-    expect(lines.length).toBe(4);
+    drawAimOverlay(b, snap, DEFAULT_PALETTE, DEMO_BEAD_INKS);
+    const texts = b.end().commands.filter((c) => c.kind === 'text').map((c) => c.text);
+    expect(texts.some((t) => t.includes('切色'))).toBe(true);
+    expect(texts.some((t) => t.includes('归位 6/8'))).toBe(true);
   });
 });
 

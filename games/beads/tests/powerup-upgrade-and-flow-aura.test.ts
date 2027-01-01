@@ -154,12 +154,12 @@ describe('S1 powerup-upgrade：升级扣豆 / 满阶拒升 / 归一化 / CRDT �
     expect(POWERUP_MAX_LEVEL).toBe(3);
     expect(POWERUP_UPGRADE_COSTS).toEqual({ 2: 250, 3: 500 });
     expect(POWERUP_UPGRADE_COSTS_BY_TYPE).toEqual({
-      trayRestore: { 2: 200, 3: 400 },
+      trayRestore: { 2: 250, 3: 500 },
       randomRestore: { 2: 250, 3: 500 },
       hourglass: { 2: 250, 3: 500 },
-      windowRestore: { 2: 400, 3: 700 },
+      windowRestore: { 2: 250, 3: 500 },
     });
-    expect(SIDE).toBe(6);
+    expect(SIDE).toBe(5);
     expect(SOLVER_MAX_CELLS).toBe(64);
     expect(SOLVER_MAX_CELLS).toBeGreaterThanOrEqual(49);
 
@@ -184,28 +184,28 @@ describe('S1 powerup-upgrade：升级扣豆 / 满阶拒升 / 归一化 / CRDT �
     expect(normalizePowerupLevels(undefined)).toEqual(defaultPowerupLevels());
   });
 
-  it('费用与升级：按型查表（总池 3200）；单参兜底 250/500；满阶 null；余额不足零扣', () => {
+  it('费用与升级：按型查表（总池 3000）；单参兜底 250/500；满阶 null；余额不足零扣', () => {
     expect(powerupUpgradeCost(1)).toBe(250);
     expect(powerupUpgradeCost(2)).toBe(500);
     expect(powerupUpgradeCost(3)).toBeNull();
     expect(powerupUpgradeCost(0)).toBe(250);
-    expect(powerupUpgradeCost(1, 'windowRestore')).toBe(400);
-    expect(powerupUpgradeCost(2, 'windowRestore')).toBe(700);
-    expect(powerupUpgradeCost(1, 'trayRestore')).toBe(200);
-    expect(powerupUpgradeCost(2, 'trayRestore')).toBe(400);
+    expect(powerupUpgradeCost(1, 'windowRestore')).toBe(250);
+    expect(powerupUpgradeCost(2, 'windowRestore')).toBe(500);
+    expect(powerupUpgradeCost(1, 'trayRestore')).toBe(250);
+    expect(powerupUpgradeCost(2, 'trayRestore')).toBe(500);
 
     const base = defaultPowerupLevels();
-    const poor = upgradePowerupLevel(base, 399, 'windowRestore');
+    const poor = upgradePowerupLevel(base, 249, 'windowRestore');
     expect(poor.ok).toBe(false);
     expect(poor.levels).toEqual(base);
-    expect(poor.coins).toBe(399);
-    expect(poor.cost).toBe(400);
+    expect(poor.coins).toBe(249);
+    expect(poor.cost).toBe(250);
 
-    const step1 = upgradePowerupLevel(base, 1100, 'windowRestore');
-    expect(step1).toMatchObject({ ok: true, coins: 700, cost: 400 });
+    const step1 = upgradePowerupLevel(base, 750, 'windowRestore');
+    expect(step1).toMatchObject({ ok: true, coins: 500, cost: 250 });
     expect(step1.levels.windowRestore).toBe(2);
     const step2 = upgradePowerupLevel(step1.levels, step1.coins, 'windowRestore');
-    expect(step2).toMatchObject({ ok: true, coins: 0, cost: 700 });
+    expect(step2).toMatchObject({ ok: true, coins: 0, cost: 500 });
     expect(step2.levels.windowRestore).toBe(3);
     const maxed = upgradePowerupLevel(step2.levels, 999, 'windowRestore');
     expect(maxed.ok).toBe(false);
@@ -218,7 +218,7 @@ describe('S1 powerup-upgrade：升级扣豆 / 满阶拒升 / 归一化 / CRDT �
     expect(bad.ok).toBe(false);
     expect(bad.levels).toEqual(base);
 
-    // 四型升满合计 3200。
+    // 四型升满合计 3000。
     let levels = defaultPowerupLevels();
     let total = 0;
     for (const type of ALL_POWERUP_TYPES) {
@@ -231,7 +231,7 @@ describe('S1 powerup-upgrade：升级扣豆 / 满阶拒升 / 归一化 / CRDT �
       levels = r2.levels;
       total += c2 + c3;
     }
-    expect(total).toBe(3200);
+    expect(total).toBe(3000);
     expect(levels).toEqual({ windowRestore: 3, randomRestore: 3, trayRestore: 3, hourglass: 3 });
   });
 
@@ -262,19 +262,19 @@ describe('S1 powerup-upgrade：升级扣豆 / 满阶拒升 / 归一化 / CRDT �
         metaKey: 'test.upgrade.meta',
       });
     const meta = mk();
-    meta.applyMergedMeta({ ...defaultBeadsMeta(), coins: 1100 } as BeadsMeta);
+    meta.applyMergedMeta({ ...defaultBeadsMeta(), coins: 750 } as BeadsMeta);
     expect(meta.powerupLevels).toEqual(defaultPowerupLevels());
     expect(meta.powerupLevel('windowRestore')).toBe(1);
-    expect(meta.powerupUpgradeCost('windowRestore')).toBe(400);
+    expect(meta.powerupUpgradeCost('windowRestore')).toBe(250);
 
     const r1 = meta.upgradePowerup('windowRestore');
-    expect(r1).toMatchObject({ ok: true, coins: 700, cost: 400 });
+    expect(r1).toMatchObject({ ok: true, coins: 500, cost: 250 });
     expect(meta.powerupLevel('windowRestore')).toBe(2);
-    expect(meta.coins).toBe(700);
-    expect(meta.powerupUpgradeCost('windowRestore')).toBe(700);
+    expect(meta.coins).toBe(500);
+    expect(meta.powerupUpgradeCost('windowRestore')).toBe(500);
 
     const r2 = meta.upgradePowerup('windowRestore');
-    expect(r2).toMatchObject({ ok: true, coins: 0, cost: 700 });
+    expect(r2).toMatchObject({ ok: true, coins: 0, cost: 500 });
     expect(meta.powerupLevel('windowRestore')).toBe(3);
     expect(meta.powerupUpgradeCost('windowRestore')).toBeNull();
 
@@ -329,8 +329,8 @@ describe('S1 powerup-upgrade：升级扣豆 / 满阶拒升 / 归一化 / CRDT �
 // ───────────────────────── S2 · windowRestore Lv1–Lv3 ─────────────────────────
 
 describe('S2 windowRestore：Lv1 回归 + Lv2 选色加权 + Lv3 7×7（49 颗零截断）', () => {
-  it('Lv1 6×6 原选窗与 tie-break 不变（未传 focusColor 恒等权）', () => {
-    expect(WINDOW_RESTORE_SIDES).toEqual({ 1: 6, 2: 6, 3: 7 });
+  it('Lv1 5×5 原选窗与 tie-break 不变（未传 focusColor 恒等权）', () => {
+    expect(WINDOW_RESTORE_SIDES).toEqual({ 1: 5, 2: 5, 3: 6 });
     const pool: MisplacedBead[] = [
       bead(0, 0, 1),
       bead(0, 1, 1),
@@ -342,14 +342,14 @@ describe('S2 windowRestore：Lv1 回归 + Lv2 选色加权 + Lv3 7×7（49 颗�
     const out = sys.requestAuthorized('windowRestore', pool, { dims: { rows: 8, cols: 12 } });
     if (out.kind !== 'used') throw new Error(`expect used, got ${out.kind}`);
     expect(out.effectiveLevel).toBeUndefined();
-    expect(out.windowRect).toEqual({ row: 0, col: 0, rows: 6, cols: 6 });
+    expect(out.windowRect).toEqual({ row: 0, col: 0, rows: 5, cols: 5 });
     expect(out.affectedCells).toEqual([
       { row: 0, col: 0 },
       { row: 0, col: 1 },
     ]);
   });
 
-  it('Lv2 6×7/7×6 自适应 + focusColor +0.5 加权：选色窗胜出', () => {
+  it('Lv2 5×6/6×5 自适应 + focusColor +0.5 加权：选色窗胜出', () => {
     const pool: MisplacedBead[] = [
       bead(0, 0, 1),
       bead(0, 1, 1),
@@ -365,14 +365,14 @@ describe('S2 windowRestore：Lv1 回归 + Lv2 选色加权 + Lv3 7×7（49 颗�
     });
     if (out.kind !== 'used') throw new Error(`expect used, got ${out.kind}`);
     expect(out.effectiveLevel).toBe(2);
-    expect(out.windowRect).toEqual({ row: 0, col: 3, rows: 6, cols: 7 });
+    expect(out.windowRect).toEqual({ row: 0, col: 4, rows: 5, cols: 6 });
     expect(out.affectedCells).toEqual([
       { row: 0, col: 8 },
       { row: 0, col: 9 },
     ]);
   });
 
-  it('Lv3 7×7 选窗：49 颗全点名零截断（SOLVER_MAX_CELLS=64）', () => {
+  it('Lv3 6×6 选窗：36 颗全点名零截断（SOLVER_MAX_CELLS=64）', () => {
     const pool: MisplacedBead[] = [];
     for (let r = 0; r < 7; r++) {
       for (let c = 0; c < 7; c++) pool.push(bead(r, c, (r + c) % 3));
@@ -385,41 +385,41 @@ describe('S2 windowRestore：Lv1 回归 + Lv2 选色加权 + Lv3 7×7（49 颗�
     });
     if (out.kind !== 'used') throw new Error(`expect used, got ${out.kind}`);
     expect(out.effectiveLevel).toBe(3);
-    expect(out.windowRect).toEqual({ row: 0, col: 0, rows: 7, cols: 7 });
-    expect(out.affectedCells).toHaveLength(49);
-    expect(SOLVER_MAX_CELLS).toBeGreaterThanOrEqual(49);
-    // 6×6 只能装 36 颗；Lv3 7×7 比 Lv1 多收 13 颗。
+    expect(out.windowRect).toEqual({ row: 0, col: 0, rows: 6, cols: 6 });
+    expect(out.affectedCells).toHaveLength(36);
+    expect(SOLVER_MAX_CELLS).toBeGreaterThanOrEqual(36);
+    // 5×5 只能装 25 颗；Lv3 6×6 比 Lv1 多收 11 颗。
     const sys1 = new PowerupSystem();
     sys1.attach(createRng('s2-lv1-cap'));
     const out1 = sys1.requestAuthorized('windowRestore', pool, { dims: { rows: 10, cols: 10 } });
     if (out1.kind !== 'used') throw new Error(`expect used, got ${out1.kind}`);
-    expect(out1.affectedCells).toHaveLength(36);
+    expect(out1.affectedCells).toHaveLength(25);
   });
 });
 
 // ───────────────────────── S3 · randomRestore Lv1–Lv3 ─────────────────────────
 
-describe('S3 randomRestore：Lv1=12 / Lv2=15 / Lv3=18', () => {
+describe('S3 randomRestore：Lv1=24 / Lv2=30 / Lv3=36', () => {
   const pool: MisplacedBead[] = [];
-  for (let i = 0; i < 30; i++) pool.push(bead(Math.floor(i / 6), i % 6, (i % 3) + 1));
+  for (let i = 0; i < 40; i++) pool.push(bead(Math.floor(i / 8), i % 8, (i % 3) + 1));
 
-  it('常量表 16/20/25 与默认 Lv1 向后兼容', () => {
-    expect(RANDOM_RESTORE_COUNT).toBe(16);
-    expect(RANDOM_RESTORE_COUNTS).toEqual({ 1: 16, 2: 20, 3: 25 });
+  it('常量表 24/30/36 与默认 Lv1 向后兼容', () => {
+    expect(RANDOM_RESTORE_COUNT).toBe(24);
+    expect(RANDOM_RESTORE_COUNTS).toEqual({ 1: 24, 2: 30, 3: 36 });
 
     const sys = new PowerupSystem();
     sys.attach(createRng('s3-default'));
     const out = sys.requestAuthorized('randomRestore', pool);
     if (out.kind !== 'used') throw new Error(`expect used, got ${out.kind}`);
-    expect(out.affectedCells).toHaveLength(16);
+    expect(out.affectedCells).toHaveLength(24);
     expect(out.effectiveLevel).toBeUndefined();
   });
 
-  it('Lv1/2/3 各抽 16/20/25 颗且携带 effectiveLevel', () => {
+  it('Lv1/2/3 各抽 24/30/36 颗且携带 effectiveLevel', () => {
     for (const [level, expected] of [
-      [1, 16],
-      [2, 20],
-      [3, 25],
+      [1, 24],
+      [2, 30],
+      [3, 36],
     ] as const) {
       const sys = new PowerupSystem();
       sys.attach(createRng('s3-levels'));
@@ -482,8 +482,8 @@ describe('S4 trayRestore：Lv1 零额外 RNG + Lv2/Lv3 双避让与额外直归 
     expect(out.trayPlan![0]!.evictCol).toBe(1);
   });
 
-  it('Lv1 不携带 trayBonusCount；Lv2=4 / Lv3=8；selectTrayBonusCells 零 count 零 RNG', () => {
-    expect(TRAY_RESTORE_BONUS_COUNTS).toEqual({ 1: 0, 2: 4, 3: 8 });
+  it('Lv1 不携带 trayBonusCount；Lv2=6 / Lv3=12；selectTrayBonusCells 零 count 零 RNG', () => {
+    expect(TRAY_RESTORE_BONUS_COUNTS).toEqual({ 1: 0, 2: 6, 3: 12 });
     const tray = [{ colorIdx: 1, slot: 0, targetRow: 0, targetCol: 0 }];
     const empties = [{ row: 0, col: 0 }];
     const sys = new PowerupSystem();
@@ -496,10 +496,10 @@ describe('S4 trayRestore：Lv1 零额外 RNG + Lv2/Lv3 双避让与额外直归 
 
     const lv2 = sys.requestAuthorized('trayRestore', [], { tray, empties, level: 2 });
     if (lv2.kind !== 'used') throw new Error(`expect used, got ${lv2.kind}`);
-    expect(lv2.trayBonusCount).toBe(4);
+    expect(lv2.trayBonusCount).toBe(6);
     const lv3 = sys.requestAuthorized('trayRestore', [], { tray, empties, level: 3 });
     if (lv3.kind !== 'used') throw new Error(`expect used, got ${lv3.kind}`);
-    expect(lv3.trayBonusCount).toBe(8);
+    expect(lv3.trayBonusCount).toBe(12);
 
     // count <= 0 / 空池 ⇒ [] 且零 RNG 消费。
     const pool: MisplacedBead[] = [bead(1, 0, 1), bead(1, 1, 2)];
@@ -697,7 +697,7 @@ describe('S6 v2.38 广告继承玩家升阶等级', () => {
     expect(used).toHaveLength(1);
     expect(used[0]!.type).toBe('randomRestore');
     expect(used[0]!.effectiveLevel).toBe(3);
-    expect(used[0]!.affectedCells).toHaveLength(25);
+    expect(used[0]!.affectedCells).toHaveLength(30);
     const cmd = commands.find((c) => c.type === 'usePowerup');
     expect(cmd).toBeDefined();
     expect(cmd!.args).toEqual({ powerup: 'randomRestore', level: 3 });

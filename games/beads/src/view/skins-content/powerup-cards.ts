@@ -47,11 +47,11 @@ const _upBtns: (MetaButton | undefined)[] = [undefined, undefined, undefined, un
 const _equipBtns: (MetaButton | undefined)[] = [undefined, undefined, undefined, undefined];
 const _slotBtns: (MetaButton | undefined)[] = [undefined, undefined, undefined];
 
-/** `[WXG-T-1362 / WXG-T-1450]` 四型道具 Lv1–Lv3 效果短句（单源：卡片与确认页共用；v2.38 对齐）。 */
+/** `[WXG-T-1362 / WXG-T-1517]` 四型道具 Lv1–Lv3 效果短句（单源：卡片与确认页共用；v2.39 对齐）。 */
 const POWERUP_EFFECT_SHORT: Readonly<Record<AllPowerupType, readonly [string, string, string]>> = {
-    windowRestore: ['6×6 密集窗', '6×7 加权窗', '7×7 加权窗'],
-    randomRestore: ['随机归 16 颗', '随机归 20 颗', '随机归 25 颗'],
-    trayRestore: ['清托盘+避选色', '双避让+直归4珠', '双避让+直归8珠'],
+    windowRestore: ['5×5 密集窗', '5×6 加权窗', '6×6 加权窗'],
+    randomRestore: ['按色归 24 颗', '按色归 30 颗', '按色归 36 颗'],
+    trayRestore: ['清托盘+避选色', '双避让+直归6珠', '双避让+直归12珠'],
     hourglass: ['冻结 15–30 秒', '冻结 20–38 秒', '冻结 25–45 秒'],
 };
 

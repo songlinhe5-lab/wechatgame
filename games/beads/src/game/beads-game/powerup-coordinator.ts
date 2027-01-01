@@ -103,7 +103,7 @@ export class PowerupCoordinator {
   usePowerupAnchored(type: PowerupType, row: number, col: number, slot = -1, lv?: PowerupLevel): boolean {
     const pre = this._aiming.takePreauthorized(type);
     const ok = executeAnchoredPowerup(this._host, type, row, col, slot, lv, pre ?? undefined);
-    if (!ok && pre !== null) { this._aiming.armPreauthorized(type, pre); this._aiming.enter(type); this._host.showHint('该区域暂无错位豆，请移动框选', 1600, 'warning'); }
+    if (!ok && pre !== null) { this._aiming.armPreauthorized(type, pre); this._aiming.enter(type); this._host.showHint(type === 'randomRestore' ? '当前所选颜色暂无可归位豆子' : '该区域暂无错位豆，请移动框选', 1600, 'warning'); }
     return ok;
   }
 

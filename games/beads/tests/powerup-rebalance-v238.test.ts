@@ -56,27 +56,27 @@ interface GamePrivates {
 }
 const priv = (h: Harness): GamePrivates => h.game as unknown as GamePrivates;
 
-describe('v2.38 冻结常量与按型升阶（spec §3.1 / §3.2）', () => {
-  it('四档价 60/80/80/150、周预算 240、抖豆筛 16/20/25、扫豆刷额外 0/4/8', () => {
-    expect(RANDOM_RESTORE_COUNT).toBe(16);
-    expect(RANDOM_RESTORE_COUNTS).toEqual({ 1: 16, 2: 20, 3: 25 });
-    expect(TRAY_RESTORE_BONUS_COUNTS).toEqual({ 1: 0, 2: 4, 3: 8 });
-    expect(POWERUP_BUY_PRICE_HOURGLASS).toBe(80);
+describe('v2.39 冻结常量与按型升阶对等（WXG-T-1517）', () => {
+  it('四档价 90/90/100/100、周预算 280、挑色盘 24/30/36、扫豆刷额外 0/6/12', () => {
+    expect(RANDOM_RESTORE_COUNT).toBe(24);
+    expect(RANDOM_RESTORE_COUNTS).toEqual({ 1: 24, 2: 30, 3: 36 });
+    expect(TRAY_RESTORE_BONUS_COUNTS).toEqual({ 1: 0, 2: 6, 3: 12 });
+    expect(POWERUP_BUY_PRICE_HOURGLASS).toBe(90);
     expect(ALL_POWERUP_BUY_PRICES).toEqual({
-      windowRestore: 150,
-      randomRestore: 80,
-      trayRestore: 60,
-      hourglass: 80,
+      windowRestore: 100,
+      randomRestore: 100,
+      trayRestore: 90,
+      hourglass: 90,
     });
     expect(HOURGLASS_FREEZE_RATIO).toBe(0.15);
     expect(HOURGLASS_FREEZE_MIN_S).toBe(15);
     expect(HOURGLASS_FREEZE_MAX_S).toBe(30);
-    expect(POWERUP_WEEKLY_BUDGET_COINS).toBe(240);
-    expect(WINDOW_RESTORE_DIMS).toEqual({ 1: [6, 6], 2: [6, 7], 3: [7, 7] });
+    expect(POWERUP_WEEKLY_BUDGET_COINS).toBe(280);
+    expect(WINDOW_RESTORE_DIMS).toEqual({ 1: [5, 5], 2: [5, 6], 3: [6, 6] });
     expect(HOURGLASS_FREEZE_LEVEL_RANGE_BONUS_S).toEqual({ 1: [0, 0], 2: [5, 8], 3: [10, 15] });
   });
 
-  it('四型按型升满总花费 3200 豆；非法类型 / 余额不足 / 满阶拒升零扣', () => {
+  it('四型按型升满总花费 3000 豆；非法类型 / 余额不足 / 满阶拒升零扣', () => {
     let levels = defaultPowerupLevels();
     let total = 0;
     for (const type of ALL_POWERUP_TYPES) {
@@ -92,14 +92,14 @@ describe('v2.38 冻结常量与按型升阶（spec §3.1 / §3.2）', () => {
       levels = r2.levels;
       total += c2 + c3;
     }
-    expect(total).toBe(3200);
+    expect(total).toBe(3000);
 
     // 异常：非法类型、余额不足、满阶
     expect(upgradePowerupLevel(defaultPowerupLevels(), 9999, 'bad' as AllPowerupType).ok).toBe(false);
-    expect(upgradePowerupLevel(defaultPowerupLevels(), 199, 'trayRestore')).toMatchObject({
+    expect(upgradePowerupLevel(defaultPowerupLevels(), 249, 'trayRestore')).toMatchObject({
       ok: false,
-      coins: 199,
-      cost: 200,
+      coins: 249,
+      cost: 250,
     });
     expect(upgradePowerupLevel(levels, 9999, 'windowRestore')).toMatchObject({
       ok: false,
@@ -125,16 +125,16 @@ describe('v2.38 windowRestore Lv2 6×7/7×6 自适应矩形窗（零 RNG）', ()
       focusColor: 2,
     });
     if (vOut.kind !== 'used') throw new Error(`expected used, got ${vOut.kind}`);
-    expect(vOut.windowRect).toEqual({ row: 0, col: 0, rows: 7, cols: 6 });
-    expect(vOut.affectedCells).toHaveLength(7);
+    expect(vOut.windowRect).toEqual({ row: 1, col: 0, rows: 6, cols: 5 });
+    expect(vOut.affectedCells).toHaveLength(6);
 
-    // 平票（单颗在 (0,0)）：优先横向 6×7
+    // 平票（单颗在 (0,0)）：优先横向 5×6
     const tieOut = sys.requestAuthorized('windowRestore', [bead(0, 0, 1)], {
       dims: { rows: 10, cols: 10 },
       level: 2,
     });
     if (tieOut.kind !== 'used') throw new Error(`expected used, got ${tieOut.kind}`);
-    expect(tieOut.windowRect).toEqual({ row: 0, col: 0, rows: 6, cols: 7 });
+    expect(tieOut.windowRect).toEqual({ row: 0, col: 0, rows: 5, cols: 6 });
 
     // 零 RNG 消费
     expect(rng.state).toBe(stateBefore);
@@ -221,6 +221,6 @@ describe('v2.38 续命公式重构与沙漏冲星（spec §6）', () => {
     expect(ha.game.watchPowerupAd()).toBe(true);
     (ha.services.rewardedAd as MockRewardedAdProvider).settle('complete');
     expect(used[0]!.effectiveLevel).toBe(3);
-    expect(used[0]!.affectedCells).toHaveLength(25);
+    expect(used[0]!.affectedCells).toHaveLength(30);
   });
 });

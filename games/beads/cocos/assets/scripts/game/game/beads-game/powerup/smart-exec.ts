@@ -8,18 +8,19 @@
  *  - 无 `Math.random()` / 无 `cc`/DOM / 无 `Set`/`Map` spread。
  */
 import { levelIdOf } from '../../../config/levels';
-import { POWERUP_BUY_DENIED_HINT, POWERUP_CAST_FREEZE_MAX_PER_LEVEL, POWERUP_CAST_FREEZE_S, POWERUP_TRAY_EMPTY_HINT, RANDOM_RESTORE_COUNTS, TRAY_RESTORE_BONUS_COUNTS, WINDOW_RESTORE_DIMS, type PowerupLevel, type PowerupType } from '../../../config/tuning/gameplay-powerups';
+import { POWERUP_BUY_DENIED_HINT, POWERUP_CAST_FREEZE_MAX_PER_LEVEL, POWERUP_CAST_FREEZE_S, POWERUP_TRAY_EMPTY_HINT, TRAY_RESTORE_BONUS_COUNTS, WINDOW_RESTORE_DIMS, type PowerupLevel, type PowerupType } from '../../../config/tuning/gameplay-powerups';
 import { PANEL_IN_MS } from '../../../config/tuning/menu-clear';
 import { FLIGHT_POOL_MAX, POWERUP_BRUSH_EVICT_MS, POWERUP_BRUSH_SWEEP_GAP_MS, POWERUP_BRUSH_SWEEP_MS, POWERUP_SIEVE_FLIGHT_MS, POWERUP_STAGGER_MAX_MS } from '../../../config/tuning/motion-flight';
 import { SOLVER_HINT_MS } from '../../../config/tuning/motion-solver';
-import { SIEVE_LOCAL_RADIUS_BY_LEVEL, computeMisplacedClusterSizes, encodeCellKeys, findBestSieveAnchor, findBestWindowAnchor, findSmartPullInDonor, pickSmartEvictLanding, selectAnchoredWindow, selectLocalIsolatedSieve } from '../../../systems/powerup-smart-solver';
+import { computeMisplacedClusterSizes, encodeCellKeys, findBestWindowAnchor, findSmartPullInDonor, pickSmartEvictLanding, selectAnchoredWindow } from '../../../systems/powerup-smart-solver';
+import { executeColorSieve } from './sieve-color-exec';
 import { normalizePowerupLevel } from '../../../systems/powerup-upgrade';
 import type { AffectedCell, MisplacedBead, PowerupWindowRect } from '../../../systems/powerups';
 import { VFX_EVENT_BUS_TOPIC, createVfxEmitEvent, fillPowerupVfxEvent } from '../../../config/vfx-events';
 import type { BeadGrid } from '../../../entities/grid';
 import type { PowerupCoordinatorHost } from '../powerup-coordinator';
 import type { PowerupCommandMeta } from '../run-flow-ops';
-import { BeadOriginTracker, dispatchIronWaveFlights, dispatchSieveOrderedFlights } from './flight-choreography';
+import { BeadOriginTracker, dispatchIronWaveFlights } from './flight-choreography';
 
 const _powerupVfxEvent = createVfxEmitEvent();
 
@@ -353,6 +354,7 @@ export function executeAnchoredPowerup(
   if (host.mode === 'zen' || host.phase !== 'playing') return false;
   host.cancelSmartSelect();
   host.onClearAllHints?.();
+  const aimColorIdx = host.fx.powerupVfx.aimingColorIdx;
   host.fx.powerupVfx.clearAiming();
   const level: PowerupLevel = levelOverride !== undefined
     ? normalizePowerupLevel(levelOverride)
@@ -361,12 +363,18 @@ export function executeAnchoredPowerup(
   if (type === 'trayRestore') {
     return executeTrayAnchored(host, anchorSlot, level, preauthorizedSource);
   }
+  if (type === 'randomRestore') {
+    const colorIdx = anchorSlot > 0 ? anchorSlot : aimColorIdx;
+    return executeColorSieve(
+      host,
+      colorIdx,
+      level,
+      { authorizeDirect: tryAuthorizeDirect, finalizeSpend, emitSweepVfx: emitPowerupSweepVfx },
+      preauthorizedSource,
+    );
+  }
 
-  const isWindow = type === 'windowRestore';
-  const radius = SIEVE_LOCAL_RADIUS_BY_LEVEL[level];
-  const sel = isWindow
-    ? selectAnchoredWindow(host.grid, anchorRow, anchorCol, WINDOW_RESTORE_DIMS[level])
-    : selectLocalIsolatedSieve(host.grid, anchorRow, anchorCol, RANDOM_RESTORE_COUNTS[level], radius);
+  const sel = selectAnchoredWindow(host.grid, anchorRow, anchorCol, WINDOW_RESTORE_DIMS[level]);
   const targets = sel.cells;
   if (targets.length === 0) return false;
 
@@ -397,50 +405,36 @@ export function executeAnchoredPowerup(
   }
   const fixed = fixedRes.length;
   const displacements = tracker.extractDisplacements(host.grid);
-  if (isWindow && 'rect' in sel) dispatchIronWaveFlights(host, displacements, sel.rect, baseDelayMs);
-  else dispatchSieveOrderedFlights(host, displacements, protectedKeys, baseDelayMs);
+  dispatchIronWaveFlights(host, displacements, sel.rect, baseDelayMs);
   // 飞行入池后再发 bead:placed（此时 isBatchLanding=true，避免 t=0 抢播单发 sfx_place）。
   for (let i = 0; i < fixed; i++) {
     const r = fixedRes[i]!;
     host.emit('bead:placed', { row: r.row, col: r.col, colorIdx: r.donorBead });
     if (r.swapped) host.emit('bead:placed', { row: r.donorRow, col: r.donorCol, colorIdx: r.targetBead });
   }
-  if (fixed > 0 && isWindow) {
-    if (host.armVisualSolverFx) {
-      const landCells: AffectedCell[] = []; const landSteps: number[] = [];
-      let minD = 1e9; let maxD = -1e9;
-      for (let i = 0; i < fixed; i++) { const d = fixedRes[i]!.row + fixedRes[i]!.col; if (d < minD) minD = d; if (d > maxD) maxD = d; }
-      const span = Math.max(1, maxD - minD + 1);
-      const bandSeen = [false, false, false, false];
-      const waveImpacts: { step: number; row: number; col: number; colorIdx: number }[] = [];
-      for (let i = 0; i < fixed; i++) {
-        const r = fixedRes[i]!;
-        const band = Math.min(3, Math.floor(((r.row + r.col) - minD) * 4 / span));
-        landCells.push({ row: r.row, col: r.col }); landSteps.push(band);
-        if (!host.reduceMotion && !bandSeen[band]) { bandSeen[band] = true; waveImpacts.push({ step: band, row: r.row, col: r.col, colorIdx: r.donorBead }); }
-      }
-      host.armVisualSolverFx(targets, landCells, landSteps, 'windowRestore', waveImpacts);
-    }
-  } else if (fixed > 0 && host.armVisualSolverFx) {
+  if (fixed > 0 && host.armVisualSolverFx) {
     const landCells: AffectedCell[] = []; const landSteps: number[] = [];
-    for (let i = 0; i < fixed; i++) { landCells.push({ row: fixedRes[i]!.row, col: fixedRes[i]!.col }); landSteps.push(2); }
-    host.armVisualSolverFx(targets, landCells, landSteps, 'randomRestore');
+    let minD = 1e9; let maxD = -1e9;
+    for (let i = 0; i < fixed; i++) { const d = fixedRes[i]!.row + fixedRes[i]!.col; if (d < minD) minD = d; if (d > maxD) maxD = d; }
+    const span = Math.max(1, maxD - minD + 1);
+    const bandSeen = [false, false, false, false];
+    const waveImpacts: { step: number; row: number; col: number; colorIdx: number }[] = [];
+    for (let i = 0; i < fixed; i++) {
+      const r = fixedRes[i]!;
+      const band = Math.min(3, Math.floor(((r.row + r.col) - minD) * 4 / span));
+      landCells.push({ row: r.row, col: r.col }); landSteps.push(band);
+      if (!host.reduceMotion && !bandSeen[band]) { bandSeen[band] = true; waveImpacts.push({ step: band, row: r.row, col: r.col, colorIdx: r.donorBead }); }
+    }
+    host.armVisualSolverFx(targets, landCells, landSteps, 'windowRestore', waveImpacts);
   }
 
   host.emit('powerup:used', { type, affectedCells: targets, effectiveLevel: level });
   host.fx.startSweep();
-  if (isWindow && 'rect' in sel) {
-    host.fx.startPowerupFx('windowRestore', { ironRect: sel.rect });
-    host.fx.powerupVfx.startPlaque(`归位 ${fixed} 颗`, 'windowRestore');
-    emitPowerupSweepVfx(host, 'windowRestore', { anchorRow, anchorCol, beadCount: fixed, level, windowRect: sel.rect });
-    if (host.castFreezeCountThisLevel < POWERUP_CAST_FREEZE_MAX_PER_LEVEL) {
-      host.armCastFreeze(POWERUP_CAST_FREEZE_S);
-    }
-  } else {
-    host.fx.powerupVfx.setSievePreview(anchorRow, anchorCol, radius);
-    host.fx.startPowerupFx('randomRestore');
-    host.fx.powerupVfx.startPlaque(`筛出 ${fixed} 颗`, 'randomRestore');
-    emitPowerupSweepVfx(host, 'randomRestore', { anchorRow, anchorCol, beadCount: fixed, level, radiusCells: radius });
+  host.fx.startPowerupFx('windowRestore', { ironRect: sel.rect });
+  host.fx.powerupVfx.startPlaque(`归位 ${fixed} 颗`, 'windowRestore');
+  emitPowerupSweepVfx(host, 'windowRestore', { anchorRow, anchorCol, beadCount: fixed, level, windowRect: sel.rect });
+  if (host.castFreezeCountThisLevel < POWERUP_CAST_FREEZE_MAX_PER_LEVEL) {
+    host.armCastFreeze(POWERUP_CAST_FREEZE_S);
   }
   finalizeSpend(host, type, source, level, anchorRow, anchorCol, -1);
   if (host.grid.isComplete()) {
@@ -475,6 +469,11 @@ export function executePreauthorizedSmartPowerup(
     const best = findBestWindowAnchor(host.grid, WINDOW_RESTORE_DIMS[level], focusColor >= 0 ? focusColor : undefined);
     return executeAnchoredPowerup(host, 'windowRestore', best.anchorRow, best.anchorCol, -1, level, spendSource);
   }
-  const best = findBestSieveAnchor(host.grid, RANDOM_RESTORE_COUNTS[level], SIEVE_LOCAL_RADIUS_BY_LEVEL[level]);
-  return executeAnchoredPowerup(host, 'randomRestore', best.anchorRow, best.anchorCol, -1, level, spendSource);
+  return executeColorSieve(
+    host,
+    -1,
+    level,
+    { authorizeDirect: tryAuthorizeDirect, finalizeSpend, emitSweepVfx: emitPowerupSweepVfx },
+    spendSource,
+  );
 }

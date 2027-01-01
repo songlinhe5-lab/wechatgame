@@ -165,7 +165,7 @@ export function drawPlayPage(
         }
         if (!replayMode) {
             if (!gpuPowerupVfxActive) drawHourglassBurstFx(builder, snap);
-            drawAimOverlay(builder, snap, palette);
+            drawAimOverlay(builder, snap, palette, inks);
             drawPowerupPlaque(builder, snap, theme);
         }
         if (!replayMode) drawCameraNavigation(builder, snap, palette, inks); // 导航钮压在最上层，不被盘面珠遮住

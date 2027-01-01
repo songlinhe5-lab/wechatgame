@@ -152,8 +152,18 @@ export const POWERUP_BRUSH_MOTE_COUNT = 4;
 export const POWERUP_FX_HOURGLASS_MS = 680;
 /** 道具结算奖励浮牌时长（ms；≤1.05s 爆发硬上限）。 */
 export const POWERUP_PLAQUE_MS = 1050;
-/** 道具换珠弧光池上限（构造期定长预分配；扩容至 49 覆盖 Lv3 7×7 满格换珠）。 */
+/** 道具换珠弧光池上限（构造期定长预分配；扩容至 49 覆盖满格换珠）。 */
 export const POWERUP_SWAP_ARC_MAX = 49;
+/**
+ * `[WXG-T-1517]` 挑色盘「正位置珠面 45° 光栅扫光 + 整色齐整波」分段时序（ms，零屏震）：
+ * 归位飞珠落定 → 停顿 `START_DELAY` → 对角错峰扫过 `SWEEP_MS`（单珠窗口 `CELL_WINDOW_MS`）
+ * → 呼吸间隔 `POST_GAP_MS` → 若整色齐整再释放 `colorWave`。
+ */
+export const SIEVE_RASTER_START_DELAY_MS = 40;
+export const SIEVE_RASTER_SWEEP_MS = 420;
+export const SIEVE_RASTER_CELL_WINDOW_MS = 220;
+export const SIEVE_RASTER_POST_GAP_MS = 180;
+export const SIEVE_RASTER_MAX_CELLS = 64;
 /**
  * 扫光下/上沿。上沿取 `HUD_BAND.yMin` 而**不写字面 1214**（§3.1 顶部 HUD 带为冻结真源）：
  * 用户裁定「全屏」= 玩法全屏 `y∈[0, HUD_BAND.yMin]`，不得侵入 HUD 与胶囊避让区。

@@ -10,6 +10,8 @@
  */
 import type { RenderModelBuilder } from '@wxgame/framework';
 import { COLOR_WAVE_GLAZE_ALPHA, COLOR_WAVE_LOCK_RING_ALPHA, COLOR_WAVE_RING_ALPHA, COLOR_WAVE_RING_LINEWIDTH } from '../../../config/tuning/motion-wave.js';
+import { SIEVE_RASTER_CELL_WINDOW_MS, SIEVE_RASTER_START_DELAY_MS, SIEVE_RASTER_SWEEP_MS } from '../../../config/tuning/motion-solver.js';
+import { WOOD_CONTROL_INK } from '../../../config/wood-palette.js';
 import { DENIED_PRESS_SHAKE_PX, DENIED_RING_LINEWIDTH } from '../../../config/tuning/motion-hint.js';
 import { TILE_BLEED } from '../../../config/tuning/board.js';
 import type { BeadsSnapshot } from '../../../game/state.js';
@@ -22,6 +24,52 @@ import type { FilledCellEval, GridFrameCtx } from './base-helpers.js';
 
 /** `[WXG-T-1350 · M1]` 落座 `surface-sheen` 斜掠高光四边形 scratch（8 float，热路径零分配）。 */
 const glintSheenPts: number[] = new Array(8).fill(0);
+/** `[WXG-T-1517 · 3A]` 挑色盘正位置珠面 45° 双带光栅斜条 scratch（8 float，热路径零分配）。 */
+const rasterBandPts: number[] = new Array(8).fill(0);
+
+/** 查当前格 `(r, c)` 是否落在挑色盘正位置光栅队列，若在则返回局部扫光进度 `u ∈ (0,1)` 否则 `-1`。 */
+function sieveRasterProgressAt(snap: BeadsSnapshot, r: number, c: number): number {
+    const elapsed = snap.sieveRasterElapsedMs;
+    const count = snap.sieveRasterCount;
+    if (count <= 0 || elapsed < SIEVE_RASTER_START_DELAY_MS || snap.reduceMotion) return -1;
+    const t = elapsed - SIEVE_RASTER_START_DELAY_MS;
+    if (t >= SIEVE_RASTER_SWEEP_MS) return -1;
+    const list = snap.sieveRasterCells;
+    let found = false;
+    for (let k = 0; k < count; k++) {
+        if (list[k * 2] === r && list[k * 2 + 1] === c) { found = true; break; }
+    }
+    if (!found) return -1;
+    const staggerSpan = Math.max(1, SIEVE_RASTER_SWEEP_MS - SIEVE_RASTER_CELL_WINDOW_MS);
+    const diagNorm = (r + c - snap.sieveRasterMinDiag) / Math.max(1, snap.sieveRasterSpanDiag);
+    const localT = t - diagNorm * staggerSpan;
+    if (localT <= 0 || localT >= SIEVE_RASTER_CELL_WINDOW_MS) return -1;
+    return localT / SIEVE_RASTER_CELL_WINDOW_MS;
+}
+
+/** 绘制单条夹在珠面内缩正方形内的 45° 斜向高光带（零分配）。 */
+function drawClippedRasterBand(
+    builder: RenderModelBuilder,
+    cx: number,
+    cy: number,
+    half: number,
+    offset: number,
+    bandW: number,
+    fill: string,
+): void {
+    const s = Math.max(-half, offset - bandW);
+    const e = Math.min(half, offset + bandW);
+    if (e <= s) return;
+    rasterBandPts[0] = cx + s;
+    rasterBandPts[1] = cy - half;
+    rasterBandPts[2] = cx + e;
+    rasterBandPts[3] = cy - half;
+    rasterBandPts[4] = cx + Math.min(half, e + half * 0.55);
+    rasterBandPts[5] = cy + half;
+    rasterBandPts[6] = cx + Math.max(-half, s + half * 0.55);
+    rasterBandPts[7] = cy + half;
+    builder.polygon(rasterBandPts, { fill }, 8);
+}
 
 /** `filled` 格分支后半（原宿主 L911–1078）：只读 `ev` / `ctx` 发射绘制命令，零新增分配。 */
 export function renderFilledCell(
@@ -287,5 +335,27 @@ export function renderFilledCell(
     // （本格命令序末位，发射序不变，spec §3.1 切片 4 分工）。
     if (idleBoard) {
         drawIdleHintRing(builder, bx, cy, snap.gridCell, palette, snap.pulseClock, snap.reduceMotion, snap.hintStyleTier, snap.gridPitch);
+    }
+    // `[WXG-T-1517 · 3A]` 挑色盘正位置珠面 45° 双带瓷釉光栅 + 细微水平光栅纹理线（零分配；静息态零图元）。
+    const rasterU = sieveRasterProgressAt(snap, i, j);
+    if (rasterU > 0) {
+        const half = snap.gridCell * 0.42;
+        const env = Math.sin(Math.PI * rasterU);
+        const offset = (rasterU * 2.5 - 1.25) * half;
+        // 主高光带 + 副谐波细带
+        drawClippedRasterBand(builder, bx, cy, half, offset, snap.gridCell * 0.14, withAlpha(VFX_WARM_WHITE, 0.68 * env));
+        drawClippedRasterBand(builder, bx, cy, half, offset - snap.gridCell * 0.20, snap.gridCell * 0.055, withAlpha(BEAD_HIGHLIGHT_HEX, 0.48 * env));
+        // 细微水平光栅纹理线（3 道，强化光栅工艺感而非实心白块）
+        const scanStroke = withAlpha(WOOD_CONTROL_INK.goldAccent, 0.36 * env);
+        for (let ln = -1; ln <= 1; ln++) {
+            const ly = cy + ln * half * 0.48;
+            builder.line(bx - half * 0.85, ly, bx + half * 0.85, ly, scanStroke, 1.0);
+        }
+        // 珠缘暖金细亮框
+        builder.rect(bx - half, cy - half, half * 2, half * 2, {
+            stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.72 * env),
+            lineWidth: 1.8,
+            radius: Math.max(2, half * 0.38),
+        });
     }
 }

@@ -17,7 +17,16 @@ import {
   TRAY_SHIFT_STAGGER_MAX_MS,
   TRAY_SHIFT_STAGGER_MS,
 } from '../../../config/tuning/motion-flight';
-import { POWERUP_FX_HOURGLASS_MS, POWERUP_PLAQUE_MS, POWERUP_SWAP_ARC_MAX } from '../../../config/tuning/motion-solver';
+import {
+  POWERUP_FX_HOURGLASS_MS,
+  POWERUP_PLAQUE_MS,
+  POWERUP_SWAP_ARC_MAX,
+  SIEVE_RASTER_MAX_CELLS,
+  SIEVE_RASTER_POST_GAP_MS,
+  SIEVE_RASTER_START_DELAY_MS,
+  SIEVE_RASTER_SWEEP_MS,
+} from '../../../config/tuning/motion-solver';
+import { SIEVE_MAX_CANDIDATE_COLORS } from '../../../systems/powerup-color-sieve';
 
 export class PowerupVfxState {
   aimingPowerup: '' | PowerupType = '';
@@ -25,6 +34,21 @@ export class PowerupVfxState {
   aimingCol = -1;
   aimingCount = 0;
   aimingFragCount = 0;
+  // 挑色盘（randomRestore）按色瞄准状态（定长 16 槽，零热路径分配）。
+  aimingColorIdx = -1;
+  aimingTotalForColor = 0;
+  aimingCanFinishColor = false;
+  aimingColorCount = 0;
+  readonly aimingColors = new Array<number>(SIEVE_MAX_CANDIDATE_COLORS).fill(-1);
+  aimingColorFinishMask = 0;
+  // 挑色盘正位置珠面 45° 光栅状态（定长 64 格 stride 2，与整色齐整波前清晰分隔）。
+  sieveRasterPending = false;
+  sieveRasterElapsedMs = -1;
+  sieveRasterColorIdx = -1;
+  sieveRasterCount = 0;
+  readonly sieveRasterCells = new Array<number>(SIEVE_RASTER_MAX_CELLS * 2).fill(-1);
+  sieveRasterMinDiag = 0;
+  sieveRasterSpanDiag = 1;
 
   hourglassFxElapsedMs = -1;
 
@@ -238,6 +262,128 @@ export class PowerupVfxState {
     this.aimingCol = col;
     this.aimingCount = count;
     this.aimingFragCount = fragCount;
+    if (type !== 'randomRestore') this._clearSieveAimFields();
+  }
+
+  setAimingColorSieve(
+    colorIdx: number,
+    anchorRow: number,
+    anchorCol: number,
+    count: number,
+    totalForColor: number,
+    fragCount: number,
+    canFinishColor: boolean,
+    rankedColors: readonly number[],
+    finishMask: number,
+  ): void {
+    this.aimingPowerup = 'randomRestore';
+    this.aimingRow = anchorRow;
+    this.aimingCol = anchorCol;
+    this.aimingCount = count;
+    this.aimingFragCount = fragCount;
+    this.aimingColorIdx = colorIdx;
+    this.aimingTotalForColor = totalForColor;
+    this.aimingCanFinishColor = canFinishColor;
+    const n = Math.min(SIEVE_MAX_CANDIDATE_COLORS, rankedColors.length);
+    this.aimingColorCount = n;
+    for (let i = 0; i < SIEVE_MAX_CANDIDATE_COLORS; i++) {
+      this.aimingColors[i] = i < n ? rankedColors[i]! : -1;
+    }
+    this.aimingColorFinishMask = finishMask;
+  }
+
+  private _clearSieveAimFields(): void {
+    this.aimingColorIdx = -1;
+    this.aimingTotalForColor = 0;
+    this.aimingCanFinishColor = false;
+    this.aimingColorCount = 0;
+    for (let i = 0; i < SIEVE_MAX_CANDIDATE_COLORS; i++) this.aimingColors[i] = -1;
+    this.aimingColorFinishMask = 0;
+  }
+
+  armSieveRaster(cells: readonly { readonly row: number; readonly col: number }[], colorIdx: number, reduceMotion: boolean): void {
+    if (reduceMotion || cells.length === 0) {
+      this.clearSieveRaster();
+      return;
+    }
+    const n = Math.min(SIEVE_RASTER_MAX_CELLS, cells.length);
+    let minD = 1e9;
+    let maxD = -1e9;
+    for (let i = 0; i < n; i++) {
+      const c = cells[i]!;
+      this.sieveRasterCells[i * 2] = c.row;
+      this.sieveRasterCells[i * 2 + 1] = c.col;
+      const d = c.row + c.col;
+      if (d < minD) minD = d;
+      if (d > maxD) maxD = d;
+    }
+    for (let i = n; i < SIEVE_RASTER_MAX_CELLS; i++) {
+      this.sieveRasterCells[i * 2] = -1;
+      this.sieveRasterCells[i * 2 + 1] = -1;
+    }
+    this.sieveRasterCount = n;
+    this.sieveRasterColorIdx = colorIdx;
+    this.sieveRasterMinDiag = minD;
+    this.sieveRasterSpanDiag = Math.max(1, maxD - minD);
+    this.sieveRasterPending = true;
+    this.sieveRasterElapsedMs = -1;
+  }
+
+  clearSieveRaster(): void {
+    this.sieveRasterPending = false;
+    this.sieveRasterElapsedMs = -1;
+    this.sieveRasterColorIdx = -1;
+    this.sieveRasterCount = 0;
+    this.sieveRasterMinDiag = 0;
+    this.sieveRasterSpanDiag = 1;
+  }
+
+  stepSieveRaster(dt: number, hasPlacementFlights: boolean): void {
+    if (this.sieveRasterPending) {
+      if (hasPlacementFlights) return;
+      this.sieveRasterPending = false;
+      this.sieveRasterElapsedMs = 0;
+      return;
+    }
+    if (this.sieveRasterElapsedMs < 0) return;
+    this.sieveRasterElapsedMs += Math.max(0, dt) * 1000;
+    const total = SIEVE_RASTER_START_DELAY_MS + SIEVE_RASTER_SWEEP_MS + SIEVE_RASTER_POST_GAP_MS;
+    if (this.sieveRasterElapsedMs >= total) this.clearSieveRaster();
+  }
+
+  get isSieveRasterBlockingColorWave(): boolean {
+    return this.sieveRasterPending || this.sieveRasterElapsedMs >= 0;
+  }
+
+  projectSieveTo(s: {
+    aimingColorIdx: number;
+    aimingTotalForColor: number;
+    aimingCanFinishColor: boolean;
+    aimingColorCount: number;
+    aimingColors: number[];
+    aimingColorFinishMask: number;
+    sieveRasterElapsedMs: number;
+    sieveRasterColorIdx: number;
+    sieveRasterCount: number;
+    sieveRasterCells: number[];
+    sieveRasterMinDiag: number;
+    sieveRasterSpanDiag: number;
+  }): void {
+    s.aimingColorIdx = this.aimingColorIdx;
+    s.aimingTotalForColor = this.aimingTotalForColor;
+    s.aimingCanFinishColor = this.aimingCanFinishColor;
+    s.aimingColorCount = this.aimingColorCount;
+    for (let i = 0; i < SIEVE_MAX_CANDIDATE_COLORS; i++) s.aimingColors[i] = this.aimingColors[i]!;
+    s.aimingColorFinishMask = this.aimingColorFinishMask;
+    s.sieveRasterElapsedMs = this.sieveRasterElapsedMs;
+    s.sieveRasterColorIdx = this.sieveRasterColorIdx;
+    s.sieveRasterCount = this.sieveRasterCount;
+    s.sieveRasterMinDiag = this.sieveRasterMinDiag;
+    s.sieveRasterSpanDiag = this.sieveRasterSpanDiag;
+    if (this.sieveRasterCount > 0) {
+      const len = this.sieveRasterCount * 2;
+      for (let i = 0; i < len; i++) s.sieveRasterCells[i] = this.sieveRasterCells[i]!;
+    }
   }
 
   clearAiming(): void {
@@ -246,6 +392,7 @@ export class PowerupVfxState {
     this.aimingCol = -1;
     this.aimingCount = 0;
     this.aimingFragCount = 0;
+    this._clearSieveAimFields();
   }
 
   step(dt: number, fxActive: boolean): void {
@@ -282,6 +429,7 @@ export class PowerupVfxState {
     this.sieveCol = -1;
     this.sieveRadius = 0;
     this.swapArcCount = 0;
+    this.clearSieveRaster();
     this.clearTrayShift();
   }
 }

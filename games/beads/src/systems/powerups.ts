@@ -188,7 +188,7 @@ interface UsedOutcomeShape {
  */
 export const POWERUP_LABELS: Readonly<Record<PowerupType, string>> = {
   windowRestore: '熨贴片',
-  randomRestore: '抖豆筛',
+  randomRestore: '挑色盘',
   trayRestore: '扫豆刷',
 };
 
@@ -199,7 +199,7 @@ export const POWERUP_LABELS: Readonly<Record<PowerupType, string>> = {
  */
 export const ALL_POWERUP_LABELS: Readonly<Record<AllPowerupType, string>> = {
   windowRestore: '熨贴片',
-  randomRestore: '抖豆筛',
+  randomRestore: '挑色盘',
   trayRestore: '扫豆刷',
   hourglass: '定格沙漏',
 };

@@ -15,6 +15,16 @@
 
 ---
 
+## WXG-T-1517
+- **标题**：beads·抖豆筛重塑为挑色盘(A+C全盘按色收孤豆)、三道具价格能力对等(v2.39)与正位光栅动效
+- **负责**：本会话 · **状态**：✅ 完成（2027-01-01）
+- **改动摘要**：
+  1. **GDD §3.6 v2.39 三道具对等重平衡与更名「挑色盘」**（`systems-index.md`、`gameplay-powerups.ts`、`daily-challenge.ts`、`detail-tips.ts`、`powerups.ts`、`powerup-cards.ts`、`meta-action-coordinator.ts`、`stamps-daily-prep.ts`）：`randomRestore` 显示名「抖豆筛」→「挑色盘」（内部 key 兼容）；四档价收拢 **90/90/100/100**（周预算 `240→280`）；三道具每阶单次可归位颗数高度对等 **24/30/36**（熨贴片 `SIDE=5`、`5×5/5×6/6×6`；挑色盘 `24/30/36`；扫豆刷额外 `0/6/12`）；四型升阶统一 `250/500`（合计 `3000` 豆）。
+  2. **A+C 纯算法与执行器**（新建 `systems/powerup-color-sieve.ts` 221L、`powerup/sieve-color-exec.ts` 301L）：默认自动选中全盘孤豆（8-连通错位簇 `size≤2`）最多的未完成颜色；优先从盘面拉回，盘面不足时顺手补取托盘同色豆（经 `pickSmartEvictLanding` 严格守 `BeadConservation`）。
+  3. **零误触切色与独立确认胶囊**（`powerup-layout.ts`、`aiming-controller.ts`、新建 `view/play-page/powerup/aim-sieve-overlay.ts`）：点击棋盘格/色板圆钮/托盘槽只切色、拖盘正常平移不误触，唯独点右侧独立确认胶囊才触发施放；单色透视压暗 + 目标正位亮框/轻斜扫预览 + 散落珠源弱脉冲点。
+  4. **3A 正位置珠面光栅与整色齐整波前间隔**（`motion-solver.ts`、`powerup-vfx-state.ts`、`feedback-fx.ts`、`cell-filled-render.ts`、`powerup-gpu-fx.ts`）：飞珠落定后停顿 `40ms` → 45° 双带瓷釉光栅 + 3 道细水平微光栅纹理线（`420ms`，零分配 scratch、零裸 hex）→ **+180ms 清晰呼吸间隔** → 再释放整色齐整 `colorWave` 与和弦。
+- **验证**：`typecheck` / `check:links` / `check:cocos-mask`（18 掩码 + 46 菜单纹理）/ `check:size` 全绿；`check:arch` 维持 4 项基线（0 新增违规）；新建 `powerup-color-sieve.test.ts` 5/5 及全部已更新道具套件通过；微信 Release `v1.0.417` 主包 **`3806.2 KB / 127 文件`**（距 4096 KB 红线余量 `289.8 KB`），已同步回主仓供预览。
+
 ## WXG-T-1516
 - **标题**：beads·托盘滑行/跨行跳槽补位、轻线性珠帘队列与大批量道具飞豆去线降噪
 - **负责**：本会话 · **状态**：✅ 完成（2027-01-01）

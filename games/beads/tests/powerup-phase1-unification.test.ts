@@ -204,8 +204,8 @@ describe('Phase 1 · 决策 1A：付费与广告腿统一智能执行 + GPU 光�
     const ev = h.emittedVfx.find((e) => e.powerupKind === 'randomRestore');
     expect(ev).toBeDefined();
     expect(ev!.kind).toBe('powerup-sweep');
-    expect(ev!.radiusPx).toBeGreaterThan(0);
-    expect(h.game.snapshot.powerupPlaqueText).toContain('筛出 ');
+    expect(ev!.beadCount).toBeGreaterThan(0);
+    expect(h.game.snapshot.powerupPlaqueText).toContain('挑色盘');
   });
 });
 

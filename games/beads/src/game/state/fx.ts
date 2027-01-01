@@ -7,7 +7,8 @@ import type { AllPowerupType, PowerupType } from '../../config/tuning/gameplay-p
 import { COMBO_TOAST_POOL_MAX } from '../../config/tuning/motion-feedback.js';
 import { FLIGHT_POOL_MAX, IMPACT_POOL_MAX, TIME_FLY_POOL_MAX, TRAY_SHIFT_MAX_SLOTS } from '../../config/tuning/motion-flight.js';
 import { DENIED_MAX_CELLS } from '../../config/tuning/motion-hint.js';
-import { GROUP_LAND_MAX, POWERUP_SWAP_ARC_MAX, SOLVER_MAX_CELLS } from '../../config/tuning/motion-solver.js';
+import { GROUP_LAND_MAX, POWERUP_SWAP_ARC_MAX, SIEVE_RASTER_MAX_CELLS, SOLVER_MAX_CELLS } from '../../config/tuning/motion-solver.js';
+import { SIEVE_MAX_CANDIDATE_COLORS } from '../../systems/powerup-color-sieve.js';
 
 import type { ColorCueMode } from '../state.js';
 
@@ -55,6 +56,18 @@ export interface FxSnapshotFields {
   aimingCol: number;
   aimingCount: number;
   aimingFragCount: number;
+  aimingColorIdx: number;
+  aimingTotalForColor: number;
+  aimingCanFinishColor: boolean;
+  aimingColorCount: number;
+  aimingColors: number[];
+  aimingColorFinishMask: number;
+  sieveRasterElapsedMs: number;
+  sieveRasterColorIdx: number;
+  sieveRasterCount: number;
+  sieveRasterCells: number[];
+  sieveRasterMinDiag: number;
+  sieveRasterSpanDiag: number;
   /** 定格沙漏跨屏彗星与冰霜波进度（0 = 非激活）。 */
   hourglassFxProgress: number;
   /** 道具结算浮牌（空串/0 = 非激活）。 */
@@ -239,6 +252,18 @@ export function createFxShard(): FxSnapshotFields {
     aimingCol: -1,
     aimingCount: 0,
     aimingFragCount: 0,
+    aimingColorIdx: -1,
+    aimingTotalForColor: 0,
+    aimingCanFinishColor: false,
+    aimingColorCount: 0,
+    aimingColors: new Array<number>(SIEVE_MAX_CANDIDATE_COLORS).fill(-1),
+    aimingColorFinishMask: 0,
+    sieveRasterElapsedMs: -1,
+    sieveRasterColorIdx: -1,
+    sieveRasterCount: 0,
+    sieveRasterCells: new Array<number>(SIEVE_RASTER_MAX_CELLS * 2).fill(-1),
+    sieveRasterMinDiag: 0,
+    sieveRasterSpanDiag: 1,
     hourglassFxProgress: 0,
     powerupPlaqueText: '',
     powerupPlaqueProgress: 0,

@@ -234,13 +234,13 @@ function dispatchWindowRestore(
   return ok;
 }
 
-/** 抖豆筛：按等级跨色相与构型分化（Lv1 素竹木 40% / Lv2 鎏金三波共振 70% / Lv3 鎏金紫漆旋风 6 弧+巨波+8 点星爆 100%） */
+/** 挑色盘（原抖豆筛）：按等级跨色相与构型分化（围绕正位归位质心发射星芒与共振波） */
 function dispatchRandomRestore(
   ev: VfxEmitEvent, host: PowerupGpuFxHost, decision: PowerupFxDecision,
 ): boolean {
   const cx = defaultCx(ev, host), cy = defaultCy(ev, host);
   const dur = Math.min(650, ev.durationMs > 0 ? ev.durationMs : 620);
-  const rawDiam = ev.radiusPx > 20 ? ev.radiusPx * 2.08 : (ev.radiusPx > 0 ? ev.radiusPx * 92 : 300);
+  const rawDiam = ev.radiusPx > 20 ? ev.radiusPx * 2.08 : (ev.radiusPx > 0 ? ev.radiusPx * 92 : 240);
   const ringDiam = Math.max(220, Math.min(host.designW - 24, Math.round(rawDiam)));
   const pal = resolvePowerupGpuPalette('randomRestore', host.themeId);
   const lv = Math.max(1, Math.min(3, Math.round(ev.tier || 1)));

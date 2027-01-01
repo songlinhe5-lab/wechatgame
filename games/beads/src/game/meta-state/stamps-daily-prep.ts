@@ -278,7 +278,7 @@ export class StampsDailyPrepController {
     }
 
     /**
-     * 领取备料周宝箱：`weeklyStep >= 7` ⇒ 发 100 豆 + `daily_drop` 附赠抖豆筛 ×1、步进归零、
+     * 领取备料周宝箱：`weeklyStep >= 7` ⇒ 发 100 豆 + `daily_drop` 附赠挑色盘 ×1、步进归零、
      * `weeklyChestClaims += 1`、发 `wallet:changed` 与 `daily_prep:weekly_chest`，返回 100；
      * 否则返回 `0` 零副作用。
      */

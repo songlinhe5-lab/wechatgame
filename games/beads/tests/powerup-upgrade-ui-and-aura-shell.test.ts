@@ -302,16 +302,13 @@ describe('WXG-T-1362 场景 2：门开 4 页签 + 道具升级页渲染契约', 
             expect(texts).toContain(ALL_POWERUP_LABELS[type]);
         }
         expect(texts.filter((t) => t === 'Lv1').length).toBe(4);
-        expect(texts).toContain('6×6 密集窗');
-        expect(texts).toContain('随机归 16 颗');
+        expect(texts).toContain('5×5 密集窗');
+        expect(texts).toContain('按色归 24 颗');
         expect(texts).toContain('清托盘+避选色');
         expect(texts).toContain('冻结 15–30 秒');
-        expect(texts).toContain('买1件 150豆');
-        expect(texts).toContain('升Lv2 400豆');
-        expect(texts).toContain('买1件 80豆');
+        expect(texts).toContain('买1件 100豆');
         expect(texts).toContain('升Lv2 250豆');
-        expect(texts).toContain('买1件 60豆');
-        expect(texts).toContain('升Lv2 200豆');
+        expect(texts).toContain('买1件 90豆');
         expect(texts.filter((t) => t === '库存 0/3').length).toBe(4);
         const layout = metaLayout(
             'skins', WALL_ROWS, r.shell.menuAnchors, true, 'buy', 'powerup-upgrade', 0,
@@ -366,8 +363,8 @@ describe('WXG-T-1362 场景 3：upgrade-powerup 确认页与扣款交易', () =>
         const texts = textsOf(cmds);
         expect(texts).toContain('道具升级');
         expect(texts).toContain('熨贴片 Lv1 → Lv2');
-        expect(texts).toContain('6×6 密集窗 → 6×7 加权窗');
-        expect(texts).toContain('消耗 400 豆');
+        expect(texts).toContain('5×5 密集窗 → 5×6 加权窗');
+        expect(texts).toContain('消耗 250 豆');
         expect(texts).toContain('取消');
         expect(texts).toContain('确认升级');
         expect(texts.some((t) => t.includes('试用'))).toBe(false);
@@ -383,38 +380,38 @@ describe('WXG-T-1362 场景 3：upgrade-powerup 确认页与扣款交易', () =>
     });
 
     it('余额不足：ok 返 false 不关窗、零扣款零升级、精确差额 warning Toast', () => {
-        const r = rig({ powerupUpgradeEnabled: true, seedMeta: { coins: 399 } });
+        const r = rig({ powerupUpgradeEnabled: true, seedMeta: { coins: 249 } });
         gotoPowerupTab(r.shell);
         const tap = pointFor(r.shell, 'skins', 'skin-powerup-upgrade', 0, 'buy', 'powerup-upgrade');
         expect(r.shell.tapMeta(tap.x, tap.y)).toBe(true);
         const ok = pointFor(r.shell, 'skin-confirm', 'skin-confirm-ok', undefined, 'upgrade-powerup', 'powerup-upgrade');
         expect(r.shell.tapMeta(ok.x, ok.y)).toBe(false);
         expect(r.shell.overlay).toBe('skin-confirm');
-        expect(r.shell.meta!.coins).toBe(399);
+        expect(r.shell.meta!.coins).toBe(249);
         expect(r.shell.meta!.powerupLevel('windowRestore')).toBe(1);
         expect(r.shell.play.powerupLevels.windowRestore).toBe(1);
         expect(textsOf(frame(r.shell))).toContain('豆子不足，还差 1 豆');
     });
 
-    it('成功链：Lv1→2 扣 400 回 skins + Toast；Lv2→3 扣 700；满阶点下钮轻提示不弹窗', () => {
-        const r = rig({ powerupUpgradeEnabled: true, seedMeta: { coins: 1100 } });
+    it('成功链：Lv1→2 扣 250 回 skins + Toast；Lv2→3 扣 500；满阶点下钮轻提示不弹窗', () => {
+        const r = rig({ powerupUpgradeEnabled: true, seedMeta: { coins: 750 } });
         gotoPowerupTab(r.shell);
         const tap = () => pointFor(r.shell, 'skins', 'skin-powerup-upgrade', 0, 'buy', 'powerup-upgrade');
         const ok = () => pointFor(r.shell, 'skin-confirm', 'skin-confirm-ok', undefined, 'upgrade-powerup', 'powerup-upgrade');
         expect(r.shell.tapMeta(tap().x, tap().y)).toBe(true);
         frame(r.shell);
         expect(r.shell.tapMeta(ok().x, ok().y)).toBe(true);
-        expect(r.shell.meta!.coins).toBe(700);
+        expect(r.shell.meta!.coins).toBe(500);
         expect(r.shell.meta!.powerupLevel('windowRestore')).toBe(2);
         expect(r.shell.play.powerupLevels.windowRestore).toBe(2);
         expect(r.shell.overlay).toBe('skins');
         expect(textsOf(frame(r.shell))).toContain('已升至 Lv2');
 
-        // Lv2 → Lv3：确认页读数换档（按型 700 豆）
+        // Lv2 → Lv3：确认页读数换档（按型 500 豆）
         expect(r.shell.tapMeta(tap().x, tap().y)).toBe(true);
         const texts = textsOf(settledFrame(r.shell));
         expect(texts).toContain('熨贴片 Lv2 → Lv3');
-        expect(texts).toContain('消耗 700 豆');
+        expect(texts).toContain('消耗 500 豆');
         expect(r.shell.tapMeta(ok().x, ok().y)).toBe(true);
         expect(r.shell.meta!.coins).toBe(0);
         expect(r.shell.meta!.powerupLevel('windowRestore')).toBe(3);
