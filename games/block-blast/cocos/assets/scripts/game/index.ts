@@ -1,4 +1,5 @@
 export * from './config/tuning';
+export * from './config/skins/registry';
 export * from './core/types';
 export * from './core/PieceCatalog';
 export * from './core/BoardModel';
@@ -9,3 +10,4 @@ export * from './view/palette';
 export * from './view/Layout';
 export * from './view/InputHandler';
 export * from './view/Renderer';
+export * from './view/SkinPainter';

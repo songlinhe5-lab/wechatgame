@@ -1,4 +1,5 @@
 export * from './config/tuning.js';
+export * from './config/skins/registry.js';
 export * from './core/types.js';
 export * from './core/PieceCatalog.js';
 export * from './core/BoardModel.js';
@@ -9,3 +10,4 @@ export * from './view/palette.js';
 export * from './view/Layout.js';
 export * from './view/InputHandler.js';
 export * from './view/Renderer.js';
+export * from './view/SkinPainter.js';

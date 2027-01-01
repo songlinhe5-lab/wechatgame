@@ -456,7 +456,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4679,
       "lines": 151,
-      "sha256": "c9c622ece3897d24e56501fb7a2f3f7bb8ae191fcdb6d7149bbdc65d8f22bc53",
+      "sha256": "c70dff85946b7781fbd153f93a9eca64913e0d9376c8a20c3cb30f93bba7f245",
       "tier": "normal",
       "sections": [
         {
@@ -465,7 +465,7 @@
           "startLine": 1,
           "endLine": 152,
           "tokens": 4666,
-          "summary": "生成：2026-12-31 · 由 tools/scripts/build-context-index.mjs 自动生成",
+          "summary": "生成：2027-01-01 · 由 tools/scripts/build-context-index.mjs 自动生成",
           "keywords": [
             "ctx",
             "BUDGET",
@@ -765,7 +765,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5220,
       "lines": 159,
-      "sha256": "ff9410f6a1f6a419956adb4f8a5f20d19aafb69f4294eb55ac33d845ce16ee89",
+      "sha256": "ba6bc9c51f5dbf62f1190277d8ae4a4dbc566d964b40ccc98f6e57871bcba767",
       "tier": "normal",
       "sections": [
         {
@@ -52297,17 +52297,17 @@
     },
     {
       "path": "games/block-blast/art/art-bible.md",
-      "tokens": 2840,
-      "lines": 102,
-      "sha256": "6b51322c3693a1804dcdbb7f6ab62b007564167247d4417dd05d80feb5a2ed24",
+      "tokens": 3467,
+      "lines": 117,
+      "sha256": "30020dbffc88a9157b14f2ac80712103afe1cde4785832db1e9b559660c4dca4",
       "tier": "normal",
       "sections": [
         {
-          "anchor": "§《巧拼方块消除》美术圣经（Art Bible · v1.0）",
+          "anchor": "§《巧拼方块消除》美术圣经（Art Bible · v1.1 双维高定换肤版）",
           "level": 1,
           "startLine": 1,
-          "endLine": 103,
-          "tokens": 2821,
+          "endLine": 118,
+          "tokens": 3441,
           "summary": "项目：巧拼方块消除（games/block-blast/ · AppID wx05dc5219138b14ce）",
           "keywords": [
             "Art",
@@ -52321,10 +52321,10 @@
         {
           "anchor": "§1 视觉锚点",
           "level": 2,
-          "startLine": 9,
-          "endLine": 14,
-          "tokens": 105,
-          "summary": "沉静深海蓝玻璃棋盘上，折射柔光、Q 弹通透的彩色倒角果冻积木。",
+          "startLine": 11,
+          "endLine": 17,
+          "tokens": 174,
+          "summary": "高辨识度 8×8 秩序棋盘 × 可自由混搭的「桌垫氛围 + 器物/果冻方块触感」高定桌面体验。",
           "keywords": [
             "视觉锚点"
           ]
@@ -52332,68 +52332,69 @@
         {
           "anchor": "§2 情绪板（文字锚定）",
           "level": 2,
-          "startLine": 15,
-          "endLine": 20,
-          "tokens": 189,
-          "summary": "秩序与严丝合缝：深海蓝低眩光底板 + 清晰圆角凹槽网格，空位与实块明度层级一眼分明，0.5 秒内完成落点判断，消除视觉粘",
+          "startLine": 18,
+          "endLine": 23,
+          "tokens": 202,
+          "summary": "严丝合缝的秩序感：棋盘外框、空格底槽与已落方块维持清晰明度层级，空格底槽与桌垫底色柔和收敛（不突兀发黑、不视觉粘连），0",
           "keywords": [
             "情绪板",
             "文字锚定"
           ]
         },
         {
-          "anchor": "§3 配色系统（WCAG 2.2 实测对比度）",
+          "anchor": "§3 双维高定换肤与配色系统（WCAG 2.2 实测）",
           "level": 2,
-          "startLine": 21,
-          "endLine": 71,
-          "tokens": 1176,
-          "summary": "所有非文本图形对比度按 WCAG 2.2 SC 1.4.11（≥ 3:1）实测验算，文本对比度按 WCAG 2.2 SC",
+          "startLine": 24,
+          "endLine": 87,
+          "tokens": 1730,
+          "summary": "所有非文本图形对比度按 WCAG 2.2 SC 1.4.11（≥ 3:1）实测验算，常规文本对比度按 WCAG 2.2 ",
           "keywords": [
             "WCAG",
-            "配色系统",
-            "实测对比度"
+            "双维高定换肤",
+            "与配色系统",
+            "实测"
           ]
         },
         {
-          "anchor": "§3.1 基础色板（方案 A：深海清透果冻）",
+          "anchor": "§3.1 维度一：桌垫注册表（`src/config/skins/board-mats.ts`）",
           "level": 3,
-          "startLine": 25,
-          "endLine": 38,
-          "tokens": 267,
-          "summary": "background #0F1E3A 全局深海蓝背景 低眩光护眼基调",
+          "startLine": 28,
+          "endLine": 40,
+          "tokens": 487,
+          "summary": "参考 beads 的三层台面垫结构（mat-variants.ts），每套桌垫由 3 个图层组成：",
           "keywords": [
-            "background",
-            "F1E3A",
-            "基础色板",
-            "方案",
-            "深海清透果冻"
+            "src/config/skins/board-mats.ts",
+            "src",
+            "config",
+            "skins",
+            "board",
+            "mats"
           ]
         },
         {
-          "anchor": "§3.2 元素类型配色（7 色对应 `palette.ts` `colorId: 1..7`）",
+          "anchor": "§3.2 维度二：方块材质注册表（`src/config/skins/block-styles.ts`）",
           "level": 3,
-          "startLine": 39,
-          "endLine": 50,
-          "tokens": 199,
-          "summary": "1 珊瑚红 CoralRed #FF5D6C 4.06:1 4.89:1 热烈、高焦点",
+          "startLine": 41,
+          "endLine": 66,
+          "tokens": 666,
+          "summary": "参考 beads 的材质四维档案（bead-material-feedback.ts），每套方块材质同时绑定7 色色板 ",
           "keywords": [
-            "palette.ts",
-            "colorId: 1..7",
-            "palette",
-            "colorId",
-            "CoralRed",
-            "FF5D6C"
+            "src/config/skins/block-styles.ts",
+            "src",
+            "config",
+            "skins",
+            "block",
+            "styles"
           ]
         },
         {
           "anchor": "§3.3 类型三重编码（色盲友好硬要求）",
           "level": 3,
-          "startLine": 51,
-          "endLine": 64,
-          "tokens": 316,
-          "summary": "严禁仅靠颜色区分方块类型；每个 colorId 强制具备颜色 + 居中低透明微几何纹理（默认 24%~28% 透明度融入",
+          "startLine": 67,
+          "endLine": 80,
+          "tokens": 237,
+          "summary": "严禁仅靠颜色区分方块类型；所有材质共享同一套居中低透明几何微纹（默认常开，透明度 24%~28% 融于材质表面，既提升精",
           "keywords": [
-            "colorId",
             "类型三重编码",
             "色盲友好硬要"
           ]
@@ -52401,10 +52402,10 @@
         {
           "anchor": "§3.4 特殊状态视觉语义锚定",
           "level": 3,
-          "startLine": 65,
-          "endLine": 71,
-          "tokens": 261,
-          "summary": "拖拽吸附预览影：空格底槽上叠加当前拖拽块同色半透明投影（alpha 0.45）+ 柔和白边。",
+          "startLine": 81,
+          "endLine": 87,
+          "tokens": 197,
+          "summary": "拖拽吸附预览影：空格底槽叠加当前拖拽块同色半透明投影（alpha 0.45）+ 柔和白边。",
           "keywords": [
             "alpha",
             "特殊状态视觉",
@@ -52414,9 +52415,9 @@
         {
           "anchor": "§4 构图与布局",
           "level": 2,
-          "startLine": 72,
-          "endLine": 79,
-          "tokens": 265,
+          "startLine": 88,
+          "endLine": 95,
+          "tokens": 209,
           "summary": "设计分辨率与安全区：严格引用 systems-index.md §3.1 冻结常量（DESIGN_W、DESIGN_H、",
           "keywords": [
             "§3.1",
@@ -52430,10 +52431,10 @@
         {
           "anchor": "§5 形状语言",
           "level": 2,
-          "startLine": 80,
-          "endLine": 84,
-          "tokens": 119,
-          "summary": "外圆内方、全圆角亲和：棋盘外框、单格方块、按钮与弹窗统一采用圆角矩形，杜绝锐利直角，贴合休闲解压的零焦虑气质。",
+          "startLine": 96,
+          "endLine": 100,
+          "tokens": 86,
+          "summary": "全圆角亲和：棋盘外框、单格方块、按钮与弹窗统一使用圆角矩形，避免生硬锐角。",
           "keywords": [
             "形状语言"
           ]
@@ -52441,10 +52442,10 @@
         {
           "anchor": "§6 元素视觉语言（逐项）",
           "level": 2,
-          "startLine": 85,
-          "endLine": 91,
-          "tokens": 293,
-          "summary": "标题首页（极简）：深海蓝背景 + 居中柔和光晕 + 4×4 彩色果冻块装饰徽标 + 《巧拼方块消除》大号圆润中文标题 +",
+          "startLine": 101,
+          "endLine": 106,
+          "tokens": 229,
+          "summary": "极简标题首页：当前激活桌垫背景 + 居中 4×4 当前材质方块装饰徽标 + 《巧拼方块消除》大号圆润中文标题 + 主按钮",
           "keywords": [
             "元素视觉语言",
             "逐项"
@@ -52453,21 +52454,22 @@
         {
           "anchor": "§7 动效气质",
           "level": 2,
-          "startLine": 92,
-          "endLine": 98,
-          "tokens": 196,
-          "summary": "落位 Q 弹：短促轻快（约 180ms，1.0 → 1.15 → 1.0），不拖泥带水。",
+          "startLine": 107,
+          "endLine": 113,
+          "tokens": 195,
+          "summary": "落位弹性：按当前 BlockStyle 档案驱动非均匀挤压与回弹（约 180ms）。",
           "keywords": [
+            "BlockStyle",
             "动效气质"
           ]
         },
         {
           "anchor": "§8 材质与光照（程序化实现与包体承诺）",
           "level": 2,
-          "startLine": 99,
-          "endLine": 103,
-          "tokens": 165,
-          "summary": "统一顶光源：所有方块与按钮统一采用「正上方偏左」柔和顶光——顶沿亮、底沿暗，模拟半透明果冻/糖果积木的厚度感。",
+          "startLine": 114,
+          "endLine": 118,
+          "tokens": 173,
+          "summary": "统一顶光源：所有桌垫与方块统一采用「正上方偏左」柔和顶光，保证跨桌垫、跨方块自由混搭时画面光影始终协调。",
           "keywords": [
             "材质与光照",
             "程序化实现与",
@@ -63250,7 +63252,7 @@
       "path": "memory/INDEX.md",
       "tokens": 16067,
       "lines": 383,
-      "sha256": "c6b6a5fd952ba9ae04be70214c57c02461952b8d48d7d371acb1af76a8a123a8",
+      "sha256": "d0717e50f76c15f1e319f1abcfd2a9e5e8fbaf2a6dab306f4e4b6cd963470b05",
       "tier": "normal",
       "sections": [
         {
@@ -63341,7 +63343,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-12-31.md` — 1,720 tok｜4 节｜**蒸馏到期 2027-01-30**（剩 30 天）",
+          "anchor": "§`memory/2026-12-31.md` — 1,720 tok｜4 节｜**蒸馏到期 2027-01-30**（剩 29 天）",
           "level": 3,
           "startLine": 73,
           "endLine": 81,
@@ -63357,7 +63359,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-12-18.md` — 321 tok｜1 节｜**蒸馏到期 2027-01-17**（剩 17 天）",
+          "anchor": "§`memory/2026-12-18.md` — 321 tok｜1 节｜**蒸馏到期 2027-01-17**（剩 16 天）",
           "level": 3,
           "startLine": 82,
           "endLine": 87,
@@ -63373,7 +63375,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-12-13.md` — 2,022 tok｜5 节｜**蒸馏到期 2027-01-12**（剩 12 天）",
+          "anchor": "§`memory/2026-12-13.md` — 2,022 tok｜5 节｜**蒸馏到期 2027-01-12**（剩 11 天）",
           "level": 3,
           "startLine": 88,
           "endLine": 97,
@@ -63389,7 +63391,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-22.md` — 398 tok｜0 节｜**蒸馏已到期（2026-11-21，已过期 40 天）**",
+          "anchor": "§`memory/2026-10-22.md` — 398 tok｜0 节｜**蒸馏已到期（2026-11-21，已过期 41 天）**",
           "level": 3,
           "startLine": 98,
           "endLine": 102,
@@ -63404,7 +63406,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-21.md` — 5,478 tok｜10 节｜**蒸馏已到期（2026-11-20，已过期 41 天）**",
+          "anchor": "§`memory/2026-10-21.md` — 5,478 tok｜10 节｜**蒸馏已到期（2026-11-20，已过期 42 天）**",
           "level": 3,
           "startLine": 103,
           "endLine": 117,
@@ -63420,7 +63422,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-20.md` — 1,785 tok｜4 节｜**蒸馏已到期（2026-11-19，已过期 42 天）**",
+          "anchor": "§`memory/2026-10-20.md` — 1,785 tok｜4 节｜**蒸馏已到期（2026-11-19，已过期 43 天）**",
           "level": 3,
           "startLine": 118,
           "endLine": 126,
@@ -63436,7 +63438,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-14.md` — 142 tok｜2 节｜2 节已外移｜**蒸馏已到期（2026-11-13，已过期 48 天）**",
+          "anchor": "§`memory/2026-10-14.md` — 142 tok｜2 节｜2 节已外移｜**蒸馏已到期（2026-11-13，已过期 49 天）**",
           "level": 3,
           "startLine": 127,
           "endLine": 133,
@@ -63452,7 +63454,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-13.md` — 4,542 tok｜8 节｜5 节已外移｜**蒸馏已到期（2026-11-12，已过期 49 天）**",
+          "anchor": "§`memory/2026-10-13.md` — 4,542 tok｜8 节｜5 节已外移｜**蒸馏已到期（2026-11-12，已过期 50 天）**",
           "level": 3,
           "startLine": 134,
           "endLine": 146,
@@ -63468,7 +63470,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-12.md` — 6,315 tok｜7 节｜**蒸馏已到期（2026-11-11，已过期 50 天）**",
+          "anchor": "§`memory/2026-10-12.md` — 6,315 tok｜7 节｜**蒸馏已到期（2026-11-11，已过期 51 天）**",
           "level": 3,
           "startLine": 147,
           "endLine": 158,
@@ -63484,7 +63486,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-10.md` — 2,825 tok｜2 节｜**蒸馏已到期（2026-11-09，已过期 52 天）**",
+          "anchor": "§`memory/2026-10-10.md` — 2,825 tok｜2 节｜**蒸馏已到期（2026-11-09，已过期 53 天）**",
           "level": 3,
           "startLine": 159,
           "endLine": 165,
@@ -63499,7 +63501,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-09.md` — 358 tok｜0 节｜**蒸馏已到期（2026-11-08，已过期 53 天）**",
+          "anchor": "§`memory/2026-10-09.md` — 358 tok｜0 节｜**蒸馏已到期（2026-11-08，已过期 54 天）**",
           "level": 3,
           "startLine": 166,
           "endLine": 170,
@@ -63514,7 +63516,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-07.md` — 5,905 tok｜4 节｜**蒸馏已到期（2026-11-06，已过期 55 天）**",
+          "anchor": "§`memory/2026-10-07.md` — 5,905 tok｜4 节｜**蒸馏已到期（2026-11-06，已过期 56 天）**",
           "level": 3,
           "startLine": 171,
           "endLine": 179,
@@ -63530,7 +63532,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-06.md` — 2,680 tok｜2 节｜**蒸馏已到期（2026-11-05，已过期 56 天）**",
+          "anchor": "§`memory/2026-10-06.md` — 2,680 tok｜2 节｜**蒸馏已到期（2026-11-05，已过期 57 天）**",
           "level": 3,
           "startLine": 180,
           "endLine": 186,
@@ -63546,7 +63548,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-05.md` — 4,344 tok｜0 节｜**蒸馏已到期（2026-11-04，已过期 57 天）**",
+          "anchor": "§`memory/2026-10-05.md` — 4,344 tok｜0 节｜**蒸馏已到期（2026-11-04，已过期 58 天）**",
           "level": 3,
           "startLine": 187,
           "endLine": 191,
@@ -63561,7 +63563,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-04.md` — 28,255 tok｜14 节｜14 节已外移｜**蒸馏已到期（2026-11-03，已过期 58 天）**",
+          "anchor": "§`memory/2026-10-04.md` — 28,255 tok｜14 节｜14 节已外移｜**蒸馏已到期（2026-11-03，已过期 59 天）**",
           "level": 3,
           "startLine": 192,
           "endLine": 210,
@@ -63577,7 +63579,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-10-03.md` — 79 tok｜1 节｜1 节已外移｜**蒸馏已到期（2026-11-02，已过期 59 天）**",
+          "anchor": "§`memory/2026-10-03.md` — 79 tok｜1 节｜1 节已外移｜**蒸馏已到期（2026-11-02，已过期 60 天）**",
           "level": 3,
           "startLine": 211,
           "endLine": 216,
@@ -63593,7 +63595,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-29.md` — 7,239 tok｜0 节｜**蒸馏已到期（2026-10-29，已过期 63 天）**",
+          "anchor": "§`memory/2026-09-29.md` — 7,239 tok｜0 节｜**蒸馏已到期（2026-10-29，已过期 64 天）**",
           "level": 3,
           "startLine": 217,
           "endLine": 221,
@@ -63608,7 +63610,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-28.md` — 1,352 tok｜10 节｜9 节已外移｜**蒸馏已到期（2026-10-28，已过期 64 天）**",
+          "anchor": "§`memory/2026-09-28.md` — 1,352 tok｜10 节｜9 节已外移｜**蒸馏已到期（2026-10-28，已过期 65 天）**",
           "level": 3,
           "startLine": 222,
           "endLine": 236,
@@ -63624,7 +63626,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-27.md` — 6,212 tok｜3 节｜**蒸馏已到期（2026-10-27，已过期 65 天）**",
+          "anchor": "§`memory/2026-09-27.md` — 6,212 tok｜3 节｜**蒸馏已到期（2026-10-27，已过期 66 天）**",
           "level": 3,
           "startLine": 237,
           "endLine": 244,
@@ -63640,7 +63642,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-22.md` — 1,263 tok｜1 节｜**蒸馏已到期（2026-10-22，已过期 70 天）**",
+          "anchor": "§`memory/2026-09-22.md` — 1,263 tok｜1 节｜**蒸馏已到期（2026-10-22，已过期 71 天）**",
           "level": 3,
           "startLine": 245,
           "endLine": 250,
@@ -63656,7 +63658,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-17.md` — 6,817 tok｜12 节｜**蒸馏已到期（2026-10-17，已过期 75 天）**",
+          "anchor": "§`memory/2026-09-17.md` — 6,817 tok｜12 节｜**蒸馏已到期（2026-10-17，已过期 76 天）**",
           "level": 3,
           "startLine": 251,
           "endLine": 267,
@@ -63672,7 +63674,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-16.md` — 4,236 tok｜7 节｜1 节已外移｜**蒸馏已到期（2026-10-16，已过期 76 天）**",
+          "anchor": "§`memory/2026-09-16.md` — 4,236 tok｜7 节｜1 节已外移｜**蒸馏已到期（2026-10-16，已过期 77 天）**",
           "level": 3,
           "startLine": 268,
           "endLine": 279,
@@ -63688,7 +63690,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-15.md` — 3,449 tok｜12 节｜6 节已外移｜**蒸馏已到期（2026-10-15，已过期 77 天）**",
+          "anchor": "§`memory/2026-09-15.md` — 3,449 tok｜12 节｜6 节已外移｜**蒸馏已到期（2026-10-15，已过期 78 天）**",
           "level": 3,
           "startLine": 280,
           "endLine": 296,
@@ -63704,7 +63706,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-14.md` — 6,911 tok｜23 节｜7 节已外移｜**蒸馏已到期（2026-10-14，已过期 78 天）**",
+          "anchor": "§`memory/2026-09-14.md` — 6,911 tok｜23 节｜7 节已外移｜**蒸馏已到期（2026-10-14，已过期 79 天）**",
           "level": 3,
           "startLine": 297,
           "endLine": 324,
@@ -63720,7 +63722,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-13.md` — 6,645 tok｜16 节｜**蒸馏已到期（2026-10-13，已过期 79 天）**",
+          "anchor": "§`memory/2026-09-13.md` — 6,645 tok｜16 节｜**蒸馏已到期（2026-10-13，已过期 80 天）**",
           "level": 3,
           "startLine": 325,
           "endLine": 345,
@@ -63736,7 +63738,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-12.md` — 3,132 tok｜13 节｜4 节已外移｜**蒸馏已到期（2026-10-12，已过期 80 天）**",
+          "anchor": "§`memory/2026-09-12.md` — 3,132 tok｜13 节｜4 节已外移｜**蒸馏已到期（2026-10-12，已过期 81 天）**",
           "level": 3,
           "startLine": 346,
           "endLine": 363,
@@ -63752,7 +63754,7 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-09-11.md` — 5,617 tok｜11 节｜**蒸馏已到期（2026-10-11，已过期 81 天）**",
+          "anchor": "§`memory/2026-09-11.md` — 5,617 tok｜11 节｜**蒸馏已到期（2026-10-11，已过期 82 天）**",
           "level": 3,
           "startLine": 364,
           "endLine": 384,

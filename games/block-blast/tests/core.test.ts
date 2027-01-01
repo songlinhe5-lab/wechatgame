@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { App, createRng } from '@wxgame/framework';
 import {
+  BLOCK_STYLE_IDS,
+  BOARD_MAT_IDS,
   BOARD_SIZE,
   BoardModel,
+  DEFAULT_SKIN_SELECTION,
   GameCore,
   MIN_BANNER_SAFE_GAP,
   PIECE_CATALOG,
@@ -15,6 +18,7 @@ import {
   hasPlayableOrder,
   hitTestTraySlot,
   pointerToBoardAnchor,
+  resolveSkinTheme,
 } from '../src/index.js';
 
 describe('PieceCatalog & BoardModel', () => {
@@ -181,7 +185,7 @@ describe('Greybox View Layout, InputHandler & RenderModel', () => {
     expect(vm.tray.length).toBe(3);
   });
 
-  it('boots createBlockBlastGame via @wxgame/framework App and emits draw commands', () => {
+  it('boots createBlockBlastGame via @wxgame/framework App across title & playing screens', () => {
     const game = createBlockBlastGame({ seed: 'game-contract-seed', fresh: true });
     const app = new App({
       game,
@@ -197,12 +201,69 @@ describe('Greybox View Layout, InputHandler & RenderModel', () => {
     app.startHostDriven();
     app.tick(1 / 60);
 
+    expect(game.activeScreen).toBe('title');
+    expect(renderedCmds).toBeGreaterThan(20);
+
+    game.enterPlay();
+    app.tick(1 / 60);
+
+    expect(game.activeScreen).toBe('playing');
     expect(renderedCmds).toBeGreaterThan(64);
     expect(game.snapshot.tray.filter((s) => s !== null).length).toBe(3);
     expect(app.services.storage.get('block-blast:save:v1')).toBeTruthy();
 
     game.refreshTray();
     expect(game.snapshot.tray.filter((s) => s !== null).length).toBe(3);
+    app.dispose();
+  });
+});
+
+describe('Dual-Axis Haute-Couture Skin System (Board Mat × Block Style)', () => {
+  it('resolves all 3x3 mat × block combinations and blocks prototype-chain keys', () => {
+    expect(BOARD_MAT_IDS).toEqual(['deep-sea', 'celadon-glaze', 'creamy-wood']);
+    expect(BLOCK_STYLE_IDS).toEqual(['jelly', 'celadon', 'wood']);
+
+    for (const matId of BOARD_MAT_IDS) {
+      for (const styleId of BLOCK_STYLE_IDS) {
+        const theme = resolveSkinTheme(matId, styleId);
+        expect(theme.mat.id).toBe(matId);
+        expect(theme.blockStyle.id).toBe(styleId);
+        expect(theme.palette.pieceColors.length).toBe(8);
+      }
+    }
+
+    const fallback = resolveSkinTheme('__proto__', 'constructor');
+    expect(fallback.mat.id).toBe(DEFAULT_SKIN_SELECTION.matId);
+    expect(fallback.blockStyle.id).toBe(DEFAULT_SKIN_SELECTION.blockStyleId);
+  });
+
+  it('cycles mat and block styles and persists selection in block-blast:skin:v1', () => {
+    const adCalls: string[] = [];
+    const game = createBlockBlastGame({
+      seed: 'skin-persist-seed',
+      fresh: true,
+      onRequestRewardedAd: (placement, onGranted) => {
+        adCalls.push(placement);
+        onGranted();
+      },
+    });
+    const app = new App({
+      game,
+      designWidth: 750,
+      designHeight: 1334,
+      seed: 'skin-persist-seed',
+    });
+    app.startHostDriven();
+
+    expect(game.skinSelection).toEqual(DEFAULT_SKIN_SELECTION);
+    expect(game.cycleBoardMat()).toBe('celadon-glaze');
+    expect(game.cycleBlockStyle()).toBe('celadon');
+    expect(app.services.storage.get('block-blast:skin:v1')).toBe(
+      JSON.stringify({ matId: 'celadon-glaze', blockStyleId: 'celadon' }),
+    );
+
+    game.refreshTray();
+    expect(adCalls).toEqual(['refresh_tray']);
     app.dispose();
   });
 });
