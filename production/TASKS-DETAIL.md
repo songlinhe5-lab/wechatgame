@@ -15,6 +15,15 @@
 
 ---
 
+## WXG-T-1515
+
+**tooling·build-cocos支持单游戏独立.env.local** · 负责：本会话 · 状态：✅ **完成（2027-01-01）**
+
+- **改动**：
+  - `tools/scripts/build-cocos.mjs`：`stagePlatformConfig` 增加 `gameDir` 参数，合并优先级改为 `process.env` > `games/<game>/.env.local` > 仓库根 `.env.local`；日志仅打印 AppID 来源标签（不输出明文）。
+  - 配套双游戏工作流：建立永久 worktree `~/Development/workspace/wechatgame-block-blast`（`block-blast/develop`），迁移本地配置/私钥并清理主仓 `develop` 下残留 `games/block-blast/`；`block-blast` 微信构建模板脱敏为 `touristappid`，真实 AppID 写入本机 `games/block-blast/.env.local`（`.gitignore` 已覆盖）。
+- **验证**：`node --check tools/scripts/build-cocos.mjs`、三级优先级合并自检、`pnpm run check:secrets`、`pnpm run check:tasks` 全绿。
+
 ## WXG-T-1512
 
 **beads·移除毕业灵光常驻盘面双层矩形光框** · 负责：本会话 · 状态：✅ **完成（2027-01-01）**
