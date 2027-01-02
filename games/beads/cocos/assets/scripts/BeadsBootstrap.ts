@@ -27,7 +27,7 @@ import {
   type RawPlatformRuntimeConfig,
 } from './game/config/ad-placements';
 import { TELEMETRY_ENDPOINT } from './game/config/tuning';
-import { DESIGN_W, liveDesignHeight, liveVisibleXMaxVal, liveVisibleXMinVal, setLiveDesignHeight, setLiveVisibleXBounds } from './game/config/tuning/layout';
+import { contentRimWidthVal, DESIGN_W, liveDesignHeight, liveVisibleXMaxVal, liveVisibleXMinVal, setLiveDesignHeight, setLiveVisibleXBounds } from './game/config/tuning/layout';
 import { VFX_EVENT_BUS_TOPIC, type VfxEmitEvent, type VfxThemeId } from './game/config/vfx-events';
 import { resolveActiveVfxThemeId } from './game/config/vfx-theme-manifest';
 import { createBeadsAppPlugins, createBeadsShell, type BeadsShell } from './game/index';
@@ -257,7 +257,7 @@ export class BeadsBootstrap extends Bootstrap {
           const d = self._ensureVfxDirector();
           if (!d || !d.isReady || d.tier <= 0) return;
           const designH = liveDesignHeight();
-          d.setDesignSize(DESIGN_W, designH);
+          d.setDesignSize(DESIGN_W, designH); d.setContentWidth(contentRimWidthVal());
           if (snap) {
             const nextTheme = resolveActiveVfxThemeId(snap.vfxThemeId);
             if (nextTheme !== self._lastVfxTheme) {
@@ -298,7 +298,7 @@ export class BeadsBootstrap extends Bootstrap {
         } else if ((flags & VFX_LC_CAMERA_FADE) !== 0) {
           d.fadeOutBoardMediumFx(70);
         }
-        d.setDesignSize(DESIGN_W, liveDesignHeight());
+        d.setDesignSize(DESIGN_W, liveDesignHeight()); d.setContentWidth(contentRimWidthVal());
         if (snap) {
           const nextTheme = resolveActiveVfxThemeId(snap.vfxThemeId);
           if (nextTheme !== self._lastVfxTheme) {
@@ -311,6 +311,7 @@ export class BeadsBootstrap extends Bootstrap {
           }
           if (snap.beadStyle) d.setBeadStyle(snap.beadStyle);
         }
+        d.syncHourglassFreeze(inPlay && !metaOpen && isPlaying && snap ? snap.hourglassFreezeRemainingSec : 0);
       },
       onDispose(): void {
         offVfx?.();

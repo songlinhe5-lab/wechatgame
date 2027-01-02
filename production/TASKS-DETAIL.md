@@ -15,6 +15,15 @@
 
 ---
 
+## WXG-T-1520
+- **标题**：beads·道具与连击动效定稿(扫豆刷全程彗尾/连击5阶暖色/沙漏常驻霜框与1050内容区适配)
+- **负责**：本会话 · **状态**：✅ 完成（2027-01-02）
+- **改动摘要**：
+  1. **扫豆刷纯净贴盘与全程飞豆彗尾（v17–v19）**：`powerup-gpu-fx.ts::dispatchTrayRestore` 彻底去紫、移除中央竖向风弧/中心黄点与右侧空白冲天斜线/孤立套豆金圈，所有光效紧贴托盘（Lv1 细素竹扫带 → Lv2 宽琥珀扫带+暖金内辉 → Lv3 4 束耀金宽扫带+托盘鎏金流光外框+三层右端收锋金星）；`draw-combo-vfx.ts::drawFlights` 用 `trayBatchFlight` 取代短命 `powerupFxKind !== ''` 判定、并发阈值 `8→16`，升级双层彗星拖尾（暖金外晕 + 象牙白亮芯 + 沿尾星尘），确保 16 颗飞豆全程不断档；`vfx-events.ts` `stride=2`、`vfx-pool-runner.ts` 丝带段寿命上限 `135→280ms`、星尘透明度提至 `0.50–0.72`；同步更新 `powerup-phase1-unification.test.ts` 2 条旧阈值断言。
+  2. **盘中连击无牌匾 5 阶段暖色升温（配色 A，预留 Lv5）**：`wood-palette.ts` 新增单源 `COMBO_TIER_STAGES` / `comboTierStage()`（Lv1 象牙白 `#FFF6E8` → Lv2 蜜桃金 `#FFE082` → Lv3 炽琥珀 `#FFB732` → Lv4 熔岩橙红 `#FF6A3D` → Lv5 预留绯红金焰 `#FF4D7D`）；接入 `draw-combo-vfx.ts`（GPU 无框立体描边飘字/心流晕）、`plaque-vfx.ts::drawComboSparks`（Lv1–Lv5 阶梯单/双/三层冲击波环+光晕+火星）、`vfx-pool-runner.ts`（GPU 环时长 220/280/360/460/500ms 与猫爪放大）。
+  3. **定格沙漏常驻霜框闪烁、平滑淡出与 1050 最大内容区适配**：`vfx-pool-runner.ts`（318L ≤ 320L）新增 `_freezeRemSec` / `setHourglassFreeze()`、`rimFrost` 三阶段包络（350ms 渐入 → 冻结全程呼吸闪烁、末 2s 加速预警 → 归零 650ms 二次平滑淡出回收）与旧槽去重；`vfx-director.ts` 新增 `syncHourglassFreeze()` 与 `setContentWidth()`；`BeadsBootstrap.ts` 接入同步；`shared.ts::celadonRimAlpha` 同步呼吸并在末 0.5s 平滑收尾；`aim-overlay.ts` 新增青瓷玻璃微沙漏徽记（`capLeft - 18`）；`layout.ts` 新增 `CONTENT_MAX_W = 1050` / `contentRimWidthVal()` / `contentRimXMinVal()` / `contentRimXMaxVal()`，确保宽屏下 2D 与 GPU 霜纹均严守 1050 实景内容区边界不溢入两侧高斯模糊填充区。
+- **验证**：v17–v19 纯 Cocos 3.8.8 (WebGL) 多等级前后对比视频（`compare-v19-01-tray-lv1-to-lv3.mp4`、`compare-v18-02-combo-lv1-to-lv4.mp4`、`compare-v17-03-hourglass-lv1-to-lv3-and-rim.mp4`）与 `1400×1334` 宽屏实拍（`verify-v19-hourglass-widescreen-1400x1334.png`，`directorContentW: 1050`）均经用户确认满意；`framework:sync:check` / `check:links` / `typecheck` / `check:tasks` / `harness:build` / `harness:smoke` / `kb:check` 全绿；10 套定向单测 **89/89** 全绿；`check:arch` 维持 `develop` 既有 3 项基线（0 新增违规）；`vfx-pool-runner.ts` **318L**（≤320L），`draw-combo-vfx.ts` **774L**（≤785L），`vfx-events.ts` **497L**（≤500L）。
+
 ## WXG-T-1519
 - **标题**：beads·道具动效定稿(烫纸熨贴/撞球扫刷/胡桃木分豆碟与DockC)
 - **负责**：本会话 · **状态**：✅ 完成（2027-01-02）

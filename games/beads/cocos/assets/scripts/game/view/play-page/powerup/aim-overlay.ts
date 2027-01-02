@@ -12,7 +12,7 @@ import {
   HOURGLASS_THAW_WARN_S,
   type AllPowerupType,
 } from '../../../config/tuning/gameplay-powerups';
-import { liveDesignHeight, liveVisibleXMaxVal, liveVisibleXMinVal } from '../../../config/tuning/layout';
+import { contentRimXMaxVal, contentRimXMinVal, liveDesignHeight, liveVisibleXMaxVal, liveVisibleXMinVal } from '../../../config/tuning/layout';
 import { aimCancelBannerRect, aimConfirmCapsuleRect, trayConfirmCapsuleRect } from '../../../config/tuning/powerup-layout';
 import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../../../config/wood-palette';
 import type { BeadsSnapshot } from '../../../game/state';
@@ -242,7 +242,12 @@ export function drawPowerupCardCrisisGlow(
   });
 }
 
-/** 定格沙漏激活期间，在顶部倒计时胶囊下方绘制收缩式青瓷冻结条（末 2s 琥珀解冻预警）。 */
+const hgGlassTop: number[] = [0, 0, 0, 0, 0, 0];
+const hgGlassBot: number[] = [0, 0, 0, 0, 0, 0];
+const hgSandTop: number[] = [0, 0, 0, 0, 0, 0];
+const hgSandBot: number[] = [0, 0, 0, 0, 0, 0];
+
+/** 定格沙漏激活期间，在顶部倒计时胶囊下方绘制收缩式青瓷冻结条 + 左侧程序化青瓷玻璃微沙漏徽记（末 2s 琥珀解冻预警）。 */
 export function drawHourglassFreezeBar(
   builder: RenderModelBuilder,
   snap: BeadsSnapshot,
@@ -259,6 +264,38 @@ export function drawHourglassFreezeBar(
   const barColor = thawing ? WOOD_CONTROL_INK.amberTabBorder : PLAY_PLAN_D_TOKENS.celadonRim;
   const barH = 8;
   const barY = capBottom - 13;
+
+  // v17 器物化青瓷玻璃微沙漏徽记（零分配 scratch 多边形，距冻结条 18px 留白防拥挤）
+  const hx = capLeft - 18;
+  const hy = barY + 3;
+  const hw = 9.5;
+  const hh = 12;
+  hgGlassTop[0] = hx - hw; hgGlassTop[1] = hy + hh;
+  hgGlassTop[2] = hx + hw; hgGlassTop[3] = hy + hh;
+  hgGlassTop[4] = hx; hgGlassTop[5] = hy;
+  hgGlassBot[0] = hx; hgGlassBot[1] = hy;
+  hgGlassBot[2] = hx + hw; hgGlassBot[3] = hy - hh;
+  hgGlassBot[4] = hx - hw; hgGlassBot[5] = hy - hh;
+  builder.polygon(hgGlassTop, { fill: withAlpha(WOOD_CONTROL_INK.warmCreamSub, 0.28 * pulse), stroke: withAlpha(barColor, 0.92 * pulse), lineWidth: 1.5 }, 6);
+  builder.polygon(hgGlassBot, { fill: withAlpha(WOOD_CONTROL_INK.warmCreamSub, 0.24 * pulse), stroke: withAlpha(barColor, 0.92 * pulse), lineWidth: 1.5 }, 6);
+  const topH = Math.max(0.15, ratio) * (hh - 2);
+  const topW = hw * 0.78 * Math.max(0.15, ratio);
+  hgSandTop[0] = hx - topW; hgSandTop[1] = hy + topH;
+  hgSandTop[2] = hx + topW; hgSandTop[3] = hy + topH;
+  hgSandTop[4] = hx; hgSandTop[5] = hy + 1;
+  builder.polygon(hgSandTop, { fill: withAlpha(barColor, 0.88 * pulse) }, 6);
+  const botRatio = 1 - ratio;
+  if (botRatio > 0.04) {
+    const botH = (0.18 + 0.72 * botRatio) * (hh - 2);
+    const botW = hw * 0.82 * (0.28 + 0.72 * botRatio);
+    hgSandBot[0] = hx; hgSandBot[1] = hy - hh + 2 + botH;
+    hgSandBot[2] = hx + botW; hgSandBot[3] = hy - hh + 2;
+    hgSandBot[4] = hx - botW; hgSandBot[5] = hy - hh + 2;
+    builder.polygon(hgSandBot, { fill: withAlpha(barColor, 0.86 * pulse) }, 6);
+  }
+  builder.line(hx, hy, hx, hy - hh + 2, withAlpha(WOOD_CONTROL_INK.warmCreamSub, 0.58 * pulse), 1.0);
+  builder.rect(hx - hw - 2, hy + hh - 1, (hw + 2) * 2, 3.2, { fill: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.96), radius: 1.5 });
+  builder.rect(hx - hw - 2, hy - hh - 2.2, (hw + 2) * 2, 3.2, { fill: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.96), radius: 1.5 });
 
   builder.rect(capLeft + 4, barY, capW - 8, barH, {
     fill: withAlpha(WOOD_CONTROL_INK.walnutInset, 0.72),
@@ -280,11 +317,11 @@ export function drawHourglassFreezeBar(
   });
 }
 
-/** 全屏四边三阶青瓷冰霜晕（普通态与放大态通用，与 `drawUrgentScreenRim` 同构）。 */
+/** 最大内容区四边三阶青瓷冰霜晕（普通态/放大态/宽屏通用，严守 1050 实景内容区边界，不溢进两侧高斯模糊区）。 */
 export function drawCeladonScreenRim(builder: RenderModelBuilder, alpha: number): void {
   if (!(alpha > 0)) return;
-  const visXMin = liveVisibleXMinVal();
-  const visXMax = liveVisibleXMaxVal();
+  const visXMin = contentRimXMinVal();
+  const visXMax = contentRimXMaxVal();
   const fullW = visXMax - visXMin;
   const fullH = builder.height;
   const drawBand = (inset: number, thick: number, bandAlpha: number): void => {

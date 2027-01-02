@@ -180,6 +180,28 @@ export const COMBO_PLAQUE_INK = {
     lv4Text: '#FFF6E8',
 } as const;
 
+/** v18 连击 5 阶段暖色工坊升温过渡色表（配色 A，无牌匾飘字/冲击波/火星/光晕同源；Lv5 预留）。 */
+export interface ComboTierStagePalette {
+    readonly text: string;
+    readonly outline: string;
+    readonly ring: string;
+    readonly core: string;
+    readonly halo: string;
+}
+
+export const COMBO_TIER_STAGES: readonly ComboTierStagePalette[] = [
+    { text: '#FFF6E8', outline: '#5C3B1E', ring: '#D6B88C', core: '#FFFBF2', halo: '#E8D2AE' }, // Lv1 象牙白/浅竹金
+    { text: '#FFE082', outline: '#5C360E', ring: '#F0B429', core: '#FFF5CC', halo: '#F5C852' }, // Lv2 蜜桃金/暖蜜金
+    { text: '#FFB732', outline: '#5A2C06', ring: '#F28C18', core: '#FFF0B3', halo: '#F7A52C' }, // Lv3 炽琥珀/炽金
+    { text: '#FF6A3D', outline: '#541306', ring: '#E84118', core: '#FFE599', halo: '#F25A29' }, // Lv4 熔岩橙红/赤焰熔金
+    { text: '#FF4D7D', outline: '#4A0D25', ring: '#D91E5B', core: '#FFF3F8', halo: '#ED3B6F' }, // Lv5（预留）绯红金焰
+];
+
+export function comboTierStage(tier: number): ComboTierStagePalette {
+    const idx = tier >= 5 ? 4 : tier <= 1 ? 0 : Math.round(tier) - 1;
+    return COMBO_TIER_STAGES[idx]!;
+}
+
 /** `[WXG-T-1519]` 烘焙烫纸熨贴片色单源（纸面、折耳、热锋、釉面清光与珠面暖白高亮）。 */
 export const IRON_PARCHMENT_INK = {
     paperFill: '#FFFDF4',

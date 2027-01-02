@@ -74,7 +74,7 @@ export class BeadsVfxDirector extends Component {
   private readonly _loader = new VfxThemeLoader();
   private readonly _runner = new VfxPoolRunner();
   private _themeId: VfxThemeId = 'classic';
-  private _designW = 750; private _designH = 1334;
+  private _designW = 750; private _designH = 1334; private _contentW = 750;
   private _timeScale = 1; private _paused = false; private _reduceMotion = false;
   private _prewarmed = false; private _prewarmMs = 0;
   private _nowMs = 0; private _fpsSmoothed = 60; private _rngState = 0x9e3779b9;
@@ -139,11 +139,13 @@ export class BeadsVfxDirector extends Component {
   setTierOverride(tier: VfxQualityTier | null): void { this._ensureGovernor().setTierOverride(tier); }
   setTimeScale(scale: number): void { this._timeScale = Math.max(0.05, Math.min(2.0, scale)); }
   setDesignSize(w: number, h: number): void { if (w > 0 && w !== this._designW) this._designW = w; if (h > 0 && h !== this._designH) this._designH = h; }
+  setContentWidth(w: number): void { if (w > 0 && w !== this._contentW) this._contentW = w; }
   setPaused(paused: boolean): void { this._paused = paused; }
   setReduceMotion(enabled: boolean): void { this._reduceMotion = enabled; this._ensureGovernor().setReduceMotion(enabled); }
   setLegacyAdditiveMode(enabled: boolean): void { this._loader.setLegacyAdditiveMode(enabled); }
   setCatPawEasterEggEnabled(enabled: boolean): void { this._runner.setCatPawEasterEggEnabled(enabled); }
   setBeadStyle(style: string): void { this._runner.setBeadStyle(style); }
+  syncHourglassFreeze(remSec: number): void { this._runner.setHourglassFreeze(this._reduceMotion ? 0 : remSec); }
   resetForNewLevel(): void { const g = this._ensureGovernor(); g.resetForNewLevel(); saveDowngradeStreak(g.getMetrics(this._nowMs).historicalDowngradeStreak); this._runner.clearActiveSlots(); }
   fadeOutBoardMediumFx(fadeMs = 70): void { this._runner.fadeOutActive(fadeMs, false); }
   fadeOutForModal(fadeMs = 70): void { this._runner.fadeOutActive(fadeMs, true); }
@@ -219,6 +221,7 @@ export class BeadsVfxDirector extends Component {
         get reduceMotion() { return self._reduceMotion; },
         get designW() { return self._designW; },
         get designH() { return self._designH; },
+        get contentW() { return self._contentW > 0 ? self._contentW : self._designW; },
         get rimFlowMuted() { return self._ensureGovernor().isRimFlowMuted(self._nowMs); },
         get allowRimFlow() { return VFX_TIER_BUDGETS[self.tier].allowRimFlow && !self._reduceMotion; },
         nextRand: () => self._nextRand(),

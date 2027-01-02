@@ -4,7 +4,7 @@
  */
 import { Color, Node, ParticleSystem2D, Sprite, SpriteFrame, UITransform, Vec2, Vec4 } from 'cc';
 import { blendFlightColorHex, flightArcLiftPx, flightRibbonAgeAlpha, flightRibbonAgeScale, flightRibbonSpatialScale, flightRibbonTaperWidth, flightRibbonWakeDelayMs, normalizeVfxBeadColorHex, resolveFlightBatchPlan, resolveFlightMaterialProfile, VFX_GOVERNOR_TUNING, type VfxEmitEvent } from '../game/config/vfx-events';
-import { resolveImpactBatchPlan, resolveImpactMaterialProfile, resolveVfxThemePalette, VFX_PARTICLE_POOL_CAPS, type VfxAtlas8Slot, type VfxFinaleTemplate, type VfxParticlePresetKey } from '../game/config/vfx-theme-manifest';
+import { resolveImpactBatchPlan, resolveImpactMaterialProfile, resolveVfxThemePalette, VFX_PARTICLE_POOL_CAPS, type VfxAtlas8Slot, type VfxFinaleTemplate, type VfxParticlePresetKey } from '../game/config/vfx-theme-manifest'; import { comboTierStage } from '../game/config/wood-palette';
 import type { PowerupEasingKind, PowerupGpuSpawnSpec } from './powerup-gpu-fx';
 import type { VfxSlotMatKind, VfxSpriteSlotKey, VfxThemeLoader } from './vfx-theme-loader';
 
@@ -41,7 +41,7 @@ export class VfxPoolRunner {
   private readonly _burstPsPool: ParticleSlot[] = []; private readonly _trailPsPool: ParticleSlot[] = []; private readonly _finalePsPool: ParticleSlot[] = [];
   private _impactCur = 0; private _flightCur = 0; private _overlayCur = 0; private _ribbonCur = 0;
   private _burstCur = 0; private _trailCur = 0; private _finaleCur = 0;
-  private _activeParticles = 0; private _rimElapsedSec = 0; private _catPawEnabled = true; private _beadStyle = 'facet-4'; private _lastReduceMotion = false;
+  private _activeParticles = 0; private _rimElapsedSec = 0; private _freezeRemSec = 0; private _catPawEnabled = true; private _beadStyle = 'facet-4'; private _lastReduceMotion = false;
   private readonly _tmpColor = new Color(255, 255, 255, 255); private readonly _tmpEndColor = new Color(255, 255, 255, 0);
   private readonly _tmpStart = { x: 0, y: 0 }; private readonly _tmpEnd = { x: 0, y: 0 }; private readonly _tmpBoard = { x: 0, y: 0 };
   private readonly _tmpGravity = new Vec2(0, -160); private readonly _tmpPosVar = new Vec2(12, 12);
@@ -51,7 +51,7 @@ export class VfxPoolRunner {
   get catPawEasterEggEnabled(): boolean { return this._catPawEnabled; }
   get beadStyle(): string { return this._beadStyle; }
   setCatPawEasterEggEnabled(enabled: boolean): void { this._catPawEnabled = enabled; }
-  setBeadStyle(style: string): void { if (style) this._beadStyle = style.endsWith('-holeless') ? style.slice(0, -9) : style; }
+  setBeadStyle(style: string): void { if (style) this._beadStyle = style.endsWith('-holeless') ? style.slice(0, -9) : style; } setHourglassFreeze(remSec: number): void { this._freezeRemSec = remSec > 0 ? remSec : 0; }
   get totalCapacity(): number { return Math.max(64, VFX_GOVERNOR_TUNING.poolCapImpact * 8) + Math.max(8, VFX_GOVERNOR_TUNING.poolCapFlight * 2) + Math.max(24, VFX_GOVERNOR_TUNING.poolCapOverlay * 24) + VFX_RIBBON_POOL_CAP + VFX_PARTICLE_POOL_CAPS.burst + VFX_PARTICLE_POOL_CAPS.trail + VFX_PARTICLE_POOL_CAPS.finale; }
   ensurePools(boardLayer: Node, overlayLayer: Node, loader: VfxThemeLoader): void {
     if (this._impactPool.length > 0) return;
@@ -76,7 +76,7 @@ export class VfxPoolRunner {
     const dx = eL.x - sL.x, dy = eL.y - sL.y, len = Math.hypot(dx, dy) || 1;
     const cx = upArcOnly ? (sL.x + eL.x) * 0.5 : (sL.x + eL.x) * 0.5 + (-dy / len) * curveLiftPx;
     const cy = upArcOnly ? (sL.y + eL.y) * 0.5 + curveLiftPx : (sL.y + eL.y) * 0.5 + (dx / len) * curveLiftPx;
-    const segCount = Math.max(4, Math.min(8, Math.round(segments))), segDur = upArcOnly ? Math.max(90, Math.min(135, Math.round(durationMs * segDurRatio))) : Math.max(110, Math.round(durationMs * segDurRatio));
+    const segCount = Math.max(4, Math.min(8, Math.round(segments))), segDur = upArcOnly ? Math.max(120, Math.min(280, Math.round(durationMs * segDurRatio))) : Math.max(110, Math.round(durationMs * segDurRatio));
     const mat = loader.selectMaterial('particle', false), sf = loader.frameForSlot('ribbonBrush'), col = parseHexColor(colorHex, this._tmpColor);
     let spawned = false;
     for (let i = 0; i < segCount; i++) {
@@ -97,7 +97,7 @@ export class VfxPoolRunner {
     return spawned;
   }
   spawnPowerupSlot(spec: PowerupGpuSpawnSpec, designW: number, designH: number, loader: VfxThemeLoader): boolean {
-    const slot = this._acquireQuad(spec.kind === 'flight' ? 'flight-start' : spec.kind === 'overlay' ? 'color-wave' : 'impact');
+    if (spec.matKind === 'rimFrost' && (spec.delayMs ?? 0) <= 325) for (let i = 0; i < this._overlayPool.length; i++) { const o = this._overlayPool[i]; if (o?.active && o.matKind === 'rimFrost') { o.active = false; o.fadeLeftMs = 0; o.fadeDurMs = 0; o.node.active = false; this._activeParticles = Math.max(0, this._activeParticles - o.particleCount); o.particleCount = 0; } } const slot = this._acquireQuad(spec.kind === 'flight' ? 'flight-start' : spec.kind === 'overlay' ? 'color-wave' : 'impact');
     if (!slot) return false;
     const sL = mapDesignToVfxLocal(spec.x, spec.y, designW, designH, this._tmpStart), eL = mapDesignToVfxLocal(spec.toX, spec.toY, designW, designH, this._tmpEnd);
     return this._activateQuad(slot, sL.x, sL.y, eL.x, eL.y, spec.baseScale, spec.endScale, spec.durationMs > 0 ? spec.durationMs : 480, Math.max(0, spec.particles), spec.matKind, spec.useLiteShader, spec.colorHex, loader, spec.widthPx ?? 0, spec.heightPx ?? 0, spec.delayMs ?? 0, spec.curveLiftPx ?? 0, spec.slot, spec.rotStartDeg ?? 0, spec.rotSpeedDeg ?? 0, spec.flipFreq ?? 0, spec.gravityY ?? 0, spec.easing ?? 'outCubic', false, spec.peakAlpha ?? 1);
@@ -120,9 +120,9 @@ export class VfxPoolRunner {
       if (batch.emitLaunchFlash) ok = q('flight-start', sL.x, sL.y, sL.x, sL.y, 0.50, 1.35, 100, 1, 'particle', false, pal.flashHex, cell * 1.45 * mp.flashScale, cell * 1.45 * mp.flashScale, del, 0, 'softGlow', 0, 0, 0, 0, 'outExpo') || ok;
       if (batch.emitLaunchFlash || batch.emitTrailParticles) ok = q('flight-start', sL.x, sL.y, eL.x, eL.y, 0.85, 1.12, dur, 1, 'particle', false, pal.flashHex, cell * 1.05 * mp.flashScale, cell * 1.05 * mp.flashScale, del, lift, 'softGlow', 0, 0, 0, 0, 'outQuad', true, 0.62) || ok;
       for (let i = 0; i < batch.dustCount; i++) {
-        const tm = 0.15 + randFn() * 0.48, um = 1 - tm, cx = (sL.x + eL.x) * 0.5, cy = (sL.y + eL.y) * 0.5 + lift, ds = 9 + randFn() * 3;
+        const tm = 0.15 + randFn() * 0.48, um = 1 - tm, cx = (sL.x + eL.x) * 0.5, cy = (sL.y + eL.y) * 0.5 + lift, ds = 13 + randFn() * 5;
         const mx = um * um * sL.x + 2 * um * tm * cx + tm * tm * eL.x + (randFn() - 0.5) * 24, my = um * um * sL.y + 2 * um * tm * cy + tm * tm * eL.y + (randFn() - 0.5) * 24;
-        ok = q('impact', mx, my, mx + (randFn() - 0.5) * 18, my + 10 + randFn() * 14, 0.85, 0.35, 200 + Math.round(randFn() * 45), 0, 'particle', false, rc, ds, ds, del + flightRibbonWakeDelayMs(tm, dur), 0, i % 2 === 0 ? 'sparkle' : trailSlot, randFn() * 360, (randFn() - 0.5) * 90, 0, 0, 'outQuad', false, 0.13 + randFn() * 0.04) || ok;
+        ok = q('impact', mx, my, mx + (randFn() - 0.5) * 18, my + 10 + randFn() * 14, 0.85, 0.35, 280 + Math.round(randFn() * 65), 0, 'particle', false, rc, ds, ds, del + flightRibbonWakeDelayMs(tm, dur), 0, i % 2 === 0 ? 'sparkle' : trailSlot, randFn() * 360, (randFn() - 0.5) * 90, 0, 0, 'outQuad', false, 0.50 + randFn() * 0.22) || ok;
       }
       return ok;
     }
@@ -141,10 +141,10 @@ export class VfxPoolRunner {
       return ok;
     }
     if (ev.kind === 'combo') {
-      const tier = Math.max(1, ev.tier), tCap = Math.min(3, tier), cDiam = Math.round(cell * (1.85 + tCap * 0.25)); let ok = q('impact', sL.x, sL.y, sL.x, sL.y, 1, 1, 210, count, 'ring', useLite, manifest.ringProfile.tintHex, cDiam, cDiam, 0, 0, undefined, 0, 0, 0, 0, 'outCubic', false, Math.min(0.92, 0.64 + tier * 0.07));
-      if (!reduceMotion && tier >= 2 && !skipSecondaryRing) ok = q('impact', sL.x, sL.y, sL.x, sL.y, 1, 1, 215, 1, 'ring', useLite, pal.accentHex, Math.round(cDiam * 0.72), Math.round(cDiam * 0.72), 44, 0, undefined, 0, 0, 0, 0, 'outCubic', false, 0.86) || ok;
-      if (!reduceMotion) ok = q('impact', sL.x - cell * 0.24, sL.y + cell * 0.24, sL.x - cell * 0.24, sL.y + cell * 0.24, 0.45, 1.08, 165, 0, 'particle', false, pal.flashHex, cell * (0.52 + tCap * 0.10), cell * (0.52 + tCap * 0.10), 18, 0, 'sparkle', 45, 36, 0, 0, 'outExpo', false, 0.92) || ok;
-      if (tier >= 4 && this._catPawEnabled && !reduceMotion) { const px = Math.max(-designW * 0.40, Math.min(designW * 0.40, sL.x + (sL.x > designW * 0.16 ? -78 : 78))), py = Math.max(-designH * 0.34, Math.min(designH * 0.32, sL.y + 12)); ok = q('color-wave', px, py, px, py + 10, 0.72, 1.06, 300, 1, 'catPaw', false, '#FFFFFF', 64, 64, 40, 0, 'catPaw', -14, 18) || ok; } return ok; }
+      const tier = Math.max(1, ev.tier), tIdx = Math.min(5, tier), stg = comboTierStage(tier), cDiam = Math.round(cell * (tIdx >= 5 ? 4.25 : tIdx === 4 ? 3.85 : tIdx === 3 ? 2.95 : tIdx === 2 ? 2.25 : 1.65)), rDur = tIdx >= 5 ? 500 : tIdx === 4 ? 460 : tIdx === 3 ? 360 : tIdx === 2 ? 280 : 220;
+      let ok = q('impact', sL.x, sL.y, sL.x, sL.y, 1, 1, rDur, count, 'ring', useLite, stg.ring, cDiam, cDiam, 0, 0, undefined, 0, 0, 0, 0, 'outCubic', false, tIdx >= 4 ? 1.0 : tIdx === 3 ? 0.94 : tIdx === 2 ? 0.80 : 0.56);
+      if (!reduceMotion && tier >= 2 && !skipSecondaryRing) ok = q('impact', sL.x, sL.y, sL.x, sL.y, 1, 1, tIdx >= 4 ? 380 : 270, 1, 'ring', useLite, stg.core, Math.round(cDiam * (tIdx >= 4 ? 0.69 : 0.72)), Math.round(cDiam * (tIdx >= 4 ? 0.69 : 0.72)), tIdx >= 4 ? 44 : 40, 0, undefined, 0, 0, 0, 0, 'outCubic', false, tIdx >= 4 ? 0.98 : tIdx === 3 ? 0.88 : 0.74) || ok; if (!reduceMotion) { if (tIdx >= 3) ok = q('impact', sL.x, sL.y, sL.x, sL.y, 0.78, 1.18, tIdx >= 4 ? 360 : 240, 0, 'particle', false, stg.halo, cell * (tIdx >= 5 ? 2.65 : tIdx === 4 ? 2.40 : 1.65), cell * (tIdx >= 5 ? 2.65 : tIdx === 4 ? 2.40 : 1.65), 0, 0, 'softGlow', 0, 0, 0, 0, 'outQuad', false, tIdx >= 4 ? 0.76 : 0.52) || ok; ok = q('impact', sL.x - cell * 0.22, sL.y + cell * 0.22, sL.x - cell * 0.22, sL.y + cell * 0.22, 0.45, 1.22, tIdx >= 4 ? 290 : 200, 0, 'particle', false, stg.core, cell * (tIdx >= 5 ? 1.48 : tIdx === 4 ? 1.35 : tIdx === 3 ? 0.94 : tIdx === 2 ? 0.72 : 0.52), cell * (tIdx >= 5 ? 1.48 : tIdx === 4 ? 1.35 : tIdx === 3 ? 0.94 : tIdx === 2 ? 0.72 : 0.52), 16, 0, 'sparkle', 45, 42, 0, 0, 'outExpo', false, tIdx >= 4 ? 1.0 : tIdx === 3 ? 0.96 : tIdx === 2 ? 0.90 : 0.78) || ok; if (tIdx >= 2) { const mN = tIdx >= 5 ? 5 : tIdx === 4 ? 4 : tIdx === 3 ? 3 : 2; for (let i = 0; i < mN; i++) { const ang = 0.85 + i * 0.58, r1 = (tIdx >= 4 ? 44 : 32) + i * 8, sz = (tIdx >= 4 ? 22 : 16) + (i % 2) * 5; ok = q('impact', sL.x, sL.y, sL.x + Math.cos(ang) * r1 * (i % 2 === 0 ? 1 : -1), sL.y + Math.sin(ang) * r1, 0.88, 0.35, tIdx >= 4 ? 360 : 260, 0, 'particle', false, i % 2 === 0 ? stg.text : stg.ring, sz, sz, 18 + i * 22, 0, 'sparkle', i * 35, 72, 0, 0, 'outQuad', false, tIdx >= 4 ? 0.96 : 0.82) || ok; } } }
+      if (tier >= 4 && this._catPawEnabled && !reduceMotion) { const px = Math.max(-designW * 0.40, Math.min(designW * 0.40, sL.x + (sL.x > designW * 0.16 ? -78 : 78))), py = Math.max(-designH * 0.34, Math.min(designH * 0.32, sL.y + 12)); ok = q('color-wave', px, py, px, py + 10, 0.72, 1.12, 380, 1, 'catPaw', false, '#FFFFFF', 80, 80, 40, 0, 'catPaw', -14, 18) || ok; } return ok; }
     if (ev.kind === 'color-wave') {
       const cw = normalizeVfxBeadColorHex(ev.colorHex, pal.primaryHex); let ok = false;
       if (!reduceMotion) for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + 0.25, d = 85 + (i % 2) * 36; ok = q('impact', sL.x, sL.y, sL.x + Math.cos(a) * d, sL.y + Math.sin(a) * d, 0.55, 1.05, 320, 1, 'particle', false, cw, 36, 36, 40 + i * 24, 0, 'sparkle', i * 30, 120, 0, 0, 'outCubic', false, 0.85) || ok; }
@@ -245,7 +245,7 @@ export class VfxPoolRunner {
     const clrP = (pool: ParticleSlot[]): void => { for (let i = 0; i < pool.length; i++) { const s = pool[i]; if (!s) continue; if (s.active && s.ps.isValid) s.ps.stopSystem(); s.active = false; s.count = 0; s.followArc = false; s.started = false; s.stopped = false; s.delayMs = 0; if (s.node.isValid) s.node.active = false; if (s.ps.isValid) s.ps.customMaterial = null; } };
     clrQ(this._impactPool); clrQ(this._flightPool); clrQ(this._overlayPool);
     for (let i = 0; i < this._ribbonPool.length; i++) { const r = this._ribbonPool[i]; if (!r) continue; r.active = false; if (r.node.isValid) r.node.active = false; if (r.sprite.isValid) { r.sprite.customMaterial = null; r.sprite.spriteFrame = null; } }
-    clrP(this._burstPsPool); clrP(this._trailPsPool); clrP(this._finalePsPool); this._activeParticles = 0;
+    clrP(this._burstPsPool); clrP(this._trailPsPool); clrP(this._finalePsPool); this._activeParticles = 0; this._freezeRemSec = 0;
   }
   getRibbonInUse(): number { let n = 0; for (let i = 0; i < this._ribbonPool.length; i++) if (this._ribbonPool[i]?.active) n++; return n; }
   getRingInUse(): number { let n = 0; for (let i = 0; i < this._impactPool.length; i++) { const s = this._impactPool[i]; if (s?.active && (s.matKind === 'ring' || s.matKind === 'ringFrost')) n++; } for (let i = 0; i < this._overlayPool.length; i++) { const s = this._overlayPool[i]; if (s?.active && (s.matKind === 'ring' || s.matKind === 'ringFrost')) n++; } return n; }
@@ -285,7 +285,7 @@ export class VfxPoolRunner {
     for (let i = 0; i < pool.length; i++) {
       const slot = pool[i]; if (!slot || !slot.active) continue;
       if (slot.delayMs > 0) { slot.delayMs -= dtMs; if (slot.delayMs > 0) continue; slot.node.active = true; }
-      slot.elapsedMs += dtMs; const p = slot.elapsedMs / slot.durationMs;
+      slot.elapsedMs += dtMs; if (slot.matKind === 'rimFrost' && this._freezeRemSec > 0 && slot.elapsedMs > 350 && slot.fadeDurMs === 0) slot.elapsedMs = 350; const p = slot.elapsedMs / slot.durationMs;
       let fadeMul = 1; if (slot.fadeDurMs > 0) { slot.fadeLeftMs -= dtMs; if (slot.fadeLeftMs <= 0) { slot.active = false; slot.fadeLeftMs = 0; slot.fadeDurMs = 0; slot.node.active = false; this._activeParticles = Math.max(0, this._activeParticles - slot.particleCount); slot.particleCount = 0; continue; } fadeMul = slot.fadeLeftMs / slot.fadeDurMs; }
       if (p >= 1) { slot.active = false; slot.fadeLeftMs = 0; slot.fadeDurMs = 0; slot.node.active = false; this._activeParticles = Math.max(0, this._activeParticles - slot.particleCount); slot.particleCount = 0; continue; }
       const ease = evalEasing(slot.easing, p), dx = slot.endX - slot.startX, dy = slot.endY - slot.startY; let px = slot.startX + dx * ease, py = slot.startY + dy * ease;
@@ -294,7 +294,7 @@ export class VfxPoolRunner {
       slot.node.setPosition(px, py, 0); if (slot.rotSpeedDeg !== 0) slot.node.angle = slot.rotStartDeg + slot.rotSpeedDeg * (slot.elapsedMs * 0.001);
       const sc = slot.baseScale + (slot.endScale - slot.baseScale) * ease, c = slot.sprite.color, lin = slot.matKind === 'ring' || slot.matKind === 'ringFrost';
       slot.node.setScale(sc, slot.flipFreq > 0 ? sc * Math.max(0.2, Math.abs(Math.cos(p * slot.flipFreq * Math.PI))) : sc, 1);
-      const aVal = slot.matKind === 'sheen' ? Math.round((1 - p) * 255) : Math.round((lin ? (1 - p) : Math.sin(Math.min(1, p * 1.15) * Math.PI * 0.5) * (1 - p * p)) * 255 * slot.peakAlpha * fadeMul);
+      const rimEnv = slot.matKind === 'rimFrost' ? (slot.elapsedMs < 350 ? Math.sin((slot.elapsedMs / 350) * Math.PI * 0.5) : this._freezeRemSec > 0 ? (this._freezeRemSec <= 2 ? 0.52 + 0.48 * Math.sin(this._rimElapsedSec * 11.0) : 0.68 + 0.32 * Math.sin(this._rimElapsedSec * 4.2)) : Math.pow(1 - Math.min(1, (slot.elapsedMs - 350) / Math.max(1, slot.durationMs - 350)), 2)) : -1, aVal = slot.matKind === 'sheen' ? Math.round((1 - p) * 255) : rimEnv >= 0 ? Math.round(rimEnv * 255 * slot.peakAlpha * fadeMul) : Math.round((lin ? (1 - p) : Math.sin(Math.min(1, p * 1.15) * Math.PI * 0.5) * (1 - p * p)) * 255 * slot.peakAlpha * fadeMul);
       this._tmpColor.set(c.r, c.g, c.b, Math.max(1, Math.min(255, aVal))); slot.sprite.color = this._tmpColor;
     }
   }

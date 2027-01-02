@@ -9,7 +9,7 @@ import { FLIGHT_ARC_DIST_RATIO, FLIGHT_ARC_MAX_PX, FLIGHT_ARC_MIN_PX, FLIGHT_KIN
 import { solverSequenceMs } from '../../config/tuning/motion-solver';
 import { BEAD_DRAW_INSET, BEAD_DRAW_INSET_SMALL } from '../../config/tuning/visual';
 import type { BeadsSnapshot } from '../../game/state';
-import { COMBO_PLAQUE_INK, WOOD_CONTROL_INK } from '../../config/wood-palette';
+import { COMBO_PLAQUE_INK, comboTierStage, WOOD_CONTROL_INK } from '../../config/wood-palette';
 import { drawCeladonScreenRim } from './powerup/aim-overlay';
 import { DEFAULT_VFX_THEME, type VfxTheme } from '../../config/vfx-themes';
 import {
@@ -99,6 +99,7 @@ export function drawFlights(
     for (let i = 0; i < FLIGHT_POOL_MAX; i++) if (snap.flightKinds[i] === FLIGHT_KIND_TRAY_TO_BOARD && snap.flightProgress[i]! > 0 && snap.flightProgress[i]! < 1) { active = true; break; }
     if (active) { builder.beginContainer('flights'); openedContainer = true; } else skipPoolLoop = true;
   }
+  const trayBatchFlight = snap.powerupFxKind !== '' || snap.powerupPlaqueKind === 'trayRestore' || snap.flightCount >= 2;
   if (!skipPoolLoop) {
   let activeReadable = 0;
   if (!toTray) {
@@ -106,11 +107,11 @@ export function drawFlights(
       const k = snap.flightKinds[i]!;
       const isBumped = k === FLIGHT_KIND_BOARD_TO_BOARD && snap.flightSlots[i] === -2;
       const matchKind = (drawBoard && k === FLIGHT_KIND_BOARD_TO_BOARD && !isBumped && !sieveFunnelActive)
-        || (drawFromTray && k === FLIGHT_KIND_TRAY_TO_BOARD && snap.powerupFxKind !== '');
+        || (drawFromTray && k === FLIGHT_KIND_TRAY_TO_BOARD && trayBatchFlight);
       if (matchKind && snap.flightProgress[i]! > 0 && snap.flightProgress[i]! < 1) activeReadable += 1;
     }
   }
-  const showFlightLines = activeReadable <= 8;
+  const showFlightLines = activeReadable <= 16;
   flightDraft.flight = true; // 模块级共享槽，本函数唯一消费者 ⇒ 置一次即可
   for (let i = 0; i < FLIGHT_POOL_MAX; i++) {
     const kind = snap.flightKinds[i]!;
@@ -174,7 +175,7 @@ export function drawFlights(
       continue;
     }
 
-    const powerupFlight = snap.powerupFxKind !== '';
+    const powerupFlight = trayBatchFlight;
     const isSwap = kind === FLIGHT_KIND_BOARD_TO_BOARD;
     const isBumpedSecondary = isSwap && snap.flightSlots[i] === -2;
     if (isSwap && progress <= 0) {
@@ -253,19 +254,18 @@ export function drawFlights(
           ? baseSize * (1 + 0.16 * arcSin)
           : baseSize * (1 + 0.18 * arcSin);
       const trailAccent = isSwap ? WOOD_CONTROL_INK.goldAccent : WOOD_CONTROL_INK.amberTabBorder;
-      // 并发 ≤ 10 颗时仅保留极淡细流光尾（去掉起终点粗圆环）。
+      // v18 主角飞豆双层彗星拖尾（暖金外晕 + 象牙白亮芯 + 沿尾星尘；配角豆保持无尾）
       if (showFlightLines) {
-        const tailSpan = 0.30, segs = 5;
+        const tailSpan = 0.36, segs = 6, env = Math.sin(Math.PI * Math.min(1, progress + 0.06));
         let txPrev = 0, tyPrev = 0;
         for (let s = 0; s <= segs; s++) {
-          const tp = Math.max(0, progress - tailSpan * (1 - s / segs));
-          const te = tp < 0.5 ? 2 * tp * tp : 1 - 2 * (1 - tp) * (1 - tp);
-          const tu = 1 - te;
-          const tx = tu * tu * fromX + 2 * tu * te * midX + te * te * toX;
-          const ty = tu * tu * fromY + 2 * tu * te * midY + te * te * toY;
+          const tp = Math.max(0, progress - tailSpan * (1 - s / segs)), te = tp < 0.5 ? 2 * tp * tp : 1 - 2 * (1 - tp) * (1 - tp), tu = 1 - te;
+          const tx = tu * tu * fromX + 2 * tu * te * midX + te * te * toX, ty = tu * tu * fromY + 2 * tu * te * midY + te * te * toY;
           if (s > 0) {
             const wFrac = s / segs;
-            builder.line(txPrev, tyPrev, tx, ty, s === segs ? WOOD_CONTROL_INK.warmCreamSub : trailAccent, 0.9 + 1.8 * wFrac, 0.14 + 0.42 * wFrac * Math.sin(Math.PI * Math.min(1, progress + 0.08)));
+            builder.line(txPrev, tyPrev, tx, ty, trailAccent, 2.2 + 6.8 * wFrac, (0.16 + 0.56 * wFrac) * env);
+            builder.line(txPrev, tyPrev, tx, ty, WOOD_CONTROL_INK.warmCreamSub, 0.9 + 2.6 * wFrac, (0.26 + 0.64 * wFrac) * env);
+            if (s === 2 || s === 4) builder.circle(tx, ty, 2.0 + 1.6 * wFrac, { fill: withAlpha(WOOD_CONTROL_INK.warmCreamSub, 0.72 * env) });
           }
           txPrev = tx; tyPrev = ty;
         }
@@ -488,7 +488,7 @@ export function drawComboVfx(
             : FLOW_FEVER_RIM_ALPHA_MID
               + FLOW_FEVER_RIM_ALPHA_AMP * Math.sin((snap.phaseElapsed * 1000 / FLOW_FEVER_RIM_PERIOD_MS) * Math.PI * 2);
         if (gpuVfxActive) {
-            drawFeverScreenVignette(builder, feverAlpha * 0.65, haloGlow);
+            drawFeverScreenVignette(builder, feverAlpha * 0.85, comboTierStage(snap.flowComboTier).halo);
         } else {
             drawBoardHalo(builder, snap, feverAlpha, 0, COMBO_HALO_W, haloGlow);
             drawBoardHalo(builder, snap, feverAlpha * 0.6, COMBO_HALO_W + 2, COMBO_HALO_W, haloGlow);
@@ -645,35 +645,25 @@ export function drawComboVfx(
             const sc = Math.min(COMBO_TOAST_MAX_SCALE, Math.max(0, comboToastSample.scale));
             const points = snap.comboToastPoints[i] ?? 0;
             if (gpuVfxActive) {
-                // `[WXG-T-1489 · 方案 A]` GPU 生产态改为无框立体描边飘字，去掉盘中厚重雕花大牌遮挡。
-                if (sc > 0) {
-                    drawComboSparks(builder, tx, ty, tier, snap.comboToastProgress[i]!, a * 0.85, sc * 0.72, starAccent, rm);
-                }
-                const basePx = tier >= 4 ? 38 : tier === 3 ? 35 : tier === 2 ? 32 : 28;
+                // v18 无框立体描边飘字 + 5 阶段暖色升温色表（Lv1 象牙白 → Lv5 绯红金焰预留）
+                if (sc > 0) drawComboSparks(builder, tx, ty, tier, snap.comboToastProgress[i]!, a, sc, starAccent, rm);
+                const stg = comboTierStage(tier);
+                const basePx = tier >= 5 ? 42 : tier === 4 ? 39 : tier === 3 ? 35 : tier === 2 ? 32 : 28;
                 const font = 'bold ' + Math.max(10, Math.round(basePx * sc)) + 'px sans-serif';
-                const outline = withAlpha(COMBO_PLAQUE_INK.lv2Fill, 0.88 * a);
-                const mainFill = tier >= 4
-                    ? COMBO_PLAQUE_INK.lv4Stroke
-                    : tier === 3
-                        ? COMBO_PLAQUE_INK.lv3Fill
-                        : tier === 2
-                            ? COMBO_PLAQUE_INK.lv3Stroke
-                            : COMBO_PLAQUE_INK.lv1Text;
-                builder.text(tx, ty - 3, label, { fill: withAlpha(WOOD_CONTROL_INK.confirmTop, 0.55 * a), font, align: 'center', baseline: 'middle' });
+                const outline = withAlpha(stg.outline, 0.92 * a);
+                builder.text(tx, ty - 3, label, { fill: withAlpha(stg.outline, 0.55 * a), font, align: 'center', baseline: 'middle' });
                 builder.text(tx - 2, ty, label, { fill: outline, font, align: 'center', baseline: 'middle' });
                 builder.text(tx + 2, ty, label, { fill: outline, font, align: 'center', baseline: 'middle' });
                 builder.text(tx, ty - 2, label, { fill: outline, font, align: 'center', baseline: 'middle' });
                 builder.text(tx, ty + 2, label, { fill: outline, font, align: 'center', baseline: 'middle' });
-                builder.text(tx, ty, label, { fill: withAlpha(mainFill, a), font, align: 'center', baseline: 'middle' });
+                builder.text(tx, ty, label, { fill: withAlpha(stg.text, a), font, align: 'center', baseline: 'middle' });
                 if (points > 0) {
-                    const py = ty - 32 * sc;
-                    const ptsFont = 'bold ' + Math.max(9, Math.round(22 * sc)) + 'px sans-serif';
-                    const ptsOut = withAlpha(COMBO_PLAQUE_INK.lv2Fill, 0.85 * a);
+                    const py = ty - 32 * sc, ptsFont = 'bold ' + Math.max(9, Math.round(22 * sc)) + 'px sans-serif', ptsOut = withAlpha(stg.outline, 0.85 * a);
                     builder.text(tx - 1.5, py, `+${points}`, { fill: ptsOut, font: ptsFont, align: 'center', baseline: 'middle' });
                     builder.text(tx + 1.5, py, `+${points}`, { fill: ptsOut, font: ptsFont, align: 'center', baseline: 'middle' });
                     builder.text(tx, py - 1.5, `+${points}`, { fill: ptsOut, font: ptsFont, align: 'center', baseline: 'middle' });
                     builder.text(tx, py + 1.5, `+${points}`, { fill: ptsOut, font: ptsFont, align: 'center', baseline: 'middle' });
-                    builder.text(tx, py, `+${points}`, { fill: withAlpha(COMBO_PLAQUE_INK.lv1Text, a), font: ptsFont, align: 'center', baseline: 'middle' });
+                    builder.text(tx, py, `+${points}`, { fill: withAlpha(stg.core, a), font: ptsFont, align: 'center', baseline: 'middle' });
                 }
             } else {
                 if (sc > 0) {

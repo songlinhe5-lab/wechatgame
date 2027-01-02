@@ -384,11 +384,11 @@ describe('WXG-T-1514 · 双向交换轨道、等待珠与预授权防丢单', ()
     // 含彗尾线段 + 起终点环与投影圆
     expect(midCmds.filter((c) => c.kind === 'line').length).toBeGreaterThanOrEqual(10);
     expect(midCmds.filter((c) => c.kind === 'circle').length).toBeGreaterThanOrEqual(6);
-    // 2 条彗尾末段落在各自弧顶附近，分居水平连线上下两侧
+    // 2 条双层彗尾（每段外晕+亮芯，共 12 条/颗）末段落在各自弧顶附近，分居水平连线上下两侧
     const lines = midCmds.filter((c) => c.kind === 'line') as Array<{ kind: 'line'; x1: number; y1: number; x2: number; y2: number }>;
     const rowY = snap.gridTop - snap.gridCell / 2;
-    const head0Y = lines[4]!.y2;
-    const head1Y = lines[9]!.y2;
+    const head0Y = lines[11]!.y2;
+    const head1Y = lines[23]!.y2;
     expect((head0Y - rowY) * (head1Y - rowY)).toBeLessThan(0);
 
     // progress=0 ⇒ 不画彗尾线段，仅在原点画等待珠（消除空洞与提前变色）
@@ -445,7 +445,7 @@ describe('WXG-T-1514 · 双向交换轨道、等待珠与预授权防丢单', ()
     }
   });
 
-  it('WXG-T-1516 高并发降噪：>8 颗并发道具飞豆关闭彗尾连线与光环，仅留珠体与地面软投影', () => {
+  it('WXG-T-1516 高并发降噪：v18 阈值提至 >16 颗并发关闭彗尾连线，仅留珠体与地面软投影', () => {
     const h = setupGame('wxgame.beads.test.t1515-denoise');
     const snap = { ...h.game.snapshot } as BeadsSnapshot;
     const kinds = snap.flightKinds.slice();
@@ -455,17 +455,17 @@ describe('WXG-T-1514 · 双向交换轨道、等待珠与预授权防丢单', ()
     const tc = snap.flightToCols.slice();
     const col = snap.flightColors.slice();
     const prog = snap.flightProgress.slice();
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 18; i++) {
       kinds[i] = FLIGHT_KIND_BOARD_TO_BOARD;
       fr[i] = 0; fc[i] = i % 5; tr[i] = 2; tc[i] = i % 5; col[i] = (i % 4) + 1; prog[i] = 0.5;
     }
     const denseSnap: BeadsSnapshot = {
-      ...snap, reduceMotion: false, flightCount: 10,
+      ...snap, reduceMotion: false, flightCount: 18,
       flightKinds: kinds, flightFromRows: fr, flightFromCols: fc,
       flightToRows: tr, flightToCols: tc, flightColors: col, flightProgress: prog,
     };
     const cmds = cmdsOf((b) => drawFlights(b, denseSnap, DEMO_BEAD_INKS, false));
     expect(cmds.some((c) => c.kind === 'line')).toBe(false);
-    expect(cmds.filter((c) => c.kind === 'circle').length).toBeGreaterThanOrEqual(10);
+    expect(cmds.filter((c) => c.kind === 'circle').length).toBeGreaterThanOrEqual(18);
   });
 });

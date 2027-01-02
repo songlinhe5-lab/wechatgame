@@ -51,6 +51,21 @@ export function liveVisibleXMaxVal(): number {
   return liveVisibleXMax;
 }
 
+/** 宽屏实景内容区最大设计宽（与 `BeadsBootstrap` 的 `LETTERBOX_SRC_W = 1050` / `1750` 同源；超出两侧为高斯模糊填充翼）。 */
+export const CONTENT_MAX_W = 1050;
+const CONTENT_REF_H = 1750;
+export function contentRimWidthVal(): number {
+  const visW = liveVisibleXMax - liveVisibleXMin;
+  const maxW = Math.round(CONTENT_MAX_W * Math.max(1, liveDesignH / CONTENT_REF_H));
+  return Math.max(DESIGN_W, Math.min(visW, maxW));
+}
+export function contentRimXMinVal(): number {
+  return DESIGN_W * 0.5 - contentRimWidthVal() * 0.5;
+}
+export function contentRimXMaxVal(): number {
+  return DESIGN_W * 0.5 + contentRimWidthVal() * 0.5;
+}
+
 /** 逐机实际顶部安全区（设计 px，默认 0；由 `lifecycle-debug-coordinator` 同点写入）。 */
 let liveSafeTop = 0;
 

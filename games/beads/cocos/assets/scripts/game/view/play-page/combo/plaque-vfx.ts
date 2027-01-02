@@ -6,7 +6,7 @@
 import { nineSliceFx, type RenderModelBuilder } from '../../../../framework/index';
 import { DIALOG_CONTENT_TEXTURES } from '../../../config/tuning/dialog';
 import { COMBO_SPARK_COUNTS, COMBO_SPARK_GOLDEN_ANGLE_DEG } from '../../../config/tuning/motion-feedback';
-import { COMBO_PLAQUE_INK } from '../../../config/wood-palette';
+import { COMBO_PLAQUE_INK, comboTierStage } from '../../../config/wood-palette';
 import { menuBitmapReady } from '../../meta-widgets';
 import { BEAD_HIGHLIGHT_HEX, withAlpha } from '../../palette';
 
@@ -82,7 +82,7 @@ export function drawComboPlaque(
     const plateY = ty - plateH / 2 - 6 * sc;
     if (idx === 3) {
         for (let l = FLOW_TOAST_LV4_HALO_ALPHAS.length - 1; l >= 0; l--) {
-            const grow = (l + 1) * 9 * sc;
+            const grow = (l + 1) * 10 * sc;
             builder.rect(plateX - grow, plateY - grow, plateW + grow * 2, plateH + grow * 2, {
                 fill: withAlpha(haloGlow, FLOW_TOAST_LV4_HALO_ALPHAS[l]! * a),
                 radius: 16 * sc + grow,
@@ -193,16 +193,21 @@ export function drawComboPlaque(
         plaqueSweepVerts[2] = x1b; plaqueSweepVerts[3] = yB;
         plaqueSweepVerts[4] = x1t; plaqueSweepVerts[5] = yT;
         plaqueSweepVerts[6] = x0t; plaqueSweepVerts[7] = yT;
-        builder.polygon(plaqueSweepVerts, { fill: withAlpha(COMBO_PLAQUE_INK.lv3Stroke, (idx === 3 ? 0.45 : 0.4) * a) }, 8);
+        builder.polygon(plaqueSweepVerts, { fill: withAlpha(COMBO_PLAQUE_INK.lv3Stroke, (idx === 3 ? 0.55 : 0.44) * a) }, 8);
     }
-    if (!gpuVfxActive && idx === 3 && p > 0 && p < COMBO_LV4_WAVE_END) {
+    if (idx === 3 && p > 0 && p < COMBO_LV4_WAVE_END) {
         const sp = p / COMBO_LV4_WAVE_END;
         const fade = 1 - sp;
-        builder.circle(tx, ty, (0.55 + 0.35 * sp) * plateW, {
-            stroke: withAlpha(COMBO_PLAQUE_INK.lv4Core, fade * 0.7 * a),
-            lineWidth: Math.max(1, 4 * fade),
+        builder.circle(tx, ty, (0.52 + 0.56 * sp) * plateW, {
+            stroke: withAlpha(COMBO_PLAQUE_INK.lv4Core, fade * 0.85 * a),
+            lineWidth: Math.max(1.2, 4.8 * fade),
+        });
+        builder.circle(tx, ty, (0.38 + 0.36 * sp) * plateW, {
+            stroke: withAlpha(COMBO_PLAQUE_INK.lv4Stroke, fade * 0.82 * a),
+            lineWidth: Math.max(1.0, 2.8 * fade),
         });
     }
+    void gpuVfxActive;
 }
 
 /** 四档火星粒子池（`[WXG-T-1428]` + `[WXG-T-1434]`）：36 槽 Float32Array + 黄金角确定性轨迹，
@@ -219,27 +224,55 @@ export function drawComboSparks(
     rm: boolean,
 ): void {
     if (rm || p <= 0 || p >= 1) return;
-    const idx = tier >= 4 ? 3 : tier === 3 ? 2 : tier === 2 ? 1 : 0;
+    const lv = tier >= 5 ? 5 : tier <= 1 ? 1 : Math.round(tier);
+    const idx = lv >= 4 ? 3 : lv - 1;
+    const stg = comboTierStage(lv);
+    // v18 5 阶段暖色工坊升温递进（Lv1 象牙白 → Lv2 蜜桃金 → Lv3 炽琥珀 → Lv4 熔岩橙红 → Lv5 预留绯红金焰）
+    if (p < COMBO_LV4_WAVE_END) {
+        const sp = p / COMBO_LV4_WAVE_END;
+        const fade = 1 - sp;
+        if (lv === 1) {
+            builder.circle(tx, ty, (0.35 + 0.36 * sp) * 72 * sc, { stroke: withAlpha(stg.ring, fade * 0.42 * a), lineWidth: Math.max(1, 2.0 * fade) });
+        } else if (lv === 2) {
+            builder.rect(tx - 96 * sc, ty - 28 * sc, 192 * sc, 56 * sc, { fill: withAlpha(stg.halo, fade * 0.16 * a), radius: 28 * sc });
+            builder.circle(tx, ty, (0.45 + 0.50 * sp) * 100 * sc, { stroke: withAlpha(stg.ring, fade * 0.68 * a), lineWidth: Math.max(1, 2.8 * fade) });
+        } else if (lv === 3) {
+            builder.rect(tx - 118 * sc, ty - 34 * sc, 236 * sc, 68 * sc, { fill: withAlpha(stg.halo, fade * 0.24 * a), radius: 34 * sc });
+            builder.circle(tx, ty, (0.48 + 0.72 * sp) * 128 * sc, { stroke: withAlpha(stg.ring, fade * 0.86 * a), lineWidth: Math.max(1.2, 4.0 * fade) });
+            builder.circle(tx, ty, (0.36 + 0.50 * sp) * 94 * sc, { stroke: withAlpha(stg.core, fade * 0.78 * a), lineWidth: Math.max(1, 2.4 * fade) });
+        } else if (lv === 4) {
+            builder.rect(tx - 154 * sc, ty - 44 * sc, 308 * sc, 88 * sc, { fill: withAlpha(stg.halo, fade * 0.32 * a), radius: 44 * sc });
+            builder.circle(tx, ty, (0.52 + 1.15 * sp) * 180 * sc, { stroke: withAlpha(stg.ring, fade * 0.94 * a), lineWidth: Math.max(1.5, 6.2 * fade) });
+            builder.circle(tx, ty, (0.38 + 0.84 * sp) * 138 * sc, { stroke: withAlpha(stg.text, fade * 0.92 * a), lineWidth: Math.max(1.2, 3.8 * fade) });
+            builder.circle(tx, ty, (0.28 + 0.56 * sp) * 104 * sc, { stroke: withAlpha(stg.core, fade * 0.82 * a), lineWidth: Math.max(1, 2.2 * fade) });
+        } else {
+            builder.rect(tx - 168 * sc, ty - 48 * sc, 336 * sc, 96 * sc, { fill: withAlpha(stg.halo, fade * 0.36 * a), radius: 48 * sc });
+            builder.circle(tx, ty, (0.54 + 1.24 * sp) * 198 * sc, { stroke: withAlpha(stg.ring, fade * 0.96 * a), lineWidth: Math.max(1.6, 6.8 * fade) });
+            builder.circle(tx, ty, (0.40 + 0.90 * sp) * 152 * sc, { stroke: withAlpha(stg.text, fade * 0.94 * a), lineWidth: Math.max(1.3, 4.2 * fade) });
+            builder.circle(tx, ty, (0.30 + 0.62 * sp) * 114 * sc, { stroke: withAlpha(stg.core, fade * 0.88 * a), lineWidth: Math.max(1, 2.6 * fade) });
+        }
+    }
     const count = COMBO_SPARK_COUNTS[idx]!;
+    const reachMul = lv >= 5 ? 1.65 : lv === 4 ? 1.52 : lv === 3 ? 1.24 : lv === 2 ? 0.94 : 0.68;
     const ease = 1 - (1 - p) * (1 - p);
     const damp = 1 - COMBO_SPARK_DRAG * p;
     const golden = (COMBO_SPARK_GOLDEN_ANGLE_DEG * Math.PI) / 180;
     const sag = COMBO_SPARK_GRAVITY_PX * p * p;
     for (let i = 0; i < count; i++) {
         const ang = i * golden + idx * 0.7;
-        const reach = (52 + (i % 4) * 18) * sc * ease * damp;
+        const reach = (52 + (i % 4) * 18) * sc * reachMul * ease * damp;
         const px = tx + Math.cos(ang) * reach;
         const py = ty + Math.sin(ang) * reach * 0.72 - sag * sc;
         comboSparkX[i] = px;
         comboSparkY[i] = py;
-        const r = (3.4 - 1.6 * p) * (i % 2 === 0 ? 1 : 0.65) * sc;
-        const ink = i % 4 === 0 ? COMBO_PLAQUE_INK.lv4Crown : accent;
+        const r = (3.4 - 1.6 * p) * (i % 2 === 0 ? 1 : 0.65) * sc * (lv >= 4 ? 1.12 : 1);
+        const ink = i % 4 === 0 ? stg.core : i % 2 === 0 ? stg.text : stg.ring;
         const alpha = a * (1 - p) * (i % 3 === 0 ? 1 : 0.78);
-        if (idx === 3) {
+        if (lv >= 4) {
             const trailLen = COMBO_SPARK_TRAIL_LEN_PX * sc * (1 - 0.5 * p);
             const tx0 = px - Math.cos(ang) * trailLen;
             const ty0 = py - Math.sin(ang) * trailLen * 0.72 + sag * sc * 0.4;
-            builder.line(tx0, ty0, px, py, withAlpha(COMBO_PLAQUE_INK.lv4Core, alpha * 0.7), 1.8);
+            builder.line(tx0, ty0, px, py, withAlpha(stg.ring, alpha * 0.86), 2.2);
         }
         if (i % 3 === 0) {
             const sr = Math.max(0, r * 1.7);
@@ -256,7 +289,7 @@ export function drawComboSparks(
                     comboSparkStar[k * 2] = px + rr * (ca * cs - sa * sn);
                     comboSparkStar[k * 2 + 1] = py + rr * (sa * cs + ca * sn);
                 }
-                builder.polygon(comboSparkStar, { fill: withAlpha(i % 4 === 0 ? COMBO_PLAQUE_INK.lv4Crown : accent, alpha) }, 16);
+                builder.polygon(comboSparkStar, { fill: withAlpha(i % 4 === 0 ? stg.core : stg.text, alpha) }, 16);
                 if (i % 2 === 0) {
                     builder.circle(px, py, Math.max(r * 0.6, 0.4), {
                         fill: withAlpha(BEAD_HIGHLIGHT_HEX, alpha * 0.85),
@@ -267,4 +300,5 @@ export function drawComboSparks(
             builder.circle(px, py, r, { fill: withAlpha(ink, alpha) });
         }
     }
+    void accent;
 }

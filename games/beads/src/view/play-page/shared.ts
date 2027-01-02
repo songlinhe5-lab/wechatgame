@@ -66,8 +66,13 @@ export const CELADON_RIM_WARN_AMP = 0.14;
 
 export function celadonRimAlpha(snap: BeadsSnapshot): number {
     const rem = snap.hourglassFreezeRemainingSec;
-    if (snap.reduceMotion || rem <= 0 || rem > HOURGLASS_THAW_WARN_S) return CELADON_RIM_ALPHA_STATIC;
-    return CELADON_RIM_WARN_MID + CELADON_RIM_WARN_AMP * Math.sin(rem * Math.PI * 2);
+    if (rem <= 0) return 0;
+    if (snap.reduceMotion) return CELADON_RIM_ALPHA_STATIC;
+    const endFade = rem < 0.5 ? rem / 0.5 : 1;
+    if (rem > HOURGLASS_THAW_WARN_S) {
+        return (0.24 + 0.08 * Math.sin(snap.phaseElapsed * 4.2)) * endFade;
+    }
+    return (CELADON_RIM_WARN_MID + CELADON_RIM_WARN_AMP * Math.sin(rem * Math.PI * 2)) * endFade;
 }
 /**
  * `[WXG-T-1350 · U1]` 告急珊瑚红盘缘呼吸 α（0.16↔0.34；D1 静态常亮 0.25）。

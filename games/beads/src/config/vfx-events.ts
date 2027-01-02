@@ -453,7 +453,7 @@ export function resolveFlightBatchPlan(order: number, beadCount: number, distPx:
   if (order <= 0) return isBoardToBoard ? FB_L0_B2B : FB_L0;
   if (order === 1) return isBoardToBoard ? FB_L1_B2B : FB_L1;
   if (order === 2) return isBoardToBoard ? FB_L2_B2B : FB_L2;
-  const stride = Math.max(2, Math.ceil((beadCount - 3) / 5));
+  const stride = 2;
   if (order === beadCount - 1 || (order - 3) % stride === 0) return isBoardToBoard ? FB_L_SAMPLE_B2B : FB_L_SAMPLE;
   return FB_SKIP;
 }
