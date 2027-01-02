@@ -62,7 +62,7 @@ export interface StepHintCoordinatorHost {
   retrieveSelectedGroup(): boolean; triggerTrayFullAlert(): void; focusLocateCellIfZoomedOut(row: number, col: number): void;
   // `[WXG-T-1428 · spec §3.1]` Layer A 强引导接线（可选：缺省 ⇒ 整层关闭，独立单测零受扰）。
   readonly tutorialEnabled?: boolean; readonly replaySandbox?: boolean; readonly level1ClearedBefore?: boolean;
-  readonly hudDy?: number; readonly safeTop?: number; readonly capsuleBottom?: number; readonly hourglassSlotEnabled?: boolean; readonly activePowerupSlots?: PowerupLoadout;
+  readonly hudDy?: number; readonly safeTop?: number; readonly capsuleBottom?: number; readonly hourglassSlotEnabled?: boolean; readonly powerupBarVisible?: boolean; readonly activePowerupSlots?: PowerupLoadout;
   readTutorialFlags?(): TutorialFlags; markTutorialFlag?(flag: TutorialFlagKey, value: boolean): void; completeOnboarding?(): void;
   // `[WXG-T-1428 · T-Fix-02]` Scene 4 经济直施校验（仅标量读）+ 效果落地后一次性提交扣次。
   powerupCastable?(type: AllPowerupType): boolean; commitTutorialScene4Consume?(): void; routeAimingTap?(x: number, y: number): boolean; readonly powerupBusy?: boolean;

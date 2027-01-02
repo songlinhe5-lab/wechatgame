@@ -58,7 +58,7 @@ const SCENE1_COPY: readonly string[] = Object.freeze([
 /** 非场景 1 三场单步文案。 */
 function sceneCopy(scene: TutorialSceneId): string {
     if (scene === 'scene3_tray_expand') return '托盘快满啦，点这里首次限免扩槽';
-    if (scene === 'scene4_stuck_powerup') return '卡住了？点这里用一次道具归位';
+    if (scene === 'scene4_stuck_powerup') return '道具已开启！点这里自动归位';
     if (scene === 'scene4b_urgent_hourglass') return '时间不多了，点沙漏定格救急';
     return '';
 }
@@ -95,8 +95,8 @@ export function drawTutorialSpotlight(
     const scene = snap.tutorialScene;
     const step = snap.tutorialStep;
     if (scene === '' || step <= 0) return;
-    // 场景 1 步 7 = 撤遮罩待落豆：不画任何遮罩 / 气泡（主钟与落档由 game 侧在落豆后执行）。
-    if (scene === 'scene1_opening' && step >= 7) return;
+    // 场景 1 步 7 / 场景 4 步 2 = 撤遮罩待动画落地：不画任何遮罩 / 气泡（主钟冻结与落档由 game 侧在落地后执行）。
+    if ((scene === 'scene1_opening' && step >= 7) || (scene === 'scene4_stuck_powerup' && step >= 2)) return;
 
     const hx = snap.tutorialHoleX;
     const hy = snap.tutorialHoleY;

@@ -53,7 +53,7 @@ export interface TutorialGate {
 export interface TutorialTriggerConditions extends TutorialGate {
   onboardDone: boolean; levelIndex: number; level1ClearedBefore: boolean;
   trayNearlyFull: boolean; trayExpandable: boolean; stuck: boolean;
-  castablePowerups: number; remainingSec: number; hourglassCount: number;
+  castablePowerups: number; remainingSec: number; hourglassCount: number; powerupBarVisible?: boolean;
 }
 
 /** 宿主只读 / 回调面（`StepHintCoordinatorHost` 结构满足；`fx` 取最小形状）。 */
@@ -76,8 +76,7 @@ export interface TutorialRunHost {
   readonly onboardDone: boolean;
   readonly levelIndex: number;
   readonly level1ClearedBefore?: boolean;
-  readonly hourglassInventoryCount: number;
-  readonly hourglassSlotEnabled?: boolean;
+  readonly hourglassInventoryCount: number; readonly hourglassSlotEnabled?: boolean; readonly powerupBarVisible?: boolean;
   readonly activePowerupSlots?: PowerupLoadout;
   readonly tray: Tray;
   readonly grid: BeadGrid;
@@ -86,9 +85,9 @@ export interface TutorialRunHost {
   readonly fx: TutorialRunFx;
   readonly freezeRemainingSec: number;
   readonly hudDy?: number; readonly safeTop?: number; readonly capsuleBottom?: number;
-  /** `[WXG-T-1428 · T-Fix-02]` 某道具当下是否真实可免费/有库存**直接施放**（不触发购买确认弹窗）；缺省 ⇒ 不做经济校验（向后兼容）。 */
+  /** 某道具当下是否可免费/有库存直施（不弹购买窗）。 */
   powerupCastable?(type: AllPowerupType): boolean;
-  /** `[WXG-T-1428 · T-Fix-02]` Scene 4 效果落地后一次性提交扣次（见 `powerup-coordinator.commitTutorialScene4Consume`）。 */
+  /** Scene 4 效果落地后一次性提交扣次。 */
   commitTutorialScene4Consume?(): void;
   boardSelected: { readonly row: number; readonly col: number; readonly color: number } | null;
   clockArmed: boolean;
@@ -127,7 +126,7 @@ export class TutorialDirector {
   private readonly _conds: TutorialTriggerConditions = {
     mode: 'normal', replaySandbox: false, assistActive: false, onboardDone: false, levelIndex: 0,
     level1ClearedBefore: false, trayNearlyFull: false, trayExpandable: false, stuck: false,
-    castablePowerups: 0, remainingSec: 0, hourglassCount: 0,
+    castablePowerups: 0, remainingSec: 0, hourglassCount: 0, powerupBarVisible: true,
   };
   private _targetStep = -1;
   private _vacatedColor = 0;
@@ -204,10 +203,8 @@ export class TutorialDirector {
     if (!this.canTrigger(c)) return '';
     if (!c.onboardDone && c.levelIndex === 0 && !c.level1ClearedBefore) return 'scene1_opening';
     if (!this._flagTrayExpandFreeUsed && !this._flagTutorialTrayExpandDone && c.trayNearlyFull && c.trayExpandable) return 'scene3_tray_expand';
-    if (!this._flagTutorialPowerupDone && c.stuck && c.castablePowerups > 0) return 'scene4_stuck_powerup';
-    if (!this._flagTutorialHourglassDone && c.remainingSec > 0 && c.remainingSec <= TUTORIAL_URGENT_SEC && c.hourglassCount > 0) {
-      return 'scene4b_urgent_hourglass';
-    }
+    if (!this._flagTutorialPowerupDone && c.powerupBarVisible !== false && (c.stuck || ((c.onboardDone || c.level1ClearedBefore) && c.levelIndex >= 1)) && c.castablePowerups > 0) return 'scene4_stuck_powerup';
+    if (!this._flagTutorialHourglassDone && c.remainingSec > 0 && c.remainingSec <= TUTORIAL_URGENT_SEC && c.hourglassCount > 0) return 'scene4b_urgent_hourglass';
     return '';
   }
   tryTrigger(c: TutorialTriggerConditions): TutorialSceneId | '' {
@@ -288,12 +285,11 @@ export class TutorialDirector {
     c.trayNearlyFull = h.tray.freeCount <= 1; c.trayExpandable = h.tray.canExpand;
     c.stuck = h.tray.freeCount === 0 && !this._trayHasDirectPlacement(h);
     c.castablePowerups = castable === '' ? 0 : 1;
+    c.powerupBarVisible = h.powerupBarVisible !== false;
     c.remainingSec = h.timer.remaining;
-    // `[2026-12-30 用户拍板 A]` Scene 4B 仅在沙漏槽门开启且沙漏实际**已上阵携带**时可触发；
-    // 未携带沙漏时强行挖洞会落空导致暗区死锁 ⇒ 强制 `hourglassCount = 0` 屏蔽本场景。
+    // 仅沙漏槽门开启且沙漏已上阵时触发 Scene 4B（未携带时屏蔽防死锁）。
     const slots = h.activePowerupSlots ?? DEFAULT_POWERUP_LOADOUT;
-    const hourglassEquipped = h.hourglassSlotEnabled === true && slots.indexOf('hourglass') >= 0;
-    c.hourglassCount = hourglassEquipped ? h.hourglassInventoryCount : 0;
+    c.hourglassCount = (h.hourglassSlotEnabled === true && slots.indexOf('hourglass') >= 0) ? h.hourglassInventoryCount : 0;
     if (this.tryTrigger(c) === '') return;
     this._targetStep = -1; this._vacatedColor = 0; this._step5Color = 0; this._scene4Type = '';
     this.clearMissTaps();

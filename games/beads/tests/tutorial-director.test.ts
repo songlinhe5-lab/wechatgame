@@ -671,3 +671,95 @@ describe('WXG-T-1428 · T-Fix-03 Scene 4B hourglassSlotEnabled 门', () => {
     expect(flags).toContain('tutorialHourglassDone');
   });
 });
+
+// ────────────────────────  [WXG-T-1517] L02 主动道具引导与撤遮罩 ──
+
+describe('WXG-T-1517 · L02 主动道具新手引导 + 隐藏期防挖洞 + 步 2 撤遮罩', () => {
+  it('L02（levelIndex≥1）+ onboardDone + 道具栏可见 ⇒ 无需卡关即主动触发 scene4_stuck_powerup', () => {
+    const d = new TutorialDirector();
+    d.syncFlags(false, false, false, false);
+    expect(d.resolveTrigger(conds({
+      onboardDone: true, levelIndex: 1, powerupBarVisible: true,
+      stuck: false, trayNearlyFull: false, castablePowerups: 1,
+    }))).toBe('scene4_stuck_powerup');
+    // 已完成道具引导后不再重触。
+    d.setFlag('tutorialPowerupDone', true);
+    expect(d.resolveTrigger(conds({
+      onboardDone: true, levelIndex: 1, powerupBarVisible: true,
+      stuck: false, castablePowerups: 1,
+    }))).toBe('');
+  });
+
+  it('powerupBarVisible=false ⇒ 即使卡关或 L02 也不触发 scene4（防隐藏期挖洞死锁）', () => {
+    const d = new TutorialDirector();
+    d.syncFlags(true, true, false, false);
+    expect(d.resolveTrigger(conds({
+      onboardDone: true, levelIndex: 1, powerupBarVisible: false,
+      stuck: true, castablePowerups: 1,
+    }))).toBe('');
+  });
+
+  it('视图：scene4 步 1 绘制遮罩与新文案，步 2 撤除遮罩（零绘制命令）', () => {
+    const make = (step: number): BeadsSnapshot => ({
+      ...createSnapshot(DEFAULT_TUNING),
+      tutorialScene: 'scene4_stuck_powerup',
+      tutorialStep: step,
+      tutorialHoleX: 120, tutorialHoleY: 80, tutorialHoleW: 132, tutorialHoleH: 116,
+    });
+    const b1 = new RenderModelBuilder(DESIGN_W, DESIGN_H);
+    b1.begin();
+    drawTutorialSpotlight(b1, make(1), DEFAULT_PALETTE);
+    const cmds1 = b1.end().commands;
+    expect(cmds1.length).toBeGreaterThan(0);
+    const texts1 = cmds1.filter((c): c is TextCommand => c.kind === 'text').map((c) => c.text);
+    expect(texts1).toContain('道具已开启！点这里自动归位');
+
+    const b2 = new RenderModelBuilder(DESIGN_W, DESIGN_H);
+    b2.begin();
+    drawTutorialSpotlight(b2, make(2), DEFAULT_PALETTE);
+    expect(b2.end().commands.length).toBe(0);
+  });
+
+  it('真实宿主：L02 开局首帧自动触发 scene4 并冻表，施放落地后扣次落档且不再重触', () => {
+    const h = createBeadsHarness({ levels: LEVELS, saveKey: 'wxgame.beads.test.t1517-l02' });
+    const tut = enableTutorial(h, { trayExpandFirstFreeUsed: false, tutorialTrayExpandDone: false });
+    const g = h.game as unknown as {
+      _progress: { _onboardDone: boolean };
+      _starsByLevel: number[];
+      _fx: { tutorial: Director };
+      _powerups: { freeDepleted: Record<string, boolean> };
+      goToLevel(i: number): void;
+      setPowerupBarVisible(v: boolean): void;
+    };
+    g._progress._onboardDone = true;
+    g._starsByLevel[0] = 1;
+    g.setPowerupBarVisible(true);
+    g.goToLevel(1); // L02
+    g._fx.tutorial.resetRun();
+
+    h.advance(1 / 60);
+    expect(h.game.snapshot.tutorialScene).toBe('scene4_stuck_powerup');
+    expect(h.game.snapshot.tutorialStep).toBe(1);
+    const rem0 = h.game.remaining;
+    h.advance(0.5);
+    expect(h.game.remaining, 'L02 道具引导活跃期应冻表').toBe(rem0);
+
+    expect(h.game.usePowerup('randomRestore')).toBe(true);
+    expect(g._powerups.freeDepleted.randomRestore, '施放当帧不得提前扣免费额度').toBe(false);
+    h.advance(1 / 60);
+    expect(g._fx.tutorial.step, '施放后下一帧进步 2（撤遮罩待落地）').toBe(2);
+    expect(g._powerups.freeDepleted.randomRestore, '落地前不得扣免费额度').toBe(false);
+
+    let guard = 0;
+    while (g._fx.tutorial.scene === 'scene4_stuck_powerup' && guard++ < 60 * 15) h.advance(1 / 60);
+    expect(g._fx.tutorial.scene).toBe('');
+    expect(g._powerups.freeDepleted.randomRestore).toBe(true);
+    expect(tut.writes.map((w) => w.flag)).toContain('tutorialPowerupDone');
+
+    // 再开 L02 不再重触。
+    g._fx.tutorial.resetRun();
+    g.goToLevel(1);
+    h.advance(1 / 60);
+    expect(h.game.snapshot.tutorialScene).toBe('');
+  });
+});

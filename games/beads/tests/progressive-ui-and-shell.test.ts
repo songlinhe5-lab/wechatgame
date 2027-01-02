@@ -635,17 +635,23 @@ describe('WXG-T-1360 §6-8 体力扣心 / 茶歇 / 道具栏 / 局内引导', ()
         expect(r.shell.meta!.saveManager.data.teaBreakGranted).toBe(true);
     });
 
-    it('道具栏按 cleared>=4 显隐；引导门开启并注入 seenGuideMask', () => {
+    it('道具栏按 cleared>=1（L02 起）显隐且过关即同步；引导门开启并注入 seenGuideMask', () => {
         const r0 = rig({ cleared: 0 });
         const p0 = r0.shell.play as unknown as { _powerupBarVisible: boolean; _inRunGuidesEnabled: boolean; seenGuideMask: number };
         expect(p0._powerupBarVisible).toBe(false);
         expect(p0._inRunGuidesEnabled).toBe(true);
         expect(p0.seenGuideMask).toBe(0);
 
-        const r4 = rig({ cleared: 4, seedMeta: { seenGuideMask: 5 } });
-        const p4 = r4.shell.play as unknown as { _powerupBarVisible: boolean; seenGuideMask: number };
-        expect(p4._powerupBarVisible).toBe(true);
-        expect(p4.seenGuideMask).toBe(5);
+        const r1 = rig({ cleared: 1, seedMeta: { seenGuideMask: 5 } });
+        const p1 = r1.shell.play as unknown as { _powerupBarVisible: boolean; seenGuideMask: number };
+        expect(p1._powerupBarVisible).toBe(true);
+        expect(p1.seenGuideMask).toBe(5);
+
+        // `[WXG-T-1517]` 模拟 L01 结算（未回主菜单、直接切到 unlocked 态）调用 onProgressiveClear 即同步开启道具栏。
+        const p0Mut = r0.shell.play as unknown as { _powerupBarVisible: boolean; _starsByLevel: number[] };
+        p0Mut._starsByLevel[0] = 1;
+        (r0.shell as unknown as { _onProgressiveClear(): void })._onProgressiveClear();
+        expect(p0Mut._powerupBarVisible).toBe(true);
     });
 
     it('局内引导事件回写 seenGuideMask 存档', () => {

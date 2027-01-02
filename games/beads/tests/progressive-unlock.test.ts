@@ -81,6 +81,8 @@ describe('[WXG-T-1351 · spec §2.2] resolveProgressiveUnlock 渐进开启矩阵
     expect(at1.openSignin).toBe(true);
     expect(at1.openGallery).toBe(false);
     expect(at1.galleryRightTab).toBe('apprentice');
+    // `[WXG-T-1517]` 道具栏前移至 L02（通关 L01 即开）。
+    expect(at1.powerupBarVisible).toBe(true);
 
     const at2 = resolveProgressiveUnlock(facts({ clearedCount: 2 }));
     expect(at2.openGallery).toBe(true);
@@ -123,7 +125,7 @@ describe('[WXG-T-1351 · spec §2.2] resolveProgressiveUnlock 渐进开启矩阵
 
     const failed = resolveProgressiveUnlock(facts({ hasFailedInArc0Opening: true }));
     expect(failed.botDemo).toBe(true);
-    expect(failed.powerupBarVisible).toBe(false); // L01–L03 首败仍保持隐藏
+    expect(failed.powerupBarVisible).toBe(false); // L01 首败仍保持隐藏
 
     expect(resolveProgressiveUnlock(facts({ usedPowerupCount: 1 })).powerupBarVisible).toBe(true);
     expect(resolveProgressiveUnlock(facts({ isNextDayLogin: true })).dailyPrepTabVisible).toBe(true);

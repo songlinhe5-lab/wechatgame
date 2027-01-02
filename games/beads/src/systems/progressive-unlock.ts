@@ -94,7 +94,8 @@ export function resolveProgressiveUnlock(facts: ProgressiveUnlockFacts): Progres
     clearSkinsBannerEligible: coins >= 150,
     carouselAndLevels: cleared >= 4,
     botDemo: cleared >= 4 || facts.hasFailedInArc0Opening === true,
-    powerupBarVisible: cleared >= 4 || usedPowerups > 0,
+    // `[WXG-T-1517]` 道具栏前移至 L02（通关 L01 即开），避免底部长时间空位；L01 保持纯净核心教学。
+    powerupBarVisible: cleared >= 1 || usedPowerups > 0,
     openRank: cleared >= 5 || stars >= 12,
     dailyPrepTabVisible: cleared >= 7 || facts.isNextDayLogin === true,
     openDaily: cleared >= 9 || arc0Boss,

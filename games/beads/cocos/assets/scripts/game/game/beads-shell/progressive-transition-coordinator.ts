@@ -303,6 +303,8 @@ export class ProgressiveTransitionCoordinator {
         this._apprenticeStudy = this._buildApprenticeStudy(transition.rank, transition.s12HandedOff);
         this._apprenticeSummaryBadge = unlock.stampsUnlocked ? `学徒 ${transition.rank} 阶` : '';
         if (!host.debugUnlockAll) this._enqueueProgressiveNotices(unlock);
+        // `[WXG-T-1517]` L01 通关直点「下一关」进 L02 时（不回厅、未升阶）也须立即同步道具栏可见性。
+        play.setPowerupBarVisible(unlock.powerupBarVisible);
         const arcIdx = arcIndexOfLevel(play.levelIndex);
         const levelId = play.currentLevel ? levelIdOf(play.currentLevel) : '';
         if (transition.promoted) {

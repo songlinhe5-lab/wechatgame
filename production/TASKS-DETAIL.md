@@ -19191,3 +19191,15 @@ tick 18.1  引 3.5  空 16.4 ms
 - **目标与范围**：用户 `build:cocos` 前置检查报「拷贝件与源码不一致」，`framework:sync --check` 实际报 `block-blast: 有 cocos/ 工程但缺 src/`。`games/block-blast/cocos` 仅为误开空工程留下的 `library/profiles/temp` 缓存（无 `assets/`、无 `src/`），被 `discoverGames` 当成真实工程。
 - **改动**：`tools/scripts/sync-framework-to-cocos.mjs` 仅在 `cocos/` 且 `cocos/assets/` 存在时才视为工程；否则归入 skipped。
 - **验收**：`sync-framework-to-cocos.mjs --check` 通过（beads/breakout 一致、block-blast 跳过）；`build:cocos --no-build` 前置检查全过。`verify` 中 6 项红为分支既有 WIP 问题（arch 棘轮/通道、frozen-values、assets 孤儿等），与本改动无关。
+
+## WXG-T-1517
+
+- **状态**：✅ 完成（2027-01-02）
+- **目标与范围**：响应用户诉求「道具的新手引导设置靠前，底部不能太长时间空位，L01 或 L02 就开启并随后常驻」。定案 **L01 保持纯净核心教学**（`scene1_opening`），**L02（`cleared >= 1`）起开启底部道具栏并主动触发道具新手强引导**。
+- **改动**：
+  1. `games/beads/src/systems/progressive-unlock.ts`：`powerupBarVisible` 从 `cleared >= 4 || usedPowerups > 0` 前移为 `cleared >= 1 || usedPowerups > 0`。
+  2. `games/beads/src/game/beads-shell/progressive-transition-coordinator.ts`：`onProgressiveClear()` 无条件调用 `play.setPowerupBarVisible(unlock.powerupBarVisible)`，确保 L01 结算直点「下一关」进 L02 时道具栏立即显示。
+  3. `games/beads/src/systems/tutorial-director.ts`、`step-hint-coordinator.ts`、`wiring/board-step-hosts.ts`：新增可选 `powerupBarVisible` 透传与防挖洞门（`false` 时绝不触发 `scene4_stuck_powerup`）；L02+ 且 `(onboardDone || level1ClearedBefore)` 时不等卡关即主动触发 `scene4_stuck_powerup`；同时精简 11 行注解保持低于 `R-7-size-ratchet` 基线。
+  4. `games/beads/src/view/tutorial-spotlight.ts`：`scene4_stuck_powerup` 文案更新为「道具已开启！点这里自动归位」；步 2（等待道具演出落地）撤除遮罩与气泡。
+  5. 同步 Cocos 镜像（6 文件）并更新/补充单测：`progressive-unlock.test.ts`、`progressive-ui-and-shell.test.ts`、`tutorial-director.test.ts`。
+- **验证**：`framework:sync:check` / `typecheck`（全 3 包）/ `check:es5spread` / `check:links` / `check:tasks` 全绿；`check:arch` 仅余 4 项既有存量（`tutorial-director.ts` 等本次修改的 6 文件零新增违例）；`WXG-T-1517` 4/4 通过，`progressive-ui-and-shell` / `powerup-bar-m2-ui-and-shell` / `powerup-phase1-unification` 全绿。既有存量红（`progressive-unlock.test.ts:387` `locateEnabled`、`tutorial-director.test.ts` 步 1→3 与 Scene 4B、`e4-e6-locate-and-guide-ui.test.ts`、`ui-golden.test.ts` 13 帧）均为分支既有 WIP 漂移，未触碰。
